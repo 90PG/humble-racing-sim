@@ -44,7 +44,7 @@ test('each selectable model is classified and every control has a localized labe
     }
   }
   assert.equal(counts.group.all, order.length);
-  assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20']);
+  assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'campervan', 'bus', 'logtruck', 'stocktruck', 'milktruck', 'containertruck', 'tractor']);
   assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'liftback10']);
   assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
   assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'broncoraptor', 'utility16']);

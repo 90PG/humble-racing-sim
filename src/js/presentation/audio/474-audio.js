@@ -306,6 +306,76 @@ const ENGINE_SOUND={
     gas:1.19,inertia:.30,
     turbo:{spool:[1100,2300],time:.20,pitch:[350,1300],gain:.013,airGain:.032,release:.011},
     limiterBand:100
+  },
+  campervan:{
+    // Sprinter OM654 直四双涡轮柴油，1-3-4-2；房车厢体大、声学比皮卡更沉闷。
+    diesel:true,labLevel:.121,bus:.43,drive:2.65,jitter:1.16,banks:[[[0,180,360,540],1,0]],
+    body:114,bodyGain:[3.2,.9],resonance:196,resonanceGain:2.4,
+    mechanical:.052,muffleScale:.6,
+    exhaust:{bank:1.26,collector:.96,refl:.34,damp:.62,muffler:[.34,.20,.11],
+      tailpipes:[2.1],pipeMix:.68},
+    turbo:{spool:[950,1750],time:.26,pitch:[330,1050],gain:.014,airGain:.033,release:.012},
+    gas:1.19,inertia:.42,limiterBand:100
+  },
+  bus:{
+    // Enviro200 Cummins B6.7 直六柴油：等间隔 120°，Voith/Allison 低速换挡，车身极长。
+    diesel:true,labLevel:.152,bus:.44,drive:2.7,jitter:1.3,banks:[[[0,120,240,360,480,600],1,0]],
+    body:88,bodyGain:[3.2,.9],resonance:132,resonanceGain:2.8,
+    mechanical:.07,muffleScale:.66,
+    exhaust:{bank:1.5,collector:.98,refl:.36,damp:.6,muffler:[.30,.18,.10],
+      tailpipes:[3.2],pipeMix:.7},
+    turbo:{spool:[850,1650],time:.30,pitch:[300,950],gain:.016,airGain:.036,release:.014},
+    gas:1.19,inertia:.5,limiterBand:90
+  },
+  logtruck:{
+    // T409SAR Paccar MX-13 直六重卡：长排气管、重负载涡轮，怠速与满载声压最高。
+    diesel:true,labLevel:.165,bus:.45,drive:2.75,jitter:1.42,banks:[[[0,120,240,360,480,600],1,0]],
+    body:80,bodyGain:[3.2,.9],resonance:118,resonanceGain:3,
+    mechanical:.085,muffleScale:.7,
+    exhaust:{bank:1.62,collector:1.0,refl:.38,damp:.58,muffler:[.28,.17,.10],
+      tailpipes:[3.8],pipeMix:.72},
+    turbo:{spool:[800,1600],time:.34,pitch:[280,900],gain:.018,airGain:.04,release:.016},
+    gas:1.19,inertia:.56,limiterBand:90
+  },
+  stocktruck:{
+    // T610 MX-13 运畜车：与原木车同族六缸，栏体空腔共鸣稍高。
+    diesel:true,labLevel:.158,bus:.45,drive:2.75,jitter:1.38,banks:[[[0,120,240,360,480,600],1,0]],
+    body:84,bodyGain:[3.2,.9],resonance:126,resonanceGain:2.9,
+    mechanical:.08,muffleScale:.68,
+    exhaust:{bank:1.58,collector:1.0,refl:.38,damp:.58,muffler:[.28,.17,.10],
+      tailpipes:[3.6],pipeMix:.72},
+    turbo:{spool:[800,1600],time:.34,pitch:[280,900],gain:.018,airGain:.04,release:.016},
+    gas:1.19,inertia:.54,limiterBand:90
+  },
+  milktruck:{
+    // Scania DC09 直五柴油：144° 均匀间隔的十音轨脉冲，收奶班次低转高载。
+    diesel:true,labLevel:.148,bus:.44,drive:2.7,jitter:1.34,banks:[[[0,144,288,432,576],1,0]],
+    body:92,bodyGain:[3.2,.9],resonance:140,resonanceGain:2.8,
+    mechanical:.075,muffleScale:.66,
+    exhaust:{bank:1.5,collector:.98,refl:.36,damp:.6,muffler:[.30,.18,.10],
+      tailpipes:[3.4],pipeMix:.7},
+    turbo:{spool:[830,1620],time:.32,pitch:[290,930],gain:.017,airGain:.038,release:.015},
+    gas:1.19,inertia:.52,limiterBand:90
+  },
+  containertruck:{
+    // T610 MX-13 集装箱车：与运畜车同族，箱体共振更低沉。
+    diesel:true,labLevel:.16,bus:.45,drive:2.75,jitter:1.4,banks:[[[0,120,240,360,480,600],1,0]],
+    body:78,bodyGain:[3.2,.9],resonance:112,resonanceGain:3,
+    mechanical:.082,muffleScale:.7,
+    exhaust:{bank:1.6,collector:1.0,refl:.38,damp:.58,muffler:[.28,.17,.10],
+      tailpipes:[3.7],pipeMix:.72},
+    turbo:{spool:[800,1600],time:.34,pitch:[280,900],gain:.018,airGain:.04,release:.016},
+    gas:1.19,inertia:.55,limiterBand:90
+  },
+  tractor:{
+    // MF 6714S AGCO Power 直四农用柴油：低转速大抖动，敞式机罩几乎无消音。
+    diesel:true,labLevel:.146,bus:.44,drive:2.8,jitter:1.8,banks:[[[0,180,360,540],1,0]],
+    body:104,bodyGain:[3.2,.9],resonance:170,resonanceGain:2.6,
+    mechanical:.09,muffleScale:.5,
+    exhaust:{bank:1.34,collector:.96,refl:.34,damp:.56,muffler:[.30,.18,.10],
+      tailpipes:[2.6],pipeMix:.66},
+    turbo:{spool:[900,1700],time:.28,pitch:[320,1000],gain:.014,airGain:.034,release:.013},
+    gas:1.19,inertia:.5,limiterBand:100
   }
 };
 // 分路面胎噪：[滤波器类型, 中心频率, Q, 增益系数]。碎石另用滚动声和颗粒声两层。

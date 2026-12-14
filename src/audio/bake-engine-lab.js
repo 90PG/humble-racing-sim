@@ -6,7 +6,8 @@ const loads=[0,.40,1], samples=384, harmonics=48;
 const displacement={c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,m3g80:3,x6mf96:4.395,
   gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,
   hybrid12:1.5,liftback10:1.8,city13:1.4,utility16:2.5,
-  broncoraptor:3,wrxsti:2.5,ek9:1.595,s2000:2,na8:1.8,gryaris:1.6,gr86:2.4,sedan05:1.8,pickup15:2.8,van20:2.8,f45tourer:1.5};
+  broncoraptor:3,wrxsti:2.5,ek9:1.595,s2000:2,na8:1.8,gryaris:1.6,gr86:2.4,sedan05:1.8,pickup15:2.8,van20:2.8,f45tourer:1.5,
+  campervan:1.95,bus:6.7,logtruck:12.9,stocktruck:12.9,milktruck:9.3,containertruck:12.9,tractor:4.9};
 const bases=Array.from({length:harmonics},(_,i)=>Array.from({length:samples},(_,j)=>{
   const phase=2*Math.PI*(i+1)*j/samples;
   return [Math.cos(phase)*2/samples,Math.sin(phase)*2/samples];

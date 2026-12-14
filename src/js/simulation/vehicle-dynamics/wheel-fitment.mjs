@@ -32,6 +32,13 @@ const fitments={
   tour01:      [7,7.5,'225/45R17 235/45R17','215/40R18 225/40R18','225/40R18 235/40R18'],
   sport95:     [9,9,'235/45R17','255/45R17','245/40R18','255/40R18','245/35R19'],
   saloon03:    [8,9,'235/40R18 255/35R18','245/35R19 265/30R19'],
+  campervan:   [5.5,5.5,'235/65R16','215/65R17'],
+  bus:         [8.5,8.5,'285/60R24.5','275/70R22.5'],
+  logtruck:    [9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
+  stocktruck:  [9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
+  milktruck:   [9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
+  containertruck:[9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
+  tractor:     [11,13,'480/65R28 600/65R38'],
 };
 
 // Estimated brake envelopes in mm, front/rear. Rear drums use their housing diameter.
@@ -42,7 +49,10 @@ const brakeDiameters={
   na8:[255,251],gryaris:[356,297],gr86:[294,290],f45tourer:[307,280],
   sedan05:[255,228],pickup15:[319,295],van20:[321,295],hybrid12:[255,200],
   liftback10:[255,259],city13:[258,200],utility16:[296,281],gt93:[296,307],
-  tour01:[296,291],sport95:[324,300],saloon03:[360,330]
+  tour01:[296,291],sport95:[324,300],saloon03:[360,330],
+  campervan:[322,300],bus:[440,400],
+  logtruck:[445,410],stocktruck:[445,410],milktruck:[430,400],containertruck:[445,410],
+  tractor:[420,440]
 };
 const barrel=.010,caliper=.023,clearance=.003;
 function brakeFit(sp,i,rimRadius,big){
@@ -72,7 +82,7 @@ export function factoryWheel(sp,i){
 const rimWidths={
   175:[[65,5,6]],
   185:[[55,5.5,6.5],[70,5,6]],
-  195:[[45,6,7],[55,5.5,7],[65,5.5,6.5]],
+  195:[[45,6,7],[55,5.5,7],[65,5.5,6.5],[75,5,5.75]],
   205:[[45,6.5,7.5],[55,6,7.5],[65,6,7]],
   215:[[40,7,8],[50,7,7.5],[60,6,7.5],[70,6,7]],
   225:[[40,7.5,8.5],[45,7,8.5],[55,6.5,8],[65,6.5,7.5]],
@@ -80,9 +90,16 @@ const rimWidths={
   245:[[30,8.5,9],[40,8,9.5],[50,7.5,9]],
   255:[[35,8.5,10],[45,8.5,9.5],[50,8,9]],
   265:[[35,9,10.5],[65,7.5,9]],
-  275:[[40,9.5,10.5],[60,8,9.5]],
-  285:[[35,9.5,10.5]],295:[[35,10,11]],305:[[35,10.5,11.5]],
-  315:[[30,11,11.5]],325:[[30,11.5,12]],335:[[30,11.5,12.5]]
+  275:[[40,9.5,10.5],[60,8,9.5],[70,7.5,9.5],[80,7.5,9]],
+  285:[[35,9.5,10.5],[60,9,10.5]],
+  295:[[35,10,11],[80,9,10.5]],
+  305:[[35,10.5,11.5],[75,9.5,11]],
+  315:[[30,11,11.5],[65,9.5,11]],
+  325:[[30,11.5,12]],335:[[30,11.5,12.5]],
+  // 商用车高扁平比与双胎合宽、农用胎口径。
+  480:[[65,10,11.5]],
+  495:[[47,8.5,9.5]],
+  600:[[65,12,14]]
 };
 function widthsFor(w){
   const [,min,max]=w.aspect==null?[null,8.5,10]:rimWidths[w.mm].find(([ar])=>ar>=w.aspect);
@@ -93,7 +110,8 @@ function widthsFor(w){
   return out;
 }
 function replacement(sp,i,code,base){
-  const [,width,aspect,inches]=/^(\d+)\/(\d+)R(\d+)$/.exec(code)??[];
+  // 24.5 这类半英寸商用车轮辋允许小数直径。
+  const [,width,aspect,inches]=/^(\d+)\/(\d+)R(\d+(?:\.\d+)?)$/.exec(code)??[];
   if(!width){
     if(!/^37x12\.50R(18|20)$/.test(code)||base.aspect!=null)throw Error('Unknown tyre '+code);
     return wheel(sp,i,317.5,null,Number(code.slice(-2)),9,sp.tyreDiameter);
@@ -123,14 +141,17 @@ export function wheelSets(sp,big=sp.wheelFit?.bigBrakes??false){
     const wF=(f.mm-stock[0].mm)/10,wR=(r.mm-stock[1].mm)/10;
     const key=[rimStep,wF,wR].join('/');
     if(keys.has(key))return;
+    // The factory pair is the calibration reference and always fits, even where
+    // real stagger (farm tractors) exceeds the replacement consistency rule.
+    const stockPair=f===stock[0]&&r===stock[1];
     const axles=[f,r],ratios=axles.map((w,i)=>w.radius/stock[i].radius);
     // Preserve factory stagger by comparing relative changes in circumference.
     const ratioError=Math.abs(ratios[0]/ratios[1]-1);
-    if(ratioError>(sp.drive==='awd'?.005:.015))return;
-    if(axles.some((w,i)=>Math.abs(ratios[i]-1)>.02||w.brakeGap<clearance-1e-9||
+    if(!stockPair&&ratioError>(sp.drive==='awd'?.005:.015))return;
+    if(!stockPair&&axles.some((w,i)=>Math.abs(ratios[i]-1)>.02||w.brakeGap<clearance-1e-9||
         w.width+2*w.halfTrack>Math.max(maxWidth,stock[i].width+2*w.halfTrack)+1e-8))return;
     keys.add(key);
-    standard.push({rimStep,wF,wR,axles,ratios,ratioError});
+    standard.push({rimStep,wF,wR,axles,ratios,ratioError:stockPair?0:ratioError});
   }
   // Suggested pairs first, followed by compatible mixed pairs.
   for(const [f,r] of candidates)add(f,r);

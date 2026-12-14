@@ -4,10 +4,13 @@ import {addressEdgeLimit,planTrip,laneGeometry,trafficPose} from './traffic-rout
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 
 // Relative in-game values, independent of paint, tuning and player selection.
+// 商用车与拖拉机按新西兰路面占比取稀有值：房车与巴士高于跑车、低于私家车；
+// 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
 export const trafficValues={
   gt93:105,tour01:37,sport95:115,saloon03:49,
   hybrid12:9,liftback10:11,city13:8,utility16:19,
   sedan05:7,pickup15:17,van20:21,f45tourer:18,e90:20,na8:24,
+  campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
   ek9:35,wrxsti:38,gr86:42,gryaris:48,s2000:53,broncoraptor:92,
   c6z06:95,m3g80:110,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
 };

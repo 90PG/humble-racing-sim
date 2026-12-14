@@ -44,12 +44,20 @@ export function createTuning(context, { CAR_SPECS }){
       {name:'运动短弹簧',desc:'簧 K +15% · 车身 −10 mm · 重心更低姿态更稳',proto:'Eibach Pro-Kit 运动短弹簧'},
       {name:'绞牙避震（全可调）',desc:'K +24% · 阻尼 +18% · 车身 −20 mm · 解锁悬挂细调',proto:'KW Variant 3 绞牙避震（高低/阻尼可调）'},
       {name:'赛用避震 + 防倾杆套件',desc:'K +34% · 阻尼 +30% · 车身 −24 mm · 前后防倾杆 +15%',proto:'Öhlins DFV 避震 + H&R 可调防倾杆套件'},
+    ],heavyTiers:[
+      null,
+      {name:'重载减振器',desc:'阻尼 +8% · 簧刚度与车身高度不变（空气/钢板簧重标定）',proto:'Bilstein B6 重载减振器口径'},
+      {name:'商用减振升级',desc:'阻尼 +16% · 俯仰与侧倾收敛更快',proto:'Konni 重载减振口径'},
+      {name:'重载稳定套件',desc:'阻尼 +24% · 满载横摆更稳',proto:'Gabriel 重载减振套件口径'},
     ]},
   };
   // 避震硬件档的物理倍率（315 目录与 545 applySetup 共用一份口径；索引 = s 档位）。
   // 「件无回退」上限：K 倍率再往上（原 s3 ×1.45）会让大扭矩后驱起步牵引回退 +1%（c6z06/m3g80 实测，
   // 后轴下沉被硬弹簧压制）——赛用避震的 K 收敛在 +34%（Öhlins DFV 道路/赛道版量级），全程正收益
   const SUSP_TIERS={K:[1,1.15,1.24,1.34],D:[1,1.08,1.18,1.30],T:[1,.94,.90,.86],A:[1,1,1,1.15]};
+  // 重型商用车（heavySusp 规格）不装街车短簧/绞牙：高重心车的定圆抓地随刚度/防倾杆回退（载荷转移
+  // 放大），只有阻尼是诚实的正收益——瞬态稳定不改变稳态定圆，弹簧与防倾杆保持出厂。
+  const HEAVY_TIERS={K:[1,1,1,1],D:[1,1.08,1.16,1.24],T:[1,1,1,1],A:[1,1,1,1]};
   // 一键套件（真实改装店口径：从街道到赛场的成套方案）。只动改装档位，调校/定位保持玩家自己细调
   const UPGRADE_PACKS=[
     {id:'street',name:'街道套餐',desc:'高流量进气+运动排气 · 轻量电池（日常街车味）',u:{p:1,w:1,b:0,l:0,s:0}},
@@ -126,7 +134,7 @@ export function createTuning(context, { CAR_SPECS }){
     const sp=CAR_SPECS[type],base=SPEC_BASE[type],g=setupOf(type),{s,b}=upgradeOf(type);
     installWheels(sp,base,g,b>=2);
     sp.brakeBias=g.bias;
-    const ST=SUSP_TIERS;
+    const ST=base.heavySusp?HEAVY_TIERS:SUSP_TIERS;
     sp.suspK=base.suspK*ST.K[s]*g.susp; // 弹簧 = 出厂 × 避震硬件档 × 调校粗调（防倾杆基准刚度仍按 suspK 比例联动）
     sp.suspD=base.suspD*ST.D[s]*g.damp; // 阻尼 = 出厂 × 避震硬件档 × 调校粗调
     sp.travel=(base.travel||.12)*ST.T[s]; // 行程：短簧/赛避震行程更短（缓冲块更早接管）
@@ -143,5 +151,5 @@ export function createTuning(context, { CAR_SPECS }){
   }
   // 悬挂细调的解锁门（GT 同款：换上避震件才解锁对应调整量）：ride 需 s1 短簧，每轴弹簧/阻尼/防倾杆需 s2 绞牙
 
-  return { SPEC_BASE, UPGRADE_CATALOG, SUSP_TIERS, UPGRADE_PACKS, upgradeOf, upgradeSig, applyUpgrades, setupOf, setupSig, applySpec, applySetup };
+  return { SPEC_BASE, UPGRADE_CATALOG, SUSP_TIERS, HEAVY_TIERS, UPGRADE_PACKS, upgradeOf, upgradeSig, applyUpgrades, setupOf, setupSig, applySpec, applySetup };
 }

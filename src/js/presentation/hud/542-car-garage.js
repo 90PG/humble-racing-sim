@@ -123,11 +123,17 @@ function syncPaintSwatches(t){
 // 改装行标签：类别（当前件名 · 效果）
 const UPG_CAT_IDS={p:'power',w:'weight',b:'brakes',l:'lsd',s:'susp'};
 function upgCatLabel(cat){return tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.label',cat.label)}
-function upgTierName(cat,v){return tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.t'+v+'.name',cat.tiers[v].name)}
-function upgTierDesc(cat,v){return tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.t'+v+'.desc',cat.tiers[v].desc)}
-function upgRowLabel(cat,v){
-  const tier=v?cat.tiers[v]:null;
-  return tier?t('garage.upgEquipped',{cat:upgCatLabel(cat),name:upgTierName(cat,v),desc:upgTierDesc(cat,v)}):t('garage.upgStock',{cat:upgCatLabel(cat)});
+// 重型商用车（heavySusp）的避震件走商用目录：不装街车短簧/绞牙，车身高度不变。
+function upgTierName(cat,v,tt){return cat.key==='s'&&CAR_SPECS[tt]?.heavySusp
+  ?tOr('upgrade.suspHeavy.t'+v+'.name',cat.heavyTiers[v].name)
+  :tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.t'+v+'.name',cat.tiers[v].name)}
+function upgTierDesc(cat,v,tt){return cat.key==='s'&&CAR_SPECS[tt]?.heavySusp
+  ?tOr('upgrade.suspHeavy.t'+v+'.desc',cat.heavyTiers[v].desc)
+  :tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.t'+v+'.desc',cat.tiers[v].desc)}
+function upgRowLabel(cat,v,tt){
+  const tiers=cat.key==='s'&&CAR_SPECS[tt]?.heavySusp&&cat.heavyTiers?cat.heavyTiers:cat.tiers;
+  const tier=v?tiers[v]:null;
+  return tier?t('garage.upgEquipped',{cat:upgCatLabel(cat),name:upgTierName(cat,v,tt),desc:upgTierDesc(cat,v,tt)}):t('garage.upgStock',{cat:upgCatLabel(cat)});
 }
 // 细调行的解锁态同步：锁定的行置灰、output 显示解锁所需件名；解锁后恢复量纲读数
 // （renderCarDetail 与 upgradeDeltaD 改避震档后都要调——步进路径不整页重渲，靠这里刷）
@@ -148,7 +154,7 @@ function renderCarDetail(tt){
   $('quick-car-title').textContent=tag;
   const upgRows=Object.values(UPGRADE_CATALOG).map(cat=>{
     const v=upgradeOf(tt)[cat.key];
-    return `<div class="row"><label>${upgRowLabel(cat,v)}</label><div class="stepper" data-dupg="${cat.key}" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${v?upgTierName(cat,v):stock}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`;
+    return `<div class="row"><label>${upgRowLabel(cat,v,tt)}</label><div class="stepper" data-dupg="${cat.key}" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${v?upgTierName(cat,v,tt):stock}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`;
   }).join('');
   const packRow=`<div class="row"><label>${t('garage.packsLabel')}</label><div class="seg">${UPGRADE_PACKS.map(p=>`<button data-dpack="${p.id}" data-dcar="${tt}" title="${tOr('upgrade.pack.'+p.id+'.desc',p.desc)}">${tOr('upgrade.pack.'+p.id+'.name',p.name).replace(packSfx,'').trim()}</button>`).join('')}</div></div>`;
   const tuneRows=GARAGE_TUNE_ROWS.map(r=>r.h
