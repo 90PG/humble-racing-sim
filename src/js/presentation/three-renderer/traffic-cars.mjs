@@ -2,7 +2,7 @@
 // paint or live material intensities into the civilian fleet.
 function bakeModel(T,model,shape){
   const parts=new Map(),white=new T.Color(0xffffff);
-  function collect(node,parent,geometry=node.geometry){
+  function collect(node,parent,geometry=node.geometry,batchKey){
     const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
     if(node.isMesh){
       local.makeRotationFromQuaternion(node.quaternion).setPosition(node.position);
@@ -14,8 +14,9 @@ function bakeModel(T,model,shape){
       const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         m.roughness<.25?'glass':'trim';
-      if(!parts.has(key))parts.set(key,{positions:[],colors:[],indices:[]});
-      const part=parts.get(key),start=part.positions.length/3;
+      const name=batchKey??key;
+      if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[]});
+      const part=parts.get(name),start=part.positions.length/3;
       const color=m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
         new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
       const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
@@ -38,8 +39,9 @@ function bakeModel(T,model,shape){
   // Capture the stock pose even if the player is cornering or in mid-jump.
   for(const {pivot,rubber,alloy,brake,stock,z} of model.wheels){
     const offset=new T.Matrix4().makeTranslation(pivot.position.x,stock.radius,z);
-    collect(rubber,offset,stock.tyre);
-    collect(alloy,offset,stock.rim);
+    const wheels=z>0?'frontWheels':'rearWheels';
+    collect(rubber,offset,stock.tyre,wheels);
+    collect(alloy,offset,stock.rim,wheels);
     collect(brake,offset,stock.brake);
   }
   const result={};
@@ -75,7 +77,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       tail:new T.MeshBasicMaterial({color:0xff2412,toneMapped:false})};
     const group={};
     for(const [key,geo] of Object.entries(parts)){
-      const m=group[key]=batch(type+' '+key,geo,materials[key]);
+      const m=group[key]=batch(type+' '+key,geo,materials[key]??standard(.76,.12));
       m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
     }
     group.front=model.shell.userData.headlamps.center;
@@ -85,6 +87,10 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     group.frontHalf=Math.abs(model.wheels[0].pivot.position.x);
     group.rearHalf=Math.abs(model.wheels[2].pivot.position.x);
     group.axle=model.wheels[0].z;
+    group.axles=[model.wheels[0],model.wheels[2]].map(({stock,z})=>({
+      mesh:z>0?group.frontWheels:group.rearWheels,radius:stock.radius,z,
+      toOrigin:new T.Matrix4().makeTranslation(0,-stock.radius,-z)
+    }));
     fleet.set(type,group);
     return group;
   }
@@ -151,6 +157,11 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
       tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
       for(const mesh of [body,trim,glass,head,tail])mesh.setMatrixAt(mesh.count++,dummy.matrix);
+      // Rotate each pair around its stock axle. Route distance progresses even off camera.
+      for(const {mesh,radius,z,toOrigin} of group.axles){
+        offset.makeRotationX(c.at/radius).setPosition(0,radius,z).multiply(toOrigin);
+        mesh.setMatrixAt(mesh.count++,matrix.multiplyMatrices(dummy.matrix,offset));
+      }
       offset.makeScale(c.halfWidth/.93,1,c.halfLength/2.2);
       if(!c.body)floor.setMatrixAt(floor.count++,matrix.multiplyMatrices(dummy.matrix,offset));
       if(c.indicator&&(time+c.id*.1)%.74<.37){
