@@ -1,0 +1,52 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createSimulation,defaultSetup,defaultUpgrades,SURFACE_DEFAULTS,qRot} from '../src/js/simulation/index.mjs';
+import {trafficBodyContacts} from '../src/js/simulation/collision-system/traffic-body.mjs';
+
+function crash(speed,z=0,type='broncoraptor',chain=false,tuned=false){
+  const settings={setup:{[type]:defaultSetup()},upgrades:{[type]:defaultUpgrades()}};
+  const sim=createSimulation({settings,track:{},SURFACE_PARAMS:SURFACE_DEFAULTS});
+  if(tuned){
+    Object.assign(settings.setup[type],{rimStep:1,wF:1,wR:1,tire:4,psi:21});
+    Object.assign(settings.upgrades[type],{w:2,b:2,s:3});
+    sim.applySpec(type);
+    assert.notEqual(sim.CAR_SPECS[type].wheelR,sim.SPEC_BASE[type].wheelR);
+  }
+  const player={spec:sim.CAR_SPECS.taycan,position:{x:-3,y:0,z},yaw:Math.PI/2,speed};
+  sim.ensureRb(player);
+  const first={id:1,x:0,y:0,z:0,type,speed:0,yaw:0,edge:{from:0}};
+  const second={...first,id:2,x:4},bridge={...first,id:3,y:6};
+  const step=trafficBodyContacts(player,chain?[first,second,bridge]:[first,bridge],sim,(b,sampleWheels)=>({
+    wheels:sampleWheels(b.spec,()=> 'tarmac'),surface:'tarmac',
+    controls:{throttle:0,brake:.2,steer:0},assists:{abs:true}
+  }));
+  step();
+  assert.ok(first.body);
+  assert.equal(first.body.spec,sim.SPEC_BASE[type]);
+  player.position.x=-100;
+  let up=1;
+  for(let i=0;i<600;i++){
+    step();
+    up=Math.min(up,qRot(first.body.rb.q,[0,1,0])[1]);
+    assert.ok(Number.isFinite(first.x+first.y+first.z+first.speed));
+  }
+  assert.equal(bridge.body,undefined);
+  return {up,first,second};
+}
+
+test('low-speed contact slides without flipping, severe SUV side impact reaches roof',()=>{
+  const light=crash(8);
+  assert.ok(light.up>.95&&light.first.x>.5);
+  assert.ok(crash(75).up<-.9);
+});
+
+test('off-centre impact spins a saloon and a secondary collision transfers momentum',()=>{
+  assert.ok(Math.abs(crash(20,1.4,'sedan05').first.yaw)>1);
+  assert.ok(crash(25,0,'sedan05',true).second.x>4.1);
+});
+
+test('player tuning does not transfer to traffic mass, tyres or crash dynamics',()=>{
+  const stock=crash(16,.6,'e90'),tuned=crash(16,.6,'e90',false,true);
+  assert.deepEqual(tuned.first.body.rb,stock.first.body.rb);
+  assert.deepEqual(tuned.first.body.tyreState,stock.first.body.tyreState);
+});

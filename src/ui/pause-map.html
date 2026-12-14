@@ -1,0 +1,54 @@
+  <div id="bigmap" class="hidden" role="dialog" aria-labelledby="pause-title">
+    <section id="pause-screen">
+      <h2 id="pause-title">暂停比赛</h2>
+      <p id="pause-stage"></p>
+      <div class="stack">
+        <button class="btn primary" data-action="resume"><span id="pause-resume">继续比赛</span></button>
+        <button type="button" class="btn" data-replay hidden data-i18n="pause.replay">比赛回放</button>
+        <button class="btn" data-action="restart" data-i18n="pause.restart">重新开始</button>
+        <button class="btn" data-flyout-toggle="school" data-i18n="pause.school">驾驶课程</button>
+        <button class="btn" data-flyout-toggle="garage" data-i18n="pause.setup">调校</button>
+        <button class="btn" data-action="controls" data-i18n="pause.keys">按键说明</button>
+        <button class="btn" data-action="home"><span id="pause-exit">返回主菜单</span></button>
+      </div>
+    </section>
+    <section id="bigmap-stage" data-i18n-aria="pause.map.aria" aria-label="地图">
+      <header class="bigmap-head">
+        <strong data-i18n="pause.bigmap">大地图</strong>
+        <select id="bigmap-region" class="hidden"></select>
+        <div class="bigmap-zoom">
+          <button class="btn" id="bigmap-home" data-i18n-title="pause.home.title" title="回到车辆位置"></button>
+          <button class="btn" id="bigmap-minus" data-i18n-title="pause.zoomOut.title" title="缩小"></button>
+          <button class="btn" id="bigmap-plus" data-i18n-title="pause.zoomIn.title" title="放大"></button>
+        </div>
+      </header>
+      <div class="bigmap-map-frame">
+        <canvas id="bigmap-cv" width="760" height="760" data-i18n-aria="pause.bigmap.aria" aria-label="可交互大地图"></canvas>
+        <div id="bigmap-progress" class="hidden" role="status">
+          <label for="bigmap-bar"></label>
+          <progress id="bigmap-bar"></progress>
+        </div>
+      </div>
+      <div class="bigmap-footer">
+        <div class="bigmap-tools">
+          <div id="bigmap-coordinate">
+            <input id="bigmap-coord" type="text" data-i18n-aria="pause.coord.aria" aria-label="搜索地点、道路或输入目标坐标" data-i18n-title="pause.coord.title" title="搜地标、城市、车站、路名，或输入 纬度, 经度 / X Z（可附海拔 Y）" data-i18n-placeholder="pause.coord.ph" placeholder="搜地标/城市/路名 或 坐标" autocomplete="off" spellcheck="false" enterkeyhint="search">
+            <button class="btn" id="bigmap-go" data-i18n="pause.locate" data-i18n-title="pause.locate.title" title="搜索地点或定位坐标">定位</button>
+          </div>
+          <div class="bigmap-actions"><button id="bigmap-sat" class="btn" data-i18n="pause.sat" title="Esri World Imagery">卫星影像</button></div>
+        </div>
+        <div id="bigmap-status" role="status"></div>
+        <div class="bigmap-attribution"><a class="bigmap-hint hidden" id="city-map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL 1.0</a><a class="bigmap-hint hidden" id="city-terrain-attribution" title="Produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved." href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener" data-i18n="pause.attr.terrain">地形 · Copernicus DEM GLO-90</a><a class="bigmap-hint hidden" id="city-survey-attribution" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">LINZ · CC BY 4.0</a><a class="bigmap-hint hidden" id="city-imagery-attribution" href="https://www.esri.com/en-us/home" target="_blank" rel="noopener" data-i18n="pause.attr.imagery">影像 · Esri World Imagery © Esri · Maxar · Earthstar Geographics</a></div>
+      </div>
+    </section>
+    <div id="bigmap-results" class="hidden" role="listbox" data-i18n-aria="pause.search.aria" aria-label="搜索结果"></div>
+    <div id="bigmap-tp" class="hidden" role="group" aria-labelledby="bigmap-target">
+      <strong class="tp-t" id="bigmap-target" data-i18n="pause.tp">前往此处？</strong>
+      <div class="tp-s" id="bigmap-tp-sub"></div>
+      <div class="tp-b">
+        <button id="bigmap-tp-no" class="btn" data-i18n="common.cancel">取消</button>
+        <button id="bigmap-tp-nav" class="btn" data-i18n="pause.nav">导航</button>
+        <button id="bigmap-tp-yes" class="btn primary" data-i18n="pause.tpGo">传送</button>
+      </div>
+    </div>
+  </div>

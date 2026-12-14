@@ -1,0 +1,96 @@
+// 非有限状态恢复：四元数/转向/刚体任一分量 NaN 时，不能让 cityInside 的范围比较把 NaN 误判成出界。
+// 保存最近一帧正常位姿，发散时原地回滚并清速度/转向助理，绝不把玩家扔回出生点。
+function recoverVehicleNaN(car){
+  const rb=car.rb,vals=[car.position.x,car.position.y,car.position.z,car.yaw,car.pitch??0,car.roll??0,car.yawRate,
+    car.speed,car.lateral,car.steerAngle,car.steerReq||0,car.kbSelf||0,car.kbCounter||0,car.kbSlide||0];
+  if(rb)vals.push(...rb.p,...rb.v,...rb.w,...rb.q);
+  if(vals.every(Number.isFinite)){
+    car.__lastGood={p:{x:car.position.x,y:car.position.y,z:car.position.z},yaw:car.yaw,pitch:car.pitch??0,roll:car.roll??0,refY:car.refY,trackIndex:car.trackIndex};
+    return false;
+  }
+  const g=car.__lastGood;
+  window.__nanRecoveries=(window.__nanRecoveries||0)+1;
+  console.warn('[vehicle] 非有限状态，原地回滚到最近正常位姿',{yaw:car.yaw,speed:car.speed,steerAngle:car.steerAngle,steerReq:car.steerReq});
+  car.rb=null;
+  if(g){
+    if(car.position.copy)car.position.copy(g.p);else car.position={...g.p};
+    car.yaw=g.yaw??0;car.pitch=g.pitch??0;car.roll=g.roll??0;car.refY=g.refY;car.trackIndex=g.trackIndex;
+  }
+  if(car.velocity)car.velocity.set(0,0,0);
+  for(const k of ['yawRate','speed','lateral','steerAngle','steerReq','kbSelf','kbCounter','kbSlide'])car[k]=0;
+  car.kbLimit=null;
+  return true;
+}
+
+function updateCar(dt){
+  if(dt<=0)return;
+  const motion=preparePlayerMotion(dt);
+  if(weather?.observation&&game.track.nation==='nz'&&!net.on){
+    const c=game.car,rx=Math.cos(c.yaw),rz=-Math.sin(c.yaw);
+    const cross=weather.windX*rx+weather.windZ*rz;
+    const dv=1.2*cross*Math.min(70,Math.abs(c.speed))*dt/c.spec.mass;
+    const rb=ensureRb(c);
+    rb.v[0]+=rx*dv;rb.v[2]+=rz*dv;
+  }
+  if(game.traffic&&game.traffic.track===game.track){
+    motion.traffic=game.traffic.rendered;
+    motion.prepareTraffic=prepareTrafficMotion;
+  }
+  advanceMotion(motion,dt);
+  finishPlayerMotion(motion,dt);
+}
+
+function preparePlayerMotion(dt){
+  if(dt<=0)return;
+  if(demo.on)demoDrive(dt);
+  // 分层接地的参考高度：车当前所站的地面高度（桥下的车不被桥面托起）
+  const refY=game.car.refY!=null?game.car.refY:game.car.position.y,forward=new T.Vector3(Math.sin(game.car.yaw),0,Math.cos(game.car.yaw));
+  const right=new T.Vector3(forward.z,0,-forward.x);
+  const wheelNear=[];
+  const wheels=vehicleWheels(game.car.spec,(x,z)=>{
+    const nearest=game.track.nearest(game.car.position.x+forward.x*z+right.x*x,
+      game.car.position.z+forward.z*z+right.z*x,game.car.trackIndex,refY);
+    wheelNear.push(nearest);
+    return game.track.surface(nearest.index,nearest.distance);
+  });
+  // 逐轮叠加"线抓地"（橡胶线增益 + 湿天干燥线）：以赛车线横向位置为中心的高斯；台架/headless 调用不经过这里
+  if(wheelNear.length===4&&lineGripFactor)for(let wi=0;wi<4;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
+  const surface=game.track.surface(game.car.trackIndex,game.car.distance),manual=!demo.on;
+  const px=game.car.position.x,pz=game.car.position.z;
+  // 逐轮接地查询：高度逐轮取真值（载荷要真），法线用车体级采样（CoM 处一次差分）。
+  // 逐轮法线在路面/路肩边界会跨层差分出 ~30° 假坡向，轮子每跨一次路缘悬挂就被侧踢一脚（实测行车中突发歪斜）；
+  // 车体级法线平滑，对力的方向而言地形跟随精度是二阶量，稳定性优先
+  const cn=contactNormal(px,pz,game.car.trackIndex,refY,{h:0,nx:0,ny:1,nz:0});
+  const groundAt=(x,z)=>({h:contactHeight(x,z,game.car.trackIndex,refY),nx:cn.nx,ny:cn.ny,nz:cn.nz});
+  // 辅助开关（HUD 的 ESC/TC/ABS 按钮）是"这台车"的设置，自动驾驶与手动驾驶同一份——开关改变真实能力，
+  // 能力标定（440 planAssistOf）读同一组开关，计划与执行才一致。关 ABS 时制动迁移随之关闭（迁移是给人手的刹车 aid）
+  const vehicleAssists={manual,esc:assistLevel(settings.esc),tc:assistLevel(settings.tc),abs:settings.abs!==false};
+  if(manual)game.car.brakePedal=stepBrakePressure(game.car.brakePedal||0,game.input.state.brake,dt);
+  const controls=manual?{...game.input.state,brake:game.car.brakePedal}:game.input.state;
+  game.car.impactSpeed=0;
+  return {car:game.car,controls,wheels,surface,assists:vehicleAssists,power:Math.min(1,game.stageDef.power),groundAt,refY,manual};
+}
+
+function finishPlayerMotion({refY,manual},dt){
+  // 手动模式的翻车自愈（6-DOF 新增）：倒坐/侧翻（姿态超 55°）且挪不动 2.5 秒 → 自动走 R 复位流程（罚时 +3s）。
+  // 平面物理时代车永远贴地不存在翻车；先提示一次，再自动回正——R 随时可手动触发
+  if(manual&&game.race&&game.race.state==='racing'){
+    const tipped=vehicleTipped(game.car.rb);
+    game.car.tipT=tipped&&Math.abs(game.car.speed)<4?(game.car.tipT||0)+dt:0;
+    if(!tipped){game.car.tipT=0;game.car.tipHinted=false}
+    else if(game.car.tipT>.8&&Math.abs(game.car.speed)<4&&!game.car.tipHinted){game.car.tipHinted=true;game.race.message(t('motion.flipped'),2)}
+    if(game.car.tipT>2.5){game.car.tipT=0;game.race.resetCar()}
+  }
+  recoverVehicleNaN(game.car);
+  const near=game.track.nearest(game.car.position.x,game.car.position.z,game.car.trackIndex,refY);
+  game.car.trackIndex=near.index;game.car.distance=near.distance;
+  game.car.surface=game.track.surface(near.index,near.distance);game.car.offroad=game.car.surface==='grass';
+  if(manual)updateLineGuide(dt);
+  // 参考高度只缓降（8 m/s，快过最陡下坡上的车速）：从高处飞出后落到更高的路面上也接得住
+  game.car.refY=Math.max(game.car.position.y,refY-8*dt);
+  game.car.ax=game.car.loadAx;game.car.ay=game.car.loadAy;
+  game.car.slip=Math.abs(game.car.lateral)+game.car.wheelspin*2.4;
+  const newForward=new T.Vector3(Math.sin(game.car.yaw),0,Math.cos(game.car.yaw));
+  const newRight=new T.Vector3(newForward.z,0,-newForward.x);
+  game.particles.emit(game.car,newForward,newRight,game.car.surface,dt);
+}

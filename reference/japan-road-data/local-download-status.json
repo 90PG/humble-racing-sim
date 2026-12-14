@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-12",
+  "batch_status": "stopped; process exited",
+  "completed_areas": [
+    {
+      "dataset": "plateau-13103-minato-ku-2025",
+      "files": 363,
+      "bytes": 683176894,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13103-minato-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-15222-joetsu-shi-2023",
+      "files": 203,
+      "bytes": 118288452,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-15222-joetsu-shi-2023/manifest.json"
+    },
+    {
+      "dataset": "plateau-13202-tachikawa-shi-2025",
+      "files": 337,
+      "bytes": 98304943,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13202-tachikawa-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-14205-fujisawa-shi-2025",
+      "files": 397,
+      "bytes": 440235136,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-14205-fujisawa-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13111-ota-ku-2025",
+      "files": 387,
+      "bytes": 199219971,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13111-ota-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13224-tama-shi-2025",
+      "files": 332,
+      "bytes": 68143794,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13224-tama-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-26100-kyoto-shi-2023",
+      "files": 516,
+      "bytes": 215217474,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-26100-kyoto-shi-2023/manifest.json"
+    },
+    {
+      "dataset": "plateau-21201-gifu-shi-2025",
+      "files": 292,
+      "bytes": 273503419,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-21201-gifu-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13108-koto-ku-2025",
+      "files": 397,
+      "bytes": 365982237,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13108-koto-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13119-itabashi-ku-2025",
+      "files": 347,
+      "bytes": 156728456,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13119-itabashi-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13209-machida-shi-2025",
+      "files": 406,
+      "bytes": 167321365,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13209-machida-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13109-shinagawa-ku-2025",
+      "files": 345,
+      "bytes": 182231675,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13109-shinagawa-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13102-chuo-ku-2025",
+      "files": 339,
+      "bytes": 571595431,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13102-chuo-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13107-sumida-ku-2025",
+      "files": 330,
+      "bytes": 109138819,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13107-sumida-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13117-kita-ku-2025",
+      "files": 335,
+      "bytes": 129534377,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13117-kita-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13115-suginami-ku-2025",
+      "files": 347,
+      "bytes": 205652908,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13115-suginami-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-11214-kasukabe-shi-2023",
+      "files": 145,
+      "bytes": 153095076,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-11214-kasukabe-shi-2023/manifest.json"
+    },
+    {
+      "dataset": "plateau-13110-meguro-ku-2025",
+      "files": 326,
+      "bytes": 123062891,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13110-meguro-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-27216-kawachinagano-shi-2025",
+      "files": 392,
+      "bytes": 122447812,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-27216-kawachinagano-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13104-shinjuku-ku-2025",
+      "files": 338,
+      "bytes": 242728394,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13104-shinjuku-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13116-toshima-ku-2025",
+      "files": 326,
+      "bytes": 178540411,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13116-toshima-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13113-shibuya-ku-2025",
+      "files": 334,
+      "bytes": 227618839,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13113-shibuya-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13201-hachioji-shi-2025",
+      "files": 510,
+      "bytes": 287545556,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13201-hachioji-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13114-nakano-ku-2025",
+      "files": 328,
+      "bytes": 162698126,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13114-nakano-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-15100-niigata-shi-2023",
+      "files": 847,
+      "bytes": 690859272,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-15100-niigata-shi-2023/manifest.json"
+    },
+    {
+      "dataset": "plateau-13105-bunkyo-ku-2025",
+      "files": 323,
+      "bytes": 174145701,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13105-bunkyo-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-43206-tamana-shi-2024",
+      "files": 457,
+      "bytes": 157504117,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-43206-tamana-shi-2024/manifest.json"
+    },
+    {
+      "dataset": "plateau-24202-yokkaichi-shi-2022",
+      "files": 285,
+      "bytes": 267580781,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-24202-yokkaichi-shi-2022/manifest.json"
+    },
+    {
+      "dataset": "plateau-29210-kashiba-shi-2025",
+      "files": 321,
+      "bytes": 110891662,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-29210-kashiba-shi-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-13106-taito-ku-2025",
+      "files": 328,
+      "bytes": 131671227,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13106-taito-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-14100-yokohama-shi-2023",
+      "files": 809,
+      "bytes": 292322723,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-14100-yokohama-shi-2023/manifest.json"
+    },
+    {
+      "dataset": "plateau-13101-chiyoda-ku-2025",
+      "files": 332,
+      "bytes": 393435913,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13101-chiyoda-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-27100-osaka-shi-2022",
+      "files": 351,
+      "bytes": 312320003,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-27100-osaka-shi-2022/manifest.json"
+    },
+    {
+      "dataset": "plateau-13123-edogawa-ku-2025",
+      "files": 410,
+      "bytes": 194540652,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-13123-edogawa-ku-2025/manifest.json"
+    },
+    {
+      "dataset": "plateau-11100-saitama-shi-2025",
+      "files": 560,
+      "bytes": 491097505,
+      "manifest": ".map-cache/japan-road-reference/national-road-models/plateau-11100-saitama-shi-2025/manifest.json"
+    }
+  ],
+  "note": "Directories without manifest.json may contain partial files. Existing data retained."
+}

@@ -1,0 +1,77 @@
+function makeInput(){
+  const keys=new Set(),pressed=new Set();
+  const touch={left:false,right:false,gas:false,brake:false,hand:false};
+  const digital={steer:0,throttle:0};
+  const state={steer:0,throttle:0,brake:0,handbrake:false,digitalSteer:false,digitalThrottle:false,reverseRequest:false};
+  addEventListener('keydown',e=>{
+    const editor=e.target.closest?.('input,textarea,select,[contenteditable="true"]');
+    if(editor&&!['Escape','Enter','NumpadEnter'].includes(e.code))return;
+    if(e.target.closest?.('button')&&['Enter','NumpadEnter','Space'].includes(e.code))return;
+    if(e.code==='Tab'&&e.target.closest?.('#quick-nav,#bigmap-tp,#bigmap-coord,#bigmap-results'))return; // 坐标与搜索输入框里 Tab 留给原生焦点（不关大地图）
+    if(e.code==='Tab'&&['title','finished'].includes(game.race?.state))return;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();
+    if(!keys.has(e.code))pressed.add(e.code);
+    keys.add(e.code);
+  });
+  addEventListener('keyup',e=>keys.delete(e.code));
+  const touchButtons=document.querySelectorAll('[data-control]');
+  addEventListener('blur',()=>{
+    keys.clear();pressed.clear();
+    digital.steer=digital.throttle=0;
+    for(const b of touchButtons){touch[b.dataset.control]=false;b.classList.remove('active')}
+  });
+  for(const b of touchButtons){
+    const set=value=>{touch[b.dataset.control]=value;b.classList.toggle('active',value)};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(true)});
+    b.addEventListener('pointerup',()=>set(false));
+    b.addEventListener('pointercancel',()=>set(false));
+    b.addEventListener('lostpointercapture',()=>set(false));
+  }
+  // 触屏转向为左右按钮（[data-control="left"/"right"]）：按住即该侧满舵，与键盘 A/D 走同一条数字斜坡，
+  // 松手回正——按钮的按下/松开由上面的 [data-control] 通道写入 touch.left/right，update 里直接参与转向计算。
+  $('touch')?.addEventListener('contextmenu',e=>e.preventDefault()); // 长按不弹系统菜单
+
+  return {state,
+    update(dt){
+      const steer=Number(keys.has('KeyD')||keys.has('ArrowRight')||touch.right)
+        -Number(keys.has('KeyA')||keys.has('ArrowLeft')||touch.left);
+      const gas=keys.has('KeyW')||keys.has('ArrowUp')||touch.gas;
+      const brake=keys.has('KeyS')||keys.has('ArrowDown')||touch.brake;
+      const gp=navigator.getGamepads?.()[0],axis=gp?.axes[0]||0;
+      const stick=Math.sign(axis)*clamp((Math.abs(axis)-.14)/.86,0,1);
+      const analogGas=gp?.buttons[7]?.value||0,analogBrake=gp?.buttons[6]?.value||0;
+      const handbrake=keys.has('Space')||touch.hand||!!gp?.buttons[0]?.pressed;
+      // 自动油门（触屏默认开，设置里可切/桌面也可当辅助功能）：不踩刹车/手刹即给油，右手只管刹车与走线；
+      // 与键盘同走数字斜坡，松刹车约 0.18 秒建满。按住刹车保留倒挡入口。
+      const autoGas=!!settings.autoGas&&!demo.on&&!brake&&!handbrake;
+      const gasTarget=Number((gas||autoGas)&&!brake);
+      // 数字斜坡只做"键→满锁请求"的输入整形；速度敏感、防搓磨、松手自回正与滑移接管由 490 的
+      // 转向助理闭环负责（kbSteerCommand：满键=前轴目标滑移角，随车况连续收放）。AI 直通不经过助理。
+      stepDigitalDriving(digital,steer,gasTarget,dt,true);
+      if(brake)digital.throttle=0;
+
+      // 输入设备向右为正，车身朝 +Z 时正偏航转向镜头左侧。
+      state.steer=-(stick||digital.steer);
+      state.digitalSteer=!stick;
+      // 短按保留细小行程，按到底仍有完整扭矩。只整形数字输入。
+      const keyGas=digital.throttle*(.68+.32*digital.throttle);
+      state.throttle=Math.max(keyGas,analogGas);
+      // 原始油门意图（不经过数字斜坡）：音频负荷直接跟随，按键即有声浪响应；
+      // 车辆物理仍用上面的 state.throttle 斜坡，兼顾键盘可控性。
+      state.throttleTarget=Math.max(brake?0:gasTarget,analogGas);
+      state.digitalThrottle=keyGas>analogGas;
+      // 按键直接请求全刹，液压建压统一在车辆物理里处理。
+      state.brake=brake?1:analogBrake;
+      state.handbrake=handbrake;
+      // 倒挡只读取物理刹键（自动油门不挡倒车）：按住刹车且几乎静止即倒。
+      state.reverseRequest=(brake||analogBrake>.05)&&!gas&&analogGas<.02;
+      const gpPause=!!gp?.buttons[9]?.pressed,gpReset=!!gp?.buttons[3]?.pressed;
+      if(gpPause&&!this.gpPause)pressed.add('Escape');
+      if(gpReset&&!this.gpReset)pressed.add('KeyR');
+      this.gpPause=gpPause;this.gpReset=gpReset;
+      return state;
+    },
+    consume(code){return pressed.delete(code)},
+    end(){pressed.clear()}
+  };
+}

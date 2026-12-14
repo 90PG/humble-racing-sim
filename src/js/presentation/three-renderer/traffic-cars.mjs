@@ -1,0 +1,200 @@
+// Bake local transforms once per model. Never copy player steering, upgrades to
+// paint or live material intensities into the civilian fleet.
+function bakeModel(T,model,shape){
+  const parts=new Map(),white=new T.Color(0xffffff);
+  function collect(node,parent,geometry=node.geometry){
+    const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
+    if(node.isMesh){
+      local.makeRotationFromQuaternion(node.quaternion).setPosition(node.position);
+      local.scale(node.scale);
+    }
+    local.premultiply(parent);
+    if(node.isMesh){
+      const m=node.material;
+      const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
+        m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
+        m.roughness<.25?'glass':'trim';
+      if(!parts.has(key))parts.set(key,{positions:[],colors:[],indices:[]});
+      const part=parts.get(key),start=part.positions.length/3;
+      const color=m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
+        new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
+      const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
+      for(let i=0;i<p.count;i++){
+        v.fromBufferAttribute(p,i).applyMatrix4(local);
+        part.positions.push(v.x,v.y,v.z);
+        const tint=geo.attributes.color;
+        if(tint)part.colors.push(tint.getX(i),tint.getY(i),tint.getZ(i));
+        else part.colors.push(color.r,color.g,color.b);
+      }
+      for(let i=0;i<(geo.index?.count??p.count);i++)part.indices.push(start+(geo.index?.getX(i)??i));
+    }
+    for(const child of node.children)collect(child,local);
+  }
+  collect(model.shell,new T.Matrix4());
+  // Capture the stock pose even if the player is cornering or in mid-jump.
+  for(const {pivot,rubber,alloy,brake,stock,z} of model.wheels){
+    const offset=new T.Matrix4().makeTranslation(pivot.position.x,stock.radius,z);
+    collect(rubber,offset,stock.tyre);
+    collect(alloy,offset,stock.rim);
+    collect(brake,offset,stock.brake);
+  }
+  const result={};
+  for(const [key,p] of parts){
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(p.positions,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(p.colors,3));
+    geo.setIndex(p.indices);
+    geo.computeVertexNormals();
+    result[key]=geo;
+  }
+  return result;
+}
+
+export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
+  const meshes=[],dummy=new T.Object3D(),paint=new T.Color();
+  const colors=[0xdce0e0,0x53738c,0x8e3031,0x395349,0x727b82,0xe6dcc9,
+    0x252c36,0x254477,0xb3884a,0xc5c7c9,0xe8e8e3,0x9bafbc];
+  const batch=(name,geo,material,max=capacity)=>{
+    const m=new T.InstancedMesh(geo,material,max);
+    m.name='Traffic '+name;m.count=0;m.frustumCulled=false;
+    m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    scene.add(m);meshes.push(m);
+    return m;
+  };
+  const fleet=new Map();
+  function build(type){
+    const model=models[type],shape=shapes[type],parts=bakeModel(T,model,shape);
+    const standard=(roughness,metalness,envMapIntensity=1)=>new T.MeshStandardMaterial({
+      vertexColors:true,roughness,metalness,envMapIntensity});
+    const materials={paint:standard(.31,.32,1.2),glass:standard(.19,.52,1.45),trim:standard(.76,.12),
+      head:new T.MeshBasicMaterial({color:0xfff5df,toneMapped:false}),
+      tail:new T.MeshBasicMaterial({color:0xff2412,toneMapped:false})};
+    const group={};
+    for(const [key,geo] of Object.entries(parts)){
+      const m=group[key]=batch(type+' '+key,geo,materials[key]);
+      m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
+    }
+    group.front=model.shell.userData.headlamps.center;
+    parts.tail.computeBoundingBox();
+    group.rear=parts.tail.boundingBox.getCenter(new T.Vector3());
+    group.rear.x=parts.tail.boundingBox.max.x;
+    group.frontHalf=Math.abs(model.wheels[0].pivot.position.x);
+    group.rearHalf=Math.abs(model.wheels[2].pivot.position.x);
+    group.axle=model.wheels[0].z;
+    fleet.set(type,group);
+    return group;
+  }
+  const floor=batch('contact',new T.PlaneGeometry(2.4,4.65).rotateX(-Math.PI/2).translate(0,.035,0),
+    new T.MeshBasicMaterial({map:shadow,transparent:true,opacity:.5,depthWrite:false}));
+  const light=(name,w,h,color,count)=>batch(name,new T.BoxGeometry(w,h,.065),
+    new T.MeshBasicMaterial({color,toneMapped:false}),count);
+  const blink=light('indicators',.085,.11,0xffa012,capacity*2);
+  const offset=new T.Matrix4(),matrix=new T.Matrix4();
+  function lens(mesh,x,y,z){
+    offset.makeTranslation(x,y,z);
+    matrix.multiplyMatrices(dummy.matrix,offset);
+    mesh.setMatrixAt(mesh.count++,matrix);
+  }
+  function pose(c,player,{frontHalf,rearHalf,axle}){
+    if(c.body){
+      const {rb,spec}=c.body;
+      dummy.quaternion.fromArray(rb.q);
+      dummy.position.set(rb.p[0]-player.x,rb.p[1],rb.p[2]-player.z);
+      dummy.translateY(-spec.cgHeight);
+      dummy.updateMatrix();
+      return;
+    }
+    const distance=(c.x-player.x)**2+(c.z-player.z)**2;
+    let y=c.y,pitch=c.pitch,roll=0;
+    // Near the player use the same road triangles as the player wheels.
+    if(distance<110**2){
+      // Reuse the local pavement plane for sub-wheelbase motion. A stopped
+      // queue needs no additional tyre casts, even on a steep grade.
+      const plane=c.roadPlane??={x:Infinity,z:Infinity};
+      const stride=distance<28**2?.22:distance<60**2?.8:1.6;
+      if((c.x-plane.x)**2+(c.z-plane.z)**2>stride*stride||plane.edge!==c.edge){
+        const sample=(side,along)=>ground(c.x+side*c.fz+along*c.fx,c.z-side*c.fx+along*c.fz,
+          c.edge.from,c.y);
+        const fl=sample(-frontHalf,axle),fr=sample(frontHalf,axle);
+        const rl=sample(-rearHalf,-axle),rr=sample(rearHalf,-axle);
+        plane.x=c.x;plane.z=c.z;plane.edge=c.edge;
+        plane.valid=Math.max(Math.abs(fl-c.y),Math.abs(fr-c.y),Math.abs(rl-c.y),Math.abs(rr-c.y))<1.2;
+        if(plane.valid){
+          plane.y=(fl+fr+rl+rr)*.25;
+          const dy=(fl+fr-rl-rr)/(4*axle),bank=((fr-fl)/frontHalf+(rr-rl)/rearHalf)*.25;
+          plane.pitch=Math.atan(-dy);plane.roll=Math.atan(bank);
+          plane.dx=c.fx*dy+c.fz*bank;plane.dz=c.fz*dy-c.fx*bank;
+        }
+      }
+      if(plane.valid){
+        y=plane.y+plane.dx*(c.x-plane.x)+plane.dz*(c.z-plane.z);
+        pitch=plane.pitch;roll=plane.roll;
+      }
+    }
+    // Float32 world coordinates in NZ can lose more than the 7 mm lamp
+    // clearance. Keep the large translation in the CPU model-view matrix.
+    dummy.position.set(c.x-player.x,y+.016,c.z-player.z);
+    dummy.rotation.set(pitch,c.yaw,roll,'YXZ');
+    dummy.updateMatrix();
+  }
+  function render(cars,player,time,lamps){
+    for(const m of meshes)m.count=0;
+    for(const c of cars){
+      const group=fleet.get(c.type)??build(c.type);
+      const {paint:body,trim,glass,head,tail,front,rear}=group;
+      pose(c,player,group);
+      body.setColorAt(body.count,paint.set(colors[c.style]));
+      head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
+      tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
+      for(const mesh of [body,trim,glass,head,tail])mesh.setMatrixAt(mesh.count++,dummy.matrix);
+      offset.makeScale(c.halfWidth/.93,1,c.halfLength/2.2);
+      if(!c.body)floor.setMatrixAt(floor.count++,matrix.multiplyMatrices(dummy.matrix,offset));
+      if(c.indicator&&(time+c.id*.1)%.74<.37){
+        lens(blink,c.indicator*(rear.x-.04),rear.y,rear.z-.018);
+        lens(blink,c.indicator*front.x,front.y+.018,front.z+.018);
+      }
+    }
+    for(const m of meshes){
+      m.visible=m.count>0;
+      if(!m.visible)continue;
+      m.position.set(player.x,0,player.z);
+      m.instanceMatrix.needsUpdate=true;
+      if(m.instanceColor)m.instanceColor.needsUpdate=true;
+    }
+  }
+  function spill(uniforms,player,lamps){
+    if(!lamps)return;
+    for(const {paint:bodies,front} of fleet.values())for(let i=0;i<bodies.count&&uniforms.count.value<uniforms.poses.value.length;i++){
+      bodies.getMatrixAt(i,matrix);
+      // Road lighting consumes world-space poses, including the batch origin.
+      matrix.elements[12]+=bodies.position.x;
+      matrix.elements[14]+=bodies.position.z;
+      if((matrix.elements[12]-player.x)**2+(matrix.elements[14]-player.z)**2>95**2)continue;
+      const j=uniforms.count.value++;
+      const inverse=uniforms.poses.value[j].copy(matrix).invert();
+      inverse.elements[14]-=front.z;
+      uniforms.colors.value[j].set(0xfff5da).multiplyScalar(.55*lamps);
+    }
+  }
+  function dispose(){
+    shadow.dispose();
+    for(const mesh of meshes){
+      scene.remove(mesh);
+      mesh.dispose();
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+  }
+  const frustum=new T.Frustum(),projection=new T.Matrix4(),bounds=new T.Sphere();
+  function intersects(c){
+    bounds.center.set(c.x,c.y+.8,c.z);
+    bounds.radius=Math.hypot(c.halfLength,c.halfWidth,1.2);
+    return frustum.intersectsSphere(bounds);
+  }
+  function visibility(camera){
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    return intersects;
+  }
+  return {render,spill,visibility,dispose,meshes};
+}

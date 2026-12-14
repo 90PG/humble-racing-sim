@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolveSettings,CAR_RENAME,settingsForSave} from '../src/js/application/settings.mjs';
+import {readSettings,writeSettings} from '../src/js/infrastructure/storage/settings.mjs';
+
+class Store extends Map {
+  get length(){ return this.size }
+  key(i){ return [...this.keys()][i] }
+  getItem(k){ return this.get(k)??null }
+  setItem(k,v){ this.set(k,v) }
+  removeItem(k){ this.delete(k) }
+}
+const options={stageCount:30};
+test('new settings survive multiple saves including tire 1 and stage 6',()=>{
+  const store=new Store();
+  const first=resolveSettings(null,options);
+  first.stage=6;
+  first.setup.c6z06.tire=1;
+  first.tc=0;
+  let current=first;
+  for(let i=0;i<4;i++){
+    assert.ok(writeSettings(store,current));
+    current=resolveSettings(readSettings(store),options);
+    assert.deepEqual(current,first);
+  }
+});
+
+test('legacy settings migrate once without changing source or losing non-default tires',()=>{
+  const old={car:'gt',stage:6,setup:{gt:{tire:1},sti:{tire:3}},upgrades:{gt:{p:9}}};
+  const current=resolveSettings(old,options);
+  assert.equal(current.stage,17);
+  assert.equal(current.car,'c6z06');
+  assert.equal(current.setup.c6z06.tire,-1);
+  assert.equal(current.setup.wrxsti.tire,3);
+  assert.equal(current.upgrades.c6z06.p,3);
+  assert.deepEqual(resolveSettings(current,options),current);
+  assert.equal(old.setup.gt.tire,1);
+  assert.equal(resolveSettings({stage:9},options).stage,8);
+});
+
+test('record migration preserves existing scores and the rally family',()=>{
+  const store=new Store();
+  writeSettings(store,{car:'gt'});
+  store.set('feichi3.rally.pb.x.42.gt','11');
+  store.set('feichi3.v2.rally.pb.x.42.gt','12');
+  store.set('feichi3.v2.rally.pb.x.42.c6z06','10');
+  readSettings(store,CAR_RENAME);
+  assert.equal(store.get('feichi3.rally.pb.x.42.c6z06'),'11');
+  assert.equal(store.get('feichi3.v2.rally.pb.x.42.c6z06'),'10');
+  assert.equal(store.get('feichi3.v2.rally.pb.x.42.gt'),'12');
+});
+
+test('invalid storage falls back to touch defaults and URL overrides',()=>{
+  const store=new Store();
+  store.set('feichi3.rally.settings.v1','{');
+  assert.equal(readSettings(store),null);
+  const params=new URLSearchParams('manual&drive=auto&weather=rain');
+  const d=resolveSettings(readSettings(null),{touch:true,params});
+  assert.equal(d.quality,'low');
+  assert.equal(d.drive,'auto');
+  assert.equal(d.weather,'rain');
+  assert.equal(writeSettings(null,d),false);
+});
+
+test('saving during lessons keeps the selected car and upgrades without changing live physics',()=>{
+  const live=resolveSettings(null,options);
+  const stock={type:'na8',upg:{...live.upgrades.na8,p:3}};
+  live.car='na8';
+  live.volume=.25;
+  const store=new Store();
+  writeSettings(store,settingsForSave(live,'e90',stock));
+  const restored=resolveSettings(readSettings(store),options);
+  assert.equal(restored.car,'e90');
+  assert.equal(restored.upgrades.na8.p,3);
+  assert.equal(restored.volume,.25);
+  assert.equal(live.car,'na8');
+  assert.equal(live.upgrades.na8.p,0);
+});
+
+test('language defaults to auto, URL can force it, invalid values fall back',()=>{
+  assert.equal(resolveSettings(null,options).lang,'auto');
+  const d=resolveSettings(null,{...options,params:new URLSearchParams('lang=en')});
+  assert.equal(d.lang,'en');
+  assert.equal(resolveSettings({lang:'zh'},options).lang,'zh');
+  assert.equal(resolveSettings({lang:'fr'},options).lang,'auto');
+});
+
+test('bad car and fractional tire selections cannot break startup',()=>{
+  const invalid={car:{toString:null},setup:{c6z06:{tire:1.5}}};
+  const d=resolveSettings(invalid,options);
+  assert.equal(d.car,'c6z06');
+  assert.equal(d.setup.c6z06.tire,-1);
+});

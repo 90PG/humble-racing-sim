@@ -1,0 +1,179 @@
+// The preview shares geometry and materials with the car but never borrows its transform.
+const GARAGE_IMAGES={};
+let garageRenderer,garageRelease,garageFrame,previewAxle=0;
+function garagePhoto(type,view){
+  const model=game.car.models[type],detail=view==='side',wheel=view==='wheel';
+  const w=wheel?360:detail?864:264,h=wheel?360:detail?344:148;
+  const ren=garageRenderer??=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  clearTimeout(garageRelease);
+  garageRelease=setTimeout(()=>{
+    ren.dispose();ren.forceContextLoss?.();garageRenderer=null;
+  },8000);
+  ren.setSize(w,h);
+  const scene=new T.Scene(),group=new T.Group();
+  scene.add(group,new T.HemisphereLight(0xe6f3ff,0xcac4b5,1.65));
+  for(const [x,y,z,intensity] of [[5,7,3,2.4],[2,3,-5,1.6],[-3,3,2,1]]){
+    const light=new T.DirectionalLight(0xfff6e7,intensity);
+    light.position.set(x,y,z);
+    scene.add(light);
+  }
+  function staticWheel(w){
+    const part=w.pivot.clone();
+    part.position.set(0,0,0);
+    part.rotation.set(0,0,0);
+    part.children[0].rotation.set(0,0,0);
+    return part;
+  }
+  if(wheel){
+    group.add(staticWheel(model.wheels[previewAxle*2+1]));
+  }else{
+    const shell=model.shell.clone();
+    shell.visible=true;
+    group.add(shell);
+    for(const w of model.wheels){
+      const part=staticWheel(w);
+      part.position.set(w.pivot.position.x,w.radius,w.z);
+      group.add(part);
+    }
+  }
+  group.traverse(o=>{o.visible=true});
+  group.rotation.set(0,wheel?.15:detail?.36:.93,0);
+  group.rotateOnWorldAxis(new T.Vector3(0,0,1),wheel?0:-.16);
+  const bounds=new T.Box3().setFromObject(group,true);
+  const size=bounds.getSize(new T.Vector3()),c=bounds.getCenter(new T.Vector3());
+  const half=Math.max(size.z,size.y*w/h)*(wheel?.547:.552);
+  const cam=new T.OrthographicCamera(-half,half,half*h/w,-half*h/w,.1,40);
+  cam.position.set(c.x+10,c.y,c.z);
+  cam.lookAt(c);
+  ren.render(scene,cam);
+  return ren.domElement.toDataURL('image/png');
+}
+function garageSnapshots(){
+  if(GARAGE_IMAGES.done||!game.car?.models||typeof T==='undefined')return;
+  GARAGE_IMAGES.done=true;
+  try{
+    for(const type of CAR_ORDER){
+      game.car.setColor(type);
+      GARAGE_IMAGES[type]=garagePhoto(type,'card');
+    }
+  }catch(e){console.warn('Garage portraits',e)}
+}
+function refreshGaragePortraits(type){
+  if(!GARAGE_IMAGES.done||!game.car?.models[type])return;
+  try{
+    const photo=GARAGE_IMAGES[type]=garagePhoto(type,'card');
+    for(const img of document.querySelectorAll('[data-car-img="'+type+'"],[data-home-car="'+type+'"] img'))img.src=photo;
+    if(type===settings.car&&$('home-start-car'))$('home-start-car').src=photo;
+  }catch(e){console.warn('Garage portrait',e)}
+}
+function updateWheelPreview(type){
+  cancelAnimationFrame(garageFrame);
+  garageFrame=requestAnimationFrame(()=>{
+    const strip=$('wheel-preview');
+    if(carDetailType!==type||!strip||!game.car?.models[type])return;
+    try{
+      strip.querySelector('[data-view="side"]').src=garagePhoto(type,'side');
+      const detail=strip.querySelector('[data-view="wheel"]');
+      detail.src=garagePhoto(type,'wheel');
+      detail.alt=t(previewAxle?'wheel.viewRear':'wheel.viewFront')+' · '+CAR_SPECS[type].wheelFit.axles[previewAxle].size;
+      strip.classList.remove('hidden');
+    }catch(e){strip.classList.add('hidden');console.warn('Wheel preview',e)}
+  });
+}
+
+function wheelControls(type){
+  const sim=game.simulation,sp=CAR_SPECS[type],setup=setupOf(type);
+  const {axles,stock}=sp.wheelFit,sets=sim.wheelSets(sp);
+  const options=(items,selected)=>items.map(([key,label])=>
+    '<option value="'+key+'"'+(key===selected?' selected':'')+'>'+label+'</option>').join('');
+  const select=(field,label,items,selected)=>
+    '<label><span>'+t(label)+'</span><select data-wheel="'+field+'"'+(items.length<2?' disabled':'')+'>'+options(items,selected)+'</select></label>';
+  const pair=values=>values[0]===values[1]?values[0]:values.join(' · ');
+  const steps=[...new Set(sets.map(s=>s.rimStep))].sort((a,b)=>a-b);
+  const diameters=steps.map(step=>[step,pair(sets[0].axles.map(a=>(a.inches+step)+'″'))]);
+  const tyres=sets.flatMap((set,i)=>set.rimStep===setup.rimStep?[[i,pair(set.axles.map(a=>a.size))]]:[]);
+  const current=sets.findIndex(s=>s.rimStep===setup.rimStep&&s.wF===setup.wF&&s.wR===setup.wR);
+  const stockStyle=sim.wheelFace(sp,0);
+  const faces=sim.rimStyles.map((name,i)=>[i,t('wheel.'+name)+(i?'':' · '+t('wheel.'+stockStyle))]);
+  const rim=(a,i)=>select(i?'rimR':'rimF',i?'wheel.rearRim':'wheel.frontRim',a.choices.map(j=>[j,j+'J']),a.j);
+  const stats=axles.map((a,i)=>{
+    const delta=100*(a.ratio-1);
+    return '<span>'+t(i?'wheel.rear':'wheel.front')+' <b>'+(a.radius*2000).toFixed(1)+' mm</b> '+(delta>0?'+':'')+delta.toFixed(2)+'%</span>';
+  }).join('');
+  const reset=stock&&!setup.rimStyle&&!settings.carColor[type]?.rim;
+  return `<div class="wheel-title"><h3>${t('wheel.title')}</h3>
+    <div>${[0,1].map(i=>`<button type="button" data-view-axle="${i}" aria-pressed="${i===previewAxle}">${t(i?'wheel.viewRear':'wheel.viewFront')}</button>`).join('')}</div>
+    <button type="button" data-wheel-reset aria-label="${t('wheel.reset')}" title="${t('wheel.reset')}" ${reset?'disabled':''}></button></div>
+    <div class="wheel-grid">
+      ${select('rimStep','wheel.diameter',diameters,setup.rimStep)}
+      ${select('tyres','wheel.tyres',tyres,current)}
+      ${axles.map(rim).join('')}
+    </div>
+    <div class="wheel-deltas" aria-live="polite">${stats}</div>
+    <p class="wheel-warning" role="status" hidden></p>
+    <div class="wheel-grid wheel-look">
+      ${select('rimStyle','wheel.face',faces,setup.rimStyle||0)}
+      <div><span>${t('wheel.colour')}</span><div class="paint-swatches wheel-paint" data-dpart="rim"></div></div>
+    </div>`;
+}
+function syncBrakeCompatibility(type){
+  const sim=game.simulation,sp=CAR_SPECS[type];
+  const large=sim.wheelSets(sp,true),standard=sim.wheelSets(sp,false);
+  const blocked=!canFitLargeBrakes(type);
+  const active=sp.wheelFit.bigBrakes&&large.length!==standard.length;
+  const box=$('car-detail'),label=t('wheel.brakeBlocked');
+  for(const node of box.querySelectorAll('.wheel-warning')){
+    node.hidden=!blocked&&!active;
+    node.textContent=blocked?label:active?t('wheel.brakeActive'):'';
+  }
+  for(const pack of UPGRADE_PACKS){
+    if(pack.u.b<2)continue;
+    const btn=box.querySelector('[data-dpack="'+pack.id+'"]');
+    btn.disabled=blocked;
+    btn.title=blocked?label:tOr('upgrade.pack.'+pack.id+'.desc',pack.desc);
+  }
+  const plus=box.querySelector('[data-dupg="b"] [data-ddir="1"]');
+  plus.disabled=blocked&&upgradeOf(type).b>=1;
+  plus.title=plus.disabled?label:t('garage.inc');
+}
+function syncWheelPanel(type,focus){
+  if(carDetailType!==type)return;
+  const box=$('wheel-controls');
+  if(focus==='rimF'||focus==='rimR')previewAxle=Number(focus==='rimR');
+  box.innerHTML=wheelControls(type);
+  box.querySelector('[data-wheel-reset]').append(RallyRuntime.resetIcon());
+  syncBrakeCompatibility(type);
+  paintSwatches(type,box.querySelector('.wheel-paint'),'rim');
+  syncPaintSwatches(type);
+  if(focus)box.querySelector('[data-wheel="'+focus+'"]')?.focus({preventScroll:true});
+  updateWheelPreview(type);
+}
+function changeWheelControl(type,field,value){
+  const sim=game.simulation,sp=CAR_SPECS[type],setup=setupOf(type);
+  if(field==='rimStyle'){
+    if(!sim.rimStyles[value])return;
+    setup.rimStyle=value;
+    for(const car of [game.car,game.ghost])car?.syncWheels?.(type);
+    saveSettings();
+  }else if(field==='rimF'||field==='rimR'){
+    if(!sp.wheelFit.axles[field==='rimF'?0:1].choices.includes(value))return;
+    setup[field]=value;
+    setupChanged(type);
+  }else if(field==='reset'){
+    setup.rimStyle=0;
+    clearCarColor(type,'rim');
+    if(!sp.wheelFit.stock)selectWheelSet(type,sim.wheelSets(sp)[0]);
+    else{
+      for(const car of [game.car,game.ghost])car?.syncWheels?.(type);
+      saveSettings();
+    }
+  }else{
+    const set=field==='rimStep'?sim.wheelChange(sp,setup,'rimStep',value):sim.wheelSets(sp)[value];
+    if(!set)return;
+    selectWheelSet(type,set);
+  }
+  syncWheelPanel(type,field);
+  $('car-detail').querySelector('dl').innerHTML=carDetailParamsHTML(type);
+  updateGarageTuningLines();
+  refreshGaragePortraits(type);
+}

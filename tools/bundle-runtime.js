@@ -1,0 +1,20 @@
+'use strict';
+const path = require('node:path');
+const esbuild = require('esbuild');
+
+function bundle(entry, globalName) {
+  const result = esbuild.buildSync({
+    absWorkingDir:path.join(__dirname,'..'),
+    entryPoints:[entry], bundle:true, format:'iife', globalName,
+    platform:'browser', target:'es2021', charset:'utf8', write:false,
+    legalComments:'none', supported:{'inline-script':true},
+  });
+  return result.outputFiles[0].text;
+}
+
+function browserRuntime(){
+  const worker=bundle('src/js/infrastructure/physics-worker.mjs');
+  const inline=JSON.stringify(worker).replace(/</g,'\\u003c');
+  return bundle('src/js/application/runtime.mjs','RallyRuntime')+'\nconst PHYSICS_WORKER='+inline+';\n';
+}
+module.exports={bundle,browserRuntime};

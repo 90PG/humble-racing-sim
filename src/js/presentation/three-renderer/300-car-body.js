@@ -1,0 +1,821 @@
+function carMesh(parent,geometry,material){
+  const mesh=new T.Mesh(geometry,material);
+  mesh.castShadow=mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function carBox(parent,material,w,h,d,x,y,z){
+  const mesh=carMesh(parent,new T.BoxGeometry(w,h,d),material);
+  mesh.position.set(x,y,z);
+  return mesh;
+}
+
+function carQuad(vertices,a,b,c,d){
+  vertices.push(...a,...b,...c,...a,...c,...d);
+}
+
+function carFacetGeometry(vertices){
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function carFacets(parent,vertices,material){
+  return carMesh(parent,carFacetGeometry(vertices),material);
+}
+
+function carHoodHeight(shape,z){
+  const [z0,,y0]=shape.body.at(-2),[z1,,y1]=shape.body.at(-1);
+  return lerp(y0,y1,(z-z0)/(z1-z0));
+}
+
+function carBodySideWidth(width,shoulder,y,taper=.15){
+  return width-(shoulder-y)*taper;
+}
+
+function buildCarNose(vertices,shape,shoulder,shoulderLow){
+  const [outer,yRear,zRear]=shoulder;
+  const count=shape.noseEdge.length;
+  const top=shape.noseEdge.map(([x,z])=>[x,carHoodHeight(shape,z),z]);
+  const rear=top.map(([x],i)=>[i===count-1?outer:x,yRear,zRear]);
+  // 保险杠和翼子板向内收同一个坡度，转角两侧的面各自共面。
+  const base=top.map(([x,y,z])=>[x===0?0:carBodySideWidth(x,y,shape.frontSill),shape.frontSill,z]);
+  const under=base.map(([x,y],i)=>i===count-1?shoulderLow:[x,y,zRear]);
+  const mirror=([x,y,z])=>[-x,y,z];
+  const pair=(a,b,c,d)=>{
+    carQuad(vertices,a,b,c,d);
+    carQuad(vertices,mirror(d),mirror(c),mirror(b),mirror(a));
+  };
+  for(let i=1;i<count;i++){
+    pair(rear[i],rear[i-1],top[i-1],top[i]);
+    pair(base[i-1],base[i],top[i],top[i-1]);
+  }
+  pair(shoulderLow,shoulder,top.at(-1),base.at(-1));
+  for(let i=1;i<count;i++){
+    pair(under[i-1],under[i],base[i],base[i-1]);
+  }
+}
+
+function wheelWell(spec,axle){
+  const {halfTrack,radius}=factoryWheel(spec,axle);
+  const choices=game.simulation.wheelSets(spec);
+  const r=Math.max(...choices.map(s=>s.axles[axle].radius));
+  const half=Math.max(...choices.map(s=>s.axles[axle].width))*.5;
+  // At lock the inboard shoulder sweeps under the floor. The longitudinal
+  // extreme occurs before full lock when the diagonal points forward.
+  const angle=axle?0:spec.maxSteer;
+  return {radius,inside:halfTrack-half*Math.cos(angle)-r*Math.sin(angle)-.018,
+    reach:axle?r:Math.hypot(r,half)};
+}
+
+function buildSimpleCarShell(parent,shape,spec,paint,trim){
+  const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;
+  const vertices=[];
+  const sections=body.map(([z,width,y])=>[[width,y,z],[-width,y,z]]);
+
+  // 车身上沿用大平面构成，轮拱只切在侧板上。
+  for(let i=1;i<sections.length;i++){
+    const [rightRear,leftRear]=sections[i-1], [rightFront,leftFront]=sections[i];
+    if(shape.cockpit&&i===2){
+      const [back,cowl,w]=shape.cockpit;
+      const edge=z=>{
+        const t=(z-rightRear[2])/(rightFront[2]-rightRear[2]);
+        return [lerp(rightRear[0],rightFront[0],t),lerp(rightRear[1],rightFront[1],t),z];
+      };
+      const rb=edge(back),rc=edge(cowl);
+      const lb=[-rb[0],rb[1],back],lc=[-rc[0],rc[1],cowl];
+      carQuad(vertices,rightRear,leftRear,lb,rb);
+      carQuad(vertices,rc,lc,leftFront,rightFront);
+      carQuad(vertices,rb,[w,rb[1],back],[w,rc[1],cowl],rc);
+      carQuad(vertices,[-w,rb[1],back],lb,lc,[-w,rc[1],cowl]);
+    }else if(!shape.noseEdge||i<sections.length-1)carQuad(vertices,rightRear,leftRear,leftFront,rightFront);
+  }
+  const rear=sections[0],front=sections.at(-1);
+  const midRear=sections[1],midFront=sections.at(-2);
+  const bottom=([width,y,z],inset=0,height=sill)=>[carBodySideWidth(width,y,height,sideTaper),height,z+inset];
+  const rearLow=bottom(rear[0],bumperInset);
+  const frontLow=bottom(front[0],-frontInset,frontSill);
+  const mirror=([x,y,z])=>[-x,y,z];
+  const quadPair=(a,b,c,d)=>{
+    carQuad(vertices,a,b,c,d);
+    carQuad(vertices,mirror(d),mirror(c),mirror(b),mirror(a));
+  };
+  quadPair(rearLow,rear[0],midRear[0],bottom(midRear[0]));
+  const shoulderLow=bottom(midFront[0],0,frontSill);
+  if(shape.noseEdge)buildCarNose(vertices,shape,midFront[0],shoulderLow);
+  else quadPair(shoulderLow,midFront[0],front[0],frontLow);
+
+  const shoulders=sections.slice(1,-1).map(section=>section[0]);
+  const z0=midRear[0][2],z1=midFront[0][2];
+  const outline=shoulders.map(([,y,z])=>[z,y]);
+  outline.push([z1,frontSill]);
+  const sidePoint=([z,y])=>{
+    const i=shoulders.findIndex(([, ,end],i)=>i>0&&z<=end);
+    const [wA,yA,zA]=shoulders[i-1], [wB,yB,zB]=shoulders[i];
+    const t=(z-zA)/(zB-zA),width=lerp(wA,wB,t);
+    const shoulder=lerp(yA,yB,t);
+    return [carBodySideWidth(width,shoulder,y,sideTaper),y,z];
+  };
+  const liners=[];
+  const axleZ=spec.wheelbase/2;
+  const axleWheels=[wheelWell(spec,0),wheelWell(spec,1)];
+  for(const [i,axle] of [axleZ,-axleZ].entries()){
+    const {radius:r,inside,reach}=axleWheels[i];
+    const y=r-(spec.rideLift||0);
+    const gap=Math.max(.052,shape.archGap??0);
+    const radius=r+gap,span=Math.max(radius,reach+.056);
+    // Shoulder facets cover steering sweep with up to 40 mm of static lowering.
+    const profile=shape.noseEdge||shape.roundedArches||shape.archGap!=null
+      ?[[1,.33],[.77,.77],[.33,1]]:[[1,.485],[.485,1]];
+    const arch=[[axle+span,axle>0?frontSill:sill],
+      ...profile.map(([dz,dy])=>[axle+span*dz,y+radius*dy]),
+      ...profile.slice().reverse().map(([dz,dy])=>[axle-span*dz,y+radius*dy]),
+      [axle-span,sill]];
+    outline.push(...arch);
+    if(shape.cockpit||shape.archLiners){
+      // 轮拱内侧封住地面视线，前轮内壁给满舵留空间。
+      const outer=arch.map(sidePoint),inner=arch.map(([z,y])=>[inside,y,z]);
+      const pair=(a,b,c,d)=>{
+        carQuad(liners,a,b,c,d);
+        carQuad(liners,mirror(d),mirror(c),mirror(b),mirror(a));
+      };
+      for(let j=1;j<arch.length;j++)pair(outer[j-1],inner[j-1],inner[j],outer[j]);
+      for(let j=inner.length-2;j>0;j--){
+        const a=inner.at(-1),b=inner[j],c=inner[j-1];
+        liners.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
+      }
+    }
+  }
+  outline.push([z0,sill]);
+  const points=outline.map(sidePoint);
+  const triangles=T.ShapeUtils.triangulateShape(outline.map(([z,y])=>new T.Vector2(z,y)),[]);
+  for(const [a,b,c] of triangles){
+    vertices.push(...points[c],...points[b],...points[a],
+      ...mirror(points[a]),...mirror(points[b]),...mirror(points[c]));
+  }
+
+  if(!shape.noseEdge)carQuad(vertices,mirror(frontLow),frontLow,front[0],front[1]);
+  carQuad(vertices,rearLow,mirror(rearLow),rear[1],rear[0]);
+  // 收在车轮内侧的底板。
+  const floorWidth=Math.min(...axleWheels.map(w=>w.inside));
+  carQuad(vertices,[-floorWidth,sill,rearLow[2]],[floorWidth,sill,rearLow[2]],
+    [floorWidth,frontSill,shape.noseEdge?midFront[0][2]:frontLow[2]],
+    [-floorWidth,frontSill,shape.noseEdge?midFront[0][2]:frontLow[2]]);
+  carFacets(parent,vertices,paint);
+  if(liners.length)carFacets(parent,liners,trim);
+}
+
+function buildYarisShell(parent,shape,spec,paint,trim){
+  const {body,sill,bumperInset,frontInset}=shape;
+  const halfWheelbase=spec.wheelbase/2;
+  const arches=[halfWheelbase,-halfWheelbase].map((z,axle)=>{
+    const {radius,inside,reach}=wheelWell(spec,axle);
+    // 七段折线留出前轮转向间隙，同时保留真车的圆拱剪影。
+    const gap=radius+.052;
+    const profile=[[-1.02,0],[-1,.33],[-.77,.77],[-.33,1],[.33,1],[.77,.77],[1,.33],[1.02,0]];
+    const points=profile.map(([along,up])=>[z+along*(reach+.056),up?radius+gap*up:sill]);
+    return {points,inside};
+  });
+  const stations=[...new Set([
+    ...body.map(([z])=>z),...arches.flatMap(({points})=>points.map(([z])=>z))
+  ])].sort((a,b)=>a-b);
+  const rings=stations.map((z,i)=>{
+    const upper=body.findIndex(([end],j)=>j>0&&z<=end);
+    const a=body[upper-1],b=body[upper],t=(z-a[0])/(b[0]-a[0]);
+    const [width,top,slopeWidth]=a.slice(1).map((v,j)=>lerp(v,b[j+1],t));
+    const shoulder=top-2*slopeWidth;
+    const arch=arches.find(({points})=>z>=points[0][0]&&z<=points.at(-1)[0]);
+    let low=sill;
+    if(arch){
+      const j=arch.points.findIndex(([end],j)=>j>0&&z<=end);
+      const [za,ya]=arch.points[j-1],[zb,yb]=arch.points[j];
+      low=lerp(ya,yb,(z-za)/(zb-za));
+    }
+    const inset=i===0?bumperInset:i===stations.length-1?-frontInset:0;
+    const point=(x,y)=>[x,y,z+inset*(top-y)/(top-sill)];
+    return {
+      low:point(width-.14*(shoulder-low),low),
+      shoulder:point(width,shoulder),deck:point(width-slopeWidth,top),arch,
+      bodyEdge:z===b[0]
+    };
+  });
+  const panels=[],liners=[];
+  const mirror=([x,y,z])=>[-x,y,z];
+  const pair=(vertices,a,b,c,d)=>{
+    carQuad(vertices,a,b,c,d);
+    carQuad(vertices,mirror(d),mirror(c),mirror(b),mirror(a));
+  };
+  // 轮拱折点仅切分侧板，车肩和上沿只在车身截面处转折。
+  let previous=rings[0];
+  for(let i=1;i<rings.length;i++){
+    const a=rings[i-1],b=rings[i];
+    pair(panels,a.low,a.shoulder,b.shoulder,b.low);
+    if(b.bodyEdge){
+      pair(panels,previous.shoulder,previous.deck,b.deck,b.shoulder);
+      carQuad(panels,previous.deck,mirror(previous.deck),mirror(b.deck),b.deck);
+      previous=b;
+    }
+    if(a.arch&&a.arch===b.arch){
+      const x=a.arch.inside,inner=([,y,z])=>[x,y,z];
+      pair(liners,a.low,b.low,inner(b.low),inner(a.low));
+    }
+  }
+  for(const [ring,front] of [[rings[0],false],[rings.at(-1),true]]){
+    const {low,shoulder,deck}=ring;
+    const end=[mirror(low),low,shoulder,deck,mirror(deck),mirror(shoulder)];
+    if(!front)end.reverse();
+    for(let i=1;i<end.length-1;i++)panels.push(...end[0],...end[i],...end[i+1]);
+  }
+  const floorHalfWidth=arches[0].inside,z0=rings[0].low[2],z1=rings.at(-1).low[2];
+  carQuad(panels,[-floorHalfWidth,sill,z0],[floorHalfWidth,sill,z0],
+    [floorHalfWidth,sill,z1],[-floorHalfWidth,sill,z1]);
+  carFacets(parent,panels,paint);
+  carFacets(parent,liners,trim);
+}
+
+function carCabinCorners([y,w,rear,front,rearWidth=w,rearY=y]){
+  return [[-w,y,front],[w,y,front],[rearWidth,rearY,rear],[-rearWidth,rearY,rear]];
+}
+
+function buildCarCabin(parent,shape,roof,glass){
+  const {roofline,glassRoof,cabin}=shape;
+  const [beltY,beltW,rearZ,frontZ,rearW=beltW,rearY=beltY]=cabin[0];
+  const [roofY,roofW]=cabin[1],taper=(beltW-roofW)/(roofY-beltY);
+  const point=([z,y],side)=>{
+    const t=clamp((frontZ-z)/(frontZ-rearZ),0,1);
+    const x=lerp(beltW,rearW,t)-taper*(y-lerp(beltY,rearY,t));
+    return [side*x,y,z];
+  };
+  const roofVertices=[],glassVertices=[];
+  for(let i=1;i<roofline.length;i++){
+    const a=roofline[i-1],b=roofline[i];
+    carQuad(glassRoof.includes(i-1)?glassVertices:roofVertices,point(a,-1),point(a,1),point(b,1),point(b,-1));
+  }
+  let contour=roofline;
+  if(shape.rearPillar!=null){
+    const a=roofline[0],b=roofline.at(-1),c=roofline.at(-2),z=shape.rearPillar;
+    const base=[z,lerp(a[1],b[1],(z-a[0])/(b[0]-a[0]))];
+    contour=[...roofline.slice(0,-1),base];
+    roofVertices.push(...point(b,1),...point(c,1),...point(base,1),
+      ...point(base,-1),...point(c,-1),...point(b,-1));
+  }
+  // One continuous pane per side, bounded by the model's roofline and rear quarter.
+  const triangles=T.ShapeUtils.triangulateShape(contour.map(([z,y])=>new T.Vector2(z,y)),[]);
+  for(const [a,b,c] of triangles){
+    glassVertices.push(...point(contour[c],1),...point(contour[b],1),...point(contour[a],1),
+      ...point(contour[a],-1),...point(contour[b],-1),...point(contour[c],-1));
+  }
+  carFacets(parent,roofVertices,roof).userData.hideInHoodView=true;
+  carFacets(parent,glassVertices,glass).userData.hideInHoodView=true;
+}
+
+function buildFramedWindscreen(parent,base,top,border,trim,glass){
+  const [beltW,beltY,frontZ]=base,[roofW,roofY,roofZ]=top;
+  const inset=border/Math.hypot(roofY-beltY,roofZ-frontZ);
+  const contour=(edge,bottom,upper,corner)=>{
+    const shoulder=upper-corner;
+    const width=t=>lerp(beltW,roofW,t)-edge;
+    const point=(x,t)=>[x,lerp(beltY,roofY,t),lerp(frontZ,roofZ,t)];
+    return [point(-width(bottom),bottom),point(width(bottom),bottom),
+      point(width(shoulder),shoulder),point(width(upper)-corner,upper),
+      point(-width(upper)+corner,upper),point(-width(shoulder),shoulder)];
+  };
+  // 玻璃和窗框共用边缘，窗框的上角只切一刀。
+  const outer=contour(0,0,1,.055),inner=contour(border,inset,1-inset,.038);
+  const frame=[],pane=[];
+  for(let i=0;i<outer.length;i++){
+    const next=(i+1)%outer.length;
+    carQuad(frame,outer[i],outer[next],inner[next],inner[i]);
+    carQuad(frame,inner[i],inner[next],outer[next],outer[i]);
+  }
+  for(let i=1;i<inner.length-1;i++){
+    pane.push(...inner[0],...inner[i],...inner[i+1],...inner[i+1],...inner[i],...inner[0]);
+  }
+  carFacets(parent,frame,trim);
+  carFacets(parent,pane,glass);
+}
+
+function buildConvertibleCabin(parent,shape,trim,glass){
+  const [back,cowl,w]=shape.cockpit;
+  const [,beltW,frontZ,roofY,roofW,roofZ]=shape.windscreen;
+  const [z0,,y0]=shape.body[1],[z1,,y1]=shape.body.at(-2);
+  const deckY=z=>lerp(y0,y1,(z-z0)/(z1-z0));
+  const beltY=deckY(frontZ)-.005;
+  const rim=[[-w,deckY(back),back],[w,deckY(back),back],[w,deckY(cowl),cowl],[-w,deckY(cowl),cowl]];
+  const floor=rim.map(([x,,z])=>[x,.55,z]);
+  const tub=[];
+  carQuad(tub,floor[3],floor[2],floor[1],floor[0]);
+  for(let i=0;i<rim.length;i++){
+    const next=(i+1)%rim.length;
+    carQuad(tub,rim[next],rim[i],floor[i],floor[next]);
+  }
+  carFacets(parent,tub,trim);
+  const cabin=new T.Group();
+  cabin.userData.hideInHoodView=true;
+  parent.add(cabin);
+  if(shape.windscreenFrame){
+    buildFramedWindscreen(cabin,[beltW,beltY,frontZ],[roofW,roofY,roofZ],shape.windscreenFrame,trim,glass);
+  }else{
+    const pane=[],a=[-beltW,beltY,frontZ],b=[beltW,beltY,frontZ],c=[roofW,roofY,roofZ],d=[-roofW,roofY,roofZ];
+    carQuad(pane,a,b,c,d);
+    carQuad(pane,d,c,b,a);
+    carFacets(cabin,pane,glass);
+    carBox(cabin,trim,roofW*2+.04,.035,.045,0,roofY,roofZ);
+    for(const side of [-1,1]){
+      const pillar=carBox(cabin,trim,.041,Math.hypot(roofY-beltY,roofZ-frontZ),.048,
+        side*(roofW+beltW)*.5,(roofY+beltY)*.5,(roofZ+frontZ)*.5);
+      pillar.rotation.set(Math.atan2(roofZ-frontZ,roofY-beltY),0,side*Math.atan2(beltW-roofW,roofY-beltY));
+    }
+  }
+  for(const side of [-1,1]){
+    carBox(cabin,trim,.35,.24,.12,side*.30,deckY(back)-.13,back+.24).rotation.x=-.19;
+  }
+}
+
+function build458Stripe(parent,shape){
+  const {body,roofline}=shape;
+  const [rear,shoulder,hood,nose]=body.map(([z,,y])=>[z,y]);
+  const deckPoint=(z,a,b)=>[z,lerp(a[1],b[1],(z-a[0])/(b[0]-a[0]))];
+  const panels=[
+    [rear,shoulder],
+    [shoulder,deckPoint(roofline.at(-1)[0]-.015,shoulder,hood)],
+    [deckPoint(roofline[0][0]+.015,shoulder,hood),hood],
+    [hood,nose],
+    [roofline[2],roofline[1]]
+  ];
+  for(const [color,lanes] of [[0x244178,[[-.105,.105]]],[0xf1eee4,[[-.154,-.105],[.105,.154]]]]){
+    const material=new T.MeshStandardMaterial({color,roughness:.86});
+    const deck=[],roof=[];
+    for(const [i,[[z0,y0],[z1,y1]]] of panels.entries()){
+      for(const [left,right] of lanes)carQuad(i===panels.length-1?roof:deck,
+        [left,y0+.004,z0],[left,y1+.004,z1],[right,y1+.004,z1],[right,y0+.004,z0]);
+    }
+    carFacets(parent,deck,material).castShadow=false;
+    const roofStripe=carFacets(parent,roof,material);
+    roofStripe.castShadow=false;
+    roofStripe.userData.hideInHoodView=true;
+  }
+}
+
+function buildCarDetails(parent,type,shape,paint,trim,head,tail){
+  const {body,sill,bumperInset=0,frontInset=bumperInset,frontSill=sill}=shape;
+  const [rear]=body[0];
+  const headlights=[],taillights=[],grille=[];
+  const rect=(x,y,w,h)=>[
+    [x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]
+  ];
+  const circle=(x,y,r,count)=>Array.from({length:count},(_,i)=>{
+    const angle=i*Math.PI*2/count;
+    return [x+r*Math.cos(angle),y+r*Math.sin(angle)];
+  });
+  const panel=(vertices,points)=>{
+    for(let i=1;i<points.length-1;i++)vertices.push(...points[0],...points[i],...points[i+1]);
+  };
+
+  // 灯面沿保险杠的平面投影，留出很小的间距，避免和车身重叠闪烁。
+  const endPanel=(vertices,outline,isFront,offset=.007)=>{
+    const [z,,top]=isFront?body.at(-1):body[0];
+    const lower=isFront?frontSill:sill;
+    const inset=isFront?frontInset:bumperInset;
+    const direction=isFront?1:-1;
+    const points=outline.map(([x,y])=>[x,y,z+direction*(offset-inset*(top-y)/(top-lower))]);
+    if(!isFront)points.reverse();
+    panel(vertices,points);
+  };
+  const lightPair=(outline,isFront,offset)=>{
+    const vertices=isFront?headlights:taillights;
+    endPanel(vertices,outline,isFront,offset);
+    endPanel(vertices,outline.map(([x,y])=>[-x,y]).reverse(),isFront,offset);
+  };
+  const rectLights=(x,y,w,h,isFront)=>lightPair(rect(x,y,w,h),isFront);
+  const roundLights=(x,y,r,isFront,offset)=>lightPair(circle(x,y,r,12),isFront,offset);
+  const splitGrille=(inner,outer,bottom,top,taper)=>{
+    const outline=[[inner,bottom],[outer-taper,bottom],[outer,bottom+(top-bottom)*.68],
+      [outer-.018,top],[inner+.012,top]];
+    endPanel(grille,outline,true);
+    endPanel(grille,outline.map(([x,y])=>[-x,y]).reverse(),true);
+  };
+  const hoodLights=lens=>{
+    for(const side of [-1,1]){
+      const points=lens.map(([x,z])=>[side*x,carHoodHeight(shape,z)+.007,z]);
+      if(side>0)points.reverse();
+      panel(headlights,points);
+    }
+  };
+  const hoodRectLights=(x,z,w,d)=>hoodLights(rect(x,z,w,d));
+
+  switch(type){
+    case 'c6z06':
+      hoodRectLights(.59,2.02,.21,.25);
+      for(const x of [.41,.62]){
+        for(const sign of [-1,1])endPanel(grille,circle(x*sign,.745,.092,12),false,.008);
+        roundLights(x,.745,.066,false,.015);
+      }
+      endPanel(grille,rect(0,.53,.42,.165),false);
+      endPanel(grille,[[-.69,.18],[.69,.18],[.61,.34],[-.61,.34]],false);
+      endPanel(taillights,rect(0,.818,.34,.018),false);
+      for(const side of [-1,1])carBox(parent,trim,.17,.081,.12,.948*side,.87,.46);
+      carBox(parent,trim,1.58,.035,.12,0,.884,-2.156);
+      break;
+    case 'f458italia':
+    case 'f458speciale': {
+      const [z0,,y0]=body.at(-2),[z1,,y1]=body.at(-1);
+      for(const side of [-1,1]){
+        const lens=[[.51,2.205],[.62,2.17],[.78,1.80],[.69,1.87]];
+        const points=lens.map(([x,z])=>[side*x,lerp(y0,y1,(z-z0)/(z1-z0))+.008,z]);
+        panel(headlights,side>0?points:points.reverse());
+      }
+      roundLights(.692,.708,.075,false);
+      const inlet=[[.09,.208],[.583,.187],[.614,.332],[.148,.334]];
+      endPanel(grille,inlet,true);
+      endPanel(grille,inlet.map(([x,y])=>[-x,y]).reverse(),true);
+      for(const x of [-.113,0,.113])endPanel(grille,circle(x,.258,.044,8),false);
+      if(shape.stripe)build458Stripe(parent,shape);
+      break;
+    }
+    case 'a3rally':
+      endPanel(grille,[[-.36,.414],[.36,.414],[.49,.665],[-.49,.665]],true);
+      rectLights(.615,.686,.25,.058,true);
+      rectLights(.602,.750,.287,.080,false);
+      break;
+    case 'e90':
+      lightPair([[.33,.57],[.56,.543],[.688,.573],[.714,.664],[.386,.634]],true);
+      lightPair([[.325,.752],[.709,.732],[.745,.889],[.48,.884],[.325,.83]],false);
+      splitGrille(.018,.313,.474,.643,.041);
+      endPanel(grille,rect(0,.355,.93,.072),true);
+      endPanel(grille,rect(0,.698,.374,.12),false);
+      break;
+    case 'm3g80':
+      rectLights(.535,.60,.28,.058,true);
+      rectLights(.585,.80,.32,.075,false);
+      splitGrille(.017,.384,.269,.668,.025);
+      endPanel(grille,rect(0,.667,.389,.113),false);
+      break;
+    case 'x6mf96':
+      rectLights(.622,.886,.306,.060,true);
+      rectLights(.608,1.008,.340,.063,false);
+      splitGrille(.02,.432,.653,.915,.07);
+      endPanel(grille,rect(0,.496,.884,.108),true);
+      endPanel(grille,rect(0,.738,.385,.118),false);
+      break;
+    case 'taycan':
+      rectLights(.527,.423,.215,.055,true);
+      endPanel(taillights,rect(0,body[0][2]-.045,1.44,.030),false);
+      break;
+    case 'broncoraptor': {
+      endPanel(grille,rect(0,.849,1.68,.292),true);
+      roundLights(.654,.847,.122,true,.012);
+      rectLights(.754,.875,.107,.224,false);
+      const {radius,width}=factoryWheel(CAR_SPECS.broncoraptor,1);
+      const spare=carMesh(parent,new T.CylinderGeometry(radius,radius,width,DRIVING_WHEEL_SEGMENTS),trim);
+      spare.position.set(0,.90,rear-shape.spareDepth+width/2);
+      spare.rotation.x=Math.PI/2;
+      break;
+    }
+    case 'wrxsti':
+      rectLights(.525,.65,.31,.10,true);
+      rectLights(.612,.730,.267,.109,false);
+      endPanel(grille,[[-.235,.604],[.235,.604],[.278,.676],[-.278,.676]],true);
+      carBox(parent,trim,.31,.045,.21,0,.891,1.28).rotation.x=.085;
+      break;
+    case 'ek9':
+      rectLights(.51,.466,.25,.058,true);
+      rectLights(.647,.698,.135,.149,false);
+      break;
+    case 's2000': {
+      hoodLights([[.500,2.002],[.530,1.920],[.706,1.814],[.770,1.821],[.728,1.918],[.633,1.952]]);
+      endPanel(grille,[[-.386,.213],[.386,.213],[.461,.252],[.465,.414],[-.465,.414],[-.461,.252]],true);
+      lightPair([[.438,.640],[.718,.620],[.72,.718],[.480,.720]],false);
+      const hoops=new T.Group();
+      hoops.userData.hideInHoodView=true;
+      parent.add(hoops);
+      const hoopGeometry=new T.TorusGeometry(.115,.025,6,8,Math.PI);
+      for(const side of [-1,1]){
+        const x=side*.31;
+        const hoop=carMesh(hoops,hoopGeometry,trim);
+        hoop.position.set(x,.946,-.77);
+        for(const leg of [-1,1]){
+          carBox(hoops,trim,.046,.135,.048,x+leg*.115,.88,-.77);
+        }
+      }
+      break;
+    }
+    case 'gryaris': {
+      hoodLights([[.425,2.10],[.56,1.978],[.741,1.785],[.749,1.837],[.668,2.104]]);
+      endPanel(grille,[[-.49,.201],[.49,.201],[.545,.514],[-.545,.514]],true);
+      // 尾灯沿后保险杠上方的斜面布置成一条色带。
+      const [za,,ya]=body[0],[zb,,yb]=body[1];
+      const rearLight=rect(0,-1.78,1.38,.037)
+        .map(([x,z])=>[x,lerp(ya,yb,(z-za)/(zb-za))+.009,z]).reverse();
+      panel(taillights,rearLight);
+      const spoiler=carBox(parent,trim,1.20,.032,.30,0,1.35,-1.315);
+      spoiler.rotation.x=-.065;
+      spoiler.userData.hideInHoodView=true;
+      break;
+    }
+    case 'gr86':
+      hoodLights([[.42,2.145],[.76,1.89],[.72,2.145]]);
+      endPanel(grille,[[-.46,.222],[.46,.222],[.52,.398],[-.52,.398]],true);
+      lightPair([[.49,.728],[.737,.699],[.764,.778],[.55,.795]],false);
+      break;
+    case 'hybrid12':
+      lightPair([[.275,.532],[.632,.428],[.684,.592],[.487,.579]],true);
+      endPanel(grille,[[-.51,.225],[.51,.225],[.32,.425],[-.32,.425]],true);
+      lightPair([[.59,.668],[.716,.61],[.732,.965],[.623,.912]],false);
+      endPanel(grille,rect(0,.716,.36,.1),false);
+      break;
+    case 'liftback10':
+      lightPair([[.295,.515],[.688,.461],[.724,.612],[.453,.604]],true);
+      endPanel(grille,rect(0,.332,.94,.11),true);
+      lightPair([[.578,.66],[.739,.708],[.764,1.038],[.637,.952]],false);
+      carBox(parent,trim,1.546,.044,.122,0,1.157,-2.128);
+      endPanel(grille,rect(0,.798,.39,.125),false);
+      break;
+    case 'city13':
+      lightPair([[.38,.463],[.647,.469],[.696,.664],[.552,.647]],true);
+      endPanel(grille,rect(0,.529,.634,.141),true);
+      endPanel(grille,rect(0,.306,.757,.098),true);
+      rectLights(.623,.784,.182,.29,false);
+      endPanel(grille,rect(0,.427,.354,.102),false);
+      break;
+    case 'utility16':
+      lightPair([[.302,.764],[.755,.763],[.794,.864],[.51,.83]],true);
+      endPanel(grille,rect(0,.78,.605,.101),true);
+      endPanel(grille,[[-.59,.36],[.59,.36],[.479,.608],[-.479,.608]],true);
+      lightPair([[.354,.951],[.771,.872],[.799,1.083],[.526,1.055]],false);
+      endPanel(grille,rect(0,.725,.381,.117),false);
+      break;
+    case 'gt93':
+      hoodLights([[.302,2.198],[.596,1.898],[.756,1.947],[.68,2.167]]);
+      endPanel(grille,[[-.395,.205],[.395,.205],[.476,.404],[-.476,.404]],true);
+      for(const x of [.329,.446,.563,.68])roundLights(x,.672,.051,false,.013);
+      endPanel(grille,rect(0,.669,1.49,.176),false);
+      endPanel(grille,rect(0,.421,.37,.116),false);
+      break;
+    case 'tour01':
+      lightPair([[.317,.492],[.723,.532],[.746,.657],[.328,.635]],true);
+      endPanel(grille,rect(0,.561,.568,.165),true);
+      endPanel(grille,rect(0,.289,1.012,.096),true);
+      lightPair([[.24,.719],[.738,.654],[.766,.839],[.242,.846]],false);
+      endPanel(grille,rect(0,.733,.37,.124),false);
+      break;
+    case 'sport95':
+      rectLights(.545,.562,.421,.137,true);
+      endPanel(grille,rect(0,.561,.56,.112),true);
+      endPanel(grille,rect(0,.315,.897,.172),true);
+      roundLights(.646,.719,.107,false);
+      roundLights(.419,.719,.079,false);
+      endPanel(grille,rect(0,.556,.392,.135),false);
+      break;
+    case 'saloon03':
+      lightPair([[.328,.57],[.534,.495],[.701,.50],[.769,.607],[.711,.693],[.566,.67],[.361,.637]],true);
+      endPanel(grille,rect(0,.559,.543,.212),true);
+      lightPair([[.343,.671],[.757,.604],[.779,.864],[.535,.851]],false);
+      break;
+    case 'sedan05':
+      lightPair([[.31,.54],[.69,.56],[.72,.69],[.35,.64]],true);
+      endPanel(grille,rect(0,.59,.55,.105),true);
+      endPanel(grille,rect(0,.32,.88,.095),true);
+      lightPair([[.43,.69],[.72,.63],[.735,.895],[.47,.86]],false);
+      endPanel(grille,rect(0,.67,.36,.12),false);
+      break;
+    case 'pickup15':
+      lightPair([[.417,.869],[.776,.899],[.815,1.034],[.423,1.01]],true);
+      endPanel(grille,[[-.34,.66],[.34,.66],[.45,.995],[-.45,.995]],true);
+      rectLights(.75,.925,.16,.45,false);
+      endPanel(grille,rect(0,1.1,.28,.065),false);
+      carBox(parent,trim,1.66,.12,.14,0,.45,rear+.070);
+      carFacets(parent,[
+        -.79,1.254,-2.67, -.79,1.254,-1.16, .79,1.254,-1.16,
+        -.79,1.254,-2.67, .79,1.254,-1.16, .79,1.254,-2.67
+      ],trim);
+      break;
+    case 'van20':
+      lightPair([[.429,.626],[.812,.685],[.85,.906],[.455,.794]],true);
+      endPanel(grille,rect(0,.542,.86,.384),true);
+      endPanel(grille,rect(0,.355,1.15,.085),true);
+      rectLights(.805,.84,.155,.55,false);
+      endPanel(grille,rect(0,.83,.39,.125),false);
+      break;
+    case 'f45tourer':
+      splitGrille(.017,.347,.555,.734,.046);
+      endPanel(grille,rect(0,.366,.925,.109),true);
+      lightPair([[.375,.668],[.711,.714],[.754,.792],[.413,.748]],true);
+      lightPair([[.415,.858],[.742,.875],[.763,.935],[.446,.912]],false);
+      endPanel(grille,rect(0,.650,.33,.091),false);
+      break;
+    case 'na8': {
+      const [z0,,y0]=body.at(-2),[z1,,y1]=body.at(-1);
+      const hoodY=z=>lerp(y0,y1,(z-z0)/(z1-z0));
+      for(const side of [-1,1]){
+        const x=side*.462,zRear=1.54,zFront=1.79,halfWidth=.145;
+        const rearBase=hoodY(zRear)+.004,frontBase=hoodY(zFront)+.010;
+        const rearTop=rearBase+.055,frontTop=frontBase+.255;
+        const point=(lx,y,z)=>[x+lx,y,z];
+        const a=point(-halfWidth,rearBase,zRear),b=point(halfWidth,rearBase,zRear);
+        const c=point(halfWidth,frontBase,zFront),d=point(-halfWidth,frontBase,zFront);
+        const e=point(-halfWidth,rearTop,zRear+.035),f=point(halfWidth,rearTop,zRear+.035);
+        const g=point(halfWidth,frontTop,zFront),h=point(-halfWidth,frontTop,zFront);
+        const pod=[];
+        carQuad(pod,a,b,c,d);carQuad(pod,a,d,h,e);carQuad(pod,b,f,g,c);
+        carQuad(pod,e,h,g,f);carQuad(pod,a,e,f,b);carQuad(pod,d,c,g,h);
+        carFacets(parent,pod,paint);
+        const faceY=frontBase+.1275,faceZ=zFront+.005;
+        panel(grille,circle(x,faceY,.126,16).map(([lx,ly])=>[lx,ly,faceZ]));
+        panel(headlights,circle(x,faceY,.114,16).map(([lx,ly])=>[lx,ly,faceZ+.003]));
+      }
+      endPanel(grille,rect(0,.297,.796,.151),true);
+      rectLights(.342,.507,.29,.092,false);
+      break;
+    }
+  }
+
+  carFacets(parent,headlights,head).castShadow=false;
+  // 灯罩已左右对称。取单侧包围盒中心，避免三角扇的首顶点影响灯位。
+  const bounds=new T.Box3(),point=new T.Vector3();
+  for(let i=0;i<headlights.length;i+=3){
+    bounds.expandByPoint(point.set(Math.abs(headlights[i]),headlights[i+1],headlights[i+2]));
+  }
+  const center=bounds.getCenter(new T.Vector3());
+  center.y+=parent.position.y;
+  parent.userData.headlamps={center,head,day:head.emissiveIntensity};
+  carFacets(parent,taillights,tail).castShadow=false;
+  if(grille.length)carFacets(parent,grille,trim).castShadow=false;
+
+  if(shape.wing){
+    const [z,y,height]=shape.wing,material=type==='wrxsti'||type==='gt93'||type==='sport95'?paint:trim;
+    const wing=new T.Group();
+    wing.userData.hideInHoodView=true;
+    parent.add(wing);
+    carBox(wing,material,1.52,.062,.235,0,y,z);
+    for(const side of [-1,1]){
+      const highArch=type==='gt93';
+      const support=carBox(wing,material,highArch?.116:.088,height,highArch?.23:.126,
+        side*(highArch?.699:.625),y-height*.5,z);
+      support.rotation.x=type==='wrxsti'?.17:-.25;
+      if(highArch)support.rotation.z=side*.205;
+    }
+  }
+}
+
+const DRIVING_WHEEL_SEGMENTS=32;
+
+function buildSpokeRim(radius,inner,width,style){
+  const face=new T.Shape(),turn=Math.PI*2;
+  face.absarc(0,0,radius,0,turn,false);
+  const hub=new T.Path();
+  const capRadius=Math.min(.037,radius*.165);
+  hub.absarc(0,0,capRadius,0,turn,true);
+  face.holes.push(hub);
+  const spokes={five:5,six:6,seven:7,split:5,multi:10,rally:12}[style];
+  const step=turn/spokes;
+  for(let i=0;i<spokes;i++){
+    const opening=(angle,points)=>{
+      const gap=new T.Path();
+      for(const [k,[r,a]] of points.entries()){
+        const theta=angle+a*step,x=radius*r*Math.cos(theta),y=radius*r*Math.sin(theta);
+        if(k)gap.lineTo(x,y);else gap.moveTo(x,y);
+      }
+      gap.closePath();
+      face.holes.push(gap);
+    };
+    const angle=i*step;
+    if(style==='rally'){
+      opening(angle,[[.56,-.15],[.56,.15],[.64,.30],[.79,.30],[.87,.18],[.87,-.18],[.79,-.30],[.64,-.30]]);
+    }else if(style==='split'){
+      opening(angle,[[.29,-.1],[.29,.1],[.8,.23],[.91,.18],[.91,-.18],[.8,-.23]]);
+      opening(angle+step/2,[[.44,0],[.9,.116],[.9,-.116]]);
+    }else{
+      const inner=style==='multi'?.25:.18,outer=style==='seven'?.32:.37;
+      opening(angle,[[.33,-inner],[.33,inner],[.78,outer],[.89,outer-.04],
+        [.92,0],[.89,.04-outer],[.78,-outer]]);
+    }
+  }
+  // A thin, dished face on the outside of a hollow barrel. The axis is local +Y.
+  const back=width/2-.018;
+  const plate=new T.ExtrudeGeometry(face,{depth:.018,bevelEnabled:false,curveSegments:DRIVING_WHEEL_SEGMENTS/2})
+    .rotateX(-Math.PI/2).translate(0,back,0);
+  const vertices=plate.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+    const r=Math.hypot(vertices.getX(i),vertices.getZ(i))/radius;
+    vertices.setY(i,vertices.getY(i)-.012*clamp((.84-r)/.55,0,1));
+  }
+  plate.computeVertexNormals();
+  const barrel=wheelLathe([[inner,-width/2],[radius,-width/2],[radius,back],
+    [inner,back],[inner,-width/2]]);
+  // The cap is recessed in the dished face. Keep it on the spinning
+  // wheel, with a small annular reveal around the bevel.
+  const top=width/2-.012;
+  const cap=wheelLathe([[capRadius,top-.006],[capRadius-.0025,top-.006],
+    [capRadius-.0025,top-.001],[capRadius-.006,top+.002],[0,top+.002]]);
+  return joinWheelParts([[plate],[barrel],[cap]]);
+}
+function wheelLathe(profile){
+  return new T.LatheGeometry(profile.map(([r,x])=>new T.Vector2(r,x)),DRIVING_WHEEL_SEGMENTS);
+}
+// Keep each alloy and each fixed brake assembly to a single draw call.
+function joinWheelParts(parts){
+  const vertices=[],normals=[],colors=[];
+  for(const [geo,paint] of parts){
+    const {position:p,normal:n}=geo.attributes,color=paint==null?null:new T.Color(paint);
+    for(let i=0;i<(geo.index?.count??p.count);i++){
+      const k=geo.index?geo.index.getX(i):i;
+      vertices.push(p.getX(k),p.getY(k),p.getZ(k));
+      normals.push(n.getX(k),n.getY(k),n.getZ(k));
+      if(color)colors.push(color.r,color.g,color.b);
+    }
+  }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  if(colors.length)geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  return geometry;
+}
+function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,big=false){
+  const half=width/2,seat=rimWidth/2;
+  const tyre=wheelLathe([[rimRadius,-seat],[rimRadius+.014,-half],
+    [radius-.012,-half],[radius,.012-half],[radius,half-.012],
+    [radius-.012,half],[rimRadius+.014,half],[rimRadius,seat]]);
+  const rim=buildSpokeRim(rimRadius,innerRadius,rimWidth,style);
+  const disc=new T.CylinderGeometry(discRadius,discRadius,.021,DRIVING_WHEEL_SEGMENTS);
+  const hubRadius=discRadius*.48;
+  const hub=new T.CylinderGeometry(hubRadius,hubRadius,.014,20).translate(0,.017,0);
+  // A short arc clears the wheel barrel by the same margin as the fitment test.
+  const outer=innerRadius-brakeGap;
+  function arc(inner,outer,y,depth){
+    const path=new T.Shape(),a=-Math.PI/2;
+    path.absarc(0,0,outer,a-.32,a+.32,false);
+    path.absarc(0,0,inner,a+.32,a-.32,true);
+    path.closePath();
+    return new T.ExtrudeGeometry(path,{depth,bevelEnabled:false,curveSegments:4})
+      .rotateX(-Math.PI/2).translate(0,y,0);
+  }
+  const padColor=big?0xd53924:0x36444f,bridge=discRadius+.002;
+  const brake=joinWheelParts([[disc,0x505960],[hub,0x333a40],
+    [arc(bridge,outer,-.021,.042),padColor],
+    [arc(discRadius*.73,bridge,.012,.009),padColor],
+    [arc(discRadius*.73,bridge,-.021,.009),padColor]]);
+  return {tyre,rim,brake,radius,width,style};
+}
+
+function buildCarWheels(parent,spec,tire,rim){
+  const wheels=[],halfWheelbase=spec.wheelbase/2;
+  const brakeMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.34});
+  const style=game.simulation.wheelFace(spec,0);
+  for(const [axle,z] of [halfWheelbase,-halfWheelbase].entries()){
+    const base=factoryWheel(spec,axle),stock=wheelGeometry(base,style);
+    const {halfTrack,radius,width}=base;
+    for(const side of [-1,1]){
+      const pivot=new T.Group(),spin=new T.Group();
+      pivot.position.set(side*halfTrack,radius,z);
+      parent.add(pivot);
+      pivot.add(spin);
+      const rubber=carMesh(spin,stock.tyre,tire),alloy=carMesh(spin,stock.rim,rim);
+      const brake=carMesh(pivot,stock.brake,brakeMaterial);
+      rubber.rotation.z=alloy.rotation.z=brake.rotation.z=-side*Math.PI/2;
+      brake.castShadow=false;
+      brake.userData.hideInHoodView=rubber.userData.hideInHoodView=alloy.userData.hideInHoodView=true;
+      wheels.push({pivot,spin,rubber,alloy,brake,stock,front:z>0,side,z,radius,width,rolling:spec.wheelR});
+    }
+  }
+  return wheels;
+}
+
+// Keep stock geometry for traffic. Only one replacement pair per axle stays resident.
+function fitCarWheels(model,spec,style){
+  const face=game.simulation.wheelFace(spec,style);
+  for(let axle=0;axle<2;axle++){
+    const first=model.wheels[axle*2],base=factoryWheel(spec,axle);
+    const fit=spec.wheelFit?.axles[axle]??base;
+    const big=!!spec.wheelFit?.bigBrakes;
+    const key=fit.size+'/'+fit.j+'/'+face+'/'+Number(big);
+    if(first.wheelKey===key)continue;
+    const useStock=!big&&face===first.stock.style&&base.size===fit.size&&base.j===fit.j;
+    const geo=useStock?first.stock:wheelGeometry(fit,face,big);
+    if(first.rubber.geometry!==first.stock.tyre){
+      first.rubber.geometry.dispose();
+      first.alloy.geometry.dispose();
+      first.brake.geometry.dispose();
+    }
+    for(let i=2*axle;i<2*axle+2;i++){
+      const w=model.wheels[i];
+      w.rubber.geometry=geo.tyre;
+      w.alloy.geometry=geo.rim;
+      w.brake.geometry=geo.brake;
+      w.width=geo.width;
+      w.pivot.position.y+=geo.radius-w.radius;
+      w.radius=geo.radius;
+      w.rolling=fit.rolling??spec.wheelR;
+      w.wheelKey=key;
+    }
+  }
+}
+
+function contactShadow(){
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const x=c.getContext('2d'),g=x.createRadialGradient(64,64,10,64,64,62);
+  g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.55,'rgba(0,0,0,.46)');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c);
+}

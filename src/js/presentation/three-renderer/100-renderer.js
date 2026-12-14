@@ -1,0 +1,259 @@
+'use strict';
+// 抗锯齿说明：场景绘制进 post 的 sceneTarget（high 档自带 2×MSAA），最终只是向默认帧缓冲贴一张全屏 quad——
+// 上下文 antialias 只让这张 quad 白白多付 4× 采样写入与 resolve，对画面边缘毫无贡献，故关闭并省下 4× 后备缓冲显存。
+const cityLight={night:{value:0},clock:{value:0},wet:{value:0},phase:0,lamps:0};
+cityLight.snow={value:0};
+cityLight.wind={value:new T.Vector2()};
+const lightModes=['live','auto','dawn','day','dusk','night','cycle'];
+function localHour(){
+  const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Pacific/Auckland',hour:'2-digit',minute:'2-digit'}).format().split(':');
+  return Number(h)+Number(m)/60;
+}
+const startHour=localHour();
+function worldHour(){
+  const mode=lightMode();
+  if(mode==='live')return cityLight.sunNow?.hour??localHour();
+  if(mode==='auto')return (startHour+cityLight.clock.value/150)%24;
+  if(mode==='cycle')return (12+cityLight.phase*12/Math.PI)%24;
+  return {dawn:6.65,day:12,dusk:17.58,night:0}[mode];
+}
+function lightMode(){
+  const mode=params.get('light');
+  return lightModes.includes(mode)?mode:settings.daylight||'day';
+}
+function changeLight(mode){
+  if(!lightModes.includes(mode))return;
+  params.delete('light');settings.daylight=mode;
+  if(weather)weather.envT=0;
+  saveSettings();syncSettings();
+}
+// 低束配光：压低近处亮度，保留远处中心亮区，水平线上方柔和截止。
+function makeHeadlights(){
+  cityLight.traffic={
+    count:{value:0},
+    poses:{value:Array.from({length:7},()=>new T.Matrix4())},
+    colors:{value:Array.from({length:7},()=>new T.Color())}
+  };
+  const size=128,data=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const u=(x+.5)/size*2-1,v=(y+.5)/size*2-1;
+    const cutoff=1-smooth((v-.05)/.12);
+    const spread=.28+.72*Math.exp(-u*u*8);
+    const power=spread*cutoff/(1+Math.pow(Math.max(0,-v)*7,2));
+    data.fill(Math.round(255*power),4*(y*size+x),4*(y*size+x+1));
+  }
+  const map=new T.DataTexture(data,size,size);
+  map.magFilter=map.minFilter=T.LinearFilter;
+  map.needsUpdate=true;
+  return [-1,1].map(side=>{
+    const spot=new T.SpotLight(0xffffff,0,105,.46,.67,.55);
+    spot.map=map;
+    // 全国地图的大坐标会让投影深度舍入到 1，Three.js 此时跳过近光遮罩。
+    // 拉开深度余量，避免远处山坡在遮罩与全亮之间跳变。
+    spot.shadow.camera.near=1;
+    game.scene.add(spot,spot.target);
+    return {side,spot};
+  });
+}
+
+function updateHeadlights(car){
+  const {lamps,beams}=cityLight;
+  const traffic=cityLight.traffic;
+  traffic.count.value=0;
+  const illuminate=c=>{
+    const {head,day}=c.headlamps;
+    head.emissiveIntensity=day+lamps*2.6;
+    if(c===car||!lamps||!c.root.visible||traffic.count.value>=traffic.poses.value.length)return;
+    if(c.root.position.distanceToSquared(car.root.position)>140*140)return;
+    const i=traffic.count.value++,center=c.headlamps.center;
+    c.root.updateMatrix();
+    const pose=traffic.poses.value[i].copy(c.root.matrix).invert();
+    pose.elements[14]-=center.z;
+    traffic.colors.value[i].copy(head.emissive).multiplyScalar(lamps*(.55+.25*day));
+  };
+  illuminate(game.car);
+  for(const rival of game.rivals?.list||[])illuminate(rival.car);
+  game.traffic?.view.spill(traffic,car.position,lamps);
+  const {center,head,day}=car.headlamps;
+  const q=car.root.quaternion;
+  for(const {side,spot} of beams){
+    spot.color.copy(head.emissive);
+    spot.intensity=lamps*(205+50*day)*(.7/center.y);
+    spot.position.set(side*center.x,center.y,center.z+.06).applyQuaternion(q).add(car.root.position);
+    spot.target.position.set(side*.035,-.038,1).applyQuaternion(q).add(spot.position);
+  }
+}
+
+function lightRig(dt,w){
+  const {overcast,shade}=w;
+  const mode=lightMode(),L=cityLight;
+  L.clock.value+=dt;
+  if(mode==='cycle')L.phase=(L.phase+dt*Math.PI/600)%(2*Math.PI);
+  const sun=mode==='live'?L.sunNow:null;
+  const angle=(worldHour()-12)*Math.PI/12;
+  const altitude=sun?.altitude??Math.cos(angle),night=1-smooth((altitude+.23)/.32);
+  const amber=(1-night)*(1-smooth((altitude-.06)/.54)),dawn=sun?.dawn??(angle<0||angle>Math.PI);
+  L.night.value=night;L.wet.value=w.wet;
+  const u=skyMesh.material.uniforms,dir=u.sunDir.value;
+  dir.set(...game.stageDef.sun.pos).normalize();
+  const az=sun?.az??Math.atan2(dir.z,dir.x)+Math.sin(angle)*1.38;
+  dir.set(Math.cos(az),Math.max(.22,Math.abs(altitude)*.97),Math.sin(az)).normalize();
+  if(sun&&altitude>0)dir.set(Math.cos(az)*Math.sqrt(1-altitude**2),altitude,Math.sin(az)*Math.sqrt(1-altitude**2));
+  u.cloudiness.value=overcast;
+  u.lowColor.value.copy(w.skyLow).lerp(w.clearLow,.78).lerp(dawn?w.rose:w.apricot,amber).lerp(w.nightLow,night);
+  u.highColor.value.copy(w.skyHigh).lerp(w.clearHigh,.92).lerp(w.twilight,amber).lerp(w.nightHigh,night);
+  const dim=shade*(1-.38*amber*overcast);
+  u.lowColor.value.lerp(w.grayLow,overcast*(1-night)).multiplyScalar(dim);
+  u.highColor.value.lerp(w.grayHigh,overcast*(1-night)).multiplyScalar(dim);
+  game.sun.color.set(game.stageDef.sun.color).lerp(dawn?w.peach:w.gold,amber).lerp(w.diffuse,overcast).lerp(w.moon,night);
+  game.sun.intensity=w.baseSun*(1-overcast*.89)*shade*(1-.34*amber-.80*night);
+  L.hemi.intensity=(1.24-.26*amber-.68*night)*(1+.12*overcast);
+  L.hemi.color.set(0xc5dfff).lerp(w.diffuse,overcast).lerp(w.moon,night);
+  const horizon=u.lowColor.value;
+  game.scene.fog.color.lerp(w.haze,.48).lerp(dawn?w.peach:w.gold,.58*amber).lerp(w.darkFog,night)
+    .lerp({r:horizon.x,g:horizon.y,b:horizon.z},overcast);
+  game.scene.environmentIntensity=(.51+.35*w.wet)*(1-.46*night)*(1-.22*overcast);
+  L.lamps=Math.max(night,amber,.74*smooth(overcast),smooth(w.rain/.36));
+  updateStreetLights(dt);
+  if(mode!==L.lastMode)game.renderer.shadowMap.needsUpdate=true;
+  L.lastMode=mode;
+}
+
+// Compile off-screen instances against the same lights and HDR target as
+// the next scene pass. No draw or synchronous shader readiness query here.
+function prepareCityMaterials(){
+  const {renderer,scene,camera,post}=game;
+  const seen=new WeakMap(),batch=new T.Group();
+  function collect(mesh){
+    const mat=mesh.material;
+    if(!mesh.isMesh||!mat||Array.isArray(mat))return;
+    const variant=1<<((mesh.isInstancedMesh?1:0)+(mesh.instanceColor?2:0));
+    const mask=seen.get(mat)||0;
+    if(mask&variant)return;
+    seen.set(mat,mask|variant);
+    batch.children.push(mesh);
+  }
+  return items=>{
+    if(!renderer.compile)return;
+    for(const item of items){
+      if(item.isMesh)collect(item);
+      else item.traverse(collect);
+    }
+    if(!batch.children.length)return;
+    const target=renderer.getRenderTarget();
+    try{
+      renderer.setRenderTarget(post.sceneTarget);
+      renderer.compile(batch,camera,scene);
+    }finally{
+      batch.children.length=0;
+      renderer.setRenderTarget(target);
+    }
+  };
+}
+function makeRenderer(){game.renderer=new T.WebGLRenderer({canvas:$('view'),antialias:false,powerPreference:'high-performance'});game.renderer.outputColorSpace=T.SRGBColorSpace;game.renderer.toneMapping=T.ACESFilmicToneMapping;game.renderer.toneMappingExposure=1.0;game.renderer.shadowMap.enabled=true;game.renderer.shadowMap.type=T.PCFSoftShadowMap;game.renderer.shadowMap.autoUpdate=false;game.scene=new T.Scene();game.scene.fog=new T.FogExp2(0xa8b2ad,.0028);game.camera=new T.PerspectiveCamera(settings.fov,innerWidth/innerHeight,.1,800);cityLight.refresh=0;cityLight.pools={value:Array.from({length:8},()=>new T.Vector3(0,-1e5,0))};
+cityLight.hemi=new T.HemisphereLight(0xc5dfff,0x786049,1.24);
+game.scene.add(cityLight.hemi);
+cityLight.beams=makeHeadlights();
+game.sun=new T.DirectionalLight(0xffdfae,3.8);game.sun.position.set(-90,130,-65);game.sun.castShadow=true;game.sun.shadow.camera.left=-62;game.sun.shadow.camera.right=62;game.sun.shadow.camera.top=62;game.sun.shadow.camera.bottom=-62;game.sun.shadow.camera.near=10;game.sun.shadow.camera.far=330;game.sun.shadow.bias=-.00018;game.sun.shadow.normalBias=.035;game.scene.add(game.sun);game.scene.add(game.sun.target);game.post=makePost();game.post.prepare=prepareCityMaterials();applyQuality();addEventListener('resize',resize);resize()}
+// 切画质不重编译全场景 shader：castShadow 恒为 true（避免 NUM_DIR_LIGHT_SHADOWS 宏变化触发全场景重编译，
+// Safari 实测一卡 2.1s），改用阴影贴图尺寸/视锥范围/刷新频率降载；Safari 不开 HalfFloat MSAA（WebKit 慢路径）
+let appliedShadowSize=0,appliedShadowExt=0;
+function applyQuality(){if(!game.renderer)return;const q=settings.quality,safari=typeof isSafari!=='undefined'&&isSafari;
+  game.renderer.setPixelRatio(Math.min(devicePixelRatio,q==='high'?1.65:q==='medium'?1.25:1));
+  if(game.sun){const size=q==='high'?2048:q==='medium'?1024:512,ext=q==='high'?62:q==='medium'?50:36;
+    game.sun.castShadow=true;
+    // 阴影痤疮修复：法线偏移必须随画质 ≥ 阴影像素的世界尺寸（2*ext/size）。旧固定值 0.035 时，
+    // 桥板顶面（贴在铺装下 1-3cm）在路面上啃出与阴影网格同周期的横向波纹——桥面路段整条路都带棱纹。
+    game.sun.shadow.normalBias=(2*ext/size)*1.5;
+    if(size!==appliedShadowSize){appliedShadowSize=size;game.sun.shadow.mapSize.set(size,size);if(game.sun.shadow.map){game.sun.shadow.map.dispose();game.sun.shadow.map=null}}
+    if(ext!==appliedShadowExt){appliedShadowExt=ext;const c=game.sun.shadow.camera;c.left=-ext;c.right=ext;c.top=ext;c.bottom=-ext;c.updateProjectionMatrix()}
+    game.renderer.shadowMap.needsUpdate=true}
+  game.renderer.setSize(innerWidth,innerHeight);
+  if(game.post){const samples=q==='high'&&!safari?2:0;if(game.post.sceneTarget.samples!==samples){game.post.sceneTarget.samples=samples;game.post.sceneTarget.dispose();game.post.resize()}}}
+function resize(){if(!game.renderer)return;game.camera.aspect=innerWidth/innerHeight;game.camera.updateProjectionMatrix();game.renderer.setSize(innerWidth,innerHeight);
+  // HUD 顶部基准跟着量出来的工具栏底边走（内联值覆盖 :root 的静态 calc）：工具栏在窄屏/长按钮名下会换行到两行，
+  // iPhone/iPad 浏览器的地址栏又随时伸缩——写死的 64px 会让赛段/计时面板顶进工具栏第二行，挤压从根上消失
+  const tb=$('toolbar');if(tb)document.documentElement.style.setProperty('--hud-top',Math.max(innerHeight<=480?44:64,Math.round(tb.getBoundingClientRect().bottom)+10)+'px');
+  if(game.post)game.post.resize()}
+let idleShadowFrame=0;
+function updateShadowFrame(){
+  if(!game.sun.castShadow||game.race.state==='paused')return;
+  // 移动时让阴影和车身用同一帧姿态；low 档隔 2 帧刷新（阴影图已是 512²，跳帧进一步省顶点提交），停车后隔帧刷新
+  const moving=Math.abs(game.car.speed)>.5||Math.abs(game.car.lateral)>.5,low=settings.quality==='low';
+  idleShadowFrame++;
+  if((moving&&(!low||(idleShadowFrame%3)===0))||(!moving&&(idleShadowFrame&(low?7:1))===0))game.renderer.shadowMap.needsUpdate=true;
+}
+function addSky(){
+  const sky=game.stageDef.sky;
+  const geo=new T.IcosahedronGeometry(520,2);
+  const mat=new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,fog:false,
+    uniforms:{
+      night:cityLight.night,clock:cityLight.clock,cloudiness:{value:0},sunDir:{value:new T.Vector3(...sky.sun).normalize()},
+      lowColor:{value:new T.Vector3(...sky.low)},
+      highColor:{value:new T.Vector3(...sky.high)}
+    },
+    vertexShader:`
+      varying vec3 vDirection;
+      void main(){
+        vDirection=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+      }
+    `,
+    fragmentShader:`
+      varying vec3 vDirection;
+      uniform vec3 sunDir,lowColor,highColor;
+      uniform float clock,night,cloudiness;
+      float hash21(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
+      float noise2(vec2 p){
+        vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),
+          mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x),f.y);
+      }
+      void main(){
+        vec3 d=normalize(vDirection);
+        float h=max(d.y,0.),l=max(dot(d,sunDir),0.);
+        vec3 c=mix(lowColor,highColor,1.-exp(-4.8*h));
+        vec3 glow=mix(vec3(1.,.57,.24),vec3(.45,.63,1.),night);
+        float direct=1.-smoothstep(.04,.77,cloudiness);
+        c+=glow*(.42*pow(l,9.)+.78*pow(l,90.))*(1.-.91*night)*direct;
+        c+=glow*4.*smoothstep(.99963,.99978,l)*(1.-.72*night)*direct;
+        vec2 q=d.xz/(h+.09)*1.65+vec2(clock*.009,0.);
+        float n=.58*noise2(q)+.28*noise2(q*2.7)+.14*noise2(q*6.5);
+        float cover=smoothstep(.51,.68,n+cloudiness*.19)*smoothstep(.01,.19,h);
+        vec3 cloud=mix(lowColor*.75,vec3(1.24,1.18,1.1)*(1.-night*.98),smoothstep(.5,.77,n));
+        // A continuous cloud base replaces isolated sunlit clouds.
+        // Fade to the exact fog colour at the horizon.
+        float layer=smoothstep(.04,.97,cloudiness);
+        vec3 ceiling=c*(1.+(.5-n)*.82*smoothstep(0.,.16,h));
+        c=mix(mix(c,cloud,cover*.86),ceiling,layer);
+        gl_FragColor=vec4(c,1.);
+      }
+    `
+  });
+  skyMesh=new T.Mesh(geo,mat);
+  skyMesh.renderOrder=-1;
+  game.stageGroup.add(skyMesh);
+}
+// 8 位目标最高亮度为 1，永远达不到 1.05 的泛光门槛。跳过三个全屏通道，空采样器返回黑色。
+function makePost(){const hdr=game.renderer.extensions.has('EXT_color_buffer_float'),type=hdr?T.HalfFloatType:T.UnsignedByteType,sceneTarget=new T.WebGLRenderTarget(1,1,{type,depthBuffer:true}),bright=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false}),blur=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false});const quadScene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2));quadScene.add(quad);const vertex='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';const brightMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:sceneTarget.texture}},vertexShader:vertex,fragmentShader:'varying vec2 vUv;uniform sampler2D tInput;void main(){vec3 c=texture2D(tInput,vUv).rgb;float l=max(c.r,max(c.g,c.b));float w=smoothstep(1.05,1.8,l);gl_FragColor=vec4(c*w,1.);}'});const blurMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:null},dir:{value:new T.Vector2()}},vertexShader:vertex,fragmentShader:'varying vec2 vUv;uniform sampler2D tInput;uniform vec2 dir;void main(){vec3 c=texture2D(tInput,vUv).rgb*.227027;c+=texture2D(tInput,vUv+dir*1.384615).rgb*.316216;c+=texture2D(tInput,vUv-dir*1.384615).rgb*.316216;c+=texture2D(tInput,vUv+dir*3.230769).rgb*.070270;c+=texture2D(tInput,vUv-dir*3.230769).rgb*.070270;gl_FragColor=vec4(c,1.);}'});const composite=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tScene:{value:sceneTarget.texture},tBloom:{value:hdr?bright.texture:null}},vertexShader:vertex,fragmentShader:`varying vec2 vUv;uniform sampler2D tScene,tBloom;void main(){vec3 c=texture2D(tScene,vUv).rgb+texture2D(tBloom,vUv).rgb*.22;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.09);c*=1.-smoothstep(.35,.82,distance(vUv,vec2(.5)))*.23;gl_FragColor=vec4(c,1.);#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`.replace(';#include',';\n#include')});const draw=(mat,target)=>{quad.material=mat;game.renderer.setRenderTarget(target);game.renderer.render(quadScene,quadCamera)};return{sceneTarget,resize(){const s=game.renderer.getDrawingBufferSize(new T.Vector2());sceneTarget.setSize(s.x,s.y);const w=Math.max(1,Math.floor(s.x/4)),h=Math.max(1,Math.floor(s.y/4));bright.setSize(w,h);blur.setSize(w,h)},render(mark){const run=mark||((n,f)=>f());run('r.scene',()=>{game.renderer.setRenderTarget(sceneTarget);game.renderer.render(game.scene,game.camera)});if(hdr)run('r.bloom',()=>{draw(brightMat,bright);blurMat.uniforms.tInput.value=bright.texture;blurMat.uniforms.dir.value.set(1/bright.width,0);draw(blurMat,blur);blurMat.uniforms.tInput.value=blur.texture;blurMat.uniforms.dir.value.set(0,1/bright.height);draw(blurMat,bright)});run('r.comp',()=>draw(composite,null))}}}
+// 固定 8 个路面光源槽位，按车辆附近已加载的灯杆更新。省去逐灯渲染及阴影贴图。
+function updateStreetLights(dt){
+  const L=cityLight;
+  if(!game.track.cityMap||!stream||!game.car||L.night.value<.001)return;
+  if((L.refresh-=dt)>0)return;
+  L.refresh=.16;
+  const {x,z}=game.car.position,fx=Math.sin(game.car.yaw),fz=Math.cos(game.car.yaw),cand=[];
+  for(const t of stream.tiles.values())for(const lamp of t.lamps||[]){
+    const dx=lamp.x-x,dz=lamp.z-z,r=dx*dx+dz*dz;
+    if(r<140*140)cand.push({lamp,rank:r-46*(fx*dx+fz*dz)});
+  }
+  cand.sort((a,b)=>a.rank-b.rank);
+  for(let i=0;i<L.pools.value.length;i++){
+    const p=L.pools.value[i];
+    if(cand[i])p.copy(cand[i].lamp);
+    else p.set(0,-1e5,0);
+  }
+}

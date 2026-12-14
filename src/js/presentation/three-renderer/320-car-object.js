@@ -1,0 +1,221 @@
+
+// ---------- 车辆组装与车型热切换 ----------
+function solveVehicleGroundPose(car,dt){
+  const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw);
+  const {x,z}=car.position;
+  let front=0,rear=0,left=0,right=0,frontZ=0,rearZ=0,width=0;
+  for(const wheel of car.wheels){
+    const wx=wheel.pivot.position.x,wz=wheel.z;
+    const h=contactHeight(x+wx*fz+wz*fx,z-wx*fx+wz*fz,car.trackIndex,car.refY!=null?car.refY:car.position.y);
+    if(wheel.front){front+=h*.5;frontZ=wz}else{rear+=h*.5;rearZ=wz}
+    if(wx<0)left+=h*.5;else right+=h*.5;
+    width+=Math.abs(wx)*.5;
+  }
+  if(!width)return;
+  const pitch=Math.atan2(rear-front,frontZ-rearZ);
+  const roll=Math.atan2(right-left,width);
+  const height=lerp(rear,front,-rearZ/(frontZ-rearZ));
+  const blend=dt===0?1:1-Math.exp(-28*dt);
+  car.position.y=lerp(car.position.y,height,blend);
+  car.pitch=lerp(car.pitch,pitch,blend);
+  car.roll=lerp(car.roll,roll,blend);
+}
+
+function makeCar(initialType,lite=false){
+  // lite=true 只构建 initialType（缺省当前车）一款车型的壳——比赛模式的 AI 对手一台实例一套壳，
+  // 全车系都建的话会重复创建大量车身几何，加载时间与显存都吃不消。幽灵车/玩家不传 lite，照旧全建
+  const initId=CAR_ORDER.includes(initialType)?initialType:(settings.car||'c6z06');
+  const root=new T.Group(),body=new T.Group();root.add(body);
+  const matte=color=>new T.MeshStandardMaterial({color,roughness:.86});
+  const light=(color,intensity)=>new T.MeshStandardMaterial({
+    color,emissive:color,emissiveIntensity:intensity,roughness:.66
+  });
+  const tire=matte(0x20242a),glass=matte(0x34495b),trim=matte(0x212832);
+  glass.roughness=.19;glass.metalness=.52;glass.envMapIntensity=1.45;
+  const headlight=light(0xfff5df,.85),tail=light(0xe32032,1.35);
+
+  // 接触阴影：几何取通用尺寸 3.0×5.2，setType 里按车型脚印收-scale——真太阳影子由 shadow map 出，
+  // 这块贴片只负责贴地暗角；比车身大一圈的浓晕在斜机位下会读成"影子跟车错位"
+  const shadow=new T.Mesh(new T.PlaneGeometry(3.0,5.2),new T.MeshBasicMaterial({map:contactShadow(),transparent:true,opacity:.45,depthWrite:false}));
+  shadow.userData.hideInHoodView=true;
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;root.add(shadow);
+
+  const wheelShadowGeometry=new T.PlaneGeometry(.82,1.03);
+  wheelShadowGeometry.rotateX(-Math.PI/2);
+  const wheelShadowMaterial=shadow.material.clone();
+  wheelShadowMaterial.opacity=.42;
+  const wheelShadows=Array.from({length:4},()=>{
+    const patch=new T.Mesh(wheelShadowGeometry,wheelShadowMaterial);
+    patch.visible=false;
+    root.add(patch);
+    return patch;
+  });
+
+  const models={};
+  for(const [type,spec] of Object.entries(CAR_SPECS)){
+    if(lite&&type!==initId)continue;
+    const shape=CAR_SHAPES[type];
+    const shell=new T.Group(),wheelsGroup=new T.Group();
+    shell.position.y=spec.rideLift||0;
+    body.add(shell);
+    root.add(wheelsGroup);
+    const paint=matte(spec.paintColor);
+    const roofColor=shape.roofColor??spec.accentColor;
+    // 车顶永远独立材质（默认同色、外观不变）：车库改色时车漆/车顶要能分开调，此前 5 车 roof===paint 共享一个实例
+    const roof=matte(roofColor??spec.paintColor);
+    for(const coat of [paint,roof]){coat.roughness=.31;coat.metalness=.32;coat.envMapIntensity=1.2}
+    const head=shape.headColor!=null||shape.headIntensity!=null
+      ?light(shape.headColor??0xfff5df,shape.headIntensity??.85):headlight;
+    if(type==='gryaris')buildYarisShell(shell,shape,spec,paint,trim);
+    else buildSimpleCarShell(shell,shape,spec,paint,trim);
+    if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass);
+    else buildCarCabin(shell,shape,roof,glass);
+    const rim=matte(shape.rimColor);rim.roughness=.38;rim.metalness=.59;
+    buildCarDetails(shell,type,shape,paint,trim,head,tail);
+    const wheels=buildCarWheels(wheelsGroup,spec,tire,rim);
+    // 镜头在挡风玻璃前方，按车头高度和长度保持相近的引擎盖取景。
+    const [windscreenY,,windscreenZ]=shape.windscreen??[shape.cabin[0][0],0,shape.cabin[0][3]];
+    const [noseZ,,noseY]=shape.body[shape.body.length-1];
+    const cameraZ=windscreenZ+.10;
+    const cameraY=Math.max(windscreenY+.25,noseY+.44*(noseZ-cameraZ))+shell.position.y;
+    const hoodCamera=new T.Vector3(0,cameraY,cameraZ);
+    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim};
+    fitCarWheels(models[type],spec,settings.setup[type]?.rimStyle);
+  }
+  const exteriorMeshes=[];let hoodView=false;
+  root.traverse(o=>{if(o.userData.hideInHoodView)exteriorMeshes.push(o)});
+
+  game.scene.add(root);
+
+  const carObj={
+    root,body,models,wheels:models[initId].wheels,tail,
+    type:initId,spec:CAR_SPECS[initId],
+    position:new T.Vector3(),velocity:new T.Vector3(),
+    yaw:0,pitch:0,roll:0,speed:0,lateral:0,steerAngle:0,rpm:0,rpmVal:950,gear:1,shiftT:0,shiftDir:0,
+    ax:0,ay:0,yawRate:0,loadAx:0,loadAy:0,wheelspin:0,reverseHold:0,reversePedal:0,sPitch:0,sPitchV:0,sRoll:0,sRollV:0,
+    trackIndex:3,surface:'gravel',distance:0,topSpeed:0,offroad:false,slip:0,
+    // 颜色自定义的统一应用点：按存档（carColorOf，缺省回落原厂）重涂该车型车漆/车顶/轮毂。
+    // setType 每次调它 → 玩家车/幽灵车创建即着色、V 键换车即换色，车库画像（542 逐车 setType）同走这里；
+    // 改色落盘后在 545 的 carColorChanged 里对两个现存实例直调本方法
+    setColor(type){
+      const id=CAR_ORDER.includes(type)?type:'c6z06',m=models[id],rp=this.rivalPaint;
+      // rivalPaint：比赛对手的强制涂装（互异色，车手识别）；普通车走车库存档口径
+      m.paint.color.set(rp?.paint||carColorOf(id,'paint'));
+      m.roof.color.set(rp?.roof||carColorOf(id,'roof'));
+      m.rim.color.set(rp?.rim||carColorOf(id,'rim'));
+    },
+    syncWheels(type){
+      const model=models[type];
+      if(!model)return;
+      const before=model.wheels.map(w=>w.rolling);
+      fitCarWheels(model,CAR_SPECS[type],settings.setup[type]?.rimStyle);
+      if(type!==this.type)return;
+      for(const [i,w] of model.wheels.entries()){
+        const factor=before[i]/w.rolling;
+        if(this.wheelOmega)this.wheelOmega[i]*=factor;
+        if(this.wheelOmegaVis)this.wheelOmegaVis[i]*=factor;
+        wheelShadows[i].scale.set((w.width*2+.12)/.82,1,w.radius*2*1.28/1.03);
+      }
+    },
+    setType(type){
+      const t=CAR_ORDER.includes(type)?type:'c6z06',sp=CAR_SPECS[t];
+      this.type=t;
+      this.spec=sp;
+      this.steerAngle=clamp(this.steerAngle,-sp.maxSteer,sp.maxSteer);
+      for(const [id,model] of Object.entries(models)){
+        model.shell.visible=model.wheelsGroup.visible=id===t;
+      }
+      this.wheels=models[t].wheels;
+      this.syncWheels(t);
+      this.headlamps=models[t].shell.userData.headlamps;
+      this.hoodCamera=models[t].hoodCamera;
+      this.setColor(t); // 车漆/车顶/轮毂按存档着色（makeCar 收尾的首次 setType 也在这里上色）
+      // 阴影贴片对齐车型脚印：长=车长×1.08、宽=车宽×1.18（接触暗角略溢出车身），车中偏移对齐
+      const sh=CAR_SHAPES[t],zs=sh.body.map(b=>b[0]),
+        zMin=Math.min(zs[0]-(sh.spareDepth||0),sh.wing?sh.wing[0]:Infinity),zMax=Math.max(...zs),
+        wOut=Math.max(...this.wheels.map(w=>Math.abs(w.pivot.position.x)+w.width/2),...sh.body.map(b=>Math.abs(b[1])));
+      shadow.scale.set(wOut*2.36/3,(zMax-zMin)*1.08/5.2,1);
+      shadow.position.z=(zMin+zMax)/2;
+      resetPowertrain(this);
+      // 行驶中热切换车型：轮速继承当前车速，避免短暂抱死顿挫
+      const speed=clamp(this.speed||0,-14,sp.topSpeed);
+      this.wheelOmega=this.wheels.map(w=>speed/w.rolling);
+      this.wheelOmegaVis=this.wheelOmega.slice();
+    },
+    reset(nearIndex=null,pose=null){
+      const n=nearIndex==null?game.track.nearest(this.position.x,this.position.z,this.trackIndex,this.refY).index:clamp(nearIndex,0,game.track.count-2),s=game.track.samples[n];
+      // 按样点复位（发车格 / 助跑点 / 测试传送）：赛线在这里可能离中线好几米，直接摆到线上、车头对准赛线，自动驾驶从第一帧起就在自己的线上
+      const L=nearIndex!=null&&typeof demo!=='undefined'&&demo.line&&demo.line.n===game.track.count?demo.line:null;
+      if(pose){this.position.copy(pose.point);this.yaw=pose.yaw}
+      else if(L){const dx=L.qx[Math.min(game.track.count,n+1)]-L.qx[Math.max(0,n-1)],dz=L.qz[Math.min(game.track.count,n+1)]-L.qz[Math.max(0,n-1)];this.position.set(L.qx[n],s.p.y,L.qz[n]);this.yaw=Math.atan2(dx,dz)}
+      else{this.position.copy(s.p);this.yaw=Math.atan2(s.t.x,s.t.z)}
+      if(this===game.car&&game.track.nation==='nz'&&settings.traffic!=='off'&&trafficAvailable()){
+        if(!pose&&!L)this.position.addScaledVector(s.r,roamLaneOffset(s,game.track.roads[s.road]));
+      }
+      this.refY=s.p.y;
+      this.velocity.set(0,0,0);this.speed=this.lateral=this.ax=this.ay=0;
+      this.sPitch=this.sPitchV=this.sRoll=this.sRollV=0;
+      this.yawRate=this.loadAx=this.loadAy=this.steerAngle=this.wheelspin=this.slip=this.reverseHold=this.reversePedal=this.brakePedal=0;
+      this.steerReq=this.kbSelf=this.kbCounter=this.kbSlide=0;this.kbLimit=null; // 转向助理状态不得跨复位残留（NaN/满舵卡死一并清掉）
+      this.distance=0;this.surface=game.track.surface(n,0);this.offroad=false;
+      resetPowertrain(this);
+      this.trackIndex=n;
+      solveVehicleGroundPose(this,0);
+      if(this===game.car){
+        cameraSnap=true;
+        game.particles?.clear();
+      }
+      this.root.position.copy(this.position);this.root.rotation.set(this.pitch,this.yaw,this.roll,'YXZ');
+    },
+    updateVisual(dt,inputState){
+      const step=Math.min(dt,.04),spd=Math.abs(this.speed),sp=this.spec,fp=cameraMode===1&&this===game.car;
+      if(hoodView!==fp){
+        hoodView=fp;
+        for(const mesh of exteriorMeshes)mesh.visible=!fp;
+      }
+      this.root.position.copy(this.position);
+      // 6-DOF：姿态直接取物理四元数（rb.q，body→world）；无 rb 的路径退回欧拉（台架/过渡兼容）
+      if(this.rb)this.root.quaternion.set(this.rb.q[0],this.rb.q[1],this.rb.q[2],this.rb.q[3]);
+      else this.root.rotation.set(this.pitch,this.yaw,this.roll,'YXZ');
+      const orientation=this.root.quaternion;
+      const up=new T.Vector3(0,1,0).applyQuaternion(orientation);
+      const patch=new T.Vector3(),ref=this.refY!=null?this.refY:this.position.y;
+      // 悬挂行程视觉：直读物理行程。压缩量>静态沉陷 → 弹簧被压缩，车轮相对车身上移；行程=0 → 悬挂伸展车轮下垂。
+      // 旧的渲染网格松弛迭代退役——6-DOF 下 root 姿态本身就是物理解，再贴地会双重计入
+      const suspensionLimit=sp.rideLift>0?.55:.42,sagF=sp.mass*9.81*sp.wdF/(2*(sp.suspKF??sp.suspK)),sagR=sp.mass*9.81*(1-sp.wdF)/(2*(sp.suspKR??sp.suspK)); // 每轴弹簧（545 细调）与 490 同口径
+      for(let i=0;i<this.wheels.length;i++){
+        const w=this.wheels[i],wheelShadow=wheelShadows[i];
+        const x=w.pivot.position.x;
+        const sag=i<2?sagF:sagR;
+        const travel=clamp((this.rb?this.rb.travel[i]:sag)-sag,-suspensionLimit,suspensionLimit);
+        const offset=this.rb?(sp.rideDrop||0)+w.stock.radius-w.radius:0;
+        w.pivot.position.y=w.radius+travel+offset;
+        patch.set(x,travel+offset,w.z).applyQuaternion(orientation).add(this.position);
+        const clearance=patch.y-contactHeight(patch.x,patch.z,this.trackIndex,ref);
+        wheelShadow.position.set(x,travel+offset+(.026-clearance)/Math.max(.4,up.y),w.z);
+        wheelShadow.visible=!fp&&Math.abs(clearance)<.19;
+        if(w.front)w.pivot.rotation.y=this.steerAngle;
+        // 按物理轮速转动：起步烧胎、手刹与制动抱死在视觉上可见。物理轮序为前左 0、前右 1、后左 2、后右 3。
+        // 轮速先过低通（~40ms 时间常数）再驱动网格：ABS 在抱死↔释放间以几十 Hz 循环，原始轮速在视觉上读成顿挫；
+        // 循环纹波被滤平后手刹这类持续抱死仍完整可见
+        if(!this.wheelOmegaVis)this.wheelOmegaVis=[0,0,0,0];
+        const wi=(w.front?0:2)+(w.pivot.position.x>0?1:0);
+        this.wheelOmegaVis[wi]=damp(this.wheelOmegaVis[wi],this.wheelOmega[wi]??this.speed/w.rolling,25,step);
+        // 以滚动线速度驱动车轮网格，前后不同直径在地面上保持正确的旋转比例。
+        w.spin.rotation.x+=this.wheelOmegaVis[wi]*w.rolling/w.radius*step;
+      }
+      // 车身姿态=物理刚体解（root 四元数已含全部载荷转移），旧的簧载视觉弹簧（sPitch/sRoll）退役
+      this.body.position.y=0;this.body.rotation.x=0;this.body.rotation.z=0;
+
+      const brakeGlow=lerp(typeof cityLight==='undefined'?1.35:.42+.93*cityLight.lamps,4.6,smooth((inputState.brake-.035)/.35));
+      this.tail.emissiveIntensity=damp(this.tail.emissiveIntensity,brakeGlow,24,step);
+      // FOV 只归玩家车管：对手车也调 updateVisual（行驶姿态/轮转/刹车灯），不能抢相机的动态视场
+      if(this===game.car){
+        const targetFov=cameraMode===0?settings.fov+clamp(spd/55,0,1)*10:settings.fov-6;
+        game.camera.fov=damp(game.camera.fov,targetFov,5,dt);game.camera.updateProjectionMatrix();
+      }
+    }
+  };
+  carObj.setType(initialType||settings.car||'c6z06');
+  return carObj;
+}

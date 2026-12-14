@@ -1,0 +1,410 @@
+// Offline integration check using the actual NZ road packs and Wellington HD overlay.
+const fs=require('fs'),zlib=require('zlib'),assert=require('assert/strict');
+const read=p=>fs.readFileSync('src/'+p+'.js','utf8');
+const world=name=>read('js/world/'+name);
+const nation=world('road-network/061-japan');
+const code=[
+  'const window={},WELLINGTON_LANDMARKS=[],buildWellingtonLandmarks=()=>{},clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t));',
+  read('vendor/three'),world('streaming/212-stream-tile'),world('streaming/210-stream-road-deck'),'const TILE=160;','const T=window.THREE,LONG_CHUNK=100,requestAnimationFrame=setImmediate,game={};',
+  ...['nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
+  process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
+  world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
+  nation.slice(0,nation.indexOf('  return N;')),
+  'return Object.assign(N,{mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
+  'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:[],aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
+].join('\n');
+const {api,N,nationDecodePack,nationAeqdToGeo}=new Function('RallyRuntime',code)(require('../src/js/application/runtime.mjs'));
+function load(id){
+  return nationDecodePack(Uint8Array.from(zlib.gunzipSync(fs.readFileSync('maps/nz-'+id+'.gz'))).buffer);
+}
+api.map=JSON.parse(zlib.gunzipSync(Buffer.from([api.gzip].flat().join(''),'base64')));
+N.trunk=load('trunk');N.resident=['wellington'];N.packs.set('wellington',load('wellington'));
+const overlay=N.cityOverlays[0];
+overlay.data=N.buildCityOverlay(overlay);N.refreshLayers();
+const {rings,mask}=overlay.data;
+for(const r of rings)assert.equal(Math.hypot(r[0]-r.at(-2),r[1]-r.at(-1)),0);
+const sourceIds=new Set([...N.trunk.roads,...N.packs.get('wellington').roads].map(r=>r[0]));
+function inspect(map){
+  const joins=[],unmatched=[];
+  for(const [ri,r] of map.roads.entries()){
+    const p=r[7];
+    for(let i=0;i<p.length;i+=4){
+      const k=p[i+3];
+      if(k>=2e9&&k<2.1e9){
+        assert(i>0&&i<p.length-4,'separate fragments '+r[0]);
+        joins.push({ri,x:p[i],z:p[i+1],id:r[0]});
+      }else if((i===0||i===p.length-4)&&!k&&mask.distance(p[i],p[i+1],.02)<.02)unmatched.push(r[0]);
+    }
+  }
+  for(const id of unmatched)assert(!sourceIds.has(id),'missing connection '+id);
+  return {joins,unmatched};
+}
+function checkWellingtonProfiles(track){
+  const roads=new Map(track.roads.map(r=>[r.id,r])),P=track.positions,S=track.samples;
+  const inspectWay=(id,maxSlope)=>{
+    const rd=roads.get(id);
+    assert(rd?.datum,'surveyed way '+id);
+    for(let k=rd._start+1;k<=rd._end;k++){
+      const a=4*k,b=a-4,run=Math.hypot(P[a]-P[b],P[a+2]-P[b+2]);
+      assert(Math.abs(P[a+1]-P[b+1])<=maxSlope*run+.002,'grade '+id);
+    }
+    return rd;
+  };
+  function at(id,x,z){
+    const p=N.cityToNation(overlay,x,z),rd=roads.get(id);
+    let nearest=Infinity,height;
+    for(let k=rd._start;k<rd._end;k++){
+      const a=S[k].p,b=S[k+1].p,dx=b.x-a.x,dz=b.z-a.z;
+      const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+      const distance=Math.hypot(a.x+dx*t-p.x,a.z+dz*t-p.z);
+      if(distance<nearest){nearest=distance;height=a.y+(b.y-a.y)*t}
+    }
+    assert(nearest<1,'location '+id);
+    return height;
+  }
+  const quay=inspectWay(208547582,.01);
+  // The NZVD2016 pack records the pavement itself, including at the quay.
+  const profile=api.map.roads.find(row=>row[0]===quay.id)[7].filter((_,i)=>i%4===2);
+  assert.deepEqual(profile,[1.44,1.44,1.43]);
+  for(let k=quay._start;k<=quay._end;k++)assert(S[k].p.y>=Math.min(...profile)-.001&&
+    S[k].p.y<=Math.max(...profile)+.001,'Jervois Quay datum');
+  inspectWay(156110099,.04);
+  inspectWay(160567679,.075);
+  inspectWay(76185419,.04);
+  assert(Math.abs(at(156110099,747.4,-2135.1)-4.1)<.45);
+  for(const [id,x,z] of [[5184076,673.49,-2390.58],[121865181,679.12,-2397.32]]){
+    const gap=at(id,x,z)-at(76185419,x,z)-1.3;
+    assert(gap>=4.75&&gap<6.5,'posted clearance '+id+' '+gap);
+  }
+  const bridge=inspectWay(121865181,.091),approach=inspectWay(5184075,.07);
+  for(const r of [bridge,roads.get(160567679)]){
+    for(let k=r._start;k<=r._end;k++)assert(S[k].deck,'lost bridge deck '+r.id);
+  }
+  const approachEnd=S[approach._end],bridgeStart=S[bridge._start];
+  assert(Math.abs(approachEnd.w-bridgeStart.w)<.001&&approachEnd.t.dot(bridgeStart.t)>.99999);
+  assert.equal(approachEnd.lanes,2);
+  assert(S[approach._end-8].w<4);
+  for(let i=approach._end-7;i<=approach._end;i++){
+    const a=S[i-1],b=S[i];
+    assert(b.w>=a.w-.001&&b.w-a.w<.2*b.p.distanceTo(a.p),'abrupt bridge taper');
+  }
+  function sharedEdge(rd,dir,length){
+    const vertices=[];
+    for(let i=dir===1?rd._start:rd._end;S[i]?.section?.y!=null;i+=dir){
+      const s=S[i],q=s.section;
+      assert.equal(q.shoulder,0);
+      vertices.push(s.p.clone().addScaledVector(s.r,s.w*.5*q.inner));
+    }
+    assert(vertices.length>=2&&vertices[0].distanceTo(vertices.at(-1))>=length,'shared length '+rd.id);
+    return vertices;
+  }
+  for(const [a,b,dir,span] of [[121062284,121062289,1,48],[685791547,156110099,-1,48]]){
+    const l=sharedEdge(inspectWay(a,.091),dir,span),r=sharedEdge(inspectWay(b,.091),dir,span);
+    // Both edges must be the same polyline even with additional survey samples.
+    for(const [first,second] of [[l,r],[r,l]])for(const v of first){
+      const distance=Math.min(...second.slice(1).map((q,j)=>{
+        const d=q.clone().sub(second[j]);
+        const t=Math.max(0,Math.min(1,v.clone().sub(second[j]).dot(d)/d.lengthSq()));
+        return d.multiplyScalar(t).add(second[j]).distanceTo(v);
+      }));
+      assert(distance<.002,'split edge '+a+' '+distance);
+    }
+  }
+  const left=inspectWay(967221220,.015),right=inspectWay(967221221,.015);
+  const A=S[left._start],B=S[right._end],main=S[roads.get(188317118)._start];
+  assert.equal(A.lanes,2);assert.equal(B.lanes,2);assert.equal(main.lanes,5);
+  assert(A.w<7&&B.w<7);
+  assert(Math.abs(A.p.distanceTo(B.p)+(A.w+B.w)/2-main.w)<.03);
+  assert(A.t.dot(B.t)<-.9999);
+  assert(track.junctionBySample.get(left._start).includes(right._end));
+  let forks=0;
+  for(const [i,group] of track.junctionBySample){
+    if(i!==group[0]||group.length!==3||!group.every(k=>S[k].section))continue;
+    const parts=group.map(k=>S[k]).filter(s=>s.section.inner);
+    if(parts.length!==2)continue;
+    const [a,b]=parts,parent=group.map(k=>S[k]).find(s=>!s.section.inner);
+    for(const s of parts){
+      const offset=Math.abs(s.p.clone().sub(parent.p).dot(parent.r));
+      assert(Math.abs(offset+(s.w-parent.w)*.5)<.035,'outer edge '+track.roads[s.road].id);
+    }
+    assert(a.p.distanceTo(b.p)+.03>=(a.w+b.w)/2,'overlap at '+track.roads[a.road].id);
+    assert(Math.abs(a.t.dot(b.t))>.9999,'skew fork '+track.roads[a.road].id);
+    forks++;
+  }
+  assert(forks>100);
+  let sections=0;
+  for(const r of track.roads){
+    if(!r.datum)continue;
+    for(let k=r._start;k<r._end;k++){
+      const a=S[k],b=S[k+1];
+      if(!a.section&&!b.section)continue;
+      for(const side of [-1,1]){
+        const delta=b.p.clone().addScaledVector(b.r,side*b.w*.5).sub(a.p).addScaledVector(a.r,-side*a.w*.5);
+        assert(delta.dot(a.t)>-.01&&delta.dot(b.t)>-.01,'folded road edge '+r.id);
+      }
+      sections++;
+    }
+  }
+  console.log({sections});
+  const mountain=N.cityToNation(overlay,36013,-20665);
+  assert(Math.abs(N.terrain(mountain.x,mountain.z)-399)<12,'Upper Hutt terrain');
+  assert(Math.abs(at(117527037,36012.3,-20678.2)-390)<2,'SH2 road surface');
+  return forks;
+}
+function checkJunctionSurfaces(track,region){
+  const patches=new Set(),S=track.samples;
+  let probes=0,segments=0,triangles=0;
+  function contains(g,x,z){
+    for(let i=0;i<g.length;i+=9){
+      const ax=g[i],az=g[i+2],bx=g[i+3],bz=g[i+5],cx=g[i+6],cz=g[i+8];
+      if((x-ax)*(bz-az)-(z-az)*(bx-ax)>=-1e-6&&
+         (x-bx)*(cz-bz)-(z-bz)*(cx-bx)>=-1e-6&&
+         (x-cx)*(az-cz)-(z-cz)*(ax-cx)>=-1e-6)return true;
+    }
+    return false;
+  }
+  for(const road of track.roads){
+    if(!road.datum)continue;
+    for(let i=road._start;i<road._end;i++){
+      const a=S[i],patch=a.patch;
+      if(!patch)continue;
+      const b=S[i+1];
+      assert.equal(road.structure,0);
+      assert.equal(S[patch.owner].patch,patch);
+      patches.add(patch);
+      segments++;
+      for(const side of [-1,1]){
+        const u=a.p.clone().addScaledVector(a.r,side*(a.w*.5-.03)).sub(patch.center);
+        const v=b.p.clone().addScaledVector(b.r,side*(b.w*.5-.03)).sub(patch.center);
+        for(let n=1;n<12;n++){
+          const point=u.clone().lerp(v,n/12);
+          assert(contains(patch.asphalt,point.x,point.z),'lane clipped at '+road.id+' sample '+i);
+          probes++;
+        }
+      }
+    }
+  }
+  for(const p of patches){
+    for(const g of [p.asphalt,p.shoulder])for(let i=0;i<g.length;i+=9){
+      const x=g[i+3]-g[i],y=g[i+4]-g[i+1],z=g[i+5]-g[i+2];
+      const u=g[i+6]-g[i],v=g[i+7]-g[i+1],w=g[i+8]-g[i+2];
+      const det=x*w-z*u;
+      assert(det<0,'folded intersection '+p.owner);
+      if(g===p.asphalt)assert(Math.hypot(y*w-z*v,x*v-y*u)<=-.301*det,'grade '+p.owner);
+      triangles++;
+    }
+    assert.equal(p.kerbUV.length*3,p.shoulder.length*2);
+  }
+  assert(patches.size>500);
+  console.log({region,patches:patches.size,segments,probes,triangles});
+}
+
+async function checkAuckland(){
+  const pack=load('auckland');
+  assert(pack.survey?.elevGrid[2]===10);
+  assert(Object.keys(pack.survey.profiles).length>8000);
+  N.resident=['auckland'];
+  N.packs.set('auckland',pack);
+  N.refreshLayers();
+  const {track}=await N.buildTrack(N.mergedMap(false,173558,-517959));
+  const S=track.samples,road=id=>track.roads.find(r=>r.id===id);
+  const outer=road(77452184),centre=road(623894433);
+  assert(outer.datum&&centre.datum&&outer.structure===1);
+  assert(Math.abs(S[outer._end].p.y-44.14)<.3);
+  assert(Math.abs(S[centre._end].p.y-44.4)<.35);
+  const tunnel=road(114361176);
+  assert(tunnel.datum&&tunnel.structure===-1&&tunnel.boreEnds);
+  assert(Math.abs(S[road(1090895533)._start].p.y-11.14)<.4);
+  for(const [i,group] of track.junctionBySample){
+    if(i!==group[0]||group.some(k=>!track.roads[S[k].road].datum||S[k].section))continue;
+    for(const k of group)assert(Math.abs(S[i].p.y-S[k].p.y)<.03,'survey join '+track.roads[S[k].road].id);
+  }
+  checkJunctionSurfaces(track,'Auckland');
+}
+
+// Follow the exposed road away from a through portal. Do not follow an
+// arbitrary fork or sample the top of a bridge on the way out.
+function surveyApproach(track,k){
+  const S=track.samples,p=S[k].p,path=[[p.x,p.z]],bore=track.roads[S[k].road];
+  let prev=S[k===bore._start?k+1:k-1].p;
+  let run=0;
+  const seen=new Set();
+  while(run<55&&!seen.has(k)){
+    seen.add(k);
+    const group=track.junctionBySample.get(k);
+    const choices=[];
+    const start=S[k].p,forward=start.clone().sub(prev).normalize();
+    for(const i of group||[]){
+      const road=track.roads[S[i].road];
+      if(i===k||road.structure!==0||road.passage)continue;
+      for(const dir of [-1,1]){
+        if(i+dir<road._start||i+dir>road._end)continue;
+        const dot=S[i+dir].p.clone().sub(start).normalize().dot(forward);
+        if(dot>.4)choices.push({i,dir,road,score:dot+(road.label===bore.label?.15:0)});
+      }
+    }
+    choices.sort((a,b)=>b.score-a.score);
+    if(!choices.length||choices[1]&&choices[0].score-choices[1].score<.2)break;
+    const {i,dir,road}=choices[0];
+    for(k=i+dir;k>=road._start&&k<=road._end;k+=dir){
+      const {x,z}=S[k].p;
+      prev=S[k-dir].p;
+      run+=Math.hypot(x-path.at(-1)[0],z-path.at(-1)[1]);
+      path.push([x,z]);
+      if(run>=55||track.junctionBySample.has(k))break;
+    }
+  }
+  return path;
+}
+
+async function checkNationalStructures(){
+  const tunnels=new Map(),passages=new Set(),sites=new Map(),measured=new Set();
+  const regions=new Function(read('data/nz')+';return NZ_INDEX;')();
+  let portals=0,shallow=0,roundabouts=0;
+  for(const {id} of require('../tools/nz-regions.json').prefectures){
+    N.resident=[id];N.packs.clear();
+    const pack=load(id);
+    for(const key of Object.keys(pack.survey?.profiles||{}))measured.add(Number(key));
+    N.packs.set(id,pack);N.refreshLayers();
+    const {track:t}=await N.buildTrack(N.mergedMap(true,0,0));
+    const local=new Set(pack.roads.map(row=>row[0])),S=t.samples,P=t.positions;
+    const islands=new Set();
+    for(const r of t.roads){
+      if(!r.datum&&!local.has(r.id))continue;
+      if(r.roundabout){
+        for(let k=r._start;k<r._end;k++){
+          const patch=S[k].patch;
+          if(patch?.island){
+            assert(patch.island.every(Number.isFinite),'invalid island '+r.id);
+            islands.add(patch);
+          }
+        }
+      }
+      if(r.passage){
+        assert(!r.boreEnds&&r.structure===0,'building passage '+r.id);
+        passages.add(r.id);
+      }
+      if(r.structure!==-1)continue;
+      assert(r.mappedTunnel&&r.boreEnds,'unclassified tunnel '+r.id);
+      if(process.argv.includes('--survey-portals')&&!r.datum){
+        for(const k of r.boreEnds){
+          const {x,z}=S[k].p;
+          if(overlay.data.mask.contains(x,z))continue;
+          sites.set([x,z].join(','),{id:r.id,name:r.label,region:id,width:r.w,
+            path:surveyApproach(t,k)});
+        }
+      }
+      if(!tunnels.has(r.id)){
+        const {x,z}=S[r._start].p,[lon,lat]=nationAeqdToGeo(x,-z,N.cfg.aeqd);
+        const contains=({bounds:b})=>x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3];
+        const region=regions.find(reg=>reg.id===id&&contains(reg))||regions.find(contains);
+        assert(region,'no entry card for '+r.id);
+        tunnels.set(r.id,{region:region.id,id:r.id,x,z,lat,lon});
+        portals+=r.boreEnds.length;
+        if(Array.from({length:r._end-r._start+1},(_,j)=>S[r._start+j].level).every(v=>v> -4.85))shallow++;
+      }
+      for(let k=r._start;k<=r._end;k++){
+        const s=S[k];
+        assert(!s.deck&&Number.isFinite(s.p.y),'invalid level '+r.id);
+        if(k>r._start){
+          const run=P[4*k+3]-P[4*k-1];
+          assert(Math.abs(P[4*k+1]-P[4*k-3])<=Math.max(.12,r.incline||0)*run+.01,'steep tunnel '+r.id);
+        }
+        if(k!==r._start&&k!==r._end)continue;
+        let through=false;
+        for(const j of t.junctionBySample.get(k)||[]){
+          if(k===j)continue;
+          assert(Math.abs(P[4*k+1]-P[4*j+1])<.05,'disconnected entrance '+r.id);
+          if(t.roads[S[j].road].mappedTunnel)through=true;
+        }
+        assert.equal(r.boreEnds.includes(k),!through,'internal portal '+r.id);
+      }
+    }
+    roundabouts+=islands.size;
+    console.log(id,'roundabout meshes',islands.size);
+  }
+  assert(tunnels.size&&shallow&&roundabouts);
+  console.log({tunnels:tunnels.size,passages:passages.size,portals,shallow,roundabouts});
+  if(process.argv.includes('--list-tunnels'))console.log(JSON.stringify([...tunnels.values()]));
+  if(process.argv.includes('--survey-portals')){
+    // Region packs overlap, so an earlier coarse duplicate may have been
+    // seen before the full survey from the neighbouring region arrived.
+    console.log(JSON.stringify([...sites.values()].filter(s=>!measured.has(s.id))));
+  }
+}
+
+async function main(){
+  if(process.argv.includes('--national'))return checkNationalStructures();
+  const map=N.mergedMap(true,0,0),{joins,unmatched}=inspect(map);
+  assert(joins.length>=18);
+  // An original endpoint on the coastline is valid. A new cut in a service road is not.
+  const originals=new Map();
+  for(const r of overlay.data.roads){
+    if(sourceIds.has(r[0]))continue;
+    const p=r[7];
+    if(!originals.has(r[0]))originals.set(r[0],[]);
+    originals.get(r[0]).push([p[0],p[1]],[p.at(-4),p.at(-3)]);
+  }
+  for(const r of map.roads){
+    if(!originals.has(r[0]))continue;
+    for(const i of [0,r[7].length-4])assert(originals.get(r[0]).some(([x,z])=>x===r[7][i]&&z===r[7][i+1]),'clipped service way '+r[0]);
+  }
+  const {track}=await N.buildTrack(map);
+  const forks=checkWellingtonProfiles(track);
+  checkJunctionSurfaces(track,'Wellington');
+  let paths=0,grade=0;
+  const windows=new Map();
+  for(const a of joins){
+    const r=track.roads[a.ri];
+    const i=r.anchors.find(i=>Math.hypot(track.positions[4*i]-a.x,track.positions[4*i+2]-a.z)<.02);
+    assert(i>r._start&&i<r._end);
+    a.sample=track.samples[i];
+    for(const dir of [-1,1]){
+      const p=track.samples[i].p,q=track.samples[i+dir].p;
+      const run=Math.hypot(p.x-q.x,p.z-q.z);
+      assert(run>.01,'duplicate vertex '+a.id);
+      const slope=Math.abs(q.y-p.y)/run;
+      assert(slope<=(r.rank<=2?.091:.161),'steep approach '+a.id);
+      grade=Math.max(grade,slope);
+      if(dir<0&&r.oneway)continue;
+      const path=N.route(track,i-dir,i+dir);
+      assert(path&&path.includes(i),'navigation '+a.id);
+      paths++;
+    }
+    const cx=Math.round(a.x/6000)*6000,cz=Math.round(a.z/6000)*6000;
+    const key=cx+','+cz;
+    windows.set(key,[cx,cz]);
+  }
+  let comparisons=0;
+  for(const [cx,cz] of windows.values()){
+    const local=N.mergedMap(false,cx,cz),near=inspect(local).joins;
+    const built=await N.buildTrack(local);
+    for(const join of joins){
+      if(Math.hypot(join.x-cx,join.z-cz)>6000)continue;
+      const match=near.find(g=>g.id===join.id&&Math.hypot(g.x-join.x,g.z-join.z)<.01);
+      assert(match,'window '+join.id);
+      const t=built.track,r=t.roads[match.ri];
+      const k=r.anchors.find(i=>Math.hypot(t.positions[4*i]-join.x,t.positions[4*i+2]-join.z)<.02);
+      const sample=t.samples[k];
+      assert(sample.p.distanceTo(join.sample.p)<.001,'elevation '+join.id);
+      assert(sample.r.distanceTo(join.sample.r)<.001,'heading '+join.id);
+      assert.equal(sample.w,join.sample.w);
+      comparisons++;
+    }
+  }
+  const [x0,z0,x1,z1]=api.elevWin();
+  let maxJump=0;
+  for(let i=0;i<=100;i++){
+    const x=x0+(x1-x0)*i/100,z=z0+(z1-z0)*i/100;
+    for(const [u,v] of [[x,z0],[x,z1],[x0,z],[x1,z]]){
+      const p=N.cityToNation(overlay,u,v);
+      assert(overlay.data.grid.sample(p.x,p.z));
+      const h=N.terrain(p.x,p.z);
+      for(const [dx,dz] of [[.01,0],[0,.01]])maxJump=Math.max(maxJump,Math.abs(h-N.terrain(p.x+dx,p.z+dz)));
+    }
+  }
+  assert(maxJump<.1);
+  console.log({joins:joins.length,paths,windows:windows.size,comparisons,grade,maxJump,forks,sourceEndsOnBoundary:unmatched});
+  await checkAuckland();
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

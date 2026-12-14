@@ -1,0 +1,258 @@
+import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
+import {planTrip,laneGeometry,trafficPose} from './traffic-route.mjs';
+
+import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
+
+// Relative in-game values, independent of paint, tuning and player selection.
+export const trafficValues={
+  gt93:105,tour01:37,sport95:115,saloon03:49,
+  hybrid12:9,liftback10:11,city13:8,utility16:19,
+  sedan05:7,pickup15:17,van20:21,f45tourer:18,e90:20,na8:24,
+  ek9:35,wrxsti:38,gr86:42,gryaris:48,s2000:53,broncoraptor:92,
+  c6z06:95,m3g80:110,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
+};
+let totalWeight=0;
+const fleet=Object.entries(trafficValues).map(([type,value])=>{
+  const {body,spareDepth=0}=CAR_SHAPES[type];
+  totalWeight+=1/value;
+  return {type,threshold:totalWeight,halfLength:Math.max(spareDepth-body[0][0],body.at(-1)[0]),
+    halfWidth:Math.max(...body.map(b=>b[1]))};
+});
+export function trafficModel(sample){
+  const target=sample*totalWeight;
+  return fleet.find(m=>target<m.threshold)??fleet.at(-1);
+}
+
+export const trafficCounts={live:4096,auto:4096,off:0,light:1024,normal:4096,busy:8192};
+// Interpolate local demand through midnight and the two commute peaks.
+const demand=[.32,.24,.19,.18,.21,.35,.7,1.3,1.7,1.34,1.06,1,1.1,1.05,1,1.14,1.45,1.78,1.52,1.08,.84,.68,.55,.42,.32];
+export function trafficConditions(mode,{hour=12,rain=0,wet=0}={}){
+  const h=Math.floor(hour)%24,t=hour%1;
+  const load=demand[h]+(demand[h+1]-demand[h])*t*t*(3-2*t);
+  const caution=Math.min(1,rain*1.4+wet*.35);
+  const scale=mode==='auto'||mode==='live'?load*(1-.25*caution):1;
+  return {goal:Math.round((trafficCounts[mode]||0)*scale),caution};
+}
+
+export function departureChance(road,streets){
+  const urban=Math.min(1,streets/14);
+  const arterial=road.rank<=3?.44:road.rank<=5?.19:.04;
+  return Math.min(1,.13+arterial+.54*urban+.06*Math.max(0,(road.lanes||2)-2));
+}
+export const trafficCapacity=64;
+const distance2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
+
+// Reserve the body and a braking gap in both directions. A new trip must
+// not cut into a queue or appear just ahead of a fast approaching vehicle.
+function obstructsEntry(c,b){
+  const dx=b.x-c.x,dz=b.z-c.z;
+  if(Math.abs(c.y-b.y)>2)return false;
+  const separation=dx*dx+dz*dz;
+  const length=c.halfLength+b.halfLength;
+  if(separation<(length+1.6)**2)return true;
+  const closing=(c.fx*c.speed-b.fx*b.speed)*dx+(c.fz*c.speed-b.fz*b.speed)*dz;
+  if(closing<=0)return false;
+  const relative=closing/Math.sqrt(separation);
+  const range=length+2+relative*.65+relative*relative/9;
+  if(separation>range*range)return false;
+  const width=c.halfWidth+b.halfWidth+.42;
+  return Math.abs(dx*c.fz-dz*c.fx)<width||Math.abs(dx*b.fz-dz*b.fx)<width;
+}
+
+function playerState(car){
+  const {x,y,z}=car.position;
+  return {x,y,z,turning:car.roamTurning,fx:Math.sin(car.yaw),fz:Math.cos(car.yaw),speed:car.speed,
+    halfLength:(car.spec?.bodyLength||4.6)*.5,halfWidth:(car.spec?.tw||1.6)*.5+.15};
+}
+
+// Read the packed graph without materializing renderer samples in the city cache.
+function graphForTrips(track){
+  const {positions:p,roadOf,roads}=track;
+  if(!p||!roadOf)return track;
+  const samples=new Proxy({}, {get(_,key){
+    const i=+key,k=i*4,road=roadOf[i];
+    return {road,w:roads[road].w,p:{x:p[k],y:p[k+1],z:p[k+2]}};
+  }});
+  return {samples,roads,streets:track.streets,junctionBySample:track.junctionBySample,get reports(){return track.reports}};
+}
+
+export function createTraffic({track,lanePath,random,ready,massOf,nearby}){
+  const graph=graphForTrips(track),population=[],cars=[],rendered=[];
+  let nextId=0,cursor=random(),elapsed=0,previousPlayer,opening=0;
+  const size=track.samples.length;
+  const buffer=[],streets=new Set();
+  let automatic=false,caution=0;
+
+  function depart(){
+    // A low-discrepancy sequence spreads departures across the graph even
+    // during warm-up. Neither viewer position nor tile readiness enters here.
+    cursor=(cursor+.61803398875)%1;
+    const origin=Math.floor(cursor*size),s=graph.samples[origin],road=track.roads[s.road];
+    if(road.rank>=8||road.roundabout||road.id>=1e10)return;
+    if(automatic&&nearby){
+      streets.clear();
+      for(const i of nearby(s.p.x,s.p.z,220,buffer,track)){
+        const id=track.roadOf?track.roadOf[i]:track.samples[i].road;
+        if(track.roads[id].rank<8)streets.add(id);
+        if(streets.size>=14)break;
+      }
+      const volume=track.reports?.volumes.get(s.road);
+      const chance=volume?Math.min(1,.12+Math.sqrt(volume/36000)):departureChance(road,streets.size);
+      if(random()>chance)return;
+    }
+    const dir=road.oneway||origin===road._start?1:origin===road._end?-1:random()<.5?1:-1;
+    const trip=planTrip(graph,origin,dir,random,[],400+random()*650);
+    if(!trip||trip.length<80||trip.edges.at(-1).to===origin)return;
+    const model=trafficModel(random()),pace=.84+random()*.145;
+    const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,
+      type:model.type,halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.(model.type),
+      style:Math.floor(random()*12),preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6),
+      still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
+    let i=0;
+    for(const e of trip.edges)e.index=i++;
+    coarse(c,0);
+    population.push(c);
+  }
+
+  function coarse(c,dt){
+    const edges=c.trip.edges;
+    let e=edges[c.index];
+    const reports=track.reports?.segments;
+    if(reports?.get(Math.min(e.from,e.to))?.closed){c.speed=0;c.updated=elapsed;return true}
+    c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6);
+    c.offset+=dt*c.speed;
+    while(c.offset>=e.length){
+      c.offset-=e.length;
+      if(++c.index===edges.length)return false;
+      e=edges[c.index];
+      if(reports?.get(Math.min(e.from,e.to))?.closed){c.offset=0;c.speed=0;break}
+    }
+    c.speed=Math.min(c.speed,e.limit*c.pace/3.6);
+    // Steady-state updates of distant vehicles read the packed samples
+    // directly, without allocating two point wrappers for each update.
+    const packed=track.positions;
+    if(packed){
+      const k=e.from*4;
+      c.x=packed[k]+c.offset*e.fx;c.z=packed[k+2]+c.offset*e.fz;
+      c.y=packed[k+1]+(packed[e.to*4+1]-packed[k+1])*c.offset/e.length;
+    }else{
+      const p=graph.samples[e.from].p,q=graph.samples[e.to].p;
+      c.x=p.x+c.offset*e.fx;c.z=p.z+c.offset*e.fz;c.y=p.y+(q.y-p.y)*c.offset/e.length;
+    }
+    c.updated=elapsed;
+    return true;
+  }
+
+  function promote(c){
+    const path=c.path=laneGeometry(track,c.trip.edges,lanePath,()=>c.preference);
+    const e=path.edges[c.index];
+    c.at=e.start+(e.end-e.start)*c.offset/e.length;
+    c.ptr=e.first;
+    trafficPose(c);
+    c.speed=Math.min(c.speed,path.points[c.ptr].cap);
+  }
+
+  function demote(c){
+    const e=c.edge;
+    c.index=e.index;
+    c.offset=e.length*Math.min(1,Math.max(0,(c.at-e.start)/(e.end-e.start||1)));
+    if(c.body){c.body=null;c.speed=0}
+    c.path=c.roadPlane=c.clearUntil=c.impact=null;
+    c.updated=elapsed;
+  }
+
+  function tick(dt,time,car,mode,crossing,environment){
+    const conditions=trafficConditions(mode,environment);
+    const goal=Math.min(conditions.goal,Math.ceil(size/3));
+    if(!goal){rendered.length=cars.length=population.length=0;previousPlayer=null;return}
+    if(dt<=0)return;
+    automatic=mode==='auto'||mode==='live';
+    caution=conditions.caution;
+    elapsed+=dt;
+    const player=playerState(car);
+    player.crossing=crossing;
+    const moved=!previousPlayer||distance2(player,previousPlayer)>80**2;
+    if(moved)opening=elapsed+1.25;
+    previousPlayer=player;
+    // Manual reductions retire distant trips first. Automatic demand only
+    // regulates new journeys so existing queues survive a change of weather.
+    if(!automatic&&population.length>goal){
+      let excess=population.length-goal,keep=0;
+      for(const c of population){
+        if(excess&&!c.path){excess--;continue}
+        population[keep++]=c;
+      }
+      population.length=keep;
+    }
+    for(let k=0;k<64&&population.length<goal;k++)depart();
+    const local=[];
+    let live=0;
+    for(const c of population){
+      if(c.basePace!=null){
+        const e=c.path?c.edge:c.trip.edges[c.index];
+        c.pace=c.basePace*(1-.17*caution)*(track.reports?.segments.get(Math.min(e.from,e.to))?.factor??1);
+      }
+      if(c.path){
+        if(!c.body&&c.path.length-c.at<.4)continue;
+        if(distance2(c,player)>390**2)demote(c);
+      }else{
+        const age=elapsed-c.updated;
+        if(age>=.4||distance2(c,player)<365**2){
+          if(!coarse(c,age))continue;
+        }
+      }
+      population[live++]=c;
+      if(c.path||distance2(c,player)<350**2)local.push(c);
+    }
+    population.length=live;
+    // Reserve incumbents first, even when a new arrival is closer to the
+    // viewer. A small distance bias keeps the last slot from oscillating.
+    const priority=c=>c.body?-Infinity:distance2(c,player)-(c.path?55**2:0);
+    local.sort((a,b)=>priority(a)-priority(b)||a.id-b.id);
+    cars.length=0;
+    const arrivals=[],visible=Math.max(65,Math.abs(player.speed)*3);
+    for(const c of local){
+      if(!ready(c.x,c.z)){
+        if(c.path)demote(c);
+        continue;
+      }
+      if(c.path)cars.push(c);
+      else{
+        if(!moved&&c.retryAt>elapsed||elapsed>opening&&distance2(c,player)<visible*visible)continue;
+        arrivals.push(c);
+      }
+    }
+    for(const c of arrivals){
+      if(cars.length>=trafficCapacity&&priority(c)>=priority(cars.at(-1)))break;
+      promote(c);
+      // A coarse trip has not reserved a turn or a lane change. Only
+      // hand it to a lane driver outside those conflict zones.
+      const crossing=c.path.nodes.some(n=>Math.abs(n.at-c.at)<n.width+c.halfLength+3);
+      const merging=c.path.changes.some(m=>c.at>m.start-5&&c.at<m.end+5);
+      if(crossing||merging||!ready(c.x,c.z)||obstructsEntry(c,player)||cars.some(b=>obstructsEntry(c,b))){
+        demote(c);
+        c.retryAt=elapsed+.65;
+        continue;
+      }
+      if(cars.length>=trafficCapacity)demote(cars.pop());
+      let slot=cars.length;
+      while(slot&&priority(cars[slot-1])>priority(c))slot--;
+      cars.splice(slot,0,c);
+    }
+    for(const c of cars)c.caution=caution;
+    advanceTraffic(cars,player,track,time,dt);
+  }
+  // The next fixed steps consume exactly the instances submitted for this view.
+  function selectVisible(intersects){
+    rendered.length=0;
+    for(const c of cars){
+      if(intersects(c)){rendered.push(c);continue}
+      if(!c.body&&!c.impact)continue;
+      if(c.body)c.speed=Math.max(0,c.body.speed);
+      c.body=c.impact=c.roadPlane=null;
+      trafficPose(c);
+      if(intersects(c))rendered.push(c);
+    }
+  }
+  return {track,population,cars,rendered,selectVisible,tick,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+}

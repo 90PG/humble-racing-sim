@@ -1,0 +1,308 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {CAR_ORDER,resolveSettings} from '../src/js/application/settings.mjs';
+import {nzTrafficIndex,nzAttachStops} from '../src/js/world/streaming/nz-streets.mjs';
+import {trafficEdge,trafficPose,trafficRoute,planTrip} from '../src/js/world/road-network/traffic-route.mjs';
+import {rearObstructed} from '../src/js/application/driver/roam-motion.mjs';
+import {pilotPlan,avoidTraffic,startTurn,reverseForRoom} from '../src/js/application/driver/roam-pilot.mjs';
+import {advanceTraffic,trafficLeader} from '../src/js/world/road-network/traffic-control.mjs';
+import {createTraffic,trafficModel,trafficValues,trafficConditions,departureChance} from '../src/js/world/road-network/traffic.mjs';
+
+test('commute peaks, rain, road density and independent overrides affect departures',()=>{
+  const goal=hour=>trafficConditions('auto',{hour}).goal;
+  assert.ok(goal(8)>goal(12)&&goal(17)>goal(12)&&goal(12)>goal(3));
+  const rainy={hour:8,rain:.5,wet:.8};
+  assert.ok(trafficConditions('auto',rainy).goal<goal(8));
+  assert.equal(trafficConditions('normal',rainy).goal,4096);
+  assert.ok(trafficConditions('normal',rainy).caution>0);
+  assert.ok(departureChance({rank:6},14)>departureChance({rank:6},1));
+  assert.ok(departureChance({rank:2},3)>departureChance({rank:7},3));
+});
+import {resolveTrafficContacts} from '../src/js/simulation/collision-system/car-pair.mjs';
+
+test('street traffic includes every selectable model and scales inversely with value',()=>{
+  assert.deepEqual(Object.keys(trafficValues).sort(),[...CAR_ORDER].sort());
+  const counts=new Map(),samples=100000;
+  for(let i=0;i<samples;i++){
+    const {type,halfLength,halfWidth}=trafficModel((i+.5)/samples);
+    assert.ok(halfLength>halfWidth&&halfWidth>0);
+    counts.set(type,(counts.get(type)||0)+1);
+  }
+  const total=Object.values(trafficValues).reduce((sum,v)=>sum+1/v,0);
+  for(const id of CAR_ORDER){
+    assert.ok(Math.abs(counts.get(id)-samples/trafficValues[id]/total)<1,id);
+  }
+});
+
+
+test('a merge without a junction marker reserves the shared outgoing lane',()=>{
+  const t=network();
+  const main=t.road(1,line(0,0,0,5,80),{rank:2});
+  const link=t.road(2,line(13,0,-1,5,14),{rank:5});
+  t.join(main+13,link+13);
+  const a=vehicle(t,main,1,42,9,1),b=vehicle(t,link,1,40,9,2);
+  a.path.nodes.length=b.path.nodes.length=0;
+  step(t,[a,b],10);
+  assert.equal(b.reason,'yield');
+  step(t,[a,b],210);
+  assert.ok(a.z>b.z+5&&b.z>70);
+});
+
+test('shallow merges hold the ramp until the mainline has space for a second car',()=>{
+  const t=network();
+  const a=t.road(1,line(0,0,0,5,80),{rank:2});
+  const b=t.road(2,line(13,0,-1,5,14),{rank:5});
+  t.join(a+13,b+13);
+  const main=vehicle(t,a,1,42,9,1),ramp=vehicle(t,b,1,40,9,2);
+  step(t,[main,ramp],10);
+  assert.ok(ramp.speed<main.speed);
+  assert.equal(ramp.reason,'yield');
+  step(t,[main,ramp],200);
+  assert.ok(main.z>80&&ramp.z>70&&main.z>ramp.z+5);
+});
+
+test('a short link keeps a waiting car before both crossings until the exit clears',()=>{
+  const t=network();
+  t.road(1,line(0,0,0,10,50));
+  const c=vehicle(t,0,1,12,5);
+  const node=(id,z)=>({id,at:z,point:{x:1.75,y:0,z},width:3.4,turn:0,fx:0,fz:1,rank:4});
+  c.path.nodes.push(node(1,40),node(2,46.5));
+  step(t,[c],135,{...outside,x:4.75,z:46.5});
+  assert.ok(c.z<=33.4&&c.z>31&&c.speed<.1);
+  step(t,[c],125);
+  assert.ok(c.z>49);
+});
+const navCode=readFileSync(new URL('../src/js/world/road-network/060-roam-nav.js',import.meta.url),'utf8');
+const lanePath=vm.runInNewContext(navCode+'\nroamLanePath',{window:{}});
+const outside={x:2000,y:0,z:2000,fx:0,fz:1,speed:0};
+const rules=(fields={})=>nzTrafficIndex({format:'NZTR1',stops:[],turns:[],limits:[],...fields});
+function network(fields={}){
+  const samples=[],roads=[],junctionBySample=new Map();
+  function road(id,points,extra={}){
+    const i=samples.length;
+    const r={id,_start:i,_end:i+points.length-1,rank:4,w:7,lanes:2,...extra};
+    for(const [x,z,y=0] of points)
+      samples.push({road:roads.length,p:{x,y,z},t:{x:0,z:1},w:r.w,lanes:r.lanes});
+    roads.push(r);
+    return i;
+  }
+  function join(...indices){for(const i of indices)junctionBySample.set(i,indices)}
+  return {roads,samples,road,join,junctionBySample,cityId:'nz',streets:{traffic:rules(fields)}};
+}
+const line=(x,z,dx,dz,n)=>Array.from({length:n},(_,i)=>[x+i*dx,z+i*dz]);
+function vehicle(track,start,dir=1,at=0,speed=0,id=1){
+  const path=trafficRoute(track,start,dir,lanePath,()=>.05);
+  const car={id,path,at,ptr:0,speed,pace:.98,still:0,halfLength:2.16};
+  trafficPose(car);
+  return car;
+}
+function step(t,cars,n,player=outside,time=0){
+  for(let i=0;i<n;i++)advanceTraffic(cars,player,t,time+i*.05,.05);
+}
+
+test('the traffic selector validates saved state, URL overrides and defaults',()=>{
+  assert.equal(resolveSettings({}).traffic,'auto');
+  assert.equal(resolveSettings({}).daylight,'auto');
+  assert.equal(resolveSettings({traffic:'normal',environmentV1:true}).traffic,'normal');
+  assert.equal(resolveSettings({traffic:'off'}).traffic,'off');
+  assert.equal(resolveSettings({traffic:'wild'}).traffic,'auto');
+  assert.equal(resolveSettings({traffic:'light'},{params:new URLSearchParams('traffic=busy')}).traffic,'busy');
+});
+test('forward and backward travel stay on the left with directional caps and access',()=>{
+  const t=network({limits:[[1,50,30],[2,-1,30]]});
+  t.road(1,line(0,0,0,10,41));
+  const single=t.road(2,line(10,0,0,10,4),{oneway:1});
+  const a=vehicle(t,0),b=vehicle(t,40,-1);
+  assert.equal(trafficEdge(t,single,1),undefined);
+  assert.equal(trafficEdge(t,single+2,-1),undefined);
+  for(let k=0;k<480;k++){
+    step(t,[a,b],1);
+    assert.ok(a.x>1.7&&b.x< -1.7&&a.speed*3.6<=50&&b.speed*3.6<=30);
+  }
+  assert.ok(b.z<a.z);
+});
+test('the lower speed applies at the boundary, with braking already in progress',()=>{
+  const t=network({limits:[[1,100,100],[2,30,30]]});
+  t.road(1,line(0,0,0,10,21));
+  const next=t.road(2,line(0,200,0,10,35));
+  t.join(20,next);
+  const a=vehicle(t,0,1,0,23);
+  let before=0;
+  for(let k=0;k<300;k++){
+    step(t,[a],1);
+    if(a.z<200)before=a.speed;
+    else assert.ok(a.speed*3.6<=30);
+  }
+  assert.ok(a.z>210&&before<9);
+});
+test('a rendered red head stops a queue before the line, then both cars leave on green',()=>{
+  const t=network();t.road(1,line(0,0,0,10,50));
+  const a=vehicle(t,0,1,35,8),b=vehicle(t,0,1,0,10,2);
+  const detach=nzAttachStops(t,[{way:1,sx:0,sz:80,fx:0,fz:1,phase:0,controller:0,axes:2}]);
+  step(t,[a,b],690,outside,21);
+  assert.ok(a.z<=77.2&&a.z>76&&a.speed===0);
+  assert.ok(b.z<a.z-5&&b.z>a.z-7&&b.speed<.01);
+  step(t,[a,b],150,outside,57);
+  assert.ok(a.z>b.z&&b.z>80);
+  detach();
+});
+test('stop signs demand a complete stop once and only in the signed direction',()=>{
+  const t=network({stops:[[1,0,50,1,1]]});t.road(1,line(0,0,0,10,25));
+  const a=vehicle(t,0,1,0,8),b=vehicle(t,24,-1);
+  let stopped=0;
+  for(let k=0;k<260;k++){
+    step(t,[a,b],1);
+    if(a.z>46&&a.z<50&&a.speed===0)stopped++;
+  }
+  assert.equal(b.path.signs.length,0);
+  assert.ok(stopped>=19&&a.z>55);
+});
+test('only-turn, no-turn and via-way controls do not bleed onto nearby junctions',()=>{
+  const t=network({turns:[[1,2,1,0,50],[2,3,0,40,50]],chains:[[0,10,11,12],[1,20,21,22]]});
+  t.road(1,line(0,0,0,10,10));
+  const j=t.road(2,line(0,50,10,0,11));
+  const k=t.road(3,line(40,50,0,10,8));
+  t.join(5,j);t.join(j+4,k);
+  const a=vehicle(t,0),r=t.streets.traffic;
+  assert.equal(a.path.edges[5].road.id,2);
+  assert.ok(!a.path.edges.some(e=>e.road.id===3));
+  assert.ok(r.allows(1,3,{x:0,z:75}));
+  assert.ok(!r.allows(11,12,{},[10])&&r.allows(11,12,{},[9]));
+  assert.ok(!r.allows(20,25,{})&&r.allows(20,21,{}));
+  assert.ok(!r.allows(21,25,{},[20])&&r.allows(21,22,{},[20]));
+});
+test('circulating traffic has priority at the entrance to a roundabout',()=>{
+  const t=network();
+  const i=t.road(1,line(0,0,0,10,6),{oneway:true});
+  const j=t.road(2,line(-50,50,10,0,16),{roundabout:true,oneway:1,lanes:1,w:4});
+  t.join(i+5,j+5);
+  const entry=vehicle(t,i,1,35,4),ring=vehicle(t,j,1,35,4,2);
+  step(t,[entry,ring],1);
+  assert.equal(entry.reason,'yield');
+  assert.notEqual(ring.reason,'yield');
+  step(t,[entry,ring],160);
+  assert.ok(ring.x>15&&entry.x>0,JSON.stringify([ring,entry].map(c=>[c.x,c.z,c.speed,c.reason,c.edge.road.id])));
+});
+test('curved approaches keep the waiting body outside the crossing envelope',()=>{
+  const t=network();
+  t.road(1,line(0,0,0,10,50));
+  const approaching=vehicle(t,0,1,20,6),point={x:1.75,y:0,z:41};
+  // The smoothed turn has another 3 m of arc inside the junction.
+  approaching.path.nodes.push({id:4,point,at:44,width:5,turn:-1,fx:0,fz:1,rank:4});
+  const crossing={...outside,...point};
+  step(t,[approaching],100,crossing);
+  assert.ok(approaching.z<=30.01&&approaching.z>29.5&&approaching.speed<.1);
+  step(t,[approaching],110);
+  assert.ok(approaching.z>46);
+});
+
+test('follow the player, ignore another deck, release the queue without any reset',()=>{
+  const t=network();t.road(1,line(0,0,0,10,60));
+  const a=vehicle(t,0,1,0,10);
+  const player={...outside,x:1.75,y:0,z:45};
+  step(t,[a],300,player);
+  assert.ok(a.z>38&&a.z<40&&a.speed<.01,JSON.stringify([a.z,a.speed,a.gap]));
+  const points=line(1.75,0,0,10,59).map(([x,z])=>({x,z,y:0}));
+  const nav={points,cum:points.map(p=>p.z),ptr:1};
+  assert.ok(trafficLeader([a],nav,{position:points[1]})<30);
+  player.y=6;
+  step(t,[a],125,player);
+  assert.ok(a.z>55);
+  assert.equal(trafficLeader([a],{...nav,points:points.map(p=>({...p,y:6}))},{position:points[1]}),Infinity);
+});
+test('moving car contact preserves lateral velocity and rejects bridge traffic',()=>{
+  const car={position:{x:0,y:0,z:0},spec:{tw:1.6,bodyLength:4.3},rb:{v:[1,0,12],p:[0,.5,0]}};
+  const npc={x:0,y:5,z:4,fx:0,fz:1,halfLength:2.11,speed:4};
+  resolveTrafficContacts(car,0,1,[npc]);
+  assert.equal(car.rb.v[2],12);
+  npc.y=0;resolveTrafficContacts(car,0,1,[npc]);
+  assert.ok(car.position.z<-.12&&npc.z>4.12&&car.rb.p[2]===car.position.z);
+  assert.equal(car.rb.v[0],1);
+  assert.ok(car.rb.v[2]>4&&car.rb.v[2]<12&&npc.braking);
+  assert.ok(npc.impact.vz>0);
+  assert.ok(Math.abs(car.rb.v[2]+npc.speed+npc.impact.vz-16)<1e-8);
+});
+
+test('automatic navigation waits behind a stopped NPC and resumes when it moves',()=>{
+  const t=network();t.road(1,line(0,0,0,10,41));
+  const points=t.samples.map(s=>({...s.p,x:1.75}));
+  const nav={active:true,points,ptr:2,route:points.map((_,i)=>i),cum:points.map(p=>p.z),hd:points.map(()=>0)};
+  const queue=[vehicle(t,0,1,26.8,0)];
+  const player={position:{...points[2]},speed:0,yaw:0,yawRate:0,spec:{wheelbase:2.5},
+    reset:()=>assert.fail('reset in a queue')};
+  t.nation='nz';
+  const game={track:t,car:player,input:{state:{}},race:{state:'racing'},
+    traffic:{track:t,cars:queue}};
+  const code=readFileSync(new URL('../src/js/application/driver/460-ai-drive.js',import.meta.url),'utf8');
+  const drive=vm.runInNewContext(code+'\nroamDrive',{game,nav,window:{},wrapA:a=>a,RallyRuntime:{pilotPlan,avoidTraffic,startTurn,reverseForRoom,rearObstructed},
+    clamp:(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),steeringRange:()=>1,ROAM_ROADS:t.roads});
+  for(let i=0;i<900;i++){
+    drive(.05);
+    assert.equal(game.input.state.throttle,0);
+    assert.equal(game.input.state.reverseRequest,false);
+    assert.ok(game.input.state.brake>0);
+  }
+  queue[0].at+=12;trafficPose(queue[0]);drive(.05);
+  assert.ok(game.input.state.throttle>0&&!game.input.state.brake);
+});
+test('trips persist outside loaded tiles and across teleports until traffic switches off',()=>{
+  const t=network();t.road(1,line(0,-1000,0,10,320));
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,nearby:()=>t.samples.map((_,i)=>i),ready:()=>true});
+  const car={position:{x:1.75,z:0,y:0},trackIndex:100,yaw:0,speed:0};
+  for(let k=0;k<30;k++)flow.tick(.05,k*.05,car,'light');
+  assert.ok(flow.cars.length>0&&flow.cars.length<=64);
+  const far=flow.population.find(c=>c.z>1300&&c.z<1500);
+  assert.ok(far&&!far.path&&far.origin!==far.destination);
+  const before=far.z;
+  for(let k=0;k<10;k++)flow.tick(.05,2+k*.05,car,'light');
+  assert.notEqual(far.z,before);
+  const frozen=flow.cars.map(c=>c.at);
+  flow.tick(0,3,car,'light');
+  assert.deepEqual(flow.cars.map(c=>c.at),frozen);
+  car.position.z=1400;car.trackIndex=240;flow.tick(.05,4,car,'normal');
+  assert.ok(flow.cars.length&&flow.cars.every(c=>Math.abs(c.z-1400)<390));
+  assert.ok(flow.population.includes(far));
+  flow.tick(.05,5,car,'off');
+  assert.equal(flow.population.length,0);
+  assert.equal(flow.cars.length,0);
+});
+
+test('a hidden vehicle leaves rigid physics and continues the same trip',()=>{
+  const t=network();t.road(1,line(0,0,0,10,80));
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>true});
+  const c=vehicle(t,0,1,45,6,9);
+  const path=c.path,at=c.at;
+  flow.cars.push(c);
+  c.body={speed:6};
+  flow.selectVisible(()=>true);
+  assert.equal(flow.rendered[0],c);
+  assert.ok(c.body);
+  flow.selectVisible(()=>false);
+  assert.equal(flow.rendered.length,0);
+  assert.equal(c.body,null);
+  step(t,flow.cars,10);
+  assert.ok(c.at>at);
+  flow.selectVisible(()=>true);
+  assert.equal(flow.rendered[0],c);
+  assert.equal(c.path,path);
+});
+
+test('a nearer arrival cannot materialize inside a car already in a queue',()=>{
+  const t=network();
+  t.road(1,line(0,0,0,10,60),{oneway:true,lanes:1,w:3.5});
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>true});
+  const player={position:{x:0,y:0,z:0},yaw:0,speed:0};
+  const waiting=vehicle(t,0,1,81,0,42);
+  const trip=planTrip(t,8,1,()=>.3);
+  trip.edges.forEach((e,i)=>e.index=i);
+  const next={id:41,trip,index:0,offset:0,updated:0,x:0,y:0,z:80,pace:.95,
+    preference:0,halfLength:2.16,halfWidth:.9,still:0,speed:0};
+  flow.population.push(next,waiting);
+  flow.tick(.05,0,player,'busy');
+  assert.ok(flow.cars.includes(waiting));
+  assert.ok(!flow.cars.includes(next));
+  assert.ok(!waiting.impact);
+  assert.equal(waiting.x,0);
+});

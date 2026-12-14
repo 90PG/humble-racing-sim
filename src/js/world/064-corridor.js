@@ -1,0 +1,68 @@
+// 走廊瓦片流式层（NZ HD 试点 · Remutaka SH2）：12m LiDAR 微地形按车窗流式取用，LRU 驻留。
+// 烘焙管线 tools/corridor/bake-corridor.py：4km 瓦片 335² @12m，走廊格（距 cls0-2 中心线 ≤150m）
+// 取 LiDAR 真值，其余格回填 180m 区域格上采样值——与 N.terrain 分层链的 180m 层逐值一致，
+// 瓦片边缘天然无缝；瓦片间重叠 8m（4008m 跨度），交界处双线性取样有完整邻列。
+// 分层位置：N.terrain 内插在 HD 城市层之后、180m 分区格之前（061-japan 挂钩）。
+// 到货一批后由 N.tick 触发一次强制窗口重建——路面 y 与地形网格都在重建时从 N.terrain 采样，
+// 重建后路带与 12m 地形重新贴合。清单由 build.js 注入 window.CORRIDOR_PACKS（仅 NZ HD 构建）。
+(function(){
+  const MAN=window.CORRIDOR_PACKS;
+  if(!MAN||!MAN.base||!MAN.tiles)return;
+  const LIMIT=MAN.limit||48, REACH=MAN.reach||6000, TILE=MAN.tile||4000;
+  const cache=new Map(), inflight=new Map();   // key -> {g,data,seq}
+  let seq=0, dirty=false;
+  // 瓦片进 NATION_CACHE（061-japan 的 jidb，URL 带 build 注入的 ?r=MAN.rev 版本参）：
+  // 走廊 ~25MB 之前每次访问都重下，现在重访零下载。无此全局时退回直连流式解压。
+  async function gzText(url){
+    if(window.gzCachedText)return await window.gzCachedText(url);
+    const res=await fetch(url);
+    if(!res.ok)throw new Error('HTTP '+res.status+' '+url);
+    return await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  async function fetchTile(key,info){
+    if(cache.has(key)||inflight.has(key))return;
+    const base=MAN.base+info.url;
+    const url=base+(MAN.rev?(base.includes('?')?'&':'?')+'r='+MAN.rev:'');
+    const p=(async()=>{
+      try{
+        const js=JSON.parse(await gzText(url));
+        const bin=atob(js.b), bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        cache.set(key,{g:js.g,data:new Int16Array(bytes.buffer),seq:++seq});
+        dirty=true;
+      }catch(e){console.warn('走廊瓦片拉取失败',key,e);}
+      inflight.delete(key);
+    })();
+    inflight.set(key,p);
+  }
+  // N.tick 每 ~1s 调：预取车周 3×3 瓦片、LRU 驱逐；一批拉齐返回 true（触发一次窗口重建）
+  window.CORRIDOR_tick=function(x,z){
+    const ix=Math.floor(x/TILE), iz=Math.floor(z/TILE);
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+      const key='c'+(ix+a)+'_'+(iz+b), info=MAN.tiles[key];
+      if(info&&!cache.has(key)&&!inflight.has(key)){
+        const dx=info.x0+info.nx*6-x, dz=info.z0+info.nz*6-z;   // 6=step/2 → 瓦片中心
+        if(dx*dx+dz*dz<(REACH+TILE*0.7)*(REACH+TILE*0.7))fetchTile(key,info);
+      }
+    }
+    if(cache.size>LIMIT){
+      const old=[...cache.entries()].sort((a,b)=>a[1].seq-b[1].seq);
+      for(let i=0;i<cache.size-LIMIT;i++)cache.delete(old[i][0]);
+    }
+    if(dirty&&!inflight.size){dirty=false;return true}
+    return false;
+  };
+  // O(1) 定位（瓦片键=4000m 网格）。未驻留 → null，调用方落回 180m 层（回填值同源，视觉无缝）
+  window.CORRIDOR_sample=function(x,z){
+    const t=cache.get('c'+Math.floor(x/TILE)+'_'+Math.floor(z/TILE));
+    if(!t)return null;
+    const x0=t.g[0],z0=t.g[1],step=t.g[2],nx=t.g[3],nz=t.g[4],base=t.g[5]||0,k=1/(t.g[6]||1),H=t.data;
+    const gx=(x-x0)/step, gz=(z-z0)/step;
+    if(gx<0||gz<0||gx>=nx-1||gz>=nz-1)return null;
+    const ix=Math.min(nx-2,Math.floor(gx)), iz=Math.min(nz-2,Math.floor(gz));
+    const i=iz*nx+ix, f=gx-ix, g=gz-iz;
+    const h=(H[i]*(1-f)*(1-g)+H[i+1]*f*(1-g)+H[i+nx]*(1-f)*g+H[i+nx+1]*f*g)*k+base;
+    const edge=Math.min(x-x0,(x0+(nx-1)*step)-x,z-z0,(z0+(nz-1)*step)-z);
+    return {h,edge};
+  };
+})();

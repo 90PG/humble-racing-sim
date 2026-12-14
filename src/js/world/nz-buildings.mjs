@@ -1,0 +1,192 @@
+// OSM can describe both the podium and the towers of one building.
+// Produce only the visible parts of each wall and roof. Neighbouring
+// tiles can arrive in either order, so keep the small active set indexed.
+import ClipperLib from 'clipper-lib';
+const {Clipper,PolyTree,PolyType,ClipType,PolyFillType}=ClipperLib;
+const snap=.145; // precision of the two independent decimetre rings
+const scale=1000;
+const clamp=t=>Math.max(0,Math.min(1,t));
+const dot=(x,z,u,v)=>x*u+z*v;
+const key=(i,j)=>i*131072+j;
+const bin=v=>Math.floor(v/36);
+function bins(b,visit){
+  for(let i=bin(b.x0-snap);i<=bin(b.x1+snap);i++)
+    for(let j=bin(b.z0-snap);j<=bin(b.z1+snap);j++)visit(key(i,j));
+}
+
+function inside(p,x,z){
+  let odd=false;
+  for(const e of p.edges){
+    if((e.z>z)!==(e.bz>z)&&x<e.x+(z-e.z)*e.dx/e.dz)odd=!odd;
+  }
+  return odd;
+}
+
+function prepare(b){
+  const {x,z,points}=b;
+  b.x0=b.z0=Infinity;b.x1=b.z1=-Infinity;
+  b.neighbours=new Set();
+  b.edges=[];
+  for(let i=0;i<points.length;i++){
+    const a=points[i],q=points[(i+1)%points.length];
+    const dx=q.x-a.x,dz=q.y-a.y,length=Math.hypot(dx,dz);
+    b.x0=Math.min(b.x0,x+a.x);b.x1=Math.max(b.x1,x+a.x);
+    b.z0=Math.min(b.z0,z+a.y);b.z1=Math.max(b.z1,z+a.y);
+    if(length>.0001)b.edges.push({x:x+a.x,z:z+a.y,bx:x+q.x,bz:z+q.y,
+      dx,dz,length,u:dx/length,v:dz/length});
+  }
+  return b;
+}
+
+const precedes=(a,b)=>(a.top-b.top||a.x-b.x||a.z-b.z||a.chunk.x0-b.chunk.x0||
+  a.chunk.z0-b.chunk.z0||a.order-b.order||a.chunk.seq-b.chunk.seq)<0;
+const overlap=(a,b)=>a.x0<=b.x1+snap&&a.x1>=b.x0-snap&&a.z0<=b.z1+snap&&a.z1>=b.z0-snap&&
+  a.bottom<b.top&&b.bottom<a.top;
+
+// Intersect a facade's horizontal axis with every neighbour. Quantised
+// podiums often deviate from the tower by +/-5 cm across a 20 m wall.
+// Treat this entire common run as one face, not as two crossing slivers.
+function spans(b,e,emit){
+  if(!b.neighbours.size){emit(0,1,b.bottom,b.top);return}
+  const cuts=[0,1],masks=[];
+  for(const other of b.neighbours){
+    if(Math.max(e.x,e.bx)<other.x0-snap||Math.min(e.x,e.bx)>other.x1+snap||
+       Math.max(e.z,e.bz)<other.z0-snap||Math.min(e.z,e.bz)>other.z1+snap)continue;
+    const common=[];
+    for(const f of other.edges){
+      const ax=f.x-e.x,az=f.z-e.z;
+      const cos=dot(e.u,e.v,f.u,f.v),sin=e.u*f.v-e.v*f.u;
+      const offset=e.u*az-e.v*ax,along=e.u*ax+e.v*az;
+      if(Math.abs(sin)<.036){
+        const left=Math.max(0,Math.min(along,along+cos*f.length));
+        const right=Math.min(e.length,Math.max(along,along+cos*f.length));
+        if(right-left>.04&&Math.max(Math.abs(offset+(left-along)*sin/cos),
+             Math.abs(offset+(right-along)*sin/cos))<=snap){
+          const lo=left/e.length,hi=right/e.length;
+          common.push({lo,hi,hidden:cos<0||precedes(other,b)});
+          cuts.push(lo,hi);
+          continue;
+        }
+      }
+      if(Math.abs(sin)<1e-9)continue;
+      const s=-offset/sin;
+      if(s>=0&&s<=f.length)cuts.push(clamp((along+s*cos)/e.length));
+    }
+    masks.push({other,common});
+  }
+  if(!masks.length){emit(0,1,b.bottom,b.top);return}
+  cuts.sort((a,b)=>a-b);
+  for(let i=1;i<cuts.length;i++){
+    const a=cuts[i-1],c=cuts[i],mid=(a+c)*.5;
+    if((c-a)*e.length<.0001)continue;
+    let segments=[[b.bottom,b.top]];
+    for(const {other,common} of masks){
+      const side=common.find(r=>mid>=r.lo&&mid<=r.hi);
+      if(!(side?side.hidden:inside(other,e.x+mid*e.dx,e.z+mid*e.dz)))continue;
+      const next=[];
+      for(const [lo,hi] of segments){
+        if(other.bottom>lo+.001)next.push([lo,Math.min(hi,other.bottom)]);
+        if(other.top<hi-.001)next.push([Math.max(lo,other.top),hi]);
+      }
+      segments=next;
+      if(!segments.length)break;
+    }
+    for(const [lo,hi] of segments)emit(a,c,lo,hi);
+  }
+}
+
+function roof(b,T,emit){
+  const higher=[];
+  for(const q of b.neighbours)if(q.top>b.top||q.top===b.top&&precedes(q,b))higher.push(q);
+  if(!higher.length){emit(b.points,[]);return}
+  const path=q=>q.points.map(p=>({X:Math.round((p.x+q.x-b.x)*scale),Y:Math.round((p.y+q.z-b.z)*scale)}));
+  const engine=new Clipper(),tree=new PolyTree(),fill=PolyFillType.pftNonZero;
+  engine.StrictlySimple=true;
+  engine.AddPath(path(b),PolyType.ptSubject,true);
+  for(const q of higher)engine.AddPath(path(q),PolyType.ptClip,true);
+  engine.Execute(ClipType.ctDifference,tree,fill,fill);
+  const ring=node=>node.Contour().map(v=>new T.Vector2(v.X/scale,v.Y/scale));
+  function visit(node){
+    for(const part of node.Childs()){
+      emit(ring(part),part.Childs().map(ring));
+      for(const hole of part.Childs())visit(hole);
+    }
+  }
+  visit(tree);
+}
+
+function geometry(T,chunk){
+  const {x0,z0,rows}=chunk;
+  const pos=[],uv=[],style=[],rgb=[],idx=[];
+  for(const b of rows){
+    const {top,y,seed,wall,tint}=b,h=top-y;
+    const floors=Math.max(1,Math.round(h/3.35));
+    const vertex=(x,height,z,u,v,roof)=>{
+      const color=roof?tint:wall;
+      pos.push(x-x0,height,z-z0);uv.push(u,v);style.push(seed,floors,roof);
+      rgb.push(Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255));
+    };
+    for(const e of b.edges)spans(b,e,(a,c,lo,hi)=>{
+      const n=pos.length/3,bays=Math.max(1,Math.round(e.length/3.35));
+      const v=(f,H)=>vertex(e.x+e.dx*f,H,e.z+e.dz*f,f*bays,(H-y)*floors/h,0);
+      v(a,lo);v(c,lo);v(a,hi);v(c,hi);
+      idx.push(n,n+1,n+2,n+2,n+1,n+3);
+    });
+    roof(b,T,(ring,holes)=>{
+      const n=pos.length/3;
+      const faces=T.ShapeUtils.triangulateShape(ring,holes);
+      for(const p of ring)vertex(b.x+p.x,top,b.z+p.y,0,0,1);
+      for(const hole of holes)for(const p of hole)vertex(b.x+p.x,top,b.z+p.y,0,0,1);
+      for(const [i,j,k] of faces)idx.push(n+i,n+k,n+j);
+    });
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setAttribute('facade',new T.Float32BufferAttribute(style,3));
+  g.setAttribute('color',new T.Uint8BufferAttribute(rgb,3,true));
+  g.setIndex(idx);
+  return g;
+}
+
+export function nzBuildings(T){
+  const grid=new Map();
+  let seq=0;
+  function refresh(dirty){
+    for(const chunk of dirty)chunk.replace(geometry(T,chunk));
+  }
+  function attach(x0,z0,rows,replace){
+    const chunk={x0,z0,rows,replace,seq:seq++};
+    const dirty=new Set([chunk]);
+    for(const [order,b] of rows.entries()){
+      prepare(b);
+      b.chunk=chunk;b.order=order;
+      bins(b,k=>{
+        let set=grid.get(k);
+        if(!set)grid.set(k,set=new Set());
+        for(const other of set){
+          if(!overlap(b,other)||b.neighbours.has(other))continue;
+          b.neighbours.add(other);other.neighbours.add(b);dirty.add(other.chunk);
+        }
+        set.add(b);
+      });
+    }
+    refresh(dirty);dirty.clear();
+    return (discard=false)=>{
+      for(const b of rows){
+        bins(b,k=>{
+          const set=grid.get(k);
+          set.delete(b);
+          if(!set.size)grid.delete(k);
+        });
+        for(const other of b.neighbours){
+          other.neighbours.delete(b);
+          if(other.chunk!==chunk)dirty.add(other.chunk);
+        }
+      }
+      if(!discard)refresh(dirty);
+      dirty.clear();
+    };
+  }
+  return {attach};
+}

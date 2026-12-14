@@ -1,0 +1,210 @@
+
+'use strict';
+// ========== 流式长地图：管理器 / 远景 / 环境氛围 ==========
+// 已加载集合 = 车后 300 m ~ 车前 600 m 的沿路块 ∪ 空间上离车 300 m 内的任何块（盘山道上下层都有树）
+// + 可见半径内的地形瓦片。每帧按时间预算跑生成器；出窗（带 80 m 滞回）卸载。
+const MTN_CELL=260,MTN_CAP=120;
+function makeStream(){
+  const st=game.stageDef,q=settings.quality,view=(st.view||620)*(q==='low'?.7:q==='medium'?.85:1);
+  const S={view:view,budget:6,deadline:0,tiles:new Map(),chunks:new Map(),jobs:[],obstacleCells:new Map(),lakes:[],cornerEv:roamCornerEvents(),root:new T.Group(),tileRoot:new T.Group(),chunkRoot:new T.Group(),wantChunks:new Set(),keepChunks:new Set(),wantTiles:new Set(),lastWant:-1e9,wx:1e9,wz:1e9,_near:[],rng:mulberry32((stageSeed^0x5bd1e995)>>>0),pcx:1e9,pcz:1e9,extra:[],guides:[],clouds:[],birds:null,mtn:null,far:null,mtnAx:1e9,mtnAz:1e9,geos:[]};
+  S.root.add(S.tileRoot,S.chunkRoot);game.scene.add(S.root);game.track.obstacleGrid=S.obstacleCells;game.track.gates=[];
+  return S;
+}
+function streamDispose(){
+  const S=stream;
+  if(!S)return;
+  for(const t of S.tiles.values())tileUnload(t,true);
+  for(const c of S.chunks.values())chunkUnload(c.ctx);
+  S.harbourBridge?.geometry.dispose();
+  for(const g of S.geos)g.dispose();
+  for(const {im} of S.clouds){im.material.dispose();im.dispose()}
+  S.far?.material.dispose();
+  if(S.skyline){S.skyline.material.dispose();S.skyline.dispose()}
+  // 山体、飞鸟的几何和材质由 asset 缓存持有，实例缓冲属于本赛段。
+  S.mtn?.dispose();
+  S.birds?.im.dispose();
+  S.jobs.length=0;
+  game.scene.remove(S.root);
+  stream=null;
+}
+// 换 track（全国窗口重建）：道路块/地形瓦片全部引用旧样点，必须清掉重铺；远景（山/雾面/云/鸟）与天空
+// 只跟位置走，保留不动——否则每 9km 重建都要重建远景，refreshCityBackdrop 读 S.far.position 会空指针。
+function streamRetrack(){
+  const S=stream;if(!S)return;
+  for(const t of S.tiles.values())tileUnload(t,true);
+  for(const c of S.chunks.values())chunkUnload(c.ctx);
+  S.tiles.clear();if(S.skyline){S.skyline.count=0;S.towers=[];S.farReady=false}S.farCoverageDirty=true;S.chunks.clear();S.obstacleCells.clear();
+  S.jobs.length=0;
+  S.wantChunks.clear();S.keepChunks.clear();S.wantTiles.clear();
+  S.pcx=S.pcz=S.wx=S.wz=1e9;S.lastWant=-1e9;
+  game.track.gates=[];game.track.obstacleGrid=S.obstacleCells;
+  if(game.track.nation==='nz')nzRefreshHarbourBridge(S);
+  if(game.track.cityMap&&game.car)streamBuildNow(S,game.car.position.x,game.car.position.z,110,cityLocalChunks(game.car.position.x,game.car.position.z,125));
+  else syncCityBackdropCoverage(S);
+}
+function streamWants(S,cx,cz,ci){
+  S.wantChunks.clear();S.keepChunks.clear();S.wantTiles.clear();
+  const addC=(set,i0,i1)=>{
+    const addRange=(a,b)=>{
+      for(let k=Math.floor(a/LONG_CHUNK);k<=Math.floor(b/LONG_CHUNK);k++)set.add(k);
+    };
+    addRange(Math.max(0,i0),Math.min(game.track.count-1,i1));
+    if(game.track.loop&&i0<0)addRange(game.track.count+i0,game.track.count-1);
+    if(game.track.loop&&i1>=game.track.count)addRange(0,i1-game.track.count);
+  };
+  if(!game.track.cityMap){addC(S.wantChunks,ci-100,ci+200);addC(S.keepChunks,ci-150,ci+250)}
+  const positions=game.track.nation==='nz'&&game.track.positions;
+  const pts=samplesNear(cx,cz,420,S._near);
+  for(const i of pts){
+    if(i>=game.track.count)continue;
+    const p=positions?null:game.track.samples[i].p,k=Math.floor(i/LONG_CHUNK);
+    const dx=(positions?positions[4*i]:p.x)-cx,dz=(positions?positions[4*i+2]:p.z)-cz,d2=dx*dx+dz*dz;
+    if(d2<=300*300)S.wantChunks.add(k);
+    if(d2<=420*420)S.keepChunks.add(k);
+  }
+  const R=S.view;
+  for(let ix=Math.floor((cx-R)/TILE);ix<=Math.floor((cx+R)/TILE);ix++)for(let iz=Math.floor((cz-R)/TILE);iz<=Math.floor((cz+R)/TILE);iz++){
+    const dx=Math.max(ix*TILE-cx,0,cx-(ix+1)*TILE),dz=Math.max(iz*TILE-cz,0,cz-(iz+1)*TILE);
+    if(dx*dx+dz*dz<=R*R)S.wantTiles.add(tileKey(ix,iz));
+  }
+}
+function streamQueue(S,cx,cz){
+  const jobs=S.jobs;
+  jobs.length=0;
+  for(const k of S.wantChunks){
+    if(S.chunks.has(k))continue;
+    const ctx=chunkCtx(k);
+    S.chunks.set(k,{ctx,done:false,it:buildChunk(ctx)});
+  }
+  for(const key of S.wantTiles){
+    if(S.tiles.has(key))continue;
+    const hi=Math.floor(key/16384),ix=hi-8192,iz=key-hi*16384-8192;
+    const t={queued:true,ix,iz};
+    t.job={tile:t,it:buildTile(ix,iz)};
+    S.tiles.set(key,t);
+  }
+  // 只在窗口改变时按当前距离排队。先建最近的路，已出窗的生成器不再调度。
+  for(const [key,c] of S.chunks){
+    if(!c.it||!S.keepChunks.has(key))continue;
+    const p=game.track.samples[c.ctx.a].p;
+    c.prio=(p.x-cx)**2+(p.z-cz)**2;
+    jobs.push(c);
+  }
+  for(const [key,t] of S.tiles){
+    if(!t.job||!S.wantTiles.has(key))continue;
+    t.job.prio=((t.ix+.5)*TILE-cx)**2+((t.iz+.5)*TILE-cz)**2;
+    jobs.push(t.job);
+  }
+  jobs.sort((a,b)=>a.prio-b.prio).reverse();
+}
+function streamSweep(S,cx,cz){
+  const keepR=S.view+80;
+  let unloaded=0;
+  for(const [key,t] of S.tiles){
+    if(unloaded>=2)break;
+    const dx=Math.max(t.ix*TILE-cx,0,cx-(t.ix+1)*TILE),dz=Math.max(t.iz*TILE-cz,0,cz-(t.iz+1)*TILE);
+    if(dx*dx+dz*dz<=keepR*keepR)continue;
+    S.tiles.delete(key);
+    tileUnload(t);
+    if(t.h)S.farCoverageDirty=true;
+    unloaded++;
+  }
+  for(const [k,c] of S.chunks){
+    if(unloaded>=4)break;
+    if(S.keepChunks.has(k))continue;
+    S.chunks.delete(k);
+    chunkUnload(c.ctx);
+    if(game.track.gates.length)game.track.gates=game.track.gates.filter(g=>g.userData.chunk!==k);
+    unloaded++;
+  }
+  S.sweeping=unloaded>=2;
+}
+function streamTick(focus=game.car){
+  const S=stream;if(!S)return;
+  if(game.track.streets){
+    const time=game.race?.signalTime||0,tick=Math.floor(time*5);
+    if(tick!==S.signalTick){
+      S.signalTick=tick;
+      for(const tile of S.tiles.values())tile.updateSignals?.(time);
+    }
+  }
+  const now=performance.now();
+  const cruising=game.track.nation==='nz'&&S.budget===6;
+  S.deadline=now+(cruising?(S.jobs.length>12?3.6:2.4):S.budget);
+  const cx=focus.position.x,cz=focus.position.z,ci=Math.max(0,focus.trackIndex|0);
+  if((cx-S.pcx)**2+(cz-S.pcz)**2>60*60){
+    const chunks=game.track.cityMap?cityLocalChunks(cx,cz,125):[Math.floor(ci/LONG_CHUNK)];
+    streamBuildNow(S,cx,cz,110,chunks);
+  }
+  S.pcx=cx;S.pcz=cz;
+  const d2=(cx-S.wx)**2+(cz-S.wz)**2;
+  const moved=cruising?d2>10*10||S.view!==S.lastView:
+    d2>30*30||now-S.lastWant>150&&(d2>=1||S.wi!==ci||S.view!==S.lastView);
+  if(moved){
+    S.lastWant=now;S.wx=cx;S.wz=cz;S.wi=ci;S.lastView=S.view;
+    streamWants(S,cx,cz,ci);
+  }
+  if(moved||S.sweeping)streamSweep(S,cx,cz);
+  if(moved)streamQueue(S,cx,cz);
+  const jobs=S.jobs;
+  while(jobs.length&&performance.now()<=S.deadline){
+    const job=jobs[jobs.length-1],result=job.it.next();
+    if(!result.done)break;
+    jobs.pop();
+    job.it=null;
+    if(job.tile){
+      const t=result.value;
+      S.tiles.set(tileKey(t.ix,t.iz),t);
+      if(game.track.nation==='nz')game.post?.prepare?.(t.meshes);
+      S.farCoverageDirty=true;
+    }else{
+      job.done=job.ctx.done=true;
+      if(game.track.nation==='nz')game.post?.prepare?.(job.ctx.group.children);
+    }
+  }
+  let builtGuides=0;
+  syncCityBackdropCoverage(S);
+  if(demo.line)for(const c of S.chunks.values()){
+    if(builtGuides>=2)break;
+    if(c.done&&c.ctx.guideDirty){buildLineGuideChunk(c.ctx);builtGuides++}
+  }
+}
+// 进场 / 传送：车周必要集合同步建好，其余交给分帧
+function streamBuildNow(S,cx,cz,radius,chunks){
+  const keep=S.deadline;S.deadline=Infinity;
+  for(let ix=Math.floor((cx-radius)/TILE);ix<=Math.floor((cx+radius)/TILE);ix++)for(let iz=Math.floor((cz-radius)/TILE);iz<=Math.floor((cz+radius)/TILE);iz++){
+    const dx=Math.max(ix*TILE-cx,0,cx-(ix+1)*TILE),dz=Math.max(iz*TILE-cz,0,cz-(iz+1)*TILE);
+    if(dx*dx+dz*dz>radius*radius)continue;
+    const key=tileKey(ix,iz),old=S.tiles.get(key);
+    if(old&&old.h)continue;
+    S.tiles.set(key,runNow(old?.job?.it||buildTile(ix,iz)));
+    S.farCoverageDirty=true;
+  }
+  for(const k of chunks){
+    if(k<0||k>=game.track.chunks)continue;
+    const old=S.chunks.get(k);
+    if(old&&old.done)continue;
+    if(old){runNow(old.it);old.it=null;old.done=true;old.ctx.done=true}
+    else{const ctx=chunkCtx(k);runNow(buildChunk(ctx));S.chunks.set(k,{ctx:ctx,done:true,it:null,prio:0})}
+  }
+  syncCityBackdropCoverage(S);
+  if(game.track.nation==='nz')game.post?.prepare?.([S.root]);
+  S.jobs.length=0;
+  S.deadline=keep;S.lastWant=-1e9;S.wx=1e9;
+  S.pcx=cx;S.pcz=cz;
+}
+function streamInit(){
+  const S=stream,p=game.track.samples[game.track.startIndex??9].p;
+  if(game.track.nation==='nz')nzRefreshHarbourBridge(S);
+  if(game.track.cityMap){streamBuildNow(S,p.x,p.z,160,cityLocalChunks(p.x,p.z,155));return}
+  streamBuildNow(S,p.x,p.z,200,game.track.loop?[0,1,game.track.chunks-1]:[0,1]);
+}
+function cityLocalChunks(x,z,radius){
+  const chunks=new Set(),limit=radius*radius;
+  for(const i of samplesNear(x,z,radius,stream._near)){
+    const p=game.track.samples[i].p;
+    if(i<game.track.count&&(p.x-x)**2+(p.z-z)**2<=limit)chunks.add(Math.floor(i/LONG_CHUNK));
+  }
+  return chunks;
+}
+function streamJump(){const S=stream;streamBuildNow(S,game.car.position.x,game.car.position.z,110,game.track.cityMap?cityLocalChunks(game.car.position.x,game.car.position.z,125):[Math.floor(game.car.trackIndex/LONG_CHUNK)])}

@@ -1,0 +1,156 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {GameContext,clamp,stepDigitalDriving} from '../src/js/application/runtime.mjs';
+
+const inputCode=fs.readFileSync(new URL('../src/js/application/input/472-input.js',import.meta.url),'utf8');
+function driver({id='c6z06',kmh=0,surface='wet',front=surface,hz=60,esc=2,tc=2}={}){
+  const game=new GameContext(),sim=game.simulation,sp=sim.CAR_SPECS[id];
+  const car=sim.planCar(sp),wheels=sim.vehicleWheels(sp,(x,z)=>z>0?front:surface);
+  car.speed=kmh/3.6;car.wheelOmega.fill(car.speed/sp.wheelR);
+  const events={},settings=game.settings,assists={manual:true,abs:true,esc,tc};
+  const input=vm.runInNewContext(inputCode+'\nmakeInput()',{
+    settings,game,clamp,stepDigitalDriving,navigator:{},document:{querySelectorAll:()=>[]},
+    $:()=>null,addEventListener:(name,fn)=>events[name]=fn
+  });
+  function key(code,down=true){
+    events[down?'keydown':'keyup']({code,target:{},preventDefault(){}});
+  }
+  function frame(){
+    const controls=input.update(1/hz);
+    sim.stepVehicleMotion(car,controls,wheels,surface,1/hz,assists);
+    input.end();
+    return car;
+  }
+  return {car,sim,key,input,frame,assists};
+}
+
+test('a short throttle press can meter power, brake cancels stored throttle and steering crosses centre promptly',()=>{
+  for(const hz of [30,60,120,240]){
+    const {key,input}=driver({hz});
+    const advance=n=>{for(let i=0;i<n;i++)input.update(1/hz);return input.state};
+    key('KeyA');key('ArrowUp');
+    const state=advance(hz/10);
+    assert.ok(state.throttle>.4&&state.throttle<.55);
+    assert.equal(state.throttleTarget,1);
+    assert.ok(state.steer>.3&&state.steer<.45);
+    advance(hz/2);
+    assert.equal(state.throttle,1);assert.equal(state.steer,1);
+    key('KeyA',false);key('ArrowRight');key('KeyS');
+    advance(1);
+    assert.equal(state.throttle,0);
+    key('KeyS',false);
+    advance(hz/15-1);
+    assert.ok(state.throttle<.4);
+    assert.ok(state.steer<0&&state.steer>-.05);
+  }
+});
+
+test('a 100 ms motorway correction is small, symmetric and repeatable at 30 through 240 Hz',()=>{
+  const offsets=[];
+  for(const hz of [30,60,120,240])for(const dir of [-1,1]){
+    const {key,frame,car}=driver({id:'e90',kmh:120,hz});
+    const code=dir===1?'KeyA':'KeyD';
+    key(code);
+    for(let i=0;i<hz/10;i++)frame();
+    assert.ok(dir*car.steerAngle>.02&&dir*car.steerAngle<.05);
+    assert.ok(dir*car.yawRate>.03);
+    key(code,false);
+    for(let i=hz/10;i<hz;i++){
+      frame();
+      assert.ok(car.escAct<.01);
+    }
+    assert.ok(Math.abs(car.steerAngle)<.005);
+    offsets.push(dir*car.position.x);
+  }
+  assert.ok(Math.min(...offsets)>.15&&Math.max(...offsets)<.4);
+  assert.ok(Math.max(...offsets)-Math.min(...offsets)<.04);
+});
+
+test('TC levels progressively limit wheel slip on wet launches across driven axles and differentials',()=>{
+  for(const id of ['c6z06','e90','ek9','a3rally','taycan']){
+    const peak=[];
+    for(const tc of [0,1,2,3]){
+      const {key,car,frame,assists}=driver({id,tc,hz:240});
+      key('KeyW');
+      let slip=0,cut=0;
+      for(let i=0;i<480;i++){
+        frame();
+        slip=Math.max(slip,car.kappaDrive);
+        cut=Math.max(cut,car.tcCut);
+        assert.equal(car.escCut,0);
+      }
+      assert.equal(cut>0,tc>0);
+      assert.ok(car.speed>3);
+      peak.push(slip);
+      assists.tc=0;frame();
+      assert.equal(car.tcCut,0);
+      assert.deepEqual(car.rb.tcRelease,[1,1,1,1]);
+    }
+    assert.ok(peak[0]>peak[1]&&peak[1]>peak[2]&&peak[2]>peak[3]&&peak[2]<.2,id);
+  }
+});
+
+test('traction control brakes an unloaded drive wheel and respects brake fade',()=>{
+  function launch(side,tc,temp){
+    const {sim,car,assists}=driver({surface:'tarmac',esc:0,tc});
+    const wheels=sim.vehicleWheels(car.spec,()=>'tarmac');
+    car.brakeT=[25,temp];
+    const controls={steer:0,throttle:.56,brake:0,handbrake:false};
+    const ground=(x,z)=>({nx:0,ny:1,nz:0,h:z<0&&x*side>0?-.3:0});
+    for(let i=0;i<35;i++)sim.stepVehicleMotion(car,controls,wheels,'tarmac',1/240,assists,1,null,ground);
+    const i=side>0?3:2;
+    assert.equal(car.rb.travel[i],0);
+    assert.ok(car.rb.travel[i^1]>0&&car.speed>.1);
+    return {spin:car.wheelOmega[i],temp:car.brakeT[1]};
+  }
+  for(const side of [-1,1]){
+    const off=launch(side,0,25),on=launch(side,2,25),hot=launch(side,2,1000);
+    assert.ok(off.temp<=25&&on.temp>25);
+    assert.ok(on.spin<off.spin*.5&&hot.spin>on.spin);
+  }
+});
+
+test('ESC helps a sustained front-axle slide in either direction, then releases for the handbrake',()=>{
+  for(const dir of [-1,1]){
+    const yaw=[];
+    for(const esc of [0,1,2,3]){
+      const {key,car,frame}=driver({id:'ek9',kmh:55,surface:'tarmac',front:'ice',esc});
+      key('KeyW');key(dir>0?'KeyA':'KeyD');
+      for(let i=0;i<90;i++)frame();
+      yaw.push(dir*car.yaw);
+      assert.equal(car.escAct>.05,esc>0);
+      key('Space');frame();
+      assert.equal(car.escAct,0);assert.equal(car.escCut,0);
+    }
+    assert.ok(yaw[3]>yaw[2]&&yaw[2]>yaw[1]&&yaw[1]>yaw[0]);
+  }
+});
+
+test('ESC braking on lift is distinct from removing drive torque, with no state left at reset',()=>{
+  const {sim,car,frame,assists}=driver({kmh:70,esc:3});
+  car.lateral=-3.5;sim.ensureRb(car).w[1]=car.yawRate=.95;
+  frame();
+  assert.ok(car.escAct>.1);
+  assert.equal(car.escCut,0);assert.equal(car.tcCut,0);
+  assists.esc=0;frame();
+  assert.equal(car.escAct,0);
+  assists.esc=3;frame();
+  assert.ok(car.escAct>.1);
+  sim.resetPowertrain(car);
+  assert.equal(car.escAct,0);assert.equal(car.rb,null);
+});
+
+test('full digital steering stays controllable on ice at speed',()=>{
+  for(const id of ['ek9','c6z06','a3rally']){
+    const {key,car,frame}=driver({id,kmh:120,surface:'ice'});
+    key('KeyW');key('KeyA');
+    for(let i=0;i<120;i++){
+      if(i===90)key('KeyA',false);
+      frame();
+      assert.ok(Math.abs(Math.atan2(car.lateral,car.speed))<.32,id);
+    }
+    assert.ok(car.yaw>.12&&car.speed>22,id);
+  }
+});

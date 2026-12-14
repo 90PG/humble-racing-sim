@@ -1,0 +1,127 @@
+# NZ Map Builder · 新西兰游戏地图生成器
+
+生成游戏使用的 `maps/` 数据和可分发的全国地图 ZIP。街道设施与铁路来自全国 OSM，路宽、标线、住宅、绿化和步道按测区增量生成。程序使用几何运算、图像处理和统计拟合，不需要模型、密钥或识别服务。覆盖情况和计划见[路线图](nz-map-roadmap.md)。
+
+## 选择操作
+
+| 目的 | 命令 | 读取的资料 |
+| --- | --- | --- |
+| 只更新全国街道设施 | `./nz-map streets --offline` | 首次或版本变化时读取本地 PBF，命中时只读成果 |
+| 按当前算法更新已有测区 | `./nz-map build --existing --offline --limit 0` | 复用未变化的成果，算法或输入变化时读取相应资料 |
+| 从成果库重新导出 | `./nz-map pack` | 只读已有成果，不重新测量 |
+| 检查输出和成果是否一致 | `./nz-map verify` | 逐包解压对照数据库 |
+| 导出完整的全国游戏地图 | `./nz-map release` | 已生成的 16 个大区、干线、地形、地址、城区轮廓、街道设施、铁路和已完成测区 |
+
+首次使用且没有本地资料时，删去 `--offline`。临时下载可加 `--temporary`。菜单 10、11、12 分别对应更新街道设施、离线更新已有测区、导出全国 ZIP。若之前仅有基础路网，首次运行 `build --existing` 会导出全国设施和铁路，住宅测区需要另选范围。首次构建全国基础路网仍使用项目的 `tools/nz-build-all.sh`。
+
+### 交付游戏包
+
+运行 `release` 前先完成 `build` 和 `verify`。输出为 `.map-cache/nz-releases/nz-map-<版本>.zip`，可用 `--dest` 更换目录。归档的 `maps/` 对应项目的地图目录，`nz-map.json` 记录内容版本、文件长度、逐文件 SHA-256、署名和本批设施源指纹。生成器核对 gzip、写入临时 ZIP、回读校验后才发布。压缩包不含 PBF、SQLite、原始影像、游戏代码或在线卫星图层。地图版本来自文件内容与生成器版本，相同输入重复打包可复现。
+
+新环境在与生成器对应的游戏源码根目录解压，运行 `npm run build`。已有本地地图时保留其他国家的文件，避免把不同测绘库的同名瓦片混用。新西兰站构建会核对全国设施格式和数量，按每个文件的内容更新网页缓存标识。游戏启动和驾驶都不需要开发工具或 PBF。
+
+## 在 Mac 上使用
+
+完整解压后保留 `nz-map`、`_internal` 和 `nz-map.command` 的相对位置。Apple Silicon 构建不需要另装 Python。此本地构建未经 Apple 公证。双击 `nz-map.command` 可打开中文终端菜单。选 7 指定已有项目根目录，其余操作共用该目录的 `.map-cache/nz-survey/` 和 `maps/`。从源码目录打开菜单时默认使用项目根目录。
+
+也可以在终端使用。下面的命令假定当前目录是解压后的工具目录。要直接更新游戏，在游戏项目根目录以生成器的完整路径替换 `./nz-map`，或用 `--cache`、`--output` 分别指定工作目录和地图目录。路径含空格时加双引号。
+
+```sh
+./nz-map --version
+./nz-map selftest
+./nz-map regions
+./nz-map status
+./nz-map plan --around -41.210789 174.911159
+./nz-map build --around -41.210789 174.911159 --temporary
+./nz-map build --around -41.210789 174.911159 --offline
+./nz-map verify
+./nz-map inspect --around -41.210789 174.911159 > queens-grove.json
+```
+
+首次 `plan` 或 `build` 会从 Geofabrik 取得新西兰 OSM 提取包并建立本地索引。已有 `.map-cache/wellington/new-zealand-latest.osm.pbf` 时自动复用。也可传入 `--source /path/to/new-zealand.osm.pbf`，后续继续使用同一个参数。首次索引约需 1 GiB 磁盘空间，另需 OSM 源包、处理中的影像和导出空间。只希望临时下载大文件时，首次就直接使用 `build --temporary`。
+
+`plan` 请求图幅目录和必要的文件头，不下载新栅格。预计新增量只包括栅格，实际流量会随压缩块、相邻图块复用及重试改变。每块的输出会列出下载进度、图幅来源、路宽断面、标线长度、住宅及高度拟合数。按 Ctrl-C 后，已写入 SQLite 的区块可直接打包或在下次运行时复用。失败时返回非零状态，原来成功的区块继续保留。
+
+## 范围与批次
+
+```sh
+./nz-map build --around -41.298619 174.784293 --radius 550 --limit 4
+./nz-map build --around -36.882192 174.753035 --temporary
+./nz-map build --around -43.528509 172.6599 --temporary
+./nz-map build --bounds 1759840 5435520 1760320 5436240
+./nz-map plan --region wellington --limit 3
+./nz-map build --region wellington --limit 8 --cache-mib 2048
+./nz-map plan --all --limit 1
+```
+
+- `--around` 输入 WGS84 纬度、经度，半径单位为米，默认只选一个 480 × 720 米 NZTM2000 图块。`--bounds` 按 NZTM2000 西、南、东、北输入米制坐标。`--region` 接受 `regions` 列出的大区代号。`--all` 选择全国版游戏所含的两岛和周边岛屿。
+- 只扫描有道路或邻近道路的块。默认一次最多尝试 8 个新块，可重复命令继续。已完成块不占额度。`--limit 0` 表示不限，整国运行成本很高，建议先小批估算。失败可用相同命令重试，`--strict` 在首个错误退出并打印调用栈。
+- `--refresh` 检查 OSM 和 LINZ 目录变化，重新评估缺测块。算法、附近的路网与轮廓、图幅校验值相同则复用结果。更新 OSM 时建议同步更新基础路网，在移动或拆分建筑周围多选一圈图块。已缓存的旧结果不会因单次网络错误被清空。
+- `--offline` 只用本地索引、目录与输入。若成果已生成，原图可以全部缺席。新算法或新范围需要相应原始资料。
+
+## 缓存与打包
+
+```sh
+./nz-map status
+./nz-map prune --cache-mib 1024
+./nz-map prune --cache-mib 1024 --apply
+./nz-map prune --cache-mib 0 --osm
+./nz-map pack --output maps
+./nz-map verify --output maps
+```
+
+| 文件或选项 | 行为 |
+| --- | --- |
+| `ways.sqlite` | OSM 线、建筑与用地空间索引，删除原始 PBF 后可复用 |
+| `survey.sqlite` | 每块的派生结果、来源与可信度。换机或分发开发资料时保留此库，用 `pack` 可重新导出 |
+| `rasters.sqlite`、`windows/`、`nz-imagery/`、`nz-elevation/` | 原图及裁片登记、目录、校验值。相邻道路和住宅共享，裁片可复用较大的已校验窗口 |
+| `--cache-mib N` | 按最近使用顺序在每块完成后回收本程序下载的栅格，默认 4096 MiB。非磁盘总量上限，单块处理中可能暂时超过 |
+| `--temporary` | 本批共享新下载的 OSM、原图及裁片，正常退出或 Ctrl-C 后移除本批临时目录。已有缓存、处理结果和目录保留 |
+| `--originals` | 优先使用整幅 GeoTIFF。通常优先读取 COG 对应范围，无法锁定版本时下载完整图幅并验证 SHA-256 |
+| `prune` | 默认只预览。加 `--apply` 才清理。加 `--osm` 可包含已建索引且由生成器下载的 OSM 原包。外部资料、被替换的文件、索引和游戏包不参与淘汰 |
+| `status` | 字节数分列原始栅格、外部文件、索引、目录、未完成下载与剩余空间。住宅统计以测绘候选为分母 |
+
+默认直接向项目的 `maps/` 导出 `nz-streets.gz`、`nz-survey-*.gz`、`nz-width-*.gz` 和 `nz-rail.gz`。路宽索引提前加载，住宅和标线按位置加载，轨道拓扑与街道设施各读一次。未精测的区域使用基础道路和建筑。游戏卫星底图使用独立的在线影像服务，可用网址参数 `imagery=0` 关闭。
+
+## 全国交通规则
+
+1.3 版在 `nz-streets.gz` 的 `traffic` 字段（`NZTR1`）加入方向车道规则。初次升级运行 `./nz-map streets --offline`，然后执行 `verify` 和 `release`。该命令只需匹配的全国 OSM 原始包和本地索引，不读取航拍和 LiDAR。若只安装游戏，解压新地图 ZIP 即可。旧版设施包会在构建时提示更新。
+
+| 数据 | 使用方式 | 边界 |
+| --- | --- | --- |
+| 方向限速和通行权限 | `limits` 每行记录道路 ID、正向和反向上限。米制按 km/h，mph 向下取整转换，`oneway=-1` 跟随底图翻转 | −1 禁行，0 缺测。分时限速取能解析的最低值。普通道路缺测按道路等级取 15、30 或 50 km/h，缺少证据时不绘制数字牌 |
+| 车道 | `lanes` 每行为道路 ID、行驶方向和从驾驶员左侧起的各车道许可位。方向 `1` 顺导入道路，`-1` 逆导入道路。左转、直行、右转分别为 `1`、`2`、`4`，允许多个动作时相加。`0` 表示普通车禁用 | 解析 `turn:lanes`、公交专用和车辆权限及分方向标记。普通双向道路缺少方向车道数时每向分配总数的一半并向下取整，单车道双向路保留共用车道。时段限制仍有缺测 |
+| 停车和让行 | `stops` 以道路 ID、坐标、方向、停车标记保存。停车至少一秒再让行 | 无方向的端点按驶入方向，路段内缺方向可双向生效。按来车关联计数，同一节点可有多个关联 |
+| 转向 | `turns` 用道路对和中间节点位置定位，`chains` 保存途经道路序列。支持禁止和仅允许转向，跳过豁免普通汽车的关系 | 只应用能关联到当前路网的规则。临时封路、逐车道箭头、实时信号配时没有完整覆盖 |
+
+运行 `./nz-map status` 可查 `streets.laneDirections`，构建站点时会与车道表长度核对。每条记录是一个方向，双向道路可有两条。以 Lambton Quay 的连续路段为例，`[362515215,1,0,7]` 的左侧是公交专用车道，普通车走右边。下一段 `[641538345,1,1,2,0]` 允许普通车使用左转道和直行道，最右侧为公交专用。
+
+在游戏「设置 → 交通流量」选择关、稀疏、正常或繁忙。开关只影响自由漫游中的民用车，关掉车流仍保留路灯和信号灯。附近 NPC 共用车道几何、路面接地和信号相位，暂停冻结，切图或传送后重新选路。NPC 从车库中选择有原型和对应车身的车型，沿计划方向选择可用车道，并线前先让行。玩家的自动驾驶独立判断安全超车空间。驾驶过程中不下载车辆或规则数据。
+
+## 路灯和信号灯
+
+设施包 `NZST1` 由全国源提取，独立记录 OSM 的 SHA-256 与提取程序指纹，成果保存在 `survey.sqlite` 的 `streets` 表。修改设施规则无需重新处理 LINZ 栅格。若旧索引缺少新规则所需的原始节点，首次升级需要读取匹配的 PBF。源文件缺失或不一致时会报错，保留已有输出。更新整份 OSM 请用同一来源重建基础路网和设施，避免 way 编号失配。
+
+- 路灯来自 `highway=street_lamp` 或 `man_made=street_lamp`。每行保存节点编号、游戏 x/z 坐标和有效灯高。高度 0 表示缺测，使用模型默认高度。游戏按 160 米瓦片确定唯一归属，同坐标只放一盏，并避让路面、洞口、水体与地标。没有标注的山路不会按建筑密度补灯。空白区表示缺乏证据。
+- 机动车信号节点和受控过街节点分别匹配 `highway=traffic_signals`、`crossing=traffic_signals`。一个节点可有两种用途，保留原始类型和 `traffic_signals:direction`。只沿共享该节点的同层车行道建立来车方向，结合单行限制。找不到可靠关联的点保留在包内供统计，不在邻近道路布灯。
+- `signals` 行依次包含编号、x、z、用途位、类型、方向、来车道路列表、控制组编号及相位数。用途位 1、2、4 分别表示机动车信号、信号过街、明确没有过街标线。每条来车道路保存 way 编号、以游戏 +Z 为零的航向角度和相位。机动车灯位于行车方向左侧，行人灯面向过街方向。最终模型受净空检查限制，渲染数量与节点数不必相等。
+- 同一控制组按道路方向交替放行，设黄灯、全红、行人时段及独立匝道节拍。灯杆横向位置、控制组与时序均为模拟值。漫游时钟随暂停冻结。NPC 根据同向灯头停车和起步。玩家导航和自动驾驶可以忽略灯色、限速与通行方向，仍按道路几何和实际车流避碰。没有导入真实配时表、转向箭头或感应控制。
+- `status` 的 `streets` 给出全国节点和关联数量，未生成时为 `null`。每个游戏包只需一份全国设施。兼容读取的旧城区标签不叠加到全国灯位上。
+- `inspect --around -41.286 174.776` 也可检查精测范围外的街道设施。输出的 `streets` 只包含坐标所在核心图块，`surveyed=false` 表示这里尚无住宅与路面精测成果。
+
+## 结果含义
+
+在 EPSG:2193 下统一取样，核心块外最多读取 56 米的上下文。OSM 道路和建筑共用一套坐标变换。建筑以原始轮廓为准，合并重复的 OSM way 和 relation，以最小旋转矩形中心确定唯一归属块。OSM 的有效用途、楼层、材料、高度、屋顶形状和方向优先。学校、商业、工业、多层高楼及手工地标使用原有模型。
+
+- 路宽在无遮盖且没有有效标注的适用乡道上每隔 4 米检查横断面，排除邻路、交叉口、桥隧、树冠、边沟与陡坡。白黄线、斜向导流等只采集有连续视觉依据的部分，投到同层实际路面三角形上。没有足够证据的路段保留原路宽和相应道路等级的默认样式。
+- 同一航测批次、同一像格的 DEM 与 DSM 配对。房屋的 `ground` 为地面绝对高程，`eave` 与 `ridge` 均相对该地面，屋顶净升高为两值之差。绝对屋面拟合过滤树冠、阴影与高度突变。复杂屋顶保留低置信高度范围估计。缺测使用标记或固定种子的房型。游戏地形与测绘基准相差较大时使用当地游戏地形接地。
+- 正面优先依据 OSM 私家车道，其次考虑正射影像支持的连续车道和可到达的同层道路。阻挡、坡差和人行道会限制门、车库、低篱、围栏与台阶。无法确定可通行朝向时可以不设门。最终轮廓确实压路时跳过并记录，不移动房屋。
+- 联排住宅保留共墙节点。在坡地，`site` 按轮廓顶点依次记录 DEM 相对地面基准的高度，供地基过渡和下层开窗判断。DEM 缺失时回退到游戏地形。相邻瓦片按同一轮廓插值，步道及道路边缘限制整地幅度。
+- `other` 为邻楼和用途保护记录。住宅周围 12 米内的普通邻楼可以附带原始外轮廓，供基础包里同位置的建筑收紧矩形边界。仅有参考记录不会新增楼体。商业和工业用途仍保留，实测住宅在重叠测区只生成一次。相邻住宅共用出入口时按通道长度和稳定的建筑编号决定铺装归属。门廊、屋檐和庭院附属物会按可用空间缩减或省略。
+- `inspect` 输出原始标签、图幅链接与校验值、每栋的 `evidence`。每项含来源及 0–100 分启发式可信度，分数未经实地概率校准。`lidar-fit` 是屋面拟合，`lidar-range` 是低可信高度范围，`accessible-road` 是道路推断，`nz-default` 为补全，`unresolved` 为无结论。窗格、挂板、雨棚和门廊等立面元素多依赖通用样式。游戏包省略审计明细以减小体积。
+
+## 来源与开发
+
+地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 使用，源包由 [Geofabrik](https://download.geofabrik.de/australia-oceania/new-zealand.html) 提供。正射影像与高程来自 [Toitū Te Whenua LINZ 开放资料](https://www.linz.govt.nz/products-services/data/types-linz-data/aerial-imagery)及各地区提供者，仅处理 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 图集。图幅已裁切、重投影并提取几何与色彩特征。分发时保留每包的 `credits`、原始提供者与许可说明。公共街道照片仅用于选取通用样式，程序不会下载或复制街景。参考 [Auckland Renall Street](https://en.wikipedia.org/wiki/File:NZ_AK_Renall_Street_(2).jpg) 和 [Arapuni 住宅](https://en.wikipedia.org/wiki/State_housing_in_New_Zealand#1930s_and_1940s_state_house_design)。道路样式参考 [NZTA 有标线与无标线路段示例](https://www.nzta.govt.nz/driving-skills/learn-to-drive/roadcode/general-road-code/about-driving/key-driving-skills/keeping-left)。
+
+源码版在项目根目录使用 Python 3.11 创建虚拟环境。执行 `python3.11 -m venv .map-cache/nz-survey-build` 和 `.map-cache/nz-survey-build/bin/python -m pip install -r tools/nz-map-requirements.txt`，以 `.map-cache/nz-survey-build/bin/python tools/nz_map.py` 代替上述 `./nz-map`。macOS 运行 `tools/package-nz-map.sh` 可重建独立工具，输出在 `.map-cache/nz-map-dist/`。

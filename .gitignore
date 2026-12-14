@@ -1,0 +1,18 @@
+.DS_Store
+node_modules/
+
+# ZCode 会话数据（计划文件等，不入库）
+.zcode/
+.zcode-site/
+harness/runs/
+
+.map-cache/
+
+# 全日本地图包：不入库（tools/japan-build-all.sh 可再生成；部署脚本从工作树拷贝）
+maps/
+
+# 本地站点工作树：japan-build-all.sh --local-web 生成的部署副本（969MB 生成数据）
+.local-japan-web/
+
+# Python 字节码缓存
+__pycache__/
