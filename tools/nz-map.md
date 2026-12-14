@@ -47,13 +47,17 @@ $PY tools/nz_comparison.py "$DIR"
 
 ### 洞口地形与引道测量
 
-全国包和索引生成后运行 `.map-cache/venv/bin/python tools/nz_portal_survey.py`。全量在线重建会自动执行这一步，单区重建和 `--skip-download` 保留现有结果。程序调用 `node harness/wellington-seams.js --national --survey-portals` 获取已有高清测绘以外的外部洞口。每次生成都从未应用补充测量的道路开始。
+基础路网重建使用 `tools/nz-build-all.sh`。备齐 16 区路网后，整国和单区构建均从原始道路重新运行 `node tools/nz-tunnel-survey.mjs`，随后检查全国桥隧、Homer 两端和 Huka 停车场。`--skip-download` 使用本地源图块重新计算。源码工作区的增量测绘命令 `nz-map build` 复核输入指纹，变化时重算。只导出街道设施或住宅包不会改变隧道测量。
 
-程序按实际地理范围读取 LINZ 全国 1 米 DEM 的局部窗口，校验图幅的投影和原点，缓存于 `.map-cache/nz-portals`。每个窗口生成 65 × 65 个间隔 16 米的地形采样点。靠近窗口边缘和缺测范围时逐渐回退到原有地形。网页使用 `src/data/nz-portal-survey.js` 里的数据，不需要在线请求高程。
+生成器从各区原始道路图识别洞口，排除楼下通道、洞内续接节点和已有高清测量的道路。区包各自解析节点，按道路编号去重。用 `src/data/nz-dem-index.json` 固定 LINZ 1 米 DEM 版本，按坐标取原始图块，缓存到 `.map-cache/road-dem/native/`。每个 160 米格网包含 40 米过渡边带，生成 97 × 97 个间距 2.5 米的高程点。生成的 `src/data/nz-portal-survey.js` 随代码入库。网页将网格拆出为带内容版本的 `data/nz-tunnel-ground.gz`。
 
-洞外沿线 6 至 40 米内每隔 2 米取一个横断面，用横向五个采样点的中位数估计路面。过滤异常横坡、建筑遮盖、无效高程和不明确的分叉，再用 Theil–Sen 斜率估计向洞口外推。至少需要 7 个可用断面且覆盖 12 米。推算的入口高程仍受上层道路净空约束。缺少可信断面时使用地形与路网推算，洞内没有来自空中 LiDAR 的路面测量。
+沿引道每隔至多 4 米横向取 5 个点，用连续低横坡的断面识别裸露路面。过滤桥下河床、异常横坡和无效高程，分叉不明时停止追踪。对局部道路中心高度做两轮加权直线拟合，沿长陡坡延伸到相连道路。两端都可靠时可据此估计洞内纵坡。上层道路净空仍会约束最终高度，空中 LiDAR 无法直接测到洞内路面。
 
-本版在排除已有高清纵断面和跨区重复记录后检查了 88 个洞口，61 个有可用的引道拟合，其余 27 个沿用地形与拓扑推算。实测或明确标注的陡坡仅影响相邻的引道区间。上层结构的净空约束可能让最终路面低于洞外推算值。网页回归输出的 `elevations` 列表保留每处的拟合值与最终游戏高程，便于核对偏差。
+本次 88 个待测洞口中 78 个取得可信引道断面。2 个缺少有效高程，6 个横坡或纵坡未通过筛选，2 个没有可追踪的引道。缺测处仍使用可用地形和道路连接估算。逐洞口记录见 `.map-cache/road-dem/tunnel-report.json`，网页回归的 `elevations` 同时给出拟合值和游戏内高程。缓存完整时运行 `node tools/nz-tunnel-survey.mjs --check --offline` 可逐字节比对重测结果。图块下载或校验失败会中止本次生成，保留上次文件。
+
+### 手工景区
+
+`src/data/nz-huka.js` 保存独立的停车场车道、林地、铺装、河槽与测区数据。区域和干线路网去重后，`scenic-access.mjs` 将入口接到当前道路图。道路反向、编号改变或简化掉路口节点时，仍按道路名称和位置连接。景区范围限制自动栅栏、杆件、建筑与重复停车道。地图生成工具不写这些文件。用 `node harness/wellington-seams.js --huka` 复核导航和坡度，网页回归从两个方向模拟驾驶到停车场。Homer 使用全国测量流程，地名只用于回归定位。
 
 ### 正射影像与 LiDAR 测宽
 
@@ -146,7 +150,8 @@ $PY tools/import-auckland-survey.py
 $PY tests/nz-survey.py
 $PY -I tools/gen-nz-road-tags.py .map-cache/wellington/new-zealand-latest.osm.pbf
 node tools/japan-index.js --registry tools/nz-regions.json --out src/data/nz.js
-$PY tools/nz_portal_survey.py
+node tools/nz-dem-index.mjs
+node tools/nz-tunnel-survey.mjs
 node build.js
 ```
 

@@ -192,6 +192,10 @@ function buildNzRoadside(tile){
     return false;
   };
   const owns=(x,z)=>x>=x0&&x<x1&&z>=z0&&z<z1;
+  const openings=typeof NZ_SCENIC_ACCESS==='undefined'?[]:NZ_SCENIC_ACCESS.map(s=>s.reserve||s.opening)
+    .filter(([l,t,r,b])=>l<x1+24&&r>x0-24&&t<z1+24&&b>z0-24);
+  const protectedSpan=(a,b)=>openings.some(([l,t,r,d])=>
+    Math.max(a.x,b.x)>=l&&Math.min(a.x,b.x)<=r&&Math.max(a.z,b.z)>=t&&Math.min(a.z,b.z)<=d);
   const inTile=signs.filter(s=>owns(s.x,s.z));
   // —— 牌：板面按纹理分组，杆合并进家具柱网 ——
   const postGeo=asset('nz-prop-post',()=>{const g=new T.CylinderGeometry(1,1,1,6);g.translate(0,.5,0);return g});
@@ -205,6 +209,7 @@ function buildNzRoadside(tile){
   }
   // 两头都在路外的横杆也可能横穿支路。检查完整道路带，给不同高度的桥和隧道留通行空间。
   const blockedSpan=(a,b)=>{
+    if(protectedSpan(a,b))return true;
     const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
     if(len<.2||len>24)return true;
     const x=(a.x+b.x)*.5,z=(a.z+b.z)*.5,track=game.track;
@@ -298,10 +303,6 @@ function buildNzRoadside(tile){
   // 公园/空地瓦片误判成牧场（惠灵顿纪念公园实测长满栅栏），城区/镇边整片跳过才合理
   const rural=nzRuralTile(game.track,tile.ix,tile.iz);
   if(rural){
-    const openings=typeof NZ_SCENIC_ACCESS==='undefined'?[]:NZ_SCENIC_ACCESS.map(s=>s.opening)
-      .filter(([l,t,r,b])=>l<x1+24&&r>x0-24&&t<z1+24&&b>z0-24);
-    const atEntrance=(a,b)=>openings.some(([l,t,r,d])=>
-      Math.max(a.x,b.x)>=l&&Math.min(a.x,b.x)<=r&&Math.max(a.z,b.z)>=t&&Math.min(a.z,b.z)<=d);
     // 取每个截面的法向和宽度作为唯一桩位。立柱归桩位所在瓦片，横杆归中点所在瓦片。
     // 邻瓦片可以查询同一段，不能各自画一次，也不能把裁剪后的不连续样点接起来。
     const seenPosts=new Set(),lastPole=new Map();
@@ -328,18 +329,18 @@ function buildNzRoadside(tile){
         const a=postAt(sa,side,cc),b=postAt(sb,side,cc);
         const owner=owns((a.x+b.x)*.5,(a.z+b.z)*.5);
         if(!owner&&!owns(a.x,a.z)&&!owns(b.x,b.z))continue;
-        if(atEntrance(a,b)||blockedSpan(a,b))continue;
+        if(blockedSpan(a,b))continue;
         putPost(a);putPost(b);
         if(owner)barrier(a,b,.07,.04);
       }
       if((i-rd._start)%6!==0)continue;
       const px=sa.p.x+sa.r.x*(sa.w*.5+2.4),pz=sa.p.z+sa.r.z*(sa.w*.5+2.4);
-      if(!owns(px,pz)||atEntrance({x:px,z:pz},{x:px,z:pz})||onRoadSurface(px,pz))continue;
+      if(!owns(px,pz)||protectedSpan({x:px,z:pz},{x:px,z:pz})||onRoadSurface(px,pz))continue;
       const gy=ground(px,pz),pole={x:px,z:pz,y:gy};
       posts.push({...pole,yaw:0,r:.11,h:9.2,c:0x6e6250});
       bars.push({...pole,y:gy+8.6,yaw:nzBarYaw(dx,dz)+Math.PI/2,len:1.7,th:.09,wid:.09,c:0x4c4436});
       const prev=lastPole.get(sa.road);
-      if(prev&&Math.hypot(px-prev.x,pz-prev.z)<80)span(prev,pole,8.6,.05,.05,0x2c2c2c);
+      if(prev&&!protectedSpan(prev,pole)&&Math.hypot(px-prev.x,pz-prev.z)<80)span(prev,pole,8.6,.05,.05,0x2c2c2c);
       lastPole.set(sa.road,pole);
     }
   }
@@ -377,4 +378,61 @@ const nzNearPool=[];
 function nzNearScratch(){
   nzNearPool.length=0;
   return nzNearPool;
+}
+
+function buildNzScenicLot(tile,site){
+  const {x0,z0}=tile;
+  for(const [x,z,yaw,direction] of site.signs){
+    if(x<x0||x>=x0+TILE||z<z0||z>=z0+TILE)continue;
+    const y=tileSurfaceHeight(tile,x,z);
+    const material=asset('nz-parking:'+site.name+direction,()=>{
+      const [canvas,g]=nzCanvas(512,160);
+      g.fillStyle='#784121';g.fillRect(0,0,512,160);
+      g.strokeStyle='#fff9e6';g.lineWidth=6;g.strokeRect(7,7,498,146);
+      g.fillStyle='#214e7b';g.fillRect(26,35,82,90);
+      g.fillStyle='#fff9e6';g.font='bold 72px Arial';g.fillText('P',42,107);
+      g.font='bold 49px Arial';g.fillText('Huka Falls',126,97,254);
+      g.translate(443,80);g.scale(direction,1);
+      g.lineWidth=13;g.beginPath();g.moveTo(-40,0);g.lineTo(35,0);
+      g.moveTo(3,-32);g.lineTo(35,0);g.lineTo(3,32);g.stroke();
+      const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+      return new T.MeshStandardMaterial({map,roughness:.8});
+    });
+    const board=new T.Mesh(asset('nz-lot-sign',()=>new T.PlaneGeometry(3.2,1)),material);
+    const pole=new T.Mesh(asset('nz-lot-frame',()=>mergeGeo([
+      [new T.BoxGeometry(3.21,1.01,.08),0x6e706c,xform(0,2.2,-.05)],
+      ...[-1.12,1.12].map(dx=>[new T.BoxGeometry(.11,3.7,.11),0x645447,xform(dx,.47,-.12)])
+    ])),asset('nz-frame',()=>new T.MeshLambertMaterial({vertexColors:true})));
+    board.position.set(x,y+2.2,z);pole.position.set(x,y,z);
+    board.rotation.y=pole.rotation.y=yaw;
+    stream.tileRoot.add(board,pole);tile.meshes.push(board,pole);
+  }
+  const [l,t,r,b]=site.lot;
+  if(x0>=r||x0+TILE<=l||z0>=b||z0+TILE<=t)return;
+  const markings=[];
+  for(const [x,z,dx,dz,u,v,count] of site.bays){
+    for(let i=0;i<=count;i++){
+      const a=x+i*dx,c=z+i*dz;
+      markings.push([0,[a,c,a+u,c+v,a+u+.04,c+v+.12,a+.04,c+.12]]);
+    }
+  }
+  // The polygon clipper follows each terrain triangle, even across tiles.
+  const paving=[[0,site.apron]];
+  for(const [faces,color,rise] of [[paving,0x434953,0],[markings,0xeae7d9,.02]]){
+    const p=RallyRuntime.waterSurface(tile,faces,[],[],T,cityGroundHeight);
+    if(!p)continue;
+    // Road-bed subdivision adds triangles inside a height-field cell.
+    // Sample those final triangles where the car park meets the kerb.
+    for(let i=0;i<p.length;i+=3){
+      const y=tileSurfaceHeight(tile,x0+p[i],z0+p[i+2]);
+      if(y!=null)p[i+1]=Math.max(p[i+1],y+.04);
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.BufferAttribute(p,3));
+    geo.computeVertexNormals();
+    const mesh=new T.Mesh(geo,asset('nz-lot:'+color,()=>new T.MeshLambertMaterial({color})));
+    mesh.position.set(x0,rise,z0);mesh.receiveShadow=true;
+    mesh.name=rise?'Parking bays':site.name;
+    stream.tileRoot.add(mesh);tile.meshes.push(mesh);tile.geos.push(geo);
+  }
 }

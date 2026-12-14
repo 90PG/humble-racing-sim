@@ -1,6 +1,6 @@
 // All windows share one projected, north-aligned grid. Overlapping windows
 // differ only in their distance to the nearest edge or missing cell.
-export function portalSurvey({step,side,grids,portals}){
+export function portalSurvey({step,side,grids,portals,blend}){
   const radius=(side-1)*step/2,span=2*radius,bins=new Map(),anchors=new Map();
   const key=(x,z)=>Math.floor(x/span)*8192+Math.floor(z/span);
   const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -20,7 +20,7 @@ export function portalSurvey({step,side,grids,portals}){
     for(const grid of candidates){
       const dx=x-grid.x,dz=z-grid.z,edge=radius-Math.max(Math.abs(dx),Math.abs(dz));
       if(edge<=0)continue;
-      const t=Math.min(1,edge/(radius*.75));
+      const t=Math.min(1,edge/(blend||radius*.75));
       let weight=t*t*(3-2*t);
       if(weight<=best)continue;
       const u=(dx+radius)/step,v=(dz+radius)/step;

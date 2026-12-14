@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
+import {lerp,smooth} from '../src/js/simulation/math.mjs';
 import {t, trName, nameAliases, foldSearchChars} from '../src/js/infrastructure/i18n/index.mjs';
 
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -157,8 +158,9 @@ test('navSearchPlaces matches NZ motorways via NZ_SH_REFS',()=>{
 });
 
 test('NZ scenic landmarks have searchable road approaches and bounded meshes',()=>{
-  const ctx=loadNavSandbox({AbortController});
+  const ctx=loadNavSandbox({AbortController,lerp,smooth});
   vm.runInContext(read('src/vendor/three.js')+'\nconst T=window.THREE;\n'+
+    read('src/data/nz-huka.js')+'\n'+read('src/js/world/terrain/052-landform.js')+'\n'+
     read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-nz-landmarks.js')+
     '\nROAM.pois=NZ_EXTRA_LANDMARKS',ctx);
   ctx.game.track={roam:true,cityMap:true,roads:[],samples:[]};

@@ -46,6 +46,13 @@ function gradeJunctionBeds(x0,z0,div,cell,h,portals){
 }
 function cityGroundVertex(x,z,vertex,beds){
   const y=cityGroundHeight(x,z,vertex);
+  if(game.track.nation==='nz'&&typeof NZ_HUKA_RIVER!=='undefined'&&x>=285980&&x<=286150&&z>=-312118&&z<=-311864){
+    const channel=nzHukaChannel(z);
+    if(channel&&Math.abs(x-channel.x)<channel.w-.9){
+      const blend=smooth(Math.min(-311864-z,z+312118)/9);
+      return lerp(y,Math.min(y,channel.y-.38),blend);
+    }
+  }
   return beds&&!vertex.portal&&!vertex.water&&vertex.clearLot?beds(x,z,y,vertex.roadDistance):y;
 }
 // Parts of the same house can fall on either side of a streaming boundary.
@@ -222,7 +229,10 @@ function* buildTile(ix,iz){
   if(queued?.job&&performance.now()>S.deadline)yield;
   if(game.track.cityMap)buildSurveyProps(t);
   if(queued?.job&&performance.now()>S.deadline)yield;
-  if(grid)buildLandTrees(t,grid);
+  const scenic=game.track.nation==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined'&&
+    NZ_SCENIC_ACCESS.find(({woods:[l,a,r,b]})=>l<x0+TILE&&r>x0&&a<z0+TILE&&b>z0);
+  if(scenic)buildNzScenicLot(t,scenic);
+  if(grid||scenic)buildLandTrees(t,grid,scenic);
   if(game.track.nation==='nz')buildNzRoadside(t); // NZ 路侧系统：SH/限速/诱导标牌 + 栅栏/电杆/护拦（065）
   return t;
 }
@@ -488,7 +498,7 @@ function treeWind(shader){
     #endif
   `);
 }
-function buildLandTrees(t,grid){
+function buildLandTrees(t,grid,scenic){
   const candidates=[],near=[],blocks=[];
   for(let i=t.ix-1;i<=t.ix+1;i++)for(let j=t.iz-1;j<=t.iz+1;j++){
     for(const b of game.track.blocks.get(tileKey(i,j))||[]){
@@ -499,10 +509,21 @@ function buildLandTrees(t,grid){
   // 10 m 候选格与地形 LOD 无关，森林、果园、公园分别抽稀。
   for(let i=0;i<TILE;i+=10)for(let j=0;j<TILE;j+=10){
     const a=t.x0+i,b=t.z0+j,u=i+2+6*vhash(a,b,41),v=j+2+6*vhash(a,b,42);
-    const id=grid[Math.round(v/t.cell)*(t.div+1)+Math.round(u/t.cell)];
-    const density=id===1?.68:id===3?.34:id===8?.16:0;
-    if(vhash(a,b,43)>=density*qualScale())continue;
+    const id=grid?.[Math.round(v/t.cell)*(t.div+1)+Math.round(u/t.cell)];
     const x=t.x0+u,z=t.z0+v;
+    let density=id===1?.68:id===3?.34:id===8?.16:0;
+    if(scenic){
+      const [l,a,r,b]=scenic.woods;
+      if(x>=l&&x<=r&&z>=a&&z<=b){
+        if(x>285940&&x<286008&&z> -312041&&z< -311922)continue;
+        if(x>286005&&x<286060&&z< -311949&&z> -311979)continue;
+        const channel=nzHukaChannel(z),y=tileSurfaceHeight(t,x,z);
+        if(y<350.6||channel&&Math.abs(channel.x-x)<channel.w+4)continue;
+        if(scenic.signs.some(([sx,sz])=>Math.abs(x-sx)<5&&Math.abs(z-sz)<9))continue;
+        density=.97;
+      }
+    }
+    if(vhash(a,b,43)>=density*qualScale())continue;
     if(blocks.some(([bx,bz,w,d])=>Math.hypot(x-bx,z-bz)<Math.hypot(w,d)*.5+3))continue;
     let clear=true;
     for(const k of samplesNear(x,z,35,near)){
@@ -515,7 +536,13 @@ function buildLandTrees(t,grid){
     tileShade(t,x,z,.6,.6,1,0,.34);
   }
   if(!candidates.length)return;
-  const geo=asset('geo:landTree',()=>mergeGeo([
+  const geo=scenic?asset('geo:reserveTree',()=>mergeGeo([
+    [new T.CylinderGeometry(.12,.36,5,6),0x665447,xform(0,1.7,0)],
+    [new T.IcosahedronGeometry(3.35,1),0x425e36,xform(0,4.75,0,0,0,0,1.13,.96,1.06)],
+    [new T.IcosahedronGeometry(2.9,0),0x607c42,xform(-.95,6.4,-.84,0,.48,.3,1,1.12,.83)],
+    [new T.IcosahedronGeometry(2.6,0),0x536b36,xform(1.48,5.87,.91,0,.8,.1,1.15,1.05,1.12)],
+    [new T.IcosahedronGeometry(2.3,0),0x6e874b,xform(.5,7.81,.24,0,.27,0,1.1,.82,1)]
+  ])):asset('geo:landTree',()=>mergeGeo([
     [new T.CylinderGeometry(.18,.32,3.7,5),0x604633,xform(0,1.85,0)],
     [new T.IcosahedronGeometry(2.5,0),0x416633,xform(0,4.5,0,0,0,0,1,1.28,1)],
     [new T.IcosahedronGeometry(1.9,0),0x668949,xform(.25,6,0,0,.7,0,1,1.18,1)]

@@ -35,7 +35,6 @@ const BLOCKS = [
     'src/data/nz-road-widths.js',
     'src/data/nz-portal-survey.js',
     'src/data/nz-huka.js',
-    'src/data/nz-homer.js',
     'src/data/nz-scenic-dem.js',
     'src/data/nation-tracks.js',
     'src/js/world/track/020-stages.js',
@@ -330,6 +329,14 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
   const regions = require('./tools/nz-regions.json').prefectures;
   const missing = ['trunk', 'dem-900', ...regions.map(r => r.id)].filter(id => !packs['nz-' + id]);
   if (missing.length) throw new Error('缺少新西兰地图包 ' + missing.join(', ') + '。请先运行 tools/nz-build-all.sh。');
+  if (!require('./tools/nz-survey-inputs.mjs').surveyCurrent())
+    throw new Error('全国路网或地形测量输入已变更。请运行 node tools/nz-tunnel-survey.mjs 后重新构建。');
+  const survey = blocks.flatMap(b => b.files).find(f => f.file === 'src/data/nz-portal-survey.js');
+  const { grids, ...controls } = new Function(survey.text + '\nreturn NZ_PORTAL_SURVEY;')();
+  survey.webPath = 'data/nz-tunnel-ground.gz';
+  survey.webGz = zlib.gzipSync(JSON.stringify(grids), {level:9});
+  const groundUrl = survey.webPath + '?v=' + version(survey.webGz);
+  survey.text = 'const NZ_PORTAL_SURVEY=' + JSON.stringify({...controls, grids:[], groundUrl}) + ';\n';
   if (!packs['nz-streets']) throw new Error('缺少全国街道设施包，请先运行 nz-map streets 或 tools/nz-build-all.sh。');
   const streets = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'maps/nz-streets.gz'))));
   const rules = streets.traffic;
@@ -517,7 +524,7 @@ function buildWeb(outDir) {
       'src/js/world/062-wellington-landmarks.js'],
   };
   const exclude = WEB_SITE_EXCLUDE[WEB_SITE];
-  if(exclude)exclude.push('src/data/nz-huka.js','src/data/nz-homer.js','src/data/nz-scenic-dem.js');
+  if(exclude)exclude.push('src/data/nz-huka.js','src/data/nz-scenic-dem.js');
   if (exclude) for (const b of blocks) b.files = b.files.filter(f => !exclude.includes(f.file));
   // japan 口径补拼 063-imagery（该文件只在 HD 的 hdSources 里拼接；地面贴图消费下面的 IMAGERY_LIVE 注入）。
   // 文件内只有 window/typeof 守卫的模块级语句，插在 061-japan 之后即安全

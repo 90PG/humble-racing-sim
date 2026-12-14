@@ -1,6 +1,6 @@
 // LINZ Mackenzie 2026 DEM 1m BY17_10000_0501, CC BY 4.0. Game AEQD, NZVD2016 cm above 700 m.
 // https://nz-elevation.s3-ap-southeast-2.amazonaws.com/canterbury/mackenzie_2026/dem_1m/2193/BY17_10000_0501.json
-const NZ_SCENIC_DEM={waikato:NZ_HUKA_DEM,southland:NZ_HOMER.grids,canterbury:[
+const NZ_SCENIC_DEM={waikato:NZ_HUKA_DEM,canterbury:[
   {
     "elevGrid": [
       -186060,

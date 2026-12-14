@@ -92,14 +92,23 @@ echo "== 索引"
 # --region 单区重跑时其余区包多半还没生成，索引按试点口径（--allow-partial）跳缺
 PARTIAL=""; [ -n "$ONLY" ] && PARTIAL="--allow-partial"
 node tools/japan-index.js --registry "$REG" --out src/data/nz.js $PARTIAL
-if [ -z "$ONLY" ] && [ "$SKIP_DL" != 1 ]; then
-  echo "== LINZ 1m DEM 隧道外部引道与洞口高程"
-  "$PY" tools/nz_portal_survey.py
+for id in trunk ${=ALL_REGIONS}; do
+  if [ ! -s "maps/nz-$id.gz" ]; then
+    echo "缺少 $id 区包。备齐全国路网后统一测量跨区隧道。"
+    [ -n "$ONLY" ] && exit 0
+    exit 1
+  fi
+done
+echo "== LINZ 1m DEM 全国隧道、洞口及引道测量"
+if [ "$SKIP_DL" = 1 ]; then
+  node tools/nz-tunnel-survey.mjs --offline
+else
+  node tools/nz-dem-index.mjs
+  node tools/nz-tunnel-survey.mjs
 fi
-if [ -n "$ONLY" ] && [ ! -s maps/nz-trunk.gz ]; then
-  echo "完成单区导入，构建全国站需先备齐全国地图包。"
-  exit 0
-fi
+node harness/wellington-seams.js --national
+node harness/wellington-seams.js --homer
+node harness/wellington-seams.js --huka
 echo "== 构建页面"
 node build.js
 echo "新西兰全国构建完成"

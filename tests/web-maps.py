@@ -236,6 +236,12 @@ def check_auckland_transfer(page):
 
 def check_wellington_drives(page, url):
     probe = Path(__file__).with_name("wellington-drive.js").read_text(encoding="utf8")
+    huka = url.replace("nz-wellington", "nz-waikato")
+    page.goto(huka+"&traffic=off&drive=manual&autostart=1&at=-38.650322,176.087898", wait_until="domcontentloaded")
+    page.wait_for_function("window.__RALLY?.race.state==='racing' && document.querySelector('#boot.hidden') && !stream.jobs.length")
+    drives = page.evaluate(Path(__file__).with_name("nz-huka-drive.js").read_text(encoding="utf8"))
+    assert len(drives) == 2 and all(r["maxImpact"] == 0 for r in drives), drives
+    print("Huka Falls both approaches", drives, flush=True)
     tunnel_probe = Path(__file__).with_name("nz-tunnel-clearance.js").read_text(encoding="utf8")
     for name, coords, way in [
         ("Hutt Road", "-41.262632,174.786638", 967221220),

@@ -883,7 +883,8 @@ function makeNationWorld(cfg){
     if(detail&&!applied)applyDetail();
     return Number.isFinite(height)?height:0;
   }
-  const survey=N.key==='nz'&&typeof NZ_PORTAL_SURVEY!=='undefined'?RallyRuntime.portalSurvey(NZ_PORTAL_SURVEY):null;
+  const tunnelData=N.key==='nz'&&typeof NZ_PORTAL_SURVEY!=='undefined'?NZ_PORTAL_SURVEY:null;
+  let survey=tunnelData&&RallyRuntime.portalSurvey(tunnelData);
   N.terrain=(x,z,detail=N.detail)=>{
     let height=nationTerrainBase(x,z,detail);
     if(survey)height=survey.terrain(x,z,height);
@@ -1260,28 +1261,8 @@ function makeNationWorld(cfg){
     });
     const seams=new Set();
     stitchOverlayRoads(roads,overlayRows,overlays,outsideWays,seams,datumRows,terrain);
-    // Reuse the current map's junction key, including after trunk remapping.
     if(N.key==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined')for(const site of NZ_SCENIC_ACCESS){
-      const [x,z]=site.lanes[0][0];
-      const anchor=roads.find(r=>r[0]===site.approach&&r[7][0]===x&&r[7][1]===z);
-      if(!anchor?.[7][3])continue;
-      const joins=new Map([[x+','+z,anchor[7][3]]]);
-      const label=names.push(site.name)-1;
-      for(const [index,lane] of site.lanes.entries()){
-        const flat=[];
-        for(const [i,[px,pz,y]] of lane.entries()){
-          let key=0;
-          if(i===0||i===lane.length-1){
-            const point=px+','+pz;
-            if(!joins.has(point))joins.set(point,site.id+joins.size);
-            key=joins.get(point);
-          }
-          flat.push(px,pz,y??terrain(px,pz),key);
-        }
-        const row=[site.id+index,label,6,0,6,0,2,flat];
-        roads.push(row);
-        datumRows.add(row);
-      }
+      RallyRuntime.joinScenicAccess(site,roads,names,datumRows,terrain);
     }
     // 真实赛道注入：主环（贴地 y=0，末端回起点闭合）+ 到最近既有路 junction 节点的联络线。
     // 环不进 keepRoad 窗口裁剪——每环几百样本恒定在场，大地图全程可见/可传送；
@@ -1306,9 +1287,9 @@ function makeNationWorld(cfg){
     const stepByWay=new Map();
     for(const overlay of overlays)for(const [id,step] of overlay.stepByWay||[])stepByWay.set(id,step);
     const measuredRoadProfiles=Object.assign({},trunk.measuredRoadProfiles,...packs.map(p=>p.measuredRoadProfiles));
-    if(N.key==='nz'&&typeof NZ_HOMER!=='undefined'){
-      Object.assign(measuredRoadProfiles,NZ_HOMER.profiles);
-      for(const row of roads)if(row[3]===0&&NZ_HOMER.profiles[row[0]])datumRows.add(row);
+    if(tunnelData?.profiles){
+      Object.assign(measuredRoadProfiles,tunnelData.profiles);
+      for(const row of roads)if(row[3]===0&&tunnelData.profiles[row[0]])datumRows.add(row);
     }
     for(const pack of packs){
       if(!pack.survey)continue;
@@ -1505,9 +1486,10 @@ function makeNationWorld(cfg){
       const rd={id,label:map.names[name],w,structure,rank,oneway,lanes,
         _ri:roads.length,_start:size,_end:0,anchors:[],scn:{},elev:structure>0,ring:0};
       if(map.datumRows?.has(row))rd.datum=rd.fixedProfile=true;
+      if(row.scenic)rd.scenic=true;
       if(N.key==='nz')applyNzRoadTags(rd);
-      if(rd.mappedTunnel&&typeof NZ_HOMER!=='undefined'&&NZ_HOMER.inclines[id])
-        rd.incline=NZ_HOMER.inclines[id];
+      if(rd.mappedTunnel&&tunnelData?.inclines?.[id])
+        rd.incline=Math.max(rd.incline||0,tunnelData.inclines[id]);
       if(N.key==='nz'&&rd.structure===0&&!rd.roundabout&&!rd.passage){
         const bundled=typeof NZ_ROAD_WIDTHS!=='undefined'&&NZ_ROAD_WIDTHS[id];
         const measured=map.widths?.get(id);
@@ -1574,13 +1556,18 @@ function makeNationWorld(cfg){
           let nearest=Infinity,height=0,weight=0;
           // Match by position so clipped road fragments retain the source profile.
           for(let j=1;j<measured.length;j++){
-            const a=measured[j-1],b=measured[j],dx=b[0]-a[0],dz=b[1]-a[1];
+            const a=measured[j-1],b=measured[j];
+            if(!a||!b)continue;
+            const dx=b[0]-a[0],dz=b[1]-a[1];
             const t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);
             const distance=(x-a[0]-dx*t)**2+(z-a[1]-dz*t)**2;
             if(distance>=nearest)continue;
             nearest=distance;height=lerp(a[2],b[2],t);weight=lerp(a[3],b[3],t);
           }
           if(nearest<4)elevation=lerp(elevation,height,weight);
+        }
+        if(rd.mappedTunnel&&survey&&!rd.datum&&(d===0||i===rd._end)){
+          elevation=survey.approach(x,z)?.height??elevation;
         }
         if(bridgeEnd>=0){
           const fromJoin=Math.hypot(x-points[bridgeEnd],z-points[bridgeEnd+1]);
@@ -2286,7 +2273,11 @@ function makeNationWorld(cfg){
       // 干线拆片（公开站单文件 ≤25MB 上限产物）：cfg.trunk.packs 列出各片 stem，按序拉取合并；
       // 单文件干线 packs 缺省时行为不变
       const tFiles=(cfg.trunk&&cfg.trunk.packs)||['trunk'];
-      const tBuffers=await Promise.all(tFiles.map(f=>nationFetchPack(URL(f))));
+      const [tBuffers,ground]=await Promise.all([
+        Promise.all(tFiles.map(f=>nationFetchPack(URL(f)))),
+        tunnelData?.groundUrl?window.gzCachedText(tunnelData.groundUrl):null
+      ]);
+      if(ground)survey=RallyRuntime.portalSurvey({...tunnelData,grids:JSON.parse(ground)});
       N.trunk=nationPackLoad(tBuffers[0]);
       for(let i=1;i<tBuffers.length;i++)nationPackMerge(N.trunk,nationPackLoad(tBuffers[i]));
       try{N.dem900=nationDecodePack(await nationFetchPack(URL('dem-900')))}

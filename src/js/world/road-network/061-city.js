@@ -294,7 +294,7 @@ function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false){
   }
   for(const group of junctions.values()){
     if(group.length<2||structureEnds.has(group[0]))continue;
-    if(datumOnly&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout))continue;
+    if(datumOnly&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout||roads[roadOf[k]].scenic))continue;
     const through=group.reduce((best,i)=>{
       const a=roads[roadOf[best]],b=roads[roadOf[i]];
       const atEnd=(road,k)=>k===road._start||k===road._end;
@@ -1321,6 +1321,8 @@ function cityLandmarkReplaces(m,x,z,w=0,d=0){
   return Math.abs(x-m.x)<m.rx+w*.25&&Math.abs(z-m.z)<m.rz+d*.25;
 }
 function cityBuildingReplaced(x,z,w,d){
+  if(game.track.nation==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined'&&NZ_SCENIC_ACCESS.some(({lot:[l,a,r,b]})=>
+    x>l&&x<r&&z>a&&z<b))return true;
   return (cityApi.buildingMasks||cityApi.landmarks).some(m=>cityLandmarkReplaces(m,x,z,w,d));
 }
 // Foundations extend to the lowest corner of a block. Even when the

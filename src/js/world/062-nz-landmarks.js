@@ -297,50 +297,50 @@ function nzBuildKiwiBird(mark,add,box){ // 奥托罗杭阿巨几维鸟（SH3 旁
   for(const s of [-1,1]){add(new T.CylinderGeometry(.3,.34,2.2,8),dark,.3*s,1.1,0);add(new T.BoxGeometry(1.2,.24,.8),dark,.3*s+.3,.12,0)}
 }
 
-// Cross sections run downstream towards local -Z. The upper channel narrows
-// before the lip, then fans out into the aerated plunge pool.
+// Use the same cross sections to cut the channel and draw its surface.
+function nzHukaChannel(z){
+  const rows=NZ_HUKA_RIVER;
+  if(z>rows[0][0]||z<rows.at(-1)[0])return;
+  let i=1;
+  while(i<rows.length-1&&z<rows[i][0])i++;
+  const a=rows[i-1],b=rows[i],t=(z-a[0])/(b[0]-a[0]);
+  return {x:lerp(a[1],b[1],t),y:lerp(a[2],b[2],t),w:lerp(a[3],b[3],t)};
+}
 function nzBuildHukaFalls(mark,add,box){
-  // Local z, water elevation above the downstream pool, half width, centre x.
-  const sections=[[150,11.7,9,-70],[130,11,8,-60],[110,10.4,8,-55],[90,10.3,8,-43],
-    [75,10,7,-36],[60,7.3,7,-28],[40,6.8,7,-18],[30,6.6,7,-14],
-    [20,5,7,-8],[10,3.5,6,-4],[0,1.9,6,0],[-6,1,6,3],[-11,.55,9,6],[-19,.3,12,12]];
-  const pos=[],colors=[],color=new T.Color();
-  function strip(left,right,tint,offset){
-    function vertex(i,u,c){
-      const [z,y,w,x]=sections[i];
-      pos.push(x+w*u,y+offset+.12*Math.sin(u*19+i*1.7),z);
-      colors.push(...color.set(c).toArray());
+  const pos=[],colors=[],indices=[],rows=NZ_HUKA_RIVER;
+  const sea=new T.Color(0x09515c),aqua=new T.Color(0x138c95),foam=new T.Color(0xe4f6f3);
+  const width=15,start=rows[0][0],end=rows.at(-1)[0];
+  for(let z=start,i=0;z>=end;z-=2,i++){
+    const r=nzHukaChannel(z),drop=smooth(Math.min(start-z,z-end)/15);
+    const spray=Math.exp(-(((z+312057)/16)**2)),pool=smooth((-z-312060)/36);
+    for(let j=0;j<=width;j++){
+      const u=j*2/width-1,k=i*(width+1)+j;
+      const flow=u+.17*Math.sin(.093*i+u*2)+.06*Math.sin(.39*i-6*u);
+      const swell=.31*Math.sin(22*flow+.05*i)+.24*Math.sin(i*.22-11*flow)+vhash(i,j,97)-.5;
+      const froth=smooth(.23+.78*swell+.56*spray+.14*Math.abs(u));
+      const c=sea.clone().lerp(aqua,.51+swell*.34).lerp(foam,froth*(1-.87*pool));
+      const y=(.11+.15*spray-.085*pool)*swell-.6*(1-drop);
+      pos.push(r.x-mark.x+r.w*u,r.y-mark.baseElevation+y,z-mark.z);
+      colors.push(c.r,c.g,c.b);
+      if(i&&j)indices.push(k-width-2,k-width-1,k-1,k-width-1,k,k-1);
     }
-    for(let i=0;i<sections.length-1;i++){
-      const c=tint(i);
-      if(!c)continue;
-      vertex(i,left,c);vertex(i,right,c);vertex(i+1,left,c);
-      vertex(i,right,c);vertex(i+1,right,c);vertex(i+1,left,c);
-    }
-  }
-  for(let j=0;j<28;j++){
-    const u=j/14-1;
-    strip(u,u+1/14,i=>[0x107c88,0x11a7ad,0x3ec4c5,0x84dbdb,0xc6f4ee,0xf3ffff][
-      Math.min(5,Math.floor((i>=7&&i<=11?2:0)+1.5+1.4*Math.sin(j*17+i*.8)))],0);
-    strip(u,u+.012+(j%4)*.006,i=>i>1&&i<10&&(j*5+i)%7<4?0xeaffff:0,.16);
   }
   const water=new T.BufferGeometry();
   water.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   water.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  water.computeVertexNormals();
+  water.setIndex(indices);water.computeVertexNormals();
   add(water,0xffffff);
-  for(let j=0;j<40;j++){
-    const a=j*2.4,r=2+j%9;
-    add(new T.IcosahedronGeometry(1).scale(1.5,.45+.25*(j%4),1.9),
-      j%3?0xf4ffff:0xb8ebea,8+r*Math.cos(a),.59+.2*Math.sin(j),-13+r*.48*Math.sin(a));
-  }
-  // Timber viewing bridge with paired guard rails.
-  box(-60,14.6,130,26,.55,2.8,0x865a39);
-  for(const z of [128.7,131.3]){
-    for(const x of [-71,-49])box(x,11.2,z,.65,6.5,.65,0x554738);
-    for(let x=-72;x<=-48;x+=2)box(x,15.4,z,.14,1.35,.14,0x523b2b);
-    for(const y of [15.15,16])box(-60,y,z,26,.12,.13,0xb68b5c);
-    box(-60,14.15,z,26,.45,.22,0x403c34);
+  // Follow the angled footpath from the west landing to the east bank.
+  const angle=Math.atan2(13,27),c=Math.cos(angle),s=Math.sin(angle);
+  const beam=(x,y,z,w,h,d,tint)=>add(new T.BoxGeometry(w,h,d).rotateY(-angle),tint,
+    286029-mark.x+x*c-z*s,y-mark.baseElevation,-311961-mark.z+x*s+z*c);
+  beam(0,353.25,0,30,.42,3,0x58402d);
+  for(let i=0;i<60;i++)beam(i*.5-14.75,353.51,0,.49,.14,3.05,i%3?0xa7815d:0x957352);
+  for(const z of [-1.38,1.38]){
+    for(const x of [-11.5,11.5])beam(x,350.5,z,.56,5.4,.56,0x544b40);
+    for(let x=-15;x<=15;x+=1.5)beam(x,354.1,z,.14,1.23,.14,0x614831);
+    for(const y of [353.95,354.32,354.73])beam(0,y,z,30,.1,.13,0xae875d);
+    beam(0,353.02,z,30,.45,.23,0x483b30);
   }
 }
 

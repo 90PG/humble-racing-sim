@@ -8,9 +8,10 @@ function cityIntersectionPatches(samples,roads,groups){
     const origin=samples[k];
     if(!origin.grade)continue;
     const roundabout=group.some(i=>samples[i].roundabout);
+    const scenic=group.some(i=>roads[samples[i].road].scenic);
     if(group.some(i=>{
       const s=samples[i],r=roads[s.road];
-      return (!r.datum&&!roundabout)||r.structure!==0||s.deck||s.section||s.p.distanceToSquared(origin.p)>.001;
+      return (!r.datum&&!roundabout&&!scenic)||r.structure!==0||s.deck||s.section||s.p.distanceToSquared(origin.p)>.001;
     }))continue;
     const arms=[];
     for(const i of group){

@@ -7,6 +7,7 @@ import json
 import math
 from pathlib import Path
 import re
+import subprocess
 import sys
 import time
 
@@ -324,6 +325,14 @@ def convert_tiles(opts,store,cache,db):
         raise RuntimeError(f"{failed} 个图块失败，可用相同参数重试")
     if opts.action=="build":
         store.pack(opts.output,report)
+        # In a game checkout the base packs may have been rebuilt separately.
+        # A standalone facilities export has no game sources or base road graph.
+        root=opts.output.resolve().parent
+        script=root/"tools/nz-tunnel-survey.mjs"
+        if opts.output.resolve()==root/"maps" and script.exists() and (root/"maps/nz-trunk.gz").exists():
+            report("核对全国隧道、引道与地形测量")
+            subprocess.run(["node",str(script),"--ensure"]+(["--offline"] if opts.offline else []),
+                           cwd=root,check=True)
 
 
 def arguments(argv=None):
