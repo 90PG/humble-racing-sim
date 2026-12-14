@@ -16,7 +16,6 @@ function menuShow(which){
     homeMapRetryStage=-1;
     homeDrive=settings.drive;
     if(trackFilter!==STAGE_REGIONS[game.stageDef.id])trackFilter='all';
-    if(carFilter!==CAR_GROUPS[settings.car])carFilter='all';
     renderHome(true);
   }
   // 关菜单时把焦点从即将隐藏的按钮上交还：否则 Enter/Space 会被 makeInput 当成「按钮上的按键」放行掉，
@@ -78,16 +77,23 @@ function openHomeGarage(){
   closeFlyout();
   closePanel();
   hideCarDetail();
-  renderGarageCars();
-  updateGarageTuningLines();
   $('quick-car').classList.remove('hidden');
+  $('home-screen').inert=true;
+  renderGarageCars();
+  $('quick-car').querySelector('.car-scroll').scrollTop=0;
   $('quick-car').focus({preventScroll:true});
 }
 function homeGarageOpen(){return!$('quick-car').classList.contains('hidden')}
 function closeHomeGarage(){
   const card=$('quick-car');
+  if(!homeGarageOpen())return;
   if(card.contains(document.activeElement))document.activeElement.blur();
   card.classList.add('hidden');
+  $('home-screen').inert=false;
+  if($('menu').classList.contains('open')&&!$('home-screen').classList.contains('hidden')){
+    renderHome(true);
+    $('home-garage').focus({preventScroll:true});
+  }
 }
 function renderNavPanel(){const box=$('nav-poi-list');if(!box)return;box.innerHTML='';navPoiList().forEach(p=>{const b=document.createElement('button');b.className='btn'+(nav.active&&nav.poi===p.i?' primary':'');b.dataset.navpoi=p.i;b.textContent=trName(p.n);box.appendChild(b)});const off=$('nav-clear');if(off)off.classList.toggle('hidden',!nav.active)}
 let navSearchSeq=0,navSearchTimer=0;
@@ -332,7 +338,7 @@ function stageThumb(i){
   return HOME_THUMBS[key]=cv.toDataURL('image/png');
 }
 // —— 菜单分类（UI 层归档，不进 STAGES/CAR_SPECS——那两份是台架共链数据）——
-let homeTab='race',homeStage=0,homeDrive='auto',trackFilter='all',carFilter='all';
+let homeTab='race',homeStage=0,homeDrive='auto',trackFilter='all';
 const STAGE_REGIONS={bayin:'rally',muchen:'rally',danxia:'rally',duku:'rally',changbai:'rally',circuit:'rally',beijing:'roam',wellington:'roam',
   tsukuba:'jp',okayama:'jp','fuji-speedway':'jp',suzuka:'jp',goldenport:'intl',
   manfeild:'nz','laguna-seca':'intl',bathurst:'intl',spa:'intl',interlagos:'intl',nordschleife:'intl'}; // manfeild=新西兰 Feilding 的真实赛道，跟日本四 Circuit 入『日本』同理归『新西兰』
@@ -369,12 +375,44 @@ const siteStageOk=s=>!s||!s.menuFallback&&(window.WELLINGTON_HD?nzMapEntry(s):
 if(SITE_REGIONS)for(let i=LESSONS.length-1;i>=0;i--){const st=STAGES.find(s=>s.id===LESSONS[i].stage);if(!st||!siteStageOk(st))LESSONS.splice(i,1)}
 if(SITE_REGIONS&&!LESSONS.length)document.querySelector('[data-home-tab="school"]')?.classList.add('hidden');
 window.SITE_STAGE_OK=siteStageOk; // 400-ai-mode nextStage 巡游同口径跳过（台架等无 530 环境用 typeof 守卫）
-const CAR_GROUPS={c6z06:'race',f458italia:'race',f458speciale:'race',m3g80:'race',x6mf96:'race',taycan:'ev',a3rally:'rally',wrxsti:'rally',broncoraptor:'rally',
-  gt93:'race',tour01:'race',sport95:'race',saloon03:'race',
-  e90:'street',ek9:'street',s2000:'street',na8:'street',gr86:'street',gryaris:'street',f45tourer:'street',
-  sedan05:'street',pickup15:'street',van20:'street',
-  hybrid12:'street',liftback10:'street',city13:'street',utility16:'street'};
-const CAR_FILTER_LABELS={all:'menu.carfilter.all',race:'menu.carfilter.race',street:'menu.carfilter.street',rally:'menu.carfilter.rally',ev:'menu.carfilter.ev'};
+// 主页和车库共用浏览条件。筛选只重绘当前列表，不改出战车、存档或赛道。
+const carCriteria={};
+let browseCars,homeCarControls,garageCarControls;
+function carMatches(){
+  browseCars??=RallyRuntime.createCarCatalog({order:CAR_ORDER,specs:CAR_SPECS,prototypes:CAR_PROTO,
+    peaks:specPeaks,upgradeSig,acceleration:benchmarkAcceleration});
+  return browseCars(carCriteria);
+}
+function changeCarFilter(key,value){
+  if(key==='reset'){
+    for(const k of Object.keys(carCriteria))delete carCriteria[k];
+  }else carCriteria[key]=value;
+  if(homeGarageOpen()){
+    renderGarageCars();
+    $('quick-car').querySelector('.car-scroll').scrollTop=0;
+  }else renderHomeCars(false,true);
+}
+function syncHomeRow(row,scroll,reveal){
+  row.scrollLeft=scroll;
+  const selected=row.querySelector('.on');
+  if(reveal&&selected){
+    const cardRect=selected.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
+    if(cardRect.left<rowRect.left||cardRect.right>rowRect.left+row.clientWidth)row.scrollLeft+=cardRect.left-rowRect.left;
+  }
+  updateHomeArrows(row);
+}
+function renderHomeCars(reveal=false,resetScroll=false){
+  const row=$('home-cars'),scroll=resetScroll?0:row.scrollLeft,view=carMatches();
+  homeCarControls??=RallyRuntime.installCarFilters($('home-car-browser'),carCriteria,changeCarFilter);
+  homeCarControls(view);
+  row.innerHTML=view.results.map(({id,drive,ps,mass,seconds})=>{
+    const sel=id===settings.car,img=GARAGE_IMAGES[id];
+    const stats=carCriteria.sort==='sprint'?'0–100 · '+(seconds==null?'—':seconds.toFixed(2)+' s')
+      :carCriteria.sort==='ratio'?Math.round(ps*1000/mass)+' PS/t · '+ps+' PS':ps+' PS · '+mass+' kg';
+    return `<button class="home-card${sel?' on':''}" data-home-car="${id}" aria-pressed="${sel}"><em>${DRIVE_LABELS[drive][1]}</em>${img?`<img src="${img}" alt="" draggable="false">`:''}<span class="hc-txt"><b>${t('car.'+id+'.tag')}</b><span>${stats}</span></span></button>`;
+  }).join('');
+  syncHomeRow(row,scroll,reveal);
+}
 // 卡片显示顺序：随机拉力 → 真实赛道 → 自由漫游（不改 STAGES 数组序——nextStage 巡游依赖它）
 const STAGE_DISPLAY=(()=>{const r=[],rr=[],o=[];STAGES.forEach((s,i)=>{if(!siteStageOk(s))return;(s.roam?o:s.real?rr:r).push(i)});return r.concat(rr,o)})();
 function stageCardSub(s){
@@ -456,31 +494,13 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
     if(!trackLabels.some(([k])=>k===trackFilter))trackFilter='all';
     stageChips.innerHTML=filters(Object.fromEntries(trackLabels.map(([k,key])=>[k,t(key)])),'data-track-filter',trackFilter);
   }
-  $('home-car-chips').innerHTML=filters(Object.fromEntries(Object.entries(CAR_FILTER_LABELS).map(([k,key])=>[k,t(key)])),'data-car-filter',carFilter);
-
-  const stages=$('home-stages'),cars=$('home-cars');
-  const trackScroll=stages.scrollLeft,carScroll=cars.scrollLeft;
+  const stages=$('home-stages'),trackScroll=stages.scrollLeft;
   stages.innerHTML=available.filter(i=>trackFilter==='all'||STAGE_REGIONS[STAGES[i].id]===trackFilter)
     .map(i=>{const s=STAGES[i],sel=i===homeStage;
       return `<button class="home-card${sel?' on':''}" data-home-stage="${i}" aria-pressed="${sel}"><em>${s.tag}</em><img src="${stageThumb(i)}" alt="" draggable="false"><span class="hc-txt"><b>${s.id?tOr('stage.'+s.id+'.name',s.name):s.name}</b><span>${stageCardSub(s)}</span></span></button>`}).join('');
-  cars.innerHTML=CAR_ORDER.filter(tt=>carFilter==='all'||CAR_GROUPS[tt]===carFilter)
-    .map(tt=>{const c=CAR_SPECS[tt],sel=tt===settings.car,img=GARAGE_IMAGES[tt];
-      return `<button class="home-card${sel?' on':''}" data-home-car="${tt}" aria-pressed="${sel}"><em>${DRIVE_LABELS[c.drive][1]}</em>${img?`<img src="${img}" alt="" draggable="false">`:''}<span class="hc-txt"><b>${t('car.'+tt+'.tag')}</b><span>${specPeaks(c).ps} PS · ${c.mass} kg</span></span></button>`}).join('');
-
-  for(const [row,scroll,filterChanged] of [
-    [stages,trackScroll,previousButton?.hasAttribute('data-track-filter')],
-    [cars,carScroll,previousButton?.hasAttribute('data-car-filter')]
-  ]){
-    row.scrollLeft=filterChanged?0:scroll;
-    const selected=row.querySelector('.on');
-    if((revealSelection||filterChanged)&&selected){
-      const cardRect=selected.getBoundingClientRect(), rowRect=row.getBoundingClientRect();
-      if(cardRect.left<rowRect.left||cardRect.right>rowRect.left+row.clientWidth){
-        row.scrollLeft+=cardRect.left-rowRect.left;
-      }
-    }
-    updateHomeArrows(row);
-  }
+  const trackChanged=previousButton?.hasAttribute('data-track-filter');
+  syncHomeRow(stages,trackChanged?0:trackScroll,revealSelection||trackChanged);
+  renderHomeCars(revealSelection);
   if(restoreFocus&&previousButton&&!previousButton.isConnected){
     const attr=previousButton.getAttributeNames().find(name=>name.startsWith('data-'));
     if(attr)$('home-view-main').querySelector(`[${attr}="${previousButton.getAttribute(attr)}"]`)?.focus({preventScroll:true});

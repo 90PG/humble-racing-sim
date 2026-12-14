@@ -232,10 +232,12 @@ function buildTagJson() {
 // 只拼接、不检查；injects：{ data?: string } —— 网页版在数据块头注入 window.CITY_WEB_PACKS
 function assemble(blocks, injects = {}, template = TEMPLATE) {
   let html = fs.readFileSync(path.join(ROOT, template), 'utf8');
-  for (const ext of ['css', 'html']) {
-    const token = '@@pause-' + ext + '@@';
+  for (const [token, file] of [
+    ['@@pause-css@@', 'pause-map.css'], ['@@pause-html@@', 'pause-map.html'],
+    ['@@car-filters-css@@', 'car-filters.css'],
+  ]) {
     if (html.split(token).length !== 2) throw new Error(template + ' 需要一个 ' + token);
-    html = html.replace(token, () => fs.readFileSync(path.join(ROOT, 'src/ui/pause-map.' + ext), 'utf8'));
+    html = html.replace(token, () => fs.readFileSync(path.join(ROOT, 'src/ui', file), 'utf8'));
   }
   for (const id of ['bigmap','pause-screen','bigmap-cv','bigmap-coord','bigmap-status']) {
     if (html.split('id="' + id + '"').length !== 2) throw new Error(template + ' 需要唯一的 #' + id);

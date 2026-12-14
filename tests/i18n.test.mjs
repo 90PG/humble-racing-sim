@@ -84,6 +84,8 @@ const CJK_LINT=[
   {file:'src/js/presentation/hud/511-bigmap.js',allow:['海拔','米']},
   {file:'src/js/presentation/hud/520-hud.js'},
   {file:'src/js/presentation/hud/530-menus.js'},
+  {file:'src/js/presentation/hud/car-catalog.mjs'},
+  {file:'src/js/presentation/hud/car-filters.mjs'},
   {file:'src/js/presentation/hud/540-car-ui.js'},
   {file:'src/js/presentation/hud/542-car-garage.js'},
   {file:'src/js/presentation/hud/545-garage.js'},

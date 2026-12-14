@@ -35,6 +35,8 @@ export {scheduleFrame,createFrameLoop} from './frame.mjs';
 export {RaceController} from './race/controller.mjs';
 export {showGhost} from '../presentation/ghost.mjs';
 export {raceDisplay} from '../presentation/hud/race-results.mjs';
+export {createCarCatalog} from '../presentation/hud/car-catalog.mjs';
+export {installCarFilters} from '../presentation/hud/car-filters.mjs';
 
 export {rearObstructed} from './driver/roam-motion.mjs';
 export {pilotPlan,avoidTraffic,startTurn,reverseForRoom} from './driver/roam-pilot.mjs';

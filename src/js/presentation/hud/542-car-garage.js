@@ -40,28 +40,32 @@ const GARAGE_TUNE_ROWS=[
   {k:'susp',label:'garage.detail.susp'},
   {k:'damp',label:'garage.detail.damp'},
 ];
+let garageListScroll=0;
 function renderGarageCars(){
-  const box=$('car-choices');
-  if(!box||box.dataset.filled===getLang())return;
-  box.dataset.filled=getLang();
-  box.innerHTML=CAR_ORDER.map(tt=>{
-    const sp=CAR_SPECS[tt],pk=specPeaks(sp),acc=benchmarkAcceleration(sp,'tarmac'),tag=tOr('car.'+tt+'.tag',sp.tag);
-    // 卡片壳带 data-car：syncChoice 的选中高亮打在整卡上，点画像/参数区也等于「选车」；
-    // 动作行两颗钮——「选车」裸 data-car 上车，「自定义」data-garage 进详情（550 委托分流）
-    return `<div class="car-card" data-car="${tt}"><img data-car-img="${tt}" alt=""><strong>${tag}</strong><span>${t(DRIVE_LABELS[sp.drive][0])} · ${pk.ps} PS</span><em>${sp.mass} kg · 0–100 ${acc.zeroTo100==null?'—':acc.zeroTo100.toFixed(2)+' s'}</em><em data-tune="${tt}"></em><div class="car-actions"><button data-car="${tt}" aria-pressed="false">${t('garage.selectCar')}</button><button data-garage="${tt}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div></div>`;
-  }).join('');
+  const box=$('car-choices'),view=carMatches();
+  garageCarControls??=RallyRuntime.installCarFilters($('quick-car'),carCriteria,changeCarFilter);
+  garageCarControls(view);
   garageSnapshots();
-  for(const tt of CAR_ORDER){const img=box.querySelector(`[data-car-img="${tt}"]`);if(img&&GARAGE_IMAGES[tt])img.src=GARAGE_IMAGES[tt]}
-  updateGarageTuningLines();
-  syncChoice('car',settings.car); // 卡片晚于上次 syncSettings 生成，选中态这里补上
-}
-function updateGarageTuningLines(){
-  const box=$('car-choices');
-  if(!box||!box.dataset.filled)return;
-  for(const tt of CAR_ORDER){
-    const el=box.querySelector(`[data-tune="${tt}"]`),g=setupOf(tt),sig=upgradeSig(tt);
-    if(el)el.textContent=t('garage.cardTune',{tyre:tyreCompName(tt),psi:g.psi.toFixed(1),susp:Math.round(g.susp*100)})+(sig?t('garage.cardUpgrade',{sig}):'');
+  box.innerHTML=view.results.map(({id,drive,ps,mass,body,engine,group})=>{
+    const sp=CAR_SPECS[id],tag=tOr('car.'+id+'.tag',sp.tag);
+    const seconds=benchmarkAcceleration(sp,'tarmac').zeroTo100;
+    const g=setupOf(id),sig=upgradeSig(id);
+    const tune=t('garage.cardTune',{tyre:tyreCompName(id),psi:g.psi.toFixed(1),susp:Math.round(g.susp*100)})+(sig?t('garage.cardUpgrade',{sig}):'');
+    return `<div class="car-card" data-car="${id}">
+      <div class="car-photo"><img data-car-img="${id}" alt=""><small>${t('menu.carfilter.'+group)}</small></div>
+      <strong>${tag}</strong>
+      <span>${t('cars.body.'+body)} · ${t('cars.engine.'+engine)} · ${t(DRIVE_LABELS[drive][0])}</span>
+      <em>${ps} PS · ${mass} kg · ${Math.round(ps*1000/mass)} PS/t</em>
+      <em>0–100 km/h · ${seconds==null?'—':seconds.toFixed(2)+' s'}</em>
+      <em data-tune="${id}">${tune}</em>
+      <div class="car-actions"><button data-car="${id}" aria-pressed="false" aria-label="${t('garage.selectCar')} · ${tag}">${t('garage.selectCar')}</button><button data-garage="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>
+    </div>`;
+  }).join('');
+  for(const img of box.querySelectorAll('[data-car-img]')){
+    const photo=GARAGE_IMAGES[img.dataset.carImg];
+    if(photo)img.src=photo;
   }
+  syncChoice('car',settings.car);
 }
 // —— 详情视图：点「自定义」进来，参数即时反映当前调校（applySetup 已写回 spec），调校就地编辑 ——
 let carDetailType=null;
@@ -165,10 +169,10 @@ function renderCarDetail(tt){
   $('car-deploy').classList.remove('hidden');
   box.querySelectorAll('[data-dtire]').forEach(b=>b.classList.toggle('on',+b.dataset.dtire===setupOf(tt).tire));
   syncPaintSwatches(tt);
-  updateGarageTuningLines(); // 套件/详情路径不经过 upgradeDeltaD 的行级刷新，卡片「改 xxx」线在这里统一同步
   syncChoice('car',settings.car); // 出战按钮也是 [data-car]，与卡片共用高亮
 }
 function hideCarDetail(){
+  const previous=carDetailType;
   carDetailType=null;
   $('car-detail').classList.add('hidden');
   $('car-choices').classList.remove('hidden');
@@ -177,11 +181,21 @@ function hideCarDetail(){
   const deploy=$('car-deploy'); // 回列表时收起出战栏（列表卡片/「选车」钮本身即上车，出战栏只在详情里用）
   deploy.classList.add('hidden');
   deploy.innerHTML='';
+  if(previous&&homeGarageOpen()){
+    renderGarageCars();
+    const panel=$('quick-car');
+    panel.querySelector('.car-scroll').scrollTop=garageListScroll;
+    const button=panel.querySelector(`[data-garage="${previous}"]`);
+    (button||panel.querySelector('.car-toggle')).focus({preventScroll:true});
+    if(button)button.scrollIntoView({block:'nearest'});
+  }
 }
 function showCarDetail(type){
+  garageListScroll=$('car-choices').closest('.car-scroll').scrollTop;
   previewAxle=0;
   renderCarDetail(CAR_ORDER.includes(type)?type:CAR_ORDER[0]);
   $('car-detail').closest('.car-scroll').scrollTop=0;
+  $('car-back').focus({preventScroll:true});
 }
 function applyDeltaD(t,k,dir){
   if(!fineUnlocked(t,k))return; // 锁定的细调行：步进 no-op（不刷新读数，锁定文案由 syncFineLock 负责）
@@ -189,7 +203,6 @@ function applyDeltaD(t,k,dir){
   const out=document.querySelector(`#car-detail .stepper[data-dsetup="${k}"] output`);
   if(out)out.textContent=GARAGE_TUNE_FMT[k](v,t);
   if(carDetailType===t){const dl=document.querySelector('#car-detail dl');if(dl)dl.innerHTML=carDetailParamsHTML(t)}
-  updateGarageTuningLines();
 }
 // 改装档步进（车库详情页）：只改本行 output/label + 重渲参数 dl——0-100/极速/制动 g 靠缓存键
 // （540 benchmarkAcceleration 键含改装签名）即时重算，不整页重建（长按连发的按钮引用不能被换掉）
@@ -204,7 +217,6 @@ function upgradeDeltaD(tt,key,dir){
   if(key==='b'){syncWheelPanel(tt);refreshGaragePortraits(tt)}
   if(key==='s')syncFineLock(tt); // 避震档变化会翻转细调行的解锁态（s1 解锁离地 / s2 解锁全部）
   if(carDetailType===tt){const dl=document.querySelector('#car-detail dl');if(dl)dl.innerHTML=carDetailParamsHTML(tt)}
-  updateGarageTuningLines();
 }
 function bindCarDetail(){
   const panel=$('quick-car');
@@ -271,7 +283,6 @@ function bindCarDetail(){
     const name=$('car-detail-tire');
     if(name)name.textContent=tyreCompName(tt);
     tb.closest('.seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===tb));
-    updateGarageTuningLines();
   });
   // 原生选色器：input 拖动实时上色（每步落档开销≈一个 JSON blob，画像重烘焙由 545 防抖兜住）。
   // 老系统不支持 type=color 时降级成文本框：合法 #rrggbb 照常收，非法被 CAR_COLOR_RE 拒掉

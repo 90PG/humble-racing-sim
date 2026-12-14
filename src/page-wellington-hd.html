@@ -893,6 +893,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
   #replay-kmh {display:none}
 }
 @@pause-css@@
+@@car-filters-css@@
 @media (orientation: landscape) and (max-height: 340px) {
   .stage { transform-origin: top left; scale: .78; }
 }
@@ -1033,8 +1034,12 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
     <section class="card hidden" id="finish-screen"><div class="label" id="finish-label">SS01 · 赛段完成</div><div class="rating" id="rating">A</div><h2 id="finish-title">征服高原</h2><dl class="stats"><div><dt data-i18n="finish.time">赛段成绩</dt><dd id="final-time">00:00.000</dd></div><div><dt data-i18n="finish.best">历史最佳</dt><dd id="final-best">00:00.000</dd></div><div><dt data-i18n="finish.speed">最高速度</dt><dd id="final-speed">0 km/h</dd></div><div><dt data-i18n="finish.penalty">复位 / 罚时</dt><dd id="final-penalty">0 / +0s</dd></div></dl><div class="label" style="margin-top:16px" data-i18n="finish.splits">分段</div><div class="stats" id="split-rows"></div><div class="stack"><button class="btn primary" data-action="restart" data-i18n="finish.retry">再次挑战</button><button type="button" class="btn" data-replay hidden data-i18n="finish.replay">比赛回放</button><button class="btn" data-action="next-lesson" id="next-lesson-btn" hidden data-i18n="finish.nextLesson">下一课</button><button class="btn" data-action="pick-stage" data-i18n="finish.pickStage">切换赛段</button><button class="btn hidden" data-action="nz-circuit-return" data-i18n="finish.returnNation">返回全国地图</button><button class="btn" data-action="home" data-i18n="finish.home">返回主菜单</button></div></section>
     <!-- 车库卡片（原 #toolbar 车库飞出层，选择类统一回主菜单）：quick-flyout 双类保头部样式，card 居中定位；ID 不动，542 的渲染与绑定零改动 -->
     <section class="quick-flyout card hidden" id="quick-car" aria-labelledby="quick-car-title" tabindex="-1">
-      <header><button class="quick-close hidden" id="car-back" data-action="car-back" data-i18n-aria="car.back" aria-label="返回车库列表">‹</button><h2 id="quick-car-title" data-i18n="garage.title">车库</h2><button class="quick-close" data-action="home-garage-close" data-i18n-aria="car.close" aria-label="关闭车库">×</button></header>
+      <header><button class="quick-close hidden" id="car-back" data-action="car-back" data-i18n-aria="car.back" aria-label="返回车库列表">‹</button><h2 id="quick-car-title" data-i18n="garage.title">车库</h2>
+        <output class="car-count"></output><div class="car-tools"></div>
+        <button class="quick-close" data-action="home-garage-close" data-i18n-aria="car.close" aria-label="关闭车库">×</button>
+      </header>
       <div class="car-scroll">
+        <div class="car-filters"><div class="car-groups" id="garage-car-chips" role="group" data-i18n-aria="home.carChips.aria" aria-label="车辆分类"></div></div>
         <div class="car-choices" id="car-choices"></div>
         <div id="car-detail" class="spec-details hidden"></div>
       </div>
@@ -1070,9 +1075,12 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
             <div class="home-sec-head"><h2 id="home-track-title" data-i18n="home.section.trackNz">新西兰全国</h2><div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-stages" data-i18n-aria="home.scrollRegionL.aria" aria-label="向左浏览出发地区">‹</button><button type="button" data-home-scroll="1" aria-controls="home-stages" data-i18n-aria="home.scrollRegionR.aria" aria-label="向右浏览出发地区">›</button></div></div>
             <div class="home-row" id="home-stages"></div>
           </section>
-          <section class="home-sec" aria-labelledby="home-car-title">
-            <div class="home-sec-head"><h2 id="home-car-title" data-i18n="home.section.cars">车辆</h2><div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsL.aria" aria-label="向左浏览车辆">‹</button><button type="button" data-home-scroll="1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsR.aria" aria-label="向右浏览车辆">›</button></div></div>
-            <div class="home-chips" id="home-car-chips" role="group" data-i18n-aria="home.carChips.aria" aria-label="车辆分类"></div>
+          <section class="home-sec" id="home-car-browser" aria-labelledby="home-car-title">
+            <div class="home-sec-head"><h2 id="home-car-title" data-i18n="home.section.cars">车辆</h2>
+              <output class="car-count"></output><div class="car-tools"></div>
+              <div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsL.aria" aria-label="向左浏览车辆">‹</button><button type="button" data-home-scroll="1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsR.aria" aria-label="向右浏览车辆">›</button></div>
+            </div>
+            <div class="car-filters"><div class="car-groups" id="home-car-chips" role="group" data-i18n-aria="home.carChips.aria" aria-label="车辆分类"></div></div>
             <div class="home-row" id="home-cars"></div>
           </section>
         </div>

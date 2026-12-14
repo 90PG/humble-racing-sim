@@ -174,6 +174,5 @@ function changeWheelControl(type,field,value){
   }
   syncWheelPanel(type,field);
   $('car-detail').querySelector('dl').innerHTML=carDetailParamsHTML(type);
-  updateGarageTuningLines();
   refreshGaragePortraits(type);
 }

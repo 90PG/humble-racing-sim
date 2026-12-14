@@ -1,0 +1,145 @@
+import ZH from '../../infrastructure/i18n/zh.mjs';
+import EN from '../../infrastructure/i18n/en.mjs';
+import {foldSearchChars} from '../../infrastructure/i18n/index.mjs';
+
+// Browsing categories describe the car in the game. Drive, cylinders and
+// performance come from the live spec, never from the prototype description.
+function model(group, make, body, engine) {
+  return {group, make, body, engine};
+}
+
+export const CAR_CATALOG = {
+  c6z06:       model('race',    'chevrolet', 'coupe',    'na'),
+  f458italia:  model('race',    'ferrari',   'coupe',    'na'),
+  f458speciale:model('race',    'ferrari',   'coupe',    'na'),
+  a3rally:     model('rally',   'audi',      'hatch',    'turbo'),
+  e90:         model('race',    'bmw',       'sedan',    'turbo'),
+  m3g80:       model('race',    'bmw',       'sedan',    'turbo'),
+  x6mf96:      model('race',    'bmw',       'suv',      'turbo'),
+  taycan:      model('ev',      'porsche',   'sedan',    'electric'),
+  broncoraptor:model('rally',   'ford',      'suv',      'turbo'),
+  wrxsti:      model('rally',   'subaru',    'sedan',    'turbo'),
+  ek9:         model('street',  'honda',     'hatch',    'na'),
+  s2000:       model('street',  'honda',     'roadster', 'na'),
+  na8:         model('street',  'mazda',     'roadster', 'na'),
+  gryaris:     model('street',  'toyota',    'hatch',    'turbo'),
+  gr86:        model('street',  'toyota',    'coupe',    'na'),
+  f45tourer:   model('daily',   'bmw',       'mpv',      'turbo'),
+  sedan05:     model('daily',   'toyota',    'sedan',    'na'),
+  pickup15:    model('utility', 'toyota',    'pickup',   'turbo'),
+  van20:       model('utility', 'toyota',    'van',      'turbo'),
+  hybrid12:    model('ev',      'toyota',    'hatch',    'hybrid'),
+  liftback10:  model('ev',      'toyota',    'hatch',    'hybrid'),
+  city13:      model('daily',   'suzuki',    'hatch',    'na'),
+  utility16:   model('daily',   'toyota',    'suv',      'na'),
+  gt93:        model('race',    'toyota',    'coupe',    'turbo'),
+  tour01:      model('race',    'toyota',    'sedan',    'turbo'),
+  sport95:     model('race',    'nissan',    'coupe',    'turbo'),
+  saloon03:    model('race',    'mercedes',  'sedan',    'supercharged'),
+};
+
+export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'ev'];
+const limits = {power:[150, 250, 400, 600], weight:[1200, 1500, 1800, 2100]};
+export const CAR_FACETS = {
+  make: [...new Set(Object.values(CAR_CATALOG).map(m => m.make))].sort(),
+  body: ['coupe', 'roadster', 'sedan', 'hatch', 'suv', 'mpv', 'pickup', 'van'],
+  drive: ['fwd', 'rwd', 'awd'],
+  engine: ['na', 'turbo', 'supercharged', 'hybrid', 'electric'],
+  cylinders: ['3', '4', '6', '8', '0'],
+  power: ['0', ...limits.power.map(String)],
+  weight: ['0', ...limits.weight.map(String)],
+  upgrades: ['stock', 'upgraded'],
+};
+export const CAR_SORTS = ['default', 'powerDesc', 'powerAsc', 'light', 'heavy', 'ratio', 'sprint'];
+const fields = ['group', ...Object.keys(CAR_FACETS)];
+
+export function carFilterLabel(field, value, translate) {
+  if (value === 'all') return translate('menu.carfilter.all');
+  if (field === 'group') return translate('menu.carfilter.' + value);
+  if (field === 'drive') return translate('carSpec.drive.' + value);
+  if (field === 'cylinders') return value === '0' ? translate('cars.engine.electric') : translate('cars.cylCount', {n:value});
+  if (limits[field]) {
+    const max = limits[field].find(n => n > Number(value));
+    if (value === '0') return '< ' + max;
+    return max ? value + '–' + (max - 1) : '≥ ' + value;
+  }
+  return translate('cars.' + field + '.' + value);
+}
+
+function fold(text) {
+  return foldSearchChars(text.normalize('NFKD').toLowerCase()).replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+function searchIndex(spec, proto = '', meta) {
+  const key = 'car.' + spec.id;
+  const model = proto.replace(ZH['cars.make.' + meta.make], '').trim();
+  const values = [proto, model, meta.make + model, spec.drive, meta.make];
+  for (const dict of [ZH, EN]) {
+    values.push(dict[key + '.name'], dict[key + '.tag'], dict[key + '.aliases'],
+      dict['carSpec.driveFull.' + spec.drive], dict['cars.make.' + meta.make],
+      dict['cars.body.' + meta.body], dict['cars.engine.' + meta.engine]);
+    if (spec.cyl) values.push(dict['cars.cylCount'].replace('{n}', spec.cyl));
+    // The combined "Hybrid & EV" shortcut is not a powertrain description.
+    if (meta.group !== 'ev') values.push(dict['menu.carfilter.' + meta.group]);
+  }
+  const terms = values.filter(Boolean).flatMap(value => [value, ...value.split(/[\s·（）(),，/]+/u)]);
+  const words = [...new Set(terms.map(fold).filter(Boolean))];
+  return term => {
+    if (term === 'ev' || term === 'bev') return meta.engine === 'electric';
+    if (term === 'hev') return meta.engine === 'hybrid';
+    if (term === '4wd') return spec.drive === 'awd';
+    if (term === spec.id) return true;
+    // Latin prefixes avoid accidental matches like "rally" in "naturally".
+    return /^[a-z]/.test(term)
+      ? words.some(word => word.startsWith(term))
+      : words.some(word => word.includes(term));
+  };
+}
+
+function band(field, number) {
+  return String(limits[field].filter(n => number >= n).pop() ?? 0);
+}
+
+// Keep the bilingual search index across language changes. Spec and upgrade
+// values are read when the list opens or a selection changes, never per frame.
+export function createCarCatalog({order, specs, prototypes, peaks, upgradeSig, acceleration}) {
+  const cars = order.map(id => {
+    const meta = CAR_CATALOG[id];
+    return {id, meta, matches:searchIndex(specs[id], prototypes[id], meta)};
+  });
+  return function browse({query = '', sort = 'default', ...filters} = {}) {
+    const terms = query.split(/\s+/).map(fold).filter(Boolean);
+    const active = fields.filter(k => filters[k] && filters[k] !== 'all');
+    const counts = Object.fromEntries(fields.map(k => [k, {all:0}]));
+    const results = [];
+    for (const {id, meta, matches} of cars) {
+      if (!terms.every(matches)) continue;
+      const spec = specs[id], ps = peaks(spec).ps, mass = spec.mass;
+      const item = {id, ...meta, ps, mass, drive:spec.drive, cylinders:String(spec.cyl),
+        power:band('power', ps), weight:band('weight', mass),
+        upgrades:upgradeSig(id) ? 'upgraded' : 'stock'};
+      // Count alternatives with all OTHER conditions applied, so switching
+      // a single filter never requires clearing it first.
+      const missed = active.filter(k => item[k] !== filters[k]);
+      if (missed.length > 1) continue;
+      for (const k of missed.length ? missed : fields) {
+        counts[k].all++;
+        counts[k][item[k]] = (counts[k][item[k]] || 0) + 1;
+      }
+      if (!missed.length) results.push(item);
+    }
+    if (sort === 'sprint') {
+      for (const item of results) item.seconds = acceleration(specs[item.id], 'tarmac').zeroTo100;
+    }
+    const by = {
+      powerDesc:(a, b) => b.ps - a.ps,
+      powerAsc:(a, b) => a.ps - b.ps,
+      light:(a, b) => a.mass - b.mass,
+      heavy:(a, b) => b.mass - a.mass,
+      ratio:(a, b) => b.ps / b.mass - a.ps / a.mass,
+      sprint:(a, b) => (a.seconds ?? Infinity) - (b.seconds ?? Infinity),
+    };
+    if (by[sort]) results.sort(by[sort]);
+    return {results, counts, total:order.length};
+  };
+}
