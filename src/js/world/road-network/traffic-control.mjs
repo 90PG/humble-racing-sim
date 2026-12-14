@@ -115,6 +115,17 @@ function lookAhead(c,others,player,track,time,dt,requests){
   c.gap=Infinity;c.reason='';c.indicator=0;c.leaderId=null;
   c.target=Math.min(point.cap,brakeSpeed(next.at-at,next.cap))*c.pace;
   if(c.cap!=null)c.target=Math.min(c.target,c.cap); // 重型车法定限速帽（90/80/50 km/h）
+  // 线路巴士停站：到站前按刹车曲线减速，停稳后停留约 10 s（上下客），再驶向下一站。
+  if(c.haltAt?.length){
+    const stop=c.haltAt[0],d=stop-at;
+    if(d<16){
+      if(d<2.2){
+        if(c.haltUntil==null)c.haltUntil=time+10;
+        if(time<c.haltUntil)c.target=0;
+        else{c.haltAt.shift();c.haltUntil=null}
+      }else c.target=Math.min(c.target,brakeSpeed(d-1.2));
+    }
+  }
   if(c.clearUntil>at)c.target=Math.min(c.target,2.3);
   if(path.deadEnd)constrain(c,path.length-at-3,'end');
   for(const edge of path.edges){

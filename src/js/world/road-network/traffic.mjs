@@ -1,5 +1,6 @@
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
 import {addressEdgeLimit,planTrip,laneGeometry,trafficPose} from './traffic-route.mjs';
+import {BUS_LINES,headwayMinutes} from './traffic-schedule.mjs';
 
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 
@@ -116,7 +117,10 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   let nextId=0,cursor=random(),elapsed=0,previousPlayer,opening=0;
   const size=track.samples.length;
   const buffer=[],origins=[],originStreets=[],stops=new Set(),departed=new Map();
-  let automatic=false,caution=0,hourNow=12;
+  let automatic=false,caution=0,hourNow=12,hoursTotal=0,prevHour=null;
+  // 巴士排班：线路端点在地址流里逐字匹配（nz-addr-*.gz 的真实街道名），
+  // 两端都有候选才激活；班次按 traffic-schedule 的公开时刻表规律定时发车。
+  const lines=BUS_LINES.map(l=>({...l,a:[],b:[],rot:0,next:null}));
 
   function addAddress({x,z,street}){
     let best=-1,score=Infinity,streets=0;
@@ -137,6 +141,12 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     origins.push(best);
     originStreets[best]=streets;
     stops.add(best);
+    // 巴士线路端点登记：街道名逐字匹配（如 Lambton Quay），每端只收前几个候选。
+    for(const st of lines){
+      if(st.a.length>=6&&st.b.length>=6)continue;
+      if(street===st.ends[0]){if(st.a.length<6)st.a.push(best)}
+      else if(street===st.ends[1]){if(st.b.length<6)st.b.push(best)}
+    }
   }
 
   function depart(budget){
@@ -163,6 +173,36 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     for(const e of trip.edges)e.index=i++;
     coarse(c,0);
     population.push(c);
+  }
+
+  // 按时刻表发一班巴士：从线路一端的端点站出发，终点固定为另一端。
+  // 时刻表是服务承诺：人口上限放宽 3 个名额，不被普通车流配额挤掉。
+  function departScheduled(st,budget,goal){
+    if(population.length>=goal+3)return false;
+    st.rot=(st.rot+1)%8;
+    const fromA=st.rot%2===0;
+    const pool=fromA?st.a:st.b,dests=fromA?st.b:st.a;
+    const origin=pool[st.rot%pool.length];
+    const road=track.roads[graph.samples[origin].road];
+    const dir=road.oneway||origin===road._start?1:origin===road._end?-1:1;
+    const goalLen=st.goal*(.9+random()*.25);
+    const destSet=new Set(dests);
+    // 端点可能在目的地"后方"：正向找不到就反向再试一次。
+    let trip=planTrip(graph,origin,dir,random,[],goalLen,destSet,budget);
+    if(!trip)trip=planTrip(graph,origin,-dir,random,[],goalLen,destSet,budget);
+    if(!trip)return false;
+    const model=fleet.find(m=>m.type==='bus'),pace=.88+random()*.1;
+    const cap=npcSpeedCaps.bus/3.6;
+    const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,type:'bus',
+      halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.('bus'),
+      style:5,preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6,cap),cap,
+      busLine:st.label,haltAt:null,haltUntil:null,
+      still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
+    let i=0;
+    for(const e of trip.edges)e.index=i++;
+    coarse(c,0);
+    population.push(c);
+    return true;
   }
 
   function coarse(c,dt){
@@ -214,7 +254,17 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
 
   function tick(dt,time,car,mode,crossing,environment){
     const conditions=trafficConditions(mode,environment);
-    if(environment?.hour!=null)hourNow=Math.floor(environment.hour);
+    if(environment?.hour!=null){
+      hourNow=Math.floor(environment.hour);
+      // 世界时钟锚定：首帧直接取当前时刻；跨日回绕补 24 h。hoursTotal 是
+      // 不回绕的绝对游戏小时，时刻表按它连续推班。
+      if(prevHour==null)hoursTotal=environment.hour;
+      else{
+        if(environment.hour+1e-6<prevHour)hoursTotal+=24;
+        hoursTotal+=environment.hour-prevHour;
+      }
+      prevHour=environment.hour;
+    }
     if(dt>0&&conditions.goal&&addresses)addresses(512,addAddress);
     const goal=Math.min(conditions.goal,Math.ceil(size/3),Math.ceil(origins.length/12),stops.size);
     if(!goal){rendered.length=cars.length=population.length=0;previousPlayer=null;return}
@@ -243,6 +293,25 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     for(let k=0;k<Math.min(64,stops.size)&&population.length<goal;k++){
       if(budget.remaining<addressEdgeLimit)break;
       depart(budget);
+    }
+    // 时刻表排班：只在自动/实时需求下发班，每 tick 每线路最多 2 班防尖峰。
+    if(automatic&&conditions.goal){
+      for(const st of lines){
+        if(!st.a.length||!st.b.length)continue;
+        if(st.next==null){
+          const day=Math.floor(hoursTotal/24)*24;
+          st.next=day+st.span[0];
+          if(st.next<hoursTotal||hoursTotal%24>st.span[1])st.next+=24;
+          continue;
+        }
+        let fired=0;
+        while(hoursTotal>=st.next&&fired<2){
+          departScheduled(st,budget,goal);
+          st.next+=headwayMinutes(st.next)/60;
+          if(st.next%24>st.span[1])st.next=Math.floor(st.next/24)*24+24+st.span[0];
+          fired++;
+        }
+      }
     }
     const local=[];
     let live=0;

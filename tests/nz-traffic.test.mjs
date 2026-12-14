@@ -62,6 +62,24 @@ test('context spawn weights keep tractors rural, tankers at dawn and campervans 
   assert.ok((pick(urban,12,12).get('bus')||0)>(pick(rural,2,12).get('bus')||0)*2);
 });
 
+test('scheduled buses depart on real-corridor timetables and cap their speed',()=>{
+  const t=network();
+  t.road(1,line(0,0,0,10,560));
+  const pairs=[[1,'Karori Road'],[2,'Karori Road'],[550,'Lambton Quay'],[551,'Lambton Quay']];
+  let at=0;
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>false,
+    nearby:(x,z,r,buf)=>pairs.map(p=>p[0]),
+    addresses(budget,add){while(budget-->0&&at<pairs.length)add({...t.samples[pairs[at][0]].p,street:pairs[at++][1]})}});
+  const player={position:{x:300,y:0,z:2800},yaw:0,speed:0};
+  // 05:00 激活时刻表；首班按 span 6:12 发出（Metlink 21 的 Karori 线）。
+  flow.tick(.05,0,player,'auto',null,{hour:5});
+  assert.ok(flow.population.every(c=>c.type!=='bus'));
+  flow.tick(.05,1,player,'auto',null,{hour:6.4});
+  const buses=flow.population.filter(c=>c.type==='bus');
+  assert.ok(buses.length>=1,'首班应已发出');
+  assert.ok(buses.every(c=>c.busLine&&c.cap===npcSpeedCaps.bus/3.6));
+  assert.ok(buses.every(c=>c.origin===1||c.origin===2||c.origin===550||c.origin===551));
+});
 
 test('a merge without a junction marker reserves the shared outgoing lane',()=>{
   const t=network();
