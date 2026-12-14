@@ -22,7 +22,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 
-[车辆设计规范](reference/车辆设计规范.md)列出 27 款原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。轮组按车型保存，改装不影响道路上的同款 NPC。
+[车辆设计规范](reference/车辆设计规范.md)列出 27 款原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
 
 ### 漫游交通
 

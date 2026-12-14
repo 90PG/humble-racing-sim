@@ -1,37 +1,37 @@
 import {CAR_SHAPES} from './body-shapes.mjs';
+export {rimStyles, rimDesigns, wheelFace} from './rim-styles.mjs';
 
-// Original rim widths in inches, simplified face, compatible replacement sizes.
+// Original rim widths in inches, compatible replacement sizes.
 // The optional sizes are game fitments, not claims about manufacturer options.
 // A single tyre code applies to both axles. Staggered tyres are listed F then R.
-export const rimStyles=['factory','five','six','seven','split','multi','rally'];
 const fitments={
-  c6z06:       [9.5,12,'split','285/35R18 335/30R19','265/35R18 315/30R19','275/30R19 325/25R20'],
-  f458italia:  [8.5,10.5,'five','245/35R20 305/35R20','245/30R21 305/30R21'],
-  f458speciale:[9,11,'split','255/35R20 315/30R20','245/30R21 305/25R21'],
-  a3rally:     [7,7,'rally','215/60R15','205/60R16','215/55R16','215/50R17'],
-  e90:         [8,8.5,'seven','225/45R17 255/40R17','225/45R17','235/40R18 265/35R18','225/35R19 255/30R19','235/35R19 265/30R19'],
-  m3g80:       [9.5,10.5,'multi','275/40R18 285/35R19','285/35R19 295/30R20','275/30R20 285/25R21'],
-  x6mf96:      [10.5,11.5,'split','285/35R21 305/30R22','295/30R22 315/25R23'],
-  taycan:      [9.5,11.5,'five','255/40R20 285/35R20','255/35R21 295/30R21'],
-  broncoraptor:[8.5,8.5,'rally','37x12.50R18','37x12.50R20'],
-  wrxsti:      [8.5,8.5,'multi','235/40R18','245/35R19','235/35R19'],
-  ek9:         [6,6,'seven','185/60R15','205/50R15','195/50R16','205/45R16','205/40R17'],
-  s2000:       [6.5,7.5,'five','215/55R16 235/50R16','215/45R17 235/40R17','205/50R17 225/45R17'],
-  na8:         [6,6,'seven','195/55R14','185/55R15','195/50R15','195/45R16'],
-  gryaris:     [8,8,'multi','215/40R18','225/35R19'],
-  gr86:        [7.5,7.5,'split','215/45R17','225/40R18','225/35R19'],
-  f45tourer:   [7,7,'split','215/60R16','205/55R17','225/50R17','225/45R18'],
-  sedan05:     [5.5,5.5,'six','195/65R14','185/65R15','195/60R15','195/55R16'],
-  pickup15:    [7.5,7.5,'six','265/65R17','275/60R18','265/55R19','275/50R20'],
-  van20:       [6.5,6.5,'rally','225/65R16','215/65R17','225/60R17','225/55R18'],
-  hybrid12:    [5.5,5.5,'five','185/60R15','185/55R16','195/50R16','195/45R17'],
-  liftback10:  [6,6,'five','205/60R15','205/55R16','215/45R17'],
-  city13:      [5,5,'six','185/60R15','185/55R16','195/50R16'],
-  utility16:   [6.5,6.5,'five','235/65R17','235/55R18','225/60R18','235/50R19'],
-  gt93:        [8,9,'five','235/50R16 255/50R16','235/45R17 255/45R17','225/40R18 255/40R18'],
-  tour01:      [7,7.5,'six','225/45R17 235/45R17','215/40R18 225/40R18','225/40R18 235/40R18'],
-  sport95:     [9,9,'five','235/45R17','255/45R17','245/40R18','255/40R18','245/35R19'],
-  saloon03:    [8,9,'split','235/40R18 255/35R18','245/35R19 265/30R19'],
+  c6z06:       [9.5,12,'285/35R18 335/30R19','265/35R18 315/30R19','275/30R19 325/25R20'],
+  f458italia:  [8.5,10.5,'245/35R20 305/35R20','245/30R21 305/30R21'],
+  f458speciale:[9,11,'255/35R20 315/30R20','245/30R21 305/25R21'],
+  a3rally:     [7,7,'215/60R15','205/60R16','215/55R16','215/50R17'],
+  e90:         [8,8.5,'225/45R17 255/40R17','225/45R17','235/40R18 265/35R18','225/35R19 255/30R19','235/35R19 265/30R19'],
+  m3g80:       [9.5,10.5,'275/40R18 285/35R19','285/35R19 295/30R20','275/30R20 285/25R21'],
+  x6mf96:      [10.5,11.5,'285/35R21 305/30R22','295/30R22 315/25R23'],
+  taycan:      [9.5,11.5,'255/40R20 285/35R20','255/35R21 295/30R21'],
+  broncoraptor:[8.5,8.5,'37x12.50R18','37x12.50R20'],
+  wrxsti:      [8.5,8.5,'235/40R18','245/35R19','235/35R19'],
+  ek9:         [6,6,'185/60R15','205/50R15','195/50R16','205/45R16','205/40R17'],
+  s2000:       [6.5,7.5,'215/55R16 235/50R16','215/45R17 235/40R17','205/50R17 225/45R17'],
+  na8:         [6,6,'195/55R14','185/55R15','195/50R15','195/45R16'],
+  gryaris:     [8,8,'215/40R18','225/35R19'],
+  gr86:        [7.5,7.5,'215/45R17','225/40R18','225/35R19'],
+  f45tourer:   [7,7,'215/60R16','205/55R17','225/50R17','225/45R18'],
+  sedan05:     [5.5,5.5,'195/65R14','185/65R15','195/60R15','195/55R16'],
+  pickup15:    [7.5,7.5,'265/65R17','275/60R18','265/55R19','275/50R20'],
+  van20:       [6.5,6.5,'225/65R16','215/65R17','225/60R17','225/55R18'],
+  hybrid12:    [5.5,5.5,'185/60R15','185/55R16','195/50R16','195/45R17'],
+  liftback10:  [6,6,'205/60R15','205/55R16','215/45R17'],
+  city13:      [5,5,'185/60R15','185/55R16','195/50R16'],
+  utility16:   [6.5,6.5,'235/65R17','235/55R18','225/60R18','235/50R19'],
+  gt93:        [8,9,'235/50R16 255/50R16','235/45R17 255/45R17','225/40R18 255/40R18'],
+  tour01:      [7,7.5,'225/45R17 235/45R17','215/40R18 225/40R18','225/40R18 235/40R18'],
+  sport95:     [9,9,'235/45R17','255/45R17','245/40R18','255/40R18','245/35R19'],
+  saloon03:    [8,9,'235/40R18 255/35R18','245/35R19 265/30R19'],
 };
 
 // Estimated brake envelopes in mm, front/rear. Rear drums use their housing diameter.
@@ -112,7 +112,7 @@ export function wheelSets(sp,big=sp.wheelFit?.bigBrakes??false){
   if(cached)return big?cached.large:cached.standard;
   const stock=[factoryWheel(sp,0),factoryWheel(sp,1)];
   const maxWidth=2*Math.max(...CAR_SHAPES[sp.id].body.map(b=>b[1]));
-  const candidates=[stock,...fitments[sp.id].slice(3).map(pair=>{
+  const candidates=[stock,...fitments[sp.id].slice(2).map(pair=>{
     const codes=pair.split(' ');
     return stock.map((s,i)=>replacement(sp,i,codes[i]??codes[0],s));
   })];
@@ -177,7 +177,4 @@ export function installWheels(sp,base,setup,bigBrakes=false){
   const [front,rear]=axles;
   sp.wheelR=sp.drive==='rwd'?rear.rolling:sp.drive==='fwd'?front.rolling:Math.min(front.rolling,rear.rolling);
   sp.wheelFit={axles,bigBrakes,baseRadius:base.wheelR,ratioError:set.ratioError,stock:!rimStep&&!wF&&!wR&&!setup.rimF&&!setup.rimR};
-}
-export function wheelFace(sp,style){
-  return rimStyles[style]&&style>0?rimStyles[style]:fitments[sp.id][2];
 }

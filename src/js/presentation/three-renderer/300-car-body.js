@@ -315,20 +315,7 @@ function buildConvertibleCabin(parent,shape,trim,glass){
   const cabin=new T.Group();
   cabin.userData.hideInHoodView=true;
   parent.add(cabin);
-  if(shape.windscreenFrame){
-    buildFramedWindscreen(cabin,[beltW,beltY,frontZ],[roofW,roofY,roofZ],shape.windscreenFrame,trim,glass);
-  }else{
-    const pane=[],a=[-beltW,beltY,frontZ],b=[beltW,beltY,frontZ],c=[roofW,roofY,roofZ],d=[-roofW,roofY,roofZ];
-    carQuad(pane,a,b,c,d);
-    carQuad(pane,d,c,b,a);
-    carFacets(cabin,pane,glass);
-    carBox(cabin,trim,roofW*2+.04,.035,.045,0,roofY,roofZ);
-    for(const side of [-1,1]){
-      const pillar=carBox(cabin,trim,.041,Math.hypot(roofY-beltY,roofZ-frontZ),.048,
-        side*(roofW+beltW)*.5,(roofY+beltY)*.5,(roofZ+frontZ)*.5);
-      pillar.rotation.set(Math.atan2(roofZ-frontZ,roofY-beltY),0,side*Math.atan2(beltW-roofW,roofY-beltY));
-    }
-  }
+  buildFramedWindscreen(cabin,[beltW,beltY,frontZ],[roofW,roofY,roofZ],shape.windscreenFrame,trim,glass);
   for(const side of [-1,1]){
     carBox(cabin,trim,.35,.24,.12,side*.30,deckY(back)-.13,back+.24).rotation.x=-.19;
   }
@@ -662,55 +649,122 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
 
 const DRIVING_WHEEL_SEGMENTS=32;
 
-function buildSpokeRim(radius,inner,width,style){
-  const face=new T.Shape(),turn=Math.PI*2;
-  face.absarc(0,0,radius,0,turn,false);
-  const hub=new T.Path();
-  const capRadius=Math.min(.037,radius*.165);
-  hub.absarc(0,0,capRadius,0,turn,true);
-  face.holes.push(hub);
-  const spokes={five:5,six:6,seven:7,split:5,multi:10,rally:12}[style];
-  const step=turn/spokes;
-  for(let i=0;i<spokes;i++){
-    const opening=(angle,points)=>{
-      const gap=new T.Path();
-      for(const [k,[r,a]] of points.entries()){
-        const theta=angle+a*step,x=radius*r*Math.cos(theta),y=radius*r*Math.sin(theta);
-        if(k)gap.lineTo(x,y);else gap.moveTo(x,y);
-      }
-      gap.closePath();
-      face.holes.push(gap);
-    };
-    const angle=i*step;
-    if(style==='rally'){
-      opening(angle,[[.56,-.15],[.56,.15],[.64,.30],[.79,.30],[.87,.18],[.87,-.18],[.79,-.30],[.64,-.30]]);
-    }else if(style==='split'){
-      opening(angle,[[.29,-.1],[.29,.1],[.8,.23],[.91,.18],[.91,-.18],[.8,-.23]]);
-      opening(angle+step/2,[[.44,0],[.9,.116],[.9,-.116]]);
-    }else{
-      const inner=style==='multi'?.25:.18,outer=style==='seven'?.32:.37;
-      opening(angle,[[.33,-inner],[.33,inner],[.78,outer],[.89,outer-.04],
-        [.92,0],[.89,.04-outer],[.78,-outer]]);
+// The spinning alloy is a single indexed mesh. Local +Y points out of the car.
+// Radii and spoke widths are relative to the rim. Axial clearances are in metres.
+function buildSpokeRim(radius,inner,width,design,lugs){
+  const {count,sections,paired,hub=.32,lip=.085,step=.018,dish=.073,cap=.137,bolts=0}=design;
+  const seat=width/2,edge=1-lip,turn=Math.PI*2;
+  const faceY=Math.max(.044,seat-.004-step*radius);
+  const hubY=Math.max(.040,faceY-dish*radius);
+  const height=r=>lerp(hubY,faceY,clamp((r-hub)/(edge-hub),0,1));
+  const vertices=[],colors=[],indices=[];
+  function vertex(r,a,y,tint,x=0,z=0,paint=1){
+    vertices.push(radius*(x+r*Math.cos(a)),y,radius*(z-r*Math.sin(a)));
+    // Alpha masks paint so polished lips and hardware can share the draw call.
+    colors.push(tint,tint,tint,paint);
+    return vertices.length/3-1;
+  }
+  function quad(a,b,c,d){
+    indices.push(a,b,c,a,c,d);
+  }
+  // Split normals across profile creases, share them around the circumference.
+  function band(r0,y0,r1,y1,tint,{n=DRIVING_WHEEL_SEGMENTS,x=0,z=0,paint=1}={}){
+    const start=vertices.length/3;
+    if(!r0||!r1)vertex(0,0,r0?y1:y0,tint,x,z,paint);
+    for(let j=0;j<n;j++){
+      const a=turn*j/n;
+      if(r0)vertex(r0,a,y0,tint,x,z,paint);
+      if(r1)vertex(r1,a,y1,tint,x,z,paint);
+      const k=(j+1)%n;
+      if(r0&&r1)quad(start+2*j,start+2*j+1,start+2*k+1,start+2*k);
+      else if(r0)indices.push(start,start+1+k,start+1+j);
+      else indices.push(start,start+1+j,start+1+k);
     }
   }
-  // A thin, dished face on the outside of a hollow barrel. The axis is local +Y.
-  const back=width/2-.018;
-  const plate=new T.ExtrudeGeometry(face,{depth:.018,bevelEnabled:false,curveSegments:DRIVING_WHEEL_SEGMENTS/2})
-    .rotateX(-Math.PI/2).translate(0,back,0);
-  const vertices=plate.attributes.position;
-  for(let i=0;i<vertices.count;i++){
-    const r=Math.hypot(vertices.getX(i),vertices.getZ(i))/radius;
-    vertices.setY(i,vertices.getY(i)-.012*clamp((.84-r)/.55,0,1));
+  const barrel=inner/radius;
+  band(barrel,-seat,barrel,faceY-.011,.29);
+  band(1,-seat,barrel,-seat,.5);
+  band(1,seat-.003,1,-seat,.64);
+  band(edge,faceY-.011,edge,faceY,.42);
+  band(barrel,faceY-.011,edge,faceY-.011,.54);
+  const shelf=bolts?1-lip*.41:edge+lip*.19;
+  const shoulder=1-Math.min(.043,lip*.43);
+  const polished=bolts?{paint:0}:undefined;
+  band(edge,faceY,shelf,faceY,bolts?.46:.92,polished);
+  band(shelf,faceY,shoulder,seat-.003,.72,polished);
+  band(shoulder,seat-.003,(shoulder+.99)/2,seat,1.21,polished);
+  band((shoulder+.99)/2,seat,.99,seat,.96,polished);
+  band(.99,seat,1,seat-.003,.64,polished);
+
+  // Sweep a bevelled cross section along each blade. Intersect the end rings
+  // slightly to close the seams even on a 14-inch wheel with a deep lip.
+  const bevel=[[-1,-.011,.34],[-1,-.002,.61],[-.76,0,1],[.76,0,1],[1,-.002,.61],[1,-.011,.34]];
+  const channel=[[-.76,0,1],[-.32,0,1],[-.19,-.002,.49],[.19,-.002,.49],[.32,0,1],[.76,0,1]];
+  const profile=design.channel?[...bevel.slice(0,2),...channel,...bevel.slice(-2)]:
+    design.ridge?[...bevel.slice(0,3),[design.ridge-0.5,.002,1.17],...bevel.slice(3)]:bevel;
+  function blade(angle,sign,path,cross){
+    let previous;
+    for(const [r,offset,half] of path){
+      const top=height(r),row=[];
+      for(const [u,depth,tint] of cross){
+        row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint));
+      }
+      if(previous)for(let j=0;j<row.length;j++){
+        const next=(j+1)%row.length;
+        quad(previous[j],row[j],row[next],previous[next]);
+      }
+      previous=row;
+    }
   }
-  plate.computeVertexNormals();
-  const barrel=wheelLathe([[inner,-width/2],[radius,-width/2],[radius,back],
-    [inner,back],[inner,-width/2]]);
-  // The cap is recessed in the dished face. Keep it on the spinning
-  // wheel, with a small annular reveal around the bevel.
-  const top=width/2-.012;
-  const cap=wheelLathe([[capRadius,top-.006],[capRadius-.0025,top-.006],
-    [capRadius-.0025,top-.001],[capRadius-.006,top+.002],[0,top+.002]]);
-  return joinWheelParts([[plate],[barrel],[cap]]);
+  const span=rows=>rows.map(([r,o,w],i)=>[i===0?hub-.022:i===rows.length-1?edge+.016:r,o,w]);
+  const path=span(sections),intermediate=design.intermediate&&span(design.intermediate);
+  for(let i=0;i<count;i++){
+    const angle=turn*i/count;
+    if(intermediate)blade(angle+Math.PI/count,1,intermediate,bevel);
+    for(const sign of paired?[-1,1]:[1]){
+      blade(angle,sign,path,profile);
+      if(design.fork){
+        const r=design.fork;
+        blade(angle,sign,[[r,path[1][1],.033],[.78,.094,.026],[edge+.016,.086,.035]],bevel);
+      }
+    }
+  }
+  if(design.brace){
+    const r=design.brace,y=height(r);
+    band(r-.018,y-.008,r-.018,y+.001,.45);
+    band(r-.018,y+.001,r+.018,y+.001,1.16);
+    band(r+.018,y+.001,r+.018,y-.008,.51);
+  }
+
+  band(hub-.017,hubY+.001,hub,hubY-.002,.86);
+  band(hub,hubY-.002,hub,hubY-.012,.48);
+  band(hub,hubY-.012,0,hubY-.012,.52);
+  band(cap,hubY+.001,hub-.017,hubY+.001,.94);
+  band(cap-.016,hubY,cap,hubY+.001,.18);
+  const cover={n:design.hex?6:20,paint:0};
+  if(design.hex)band(0,hubY-.001,cap,hubY-.001,.22);
+  band(0,hubY+.003,cap-.035,hubY+.003,design.hex?.66:.074,cover);
+  band(cap-.035,hubY+.003,cap-.016,hubY,.8,cover);
+  if(cap>.2){
+    band(0,hubY+.004,.103,hubY+.004,.072,{n:16,paint:0});
+    band(.103,hubY+.004,.122,hubY+.003,.91,{n:16,paint:0});
+  }
+  function hardware(n,distance,size,y){
+    for(let i=0;i<n;i++){
+      const a=turn*(i+.5)/n,x=distance*Math.cos(a),z=-distance*Math.sin(a);
+      const bolt={n:6,x,z,paint:0};
+      band(0,y+.002,size*.59,y+.002,.59,bolt);
+      band(size*.59,y+.002,size,y+.0003,.042,bolt);
+    }
+  }
+  if(cap<.2)hardware(lugs,.224,.056,hubY+.001);
+  if(bolts)hardware(bolts,(shelf+edge)/2,.021,faceY);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,4));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 function wheelLathe(profile){
   return new T.LatheGeometry(profile.map(([r,x])=>new T.Vector2(r,x)),DRIVING_WHEEL_SEGMENTS);
@@ -733,12 +787,13 @@ function joinWheelParts(parts){
   if(colors.length)geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   return geometry;
 }
-function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,big=false){
+function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,big=false){
   const half=width/2,seat=rimWidth/2;
   const tyre=wheelLathe([[rimRadius,-seat],[rimRadius+.014,-half],
     [radius-.012,-half],[radius,.012-half],[radius,half-.012],
     [radius-.012,half],[rimRadius+.014,half],[rimRadius,seat]]);
-  const rim=buildSpokeRim(rimRadius,innerRadius,rimWidth,style);
+  const {wheelFace,rimDesigns}=game.simulation;
+  const rim=buildSpokeRim(rimRadius,innerRadius,rimWidth,rimDesigns[style],rimDesigns[wheelFace(spec,0)].lugs??5);
   const disc=new T.CylinderGeometry(discRadius,discRadius,.021,DRIVING_WHEEL_SEGMENTS);
   const hubRadius=discRadius*.48;
   const hub=new T.CylinderGeometry(hubRadius,hubRadius,.014,20).translate(0,.017,0);
@@ -752,7 +807,7 @@ function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,b
     return new T.ExtrudeGeometry(path,{depth,bevelEnabled:false,curveSegments:4})
       .rotateX(-Math.PI/2).translate(0,y,0);
   }
-  const padColor=big?0xd53924:0x36444f,bridge=discRadius+.002;
+  const padColor=big?0xd53924:spec.caliperColor??0x36444f,bridge=discRadius+.002;
   const brake=joinWheelParts([[disc,0x505960],[hub,0x333a40],
     [arc(bridge,outer,-.021,.042),padColor],
     [arc(discRadius*.73,bridge,.012,.009),padColor],
@@ -765,7 +820,7 @@ function buildCarWheels(parent,spec,tire,rim){
   const brakeMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.34});
   const style=game.simulation.wheelFace(spec,0);
   for(const [axle,z] of [halfWheelbase,-halfWheelbase].entries()){
-    const base=factoryWheel(spec,axle),stock=wheelGeometry(base,style);
+    const base=factoryWheel(spec,axle),stock=wheelGeometry(base,style,spec);
     const {halfTrack,radius,width}=base;
     for(const side of [-1,1]){
       const pivot=new T.Group(),spin=new T.Group();
@@ -793,7 +848,7 @@ function fitCarWheels(model,spec,style){
     const key=fit.size+'/'+fit.j+'/'+face+'/'+Number(big);
     if(first.wheelKey===key)continue;
     const useStock=!big&&face===first.stock.style&&base.size===fit.size&&base.j===fit.j;
-    const geo=useStock?first.stock:wheelGeometry(fit,face,big);
+    const geo=useStock?first.stock:wheelGeometry(fit,face,spec,big);
     if(first.rubber.geometry!==first.stock.tyre){
       first.rubber.geometry.dispose();
       first.alloy.geometry.dispose();

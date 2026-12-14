@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp,trafficMeshes} from '../src/js/application/runtime.mjs';
 
@@ -10,8 +11,8 @@ const game=new GameContext();
 game.scene=new T.Scene();
 const {CAR_SPECS,CAR_PROTO,factoryWheel,vehicleWheels,tyreWidthMm,resetPowertrain}=game.simulation;
 const renderer=name=>read('js/presentation/three-renderer/'+name);
-const makeCar=vm.runInNewContext(renderer('300-car-body').split('function contactShadow(')[0]+
-  renderer('320-car-object')+'\nmakeCar',{
+const {makeCar,buildSpokeRim}=vm.runInNewContext(renderer('300-car-body').split('function contactShadow(')[0]+
+  renderer('320-car-object')+'\n({makeCar,buildSpokeRim})',{
     T,game,settings:game.settings,clamp,lerp,CAR_ORDER,CAR_SHAPES,CAR_SPECS,factoryWheel,resetPowertrain,
     carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
   });
@@ -19,9 +20,20 @@ const player=makeCar('e90'),{models}=player;
 const mm=(metres,value,label)=>assert.ok(Math.abs(metres*1000-value)<.01,
   label+' expected '+value+' mm, got '+metres*1000+' mm');
 
-test('E90 335i uses the factory 18-inch Sport Package on both axles',()=>{
+test('E90 335i M-sport uses staggered 18-inch star wheels',()=>{
   const sp=CAR_SPECS.e90;
-  assert.match(CAR_PROTO.e90,/335i.*18 英寸运动套装/);
+  assert.match(CAR_PROTO.e90,/335i M-sport.*18 英寸/);
+  const face=game.simulation.wheelFace(sp,0);
+  assert.equal(game.simulation.rimDesigns[face].letter,'A');
+  assert.equal(game.simulation.rimDesigns[face].count,5);
+  assert.equal(game.simulation.rimDesigns[face].paired,true);
+  assert.ok(game.simulation.rimDesigns[face].intermediate);
+  const {shell}=models.e90;
+  shell.updateMatrixWorld(true);
+  const body=new T.Box3().setFromObject(shell.children[0],true).getSize(new T.Vector3());
+  mm(body.z,4520,'body length');
+  mm(body.x,1817,'body width');
+  mm(new T.Box3().setFromObject(shell,true).max.y,1421,'height above road');
   assert.deepEqual(sp.tyreW,[225,255]);
   assert.deepEqual(sp.tyreProfile,[[40,18],[35,18]]);
   mm(sp.wheelbase,2760,'wheelbase');
@@ -193,32 +205,86 @@ test('the design standard lists one matching reference and wheel package per veh
   const doc=readFileSync(new URL('../reference/车辆设计规范.md',import.meta.url),'utf8');
   const rows=doc.split('\n').filter(line=>line.startsWith('| `')).map(row=>row.split('|').slice(1,-1).map(v=>v.trim()));
   const mm=m=>+(m*1000).toFixed(2);
-  const faces={five:'五辐',six:'六辐',seven:'七辐',split:'双五辐',multi:'十辐',rally:'拉力'};
   assert.deepEqual(rows.map(r=>r[0].slice(1,-1)),CAR_ORDER);
   for(const [i,id] of CAR_ORDER.entries()){
-    const [,source,...data]=rows[i],sp=CAR_SPECS[id],{body,cabin,roofline=[]}=CAR_SHAPES[id];
-    const height=Math.max(cabin[1][0],...roofline.map(p=>p[1]))+(sp.rideLift||0);
+    const [,source,...data]=rows[i],sp=CAR_SPECS[id],shape=CAR_SHAPES[id];
+    const names=data.pop().split(' · ');
+    assert.equal(new Set(names).size,4,id+' four original faces in the design standard');
+    for(const [i,label] of names.entries())assert.ok(label.startsWith('ABCD'[i]+' '),label);
+    // Measure the built panels. Lamps, decals, spoilers and mirrors may extend beyond them.
+    const {shell,roof}=models[id];
+    shell.updateMatrixWorld(true);
+    const bounds=node=>new T.Box3().setFromObject(node,true);
+    const body=bounds(shell.children[0]);
+    if(shape.spareDepth)body.union(bounds(shell.children.find(node=>node.geometry?.type==='CylinderGeometry')));
+    const top=shell.children.find(node=>shape.cockpit?node.isGroup:node.material===roof);
+    const length=body.max.z-body.min.z,width=body.max.x-body.min.x,height=bounds(top).max.y;
+    assert.equal(mm(length),mm(sp.bodyLength),id+' rendered length');
+    assert.equal(mm(width),mm(2*Math.max(...shape.body.map(a=>a[1]))),id+' rendered width');
+    const profile=shape.windscreen?.[3]??Math.max(...shape.roofline.map(p=>p[1]));
+    assert.equal(mm(height),mm(profile+(sp.rideLift||0)),id+' rendered height');
     const wheels=[factoryWheel(sp,0),factoryWheel(sp,1)];
     assert.match(source,/\]\(https:\/\//,id);
     assert.deepEqual(data,[
-      [sp.bodyLength,2*Math.max(...body.map(a=>a[1])),height].map(mm).join('×'),
+      [length,width,height].map(mm).join('×'),
       String(mm(sp.wheelbase)),sp.axleTracks.map(mm).join(' / '),
-      wheels.map(a=>a.size).join(' · '),wheels.map(a=>a.j+'J').join(' / '),
-      faces[game.simulation.wheelFace(sp,0)]
+      wheels.map(a=>a.size).join(' · '),wheels.map(a=>a.j+'J').join(' / ')
     ],id);
   }
 });
 
-test('all six alloy styles face outwards, with stationary brakes inside each barrel',()=>{
+test('all rim profiles are distinct at the same size and clear the brake on a narrow 5J barrel',()=>{
+  const {rimDesigns}=game.simulation,shapes=new Set();
+  const radius=15*.0127,inner=radius-.01,width=5*.0254;
+  for(const [id,design] of Object.entries(rimDesigns)){
+    const g=buildSpokeRim(radius,inner,width,design,5);
+    const {position:p,normal:n,color:tint}=g.attributes;
+    assert.equal(tint.itemSize,4,id);
+    assert.equal(tint.count,p.count,id);
+    let bare=0,painted=0;
+    for(let i=0;i<p.count;i++){
+      const r=Math.hypot(p.getX(i),p.getZ(i)),y=p.getY(i);
+      assert.ok(r<=radius+1e-7&&Math.abs(y)<=width/2+1e-7,id);
+      if(r<inner-.001)assert.ok(y>=.024+.003,id+' axial clearance');
+      assert.ok(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))>.999,id);
+      if(tint.getW(i)===0)bare++;
+      if(tint.getW(i)===1)painted++;
+    }
+    assert.ok(bare&&painted&&bare+painted===p.count,id+' paint mask');
+    const key=createHash('sha256').update(p.array).digest('hex');
+    assert.ok(!shapes.has(key),id+' repeats an existing face');
+    shapes.add(key);
+    g.dispose();
+  }
+});
+
+test('representative alloys have the right number of visible spokes, including the E90 single blades',()=>{
+  const {rimDesigns}=game.simulation;
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(const [name,expected] of Object.entries({'oem-e90-A':15,deepMesh:20,broadSix:6,twinSix:12,bracedTwelve:12,sweptThree:3})){
+    const radius=18*.0127;
+    const mesh=new T.Mesh(buildSpokeRim(radius,radius-.01,8*.0254,rimDesigns[name],5));
+    const samples=Array.from({length:720},(_,i)=>{
+      const angle=i*Math.PI/360;
+      ray.ray.origin.set(.74*radius*Math.cos(angle),.2,.74*radius*Math.sin(angle));
+      return ray.intersectObject(mesh).length>0;
+    });
+    assert.equal(samples.filter((hit,i)=>hit&&!samples.at(i-1)).length,expected,name);
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+});
+
+test('all alloy styles face outwards, with stationary brakes inside each barrel',()=>{
   const sim=game.simulation,id='e90',sp=CAR_SPECS[id],model=models[id],g=game.settings.setup[id];
-  const faces=new Set();
   try{
-    for(let style=1;style<sim.rimStyles.length;style++){
+    for(let style=0;style<sim.rimStyles.length;style++){
       Object.assign(g,{rimStyle:style,rimStep:1,rimF:8.5,rimR:9});
       game.settings.upgrades[id].b=2;
       sim.applySpec(id);
       player.syncWheels(id);
       for(const [i,w] of model.wheels.entries()){
+        assert.equal(w.wheelKey.split('/').at(-2),sim.wheelFace(sp,style));
         const axle=sp.wheelFit.axles[i>>1],p=w.alloy.geometry.attributes.position;
         assert.equal(w.brake.parent,w.pivot);
         assert.equal(w.alloy.parent,w.spin);
@@ -240,10 +306,8 @@ test('all six alloy styles face outwards, with stationary brakes inside each bar
         }
         assert.ok(Number.isFinite(back)&&back-depth>.003,'brake behind spokes');
         mm(axle.innerRadius-outer,1000*axle.brakeGap,'radial clearance');
-        if(!i)faces.add(p.count);
       }
     }
-    assert.equal(faces.size,6);
   }finally{
     Object.assign(g,{rimStyle:0,rimStep:0,rimF:0,rimR:0});
     game.settings.upgrades[id].b=0;

@@ -37,7 +37,7 @@ const CAR_SHAPES={
     glassRoof:[0,2],
     wing:[-1.80,1.477,.59]
   },
-  // 原型参考：BMW E90 335i
+  // 原型参考：BMW E90 335i M-sport
   e90:{
     rimColor:0xc2c4c6,
     sill:.196,sideTaper:0,archLiners:true,
@@ -122,7 +122,7 @@ const CAR_SHAPES={
     sill:.138,bumperInset:.10,frontSill:.156,
     body:[[-1.977,.61,.648],[-1.53,.8375,.755],[1.52,.8375,.72],[1.978,.615,.489]],
     cockpit:[-.91,.60,.57],
-    windscreen:[.746,.62,.61,1.19,.515,.381],
+    windscreen:[.746,.62,.61,1.19,.515,.381],windscreenFrame:.035,
     cabin:[[.738,.635,-1.01,.45],[1.19,.507,-.83,.12,.507,1.10]]
   },
   // 首代三门 GR Yaris：前悬 830 mm、后悬 605 mm，锻造碳纤维车顶向尾门收低。

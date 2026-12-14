@@ -47,7 +47,7 @@ if(typeof PHYSICS_WORKER==='string'){
 function carFactoryColor(t,part){
   const hex=part==='paint'?CAR_SPECS[t].paintColor
     :part==='roof'?(CAR_SHAPES[t].roofColor??CAR_SPECS[t].accentColor??CAR_SPECS[t].paintColor)
-    :CAR_SHAPES[t].rimColor;
+    :game.simulation.rimDesigns[game.simulation.wheelFace(CAR_SPECS[t],settings.setup[t]?.rimStyle)].color??CAR_SHAPES[t].rimColor;
   return '#'+hex.toString(16).padStart(6,'0');
 }
 function carColorOf(t,part){const c=settings.carColor[t];return c&&c[part]?c[part]:carFactoryColor(t,part)}

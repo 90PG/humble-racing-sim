@@ -1,5 +1,5 @@
 import { lerp, clamp, damp, smooth } from '../math.mjs';
-import {factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, wheelFace} from './wheel-fitment.mjs';
+import {factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace} from './wheel-fitment.mjs';
 
 export function createPowertrain(context){
   // ---------- 车型规格与动力总成 ----------
@@ -7,7 +7,7 @@ export function createPowertrain(context){
   //   c6z06   Chevrolet Corvette C6 Z06（LS7 7.0L V8，505 hp/637 N·m，1421 kg，6MT，275/325 ZR18/ZR19）。
   //   f458italia / f458speciale：Ferrari 458 Italia / Speciale（F136 4.5L V8，7DCT）。
   //   a3rally Audi A3 Sportback 拉力版（《飞驰人生3》电影车）：EA888 2.0T 强化，375 PS/500 N·m、6 速序列式；车重按 R5 量级估。
-  //   e90     BMW E90 335i（N54B30 3.0T 双涡轮，225 kW/400 N·m，6AT ZF 6HP19）。
+  //   e90     BMW E90 335i M-sport（N54B30 3.0T 双涡轮，225 kW/400 N·m，6AT ZF 6HP19）。
   //   m3g80   BMW M3 Competition（G80，S58B30T0 3.0T 双涡轮，375 kW/510 PS/650 N·m，8AT，1730 kg）。
   //   taycan  Porsche Taycan（双电机四驱）；760 kW/1100 N·m/1960 kg 为通用化设定，不对应单一 Turbo/Turbo S/Turbo GT。
   //   broncoraptor Ford Bronco Raptor（3.0L EcoBoost V6 双涡轮，424 PS/596 N·m 原厂动力），质量/轮胎配方/极速为游戏越野化。
@@ -25,7 +25,7 @@ export function createPowertrain(context){
     f458italia:'法拉利 458 Italia（F136 4.5L V8，570 PS）',
     f458speciale:'法拉利 458 Speciale（605 PS / 1395 kg 赛道版）',
     a3rally:'奥迪 A3 Sportback 拉力版（《飞驰人生3》电影车，EA888 2.0T 强化 · R5 量级）',
-    e90:'宝马 335i（E90，18 英寸运动套装，N54B30 3.0T 双涡轮直六，306 PS）',
+    e90:'宝马 335i M-sport（E90，18 英寸星形十五辐，N54B30 3.0T 双涡轮直六，306 PS）',
     m3g80:'宝马 M3 Competition（G80，S58B30T0，510 PS / 1730 kg）',
     x6mf96:'宝马 X6 M Competition（F96 LCI，S68 4.4T V8，625 PS / 750 N·m）',
     taycan:'保时捷 Taycan（双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）',
@@ -128,10 +128,10 @@ export function createPowertrain(context){
     e90:{
       id:'e90',name:'六缸轿车 · 涡轮增压后驱',tag:'六缸轿车',cyl:6,drive:'rwd',
       paintColor:0x70828f,caliperColor:0xd8a63c,rideLift:.015,
-      // 原型：BMW E90 335i（N54B30 3.0L 双涡轮直六，225 kW/306 PS @5800，400 N·m @1300–5000，欧规整备 1610 kg / 自排约 1615 kg）。
+      // 原型：BMW E90 335i M-sport（N54B30 3.0L 双涡轮直六，225 kW/306 PS @5800，400 N·m @1300–5000，欧规整备 1610 kg / 自排约 1615 kg）。
       // 6 速自动（ZF 6HP19）为主配置，0–100 5.4–5.6 s，电子限速 250 km/h。
       wheelbase:2.76,bodyLength:4.520,mass:1615,brakeForce:29000,cgHeight:.48,wheelR:.318,maxSteer:.64,wdF:.52,bal:.04,tw:1.5065,axleTracks:[1.500,1.513],rollF:.56,
-      // 本车选用原厂 18 英寸运动套装，前 225/40 R18、后 255/35 R18。
+      // M-sport 选用 18 英寸 星形十五辐，前 8J 配 225/40 R18、后 8.5J 配 255/35 R18。
       // 335i 原厂为开式后桥差速器（DSC 用制动做电子限滑，不带机械 LSD）；diff 缺省 = 开式。
       // 若按 BMW Performance LSD 选装件，可填 {rear:{preload:40,lock:.2,coast:.12}}
       tyreW:[225,255],tyreProfile:[[40,18],[35,18]],
@@ -630,5 +630,5 @@ export function createPowertrain(context){
     return accel;
   }
 
-  return { CAR_PROTO, REF_MASS, CAR_SPECS, TYRE_COMPOUNDS, factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, wheelFace, engineTorque, drivenWheelRpm, totalGearRatio, stepPowertrain };
+  return { CAR_PROTO, REF_MASS, CAR_SPECS, TYRE_COMPOUNDS, factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace, engineTorque, drivenWheelRpm, totalGearRatio, stepPowertrain };
 }

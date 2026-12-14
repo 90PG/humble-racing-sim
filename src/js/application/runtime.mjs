@@ -27,7 +27,7 @@ export {nzRoadPaint} from '../world/road-network/nz-road-paint.mjs';
 export {nzHouseMaterial} from '../presentation/three-renderer/nz-house-material.mjs';
 export {nzGroundMaterial} from '../presentation/three-renderer/nz-ground.mjs';
 export {nzSignalMeshes} from '../presentation/three-renderer/nz-signals.mjs';
-export {installPauseIcons,resetIcon} from '../presentation/hud/pause-map.mjs';
+export {installPauseIcons,wheelIcon} from '../presentation/hud/pause-map.mjs';
 export {installReplay} from '../presentation/replay.mjs';
 export {createPrewarmer} from './prewarm.mjs';
 export {makeFpsMeter} from '../presentation/hud/fps.mjs';

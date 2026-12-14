@@ -73,6 +73,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       const value=s.setup[id]?.[key];
       if(!Number.isFinite(value))continue;
       if(['tire','wF','wR','rimStep','rimStyle'].includes(key)&&!Number.isInteger(value))continue;
+      if(key==='rimStyle'&&(value<min||value>max))continue;
       if((key==='rimF'||key==='rimR')&&!Number.isInteger(value*2))continue;
       setup[key]=clamp(value,min,max);
     }

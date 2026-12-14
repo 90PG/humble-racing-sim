@@ -1,17 +1,24 @@
-// Run beside a Playwright installation with Chrome. SITE overrides the local game URL.
+// Run beside Playwright. SITE overrides the game URL, CHROME points to a local Chrome binary.
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal','--enable-gpu']});
+const browser=await chromium.launch({
+  ...(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),
+  args:['--use-angle=metal','--enable-gpu']
+});
 const folder=process.argv[2]||'.map-cache/wheel-browser';
 mkdirSync(folder,{recursive:true});
 try{
-for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh']]){
+for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],[568,320,'en']]){
  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
  const errors=[];
  page.setDefaultTimeout(20000);
  page.on('pageerror',e=>{console.error('PAGE '+e.stack);errors.push(e.message)});
- page.on('console',m=>{if(/Garage|Wheel preview|TypeError|ReferenceError/.test(m.text()))console.error(m.text().slice(0,220))});
+ page.on('console',m=>{
+   if(/Garage portrait|Wheel preview|TypeError|ReferenceError|Shader Error/.test(m.text())){
+     console.error(m.text().slice(0,280));errors.push(m.text());
+   }
+ });
  const shot=async suffix=>page.screenshot({path:folder+'/garage-'+width+suffix+'.png'});
  try{
   await page.goto((process.env.SITE||'http://127.0.0.1:8147')+'/?stage=nz-wellington&imagery=0&lang='+lang+'&fast=1&traffic=off&drive=manual',{waitUntil:'domcontentloaded'});
@@ -34,31 +41,118 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh']]
        if(p%180<2||p%180>177||p<360||p>=178*180)edge++;
     }
     return {wheel:g.wheels.map(w=>[w.width,w.radius,w.rolling]),pixels,edge,
-     labels:[...el.querySelectorAll('select')].map(sel=>sel.selectedOptions[0].textContent),
+     labels:Object.fromEntries([...el.querySelectorAll('select')].map(sel=>[sel.dataset.wheel,sel.selectedOptions[0].textContent])),
+     rim:g.rim.color.getHexString(),preview:w.alt,
      stats:el.querySelector('.wheel-deltas').innerText,keys:[...new Set(g.wheels.map(w=>w.wheelKey))],
      config:[settings.setup.e90.rimStep,settings.setup.e90.rimStyle,settings.carColor.e90?.rim],overflow:el.scrollWidth-el.clientWidth};
   });
   await open();
   const initial=await state();
+  const star=lang==='zh'?'原厂 A':'Stock A';
+  assert.equal(initial.labels.rimStyle,star);
+  assert.ok(initial.preview.includes(star));
   assert.ok(initial.pixels>16000&&initial.edge===0&&initial.overflow<=1);
   await shot('-stock');
   const choose=(field,value)=>page.locator('[data-wheel="'+field+'"]').selectOption(String(value));
+  const styleId=name=>page.evaluate(name=>game.simulation.rimStyles.indexOf(name),name);
+  const cycle=async dir=>page.locator('[data-wheel-cycle="'+dir+'"]').click();
+  const groups=await page.locator('#wheel-style optgroup').evaluateAll(groups=>groups.map(g=>g.label));
+  assert.deepEqual(groups,lang==='zh'?['原厂','德国B','日本R','日本E','意大利O','日本W','日本A','日本RW','通用款']:
+    ['Stock','Germany B','Japan R','Japan E','Italy O','Japan W','Japan A','Japan RW','Classic']);
+  assert.deepEqual(await page.locator('#wheel-style optgroup').first().locator('option').allTextContents(),
+    ['A','B','C','D'].map(letter=>groups[0]+' '+letter));
+  for(const letter of ['B','C','D']){
+    await cycle('next');
+    const picked=await state();
+    assert.ok(picked.keys.every(key=>key.includes('/oem-e90-'+letter+'/')));
+    assert.equal(picked.labels.rimStyle,groups[0]+' '+letter);
+  }
+  const changeCar=async id=>{
+    await page.locator('#car-back').click();
+    await page.locator('[data-garage="'+id+'"]').click();
+    await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]')?.naturalWidth>0);
+  };
   if(width>1000){
+    const wheel=page.locator('[data-view="wheel"]');
+    await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]').alt.endsWith(' D'));
+    const e90D=await wheel.getAttribute('src');
+    await changeCar('ek9');
+    assert.equal(await page.locator('#wheel-style').inputValue(),'0');
+    const renders=new Set([await wheel.getAttribute('src')]);
+    for(const letter of ['B','C','D']){
+      const before=await wheel.getAttribute('src');
+      await cycle('next');
+      await page.waitForFunction(src=>document.querySelector('[data-view="wheel"]').src!==src,before);
+      assert.equal(await page.locator('#wheel-style option:checked').textContent(),groups[0]+' '+letter);
+      const keys=await page.evaluate(()=>game.car.models.ek9.wheels.map(w=>w.wheelKey));
+      assert.ok(keys.every(k=>k.includes('/oem-ek9-'+letter+'/')));
+      renders.add(await wheel.getAttribute('src'));
+    }
+    assert.equal(renders.size,4);
+    assert.ok(!renders.has(e90D));
+    await changeCar('e90');
+    assert.equal(await wheel.getAttribute('src'),e90D);
+    assert.equal((await state()).labels.rimStyle,groups[0]+' D');
+  }
+  await cycle('next');
+  const name=lang==='zh'?'德国B · 深唇网辐':'Germany B · Deep mesh';
+  await page.waitForFunction(label=>document.querySelector('[data-view="wheel"]').alt.includes(label),name);
+  const mesh=await state();
+  assert.equal(mesh.labels.rimStyle,name);
+  assert.equal(mesh.config[1],await styleId('deepMesh'));
+  assert.equal(mesh.rim,'d1ab66');
+  assert.deepEqual(mesh.wheel,initial.wheel);
+  assert.equal(mesh.overflow,0);
+  await page.locator('[data-wheel-zoom]').click();
+  assert.ok(await page.locator('[data-view="side"]').isHidden());
+  await shot('-mesh');
+  for(let i=0;i<4;i++)await cycle('previous');
+  assert.equal((await state()).rim,initial.rim);
+  await cycle('previous');
+  assert.equal((await state()).config[1],6);
+  await cycle('next');
+  assert.equal((await state()).config[1],0);
+  await page.locator('[data-wheel-zoom]').click();
+  assert.ok(await page.locator('[data-view="side"]').isVisible());
+  if(width>1000){
+    const brake=dir=>page.locator('[data-dupg="b"] [data-ddir="'+dir+'"]');
+    const brakeLevel=()=>page.evaluate(()=>settings.upgrades.e90.b);
     await choose('rimStep',-1);
     assert.ok(await page.locator('[data-dpack="track"]').isDisabled());
-    await page.locator('[data-dupg="b"] [data-ddir="1"]').click();
-    assert.ok(await page.locator('[data-dupg="b"] [data-ddir="1"]').isDisabled());
+    await brake(1).click();
+    assert.ok(await brake(1).isDisabled());
+    assert.equal(await brakeLevel(),1);
     await choose('rimStep',0);
-    await page.locator('[data-dupg="b"] [data-ddir="1"]').click();
+    await brake(1).click();
+    assert.equal(await brakeLevel(),2);
     assert.equal(await page.locator('[data-wheel="rimStep"] option[value="-1"]').count(),0);
-    await page.locator('[data-dupg="b"] [data-ddir="-1"]').click();
-    await page.locator('[data-dupg="b"] [data-ddir="-1"]').click();
+    await choose('rimStyle',await styleId('deepMesh'));
+    await page.locator('[data-wheel-reset]').click();
+    assert.equal(await brakeLevel(),2);
+    assert.ok((await state()).keys.every(k=>k.endsWith('/oem-e90-A/1')));
+    await brake(-1).click();
+    await brake(-1).click();
+    assert.equal(await brakeLevel(),0);
     await page.locator('#car-detail').evaluate(el=>el.closest('.car-scroll').scrollTop=0);
-    for(const i of [1,2,3,4,5,6]){
+    await page.locator('[data-dpart-tab="rim"]').click();
+    // The brake warning shifts the button under the pointer. Release must still stop auto-repeat.
+    await page.waitForTimeout(750);
+    assert.equal(await brakeLevel(),0);
+    const count=await page.locator('#wheel-style option').count();
+    const renders=new Set();
+    for(let i=1;i<count;i++){
+      const before=await page.locator('[data-view="wheel"]').getAttribute('src');
       await choose('rimStyle',i);
-      const name=await page.evaluate(i=>game.simulation.rimStyles[i],i);
-      assert.ok((await state()).keys.every(k=>k.includes('/'+name+'/')));
+      await page.waitForFunction(previous=>document.querySelector('[data-view="wheel"]').src!==previous,before);
+      renders.add(await page.locator('[data-view="wheel"]').getAttribute('src'));
+      const name=await page.evaluate(i=>game.simulation.wheelFace(CAR_SPECS.e90,i),i);
+      const picked=await state();
+      assert.ok(picked.keys.every(k=>k.includes('/'+name+'/')));
+      const swatches=await page.locator('[data-dpick="rim"]').evaluateAll(inputs=>inputs.map(el=>el.value));
+      assert.deepEqual(swatches,['#'+picked.rim,'#'+picked.rim]);
+      assert.equal(picked.overflow,0);
     }
+    assert.equal(renders.size,count-1);
   }
   await choose('rimStep',1);
   await choose('rimF',8.5);
@@ -66,27 +160,39 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh']]
   await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]').alt.includes('255/30'));
   await page.locator('[data-view-axle="0"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]').alt.includes('225/35'));
-  await page.locator('[data-wheel="rimStyle"]').selectOption('4');
+  await choose('rimStyle',await styleId('twinSix'));
   await page.locator('.wheel-paint [data-dpaint="#e8b32a"]').click();
+  const broadSix=await styleId('broadSix');
+  await choose('rimStyle',broadSix);
   await page.waitForTimeout(450);
   await page.locator('#car-detail').evaluate(el=>el.closest('.car-scroll').scrollTop=0);
   const after=await state();
   assert.equal(after.overflow,0);
-  assert.deepEqual(after.config,[1,4,'#e8b32a']);
-  assert.match(after.keys[0],/R19.*split/);assert.notEqual(after.wheel[0][1],initial.wheel[0][1]);
+  assert.deepEqual(after.config,[1,broadSix,'#e8b32a']);
+  assert.equal(after.rim,'e8b32a');
+  assert.match(after.keys[0],/R19.*broadSix/);assert.notEqual(after.wheel[0][1],initial.wheel[0][1]);
   await shot('-tuned');
   await page.reload({waitUntil:'domcontentloaded'});
   await open();
   assert.deepEqual((await state()).config,after.config);
   assert.deepEqual((await state()).keys,after.keys);
-  assert.deepEqual(after.labels.slice(2,4),['8.5J','9J']);
+  if(width>1000){
+    await changeCar('ek9');
+    assert.equal(await page.locator('#wheel-style option:checked').textContent(),groups[0]+' D');
+    await changeCar('e90');
+    assert.deepEqual((await state()).keys,after.keys);
+  }
+  assert.deepEqual([after.labels.rimF,after.labels.rimR],['8.5J','9J']);
+  assert.equal((await state()).labels.rimStyle,lang==='zh'?'日本R · 宽六辐':'Japan R · Broad six');
   await page.locator('[data-wheel-reset]').click();
   await page.waitForTimeout(250);
   assert.ok(await page.locator('#quick-car').isVisible());
   const stock=await state();
   assert.deepEqual(stock.config,initial.config);assert.deepEqual(stock.wheel,initial.wheel);
+  assert.equal(stock.rim,initial.rim);
+  assert.deepEqual(stock.keys,initial.keys);
   await choose('rimStep',1);
-  await choose('rimStyle',4);
+  await choose('rimStyle',broadSix);
   await page.locator('.wheel-paint [data-dpaint="#e8b32a"]').click();
   await page.locator('[data-deploy]').click();
   await page.waitForFunction(()=>game.race.state==='racing'&&game.car.type==='e90',null,{timeout:65000});
@@ -106,9 +212,9 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh']]
   for(const [i,[angle,radius,k]] of end.wheels.entries()){
     assert.ok(angle>start.wheels[i][0]);
     assert.equal(radius,after.wheel[i][1]);
-    assert.match(k,/R19.*split/);
+    assert.match(k,/R19.*broadSix/);
   }
-  assert.equal(errors.length,0);
+  assert.deepEqual(errors,[]);
   console.log('PASS',width);
  }catch(e){await shot('-issue');console.error(e.stack);process.exitCode=1}
  finally{await page.close()}

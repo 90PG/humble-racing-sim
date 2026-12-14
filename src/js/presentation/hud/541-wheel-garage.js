@@ -75,10 +75,39 @@ function updateWheelPreview(type){
       strip.querySelector('[data-view="side"]').src=garagePhoto(type,'side');
       const detail=strip.querySelector('[data-view="wheel"]');
       detail.src=garagePhoto(type,'wheel');
-      detail.alt=t(previewAxle?'wheel.viewRear':'wheel.viewFront')+' · '+CAR_SPECS[type].wheelFit.axles[previewAxle].size;
+      detail.alt=[t(previewAxle?'wheel.viewRear':'wheel.viewFront'),CAR_SPECS[type].wheelFit.axles[previewAxle].size,
+        $('wheel-style').selectedOptions[0].textContent].join(' · ');
       strip.classList.remove('hidden');
     }catch(e){strip.classList.add('hidden');console.warn('Wheel preview',e)}
   });
+}
+
+function wheelZoom(zoomed){
+  const strip=$('wheel-preview'),button=strip.querySelector('[data-wheel-zoom]');
+  strip.classList.toggle('zoomed',zoomed);
+  const action=zoomed?'zoomOut':'zoomIn';
+  button.setAttribute('aria-label',button.title=t('wheel.'+action));
+  button.querySelector('span').replaceChildren(RallyRuntime.wheelIcon(action));
+}
+
+function wheelStylePicker(sp,selected){
+  const {rimStyles,rimDesigns,wheelFace}=game.simulation;
+  const option=(i,label)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+label+'</option>';
+  const stock=[],classic=[],groups=new Map([[t('wheel.factory'),stock]]);
+  for(let i=0;i<rimStyles.length;i++){
+    const id=wheelFace(sp,i),{brand,letter}=rimDesigns[id];
+    if(letter){stock.push(option(i,t('wheel.factory')+' '+letter));continue}
+    if(!brand){classic.push(option(i,t('wheel.'+id)));continue}
+    const label=t('wheel.brand.'+brand);
+    if(!groups.has(label))groups.set(label,[]);
+    groups.get(label).push(option(i,label+' · '+t('wheel.'+id)));
+  }
+  groups.set(t('wheel.classic'),classic);
+  const choices=[...groups].map(([label,items])=>'<optgroup label="'+label+'">'+items.join('')+'</optgroup>').join('');
+  const arrow=name=>'<button type="button" data-wheel-cycle="'+name+'" aria-label="'+t('wheel.'+name)+'" title="'+t('wheel.'+name)+'"></button>';
+  return '<div class="wheel-style-picker">'+arrow('previous')+
+    '<select id="wheel-style" data-wheel="rimStyle" aria-label="'+t('wheel.face')+'">'+choices+'</select>'+
+    arrow('next')+'</div>';
 }
 
 function wheelControls(type){
@@ -93,8 +122,6 @@ function wheelControls(type){
   const diameters=steps.map(step=>[step,pair(sets[0].axles.map(a=>(a.inches+step)+'″'))]);
   const tyres=sets.flatMap((set,i)=>set.rimStep===setup.rimStep?[[i,pair(set.axles.map(a=>a.size))]]:[]);
   const current=sets.findIndex(s=>s.rimStep===setup.rimStep&&s.wF===setup.wF&&s.wR===setup.wR);
-  const stockStyle=sim.wheelFace(sp,0);
-  const faces=sim.rimStyles.map((name,i)=>[i,t('wheel.'+name)+(i?'':' · '+t('wheel.'+stockStyle))]);
   const rim=(a,i)=>select(i?'rimR':'rimF',i?'wheel.rearRim':'wheel.frontRim',a.choices.map(j=>[j,j+'J']),a.j);
   const stats=axles.map((a,i)=>{
     const delta=100*(a.ratio-1);
@@ -104,6 +131,7 @@ function wheelControls(type){
   return `<div class="wheel-title"><h3>${t('wheel.title')}</h3>
     <div>${[0,1].map(i=>`<button type="button" data-view-axle="${i}" aria-pressed="${i===previewAxle}">${t(i?'wheel.viewRear':'wheel.viewFront')}</button>`).join('')}</div>
     <button type="button" data-wheel-reset aria-label="${t('wheel.reset')}" title="${t('wheel.reset')}" ${reset?'disabled':''}></button></div>
+    ${wheelStylePicker(sp,setup.rimStyle)}
     <div class="wheel-grid">
       ${select('rimStep','wheel.diameter',diameters,setup.rimStep)}
       ${select('tyres','wheel.tyres',tyres,current)}
@@ -111,10 +139,7 @@ function wheelControls(type){
     </div>
     <div class="wheel-deltas" aria-live="polite">${stats}</div>
     <p class="wheel-warning" role="status" hidden></p>
-    <div class="wheel-grid wheel-look">
-      ${select('rimStyle','wheel.face',faces,setup.rimStyle||0)}
-      <div><span>${t('wheel.colour')}</span><div class="paint-swatches wheel-paint" data-dpart="rim"></div></div>
-    </div>`;
+    <div class="wheel-look"><span>${t('wheel.colour')}</span><div class="paint-swatches wheel-paint" data-dpart="rim"></div></div>`;
 }
 function syncBrakeCompatibility(type){
   const sim=game.simulation,sp=CAR_SPECS[type];
@@ -141,19 +166,19 @@ function syncWheelPanel(type,focus){
   const box=$('wheel-controls');
   if(focus==='rimF'||focus==='rimR')previewAxle=Number(focus==='rimR');
   box.innerHTML=wheelControls(type);
-  box.querySelector('[data-wheel-reset]').append(RallyRuntime.resetIcon());
+  box.querySelector('[data-wheel-reset]').append(RallyRuntime.wheelIcon('reset'));
+  for(const b of box.querySelectorAll('[data-wheel-cycle]'))b.append(RallyRuntime.wheelIcon(b.dataset.wheelCycle));
   syncBrakeCompatibility(type);
   paintSwatches(type,box.querySelector('.wheel-paint'),'rim');
   syncPaintSwatches(type);
-  if(focus)box.querySelector('[data-wheel="'+focus+'"]')?.focus({preventScroll:true});
+  if(focus)box.querySelector('[data-wheel="'+focus+'"],[data-wheel-cycle="'+focus+'"]')?.focus({preventScroll:true});
   updateWheelPreview(type);
 }
-function changeWheelControl(type,field,value){
+function changeWheelControl(type,field,value,focus=field){
   const sim=game.simulation,sp=CAR_SPECS[type],setup=setupOf(type);
   if(field==='rimStyle'){
     if(!sim.rimStyles[value])return;
     setup.rimStyle=value;
-    for(const car of [game.car,game.ghost])car?.syncWheels?.(type);
     saveSettings();
   }else if(field==='rimF'||field==='rimR'){
     if(!sp.wheelFit.axles[field==='rimF'?0:1].choices.includes(value))return;
@@ -163,16 +188,21 @@ function changeWheelControl(type,field,value){
     setup.rimStyle=0;
     clearCarColor(type,'rim');
     if(!sp.wheelFit.stock)selectWheelSet(type,sim.wheelSets(sp)[0]);
-    else{
-      for(const car of [game.car,game.ghost])car?.syncWheels?.(type);
-      saveSettings();
-    }
+    else saveSettings();
   }else{
     const set=field==='rimStep'?sim.wheelChange(sp,setup,'rimStep',value):sim.wheelSets(sp)[value];
     if(!set)return;
     selectWheelSet(type,set);
   }
-  syncWheelPanel(type,field);
+  if(field==='rimStyle'||field==='reset'){
+    for(const car of [game.car,game.ghost])car?.syncWheels?.(type);
+    if(carPaintPart==='rim')renderPaintPalette(type);
+  }
+  syncWheelPanel(type,focus);
+  if(field==='rimStyle'){
+    refreshGaragePortraits(type);
+    return;
+  }
   $('car-detail').querySelector('dl').innerHTML=carDetailParamsHTML(type);
   refreshGaragePortraits(type);
 }

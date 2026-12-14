@@ -70,7 +70,11 @@ function makeCar(initialType,lite=false){
     else buildSimpleCarShell(shell,shape,spec,paint,trim);
     if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass);
     else buildCarCabin(shell,shape,roof,glass);
-    const rim=matte(shape.rimColor);rim.roughness=.38;rim.metalness=.59;
+    const rim=matte(shape.rimColor);rim.roughness=.38;rim.metalness=.59;rim.vertexColors=true;
+    rim.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
+        'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
+    };
     buildCarDetails(shell,type,shape,paint,trim,head,tail);
     const wheels=buildCarWheels(wheelsGroup,spec,tire,rim);
     // 镜头在挡风玻璃前方，按车头高度和长度保持相近的引擎盖取景。
@@ -109,6 +113,7 @@ function makeCar(initialType,lite=false){
       if(!model)return;
       const before=model.wheels.map(w=>w.rolling);
       fitCarWheels(model,CAR_SPECS[type],settings.setup[type]?.rimStyle);
+      model.rim.color.set(this.rivalPaint?.rim||carColorOf(type,'rim'));
       if(type!==this.type)return;
       for(const [i,w] of model.wheels.entries()){
         const factor=before[i]/w.rolling;
