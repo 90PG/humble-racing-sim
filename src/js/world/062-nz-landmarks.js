@@ -297,8 +297,111 @@ function nzBuildKiwiBird(mark,add,box){ // 奥托罗杭阿巨几维鸟（SH3 旁
   for(const s of [-1,1]){add(new T.CylinderGeometry(.3,.34,2.2,8),dark,.3*s,1.1,0);add(new T.BoxGeometry(1.2,.24,.8),dark,.3*s+.3,.12,0)}
 }
 
+// Cross sections run downstream towards local -Z. The upper channel narrows
+// before the lip, then fans out into the aerated plunge pool.
+function nzBuildHukaFalls(mark,add,box){
+  const sections=[[26,11,10],[16,10.8,8],[8,10.5,7],[3,10,7.5],[0,9.4,8],
+    [-2,8.3,8.4],[-4,6,9],[-6,2,9.6],[-7,1,11],[-11,.9,13],[-18,.65,15],[-25,.45,13]];
+  const pos=[],colors=[],color=new T.Color();
+  function strip(left,right,tint,offset){
+    function vertex(i,u,c){
+      const [z,y,w]=sections[i];
+      pos.push(w*u,y+offset+.24*Math.sin(u*19+i*1.7),z);
+      colors.push(...color.set(c).toArray());
+    }
+    for(let i=0;i<sections.length-1;i++){
+      const c=tint(i);
+      if(!c)continue;
+      vertex(i,left,c);vertex(i,right,c);vertex(i+1,left,c);
+      vertex(i,right,c);vertex(i+1,right,c);vertex(i+1,left,c);
+    }
+  }
+  for(let j=0;j<28;j++){
+    const u=j/14-1;
+    strip(u,u+1/14,i=>[0x107c88,0x11a7ad,0x3ec4c5,0x84dbdb,0xc6f4ee,0xf3ffff][
+      Math.min(5,Math.floor((i>=4&&i<=8?2:0)+1.5+1.4*Math.sin(j*17+i*.8)))],0);
+    strip(u,u+.012+(j%4)*.006,i=>i>1&&i<10&&(j*5+i)%7<4?0xeaffff:0,.16);
+  }
+  const water=new T.BufferGeometry();
+  water.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  water.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  water.computeVertexNormals();
+  add(water,0xffffff);
+  box(0,3.7,14,15,11,24,0x575b53);
+  box(0,2,0,14,9,5,0x4e5653);
+  box(0,.5,-3.5,16,5,4,0x525e5a);
+  for(const side of [-1,1]){
+    for(const [i,[z,y,w]] of sections.entries()){
+      const top=y+2.4+1.4*Math.sin(i*7+side);
+      const x=side*(w+3.2);
+      add(new T.DodecahedronGeometry(1).scale(5,top*.65,6).rotateY(i),i%2?0x726f63:0x545958,x,top*.35,z);
+      add(new T.IcosahedronGeometry(1).scale(4.2,1.6,4.6),i%2?0x51643c:0x395435,x+side,top-.45,z);
+    }
+  }
+  for(let j=0;j<40;j++){
+    const a=j*2.4,r=2+j%9;
+    add(new T.IcosahedronGeometry(1).scale(1.5,.45+.25*(j%4),1.9),
+      j%3?0xf4ffff:0xb8ebea,r*Math.cos(a),1.15+.35*Math.sin(j),-9+r*.48*Math.sin(a));
+  }
+  // Timber viewing bridge with paired guard rails.
+  box(0,14,15,25,.55,2.8,0x865a39);
+  for(const z of [13.7,16.3]){
+    for(const x of [-10,10])box(x,10.6,z,.65,6,.65,0x554738);
+    for(let x=-12;x<=12;x+=2)box(x,14.8,z,.14,1.35,.14,0x523b2b);
+    for(const y of [14.55,15.4])box(0,y,z,25,.12,.13,0xb68b5c);
+    box(0,13.55,z,25,.45,.22,0x403c34);
+  }
+}
+
+function nzBuildGoodShepherd(mark,add,box){
+  const stone=0x938879,slate=0x485054,trim=0xe2d8bb,glass=0x294045;
+  box(0,1.25,0,6,4.5,10,stone);
+  // Triangular gable and slate pitches share the ridge.
+  const gable=new T.Shape();
+  gable.moveTo(-3,0);gable.lineTo(3,0);gable.lineTo(0,3);gable.closePath();
+  add(new T.ExtrudeGeometry(gable,{depth:10,bevelEnabled:false}),stone,0,3.5,-5);
+  for(const side of [-1,1]){
+    add(new T.BoxGeometry(4.65,.19,10.6).rotateZ(-side*Math.PI/4),slate,side*1.58,5.42,0);
+    for(const z of [-3.5,-1.2,1.2,3.5]){
+      box(side*3.04,2.05,z,.12,1.95,.95,trim);
+      box(side*3.12,2.05,z,.08,1.72,.72,glass);
+      box(side*3.18,2.05,z,.06,1.74,.065,trim);
+      box(side*3.18,2.2,z,.06,.07,.8,trim);
+    }
+    for(const z of [-4.9,0,4.9])box(side*3.1,1.3,z,.5,3.3,.54,0x7d766a);
+    for(let i=0;i<6;i++)box(side*2.75,i*.55+.27,5.04,.52,.48,.16,i%2?trim:0xb0a795);
+    box(side*.64,7.18,4.9,.34,2.5,.64,stone);
+  }
+  box(0,8.42,4.9,1.84,.24,.89,slate);
+  add(new T.CylinderGeometry(.23,.43,.62,10),0x9e793e,0,7.7,4.9);
+  box(0,9,4.9,.13,1.24,.13,0x39342e);box(0,9.19,4.9,.78,.13,.13,0x39342e);
+  box(0,1.22,5.08,1.86,2.64,.24,trim);box(0,1.13,5.24,1.57,2.33,.16,0x67442d);
+  for(const y of [.56,1.86])box(0,y,5.34,1.5,.09,.08,slate);
+  box(0,2,-5.1,4,2.45,.2,trim);box(0,2,-5.22,3.7,2.2,.1,glass);
+  box(0,.04,5.65,2.7,.28,1.14,stone);
+}
+
+function nzBuildMoeraki(mark,add){
+  // Embed the spheres in a low shingle bar. Dark mineral veins follow the surface.
+  add(new T.IcosahedronGeometry(1,1).scale(17,.72,6),0xc4ab84,0,.04,0);
+  for(const [i,[x,z,r]] of [[-12,0,1],[-9,1,1.42],[-6,-2,.87],[-3,1,1.24],
+    [0,.2,1.55],[3.6,-1,1.36],[6,2,.74],[8,0,1.18],[11,1,.86],[13,-1,.65]].entries()){
+    const y=.58+r*.48;
+    add(new T.IcosahedronGeometry(r,2).rotateY(i),[0x807369,0xa39179,0x696460][i%3],x,y,z);
+    for(let k=0;k<3;k++){
+      const points=[];
+      for(let j=0;j<=9;j++){
+        const a=j*.24-.48,b=i+k*2.094+.065*Math.sin(j*13+i);
+        points.push(new T.Vector3(Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)).multiplyScalar(r*.993));
+      }
+      add(new T.TubeGeometry(new T.CatmullRomCurve3(points),10,.022*r,3,false),0x463e35,x,y,z);
+    }
+  }
+}
+
 // —— 分派表：nzNormName(名字) → 构建器（包 POI 同名自动替代通用盒塔）——
 const NZ_MODEL_BUILDERS={
+  hukafalls:nzBuildHukaFalls,churchofthegoodshepherd:nzBuildGoodShepherd,moerakiboulders:nzBuildMoeraki,
   'skytower':nzBuildSkyTower,
   'aucklandwarmemorialmuseum':nzBuildAucklandMuseum,'aucklandmuseum':nzBuildAucklandMuseum,
   'aucklandtownhall':null, // 占位：无模型时落回通用盒塔
@@ -332,6 +435,10 @@ function nzLandmarkModel(mark,add0,box0){
 // 命中 NZ_MODEL_BUILDERS 的包 POI 则直接替代其模型。坐标 = tools/find-nz-landmarks.py 实测
 // （OSM 轮廓/节点 → aeqd nation 帧），yaw = −长轴方位角（dims 输出）。
 const NZ_EXTRA_LANDMARKS=[
+  // Scenic sites use separate drivable waypoints from the regional road packs.
+  {n:'胡卡瀑布',model:'hukafalls',x:286065,z:-312112,driveX:285990,driveZ:-312140,rx:22,rz:32,h:16,kind:'attraction',yaw:-23},
+  {n:'好牧羊人教堂',model:'churchofthegoodshepherd',x:-185605,z:281200,driveX:-185604,driveZ:281235,rx:6,rz:7,h:10,kind:'cathedral',yaw:-15},
+  {n:'摩拉基大圆石',model:'moerakiboulders',x:-154485,z:429864,driveX:-154469,driveZ:430558,rx:17,rz:14,h:3,kind:'attraction',yaw:-48},
   {n:'天空塔',model:'skytower',x:174967,z:-515914,rx:14,rz:14,h:328,kind:'tower'},
   {n:'奥克兰海港大桥',streamBridge:true,x:173621,z:-518047,rx:820,rz:40,h:64,kind:'attraction',span:244},
   {n:'奥克兰战争纪念博物馆',model:'aucklandwarmemorialmuseum',x:176335,z:-514484,rx:64,rz:44,h:42,kind:'attraction',yaw:-179.1},

@@ -156,6 +156,29 @@ test('navSearchPlaces matches NZ motorways via NZ_SH_REFS',()=>{
   assert.equal(hits[0].index,0);
 });
 
+test('NZ scenic landmarks have searchable road approaches and bounded meshes',()=>{
+  const ctx=loadNavSandbox({AbortController});
+  vm.runInContext(read('src/vendor/three.js')+'\nconst T=window.THREE;\n'+
+    read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-nz-landmarks.js')+
+    '\nROAM.pois=NZ_EXTRA_LANDMARKS',ctx);
+  ctx.game.track={roam:true,cityMap:true,roads:[],samples:[]};
+  for(const [name,query] of [['胡卡瀑布','huka fall'],['好牧羊人教堂','Tekapo Church'],['摩拉基大圆石','Moeraki Boulders']]){
+    const poi=ctx.ROAM.pois.find(p=>p.n===name);
+    for(const q of [query,name]){
+      const [hit]=ctx.navSearchPlaces(q);
+      assert.equal(ctx.ROAM.pois[hit.poiIndex],poi);
+      assert.deepEqual([hit.x,hit.z],[poi.driveX,poi.driveZ]);
+    }
+    const parts=[];
+    ctx.nzLandmarkModel(poi,(geo,color,x,y,z)=>parts.push([geo,color,ctx.xform(x,y,z)]));
+    const mesh=ctx.mergeGeo(parts);
+    assert(mesh.attributes.position.count>300&&mesh.attributes.position.count<18000);
+    for(const attr of Object.values(mesh.attributes))assert(attr.array.every(Number.isFinite));
+    mesh.computeBoundingBox();
+    assert(Math.abs(mesh.boundingBox.max.y-poi.h)<2);
+  }
+});
+
 test('navSetTarget forwards targetRegion to NW.navEnsure for unloaded regions',()=>{
   let ensured=null;
   const B=loadNavSandbox({

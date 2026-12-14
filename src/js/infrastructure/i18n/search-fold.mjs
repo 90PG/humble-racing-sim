@@ -65,6 +65,9 @@ export const SEARCH_CHAR_FOLD={
 
 // 常见地名搜索别名（仅用于搜索匹配，不改界面展示原文；涵盖新西兰主要大区/城市中英简称）
 export const SEARCH_ALIASES={
+  'Huka Falls':['Huka Fall','Huka','Taupo Huka Falls','胡卡大瀑布','陶波瀑布'],
+  'Church of the Good Shepherd':['Tekapo Church','Good Shepherd Church','蒂卡波教堂','牧羊人教堂'],
+  'Moeraki Boulders':['Koekohe Beach','摩拉基圆石','摩拉基大石头'],
   'Auckland':['奥克兰','AKL'],
   'Wellington':['惠灵顿','WLG'],
   'Greater Wellington':['惠灵顿大区','惠灵顿','WLG'],
