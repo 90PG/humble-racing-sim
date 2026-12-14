@@ -3,6 +3,7 @@
 import argparse
 from contextlib import ExitStack, closing
 import fcntl
+import gzip
 import json
 import math
 from pathlib import Path
@@ -16,13 +17,13 @@ import shapely
 from shapely import Point, Polygon, box, from_wkb, union_all
 from pyproj.enums import TransformDirection
 
-from nz_linz import Cache, Catalog, MIB, registry
+from nz_linz import Cache, Catalog, MIB, atomic, registry
 from nz_markings import clear_corridors, detect
 from nz_roads import (HALO, ORIGIN, TILE, TO_NZTM, cell, extent, road_index, json_bytes, nearby_roads, nearby_buildings,
-                      width_candidates)
+                      width_candidates, width_exclusion)
 from nz_road_widths import TO_GAME, measure
 from nz_survey_store import TileStore, checksum
-from nz_samples import WindowRaster, Samples
+from nz_samples import WindowRaster, Samples, prioritise_imagery
 from nz_houses import survey
 from nz_frontage import sidewalks
 from nz_cache import RasterCache, workspace, prune_pbf
@@ -30,8 +31,10 @@ from nz_gardens import street_trees, ground_cover
 from nz_rail import bridge_profiles, ensure_tracks
 from nz_streets import ensure_streets, ALGORITHM as STREET_ALGORITHM
 from nz_release import release
+from nz_base import ensure_base
+from nz_coverage import road_inventory,expand_inventory,terrain_at
 
-VERSION = "1.3"
+VERSION = "1.4"
 # Include the actual measurement code in the cache key in both source and frozen builds.
 MEASUREMENT = ("nz_road_widths.py","nz_roads.py","nz_markings.py","nz_linz.py","nz_samples.py",
                "nz_frontage.py","nz_houses.py","nz_gardens.py","nz_rail.py","nz_map.py")
@@ -41,7 +44,7 @@ def algorithm():
         data=Path(__file__).with_name(filename).read_bytes()
         # Help text, cache size and UI changes alone don't invalidate cities.
         if filename=="nz_map.py":
-            data=data[data.index(b"\ndef plan_tile("):data.index(b"\ndef convert_tiles(")]
+            data=data[data.index(b"\ndef plan_tile("):data.index(b"\ndef installed_tiles(")]
         chunks.append(data)
     return checksum(b"\0".join(chunks))
 
@@ -181,28 +184,32 @@ def convert(cache,key,ways,road_hash,roi,assets,geometry,buildings,land):
     with ExitStack() as stack:
         ortho,dem,dsm=([WindowRaster(cache.open(a,stack,roi),roi,3 if k=="rgb" else 1)
                         for a in assets[k]] for k in ("rgb","dem","dsm"))
-        # DEMs and DSMs from different flight years must never be subtracted.
-        # Catalog returns co-registered pairs first. Keep single DEM pixels
-        # for ground-only fallback after exhausting all paired observations.
+        prioritise_imagery(ortho)
+        # Ground-only observations can be newer than the newest complete pair.
+        # Match by flight and sheet before intersecting pixel masks.
         from copy import copy
-        ground=[]
-        for surface,bare in zip(dsm,dem,strict=False):
+        by_key={a.key:r for a,r in zip(assets["dem"],dem,strict=True)}
+        paired=[]
+        for asset,surface in zip(assets["dsm"],dsm,strict=True):
+            bare=copy(by_key[asset.key.replace("/dsm_1m/","/dem_1m/")])
             if surface.transform!=bare.transform or surface.valid.shape!=bare.valid.shape:
                 raise ValueError("配对 DEM 和 DSM 的像格不一致")
-            ground.append(copy(bare))
             surface.valid=bare.valid=np.minimum(surface.valid,bare.valid)
-        paired=dem[:len(dsm)]
-        ground=paired+ground+dem[len(dsm):]
+            paired.append(bare)
         widths,counts,marks,stats,clear={},{},[],{},[]
+        audit={}
         if ortho and dem and dsm:
-            widths,counts=measure(*geometry,extent(key),ortho,paired,dsm)
+            widths,counts=measure(*geometry,extent(key),ortho,paired,dsm,ways,audit)
             marks,stats=detect(ways,extent(key),ortho,paired,dsm)
             clear=clear_corridors(ways,extent(key),ortho,paired,dsm)
             stats["clear_stretches"]=len(clear)
         houses,other,hstats,trees,bridges=[],[],{},[],{}
         cover,cover_stats=[],{}
         if buildings or any(w.tags.get("railway") for w in ways):
-            samples=Samples(extent(key),ortho,ground,dsm)
+            samples=Samples(extent(key),ortho,paired+dem,dsm)
+            if len(dem)>len(paired):
+                from nz_samples import Grid
+                samples.terrain=Grid(dem,samples.bounds,1,1)
             bridges=bridge_profiles(key,ways,samples)
         if buildings:
             houses,other,hstats=survey(key,buildings,land,ways,samples,widths)
@@ -213,14 +220,74 @@ def convert(cache,key,ways,road_hash,roi,assets,geometry,buildings,land):
                 sources=[[a.url,a.checksum] for layer in assets.values() for a in layer],
                 credits=sorted({(a.title,a.credit) for layer in assets.values() for a in layer}),
                 stats=dict(widths=counts,paint=stats,houses=hstats,cover=cover_stats),widths=widths,paint=marks,
+                widthChecks=audit,
                 cover=cover,
                 trees=trees,houses=houses,other=other,clear=clear,railBridges=bridges,
                 walks=sidewalks(ways,extent(key),buildings) if buildings else [])
 
 
+def installed_tiles(folder):
+    keys=set()
+    for file in sorted(folder.glob("nz-survey-*.gz")):
+        data=json.loads(gzip.decompress(file.read_bytes()))
+        if data.get("format")!="NZRS1" or not data.get("tiles"):
+            raise ValueError(f"无法确定已安装范围 {file}")
+        keys.update(map(tuple,data["tiles"]))
+    if not keys:
+        raise ValueError(f"没有安装测绘图块 {folder}")
+    return sorted(keys,key=lambda p:(-p[1],p[0]))
+
+
+def spot_checks(db,regions):
+    # Use roads in the current PBF, including a grade separation wherever
+    # available. Centre samples on pavement, even for a coastal capital.
+    keys={}
+    for region in regions:
+        city=Point(*TO_NZTM.transform(*region["origin"]))
+        radius=15000
+        rows=db.execute("""SELECT ways.id,geom,tags FROM bounds JOIN ways USING(id)
+            WHERE eligible=1 AND east>=? AND west<=? AND north>=? AND south<=?""",
+            (city.x-radius,city.x+radius,city.y-radius,city.y+radius))
+        choices={}
+        for way,geom,tags in rows:
+            t=json.loads(tags)
+            if t.get("highway") not in ("motorway","trunk","primary","secondary","tertiary"):
+                continue
+            deck=t.get("bridge") not in (None,"no","0")
+            line=from_wkb(geom)
+            if deck and line.length<56:
+                continue
+            point=line.interpolate(.5,normalized=True) if deck else line.interpolate(line.project(city))
+            score=(city.distance(point),way)
+            if score[0]<=radius and (deck not in choices or score<choices[deck][0]):
+                choices[deck]=score,cell(point.x,point.y)
+        if False not in choices:
+            raise ValueError(f"{region['id']} 未找到主要道路")
+        for deck,((_,way),key) in sorted(choices.items()):
+            keys.setdefault(key,[]).append(dict(region=region["id"],way=way,bridge=deck))
+    return keys
+
+
 def convert_tiles(opts,store,cache,db):
     regions=registry()
-    if getattr(opts,"existing",False):
+    osm=db.execute("SELECT sha256 FROM source").fetchone()[0]
+    catalog=Catalog(cache,regions)
+    source=checksum(json_bytes([osm,catalog.signature]))
+    unavailable=store.unavailable(source,ALGORITHM) if not opts.refresh else set()
+    if opts.spot_check:
+        checks=spot_checks(db,regions)
+        keys=list(checks)
+        if getattr(opts,"update",False):
+            coverage=road_inventory(catalog,Path(".map-cache/road-dem"),report)
+            equipped=installed_tiles(opts.output) if any(opts.output.glob("nz-survey-*.gz")) else []
+            keys=list(dict.fromkeys([*equipped,*store.keys(),*keys]))
+            extra=expand_inventory(coverage,set(keys)|unavailable,opts.expand)
+            if extra:
+                report(f"扩展 {len(extra)} 个此前未测的主路或桥面图块")
+                keys.extend(extra)
+    elif getattr(opts,"installed",None):
+        keys=installed_tiles(opts.installed)
+    elif getattr(opts,"existing",False):
         keys=store.keys()
     else:
         area,center=selection(opts,regions)
@@ -230,10 +297,8 @@ def convert_tiles(opts,store,cache,db):
         if opts.action=="build":
             store.pack(opts.output,report)
         return
-    source=db.execute("SELECT sha256 FROM source").fetchone()[0]
-    unchanged=store.known(source,ALGORITHM) if not cache.refresh else set()
-    unavailable=store.unavailable(source,ALGORITHM) if not cache.refresh else set()
-    catalog=None
+    report(f"OSM {osm[:12]} · LINZ 目录 {catalog.signature[:12]} · "+("离线缓存" if cache.offline else "已联网核对"))
+    unchanged=store.known(source,ALGORITHM) if not opts.refresh else set()
     hit=skipped=made=failed=estimated=0
     reserved=set()
     for number,key in enumerate(keys,1):
@@ -254,7 +319,8 @@ def convert_tiles(opts,store,cache,db):
             buildings,land,footprints=nearby_buildings(db,key)
             road_hash=checksum((road_hash+footprints).encode())
             previous=store.previous(key)
-            if (not cache.refresh and previous and previous["algorithm"]==ALGORITHM
+            if (not opts.refresh and previous and previous.get("catalog")==catalog.signature
+                    and previous["algorithm"]==ALGORITHM
                     and previous["roads"]==road_hash):
                 if opts.action=="build":
                     store.remember(key,source,ALGORITHM)
@@ -262,8 +328,6 @@ def convert_tiles(opts,store,cache,db):
                 if hit<=5 or hit%500==0:
                     report(f"{label} 命中，跳过下载与识别")
                 continue
-            if catalog is None:
-                catalog=Catalog(cache,regions)
             sig,roi,assets,geometry=plan_tile(key,ways,road_hash,catalog)
             if store.hit(key,sig):
                 if opts.action=="build":
@@ -294,13 +358,14 @@ def convert_tiles(opts,store,cache,db):
                     reserved.add(unit)
             estimated+=size
             rgb=assets["rgb"][0].title if assets["rgb"] else "缺正射"
-            dem=assets["dem"][0].title if assets["dem"] else "缺配对高程"
+            dem=assets["dem"][0].title if assets["dem"] else "缺地形高程"
             report(f"{label} {rgb} · {dem} · 预计新增 {size/MIB:.1f} MiB")
             if opts.action=="plan":
                 made+=1
                 continue
             start=time.monotonic()
             row=convert(cache,key,ways,road_hash,roi,assets,geometry,buildings,land)
+            row["catalog"]=catalog.signature
             store.save(key,sig,row,source)
             made+=1
             w,p=row["stats"]["widths"],row["stats"]["paint"]
@@ -321,6 +386,28 @@ def convert_tiles(opts,store,cache,db):
                 cache.rasters.finish_tile(report)
     label="待生成" if opts.action=="plan" else "新生成"
     report(f"{label} {made}，命中 {hit}，缺测或不适用 {skipped}，失败 {failed}，预计新增源数据 {estimated/MIB:.1f} MiB")
+    if opts.spot_check and opts.action=="build":
+        output=[]
+        current=store.known(source,ALGORITHM)
+        for key,examples in checks.items():
+            row=store.previous(key) if key in current else None
+            item=dict(tile=key,roads=examples,current=bool(row))
+            if row:
+                local={w.id:w for w in nearby_roads(db,key)[0]}
+                for road in examples:
+                    way=road["way"]
+                    road["widths"]=len(row["widths"].get(str(way),[]))
+                    road["checks"]=row.get("widthChecks",{}).get(str(way),{})
+                    if not road["widths"]:
+                        excluded=width_exclusion(local[way]) if way in local else "outside_core"
+                        road["widthFallback"]=excluded or ("no_coverage" if not row["complete"] else "unstable")
+                    road["white"]=sum(1 for p in row["paint"] if p[0]==way and p[3]==0)
+                    road["yellow"]=sum(1 for p in row["paint"] if p[0]==way and p[3]!=0)
+                item.update(complete=row["complete"],credits=row["credits"],stats=row["stats"],
+                            waysWithWidths=len(row["widths"]),paint=len(row["paint"]))
+            output.append(item)
+        atomic(cache.path/"spot-check.json",json_bytes(dict(osm=osm,catalog=catalog.signature,tiles=output)))
+        report(f"抽查明细 {cache.path/'spot-check.json'}")
     if failed:
         raise RuntimeError(f"{failed} 个图块失败，可用相同参数重试")
     if opts.action=="build":
@@ -329,7 +416,8 @@ def convert_tiles(opts,store,cache,db):
         # A standalone facilities export has no game sources or base road graph.
         root=opts.output.resolve().parent
         script=root/"tools/nz-tunnel-survey.mjs"
-        if opts.output.resolve()==root/"maps" and script.exists() and (root/"maps/nz-trunk.gz").exists():
+        if (not getattr(opts,"update",False) and opts.output.resolve()==root/"maps" and
+                script.exists() and (root/"maps/nz-trunk.gz").exists()):
             report("核对全国隧道、引道与地形测量")
             subprocess.run(["node",str(script),"--ensure"]+(["--offline"] if opts.offline else []),
                            cwd=root,check=True)
@@ -340,6 +428,8 @@ def arguments(argv=None):
     parser.add_argument("--version",action="version",version=f"NZ Map Builder {VERSION} · {ALGORITHM[:12]} · {STREET_ALGORITHM[:12]}")
     sub=parser.add_subparsers(dest="action",required=True)
     for action,summary in (("selftest","离线检查投影、空间索引及 GeoTIFF 编解码"),
+                           ("update","同步全国路网、地形、设施、已安装测区并抽查 16 区"),
+                           ("terrain","刷新全国道路高程、检查实测覆盖和可疑坡度"),
                            ("regions","列出分区"),("plan","列出可用图幅，预估下载量"),
                            ("build","增量生成并打包"),("status","查看已有结果"),
                            ("streets","单独生成全国路灯、信号灯和交通规则，不读取 LINZ 图幅"),
@@ -350,7 +440,20 @@ def arguments(argv=None):
         p=sub.add_parser(action,help=summary)
         if action in ("regions","selftest"):
             continue
+        if action=="terrain":
+            p.add_argument("--offline",action="store_true",help="校验已有高程图块与来源，不下载")
+            p.add_argument("--strict",action="store_true",help="道路坡度或衔接复核异常时终止")
+            continue
         p.add_argument("--cache",type=Path,default=Path(".map-cache/nz-survey"),help="源文件和派生数据目录")
+        if action=="update":
+            p.add_argument("--source",type=Path,help="指定全国 OSM PBF")
+            p.add_argument("--offline","--skip-download",action="store_true",help="仅使用已缓存资料")
+            p.add_argument("--region",choices=[r["id"] for r in registry()],help="额外强制重算指定区域")
+            p.add_argument("--force",action="store_true",help="强制重建基础路网")
+            p.add_argument("--expand",type=int,default=0,help="额外精测指定数量的道路图块，优先选择有精细影像的主路和桥面")
+            p.add_argument("--strict",action="store_true")
+            p.add_argument("--cache-mib",type=int,default=4096)
+            continue
         if action in ("build","pack","verify","streets","release"):
             p.add_argument("--output",type=Path,default=Path("maps"),help="游戏地图包目录")
         if action=="release":
@@ -369,7 +472,7 @@ def arguments(argv=None):
         p.add_argument("--source",type=Path,help="本地 OSM .osm.pbf，默认自动下载")
         updates=p.add_mutually_exclusive_group()
         updates.add_argument("--offline",action="store_true",help="仅使用已缓存的输入")
-        updates.add_argument("--refresh",action="store_true",help="检查新版 OSM 和 LINZ 目录，仅重算输入变化的图块")
+        updates.add_argument("--refresh",action="store_true",help="联网默认检查 OSM 和 LINZ，此选项强制重新核对各图块来源")
         p.add_argument("--strict",action="store_true",help="遇到错误立即停止并输出堆栈")
         if action=="streets":
             continue
@@ -378,19 +481,25 @@ def arguments(argv=None):
         selection.add_argument("--bounds",type=float,nargs=4,metavar=("W","S","E","N"),help="NZTM2000 米制范围")
         selection.add_argument("--region",choices=[r["id"] for r in registry()])
         selection.add_argument("--all",action="store_true",help="新西兰全国游戏范围")
+        selection.add_argument("--spot-check",action="store_true",help="抽查每个大区的主要道路和桥面，默认跑完整批")
         if action=="build":
             selection.add_argument("--existing",action="store_true",help="按当前生成算法重做缓存里已有的图块")
+            selection.add_argument("--installed",type=Path,help="按已安装的 nz-survey 地图包范围重建")
         p.add_argument("--radius",type=float,default=0,help="--around 周围半径，米，默认只做一个图块")
-        p.add_argument("--limit",type=int,default=8,help="本批最多新增图块数，默认 8，0 不限")
+        p.add_argument("--limit",type=int,help="本批最多新增图块数，通常默认 8，0 不限")
         p.add_argument("--originals",action="store_true",help="缓存整幅影像，不裁取 COG 窗口")
     opts=parser.parse_args(argv)
     if getattr(opts,"cache_mib",0)<0:
         parser.error("--cache-mib 不能为负数")
+    if getattr(opts,"expand",0)<0:
+        parser.error("--expand 不能为负数")
     if getattr(opts,"around",None):
         lat,lon=opts.around
         if not (-48<=lat<=-33 and 165<=lon<=180):
             parser.error("--around 请按纬度、经度输入新西兰坐标")
     if opts.action in ("plan","build"):
+        if opts.limit is None:
+            opts.limit=0 if opts.spot_check or getattr(opts,"installed",None) else 8
         if not math.isfinite(opts.radius) or opts.radius<0 or (opts.radius and not opts.around) or opts.limit<0:
             parser.error("--radius 仅能与 --around 同用，半径和批量上限应为非负数")
         if opts.bounds:
@@ -402,6 +511,31 @@ def arguments(argv=None):
 
 def main(argv=None):
     opts=arguments(argv)
+    update=opts.action=="update"
+    if update:
+        if not Path("tools/import-japan.py").is_file():
+            raise ValueError("请在游戏项目根目录运行 update")
+        opts.action="build"
+        opts.output=Path("maps")
+        opts.update=opts.spot_check=True
+        opts.refresh=False
+        opts.limit=0
+    if opts.action=="terrain":
+        root=Path.cwd()
+        if not (root/"tools/nz-dem-index.mjs").is_file():
+            raise ValueError("请在包含全国基础包和 Node.js 依赖的游戏项目根目录运行 terrain")
+        def run(script,*args):
+            subprocess.run(["node","tools/"+script+".mjs",*args],check=True,cwd=root)
+        flags=["--offline"] if opts.offline else []
+        if not opts.offline:
+            run("nz-dem-index","--refresh")
+        run("nz-dem-index","--audit")
+        run("nz-dem-bake","--all",*flags)
+        run("nz-dem-audit",*flags)
+        run("nz-tunnel-survey","--ensure",*flags)
+        subprocess.run(["node","harness/wellington-seams.js","--grades"]+(["--strict"] if opts.strict else []),
+                       check=True,cwd=root)
+        return
     if opts.action=="selftest":
         return selftest()
     if opts.action=="regions":
@@ -417,14 +551,16 @@ def main(argv=None):
                                   ensure_ascii=False,indent=2))
             return
         if opts.action=="inspect":
-            key=cell(*TO_NZTM.transform(*opts.around[::-1]))
+            xy=TO_NZTM.transform(*opts.around[::-1])
+            key=cell(*xy)
+            terrain=terrain_at(Path.cwd(),*xy)
             row=store.previous(key)
             streets=store.street_tile(key)
-            if row is None and streets is None:
+            if row is None and streets is None and terrain is None:
                 raise ValueError(f"{key} 未生成或校验失败")
             if row is None:
                 row=dict(bounds=extent(key),surveyed=False)
-            report(json.dumps(dict(**row,streets=streets),ensure_ascii=False,indent=2))
+            report(json.dumps(dict(**row,streets=streets,terrain=terrain),ensure_ascii=False,indent=2))
             return
         try:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -445,7 +581,11 @@ def main(argv=None):
             return
         budget=getattr(opts,"cache_mib",4096)*MIB
         with workspace(opts.cache,getattr(opts,"temporary",False),budget) as files:
-            cache=Cache(opts.cache,opts.offline,opts.refresh,report,getattr(opts,"originals",False),files)
+            cache=Cache(opts.cache,opts.offline,not opts.offline,report,getattr(opts,"originals",False),files)
+            if update:
+                opts.source=cache.pbf(opts.source)
+                ensure_base(Path.cwd(),opts.source,report,opts.force,opts.region,opts.offline)
+                main(["terrain"]+(["--offline"] if opts.offline else [])+(["--strict"] if opts.strict else []))
             with closing(cache.http),closing(road_index(cache,opts.source,report)) as db:
                 if opts.action in ("build","streets"):
                     ensure_streets(db,store,cache,report)
@@ -455,6 +595,10 @@ def main(argv=None):
                 if opts.action=="build":
                     ensure_tracks(db,store,report)
                 convert_tiles(opts,store,cache,db)
+                if update:
+                    store.pack(opts.output,report,verify=True)
+                    for args in ([],["--national"],["--homer"],["--huka"]):
+                        subprocess.run(["node","harness/wellington-seams.js",*args],check=True)
 
 
 if __name__=="__main__":

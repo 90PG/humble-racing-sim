@@ -17,7 +17,7 @@ CASES={
 
 INSPECT="""()=>{
  const {track,car,race}=game,tiles=Array.from(stream.tiles.values()).filter(t=>t.h);
- const index=track.streets,violations=[],lamps=[],heads=[],seen=new Set();
+ const index=track.streets,violations=[],lamps=[],heads=[],signs=[],posts=[],seen=new Set();
  if(!index)throw Error("missing streets");
  for(const tile of tiles){
    const mapped=index.lamps(tile.ix,tile.iz);
@@ -32,10 +32,29 @@ INSPECT="""()=>{
      seen.add(key);
      lamps.push([x,z]);
    }
-   for(const h of tile.signals||[]){
+   if(tile.signals?.some(s=>s.sign))violations.push("sign in traffic lights");
+   const boards=tile.meshes.filter(m=>m.name.startsWith('NZ sign ')&&m.name!=='NZ sign posts');
+   const mappedSigns=index.near(tile.ix,tile.iz).filter(n=>n.sign);
+   for(const h of tile.streetPosts||[]){
      if(Math.floor(h.x/TILE)!==tile.ix||Math.floor(h.z/TILE)!==tile.iz)violations.push("wrong owner");
-     if(heads.some(p=>Math.hypot(p.x-h.x,p.z-h.z)<.8))violations.push("coincident signals");
-     heads.push(h);
+     if(posts.some(p=>Math.hypot(p.x-h.x,p.z-h.z)<.8))violations.push("coincident posts");
+     posts.push(h);
+     if(h.sign){
+       signs.push(h);
+       if(!mappedSigns.some(n=>n.id===h.id&&n.sign===h.sign&&n.limit===h.limit))
+         violations.push("unmapped sign");
+       const faces=boards.find(m=>m.name==='NZ sign '+h.sign+'-'+h.limit);
+       let found=false;
+       for(let i=0;i<(faces?.count||0);i++){
+         const matrix=new T.Matrix4();faces.getMatrixAt(i,matrix);
+         const a=matrix.elements;
+         if(Math.hypot(a[12]-h.x,a[14]-h.z)>.11)continue;
+         found=true;
+         if(h.way&&a[8]*h.fx+a[10]*h.fz>-.99)violations.push("reversed sign");
+         if(Math.abs(a[13]-h.ground-2.28)>.01)violations.push("floating sign");
+       }
+       if(!found)violations.push("missing sign mesh");
+     }else heads.push(h);
      const y=tileSurfaceHeight(tile,h.x,h.z);
      if(!Number.isFinite(h.ground)||Math.abs(y-h.ground)>.001)violations.push("floating signal");
      for(const i of citySamplesNear(h.x,h.z,45,[])){
@@ -66,7 +85,8 @@ INSPECT="""()=>{
  }
  return {indexed:index.count,stats:index.stats,clock:race.signalTime,at:[x,z],tiles:tiles.length,road:track.roads[track.samples[car.trackIndex].road].label,
    lamps:lamps.length,within300:lamps.filter(p=>Math.hypot(p[0]-x,p[1]-z)<300).length,
-   signals:vehicles.length,peds:heads.length-vehicles.length,colors:[...colors].sort(),example:vehicles[0],violations};
+   signals:vehicles.length,peds:heads.length-vehicles.length,colors:[...colors].sort(),example:vehicles[0],
+   signs:signs.length,sign:signs.filter(h=>h.way).sort((a,b)=>dist(a)-dist(b))[0],violations};
 }"""
 
 CAPTURE="""head=>{
@@ -105,7 +125,7 @@ def run(opts):
     opts.out.mkdir(parents=True,exist_ok=True)
     with ThreadingHTTPServer(("127.0.0.1",0),partial(Server,directory=opts.site)) as server,sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
-        browser=pw.chromium.launch(headless=True,channel="chrome",args=["--enable-unsafe-swiftshader"])
+        browser=pw.chromium.launch(headless=True,channel=opts.channel,args=["--enable-unsafe-swiftshader"])
         try:
             for name in opts.cases or CASES:
                 region,lat,lon,light=CASES[name]
@@ -122,13 +142,14 @@ def run(opts):
                 page.wait_for_function("!__RALLY.nations.nz.building&&!__RALLY.stream.jobs.length")
                 result=page.evaluate(INSPECT)
                 result["requests"]=[x for x in files if "/nz-streets.gz" in x]
-                for view in ("drive","signals","mobile"):
-                    if view=="signals" and "example" not in result:
+                for view in ("drive","signals","sign","mobile"):
+                    target={"signals":"example","sign":"sign"}.get(view)
+                    if target and target not in result:
                         continue
                     if view=="mobile":
                         page.set_viewport_size(dict(width=390,height=844))
                         page.wait_for_function("game.camera.aspect<.5")
-                    frame=page.evaluate(CAPTURE,result.get("example") if view=="signals" else None)
+                    frame=page.evaluate(CAPTURE,result.get(target))
                     (opts.out/f"{name}-{view}.png").write_bytes(base64.b64decode(frame["data"]))
                     assert frame["colors"]>60, (name,view,frame["colors"])
                 page.wait_for_function("t=>game.race.signalTime>t",arg=result["clock"]+.1,timeout=5000)
@@ -146,7 +167,7 @@ def run(opts):
                 if name=="makara":
                     assert result["within300"]==0
                 else:
-                    assert result["signals"] and result["lamps"] and result["peds"]
+                    assert result["signals"] and result["lamps"] and result["peds"] and result["signs"]
                     assert result["colors"]==["0","1","2"]
                 page.close()
         finally:
@@ -159,4 +180,5 @@ if __name__=="__main__":
     parser.add_argument("--site",type=Path,default=Path(".zcode-site/stage-wellington"))
     parser.add_argument("--out",type=Path,default=Path(".map-cache/nz-survey/street-web"))
     parser.add_argument("--cases",nargs="+",choices=CASES)
+    parser.add_argument("--channel",default="chrome",help="Playwright browser channel, e.g. chromium")
     run(parser.parse_args())

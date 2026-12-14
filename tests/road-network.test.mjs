@@ -18,17 +18,34 @@ const intersections=vm.runInNewContext(dropCode+'\n'+read('road-network/061-junc
   clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),lerp:(a,b,t)=>a+(b-a)*t,cityRoadHeight:s=>s.p.y
 });
 
-function crossing(count,angle,flags={},tail=null){
+const junctionGrades=vm.runInNewContext(
+  city.slice(city.indexOf('function cityJunctionGrades('),city.indexOf('function cityPlanDivision('))+
+  '\ncityJunctionGrades',{
+    clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),lerp:(a,b,t)=>a+(b-a)*t,
+    smooth:t=>t*t*(3-2*t),cityOuterHalfWidth:r=>r.w/2+1.1
+  });
+
+function crossing(count,angle,flags={},tail=null,local=null){
   const samples=[],roads=[],nodes=[];
   for(let j=0;j<count;j++){
     const a=angle+j*Math.PI/2,dx=Math.cos(a),dz=Math.sin(a);
     const start=samples.length;
     nodes.push(start);
-    roads.push({datum:true,structure:0,_start:start,_end:start+5});
+    roads.push({datum:!local,rank:4,w:6.8,structure:0,_start:start,_end:start+5});
     for(let i=0;i<=5;i++)samples.push({road:j,w:6.8,grade:{},length:i*5,
       p:new Vector3(87+dx*i*5,9,123+dz*i*5),t:new Vector3(dx,0,dz),r:new Vector3(dz,0,-dx)});
   }
   Object.assign(roads[1],flags);
+  if(local){
+    const positions=samples.flatMap(s=>[s.p.x,s.p.y+s.road*.1,s.p.z,s.length]);
+    const grades=junctionGrades(positions,samples.map(s=>s.road),roads,
+      local.disconnected?new Map():new Map([[123,nodes]]),true,local.dem);
+    for(const [i,s] of samples.entries()){
+      s.grade=grades.get(i);
+      s.p.y=positions[4*i+1];
+    }
+    if(local.disconnected)return intersections(samples,roads,new Map()).patches;
+  }
   if(tail){
     samples[0].grade.plane={priority:true};
     samples[1].section=tail;
@@ -53,6 +70,20 @@ test('rotating a connected T or X retains a single upward-facing road and kerb s
 
 test('a bridge, tunnel or unsurveyed road cannot be merged into a ground junction',()=>{
   for(const f of [{structure:1},{structure:-1},{datum:false}])assert.equal(crossing(4,.5,f).size,0);
+});
+
+test('only connected local streets in the loaded DEM share a junction plane',()=>{
+  const dem={x:87,z:123,keys:['tile']};
+  const patches=crossing(3,.43,{},null,{dem});
+  assert.ok(patches.has(0));
+  assert.equal(patches.get(0),patches.get(6));
+  assert.equal(patches.get(0),patches.get(12));
+  for(const flags of [{structure:1},{structure:-1},{datum:true},{rank:2},{passage:true}]){
+    assert.equal(crossing(3,.43,flags,null,{dem}).size,0);
+  }
+  for(const local of [{dem,disconnected:true},{dem:{...dem,keys:[]}},{dem:{...dem,x:2300}}]){
+    assert.equal(crossing(3,.43,{},null,local).size,0);
+  }
 });
 
 test('a returning fork clears the through strip without absorbing the parallel hillside',()=>{

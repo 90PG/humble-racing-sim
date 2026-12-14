@@ -7,7 +7,7 @@ from shapely import from_wkb
 from nz_roads import Way,number,cell,json_bytes
 from nz_road_widths import TO_GAME
 
-VERSION=b"NZRL1-1"
+VERSION=b"NZRL1-2"
 
 
 def topology(db):
@@ -62,5 +62,6 @@ def ensure_tracks(db,store,report):
     if store.hit_tracks(signature):
         return
     data=topology(db)
+    data["osmSha256"]=source
     report(f"已提取 {len(data['lines']):,} 条轨道，保留桥梁、隧道及轨距")
     store.save_tracks(signature,json_bytes(data))

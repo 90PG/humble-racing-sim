@@ -45,32 +45,20 @@ for theta in (0., .37, np.pi/2, 2.87):
         check_deck(theta, np.array([1000., -2500.])*theta, backwards)
 print("Surveyed bridge profiles independent of position, heading and way direction")
 
-from nz_portal_survey import XY, estimate_portal, terrain
+# Through-portal measurements now live in tools/nz-tunnel-fit.mjs and
+# are exercised by tests/nz-tunnel-survey.test.mjs.
+def check_blind_tunnel(reverse):
+    def sampler(cache, origin, x, z, bridge, **kwargs):
+        return np.where(x <= 0, 50., 85.), np.full(len(x), np.nan)
+
+    tunnel = [[0, 0, 0, 1], [30, 0, 0, 0]]
+    rows = [[10, 0, 4, 0, 8, 0, 1, [[-40, 0, 0, 0], [0, 0, 0, 1]]],
+            [11, 0, 4, -1, 8, 0, 1, tunnel[::-1] if reverse else tunnel]]
+    survey.fit_road_heights(rows, {}, None, None, sampler=sampler)
+    for road in rows:
+        np.testing.assert_allclose([p[2] for p in road[7]], 50., atol=.02)
 
 
-def check_portal():
-    x, z = -6656, 233984
-    e, n = XY.transform(x, -z)
-    a, b = round(e)-576, round(n)+576
-    row, col = np.mgrid[:1152, :1152]
-    path = [[x, z], [x+45, z]]
-    for sign in (-1, 1):
-        heights = 20 + sign*.04*(col+a+.5-e)
-        # A return from the portal face or an isolated vehicle above the road
-        # should not control the estimated longitudinal slope.
-        heights[:, :581] += 8
-        heights[:, 598:601] += 5
-        result = estimate_portal((a, b, heights), path, 6)
-        assert result and abs(result[0]-20) < .05 and abs(result[1]-sign*.04) < .001, result
-    assert estimate_portal((a, b, heights), [[x, z]], 6) is None
-    bank = heights + .32*(row-576)
-    assert estimate_portal((a, b, bank), path, 6) is None
-    heights[:, 540:615] = np.nan
-    assert estimate_portal((a, b, heights), path, 6) is None
-    assert terrain((a, b, heights), x, z) is None
-    heights[:, 560:620] = 10
-    assert terrain((a, b, heights), x, z)[3] is not None
-
-
-check_portal()
-print("Portal fits reject steep banks, missing data and short approaches")
+for reverse in (False, True):
+    check_blind_tunnel(reverse)
+print("Blind tunnel endpoints do not follow the terrain above them")

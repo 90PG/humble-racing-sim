@@ -58,6 +58,7 @@ def coast_pbf_paths(reg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--registry", required=True)
+    ap.add_argument("--source", type=Path, help="Use the same verified PBF as the road import")
     ap.add_argument("--id", action="append", default=None, help="只刷指定区（可重复）；缺省全量")
     ap.add_argument("--admin-outline", action="store_true", help="强制行政界轮廓（跳过海岸线提取）")
     args = ap.parse_args()
@@ -84,7 +85,7 @@ def main():
         rings, mode, coast_diag = [], "admin", ""
         faces = None
         if not args.admin_outline and playable is not None:
-            pbf_paths = coast_pbf_paths(reg)
+            pbf_paths = [args.source] if args.source else coast_pbf_paths(reg)
             if pbf_paths:
                 key = tuple(pbf_paths)
                 if key not in face_cache:

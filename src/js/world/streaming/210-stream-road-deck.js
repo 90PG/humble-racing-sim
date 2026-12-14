@@ -12,7 +12,8 @@ function* buildRoadChunk(ctx){
     const rd=nz&&ROAM_ROADS[s.road];
     // A two-way local street is not automatically a marked two-lane road.
     const ground=nz&&!rd.structure&&!s.deck&&!rd.passage;
-    const observed=ground&&survey?.surveyed(rd.id,s.p.x,s.p.z);
+    const exposed=ground||nz&&rd.structure===1;
+    const observed=exposed&&survey?.surveyed(rd.id,s.p.x,s.p.z);
     const fallback=nz&&!observed&&!rd.roundabout&&lanes>1.1&&(rd.rank<6||lanes>=3||!ground);
     // Rural chipseal usually meets a gravel verge. Keep concrete kerbs
     // on built-up streets and wherever a mapped footway follows the road.
@@ -40,7 +41,7 @@ function* buildRoadChunk(ctx){
     if(connect){
       const k=pos.length/3-4;
       idx.push(k,k+2,k+1,k+1,k+2,k+3);
-      if(paint&&ground){
+      if(paint&&exposed){
         paint.face(pos,k,k+2,k+1,rd.id);
         paint.face(pos,k+1,k+2,k+3,rd.id);
       }

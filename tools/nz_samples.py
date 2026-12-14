@@ -33,6 +33,34 @@ class WindowRaster(WindowMethodsMixin):
         return data
 
 
+def prioritise_imagery(sources):
+    """Give each pixel to its first valid flight, including at sheet edges."""
+    for k,dst in enumerate(sources):
+        for src in sources[:k]:
+            overlap=box(*src.bounds).intersection(box(*dst.bounds))
+            if overlap.area<=0:
+                continue
+            w,s,e,n=overlap.bounds
+            a,b=dst.transform,src.transform
+            start,top=(w-a.c)/a.a,(n-a.f)/a.e
+            end,bottom=(e-a.c)/a.a,(s-a.f)/a.e
+            cols=np.arange(max(0,math.floor(start)),min(dst.width,math.ceil(end)))
+            rows=np.arange(max(0,math.floor(top)),min(dst.height,math.ceil(bottom)))
+            # All tiles are north-up NZTM. Project the centres into the
+            # preferred image, without resampling either flight's colours.
+            x=((a.c-b.c)+(cols+.5)*a.a)/b.a
+            y=((a.f-b.f)+(rows+.5)*a.e)/b.e
+            x,y=np.floor(x).astype(int),np.floor(y).astype(int)
+            horizontal=(x>=0)&(x<src.width)
+            vertical=(y>=0)&(y<src.height)
+            cols,x=cols[horizontal],x[horizontal]
+            rows,y=rows[vertical],y[vertical]
+            for i in range(0,len(rows),256):
+                sl=slice(i,i+256)
+                valid=src.valid[np.ix_(y[sl],x)]>0
+                dst.valid[np.ix_(rows[sl],cols)]*=~valid
+
+
 class Grid:
     """Fixed NZTM pixel centres. Higher-priority flights only fill their valid pixels."""
     def __init__(self, sources, bounds, step, bands):
@@ -77,6 +105,7 @@ class Samples:
         self.bounds = (w-margin,s-margin,e+margin,n+margin)
         self.rgb = Grid(ortho,self.bounds,.25,3)
         self.ground = Grid(dem,self.bounds,1,1)
+        self.terrain = self.ground
         self.surface = Grid(dsm,self.bounds,1,1)
 
     def roof(self, poly):

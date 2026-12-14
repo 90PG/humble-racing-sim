@@ -90,6 +90,17 @@ export function nzStreetIndex(pack,size=160){
     const vehicle=!!(flags&1)&&!special.has(type),walk=!!(flags&2);
     if(vehicle||walk)add(nodes,x,z,{id,x,z,vehicle,walk,type,direction,roads,controller,axes});
   }
+  for(const row of pack.signs||[]){
+    if(!Array.isArray(row))continue;
+    const [id,x,z,sign,limit,,links,bearing]=row;
+    if(!Number.isSafeInteger(id)||![x,z].every(Number.isFinite)||!Array.isArray(links)
+       ||!['stop','give_way','speed'].includes(sign)
+       ||sign==='speed'&&(!Number.isInteger(limit)||limit<5||limit>110))continue;
+    const roads=links.filter(l=>Array.isArray(l)&&Number.isSafeInteger(l[0])&&Number.isFinite(l[1]));
+    if(roads.length)add(nodes,x,z,{id,x,z,sign,limit,roads});
+    else if(sign==='speed'&&Number.isFinite(bearing)&&bearing>=0&&bearing<360)
+      add(nodes,x,z,{id,x,z,sign,limit,roads,bearing});
+  }
   if(pack.stats?.streetLamps&&!count)throw new Error('NZ street package has no usable lamps');
   return {
     count,stats:pack.stats,traffic:nzTrafficIndex(pack.traffic),
@@ -124,9 +135,29 @@ export function nzSignalState(head,seconds){
 // Use the final section width and check every adjacent road before placing a pole.
 export function nzSignalSites(index,tile,{segments,clear,outer},size=160){
   const sites=[],taken=[];
-  const candidates=index.near(tile.ix,tile.iz).sort((a,b)=>Number(b.vehicle)-Number(a.vehicle)||a.id-b.id);
+  const priority=n=>n.sign?2:n.vehicle?0:1;
+  const candidates=index.near(tile.ix,tile.iz).sort((a,b)=>priority(a)-priority(b)||a.id-b.id);
   for(const node of candidates){
     const lines=segments(node.x,node.z),done=[];
+    if(node.bearing!=null){
+      // Keep the post at its mapped location and only use the nearby
+      // pavement for a ground check. Never infer a traffic rule from it.
+      const {x,z,id,sign,limit}=node,yaw=(180-node.bearing)*radians;
+      if(!clear(x,z,lines)||taken.some(p=>(p.x-x)**2+(p.z-z)**2<1.1**2))continue;
+      let best=16,y;
+      for(const {a,b} of lines){
+        const dx=b.p.x-a.p.x,dz=b.p.z-a.p.z,len=Math.hypot(dx,dz);
+        if(len<.1||Math.abs(dx*Math.sin(yaw)+dz*Math.cos(yaw))<len*.8)continue;
+        const u=Math.max(0,Math.min(1,((x-a.p.x)*dx+(z-a.p.z)*dz)/(len*len)));
+        const distance=Math.hypot(x-a.p.x-u*dx,z-a.p.z-u*dz);
+        if(distance<best){best=distance;y=a.p.y+u*(b.p.y-a.p.y)}
+      }
+      if(y==null)continue;
+      const site={id,x,z,y,yaw,sign,limit};
+      taken.push(site);
+      if(Math.floor(x/size)===tile.ix&&Math.floor(z/size)===tile.iz)sites.push(site);
+      continue;
+    }
     for(const [way,angle,phase] of node.roads){
       const vx=Math.sin(angle*radians),vz=Math.cos(angle*radians);
       let best=5.5,match;
@@ -150,11 +181,11 @@ export function nzSignalSites(index,tile,{segments,clear,outer},size=160){
         // A centre-of-junction signal needs a setback on the incoming arm.
         const start=walk?0:node.roads.length>2?Math.max(6,width+1.5):.5;
         for(const back of walk?[0,1.2,-1.2]:[0,2,4,7,10,13]){
-          const along=start+back,offset=side*(width+.48);
+          const along=start+back,offset=side*(width+(node.sign?.85:.48));
           const sx=x-fx*along,sz=z-fz*along,px=sx+fz*offset,pz=sz-fx*offset;
           if(Math.hypot(px-node.x,pz-node.z)>32||taken.some(p=>(p.x-px)**2+(p.z-pz)**2<1.1**2)
             ||!clear(px,pz,lines))continue;
-          const site={id:node.id,x:px,z:pz,sx,sz,y,fx,fz,way,phase,walk,ramp:node.type==='ramp_meter',
+          const site={id:node.id,x:px,z:pz,sx,sz,y,fx,fz,way,phase,walk,sign:node.sign,limit:node.limit,ramp:node.type==='ramp_meter',
             yaw:walk?Math.atan2(-fz*side,fx*side):Math.atan2(-fx,-fz),
             controller:node.controller,axes:node.axes};
           taken.push(site);
@@ -162,7 +193,7 @@ export function nzSignalSites(index,tile,{segments,clear,outer},size=160){
           return;
         }
       }
-      if(node.vehicle&&phase>=0)place(false,1);
+      if(node.sign||node.vehicle&&phase>=0)place(false,1);
       if(node.walk&&done.length===1){place(true,1);place(true,-1)}
     }
   }
@@ -175,7 +206,7 @@ export function nzSignalSites(index,tile,{segments,clear,outer},size=160){
 export function nzAttachStops(track,heads){
   const stops=track.signalStops??=new Map();
   for(const head of heads){
-    if(head.walk)continue;
+    if(head.walk||head.sign)continue;
     if(!stops.has(head.way))stops.set(head.way,new Set());
     stops.get(head.way).add(head);
   }

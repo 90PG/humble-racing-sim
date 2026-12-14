@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {findTunnels} from '../tools/nz-tunnel-roads.mjs';
-import {stations,measureApproach} from '../tools/nz-tunnel-fit.mjs';
+import {findTunnels,motorwayApproaches} from '../tools/nz-tunnel-roads.mjs';
+import {stations,measureApproach,motorwayProfile} from '../tools/nz-tunnel-fit.mjs';
 
 const road=(id,type,pts,name=0)=>[id,name,7,type,2,0,2,pts];
 const graph=[
@@ -13,6 +13,30 @@ const graph=[
   road(105,0,[206,0,0,4,210,60,0,7],1)
 ];
 const extract=roads=>findTunnels({roads,names:['Road','Branch']});
+
+test('a long unmeasurable bridge retains the continuous motorway approach up to exposed pavement',()=>{
+  const path=[{id:1,points:[[0,0],[300,0]],width:8},{id:2,points:[[300,0],[600,0]],deck:true,width:8}];
+  const samples=stations({path},Infinity);
+  const fit=motorwayProfile(samples,(x,z)=>x<300?10+x*.04:-50);
+  assert.ok(fit.profile.at(-1).d>270&&fit.profile.at(-1).d<=285);
+  assert.ok(fit.profile.every(p=>!p.deck&&Math.abs(p.h-(10+p.x*.04))<.001));
+  assert.equal(motorwayProfile(samples,()=>NaN),null);
+});
+
+test('motorway survey follows the same mainline past an off-ramp and a terminal bridge',()=>{
+  const link=(id,name,x,a,y,b,deck=0)=>[id,name,7.4,deck,0,id===2?0:1,2,[x,0,0,a,y,0,0,b]];
+  const roads=[link(1,0,-50,10,0,11),link(2,1,50,12,0,11),link(3,4,50,12,65,13,1),
+    link(4,3,65,13,200,14),link(5,3,200,14,400,15),link(6,2,0,11,60,16)];
+  const names=['SH1 / Motorway','Motorway / SH1','Exit','Next road','SSH1 / Motorway'];
+  const trace=rows=>motorwayApproaches({roads:rows,names},new Set([1]));
+  const [route]=trace(roads);
+  assert.deepEqual(route.path.map(p=>p.id),[2,3,4]);
+  assert.deepEqual(route.path[0].points,[[0,0],[50,0]]);
+  assert.deepEqual(trace(roads.toReversed()),[route]);
+  assert.deepEqual(trace(roads.filter(r=>r[0]!==2)),[]);
+  const controls=stations(route,Infinity);
+  assert.deepEqual(controls.filter(p=>p.node).map(p=>p.node),[11,12,12,13,13,14]);
+});
 
 test('trace an unnamed bore in both directions, over split ways and a reversed approach',()=>{
   const [bore]=extract(graph);

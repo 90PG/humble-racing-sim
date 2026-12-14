@@ -117,7 +117,7 @@ class TileStore:
                                     direction=TransformDirection.INVERSE)
             return [p for p,x,y in zip(rows,xs,ys) if w<=x<e and s<=y<n]
         return dict(format=pack["format"],osmSha256=pack["osmSha256"],
-                    lamps=local(pack["lamps"]),signals=local(pack["signals"]))
+                    lamps=local(pack["lamps"]),signals=local(pack["signals"]),signs=local(pack.get("signs",[])))
 
     def hit(self, key, signature):
         row = self.db.execute("SELECT data,sha FROM tiles WHERE i=? AND j=? AND signature=?",
@@ -211,6 +211,27 @@ class TileStore:
             raise ValueError("缺少街道设施成果，请先运行 streets 或 build")
         if streets_only:
             names=["nz-streets"]
+        receipt=folder/"nz-source.json"
+        if receipt.is_file():
+            osm=json.loads(receipt.read_bytes())["osm"]["sha256"]
+            for layer in ("nz-streets","nz-rail"):
+                if layer in names and self.block(layer).get("osmSha256")!=osm:
+                    raise ValueError(f"{layer} 与基础路网的 OSM 版本不同，请运行 update 同步")
+        if not streets_only:
+            # A 16 km width profile can contain many different survey blocks.
+            # Check for lost tiles before writing anything, even on a fresh DB.
+            cached=set(self.keys())
+            targets=set(names)
+            for path in folder.glob("nz-survey-*.gz"):
+                try:
+                    keys={tuple(k) for k in json.loads(gzip.decompress(path.read_bytes()))["tiles"]}
+                except (OSError,EOFError,zlib.error,ValueError,KeyError):
+                    if not verify and path.stem in targets:
+                        continue  # Recreate a damaged output from the tile cache.
+                    raise ValueError(f"已安装测区损坏 {path}") from None
+                if not keys<=cached and (verify or path.stem in targets or
+                                         any(block_name(k,True) in targets for k in keys-cached)):
+                    raise ValueError(f"缓存缺少已安装测区 {path} 的图块，先运行 update 或 build --installed {folder}")
         changed,total=0,0
         for name in names:
             path=folder/(name+".gz")

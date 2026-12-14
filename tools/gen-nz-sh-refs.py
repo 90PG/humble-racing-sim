@@ -3,6 +3,7 @@ the state-highway number but whose ref= tag does (urban motorways: name="Aucklan
 Motorway", ref="SH 1"). Emits src/data/nz-sh-refs.js — a compact way-id→SH-number table consumed
 by 065-nz-highway.js at sign-generation time. Packs stay byte-identical (no re-download).
 """
+import argparse
 import json
 import re
 from pathlib import Path
@@ -46,8 +47,11 @@ class RefScan(osmium.SimpleHandler):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", nargs="?", type=Path, default=PBF)
+    args = parser.parse_args()
     scan = RefScan()
-    scan.apply_file(str(PBF), locations=False, idx="sparse_mem_array")
+    scan.apply_file(str(args.source), locations=False, idx="sparse_mem_array")
     refs = scan.refs
     by_num = {}
     for wid, num in refs.items():

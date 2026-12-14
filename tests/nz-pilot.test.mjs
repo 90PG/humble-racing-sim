@@ -66,7 +66,7 @@ test('far imagery clips updates to the canvas and drains only one flipped patch 
 test('a failed satellite request is shared, backs off and recovers without an unhandled rejection',async()=>{
   const src=readFileSync(new URL('../src/js/world/063-imagery.js',import.meta.url),'utf8');
   let now=1,hits=0;
-  const clock={Date:{now:()=>now},IMAGERY_LIVE:{template:'tile/{z}/{x}/{y}'},imageryKey:()=>1,
+  const clock={Date:{now:()=>now},AbortSignal,IMAGERY_LIVE:{template:'tile/{z}/{x}/{y}'},imageryKey:()=>1,
     imageryInflight:new Map(),imageryRetryAt:new Map(),imageryBitmaps:new Map(),IMAGERY_LRU:10,
     imageryIsPlaceholder:()=>false,createImageBitmap:async()=>({ok:true}),
     fetch:async()=>{if(++hits===1)throw Error('Offline');return {ok:true,blob:()=>({})}}};

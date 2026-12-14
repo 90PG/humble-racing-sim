@@ -1,6 +1,7 @@
 """Anonymous LINZ STAC discovery, geographic validation and resumable source cache."""
 from dataclasses import dataclass
 import hashlib
+from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -11,7 +12,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import rasterio
-from shapely import box, union_all, transform
+from shapely import Polygon, box, union_all, transform
 from shapely.geometry import shape
 
 from nz_roads import TO_NZTM, digest_file, json_bytes
@@ -149,6 +150,7 @@ class Cache:
         if not re.fullmatch("[0-9a-f]{32}", checksum):
             raise ValueError("Geofabrik 校验文件无效")
         if existing and digest_file(existing,"md5")==checksum:
+            self.report(f"Geofabrik 校验一致，复用全国路网 {checksum}")
             return existing
         # Even when refreshing a persistent cache, --temporary must never
         # replace an existing extract or mark borrowed inputs as disposable.
@@ -422,6 +424,22 @@ class Collection:
         return self.assets[bounds]
 
 
+def ordered_collections(catalog,kind,areas):
+    """Resolve equal-year, equal-resolution choices by actual acquisition end."""
+    def tier(row):
+        return row[0][:2]
+    def end(row):
+        layer=catalog.collection(row[2][0])
+        return max((period[1] for period in layer.data["extent"]["temporal"]["interval"]
+                    if period[1]),default="") if layer else ""
+    choices=(row for row in catalog.candidates[kind] if any(row[1].startswith(a) for a in areas))
+    for _,batch in groupby(choices,tier):
+        group=list(batch)
+        if len(group)>1:
+            group.sort(key=end,reverse=True)
+        yield from group
+
+
 class Catalog:
     """Lazy STAC index. Prefer recent RGB and paired DEM/DSM from the same flight."""
     def __init__(self, cache, regions):
@@ -437,7 +455,11 @@ class Catalog:
                     continue
                 region = key.split("/")[1]
                 kind = m[4][:3]
-                year, gsd = int(m[2] or m[1]), float(m[3] or 1)
+                # The provider sometimes extends a flight into a new year
+                # without changing its directory. Prefer the STAC title.
+                dates=re.search(r"\((\d{4})(?:-(\d{4}))?\)",link.get("title",""))
+                year=int((dates[2] or dates[1]) if dates else (m[2] or m[1]))
+                gsd=float(m[3] or 1)
                 if kind=="rgb" and (year < 2010 or gsd > .35):
                     continue
                 files = [(key, sha(link))]
@@ -445,14 +467,13 @@ class Catalog:
                     twin = key.replace("/dem_1m/", "/dsm_1m/")
                     if twin in links:
                         files.append((twin, sha(links[twin])))
-                    else:
-                        # Prioritise a matched pair over even a newer DEM.
-                        # Single DEMs are only used for the remaining holes.
-                        year-=100
-                # Prefer better resolution when the dates are close.
-                self.candidates[kind].append((gsd*20-year, region, files))
+                # A 20–30 cm overview cannot resolve a white stripe. Prefer
+                # a paint-capable flight within two years of a rural overview.
+                priority=year-(2 if kind=="rgb" and gsd>.125 else 0)
+                self.candidates[kind].append(((-priority,gsd,-int(m[1])), region, files))
         for items in self.candidates.values():
             items.sort()
+        self.signature = hashlib.sha256(json_bytes(self.candidates)).hexdigest()
 
     def collection(self, file):
         key, checksum = file
@@ -469,44 +490,54 @@ class Catalog:
     def select(self, roi):
         areas = [p["id"] for p in self.regions if p["bounds"].intersects(roi)]
         result = dict(rgb=[], dem=[], dsm=[])
-        for kind, choices in self.candidates.items():
-            missing = roi
-            for _, region, files in choices:
-                if missing.is_empty:
-                    break
-                if not any(region.startswith(a) for a in areas):
+        for kind in self.candidates:
+            missing = pairs = roi
+            for _, _, files in ordered_collections(self,kind,areas):
+                # Keep searching for same-flight pairs for visibility and
+                # building heights even after finding a more recent DEM.
+                target=missing.union(pairs) if len(files)>1 else missing
+                if target.is_empty:
                     continue
                 first = self.collection(files[0])
-                if not first or not first.bounds.intersects(missing):
+                if not first or not first.bounds.intersects(target):
                     continue
                 first.load()
-                if not first.area.intersects(missing):
+                if not first.area.intersects(target):
                     continue
-                layers = [first]
+                second = None
                 covered = first.area.intersection(missing)
                 if len(files)>1:
                     second = self.collection(files[1])
-                    if not second:
-                        continue
-                    second.load()
-                    layers.append(second)
-                    covered = covered.intersection(second.area)
-                taken = []
+                    if second:
+                        second.load()
+                matched=first.area.intersection(second.area).intersection(pairs) if second else None
+                taken,paired = [],[]
                 for bounds in first.intersecting(roi):
                     w,s,e,n = bounds
                     a,b,c,d = roi.bounds
-                    if w>=c or s>=d or e<=a or n<=b or any(bounds not in v.items for v in layers):
+                    if w>=c or s>=d or e<=a or n<=b:
                         continue
                     sheet = box(*bounds)
-                    if covered.intersection(sheet).area < .1:
+                    use=covered.intersection(sheet).area>=.1
+                    pair=second and bounds in second.items and matched.intersection(sheet).area>=.1
+                    if not (use or pair):
                         continue
-                    for layer in layers:
-                        result[layer.kind].append(layer.asset(bounds))
-                    taken.append(sheet)
+                    result[first.kind].append(first.asset(bounds))
+                    if use:
+                        taken.append(sheet)
+                    if pair:
+                        result["dsm"].append(second.asset(bounds))
+                        paired.append(sheet)
                 if taken:
                     missing = missing.difference(covered.intersection(union_all(taken))).buffer(0)
                     if missing.area < .1:
-                        break
+                        missing = Polygon()
+                if paired:
+                    pairs=pairs.difference(matched.intersection(union_all(paired))).buffer(0)
+                    if pairs.area < .1:
+                        pairs=Polygon()
+                if missing.is_empty and (kind!="dem" or pairs.is_empty):
+                    break
         return result
 
 

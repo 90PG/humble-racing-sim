@@ -37,12 +37,12 @@ def candidate(tags):
     return speed in ("NZ:rural", "national") or speed.isdigit() and int(speed) >= 50
 
 
-def cross_section(rgb, dem, dsm):
+def cross_section(rgb, dem, dsm, *, offsets=OFFSET, nominal=None, deck=False):
     """Three parallel colour scans, and a bare-earth and canopy section in metres."""
-    if not all(np.isfinite(v).all() for v in (rgb, dem, dsm)):
+    if not np.isfinite(rgb).all() or not np.isfinite(dsm).all() or not deck and not np.isfinite(dem).all():
         return None, "no_data"
-    center = np.abs(OFFSET) <= .8
-    if (dsm[center] - dem[center] > .85).any():
+    center = np.abs(offsets) <= .8
+    if not deck and (dsm[center] - dem[center] > .85).any():
         return None, "occluded"
     rgb = np.asarray(rgb, dtype=np.float32)
     colours = np.median(rgb, axis=0)
@@ -55,8 +55,8 @@ def cross_section(rgb, dem, dsm):
     distances, stripes = [], []
     brightness = rgb.mean(axis=2)
     for side in (-1, 1):
-        j = np.arange(6, 29)
-        k = len(OFFSET)//2+side*j
+        j = np.arange(6, len(offsets)//2-6)
+        k = len(offsets)//2+side*j
         outer = k[:, None]+side*np.arange(1, 6)
         inner = k[:, None]-side*np.arange(4)
         # Markings must be narrow, neutral and brighter than both sides.
@@ -64,7 +64,9 @@ def cross_section(rgb, dem, dsm):
                           np.median(brightness[:, outer[:, 1:]], axis=2))
         prominence = np.median(brightness[:, k]-base, axis=0)
         bright = (colours[k].mean(axis=1) > ref.mean()+18) & (np.ptp(colours[k], axis=1) < 38)
-        peaks = np.where(bright, prominence, 0)
+        # An interior lane divider must never become the edge of a wide road.
+        plausible = np.abs(j*.2-nominal*.5)<1.4 if nominal else True
+        peaks = np.where(bright & plausible, prominence, 0)
         stripes.append(float(j[peaks.argmax()])*.2 if peaks.max() >= 23 else None)
         # Score the transition BETWEEN k and the next pixel. Window
         # medians alone favour a position several pixels inside the edge.
@@ -73,7 +75,7 @@ def cross_section(rgb, dem, dsm):
         jump = error[k+side]-error[k]
         score = np.percentile(contrast, 25, axis=0)+.5*jump-.6*baseline-j*.4
         viable = (baseline <= 38) & (np.percentile(error[outer], 25, axis=1) >= 21) & (jump > 4)
-        score = np.where(viable, score, 0)
+        score = np.where(viable & plausible, score, 0)
         distances.append((float(j[score.argmax()])+.5)*.2 if score.max() >= 18 else None)
     if None not in stripes and abs(stripes[0]-stripes[1]) < 2.4 and sum(stripes) >= 2.9:
         distances = [s+.15 for s in stripes]
@@ -81,16 +83,17 @@ def cross_section(rgb, dem, dsm):
         return None, "ambiguous_edges"
     left, right = distances
     width = left+right
-    if not 3.2 <= round(width, 1) <= 8.6 or abs(left-right) > 2.4:
+    if (not 3.2 <= round(width, 1) <= (17 if nominal else 8.6) or abs(left-right) > 2.4
+            or nominal and abs(width-nominal)>min(1.5,nominal*.22)):
         return None, "misaligned"
-    inside = (OFFSET >= -left+.5) & (OFFSET <= right-.5)
-    if (dsm[inside]-dem[inside] > .85).any():
+    inside = (offsets >= -left+.5) & (offsets <= right-.5)
+    if not deck and (dsm[inside]-dem[inside] > .85).any():
         return None, "occluded"
     if np.percentile(error[inside], 80) > 42:
         return None, "mixed_surface"
     # A ditch or steep bank behind a road edge may have a stronger colour
     # change than the edge itself. Never count that ground as pavement.
-    z = dem[inside]
+    z = (dsm if deck else dem)[inside]
     if np.ptp(z) > .13*width or np.max(np.abs(z[4:]-z[:-4])) > .16:
         return None, "ditch_or_bank"
     return round(width, 1), "accepted"
@@ -153,17 +156,20 @@ def road_lines(source, bounds):
     return lines, eligible
 
 
-def measure(lines, eligible, bounds, ortho, dem, dsm):
+def measure(lines, eligible, bounds, ortho, dem, dsm, ways=None, audit=None):
     index, area = STRtree(lines), box(*bounds).buffer(40)
-    stats, output = Counter(), {}
+    total, output = Counter(), {}
     for i, way in eligible.items():
+        stats=Counter()
         line, stations = lines[i], []
+        road = ways[i] if ways is not None else None
+        nominal = road.width if road and not candidate(road.tags) else None
+        deck = bool(road and road.structure>0)
+        span = max(35, int(np.ceil((nominal or 0)*2.5))+15)
+        offsets = np.arange(-span,span+1)*.2
         for d in np.arange(16, line.length-15, STEP):
             p = line.interpolate(d)
             if not area.contains(p):
-                continue
-            if any(j != i for j in index.query(p, predicate="dwithin", distance=15)):
-                stats["junction_or_parallel"] += 1
                 continue
             a, b = line.interpolate(d-4), line.interpolate(d+4)
             delta = np.array([b.x-a.x, b.y-a.y])
@@ -171,19 +177,42 @@ def measure(lines, eligible, bounds, ortho, dem, dsm):
             if norm < 7.7:
                 stats["sharp_bend"] += 1
                 continue
+            for j in index.query(p, predicate="dwithin", distance=max(15,span*.2+9)):
+                if j==i or road and ways[j].layer<road.layer:
+                    continue
+                if nominal:
+                    gap=lines[j].distance(p)-(nominal+ways[j].width)*.5
+                    if gap>1:
+                        continue
+                    # Adjacent carriageways can be separated by a narrow
+                    # median. Check both the direction and the two envelopes.
+                    if (gap>.25 and road.kind in ("motorway","trunk") and ways[j].kind==road.kind
+                            and ways[j].layer==road.layer and not ways[j].tags["highway"].endswith("_link")):
+                        at=lines[j].project(p)
+                        if 5<at<lines[j].length-5:
+                            t=np.subtract(lines[j].interpolate(at+4).coords[0],
+                                          lines[j].interpolate(at-4).coords[0])
+                            if abs(t@delta)>.98*norm*np.linalg.norm(t):
+                                continue
+                break
+            else:
+                j=None
+            if j is not None:
+                stats["junction_or_parallel"] += 1
+                continue
             stations.append([d, p.x, p.y, *delta/norm])
         accepted = []
         for start in range(0, len(stations), 32):
             batch = np.array(stations[start:start+32])
             _, x, y, tx, ty = batch.T
-            east, north = x[:, None]-ty[:, None]*OFFSET, y[:, None]+tx[:, None]*OFFSET
+            east, north = x[:, None]-ty[:, None]*offsets, y[:, None]+tx[:, None]*offsets
             along = np.array([-.85, 0, .85])[None, :, None]
             rgb = sample_tiles(ortho, east[:, None, :]+tx[:, None, None]*along,
                                north[:, None, :]+ty[:, None, None]*along, 3)
             ground = sample_tiles(dem, east, north, 1)[..., 0]
             surface = sample_tiles(dsm, east, north, 1)[..., 0]
             for station, colours, z, top in zip(batch, rgb, ground, surface):
-                width, reason = cross_section(colours, z, top)
+                width, reason = cross_section(colours,z,top,offsets=offsets,nominal=nominal,deck=deck)
                 stats[reason] += 1
                 if width is not None:
                     accepted.append((*station[:3], width))
@@ -193,7 +222,10 @@ def measure(lines, eligible, bounds, ortho, dem, dsm):
         if widths:
             output[way] = widths
             stats["retained"] += len(widths)
-    return output, stats
+        total.update(stats)
+        if audit is not None:
+            audit[way]=stats
+    return output, total
 
 
 def main():

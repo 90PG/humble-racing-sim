@@ -286,6 +286,7 @@ def check(page, name, opts):
     page.wait_for_function("window.__RALLY?.race.state==='racing'&&document.querySelector('#boot.hidden')")
     page.wait_for_function("!__RALLY.nations.nz.building&&!__RALLY.stream.jobs.length")
     page.wait_for_function("game.traffic?.population.length>=400")
+    page.wait_for_function("game.traffic?.rendered.length>0")
     before = page.evaluate(SNAPSHOT)
     print(name, before["road"], before["bodies"], "visible", errors, flush=True)
     assert before["mode"] == "auto" and before["bodies"] == len(before["cars"])
@@ -325,7 +326,17 @@ def check(page, name, opts):
         for mode, count in [("off", 0), ("busy", 8192), ("light", 1024)]:
             print("select",mode,flush=True)
             page.locator(f'[data-traffic="{mode}"]').click()
-            page.wait_for_function("n=>(game.traffic?.population.length||0)>=n*.99&&(game.traffic?.population.length||0)<=n", arg=count, timeout=20000)
+            # Let addresses finish loading before comparing a mode to the
+            # road network's trip capacity. Busy must exceed normal traffic.
+            page.wait_for_function("""n=>{
+              const flow=game.traffic;
+              if(!n)return !flow;
+              if(!flow)return false;
+              const goal=Math.min(n,flow.tripCapacity());
+              return goal>=(n===8192?4097:n)&&flow.population.length>=goal*.99&&flow.population.length<=goal;
+            }""",arg=count)
+            if count:
+                print("capacity and population",page.evaluate("[game.traffic.tripCapacity(),game.traffic.population.length]"),flush=True)
             state = page.evaluate(SNAPSHOT)
             assert state["bodies"] == len(state["cars"]) <= 64 and state["mode"] == mode, state
             if not count:
@@ -378,6 +389,7 @@ def check(page, name, opts):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--channel", default="chrome", help="Playwright browser channel, e.g. chromium")
     parser.add_argument("--url", default="http://127.0.0.1:8147")
     parser.add_argument("--out", type=Path, default=Path(".map-cache/traffic-test"))
     parser.add_argument("--cases", nargs="+", choices=CASES)
@@ -386,7 +398,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, channel="chrome", args=["--enable-unsafe-swiftshader"])
+        browser = pw.chromium.launch(headless=True, channel=args.channel, args=["--enable-unsafe-swiftshader"])
         for city in args.cases or CASES:
             page = browser.new_page(viewport=dict(width=1360, height=800))
             page.set_default_timeout(90000)

@@ -37,3 +37,12 @@ export function demUrl(sheet,contour){
   const dataset=contour?'new-zealand-contour/dem_8m':'new-zealand/dem_1m';
   return 'https://nz-elevation.s3-ap-southeast-2.amazonaws.com/new-zealand/'+dataset+'/2193/'+sheet+'.tiff';
 }
+
+export function regionalBlocks(index,source){
+  const u=index%6*BLOCK,v=Math.floor(index/6)*BLOCK;
+  return source.updates?.filter(p=>p.x<u+BLOCK&&p.x+600>u&&p.y<v+BLOCK&&p.y+900>v)||[];
+}
+
+export function demRevision(index,source){
+  return JSON.stringify([...source.etags,...regionalBlocks(index,source).map(p=>p.etag)]);
+}

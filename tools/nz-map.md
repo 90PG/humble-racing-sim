@@ -7,13 +7,13 @@ Wellington 大区卡直接进入 Greater Wellington。惠灵顿 City、Porirua�
 
 全国包使用 RCPK 整米坐标，编码前先对绝对坐标取整。重建后运行 `python3 tests/pack-coordinates.py` 和 `node harness/nz-road-coordinates.js` 检查坐标精度与各区共有道路。旧的干线包和 Nelson 包需要从 OSM 数据重新生成，重新打包网页无法恢复已累计的坐标误差。
 
-奥克兰市中心另有 2024 年 LINZ 测绘覆盖层。四组 1 米 DEM 和 DSM 图幅在打包时生成 10 米地形网格和 8,496 条道路纵断面。覆盖范围约 9.3 × 13.9 公里，边缘 400 米内逐渐过渡至大区数据。大区包保留原有道路和建筑，覆盖层随包加载。其余地区的精度取决于当地数据源。
+奥克兰市中心另有 LINZ Auckland Part 1 2024 覆盖层。四组 1 米 DEM 和 DSM 在打包时生成 10 米地形网格和本批 10,443 条道路纵断面。覆盖范围约 9.3 × 13.9 公里，边缘 400 米内向大区地形过渡。与新测高速接续处沿实际共享节点使用连续的路面测量。
 
 地面道路采样裸地高程，桥面按道路切线和车行道宽度提取横断面，排除异常高的遮挡物。隧道内的纵坡由洞口约束估算。相交道路只有共享拓扑节点才会合并。地标模型读取道路的位置和高程，模型尺寸不参与道路拟合。
 
 ## 道路、住宅和街道设施
 
-全国构建会生成新的 `maps/nz-streets.gz`。它包含路灯、信号灯以及 NPC 使用的方向限速、通行权限、停让和转向限制。只更新街道设施和交通规则可执行 `.map-cache/nz-survey-build/bin/python tools/nz_map.py streets --offline`，随后运行 `npm run build`。完整游戏地图归档、署名与缓存管理见[生成器说明](./nz-map-builder.md)，后续测区与检查项见[路线图](./nz-map-roadmap.md)。
+`tools/nz-build-all.sh --strict` 联网核对全国源，同步 16 区的道路、地表、地址、海岸线、SH 编号及 `maps/nz-streets.gz`。设施层包含路灯、机动车信号、信号过街、停车、让行、限速牌和 NPC 使用的交通规则。`.map-cache/nz-survey-build/bin/python tools/nz_map.py streets --offline` 只适用于同一份已安装路网的设施重建。增量测绘、导出与来源校验见[生成器说明](./nz-map-builder.md)，覆盖统计见[路线图](./nz-map-roadmap.md)。
 
 [NZ Map Builder](./nz-map-builder.md) 以 480 × 720 米为测绘单位，合并为可分块加载的道路、住宅和标线包。它复用全国版的坐标、OSM 和已缓存图幅。首次可选临时下载，之后用同一测绘库续建。旧的独立测宽脚本仍可用于研究单组断面。批量生成优先使用生成器。
 
@@ -53,7 +53,7 @@ $PY tools/nz_comparison.py "$DIR"
 
 沿引道每隔至多 4 米横向取 5 个点，用连续低横坡的断面识别裸露路面。过滤桥下河床、异常横坡和无效高程，分叉不明时停止追踪。对局部道路中心高度做两轮加权直线拟合，沿长陡坡延伸到相连道路。两端都可靠时可据此估计洞内纵坡。上层道路净空仍会约束最终高度，空中 LiDAR 无法直接测到洞内路面。
 
-本次 88 个待测洞口中 78 个取得可信引道断面。2 个缺少有效高程，6 个横坡或纵坡未通过筛选，2 个没有可追踪的引道。缺测处仍使用可用地形和道路连接估算。逐洞口记录见 `.map-cache/road-dem/tunnel-report.json`，网页回归的 `elevations` 同时给出拟合值和游戏内高程。缓存完整时运行 `node tools/nz-tunnel-survey.mjs --check --offline` 可逐字节比对重测结果。图块下载或校验失败会中止本次生成，保留上次文件。
+本批 117 个待测洞口中，97 个取得可信引道断面。2 个缺少有效高程，11 个横坡或纵坡未通过筛选，7 个缺少明确的连接道路。缺测处保留估算。逐洞口记录见 `.map-cache/road-dem/tunnel-report.json`。高速引道从城市测区边缘的共享节点向外追踪，识别双语路名，遇到长桥或测量中断会在可靠路面上结束。`.map-cache/road-dem/motorway-report.json` 记录追踪及实际采用长度。运行 `node tools/nz-tunnel-survey.mjs --check --offline` 可逐字节比对重测结果。
 
 ### 手工景区
 
@@ -61,35 +61,22 @@ $PY tools/nz_comparison.py "$DIR"
 
 ### 正射影像与 LiDAR 测宽
 
-`tools/nz_road_widths.py` 可以按 NZTM2000 范围批处理。当前随仓库提供的测量表只覆盖 Takarau 一带两条 OSM 道路的可信断面。程序需要 Python 的 numpy、scipy、rasterio、pyproj、shapely 2 和 osmium。正射影像、裸地高程 DEM 和地表高程 DSM 均用 EPSG:2193 的 GeoTIFF 或 COG。影像像素不大于 0.35 米，高程网格约 1 米。可传入多个图幅，优先使用列表中靠前的有效值。
+批量测量使用 `tools/nz_map.py`，由生成器按当前道路和拍摄区自动选择 LINZ 图幅。已知的明确路宽优先。生成器沿未标宽的适用道路每隔 4 米测量一道横断面，结合边线、持续色差、同层相邻道路和高程变化排除不可信读数。桥面使用地表高程连续性，跨层交叉只采纳最上层可见路面。识别白黄线时要求每像素不超过 12.5 厘米，整段检查遮挡，按 OSM 道路编号投影到实际三角形。切换游戏底图不会改变已测几何。
 
-每隔 4 米沿横断面以 0.2 米步长检查三条相邻扫描线，寻找成对边线或持续的颜色变化。用 DSM 与 DEM 之差排除遮挡，用裸地横坡排除路沟、陡坡。已有明确宽度、桥隧、环岛、邻路、交叉口、急弯、多车道和缺测位置不参与测量。只保留附近多个断面支持的读数，离开有效范围后逐渐恢复原有路宽。切换游戏的卫星底图不会影响离线生成的路宽。
-
-```sh
-PY=.map-cache/venv/bin/python
-W=.map-cache/wellington
-$PY tools/nz_road_widths.py "$W/wellington.osm.pbf" \
-  --bounds 1744450 5434050 1747350 5434800 \
-  --ortho "$W"/ortho-2025/*.tiff \
-  --dem "$W"/dem/wellington_2013-2014/BQ31_10000_020[34].tiff \
-  --dsm "$W"/dsm/wellington_2013-2014/BQ31_10000_020[34].tiff \
-  --output src/data/nz-road-widths.js
-```
-
-扩大覆盖时可以先用 `--output 分区.json` 保存各测区，最后一次运行加 `--include` 和已有 JSON 文件列表，输出到 `src/data/nz-road-widths.js` 再构建。保留 NoData 掩膜，避免把缺测高程当成海平面。
+`src/data/nz-road-widths.js` 仍保留 Takarau 试点数据。新测区从 `maps/nz-width-*.gz` 加载，重叠断面优先用新测结果。缺少足够影像依据的路段保留原有宽度与默认标线规则。
 
 ## 数据要点
 
 | 项 | 口径 |
 |---|---|
 | 行政层级 | 大区 = OSM admin_level=**4**（17 个关系含查塔姆群岛，剔除后 16 区）；TA/郡 = admin_level=**6**（区划取法） |
-| 源包 | Geofabrik **全国包**（无域级切分）：`.map-cache/wellington/new-zealand-latest.osm.pbf`（389MB，latest 未钉快照），16 区共用 |
+| 源包 | Geofabrik 新西兰全国 PBF。校验值和快照时间记录在 `maps/nz-source.json`，同一轮的所有基础包和设施使用同一份源 |
 | 投影 | aeqd 球面 R=6378137，中心 **41.5°S / 172.8°E**（两岛质心，全国形变 <1%） |
 | 干线 | motorway/trunk/primary(+link)；普查（2026-12-10 快照）干线 13,859 段 / 5,385 km（motorway/trunk），地方路网 265,093 段 / 112,127 km，建筑 2,484,425 栋 |
-| 领海 | **OSM 大区界含 12 海里领海**（NZ 法定区界划到领海限），卡片轮廓使用 Wellington 的完整 admin_level=4 区界，不裁成海岸线：Wellington OSM 15,959 km²；Stats NZ 2025 全区界 15,945 km²、陆地 8,049 km²。面积校验带据全区界钉死，海面格地形填 0 |
+| 领海 | OSM 大区行政界含领海。区包面积校验使用行政界，菜单和运行时加载范围使用 OSM 海岸线陆地面与行政界的交集 |
 | 排除 | 查塔姆群岛（约 176.6°**W**，独立领地非大区，天然出窗）、克马德克（29°S）、亚南极群岛；斯图尔特岛（Southland）保留 |
 | 地形 | 全国三级同日本：区包 180-240m → 全国 900m（nz-dem-900.gz）→ 干线内嵌 1800m。**空洞防线**：GLO-90 陡山雷达空洞以字面 0 交付、缺测瓦片（404/截断下载）留白也是 0，都曾静默落成「海平面峡谷」（日本阿尔卑斯实测；NZ 重建时 S45_E167-171 截断瓦片曾混过体积与角窗校验，现 GLO-30 下载全波段解码）。识别按 0 值连通块：环带（膨胀 3 格）陆地占比>55% 且 **GLO-30 交叉验证**（ESA 编辑版，同桶 `_30_`→`_10_` 命名，陆上无源生空洞）簇内采样中位高程>15m 才判空洞，愈合优先直接采 GLO-30 真值、缺格近邻传播 + 8 轮缝合平滑；nodata>20%/空洞>45% 硬报错。**NZ 16 区实测零空洞**：404 瓦片经 GLO-30 双胞胎逐一验证全为纯远洋，陆上网格 GLO-90/GLO-30 零矛盾（Mt Cook 峰区 3434m、Arthur's Pass 757m、Gisborne 市区路网下 6m——跨层完全自洽；大区 bbox 角落切到岛另一侧的 0m 面是领海，勿当空洞）。干线 1800m+全国 900m 从已愈合的大区格合成（空洞跨区一致），大区窗并集外远洋填 0 |
-| 升级路径 | 南岛阿尔卑斯山区要惠灵顿级纵坡可按区换 **LINZ 1m LiDAR**（nz-elevation 公开桶，全国采集 ~45GB，NZVD2016 垂直基准）——惠灵顿已证明地形按区换源管线不动 |
+| 近景道路高程 | LINZ 1 米 DEM 的 8 米概览覆盖路网，按实际采集日期检查全国拼图之外的区域更新。优先有效 LiDAR 像素，等高线补空。高速引道和隧道口读取原生 1 米窗口。惠灵顿旧图矩形边缘在实际测区外过渡到新版地形 |
 
 ## 部署（三站化的新西兰站）
 
@@ -130,29 +117,23 @@ State Highway 干线每 2.2km 立一面 SH 号路牌（065-nz-highway.js + `src/
 ## 重新生成
 
 ```sh
-tools/nz-build-all.sh                      # 全流程：下载全国包 → 16 区 + 干线 → 地形 → 索引 → 构建
-tools/nz-build-all.sh --region nelson      # 单区重跑
-tools/nz-build-all.sh --skip-download      # 源包已在缓存
+tools/nz-build-all.sh --strict
+tools/nz-build-all.sh --region nelson
+tools/nz-build-all.sh --offline --strict
 ```
 
-分步手动（与脚本等价）：
+按需要选择其中一条。首次运行会联网拉取资料，后续按输入指纹续建。单区重算也会检查全国源的一致性。下载量较大的正射影像默认只处理已安装、已缓存及抽查范围。用 `--expand 8` 继续扩展高分辨率主路和桥面测区。
 
 ```sh
-PY=.map-cache/venv/bin/python
-$PY -I tools/import-japan.py .map-cache/wellington/new-zealand-latest.osm.pbf --trunk --registry tools/nz-regions.json
-$PY -I tools/japan-merge-trunk.py --glob 'nz-trunk-*.part.gz' --out nz-trunk.gz --cache-dir nz --id nz-trunk --expected-districts 16
-# 以下两行以 Wellington 为例，完成 16 区数据准备后再合成全国地形
-$PY -I tools/import-japan.py .map-cache/wellington/new-zealand-latest.osm.pbf --pref wellington --registry tools/nz-regions.json
-$PY -I tools/japan-terrain.py --pref wellington --registry tools/nz-regions.json
-$PY -I tools/japan-terrain.py --trunk --registry tools/nz-regions.json
+PY=.map-cache/nz-survey-build/bin/python
+$PY tools/nz_map.py terrain --strict
+$PY tools/nz_map.py build --spot-check
+$PY tools/nz_map.py verify
 node harness/nz-road-coordinates.js
-$PY tools/import-auckland-survey.py
-$PY tests/nz-survey.py
-$PY -I tools/gen-nz-road-tags.py .map-cache/wellington/new-zealand-latest.osm.pbf
-node tools/japan-index.js --registry tools/nz-regions.json --out src/data/nz.js
-node tools/nz-dem-index.mjs
-node tools/nz-tunnel-survey.mjs
-node build.js
+node harness/wellington-seams.js --grades --strict
+node harness/wellington-seams.js --national
+node tools/nz-tunnel-survey.mjs --offline --check
+npm run build
 ```
 
 ## 数据许可

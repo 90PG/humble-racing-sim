@@ -261,7 +261,9 @@ test('busy traffic shares planning work across ticks without shortening long tri
   }
   const flow=createTraffic({track:t,lanePath,random:()=>.99999,ready:()=>false,...addressFixture(t,indices)});
   const player={position:{x:-500,y:0,z:0},yaw:0,speed:0};
+  assert.equal(flow.tripCapacity(),0);
   flow.tick(.05,0,player,'busy');
+  assert.equal(flow.tripCapacity(),Math.ceil(indices.length/12));
   assert.equal(flow.population.length,2);
   flow.tick(.05,.05,player,'busy');
   assert.equal(flow.population.length,4);

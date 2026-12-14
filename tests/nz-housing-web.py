@@ -56,7 +56,14 @@ INSPECT="""()=>{
    if(h!=null)return h;
    const i=Math.floor(px/TILE),j=Math.floor(pz/TILE),k=tileKey(i,j);
    if(!extraTiles.has(k)){
-     const next=runNow(buildTile(i,j));
+     // A synchronous probe cannot yield to a worker message. Use the
+     // same immediate path as a synchronous game tile load.
+     const deadline=stream.deadline;
+     let next;
+     try{
+       stream.deadline=Infinity;
+       next=runNow(buildTile(i,j));
+     }finally{stream.deadline=deadline}
      extraTiles.set(k,next);
      tileUnload(next);
    }
@@ -231,7 +238,7 @@ def run(opts):
     opts.out.mkdir(parents=True,exist_ok=True)
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Server,directory=opts.site)) as server,sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
-        browser=pw.chromium.launch(headless=True,channel="chrome",args=['--enable-unsafe-swiftshader'])
+        browser=pw.chromium.launch(headless=True,channel=opts.channel,args=['--enable-unsafe-swiftshader'])
         failures=[]
         for name in opts.areas or ("hutt","hill","eden","chch"):
             label,region,lat,lon=AREAS[name]
@@ -309,6 +316,7 @@ def run(opts):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--channel',default='chrome',help='Playwright browser channel, e.g. chromium')
     p.add_argument('--site',type=Path,default=Path('.zcode-site/stage-wellington'))
     p.add_argument('--out',type=Path,default=Path('.map-cache/nz-survey/qa'))
     p.add_argument('--imagery',action='store_true')

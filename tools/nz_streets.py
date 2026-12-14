@@ -14,10 +14,6 @@ from nz_road_widths import TO_GAME, TO_NZTM
 FORMAT = "NZST1"
 # The standalone tool embeds the same source file for cache invalidation.
 ALGORITHM = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-NODE_TAGS = (("highway", "street_lamp"), ("man_made", "street_lamp"),
-             ("highway", "traffic_signals"), ("crossing", "traffic_signals"),
-             ("highway", "stop"), ("highway", "give_way"))
-ROAD_TAGS = tuple(("highway", kind + suffix) for kind in LANES for suffix in ("", "_link"))
 DIRECTIONS = ("forward", "backward", "both")
 
 
@@ -188,13 +184,36 @@ def approaches(way, index, row):
             break
 
 
+def regulatory_signs(tags):
+    """Only mapped signs. A way speed limit gives no evidence of a post."""
+    priority=tags.get("highway")
+    direction=tags.get("traffic_sign:direction") or tags.get("direction","")
+    if priority in ("stop","give_way"):
+        yield priority,0,direction
+        return
+    for key,side in (("traffic_sign",direction),("traffic_sign:forward","forward"),
+                     ("traffic_sign:backward","backward")):
+        value=tags.get(key,"").strip().lower()
+        if value in ("stop","give_way"):
+            yield value,0,side
+        else:
+            match=re.search(r"(?:^|[;,])(?:maxspeed|(?:nz:)?r1-1)\[(\d+)\](?:$|[;,])",value)
+            if not match and value!="maxspeed":
+                continue
+            raw=match[1] if match else tags.get("maxspeed","")
+            if raw.isdigit() and 5<=int(raw)<=110:
+                yield "speed",int(raw),side
+
+
 def collect(source):
     lamps, controls = {}, {}
     pending, chains, ignored = turn_rules(source)
     signs, stops, turns, limits, lanes = {}, [], [], [], []
+    boards={}
     # Filter in libosmium. Only road ways and tagged nodes cross into Python.
     stream = (osmium.FileProcessor(str(source), osmium.osm.NODE | osmium.osm.WAY)
-              .with_locations().with_filter(osmium.filter.TagFilter(*NODE_TAGS, *ROAD_TAGS)))
+              .with_locations().with_filter(osmium.filter.KeyFilter("highway","man_made","crossing",
+                  "traffic_sign","traffic_sign:forward","traffic_sign:backward")))
     for obj in stream:
         if obj.is_way():
             if obj.tags.get("highway", "").removesuffix("_link") not in LANES:
@@ -208,6 +227,8 @@ def collect(source):
                 row = controls.get(point.ref)
                 if row is not None:
                     approaches(obj, i, row)
+                for board in boards.get(point.ref,()):
+                    approaches(obj,i,board)
                 if point.ref in pending and point.location.valid():
                     x, z = position(point.location)
                     for rule in pending.pop(point.ref):
@@ -228,13 +249,16 @@ def collect(source):
         vehicle = tags.get("highway") == "traffic_signals"
         crossing = tags.get("crossing") == "traffic_signals"
         priority = tags.get("highway") in ("stop", "give_way")
-        if not (light or vehicle or crossing or priority):
+        posted=list(regulatory_signs(tags))
+        if not (light or vehicle or crossing or posted):
             continue
         x, z = position(obj.location)
         if not math.isfinite(x+z):
             continue
         if light:
             lamps[obj.id] = [obj.id, round(x, 1), round(z, 1), lamp_height(tags)]
+        if posted:
+            boards[obj.id]=[[obj.id,round(x,2),round(z,2),kind,n,d,[]] for kind,n,d in posted]
         if priority:
             direction = {"forward": 1, "backward": -1}.get(tags.get("direction"), 0)
             signs[obj.id] = (round(x, 2), round(z, 2), direction, int(tags["highway"] == "stop"))
@@ -249,7 +273,24 @@ def collect(source):
     limits.sort()
     traffic = dict(format="NZTR1", limits=limits, stops=stops, turns=turns, chains=chains, lanes=lanes,
                    unresolved=ignored+sum(map(len, pending.values())))
-    return list(lamps.values()), list(controls.values()), traffic
+    linked=[]
+    for cards in boards.values():
+        for card in cards:
+            direction,links=card[5:]
+            # A roadside sign can be a stand-alone point. A compass bearing
+            # describes its actual face, not the direction of a nearby way.
+            if (not links and card[3]=="speed" and re.fullmatch(r"\d{1,3}(?:\.\d+)?",direction)
+                    and 0<=float(direction)<=360):
+                card.append(float(direction)%360)
+                linked.append(card)
+                continue
+            # On a two-way centreline without a direction it is ambiguous
+            # which driver sees the sign. Do not put one on each side.
+            if (not links or direction not in ("",*DIRECTIONS) or
+                    len(links)>1 and direction!="both"):
+                continue
+            linked.append(card)
+    return list(lamps.values()), list(controls.values()), traffic, linked
 
 
 def assign_controllers(rows):
@@ -291,9 +332,13 @@ def assign_controllers(rows):
 
 
 def generate(source, source_sha):
-    lamps, rows, traffic = collect(source)
+    lamps, rows, traffic, signs = collect(source)
     assign_controllers(rows)
     stats = dict(streetLamps=len(lamps), taggedHeights=sum(bool(p[3]) for p in lamps),
+                 roadSigns=len(signs),stopSigns=sum(p[3]=="stop" for p in signs),
+                 giveWaySigns=sum(p[3]=="give_way" for p in signs),
+                 speedSigns=sum(p[3]=="speed" for p in signs),
+                 positionedSigns=sum(len(p)==8 for p in signs),
                  trafficSignals=sum(bool(p[3] & 1) for p in rows),
                  signalCrossings=sum(bool(p[3] & 2) for p in rows),
                  sharedNodes=sum((p[3] & 3) == 3 for p in rows),
@@ -308,7 +353,7 @@ def generate(source, source_sha):
                  turnRules=len(traffic["turns"]), viaWayRules=len(traffic["chains"]),
                  unresolvedRules=traffic["unresolved"])
     return dict(format=FORMAT, source="© OpenStreetMap contributors, ODbL", osmSha256=source_sha,
-                algorithm=ALGORITHM, stats=stats, lamps=lamps, signals=rows, traffic=traffic)
+                algorithm=ALGORITHM, stats=stats, lamps=lamps, signals=rows, signs=signs, traffic=traffic)
 
 
 def ensure_streets(db, store, cache, report):
@@ -328,6 +373,8 @@ def ensure_streets(db, store, cache, report):
     if not data["lamps"] and not data["signals"]:
         raise ValueError("源数据没有任何路灯或信号灯节点，保留原设施包")
     store.save_streets(signature, json_bytes(data))
+    report(f"有方向依据的标志 {stats['roadSigns']:,} 个，停车 {stats['stopSigns']:,}，"
+           f"让行 {stats['giveWaySigns']:,}，限速 {stats['speedSigns']:,}")
     report(f"路灯 {stats['streetLamps']:,} 个，已标灯高 {stats['taggedHeights']:,} 个，"
            f"信号灯 {stats['trafficSignals']:,} 个，同层关联 {stats['linkedSignals']:,} 个，"
            f"信号过街点 {stats['signalCrossings']:,} 个，双重标记 {stats['sharedNodes']:,} 个")

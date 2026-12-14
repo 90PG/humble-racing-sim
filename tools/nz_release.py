@@ -26,6 +26,8 @@ def release_files(folder, store):
     if not all(re.fullmatch(r"nz-[a-z0-9-]+", name) for name in names):
         raise ValueError("发现非法地图包名称")
     files = [Path(name+".gz") for name in names]
+    if (folder/"nz-source.json").is_file():
+        files.append(Path("nz-source.json"))
     corridor = Path("nz-corr/manifest.json")
     if (folder/corridor).is_file():
         files.append(corridor)
@@ -45,6 +47,28 @@ def release(folder, destination, store, version, report=print):
     if street["format"] != STREET_FORMAT or street["algorithm"] != STREET_ALGORITHM:
         raise ValueError("街道设施版本过期，请先运行 streets")
     files = release_files(folder, store)
+    expected={}
+    receipt=folder/"nz-source.json"
+    if receipt.is_file():
+        base=json.loads(receipt.read_bytes())
+        expected.update({f:sha for f,sha in base["files"].items() if f.startswith("maps/")})
+        if not expected.keys()<=set("maps/"+f.as_posix() for f in files):
+            raise ValueError("基础包与全国来源记录不一致")
+    terrain=Path("nz-dem8/index.json")
+    if (folder/terrain).is_file():
+        dem=json.loads((folder/terrain).read_bytes())
+        source=folder.parent/"src/data/nz-dem-index.json"
+        if source.is_file() and checksum(source.read_bytes())!=dem["source"]:
+            raise ValueError("离线地形与全国高程索引不一致，请运行 terrain")
+        files.append(terrain)
+        for key,(sha,revision) in sorted(dem["files"].items()):
+            if not re.fullmatch(r"[A-Z]{2}\d{2}-\d{1,2}",key):
+                raise ValueError("离线地形文件路径异常")
+            block=terrain.parent/(key+".gz")
+            rev=block.with_suffix(".gz.rev")
+            files.extend((block,rev))
+            expected["maps/"+block.as_posix()]=sha
+            expected["maps/"+rev.as_posix()]=checksum(revision.encode())
     status = store.status()
     manifest = dict(format="NZMAP1", builder=version, regions=len(registry()), streets=street["stats"],
                     streetSourceSha256=street["osmSha256"], surveyTiles=status["tiles"],
@@ -67,6 +91,8 @@ def release(folder, destination, store, version, report=print):
                             pass  # Check CRC and end of stream without retaining a whole region.
                 name = "maps/"+path.as_posix()
                 manifest["files"][name] = dict(bytes=len(data), sha256=checksum(data))
+                if name in expected and manifest["files"][name]["sha256"]!=expected[name]:
+                    raise ValueError(f"来源校验失败 {name}")
                 bundle.writestr(ZipInfo(name), data)
             manifest["revision"] = checksum(json_bytes(manifest))[:16]
             bundle.writestr(ZipInfo("nz-map.json"), json.dumps(

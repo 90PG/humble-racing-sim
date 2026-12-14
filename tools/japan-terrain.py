@@ -116,15 +116,19 @@ def download_tiles(names, tiles_dir):
     def fetch(name):
         url = f"https://copernicus-dem-90m.s3.amazonaws.com/{name}/{name}.tif"
         out = tiles_dir / f"{name}.tif"
+        tmp = out.with_suffix(".tif.part")
         print(f"  DEM 下载 {name}.tif …", flush=True)
-        result = subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(out), url],
+        result = subprocess.run(["curl", "-fsSL", "--retry", "3", "-w", "%{http_code}", "-o", str(tmp), url],
                                 capture_output=True, text=True)
-        if result.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
-            out.unlink(missing_ok=True)
-            if result.returncode == 22:  # 404：S3 无此瓦片（纯洋面格不存在）
+        if result.returncode != 0 or not tmp.exists() or tmp.stat().st_size < 1024:
+            tmp.unlink(missing_ok=True)
+            if result.stdout == "404":
                 (tiles_dir / f"{name}.404").write_text("404\n")
                 return None
             raise RuntimeError(f"DEM 瓦片下载失败 {url}")
+        with rasterio.open(tmp) as probe:
+            probe.read(1)
+        tmp.replace(out)
         return name
 
     with futures.ThreadPoolExecutor(8) as pool:
@@ -148,19 +152,21 @@ def fetch_glo30(sources, tiles_dir):
 
     def fetch(job):
         name30, tif = job
+        tmp = tif.with_suffix(".tif30.part")
         url = f"https://copernicus-dem-30m.s3.amazonaws.com/{name30}/{name30}.tif"
         for _attempt in (1, 2):
-            r = subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(tif), url],
+            r = subprocess.run(["curl", "-fsSL", "--retry", "3", "-w", "%{http_code}", "-o", str(tmp), url],
                                capture_output=True, text=True)
-            if r.returncode == 0 and tif.exists() and tif.stat().st_size >= 1024:
+            if r.returncode == 0 and tmp.exists() and tmp.stat().st_size >= 1024:
                 try:  # 完整性：全波段解码（S45_E167 的截断块在 (2,0)，4×4 角窗探测漏过）
-                    with rasterio.open(tif) as probe:
+                    with rasterio.open(tmp) as probe:
                         probe.read(1)
+                    tmp.replace(tif)
                     return
                 except Exception:
                     pass
-            tif.unlink(missing_ok=True)
-            if r.returncode == 22:
+            tmp.unlink(missing_ok=True)
+            if r.stdout == "404":
                 (tiles_dir / f"{name30}.n30").write_text("404\n")
                 return
         raise RuntimeError(f"GLO-30 瓦片下载失败 {url}")
@@ -280,11 +286,11 @@ def write_gzip(out, data):
 
 def regional_terrain_packs():
     prefix = REGISTRY['filePrefix']
-    for path in sorted((ROOT / 'maps').glob(f'{prefix}-*.gz')):
-        layer = path.name[len(prefix)+1:]
-        if layer.startswith(('trunk', 'skin-', 'dem-', 'detail-')) or layer.endswith('.part.gz'):
-            continue
-        yield path
+    # Address, survey, rail and street packs share the national prefix.
+    for region in sorted(REGISTRY['prefectures'],key=lambda p:p['id']):
+        path=ROOT/'maps'/f"{prefix}-{region['id']}.gz"
+        if path.is_file():
+            yield path
 
 
 def composite_grid(bounds, margin, step):
@@ -343,6 +349,25 @@ def run_pref(args):
     pack = read_pack(pack_path)
     bounds = pack["bounds"]
     step = pick_step(bounds, margin=6000, ladder=(180, 240, 300, 360))
+    if args.reuse_from and args.reuse_from.is_file():
+        previous=read_pack(args.reuse_from)
+        grid=previous.get("elevGrid")
+        if grid and previous.get("id")==pack["id"]:
+            x,z,res,w,h,base=grid
+            a,b,c,d=bounds
+            if (res<=step and x<=a-4000 and z<=b-4000 and x+(w-1)*res>=c+4000 and
+                    z+(h-1)*res>=d+4000 and len(previous["elevData"])==w*h):
+                pack.update(elevGrid=grid,elevData=previous["elevData"])
+                pack_codec.write_pack(pack_path,pack)
+                meta_path=ROOT/".map-cache"/REGISTRY["cacheDir"]/(pref["id"]+".meta.json")
+                if meta_path.is_file():
+                    meta=json.loads(meta_path.read_bytes())
+                    meta.update(terrainStep=res,packBytes=pack_path.stat().st_size)
+                    meta_path.write_text(json.dumps(meta,ensure_ascii=False),encoding="utf-8")
+                print(f"[{pref['name']}] 复用同坐标系 {res}m 远景地形，基线 {base}m")
+                return
+    if args.offline:
+        raise ValueError(f"离线缺少可复用远景高程 {pack_path.name}")
     print(f"[{pref['name']}] 地形格 @ {step}m …")
     gx0, gz0, cols, rows, ground = build_grid(bounds, 6000, step, DEM_DIR, land_filter=False)
     baseline = national_baseline()
@@ -363,17 +388,19 @@ def run_trunk(args):
         raise RuntimeError("先跑 tools/japan-merge-trunk.py 合并出 maps/jp-trunk.gz")
     data = read_pack(trunk_path)
     bounds = data["bounds"]
-    healed = 0
+    baselines=set()
     for p in regional_terrain_packs():
         d = read_pack(p)
-        if any(k.endswith("Grid") for k in d):
-            healed += 1
-    if not healed:
+        if "elevGrid" in d:
+            baselines.add(d["elevGrid"][5])
+    if not baselines:
         raise RuntimeError("大区包还没有地形（elevGrid）——先跑各省 --pref 生成再 --trunk（合成依赖已愈合的大区格）")
+    if len(baselines)!=1:
+        raise ValueError("区域地形基线不一致，请重新生成地形")
     step1800 = pick_step(bounds, margin=10000, ladder=(1800, 2400, 3000))
     print("[trunk] 1800m 兜底格（大区合成）…")
     grid = composite_grid(bounds, 10000, step1800)
-    baseline = national_baseline()
+    baseline = baselines.pop()
     gx0, gz0, cols, rows, ground = grid
     data["demGrid"] = [gx0, gz0, step1800, cols, rows, baseline]
     data["demData"] = encode_field(ground, baseline)
@@ -394,6 +421,8 @@ def main():
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--pref", help="県 id/名称：180m 地形并入県包")
     scope.add_argument("--trunk", action="store_true", help="全国 1800m 兜底 + 900m 格")
+    parser.add_argument("--reuse-from",type=Path,help="从同区旧路网包复用覆盖当前范围的远景地形")
+    parser.add_argument("--offline",action="store_true",help="仅使用已生成的区域地形")
     parser.add_argument("--registry", type=Path, default=ROOT / "tools" / "japan-prefectures.json",
                         help="全国注册表（默认日本；新西兰用 nz-regions.json）")
     args = parser.parse_args()

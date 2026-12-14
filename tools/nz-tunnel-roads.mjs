@@ -11,6 +11,7 @@ const passages=new Function(read('src/data/nz-road-tags.js')+';return NZ_BUILDIN
 const regions=JSON.parse(read('tools/nz-regions.json')).prefectures;
 const point=(r,i)=>[r[7][i],r[7][i+1]];
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const sameName=(a,b)=>a&&b&&(a===b||a.split(' / ').some(alias=>alias&&b.split(' / ').includes(alias)));
 
 function trace(names,joins,tunnel,end,limit){
   const path=[],seen=new Set([tunnel]);
@@ -24,7 +25,7 @@ function trace(names,joins,tunnel,end,limit){
         const q=point(next,i+dir);
         const dot=((q[0]-p[0])*(p[0]-previous[0])+(q[1]-p[1])*(p[1]-previous[1]))/
           (distance(q,p)*distance(p,previous)||1);
-        const same=names[next[1]]&&names[next[1]]===names[road[1]];
+        const same=sameName(names[next[1]],names[road[1]]);
         if(dot<(same?-.5:.25))continue;
         choices.push({next,i,dir,score:dot+(same?.55:0)-Math.abs(next[4]-road[4])*.18});
       }
@@ -43,15 +44,12 @@ function trace(names,joins,tunnel,end,limit){
       if(k===0||k===road[7].length-4)break;
     }
     if(points.length<2)break;
-    path.push({id:road[0],deck:road[3]===1,width:road[2],points});
+    path.push({id:road[0],deck:road[3]===1,width:road[2],points,nodes:[node,road[7][k+3]]});
   }
   return {path,run};
 }
 
-export function findTunnels(pack,limit=3200){
-  const {roads,names}=pack;
-  const bores=roads.filter(r=>r[3]===-1&&!passages.has(r[0]));
-  if(!bores.length)return [];
+function roadJoins(roads){
   const joins=new Map();
   for(const r of roads){
     const pts=r[7];
@@ -62,7 +60,14 @@ export function findTunnels(pack,limit=3200){
       joins.get(node).push([r,k]);
     }
   }
-  const results=[];
+  return joins;
+}
+
+export function findTunnels(pack,limit=3200){
+  const {roads,names}=pack;
+  const bores=roads.filter(r=>r[3]===-1&&!passages.has(r[0]));
+  if(!bores.length)return [];
+  const joins=roadJoins(roads),results=[];
   for(const bore of bores){
     const pts=bore[7],line=[];
     for(let k=0;k<pts.length;k+=4)line.push(point(bore,k));
@@ -77,8 +82,43 @@ export function findTunnels(pack,limit=3200){
   return results;
 }
 
-export function nationalTunnels(){
-  const found=new Map(),measured=new Set();
+// Trace both carriageways out from the last city-surveyed way. Include
+// the far approach when a bridge ends exactly at the road name change.
+export function motorwayApproaches({roads,names,survey},measured){
+  // A short link may lack the one-way flag. Trust connected centrelines
+  // with the same bilingual name in either order.
+  const main=roads.filter(r=>r[4]===0&&r[3]>=0);
+  if(!main.some(r=>measured.has(r[0])))return [];
+  const labels=names.map(n=>n?.split(/\s*\/\s*/).sort().join(' / '));
+  const byId=new Map(main.map(r=>[r[0],labels[r[1]]]));
+  const joins=roadJoins(main),paths=[];
+  for(const r of main){
+    const name=byId.get(r[0]);
+    if(!name||name==='匝道'||!measured.has(r[0]))continue;
+    for(const end of [0,r[7].length-4]){
+      const key=r[7][end+3];
+      if(!joins.get(key)?.some(([q])=>sameName(byId.get(q[0]),name)&&!measured.has(q[0])))continue;
+      const {path}=trace(labels,joins,r,end,10000);
+      const parts=[];
+      for(const part of path){
+        if(measured.has(part.id))break;
+        if(!sameName(byId.get(part.id),name)){
+          if(parts.at(-1)?.deck&&!part.deck)parts.push(part);
+          break;
+        }
+        parts.push(part);
+      }
+      if(parts.length){
+        const anchor=survey?.profiles[r[0]]?.find(p=>p[0]===r[7][end]&&p[1]===r[7][end+1]);
+        paths.push({name,path:parts,boundary:r[7],anchor:anchor?.[2]});
+      }
+    }
+  }
+  return paths;
+}
+
+export function nationalRoads(){
+  const found=new Map(),measured=new Set(),motorways=[];
   const gzip=new Function(read('src/data/wellington.js')+';return WELLINGTON_MAP_GZIP;')();
   const city=JSON.parse(gunzipSync(Buffer.from([gzip].flat().join(''),'base64')));
   if(city.roadElevation==='datum')for(const road of city.roads)measured.add(road[0]);
@@ -87,13 +127,19 @@ export function nationalTunnels(){
     if(!fs.existsSync(file))throw Error('Missing region '+id);
     const data=gunzipSync(fs.readFileSync(file));
     const pack=decode(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));
-    for(const key of Object.keys(pack.survey?.profiles||{}))measured.add(+key);
+    // Region packs overlap. Start only from the region that owns each
+    // high-resolution survey, not every copy of the same OSM way.
+    const local=new Set(Object.keys(pack.survey?.profiles||{}).map(Number));
+    if(id==='wellington'&&city.roadElevation==='datum')for(const row of city.roads)local.add(row[0]);
+    for(const key of local)measured.add(key);
+    for(const route of motorwayApproaches(pack,local))motorways.push({...route,region:id});
     for(const bore of findTunnels(pack)){
       const prev=found.get(bore.id);
       const reach=b=>b.ends.reduce((s,e)=>s+e.run,0);
       if(!prev||bore.ends.length<prev.ends.length||bore.ends.length===prev.ends.length&&reach(bore)>reach(prev))
-        found.set(bore.id,bore);
+        found.set(bore.id,{...bore,region:id});
     }
   }
-  return [...found.values()].filter(t=>!measured.has(t.id)).sort((a,b)=>a.id-b.id);
+  const bores=[...found.values()].filter(t=>!measured.has(t.id)).sort((a,b)=>a.id-b.id);
+  return {bores,motorways};
 }

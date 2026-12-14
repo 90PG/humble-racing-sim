@@ -11,7 +11,7 @@ export function pavementWidth(points,x,z,base){
   let nearest=Infinity,total=0,sum=0;
   for(const [px,pz,width] of points){
     const d=(px-x)**2+(pz-z)**2;
-    if(d>=32**2||!(width>=3.2&&width<=8.6))continue;
+    if(d>=32**2||!(width>=3.2&&width<=17)||width>8.6&&Math.abs(width-base)>2)continue;
     nearest=Math.min(nearest,d);
     const w=(1-d/32**2)**3;
     sum+=width*w;

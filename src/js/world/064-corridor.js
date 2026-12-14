@@ -30,7 +30,7 @@ async function nzRoadTerrain(config,project){
       const bytes=await nationFetchPack(local);
       if(bytes.byteLength===512*512*2)return new Int16Array(bytes);
     }catch(e){console.warn('本地高程读取失败',block.key,e)}
-    const key='nz-dem8-v1/'+block.key+'/'+source.etags.join('/');
+    const key='nz-dem8-v2/'+block.key+'/'+RallyRuntime.demRevision(block.index,source);
     let bytes=await jidb.get(key);
     if(bytes?.byteLength!==512*512*2){
       bytes=await remote(block,source);

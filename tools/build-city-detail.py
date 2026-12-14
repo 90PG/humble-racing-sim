@@ -4,6 +4,7 @@ import gzip
 import json
 import math
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -101,10 +102,8 @@ class Detail(osmium.SimpleHandler):
         return ocean
 
 
-def build(prefix, proj, region, path):
+def write_detail(prefix, region, detail):
     name = region['id']
-    detail = Detail(proj, *region['origin'])
-    detail.apply_file(str(path), locations=True)
     if not detail.tiles:
         raise ValueError(f'No features in {name}: check source coverage')
     sea=detail.sea()
@@ -117,6 +116,38 @@ def build(prefix, proj, region, path):
 
 def extract(source, regions, prefix, proj):
     # Scan a common PBF once per batch, retaining all nodes of crossing ways.
+    if not shutil.which('osmium'):
+        # The Python distribution includes libosmium but not osmium-tool.
+        # Dispatch the same complete ways to the small city windows.
+        details=[Detail(proj,*r['origin']) for r in regions]
+        stream=(osmium.FileProcessor(str(source),osmium.osm.NODE|osmium.osm.WAY)
+                .with_locations().with_filter(osmium.filter.KeyFilter('natural','highway','railway','building')))
+        for obj in stream:
+            if obj.is_node():
+                if obj.tags.get('natural')!='tree' and obj.tags.get('highway') not in ('crossing','street_lamp'):
+                    continue
+                nodes=[obj]
+            else:
+                if not (obj.tags.get('building') or obj.tags.get('railway') or obj.tags.get('natural')=='coastline'):
+                    continue
+                nodes=obj.nodes
+            if not nodes or not all(n.location.valid() for n in nodes):
+                continue
+            lon,lat=nodes[0].location.lon,nodes[0].location.lat
+            for region,detail in zip(regions,details):
+                x,y=region['origin']
+                if not (abs(lon-x)<.05 and abs(lat-y)<.044):
+                    if obj.is_node() or (not obj.tags.get('railway') and obj.tags.get('natural')!='coastline'):
+                        continue
+                    if not any(abs(n.lon-x)<.05 and abs(n.lat-y)<.044 for n in nodes):
+                        continue
+                if obj.is_node():
+                    detail.node(obj)
+                else:
+                    detail.way(obj)
+        for region,detail in zip(regions,details):
+            write_detail(prefix,region,detail)
+        return
     with tempfile.TemporaryDirectory() as tmp:
         config = Path(tmp) / 'extract.json'
         jobs = []
@@ -127,11 +158,14 @@ def extract(source, regions, prefix, proj):
         config.write_text(json.dumps(dict(directory=tmp, extracts=jobs)))
         subprocess.run(['osmium','extract','-c',config,'-s','complete_ways',source],check=True)
         for region, job in zip(regions, jobs):
-            build(prefix, proj, region, Path(tmp)/job['output'])
+            detail=Detail(proj,*region['origin'])
+            detail.apply_file(str(Path(tmp)/job['output']),locations=True)
+            write_detail(prefix,region,detail)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source',type=Path,help='Use the same OSM snapshot as the national roads')
     parser.add_argument('regions', nargs='*', help='Region IDs (default: all registered regions)')
     args = parser.parse_args()
     registries = [json.loads((ROOT/'tools'/(r+'.json')).read_text()) for r in REGISTRIES]
@@ -145,7 +179,9 @@ if __name__ == '__main__':
                 continue
             cache = ROOT/'.map-cache'/data['cacheDir']
             source = ROOT/data['source']['pbf'] if 'source' in data else cache/(region.get('pbfRegion',region['region'])+'-latest.osm.pbf')
-            if not source.exists():
+            if args.source:
+                source=args.source
+            elif not source.exists():
                 source = cache/(data['cacheDir']+'-latest.osm.pbf')
             batches.setdefault(source, []).append(region)
         for source, regions in batches.items():

@@ -171,10 +171,14 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.updated=elapsed;
   }
 
+  function tripCapacity(){
+    return Math.min(Math.ceil(size/3),Math.ceil(origins.length/12),stops.size);
+  }
+
   function tick(dt,time,car,mode,crossing,environment){
     const conditions=trafficConditions(mode,environment);
     if(dt>0&&conditions.goal&&addresses)addresses(512,addAddress);
-    const goal=Math.min(conditions.goal,Math.ceil(size/3),Math.ceil(origins.length/12),stops.size);
+    const goal=Math.min(conditions.goal,tripCapacity());
     if(!goal){rendered.length=cars.length=population.length=0;previousPlayer=null;return}
     if(dt<=0)return;
     automatic=mode==='auto'||mode==='live';
@@ -271,5 +275,5 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       if(intersects(c))rendered.push(c);
     }
   }
-  return {track,population,cars,rendered,selectVisible,tick,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {track,population,cars,rendered,tripCapacity,selectVisible,tick,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

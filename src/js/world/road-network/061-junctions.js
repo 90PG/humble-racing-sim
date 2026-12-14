@@ -1,5 +1,5 @@
-// Trim the incident strips at a common perimeter. Only connected, surveyed
-// at-grade arms share these triangles. Bridge decks and lane splits have
+// Trim the incident strips at a common perimeter. Only connected at-grade
+// arms with a shared plane join here. Bridge decks and lane splits have
 // their own cross-sections and must never be joined by proximity.
 function cityIntersectionPatches(samples,roads,groups){
   const patches=new Map(),verges=new Map(),complex=[];
@@ -11,7 +11,7 @@ function cityIntersectionPatches(samples,roads,groups){
     const scenic=group.some(i=>roads[samples[i].road].scenic);
     if(group.some(i=>{
       const s=samples[i],r=roads[s.road];
-      return (!r.datum&&!roundabout&&!scenic)||r.structure!==0||s.deck||s.section||s.p.distanceToSquared(origin.p)>.001;
+      return (!r.datum&&!roundabout&&!scenic&&!origin.grade.plane?.local)||r.structure!==0||s.deck||s.section||s.p.distanceToSquared(origin.p)>.001;
     }))continue;
     const arms=[];
     for(const i of group){

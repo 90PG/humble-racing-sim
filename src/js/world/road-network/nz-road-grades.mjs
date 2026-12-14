@@ -1,0 +1,261 @@
+// A DEM can contain a pre-construction hillside, a tree or the bottom
+// of a cutting. These estimates are only for unsurveyed NZ through roads.
+// Positions are in metres. Keep the mapped layer and the original road
+// relief above the finished earthworks (levels) independent of the fit.
+const limit=[.095,.14,.16];
+const trigger=[.105,.17,.175];
+
+function usable(r){
+  return r.rank<=2&&r.structure===0&&(!(r.fixedProfile||r.datum)||r.surveyed)&&!r.scenic&&
+    !r.openApproach&&!r.passage&&!r.roundabout;
+}
+
+// The minimum and maximum grade-limited envelopes meet on good sections.
+// An isolated spike should not tilt the whole road, so reject single
+// outliers first. Fixed endpoints take precedence over the envelopes.
+export function gradeProfile(d,h,maxGrade){
+  const last=d.length-1,run=d[last];
+  if(!last||run<.1)return h;
+  const grade=Math.max(maxGrade,Math.abs(h[last]-h[0])/run);
+  const low=h.slice(),high=h.slice();
+  for(let i=1;i<last;i++){
+    const left=i-1,right=i+1;
+    const a=h[left],b=h[right];
+    if((h[i]-a)*(h[i]-b)>0&&Math.abs(h[i]-a)>grade*(d[i]-d[left])&&
+       Math.abs(h[i]-b)>grade*(d[right]-d[i])){
+      low[i]=high[i]=a+(b-a)*(d[i]-d[left])/(d[right]-d[left]||1);
+    }
+  }
+  for(const dir of [1,-1]){
+    for(let i=dir===1?1:last-1;i>=0&&i<=last;i+=dir){
+      const m=grade*Math.abs(d[i]-d[i-dir]);
+      low[i]=Math.min(low[i],low[i-dir]+m);
+      high[i]=Math.max(high[i],high[i-dir]-m);
+    }
+  }
+  const y=h.slice();
+  for(let i=1;i<last;i++){
+    const a=grade*d[i],b=grade*(run-d[i]);
+    const min=Math.max(h[0]-a,h[last]-b),max=Math.min(h[0]+a,h[last]+b);
+    y[i]=Math.max(min,Math.min(max,(low[i]+high[i])*.5));
+  }
+  // Average only around displaced stations. Linear interpolation of
+  // neighbours on an irregular grid preserves the grade bound.
+  for(let pass=0;pass<5;pass++){
+    const prev=y.slice();
+    for(let i=1;i<last;i++){
+      const a=d[i]-d[i-1],b=d[i+1]-d[i];
+      if(!a||!b||Math.abs(h[i]-prev[i])<.001&&Math.abs(h[i-1]-prev[i-1])<.001&&
+         Math.abs(h[i+1]-prev[i+1])<.001)continue;
+      y[i]=.5*(prev[i]+(b*prev[i-1]+a*prev[i+1])/(a+b));
+    }
+  }
+  return y;
+}
+
+export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
+  const done=new Set();
+  const at=i=>roads[owners[i]];
+  const measured=i=>at(i).surveyed?.[i-at(i)._start];
+  const height=i=>P[i*4+1];
+  const distance=i=>P[i*4+3];
+  const end=(r,i)=>i===r._start||i===r._end;
+  const rim=i=>at(i).rimHeights?.[i-at(i)._start];
+  // City profiles fade toward a coarse DEM at their outer boundary. Where
+  // native measurements now continue the same road, restore that support
+  // along connected surveyed stations. Do not cross into unrelated roads.
+  const reach=new Map(),queue=[];
+  function support(i,d){
+    if(d>=320||d>=(reach.get(i)??Infinity)||!Number.isFinite(rim(i)))return;
+    reach.set(i,d);
+    queue.push(i);
+  }
+  for(const [i,group] of joins){
+    if(!measured(i))continue;
+    for(const j of group)if(Math.abs(height(i)-rim(j))<.03)support(j,0);
+  }
+  for(let n=0;n<queue.length;n++){
+    const i=queue[n],r=at(i),d=reach.get(i);
+    for(const j of joins.get(i)||[])support(j,d);
+    if(i>r._start)support(i-1,d+distance(i)-distance(i-1));
+    if(i<r._end)support(i+1,d+distance(i+1)-distance(i));
+  }
+  for(const [i,d] of reach){
+    const group=joins.get(i);
+    if(group?.some(j=>!Number.isFinite(rim(j))&&Math.abs(height(j)-rim(i))>.03))continue;
+    const f=Math.min(1,(320-d)/200);
+    const change=(rim(i)-height(i))*f*f*(3-2*f);
+    P[4*i+1]+=change;
+    if(levels&&at(i).structure)levels[i]+=Math.round(change*100);
+    if(f===1&&at(i).surveyed)at(i).surveyed[i-at(i)._start]=1;
+  }
+  for(const r of roads)if(r.rimHeights)r.rimHeights=null;
+  // Where a surveyed mainline shares a node with an estimated ramp,
+  // tie the ramp to the measured pavement before limiting its grade.
+  // Separate layers can coincide in plan but never share this node.
+  for(const [i,group] of joins){
+    if(i!==group[0])continue;
+    const control=group.find(measured);
+    if(control==null||group.some(j=>measured(j)&&Math.abs(height(j)-height(control))>.03))continue;
+    for(const j of group){
+      const r=at(j);
+      if(!usable(r)||measured(j)||!end(r,j))continue;
+      const delta=height(control)-height(j);
+      if(Math.abs(delta)<.001||Math.abs(delta)>2)continue;
+      const dir=j===r._start?1:-1;
+      let last=j;
+      do{last+=dir}
+      while(!end(r,last)&&!joins.has(last)&&!measured(last)&&Math.abs(distance(last)-distance(j))<45);
+      const span=Math.abs(distance(last)-distance(j));
+      if(span<.1)continue;
+      for(let k=j;k!==last;k+=dir)P[4*k+1]+=delta*(1-Math.abs(distance(k)-distance(j))/span);
+      r.estimatedGrade=true;
+    }
+  }
+  const sides=new Map();
+  // A minor side street at an interior point need not force an abrupt
+  // kink. Only use it if there is room to taper before its next junction.
+  function sideStreet(i){
+    const group=joins.get(i);
+    if(group?.length!==2||end(at(i),i))return false;
+    const j=group[0]===i?group[1]:group[0],s=at(j);
+    if(s.rank<4||s.structure||s.fixedProfile||s.datum||s.roundabout||s.passage||
+       !end(s,j)||Math.abs(height(i)-height(j))>.03)return false;
+    const dir=j===s._start?1:-1;
+    let k=j;
+    do{k+=dir}
+    while(!end(s,k)&&!joins.has(k)&&Math.abs(distance(k)-distance(j))<50);
+    const span=Math.abs(distance(k)-distance(j));
+    if(span<35)return false;
+    sides.set(i,{j,k,dir,span});
+    return true;
+  }
+  // A bridge limits the height below it, a tunnel limits the depth above
+  // it. Test the interpolated crossing, not the (often noisy) DEM on
+  // either side. The importer's 6.3 m separation includes the deck slab.
+  const candidates=[];
+  function crossings(i,j,index,out){
+    const a=i*4,b=j*4,dx=P[b]-P[a],dz=P[b+2]-P[a+2];
+    nearby(Math.min(i,j),candidates);
+    for(const k of candidates){
+      const other=at(k);
+      if(!other.structure||k===other._end)continue;
+      const c=4*k,ex=P[c+4]-P[c],ez=P[c+6]-P[c+2],det=dx*ez-dz*ex;
+      if(Math.abs(det)<.0001)continue;
+      const x=P[c]-P[a],z=P[c+2]-P[a+2],u=(x*ez-z*ex)/det,v=(x*dz-z*dx)/det;
+      if(u<0||u>1||v<0||v>1)continue;
+      if(u<1e-6&&joins.get(i)?.some(n=>at(n)===other)||
+         u>1-1e-6&&joins.get(j)?.some(n=>at(n)===other))continue;
+      const ground=height(i)*(1-u)+height(j)*u,deck=height(k)*(1-v)+height(k+1)*v;
+      const sign=Math.sign(other.structure);
+      out.push({index,u,sign,cap:Math.max(sign*ground,sign*deck-6.3)});
+    }
+  }
+  // Only a true degree-two node can extend the same road through another
+  // way. Never join parallel carriageways or coincident overpasses by XY.
+  function next(i){
+    const group=joins.get(i),r=at(i);
+    if(group?.length!==2||!end(r,i))return;
+    const j=group[0]===i?group[1]:group[0],s=at(j);
+    if(s!==r&&usable(s)&&s.rank===r.rank&&end(s,j)&&!measured(j)&&Math.abs(height(i)-height(j))<.03)return j;
+  }
+  function walk(i,dir,seen){
+    const path=[];
+    for(;;){
+      if(seen.has(i))break;
+      seen.add(i);
+      path.push([i]);
+      if(measured(i))break;
+      if((joins.has(i)||end(at(i),i))&&!sideStreet(i)){
+        const j=next(i);
+        if(j==null||seen.has(j))break;
+        path.at(-1).push(j);
+        seen.add(j);
+        i=j;dir=i===at(i)._start?1:-1;
+      }
+      i+=dir;
+    }
+    return path;
+  }
+  for(const r of roads){
+    if(!usable(r))continue;
+    for(let i=r._start+1;i<=r._end;i++){
+      const span=distance(i)-distance(i-1);
+      if(Math.abs(height(i)-height(i-1))<=trigger[r.rank]*span+.01||done.has(i)||measured(i)&&measured(i-1))continue;
+      const seen=new Set();
+      const path=walk(i-1,-1,seen).reverse().concat(walk(i,1,seen));
+      if(path.length<3)continue;
+      const d=[],h=[];
+      let run=0;
+      for(let k=0;k<path.length;k++){
+        if(k){
+          const a=path[k-1][0],b=path[k][0];
+          run+=Math.hypot(P[a*4]-P[b*4],P[a*4+2]-P[b*4+2]);
+        }
+        d.push(run);h.push(height(path[k][0]));
+        if(k&&k<path.length-1)for(const j of path[k])done.add(j);
+      }
+      const maxGrade=limit[r.rank],y=gradeProfile(d,h,maxGrade);
+      const pins=new Set([0,path.length-1]);
+      const constraints=[];
+      for(let k=1;nearby&&k<path.length;k++){
+        const a=path[k-1].find(i=>path[k].some(j=>at(i)===at(j)));
+        if(a==null)continue;
+        const b=path[k].find(j=>at(j)===at(a));
+        crossings(a,b,k,constraints);
+      }
+      const sidePins=[];
+      for(let k=1;k<path.length-1;k++){
+        const side=sides.get(path[k][0]);
+        if(!side)continue;
+        // Retain the original junction unless it makes either pinned
+        // approach too steep. Cap the shift at 3% of the taper length.
+        const delta=Math.min(1.5,.03*side.span);
+        const left=sidePins.at(-1)??0,right=path.length-1;
+        const lo=Math.max(h[left]-maxGrade*(d[k]-d[left]),h[right]-maxGrade*(d[right]-d[k]));
+        const hi=Math.min(h[left]+maxGrade*(d[k]-d[left]),h[right]+maxGrade*(d[right]-d[k]));
+        const shift=Math.max(-delta,Math.min(delta,(lo<=hi?Math.max(lo,Math.min(hi,h[k])):y[k])-h[k]));
+        pins.add(k);
+        sidePins.push(k);
+        h[k]+=shift;
+      }
+      function refit(){
+        let first=0;
+        for(const last of [...pins].sort((a,b)=>a-b)){
+          if(!last)continue;
+          const fitted=gradeProfile(d.slice(first,last+1).map(n=>n-d[first]),h.slice(first,last+1),maxGrade);
+          for(let k=first;k<=last;k++)y[k]=fitted[k-first];
+          first=last;
+        }
+      }
+      if(pins.size>2)refit();
+      for(const {index:k,u,sign,cap} of constraints){
+        const excess=sign*((1-u)*y[k-1]+u*y[k])-cap;
+        if(excess<=1e-6)continue;
+        const weight=(pins.has(k-1)?0:1-u)+(pins.has(k)?0:u);
+        if(weight<=1e-6)continue;
+        // Preserve the proposed slope if both points can move. At a
+        // surveyed endpoint only the free station takes the correction.
+        for(const j of [k-1,k])if(!pins.has(j)){
+          h[j]=y[j]-sign*excess/weight;
+          pins.add(j);
+        }
+        refit();
+      }
+      // Closely spaced crossings can impose incompatible constraints.
+      // Leave that stretch alone in preference to losing headroom.
+      if(constraints.some(({index:k,u,sign,cap})=>sign*((1-u)*y[k-1]+u*y[k])>cap+1e-5))continue;
+      for(const k of sidePins){
+        const {j,k:finish,dir,span}=sides.get(path[k][0]),change=y[k]-height(j);
+        if(Math.abs(change)<.0001)continue;
+        for(let q=j;q!==finish;q+=dir)P[4*q+1]+=change*(1-Math.abs(distance(q)-distance(j))/span);
+        at(j).estimatedGrade=true;
+      }
+      for(let k=1;k<path.length-1;k++)for(const j of path[k]){
+        if(Math.abs(height(j)-y[k])<.0001)continue;
+        P[j*4+1]=y[k];
+        at(j).estimatedGrade=true;
+      }
+    }
+  }
+}

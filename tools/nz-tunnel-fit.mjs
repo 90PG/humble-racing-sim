@@ -3,7 +3,7 @@
 export function stations(end,limit){
   const out=[];
   let run=0;
-  for(const {id,deck,width,points} of end.path){
+  for(const {id,deck,width,points,nodes} of end.path){
     for(let i=1;i<points.length;i++){
       const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z;
       const length=Math.hypot(dx,dz),count=Math.ceil(length/4);
@@ -11,7 +11,8 @@ export function stations(end,limit){
       for(let j=0;j<=count;j++){
         if(i>1&&!j)continue;
         const t=j/count,d=run+t*length;
-        out.push({id,deck,width,x:x+dx*t,z:z+dz*t,d,ux:dx/length,uz:dz/length});
+        const node=i===1&&!j?nodes?.[0]:i===points.length-1&&j===count?nodes?.[1]:0;
+        out.push({id,deck,width,node,x:x+dx*t,z:z+dz*t,d,ux:dx/length,uz:dz/length});
         if(d>=limit)return out;
       }
       run+=length;
@@ -73,4 +74,35 @@ export function measureApproach(points,ground){
     profile.push({...p,h:f.height});
   }
   return {...portal,first,profile};
+}
+
+// Native coverage can stop in a long bridge or a bend with no reliable
+// crossfall. Leave a full taper on exposed pavement before that gap.
+export function motorwayProfile(points,ground,anchor){
+  const decks=points.filter(p=>p.deck);
+  let index=0;
+  const samples=points.map(p=>{
+    while(index<decks.length&&decks[index].d<=p.d-15)index++;
+    return index<decks.length&&decks[index].d<p.d+15?{...p,deck:true}:p;
+  });
+  const fit=measureApproach(samples,ground);
+  if(!fit)return null;
+  const profile=fit.profile;
+  if(anchor!=null&&profile.length){
+    // The city survey also estimated the deck at its final joint. Align
+    // the new pavement with that observation, not the coarse-grid infill.
+    const delta=anchor-profile[0].h;
+    if(Math.abs(delta)>1.5)return null;
+    for(const p of profile)p.h+=delta*Math.max(0,1-p.d/90);
+  }
+  const steep=profile.findIndex((p,i)=>i&&Math.abs(p.h-profile[i-1].h)>.09*(p.d-profile[i-1].d)+.001);
+  if(steep>=0)profile.length=steep;
+  let end=profile.at(-1)?.d;
+  for(let i=profile.length-1;i>=0&&profile[i].d>=end-90;i--){
+    if(profile[i].deck){
+      profile.length=i;
+      end=profile.at(-1)?.d;
+    }
+  }
+  return end>=70?fit:null;
 }

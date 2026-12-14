@@ -19,15 +19,16 @@ from shapely.affinity import translate
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from nz_cache import RasterCache,workspace,PBF,managed_pbf,prune_pbf,fingerprint
 from nz_roads import Way,Building,extent,cell,road_index,INDEX_VERSION
-from nz_map import select_tiles,ALGORITHM
-from nz_linz import Cache,Asset,sheet_bounds
+from nz_map import select_tiles,ALGORITHM,arguments
+from nz_coverage import inventory,expand_inventory,terrain_at
+from nz_linz import Cache,Asset,Catalog,sheet_bounds,ordered_collections
 from nz_gardens import ground_labels,ground_cover
 from nz_houses import observations,specifications,use,survey,unique,footprint
 from nz_frontage import StreetIndex,paved,street
 from nz_markings import strokes
-from nz_samples import Samples
+from nz_samples import Samples,prioritise_imagery
 from nz_survey_store import TileStore,block_name
-from nz_streets import lamp_height, generate, ensure_streets, assign_controllers, traffic_limits, lane_rules
+from nz_streets import lamp_height, generate, ensure_streets, assign_controllers, traffic_limits, lane_rules, regulatory_signs
 from nz_release import release
 from nz_roads import json_bytes
 
@@ -278,6 +279,32 @@ class CacheTests(unittest.TestCase):
         self.root=(Path(self.tmp.name)/"managed").resolve()
         self.root.mkdir()
 
+    def test_inspect_reports_actual_pixel_and_never_assigns_flight_dates_to_contours(self):
+        dem=self.root/"maps/nz-dem8"
+        audit=self.root/".map-cache/road-dem"
+        dem.mkdir(parents=True)
+        (audit/"coverage").mkdir(parents=True)
+        block="BP30-53"
+        tile="BP30_10000_0505"
+        pixels=np.zeros((512,512),dtype="<i2")
+        pixels[403,439]=-8303
+        raw=gzip.compress(pixels.tobytes())
+        (dem/(block+".gz")).write_bytes(raw)
+        (dem/(block+".gz.rev")).write_text("test")
+        (dem/"index.json").write_bytes(json_bytes(dict(files={block:[hashlib.sha256(raw).hexdigest(),"test"]})))
+        (audit/"road-coverage.json").write_bytes(json_bytes(dict(sourceTiles={tile:["survey"]})))
+        mask=np.zeros((512,512),dtype="uint8")
+        mask[403,439]=1
+        mask[403,438]=2
+        (audit/"coverage"/(block+".gz")).write_bytes(gzip.compress(mask.tobytes()))
+        point=terrain_at(self.root,1731999,5442001)
+        self.assertEqual(point["heightMetres"],169.7)
+        self.assertEqual(point["sheetCandidates"],[{"id":"survey"}])
+        other=terrain_at(self.root,1731991,5442001)
+        self.assertEqual(other["source"],"contour")
+        self.assertNotIn("sheetCandidates",other)
+        self.assertIsNone(terrain_at(self.root,1732000,5442001))
+
     def test_lru_preview_and_external_file_protection(self):
         root=self.root
         original=root.parent/"external.tiff"
@@ -386,6 +413,101 @@ class CacheTests(unittest.TestCase):
         path.write_bytes(b"corrupt")
         with self.assertRaises(FileNotFoundError):
             cache.crop(asset,Window(10,4,32,28))
+
+    def test_country_inventory_requires_capture_and_sheet_and_prioritises_visible_bridges(self):
+        import shapely
+        area=box(0,0,500,500)
+        def layer(key,res,end,extent):
+            return Mock(key=key,gsd=res,title=key,bounds=area,area=area,index=shapely.STRtree([extent]),
+                        data={"extent":{"temporal":{"interval":[[None,end]]}}})
+        layers={"fine":layer("fine",.075,"2025",box(0,0,250,500)),
+                "wide":layer("wide",.3,"2026",area),"dem":layer("dem",1,"2025",area),
+                "dsm":layer("dsm",1,"2025",area)}
+        catalog=Mock(regions=[{"id":"test"}],collections={},collection=lambda item:layers[item[0]])
+        catalog.candidates={"rgb":[((0,.075),"test",[("fine","a")]),((1,.3),"test",[("wide","b")])],
+                            "dem":[((0,1),"test",[("dem","c"),("dsm","d")])]}
+        stations=[[0,0,1,50,100,0,0,2],[1,0,2,100,100,0,1,1],[2,0,3,300,100,0,1,3],[3,0,4,600,100,0,0,2]]
+        fallback=np.array([[30,100,11],[30,102,11],[45,100,16],[800,100,23]])
+        result=inventory(catalog,stations,lambda s:None,fallback)
+        self.assertEqual(result["stats"]["contourSamples"],4)
+        self.assertEqual(result["stats"]["reviewSamples"],3)
+        self.assertEqual(result["contourOverlaps"],[dict(key="dem",count=3,ways=[11,16])])
+        self.assertEqual(result["stats"]["imagery"],3)
+        self.assertEqual(result["stats"]["paintCandidates"],2)
+        self.assertEqual(result["stats"]["contour"],2)
+        self.assertEqual(result["stats"]["reviewDem"],1)
+        self.assertEqual(result["tiles"][0][8:10],[1,0])
+        self.assertEqual(expand_inventory(result,set(),2),[(1,0),(0,0)])
+        self.assertEqual(expand_inventory(result,{(1,0)},1),[(0,0)])
+        self.assertEqual(arguments(["update","--expand","5"]).expand,5)
+
+    def test_catalog_prefers_capture_year_over_outdated_directory(self):
+        def link(stem,title):
+            return {"rel":"child","href":"./west-coast/"+stem+"/dem_1m/2193/collection.json",
+                    "file:checksum":"1220"+"0"*64,"title":title}
+        cache=Mock()
+        cache.metadata.side_effect=lambda key:{"links":[] if "imagery" in key else [
+            link("rural_2020-2022","West Coast (2020-2024)"),link("city_2023","Town (2023)")]}
+        choices=Catalog(cache,[]).candidates["dem"]
+        self.assertIn("rural_2020-2022",choices[0][2][0][0])
+
+    def test_overlapping_imagery_only_uses_old_paint_in_holes_and_uncovered_margins(self):
+        from rasterio.transform import Affine
+        newer=Mock(bounds=(1,0,3,2),transform=Affine(1,0,1,0,-1,2),width=2,height=2,
+                   valid=np.array([[255,0],[255,255]],dtype=np.uint8))
+        old=Mock(bounds=(0,0,3,2),transform=Affine(.5,0,0,0,-.5,2),width=6,height=4,
+                 valid=np.full((4,6),255,dtype=np.uint8))
+        old.valid[0,0]=0
+        prioritise_imagery([newer,old])
+        np.testing.assert_array_equal(old.valid>0,[[0,1,0,0,1,1],[1,1,0,0,1,1],
+                                                    [1,1,0,0,0,0],[1,1,0,0,0,0]])
+        edge=Mock(bounds=(2,0,4,2),transform=Affine(1,0,2,0,-1,2),width=2,height=2,
+                  valid=np.full((2,2),255,dtype=np.uint8))
+        prioritise_imagery([newer,edge])
+        np.testing.assert_array_equal(edge.valid>0,[[1,1],[0,1]])
+
+    def test_same_year_dem_prefers_the_latest_capture_interval(self):
+        catalog=Mock()
+        catalog.candidates={"dem":[((-2024,1,-2024),area,[name]) for area,name in
+                                   [("auckland","north"),("auckland","south"),("otago","irrelevant")]]}
+        dates={"north":"2024-06-26T12:00:00Z","south":"2024-11-03T11:00:00Z"}
+        catalog.collection=lambda key:Mock(data={"extent":{"temporal":{"interval":[[None,dates[key]]]}}})
+        choices=ordered_collections(catalog,"dem",["auckland"])
+        self.assertEqual([files[0] for _,_,files in choices],["south","north"])
+
+    def test_catalog_selects_fresh_ground_independently_from_paired_canopy(self):
+        area=box(0,0,100,100)
+        catalog=Catalog.__new__(Catalog)
+        catalog.regions=[dict(id="west-coast",bounds=area)]
+        catalog.candidates={"dem":[((0,1),"west-coast",["new"]),((1,1),"west-coast",["old","twin"])],
+                            "rgb":[((0,.1),"west-coast",["ortho"])]}
+        def collection(key):
+            item=Mock(bounds=area,area=area,items={area.bounds:None})
+            item.kind={"new":"dem","old":"dem","twin":"dsm","ortho":"rgb"}[key]
+            item.intersecting.return_value=[area.bounds]
+            item.asset.return_value=key
+            return item
+        catalog.collection=collection
+        self.assertEqual(catalog.select(area),dict(dem=["new","old"],dsm=["twin"],rgb=["ortho"]))
+
+    def test_incomplete_cache_cannot_erase_nearby_surveys_or_claim_another_graph(self):
+        folder=self.root/"maps"
+        payload={"algorithm":ALGORITHM,"houses":[],"widths":{3:[[1,2,4.2]]},
+                 "stats":{"paint":{}},"paint":[],"credits":[]}
+        with closing(TileStore(self.root)) as first,closing(TileStore(self.root/"new")) as second:
+            for key in [(1,1),(2,1)]:
+                first.save(key,"v1",payload)
+            first.pack(folder,lambda s:None)
+            before={p:p.read_bytes() for p in folder.glob("*.gz")}
+            second.save((1,1),"v2",payload)
+            with self.assertRaisesRegex(ValueError,"已安装测区"):
+                second.pack(folder,lambda s:None)
+            self.assertTrue(all(p.read_bytes()==b for p,b in before.items()))
+            (folder/"nz-source.json").write_bytes(json_bytes(dict(osm=dict(sha256="new"))))
+            second.save_streets("v1",b'{"format":"NZST1","osmSha256":"old"}')
+            with self.assertRaisesRegex(ValueError,"OSM"):
+                second.pack(folder,lambda s:None,streets_only=True)
+            self.assertFalse((folder/"nz-streets.gz").exists())
 
     def test_damage_is_detected_and_repair_is_idempotent(self):
         key=(10,-12)
@@ -525,6 +647,36 @@ class CacheTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 store.pack(folder,lambda msg:None,True)
 
+    def test_mapped_signs_need_a_known_direction_and_an_approaching_road(self):
+        self.assertEqual(list(regulatory_signs({"traffic_sign":"NZ:R1-1[30],R1-8.1",
+            "traffic_sign:direction":"forward"})),[("speed",30,"forward")])
+        self.assertEqual(list(regulatory_signs({"highway":"speed_camera","maxspeed":"80"})),[])
+        self.assertEqual(list(regulatory_signs({"traffic_sign":"maxspeed","maxspeed":"80",
+            "traffic_sign:direction":"backward"})),[("speed",80,"backward")])
+        source=self.root/"signs.osm"
+        source.write_text("""<osm version="0.6" generator="nz-map-test">
+          <node id="1" lat="-41" lon="174"/>
+          <node id="2" lat="-41" lon="174.0001"><tag k="highway" v="stop"/></node>
+          <node id="3" lat="-41" lon="174.0002"><tag k="highway" v="give_way"/>
+              <tag k="direction" v="backward"/></node>
+          <node id="4" lat="-41" lon="174.0003"><tag k="traffic_sign:forward" v="maxspeed[80]"/></node>
+          <node id="5" lat="-41" lon="174.0004"><tag k="highway" v="stop"/></node>
+          <node id="6" lat="-41" lon="174.0005"><tag k="traffic_sign" v="maxspeed[60]"/></node>
+          <node id="7" lat="-41" lon="174.0006"><tag k="traffic_sign" v="maxspeed[60]"/>
+              <tag k="direction" v="180"/></node>
+          <way id="8"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="5"/>
+            <tag k="highway" v="primary"/><tag k="maxspeed" v="50"/></way>
+        </osm>""")
+        pack=generate(source,"fixture")
+        self.assertEqual([(r[0],r[3],r[4]) for r in pack["signs"]],
+                         [(3,"give_way",0),(4,"speed",80),(5,"stop",0),(7,"speed",60)])
+        self.assertEqual(pack["signs"][-1][6:],[[],180])
+        self.assertAlmostEqual(pack["signs"][0][-1][0][1],-90,delta=4)
+        self.assertEqual(pack["stats"]["roadSigns"],4)
+        self.assertEqual(pack["stats"]["stopApproaches"],2)
+        self.assertEqual(arguments(["build","--spot-check"]).limit,0)
+        self.assertEqual(arguments(["build","--all"]).limit,8)
+
     def test_release_has_only_game_files_is_repeatable_and_rejects_damage(self):
         from nz_streets import ALGORITHM as street_algorithm
         folder=self.root/"maps"
@@ -550,6 +702,23 @@ class CacheTests(unittest.TestCase):
                 self.assertIn("maps/nz-streets.gz",manifest["files"])
                 for name,row in manifest["files"].items():
                     self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(),row["sha256"])
+            dem=folder/"nz-dem8"
+            dem.mkdir()
+            block=dem/"BP31-4.gz"
+            revision=dem/"BP31-4.gz.rev"
+            block.write_bytes(gzip.compress(bytes(512*512*2),mtime=0))
+            version='["known",null]'
+            revision.write_text(version)
+            index={"source":"fixture","files":{"BP31-4":[hashlib.sha256(block.read_bytes()).hexdigest(),version]}}
+            (dem/"index.json").write_bytes(json_bytes(index))
+            with ZipFile(make()) as z:
+                self.assertEqual(json.loads(z.read("nz-map.json"))["builder"],"test")
+                self.assertEqual(z.read("maps/nz-dem8/BP31-4.gz"),block.read_bytes())
+                self.assertEqual(z.read("maps/nz-dem8/BP31-4.gz.rev").decode(),version)
+            revision.write_text('["unknown",null]')
+            with self.assertRaisesRegex(ValueError,"来源校验失败"):
+                make()
+            revision.write_text(version)
             (folder/"nz-otago.gz").write_bytes(b"bad region")
             with self.assertRaises(OSError):
                 make()

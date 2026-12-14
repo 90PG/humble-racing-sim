@@ -10,7 +10,11 @@ out="${1:-.map-cache/nz-map-dist}"
 venv=.map-cache/nz-survey-build
 py="$venv/bin/python"
 if [[ ! -x "$py" ]]; then "${PYTHON:-python3.11}" -m venv "$venv"; fi
-"$py" -m pip install -r tools/nz-map-requirements.txt
+if command -v uv >/dev/null; then
+  uv pip install --python "$py" -r tools/nz-map-requirements.txt
+else
+  "$py" -m pip install -r tools/nz-map-requirements.txt
+fi
 mkdir -p "$out" .map-cache/nz-map-freeze
 # The algorithm signature uses exactly these source bytes in both entry points.
 args=()

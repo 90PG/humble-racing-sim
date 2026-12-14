@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gradeProfile,fitNzRoadGrades} from '../src/js/world/road-network/nz-road-grades.mjs';
+
+test('grade limits follow station distance, reject isolated outliers and preserve the endpoints',()=>{
+  const d=[0,4,8,11,14,20,35,50,56,65,72,90,110];
+  const h=d.map(x=>x*.03);
+  assert.deepEqual(gradeProfile(d,h,.09),h);
+  for(const sign of [-1,1]){
+    const peaks=h.slice();
+    peaks[2]+=sign*20;peaks[6]-=sign*18;peaks[7]-=sign*8;
+    const y=gradeProfile(d,peaks,.09);
+    assert.equal(y[0],h[0]);assert.equal(y.at(-1),h.at(-1));
+    for(let i=1;i<d.length;i++)
+      assert.ok(Math.abs(y[i]-y[i-1])<=.09*(d[i]-d[i-1])+1e-6);
+  }
+});
+
+test('only unsurveyed approaches can move, including a reversed continuation at a real node',()=>{
+  const roads=[
+    {_start:0,_end:2,rank:0,structure:0},
+    {_start:3,_end:5,rank:0,structure:0},
+    {_start:6,_end:8,rank:0,structure:1},
+    {_start:9,_end:11,rank:0,structure:0,datum:true},
+    {_start:12,_end:16,rank:0,structure:0,datum:true,fixedProfile:true,surveyed:[1,1,1,0,0]}
+  ];
+  const P=new Float64Array(17*4),owners=[];
+  const original=[0,.2,5,1.2,.8,5,20,26,21,26,12,11,0,2,0,8,0];
+  for(const [ri,r] of roads.entries())for(let i=r._start;i<=r._end;i++){
+    const d=10*(i-r._start);
+    P.set([ri===1?40-d:d,original[i],0,d],i*4);
+    owners[i]=ri;
+  }
+  const joins=new Map([[2,[2,5]],[5,[2,5]]]);
+  fitNzRoadGrades(P,owners,roads,joins);
+  const y=original.map((_,i)=>P[i*4+1]);
+  assert.equal(y[2],y[5]);
+  assert.ok(y[2]<2&&y[15]<1);
+  assert.deepEqual(y.slice(6,15),original.slice(6,15));
+  assert.equal(roads[2].estimatedGrade,undefined);
+  assert.equal(roads[3].estimatedGrade,undefined);
+  assert.equal(roads[4].estimatedGrade,true);
+});
+
+test('a continuing measurement restores the tapered survey of its connected deck only',()=>{
+  const roads=[{_start:0,_end:1,rank:0,structure:0,datum:true,surveyed:[1,1]},
+    {_start:2,_end:4,rank:0,structure:1,datum:true,rimHeights:[10,11,12]},
+    {_start:5,_end:6,rank:0,structure:1,datum:true,rimHeights:[10,11]}];
+  const P=new Float64Array(28),owners=[0,0,1,1,1,2,2];
+  [9,10,20,18,16,19,19].forEach((y,i)=>P.set([0,y,0,i*20],4*i));
+  const levels=new Int16Array(7).fill(800);
+  fitNzRoadGrades(P,owners,roads,new Map([[1,[1,2]],[2,[1,2]]]),null,levels);
+  assert.deepEqual(Array.from(P.filter((_,i)=>i%4===1)),[9,10,10,11,12,19,19]);
+  assert.equal(levels[2],-200);
+});
+
+test('a surveyed freeway end ties in an estimated slip road without disturbing another level',()=>{
+  const roads=[{_start:0,_end:1,structure:0,datum:true,rank:0,surveyed:[1,1]},
+    {_start:2,_end:7,structure:0,rank:0},{_start:8,_end:9,structure:1,rank:0}];
+  const P=new Float64Array(40),owners=[0,0,1,1,1,1,1,1,2,2];
+  for(let i=0;i<10;i++)P.set([10*(i-2),i<2?19:i<8?19.25:26,0,10*i],i*4);
+  P[4]=P[32]=P[8];
+  fitNzRoadGrades(P,owners,roads,new Map([[1,[1,2]],[2,[1,2]]]));
+  assert.equal(P[5],19);assert.equal(P[9],19);
+  assert.equal(P[29],19.25);assert.equal(P[33],26);
+});
+
+test('an interpolated crossing keeps headroom and can soften both sides of a noisy cut',()=>{
+  for(const sign of [1,-1]){
+    const P=new Float64Array(11*4),owners=[];
+    const roads=[{_start:0,_end:8,rank:0,structure:0},{_start:9,_end:10,rank:2,structure:sign}];
+    for(let i=0;i<9;i++){
+      P.set([i*10,i===4?-sign*3:0,0,i*10],4*i);
+      owners.push(0);
+    }
+    // Between stations 3 and 4 the original separation is 7.3 m,
+    // but flattening to the neighbouring road would leave just 5.8 m.
+    P.set([35,sign*5,-10,0,35,sign*6.6,10,20],36);
+    owners.push(1,1);
+    const deck=P.slice(36);
+    fitNzRoadGrades(P,owners,roads,new Map(),(_,out)=>{out.length=0;out.push(9)});
+    assert.deepEqual(P.slice(36),deck);
+    const gap=5.8-sign*(P[13]+P[17])*.5;
+    assert.ok(Math.abs(gap-6.3)<1e-6);
+    for(let i=1;i<9;i++)assert.ok(Math.abs(P[i*4+1]-P[i*4-3])<=.95001);
+  }
+});
+
+test('shared bridge endpoints stay fixed and a minor branch tapers to its next fixed point',()=>{
+  const P=new Float64Array(14*4),owners=[];
+  const roads=[{_start:0,_end:5,rank:0,structure:0},{_start:6,_end:11,rank:5,structure:0},
+    {_start:12,_end:13,rank:1,structure:1}];
+  for(let i=0;i<6;i++){
+    P.set([i*10,i===1?2:0,0,i*10],4*i);
+    P.set([10,2,i*10,i*10],4*(6+i));
+    owners[i]=0;owners[i+6]=1;
+  }
+  P.set([0,0,0,0,0,2,-10,10],48);
+  owners.push(2,2);
+  const joins=new Map([[0,[0,12]],[12,[0,12]],[1,[1,6]],[6,[1,6]]]);
+  fitNzRoadGrades(P,owners,roads,joins,(_,out)=>{out.length=0;out.push(12)});
+  assert.equal(P[1],P[49]);assert.equal(P[49],0);
+  assert.equal(P[5],P[25]);assert.equal(P[5],.95);
+  assert.ok(P[29]>P[25]&&P[29]<P[45]);
+  assert.equal(P[45],2);
+});

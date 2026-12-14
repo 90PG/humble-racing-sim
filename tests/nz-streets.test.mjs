@@ -61,6 +61,38 @@ test('national lamps have a single owner even at negative coordinates and coinci
   assert.throws(()=>nzStreetIndex({format:'NZRS1',houses:[]}),/Invalid/);
 });
 
+test('posted signs face approaching drivers, have one tile owner and never enter the signal controller',()=>{
+  const pack={format:'NZST1',lamps:[],signals:[],signs:[
+    [31,158,51,'stop',0,'forward',[[11,0]]],
+    [32,158,70,'speed',80,'backward',[[11,180]]],
+    [33,158,75,'speed',500,'forward',[[11,0]]],
+    [34,158,50,'give_way',0,'forward',[[99,0]]]
+  ]};
+  const db=nzStreetIndex(pack);
+  const env={segments:()=>[{id:11,a:{p:{x:158,y:3,z:32}},b:{p:{x:158,y:3,z:100}}}],
+    outer:()=>4,clear:()=>true};
+  const sites=[0,1].flatMap(ix=>nzSignalSites(db,{ix,iz:0},env));
+  assert.equal(sites.length,2);
+  const [speed,stop]=sites;
+  assert.equal(speed.limit,80);
+  assert.ok(speed.x<154&&Math.cos(speed.yaw)>.99);
+  assert.ok(stop.x>162&&Math.cos(stop.yaw)<-.99);
+  const track={};
+  nzAttachStops(track,sites)();
+  assert.equal(track.signalStops.size,0);
+});
+
+test('a separate speed board uses its own bearing and position, away from the carriageway',()=>{
+  const db=nzStreetIndex({format:'NZST1',lamps:[],signals:[],signs:[
+    [77,21,43,'speed',70,'0',[],0],[78,22,52,'speed',70,'',[]],[79,21,54,'speed',80,'90',[],90]
+  ]});
+  const env={segments:()=>[{a:{p:{x:15,z:40,y:3}},b:{p:{x:15,z:60,y:4}},id:99}],clear:()=>true};
+  const sites=nzSignalSites(db,{ix:0,iz:0},env);
+  assert.equal(sites.length,1);
+  assert.deepEqual(sites[0],{id:77,x:21,z:43,y:3.15,yaw:Math.PI,sign:'speed',limit:70});
+  assert.deepEqual(nzSignalSites(db,{ix:0,iz:0},{...env,clear:()=>false}),[]);
+});
+
 test('signal phases separate crossing directions and walk intervals',()=>{
   const a={controller:0,phase:0,axes:2},b={...a,phase:1},walk={...a,walk:true};
   const sequence=t=>[a,b,walk].map(h=>nzSignalState(h,t));

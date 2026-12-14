@@ -169,6 +169,11 @@ def fit_road_heights(rows, clearances, cache, origin, *, sampler=sample_linz):
     ends = np.unique(np.r_[starts[:-1], starts[1:]-1])
     anchored = np.unique(node[np.isfinite(obs)])
     missing = ends[~np.isin(node[ends], anchored)]
+    # A blind service tunnel has no exposed far portal. Continue its
+    # connected approach instead of sampling the hillside above the end.
+    opposite = starts[owner[missing]] + starts[owner[missing]+1] - 1 - missing
+    blind = (structure[missing] < 0) & (keys[missing] == 0) & np.isin(node[opposite], anchored)
+    missing = missing[~blind]
     obs[missing] = ground[missing]
     weights = np.isfinite(obs).astype(float)
     obs = np.nan_to_num(obs)
@@ -237,6 +242,7 @@ def fit_road_heights(rows, clearances, cache, origin, *, sampler=sample_linz):
     # Limit isolated cliffs along the graph. Shared nodes and approaches are
     # part of the same solve, with no fixed run-out length at a bridge end.
     limit = np.select([rank <= 1, structure == 1, rank <= 3, rank <= 5], [.085, .09, .14, .19], .28)
+    limit[structure < 0] = np.minimum(limit[structure < 0], .11)
     approach_distance = np.minimum(approach[edges], approach[edges+1])
     grade = np.minimum(limit[edges], .09 + .0025*np.maximum(0, approach_distance-25))
     cost = lengths * grade

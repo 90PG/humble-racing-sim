@@ -2,8 +2,8 @@
 // rendered map, previous fit or manually authored scenery is an input.
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {nationalTunnels} from './nz-tunnel-roads.mjs';
-import {stations,measureApproach} from './nz-tunnel-fit.mjs';
+import {nationalRoads} from './nz-tunnel-roads.mjs';
+import {stations,measureApproach,motorwayProfile} from './nz-tunnel-fit.mjs';
 import {demReader} from './nz-dem-1m.mjs';
 import {surveyFingerprint,surveyCurrent} from './nz-survey-inputs.mjs';
 
@@ -20,7 +20,7 @@ const step=2.5,side=97,radius=(side-1)*step/2;
 const round=x=>+x.toFixed(2);
 const grids=[],portals=[],profiles={},inclines={},report=[];
 const centres=new Map();
-const bores=nationalTunnels();
+const {bores,motorways}=nationalRoads();
 
 function planGrid(x,z){
   // Every point in a 160 m tile has at least 40 m of survey beyond it.
@@ -71,7 +71,8 @@ async function approach(end){
   return fit;
 }
 
-function addProfile(fit){
+const junctionEnds=new Map(),motorwayReport=[];
+function addProfile(fit,region){
   const points=fit.profile,run=points.at(-1).d;
   if(run<70)return;
   // Use real samples for the full slope. Fade out before a fork or the
@@ -81,6 +82,12 @@ function addProfile(fit){
   for(const [id,rows] of byId){
     if(rows.length<2)continue;
     const fragment=rows.map(p=>[round(p.x),round(p.z),round(p.h),+Math.min(1,(run-p.d)/Math.min(90,run*.5)).toFixed(4)]);
+    for(const i of [0,rows.length-1]){
+      if(!rows[i].node||fragment[i][3]!==1)continue;
+      const key=region+':'+rows[i].node;
+      if(!junctionEnds.has(key))junctionEnds.set(key,[]);
+      junctionEnds.get(key).push(fragment[i]);
+    }
     // Separate entrances may share a road. Do not create a chord between
     // fragments that were sampled from opposite ends of the same way.
     if(profiles[id])profiles[id].push(null,...fragment);
@@ -111,9 +118,39 @@ for(const bore of bores){
     if(fit.reason)continue;
     const {x,z}=bore.ends[i];
     portals.push([x,z,round(fit.height),+fit.slope.toFixed(5)]);
-    addProfile(fit);
+    addProfile(fit,bore.region);
   }
   if(paired)inclines[bore.id]=Math.ceil(grade*1000)/1000;
+}
+// Cover the outside part of the shared way with native ground before
+// stitching. Its city half already carries measured pavement heights.
+for(const route of motorways){
+  const points=stations(route,Infinity);
+  const result={region:route.region,name:route.name,ways:route.path.map(p=>p.id),
+    metres:round(points.at(-1).d),decks:route.path.filter(p=>p.deck).length};
+  motorwayReport.push(result);
+  // A bare-earth DEM can descend into the underpass several metres
+  // before the mapped abutment. Fit across it from exposed pavement.
+  const ground=await read(points.filter((_,i)=>i%20===0).map(p=>[p.x,p.z,100]));
+  const fit=motorwayProfile(points,ground,route.anchor);
+  if(!fit){
+    result.reason='incomplete pavement or grade';
+    continue;
+  }
+  result.used=round(fit.profile.at(-1).d);
+  result.usedDecks=new Set(fit.profile.filter(p=>p.deck&&route.path.some(q=>q.id===p.id&&q.deck)).map(p=>p.id)).size;
+  const p=route.boundary;
+  for(let i=0;i<p.length;i+=4)planGrid(p[i],p[i+1]);
+  addProfile(fit,route.region);
+}
+// Independent approaches can meet at one mapped junction. Reconcile only
+// fully supported controls within survey noise, never a crossing at grade
+// separation. Fragment delimiters and partially blended ends stay intact.
+for(const group of junctionEnds.values()){
+  if(group.length<2)continue;
+  const heights=group.map(p=>p[2]).sort((a,b)=>a-b);
+  if(heights.at(-1)-heights[0]>.12)continue;
+  for(const p of group)p[2]=heights[heights.length>>1];
 }
 for(const [x,z] of centres.values())await groundGrid(x,z);
 if(!portals.length||!grids.length||!report.length)throw Error('No usable tunnel survey');
@@ -129,6 +166,8 @@ if(check){
   fs.renameSync(tmp,file);
 }
 fs.writeFileSync('.map-cache/road-dem/tunnel-report.json',JSON.stringify(report,null,2)+'\n');
+fs.writeFileSync('.map-cache/road-dem/motorway-report.json',JSON.stringify(motorwayReport,null,2)+'\n');
+console.log({motorways:motorways.length,accepted:motorwayReport.filter(row=>!row.reason).length});
 console.log({bores:bores.length,ends:report.length,measured:portals.length,grids:grids.length,profiles:Object.keys(profiles).length,
   reasons:Object.fromEntries([...Map.groupBy(report.filter(r=>r.reason),r=>r.reason)].map(([r,a])=>[r,a.length])),
   sha256:createHash('sha256').update(text).digest('hex')});

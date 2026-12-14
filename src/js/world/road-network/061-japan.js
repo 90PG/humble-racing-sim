@@ -887,7 +887,6 @@ function makeNationWorld(cfg){
   let survey=tunnelData&&RallyRuntime.portalSurvey(tunnelData);
   N.terrain=(x,z,detail=N.detail)=>{
     let height=nationTerrainBase(x,z,detail);
-    if(survey)height=survey.terrain(x,z,height);
     for(const overlay of N.cityOverlays){
       if(!overlay.data||!N.resident.includes(overlay.config.region))continue;
       const d=overlay.data,local=d.grid.sample(x,z);
@@ -904,10 +903,20 @@ function makeNationWorld(cfg){
         if(!d.mask.contains(x,z))continue;
         edge=d.mask.distance(x,z);
       }
-      const h=overlay.api.terrain(local.x,local.z,absolute)+d.terrainOffset;
-      if(Number.isFinite(h))return lerp(height,h,smooth(clamp(edge/JAPAN_TERRAIN_BLEND,0,1)));
+      let h=overlay.api.terrain(local.x,local.z,absolute)+d.terrainOffset;
+      if(!Number.isFinite(h))continue;
+      // Outside the surveyed districts the rectangular Wellington DEM uses
+      // older regional infill. Keep it as the fallback for holes in the 8 m
+      // window and feather the change at the actual district boundary.
+      if(absolute&&detail?.dem){
+        const recent=detail.dem.sample(x,z,h);
+        if(recent!==h&&!d.mask.contains(x,z))
+          h=lerp(h,recent,smooth(d.mask.distance(x,z,160)/160));
+      }
+      height=lerp(height,h,smooth(clamp(edge/JAPAN_TERRAIN_BLEND,0,1)));
+      break;
     }
-    return height;
+    return survey?survey.terrain(x,z,height):height;
   };
   N.activeCityOverlays=()=>N.cityOverlays.filter(o=>o.data&&N.resident.includes(o.config.region));
   async function prepareCityOverlays(){
@@ -1289,7 +1298,10 @@ function makeNationWorld(cfg){
     const measuredRoadProfiles=Object.assign({},trunk.measuredRoadProfiles,...packs.map(p=>p.measuredRoadProfiles));
     if(tunnelData?.profiles){
       Object.assign(measuredRoadProfiles,tunnelData.profiles);
-      for(const row of roads)if(row[3]===0&&tunnelData.profiles[row[0]])datumRows.add(row);
+      for(const row of roads){
+        const profile=tunnelData.profiles[row[0]];
+        if(profile&&(row[3]===0||row[3]===1&&profile.every(p=>p?.[3]===1)))datumRows.add(row);
+      }
     }
     for(const pack of packs){
       if(!pack.survey)continue;
@@ -1490,7 +1502,7 @@ function makeNationWorld(cfg){
       if(N.key==='nz')applyNzRoadTags(rd);
       if(rd.mappedTunnel&&tunnelData?.inclines?.[id])
         rd.incline=Math.max(rd.incline||0,tunnelData.inclines[id]);
-      if(N.key==='nz'&&rd.structure===0&&!rd.roundabout&&!rd.passage){
+      if(N.key==='nz'&&rd.structure>=0&&!rd.roundabout&&!rd.passage){
         const bundled=typeof NZ_ROAD_WIDTHS!=='undefined'&&NZ_ROAD_WIDTHS[id];
         const measured=map.widths?.get(id);
         const observations=measured&&bundled?measured.concat(bundled.filter(([x,z])=>
@@ -1565,6 +1577,14 @@ function makeNationWorld(cfg){
             nearest=distance;height=lerp(a[2],b[2],t);weight=lerp(a[3],b[3],t);
           }
           if(nearest<4)elevation=lerp(elevation,height,weight);
+          if(N.key==='nz'&&rd.datum&&rd.structure>=0&&nearest<4&&weight<1){
+            rd.rimHeights??=new Float32Array(rd._end-rd._start+1).fill(NaN);
+            rd.rimHeights[i-rd._start]=height+lift;
+          }
+          if(N.key==='nz'&&rd.rank<=2&&rd.structure===0){
+            rd.surveyed??=new Uint8Array(rd._end-rd._start+1);
+            rd.surveyed[i-rd._start]=Number(nearest<4&&weight>=.9999);
+          }
         }
         if(rd.mappedTunnel&&survey&&!rd.datum&&(d===0||i===rd._end)){
           elevation=survey.approach(x,z)?.height??elevation;
@@ -1682,8 +1702,10 @@ function makeNationWorld(cfg){
       }
     }
     const spatial=citySpatialIndex(positions,sb,roadOf);
-    cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,survey,lift);
-    const grades=map.datumRows?.size||roads.some(r=>r.roundabout)?cityJunctionGrades(positions,roadOf,roads,junctions,true):null;
+    cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,survey,lift,N.key==='nz');
+    const localDem=N.key==='nz'?detail?.dem:null;
+    const grades=localDem||map.datumRows?.size||roads.some(r=>r.roundabout)?
+      cityJunctionGrades(positions,roadOf,roads,junctions,true,localDem):null;
     // Keep the original survey stations for maps without the NZ alignment
     // layer. Existing crossing profiles reference their exact coordinates.
     const samples=citySamples(positions,roadOf,levels,roads,junctionBySample,grades,widths,N.key==='nz'?spatial:null);

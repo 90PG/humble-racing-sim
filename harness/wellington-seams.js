@@ -11,8 +11,9 @@ const code=[
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
   world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),'const settings={traffic:0};',
   nation.slice(0,nation.indexOf('  return N;')),
-  'return Object.assign(N,{game,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
-  'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:[],aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
+  'return Object.assign(N,{game,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
+  'const nav={};',process.argv.includes('--grades')?read('data/nz'):'const NZ_INDEX=[];',
+  'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:NZ_INDEX,aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
 const {api,N,nationDecodePack,nationAeqdToGeo}=new Function('RallyRuntime',code)(require('../src/js/application/runtime.mjs'));
 function load(id){
@@ -152,6 +153,42 @@ function checkWellingtonProfiles(track){
   assert(Math.abs(at(117527037,36012.3,-20678.2)-390)<2,'SH2 road surface');
   return forks;
 }
+function checkTransmissionGully(track){
+  const x=181736,z=-53226,S=track.samples;
+  const roads=track.roads.filter(r=>r.rank===0&&r.label?.includes('Transmission Gully')&&
+    r.bounds[1]<-52000);
+  const crossing=[];
+  let bridges=0,maxGrade=0;
+  for(const r of roads){
+    assert(r.datum,'unmeasured motorway '+r.id);
+    if(r.structure===1)bridges++;
+    for(let k=r._start;k<=r._end;k++){
+      assert.equal(S[k].deck,r.structure===1,'bridge classification '+r.id);
+      const p=S[k].p;
+      for(const j of track.junctionBySample.get(k)||[])
+        assert(Math.abs(p.y-S[j].p.y)<.04,'motorway connection '+r.id);
+      if(k===r._start)continue;
+      const q=S[k-1].p;
+      const grade=Math.abs(p.y-q.y)/Math.hypot(p.x-q.x,p.z-q.z);
+      assert(grade<.09,'motorway grade '+r.id+' '+grade);
+      maxGrade=Math.max(maxGrade,grade);
+      if((p.z>z)!==(q.z>z))crossing.push(p.y+(q.y-p.y)*(z-p.z)/(q.z-p.z));
+    }
+  }
+  assert.equal(bridges,6);
+  assert.equal(crossing.length,2);
+  assert(crossing.every(y=>Math.abs(y-169.6)<.5));
+  assert(Math.abs(crossing[0]-crossing[1])<.5);
+  // Even a late streaming window must leave the native survey intact.
+  const detail={dem:{sample:()=>111}};
+  assert(!mask.contains(x,z));
+  assert(Math.abs(N.terrain(x,z,detail)-169.7)<.15);
+  assert.equal(N.terrain(x+600,z,detail),111);
+  assert.equal(N.terrain(x+600,z,{dem:{sample:(_x,_z,h)=>h}}),N.terrain(x+600,z));
+  const city=N.cityToNation(overlay,0,0);
+  assert(Math.abs(N.terrain(city.x,city.z,detail)-N.terrain(city.x,city.z))<1e-6);
+  console.log({transmissionGully:crossing,bridges,maxGrade});
+}
 function checkJunctionSurfaces(track,region){
   const patches=new Set(),S=track.samples;
   let probes=0,segments=0,triangles=0;
@@ -256,6 +293,76 @@ function surveyApproach(track,k){
     }
   }
   return path;
+}
+
+// Rebuild the actual road around each suspect terrain sample, including
+// detailed DEM interpolation, city overlays and structure fitting.
+async function auditRoadGrades(){
+  const {demSurface}=require('../src/js/world/terrain/nz-dem-window.mjs');
+  const {demBlocks,gridPoint}=require('../src/js/world/terrain/nz-dem-grid.mjs');
+  const root='.map-cache/road-dem/';
+  const {slopes}=JSON.parse(fs.readFileSync(root+'road-coverage.json'));
+  const remaining=new Set(slopes),results=[];
+  let windows=0;
+  N.resident=[];
+  const regions=new Function(read('data/nz')+';return NZ_INDEX;')();
+  const groups=Map.groupBy(slopes,p=>N.desired(p.x,p.z).join(','));
+  for(const [key,candidates] of groups){
+    N.resident=key.split(',').filter(Boolean);
+    for(const id of N.packs.keys())if(!N.resident.includes(id))N.packs.delete(id);
+    for(const id of N.resident)if(!N.packs.has(id))N.packs.set(id,load(id));
+    N.refreshLayers();
+    const local=regions.filter(r=>N.resident.includes(r.id));
+    for(const p of candidates){
+      if(!remaining.has(p))continue;
+      const {x,z}=p;
+      const blocks=demBlocks(...gridPoint(...N.projectNz(x,z)),3350).flatMap(b=>{
+        const file='maps/nz-dem8/'+b.key+'.gz';
+        return fs.existsSync(file)?[{...b,data:new Int16Array(Uint8Array.from(zlib.gunzipSync(fs.readFileSync(file))).buffer)}]:[];
+      });
+      assert(blocks.length,'missing offline DEM '+p.way);
+      const detail={dem:demSurface(x,z,N.projectNz,blocks)};
+      const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
+      // Only build the window around the sample. Preserve whole ways,
+      // their bridge approaches and the original junction keys.
+      map.roads=map.roads.filter(r=>{
+        const q=r[7];
+        for(let i=0;i<q.length;i+=4)if(Math.abs(q[i]-x)<3400&&Math.abs(q[i+1]-z)<3400)return true;
+        return false;
+      });
+      map.buildings=[];
+      const {track:t}=await N.buildTrack(map,detail);
+      windows++;
+      for(const q of candidates){
+        if(!remaining.has(q)||Math.hypot(q.x-x,q.z-z)>1650)continue;
+        let grade=-1,jump=0,datum=false,estimated=false;
+        for(const r of t.roads)if(r.id===q.way){
+          for(let i=r._start+1;i<=r._end;i++){
+            const a=t.samples[i-1].p,b=t.samples[i].p;
+            if(Math.hypot(b.x-q.x,b.z-q.z)>400)continue;
+            const d=Math.hypot(b.x-a.x,b.z-a.z);
+            if(d<.25)continue;
+            grade=Math.max(grade,Math.abs(a.y-b.y)/d);
+            for(const k of t.junctionBySample.get(i)||[])jump=Math.max(jump,Math.abs(t.samples[k].p.y-b.y));
+            datum||=!!r.datum;
+            estimated||=!!r.estimatedGrade;
+          }
+        }
+        if(grade<0)continue;
+        remaining.delete(q);
+        const region=local.find(r=>!N.prefDistance(r,q.x,q.z))?.id||key;
+        results.push({...q,region,datum,estimated,roadGrade:+grade.toFixed(5),jump:+jump.toFixed(3)});
+      }
+    }
+    console.log(key,windows,results.length,remaining.size);
+  }
+  results.sort((a,b)=>b.roadGrade-a.roadGrade);
+  const flagged=results.filter(r=>r.roadGrade>(r.rank===0?.11:.18)||r.jump>.05);
+  fs.writeFileSync(root+'road-grades.json',JSON.stringify({windows,checked:results.length,
+    flagged:flagged.length,unmatched:[...remaining],results},null,2)+'\n');
+  console.log({checked:results.length,flagged:flagged.length,unmatched:remaining.size});
+  if(process.argv.includes('--strict')&&(remaining.size||flagged.length))
+    throw Error('Inspect steep roads or discontinuities in '+root+'road-grades.json');
 }
 
 async function checkNationalStructures(){
@@ -468,6 +575,7 @@ async function main(){
     console.log({nodes:path.length,destinationDistance:b.distance});
     return;
   }
+  if(process.argv.includes('--grades'))return auditRoadGrades();
   if(process.argv.includes('--national'))return checkNationalStructures();
   const map=N.mergedMap(true,0,0),{joins,unmatched}=inspect(map);
   assert(joins.length>=18);
@@ -485,6 +593,7 @@ async function main(){
   }
   const {track}=await N.buildTrack(map);
   const forks=checkWellingtonProfiles(track);
+  checkTransmissionGully(track);
   checkJunctionSurfaces(track,'Wellington');
   let paths=0,grade=0;
   const windows=new Map();

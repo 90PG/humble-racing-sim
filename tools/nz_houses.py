@@ -395,7 +395,7 @@ def footprint(b,buildings,blocks,samples,ground,origin):
     grade=None
     if ground is not None:
         taps=np.array([[0.,0.],[.65,0.],[-.65,0.],[0.,.65],[0.,-.65]])
-        values=samples.ground.at(coords[:,None,:]+taps)
+        values=samples.terrain.at(coords[:,None,:]+taps)
         ok=np.isfinite(values).sum(axis=1)>=3
         if ok.all():
             dz=np.nanmedian(values,axis=1)-ground

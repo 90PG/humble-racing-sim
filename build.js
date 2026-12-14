@@ -339,6 +339,18 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
   survey.text = 'const NZ_PORTAL_SURVEY=' + JSON.stringify({...controls, grids:[], groundUrl}) + ';\n';
   if (!packs['nz-streets']) throw new Error('缺少全国街道设施包，请先运行 nz-map streets 或 tools/nz-build-all.sh。');
   const streets = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'maps/nz-streets.gz'))));
+  const receipt=path.join(ROOT,'maps/nz-source.json');
+  if(fs.existsSync(receipt)){
+    const base=JSON.parse(fs.readFileSync(receipt));
+    const rail=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT,'maps/nz-rail.gz'))));
+    if(!base.osm?.sha256||[streets,rail].some(layer=>layer.osmSha256!==base.osm.sha256))
+      throw new Error('全国路网、街道设施和轨道来源不一致，请运行 tools/nz-build-all.sh。');
+    for(const [name,hash] of Object.entries(base.files)){
+      if(!/^maps\/nz-[\w-]+\.gz$/.test(name))continue;
+      if(!packs[path.basename(name,'.gz')]?.endsWith('?v='+hash.slice(0,12)))
+        throw new Error(name+' 与当前全国路网来源不一致，请运行 tools/nz-build-all.sh。');
+    }
+  }
   const rules = streets.traffic;
   if (rules?.format !== 'NZTR1' || !Array.isArray(rules.limits) ||
       rules.limits.filter(([,f,b]) => f>0 || b>0).length !== streets.stats?.speedWays ||
@@ -348,6 +360,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
       rules.stops?.length !== streets.stats?.stopApproaches + streets.stats?.giveWayApproaches)
     throw new Error('新西兰交通规则包缺失或数量不符，请运行 nz-map streets 再构建。');
   if (streets.format !== 'NZST1' || streets.lamps?.length !== streets.stats?.streetLamps ||
+      (streets.signs?.length ?? 0) !== (streets.stats?.roadSigns ?? 0) ||
       streets.signals?.length !== streets.stats.trafficSignals + streets.stats.signalCrossings - streets.stats.sharedNodes)
     throw new Error('街道设施包格式或数量不符，请运行 nz-map streets 再构建。');
   for (const b of blocks) for (const f of b.files) {
@@ -396,10 +409,12 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
   // ranges for any road not already in the offline cache.
   const demDir=path.join(ROOT,'maps/nz-dem8'),demLocal={};
   const demIndex=JSON.parse(fs.readFileSync(path.join(ROOT,'src/data/nz-dem-index.json'),'utf8'));
+  const {demRevision}=require('./src/js/world/terrain/nz-dem-grid.mjs');
   for(const file of fs.existsSync(demDir)?fs.readdirSync(demDir):[]){
     if(!/^[A-Z]{2}\d{2}-\d{1,2}\.gz$/.test(file))continue;
     const key=file.slice(0,-3),src=path.join(demDir,file),sheet=demIndex[key.slice(0,4)];
-    if(!sheet||!fs.existsSync(src+'.rev')||fs.readFileSync(src+'.rev','utf8')!==JSON.stringify(sheet.etags))continue;
+    const tile=Number(key.slice(5));
+    if(!sheet?.tiles[tile]||!fs.existsSync(src+'.rev')||fs.readFileSync(src+'.rev','utf8')!==demRevision(tile,sheet))continue;
     const bytes=fs.readFileSync(src);
     demLocal[key]='data/dem8/'+file+'?v='+version(bytes);
     emit('data/dem8/'+file,bytes);

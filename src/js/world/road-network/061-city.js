@@ -284,7 +284,7 @@ function makeCityTrack(api){
 // the zone edge, so absorbing a height difference never adds more than ~3%
 // grade. 固定 10 m 渐出在坡道城市把跨越路拽出 ±1 m 的台阶（Adelaide Rd 起点
 // 实测被拉低 1.3 m）；失配 1.4 m 时混合带拉到 ~47 m，吸收坡度降到 3%。
-function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false){
+function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false,dem=null){
   const grades=new Map(),structureEnds=new Set(),pinned=new Set();
   for(const group of junctions.values()){
     if(group.length>1)for(const i of group)pinned.add(i);
@@ -294,7 +294,21 @@ function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false){
   }
   for(const group of junctions.values()){
     if(group.length<2||structureEnds.has(group[0]))continue;
-    if(datumOnly&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout||roads[roadOf[k]].scenic))continue;
+    // The local 8 m surface can change height within a single intersection.
+    // Join ordinary at-grade arms on the same plane inside the dense window.
+    let local=false;
+    if(datumOnly&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout||roads[roadOf[k]].scenic)){
+      const at=4*group[0];
+      if(!dem?.keys?.length||(P[at]-dem.x)**2+(P[at+2]-dem.z)**2>2200**2)continue;
+      let arms=0;
+      for(const k of group){
+        const r=roads[roadOf[k]];
+        if(r.datum||r.rank<3||r.passage){arms=0;break}
+        arms+=Number(k>r._start)+Number(k<r._end);
+      }
+      if(arms<3)continue;
+      local=true;
+    }
     const through=group.reduce((best,i)=>{
       const a=roads[roadOf[best]],b=roads[roadOf[i]];
       const atEnd=(road,k)=>k===road._start||k===road._end;
@@ -311,7 +325,7 @@ function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false){
     const limit=rd.datum?.06:.25;
     const slope=clamp((P[b+1]-P[a+1])/run,-limit,limit);
     const radius=Math.max(...group.map(k=>cityOuterHalfWidth(roads[roadOf[k]])))+3;
-    const plane={x:P[i],y:P[i+1],z:P[i+2],gx:slope*dx/run,gz:slope*dz/run};
+    const plane={x:P[i],y:P[i+1],z:P[i+2],gx:slope*dx/run,gz:slope*dz/run,local};
     const planeAt=k=>plane.y+plane.gx*(P[k*4]-plane.x)+plane.gz*(P[k*4+2]-plane.z);
     // A sloping driveway may already be a metre above the arterial at
     // its second station. Its centreline cannot control the opposite lane.
@@ -871,11 +885,11 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
       if(portal&&!section){
         sample.w=lerp(sample.w,portal.bore.w,portal.weight);
         sample.lanes=lerp(sample.lanes,portal.bore.lanes,portal.weight);
-      }else if(rd.widthProfile&&!sample.deck&&!group&&!section&&!sample.grade&&!sample.patch&&!blend){
+      }else if(rd.widthProfile&&(!sample.deck||rd.structure===1)&&!group&&!section&&!sample.grade&&!sample.patch&&!blend){
         const profile=RallyRuntime.pavementWidth(rd.widthProfile,sample.p.x,sample.p.z,sample.w);
         if(profile){
           sample.w=profile.width;
-          sample.verge=lerp(CITY_SHOULDER_WIDTH,.3,profile.weight);
+          if(!sample.deck)sample.verge=lerp(CITY_SHOULDER_WIDTH,.3,profile.weight);
           if(sample.w<4.6)sample.lanes=1;
         }
       }
@@ -893,7 +907,7 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
       return sample;
     }
   });
-  if(grades&&roads.some(r=>r.datum||r.roundabout)){
+  if(grades&&(spatial&&grades.size||roads.some(r=>r.datum||r.roundabout))){
     intersections=cityIntersectionPatches(samples,roads,junctions);
     cache.clear();
     cursor=0;
@@ -938,7 +952,7 @@ function citySamplesNear(x,z,radius,out,track=game.track){
   return out;
 }
 
-function cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,survey,lift){
+function cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,survey,lift,nz=false){
   const track={positions,spatial};
   const nearby=(i,out)=>{
     const a=i*4,x=(positions[a]+positions[a+4])*.5,z=(positions[a+2]+positions[a+6])*.5;
@@ -949,6 +963,7 @@ function cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatia
   if(roads.some(r=>r.mappedTunnel)){
     RallyRuntime.fitTunnelProfiles(positions,levels,roadOf,roads,junctionBySample,nearby,CITY_TUNNEL_COVER,DECK_THICK,survey,lift);
   }
+  if(nz)RallyRuntime.fitNzRoadGrades(positions,roadOf,roads,junctionBySample,nearby,levels);
 }
 
 const cityNearestTmp=[];

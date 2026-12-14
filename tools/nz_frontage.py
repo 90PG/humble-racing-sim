@@ -91,7 +91,7 @@ def point(p):
 def grade(samples,a,b):
     length=np.linalg.norm(b-a)
     xy=np.linspace(a,b,max(3,round(length)+1))
-    h=samples.ground.at(xy)
+    h=samples.terrain.at(xy)
     if not np.all(np.isfinite(h)):
         return None
     return float(max(abs(h[-1]-h[0])/max(length,1),np.max(abs(np.diff(h)))*.45))
@@ -235,7 +235,7 @@ class StreetIndex:
                 directions.append(normal)
             path=LineString([facade,edge])
             rise=grade(self.samples,facade,edge)
-            road_ground=float(self.samples.ground.at(road))
+            road_ground=float(self.samples.terrain.at(road))
             # Refuse a street on another terrace even if the nearest DEM
             # sample at the facade falls on the lower side of a retaining wall.
             diff=abs(road_ground-ground) if ground is not None and math.isfinite(road_ground) else None

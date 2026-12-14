@@ -168,22 +168,32 @@ class Corridor:
     def __init__(self, ways):
         self.ways = ways
         self.index = STRtree([w.line for w in ways])
-        self.blocked = [w.structure or w.tags.get("covered")=="yes" or w.tags.get("railway") for w in ways]
-        self.accept = [w.ground and w.kind not in ("service","living_street") for w in ways]
+        self.accept = [w.exposed and w.kind not in ("service","living_street") for w in ways]
+        self.decks = {w.id for w in ways if w.exposed and w.structure>0}
+        self.obstacles = [w for w in ways if w.structure>=0 and
+                          (w.structure or w.tags.get("covered")=="yes" or w.tags.get("railway"))]
+        self.covers = STRtree([w.line.buffer(2.2 if w.tags.get("railway") else w.width*.5+.7)
+                              for w in self.obstacles])
+
+    def hidden(self, way, geometry):
+        for i in self.covers.query(geometry,predicate="intersects"):
+            other=self.obstacles[i]
+            if other.id!=way.id and (other.layer>way.layer or other.layer==way.layer and
+                    (other.tags.get("railway") or other.tags.get("covered")=="yes")):
+                return True
+        return False
 
     def mask(self, bounds, shape, transform, res):
         mask = np.zeros(shape,np.uint8)
         nearby = sorted(self.index.query(box(*bounds).buffer(28)))
         ix = ~transform
-        for avoid in (False,True):
-            for i in nearby:
-                w = self.ways[i]
-                if not (self.blocked[i] if avoid else self.accept[i]):
-                    continue
-                points = np.column_stack(ix*tuple(np.asarray(w.line.coords).T))-.5
-                width = (4 if w.tags.get("railway") else w.width)+(2.4 if avoid else .6)
-                cv.polylines(mask,[np.rint(points).astype(np.int32)],False,0 if avoid else 255,
-                             max(1,round(width/res)))
+        for i in nearby:
+            if not self.accept[i]:
+                continue
+            w = self.ways[i]
+            points = np.column_stack(ix*tuple(np.asarray(w.line.coords).T))-.5
+            cv.polylines(mask,[np.rint(points).astype(np.int32)],False,255,
+                         max(1,round((w.width+.6)/res)))
         return mask
 
     def owner(self, line, diagonal=False):
@@ -207,11 +217,13 @@ class Corridor:
                     continue
             elif alignment < .80 or lateral > w.width*.5+.15:
                 continue
+            if self.hidden(w,line):
+                continue
             score = lateral/max(w.width,3)+2*(1-alignment)
             best = min(best,(score,w.id))
         return best[1]
 
-def visible_segments(candidates, dem, dsm, stats):
+def visible_segments(candidates, dem, dsm, stats, decks=()):
     """Check all along each proposed stripe, not just at its midpoint."""
     if not candidates:
         return []
@@ -240,6 +252,13 @@ def visible_segments(candidates, dem, dsm, stats):
     out=[]
     start=0
     for (owner,line,width,colour,score),end in zip(candidates,cuts):
+        if owner in decks:
+            # On the topmost deck only the surface returns describe the road.
+            top=surface[start:end]
+            clear[start:end]=np.isfinite(top).all(axis=1)
+            flat[start:end]=np.ptp(top,axis=1)<.25
+            if len(top)>1 and np.max(np.abs(np.diff(top[:,1])))>.28:
+                flat[start:end]=False
         if start==end or not clear[start:end].all():
             stats["occluded_or_missing"]+=1
         elif not flat[start:end].all():
@@ -304,8 +323,8 @@ def detect(ways, bounds, ortho, dem, dsm):
                     for part in getattr(clipped,"geoms",[clipped]):
                         if part.geom_type=="LineString" and part.length>.12:
                             candidates.append((owner,part,width,colour,score))
-    out=visible_segments(candidates,dem,dsm,stats)
-    diagonal=visible_segments(list(repeat_bars(bars)),dem,dsm,stats)
+    out=visible_segments(candidates,dem,dsm,stats,corridor.decks)
+    diagonal=visible_segments(list(repeat_bars(bars)),dem,dsm,stats,corridor.decks)
     stats["hatches"]=len(diagonal)
     return out+diagonal,stats
 
@@ -319,11 +338,10 @@ def clear_corridors(ways, bounds, ortho, dem, dsm):
     if not fine or not dem or not dsm:
         return []
     core=box(*bounds)
-    blocked=STRtree([w.line.buffer(2.2 if w.tags.get("railway") else w.width*.5+.7)
-                     for w in ways if w.structure or w.tags.get("covered")=="yes" or w.tags.get("railway")])
+    corridor=Corridor(ways)
     out=[]
     for w in ways:
-        if not w.ground or w.kind in ("service","living_street"):
+        if not w.ground or w.kind in ("service","living_street","motorway","trunk"):
             continue
         clipped=w.line.intersection(core)
         for segment in getattr(clipped,"geoms",[clipped]):
@@ -346,9 +364,9 @@ def clear_corridors(ways, bounds, ortho, dem, dsm):
                 ok=(surface-ground>-.3)&(surface-ground<.75)&(grey>37)&(grey<228)
                 rows.extend((ok.sum(axis=1)>=4)&(np.ptp(ground,axis=1)<.32))
             valid=np.array(rows)
-            if len(blocked):
+            if len(corridor.covers):
                 for j in np.flatnonzero(valid):
-                    if blocked.query(Point(mid[j]),predicate="intersects").size:
+                    if corridor.hidden(w,Point(mid[j])):
                         valid[j]=False
             ticks=np.flatnonzero(np.diff(np.r_[0,valid,0]))
             for a,b in ticks.reshape(-1,2):

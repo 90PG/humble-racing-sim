@@ -19,6 +19,9 @@ echo '首次规划或生成会下载新西兰 OSM 并建立索引。Ctrl-C 可�
 echo '选择目录时请输入项目根目录，缓存和 maps/ 都放在此目录下。'
 while true; do
   printf '\n  1  查看缓存与覆盖率       2  按坐标估算下载量\n  3  按坐标生成，临时下载   4  离线重新打包\n  5  校验地图包             6  预览可释放空间\n  7  选择工作目录           8  按大区增量生成\n  9  清理受管原图          10  更新全国灯具与交通规则\n 11  离线更新已有测区      12  导出完整游戏地图 ZIP\n  0  退出\n'
+  printf ' 13  刷新全国道路地形并检查覆盖（在游戏项目中运行）\n'
+  printf ' 14  联网抽查 16 区主路和桥面\n'
+  printf ' 15  联网同步路网、地形、街道设施、已安装测区及抽查（项目根目录）\n'
   read -r -p '选择 > ' option || exit 0
   case "$option" in
     0|q|Q) exit 0;;
@@ -57,7 +60,10 @@ while true; do
     10) args=(streets --temporary);;
     11) args=(build --existing --offline --limit 0);;
     12) args=(release);;
-    *) echo '请输入 0 到 12。'; continue;;
+    13) args=(terrain);;
+    14) args=(build --spot-check);;
+    15) args=(update);;
+    *) echo '请输入 0 到 15。'; continue;;
   esac
   "${builder[@]}" "${args[@]}" || echo '操作未完成。请查看上方提示。' >&2
 done

@@ -625,7 +625,7 @@ function buildSurveyProps(t){
       if(game.track.land&&cityWaterAt(game.track.land,x,z))continue;
       if(tree&&survey?.match(x,z,5))continue;
       if(cityBuildingReplaced(x,z))continue;
-      if(t.signals?.some(p=>(p.x-x)**2+(p.z-z)**2<(tree?4:.45)))continue;
+      if(t.streetPosts?.some(p=>(p.x-x)**2+(p.z-z)**2<(tree?4:.45)))continue;
       const margin=tree?.48:.21;
       let clear=true,yaw=0,best=Infinity;
       for(const i of samplesNear(x,z,34,near)){
@@ -684,11 +684,15 @@ function buildNzSignals(tile,streets){
   },TILE);
   if(!sites.length)return;
   for(const s of sites)s.ground=tileSurfaceHeight(tile,s.x,s.z);
-  tile.signals=sites.filter(s=>Number.isFinite(s.ground)&&Math.abs(s.ground-s.y)<4);
+  tile.streetPosts=sites.filter(s=>Number.isFinite(s.ground)&&Math.abs(s.ground-s.y)<4);
+  if(!tile.streetPosts.length)return;
+  const render={T,asset,mergeGeo,xform,setInst,
+    add(mesh){stream.tileRoot.add(mesh);tile.meshes.push(mesh)}};
+  tile.signals=tile.streetPosts.filter(s=>!s.sign);
+  RallyRuntime.nzSignMeshes(tile.streetPosts.filter(s=>s.sign),render);
   if(!tile.signals.length)return;
   tile.detachStops=RallyRuntime.nzAttachStops(track,tile.signals);
-  tile.updateSignals=RallyRuntime.nzSignalMeshes(tile.signals,{T,asset,mergeGeo,xform,setInst,
-    add(mesh){stream.tileRoot.add(mesh);tile.meshes.push(mesh)}});
+  tile.updateSignals=RallyRuntime.nzSignalMeshes(tile.signals,render);
   tile.updateSignals(game.race?.signalTime||0);
 }
 // 缺少实测灯位时，在建成区主路沿边缘布灯。每段按累计里程取点，避免受采样密度影响。

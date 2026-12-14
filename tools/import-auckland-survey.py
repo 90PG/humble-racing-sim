@@ -138,7 +138,13 @@ if __name__ == "__main__":
     parser.add_argument("--pack", type=Path, default=Path("maps/nz-auckland.gz"))
     parser.add_argument("--cache", type=Path, default=Path(".map-cache/nz/auckland-2024"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--offline",action="store_true",help="Require cached DEM/DSM originals")
     args = parser.parse_args()
+    if args.offline:
+        for kind in ("dem","dsm"):
+            for sheet in SHEETS:
+                if not (args.cache/kind/(sheet+".tiff")).is_file():
+                    raise FileNotFoundError(f"Missing offline {kind} {sheet}")
     blob = gzip.decompress(args.pack.read_bytes())
     data = decode_pack(blob)
     if data["id"] != "auckland":

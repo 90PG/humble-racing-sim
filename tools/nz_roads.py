@@ -23,7 +23,7 @@ TAGS = {"highway", "railway", "layer", "maxspeed", "lanes", "width", "width:carr
         "surface", "bridge", "tunnel", "covered", "oneway", "junction", "sidewalk", "kerb",
         "area", "access", "gauge", "service", "location", "motor_vehicle", "vehicle", "motorcar",
         "sidewalk:left", "sidewalk:right", "sidewalk:both", "sidewalk:left:width", "sidewalk:right:width"}
-INDEX_VERSION = 3
+INDEX_VERSION = 4
 
 
 def cell(x, y):
@@ -90,7 +90,15 @@ class Way:
 
     @property
     def ground(self):
-        return (self.kind in LANES and not self.structure and
+        return not self.structure and self.exposed
+
+    @property
+    def layer(self):
+        return number(self.tags.get("layer"), self.structure)
+
+    @property
+    def exposed(self):
+        return (self.kind in LANES and self.structure>=0 and not self.tags.get("railway") and
                 self.tags.get("covered") in (None, "no") and
                 self.tags.get("area") != "yes" and
                 self.accessible and
@@ -289,7 +297,7 @@ def index_roads(source, cache, report=print):
             # Roads with explicit widths can still supply painted lines.
             # A public living street or unpaved country road can still have
             # houses even when unsuitable for automatic paint/width inference.
-            eligible = (kind in LANES and not way.structure and way.accessible and not rail
+            eligible = (kind in LANES and way.structure>=0 and way.accessible and not rail
                         and tags.get("area")!="yes" and tags.get("covered") in (None,"no")
                         and tags.get("service") not in ("driveway","parking_aisle","drive-through","emergency_access"))
             db.execute("INSERT INTO ways VALUES(?,?,?,?,?)",
@@ -310,6 +318,21 @@ def index_roads(source, cache, report=print):
     return sqlite3.connect(path)
 
 
+def width_exclusion(w):
+    if not w.exposed:
+        return "not_exposed"
+    if w.tags.get("width") or w.tags.get("width:carriageway"):
+        return "mapped_width"
+    if w.tags.get("junction"):
+        return "junction"
+    if w.line.length<56:
+        return "short_way"
+    if not candidate(w.tags):
+        if w.kind in ("service","living_street") or w.tags["highway"].endswith("_link"):
+            return "access_or_link"
+        if w.width>17:
+            return "wide_road"
+
+
 def width_candidates(ways):
-    lines = [w.line for w in ways]
-    return lines, {i:w.id for i, w in enumerate(ways) if w.ground and w.line.length >= 70 and candidate(w.tags)}
+    return [w.line for w in ways], {i:w.id for i,w in enumerate(ways) if not width_exclusion(w)}

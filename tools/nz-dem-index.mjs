@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fromArrayBuffer} from 'geotiff';
 import proj4 from 'proj4';
+import {regionalUpdates} from './nz-dem-regions.mjs';
 import {blockAt,demBlocks,demUrl,gridPoint,BLOCK,COLS,ROWS} from '../src/js/world/terrain/nz-dem-grid.mjs';
 
 const cache='.map-cache/road-dem/headers';
@@ -116,6 +117,8 @@ for(const name of [...sheets.keys()].sort()){
   }
   if(Object.keys(tiles).length)index[name]={etags:sources.map(s=>s?.etag),tiles};
 }
-fs.writeFileSync('src/data/nz-dem-index.json','{\n'+Object.entries(index)
+await regionalUpdates(index,process.argv.includes('--refresh'));
+fs.writeFileSync('src/data/nz-dem-index.json.tmp','{\n'+Object.entries(index)
   .map(([key,value])=>JSON.stringify(key)+':'+JSON.stringify(value)).join(',\n')+'\n}\n');
+fs.renameSync('src/data/nz-dem-index.json.tmp','src/data/nz-dem-index.json');
 console.log({lidar,contours,empty});
