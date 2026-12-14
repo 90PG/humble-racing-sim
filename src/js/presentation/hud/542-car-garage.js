@@ -156,7 +156,8 @@ function renderCarDetail(tt){
   // 外观子菜单（颜色自定义，545 setCarColor 落档）：部位页签共用一条色板——三套色板摊开太占屏，
   // 页签切部位（车漆/车顶/轮毂），色板 = 原厂块 + 预设 + 原生选色器；选中态由 syncPaintSwatches 统一刷
   const paintTabs=`<div class="row"><div class="seg" id="car-paint-tabs">${CAR_COLOR_PARTS.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
-  box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><img data-view="wheel" alt="${t('wheel.front')}"></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
+  box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
+  wheelZoom(false);
   syncFineLock(tt);
   renderPaintPalette(tt);
   syncWheelPanel(tt);
@@ -210,24 +211,48 @@ function bindCarDetail(){
   const panel=$('quick-car');
   if(!panel||panel.dataset.detailBound)return;
   panel.dataset.detailBound='1';
-  // 步进按钮：与 545 调校浮层同款手感（长按 430ms 后 110ms 连发），行上带 data-dcar 可编辑任意车
+  // 步进按钮：按下立即执行，540 ms 后开始每 110 ms 连发。
   panel.addEventListener('pointerdown',e=>{
     const b=e.target.closest('.st-btn[data-ddir]');
     if(!b||b.disabled||(e.button!=null&&e.button!==0))return;
     e.preventDefault();
     const stp=b.closest('[data-dsetup],[data-dupg]'),t=stp.dataset.dcar,dir=+b.dataset.ddir;
     const apply=stp.dataset.dsetup!=null?()=>applyDeltaD(t,stp.dataset.dsetup,dir):()=>upgradeDeltaD(t,stp.dataset.dupg,dir);
-    apply();
-    let t1=null,t2=null;
-    const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null};
-    t1=setTimeout(()=>{t2=setInterval(apply,110)},430);
-    for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,stop,{once:true});
+    // 修改制动会增删轮毂提示，按钮可能在松手前移位或禁用。
+    b.setPointerCapture(e.pointerId);
+    const hold=new AbortController(),options={capture:true,signal:hold.signal};
+    let timer;
+    function stop(ev){
+      if(ev?.pointerId!=null&&ev.pointerId!==e.pointerId)return;
+      clearTimeout(timer);
+      hold.abort();
+    }
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,stop,options);
+    window.addEventListener('blur',stop,{signal:hold.signal});
+    function step(delay){
+      if(b.disabled||!b.isConnected||carDetailType!==t)return stop();
+      apply();
+      if(b.disabled||hold.signal.aborted)return stop();
+      timer=setTimeout(()=>step(110),delay);
+    }
+    step(540);
   });
   panel.addEventListener('change',e=>{
     const field=e.target.dataset.wheel;
     if(field&&carDetailType)changeWheelControl(carDetailType,field,Number(e.target.value));
   });
   panel.addEventListener('click',e=>{
+    const cycle=e.target.closest('[data-wheel-cycle]')?.dataset.wheelCycle;
+    if(cycle){
+      const select=$('wheel-style'),n=select.options.length;
+      const index=(select.selectedIndex+(cycle==='next'?1:-1)+n)%n;
+      changeWheelControl(carDetailType,'rimStyle',Number(select.options[index].value),cycle);
+      return;
+    }
+    if(e.target.closest('[data-wheel-zoom]')){
+      wheelZoom(!$('wheel-preview').classList.contains('zoomed'));
+      return;
+    }
     const view=e.target.closest('[data-view-axle]');
     if(view){
       previewAxle=Number(view.dataset.viewAxle);

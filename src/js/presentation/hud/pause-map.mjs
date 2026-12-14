@@ -1,10 +1,10 @@
 import {
   createElement, Play, RotateCcw, GraduationCap, SlidersHorizontal, Keyboard,
-  House, LocateFixed, Plus, Minus, MapPin, Navigation, MapPinned,
+  House, LocateFixed, Plus, Minus, MapPin, Navigation, MapPinned, ChevronLeft, ChevronRight, ZoomIn, ZoomOut,
 } from 'lucide';
 
-export function resetIcon(){
-  const svg=createElement(RotateCcw);
+export function wheelIcon(name){
+  const svg=createElement({reset:RotateCcw,previous:ChevronLeft,next:ChevronRight,zoomIn:ZoomIn,zoomOut:ZoomOut}[name]);
   svg.setAttribute('aria-hidden','true');
   return svg;
 }

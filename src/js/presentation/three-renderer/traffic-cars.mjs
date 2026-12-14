@@ -23,7 +23,11 @@ function bakeModel(T,model,shape){
         v.fromBufferAttribute(p,i).applyMatrix4(local);
         part.positions.push(v.x,v.y,v.z);
         const tint=geo.attributes.color;
-        if(tint)part.colors.push(tint.getX(i),tint.getY(i),tint.getZ(i));
+        // Match the alloy shader's paint mask using the stock paint, even on customised cars.
+        if(tint){
+          const base=m===model.rim&&tint.getW(i)?color:white;
+          part.colors.push(tint.getX(i)*base.r,tint.getY(i)*base.g,tint.getZ(i)*base.b);
+        }
         else part.colors.push(color.r,color.g,color.b);
       }
       for(let i=0;i<(geo.index?.count??p.count);i++)part.indices.push(start+(geo.index?.getX(i)??i));

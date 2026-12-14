@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameContext,CAR_SHAPES,defaultSetup} from '../src/js/application/runtime.mjs';
 import {resolveSettings,settingsForSave} from '../src/js/application/settings.mjs';
+import zh from '../src/js/infrastructure/i18n/zh.mjs';
+import en from '../src/js/infrastructure/i18n/en.mjs';
 
 const close=(a,b,label,tolerance=1e-9)=>assert.ok(Math.abs(a-b)<tolerance,label+' '+a+' vs '+b);
 
@@ -110,6 +112,74 @@ test('saved wheel selections and paint survive loading and lessons, invalid comb
   const legacy=new GameContext({settings:old});
   legacy.simulation.applySpec('e90');
   assert.equal(legacy.simulation.CAR_SPECS.e90.wheelFit.axles[1].size,'265/35 R18');
+});
+
+test('each car has its own four original faces and all saved style IDs stay stable',()=>{
+  const game=new GameContext(),sim=game.simulation;
+  const {rimStyles,rimDesigns,wheelFace,CAR_SPECS}=sim;
+  assert.deepEqual(rimStyles.slice(0,7),['factory','five','six','seven','split','multi','rally']);
+  assert.equal(new Set(rimStyles).size,rimStyles.length);
+  const originals=new Set();
+  for(const sp of Object.values(CAR_SPECS)){
+    const face=wheelFace(sp,0);
+    assert.equal(wheelFace(sp),face);
+    assert.equal(wheelFace(sp,999),face);
+    for(const [grade,index] of [0,25,26,27].entries()){
+      const key=wheelFace(sp,index);
+      assert.equal(rimDesigns[key].letter,'ABCD'[grade],sp.id);
+      assert.equal(rimDesigns[key].lugs,rimDesigns[face].lugs);
+      originals.add(key);
+    }
+  }
+  assert.equal(originals.size,Object.keys(CAR_SPECS).length*4);
+  assert.equal(rimStyles.length+originals.size-4,Object.keys(rimDesigns).length);
+  const brands=new Set();
+  const options={stageCount:1},id='e90',setup=game.settings.setup[id];
+  sim.applySpec(id);
+  const stock=structuredClone(CAR_SPECS[id]),signature=sim.setupSig(id);
+  for(const [index,name] of rimStyles.entries()){
+    setup.rimStyle=index;
+    sim.applySpec(id);
+    assert.equal(sim.setupSig(id),signature,name);
+    assert.deepEqual(CAR_SPECS[id],stock,name);
+    const saved=JSON.parse(JSON.stringify(settingsForSave(game.settings)));
+    const restored=resolveSettings(saved,options).setup[id];
+    assert.equal(restored.rimStyle,index,name);
+    if(!originals.has(wheelFace(stock,index)))assert.equal(wheelFace(stock,index),name);
+    if(index>6&&index<25){
+      assert.ok(rimDesigns[name].brand&&Number.isInteger(rimDesigns[name].color));
+      brands.add(rimDesigns[name].brand);
+    }
+  }
+  assert.deepEqual([...brands],['deB','jpR','jpE','itO','jpW','jpA','jpRW']);
+  for(const dictionary of [zh,en]){
+    const names=[...brands].map(brand=>dictionary['wheel.brand.'+brand]);
+    assert.ok(names.every(Boolean));
+    assert.equal(new Set(names).size,brands.size);
+    for(const id of rimStyles.slice(0,25))assert.ok(dictionary['wheel.'+id],id);
+  }
+  for(const rimStyle of [-1,.5,rimStyles.length,999,'7']){
+    assert.equal(resolveSettings({setup:{e90:{rimStyle}}},options).setup.e90.rimStyle,0);
+  }
+});
+
+test('original B to D selections stay with their own cars across a lesson and save cycle',()=>{
+  const settings=resolveSettings({},{stageCount:1});
+  const {simulation:sim}=new GameContext({settings});
+  const ids=Object.keys(sim.CAR_SPECS);
+  for(const [i,id] of ids.entries()){
+    settings.setup[id].rimStyle=25+i%3;
+    if(i%2)settings.carColor[id]={rim:'#6699cc'};
+  }
+  const type='e90',stock={type,setup:settings.setup[type],upg:settings.upgrades[type]};
+  const lesson={...settings,setup:{...settings.setup,[type]:defaultSetup()}};
+  const saved=settingsForSave(lesson,type,stock);
+  const restored=resolveSettings(JSON.parse(JSON.stringify(saved)),{stageCount:1});
+  for(const [i,id] of ids.entries()){
+    const key=sim.wheelFace(sim.CAR_SPECS[id],restored.setup[id].rimStyle);
+    assert.equal(key,'oem-'+id+'-'+'BCD'[i%3]);
+    assert.equal(restored.carColor[id]?.rim,settings.carColor[id]?.rim);
+  }
 });
 
 test('large brake kits fit the stock wheel and reject undersized barrels on either axle',()=>{

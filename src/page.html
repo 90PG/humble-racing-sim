@@ -381,7 +381,14 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 #wheel-preview { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); align-items: center; background: #e4ebe9; margin: 0 -16px; padding: 6px 12px; gap: 8px; }
 #wheel-preview img { width: 100%; display: block; object-fit: contain; }
 #wheel-preview [data-view="side"] { aspect-ratio: 864 / 344; }
-#wheel-preview [data-view="wheel"] { aspect-ratio: 1; border-left: 1px solid #b6c4c1; padding: 7%; }
+#wheel-preview [data-wheel-zoom] { display: grid; place-items: center; position: relative; background: none; border: 0; border-left: 1px solid #b6c4c1; padding: 0; min-width: 0; cursor: zoom-in; }
+#wheel-preview [data-view="wheel"] { aspect-ratio: 1; }
+[data-wheel-zoom] span { position: absolute; bottom: 0; right: 0; padding: 4px; background: #e4ebe9; color: var(--ink); display: grid; }
+[data-wheel-zoom] svg, .wheel-style-picker svg { width: 18px; height: 18px; }
+#wheel-preview.zoomed { grid-template-columns: 1fr; }
+#wheel-preview.zoomed [data-view="side"] { display: none; }
+#wheel-preview.zoomed [data-wheel-zoom] { border: 0; cursor: zoom-out; }
+#wheel-preview.zoomed [data-view="wheel"] { width: min(100%, 360px, 40dvh); }
 #wheel-controls { padding: 8px 0 14px; margin-bottom: 12px; border-bottom: 1px solid var(--paper-line); }
 .wheel-title, .wheel-deltas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
 .wheel-title button { color: var(--ink); background: transparent; border: 1px solid var(--paper-line); padding: 6px 9px; font-size: 12px; min-height: 32px; }
@@ -394,20 +401,25 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .wheel-title button:disabled, .stepper button:disabled { opacity: .5; cursor: default; }
 .wheel-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px; margin-top: 8px; }
 .wheel-grid > * { min-width: 0; }
-.wheel-grid span, .wheel-deltas { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
-.wheel-grid select { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; margin-top: 3px; pointer-events: auto; }
+.wheel-grid span, .wheel-deltas, .wheel-look > span { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
+#wheel-controls select { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; pointer-events: auto; }
+.wheel-grid select { margin-top: 3px; }
+.wheel-style-picker { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px; margin: 8px 0; }
+.wheel-style-picker button { display: grid; place-items: center; padding: 0; border: 1px solid #a79f90; color: var(--ink); background: transparent; border-radius: 3px; }
+.wheel-style-picker button:hover, .wheel-style-picker button:active { background: var(--amber); }
+#wheel-controls #wheel-style { font-size: 14px; text-align: center; text-overflow: ellipsis; }
+.wheel-look { margin-top: 6px; }
 .wheel-grid select:disabled { opacity: 1; color: #4d5353; background: transparent; border-color: var(--paper-line); }
-.wheel-grid select:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
+.wheel-editor :is(select,button):focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
 .wheel-deltas { padding: 9px 0 2px; font-variant-numeric: tabular-nums; }
 .wheel-deltas b { color: var(--ink); }
 #wheel-controls .wheel-paint { margin-top: 5px; }
 @media (max-width: 510px) {
   .wheel-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 10px; }
-  .wheel-grid label:has([data-wheel="tyres"]), .wheel-look > div { grid-column: 1 / -1; }
+  .wheel-grid label:has([data-wheel="tyres"]) { grid-column: 1 / -1; }
   .wheel-grid label:has([data-wheel="rimStep"]) { grid-column: 1 / -1; }
-  .wheel-look { display: block; }
-  .wheel-look > div { margin-top: 7px; }
-  .wheel-grid select { font-size: 14px; }
+  #wheel-controls select { font-size: 14px; }
+  .wheel-style-picker { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 4px; }
 }
 /* 调校小节标题（定位 / 悬挂细调分组）与未解锁行（需避震件）的置灰态 */
 #car-detail .tune-group { padding: 12px 0 4px; font-size: 12px; font-weight: 750; color: var(--paper-dim); letter-spacing: .04em; }
@@ -436,10 +448,12 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
   .wheel-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.3fr); gap: 14px; align-items: start; }
   #wheel-preview { position: sticky; top: 0; margin: 0; padding: 6px; grid-template-columns: 1fr; height: min(246px, calc(100dvh - 142px)); }
   #wheel-preview img { width: 100%; max-height: min(112px, calc(50dvh - 82px)); }
-  #wheel-preview [data-view="wheel"] { border-left: 0; padding: 0; }
+  #wheel-preview [data-wheel-zoom] { border-left: 0; }
+  #wheel-preview.zoomed [data-view="wheel"] { width: 100%; max-height: min(234px, calc(100dvh - 154px)); }
   #wheel-controls { padding-top: 0; }
   .wheel-grid { gap: 3px 8px; margin-top: 4px; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  .wheel-grid select { font-size: 12px; padding: 2px; min-height: 34px; }
+  #wheel-controls select, #wheel-controls #wheel-style { font-size: 12px; padding: 2px; min-height: 34px; }
+  .wheel-style-picker { grid-template-columns: 36px minmax(0, 1fr) 36px; margin: 4px 0; }
   .wheel-deltas { font-size: 11px; padding-top: 4px; }
   #wheel-controls .wheel-paint { gap: 4px; }
   #wheel-controls .paint-sw { width: 24px; height: 24px; }
