@@ -1101,19 +1101,24 @@ function navSetTarget(x,z,label,retry,poiIdx,targetY=null,targetIndex=-1,targetR
       const pending=nav.expanding={world:NW};
       const current=()=>nav.expanding===pending&&game.race?.round===round&&stage===game.stageDef;
       if(game.race)game.race.message(t('nav.loadingArea'),4);
-      NW.navEnsure(x,z,targetRegion||approach?.region,current).then(()=>{
+      const poi=ROAM.pois[poiIdx];
+      return NW.navEnsure(x,z,targetRegion||approach?.region,current).then(()=>{
         if(!current())return;
+        const index=poi?ROAM.pois.findIndex(p=>p.n===poi.n&&p.x===poi.x&&p.z===poi.z):-1;
         nav.expanding=null;
-        navSetTarget(x,z,label,true,poiIdx,targetY,-1,targetRegion);
-      }).catch(()=>{
+        try{navSetTarget(x,z,label,true,index,targetY,-1,targetRegion)}
+        catch(error){nav.expanding=pending;throw error}
+      }).catch(error=>{
         if(!current())return;
+        console.warn('Navigation failed',error);
         cancelPendingNavigation();
         game.race?.message(t('nav.cannotReach'),2);
       }).finally(()=>{if(nav.expanding===pending)cancelPendingNavigation()});
       return;
     }
   }
-  const path=cityNavPath(from.index,to.index);
+  // cityNearest falls back to the spawn index when there is no road.
+  const path=retry&&game.track.nation&&(to.distance>1500||missingLink)?null:cityNavPath(from.index,to.index);
   if(!path||path.length<2){
     if(retry&&game.track.nation&&NATIONS[game.track.nation]?.navCancel)NATIONS[game.track.nation].navCancel();
     if(game.race)game.race.message(path?.length===1&&targetIndex>=0?t('nav.alreadyThere'):t('nav.cannotReach2'),2);return
@@ -1218,7 +1223,7 @@ function navUpdate(dt){
     // 全城 A*（实测 650ms 主线程冻结 + 冻结期继续漂移 → 再偏航，每 ~2s 一次成死循环，GC 被巨量
     // 分配拖到 17fps）。自动挡放宽到 偏出 60m 持续 4s 才重算（真丢了才重规划）；手动挡口径不变
     const auto=typeof demo!=='undefined'&&demo.on&&game.track&&game.track.roam;
-    if(nav.offT>(auto?4:1.2)&&bd>(auto?3600:900)){const g=nav.goal;if(g)navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y);return}
+    if(!nav.expanding&&nav.offT>(auto?4:1.2)&&bd>(auto?3600:900)){const g=nav.goal;if(g)navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y);return}
   }
   else nav.offT=0;
   if((nav.hudT=(nav.hudT||0)+dt)>.24){nav.hudT=0;navRefreshHud(false)}

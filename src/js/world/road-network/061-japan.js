@@ -1136,7 +1136,8 @@ function makeNationWorld(cfg){
     const datumRows=new Set();
     const R=JAPAN_BUILD_R;
     let keepRoad;
-    if(full){
+    const remote=full&&N.key==='nz'&&N.navGoal;
+    if(full&&!remote){
       let bx0=Infinity,bz0=Infinity,bx1=-Infinity,bz1=-Infinity;
       for(const p of packs){
         const b=p.bounds;if(!b)continue;
@@ -1157,17 +1158,38 @@ function makeNationWorld(cfg){
       // 只 mesh 到建图中心 BLD_R=9km 圈（v80 渲染语义，但中心跟随车辆窗口而非固定県厅）——
       // 全量東京 20km 窗 = 270 万栋（岡山全域 3.2 倍），不分会把首进建图拖到分钟级
       keepRoad=(pts,rank)=>{
+        if(remote&&Math.abs(pts[0]-remote[0])<=JAPAN_BLD_R&&Math.abs(pts[1]-remote[1])<=JAPAN_BLD_R)return true;
         if(rank>=5)return Math.abs(pts[0]-cx)<=JAPAN_BLD_R&&Math.abs(pts[1]-cz)<=JAPAN_BLD_R;
         for(let i=0;i<pts.length;i+=4)
           if(Math.abs(pts[i]-cx)<=R&&Math.abs(pts[i+1]-cz)<=R)return true;
         return false;
       };
     }
-    const keepBld=full?null:(b=>Math.abs(b[0]-cx)<=JAPAN_BLD_R&&Math.abs(b[1]-cz)<=JAPAN_BLD_R);
+    const keepBld=full&&!remote?null:(b=>Math.abs(b[0]-cx)<=JAPAN_BLD_R&&Math.abs(b[1]-cz)<=JAPAN_BLD_R);
     const trunkRoads=packRoads(trunk),packRoadsById=packs.map(packRoads);
     const packWays=new Set();
     for(const list of packRoadsById)for(const r of list)packWays.add(r[0]);
-    const trunkWays=overlays.length?new Set(trunkRoads.map(r=>r[0])):null;
+    const trunkWays=overlays.length||remote?new Set(trunkRoads.map(r=>r[0])):null;
+    // Each export numbers junctions independently. Match nodes only on a
+    // shared OSM way, then translate every incident regional street.
+    const trunkById=remote&&new Map(trunkRoads.map(r=>[r[0],r[7]]));
+    function regionalKeys(list){
+      const keys=new Map();
+      for(const [id,,,,,,,pts] of list){
+        const base=trunkById.get(id);
+        if(!base)continue;
+        let j=0;
+        for(let i=0;i<pts.length;i+=4){
+          if(!pts[i+3])continue;
+          for(let k=j;k<base.length;k+=4){
+            if(!base[k+3]||base[k]!==pts[i]||base[k+1]!==pts[i+1])continue;
+            keys.set(pts[i+3],base[k+3]);
+            j=k+4;break;
+          }
+        }
+      }
+      return keys;
+    }
     const roads=[],names=[...trunk.names],seen=new Set(),overlayPois=[],overlayLandmarks=[],overlayDistricts=[],blds=[],overlayRows=new Map(),outsideWays=new Set();
     for(const overlay of overlays){
       const d=overlay.data,off=names.length,source=N.cityOverlays.indexOf(overlay);
@@ -1179,7 +1201,7 @@ function makeNationWorld(cfg){
         const pieces=shared?clipRoadByOverlay(r,[overlay],true):
           d.mask.contains(r[7][0],r[7][1])||clipRoadByOverlay(r,[overlay],true).length?[r]:[];
         for(const piece of pieces){
-          if(!keepRoad(piece[7],piece[4]))continue;
+          if(!(remote&&trunkWays.has(r[0]))&&!keepRoad(piece[7],piece[4]))continue;
           const row=[piece[0],piece[1]+off,piece[2],piece[3],piece[4],piece[5],piece[6],piece[7].slice()];
           for(let i=3;i<row[7].length;i+=4){
             const key=row[7][i];
@@ -1198,19 +1220,32 @@ function makeNationWorld(cfg){
     for(const r0 of trunkRoads){
       if(packWays.has(r0[0]))continue;
       for(const r of clipRoadOutsideOverlays(r0,overlays)){
-        if(!keepRoad(r[7],r[4]))continue;
+        if(!remote&&!keepRoad(r[7],r[4]))continue;
         seen.add(r[0]);roads.push(outsideWays.has(r[0])?r.slice():r);
       }
     }
     packs.forEach((p,pi)=>{
       const list=packRoadsById[pi];let off=-1;
+      const keys=remote&&regionalKeys(list);
       for(const r0 of list){
         if(seen.has(r0[0]))continue;
-        const fragments=clipRoadOutsideOverlays(r0,overlays).filter(r=>keepRoad(r[7],r[4]));
+        const fragments=clipRoadOutsideOverlays(r0,overlays).filter(r=>remote&&trunkWays.has(r[0])||keepRoad(r[7],r[4]));
         if(!fragments.length)continue;
         seen.add(r0[0]);
         if(off<0){off=names.length;for(const n of p.names)names.push(n)}
-        for(const r of fragments)roads.push([r[0],r[1]+off,r[2],r[3],r[4],r[5],r[6],r[7]]);
+        for(const r of fragments){
+          const pts=remote?r[7].slice():r[7];
+          if(remote)for(let i=3;i<pts.length;i+=4){
+            if(pts[i])pts[i]=keys.get(pts[i])??(pi+1)*1e10+pts[i];
+          }
+          // A regional export omits a junction when the next way lies outside it.
+          const base=remote&&trunkById.get(r[0]);
+          if(base)for(const i of [0,pts.length-4]){
+            const j=i===0?0:base.length-4;
+            if(!pts[i+3]&&pts[i]===base[j]&&pts[i+1]===base[j+1])pts[i+3]=base[j+3];
+          }
+          roads.push([r[0],r[1]+off,r[2],r[3],r[4],r[5],r[6],pts]);
+        }
       }
       for(const b of packBuildings(p))if((!keepBld||keepBld(b))&&!overlays.some(o=>o.data.mask.contains(b[0],b[1])))blds.push(b);
     });
@@ -1297,7 +1332,7 @@ function makeNationWorld(cfg){
         if(region?pref.id===region:prefDistance(pref,gx,gz)===0){push(pref.id,0,true);break}
       }
     }
-    if(nav.active&&nav.route&&game.track?.nation===N.key){
+    if(!N.navGoal&&nav.active&&nav.route&&game.track?.nation===N.key){
       const S=game.track.samples,route=nav.route;
       for(let k=nav.ptr;k<route.length;k+=120){
         const p=S[route[k]].p;
@@ -1764,6 +1799,23 @@ function makeNationWorld(cfg){
       if(fresh.length)nationSkinDecodeBlocks(p,fresh);
     }
   }
+  // Keep local scenery, destination streets and connecting highways only.
+  function decodeRoute(x,z){
+    evictFar(x,z);
+    decodeWindow(x,z);
+    const [gx,gz]=N.navGoal;
+    for(const p of [N.trunk,...residentPacks()]){
+      if(!p._info)continue;
+      const pad=p===N.trunk?TRUNK_SLICE:JAPAN_BLD_R;
+      const x0=(p===N.trunk?Math.min(x,gx):gx)-pad,x1=(p===N.trunk?Math.max(x,gx):gx)+pad;
+      const z0=(p===N.trunk?Math.min(z,gz):gz)-pad,z1=(p===N.trunk?Math.max(z,gz):gz)+pad;
+      const fresh=[];
+      for(const [i,{b}] of p._info.table.entries()){
+        if(!p._blocks.has(i)&&b[2]>=x0&&b[0]<=x1&&b[3]>=z0&&b[1]<=z1)fresh.push(i);
+      }
+      nationDecodeBlocks(p,fresh,JAPAN_BLD_R,x,z);
+    }
+  }
   function decodeAll(){
     for(const p of [N.trunk].concat(residentPacks())){
       if(!p||!p._info)continue;
@@ -1905,6 +1957,7 @@ function makeNationWorld(cfg){
         built.track.mapVersion=N.version;
         commit(built,st,activate);
         N.builtSig=sig;
+        N.builtGoal=N.navGoal;
       })();
       try{await N.building}finally{N.building=false}
       if(!current()||N.builtSig===N.resident.join()+'#'+N.windowSeq)return;
@@ -2062,14 +2115,15 @@ function makeNationWorld(cfg){
     }
     // 同驻留包 + 同中心 + 签名已是最新：窗已就位（重复进场/传回同点），不再全量重建——
     // force 只保证「落地时窗是目标窗」；40 万样点全量 buildTrack 重来一遍纯属浪费
-    if(same&&!far&&!ovFresh&&N.builtSig===N.resident.join()+'#'+N.windowSeq)return;
+    if(same&&!far&&!ovFresh&&N.builtGoal===N.navGoal&&N.builtSig===N.resident.join()+'#'+N.windowSeq)return;
     // 只有 navEnsure 远窗（forceFull）才全量解码；普通导航与漫游同走 20km 窗口解码+驱逐。
     // 此前导航态也 decodeAll：整个驻留県全部解码驻堆（大阪 293 万栋≈1.2GB+），evictFar 永不
     // 执行——夜跑实测堆 20 分钟 1.4→4GB，GC 疯跑把 M5 Pro 拖到 17fps；渲染侧其实只有 65 万三角形
     const full=!!N.forceFull;
     opts?.onStep?.('build');
     N.buildCenter=[x,z];
-    if(full)decodeAll();
+    if(full&&N.key==='nz'&&N.navGoal)decodeRoute(x,z);
+    else if(full)decodeAll();
     else{N.navGoal=null;evictFar(x,z);decodeWindow(x,z)}
     N.windowSeq++;
     await rebuild(st,!opts?.entryRegion,current,opts?.accept);
@@ -2077,7 +2131,7 @@ function makeNationWorld(cfg){
 
   // 移动/传送后的周期检查（race.update 每 ~1s 调一次）
   N.tick=function(){
-    if(!N.ready||N.building||!game.track||game.track.nation!==N.key)return;
+    if(!N.ready||N.building||nav.expanding||!game.track||game.track.nation!==N.key)return;
     const x=game.car.position.x,z=game.car.position.z;
     if(N.survey?.moved(x,z)&&!transfer&&!N.loadingSurvey){
       const id=requestId;
@@ -2091,9 +2145,11 @@ function makeNationWorld(cfg){
       return;
     }
     if(nav.active){
-      N.wasNav=true;N.forceFull=false;
+      N.wasNav=true;
+      if(N.key!=='nz')N.forceFull=false;
       const want=desired(x,z);
-      if(want.join()!==N.resident.join()||overlayWanted(x,z))N.refresh(x,z).catch(e=>console.warn('窗口换驻失败',e));
+      const moved=N.navGoal&&N.buildCenter&&Math.hypot(x-N.buildCenter[0],z-N.buildCenter[1])>JAPAN_REBUILD_DIST;
+      if(moved||want.join()!==N.resident.join()||overlayWanted(x,z))N.refresh(x,z).catch(e=>console.warn('窗口换驻失败',e));
       return;
     }
     if(N.wasNav||(N.forceFull&&!nav.expanding)){ // 导航结束/失败：全量驻留图换回 20km 窗口图

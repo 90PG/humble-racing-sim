@@ -9,8 +9,9 @@ const code=[
   ...['nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
   process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
+  world('terrain/130-ground'),'const settings={traffic:0};',
   nation.slice(0,nation.indexOf('  return N;')),
-  'return Object.assign(N,{mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
+  'return Object.assign(N,{mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:[],aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
 const {api,N,nationDecodePack,nationAeqdToGeo}=new Function('RallyRuntime',code)(require('../src/js/application/runtime.mjs'));
@@ -334,6 +335,23 @@ async function checkNationalStructures(){
 }
 
 async function main(){
+  if(process.argv.includes('--sky-tower')){
+    const [x,z]=new Function(read('data/nz')+';return NZ_INDEX.find(p=>p.id==="wellington").start;')();
+    const pack=id=>N.nationPackLoad(Uint8Array.from(zlib.gunzipSync(fs.readFileSync('maps/nz-'+id+'.gz'))).buffer);
+    N.trunk=pack('trunk');
+    N.resident=['auckland','wellington'];
+    for(const id of N.resident)N.packs.set(id,pack(id));
+    N.refreshLayers();
+    N.navGoal=[174967,-515914,'auckland'];
+    N.decodeRoute(x,z);
+    const {track}=await N.buildTrack(N.mergedMap(true,x,z));
+    const a=N.near(track,x,z),b=N.near(track,...N.navGoal);
+    assert(b.distance<100);
+    const path=N.route(track,a.index,b.index);
+    assert(path?.length>1&&path.at(-1)===b.index,'Sky Tower route');
+    console.log({nodes:path.length,destinationDistance:b.distance});
+    return;
+  }
   if(process.argv.includes('--national'))return checkNationalStructures();
   const map=N.mergedMap(true,0,0),{joins,unmatched}=inspect(map);
   assert(joins.length>=18);

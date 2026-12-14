@@ -171,6 +171,28 @@ test('navSetTarget forwards targetRegion to NW.navEnsure for unloaded regions',(
   assert.deepEqual(ensured,{x:-182940,z:199199,region:'osaka'});
 });
 
+test('remote navigation settles on missing roads, route errors and cancellation',async()=>{
+  for(const mode of ['missing','error','cancel']){
+    const messages=[];
+    let ready=false,calls=0;
+    const nz={async navEnsure(){ready=true}};
+    const B=loadNavSandbox({
+      NATIONS:{nz},console:{warn(){}},
+      cityNearest:x=>({index:0,distance:x&&(!ready||mode==='missing')?Infinity:0}),
+      cityNavPath(){calls++;throw Error('route failed')},
+    });
+    B.game.track={roam:true,cityMap:true,nation:'nz'};
+    B.game.race={message:s=>messages.push(s)};
+    const job=B.navSetTarget(174967,-515914,'Sky Tower',false,-1);
+    if(mode==='cancel')B.cancelPendingNavigation();
+    await job;
+    assert.equal(vm.runInContext('nav.expanding',B),null);
+    assert.equal(calls,mode==='error'?1:0);
+    assert.equal(messages.length,mode==='cancel'?1:2);
+    if(mode!=='cancel')assert.notEqual(messages.at(-1),t('nav.loadingArea'));
+  }
+});
+
 test('nationPackRoadIndex scans real jp-trunk (RCPK v2) and nz-trunk (RCPK v1) packs if present',()=>{
   const {nationPackRoadIndex}=loadNationPackRoadIndex();
   const jpFile=new URL('../maps/jp-trunk.gz',import.meta.url);
