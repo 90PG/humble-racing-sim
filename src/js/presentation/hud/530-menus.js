@@ -456,7 +456,8 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   const stage=STAGES[homeStage],sp=CAR_SPECS[settings.car],carImg=$('home-start-car');
   $('home-start-track').src=stageThumb(homeStage);
   $('home-stage-name').textContent=stage.id?tOr('stage.'+stage.id+'.name',stage.name):stage.name;
-  $('home-stage-detail').textContent=stage.tag+' · '+stageCardSub(stage);
+  renderHomeLandmarks(available);
+  $('home-stage-detail').textContent=homeMark?homeMarkName(homeMark):stage.tag+' · '+stageCardSub(stage);
   $('home-car-name').textContent=t('car.'+settings.car+'.tag');
   $('home-car-detail').textContent=t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
   carImg.classList.toggle('hidden',!GARAGE_IMAGES[settings.car]);
@@ -506,6 +507,43 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
     if(attr)$('home-view-main').querySelector(`[${attr}="${previousButton.getAttribute(attr)}"]`)?.focus({preventScroll:true});
   }
 }
+let homeMark=null;
+const homeMarkName=m=>document.documentElement.lang.startsWith('zh')?m.n:trName(m.n);
+function renderHomeLandmarks(available){
+  const box=$('home-landmarks');
+  if(!box)return;
+  const title=t('home.landmarks');
+  box.setAttribute('aria-label',title);
+  box.replaceChildren(new Option(title,''));
+  box.disabled=homeStarting;
+  const choices=[],remaining=new Set(NATIONS.nz?.cfg.extraLandmarks?.()||[]);
+  for(const i of available){
+    const s=STAGES[i];
+    if(!s.roam||s.circuitTrack)continue;
+    const group=document.createElement('optgroup');
+    group.label=trName(s.nat?.name||s.name);
+    const marks=s.nation==='nz'&&s.nat?.outline?.length
+      ?[...remaining].filter(m=>RallyRuntime.regionDistance(s.nat.outline,m.driveX??m.x,m.driveZ??m.z)===0)
+      :CITY_API[s.id]?.landmarks||[];
+    for(const m of marks){
+      remaining.delete(m);
+      group.append(new Option(homeMarkName(m),String(choices.length)));
+      choices.push({i,m});
+    }
+    if(group.children.length)box.append(group);
+  }
+  box.hidden=!choices.length;
+  const selected=choices.findIndex(c=>c.i===homeStage&&c.m===homeMark);
+  box.selectedIndex=selected+1;
+  if(selected<0)homeMark=null;
+  box.onchange=()=>{
+    const choice=choices[box.value];
+    homeMark=choice?.m||null;
+    if(choice){homeStage=choice.i;trackFilter='all'}
+    homeMapError='';
+    renderHome(true);
+  };
+}
 let homeStarting=false,homeMapError='',homeMapRetryStage=-1;
 function homeRegionEntry(stage){
   if(stage.nation!=='nz'||stage.circuitTrack||stage.id===stage.nation||
@@ -526,7 +564,10 @@ function homeRegionEntry(stage){
 }
 async function startHomeRace(){
   if(homeStarting)return;
-  const index=homeStage,target=homeRegionEntry(STAGES[index]),initialRound=game.race.round;
+  const index=homeStage,stage=STAGES[index],mark=homeMark,initialRound=game.race.round;
+  const target=mark&&stage.nation
+    ?{...stage,nat:{...stage.nat,start:[mark.driveX??mark.x,mark.driveZ??mark.z]}}
+    :homeRegionEntry(stage);
   const current=()=>homeTab==='race'&&homeStage===index&&game.race.round===initialRound&&game.race.state==='title';
   if(!stageAvailable(target))return;
   homeStarting=true;
@@ -560,6 +601,7 @@ async function startHomeRace(){
     }
     if(!game.track.roam&&demo.on!==(homeDrive==='auto'))setDriveMode(homeDrive==='manual',false);
     game.race.start();
+    if(mark&&!stage.nation)navSetTarget(mark.x,mark.z,trName(mark.n));
   }finally{
     homeStarting=false;
     if(!$('home-screen').classList.contains('hidden'))renderHome();

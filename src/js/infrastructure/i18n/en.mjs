@@ -218,6 +218,7 @@ export default {
   'home.tab.race':'Race',
   'home.tab.school':'Lessons',
   'home.sites.aria':'Sister sites',
+  'home.landmarks':'Landmarks & sights',
   'home.section.track':'Tracks',
   'home.scrollTrackL.aria':'Browse tracks leftward',
   'home.scrollTrackR.aria':'Browse tracks rightward',

@@ -1086,7 +1086,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
       <div id="home-view-main" class="home-body">
         <div class="home-catalog">
           <section class="home-sec" aria-labelledby="home-track-title">
-            <div class="home-sec-head"><h2 id="home-track-title" data-i18n="home.section.trackNz">新西兰全国</h2><div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-stages" data-i18n-aria="home.scrollRegionL.aria" aria-label="向左浏览出发地区">‹</button><button type="button" data-home-scroll="1" aria-controls="home-stages" data-i18n-aria="home.scrollRegionR.aria" aria-label="向右浏览出发地区">›</button></div></div>
+            <div class="home-sec-head"><div style="display:flex;align-items:center;gap:8px;min-width:0;grid-area:1/1"><h2 style="flex:none" id="home-track-title" data-i18n="home.section.trackNz">新西兰全国</h2><select id="home-landmarks" hidden style="min-width:0;width:160px;max-width:32vw;height:30px;color:var(--amber);background:#223642;border:1px solid currentColor;font:700 13px system-ui;cursor:pointer"></select></div><div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-stages" data-i18n-aria="home.scrollRegionL.aria" aria-label="向左浏览出发地区">‹</button><button type="button" data-home-scroll="1" aria-controls="home-stages" data-i18n-aria="home.scrollRegionR.aria" aria-label="向右浏览出发地区">›</button></div></div>
             <div class="home-row" id="home-stages"></div>
           </section>
           <section class="home-sec" id="home-car-browser" aria-labelledby="home-car-title">

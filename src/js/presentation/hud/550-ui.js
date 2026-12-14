@@ -222,6 +222,7 @@ function bindUI(){
     }
     if(b.dataset.homeStage!==undefined){
       const selected=+b.dataset.homeStage;
+      homeMark=null;
       if(selected!==homeStage)homeMapError='';
       homeStage=selected;renderHome(false,b,keyboard);return;
     }

@@ -219,6 +219,7 @@ export default {
   'home.tab.race':'比赛',
   'home.tab.school':'驾驶课程',
   'home.sites.aria':'姊妹站点',
+  'home.landmarks':'地标与景点',
   'home.section.track':'赛道',
   'home.scrollTrackL.aria':'向左浏览赛道',
   'home.scrollTrackR.aria':'向右浏览赛道',
