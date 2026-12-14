@@ -108,7 +108,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if((departed.get(origin)??-Infinity)>elapsed-6)return;
     const road=track.roads[graph.samples[origin].road];
     const dir=road.oneway||origin===road._start?1:origin===road._end?-1:random()<.5?1:-1;
-    const trip=planTrip(graph,origin,dir,random,[],400+random()*650,stops);
+    // Exponential trip lengths favour nearby addresses but allow long journeys.
+    const goal=120-1200*Math.log1p(-random());
+    const trip=planTrip(graph,origin,dir,random,[],goal,stops);
     if(!trip)return;
     departed.set(origin,elapsed);
     const model=trafficModel(random()),pace=.84+random()*.145;

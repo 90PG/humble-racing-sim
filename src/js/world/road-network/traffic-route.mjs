@@ -315,7 +315,9 @@ export function planTrip(track,start,dir,random,retained=[],goal=550,stops){
   let length=edges.reduce((sum,e)=>sum+e.length,0);
   let next=edges.length?chooseNext(track,edges.at(-1),random):trafficEdge(track,start,dir);
   let arrival=0,arrivalLength=0,clearance=0;
-  while(next&&edges.length<360&&(length<goal||stops&&!arrival)){
+  // Bound planning work by graph complexity, independent of road spacing.
+  const edgeLimit=stops?1024:360;
+  while(next&&edges.length<edgeLimit&&(length<goal||stops&&!arrival)){
     const prev=edges.at(-1);
     if(prev)next.via=prev.road.id===next.road.id?prev.via:[...(prev.via||[]),prev.road.id].slice(-4);
     edges.push(next);
@@ -327,9 +329,8 @@ export function planTrip(track,start,dir,random,retained=[],goal=550,stops){
         arrival=edges.length;
         arrivalLength=length;
       }
-      if(length>=3000)break;
     }
-    if(length>=goal&&(!stops||arrival)||edges.length===360)break;
+    if(length>=goal&&(!stops||arrival)||edges.length===edgeLimit)break;
     const group=track.junctionBySample.get(next.to);
     if(group){
       // A short loop can put the same trip into its own entry queue.

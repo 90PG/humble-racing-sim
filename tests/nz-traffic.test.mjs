@@ -253,6 +253,18 @@ function addressFixture(t,indices=t.samples.map((_,i)=>i)){
     while(budget-->0&&at<indices.length)add(t.samples[indices[at++]].p);
   }};
 }
+test('the same origin can produce both local and long address trips',()=>{
+  const t=network();
+  t.road(1,line(0,0,0,10,550),{oneway:true});
+  for(const [sample,destination] of [[.1,30],[.98,480]]){
+    let first=true;
+    const random=()=>{if(first){first=false;return .7}return sample};
+    const flow=createTraffic({track:t,lanePath,random,ready:()=>false,...addressFixture(t,[0,30,480])});
+    flow.tick(.05,0,{position:{x:500,y:0,z:0},yaw:0,speed:0},'normal');
+    assert.equal(flow.population[0].origin,0);
+    assert.equal(flow.population[0].destination,destination);
+  }
+});
 test('a mountain road only carries through trips between reachable addresses',()=>{
   const t=network();
   t.road(1,line(0,0,0,10,180),{oneway:true});
