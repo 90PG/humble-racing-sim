@@ -11,7 +11,7 @@ const code=[
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
   world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),'const settings={traffic:0};',
   nation.slice(0,nation.indexOf('  return N;')),
-  'return Object.assign(N,{mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
+  'return Object.assign(N,{game,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:[],aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
 const {api,N,nationDecodePack,nationAeqdToGeo}=new Function('RallyRuntime',code)(require('../src/js/application/runtime.mjs'));
@@ -335,6 +335,47 @@ async function checkNationalStructures(){
 }
 
 async function main(){
+  if(process.argv.includes('--intercity')){
+    const [x,z]=new Function(read('data/nz')+';return NZ_INDEX.find(p=>p.id==="wellington").start;')();
+    const {track}=await N.buildTrack(N.mergedMap(false,x,z));
+    const start=N.near(track,x,z);
+    N.buildCenter=[x,z];
+    N.game.car={position:start.sample.p};
+    const requests=[];
+    N.previewPack=async id=>{requests.push(id);return load(id)};
+    for(const [gx,gz,region,label,low,high] of [
+      [191185,-487308,'auckland','Great South Road',580,640],
+      [174967,-515914,'auckland',null,620,675],
+      [175070,-515876,'auckland',null,620,675],
+      [285910,-311897,'waikato','Huka Falls Car Park',340,440],
+    ]){
+      const started=performance.now();
+      const plan=await N.navPlan(gx,gz,null,region,()=>true);
+      assert(plan,'intercity route to '+[gx,gz]);
+      assert.equal(plan.track,track);
+      assert.deepEqual(N.resident,['wellington']);
+      assert.equal(N.packs.size,1);
+      assert.equal(plan.path[0],start.index);
+      const {continuation:tail,path}=plan;
+      let length=0;
+      for(let k=1;k<path.length;k++){
+        const i=path[k-1],j=path[k];
+        if(track.roadOf[i]===track.roadOf[j])length+=Math.abs(track.positions[4*i+3]-track.positions[4*j+3]);
+        else assert(track.junctionBySample.get(i)?.includes(j),'local road transfer');
+      }
+      const last=track.samples[path.at(-1)].p,end=tail.points.at(-1);
+      assert(length>9000&&length<50000,'handoff after the next window refresh');
+      assert(Math.hypot(last.x-tail.points[0].x,last.z-tail.points[0].z)<8);
+      assert(Math.hypot(gx-end.x,gz-end.z)<100);
+      if(label)assert.equal(tail.label,label);
+      const km=(length+tail.distance)/1000;
+      assert(km>low&&km<high,'distance '+km);
+      console.log(tail.label,km.toFixed(1)+' km',Math.round(performance.now()-started)+' ms');
+      if(label==='Great South Road')assert.equal(requests.length,0);
+    }
+    assert.deepEqual(requests,['auckland','waikato']);
+    return;
+  }
   if(process.argv.includes('--homer')){
     N.resident=['southland'];
     N.packs.set('southland',load('southland'));

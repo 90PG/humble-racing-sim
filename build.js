@@ -410,7 +410,20 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
   emit('data/nz-dem8-worker.js',demWorker);
   const demConfig={index:'data/nz-dem8-index.gz?v='+version(demGz),
     worker:'data/nz-dem8-worker.js?v='+version(demWorker),local:demLocal};
+  const {routeTiles}=require('./tools/nz-route-tiles.mjs');
+  const navTiles={},navCopied=[];
+  for(const {id} of regions){
+    const source=fs.readFileSync(path.join(ROOT,'maps','nz-'+id+'.gz'));
+    navTiles[id]=routeTiles(source,(i,bytes)=>{
+      const name='data/nav/'+id+'-'+i+'.gz';
+      if(bytes.length>HD_WEB_LIMIT)throw new Error(name+' exceeds the road tile limit');
+      emit(name,bytes);
+      navCopied.push([name,bytes.length]);
+      return name+'?v='+version(bytes);
+    });
+  }
   const inject = collect
+    + 'window.NZ_ROUTE_TILES=' + JSON.stringify(navTiles) + ';\n'
     + 'window.WORLD_SITES=' + JSON.stringify(WORLD_SITES.nz) + ';\n' // 姊妹站互跳
     + 'window.NET_RELAY=' + JSON.stringify(NET_RELAY_MAIN) + ';\n' // 联机中继在主站（466，三站共用房间池）
     + 'window.CITY_WEB_PACKS=' + JSON.stringify(packs) + ';\n'
@@ -436,6 +449,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
   const all = [
     ...blocks.flatMap(b => b.files).flatMap(f => [...(f.webGz ? [[f.webPath, f.webGz.length]] : []), ...(f.webParts || []).map(p => [p.name, p.gz.length])]),
     ...nzCopied.map(([src, size]) => [`data/${path.basename(src)}`, size]),
+    ...navCopied,
     ...corrCopied,
   ];
   const total = all.reduce((n, [, z]) => n + z, 0);

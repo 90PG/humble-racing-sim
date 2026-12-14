@@ -941,6 +941,7 @@ export default {
   'nav.unnamedRamp':'未命名匝道',
   'nav.unnamedRoad':'未命名道路',
   'nav.loadingArea':'正在加载目的地周边地图…',
+  'nav.planning':'正在规划路线…',
   'nav.cannotReach':'那里开不去，请换个目的地',
   'nav.alreadyThere':'车辆已在所选位置',
   'nav.cannotReach2':'那里开不去——换个目的地吧',

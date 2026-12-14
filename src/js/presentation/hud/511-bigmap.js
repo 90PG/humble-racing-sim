@@ -33,6 +33,7 @@ function mapRoadBlocks(pack){
       }
     }
   }
+  for(const block of blocks)block.names=pack.names;
   return blocks;
 }
 
@@ -42,9 +43,11 @@ function buildRoadPreview(world,regions,redraw,report){
   function update(a,b){
     const width=b.x-a.x,cx=(a.x+b.x)/2,cz=(a.z+b.z)/2;
     const ids=width>85000?[]:regions.map(region=>({id:region.id,d:world.previewDistance(region,cx,cz)}))
-      .filter(r=>r.d<=width*.72).sort((a,b)=>a.d-b.d).slice(0,4).map(r=>r.id);
-    if(ids.join()===key)return;
-    key=ids.join();visible=ids;failed=false;
+      .filter(r=>r.d<=width*.72).sort((a,b)=>a.d-b.d).slice(0,4)
+      .flatMap(r=>world.previewParts(r.id,cx,cz,width*.5));
+    const signature=ids.map(part=>part.url||part).join();
+    if(signature===key)return;
+    key=signature;visible=ids;failed=false;
     const id=++version,current=()=>id===version;
     clearTimeout(timer);
     for(const k of cache.keys())if(!ids.includes(k))cache.delete(k);
@@ -90,7 +93,7 @@ function buildRoadPreview(world,regions,redraw,report){
             const path=paths[rank<4?1:0];
             path.moveTo((p[0]-a.x)*scale,(p[1]-a.z)*scale);
             for(let i=4;i<p.length;i+=4)path.lineTo((p[i]-a.x)*scale,(p[i+1]-a.z)*scale);
-            roads.push(p);
+            roads.push({p,label:block.names?.[road[1]]});
           }
         }
       }
@@ -101,11 +104,11 @@ function buildRoadPreview(world,regions,redraw,report){
     },
     pick(w,radius){
       let point=null,best=radius**2;
-      for(const p of roads)for(let i=4;i<p.length;i+=4){
+      for(const {p,label} of roads)for(let i=4;i<p.length;i+=4){
         const x=p[i-4],z=p[i-3],dx=p[i]-x,dz=p[i+1]-z;
         const f=clamp(((w.x-x)*dx+(w.z-z)*dz)/(dx*dx+dz*dz||1),0,1);
         const px=x+f*dx,pz=z+f*dz,d=(px-w.x)**2+(pz-w.z)**2;
-        if(d<best){best=d;point={x:px,z:pz}}
+        if(d<best){best=d;point={x:px,z:pz,label}}
       }
       return point;
     }
@@ -431,6 +434,7 @@ function buildBigMap(){
       x.restore();
     }
   };
+  let projectedRoute=null;
   const draw=()=>{
     const S=game.track.samples,n=game.track.count;
     x.clearRect(0,0,W,H);
@@ -442,11 +446,23 @@ function buildBigMap(){
     // 导航路线，目的地标记在玩家箭头上方绘制。
     if(nav&&nav.active&&nav.route){
       x.lineJoin='bevel';x.lineCap='round';
-      const pth=new Path2D();
-      nav.points.forEach((p,k)=>{const m=w2c(p);k===0?pth.moveTo(m.x,m.y):pth.lineTo(m.x,m.y)});
+      const points=nav.mapPoints;
+      if(projectedRoute?.points!==points||projectedRoute.key!==key){
+        const path=new Path2D();
+        let prev;
+        for(let k=0;k<points.length;k++){
+          const m=w2c(points[k]);
+          if(!prev)path.moveTo(m.x,m.y);
+          else if(k<points.length-1&&Math.abs(m.x-prev.x)+Math.abs(m.y-prev.y)<.35)continue;
+          else path.lineTo(m.x,m.y);
+          prev=m;
+        }
+        projectedRoute={points,key,path};
+      }
+      const pth=projectedRoute.path;
       x.strokeStyle=MAP_COLOR.roadEdge;x.lineWidth=lineWidth(7);x.stroke(pth);
       x.strokeStyle=MAP_COLOR.target;x.lineWidth=lineWidth(4.4);x.stroke(pth);
-    }
+    }else projectedRoute=null;
     // 检查点 / 起点（非漫游）
     if(!game.track.roam){
       game.track.checkpoints.forEach((cp,i)=>{if(i===0)return;const m=w2c(S[Math.min(cp.index,n)].p);mapDiamond(x,m.x,m.y,i===6?7:5,i<game.race.nextCp?MAP_COLOR.passed:MAP_COLOR.target)});
@@ -467,7 +483,7 @@ function buildBigMap(){
     }
     paintMapPlayer(x,cm.x,cm.y);
     if(nav.active&&nav.route){
-      const d=w2c(nav.points.at(-1));
+      const d=w2c(nav.mapPoints.at(-1));
       drawMapPin(d,nav.poi<0?nav.goal?trName(nav.goal.n):null:null);
     }
     if(selection){
@@ -924,7 +940,7 @@ function buildBigMap(){
           if(pick&&(!game.track.cityMap||cityInside(pick.point.x,pick.point.z)))tpShow(pick);
           else if(game.track.nation){
             const point=preview?.pick(w,Math.min(5000,10/(fitS*zoom)))||w;
-            if(cityInside(point.x,point.z))tpShow({point,target:point});
+            if(cityInside(point.x,point.z))tpShow({point,target:point,label:point.label});
             else tpHide();
           }
           else tpHide();
@@ -1059,7 +1075,7 @@ function buildBigMap(){
       cancelGesture();tpHide();coordFail('');
       coordInput.value='';
       wrap.classList.add('hidden');
-      drawnTrack=drawnRoute=null;
+      drawnTrack=drawnRoute=projectedRoute=null;
       if(raf){cancelAnimationFrame(raf);raf=0}
     },
     status(message){coordFail(message);syncNavCancel()},

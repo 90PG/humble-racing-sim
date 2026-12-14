@@ -6,11 +6,12 @@
 let nav={active:false,poi:-1,goal:null,route:null,graph:null,mesh:null,ptr:0,offT:0,hud:{dest:'',left:'',turn:''}};
 // 结点序列展开成样点序列（同路逐样点走；闭环绕回；路口直接跳到对面路的样点）
 function roamExpandPath(path){
-  const S=game.track.samples,out=[path[0]];
+  const {samples:S,roadOf}=game.track,out=[path[0]];
+  const road=i=>roadOf?roadOf[i]:S[i].road;
   for(let k=1;k<path.length;k++){
     const a=path[k-1],b=path[k];
-    if(S[a].road===S[b].road){
-      const rd=ROAM_ROADS[S[a].road];
+    if(road(a)===road(b)){
+      const rd=ROAM_ROADS[road(a)];
       if(game.track.cityMap&&game.track.junctionBySample.get(a)?.includes(b))out.push(b);
       else if(rd.loop&&Math.min(a,b)===rd._start&&Math.max(a,b)===rd._end)out.push(b);
       else if(b>a)for(let i=a+1;i<=b;i++)out.push(i);
@@ -161,16 +162,17 @@ function roamTightCorners(route,S,roads,dist,points){
   }
 }
 function roamRouteTurns(route,cum,points){
-  const S=game.track.samples,turns=[];let last=-1e9;
+  const {samples:S,roadOf}=game.track,turns=[];let last=-1e9;
+  const road=i=>roadOf?roadOf[i]:S[i].road;
   for(let k=3;k<route.length-3;k++){
     const a=points[k-3],b=points[k],c=points[k+3];
     const hdA=Math.atan2(b.x-a.x,b.z-a.z),hdB=Math.atan2(c.x-b.x,c.z-b.z);
     let d=hdB-hdA;d=((d+Math.PI*3)%(Math.PI*2))-Math.PI;
-    const junc=S[route[k]].road!==S[route[k+1]].road;
+    const junc=road(route[k])!==road(route[k+1]);
     if(!(junc&&Math.abs(d)>.35)&&Math.abs(d)<.55)continue;
     if(cum[k]-last<40)continue;
     last=cum[k];
-    turns.push({k:k,cum:cum[k],dir:d>0?1:-1,u:Math.abs(d)>2.4,rd:S[route[Math.min(k+6,route.length-1)]].road});
+    turns.push({k:k,cum:cum[k],dir:d>0?1:-1,u:Math.abs(d)>2.4,rd:road(route[Math.min(k+6,route.length-1)])});
   }
   return turns;
 }
@@ -1092,29 +1094,41 @@ function navSetTarget(x,z,label,retry,poiIdx,targetY=null,targetIndex=-1,targetR
   const circuit=game.track.nation==='nz'&&ROAM.pois[poiIdx]?.circuit;
   const approach=circuit&&STAGES.find(st=>st.id==='nz-circuit-'+circuit)?.nat;
   const missingLink=approach&&!ROAM_ROADS.some(road=>road.id===approach.linkRoad);
-  // 全国世界（061-japan）默认只建车周 20km 窗口：目的地在窗口外时目标点附近没有任何路样点
-  // （distance=∞/很大）。先把驻留窗全量建好（v79 口径）再重试——否则会规划到窗口边缘的错误路段。
+  // Outside the driving window the nearest local sample can be many km
+  // from the destination. Plan across packs before expanding the world.
   if(!retry&&game.track.nation&&(to.distance>1500||missingLink)){
     const NW=NATIONS[game.track.nation];
     if(NW&&NW.navEnsure){
       const round=game.race?.round,stage=game.stageDef;
       const pending=nav.expanding={world:NW};
       const current=()=>nav.expanding===pending&&game.race?.round===round&&stage===game.stageDef;
-      if(game.race)game.race.message(t('nav.loadingArea'),4);
+      if(game.race)game.race.message(t(NW.navPlan?'nav.planning':'nav.loadingArea'),4);
       const poi=ROAM.pois[poiIdx];
-      return NW.navEnsure(x,z,targetRegion||approach?.region,current).then(()=>{
+      const region=targetRegion||approach?.region;
+      return (async()=>{
+        if(NW.navPlan&&!missingLink){
+          const plan=await NW.navPlan(x,z,targetY,region,current);
+          if(!current())return;
+          if(plan&&plan.track===game.track){
+            const name=label||plan.continuation.label||t('nav.unnamedRoad');
+            nav.detourAt=null;
+            navApplyRoute(roamExpandPath(plan.path),{x,z,n:name,y:targetY,region},poiIdx,plan.continuation);
+            nav.expanding=null;
+            return;
+          }
+        }
+        await NW.navEnsure(x,z,region,current);
         if(!current())return;
         const index=poi?ROAM.pois.findIndex(p=>p.n===poi.n&&p.x===poi.x&&p.z===poi.z):-1;
         nav.expanding=null;
         try{navSetTarget(x,z,label,true,index,targetY,-1,targetRegion)}
         catch(error){nav.expanding=pending;throw error}
-      }).catch(error=>{
+      })().catch(error=>{
         if(!current())return;
         console.warn('Navigation failed',error);
         cancelPendingNavigation();
         game.race?.message(t('nav.cannotReach'),2);
       }).finally(()=>{if(nav.expanding===pending)cancelPendingNavigation()});
-      return;
     }
   }
   // cityNearest falls back to the spawn index when there is no road.
@@ -1126,7 +1140,7 @@ function navSetTarget(x,z,label,retry,poiIdx,targetY=null,targetIndex=-1,targetR
   nav.detourAt=null;
   navApplyRoute(roamExpandPath(path),{x,z,n:label||navRoadLabel(to.index),y:targetY},poiIdx);
 }
-function navApplyRoute(route,goal,poiIdx){
+function navApplyRoute(route,goal,poiIdx,continuation=null){
   const S=game.track.samples,cum=new Float64Array(route.length);
   const points=roamLanePath(route,S,ROAM_ROADS,game.track.cityId,game.track.nation==='nz');
   const hd=new Float32Array(route.length);
@@ -1141,10 +1155,16 @@ function navApplyRoute(route,goal,poiIdx){
   for(let i=0;i<first;i++)hd[i]=hd[first];
   nav.pilot=null;nav.route=route;nav.points=points;nav.cum=cum;nav.hd=hd;nav.turns=roamRouteTurns(route,cum,points);
   nav.poi=poiIdx==null?-1:poiIdx;nav.goal=goal;nav.active=true;nav.ptr=0;nav.offT=0;
-  nav.roads=[...new Set(route.map(i=>S[i].road))]; // 路线经过的路（510 地图高亮用）
+  // Only real local indices go to the pilot, traffic, surface and ribbon.
+  // The full map and remaining distance include the connected roads ahead.
+  nav.continuation=continuation;
+  nav.mapPoints=continuation?points.concat(continuation.points):points;
+  nav.total=cum.at(-1)+(continuation?.distance||0);
+  const roadOf=game.track.roadOf;
+  nav.roads=[...new Set(route.map(i=>roadOf?roadOf[i]:S[i].road))]; // 路线经过的路（510 地图高亮用）
   navRefreshHud(true);
   navBuildRibbon();
-  if(game.race)game.race.message(t('nav.set',{name:goal.n,km:(cum[cum.length-1]/1000).toFixed(1)}),3);
+  if(game.race)game.race.message(t('nav.set',{name:goal.n,km:(nav.total/1000).toFixed(1)}),3);
 }
 
 // Bound the search to a local bypass. Keep the original destination, tail
@@ -1172,7 +1192,7 @@ function navBypass(pilot){
   const first=samples[local[0]].p;
   const back=(aim.x-first.x)*Math.sin(car.yaw)+(aim.z-first.z)*Math.cos(car.yaw)<-1;
   if(back&&game.traffic?.cars.some(c=>Math.abs(c.y-p.y)<2&&(c.x-p.x)**2+(c.z-p.z)**2<9**2))return;
-  navApplyRoute(local.concat(route.slice(join+1)),nav.goal,nav.poi);
+  navApplyRoute(local.concat(route.slice(join+1)),nav.goal,nav.poi,nav.continuation);
   nav.detourAt=time+30;
 }
 function cancelPendingNavigation(){
@@ -1183,7 +1203,12 @@ function cancelPendingNavigation(){
     pending.world.navGoal=null;
   }
 }
-function navClear(){cancelPendingNavigation();navRemoveRibbon();nav.pilot=null;nav.active=false;nav.poi=-1;nav.goal=null;nav.points=null;nav.route=null;nav.roads=null;nav.turns=[];nav.hud={dest:'',left:'',turn:''}}
+function navDropRoute(){
+  navRemoveRibbon();nav.pilot=null;nav.active=false;nav.poi=-1;nav.goal=null;
+  nav.points=null;nav.mapPoints=null;nav.continuation=null;nav.total=0;
+  nav.route=null;nav.roads=null;nav.turns=[];nav.hud={dest:'',left:'',turn:''};
+}
+function navClear(){cancelPendingNavigation();navDropRoute()}
 function navResetTrack(){nav.graph=null;navClear()}
 // 偏航重算：车离路线超过 30 m 持续 1.2 s → 从当前位置重算（Forza 式 reroute）
 function navUpdate(dt){
@@ -1206,11 +1231,11 @@ function navUpdate(dt){
   // 到达自动取消：路线剩余 ≤80m 且已贴近终点样点（≤100m）→ 结束导航。
   // 只看到终点的直线距离会在「目的地在河对岸、实际要绕 1km」时刚设好导航就误判，所以两个条件都要成立。
   // 走与手动取消同一条 navClear：导航带/HUD 清除；全国图（061-japan）下一次 tick 自动回落 20km 窗口图。
-  const endP=points.at(-1),left=nav.cum[nav.cum.length-1]-nav.cum[best];
+  const endP=points.at(-1),left=nav.total-nav.cum[best];
   const driving=game.track.nation==='nz'&&typeof demo!=='undefined'&&demo.on;
   const arrived=driving?left<=12&&Math.hypot(endP.x-p.x,endP.z-p.z)<4&&Math.abs(endP.y-p.y)<2.2:
     left<=80&&(endP.x-p.x)**2+(endP.z-p.z)**2<=100*100;
-  if(arrived){
+  if(arrived&&!nav.continuation){
     const nm=nav.goal?nav.goal.n:(ROAM.pois[nav.poi]||{}).n;
     if(window.SOAK&&window.SOAK.on)window.SOAK.arrive(nav.cum[nav.cum.length-1]/1000,nm);
     navClear();
@@ -1223,7 +1248,7 @@ function navUpdate(dt){
     // 全城 A*（实测 650ms 主线程冻结 + 冻结期继续漂移 → 再偏航，每 ~2s 一次成死循环，GC 被巨量
     // 分配拖到 17fps）。自动挡放宽到 偏出 60m 持续 4s 才重算（真丢了才重规划）；手动挡口径不变
     const auto=typeof demo!=='undefined'&&demo.on&&game.track&&game.track.roam;
-    if(!nav.expanding&&nav.offT>(auto?4:1.2)&&bd>(auto?3600:900)){const g=nav.goal;if(g)navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y);return}
+    if(!nav.expanding&&nav.offT>(auto?4:1.2)&&bd>(auto?3600:900)){const g=nav.goal;if(g)navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y,-1,g.region);return}
   }
   else nav.offT=0;
   if((nav.hudT=(nav.hudT||0)+dt)>.24){nav.hudT=0;navRefreshHud(false)}
@@ -1232,7 +1257,7 @@ function navUpdate(dt){
 function navRefreshHud(fresh){
   if(!nav.active||!nav.route){return}
   const S=game.track.samples,route=nav.route,cum=nav.cum,nm=nav.goal?nav.goal.n:(ROAM.pois[nav.poi]||{}).n;
-  const left=Math.max(0,cum[cum.length-1]-cum[nav.ptr]);
+  const left=Math.max(0,nav.total-cum[nav.ptr]);
   nav.hud.dest=t('nav.destLeft',{name:nm||t('nav.destination'),km:(left/1000).toFixed(left<950?2:1)});
   let turn=t('nav.turn.straight');
   for(const tn of nav.turns){

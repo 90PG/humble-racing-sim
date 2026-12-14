@@ -4,11 +4,43 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import os from 'node:os';
-import {gzipSync} from 'node:zlib';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import {writeNationPack} from '../build.js';
+import {routeTiles} from '../tools/nz-route-tiles.mjs';
 
 const read=name=>fs.readFileSync(new URL('../src/js/'+name,import.meta.url),'utf8');
 const load=read('infrastructure/asset-loader/nation-gzip.js');
+test('navigation tiles round-trip complete ways, including large IDs and boundary crossings',()=>{
+  const src=read('world/road-network/061-japan.js');
+  const decode=new Function(src.slice(src.indexOf('function nationDecodeRoads('),
+    src.indexOf('function nationPackLoad('))+'return nationDecodePack;')();
+  const names=['A','B','C'],roads=Array.from({length:11000},(_,i)=>[
+    11000000000+i,i%3,6.8,i%3-1,i%6+1,i%2,2,
+    [i,0-i,1.7,5000000000-i,i+4,2-i,0,0,i+7,-2-i,-4.3,0,i+(i%2?22:-33),0-i,0,i+2]
+  ]);
+  const files=[];
+  const index=routeTiles(gzipSync(JSON.stringify({names,roads})),(i,gz)=>{files.push(gz);return i});
+  assert(index.length>1);
+  const found=new Set();
+  for(const {b,url} of index){
+    const raw=gunzipSync(files[url]);
+    const pack=decode(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength));
+    assert.deepEqual(pack.buildings,[]);
+    for(const row of pack.roads){
+      const i=row[0]-11000000000;
+      assert.equal(pack.names[row[1]],names[roads[i][1]]);
+      row[1]=roads[i][1];
+      assert.deepEqual(row,roads[i]);
+      assert(!found.has(i));
+      found.add(i);
+      for(let k=0;k<row[7].length;k+=4){
+        const x=row[7][k],z=row[7][k+1];
+        assert(b[0]<=x&&x<=b[2]&&b[1]<=z&&z<=b[3]);
+      }
+    }
+  }
+  assert.equal(found.size,roads.length);
+});
 test('oversize packs keep their gzip stream and cache only complete data',async t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'map-test-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));

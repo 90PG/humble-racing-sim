@@ -144,7 +144,7 @@ function updateReality(w){
       track.reports=RallyRuntime.roadReports(track,{counts,incidents,corridors},
         (x,y)=>coordLatLonToWorld(geo,x,y),citySamplesNear,now);
       if(nav.active&&nav.goal&&nav.route?.some(i=>track.reports.segments.get(i)?.closed&&!previous?.segments.get(i)?.closed)){
-        const g=nav.goal;navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y);
+        const g=nav.goal;navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y,-1,g.region);
       }
     }
   }

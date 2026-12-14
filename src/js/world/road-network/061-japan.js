@@ -19,7 +19,7 @@ const JAPAN_TERRAIN_BLEND=1500;     // 细/粗地形格边缘过渡带宽
 // —— 玩家周边建图窗口（v80）——
 // 包内分块（RCPK v2，8km 块）后只解玩家 20km 窗口附近的块：4 県驻留窗实测 7.24M 采样/859MB 堆
 // → 约 1.5M 采样/1/5 堆。车离上次窗口中心 >9km 后台重建（窗口前缘始终 ≥11km）；导航/大地图远
-// 目的地另走全量驻留（与 v79 一致，保证寻路连通）。
+// 目的地在新西兰优先使用独立的干线路网，完整驻留图用于兜底。
 const JAPAN_BUILD_R=20000;          // 建图窗口半径（正方形半边长）
 const JAPAN_BLD_R=9000;             // 窗口渲染分层：rank≥5 支路/建筑的 mesh 半径（数据全保留，见 mergedMap）
 const JAPAN_REBUILD_DIST=9000;      // 车离上次建图中心 >9km → 重建
@@ -1349,7 +1349,7 @@ function makeNationWorld(cfg){
         if(region?pref.id===region:prefDistance(pref,gx,gz)===0){push(pref.id,0,true);break}
       }
     }
-    if(!N.navGoal&&nav.active&&nav.route&&game.track?.nation===N.key){
+    if(!N.navGoal&&!nav.continuation&&nav.active&&nav.route&&game.track?.nation===N.key){
       const S=game.track.samples,route=nav.route;
       for(let k=nav.ptr;k<route.length;k+=120){
         const p=S[route[k]].p;
@@ -1817,7 +1817,16 @@ function makeNationWorld(cfg){
         streamRetrack();
       }
       if(typeof drawMap==='function'){drawMap=buildMap();drawOverview=buildOverview()}
-      if(prevPoi){
+      if(nav.continuation){
+        // The old lane indices expired with the previous driving window.
+        // A newer destination request will plan from the newly published track.
+        const goal=nav.goal;
+        navDropRoute();
+        if(!nav.expanding){
+          const pi=prevPoi?N.world.pois.findIndex(p=>p.n===prevPoi.n&&p.x===prevPoi.x&&p.z===prevPoi.z):-1;
+          navSetTarget(goal.x,goal.z,goal.n,false,pi,goal.y,-1,goal.region);
+        }
+      }else if(prevPoi){
         const ni=N.world.pois.findIndex(p=>p.n===prevPoi.n&&Math.abs(p.x-prevPoi.x)<1&&Math.abs(p.z-prevPoi.z)<1);
         if(ni>=0){nav.poi=ni;navSetPOI(ni,true)}else navClear(); // retry=true：换图重锚不再触发全量扩张（防循环）
       }
@@ -1998,7 +2007,7 @@ function makeNationWorld(cfg){
       const sig=N.resident.join()+'#'+N.windowSeq;
       if(N.builtSig===sig)return;
       N.building=(async()=>{
-        const full=!!(nav.active||N.forceFull);
+        const full=!!(nav.active&&!nav.continuation||N.forceFull);
         const c=N.buildCenter||[0,0];
         const detail=N.nextDetail;
         const terrain=(x,z)=>N.terrain(x,z,detail);
@@ -2245,7 +2254,7 @@ function makeNationWorld(cfg){
         return;
       }
     }
-    if(nav.active){
+    if(nav.active&&!nav.continuation){
       N.wasNav=true;
       if(N.key!=='nz')N.forceFull=false;
       const want=desired(x,z);
@@ -2352,7 +2361,100 @@ function makeNationWorld(cfg){
     }
   };
 
-  // 导航远目的地：目的地路网不在 20km 窗口里时，先把驻留窗全量建好（v79 口径）再让 060 重试寻路。
+  // Keep distant navigation independent of rendering and of the resident
+  // pack list. A road-only graph is shared by re-plans and window changes.
+  let highways,streetWindow;
+  const connections=new WeakMap();
+  function routeRows(pack,x,z,radius){
+    if(!pack._info)return pack.roads;
+    const rows=[];
+    for(const e of pack._info.table){
+      if(radius&&boundsDistance(e.b,x,z)>radius*1.42)continue;
+      for(const r of nationDecodeRoads(e.u||pack._info.u,e.rOff).roads)rows.push(r);
+    }
+    return rows;
+  }
+  const routeElevation=(x,z)=>{
+    for(const layer of N._coarse){
+      const height=layer(x,z);
+      if(Number.isFinite(height))return height;
+    }
+    return 0;
+  };
+  async function destinationStreets(id,x,z,radius,current){
+    if(streetWindow?.id===id&&streetWindow.radius>=radius&&
+       Math.hypot(streetWindow.x-x,streetWindow.z-z)<=streetWindow.radius*.5)return streetWindow;
+    const parts=N.previewParts(id,x,z,radius);
+    let packs;
+    try{packs=await Promise.all(parts.map(part=>N.previewPack(part,current)))}
+    catch(error){
+      if(!current())return;
+      if(!parts[0]?.url)throw error;
+      console.warn('导航分块加载失败，改用区域路网',error);
+      packs=[await N.previewPack(id,current)];
+    }
+    if(!current()||packs.some(pack=>!pack))return;
+    const rows=[],names=[];
+    for(const pack of packs){
+      const offset=names.length;
+      for(const name of pack.names)names.push(name);
+      for(const row of routeRows(pack,x,z,radius)){
+        const p=row[7];
+        for(let k=0;k<p.length;k+=4)if(Math.abs(p[k]-x)<=radius&&Math.abs(p[k+1]-z)<=radius){
+          const copy=offset?row.slice():row;
+          if(offset)copy[1]+=offset;
+          rows.push(copy);
+          break;
+        }
+      }
+    }
+    if(typeof NZ_SCENIC_ACCESS!=='undefined')for(const site of NZ_SCENIC_ACCESS){
+      RallyRuntime.joinScenicAccess(site,rows,names,new Set(),routeElevation);
+    }
+    const track=RallyRuntime.routeGraph(rows,names,routeElevation,applyNzRoadTags);
+    streetWindow={id,x,z,radius,track,links:RallyRuntime.routeLinks(track,highways,true)};
+    return streetWindow;
+  }
+  function planAcrossPacks(hit,streets){
+    const track=game.track,pos=game.car.position;
+    const from=cityNearest(pos.x,pos.z,-1,pos.y);
+    let links=connections.get(track);
+    if(!links){
+      // Keep the drivable leg beyond the next rolling-window refresh.
+      const [cx,cz]=N.buildCenter;
+      links=RallyRuntime.routeLinks(track,highways,false,
+        (a,b)=>Math.hypot(a-cx,b-cz)>JAPAN_REBUILD_DIST+2500);
+      connections.set(track,links);
+    }
+    const layers=[{track,links},{track:highways,links:streets?.links}];
+    if(streets)layers.push({track:streets.track});
+    const paths=cityNavPath(from.index,hit.index,null,layers);
+    if(!paths||paths[0].length<2)return;
+    return {track,path:paths[0],continuation:RallyRuntime.routeContinuation(layers,paths,hit)};
+  }
+  if(N.key==='nz')N.navPlan=async function(x,z,y,region,current){
+    if(!N.trunk||N.forceFull||!N.buildCenter||Math.hypot(x-N.buildCenter[0],z-N.buildCenter[1])<JAPAN_BUILD_R)return;
+    highways??=RallyRuntime.routeGraph(routeRows(N.trunk),N.trunk.names,routeElevation,applyNzRoadTags);
+    const direct=RallyRuntime.routeDestination(highways,x,z,y);
+    if(direct&&direct.distance<=1){
+      const plan=planAcrossPacks(direct);
+      if(plan)return plan;
+    }
+    const id=region||cfg.index.find(p=>prefDistance(p,x,z)===0)?.id;
+    if(!id)return;
+    // City centres normally reach a highway in a few blocks. Expand only
+    // when a rural address or a disconnected street needs the wider area.
+    for(const radius of window.NZ_ROUTE_TILES?.[id]?[3000,JAPAN_BLD_R]:[JAPAN_BLD_R]){
+      const streets=await destinationStreets(id,x,z,radius,current);
+      if(!current()||!streets)return;
+      const hit=RallyRuntime.routeDestination(streets.track,x,z,y);
+      if(!hit||hit.distance>1500)continue;
+      const plan=planAcrossPacks(hit,streets);
+      if(plan)return plan;
+    }
+  };
+
+  // Fallback for destinations without a continuous path on the trunk graph.
   // 导航期间保持全量驻留（寻路/reroute 需要连通图）；导航结束由 tick 自动换回窗口图。
   N.navEnsure=async function(gx,gz,region,current){
     N.navGoal=[gx,gz,region];
@@ -2436,22 +2538,46 @@ function makeNationWorld(cfg){
   };
   N.mapRegions=()=>cfg.index.filter(p=>packShipped(p.id));
   N.previewDistance=prefDistance;
-  // Preview reads road bytes only. Never add preview blocks to the simulation window.
-  N.previewPack=async(id,current)=>{
-    if(N._inflightP.has(id))await N._inflightP.get(id);
-    if(N.packs.has(id))return N.packs.get(id);
+  // A preview and a route request can refer to the same remote region.
+  // Share decoding without tying the job to either caller's cancellation.
+  const previewJobs=new Map(),recentTiles=new Map();
+  N.previewParts=(id,x,z,r)=>{
+    const tiles=N.key==='nz'&&window.NZ_ROUTE_TILES?.[id];
+    if(!tiles||N.packs.has(id)||N._inflightP.has(id))return [id];
+    return tiles.filter(({b})=>b[0]<=x+r&&b[2]>=x-r&&b[1]<=z+r&&b[3]>=z-r);
+  };
+  async function readPreview(id){
+    if(id.url)return nationPackLoad(await nationFetchPack(id.url));
     const files=cfg.index.find(p=>p.id===id).packs||[id];
     let pack;
     for(const file of files){
       const buffer=await nationFetchPack(URL(file));
-      if(!current())return null;
       const u=new Uint8Array(buffer);
       if(u[0]===82&&u[4]===1){
         const dv=new DataView(buffer),end=12+dv.getUint32(8,true);
-        return {roads:nationDecodeRoads(u,end+4+2*dv.getUint32(end,true)).roads};
+        const {names}=JSON.parse(new TextDecoder().decode(u.subarray(12,end)));
+        return {names,roads:nationDecodeRoads(u,end+4+2*dv.getUint32(end,true)).roads};
       }
       const next=nationPackLoad(buffer);
       pack=pack?nationPackMerge(pack,next):next;
+    }
+    return pack;
+  }
+  N.previewPack=async(id,current)=>{
+    if(N._inflightP.has(id))await N._inflightP.get(id);
+    if(!current())return null;
+    if(N.packs.has(id))return N.packs.get(id);
+    if(recentTiles.has(id))return recentTiles.get(id);
+    let job=previewJobs.get(id);
+    if(!job){
+      job=readPreview(id).finally(()=>previewJobs.delete(id));
+      previewJobs.set(id,job);
+    }
+    const pack=await job;
+    if(!current())return null;
+    if(id.url){
+      recentTiles.set(id,pack);
+      if(recentTiles.size>12)recentTiles.delete(recentTiles.keys().next().value);
     }
     return pack;
   };

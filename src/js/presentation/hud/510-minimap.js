@@ -354,13 +354,13 @@ function buildNationOverview(canvas){
     }
     if(!path?.length)return;
     const line=new Path2D();
-    for(const point of nav.points){
+    for(const point of nav.mapPoints){
       const p=project(point);
       line.lineTo(p.x,p.y);
     }
     ctx.strokeStyle=MAP_COLOR.roadEdge;ctx.lineWidth=9;ctx.stroke(line);
     ctx.strokeStyle=MAP_COLOR.target;ctx.lineWidth=5;ctx.stroke(line);
-    const goal=nav.points.at(-1);
+    const goal=nav.mapPoints.at(-1);
     if(goal){const d=project(goal);mapDiamond(ctx,d.x,d.y,9,MAP_COLOR.target)}
   }
   return ()=>{
@@ -416,10 +416,10 @@ function buildOverview(){
     x.drawImage(ov,0,0);
     // 导航路线琥珀高亮（漫游）
     if(nav&&nav.active&&nav.route){
-      const r=nav.route;
-      if(ovRouteRef!==r){ovRouteRef=r;ovRoute=new Path2D();for(let k=0;k<r.length;k++){const m=om(nav.points[k]);k===0?ovRoute.moveTo(m.x,m.y):ovRoute.lineTo(m.x,m.y)}}
+      const r=nav.mapPoints;
+      if(ovRouteRef!==r){ovRouteRef=r;ovRoute=new Path2D();for(let k=0;k<r.length;k++){const m=om(r[k]);k===0?ovRoute.moveTo(m.x,m.y):ovRoute.lineTo(m.x,m.y)}}
       x.strokeStyle=MAP_COLOR.roadEdge;x.lineWidth=4.4;x.stroke(ovRoute);x.strokeStyle=MAP_COLOR.target;x.lineWidth=2.6;x.stroke(ovRoute);
-      const d=om(nav.points.at(-1));mapDiamond(x,d.x,d.y,4.4,MAP_COLOR.target)}
+      const d=om(r.at(-1));mapDiamond(x,d.x,d.y,4.4,MAP_COLOR.target)}
     game.track.checkpoints.forEach((cp,i)=>{if(i===0)return;const m=om(S[Math.min(cp.index,n)].p);mapDiamond(x,m.x,m.y,i===6?5.5:3.5,i<game.race.nextCp?MAP_COLOR.passed:MAP_COLOR.target)});
     if(!game.track.roam){const sm=om(S[0].p);for(let gx=0;gx<2;gx++)for(let gy=0;gy<2;gy++){x.fillStyle=(gx+gy)%2?'#14161a':'#f2efe6';x.fillRect(sm.x-3+gx*3,sm.y-3+gy*3,3,3)}}
     if(game.ghost&&game.ghost.root.visible){const m=om(game.ghost.root.position);mapDiamond(x,m.x,m.y,4,MAP_COLOR.ghost)}

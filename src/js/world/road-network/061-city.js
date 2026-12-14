@@ -750,6 +750,10 @@ function cityStructureVerges(positions,spatial,roads,owners,widths){
 
 function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=null,spatial=null){
   const cache=new Map(),portalWidths=new Map();
+  // Map.keys().next() rescans deleted slots on every eviction. Remember
+  // insertion order directly for long drives and large junction batches.
+  const order=new Uint32Array(26000);
+  let cursor=0;
   const transition=24;
   function approach(i,dir,remaining,bore){
     const r=roads[roadOf[i]];
@@ -819,7 +823,9 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
       const i=+key;
       if(!Number.isInteger(i)||i<0||i>=target.length)return undefined;
       if(cache.has(i))return cache.get(i);
-      if(cache.size>=26000)cache.delete(cache.keys().next().value);
+      if(cache.size===order.length)cache.delete(order[cursor]);
+      order[cursor]=i;
+      cursor=(cursor+1)%order.length;
       const base=i*4,road=roadOf[i],rd=roads[road],t=tangent(i);
       const group=junctions.get(i),section=widths?.sections?.get(i);
       if(section?.tx!=null)t.set(section.tx,0,section.tz);
@@ -890,6 +896,7 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
   if(grades&&roads.some(r=>r.datum||r.roundabout)){
     intersections=cityIntersectionPatches(samples,roads,junctions);
     cache.clear();
+    cursor=0;
   }
   ready=true;
   return samples;
@@ -1535,29 +1542,40 @@ function* cityBoxBuildings(tile,blocks,details,houses,grid){
   tile.meshes.push(mesh);
 }
 
-function cityNavPath(from,to,avoid=null){
-  const {samples:S,positions:P,roadOf}=game.track,goal=S[to],prev=new Map(),cost=new Map([[from,0]]),queue=[];
-  const fast=game.track.nation==='nz'&&RallyRuntime.playerRoadCost(game.track,game.car?.spec,settings.traffic);
-  const owner=i=>roadOf?roadOf[i]:S[i].road;
-  function relax(from,to,w,g){
-    if(avoid&&owner(from)===avoid.road&&owner(to)===avoid.road&&
-      Math.min(from,to)<=avoid.lo&&Math.max(from,to)>=avoid.hi)return;
+function cityNavPath(from,to,avoid=null,layers=null){
+  // One A* across the driving window, national roads and (when needed)
+  // destination streets. Keep each graph's sample indices private to it.
+  let base=0;
+  const graphs=(layers||[{track:game.track}]).map(({track,links},layer)=>{
+    const {positions:P,roadOf,samples}=track;
+    const owner=roadOf?i=>roadOf[i]:i=>samples[i].road;
+    const fast=track.nation==='nz'&&RallyRuntime.playerRoadCost(track,game.car?.spec,settings.traffic);
+    const graph={track,owner,fast,P,roads:track.roads||ROAM_ROADS,links,layer,base};
+    base+=P.length/4;
+    return graph;
+  });
+  const last=graphs.at(-1),goal=last.owner(to),gx=last.P[4*to],gz=last.P[4*to+2];
+  const prev=new Map(),cost=new Map([[from,0]]),queue=[];
+  function relax(graph,i,j,w,g,nextGraph=graph){
+    const {owner,fast,P}=graph;
+    if(avoid&&owner(i)===avoid.road&&owner(j)===avoid.road&&
+      Math.min(i,j)<=avoid.lo&&Math.max(i,j)>=avoid.hi)return;
     // Price a multi-point departure turn once. A goal behind the car
     // stays reachable when the road has no practical forward alternative.
-    if(fast&&g===0&&owner(from)===owner(to)&&Number.isFinite(game.car?.yaw)){
-      const x=P[4*to]-P[4*from],z=P[4*to+2]-P[4*from+2];
+    if(fast&&g===0&&graph===nextGraph&&owner(i)===owner(j)&&Number.isFinite(game.car?.yaw)){
+      const x=P[4*j]-P[4*i],z=P[4*j+2]-P[4*i+2];
       const along=x*Math.sin(game.car.yaw)+z*Math.cos(game.car.yaw);
       if(along<-.74*Math.hypot(x,z))w+=Math.min(70,game.car.spec?.topSpeed||60)*10;
     }
-    const next=g+w;
+    const next=g+w,id=nextGraph.base+j;
     if(avoid&&next>avoid.budget)return;
-    if(next>=(cost.get(to)??Infinity))return;
-    cost.set(to,next);
-    prev.set(to,from);
-    push(to,next);
+    if(next>=(cost.get(id)??Infinity))return;
+    cost.set(id,next);
+    prev.set(id,graph.base+i);
+    push(nextGraph,j,next);
   }
-  function push(i,g){
-    const p=i*4,e={i,g,f:g+Math.hypot(P[p]-goal.p.x,P[p+2]-goal.p.z)};
+  function push(graph,i,g){
+    const p=i*4,P=graph.P,e={graph,i,g,f:g+Math.hypot(P[p]-gx,P[p+2]-gz)};
     let k=queue.length;
     queue.push(e);
     while(k>0){
@@ -1582,18 +1600,27 @@ function cityNavPath(from,to,avoid=null){
     queue[k]=tail;
     return top;
   }
-  push(from,0);
+  push(graphs[0],from,0);
   let visits=0;
   while(queue.length){
     if(avoid&&++visits>900)return null;
-    const {i,g}=pop();
-    if(g!==cost.get(i))continue;
-    if(i===to){
-      const path=[to];
-      while(path[path.length-1]!==from)path.push(prev.get(path[path.length-1]));
-      return path.reverse();
+    const {graph,i,g}=pop();
+    const {base,owner,roads,fast,P,links,layer}=graph;
+    if(g!==cost.get(base+i))continue;
+    if(graph===last&&i===to){
+      const paths=graphs.map(()=>[]);
+      let l=layer;
+      for(let id=base+to;;id=prev.get(id)){
+        while(id<graphs[l].base)l--;
+        paths[l].push(id-graphs[l].base);
+        if(id===from)break;
+      }
+      for(const path of paths)path.reverse();
+      return layers?paths:paths[0];
     }
-    const road=owner(i),rd=ROAM_ROADS[road],anchors=rd.anchors;
+    const link=links?.get(i);
+    if(link!=null)relax(graph,i,link,0,g,graphs[layer+1]);
+    const road=owner(i),rd=roads[road],anchors=rd.anchors;
     let lo=0,hi=anchors.length;
     while(lo<hi){
       const mid=(lo+hi)>>1;
@@ -1601,16 +1628,16 @@ function cityNavPath(from,to,avoid=null){
     }
     let before=anchors[lo-1]??rd._start;
     let after=(anchors[lo]===i?anchors[lo+1]:anchors[lo])??rd._end;
-    if(goal.road===road){
+    if(graph===last&&goal===road){
       if(to<i&&to>before)before=to;
       if(to>i&&to<after)after=to;
     }
     const offset=P[i*4+3];
-    if((fast||!rd.oneway)&&before<i)relax(i,before,fast?fast.segment(rd,i,before):offset-P[before*4+3],g);
-    if(after>i)relax(i,after,fast?fast.segment(rd,i,after):P[after*4+3]-offset,g);
-    const junction=game.track.junctionBySample.get(i);
+    if((fast||!rd.oneway)&&before<i)relax(graph,i,before,fast?fast.segment(rd,i,before):offset-P[before*4+3],g);
+    if(after>i)relax(graph,i,after,fast?fast.segment(rd,i,after):P[after*4+3]-offset,g);
+    const junction=graph.track.junctionBySample.get(i);
     if(junction)for(const j of junction)if(j!==i)
-      relax(i,j,fast?fast.crossing(i,j,rd,ROAM_ROADS[owner(j)]):0,g);
+      relax(graph,i,j,fast?fast.crossing(i,j,rd,roads[owner(j)]):0,g);
   }
   return null;
 }

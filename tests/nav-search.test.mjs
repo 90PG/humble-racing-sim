@@ -218,6 +218,33 @@ test('remote navigation settles on missing roads, route errors and cancellation'
   }
 });
 
+test('late intercity plans cannot replace a newer route or survive cancellation',async()=>{
+  const finish=[];
+  const nz={navPlan:()=>new Promise(resolve=>finish.push(resolve)),navEnsure:()=>assert.fail('unexpected expansion')};
+  const samples=[0,10,20].map(x=>({road:0,p:{x,y:0,z:0}}));
+  const roads=[{label:'Start',w:4,lanes:1,_start:0,_end:2}];
+  const B=loadNavSandbox({NATIONS:{nz},ROAM_ROADS:roads,navRemoveRibbon(){},navBuildRibbon(){},
+    cityNearest:x=>({index:0,distance:x>1000?Infinity:0})});
+  const track=B.game.track={roam:true,cityMap:true,cityId:'nz',nation:'nz',samples,roads,junctionBySample:new Map()};
+  const nav=vm.runInContext('nav',B);
+  const plan=x=>({track,path:[0,2],continuation:{points:[{x:20,z:0},{x,z:0}],distance:x-20}});
+  const first=B.navSetTarget(50000,0,'old',false,-1);
+  const second=B.navSetTarget(60000,0,'new',false,-1);
+  finish[1](plan(60000));await second;
+  finish[0](plan(50000));await first;
+  assert.equal(nav.goal.n,'new');
+  assert.equal(nav.total,60000);
+  assert.equal(nav.mapPoints.at(-1).x,60000);
+  assert.deepEqual(Array.from(nav.route),[0,1,2]);
+  B.game.car.position.x=20;B.navUpdate(.02);
+  assert(nav.active,'local handoff is not the destination');
+  const third=B.navSetTarget(70000,0,'cancel',false,-1);
+  B.navClear();finish[2](plan(70000));await third;
+  assert.equal(nav.expanding,null);
+  assert.equal(nav.mapPoints,null);
+  assert.equal(nav.active,false);
+});
+
 test('nationPackRoadIndex scans real jp-trunk (RCPK v2) and nz-trunk (RCPK v1) packs if present',()=>{
   const {nationPackRoadIndex}=loadNationPackRoadIndex();
   const jpFile=new URL('../maps/jp-trunk.gz',import.meta.url);

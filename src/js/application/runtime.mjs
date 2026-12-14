@@ -22,6 +22,7 @@ export {nzSurveyWindow} from '../world/streaming/nz-survey.mjs';
 export {nzStreetIndex,nzSignalSites,nzSignalState,nzAttachStops,nzSignalDistance} from '../world/streaming/nz-streets.mjs';
 export {nzRailIndex,nzRailTile} from '../world/streaming/nz-rail.mjs';
 export {playerRoadCost} from '../world/road-network/player-route.mjs';
+export {routeGraph,routeLinks,routeDestination,routeContinuation} from '../world/road-network/route-graph.mjs';
 export {joinScenicAccess} from '../world/road-network/scenic-access.mjs';
 export {createTraffic,trafficCounts,trafficCapacity} from '../world/road-network/traffic.mjs';
 export {trafficMeshes} from '../presentation/three-renderer/traffic-cars.mjs';

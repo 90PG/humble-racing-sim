@@ -940,6 +940,7 @@ export default {
   'nav.unnamedRamp':'Unnamed ramp',
   'nav.unnamedRoad':'Unnamed road',
   'nav.loadingArea':'Loading the map around the destination…',
+  'nav.planning':'Planning route…',
   'nav.cannotReach':'Can\'t drive there — pick another destination',
   'nav.alreadyThere':'The car is already at the selected spot',
   'nav.cannotReach2':'Can\'t drive there — try another destination',
