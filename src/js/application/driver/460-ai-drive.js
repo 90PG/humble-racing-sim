@@ -67,10 +67,9 @@ function demoPlanWarm(sp){
 // 就复位到路线前方样点并记事件，同一地点（120m 内）第 3 次直接跳过 600m——window.SOAK（060
 // 浸泡测试）靠这些事件定位路网问题点。
 const roamCtl={stuckT:0,lowT:0,revT:0,offT:0,tries:0,resetN:0,rx:1e9,rz:1e9,px:1e9,pz:1e9,look:0,uT:0,uN:0,uprog:null,rt:null};
-function roamRoadCap(rank){return rank<=2?33:rank===3?25:rank===4?19:13}
 function roamIdxAt(cum,from,c){let i=from;while(i<cum.length-1&&cum[i]<c)i++;return i}
 function roamDrive(dt){
-  const S=game.track.samples,sp=game.car.spec,st=game.input.state;
+  const sp=game.car.spec,st=game.input.state;
   st.handbrake=false;game.car.roamTurning=false;
   if(!nav.active||!nav.route||!nav.cum||!nav.hd){ // 没目的地：驻车等待
     st.steer=0;st.throttle=0;st.brake=.45;st.reverseRequest=false;game.car.roamAutoReverse=false;return}
@@ -159,7 +158,7 @@ function roamDrive(dt){
     return;
   }
   let vTarget=pilot?.speedGoal;
-  if(!pilot)vTarget=roamLegacyTarget(S,route,cum,p0,endCum);
+  if(!pilot)vTarget=roamLegacyTarget(cum,p0,endCum,v,sp.topSpeed||65);
   if(Math.abs(alpha)>2.2)vTarget=Math.min(vTarget,3);
   else if(pilot&&Math.abs(alpha)>.65)vTarget=Math.min(vTarget,Math.max(3,7/Math.abs(alpha)));
   if(pilot&&(vTarget<.6||v>=1.8))pilot.launch=null;
@@ -189,14 +188,15 @@ function roamDrive(dt){
   else roamCtl.offT=0;
 }
 
-function roamLegacyTarget(S,route,cum,p0,endCum){
-  // —— 前视速度剖面：前方 170m 每 15m 一窗（窗长 28m），终点前 120m 收敛到泊车速度（到达判定
+function roamLegacyTarget(cum,p0,endCum,v,top){
+  // —— 前视速度剖面：按制动距离每 15m 一窗（窗长 28m），终点前收敛到泊车速度（到达判定
   // 在 navUpdate）。窗内曲率：逐样点累计带符号航向差（不回绕），对前缀取 |φ|/弧长 的最大——
   // 端点 wrapA 在 >180° 折返处把 4.2rad 读成 2.1rad，短促直角弯又被 28m 弦长稀释成缓弯：
   // 两种失真都高估限速（夜跑实测「极短的弯转不过去」的主因）——
   const A_LAT=7.5,A_URBAN=4.8,A_BRK=4.2;
-  let ia=p0,vTarget=roamRoadCap(ROAM_ROADS[S[route[p0]].road]?.rank??5);
-  for(let d=15;d<=170;d+=15){
+  const horizon=Math.max(170,v*v/(2*A_BRK)+v+30);
+  let ia=p0,vTarget=top;
+  for(let d=15;d<=horizon;d+=15){
     if(cum[p0]+d>=endCum)break;
     const i0=roamIdxAt(cum,ia,cum[p0]+d);ia=i0;
     const i1=roamIdxAt(cum,i0,Math.min(endCum,cum[p0]+d+28));
@@ -216,6 +216,6 @@ function roamLegacyTarget(S,route,cum,p0,endCum){
     }
   }
   const left=endCum-cum[p0];
-  if(left<120)vTarget=Math.min(vTarget,Math.max(6,Math.sqrt(2*3*left)));
+  vTarget=Math.min(vTarget,Math.max(6,Math.sqrt(2*3*left)));
   return Math.max(3,vTarget);
 }

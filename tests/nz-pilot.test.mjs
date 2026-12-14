@@ -228,6 +228,31 @@ test('cross traffic is evaluated by arrival time and deck, including an upcoming
   turning.path={points:[{...turning,at:0},{x:-11,y:0,z:45,at:6},{x:20,y:0,z:45,at:37}]};
   assert.ok(plan([turning]).speedGoal<20);
 });
+test('open straights use vehicle speed regardless of road class',()=>{
+  for(const rank of [1,7]){
+    const {car,plan}=setup(7,rank);
+    car.spec.topSpeed=60;
+    assert.equal(plan().speedGoal,60);
+  }
+});
+test('a clear lane lets the player accelerate past slower traffic from a distance',()=>{
+  const {plan,car}=setup(9,6),lead=npc(70,12);
+  car.speed=30;
+  const clear=plan().speedGoal;
+  const move=plan([lead]);
+  assert.equal(move.pass,lead);
+  assert.equal(move.speedGoal,clear);
+  assert.equal(plan([lead]).speedGoal,clear);
+});
+test('a second forward lane allows a longer pass at highway speed',()=>{
+  const {road,plan,car}=setup(14,2),lead=npc(65,27);
+  road.lanes=4;
+  car.speed=35;
+  const move=plan([lead]);
+  assert.equal(move.pass,lead);
+  assert.ok(move.passing.room>175);
+  assert.ok(move.speedGoal>car.speed);
+});
 test('safe passing requires visible empty pavement, a clear return, and no junction',()=>{
   const {track,plan,nav}=setup(),lead=npc(42,9);
   const coming=npc(105,22,-3.5,0,-1);

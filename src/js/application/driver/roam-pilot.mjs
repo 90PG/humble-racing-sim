@@ -1,7 +1,6 @@
 import {bodyOverlap} from '../../simulation/collision-system/car-pair.mjs';
 import {project,predict,sweptGap,rearObstructed} from './roam-motion.mjs';
 import {startPass,continuePass} from './roam-passing.mjs';
-import {roadPace} from '../../world/road-network/player-route.mjs';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 
@@ -42,7 +41,8 @@ function profile(nav,track){
   for(let i=0;i<n;i++){
     const s=track.samples[route[i]],r=track.roads[s.road],p=points[i];
     const w=s.w||r.w||6;
-    speed[i]=roadPace(w,r.rank,70);
+    // Road class affects route costs only. Keep a clearance margin in narrow streets.
+    speed[i]=w<5.85?Math.max(8,(w-1.9)*7.6+8):Infinity;
     point(nav,cum[i]-6,i,a);point(nav,cum[i]+6,i,b);
     const run=Math.hypot(b.x-a.x,b.z-a.z);
     grade[i]=run>1?clamp((b.y-a.y)/run,-.23,.23):0;
@@ -308,7 +308,7 @@ export function avoidTraffic(nav,track,plan,car,cars,dt=0){
     const move=startPass(nav,track,plan,car,cars,leader,leadDist,from);
     if(move){
       plan.pass=leader;plan.passing=move;plan.returnAt=at+move.room;
-      cap=Math.min(cap+5,plan.speedGoal);gap=Infinity;
+      cap=Infinity;gap=Infinity;
     }else plan.passRetry=.18;
   }
   if(plan.pass){

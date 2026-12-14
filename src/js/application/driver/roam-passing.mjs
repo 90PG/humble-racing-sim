@@ -88,7 +88,7 @@ function passingWindow(nav,track,plan,car,leader,d,paired,limit){
     advance+=other*dt;
     if(along<advance+d+clearance)continue;
     const room=along+Math.max(13,speed*1.25)+3;
-    if(room>175||plan.at+room>=cum.at(-1))return;
+    if(room>(paired?300:175)||plan.at+room>=cum.at(-1))return;
     let shift=3.1;
     for(let j=ptr;j<route.length;j++){
       const key=route[j],s=track.samples[key],r=track.roads[s.road],w=s.w||r.w;
@@ -139,13 +139,13 @@ export function startPass(nav,track,plan,car,cars,leader,d,from){
   if(queueRoom(nav,track,plan,car,cars,leader,d))
     return {room:d+17,duration:5,shift:3.05,limit:12,clearance:7,targets:[leader]};
   const v=car.speed,ptr=nav.ptr,paired=pairedLane(track,nav,ptr);
-  if(v<3||d<Math.max(9,v*.72)||d>Math.min(48,Math.max(19,v*2.25))||
-    leader.indicator||leader.speed>v+1.2||leader.speed>plan.speedGoal-2.4||
+  if(v<3||d<Math.max(9,v*.72)||d>Math.min(85,Math.max(24,v*3.2))||
+    leader.indicator||leader.speed>v+1.2||leader.speed>plan.speedGoal-1||
     plan.traction<.55||Math.abs(car.lateral||0)>1.4||
     Math.cos(nav.hd[ptr]-car.yaw)<.965)return;
-  const limit=Math.min(car.spec.topSpeed||65,Math.max(14,leader.speed+(paired?13:10)),32);
+  const limit=car.spec.topSpeed||65;
   const hit=plan.hit;
-  if(project(nav,plan.at,leader.x,leader.y,leader.z,from,60,hit)>1)return;
+  if(project(nav,plan.at,leader.x,leader.y,leader.z,from,85,hit)>1)return;
   const row=[{car:leader,d}];
   if(paired)for(const c of cars){
     if(c===leader||c.indicator||c.speed>limit-3)continue;
