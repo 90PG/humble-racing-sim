@@ -136,7 +136,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       const cost=d+(same?0:35**2);
       if(cost<score){score=cost;best=i}
     }
-    if(best<0)return;
+    // 返回登记是否成功：巴士端点种子失败后要重新排队，等该区域的
+    // 路网样点随玩家推进加载后再试。
+    if(best<0)return false;
     // Multiple homes sharing a driveway contribute independently to demand.
     origins.push(best);
     originStreets[best]=streets;
@@ -147,6 +149,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       if(street===st.ends[0]){if(st.a.length<6)st.a.push(best)}
       else if(street===st.ends[1]){if(st.b.length<6)st.b.push(best)}
     }
+    return true;
   }
 
   function depart(budget){
@@ -287,15 +290,12 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       }
       population.length=keep;
     }
-    // Reserve a full search before starting so busy ticks don't bias trips short.
-    // Failed searches and discarded tails consume the same budget as successful ones.
-    const budget={remaining:2048};
-    for(let k=0;k<Math.min(64,stops.size)&&population.length<goal;k++){
-      if(budget.remaining<addressEdgeLimit)break;
-      depart(budget);
-    }
-    // 时刻表排班：只在自动/实时需求下发班，每 tick 每线路最多 2 班防尖峰。
-    if(automatic&&conditions.goal){
+    // 时刻表排班先于普通出发：时刻表是服务承诺，用独立小预算，
+    // 不与普通车流的搜索配额竞争（traffic=off 时无目标不发班）。
+    if(conditions.goal&&hoursTotal>0){
+      // 只有真正到点的班次才消耗预算（每 tick 每线最多 2 班）；长线（跨城 70 路）
+      // 一次规划可扫过上千条边，预算与普通出发同量级但互不挤占。
+      const busBudget={remaining:2048};
       for(const st of lines){
         if(!st.a.length||!st.b.length)continue;
         if(st.next==null){
@@ -306,12 +306,19 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         }
         let fired=0;
         while(hoursTotal>=st.next&&fired<2){
-          departScheduled(st,budget,goal);
+          departScheduled(st,busBudget,goal);
           st.next+=headwayMinutes(st.next)/60;
           if(st.next%24>st.span[1])st.next=Math.floor(st.next/24)*24+24+st.span[0];
           fired++;
         }
       }
+    }
+    // Reserve a full search before starting so busy ticks don't bias trips short.
+    // Failed searches and discarded tails consume the same budget as successful ones.
+    const budget={remaining:2048};
+    for(let k=0;k<Math.min(64,stops.size)&&population.length<goal;k++){
+      if(budget.remaining<addressEdgeLimit)break;
+      depart(budget);
     }
     const local=[];
     let live=0;

@@ -8,14 +8,32 @@ function clearTraffic(){
 }
 function trafficAddresses(nation){
   const pending=[];
+  const busLineEnds=new Set((RallyRuntime.BUS_LINES||[]).flatMap(l=>l.ends));
+  // 巴士端点优先播种：地址包每行自带街道地址质心（末两位），线路端点街道
+  // 不必等点流走到那一行——包一加载就注册，时刻表立刻可以激活。
+  const busSeeds=[];
+  let seedAt=0;
+  function seedBusTermini(pack){
+    for(const entry of pack.streets||[]){
+      if(!busLineEnds.has(entry[0]))continue;
+      busSeeds.push({x:entry[entry.length-2],z:entry[entry.length-1],street:entry[0]});
+    }
+  }
   let row=0,points=[],index=0,street;
   for(const id of nation.resident){
     const cached=nation.addrPacks.get(id);
-    if(cached)pending.push(cached);
-    else nation.loadAddrPack(id).then(pack=>{if(pack)pending.push(pack)});
+    if(cached){seedBusTermini(cached);pending.push(cached)}
+    else nation.loadAddrPack(id).then(pack=>{if(pack){seedBusTermini(pack);pending.push(pack)}});
   }
   return (budget,add)=>{
-    while(budget-->0&&pending.length){
+    while(budget-->0){
+      if(seedAt<busSeeds.length){
+        // 种子登记失败（该区域样点尚未加载）就重新排队，路网加载后自动重试。
+        const seed=busSeeds[seedAt++];
+        if(add(seed)!==true)busSeeds.push(seed);
+        continue;
+      }
+      if(!pending.length)return;
       if(index>=points.length){
         const pack=pending[0];
         if(row>=pack.streets.length){pending.shift();row=0;continue}

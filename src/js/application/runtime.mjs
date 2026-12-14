@@ -23,6 +23,7 @@ export {nzStreetIndex,nzSignalSites,nzSignalState,nzAttachStops,nzSignalDistance
 export {nzRailIndex,nzRailTile} from '../world/streaming/nz-rail.mjs';
 export {playerRoadCost} from '../world/road-network/player-route.mjs';
 export {createTraffic,trafficCounts,trafficCapacity} from '../world/road-network/traffic.mjs';
+export {BUS_LINES,headwayMinutes} from '../world/road-network/traffic-schedule.mjs';
 export {trafficMeshes} from '../presentation/three-renderer/traffic-cars.mjs';
 export {nzRoadBed,nzBedHeight} from '../world/terrain/nz-road-bed.mjs';
 export {nzRoadPaint} from '../world/road-network/nz-road-paint.mjs';
