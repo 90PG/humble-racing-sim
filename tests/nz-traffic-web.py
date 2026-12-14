@@ -100,6 +100,7 @@ FLEET = """()=>{
 SOAK = """seconds=>{
  const {track,car}=game;
  const flow=RallyRuntime.createTraffic({track,lanePath:roamLanePath,
+   nearby:citySamplesNear,addresses:trafficAddresses(NATIONS.nz),
    random:mulberry32(193),ready:(x,z)=>tileHeightAt(x,z)!=null});
  const used=new Set(),contacts=new Set(),stops={},red=new Set(),restarts=new Set();
  let samples=0,over=0,reverse=0,moved=0,worst=0,posted=0,taken=0,redCrossings=0;

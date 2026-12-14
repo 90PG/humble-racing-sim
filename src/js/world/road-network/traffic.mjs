@@ -76,33 +76,41 @@ function graphForTrips(track){
   return {samples,roads,streets:track.streets,junctionBySample:track.junctionBySample,get reports(){return track.reports}};
 }
 
-export function createTraffic({track,lanePath,random,ready,massOf,nearby}){
+export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses}){
   const graph=graphForTrips(track),population=[],cars=[],rendered=[];
   let nextId=0,cursor=random(),elapsed=0,previousPlayer,opening=0;
   const size=track.samples.length;
-  const buffer=[],streets=new Set();
+  const buffer=[],origins=[],stops=new Set(),departed=new Map();
   let automatic=false,caution=0;
 
-  function depart(){
-    // A low-discrepancy sequence spreads departures across the graph even
-    // during warm-up. Neither viewer position nor tile readiness enters here.
-    cursor=(cursor+.61803398875)%1;
-    const origin=Math.floor(cursor*size),s=graph.samples[origin],road=track.roads[s.road];
-    if(road.rank>=8||road.roundabout||road.id>=1e10)return;
-    if(automatic&&nearby){
-      streets.clear();
-      for(const i of nearby(s.p.x,s.p.z,220,buffer,track)){
-        const id=track.roadOf?track.roadOf[i]:track.samples[i].road;
-        if(track.roads[id].rank<8)streets.add(id);
-        if(streets.size>=14)break;
-      }
-      const volume=track.reports?.volumes.get(s.road);
-      const chance=volume?Math.min(1,.12+Math.sqrt(volume/36000)):departureChance(road,streets.size);
-      if(random()>chance)return;
+  function addAddress({x,z,street}){
+    let best=-1,score=Infinity;
+    for(const i of nearby(x,z,65,buffer,track)){
+      const road=track.roads[track.roadOf?track.roadOf[i]:track.samples[i].road];
+      if(road.rank>=8||road.roundabout||road.id>=1e10||road.structure||road.passage||
+        track.junctionBySample.has(i))continue;
+      const p=track.positions;
+      const d=p?(p[i*4]-x)**2+(p[i*4+2]-z)**2:distance2(graph.samples[i].p,{x,z});
+      const same=street&&street===road.label;
+      if(d>(same?65:30)**2)continue;
+      const cost=d+(same?0:35**2);
+      if(cost<score){score=cost;best=i}
     }
+    if(best<0)return;
+    // Multiple homes sharing a driveway contribute independently to demand.
+    origins.push(best);
+    stops.add(best);
+  }
+
+  function depart(){
+    cursor=(cursor+(origins.length<=64?1/origins.length:.61803398875))%1;
+    const origin=origins[Math.floor(cursor*origins.length)];
+    if((departed.get(origin)??-Infinity)>elapsed-6)return;
+    const road=track.roads[graph.samples[origin].road];
     const dir=road.oneway||origin===road._start?1:origin===road._end?-1:random()<.5?1:-1;
-    const trip=planTrip(graph,origin,dir,random,[],400+random()*650);
-    if(!trip||trip.length<80||trip.edges.at(-1).to===origin)return;
+    const trip=planTrip(graph,origin,dir,random,[],400+random()*650,stops);
+    if(!trip)return;
+    departed.set(origin,elapsed);
     const model=trafficModel(random()),pace=.84+random()*.145;
     const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,
       type:model.type,halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.(model.type),
@@ -163,7 +171,8 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby}){
 
   function tick(dt,time,car,mode,crossing,environment){
     const conditions=trafficConditions(mode,environment);
-    const goal=Math.min(conditions.goal,Math.ceil(size/3));
+    if(dt>0&&conditions.goal&&addresses)addresses(512,addAddress);
+    const goal=Math.min(conditions.goal,Math.ceil(size/3),Math.ceil(origins.length/12),stops.size);
     if(!goal){rendered.length=cars.length=population.length=0;previousPlayer=null;return}
     if(dt<=0)return;
     automatic=mode==='auto'||mode==='live';
@@ -184,7 +193,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby}){
       }
       population.length=keep;
     }
-    for(let k=0;k<64&&population.length<goal;k++)depart();
+    for(let k=0;k<Math.min(64,stops.size)&&population.length<goal;k++)depart();
     const local=[];
     let live=0;
     for(const c of population){

@@ -6,6 +6,32 @@ function clearTraffic(){
   game.traffic?.view.dispose();
   game.traffic=null;
 }
+function trafficAddresses(nation){
+  const pending=[];
+  let row=0,points=[],index=0,street;
+  for(const id of nation.resident){
+    const cached=nation.addrPacks.get(id);
+    if(cached)pending.push(cached);
+    else nation.loadAddrPack(id).then(pack=>{if(pack)pending.push(pack)});
+  }
+  return (budget,add)=>{
+    while(budget-->0&&pending.length){
+      if(index>=points.length){
+        const pack=pending[0];
+        if(row>=pack.streets.length){pending.shift();row=0;continue}
+        // Interleave distant streets while the address index warms up.
+        const entry=pack.streets[row%2?pack.streets.length-1-(row>>1):row>>1];
+        row++;
+        street=entry[0];
+        points=nationReadAddrStreet(pack,entry);
+        index=0;
+        continue;
+      }
+      const {x,z}=points[index++];
+      add({x,z,street});
+    }
+  };
+}
 function updateTraffic(dt){
   if(settings.traffic==='off'||!trafficAvailable()){
     if(game.traffic)clearTraffic();
@@ -15,7 +41,8 @@ function updateTraffic(dt){
     clearTraffic();
     const ready=(x,z)=>!!stream?.tiles.get(tileKey(Math.floor(x/TILE),Math.floor(z/TILE)))?.h;
     const flow=RallyRuntime.createTraffic({track:game.track,massOf:type=>SPEC_BASE[type].mass,lanePath:roamLanePath,
-      random:mulberry32((stageSeed^0x1f2c5873)>>>0),ready,nearby:citySamplesNear});
+      random:mulberry32((stageSeed^0x1f2c5873)>>>0),ready,nearby:citySamplesNear,
+      addresses:trafficAddresses(NATIONS.nz)});
     flow.view=RallyRuntime.trafficMeshes({T,scene:game.scene,models:game.car.models,shapes:CAR_SHAPES,
       shadow:contactShadow(),
       ground:contactHeight,capacity:RallyRuntime.trafficCapacity});

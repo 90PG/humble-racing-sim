@@ -247,9 +247,33 @@ test('automatic navigation waits behind a stopped NPC and resumes when it moves'
   queue[0].at+=12;trafficPose(queue[0]);drive(.05);
   assert.ok(game.input.state.throttle>0&&!game.input.state.brake);
 });
+function addressFixture(t,indices=t.samples.map((_,i)=>i)){
+  let at=0;
+  return {nearby:()=>indices,addresses(budget,add){
+    while(budget-->0&&at<indices.length)add(t.samples[indices[at++]].p);
+  }};
+}
+test('a mountain road only carries through trips between reachable addresses',()=>{
+  const t=network();
+  t.road(1,line(0,0,0,10,180),{oneway:true});
+  const player={position:{x:500,y:0,z:0},yaw:0,speed:0};
+  for(const indices of [[],[5],[5,160]]){
+    const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>false,...addressFixture(t,indices)});
+    flow.tick(.05,0,player,'busy');
+    assert.equal(flow.population.length,indices.length===2?1:0);
+    if(indices.length<2)continue;
+    const [car]=flow.population;
+    assert.equal(car.origin,5);
+    assert.equal(car.destination,160);
+    flow.tick(30,30,player,'busy');
+    assert.ok(car.z>50&&car.z<1600);
+    flow.tick(500,530,player,'busy');
+    assert.ok(!flow.population.includes(car));
+  }
+});
 test('trips persist outside loaded tiles and across teleports until traffic switches off',()=>{
   const t=network();t.road(1,line(0,-1000,0,10,320));
-  const flow=createTraffic({track:t,lanePath,random:()=>.3,nearby:()=>t.samples.map((_,i)=>i),ready:()=>true});
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,...addressFixture(t),ready:()=>true});
   const car={position:{x:1.75,z:0,y:0},trackIndex:100,yaw:0,speed:0};
   for(let k=0;k<30;k++)flow.tick(.05,k*.05,car,'light');
   assert.ok(flow.cars.length>0&&flow.cars.length<=64);
@@ -292,7 +316,7 @@ test('a hidden vehicle leaves rigid physics and continues the same trip',()=>{
 test('a nearer arrival cannot materialize inside a car already in a queue',()=>{
   const t=network();
   t.road(1,line(0,0,0,10,60),{oneway:true,lanes:1,w:3.5});
-  const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>true});
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,...addressFixture(t),ready:()=>true});
   const player={position:{x:0,y:0,z:0},yaw:0,speed:0};
   const waiting=vehicle(t,0,1,81,0,42);
   const trip=planTrip(t,8,1,()=>.3);

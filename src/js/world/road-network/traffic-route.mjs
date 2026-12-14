@@ -309,17 +309,27 @@ export function laneGeometry(track,edges,lanePath,random){
   return {edges,points,nodes,signs,length,changes};
 }
 
-export function planTrip(track,start,dir,random,retained=[],goal=550){
+export function planTrip(track,start,dir,random,retained=[],goal=550,stops){
   const edges=retained.slice();
   const visited=new Set();
   let length=edges.reduce((sum,e)=>sum+e.length,0);
   let next=edges.length?chooseNext(track,edges.at(-1),random):trafficEdge(track,start,dir);
-  while(next&&length<goal&&edges.length<360){
+  let arrival=0,arrivalLength=0,clearance=0;
+  while(next&&edges.length<360&&(length<goal||stops&&!arrival)){
     const prev=edges.at(-1);
     if(prev)next.via=prev.road.id===next.road.id?prev.via:[...(prev.via||[]),prev.road.id].slice(-4);
     edges.push(next);
     length+=next.length;
-    if(length>=goal||edges.length===360)break;
+    if(stops){
+      if(next.node)clearance=next.node.width+7;
+      clearance-=next.length;
+      if(length>=80&&clearance<=0&&next.to!==start&&stops.has(next.to)&&!track.junctionBySample.has(next.to)){
+        arrival=edges.length;
+        arrivalLength=length;
+      }
+      if(length>=3000)break;
+    }
+    if(length>=goal&&(!stops||arrival)||edges.length===360)break;
     const group=track.junctionBySample.get(next.to);
     if(group){
       // A short loop can put the same trip into its own entry queue.
@@ -328,6 +338,11 @@ export function planTrip(track,start,dir,random,retained=[],goal=550){
       visited.add(group[0]);
     }
     next=chooseNext(track,next,random);
+  }
+  if(stops){
+    if(!arrival)return null;
+    edges.length=arrival;
+    return {edges,length:arrivalLength,deadEnd:false};
   }
   const deadEnd=length<goal&&edges.length<360;
   // Do not end inside a junction, including the first few metres of
