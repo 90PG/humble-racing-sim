@@ -114,6 +114,7 @@ function lookAhead(c,others,player,track,time,dt,requests){
   c.previousYield=c.reason==='yield'?c.leaderId:null;
   c.gap=Infinity;c.reason='';c.indicator=0;c.leaderId=null;
   c.target=Math.min(point.cap,brakeSpeed(next.at-at,next.cap))*c.pace;
+  if(c.cap!=null)c.target=Math.min(c.target,c.cap); // 重型车法定限速帽（90/80/50 km/h）
   if(c.clearUntil>at)c.target=Math.min(c.target,2.3);
   if(path.deadEnd)constrain(c,path.length-at-3,'end');
   for(const edge of path.edges){

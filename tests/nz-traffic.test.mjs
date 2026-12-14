@@ -8,7 +8,7 @@ import {trafficEdge,trafficPose,trafficRoute,planTrip} from '../src/js/world/roa
 import {rearObstructed} from '../src/js/application/driver/roam-motion.mjs';
 import {pilotPlan,avoidTraffic,startTurn,reverseForRoom} from '../src/js/application/driver/roam-pilot.mjs';
 import {advanceTraffic,trafficLeader} from '../src/js/world/road-network/traffic-control.mjs';
-import {createTraffic,trafficModel,trafficValues,trafficConditions,departureChance} from '../src/js/world/road-network/traffic.mjs';
+import {createTraffic,trafficModel,trafficModelFor,trafficValues,trafficConditions,departureChance,npcSpeedCaps} from '../src/js/world/road-network/traffic.mjs';
 
 test('commute peaks, rain, road density and independent overrides affect departures',()=>{
   const goal=hour=>trafficConditions('auto',{hour}).goal;
@@ -34,6 +34,32 @@ test('street traffic includes every selectable model and scales inversely with v
   for(const id of CAR_ORDER){
     assert.ok(Math.abs(counts.get(id)-samples/trafficValues[id]/total)<1,id);
   }
+});
+
+test('context spawn weights keep tractors rural, tankers at dawn and campervans off CBD streets',()=>{
+  const pick=(road,streets,hour,samples=6000)=>{
+    const counts=new Map();
+    for(let i=0;i<samples;i++){
+      const {type}=trafficModelFor((i+.5)/samples,road,streets,hour);
+      counts.set(type,(counts.get(type)||0)+1);
+    }
+    return counts;
+  };
+  const highway={rank:2},rural={rank:7},urban={rank:4};
+  // 奶罐车清晨在乡村出没，白天几乎收班。
+  const dawn=pick(rural,2,6),day=pick(rural,2,14);
+  assert.ok((dawn.get('milktruck')||0)>(day.get('milktruck')||0)*3);
+  // 拖拉机只从乡村支路出发；城市与干线起点为零。
+  assert.ok((dawn.get('tractor')||0)>0);
+  assert.ok(!pick(urban,12,8).has('tractor'));
+  assert.ok(!pick(highway,3,8).has('tractor'));
+  // 房车偏爱乡村公路，城市 CBD 罕见。
+  assert.ok((pick(rural,2,12).get('campervan')||0)>(pick(urban,12,12).get('campervan')||0)*4);
+  // 集装箱车集中在城市干道；原木车走乡村。
+  assert.ok((pick(urban,12,12).get('containertruck')||0)>(pick(urban,12,12).get('logtruck')||0)*2);
+  assert.ok((pick(rural,2,12).get('logtruck')||0)>(pick(rural,2,12).get('containertruck')||0)*2);
+  // 巴士在城区比乡村常见。
+  assert.ok((pick(urban,12,12).get('bus')||0)>(pick(rural,2,12).get('bus')||0)*2);
 });
 
 

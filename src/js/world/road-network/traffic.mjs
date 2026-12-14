@@ -25,6 +25,38 @@ export function trafficModel(sample){
   const target=sample*totalWeight;
   return fleet.find(m=>target<m.threshold)??fleet.at(-1);
 }
+// 商用车的法定限速帽（重型车 90 km/h、城市巴士约 80、农用拖拉机 ~50）。
+export const npcSpeedCaps={campervan:90,bus:80,logtruck:90,stocktruck:90,milktruck:90,containertruck:90,tractor:50};
+const TRUCK_TYPES=new Set(['logtruck','stocktruck','milktruck','containertruck']);
+// 情境抽取权重（相对基础 1/value 的乘子，按新西兰路面实况标定）：
+// 原木/运畜车走乡村与林区干线；集装箱车集中在城市与港口周边的干道；
+// 奶罐车是清晨收奶班次；房车是乡村旅游公路（城市 CBD 里很罕见）；
+// 巴士只在城区线路；拖拉机只在乡村支路，慢速驶过城镇纯属顺路。
+function contextWeights(road,streets,hour){
+  const rank=road.rank,rural=streets<6,urban=streets>10;
+  const ruralArterial=rank<=5?2.2:1;
+  return {
+    logtruck:(rural?1.3:urban?.35:1)*ruralArterial,
+    stocktruck:rural?2.2:urban?.3:1,
+    milktruck:(hour>=5&&hour<9?3.2:.25)*(rural?1.6:urban?.4:1),
+    containertruck:urban?3:rank<=5?1.6:.3,
+    campervan:(rural?2.6:urban?.15:1)*(hour>=9&&hour<17?1.4:1),
+    bus:urban?1.6:rural?.25:.8,
+    tractor:rural&&rank>=4?1.6:0,
+  };
+}
+export function trafficModelFor(sample,road,streets,hour=12){
+  const weights=contextWeights(road,streets,hour);
+  let total=0;
+  for(const m of fleet)total+=1/trafficValues[m.type]*(weights[m.type]??1);
+  const target=sample*total;
+  let acc=0;
+  for(const m of fleet){
+    acc+=1/trafficValues[m.type]*(weights[m.type]??1);
+    if(target<acc)return m;
+  }
+  return fleet.at(-1);
+}
 
 export const trafficCounts={live:4096,auto:4096,off:0,light:1024,normal:4096,busy:8192};
 // Interpolate local demand through midnight and the two commute peaks.
@@ -83,12 +115,13 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   const graph=graphForTrips(track),population=[],cars=[],rendered=[];
   let nextId=0,cursor=random(),elapsed=0,previousPlayer,opening=0;
   const size=track.samples.length;
-  const buffer=[],origins=[],stops=new Set(),departed=new Map();
-  let automatic=false,caution=0;
+  const buffer=[],origins=[],originStreets=[],stops=new Set(),departed=new Map();
+  let automatic=false,caution=0,hourNow=12;
 
   function addAddress({x,z,street}){
-    let best=-1,score=Infinity;
+    let best=-1,score=Infinity,streets=0;
     for(const i of nearby(x,z,65,buffer,track)){
+      streets++;
       const road=track.roads[track.roadOf?track.roadOf[i]:track.samples[i].road];
       if(road.rank>=8||road.roundabout||road.id>=1e10||road.structure||road.passage||
         track.junctionBySample.has(i))continue;
@@ -102,6 +135,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if(best<0)return;
     // Multiple homes sharing a driveway contribute independently to demand.
     origins.push(best);
+    originStreets[best]=streets;
     stops.add(best);
   }
 
@@ -111,15 +145,19 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if((departed.get(origin)??-Infinity)>elapsed-6)return;
     const road=track.roads[graph.samples[origin].road];
     const dir=road.oneway||origin===road._start?1:origin===road._end?-1:random()<.5?1:-1;
+    const model=trafficModelFor(random(),road,originStreets[origin]??0,hourNow);
     // Exponential trip lengths favour nearby addresses but allow long journeys.
-    const goal=120-1200*Math.log1p(-random());
+    // 重卡是干线长途：目标里程拉长（SH1 一类线运输的日常）。
+    const goal=(120-1200*Math.log1p(-random()))*(TRUCK_TYPES.has(model.type)?2.4:1);
     const trip=planTrip(graph,origin,dir,random,[],goal,stops,budget);
     if(!trip)return;
     departed.set(origin,elapsed);
-    const model=trafficModel(random()),pace=.84+random()*.145;
+    const pace=.84+random()*.145;
+    const cap=model.type in npcSpeedCaps?npcSpeedCaps[model.type]/3.6:Infinity;
     const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,
       type:model.type,halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.(model.type),
-      style:Math.floor(random()*12),preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6),
+      style:Math.floor(random()*12),preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6,cap),
+      cap:cap===Infinity?null:cap,
       still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
     let i=0;
     for(const e of trip.edges)e.index=i++;
@@ -132,7 +170,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     let e=edges[c.index];
     const reports=track.reports?.segments;
     if(reports?.get(Math.min(e.from,e.to))?.closed){c.speed=0;c.updated=elapsed;return true}
-    c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6);
+    c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6,c.cap??Infinity);
     c.offset+=dt*c.speed;
     while(c.offset>=e.length){
       c.offset-=e.length;
@@ -140,7 +178,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       e=edges[c.index];
       if(reports?.get(Math.min(e.from,e.to))?.closed){c.offset=0;c.speed=0;break}
     }
-    c.speed=Math.min(c.speed,e.limit*c.pace/3.6);
+    c.speed=Math.min(c.speed,e.limit*c.pace/3.6,c.cap??Infinity);
     // Steady-state updates of distant vehicles read the packed samples
     // directly, without allocating two point wrappers for each update.
     const packed=track.positions;
@@ -162,7 +200,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.at=e.start+(e.end-e.start)*c.offset/e.length;
     c.ptr=e.first;
     trafficPose(c);
-    c.speed=Math.min(c.speed,path.points[c.ptr].cap);
+    c.speed=Math.min(c.speed,path.points[c.ptr].cap,c.cap??Infinity);
   }
 
   function demote(c){
@@ -176,6 +214,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
 
   function tick(dt,time,car,mode,crossing,environment){
     const conditions=trafficConditions(mode,environment);
+    if(environment?.hour!=null)hourNow=Math.floor(environment.hour);
     if(dt>0&&conditions.goal&&addresses)addresses(512,addAddress);
     const goal=Math.min(conditions.goal,Math.ceil(size/3),Math.ceil(origins.length/12),stops.size);
     if(!goal){rendered.length=cars.length=population.length=0;previousPlayer=null;return}
