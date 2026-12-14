@@ -300,13 +300,15 @@ function nzBuildKiwiBird(mark,add,box){ // 奥托罗杭阿巨几维鸟（SH3 旁
 // Cross sections run downstream towards local -Z. The upper channel narrows
 // before the lip, then fans out into the aerated plunge pool.
 function nzBuildHukaFalls(mark,add,box){
-  const sections=[[26,11,10],[16,10.8,8],[8,10.5,7],[3,10,7.5],[0,9.4,8],
-    [-2,8.3,8.4],[-4,6,9],[-6,2,9.6],[-7,1,11],[-11,.9,13],[-18,.65,15],[-25,.45,13]];
+  // Local z, water elevation above the downstream pool, half width, centre x.
+  const sections=[[150,11.7,9,-70],[130,11,8,-60],[110,10.4,8,-55],[90,10.3,8,-43],
+    [75,10,7,-36],[60,7.3,7,-28],[40,6.8,7,-18],[30,6.6,7,-14],
+    [20,5,7,-8],[10,3.5,6,-4],[0,1.9,6,0],[-6,1,6,3],[-11,.55,9,6],[-19,.3,12,12]];
   const pos=[],colors=[],color=new T.Color();
   function strip(left,right,tint,offset){
     function vertex(i,u,c){
-      const [z,y,w]=sections[i];
-      pos.push(w*u,y+offset+.24*Math.sin(u*19+i*1.7),z);
+      const [z,y,w,x]=sections[i];
+      pos.push(x+w*u,y+offset+.12*Math.sin(u*19+i*1.7),z);
       colors.push(...color.set(c).toArray());
     }
     for(let i=0;i<sections.length-1;i++){
@@ -319,7 +321,7 @@ function nzBuildHukaFalls(mark,add,box){
   for(let j=0;j<28;j++){
     const u=j/14-1;
     strip(u,u+1/14,i=>[0x107c88,0x11a7ad,0x3ec4c5,0x84dbdb,0xc6f4ee,0xf3ffff][
-      Math.min(5,Math.floor((i>=4&&i<=8?2:0)+1.5+1.4*Math.sin(j*17+i*.8)))],0);
+      Math.min(5,Math.floor((i>=7&&i<=11?2:0)+1.5+1.4*Math.sin(j*17+i*.8)))],0);
     strip(u,u+.012+(j%4)*.006,i=>i>1&&i<10&&(j*5+i)%7<4?0xeaffff:0,.16);
   }
   const water=new T.BufferGeometry();
@@ -327,29 +329,18 @@ function nzBuildHukaFalls(mark,add,box){
   water.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   water.computeVertexNormals();
   add(water,0xffffff);
-  box(0,3.7,14,15,11,24,0x575b53);
-  box(0,2,0,14,9,5,0x4e5653);
-  box(0,.5,-3.5,16,5,4,0x525e5a);
-  for(const side of [-1,1]){
-    for(const [i,[z,y,w]] of sections.entries()){
-      const top=y+2.4+1.4*Math.sin(i*7+side);
-      const x=side*(w+3.2);
-      add(new T.DodecahedronGeometry(1).scale(5,top*.65,6).rotateY(i),i%2?0x726f63:0x545958,x,top*.35,z);
-      add(new T.IcosahedronGeometry(1).scale(4.2,1.6,4.6),i%2?0x51643c:0x395435,x+side,top-.45,z);
-    }
-  }
   for(let j=0;j<40;j++){
     const a=j*2.4,r=2+j%9;
     add(new T.IcosahedronGeometry(1).scale(1.5,.45+.25*(j%4),1.9),
-      j%3?0xf4ffff:0xb8ebea,r*Math.cos(a),1.15+.35*Math.sin(j),-9+r*.48*Math.sin(a));
+      j%3?0xf4ffff:0xb8ebea,8+r*Math.cos(a),.59+.2*Math.sin(j),-13+r*.48*Math.sin(a));
   }
   // Timber viewing bridge with paired guard rails.
-  box(0,14,15,25,.55,2.8,0x865a39);
-  for(const z of [13.7,16.3]){
-    for(const x of [-10,10])box(x,10.6,z,.65,6,.65,0x554738);
-    for(let x=-12;x<=12;x+=2)box(x,14.8,z,.14,1.35,.14,0x523b2b);
-    for(const y of [14.55,15.4])box(0,y,z,25,.12,.13,0xb68b5c);
-    box(0,13.55,z,25,.45,.22,0x403c34);
+  box(-60,14.6,130,26,.55,2.8,0x865a39);
+  for(const z of [128.7,131.3]){
+    for(const x of [-71,-49])box(x,11.2,z,.65,6.5,.65,0x554738);
+    for(let x=-72;x<=-48;x+=2)box(x,15.4,z,.14,1.35,.14,0x523b2b);
+    for(const y of [15.15,16])box(-60,y,z,26,.12,.13,0xb68b5c);
+    box(-60,14.15,z,26,.45,.22,0x403c34);
   }
 }
 
@@ -436,7 +427,7 @@ function nzLandmarkModel(mark,add0,box0){
 // （OSM 轮廓/节点 → aeqd nation 帧），yaw = −长轴方位角（dims 输出）。
 const NZ_EXTRA_LANDMARKS=[
   // Scenic sites use separate drivable waypoints from the regional road packs.
-  {n:'胡卡瀑布',model:'hukafalls',x:286065,z:-312112,driveX:285990,driveZ:-312140,rx:22,rz:32,h:16,kind:'attraction',yaw:-23},
+  {n:'胡卡瀑布',model:'hukafalls',x:286074,z:-312050,baseElevation:337.4,driveX:285990,driveZ:-312140,rx:12,rz:22,h:16,kind:'attraction'},
   {n:'好牧羊人教堂',model:'churchofthegoodshepherd',x:-185605,z:281200,driveX:-185604,driveZ:281235,rx:6,rz:7,h:10,kind:'cathedral',yaw:-15},
   {n:'摩拉基大圆石',model:'moerakiboulders',x:-154485,z:429864,driveX:-154469,driveZ:430558,rx:17,rz:14,h:3,kind:'attraction',yaw:-48},
   {n:'天空塔',model:'skytower',x:174967,z:-515914,rx:14,rz:14,h:328,kind:'tower'},

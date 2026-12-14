@@ -926,9 +926,10 @@ function makeNationWorld(cfg){
     for(const id of N.resident){
       const pack=N.packs.get(id);
       if(!pack?.elevGrid)continue;
-      for(const layer of [pack,pack.survey]){
+      const local=N.key==='nz'&&id==='waikato'&&typeof NZ_HUKA_DEM!=='undefined'?NZ_HUKA_DEM:[];
+      for(const layer of [pack,pack.survey,...local]){
         if(!layer?.elevGrid)continue;
-        if(layer===pack.survey&&!layer._elev16)layer._elev16=nationInt16(layer.elevData);
+        if(layer!==pack&&!layer._elev16)layer._elev16=nationInt16(layer.elevData);
         const fn=int16Grid(layer.elevGrid,'elevData',layer);
         if(!fn)continue;
         const [gx0,gz0,step,nx,nz]=layer.elevGrid;
@@ -2294,7 +2295,7 @@ function makeNationWorld(cfg){
           vertexColors:true,side:T.DoubleSide,roughness:.78,metalness:.1}));
         const mesh=new T.Mesh(geometry,material);
         mesh.name=mark.n;
-        mesh.position.set(mark.x,N.terrain(mark.x,mark.z),mark.z);
+        mesh.position.set(mark.x,mark.baseElevation??N.terrain(mark.x,mark.z),mark.z);
         mesh.castShadow=mesh.receiveShadow=true;
         root.add(mesh);
       }
