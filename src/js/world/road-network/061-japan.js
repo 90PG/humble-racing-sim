@@ -2143,7 +2143,7 @@ function makeNationWorld(cfg){
     const initialCorridor=N.key==='nz'&&opts?.entryRegion&&window.CORRIDOR_prepare?.(x,z);
     if(N.key==='nz'&&N.survey===undefined){
       N.survey=RallyRuntime.nzSurveyWindow(window.CITY_WEB_PACKS,
-        async name=>JSON.parse(await readNationGzip(URL(name.slice(3)),'text')),TILE);
+        name=>readNationGzip(URL(name.slice(3)),'survey'),TILE);
     }
     if(N.key==='nz'&&N.rails===undefined&&window.CITY_WEB_PACKS?.['nz-rail']){
       N.loadingRails??=readNationGzip(URL('rail'),'text')
@@ -2213,7 +2213,7 @@ function makeNationWorld(cfg){
     // A slow remote sheet must not block entry. The normal tick publishes
     // late arrivals together with a newly built road profile.
     if(demJob&&!demJob.surface&&(opts?.entryRegion||opts?.current)){
-      await Promise.race([demJob.ready,new Promise(done=>setTimeout(done,3500))]);
+      await Promise.race([demJob.ready,new Promise(done=>setTimeout(done,opts?.entryRegion?9000:3500))]);
       if(!current())return;
     }
     const dem=demJob&&N.demJob===demJob&&demJob.surface;
@@ -2248,7 +2248,10 @@ function makeNationWorld(cfg){
         .catch(e=>console.warn('住宅图块换驻失败',e)).finally(()=>{N.loadingSurvey=null});
     }
     if(N.key==='nz'&&!transfer){
-      const ready=startDem(x,z)?.surface;
+      const surface=startDem(x,z)?.surface;
+      // A late elevation sheet would rebuild the entire active road graph.
+      // Keep the current road/terrain pair until a stop or window change.
+      const ready=surface&&Math.abs(game.car.speed)<.25;
       const corridor=window.CORRIDOR_tick?.(x,z)&&window.CORRIDOR_snapshot();
       if(ready||corridor){
         N.refresh(x,z,null,true,{corridor}).catch(e=>console.warn('高程窗口重建失败',e));

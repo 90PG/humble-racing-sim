@@ -312,7 +312,12 @@ function buildTileWater(tile,land){
 // renderer. Bridge decks and tunnel linings never become terrain controls.
 function* cityBedMeshSteps(tile){
   const {x0,z0}=tile,track=game.track,S=track.samples,seen=new Set();
-  const {edge,face,finish}=RallyRuntime.nzRoadBed(tile);
+  const asyncBed=track.nation==='nz'&&Number.isFinite(stream.deadline)&&
+    typeof Worker!=='undefined'&&typeof ROAD_BED_WORKER!=='undefined'&&RallyRuntime.WorkerPool;
+  const edges=[],faces=[];
+  const {edge,face,finish}=asyncBed?{
+    edge:(...v)=>edges.push(...v),face:(...v)=>faces.push(...v)
+  }:RallyRuntime.nzRoadBed(tile);
   const corner=(s,w,side)=>{
     const x=s.p.x+s.r.x*w*side,z=s.p.z+s.r.z*w*side;
     return [x,cityRoadHeight(s,x,z)-cityShoulderDrop(w-s.w*.5),z];
@@ -320,6 +325,7 @@ function* cityBedMeshSteps(tile){
   const profile=s=>[corner(s,cityOuterHalfWidth(s,-1),-1),corner(s,s.w*.5,-1),
                    corner(s,s.w*.5,1),corner(s,cityOuterHalfWidth(s,1),1)];
   const reach=TILE*.5+Math.max(55,track.spatial.maxSpan+track.width*.5+6);
+let roadBedPool;
   let visited=0;
   for(const i of citySamplesNear(x0+TILE/2,z0+TILE/2,reach,[])){
     if((++visited&31)===0&&performance.now()>stream.deadline)yield;
@@ -370,7 +376,24 @@ function* cityBedMeshSteps(tile){
       for(let j=0;j<3;j++)edge(...prev[j],...prev[j+1]);
     }
   }
-  return finish();
+  if(!asyncBed)return finish();
+  if(edges.length||faces.length){
+    roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,2000);
+    const {terrain,...grid}=tile;
+    let result;
+    roadBedPool.run({tile:grid,edges:new Float64Array(edges),faces:new Float64Array(faces)})
+      .then(data=>result=data,()=>result={local:true});
+    // A teleport can drain an in-flight generator synchronously.
+    while(!result&&Number.isFinite(stream.deadline))yield;
+    if(result?.bed){
+      tile.h.set(result.h);
+      return result.bed;
+    }
+  }
+  const local=RallyRuntime.nzRoadBed(tile);
+  for(let i=0;i<edges.length;i+=6)local.edge(...edges.slice(i,i+6));
+  for(let i=0;i<faces.length;i+=9)local.face(...faces.slice(i,i+9));
+  return local.finish();
 }
 
 function buildCityRetainingSides(tile,cuts,sides){

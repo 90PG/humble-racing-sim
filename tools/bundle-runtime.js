@@ -15,6 +15,7 @@ function bundle(entry, globalName) {
 function browserRuntime(){
   const worker=bundle('src/js/infrastructure/physics-worker.mjs');
   const inline=JSON.stringify(worker).replace(/</g,'\\u003c');
-  return bundle('src/js/application/runtime.mjs','RallyRuntime')+'\nconst PHYSICS_WORKER='+inline+';\n';
+  const bed=JSON.stringify(bundle('src/js/infrastructure/road-bed-worker.mjs')).replace(/</g,'\\u003c');
+  return bundle('src/js/application/runtime.mjs','RallyRuntime')+'\nconst PHYSICS_WORKER='+inline+';\nconst ROAD_BED_WORKER='+bed+';\n';
 }
 module.exports={bundle,browserRuntime};

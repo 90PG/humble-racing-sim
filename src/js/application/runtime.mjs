@@ -26,6 +26,7 @@ export {createTraffic,trafficCounts,trafficCapacity} from '../world/road-network
 export {trafficMeshes} from '../presentation/three-renderer/traffic-cars.mjs';
 export {nzRoadBed,nzBedHeight} from '../world/terrain/nz-road-bed.mjs';
 export {nzRoadPaint} from '../world/road-network/nz-road-paint.mjs';
+export {WorkerPool} from '../infrastructure/worker-pool.mjs';
 export {nzHouseMaterial} from '../presentation/three-renderer/nz-house-material.mjs';
 export {nzGroundMaterial} from '../presentation/three-renderer/nz-ground.mjs';
 export {nzSignalMeshes} from '../presentation/three-renderer/nz-signals.mjs';
