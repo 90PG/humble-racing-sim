@@ -1,5 +1,5 @@
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
-import {planTrip,laneGeometry,trafficPose} from './traffic-route.mjs';
+import {addressEdgeLimit,planTrip,laneGeometry,trafficPose} from './traffic-route.mjs';
 
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 
@@ -102,7 +102,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     stops.add(best);
   }
 
-  function depart(){
+  function depart(budget){
     cursor=(cursor+(origins.length<=64?1/origins.length:.61803398875))%1;
     const origin=origins[Math.floor(cursor*origins.length)];
     if((departed.get(origin)??-Infinity)>elapsed-6)return;
@@ -110,7 +110,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const dir=road.oneway||origin===road._start?1:origin===road._end?-1:random()<.5?1:-1;
     // Exponential trip lengths favour nearby addresses but allow long journeys.
     const goal=120-1200*Math.log1p(-random());
-    const trip=planTrip(graph,origin,dir,random,[],goal,stops);
+    const trip=planTrip(graph,origin,dir,random,[],goal,stops,budget);
     if(!trip)return;
     departed.set(origin,elapsed);
     const model=trafficModel(random()),pace=.84+random()*.145;
@@ -195,7 +195,13 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       }
       population.length=keep;
     }
-    for(let k=0;k<Math.min(64,stops.size)&&population.length<goal;k++)depart();
+    // Reserve a full search before starting so busy ticks don't bias trips short.
+    // Failed searches and discarded tails consume the same budget as successful ones.
+    const budget={remaining:2048};
+    for(let k=0;k<Math.min(64,stops.size)&&population.length<goal;k++){
+      if(budget.remaining<addressEdgeLimit)break;
+      depart(budget);
+    }
     const local=[];
     let live=0;
     for(const c of population){

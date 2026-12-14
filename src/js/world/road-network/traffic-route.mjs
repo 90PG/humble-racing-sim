@@ -309,15 +309,17 @@ export function laneGeometry(track,edges,lanePath,random){
   return {edges,points,nodes,signs,length,changes};
 }
 
-export function planTrip(track,start,dir,random,retained=[],goal=550,stops){
+export const addressEdgeLimit=1024;
+export function planTrip(track,start,dir,random,retained=[],goal=550,stops,budget){
   const edges=retained.slice();
   const visited=new Set();
   let length=edges.reduce((sum,e)=>sum+e.length,0);
   let next=edges.length?chooseNext(track,edges.at(-1),random):trafficEdge(track,start,dir);
   let arrival=0,arrivalLength=0,clearance=0;
   // Bound planning work by graph complexity, independent of road spacing.
-  const edgeLimit=stops?1024:360;
+  const edgeLimit=stops?addressEdgeLimit:360;
   while(next&&edges.length<edgeLimit&&(length<goal||stops&&!arrival)){
+    if(budget)budget.remaining--;
     const prev=edges.at(-1);
     if(prev)next.via=prev.road.id===next.road.id?prev.via:[...(prev.via||[]),prev.road.id].slice(-4);
     edges.push(next);

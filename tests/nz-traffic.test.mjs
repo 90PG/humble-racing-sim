@@ -253,6 +253,20 @@ function addressFixture(t,indices=t.samples.map((_,i)=>i)){
     while(budget-->0&&at<indices.length)add(t.samples[indices[at++]].p);
   }};
 }
+test('busy traffic shares planning work across ticks without shortening long trips',()=>{
+  const t=network(),indices=[];
+  for(let i=0;i<8;i++){
+    const start=t.road(i+1,line(i*100,0,0,10,901),{oneway:true});
+    indices.push(...Array(12).fill(start),start+900);
+  }
+  const flow=createTraffic({track:t,lanePath,random:()=>.99999,ready:()=>false,...addressFixture(t,indices)});
+  const player={position:{x:-500,y:0,z:0},yaw:0,speed:0};
+  flow.tick(.05,0,player,'busy');
+  assert.equal(flow.population.length,2);
+  flow.tick(.05,.05,player,'busy');
+  assert.equal(flow.population.length,4);
+  assert.ok(flow.population.every(c=>c.trip.length===9000));
+});
 test('the same origin can produce both local and long address trips',()=>{
   const t=network();
   t.road(1,line(0,0,0,10,550),{oneway:true});
