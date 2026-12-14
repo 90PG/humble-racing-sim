@@ -9,7 +9,7 @@ const code=[
   ...['nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
   process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
-  world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),'const settings={traffic:0};',
+  world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-homer'),read('data/nz-scenic-dem'),'const settings={traffic:0};',
   nation.slice(0,nation.indexOf('  return N;')),
   'return Object.assign(N,{mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:[],aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
@@ -335,6 +335,42 @@ async function checkNationalStructures(){
 }
 
 async function main(){
+  if(process.argv.includes('--homer')){
+    N.resident=['southland'];
+    N.packs.set('southland',load('southland'));
+    N.refreshLayers();
+    const {track:t}=await N.buildTrack(N.mergedMap(false,-381505,374154));
+    const bore=t.roads.find(r=>r.id===24765236);
+    assert.equal(bore.boreEnds.length,2);
+    const east=t.samples[bore._start],west=t.samples[bore._end];
+    assert(Math.abs(east.p.y-921.83)<.1&&Math.abs(west.p.y-804.42)<.1);
+    for(let k=bore._start+1;k<=bore._end;k++){
+      const a=t.samples[k-1],b=t.samples[k];
+      const grade=(a.p.y-b.p.y)/(b.length-a.length);
+      assert(grade>.094&&grade<.097,'Homer grade '+grade);
+      assert(b.level<=.01,'tunnel cover wrapped at '+k);
+    }
+    const hit=N.near(t,-381505,374154);
+    assert.equal(t.roads[hit.sample.road].id,1021888401);
+    assert(Math.abs(hit.p.y-803.03)<.2&&Math.abs(hit.p.y-N.terrain(hit.p.x,hit.p.z))<.2);
+    let stations=0,maxGrade=0;
+    for(const road of t.roads){
+      if(road.label!=='Milford Sound Highway'||!road.fixedProfile)continue;
+      for(let k=road._start;k<=road._end;k++){
+        const s=t.samples[k];
+        for(const j of t.junctionBySample.get(k)||[])
+          assert(Math.abs(t.samples[j].p.y-s.p.y)<.05,'road join '+road.id);
+        if(k===road._start)continue;
+        const prev=t.samples[k-1];
+        const grade=Math.abs(s.p.y-prev.p.y)/(s.length-prev.length);
+        maxGrade=Math.max(maxGrade,grade);stations++;
+        assert(grade<.16,'approach grade '+road.id+' '+grade);
+      }
+    }
+    assert(stations>400);
+    console.log({east:east.p.y,west:west.p.y,road:hit.p.y,stations,maxGrade});
+    return;
+  }
   if(process.argv.includes('--tekapo')){
     N.resident=['canterbury'];
     N.packs.set('canterbury',load('canterbury'));

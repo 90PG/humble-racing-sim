@@ -150,7 +150,8 @@ function cityBridgeProfile(positions,levels,road){
 // describes a road cut or embankment. Only mapped structures have another level.
 function cityRoadLevel(road,y,ground){
   if(road.datum&&road.structure===0)return 0;
-  return Math.round((y-ground)*100);
+  // Stored as int16 centimetres. Deep alpine cover must stay negative.
+  return Math.min(32767,Math.max(-32768,Math.round((y-ground)*100)));
 }
 
 // The pack encodes building passages and bored roads with the same sign.

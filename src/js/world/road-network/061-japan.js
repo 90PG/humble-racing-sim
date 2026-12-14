@@ -41,9 +41,9 @@ function nationUtmToGeo(easting,northing,zone,south=true){
     +(d-(1+2*t1+c1)*d**3/6+(5-2*c1+28*t1-3*c1*c1+8*ep2+24*t1*t1)*d**5/120)/cp;
   return[lon*180/Math.PI,lat*180/Math.PI];
 }
-function nationGeoToUtm(lon,lat,zone,south=true){
+function nationGeoToUtm(lon,lat,zone,south=true,meridian=zone*6-183){
   const a=6378137,f=1/298.257223563,e2=f*(2-f),ep2=e2/(1-e2),k0=.9996;
-  const p=lat*Math.PI/180,l=(lon-(zone*6-183))*Math.PI/180,sp=Math.sin(p),cp=Math.cos(p),tp=Math.tan(p);
+  const p=lat*Math.PI/180,l=(lon-meridian)*Math.PI/180,sp=Math.sin(p),cp=Math.cos(p),tp=Math.tan(p);
   const n=a/Math.sqrt(1-e2*sp*sp),t=tp*tp,c=ep2*cp*cp,A=cp*l;
   const m=a*((1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)*p
     -(3*e2/8+3*e2*e2/32+45*e2*e2*e2/1024)*Math.sin(2*p)
@@ -857,27 +857,35 @@ function makeNationWorld(cfg){
 
   // 先解析覆盖范围最广的底图，再由粗到细混合。格缘只向下一层退让，
   // 避免在两个相邻区域的重叠区因下载顺序不同而切换高程。
-  function nationTerrainBase(x,z){
+  function nationTerrainBase(x,z,detail){
     let height=NaN;
     for(const layer of N._coarse||[]){
       height=layer(x,z);
       if(Number.isFinite(height))break;
     }
+    let applied=false;
+    function applyDetail(){
+      if(!Number.isFinite(height))height=0;
+      const pilot=detail.corridor?.(x,z);
+      if(pilot)height=lerp(height,pilot.h,smooth(clamp(pilot.edge/120,0,1)));
+      if(detail.dem)height=detail.dem.sample(x,z,height);
+      applied=true;
+    }
     for(const fn of N._fine||[]){
+      // The pilot tiles also contain upsampled coarse cells. Neither they
+      // nor the 8 m layer may displace finer local or absolute surveys.
+      if(detail&&!applied&&fn.step<=12)applyDetail();
       const h=fn(x,z);
       if(!Number.isFinite(h))continue;
       const t=clamp(fn.edgeDist(x,z)/(fn.blend||JAPAN_TERRAIN_BLEND),0,1);
       height=Number.isFinite(height)?lerp(height,h,smooth(t)):h;
     }
+    if(detail&&!applied)applyDetail();
     return Number.isFinite(height)?height:0;
   }
   const survey=N.key==='nz'&&typeof NZ_PORTAL_SURVEY!=='undefined'?RallyRuntime.portalSurvey(NZ_PORTAL_SURVEY):null;
-  N.terrain=(x,z)=>{
-    let height=nationTerrainBase(x,z);
-    if(N.key==='nz'&&window.CORRIDOR_sample){
-      const sample=window.CORRIDOR_sample(x,z);
-      if(sample&&Number.isFinite(sample.h))height=lerp(height,sample.h,smooth(clamp(sample.edge/120,0,1)));
-    }
+  N.terrain=(x,z,detail=N.detail)=>{
+    let height=nationTerrainBase(x,z,detail);
     if(survey)height=survey.terrain(x,z,height);
     for(const overlay of N.cityOverlays){
       if(!overlay.data||!N.resident.includes(overlay.config.region))continue;
@@ -1036,7 +1044,7 @@ function makeNationWorld(cfg){
   function clipRoadOutsideOverlays(row,overlays){return clipRoadByOverlay(row,overlays,false)}
   // 两套包的路口编号各自生成。接缝只接同一条 OSM 道路的边界端点，
   // 避免把并行车道、匝道或不同高度的道路误连。
-  function stitchOverlayRoads(roads,overlayRows,overlays,outsideWays,seams,datumRows){
+  function stitchOverlayRoads(roads,overlayRows,overlays,outsideWays,seams,datumRows,terrain){
     if(!overlayRows.size)return;
     const outsideByWay=new Map();
     const nearBoundary=(points,i,layers,tolerance)=>layers.some(
@@ -1091,7 +1099,7 @@ function makeNationWorld(cfg){
         // Convert the outside fragment once. An inside way can cross the
         // boundary repeatedly, and must stay in the same datum at both ends.
         if(datumRows.has(row)&&!datumRows.has(end.row)){
-          for(let j=0;j<other.length;j+=4)other[j+2]+=N.terrain(other[j],other[j+1]);
+          for(let j=0;j<other.length;j+=4)other[j+2]+=terrain(other[j],other[j+1]);
           datumRows.add(end.row);
         }
         end.used=true;
@@ -1131,7 +1139,7 @@ function makeNationWorld(cfg){
     for(const row of roads)if(!consumed.has(row))roads[count++]=row;
     roads.length=count;
   }
-  function mergedMap(full,cx,cz){
+  function mergedMap(full,cx,cz,terrain=N.terrain){
     const trunk=N.trunk,packs=N.resident.map(id=>N.packs.get(id)).filter(Boolean);
     const overlays=N.activeCityOverlays();
     const datumRows=new Set();
@@ -1251,7 +1259,7 @@ function makeNationWorld(cfg){
       for(const b of packBuildings(p))if((!keepBld||keepBld(b))&&!overlays.some(o=>o.data.mask.contains(b[0],b[1])))blds.push(b);
     });
     const seams=new Set();
-    stitchOverlayRoads(roads,overlayRows,overlays,outsideWays,seams,datumRows);
+    stitchOverlayRoads(roads,overlayRows,overlays,outsideWays,seams,datumRows,terrain);
     // Reuse the current map's junction key, including after trunk remapping.
     if(N.key==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined')for(const site of NZ_SCENIC_ACCESS){
       const [x,z]=site.lanes[0][0];
@@ -1268,7 +1276,7 @@ function makeNationWorld(cfg){
             if(!joins.has(point))joins.set(point,site.id+joins.size);
             key=joins.get(point);
           }
-          flat.push(px,pz,y??N.terrain(px,pz),key);
+          flat.push(px,pz,y??terrain(px,pz),key);
         }
         const row=[site.id+index,label,6,0,6,0,2,flat];
         roads.push(row);
@@ -1298,6 +1306,10 @@ function makeNationWorld(cfg){
     const stepByWay=new Map();
     for(const overlay of overlays)for(const [id,step] of overlay.stepByWay||[])stepByWay.set(id,step);
     const measuredRoadProfiles=Object.assign({},trunk.measuredRoadProfiles,...packs.map(p=>p.measuredRoadProfiles));
+    if(N.key==='nz'&&typeof NZ_HOMER!=='undefined'){
+      Object.assign(measuredRoadProfiles,NZ_HOMER.profiles);
+      for(const row of roads)if(row[3]===0&&NZ_HOMER.profiles[row[0]])datumRows.add(row);
+    }
     for(const pack of packs){
       if(!pack.survey)continue;
       const profiles=pack.survey.profiles;
@@ -1452,7 +1464,8 @@ function makeNationWorld(cfg){
       }
     }
   }
-  async function buildTrack(map){
+  async function buildTrack(map,detail=N.detail){
+    const terrain=(x,z)=>N.terrain(x,z,detail);
     const roads=[],junctions=new Map();
     let width=0,length=0,size=0,t0=performance.now();
     // Twin bores at the Rinkai Tunnel share a narrow central divider.
@@ -1481,6 +1494,8 @@ function makeNationWorld(cfg){
       if(N.key==='japan'&&rinkaiBore(id)&&Math.max(points[k-2],points[k+2])>-CITY_TUNNEL_COVER)return 2.5;
       if(clearanceByWay[id]||osakaDeckApproaches[id])return 4;
       if(map.measuredRoadProfiles?.[id])return 6;
+      const dem=detail?.dem;
+      if(dem?.keys.length&&Math.abs(points[k]-dem.x)<2350&&Math.abs(points[k+1]-dem.z)<2350)return 8;
       const dense=map.stepByWay?.get(id),inside=dense!=null&&map.overlayMasks?.some(mask=>mask.contains((points[k-4]+points[k])*.5,(points[k-3]+points[k+1])*.5));
       if(inside)return structure!==0||points[k-1]||points[k+3]?Math.min(6,dense):dense;
       return rank<=2?JAPAN_TRUNK_STEP:19;
@@ -1491,6 +1506,8 @@ function makeNationWorld(cfg){
         _ri:roads.length,_start:size,_end:0,anchors:[],scn:{},elev:structure>0,ring:0};
       if(map.datumRows?.has(row))rd.datum=rd.fixedProfile=true;
       if(N.key==='nz')applyNzRoadTags(rd);
+      if(rd.mappedTunnel&&typeof NZ_HOMER!=='undefined'&&NZ_HOMER.inclines[id])
+        rd.incline=NZ_HOMER.inclines[id];
       if(N.key==='nz'&&rd.structure===0&&!rd.roundabout&&!rd.passage){
         const bundled=typeof NZ_ROAD_WIDTHS!=='undefined'&&NZ_ROAD_WIDTHS[id];
         const measured=map.widths?.get(id);
@@ -1527,7 +1544,7 @@ function makeNationWorld(cfg){
       // 引道、分支和相邻桥段统一在 fitBridgeApproaches 中处理。
       if(!rd.datum&&rd.structure===1&&rd.rank>=1){
         let gMax=-1e9;
-        for(let k=0;k<points.length;k+=4)gMax=Math.max(gMax,N.terrain(points[k],points[k+1]));
+        for(let k=0;k<points.length;k+=4)gMax=Math.max(gMax,terrain(points[k],points[k+1]));
         rd.gRef=gMax;
       }
       // Airborne lidar sees the Namboku viaduct over these two approaches.
@@ -1549,7 +1566,7 @@ function makeNationWorld(cfg){
       }
       function append(x,y,z,d,key){
         const base=i*4;
-        const ground=N.terrain(x,z);
+        const ground=terrain(x,z);
         // Supplementary profiles blend from the pack's relative heights.
         // City overlays already carry absolute heights in the road vertices.
         let elevation=rd.datum&&!measured?y:rd.passage?ground:ground+y;
@@ -1616,7 +1633,7 @@ function makeNationWorld(cfg){
         if(rd.id!==96782530&&rd.id!==96782544)continue;
         rd.coveredUnderpass=true;
         for(let k=rd._start;k<=rd._end;k++){
-          const base=k*4,ground=N.terrain(positions[base],positions[base+2]);
+          const base=k*4,ground=terrain(positions[base],positions[base+2]);
           positions[base+1]=ground-5.5+lift;
           levels[k]=-550;
         }
@@ -1649,7 +1666,7 @@ function makeNationWorld(cfg){
       const fromStart=positions[rd._start*4]<positions[rd._end*4];
       if(profile||west)rd.openApproach=true;
       for(let k=rd._start;k<=rd._end;k++){
-        const j=k*4,x=positions[j],z=positions[j+2],ground=N.terrain(x,z);
+        const j=k*4,x=positions[j],z=positions[j+2],ground=terrain(x,z);
         let y=positions[j+1]-lift;
         if(rd.linedBore){
           const eastWeight=1-smooth(Math.hypot(x-207882,z-98458)/180);
@@ -1696,15 +1713,34 @@ function makeNationWorld(cfg){
       nearest:cityNearest,surface:roamSampleSurface,roamJunctions:[],junctionBySample,
       roads,positions,roadOf,spatial,curveMargin:N.key==='nz'?RallyRuntime.ROAD_CURVE_MARGIN:0};
     tr.startIndex=0;
-    return {map,track:tr};
+    return {map,track:tr,detail};
   }
 
+  // A late terrain window can move an alpine road by many metres. Match
+  // the same way at the same horizontal position, even under an overpass.
+  function roadAnchor(way){
+    const {x,z}=game.car.position;
+    let best=null;
+    for(const i of citySamplesNear(x,z,40,[])){
+      const rd=ROAM_ROADS[game.track.roadOf[i]];
+      if(rd.id!==way)continue;
+      roadFoot(i,x,z);
+      if(footD>(footWidth+2)||best&&footD>=best.distance)continue;
+      best={way,index:i,distance:footD,y:footY};
+    }
+    return best;
+  }
   // 提交：track/ROAM_ROADS/cityApi 换到新图；nav 按 poi 对象重锚（对象找新索引再 reroute）
   function commit(built,st,activate=true){
     N.currentBuilt=built;
     N.track=built.track;
     // 预载其他地区时保留当前路线，直到 loadStage 确认切换。
     if(!activate||game.stageDef?.nation!==N.key)return;
+    const changing=N.key==='nz'&&!st&&!transfer&&game.car&&game.track?.nation==='nz'&&N.detail!==built.detail;
+    const oldWay=changing&&ROAM_ROADS[game.track.roadOf[game.car.trackIndex]]?.id;
+    const before=changing&&roadAnchor(oldWay);
+    const oldHeight=changing&&(before?.y??N.terrain(game.car.position.x,game.car.position.z));
+    N.detail=built.detail;
     const prevPoi=nav.active?N.world.pois[nav.poi]:null;
     N.api.map=built.map;
     N.api.landmarks=built.map.pois.map(([n,x,z,rx,rz,h,,kind])=>({n,x,z,rx,rz,h,kind}));
@@ -1763,9 +1799,18 @@ function makeNationWorld(cfg){
         }
       }
     }else if(game.car){
-      const near=cityNearest(game.car.position.x,game.car.position.z);
+      const after=before&&roadAnchor(oldWay);
+      const near=after||cityNearest(game.car.position.x,game.car.position.z);
       si=near.index;
       if(si>=0){game.car.trackIndex=si;game.car.distance=near.distance}
+      if(changing&&(!before||after)){
+        const dy=(after?.y??N.terrain(game.car.position.x,game.car.position.z))-oldHeight;
+        if(Number.isFinite(dy)&&Math.abs(dy)>.01){
+          game.car.position.y+=dy;
+          if(game.car.rb)game.car.rb.p[1]+=dy;
+          game.camera.position.y+=dy;
+        }
+      }
     }
     // Reproducible QA starts. These query flags keep regression routes in source
     // so rebuilding the local preview cannot silently move the test elsewhere.
@@ -1968,13 +2013,15 @@ function makeNationWorld(cfg){
       N.building=(async()=>{
         const full=!!(nav.active||N.forceFull);
         const c=N.buildCenter||[0,0];
-        let map=mergedMap(full,c[0],c[1]);
+        const detail=N.nextDetail;
+        const terrain=(x,z)=>N.terrain(x,z,detail);
+        let map=mergedMap(full,c[0],c[1],terrain);
         if(!full&&!map.roads.length){ // 窗口内无路（出生点/索引坐标异常）→ 全量驻留兜底，至少把驻留包都建出来
           decodeAll();
-          map=mergedMap(true,c[0],c[1]);
+          map=mergedMap(true,c[0],c[1],terrain);
         }
         if(N.survey)map.widths=await N.survey.widths(...c);
-        const built=await buildTrack(map);
+        const built=await buildTrack(map,detail);
         if(!current()||sig!==N.resident.join()+'#'+N.windowSeq)return;
         if(accept&&!accept(built.track))throw new Error('目标附近没有可用道路');
         N.version++;
@@ -2061,6 +2108,30 @@ function makeNationWorld(cfg){
   // 其余 desired 包后台补齐——「点开哪个区就先下哪个区」；邻区包到齐后 force 重建一次并入。
   // opts.onProgress：boot 进度串回调；行车中的补包走 toast。
   let requestId=0,transfer=null;
+  // NZTM2000 uses the Transverse Mercator scale of UTM, with its own
+  // central meridian (173 E) and false easting (1,600,000 m).
+  function projectNz(x,z){
+    const [lon,lat]=nationAeqdToGeo(x,-z,cfg.aeqd);
+    const [e,n]=nationGeoToUtm(lon,lat,0,true,173);
+    return [e+1100000,n];
+  }
+  function startDem(x,z){
+    if(N.key!=='nz'||!window.NZ_DEM8||typeof nzRoadTerrain==='undefined')return;
+    if(N.demJob&&Math.hypot(x-N.demJob.x,z-N.demJob.z)<1000)return N.demJob;
+    if(N.demLoader&&!N.demLoader.moved(N.nextDetail?.dem,x,z))return;
+    if(N.demRetry>Date.now())return;
+    const job=N.demJob={x,z};
+    N.demPromise??=nzRoadTerrain(window.NZ_DEM8,projectNz);
+    job.ready=N.demPromise.then(loader=>{
+      N.demLoader=loader;
+      return loader.prepare(x,z);
+    }).then(surface=>{job.surface=surface}).catch(e=>{
+      if(N.demJob!==job)return;
+      console.warn('NZ 高程暂不可用',e);
+      N.demPromise=null;N.demJob=null;N.demRetry=Date.now()+60000;
+    });
+    return job;
+  }
   N.refresh=async function(x,z,st,force,opts){
     if(!N.trunk)return;
     // 显式地图请求优先于行驶预取。下载可以完成，旧任务不能再接管当前地图。
@@ -2068,6 +2139,7 @@ function makeNationWorld(cfg){
     else if(transfer?.current())return;
     const id=requestId,current=()=>id===requestId&&(!opts?.current||opts.current());
     const onProgress=opts&&opts.onProgress;
+    const demJob=startDem(x,z);
     if(N.key==='nz'&&N.survey===undefined){
       N.survey=RallyRuntime.nzSurveyWindow(window.CITY_WEB_PACKS,
         async name=>JSON.parse(await readNationGzip(URL(name.slice(3)),'text')),TILE);
@@ -2102,7 +2174,7 @@ function makeNationWorld(cfg){
     const ids=desired(x,z,opts?.entryRegion);
     const same=ids.join()===N.resident.join();
     const far=!N.buildCenter||Math.hypot(x-N.buildCenter[0],z-N.buildCenter[1])>JAPAN_REBUILD_DIST;
-    if(!force&&same&&!far&&!ovFresh)return;
+    if(!force&&same&&!far&&!ovFresh&&!demJob?.surface&&!opts?.corridor)return;
     if(!same){
       let nearIds=ids;
       const rest=[];
@@ -2137,9 +2209,19 @@ function makeNationWorld(cfg){
         if(pref&&prefDistance(pref,x,z)>JAPAN_DROP){N.packs.delete(id);N.skins.delete(id)}
       }
     }
+    // A slow remote sheet must not block entry. The normal tick publishes
+    // late arrivals together with a newly built road profile.
+    if(demJob&&!demJob.surface&&(opts?.entryRegion||opts?.current)){
+      await Promise.race([demJob.ready,new Promise(done=>setTimeout(done,3500))]);
+      if(!current())return;
+    }
+    const dem=demJob&&N.demJob===demJob&&demJob.surface;
+    if(dem)N.demJob=null;
+    const changed=!!(dem||opts?.corridor);
+    if(changed)N.nextDetail={dem:dem||N.nextDetail?.dem,corridor:opts?.corridor||N.nextDetail?.corridor};
     // 同驻留包 + 同中心 + 签名已是最新：窗已就位（重复进场/传回同点），不再全量重建——
     // force 只保证「落地时窗是目标窗」；40 万样点全量 buildTrack 重来一遍纯属浪费
-    if(same&&!far&&!ovFresh&&N.builtGoal===N.navGoal&&N.builtSig===N.resident.join()+'#'+N.windowSeq)return;
+    if(!changed&&same&&!far&&!ovFresh&&N.builtGoal===N.navGoal&&N.builtSig===N.resident.join()+'#'+N.windowSeq)return;
     // 只有 navEnsure 远窗（forceFull）才全量解码；普通导航与漫游同走 20km 窗口解码+驱逐。
     // 此前导航态也 decodeAll：整个驻留県全部解码驻堆（大阪 293 万栋≈1.2GB+），evictFar 永不
     // 执行——夜跑实测堆 20 分钟 1.4→4GB，GC 疯跑把 M5 Pro 拖到 17fps；渲染侧其实只有 65 万三角形
@@ -2162,11 +2244,13 @@ function makeNationWorld(cfg){
       N.loadingSurvey=N.survey.load(x,z,()=>requestId===id)
         .catch(e=>console.warn('住宅图块换驻失败',e)).finally(()=>{N.loadingSurvey=null});
     }
-    // 走廊瓦片流式（064-corridor，仅 NZ HD）：预取/驱逐；一批新瓦片到齐 → 强制重建，
-    // 让路面 y 与地形网格按 12m 层重新采样（二者都在窗口重建时读 N.terrain）
-    if(N.key==='nz'&&window.CORRIDOR_tick&&window.CORRIDOR_tick(x,z)){
-      N.refresh(x,z,null,true).catch(e=>console.warn('走廊瓦片重建失败',e));
-      return;
+    if(N.key==='nz'&&!transfer){
+      const ready=startDem(x,z)?.surface;
+      const corridor=window.CORRIDOR_tick?.(x,z)&&window.CORRIDOR_snapshot();
+      if(ready||corridor){
+        N.refresh(x,z,null,true,{corridor}).catch(e=>console.warn('高程窗口重建失败',e));
+        return;
+      }
     }
     if(nav.active){
       N.wasNav=true;
@@ -2293,8 +2377,8 @@ function makeNationWorld(cfg){
       if(N.key==='japan'&&N.packs.get('tokyo')?.terrainSource==='GSI dem z12'&&N.resident.includes('tokyo'))
         return ['東京 · 出典 国土地理院 地理院タイル DEM · 全国 Copernicus GLO-90','https://maps.gsi.go.jp/development/ichiran.html'];
       if(N.key==='nz'&&(N.activeCityOverlays().length||N.resident.some(id=>N.packs.get(id)?.survey||
-        (typeof NZ_SCENIC_DEM!=='undefined'&&NZ_SCENIC_DEM[id]))||window.CORRIDOR_sample))
-        return ['地形与桥面 · LINZ LiDAR DEM / DSM CC-BY 4.0 · Copernicus GLO-90','https://www.linz.govt.nz/data/linz-data-service'];
+        (typeof NZ_SCENIC_DEM!=='undefined'&&NZ_SCENIC_DEM[id]))||N.detail||window.NZ_DEM8))
+        return ['地形与桥面 · Toitū Te Whenua LINZ LiDAR / Contour DEM CC BY 4.0 · Copernicus GLO-90','https://www.linz.govt.nz/data/linz-data-service'];
       return ['地形 · Copernicus GLO-90 · © DLR/AirbusDS provided under Copernicus','https://spacedata.copernicus.eu/'];
     },
     prepare(){return ensureCore()},

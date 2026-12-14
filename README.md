@@ -66,6 +66,27 @@ npm run build
 
 [NZ Map Builder 使用说明](tools/nz-map-builder.md)包含独立 Mac 工具、按坐标测量、缓存清理、分区续建和地图包校验。它从 OSM、LINZ 航拍与 LiDAR 离线提取道路和建筑信息，游戏只需要生成的地图包。准备好本地包后可试驾 [Lower Hutt](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.210789,174.911159)、[Wellington 山坡](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.298619,174.784293)、[Auckland 郊区](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.882192,174.753035) 和 [Christchurch](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.528509,172.6599)。
 
+### 新西兰沿路高程与远景
+
+全国卫星版按车辆位置获取 [Toitū Te Whenua LINZ](https://www.linz.govt.nz/data/linz-data-service) 的 NZ DEM 1m 八米概览，缺测像素用 NZ Contour DEM 8m 补充。原始高程依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可重投影、插值并量化。各等级公路和支路共用索引，首次读取后缓存在浏览器。网络不可用时保留本地测绘和区域底图。远景根据周边建筑、道路密度、地形遮挡与画质调整，雨雾仍限制能见度。
+
+Homer Tunnel 两端与西侧弯道单独随包提供。地表从 LINZ CB08 的 1 米栅格重采样至 2.5 米，路面纵断面根据裸露路段拟合。洞内坡度根据两端外推标高估算。可复测 [Homer 西口](http://127.0.0.1:8147/?stage=nz-southland&drive=manual&autostart=1&at=-44.763317,167.973160) 与 [Mount Cook Road](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.970033,170.130112)。
+
+在已有区域包的工作区运行以下检查。索引审计按 8 米间距核对道路中心线对应的图块，单个图块仍可能部分缺测。
+
+```sh
+node tools/nz-dem-index.mjs --audit
+node harness/wellington-seams.js --homer
+node harness/wellington-seams.js --national
+```
+
+区域路网更换后运行 `node tools/nz-dem-index.mjs` 更新索引。LINZ 源版本变更时加 `--refresh` 重新获取图头，再运行 `node tools/nz-homer.mjs --build` 更新局部测绘。预缓存使用 NZTM2000 东坐标、北坐标和半径，单位为米。以下命令将两处样本放入不随 Git 分发的 `maps/nz-dem8/` 并生成预览。也可用 `--all` 缓存整个索引，需要额外下载数 GB 数据。
+
+```sh
+node tools/nz-dem-bake.mjs 1202176,5031037,5300 1369790,5127451,4500
+npm run build
+```
+
 ## 在东京复查一处道路
 
 使用 Node.js 22.13 或更新版。已有本地日本地图包时，在项目根目录运行以下命令。地图包位于 `maps/`，不随 Git 分发。数据来源与生成流程见[日本地图说明](tools/japan-map.md)。

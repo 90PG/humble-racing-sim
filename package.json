@@ -13,6 +13,9 @@
   "devDependencies": {
     "clipper-lib": "6.4.2",
     "esbuild": "0.28.2",
-    "lucide": "1.91.0"
+    "geotiff": "3.0.5",
+    "lerc": "3.0.0",
+    "lucide": "1.91.0",
+    "proj4": "2.23.0"
   }
 }

@@ -24,12 +24,32 @@ function buildStreamBackdrop(){
   const S=stream,st=game.stageDef,M=st.mtn;
   if(game.track.cityMap){
     const size=CITY_BACKDROP_TILES*TILE;
-    const geo=new T.PlaneGeometry(size,size,CITY_BACKDROP_TILES,CITY_BACKDROP_TILES);
-    geo.rotateX(-Math.PI/2);
+    let geo;
+    if(game.track.nation==='nz'){
+      const grid=S.terrainGrid=RallyRuntime.nzBackdropGrid(TILE,settings.quality==='low');
+      geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.BufferAttribute(grid.positions,3));
+      geo.setIndex(new T.BufferAttribute(grid.indices.slice(),1));
+    }else{
+      geo=new T.PlaneGeometry(size,size,CITY_BACKDROP_TILES,CITY_BACKDROP_TILES);
+      geo.rotateX(-Math.PI/2);
+    }
     const flat=new T.MeshStandardMaterial({color:0x858e79,roughness:1});
     if(window.IMAGERY&&window.IMAGERY.ok){window.IMAGERY.backdropInit();const fm=window.IMAGERY.farMat();if(fm){flat.dispose();S.farMat=fm}else S.farMat=flat}
     else S.farMat=flat;
-    S.far=new T.Mesh(geo,S.farMat);
+    const horizon=S.terrainGrid&&window.IMAGERY?.ok&&window.IMAGERY.horizonMat?.();
+    if(horizon){
+      const mid=S.terrainGrid.middle;
+      geo.addGroup(0,mid,0);geo.addGroup(mid,geo.index.count-mid,1);
+    }
+    S.far=new T.Mesh(geo,horizon?[S.farMat,horizon]:S.farMat);
+    if(S.terrainGrid){
+      const mat=S.farMat.clone();
+      mat.side=T.DoubleSide;
+      S.margin=new T.Mesh(new T.BufferGeometry(),mat);
+      S.margin.frustumCulled=false;
+      S.root.add(S.margin);
+    }
     S.farBaseIndex=geo.index.array.slice();
     geo.index.setUsage(T.DynamicDrawUsage);
     const start=game.track.samples[game.track.startIndex].p;
@@ -71,6 +91,7 @@ function anchorFlock(f,cx,cz,ci){
 }
 function updateStreamProps(dt,t,cx,cz){
   if(game.track.cityMap)refreshCityBackdrop(stream,cx,cz);
+  if(stream.terrainGrid)updateNzRange(stream,dt);
   const S=stream,ci=Math.max(0,game.car.trackIndex|0);
   for(const c of S.chunks.values()){const a=c.ctx.anim.spectators;if(!a)continue;bobPeople(a.P,a.items,p=>{const d2=(p.x-cx)**2+(p.z-cz)**2;return d2<6400?Math.abs(Math.sin(t*7.5+p.ph))*.16*(1-d2/6400):0})}
   for(const layer of S.clouds)moveClouds(layer,dt,cx,cz);
@@ -96,21 +117,53 @@ function envFromSky(){
   const pmrem=new T.PMREMGenerator(game.renderer);envRT=pmrem.fromScene(tmp,.06,.1,700);game.scene.environment=envRT.texture;pmrem.dispose();
 }
 
+function nzSceneRange(cx,cz){
+  let buildings=0,metres=0,open=0;
+  const {blocks,positions,roadOf}=game.track;
+  for(let i=-5;i<5;i++)for(let j=-5;j<5;j++)
+    buildings+=blocks?.get(tileKey(cx/TILE+i,cz/TILE+j))?.length||0;
+  for(const i of citySamplesNear(cx,cz,800,[])){
+    const k=i*4;
+    if(i&&roadOf[i-1]===roadOf[i]&&(positions[k]-cx)**2+(positions[k+2]-cz)**2<640000)
+      metres+=positions[k+3]-positions[k-1];
+  }
+  const h=cityApi.terrain(cx,cz);
+  for(let a=0;a<8;a++){
+    const dx=Math.cos(a*Math.PI/4),dz=Math.sin(a*Math.PI/4);
+    if(cityApi.terrain(cx+900*dx,cz+900*dz)<h+160&&cityApi.terrain(cx+2000*dx,cz+2000*dz)<h+350)open++;
+  }
+  return RallyRuntime.nzViewRange(buildings,metres,open,settings.quality);
+}
+function updateNzRange(S,dt){
+  S.range=lerp(S.range,S.rangeTarget,1-Math.exp(-dt*.65));
+  const far=Math.ceil((S.range+750)/250)*250;
+  if(game.camera.far!==far){game.camera.far=far;game.camera.updateProjectionMatrix()}
+  const ring=S.terrainGrid.rings.find(r=>r.radius>=far+500);
+  S.far.geometry.setDrawRange(0,ring?.count||S.farBaseIndex.length);
+}
+
 function refreshCityBackdrop(S,x,z){
   const mesh=S.far;
   if(S.farReady&&Math.hypot(mesh.position.x-x,mesh.position.z-z)<460)return;
+  const reset=!S.farReady||Math.hypot(mesh.position.x-x,mesh.position.z-z)>2000;
   S.farReady=true;
   mesh.position.set(Math.round(x/TILE)*TILE,0,Math.round(z/TILE)*TILE);
+  if(S.terrainGrid){
+    S.rangeTarget=nzSceneRange(mesh.position.x,mesh.position.z);
+    if(reset)S.range=S.rangeTarget;
+    updateNzRange(S,0);
+  }
   const geometry=mesh.geometry,positions=geometry.attributes.position;
   const imagery=window.IMAGERY&&window.IMAGERY.ok&&window.IMAGERY.farReady();
   let uv=null;
   if(imagery){ // 世界对齐 uv=(wx,wy)：远景照片随挪窗平移采样（063）
-    uv=new Float32Array(positions.count*2);
-    if(!geometry.attributes.uv)geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+    if(!geometry.attributes.uv)geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(positions.count*2),2));
+    uv=geometry.attributes.uv.array;
   }
   for(let i=0;i<positions.count;i++){
     const px=positions.getX(i),pz=positions.getZ(i),d=Math.hypot(px,pz);
-    positions.setY(i,cityApi.terrain(px+mesh.position.x,pz+mesh.position.z)-lerp(26,7,smooth((d-680)/1600)));
+    const drop=S.terrainGrid?0:lerp(26,7,smooth((d-680)/1600));
+    positions.setY(i,cityApi.terrain(px+mesh.position.x,pz+mesh.position.z)-drop);
     if(imagery){const [wx,wy]=imageryMerc(px+mesh.position.x,pz+mesh.position.z);uv[i*2]=wx;uv[i*2+1]=wy}
   }
   positions.needsUpdate=true;
@@ -131,6 +184,19 @@ function syncCityBackdropCoverage(S){
   S.farCoverageDirty=false;
   syncCitySkyline(S);
   const mesh=S.far,index=mesh.geometry.index,indices=index.array;
+  if(S.terrainGrid){
+    const {cells,div,centralCount}=S.terrainGrid;
+    indices.set(S.farBaseIndex.subarray(0,centralCount));
+    const cx=mesh.position.x/TILE,cz=mesh.position.z/TILE;
+    for(const t of S.tiles.values()){
+      if(!t.h||Math.abs(t.iz-cz)>8)continue;
+      const start=cells.get((t.ix-cx)*100+t.iz-cz);
+      if(start!==undefined)indices.fill(indices[start],start,start+div*div*6);
+    }
+    index.needsUpdate=true;
+    fitNzBackdropEdges(S,cx,cz);
+    return;
+  }
   indices.set(S.farBaseIndex);
   const div=CITY_BACKDROP_TILES,x0=mesh.position.x/TILE-div/2,z0=mesh.position.z/TILE-div/2;
   for(const tile of S.tiles.values()){
@@ -141,6 +207,52 @@ function syncCityBackdropCoverage(S){
     indices.fill(indices[start],start,start+6);
   }
   index.needsUpdate=true;
+}
+
+// Join the actual road-cut edge to the current neighbour. This also covers
+// the interval between the first near tile and its still-queued neighbours.
+function fitNzBackdropEdges(S,cx,cz){
+  const grid=S.terrainGrid,far=S.far,mesh=S.margin;
+  const field=far.geometry.attributes.position;
+  const pos=[],uv=[],indices=[],photo=!!mesh.material.map;
+  const edgeIndex=(d,dx,dz,i)=>dx?i*(d+1)+(dx<0?0:d):(dz<0?0:d*(d+1))+i;
+  for(const t of S.tiles.values()){
+    if(!t.h||Math.abs(t.ix-cx)>8||Math.abs(t.iz-cz)>8)continue;
+    for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+      const other=S.tiles.get(tileKey(t.ix+dx,t.iz+dz));
+      if(other?.h&&other.div>=t.div)continue;
+      const x=(t.ix-cx+(dx>0?1:0))*TILE,z=(t.iz-cz+(dz>0?1:0))*TILE;
+      const div=other?.h?other.div:grid.div;
+      const heights=[];
+      for(let i=0;i<=div;i++){
+        const off=i*TILE/div;
+        if(other?.h)heights.push(other.h[edgeIndex(div,-dx,-dz,i)]);
+        else{
+          const id=grid.ids.get((x+(dx?0:off))*100000+z+(dz?0:off));
+          if(id===undefined)break;
+          heights.push(field.getY(id));
+        }
+      }
+      if(heights.length!==div+1)continue;
+      const start=pos.length/3;
+      for(let i=0;i<=t.div;i++){
+        const off=i*TILE/t.div,px=x+(dx?0:off),pz=z+(dz?0:off);
+        const a=i*div/t.div,j=Math.min(div-1,Math.floor(a));
+        const y=t.h[edgeIndex(t.div,dx,dz,i)],h=lerp(heights[j],heights[j+1],a-j);
+        pos.push(px,y,pz,px,h,pz);
+        if(photo){
+          const [u,v]=imageryMerc(px+far.position.x,pz+far.position.z);
+          uv.push(u,v,u,v);
+        }
+        if(i){const k=start+2*i;indices.push(k-2,k-1,k,k-1,k+1,k)}
+      }
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  if(photo)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  mesh.geometry.dispose();mesh.geometry=geo;mesh.position.copy(far.position);
 }
 
 // 远景沿用真实建筑索引。每隔一段距离选取高楼，瓦片交接只更新实例可见性。

@@ -63,6 +63,7 @@ export function nzGroundMaterial(T,tile,index,mesh){
   tex.needsUpdate=true;
   const material=tile.imagery?mesh.material:mesh.material.clone();
   tile.nzCover=tex;
+  const terrainShader=material.onBeforeCompile;
   material.customProgramCacheKey=()=>tile.imagery?'nz-garden-ortho':'nz-garden';
   material.onBeforeCompile=shader=>{
     shader.uniforms.nzCover={value:tex};
@@ -93,6 +94,7 @@ export function nzGroundMaterial(T,tile,index,mesh){
       float pathNZ=smoothstep(.34,.69,maskNZ.b)*(.52+.44*nearNZ);
       diffuseColor.rgb=mix(diffuseColor.rgb,pavingNZ*(1.-.22*smoothstep(.8,.99,maskNZ.a)),pathNZ);
     `);
+    terrainShader?.call(material,shader);
   };
   mesh.material=material;
   if(!tile.imagery)tile.nzGround=material;

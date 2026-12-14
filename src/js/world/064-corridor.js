@@ -1,3 +1,45 @@
+// National 8 m road terrain. Reuse versioned offline blocks where available.
+// The worker reads only the LERC ranges for missing blocks, off the render thread.
+async function nzRoadTerrain(config,project){
+  const index=JSON.parse(await window.gzCachedText(config.index));
+  let worker,seq=0;
+  const jobs=new Map();
+  function remote(block,source){
+    if(!worker){
+      worker=new Worker(config.worker);
+      worker.onmessage=({data:{id,error,buffer}})=>{
+        const job=jobs.get(id);
+        jobs.delete(id);
+        if(error)job.reject(Error(error));else job.resolve(buffer);
+      };
+      worker.onerror=()=>{
+        worker.terminate();worker=null;
+        for(const job of jobs.values())job.reject(Error('NZ DEM worker failed'));
+        jobs.clear();
+      };
+    }
+    return new Promise((resolve,reject)=>{
+      const id=++seq;
+      jobs.set(id,{resolve,reject});
+      worker.postMessage({id,block,source});
+    });
+  }
+  return RallyRuntime.nzDemWindow(index,project,async (block,source)=>{
+    const local=config.local[block.key];
+    if(local)try{
+      const bytes=await nationFetchPack(local);
+      if(bytes.byteLength===512*512*2)return new Int16Array(bytes);
+    }catch(e){console.warn('本地高程读取失败',block.key,e)}
+    const key='nz-dem8-v1/'+block.key+'/'+source.etags.join('/');
+    let bytes=await jidb.get(key);
+    if(bytes?.byteLength!==512*512*2){
+      bytes=await remote(block,source);
+      jidb.put(key,bytes);
+    }
+    return new Int16Array(bytes);
+  });
+}
+
 // 走廊瓦片流式层（NZ HD 试点 · Remutaka SH2）：12m LiDAR 微地形按车窗流式取用，LRU 驻留。
 // 烘焙管线 tools/corridor/bake-corridor.py：4km 瓦片 335² @12m，走廊格（距 cls0-2 中心线 ≤150m）
 // 取 LiDAR 真值，其余格回填 180m 区域格上采样值——与 N.terrain 分层链的 180m 层逐值一致，
@@ -47,14 +89,18 @@
     }
     if(cache.size>LIMIT){
       const old=[...cache.entries()].sort((a,b)=>a[1].seq-b[1].seq);
-      for(let i=0;i<cache.size-LIMIT;i++)cache.delete(old[i][0]);
+      for(let i=0;i<old.length-LIMIT;i++)cache.delete(old[i][0]);
     }
     if(dirty&&!inflight.size){dirty=false;return true}
     return false;
   };
-  // O(1) 定位（瓦片键=4000m 网格）。未驻留 → null，调用方落回 180m 层（回填值同源，视觉无缝）
-  window.CORRIDOR_sample=function(x,z){
-    const t=cache.get('c'+Math.floor(x/TILE)+'_'+Math.floor(z/TILE));
+  // 旧图继续使用上一次快照，直到同一批路面和地形一起提交。
+  window.CORRIDOR_snapshot=function(){
+    const active=new Map(cache);
+    return (x,z)=>sample(active,x,z);
+  };
+  function sample(active,x,z){
+    const t=active.get('c'+Math.floor(x/TILE)+'_'+Math.floor(z/TILE));
     if(!t)return null;
     const x0=t.g[0],z0=t.g[1],step=t.g[2],nx=t.g[3],nz=t.g[4],base=t.g[5]||0,k=1/(t.g[6]||1),H=t.data;
     const gx=(x-x0)/step, gz=(z-z0)/step;
@@ -64,5 +110,5 @@
     const h=(H[i]*(1-f)*(1-g)+H[i+1]*f*(1-g)+H[i+nx]*(1-f)*g+H[i+nx+1]*f*g)*k+base;
     const edge=Math.min(x-x0,(x0+(nx-1)*step)-x,z-z0,(z0+(nz-1)*step)-z);
     return {h,edge};
-  };
+  }
 })();

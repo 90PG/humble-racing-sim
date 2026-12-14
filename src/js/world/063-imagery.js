@@ -66,7 +66,7 @@ function imageryInit(){
   if(!IMAGERY_OK||imageryBands)return;
   // 在线瓦片模式：虚拟层表（全域覆盖、无掩膜），近景 zNear/远景 zFar 两层，数据序=优先序
   if(IMAGERY_LIVE){
-    imageryBands=[IMAGERY_LIVE.zNear,IMAGERY_LIVE.zFar].map(z=>({
+    imageryBands=[IMAGERY_LIVE.zNear,IMAGERY_LIVE.zFar,IMAGERY_LIVE.zHorizon].filter(Boolean).map(z=>({
       z,x0:-1<<30,y0:-1<<30,cols:1<<30,rows:1<<30,lens:null,fmt:null,step:z===IMAGERY_LIVE.zNear?IMAGERY_LIVE.step:256,
       offs:null,chars:null,data:null,npx:(1<<z)*256,live:true}));
     return;
@@ -161,6 +161,51 @@ function imageryTexWindow(tex,minWx,minWy,spanWx,spanWy,npx){
   tex.repeat.set(npx/spanWx,-npx/spanWy);
   tex.offset.set(-minWx/spanWx,1+minWy/spanWy);
 }
+// Crop the parent image onto the same Mercator footprint. Do not erase
+// a loaded detail cell when a coarser panorama appears later.
+function imageryParent(ctx,entry,x,y,w,h){
+  for(const b of imageryBands){
+    if(b.z>=entry.band.z)continue;
+    const factor=2**(entry.band.z-b.z),size=256/factor;
+    const tx=Math.floor(entry.tx/factor),ty=Math.floor(entry.ty/factor);
+    const bmp=imageryBitmaps.get(b.z+':'+tx+':'+ty);
+    if(!bmp)continue;
+    ctx.drawImage(bmp,(entry.tx%factor)*size,(entry.ty%factor)*size,size,size,x,y,w,h);
+    return;
+  }
+}
+// Match both zoom levels on one Mercator footprint before the near mesh
+// ends. Reduce offsets to one repeat on the CPU to keep GPU precision.
+function imageryTerrainBlend(material,atlas,patch){
+  material.customProgramCacheKey=()=>patch?'nz-ortho-near':'nz-ortho-landscape';
+  material.onBeforeCompile=shader=>{
+    let blend='';
+    if(patch){
+      const {minWx,minWy,spanWx,spanWy,npx}=patch;
+      const k=atlas.band.npx/(atlas.spanW*npx);
+      shader.uniforms.nzAtlas={value:atlas.tex};
+      shader.uniforms.nzFootprint={value:new T.Vector4(minWx*k%1,1-(minWy+spanWy)*k%1,spanWx*k,spanWy*k)};
+      shader.uniforms.nzDetailRadius={value:stream.view};
+      shader.fragmentShader='uniform vec4 nzFootprint; uniform sampler2D nzAtlas; uniform float nzDetailRadius;\n'+shader.fragmentShader;
+      blend=`
+        vec2 parentUV=nzFootprint.xy+vMapUv*nzFootprint.zw;
+        vec3 wide=texture2D(nzAtlas,parentUV).rgb;
+        float fade=smoothstep(.42,.94,length(vViewPosition)/nzDetailRadius);
+        diffuseColor.rgb=mix(diffuseColor.rgb,wide,fade);
+      `;
+    }
+    // The orthophoto already contains cast shadows. Give steep rock faces
+    // a small diffuse floor before the scene lights shade them a second time.
+    const vary='varying float nzRock;\n';
+    shader.vertexShader=vary+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n nzRock=1.-smoothstep(.48,.96,abs(normal.y));');
+    shader.fragmentShader=vary+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      ${blend}
+      diffuseColor.rgb+=nzRock*(1.-smoothstep(.002,.09,diffuseColor.g))*vec3(.031,.038,.034);
+    `);
+  };
+}
 // 近景瓦片贴片：按瓦片中心选最优覆盖层，画进 step² 画布；按四角双线性插值生成瓦片局部 UV
 function imageryAttachTile(t,x0,z0,geo,nv,div,mesh){
   if(!imageryBands)return;
@@ -179,9 +224,15 @@ function imageryAttachTile(t,x0,z0,geo,nv,div,mesh){
   for(let ty=Math.floor(minWy/256);ty<=Math.floor((minWy+spanWy-1e-6)/256);ty++)
     for(let tx=Math.floor(minWx/256);tx<=Math.floor((minWx+spanWx-1e-6)/256);tx++){
       const wx=tx/(1<<band.z),wy=ty/(1<<band.z),entry=imageryEntry2(band,wx,wy);
-      if(!entry)continue;
+      if(!entry){
+        imageryParent(ctx,{band,tx,ty},(tx*256-minWx)*Kx-.5,(ty*256-minWy)*Ky-.5,256*Kx+1,256*Ky+1);
+        continue;
+      }
       const bmp=imageryBitmaps.get(imageryKey(entry));
-      if(!bmp){imageryJob({kind:'tile',tile:t,entry});missing.push(entry);continue}
+      if(!bmp){
+        imageryParent(ctx,entry,(tx*256-minWx)*Kx-.5,(ty*256-minWy)*Ky-.5,256*Kx+1,256*Ky+1);
+        imageryJob({kind:'tile',tile:t,entry});missing.push(entry);continue;
+      }
       ctx.drawImage(bmp,(tx*256-minWx)*Kx-.5,(ty*256-minWy)*Ky-.5,256*Kx+1,256*Ky+1);
     }
   const tex=new T.CanvasTexture(canvas);
@@ -203,6 +254,7 @@ function imageryAttachTile(t,x0,z0,geo,nv,div,mesh){
   geo.setAttribute('uv',new T.BufferAttribute(uv,2));
   mesh.material=mat;
   t.imagery={tex,mat,ctx,canvas,minWx,minWy,Kx,Ky,spanWx,spanWy,npx,band};
+  if(imageryFar?.horizon)imageryTerrainBlend(mat,imageryFar,t.imagery);
 }
 function imageryDisposeTile(t){
   if(!t.imagery)return;
@@ -229,7 +281,8 @@ function imageryMarkFar(F,x,y,size){
   for(let j=top;j<bottom;j++)for(let i=left;i<right;i++)F.dirty.add(i+j*cols);
 }
 function imageryFlushFar(){
-  const F=imageryFar;
+  let F=imageryFar;
+  if(F?.horizon?.dirty.size&&(!F.dirty.size||(F.uploadHorizon=!F.uploadHorizon)))F=F.horizon;
   if(!F?.dirty.size)return;
   if(!game.renderer?.copyTextureToTexture){
     F.dirty.clear();F.tex.needsUpdate=true;return;
@@ -268,7 +321,8 @@ function imageryPump(){
   let order=null;
   if(carP&&imageryJobs.length>4){
     order=imageryJobs.map((j,i)=>{
-      const d=j.tile?((j.tile.x0+TILE*.5-carP.x)**2+(j.tile.z0+TILE*.5-carP.z)**2):1e18;
+      const d=j.tile?((j.tile.x0+TILE*.5-carP.x)**2+(j.tile.z0+TILE*.5-carP.z)**2):
+        imageryFar?.horizon?10000+j.d*(j.atlas===imageryFar?5800:3600):1e18;
       return d*2+(j.kind==='far'?1:0);
     });
     order=order.map((d,i)=>[d,i]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
@@ -286,7 +340,14 @@ function imageryPump(){
     const bmp=imageryBitmaps.get(key);
     if(!bmp)continue;
     if(job.kind==='far'&&imageryFar){
-      imageryFarCell(imageryFar,job.entry.tx,job.entry.ty,bmp);
+      imageryFarCell(job.atlas||imageryFar,job.entry.tx,job.entry.ty,bmp);
+      if(imageryFar.horizon&&job.atlas===imageryFar.horizon){
+        const F=imageryFar,factor=2**(F.band.z-job.entry.band.z);
+        for(let x=F.x0;x<F.x0+F.cells;x++)for(let y=F.y0;y<F.y0+F.cells;y++){
+          if(Math.floor(x/factor)!==job.entry.tx||Math.floor(y/factor)!==job.entry.ty)continue;
+          if(!imageryBitmaps.has(F.band.z+':'+x+':'+y))imageryFarCell(F,x,y,null);
+        }
+      }
     }else if(job.kind==='tile'&&job.tile.imagery){
       const m=job.tile.imagery,e=job.entry;
       m.ctx.drawImage(bmp,(e.tx*256-m.minWx)*m.Kx-.5,(e.ty*256-m.minWy)*m.Ky-.5,256*m.Kx+1,256*m.Ky+1);
@@ -302,7 +363,18 @@ function imageryBackdropInit(){
   const band=imageryBands.find(b=>b.z===(IMAGERY_LIVE?IMAGERY_LIVE.zFar:17))||imageryBands[0];
   const a0=imageryMerc(0,0),a1=imageryMerc(1000,0);
   const wpxPerGameM=(a1[0]-a0[0])*band.npx/1000; // 游戏米 → z17 世界像素
-  const cells=Math.ceil(TILE*CITY_BACKDROP_TILES*wpxPerGameM/256)+2;
+  const horizon=imageryBands.find(b=>b.z===IMAGERY_LIVE?.zHorizon);
+  // In NZ the middle mesh ends at 3.2 km. Its own atlas stays sharp
+  // while the outer mountain ring uses a second low zoom window.
+  const cells=horizon?12:Math.ceil(TILE*CITY_BACKDROP_TILES*wpxPerGameM/256)+2;
+  imageryFar=imageryAtlas(band,cells);
+  if(horizon){
+    imageryFar.horizon=imageryAtlas(horizon,10);
+    imageryTerrainBlend(imageryFar.mat);
+    imageryTerrainBlend(imageryFar.horizon.mat);
+  }
+}
+function imageryAtlas(band,cells){
   const spanW=cells*256,K=IMAGERY_FAR_PX/spanW;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=IMAGERY_FAR_PX;
   const ctx=canvas.getContext('2d',{willReadFrequently:true}); // 建筑屋顶取色会 getImageData，CPU 画布避免 GPU 回读同步卡顿
@@ -310,7 +382,7 @@ function imageryBackdropInit(){
   tex.colorSpace=T.SRGBColorSpace;
   tex.anisotropy=game.renderer?Math.min(IMAGERY_ANISO,game.renderer.capabilities.getMaxAnisotropy()):4;
   tex.wrapS=tex.wrapT=T.RepeatWrapping;
-  imageryFar={canvas,ctx,tex,mat:new T.MeshStandardMaterial({map:tex,roughness:1}),band,K,spanW,cells,
+  return {canvas,ctx,tex,mat:new T.MeshStandardMaterial({map:tex,roughness:1}),band,K,spanW,cells,
     dirty:new Set()};
 }
 
@@ -322,11 +394,15 @@ function imageryFarCell(F,tx,ty,bmp){
   const x=Math.round(i*unit),y=Math.round(j*unit);
   const w=Math.round((i+1)*unit)-x,h=Math.round((j+1)*unit)-y;
   if(bmp)F.ctx.drawImage(bmp,x,y,w,h);
-  else F.ctx.fillRect(x,y,w,h);
+  else{
+    F.ctx.fillRect(x,y,w,h);
+    if(F.horizon)imageryParent(F.ctx,{band:F.band,tx,ty},x,y,w,h);
+  }
   imageryMarkFar(F,x,y,Math.max(w,h));
 }
-function imageryBackdropSlide(worldX,worldZ){
-  const F=imageryFar;if(!F)return;
+function imageryBackdropSlide(worldX,worldZ,F=imageryFar){
+  if(!F)return;
+  if(F.horizon)imageryBackdropSlide(worldX,worldZ,F.horizon);
   const c=imageryMerc(worldX,worldZ),{npx}=F.band,count=F.cells;
   const cx=c[0]*npx/256,cy=c[1]*npx/256;
   const x0=Math.round(cx-count/2),y0=Math.round(cy-count/2);
@@ -334,7 +410,7 @@ function imageryBackdropSlide(worldX,worldZ){
   const inside=(x,y)=>x>=x0&&y>=y0&&x<x0+count&&y<y0+count;
   // Late responses can stay in the bitmap cache, but must not paint a
   // recycled cell. Keep pending jobs only for the overlapping strips.
-  imageryJobs=imageryJobs.filter(j=>j.kind!=='far'||inside(j.entry.tx,j.entry.ty));
+  imageryJobs=imageryJobs.filter(j=>j.kind!=='far'||j.atlas&&j.atlas!==F||inside(j.entry.tx,j.entry.ty));
   const list=[];
   F.ctx.fillStyle=IMAGERY_BG;
   for(let y=y0;y<y0+count;y++)for(let x=x0;x<x0+count;x++){
@@ -342,7 +418,7 @@ function imageryBackdropSlide(worldX,worldZ){
     const entry=imageryEntry2(F.band,x*256/npx,y*256/npx);
     const bmp=entry&&imageryBitmaps.get(imageryKey(entry));
     imageryFarCell(F,x,y,bmp);
-    if(entry&&!bmp)list.push({kind:'far',entry,d:(x+.5-cx)**2+(y+.5-cy)**2});
+    if(entry&&!bmp)list.push({kind:'far',atlas:F,entry,d:(x+.5-cx)**2+(y+.5-cy)**2});
   }
   list.sort((a,b)=>a.d-b.d);
   imageryJobs.push(...list);
@@ -397,6 +473,14 @@ async function imageryWarmup(sx,sz,onProgress){
   const band=imageryBands.find(b=>b.z===(IMAGERY_LIVE?IMAGERY_LIVE.zNear:17))||imageryBands[0];
   const c=imageryMerc(sx,sz),tx0=Math.floor(c[0]*band.npx/256),ty0=Math.floor(c[1]*band.npx/256);
   const want=48,pend=[];
+  if(imageryFar?.horizon)for(const atlas of [imageryFar.horizon,imageryFar]){
+    const {band:b}=atlas;
+    const x=Math.floor(c[0]*2**b.z),y=Math.floor(c[1]*2**b.z);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+      const entry=imageryEntry2(b,(x+i)/2**b.z,(y+j)/2**b.z);
+      if(entry)pend.push(imageryDecode(entry));
+    }
+  }
   for(let r=0;r<6&&pend.length<want;r++)
     for(let ty=ty0-r;ty<=ty0+r&&pend.length<want;ty++)
       for(let tx=tx0-r;tx<=tx0+r&&pend.length<want;tx++){
@@ -410,5 +494,6 @@ window.IMAGERY={ok:IMAGERY_OK,attachTile:imageryAttachTile,disposeTile:imageryDi
   pump:imageryPump,backdropInit:imageryBackdropInit,backdropSlide:imageryBackdropSlide,
   sample:imagerySample,merc:imageryMerc,warmup:imageryWarmup,
   farReady:()=>!!imageryFar,farMat:()=>imageryFar?imageryFar.mat:null,
+  horizonMat:()=>imageryFar?.horizon?.mat,
   debug:()=>({jobs:imageryJobs.length,bitmaps:imageryBitmaps.size,inflight:imageryInflight.size,
     far:imageryFar?{ready:imageryFar.ready,band:imageryFar.band.z,farJobs:imageryJobs.filter(j=>j.kind==='far').length}:null})};

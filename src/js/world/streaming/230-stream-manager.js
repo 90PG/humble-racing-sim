@@ -18,7 +18,9 @@ function streamDispose(){
   S.harbourBridge?.geometry.dispose();
   for(const g of S.geos)g.dispose();
   for(const {im} of S.clouds){im.material.dispose();im.dispose()}
-  S.far?.material.dispose();
+  if(S.far&&!Array.isArray(S.far.material))S.far.material.dispose();
+  S.margin?.material.dispose();
+  S.margin?.geometry.dispose();
   if(S.skyline){S.skyline.material.dispose();S.skyline.dispose()}
   // 山体、飞鸟的几何和材质由 asset 缓存持有，实例缓冲属于本赛段。
   S.mtn?.dispose();
@@ -33,7 +35,7 @@ function streamRetrack(){
   const S=stream;if(!S)return;
   for(const t of S.tiles.values())tileUnload(t,true);
   for(const c of S.chunks.values())chunkUnload(c.ctx);
-  S.tiles.clear();if(S.skyline){S.skyline.count=0;S.towers=[];S.farReady=false}S.farCoverageDirty=true;S.chunks.clear();S.obstacleCells.clear();
+  S.tiles.clear();if(S.skyline){S.skyline.count=0;S.towers=[]}S.farReady=false;S.farCoverageDirty=true;S.chunks.clear();S.obstacleCells.clear();
   S.jobs.length=0;
   S.wantChunks.clear();S.keepChunks.clear();S.wantTiles.clear();
   S.pcx=S.pcz=S.wx=S.wz=1e9;S.lastWant=-1e9;

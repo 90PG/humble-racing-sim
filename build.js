@@ -3,7 +3,7 @@
 // node build.js --check 对照源码检查页面和每个数据包，不改动预览目录。
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
-const { browserRuntime } = require('./tools/bundle-runtime');
+const { browserRuntime, bundle } = require('./tools/bundle-runtime');
 const { bakeEngineLab } = require('./src/audio/bake-engine-lab');
 const ROOT = __dirname, OUT = path.join(ROOT, '.map-cache', 'browser-smoke.html'), TEMPLATE = 'src/page.html';
 const NZ_STAGE = path.join(ROOT, '.zcode-site', 'stage-wellington');
@@ -35,6 +35,7 @@ const BLOCKS = [
     'src/data/nz-road-widths.js',
     'src/data/nz-portal-survey.js',
     'src/data/nz-huka.js',
+    'src/data/nz-homer.js',
     'src/data/nz-scenic-dem.js',
     'src/data/nation-tracks.js',
     'src/js/world/track/020-stages.js',
@@ -384,11 +385,30 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
     ? 'window.CORRIDOR_PACKS=' + JSON.stringify({ base: 'data/', tile: 4000, limit: 48, reach: 6000,
         rev: fs.statSync(path.join(corrDir, 'manifest.json')).size, tiles: corrTiles }) + ';\n'
     : '';
+  // Local DEM blocks are optional. The same index addresses LINZ COG
+  // ranges for any road not already in the offline cache.
+  const demDir=path.join(ROOT,'maps/nz-dem8'),demLocal={};
+  const demIndex=JSON.parse(fs.readFileSync(path.join(ROOT,'src/data/nz-dem-index.json'),'utf8'));
+  for(const file of fs.existsSync(demDir)?fs.readdirSync(demDir):[]){
+    if(!/^[A-Z]{2}\d{2}-\d{1,2}\.gz$/.test(file))continue;
+    const key=file.slice(0,-3),src=path.join(demDir,file),sheet=demIndex[key.slice(0,4)];
+    if(!sheet||!fs.existsSync(src+'.rev')||fs.readFileSync(src+'.rev','utf8')!==JSON.stringify(sheet.etags))continue;
+    const bytes=fs.readFileSync(src);
+    demLocal[key]='data/dem8/'+file+'?v='+version(bytes);
+    emit('data/dem8/'+file,bytes);
+  }
+  const demGz=zlib.gzipSync(JSON.stringify(demIndex));
+  const demWorker=bundle('src/js/infrastructure/nz-dem-worker.mjs');
+  emit('data/nz-dem8-index.gz',demGz);
+  emit('data/nz-dem8-worker.js',demWorker);
+  const demConfig={index:'data/nz-dem8-index.gz?v='+version(demGz),
+    worker:'data/nz-dem8-worker.js?v='+version(demWorker),local:demLocal};
   const inject = collect
     + 'window.WORLD_SITES=' + JSON.stringify(WORLD_SITES.nz) + ';\n' // 姊妹站互跳
     + 'window.NET_RELAY=' + JSON.stringify(NET_RELAY_MAIN) + ';\n' // 联机中继在主站（466，三站共用房间池）
     + 'window.CITY_WEB_PACKS=' + JSON.stringify(packs) + ';\n'
     + corrInject
+    + 'window.NZ_DEM8=' + JSON.stringify(demConfig) + ';\n'
     + 'window.WELLINGTON_IMAGERY_LIVE=' + JSON.stringify(IMAGERY_LIVE_NZ) + ';\n'
     + 'window.WELLINGTON_HD=true;\n';
   const html = assemble(blocks, { data: inject }, 'src/page-wellington-hd.html');
@@ -469,7 +489,7 @@ const NET_RELAY_MAIN = 'https://jianlou-racing-0ylw.zai.site';
 // UTM（惠灵顿城市口径）。zNear=19 近景贴片（0.22 m/px，日本全境 Esri 覆盖实测 8 探点全 200），
 // zFar=16 远景滑动画布
 const ESRI_LIVE = { zNear: 19, zFar: 16, step: 512, template: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' };
-const IMAGERY_LIVE_NZ = { ...ESRI_LIVE, proj: { nz: { aeqd: { lat0: -41.5, lon0: 172.8, R: 6378137 } } } };
+const IMAGERY_LIVE_NZ = { ...ESRI_LIVE, zFar:15, zHorizon:12, proj: { nz: { aeqd: { lat0: -41.5, lon0: 172.8, R: 6378137 } } } };
 const IMAGERY_LIVE_JAPAN = { ...ESRI_LIVE, proj: { japan: { aeqd: { lat0: 36.5, lon0: 137.5, R: 6378137 } } } };
 function JAPAN_INDEX_PRESENT() {
   for (const file of ['japan.js', 'nz.js']) {
@@ -497,7 +517,7 @@ function buildWeb(outDir) {
       'src/js/world/062-wellington-landmarks.js'],
   };
   const exclude = WEB_SITE_EXCLUDE[WEB_SITE];
-  if(exclude)exclude.push('src/data/nz-huka.js','src/data/nz-scenic-dem.js');
+  if(exclude)exclude.push('src/data/nz-huka.js','src/data/nz-homer.js','src/data/nz-scenic-dem.js');
   if (exclude) for (const b of blocks) b.files = b.files.filter(f => !exclude.includes(f.file));
   // japan 口径补拼 063-imagery（该文件只在 HD 的 hdSources 里拼接；地面贴图消费下面的 IMAGERY_LIVE 注入）。
   // 文件内只有 window/typeof 守卫的模块级语句，插在 061-japan 之后即安全

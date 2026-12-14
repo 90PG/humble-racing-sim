@@ -223,7 +223,9 @@ function updateAtmosphere(w,dt){
   w.shade=cloudy?.84:1-(w.snow?.18:.52)*rain;
   const sway=(Math.sin(w.swayPhase)*.5+.5)*w.fogK*.8+w.fogK*rain*.4;
   // 全国地图的远山要隐入雨幕，短视距赛段按各自的雾浓度增加。
-  const mist=w.baseFog*(1+w.wet*.25+sway);
+  const range=stream?.range;
+  const clearFog=range?lerp(Math.min(w.baseFog,1.9/range),w.baseFog,cityLight.night.value):w.baseFog;
+  const mist=clearFog*(1+w.wet*.25+sway);
   game.scene.fog.density=mist+Math.max(w.baseFog*.9,w.snow?.0038:.0025)*rain;
   if(w.observation)game.scene.fog.density=Math.max(game.scene.fog.density,1.98/w.observation.visibility);
   game.scene.fog.color.copy(w.fogC);

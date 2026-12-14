@@ -39,7 +39,7 @@ function interpolateBores(P,levels,owners,roads,joins){
       for(let j=start+1;j<i&&run>.01;j++){
         d+=distance(j);
         const q=chain[j],y=lo+(hi-lo)*(d/run);
-        levels[q]+=Math.round((y-P[q*4+1])*100);
+        levels[q]=Math.max(-32768,Math.min(32767,levels[q]+Math.round((y-P[q*4+1])*100)));
         P[q*4+1]=y;
       }
       start=i;
