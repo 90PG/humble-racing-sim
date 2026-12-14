@@ -344,6 +344,16 @@ async function main(){
       console.log({x,z,y});
       assert(Math.abs(y-expected)<.6,'Huka elevation');
     }
+    const {track}=await N.buildTrack(N.mergedMap(false,285891,-311877));
+    const a=N.near(track,285891,-311945),b=N.near(track,285978,-311937);
+    assert.equal(track.roads[b.sample.road].label,'Huka Falls Car Park');
+    assert(N.route(track,a.index,b.index)?.length>1);
+    assert(N.route(track,b.index,a.index)?.length>1);
+    const road=track.roads[b.sample.road];
+    for(let k=road._start+1;k<=road._end;k++){
+      const p=track.samples[k-1].p,q=track.samples[k].p;
+      assert(Math.abs(q.y-p.y)<.16*Math.hypot(q.x-p.x,q.z-p.z),'steep driveway at '+k);
+    }
     return;
   }
   if(process.argv.includes('--sky-tower')){

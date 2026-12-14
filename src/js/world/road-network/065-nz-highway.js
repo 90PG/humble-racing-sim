@@ -298,6 +298,10 @@ function buildNzRoadside(tile){
   // 公园/空地瓦片误判成牧场（惠灵顿纪念公园实测长满栅栏），城区/镇边整片跳过才合理
   const rural=nzRuralTile(game.track,tile.ix,tile.iz);
   if(rural){
+    const openings=typeof NZ_SCENIC_ACCESS==='undefined'?[]:NZ_SCENIC_ACCESS.map(s=>s.opening)
+      .filter(([l,t,r,b])=>l<x1+24&&r>x0-24&&t<z1+24&&b>z0-24);
+    const atEntrance=(a,b)=>openings.some(([l,t,r,d])=>
+      Math.max(a.x,b.x)>=l&&Math.min(a.x,b.x)<=r&&Math.max(a.z,b.z)>=t&&Math.min(a.z,b.z)<=d);
     // 取每个截面的法向和宽度作为唯一桩位。立柱归桩位所在瓦片，横杆归中点所在瓦片。
     // 邻瓦片可以查询同一段，不能各自画一次，也不能把裁剪后的不连续样点接起来。
     const seenPosts=new Set(),lastPole=new Map();
@@ -324,13 +328,13 @@ function buildNzRoadside(tile){
         const a=postAt(sa,side,cc),b=postAt(sb,side,cc);
         const owner=owns((a.x+b.x)*.5,(a.z+b.z)*.5);
         if(!owner&&!owns(a.x,a.z)&&!owns(b.x,b.z))continue;
-        if(blockedSpan(a,b))continue;
+        if(atEntrance(a,b)||blockedSpan(a,b))continue;
         putPost(a);putPost(b);
         if(owner)barrier(a,b,.07,.04);
       }
       if((i-rd._start)%6!==0)continue;
       const px=sa.p.x+sa.r.x*(sa.w*.5+2.4),pz=sa.p.z+sa.r.z*(sa.w*.5+2.4);
-      if(!owns(px,pz)||onRoadSurface(px,pz))continue;
+      if(!owns(px,pz)||atEntrance({x:px,z:pz},{x:px,z:pz})||onRoadSurface(px,pz))continue;
       const gy=ground(px,pz),pole={x:px,z:pz,y:gy};
       posts.push({...pole,yaw:0,r:.11,h:9.2,c:0x6e6250});
       bars.push({...pole,y:gy+8.6,yaw:nzBarYaw(dx,dz)+Math.PI/2,len:1.7,th:.09,wid:.09,c:0x4c4436});

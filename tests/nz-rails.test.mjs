@@ -13,7 +13,7 @@ const source=[
   city.slice(city.indexOf('function cityEdgeSeparates'),city.indexOf('function cityBlockMaterial'))
 ].join('\n');
 
-function fixture(branchHeight){
+function fixture(branchHeight,access=[]){
   const game=new GameContext(),{COLLISION_CELL}=game.simulation;
   const samples=[],roads=[];
   function road(points,rank){
@@ -27,7 +27,7 @@ function fixture(branchHeight){
   game.track={samples,roads,width:6,nation:'nz',nzShSigns:[],blocks:new Map(),spatial:{maxSpan:22},obstacleGrid};
   const streamState={tiles:new Map(),tileRoot:new T.Group(),obstacleCells:obstacleGrid};
   const api=vm.runInNewContext(source+'\nstream=streamState;({buildNzRoadside,tileUnload})',{
-    T,game,streamState,window:{},params:new URLSearchParams(),COLLISION_CELL,CITY_SHOULDER_WIDTH:1.1,
+    T,game,streamState,window:{},NZ_SCENIC_ACCESS:access,params:new URLSearchParams(),COLLISION_CELL,CITY_SHOULDER_WIDTH:1.1,
     cityGroundHeight:()=>0,samplesNear:()=>samples.map((_,i)=>i)
   });
   const tiles=[1,0].map(ix=>{
@@ -59,6 +59,18 @@ test('a shared fence post and a span crossing the tile boundary each have one ow
   assert.equal(rails().length,6);
   tileUnload(tiles[1]);tileUnload(reloaded);
   assert.equal(game.track.obstacleGrid.size,0);
+});
+
+test('a scenic entrance clears visible and solid fencing on just one side across tiles',()=>{
+  const {tiles,rails}=fixture(null,[{opening:[158,74,162,77]}]);
+  assert.equal(rails().length,5);
+  assert.deepEqual(rails().filter(o=>o.x===160).map(o=>o.z),[84.5]);
+  const m=new T.Matrix4();
+  for(const tile of tiles)for(const mesh of tile.meshes)for(let i=0;i<mesh.count;i++){
+    mesh.getMatrixAt(i,m);
+    const e=m.elements;
+    assert(!(e[12]===160&&e[14]===75.5));
+  }
 });
 
 test('an intersecting branch removes only the obstructing side, with clearance for a separate deck',()=>{
