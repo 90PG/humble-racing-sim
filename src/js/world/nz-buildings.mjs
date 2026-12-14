@@ -121,9 +121,11 @@ function geometry(T,chunk){
   for(const b of rows){
     const {top,y,seed,wall,tint}=b,h=top-y;
     const floors=Math.max(1,Math.round(h/3.35));
+    // Zero floors denotes a roof. Keep UVs full precision on long walls.
+    const variant=Math.round(seed*65535);
     const vertex=(x,height,z,u,v,roof)=>{
       const color=roof?tint:wall;
-      pos.push(x-x0,height,z-z0);uv.push(u,v);style.push(seed,floors,roof);
+      pos.push(x-x0,height,z-z0);uv.push(u,v);style.push(variant,roof?0:floors);
       rgb.push(Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255));
     };
     for(const e of b.edges)spans(b,e,(a,c,lo,hi)=>{
@@ -143,7 +145,7 @@ function geometry(T,chunk){
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  g.setAttribute('facade',new T.Float32BufferAttribute(style,3));
+  g.setAttribute('facade',new T.Uint16BufferAttribute(style,2));
   g.setAttribute('color',new T.Uint8BufferAttribute(rgb,3,true));
   g.setIndex(idx);
   return g;

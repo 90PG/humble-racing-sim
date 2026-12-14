@@ -1197,8 +1197,10 @@ function cityBlockMaterial(outline=false,nz=false){
     const vary='uniform float night; varying vec2 vStyle; varying vec3 vBlockTint; varying vec3 vBays;\n';
     shader.uniforms.night=cityLight.night;
     if(outline){
-      shader.vertexShader=vary+'attribute vec3 facade;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n vBays=vec3(uv,facade.z); vStyle=facade.xy; vBlockTint=color.rgb;');
+      const decode=nz?'vBays=vec3(uv,1.-step(.5,facade.y)); vStyle=vec2(facade.x/65535.,facade.y);'
+        :'vBays=vec3(uv,facade.z); vStyle=facade.xy;';
+      shader.vertexShader=vary+(nz?'attribute vec2 facade;\n':'attribute vec3 facade;\n')+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n '+decode+' vBlockTint=color.rgb;');
     }else shader.vertexShader=vary+'attribute vec3 roofTint; attribute float wallHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vec3 sizeM=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -1240,37 +1242,48 @@ function cityBlockMaterial(outline=false,nz=false){
         // Small unclassified footprints include sheds, service buildings
         // and garages. Don't repeat a glazed shopfront on every wall.
         float util=1.-step(1.5,vStyle.y);
-        float joint=1.-smoothstep(.02,.046+aa.y,pane.y);
         float shade=fract(7.23*style);
         vec3 render=mix(vec3(.70,.68,.61),vec3(.38,.415,.41),shade);
         vec3 brick=vec3(.36,.19,.125);
         vec3 surface=mix(render,brick,step(.74,style)*(1.-office));
-        float vertical=1.-smoothstep(.016,.048+aa.x,pane.x);
-        vec3 glassNZ=mix(vec3(.034,.055,.063),vec3(.11,.162,.196),.47*style+.45*local.y);
+        float fine=1.-smoothstep(.035,.115,max(footprint.x,footprint.y));
+        vec3 glassNZ=mix(vec3(.034,.055,.063),vec3(.11,.162,.196),.47*style+.45*mix(.5,local.y,detail));
         vec3 mullionNZ=mix(vec3(.12,.13,.13),vec3(.59,.61,.57),step(.6,shade));
         vec2 opening=mix(vec2(.305,.255),vec2(.476,.36),office);
         opening=mix(opening,vec2(.416,.365),lobby*(1.-util));
         opening=mix(opening,vec2(.215,.125),util);
-        vec2 norm=abs(local-vec2(.5,.56+util*.125))-opening;
-        vec2 outer=1.-smoothstep(-aa,aa,norm-.037);
-        vec2 inner=1.-smoothstep(-aa,aa,norm);
-        float paneNZ=inner.x*inner.y*(1.-.975*vertical*detail);
-        float grid=step(.46,shade)*joint*detail;
-        float ribs=1.-smoothstep(.03,.055+aa.x*7.,abs(fract(local.x*7.)-.5));
-        vec3 cladding=surface*(1.-.36*beam-.14*lobby-.21*util*ribs*detail);
-        facade=mix(cladding,mullionNZ,outer.x*outer.y*detail);
-        facade=mix(facade,glassNZ,mix(.16+office*.54,paneNZ*(1.-grid),detail));
+        // Below a few pixels per bay, use its average glazed area.
+        mixGlass=4.*opening.x*opening.y;
+        facade=surface*(1.-.36*mix(.04,beam,detail)-.14*lobby);
+        if(detail>0.){
+          vec2 norm=abs(local-vec2(.5,.56+util*.125))-opening;
+          vec2 inner=1.-smoothstep(-aa,aa,norm);
+          float paneNZ=inner.x*inner.y;
+          if(fine>0.){
+            float vertical=1.-smoothstep(.016,.048+aa.x,pane.x);
+            float joint=1.-smoothstep(.02,.046+aa.y,pane.y);
+            paneNZ*=(1.-.975*vertical*fine)*(1.-step(.46,shade)*joint*fine);
+            float ribs=1.-smoothstep(.03,.055+aa.x*7.,abs(fract(local.x*7.)-.5));
+            facade*=1.-.21*util*ribs*fine;
+            vec2 outer=1.-smoothstep(-aa,aa,norm-.037);
+            facade=mix(facade,mullionNZ,outer.x*outer.y*fine);
+          }
+          mixGlass=mix(mixGlass,paneNZ,detail);
+        }
+        facade=mix(facade,glassNZ,mixGlass);
         facade=mix(facade,mullionNZ*.72,cap);
-        mixGlass=paneNZ;
+        mullion*=fine;
         #else
         facade=mix(facade,mix(vec3(.08,.14,.18),vec3(.54,.20,.07),step(.66,style)),strip*detail);
         #endif
         if(vBays.y<0.)facade=mix(vec3(.2,.18,.15),wall,.3);
         diffuseColor.rgb=facade*(.47+.53*smoothstep(0.,.7,vBays.y));
+        if(night>0.){
         float room=fract(sin(dot(floor(vBays.xy),vec2(19.31,79.17))+style*211.)*4358.);
         float lit=smoothstep(.64-.23*lobby,.66-.23*lobby,room);
         vec3 lamp=mix(vec3(1.7,.91,.36),vec3(.69,1.03,1.19),step(.86,room));
         totalEmissiveRadiance+=night*lamp*mixGlass*step(0.,vBays.y)*(.025+lit*(1.-.69*mullion)*detail);
+        }
       }
     `);
   };

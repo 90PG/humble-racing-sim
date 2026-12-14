@@ -118,11 +118,13 @@ function buildingAreas(meshes){
   let roof=0,wall=0,front=0;
   for(const g of meshes){
     const p=g.attributes.position,attr=g.attributes.facade;
+    assert.equal(attr.array.byteLength,4*p.count);
+    if(p.count)assert.equal(attr.getX(0),32768);
     assert.ok(p.array.every(Number.isFinite));
     for(let j=0;j<g.index.count;j+=3){
       const [a,b,c]=Array.from(g.index.array.slice(j,j+3),i=>new T.Vector3().fromBufferAttribute(p,i));
       const triangle=new T.Triangle(a,b,c);
-      if(attr.getZ(g.index.array[j]))roof+=triangle.getArea();
+      if(attr.getY(g.index.array[j])===0)roof+=triangle.getArea();
       else{
         wall+=triangle.getArea();
         if(Math.max(a.z,b.z,c.z)<.1&&Math.max(a.x,b.x,c.x)-Math.min(a.x,b.x,c.x)>.00001)front+=triangle.getArea();
