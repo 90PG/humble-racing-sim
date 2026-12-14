@@ -1254,17 +1254,26 @@ function makeNationWorld(cfg){
     stitchOverlayRoads(roads,overlayRows,overlays,outsideWays,seams,datumRows);
     // Reuse the current map's junction key, including after trunk remapping.
     if(N.key==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined')for(const site of NZ_SCENIC_ACCESS){
-      const [x,z]=site.path[0];
+      const [x,z]=site.lanes[0][0];
       const anchor=roads.find(r=>r[0]===site.approach&&r[7][0]===x&&r[7][1]===z);
       if(!anchor?.[7][3])continue;
-      const flat=[];
-      for(const [i,[px,pz,y]] of site.path.entries()){
-        const loop=i===site.loopStart||i===site.path.length-1;
-        flat.push(px,pz,y??N.terrain(px,pz),i===0?anchor[7][3]:loop?site.id:0);
+      const joins=new Map([[x+','+z,anchor[7][3]]]);
+      const label=names.push(site.name)-1;
+      for(const [index,lane] of site.lanes.entries()){
+        const flat=[];
+        for(const [i,[px,pz,y]] of lane.entries()){
+          let key=0;
+          if(i===0||i===lane.length-1){
+            const point=px+','+pz;
+            if(!joins.has(point))joins.set(point,site.id+joins.size);
+            key=joins.get(point);
+          }
+          flat.push(px,pz,y??N.terrain(px,pz),key);
+        }
+        const row=[site.id+index,label,6,0,6,0,2,flat];
+        roads.push(row);
+        datumRows.add(row);
       }
-      const row=[site.id,names.push(site.name)-1,7,0,6,0,2,flat];
-      roads.push(row);
-      datumRows.add(row);
     }
     // 真实赛道注入：主环（贴地 y=0，末端回起点闭合）+ 到最近既有路 junction 节点的联络线。
     // 环不进 keepRoad 窗口裁剪——每环几百样本恒定在场，大地图全程可见/可传送；

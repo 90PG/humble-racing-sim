@@ -345,12 +345,15 @@ async function main(){
       assert(Math.abs(y-expected)<.6,'Huka elevation');
     }
     const {track}=await N.buildTrack(N.mergedMap(false,285891,-311877));
-    const a=N.near(track,285891,-311945),b=N.near(track,285978,-311937);
-    assert.equal(track.roads[b.sample.road].label,'Huka Falls Car Park');
-    assert(N.route(track,a.index,b.index)?.length>1);
-    assert(N.route(track,b.index,a.index)?.length>1);
-    const road=track.roads[b.sample.road];
-    for(let k=road._start+1;k<=road._end;k++){
+    const a=N.near(track,285891,-311945);
+    for(const [x,z] of [[285910,-311897],[285992,-311968],[285956,-312032],[285972,-311959],[285934,-311979]]){
+      const b=N.near(track,x,z);
+      assert(b.distance<1);
+      assert.equal(track.roads[b.sample.road].label,'Huka Falls Car Park');
+      assert(N.route(track,a.index,b.index)?.length>1);
+      assert(N.route(track,b.index,a.index)?.length>1);
+    }
+    for(const road of track.roads.filter(r=>r.label==='Huka Falls Car Park'))for(let k=road._start+1;k<=road._end;k++){
       const p=track.samples[k-1].p,q=track.samples[k].p;
       assert(Math.abs(q.y-p.y)<.16*Math.hypot(q.x-p.x,q.z-p.z),'steep driveway at '+k);
     }

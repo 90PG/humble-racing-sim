@@ -427,7 +427,7 @@ function nzLandmarkModel(mark,add0,box0){
 // （OSM 轮廓/节点 → aeqd nation 帧），yaw = −长轴方位角（dims 输出）。
 const NZ_EXTRA_LANDMARKS=[
   // Scenic sites use separate drivable waypoints from the regional road packs.
-  {n:'胡卡瀑布',model:'hukafalls',x:286074,z:-312050,baseElevation:337.4,driveX:285978,driveZ:-311937,rx:12,rz:22,h:16,kind:'attraction'},
+  {n:'胡卡瀑布',model:'hukafalls',x:286074,z:-312050,baseElevation:337.4,driveX:285992,driveZ:-311968,rx:12,rz:22,h:16,kind:'attraction'},
   {n:'好牧羊人教堂',model:'churchofthegoodshepherd',x:-185605,z:281200,driveX:-185604,driveZ:281235,rx:6,rz:7,h:10,kind:'cathedral',yaw:-15},
   {n:'摩拉基大圆石',model:'moerakiboulders',x:-154485,z:429864,driveX:-154469,driveZ:430558,rx:17,rz:14,h:3,kind:'attraction',yaw:-48},
   {n:'天空塔',model:'skytower',x:174967,z:-515914,rx:14,rz:14,h:328,kind:'tower'},
