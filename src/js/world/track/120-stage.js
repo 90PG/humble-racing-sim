@@ -83,7 +83,7 @@ function disposeCar(c){
   disposeSceneGroup(c.root);
 }
 let _initSeedUsed=false;
-function loadStage(i,customSeed=null){game.replay?.reset();game.stageIndex=clamp(i,0,STAGES.length-1);const st=STAGES[game.stageIndex];game.stageDef=st;
+function loadStage(i,customSeed=null,entry=null){game.replay?.reset();game.stageIndex=clamp(i,0,STAGES.length-1);const st=entry||STAGES[game.stageIndex];game.stageDef=st;
 if(st.roam||st.real)stageSeed=st.fixSeed; // 固定地图/真实赛道：种子恒定（天气、散布、圈速纪录都可复现）
 else if(customSeed!=null)stageSeed=customSeed>>>0;
 else if(!_initSeedUsed&&params.has('seed')){const value=params.get('seed');stageSeed=/^\d{1,10}$/.test(value)?Math.min(4294967295,+value):1337;_initSeedUsed=true}

@@ -29,6 +29,7 @@ const BLOCKS = [
     'src/data/japan-crossings.js',
     'src/data/japan.js',
     'src/data/nz.js',
+    'src/data/nz-thumb-land.js',
     'src/data/nz-sh-refs.js',
     'src/data/nz-road-tags.js',
     'src/data/nz-road-widths.js',

@@ -1688,6 +1688,21 @@ function makeNationWorld(cfg){
         const hit=cityNearest(x,z);
         si=hit.distance<=60?hit.index:citySpawnNear(x,z).index;
       }else si=citySpawnNear(x,z).index;
+      if(st.randomRegionEntry){
+        const inside=p=>RallyRuntime.regionDistance(st.nat.outline,p.x,p.z)===0;
+        if(si<0||!inside(game.track.samples[si].p)){
+          // A neighbouring region may own the nearest arterial.
+          let best=Infinity;
+          si=-1;
+          for(const road of ROAM_ROADS){
+            for(let i=road._start;i<=road._end;i++){
+              const p=game.track.samples[i].p,d=(p.x-x)**2+(p.z-z)**2;
+              if(d<best&&inside(p)){best=d;si=i}
+            }
+          }
+          if(si<0)throw new Error('No road in '+st.nat.id);
+        }
+      }
     }else if(game.car){
       const near=cityNearest(game.car.position.x,game.car.position.z);
       si=near.index;

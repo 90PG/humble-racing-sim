@@ -274,10 +274,14 @@ function stageThumb(i){
       // （试点索引区少时也是「国土框里的一角」，不会和区卡缩略图长得一样）；区卡用本区数据；三城旧漫游走 api 兜底
       const trail=s.nation&&s.id===s.nation,api=cityStageApi(s),N=trail?NATIONS[s.nation]:null;
       const js=trail?N.cfg.index:(s.nat?[s.nat]:[]);
+      // 海域也在部分大区的加载范围内。只给菜单换陆地轮廓，保留原有加载边界。
+      const nz=s.nation==='nz';
+      const rings=js.flatMap(j=>(nz && typeof NZ_THUMB_LAND!=='undefined' && NZ_THUMB_LAND[j.id]) ||
+        (Array.isArray(j.outline)?j.outline:[])).filter(o=>o?.length>=6);
       // 区卡取景=outline 并集 bbox（海岸线剪影充满卡片——島嶼県諸岛不再缩在行政 envelope 角落）；
       // 纵断卡仍按干线 bounds 定框。outline 缺席时回退 j.bounds / api.bounds。
-      const outlineBox=js.reduce((b,j)=>{
-        for(const o of Array.isArray(j.outline)?j.outline:[])for(let k=0;k<o.length;k+=2)
+      const outlineBox=rings.reduce((b,o)=>{
+        for(let k=0;k<o.length;k+=2)
           b=b?[Math.min(b[0],o[k]),Math.min(b[1],o[k+1]),Math.max(b[2],o[k]),Math.max(b[3],o[k+1])]:[o[k],o[k+1],o[k],o[k+1]];
         return b;
       },null);
@@ -285,17 +289,18 @@ function stageThumb(i){
       const [x0,z0,x1,z1]=bounds;
       const scale=Math.min(216/(x1-x0),112/(z1-z0)),ox=120-(x0+x1)*scale*.5,oz=67.5-(z0+z1)*scale*.5;
       ctx.lineJoin='round';ctx.lineCap='round';
-      for(const j of js){ // 海岸线陆地剪影垫底（多环=島嶼県諸岛/多岛大区；回退时单环行政界也能画）
-        for(const o of Array.isArray(j.outline)?j.outline:[]){
-          if(!o)continue;
+      if(nz && rings.length){
+        ctx.fillStyle='#25495c';ctx.fillRect(0,0,240,135);
+      }
+      for(const o of rings){
           ctx.beginPath();
           ctx.moveTo(o[0]*scale+ox,o[1]*scale+oz);
           for(let k=2;k<o.length;k+=2)ctx.lineTo(o[k]*scale+ox,o[k+1]*scale+oz);
           ctx.closePath();
+          if(nz){ctx.fillStyle='#537260';ctx.fill()}
           // 暗描边托住浅色区界，避免复杂拐点在卡片尺寸下发虚或出现尖刺。
-          ctx.strokeStyle='rgba(8,18,23,.72)';ctx.lineWidth=2.8;ctx.stroke();
-          ctx.strokeStyle='#91a79e';ctx.lineWidth=1.05;ctx.stroke();
-        }
+          ctx.strokeStyle='rgba(8,18,23,.72)';ctx.lineWidth=nz ? (trail ? .9 : 1.9) : 2.8;ctx.stroke();
+          ctx.strokeStyle=nz?'#b9dacc':'#91a79e';ctx.lineWidth=nz ? (trail ? .42 : .9) : 1.05;ctx.stroke();
       }
       ctx.lineCap='round';
       const previews=js.length?js.flatMap(j=>j.preview||[]):api.preview;
@@ -482,9 +487,26 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   }
 }
 let homeStarting=false,homeMapError='',homeMapRetryStage=-1;
+function homeRegionEntry(stage){
+  if(stage.nation!=='nz'||stage.circuitTrack||stage.id===stage.nation||
+     (params.get('stage')===stage.id&&params.has('at')))return stage;
+  const region=stage.nat;
+  if(!region?.outline?.length||!region.preview?.length)return stage;
+  const roads=region.preview.filter(p=>p[0]<=4&&p.length>=5);
+  // Sample without replacement so a clipped border segment can be skipped.
+  while(roads.length){
+    const i=Math.floor(Math.random()*roads.length),p=roads[i];
+    roads[i]=roads[roads.length-1];roads.pop();
+    const k=1+2*Math.floor(Math.random()*((p.length-3)/2));
+    const x=(p[k]+p[k+2])/2,z=(p[k+1]+p[k+3])/2;
+    if(RallyRuntime.regionDistance(region.outline,x,z)===0)
+      return {...stage,nat:{...region,start:[x,z]},randomRegionEntry:true};
+  }
+  return stage;
+}
 async function startHomeRace(){
   if(homeStarting)return;
-  const index=homeStage,target=STAGES[index],initialRound=game.race.round;
+  const index=homeStage,target=homeRegionEntry(STAGES[index]),initialRound=game.race.round;
   const current=()=>homeTab==='race'&&homeStage===index&&game.race.round===initialRound&&game.race.state==='title';
   if(!stageAvailable(target))return;
   homeStarting=true;
@@ -500,7 +522,7 @@ async function startHomeRace(){
       }
       if(!current())return;
     }
-    if(target.nation||index!==game.stageIndex)loadStage(index);
+    if(target.nation||index!==game.stageIndex)loadStage(index,null,target);
     if(!game.track.roam&&game.prewarmer){
       const start=$('home-start'),track=game.track,round=game.race.round;
       const readyToStart=()=>game.track===track&&game.race.round===round&&homeStage===index&&
