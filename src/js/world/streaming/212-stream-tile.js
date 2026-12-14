@@ -310,6 +310,7 @@ function buildTileWater(tile,land){
 
 // Capture exactly the same cross-sections and junction rings as the road
 // renderer. Bridge decks and tunnel linings never become terrain controls.
+let roadBedPool;
 function* cityBedMeshSteps(tile){
   const {x0,z0}=tile,track=game.track,S=track.samples,seen=new Set();
   const asyncBed=track.nation==='nz'&&Number.isFinite(stream.deadline)&&
@@ -325,7 +326,6 @@ function* cityBedMeshSteps(tile){
   const profile=s=>[corner(s,cityOuterHalfWidth(s,-1),-1),corner(s,s.w*.5,-1),
                    corner(s,s.w*.5,1),corner(s,cityOuterHalfWidth(s,1),1)];
   const reach=TILE*.5+Math.max(55,track.spatial.maxSpan+track.width*.5+6);
-let roadBedPool;
   let visited=0;
   for(const i of citySamplesNear(x0+TILE/2,z0+TILE/2,reach,[])){
     if((++visited&31)===0&&performance.now()>stream.deadline)yield;
