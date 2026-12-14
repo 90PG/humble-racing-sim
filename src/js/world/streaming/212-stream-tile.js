@@ -321,6 +321,20 @@ function buildTileWater(tile,land){
 // Capture exactly the same cross-sections and junction rings as the road
 // renderer. Bridge decks and tunnel linings never become terrain controls.
 let roadBedPool;
+function submitBuildings(chunk){
+  if(!Number.isFinite(stream.deadline)||typeof ROAD_BED_WORKER==='undefined'||
+     typeof Worker==='undefined'||!RallyRuntime.WorkerPool)return null;
+  roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,2000);
+  // Snapshot only direct neighbours, never the live scene or tile callbacks.
+  const snapshot=b=>({
+    x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1,
+    x:b.x,z:b.z,top:b.top,bottom:b.bottom,points:b.points,edges:b.edges,
+    order:b.order,chunk:{x0:b.chunk.x0,z0:b.chunk.z0,seq:b.chunk.seq}
+  });
+  const rows=chunk.rows.map(b=>({...snapshot(b),y:b.y,wall:b.wall,tint:b.tint,seed:b.seed,
+    neighbours:new Set(Array.from(b.neighbours,snapshot))}));
+  return roadBedPool.run({buildings:{x0:chunk.x0,z0:chunk.z0,rows}});
+}
 function* cityBedMeshSteps(tile){
   const {x0,z0}=tile,track=game.track,S=track.samples,seen=new Set();
   const asyncBed=track.nation==='nz'&&Number.isFinite(stream.deadline)&&

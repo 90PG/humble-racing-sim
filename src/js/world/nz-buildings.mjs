@@ -115,7 +115,7 @@ function roof(b,T,emit){
   visit(tree);
 }
 
-function geometry(T,chunk){
+export function geometry(T,chunk){
   const {x0,z0,rows}=chunk;
   const pos=[],uv=[],style=[],rgb=[],idx=[];
   for(const b of rows){
@@ -151,14 +151,28 @@ function geometry(T,chunk){
   return g;
 }
 
-export function nzBuildings(T){
+export function nzBuildings(T,submit){
   const grid=new Map();
   let seq=0;
   function refresh(dirty){
-    for(const chunk of dirty)chunk.replace(geometry(T,chunk));
+    for(const chunk of dirty){
+      const version=++chunk.version;
+      const job=submit?.(chunk);
+      if(!job){chunk.replace(geometry(T,chunk));continue}
+      job.then(({attributes,index})=>{
+        if(version!==chunk.version)return;
+        const g=new T.BufferGeometry();
+        for(const [key,{array,itemSize,normalized}] of Object.entries(attributes))
+          g.setAttribute(key,new T.BufferAttribute(array,itemSize,normalized));
+        g.setIndex(new T.BufferAttribute(index,1));
+        chunk.replace(g);
+      },()=>{
+        if(version===chunk.version)chunk.replace(geometry(T,chunk));
+      });
+    }
   }
   function attach(x0,z0,rows,replace){
-    const chunk={x0,z0,rows,replace,seq:seq++};
+    const chunk={x0,z0,rows,replace,seq:seq++,version:0};
     const dirty=new Set([chunk]);
     for(const [order,b] of rows.entries()){
       prepare(b);
@@ -175,6 +189,7 @@ export function nzBuildings(T){
     }
     refresh(dirty);dirty.clear();
     return (discard=false)=>{
+      chunk.version++;
       for(const b of rows){
         bins(b,k=>{
           const set=grid.get(k);

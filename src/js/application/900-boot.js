@@ -181,15 +181,27 @@ async function boot(){
       geo.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));
       game.post.prepare([new T.Mesh(geo,navRibbonMaterial())]);
       geo.dispose();
+      // Resolve linked material variants before accepting driving input.
+      const renderer=game.renderer,target=renderer.getRenderTarget();
+      if(renderer.compileAsync){
+        try{
+          renderer.setRenderTarget(game.post.sceneTarget);
+          await renderer.compileAsync(game.scene,game.camera);
+        }finally{renderer.setRenderTarget(target)}
+      }
     }
     suggestHomeScreen();
     await nextFrame();
+    const autoStart=params.has('autostart')&&!homeMapError&&!game.stageDef.menuFallback;
+    // Build the traffic grid and audio graph before the first driving frame.
+    const startNow=autoStart&&game.track?.nation==='nz'&&game.track.roam&&game.race.state==='title';
+    if(startNow)game.race.start();
     bootStatus(100,t('boot.ready'));
     startFrames(meter);
     setTimeout(()=>$('boot').classList.add('done'),250);
     setTimeout(()=>$('boot').classList.add('hidden'),850);
     exposeRuntime(meter);
-    if(params.has('autostart')&&!homeMapError&&!game.stageDef.menuFallback){
+    if(autoStart&&!startNow){
       const round=game.race.round;
       setTimeout(()=>{
         if(game.race.round===round&&game.race.state==='title')game.race.start();

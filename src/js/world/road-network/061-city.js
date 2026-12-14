@@ -1439,8 +1439,8 @@ function* buildCityBlocks(tile,grid,beds){
   if(blocks?.length)yield* cityBoxBuildings(tile,blocks,details,houses,grid);
   if(performance.now()>stream.deadline)yield;
   if(houses?.outlines.length){
-    const world=stream.nzBuildings??=RallyRuntime.nzBuildings(T);
-    const slot=tile.geos.length;
+    const world=stream.nzBuildings??=RallyRuntime.nzBuildings(T,submitBuildings);
+    let slot;
     let mesh;
     tile.detachBuildings=world.attach(tile.x0,tile.z0,houses.outlines,geometry=>{
       if(!mesh){
@@ -1449,6 +1449,7 @@ function* buildCityBlocks(tile,grid,beds){
         mesh.position.set(tile.x0,0,tile.z0);
         mesh.castShadow=mesh.receiveShadow=true;
         tile.meshes.push(mesh);
+        slot=tile.geos.length;
         stream.tileRoot.add(mesh);
       }else{
         mesh.geometry.dispose();

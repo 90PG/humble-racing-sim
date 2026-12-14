@@ -15,7 +15,8 @@ function bundle(entry, globalName) {
 function browserRuntime(){
   const worker=bundle('src/js/infrastructure/physics-worker.mjs');
   const inline=JSON.stringify(worker).replace(/</g,'\\u003c');
-  const bed=JSON.stringify(bundle('src/js/infrastructure/road-bed-worker.mjs')).replace(/</g,'\\u003c');
+  const three=require('node:fs').readFileSync(path.join(__dirname,'../src/vendor/three.js'),'utf8');
+  const bed=JSON.stringify('const window=self;\n'+three+'\n'+bundle('src/js/infrastructure/road-bed-worker.mjs')).replace(/</g,'\\u003c');
   return bundle('src/js/application/runtime.mjs','RallyRuntime')+'\nconst PHYSICS_WORKER='+inline+';\nconst ROAD_BED_WORKER='+bed+';\n';
 }
 module.exports={bundle,browserRuntime};
