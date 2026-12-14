@@ -926,7 +926,7 @@ function makeNationWorld(cfg){
     for(const id of N.resident){
       const pack=N.packs.get(id);
       if(!pack?.elevGrid)continue;
-      const local=N.key==='nz'&&id==='waikato'&&typeof NZ_HUKA_DEM!=='undefined'?NZ_HUKA_DEM:[];
+      const local=N.key==='nz'&&typeof NZ_SCENIC_DEM!=='undefined'?(NZ_SCENIC_DEM[id]||[]):[];
       for(const layer of [pack,pack.survey,...local]){
         if(!layer?.elevGrid)continue;
         if(layer!==pack&&!layer._elev16)layer._elev16=nationInt16(layer.elevData);
@@ -2292,7 +2292,8 @@ function makeNationWorld(cfg){
     get terrainCredit(){
       if(N.key==='japan'&&N.packs.get('tokyo')?.terrainSource==='GSI dem z12'&&N.resident.includes('tokyo'))
         return ['東京 · 出典 国土地理院 地理院タイル DEM · 全国 Copernicus GLO-90','https://maps.gsi.go.jp/development/ichiran.html'];
-      if(N.key==='nz'&&(N.activeCityOverlays().length||N.resident.some(id=>N.packs.get(id)?.survey)||window.CORRIDOR_sample))
+      if(N.key==='nz'&&(N.activeCityOverlays().length||N.resident.some(id=>N.packs.get(id)?.survey||
+        (typeof NZ_SCENIC_DEM!=='undefined'&&NZ_SCENIC_DEM[id]))||window.CORRIDOR_sample))
         return ['地形与桥面 · LINZ LiDAR DEM / DSM CC-BY 4.0 · Copernicus GLO-90','https://www.linz.govt.nz/data/linz-data-service'];
       return ['地形 · Copernicus GLO-90 · © DLR/AirbusDS provided under Copernicus','https://spacedata.copernicus.eu/'];
     },

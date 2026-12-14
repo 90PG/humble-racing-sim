@@ -31,6 +31,17 @@ function updateHudDistrict(now){
   if(now>=state.checkAt){
     const {x,z}=game.car.position,name=cityDistrictAt(x,z);
     const relocated=Math.hypot(x-state.x,z-state.z)>300;
+    if(game.track.nation==='nz'&&game.stageDef?.nat&&!game.stageDef.circuitTrack){
+      const world=NATIONS.nz;
+      if(!state.regionPoint||Math.hypot(x-state.regionPoint.x,z-state.regionPoint.z)>20){
+        state.regionPoint={x,z};
+        state.region=world.cfg.index.find(region=>world.previewDistance(region,x,z)===0);
+      }
+      const scene=$('stage-scene');
+      const title=state.region&&state.region.id!==game.stageDef.nat.id?
+        trName(state.region.name)+t('nat.sceneSuffix'):tOr('stage.'+game.stageDef.id+'.scene',game.stageDef.scene);
+      if(scene.textContent!==title)scene.textContent=title;
+    }
     state.x=x;state.z=z;state.checkAt=now+150;
     if(name&&name!==state.name){
       if(name!==state.candidate){state.candidate=name;state.since=now}

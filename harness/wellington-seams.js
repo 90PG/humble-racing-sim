@@ -9,7 +9,7 @@ const code=[
   ...['nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
   process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
-  world('terrain/130-ground'),read('data/nz-huka'),'const settings={traffic:0};',
+  world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),'const settings={traffic:0};',
   nation.slice(0,nation.indexOf('  return N;')),
   'return Object.assign(N,{mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:[],aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
@@ -335,6 +335,21 @@ async function checkNationalStructures(){
 }
 
 async function main(){
+  if(process.argv.includes('--tekapo')){
+    N.resident=['canterbury'];
+    N.packs.set('canterbury',load('canterbury'));
+    N.refreshLayers();
+    for(const [x,z,expected] of [[-185613,281223,712.63],[-185605,281200,715.05],[-185605,281080,707.7]]){
+      const y=N.terrain(x,z);
+      console.log({x,z,y});
+      assert(Math.abs(y-expected)<.35,'Tekapo elevation');
+    }
+    const {track}=await N.buildTrack(N.mergedMap(false,-185605,281200));
+    const hit=N.near(track,-185604,281235);
+    assert.equal(track.roads[hit.sample.road].label,'Pioneer Drive');
+    assert(Math.abs(hit.p.y-712.57)<1);
+    return;
+  }
   if(process.argv.includes('--huka')){
     N.resident=['waikato'];
     N.packs.set('waikato',load('waikato'));

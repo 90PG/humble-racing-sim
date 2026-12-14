@@ -4,10 +4,12 @@
 // streamTick 解码出假瓦位把异步构建全部建成虚空瓦（真瓦位永远建不出来，NZ 远北地形全是窟窿）。
 const tileKey=(ix,iz)=>(ix+8192)*16384+(iz+8192);
 function tileFine(ix,iz){
-  // The narrow Huka gorge crosses tiles beyond the road detail radius.
-  if(game.track.nation==='nz'&&typeof NZ_HUKA_DEM!=='undefined'){
-    const [x,z,step,w,h]=NZ_HUKA_DEM[1].elevGrid;
-    if((ix+1)*TILE>x&&ix*TILE<x+step*(w-1)&&(iz+1)*TILE>z&&iz*TILE<z+step*(h-1))return true;
+  // Preserve narrow gorges and shorelines beyond the road detail radius.
+  if(game.track.nation==='nz'&&typeof NZ_SCENIC_DEM!=='undefined'){
+    for(const layers of Object.values(NZ_SCENIC_DEM))for(const {elevGrid} of layers){
+      const [x,z,step,w,h]=elevGrid;
+      if(step<=FINE_CELL&&(ix+1)*TILE>x&&ix*TILE<x+step*(w-1)&&(iz+1)*TILE>z&&iz*TILE<z+step*(h-1))return true;
+    }
   }
   const x0=ix*TILE,z0=iz*TILE,pts=samplesNear(x0+TILE*.5,z0+TILE*.5,TILE*.7071+TILE_SKEW,stream._near);
   for(let m=0;m<pts.length;m++){const p=game.track.samples[pts[m]].p,dx=Math.max(x0-p.x,0,p.x-(x0+TILE)),dz=Math.max(z0-p.z,0,p.z-(z0+TILE));if(dx*dx+dz*dz<TILE_SKEW*TILE_SKEW)return true}
