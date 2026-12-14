@@ -92,7 +92,7 @@ export function makeFpsMeter({game,params,applyQuality,toggleRoads,getStream,isS
   };
   // 250ms 采样：自适应降档（与可见性无关）+ 面板显示时的绘制与场景扫描
   const adaptive=params.get('adaptive')!=='0';
-  let lastChange=last;
+  let lastChange=last,pressure=0;
   const sample=(now,elapsed)=>{
     const cutoff=now-windowMs;
     let expired=0;
@@ -107,6 +107,12 @@ export function makeFpsMeter({game,params,applyQuality,toggleRoads,getStream,isS
         duration+=samples[i].dt;
         count++;
       }
+      if(game.track?.nation==='nz'&&count>30&&elapsed<1000){
+        const mean=duration/count;
+        pressure=Math.min(2000,Math.max(0,pressure+(mean>18?elapsed:mean<17?-elapsed*.5:0)));
+        if(pressure>=1500)game.reduceDistance=true;
+        if(pressure===0)game.reduceDistance=false;
+      }else{pressure=0;game.reduceDistance=false}
       if(count&&duration/count>25&&elapsed<1000)slowMs+=elapsed;
       else slowMs=0;
       if(slowMs>=3000){

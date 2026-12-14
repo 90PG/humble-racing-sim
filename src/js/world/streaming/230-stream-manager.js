@@ -65,6 +65,19 @@ function streamWants(S,cx,cz,ci){
     if(d2<=420*420)S.keepChunks.add(k);
   }
   const R=S.view;
+  // A second, narrow window at ten seconds of travel. Always retain
+  // the full local window for junctions, reversing and emergency stops.
+  if(positions&&S.lead){
+    const x=cx+S.lead.x,z=cz+S.lead.z;
+    for(const i of samplesNear(x,z,155,S._ahead??=[])){
+      if(i>=game.track.count||(positions[4*i]-x)**2+(positions[4*i+2]-z)**2>155**2)continue;
+      const k=Math.floor(i/LONG_CHUNK);
+      S.wantChunks.add(k);S.keepChunks.add(k);
+    }
+    for(let ix=Math.floor((x-120)/TILE);ix<=Math.floor((x+120)/TILE);ix++)
+      for(let iz=Math.floor((z-120)/TILE);iz<=Math.floor((z+120)/TILE);iz++)
+        S.wantTiles.add(tileKey(ix,iz));
+  }
   for(let ix=Math.floor((cx-R)/TILE);ix<=Math.floor((cx+R)/TILE);ix++)for(let iz=Math.floor((cz-R)/TILE);iz<=Math.floor((cz+R)/TILE);iz++){
     const dx=Math.max(ix*TILE-cx,0,cx-(ix+1)*TILE),dz=Math.max(iz*TILE-cz,0,cz-(iz+1)*TILE);
     if(dx*dx+dz*dz<=R*R)S.wantTiles.add(tileKey(ix,iz));
@@ -72,6 +85,11 @@ function streamWants(S,cx,cz,ci){
 }
 function streamQueue(S,cx,cz){
   const jobs=S.jobs;
+  const priority=(dx,dz)=>{
+    const d=dx*dx+dz*dz;
+    if(!S.lead||d<=140**2)return d;
+    return Math.min(d,140**2+(dx-S.lead.x)**2+(dz-S.lead.z)**2);
+  };
   jobs.length=0;
   for(const k of S.wantChunks){
     if(S.chunks.has(k))continue;
@@ -89,23 +107,25 @@ function streamQueue(S,cx,cz){
   for(const [key,c] of S.chunks){
     if(!c.it||!S.keepChunks.has(key))continue;
     const p=game.track.samples[c.ctx.a].p;
-    c.prio=(p.x-cx)**2+(p.z-cz)**2;
+    c.prio=priority(p.x-cx,p.z-cz);
     jobs.push(c);
   }
   for(const [key,t] of S.tiles){
     if(!t.job||!S.wantTiles.has(key))continue;
-    t.job.prio=((t.ix+.5)*TILE-cx)**2+((t.iz+.5)*TILE-cz)**2;
+    t.job.prio=priority((t.ix+.5)*TILE-cx,(t.iz+.5)*TILE-cz);
     jobs.push(t.job);
   }
   jobs.sort((a,b)=>a.prio-b.prio).reverse();
 }
 function streamSweep(S,cx,cz){
   const keepR=S.view+80;
+  let spare=game.track.nation==='nz'?6:0;
   let unloaded=0;
   for(const [key,t] of S.tiles){
     if(unloaded>=2)break;
     const dx=Math.max(t.ix*TILE-cx,0,cx-(t.ix+1)*TILE),dz=Math.max(t.iz*TILE-cz,0,cz-(t.iz+1)*TILE);
-    if(dx*dx+dz*dz<=keepR*keepR)continue;
+    if(S.wantTiles.has(key)||dx*dx+dz*dz<=keepR*keepR)continue;
+    if(t.h&&!t.job&&spare>0&&dx*dx+dz*dz<=(keepR+TILE)**2){spare--;continue}
     S.tiles.delete(key);
     tileUnload(t);
     if(t.h)S.farCoverageDirty=true;
@@ -132,7 +152,7 @@ function streamTick(focus=game.car){
   }
   const now=performance.now();
   const cruising=game.track.nation==='nz'&&S.budget===6;
-  S.deadline=now+(cruising?(S.jobs.length>12?3.6:2.4):S.budget);
+  S.deadline=now+(cruising?2.4:S.budget);
   const cx=focus.position.x,cz=focus.position.z,ci=Math.max(0,focus.trackIndex|0);
   if((cx-S.pcx)**2+(cz-S.pcz)**2>60*60){
     const chunks=game.track.cityMap?cityLocalChunks(cx,cz,125):[Math.floor(ci/LONG_CHUNK)];
@@ -143,6 +163,9 @@ function streamTick(focus=game.car){
   const moved=cruising?d2>10*10||S.view!==S.lastView:
     d2>30*30||now-S.lastWant>150&&(d2>=1||S.wi!==ci||S.view!==S.lastView);
   if(moved){
+    const distance=Math.sqrt(d2);
+    const lead=cruising&&distance>1&&distance<60?Math.min(360,Math.abs(focus.speed||0)*10):0;
+    S.lead=lead>70?{x:(cx-S.wx)*lead/distance,z:(cz-S.wz)*lead/distance}:null;
     S.lastWant=now;S.wx=cx;S.wz=cz;S.wi=ci;S.lastView=S.view;
     streamWants(S,cx,cz,ci);
   }
@@ -163,6 +186,8 @@ function streamTick(focus=game.car){
       job.done=job.ctx.done=true;
       if(game.track.nation==='nz')game.post?.prepare?.(job.ctx.group.children);
     }
+    // Limit new mesh batches submitted to the renderer per driving frame.
+    if(cruising)break;
   }
   let builtGuides=0;
   syncCityBackdropCoverage(S);

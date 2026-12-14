@@ -302,11 +302,14 @@ function imageryFlushFar(){
   game.renderer.copyTextureToTexture(tex,F.tex,null,offset);
   F.dirty.delete(key);
 }
+let farTurn=false;
 function imageryPump(){
-  imageryFlushFar();
+  const alternate=imageryUploads.size&&(imageryFar?.dirty.size||imageryFar?.horizon?.dirty.size);
+  const farOnly=alternate&&(farTurn=!farTurn);
+  if(!imageryUploads.size||farOnly)imageryFlushFar();
   // A downloaded image often overlaps several 160 m tiles. Coalesce writes
   // and only upload one completed canvas per frame, nearest first.
-  if(imageryUploads.size){
+  if(imageryUploads.size&&!farOnly){
     const p=game.car?.position;
     let best,nearest=Infinity;
     for(const t of imageryUploads){

@@ -181,6 +181,7 @@ function updateShadowFrame(){
   // 移动时让阴影和车身用同一帧姿态；low 档隔 2 帧刷新（阴影图已是 512²，跳帧进一步省顶点提交），停车后隔帧刷新
   const moving=Math.abs(game.car.speed)>.5||Math.abs(game.car.lateral)>.5,low=settings.quality==='low';
   idleShadowFrame++;
+  if(game.reduceDistance&&!low&&moving&&(idleShadowFrame&1))return;
   if((moving&&(!low||(idleShadowFrame%3)===0))||(!moving&&(idleShadowFrame&(low?7:1))===0))game.renderer.shadowMap.needsUpdate=true;
 }
 function addSky(){

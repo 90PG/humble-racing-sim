@@ -135,7 +135,7 @@ function nzSceneRange(cx,cz){
   return RallyRuntime.nzViewRange(buildings,metres,open,settings.quality);
 }
 function updateNzRange(S,dt){
-  S.range=lerp(S.range,S.rangeTarget,1-Math.exp(-dt*.65));
+  S.range=lerp(S.range,S.rangeTarget*(game.reduceDistance?.8:1),1-Math.exp(-dt*.65));
   const far=Math.ceil((S.range+750)/250)*250;
   if(game.camera.far!==far){game.camera.far=far;game.camera.updateProjectionMatrix()}
   const ring=S.terrainGrid.rings.find(r=>r.radius>=far+500);

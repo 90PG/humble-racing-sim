@@ -99,6 +99,13 @@ async function nzRoadTerrain(config,project){
     const active=new Map(cache);
     return (x,z)=>sample(active,x,z);
   };
+  window.CORRIDOR_prepare=async(x,z)=>{
+    const changed=window.CORRIDOR_tick(x,z);
+    await Promise.race([Promise.all([...inflight.values()]),new Promise(done=>setTimeout(done,3000))]);
+    if(!changed&&!dirty)return null;
+    dirty=false;
+    return window.CORRIDOR_snapshot();
+  };
   function sample(active,x,z){
     const t=active.get('c'+Math.floor(x/TILE)+'_'+Math.floor(z/TILE));
     if(!t)return null;

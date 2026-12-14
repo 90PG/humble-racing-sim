@@ -2140,6 +2140,7 @@ function makeNationWorld(cfg){
     const id=requestId,current=()=>id===requestId&&(!opts?.current||opts.current());
     const onProgress=opts&&opts.onProgress;
     const demJob=startDem(x,z);
+    const initialCorridor=N.key==='nz'&&opts?.entryRegion&&window.CORRIDOR_prepare?.(x,z);
     if(N.key==='nz'&&N.survey===undefined){
       N.survey=RallyRuntime.nzSurveyWindow(window.CITY_WEB_PACKS,
         async name=>JSON.parse(await readNationGzip(URL(name.slice(3)),'text')),TILE);
@@ -2217,8 +2218,10 @@ function makeNationWorld(cfg){
     }
     const dem=demJob&&N.demJob===demJob&&demJob.surface;
     if(dem)N.demJob=null;
-    const changed=!!(dem||opts?.corridor);
-    if(changed)N.nextDetail={dem:dem||N.nextDetail?.dem,corridor:opts?.corridor||N.nextDetail?.corridor};
+    const corridor=opts?.corridor||(initialCorridor&&await initialCorridor);
+    if(!current())return;
+    const changed=!!(dem||corridor);
+    if(changed)N.nextDetail={dem:dem||N.nextDetail?.dem,corridor:corridor||N.nextDetail?.corridor};
     // 同驻留包 + 同中心 + 签名已是最新：窗已就位（重复进场/传回同点），不再全量重建——
     // force 只保证「落地时窗是目标窗」；40 万样点全量 buildTrack 重来一遍纯属浪费
     if(!changed&&same&&!far&&!ovFresh&&N.builtGoal===N.navGoal&&N.builtSig===N.resident.join()+'#'+N.windowSeq)return;
