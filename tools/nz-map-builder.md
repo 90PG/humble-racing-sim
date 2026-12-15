@@ -12,8 +12,8 @@
 | --- | --- |
 | `update` | 核对 Geofabrik 全国源和 LINZ 目录，按同一快照生成路网、海岸线、地址、SH 编号、设施及轨道。检查全国道路地形，增量处理已安装和缓存中的精测图块，抽查各区主路和桥面 |
 | `update --expand 8` | 在上述范围外再选最多 8 个尚未处理的图块。按影像区域轮选，每轮从已精测较少的区域开始，区内优先主干道、桥面和高分辨率影像 |
-| `update --offline --strict` | 使用本地 PBF、目录、地形及测绘缓存复核。缺少必要输入会报错。严格模式在坡度、接点或疑点匹配异常时停止 |
-| `terrain` | 只更新道路高程、实测剖面和坡度报告。菜单 13 对应此操作 |
+| `update --offline --strict` | 使用本地 PBF、目录、地形及测绘缓存复核。缺少必要输入会报错。严格模式在主路疑点复查超限、同节点高差超限或有漏检时停止。桥面坡度单独列出供复核 |
+| `terrain` | 更新道路高程、实测剖面、主路疑点和全国桥面复查报告。菜单 13 对应此操作 |
 | `build --spot-check` | 按当前 OSM 选取每个大区首府附近主路及有条件的桥面。相同图块合并。菜单 14 对应此操作 |
 | `build --installed maps` | 用现有安装包的图块清单重新测量，可用于迁移测绘数据库 |
 
@@ -40,12 +40,13 @@ $PY tools/nz_map.py verify
 | --- | --- |
 | `maps/nz-source.json` | OSM 快照时间、SHA-256、导入算法和基础包摘要。全国源变更后先运行 `update`，避免将新设施导入旧路网 |
 | `.map-cache/road-dem/road-coverage.json` | 对游戏各区去重道路每 8 米和终点检查实际像素。区包统计含重叠，全国计数按 way 去重。图幅来源是候选采集批次，不能精确到单个像素的飞行日 |
+| `.map-cache/road-dem/bridge-grades.json` | 按 OSM way 去重，逐条复建各区包中标记为桥的道路。`steep` 统计高速超过 11% 或其他桥面超过 18% 的路段，`location` 记录最陡一段的两端坐标，顺序为游戏 x、z、高程，单位为米。`jumps` 是同节点高差超过 5 厘米的路段数。`unmatched` 列出未匹配的候选 |
 | `.map-cache/road-dem/road-grades.json` | 每条可疑干道取 40 米内最大高差处，按游戏实际加载的地形和相邻大区复建 400 米内的同编号路面。`grade` 为地形坡度，`roadGrade` 为路面坡度，均以小数表示。`jump` 为同节点高差，单位为米。高速超过 11%、其余两级干道超过 18% 或同节点高差超过 5 厘米时列入复核 |
 | `.map-cache/road-dem/road-imagery.json` | 每个有地面道路的 480 × 720 米图块取一个实际路面点，优先主要道路。按拍摄区和图幅范围匹配，`latest` 为最新可用影像，`rgb` 为选用影像，`dem` 为裸地高程，`pair` 为同批次地形和地表组合。索引指向 `layers`，缺测用 −1。`terrain` 的 1、2、3 表示全国 LiDAR、等高线、区域补测。代表点覆盖只说明可申请资料。另将所有用等高线的道路采样点与区域高程采集范围和图幅核对，`contourOverlaps` 按批次列出相交点数及道路编号 |
 | `.map-cache/road-dem/motorway-report.json` 和 `tunnel-report.json` | 高速公路精测区外的追踪里程、可靠里程、桥面和各洞口的采纳或排除原因 |
 | `.map-cache/nz-survey/spot-check.json` | 实际处理的抽查图块、道路编号、桥面标记、分道路宽度断面和白黄线数量、来源与排除统计。`roads[].widthFallback` 记录回退原因，`checks` 记录该道路每种筛选结果的数量。图块的 `stats` 包含同块其他道路 |
 
-**验收时先看缺口。** 在 `road-coverage.json` 中，LiDAR 覆盖率按 `national.lidar / (national.lidar + national.contour + national.missing)` 计算。检查 `national.missing` 和 `gaps`，再看 `road-imagery.json` 的 `stats.reviewSamples`。若后者大于零，按 `contourOverlaps` 列出的图集和道路核对有效像素。严格模式通过后仍需查看这项和抽查结果中的 `current`、`complete` 与 `widthFallback`。坡度报告应同时满足 `flagged = 0` 和 `unmatched` 为空。
+**验收时先看缺口。** 在 `road-coverage.json` 中，LiDAR 覆盖率按 `national.lidar / (national.lidar + national.contour + national.missing)` 计算。检查 `national.missing` 和 `gaps`，再看 `road-imagery.json` 的 `stats.reviewSamples`。若后者大于零，按 `contourOverlaps` 列出的图集和道路核对有效像素。严格模式通过后仍需查看这项和抽查结果中的 `current`、`complete` 与 `widthFallback`。主路报告应同时满足 `flagged = 0` 和 `unmatched` 为空。桥面报告应满足 `jumps = 0` 且 `unmatched` 为空。可用 `node harness/wellington-seams.js --bridges --strict` 单独重跑桥面检查。桥面坡度由桥头、净空和已有测量共同约束，`steep` 只提示复核，不能据此直接压平桥面。
 
 全国高程先读取 LINZ 全国 1 米 DEM 的 8 米概览，再按采集时间叠加较新的区域数据。只在有效像素上替换，空洞继续使用已有 LiDAR 或 8 米等高线。近景高速引道与洞口另读原生 1 米窗口。桥面用可见的地表或两侧可靠路面估计，地下路面依赖入口和净空约束。远景低精度地形仍保留。精测时，同年同分辨率的候选按采集结束时间排序，低优先级影像只补足有效像素之外的空缺。全国检查不需要下载所有原始正射影像，`build --all --limit 0` 才会尝试全部影像测区，成本很高。
 

@@ -104,3 +104,66 @@ test('shared bridge endpoints stay fixed and a minor branch tapers to its next f
   assert.ok(P[29]>P[25]&&P[29]<P[45]);
   assert.equal(P[45],2);
 });
+
+function deckTrack(ways,groups=[]){
+  const owners=[],roads=[],values=[],levels=[];
+  for(const [index,{points,...road}] of ways.entries()){
+    const start=owners.length;
+    let run=0;
+    for(const [i,[x,y,z=0,level=0]] of points.entries()){
+      if(i)run+=Math.hypot(x-points[i-1][0],z-(points[i-1][2]??0));
+      values.push(x,y,z,run);
+      levels.push(level);
+      owners.push(index);
+    }
+    roads.push({structure:1,rank:1,...road,_start:start,_end:owners.length-1});
+  }
+  const joins=new Map();
+  for(const group of groups)for(const i of group)joins.set(i,group);
+  const P=Float64Array.from(values),cm=Int16Array.from(levels);
+  const nearby=(_,out)=>{
+    out.length=0;
+    for(let k=0;k<owners.length;k++)out.push(k);
+  };
+  fitNzRoadGrades(P,owners,roads,joins,nearby,cm);
+  return {y:owners.map((_,i)=>P[4*i+1]),roads,cm};
+}
+
+test('an estimated bridge crosses a riverbed between supports at its actual station distances',()=>{
+  const points=[[0,40],[4,24,0,400],[11,2,0,650],[25,41]];
+  const {y,cm,roads}=deckTrack([{points}]);
+  assert.deepEqual(y.map(v=>+v.toFixed(4)),[40,40.16,40.44,41]);
+  assert.deepEqual([...cm],[0,2016,4494,0]);
+  assert.equal(roads[0].estimatedGrade,true);
+  for(const condition of [{datum:true},{fixedProfile:true},{surveyed:[0,1,0,0]},
+    {structure:-1},{openApproach:true}]){
+    assert.deepEqual(deckTrack([{points,...condition}]).y,[40,24,2,41]);
+  }
+  assert.deepEqual(deckTrack([{points,blendedDeck:true,fixedProfile:true}]).y,y);
+  assert.deepEqual(deckTrack([{points:[[0,0],[10,-.3],[20,0]]}]).y,[0,-.3,0]);
+});
+
+test('a dip extending into a reversed approach keeps both ends of the junction together',()=>{
+  const bridge={points:[[0,15],[7,2],[14,20]]};
+  const bank={structure:0,points:[[-25,20],[-14,20],[-7,18],[0,15]]};
+  const {y}=deckTrack([bridge,bank],[[0,6]]);
+  assert.ok(y[0]>18&&y[0]===y[6]);
+  assert.equal(y[3],20);
+  for(const [a,b] of [[0,1],[1,2],[4,5],[5,6]])assert.ok(Math.abs(y[a]-y[b])<=7*.14+1e-6);
+  for(const flag of [{datum:true},{fixedProfile:true},{openApproach:true},{structure:1}]){
+    const {y}=deckTrack([bridge,{...bank,...flag}],[[0,6]]);
+    assert.equal(y[0],15);
+    assert.deepEqual(y.slice(3),[20,20,18,15]);
+  }
+});
+
+test('an intermediate junction pins the span and a higher deck vetoes a loss of headroom',()=>{
+  const span={points:[[0,20],[10,7],[20,16],[30,4],[40,20]]};
+  const spur={structure:0,points:[[20,16],[20,16,10]]};
+  assert.deepEqual(deckTrack([span,spur],[[2,5]]).y,[20,18,16,18,20,16,16]);
+  const between={points:[[0,15],[10,10],[20,15]]};
+  const crossing=h=>({points:[[5,h,-10],[5,h,10]],fixedProfile:true});
+  assert.deepEqual(deckTrack([between,crossing(20)]).y,[15,10,15,20,20]);
+  assert.deepEqual(deckTrack([between,crossing(24)]).y,[15,15,15,24,24]);
+  assert.deepEqual(deckTrack([between,crossing(3)]).y,[15,15,15,3,3]);
+});

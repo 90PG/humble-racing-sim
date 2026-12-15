@@ -139,7 +139,7 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
     nearby(Math.min(i,j),candidates);
     for(const k of candidates){
       const other=at(k);
-      if(!other.structure||k===other._end)continue;
+      if(!other.structure||other===at(i)||k===other._end)continue;
       const c=4*k,ex=P[c+4]-P[c],ez=P[c+6]-P[c+2],det=dx*ez-dz*ex;
       if(Math.abs(det)<.0001)continue;
       const x=P[c]-P[a],z=P[c+2]-P[a+2],u=(x*ez-z*ex)/det,v=(x*dz-z*dx)/det;
@@ -147,8 +147,120 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
       if(u<1e-6&&joins.get(i)?.some(n=>at(n)===other)||
          u>1-1e-6&&joins.get(j)?.some(n=>at(n)===other))continue;
       const ground=height(i)*(1-u)+height(j)*u,deck=height(k)*(1-v)+height(k+1)*v;
+      if(at(i).structure===1&&deck<ground)continue;
       const sign=Math.sign(other.structure);
       out.push({index,u,sign,cap:Math.max(sign*ground,sign*deck-6.3)});
+    }
+  }
+  // A bare-earth grid can sample a riverbed or the road under a bridge.
+  // Where the dip reaches an abutment, follow only its directly connected
+  // surface approaches. Stop at the next junction or a survey control.
+  function abutment(i,grade){
+    const y=height(i),arms=[],group=joins.get(i);
+    const fixed={y,cap:y,arms:[]};
+    if(!group||group.length<2||!end(at(i),i)||at(i).blendedDeck)return fixed;
+    let floor=y,cap=Infinity;
+    for(const j of group){
+      if(j===i)continue;
+      const r=at(j);
+      if(!end(r,j)||r.structure||r.fixedProfile||r.datum||r.surveyed||r.scenic||
+         r.openApproach||r.passage||r.roundabout||Math.abs(height(j)-y)>.001)return fixed;
+      const dir=j===r._start?1:-1;
+      let k=j,d=0,support=y;
+      do{
+        k+=dir;
+        d=Math.abs(distance(k)-distance(j));
+        support=Math.max(support,height(k)-grade*d);
+      }while(!end(r,k)&&!joins.has(k)&&d<24);
+      // The sag must continue onto the bank. A normal uphill street
+      // behind an otherwise sound abutment is not a reason to lift it.
+      if(support-y>.4)floor=Math.max(floor,support);
+      cap=Math.min(cap,height(k)+grade*d);
+      arms.push({j,k,dir});
+    }
+    cap=Math.max(y,cap);
+    return {y:Math.min(cap,floor),cap,arms};
+  }
+  function fitSpan(first,last,deck){
+    const run=distance(last)-distance(first);
+    if(run<.25||last-first<2)return;
+    const threshold=deck.rank===0?.105:.17,grade=deck.rank===0?.095:.14;
+    let steep=false;
+    for(let i=first;i<last;i++){
+      if(Math.abs(height(i+1)-height(i))>threshold*(distance(i+1)-distance(i))+.001){
+        steep=true;
+        break;
+      }
+    }
+    if(!steep)return;
+    const left=abutment(first,grade),right=abutment(last,grade);
+    // Do not exaggerate a difference that the two banks cannot absorb.
+    function balance(a,b,i){
+      const rise=grade*run;
+      const target=Math.min(a.y,b.cap+rise);
+      return Math.min(a.cap,Math.max(height(i),target,b.y-rise));
+    }
+    left.y=balance(left,right,first);
+    right.y=balance(right,left,last);
+    const proposed=new Map();
+    function raise(i,y){
+      if(y>(proposed.get(i)??height(i))+.0001)proposed.set(i,y);
+    }
+    for(const {y,arms} of [left,right])for(const {j,k,dir} of arms){
+      if(y<=height(j)+.001)continue;
+      // The outer control can be high too. Carry its grade back towards
+      // the bridge, without increasing the proposed abutment elevation.
+      let floor=height(k);
+      for(let i=k-dir;i!==j;i-=dir){
+        floor=Math.max(height(i),floor-grade*Math.abs(distance(i+dir)-distance(i)));
+        const d=Math.abs(distance(i)-distance(j));
+        raise(i,Math.max(y-grade*d,Math.min(y+grade*d,floor)));
+      }
+      raise(j,y);
+    }
+    for(let i=first;i<=last;i++){
+      const t=(distance(i)-distance(first))/run;
+      raise(i,left.y*(1-t)+right.y*t);
+    }
+    // Preserve high deck stations but soften their transition into a
+    // lifted span. Stay within the grade reachable from both supports.
+    const fitted=i=>proposed.get(i)??height(i);
+    for(const dir of [1,-1]){
+      for(let i=dir>0?first+1:last-1;i>first&&i<last;i+=dir){
+        const d=distance(i)-distance(first);
+        const cap=Math.min(left.y+grade*d,right.y+grade*(run-d));
+        const next=fitted(i-dir)-grade*Math.abs(distance(i)-distance(i-dir));
+        raise(i,Math.min(next,cap));
+      }
+    }
+    // Check the interpolated crossing before applying any part of the fit.
+    // Raising a deck is safe for traffic below, but there may be another
+    // bridge above this deck or above one of the connecting ramps.
+    if(nearby){
+      const segments=new Set(),bounds=[];
+      for(const i of proposed.keys()){
+        if(i>at(i)._start)segments.add(i-1);
+        if(i<at(i)._end)segments.add(i);
+      }
+      for(const i of segments){
+        bounds.length=0;
+        crossings(i,i+1,i,bounds);
+        if(bounds.some(({sign,u,cap})=>sign>0&&fitted(i)*(1-u)+fitted(i+1)*u>cap+1e-5))return;
+      }
+    }
+    for(const [i,y] of proposed){
+      const delta=y-height(i);
+      P[4*i+1]=y;
+      if(levels)levels[i]=Math.min(32767,levels[i]+Math.round(delta*100));
+      at(i).estimatedGrade=true;
+    }
+  }
+  for(const r of roads){
+    if(r.structure!==1||r.surveyed||r.openApproach||(r.fixedProfile||r.datum)&&!r.blendedDeck)continue;
+    let start=r._start;
+    for(let i=start+1;i<=r._end;i++)if(i===r._end||joins.has(i)){
+      fitSpan(start,i,r);
+      start=i;
     }
   }
   // Only a true degree-two node can extend the same road through another

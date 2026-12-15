@@ -1594,6 +1594,10 @@ function makeNationWorld(cfg){
         points[points.length-1]===lowerBridgeJoin?points.length-4:-1;
       const bridgeHeight=rd.id===150870024?7.08:7.06;
       if(measured||bridgeEnd>=0||osakaDeckApproaches[rd.id])rd.fixedProfile=true;
+      // At the edge of a survey the profile can be only a fade back to
+      // bare earth. Distinguish this from a deck with a full-weight control.
+      if(N.key==='nz'&&rd.structure===1&&measured?.length&&measured.every(p=>!p||p[3]<.9999))
+        rd.blendedDeck=true;
       let distance=0;
       // 注入赛道行（11e10/12e10 段，全国分布）不进全局 bbox：spatial 索引格网和 natBounds 恒等
       // 窗口口径——否则格网被赛道撑成跨日全域（22MB→1.1GB 级）。赛道样点只在窗口落在赛道上时
