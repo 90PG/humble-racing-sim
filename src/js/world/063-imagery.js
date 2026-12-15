@@ -280,6 +280,21 @@ function imageryMarkFar(F,x,y,size){
   const bottom=Math.min(cols,Math.ceil((y+size)/IMAGERY_PATCH));
   for(let j=top;j<bottom;j++)for(let i=left;i<right;i++)F.dirty.add(i+j*cols);
 }
+// Poll the previous frame without waiting for queued GPU work.
+let imageryFence=null;
+function imageryUploadReady(){
+  const gl=game.renderer?.getContext?.();
+  if(!gl?.fenceSync)return true;
+  if(gl.isContextLost()){imageryFence=null;return false}
+  if(imageryFence?.gl===gl){
+    const status=gl.clientWaitSync(imageryFence.sync,0,0);
+    if(status===gl.TIMEOUT_EXPIRED)return false;
+    gl.deleteSync(imageryFence.sync);
+  }
+  const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  imageryFence=sync?{gl,sync}:null;
+  return true;
+}
 function imageryFlushFar(){
   let F=imageryFar;
   if(F?.horizon?.dirty.size&&(!F.dirty.size||(F.uploadHorizon=!F.uploadHorizon)))F=F.horizon;
@@ -299,18 +314,32 @@ function imageryFlushFar(){
   // Canvas origin is at the top, WebGL destination at the bottom. Three
   // flips the patch pixels using the destination texture's flipY setting.
   offset.set(x,IMAGERY_FAR_PX-size-y);
-  game.renderer.copyTextureToTexture(tex,F.tex,null,offset);
+  // Avoid the synchronous pixel-store queries in copyTextureToTexture.
+  const renderer=game.renderer,gl=renderer.getContext?.();
+  const target=renderer.properties?.get(F.tex)?.__webglTexture;
+  if(target&&gl&&renderer.state?.unbindTexture&&renderer.state.bindTexture){
+    renderer.state.bindTexture(gl.TEXTURE_2D,target);
+    try{
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+      gl.texSubImage2D(gl.TEXTURE_2D,0,offset.x,offset.y,gl.RGBA,gl.UNSIGNED_BYTE,ctx.canvas);
+      if(F.tex.generateMipmaps)gl.generateMipmap(gl.TEXTURE_2D);
+    }finally{renderer.state.unbindTexture()}
+  }else renderer.copyTextureToTexture(tex,F.tex,null,offset);
   F.dirty.delete(key);
 }
 let farTurn=false;
 function imageryPump(){
   const deadline=performance.now()+1;
-  const alternate=imageryUploads.size&&(imageryFar?.dirty.size||imageryFar?.horizon?.dirty.size);
+  const farDirty=imageryFar?.dirty.size||imageryFar?.horizon?.dirty.size;
+  const ready=(imageryUploads.size||farDirty)&&imageryUploadReady();
+  const alternate=imageryUploads.size&&farDirty;
   const farOnly=alternate&&(farTurn=!farTurn);
-  if(!imageryUploads.size||farOnly)imageryFlushFar();
+  if(ready&&(!imageryUploads.size||farOnly))imageryFlushFar();
   // A downloaded image often overlaps several 160 m tiles. Coalesce writes
   // and only upload one completed canvas per frame, nearest first.
-  if(imageryUploads.size&&!farOnly){
+  if(ready&&imageryUploads.size&&!farOnly){
     const p=game.car?.position;
     let best,nearest=Infinity;
     for(const t of imageryUploads){
@@ -320,23 +349,26 @@ function imageryPump(){
     if(best){imageryUploads.delete(best);best.imagery.tex.needsUpdate=true}
   }
   if(!imageryJobs.length)return;
-  let budget=2;
-  const carP=(typeof game.car!=='undefined'&&game.car)?game.car.position:null;
-  let order=null;
-  if(carP&&imageryJobs.length>4&&imageryInflight.size<16){
-    order=imageryJobs.map((j,i)=>{
-      const d=j.tile?((j.tile.x0+TILE*.5-carP.x)**2+(j.tile.z0+TILE*.5-carP.z)**2):
-        imageryFar?.horizon?10000+j.d*(j.atlas===imageryFar?5800:3600):1e18;
-      return d*2+(j.kind==='far'?1:0);
-    });
-    order=order.map((d,i)=>[d,i]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
-  }
-  const n=imageryJobs.length;
-  for(let k=0;k<n&&budget>0;k++){
-    const i=order?order[k]:k,e=imageryJobs[i].entry;
-    if(imageryInflight.size>=16||performance.now()>=deadline)break;
-    const eKey=imageryKey(e);
-    if(!imageryBitmaps.has(eKey)&&!imageryInflight.has(eKey)&&(imageryRetryAt.get(eKey)||0)<=Date.now()){imageryDecode(e);budget--}
+  // Only two distinct downloads can start. Select both in one pass,
+  // skipping shared, cached and backed-off sources before ranking.
+  if(imageryInflight.size<16){
+    const p=game.car?.position,now=Date.now();
+    let first,second,firstKey,best=Infinity,next=Infinity;
+    for(const job of imageryJobs){
+      const e=job.entry,key=imageryKey(e);
+      if(imageryBitmaps.has(key)||imageryInflight.has(key)||imageryMiss.has(key)||
+         imageryRetryAt.get(key)>now)continue;
+      const d=!p?0:job.tile?(job.tile.x0+TILE*.5-p.x)**2+(job.tile.z0+TILE*.5-p.z)**2:
+        imageryFar?.horizon?10000+job.d*(job.atlas===imageryFar?5800:3600):1e18;
+      if(d<best){
+        if(key!==firstKey){second=first;next=best}
+        first=e;firstKey=key;best=d;
+      }else if(key!==firstKey&&d<next){
+        second=e;next=d;
+      }
+    }
+    if(first)imageryDecode(first);
+    if(second&&imageryInflight.size<16&&performance.now()<deadline)imageryDecode(second);
   }
   // Always allow one ready job to make progress even after a slow upload.
   let painted=0;
