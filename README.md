@@ -14,9 +14,14 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 可直接试驾 [Johnsonville Road 下穿](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.227349,174.807841)、[Karori 低净空隧道](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.287542,174.756223) 和 [Helston 环岛](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.220665,174.807793)。[道路生成与数据范围](tools/nz-map.md#道路生成)说明了洞口、建筑避让、环岛、河道和乡道测宽的处理方式。
 
-本地版会优先读取 `maps/` 中已生成的高程块、走廊和精测成果。用 `node build.js --check` 验证本地预览。
+**200 MB 上限只适用于 ZCode 部署包。** 两种版本都从本机已生成的 `maps/` 读取地图。
 
-**ZCode 部署包**　运行 `npm run build:zcode`，使用已提交的 HEAD 和本机地图，生成 `.zcode-site/stage-wellington-zcode/` 及同名 ZIP。也可用 `npm run build:zcode -- --ref origin/main` 指定本地已有的 Git 版本。脚本检查 200 MB 压缩包上限。此版本带有全国路网和基础地形，浏览器按位置获取近景高程并缓存。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览](http://127.0.0.1:8148/)。详见[两种构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)。
+| 用途 | 命令 | 输出 |
+| --- | --- | --- |
+| 本地试驾 | `npm run build` | `.zcode-site/stage-wellington/`，优先使用随包的高程、走廊和精测成果 |
+| ZCode 打包 | `npm run build:zcode` | `.zcode-site/stage-wellington-zcode/` 及同名 ZIP。浏览器按位置下载近景高程并缓存，站点包含全国路网和基础地形 |
+
+用 `node build.js --check` 验证本地预览。ZCode 默认使用已提交的 HEAD。用 `npm run build:zcode -- --ref origin/main` 可指定本地已有的 Git 版本。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览部署包](http://127.0.0.1:8148/)。详见[构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)和[体积与断网实测](tools/nz-map-roadmap.md#15-本地版与-zcode-实测)。
 
 ### 车辆与轮组
 
@@ -58,7 +63,7 @@ REPLAY=1 node .map-cache/bench/nz-drive-bench.mjs .zcode-site/stage-wellington .
 
 ### 生成新西兰游戏地图
 
-**2026-12-15 验收**　[生成器 1.4](tools/nz-map-roadmap.md) 已检查 16 个大区约 108,127 公里的可驾驶道路。按 8 米间距和道路终点取样，93.92% 的点使用 LiDAR，6.08% 由等高线补足，缺失 0 个。371 条疑似陡坡干道在游戏中复建后均通过检查。航拍精测完成 61 个图块，路宽和标线仍在分批扩展。
+**2026-12-15 验收**　[全国地图生成器](tools/nz-map-roadmap.md) 已检查 16 个大区约 108,127 公里的可驾驶道路。按 8 米间距和道路终点取样，93.92% 的点使用 LiDAR，6.08% 由等高线补足，缺失 0 个。371 条疑似陡坡干道在游戏中复建后均通过检查。航拍测宽与标线按图块分批扩展，已打包数量和测绘进度见[验收记录](tools/nz-map-roadmap.md)。
 
 在项目根目录运行以下命令联网查新。需要 Node.js 依赖和 Python 3.11，脚本会准备测绘环境。生成器核对 Geofabrik 路网与 LINZ 目录，同步路灯、信号灯、过街点和路牌，复核全国道路高程与既有测区，抽查各区主路和桥面，最后构建本地站。
 
