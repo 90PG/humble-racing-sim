@@ -40,7 +40,7 @@ actual="$("$out/nz-map/nz-map" --version)"
 echo "$actual"
 "$out/nz-map/nz-map" regions
 cp tools/nz-map-builder.md "$out/nz-map/README.md"
-sed 's/(nz-map-builder\.md)/(README.md)/g' tools/nz-map-roadmap.md > "$out/nz-map/nz-map-roadmap.md"
+sed 's/(nz-map-builder\.md\([#)]\)/(README.md\1/g' tools/nz-map-roadmap.md > "$out/nz-map/nz-map-roadmap.md"
 cp tools/nz-map.command "$out/nz-map/"
 chmod +x "$out/nz-map/nz-map.command"
 "$py" - "$out/nz-map" <<'PY'
