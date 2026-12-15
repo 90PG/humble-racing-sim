@@ -255,6 +255,7 @@ function assemble(blocks, injects = {}, template = TEMPLATE) {
     ...(template==='src/page-wellington-hd.html'?[
       ['@@nz-picker-css@@','nz-picker.css'],['@@nz-photo-css@@','nz-photo.css'],
       ['@@nz-photo-html@@','nz-photo.html'],['@@nz-ferry-css@@','nz-ferry.css'],
+      ['@@nz-instruments-css@@','nz-instruments.css'],
     ]:[]),
   ]) {
     if (html.split(token).length !== 2) throw new Error(template + ' 需要一个 ' + token);
@@ -305,6 +306,7 @@ const HD_EXCLUDE = new Set([
   'src/data/japan.js', // HD 不带日本索引（JAPAN_INDEX 守卫下安全缺席；nz 分站同样只有新西兰）
 ]);
 const HD_INSERT = {
+  'src/js/presentation/hud/520-hud.js': ['src/js/presentation/hud/521-nz-instruments.js'],
   'src/js/world/062-nz-landmarks.js': ['src/js/world/062-nz-ferry.js'],
   'src/js/presentation/three-renderer/100-renderer.js': [
     'src/js/presentation/three-renderer/101-photo-lens.js','src/js/presentation/three-renderer/102-ferry-film.js',

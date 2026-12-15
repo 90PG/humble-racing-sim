@@ -257,6 +257,10 @@ function syncSettings(){
   syncChoice('mute',settings.muted?'1':'0');
   syncChoice('car',settings.car);
   syncChoice('camera',cameraMode);
+  if(game.instruments){
+    syncChoice('dashboard',settings.dashboard);
+    if(game.car?.spec)updateHudInstruments(game.car.spec);
+  }
   syncChoice('autogas',settings.autoGas?'1':'0');
   syncChoice('tour',settings.autoTour?'1':'0');
   $('traffic-row')?.classList.toggle('hidden',!trafficAvailable());

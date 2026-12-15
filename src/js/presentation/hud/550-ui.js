@@ -178,6 +178,7 @@ function bindHomePreviewPedal(){
 }
 function bindUI(){
   bindHomePreviewPedal();
+  if(typeof createVehicleInstruments==='function')game.instruments=createVehicleInstruments($('vehicle-instruments'));
   if(typeof nzPhotoMode==='function')game.photo=nzPhotoMode();
   if(typeof nzFerryService==='function')game.ferry=nzFerryService();
   const roadQuery=$('nav-road-query');
@@ -205,7 +206,7 @@ function bindUI(){
       updateHomeArrows($('home-cars'));
     }
   });
-  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-autogas],[data-tour],[data-traffic],[data-flyout-toggle]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）
+  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-dashboard],[data-autogas],[data-tour],[data-traffic],[data-flyout-toggle]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）
   document.addEventListener('click',e=>{
     const b=e.target.closest(controls);
     if(!e.target.closest('#toolbar'))closeFlyout();
@@ -269,6 +270,10 @@ function bindUI(){
     }
     if(mute!==undefined){
       settings.muted=mute==='1';game.audio.volume();saveSettings();syncSettings();return;
+    }
+    if(b.dataset.dashboard==='universal'||b.dataset.dashboard==='personal'){
+      settings.dashboard=b.dataset.dashboard;
+      saveSettings();syncSettings();return;
     }
     if(b.dataset.lang!==undefined){setLanguage(b.dataset.lang);return}
     if(b.dataset.traffic&&Object.hasOwn(RallyRuntime.trafficCounts,b.dataset.traffic)){

@@ -11,13 +11,13 @@ const choices = {
   quality:['low','medium','high'], drive:['auto','manual'], weather:['live','auto','dry','cloudy','wet','rain'],
   daylight:['live','auto','day','dusk','night','dawn','cycle'], raceOpp:[0,3,5,7], raceLaps:[1,2,3,5],
   raceSkill:['rookie','amateur','pro'], car:CAR_ORDER, lang:['auto','zh','en'],
-  traffic:['live','auto','off','light','normal','busy'],
+  traffic:['live','auto','off','light','normal','busy'], dashboard:['universal','personal'],
 };
 
 function defaults(touch){
   return {
     quality:touch?'low':'high', lang:'auto', volume:.7, fov:68, muted:true, stage:0, car:CAR_ORDER[0],
-    drive:'auto', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, wear:false,
+    drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, wear:false,
     autoGas:touch, autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, driverVisible:{}, upgrades:{},

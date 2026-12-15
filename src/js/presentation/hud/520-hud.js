@@ -13,6 +13,31 @@ function updateHudRpmScale(spec){
   }
   scale.parentElement.style.setProperty('--redzone',(spec.electric?0:100*(1-spec.redline/spec.maxRpm))+'%');
 }
+function updateHudInstruments(sp){
+  const car=game.car,gear=car.gear===-1?'R':car.gear===0?'N':sp.electric?'D':String(car.gear);
+  const speed=Math.round(Math.abs(car.speed)*3.6),rpm=Math.round(car.rpmVal||0);
+  const hot=!sp.electric&&rpm>sp.redline*.88;
+  if(!game.instruments?.update(settings.dashboard,car,speed,rpm,gear,hot)){
+    hudTxt($('speed'),String(speed).padStart(3,'0'));
+    const g=$('gear');
+    hudTxt(g,gear);
+    hudCls(g,'hot',hot);
+    updateHudRpmScale(sp);
+    hudTxt($('rpm-num'),String(rpm).padStart(4,'0'));
+    hudTr($('rpm'),'scaleX('+clamp(car.rpm,0,1).toFixed(3)+')');
+  }
+  // Shared shift cue stays on the same thresholds in both displays.
+  const leds=$('shift-leds');
+  if(!leds)return;
+  const flash=!sp.electric&&rpm>sp.shiftUp*.98&&Math.floor(performance.now()/70)%2===0;
+  const lo=sp.electric?0:sp.redline*.52,hi=sp.electric?sp.maxRpm:sp.shiftUp;
+  const lit=Math.round(clamp((rpm-lo)/(hi-lo),0,1)*12),key=lit+(flash?13:0);
+  if(leds._k===key)return;
+  leds._k=key;
+  hudCls(leds,'flash',flash);
+  const ch=leds.children;
+  for(let i=0;i<ch.length;i++)ch[i].className=i<lit?(i<4?'g':i<8?'y':'r'):'';
+}
 let hudDistrict=null;
 function updateHudDistrict(now){
   if(!game.track?.cityMap&&!hudDistrict)return;
@@ -97,7 +122,8 @@ function updateHUD(){if(!game.race||!game.car)return;updateHudDistrict(performan
   hudCls(ll,'hidden',!showLL);
   if(showLL)hudTxt(ll,t('hud.lastLap',{t:fmt(game.race.lastLap)}));
 }
-const gearTxt=game.car.gear===-1?'R':game.car.gear===0?'N':(sp.electric?'D':String(game.car.gear));hudTxt($('speed'),String(Math.round(Math.abs(game.car.speed)*3.6)).padStart(3,'0'));const gEl=$('gear');hudTxt(gEl,gearTxt);updateHudRpmScale(sp);const rpmV=Math.round(game.car.rpmVal||0),hotRpm=!sp.electric&&rpmV>sp.redline*.88;hudCls(gEl,'hot',hotRpm);if($('rpm-num'))hudTxt($('rpm-num'),String(rpmV).padStart(4,'0'));hudTr($('rpm'),'scaleX('+clamp(game.car.rpm,0,1).toFixed(3)+')');const leds=$('shift-leds');if(leds){const flash=!sp.electric&&rpmV>sp.shiftUp*.98&&Math.floor(performance.now()/70)%2===0;const lo=sp.electric?0:sp.redline*.52,hi=sp.electric?sp.maxRpm:sp.shiftUp,lit=Math.round(clamp((rpmV-lo)/(hi-lo),0,1)*12),ledKey=(flash?1:0)+'|'+lit;if(leds._k!==ledKey){leds._k=ledKey;hudCls(leds,'flash',flash);const ch=leds.children;for(let i=0;i<ch.length;i++)ch[i].className=i<lit?(i<4?'g':i<8?'y':'r'):''}}const sfInfo=SURFACE_PARAMS[game.car.surface];hudTxt($('surface-center'),t('surf.'+game.car.surface));hudTxt($('drift'),game.input.state.handbrake?t('hud.drift.handbrake'):(game.car.wheelspin||0)>.5?t('hud.drift.slip'):game.car.slip>3?t('hud.drift.drift'):t('hud.drift.grip'));hudCls($('drift'),'hot',game.input.state.handbrake||(game.car.wheelspin||0)>.5||game.car.slip>3);hudTxt($('camera-mode'),[t('hud.cam.chase'),t('hud.cam.hood')][cameraMode]||t('hud.cam.chase'));
+updateHudInstruments(sp);
+const sfInfo=SURFACE_PARAMS[game.car.surface];hudTxt($('surface-center'),t('surf.'+game.car.surface));hudTxt($('drift'),game.input.state.handbrake?t('hud.drift.handbrake'):(game.car.wheelspin||0)>.5?t('hud.drift.slip'):game.car.slip>3?t('hud.drift.drift'):t('hud.drift.grip'));hudCls($('drift'),'hot',game.input.state.handbrake||(game.car.wheelspin||0)>.5||game.car.slip>3);hudTxt($('camera-mode'),[t('hud.cam.chase'),t('hud.cam.hood')][cameraMode]||t('hud.cam.chase'));
 // 漫游：隐藏右侧进度/里程面板，当前道路与导航改在画面中上居中 HUD 显示；拉力赛段照旧是进度百分比 + 下一检查点
 {const rh=$('road-hud');
 if(roam){
