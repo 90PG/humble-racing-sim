@@ -17,9 +17,9 @@ from shapely import LineString, Polygon, box
 from shapely.affinity import translate
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
-from nz_cache import RasterCache,workspace,PBF,managed_pbf,prune_pbf,fingerprint
+from nz_cache import RasterCache,workspace,tile_workspace,PBF,managed_pbf,prune_pbf,fingerprint
 from nz_roads import Way,Building,extent,cell,road_index,INDEX_VERSION
-from nz_map import select_tiles,ALGORITHM,arguments
+from nz_map import select_tiles,ALGORITHM,arguments,SurveyCache
 from nz_coverage import inventory,expand_inventory,terrain_at
 from nz_linz import Cache,Asset,Catalog,sheet_bounds,ordered_collections
 from nz_gardens import ground_labels,ground_cover
@@ -333,6 +333,52 @@ class CacheTests(unittest.TestCase):
             self.assertTrue(c.exists() and d.is_symlink() and e.exists() and original.exists())
             self.assertEqual(files.status(),{"files":1,"bytes":4})
 
+    def test_each_tile_drops_new_rasters_and_keeps_existing_inputs(self):
+        self.assertEqual(arguments(["update"]).cache_mib,0)
+        self.assertEqual(arguments(["build","--all"]).cache_mib,0)
+        self.assertEqual(arguments(["update","--cache-mib","50"]).cache_mib,50)
+        with closing(RasterCache(self.root,0)) as files:
+            cache=Cache(self.root,offline=True,rasters=files)
+            self.addCleanup(cache.http.close)
+            borrowed=self.root/"nz-imagery"/"test"/"a.tiff"
+            borrowed.parent.mkdir(parents=True)
+            borrowed.write_bytes(b"photo")
+            files.touch(borrowed,created=True)
+            asset=Asset("rgb","nz-imagery/test/a.tiff",hashlib.sha256(b"photo").hexdigest(),
+                        .1,(0,0,100,100),"title","author")
+            for i in range(2):
+                with tile_workspace(cache,False,lambda s:None) as tile:
+                    self.assertEqual(tile.cached(asset),borrowed)
+                    self.assertEqual(len(list(self.root.glob("raw-*"))),1)
+                    path=tile.raw/"windows"/"hash"/"new.tiff"
+                    path.parent.mkdir(parents=True)
+                    path.write_bytes(b"new")
+                    tile.rasters.touch(path,created=True)
+                    tile.verified["test"]=path
+                    path.with_suffix(".sha256").write_text(tile.checked_digest(path))
+                self.assertFalse(tile.raw.exists())
+                self.assertFalse(cache.verified or cache.checked)
+                self.assertEqual(borrowed.read_bytes(),b"photo")
+                self.assertEqual(files.status(),{"files":1,"bytes":5})
+            with self.assertRaises(KeyboardInterrupt),tile_workspace(cache,False,print) as tile:
+                (tile.raw/"failed.part").write_bytes(b"incomplete")
+                raise KeyboardInterrupt()
+            self.assertFalse(tile.raw.exists())
+            self.assertEqual(cache.raw,self.root)
+            self.assertTrue(borrowed.exists())
+
+    def test_failed_readback_rolls_back_the_whole_tile(self):
+        old=dict(algorithm=ALGORITHM,widths={},paint=[],stats={"paint":{}},houses=[],credits=[])
+        key=(7,-9)
+        with closing(TileStore(self.root)) as store:
+            store.save(key,"sig",old,"before")
+            with patch.object(store,"hit",return_value=False),self.assertRaisesRegex(ValueError,"写入校验"):
+                store.save(key,"new",dict(old,widths={3:[[1,2,4.2]]}),"after")
+            self.assertTrue(store.hit(key,"sig"))
+            self.assertEqual(store.previous(key),old)
+            self.assertEqual(store.known("before",ALGORITHM),{key})
+            self.assertEqual(store.db.execute("SELECT count(*) FROM profiles").fetchone()[0],0)
+
     def test_temporary_refresh_preserves_a_previous_extract(self):
         path=self.root/PBF
         path.write_bytes(b"developer file")
@@ -400,6 +446,22 @@ class CacheTests(unittest.TestCase):
             self.assertFalse(store.unavailable("osm",ALGORITHM))
             self.assertIn(key,store.known("osm",ALGORITHM))
 
+    def test_failed_range_read_switches_to_whole_file_only_online(self):
+        from rasterio.errors import RasterioIOError
+        asset=Asset("rgb","nz-imagery/test/a.tiff","f"*64,.1,(0,0,100,100),"title","author")
+        cache=SurveyCache(self.root,report=lambda s:None)
+        self.addCleanup(cache.http.close)
+        roi=box(20,20,30,30)
+        window=cache.window(asset,roi)
+        with patch.object(Cache,"crop",side_effect=RasterioIOError("short read")):
+            cache.offline=True
+            with self.assertRaises(RasterioIOError):
+                cache.crop(asset,window)
+            self.assertFalse(cache.whole)
+            cache.offline=False
+            self.assertIsNone(cache.crop(asset,window))
+            self.assertIsNone(cache.window(asset,roi))
+
     def test_corrupted_and_enclosing_chips(self):
         from rasterio.windows import Window
         cache=Cache(self.root,offline=True)
@@ -440,6 +502,15 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(expand_inventory(result,set(),2),[(1,0),(0,0)])
         self.assertEqual(expand_inventory(result,{(1,0)},1),[(0,0)])
         self.assertEqual(arguments(["update","--expand","5"]).expand,5)
+
+    def test_expansion_rotates_regions_even_for_small_repeated_batches(self):
+        layers=[dict(key=f"nz-imagery/{name}/test",gsd=.1) for name in ("north","south","west")]
+        rows=[[i,r,1,0,0,0,i==1,1,r,r,1,1] for r in range(3) for i in range(3)]
+        result=dict(layers=layers,tiles=rows)
+        self.assertEqual(expand_inventory(result,set(),3),[(1,0),(1,1),(1,2)])
+        self.assertEqual(expand_inventory(result,{(1,0)},1),[(1,1)])
+        self.assertEqual(expand_inventory(result,{(1,0),(1,1)},1),[(1,2)])
+        self.assertEqual(len(set(expand_inventory(result,{(1,0)},99))),8)
 
     def test_catalog_prefers_capture_year_over_outdated_directory(self):
         def link(stem,title):

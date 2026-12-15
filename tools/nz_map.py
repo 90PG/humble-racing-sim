@@ -26,7 +26,7 @@ from nz_survey_store import TileStore, checksum
 from nz_samples import WindowRaster, Samples, prioritise_imagery
 from nz_houses import survey
 from nz_frontage import sidewalks
-from nz_cache import RasterCache, workspace, prune_pbf
+from nz_cache import RasterCache, workspace, tile_workspace, prune_pbf
 from nz_gardens import street_trees, ground_cover
 from nz_rail import bridge_profiles, ensure_tracks
 from nz_streets import ensure_streets, ALGORITHM as STREET_ALGORITHM
@@ -34,7 +34,7 @@ from nz_release import release
 from nz_base import ensure_base
 from nz_coverage import road_inventory,expand_inventory,terrain_at
 
-VERSION = "1.4"
+VERSION = "1.5"
 # Include the actual measurement code in the cache key in both source and frozen builds.
 MEASUREMENT = ("nz_road_widths.py","nz_roads.py","nz_markings.py","nz_linz.py","nz_samples.py",
                "nz_frontage.py","nz_houses.py","nz_gardens.py","nz_rail.py","nz_map.py")
@@ -54,6 +54,22 @@ ALGORITHM=algorithm()
 
 def report(text):
     print(text,flush=True)
+
+
+class SurveyCache(Cache):
+    """Fallback for truncated range reads after GDAL has exhausted retries."""
+    def crop(self,asset,win):
+        from rasterio.errors import RasterioIOError
+        try:
+            return super().crop(asset,win)
+        except RasterioIOError:
+            if self.offline:
+                raise
+            # Cache.open retries via the whole-file path, including the
+            # catalogue's SHA-256 and the same projection and bounds checks.
+            self.report(f"{Path(asset.key).name} 窗口读取失败，重新下载整幅并核验 SHA-256")
+            self.whole.add(asset.checksum)
+            return None
 
 
 def selftest():
@@ -300,6 +316,9 @@ def convert_tiles(opts,store,cache,db):
     report(f"OSM {osm[:12]} · LINZ 目录 {catalog.signature[:12]} · "+("离线缓存" if cache.offline else "已联网核对"))
     unchanged=store.known(source,ALGORITHM) if not opts.refresh else set()
     hit=skipped=made=failed=estimated=0
+    keep=getattr(opts,"cache_mib",0)>0
+    if opts.action=="build" and not keep:
+        report("逐块测绘，写入校验后立即清理本块新下载的影像和高程，保留已有缓存")
     reserved=set()
     for number,key in enumerate(keys,1):
         if opts.limit and made+failed>=opts.limit:
@@ -350,6 +369,8 @@ def convert_tiles(opts,store,cache,db):
                     store.skip(key,source,ALGORITHM)
                 continue
             size=0
+            if not keep:
+                reserved.clear()
             for asset in needed:
                 win=cache.window(asset,roi)
                 unit=(asset.checksum,win.flatten() if win else None)
@@ -364,9 +385,10 @@ def convert_tiles(opts,store,cache,db):
                 made+=1
                 continue
             start=time.monotonic()
-            row=convert(cache,key,ways,road_hash,roi,assets,geometry,buildings,land)
-            row["catalog"]=catalog.signature
-            store.save(key,sig,row,source)
+            with tile_workspace(cache,keep,report) as inputs:
+                row=convert(inputs,key,ways,road_hash,roi,assets,geometry,buildings,land)
+                row["catalog"]=catalog.signature
+                store.save(key,sig,row,source)
             made+=1
             w,p=row["stats"]["widths"],row["stats"]["paint"]
             report(f"  保留 {w.get('retained',0)} 个宽度断面，候选标线 {len(row['paint'])} 段 / "
@@ -381,9 +403,6 @@ def convert_tiles(opts,store,cache,db):
             report(f"{label} 失败，旧结果未替换 · {exc}")
             if opts.strict:
                 raise
-        finally:
-            if opts.action=="build" and cache.rasters:
-                cache.rasters.finish_tile(report)
     label="待生成" if opts.action=="plan" else "新生成"
     report(f"{label} {made}，命中 {hit}，缺测或不适用 {skipped}，失败 {failed}，预计新增源数据 {estimated/MIB:.1f} MiB")
     if opts.spot_check and opts.action=="build":
@@ -445,6 +464,9 @@ def arguments(argv=None):
             p.add_argument("--strict",action="store_true",help="道路坡度或衔接复核异常时终止")
             continue
         p.add_argument("--cache",type=Path,default=Path(".map-cache/nz-survey"),help="源文件和派生数据目录")
+        if action in ("update","build","plan"):
+            p.add_argument("--cache-mib",type=int,default=0,
+                           help="默认逐块清理新栅格，保留已有缓存。正数启用跨块复用，并限制受管缓存总量（MiB）")
         if action=="update":
             p.add_argument("--source",type=Path,help="指定全国 OSM PBF")
             p.add_argument("--offline","--skip-download",action="store_true",help="仅使用已缓存资料")
@@ -452,7 +474,6 @@ def arguments(argv=None):
             p.add_argument("--force",action="store_true",help="强制重建基础路网")
             p.add_argument("--expand",type=int,default=0,help="额外精测指定数量的道路图块，优先选择有精细影像的主路和桥面")
             p.add_argument("--strict",action="store_true")
-            p.add_argument("--cache-mib",type=int,default=4096)
             continue
         if action in ("build","pack","verify","streets","release"):
             p.add_argument("--output",type=Path,default=Path("maps"),help="游戏地图包目录")
@@ -460,10 +481,10 @@ def arguments(argv=None):
             p.add_argument("--dest",type=Path,default=Path(".map-cache/nz-releases"),help="地图压缩包输出目录")
         if action=="inspect":
             p.add_argument("--around",type=float,nargs=2,required=True,metavar=("LAT","LON"))
-        if action in ("build","prune"):
-            p.add_argument("--cache-mib",type=int,default=4096,help="图块完成后保留的受管栅格上限，默认 4096 MiB")
+        if action=="prune":
+            p.add_argument("--cache-mib",type=int,default=4096,help="清理后保留的受管栅格上限，默认 4096 MiB")
         if action in ("build","streets"):
-            p.add_argument("--temporary",action="store_true",help="本批共用新下载的 OSM 和栅格，退出时释放，保留索引、目录和测绘成果")
+            p.add_argument("--temporary",action="store_true",help="退出时也清理本批新下载的 OSM 和选择跨块复用的栅格，保留索引、目录和测绘成果")
         if action=="prune":
             p.add_argument("--apply",action="store_true",help="执行清理。省略时仅列出预计释放的空间")
             p.add_argument("--osm",action="store_true",help="同时清理已成功建索引且由程序下载的 OSM 原包")
@@ -581,7 +602,7 @@ def main(argv=None):
             return
         budget=getattr(opts,"cache_mib",4096)*MIB
         with workspace(opts.cache,getattr(opts,"temporary",False),budget) as files:
-            cache=Cache(opts.cache,opts.offline,not opts.offline,report,getattr(opts,"originals",False),files)
+            cache=SurveyCache(opts.cache,opts.offline,not opts.offline,report,getattr(opts,"originals",False),files)
             if update:
                 opts.source=cache.pbf(opts.source)
                 ensure_base(Path.cwd(),opts.source,report,opts.force,opts.region,opts.offline)

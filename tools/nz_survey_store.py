@@ -144,6 +144,10 @@ class TileStore:
             if source:
                 self.db.execute("INSERT OR REPLACE INTO current_inputs VALUES(?,?,?,?,?)",
                                 (*key,source,payload["algorithm"],checksum(blob)))
+            # Check before committing so a bad write also rolls back profiles,
+            # housing and the input stamp, leaving the previous tile reusable.
+            if not self.hit(key,signature):
+                raise ValueError(f"{key} 测绘结果写入校验失败")
 
     def status(self):
         counts = self.db.execute("""SELECT count(*),count(DISTINCT block),sum(widths),sum(paint),

@@ -2,9 +2,10 @@
 
 Only files successfully acquired by this builder are managed. Neither a
 developer-supplied file nor a derived tile, index, manifest or game pack can
-be a pruning candidate. Per-run temporary storage reuses common inputs.
+be a pruning candidate. New survey rasters normally live for one tile.
 """
 from contextlib import closing, contextmanager
+from copy import copy
 import json
 from pathlib import Path
 import shutil
@@ -183,6 +184,28 @@ class RasterCache:
     def finish_tile(self,report):
         if self.pending:
             self.trim(apply=True,report=report)
+
+
+@contextmanager
+def tile_workspace(cache,keep,report):
+    """Borrow existing rasters read-only. Only this tile owns its scratch files."""
+    if keep:
+        try:
+            yield cache
+        finally:
+            cache.rasters.finish_tile(report)
+        return
+    # Share HTTP, source metadata and original lookup paths, but don't leak
+    # verified paths or digest entries for files that disappear on exit.
+    tile=copy(cache)
+    tile.verified=cache.verified.copy()
+    tile.checked=cache.checked.copy()
+    with workspace(cache.path,True,None) as files:
+        tile.raw=files.root
+        tile.rasters=files
+        yield tile
+        usage=files.status()
+    report(f"  已清理本块临时栅格 {usage['files']} 个，{usage['bytes']/MIB:.1f} MiB")
 
 
 @contextmanager

@@ -165,10 +165,33 @@ def road_inventory(catalog,root,report):
 
 
 def expand_inventory(result,existing,limit):
-    """Prioritise exposed bridges and main roads with paint-scale imagery."""
+    """Rotate across imagery regions, favouring main roads and bridges within each."""
     if not limit:
         return []
-    rows=[r for r in result["tiles"] if tuple(r[:2]) not in existing and r[9]>=0 and r[11]>=0
-          and result["layers"][r[9]]["gsd"]<=.125]
-    rows.sort(key=lambda r:(r[5],-r[6],result["layers"][r[9]]["gsd"],-r[1],r[0]))
-    return [tuple(row[:2]) for row in rows[:limit]]
+    from collections import Counter,defaultdict
+    from itertools import zip_longest
+    done=Counter()
+    queues=defaultdict(list)
+    for row in result["tiles"]:
+        if row[9]<0 or row[11]<0:
+            continue
+        layer=result["layers"][row[9]]
+        if layer["gsd"]>.125:
+            continue
+        region=layer["key"].split("/")[1] if "/" in layer["key"] else layer["key"]
+        key=tuple(row[:2])
+        if key in existing:
+            done[region]+=1
+        else:
+            queues[region].append((row[5],-row[6],layer["gsd"],-row[1],row[0],key))
+    # Short batches start with the least surveyed regions. A full round
+    # still visits every region, even ones with many earlier manual surveys.
+    order=sorted(queues,key=lambda region:(done[region],region))
+    selected=[]
+    for batch in zip_longest(*(sorted(queues[r]) for r in order)):
+        for item in batch:
+            if item:
+                selected.append(item[-1])
+                if len(selected)==limit:
+                    return selected
+    return selected
