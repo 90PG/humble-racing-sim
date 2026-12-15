@@ -20,9 +20,13 @@ export function pavementContact(car,raw,track=null){
   // Reuse cross sections between frames. Rebuild after a turn, a lane
   // change or a reset. The lattice is fixed in metres, independent of fps.
   let strip=strips.get(car.rb);
-  if(!strip||strip.track!==track||Math.abs((x-strip.x)*strip.fz-(z-strip.z)*strip.fx)>.55||
+  // NZ contact favours the occupied road. Ahead of a merge, pre-sampled
+  // rows may belong to a higher ramp until we enter the next road.
+  const road=track?.nation==='nz'?track.roadOf?.[car.trackIndex]:undefined;
+  const last=road!=null&&strip?.track===track?strip.last:null;
+  if(!strip||strip.track!==track||strip.road!==road||Math.abs((x-strip.x)*strip.fz-(z-strip.z)*strip.fx)>.55||
     fx*strip.fx+fz*strip.fz<.998||Math.hypot(x-strip.x,z-strip.z)>32){
-    strip={x,z,fx,fz,track,rows:new Map()};
+    strip={x,z,fx,fz,track,road,rows:new Map()};
     if(car.rb)strips.set(car.rb,strip);
   }
   const {fx:u,fz:w,rows}=strip;
@@ -63,15 +67,36 @@ export function pavementContact(car,raw,track=null){
   }
   const centre=raw(x,z),plane=fit(at,(x-strip.x)*w-(z-strip.z)*u,centre.h);
   if(!plane)return raw;
-  const nx=centre.nx*(1-mix)-mix*(plane.grade*u+plane.slope*w);
+  const gx=plane.grade*u+plane.slope*w,gz=plane.grade*w-plane.slope*u;
+  // Overlapping motorway strips can disagree by a few decimetres. Carry
+  // the approach grade across the join, then taper the offset over one
+  // footprint. Never carry it across a bridge, a drop or a map change.
+  let offset=0;
+  if(road!=null&&v>25&&track.roads?.[road]?.structure===0&&track.roads[road].rank<=2){
+    let seam;
+    if(last&&Math.hypot(x-last.x,z-last.z)<5&&Math.abs(centre.h-last.raw)<.4){
+      if(road===last.road)seam=last.seam;
+      else{
+        const gap=last.h+last.gx*(x-last.x)+last.gz*(z-last.z)-plane.h;
+        if(Math.abs(gap)>.018&&Math.abs(gap)<.32)seam={x,z,gap,span};
+      }
+      if(seam){
+        const t=Math.hypot(x-seam.x,z-seam.z)/seam.span;
+        if(t<1)offset=seam.gap*(1-smooth(t));
+        else seam=null;
+      }
+    }
+    strip.last={x,z,gx,gz,h:plane.h+offset,raw:centre.h,road,seam};
+  }else strip.last=null;
+  const nx=centre.nx*(1-mix)-mix*gx;
   const ny=centre.ny*(1-mix)+mix;
-  const nz=centre.nz*(1-mix)-mix*(plane.grade*w-plane.slope*u);
+  const nz=centre.nz*(1-mix)-mix*gz;
   const length=Math.hypot(nx,ny,nz);
   return (px,pz)=>{
     const g=raw(px,pz),dx=px-strip.x,dz=pz-strip.z;
     const p=fit(dx*u+dz*w,dx*w-dz*u,g.h);
     if(!p)return g;
-    const diff=p.h-g.h,weight=mix*(1-smooth((Math.abs(diff)-.36)/.16));
+    const diff=p.h+offset-g.h,weight=mix*(1-smooth((Math.abs(diff)-.36)/.16));
     return {h:g.h+diff*weight,nx:nx/length,ny:ny/length,nz:nz/length};
   };
 }

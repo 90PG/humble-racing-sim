@@ -65,6 +65,45 @@ test('a low-speed interchange joint does not kick both axles off the deck',()=>{
   }
 });
 
+test('a motorway merge releases the ramp heights sampled ahead on the previous section',()=>{
+  const {car}=setup('c6z06',60);
+  sim.ensureRb(car);
+  car.trackIndex=0;
+  const track={nation:'nz',roadOf:[0,1]};
+  const ground=(x,z)=>({h:car.trackIndex===0&&z>9 ? .2 : 0,nx:0,ny:1,nz:0});
+  pavementContact(car,ground,track);
+  car.trackIndex=1;
+  car.position.z=10;
+  const contact=pavementContact(car,ground,track);
+  for(const x of [-.8,.8])for(const z of [8.7,11.3]){
+    assert.ok(Math.abs(contact(x,z).h)<1e-6);
+  }
+});
+
+test('overlapping NZ motorway levels blend through the merge and release for a real drop',()=>{
+  function profile(height,structure=0){
+    const {car}=setup('c6z06',60);
+    sim.ensureRb(car);
+    const roads=[{rank:0,structure:0},{rank:0,structure}];
+    const track={nation:'nz',roadOf:[0,1],roads};
+    const samples=[];
+    for(let i=0;i<=32;i++){
+      car.position.z=i;
+      car.trackIndex=i===0?0:1;
+      const ground=()=>({h:i===0?0:height,nx:0,ny:1,nz:0});
+      samples.push(pavementContact(car,ground,track)(0,i).h);
+    }
+    return samples;
+  }
+  for(const sign of [-1,1]){
+    const y=profile(sign*.26);
+    assert.ok(y.every((h,i)=>!i||Math.abs(h-y[i-1])<.02));
+    assert.ok(Math.abs(y.at(-1)-sign*.26)<1e-6);
+  }
+  assert.ok(Math.abs(profile(-3)[1]+3)<1e-6);
+  assert.ok(Math.abs(profile(.26,1)[1]-.26)<1e-6);
+});
+
 test('steep bridge follows its deck, retains crossfall and releases at a true drop',()=>{
   const {car}=setup('c6z06',46);
   car.position.y=15;
