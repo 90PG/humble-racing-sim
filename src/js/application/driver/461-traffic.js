@@ -12,7 +12,6 @@ function trafficAddresses(nation){
   // 巴士端点优先播种：地址包每行自带街道地址质心（末两位），线路端点街道
   // 不必等点流走到那一行——包一加载就注册，时刻表立刻可以激活。
   const busSeeds=[];
-  let seedAt=0;
   function seedBusTermini(pack){
     for(const entry of pack.streets||[]){
       if(!busLineEnds.has(entry[0]))continue;
@@ -26,13 +25,12 @@ function trafficAddresses(nation){
     else nation.loadAddrPack(id).then(pack=>{if(pack){seedBusTermini(pack);pending.push(pack)}});
   }
   return (budget,add)=>{
+    // 未加载的公交终点每帧只重试一次，至少留一半预算给普通地址。
+    // 同帧把失败项重新吃掉会让整张图只剩下少数公交终点能发车。
+    const batch=busSeeds.splice(0,Math.min(busSeeds.length,budget>>1));
+    for(const seed of batch)if(add(seed)!==true)busSeeds.push(seed);
+    budget-=batch.length;
     while(budget-->0){
-      if(seedAt<busSeeds.length){
-        // 种子登记失败（该区域样点尚未加载）就重新排队，路网加载后自动重试。
-        const seed=busSeeds[seedAt++];
-        if(add(seed)!==true)busSeeds.push(seed);
-        continue;
-      }
       if(!pending.length)return;
       if(index>=points.length){
         const pack=pending[0];

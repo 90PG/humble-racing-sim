@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {GameContext} from '../src/js/application/runtime.mjs';
 import {trackTrailer,trailers,tailReach} from '../src/js/simulation/vehicle-dynamics/articulation.mjs';
@@ -159,4 +161,20 @@ test('reversing clearance and race impacts include the far end of the semitraile
     collideCarPair(car,truck,sim.bodyContactPoints);
     assert.ok(car.impactSpeed>8&&car.rb.v[2]<10,id);
   }
+});
+
+test('unloaded bus termini cannot starve ordinary vehicle trips and can register later',()=>{
+  const src=readFileSync(new URL('../src/js/application/driver/461-traffic.js',import.meta.url),'utf8');
+  const feed=vm.runInNewContext(src+'\ntrafficAddresses',{
+    RallyRuntime:{BUS_LINES:[{ends:['Depot','Harbour']}]},
+    nationReadAddrStreet:(_,entry)=>entry[1]
+  });
+  const pack={streets:[['Depot',[],0,10],['Main Road',[{x:4,z:9},{x:3,z:8}],0,7]]};
+  const read=feed({resident:[1],addrPacks:new Map([[1,pack]])});
+  const visits=[];
+  read(5,p=>{visits.push(p.street);return p.street!=='Depot'});
+  assert.deepEqual(visits,['Depot','Main Road','Main Road']);
+  let registered=0;
+  for(let i=0;i<3;i++)read(4,p=>{if(p.street==='Depot')registered++;return true});
+  assert.equal(registered,1);
 });
