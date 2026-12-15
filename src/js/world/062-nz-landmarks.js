@@ -184,36 +184,123 @@ function nzBuildChristchurchCathedral(mark,add,box){
 }
 // —— 纸板大教堂（基督城，A 形过渡教堂）——
 function nzBuildCardboardCathedral(mark,add,box){
-  const card=0xd8cfc0,glass=0x2f3a42;
-  const h=22,span=14,L=52;                       // 脊高/跨度/脊向长度
-  const slope=Math.hypot(h,span/2),ang=Math.atan2(h,span/2);
-  for(const s of [-1,1])                          // 两片坡板：绕 X 轴倾到脊
-    add(new T.BoxGeometry(L,1.1,slope,1).rotateX(-s*ang),card,0,h/2+.3,s*span/4);
-  const gable=new T.Shape([new T.Vector2(-span/2,0),new T.Vector2(span/2,0),new T.Vector2(0,h)]);
-  for(const e of [-1,1])                          // 前后山墙（前玻璃后纸板）
-    add(new T.ExtrudeGeometry(gable,{depth:1,bevelEnabled:false}).rotateY(e>0?Math.PI/2:-Math.PI/2),
-      e>0?glass:card,e*(L/2-.5),0,0);
-  box(0,2.6,0,L,5.2,span*.72,0xb0a89a);           // 底层侧廊体量
+  const ivory=0xfff2d6,glass=0x275165;
+  box(0,.2,0,52,.4,16,0xb7af9e);
+  box(0,2,0,51,4,14,glass);
+  const angle=Math.atan2(18,7),length=Math.hypot(18,7);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(52,.45,length).rotateX(s*angle),0xe1ddce,0,13,s*3.5);
+    for(let x=-26;x<=26;x+=2)
+      add(new T.CylinderGeometry(.16,.16,length,6).rotateX(-s*(Math.PI/2-angle)),ivory,x,13,s*3.7);
+    for(let x=-25;x<=25;x+=5)box(x,2,s*7,.25,4,.32,ivory);
+  }
+  // Inset each pane slightly to keep the triangular frame visible.
+  const colors=[0xd55336,0x268f9e,0xf0b543,0x4571ac,0x944661,0x7bc8be];
+  for(const s of [-1,1]){
+    const pane=(points,x,color,scale)=>{
+      const shape=new T.Shape(points.map(([z,y])=>new T.Vector2(z,y)));
+      const geo=new T.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:false});
+      const cy=points.reduce((v,p)=>v+p[1],0)/3,cz=points.reduce((v,p)=>v+p[0],0)/3;
+      add(geo.translate(-cz,-cy,0).scale(scale,scale,1).rotateY(Math.PI/2),color,s*x,cy,-cz);
+    };
+    pane([[-7,4],[7,4],[0,22]],25.68,ivory,1);
+    for(let row=0;row<5;row++){
+      const y=4+row*3.6;
+      for(let j=0;j<5-row;j++){
+        const z=-7+row*1.4+j*2.8;
+        pane([[z,y],[z+2.8,y],[z+1.4,y+3.6]],25.86,colors[(row*3+j)%6],.88);
+        if(j<4-row)pane([[z+1.4,y+3.6],[z+2.8,y],[z+4.2,y+3.6]],25.86,glass,.89);
+      }
+    }
+    for(let k=-3;k<=3;k++)box(s*25.6,2,k*2,.3,4,.15,ivory);
+    box(s*26,4,0,2,.25,15,ivory);
+  }
 }
-// —— 但尼丁火车站（「姜饼」车站：玄武岩主体 + 钟塔 + 红瓦屋顶，OSM 124×24m）——
+
+// Dunedin's basalt and limestone arcade, tiled pavilions and clock tower.
 function nzBuildDunedinStation(mark,add,box){
-  const basalt=0x504c48,trim=0xd8d2c4,roof=0x7a3a2c;
-  box(0,8,0,118,16,24,basalt);
-  add(new T.CylinderGeometry(12.5,12.5,118,3).rotateZ(-Math.PI/2).rotateX(-Math.PI/2).scale(1,.34,1),roof,0,17.8,0);
-  for(const e of [-1,1])add(new T.CylinderGeometry(10,10,40,3).rotateZ(-Math.PI/2).rotateX(-Math.PI/2).scale(1,.4,1),roof,e*28,17.4,0);
-  box(0,23,0,10,22,10,trim);
-  add(new T.CylinderGeometry(5.5,6.5,6,10),roof,0,37,0);
-  add(new T.CylinderGeometry(.35,.5,6,8),trim,0,43,0);
-  box(0,17.4,0,122,1.2,26,trim);
+  const dark=0x514c48,stone=0xeadbb9,red=0xa94731,glass=0x19313c;
+  box(0,6,0,120,12,19,dark);
+  box(0,12,0,122,.7,20,stone);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(122,.55,11.8).rotateX(s*.52),red,0,15,s*5);
+    for(let i=-11;i<=11;i++){
+      const x=i*5;
+      box(x,3,s*9.6,3.6,5,.4,glass);
+      box(x,9,s*9.6,2.6,3.7,.46,stone);
+      box(x,9,s*9.9,2,3,.25,glass);
+      box(x,9,s*10.1,.16,3,.15,stone);
+      box(x-2.5,2,s*11,.65,4,.75,stone);
+      add(new T.TorusGeometry(2.5,.34,5,10,Math.PI),stone,x,4,s*11);
+    }
+    box(57.5,2,s*11,.65,4,.75,stone);
+    box(0,6.8,s*10.4,120,.45,3,stone);
+  }
+  for(const x of [-55,0,55]){
+    box(x,8,0,10,16,23,dark);
+    box(x,16,0,11,.7,24,stone);
+    add(new T.ConeGeometry(8,7,4).rotateY(Math.PI/4).scale(1,1,2.12),red,x,19.7,0);
+    for(const s of [-1,1]){
+      box(x,3,s*11.6,5,6,.3,glass);
+      add(new T.CylinderGeometry(2.5,2.5,.35,16).rotateX(Math.PI/2),glass,x,6,s*11.6);
+      add(new T.TorusGeometry(2.8,.38,5,12,Math.PI),stone,x,6,s*11.9);
+      for(const k of [-1,1]){
+        box(x+k*4.6,8,s*11.5,.72,16,.72,stone);
+        box(x+k*2,12,s*11.6,2,4,.4,glass);
+      }
+    }
+  }
+  const tx=17;
+  box(tx,17,0,10,34,12,dark);
+  for(const y of [18,24,33.8])box(tx,y,0,11,.8,13,stone);
+  for(const s of [-1,1]){
+    for(const k of [-1,1])box(tx+k*4.6,25,s*6,.8,17,.8,stone);
+    add(new T.CylinderGeometry(3.45,3.45,.5,24).rotateX(Math.PI/2),stone,tx,29,s*6);
+    for(const a of [-1,.9])add(new T.BoxGeometry(.32,2.5,.25).rotateZ(a),glass,tx-1.1*Math.sin(a),29+1.1*Math.cos(a),s*6.35);
+    for(const k of [-1,0,1])box(tx+k*2,21,s*6,1,4,.3,glass);
+  }
+  add(new T.ConeGeometry(8,10,4).rotateY(Math.PI/4),red,tx,39,0);
+  box(tx,44,0,.24,4,.24,stone);
 }
-// —— 拉纳克城堡（奥塔哥半岛，维多利亚庄园 + 角楼）——
+
 function nzBuildLarnachCastle(mark,add,box){
-  const stone=0x8f887c,roof=0x4f5158;
-  box(0,6,0,34,12,22,stone);
-  add(new T.CylinderGeometry(17.5,17.5,34,3).rotateZ(-Math.PI/2).rotateX(-Math.PI/2).scale(1,.3,1),roof,0,13.8,0);
-  box(0,18,12,8,16,8,stone);
-  add(new T.CylinderGeometry(4.6,4.6,1.6,8),roof,0,26.8,12);
-  for(let k=0;k<4;k++)box((k-1.5)*2,27.9,12,1.4,1.6,1.4,stone);
+  const stone=0x948877,cream=0xf2e6cc,slate=0x394651,glass=0x20333e;
+  box(0,6,0,33,12,18,stone);
+  add(new T.CylinderGeometry(5,12.8,5,4).rotateY(Math.PI/4).scale(1.84,1,1),slate,0,14.5,0);
+  for(const s of [-1,1]){
+    for(const x of [-13,-9,-5,5,9,13]){
+      for(const y of [3,8.6]){
+        box(x,y,s*9,2.3,4,.35,cream);
+        box(x,y,s*9.21,1.85,3.56,.15,glass);
+        box(x,y,s*9.32,.13,3.6,.1,cream);
+        box(x,y+.4,s*9.32,1.9,.14,.1,cream);
+      }
+    }
+    for(const y of [.35,5.8,11.5])box(0,y,s*10.5,34,.4,3.6,cream);
+    for(let x=-16;x<=16;x+=2){
+      box(x,6,s*12,.19,11,.19,cream);
+      for(const y of [5,10.7])add(new T.TorusGeometry(.91,.09,4,8,Math.PI),cream,x, y,s*12);
+    }
+    for(const y of [1.5,7])box(0,y,s*12,33,.16,.22,cream);
+    for(const x of [-11,11]){
+      box(x,16,s*3,2,7,1.7,stone);
+      box(x,19.5,s*3,2.4,.6,2,cream);
+    }
+    for(let i=-3;i<=3;i++)box(s*16.52,7,i*2.4,.2,5,1.3,glass);
+  }
+  box(0,12.5,11,8,25,8,stone);
+  for(const y of [6,12,18,24.8])box(0,y,11,8.6,.5,8.6,cream);
+  box(0,2.6,15,3.5,5,.25,0x503027);
+  for(const s of [-1,1]){
+    for(const y of [9,15,21]){
+      box(s*1.45,y,15,1.3,3.7,.28,glass);
+      box(s*4,y,11,.3,3.7,1.6,glass);
+    }
+    for(let k=-3;k<=3;k+=2){
+      box(k,26,s*3.7+11,1.2,2,.65,stone);
+      box(s*3.7,26,k+11,.65,2,1.2,stone);
+    }
+  }
 }
 // —— 雷因加角灯塔（SH1 北端，白色圆塔）——
 function nzBuildLighthouse(mark,add,box){
@@ -391,11 +478,104 @@ function nzBuildMoeraki(mark,add){
 }
 
 // —— 分派表：nzNormName(名字) → 构建器（包 POI 同名自动替代通用盒塔）——
+function nzTownHall(mark,add,box){
+  const cream=0xe3d7bc;
+  box(0,9,0,89,18,32,cream);
+  box(0,18,0,90,1,34,0x928475);
+  add(new T.CylinderGeometry(20,24,8,4).rotateY(Math.PI/4).scale(2.65,1,1),0x506068,0,22,0);
+  for(const s of [-1,1]){
+    for(let x=-40;x<=40;x+=5){
+      for(const y of [4,12])box(x,y,s*16,2.7,5,.5,0x374851);
+      box(x+2,9,s*16.3,.65,17,.8,0xfff0cf);
+    }
+    box(0,8,s*16,90,.65,1.5,cream);
+  }
+  box(43,15,0,13,30,13,cream);
+  nzRegionalTower({style:'classic',h:20},(g,c,x=0,y=0,z=0)=>add(g.scale(2,2,2),c,43+x*2,y*2,z*2),
+    (x,y,z,w,h,d,c)=>box(43+x*2,y*2,z*2,w*2,h*2,d*2,c));
+}
+
+// Low-poly silhouettes. Heights and finishes are approximate.
+function nzRegionalTower({h,style},add,box){
+  const ivory=0xf4ead4,ink=0x283841,red=0xb43023,stone=0x958879;
+  const drum=(top,bottom,y,height,c)=>add(new T.CylinderGeometry(top,bottom,height,16),c,0,y,0);
+  if(style==='light'||style==='stripe'){
+    const shaft=h-4,r=h<12?2.1:3;
+    for(let i=0;i<5;i++)drum(r-(i+1)*.22,r-i*.22,(i+.5)*shaft/5,shaft/5,style==='stripe'&&i%2?red:ivory);
+    box(0,1.2,r-.22,1,2.4,.5,ink);
+    for(let i=1;i<4;i++)box(0,shaft*i/4,r-.28*i,.5,.9,.28,ink);
+    drum(2.25,1.85,shaft,.48,ink);
+    drum(1.4,1.4,shaft+1.4,2.4,0x87c6ca);
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      box(Math.cos(a)*1.4,shaft+1.4,Math.sin(a)*1.4,.12,2.4,.12,ink);
+    }
+    drum(.15,1.8,h-.7,1.4,style==='stripe'?red:ink);
+    return;
+  }
+  if(style==='water'||style==='keep'){
+    const water=style==='water',r=water?6:4,c=water?0x9d4730:stone;
+    drum(r,r+.6,h*.5,h,c);
+    for(const y of [.08,.72,.94])drum(r+.7,r+.7,h*y,.65,ivory);
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8;
+      const detail=(y,w,height,depth,color)=>add(new T.BoxGeometry(w,height,.65).translate(0,0,depth).rotateY(a),color,0,y,0);
+      detail(h-.1,1,1.6,r,c);
+      if(i%2)detail(h*.39,.65,h*.7,r+.25,c);
+      else for(const y of [.22,.45,.64,.84])detail(h*y,.82,2.7,r+.15,ink);
+    }
+    return;
+  }
+  const gothic=style==='gothic',modern=style==='modern',classic=style==='classic';
+  const cap=gothic?7:classic?3:1,top=h-cap,face=top-2;
+  const color=({modern:0xbfc7c8,classic:0xe4cda2,deco:0xf3e5c1,gothic:0x47675f,keepclock:stone})[style];
+  box(0,.45,0,5,.9,5,stone);
+  box(0,top/2,0,3.6,top,3.6,color);
+  for(const s of [-1,1]){
+    for(const t of [-1,1])box(s*1.76,top*.5,t*1.76,.44,top,.44,modern?ink:ivory);
+    for(const axis of [0,1]){
+      const panel=(w,y,height,d,c)=>box(axis?s*d:0,y,axis?0:s*d,axis?.22:w,height,axis?w:.22,c);
+      panel(modern?1.5:.8,(top-3)/2,top-6,1.83,gothic?ivory:ink);
+      const angle=axis?Math.PI/2:0;
+      for(const [r,d,c] of [[1.53,1.93,ink],[1.32,2.06,ivory]])
+        add(new T.CylinderGeometry(r,r,.17,24).rotateX(Math.PI/2).rotateY(angle),c,axis?s*d:0,face,axis?0:s*d);
+      for(const a of [-.9,1.1])
+        add(new T.BoxGeometry(.14,1.09,.13).translate(0,.5,s*2.2).rotateZ(a).rotateY(angle),ink,0,face,0);
+    }
+  }
+  for(const y of [top-4,top])box(0,y,0,4.5,.35,4.5,ivory);
+  if(gothic||classic)add(new T.ConeGeometry(3.2,cap,4).rotateY(Math.PI/4),gothic?0x335d54:0x8a4235,0,top+cap/2,0);
+  else box(0,top+.5,0,3,1,3,color);
+}
+
+// NZ survey OSM centres and nearby public road nodes in the nation frame.
+const NZ_REGIONAL_TOWERS=[
+  {n:'埃格蒙特角灯塔',style:'light',x:82313,z:-247100,driveX:82285,driveZ:-247018,h:20},
+  {n:'城堡角灯塔',style:'light',x:288659,z:-61066,driveX:288316,driveZ:-60809,h:23},
+  {n:'帕利瑟角灯塔',style:'stripe',x:207212,z:15452,driveX:207171,driveZ:15565,h:18},
+  {n:'努盖特角灯塔',style:'light',x:-229048,z:554898,driveX:-229755,driveZ:554660,h:10},
+  {n:'杜里山纪念塔',style:'keep',x:193038,z:-171494,driveX:193055,driveZ:-171477,h:33},
+  {n:'因弗卡吉尔水塔',style:'water',x:-341000,z:555339,driveX:-341053,driveZ:555344,h:40},
+  {n:'黑斯廷斯钟楼',style:'deco',x:346506,z:-198825,driveX:346528,driveZ:-198814,h:17},
+  {n:'霍普伍德钟楼',style:'modern',x:238458,z:-123455,driveX:238525,driveZ:-123519,h:30},
+  {n:'菲尔丁钟楼',style:'classic',x:234943,z:-138066,driveX:234946,driveZ:-138077,h:14},
+  {n:'卡特顿钟楼',style:'deco',x:229021,z:-49254,driveX:229016,driveZ:-49266,h:13},
+  {n:'莱文钟楼',style:'modern',x:210089,z:-94724,driveX:210095,driveZ:-94740,h:12},
+  {n:'怀帕瓦纪念钟楼',style:'classic',x:323336,z:-166441,driveX:323352,driveZ:-166434,h:14},
+  {n:'格雷茅斯钟楼',style:'modern',x:-130523,z:106724,driveX:-130527,driveZ:106733,h:13},
+  {n:'萨姆纳钟楼',style:'keepclock',x:-2480,z:230780,driveX:-2501,driveZ:230796,h:11},
+  {n:'新布赖顿钟楼',style:'deco',x:-5568,z:223408,driveX:-5586,driveZ:223414,h:15},
+  {n:'维多利亚钟楼',style:'gothic',x:-13663,z:225406,driveX:-13676,driveZ:225413,h:22},
+  {n:'埃德蒙兹钟楼',style:'classic',x:-12720,z:225711,driveX:-12703,driveZ:225722,h:14},
+  {n:'戈尔钟楼',style:'modern',x:-297642,z:518648,driveX:-297649,driveZ:518658,h:14},
+].map(m=>({...m,model:'regionaltower',kind:'tower',rx:m.style==='water'?7:4,rz:m.style==='water'?7:4}));
+
 const NZ_MODEL_BUILDERS={
+  regionaltower:nzRegionalTower,
   hukafalls:nzBuildHukaFalls,churchofthegoodshepherd:nzBuildGoodShepherd,moerakiboulders:nzBuildMoeraki,
   'skytower':nzBuildSkyTower,
   'aucklandwarmemorialmuseum':nzBuildAucklandMuseum,'aucklandmuseum':nzBuildAucklandMuseum,
-  'aucklandtownhall':null, // 占位：无模型时落回通用盒塔
+  'aucklandtownhall':nzTownHall,
   'edenpark':nzBuildEdenPark,
   'christchurchcathedral':nzBuildChristchurchCathedral,'christchurchcathedralchristchurch':nzBuildChristchurchCathedral,
   'cardboardcathedral':nzBuildCardboardCathedral,
@@ -433,7 +613,8 @@ const NZ_EXTRA_LANDMARKS=[
   {n:'天空塔',model:'skytower',x:174967,z:-515914,rx:14,rz:14,h:328,kind:'tower'},
   {n:'奥克兰海港大桥',streamBridge:true,x:173621,z:-518047,rx:820,rz:40,h:64,kind:'attraction',span:244},
   {n:'奥克兰战争纪念博物馆',model:'aucklandwarmemorialmuseum',x:176335,z:-514484,rx:64,rz:44,h:42,kind:'attraction',yaw:-179.1},
-  {n:'奥克兰市政厅',model:null,x:175054,z:-515385,rx:54,rz:25,h:40,kind:'attraction',yaw:-42.7},
+  {n:'奥克兰市政厅',model:'aucklandtownhall',x:175054,z:-515385,rx:54,rz:25,h:40,kind:'attraction',yaw:-42.7},
+  ...NZ_REGIONAL_TOWERS,
   {n:'基督城大教堂',model:'christchurchcathedral',x:-13162,z:226098,rx:60,rz:50,h:56,kind:'cathedral',yaw:-151.2},
   {n:'纸板大教堂',model:'cardboardcathedral',x:-12786,z:226425,rx:28,rz:14,h:22,kind:'cathedral',yaw:-10},
   // 拉纳克城堡/但尼丁火车站不追加——otago 包 POI 已在（Larnach Castle / Dunedin 站节点），
