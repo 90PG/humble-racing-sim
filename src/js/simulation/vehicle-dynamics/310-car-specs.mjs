@@ -27,12 +27,12 @@ export function createPowertrain(context){
   const CAR_PROTO={
     fv2653:'三菱扶桑 Shogun FV2653J Hi Top 6×4（6R30T5）＋ TMC 三轴侧帘半挂',
     fp1640:'三菱扶桑 Shogun FP1640G 4×2（OM470）＋ TMC 12 Lock Quad 四轴骨架半挂',
-    mt03:'雅马哈 MT-03 ABS（8BL-RH25J，320 cc 直列双缸）',
-    monkey125:'本田 Monkey 125（8BJ-JB05，123 cc 单缸）',
-    mc22:'本田 CBR250RR（MC22，1990，249 cc 直列四缸）',
-    sv650:'铃木 SV650 ABS（2025，645 cc V 型双缸）',
-    gsxr750:'铃木 GSX-R750（2025，750 cc 直列四缸）',
-    vstrom650:'铃木 V-Strom 650XT（2025，645 cc V 型双缸）',
+    mt03:'320 街车',
+    monkey125:'125 迷你街车',
+    mc22:'250 仿赛',
+    sv650:'650 街车',
+    gsxr750:'750 跑车',
+    vstrom650:'650 探险车',
     c6z06:'雪佛兰 Corvette C6 Z06（LS7 7.0L V8，505 hp / 1421 kg）',
     f458italia:'法拉利 458 Italia（F136 4.5L V8，570 PS）',
     f458speciale:'法拉利 458 Speciale（605 PS / 1395 kg 赛道版）',
@@ -90,7 +90,8 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00238,suspK:529000,suspD:38900,travel:.23
     },
     mt03:{
-      ...motorcycleSpec('mt03'),name:'MT-03 ABS · 320 cc 直列双缸',tag:'MT-03 街车',
+      // MT-03 ABS
+      ...motorcycleSpec('mt03'),name:'320 街车 · 320 cc 直列双缸',tag:'320 街车',
       paintColor:0x162b58,accentColor:0x3887f2,cgHeight:.60,wdF:.50,
       suspK:14900,suspD:985,travel:.13,gears:[2.500,1.823,1.347,1.086,.920,.800],final:70/23*43/14,
       maxRpm:12700,redline:12200,shiftUp:11700,shiftDn:4700,launchRpm:5000,
@@ -98,7 +99,8 @@ export function createPowertrain(context){
       topSpeed:177/3.6,aeroDrag:.000194
     },
     monkey125:{
-      ...motorcycleSpec('monkey125'),name:'Monkey 125 · 123 cc 单缸',tag:'Monkey 125 迷你街车',
+      // Monkey 125
+      ...motorcycleSpec('monkey125'),name:'125 迷你街车 · 123 cc 单缸',tag:'125 迷你街车',
       paintColor:0xffbf18,accentColor:0xb42e24,cyl:1,tire:4,cgHeight:.59,wdF:.45,maxSteer:.66,
       suspK:11500,suspD:780,travel:.101,gears:[2.846,1.777,1.315,1.034,.843],final:3.040*2.642,
       idleRpm:1400,maxRpm:8950,redline:8500,shiftUp:7650,shiftDn:3250,launchRpm:3150,shiftTime:.17,
@@ -106,7 +108,8 @@ export function createPowertrain(context){
       topSpeed:98/3.6,aeroDrag:.000237
     },
     mc22:{
-      ...motorcycleSpec('mc22'),name:'CBR250RR MC22 · 249 cc 直列四缸',tag:'MC22 仿赛',
+      // CBR250RR MC22
+      ...motorcycleSpec('mc22'),name:'250 仿赛 · 249 cc 直列四缸',tag:'250 仿赛',
       paintColor:0xf1efe5,accentColor:0xbc2826,cgHeight:.55,wdF:.52,tire:5,
       suspK:18100,suspD:1100,travel:.12,gears:[2.733,2,1.590,1.333,1.153,1.035],final:2.966*55/17,
       idleRpm:1550,maxRpm:19000,redline:18500,shiftUp:16600,shiftDn:7400,launchRpm:8400,
@@ -115,19 +118,22 @@ export function createPowertrain(context){
       topSpeed:180/3.6,aeroDrag:.000146
     },
     sv650:{
-      ...motorcycleSpec('sv650'),name:'SV650 ABS · 645 cc V 型双缸',tag:'SV650 街车',
+      // SV650 ABS
+      ...motorcycleSpec('sv650'),name:'650 街车 · 645 cc V 型双缸',tag:'650 街车',
       maxRpm:10700,redline:10200,shiftUp:9650,shiftDn:4000,launchRpm:3900,
       torqueCurve:[[1300,28],[3000,48],[5000,56],[8100,64],[8500,62],[9750,51],[10700,38]],
       topSpeed:205/3.6,aeroDrag:.000223
     },
     gsxr750:{
-      ...motorcycleSpec('gsxr750'),name:'GSX-R750 · 750 cc 直列四缸',tag:'GSX-R750 跑车',
+      // GSX-R750
+      ...motorcycleSpec('gsxr750'),name:'750 跑车 · 750 cc 直列四缸',tag:'750 跑车',
       maxRpm:14800,redline:14300,shiftUp:13900,shiftDn:5600,launchRpm:6200,
       torqueCurve:[[1300,24],[4000,46],[7000,60],[9500,76],[11200,86],[13200,80],[14800,60]],
       topSpeed:280/3.6,aeroDrag:.000139
     },
     vstrom650:{
-      ...motorcycleSpec('vstrom650'),name:'V-Strom 650XT · 645 cc V 型双缸',tag:'650XT 探险车',
+      // V-Strom 650XT
+      ...motorcycleSpec('vstrom650'),name:'650 探险车 · 645 cc V 型双缸',tag:'650 探险车',
       maxRpm:10500,redline:10000,shiftUp:9250,shiftDn:3800,launchRpm:3700,
       torqueCurve:[[1300,31],[3000,50],[5000,59],[6500,62],[8100,61],[8800,56],[10500,35]],
       topSpeed:190/3.6,aeroDrag:.000263

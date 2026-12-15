@@ -36,15 +36,15 @@ export const CAR_CATALOG = {
   containertruck:model('utility','isuzu', 'truck',    'turbo'),
   fv2653:      model('utility', 'fuso',      'semi',     'turbo'),
   fp1640:      model('utility', 'fuso',      'semi',     'turbo'),
-  sv650:       model('bike',    'suzuki',    'bike',     'na'),
-  gsxr750:     model('bike',    'suzuki',    'bike',     'na'),
-  vstrom650:   model('bike',    'suzuki',    'bike',     'na'),
+  sv650:       model('bike',    'bike',      'bike',     'na'),
+  gsxr750:     model('bike',    'bike',      'bike',     'na'),
+  vstrom650:   model('bike',    'bike',      'bike',     'na'),
   tractor:     model('utility', 'bcs',       'tractor',  'na'),
   hybrid12:    model('ev',      'toyota',    'hatch',    'hybrid'),
   liftback10:  model('ev',      'toyota',    'hatch',    'hybrid'),
-  mt03:        model('bike',    'yamaha',    'bike',     'na'),
-  monkey125:   model('bike',    'honda',     'bike',     'na'),
-  mc22:        model('bike',    'honda',     'bike',     'na'),
+  mt03:        model('bike',    'bike',      'bike',     'na'),
+  monkey125:   model('bike',    'bike',      'bike',     'na'),
+  mc22:        model('bike',    'bike',      'bike',     'na'),
   city13:      model('daily',   'suzuki',    'hatch',    'na'),
   utility16:   model('daily',   'toyota',    'suv',      'na'),
   gt93:        model('race',    'toyota',    'coupe',    'turbo'),
@@ -103,7 +103,7 @@ function searchIndex(spec, proto = '', meta) {
     if (term === 'ev' || term === 'bev') return meta.engine === 'electric';
     if (term === 'hev') return meta.engine === 'hybrid';
     if (term === '4wd') return spec.drive === 'awd';
-    if (term === spec.id) return true;
+    if (meta.group !== 'bike' && term === spec.id) return true;
     // Latin prefixes avoid accidental matches like "rally" in "naturally".
     return /^[a-z]/.test(term)
       ? words.some(word => word.startsWith(term))

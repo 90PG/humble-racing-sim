@@ -895,7 +895,7 @@ function fitCarWheels(model,spec,style){
 
 // Batch the small tubes, panels and fasteners by material. The same indexed
 // parts are used by the player, the garage and the instanced street fleet.
-function vehicleParts(parent){
+function vehicleParts(parent,faceted=false){
   const batches=new Map();
   function add(material,geo){
     if(!batches.has(material))batches.set(material,[]);
@@ -910,12 +910,12 @@ function vehicleParts(parent){
     add(mat,new T.BoxGeometry(w,h,l).rotateX(angle).translate(x,y,z));
   }
   function ball(mat,x,y,z,w,h,l){
-    add(mat,new T.SphereGeometry(1,12,8).scale(w,h,l).translate(x,y,z));
+    add(mat,new T.SphereGeometry(1,faceted?8:12,faceted?4:8).scale(w,h,l).translate(x,y,z));
   }
   function tube(mat,a,b,r,end=r,n=10){
     const start=new T.Vector3(...a),v=new T.Vector3(...b).sub(start);
     const center=start.addScaledVector(v,.5);
-    const geo=new T.CylinderGeometry(end,r,v.length(),n);
+    const geo=new T.CylinderGeometry(end,r,v.length(),faceted?Math.min(n,6):n);
     geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()));
     add(mat,geo.translate(center.x,center.y,center.z));
   }
@@ -941,7 +941,7 @@ function vehicleParts(parent){
 
 // The fork legs and mudguard turn with the wheel but do not spin with it.
 function motorcycleFork(wheel,spec,paint){
-  const fork=new T.Group(),{tube,block,finish}=vehicleParts(fork);
+  const fork=new T.Group(),{tube,block,finish}=vehicleParts(fork,true);
   const alloy=new T.MeshStandardMaterial({color:0xabb7c4,metalness:.64,roughness:.38});
   const gold=['mt03','monkey125','gsxr750'].includes(spec.id)?new T.MeshStandardMaterial({color:0xc59146,metalness:.57,roughness:.43}):alloy;
   const {radius,z}=wheel,high=spec.id==='vstrom650',mini=spec.id==='monkey125';
@@ -968,8 +968,8 @@ function bikeBars(sp){
 
 function buildMonkey(parent,shape,spec,paint,accent,glass,trim,head,tail){
   const {seat:h,width,base,height}=spec.bike,r=base/2,rear=shape.body[0][0];
-  const {tube,ball,block,fairing,finish}=vehicleParts(parent);
-  const chrome=new T.MeshStandardMaterial({color:0xc5ccd1,metalness:.73,roughness:.27});
+  const {tube,ball,block,fairing,finish}=vehicleParts(parent,true);
+  const chrome=new T.MeshStandardMaterial({color:0xc5ccd1,metalness:.38,roughness:.54});
   const black=new T.MeshStandardMaterial({color:0x11151b,roughness:.85});
   const [y,z]=bikeBars(spec);
   const rearR=factoryWheel(spec,1).radius;
@@ -1014,12 +1014,12 @@ function buildMonkey(parent,shape,spec,paint,accent,glass,trim,head,tail){
 // A separate group keeps the human's appearance out of the vehicle's paint
 // and its physical mass. The driver sits on the right in the two NZ roadsters.
 function buildDriver(parent,shape,spec,trim){
-  const group=new T.Group(),{tube,ball,block,finish}=vehicleParts(group);
+  const group=new T.Group(),{tube,ball,block,finish}=vehicleParts(group,true);
   group.userData.driver=true;
   group.name='Driver';
-  const helmet=new T.MeshStandardMaterial({color:0xf6f4ee,roughness:.23,metalness:.24});
+  const helmet=new T.MeshStandardMaterial({color:0xf6f4ee,roughness:.51,metalness:.08});
   const suit=new T.MeshStandardMaterial({color:0x21447d,roughness:.68});
-  const visor=new T.MeshStandardMaterial({color:0x142534,roughness:.12,metalness:.52});
+  const visor=new T.MeshStandardMaterial({color:0x142534,roughness:.3,metalness:.25});
   const black=new T.MeshStandardMaterial({color:0x111722,roughness:.67});
   const white=new T.MeshStandardMaterial({color:0xdde5ec,roughness:.6});
   const b=spec.bike,mini=spec.id==='monkey125',tuck=spec.id==='mc22'||spec.id==='gsxr750';
@@ -1067,9 +1067,29 @@ function buildDriver(parent,shape,spec,trim){
     block(trim,.275,.026,.026,x,barY,barZ);
     tube(trim,[x,barY,barZ],[x,barY-.061,shape.cockpit[1]],.039);
   }
-  ball(helmet,x,hy,hz,.136,.154,.158);
-  ball(visor,x,hy+.008,hz+.061,.14,.077,.126);
-  ball(helmet,x,hy-.071,hz+.065,.13,.068,.121);
+  // Broad crown and a single wraparound visor band.
+  function shell(mat,rows){
+    const rings=rows.map(([dy,w,back,front])=>[
+      [-.62*w,back],[.62*w,back],[w,back*.48],[w,front*.56],
+      [.64*w,front],[-.64*w,front],[-w,front*.56],[-w,back*.48]
+    ].map(([dx,dz])=>[x+dx,hy+dy,hz+dz]));
+    const faces=[];
+    for(let i=0;i<8;i++){
+      const k=(i+1)%8;
+      for(let j=1;j<rings.length;j++){
+        const a=rings[j-1],c=rings[j];
+        carQuad(faces,a[i],c[i],c[k],a[k]);
+      }
+      if(i>0&&k>0){
+        const a=rings[0],c=rings.at(-1);
+        faces.push(...a[0],...a[i],...a[k],...c[0],...c[k],...c[i]);
+      }
+    }
+    carFacets(group,faces,mat);
+  }
+  shell(helmet,[[-.135,.094,-.094,.145],[-.065,.129,-.14,.183],
+    [.079,.129,-.14,.143],[.132,.095,-.108,.094],[.151,.066,-.075,.058]]);
+  shell(visor,[[-.047,.133,-.012,.187],[.056,.135,-.012,.171],[.076,.13,-.012,.15]]);
   block(black,.076,.016,.014,x,hy-.072,hz+.182);
   for(const side of [-1,1])ball(trim,x+side*.137,hy+.005,hz+.018,.008,.027,.027);
   finish();parent.add(group);
@@ -1080,8 +1100,8 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
   const {bike:b,id}=spec,sport=id==='gsxr750'||id==='mc22',adv=id==='vstrom650';
   if(id==='monkey125')return buildMonkey(parent,shape,spec,paint,accent,glass,trim,head,tail);
   const {seat:h,width,height}=b,axle=b.base/2,rear=shape.body[0][0];
-  const {tube,ball,block,fairing,finish}=vehicleParts(parent);
-  const alloy=new T.MeshStandardMaterial({color:0xa1a7ae,metalness:.65,roughness:.38});
+  const {tube,ball,block,fairing,finish}=vehicleParts(parent,true);
+  const alloy=new T.MeshStandardMaterial({color:0xa1a7ae,metalness:.34,roughness:.56});
   const bronze=new T.MeshStandardMaterial({color:0xb08348,metalness:.55,roughness:.45});
   const dark=new T.MeshStandardMaterial({color:0x11161e,roughness:.82});
   const stripe=new T.MeshStandardMaterial({color:0xe2e7eb,roughness:.44});
