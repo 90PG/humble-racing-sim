@@ -46,7 +46,7 @@ test('E90 335i M-sport uses staggered 18-inch star wheels',()=>{
   }
 });
 
-test('four rendered wheels match tyre sizes, track and physical contact points for every car',()=>{
+test('tyres and twin assemblies match spec, track and the four physical contact points',()=>{
   for(const id of CAR_ORDER){
     const sp=CAR_SPECS[id],model=models[id];
     const contacts=vehicleWheels(sp,()=> 'tarmac');
@@ -55,7 +55,7 @@ test('four rendered wheels match tyre sizes, track and physical contact points f
     for(const [i,w] of model.wheels.entries()){
       const axle=i>>1,side=i%2?1:-1,label=id+' wheel '+i;
       const [aspect,rim]=sp.tyreProfile[axle],width=sp.tyreW[axle];
-      const diameter=aspect==null?sp.tyreDiameter*1000:25.4*rim+2*width*aspect/100;
+      const diameter=aspect==null?(sp.tyreDiameters?.[axle]??sp.tyreDiameter)*1000:25.4*rim+2*width*aspect/100;
       const [tyre,disc]=w.spin.children;
       const bounds=new T.Box3().setFromObject(tyre,true);
       const size=bounds.getSize(new T.Vector3()),centre=bounds.getCenter(new T.Vector3());
@@ -68,11 +68,98 @@ test('four rendered wheels match tyre sizes, track and physical contact points f
       mm(alloy.x,factoryWheel(sp,axle).j*25.4,label+' rim width');
       assert.ok(alloy.x<=size.x,label+' rim within sidewalls');
       mm(bounds.min.y,0,label+' ground');
-      mm(centre.x,side*sp.axleTracks[axle]*500,label+' half-track');
+      let centreX=centre.x;
+      if(axle&&sp.dualRear){
+        assert.ok(w.innerTyre&&w.innerRim,label+' dual hardware');
+        const inner=new T.Box3().setFromObject(w.innerTyre,true);
+        const inside=inner.getCenter(new T.Vector3());
+        mm(inner.getSize(new T.Vector3()).x,width,label+' inner section width');
+        mm(inner.min.y,0,label+' inner ground');
+        mm(inside.z,centre.z*1000,label+' alignment');
+        assert.ok(side*(centre.x-inside.x)>width/1000,label+' separate treads');
+        centreX=(centre.x+inside.x)/2;
+      }
+      mm(centreX,side*sp.axleTracks[axle]*500,label+' half-track');
       mm(centre.z,(axle?-1:1)*sp.wheelbase*500,label+' axle');
-      mm(centre.x,contacts[i].x*1000,label+' physical x');
+      mm(centreX,contacts[i].x*1000,label+' physical x');
       mm(centre.z+sp.wheelbase*(.5-sp.wdF),contacts[i].z*1000,label+' physical z');
     }
+  }
+});
+
+test('commercial bumpers, roof and gross dimensions agree with the selected complete vehicles',()=>{
+  const configs=[
+    ['campervan',933,3750,1097,2000,2800,1740,1704,'215/75R16LT'],
+    ['bus',940,4550,2240,2070,2640,1665,1505,'205/85R16'],
+    ['logtruck',1330,5050,2620,2500,2700,1800,1800,'9.00R20'],
+    ['stocktruck',1290,5300,2405,2500,3800,1830,1800,'9.00R20'],
+    ['milktruck',1365,4700,2365,2480,3100,1883,1847,'9.00R20'],
+    ['containertruck',1110,3395,1670,2215,2970,1680,1485,'195/85R16'],
+    ['tractor',575,1542,743,1510,2530,910,1090,'23×8.50-12','33×15.5-16.5']
+  ];
+  for(const [id,front,base,rear,width,height,fTrack,rTrack,tyre,rearTyre=tyre] of configs){
+    const sp=CAR_SPECS[id],{shell,wheels}=models[id];
+    shell.updateMatrixWorld(true);
+    const bounds=new T.Box3().setFromObject(shell.children[0],true);
+    mm(bounds.max.z-wheels[0].z,front,id+' front bumper');
+    mm(wheels[0].z-wheels[2].z,base,id+' axle separation');
+    mm(wheels[2].z-bounds.min.z,rear,id+' rear bumper');
+    mm(bounds.max.x-bounds.min.x,width,id+' full width');
+    mm(new T.Box3().setFromObject(shell,true).max.y,height,id+' roof');
+    for(const [i,track] of [fTrack,rTrack].entries()){
+      mm(sp.axleTracks[i],track,id+' track');
+      assert.equal(factoryWheel(sp,i).size,i?rearTyre:tyre);
+    }
+    assert.equal(wheels.filter(w=>w.innerTyre).length,id==='campervan'||id==='tractor'?0:2);
+    const glass=shell.children.filter(m=>m.material.roughness===.19);
+    assert.equal(glass.length,id==='tractor'?0:1,id+' glass batches');
+    if(glass.length){
+      const p=glass[0].geometry.attributes.position;
+      for(const side of [-1,1]){
+        let triangles=0;
+        for(let i=0;i<p.count;i+=3)if([0,1,2].every(k=>p.getX(i+k)*side>0))triangles++;
+        assert.equal(triangles,2,id+' continuous side window');
+      }
+    }
+  }
+});
+
+test('the box, insulated tank, stock crate and underrun guards occupy their documented envelopes',()=>{
+  const bounds=mesh=>new T.Box3().setFromObject(mesh,true);
+  const size=mesh=>bounds(mesh).getSize(new T.Vector3());
+  const van=models.containertruck;
+  van.wheelsGroup.updateMatrixWorld(true);
+  const axle=new T.Box3();
+  for(const w of van.wheels.slice(2))axle.union(bounds(w.rubber));
+  mm(axle.max.x-axle.min.x,1915,'NNR outside dual width');
+  const box=van.shell.children.find(m=>m.material===van.roof);
+  const crate=models.stocktruck.shell.children.find(m=>m.material===models.stocktruck.roof);
+  for(const [mesh,length,height,floor,width] of [[box,4300,2100,870,2215],[crate,6750,2500,1300,2500]]){
+    const p=mesh.geometry.attributes.position,load=new T.Box3(),front=bounds(mesh).min.z+length/1000;
+    for(let i=0;i<p.count;i++){
+      const point=new T.Vector3().fromBufferAttribute(p,i);
+      if(point.z<=front+1e-5)load.expandByPoint(point);
+    }
+    mm(load.max.z-load.min.z,length,'load length');
+    mm(load.max.y-load.min.y,height,'load height');
+    mm(load.min.y,floor,'load floor');
+    mm(load.max.x-load.min.x,width,'outside width');
+  }
+  const tank=models.milktruck.shell.children.find(m=>m.material.color.getHex()===0xc1c8cc);
+  const tankSize=size(tank);
+  mm(tankSize.z,5700,'tank length');
+  mm(tankSize.x,2000,'tank width');
+  mm(tankSize.y,1400,'tank height');
+  for(const [id,clearance,section,depth] of [['stocktruck',490,140,45],['milktruck',540,115,50],['logtruck',530,120,50]]){
+    const body=models[id].shell.children[0],p=body.geometry.attributes.position;
+    const rear=bounds(body).min.z,bar=new T.Box3();
+    for(let i=0;i<p.count;i++){
+      const v=new T.Vector3().fromBufferAttribute(p,i);
+      if(v.z<rear+.1&&v.y<.8)bar.expandByPoint(v);
+    }
+    mm(bar.min.y,clearance,id+' underrun clearance');
+    mm(bar.max.y-bar.min.y,section,id+' underrun height');
+    mm(bar.max.z-bar.min.z,depth,id+' underrun depth');
   }
 });
 
@@ -118,14 +205,15 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
     for(const axle of [0,1]){
       const base=factoryWheel(spec,axle),z=spec.wheelbase*(axle?-.5:.5);
       const radius=Math.max(...sets.map(s=>s.axles[axle].radius));
-      const half=Math.max(...sets.map(s=>s.axles[axle].width))/2;
-      const parts=shape.archLiners||shape.cockpit||id==='gryaris'?2:1;
+      const half=Math.max(...sets.map(s=>s.axles[axle].width/2+(s.axles[axle].twinOffset??0)));
+      const parts=shape.commercial?shell.children.length:(shape.archLiners||shape.cockpit||id==='gryaris'?2:1);
       const triangles=[];
       for(const mesh of shell.children.slice(0,parts)){
         const p=mesh.geometry.attributes.position;
         for(let i=0;i<p.count;i+=3){
           const tri=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(p,i+j));
-          if(tri.every(a=>a.x<base.halfTrack-.6)||tri.every(a=>a.z<z-.6)||tri.every(a=>a.z>z+.6))continue;
+          // An open front axle has no arch. Check the entire structure at lock.
+          if(!shape.commercial?.tractor&&(tri.every(a=>a.x<base.halfTrack-.6)||tri.every(a=>a.z<z-.6)||tri.every(a=>a.z>z+.6)))continue;
           triangles.push(tri);
         }
       }
@@ -221,7 +309,7 @@ test('the design standard lists one matching reference and wheel package per veh
     const length=body.max.z-body.min.z,width=body.max.x-body.min.x,height=bounds(top).max.y;
     assert.equal(mm(length),mm(sp.bodyLength),id+' rendered length');
     assert.equal(mm(width),mm(2*Math.max(...shape.body.map(a=>a[1]))),id+' rendered width');
-    const profile=shape.windscreen?.[3]??Math.max(...shape.roofline.map(p=>p[1]));
+    const profile=shape.windscreen?.[3]??Math.max(shape.commercial?.loadHeight??0,...shape.roofline.map(p=>p[1]));
     assert.equal(mm(height),mm(profile+(sp.rideLift||0)),id+' rendered height');
     const wheels=[factoryWheel(sp,0),factoryWheel(sp,1)];
     assert.match(source,/\]\(https:\/\//,id);

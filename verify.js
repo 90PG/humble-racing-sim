@@ -1998,7 +1998,9 @@ const STREET_ACCEL = {
   stocktruck: {speed3s:[4,9],brakeDist:[16,38]},
   milktruck: {speed3s:[3.5,8],brakeDist:[17,40]},
   containertruck: {speed3s:[4,10],brakeDist:[16,40]},
-  tractor: {speed3s:[4,9],brakeDist:[4,12]}
+  // Strike 35 HY 的游戏限速为 25 km/h，brakeTest 从 20 km/h 起测。
+  // 保留旧 40 km/h 的减速度范围，距离按 (20/40)² 换算。
+  tractor: {speed3s:[4,9],brakeDist:[1,3]}
 };
 const SANITY = {
   zeroTo100: [1.2, 10],   // s：EV 双电机弹射约 2 s 到重型越野约 7 s

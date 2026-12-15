@@ -37,11 +37,15 @@ function bakeModel(T,model,shape){
   }
   collect(model.shell,new T.Matrix4());
   // Capture the stock pose even if the player is cornering or in mid-jump.
-  for(const {pivot,rubber,alloy,brake,stock,z} of model.wheels){
+  for(const {pivot,rubber,alloy,innerTyre,innerRim,brake,stock,z} of model.wheels){
     const offset=new T.Matrix4().makeTranslation(pivot.position.x,stock.radius,z);
     const wheels=z>0?'frontWheels':'rearWheels';
     collect(rubber,offset,stock.tyre,wheels);
     collect(alloy,offset,stock.rim,wheels);
+    if(innerTyre){
+      collect(innerTyre,offset,stock.tyre,wheels);
+      collect(innerRim,offset,stock.rim,wheels);
+    }
     collect(brake,offset,stock.brake);
   }
   const result={};
@@ -80,6 +84,9 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       const m=group[key]=batch(type+' '+key,geo,materials[key]??standard(.76,.12));
       m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
     }
+    // Open tractors have no glass batch.
+    group.fixed=[group.paint,group.trim,group.head,group.tail];
+    if(group.glass)group.fixed.push(group.glass);
     group.front=model.shell.userData.headlamps.center;
     parts.tail.computeBoundingBox();
     group.rear=parts.tail.boundingBox.getCenter(new T.Vector3());
@@ -151,12 +158,12 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     for(const m of meshes)m.count=0;
     for(const c of cars){
       const group=fleet.get(c.type)??build(c.type);
-      const {paint:body,trim,glass,head,tail,front,rear}=group;
+      const {paint:body,head,tail,front,rear}=group;
       pose(c,player,group);
       body.setColorAt(body.count,paint.set(colors[c.style]));
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
       tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
-      for(const mesh of [body,trim,glass,head,tail])mesh.setMatrixAt(mesh.count++,dummy.matrix);
+      for(const mesh of group.fixed)mesh.setMatrixAt(mesh.count++,dummy.matrix);
       // Rotate each pair around its stock axle. Route distance progresses even off camera.
       for(const {mesh,radius,z,toOrigin} of group.axles){
         offset.makeRotationX(c.at/radius).setPosition(0,radius,z).multiply(toOrigin);

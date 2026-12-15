@@ -66,16 +66,20 @@ function makeCar(initialType,lite=false){
     for(const coat of [paint,roof]){coat.roughness=.31;coat.metalness=.32;coat.envMapIntensity=1.2}
     const head=shape.headColor!=null||shape.headIntensity!=null
       ?light(shape.headColor??0xfff5df,shape.headIntensity??.85):headlight;
-    if(type==='gryaris')buildYarisShell(shell,shape,spec,paint,trim);
-    else buildSimpleCarShell(shell,shape,spec,paint,trim);
-    if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass);
-    else buildCarCabin(shell,shape,roof,glass);
+    const commercial=shape.commercial;
+    if(commercial)buildCommercial(shell,type,shape,spec,paint,roof,glass,trim,head,tail);
+    else{
+      if(type==='gryaris')buildYarisShell(shell,shape,spec,paint,trim);
+      else buildSimpleCarShell(shell,shape,spec,paint,trim);
+      if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass);
+      else buildCarCabin(shell,shape,roof,glass);
+    }
     const rim=matte(shape.rimColor);rim.roughness=.38;rim.metalness=.59;rim.vertexColors=true;
     rim.onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
         'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
     };
-    buildCarDetails(shell,type,shape,paint,trim,head,tail);
+    if(!commercial)buildCarDetails(shell,type,shape,paint,trim,head,tail);
     const wheels=buildCarWheels(wheelsGroup,spec,tire,rim);
     // 镜头在挡风玻璃前方，按车头高度和长度保持相近的引擎盖取景。
     const [windscreenY,,windscreenZ]=shape.windscreen??[shape.cabin[0][0],0,shape.cabin[0][3]];

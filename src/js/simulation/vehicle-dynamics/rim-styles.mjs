@@ -58,16 +58,13 @@ const factory={
   tour01:spoke(6,[[.27,0,.117],[.52,0,.077],[.82,0,.058],[.97,0,.101]],{lip:.072,step:.03,ridge:.3}),
   sport95:spoke(5,[[.25,0,.122],[.39,0,.094],[.81,0,.08],[.95,0,.087]],{lip:.084,step:.051,dish:.095,channel:true}),
   saloon03:twins(5,[[.25,.062,.058],[.41,.079,.046],[.79,.111,.051],[.95,.141,.068]],{lip:.082,dish:.066}),
-  // Sprinter 519CDI：16×5.5J 钢圈 6×130，六枚椭圆通风孔。
+  // Stylised faces for the commercial models. Tyre and rim sizes live in wheel-fitment.
   campervan:spoke(6,[[.36,0,.19],[.58,0,.14],[.8,0,.115],[.94,0,.145]],{hub:.4,lip:.125,step:.05,dish:.085,lugs:6}),
-  // Enviro200：22.5×8.25 钢圈 10 孔 hub-piloted。
   bus:spoke(10,[[.32,0,.105],[.52,0,.085],[.74,0,.075],[.9,0,.1]],{hub:.44,lip:.115,step:.04,dish:.085,lugs:10}),
-  // Kenworth T409SAR / T610 / Scania P360：22.5 钢圈 10 孔 hub-piloted，深盘面。
   logtruck:spoke(10,[[.3,0,.115],[.5,0,.09],[.72,0,.08],[.88,0,.105]],{hub:.42,lip:.12,step:.045,dish:.115,lugs:10}),
   stocktruck:spoke(10,[[.31,0,.11],[.51,0,.088],[.73,0,.078],[.89,0,.102]],{hub:.43,lip:.118,step:.042,dish:.105,lugs:10}),
   milktruck:spoke(10,[[.32,0,.108],[.52,0,.086],[.74,0,.077],[.9,0,.1]],{hub:.43,lip:.116,step:.04,dish:.09,lugs:10}),
-  containertruck:spoke(10,[[.3,0,.113],[.5,0,.09],[.72,0,.08],[.88,0,.104]],{hub:.42,lip:.119,step:.044,dish:.11,lugs:10}),
-  // MF 6714S：可调距盘式辐条轮辋（后轮多孔调整盘）。
+  containertruck:spoke(10,[[.3,0,.113],[.5,0,.09],[.72,0,.08],[.88,0,.104]],{hub:.42,lip:.119,step:.044,dish:.11,lugs:5}),
   tractor:spoke(8,[[.3,0,.24],[.52,0,.17],[.75,0,.13],[.92,0,.17]],{hub:.4,lip:.11,dish:.15,lugs:8,cap:.3}),
 };
 

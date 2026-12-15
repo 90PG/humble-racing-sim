@@ -62,7 +62,7 @@ function wheelWell(spec,axle){
   const {halfTrack,radius}=factoryWheel(spec,axle);
   const choices=game.simulation.wheelSets(spec);
   const r=Math.max(...choices.map(s=>s.axles[axle].radius));
-  const half=Math.max(...choices.map(s=>s.axles[axle].width))*.5;
+  const half=Math.max(...choices.map(s=>s.axles[axle].width/2+(s.axles[axle].twinOffset??0)));
   // At lock the inboard shoulder sweeps under the floor. The longitudinal
   // extreme occurs before full lock when the diagonal points forward.
   const angle=axle?0:spec.maxSteer;
@@ -70,9 +70,9 @@ function wheelWell(spec,axle){
     reach:axle?r:Math.hypot(r,half)};
 }
 
-function buildSimpleCarShell(parent,shape,spec,paint,trim){
+function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;
-  const vertices=[];
+  const vertices=frame?.panels??[];
   const sections=body.map(([z,width,y])=>[[width,y,z],[-width,y,z]]);
 
   // 车身上沿用大平面构成，轮拱只切在侧板上。
@@ -118,10 +118,12 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim){
     const shoulder=lerp(yA,yB,t);
     return [carBodySideWidth(width,shoulder,y,sideTaper),y,z];
   };
-  const liners=[];
+  const liners=frame?.trim??[];
   const axleZ=spec.wheelbase/2;
-  const axleWheels=[wheelWell(spec,0),wheelWell(spec,1)];
-  for(const [i,axle] of [axleZ,-axleZ].entries()){
+  // A separate cab has a front arch only. The rear wheels sit under the deck.
+  const axles=frame?[axleZ]:[axleZ,-axleZ];
+  const axleWheels=axles.map((_,i)=>wheelWell(spec,i));
+  for(const [i,axle] of axles.entries()){
     const {radius:r,inside,reach}=axleWheels[i];
     const y=r-(spec.rideLift||0);
     const gap=Math.max(.052,shape.archGap??0);
@@ -593,95 +595,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       lightPair([[.415,.858],[.742,.875],[.763,.935],[.446,.912]],false);
       endPanel(grille,rect(0,.650,.33,.091),false);
       break;
-    case 'campervan':
-      // Sprinter 改装箱车前脸：横置大灯、宽进气口；尾部竖灯。
-      rectLights(.74,.80,.30,.13,true);
-      endPanel(grille,rect(0,.56,1.05,.22),true);
-      endPanel(grille,rect(0,.30,1.35,.075),true);
-      rectLights(.92,.92,.13,.42,false);
-      endPanel(grille,rect(0,.55,.55,.14),false);
-      break;
-    case 'bus':
-      // Enviro200：前灯贴角，风挡下宽饰带；尾部竖灯。
-      rectLights(.86,.60,.30,.14,true);
-      endPanel(grille,rect(0,.92,1.46,.30),true);
-      endPanel(grille,rect(0,.38,1.60,.09),true);
-      rectLights(.86,.88,.13,.42,false);
-      endPanel(grille,rect(0,.56,.6,.16),false);
-      break;
-    case 'logtruck': {
-      // T409SAR 长头：镀铬格栅与方灯；货台后段三层原木（低多边形八棱柱）。
-      rectLights(.84,.72,.30,.24,true);
-      endPanel(grille,rect(0,.92,1.42,.72),true);
-      endPanel(grille,rect(0,.44,1.50,.10),true);
-      rectLights(.94,.90,.14,.30,false);
-      const logGeometry=new T.CylinderGeometry(.45,.45,7.2,8);
-      logGeometry.rotateX(Math.PI/2);
-      for(const [x,y] of [[-.58,1.72],[.58,1.72],[0,1.72],[-.30,2.50],[.30,2.50],[0,2.06]]){
-        const log=carMesh(parent,logGeometry,trim);
-        log.position.set(x,y,-3.40);
-        log.rotation.y=x?x*.22:0;
-      }
-      for(const side of [-1,1]){
-        carBox(parent,trim,.05,.9,.9,side*1.24,1.90,-6.55).rotation.x=-.12;
-        carBox(parent,trim,.05,.9,.9,side*1.24,1.90,-3.90).rotation.x=-.12;
-      }
-      break;
-    }
-    case 'stocktruck':
-      // T610 运畜车：格栅与方灯；牲畜栏横向栏板。
-      rectLights(.84,.72,.30,.24,true);
-      endPanel(grille,rect(0,.92,1.42,.72),true);
-      endPanel(grille,rect(0,.44,1.50,.10),true);
-      rectLights(.94,.94,.14,.30,false);
-      for(const y of [2.42,2.96,3.44]){
-        for(const side of [-1,1])carBox(parent,trim,.035,.05,5.6,side*1.235,y,-4.3);
-        carBox(parent,trim,2.4,.05,.035,0,y,-7.42);
-      }
-      break;
-    case 'milktruck': {
-      // Scania P 平头：风挡下宽格栅；罐体横置圆柱，尾部竖灯。
-      rectLights(.74,.58,.38,.17,true);
-      endPanel(grille,rect(0,.94,1.34,.40),true);
-      endPanel(grille,rect(0,.42,1.44,.09),true);
-      rectLights(.92,.90,.13,.44,false);
-      endPanel(grille,rect(0,.5,.5,.16),false);
-      const tankGeometry=new T.CylinderGeometry(1.10,1.10,5.6,12);
-      tankGeometry.rotateX(Math.PI/2);
-      const tank=carMesh(parent,tankGeometry,trim);
-      tank.position.set(0,1.76,-4.10);
-      carBox(parent,trim,.4,.1,.4,0,2.92,-6.3);
-      break;
-    }
-    case 'containertruck':
-      // T610 集装箱车：格栅与方灯；箱体随车架整体建模，尾部竖灯。
-      rectLights(.84,.72,.30,.24,true);
-      endPanel(grille,rect(0,.92,1.42,.72),true);
-      endPanel(grille,rect(0,.44,1.50,.10),true);
-      rectLights(.94,.92,.14,.30,false);
-      for(const y of [2.5,3.1]){
-        for(const side of [-1,1])carBox(parent,trim,.035,.045,5.9,side*1.215,y,-4.0);
-      }
-      break;
-    case 'tractor': {
-      // MF 6714S：小圆灯与窄格栅；排气管立在发动机罩侧。
-      // 拖斗为无轴刚体：尾部画静态小轮（不参与轮速），载草捆表现装载。
-      roundLights(.58,.72,.115,true,.01);
-      endPanel(grille,rect(0,.60,.52,.20),true);
-      endPanel(grille,rect(0,.40,.72,.07),true);
-      rectLights(.78,.72,.10,.26,false);
-      carBox(parent,trim,.075,.95,.075,.62,1.95,1.42).rotation.z=-.055;
-      const trailerWheelGeometry=new T.CylinderGeometry(.32,.32,.18,10);
-      trailerWheelGeometry.rotateX(Math.PI/2);
-      for(const side of [-1,1]){
-        const wheel=carMesh(parent,trailerWheelGeometry,trim);
-        wheel.position.set(side*.84,.32,-5.15);
-        carBox(parent,trim,.07,.36,.07,side*.84,.52,-5.15);
-      }
-      carBox(parent,trim,1.62,.5,1.05,0,1.34,-4.25);
-      carBox(parent,trim,1.3,.42,.92,0,1.30,-3.12);
-      break;
-    }
     case 'na8': {
       const [z0,,y0]=body.at(-2),[z1,,y1]=body.at(-1);
       const hoodY=z=>lerp(y0,y1,(z-z0)/(z1-z0));
@@ -919,9 +832,20 @@ function buildCarWheels(parent,spec,tire,rim){
       const rubber=carMesh(spin,stock.tyre,tire),alloy=carMesh(spin,stock.rim,rim);
       const brake=carMesh(pivot,stock.brake,brakeMaterial);
       rubber.rotation.z=alloy.rotation.z=brake.rotation.z=-side*Math.PI/2;
+      // A paired wheel still uses one suspension pivot. Both treads share spin
+      // and geometry, with the brake and contact centred on the axle track.
+      let innerTyre,innerRim;
+      if(base.twinOffset){
+        innerTyre=carMesh(spin,stock.tyre,tire);
+        innerRim=carMesh(spin,stock.rim,rim);
+        innerTyre.rotation.z=innerRim.rotation.z=-rubber.rotation.z;
+        rubber.position.x=alloy.position.x=side*base.twinOffset;
+        innerTyre.position.x=innerRim.position.x=-side*base.twinOffset;
+        innerTyre.userData.hideInHoodView=innerRim.userData.hideInHoodView=true;
+      }
       brake.castShadow=false;
       brake.userData.hideInHoodView=rubber.userData.hideInHoodView=alloy.userData.hideInHoodView=true;
-      wheels.push({pivot,spin,rubber,alloy,brake,stock,front:z>0,side,z,radius,width,rolling:spec.wheelR});
+      wheels.push({pivot,spin,rubber,alloy,innerTyre,innerRim,brake,stock,front:z>0,side,z,radius,width,rolling:spec.wheelR});
     }
   }
   return wheels;
@@ -948,13 +872,226 @@ function fitCarWheels(model,spec,style){
       w.rubber.geometry=geo.tyre;
       w.alloy.geometry=geo.rim;
       w.brake.geometry=geo.brake;
-      w.width=geo.width;
+      if(w.innerTyre){
+        w.innerTyre.geometry=geo.tyre;
+        w.innerRim.geometry=geo.rim;
+      }
+      w.width=geo.width+2*(fit.twinOffset??0);
       w.pivot.position.y+=geo.radius-w.radius;
       w.radius=geo.radius;
       w.rolling=fit.rolling??spec.wheelR;
       w.wheelKey=key;
     }
   }
+}
+
+function buildFarmTractor(parent,shape,spec,paint,roof,trim,head,tail){
+  const [[rear],[guardBack,w],[guardFront],[nose],[front]]=shape.body;
+  const [[,bar,seatBack,hoop],[height]]=shape.cabin;
+  const axle=spec.wheelbase/2,tyre=factoryWheel(spec,1);
+  const frame=[],dark=[],cap=[],lights=[],stops=[];
+  // Open operator station, front-folding hoop and short rear drawbar.
+  function prism(out,x0,x1,y0,y1,z0,z1,lean=0){
+    const a=[x0,y0,z1],b=[x1,y0,z1],c=[x1,y0,z0],d=[x0,y0,z0];
+    const e=[x0,y1,z1+lean],f=[x1,y1,z1+lean],g=[x1,y1,z0+lean],h=[x0,y1,z0+lean];
+    carQuad(out,a,b,f,e);carQuad(out,b,c,g,f);carQuad(out,c,d,h,g);carQuad(out,d,a,e,h);
+    carQuad(out,e,f,g,h);carQuad(out,d,c,b,a);
+  }
+  prism(frame,-.15,.15,shape.sill,.48,guardBack,front);
+  prism(dark,-.14,.14,.39,.72,-axle,nose);
+  prism(frame,-.08,.08,.31,.39,rear,guardBack+.045);
+  prism(dark,-.165,.165,.405,.605,nose-.025,front-.018);
+  // Taper the engine cover into the headlamp panel, leaving the front
+  // shoulder sweep below the bonnet clear even at full steering lock.
+  const rings=[[hoop-.20,.222,.69,1.21],[hoop,.25,.68,1.19],[nose-.11,.23,.66,1.11],[nose,.19,.68,1.03]]
+    .map(([z,x,y,h])=>[[-x,y,z],[x,y,z],[x,h-.055,z],[x-.046,h,z],[-x+.046,h,z],[-x,h-.055,z]]);
+  for(let j=1;j<rings.length;j++){
+    const a=rings[j-1],b=rings[j];
+    for(let i=0;i<a.length;i++){
+      const n=(i+1)%a.length;
+      carQuad(frame,a[i],a[n],b[n],b[i]);
+    }
+  }
+  for(const [end,out] of [[rings[0].slice().reverse(),frame],[rings.at(-1),dark]])
+    for(let i=1;i<end.length-1;i++)out.push(...end[0],...end[i],...end[i+1]);
+  prism(dark,-.31,.31,.48,.535,guardFront+.12,hoop);
+  prism(dark,-.19,.19,.51,.88,seatBack+.07,guardFront+.11);
+  prism(dark,-.237,.237,.88,.956,seatBack,guardFront+.06);
+  prism(dark,-.228,.228,.945,1.335,seatBack,seatBack+.075,-.12);
+  prism(dark,-.032,.032,1.08,1.25,hoop-.245,hoop-.18,-.105);
+  prism(dark,-.153,.153,1.235,1.278,hoop-.412,hoop-.153);
+  const y=2*tyre.radius+.067;
+  for(const s of [-1,1]){
+    const x=tyre.halfTrack*s,span=w-tyre.halfTrack;
+    prism(frame,x-span,x+span,y,y+.068,guardBack,guardFront);
+    prism(frame,s*.30-.032,s*.30+.032,.53,y+.05,guardBack+.18,guardFront);
+    prism(stops,x-.064,x+.064,y,y+.068,guardBack-.012,guardBack+.005);
+    prism(dark,s*bar-.03,s*bar+.03,.50,height-.27,hoop-.034,hoop+.034);
+    prism(frame,s*bar-.038,s*bar+.038,.50,1.10,hoop-.042,hoop+.042);
+    prism(lights,s*.134-.044,s*.134+.044,.927,.99,nose-.005,nose+.009);
+  }
+  prism(dark,-bar-.03,bar+.03,height-.32,height-.245,hoop-.034,hoop+.034);
+  prism(dark,bar-.024,bar+.024,height-.245,height-.14,hoop-.024,hoop+.024);
+  prism(cap,bar-.062,bar+.062,height-.14,height,hoop-.062,hoop+.062);
+  for(const [triangles,material] of [[frame,paint],[dark,trim],[cap,roof],[lights,head],[stops,tail]]){
+    const mesh=carFacets(parent,triangles,material);
+    if(material===roof)mesh.userData.hideInHoodView=true;
+  }
+  parent.userData.headlamps={center:new T.Vector3(.134,.953,nose),head,day:head.emissiveIntensity};
+}
+
+// Share the passenger-car shell, wheel cutouts and materials. The upper panels
+// and the fixed body are collected by material for the garage and traffic.
+function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,head,tail){
+  if(shape.commercial.tractor)return buildFarmTractor(parent,shape,spec,paint,roof,trim,head,tail);
+  const {deck,cabBody,glassTop,cabHeight,loadFront,loadRear}=shape.commercial,d=spec.dimensions;
+  const [[belt,half,back,wind],[height,,,top]]=shape.cabin;
+  const rear=shape.body[0][0],front=shape.body.at(-1)[0];
+  const end=shape.roofline[2][0];
+  const van=type==='campervan',bus=type==='bus';
+  const panes=[],cap=[],lights=[],stops=[],dark=[],panels=[],under=[];
+  const width=d.width/1000,axle=spec.wheelbase/2;
+  // A tapered ring, ordered from the right front corner towards the rear.
+  const section=(y,w,a,b)=>[[w,y,a],[w,y,b],[-w,y,b],[-w,y,a]];
+  function band(a,b,material){
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      carQuad(material,a[i],a[j],b[j],b[i]);
+    }
+  }
+  function block(out,w,h,l,x,y,z){
+    const lo=section(y-h/2,w/2,z+l/2,z-l/2),hi=section(y+h/2,w/2,z+l/2,z-l/2);
+    for(const p of [...lo,...hi])p[0]+=x;
+    band(lo,hi,out);
+    carQuad(out,...lo.slice().reverse());
+    carQuad(out,...hi);
+  }
+  if(deck){
+    const start=loadFront??back-.105;
+    const r=wheelWell(spec,1).radius;
+    const railTop=deck-.08,railHeight=d.box ? .18 : .23;
+    const guard=d.underrun?.map(mm=>mm/1000)??[.07,.08,.344];
+    const [gh,gl,gy]=guard;
+    // The cab and the deck have separate widths. Leave daylight under the bed.
+    const bed=(a,b,t)=>block(panels,width,t,b-a,0,deck-t/2,(a+b)/2);
+    const archThickness=Math.min(.08,deck-2*r-.055);
+    if(archThickness<.08){
+      // Keep the declared bed height. Thin the underside above the duals.
+      bed(loadRear,-axle-r,.08);
+      bed(-axle-r,-axle+r,archThickness);
+      bed(-axle+r,start,.08);
+    }else bed(loadRear,start,.08);
+    block(panels,width*.88,gh,gl,0,gy+gh/2,rear+gl/2);
+    for(const s of [-1,1]){
+      const beam=s*.36,span=back-rear;
+      block(under,.095,railHeight,span,beam,railTop-railHeight/2,rear+span/2);
+      if(archThickness<.08)block(under,.095,.08-archThickness,2*r,beam,deck-(.08+archThickness)/2,-axle);
+      block(under,.075,railTop-gy,.08,beam,(railTop+gy)/2,rear+.055);
+      // Simple tyre guards, each centred on a complete twin assembly.
+      const hw=factoryWheel(spec,1),x=s*hw.halfTrack;
+      const w=hw.width+2*hw.twinOffset;
+      for(const side of [-1,1]){
+        const z=-axle+side*(r+.085);
+        block(under,w,.33,.065,x,railTop-.165,z);
+      }
+      if(!d.box){
+        const z0=-axle+r+.19,z1=back-.12;
+        const outer=s*(width/2-.095);
+        for(const y of [.51,railTop-.05])block(under,.065,.075,z1-z0,outer,y,(z1+z0)/2);
+        for(const z of [z0,z1])block(under,.065,railTop-.51,.065,outer,(railTop+.51)/2,z);
+      }
+    }
+    buildSimpleCarShell(parent,{...shape,body:cabBody},spec,paint,trim,{panels,trim:under});
+  }else buildSimpleCarShell(parent,shape,spec,paint,trim);
+
+  const brow=wind+(top-wind)*(van ? .78 : bus ? .79 : .91);
+  const low=section(belt,half,wind,back);
+  const high=section(glassTop,half-.044,brow,back+.045);
+  const edge=section(cabHeight-.095,half-.065,top,end);
+  const lid=section(cabHeight,half-.132,top-(bus ? .36 : .135),end+.085);
+  // The windscreen and side windows meet on a painted corner. Each side
+  // remains one pane, with the lower edge swept up on the cab-over trucks.
+  carQuad(panes,low[3],low[0],high[0],high[3]);
+  carQuad(deck?cap:panes,low[1],low[2],high[2],high[1]);
+  for(const s of [1,-1]){
+    const f=s>0?0:3,b=s>0?1:2;
+    const panel=(out,a,b,c,d)=>carQuad(out,...(s>0?[a,b,c,d]:[d,c,b,a]));
+    const at=(u,v)=>low[f].map((p,i)=>lerp(lerp(p,low[b][i],u),lerp(high[f][i],high[b][i],u),v));
+    const a=at(deck ? .112 : .034,0),c=at(deck ? .85 : .978,0);
+    const e=at(deck ? .102 : .033,1),g=at(deck ? .85 : .978,1);
+    panel(cap,low[f],a,e,high[f]);
+    panel(cap,c,low[b],high[b],g);
+    if(deck){
+      const shoulder=at(.85,d.box ? .32 : .19);
+      panel(panes,a,shoulder,g,e);
+      cap.push(...(s>0?[...a,...c,...shoulder]:[...a,...shoulder,...c]));
+    }else panel(panes,a,c,g,e);
+  }
+  band(high,edge,cap);
+  band(edge,lid,cap);
+  carQuad(cap,...lid);
+
+  if(d.box||d.crate){
+    const l=loadFront-loadRear,h=height-deck,mid=(loadFront+loadRear)/2;
+    if(d.box){
+      block(cap,width,h,l,0,deck+h/2,mid);
+      block(dark,.033,h,.012,0,deck+h/2,loadRear-.001);
+    }else{
+      // Three broad bays and two openings keep the livestock body legible.
+      block(cap,width,h*.27,l,0,deck+h*.135,mid);
+      block(cap,width,h*.73,.08,0,deck+h*.635,loadFront-.04);
+      for(const s of [-1,1]){
+        const x=s*(width/2-.04);
+        for(const t of [0,1/3,2/3,1])
+          block(cap,.08,h*.73,.08,x,deck+h*.635,lerp(loadRear+.04,loadFront-.04,t));
+        for(const t of [.60,.96])block(cap,.08,.08*h,l-.16,x,deck+t*h,mid);
+      }
+      for(const t of [.60,.96])block(cap,width-.16,.08*h,.08,0,deck+t*h,loadRear+.04);
+    }
+  }else if(d.tank){
+    const tank=[],length=d.tank.length/1000,w=d.tank.width/1000,depth=d.tank.height/1000;
+    const centre=deck+depth/2;
+    const ring=(z,k)=>Array.from({length:12},(_,i)=>{
+      const a=i*Math.PI/6;
+      return [k*w/2*Math.cos(a),centre+k*depth/2*Math.sin(a),z];
+    });
+    const rings=[ring(loadRear,.78),ring(loadRear+.18,1),ring(loadFront-.18,1),ring(loadFront,.78)];
+    for(let i=0;i<12;i++){
+      const j=(i+1)%12;
+      for(let k=1;k<rings.length;k++)
+        carQuad(tank,rings[k-1][i],rings[k-1][j],rings[k][j],rings[k][i]);
+      tank.push(0,centre,loadRear,...rings[0][j],...rings[0][i],
+        0,centre,loadFront,...rings[3][i],...rings[3][j]);
+    }
+    carFacets(parent,tank,new T.MeshStandardMaterial({color:0xc1c8cc,roughness:.49,metalness:.28}));
+    for(const t of [.2,.8])block(dark,w*.75,.28,.26,0,deck+.14,loadRear+t*length);
+  }else if(d.stake){
+    const h=d.stake/1000;
+    for(const s of [-1,1])for(const t of [.16,.76]){
+      const z=lerp(rear,back,t),x=s*(width/2-.105);
+      const lo=section(deck,.055,z+.055,z-.055),hi=section(deck+h,.055,z+.055,z-.055);
+      for(const p of lo)p[0]+=x;
+      for(const p of hi)p[0]+=x*.76;
+      band(lo,hi,cap);
+      carQuad(cap,...hi);
+    }
+    block(cap,half*1.92,h*.73,.075,0,deck+h*.365,back-.15);
+  }
+  const x=half*.72,y=van ? .86 : bus ? .68 : d.box ? .73 : .86;
+  for(const s of [-1,1]){
+    block(lights,van ? .22 : .29,van ? .21 : .14,.04,s*x,y,front-.012);
+    const tailY=deck?deck-.155:.77;
+    block(stops,deck ? .24 : .115,deck ? .12 : .34,.035,s*(width/2-.2),tailY,rear+.012);
+  }
+  if(deck)block(dark,width*.94,.19,.07,0,deck-.165,rear+.04);
+  block(dark,half*(van ? .96 : 1.05),deck ? .24 : .17,.04,0,y+.045,front-.011);
+  if(deck)block(dark,half*1.81,.13,.11,0,shape.sill+.11,front-.05);
+  parent.userData.headlamps={center:new T.Vector3(x,y,front),head,day:head.emissiveIntensity};
+  carFacets(parent,cap,roof).userData.hideInHoodView=true;
+  carFacets(parent,panes,glass).userData.hideInHoodView=true;
+  carFacets(parent,dark,trim).userData.hideInHoodView=true;
+  carFacets(parent,lights,head).castShadow=false;
+  carFacets(parent,stops,tail).castShadow=false;
 }
 
 function contactShadow(){

@@ -26,11 +26,11 @@ export function trafficModel(sample){
   const target=sample*totalWeight;
   return fleet.find(m=>target<m.threshold)??fleet.at(-1);
 }
-// 商用车的法定限速帽（重型车 90 km/h、城市巴士约 80、农用拖拉机 ~50）。
-export const npcSpeedCaps={campervan:90,bus:80,logtruck:90,stocktruck:90,milktruck:90,containertruck:90,tractor:50};
+// 游戏车流的速度上限（km/h），兼顾车辆最高车速和道路用途。
+export const npcSpeedCaps={campervan:90,bus:80,logtruck:89,stocktruck:90,milktruck:85,containertruck:90,tractor:25};
 const TRUCK_TYPES=new Set(['logtruck','stocktruck','milktruck','containertruck']);
 // 情境抽取权重（相对基础 1/value 的乘子，按新西兰路面实况标定）：
-// 原木/运畜车走乡村与林区干线；集装箱车集中在城市与港口周边的干道；
+// 原木/运畜车走乡村与林区干线；厢式货车集中在城市与港口周边的干道；
 // 奶罐车是清晨收奶班次；房车是乡村旅游公路（城市 CBD 里很罕见）；
 // 巴士只在城区线路；拖拉机只在乡村支路，慢速驶过城镇纯属顺路。
 function contextWeights(road,streets,hour){

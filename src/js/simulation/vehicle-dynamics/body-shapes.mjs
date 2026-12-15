@@ -1,4 +1,5 @@
 'use strict';
+import {commercialDimensions} from './commercial-dimensions.mjs';
 
 // 车身：[纵向位置, 半宽, 高度]。座舱：[前高度, 前半宽, 后端, 前端, 后半宽, 后高度]。
 const F458_SHAPE={
@@ -9,6 +10,43 @@ const F458_SHAPE={
   roofline:[[.83,.753],[.15,1.213],[-.53,1.175],[-1.77,.852]],
   glassRoof:[0,2],rearPillar:-1.08
 };
+// Axles and body limits use the dimensioned chassis. Cab contours are
+// simplified side-view samples, measured back from the foremost bumper.
+function commercialShape(id,{belt,screen,roofFront,roofEnd,cab,glassTop,deck,cabTop,half,rim,sill,loadEnd=0}){
+  const d=commercialDimensions[id],z=s=>(d.front+d.base/2-s)/1000;
+  const w=d.width/2000,h=d.height/1000,rear=z(d.length),front=z(0);
+  const load=d.crate??d.tank??d.box;
+  const cabHeight=cabTop??h;
+  const back=z(cab),wind=z(screen),top=z(roofFront),end=z(roofEnd);
+  half??=(d.cabWidth??d.width)/2000;
+  if(d.crate||d.box)deck=(d.height-load.height)/1000;
+  const cabBody=deck?[
+    [back,half-.055,belt],[back+.05,half,belt],
+    [wind,half,belt],[front,half-.095,belt-.07]
+  ]:null;
+  const body=deck?[
+    [rear,w,deck],[back-.08,w,deck],...cabBody
+  ]:[
+    [rear,w-.055,belt],[back,w,belt],[wind,w,belt],
+    ...(id==='bus'?[]:[[front-.19,w,1.09]]),[front,w-.09,id==='bus'?belt-.08:.96]
+  ];
+  const loadRear=rear+loadEnd/1000,loadFront=load?loadRear+load.length/1000:null;
+  const cabin=[
+    [belt,half,back,wind,half,belt],
+    [h,half-.065,load?loadRear:end,top,load?(load.width??d.width)/2000:half-.065,h]
+  ];
+  const roofline=[[wind,belt],[top,cabHeight],[end,cabHeight],[back,belt]];
+  return {rimColor:rim,sill,sideTaper:0,roundedArches:true,archLiners:true,
+    body,cabin,roofline,glassRoof:[0],commercial:{deck,cabBody,cabHeight,glassTop,loadRear,loadFront,loadHeight:load?h:0}};
+}
+
+// NNR D34, Isuzu Australia drawing p.5. Anchor the two ends of the 4300 mm
+// box inside the overall length by the unlabelled margins on the drawing.
+const nnr=commercialDimensions.containertruck;
+const nnrTail=(nnr.length-nnr.box.length)*(1187-1182)/((423-107)+(1187-1182));
+const nnrX=x=>(x-107)*nnr.length/(1187-107);
+const nnrY=y=>(606-y)*nnr.height/(606-92)/1000;
+
 const CAR_SHAPES={
   // 原型参考：Chevrolet Corvette C6
   c6z06:{
@@ -227,64 +265,37 @@ const CAR_SHAPES={
     roofline:[[1.20,.976],[.24,1.555],[-1.37,1.525],[-2.066,1.052]],
     glassRoof:[0,2]
   },
-  // Sprinter 519CDI L4 房车：7.36×2.30×3.05 m，前悬 1.52 m、后悬 1.52 m；底盘轮距 1726/1732 mm。
-  campervan:{
-    rimColor:0xb9bfc4,sideTaper:0,sill:.34,roundedArches:true,archLiners:true,headIntensity:.45,
-    body:[[-3.68,1.03,1.35],[-3.30,1.15,1.42],[3.10,1.15,1.40],[3.42,1.10,1.32],[3.68,.98,1.16]],
-    cabin:[[1.36,1.15,-3.46,3.30,1.15,1.36],[3.05,.99,-3.40,2.96,.92,2.92]],
-    roofline:[[3.30,1.36],[2.96,2.90],[2.80,3.05],[-3.28,3.05],[-3.40,2.88],[-3.46,1.36]],
-    glassRoof:[0,4],rearPillar:-3.10
-  },
-  // Alexander Dennis Enviro200 MMC：10.2×2.50×3.02 m，前悬 2.88 m、后悬 2.88 m，低地板。
-  bus:{
-    rimColor:0xa9b0b5,sideTaper:0,sill:.35,roundedArches:true,archLiners:true,headIntensity:.5,
-    body:[[-5.1,1.18,1.55],[-4.70,1.25,1.58],[3.95,1.25,1.56],[4.80,1.22,1.52],[5.10,1.05,1.30]],
-    cabin:[[1.56,1.25,-4.90,3.98,1.23,1.56],[3.02,1.04,-4.84,3.20,.96,2.96]],
-    roofline:[[3.98,1.56],[3.20,2.94],[3.00,3.02],[-4.76,3.02],[-4.84,2.68],[-4.90,1.56]],
-    glassRoof:[0,4],rearPillar:-4.58
-  },
-  // Kenworth T409SAR 8x4 原木车：驾驶室带长头，木堆架后悬 4.93 m；总长 11.3 m。
-  logtruck:{
-    rimColor:0x8f959b,sideTaper:0,sill:.42,roundedArches:true,archLiners:true,headIntensity:.5,
-    body:[[-7.30,1.14,1.35],[-6.20,1.25,1.38],[-1.20,1.25,1.60],[1.40,1.20,1.55],[2.30,1.20,1.62],[3.10,1.22,1.80],[4.00,1.15,1.62]],
-    cabin:[[1.95,1.05,.35,2.45,1.00,1.95],[3.12,.90,.40,1.90,.85,3.06]],
-    roofline:[[2.45,1.95],[1.90,3.06],[.45,3.12],[.40,2.05]],
-    glassRoof:[0,2]
-  },
-  // Kenworth T610 8x4 运畜车：三层牲畜栏 2.0–3.55 m，栏体后悬 3.57 m；总长 11.6 m。
-  stocktruck:{
-    rimColor:0x949a9f,sideTaper:0,sill:.42,roundedArches:true,archLiners:true,headIntensity:.5,
-    body:[[-7.45,1.22,3.55],[-7.00,1.25,3.55],[-1.40,1.25,3.55],[-.40,1.18,2.00],[1.20,1.15,1.95],[2.40,1.18,1.90],[3.25,1.22,1.85],[4.15,1.15,1.62]],
-    cabin:[[1.95,1.05,.35,2.50,1.00,1.95],[3.40,.90,.40,1.95,.85,3.34]],
-    roofline:[[2.50,1.95],[1.95,3.34],[.45,3.40],[.40,2.05]],
-    glassRoof:[0,2]
-  },
-  // Scania P360 8x4 奶罐车：平头驾驶室，罐体后悬 5.7 m；总长 10.6 m。
-  milktruck:{
-    rimColor:0xa2a8ad,sideTaper:0,sill:.40,roundedArches:true,archLiners:true,headIntensity:.5,
-    body:[[-7.00,1.10,1.28],[-6.40,1.20,1.32],[-1.20,1.20,1.55],[.20,1.25,1.90],[3.00,1.25,2.00],[3.60,1.08,1.62]],
-    cabin:[[1.90,1.18,-1.10,3.50,1.14,1.90],[2.95,1.00,-1.05,3.40,.90,2.82]],
-    roofline:[[3.50,1.90],[3.40,2.70],[3.28,2.95],[-1.00,2.95],[-1.05,2.30],[-1.10,1.90]],
-    glassRoof:[0,3],rearPillar:-.60
-  },
-  // Kenworth T610 6x4 集装箱车：20 ft 集装箱随车架整体建模（箱体 2.0–3.74 m），
-  // 箱体后悬 6.9 m；总长 11.2 m，宽 2.44 m。
-  containertruck:{
-    rimColor:0x8f959b,sideTaper:0,sill:.42,roundedArches:true,archLiners:true,headIntensity:.5,
-    body:[[-7.35,1.22,3.74],[-6.55,1.22,3.74],[-.45,1.22,3.74],[-.40,1.18,2.00],[1.10,1.15,1.55],[2.20,1.18,1.85],[3.00,1.22,1.85],[3.85,1.15,1.62]],
-    cabin:[[1.95,1.05,.50,2.40,1.00,1.95],[3.30,.90,.55,1.90,.85,3.24]],
-    roofline:[[2.40,1.95],[1.90,3.24],[.60,3.30],[.55,2.05]],
-    glassRoof:[0,2]
-  },
-  // MF 6714S + 农场拖斗组合：轴距为拖拉机轴距 2.669 m（TractorData），拖斗为无轴刚体表现；
-  // 拖斗尾部有静态小轮（网格细节），不参与轮速。总长 8.6 m，宽 2.1 m。
-  tractor:{
-    rimColor:0xc9cdcf,sideTaper:0,sill:.45,roundedArches:true,archLiners:true,headIntensity:.45,
-    body:[[-6.10,.95,1.05],[-2.50,1.00,1.05],[-2.42,1.02,1.66],[-1.30,1.05,1.92],[.30,1.02,1.66],[1.20,.92,1.55],[2.15,.90,1.52],[2.50,.82,1.25]],
-    cabin:[[1.50,.92,.30,1.78,.88,1.52],[2.50,.76,.35,1.45,.70,2.42]],
-    roofline:[[1.78,1.52],[1.45,2.42],[.40,2.50],[.34,1.58]],
-    glassRoof:[0,2]
-  }
+  campervan:commercialShape('campervan',{belt:1.31,screen:610,roofFront:1350,roofEnd:5520,cab:5690,
+    glassTop:2.08,sill:.29,rim:0xc5cacc}),
+  // MY25 Rosa p.4 upper elevation. The roof sweeps back past the screen.
+  bus:commercialShape('bus',{belt:1.42,screen:90,roofFront:480,roofEnd:7550,cab:7700,
+    glassTop:2.27,sill:.36,rim:0xb7bdc2}),
+  logtruck:commercialShape('logtruck',{belt:1.59,screen:115,roofFront:320,roofEnd:1940,cab:2070,
+    glassTop:2.48,half:1.09,deck:1.1,sill:.46,rim:0x949a9d}),
+  stocktruck:commercialShape('stocktruck',{belt:1.69,screen:95,roofFront:360,roofEnd:1910,cab:2040,
+    glassTop:2.56,cabTop:2.8,half:1.09,sill:.47,rim:0xaab0b2}),
+  milktruck:commercialShape('milktruck',{belt:1.82,screen:125,roofFront:370,roofEnd:2090,cab:2210,
+    glassTop:2.83,half:1.15,deck:1.3,sill:.48,rim:0xa0a8ad}),
+  containertruck:commercialShape('containertruck',{belt:nnrY(375),screen:nnrX(118),
+    roofFront:nnrX(176),roofEnd:nnrX(383),cab:nnrX(403),glassTop:nnrY(239),
+    cabTop:nnrY(212),sill:nnrY(545),loadEnd:nnrTail,rim:0xa4aaa9}),
+  tractor:tractorShape()
 };
+
+function tractorShape(){
+  const d=commercialDimensions.tractor,axle=d.base/2000,w=d.width/2000,h=d.height/1000;
+  // BCS Strike 35 HY side view at 1420 px. Align each section to its
+  // dimension line rather than applying a single scale to the whole drawing.
+  const z=x=>x<530?axle+(530-x)*d.front/127000:
+    x<=866?axle-(x-530)*d.base/336000:-axle-(x-866)*d.rear/171000;
+  const hoop=z(641),hood=z(458);
+  return {
+    commercial:{tractor:true},sill:d.clearance/1000,archLiners:true,rimColor:0xc9cccb,
+    body:[[z(1037),.12,.39],[z(946),w,.98],[z(785),w,1.01],[hood,.225,1.02],[z(403),.145,.61]],
+    // The open station has no glass. The hoop and beacon set the high point.
+    cabin:[[1.17,.38,z(929),hoop,.38,1.17],[h,.38,hoop-.034,hoop+.034,.38,h]],
+    roofline:[[hoop,1.17],[hoop+.034,h],[hoop-.034,h],[z(929),1.17]],glassRoof:[]
+  };
+}
 
 export { CAR_SHAPES };

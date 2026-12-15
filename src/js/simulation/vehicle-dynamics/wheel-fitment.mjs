@@ -32,13 +32,13 @@ const fitments={
   tour01:      [7,7.5,'225/45R17 235/45R17','215/40R18 225/40R18','225/40R18 235/40R18'],
   sport95:     [9,9,'235/45R17','255/45R17','245/40R18','255/40R18','245/35R19'],
   saloon03:    [8,9,'235/40R18 255/35R18','245/35R19 265/30R19'],
-  campervan:   [5.5,5.5,'235/65R16','215/65R17'],
-  bus:         [8.5,8.5,'285/60R24.5','275/70R22.5'],
-  logtruck:    [9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
-  stocktruck:  [9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
-  milktruck:   [9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
-  containertruck:[9,9.5,'305/75R22.5 495/47R22.5','315/65R24.5 495/42R24.5'],
-  tractor:     [11,13,'480/65R28 600/65R38'],
+  campervan:   [6,6],
+  bus:         [5.5,5.5],
+  logtruck:    [7,7],
+  stocktruck:  [7,7],
+  milktruck:   [7,7],
+  containertruck:[5.5,5.5],
+  tractor:     [7,12],
 };
 
 // Estimated brake envelopes in mm, front/rear. Rear drums use their housing diameter.
@@ -50,9 +50,9 @@ const brakeDiameters={
   sedan05:[255,228],pickup15:[319,295],van20:[321,295],hybrid12:[255,200],
   liftback10:[255,259],city13:[258,200],utility16:[296,281],gt93:[296,307],
   tour01:[296,291],sport95:[324,300],saloon03:[360,330],
-  campervan:[322,300],bus:[440,400],
-  logtruck:[445,410],stocktruck:[445,410],milktruck:[430,400],containertruck:[445,410],
-  tractor:[420,440]
+  campervan:[312,300],bus:[320,300],
+  logtruck:[410,400],stocktruck:[410,400],milktruck:[410,400],containertruck:[310,300],
+  tractor:[210,280]
 };
 const barrel=.010,caliper=.023,clearance=.003;
 function brakeFit(sp,i,rimRadius,big){
@@ -74,7 +74,18 @@ function wheel(sp,i,mm,aspect,inches,j,diameter){
 
 export function factoryWheel(sp,i){
   const [aspect,inches]=sp.tyreProfile[i];
-  return wheel(sp,i,sp.tyreW[i],aspect,inches,fitments[sp.id][i],sp.tyreDiameter);
+  const w=wheel(sp,i,sp.tyreW[i],aspect,inches,fitments[sp.id][i],sp.tyreDiameters?.[i]??sp.tyreDiameter);
+  if(sp.dimensions){
+    w.size=i===1&&sp.dimensions.rearTyre?sp.dimensions.rearTyre:sp.dimensions.tyre;
+    w.fixedRim=true;
+    // The NNR drawing includes the width across both duals. Other models
+    // use a small visual gap, symmetric about the published rear track.
+    if(i===1&&sp.dualRear){
+      const {rearWidth,tracks}=sp.dimensions;
+      w.twinOffset=rearWidth?(rearWidth-tracks[1]-w.mm)/2000:w.width*.55;
+    }
+  }
+  return w;
 }
 
 // Conservative game envelope, in inches. Groups use the marked section and
@@ -95,13 +106,10 @@ const rimWidths={
   295:[[35,10,11],[80,9,10.5]],
   305:[[35,10.5,11.5],[75,9.5,11]],
   315:[[30,11,11.5],[65,9.5,11]],
-  325:[[30,11.5,12]],335:[[30,11.5,12.5]],
-  // 商用车高扁平比与双胎合宽、农用胎口径。
-  480:[[65,10,11.5]],
-  495:[[47,8.5,9.5]],
-  600:[[65,12,14]]
+  325:[[30,11.5,12]],335:[[30,11.5,12.5]]
 };
 function widthsFor(w){
+  if(w.fixedRim)return [w.j];
   const [,min,max]=w.aspect==null?[null,8.5,10]:rimWidths[w.mm].find(([ar])=>ar>=w.aspect);
   const out=[];
   for(let j=min;j<=max;j+=.5){

@@ -1,6 +1,8 @@
 import { lerp, clamp, damp, smooth } from '../math.mjs';
 import {factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace} from './wheel-fitment.mjs';
 
+import {commercialSpec} from './commercial-dimensions.mjs';
+
 export function createPowertrain(context){
   // ---------- 车型规格与动力总成 ----------
   // —— 原型车对照表（改参数前先读：每台车“像谁”，哪些数值是游戏化标定）——
@@ -48,13 +50,13 @@ export function createPowertrain(context){
     sport95:'日产 Skyline GT-R（R33）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，美规 2005 四门版）',
     f45tourer:'宝马 218i Active Tourer（F45，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
-    campervan:'梅赛德斯-奔驰 Sprinter 519CDI（Br.907 L4 底盘，Maui/Britz 新西兰租赁房车，OM654 1.9L 四缸双涡轮柴油）',
-    bus:'亚历山大·丹尼士 Enviro200 MMC（10.2 m 双门低地板，Cummins B6.7，新西兰 AT Metro / Metlink 主力）',
-    logtruck:'肯沃斯 T409SAR 8x4 刚体原木运输车（Paccar MX-13，新西兰林区干线）',
-    stocktruck:'肯沃斯 T610 8x4 刚体运畜车（三层牲畜栏，Paccar MX-13）',
-    milktruck:'斯堪尼亚 P360 8x4 刚体奶罐车（DC09 五缸，Fonterra 收奶班次）',
-    containertruck:'肯沃斯 T610 6x4 刚体集装箱运输车（20 ft 骨架托架，港口穿梭与 SH1 干线）',
-    tractor:'麦赛弗格森 MF 6714S（Dyna-4，农场平板拖斗组合）',
+    campervan:'正康宏泰 HHT5040XLJ（JX6580TA-M5 / DURATORQ4D225H）',
+    bus:'三菱扶桑 Rosa Custom 2WD（BE740JRMUFBD / 4P10-T6）',
+    logtruck:'黄海 DD5160JMC（CA1160P9K2L3E / CA6DE3-18E3F）',
+    stocktruck:'江淮 HFC5162CCQP70K1E1V（HFC1162P70K1E1V / ISD160 50）',
+    milktruck:'程力威 CLW5160GNYB5（BJ5163XXY-XP / ISD210 50）',
+    containertruck:'五十铃 NNR 45-150 DT D34 Vanpack（NS-NNRFB-HHS / 4JZ1-TCS）',
+    tractor:'BCS Strike 35 HY（Compact DT，Garden，三菱 1318 cm³ 三缸柴油）',
   };
   const REF_MASS=1280;
   // name / tag 是游戏界面代称，原型名称保留在 CAR_PROTO 和注释中。
@@ -477,121 +479,71 @@ export function createPowertrain(context){
       topSpeed:205/3.6,speedLimiterFade:.20,aeroDownforce:0,aeroDrag:.00030,
       suspK:33000,suspD:3200,travel:.16
     },
-    // 原型参考：Mercedes-Benz Sprinter 519CDI（Br.907 L4 底盘改装房车，新西兰 Maui/Britz 租赁主力）
-    // CarExpert NZ：OM654 1.95L 四缸双涡轮柴油 190 hp / 450 N·m，9G-TRONIC 9AT；
-    // 底盘轴距 4325 mm，轮距 1726/1732 mm，澳新 5 吨级配胎 195/75 R16C（后双胎），
-    // 前麦弗逊螺旋弹簧 + 后钢板弹簧。房车厢体 2.30 m 宽、3.05 m 高；
-    // 新西兰房车法定 90 km/h，租赁车队也限速 90 km/h。
+    // 商用整车几何和原装胎规见 commercial-dimensions。按整备质量模拟，扭矩曲线、
+    // 悬挂、制动、质心和传动为游戏标定。Rosa 采用规格表中的 DUONIC 速比。
     campervan:{
-      id:'campervan',name:'租赁房车 · 1.9T 四缸柴油后驱',tag:'租赁房车',cyl:4,drive:'rwd',
-      paintColor:0xe8e6e1,caliperColor:0x79808a,rideLift:0,
-      wheelbase:4.325,bodyLength:7.36,mass:3600,brakeForce:43200,cgHeight:1.02,wheelR:.34,maxSteer:.60,wdF:.47,bal:.04,tw:1.732,axleTracks:[1.726,1.732],rollF:.58,
-      tyreW:[195,195],tyreProfile:[[75,16],[75,16]],tire:1,
-      maxRpm:4200,redline:3900,shiftUp:3400,shiftDn:1300,idleRpm:680,launchRpm:1400,pedalRate:6,shiftTime:.22,boostRate:5,
-      gears:[4.7,3.0,2.1,1.6,1.25,1.0,.85,.72,.62],final:4.36,reverseRatio:4.0*4.36,
-      // OM654：450 N·m 平台 1400–2500 rpm，140 kW @3800；其余节点为拟合。
-      torqueCurve:[[750,250],[1200,400],[1400,450],[2500,450],[3200,410],[3800,352],[4200,290]],
-      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:.00048,
-      // 前螺旋弹簧 + 后钢板弹簧；装载后偏频约 1.6 Hz。
-      suspK:95000,suspD:6800,travel:.22
+      id:'campervan',name:'高顶房车 · 2.2T 四缸柴油',tag:'高顶房车',cyl:4,drive:'rwd',
+      ...commercialSpec('campervan'),paintColor:0xeae9df,caliperColor:0x616976,rideLift:0,
+      mass:2960,brakeForce:35520,cgHeight:1.02,maxSteer:.58,wdF:0.47,bal:.05,rollF:.52,tire:1,
+      maxRpm:4200,redline:4020,shiftUp:3560,shiftDn:1250,idleRpm:740,launchRpm:1350,pedalRate:6,shiftTime:.25,
+      gears:[5.44,2.84,1.72,1.22,1,.79],final:3.73,reverseRatio:4.94*3.73,
+      torqueCurve:[[750,150],[1200,270],[1600,350],[2400,350],[3200,295],[3600,265],[4200,190]],
+      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:0.00048,suspK:85000,suspD:6000,travel:.2
     },
-    // 原型参考：Alexander Dennis Enviro200 MMC（10.2 m 低地板城市客车，Cummins B6.7）
-    // 新西兰 AT Metro / Metlink 主力车型（奥克兰 196 台）。全气囊空气悬挂（每轴两只 250 mm 气囊，
-    // ADL 规格表）、Dana 前桥 8.1–8.5 t / 后桥 11 t（速比 5.381），限速约 80 km/h。
-    // 整备质量按 10.2 m 柴油版约 10 t，载客后运行质量 10.5 t；轮胎 275/70 R22.5。
     bus:{
-      id:'bus',name:'低地板城市巴士 · 6.7T 柴油',tag:'城市巴士',cyl:6,drive:'rwd',
-      heavySusp:true,
-      paintColor:0xe8b922,caliperColor:0x6e747c,rideLift:0,
-      wheelbase:4.45,bodyLength:10.2,mass:10500,brakeForce:126000,cgHeight:1.15,wheelR:.466,maxSteer:.54,wdF:.35,bal:.05,tw:2.08,axleTracks:[2.08,1.86],rollF:.52,
-      tyreW:[275,275],tyreProfile:[[70,22.5],[70,22.5]],tire:0,
-      maxRpm:2600,redline:2500,shiftUp:2100,shiftDn:1100,idleRpm:650,launchRpm:1000,pedalRate:5,shiftTime:.38,
-      gears:[3.49,1.86,1.32,1.0,.73,.56],final:5.38,reverseRatio:5.4*5.38,
-      // Cummins B6.7 新西兰 200 hp 口径：850 N·m 平台 1200–1600 rpm；其余节点为拟合。
-      torqueCurve:[[750,550],[1200,850],[1600,850],[1900,770],[2200,660],[2500,590],[2600,520]],
-      topSpeed:80/3.6,aeroDownforce:0,aeroDrag:.00058,
-      // 前后气囊空气悬挂，城市工况偏频约 1.5 Hz。
-      suspK:230000,suspD:14000,travel:.18
+      id:'bus',name:'Rosa 中巴 · 3.0T 四缸柴油',tag:'Rosa 中巴',cyl:4,drive:'rwd',
+      ...commercialSpec('bus'),paintColor:0xf2bc26,caliperColor:0x616976,rideLift:0,
+      mass:3950,brakeForce:47400,cgHeight:1.08,maxSteer:.58,wdF:0.42,bal:.05,rollF:.52,tire:0,heavySusp:true,
+      maxRpm:4100,redline:3920,shiftUp:3460,shiftDn:1250,idleRpm:740,launchRpm:1350,pedalRate:6,shiftTime:.38,
+      gears:[5.397,3.788,2.310,1.474,1,.701],final:4.875,reverseRatio:5.397*4.875,
+      torqueCurve:[[750,210],[1200,350],[1600,430],[2860,430],[3400,335],[4100,245]],
+      topSpeed:80/3.6,aeroDownforce:0,aeroDrag:0.00056,suspK:102000,suspD:7700,travel:.2
     },
-    // 原型参考：Kenworth T409SAR 8x4 刚体原木运输车（Paccar MX-13）
-    // 前 taper 叶片弹簧 + 后 AirGlide 8 气囊空气悬挂；10 孔轮毂 Steel 22.5×9.0。
-    // 原木堆高车顶约 3.2 m；运行质量按空载 11.5 t 加半载原木取 19.5 t。
     logtruck:{
-      id:'logtruck',name:'刚体原木运输车 · 13T 柴油四驱',tag:'原木运输车',cyl:6,drive:'rwd',
-      heavySusp:true,
-      paintColor:0x9b3b28,caliperColor:0x565d64,rideLift:0,
-      wheelbase:4.75,bodyLength:11.3,mass:19500,brakeForce:234000,cgHeight:1.32,wheelR:.507,maxSteer:.55,wdF:.38,bal:.05,tw:2.02,axleTracks:[2.04,2.00],rollF:.52,
-      tyreW:[295,495],tyreProfile:[[80,22.5],[47,22.5]],tire:10,
-      maxRpm:2300,redline:2200,shiftUp:1950,shiftDn:1050,idleRpm:620,launchRpm:1000,pedalRate:6,shiftTime:.40,boostRate:6,
-      gears:[10.5,7.2,5.2,3.7,2.6,1.9,1.4,1,.75],final:4.88,reverseRatio:10.5*4.88,
-      // Paccar MX-13：2500 N·m 平台 900–1450 rpm，480 hp @1900；其余节点为拟合。
-      torqueCurve:[[800,2200],[1000,2500],[1450,2500],[1600,2350],[1800,2000],[1900,1850],[2100,1550],[2300,1100]],
-      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:.00065,
-      // 后联组按双胎合宽建模（495 mm），前后气囊等效刚度按装载偏频约 1.7 Hz。
-      suspK:570000,suspD:28000,travel:.20
+      id:'logtruck',name:'平顶原木车 · 6.6T 六缸柴油',tag:'平顶原木车',cyl:6,drive:'rwd',
+      ...commercialSpec('logtruck'),paintColor:0x4884aa,caliperColor:0x616976,rideLift:0,
+      mass:6680,brakeForce:80160,cgHeight:1.11,maxSteer:.55,wdF:0.46,bal:.05,rollF:.52,tire:10,heavySusp:true,
+      maxRpm:2700,redline:2520,shiftUp:2350,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.37,
+      gears:[7.6,4.4,2.72,1.71,1.21,1,.79],final:4.88,reverseRatio:7.1*4.88,
+      torqueCurve:[[650,360],[1000,530],[1300,680],[1600,680],[2100,610],[2400,530],[2700,420]],
+      topSpeed:89/3.6,aeroDownforce:0,aeroDrag:0.00057,suspK:175000,suspD:12500,travel:.2
     },
-    // 原型参考：Kenworth T610 8x4 刚体运畜车（三层牲畜栏，Paccar MX-13）
-    // 前叶片 + 后 AirGlide 8 气囊；牲畜栏顶约 3.55 m。运行质量按半载取 18.5 t。
     stocktruck:{
-      id:'stocktruck',name:'刚体运畜车 · 13T 柴油后驱',tag:'运畜车',cyl:6,drive:'rwd',
-      heavySusp:true,
-      paintColor:0xd7dde2,caliperColor:0x565d64,rideLift:0,
-      wheelbase:5.09,bodyLength:11.6,mass:18500,brakeForce:222000,cgHeight:1.40,wheelR:.507,maxSteer:.55,wdF:.36,bal:.05,tw:2.02,axleTracks:[2.04,2.00],rollF:.52,
-      tyreW:[295,495],tyreProfile:[[80,22.5],[47,22.5]],tire:1,
-      maxRpm:2300,redline:2200,shiftUp:1950,shiftDn:1050,idleRpm:620,launchRpm:1000,pedalRate:6,shiftTime:.40,boostRate:6,
-      gears:[10.5,7.2,5.2,3.7,2.6,1.9,1.4,1,.75],final:4.88,reverseRatio:10.5*4.88,
-      // Paccar MX-13：2500 N·m 平台 900–1450 rpm，480 hp @1900；其余节点为拟合。
-      torqueCurve:[[800,2200],[1000,2500],[1450,2500],[1600,2350],[1800,2000],[1900,1850],[2100,1550],[2300,1100]],
-      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:.00065,
-      suspK:540000,suspD:27000,travel:.20
+      id:'stocktruck',name:'运畜车 · 4.5T 四缸柴油',tag:'运畜车',cyl:4,drive:'rwd',
+      ...commercialSpec('stocktruck'),paintColor:0xe1e0d9,caliperColor:0x616976,rideLift:0,
+      mass:6100,brakeForce:73200,cgHeight:1.28,maxSteer:.55,wdF:0.43,bal:.05,rollF:.52,tire:1,heavySusp:true,
+      maxRpm:2800,redline:2620,shiftUp:2450,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.37,
+      gears:[7.6,4.4,2.72,1.71,1.21,1,.79],final:4.88,reverseRatio:7.1*4.88,
+      torqueCurve:[[650,305],[1100,490],[1300,600],[1700,600],[2200,505],[2500,450],[2800,335]],
+      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:0.00065,suspK:155000,suspD:11500,travel:.2
     },
-    // 原型参考：Scania P360 8x4 刚体奶罐车（DC09 五缸，Fonterra 清晨收奶班次）
-    // DC09 9.3L 五缸 360 hp / 1700 N·m；保温罐顶约 3.3 m。运行质量按部分装载取 23 t。
     milktruck:{
-      id:'milktruck',name:'刚体奶罐车 · 9.3T 五缸柴油后驱',tag:'奶罐车',cyl:5,drive:'rwd',
-      heavySusp:true,
-      paintColor:0xe4e7ea,caliperColor:0x6e747c,rideLift:0,
-      wheelbase:4.66,bodyLength:10.6,mass:23000,brakeForce:276000,cgHeight:1.36,wheelR:.507,maxSteer:.55,wdF:.37,bal:.05,tw:2.03,axleTracks:[2.083,1.830],rollF:.52,
-      tyreW:[295,495],tyreProfile:[[80,22.5],[47,22.5]],tire:0,
-      maxRpm:2300,redline:2200,shiftUp:1950,shiftDn:1050,idleRpm:600,launchRpm:950,pedalRate:6,shiftTime:.38,boostRate:6,
-      gears:[10.5,7.2,5.2,3.7,2.6,1.9,1.4,1,.75],final:4.63,reverseRatio:10.5*4.63,
-      // Scania DC09：1700 N·m 平台 1000–1350 rpm，360 hp @1900；其余节点为拟合。
-      torqueCurve:[[800,1400],[1000,1700],[1350,1700],[1600,1550],[1900,1333],[2100,1100],[2300,850]],
-      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:.00068,
-      suspK:660000,suspD:32000,travel:.20
+      id:'milktruck',name:'奶罐车 · 6.7T 六缸柴油',tag:'奶罐车',cyl:6,drive:'rwd',
+      ...commercialSpec('milktruck'),paintColor:0xb94a39,caliperColor:0x616976,rideLift:0,
+      mass:8105,brakeForce:97260,cgHeight:1.18,maxSteer:.55,wdF:0.44,bal:.05,rollF:.52,tire:0,heavySusp:true,
+      maxRpm:2700,redline:2520,shiftUp:2350,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.37,
+      gears:[7.6,4.4,2.72,1.71,1.21,1,.79],final:4.88,reverseRatio:7.1*4.88,
+      torqueCurve:[[650,390],[1000,635],[1300,800],[1700,800],[2100,700],[2400,615],[2700,480]],
+      topSpeed:85/3.6,aeroDownforce:0,aeroDrag:0.00061,suspK:198000,suspD:13000,travel:.2
     },
-    // 原型参考：Kenworth T610 6x4 刚体集装箱运输车（20 ft 骨架托架）
-    // Paccar MX-13 510 hp；港口穿梭与 SH1 干线。箱顶约 3.9 m；运行质量按 20 ft 半载取 16.5 t。
     containertruck:{
-      id:'containertruck',name:'刚体集装箱车 · 13T 柴油后驱',tag:'集装箱车',cyl:6,drive:'rwd',
-      heavySusp:true,
-      paintColor:0x2e4f6e,caliperColor:0x565d64,rideLift:0,
-      wheelbase:4.25,bodyLength:11.2,mass:16500,brakeForce:198000,cgHeight:1.30,wheelR:.507,maxSteer:.55,wdF:.32,bal:.05,tw:2.02,axleTracks:[2.04,2.00],rollF:.52,
-      tyreW:[295,495],tyreProfile:[[80,22.5],[47,22.5]],tire:0,
-      maxRpm:2300,redline:2200,shiftUp:1950,shiftDn:1050,idleRpm:620,launchRpm:1000,pedalRate:6,shiftTime:.40,boostRate:6,
-      gears:[10.5,7.2,5.2,3.7,2.6,1.9,1.4,1,.75],final:4.88,reverseRatio:10.5*4.88,
-      // Paccar MX-13 510 hp：2600 N·m 平台 900–1400 rpm；其余节点为拟合。
-      torqueCurve:[[800,2250],[1000,2600],[1400,2600],[1600,2400],[1800,2100],[1900,1975],[2100,1600],[2300,1150]],
-      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:.00068,
-      suspK:480000,suspD:25000,travel:.20
+      id:'containertruck',name:'厢式货车 · 3.0T 四缸柴油',tag:'厢式货车',cyl:4,drive:'rwd',
+      ...commercialSpec('containertruck'),paintColor:0x355575,caliperColor:0x616976,rideLift:0,
+      mass:3500,brakeForce:42000,cgHeight:1.08,maxSteer:.55,wdF:1893/3500,bal:.05,rollF:.52,tire:0,heavySusp:true,
+      maxRpm:3500,redline:3250,shiftUp:2970,shiftDn:1280,idleRpm:700,launchRpm:1200,pedalRate:6,shiftTime:.25,
+      gears:[5.16,3.94,2.86,2.18,1.67,1.30,1,.76,.58],final:5.125,reverseRatio:4.81*5.125,
+      torqueCurve:[[700,160],[1000,295],[1280,375],[2800,375],[3200,290],[3500,245]],
+      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:0.00056,suspK:107000,suspD:7700,travel:.2
     },
-    // 原型参考：Massey Ferguson MF 6714S（Dyna-4）+ 农场双轴平板拖斗组合
-    // TractorData：轴距 2669 mm，AGCO Power 4.9L 四缸 130 hp，40（50 选装）km/h；
-    // 前胎 480/65 R28，后胎 600/65 R38。拖斗为游戏化刚体：物理仍是两轴
-    // （拖拉机前后轴），拖斗轮组在网格细节中表现，不参与轮速。
+    // Three hydrostatic ranges approximated by the game's automatic gearbox.
     tractor:{
-      id:'tractor',name:'农场拖拉机 · 4.9T 柴油四驱',tag:'农场拖拉机',cyl:4,drive:'awd',
-      heavySusp:true,
-      paintColor:0xc4342c,caliperColor:0x6e747c,rideLift:0,
-      wheelbase:2.669,bodyLength:8.6,mass:8600,brakeForce:103000,cgHeight:.95,wheelR:.65,maxSteer:.75,wdF:.32,bal:.06,tw:1.9,axleTracks:[1.90,1.86],rollF:.45,
-      tyreW:[480,600],tyreProfile:[[65,28],[65,38]],tire:1,frontDrive:.4,
-      maxRpm:2400,redline:2300,shiftUp:2100,shiftDn:1200,idleRpm:750,launchRpm:1100,pedalRate:7,shiftTime:.28,
-      gears:[12.0,8.1,5.6,3.8,2.6,1.75,1.2,.82],final:4.25,reverseRatio:9.0*4.25,
-      // AGCO Power 4.9L 四缸：600 N·m 平台 1300–1600 rpm，130 hp @2200；其余节点为拟合。
-      torqueCurve:[[850,420],[1300,600],[1600,600],[1900,540],[2200,465],[2400,380]],
-      topSpeed:50/3.6,aeroDownforce:0,aeroDrag:.00075,
-      // 前轴非独立悬挂（6700S 无前轴悬挂），驾驶室气囊悬挂按等效刚度并入。
-      suspK:240000,suspD:14000,travel:.15
+      id:'tractor',name:'农场拖拉机 · 1.3L 三缸柴油四驱',tag:'农场拖拉机',cyl:3,drive:'awd',
+      ...commercialSpec('tractor'),paintColor:0x387db3,accentColor:0xe9a329,caliperColor:0x6e747c,rideLift:0,
+      mass:1100,brakeForce:8250,cgHeight:.57,maxSteer:.55,wdF:.42,bal:.06,rollF:.45,tire:1,frontDrive:.4,
+      maxRpm:2750,redline:2500,shiftUp:2400,shiftDn:1100,idleRpm:850,launchRpm:1400,pedalRate:7,shiftTime:.23,
+      gears:[3.6,1.87,1],final:15.8,reverseRatio:44,
+      torqueCurve:[[850,45],[1450,68],[2000,76.3],[2500,69.5],[2750,55]],
+      topSpeed:25/3.6,aeroDownforce:0,aeroDrag:.00075,suspK:40500,suspD:2900,travel:.1
     }
   };
 

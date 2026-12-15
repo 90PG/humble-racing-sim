@@ -86,6 +86,12 @@ function carDetailParamsHTML(tt){
     row(t('garage.spec.arb'),'×'+(sp.arbF??1).toFixed(2)+' / ×'+(sp.arbR??1).toFixed(2)),
     row(t('garage.spec.rideDrop'),(sp.rideDrop||0)>0?t('garage.spec.rideDropVal',{mm:Math.round(sp.rideDrop*1000)}):t('garage.stock')),
     row(t('garage.spec.align'),t('garage.spec.alignVal',{toeF:(sp.toeF||0).toFixed(1),toeR:(sp.toeR||0).toFixed(1),camF:(sp.camF||0).toFixed(1),camR:(sp.camR||0).toFixed(1)})),
+    ...(sp.dimensions?[
+      row(t('carSpec.variant'),sp.dimensions.model),
+      row(t('carSpec.chassis'),sp.dimensions.chassis),
+      row(t('carSpec.envelope'),[sp.dimensions.length,sp.dimensions.width,sp.dimensions.height].join(' × ')+' mm'),
+      row(t('carSpec.overhangs'),sp.dimensions.front+' / '+sp.dimensions.rear+' mm')
+    ]:[]),
     row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
     row(t('carSpec.track'),sp.axleTracks.map(m=>Math.round(m*1000)).join(' / ')+' mm'),
     row(t('wheel.stockTyres'),[0,1].map(i=>factoryWheel(sp,i).size).join(' · ')),
