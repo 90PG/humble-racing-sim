@@ -441,15 +441,20 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
 
 // Keep the common OSM navigation node. Each branch gets only its share of
 // the parent cross-section, with its own centre, tangent and inner shoulder.
-function cityPlanDivision(P,arms,plans,continuations,driveways){
-  if(arms.length!==3||arms.some(a=>!a.rd.datum||a.rd.structure<0||
+function cityPlanDivision(P,arms,plans,continuations,driveways,nz){
+  // A divided one-way bridge can continue into two surface ramps.
+  // Keep their OSM node for navigation and divide only the visible lanes.
+  const ramp=nz&&arms.length===3&&arms.filter(a=>a.rd.structure===1).length===1&&
+    arms.every(({rd:r})=>!r.datum&&r.oneway&&r.rank===1&&!r.fixedProfile&&!r.passage&&!r.surveyed);
+  if(arms.length!==3||arms.some(a=>(!ramp&&!a.rd.datum)||a.rd.structure<0||
      Math.abs(P[4*a.i+1]-P[4*arms[0].i+1])>.01||
      a.i!==a.rd._start&&a.i!==a.rd._end))return false;
   const parent=arms.find(a=>!a.rd.oneway)||arms.find(a=>arms.every(b=>a===b||b.dir!==a.dir));
-  if(!parent)return false;
+  if(!parent||ramp&&(parent.rd.structure!==1||parent.rd.lanes<3))return false;
   const branches=arms.filter(a=>a!==parent);
   if(branches[0].rd===branches[1].rd||branches.some(a=>!a.rd.oneway||a.rd===parent.rd||
       a.dx*parent.dx+a.dz*parent.dz>-.80))return false;
+  if(ramp&&!branches.some(a=>a.rd.lanes===1))return false;
   const parallel=branches[0].dir===branches[1].dir;
   if(!parallel&&parent.rd.oneway)return false;
   // A short way can lack a one-way tag. Infer the pavement layout only
@@ -608,10 +613,10 @@ function citySharedPavement(P,[a,b],sections,tx,tz,dist){
 
 // 普通变宽先按切线配对连续方向，再把较窄一侧渐变到较宽一侧的断面。
 
-function cityJunctionWidths(P,roadOf,roads,junctions){
-  return cityWidthSteps(P,roadOf,roads,junctions).next().value;
+function cityJunctionWidths(P,roadOf,roads,junctions,nz=false){
+  return cityWidthSteps(P,roadOf,roads,junctions,null,nz).next().value;
 }
-function* cityWidthSteps(P,roadOf,roads,junctions,due){
+function* cityWidthSteps(P,roadOf,roads,junctions,due,nz=false){
   const joins=[],divisions=[],sections=new Map(),continuations=new Set(),driveways=new Map(),links=new Map();
   for(const group of junctions.values()){
     if(due?.())yield;
@@ -641,7 +646,7 @@ function* cityWidthSteps(P,roadOf,roads,junctions,due){
         arms.push({i,rd,dir,dx:dx/d,dz:dz/d});
       }
     }
-    if(arms.length<2||cityPlanDivision(P,arms,divisions,continuations,driveways))continue;
+    if(arms.length<2||cityPlanDivision(P,arms,divisions,continuations,driveways,nz))continue;
     const pairs=[];
     for(let a=0;a<arms.length;a++)for(let b=a+1;b<arms.length;b++){
       const A=arms[a],B=arms[b];
