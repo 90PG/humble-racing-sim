@@ -2,6 +2,28 @@
 // The worker reads only the LERC ranges for missing blocks, off the render thread.
 async function nzRoadTerrain(config,project){
   const index=JSON.parse(await window.gzCachedText(config.index));
+  const {remote}=nzDemReader(config);
+  return RallyRuntime.nzDemWindow(index,project,async (block,source)=>{
+    const local=config.local[block.key];
+    if(local)try{
+      const bytes=await nationFetchPack(local);
+      if(bytes.byteLength===512*512*2)return new Int16Array(bytes);
+    }catch(e){console.warn('本地高程读取失败',block.key,e)}
+    const key=nzDemKey(block,source);
+    let bytes=await jidb.get(key);
+    if(bytes?.byteLength!==512*512*2){
+      bytes=await remote(block,source);
+      jidb.put(key,bytes);
+    }
+    return new Int16Array(bytes);
+  });
+}
+
+const nzDemPrefix='nz-dem8-v2/';
+function nzDemKey(block,source){
+  return nzDemPrefix+block.key+'/'+RallyRuntime.demRevision(block.index,source);
+}
+function nzDemReader(config){
   let worker,seq=0;
   const jobs=new Map();
   function remote(block,source){
@@ -24,19 +46,29 @@ async function nzRoadTerrain(config,project){
       worker.postMessage({id,block,source});
     });
   }
-  return RallyRuntime.nzDemWindow(index,project,async (block,source)=>{
-    const local=config.local[block.key];
-    if(local)try{
-      const bytes=await nationFetchPack(local);
-      if(bytes.byteLength===512*512*2)return new Int16Array(bytes);
-    }catch(e){console.warn('本地高程读取失败',block.key,e)}
-    const key='nz-dem8-v2/'+block.key+'/'+RallyRuntime.demRevision(block.index,source);
-    let bytes=await jidb.get(key);
-    if(bytes?.byteLength!==512*512*2){
-      bytes=await remote(block,source);
-      jidb.put(key,bytes);
-    }
-    return new Int16Array(bytes);
+  function stop(){
+    worker?.terminate();
+    worker=null;
+    for(const job of jobs.values())job.reject(Error('Stopped'));
+    jobs.clear();
+  }
+  return {remote,stop};
+}
+
+function nzDemKeys(){
+  return new Promise((resolve,reject)=>{
+    const range=IDBKeyRange.bound(nzDemPrefix,nzDemPrefix+'\uffff');
+    const request=jidb.db.transaction('packs').objectStore('packs').getAllKeys(range);
+    request.onsuccess=()=>resolve(new Set(request.result));
+    request.onerror=()=>reject(request.error);
+  });
+}
+function nzStoreDem(key,buffer){
+  return new Promise((resolve,reject)=>{
+    const tx=jidb.db.transaction('packs','readwrite');
+    tx.oncomplete=()=>resolve();
+    tx.onabort=()=>reject(tx.error);
+    tx.objectStore('packs').put(buffer,key);
   });
 }
 

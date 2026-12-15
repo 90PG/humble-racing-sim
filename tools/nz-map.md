@@ -175,3 +175,11 @@ Takarau 测宽使用 Wellington 2025 正射影像及 Wellington 2013–2014 LiDA
 e.V. / Airbus DS provided under Copernicus。惠灵顿旧段的 LINZ 数据署名见
 [wellington-map.md](./wellington-map.md)（LINZ 1m LiDAR · CC-BY 4.0）。
 奥克兰地形与道路高程来自 [LINZ Auckland Part 1 2024](https://www.linz.govt.nz/data/linz-data/linz-data-service) DEM 和 DSM，© Toitū Te Whenua Land Information New Zealand，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。
+
+### 玩家预载高程
+
+新西兰版主菜单的「高程预载」支持以所选出发点或地标的驾驶入口为中心，预载半径 5、20、80 公里或全国的 8 米高程。关闭窗口会暂停，重新选择相同范围即可续传。驾驶和预载共享本站的浏览器缓存，版本变化后按需补齐。本地地图包已含的地块直接计入就绪数量。
+
+下载估算包含可能用到的等高线补充和区域更新，未计网络重试。全国 13,087 块解码后约占 6.86 GB，另需浏览器存储开销。空间不足时可选较小范围。卫星影像仍按需加载，预载不包含制图用的航拍原图。
+
+2026-12-16 已从本机测绘库导出 97 个测区（原有 61 个，新增 36 个），并回读校验 121 个派生包。当前 125 个目标测区尚余 28 个。生成的地图包保存在 Git 忽略的 `maps/`，构建 ZCode 压缩包时从本机读取。仅拉取 Git 提交无法同步测绘数据。

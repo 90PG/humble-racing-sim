@@ -11,6 +11,7 @@ export {fitTunnelProfiles} from '../world/road-network/tunnel-profiles.mjs';
 export {portalSurvey} from '../world/terrain/portal-survey.mjs';
 export {nzDemWindow} from '../world/terrain/nz-dem-window.mjs';
 export {nzLandmarkTerrain} from '../world/terrain/nz-landmark-terrain.mjs';
+export {demPlan} from '../world/terrain/nz-dem-plan.mjs';
 export {demRevision} from '../world/terrain/nz-dem-grid.mjs';
 export {tunnelEnvelope,clipTunnelFace} from '../world/road-network/tunnel-clearance.mjs';
 export {fitRoadStation,roadSections,pavementWidth,ROAD_CURVE_MARGIN} from '../world/road-network/road-alignment.mjs';

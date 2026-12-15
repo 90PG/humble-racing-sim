@@ -49,8 +49,12 @@ test('every data-i18n key used by templates exists in the catalogs',()=>{
     for(const key of keysOf(file))assert.ok(ZH[key]!==undefined,`${file} 引用了缺目录键 ${key}`);
   }
 });
-test('the two page templates carry the same i18n key set',()=>{
+test('shared template keys match and only NZ exposes terrain downloads',()=>{
   const a=keysOf('src/page.html'),b=keysOf('src/page-wellington-hd.html');
+  // The terrain dialog is exclusive to the NZ build.
+  for(const key of ['area','close','free','network','note','space','title']){
+    assert.ok(b.delete('dem.'+key),key);
+  }
   // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移
   const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.scrollTrackL.aria','home.scrollTrackR.aria','home.chips.aria','home.start','boot.logo']);
   const HD_ONLY=new Set(['doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.scrollRegionL.aria','home.scrollRegionR.aria','home.startNz','boot.logoNz']);

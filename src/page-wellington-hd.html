@@ -567,6 +567,22 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
 .home-tabs button small { font: 700 11px var(--mono); }
 .home-tabs button:hover, .home-tabs button.on { color: var(--white); background: #a9c8d514; }
 .home-tabs button.on { border-bottom-color: var(--amber); }
+#dem-open, #dem-dialog button { cursor:pointer; font:inherit; font-weight:750; border:1px solid #f6c97675; background:#f6c97612; color:var(--amber); padding:7px 13px; }
+#dem-open { font-size:12px; }
+#dem-open:hover, #dem-dialog button:hover { background:#f6c97628; }
+#dem-dialog { margin:auto; width:min(440px,95vw); max-height:94dvh; overflow:auto; color:#f2f7fa; background:#142630; border:1px solid #49606a; padding:22px; font-size:14px; line-height:1.45; color-scheme:dark; touch-action:pan-y; }
+#dem-dialog::backdrop { background:#020c14bf; }
+#dem-dialog header, #dem-dialog .dem-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#dem-dialog h2 { font-size:20px; margin:0; }
+#dem-dialog p, #dem-dialog label, #dem-dialog small { color:#b1c5d0; font-size:13px; }
+#dem-dialog p { margin:10px 0 16px; }
+#dem-dialog select { width:100%; background:#243d4b; border:1px solid #49606a; font:inherit; color:white; padding:9px; margin:5px 0 14px; }
+#dem-dialog progress { width:100%; accent-color:var(--amber); height:13px; margin:4px 0 12px; }
+#dem-dialog .dem-row { margin:4px 0; font-variant-numeric:tabular-nums; }
+#dem-dialog #dem-start { width:100%; background:var(--amber); color:#142630; margin-top:13px; min-height:40px; }
+#dem-dialog #dem-start:disabled { background:#324955; color:#bdcfd7; border-color:transparent; cursor:default; }
+#dem-dialog #dem-status { color:var(--amber); }
+@media(max-height:480px){ #dem-dialog { padding:10px 16px; } #dem-dialog p { margin:5px 0; } #dem-dialog select, #dem-dialog progress { margin:3px 0; } }
 .home-head-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-left: auto; }
 .home-lang { display: flex; align-items: center; gap: 4px; }
 .home-lang span { color: var(--paper-dim); font-size: 11px; font-weight: 700; margin-right: 3px; }
@@ -1074,6 +1090,19 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
           <button type="button" data-home-tab="school" aria-controls="home-view-lessons"><span data-i18n="home.tab.school">驾驶课程</span><small id="home-tab-school-sub"></small></button>
         </nav>
         <div class="home-head-tools">
+          <button type="button" id="dem-open" aria-haspopup="dialog" data-i18n="dem.title">高程预载</button>
+          <dialog id="dem-dialog" aria-labelledby="dem-title">
+            <header><h2 id="dem-title" data-i18n="dem.title">高程预载</h2><button id="dem-close" type="button" data-i18n="dem.close">关闭</button></header>
+            <p data-i18n="dem.note"></p>
+            <label for="dem-area" data-i18n="dem.area"></label>
+            <select id="dem-area"></select>
+            <div class="dem-row"><strong role="status" id="dem-status"></strong><span id="dem-count"></span></div>
+            <progress id="dem-progress" aria-labelledby="dem-status" value="0"></progress>
+            <div class="dem-row"><small data-i18n="dem.network"></small><b id="dem-network"></b></div>
+            <div class="dem-row"><small data-i18n="dem.space"></small><b id="dem-space"></b></div>
+            <div class="dem-row"><small data-i18n="dem.free"></small><b id="dem-free"></b></div>
+            <button id="dem-start" type="button" disabled></button>
+          </dialog>
           <div class="home-lang" role="group" data-i18n-aria="settings.lang.label" aria-label="语言">
             <span data-i18n="settings.lang.label">语言</span>
             <button type="button" data-lang="auto" data-i18n="settings.lang.auto" data-i18n-title="settings.lang.auto.title" title="跟随浏览器语言">自动</button>
