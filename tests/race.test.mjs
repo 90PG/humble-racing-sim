@@ -167,6 +167,23 @@ test('roaming does not count race time or carry water exposure across teleports'
   assert.equal(race.lapInvalid,false);
 });
 
+test('a ferry landing resets the car without advancing the player until docking ends',()=>{
+  const {race,track,services}=setup();
+  track.roam=true;
+  race.start();
+  race.pause();
+  assert.equal(race.teleportTo(6,{stayPaused:true}),true);
+  assert.equal(services.world.car.trackIndex,6);
+  assert.equal(race.state,'paused');
+  const trip=race.trip;
+  race.update(.4);
+  assert.equal(race.trip,trip);
+  race.resume();
+  race.update(.4);
+  assert.equal(race.state,'racing');
+  assert.ok(race.trip>trip);
+});
+
 test('ghost interpolation follows the short turn across pi and supports reverse seeking',()=>{
   const root={position:{set(x){this.x=x}},rotation:{}};
   const points=[[0,0,0,0,3],[1,10,0,0,-3],[2,20,0,0,0]];

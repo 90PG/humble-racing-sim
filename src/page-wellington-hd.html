@@ -928,6 +928,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
 @@car-filters-css@@
 @@nz-picker-css@@
 @@nz-photo-css@@
+@@nz-ferry-css@@
 @media (orientation: landscape) and (max-height: 340px) {
   .stage { transform-origin: top left; scale: .78; }
 }
@@ -1210,6 +1211,12 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
 </div>
 </div>
 @@nz-photo-html@@
+<button type="button" id="ferry-board" aria-keyshortcuts="E" hidden><span></span><kbd>E</kbd></button>
+<dialog id="ferry-film" aria-labelledby="ferry-journey">
+  <div id="ferry-caption"><small id="ferry-leg"></small><strong id="ferry-journey"></strong></div>
+  <button type="button" id="ferry-skip"></button>
+  <progress id="ferry-timeline" max="1"></progress>
+</dialog>
 <section id="replay-bar" aria-label="比赛回放" data-i18n-aria="replay.aria" hidden>
   <input id="replay-range" type="range" min="0" max="1" step="0.001" value="0" data-i18n-aria="replay.range" aria-label="回放进度">
   <button id="replay-toggle" type="button"></button>

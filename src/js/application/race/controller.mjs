@@ -212,13 +212,15 @@ export class RaceController extends RaceSession {
     return this.phase==='racing'&&!driver.on&&!network.on&&!lesson.active;
   }
 
-  teleportTo(index){
+  teleportTo(index,arrival=null){
     if(!this.canTeleport()||!Number.isInteger(index)||index<0)return false;
     const {world,audio}=this.#services;
     const {track,car}=world;
     car.reset(clamp(index,0,Math.max(0,track.count-2)));
     this.nzArrival=null;
     this.waterTime=0;
+    // A crossing can finish loading its road window before the ship docks.
+    if(track.roam&&arrival?.stayPaused&&this.state==='paused')return true;
     this.resume();
     if(track.roam){
       this.message(t('race.tpRoam'),1.8);

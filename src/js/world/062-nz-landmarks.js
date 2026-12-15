@@ -962,6 +962,12 @@ const NZ_MODEL_BUILDERS={
 
 function nzLandmarkModel(mark,add0,box0){
   // 条目可带 model 键直连（中文条目名匹配不到英文构建表）；包 POI 走名字匹配
+  if(mark.port){
+    const angle=mark.yaw*Math.PI/180;
+    const add=(geo,c,x=0,y=0,z=0)=>add0(geo.translate(x,y,z).rotateY(angle),c,0,0,0);
+    mark.model(add,(x,y,z,w,h,d,c)=>add(new T.BoxGeometry(w,h,d),c,x,y,z));
+    return;
+  }
   const build=NZ_MODEL_BUILDERS[mark.model]||NZ_MODEL_BUILDERS[nzNormName(mark.n)];
   if(!build){nationLandmarkModel(mark,add0,box0);return}
   const ry=(mark.yaw||0)*Math.PI/180,cy=Math.cos(ry),sy=Math.sin(ry);

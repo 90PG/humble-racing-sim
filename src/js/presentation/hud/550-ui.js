@@ -179,6 +179,7 @@ function bindHomePreviewPedal(){
 function bindUI(){
   bindHomePreviewPedal();
   if(typeof nzPhotoMode==='function')game.photo=nzPhotoMode();
+  if(typeof nzFerryService==='function')game.ferry=nzFerryService();
   const roadQuery=$('nav-road-query');
   roadQuery.addEventListener('input',e=>{if(!e.isComposing)renderNavRoadSearch()});
   roadQuery.addEventListener('compositionend',renderNavRoadSearch);
@@ -334,7 +335,8 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',end
 cv.addEventListener('dblclick',()=>resetOrbit(true));
 syncSettings()}
 function handleShortcuts(){
-  if(game.photo?.active)return;
+  if(game.photo?.active||game.ferry?.active)return;
+  if(game.ferry?.update())return;
   if(driveGarage){
     if(game.input.consume('Escape')||game.input.consume('KeyV'))closeHomeGarage();
     return;

@@ -38,7 +38,7 @@ function pauseShow(){
   game.audio?.stopPreview?.();
   closeFlyout();
   // Driving overlays freeze the current view without opening the pause map.
-  if(driveGarage||game.photo?.active)return;
+  if(driveGarage||game.photo?.active||game.ferry?.active)return;
   closeHomeGarage();
   closeNetPanel(); // 联机大厅面板同属主菜单语境
   closePanel();

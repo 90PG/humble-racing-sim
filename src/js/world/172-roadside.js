@@ -41,6 +41,8 @@ function cloudLayer(parent,geometry,count,rng){
 }
 
 function cloudCount(){
+  // NZ already draws moving cloud cover in the weather sky shader.
+  if(game.track?.nation==='nz'||game.stageDef?.nation==='nz'||game.stageDef?.id==='wellington'||globalThis.WELLINGTON_HD)return 0;
   return Math.max(0,Math.round(4+game.stageDef.sky.cloud*13)-(settings.quality==='low'?3:0));
 }
 

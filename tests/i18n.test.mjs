@@ -91,6 +91,7 @@ const CJK_LINT=[
   {file:'src/js/presentation/hud/530-menus.js'},
   {file:'src/js/presentation/hud/532-nz-picker.js'},
   {file:'src/js/presentation/hud/533-nz-photo.js'},
+  {file:'src/js/presentation/hud/534-nz-ferry.js'},
   {file:'src/js/presentation/hud/car-catalog.mjs'},
   {file:'src/js/presentation/hud/car-filters.mjs'},
   {file:'src/js/presentation/hud/540-car-ui.js'},

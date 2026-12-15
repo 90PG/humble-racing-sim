@@ -2474,8 +2474,9 @@ function makeNationWorld(cfg){
   };
 
   // 大地图点路传送（本世界 track 时 511 走这里）：先换驻到目标周边，落地时路已就绪
-  N.teleport=async function(x,z,y=null,active=()=>true,onStep){
+  N.teleport=async function(x,z,y=null,active=()=>true,onStep,arrival=null){
     const stage=game.stageDef,initialWindow=N.windowSeq;
+    const reach=arrival?.maxDistance??800;
     const current=()=>transfer===job&&game.stageDef===stage&&active();
     const job={current};
     transfer=job;
@@ -2483,7 +2484,7 @@ function makeNationWorld(cfg){
     try{
       const accept=track=>{
         const p=track.positions;
-        return citySamplesNear(x,z,800,[],track).some(i=>(p[4*i]-x)**2+(p[4*i+2]-z)**2<=800**2);
+        return citySamplesNear(x,z,reach,[],track).some(i=>(p[4*i]-x)**2+(p[4*i+2]-z)**2<=reach**2);
       };
       await N.refresh(x,z,null,true,{current,accept,onStep});
       if(!current()||game.stageDef?.nation!==N.key)return false;
@@ -2491,7 +2492,7 @@ function makeNationWorld(cfg){
       onStep?.('land');
       const hit=cityNearest(x,z,-1,y);
       // cityNearest 无路时返回救车用的起点索引，不能用作传送落点。
-      if(hit.index>=0&&hit.distance<=800)landed=game.race.teleportTo(hit.index);
+      if(hit.index>=0&&hit.distance<=reach)landed=game.race.teleportTo(hit.index,arrival);
       return landed;
     }finally{
       if(transfer===job){
@@ -2651,7 +2652,7 @@ function makeNationWorld(cfg){
           const add=(geo,color,x=0,y=0,z=0)=>{parts.push([geo,color,xform(x,y,z)])};
           const box=(x,y,z,w,h,d,color)=>add(new T.BoxGeometry(w,h,d),color,x,y,z);
           cfg.landmarkModel(mark,add,box);
-          landmarkTerrain?.support(parts,mark.x,mark.z,level);
+          if(!mark.port)landmarkTerrain?.support(parts,mark.x,mark.z,level);
           const merged=mergeGeo(parts);
           for(const [part] of parts)part.dispose();
           return merged;

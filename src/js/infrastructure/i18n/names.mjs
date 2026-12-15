@@ -150,6 +150,8 @@ export default {
   '伊甸公园体育场':{en:'Eden Park',always:1},
   '但尼丁火车站':{en:'Dunedin Railway Station',always:1},
   '拉纳克城堡':{en:'Larnach Castle',always:1},
+  '惠灵顿轮渡码头':{en:'Wellington Ferry Terminal',always:1},
+  '皮克顿轮渡码头':{en:'Picton Ferry Terminal',always:1},
   '天空塔':{en:'Sky Tower',always:1},
   '胡卡瀑布':{en:'Huka Falls',always:1},
   '好牧羊人教堂':{en:'Church of the Good Shepherd',always:1},
