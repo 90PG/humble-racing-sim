@@ -23,6 +23,8 @@
 
 下载量与峰值占用不同。全国高程概览、道路索引、区域暂存包、精测成果、网站和 ZIP 各占独立空间。`plan` 按所选留存方式估算下载量。远程窗口重试后仍读取失败时，生成器会下载整幅并核验 SHA-256，实际流量可能超过估算。强制终止进程或断电可能留下未清理的 `raw-*` 目录。
 
+`--expand` 表示本次运行额外挑选的图块数。中断后想补齐原定数量时，先用 `status` 对照开工前的 `tiles`。例如已有 61 块，计划再测 64 块，若中断时已写入 96 块，且已安装测区和抽查点没有变化，则用 `update --strict --expand 29` 补齐。生成器按当前目录和已完成范围重新选点。复用原成果无需恢复已经清理的临时栅格。完成整批导出后运行 `verify`，再重建本地版或 ZCode 包。
+
 ### 如何读报告
 
 在完成 `update` 的项目中，以下命令只读本地资料。查询其他位置时按纬度、经度替换坐标。只有游戏地图 ZIP 的机器缺少开发数据库和来源记录，不能复现全部报告。
@@ -33,6 +35,17 @@ $PY tools/nz_map.py status
 $PY tools/nz_map.py inspect --around -41.001504 174.963414
 $PY tools/nz_map.py verify
 ```
+
+在 `inspect` 结果中看 `terrain` 可核对坐标所在的 8 米格网，即使当地尚未做航拍精测也能查。下面的命令只显示 Transmission Gully 抽查点的高程和来源。
+
+```sh
+$PY tools/nz_map.py inspect --around -41.001504 174.963414 | \
+  $PY -c 'import json, sys; print(json.dumps(json.load(sys.stdin)["terrain"], ensure_ascii=False, indent=2))'
+```
+
+- `heightMetres` 是地面高程。桥面、洞内和经修正的行车面另算。
+- `source` 的 `national-lidar` 和 `regional-lidar` 分别表示全国拼接图和区域补测。`sheetCandidates` 列出图幅来源，有本地目录时可查 `intervals` 中的采集区间。
+- `contour` 表示等高线补足，`missing` 表示该像素缺测。`terrain` 为 `null` 时检查本地审计报告、高程索引和对应图块。航拍精测用到的影像、DEM 和 DSM 可在结果的 `credits` 和 `sources` 中另查。
 
 `status` 的 `tiles` 是已测核心图块数，`blocks` 是合并后的测绘包数，`widths` 是保留的道路横断面数，`paint` 是标线候选段数。`verify` 逐包对照测绘库，统计还包括路宽、设施和轨道包。要看全路网高程覆盖率或航拍候选范围，应查看下面的独立报告。
 
