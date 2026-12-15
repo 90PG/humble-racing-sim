@@ -155,33 +155,52 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
   // A bare-earth grid can sample a riverbed or the road under a bridge.
   // Where the dip reaches an abutment, follow only its directly connected
   // surface approaches. Stop at the next junction or a survey control.
-  function abutment(i,grade){
+  function abutment(i,grade,extend){
     const y=height(i),arms=[],group=joins.get(i);
     const fixed={y,cap:y,arms:[]};
     if(!group||group.length<2||!end(at(i),i)||at(i).blendedDeck)return fixed;
+    const used=new Set();
+    const approach=j=>{
+      const r=at(j);
+      // A grade-separated roundabout can include its own bridge span.
+      return end(r,j)&&!r.structure&&!r.fixedProfile&&!r.datum&&!r.surveyed&&!r.scenic&&
+        !r.openApproach&&!r.passage&&(!r.roundabout||extend&&at(i).roundabout)&&r._start!==r._end;
+    };
     let floor=y,cap=Infinity;
     for(const j of group){
       if(j===i)continue;
-      const r=at(j);
-      if(!end(r,j)||r.structure||r.fixedProfile||r.datum||r.surveyed||r.scenic||
-         r.openApproach||r.passage||r.roundabout||Math.abs(height(j)-y)>.001)return fixed;
-      const dir=j===r._start?1:-1;
+      if(!approach(j)||Math.abs(height(j)-y)>.001)return fixed;
+      const path=[{i:j,d:0}];
       let k=j,d=0,support=y;
-      do{
-        k+=dir;
-        d=Math.abs(distance(k)-distance(j));
-        support=Math.max(support,height(k)-grade*d);
-      }while(!end(r,k)&&!joins.has(k)&&d<24);
+      for(;;){
+        const r=at(k),dir=k===r._start?1:-1;
+        if(used.has(r))return fixed;
+        used.add(r);
+        do{
+          k+=dir;
+          d+=Math.abs(distance(k)-distance(k-dir));
+          support=Math.max(support,height(k)-grade*d);
+          path.push({i:k,d});
+        }while(!end(r,k)&&!joins.has(k)&&d<24);
+        // A way split may be only a few metres from the deck. Continue
+        // through a simple same-class join, preserving both endpoint copies.
+        const links=joins.get(k);
+        if(!extend||d>=24||!end(r,k)||links?.length!==2)break;
+        const next=links[0]===k?links[1]:links[0];
+        if(!approach(next)||!!at(next).roundabout!==!!r.roundabout||at(next).rank!==r.rank||Math.abs(height(next)-height(k))>.001)break;
+        k=next;
+        path.push({i:k,d});
+      }
       // The sag must continue onto the bank. A normal uphill street
       // behind an otherwise sound abutment is not a reason to lift it.
       if(support-y>.4)floor=Math.max(floor,support);
       cap=Math.min(cap,height(k)+grade*d);
-      arms.push({j,k,dir});
+      arms.push(path);
     }
     cap=Math.max(y,cap);
     return {y:Math.min(cap,floor),cap,arms};
   }
-  function fitSpan(first,last,deck){
+  function fitSpan(first,last,deck,extend=false){
     const run=distance(last)-distance(first);
     if(run<.25||last-first<2)return;
     const threshold=deck.rank===0?.105:.17,grade=deck.rank===0?.095:.14;
@@ -193,7 +212,15 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
       }
     }
     if(!steep)return;
-    const left=abutment(first,grade),right=abutment(last,grade);
+    const left=abutment(first,grade,extend),right=abutment(last,grade,extend);
+    // Existing high deck stations also constrain the approaches. Do not
+    // extrapolate a peak higher than both supports into neighbouring roads.
+    const top=Math.max(left.y,right.y);
+    if(extend)for(let i=first+1;i<last;i++){
+      const h=Math.min(top,height(i));
+      left.y=Math.min(left.cap,Math.max(left.y,h-grade*(distance(i)-distance(first))));
+      right.y=Math.min(right.cap,Math.max(right.y,h-grade*(distance(last)-distance(i))));
+    }
     // Do not exaggerate a difference that the two banks cannot absorb.
     function balance(a,b,i){
       const rise=grade*run;
@@ -206,17 +233,17 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
     function raise(i,y){
       if(y>(proposed.get(i)??height(i))+.0001)proposed.set(i,y);
     }
-    for(const {y,arms} of [left,right])for(const {j,k,dir} of arms){
-      if(y<=height(j)+.001)continue;
-      // The outer control can be high too. Carry its grade back towards
-      // the bridge, without increasing the proposed abutment elevation.
-      let floor=height(k);
-      for(let i=k-dir;i!==j;i-=dir){
-        floor=Math.max(height(i),floor-grade*Math.abs(distance(i+dir)-distance(i)));
-        const d=Math.abs(distance(i)-distance(j));
+    for(const {y,arms} of [left,right])for(const path of arms){
+      const start=path[0].i;
+      if(y<=height(start)+.001)continue;
+      // Work in cumulative approach distance across either way direction.
+      let floor=height(path.at(-1).i);
+      for(let n=path.length-2;n>0;n--){
+        const {i,d}=path[n];
+        floor=Math.max(height(i),floor-grade*(path[n+1].d-d));
         raise(i,Math.max(y-grade*d,Math.min(y+grade*d,floor)));
       }
-      raise(j,y);
+      raise(start,y);
     }
     for(let i=first;i<=last;i++){
       const t=(distance(i)-distance(first))/run;
@@ -234,6 +261,9 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
       }
     }
     applyDeckFit(proposed);
+    // Only trace beyond a way split if the immediate supports still
+    // leave a steep span. Preserve already plausible bridge profiles.
+    if(!extend)fitSpan(first,last,deck,true);
   }
   function applyDeckFit(proposed){
     const fitted=i=>proposed.get(i)??height(i);

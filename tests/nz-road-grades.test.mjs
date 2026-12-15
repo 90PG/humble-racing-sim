@@ -157,6 +157,54 @@ test('a dip extending into a reversed approach keeps both ends of the junction t
   }
 });
 
+test('an uphill road beyond a way split cannot overturn an already plausible bridge profile',()=>{
+  const span={points:[[-15,32.35],[-7.5,24],[0,31.04]]};
+  const short={structure:0,points:[[0,31.04],[6,31.7],[12,32.36]]};
+  const hill={structure:0,points:[[12,32.36],[20,38],[26,39]]};
+  const {y}=deckTrack([span,short,hill],[[2,3],[5,6]]);
+  assert.ok(Math.abs(y[1]-31.695)<1e-6);
+  assert.deepEqual(y.slice(2,4),[31.04,31.04]);
+  assert.equal(y[5],y[6]);
+  assert.equal(y[8],39);
+});
+
+test('a bridge in a roundabout follows a split ring only up to its next real junction',()=>{
+  const span={roundabout:true,points:[[-12,31],[-6,22],[0,23]]};
+  const short={structure:0,roundabout:true,points:[[0,23],[6,26]]};
+  const rest={structure:0,roundabout:true,points:[[28,31],[18,31],[12,30],[6,26]]};
+  const exit={structure:0,points:[[0,23],[4,27,4],[10,31,10],[20,31,20]]};
+  const ring=[span,short,rest,exit],groups=[[2,3,9],[4,8]];
+  const {y}=deckTrack(ring,groups);
+  assert.equal(y[2],y[3]);
+  assert.equal(y[2],y[9]);
+  assert.equal(y[4],y[8]);
+  assert.ok(y[2]>29&&y[4]>29);
+  assert.equal(y[5],31);
+  for(const [i,j] of [[0,1],[1,2],[3,4],[7,8]])assert.ok(Math.abs(y[i]-y[j])<=.14*6+1e-6);
+  for(const blocked of [{fixedProfile:true},{rank:2},{roundabout:false}]){
+    const kept=deckTrack([span,short,{...rest,...blocked},exit],groups).y;
+    assert.equal(kept[4],26);
+    assert.equal(kept[8],26);
+  }
+  const spur={structure:0,points:[[6,26],[6,31,15]]};
+  const split=deckTrack([...ring,spur],[[2,3,9],[4,8,13]]);
+  assert.equal(split.y[4],26);
+  assert.equal(split.y[8],26);
+  assert.equal(split.y[13],26);
+  assert.equal(deckTrack([{...span,roundabout:false},short,rest,exit],groups).y[2],23);
+});
+
+test('a high deck station can support a low bank without lowering the existing crest',()=>{
+  const span={points:[[-30,36],[-20,37],[-10,40],[0,40]]};
+  const approach={structure:0,points:[[-60,36],[-50,36],[-40,36],[-30,36]]};
+  const {y}=deckTrack([span,approach],[[0,7]]);
+  assert.ok(y[0]>36);
+  assert.equal(y[0],y[7]);
+  assert.equal(y[2],40);
+  assert.equal(y[4],36);
+  for(const [a,b] of [[0,1],[1,2],[2,3],[4,5],[5,6],[6,7]])assert.ok(Math.abs(y[a]-y[b])<=1.40001);
+});
+
 test('connected estimated spans carry the roadway across a low joint without moving surveyed arms',()=>{
   const a={points:[[-20,20],[-10,14],[0,10]]};
   const b={points:[[15,21],[7,12],[0,10]]};
