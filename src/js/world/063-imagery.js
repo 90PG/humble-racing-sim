@@ -127,11 +127,11 @@ function imageryDecode(entry){
   p=(async()=>{
     if(band.live){
       const url=IMAGERY_LIVE.template.replace('{z}',band.z).replace('{x}',entry.tx).replace('{y}',entry.ty);
-      const res=await fetch(url);
+      const res=await fetch(url,{priority:'low',signal:AbortSignal.timeout?.(8000)});
       if(res.status===404||res.status===403){imageryMiss.add(key);return null} // 真缺图 → 负缓存，贴片保持地形底色
       if(!res.ok){imageryRetryAt.set(key,Date.now()+15000);return null} // 429 限流/5xx 瞬时错误 → 退避重试
       const bmp=await createImageBitmap(await res.blob());
-      if(imageryIsPlaceholder(bmp)){imageryMiss.add(key);return null} // 200 灰占位 → 同按缺图负缓存，
+      if(imageryIsPlaceholder(bmp)){bmp.close();imageryMiss.add(key);return null}
       return bmp;                                                     // attachTile 的逐层回退落到下一层实图
     }
     const bin=atob(band.data.substr(band.offs[idx],band.chars[idx]));
@@ -304,6 +304,7 @@ function imageryFlushFar(){
 }
 let farTurn=false;
 function imageryPump(){
+  const deadline=performance.now()+1;
   const alternate=imageryUploads.size&&(imageryFar?.dirty.size||imageryFar?.horizon?.dirty.size);
   const farOnly=alternate&&(farTurn=!farTurn);
   if(!imageryUploads.size||farOnly)imageryFlushFar();
@@ -319,10 +320,10 @@ function imageryPump(){
     if(best){imageryUploads.delete(best);best.imagery.tex.needsUpdate=true}
   }
   if(!imageryJobs.length)return;
-  let budget=imageryJobs.length>60?8:2; // 积压时加大吞吐：传送/换窗后几十个贴片排队，2/帧要 2s+ 才排空，期间满眼空白底色
+  let budget=2;
   const carP=(typeof game.car!=='undefined'&&game.car)?game.car.position:null;
   let order=null;
-  if(carP&&imageryJobs.length>4){
+  if(carP&&imageryJobs.length>4&&imageryInflight.size<16){
     order=imageryJobs.map((j,i)=>{
       const d=j.tile?((j.tile.x0+TILE*.5-carP.x)**2+(j.tile.z0+TILE*.5-carP.z)**2):
         imageryFar?.horizon?10000+j.d*(j.atlas===imageryFar?5800:3600):1e18;
@@ -333,15 +334,19 @@ function imageryPump(){
   const n=imageryJobs.length;
   for(let k=0;k<n&&budget>0;k++){
     const i=order?order[k]:k,e=imageryJobs[i].entry;
-    if(imageryInflight.size>=32)break; // 并发上限：高速跨区时防止几百个 fetch+解码同时挤爆 Safari 内存与解码线程
+    if(imageryInflight.size>=16||performance.now()>=deadline)break;
     const eKey=imageryKey(e);
     if(!imageryBitmaps.has(eKey)&&!imageryInflight.has(eKey)&&(imageryRetryAt.get(eKey)||0)<=Date.now()){imageryDecode(e);budget--}
   }
+  // Always allow one ready job to make progress even after a slow upload.
+  let painted=0;
   for(let i=imageryJobs.length-1;i>=0;i--){
     const job=imageryJobs[i],key=imageryKey(job.entry);
     if(imageryMiss.has(key)){imageryJobs.splice(i,1);continue} // 在线 404 负缓存：直接丢弃，永不补画
     const bmp=imageryBitmaps.get(key);
     if(!bmp)continue;
+    if(painted && (painted>=4||performance.now()>=deadline))break;
+    painted++;
     if(job.kind==='far'&&imageryFar){
       imageryFarCell(job.atlas||imageryFar,job.entry.tx,job.entry.ty,bmp);
       if(imageryFar.horizon&&job.atlas===imageryFar.horizon){
@@ -473,6 +478,8 @@ async function imageryWarmup(sx,sz,onProgress){
   imageryInit();
   if(!imageryBands)return;
   imageryBackdropInit();
+  // Live tiles are scheduled by the frame pump as terrain becomes visible.
+  if(IMAGERY_LIVE){onProgress?.();return}
   const band=imageryBands.find(b=>b.z===(IMAGERY_LIVE?IMAGERY_LIVE.zNear:17))||imageryBands[0];
   const c=imageryMerc(sx,sz),tx0=Math.floor(c[0]*band.npx/256),ty0=Math.floor(c[1]*band.npx/256);
   const want=48,pend=[];
