@@ -554,8 +554,9 @@ def main(argv=None):
         run("nz-dem-bake","--all",*flags)
         run("nz-dem-audit",*flags)
         run("nz-tunnel-survey","--ensure",*flags)
-        subprocess.run(["node","harness/wellington-seams.js","--grades"]+(["--strict"] if opts.strict else []),
-                       check=True,cwd=root)
+        for check in ("--grades","--bridges"):
+            subprocess.run(["node","harness/wellington-seams.js",check]+(["--strict"] if opts.strict else []),
+                           check=True,cwd=root)
         return
     if opts.action=="selftest":
         return selftest()

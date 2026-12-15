@@ -35,7 +35,7 @@ const code=[
     return {low,high,actual,clearance:Number.isFinite(clearance)?clearance:null};
   };`,
   'return Object.assign(N,{game,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
-  'const nav={};',process.argv.includes('--grades')||process.argv.includes('--landmarks')?read('data/nz'):'const NZ_INDEX=[];',
+  'const nav={};',['--grades','--bridges','--landmarks'].some(arg=>process.argv.includes(arg))?read('data/nz'):'const NZ_INDEX=[];',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:NZ_INDEX,aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
 const {api,N,nationDecodePack,nationAeqdToGeo}=new Function('RallyRuntime',code)(require('../src/js/application/runtime.mjs'));
@@ -331,16 +331,95 @@ function localDem(x,z){
   return {dem:demSurface(x,z,N.projectNz,blocks)};
 }
 
+function loadRegions(key){
+  N.resident=key.split(',').filter(Boolean);
+  for(const id of N.packs.keys())if(!N.resident.includes(id))N.packs.delete(id);
+  for(const id of N.resident)if(!N.packs.has(id))N.packs.set(id,load(id));
+  N.refreshLayers();
+}
+
+function localTrack(x,z,radius){
+  const detail=localDem(x,z);
+  const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
+  // Preserve whole ways with their approaches and original junction keys.
+  map.roads=map.roads.filter(r=>{
+    const q=r[7];
+    for(let i=0;i<q.length;i+=4)if(Math.abs(q[i]-x)<radius&&Math.abs(q[i+1]-z)<radius)return true;
+    return false;
+  });
+  map.buildings=[];
+  return N.buildTrack(map,detail);
+}
+
+async function auditBridgeDecks(){
+  // Ground slopes omit structures. Rebuild each tagged deck with the same
+  // neighbouring packs, survey controls and 8 m terrain as a local drive.
+  const root='.map-cache/road-dem/',sites=new Map(),results=[];
+  const regions=new Function(read('data/nz')+';return NZ_INDEX;')();
+  for(const {id} of regions){
+    for(const [way,,,structure,rank,,,p] of load(id).roads){
+      if(structure!==1||sites.has(way))continue;
+      const k=4*Math.floor(p.length/8);
+      sites.set(way,{way,x:p[k],z:p[k+1],rank});
+    }
+  }
+  const pending=new Map(sites);
+  const groups=Map.groupBy([...sites.values()],p=>N.desired(p.x,p.z).join(','));
+  let windows=0;
+  for(const [key,group] of groups){
+    loadRegions(key);
+    for(const {x,z,way} of group){
+      if(!pending.has(way))continue;
+      const {track:t}=await localTrack(x,z,2800),S=t.samples;
+      windows++;
+      for(const r of t.roads){
+        const p=pending.get(r.id);
+        if(r.structure!==1||!p||Math.hypot(p.x-x,p.z-z)>1600)continue;
+        let grade=0,jump=0,location,length=0;
+        for(let i=r._start;i<=r._end;i++){
+          const a=S[i].p;
+          assert([a.x,a.y,a.z].every(Number.isFinite),'invalid deck '+r.id);
+          for(const k of t.junctionBySample.get(i)||[])jump=Math.max(jump,Math.abs(a.y-S[k].p.y));
+          if(i===r._end)continue;
+          const b=S[i+1].p,d=Math.hypot(a.x-b.x,a.z-b.z);
+          if(d<.25)continue;
+          length+=d;
+          const g=Math.abs(a.y-b.y)/d;
+          if(g>grade){
+            grade=g;
+            location=[a.x,a.z,a.y,b.x,b.z,b.y].map(v=>+v.toFixed(3));
+          }
+        }
+        if(!length)continue;
+        const steep=grade>(p.rank===0?.11:.18);
+        results.push({...p,label:r.label,length:+length.toFixed(2),grade:+grade.toFixed(5),
+          jump:+jump.toFixed(4),steep,location:steep?location:undefined,
+          fixed:!!(r.fixedProfile||r.datum)&&!r.blendedDeck,blended:!!r.blendedDeck,estimated:!!r.estimatedGrade});
+        pending.delete(r.id);
+      }
+    }
+    console.log('Bridge windows',key,windows,results.length,pending.size);
+  }
+  const totals={candidateWays:sites.size,windows,checked:results.length,
+    steep:results.filter(r=>r.steep).length,fixedSteep:results.filter(r=>r.steep&&r.fixed).length,
+    jumps:results.filter(r=>r.jump>.05).length,estimated:results.filter(r=>r.estimated).length};
+  results.sort((a,b)=>b.grade-a.grade);
+  const file=root+'bridge-grades.json';
+  fs.mkdirSync(root,{recursive:true});
+  fs.writeFileSync(file,JSON.stringify({...totals,unmatched:[...pending.values()],results},null,2)+'\n');
+  console.log({...totals,unmatched:pending.size,file});
+  if(totals.steep)console.warn('Review steep spans, including survey controls, in '+file);
+  if(process.argv.includes('--strict')&&(!results.length||pending.size||totals.jumps))
+    throw Error('Inspect missing bridges or discontinuities in '+file);
+}
+
 async function auditLandmarks(){
   const data=new Function(read('data/nz-landmark-dem')+';return NZ_LANDMARK_DEM;')();
   const marks=new Function(world('062-nz-landmarks')+';return NZ_EXTRA_LANDMARKS;')();
   const groups=Map.groupBy(data,p=>N.desired(p.x,p.z).join(','));
   const results=[];
   for(const [key,sites] of groups){
-    N.resident=key.split(',').filter(Boolean);
-    for(const id of N.packs.keys())if(!N.resident.includes(id))N.packs.delete(id);
-    for(const id of N.resident)if(!N.packs.has(id))N.packs.set(id,load(id));
-    N.refreshLayers();
+    loadRegions(key);
     for(const {n,x,z,step,pad} of sites){
       const detail=localDem(x,z);
       const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
@@ -380,25 +459,12 @@ async function auditRoadGrades(){
   const regions=new Function(read('data/nz')+';return NZ_INDEX;')();
   const groups=Map.groupBy(slopes,p=>N.desired(p.x,p.z).join(','));
   for(const [key,candidates] of groups){
-    N.resident=key.split(',').filter(Boolean);
-    for(const id of N.packs.keys())if(!N.resident.includes(id))N.packs.delete(id);
-    for(const id of N.resident)if(!N.packs.has(id))N.packs.set(id,load(id));
-    N.refreshLayers();
+    loadRegions(key);
     const local=regions.filter(r=>N.resident.includes(r.id));
     for(const p of candidates){
       if(!remaining.has(p))continue;
       const {x,z}=p;
-      const detail=localDem(x,z);
-      const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
-      // Only build the window around the sample. Preserve whole ways,
-      // their bridge approaches and the original junction keys.
-      map.roads=map.roads.filter(r=>{
-        const q=r[7];
-        for(let i=0;i<q.length;i+=4)if(Math.abs(q[i]-x)<3400&&Math.abs(q[i+1]-z)<3400)return true;
-        return false;
-      });
-      map.buildings=[];
-      const {track:t}=await N.buildTrack(map,detail);
+      const {track:t}=await localTrack(x,z,3400);
       windows++;
       for(const q of candidates){
         if(!remaining.has(q)||Math.hypot(q.x-x,q.z-z)>1650)continue;
@@ -658,6 +724,7 @@ async function main(){
     return;
   }
   if(process.argv.includes('--landmarks'))return auditLandmarks();
+  if(process.argv.includes('--bridges'))return auditBridgeDecks();
   if(process.argv.includes('--grades'))return auditRoadGrades();
   if(process.argv.includes('--national'))return checkNationalStructures();
   const map=N.mergedMap(true,0,0),{joins,unmatched}=inspect(map);
