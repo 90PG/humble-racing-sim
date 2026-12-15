@@ -303,7 +303,7 @@ function hdSources() {
 const HD_WEB_LIMIT = 25 * 1024 * 1024;
 // 新西兰站：惠灵顿 HD 融合新西兰全国（nz.js 索引已在 HD 源里，补发 nz 全国包）；影像走在线瓦片
 // （WELLINGTON_IMAGERY_LIVE 注入 Esri World Imagery 模板 URL，惠灵顿城区即 LINZ 正射底图，站点零影像字节）。
-function buildWellingtonHdWeb(outDir, onlyCheck = false) {
+function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache = true } = {}) {
   // Keep the preview directory and any server files in place. Publish the
   // entry point last, once every asset it references is ready.
   function emit(name, content) {
@@ -397,7 +397,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
   // 064-corridor 按车窗流式 fetch + LRU；清单注入 window.CORRIDOR_PACKS（无烘焙产物则缺席=no-op）
   const corrDir = path.join(ROOT, 'maps', 'nz-corr');
   const corrTiles = {};
-  if (fs.existsSync(path.join(corrDir, 'manifest.json'))) {
+  if (includeTerrainCache && fs.existsSync(path.join(corrDir, 'manifest.json'))) {
     const man = JSON.parse(fs.readFileSync(path.join(corrDir, 'manifest.json'), 'utf8'));
     for (const [k, t] of Object.entries(man.tiles)) corrTiles[k] = { x0: t.x0, z0: t.z0, nx: t.nx, nz: t.nz, url: 'corr/' + t.url };
   }
@@ -411,7 +411,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false) {
   const demDir=path.join(ROOT,'maps/nz-dem8'),demLocal={};
   const demIndex=JSON.parse(fs.readFileSync(path.join(ROOT,'src/data/nz-dem-index.json'),'utf8'));
   const {demRevision}=require('./src/js/world/terrain/nz-dem-grid.mjs');
-  for(const file of fs.existsSync(demDir)?fs.readdirSync(demDir):[]){
+  for(const file of includeTerrainCache&&fs.existsSync(demDir)?fs.readdirSync(demDir):[]){
     if(!/^[A-Z]{2}\d{2}-\d{1,2}\.gz$/.test(file))continue;
     const key=file.slice(0,-3),src=path.join(demDir,file),sheet=demIndex[key.slice(0,4)];
     const tile=Number(key.slice(5));
@@ -677,4 +677,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { build, writeNationPack, assemble: () => assemble(readSources()), OUT, FILES };
+module.exports = { build, buildWellingtonHdWeb, writeNationPack, assemble: () => assemble(readSources()), OUT, FILES };

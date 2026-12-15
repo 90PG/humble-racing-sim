@@ -1,55 +1,88 @@
 #!/usr/bin/env node
-// 新西兰站（惠灵顿 HD 融合新西兰全国）stage 刷新：build --wellington-hd-web
-// 发 nz 全国包（16 区+干线+DEM，66MB）并注入在线瓦片影像配置（Esri World Imagery，惠灵顿城区即
-// LINZ 正射底图）——站点零影像字节。内容 = git archive HEAD 已提交主线。
-// 同步方式为**原地覆盖**：本地常驻服务器（python http.server 8137）的 cwd 锚在 stage-wellington
-// 目录 inode 上，rm+rename 会让运行中的服务器整体 404。
+// ZCode 上只发布地形索引和解码器。默认的 npm run build 继续使用本地地图包。
 'use strict';
-const fs = require('fs'), path = require('path'), cp = require('child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const {parseArgs} = require('node:util');
+
 const ROOT = path.join(__dirname, '..');
-const SITE = path.join(ROOT, '.zcode-site');
-const STAGE = path.join(SITE, 'stage-wellington');
-const SNAP = '/tmp/racer-head-hd-deploy';
+const STAGE = 'stage-wellington-zcode';
+const LIMIT = {zip: 200_000_000, expanded: 400_000_000, file: 25_000_000};
 
-// 服务器模板沿用上一轮 stage（首轮缺失则报错提示，与主站脚本同一口径）
-const CARRY = ['start.sh', 'static-server.mjs'];
-for (const f of CARRY) {
-  if (!fs.existsSync(path.join(STAGE, f))) throw new Error(`stage-wellington 缺少 ${f}——首轮请先放模板`);
+function checkSize(name, bytes, limit) {
+  if (bytes > limit) throw Error(name + ' 共 ' + bytes + ' 字节，超过 ZCode 限制 ' + limit);
 }
 
-const HEAD_TAG = (() => {
-  const out = cp.execSync(`git -C ${JSON.stringify(ROOT)} log -1 --format=%h%x20%ct`, { encoding: 'utf8' }).trim();
-  const [hash, ct] = out.split(' ');
-  return hash && +ct > 0 ? { hash, time: +ct } : null;
-})();
-const OUT = path.join(SITE, 'stage-wellington.next');
-cp.execSync(`rm -rf ${JSON.stringify(SNAP)} ${JSON.stringify(OUT)} && mkdir -p ${JSON.stringify(SNAP)}`);
-cp.execSync(`git -C ${JSON.stringify(ROOT)} archive HEAD | tar -x -C ${JSON.stringify(SNAP)}`);
-if (fs.existsSync(path.join(SNAP, 'package.json'))) fs.symlinkSync(path.join(ROOT,'node_modules'),path.join(SNAP,'node_modules'),'dir');
-if (fs.existsSync(path.join(ROOT, 'maps')) && !fs.existsSync(path.join(SNAP, 'maps')))
-  fs.symlinkSync(path.join(ROOT, 'maps'), path.join(SNAP, 'maps'), 'dir'); // nz 全国包从 ROOT/maps 发
-cp.execSync(`node ${JSON.stringify(path.join(SNAP, 'build.js'))} --wellington-hd-web ${JSON.stringify(OUT)}`, {
-  stdio: 'inherit',
-  env: { ...process.env, ...(HEAD_TAG ? { BUILD_REV: HEAD_TAG.hash, BUILD_TIME: String(HEAD_TAG.time) } : {}) },
-});
-
-// 原地同步：index.html 覆盖写；data/ 逐项覆盖写并清掉本轮不再产出的陈旧包（烘焙影像包就此退役）。
-// 走廊瓦片在 data/corr/tiles/ 子目录，cpSync -r 才能搬动目录项
-fs.copyFileSync(path.join(OUT, 'index.html'), path.join(STAGE, 'index.html'));
-const fresh = new Set(fs.readdirSync(path.join(OUT, 'data')));
-fs.mkdirSync(path.join(STAGE, 'data'), { recursive: true });
-for (const f of fs.readdirSync(path.join(STAGE, 'data'))) {
-  if (!fresh.has(f)) fs.rmSync(path.join(STAGE, 'data', f), { recursive: true });
+// Also count the HTML, worker, launcher, server and all nested route tiles.
+function packStage(dir, archive) {
+  let expanded = 0, largest = 0;
+  const files = [];
+  for (const name of fs.readdirSync(dir, {recursive:true}).sort()) {
+    const stat = fs.lstatSync(path.join(dir, name));
+    if (/^data\/(dem8|corr)(\/|$)/.test(name)) throw Error('ZCode 目录包含本地地形缓存 ' + name);
+    if (stat.isDirectory()) continue;
+    if (!stat.isFile()) throw Error('ZCode 目录中出现非常规文件 ' + name);
+    checkSize(name, stat.size, LIMIT.file);
+    largest = Math.max(largest, stat.size);
+    expanded += stat.size;
+    files.push(name);
+  }
+  checkSize('解压后', expanded, LIMIT.expanded);
+  if (fs.existsSync(archive)) throw Error('需要全新 ZIP 路径');
+  execFileSync('zip', ['-qX', archive, '-@'], {cwd:dir, input:files.join('\n') + '\n'});
+  const zip = fs.statSync(archive).size;
+  checkSize('部署 ZIP', zip, LIMIT.zip);
+  execFileSync('unzip', ['-tq', archive]);
+  return {files:files.length, expanded, largest, zip};
 }
-for (const f of fresh) fs.cpSync(path.join(OUT, 'data', f), path.join(STAGE, 'data', f), { recursive: true });
 
-cp.execSync(`rm -rf ${JSON.stringify(SNAP)} ${JSON.stringify(OUT)}`);
-let total = 0;
-for (const f of fs.readdirSync(STAGE, { recursive: true })) {
-  const p = path.join(STAGE, f);
-  if (!fs.statSync(p).isFile()) continue;
-  if (f.startsWith('data/')) total += fs.statSync(p).size;
-  if (fs.statSync(p).size > 25 * 1024 * 1024) throw new Error(`超 25MB: ${f}`);
+function buildStage(snapshot, out) {
+  const {buildWellingtonHdWeb} = require(path.join(snapshot, 'build.js'));
+  buildWellingtonHdWeb(out, false, {includeTerrainCache:false});
+  fs.copyFileSync(path.join(snapshot, 'server/static-server.mjs'), path.join(out, 'static-server.mjs'));
+  fs.writeFileSync(path.join(out, 'start.sh'),
+    '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\nexec node static-server.mjs\n', {mode:0o755});
 }
-const files = [...fs.readdirSync(path.join(STAGE, 'data')).map(f => 'data/' + f), 'index.html'];
-console.log(`stage-wellington 就绪（新西兰站 nz 融合口味 · HEAD ${HEAD_TAG ? HEAD_TAG.hash : '?'} 快照，${files.length} 个文件 ${(total / 1048576).toFixed(1)}MB 原地覆盖，运行中的服务器无感）`);
+
+function main(args = process.argv.slice(2)) {
+  const {values:{ref}} = parseArgs({args, options:{ref:{type:'string', default:'HEAD'}}});
+  const git = (...values) => execFileSync('git', values, {cwd:ROOT, encoding:'utf8'}).trim();
+  const commit = git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}');
+  const [hash, time] = git('log', '-1', '--format=%h %ct', commit).split(' ');
+  const site = path.join(ROOT, '.zcode-site');
+  fs.mkdirSync(site, {recursive:true});
+  const work = fs.mkdtempSync(path.join(site, '.nz-build-'));
+  const snapshot = path.join(work, 'src'), tar = path.join(work, 'src.tar');
+  const out = path.join(work, STAGE), stage = path.join(site, STAGE);
+  const previous = path.join(work, 'previous');
+  try {
+    fs.mkdirSync(snapshot);
+    git('archive', '--format=tar', '--output=' + tar, commit);
+    execFileSync('tar', ['-xf', tar, '-C', snapshot]);
+    for (const dir of ['maps', 'node_modules'])
+      fs.symlinkSync(path.join(ROOT, dir), path.join(snapshot, dir), 'dir');
+    process.env.BUILD_REV = hash;
+    process.env.BUILD_TIME = time;
+    buildStage(snapshot, out);
+    const stats = packStage(out, out + '.zip');
+
+    // Both artifacts must be complete before replacing the last good build.
+    if (fs.existsSync(stage)) fs.renameSync(stage, previous);
+    try {
+      fs.renameSync(out, stage);
+      fs.renameSync(out + '.zip', stage + '.zip');
+    } catch (error) {
+      if (!fs.existsSync(out)) fs.renameSync(stage, out);
+      if (fs.existsSync(previous)) fs.renameSync(previous, stage);
+      throw error;
+    }
+    console.log('NZ ZCode', hash, stage + '.zip', stats, '剩余字节', LIMIT.zip - stats.zip);
+    console.log('部署目录', stage);
+  } finally {
+    fs.rmSync(work, {recursive:true, force:true});
+  }
+}
+
+if (require.main === module) main();
+module.exports = {main, packStage, buildStage};

@@ -74,6 +74,8 @@ $PY tools/nz_map.py verify
 
 新环境在与生成器对应的游戏源码根目录解压，运行 `npm run build`。已有本地地图时保留其他国家的文件，避免把不同测绘库的同名瓦片混用。新西兰站构建会核对全国设施格式和数量，按每个文件的内容更新网页缓存标识。游戏启动和驾驶都不需要开发工具或 PBF。
 
+上述全国 ZIP 供本地版安装。ZCode 的 200 MB 上限只用于站点部署包。在游戏源码目录运行 `npm run build:zcode`，使用同一份已生成的地图，保留路网、基础地形、测绘成果和在线高程索引，按需读取车辆附近的 8 米高程。输出目录为 `.zcode-site/stage-wellington-zcode/`，同级 ZIP 会经过大小和解压检查。
+
 ## 在 Mac 上使用
 
 完整解压后保留 `nz-map`、`_internal` 和 `nz-map.command` 的相对位置。Apple Silicon 版自带局部测绘需要的 Python 环境。菜单 13 和 15 还需要游戏源码和 Node.js 依赖，全国基础路网重建需要项目内的 Python 环境，可先用 `tools/nz-build-all.sh --strict` 准备。此本地构建未经 Apple 公证。双击 `nz-map.command` 可打开中文终端菜单。选 7 指定已有项目根目录，其余操作共用该目录的 `.map-cache/nz-survey/` 和 `maps/`。从源码目录打开菜单时默认使用项目根目录。

@@ -97,6 +97,72 @@ test('a late window remains detached and simultaneous callers share the same loa
   assert.equal(loader.moved(next,9800,1000),false);
   assert.equal(loader.moved(next,11200,1000),true);
 });
+test('missed DEM blocks retry on their own deadline without downloading successful neighbours again',async()=>{
+  const reads=[],fail=new Set([1]);
+  let time=0;
+  const loader=nzDemWindow({BQ31:{tiles:{0:true,1:true}}},project,block=>{
+    reads.push(block.index);
+    if(fail.has(block.index))throw Error('test outage');
+    return new Int16Array(BLOCK**2).fill(50);
+  },()=>time);
+  const first=await loader.prepare(3900,1500);
+  assert.deepEqual(first.keys,['BQ31-0']);
+  assert.equal(first.sample(4180,1500,12),12);
+  assert.equal(loader.moved(first,3900,1500),false);
+  time=35000;
+  const moved=await loader.prepare(5300,1500);
+  assert.equal(reads.length,2);
+  time=60001;
+  assert.equal(loader.moved(moved,5300,1500),true);
+  fail.clear();
+  const complete=await loader.prepare(5300,1500);
+  assert.equal(complete.sample(4180,1500,12),1005);
+  assert.equal(complete.retryAt,Infinity);
+  assert.deepEqual(reads,[0,1,1]);
+});
+
+test('moving between DEM windows publishes fresh terrain while driving and discards abandoned requests',async()=>{
+  const code=readFileSync(new URL('../src/js/world/road-network/061-japan.js',import.meta.url),'utf8');
+  const game={track:{nation:'nz'},car:{position:{x:0,z:0},speed:30}};
+  const loads=[];
+  const loader={moved:(prev,x)=>!prev||Math.abs(x-prev.x)>1250,
+    prepare:x=>new Promise(done=>loads.push(keys=>done({x,z:0,keys})))};
+  const makeWorld=new Function('game','window','nzRoadTerrain','CITY_API','nav',
+    'const JAPAN_REBUILD_DIST=9000,JAPAN_ROW_BUDGET=100000,JAPAN_WINDOW_MAX=4;\n'+
+    code.slice(code.indexOf('function makeNationWorld('),code.indexOf('\n}',code.indexOf('  return N;'))+2)+'\nreturn makeNationWorld;');
+  const n=makeWorld(game,{NZ_DEM8:{}},async()=>loader,{},{})({index:[],key:'nz'});
+  n.ready=true;
+  n.demLoader=loader;
+  n.buildCenter=[0,0];
+  const prior=n.detail=n.nextDetail={dem:{x:0,z:0,keys:['first']}};
+  const rebuilt=[];
+  n.refresh=async(x,z,st,force)=>rebuilt.push({x,force,keys:n.demJob.surface.keys});
+  const travel=async x=>{
+    game.car.position.x=x;
+    n.tick();
+    await Promise.resolve();
+    return n.demJob;
+  };
+  assert.equal(await travel(1000),undefined);
+  const old=await travel(1300),fresh=await travel(3000);
+  loads[0](['stale']);
+  await old.ready;
+  await travel(3040);
+  assert.equal(n.nextDetail,prior);
+  assert.deepEqual(rebuilt,[]);
+  loads[1](['second']);
+  await fresh.ready;
+  await travel(3070);
+  assert.deepEqual(rebuilt,[{x:3070,force:true,keys:['second']}]);
+  const offline=await travel(5000);
+  loads[2]([]);
+  await offline.ready;
+  await travel(5010);
+  assert.equal(n.nextDetail,prior);
+  assert.equal(loads.length,3);
+  assert.equal(rebuilt.length,1);
+});
+
 test('all terrain rings face up and leave only the outer boundary open',()=>{
   for(const low of [true,false]){
     const g=nzBackdropGrid(160,low),p=g.positions,edges=new Map();

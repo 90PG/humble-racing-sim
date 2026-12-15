@@ -7,7 +7,7 @@
 > 串行发布三站，发完核对线上 BUILD 并恢复仓库根 `.zcode-site.json` 指向主站。
 
 公开部署是**三个自含站**（ZCode Sites，包 ≤200MB / 解压 ≤400MB / 单文件 ≤25MB），2026-12-11 起生效。
-每个站一个构建口味（build.js 的 `WEB_SITE` / `HD_WEB_SITE`），内容自含、互不依赖；站与站之间只有
+各站分别构建。站与站之间提供
 主界面右上一排互跳链接（见下「站点互联」）。逐城/逐国的数据管线文档不变，见文末索引。
 
 ## 三个站
@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | 主站 | <https://jianlou-racing-0ylw.zai.site> | `WEB_SITE=base` | 真实赛道 + 随机拉力 + 北京全市 | 页面 3.5MB + 2 包 17.5MB |
 | 日本站 | <https://japan-8peq.zai.site> | `WEB_SITE=japan` | 日本全国 47 県（49 包，都带地形） | 页面 3.3MB + 49 包 162.8MB |
-| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `HD_WEB_SITE=nz` | 惠灵顿 HD（卫星影像在线瓦片）+ 新西兰全国 21 包 | 页面 2.8MB + 22 文件 64.1MB |
+| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD 和精测成果，在线影像与按需高程 | 每次构建输出 ZIP、解压后和最大文件字节数 |
 
 缺席内容自动隐藏：base 站无日/新索引 → 全国发车卡与地区页签不渲染（`nationShipped` 双门：索引注册
 + `CITY_WEB_PACKS` 带该国包）；japan 站无北京包 → 北京入口不可用；nz 站走 `window.WELLINGTON_HD`
@@ -43,10 +43,10 @@ IMAGERY_LIVE + 拼 063 两步都要做。
 > 平时只跑第 1 步刷新本地 stage，禁止挂后台退避重试或自动连发（平台限流 10 次/小时/账号）。
 
 ```sh
-# 1) 三个 stage（原地覆盖同步，运行中的本地常驻服务器无感；从 git archive HEAD 快照组装）
+# 1) 从 Git 已提交的快照组装部署目录
 node tools/build-site-stage.js              # → .zcode-site/stage（base）
 node tools/build-japan-stage.js             # → .zcode-site/stage-japan
-node tools/build-wellington-site-stage.js   # → .zcode-site/stage-wellington（nz 融合）
+npm run build:zcode                        # → .zcode-site/stage-wellington-zcode 及同名 ZIP
 
 # 2) 部署——一律显式 --site <id>（无状态，不依赖本地链接文件；隔离目录法已废弃——
 #    .zcode-site/ 不入库，目录里的 .zcode-site.json 一旦丢失，默认部署会静默打到链接站=主站，
@@ -55,8 +55,10 @@ node tools/build-wellington-site-stage.js   # → .zcode-site/stage-wellington�
 #    （CLI 每次 deploy——即使带 --site——都会把仓库根链接改成刚部署的那个站；三站发完必须 checkout/改回主站）
 node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage             --site 2129560484554981376  # 主站
 node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-japan       --site 2131165573609676800  # 日本站
-node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-wellington  --site 2131165758393933824  # 新西兰站
+node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-wellington-zcode --site 2131165758393933824  # 新西兰站
 ```
+
+**新西兰站**　`npm run build` 供本地试驾，完整地图和高程保留在 `.zcode-site/stage-wellington/`。部署脚本 `tools/build-wellington-stage.js` 及兼容入口 `tools/build-wellington-site-stage.js` 都只刷新独立的 `stage-wellington-zcode` 和同名 ZIP。可追加 `--ref origin/main` 选择本地已知的主线提交。脚本引用本机地图，读取 Git 快照中的代码和静态服务，校验整包大小和解压完整性后才替换部署产物。使用 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 预览。站点须以原始 gzip 文件提供地图，禁止对其额外设置 HTTP `Content-Encoding: gzip`。详见[高程和缓存测试](./nz-map.md#本地地图和-zcode-部署包)。
 
 **主站服务器形态（2026-12-11 联机房间赛起）**：主站不再是静态模板——start.sh 起**单进程 node**
 （`server/relay.mjs`，随仓库入快照）：同一端口既发静态页面又做**联机房间中继**（WS 升级 `/ws`，
@@ -67,12 +69,12 @@ node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-wellington  --
 
 纪律：
 
-- stage 一律从 `git archive HEAD` 组装——**先提交再刷新 stage**，线上内容恒等于已提交主线；用户
+- 部署目录从 `git archive` 组装（默认 HEAD）——**先提交再刷新 stage**，线上内容恒等于已提交主线；用户
   并行在途的未提交改动天然不带上线（要带就等提交后）。
 - 用户 WIP 与发布改动同文件并存时（有过 445 撞名、本轮 build.js/530/page.html 三处并存）：别
   `git add -A`，用 `git hash-object -w` 拼「HEAD+本特性」版本走 `git update-index --cacheinfo`
   selective staging，工作树原样留给对方。
-- 本地验证：三 stage 刷新后 8137（nz）/8138（base）/8139（japan）常驻服务器直接看。
+- 8137（nz）使用本地完整地图，8138（base）和 8139（japan）使用对应目录。新西兰部署包用单独的 8148 预览。
 
 ## 站点互联（f2e30f8）
 
