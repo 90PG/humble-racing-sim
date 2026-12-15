@@ -45,6 +45,14 @@ $PY tools/nz_comparison.py "$DIR"
 
 `node harness/wellington-seams.js --national --list-tunnels` 扫描各区包并输出去重后的隧道清单。构建站点后，`python3 tests/web-maps.py .local-japan-web .zcode-site/stage-wellington --all-tunnels` 按清单加载游戏，沿车道中线和两侧检查洞内及引道的净空、轮胎接触面。完整驾驶、传送、地标与镜头回归使用不带 `--all-tunnels` 的命令。
 
+### 桥面、桥头与分叉
+
+裸地高程会记录桥下的河床或道路。加载新西兰路网时，生成器报告与游戏共用同一套桥面估算。纵坡异常的桥跨按两端支点和实际里程抬高低点。桥头也落在低谷时，检查与它直接相连的普通引道，在下一处路口或约 24 米处停止。若多段估算桥面在同一个低点接续，且每条桥跨都向外升高，则以各方向第一个控制点中较低的一个支撑接点。上层桥梁的净空会限制抬高量。
+
+带完整测量控制的桥保留原有剖面。只含低权重过渡数据的桥可抬高跨内低点，仍保留原桥头。单向多车道桥在出口连接单车道匝道和主路时，按车道数分配桥头铺装宽度。需要同一层的真实接点、相容车道数与宽度、方向一致，并且没有固定测量。高架边缘到地面的距离和行车面同节点高差分别统计。
+
+运行 `node harness/wellington-seams.js --bridges --strict` 复建全部区包的桥面，报告见 `.map-cache/road-dem/bridge-grades.json`。每个 OSM way 只统计一次，一座桥可以有多条记录。报告中的 `fixed` 表示固定剖面，`blended` 表示只有过渡数据，`estimated` 表示本轮进行了估算修正。高速超过 11% 或其他道路超过 18% 时记录最陡一段的两端。对同节点高差超过 5 厘米或未能重建的桥段，严格模式会报错。
+
 ### 洞口地形与引道测量
 
 基础路网重建使用 `tools/nz-build-all.sh --strict`。整国和单区构建均通过 `node tools/nz-tunnel-survey.mjs --ensure` 核对路网和地形来源，输入变化时重算。随后检查全国桥隧、Homer 两端和 Huka 停车场。`--offline` 使用本地缓存。直接用生成器执行 `build` 并输出到游戏项目的 `maps/` 时也会核对输入指纹。单独导出街道设施或打包既有测区不会改变隧道测量。
