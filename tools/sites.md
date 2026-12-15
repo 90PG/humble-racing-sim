@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | 主站 | <https://jianlou-racing-0ylw.zai.site> | `WEB_SITE=base` | 真实赛道 + 随机拉力 + 北京全市 | 页面 3.5MB + 2 包 17.5MB |
 | 日本站 | <https://japan-8peq.zai.site> | `WEB_SITE=japan` | 日本全国 47 県（49 包，都带地形） | 页面 3.3MB + 49 包 162.8MB |
-| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD 和精测成果，在线影像与按需高程 | 每次构建输出 ZIP、解压后和最大文件字节数 |
+| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD 和精测成果，在线影像与按需高程 | [61 块精测样本](./nz-map-roadmap.md#15-本地版与-zcode-实测) ZIP 175.99 MB，解压 181.73 MB |
 
 缺席内容自动隐藏：base 站无日/新索引 → 全国发车卡与地区页签不渲染（`nationShipped` 双门：索引注册
 + `CITY_WEB_PACKS` 带该国包）；japan 站无北京包 → 北京入口不可用；nz 站走 `window.WELLINGTON_HD`
@@ -58,7 +58,7 @@ node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-japan       --
 node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-wellington-zcode --site 2131165758393933824  # 新西兰站
 ```
 
-**新西兰站**　`npm run build` 供本地试驾，完整地图和高程保留在 `.zcode-site/stage-wellington/`。部署脚本 `tools/build-wellington-stage.js` 及兼容入口 `tools/build-wellington-site-stage.js` 都只刷新独立的 `stage-wellington-zcode` 和同名 ZIP。可追加 `--ref origin/main` 选择本地已知的主线提交。脚本引用本机地图，读取 Git 快照中的代码和静态服务，校验整包大小和解压完整性后才替换部署产物。使用 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 预览。站点须以原始 gzip 文件提供地图，禁止对其额外设置 HTTP `Content-Encoding: gzip`。详见[高程和缓存测试](./nz-map.md#本地地图和-zcode-部署包)。
+**新西兰站**　`npm run build` 供本地试驾，完整地图和高程保留在 `.zcode-site/stage-wellington/`。部署脚本 `tools/build-wellington-stage.js` 及兼容入口 `tools/build-wellington-site-stage.js` 都只刷新独立的 `stage-wellington-zcode` 和同名 ZIP。使用 `npm run build:zcode -- --ref origin/main` 选择本地已知的主线提交。脚本引用本机地图，读取 Git 快照中的代码和静态服务。每次都会检查 ZIP、解压目录和最大文件字节数，通过解压校验后再替换部署产物。地图数据会随测区增长，发布时以本次构建输出为准。使用 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 预览。站点须以原始 gzip 文件提供地图，禁止对其额外设置 HTTP `Content-Encoding: gzip`。详见[高程和缓存测试](./nz-map.md#本地地图和-zcode-部署包)。
 
 **主站服务器形态（2026-12-11 联机房间赛起）**：主站不再是静态模板——start.sh 起**单进程 node**
 （`server/relay.mjs`，随仓库入快照）：同一端口既发静态页面又做**联机房间中继**（WS 升级 `/ws`，

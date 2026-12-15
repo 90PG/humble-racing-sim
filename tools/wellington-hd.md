@@ -1,10 +1,9 @@
-# 惠灵顿卫星版 = 新西兰站（网页形态，唯一形态）
+# 新西兰站的惠灵顿高清地图
 
 与主站「简陋赛车模拟器」同一引擎的**新西兰站**，已上线 <https://nz-satellite-59uw.zai.site>：
 新西兰全国是一个连续漫游世界，Wellington 大区卡内融合惠灵顿高清覆盖层。惠灵顿 City、Porirua、Lower Hutt、Upper Hutt 使用本地细路网、LINZ 1m LiDAR 地形与 **Esri World Imagery 卫星影像**贴地（近景每地形瓦片一张
 世界对齐贴片，CBD 0.22 m/px 能看清每辆车、斑马线；远景一张 11.2 km 滑动画布 ≈2.7 m/px），体块建筑
-屋顶取真实影像像素对色，城区用 12 m LiDAR 细网格地形；其余 Greater Wellington 区域沿用全国 19 m 道路与 180 m 地形，跨过覆盖边界仍在同一张地图和路网上行驶。nz.js 索引 + 18 个
-nz 全国包随站分发，区域/赛道入口卡入册。主界面右上角有姊妹站互跳
+屋顶取真实影像像素对色，城区保留 12 米 LiDAR 网格。全国近景按位置补充 8 米高程。城市测区外优先使用新版有效高程，跨过覆盖边界仍可连续行驶。全国 16 区、干线、基础地形与各区赛道入口随站分发。主界面右上角有姊妹站互跳
 （见 [sites.md](./sites.md)）。
 
 > **2026-12-11 单文件形态退役**：最早的载体是 `惠灵顿卫星版.html`（89.9MB 单文件，影像 z19–z14
@@ -22,7 +21,8 @@ nz 全国包随站分发，区域/赛道入口卡入册。主界面右上角有�
 | 粗 DEM | 30 m | 惠灵顿高清覆盖区 | LINZ LiDAR | data/wellington-terrain.gz |
 | 细 DEM | 12 m | Wellington City+Porirua+Hutt 走廊，1,868×2,493 格，0.1 m 量化 | LINZ 1m LiDAR（CC-BY 4.0） | data/wellington-terrain-fine.gz |
 | 卫星影像 | 0.22–7.2 m/px | 惠灵顿城区即 LINZ 正射再分发；全国漫游地面同贴（`proj.nz` aeqd 帧） | **运行时浏览器直连 Esri** `server.arcgisonline.com`（负缓存 404 + LRU 256） | 站点零影像字节 |
-| 全国路网/建筑/DEM | 普通道路 19 m、干线 29 m；惠灵顿高清覆盖区优先使用上方道路/建筑资料 | 新西兰 16 区 + 干线 + 900m DEM | OSM + Copernicus | data/nz-*.gz ×18 |
+| 全国路网/建筑/DEM | 普通道路 19 m、干线 29 m；惠灵顿高清覆盖区优先使用上方道路/建筑资料 | 新西兰 16 区 + 干线 + 900m DEM | OSM + Copernicus | `data/nz-*.gz` 基础包 |
+| 全国近景高程 | 8 米 | 车周约 3.2 公里 | LINZ LiDAR，等高线补空 | 本地版优先读取 `data/dem8/`，ZCode 根据索引在线获取 |
 
 ## 关键实现（src/js/world/063-imagery.js）
 
@@ -62,7 +62,7 @@ python3 tests/web-maps.py .local-japan-web .zcode-site/stage-wellington
 python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-wellington
 ```
 
-[本地 Hutt Road](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 会加载指定位置附近的路网和在线影像。`npm run build` 使用当前工作目录的代码和地图包。`node tools/build-wellington-stage.js` 读取 Git HEAD 快照，未提交的修改不会被打包。发布流程见[站点说明](./sites.md)。
+[本地 Hutt Road](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 会加载指定位置附近的路网和在线影像。`npm run build` 使用当前工作目录和本机完整地图。`npm run build:zcode` 默认读取 Git HEAD，单独生成 `.zcode-site/stage-wellington-zcode/` 和同名 ZIP。在线高程、断网回退及测试见[新西兰地图](./nz-map.md#本地地图和-zcode-部署包)，发布流程见[站点说明](./sites.md)。
 
 新西兰站注入 `window.WELLINGTON_HD`。020-default-stages.js 先过滤静态赛段，再由
 061-japan.js 按全国索引和已安装分区包登记入口。主菜单「新西兰全国」的 16 张区域卡用于选择
