@@ -1170,6 +1170,15 @@ function navRouteData(route){
   return {points,cum,hd,turns:roamRouteTurns(route,cum,points),
     roads:[...new Set(route.map(i=>roadOf?roadOf[i]:S[i].road))]};
 }
+// A replacement leg can begin on a slip lane, run back to the last
+// junction and rejoin the same pavement in the direction of travel.
+// Only break close ties while moving forward. At rest and on separate
+// levels the nearest station still decides.
+function navStationDistance(i,p,heading){
+  const q=nav.points[i],dy=game.track.nation==='nz'?q.y-p.y:0;
+  const d=(q.x-p.x)**2+(q.z-p.z)**2+dy*dy*4;
+  return heading!=null&&d<25&&Math.cos(nav.hd[i]-heading)<-.6?d+16:d;
+}
 function navApplyRoute(route,goal,poiIdx,continuation=null,prepared=null){
   const {points,cum,hd,turns,roads}=prepared??navRouteData(route);
   nav.pilot=null;nav.route=route;nav.points=points;nav.cum=cum;nav.hd=hd;nav.turns=turns;
@@ -1183,10 +1192,11 @@ function navApplyRoute(route,goal,poiIdx,continuation=null,prepared=null){
   if((prepared||continuation)&&game.car?.position&&game.track.nation==='nz'){
     // The car can move while a replacement route is being computed.
     const p=game.car.position;
-    const reach=100+2*Math.hypot(p.x-points[0].x,p.z-points[0].z);
+    const heading=game.car.speed>4?game.car.yaw:null;
+    const reach=200+2*Math.hypot(p.x-points[0].x,p.z-points[0].z);
     let best=Infinity;
     for(let i=0;i<points.length&&cum[i]<reach;i++){
-      const d=(points[i].x-p.x)**2+(points[i].z-p.z)**2+4*(points[i].y-p.y)**2;
+      const d=navStationDistance(i,p,heading);
       if(d<best){best=d;nav.ptr=i}
     }
   }
@@ -1245,10 +1255,11 @@ function navResetTrack(){nav.graph=null;navClear()}
 function navUpdate(dt){
   if(!nav.active||!nav.route||!game.car)return;
   const points=nav.points,route=nav.route,p=game.car.position;
+  const heading=game.track.nation==='nz'&&game.car.speed>4?game.car.yaw:null;
   let best=nav.ptr,bd=1e18;
   for(let k=Math.max(0,nav.ptr-60);k<Math.min(route.length,nav.ptr+160);k++){
-    const dy=game.track.nation==='nz'?points[k].y-p.y:0;
-    const d=(points[k].x-p.x)**2+(points[k].z-p.z)**2+dy*dy*4;if(d<bd){bd=d;best=k}
+    const d=navStationDistance(k,p,heading);
+    if(d<bd){bd=d;best=k}
   }
   if(bd>1600){ // 指针附近找不到（开岔了 / 复位了）：整条 route 粗扫
     for(let k=0;k<route.length;k+=5){const d=(points[k].x-p.x)**2+(points[k].z-p.z)**2;if(d<bd){bd=d;best=k}}

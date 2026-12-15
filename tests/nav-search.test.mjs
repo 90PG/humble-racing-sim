@@ -226,6 +226,32 @@ test('remote navigation settles on missing roads, route errors and cancellation'
   }
 });
 
+test('a rolling map handoff follows the forward lane when the route doubles back over itself',()=>{
+  const B=loadNavSandbox({navRemoveRibbon(){},navBuildRibbon(){}});
+  const nav=vm.runInContext('nav',B);
+  const points=[];
+  for(let x=0;x>=-60;x-=5)points.push({x,y:0,z:0});
+  for(let x=-55;x<=200;x+=5)points.push({x,y:0,z:1.6});
+  const route=points.map((_,i)=>i),cum=route.map(i=>5*i);
+  const hd=route.map(i=>i<=12?-Math.PI/2:Math.PI/2);
+  const roads=[{label:'SH1',w:7.4,rank:1,lanes:2,_start:0,_end:points.length-1}];
+  B.ROAM_ROADS=roads;
+  B.game.track={nation:'nz',samples:points.map(p=>({p,road:0})),roads,junctionBySample:new Map()};
+  const car=B.game.car;
+  car.speed=24;car.yaw=Math.PI/2;
+  const apply=()=>B.navApplyRoute(route,{x:200,y:0,z:1.6,n:'Town'},-1,null,{points,cum,hd,turns:[],roads:[0]});
+  apply();
+  assert.equal(nav.ptr,24);
+  car.position.x=1;B.navUpdate(.02);
+  assert.equal(nav.ptr,24);
+  car.speed=0;apply();
+  assert.equal(nav.ptr,0);
+  car.speed=24;
+  for(const p of points.slice(13))p.y=6;
+  apply();
+  assert.equal(nav.ptr,0);
+});
+
 test('late intercity plans cannot replace a newer route or survive cancellation',async()=>{
   const finish=[];
   const nz={navPlan:()=>new Promise(resolve=>finish.push(resolve)),navEnsure:()=>assert.fail('unexpected expansion')};
