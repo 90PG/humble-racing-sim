@@ -27,6 +27,7 @@ export {playerRoadCost} from '../world/road-network/player-route.mjs';
 export {routeGraph,routeLinks,routeDestination,routeContinuation} from '../world/road-network/route-graph.mjs';
 export {joinScenicAccess} from '../world/road-network/scenic-access.mjs';
 export {createTraffic,trafficCounts,trafficCapacity} from '../world/road-network/traffic.mjs';
+export {BUS_LINES,headwayMinutes} from '../world/road-network/traffic-schedule.mjs';
 export {trafficMeshes} from '../presentation/three-renderer/traffic-cars.mjs';
 export {nzRoadBed,nzBedHeight} from '../world/terrain/nz-road-bed.mjs';
 export {WorkerPool} from '../infrastructure/worker-pool.mjs';

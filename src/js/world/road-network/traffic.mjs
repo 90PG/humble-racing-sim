@@ -1,13 +1,17 @@
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
 import {addressEdgeLimit,planTrip,laneGeometry,trafficPose} from './traffic-route.mjs';
+import {BUS_LINES,headwayMinutes} from './traffic-schedule.mjs';
 
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 
 // Relative in-game values, independent of paint, tuning and player selection.
+// 商用车与拖拉机按新西兰路面占比取稀有值：房车与巴士高于跑车、低于私家车；
+// 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
 export const trafficValues={
   gt93:105,tour01:37,sport95:115,saloon03:49,
   hybrid12:9,liftback10:11,city13:8,utility16:19,
   sedan05:7,pickup15:17,van20:21,f45tourer:18,e90:20,na8:24,
+  campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
   ek9:35,wrxsti:38,gr86:42,gryaris:48,s2000:53,broncoraptor:92,
   c6z06:95,m3g80:110,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
 };
@@ -21,6 +25,38 @@ const fleet=Object.entries(trafficValues).map(([type,value])=>{
 export function trafficModel(sample){
   const target=sample*totalWeight;
   return fleet.find(m=>target<m.threshold)??fleet.at(-1);
+}
+// 商用车的法定限速帽（重型车 90 km/h、城市巴士约 80、农用拖拉机 ~50）。
+export const npcSpeedCaps={campervan:90,bus:80,logtruck:90,stocktruck:90,milktruck:90,containertruck:90,tractor:50};
+const TRUCK_TYPES=new Set(['logtruck','stocktruck','milktruck','containertruck']);
+// 情境抽取权重（相对基础 1/value 的乘子，按新西兰路面实况标定）：
+// 原木/运畜车走乡村与林区干线；集装箱车集中在城市与港口周边的干道；
+// 奶罐车是清晨收奶班次；房车是乡村旅游公路（城市 CBD 里很罕见）；
+// 巴士只在城区线路；拖拉机只在乡村支路，慢速驶过城镇纯属顺路。
+function contextWeights(road,streets,hour){
+  const rank=road.rank,rural=streets<6,urban=streets>10;
+  const ruralArterial=rank<=5?2.2:1;
+  return {
+    logtruck:(rural?1.3:urban?.35:1)*ruralArterial,
+    stocktruck:rural?2.2:urban?.3:1,
+    milktruck:(hour>=5&&hour<9?3.2:.25)*(rural?1.6:urban?.4:1),
+    containertruck:urban?3:rank<=5?1.6:.3,
+    campervan:(rural?2.6:urban?.15:1)*(hour>=9&&hour<17?1.4:1),
+    bus:urban?1.6:rural?.25:.8,
+    tractor:rural&&rank>=4?1.6:0,
+  };
+}
+export function trafficModelFor(sample,road,streets,hour=12){
+  const weights=contextWeights(road,streets,hour);
+  let total=0;
+  for(const m of fleet)total+=1/trafficValues[m.type]*(weights[m.type]??1);
+  const target=sample*total;
+  let acc=0;
+  for(const m of fleet){
+    acc+=1/trafficValues[m.type]*(weights[m.type]??1);
+    if(target<acc)return m;
+  }
+  return fleet.at(-1);
 }
 
 export const trafficCounts={live:4096,auto:4096,off:0,light:1024,normal:4096,busy:8192};
@@ -80,12 +116,16 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   const graph=graphForTrips(track),population=[],cars=[],rendered=[];
   let nextId=0,cursor=random(),elapsed=0,previousPlayer,opening=0;
   const size=track.samples.length;
-  const buffer=[],origins=[],stops=new Set(),departed=new Map();
-  let automatic=false,caution=0;
+  const buffer=[],origins=[],originStreets=[],stops=new Set(),departed=new Map();
+  let automatic=false,caution=0,hourNow=12,hoursTotal=0,prevHour=null;
+  // 巴士排班：线路端点在地址流里逐字匹配（nz-addr-*.gz 的真实街道名），
+  // 两端都有候选才激活；班次按 traffic-schedule 的公开时刻表规律定时发车。
+  const lines=BUS_LINES.map(l=>({...l,a:[],b:[],rot:0,next:null}));
 
   function addAddress({x,z,street}){
-    let best=-1,score=Infinity;
+    let best=-1,score=Infinity,streets=0;
     for(const i of nearby(x,z,65,buffer,track)){
+      streets++;
       const road=track.roads[track.roadOf?track.roadOf[i]:track.samples[i].road];
       if(road.rank>=8||road.roundabout||road.id>=1e10||road.structure||road.passage||
         track.junctionBySample.has(i))continue;
@@ -96,10 +136,20 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       const cost=d+(same?0:35**2);
       if(cost<score){score=cost;best=i}
     }
-    if(best<0)return;
+    // 返回登记是否成功：巴士端点种子失败后要重新排队，等该区域的
+    // 路网样点随玩家推进加载后再试。
+    if(best<0)return false;
     // Multiple homes sharing a driveway contribute independently to demand.
     origins.push(best);
+    originStreets[best]=streets;
     stops.add(best);
+    // 巴士线路端点登记：街道名逐字匹配（如 Lambton Quay），每端只收前几个候选。
+    for(const st of lines){
+      if(st.a.length>=6&&st.b.length>=6)continue;
+      if(street===st.ends[0]){if(st.a.length<6)st.a.push(best)}
+      else if(street===st.ends[1]){if(st.b.length<6)st.b.push(best)}
+    }
+    return true;
   }
 
   function depart(budget){
@@ -108,15 +158,19 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if((departed.get(origin)??-Infinity)>elapsed-6)return;
     const road=track.roads[graph.samples[origin].road];
     const dir=road.oneway||origin===road._start?1:origin===road._end?-1:random()<.5?1:-1;
+    const model=trafficModelFor(random(),road,originStreets[origin]??0,hourNow);
     // Exponential trip lengths favour nearby addresses but allow long journeys.
-    const goal=120-1200*Math.log1p(-random());
+    // 重卡是干线长途：目标里程拉长（SH1 一类线运输的日常）。
+    const goal=(120-1200*Math.log1p(-random()))*(TRUCK_TYPES.has(model.type)?2.4:1);
     const trip=planTrip(graph,origin,dir,random,[],goal,stops,budget);
     if(!trip)return;
     departed.set(origin,elapsed);
-    const model=trafficModel(random()),pace=.84+random()*.145;
+    const pace=.84+random()*.145;
+    const cap=model.type in npcSpeedCaps?npcSpeedCaps[model.type]/3.6:Infinity;
     const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,
       type:model.type,halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.(model.type),
-      style:Math.floor(random()*12),preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6),
+      style:Math.floor(random()*12),preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6,cap),
+      cap:cap===Infinity?null:cap,
       still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
     let i=0;
     for(const e of trip.edges)e.index=i++;
@@ -124,12 +178,42 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     population.push(c);
   }
 
+  // 按时刻表发一班巴士：从线路一端的端点站出发，终点固定为另一端。
+  // 时刻表是服务承诺：人口上限放宽 3 个名额，不被普通车流配额挤掉。
+  function departScheduled(st,budget,goal){
+    if(population.length>=goal+3)return false;
+    st.rot=(st.rot+1)%8;
+    const fromA=st.rot%2===0;
+    const pool=fromA?st.a:st.b,dests=fromA?st.b:st.a;
+    const origin=pool[st.rot%pool.length];
+    const road=track.roads[graph.samples[origin].road];
+    const dir=road.oneway||origin===road._start?1:origin===road._end?-1:1;
+    const goalLen=st.goal*(.9+random()*.25);
+    const destSet=new Set(dests);
+    // 端点可能在目的地"后方"：正向找不到就反向再试一次。
+    let trip=planTrip(graph,origin,dir,random,[],goalLen,destSet,budget);
+    if(!trip)trip=planTrip(graph,origin,-dir,random,[],goalLen,destSet,budget);
+    if(!trip)return false;
+    const model=fleet.find(m=>m.type==='bus'),pace=.88+random()*.1;
+    const cap=npcSpeedCaps.bus/3.6;
+    const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,type:'bus',
+      halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.('bus'),
+      style:5,preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6,cap),cap,
+      busLine:st.label,haltAt:null,haltUntil:null,
+      still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
+    let i=0;
+    for(const e of trip.edges)e.index=i++;
+    coarse(c,0);
+    population.push(c);
+    return true;
+  }
+
   function coarse(c,dt){
     const edges=c.trip.edges;
     let e=edges[c.index];
     const reports=track.reports?.segments;
     if(reports?.get(Math.min(e.from,e.to))?.closed){c.speed=0;c.updated=elapsed;return true}
-    c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6);
+    c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6,c.cap??Infinity);
     c.offset+=dt*c.speed;
     while(c.offset>=e.length){
       c.offset-=e.length;
@@ -137,7 +221,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       e=edges[c.index];
       if(reports?.get(Math.min(e.from,e.to))?.closed){c.offset=0;c.speed=0;break}
     }
-    c.speed=Math.min(c.speed,e.limit*c.pace/3.6);
+    c.speed=Math.min(c.speed,e.limit*c.pace/3.6,c.cap??Infinity);
     // Steady-state updates of distant vehicles read the packed samples
     // directly, without allocating two point wrappers for each update.
     const packed=track.positions;
@@ -159,7 +243,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.at=e.start+(e.end-e.start)*c.offset/e.length;
     c.ptr=e.first;
     trafficPose(c);
-    c.speed=Math.min(c.speed,path.points[c.ptr].cap);
+    c.speed=Math.min(c.speed,path.points[c.ptr].cap,c.cap??Infinity);
   }
 
   function demote(c){
@@ -177,6 +261,17 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
 
   function tick(dt,time,car,mode,crossing,environment){
     const conditions=trafficConditions(mode,environment);
+    if(environment?.hour!=null){
+      hourNow=Math.floor(environment.hour);
+      // 世界时钟锚定：首帧直接取当前时刻；跨日回绕补 24 h。hoursTotal 是
+      // 不回绕的绝对游戏小时，时刻表按它连续推班。
+      if(prevHour==null)hoursTotal=environment.hour;
+      else{
+        if(environment.hour+1e-6<prevHour)hoursTotal+=24;
+        hoursTotal+=environment.hour-prevHour;
+      }
+      prevHour=environment.hour;
+    }
     if(dt>0&&conditions.goal&&addresses)addresses(512,addAddress);
     const goal=Math.min(conditions.goal,tripCapacity());
     if(!goal){rendered.length=cars.length=population.length=0;previousPlayer=null;return}
@@ -198,6 +293,29 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         population[keep++]=c;
       }
       population.length=keep;
+    }
+    // 时刻表排班先于普通出发：时刻表是服务承诺，用独立小预算，
+    // 不与普通车流的搜索配额竞争（traffic=off 时无目标不发班）。
+    if(conditions.goal&&hoursTotal>0){
+      // 只有真正到点的班次才消耗预算（每 tick 每线最多 2 班）；长线（跨城 70 路）
+      // 一次规划可扫过上千条边，预算与普通出发同量级但互不挤占。
+      const busBudget={remaining:2048};
+      for(const st of lines){
+        if(!st.a.length||!st.b.length)continue;
+        if(st.next==null){
+          const day=Math.floor(hoursTotal/24)*24;
+          st.next=day+st.span[0];
+          if(st.next<hoursTotal||hoursTotal%24>st.span[1])st.next+=24;
+          continue;
+        }
+        let fired=0;
+        while(hoursTotal>=st.next&&fired<2){
+          departScheduled(st,busBudget,goal);
+          st.next+=headwayMinutes(st.next)/60;
+          if(st.next%24>st.span[1])st.next=Math.floor(st.next/24)*24+24+st.span[0];
+          fired++;
+        }
+      }
     }
     // Reserve a full search before starting so busy ticks don't bias trips short.
     // Failed searches and discarded tails consume the same budget as successful ones.

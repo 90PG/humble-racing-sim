@@ -8,7 +8,7 @@ import {trafficEdge,trafficPose,trafficRoute,planTrip} from '../src/js/world/roa
 import {rearObstructed} from '../src/js/application/driver/roam-motion.mjs';
 import {pilotPlan,avoidTraffic,startTurn,reverseForRoom} from '../src/js/application/driver/roam-pilot.mjs';
 import {advanceTraffic,trafficLeader} from '../src/js/world/road-network/traffic-control.mjs';
-import {createTraffic,trafficModel,trafficValues,trafficConditions,departureChance} from '../src/js/world/road-network/traffic.mjs';
+import {createTraffic,trafficModel,trafficModelFor,trafficValues,trafficConditions,departureChance,npcSpeedCaps} from '../src/js/world/road-network/traffic.mjs';
 
 test('commute peaks, rain, road density and independent overrides affect departures',()=>{
   const goal=hour=>trafficConditions('auto',{hour}).goal;
@@ -36,6 +36,50 @@ test('street traffic includes every selectable model and scales inversely with v
   }
 });
 
+test('context spawn weights keep tractors rural, tankers at dawn and campervans off CBD streets',()=>{
+  const pick=(road,streets,hour,samples=6000)=>{
+    const counts=new Map();
+    for(let i=0;i<samples;i++){
+      const {type}=trafficModelFor((i+.5)/samples,road,streets,hour);
+      counts.set(type,(counts.get(type)||0)+1);
+    }
+    return counts;
+  };
+  const highway={rank:2},rural={rank:7},urban={rank:4};
+  // 奶罐车清晨在乡村出没，白天几乎收班。
+  const dawn=pick(rural,2,6),day=pick(rural,2,14);
+  assert.ok((dawn.get('milktruck')||0)>(day.get('milktruck')||0)*3);
+  // 拖拉机只从乡村支路出发；城市与干线起点为零。
+  assert.ok((dawn.get('tractor')||0)>0);
+  assert.ok(!pick(urban,12,8).has('tractor'));
+  assert.ok(!pick(highway,3,8).has('tractor'));
+  // 房车偏爱乡村公路，城市 CBD 罕见。
+  assert.ok((pick(rural,2,12).get('campervan')||0)>(pick(urban,12,12).get('campervan')||0)*4);
+  // 集装箱车集中在城市干道；原木车走乡村。
+  assert.ok((pick(urban,12,12).get('containertruck')||0)>(pick(urban,12,12).get('logtruck')||0)*2);
+  assert.ok((pick(rural,2,12).get('logtruck')||0)>(pick(rural,2,12).get('containertruck')||0)*2);
+  // 巴士在城区比乡村常见。
+  assert.ok((pick(urban,12,12).get('bus')||0)>(pick(rural,2,12).get('bus')||0)*2);
+});
+
+test('scheduled buses depart on real-corridor timetables and cap their speed',()=>{
+  const t=network();
+  t.road(1,line(0,0,0,10,560));
+  const pairs=[[1,'Karori Road'],[2,'Karori Road'],[550,'Lambton Quay'],[551,'Lambton Quay']];
+  let at=0;
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>false,
+    nearby:(x,z,r,buf)=>pairs.map(p=>p[0]),
+    addresses(budget,add){while(budget-->0&&at<pairs.length)add({...t.samples[pairs[at][0]].p,street:pairs[at++][1]})}});
+  const player={position:{x:300,y:0,z:2800},yaw:0,speed:0};
+  // 05:00 激活时刻表；首班按 span 6:12 发出（Metlink 21 的 Karori 线）。
+  flow.tick(.05,0,player,'auto',null,{hour:5});
+  assert.ok(flow.population.every(c=>c.type!=='bus'));
+  flow.tick(.05,1,player,'auto',null,{hour:6.4});
+  const buses=flow.population.filter(c=>c.type==='bus');
+  assert.ok(buses.length>=1,'首班应已发出');
+  assert.ok(buses.every(c=>c.busLine&&c.cap===npcSpeedCaps.bus/3.6));
+  assert.ok(buses.every(c=>c.origin===1||c.origin===2||c.origin===550||c.origin===551));
+});
 
 test('a merge without a junction marker reserves the shared outgoing lane',()=>{
   const t=network();

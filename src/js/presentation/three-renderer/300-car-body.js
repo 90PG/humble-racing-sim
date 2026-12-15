@@ -593,6 +593,95 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       lightPair([[.415,.858],[.742,.875],[.763,.935],[.446,.912]],false);
       endPanel(grille,rect(0,.650,.33,.091),false);
       break;
+    case 'campervan':
+      // Sprinter 改装箱车前脸：横置大灯、宽进气口；尾部竖灯。
+      rectLights(.74,.80,.30,.13,true);
+      endPanel(grille,rect(0,.56,1.05,.22),true);
+      endPanel(grille,rect(0,.30,1.35,.075),true);
+      rectLights(.92,.92,.13,.42,false);
+      endPanel(grille,rect(0,.55,.55,.14),false);
+      break;
+    case 'bus':
+      // Enviro200：前灯贴角，风挡下宽饰带；尾部竖灯。
+      rectLights(.86,.60,.30,.14,true);
+      endPanel(grille,rect(0,.92,1.46,.30),true);
+      endPanel(grille,rect(0,.38,1.60,.09),true);
+      rectLights(.86,.88,.13,.42,false);
+      endPanel(grille,rect(0,.56,.6,.16),false);
+      break;
+    case 'logtruck': {
+      // T409SAR 长头：镀铬格栅与方灯；货台后段三层原木（低多边形八棱柱）。
+      rectLights(.84,.72,.30,.24,true);
+      endPanel(grille,rect(0,.92,1.42,.72),true);
+      endPanel(grille,rect(0,.44,1.50,.10),true);
+      rectLights(.94,.90,.14,.30,false);
+      const logGeometry=new T.CylinderGeometry(.45,.45,7.2,8);
+      logGeometry.rotateX(Math.PI/2);
+      for(const [x,y] of [[-.58,1.72],[.58,1.72],[0,1.72],[-.30,2.50],[.30,2.50],[0,2.06]]){
+        const log=carMesh(parent,logGeometry,trim);
+        log.position.set(x,y,-3.40);
+        log.rotation.y=x?x*.22:0;
+      }
+      for(const side of [-1,1]){
+        carBox(parent,trim,.05,.9,.9,side*1.24,1.90,-6.55).rotation.x=-.12;
+        carBox(parent,trim,.05,.9,.9,side*1.24,1.90,-3.90).rotation.x=-.12;
+      }
+      break;
+    }
+    case 'stocktruck':
+      // T610 运畜车：格栅与方灯；牲畜栏横向栏板。
+      rectLights(.84,.72,.30,.24,true);
+      endPanel(grille,rect(0,.92,1.42,.72),true);
+      endPanel(grille,rect(0,.44,1.50,.10),true);
+      rectLights(.94,.94,.14,.30,false);
+      for(const y of [2.42,2.96,3.44]){
+        for(const side of [-1,1])carBox(parent,trim,.035,.05,5.6,side*1.235,y,-4.3);
+        carBox(parent,trim,2.4,.05,.035,0,y,-7.42);
+      }
+      break;
+    case 'milktruck': {
+      // Scania P 平头：风挡下宽格栅；罐体横置圆柱，尾部竖灯。
+      rectLights(.74,.58,.38,.17,true);
+      endPanel(grille,rect(0,.94,1.34,.40),true);
+      endPanel(grille,rect(0,.42,1.44,.09),true);
+      rectLights(.92,.90,.13,.44,false);
+      endPanel(grille,rect(0,.5,.5,.16),false);
+      const tankGeometry=new T.CylinderGeometry(1.10,1.10,5.6,12);
+      tankGeometry.rotateX(Math.PI/2);
+      const tank=carMesh(parent,tankGeometry,trim);
+      tank.position.set(0,1.76,-4.10);
+      carBox(parent,trim,.4,.1,.4,0,2.92,-6.3);
+      break;
+    }
+    case 'containertruck':
+      // T610 集装箱车：格栅与方灯；箱体随车架整体建模，尾部竖灯。
+      rectLights(.84,.72,.30,.24,true);
+      endPanel(grille,rect(0,.92,1.42,.72),true);
+      endPanel(grille,rect(0,.44,1.50,.10),true);
+      rectLights(.94,.92,.14,.30,false);
+      for(const y of [2.5,3.1]){
+        for(const side of [-1,1])carBox(parent,trim,.035,.045,5.9,side*1.215,y,-4.0);
+      }
+      break;
+    case 'tractor': {
+      // MF 6714S：小圆灯与窄格栅；排气管立在发动机罩侧。
+      // 拖斗为无轴刚体：尾部画静态小轮（不参与轮速），载草捆表现装载。
+      roundLights(.58,.72,.115,true,.01);
+      endPanel(grille,rect(0,.60,.52,.20),true);
+      endPanel(grille,rect(0,.40,.72,.07),true);
+      rectLights(.78,.72,.10,.26,false);
+      carBox(parent,trim,.075,.95,.075,.62,1.95,1.42).rotation.z=-.055;
+      const trailerWheelGeometry=new T.CylinderGeometry(.32,.32,.18,10);
+      trailerWheelGeometry.rotateX(Math.PI/2);
+      for(const side of [-1,1]){
+        const wheel=carMesh(parent,trailerWheelGeometry,trim);
+        wheel.position.set(side*.84,.32,-5.15);
+        carBox(parent,trim,.07,.36,.07,side*.84,.52,-5.15);
+      }
+      carBox(parent,trim,1.62,.5,1.05,0,1.34,-4.25);
+      carBox(parent,trim,1.3,.42,.92,0,1.30,-3.12);
+      break;
+    }
     case 'na8': {
       const [z0,,y0]=body.at(-2),[z1,,y1]=body.at(-1);
       const hoodY=z=>lerp(y0,y1,(z-z0)/(z1-z0));

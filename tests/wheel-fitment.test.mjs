@@ -14,7 +14,8 @@ test('all tyre packages and half-inch rims are physically bounded and reversible
   for(const [id,sp] of Object.entries(CAR_SPECS)){
     const g=game.settings.setup[id],sets=wheelSets(sp);
     const stock=sets[0],shape=CAR_SHAPES[id],width=Math.max(...shape.body.map(v=>v[1]))*2;
-    assert.ok(new Set(sets.map(s=>s.rimStep)).size>1,id+' diameter options');
+    // 车库可选目录至少两档轮径；房车/拖拉机这类只有单一实用胎规的车允许只登记原厂一套。
+    assert.ok(new Set(sets.map(s=>s.rimStep)).size>1||sets.length===1,id+' diameter options');
     const codes=new Set();
     applySpec(id);
     const key=setupSig(id);

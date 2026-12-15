@@ -22,7 +22,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 
-[车辆设计规范](reference/车辆设计规范.md)列出 27 款原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
+[车辆设计规范](reference/车辆设计规范.md)列出 34 款原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
 
 ### 漫游交通
 
@@ -30,9 +30,9 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 玩家导航按预计用时选路，允许逆向使用单行道，车流越繁忙越倾向避开迎面车队。自动驾驶按车况、弯度、坡度和湿滑程度控制速度。信号灯和限速不直接约束玩家。前方有车时，系统检查右侧车道、来车和超车后驶回左侧所需的距离。低速避让按轴距和轮距检查轮胎是否在路面上，按完整车身检查碰撞。
 
-NPC 从车库的 27 款已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。附近最多 64 辆车按详细车道轨迹行驶，只有镜头可见的车参与玩家刚体碰撞。
+NPC 从车库的 34 款已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。附近最多 64 辆车按详细车道轨迹行驶，只有镜头可见的车参与玩家刚体碰撞。
 
-附近 NPC 靠左行驶，按地图中的车道、限速、转向限制、信号灯和停让标志行驶，限速缺失时按道路等级估算。远处行程只做简化推进。安装新版游戏时需同步更新 `maps/nz-streets.gz`，可只运行 `streets --offline`。使用 `node --test tests/nz-pilot.test.mjs tests/nz-passing.test.mjs tests/nz-traffic.test.mjs tests/nz-streets.test.mjs tests/vehicle-windows.test.mjs` 检查驾驶与车型。启动本地站后，安装了 Playwright 和 Chrome 的机器可运行 `python3 tests/nz-traffic-web.py --drive --seconds 300` 检查九个地点、车流开关和移动端布局。
+附近 NPC 靠左行驶，按地图中的车道、限速、转向限制、信号灯和停让标志行驶，限速缺失时按道路等级估算。重型车按法定限速行驶（重卡与房车 90 km/h、城市巴士 80 km/h、拖拉机 50 km/h）。商用车的出没遵循真实路况：原木车与运畜车走乡村，集装箱车集中在城市干道，奶罐车在清晨乡村班次出没，房车偏爱旅游公路，拖拉机只从乡村支路出发。巴士按 [真实线路时刻表](src/js/world/road-network/traffic-schedule.mjs) 在两端站点间定时发班（高峰约 10 分钟、平峰 20 分钟、晚间 30 分钟），沿走向每约 480 m 停站上下客。远处行程只做简化推进。安装新版游戏时需同步更新 `maps/nz-streets.gz`，可只运行 `streets --offline`。使用 `node --test tests/nz-pilot.test.mjs tests/nz-passing.test.mjs tests/nz-traffic.test.mjs tests/nz-streets.test.mjs tests/vehicle-windows.test.mjs` 检查驾驶与车型。启动本地站后，安装了 Playwright 和 Chrome 的机器可运行 `python3 tests/nz-traffic-web.py --drive --seconds 300` 检查九个地点、车流开关和移动端布局。
 
 实机测试使用 [驾驶基准脚本](tests/nz-drive-bench.mjs)。在临时目录安装 Playwright 和完整版 Chromium，脚本单独运行并只监听本机。下面的命令从项目根目录运行，每组行驶 60 秒，输出帧时间、车辆数量、碰撞、地图加载耗时、渲染调用和截图。设置 `IMAGERY=1` 会访问游戏使用的卫星图服务，省略它可在离线条件下复测。基准脚本默认固定画质。添加 `ADAPTIVE=1` 可以测试游戏默认的自动画质，连续出现慢帧时会先降低 3D 渲染分辨率，HUD 和车流数量不受影响。远景卫星图使用循环纹理，连续行驶中只更新变化的图幅，每帧最多上传一块 256 × 256 的远景贴图。可用 `PROFILE=1` 记录耗时超过 3 毫秒的 WebGL 调用。
 

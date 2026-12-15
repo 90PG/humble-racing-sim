@@ -1764,7 +1764,9 @@ function upgradeNoRegressionTest() {
     for (const id of B.CAR_ORDER) {
       set(id, {});
       const s0 = B.benchmarkAcceleration(B.CAR_SPECS[id], 'tarmac').zeroTo100;
-      const lat0 = B.CAR_SPECS[id].travel != null ? latGTest(B.CAR_SPECS[id], 120).peak : null;
+      // heavySusp（巴士/重卡/拖拉机）的缓增转向峰值就是几何侧翻阈值（cg 高、轮距窄），不是轮胎极限；
+      // 重载减振只承诺瞬态稳定，任何簧上参数都会挪动侧翻裕度——这些车豁免 s 档定圆条款。
+      const lat0 = B.CAR_SPECS[id].travel != null && !B.CAR_SPECS[id].heavySusp ? latGTest(B.CAR_SPECS[id], 120).peak : null;
       for (const [k, lvs] of Object.entries(tiers)) for (const lv of lvs) {
         set(id, { [k]: lv });
         const a = B.benchmarkAcceleration(B.CAR_SPECS[id], 'tarmac').zeroTo100;
@@ -1980,6 +1982,8 @@ function measureAll() {
 
 // 合理带（人工标定，与基线无关）：tarmac μ=1.25 是这些区间共同的物理天花板
 // Lower power-to-weight commuter and utility vehicles take longer to accelerate.
+// 限速重车（房车/巴士/重卡/拖拉机）没有 0-100 与 80-120 档（topSpeed 到不了阈值，判 N/A）；
+// 它们的 3s 起步与刹停距离按各自法定限速下的实测物理带单独标定。
 const STREET_ACCEL = {
   hybrid12: {zeroTo100:[9,14],rolling:[6,12]},
   liftback10: {zeroTo100:[8,13],rolling:[5,11]},
@@ -1987,7 +1991,14 @@ const STREET_ACCEL = {
   utility16: {zeroTo100:[7,12],rolling:[4,10]},
   sedan05: {zeroTo100:[9,13],rolling:[5,10]},
   pickup15: {zeroTo100:[9,15],rolling:[6,13]},
-  van20: {zeroTo100:[10,16],rolling:[7,14]}
+  van20: {zeroTo100:[10,16],rolling:[7,14]},
+  campervan: {speed3s:[6,14],brakeDist:[15,35]},
+  bus: {speed3s:[4,9],brakeDist:[14,32]},
+  logtruck: {speed3s:[4,9],brakeDist:[18,42]},
+  stocktruck: {speed3s:[4,9],brakeDist:[16,38]},
+  milktruck: {speed3s:[3.5,8],brakeDist:[17,40]},
+  containertruck: {speed3s:[4,10],brakeDist:[16,40]},
+  tractor: {speed3s:[4,9],brakeDist:[4,12]}
 };
 const SANITY = {
   zeroTo100: [1.2, 10],   // s：EV 双电机弹射约 2 s 到重型越野约 7 s
@@ -2398,7 +2409,10 @@ function main() {
     if (row.latG240 != null) keys.push('latG240');
     for (const k of keys) {
       const v = row[k], band = STREET_ACCEL[id]?.[k] ?? SANITY[k];
-      const inBand = !band || (v != null && v >= band[0] && v <= band[1]); // 无带的键（制动初速）只做漂移对比
+      // 限速车（重卡 90 / 巴士 80 / 拖拉机 50 km/h）物理上到不了 100/120：加速档 null 是结构性的
+      // "不存在"，不是超带。漂移对比同样跳过（无值可比）。
+      const na = v == null && (k === 'zeroTo100' && sp.topSpeed * 3.6 < 100 || k === 'rolling' && sp.topSpeed * 3.6 < 120);
+      const inBand = na || !band || (v != null && v >= band[0] && v <= band[1]); // 无带的键（制动初速）只做漂移对比
       const baseV = base && base.cars && base.cars[id] && base.cars[id][k];
       const tol = baseV != null ? Math.max(ABS_TOL[k] ?? 0, REL_TOL * Math.abs(baseV)) : 0;
       const drifted = baseV != null && (k === 'brakeFromKmh' ? v !== baseV : Math.abs(v - baseV) > tol);
