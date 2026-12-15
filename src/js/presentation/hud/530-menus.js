@@ -37,7 +37,8 @@ function pauseShow(){
   $('touch').classList.remove('on');
   game.audio?.stopPreview?.();
   closeFlyout();
-  if(driveGarage)return; // Visiting the garage from the road keeps the driving view behind it.
+  // Driving overlays freeze the current view without opening the pause map.
+  if(driveGarage||game.photo?.active)return;
   closeHomeGarage();
   closeNetPanel(); // 联机大厅面板同属主菜单语境
   closePanel();

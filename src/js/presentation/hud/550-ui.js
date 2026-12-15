@@ -178,6 +178,7 @@ function bindHomePreviewPedal(){
 }
 function bindUI(){
   bindHomePreviewPedal();
+  if(typeof nzPhotoMode==='function')game.photo=nzPhotoMode();
   const roadQuery=$('nav-road-query');
   roadQuery.addEventListener('input',e=>{if(!e.isComposing)renderNavRoadSearch()});
   roadQuery.addEventListener('compositionend',renderNavRoadSearch);
@@ -333,6 +334,7 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',end
 cv.addEventListener('dblclick',()=>resetOrbit(true));
 syncSettings()}
 function handleShortcuts(){
+  if(game.photo?.active)return;
   if(driveGarage){
     if(game.input.consume('Escape')||game.input.consume('KeyV'))closeHomeGarage();
     return;
@@ -363,6 +365,7 @@ function handleShortcuts(){
     if(homeTab==='race'&&(game.input.consume('Enter')||game.input.consume('NumpadEnter')))startHomeRace();
     return;
   }
+  if(game.photo&&game.input.consume('KeyF')){game.photo.open();return}
   if(game.input.consume('KeyR'))game.race.resetCar();
   if(game.input.consume('KeyG')){if(net.on)game.race.message(t('toast.netHostTrack'),1.6);else{loadStage(game.stageIndex);game.race.start();game.race.message(game.track.roam?t('toast.roamRestart'):game.track.real?t('toast.regenReal'):t('toast.regenRandom',{n:stageSeed}),1.6)}}
   if(!(net.on&&game.race.state!=='title')&&(game.input.consume('KeyN')||(demo.on&&game.input.consume('Space'))))nextStage();

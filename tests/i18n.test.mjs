@@ -45,7 +45,7 @@ function keysOf(file){
   return keys;
 }
 test('every data-i18n key used by templates exists in the catalogs',()=>{
-  for(const file of ['src/page.html','src/page-wellington-hd.html','src/ui/pause-map.html']){
+  for(const file of ['src/page.html','src/page-wellington-hd.html','src/ui/pause-map.html','src/ui/nz-photo.html']){
     for(const key of keysOf(file))assert.ok(ZH[key]!==undefined,`${file} 引用了缺目录键 ${key}`);
   }
 });
@@ -58,7 +58,7 @@ test('shared template keys match and only NZ exposes terrain downloads',()=>{
   // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移
   const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.scrollTrackL.aria','home.scrollTrackR.aria','home.chips.aria','home.start','boot.logo','help.d.car']);
   const HD_ONLY=new Set(['doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.startNz','boot.logoNz',
-    'help.d.nzCar','nz.find','nz.north','nz.south','nz.all','nz.random']);
+    'photo.title','photo.short','help.d.nzCar','nz.find','nz.north','nz.south','nz.all','nz.random']);
   const diff=[...a].filter(k=>!b.has(k)&&!BASE_ONLY.has(k)).concat([...b].filter(k=>!a.has(k)&&!HD_ONLY.has(k)));
   assert.deepEqual(diff.sort(),[],'两模板出现预期外的键集漂移');
   assert.deepEqual([...a].filter(k=>!b.has(k)).sort(),[...BASE_ONLY].sort());
@@ -90,6 +90,7 @@ const CJK_LINT=[
   {file:'src/js/presentation/hud/520-hud.js'},
   {file:'src/js/presentation/hud/530-menus.js'},
   {file:'src/js/presentation/hud/532-nz-picker.js'},
+  {file:'src/js/presentation/hud/533-nz-photo.js'},
   {file:'src/js/presentation/hud/car-catalog.mjs'},
   {file:'src/js/presentation/hud/car-filters.mjs'},
   {file:'src/js/presentation/hud/540-car-ui.js'},

@@ -252,7 +252,10 @@ function assemble(blocks, injects = {}, template = TEMPLATE) {
   for (const [token, file] of [
     ['@@pause-css@@', 'pause-map.css'], ['@@pause-html@@', 'pause-map.html'],
     ['@@car-filters-css@@', 'car-filters.css'],
-    ...(template==='src/page-wellington-hd.html'?[['@@nz-picker-css@@','nz-picker.css']]:[]),
+    ...(template==='src/page-wellington-hd.html'?[
+      ['@@nz-picker-css@@','nz-picker.css'],['@@nz-photo-css@@','nz-photo.css'],
+      ['@@nz-photo-html@@','nz-photo.html'],
+    ]:[]),
   ]) {
     if (html.split(token).length !== 2) throw new Error(template + ' 需要一个 ' + token);
     html = html.replace(token, () => fs.readFileSync(path.join(ROOT, 'src/ui', file), 'utf8'));
@@ -302,7 +305,11 @@ const HD_EXCLUDE = new Set([
   'src/data/japan.js', // HD 不带日本索引（JAPAN_INDEX 守卫下安全缺席；nz 分站同样只有新西兰）
 ]);
 const HD_INSERT = {
-  'src/js/presentation/hud/530-menus.js': ['src/js/presentation/hud/531-terrain.js','src/js/presentation/hud/532-nz-picker.js'],
+  'src/js/presentation/three-renderer/100-renderer.js': ['src/js/presentation/three-renderer/101-photo-lens.js'],
+  'src/js/presentation/hud/530-menus.js': [
+    'src/js/presentation/hud/531-terrain.js','src/js/presentation/hud/532-nz-picker.js',
+    'src/js/presentation/hud/533-nz-photo.js',
+  ],
   'src/data/wellington-terrain.js': ['src/data/wellington-terrain-fine.js'],
   'src/js/world/road-network/061-wellington.js': ['src/js/world/063-imagery.js', 'src/js/world/064-corridor.js'],
 };
