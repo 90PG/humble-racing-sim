@@ -184,9 +184,11 @@ function updateCamera(dt,focusCar=game.car){
     // Keep a sight line over tall bodies even when the rear axle is far
     // from the tail. The passenger-car camera and hood camera are unchanged.
     const dims=focusCar.spec?.dimensions;
-    const height=dims?dims.height/1000:0;
-    const aft=dims?(dims.base/2+dims.rear)/1000:0;
-    const follow=dims?aft+height*3.1:7.3;
+    const rig=focusCar.spec?.rig,bike=focusCar.spec?.bike;
+    const height=rig?rig.roof:dims?dims.height/1000:0;
+    const aft=rig?rig.length-rig.front-rig.hitch:dims?(dims.base/2+dims.rear)/1000:0;
+    const follow=rig?aft+height*3.55:dims?aft+height*3.1:bike?5.95:7.3;
+    if(rig)anchor.addScaledVector(f,-aft*.35);
     if(orbit.active){
       const dist=follow+.3+speed*.03,ang=focusCar.yaw+Math.PI+orbit.yaw,cp=Math.cos(orbit.pitch);
       const desired=focusCar.position.clone().add(new T.Vector3(Math.sin(ang)*dist*cp,1.1+dist*Math.sin(orbit.pitch),Math.cos(ang)*dist*cp));
@@ -194,7 +196,7 @@ function updateCamera(dt,focusCar=game.car){
       placeExternalCamera(desired,anchor,dt,12,true);
       game.camera.lookAt(anchor);
     }else{
-      const elevation=dims?height*2.2:3.25;
+      const elevation=rig?height*2.88:dims?height*2.2:bike?2.52:3.25;
       const desired=focusCar.position.clone().addScaledVector(f,-(follow+speed*.035)).add(new T.Vector3(0,elevation+speed*.012,0));
       cameraGround(desired,anchor,1.1);
       placeExternalCamera(desired,anchor,dt,6,true);

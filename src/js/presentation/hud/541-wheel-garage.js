@@ -29,11 +29,16 @@ function garagePhoto(type,view){
     return part;
   }
   if(wheel){
-    group.add(staticWheel(model.wheels[previewAxle*2+1]));
+    group.add(staticWheel(model.wheels.find(w=>w.front===!previewAxle&&w.side===1)));
   }else{
     const shell=model.shell.clone();
     shell.visible=true;
     group.add(shell);
+    if(model.trailer){
+      const trailer=model.trailer.pivot.clone();
+      trailer.rotation.set(0,0,0);
+      group.add(trailer);
+    }
     for(const w of model.wheels){
       const part=staticWheel(w);
       part.position.set(w.pivot.position.x,w.radius,w.z);
@@ -41,13 +46,13 @@ function garagePhoto(type,view){
     }
   }
   group.traverse(o=>{o.visible=true});
-  group.rotation.set(0,wheel?.15:detail?.36:.93,0);
+  group.rotation.set(0,wheel?.15:detail?.36:model.trailer?.64:.93,0);
   group.rotateOnWorldAxis(new T.Vector3(0,0,1),wheel?0:-.16);
   const bounds=new T.Box3().setFromObject(group,true);
   const size=bounds.getSize(new T.Vector3()),c=bounds.getCenter(new T.Vector3());
   const half=Math.max(size.z,size.y*w/h)*(wheel?.547:.552);
   const cam=new T.OrthographicCamera(-half,half,half*h/w,-half*h/w,.1,40);
-  cam.position.set(c.x+10,c.y,c.z);
+  cam.position.set(c.x+(model.trailer?19:10),c.y,c.z);
   cam.lookAt(c);
   ren.render(scene,cam);
   return ren.domElement.toDataURL('image/png');

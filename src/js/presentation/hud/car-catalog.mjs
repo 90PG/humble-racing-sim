@@ -34,6 +34,11 @@ export const CAR_CATALOG = {
   stocktruck:  model('utility', 'jac',  'truck',    'turbo'),
   milktruck:   model('utility', 'chengli',    'truck',    'turbo'),
   containertruck:model('utility','isuzu', 'truck',    'turbo'),
+  fv2653:      model('utility', 'fuso',      'semi',     'turbo'),
+  fp1640:      model('utility', 'fuso',      'semi',     'turbo'),
+  sv650:       model('bike',    'suzuki',    'bike',     'na'),
+  gsxr750:     model('bike',    'suzuki',    'bike',     'na'),
+  vstrom650:   model('bike',    'suzuki',    'bike',     'na'),
   tractor:     model('utility', 'bcs',       'tractor',  'na'),
   hybrid12:    model('ev',      'toyota',    'hatch',    'hybrid'),
   liftback10:  model('ev',      'toyota',    'hatch',    'hybrid'),
@@ -45,14 +50,14 @@ export const CAR_CATALOG = {
   saloon03:    model('race',    'mercedes',  'sedan',    'supercharged'),
 };
 
-export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'ev'];
+export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'bike', 'ev'];
 const limits = {power:[150, 250, 400, 600], weight:[1200, 1500, 1800, 2100]};
 export const CAR_FACETS = {
   make: [...new Set(Object.values(CAR_CATALOG).map(m => m.make))].sort(),
-  body: ['coupe', 'roadster', 'sedan', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'tractor'],
+  body: ['coupe', 'roadster', 'sedan', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'semi', 'tractor', 'bike'],
   drive: ['fwd', 'rwd', 'awd'],
   engine: ['na', 'turbo', 'supercharged', 'hybrid', 'electric'],
-  cylinders: ['3', '4', '5', '6', '8', '0'],
+  cylinders: ['2', '3', '4', '5', '6', '8', '0'],
   power: ['0', ...limits.power.map(String)],
   weight: ['0', ...limits.weight.map(String)],
   upgrades: ['stock', 'upgraded'],

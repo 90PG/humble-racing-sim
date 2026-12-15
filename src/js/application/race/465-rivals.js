@@ -121,7 +121,7 @@ function prepareRivalMotion(r){
     wheelNear.push(near);
     return game.track.surface(near.index,near.distance);
   });
-  if(wheelNear.length===4&&lineGripFactor)for(let wi=0;wi<4;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
+  if(wheelNear.length===wheels.length&&lineGripFactor)for(let wi=0;wi<wheels.length;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
   const surface=game.track.surface(c.trackIndex,c.distance),px=c.position.x,pz=c.position.z;
   const cn=contactNormal(px,pz,c.trackIndex,refY,{h:0,nx:0,ny:1,nz:0});
   const groundAt=(x,z)=>({h:contactHeight(x,z,c.trackIndex,refY),nx:cn.nx,ny:cn.ny,nz:cn.nz});

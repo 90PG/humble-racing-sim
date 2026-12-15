@@ -2,6 +2,7 @@ import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
 import {addressEdgeLimit,planTrip,laneGeometry,trafficPose} from './traffic-route.mjs';
 import {BUS_LINES,headwayMinutes} from './traffic-schedule.mjs';
 
+import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 
 // Relative in-game values, independent of paint, tuning and player selection.
@@ -11,6 +12,7 @@ export const trafficValues={
   gt93:105,tour01:37,sport95:115,saloon03:49,
   hybrid12:9,liftback10:11,city13:8,utility16:19,
   sedan05:7,pickup15:17,van20:21,f45tourer:18,e90:20,na8:24,
+  fv2653:155,fp1640:170,sv650:74,gsxr750:138,vstrom650:93,
   campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
   ek9:35,wrxsti:38,gr86:42,gryaris:48,s2000:53,broncoraptor:92,
   c6z06:95,m3g80:110,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
@@ -19,7 +21,8 @@ let totalWeight=0;
 const fleet=Object.entries(trafficValues).map(([type,value])=>{
   const {body,spareDepth=0}=CAR_SHAPES[type];
   totalWeight+=1/value;
-  return {type,threshold:totalWeight,halfLength:Math.max(spareDepth-body[0][0],body.at(-1)[0]),
+  const rig=trailers[type];
+  return {type,threshold:totalWeight,rearLength:rig?tailReach(rig):undefined,halfLength:Math.max(spareDepth-body[0][0],body.at(-1)[0]),
     halfWidth:Math.max(...body.map(b=>b[1]))};
 });
 export function trafficModel(sample){
@@ -27,8 +30,8 @@ export function trafficModel(sample){
   return fleet.find(m=>target<m.threshold)??fleet.at(-1);
 }
 // 游戏车流的速度上限（km/h），兼顾车辆最高车速和道路用途。
-export const npcSpeedCaps={campervan:90,bus:80,logtruck:89,stocktruck:90,milktruck:85,containertruck:90,tractor:25};
-const TRUCK_TYPES=new Set(['logtruck','stocktruck','milktruck','containertruck']);
+export const npcSpeedCaps={fv2653:90,fp1640:90,campervan:90,bus:80,logtruck:89,stocktruck:90,milktruck:85,containertruck:90,tractor:25};
+const TRUCK_TYPES=new Set(['logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640']);
 // 情境抽取权重（相对基础 1/value 的乘子，按新西兰路面实况标定）：
 // 原木/运畜车走乡村与林区干线；厢式货车集中在城市与港口周边的干道；
 // 奶罐车是清晨收奶班次；房车是乡村旅游公路（城市 CBD 里很罕见）；
@@ -37,6 +40,9 @@ function contextWeights(road,streets,hour){
   const rank=road.rank,rural=streets<6,urban=streets>10;
   const ruralArterial=rank<=5?2.2:1;
   return {
+    fv2653:rank<=3?5:rank<=5?1.6:0,
+    fp1640:rank<=3?4.5:rank<=5?(urban?2:1):0,
+    sv650:urban?1.55:.95,gsxr750:rank<=5?1.2:.65,vstrom650:rural?1.9:.85,
     logtruck:(rural?1.3:urban?.35:1)*ruralArterial,
     stocktruck:rural?2.2:urban?.3:1,
     milktruck:(hour>=5&&hour<9?3.2:.25)*(rural?1.6:urban?.4:1),
@@ -84,7 +90,7 @@ function obstructsEntry(c,b){
   const dx=b.x-c.x,dz=b.z-c.z;
   if(Math.abs(c.y-b.y)>2)return false;
   const separation=dx*dx+dz*dz;
-  const length=c.halfLength+b.halfLength;
+  const length=(c.rearLength||c.halfLength)+(b.rearLength||b.halfLength);
   if(separation<(length+1.6)**2)return true;
   const closing=(c.fx*c.speed-b.fx*b.speed)*dx+(c.fz*c.speed-b.fz*b.speed)*dz;
   if(closing<=0)return false;
@@ -97,7 +103,7 @@ function obstructsEntry(c,b){
 
 function playerState(car){
   const {x,y,z}=car.position;
-  return {x,y,z,turning:car.roamTurning,fx:Math.sin(car.yaw),fz:Math.cos(car.yaw),speed:car.speed,
+  return {x,y,z,trailer:car.trailer,rearLength:car.spec?.rig&&tailReach(car.spec.rig),turning:car.roamTurning,fx:Math.sin(car.yaw),fz:Math.cos(car.yaw),speed:car.speed,
     halfLength:(car.spec?.bodyLength||4.6)*.5,halfWidth:(car.spec?.tw||1.6)*.5+.15};
 }
 
@@ -168,7 +174,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const pace=.84+random()*.145;
     const cap=model.type in npcSpeedCaps?npcSpeedCaps[model.type]/3.6:Infinity;
     const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,
-      type:model.type,halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.(model.type),
+      type:model.type,rearLength:model.rearLength,halfLength:model.halfLength,halfWidth:model.halfWidth,mass:massOf?.(model.type),
       style:Math.floor(random()*12),preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6,cap),
       cap:cap===Infinity?null:cap,
       still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
@@ -251,7 +257,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.index=e.index;
     c.offset=e.length*Math.min(1,Math.max(0,(c.at-e.start)/(e.end-e.start||1)));
     if(c.body){c.body=null;c.speed=0}
-    c.path=c.roadPlane=c.clearUntil=c.impact=null;
+    c.path=c.roadPlane=c.clearUntil=c.impact=c.trailer=null;
     c.updated=elapsed;
   }
 
@@ -366,7 +372,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       promote(c);
       // A coarse trip has not reserved a turn or a lane change. Only
       // hand it to a lane driver outside those conflict zones.
-      const crossing=c.path.nodes.some(n=>Math.abs(n.at-c.at)<n.width+c.halfLength+3);
+      const crossing=c.path.nodes.some(n=>Math.abs(n.at-c.at)<n.width+(c.rearLength||c.halfLength)+3);
       const merging=c.path.changes.some(m=>c.at>m.start-5&&c.at<m.end+5);
       if(crossing||merging||!ready(c.x,c.z)||obstructsEntry(c,player)||cars.some(b=>obstructsEntry(c,b))){
         demote(c);

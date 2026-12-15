@@ -656,8 +656,8 @@ const DRIVING_WHEEL_SEGMENTS=32;
 function buildSpokeRim(radius,inner,width,design,lugs){
   const {count,sections,paired,hub=.32,lip=.085,step=.018,dish=.073,cap=.137,bolts=0}=design;
   const seat=width/2,edge=1-lip,turn=Math.PI*2;
-  const faceY=Math.max(.044,seat-.004-step*radius);
-  const hubY=Math.max(.040,faceY-dish*radius);
+  const faceY=Math.min(seat-.004,Math.max(.044,seat-.004-step*radius));
+  const hubY=Math.min(seat-.005,Math.max(.040,faceY-dish*radius));
   const height=r=>lerp(hubY,faceY,clamp((r-hub)/(edge-hub),0,1));
   const vertices=[],colors=[],indices=[];
   function vertex(r,a,y,tint,x=0,z=0,paint=1){
@@ -791,7 +791,11 @@ function joinWheelParts(parts){
 }
 function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,big=false){
   const half=width/2,seat=rimWidth/2;
-  const tyre=wheelLathe([[rimRadius,-seat],[rimRadius+.014,-half],
+  const tyre=spec.bike?wheelLathe([[rimRadius,-seat],[rimRadius+.01,-half],
+    ...Array.from({length:13},(_,i)=>{
+      const a=i*Math.PI/12;
+      return [radius-half*.76*(1-Math.sin(a)),-half*Math.cos(a)];
+    }),[rimRadius+.01,half],[rimRadius,seat]]):wheelLathe([[rimRadius,-seat],[rimRadius+.014,-half],
     [radius-.012,-half],[radius,.012-half],[radius,half-.012],
     [radius-.012,half],[rimRadius+.014,half],[rimRadius,seat]]);
   const {wheelFace,rimDesigns}=game.simulation;
@@ -824,9 +828,10 @@ function buildCarWheels(parent,spec,tire,rim){
   for(const [axle,z] of [halfWheelbase,-halfWheelbase].entries()){
     const base=factoryWheel(spec,axle),stock=wheelGeometry(base,style,spec);
     const {halfTrack,radius,width}=base;
-    for(const side of [-1,1]){
+    const spread=axle&&spec.dimensions?.tandem?spec.dimensions.tandem/2000:0;
+    for(const dz of spread?[spread,-spread]:[0])for(const side of spec.bike?[1]:[-1,1]){
       const pivot=new T.Group(),spin=new T.Group();
-      pivot.position.set(side*halfTrack,radius,z);
+      pivot.position.set(side*halfTrack,radius,z+dz);
       parent.add(pivot);
       pivot.add(spin);
       const rubber=carMesh(spin,stock.tyre,tire),alloy=carMesh(spin,stock.rim,rim);
@@ -845,7 +850,10 @@ function buildCarWheels(parent,spec,tire,rim){
       }
       brake.castShadow=false;
       brake.userData.hideInHoodView=rubber.userData.hideInHoodView=alloy.userData.hideInHoodView=true;
-      wheels.push({pivot,spin,rubber,alloy,innerTyre,innerRim,brake,stock,front:z>0,side,z,radius,width,rolling:spec.wheelR});
+      // Both faces of a motorcycle wheel are exposed.
+      if(spec.bike)rim.side=T.DoubleSide;
+      wheels.push({pivot,spin,rubber,alloy,innerTyre,innerRim,brake,stock,front:z>0,side,z:z+dz,radius,width,
+        channel:axle*2+(side>0?1:0),rolling:spec.bike?radius:spec.wheelR});
     }
   }
   return wheels;
@@ -855,7 +863,8 @@ function buildCarWheels(parent,spec,tire,rim){
 function fitCarWheels(model,spec,style){
   const face=game.simulation.wheelFace(spec,style);
   for(let axle=0;axle<2;axle++){
-    const first=model.wheels[axle*2],base=factoryWheel(spec,axle);
+    const pair=model.wheels.filter(w=>w.front===(axle===0));
+    const first=pair[0],base=factoryWheel(spec,axle);
     const fit=spec.wheelFit?.axles[axle]??base;
     const big=!!spec.wheelFit?.bigBrakes;
     const key=fit.size+'/'+fit.j+'/'+face+'/'+Number(big);
@@ -867,8 +876,7 @@ function fitCarWheels(model,spec,style){
       first.alloy.geometry.dispose();
       first.brake.geometry.dispose();
     }
-    for(let i=2*axle;i<2*axle+2;i++){
-      const w=model.wheels[i];
+    for(const w of pair){
       w.rubber.geometry=geo.tyre;
       w.alloy.geometry=geo.rim;
       w.brake.geometry=geo.brake;
@@ -879,10 +887,181 @@ function fitCarWheels(model,spec,style){
       w.width=geo.width+2*(fit.twinOffset??0);
       w.pivot.position.y+=geo.radius-w.radius;
       w.radius=geo.radius;
-      w.rolling=fit.rolling??spec.wheelR;
+      w.rolling=spec.bike?geo.radius:fit.rolling??spec.wheelR;
       w.wheelKey=key;
     }
   }
+}
+
+// Batch the small tubes, panels and fasteners by material. The same indexed
+// parts are used by the player, the garage and the instanced street fleet.
+function vehicleParts(parent){
+  const batches=new Map();
+  function add(material,geo){
+    if(!batches.has(material))batches.set(material,[]);
+    const points=batches.get(material),p=geo.attributes.position;
+    for(let i=0;i<(geo.index?.count??p.count);i++){
+      const j=geo.index?geo.index.getX(i):i;
+      points.push(p.getX(j),p.getY(j),p.getZ(j));
+    }
+    geo.dispose();
+  }
+  function block(mat,w,h,l,x,y,z,angle=0){
+    add(mat,new T.BoxGeometry(w,h,l).rotateX(angle).translate(x,y,z));
+  }
+  function ball(mat,x,y,z,w,h,l){
+    add(mat,new T.SphereGeometry(1,12,8).scale(w,h,l).translate(x,y,z));
+  }
+  function tube(mat,a,b,r,end=r,n=10){
+    const start=new T.Vector3(...a),v=new T.Vector3(...b).sub(start);
+    const center=start.addScaledVector(v,.5);
+    const geo=new T.CylinderGeometry(end,r,v.length(),n);
+    geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()));
+    add(mat,geo.translate(center.x,center.y,center.z));
+  }
+  // Cross sections from rear to front, with bevelled upper shoulders.
+  function fairing(mat,rows){
+    const rings=rows.map(([z,x,lo,hi])=>[
+      [-x*.67,lo,z],[x*.67,lo,z],[x,lerp(lo,hi,.52),z],
+      [x*.68,hi,z],[-x*.68,hi,z],[-x,lerp(lo,hi,.52),z]]);
+    const p=[];
+    for(let j=0;j<6;j++){
+      const k=(j+1)%6;
+      for(let i=1;i<rings.length;i++)carQuad(p,rings[i-1][j],rings[i-1][k],rings[i][k],rings[i][j]);
+      for(const [a,b,c] of [[rings[0],k,j],[rings.at(-1),j,k]])
+        if(b&&c)p.push(...a[0],...a[b],...a[c]);
+    }
+    add(mat,carFacetGeometry(p));
+  }
+  function finish(){
+    for(const [mat,vertices] of batches)carFacets(parent,vertices,mat);
+  }
+  return {block,ball,tube,fairing,finish};
+}
+
+// The fork legs and mudguard turn with the wheel but do not spin with it.
+function motorcycleFork(wheel,spec,paint){
+  const fork=new T.Group(),{tube,block,finish}=vehicleParts(fork);
+  const alloy=new T.MeshStandardMaterial({color:0xabb7c4,metalness:.64,roughness:.38});
+  const gold=spec.id==='gsxr750'?new T.MeshStandardMaterial({color:0xc59146,metalness:.57,roughness:.43}):alloy;
+  const {radius,z}=wheel,high=spec.id==='vstrom650';
+  for(const s of [-1,1]){
+    const x=s*.098;
+    tube(gold,[x,0,0],[x,(high?1.078:spec.id==='gsxr750'?.864:.97)-radius,(high?.343:.443)-z],.026,.033);
+    tube(alloy,[x,0,0],[x,.525-radius,-.092],.035,.034);
+  }
+  for(let i=-4;i<=4;i++){
+    const t=i*.146,r=radius+.035;
+    block(paint,.146,.021,.061,0,r*Math.cos(t),r*Math.sin(t),t);
+  }
+  finish();
+  wheel.pivot.add(fork);
+  wheel.fork=fork;
+}
+
+function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
+  const {bike:b,id}=spec,sport=id==='gsxr750',adv=id==='vstrom650';
+  const {seat:h,width,height}=b,axle=b.base/2,rear=shape.body[0][0];
+  const {tube,ball,block,fairing,finish}=vehicleParts(parent);
+  const alloy=new T.MeshStandardMaterial({color:0xa1a7ae,metalness:.65,roughness:.38});
+  const bronze=new T.MeshStandardMaterial({color:0xb08348,metalness:.55,roughness:.45});
+  const dark=new T.MeshStandardMaterial({color:0x11161e,roughness:.82});
+  const stripe=new T.MeshStandardMaterial({color:0xe2e7eb,roughness:.44});
+
+  const barY=sport?.90:adv?1.115:1.005,barZ=adv?.29:.39;
+  const backR=factoryWheel(spec,1).radius;
+  // Rising tail, pillion pad, concave saddle and scalloped fuel tank.
+  fairing(paint,[[rear+.18,.068,h+.09,h+.14],[-.49,.15,h+.02,h+.13],
+    [-.24,.133,h-.11,h+.035],[.06,.125,h-.19,h-.035]]);
+  fairing(dark,[[-.54,.114,h+.09,h+.138],[-.35,.155,h-.01,h+.094],
+    [-.17,.148,h-.057,h],[.12,.095,h-.09,h+.012]]);
+  fairing(paint,[[-.055,.12,h-.16,h+.012],[.106,.178,h-.14,h+.17],
+    [.275,.19,h-.09,h+.19],[.385,.11,h-.04,h+.09]]);
+  block(alloy,.106,.014,.072,0,h+.186,.237,-.12);
+  block(tail,.165,.047,.048,0,h+.093,rear+.189);
+  tube(trim,[0,h+.1,rear+.22],[0,h-.06,rear+.035],.026);
+  block(stripe,.195,.118,.015,0,h-.045,rear+.059*Math.sin(.18)+.0075*Math.cos(.18),.18);
+  // Engine, exhaust collectors, radiator and rear linkage.
+  block(trim,.30,.27,.34,0,.41,-.005);
+  block(dark,.264,.245,.073,0,.53,.321,-.22);
+  for(let j=0;j<7;j++)block(alloy,.23,.008,.02,0,.45+j*.025,.38-j*.005);
+  for(const s of [-1,1]){
+    const x=s*.125;
+    tube(trim,[x,backR,-axle],[x,.42,-.135],.034,.062);
+    tube(adv?trim:accent,[x,.43,-.175],[x,h+.05,-.49],.021);
+    tube(sport?alloy:trim,[x,.42,-.16],[x,h+.02,.365],.05,.036);
+    tube(adv?trim:accent,[x,.42,-.175],[x,h-.105,.055],.026);
+    tube(trim,[x,h-.105,.055],[x,.455,.204],.024);
+    tube(alloy,[x,.369,0],[s*.17,.369,0],.12,.112,16);
+    tube(dark,[s*.169,.369,0],[s*.177,.369,0],.085);
+    tube(trim,[0,barY-.07,barZ+.03],[s*(width/2-.125),barY,barZ],.018);
+    tube(dark,[s*(width/2-.125),barY,barZ],[s*width/2,barY,barZ],.024);
+    const mirrorY=adv?1.26:sport?1.066:1.05;
+    tube(trim,[s*.232,barY,barZ],[s*(width/2-.066),mirrorY,barZ+.085],.011);
+    ball(glass,s*(width/2-.065),mirrorY,barZ+.085,.065,.04,.027);
+    tube(alloy,[s*.13,.32,-.18],[s*.22,.32,-.18],.016);
+  }
+  for(let i=0;i<spec.cyl;i++){
+    const x=(i-(spec.cyl-1)/2)*.064;
+    tube(bronze,[x,.46,.211],[x,.22,.285],.022);
+    tube(bronze,[x,.22,.285],[.12,.185,-.21],.021);
+  }
+  tube(alloy,[.13,.188,-.207],[.205,.36,-.396],.042);
+  tube(adv?alloy:trim,[.205,.36,-.396],[.205,adv?.692:.534,-.77],.071,.086,12);
+  tube(dark,[.205,adv?.692:.534,-.77],[.205,adv?.721:.56,-.80],.048);
+  // Each version has its own nose, lighting and side profile.
+  if(sport||adv){
+    fairing(paint,[[.295,.192,.669,.886],[.49,.206,.749,adv?1.075:.996],[.72,.11,adv?.858:.817,adv?.982:.928]]);
+    fairing(glass,[[.364,.133,height-.04,height],[.553,.165,height-.22,height-.135],
+      [.647,.112,adv?.935:.91,adv?1.002:.963]]);
+    if(adv){
+      fairing(accent,[[.467,.15,.798,.914],[.739,.128,.779,.876],[.92,.083,.766,.806]]);
+      for(const s of [-1,1]){
+        block(trim,.146,.085,.091,s*.353,barY,barZ+.064);
+        block(trim,.151,.278,.384,s*.249,.715,-.574);
+        block(alloy,.159,.032,.392,s*.249,.849,-.574);
+        block(accent,.01,.065,.319,s*.325,.735,-.574);
+        tube(alloy,[s*.2,.33,.18],[s*.2,.58,.347],.018);
+      }
+    }else{
+      fairing(paint,[[-.25,.118,.13,.208],[.08,.184,.131,.618],[.319,.17,.229,.783]]);
+      for(const s of [-1,1]){
+        block(accent,.024,.189,.35,s*.171,.575,.168,-.42);
+        block(dark,.024,.075,.18,s*.187,.572,.198,-.33);
+      }
+    }
+    for(const s of [-1,1])ball(head,s*.077,adv?.932:.88,.697,.069,.043,.035);
+  }else{
+    tube(trim,[0,.847,.48],[0,.847,.643],.105,.123,16);
+    tube(alloy,[0,.847,.643],[0,.847,.66],.124,.124,16);
+    ball(head,0,.847,.658,.109,.109,.037);
+    block(accent,.197,.066,.103,0,.976,.466,.34);
+  }
+  // Helmeted rider. The sport version tucks over the tank and uses rearsets.
+  const shoulder=[0,h+(sport?.386:adv?.582:.51),sport?.229:adv?-.028:.061];
+  const [,sy,sz]=shoulder;
+  ball(dark,0,h+.074,-.154,.155,.118,.185);
+  tube(trim,[0,h+.1,-.15],shoulder,.146,.173,12);
+  ball(accent,0,sy-.036,sz-.05,.213,.109,.141);
+  tube(dark,[0,sy,sz],[0,sy+.137,sz+.059],.079);
+  const helmetY=sy+.187,helmetZ=sz+.102;
+  ball(stripe,0,helmetY,helmetZ,.139,.151,.162);
+  ball(glass,0,helmetY+.012,helmetZ+.067,.141,.087,.124);
+  ball(paint,0,helmetY-.07,helmetZ+.071,.135,.065,.115);
+  for(const s of [-1,1]){
+    const elbow=[s*.276,sy-.187,sz+.04],wrist=[s*(width/2-.075),barY,barZ];
+    tube(dark,[s*.129,sy,sz],elbow,.079,.06);
+    tube(trim,elbow,wrist,.064,.046);
+    ball(paint,s*.184,sy-.032,sz,.067,.077,.076);
+    ball(dark,...wrist,.053,.041,.052);
+    const knee=[s*.186,h-.209,sport?.133:.104],foot=[s*.178,.36,sport?-.24:-.136];
+    tube(dark,[s*.094,h+.061,-.148],knee,.09,.078);
+    ball(trim,...knee,.085,.081,.081);
+    tube(trim,knee,foot,.072,.052);
+    ball(dark,...foot,.064,.057,.129);
+  }
+  finish();
+  parent.userData.headlamps={center:new T.Vector3(sport||adv?.077:0,adv?.932:sport?.88:.847,.71),head,day:head.emissiveIntensity};
 }
 
 function buildFarmTractor(parent,shape,spec,paint,roof,trim,head,tail){
@@ -1039,7 +1218,23 @@ function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,head,tail)
     carQuad(out,...lo.slice().reverse());
     carQuad(out,...hi);
   }
-  if(deck){
+  if(spec.rig){
+    // The load is on a separate articulated chassis. Only the fifth wheel,
+    // fuel tanks, beams and rear cross-member belong to the tractor.
+    const {hitch,height}=spec.rig;
+    block(panels,width,.14,.095,0,.591,rear+.0475);
+    for(const s of [-1,1]){
+      block(under,.105,.245,back-rear,s*.371,.855,(back+rear)/2);
+      block(panels,.55,.52,1.19,s*.791,.699,back-.687);
+      for(const dz of [.305,1.063])block(under,.57,.54,.066,s*.791,.699,back-dz);
+      for(const dz of d.tandem?[-.66,.66]:[0])
+        block(under,.64,.048,1.055,s*.932,1.041,-axle+dz);
+    }
+    block(under,.87,height-.96,.83,0,(height+.96)/2,hitch);
+    for(let i=0;i<4;i++)block(dark,1.77,.067,.037,0,1.13+i*.188,front+.001);
+    block(panels,1.05,.106,.068,0,1.79,front-.034);
+    buildSimpleCarShell(parent,{...shape,body:cabBody},spec,paint,trim,{panels,trim:under});
+  }else if(deck){
     const start=loadFront??back-.105;
     const r=wheelWell(spec,1).radius;
     const railTop=deck-.08,railHeight=d.box ? .18 : .23;
@@ -1166,6 +1361,85 @@ function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,head,tail)
   carFacets(parent,dark,trim).userData.hideInHoodView=true;
   carFacets(parent,lights,head).castShadow=false;
   carFacets(parent,stops,tail).castShadow=false;
+}
+
+// Local origin at the fifth wheel. Everything aft of it can yaw and pitch
+// independently, including rear lighting, reflectors, landing legs and tyres.
+function buildSemitrailer(root,rig,paint,trim,tail,tire){
+  const pivot=new T.Group(),chassis=new T.Group(),axles=[];
+  root.add(pivot);pivot.add(chassis);
+  pivot.position.set(0,rig.height,rig.hitch);
+  chassis.position.y=-rig.height;
+  const metal=new T.MeshStandardMaterial({color:0xc6cbd0,metalness:.62,roughness:.38});
+  const red=new T.MeshStandardMaterial({color:0xb6231e,roughness:.52});
+  const amber=new T.MeshStandardMaterial({color:0xffa523,roughness:.45});
+  const curtain=rig.kind==='curtain';
+  const cargo=curtain?paint:new T.MeshStandardMaterial({color:0x99452e,roughness:.61});
+  const {block,tube,finish}=vehicleParts(chassis);
+  const {front:f,length:l,width:w,roof:h}=rig,back=f-l,mid=f-l/2,deck=h-(curtain?2.82:2.591);
+  const boxL=curtain?l:12.192,boxW=curtain?w:2.438;
+  block(cargo,boxW-.074,h-deck-.08,boxL-.086,0,(deck+h)/2,mid);
+  for(const s of [-1,1]){
+    block(trim,.132,.229,l-.06,s*.466,deck-.124,mid);
+    block(metal,.107,.63,.13,s*.775,.887,-2.53);
+    block(trim,.265,.066,.238,s*.775,.571,-2.53);
+    for(const y of [deck,h-.046])block(metal,.065,.092,boxL,s*(boxW/2-.035),y,mid);
+    for(const z of [mid-boxL/2+.046,mid+boxL/2-.046])
+      block(metal,.093,h-deck,.092,s*(boxW/2-.048),(deck+h)/2,z);
+    for(const y of [.555,.814])block(metal,.078,.099,3.48,s*(w/2-.096),y,-4.51);
+    for(const z of [-3.068,-4.45,-5.91])block(trim,.11,.735,.084,s*(w/2-.161),.877,z);
+    const count=curtain?23:49;
+    for(let i=0;i<count;i++){
+      const x=s*(boxW/2-.025),z=mid+boxL*((i+.5)/count-.5);
+      if(curtain){
+        block(trim,.029,.276,.046,x,deck+.151,z);
+        block(metal,.048,.069,.094,x,deck+.148,z);
+        if(i%4===1)block(cargo,.033,h-deck-.44,.044,x,deck+(h-deck+.29)/2,z);
+      }else block(cargo,.047,h-deck-.196,.13,x,(deck+h)/2,z);
+    }
+    for(let i=0;i<9;i++)block(i%2?amber:red,.026,.056,.231,s*(w/2-.014),deck-.031,back+.33+i*(l-.66)/8);
+    // Barn doors, stainless locking rods and reflective rear markings.
+    const rear=mid-boxL/2;
+    block(curtain?metal:cargo,boxW/2-.057,h-deck-.091,.068,s*boxW*.247,(deck+h)/2,rear+.036);
+    for(const x of [.243,.876]){
+      tube(curtain?trim:metal,[s*x,deck+.082,rear],[s*x,h-.069,rear],.024);
+      block(trim,.172,.055,.076,s*(x-.057),deck+.526,rear);
+    }
+    block(trim,.86,.285,.127,s*.756,1.087,back+.065);
+    block(tail,.32,.118,.062,s*.984,1.096,back+.014);
+    block(amber,.22,.093,.061,s*.658,1.11,back+.014);
+    block(metal,.129,.641,.096,s*.713,.822,back+.166);
+    for(let j=0;j<3;j++)block(red,.174,.099,.052,s*(.242+j*.32),.503,back+.01);
+  }
+  block(metal,w-.17,.15,.096,0,.503,back+.067);
+  block(trim,w-.06,.13,.17,0,deck-.115,back+.095);
+  block(metal,.41,.151,.069,0,1.091,back+.015);
+  if(!curtain)for(const z of [back+.16,mid-.12,mid+.12,f-.16,mid-3.046,mid+3.046]){
+    block(trim,w,.122,.132,0,deck-.064,z);
+    for(const s of [-1,1])block(amber,.09,.08,.129,s*1.168,deck-.044,z);
+  }
+  finish();
+  const radius=.47825;
+  for(const distance of rig.axles){
+    const spin=new T.Group();
+    spin.position.set(0,radius,-distance);
+    pivot.add(spin);spin.position.y-=rig.height;
+    const p=vehicleParts(spin);
+    for(const s of [-1,1]){
+      for(const x of [.768,1.081])p.tube(tire,[s*(x-.134),0,0],[s*(x+.134),0,0],radius,radius,24);
+      p.tube(metal,[s*1.213,0,0],[s*1.222,0,0],.302,.302,24);
+      p.tube(trim,[s*1.222,0,0],[s*1.232,0,0],.216,.216,20);
+      p.tube(metal,[s*1.232,0,0],[s*1.242,0,0],.126,.11,10);
+      for(let i=0;i<10;i++){
+        const a=i*.2*Math.PI;
+        p.ball(trim,s*1.224,.251*Math.sin(a),.251*Math.cos(a),.008,.027,.027);
+      }
+    }
+    p.tube(trim,[-.71,0,0],[.71,0,0],.097);
+    p.finish();
+    axles.push(spin);
+  }
+  return {pivot,chassis,axles,radius,rig};
 }
 
 function contactShadow(){

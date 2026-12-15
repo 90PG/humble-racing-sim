@@ -8,9 +8,14 @@ function writePose(c,row,i){
   row[i+8]=c.yaw;
   row[i+9]=c.wheels[0].pivot.rotation.y;
   row[i+10]=c.tail.emissiveIntensity;
-  for(let j=0;j<4;j++){
-    row[i+11+j]=c.wheels[j].pivot.position.y;
-    row[i+15+j]=c.wheels[j].spin.rotation.x;
+  for(const [j,w] of c.wheels.entries()){
+    const channel=w.channel??j;
+    row[i+11+channel]=w.pivot.position.y;
+    row[i+15+channel]=w.spin.rotation.x;
+  }
+  if(c.semi){
+    c.semi.pivot.quaternion.toArray(row,i+21);
+    row[i+25]=c.semi.axles[0].rotation.x;
   }
   row[i+19]=Number(c.root.visible);
   row[i+20]=c.trackIndex;
@@ -36,8 +41,13 @@ export function installReplay(game,{format,onSeek,online}){
     if(f)root.quaternion.slerp(quat.fromArray(b,j+3),f);
     root.visible=!!(f<.5?a[i+19]:b[j+19]);
     c.tail.emissiveIntensity=mix(10);
-    for(let n=0;n<4;n++){
-      const w=c.wheels[n];
+    if(c.semi){
+      c.semi.pivot.quaternion.fromArray(a,i+21);
+      if(f)c.semi.pivot.quaternion.slerp(quat.fromArray(b,j+21),f);
+      for(const axle of c.semi.axles)axle.rotation.x=mix(25);
+    }
+    for(const [index,w] of c.wheels.entries()){
+      const n=w.channel??index;
       if(w.front)w.pivot.rotation.y=mix(9);
       w.pivot.position.y=mix(11+n);
       w.spin.rotation.x=mix(15+n);

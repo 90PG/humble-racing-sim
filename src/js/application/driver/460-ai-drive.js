@@ -76,17 +76,22 @@ function roamDrive(dt){
   const v=Math.max(0,game.car.speed),px=game.car.position.x,pz=game.car.position.z;
   const route=nav.route,cum=nav.cum,p0=nav.ptr||0;
   if(route!==roamCtl.rt){
+    nav.pilot=null;
     roamCtl.rt=route;roamCtl.uN=0;roamCtl.uprog=cum[p0];roamCtl.upT=0;
     roamCtl.uT=roamCtl.stuckT=roamCtl.revT=roamCtl.lowT=roamCtl.tries=0;
   }
   st.reverseRequest=false;
   const flow=game.traffic?.track===game.track?game.traffic:null;
-  const pilot=RallyRuntime.pilotPlan(nav,game.track,game.car,game.weather?.wet);
+  const dryGrip=typeof tireGrip==='function'?tireGrip(sp,'tarmac'):undefined;
+  const pilot=RallyRuntime.pilotPlan(nav,game.track,game.car,game.weather?.wet,dryGrip);
+  if(v<=8||roamCtl.revT>0||game.car.roamAutoReverse||pilot.steering?.id!==sp.id)pilot.steering=null;
   const cars=flow?.cars||[];
-  if(RallyRuntime.startTurn(pilot,nav,game.track,game.car,cars,st)){game.car.roamTurning=true;return}
+  if(RallyRuntime.startTurn(pilot,nav,game.track,game.car,cars,st)){
+    pilot.steering=null;game.car.roamTurning=true;return;
+  }
   RallyRuntime.avoidTraffic(nav,game.track,pilot,game.car,cars,dt);
   if(RallyRuntime.reverseForRoom(pilot,nav,game.track,game.car,cars,st,dt)){
-    game.car.roamTurning=true;
+    pilot.steering=null;game.car.roamTurning=true;
     return;
   }
   const {blocked,look:Ld,aim:tp}=pilot;
@@ -158,6 +163,7 @@ function roamDrive(dt){
   else if(Math.abs(alpha)>.65)vTarget=Math.min(vTarget,Math.max(3,7/Math.abs(alpha)));
   if(vTarget<.6||v>=1.8)pilot.launch=null;
   if(vTarget<.6){
+    pilot.steering=null;
     st.throttle=0;st.brake=v>1?.98:.65;st.steer=0;
     return;
   }
@@ -181,14 +187,39 @@ function roamDrive(dt){
   else{st.throttle=dv>0?.35:0;st.brake=0}
   const lock=steeringRange(sp,v,game.car.surface);
   let steer=delta/lock-game.car.yawRate*.012;
-  if(v>24){
-    // Track the velocity vector through fast sweepers. Damping excess yaw
-    // arrests a slide when a wheel unloads on an uneven stretch of road.
+  if(v>8){
+    // Use the pursuit chord for curvature and position error. Dampen the
+    // return with the heading relative to a centred road tangent. Full slip
+    // compensation on cars delays countersteering until after crossing.
     const slip=Math.atan2(game.car.lateral||0,v);
-    const rate=2*v*Math.sin(alpha-slip)/Ld;
-    const limit=12*pilot.traction/v;
-    const correction=.2*(clamp(rate,-limit,limit)-game.car.yawRate)+.6*(slip-clamp(slip,-.035,.035));
-    steer+=clamp((v-24)/16,0,1)*correction/lock;
+    const horizon=Math.max(.45,Ld/v);
+    const err=pilot.crossTrack||0;
+    const state=pilot.steering??={id:sp.id,bias:0,accel:0};
+    const step=Math.min(.05,dt);
+    const lineAngle=wrapA(pilot.heading-game.car.yaw);
+    const returning=!pilot.pass&&!pilot.creep&&Math.abs(lineAngle)<.32;
+    const rate=returning?v*Math.sin(lineAngle):0;
+    const damping=(sp.bike?.54:1.32)+.9*(1-pilot.traction);
+    const aim=(2*v*Math.sin(alpha-(sp.bike?1:.22)*slip)+damping*rate)/horizon;
+    const grip=(sp.rig?4.6:sp.bike?7.5:10)*pilot.traction;
+    // Only trim persistent small errors under grip. Release on a lane
+    // change, in the air or at saturation to avoid overshooting on landing.
+    const active=returning&&Math.abs(err)<1.1&&Math.abs(rate)<1&&Math.abs(aim)<grip&&
+      !game.car.rb?.travel?.every(y=>y<=0);
+    state.bias=active?clamp(state.bias+err*step,-1.6,1.6):state.bias*Math.exp(-4*step);
+    const requested=clamp(aim+.34*state.bias,-grip,grip);
+    const slew=step*(sp.bike?25:120);
+    state.accel+=clamp(requested-state.accel,-slew,slew);
+    const yawError=state.accel/v-game.car.yawRate;
+    if(sp.bike&&st.brake>0){
+      const corner=Math.max(Math.abs(state.accel),Math.abs(game.car.loadAy||0));
+      const share=clamp(corner/(9.81*pilot.traction),0,1);
+      st.brake=Math.min(st.brake,(7.5-4.5*share)*pilot.traction*sp.mass/sp.brakeForce);
+    }
+    const ack=Math.atan(sp.wheelbase*state.accel/(v*v));
+    const correction=sp.bike?0:.2*yawError+.6*(slip-clamp(slip,-.05,.05));
+    const blend=clamp((v-8)/9,0,1);
+    steer+=blend*((ack+correction)/lock-steer);
   }
   st.steer=clamp(steer,-1,1);
   if(game.car.offroad){roamCtl.offT+=dt;if(roamCtl.offT>8){roamCtl.offT=0;if(soak)soak('offroad')}}

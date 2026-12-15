@@ -1,7 +1,8 @@
 // Fixed-size chunks keep memory bounded and avoid allocating a frame object per sample.
 // Each vehicle stores its position, unit quaternion, speed, heading, steering, lamp,
 // wheel heights, wheel angles and visibility. Playback never advances a rigid body.
-export const POSE_SIZE=21;
+// Optional trailer quaternion and accumulated bogie angle occupy 21..25.
+export const POSE_SIZE=26;
 const CHUNK=256;
 const floatSize=Float32Array.BYTES_PER_ELEMENT;
 export class ReplayTape {

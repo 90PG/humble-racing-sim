@@ -1,4 +1,5 @@
 'use strict';
+import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
 
 // 车身：[纵向位置, 半宽, 高度]。座舱：[前高度, 前半宽, 后端, 前端, 后半宽, 后高度]。
@@ -265,6 +266,13 @@ const CAR_SHAPES={
     roofline:[[1.20,.976],[.24,1.555],[-1.37,1.525],[-2.066,1.052]],
     glassRoof:[0,2]
   },
+  sv650:motorcycleShape('sv650'),
+  gsxr750:motorcycleShape('gsxr750'),
+  vstrom650:motorcycleShape('vstrom650'),
+  fv2653:commercialShape('fv2653',{belt:1.98,screen:105,roofFront:420,roofEnd:2040,cab:2160,
+    glassTop:2.91,deck:1.19,sill:.38,rim:0xb9c1c7}),
+  fp1640:commercialShape('fp1640',{belt:1.9,screen:105,roofFront:405,roofEnd:2040,cab:2160,
+    glassTop:2.83,deck:1.16,sill:.38,rim:0xbac4cb}),
   campervan:commercialShape('campervan',{belt:1.31,screen:610,roofFront:1350,roofEnd:5520,cab:5690,
     glassTop:2.08,sill:.29,rim:0xc5cacc}),
   // MY25 Rosa p.4 upper elevation. The roof sweeps back past the screen.

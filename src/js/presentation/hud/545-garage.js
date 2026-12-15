@@ -3,6 +3,7 @@ function applyPack(type,id){
   const pk=UPGRADE_PACKS.find(p=>p.id===id);
   if(!pk||pk.u.b>=2&&!canFitLargeBrakes(type))return null;
   Object.assign(settings.upgrades[type],defaultUpgrades(),pk.u);
+  if(CAR_SPECS[type].bike)settings.upgrades[type].l=0;
   upgradeChanged(type);
   return pk;
 }

@@ -39,7 +39,7 @@ test('all tyre packages and half-inch rims are physically bounded and reversible
           assert.ok(w.width+2*w.halfTrack<=Math.max(width,base.width+2*base.halfTrack)+1e-8,label);
           if(w.aspect!=null)close(w.radius,w.inches*.0127+w.mm*w.aspect/1e5,label);
           assert.ok(Math.abs(w.radius/base.radius-1)<=.02,label);
-          close(w.rolling/SPEC_BASE[id].wheelR,w.radius/base.radius,label);
+          close(w.rolling/(sp.bike?base.radius:SPEC_BASE[id].wheelR),w.radius/base.radius,label);
           assert.ok(w.inertia>0&&Number.isFinite(w.inertia));
           if(w.inches>base.inches)assert.ok(w.radius-w.rimRadius<base.radius-base.rimRadius,label);
         }

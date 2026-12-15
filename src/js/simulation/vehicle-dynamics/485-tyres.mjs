@@ -64,6 +64,7 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
   // 后轮比前轮宽的后驱车（如 275/325）起步牵引按真实胎宽差得收益——通用公式，从 310 的 tyreW 推导，
   // 不设每车常数（旧 rearGrip 每车手填 1.04–1.22 已删）
   function tyreDriveFac(id){
+    if(CAR_SPECS[id]?.bike)return 1;
     const w=CAR_SPECS[id]?.tyreW;
     if(!w||!(w[0]>0)||w[1]===w[0])return 1;
     return Math.pow(w[1]/w[0],.8);
@@ -167,7 +168,7 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
   }
 
   function tireGripBase(spec,surface){
-    return SURFACE_PARAMS[surface].mu*tyreGripFac(spec,surface)*Math.pow(REF_MASS/spec.mass,.14);
+    return SURFACE_PARAMS[surface].mu*tyreGripFac(spec,surface)*(spec.bike?1:Math.pow(REF_MASS/spec.mass,.14));
   }
   function tireGrip(spec,surface){
     return tireGripBase(spec,surface)*Math.sqrt(tyreWidthFac(spec.id,'F').grip*tyreWidthFac(spec.id,'R').grip);
@@ -208,6 +209,7 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
     vehicle.wheelOmega=[0,0,0,0];
     // 6-DOF 刚体状态清掉（490 的 ensureRb 按复位后的位置/航向/静态沉陷量重建，出生即在静平衡）
     vehicle.rb=null;
+    vehicle.trailer=null;
     vehicle.motionAcc=0;
     vehicle.escAct=vehicle.escCut=vehicle.tcCut=vehicle.absAct=0;
     // 轮胎慢状态（温度/磨耗）：发车与复位=新的一套胎（磨耗清零、温度回到环境温度）

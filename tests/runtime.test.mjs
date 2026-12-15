@@ -70,7 +70,7 @@ test('replay handles wraparound, chunk boundaries, resets and repeated seeks',()
   assert.ok(Math.abs(pose[0]-511.5)<.001);
   read(28);
   assert.deepEqual(read(25.575),pose);
-  assert.ok(tape.bytes<100000);
+  assert.ok(tape.bytes<112000);
 });
 
 test('simulation environment follows stage and tuning changes without UI or player state',()=>{

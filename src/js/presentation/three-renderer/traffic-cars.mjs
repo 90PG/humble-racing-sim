@@ -1,8 +1,11 @@
+import {trackTrailer} from '../../simulation/vehicle-dynamics/articulation.mjs';
+
 // Bake local transforms once per model. Never copy player steering, upgrades to
 // paint or live material intensities into the civilian fleet.
 function bakeModel(T,model,shape){
   const parts=new Map(),white=new T.Color(0xffffff);
   const cargo=model.shell.livestock;
+  let trailer=false;
   function collect(node,parent,geometry=node.geometry,batchKey){
     if(cargo&&cargo.loads[node.name]===node&&!batchKey)return;
     const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
@@ -16,7 +19,7 @@ function bakeModel(T,model,shape){
       const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         m.roughness<.25?'glass':'trim';
-      const name=batchKey??key;
+      const name=batchKey??(trailer?'semi-'+key:key);
       if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[]});
       const part=parts.get(name),start=part.positions.length/3;
       const color=m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
@@ -41,7 +44,8 @@ function bakeModel(T,model,shape){
   if(cargo)for(const [kind,mesh] of Object.entries(cargo.loads))
     collect(mesh,new T.Matrix4(),mesh.geometry,kind);
   // Capture the stock pose even if the player is cornering or in mid-jump.
-  for(const {pivot,rubber,alloy,innerTyre,innerRim,brake,stock,z} of model.wheels){
+  // One baked pair per axle type. The second drive axle reuses the first.
+  for(const {pivot,rubber,alloy,innerTyre,innerRim,brake,stock,z,fork} of model.wheels.slice(0,4)){
     const offset=new T.Matrix4().makeTranslation(pivot.position.x,stock.radius,z);
     const wheels=z>0?'frontWheels':'rearWheels';
     collect(rubber,offset,stock.tyre,wheels);
@@ -50,7 +54,13 @@ function bakeModel(T,model,shape){
       collect(innerTyre,offset,stock.tyre,wheels);
       collect(innerRim,offset,stock.rim,wheels);
     }
+    if(fork)collect(fork,offset);
     collect(brake,offset,stock.brake);
+  }
+  if(model.trailer){
+    trailer=true;
+    collect(model.trailer.chassis,new T.Matrix4());
+    for(const mesh of model.trailer.axles[0].children)collect(mesh,new T.Matrix4(),mesh.geometry,'bogie');
   }
   const result={};
   for(const [key,p] of parts){
@@ -85,7 +95,8 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       tail:new T.MeshBasicMaterial({color:0xff2412,toneMapped:false})};
     const group={};
     for(const [key,geo] of Object.entries(parts)){
-      const m=group[key]=batch(type+' '+key,geo,materials[key]??standard(.76,.12));
+      const count=key==='bogie'?model.trailer.axles.length:key==='rearWheels'&&model.wheels.length===6?2:1;
+      const m=group[key]=batch(type+' '+key,geo,materials[key.replace('semi-','')]??standard(.76,.12),capacity*count);
       m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
     }
     // Open tractors have no glass batch.
@@ -96,18 +107,21 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     parts.tail.computeBoundingBox();
     group.rear=parts.tail.boundingBox.getCenter(new T.Vector3());
     group.rear.x=parts.tail.boundingBox.max.x;
+    const firstRear=model.wheels.find(w=>!w.front);
     group.frontHalf=Math.abs(model.wheels[0].pivot.position.x);
-    group.rearHalf=Math.abs(model.wheels[2].pivot.position.x);
+    group.rearHalf=Math.abs(firstRear.pivot.position.x);
     group.axle=model.wheels[0].z;
-    group.axles=[model.wheels[0],model.wheels[2]].map(({stock,z})=>({
-      mesh:z>0?group.frontWheels:group.rearWheels,radius:stock.radius,z,
-      toOrigin:new T.Matrix4().makeTranslation(0,-stock.radius,-z)
+    group.bike=shape.bike;
+    group.axles=model.wheels.filter(w=>w.side===1).map(({stock,z,front})=>({
+      mesh:front?group.frontWheels:group.rearWheels,radius:stock.radius,z,
+      toOrigin:new T.Matrix4().makeTranslation(0,-stock.radius,front?-z:-firstRear.z)
     }));
+    group.semi=model.trailer;
     fleet.set(type,group);
     return group;
   }
   const floor=batch('contact',new T.PlaneGeometry(2.4,4.65).rotateX(-Math.PI/2).translate(0,.035,0),
-    new T.MeshBasicMaterial({map:shadow,transparent:true,opacity:.5,depthWrite:false}));
+    new T.MeshBasicMaterial({map:shadow,transparent:true,opacity:.5,depthWrite:false}),capacity*2);
   const light=(name,w,h,color,count)=>batch(name,new T.BoxGeometry(w,h,.065),
     new T.MeshBasicMaterial({color,toneMapped:false}),count);
   const blink=light('indicators',.085,.11,0xffa012,capacity*2);
@@ -117,7 +131,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     matrix.multiplyMatrices(dummy.matrix,offset);
     mesh.setMatrixAt(mesh.count++,matrix);
   }
-  function pose(c,player,{frontHalf,rearHalf,axle}){
+  function pose(c,player,{frontHalf,rearHalf,axle,bike}){
     if(c.body){
       const {rb,spec}=c.body;
       dummy.quaternion.fromArray(rb.q);
@@ -127,7 +141,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       return;
     }
     const distance=(c.x-player.x)**2+(c.z-player.z)**2;
-    let y=c.y,pitch=c.pitch,roll=0;
+    let y=c.y,pitch=c.pitch??0,roll=0;
     // Near the player use the same road triangles as the player wheels.
     if(distance<110**2){
       // Reuse the local pavement plane for sub-wheelbase motion. A stopped
@@ -137,13 +151,13 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       if((c.x-plane.x)**2+(c.z-plane.z)**2>stride*stride||plane.edge!==c.edge){
         const sample=(side,along)=>ground(c.x+side*c.fz+along*c.fx,c.z-side*c.fx+along*c.fz,
           c.edge.from,c.y);
-        const fl=sample(-frontHalf,axle),fr=sample(frontHalf,axle);
-        const rl=sample(-rearHalf,-axle),rr=sample(rearHalf,-axle);
+        const fl=sample(-frontHalf,axle),fr=bike?fl:sample(frontHalf,axle);
+        const rl=sample(-rearHalf,-axle),rr=bike?rl:sample(rearHalf,-axle);
         plane.x=c.x;plane.z=c.z;plane.edge=c.edge;
         plane.valid=Math.max(Math.abs(fl-c.y),Math.abs(fr-c.y),Math.abs(rl-c.y),Math.abs(rr-c.y))<1.2;
         if(plane.valid){
           plane.y=(fl+fr+rl+rr)*.25;
-          const dy=(fl+fr-rl-rr)/(4*axle),bank=((fr-fl)/frontHalf+(rr-rl)/rearHalf)*.25;
+          const dy=(fl+fr-rl-rr)/(4*axle),bank=bike?0:((fr-fl)/frontHalf+(rr-rl)/rearHalf)*.25;
           plane.pitch=Math.atan(-dy);plane.roll=Math.atan(bank);
           plane.dx=c.fx*dy+c.fz*bank;plane.dz=c.fz*dy-c.fx*bank;
         }
@@ -156,8 +170,42 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     // Float32 world coordinates in NZ can lose more than the 7 mm lamp
     // clearance. Keep the large translation in the CPU model-view matrix.
     dummy.position.set(c.x-player.x,y+.016,c.z-player.z);
-    dummy.rotation.set(pitch,c.yaw,roll,'YXZ');
+    dummy.rotation.set(pitch,c.yaw,roll+(c.bank||0),'YXZ');
     dummy.updateMatrix();
+  }
+  function drawTrailer(group,c,player,lamps,blinkOn){
+    const {rig,radius}=group.semi;
+    const t=c.trailer??trackTrailer(null,rig,c.x,c.z,c.yaw);
+    dummy.translateY(rig.height);
+    dummy.translateZ(rig.hitch);
+    let pitch=c.pitch??0;
+    if((c.x-player.x)**2+(c.z-player.z)**2<125**2){
+      const gx=t.px-t.fx*rig.bogie,gz=t.pz-t.fz*rig.bogie;
+      const plane=c.roadPlane??={};
+      if(!(Math.hypot(gx-plane.gx,gz-plane.gz)<.36)){
+        plane.ground=ground(gx,gz,c.edge.from,c.y);
+        plane.gx=gx;plane.gz=gz;
+      }
+      pitch=Math.asin(Math.max(-.42,Math.min(.42,(plane.ground+rig.height-dummy.position.y)/rig.bogie)));
+    }
+    dummy.rotation.set(pitch,t.yaw,0,'YXZ');
+    dummy.updateMatrix();
+    const body=group['semi-paint'],tail=group['semi-tail'],trim=group['semi-trim'];
+    if(body){
+      body.setColorAt(body.count,paint.set(colors[c.style]));
+      body.setMatrixAt(body.count++,dummy.matrix);
+    }
+    tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
+    tail.setMatrixAt(tail.count++,dummy.matrix);
+    trim.setMatrixAt(trim.count++,dummy.matrix);
+    const wheels=group.bogie;
+    for(const z of rig.axles){
+      offset.makeRotationX(t.travel/radius).setPosition(0,radius-rig.height,-z);
+      wheels.setMatrixAt(wheels.count++,matrix.multiplyMatrices(dummy.matrix,offset));
+    }
+    offset.makeScale(rig.width/1.98,1,rig.length/4.4).setPosition(0,-rig.height,rig.front-rig.length/2);
+    floor.setMatrixAt(floor.count++,matrix.multiplyMatrices(dummy.matrix,offset));
+    if(blinkOn)lens(blink,c.indicator*.65,1.105-rig.height,rig.front-rig.length-.054);
   }
   function render(cars,player,time,lamps){
     for(const m of meshes)m.count=0;
@@ -176,15 +224,17 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       }
       // Rotate each pair around its stock axle. Route distance progresses even off camera.
       for(const {mesh,radius,z,toOrigin} of group.axles){
-        offset.makeRotationX(c.at/radius).setPosition(0,radius,z).multiply(toOrigin);
+        offset.makeRotationX((c.at||0)/radius).setPosition(0,radius,z).multiply(toOrigin);
         mesh.setMatrixAt(mesh.count++,matrix.multiplyMatrices(dummy.matrix,offset));
       }
       offset.makeScale(c.halfWidth/.93,1,c.halfLength/2.2);
       if(!c.body)floor.setMatrixAt(floor.count++,matrix.multiplyMatrices(dummy.matrix,offset));
-      if(c.indicator&&(time+c.id*.1)%.74<.37){
-        lens(blink,c.indicator*(rear.x-.04),rear.y,rear.z-.018);
+      const blinkOn=c.indicator&&(time+c.id*.1)%.74<.37;
+      if(blinkOn){
+        if(!group.semi)lens(blink,c.indicator*(rear.x-.04),rear.y,rear.z-.018);
         lens(blink,c.indicator*front.x,front.y+.018,front.z+.018);
       }
+      if(group.semi)drawTrailer(group,c,player,lamps,blinkOn);
     }
     for(const m of meshes){
       m.visible=m.count>0;
@@ -221,6 +271,10 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
   function intersects(c){
     bounds.center.set(c.x,c.y+.8,c.z);
     bounds.radius=Math.hypot(c.halfLength,c.halfWidth,1.2);
+    if(frustum.intersectsSphere(bounds))return true;
+    if(!c.trailer)return false;
+    bounds.center.set(c.trailer.x,c.y+2,c.trailer.z);
+    bounds.radius=Math.hypot(c.trailer.halfLength,c.trailer.halfWidth,2.2);
     return frustum.intersectsSphere(bounds);
   }
   function visibility(camera){

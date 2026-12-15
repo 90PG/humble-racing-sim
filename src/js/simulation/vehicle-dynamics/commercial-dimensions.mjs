@@ -3,6 +3,16 @@
 // underrun: section height, depth and ground clearance of the rear guard.
 // See reference/车辆设计规范.md for body options, source links and tyre data.
 export const commercialDimensions={
+  fv2653:{
+    model:'Shogun FV2653J Hi Top 6×4',chassis:'FV84VJR9FBB',length:6740,width:2490,height:3605,
+    front:1370,base:3910,rear:1460,tracks:[2075,1865],tyre:'275/70R22.5',dual:true,
+    rearWidth:2485,tandem:1320,kerb:7765
+  },
+  fp1640:{
+    model:'Shogun FP1640G 4×2',chassis:'FP84HGR2FBA',length:6115,width:2490,height:3155,
+    front:1370,base:3800,rear:945,tracks:[2075,1865],tyre:'275/70R22.5',dual:true,
+    rearWidth:2475,kerb:6175
+  },
   campervan:{
     model:'HHT5040XLJ',chassis:'JX6580TA-M5',length:5780,width:2000,height:2800,
     front:933,base:3750,rear:1097,tracks:[1740,1704],tyre:'215/75R16LT',dual:false
@@ -41,6 +51,7 @@ export const commercialDimensions={
 // 9.00R20 uses the highway envelope in the Triangle TR929 tyre table.
 // Keep the imperial marking rather than invent an aspect ratio.
 const sections={
+  '275/70R22.5':[275,70,22.5],
   '215/75R16LT':[215,75,16],
   '205/85R16':[205,85,16],
   '195/85R16':[195,85,16],

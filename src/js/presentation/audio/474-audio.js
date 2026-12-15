@@ -10,7 +10,24 @@
 //   轻微伸缩。放炮/回火直接打进管路，带着排气的共振与颜色；涡轮啸叫/气流/泄压、变速箱
 //   啸叫、断油限幅抖动也挂在同一条链上，与声源无关。
 const F458_BANKS=[[[0,180,360,540],1,0],[[90,270,450,630],.96,0]];
+// The two 90° V-twins fire 270° / 450° apart. The 750 uses an even-fire four.
+function bikeSound(sport,pipe){
+  return {labLevel:.12,bus:.48,drive:3.2,jitter:.76,
+    banks:[[sport?[0,180,360,540]:[0,270],1,0]],body:sport?295:176,bodyGain:[3.8,1.6],
+    resonance:sport?490:282,resonanceGain:1.8,mechanical:.043,muffleScale:.42,
+    exhaust:{bank:sport?.56:.68,collector:.39,refl:.43,damp:.48,muffler:[.20,.13,.068],tailpipes:[pipe]},
+    gas:1.22,inertia:sport?.13:.19,limiterBand:230};
+}
+function shogunSound(bank){
+  return {diesel:true,labLevel:.17,bus:.45,drive:2.7,jitter:1.4,banks:[[[0,120,240,360,480,600],1,0]],
+    body:72,bodyGain:[3.2,.9],resonance:105,resonanceGain:3.1,mechanical:.09,muffleScale:.71,
+    exhaust:{bank,collector:1.1,refl:.36,damp:.6,muffler:[.31,.21,.13],tailpipes:[3.7],pipeMix:.7},
+    turbo:{spool:[700,1320],time:.36,pitch:[250,880],gain:.02,airGain:.04,release:.011},
+    gas:1.19,inertia:.66,limiterBand:75};
+}
 const ENGINE_SOUND={
+  fv2653:shogunSound(1.76),fp1640:shogunSound(1.64),
+  sv650:bikeSound(false,.72),gsxr750:bikeSound(true,.49),vstrom650:bikeSound(false,.90),
   c6z06:{
     bus:.56,drive:3.7,
     jitter:1.0, // 循环间燃烧抖动指数（旧 pulse.j 口径，下同）

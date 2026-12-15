@@ -24,7 +24,7 @@ function point(nav,at,i,out){
 function profile(nav,track){
   const {points,cum,route}=nav,n=points.length,a={},b={};
   const speed=new Float32Array(n),curve=new Float32Array(n),grade=new Float32Array(n);
-  const hairpins=[];
+  const crest=new Float32Array(n),hairpins=[];
   for(let i=0;i<n;i++){
     const s=track.samples[route[i]],r=track.roads[s.road],p=points[i];
     const w=s.w||r.w||6;
@@ -40,7 +40,23 @@ function profile(nav,track){
     const taper=prev&&next&&Math.abs((next.w||w)-(prev.w||w))>.6&&
       Math.abs(Math.hypot(prev.p.x-points[i-1].x,prev.p.z-points[i-1].z)-
                Math.hypot(next.p.x-points[i+1].x,next.p.z-points[i+1].z))>.3;
-    const span=Math.min(taper?6:open?40:14,cum[i],cum[n-1]-cum[i]);
+    // Inspect vertical curvature independently of the steering chord.
+    // A 40 m chord hides a short hump. Ignore survey chatter on the short
+    // windows, but retain sustained changes of grade on longer windows.
+    const available=Math.min(cum[i],cum[n-1]-cum[i]);
+    for(const run of [6,12,24,40]){
+      if(available<run)break;
+      if(run>6){point(nav,cum[i]-run,i,a);point(nav,cum[i]+run,i,b)}
+      const rise=2*p.y-a.y-b.y;
+      const noise=run<=12?.34:.26;
+      // After a clear change of grade the entire rise unloads the tyres.
+      // Taper the noise allowance away instead of masking a steep summit.
+      const signal=clamp((rise-noise)/noise,0,1);
+      const curvature=signal*rise/(run*run);
+      crest[i]=Math.max(crest[i],curvature);
+    }
+    if(available>=12){point(nav,cum[i]-6,i,a);point(nav,cum[i]+6,i,b)}
+    const span=Math.min(taper?6:open?40:14,available);
     let radius=6;
     const kink=Math.hypot(2*p.x-a.x-b.x,2*p.z-a.z-b.z);
     if(span>6&&Math.abs(2*p.y-a.y-b.y)<.55&&kink<.82&&!r.roundabout){
@@ -57,9 +73,8 @@ function profile(nav,track){
     const run=Math.hypot(b.x-a.x,b.z-a.z);
     grade[i]=run>1?clamp((b.y-a.y)/run,-.23,.23):0;
     const slope=Math.abs(grade[i]);
-    const crest=Math.max(0,(p.y-a.y)-(b.y-p.y))/(radius*radius);
     if(slope>.085)speed[i]=Math.min(speed[i],Math.sqrt(48/slope));
-    if(crest>.0008&&cum[i]>6&&cum[n-1]-cum[i]>6)speed[i]=Math.min(speed[i],Math.sqrt(6.5/crest));
+    if(crest[i]>0)speed[i]=Math.min(speed[i],Math.sqrt(4.5/crest[i]));
     const ux=p.x-a.x,uz=p.z-a.z,vx=b.x-p.x,vz=b.z-p.z;
     const d=Math.hypot(ux,uz)*Math.hypot(vx,vz);
     if(d>.04){
@@ -77,7 +92,7 @@ function profile(nav,track){
       }
     }
   }
-  return {speed,curve,grade,aim:{},at:0,hairpins};
+  return {speed,curve,grade,crest,aim:{},at:0,hairpins};
 }
 
 function grip(car,wet){
@@ -90,13 +105,17 @@ function grip(car,wet){
 
 // Propagate the usable speed of every upcoming corner back to the current
 // station. The horizon grows with stopping distance, including on wet descents.
-export function pilotPlan(nav,track,car,wet){
+export function pilotPlan(nav,track,car,wet,dryGrip=1.2){
   const plan=nav.pilot??=profile(nav,track);
   const {spec,position}=car,v=Math.max(0,car.speed);
   const {cum,ptr}=nav,at=plan.at=routeStation(nav,position),end=cum.at(-1);
+  const ref=plan.ref??={};
+  point(nav,at,ptr,ref);
+  plan.crossTrack=(ref.x-position.x)*ref.fz-(ref.z-position.z)*ref.fx;
   plan.crossing=plan.hairpins.find(h=>h.at-at<=Math.max(10,v*2.25)&&at-h.at<18);
   const traction=plan.traction=grip(car,wet);
-  const brake=Math.min(6.35*traction,(spec.brakeForce/spec.mass||10)*.62);
+  const brake=Math.min((spec.bike?5.65:6.35)*traction,(spec.brakeForce/spec.mass||10)*.62);
+  const cornerLimit=spec.rig?4.35:spec.bike?5.05:Math.min(7.35,5.65*dryGrip);
   const local=plan.grade[ptr]||0;
   const decel=plan.brake=Math.max(1.1,brake+9.81*Math.min(0,local));
   const look=Math.max(85,v*v/(2*decel)+v*1.1+32);
@@ -106,8 +125,10 @@ export function pilotPlan(nav,track,car,wet){
     if(d>look)break;
     if(d< -4&&i<ptr)continue;
     const k=plan.curve[i];
-    const lateral=(k>.055?4.05:k>.023?5.15:k>.006?6.7:7.35)*traction;
-    const cap=Math.min(plan.speed[i]**2,lateral/Math.max(.0001,k));
+    const lateral=Math.min(k>.055?4.05:k>.023?5.15:k>.006?6.7:7.35,cornerLimit)*traction;
+    // Remaining normal force on a convex road is m(g - v² / R).
+    // Spend only that share of tyre grip on a simultaneous bend.
+    const cap=Math.min(plan.speed[i]**2,lateral/Math.max(.0001,k+lateral*plan.crest[i]/9.81));
     const reserve=Math.max(0,d-3-v*.37);
     const b=Math.max(1.1,Math.min(decel,brake+9.81*plan.grade[i]));
     target=Math.min(target,cap+2*b*reserve);
@@ -124,7 +145,12 @@ export function pilotPlan(nav,track,car,wet){
   // A long pursuit chord cuts across the uphill kerb of a tight corner.
   const bend=Math.max(plan.curve[ptr],plan.curve[ptr+1]||0,plan.curve[ptr+2]||0);
   const hill=clamp((local-.08)/.09,0,1)*clamp((bend-.035)/.045,0,1);
-  const ld=clamp(4.1+v*.54,5.3,52)*(1-.36*hill);
+  // Preview the distance covered while the rider transfers bank.
+  const ld=clamp(4.1+v*(spec.bike?.88:.54),5.3,52)*(1-.36*hill);
+  const span=clamp(ld*.45,3,17);
+  const behind=plan.behind??={},ahead=plan.ahead??={};
+  point(nav,at-span,ptr,behind);point(nav,at+span,ptr,ahead);
+  plan.heading=Math.atan2(ahead.x-behind.x,ahead.z-behind.z);
   plan.aimAt=Math.min(at+ld,end);
   plan.index=point(nav,plan.aimAt,ptr,plan.aim);
   plan.look=Math.max(3,Math.hypot(plan.aim.x-position.x,plan.aim.z-position.z));
@@ -255,7 +281,7 @@ export function avoidTraffic(nav,track,plan,car,cars,dt=0){
     if(dist<14**2&&Math.abs(c.y-p.y)<1.9){
       const along=dx*ux+dz*uz,side=Math.abs(dx*uz-dz*ux);
       const dot=ux*c.fx+uz*c.fz,cross=Math.abs(ux*c.fz-uz*c.fx);
-      const lead=Math.max(0,c.speed*dot),body=c.halfLength||2.25;
+      const lead=Math.max(0,c.speed*dot),body=dot>0&&c.rearLength||c.halfLength||2.25;
       if(along>0&&side<width+Math.abs(dot)*otherWidth+cross*body+.1){
         const free=along-length-Math.abs(dot)*body-otherWidth*cross-.65;
         const safe=Math.sqrt(lead*lead+2*plan.brake*Math.max(0,free-.15*v));
@@ -274,7 +300,7 @@ export function avoidTraffic(nav,track,plan,car,cars,dt=0){
     const err=project(nav,at,c.x,c.y,c.z,from,range,hit);
     if(!Number.isFinite(err))continue;
     const {d,side,fx,fz}=hit,dot=fx*c.fx+fz*c.fz,cross=Math.abs(fx*c.fz-fz*c.fx);
-    const body=c.halfLength||2.25;
+    const body=dot>0&&c.rearLength||c.halfLength||2.25;
     const lateral=width+otherWidth*Math.abs(dot)+body*cross+.28;
     if(plan.pass&&plan.passing.targets.includes(c)&&dot>.85){
       if(d>0&&d<13&&Math.abs((c.z-p.z)*fx-(c.x-p.x)*fz)<width+otherWidth+.2){

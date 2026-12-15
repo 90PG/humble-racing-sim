@@ -104,10 +104,21 @@ export function createCollisions(context, { bodyContactPoints }){
   function resolveVehicleContacts(car,fx,fz){
     const rb=car.rb;
     if(!rb)return;
-    const key=Math.floor(car.position.x/COLLISION_CELL)*65536+Math.floor(car.position.z/COLLISION_CELL);
+    resolvePart(car,fx,fz,car.position,car.spec.tw*.5+.15,car.spec.bodyLength*.5);
+    if(car.trailer){
+      // The obstacle index has a three-metre margin. Split the long body
+      // into short adjoining sections so neither end can miss a grid cell.
+      const t=car.trailer,len=t.halfLength/3;
+      for(const d of [-2*len,0,2*len]){
+        resolvePart(car,t.fx,t.fz,{x:t.x+d*t.fx,z:t.z+d*t.fz},t.halfWidth,len);
+      }
+    }
+  }
+  function resolvePart(car,fx,fz,center,halfW,halfL){
+    const rb=car.rb;
+    const key=Math.floor(center.x/COLLISION_CELL)*65536+Math.floor(center.z/COLLISION_CELL);
     const nearby=context.track.obstacleGrid?.get(key);
     if(!nearby)return;
-    const halfW=car.spec.tw*.5+.15,halfL=car.spec.bodyLength*.5;
     const q=rb.q,m=car.spec.mass,I=rb.I;
     const fwd=[fx,0,fz],rgt=[fz,0,-fx];
     // 有效质量因子（3D 张量版）：dir 为本体系单位向量，((I⁻¹(rc×dir))×rc)·dir 是接触点绕 dir 方向的转动柔顺项
@@ -116,8 +127,11 @@ export function createCollisions(context, { bodyContactPoints }){
       return v3Dot(t,dir);
     };
     for(const o of nearby){
-      if(o.face){tunnelFaceContact(car,o,tunnelBody(car.spec));continue}
-      const dx=o.x-car.position.x,dz=o.z-car.position.z;
+      if(o.face){
+        if(center===car.position)tunnelFaceContact(car,o,tunnelBody(car.spec));
+        continue;
+      }
+      const dx=o.x-center.x,dz=o.z-center.z;
       // 带高度范围的障碍物（桥面护栏 / 桥墩）：车身所在高度与它不重叠就不碰——桥下的车不被桥上的栏杆挡住，桥上的车不撞桥墩
       if(o.y0!=null&&(car.position.y+.9<o.y0||car.position.y-.8>o.y1))continue;
       // 桥墩的墙顶按桩位处的桥面高度算：纵坡上车在桩前 3 m 就已经比它低不到 0.8 m，会被自己桥的桥墩迎面拦停
@@ -149,7 +163,7 @@ export function createCollisions(context, { bodyContactPoints }){
       const px=(nx*fz+nz*fx)*(depth+.005),pz=(nz*fz-nx*fx)*(depth+.005);
       car.position.x+=px;car.position.z+=pz;rb.p[0]+=px;rb.p[2]+=pz;
       // 接触点速度取世界系 v+ω×r。碰撞冲量 J 的单位是 N·s，Δv=J/m，Δω=I⁻¹(r×J)。
-      const rc=[rgt[0]*cx+fwd[0]*cz,0,rgt[2]*cx+fwd[2]*cz],rcb=qRotInv(q,rc);
+      const rc=[rgt[0]*cx+fwd[0]*cz+(center.x-car.position.x),0,rgt[2]*cx+fwd[2]*cz+(center.z-car.position.z)],rcb=qRotInv(q,rc);
       let wW=qRot(q,rb.w);
       const vc=v3Add(rb.v,v3Cross(wW,rc));
       const nw=[rgt[0]*nx+fwd[0]*nz,0,rgt[2]*nx+fwd[2]*nz],nb=qRotInv(q,nw);

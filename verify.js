@@ -371,7 +371,10 @@ function latGTest(sp, kmh) {
   for (let i = 0; i < 240 * 240 && v.speed < vT * .98; i++) step(v, full, wheels, dt, RAW_ASSIST);
   let steer = 0, peak = 0, rollDeg05 = 0;
   for (let i = 0; i < 240 * 16; i++) {
-    steer = Math.min(1, steer + dt / 8);
+    // A motorcycle reaches full lean with only a few degrees of lock at
+    // 120 km/h. Ramp requested lateral g so 0.5 g is a balanced turn.
+    steer = sp.bike ? Math.atan(i * dt * .35 * 9.81 * sp.wheelbase / (vT * vT)) / sp.maxSteer
+      : Math.min(1, steer + dt / 8);
     step(v, { throttle: servo(v, vT), brake: 0, handbrake: false, steer }, wheels, dt, RAW_ASSIST);
     const g = Math.abs(v.loadAy) / 9.81;
     if (!rollDeg05 && g >= .5) rollDeg05 = Math.abs(B.rbAttitude(v.rb.q).roll) * 57.29 / .5;
@@ -1997,6 +2000,12 @@ const STREET_ACCEL = {
   logtruck: {speed3s:[4,9],brakeDist:[18,42]},
   stocktruck: {speed3s:[4,9],brakeDist:[16,38]},
   milktruck: {speed3s:[3.5,8],brakeDist:[17,40]},
+  fv2653: {speed3s:[4,7],brakeDist:[30,52]},
+  fp1640: {speed3s:[4,7],brakeDist:[30,52]},
+  // Bikes bank into the turn. atan(.5) is 26.6°, or 53.1°/g.
+  sv650: {rollGrad:[43,65],zeroTo100:[3.3,5.8],brakeDist:[105,158]},
+  gsxr750: {rollGrad:[43,65],zeroTo100:[2.8,4.9],brakeDist:[205,275]},
+  vstrom650: {rollGrad:[43,65],zeroTo100:[3.8,6.3],brakeDist:[95,145]},
   containertruck: {speed3s:[4,10],brakeDist:[16,40]},
   // Strike 35 HY 的游戏限速为 25 km/h，brakeTest 从 20 km/h 起测。
   // 保留旧 40 km/h 的减速度范围，距离按 (20/40)² 换算。
@@ -2413,7 +2422,7 @@ function main() {
       const v = row[k], band = STREET_ACCEL[id]?.[k] ?? SANITY[k];
       // 限速车（重卡 90 / 巴士 80 / 拖拉机 50 km/h）物理上到不了 100/120：加速档 null 是结构性的
       // "不存在"，不是超带。漂移对比同样跳过（无值可比）。
-      const na = v == null && (k === 'zeroTo100' && sp.topSpeed * 3.6 < 100 || k === 'rolling' && sp.topSpeed * 3.6 < 120);
+      const na = v == null && (k === 'zeroTo100' && sp.topSpeed * 3.6 <= 100 || k === 'rolling' && sp.topSpeed * 3.6 < 120);
       const inBand = na || !band || (v != null && v >= band[0] && v <= band[1]); // 无带的键（制动初速）只做漂移对比
       const baseV = base && base.cars && base.cars[id] && base.cars[id][k];
       const tol = baseV != null ? Math.max(ABS_TOL[k] ?? 0, REL_TOL * Math.abs(baseV)) : 0;

@@ -1,4 +1,5 @@
-import {bodyOverlap} from '../../simulation/collision-system/car-pair.mjs';
+import {trackTrailer,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
+import {footprintContact,bodyOverlap} from '../../simulation/collision-system/car-pair.mjs';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 
@@ -29,13 +30,24 @@ export function sweptGap(car,other,curve,distance,speed,point){
   const length=(spec.bodyLength||4.6)*.5,width=(spec.tw||1.6)*.5+.15;
   const direction=Math.sign(distance),span=Math.abs(distance);
   const grade=-Math.sin(car.pitch||0);
-  let x=p.x,z=p.z;
+  let x=p.x,z=p.z,trailer=car.trailer;
+  const reach=spec.rig?tailReach(spec.rig):length;
+  const articulated=spec.rig||other.trailer;
   for(let d=.35;d<span+.35;d+=.35){
     const yaw=car.yaw+direction*curve*d,fx=Math.sin(yaw),fz=Math.cos(yaw);
     x+=direction*.35*fx;z+=direction*.35*fz;
+    if(spec.rig)trailer=trackTrailer(trailer,spec.rig,x,z,yaw);
     predict(other,Math.min(2,d/speed),point);
     const dx=point.x-x,dz=point.z-z;
-    if(dx*dx+dz*dz>49||Math.abs(point.y-p.y-direction*d*grade)>1.8)continue;
+    if(Math.abs(point.y-p.y-direction*d*grade)>1.8)continue;
+    if(articulated){
+      const t=other.trailer;
+      const target={...other,x:point.x,z:point.z,
+        trailer:t&&{...t,x:t.x+point.x-other.x,z:t.z+point.z-other.z}};
+      if(footprintContact({x,z,fx,fz,halfLength:length,halfWidth:width,rearLength:reach,trailer},target,.2))return d-.35;
+      continue;
+    }
+    if(dx*dx+dz*dz>49)continue;
     if(bodyOverlap(dx,dz,fx,fz,length+.25,width+.12,other.fx,other.fz,
       other.halfLength||2.25,other.halfWidth||.93))return d-.35;
   }
@@ -48,7 +60,8 @@ export function rearObstructed(car,cars,steer=0){
   const curve=Math.tan(steer*(spec.maxSteer||.55))/(spec.wheelbase||2.65),point={};
   for(const c of cars){
     const x=c.x-p.x,z=c.z-p.z;
-    if(x*fx+z*fz>3||x*x+z*z>(distance+7+2*c.speed)**2)continue;
+    const reach=(spec.rig?tailReach(spec.rig):3.5)+(c.rearLength||3.5);
+    if(x*fx+z*fz>(c.rearLength||3)||x*x+z*z>(distance+reach+2*c.speed)**2)continue;
     if(sweptGap(car,c,curve,-distance,speed,point)<Infinity)return true;
   }
   return false;

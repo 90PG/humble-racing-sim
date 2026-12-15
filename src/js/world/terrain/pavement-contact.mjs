@@ -1,0 +1,68 @@
+import {clamp,smooth} from '../../simulation/math.mjs';
+
+const strips=new WeakMap();
+
+// On surveyed pavement, seams between triangles can be taller than the
+// suspension sag. A point sample would turn each one into a damper impulse.
+// Use a centred moving footprint along the direction of travel, shared by the
+// tyres AND the underside. The raw sample still controls layer changes.
+export function pavementContact(car,raw){
+  const v=Math.abs(car.speed),mix=smooth((v-5)/9);
+  if(!mix)return raw;
+  const {x,z}=car.position,fx=Math.sin(car.yaw),fz=Math.cos(car.yaw);
+  const span=clamp(v*.116,7,10.5);
+  const half=.7;
+  // Reuse cross sections between frames. Rebuild after a turn, a lane
+  // change or a reset. The lattice is fixed in metres, independent of fps.
+  let strip=strips.get(car.rb);
+  if(!strip||Math.abs((x-strip.x)*strip.fz-(z-strip.z)*strip.fx)>.55||
+    fx*strip.fx+fz*strip.fz<.998||Math.hypot(x-strip.x,z-strip.z)>32){
+    strip={x,z,fx,fz,rows:new Map()};
+    if(car.rb)strips.set(car.rb,strip);
+  }
+  const {fx:u,fz:w,rows}=strip;
+  const at=(x-strip.x)*u+(z-strip.z)*w;
+  const from=Math.floor(at-span-4),to=Math.ceil(at+span+4+v*.05);
+  // Walk away from the car one metre at a time. Query each new section
+  // relative to its neighbour. Using chassis height ten metres ahead can
+  // select the soil below an uphill bridge when the deck rises above the cap.
+  const mid=Math.round(at);
+  function section(j,dir){
+    if(rows.has(j))return;
+    const px=strip.x+j*u,pz=strip.z+j*w;
+    const ref=dir?rows.get(j-dir).h:undefined;
+    const a=raw(px-half*w,pz+half*u,ref).h,b=raw(px+half*w,pz-half*u,ref).h;
+    rows.set(j,{h:(a+b)*.5,slope:(b-a)/(2*half)});
+  }
+  section(mid,0);
+  for(let j=mid+1;j<=to;j++)section(j,1);
+  for(let j=mid-1;j>=from;j--)section(j,-1);
+  function fit(t,r,h){
+    let n=0,sy=0,st=0,ss=0,sty=0,sr=0;
+    for(let j=Math.ceil(t-span);j<=t+span;j++){
+      const row=rows.get(j);
+      if(!row)continue;
+      const d=j-t,y=row.h+row.slope*r;
+      const q=1-(d/span)**2;
+      if(Math.abs(y-h)>.48+.22*Math.abs(d)||Math.abs(row.slope)>.24)continue;
+      n+=q;sy+=q*y;st+=q*d;ss+=q*d*d;sty+=q*d*y;sr+=q*row.slope;
+    }
+    const det=n*ss-st*st;
+    if(det<.01)return null;
+    const grade=(n*sty-st*sy)/det;
+    return {h:(sy-grade*st)/n,grade,slope:sr/n};
+  }
+  const centre=raw(x,z),plane=fit(at,(x-strip.x)*w-(z-strip.z)*u,centre.h);
+  if(!plane)return raw;
+  const nx=centre.nx*(1-mix)-mix*(plane.grade*u+plane.slope*w);
+  const ny=centre.ny*(1-mix)+mix;
+  const nz=centre.nz*(1-mix)-mix*(plane.grade*w-plane.slope*u);
+  const length=Math.hypot(nx,ny,nz);
+  return (px,pz)=>{
+    const g=raw(px,pz),dx=px-strip.x,dz=pz-strip.z;
+    const p=fit(dx*u+dz*w,dx*w-dz*u,g.h);
+    if(!p)return g;
+    const diff=p.h-g.h,weight=mix*(1-smooth((Math.abs(diff)-.36)/.16));
+    return {h:g.h+diff*weight,nx:nx/length,ny:ny/length,nz:nz/length};
+  };
+}

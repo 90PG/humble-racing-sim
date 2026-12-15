@@ -1,3 +1,5 @@
+import {trailers,trackTrailer} from '../../simulation/vehicle-dynamics/articulation.mjs';
+import {motorcycles} from '../../simulation/vehicle-dynamics/motorcycles.mjs';
 // Work only on the loaded navigation graph. The dense lane samples belong to
 // this short rolling route, never to the shared track or the player's nav.
 const span=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
@@ -406,4 +408,11 @@ export function trafficPose(car){
   car.fx=Math.sin(car.yaw);car.fz=Math.cos(car.yaw);
   car.edge=a.edge;car.limit=a.edge.limit;
   car.speed=Math.min(car.speed,car.limit/3.6);
+  const rig=trailers[car.type];
+  if(rig)car.trailer=trackTrailer(car.trailer,rig,car.x,car.z,car.yaw);
+  if(motorcycles[car.type]){
+    const run=Math.max(.1,span(lo,hi));
+    const curve=2*((hi.x+lo.x-2*car.x)*car.fz-(hi.z+lo.z-2*car.z)*car.fx)/(run*run*.5);
+    car.bank=-Math.atan(Math.max(-.8,Math.min(.8,curve*car.speed**2/9.81)));
+  }
 }

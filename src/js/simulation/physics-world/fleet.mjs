@@ -39,7 +39,7 @@ export function createFleet(context, sim){
         advanceMotion(m,FIXED_DT);
       }
       for(let i=0;i<cars.length;i++){
-        for(let j=i+1;j<cars.length;j++)collideCarPair(cars[i],cars[j]);
+        for(let j=i+1;j<cars.length;j++)collideCarPair(cars[i],cars[j],sim.bodyContactPoints);
         syncFleetVelocity(cars[i]);
       }
     }

@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {GameContext} from '../src/js/application/runtime.mjs';
+import {trackTrailer,trailers,tailReach} from '../src/js/simulation/vehicle-dynamics/articulation.mjs';
+import {trafficBodyContacts} from '../src/js/simulation/collision-system/traffic-body.mjs';
+import {rearObstructed} from '../src/js/application/driver/roam-motion.mjs';
+import {collideCarPair,footprintContact} from '../src/js/simulation/collision-system/car-pair.mjs';
+import {trafficModelFor,npcSpeedCaps} from '../src/js/world/road-network/traffic.mjs';
+import {advanceTraffic} from '../src/js/world/road-network/traffic-control.mjs';
+import {trafficPose} from '../src/js/world/road-network/traffic-route.mjs';
+
+const sim=new GameContext().simulation;
+const bikes=['sv650','gsxr750','vstrom650'];
+const opts={manual:true,abs:true,tc:2,esc:2,optimalTyres:true};
+
+function drive(id,speed=0,surface='tarmac'){
+  const sp=sim.CAR_SPECS[id],car=sim.planCar(sp);
+  car.speed=speed;
+  car.wheelOmega.fill(speed/sp.wheelR);
+  const wheels=sim.vehicleWheels(sp,()=>surface);
+  function step(ticks,controls){
+    for(let i=0;i<ticks;i++){
+      sim.stepVehicleMotion(car,{throttle:0,brake:0,steer:0,reverseRequest:false,...controls},
+        wheels,surface,sim.FIXED_DT,opts);
+      assert.ok(Number.isFinite(car.speed+car.pitch+car.roll+car.yawRate),id);
+    }
+    return car;
+  }
+  return {car,step,wheels};
+}
+
+test('single-track machines countersteer, bank into the turn and return upright',()=>{
+  for(const id of bikes){
+    const {step,wheels}=drive(id,18);
+    assert.equal(wheels.length,2);
+    assert.ok(wheels[0].front&&!wheels[1].front&&wheels.every(w=>w.x===0));
+    const input={steer:.52,throttle:.24};
+    assert.ok(step(12,input).steerAngle<0,id+' initial countersteer');
+    const v=step(600,input);
+    assert.ok(v.yawRate>0&&v.steerAngle>0&&v.roll<-.25,id);
+    assert.ok(Math.abs(Math.tan(-v.roll)-v.speed*v.yawRate/9.81)<.12,id+' balanced lean');
+    const dry=Math.abs(v.roll);
+    assert.ok(Math.abs(step(510,{}).roll)<.035,id+' upright');
+    const wet=drive(id,18,'wet').step(612,input);
+    assert.ok(Math.abs(wet.roll)<dry-.035,id+' reduced bank on wet pavement');
+    const mirror=drive(id,18).step(612,{...input,steer:-.52});
+    assert.ok(Math.abs(mirror.roll-dry)<.002,id+' symmetric steering');
+  }
+});
+
+test('front load rises under braking, wet stopping takes longer, bikes can only walk backwards',()=>{
+  for(const id of bikes){
+    function stop(surface){
+      const {step,car}=drive(id,24,surface);
+      step(96,{brake:1});
+      assert.ok(car.rb.frontLoad>car.rb.rearLoad&&car.pitch>0,id);
+      step(1450,{brake:1});
+      assert.ok(Math.abs(car.speed)<.05&&Math.abs(car.pitch)<.04,id);
+      return car.position.z;
+    }
+    const dry=stop('tarmac'),wet=stop('wet');
+    assert.ok(dry>19&&dry<40&&wet>dry*1.08,id+' dry '+dry+' wet '+wet);
+    const launch=drive(id).step(280,{throttle:1});
+    assert.ok(launch.speed>4&&launch.rb.frontLoad<launch.rb.rearLoad,id);
+    const pushed=drive(id).step(840,{brake:1,reverseRequest:true});
+    assert.ok(pushed.speed<-.4&&pushed.speed>=-1.45,id+' backing '+pushed.speed);
+  }
+});
+
+test('kingpin stays attached, bogie cuts inside, reversing increases the fold and teleport straightens it',()=>{
+  for(const rig of Object.values(trailers)){
+    const turn=theta=>[22*(1-Math.cos(theta)),22*Math.sin(theta),theta];
+    let t=trackTrailer(null,rig,0,0,0);
+    for(let i=1;i<=150;i++)t=trackTrailer(t,rig,...turn(i/100));
+    assert.ok(t.yaw>0&&t.yaw<1.3);
+    assert.ok(Math.hypot(t.px-t.fx*rig.bogie-22,t.pz-t.fz*rig.bogie)<21);
+    const [x,z,yaw]=turn(1.5),vx=Math.sin(yaw),vz=Math.cos(yaw);
+    assert.ok(Math.hypot(t.px-x-vx*rig.hitch,t.pz-z-vz*rig.hitch)<1e-6);
+    const reversed=trackTrailer(t,rig,x-2*vx,z-2*vz,yaw);
+    assert.ok(reversed.travel<t.travel&&reversed.yaw<t.yaw);
+    const forward=trackTrailer(t,rig,x+2*vx,z+2*vz,yaw);
+    assert.ok(forward.yaw>t.yaw);
+    assert.ok(Math.abs(trackTrailer(t,rig,300,400,-.25).yaw+.25)<1e-6);
+  }
+});
+
+test('the player can turn and reverse a combination, then reset without the previous trailer yaw',()=>{
+  for(const id of Object.keys(trailers)){
+    const {car,step}=drive(id,5);
+    step(268,{steer:.7,throttle:.26});
+    assert.ok(car.yaw>car.trailer.yaw+.1);
+    const traveled=car.trailer.travel;
+    step(1320,{brake:.6,reverseRequest:true});
+    assert.ok(car.speed<0&&car.trailer.travel<traveled);
+    sim.resetPowertrain(car);
+    assert.equal(car.trailer,null);
+    step(1,{});
+    assert.ok(Math.abs(car.yaw-car.trailer.yaw)<1e-6);
+  }
+});
+
+test('a rear-end hit on the trailer activates the truck body well beyond cab range',()=>{
+  for(const [type,rig] of Object.entries(trailers)){
+    const truck={type,x:0,y:0,z:0,fx:0,fz:1,yaw:0,pitch:0,speed:0,edge:{from:0},
+      rearLength:tailReach(rig),halfLength:3.3,halfWidth:1.25,trailer:trackTrailer(null,rig,0,0,0)};
+    const {car}=drive('e90',12);
+    car.position.z=-truck.rearLength-1.72;
+    car.position.y=0;car.impactSpeed=0;
+    sim.ensureRb(car);
+    assert.ok(footprintContact(truck,{x:0,z:car.position.z,fx:0,fz:1,halfLength:2,halfWidth:1}));
+    const tick=trafficBodyContacts(car,[truck],sim,()=>{throw Error('unexpected second tick')});
+    tick();
+    assert.ok(truck.body&&truck.body.spec===sim.SPEC_BASE[type]);
+    assert.ok(car.impactSpeed>8&&car.rb.v[2]<10,type);
+  }
+});
+
+test('a bent trailer occupies its own lane footprint, leaving the extension of the cab clear',()=>{
+  const rig=trailers.fv2653,t=trackTrailer(null,rig,0,0,0);
+  const tractor={x:0,z:0,fx:0,fz:1,halfLength:3.3,halfWidth:1.25,rearLength:tailReach(rig),
+    trailer:trackTrailer({...t,yaw:1.16},rig,0,0,0)};
+  const other={x:0,z:-10,fx:0,fz:1,halfLength:1.9,halfWidth:.91};
+  assert.ok(!footprintContact(tractor,other));
+  assert.ok(footprintContact(tractor,{...other,x:-8,z:-5}));
+});
+
+test('heavy freight uses arterials, and a lane driver stops behind the trailer',()=>{
+  const highway=new Set();
+  for(let i=0;i<5000;i++){
+    const u=(i+.5)/5000;
+    highway.add(trafficModelFor(u,{rank:2},3).type);
+    assert.ok(!trailers[trafficModelFor(u,{rank:7},4).type]);
+  }
+  for(const type of [...bikes,...Object.keys(trailers)])assert.ok(highway.has(type));
+  for(const type of Object.keys(trailers))assert.equal(npcSpeedCaps[type],90);
+  const edge={from:0,to:1,limit:90,road:{rank:2},start:0,end:120};
+  const path={points:[0,60,120].map(at=>({x:0,y:0,z:at,at,edge,cap:25})),length:120,
+    edges:[edge],nodes:[],changes:[],signals:[],signs:[]};
+  const follower={type:'e90',id:1,path,at:10,ptr:0,pace:1,speed:10,still:0,halfLength:2.26,halfWidth:.91};
+  trafficPose(follower);
+  const rig=trailers.fv2653;
+  const player={x:0,y:0,z:57,fx:0,fz:1,halfLength:3.3,halfWidth:1.25,speed:0,
+    rearLength:tailReach(rig),trailer:trackTrailer(null,rig,0,57,0)};
+  for(let i=0;i<240;i++)advanceTraffic([follower],player,{},i*.05,.05);
+  const gap=player.z-player.rearLength-follower.z-follower.halfLength;
+  assert.ok(gap>1&&gap<3&&follower.speed<.1,'rear clearance '+gap);
+});
+
+test('reversing clearance and race impacts include the far end of the semitrailer',()=>{
+  for(const [id,rig] of Object.entries(trailers)){
+    const truck=drive(id).step(1,{}),z=-tailReach(rig);
+    const npc={x:0,z:z-4,y:0,fx:0,fz:1,speed:0,halfLength:2,halfWidth:.9};
+    assert.equal(rearObstructed(truck,[npc]),true);
+    assert.equal(rearObstructed(truck,[{...npc,x:4}]),false);
+    assert.equal(rearObstructed(truck,[{...npc,y:5}]),false);
+    const {car}=drive('e90',12);
+    car.position.z=z-1.7;
+    sim.ensureRb(car);
+    collideCarPair(car,truck,sim.bodyContactPoints);
+    assert.ok(car.impactSpeed>8&&car.rb.v[2]<10,id);
+  }
+});

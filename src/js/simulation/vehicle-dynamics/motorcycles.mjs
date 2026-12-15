@@ -1,0 +1,81 @@
+import {clamp,lerp,smooth} from '../math.mjs';
+
+// MY25 Suzuki specifications. SI units, mass includes a 75 kg rider when
+// moving. See reference/车辆设计规范.md for source dimensions and estimates.
+export const motorcycles={
+  sv650:{length:2.14,width:.76,height:1.09,base:1.445,seat:.785,clearance:.135,kerb:198,
+    front:[120,70,17],rear:[160,60,17],lean:48,rim:0x967048},
+  gsxr750:{length:2.03,width:.71,height:1.135,base:1.39,seat:.81,clearance:.13,kerb:190,
+    front:[120,70,17],rear:[180,55,17],lean:55,rim:0x315bb0},
+  vstrom650:{length:2.275,width:.91,height:1.405,base:1.56,seat:.835,clearance:.17,kerb:216,
+    front:[110,80,19],rear:[150,70,17],lean:43,rim:0xb78e49}
+};
+
+export function motorcycleSpec(id){
+  const bike=motorcycles[id],tyres=[bike.front,bike.rear],sport=id==='gsxr750',adv=id==='vstrom650';
+  const mass=bike.kerb+75;
+  return {id,bike,drive:'rwd',cyl:sport?4:2,bodyLength:bike.length,wheelbase:bike.base,
+    axleTracks:[0,0],tw:bike.width-.30,tyreW:tyres.map(t=>t[0]),tyreProfile:tyres.map(t=>t.slice(1)),
+    wheelR:bike.rear[2]*.0127+bike.rear[0]*bike.rear[1]/100000,
+    mass,brakeForce:Math.round(mass*(sport?15:13.5)),cgHeight:sport?.57:adv?.68:.625,
+    maxSteer:sport?.49:.59,wdF:sport?.53:adv?.47:.49,bal:.01,rollF:.5,tire:sport?7:adv?6:5,
+    paintColor:sport?0x2458bd:adv?0xe7ad22:0x467168,accentColor:sport?0xf3f5f6:0x242b32,
+    caliperColor:0xb18c54,rideLift:0,aeroDownforce:0,speedLimiter:false,
+    suspK:sport?21000:adv?13200:16500,suspD:sport?1230:adv?950:1070,travel:adv?.17:.13,
+    pedalRate:9,shiftTime:sport?.085:.14,idleRpm:1300,reverseRatio:0,
+    // Gearbox ratios. Primary reduction and final chain ratio are both included.
+    gears:sport?[2.785,2.052,1.714,1.5,1.347,1.208]:[2.461,1.777,1.38,1.125,.961,.851],
+    final:sport?1.761*45/17:2.088*(adv?47:46)/15};
+}
+
+export function motorcycleShape(id){
+  const b=motorcycles[id],x=b.width/2,z=b.base/2;
+  const nose=z+.0127*b.front[2]+b.front[0]*b.front[1]/100000;
+  return {bike:b,rimColor:b.rim,cockpit:true,sill:b.clearance,
+    body:[[nose-b.length,.10,b.seat],[0,x,.95],[nose,.08,.58]],
+    cabin:[[b.seat,.18,-.45,.37,.18,b.seat],[b.height,.14,-.2,.35,.14,b.height]],
+    roofline:[[.35,b.height]],windscreen:[1.18,.2,.38,b.height]};
+}
+
+// A rider controls curvature with the bars, balancing on the two contact
+// patches. At speed tan(bank) = v²/(g R). The rider cannot build curvature
+// instantaneously: first countersteer, then wind on lock as the bike banks.
+// The driver AI supplies road-wheel angles. A full key asks for available
+// lateral grip, with direct steering for manoeuvres at walking pace.
+export function riderSteer(car,request,speed,lateral,mu,manual,dt){
+  const {spec:sp,rb}=car,v=Math.abs(speed),blend=smooth((v-2)/6);
+  const limit=Math.min(sp.bike.lean*Math.PI/180,Math.atan(mu*.97));
+  const k=v*v/(9.81*sp.wheelbase);
+  const direct=request*sp.maxSteer;
+  const desired=manual?Math.atan(Math.tan(limit)*request):clamp(Math.atan(k*Math.tan(direct)),-limit,limit);
+  rb.targetRoll=-blend*desired;
+  const bank=-rb.bank;
+  // Project the steering axis onto the road as the bike banks.
+  const lock=Math.atan(Math.tan(clamp(bank,-limit,limit))/(Math.max(.1,k)*Math.max(.5,Math.cos(bank))));
+  const counter=clamp((desired-bank)*.023+rb.w[2]*.001,-.014,.014);
+  const turn=Math.tan(clamp(bank,-limit,limit));
+  const yawError=car.yawRate-9.81*turn/Math.max(3,v);
+  // Keep the front tyre pointed into the slide when braking unloads the
+  // rear. Estimate slip at the contact patch, including roll velocity.
+  const rear=lateral+rb.w[2]*sp.cgHeight*Math.cos(bank)-car.yawRate*sp.wheelbase*sp.wdF;
+  const slip=Math.atan2(rear,Math.max(3,v))+.059*turn/Math.max(.2,mu);
+  const correction=clamp(.8*slip-.104*yawError,-.32,.32);
+  const angle=lerp(direct,lock-counter+correction,blend);
+  return car.steerAngle=lerp(car.steerAngle,angle,1-Math.exp(-dt*28));
+}
+
+// Effective rider/bike roll inertia about the tyre contact line. The rider
+// shifts weight and balances with steering. Unbalanced cornering and gravity
+// act through the resultant tyre load. No balance authority while airborne.
+export function balanceRider(rb,sp,force,normal,dt){
+  const g=9.81,weight=sp.mass*g;
+  rb.frontLoad=normal[0]+normal[1];
+  rb.rearLoad=normal[2]+normal[3];
+  const support=clamp((rb.frontLoad+rb.rearLoad)/weight,0,1);
+  const h=sp.cgHeight,inertia=rb.I[2]+sp.mass*h*h;
+  const rollMoment=h*(force*Math.cos(rb.bank)+weight*Math.sin(rb.bank));
+  const rate=sp.id==='gsxr750'?12:sp.id==='sv650'?10:8.8;
+  const rider=rate*rate*(rb.targetRoll-rb.bank)-2*rate*rb.w[2];
+  const acceleration=support*clamp(rider+rollMoment/inertia,-23,23);
+  rb.w[2]+=acceleration*dt;
+}

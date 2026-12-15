@@ -1,3 +1,4 @@
+import {tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {project,predict} from './roam-motion.mjs';
 
 // A stopped queue on a wide approach may leave a usable middle lane.
@@ -64,7 +65,7 @@ function crossing(track,nav,j,paired){
 // the player's braking profile and the time needed to steer back to the left.
 function passingWindow(nav,track,plan,car,leader,d,paired,limit){
   const v=car.speed,{cum,route,ptr}=nav;
-  const clearance=(car.spec.bodyLength||4.6)*.5+(leader.halfLength||2.25)+3;
+  const clearance=(car.spec.rig?tailReach(car.spec.rig):(car.spec.bodyLength||4.6)*.5)+(leader.halfLength||2.25)+3;
   let speed=v,other=leader.speed,along=0,advance=0,index=ptr,next=leader.ptr||0;
   const path=leader.path?.points,dt=.25;
   for(let time=dt;time<=(paired?8:6.5);time+=dt){

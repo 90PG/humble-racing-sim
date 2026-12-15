@@ -1,6 +1,6 @@
 import {nzSignalState} from '../streaming/nz-streets.mjs';
 import {trafficStation,trafficPose} from './traffic-route.mjs';
-import {bodyOverlap,displaceTraffic} from '../../simulation/collision-system/car-pair.mjs';
+import {footprintContact,displaceTraffic} from '../../simulation/collision-system/car-pair.mjs';
 
 const BRAKE=3.2;
 const halfLength=2.25;
@@ -55,7 +55,7 @@ function mergeGap(c,others,requests){
           if(!q||(p.x-q.x)**2+(p.z-q.z)**2>2.4**2||Math.abs(p.y-q.y)>2)continue;
           const lead=change.end-c.at-(other.end-b.at);
           if(lead<0||lead===0&&c.id<b.id)continue;
-          const space=lead-(c.halfLength||halfLength)-(b.halfLength||halfLength)-1.55;
+          const space=lead-(c.halfLength||halfLength)-(b.rearLength||b.halfLength||halfLength)-1.55;
           if(space<c.gap)c.leaderId=b.id;
           constrain(c,space,'follow',b.speed);
         }
@@ -170,9 +170,19 @@ function lookAhead(c,others,player,track,time,dt,requests){
         d=Math.min(d,project(path.points,ptr,at,end,range,1.92)+r);
       }
     }
+    // A trailer can still obstruct this lane after the tractor turned off.
+    if(other.trailer){
+      const t=other.trailer;
+      const gap=project(path.points,ptr,at,{x:t.x,y:other.y,z:t.z},range,2.2)-t.halfLength-(c.halfLength||halfLength)-1.55;
+      if(gap<c.gap){
+        c.leaderId=other.id??-1;
+        constrain(c,gap,'follow',Math.max(0,other.speed*(t.fx*c.fx+t.fz*c.fz)));
+      }
+    }
     if(!Number.isFinite(d))continue;
     const leadSpeed=Math.max(0,other.speed*dot);
-    const space=d-(c.halfLength||halfLength)-(other.halfLength||halfLength)-(turning?6:1.55);
+    const rear=dot>0?other.rearLength:0;
+    const space=d-(c.halfLength||halfLength)-(rear||other.halfLength||halfLength)-(turning?6:1.55);
     // A moving leader permits steady following. The gap remains a hard limit
     // for this step, even when the car in front has just stopped.
     if(space<c.gap)c.leaderId=other.id??-1;
@@ -221,7 +231,7 @@ function junctions(cars,player,track,others){
     let approaching=null;
     for(const node of car.path.nodes){
       const distance=node.at-car.at;
-      if(distance<-(node.width+Math.max(halfLength,car.halfLength||0)))continue;
+      if(distance<-(node.width+Math.max(halfLength,car.rearLength||car.halfLength||0)))continue;
       // A stopped outbound queue still occupies its own lane. Once the
       // rear has passed the centre, let non-conflicting paths use the
       // crossing. Following distances and body checks remain in force.
@@ -242,11 +252,11 @@ function junctions(cars,player,track,others){
       // intersection. Keep the waiting body outside the swept crossing.
       const dx=node.point.x-car.x,dz=node.point.z-car.z;
       const sweep=node.circulating?0:node.turn?Math.max(node.setback||0,Math.min(3,node.width*.55)):node.skew||0;
-      const storage=node.width+(approaching?.node.width||0)+2*Math.max(halfLength,car.halfLength||0)+1+sweep;
+      const storage=node.width+(approaching?.node.width||0)+2*Math.max(halfLength,car.rearLength||car.halfLength||0)+1+sweep;
       if(approaching&&distance-approaching.distance>storage)break;
       if(!groups.has(node.id))groups.set(node.id,[]);
       const approach=distance>node.width+14?distance:Math.min(distance,Math.hypot(dx,dz));
-      const stop=approach-node.width-Math.max(halfLength,car.halfLength||0)-1-sweep;
+      const stop=approach-node.width-Math.max(halfLength,car.rearLength||car.halfLength||0)-1-sweep;
       const line=approaching?Math.min(stop,approaching.line):stop;
       const inside=line<-.15;
       // Leave a full turn and a car length clear on the opposing arm.
@@ -401,15 +411,13 @@ function sharedExits(cars){
 }
 
 function clearExit(c,others,distance){
-  const test={path:c.path,ptr:c.ptr,speed:0};
+  const test={...c,speed:0};
   for(let d=.25;d<=distance;d+=.25){
     test.at=c.at+d;
     trafficPose(test);
     for(const b of others){
       if(c===b||Math.abs(b.y-test.y)>1.8)continue;
-      const dx=b.x-test.x,dz=b.z-test.z;
-      if(dx*dx+dz*dz<42&&bodyOverlap(dx,dz,test.fx,test.fz,(c.halfLength||halfLength)+.08,
-        (c.halfWidth||.93)+.055,b.fx,b.fz,b.halfLength||halfLength,b.halfWidth||.93))return false;
+      if(footprintContact(test,b,.08))return false;
     }
   }
   return true;
@@ -462,10 +470,8 @@ function resumeLane(c){
 // cars that have already advanced this tick. Leave genuine impact motion
 // to the contact solver rather than snapping a displaced chassis to a lane.
 function touching(a,b,pad=0){
-  const dx=b.x-a.x,dz=b.z-a.z;
-  if(dx*dx+dz*dz>42||Math.abs(a.y-b.y)>1.65)return;
-  return bodyOverlap(dx,dz,a.fx,a.fz,(a.halfLength||halfLength)+pad,(a.halfWidth||.93)+pad,
-    b.fx,b.fz,b.halfLength||halfLength,b.halfWidth||.93);
+  if(Math.abs(a.y-b.y)>1.65)return;
+  return footprintContact(a,b,pad);
 }
 
 // All vehicles decide from the same snapshot. Driving order never grants a
@@ -506,14 +512,14 @@ export function advanceTraffic(cars,player,track,time,dt){
       }
       if(Math.abs(hit.x)+Math.abs(hit.z)+Math.abs(hit.vx)+Math.abs(hit.vz)<.005)c.impact=null;
     }
-    const start=c.at;
+    const start=c.at,previousTrailer=c.trailer;
     c.at+=move;
     c.speed=move>=c.gap?0:speed;
     trafficPose(c);
     if(move>0&&!hit){
       for(const b of others){
         if(c===b||!touching(c,b,.035))continue;
-        c.at=start;
+        c.at=start;c.trailer=previousTrailer;
         c.speed=0;c.gap=0;c.reason='yield';c.leaderId=b.id??-1;
         trafficPose(c);
         break;
@@ -563,7 +569,7 @@ export function trafficLeader(cars,nav,player){
       if(u<0||u>len||Math.abs((c.x-a.x)*dz-(c.z-a.z)*dx)>2*len||
         Math.abs(a.y+(b.y-a.y)*u/len-c.y)>2.2)continue;
       const d=cum[j]-cum[start]+u-along;
-      if(d>0)best=Math.min(best,Math.max(.1,d-(c.halfLength||halfLength)));
+      if(d>0)best=Math.min(best,Math.max(.1,d-(c.rearLength||c.halfLength||halfLength)));
     }
   }
   return best;

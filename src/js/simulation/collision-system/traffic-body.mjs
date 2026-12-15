@@ -1,3 +1,4 @@
+import {trackTrailer,tailReach,trailers} from '../vehicle-dynamics/articulation.mjs';
 import {clamp} from '../math.mjs';
 import {qRot,qRotInv,v3Add,v3Sub,v3Scale,v3Dot,v3Cross,v3Len} from '../physics-world/rigid-body.mjs';
 
@@ -6,11 +7,20 @@ function box(car,points){
   const {rb,spec}=car;
   const floor=Math.min(points[0][1],points[2][1]),roof=points[4][1];
   const axes=basis.map(v=>qRot(rb.q,v));
-  const half=[points[0][0],(roof-floor)/2,(points[0][2]-points[2][2])/2];
+  const half=[spec.bike?spec.bike.width/2:points[0][0],(roof-floor)/2,(points[0][2]-points[2][2])/2];
   const center=v3Add(rb.p,qRot(rb.q,[0,(floor+roof)/2,(points[0][2]+points[2][2])/2]));
   // Locate the bumper beam above the sill, below the centre of a tall SUV.
   const bumper=v3Add(rb.p,v3Scale(axes[1],floor+.25));
   return {car,rb,axes,half,center,bumper,inv:1/spec.mass};
+}
+
+function trailerBox(car){
+  const {spec,rb,position,yaw}=car,rig=spec.rig;
+  const t=car.trailer??trackTrailer(null,rig,position.x,position.z,yaw);
+  const axes=[[t.fz,0,-t.fx],[0,1,0],[t.fx,0,t.fz]];
+  const half=[t.halfWidth,(rig.roof-.42)/2,t.halfLength];
+  const center=[t.x,position.y+rig.roof-half[1],t.z];
+  return {car,rb,axes,half,center,bumper:[t.x,position.y+.69,t.z],inv:1/spec.mass};
 }
 
 function radius(box,n){
@@ -42,6 +52,9 @@ function resolve(a,b){
     const shift=(body===a?-1:1)*(depth+.001)*body.inv/inv;
     for(let i=0;i<3;i++)rb.p[i]+=n[i]*shift;
     car.position.x=rb.p[0];car.position.y=rb.p[1]-car.spec.cgHeight;car.position.z=rb.p[2];
+    if(car.trailer){
+      car.trailer=trackTrailer(car.trailer,car.spec.rig,car.position.x,car.position.z,car.yaw);
+    }
   }
   const velocity=({rb,r})=>v3Add(rb.v,v3Cross(qRot(rb.q,rb.w),r));
   function impulse(dir,speed,max){
@@ -67,6 +80,15 @@ function resolve(a,b){
   return true;
 }
 
+// A race entrant and a civilian combination use the same contact point,
+// normal and moment arm, including when only the trailers touch.
+export function resolveBodyPair(a,b,bodyContactPoints){
+  const cabA=box(a,bodyContactPoints(a.spec)),cabB=box(b,bodyContactPoints(b.spec));
+  if(resolve(cabA,cabB))return true;
+  const tailA=a.spec.rig&&trailerBox(a),tailB=b.spec.rig&&trailerBox(b);
+  return tailA&&resolve(tailA,cabB)||tailB&&resolve(cabA,tailB)||tailA&&tailB&&resolve(tailA,tailB);
+}
+
 // Prepare a body on demand. Only commit the switch if the 3D envelopes touch.
 export function trafficBodyContacts(player,cars,sim,prepare){
   const active=cars.filter(c=>c.body);
@@ -80,20 +102,25 @@ export function trafficBodyContacts(player,cars,sim,prepare){
       reverseHold:0,brakePedal:0,age:0};
     sim.resetPowertrain(car);
     car.wheelOmega.fill(c.speed/car.spec.wheelR);
+    car.trailer=c.trailer;
+    if(car.spec.bike)car.roll=c.bank||0;
     sim.ensureRb(car);
     candidate.set(c,car);
     return car;
   }
   function hit(a,c){
-    if((a.position.x-c.x)**2+(a.position.z-c.z)**2>42||Math.abs(a.position.y-c.y)>3)return;
+    const rig=trailers[c.type];
+    const reach=(a.spec.rig?tailReach(a.spec.rig):a.spec.bodyLength/2)+(rig?tailReach(rig):sim.SPEC_BASE[c.type].bodyLength/2)+2;
+    if((a.position.x-c.x)**2+(a.position.z-c.z)**2>reach*reach||Math.abs(a.position.y-c.y)>3)return;
     const b=body(c);
-    if(!resolve(box(a,sim.bodyContactPoints(a.spec)),box(b,sim.bodyContactPoints(b.spec))))return;
+    if(!resolveBodyPair(a,b,sim.bodyContactPoints))return;
     if(!c.body){c.body=b;active.push(c)}
     sync(c);
   }
   function sync(c){
     const b=c.body;
     c.x=b.position.x;c.y=b.position.y;c.z=b.position.z;
+    c.trailer=b.trailer;
     c.yaw=b.yaw;c.fx=Math.sin(b.yaw);c.fz=Math.cos(b.yaw);
     c.speed=Math.hypot(b.rb.v[0],b.rb.v[2]);
     c.braking=true;c.indicator=0;c.reason='impact';

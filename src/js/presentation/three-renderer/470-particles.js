@@ -85,7 +85,7 @@ function makeParticles(){
       const tint=surface==='snow'?spray:loose?dust.setHex(game.stageDef.dust):wet?spray:smoke;
       for(let k=0;k<count;k++){
         const i=cursor++%capacity,puff=particles[i],j=i*3;
-        const side=(i%2?1:-1)*(car.spec.tw*.5+Math.random()*.18);
+        const side=car.spec.bike?(Math.random()-.5)*.16:(i%2?1:-1)*(car.spec.tw*.5+Math.random()*.18);
         const rear=(car.spec.wheelbase*car.spec.wdF+.14+Math.random()*.4)*Math.sign(car.speed||1);
         position[j]=car.position.x+right.x*side-forward.x*rear;
         position[j+1]=car.position.y+.13;

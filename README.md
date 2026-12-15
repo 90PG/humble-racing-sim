@@ -37,7 +37,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 
-[车辆设计规范](reference/车辆设计规范.md)列出 34 款原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
+[车辆设计规范](reference/车辆设计规范.md)列出 39 款原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
 
 ### 漫游交通
 
@@ -47,7 +47,9 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 导航栏显示剩余里程、预计用时和按设备本地时间计算的到达时刻。起步时按沿途限速、道路等级、转弯和可用路况估算。行驶后结合已走里程、全程和最近一段的实际用时调整。跨区换图或绕行时保留本次驾驶记录，取消导航或更换目的地后重新估算。
 
-NPC 从车库的 34 款已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。附近最多 64 辆车按详细车道轨迹行驶，只有镜头可见的车参与玩家刚体碰撞。
+在车库选择「摩托车」可骑 SV650 ABS、GSX-R750 和 V-Strom 650XT。沿用驾驶按键，低速直接转向，提速后由骑手反打入弯、压弯，停车后长按刹车可倒推。显示质量包括 75 kg 骑手。在「商用」里搜索「半挂」可驾驶 FUSO Shogun 530 侧帘半挂和 400 集装箱半挂，倒车时留意车头与挂车的折角。
+
+NPC 从车库的 39 款已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。附近最多 64 辆车按详细车道轨迹行驶，只有镜头可见的车参与玩家刚体碰撞。
 
 附近 NPC 靠左行驶，按地图中的车道、限速、转向限制、信号灯和停让标志行驶，限速缺失时按道路等级估算。各车还受游戏车型速度上限约束（原木车 89、奶罐车 85、运畜车、厢式货车和房车 90、中巴 80、农场拖拉机 25 km/h）。[车辆设计规范](reference/车辆设计规范.md)列出底盘、尺寸、配胎和资料来源。车流根据路线和时段分配车型，原木车与运畜车走乡村，厢式货车集中在城市干道，奶罐车在清晨乡村班次出没，房车偏爱旅游公路，拖拉机只从乡村支路出发。巴士按 [真实线路时刻表](src/js/world/road-network/traffic-schedule.mjs) 在两端站点间定时发班（高峰约 10 分钟、平峰 20 分钟、晚间 30 分钟），沿走向每约 480 m 停站上下客。远处行程只做简化推进。安装新版游戏时需同步更新 `maps/nz-streets.gz`，可只运行 `streets --offline`。使用 `node --test tests/nz-pilot.test.mjs tests/nz-passing.test.mjs tests/nz-traffic.test.mjs tests/nz-streets.test.mjs tests/vehicle-windows.test.mjs` 检查驾驶与车型。启动本地站后，安装了 Playwright 和 Chrome 的机器可运行 `python3 tests/nz-traffic-web.py --drive --seconds 300` 检查九个地点、车流开关和移动端布局。
 

@@ -76,14 +76,16 @@ test('E90 335i M-sport uses staggered 18-inch star wheels',()=>{
   }
 });
 
-test('tyres and twin assemblies match spec, track and the four physical contact points',()=>{
+test('tyres, single-track wheels and tandem axles match the contact model',()=>{
   for(const id of CAR_ORDER){
     const sp=CAR_SPECS[id],model=models[id];
     const contacts=vehicleWheels(sp,()=> 'tarmac');
-    assert.equal(model.wheels.length,4,id);
+    const tandem=sp.dimensions?.tandem;
+    assert.equal(model.wheels.length,sp.bike?2:tandem?6:4,id);
+    assert.equal(contacts.length,sp.bike?2:4,id);
     model.wheelsGroup.updateMatrixWorld(true);
     for(const [i,w] of model.wheels.entries()){
-      const axle=i>>1,side=i%2?1:-1,label=id+' wheel '+i;
+      const axle=w.front?0:1,side=w.side,label=id+' wheel '+i;
       const [aspect,rim]=sp.tyreProfile[axle],width=sp.tyreW[axle];
       const diameter=aspect==null?(sp.tyreDiameters?.[axle]??sp.tyreDiameter)*1000:25.4*rim+2*width*aspect/100;
       const [tyre,disc]=w.spin.children;
@@ -110,9 +112,11 @@ test('tyres and twin assemblies match spec, track and the four physical contact 
         centreX=(centre.x+inside.x)/2;
       }
       mm(centreX,side*sp.axleTracks[axle]*500,label+' half-track');
-      mm(centre.z,(axle?-1:1)*sp.wheelbase*500,label+' axle');
-      mm(centreX,contacts[i].x*1000,label+' physical x');
-      mm(centre.z+sp.wheelbase*(.5-sp.wdF),contacts[i].z*1000,label+' physical z');
+      const dz=tandem&&axle?(i<4?1:-1)*tandem/2000:0;
+      const contact=contacts[sp.bike?i:w.channel];
+      mm(centre.z-dz,(axle?-1:1)*sp.wheelbase*500,label+' axle');
+      mm(centreX,contact.x*1000,label+' physical x');
+      mm(centre.z-dz+sp.wheelbase*(.5-sp.wdF),contact.z*1000,label+' physical z');
     }
   }
 });
@@ -203,13 +207,14 @@ test('street cars sample both axle widths on a bank and reuse the stationary pla
       samples.length=0;
       fleet.render([car],origin,0,0);
       fleet.render([car],origin,1,0);
-      assert.equal(samples.length,4,type);
-      for(const [i,[x,z]] of samples.entries()){
-        const {pivot}=models[type].wheels[i];
-        mm(x,pivot.position.x*1000,type+' x');
-        mm(z,pivot.position.z*1000,type+' z');
+      const spec=CAR_SPECS[type],main=spec.bike?2:4;
+      assert.equal(samples.length,main+(spec.rig?1:0),type);
+      for(const [i,[x,z]] of samples.slice(0,main).entries()){
+        const axle=spec.bike?i:i>>1;
+        mm(x,(i%2?1:-1)*spec.axleTracks[axle]*500,type+' x');
+        mm(z,(axle?-1:1)*spec.wheelbase*500,type+' z');
       }
-      assert.ok(Math.abs(car.roadPlane.roll-Math.atan(.08))<1e-8,type);
+      assert.ok(Math.abs(car.roadPlane.roll-(spec.bike?0:Math.atan(.08)))<1e-8,type);
       assert.ok(Math.abs(car.roadPlane.pitch+Math.atan(.12))<1e-8,type);
     }
   }finally{fleet.dispose()}
@@ -336,7 +341,12 @@ test('the design standard lists one matching reference and wheel package per veh
     const body=bounds(shell.children[0]);
     if(shape.spareDepth)body.union(bounds(shell.children.find(node=>node.geometry?.type==='CylinderGeometry')));
     const top=shell.children.find(node=>shape.cockpit?node.isGroup:node.material===roof);
-    const length=body.max.z-body.min.z,width=body.max.x-body.min.x,height=bounds(top).max.y;
+    // Motorcycle dimensions exclude the rider. Wheels determine the front
+    // extreme and the mirrors/handlebars determine the full width.
+    const full=bounds(shell);
+    const length=sp.bike?models[id].wheels[0].z+factoryWheel(sp,0).radius-full.min.z:body.max.z-body.min.z;
+    const width=sp.bike?full.max.x-full.min.x:body.max.x-body.min.x;
+    const height=sp.bike?sp.bike.height:bounds(top).max.y;
     assert.equal(mm(length),mm(sp.bodyLength),id+' rendered length');
     assert.equal(mm(width),mm(2*Math.max(...shape.body.map(a=>a[1]))),id+' rendered width');
     const profile=shape.windscreen?.[3]??Math.max(shape.commercial?.loadHeight??0,...shape.roofline.map(p=>p[1]));

@@ -79,21 +79,29 @@ function carDetailParamsHTML(tt){
     row(t('garage.spec.powerTorque'),pk.ps+' PS @ '+pk.pR+' rpm · '+pk.tQ+' N·m'),
     row(t('garage.spec.z100Both'),(acc.zeroTo100==null?'—':acc.zeroTo100.toFixed(2)+' s')+' / '+(accG.zeroTo100==null?'—':accG.zeroTo100.toFixed(2)+' s')),
     row(t(sp.speedLimiter===false?'carSpec.estTopSpeed':'carSpec.speedLimit'),Math.round(sp.topSpeed*3.6)+' km/h'),
-    row(t('carSpec.diff'),diffLabel(sp)),
+    ...(sp.bike?[
+      row(t('carSpec.rider'),sp.bike.kerb+' + 75 kg'),
+      row(t('carSpec.seatHeight'),Math.round(sp.bike.seat*1000)+' mm'),
+      row(t('carSpec.envelope'),[sp.bike.length,sp.bike.width,sp.bike.height].map(m=>Math.round(m*1000)).join(' × ')+' mm')
+    ]:[row(t('carSpec.diff'),diffLabel(sp))]),
     row(t('garage.spec.brake'),t('garage.spec.brakeVal',{g:(sp.brakeForce/sp.mass/9.81).toFixed(2),bias:Math.round((sp.brakeBias||.62)*100)})),
     row(t('garage.spec.suspCur'),t('garage.spec.suspCurVal',{k:(sp.suspK/1000).toFixed(1),travel:Math.round((sp.travel||.12)*1000)})),
     row(t('garage.spec.dampCur'),Math.round(sp.suspD)+' N·s/m'),
-    row(t('garage.spec.arb'),'×'+(sp.arbF??1).toFixed(2)+' / ×'+(sp.arbR??1).toFixed(2)),
+    sp.bike?'':row(t('garage.spec.arb'),'×'+(sp.arbF??1).toFixed(2)+' / ×'+(sp.arbR??1).toFixed(2)),
     row(t('garage.spec.rideDrop'),(sp.rideDrop||0)>0?t('garage.spec.rideDropVal',{mm:Math.round(sp.rideDrop*1000)}):t('garage.stock')),
-    row(t('garage.spec.align'),t('garage.spec.alignVal',{toeF:(sp.toeF||0).toFixed(1),toeR:(sp.toeR||0).toFixed(1),camF:(sp.camF||0).toFixed(1),camR:(sp.camR||0).toFixed(1)})),
+    sp.bike?'':row(t('garage.spec.align'),t('garage.spec.alignVal',{toeF:(sp.toeF||0).toFixed(1),toeR:(sp.toeR||0).toFixed(1),camF:(sp.camF||0).toFixed(1),camR:(sp.camR||0).toFixed(1)})),
     ...(sp.dimensions?[
       row(t('carSpec.variant'),sp.dimensions.model),
       row(t('carSpec.chassis'),sp.dimensions.chassis),
       row(t('carSpec.envelope'),[sp.dimensions.length,sp.dimensions.width,sp.dimensions.height].join(' × ')+' mm'),
       row(t('carSpec.overhangs'),sp.dimensions.front+' / '+sp.dimensions.rear+' mm')
     ]:[]),
+    ...(sp.rig?[
+      row(t('carSpec.trailer'),t('carSpec.'+sp.rig.kind)),
+      row(t('carSpec.combination'),(sp.wheelbase/2+sp.dimensions.front/1000-sp.rig.hitch+sp.rig.length-sp.rig.front).toFixed(2)+' m')
+    ]:[]),
     row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
-    row(t('carSpec.track'),sp.axleTracks.map(m=>Math.round(m*1000)).join(' / ')+' mm'),
+    sp.bike?'':row(t('carSpec.track'),sp.axleTracks.map(m=>Math.round(m*1000)).join(' / ')+' mm'),
     row(t('wheel.stockTyres'),[0,1].map(i=>factoryWheel(sp,i).size).join(' · ')),
     row(t('carSpec.tyreWidth'),tyreWidthMm(tt,'F')+' / '+tyreWidthMm(tt,'R')+' mm'),
     row(t('garage.spec.tyreWindowCur'),(win.C-win.W/2).toFixed(0)+' – '+(win.C+win.W/2).toFixed(0)+' ℃'),
@@ -170,12 +178,13 @@ function renderCarDetail(tt){
   box.classList.remove('hidden');
   $('car-back').classList.remove('hidden');
   $('quick-car-title').textContent=tag;
-  const upgRows=Object.values(UPGRADE_CATALOG).map(cat=>{
+  const upgRows=Object.values(UPGRADE_CATALOG).filter(cat=>!sp.bike||cat.key!=='l').map(cat=>{
     const v=upgradeOf(tt)[cat.key];
     return `<div class="row"><label>${upgRowLabel(cat,v,tt)}</label><div class="stepper" data-dupg="${cat.key}" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${v?upgTierName(cat,v,tt):stock}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`;
   }).join('');
   const packRow=`<div class="row"><label>${t('garage.packsLabel')}</label><div class="seg">${UPGRADE_PACKS.map(p=>`<button data-dpack="${p.id}" data-dcar="${tt}" title="${tOr('upgrade.pack.'+p.id+'.desc',p.desc)}">${tOr('upgrade.pack.'+p.id+'.name',p.name).replace(packSfx,'').trim()}</button>`).join('')}</div></div>`;
-  const tuneRows=GARAGE_TUNE_ROWS.map(r=>r.h
+  const tuneRows=GARAGE_TUNE_ROWS.filter(r=>!sp.bike||
+    r.h!=='garage.group.align'&&!['down','toeF','toeR','camF','camR','arbF','arbR'].includes(r.k)).map(r=>r.h
     ?`<div class="tune-group">${t(r.h)}</div>`
     :`<div class="row" data-frow="${r.k}"><label>${t(r.label)}</label><div class="stepper" data-dsetup="${r.k}" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${GARAGE_TUNE_FMT[r.k](setupOf(tt)[r.k],tt)}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`).join('');
   // 轮胎挂在改装区（GT 同款：轮胎是改装的一部分，但换装随意、不计入分级计榜——配方随车保存进 setup）

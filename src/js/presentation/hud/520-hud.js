@@ -128,14 +128,25 @@ if(drawMap&&!document.body.classList.contains('map-off'))drawMap();if(drawOvervi
 // 窗口必须带车型 id 与当前路面：配方改窗口中心/宽度、路面再按热机工况降温（485 tyreWindow），
 // 只按胎压算会把软胎/雨胎/砂石胎以及碎石/雪地上的窗口显示错
 function updateTyreHud(){syncTyreCorner();const box=$('tyrebox'),grid=$('tyre-grid');if(!box||!grid||!game.car)return;const st=game.car.tyreState;if(!st){box.classList.add('hidden');return}box.classList.remove('hidden');const tid=game.car.spec.id,psi=settings.setup[tid]?.psi??25.5,ta=st.ta??TYRE_AMBIENT,target=tyreTargetPsi(tid,game.car.surface,ta),ch=grid.children;
+const bike=!!game.car.spec.bike;
+if(grid._bike!==bike){
+  grid._bike=bike;
+  grid.style.gridTemplateColumns=bike?'repeat(2, 1fr)':'';
+  for(let i=0;i<4;i++){
+    ch[i].style.display=bike&&i%2?'none':'';
+    ch[i]._ti=null;
+  }
+}
 // 窗口/配色用热胎压（与 485 tyreFac 同口径：胎温↑→热压↑→窗口下移迎上来，按冷充算会错档）；
 // 第三个数显示实时热压（理想气体推导量——气压平衡秒级、胎温分钟级，不必逐帧存状态），冷充设定在车库调
-for(let i=0;i<4;i++){const psiHot=tyreHotPsi(psi,st.t[i],ta),win=tyreWindow(psiHot,tid,game.car.surface),f=tyreTempFactor(st.t[i],psiHot,tid,game.car.surface),d=st.t[i]-win.C,el=ch[i];if(!el)continue;
+for(let i=0;i<4;i+=bike?2:1){const psiHot=tyreHotPsi(psi,st.t[i],ta),win=tyreWindow(psiHot,tid,game.car.surface),f=tyreTempFactor(st.t[i],psiHot,tid,game.car.surface),d=st.t[i]-win.C,el=ch[i];if(!el)continue;
 const cls=f<.93?(d<0?'cold':'hot'):'opt',tR=Math.round(st.t[i]),pR=psiHot.toFixed(1);
 if(el._cls!==cls){el._cls=cls;el.classList.remove('cold','hot','opt');el.classList.add(cls)}
 hudTxt(el.children[1],tR+'°');hudTxt(el.children[2],pR);
-const key=tR+'|'+pR+'|'+Math.round(win.C)+'|'+Math.round(win.W)+'|'+(settings.wear?Math.round(st.wear[i]*100):-1);
-if(el._ti!==key){el._ti=key;const wearTxt=settings.wear?t('hud.tyreWear',{n:Math.round(st.wear[i]*100)}):'';el.title=t('hud.tyreTip',{pos:t('hud.tyrePos.'+['fl','fr','rl','rr'][i]),t:tR,lo:Math.round(win.C-win.W/2),hi:Math.round(win.C+win.W/2),p:pR,cold:psi.toFixed(1),target:target.toFixed(1),wear:wearTxt})}}}
+const pos=t(bike?(i===0?'hud.bikeFront':'hud.bikeRear'):'hud.tyrePos.'+['fl','fr','rl','rr'][i]);
+hudTxt(el.children[0],bike?pos.slice(0,1):['FL','FR','RL','RR'][i]);
+const key=pos+'|'+tR+'|'+pR+'|'+Math.round(win.C)+'|'+Math.round(win.W)+'|'+(settings.wear?Math.round(st.wear[i]*100):-1);
+if(el._ti!==key){el._ti=key;const wearTxt=settings.wear?t('hud.tyreWear',{n:Math.round(st.wear[i]*100)}):'';el.title=t('hud.tyreTip',{pos,t:tR,lo:Math.round(win.C-win.W/2),hi:Math.round(win.C+win.W/2),p:pR,cold:psi.toFixed(1),target:target.toFixed(1),wear:wearTxt})}}}
 // 踏板/转向/G 遥测：油门=输入开度；刹车=液压建压后的实际开度（手动），AI 直接用控制量；
 // 转向条显示方向输入，右边的数字显示实际前轮转角（steerAngle 正=左）。
 // TC/ESC（内部键名已统一为 TC/ESC）真的削了油门开度时（490 逐子步记 car.tcCut / car.escCut），

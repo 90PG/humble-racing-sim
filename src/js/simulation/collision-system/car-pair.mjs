@@ -1,3 +1,5 @@
+import {resolveBodyPair} from './traffic-body.mjs';
+import {tailReach} from '../vehicle-dynamics/articulation.mjs';
 import { clamp } from '../math.mjs';
 import { qRot, v3Cross, v3Dot, qRotInv, v3Scale } from '../physics-world/rigid-body.mjs';
 export function bodyOverlap(dx,dz,faX,faZ,haL,haW,fbX,fbZ,hbL,hbW){
@@ -13,20 +15,36 @@ export function bodyOverlap(dx,dz,faX,faZ,haL,haW,fbX,fbZ,hbL,hbW){
   return {bestDepth,nx,nz};
 }
 
+// A tractor and its semitrailer occupy two independently oriented boxes.
+// Use the same footprint for speculative lane checks and fallback impacts.
+export function footprintContact(a,b,pad=0){
+  const dx=b.x-a.x,dz=b.z-a.z;
+  const ra=a.rearLength??a.halfLength??2.25,rb=b.rearLength??b.halfLength??2.25;
+  if(dx*dx+dz*dz>(ra+rb+2+pad)**2)return;
+  function contact(x,y){
+    return bodyOverlap(y.x-x.x,y.z-x.z,x.fx,x.fz,(x.halfLength||2.25)+pad,
+      (x.halfWidth||.93)+pad,y.fx,y.fz,y.halfLength||2.25,y.halfWidth||.93);
+  }
+  return contact(a,b)||(a.trailer&&contact(a.trailer,b))||(b.trailer&&contact(a,b.trailer))||
+    (a.trailer&&b.trailer&&contact(a.trailer,b.trailer));
+}
+
 // Store motion relative to the lane driver, so steering can recover over time.
 export function displaceTraffic(c,x,z,vx,vz){
   const p=c.impact??={x:0,z:0,vx:0,vz:0};
   p.x+=x;p.z+=z;p.vx+=vx;p.vz+=vz;
   c.x+=x;c.z+=z;
+  if(c.trailer){
+    c.trailer.x+=x;c.trailer.z+=z;c.trailer.px+=x;c.trailer.pz+=z;
+  }
 }
 
 export function resolveTrafficContacts(car,fx,fz,cars){
   const {rb,position,spec}=car;
   for(const other of cars){
-    const dx=other.x-position.x,dz=other.z-position.z;
-    if(dx*dx+dz*dz>36||Math.abs(other.y-position.y)>1.65)continue;
-    const hit=bodyOverlap(dx,dz,fx,fz,spec.bodyLength*.5,spec.tw*.5+.15,
-      other.fx,other.fz,other.halfLength,other.halfWidth||.93);
+    if(Math.abs(other.y-position.y)>1.65)continue;
+    const hit=footprintContact({x:position.x,z:position.z,fx,fz,halfLength:spec.bodyLength*.5,
+      halfWidth:spec.tw*.5+.15,trailer:car.trailer,rearLength:spec.rig&&tailReach(spec.rig)},other);
     if(!hit)continue;
     const {nx,nz,bestDepth}=hit;
     const share=(spec.mass||1400)/((spec.mass||1400)+(other.mass||1400));
@@ -50,10 +68,15 @@ export function resolveTrafficContacts(car,fx,fz,cars){
 
 // 冲量含两车转动柔顺项（同 160 障碍碰撞的 effFac 口径），法向回弹 8%、切向库仑 0.35 ——
 // 水平面每对每步只解一次。垂直方向由悬挂处理。
-function collideCarPair(a,b){
+function collideCarPair(a,b,bodyContactPoints){
   const A=a.rb,B=b.rb;if(!A||!B)return;
   const dx=b.position.x-a.position.x,dz=b.position.z-a.position.z;
   const haW=a.spec.tw*.5+.15,haL=a.spec.bodyLength*.5,hbW=b.spec.tw*.5+.15,hbL=b.spec.bodyLength*.5;
+  if(a.spec.rig||b.spec.rig){
+    const extent=(a.spec.rig?tailReach(a.spec.rig):haL)+(b.spec.rig?tailReach(b.spec.rig):hbL)+2;
+    if(dx*dx+dz*dz<=extent*extent)resolveBodyPair(a,b,bodyContactPoints);
+    return;
+  }
   const reach=haL+hbL+.5;
   if(dx*dx+dz*dz>reach*reach)return;
   const faX=Math.sin(a.yaw),faZ=Math.cos(a.yaw),fbX=Math.sin(b.yaw),fbZ=Math.cos(b.yaw);

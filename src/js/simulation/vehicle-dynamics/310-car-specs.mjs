@@ -1,6 +1,8 @@
 import { lerp, clamp, damp, smooth } from '../math.mjs';
 import {factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace} from './wheel-fitment.mjs';
 
+import {motorcycleSpec} from './motorcycles.mjs';
+import {trailers} from './articulation.mjs';
 import {commercialSpec} from './commercial-dimensions.mjs';
 
 export function createPowertrain(context){
@@ -23,6 +25,11 @@ export function createPowertrain(context){
   // 标 [估计] 的为仿真标定。车身与动力总成参考对象不一致时，按本表分别记录两套参考。
   // 原型的机器可读版（说明文档/车库 UI 直接读这里；详细口径仍看各车条目的 // 原型： 注释）：
   const CAR_PROTO={
+    fv2653:'三菱扶桑 Shogun FV2653J Hi Top 6×4（6R30T5）＋ TMC 三轴侧帘半挂',
+    fp1640:'三菱扶桑 Shogun FP1640G 4×2（OM470）＋ TMC 12 Lock Quad 四轴骨架半挂',
+    sv650:'铃木 SV650 ABS（2025，645 cc V 型双缸）',
+    gsxr750:'铃木 GSX-R750（2025，750 cc 直列四缸）',
+    vstrom650:'铃木 V-Strom 650XT（2025，645 cc V 型双缸）',
     c6z06:'雪佛兰 Corvette C6 Z06（LS7 7.0L V8，505 hp / 1421 kg）',
     f458italia:'法拉利 458 Italia（F136 4.5L V8，570 PS）',
     f458speciale:'法拉利 458 Speciale（605 PS / 1395 kg 赛道版）',
@@ -61,6 +68,42 @@ export function createPowertrain(context){
   const REF_MASS=1280;
   // name / tag 是游戏界面代称，原型名称保留在 CAR_PROTO 和注释中。
   const CAR_SPECS={
+    fv2653:{
+      id:'fv2653',name:'Shogun 530 · 6×4 侧帘半挂',tag:'530 侧帘半挂',cyl:6,drive:'rwd',
+      ...commercialSpec('fv2653'),rig:trailers.fv2653,paintColor:0x2e577f,caliperColor:0x626878,rideLift:0,
+      mass:26765,brakeForce:306000,cgHeight:1.32,maxSteer:.65,wdF:.32,bal:.05,rollF:.46,tire:1,heavySusp:true,
+      maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
+      gears:[11.693,9.020,7.035,5.452,4.400,3.410,2.645,2.050,1.599,1.239,1,.775],final:4.222,reverseRatio:11.639*4.222,
+      torqueCurve:[[600,1150],[900,2180],[1100,2600],[1400,2550],[1600,2328],[1900,1880],[2250,1060]],
+      topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00265,suspK:648000,suspD:47800,travel:.24
+    },
+    fp1640:{
+      id:'fp1640',name:'Shogun 400 · 4×2 集装箱半挂',tag:'400 集装箱半挂',cyl:6,drive:'rwd',
+      ...commercialSpec('fp1640'),rig:trailers.fp1640,paintColor:0xefe7ce,caliperColor:0x626878,rideLift:0,
+      mass:21175,brakeForce:242000,cgHeight:1.24,maxSteer:.65,wdF:.34,bal:.05,rollF:.46,tire:1,heavySusp:true,
+      maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
+      gears:[11.672,9.101,7.055,5.501,4.400,3.430,2.652,2.068,1.603,1.250,1,.779],final:3.909,reverseRatio:11.673*3.909,
+      torqueCurve:[[600,910],[900,1710],[1100,2011],[1350,1980],[1600,1749],[1900,1390],[2250,870]],
+      topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00238,suspK:529000,suspD:38900,travel:.23
+    },
+    sv650:{
+      ...motorcycleSpec('sv650'),name:'SV650 ABS · 645 cc V 型双缸',tag:'SV650 街车',
+      maxRpm:10700,redline:10200,shiftUp:9650,shiftDn:4000,launchRpm:3900,
+      torqueCurve:[[1300,28],[3000,48],[5000,56],[8100,64],[8500,62],[9750,51],[10700,38]],
+      topSpeed:205/3.6,aeroDrag:.000223
+    },
+    gsxr750:{
+      ...motorcycleSpec('gsxr750'),name:'GSX-R750 · 750 cc 直列四缸',tag:'GSX-R750 跑车',
+      maxRpm:14800,redline:14300,shiftUp:13900,shiftDn:5600,launchRpm:6200,
+      torqueCurve:[[1300,24],[4000,46],[7000,60],[9500,76],[11200,86],[13200,80],[14800,60]],
+      topSpeed:280/3.6,aeroDrag:.000139
+    },
+    vstrom650:{
+      ...motorcycleSpec('vstrom650'),name:'V-Strom 650XT · 645 cc V 型双缸',tag:'650XT 探险车',
+      maxRpm:10500,redline:10000,shiftUp:9250,shiftDn:3800,launchRpm:3700,
+      torqueCurve:[[1300,31],[3000,50],[5000,59],[6500,62],[8100,61],[8800,56],[10500,35]],
+      topSpeed:190/3.6,aeroDrag:.000263
+    },
     c6z06:{
       id:'c6z06',name:'大排量 V8 跑车 · 自然吸气后驱',tag:'V8 跑车',cyl:8,drive:'rwd',
       // 原型：Chevrolet Corvette C6 Z06（LS7 7.0L V8，505 hp/637 N·m，1421 kg，6MT，275/325）

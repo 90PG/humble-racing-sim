@@ -103,12 +103,12 @@ function renderSpecSheets(){
   $('car-spec').innerHTML=[
     row(t('carSpec.mass'),sp.mass+' kg'),
     row(t('carSpec.wheelbase'),sp.wheelbase+' m'),
-    row(t('carSpec.track'),sp.axleTracks.map(m=>Math.round(m*1000)).join(' / ')+' mm'),
+    sp.bike?row(t('carSpec.seatHeight'),Math.round(sp.bike.seat*1000)+' mm'):row(t('carSpec.track'),sp.axleTracks.map(m=>Math.round(m*1000)).join(' / ')+' mm'),
     row(t('wheel.tyres'),sp.wheelFit.axles.map(w=>w.size).join(' · ')),
     row(t('carSpec.tyreDia'),sp.wheelFit.axles.map(w=>(w.radius*2000).toFixed(1)).join(' / ')+' mm'),
     row(t('carSpec.cgHeight'),sp.cgHeight+' m'),
     row(t('carSpec.driveLabel'),t('carSpec.driveFull.'+sp.drive)),
-    row(t('carSpec.diff'),diffLabel(sp)),
+    sp.bike?row(t('carSpec.rider'),sp.bike.kerb+' + 75 kg'):row(t('carSpec.diff'),diffLabel(sp)),
     // 轮胎按车库当前选择显示（setup.tire / wF·wR）：抓地表与窗口行同口径
     row(t('carSpec.tyreComp'),tyreCompName(sp.id)),
     row(t('carSpec.tyreWidth'),sp.tyreW?t('carSpec.tyreWidthVal',{f:tyreWidthMm(sp.id,'F'),r:tyreWidthMm(sp.id,'R')}):'—'),
@@ -121,7 +121,7 @@ function renderSpecSheets(){
     ...(sp.burstCapacity?[row(t('carSpec.cruisePower'),sp.cruisePower/1000+' kW')]:[]),
     row(t('carSpec.pwrWeight'),Math.round(pk.pKw/(sp.mass/1000))+' kW/t'),
     row(t(sp.electric?'carSpec.motorRpm':'carSpec.engineRpm'),(sp.idleRpm||0)+' – '+sp.maxRpm+' rpm'),
-    row(t('carSpec.gearbox'),sp.electric?t('carSpec.singleSpeed',{final:sp.final}):t(sp.reverseRatio?'carSpec.gearboxManual':'carSpec.gearboxAuto',{n:sp.gears.length,ratios:sp.gears.join(' / '),final:finalStr})),
+    row(t('carSpec.gearbox'),sp.electric?t('carSpec.singleSpeed',{final:sp.final}):t(sp.bike?'carSpec.sequential':sp.rig?'carSpec.shiftPilot':sp.reverseRatio?'carSpec.gearboxManual':'carSpec.gearboxAuto',{n:sp.gears.length,ratios:sp.gears.join(' / '),final:finalStr})),
     row(t('carSpec.brakes'),(sp.brakeForce/1000).toFixed(1)+' kN ≈ '+(sp.brakeForce/sp.mass/9.81).toFixed(2)+' g'),
     ...(sp.electric?[row(t('carSpec.regen'),sp.regenBrake+' m/s²')]:[]),
     row(t('carSpec.aeroDrag'),(sp.aeroDrag*REF_MASS/.6).toFixed(2)+' m²'),

@@ -7,13 +7,14 @@ function solveVehicleGroundPose(car,dt){
   for(const wheel of car.wheels){
     const wx=wheel.pivot.position.x,wz=wheel.z;
     const h=contactHeight(x+wx*fz+wz*fx,z-wx*fx+wz*fz,car.trackIndex,car.refY!=null?car.refY:car.position.y);
-    if(wheel.front){front+=h*.5;frontZ=wz}else{rear+=h*.5;rearZ=wz}
-    if(wx<0)left+=h*.5;else right+=h*.5;
-    width+=Math.abs(wx)*.5;
+    const count=car.spec.bike?1:!wheel.front&&car.spec.dimensions?.tandem?4:2;
+    if(wheel.front){front+=h/count;frontZ+=wz/count}else{rear+=h/count;rearZ+=wz/count}
+    if(wx<0)left+=h/count;else right+=h/count;
+    width+=Math.abs(wx)/count;
   }
-  if(!width)return;
+  if(!width&&!car.spec.bike)return;
   const pitch=Math.atan2(rear-front,frontZ-rearZ);
-  const roll=Math.atan2(right-left,width);
+  const roll=width?Math.atan2(right-left,width):0;
   const height=lerp(rear,front,-rearZ/(frontZ-rearZ));
   const blend=dt===0?1:1-Math.exp(-28*dt);
   car.position.y=lerp(car.position.y,height,blend);
@@ -44,7 +45,7 @@ function makeCar(initialType,lite=false){
   wheelShadowGeometry.rotateX(-Math.PI/2);
   const wheelShadowMaterial=shadow.material.clone();
   wheelShadowMaterial.opacity=.42;
-  const wheelShadows=Array.from({length:4},()=>{
+  const wheelShadows=Array.from({length:6},()=>{
     const patch=new T.Mesh(wheelShadowGeometry,wheelShadowMaterial);
     patch.visible=false;
     root.add(patch);
@@ -67,7 +68,8 @@ function makeCar(initialType,lite=false){
     const head=shape.headColor!=null||shape.headIntensity!=null
       ?light(shape.headColor??0xfff5df,shape.headIntensity??.85):headlight;
     const commercial=shape.commercial;
-    if(commercial)buildCommercial(shell,type,shape,spec,paint,roof,glass,trim,head,tail);
+    if(spec.bike)buildMotorcycle(shell,shape,spec,paint,roof,glass,trim,head,tail);
+    else if(commercial)buildCommercial(shell,type,shape,spec,paint,roof,glass,trim,head,tail);
     else{
       if(type==='gryaris')buildYarisShell(shell,shape,spec,paint,trim);
       else buildSimpleCarShell(shell,shape,spec,paint,trim);
@@ -79,15 +81,18 @@ function makeCar(initialType,lite=false){
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
         'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
     };
-    if(!commercial)buildCarDetails(shell,type,shape,paint,trim,head,tail);
+    if(!commercial&&!spec.bike)buildCarDetails(shell,type,shape,paint,trim,head,tail);
     const wheels=buildCarWheels(wheelsGroup,spec,tire,rim);
+    if(spec.bike)motorcycleFork(wheels[0],spec,paint);
     // 镜头在挡风玻璃前方，按车头高度和长度保持相近的引擎盖取景。
     const [windscreenY,,windscreenZ]=shape.windscreen??[shape.cabin[0][0],0,shape.cabin[0][3]];
     const [noseZ,,noseY]=shape.body[shape.body.length-1];
     const cameraZ=windscreenZ+.10;
     const cameraY=Math.max(windscreenY+.25,noseY+.44*(noseZ-cameraZ))+shell.position.y;
     const hoodCamera=new T.Vector3(0,cameraY,cameraZ);
-    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim};
+    if(spec.bike)hoodCamera.set(0,type==='gsxr750'?1.36:spec.bike.seat+.708,.302);
+    const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
+    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer};
     fitCarWheels(models[type],spec,settings.setup[type]?.rimStyle);
   }
   const exteriorMeshes=[];let hoodView=false;
@@ -121,8 +126,13 @@ function makeCar(initialType,lite=false){
       if(type!==this.type)return;
       for(const [i,w] of model.wheels.entries()){
         const factor=before[i]/w.rolling;
-        if(this.wheelOmega)this.wheelOmega[i]*=factor;
-        if(this.wheelOmegaVis)this.wheelOmegaVis[i]*=factor;
+        if(i<4){
+          const channels=this.spec.bike?[i*2,i*2+1]:[i];
+          for(const channel of channels){
+            if(this.wheelOmega)this.wheelOmega[channel]*=factor;
+            if(this.wheelOmegaVis)this.wheelOmegaVis[channel]*=factor;
+          }
+        }
         wheelShadows[i].scale.set((w.width*2+.12)/.82,1,w.radius*2*1.28/1.03);
       }
     },
@@ -133,8 +143,12 @@ function makeCar(initialType,lite=false){
       this.steerAngle=clamp(this.steerAngle,-sp.maxSteer,sp.maxSteer);
       for(const [id,model] of Object.entries(models)){
         model.shell.visible=model.wheelsGroup.visible=id===t;
+        if(model.trailer)model.trailer.pivot.visible=id===t;
       }
       this.wheels=models[t].wheels;
+      this.semi=models[t].trailer;
+      if(this.semi)this.semi.pivot.rotation.set(0,0,0);
+      for(const patch of wheelShadows)patch.visible=false;
       this.syncWheels(t);
       this.headlamps=models[t].shell.userData.headlamps;
       this.hoodCamera=models[t].hoodCamera;
@@ -148,7 +162,7 @@ function makeCar(initialType,lite=false){
       resetPowertrain(this);
       // 行驶中热切换车型：轮速继承当前车速，避免短暂抱死顿挫
       const speed=clamp(this.speed||0,-14,sp.topSpeed);
-      this.wheelOmega=this.wheels.map(w=>speed/w.rolling);
+      this.wheelOmega=Array.from({length:4},(_,i)=>speed/this.wheels[sp.bike?i>>1:i].rolling);
       this.wheelOmegaVis=this.wheelOmega.slice();
     },
     reset(nearIndex=null,pose=null){
@@ -170,6 +184,7 @@ function makeCar(initialType,lite=false){
       resetPowertrain(this);
       this.trackIndex=n;
       solveVehicleGroundPose(this,0);
+      if(this.semi)this.semi.pivot.rotation.set(0,0,0);
       if(this===game.car){
         cameraSnap=true;
         game.particles?.clear();
@@ -187,6 +202,23 @@ function makeCar(initialType,lite=false){
       if(this.rb)this.root.quaternion.set(this.rb.q[0],this.rb.q[1],this.rb.q[2],this.rb.q[3]);
       else this.root.rotation.set(this.pitch,this.yaw,this.roll,'YXZ');
       const orientation=this.root.quaternion;
+      if(sp.bike){
+        this.models[this.type].shell.visible=!fp;
+        // Physics integrates the centre of mass. The mesh origin is the
+        // contact line, which moves outboard as the rider leans in.
+        this.root.position.y+=sp.cgHeight;
+        this.root.position.add(new T.Vector3(0,-sp.cgHeight,0).applyQuaternion(orientation));
+      }
+      if(this.semi){
+        const {pivot,rig,axles,radius}=this.semi,t=this.trailer;
+        const yaw=t?.yaw??this.yaw;
+        const pin=pivot.position.clone().applyQuaternion(orientation).add(this.position);
+        const y=contactHeight(pin.x-rig.bogie*Math.sin(yaw),pin.z-rig.bogie*Math.cos(yaw),
+          this.trackIndex,this.refY??this.position.y);
+        const pitch=Math.asin(clamp((y+rig.height-pin.y)/rig.bogie,-.42,.42));
+        pivot.quaternion.setFromEuler(new T.Euler(pitch,yaw,0,'YXZ')).premultiply(orientation.clone().invert());
+        for(const axle of axles)axle.rotation.x=(t?.travel??0)/radius;
+      }
       const up=new T.Vector3(0,1,0).applyQuaternion(orientation);
       const patch=new T.Vector3(),ref=this.refY!=null?this.refY:this.position.y;
       // 悬挂行程视觉：直读物理行程。压缩量>静态沉陷 → 弹簧被压缩，车轮相对车身上移；行程=0 → 悬挂伸展车轮下垂。
@@ -195,11 +227,11 @@ function makeCar(initialType,lite=false){
       for(let i=0;i<this.wheels.length;i++){
         const w=this.wheels[i],wheelShadow=wheelShadows[i];
         const x=w.pivot.position.x;
-        const sag=i<2?sagF:sagR;
-        const travel=clamp((this.rb?this.rb.travel[i]:sag)-sag,-suspensionLimit,suspensionLimit);
+        const sag=w.front?sagF:sagR;
+        const travel=clamp((this.rb?this.rb.travel[w.channel]:sag)-sag,-suspensionLimit,suspensionLimit);
         const offset=this.rb?(sp.rideDrop||0)+w.stock.radius-w.radius:0;
         w.pivot.position.y=w.radius+travel+offset;
-        patch.set(x,travel+offset,w.z).applyQuaternion(orientation).add(this.position);
+        patch.set(x,travel+offset,w.z).applyQuaternion(orientation).add(this.root.position);
         const clearance=patch.y-contactHeight(patch.x,patch.z,this.trackIndex,ref);
         wheelShadow.position.set(x,travel+offset+(.026-clearance)/Math.max(.4,up.y),w.z);
         wheelShadow.visible=!fp&&Math.abs(clearance)<.19;
@@ -208,7 +240,7 @@ function makeCar(initialType,lite=false){
         // 轮速先过低通（~40ms 时间常数）再驱动网格：ABS 在抱死↔释放间以几十 Hz 循环，原始轮速在视觉上读成顿挫；
         // 循环纹波被滤平后手刹这类持续抱死仍完整可见
         if(!this.wheelOmegaVis)this.wheelOmegaVis=[0,0,0,0];
-        const wi=(w.front?0:2)+(w.pivot.position.x>0?1:0);
+        const wi=w.channel;
         this.wheelOmegaVis[wi]=damp(this.wheelOmegaVis[wi],this.wheelOmega[wi]??this.speed/w.rolling,25,step);
         // 以滚动线速度驱动车轮网格，前后不同直径在地面上保持正确的旋转比例。
         w.spin.rotation.x+=this.wheelOmegaVis[wi]*w.rolling/w.radius*step;

@@ -5,6 +5,8 @@ export {rimStyles, rimDesigns, wheelFace} from './rim-styles.mjs';
 // The optional sizes are game fitments, not claims about manufacturer options.
 // A single tyre code applies to both axles. Staggered tyres are listed F then R.
 const fitments={
+  fv2653:[8.25,8.25],fp1640:[8.25,8.25],
+  sv650:[3.5,4.5],gsxr750:[3.5,5.5],vstrom650:[2.5,4.25],
   c6z06:       [9.5,12,'285/35R18 335/30R19','265/35R18 315/30R19','275/30R19 325/25R20'],
   f458italia:  [8.5,10.5,'245/35R20 305/35R20','245/30R21 305/30R21'],
   f458speciale:[9,11,'255/35R20 315/30R20','245/30R21 305/25R21'],
@@ -51,6 +53,8 @@ const brakeDiameters={
   liftback10:[255,259],city13:[258,200],utility16:[296,281],gt93:[296,307],
   tour01:[296,291],sport95:[324,300],saloon03:[360,330],
   campervan:[312,300],bus:[320,300],
+  fv2653:[440,440],fp1640:[440,440],
+  sv650:[290,240],gsxr750:[310,220],vstrom650:[310,260],
   logtruck:[410,400],stocktruck:[410,400],milktruck:[410,400],containertruck:[310,300],
   tractor:[210,280]
 };
@@ -75,6 +79,7 @@ function wheel(sp,i,mm,aspect,inches,j,diameter){
 export function factoryWheel(sp,i){
   const [aspect,inches]=sp.tyreProfile[i];
   const w=wheel(sp,i,sp.tyreW[i],aspect,inches,fitments[sp.id][i],sp.tyreDiameters?.[i]??sp.tyreDiameter);
+  if(sp.bike)w.fixedRim=true;
   if(sp.dimensions){
     w.size=i===1&&sp.dimensions.rearTyre?sp.dimensions.rearTyre:sp.dimensions.tyre;
     w.fixedRim=true;
@@ -201,7 +206,7 @@ export function installWheels(sp,base,setup,bigBrakes=false){
     const barrel=j/original.j*(w.inches/original.inches)**2;
     const inertia=1+.25*(tyreRing-1)+.15*(barrel-1);
     return {...w,...brakeFit(base,i,w.rimRadius,bigBrakes),j,rimWidth:j*.0254,choices,delta,
-      ratio:ratios[i],inertia,rolling:base.wheelR*ratios[i]};
+      ratio:ratios[i],inertia,rolling:sp.bike?w.radius:base.wheelR*ratios[i]};
   });
   const [front,rear]=axles;
   sp.wheelR=sp.drive==='rwd'?rear.rolling:sp.drive==='fwd'?front.rolling:Math.min(front.rolling,rear.rolling);

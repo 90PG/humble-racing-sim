@@ -54,14 +54,16 @@ function preparePlayerMotion(dt){
     return game.track.surface(nearest.index,nearest.distance);
   });
   // 逐轮叠加"线抓地"（橡胶线增益 + 湿天干燥线）：以赛车线横向位置为中心的高斯；台架/headless 调用不经过这里
-  if(wheelNear.length===4&&lineGripFactor)for(let wi=0;wi<4;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
+  if(wheelNear.length===wheels.length&&lineGripFactor)for(let wi=0;wi<wheels.length;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
   const surface=game.track.surface(game.car.trackIndex,game.car.distance),manual=!demo.on;
   const px=game.car.position.x,pz=game.car.position.z;
-  // 逐轮接地查询：高度逐轮取真值（载荷要真），法线用车体级采样（CoM 处一次差分）。
+  // 车轮和底盘共用同一份接地查询。城市铺装路面按行驶方向滤去测绘接缝，保留纵坡和横坡。
   // 逐轮法线在路面/路肩边界会跨层差分出 ~30° 假坡向，轮子每跨一次路缘悬挂就被侧踢一脚（实测行车中突发歪斜）；
   // 车体级法线平滑，对力的方向而言地形跟随精度是二阶量，稳定性优先
   const cn=contactNormal(px,pz,game.car.trackIndex,refY,{h:0,nx:0,ny:1,nz:0});
-  const groundAt=(x,z)=>({h:contactHeight(x,z,game.car.trackIndex,refY),nx:cn.nx,ny:cn.ny,nz:cn.nz});
+  const raw=(x,z,layer=refY)=>({h:contactHeight(x,z,game.car.trackIndex,layer),nx:cn.nx,ny:cn.ny,nz:cn.nz});
+  const groundAt=game.track.cityMap&&(surface==='tarmac'||surface==='wet')?
+    RallyRuntime.pavementContact(game.car,raw):raw;
   // 辅助开关（HUD 的 ESC/TC/ABS 按钮）是"这台车"的设置，自动驾驶与手动驾驶同一份——开关改变真实能力，
   // 能力标定（440 planAssistOf）读同一组开关，计划与执行才一致。关 ABS 时制动迁移随之关闭（迁移是给人手的刹车 aid）
   const vehicleAssists={manual,esc:assistLevel(settings.esc),tc:assistLevel(settings.tc),abs:settings.abs!==false};

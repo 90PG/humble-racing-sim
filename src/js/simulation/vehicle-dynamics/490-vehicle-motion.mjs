@@ -1,4 +1,6 @@
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
+import {riderSteer,balanceRider} from './motorcycles.mjs';
+import {trackTrailer} from './articulation.mjs';
 import { CAR_SHAPES } from './body-shapes.mjs';
 import { qMul, qYawA, qRot, v3Dot, v3Norm, v3Cross, v3Add, qRotInv, qInteg, v3Len, v3Scale, rbAttitude } from '../physics-world/rigid-body.mjs';
 
@@ -8,12 +10,13 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const front=sp.wheelbase*(1-sp.wdF),rear=-sp.wheelbase*sp.wdF;
     const [trackF,trackR]=sp.axleTracks??[sp.tw,sp.tw],halfF=trackF*.5,halfR=trackR*.5;
       // 后轴驱动抓地按胎宽比 ^0.8（tyreDriveFac，纵向附着≈接触面积口径）：后轮更宽的性能后驱起步牵引更强
-      return [[-halfF,front],[halfF,front],[-halfR,rear],[halfR,rear]].map(([x,z],i)=>{
+    const sites=sp.bike?[[0,front],[0,rear]]:[[-halfF,front],[halfF,front],[-halfR,rear],[halfR,rear]];
+    return sites.map(([x,z])=>{
       const surface=surfaceAt(x,z);
       // 逐轴宽度因子（前/后可在车库里各自 ±10 mm 级调整）；tireGrip 里的宽度是前后几何平均，
       // 供计划/车身级用量，轮端必须用 tireGripBase 再乘本轴的实际值——加宽后轮的收益只落在后轴，
       // 也不能让前轴加宽顺带抬高后轮（宽度因子重复计入）
-      return {x,z,grip:tireGripBase(sp,surface)*(i<2?1:tyreDriveFac(sp.id))*tyreWidthFac(sp.id,i<2?'F':'R').grip,road:SURFACE_PARAMS[surface],front:i<2};
+      return {x,z,grip:tireGripBase(sp,surface)*(z>0?1:tyreDriveFac(sp.id))*tyreWidthFac(sp.id,z>0?'F':'R').grip,road:SURFACE_PARAMS[surface],front:z>0};
     });
   }
   // stepVehicleMotion 的逐轮暂存：纵滑刚度 g（N per κ）、折算到轮速的刚度 A、invD=h/(I+A·h)、显式净扭矩、参考速度、
@@ -58,7 +61,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     let pts=bodyPts.get(sp.id);
     if(pts)return pts;
     const s=CAR_SHAPES[sp.id],dz=sp.wheelbase*(.5-sp.wdF),top=s.cabin[1];
-    const hw=Math.max(...s.body.map(b=>b[1])),zf=Math.max(...s.body.map(b=>b[0]))+dz,zr=Math.min(...s.body.map(b=>b[0]))+dz-(s.spareDepth||0);
+    // The lowest motorcycle point is the narrow sump, below the pegs.
+    const hw=sp.bike?.05:Math.max(...s.body.map(b=>b[1])),zf=Math.max(...s.body.map(b=>b[0]))+dz,zr=Math.min(...s.body.map(b=>b[0]))+dz-(s.spareDepth||0);
     const rw=Math.min(top[1],top[4]),yt=Math.max(top[0],top[5])-sp.cgHeight,yb=s.sill-sp.cgHeight,yf=(s.frontSill??s.sill)-sp.cgHeight;
     pts=[[hw,yf,zf],[-hw,yf,zf],[hw,yb,zr],[-hw,yb,zr],[rw,yt,top[3]+dz],[-rw,yt,top[3]+dz],[rw,yt,top[2]+dz],[-rw,yt,top[2]+dz]];
     bodyPts.set(sp.id,pts);
@@ -67,6 +71,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   // 惯量张量（本体系对角）[推导] 横摆沿用旧模型 (wb²+tw²)·.15·m（手感连续）；俯仰/侧倾按典型车辆比值估计
   function carInertia(sp){
     const Iy=(sp.wheelbase*sp.wheelbase+sp.tw*sp.tw)*.15*sp.mass;
+    if(sp.bike)return [Iy*1.12,Iy,sp.mass*.095];
     return[Iy*.8,Iy,Iy*.35];
   }
   // 6-DOF 状态惰性构造（台架裸车 / 旧代码路径兼容）：从平面字段换算，出生即在静态沉陷的静平衡，
@@ -204,6 +209,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   }
   function stepVehicleMotion(car,controls,wheels,surface,dt,opts,powerScale=1,resolveContacts=null,groundAt=null){
     const sp=car.spec,wb=sp.wheelbase,road=SURFACE_PARAMS[surface];
+    // One front and one rear contact. Split each into equal half loads for
+    // the four-channel thermal, ABS and implicit driveline solver. Each pair
+    // samples the same ground point and runs with a common angular speed.
+    if(sp.bike)wheels=[wheels[0],wheels[0],wheels[1],wheels[1]];
     const escT=ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
     const tcT=TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0];
     const setup=settings.setup[sp.id]||{},tyreOpt=!!opts.optimalTyres;
@@ -214,8 +223,11 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // 路轮角在固定子步内响应。改变路面或车速时，满舵目标可以变，当前轮角仍连续。
     const steerBlend=1-Math.exp(-(manual?24*(setup.steer??1):24)*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
-    const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??sp.wheelR,RR=fit?.[1].rolling??sp.wheelR;
-    const brake=controls.brake*sp.brakeForce/sp.mass,brakeBias=sp.brakeBias||.62;
+    const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
+    // At zero rear load, braking moment m a h equals m g times the
+    // horizontal distance from the loaded centre of mass to the front patch.
+    const stopLimit=sp.bike?.84*gravity*wb*(1-sp.wdF)/(sp.cgHeight-(sp.rideDrop||0)):Infinity;
+    const brake=Math.min(stopLimit,controls.brake*sp.brakeForce/sp.mass),brakeBias=sp.brakeBias||.62;
     const reverseRequest=controls.reverseRequest??(controls.brake>0&&controls.throttle===0);
     const wantsReverse=(manual||car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
     car.reverseHold=wantsReverse?car.reverseHold+dt:0;
@@ -231,7 +243,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // 悬挂安装位（本体系）：轮心静平衡高度 = wheelR − cgHeight（质心为原点，静止地面在 −cgHeight）。
     // rideDrop（545：避震硬件档 + 细调离地）把安装位抬高 → 弹簧平衡把车身压低同样一段 → 质心真实下移
     //（静平衡 rb.p[1] = cgHeight − rideDrop，ensureRb 的出生高度同口径，复位无瞬态）
-    const mountRadius=sp.wheelFit?.baseRadius??sp.wheelR;
+    const mountRadius=sp.bike?0:sp.wheelFit?.baseRadius??sp.wheelR;
     const mountY=mountRadius-sp.cgHeight+(sp.rideDrop||0),travel=sp.travel||.12;
     // 单轮等效转动惯量（车轮+制动盘+半轴/传动反射），随整备质量缩放 [推导 沿用旧隐式轮动力学口径]。
     // 传动反射平摊在该轴两侧：两侧同步加速或差速器咬死时与实车一致；开式差速器单侧空转时比实车多带一份发动机惯量（偏保守）
@@ -241,12 +253,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // 在设置里显式打开的选项。输入手感统一在下方转向机一处，AI/键盘/手柄同一条链。
     let wheelspin=0,kDrvSum=0,kDrvN=0;
     // 差速器配置（310 的 diff）：有机械差速器的车轴、有中央耦合的四驱
-    const dcfg=sp.diff||{},awd=sp.drive==='awd',motors=awd&&dcfg.centre==='motors';
+    const dcfg=sp.bike?{}:sp.diff||{},awd=sp.drive==='awd',motors=awd&&dcfg.centre==='motors';
     const rearDisconnected=sp.handbrakeDecouplesRear&&controls.handbrake;
     const mechF=!!(dcfg.front&&sp.drive!=='rwd'),mechR=!!(dcfg.rear&&sp.drive!=='fwd'),mechC=!!(dcfg.centre&&awd&&!motors&&!rearDisconnected),hasDiff=mechF||mechR||mechC;
     for(let i=0;i<steps;i++){
       const drive=stepPowertrain(car,controls,speed,step);
-      const escEnabled=escT&&!controls.handbrake&&speed>5;
+      const escEnabled=!sp.bike&&escT&&!controls.handbrake&&speed>5;
       const liftRegen=sp.electric&&controls.throttle===0&&!reversing?sp.regenBrake*smooth((speed-1.5)/3):0;
       const regen=braking?Math.min(liftRegen,brake*.35):liftRegen;
       // 下压力倍数（ESC/静摩擦口径沿用）：aeroDownforce·REF_MASS·v² 即气动 N（与旧 per-kg 口径逐 N 等价）
@@ -258,7 +270,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       // 救车是抽方向盘，不吃高速精细档也不吃 ease-out——反打基率 5.8×2，键盘/手柄/AI 同权。
       // 数字转向（键盘/触屏）与手柄摇杆都过 kbSteerCommand（闭环上限=前轴抓地锚，防高速搓磨
       // wind-up；slide catch 只对数字档生效）；AI 直通，与助理零耦合。
-      const steerCommand=manual?kbSteerCommand(car,sp,road,surface,speed,lateral,downMul,controls.steer,step,reversing,controls.digitalSteer!==false):controls.steer;
+      const steerCommand=manual&&!sp.bike?kbSteerCommand(car,sp,road,surface,speed,lateral,downMul,controls.steer,step,reversing,controls.digitalSteer!==false):controls.steer;
       const reqGap=steerCommand-(car.steerReq||0);
       if(reqGap){
         const attacking=reqGap*(car.steerReq||0)>=0; // 出中/同向加深=打入；回正/反向走快道
@@ -273,7 +285,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         if(Math.abs(reqGap)<.3)rate*=.35+.65*Math.abs(reqGap)/.3;
         car.steerReq=(car.steerReq||0)+clamp(reqGap,-rate*step,rate*step);
       }
-      const steer=car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,steerBlend);
+      if(sp.bike)rb.bank=rbAttitude(rb.q).roll;
+      const steer=sp.bike?riderSteer(car,car.steerReq||0,speed,lateral,tireGrip(sp,surface),manual,step):
+        car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,steerBlend);
       let push=0;
       if(escEnabled){
         const maxYaw=tireGrip(sp,surface)*gravity*downMul/speed*(tyreOpt?1:tyreAvgFac(car));
@@ -281,7 +295,15 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       }else rb.escCorrection=rb.escPush=0;
       const correction=rb.escCorrection;
       const escCut=escEnabled&&drive>0?Math.min(escT.cutCap,Math.abs(correction)*escT.cut+Math.abs(push)*1.5):0;
-      const driveRequest=reversing?-7.5*car.reversePedal:drive*(sp.electric?1:powerScale)*(1-escCut);
+      // Walking the bike backwards uses the rider's feet at very low speed.
+      const reverseAccel=sp.bike?1.5*smooth((speed+1.4)/.55):7.5;
+      let driveRequest=reversing?-reverseAccel*car.reversePedal:drive*(sp.electric?1:powerScale)*(1-escCut);
+      if(sp.bike&&!reversing){
+        // A rider eases the clutch under braking and rolls off as the front
+        // unloads. Leave a small margin for transient pitch and road grade.
+        const liftLimit=.9*gravity*wb*sp.wdF/(sp.cgHeight-(sp.rideDrop||0));
+        driveRequest=clamp(driveRequest,brake-stopLimit,liftLimit);
+      }
       // 世界系基与角速度
       const fwd=qRot(rb.q,[0,0,1]),up=qRot(rb.q,[0,1,0]),wW=qRot(rb.q,rb.w);
       // 合力/合矩（世界系）：重力先入
@@ -304,7 +326,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       for(let wi=0;wi<4;wi++){
         const delta=fit?.[wi>>1].delta??0;
         const rs=qRot(rb.q,[wheels[wi].x,mountY,wheels[wi].z]);mounts.push(rs);
-        const gnd=groundAt?groundAt(rb.p[0]+rs[0],rb.p[2]+rs[2]):FLAT_GND;gnds.push(gnd);
+        const gnd=sp.bike&&wi%2?gnds[wi-1]:groundAt?groundAt(rb.p[0]+rs[0],rb.p[2]+rs[2]):FLAT_GND;
+        gnds.push(gnd);
         const gap=(wheels[wi].front?sagF:sagR)+mountRadius+delta-(rb.p[1]+rs[1])+gnd.h; // 带符号几何穿透（<0 = 离地）
         // 车轮朝上时，向世界下方的射线不能代表悬挂接地。
         const comp=up[1]>0?clamp(gap,0,travel):0;
@@ -406,7 +429,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // 直线时左右侧向力对消，但轮胎各吃掉一段滑移曲线（生热/摩擦圆预算），弯中外侧轮承载更高 → 偏置在
         // 承载轮上不对称兑现：前外束 → 转向更锐（GT 同款手感），后内束 → 尾部更稳。滑移曲线/组合滑移/生热
         // 全部沿用既有逐轮模型自然涌现，这里只加偏置这一行
-        const toe=isFront?sp.toeF||0:sp.toeR||0;
+        const toe=sp.bike?0:isFront?sp.toeF||0:sp.toeR||0;
         const angle=(isFront?steer:0)+(wheels[wi].x<0?1:-1)*toe*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle);
         // 胎面系：车体前向绕 up 转 steer，投影到接地平面
         let t=qRot(rb.q,[sin,0,cos]);
@@ -418,7 +441,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         const vC=v3Add(rb.v,v3Cross(wW,rC));
         const wheelForward=v3Dot(vC,t),wheelSide=v3Dot(vC,lt);
         const handbrake=controls.handbrake&&!isFront;
-        const brakeShare=isFront?brakeBias:1-brakeBias;
+        // Combined braking follows the dynamic axle load as the fork dives.
+        const bias=sp.bike?clamp(frontFz/Math.max(1,allFz)+brakeBias-.60,.38,.99):brakeBias;
+        const brakeShare=isFront?bias:1-bias;
         const driveShare=isFront?fdMix:1-fdMix;
         const pedalBrake=braking?Math.max(0,brake-regen)*brakeShare*.5:0;
         // per-kg 口径的稳定性制动与迁移上限（与 pedalBrake 同单位，最后统一 ×m·R 成扭矩）
@@ -451,7 +476,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // 外倾角（545 写 camF/R，度，负=负外倾）：负外倾把接地面压向外侧承载带，弯中侧向 +|cam|·1.1%/°，
         // 接地面积缩小付出纵向 −|cam|·0.9%/°（制动/牵引都让）。静态口径直接吃满——侧倾几何带来的动态
         // 外倾损失（车身滚多少度就亏多少）v1 不建模，标 0 时零漂移
-        const cam=isFront?sp.camF||0:sp.camR||0;
+        const cam=sp.bike?0:isFront?sp.camF||0:sp.camR||0;
         if(cam){const a=Math.abs(cam);fLong*=1-a*.009;fSide*=1+a*.011}
         // 滑移峰值与 k0 成正比，分离路面先按各轮路面换算，再按机械连接关系合并。
         const driveTorque=driveRequest*m*sp.wheelR*driveShare*.5;
@@ -627,7 +652,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       // 本体系欧拉方程（对角惯量，含陀螺项）+ 四元数积分；悬挂行程随压缩率推进
       const Tb=qRotInv(rb.q,T),I=rb.I,w=rb.w;
       const gyro=[w[1]*I[2]*w[2]-w[2]*I[1]*w[1],w[2]*I[0]*w[0]-w[0]*I[2]*w[2],w[0]*I[1]*w[1]-w[1]*I[0]*w[0]];
-      w[0]+=(Tb[0]-gyro[0])/I[0]*step;w[1]+=(Tb[1]-gyro[1])/I[1]*step;w[2]+=(Tb[2]-gyro[2])/I[2]*step;
+      w[0]+=(Tb[0]-gyro[0])/I[0]*step;w[1]+=(Tb[1]-gyro[1])/I[1]*step;
+      if(sp.bike)balanceRider(rb,sp,tireLat,fzs,step);
+      else w[2]+=(Tb[2]-gyro[2])/I[2]*step;
       qInteg(rb.q,rb.w,step);
       // 车底触地保护（防穿地弹射）：质心脚下地面 + 底盘离地间隙 [估计 .16m]，穿地即托住并只留 15% 回弹，
       // 水平速度轻微刮擦衰减。不能用"四轮脚下最高地面"——一个轮压上路肩高地会把整车瞬移托起半米
@@ -656,6 +683,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       // 子步末平面投影（下一子步的驱动/ESC 判据与最后契约共用）
       const f2=qRot(rb.q,[0,0,1]),f2h=v3Norm([f2[0],0,f2[2]]);
       car.yaw=Math.atan2(f2[0],f2[2]);
+      if(sp.rig)car.trailer=trackTrailer(car.trailer,sp.rig,rb.p[0],rb.p[2],car.yaw);
       if(resolveContacts){
         car.position.x=rb.p[0];car.position.y=rb.p[1]-sp.cgHeight;car.position.z=rb.p[2];
         resolveContacts(car,Math.sin(car.yaw),Math.cos(car.yaw));

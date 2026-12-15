@@ -29,6 +29,11 @@ const mesh=(count,spread,details)=>twins(count,[
 // m3g80  G80 Competition 826M. https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-rims-wheels.html
 // gryaris  GR Yaris Circuit Pack, forged BBS. https://global.toyota/en/newsroom/toyota/30976389.html
 const factory={
+  fv2653:spoke(10,[[.32,0,.135],[.5,0,.104],[.71,0,.07],[.9,0,.12]],{hub:.46,lip:.106,dish:.117,lugs:10}),
+  fp1640:spoke(10,[[.34,0,.117],[.51,0,.115],[.74,0,.073],[.89,0,.11]],{hub:.45,lip:.118,dish:.101,lugs:10}),
+  sv650:spoke(5,[[.16,0,.065],[.48,0,.041],[.93,0,.052]],{hub:.2,dish:.035,lugs:1}),
+  gsxr750:spoke(3,[[.19,0,.091],[.5,.068,.058],[.95,.135,.074]],{hub:.21,dish:.042,lugs:1}),
+  vstrom650:mesh(16,.186,{hub:.21,dish:.06,lip:.071,lugs:1}),
   c6z06:twins(5,[[.25,.059,.055],[.44,.085,.047],[.77,.145,.042],[.98,.19,.062]],{dish:.107}),
   f458italia:spoke(5,[[.24,0,.146],[.43,0,.095],[.84,0,.055],[.99,0,.085]],{dish:.088,ridge:.48}),
   f458speciale:twins(5,[[.25,.067,.05],[.51,.098,.037],[.80,.152,.032],[.98,.235,.045]],{dish:.116,lip:.037}),
@@ -245,6 +250,16 @@ const factoryOptions={
     vents(10,.492,.164,{cap:.238,color:silver}),
     pair(5,.176,.056,{lip:.104,channel:true,color:graphite})
   ],
+  fv2653:[blade(10,.092,.06,{hub:.44,dish:.118,color:silver}),
+    vents(10,.472,.171,{cap:.27,color:silver}),pair(5,.194,.061,{hub:.41,color:graphite})],
+  fp1640:[vents(10,.486,.177,{cap:.25,color:silver}),
+    blade(10,.096,.068,{hub:.45,lip:.108,color:graphite}),pair(10,.116,.045,{lip:.08,color:silver})],
+  sv650:[blade(6,.061,.037,{hub:.21,color:graphite}),pair(5,.13,.031,{hub:.23,color:silver}),
+    blade(7,.057,.04,{hub:.24,color:graphite})],
+  gsxr750:[pair(3,.21,.045,{hub:.22,color:graphite}),blade(5,.064,.047,{hub:.23,color:silver}),
+    blade(10,.041,.029,{hub:.21,color:graphite})],
+  vstrom650:[mesh(18,.146,{hub:.215,color:silver}),blade(8,.047,.036,{hub:.25,color:graphite}),
+    pair(6,.118,.027,{hub:.225,color:silver})],
   containertruck:[
     blade(10,.086,.064,{lip:.096,dish:.104,color:silver}),
     pair(10,.104,.04,{lip:.086,dish:.118,color:graphite}),
