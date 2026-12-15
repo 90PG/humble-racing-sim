@@ -2,7 +2,9 @@
 // paint or live material intensities into the civilian fleet.
 function bakeModel(T,model,shape){
   const parts=new Map(),white=new T.Color(0xffffff);
+  const cargo=model.shell.livestock;
   function collect(node,parent,geometry=node.geometry,batchKey){
+    if(cargo&&cargo.loads[node.name]===node&&!batchKey)return;
     const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
     if(node.isMesh){
       local.makeRotationFromQuaternion(node.quaternion).setPosition(node.position);
@@ -36,6 +38,8 @@ function bakeModel(T,model,shape){
     for(const child of node.children)collect(child,local);
   }
   collect(model.shell,new T.Matrix4());
+  if(cargo)for(const [kind,mesh] of Object.entries(cargo.loads))
+    collect(mesh,new T.Matrix4(),mesh.geometry,kind);
   // Capture the stock pose even if the player is cornering or in mid-jump.
   for(const {pivot,rubber,alloy,innerTyre,innerRim,brake,stock,z} of model.wheels){
     const offset=new T.Matrix4().makeTranslation(pivot.position.x,stock.radius,z);
@@ -87,6 +91,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     // Open tractors have no glass batch.
     group.fixed=[group.paint,group.trim,group.head,group.tail];
     if(group.glass)group.fixed.push(group.glass);
+    group.pickLoad=model.shell.livestock?.pick;
     group.front=model.shell.userData.headlamps.center;
     parts.tail.computeBoundingBox();
     group.rear=parts.tail.boundingBox.getCenter(new T.Vector3());
@@ -164,6 +169,11 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
       tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
       for(const mesh of group.fixed)mesh.setMatrixAt(mesh.count++,dummy.matrix);
+      if(group.pickLoad){
+        // The same trip can leave the visible tile set and return later.
+        const load=group[c.livestock??=group.pickLoad(Math.random())];
+        if(load)load.setMatrixAt(load.count++,dummy.matrix);
+      }
       // Rotate each pair around its stock axle. Route distance progresses even off camera.
       for(const {mesh,radius,z,toOrigin} of group.axles){
         offset.makeRotationX(c.at/radius).setPosition(0,radius,z).multiply(toOrigin);

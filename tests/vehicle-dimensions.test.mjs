@@ -5,6 +5,36 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp,trafficMeshes} from '../src/js/application/runtime.mjs';
 
+test('stock trucks keep a single NZ livestock load across frames and re-entry',()=>{
+  const {loads,pick}=models.stocktruck.shell.livestock;
+  const counts={empty:0,sheep:0,cattle:0,pigs:0};
+  for(let i=0;i<100000;i++)counts[pick((i+.5)/100000)]++;
+  assert.equal(counts.empty,20000);
+  for(const [kind,head] of Object.entries({sheep:23583000,cattle:9516000,pigs:243600})){
+    assert.ok(Math.abs(counts[kind]-80000*head/33342600)<1,kind);
+    const b=new T.Box3().setFromObject(loads[kind],true);
+    const {deck,loadFront,loadRear}=CAR_SHAPES.stocktruck.commercial;
+    assert.ok(b.min.y>=deck-1e-6&&b.max.y<3.8&&b.min.z>=loadRear+.08-1e-6&&b.max.z<=loadFront-.08+1e-6,kind);
+    assert.ok(Math.max(b.max.x,-b.min.x)<=1.17+1e-6,kind);
+  }
+  const fleet=trafficMeshes({T,scene:new T.Scene(),models,shapes:CAR_SHAPES,capacity:5,shadow:new T.Texture(),ground:()=>0});
+  try{
+    const cars=[...Object.keys(counts),undefined].map((livestock,id)=>({id,livestock,type:'stocktruck',
+      x:id*10,z:0,at:0,fx:0,fz:1,yaw:0,style:0,edge:{from:0},halfWidth:1.25,halfLength:4.5}));
+    const origin={x:0,z:0};
+    fleet.render(cars,origin,0,0);
+    const chosen=cars[4].livestock;
+    assert.ok(Object.hasOwn(counts,chosen));
+    fleet.render([],origin,1,0);
+    fleet.render(cars,origin,2,0);
+    assert.equal(cars[4].livestock,chosen);
+    for(const kind of Object.keys(loads)){
+      const batch=fleet.meshes.find(m=>m.name==='Traffic stocktruck '+kind);
+      assert.equal(batch.count,chosen===kind?2:1);
+    }
+  }finally{fleet.dispose()}
+});
+
 const read=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
 const T=new Function('window',read('vendor/three')+';return window.THREE')({});
 const game=new GameContext();
