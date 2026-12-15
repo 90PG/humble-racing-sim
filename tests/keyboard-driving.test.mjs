@@ -142,6 +142,40 @@ test('ESC braking on lift is distinct from removing drive torque, with no state 
   assert.equal(car.escAct,0);assert.equal(car.rb,null);
 });
 
+test('higher ESC settings arrest a wet rear slide sooner in both directions',()=>{
+  for(const dir of [-1,1]){
+    let previous=Infinity;
+    for(const esc of [0,1,2,3]){
+      const {car,sim,frame}=driver({kmh:97.2,esc,tc:0,hz:240});
+      car.lateral=-dir*2;
+      sim.ensureRb(car).w[1]=car.yawRate=dir*1.25;
+      let peak=0;
+      for(let i=0;i<3*240;i++){
+        frame();
+        peak=Math.max(peak,Math.abs(Math.atan2(car.lateral,car.speed)));
+      }
+      assert.ok(peak<previous,'ESC '+esc+' peak sideslip '+peak);
+      previous=peak;
+      if(esc===3)assert.ok(peak<.41&&Math.abs(car.lateral)<.1&&Math.abs(car.yawRate)<.02&&car.escAct<.01);
+    }
+  }
+});
+
+test('traction control releases for the handbrake and never opposes engine braking or reversing',()=>{
+  for(const controls of [{throttle:1,handbrake:true},{throttle:0},{throttle:0,brake:1,reverseRequest:true}]){
+    const run=tc=>{
+      const {car,sim,assists}=driver({kmh:controls.reverseRequest?0:34,esc:0,tc});
+      const wheels=sim.vehicleWheels(car.spec,()=> 'ice');
+      for(let i=0;i<240;i++){
+        sim.stepVehicleMotion(car,{steer:0,brake:0,...controls},wheels,'ice',1/240,assists);
+        assert.equal(car.tcCut,0);
+      }
+      return [car.speed,...car.wheelOmega];
+    };
+    assert.deepEqual(run(3),run(0));
+  }
+});
+
 test('full digital steering stays controllable on ice at speed',()=>{
   for(const id of ['ek9','c6z06','a3rally']){
     const {key,car,frame}=driver({id,kmh:120,surface:'ice'});

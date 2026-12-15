@@ -2006,6 +2006,9 @@ const STREET_ACCEL = {
   sv650: {rollGrad:[43,65],zeroTo100:[3.3,5.8],brakeDist:[105,158]},
   gsxr750: {rollGrad:[43,65],zeroTo100:[2.8,4.9],brakeDist:[205,275]},
   vstrom650: {rollGrad:[43,65],zeroTo100:[3.8,6.3],brakeDist:[95,145]},
+  mt03: {rollGrad:[43,65],zeroTo100:[5.4,8.3],brakeDist:[90,130]},
+  monkey125: {rollGrad:[43,65],speed3s:[7,11],brakeDist:[30,49]},
+  mc22: {rollGrad:[43,65],zeroTo100:[4.9,7.8],brakeDist:[90,130]},
   containertruck: {speed3s:[4,10],brakeDist:[16,40]},
   // Strike 35 HY 的游戏限速为 25 km/h，brakeTest 从 20 km/h 起测。
   // 保留旧 40 km/h 的减速度范围，距离按 (20/40)² 换算。

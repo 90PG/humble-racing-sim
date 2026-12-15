@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {GameContext,RaceSession,simulationEnvironment,playerPlanner} from '../src/js/application/runtime.mjs';
+import {GameContext,RaceSession,drivingAssists,resolveSettings,settingsForSave,simulationEnvironment,playerPlanner} from '../src/js/application/runtime.mjs';
 import {createPrewarmer,measureInSlices} from '../src/js/application/prewarm.mjs';
 import {ReplayTape} from '../src/js/simulation/replay.mjs';
 import {calibrationRequest,measureCalibration} from '../src/js/simulation/driver-ai/calibrate.mjs';
@@ -93,9 +93,38 @@ test('simulation environment follows stage and tuning changes without UI or play
   assert.equal(env.weather.temp,23);
   assert.equal(env.track,g.track);
   assert.equal(env.stageDef,g.stageDef);
-  assert.equal(g.simulation.planAssistOf().esc,1);
+  const opts=g.simulation.planAssistOf();
+  const key=g.simulation.calibrationKey(g.simulation.CAR_SPECS.c6z06);
+  g.settings.esc=0;g.settings.tc=0;
+  assert.deepEqual(g.simulation.planAssistOf(),opts);
+  assert.equal(g.simulation.calibrationKey(g.simulation.CAR_SPECS.c6z06),key);
+  assert.ok(opts.esc>0&&opts.tc>0);
   assert.equal(g.simulation.upgradeOf('c6z06').p,2);
   assert.ok(g.simulation.planKey('c6z06',g.simulation.planCar(g.simulation.CAR_SPECS.c6z06)).startsWith('5.4.'));
+});
+
+test('manual assist preferences survive taking over from the pilot and never change its plan',()=>{
+  const g=new GameContext(),s=g.simulation,sp=s.CAR_SPECS.e90,car=s.planCar(sp);
+  const key=s.planKey(sp.id,car),calibration=s.calibrationKey(sp);
+  for(const esc of [0,1,2,3])for(const tc of [0,1,2,3]){
+    Object.assign(g.settings,{esc,tc,abs:true});
+    assert.deepEqual(drivingAssists(g.settings,false),{manual:false,esc:3,tc:3,abs:true});
+    assert.equal(s.planKey(sp.id,car),key);
+    assert.equal(s.calibrationKey(sp),calibration);
+    assert.deepEqual(drivingAssists(g.settings,true),{manual:true,esc,tc,abs:true});
+  }
+  g.settings.abs=false;
+  assert.equal(drivingAssists(g.settings,false).abs,false);
+  assert.notEqual(s.calibrationKey(sp),calibration);
+});
+
+test('driver visibility and separate helmet and suit paints round-trip by model',()=>{
+  const saved=resolveSettings({driverVisible:{mt03:false,na8:false,s2000:true,mc22:'false'},
+    carColor:{mt03:{helmet:'#D92626',suit:'#22D3EE',paint:'#abcdef'},na8:{suit:'blue',helmet:'#4488ff'}}});
+  const reloaded=resolveSettings(JSON.parse(JSON.stringify(settingsForSave(saved))));
+  assert.deepEqual(reloaded.driverVisible,{mt03:false,na8:false});
+  assert.deepEqual(reloaded.carColor.mt03,{helmet:'#d92626',suit:'#22d3ee',paint:'#abcdef'});
+  assert.deepEqual(reloaded.carColor.na8,{helmet:'#4488ff'});
 });
 
 test('player planner follows a replacement car and keeps opponent controls separate',()=>{

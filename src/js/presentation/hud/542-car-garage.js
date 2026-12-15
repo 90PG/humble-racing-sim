@@ -192,7 +192,12 @@ function renderCarDetail(tt){
   const driveRow=sp.frontDrive!=null?`<div class="row"><label>${t('garage.drive')}</label><div class="stepper" data-dsetup="drive" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${GARAGE_TUNE_FMT.drive(setupOf(tt).drive)}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`:'';
   // 外观子菜单（颜色自定义，545 setCarColor 落档）：部位页签共用一条色板——三套色板摊开太占屏，
   // 页签切部位（车漆/车顶/轮毂），色板 = 原厂块 + 预设 + 原生选色器；选中态由 syncPaintSwatches 统一刷
-  const paintTabs=`<div class="row"><div class="seg" id="car-paint-tabs">${CAR_COLOR_PARTS.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
+  const hasDriver=!!game.car.models[tt].driver;
+  const parts=CAR_COLOR_PARTS.filter(p=>hasDriver||!['helmet','suit'].includes(p));
+  if(!parts.includes(carPaintPart))carPaintPart='paint';
+  const driverRow=hasDriver?`<div class="row"><label>${t('paint.driver')}</label><div class="seg">${[true,false].map(on=>
+    `<button type="button" data-driver-show="${Number(on)}" aria-pressed="${(settings.driverVisible[tt]!==false)===on}" class="${(settings.driverVisible[tt]!==false)===on?'on':''}">${t(on?'paint.show':'paint.hide')}</button>`).join('')}</div></div>`:'';
+  const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
   box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
   if(driveGarage){
     const tabs=document.createElement('div');
@@ -346,6 +351,18 @@ function bindCarDetail(){
       return;
     }
     // 外观页签：切部位，共用色板按当前车+部位重填（选中态 syncPaintSwatches 里统一刷）
+    const driver=e.target.closest('[data-driver-show]');
+    if(driver){
+      const show=driver.dataset.driverShow==='1';
+      if(show)delete settings.driverVisible[carDetailType];
+      else settings.driverVisible[carDetailType]=false;
+      for(const button of driver.parentElement.querySelectorAll('[data-driver-show]')){
+        button.classList.toggle('on',button===driver);
+        button.setAttribute('aria-pressed',String(button===driver));
+      }
+      carColorChanged(carDetailType);
+      return;
+    }
     const pt=e.target.closest('[data-dpart-tab]');
     if(pt){
       carPaintPart=CAR_COLOR_PARTS.includes(pt.dataset.dpartTab)?pt.dataset.dpartTab:'paint';

@@ -134,6 +134,12 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
     const f=tyreTempFactor(st.t[wi],psiHot,car.spec.id,car.surface)*tyrePressureFac(psiHot,car.spec.id,car.surface,ta);
     return f*(1-.18*(settings.wear?st.wear[wi]:0));
   }
+  // Steering and braking depend on grip at the weaker axle. Also retain
+  // sensitivity to a single overheated tyre on the loaded side of a bend.
+  function tyreReserve(car){
+    const fl=tyreFac(car,0),fr=tyreFac(car,1),rl=tyreFac(car,2),rr=tyreFac(car,3);
+    return .35*Math.min(fl+fr,rl+rr)+.30*Math.min(fl,fr,rl,rr);
+  }
   // 四轮平均因子：ESC 目标横摆 / 坡道静摩擦保持这类车身级抓地用量
   function tyreAvgFac(car){
     const st=car.tyreState;
@@ -215,5 +221,5 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
     tyreInit(vehicle);
   }
 
-  return { TYRE_AMBIENT, tyreComp, tyreCompEff, TIRE_PICKS, TIRE_PICK_HINT, tyreGripFac, tyreWidthMm, tyreWidthFac, tyreDriveFac, tyreSuspFac, tyreWindow, tyreTempFactor, tyreHotPsi, tyreTargetPsi, tyrePressureFac, tyreFac, tyreAvgFac, tyreStep, tyreInit, tireGripBase, tireGrip, steeringRange, TIRE_PEAK, TYRE_SLIDE_W, tireShape, tireStiffness, resetPowertrain };
+  return { TYRE_AMBIENT, tyreComp, tyreCompEff, TIRE_PICKS, TIRE_PICK_HINT, tyreGripFac, tyreWidthMm, tyreWidthFac, tyreDriveFac, tyreSuspFac, tyreWindow, tyreTempFactor, tyreHotPsi, tyreTargetPsi, tyrePressureFac, tyreFac, tyreReserve, tyreAvgFac, tyreStep, tyreInit, tireGripBase, tireGrip, steeringRange, TIRE_PEAK, TYRE_SLIDE_W, tireShape, tireStiffness, resetPowertrain };
 }

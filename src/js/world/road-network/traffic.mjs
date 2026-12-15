@@ -12,7 +12,7 @@ export const trafficValues={
   gt93:105,tour01:37,sport95:115,saloon03:49,
   hybrid12:9,liftback10:11,city13:8,utility16:19,
   sedan05:7,pickup15:17,van20:21,f45tourer:18,e90:20,na8:24,
-  fv2653:155,fp1640:170,sv650:74,gsxr750:138,vstrom650:93,
+  fv2653:155,fp1640:170,sv650:74,gsxr750:138,vstrom650:93,mt03:57,monkey125:51,mc22:91,
   campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
   ek9:35,wrxsti:38,gr86:42,gryaris:48,s2000:53,broncoraptor:92,
   c6z06:95,m3g80:110,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
@@ -42,6 +42,7 @@ function contextWeights(road,streets,hour){
   return {
     fv2653:rank<=3?5:rank<=5?1.6:0,
     fp1640:rank<=3?4.5:rank<=5?(urban?2:1):0,
+    mt03:urban?1.6:1,monkey125:rank<=1?0:urban?1.4:.4,mc22:urban?.8:1,
     sv650:urban?1.55:.95,gsxr750:rank<=5?1.2:.65,vstrom650:rural?1.9:.85,
     logtruck:(rural?1.3:urban?.35:1)*ruralArterial,
     stocktruck:rural?2.2:urban?.3:1,

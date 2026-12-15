@@ -1,8 +1,14 @@
 import {clamp,lerp,smooth} from '../math.mjs';
 
-// MY25 Suzuki specifications. SI units, mass includes a 75 kg rider when
+// Stock specifications for each model. SI units, mass includes a 75 kg rider when
 // moving. See reference/车辆设计规范.md for source dimensions and estimates.
 export const motorcycles={
+  mt03:{length:2.09,width:.755,height:1.075,base:1.38,seat:.78,clearance:.16,kerb:166,
+    front:[110,70,17],rear:[140,70,17],lean:46,rim:0x2652b4,rate:10.5},
+  monkey125:{length:1.71,width:.755,height:1.03,base:1.145,seat:.776,clearance:.175,kerb:104,
+    front:[120,80,12],rear:[130,80,12],lean:39,rim:0xb8b6ad,rate:9.5},
+  mc22:{length:1.975,width:.675,height:1.08,base:1.345,seat:.735,clearance:.13,kerb:157,
+    front:[110,70,17],rear:[140,60,17],lean:50,rim:0xeeeae0,rate:12},
   sv650:{length:2.14,width:.76,height:1.09,base:1.445,seat:.785,clearance:.135,kerb:198,
     front:[120,70,17],rear:[160,60,17],lean:48,rim:0x967048},
   gsxr750:{length:2.03,width:.71,height:1.135,base:1.39,seat:.81,clearance:.13,kerb:190,
@@ -12,7 +18,7 @@ export const motorcycles={
 };
 
 export function motorcycleSpec(id){
-  const bike=motorcycles[id],tyres=[bike.front,bike.rear],sport=id==='gsxr750',adv=id==='vstrom650';
+  const bike=motorcycles[id],tyres=[bike.front,bike.rear],sport=id==='gsxr750'||id==='mc22',adv=id==='vstrom650';
   const mass=bike.kerb+75;
   return {id,bike,drive:'rwd',cyl:sport?4:2,bodyLength:bike.length,wheelbase:bike.base,
     axleTracks:[0,0],tw:bike.width-.30,tyreW:tyres.map(t=>t[0]),tyreProfile:tyres.map(t=>t.slice(1)),
@@ -74,7 +80,7 @@ export function balanceRider(rb,sp,force,normal,dt){
   const support=clamp((rb.frontLoad+rb.rearLoad)/weight,0,1);
   const h=sp.cgHeight,inertia=rb.I[2]+sp.mass*h*h;
   const rollMoment=h*(force*Math.cos(rb.bank)+weight*Math.sin(rb.bank));
-  const rate=sp.id==='gsxr750'?12:sp.id==='sv650'?10:8.8;
+  const rate=sp.bike.rate??(sp.id==='gsxr750'?12:sp.id==='sv650'?10:8.8);
   const rider=rate*rate*(rb.targetRoll-rb.bank)-2*rate*rb.w[2];
   const acceleration=support*clamp(rider+rollMoment/inertia,-23,23);
   rb.w[2]+=acceleration*dt;

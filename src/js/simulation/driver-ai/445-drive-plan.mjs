@@ -1,5 +1,4 @@
 import { clamp, smooth } from '../math.mjs';
-import { assistLevel } from '../vehicle-dynamics/config.mjs';
 
 export function createPlanning(context, { upgradeSig, setupSig, brakeFadeNow, lineGeo, planCaps, tireGrip, tyreSuspFac, planTightU, planFastU, planDown, planAt, planLong, lineAbsK }){
   const { settings, withDryParams, SURFACE_PARAMS } = context;
@@ -30,7 +29,7 @@ export function createPlanning(context, { upgradeSig, setupSig, brakeFadeNow, li
   // 计划缓存键：种子·赛段·车型·改装签名·调校指纹·辅助开关（改装改 spec，与调校并列进键）+ 制动热桶（.b 段）——
   // Garage/开关改动后 460/455 的帧内比对会自动重算计划；盘温衰减跨过 1/20 桶时也触发重建（490 brakeFadeNow，
   // 冷车桶值恒 .b20——原厂冷态计划键与历史逐位兼容）。桶值量化自带迟滞：fadeMul 平滑漂移，每桶只重建一次
-  function planKey(id,carX){return context.stageSeed+'.'+context.stageIndex+'.'+id+'.'+upgradeSig(id)+'.'+setupSig(id)+'.'+assistLevel(settings.esc)+assistLevel(settings.tc)+Number(settings.abs!==false)+'.b'+Math.round(brakeFadeNow(carX)*20)}
+  function planKey(id,carX){return context.stageSeed+'.'+context.stageIndex+'.'+id+'.'+upgradeSig(id)+'.'+setupSig(id)+'.'+Number(settings.abs!==false)+'.b'+Math.round(brakeFadeNow(carX)*20)}
   // carX：计划归属的车（对手车队的每台车按自己的盘温/键烘焙；缺省=玩家全局 car，玩家口径逐位不变）
   function buildDrivePlan(sp,L,carX){
     return withDryParams(()=>buildDryDrivePlan(sp,L,carX));
@@ -54,11 +53,6 @@ export function createPlanning(context, { upgradeSig, setupSig, brakeFadeNow, li
     const limits=k=>{
       for(let i=0;i<=n;i++){
         const g=geo.grade[i],hold=Math.abs(SURFACE_PARAMS[sf[i]].rollDrag+grav*g),v0=k[i]>1e-6?Math.min(sp.topSpeed,Math.sqrt(PLAN_LAT_CAP*G[i]/k[i])):sp.topSpeed,fT=smooth(clamp((tb[i]-PLAN_TU0)/Math.max(10,PLAN_TUT*v0),0,1));
-        // 辅助档位也是判断输入：ESC 关掉后没有"推回正轨"的兜底，横向占用收一档——
-        // 旧 .94/.96 与跟踪器的防推头限幅、挤出走线降额（450）叠加后余量重复，关档 AI 在干柏油上
-        // 每个弯都白让 3–4% 弯速（实测 na8 Manfeild 1:39→目标 1:35 里最大的一块）。收窄到 .97/.98；
-        // 标准/全档标定里的稳态极限就是带 ESC 量出来的，照常贴
-        const aidU=[.97,.98,1,1][assistLevel(settings.esc)];
         // 低附路面的占用余量按"滑出去之后还能收回多少抓地"收窄：过峰后的残存抓地（slideGrip）干柏油还有八成、
         // 湿柏油只剩七成——湿地上贴 97% 稳态极限开，一个载荷波动 / 一脚晚刹就是推头出弯（实测 SS02 湿地弯三次同一处冲出）。
         // 占用从 UFRAC（场地 / 干柏油）收到 .88×UFRAC（湿柏油），碎石雪泥另有 PLAN_LAT_SLIP 封顶
@@ -75,7 +69,7 @@ export function createPlanning(context, { upgradeSig, setupSig, brakeFadeNow, li
         // 最小直道全额，代价集中在走线切深的弯心；干柏油（1.25-1.42）零影响，环线 parity 不受扰动
         const margin=(context.track.width||12)*.5-Math.abs(L.off[i]||0);
         const edge=SURFACE_PARAMS[sf[i]].mu>=PLAN_EDGE_MU?1:margin>=PLAN_EDGE_M0?1:margin<=PLAN_EDGE_M1?PLAN_EDGE_U:PLAN_EDGE_U+(margin-PLAN_EDGE_M1)/(PLAN_EDGE_M0-PLAN_EDGE_M1)*(1-PLAN_EDGE_U);
-        const u=Math.min(PLAN_LAT_CAP*(PLAN_TU+(1-PLAN_TU)*fT)*aidU,SURFACE_PARAMS[sf[i]].mu<.72?PLAN_LAT_SLIP:1,uM*planFastU(caps.surf[sf[i]],k[i])*edge,uTight*edge);
+        const u=Math.min(PLAN_LAT_CAP*(PLAN_TU+(1-PLAN_TU)*fT),SURFACE_PARAMS[sf[i]].mu<.72?PLAN_LAT_SLIP:1,uM*planFastU(caps.surf[sf[i]],k[i])*edge,uTight*edge);
         let lat=Math.max(.12*G[i],Math.sqrt(Math.max(0,(u*G[i])**2-hold*hold))),vi=k[i]>1e-6?Math.sqrt(lat/k[i]):sp.topSpeed;
         const kv=geo.kg[i];
         // 坡顶/坡底竖向载荷因子（与下压力同口径，来源是竖向曲率）：坡顶 kg<0 时轮胎载荷按 1+kg·v²/g 卸载，

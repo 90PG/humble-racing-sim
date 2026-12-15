@@ -45,7 +45,7 @@ function garagePhoto(type,view){
       group.add(part);
     }
   }
-  group.traverse(o=>{o.visible=true});
+  group.traverse(o=>{o.visible=!o.userData.driver||settings.driverVisible[type]!==false});
   group.rotation.set(0,wheel?.15:detail?.36:model.trailer?.64:.93,0);
   group.rotateOnWorldAxis(new T.Vector3(0,0,1),wheel?0:-.16);
   const bounds=new T.Box3().setFromObject(group,true);

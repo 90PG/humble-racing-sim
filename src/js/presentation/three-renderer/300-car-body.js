@@ -943,12 +943,13 @@ function vehicleParts(parent){
 function motorcycleFork(wheel,spec,paint){
   const fork=new T.Group(),{tube,block,finish}=vehicleParts(fork);
   const alloy=new T.MeshStandardMaterial({color:0xabb7c4,metalness:.64,roughness:.38});
-  const gold=spec.id==='gsxr750'?new T.MeshStandardMaterial({color:0xc59146,metalness:.57,roughness:.43}):alloy;
-  const {radius,z}=wheel,high=spec.id==='vstrom650';
+  const gold=['mt03','monkey125','gsxr750'].includes(spec.id)?new T.MeshStandardMaterial({color:0xc59146,metalness:.57,roughness:.43}):alloy;
+  const {radius,z}=wheel,high=spec.id==='vstrom650',mini=spec.id==='monkey125';
+  const top=mini?.886:high?1.078:spec.id==='mc22'?.805:spec.id==='gsxr750'?.864:.97;
   for(const s of [-1,1]){
     const x=s*.098;
-    tube(gold,[x,0,0],[x,(high?1.078:spec.id==='gsxr750'?.864:.97)-radius,(high?.343:.443)-z],.026,.033);
-    tube(alloy,[x,0,0],[x,.525-radius,-.092],.035,.034);
+    tube(gold,[x,0,0],[x,top-radius,(mini?.31:high?.343:.443)-z],.026,.033);
+    tube(alloy,[x,0,0],[x,(mini?.438:.525)-radius,mini?-.072:-.092],.035,.034);
   }
   for(let i=-4;i<=4;i++){
     const t=i*.146,r=radius+.035;
@@ -959,8 +960,125 @@ function motorcycleFork(wheel,spec,paint){
   wheel.fork=fork;
 }
 
+function bikeBars(sp){
+  if(sp.id==='monkey125')return [.969,.244];
+  if(sp.id==='vstrom650')return [1.115,.29];
+  return [sp.id==='mc22'?.852:sp.id==='gsxr750'?.90:1.005,.39];
+}
+
+function buildMonkey(parent,shape,spec,paint,accent,glass,trim,head,tail){
+  const {seat:h,width,base,height}=spec.bike,r=base/2,rear=shape.body[0][0];
+  const {tube,ball,block,fairing,finish}=vehicleParts(parent);
+  const chrome=new T.MeshStandardMaterial({color:0xc5ccd1,metalness:.73,roughness:.27});
+  const black=new T.MeshStandardMaterial({color:0x11151b,roughness:.85});
+  const [y,z]=bikeBars(spec);
+  const rearR=factoryWheel(spec,1).radius;
+  // Short wheelbase, deep bench seat, pressed steel tank, twin shocks and high exhaust.
+  fairing(black,[[-.64,.099,h-.125,h-.04],[-.51,.165,h-.131,h],
+    [-.13,.17,h-.122,h],[.008,.12,h-.105,h-.024]]);
+  ball(paint,.0,.747,.131,.156,.126,.186);
+  ball(chrome,0,.871,.115,.039,.01,.036);
+  tube(trim,[0,.453,.001],[0,.815,.328],.067);
+  block(trim,.26,.189,.233,0,.299,-.06);
+  block(black,.175,.137,.166,0,.339,.122,.14);
+  for(let j=0;j<6;j++)block(chrome,.196,.134,.009,0,.345,.057+j*.024,.14);
+  block(tail,.135,.059,.044,0,.608,-.647);
+  tube(trim,[0,.608,-.647],[0,.444,rear+.022],.02);
+  block(chrome,.177,.106,.018,0,.438,rear+.009);
+  for(const side of [-1,1]){
+    const x=side*.132;
+    tube(trim,[x,rearR,-r],[x,.32,-.086],.03,.043);
+    tube(chrome,[x,rearR,-r],[x,.648,-.419],.029,.035);
+    for(let j=0;j<7;j++)tube(accent,[x,.346+j*.037,-.537+j*.014],[x,.361+j*.037,-.531+j*.014],.042);
+    tube(trim,[x,.332,-.08],[x,.638,-.5],.022);
+    ball(paint,x,.547,-.23,.035,.103,.132);
+    tube(chrome,[x,.28,-.062],[side*.212,.28,-.062],.015);
+    tube(chrome,[x,.292,-.08],[side*.158,.292,-.08],.091);
+    tube(chrome,[0,.86,.317],[side*.259,y,z],.015);
+    tube(black,[side*.259,y,z],[side*width/2,y,z],.021);
+    tube(chrome,[side*.211,y,z],[side*.287,height-.045,z+.105],.008);
+    ball(glass,side*.287,height-.045,z+.105,.051,.045,.018);
+    ball(accent,side*.154,.779,.438,.032,.032,.034);
+  }
+  tube(chrome,[0,.741,.293],[0,.741,.485],.11,.118,16);
+  ball(head,0,.741,.483,.099,.099,.037);
+  tube(chrome,[.085,.318,.201],[.155,.214,.184],.022);
+  tube(chrome,[.155,.214,.184],[.169,.471,-.19],.023);
+  tube(black,[.169,.471,-.19],[.169,.603,-.594],.059,.069);
+  block(chrome,.041,.098,.389,.224,.545,-.403,.313);
+  for(let i=0;i<6;i++)ball(black,.246,.506+i*.016,-.291-i*.05,.005,.013,.017);
+  finish();
+  parent.userData.headlamps={center:new T.Vector3(0,.741,.49),head,day:head.emissiveIntensity};
+}
+
+// A separate group keeps the human's appearance out of the vehicle's paint
+// and its physical mass. The driver sits on the right in the two NZ roadsters.
+function buildDriver(parent,shape,spec,trim){
+  const group=new T.Group(),{tube,ball,block,finish}=vehicleParts(group);
+  group.userData.driver=true;
+  group.name='Driver';
+  const helmet=new T.MeshStandardMaterial({color:0xf6f4ee,roughness:.23,metalness:.24});
+  const suit=new T.MeshStandardMaterial({color:0x21447d,roughness:.68});
+  const visor=new T.MeshStandardMaterial({color:0x142534,roughness:.12,metalness:.52});
+  const black=new T.MeshStandardMaterial({color:0x111722,roughness:.67});
+  const white=new T.MeshStandardMaterial({color:0xdde5ec,roughness:.6});
+  const b=spec.bike,mini=spec.id==='monkey125',tuck=spec.id==='mc22'||spec.id==='gsxr750';
+  const upright=mini||spec.id==='vstrom650';
+  const x=b?0:.30,y=b?b.seat:.455,z=b?(mini?-.212:-.155):shape.cockpit[0]+.359;
+  const sy=y+(tuck?.386:upright?.565:b?.507:.506),sz=z+(tuck?.384:upright?.092:b?.211:-.04);
+  const hy=sy+.186,hz=sz+(tuck?.123:.062);
+  const [barY,barZ]=b?bikeBars(spec):[y+.355,z+.37];
+  const arm=b?.268:.217;
+  ball(suit,x,y+.074,z,.156,.118,.175);
+  tube(suit,[x,y+.1,z],[x,sy,sz],.144,.172,14);
+  ball(suit,x,sy-.038,sz,.195,.101,.123);
+  tube(black,[x,sy,sz],[x,sy+.104,sz+.032],.08);
+  // Belt, two piping seams, contrasting shoulder pads and racing gloves.
+  tube(black,[x,y+.122,z],[x,y+.158,z+.013],.15);
+  for(const side of [-1,1]){
+    const a=x+side*.139;
+    tube(white,[x+side*.094,y+.171,z-.091],[x+side*.133,sy-.032,sz-.103],.012);
+    const elbow=[x+side*arm,sy-(tuck?.193:.226),sz+(b?.047:.128)];
+    const wrist=[x+side*(b?b.width/2-.075:.137),barY,barZ];
+    tube(suit,[a,sy,sz],elbow,.079,.061);
+    tube(suit,elbow,wrist,.063,.042);
+    ball(black,x+side*.178,sy-.024,sz,.071,.075,.075);
+    ball(white,x+side*.178,sy+.016,sz,.065,.049,.07);
+    ball(black,...elbow,.065,.065,.07);
+    ball(black,...wrist,.053,.049,.056);
+    if(b){
+      const knee=[side*.183,y-(mini?.158:.207),mini?.024:tuck?.133:.104];
+      const foot=[side*.18,mini?.314:.362,mini?-.044:tuck?-.222:-.134];
+      tube(suit,[side*.094,y+.061,z],knee,.091,.077);
+      ball(black,...knee,.084,.081,.082);
+      tube(suit,knee,foot,.074,.052);
+      tube(black,foot,[foot[0],foot[1]+.108,foot[2]+.024],.054,.063);
+      ball(black,...foot,.064,.056,.11);
+    }else{
+      tube(suit,[a,y+.061,z],[x+side*.099,y+.1,z+.3],.08,.067);
+      tube(black,[x+side*.139,sy-.006,sz+.071],[x+side*.085,y+.149,z+.122],.022);
+    }
+  }
+  if(!b){
+    for(let j=0;j<16;j++){
+      const p=i=>[x+.137*Math.cos(i*Math.PI/8),barY+.137*Math.sin(i*Math.PI/8),barZ];
+      tube(black,p(j),p(j+1),.016);
+    }
+    block(trim,.275,.026,.026,x,barY,barZ);
+    tube(trim,[x,barY,barZ],[x,barY-.061,shape.cockpit[1]],.039);
+  }
+  ball(helmet,x,hy,hz,.136,.154,.158);
+  ball(visor,x,hy+.008,hz+.061,.14,.077,.126);
+  ball(helmet,x,hy-.071,hz+.065,.13,.068,.121);
+  block(black,.076,.016,.014,x,hy-.072,hz+.182);
+  for(const side of [-1,1])ball(trim,x+side*.137,hy+.005,hz+.018,.008,.027,.027);
+  finish();parent.add(group);
+  return {group,helmet,suit};
+}
+
 function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
-  const {bike:b,id}=spec,sport=id==='gsxr750',adv=id==='vstrom650';
+  const {bike:b,id}=spec,sport=id==='gsxr750'||id==='mc22',adv=id==='vstrom650';
+  if(id==='monkey125')return buildMonkey(parent,shape,spec,paint,accent,glass,trim,head,tail);
   const {seat:h,width,height}=b,axle=b.base/2,rear=shape.body[0][0];
   const {tube,ball,block,fairing,finish}=vehicleParts(parent);
   const alloy=new T.MeshStandardMaterial({color:0xa1a7ae,metalness:.65,roughness:.38});
@@ -968,7 +1086,8 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
   const dark=new T.MeshStandardMaterial({color:0x11161e,roughness:.82});
   const stripe=new T.MeshStandardMaterial({color:0xe2e7eb,roughness:.44});
 
-  const barY=sport?.90:adv?1.115:1.005,barZ=adv?.29:.39;
+  const [barY,barZ]=bikeBars(spec);
+  const blue=id==='mc22'?new T.MeshStandardMaterial({color:0x153578}):null;
   const backR=factoryWheel(spec,1).radius;
   // Rising tail, pillion pad, concave saddle and scalloped fuel tank.
   fairing(paint,[[rear+.18,.068,h+.09,h+.14],[-.49,.15,h+.02,h+.13],
@@ -996,7 +1115,7 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
     tube(dark,[s*.169,.369,0],[s*.177,.369,0],.085);
     tube(trim,[0,barY-.07,barZ+.03],[s*(width/2-.125),barY,barZ],.018);
     tube(dark,[s*(width/2-.125),barY,barZ],[s*width/2,barY,barZ],.024);
-    const mirrorY=adv?1.26:sport?1.066:1.05;
+    const mirrorY=adv?1.26:sport?height-.069:height-.04;
     tube(trim,[s*.232,barY,barZ],[s*(width/2-.066),mirrorY,barZ+.085],.011);
     ball(glass,s*(width/2-.065),mirrorY,barZ+.085,.065,.04,.027);
     tube(alloy,[s*.13,.32,-.18],[s*.22,.32,-.18],.016);
@@ -1030,35 +1149,29 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
         block(dark,.024,.075,.18,s*.187,.572,.198,-.33);
       }
     }
-    for(const s of [-1,1])ball(head,s*.077,adv?.932:.88,.697,.069,.043,.035);
+    for(const s of [-1,1]){
+      if(id==='mc22'){
+        tube(trim,[s*.079,.874,.672],[s*.079,.874,.704],.078,.078,16);
+        ball(head,s*.079,.874,.705,.068,.068,.034);
+        block(accent,.018,.1,.36,s*.17,.668,.244,-.38);
+        block(blue,.02,.038,.308,s*.187,.474,.159,-.38);
+      }else ball(head,s*.077,adv?.932:.88,.697,.069,.043,.035);
+    }
+  }else if(id==='mt03'){
+    // Compact projector, two high running lights and faceted tank scoops.
+    fairing(trim,[[.408,.132,.762,.987],[.56,.153,.806,.961],[.624,.065,.813,.91]]);
+    ball(head,0,.844,.622,.057,.055,.032);
+    for(const side of [-1,1]){
+      tube(head,[side*.044,.913,.611],[side*.131,.947,.555],.012,.018);
+      block(paint,.067,.164,.243,side*.166,.698,.224,.43);
+      block(accent,.069,.035,.237,side*.169,.729,.227,.43);
+      block(trim,.037,.081,.203,side*.166,.63,.237,-.23);
+    }
   }else{
     tube(trim,[0,.847,.48],[0,.847,.643],.105,.123,16);
     tube(alloy,[0,.847,.643],[0,.847,.66],.124,.124,16);
     ball(head,0,.847,.658,.109,.109,.037);
     block(accent,.197,.066,.103,0,.976,.466,.34);
-  }
-  // Helmeted rider. The sport version tucks over the tank and uses rearsets.
-  const shoulder=[0,h+(sport?.386:adv?.582:.51),sport?.229:adv?-.028:.061];
-  const [,sy,sz]=shoulder;
-  ball(dark,0,h+.074,-.154,.155,.118,.185);
-  tube(trim,[0,h+.1,-.15],shoulder,.146,.173,12);
-  ball(accent,0,sy-.036,sz-.05,.213,.109,.141);
-  tube(dark,[0,sy,sz],[0,sy+.137,sz+.059],.079);
-  const helmetY=sy+.187,helmetZ=sz+.102;
-  ball(stripe,0,helmetY,helmetZ,.139,.151,.162);
-  ball(glass,0,helmetY+.012,helmetZ+.067,.141,.087,.124);
-  ball(paint,0,helmetY-.07,helmetZ+.071,.135,.065,.115);
-  for(const s of [-1,1]){
-    const elbow=[s*.276,sy-.187,sz+.04],wrist=[s*(width/2-.075),barY,barZ];
-    tube(dark,[s*.129,sy,sz],elbow,.079,.06);
-    tube(trim,elbow,wrist,.064,.046);
-    ball(paint,s*.184,sy-.032,sz,.067,.077,.076);
-    ball(dark,...wrist,.053,.041,.052);
-    const knee=[s*.186,h-.209,sport?.133:.104],foot=[s*.178,.36,sport?-.24:-.136];
-    tube(dark,[s*.094,h+.061,-.148],knee,.09,.078);
-    ball(trim,...knee,.085,.081,.081);
-    tube(trim,knee,foot,.072,.052);
-    ball(dark,...foot,.064,.057,.129);
   }
   finish();
   parent.userData.headlamps={center:new T.Vector3(sport||adv?.077:0,adv?.932:sport?.88:.847,.71),head,day:head.emissiveIntensity};

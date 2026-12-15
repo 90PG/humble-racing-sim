@@ -266,6 +266,9 @@ const CAR_SHAPES={
     roofline:[[1.20,.976],[.24,1.555],[-1.37,1.525],[-2.066,1.052]],
     glassRoof:[0,2]
   },
+  mt03:motorcycleShape('mt03'),
+  monkey125:motorcycleShape('monkey125'),
+  mc22:motorcycleShape('mc22'),
   sv650:motorcycleShape('sv650'),
   gsxr750:motorcycleShape('gsxr750'),
   vstrom650:motorcycleShape('vstrom650'),

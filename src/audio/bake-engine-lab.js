@@ -8,7 +8,7 @@ const displacement={c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,m3g8
   hybrid12:1.5,liftback10:1.8,city13:1.4,utility16:2.5,
   broncoraptor:3,wrxsti:2.5,ek9:1.595,s2000:2,na8:1.8,gryaris:1.6,gr86:2.4,sedan05:1.8,pickup15:2.8,van20:2.8,f45tourer:1.5,
   campervan:2.2,bus:3.0,logtruck:6.6,stocktruck:4.5,milktruck:6.7,containertruck:3.0,tractor:1.318,
-  fv2653:12.809,fp1640:10.671,sv650:.645,gsxr750:.75,vstrom650:.645};
+  fv2653:12.809,fp1640:10.671,sv650:.645,gsxr750:.75,vstrom650:.645,mt03:.320,monkey125:.123,mc22:.249};
 const bases=Array.from({length:harmonics},(_,i)=>Array.from({length:samples},(_,j)=>{
   const phase=2*Math.PI*(i+1)*j/samples;
   return [Math.cos(phase)*2/samples,Math.sin(phase)*2/samples];
@@ -21,6 +21,7 @@ function readDefinitions(file,name){
 
 // Bore and stroke (mm), geometric compression, approximate intake path (m).
 const engineDimensions={
+  mt03:[68,44.1,11.2,.2],monkey125:[50,63.1,10,.22],mc22:[48.5,33.8,11.5,.14],
   sv650:[81,62.6,11.2,.21],vstrom650:[81,62.6,11.2,.26],gsxr750:[70,48.7,12.5,.17],
   hybrid12:[75,84.7,13.4,.39],liftback10:[80.5,88.3,13,.44],
   city13:[73,82,10,.29],utility16:[90,98,10.4,.42],sedan05:[79,91.5,10,.36],

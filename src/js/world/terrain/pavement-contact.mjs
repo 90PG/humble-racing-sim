@@ -7,10 +7,15 @@ const strips=new WeakMap();
 // Use a centred moving footprint along the direction of travel, shared by the
 // tyres AND the underside. The raw sample still controls layer changes.
 export function pavementContact(car,raw){
-  const v=Math.abs(car.speed),mix=smooth((v-5)/9);
+  // Full filtering by 28 km/h. A deck joint can unload both axles
+  // even on a slow interchange if raw height steps reach the dampers.
+  const v=Math.abs(car.speed),mix=smooth((v-2)/5.5);
   if(!mix)return raw;
   const {x,z}=car.position,fx=Math.sin(car.yaw),fz=Math.cos(car.yaw);
-  const span=clamp(v*.116,7,10.5);
+  // Keep the smoothing time roughly constant as speed rises. Country
+  // highways can alternate +/- 15 cm every 15–25 metres. At 70 m/s a
+  // fixed seven-metre window passes that straight into the dampers.
+  const span=clamp(v*.45,7,36);
   const half=.7;
   // Reuse cross sections between frames. Rebuild after a turn, a lane
   // change or a reset. The lattice is fixed in metres, independent of fps.
@@ -37,13 +42,17 @@ export function pavementContact(car,raw){
   section(mid,0);
   for(let j=mid+1;j<=to;j++)section(j,1);
   for(let j=mid-1;j>=from;j--)section(j,-1);
+  // Do not fit through a bridge end or a drop onto another road layer.
+  let lo=mid,hi=mid;
+  while(lo>from&&Math.abs(rows.get(lo-1).h-rows.get(lo).h)<.48)lo--;
+  while(hi<to&&Math.abs(rows.get(hi+1).h-rows.get(hi).h)<.48)hi++;
   function fit(t,r,h){
     let n=0,sy=0,st=0,ss=0,sty=0,sr=0;
-    for(let j=Math.ceil(t-span);j<=t+span;j++){
+    for(let j=Math.max(lo,Math.ceil(t-span));j<=Math.min(hi,t+span);j++){
       const row=rows.get(j);
       if(!row)continue;
       const d=j-t,y=row.h+row.slope*r;
-      const q=1-(d/span)**2;
+      const q=(1-(d/span)**2)**2;
       if(Math.abs(y-h)>.48+.22*Math.abs(d)||Math.abs(row.slope)>.24)continue;
       n+=q;sy+=q*y;st+=q*d;ss+=q*d*d;sty+=q*d*y;sr+=q*row.slope;
     }

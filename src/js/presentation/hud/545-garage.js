@@ -65,7 +65,7 @@ applyAllSetups(); // 启动即把持久化的调校落到 spec（载入顺序：
 // 与 setup 不同轨：不进 setupSig、不碰物理、不作废本圈（比赛中改色只换皮）。法域在 030 的 CAR_COLOR_RE
 const PAINT_SWATCHES=['#f2f4f7','#1d2126','#d92626','#e07b2e','#e8b32a','#4c8967','#22d3ee','#255fb8','#7d2230','#70828f'];
 const PAINT_SWATCH_NAMES=['paint.pearlWhite','paint.obsidianBlack','paint.rallyRed','paint.blazeOrange','paint.sunsetYellow','paint.mossGreen','paint.iceCyan','paint.teamBlue','paint.burgundy','paint.gunmetal'];
-const PAINT_LABEL={paint:'paint.part.paint',roof:'paint.part.roof',rim:'paint.part.rim'};
+const PAINT_LABEL={paint:'paint.part.paint',roof:'paint.part.roof',rim:'paint.part.rim',helmet:'paint.part.helmet',suit:'paint.part.suit'};
 function setCarColor(type,part,hex){
   if(!CAR_COLOR_PARTS.includes(part)||!CAR_COLOR_RE.test(hex))return;
   (settings.carColor[type]||(settings.carColor[type]={}))[part]=hex.toLowerCase();

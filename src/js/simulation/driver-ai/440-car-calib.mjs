@@ -1,5 +1,5 @@
 import { lerp, clamp } from '../math.mjs';
-import { assistLevel } from '../vehicle-dynamics/config.mjs';
+import { drivingAssists } from '../vehicle-dynamics/config.mjs';
 
 export function createCalibration(context, { resetPowertrain, vehicleWheels, tyreSuspFac, stepVehicleMotion, tireGrip, totalGearRatio, steeringRange, upgradeSig, setupSig, SPEC_BASE, REF_MASS }){
   const { settings, SURFACE_PARAMS } = context;
@@ -21,13 +21,12 @@ export function createCalibration(context, { resetPowertrain, vehicleWheels, tyr
   const PLAN_COMB=1,PLAN_LATINFL=1.02,PLAN_DMARG=1.0,PLAN_EVBM=1.02;
   // optimalTyres：标定按"最优温度"口径（485 轮胎模型跳过温度积分、因子恒 1）——
   // 与抓地基线（SURFACE_PARAMS）同为干燥基准，能力表才与"实时状态缩放"架构自洽。
-  // 其余辅助开关与执行侧（490 updateCar 的 vehicleAssists）同口径：用户关掉 ABS/TC/ESC，标定量到的就是
-  // 打折后的真实能力（无 ABS 的抱死制动均值、无 TC 的低附牵引），计划不会命令关掉辅助后给不出来的东西。
+  // 与执行侧共用自动驾驶的稳定控制和牵引控制，ABS 仍按车辆设置标定。
   // 悬挂调校（suspK/suspD，545 写回 spec）在此生效的路径有两条：平整路面的稳态/加减速由物理直测（悬挂决定
   // 载荷转移与俯仰/侧倾），颠簸路面（碎石/雪/泥/草）另乘 tyreSuspFac 接地折减（485）——稳态标定看不出颠簸损失，
   // 那是接地载荷波动，工程口径是"平地标定 × 颠簸折减"。软悬挂碎石路上的定圆 umax 与牵引都更高
   function planAssistOf(){
-    return{manual:false,esc:assistLevel(settings.esc),tc:assistLevel(settings.tc),abs:settings.abs!==false,optimalTyres:true,slopeF:0,slopeS:0};
+    return{...drivingAssists(settings,false),optimalTyres:true,slopeF:0,slopeS:0};
   }
   let planCtl={steer:0,throttle:0,brake:0,handbrake:false};
   function planAt(tbl,x){const b=Math.floor(x);return b>=0&&b<tbl.length?tbl[b]:0}
@@ -196,7 +195,7 @@ export function createCalibration(context, { resetPowertrain, vehicleWheels, tyr
     // 拉力强制胎（485 tyreCompEff）也进键：同一辆车在拉力段与环线的草地/碎石能力表是两套口径
     // （拉力段恶劣面按拉力胎量），环线赛段的草地表不能复用拉力段测的——Math.min(1,power) 让
     // changbai 与环线赛段的 power 段相同，没有这个位就会串
-    return sp.id+'|'+upgradeSig(sp.id)+'|'+setupSig(sp.id)+'|'+power+'|'+assistLevel(settings.esc)+assistLevel(settings.tc)+Number(settings.abs!==false)+(context.stageDef.rally?'R':'')+'|';
+    return sp.id+'|'+upgradeSig(sp.id)+'|'+setupSig(sp.id)+'|'+power+'|auto3'+Number(settings.abs!==false)+(context.stageDef.rally?'R':'')+'|';
   }
   function calibrationSurfaces(){
     const track=context.track,n=track.count;

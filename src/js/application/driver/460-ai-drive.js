@@ -82,8 +82,9 @@ function roamDrive(dt){
   }
   st.reverseRequest=false;
   const flow=game.traffic?.track===game.track?game.traffic:null;
-  const dryGrip=typeof tireGrip==='function'?tireGrip(sp,'tarmac'):undefined;
-  const pilot=RallyRuntime.pilotPlan(nav,game.track,game.car,game.weather?.wet,dryGrip);
+  const conditions=game.simulation&&RallyRuntime.pilotConditions(game.car,game.simulation,
+    game.weather,settings.abs!==false,SURFACE_PARAMS.tarmac.mu);
+  const pilot=RallyRuntime.pilotPlan(nav,game.track,game.car,game.weather?.wet,conditions);
   if(v<=8||roamCtl.revT>0||game.car.roamAutoReverse||pilot.steering?.id!==sp.id)pilot.steering=null;
   const cars=flow?.cars||[];
   if(RallyRuntime.startTurn(pilot,nav,game.track,game.car,cars,st)){
@@ -198,16 +199,21 @@ function roamDrive(dt){
     const step=Math.min(.05,dt);
     const lineAngle=wrapA(pilot.heading-game.car.yaw);
     const returning=!pilot.pass&&!pilot.creep&&Math.abs(lineAngle)<.32;
-    const rate=returning?v*Math.sin(lineAngle):0;
+    // In a sustained bend the body points inside the velocity vector.
+    // Follow the measured course while both axles grip. Fade the sideslip
+    // term once the rear breaks loose, so countersteer can arrest a spin.
+    const steady=clamp((.078-Math.abs(slip))/.038,0,1)*clamp((v-22)/16,0,1);
+    const course=sp.bike?0:steady*slip;
+    const rate=returning?v*Math.sin(lineAngle-course):0;
     const damping=(sp.bike?.54:1.32)+.9*(1-pilot.traction);
-    const aim=(2*v*Math.sin(alpha-(sp.bike?1:.22)*slip)+damping*rate)/horizon;
-    const grip=(sp.rig?4.6:sp.bike?7.5:10)*pilot.traction;
+    const aim=(2*v*Math.sin(alpha-(sp.bike?1:.22)*slip-.58*course)+damping*rate)/horizon;
+    const grip=(sp.rig?4.6:sp.bike?9.2:10)*pilot.traction;
     // Only trim persistent small errors under grip. Release on a lane
     // change, in the air or at saturation to avoid overshooting on landing.
     const active=returning&&Math.abs(err)<1.1&&Math.abs(rate)<1&&Math.abs(aim)<grip&&
       !game.car.rb?.travel?.every(y=>y<=0);
     state.bias=active?clamp(state.bias+err*step,-1.6,1.6):state.bias*Math.exp(-4*step);
-    const requested=clamp(aim+.34*state.bias,-grip,grip);
+    const requested=clamp(aim+.34*state.bias-(conditions?.crosswind||0),-grip,grip);
     const slew=step*(sp.bike?25:120);
     state.accel+=clamp(requested-state.accel,-slew,slew);
     const yawError=state.accel/v-game.car.yawRate;
@@ -216,8 +222,26 @@ function roamDrive(dt){
       const share=clamp(corner/(9.81*pilot.traction),0,1);
       st.brake=Math.min(st.brake,(7.5-4.5*share)*pilot.traction*sp.mass/sp.brakeForce);
     }
+    // Reserve lateral grip while the rear is moving out. Applying full
+    // brakes in response to sideslip alone unloads the rear even further.
+    const rear=Math.abs(Math.atan2((game.car.lateral||0)-game.car.yawRate*sp.wheelbase*(sp.wdF??.5),v));
+    const instability=clamp((rear-.052)/.084,0,1);
+    if(instability>0){
+      st.throttle*=1-instability;
+      if(!blocked&&pilot.gap>v*1.25)st.brake=Math.min(st.brake,1-.84*instability);
+      state.bias=0;
+    }
     const ack=Math.atan(sp.wheelbase*state.accel/(v*v));
-    const correction=sp.bike?0:.2*yawError+.6*(slip-clamp(slip,-.05,.05));
+    // Observe how much more lock than the kinematic steering angle the
+    // tyres actually need. In a long wet bend yaw feedback alone leaves a
+    // persistent shortfall, even with the pursuit command at its limit.
+    const yaw=game.car.yawRate;
+    const loaded=!sp.bike&&returning&&pilot.curve[p0]>.0002&&Math.abs(yaw)>.012&&yaw*state.accel>0&&rear<.064&&
+      !game.car.rb?.travel?.every(y=>y<=0);
+    const extra=loaded?game.car.steerAngle-Math.atan(sp.wheelbase*yaw/v):0;
+    const trim=state.trim||0;
+    state.trim=trim+(clamp(extra||0,-.032,.032)-trim)*(1-Math.exp(-step*(loaded?3.2:12)));
+    const correction=sp.bike?0:state.trim+.2*yawError+.6*(slip-clamp(slip,-.05,.05));
     const blend=clamp((v-8)/9,0,1);
     steer+=blend*((ack+correction)/lock-steer);
   }

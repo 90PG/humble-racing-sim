@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import {fitRoamResolution} from '../src/js/presentation/hud/fps.mjs';
 import {playerRoadCost} from '../src/js/world/road-network/player-route.mjs';
 import {trafficEdge} from '../src/js/world/road-network/traffic-route.mjs';
-import {pilotPlan,avoidTraffic,startTurn,reverseForRoom} from '../src/js/application/driver/roam-pilot.mjs';
+import {GameContext} from '../src/js/application/runtime.mjs';
+import {pilotConditions,pilotPlan,avoidTraffic,startTurn,reverseForRoom} from '../src/js/application/driver/roam-pilot.mjs';
 
 
 test('moving the imagery window retains overlapping cells and drops stale jobs at the wrap',()=>{
@@ -208,6 +209,53 @@ test('player speed follows clearance, traction, stopping distance and vehicle ca
   car.spec.topSpeed=12;
   assert.equal(plan().speedGoal,12);
 });
+test('a running navigation plan adapts to tyre heat, pressure, wear, rain, snow, crosswind and brake fade',()=>{
+  const {nav,track}=setup(7.4,0,201);
+  for(const p of nav.points){
+    const theta=p.z/140;
+    p.x=140*(1-Math.cos(theta));p.z=140*Math.sin(theta);
+  }
+  const weather={wet:0,rain:0,cover:0,temp:18,windX:0,windZ:0};
+  const game=new GameContext({getWeather:()=>weather}),sim=game.simulation;
+  game.settings.wear=true;
+  const car=sim.planCar(sim.CAR_SPECS.c6z06);
+  car.position={...nav.points[nav.ptr]};car.surface='tarmac';car.speed=28;
+  function live(){
+    const road=game.SURFACE_PARAMS.tarmac;
+    road.mu=1.25*(1-.36*weather.wet)*(1-.48*weather.cover);
+    const state=pilotConditions(car,sim,weather,true,road.mu);
+    const {speedGoal,brake}=pilotPlan(nav,track,car,weather.wet,state);
+    return {...state,speedGoal,brake};
+  }
+  const cold=live(),cache=nav.pilot;
+  car.tyreState.t.fill(78);
+  const warm=live();
+  assert.ok(warm.speedGoal>cold.speedGoal&&warm.brake>cold.brake);
+  game.settings.setup.c6z06.psi=30;
+  assert.ok(live().traction<warm.traction);
+  game.settings.setup.c6z06.psi=25.5;
+  car.tyreState.t[2]=147;
+  assert.ok(live().traction<warm.traction);
+  car.tyreState.t.fill(78);
+  car.tyreState.wear[3]=.95;
+  const worn=live();
+  assert.ok(worn.speedGoal<warm.speedGoal);
+  weather.rain=weather.wet=1;
+  const rain=live();
+  assert.ok(rain.speedGoal<worn.speedGoal&&rain.brake<worn.brake);
+  weather.windX=8;
+  const wind=live();
+  assert.ok(wind.traction<rain.traction&&wind.crosswind>0);
+  weather.windX=-8;
+  assert.equal(live().crosswind,-wind.crosswind);
+  weather.cover=.7;
+  const snow=live();
+  assert.ok(snow.speedGoal<wind.speedGoal);
+  car.brakeT=[900,450];
+  assert.ok(live().brake<snow.brake);
+  assert.equal(nav.pilot,cache);
+});
+
 test('a tight bend ahead slows the car before the turn, even with duplicate nodes',()=>{
   const {nav,plan}=setup();
   for(let i=8;i<nav.points.length;i++){

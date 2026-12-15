@@ -12,7 +12,7 @@ import {advanceTraffic} from '../src/js/world/road-network/traffic-control.mjs';
 import {trafficPose} from '../src/js/world/road-network/traffic-route.mjs';
 
 const sim=new GameContext().simulation;
-const bikes=['sv650','gsxr750','vstrom650'];
+const bikes=['sv650','gsxr750','vstrom650','mt03','monkey125','mc22'];
 const opts={manual:true,abs:true,tc:2,esc:2,optimalTyres:true};
 
 function drive(id,speed=0,surface='tarmac'){
@@ -30,6 +30,32 @@ function drive(id,speed=0,surface='tarmac'){
   }
   return {car,step,wheels};
 }
+
+test('stock engines reach rated torque and power at the published speeds with the rider on board',()=>{
+  for(const [id,kerb,gears,nm,torqueRpm,kw,powerRpm] of [
+    ['mt03',166,6,30,9000,31,10750],
+    ['monkey125',104,5,11,5500,6.9,6750],
+    ['mc22',157,6,23.5,11500,32.8,14500]
+  ]){
+    const sp=sim.CAR_SPECS[id];
+    assert.equal(sp.mass,kerb+75,id);
+    assert.equal(sp.gears.length,gears,id);
+    assert.equal(sim.engineTorque(torqueRpm,sp),nm,id);
+    let peak=0,at=0;
+    for(let rpm=sp.idleRpm;rpm<=sp.redline;rpm+=5){
+      const torque=sim.engineTorque(rpm,sp);
+      assert.ok(torque<=nm&&torque>0,id);
+      const power=torque*rpm*Math.PI/30000;
+      if(power>peak){peak=power;at=rpm}
+    }
+    assert.equal(at,powerRpm,id);
+    assert.ok(Math.abs(peak-kw)<.01,id);
+    const {step}=drive(id);
+    const bike=step(240*45,{throttle:1});
+    assert.equal(bike.gear,gears,id);
+    assert.ok(bike.speed>.87*sp.topSpeed&&bike.speed<1.05*sp.topSpeed,id+' '+bike.speed);
+  }
+});
 
 test('single-track machines countersteer, bank into the turn and return upright',()=>{
   for(const id of bikes){
@@ -63,7 +89,7 @@ test('front load rises under braking, wet stopping takes longer, bikes can only 
     const dry=stop('tarmac'),wet=stop('wet');
     assert.ok(dry>19&&dry<40&&wet>dry*1.08,id+' dry '+dry+' wet '+wet);
     const launch=drive(id).step(280,{throttle:1});
-    assert.ok(launch.speed>4&&launch.rb.frontLoad<launch.rb.rearLoad,id);
+    assert.ok(launch.speed>(id==='monkey125'?2:4)&&launch.rb.frontLoad<launch.rb.rearLoad,id);
     const pushed=drive(id).step(840,{brake:1,reverseRequest:true});
     assert.ok(pushed.speed<-.4&&pushed.speed>=-1.45,id+' backing '+pushed.speed);
   }

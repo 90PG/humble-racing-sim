@@ -1,7 +1,6 @@
 import { clamp, wrapA, smooth, lerp, stepDigitalDriving } from '../math.mjs';
-import { assistLevel } from '../vehicle-dynamics/config.mjs';
 
-export function createController(context, { tyreAvgFac, tireGrip, tyreSuspFac, planDown, planPick, planFastU, steeringRange, planVGuard, planAt, PLAN_BRAKE, REF_MASS, planLong, PLAN_LATINFL }){
+export function createController(context, { tyreReserve, tireGrip, tyreSuspFac, planDown, planPick, planFastU, steeringRange, planVGuard, planAt, PLAN_BRAKE, REF_MASS, planLong, PLAN_LATINFL }){
   const { settings, SURFACE_PARAMS } = context;
   // ===== 跟踪控制（把车开在赛车线与速度剖面上；点对点与环线同一套）=====
   // 计划是现成的，这里只回答“这一帧打多少方向、给多少油 / 刹车”：
@@ -60,9 +59,9 @@ export function createController(context, { tyreAvgFac, tireGrip, tyreSuspFac, p
     // 前馈 = 标定出的稳态转向角（运动学转角 + 本车在这条路面上的不足转向），航向偏差扣掉稳态车身侧偏角：
     // 稳态过弯时车头本来就指向弯内（冰面 / 雪地上十几度），拿车头硬对走线会一直较劲、车被顶到线外
     // 摩擦圆与前馈都按车此刻实际压着的路面算（冲上路肩时草地抓地只有碎石的一半，不能再按碎石的前馈去打方向）
-    // tf：实时胎温因子（485 tyreAvgFac）。计划按最优胎温口径烘焙（440 optimalTyres），发车后一两分钟里真实轮端
+    // tf：实时胎温因子（485 tyreReserve）。计划按最优胎温口径烘焙（440 optimalTyres），发车后一两分钟里真实轮端
     // 抓地 ×0.85–0.95——不补这一层，弯速/刹车余量全是按热胎算的，冷胎阶段必出弯（实测 SS02 发车 65 s 滑出）
-    const sfNow=carX.surface,tf=tyreAvgFac(carX),GN=tireGrip(sp,sfNow)*9.81*tyreSuspFac(sp,sfNow)*tf,capNow=P.caps.surf[sfNow]||P.caps.surf[P.sf[seg]],tab=capNow.tab; // GN 与计划 G 同口径（含悬挂接地折减 + 实时胎温）
+    const sfNow=carX.surface,tf=tyreReserve(carX),GN=tireGrip(sp,sfNow)*9.81*tyreSuspFac(sp,sfNow)*tf,capNow=P.caps.surf[sfNow]||P.caps.surf[P.sf[seg]],tab=capNow.tab; // GN 与计划 G 同口径（含悬挂接地折减 + 实时胎温）
     // 天气/胎温运行时补偿：计划按干燥·最优胎温基准烘焙（445 withDryParams），实时抓地变了（下雨/地湿/冷胎）就把
     // 局部目标速度按 √(实时/基准) 缩（v∝√μ）、纵向需求按 μ 比缩（a∝μ）。干燥线上线抓地更高（476 lineGripFactor 已在物理里），
     // 比值可以略超 1。AI 贴线开 → 自动吃到干燥线增益
@@ -119,7 +118,7 @@ export function createController(context, { tyreAvgFac, tireGrip, tyreSuspFac, p
     // 目标随之抬到轮胎给不出——按本样点原始曲率要 ay 14、轮胎物理上限只有 12.3（实测 gr86 筑波扫弯
     // 目标 32.9 m/s：车贴着极限外漂 7.5 m 出路面，全程无空转无过热，纯粹是目标不存在）。
     // 就地压到实测饱和占用在本样点/前方曲率上允许的速度：GN 乘 uSat（440 实测定圆 R40/R20/R13 稳态占用，按弯半径插值）——标称圆在发卡上比真实稳态松 10%+，金港 R32 发卡计划 0.995 GN 必甩（na8 每圈同一弯横滑 12 m/s），追一个物理上不存在的目标没有意义。
-    // GN 含实时胎温因子（tyreAvgFac），冷胎自动收紧；竖向载荷因子按当前车速算（坡顶失重）
+    // GN 含实时胎温因子（tyreReserve），冷胎自动收紧；竖向载荷因子按当前车速算（坡顶失重）
     const fvNow=clamp(1+geo.kg[seg]*v*v/9.81,.25,1.3);
     vt=planVGuard(vt,GN*uSat,down,geo.k[seg],kff,fvNow);
     if(o?.vCap!=null&&vt>o.vCap)vt=o.vCap; // 比赛钩子：跟车封顶（由大脑按前车距离/速度+本车制动能力倒算）
@@ -127,10 +126,6 @@ export function createController(context, { tyreAvgFac, tireGrip, tyreSuspFac, p
     const iB=LP?(seg+Math.round(10/ds1))%n:Math.min(n,seg+Math.round(10/ds1));let dB=geo.s[iB]-sc;if(LP&&dB<0)dB+=geo.lap;
     const vB=V[iB]*gFac(iB)*sfac,aP=(vB*vB-v*v)/(2*Math.max(1,dB)),a0=P.aReq==null?aP:P.aReq,aReq=P.aReq=a0+(aP-a0)*(1-Math.exp(-h/PLAN_TAUA));
     // 被挤出走线时降速（偏离越大目标越低）；降速只能用附着还剩得下的部分（见下）。
-    // 辅助开关的油门余量只乘在“追速度误差”这一项上：能力上限（aReq / accMax）是按当前辅助状态实测量出来的，
-    // 若把最终油门再乘一遍，等于把执行能力砍到标定的九成（TC 关时直线加速永远差 10%，计划与实际系统性对不上）。
-    // 误差项乘余量仍保留原意：没有 TC 兜底时，纠偏/追速不要把摩擦圆吃满
-    const aidDrive=[.9,.95,1,1][assistLevel(settings.tc)];
     // 挤出走线时，“追前方剖面”的油门前馈必须与误差项走同一条降额曲线：
     // aReq 是沿剖面的纵向需求，前方接大直道时它高达 +20 m/s²——车偏出 2–3 m 还照它踩油门，
     // 就是把车往线外送（实测纯电在 Manfeild T1 出弯漂出 3 m 后照剖面给油，一路在草里滑出 230 m 才回线）。
@@ -141,12 +136,12 @@ export function createController(context, { tyreAvgFac, tireGrip, tyreSuspFac, p
     // 空转回环兜住）。正侧（油门）收紧、负侧（刹车）不动——偏得越急越要刹
     const eLock=Math.abs(state.steer)>.85;
     const eSlack=clamp(1-(Math.abs(e)-(eLock?.5:1.2))/(eLock?1.5:5),.12,1);
-    const kvRaw=PLAN_KV*(vt-vBase)*aidDrive;
+    const kvRaw=PLAN_KV*(vt-vBase);
     // KV 项的偏离收油只收油门侧、收到滑行为止：塌缩目标（vt·eSlack 最低 .12）若允许反向变成刹车，
     // 低附着路面上就是“车还低于真实目标却全力刹向 2 m/s”——弯中刹停=原地打转/脱困复位
     // （muchen 碎石发卡 eSlack 塌缩后 cmd −15 m/s²、v 9 m/s 刹停 6 m 偏离实测）。
     // 刹车侧按真实剖面目标（v>vt 时照旧要刹），物理刹车需求由制动预见包络负责
-    const kvSlack=Math.max(0,PLAN_KV*(vt*eSlack-vBase)*aidDrive);
+    const kvSlack=Math.max(0,PLAN_KV*(vt*eSlack-vBase));
     let cmd=(aReq>0?aReq*eSlack:aReq)+(kvRaw>0?Math.min(kvRaw,kvSlack):kvRaw);
     // 制动预见（长窗）：沿剖面再往远扫 PLAN_BRL m，凡是按本车制动能力已经“刹不住”的样点，按到它的距离倒算需要的减速度。
     // 判据是本车当前速度是否超过“以 aEnv 从这里刹到该点”的包络：v² > vx² + 2·aEnv·d。旧写法直接取

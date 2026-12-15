@@ -22,7 +22,8 @@ function bakeModel(T,model,shape){
       const name=batchKey??(trailer?'semi-'+key:key);
       if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[]});
       const part=parts.get(name),start=part.positions.length/3;
-      const color=m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
+      const color=m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
+        m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
         new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
       const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
       for(let i=0;i<p.count;i++){

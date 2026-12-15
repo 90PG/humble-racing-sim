@@ -64,9 +64,7 @@ function preparePlayerMotion(dt){
   const raw=(x,z,layer=refY)=>({h:contactHeight(x,z,game.car.trackIndex,layer),nx:cn.nx,ny:cn.ny,nz:cn.nz});
   const groundAt=game.track.cityMap&&(surface==='tarmac'||surface==='wet')?
     RallyRuntime.pavementContact(game.car,raw):raw;
-  // 辅助开关（HUD 的 ESC/TC/ABS 按钮）是"这台车"的设置，自动驾驶与手动驾驶同一份——开关改变真实能力，
-  // 能力标定（440 planAssistOf）读同一组开关，计划与执行才一致。关 ABS 时制动迁移随之关闭（迁移是给人手的刹车 aid）
-  const vehicleAssists={manual,esc:assistLevel(settings.esc),tc:assistLevel(settings.tc),abs:settings.abs!==false};
+  const vehicleAssists=RallyRuntime.drivingAssists(settings,manual);
   if(manual)game.car.brakePedal=stepBrakePressure(game.car.brakePedal||0,game.input.state.brake,dt);
   const controls=manual?{...game.input.state,brake:game.car.brakePedal}:game.input.state;
   game.car.impactSpeed=0;

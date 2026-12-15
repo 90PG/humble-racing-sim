@@ -6,7 +6,7 @@ export function calibrationRequest(sim,stage,settings,id,surfaces) {
     id, surfaces, power:stage.power, rally:!!stage.rally, spec:sim.CAR_SPECS[id],
     settings:{
       setup:{[id]:settings.setup[id]}, upgrades:{[id]:settings.upgrades[id]},
-      esc:settings.esc, tc:settings.tc, abs:settings.abs, wear:settings.wear
+      abs:settings.abs, wear:settings.wear
     }
   };
 }

@@ -76,6 +76,7 @@ function makeCar(initialType,lite=false){
       if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass);
       else buildCarCabin(shell,shape,roof,glass);
     }
+    const driver=shape.cockpit?buildDriver(shell,shape,spec,trim):null;
     const rim=matte(shape.rimColor);rim.roughness=.38;rim.metalness=.59;rim.vertexColors=true;
     rim.onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
@@ -90,9 +91,9 @@ function makeCar(initialType,lite=false){
     const cameraZ=windscreenZ+.10;
     const cameraY=Math.max(windscreenY+.25,noseY+.44*(noseZ-cameraZ))+shell.position.y;
     const hoodCamera=new T.Vector3(0,cameraY,cameraZ);
-    if(spec.bike)hoodCamera.set(0,type==='gsxr750'?1.36:spec.bike.seat+.708,.302);
+    if(spec.bike)hoodCamera.set(0,spec.bike.seat+(['mc22','gsxr750'].includes(type)?.55:.708),type==='monkey125'?.119:.302);
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
-    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer};
+    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver};
     fitCarWheels(models[type],spec,settings.setup[type]?.rimStyle);
   }
   const exteriorMeshes=[];let hoodView=false;
@@ -116,6 +117,11 @@ function makeCar(initialType,lite=false){
       m.paint.color.set(rp?.paint||carColorOf(id,'paint'));
       m.roof.color.set(rp?.roof||carColorOf(id,'roof'));
       m.rim.color.set(rp?.rim||carColorOf(id,'rim'));
+      if(m.driver){
+        m.driver.helmet.color.set(rp?.roof||carColorOf(id,'helmet'));
+        m.driver.suit.color.set(rp?.paint||carColorOf(id,'suit'));
+        m.driver.group.visible=!hoodView&&(!!rp||settings.driverVisible?.[id]!==false);
+      }
     },
     syncWheels(type){
       const model=models[type];
@@ -196,6 +202,7 @@ function makeCar(initialType,lite=false){
       if(hoodView!==fp){
         hoodView=fp;
         for(const mesh of exteriorMeshes)mesh.visible=!fp;
+        this.setColor(this.type);
       }
       this.root.position.copy(this.position);
       // 6-DOF：姿态直接取物理四元数（rb.q，body→world）；无 rb 的路径退回欧拉（台架/过渡兼容）

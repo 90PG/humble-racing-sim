@@ -11,9 +11,9 @@
 //   啸叫、断油限幅抖动也挂在同一条链上，与声源无关。
 const F458_BANKS=[[[0,180,360,540],1,0],[[90,270,450,630],.96,0]];
 // The two 90° V-twins fire 270° / 450° apart. The 750 uses an even-fire four.
-function bikeSound(sport,pipe){
+function bikeSound(sport,pipe,order){
   return {labLevel:.12,bus:.48,drive:3.2,jitter:.76,
-    banks:[[sport?[0,180,360,540]:[0,270],1,0]],body:sport?295:176,bodyGain:[3.8,1.6],
+    banks:[[order??(sport?[0,180,360,540]:[0,270]),1,0]],body:sport?295:176,bodyGain:[3.8,1.6],
     resonance:sport?490:282,resonanceGain:1.8,mechanical:.043,muffleScale:.42,
     exhaust:{bank:sport?.56:.68,collector:.39,refl:.43,damp:.48,muffler:[.20,.13,.068],tailpipes:[pipe]},
     gas:1.22,inertia:sport?.13:.19,limiterBand:230};
@@ -27,6 +27,7 @@ function shogunSound(bank){
 }
 const ENGINE_SOUND={
   fv2653:shogunSound(1.76),fp1640:shogunSound(1.64),
+  mt03:bikeSound(false,.59,[0,180]),monkey125:bikeSound(false,.46,[0]),mc22:bikeSound(true,.51),
   sv650:bikeSound(false,.72),gsxr750:bikeSound(true,.49),vstrom650:bikeSound(false,.90),
   c6z06:{
     bus:.56,drive:3.7,

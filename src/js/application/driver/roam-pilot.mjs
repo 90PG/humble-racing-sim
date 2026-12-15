@@ -1,3 +1,4 @@
+import {SURFACE_DEFAULTS} from '../../simulation/vehicle-dynamics/surfaces.mjs';
 import {bodyOverlap} from '../../simulation/collision-system/car-pair.mjs';
 import {routeStation} from '../../world/road-network/route-time.mjs';
 import {project,predict,sweptGap,rearObstructed} from './roam-motion.mjs';
@@ -103,9 +104,24 @@ function grip(car,wet){
   return 1-.32*Math.max(surface==='wet' ? .85 : 0,clamp(wet||0,0,1));
 }
 
+// tireGrip already includes surface moisture, snow cover, compound and
+// dimensions. Normalize against dry pavement once. Rain and crosswinds
+// reserve steering authority before the road is completely wet.
+export function pilotConditions(car,sim,weather,abs=true,currentMu=SURFACE_DEFAULTS.tarmac.mu){
+  const sp=car.spec,sf=car.surface||'tarmac';
+  const dry=sim.tireGrip(sp,'tarmac')*SURFACE_DEFAULTS.tarmac.mu/currentMu;
+  const mu=sim.tireGrip(sp,sf)*sim.tyreSuspFac(sp,sf)*sim.tyreReserve(car);
+  const wind=(weather?.windX||0)*Math.cos(car.yaw)-(weather?.windZ||0)*Math.sin(car.yaw);
+  const cross=1.2*wind*clamp(car.speed,0,70)/sp.mass;
+  const rain=clamp(weather?.rain||0,0,1);
+  const reserve=clamp(1-Math.abs(cross)/9.81-.06*rain,.68,1);
+  return {dryGrip:dry,crosswind:cross,traction:clamp(mu*reserve/dry,.12,1),
+    fade:sim.brakeFadeNow(car)*(abs?1:.8)};
+}
+
 // Propagate the usable speed of every upcoming corner back to the current
 // station. The horizon grows with stopping distance, including on wet descents.
-export function pilotPlan(nav,track,car,wet,dryGrip=1.2){
+export function pilotPlan(nav,track,car,wet,conditions){
   const plan=nav.pilot??=profile(nav,track);
   const {spec,position}=car,v=Math.max(0,car.speed);
   const {cum,ptr}=nav,at=plan.at=routeStation(nav,position),end=cum.at(-1);
@@ -113,8 +129,10 @@ export function pilotPlan(nav,track,car,wet,dryGrip=1.2){
   point(nav,at,ptr,ref);
   plan.crossTrack=(ref.x-position.x)*ref.fz-(ref.z-position.z)*ref.fx;
   plan.crossing=plan.hairpins.find(h=>h.at-at<=Math.max(10,v*2.25)&&at-h.at<18);
-  const traction=plan.traction=grip(car,wet);
-  const brake=Math.min((spec.bike?5.65:6.35)*traction,(spec.brakeForce/spec.mass||10)*.62);
+  const traction=plan.traction=conditions?.traction??grip(car,wet);
+  const dryGrip=conditions?.dryGrip??1.2;
+  const gripLimit=Math.min(spec.bike?5.65:6.35,dryGrip*5.6);
+  const brake=Math.min(gripLimit*traction,(spec.brakeForce/spec.mass||10)*.62)*(conditions?.fade??1);
   const cornerLimit=spec.rig?4.35:spec.bike?5.05:Math.min(7.35,5.65*dryGrip);
   const local=plan.grade[ptr]||0;
   const decel=plan.brake=Math.max(1.1,brake+9.81*Math.min(0,local));
@@ -176,7 +194,12 @@ function apexAim(nav,track,plan,car){
   point(nav,aimAt-span,i,before);point(nav,aimAt+span,i,after);
   const bow=((before.x+after.x-2*aim.x)*dz-(before.z+after.z-2*aim.z)*dx)/len;
   const offset=((aim.x-a.p.x)*dz-(aim.z-a.p.z)*dx)/len;
-  const shift=clamp(offset+clamp(bow*.25,-.85,.85),-room,room)-offset;
+  // A bike looks farther ahead while changing bank. When the lane
+  // already hugs the inside kerb, reserve the chord's inward excursion
+  // instead of cutting the same corner a second time.
+  const inside=car.spec.bike&&offset*bow>0;
+  const sag=inside?Math.min(room*.5,Math.abs(bow)*.45):0;
+  const shift=clamp(offset+(inside?0:clamp(bow*.25,-.85,.85)),sag-room,room-sag)-offset;
   aim.x+=shift*dz/len;aim.z-=shift*dx/len;
   plan.look=Math.max(3,Math.hypot(aim.x-car.position.x,aim.z-car.position.z));
 }

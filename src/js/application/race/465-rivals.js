@@ -126,7 +126,7 @@ function prepareRivalMotion(r){
   const cn=contactNormal(px,pz,c.trackIndex,refY,{h:0,nx:0,ny:1,nz:0});
   const groundAt=(x,z)=>({h:contactHeight(x,z,c.trackIndex,refY),nx:cn.nx,ny:cn.ny,nz:cn.nz});
   // 联机真人条目用成员自己的口径（466 netFleetBuild 落盘），AI 与单机沿房主设置——默认值与旧版逐位一致
-  const assists=r.netAssists||{manual:false,esc:assistLevel(settings.esc),tc:assistLevel(settings.tc),abs:settings.abs!==false};
+  const assists=r.netAssists||RallyRuntime.drivingAssists(settings,false);
   c.impactSpeed=0;
   return {car:c,controls:r.ctl,wheels,surface,assists,power:Math.min(1,game.stageDef.power),groundAt,refY,r};
 }

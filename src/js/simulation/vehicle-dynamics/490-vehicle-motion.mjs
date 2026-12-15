@@ -117,7 +117,13 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // 反打时以消除过量横摆为止。不能把驾驶员要求的反向横摆也算进甩尾误差。
     const sign=Math.sign(rear),slip=Math.abs(rear);
     const excess=Math.max(0,-sign*yawRate-Math.max(0,-sign*target));
-    const error=(excess+slip*2.8)*smooth((slip-.025)/.065);
+    // Estimate the rear slip a short hydraulic response time ahead.
+    // This catches a developing spin sooner and releases on recovery.
+    const growth=rb.prevRear==null?0:clamp((rear-rb.prevRear)/step,-1.5,1.5);
+    rb.prevRear=rear;
+    rb.slipRate=damp(rb.slipRate||0,growth,22,step);
+    const forecast=clamp(sign*rb.slipRate*.075,-slip*.4,.065);
+    const error=(excess+(slip+forecast)*2.8)*smooth((slip+.6*forecast-.025)/.065);
     const desired=sign*clamp((error-tune.db)*tune.gain,0,tune.cap);
     const prev=rb.escCorrection*desired<0?0:rb.escCorrection;
     rb.escCorrection=damp(prev,desired,Math.abs(desired)>Math.abs(prev)?65:28,step);
@@ -217,7 +223,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // samples the same ground point and runs with a common angular speed.
     if(sp.bike)wheels=[wheels[0],wheels[0],wheels[1],wheels[1]];
     const escT=ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
-    const tcT=TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0];
+    const tcT=!controls.handbrake&&TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0];
     const setup=settings.setup[sp.id]||{},tyreOpt=!!opts.optimalTyres;
     // 制动迁移强度（Garage 调校）：m=0 弱辅助、1 强辅助，0.5 恢复默认调校 a=.3/b=.9
     const manual=!!opts.manual,migA=manual?lerp(.45,.15,setup.migrate??.5):.3,migB=1.2-migA;
@@ -291,13 +297,18 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         car.steerReq=(car.steerReq||0)+clamp(reqGap,-rate*step,rate*step);
       }
       if(sp.bike)rb.bank=rbAttitude(rb.q).roll;
-      const steer=sp.bike?riderSteer(car,car.steerReq||0,speed,lateral,tireGrip(sp,surface),manual,step):
+      // The rider balances against available tyre force, including cold or worn rubber.
+      const steer=sp.bike?riderSteer(car,car.steerReq||0,speed,lateral,
+        tireGrip(sp,surface)*(tyreOpt?1:tyreAvgFac(car)),manual,step):
         car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,steerBlend);
       let push=0;
       if(escEnabled){
         const maxYaw=tireGrip(sp,surface)*gravity*downMul/speed*(tyreOpt?1:tyreAvgFac(car));
         push=stabilityControl(rb,escT,steer,car.yawRate,speed,lateral,sp,maxYaw,TIRE_PEAK*road.slide/1.4,step);
-      }else rb.escCorrection=rb.escPush=0;
+      }else{
+        rb.escCorrection=rb.escPush=rb.slipRate=0;
+        rb.prevRear=null;
+      }
       const correction=rb.escCorrection;
       const escCut=escEnabled&&drive>0?Math.min(escT.cutCap,Math.abs(correction)*escT.cut+Math.abs(push)*1.5):0;
       // Walking the bike backwards uses the rider's feet at very low speed.
@@ -520,7 +531,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // ABS 释放量低通（时域平滑）：工作带只有 0.7 个 kNorm 宽，车轮穿越时释放量在 .02↔1 间拍频，
         // 减速度噪声随之翻倍（台架实测场地 CV 9%→4%）。低通后轮子仍绕峰值滑移振荡、刹停距离不变，
         // 制动力矩却连续了。rate=45 即 ~22ms 时间常数，远低于子步频率
-        const absRaw=opts.abs&&!handbrake&&pedalBrake>0?clamp((kNorm+3.0)/.7,.02,1):1;
+        const absRaw=opts.abs&&!handbrake&&(pedalBrake>0||stabilityBrake>0||tractionBrake>0)?clamp((kNorm+3.0)/.7,.02,1):1;
         const absRelease=rb.absRelease[wi]=opts.abs?damp(rb.absRelease[wi],absRaw,45,step):1;
         const brakeTorque=brakeBase*absRelease;
         // 轮轴反扭矩与车身共用同一接触力，含组合滑移后的重分配。
@@ -573,14 +584,19 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
           }
           const k=slip*Math.sign(driveRequest)/(end-start);
           const fs=clamp((tcT.kFull-k)/(tcT.kFull-tcT.kOn),0,1);
-          const target=unit>1e-6?Math.min(fs,cap/unit):1;
+          // A power traction controller must not cut engine braking or reverse.
+          const target=driveRequest>0&&!reversing&&unit>1e-6?Math.min(fs,cap/unit):1;
           // 弯中和严重空转时平缓还油。直线尚在轮胎峰值内时直接追随可用扭矩。
           const powered=driveRequest>0&&unit>1e-6&&controls.throttle>0;
           const prev=rb.tcRelease[start];
           let factor=target;
           if(powered&&target>prev){
             const peak=TIRE_PEAK*TC_REFERENCE_K0/1.4;
-            const blend=Math.max(smooth(Math.abs(car.loadAy)/2),smooth((k-peak)/peak));
+            // Restore torque gently as grip comes back on a split surface.
+            // Normal clutch take-up on even pavement needs no extra delay.
+            const split=Math.abs(wheelKappa[start]-wheelKappa[start^1]);
+            const restoring=smooth((split-.04)/.15)*smooth((1-prev)/.28);
+            const blend=Math.max(restoring,smooth(Math.abs(car.loadAy)/2),smooth((k-peak)/peak));
             factor=lerp(target,damp(prev,target,tcT.recover,step),blend);
           }
           for(let wi=start;wi<end;wi++){

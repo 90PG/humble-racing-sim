@@ -22,7 +22,7 @@ function netRelayUrl(){
 function netMyName(){return (settings.netName||t('net.defaultName')).replace(/\s+/g,' ').trim().slice(0,12)||t('net.defaultName')}
 // 物理口径随人走:驾驶模式(手动/自动)与 ESC/TC/ABS 档位进房时上报,房主建队时落到该成员的
 // 条目上(r.netAssists)——副本替他跑物理时同口径,否则手动车按自动变速箱跑,轨迹系统性偏
-function netPhys(){return{manual:!(demo&&demo.on),esc:assistLevel(settings.esc),tc:assistLevel(settings.tc),abs:settings.abs!==false}}
+function netPhys(){return RallyRuntime.drivingAssists(settings,!(demo&&demo.on))}
 function netSend(o){if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(o))}
 function netMenuPause(paused){
   if(!net.on||net.state!=='racing'||net.recovering)return;

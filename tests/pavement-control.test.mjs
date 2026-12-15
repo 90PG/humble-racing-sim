@@ -42,6 +42,8 @@ function runSurface(id,v,h,fps){
 test('survey ripples, transverse seams and a one-wheel joint do not launch a fast vehicle',()=>{
   const roads=[
     (x,z)=>z<15?0:.08*Math.sin((z-15)*Math.PI/5),
+    // Longer elevation oscillations from rural SH1/SH2 surveys.
+    (x,z)=>z<30?0:.145*Math.sin((z-30)*Math.PI/10),
     (x,z)=>z>20&&z%10<.8?.115:0,
     (x,z)=>x>-.2&&z>=40&&z<40.65?.145:0,
     (x,z)=>z<18?0:.06*Math.sin((z-18)*Math.PI/1.26)+.02*Math.cos(2*x+z*3),
@@ -52,6 +54,14 @@ test('survey ripples, transverse seams and a one-wheel joint do not launch a fas
       assert.equal(report.air,0,id+' '+JSON.stringify(report));
       assert.ok(report.vertical<.65&&report.pitch<.04&&report.roll<.04,id+' '+JSON.stringify(report));
     }
+  }
+});
+
+test('a low-speed interchange joint does not kick both axles off the deck',()=>{
+  const deck=(x,z)=>-.03*z+(z>=9&&z<10.3?.18:0);
+  for(const fps of [30,60,120]){
+    const report=runSurface('c6z06',8.5,deck,fps);
+    assert.equal(report.air,0,JSON.stringify(report));
   }
 });
 

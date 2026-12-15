@@ -53,7 +53,7 @@ export {createCarCatalog} from '../presentation/hud/car-catalog.mjs';
 export {installCarFilters} from '../presentation/hud/car-filters.mjs';
 
 export {rearObstructed} from './driver/roam-motion.mjs';
-export {pilotPlan,avoidTraffic,startTurn,reverseForRoom} from './driver/roam-pilot.mjs';
+export {pilotConditions,pilotPlan,avoidTraffic,startTurn,reverseForRoom} from './driver/roam-pilot.mjs';
 export {playerPlanner} from './driver/player-planner.mjs';
 
 // Only driving settings and world queries cross into the simulation. The stage,

@@ -27,6 +27,9 @@ export function createPowertrain(context){
   const CAR_PROTO={
     fv2653:'三菱扶桑 Shogun FV2653J Hi Top 6×4（6R30T5）＋ TMC 三轴侧帘半挂',
     fp1640:'三菱扶桑 Shogun FP1640G 4×2（OM470）＋ TMC 12 Lock Quad 四轴骨架半挂',
+    mt03:'雅马哈 MT-03 ABS（8BL-RH25J，320 cc 直列双缸）',
+    monkey125:'本田 Monkey 125（8BJ-JB05，123 cc 单缸）',
+    mc22:'本田 CBR250RR（MC22，1990，249 cc 直列四缸）',
     sv650:'铃木 SV650 ABS（2025，645 cc V 型双缸）',
     gsxr750:'铃木 GSX-R750（2025，750 cc 直列四缸）',
     vstrom650:'铃木 V-Strom 650XT（2025，645 cc V 型双缸）',
@@ -85,6 +88,31 @@ export function createPowertrain(context){
       gears:[11.672,9.101,7.055,5.501,4.400,3.430,2.652,2.068,1.603,1.250,1,.779],final:3.909,reverseRatio:11.673*3.909,
       torqueCurve:[[600,910],[900,1710],[1100,2011],[1350,1980],[1600,1749],[1900,1390],[2250,870]],
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00238,suspK:529000,suspD:38900,travel:.23
+    },
+    mt03:{
+      ...motorcycleSpec('mt03'),name:'MT-03 ABS · 320 cc 直列双缸',tag:'MT-03 街车',
+      paintColor:0x162b58,accentColor:0x3887f2,cgHeight:.60,wdF:.50,
+      suspK:14900,suspD:985,travel:.13,gears:[2.500,1.823,1.347,1.086,.920,.800],final:70/23*43/14,
+      maxRpm:12700,redline:12200,shiftUp:11700,shiftDn:4700,launchRpm:5000,
+      torqueCurve:[[1300,10],[3500,19],[5500,23],[7500,26],[9000,30],[10750,27.537],[11600,24.6],[12700,17]],
+      topSpeed:177/3.6,aeroDrag:.000194
+    },
+    monkey125:{
+      ...motorcycleSpec('monkey125'),name:'Monkey 125 · 123 cc 单缸',tag:'Monkey 125 迷你街车',
+      paintColor:0xffbf18,accentColor:0xb42e24,cyl:1,tire:4,cgHeight:.59,wdF:.45,maxSteer:.66,
+      suspK:11500,suspD:780,travel:.101,gears:[2.846,1.777,1.315,1.034,.843],final:3.040*2.642,
+      idleRpm:1400,maxRpm:8950,redline:8500,shiftUp:7650,shiftDn:3250,launchRpm:3150,shiftTime:.17,
+      torqueCurve:[[1400,5],[2800,8.7],[4000,10],[5500,11],[6750,9.762],[7600,8.1],[8950,5.4]],
+      topSpeed:98/3.6,aeroDrag:.000237
+    },
+    mc22:{
+      ...motorcycleSpec('mc22'),name:'CBR250RR MC22 · 249 cc 直列四缸',tag:'MC22 仿赛',
+      paintColor:0xf1efe5,accentColor:0xbc2826,cgHeight:.55,wdF:.52,tire:5,
+      suspK:18100,suspD:1100,travel:.12,gears:[2.733,2,1.590,1.333,1.153,1.035],final:2.966*55/17,
+      idleRpm:1550,maxRpm:19000,redline:18500,shiftUp:16600,shiftDn:7400,launchRpm:8400,
+      torqueCurve:[[1550,5],[4500,10.8],[8000,17.7],[10500,21.3],[11500,23.5],[13500,22.5],
+        [14500,21.601],[16000,18.6],[17500,15.4],[19000,10.7]],
+      topSpeed:180/3.6,aeroDrag:.000146
     },
     sv650:{
       ...motorcycleSpec('sv650'),name:'SV650 ABS · 645 cc V 型双缸',tag:'SV650 街车',
