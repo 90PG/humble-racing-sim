@@ -179,15 +179,22 @@ async function boot(){
     if(game.track?.nation==='nz'){
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));
-      game.post.prepare([new T.Mesh(geo,navRibbonMaterial())]);
-      geo.dispose();
+      geo.setAttribute('color',new T.BufferAttribute(new Float32Array(9),3));
+      geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(6),2));
+      const batch=nzStartupMeshes(geo);
       // Resolve linked material variants before accepting driving input.
       const renderer=game.renderer,target=renderer.getRenderTarget();
-      if(renderer.compileAsync){
-        try{
+      try{
+        if(renderer.compileAsync){
+          game.scene.add(batch);
           renderer.setRenderTarget(game.post.sceneTarget);
           await renderer.compileAsync(game.scene,game.camera);
-        }finally{renderer.setRenderTarget(target)}
+        }else game.post.prepare([batch]);
+      }finally{
+        batch.removeFromParent();
+        for(const obj of batch.children)if(obj.isInstancedMesh)obj.dispose();
+        geo.dispose();
+        renderer.setRenderTarget(target);
       }
     }
     suggestHomeScreen();

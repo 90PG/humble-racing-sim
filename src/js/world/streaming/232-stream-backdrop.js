@@ -144,8 +144,31 @@ function updateNzRange(S,dt){
 
 function refreshCityBackdrop(S,x,z){
   const mesh=S.far;
-  if(S.farReady&&Math.hypot(mesh.position.x-x,mesh.position.z-z)<460)return;
-  const reset=!S.farReady||Math.hypot(mesh.position.x-x,mesh.position.z-z)>2000;
+  const distance=Math.hypot(mesh.position.x-x,mesh.position.z-z);
+  const reset=!S.farReady||distance>2000;
+  if(reset)S.pendingFar=null;
+  if(!reset&&!S.pendingFar&&!S.refreshFar&&distance<460)return;
+  S.refreshFar=false;
+  const geometry=mesh.geometry,positions=geometry.attributes.position;
+  const imagery=window.IMAGERY?.ok&&window.IMAGERY.farReady();
+  let prepared;
+  if(S.terrainGrid&&!reset){
+    // Keep the old mesh, origin and imagery in sync while sampling the next
+    // window. No partially filled buffers are visible to the renderer.
+    if(imagery&&S.pendingFar&&!S.pendingFar.uv)S.pendingFar=null;
+    const next=S.pendingFar??={x:Math.round(x/TILE)*TILE,z:Math.round(z/TILE)*TILE,i:0,
+      height:S.farHeights??=new Float32Array(positions.count),
+      uv:imagery?(S.farUV??=new Float32Array(positions.count*2)):null};
+    const end=performance.now()+1.35;
+    while(next.i<positions.count){
+      const k=next.i++,wx=positions.getX(k)+next.x,wz=positions.getZ(k)+next.z;
+      next.height[k]=cityApi.terrain(wx,wz);
+      if(next.uv)next.uv.set(imageryMerc(wx,wz),2*k);
+      if(!(next.i%128)&&performance.now()>=end)return;
+    }
+    prepared=next;
+    x=next.x;z=next.z;S.pendingFar=null;
+  }
   S.farReady=true;
   mesh.position.set(Math.round(x/TILE)*TILE,0,Math.round(z/TILE)*TILE);
   if(S.terrainGrid){
@@ -153,14 +176,15 @@ function refreshCityBackdrop(S,x,z){
     if(reset)S.range=S.rangeTarget;
     updateNzRange(S,0);
   }
-  const geometry=mesh.geometry,positions=geometry.attributes.position;
-  const imagery=window.IMAGERY&&window.IMAGERY.ok&&window.IMAGERY.farReady();
   let uv=null;
   if(imagery){ // 世界对齐 uv=(wx,wy)：远景照片随挪窗平移采样（063）
     if(!geometry.attributes.uv)geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(positions.count*2),2));
     uv=geometry.attributes.uv.array;
   }
-  for(let i=0;i<positions.count;i++){
+  if(prepared){
+    if(uv)uv.set(prepared.uv);
+    for(let k=0;k<positions.count;k++)positions.setY(k,prepared.height[k]);
+  }else for(let i=0;i<positions.count;i++){
     const px=positions.getX(i),pz=positions.getZ(i),d=Math.hypot(px,pz);
     const drop=S.terrainGrid?0:lerp(26,7,smooth((d-680)/1600));
     positions.setY(i,cityApi.terrain(px+mesh.position.x,pz+mesh.position.z)-drop);

@@ -96,6 +96,9 @@ const nzBarYaw=(dx,dz)=>Math.atan2(-dz,dx);
 
 // —— 牌位锚点（每 commit 换驻重建一次；窗口内 SH 干线几十公里 → 几十面）——
 function nzShSigns(track){
+  return nzShSignSteps(track).next().value;
+}
+function* nzShSignSteps(track,due){
   if(track.nzShSigns)return track.nzShSigns;
   const signs=[],P=track.positions;
   const refNum=rd=>{
@@ -110,6 +113,7 @@ function nzShSigns(track){
     const a0=P[rd._start*4+3],last=rd._end;
     let nextSh=NZ_SH_SIGN_SPACING,nextSp=NZ_SPEED_SIGN_SPACING*.5,lastApex=null;
     for(let i=rd._start;i<=last;i++){
+      if(due?.())yield;
       const s=track.samples[i];
       if(!s)break;
       const arc=P[i*4+3]-a0;

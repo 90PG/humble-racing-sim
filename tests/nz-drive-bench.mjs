@@ -1,5 +1,6 @@
 // Run with Playwright and its full Chromium browser installed beside this file.
 // node nz-drive-bench.mjs path/to/stage-wellington out-dir [seconds] [city:traffic:light ...]
+// IMAGERY=1 IMAGERY_DELAY_MS=2000 HIGHWAY_KMH=200 node nz-drive-bench.mjs site out 300 highway:busy:day
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {createReadStream,mkdirSync,readdirSync,writeFileSync} from 'node:fs';
@@ -57,6 +58,57 @@ function startDrive(){
   return {renderer,planMs,hash:window.BUILD?.hash,road:track.roads[s.road].label,
     origin:car.trackIndex,goal:goal.i,length:nav.cum.at(-1),quality:settings.quality,
     buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],traffic:settings.traffic};
+}
+
+// Rendering stress run. Replace the player's physics step so navigation,
+// streaming and the camera see one position, including on a window change.
+function followHighway(kmh){
+  const car=game.car,p=car.position;
+  let points,distance,i;
+  updateCar=function(dt){
+    if(!nav.active)return;
+    const {cum,route}=nav;
+    if(points!==nav.points){
+      points=nav.points;
+      let best=Infinity;
+      for(let k=1;k<points.length&&cum[k-1]<500;k++){
+        const a=points[k-1],b=points[k],x=b.x-a.x,z=b.z-a.z;
+        if(cum[k]===cum[k-1])continue;
+        const u=Math.min(1,Math.max(0,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z||1)));
+        const error=(a.x+x*u-p.x)**2+(a.z+z*u-p.z)**2+4*(a.y+(b.y-a.y)*u-p.y)**2;
+        if(error<best){
+          best=error;i=k;
+          distance=cum[k-1]+u*(cum[k]-cum[k-1]);
+        }
+      }
+      if(!Number.isFinite(best))throw Error('No usable navigation segment');
+    }
+    distance+=dt*kmh/3.6;
+    while(i<points.length&&cum[i]<=distance)i++;
+    if(i>=points.length){car.speed=0;return}
+    const a=points[i-1],b=points[i],u=(distance-cum[i-1])/(cum[i]-cum[i-1]);
+    p.set(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,a.z+(b.z-a.z)*u);
+    car.yaw=Math.atan2(b.x-a.x,b.z-a.z);
+    car.pitch=-Math.atan2(b.y-a.y,Math.hypot(b.x-a.x,b.z-a.z));
+    car.roll=0;car.refY=p.y;
+    if(car.rb){
+      car.root.rotation.set(car.pitch,car.yaw,0,'YXZ');
+      car.root.quaternion.toArray(car.rb.q);
+      p.toArray(car.rb.p);
+    }
+    car.speed=kmh/3.6;
+    car.trackIndex=route[u<.5?i-1:i];
+  };
+}
+
+async function startHighway(){
+  const gl=game.renderer.getContext();
+  const renderer=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+  const t=performance.now();
+  await navSetTarget(174967,-515914,'Sky Tower',false,-1,null,-1,'auckland');
+  if(!nav.active)throw Error('Navigation failed');
+  setDriveMode(false,false);
+  return {renderer,planMs:performance.now()-t,goal:'Auckland',length:nav.total};
 }
 
 // Fixed-step replay is for driving logic only. Do not include these steps
@@ -204,6 +256,7 @@ function measure(sec){
               c.fx,c.fz,c.halfLength,c.halfWidth);
         });
         frames.push({...current,t:now-first,dt:now-last,v:car.speed,ds:Math.hypot(dx,dz),active:nav.active,
+          version:game.track.mapVersion,
           contact:!!contact,visible:game.traffic?.rendered.length||0,
           jobs:stream.jobs.length,cars:game.traffic?.cars.length||0,calls:stats.render.calls,tri:stats.render.triangles,
           impact:car.impactSpeed||0,reverse:!!car.roamAutoReverse,off:!!car.offroad,ptr:nav.ptr});
@@ -225,7 +278,8 @@ function summary(data){
   const {frames:f,tasks}=data;
   const n=f.length,all=key=>f.map(s=>s[key]||0),sum=key=>all(key).reduce((a,b)=>a+b,0);
   const report={frames:n,fps:round(1000*n/sum('dt')),meters:round(sum('ds')),cars:round(sum('cars')/n),
-    maxSpeed:round(Math.max(...all('v'))*3.6),tasks:tasks.length,impact:Math.max(...all('impact')),
+    maxSpeed:round(f.reduce((m,a)=>Math.max(m,a.v||0),0)*3.6),tasks:tasks.length,
+    impact:f.reduce((m,a)=>Math.max(m,a.impact||0),0),
     jumps:f.filter(a=>a.ds>6).length,reverse:f.filter(a=>a.reverse).length,off:f.filter(a=>a.off).length,
     reverseStarts:f.filter((a,i)=>a.reverse&&!f[i-1]?.reverse).length,
     reverseMs:round(f.reduce((v,a)=>v+(a.reverse?a.dt:0),0)),contacts:f.filter(a=>a.contact).length,
@@ -277,6 +331,11 @@ async function run(test){
   const params=new URLSearchParams({stage:'nz-'+region,drive:'manual',autostart:1,lang:'zh',fast:1,
     at:lat+','+lon,traffic:mode,q:process.env.QUALITY||'high',fps:1,adaptive:process.env.ADAPTIVE||0,light,weather:process.env.WEATHER||'dry',imagery:process.env.IMAGERY||'0'});
   try{
+    const delay=Number(process.env.IMAGERY_DELAY_MS||0);
+    if(delay>0)await page.route(imagery,async route=>{
+      await new Promise(done=>setTimeout(done,delay));
+      await route.fallback();
+    });
     await page.goto(base+'/?'+params,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.__RALLY?.race.state==='racing'&&document.querySelector('#boot.hidden'));
     await page.waitForFunction(()=>!__RALLY.nations.nz.building&&!__RALLY.stream.jobs.length);
@@ -300,7 +359,12 @@ async function run(test){
         throw Error('Route failed: '+test);
       return;
     }
-    const info=await page.evaluate(startDrive);
+    const kmh=Number(process.env.HIGHWAY_KMH||0);
+    const info=await page.evaluate(kmh?startHighway:startDrive);
+    if(kmh){
+      info.highwayKmh=kmh;info.imageryDelayMs=delay;
+      await page.evaluate(followHighway,kmh);
+    }
     console.log(test,JSON.stringify(info));
     if(/swiftshader|llvmpipe/i.test(info.renderer))throw Error('Software renderer');
     const data=await page.evaluate(measure,+seconds);
@@ -309,6 +373,11 @@ async function run(test){
       source:process.env.REPLAY_IMAGERY?'har':params.get('imagery')==='1'?'live':'off',
       endBuffer:data.endBuffer,quality:data.quality,adaptive:params.get('adaptive')};
     const moving=data.frames.filter(f=>f.t>1000);
+    if(kmh){
+      report.windows=new Set(data.frames.map(f=>f.version)).size;
+      report.interruptions=data.frames.filter(f=>!f.active||Math.abs(f.v*3.6-kmh)>.01).length;
+      report.gaps48=data.frames.filter(f=>f.dt>=48).length;
+    }
     if(moving.length)report.moving=summary({frames:moving,tasks:[]}).dt;
     console.log(test,JSON.stringify(report));
     if(data.slowCalls.length)console.log(JSON.stringify(data.slowCalls.slice(0,10)));
@@ -316,7 +385,9 @@ async function run(test){
     writeFileSync(name+'.json',JSON.stringify({cpu:cpus()[0].model,browser:browser.version(),info,report,...data,failed,console:errors}));
     await page.screenshot({path:name+'.jpg',quality:88});
     if(process.env.IMAGERY==='1'&&(!images||!data.imagery))throw Error('Satellite imagery did not load');
-    if(errors.length||data.errors.length||data.endState!=='racing'||report.meters<15||report.impact||report.jumps||report.contacts||report.off)
+    // The controlled camera path bypasses player collisions and traffic rules.
+    const invalid=kmh?report.interruptions||report.jumps:report.impact||report.jumps||report.contacts||report.off;
+    if(errors.length||data.errors.length||data.endState!=='racing'||report.meters<15||invalid)
       throw Error(JSON.stringify([errors,data.errors,data.endState,report.meters]));
   }catch(e){console.error(errors);throw e}
   finally{await page.close()}

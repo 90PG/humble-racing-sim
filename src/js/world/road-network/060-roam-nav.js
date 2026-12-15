@@ -1107,7 +1107,11 @@ function navSetTarget(x,z,label,retry,poiIdx,targetY=null,targetIndex=-1,targetR
       const region=targetRegion||approach?.region;
       return (async()=>{
         if(NW.navPlan&&!missingLink){
-          const plan=await NW.navPlan(x,z,targetY,region,current);
+          let plan,track;
+          do{
+            track=game.track;
+            plan=await NW.navPlan(x,z,targetY,region,current);
+          }while(current()&&game.track!==track);
           if(!current())return;
           if(plan&&plan.track===game.track){
             const name=label||plan.continuation.label||t('nav.unnamedRoad');
@@ -1140,7 +1144,7 @@ function navSetTarget(x,z,label,retry,poiIdx,targetY=null,targetIndex=-1,targetR
   nav.detourAt=null;
   navApplyRoute(roamExpandPath(path),{x,z,n:label||navRoadLabel(to.index),y:targetY},poiIdx);
 }
-function navApplyRoute(route,goal,poiIdx,continuation=null){
+function navRouteData(route){
   const S=game.track.samples,cum=new Float64Array(route.length);
   const points=roamLanePath(route,S,ROAM_ROADS,game.track.cityId,game.track.nation==='nz');
   const hd=new Float32Array(route.length);
@@ -1153,15 +1157,29 @@ function navApplyRoute(route,goal,poiIdx,continuation=null){
   let first=1;
   while(first<route.length-1&&cum[first]<.001)first++;
   for(let i=0;i<first;i++)hd[i]=hd[first];
-  nav.pilot=null;nav.route=route;nav.points=points;nav.cum=cum;nav.hd=hd;nav.turns=roamRouteTurns(route,cum,points);
+  const roadOf=game.track.roadOf;
+  return {points,cum,hd,turns:roamRouteTurns(route,cum,points),
+    roads:[...new Set(route.map(i=>roadOf?roadOf[i]:S[i].road))]};
+}
+function navApplyRoute(route,goal,poiIdx,continuation=null,prepared=null){
+  const {points,cum,hd,turns,roads}=prepared??navRouteData(route);
+  nav.pilot=null;nav.route=route;nav.points=points;nav.cum=cum;nav.hd=hd;nav.turns=turns;
   nav.poi=poiIdx==null?-1:poiIdx;nav.goal=goal;nav.active=true;nav.ptr=0;nav.offT=0;
   // Only real local indices go to the pilot, traffic, surface and ribbon.
   // The full map and remaining distance include the connected roads ahead.
   nav.continuation=continuation;
   nav.mapPoints=continuation?points.concat(continuation.points):points;
   nav.total=cum.at(-1)+(continuation?.distance||0);
-  const roadOf=game.track.roadOf;
-  nav.roads=[...new Set(route.map(i=>roadOf?roadOf[i]:S[i].road))]; // 路线经过的路（510 地图高亮用）
+  nav.roads=roads;
+  if((prepared||continuation)&&game.car?.position&&game.track.nation==='nz'){
+    // The car can move while a replacement route is being computed.
+    const p=game.car.position;
+    let best=Infinity;
+    for(let i=0;i<points.length&&cum[i]<100;i++){
+      const d=(points[i].x-p.x)**2+(points[i].z-p.z)**2+4*(points[i].y-p.y)**2;
+      if(d<best){best=d;nav.ptr=i}
+    }
+  }
   navRefreshHud(true);
   navBuildRibbon();
   if(game.race)game.race.message(t('nav.set',{name:goal.n,km:(nav.total/1000).toFixed(1)}),3);

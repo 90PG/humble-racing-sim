@@ -13,6 +13,7 @@ function makeStream(){
 function streamDispose(){
   const S=stream;
   if(!S)return;
+  while(S.retired?.length)releaseRetired(S,Infinity);
   for(const t of S.tiles.values())tileUnload(t,true);
   for(const c of S.chunks.values())chunkUnload(c.ctx);
   S.harbourBridge?.geometry.dispose();
@@ -31,8 +32,117 @@ function streamDispose(){
 }
 // 换 track（全国窗口重建）：道路块/地形瓦片全部引用旧样点，必须清掉重铺；远景（山/雾面/云/鸟）与天空
 // 只跟位置走，保留不动——否则每 9km 重建都要重建远景，refreshCityBackdrop 读 S.far.position 会空指针。
-function streamRetrack(){
+// The legacy mesh generators read the current world. Scope those bindings
+// to one synchronous slice, restoring them before rendering or awaiting.
+function withStreamWindow(next,fn){
+  const previous=stream,track=game.track,roads=ROAM_ROADS,api=cityApi;
+  try{
+    stream=next;
+    game.track=next.track;ROAM_ROADS=next.track.roads;cityApi=next.api;
+    return fn();
+  }finally{
+    stream=previous;
+    game.track=track;ROAM_ROADS=roads;cityApi=api;
+  }
+}
+function releaseRetired(S,deadline){
+  const old=S.retired[0],previous=stream;
+  try{
+    stream=old;
+    for(const [key,t] of old.tiles){
+      tileUnload(t,true);old.tiles.delete(key);
+      if(performance.now()>=deadline)return;
+    }
+    for(const [key,c] of old.chunks){
+      chunkUnload(c.ctx);old.chunks.delete(key);
+      if(performance.now()>=deadline)return;
+    }
+    old.harbourBridge?.geometry.dispose();
+    S.retired.shift();
+  }finally{stream=previous}
+}
+function retireWindow(S,old){
+  (S.retired??=[]).push(old);
+  if(stream!==S)while(S.retired.length)releaseRetired(S,Infinity);
+}
+async function prepareStreamWindow(track,api,current,prepareRoute){
+  const S=stream;
+  const next={track,api,tiles:new Map(),chunks:new Map(),root:new T.Group(),guides:[],
+    tileRoot:new T.Group(),chunkRoot:new T.Group(),obstacleCells:new Map(),_near:[],lakes:S.lakes};
+  track.obstacleGrid=next.obstacleCells;track.gates=[];
+  let complete=false;
+  try{
+    await new Promise(done=>RallyRuntime.scheduleFrame(done,45));
+    if(!current()||stream!==S)return;
+    withStreamWindow(next,()=>nzRefreshHarbourBridge(next));
+    while(current()&&stream===S){
+      const ready=withStreamWindow(next,()=>{
+        const {x,z}=game.car.position;
+        next.deadline=performance.now()+2.5;
+        // Recheck the footprint each frame as the car continues moving.
+        // Start with the same road footprint as the live queue. At
+        // 200 km/h this leaves over five seconds for the next chunks.
+        for(const k of cityLocalChunks(x,z,300)){
+          let chunk=next.chunks.get(k);
+          if(!chunk){
+            const ctx=chunkCtx(k);
+            next.chunks.set(k,chunk={ctx,it:buildChunk(ctx),done:false});
+          }
+          if(chunk.done)continue;
+          if(!chunk.it.next().done)return false;
+          chunk.done=chunk.ctx.done=true;chunk.it=null;
+          game.post?.prepare?.(chunk.ctx.group.children);
+          if(performance.now()>=next.deadline)return false;
+        }
+        const radius=140;
+        for(let ix=Math.floor((x-radius)/TILE);ix<=Math.floor((x+radius)/TILE);ix++){
+          for(let iz=Math.floor((z-radius)/TILE);iz<=Math.floor((z+radius)/TILE);iz++){
+            const dx=Math.max(ix*TILE-x,0,x-(ix+1)*TILE),dz=Math.max(iz*TILE-z,0,z-(iz+1)*TILE);
+            if(dx*dx+dz*dz>radius*radius)continue;
+            const key=tileKey(ix,iz);
+            let t=next.tiles.get(key);
+            if(t?.h)continue;
+            if(!t){
+              t={ix,iz,queued:true};
+              t.job={tile:t,it:buildTile(ix,iz)};
+              next.tiles.set(key,t);
+            }
+            const step=t.job.it.next();
+            if(!step.done)return false;
+            next.tiles.set(key,step.value);
+            game.post?.prepare?.(step.value.meshes);
+            if(performance.now()>=next.deadline)return false;
+          }
+        }
+        return true;
+      });
+      if(ready&&prepareRoute){
+        await prepareRoute(next);
+        prepareRoute=null;
+        // A few more road sections may have entered the footprint.
+      }else if(ready){complete=true;return next}
+      await new Promise(done=>RallyRuntime.scheduleFrame(done,45));
+    }
+  }finally{if(!complete)retireWindow(S,next)}
+}
+function streamRetrack(next){
   const S=stream;if(!S)return;
+  S.pendingFar=null;
+  if(next){
+    const old={};
+    S.root.remove(S.tileRoot,S.chunkRoot);
+    if(S.harbourBridge)S.root.remove(S.harbourBridge);
+    for(const key of ['tileRoot','chunkRoot','tiles','chunks','obstacleCells','nzBuildings','harbourBridge','modelPiers','guides']){
+      old[key]=S[key];S[key]=next[key];
+    }
+    S.root.add(S.tileRoot,S.chunkRoot);
+    if(S.harbourBridge)S.root.add(S.harbourBridge);
+    retireWindow(S,old);
+    S.refreshFar=S.farCoverageDirty=true;
+    S.jobs.length=0;S.lastWant=-1e9;S.wx=S.wz=1e9;
+    S.pcx=game.car.position.x;S.pcz=game.car.position.z;
+    return;
+  }
   for(const t of S.tiles.values())tileUnload(t,true);
   for(const c of S.chunks.values())chunkUnload(c.ctx);
   S.tiles.clear();if(S.skyline){S.skyline.count=0;S.towers=[]}S.farReady=false;S.farCoverageDirty=true;S.chunks.clear();S.obstacleCells.clear();
@@ -106,8 +216,18 @@ function streamQueue(S,cx,cz){
   // 只在窗口改变时按当前距离排队。先建最近的路，已出窗的生成器不再调度。
   for(const [key,c] of S.chunks){
     if(!c.it||!S.keepChunks.has(key))continue;
-    const p=game.track.samples[c.ctx.a].p;
-    c.prio=priority(p.x-cx,p.z-cz);
+    const P=game.track.nation==='nz'&&game.track.positions;
+    if(P){
+      // One chunk can span unrelated ways. Its first sample can be
+      // kilometres from the segment which actually entered the view.
+      let nearest=Infinity;
+      for(let i=c.ctx.a*4;i<c.ctx.b*4;i+=4)
+        nearest=Math.min(nearest,priority(P[i]-cx,P[i+2]-cz));
+      c.prio=nearest;
+    }else{
+      const p=game.track.samples[c.ctx.a].p;
+      c.prio=priority(p.x-cx,p.z-cz);
+    }
     jobs.push(c);
   }
   for(const [key,t] of S.tiles){
@@ -143,6 +263,7 @@ function streamSweep(S,cx,cz){
 }
 function streamTick(focus=game.car){
   const S=stream;if(!S)return;
+  if(S.retired?.length)releaseRetired(S,performance.now()+.6);
   if(game.track.streets){
     const time=game.race?.signalTime||0,tick=Math.floor(time*5);
     if(tick!==S.signalTick){

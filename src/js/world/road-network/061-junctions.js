@@ -2,8 +2,12 @@
 // arms with a shared plane join here. Bridge decks and lane splits have
 // their own cross-sections and must never be joined by proximity.
 function cityIntersectionPatches(samples,roads,groups){
+  return cityIntersectionSteps(samples,roads,groups).next().value;
+}
+function* cityIntersectionSteps(samples,roads,groups,due){
   const patches=new Map(),verges=new Map(),complex=[];
   for(const [k,group] of groups){
+    if(due?.())yield;
     if(k!==group[0]||group.length<2)continue;
     const origin=samples[k];
     if(!origin.grade)continue;
@@ -36,7 +40,7 @@ function cityIntersectionPatches(samples,roads,groups){
       patch.owner=Math.min(patch.owner,segment);
     }
   }
-  if(complex.length)cityComplexJunctions(complex,samples,groups,patches,verges,roads);
+  if(complex.length)yield* cityComplexJunctions(complex,samples,groups,patches,verges,roads,due);
   return {patches,verges};
 }
 
@@ -90,13 +94,14 @@ function cityForkClearance(tips,S,groups,verges){
 
 // Share strips where neighbouring intersections meet. Ownership follows the
 // actual graph, never a proximity query across different levels.
-function cityComplexJunctions(junctions,S,groups,patches,verges,roads){
+function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due){
   const claim=new Map(),existing=new Map();
   for(const [i,patch] of patches){
     if(!existing.has(patch))existing.set(patch,[]);
     existing.get(patch).push(i);
   }
   for(const arms of junctions){
+    if(due?.())yield;
     const spans=new Set(),tips=[];
     for(const a of arms){
       if(a.rd.roundabout){
@@ -180,6 +185,7 @@ function cityComplexJunctions(junctions,S,groups,patches,verges,roads){
     for(const i of spans)claim.set(i,spans);
   }
   for(const spans of new Set(claim.values())){
+    if(due?.())yield;
     const ids=[...spans].sort((a,b)=>a-b);
     // Only tessellate a complex junction when drawing or driving on it.
     // All segment owners then use the same cached contact triangles.

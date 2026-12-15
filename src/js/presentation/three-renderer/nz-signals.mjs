@@ -69,11 +69,16 @@ export function nzSignMeshes(sites,{T,asset,mergeGeo,xform,setInst,add}){
   }
 }
 
+export function nzSignalMaterials(T,asset){
+  const metal=asset('mat:nz-signal',()=>new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));
+  const glass=asset('mat:nz-signal-lens',()=>new T.MeshBasicMaterial({toneMapped:false}));
+  return {metal,glass};
+}
+
 // Static housings and lenses share geometry across tiles. Only changed
 // instance colours are uploaded on a signal change.
 export function nzSignalMeshes(heads,{T,asset,mergeGeo,xform,setInst,add}){
-  const metal=asset('mat:nz-signal',()=>new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));
-  const glass=asset('mat:nz-signal-lens',()=>new T.MeshBasicMaterial({toneMapped:false}));
+  const {metal,glass}=nzSignalMaterials(T,asset);
   const lamps=[];
   for(const walk of [false,true]){
     const rows=heads.filter(h=>h.walk===walk);

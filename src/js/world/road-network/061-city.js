@@ -285,14 +285,19 @@ function makeCityTrack(api){
 // grade. 固定 10 m 渐出在坡道城市把跨越路拽出 ±1 m 的台阶（Adelaide Rd 起点
 // 实测被拉低 1.3 m）；失配 1.4 m 时混合带拉到 ~47 m，吸收坡度降到 3%。
 function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false,dem=null){
+  return cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem).next().value;
+}
+function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
   const grades=new Map(),structureEnds=new Set(),pinned=new Set();
   for(const group of junctions.values()){
+    if(due?.())yield;
     if(group.length>1)for(const i of group)pinned.add(i);
     if(group.some(i=>roads[roadOf[i]].structure!==0)){
       for(const i of group)structureEnds.add(i);
     }
   }
   for(const group of junctions.values()){
+    if(due?.())yield;
     if(group.length<2||structureEnds.has(group[0]))continue;
     // The local 8 m surface can change height within a single intersection.
     // Join ordinary at-grade arms on the same plane inside the dense window.
@@ -392,6 +397,7 @@ function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false,dem=null){
     }
   }
   for(const [k,{plane,weight}] of grades){
+    if(due?.())yield;
     // Crossfall still applies at the edges. Never extrapolate a junction
     // plane onto a surveyed centerline or switch it to a neighbouring plane.
     if(roads[roadOf[k]].datum)continue;
@@ -571,8 +577,12 @@ function citySharedPavement(P,[a,b],sections,tx,tz,dist){
 // 普通变宽先按切线配对连续方向，再把较窄一侧渐变到较宽一侧的断面。
 
 function cityJunctionWidths(P,roadOf,roads,junctions){
+  return cityWidthSteps(P,roadOf,roads,junctions).next().value;
+}
+function* cityWidthSteps(P,roadOf,roads,junctions,due){
   const joins=[],divisions=[],sections=new Map(),continuations=new Set(),driveways=new Map(),links=new Map();
   for(const group of junctions.values()){
+    if(due?.())yield;
     if(group.length!==2)continue;
     const [i,j]=group,a=roads[roadOf[i]],b=roads[roadOf[j]];
     if(a.datum&&b.datum&&!a.structure&&!b.structure){
@@ -584,6 +594,7 @@ function cityJunctionWidths(P,roadOf,roads,junctions){
     if(i===a._start&&j===b._end||j===b._start&&i===a._end)continuations.add(a.oneway?j:i);
   }
   for(const group of junctions.values()){
+    if(due?.())yield;
     if(group.length<2)continue;
     // The entering road does not widen the circulating carriageway.
     if(group.some(i=>roads[roadOf[i]].roundabout))continue;
@@ -704,7 +715,7 @@ function cityRoadHeight(sample,x,z){
 
 // Parallel bores and opposite one-way carriageways share the available
 // space between their paved edges. Do not shrink the travel lanes.
-function cityStructureVerges(positions,spatial,roads,owners,widths){
+function* cityStructureVerges(positions,spatial,roads,owners,widths,due){
   const track={positions,spatial},P=positions,near=[],verges=new Map();
   const bins=spatial.boreSpans=new Map();
   const divided=r=>r.datum&&r.oneway&&!r.roundabout&&r.structure===0;
@@ -717,6 +728,7 @@ function cityStructureVerges(positions,spatial,roads,owners,widths){
   for(const r of roads){
     if(!r.boreEnds&&!r.boreApproach&&!divided(r))continue;
     for(let k=r._start;k<=r._end;k++){
+      if(due?.())yield;
       const tunnel=r.boreEnds||r.boreApproach?.has(k)||r.boreApproach?.has(k-1);
       if(!tunnel&&!divided(r))continue;
       const i=4*k,x=P[i],z=P[i+2],a=k===r._start?i:i-4,b=k===r._end?i:i+4;
@@ -763,6 +775,9 @@ function cityStructureVerges(positions,spatial,roads,owners,widths){
 }
 
 function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=null,spatial=null){
+  return citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,spatial).next().value;
+}
+function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,spatial,due){
   const cache=new Map(),portalWidths=new Map();
   // Map.keys().next() rescans deleted slots on every eviction. Remember
   // insertion order directly for long drives and large junction batches.
@@ -809,7 +824,7 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
       if(j>link._start)approach(j,-1,transition,target);
     }
   }
-  const verges=spatial?cityStructureVerges(positions,spatial,roads,roadOf,widths):null;
+  const verges=spatial?yield* cityStructureVerges(positions,spatial,roads,roadOf,widths,due):null;
   const tangent=i=>{
     const rd=roads[roadOf[i]],j=4*i;
     let a=j,b=j;
@@ -908,7 +923,7 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
     }
   });
   if(grades&&(spatial&&grades.size||roads.some(r=>r.datum||r.roundabout))){
-    intersections=cityIntersectionPatches(samples,roads,junctions);
+    intersections=yield* cityIntersectionSteps(samples,roads,junctions,due);
     cache.clear();
     cursor=0;
   }
@@ -917,6 +932,9 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
 }
 
 function citySpatialIndex(positions,bounds,roadOf){
+  return citySpatialSteps(positions,bounds,roadOf).next().value;
+}
+function* citySpatialSteps(positions,bounds,roadOf,due){
   const x0=Math.floor(bounds[0]/CITY_CELL)-3,z0=Math.floor(bounds[1]/CITY_CELL)-3;
   const nx=Math.floor(bounds[2]/CITY_CELL)-x0+4,nz=Math.floor(bounds[3]/CITY_CELL)-z0+4;
   const starts=new Uint32Array(nx*nz+1),entries=new Uint32Array(positions.length/4);
@@ -924,13 +942,20 @@ function citySpatialIndex(positions,bounds,roadOf){
   // 接触检测从起点取整段三角形。记录同路相邻点的最大轴向跨度，排除跨路跳变。
   let maxSpan=0;
   for(let i=0;i<positions.length;i+=4){
+    if(!(i%4096)&&due?.())yield;
     starts[cell(i)+1]++;
     if(i&&roadOf&&roadOf[i/4]===roadOf[i/4-1])
       maxSpan=Math.max(maxSpan,Math.abs(positions[i]-positions[i-4]),Math.abs(positions[i+2]-positions[i-2]));
   }
-  for(let i=1;i<starts.length;i++)starts[i]+=starts[i-1];
+  for(let i=1;i<starts.length;i++){
+    if(!(i%16384)&&due?.())yield;
+    starts[i]+=starts[i-1];
+  }
   const next=starts.slice();
-  for(let i=0;i<positions.length;i+=4)entries[next[cell(i)]++]=i/4;
+  for(let i=0;i<positions.length;i+=4){
+    if(!(i%4096)&&due?.())yield;
+    entries[next[cell(i)]++]=i/4;
+  }
   return {x0,z0,nx,nz,starts,entries,maxSpan};
 }
 
@@ -1454,6 +1479,7 @@ function* buildCityBlocks(tile,grid,beds){
   if(blocks?.length)yield* cityBoxBuildings(tile,blocks,details,houses,grid);
   if(performance.now()>stream.deadline)yield;
   if(houses?.outlines.length){
+    const tileRoot=stream.tileRoot;
     const world=stream.nzBuildings??=RallyRuntime.nzBuildings(T,submitBuildings);
     let slot;
     let mesh;
@@ -1465,7 +1491,7 @@ function* buildCityBlocks(tile,grid,beds){
         mesh.castShadow=mesh.receiveShadow=true;
         tile.meshes.push(mesh);
         slot=tile.geos.length;
-        stream.tileRoot.add(mesh);
+        tileRoot.add(mesh);
       }else{
         mesh.geometry.dispose();
         mesh.geometry=geometry;
@@ -1559,6 +1585,9 @@ function* cityBoxBuildings(tile,blocks,details,houses,grid){
 }
 
 function cityNavPath(from,to,avoid=null,layers=null){
+  return cityNavSteps(from,to,avoid,layers).next().value;
+}
+function* cityNavSteps(from,to,avoid,layers,due){
   // One A* across the driving window, national roads and (when needed)
   // destination streets. Keep each graph's sample indices private to it.
   let base=0;
@@ -1571,6 +1600,7 @@ function cityNavPath(from,to,avoid=null,layers=null){
     return graph;
   });
   const last=graphs.at(-1),goal=last.owner(to),gx=last.P[4*to],gz=last.P[4*to+2];
+  const yaw=game.car?.yaw;
   const prev=new Map(),cost=new Map([[from,0]]),queue=[];
   function relax(graph,i,j,w,g,nextGraph=graph){
     const {owner,fast,P}=graph;
@@ -1578,9 +1608,9 @@ function cityNavPath(from,to,avoid=null,layers=null){
       Math.min(i,j)<=avoid.lo&&Math.max(i,j)>=avoid.hi)return;
     // Price a multi-point departure turn once. A goal behind the car
     // stays reachable when the road has no practical forward alternative.
-    if(fast&&g===0&&graph===nextGraph&&owner(i)===owner(j)&&Number.isFinite(game.car?.yaw)){
+    if(fast&&g===0&&graph===nextGraph&&owner(i)===owner(j)&&Number.isFinite(yaw)){
       const x=P[4*j]-P[4*i],z=P[4*j+2]-P[4*i+2];
-      const along=x*Math.sin(game.car.yaw)+z*Math.cos(game.car.yaw);
+      const along=x*Math.sin(yaw)+z*Math.cos(yaw);
       if(along<-.74*Math.hypot(x,z))w+=Math.min(70,game.car.spec?.topSpeed||60)*10;
     }
     const next=g+w,id=nextGraph.base+j;
@@ -1619,6 +1649,7 @@ function cityNavPath(from,to,avoid=null,layers=null){
   push(graphs[0],from,0);
   let visits=0;
   while(queue.length){
+    if(due?.())yield;
     if(avoid&&++visits>900)return null;
     const {graph,i,g}=pop();
     const {base,owner,roads,fast,P,links,layer}=graph;
@@ -1918,6 +1949,11 @@ function registerTunnelFaces(ctx,pos,idx){
     ctx.obs.push({face:points,normal,lo,hi,label:'隧道结构'});
   }
 }
+function cityTunnelMaterial(){
+  return asset('mat:'+cityApi.id+'-tunnel',()=>new T.MeshStandardMaterial({
+    color:0x67625c,emissive:0x22201e,roughness:.95,side:T.DoubleSide
+  }));
+}
 function buildCityTunnels(ctx){
   const {pos,idx}=cityTunnelFaces(ctx.a,ctx.b);
   if(!idx.length)return;
@@ -1926,10 +1962,7 @@ function buildCityTunnels(ctx){
   geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   geometry.setIndex(idx);
   geometry.computeVertexNormals();
-  const material=asset('mat:'+cityApi.id+'-tunnel',()=>new T.MeshStandardMaterial({
-    color:0x67625c,emissive:0x22201e,roughness:.95,side:T.DoubleSide
-  }));
-  const mesh=new T.Mesh(geometry,material);
+  const mesh=new T.Mesh(geometry,cityTunnelMaterial());
   geometry.computeBoundingBox();
   (ctx.cameraStructures??=[]).push(geometry);
   mesh.name=cityApi.label+'隧道衬砌';

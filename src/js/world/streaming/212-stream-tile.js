@@ -217,13 +217,13 @@ function* buildTile(ix,iz){
   // 卫星照片自带地色，只让顶点颜色承载接触遮蔽。
   if(t.imagery)colors.fill(1);
   if(survey&&fine)RallyRuntime.nzGroundMaterial(T,t,survey,mesh);
-  if(land?.channels)buildTileWater(t,land);
-  if(game.track.rails)buildNzRails(t);
-  if(bed?.sides.length)buildCityRetainingSides(t,cuts,bed.sides);
   // The queued tile owns partially uploaded geometry until it is published.
   // Both a teleport and eviction can interrupt the remaining decoration work.
   const queued=S.tiles.get(tileKey(ix,iz));
   if(queued?.job)queued.partial=t;
+  if(land?.channels)yield* buildTileWater(t,land);
+  if(game.track.rails)buildNzRails(t);
+  if(bed?.sides.length)buildCityRetainingSides(t,cuts,bed.sides);
   if(queued?.job&&performance.now()>S.deadline)yield;
   if(game.track.cityMap)yield* buildCityBlocks(t,grid,beds);
   if(queued?.job&&performance.now()>S.deadline)yield;
@@ -264,7 +264,7 @@ function buildNzRails(tile){
   mesh.receiveShadow=mesh.castShadow=true;
   tile.geos.push(geo);tile.meshes.push(mesh);stream.tileRoot.add(mesh);
 }
-function buildTileWater(tile,land){
+function* buildTileWater(tile,land){
   const {ix,iz,x0,z0}=tile,lines=land.channels.get(tileKey(ix,iz))||[];
   const bin=land.bins.get(tileKey(Math.floor(x0/land.span),Math.floor(z0/land.span)));
   const faces=[];
@@ -306,7 +306,14 @@ function buildTileWater(tile,land){
     for(const s of a.between?.(b)||[])add(s);
     add(b);
   }
-  const vertices=RallyRuntime.waterSurface(tile,faces,lines,roads,T,cityGroundHeight);
+  let mask;
+  if(track.nation==='nz'&&tileWorkerAvailable()){
+    // Shared channels may already cache a live bank-profile callback.
+    const water={tile:{x0,z0,cell:tile.cell,div:tile.div},faces,roads,
+      lines:lines.map(({x,z,u,v,radius})=>({x,z,u,v,radius}))};
+    mask=(yield* tileWorkerJob({water}))?.mask;
+  }
+  const vertices=RallyRuntime.waterSurface(tile,faces,lines,roads,T,cityGroundHeight,mask);
   if(!vertices)return;
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(vertices,3));
@@ -321,9 +328,20 @@ function buildTileWater(tile,land){
 // Capture exactly the same cross-sections and junction rings as the road
 // renderer. Bridge decks and tunnel linings never become terrain controls.
 let roadBedPool;
+function tileWorkerAvailable(){
+  return Number.isFinite(stream.deadline)&&typeof Worker!=='undefined'&&
+    typeof ROAD_BED_WORKER!=='undefined'&&RallyRuntime.WorkerPool;
+}
+function* tileWorkerJob(payload){
+  roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,2000);
+  let result;
+  roadBedPool.run(payload).then(data=>result=data,()=>result=null);
+  // Teleporting drains in-flight generators synchronously.
+  while(result===undefined&&Number.isFinite(stream.deadline))yield;
+  return result;
+}
 function submitBuildings(chunk){
-  if(!Number.isFinite(stream.deadline)||typeof ROAD_BED_WORKER==='undefined'||
-     typeof Worker==='undefined'||!RallyRuntime.WorkerPool)return null;
+  if(!tileWorkerAvailable())return null;
   roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,2000);
   // Snapshot only direct neighbours, never the live scene or tile callbacks.
   const snapshot=b=>({
@@ -337,8 +355,7 @@ function submitBuildings(chunk){
 }
 function* cityBedMeshSteps(tile){
   const {x0,z0}=tile,track=game.track,S=track.samples,seen=new Set();
-  const asyncBed=track.nation==='nz'&&Number.isFinite(stream.deadline)&&
-    typeof Worker!=='undefined'&&typeof ROAD_BED_WORKER!=='undefined'&&RallyRuntime.WorkerPool;
+  const asyncBed=track.nation==='nz'&&tileWorkerAvailable();
   const edges=[],faces=[];
   const {edge,face,finish}=asyncBed?{
     edge:(...v)=>edges.push(...v),face:(...v)=>faces.push(...v)
@@ -402,16 +419,21 @@ function* cityBedMeshSteps(tile){
   }
   if(!asyncBed)return finish();
   if(edges.length||faces.length){
-    roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,2000);
     const {terrain,...grid}=tile;
-    let result;
-    roadBedPool.run({tile:grid,edges:new Float64Array(edges),faces:new Float64Array(faces)})
-      .then(data=>result=data,()=>result={local:true});
-    // A teleport can drain an in-flight generator synchronously.
-    while(!result&&Number.isFinite(stream.deadline))yield;
-    if(result?.bed){
-      tile.h.set(result.h);
-      return result.bed;
+    const payload={tile:grid,edges:new Float64Array(edges),faces:new Float64Array(faces),sampled:new Map()};
+    // The worker receives a fresh copy of the unmodified grid on each pass.
+    // Terrain answers may expose additional bank samples on a later pass.
+    for(let pass=0;pass<5&&Number.isFinite(stream.deadline);pass++){
+      const result=yield* tileWorkerJob(payload);
+      if(!result)break;
+      if(!result.missing){
+        tile.h.set(result.h);
+        return result.bed;
+      }
+      for(const [key,[x,z]] of result.missing){
+        payload.sampled.set(key,terrain(x,z));
+        if(performance.now()>stream.deadline)yield;
+      }
     }
   }
   const local=RallyRuntime.nzRoadBed(tile);
@@ -572,6 +594,13 @@ function buildLandTrees(t,grid,scenic){
   stream.tileRoot.add(mesh);t.meshes.push(mesh);
 }
 
+function nzStreetTreeMaterial(){
+  return asset('mat:street-tree',()=>{
+    const mat=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
+    mat.onBeforeCompile=treeWind;
+    return mat;
+  });
+}
 // OSM 树木和路灯按实测坐标实例化。地面道路优先，避让穿越车道的点。
 function buildSurveyProps(t){
   const key=tileKey(t.ix,t.iz);
@@ -609,10 +638,9 @@ function buildSurveyProps(t){
       [new T.BoxGeometry(.47,.18,1.17),0x2b323d,xform(0,7.53,1.94)],
       [new T.BoxGeometry(.39,.09,1.07),0xffffdd,xform(0,7.4,1.94)]
     ]));
-    const material=asset(tree?'mat:street-tree':'mat:street-lamp',()=>{
+    const material=tree?nzStreetTreeMaterial():asset('mat:street-lamp',()=>{
       const mat=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
-      if(tree)mat.onBeforeCompile=treeWind;
-      else mat.onBeforeCompile=s=>{
+      mat.onBeforeCompile=s=>{
         s.uniforms.night=cityLight.night;
         s.fragmentShader='uniform float night;\n'+s.fragmentShader.replace('#include <color_fragment>',
           '#include <color_fragment>\n totalEmissiveRadiance+=step(.87,diffuseColor.r)*night*vec3(6.,4.6,2.8);');

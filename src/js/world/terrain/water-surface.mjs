@@ -39,7 +39,7 @@ function clip(paths,masks,mode){
 
 // Keep shared knots, round bends and confluences in a single layer. A
 // surveyed water polygon owns its entire outline, including dry islands.
-function waterMask(tile,faces,lines,roads){
+export function waterMask(tile,faces,lines,roads){
   const {x0,z0,cell,div}=tile,size=cell*div;
   const rect=[[point(0,0),point(size,0),point(size,size),point(0,size)]];
   const ring=(p,outer=true)=>{
@@ -110,8 +110,8 @@ function slice(poly,axis,bound,sign){
   return out;
 }
 
-export function waterSurface(tile,faces,lines,roads,T,ground){
-  const [areas,streams]=waterMask(tile,faces,lines,roads);
+export function waterSurface(tile,faces,lines,roads,T,ground,mask){
+  const [areas,streams]=mask??waterMask(tile,faces,lines,roads);
   if(!areas.length&&!streams.length)return null;
   const {cell,div,h,openings}=tile,stride=div+1,vertices=[];
   const profiles=streams.length?lines.map(line=>line.profile??=bankProfile(line,ground)):[];

@@ -53,8 +53,7 @@ export function nzGroundMask(index,ix,iz){
   return used?{data,pixels}:null;
 }
 
-export function nzGroundMaterial(T,tile,index,mesh){
-  const mask=nzGroundMask(index,tile.ix,tile.iz);
+export function nzGroundMaterial(T,tile,index,mesh,mask=nzGroundMask(index,tile.ix,tile.iz)){
   if(!mask)return;
   const tex=new T.DataTexture(mask.data,mask.pixels,mask.pixels);
   tex.magFilter=T.LinearFilter;

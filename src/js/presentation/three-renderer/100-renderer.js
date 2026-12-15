@@ -119,6 +119,35 @@ function lightRig(dt,w){
   L.lastMode=mode;
 }
 
+// A motorway start may have no surveyed gardens or street trees. Compile
+// those programs with the real scene lighting before the first drive.
+function nzStartupMeshes(geo){
+  const batch=new T.Group();
+  batch.add(new T.Mesh(geo,navRibbonMaterial()),new T.InstancedMesh(geo,nzStreetTreeMaterial(),1));
+  batch.add(new T.Mesh(geo,cityTunnelMaterial()),
+    new T.InstancedMesh(geo,asset('mat:railS',()=>propMat(.55,.4)),1));
+  const {metal,glass}=RallyRuntime.nzSignalMaterials(T,asset);
+  const lens=new T.InstancedMesh(geo,glass,1);
+  lens.setColorAt(0,new T.Color());
+  batch.add(new T.InstancedMesh(geo,metal,1),lens);
+  if(typeof imageryFar!=='undefined'&&imageryFar?.horizon){
+    const material=asset('mat:nz-garden-warmup',()=>{
+      // Only the shader defines matter. Never retain a streamed tile or
+      // request a satellite image for the compiler.
+      const map=new T.Texture();
+      map.colorSpace=T.SRGBColorSpace;
+      const mat=new T.MeshStandardMaterial({map,roughness:1,vertexColors:true});
+      const imagery={minWx:0,minWy:0,spanWx:1,spanWy:1,npx:1};
+      imageryTerrainBlend(mat,imageryFar,imagery);
+      const mesh=new T.Mesh(geo,mat);
+      RallyRuntime.nzGroundMaterial(T,{x0:0,z0:0,imagery},null,mesh,{pixels:1,data:new Uint8Array(4)});
+      return mat;
+    });
+    batch.add(new T.Mesh(geo,material));
+  }
+  return batch;
+}
+
 // Compile off-screen instances against the same lights and HDR target as
 // the next scene pass. No draw or synchronous shader readiness query here.
 function prepareCityMaterials(){

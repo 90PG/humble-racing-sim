@@ -191,7 +191,10 @@ function imageryTerrainBlend(material,atlas,patch){
         vec2 parentUV=nzFootprint.xy+vMapUv*nzFootprint.zw;
         vec3 wide=texture2D(nzAtlas,parentUV).rgb;
         float fade=smoothstep(.42,.94,length(vViewPosition)/nzDetailRadius);
-        diffuseColor.rgb=mix(diffuseColor.rgb,wide,fade);
+        // A transparent detail texel has not arrived yet. The moving
+        // atlas can fill it even if the mesh was uploaded much earlier.
+        diffuseColor.rgb=mix(wide,diffuseColor.rgb,(1.-fade)*diffuseColor.a);
+        diffuseColor.a=1.;
       `;
     }
     // The orthophoto already contains cast shadows. Give steep rock faces
@@ -219,8 +222,7 @@ function imageryAttachTile(t,x0,z0,geo,nv,div,mesh){
   const size=band.step,Kx=size/spanWx,Ky=size/spanWy;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  ctx.fillStyle=IMAGERY_BG;ctx.fillRect(0,0,size,size);
-  const missing=[];
+  if(!imageryFar?.horizon){ctx.fillStyle=IMAGERY_BG;ctx.fillRect(0,0,size,size)}
   for(let ty=Math.floor(minWy/256);ty<=Math.floor((minWy+spanWy-1e-6)/256);ty++)
     for(let tx=Math.floor(minWx/256);tx<=Math.floor((minWx+spanWx-1e-6)/256);tx++){
       const wx=tx/(1<<band.z),wy=ty/(1<<band.z),entry=imageryEntry2(band,wx,wy);
@@ -231,7 +233,7 @@ function imageryAttachTile(t,x0,z0,geo,nv,div,mesh){
       const bmp=imageryBitmaps.get(imageryKey(entry));
       if(!bmp){
         imageryParent(ctx,entry,(tx*256-minWx)*Kx-.5,(ty*256-minWy)*Ky-.5,256*Kx+1,256*Ky+1);
-        imageryJob({kind:'tile',tile:t,entry});missing.push(entry);continue;
+        imageryJob({kind:'tile',tile:t,entry});continue;
       }
       ctx.drawImage(bmp,(tx*256-minWx)*Kx-.5,(ty*256-minWy)*Ky-.5,256*Kx+1,256*Ky+1);
     }
@@ -330,6 +332,18 @@ function imageryFlushFar(){
   F.dirty.delete(key);
 }
 let farTurn=false;
+function imageryPriority(job,p,aim){
+  if(!p)return 0;
+  if(!aim)return job.tile?(job.tile.x0+TILE*.5-p.x)**2+(job.tile.z0+TILE*.5-p.z)**2:1e18;
+  // Rank source images, including overlapping jobs, against the moving
+  // camera. A queued strip can now become the centre of the view.
+  const {band,tx,ty}=job.entry,n=band.npx/256;
+  const d=(tx+.5-aim[0]*n)**2+(ty+.5-aim[1]*n)**2;
+  if(job.tile)return d;
+  // A few parent cells cover the entire local scene. Get them before
+  // the more numerous detail sheets, then interleave distant coverage.
+  return d<2.25?d-3:3+d*(job.atlas===imageryFar?.horizon?2:1);
+}
 function imageryPump(){
   const deadline=performance.now()+1;
   const farDirty=imageryFar?.dirty.size||imageryFar?.horizon?.dirty.size;
@@ -353,13 +367,14 @@ function imageryPump(){
   // skipping shared, cached and backed-off sources before ranking.
   if(imageryInflight.size<16){
     const p=game.car?.position,now=Date.now();
+    const lead=Math.min(160,Math.max(0,game.car?.speed||0)*2.5),yaw=game.car?.yaw||0;
+    const aim=p&&imageryFar?.horizon&&imageryMerc(p.x+Math.sin(yaw)*lead,p.z+Math.cos(yaw)*lead);
     let first,second,firstKey,best=Infinity,next=Infinity;
     for(const job of imageryJobs){
       const e=job.entry,key=imageryKey(e);
       if(imageryBitmaps.has(key)||imageryInflight.has(key)||imageryMiss.has(key)||
          imageryRetryAt.get(key)>now)continue;
-      const d=!p?0:job.tile?(job.tile.x0+TILE*.5-p.x)**2+(job.tile.z0+TILE*.5-p.z)**2:
-        imageryFar?.horizon?10000+job.d*(job.atlas===imageryFar?5800:3600):1e18;
+      const d=imageryPriority(job,p,aim);
       if(d<best){
         if(key!==firstKey){second=first;next=best}
         first=e;firstKey=key;best=d;
@@ -478,6 +493,7 @@ function imagerySample(x,z,tile){
     const px=(c[0]*npx-minWx)*Kx,py=(c[1]*npx-minWy)*Ky;
     if(px<0||py<0||px>=ctx.canvas.width||py>=ctx.canvas.height)return null;
     const d=ctx.getImageData(Math.floor(px),Math.floor(py),1,1).data;
+    if(!d[3])return null;
     return [d[0]/255,d[1]/255,d[2]/255];
   };
   if(tile&&tile.imagery){const m=tile.imagery,r=sample(m.ctx,m.minWx,m.minWy,m.Kx,m.Ky,m.npx);if(r)return r}

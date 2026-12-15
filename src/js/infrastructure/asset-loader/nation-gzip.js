@@ -1,24 +1,25 @@
-let surveyPool;
-async function decodeSurvey(bytes){
+let nationGzipPool;
+async function decodeNationData(bytes,binary){
+  const blob=new Blob(Array.isArray(bytes)?bytes:[bytes]);
   if(typeof Worker!=='undefined'&&typeof RallyRuntime!=='undefined'&&RallyRuntime.WorkerPool){
-    surveyPool??=new RallyRuntime.WorkerPool(`
-      self.onmessage=async({data})=>{
+    nationGzipPool??=new RallyRuntime.WorkerPool(`
+      self.onmessage=async({data:{blob,binary}})=>{
         try{
-          const stream=new Blob(Array.isArray(data)?data:[data]).stream();
-          const pack=await new Response(stream.pipeThrough(new DecompressionStream('gzip'))).json();
-          self.postMessage({pack});
+          const response=new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')));
+          const pack=binary?await response.arrayBuffer():await response.json();
+          self.postMessage({pack},binary?[pack]:[]);
         }catch(e){self.postMessage({error:e.message})}
       };`,2,10000);
-    try{return (await surveyPool.run(bytes)).pack}
-    catch(e){console.warn('Survey worker fallback',e)}
+    try{return (await nationGzipPool.run({blob,binary})).pack}
+    catch(e){console.warn('Map worker fallback',e)}
   }
-  const stream=new Blob(Array.isArray(bytes)?bytes:[bytes]).stream();
-  return new Response(stream.pipeThrough(new DecompressionStream('gzip'))).json();
+  const response=new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')));
+  return binary?response.arrayBuffer():response.json();
 }
 async function readNationGzip(url,format){
   const key=Array.isArray(url)?JSON.stringify(url):url;
   const decompress=bytes=>{
-    if(format==='survey')return decodeSurvey(bytes);
+    if(format==='survey'||format==='arrayBuffer')return decodeNationData(bytes,format==='arrayBuffer');
     const stream=new Blob(Array.isArray(bytes)?bytes:[bytes]).stream();
     return new Response(stream.pipeThrough(new DecompressionStream('gzip')))[format]();
   };
@@ -27,7 +28,8 @@ async function readNationGzip(url,format){
   const download=async path=>{
     const res=await fetch(path,{cache:'no-cache'});
     if(!res.ok)throw new Error('地图包拉取失败 '+res.status+' '+path);
-    return res.arrayBuffer();
+    // Blobs can be shared with both IndexedDB and a decoder worker.
+    return res.blob();
   };
   const bytes=Array.isArray(url)?await Promise.all(url.map(download)):await download(url);
   const decoded=await decompress(bytes);
