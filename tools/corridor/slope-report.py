@@ -240,6 +240,8 @@ def main():
     json.dump(dict(t1=corridors,t2=t2_corridors),open('tools/corridor/slope-report.json','w'),ensure_ascii=False)
     with open('tools/nz-slope-report.md','w') as f:
         f.write("# 全国主干走廊坡度清单\n\n")
+        f.write("本表按粗网格坡度筛选连续走廊，一条走廊可包含多条 OSM 道路。游戏路面复测按道路编号计数，"
+                "结果见[全国验收记录](nz-map-roadmap.md)及 `.map-cache/road-dem/road-grades.json`。\n\n")
         f.write(f"数据：路网 cls0-2 去重 {total_km:.0f} km；高程=区内 180m 格（缺失处 900m 全国格）。\n")
         f.write(f"口径：单 way 持续>6% 且≥1km → 跨 way 串联（端点 ≤500m）→ 走廊总长 ≥2km 计入 T1；"
                 f"T2=持续>4% 且串联 ≥4km 且未与 T1 重叠。滑窗 {WIN:.0f}m。\n\n## 结论\n\n")

@@ -47,7 +47,7 @@ $PY tools/nz_comparison.py "$DIR"
 
 ### 洞口地形与引道测量
 
-基础路网重建使用 `tools/nz-build-all.sh`。备齐 16 区路网后，整国和单区构建均从原始道路重新运行 `node tools/nz-tunnel-survey.mjs`，随后检查全国桥隧、Homer 两端和 Huka 停车场。`--skip-download` 使用本地源图块重新计算。源码工作区的增量测绘命令 `nz-map build` 复核输入指纹，变化时重算。只导出街道设施或住宅包不会改变隧道测量。
+基础路网重建使用 `tools/nz-build-all.sh --strict`。整国和单区构建均通过 `node tools/nz-tunnel-survey.mjs --ensure` 核对路网和地形来源，输入变化时重算。随后检查全国桥隧、Homer 两端和 Huka 停车场。`--offline` 使用本地缓存。直接用生成器执行 `build` 并输出到游戏项目的 `maps/` 时也会核对输入指纹。单独导出街道设施或打包既有测区不会改变隧道测量。
 
 生成器从各区原始道路图识别洞口，排除楼下通道、洞内续接节点和已有高清测量的道路。区包各自解析节点，按道路编号去重。用 `src/data/nz-dem-index.json` 固定 LINZ 1 米 DEM 版本，按坐标取原始图块，缓存到 `.map-cache/road-dem/native/`。每个 160 米格网包含 40 米过渡边带，生成 97 × 97 个间距 2.5 米的高程点。生成的 `src/data/nz-portal-survey.js` 随代码入库。网页将网格拆出为带内容版本的 `data/nz-tunnel-ground.gz`。
 
@@ -72,7 +72,7 @@ $PY tools/nz_comparison.py "$DIR"
 | 行政层级 | 大区 = OSM admin_level=**4**（17 个关系含查塔姆群岛，剔除后 16 区）；TA/郡 = admin_level=**6**（区划取法） |
 | 源包 | Geofabrik 新西兰全国 PBF。校验值和快照时间记录在 `maps/nz-source.json`，同一轮的所有基础包和设施使用同一份源 |
 | 投影 | aeqd 球面 R=6378137，中心 **41.5°S / 172.8°E**（两岛质心，全国形变 <1%） |
-| 干线 | motorway/trunk/primary(+link)；普查（2026-12-10 快照）干线 13,859 段 / 5,385 km（motorway/trunk），地方路网 265,093 段 / 112,127 km，建筑 2,484,425 栋 |
+| 道路范围 | 干线包括 motorway、trunk、primary 及其连接路。2026-12-13 OSM 快照的各区可驾驶路网按 way 去重后共 227,537 条，约 108,127 公里。沿路采样、航拍范围和复测结果见[全国验收记录](nz-map-roadmap.md) |
 | 领海 | OSM 大区行政界含领海。区包面积校验使用行政界，菜单和运行时加载范围使用 OSM 海岸线陆地面与行政界的交集 |
 | 排除 | 查塔姆群岛（约 176.6°**W**，独立领地非大区，天然出窗）、克马德克（29°S）、亚南极群岛；斯图尔特岛（Southland）保留 |
 | 地形 | 全国三级同日本：区包 180-240m → 全国 900m（nz-dem-900.gz）→ 干线内嵌 1800m。**空洞防线**：GLO-90 陡山雷达空洞以字面 0 交付、缺测瓦片（404/截断下载）留白也是 0，都曾静默落成「海平面峡谷」（日本阿尔卑斯实测；NZ 重建时 S45_E167-171 截断瓦片曾混过体积与角窗校验，现 GLO-30 下载全波段解码）。识别按 0 值连通块：环带（膨胀 3 格）陆地占比>55% 且 **GLO-30 交叉验证**（ESA 编辑版，同桶 `_30_`→`_10_` 命名，陆上无源生空洞）簇内采样中位高程>15m 才判空洞，愈合优先直接采 GLO-30 真值、缺格近邻传播 + 8 轮缝合平滑；nodata>20%/空洞>45% 硬报错。**NZ 16 区实测零空洞**：404 瓦片经 GLO-30 双胞胎逐一验证全为纯远洋，陆上网格 GLO-90/GLO-30 零矛盾（Mt Cook 峰区 3434m、Arthur's Pass 757m、Gisborne 市区路网下 6m——跨层完全自洽；大区 bbox 角落切到岛另一侧的 0m 面是领海，勿当空洞）。干线 1800m+全国 900m 从已愈合的大区格合成（空洞跨区一致），大区窗并集外远洋填 0 |
@@ -80,8 +80,7 @@ $PY tools/nz_comparison.py "$DIR"
 
 ## 部署（三站化的新西兰站）
 
-新西兰全国包不进主站：与惠灵顿 HD 覆盖层融合成新西兰站 <https://nz-satellite-59uw.zai.site>
-（nz.js 索引 + 18 个 nz 全国包 66MB + 惠灵顿 LiDAR 城市 10MB + 在线瓦片影像，共 64.1MB + 页面 2.8MB）。
+新西兰全国包与惠灵顿高清覆盖层合并到独立的[新西兰站](https://nz-satellite-59uw.zai.site)。本地构建会带上当前可用的离线地形和精测包，文件数及体积随测区变化。全国数据更新和本地构建不会自动发布到线上。
 构建 `node tools/build-wellington-stage.js`（HEAD 快照，原地覆盖），部署在
 `.zcode-site/site-nz/` 项目目录里 `zcode-site deploy ../stage-wellington`。发车卡按「索引注册+包在场」
 入册（061-japan.js 尾部）。
@@ -127,7 +126,7 @@ tools/nz-build-all.sh --offline --strict
 ```sh
 PY=.map-cache/nz-survey-build/bin/python
 $PY tools/nz_map.py terrain --strict
-$PY tools/nz_map.py build --spot-check
+$PY tools/nz_map.py build --spot-check --offline --strict
 $PY tools/nz_map.py verify
 node harness/nz-road-coordinates.js
 node harness/wellington-seams.js --grades --strict

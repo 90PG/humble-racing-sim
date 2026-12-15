@@ -54,14 +54,23 @@ REPLAY=1 node .map-cache/bench/nz-drive-bench.mjs .zcode-site/stage-wellington .
 
 ### 生成新西兰游戏地图
 
-全国卫星版使用生成器输出的 `maps/`。全国设施包 `nz-streets.gz` 包含路灯、信号灯、受控人行横道和关联道路。已有底图时可在项目根目录运行以下命令。生成器环境安装见[使用说明](tools/nz-map-builder.md)，覆盖范围和验收门槛见[路线图](tools/nz-map-roadmap.md)。
+**2026-12-15 验收**　[生成器 1.4](tools/nz-map-roadmap.md) 已检查 16 个大区约 108,127 公里的可驾驶道路。按 8 米间距和道路终点取样，93.92% 的点使用 LiDAR，6.08% 由等高线补足，缺失 0 个。371 条疑似陡坡干道在游戏中复建后均通过检查。航拍精测完成 61 个图块，路宽和标线仍在分批扩展。
+
+在项目根目录运行以下命令联网查新。需要 Node.js 依赖和 Python 3.11，脚本会准备测绘环境。生成器核对 Geofabrik 路网与 LINZ 目录，同步路灯、信号灯、过街点和路牌，复核全国道路高程与既有测区，抽查各区主路和桥面，最后构建本地站。
+
+```sh
+tools/nz-build-all.sh --strict
+```
+
+要继续测量新路段，在命令末尾加 `--expand 8`，每次最多新增 8 个符合条件的图块。生成器只从航拍中提取最上层可见路面的宽度和标线，遮挡或证据不足时保留原值。可试驾 [Transmission Gully 双向道路](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.001504,174.963414) 和 [Tauranga 的 Takitimu Drive 桥面](http://127.0.0.1:8147/?stage=nz-bay-of-plenty&drive=manual&autostart=1&at=-37.675214,176.166763)。
+
+在已完成全国更新的工作区，可离线查看测绘进度、查询指定坐标的高程来源并校验派生包。需要分发时再运行 `$PY tools/nz_map.py release` 导出地图 ZIP。
 
 ```sh
 PY=.map-cache/nz-survey-build/bin/python
-$PY tools/nz_map.py build --existing --offline --limit 0
+$PY tools/nz_map.py status
+$PY tools/nz_map.py inspect --around -41.001504 174.963414
 $PY tools/nz_map.py verify
-$PY tools/nz_map.py release
-npm run build
 ```
 
 [NZ Map Builder 使用说明](tools/nz-map-builder.md)包含独立 Mac 工具、按坐标测量、缓存清理、分区续建和地图包校验。它从 OSM、LINZ 航拍与 LiDAR 离线提取道路和建筑信息，游戏只需要生成的地图包。准备好本地包后可试驾 [Lower Hutt](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.210789,174.911159)、[Wellington 山坡](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.298619,174.784293)、[Auckland 郊区](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.882192,174.753035) 和 [Christchurch](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.528509,172.6599)。
@@ -72,17 +81,19 @@ npm run build
 
 全国和单区基础路网重建时，生成器沿隧道两端的道路自动测量引道，从 LINZ 1 米数据生成 2.5 米地表网格。洞内坡度根据两端外推标高估算。可复测 [Homer 西口](http://127.0.0.1:8147/?stage=nz-southland&drive=manual&autostart=1&at=-44.763317,167.973160) 与 [Mount Cook Road](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.970033,170.130112)。[Huka 停车场](http://127.0.0.1:8147/?stage=nz-waikato&drive=manual&autostart=1&at=-38.650322,176.087898) 的手绘车道、景观与路侧规则单独保存在游戏源码中，详见[地图生成说明](tools/nz-map.md)。
 
-在已有区域包的工作区运行以下检查。索引审计按 8 米间距核对道路中心线对应的图块，单个图块仍可能部分缺测。
+在完成全国更新且保留生成缓存的工作区运行以下检查。索引审计检查图块是否存在，像素审计读取每个采样点的实际来源。坡度检查再按游戏使用的路面复核疑点。详见[报告字段和复查方法](tools/nz-map-builder.md#如何读报告)。
 
 ```sh
 node tools/nz-dem-index.mjs --audit
+node tools/nz-dem-audit.mjs --offline
+node harness/wellington-seams.js --grades --strict
 node tools/nz-tunnel-survey.mjs --offline --check
 node harness/wellington-seams.js --homer
 node harness/wellington-seams.js --huka
 node harness/wellington-seams.js --national
 ```
 
-手动更换区域路网后运行 `node tools/nz-dem-index.mjs` 更新索引。LINZ 源版本变更时加 `--refresh` 重新获取图头，再运行 `node tools/nz-tunnel-survey.mjs` 更新全国测绘并填充离线复测所需的缓存。预缓存使用 NZTM2000 东坐标、北坐标和半径，单位为米。以下命令将两处样本放入不随 Git 分发的 `maps/nz-dem8/` 并生成预览。也可用 `--all` 缓存整个索引，需要额外下载数 GB 数据。
+路网来源变化时重新执行全国更新。只更新现有路网的高程时运行 `$PY tools/nz_map.py terrain --strict`，再执行 `npm run build`。单独预缓存使用 NZTM2000 东坐标、北坐标和半径，单位为米。以下命令将两处样本放入不随 Git 分发的 `maps/nz-dem8/` 并生成预览。
 
 ```sh
 node tools/nz-dem-bake.mjs 1202176,5031037,5300 1369790,5127451,4500

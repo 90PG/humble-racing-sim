@@ -4,13 +4,15 @@
 
 ## 选择操作
 
-在游戏源码根目录运行 `tools/nz-build-all.sh --strict` 可联网同步全国数据、检查道路并构建游戏站点。需要 Node.js 22.13 以上、项目的 npm 依赖和 Python 3.11。脚本会准备测绘环境。只更新地图时使用 `.map-cache/nz-survey-build/bin/python tools/nz_map.py update --strict`。Mac 工具的菜单 15 对应此操作，需选择已准备好依赖的源码目录。
+**更新全国地图并构建本地站**　从游戏源码根目录运行 `tools/nz-build-all.sh --strict`。需要 Node.js 22.13 以上、项目的 npm 依赖和 Python 3.11。脚本会准备测绘环境。日常更新会重新核对已安装和缓存的测区。需要扩展测绘时使用 `tools/nz-build-all.sh --strict --expand 8`，无需手动挑路段。
+
+**只更新地图**　使用 `.map-cache/nz-survey-build/bin/python tools/nz_map.py update --strict`。Mac 工具菜单 15 在选定的项目根目录执行 `update`，使用默认选项。严格验收和额外扩展需要使用命令行。直接运行生成器或使用菜单后，用 `npm run build` 更新本地网页。
 
 | 全国更新选项 | 作用 |
 | --- | --- |
 | `update` | 核对 Geofabrik 全国源和 LINZ 目录，按同一快照生成路网、海岸线、地址、SH 编号、设施及轨道。检查全国道路地形，增量处理已安装和缓存中的精测图块，抽查各区主路和桥面 |
 | `update --expand 8` | 在上述范围外再选最多 8 个尚未处理的图块。优先主干道、桥面和高分辨率影像，重复运行可继续扩展 |
-| `update --offline --strict` | 使用本地源和目录复核。缺少必要输入会报错。严格模式在坡度、接点或疑点匹配异常时停止 |
+| `update --offline --strict` | 使用本地 PBF、目录、地形及测绘缓存复核。缺少必要输入会报错。严格模式在坡度、接点或疑点匹配异常时停止 |
 | `terrain` | 只更新道路高程、实测剖面和坡度报告。菜单 13 对应此操作 |
 | `build --spot-check` | 按当前 OSM 选取每个大区首府附近主路及有条件的桥面。相同图块合并。菜单 14 对应此操作 |
 | `build --installed maps` | 用现有安装包的图块清单重新测量，可用于迁移测绘数据库 |
@@ -19,14 +21,27 @@
 
 ### 如何读报告
 
+在完成 `update` 的项目中，以下命令只读本地资料。查询其他位置时按纬度、经度替换坐标。只有游戏地图 ZIP 的机器缺少开发数据库和来源记录，不能复现全部报告。
+
+```sh
+PY=.map-cache/nz-survey-build/bin/python
+$PY tools/nz_map.py status
+$PY tools/nz_map.py inspect --around -41.001504 174.963414
+$PY tools/nz_map.py verify
+```
+
+`status` 的 `tiles` 是已测核心图块数，`blocks` 是合并后的测绘包数，`widths` 是保留的道路横断面数，`paint` 是标线候选段数。`verify` 逐包对照测绘库，统计还包括路宽、设施和轨道包。要看全路网高程覆盖率或航拍候选范围，应查看下面的独立报告。
+
 | 文件 | 核对内容 |
 | --- | --- |
 | `maps/nz-source.json` | OSM 快照时间、SHA-256、导入算法和基础包摘要。全国源变更后先运行 `update`，避免将新设施导入旧路网 |
 | `.map-cache/road-dem/road-coverage.json` | 对游戏各区去重道路每 8 米和终点检查实际像素。区包统计含重叠，全国计数按 way 去重。图幅来源是候选采集批次，不能精确到单个像素的飞行日 |
-| `.map-cache/road-dem/road-grades.json` | 每条可疑道路取 40 米内最大高差处，按游戏实际加载的地形和相邻大区复建附近路面。高速超过 11%、其余两级干道超过 18%、同节点高差超过 5 厘米列入复核。实测陡坡仍可保留 |
+| `.map-cache/road-dem/road-grades.json` | 每条可疑干道取 40 米内最大高差处，按游戏实际加载的地形和相邻大区复建 400 米内的同编号路面。`grade` 为地形坡度，`roadGrade` 为路面坡度，均以小数表示。`jump` 为同节点高差，单位为米。高速超过 11%、其余两级干道超过 18% 或同节点高差超过 5 厘米时列入复核 |
 | `.map-cache/road-dem/road-imagery.json` | 每个有地面道路的 480 × 720 米图块取一个实际路面点，优先主要道路。按拍摄区和图幅范围匹配，`latest` 为最新可用影像，`rgb` 为选用影像，`dem` 为裸地高程，`pair` 为同批次地形和地表组合。索引指向 `layers`，缺测用 −1。`terrain` 的 1、2、3 表示全国 LiDAR、等高线、区域补测。代表点覆盖只说明可申请资料。另将所有用等高线的道路采样点与区域高程采集范围和图幅核对，`contourOverlaps` 按批次列出相交点数及道路编号 |
 | `.map-cache/road-dem/motorway-report.json` 和 `tunnel-report.json` | 高速公路精测区外的追踪里程、可靠里程、桥面和各洞口的采纳或排除原因 |
 | `.map-cache/nz-survey/spot-check.json` | 实际处理的抽查图块、道路编号、桥面标记、分道路宽度断面和白黄线数量、来源与排除统计。`roads[].widthFallback` 记录回退原因，`checks` 记录该道路每种筛选结果的数量。图块的 `stats` 包含同块其他道路 |
+
+**验收时先看缺口。** 在 `road-coverage.json` 中，LiDAR 覆盖率按 `national.lidar / (national.lidar + national.contour + national.missing)` 计算。检查 `national.missing` 和 `gaps`，再看 `road-imagery.json` 的 `stats.reviewSamples`。若后者大于零，按 `contourOverlaps` 列出的图集和道路核对有效像素。严格模式通过后仍需查看这项和抽查结果中的 `current`、`complete` 与 `widthFallback`。坡度报告应同时满足 `flagged = 0` 和 `unmatched` 为空。
 
 全国高程先读取 LINZ 全国 1 米 DEM 的 8 米概览，再按采集时间叠加较新的区域数据。只在有效像素上替换，空洞继续使用已有 LiDAR 或 8 米等高线。近景高速引道与洞口另读原生 1 米窗口。桥面用可见的地表或两侧可靠路面估计，地下路面依赖入口和净空约束。远景低精度地形仍保留。精测时，同年同分辨率的候选按采集结束时间排序，低优先级影像只补足有效像素之外的空缺。全国检查不需要下载所有原始正射影像，`build --all --limit 0` 才会尝试全部影像测区，成本很高。
 
@@ -50,7 +65,7 @@
 
 ## 在 Mac 上使用
 
-完整解压后保留 `nz-map`、`_internal` 和 `nz-map.command` 的相对位置。Apple Silicon 构建不需要另装 Python。此本地构建未经 Apple 公证。双击 `nz-map.command` 可打开中文终端菜单。选 7 指定已有项目根目录，其余操作共用该目录的 `.map-cache/nz-survey/` 和 `maps/`。从源码目录打开菜单时默认使用项目根目录。
+完整解压后保留 `nz-map`、`_internal` 和 `nz-map.command` 的相对位置。Apple Silicon 版自带局部测绘需要的 Python 环境。菜单 13 和 15 还需要游戏源码和 Node.js 依赖，全国基础路网重建需要项目内的 Python 环境，可先用 `tools/nz-build-all.sh --strict` 准备。此本地构建未经 Apple 公证。双击 `nz-map.command` 可打开中文终端菜单。选 7 指定已有项目根目录，其余操作共用该目录的 `.map-cache/nz-survey/` 和 `maps/`。从源码目录打开菜单时默认使用项目根目录。
 
 也可以在终端使用。下面的命令假定当前目录是解压后的工具目录。要直接更新游戏，在游戏项目根目录以生成器的完整路径替换 `./nz-map`，或用 `--cache`、`--output` 分别指定工作目录和地图目录。路径含空格时加双引号。
 
@@ -113,7 +128,7 @@
 
 ## 全国交通规则
 
-1.3 版在 `nz-streets.gz` 的 `traffic` 字段（`NZTR1`）加入方向车道规则。初次升级运行 `./nz-map streets --offline`，然后执行 `verify` 和 `release`。该命令只需匹配的全国 OSM 原始包和本地索引，不读取航拍和 LiDAR。若只安装游戏，解压新地图 ZIP 即可。旧版设施包会在构建时提示更新。
+1.4 版的 `nz-streets.gz` 保留方向车道规则 `traffic`（`NZTR1`），另有独立的路牌记录 `signs`。更换 OSM 快照时运行 `update --strict`，同步更新道路、设施和轨道。只有重建同一快照的设施包时才单独运行 `./nz-map streets --offline`。此操作不读取航拍和 LiDAR。若只安装游戏，解压匹配的地图 ZIP 即可。
 
 | 数据 | 使用方式 | 边界 |
 | --- | --- | --- |
@@ -124,7 +139,7 @@
 
 运行 `./nz-map status` 可查 `streets.laneDirections`，构建站点时会与车道表长度核对。每条记录是一个方向，双向道路可有两条。以 Lambton Quay 的连续路段为例，`[362515215,1,0,7]` 的左侧是公交专用车道，普通车走右边。下一段 `[641538345,1,1,2,0]` 允许普通车使用左转道和直行道，最右侧为公交专用。
 
-在游戏「设置 → 交通流量」选择关、稀疏、正常或繁忙。开关只影响自由漫游中的民用车，关掉车流仍保留路灯和信号灯。附近 NPC 共用车道几何、路面接地和信号相位，暂停冻结，切图或传送后重新选路。NPC 从车库中选择有原型和对应车身的车型，沿计划方向选择可用车道，并线前先让行。玩家的自动驾驶独立判断安全超车空间。驾驶过程中不下载车辆或规则数据。
+在游戏「设置 → 交通流量」可选实况、自动、关、稀疏、正常或繁忙。「实况」会联网请求 NZTA 交通数据。道路通行规则仍来自本地设施包。关闭车流后路灯和信号灯仍然保留。附近 NPC 共用车道几何、路面接地和信号相位，暂停冻结，切图或传送后重新选路。NPC 从车库中选择有原型和对应车身的车型，沿计划方向选择可用车道，并线前先让行。玩家的自动驾驶独立判断安全超车空间。
 
 ## 路灯和信号灯
 
