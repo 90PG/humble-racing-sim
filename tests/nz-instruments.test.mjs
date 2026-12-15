@@ -50,3 +50,24 @@ test('shared HUD converts reverse, neutral, electric drive and 5-digit engine sp
     assert.deepEqual(readings.pop(),['personal',car,Math.round(Math.abs(speed)*3.6),rpm,shown,hot]);
   }
 });
+
+test('G ball shows felt load, braking moves it forward and cornering moves it outwards',()=>{
+  const create=vm.runInNewContext(instruments+'\ncreateGForceDial',{hudCls(){}});
+  let position;
+  const dial=create({querySelector:id=>({
+    setAttribute(_,value){if(id==='#g-dot')position=value.match(/-?[\d.]+/g).map(Number)},
+  })});
+  const sample=(forward,left)=>{
+    dial(forward,left,Math.hypot(forward,left));
+    return position;
+  };
+  assert.deepEqual(sample(-1,0),[0,-28]);
+  assert.deepEqual(sample(1,0),[0,28]);
+  assert.deepEqual(sample(0,.5),[14,0]);
+  assert.deepEqual(sample(0,-.5),[-14,0]);
+  // Heavy braking into a left turn pins the ball to the rim, preserving direction.
+  const [x,y]=sample(-4,3);
+  assert.ok(Math.abs(Math.hypot(x,y)-42)<.1);
+  assert.ok(x>0&&y<0&&Math.abs(x/y+.75)<.01);
+  assert.deepEqual(sample(0,0),[0,0]);
+});

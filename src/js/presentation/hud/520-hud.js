@@ -202,7 +202,11 @@ const tKey=tag||'0';if(ltEl._t!==tKey){ltEl._t=tKey;ltEl.title=lbl?t('hud.lt.act
 const deg=(game.car.steerAngle||0)*57.2958;
 hudTr($('steer-mark'),'scaleX('+clamp(-(game.input.state.steer||0),-1,1).toFixed(4)+')');
 hudTxt($('steer-num'),(deg<-0.05?t('hud.steer.r'):deg>0.05?t('hud.steer.l'):'')+Math.abs(deg).toFixed(1)+'°');
-const g=Math.hypot(game.car.ax||0,game.car.ay||0)/9.81;hudTxt($('gforce'),g.toFixed(1)+'g');hudCls($('gforce'),'hot',g>.8)}
+const forward=(game.car.ax||0)/9.81,left=(game.car.ay||0)/9.81,g=Math.hypot(forward,left);
+hudTxt($('gforce'),g.toFixed(1)+'g');
+hudCls($('gforce'),'hot',g>.8);
+game.instruments?.updateGForce(forward,left,g);
+}
 function updateWeatherHud(){const el=$('weather-hud');if(!el)return;if(!weather){hudTxt(el,'—');return}const r=weather.rain;
 hudTxt(el,weather.snow?(r>.15?t('hud.wx.snow'):weather.wet>.3?t('hud.wx.wetSnow'):t('hud.wx.snowCover')):(r>.4?t('hud.wx.downpour'):r>.12?t('hud.wx.drizzle'):weather.wet>.35?(weatherMode()==='wet'?t('hud.wx.wet'):t('hud.wx.drying')):weather.overcast>.65?t('view.wx.cloudy'):t('hud.wx.clear')));
 hudCls(el,'hot',r>.12)}

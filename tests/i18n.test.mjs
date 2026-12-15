@@ -58,6 +58,7 @@ test('shared template keys match and only NZ exposes terrain downloads',()=>{
   // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移
   const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.scrollTrackL.aria','home.scrollTrackR.aria','home.chips.aria','home.start','boot.logo','help.d.car']);
   const HD_ONLY=new Set(['doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.startNz','boot.logoNz',
+    'hud.g.front','hud.g.back','hud.g.left','hud.g.right','hud.g.description',
     'view.dashboard','view.dashboard.universal','view.dashboard.personal','view.dashboard.hint',
     'photo.title','photo.short','help.d.nzCar','nz.find','nz.north','nz.south','nz.all','nz.random']);
   const diff=[...a].filter(k=>!b.has(k)&&!BASE_ONLY.has(k)).concat([...b].filter(k=>!a.has(k)&&!HD_ONLY.has(k)));

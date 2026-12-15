@@ -121,7 +121,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .road-hud-nav .nav-eta { flex-basis: 100%; color: var(--mint); font-weight: 750; font-variant-numeric: tabular-nums; }
 @media (max-width: 650px) { .road-hud { padding-inline: 8px; } }
 
-/* 宽度按状态行最宽文案组合定的（定宽槽位见 .drive-state）：292 装不下「场地柏油·88.8g·路面渐干·引擎盖视角」，会挤 */
 .speedo { left: 50%; bottom: var(--bottom); transform: translateX(-50%); width: 324px; padding: 12px 17px 10px; border-bottom: 4px solid var(--red); }
 .shift-leds { display: flex; gap: 5px; margin: 0 2px 9px; }
 .shift-leds i { flex: 1; height: 5px; background: var(--line); transform: skewX(-22deg); }
@@ -144,17 +143,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .rpm-scale span { position: absolute; transform: translateX(-50%); }
 .rpm-scale span:first-child { transform: none; }
 .rpm-scale .rz { color: var(--red); }
-.drive-state { display: flex; align-items: center; margin-top: 8px; color: var(--dim); font-size: 10px; font-weight: 700; }
-.drive-state span + span { margin-left: 6px; border-left: 1px solid var(--line); }
-/* 状态行五个读数各占“最宽文案”的定宽槽位、文字居中（em 随断点字号缩放）：草地↔场地柏油、晴↔路面渐干、
-   抓地↔手刹/漂移、第三人称↔引擎盖视角、0.1g↔10.2g 换字时分隔线与整行宽度纹丝不动（ABS 黄牌 .tlt 同思路，
-   它本就是 40px 定宽槽）。min-width 必须恰为最宽文案宽：CJK 字宽恰 1em，槽位有了富余最宽文案也不再撑宽盒子
-   ——分隔线的贴字留白由居中槽位的剩余空间充当。gforce 用等宽数字，数字增位也不抖 */
-.drive-state :is(#surface-center,#weather-hud) { min-width: 4em; }
-.drive-state #gforce { min-width: 3.2em; font-variant-numeric: tabular-nums; }
-.drive-state #drift { min-width: 2em; }
-.drive-state #camera-mode { min-width: 5em; }
-.drive-state :is(#surface-center,#gforce,#weather-hud,#drift,#camera-mode) { text-align: center; }
 .drive-state .hot { color: var(--amber); }
 /* 仪表盘 telltale：ABS/ESC/TC 介入时像真车一样闪黄牌（step-end 硬闪烁）。单一固定槽位常驻占位（visibility 隐形），
    定宽定高（空槽与亮灯同尺寸），亮/灭/换字（ABS/ESC/TC/E+T…）只发生在这个盒子里，同一行的其他读数纹丝不动 */
@@ -839,8 +827,7 @@ body.demo .wrong, body.demo .touch { display: none !important; }
   .tyrebox .label, .pedalbox .label { margin-bottom: 0; }
   .tcell { padding: 2px 0 1px; }
   .is-touch { --touch-size: 44px; --pedal-w: 52px; --pedal-h: 76px; }
-  /* 触屏速度表贴底 + 紧凑化：矮屏上原尺寸的仪表正好吊在路中央挡视野，压到 ~105px 高——
-     速度/档位/RPM 条保留，刻度行和次要状态项（g、视角）舍去；转向带相应收窄让出底部通道 */
+  /* 矮屏收紧转向键和转速刻度，保留完整的行车状态。 */
   .is-touch .speedo { width: 150px; padding: 6px 10px 7px; }
   .is-touch .speed { font-size: 34px; }
   .is-touch .unit { font-size: 9px; padding-bottom: 2px; }
@@ -879,21 +866,16 @@ body.demo .wrong, body.demo .touch { display: none !important; }
   .t-reset { left: calc(var(--left) + 110px); }
   .t-cam { left: calc(var(--left) + 149px); }
   .t-cam, .t-reset { width: 34px; }
-  .is-touch .speedo { width: 126px; padding-inline: 6px; }
+  .is-touch .speedo { width: clamp(108px, calc(100vw - 394px), 126px); padding-inline: 4px; }
+  .is-touch .speed-row { gap: 2px; }
+  .is-touch .speed { font-size: clamp(25px, calc(50vw - 226px), 33px); }
+  .is-touch .gear { width: 26px; }
   .mapbox { width: 70px; }
   .stage-district:not(.arrived) { display: none; }
 }
 /* 500~540 的窄短横屏：轮胎盒收成 150px，给居中速度表留出通道 */
 @media (max-height: 480px) and (min-width: 501px) and (max-width: 540px) {
   .tyrebox { width: 150px; }
-}
-/* 窄仪表保留电控、路面、天气和抓地状态，避免状态文字被切边裁掉。 */
-.speedo { container-type: inline-size; }
-@container (max-width: 229px) {
-  .drive-state { margin-top: 5px; font-size: 8px; justify-content: space-between; white-space: nowrap; }
-  .drive-state span + span { margin-left: 0; }
-  .drive-state .tlt { min-width: 34px; height: 14px; line-height: 10px; }
-  .drive-state :is(#gforce, #camera-mode) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hud, .center-msg, .split, #boot, .boot-track i { transition: none; }
@@ -958,7 +940,28 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
     <div class="wrong" id="wrong" data-i18n="hud.wrong">逆行</div>
     <div class="col-left" id="col-left"><div class="map-pair"><div class="mapbox overviewbox"><canvas id="overview" width="240" height="240" data-i18n-aria="hud.aria.overview" aria-label="赛段全局地图"></canvas></div><div class="mapbox"><canvas id="map" width="340" height="340" data-i18n-aria="hud.aria.minimap" aria-label="赛段小地图，滚轮缩放"></canvas><div id="map-compass" class="map-compass hidden" role="img" data-i18n-aria="hud.aria.compass" aria-label="东南西北，随车头转向"><span aria-hidden="true"><b data-i18n="hud.n">北</b></span><span aria-hidden="true"><b data-i18n="hud.e">东</b></span><span aria-hidden="true"><b data-i18n="hud.s">南</b></span><span aria-hidden="true"><b data-i18n="hud.w">西</b></span></div><div class="map-zoom" role="group" data-i18n-aria="hud.aria.zoom" aria-label="小地图缩放"><button id="map-zoom-out" type="button" data-i18n-aria="hud.aria.zoomOut" aria-label="缩小小地图">−</button><button id="map-zoom-in" type="button" data-i18n-aria="hud.aria.zoomIn" aria-label="放大小地图">+</button></div></div></div><div class="tyrebox" id="tyrebox"><div class="label" data-i18n="hud.tyres">轮胎 · 胎温°C/胎压psi</div><div class="tyre-grid" id="tyre-grid"><div class="tcell" data-pos="前左"><u>FL</u><b>--°</b><span>--.-</span></div><div class="tcell" data-pos="前右"><u>FR</u><b>--°</b><span>--.-</span></div><div class="tcell" data-pos="后左"><u>RL</u><b>--°</b><span>--.-</span></div><div class="tcell" data-pos="后右"><u>RR</u><b>--°</b><span>--.-</span></div></div><div class="t-legend"><i class="cold"></i><span data-i18n="hud.tyreCold">冷</span><i class="opt"></i><span data-i18n="hud.tyreOpt">最佳</span><i class="hot"></i><span data-i18n="hud.tyreHot">过热</span></div></div><div class="tyrebox tyrecomp" id="tyrecomp"><button type="button" class="tyrecomp-btn" id="tyrecomp-btn" data-tire-open aria-haspopup="menu" aria-controls="tire-menu" aria-expanded="false"><span class="label" data-i18n="hud.compound">配方</span><b id="tyrecomp-name">—</b><i id="tyrecomp-tag">原厂</i></button></div><div class="assist-menu tyre-menu hidden" id="tire-menu" role="menu" data-i18n-aria="hud.aria.tireMenu" aria-label="轮胎配方选择"></div></div>
     <div class="speedo"><div class="shift-leds" id="shift-leds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="vehicle-instruments" hidden></div><div class="speed-row"><div class="speed" id="speed">000</div><div class="unit">KM/H</div><div class="gear" id="gear">N</div></div><div class="rpm-head"><span>RPM</span><b id="rpm-num">0950</b></div><div class="rpm"><i id="rpm"></i><div class="rpm-redzone"></div></div><div class="rpm-scale" id="rpm-scale" aria-hidden="true"></div><div class="drive-state"><span id="lt-hud" class="tlt" data-i18n-title="hud.aria.telltale" title="ABS/ESC/TC 电控介入指示灯">ABS</span><span id="surface-center">碎石</span><span id="gforce" data-i18n-title="hud.aria.gforce" title="横向/纵向合成加速度">0.0g</span><span id="weather-hud">晴</span><span id="drift">抓地</span><span id="camera-mode">第三人称</span></div></div>
-    <div class="col-right" id="col-right"><div class="progress" id="progress"><div class="label" id="progress-label">赛段进度</div><div class="progress-num" id="progress-num">0%</div><div class="progress-road"><i id="progress-bar"></i></div><div class="surface" id="next-cp">下一检查点 -- 米</div></div><div class="pedalbox" id="pedalbox"><div class="label" data-i18n="hud.pedals">踏板与转向</div><div class="tele"><div class="pedal" data-i18n-title="hud.aria.throttle" title="油门开度"><span data-i18n="hud.throttle">油门</span><div class="pbar"><i id="pedal-th"></i><u id="pedal-cut"></u></div><b id="th-num">0%</b></div><div class="pedal" data-i18n-title="hud.aria.brake" title="刹车开度"><span data-i18n="hud.brake">刹车</span><div class="pbar"><i id="pedal-br"></i></div><b id="br-num">0%</b></div><div class="pedal wide" data-i18n-title="hud.aria.steer" title="横条显示转向输入，数字显示实际前轮转角"><span data-i18n="hud.steer">转向</span><div class="sbar"><u></u><i id="steer-mark"></i></div><b id="steer-num">0.0°</b></div></div></div></div>
+    <div class="col-right" id="col-right"><div class="progress" id="progress"><div class="label" id="progress-label">赛段进度</div><div class="progress-num" id="progress-num">0%</div><div class="progress-road"><i id="progress-bar"></i></div><div class="surface" id="next-cp">下一检查点 -- 米</div></div>
+      <svg id="g-meter" viewBox="0 0 128 128" role="img" aria-labelledby="g-meter-title">
+        <title id="g-meter-title" data-i18n="hud.g.description">车内体感 G 力，刹车向前，每圈 0.5g</title>
+        <g transform="translate(64 64)">
+          <circle r="42" fill="var(--ink)" stroke="var(--dim)" stroke-width="1.5"/>
+          <g fill="none" stroke="var(--line)" stroke-width="1.4">
+            <circle r="28"/><circle r="14"/>
+            <path d="M-42 0H42M0 -42V42"/>
+          </g>
+          <path d="M-30 -30l4 4M30 -30l-4 4M30 30l-4 -4M-30 30l4 -4" stroke="var(--dim)" stroke-width="2"/>
+          <path id="g-vector" d="M0 0" stroke="currentColor" stroke-width="2.5"/>
+          <circle id="g-dot" r="5.5" fill="currentColor" stroke="var(--ink)" stroke-width="1.5"/>
+        </g>
+        <g fill="var(--white)" text-anchor="middle" dominant-baseline="central">
+          <text x="64" y="10" data-i18n="hud.g.front">前</text>
+          <text x="64" y="118" data-i18n="hud.g.back">后</text>
+          <text x="10" y="64" data-i18n="hud.g.left">左</text>
+          <text x="118" y="64" data-i18n="hud.g.right">右</text>
+        </g>
+        <text x="122" y="121" text-anchor="end" fill="var(--dim)" font-size="12">1.5g</text>
+      </svg>
+      <div class="pedalbox" id="pedalbox"><div class="label" data-i18n="hud.pedals">踏板与转向</div><div class="tele"><div class="pedal" data-i18n-title="hud.aria.throttle" title="油门开度"><span data-i18n="hud.throttle">油门</span><div class="pbar"><i id="pedal-th"></i><u id="pedal-cut"></u></div><b id="th-num">0%</b></div><div class="pedal" data-i18n-title="hud.aria.brake" title="刹车开度"><span data-i18n="hud.brake">刹车</span><div class="pbar"><i id="pedal-br"></i></div><b id="br-num">0%</b></div><div class="pedal wide" data-i18n-title="hud.aria.steer" title="横条显示转向输入，数字显示实际前轮转角"><span data-i18n="hud.steer">转向</span><div class="sbar"><u></u><i id="steer-mark"></i></div><b id="steer-num">0.0°</b></div></div></div></div>
     <div class="toolbar" id="toolbar" data-i18n-aria="tb.aria" aria-label="驾驶控制">
       <div class="toolbar-drive">
         <button class="tctl" id="hud-drive" data-action="toggle-drive" data-i18n-title="tb.drive.title" title="切换驾驶模式 (T)"><span>自动驾驶</span><kbd>T</kbd></button>

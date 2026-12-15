@@ -4,7 +4,7 @@
 .speedo.personal { padding:9px 12px 8px; width:380px; }
 .speedo.personal :is(.speed-row,.rpm-head,.rpm,.rpm-scale) { display:none; }
 .speedo.personal .shift-leds { margin:0 0 5px; }
-.speedo.personal .drive-state { justify-content:space-between; margin-top:5px; }
+.speedo.personal .drive-state { margin-top:5px; }
 #vehicle-instruments { font-variant-numeric:tabular-nums; }
 #vehicle-instruments svg { display:block; width:100%; font:700 12px Arial,Helvetica,sans-serif; }
 #vehicle-instruments .meter-value { font-weight:800; letter-spacing:-.04em; }
@@ -23,15 +23,71 @@
 @media (max-height:480px) and (min-width:501px) and (max-width:620px) {
   .is-touch .speedo.personal { width:clamp(108px,calc(100vw - 2 * var(--left) - 377px),200px); padding-inline:5px; }
 }
-@container (max-width:290px) {
-  .speedo.personal .drive-state { font-size:9px; white-space:nowrap; }
-  .speedo.personal .drive-state span + span { margin-left:0; }
-  .speedo.personal .drive-state :is(#gforce, #camera-mode) { display:none; }
+/* Shared, fixed slots keep the five live readings stable even when ABS,
+   stability control and traction control all light up together. */
+.speedo { container-type:inline-size; }
+.drive-state {
+  display:grid; align-items:center; margin-top:8px; color:var(--dim);
+  grid-template-areas:"assist road load weather grip camera";
+  grid-template-columns:4.3em 1.35fr .72fr 1.08fr 1.12fr 1.13fr;
+  font:700 clamp(9px,3.05cqi,11px)/1.35 Arial,sans-serif;
+  text-align:center; white-space:nowrap;
 }
-@container (max-width:165px) {
-  .speedo.personal .drive-state { font-size:8px; }
-  .speedo.personal .drive-state .tlt { min-width:26px; padding-inline:1px; }
+.drive-state:lang(zh) { grid-template-columns:4.3em 1fr .82fr 1fr .72fr 1.2fr; font-size:clamp(10px,3.42cqi,12px); }
+#lt-hud { grid-area:assist; }
+#surface-center { grid-area:road; }
+#gforce { grid-area:load; font-variant-numeric:tabular-nums; }
+#weather-hud { grid-area:weather; }
+#drift { grid-area:grip; }
+#camera-mode { grid-area:camera; }
+.drive-state span + span { border-left:1px solid var(--line); }
+@container (max-width:284px) {
+  .drive-state, .drive-state:lang(zh) {
+    grid-template-areas:"road load weather" "assist grip camera";
+    grid-template-columns:1.25fr 1fr 1fr;
+    row-gap:2px; margin-top:5px; font-size:clamp(9px,4.6cqi,11px);
+  }
+  .drive-state #surface-center { border:0; }
+  .drive-state .tlt { justify-self:center; min-width:4.1em; height:auto; line-height:1.2; padding:0 2px; }
 }
-@container (max-width:140px) {
-  .speedo.personal .drive-state #weather-hud { display:none; }
+@container (max-width:181px) {
+  .drive-state, .drive-state:lang(zh) {
+    grid-template-areas:"road load" "weather grip" "assist camera";
+    grid-template-columns:55fr 45fr;
+    font-size:clamp(8px,7.7cqi,10px); row-gap:1px;
+  }
+  .drive-state #weather-hud { border:0; }
+  .drive-state:lang(en) { letter-spacing:-.025em; }
+}
+@container (max-width:111px) {
+  .drive-state:lang(en) { grid-template-columns:54fr 46fr; letter-spacing:-.052em; }
+}
+
+/* The ball uses a vehicle-relative frame independent of the camera. */
+#g-meter {
+  display:block; width:clamp(84px,15vh,132px); aspect-ratio:1; padding:4px;
+  background:var(--panel); clip-path:var(--cut); color:var(--mint);
+  font:800 15px var(--mono); flex:none;
+}
+#g-meter.hot { color:var(--amber); }
+#g-meter.limit { color:var(--red); }
+.is-touch #g-meter {
+  position:absolute; top:calc(100% + 6px);
+  right:calc(2 * var(--pedal-w,64px) + 14px);
+  width:clamp(60px,calc(50vw - var(--right) - 340px),124px);
+}
+@media (min-height:481px) and (min-width:501px) {
+  .is-touch .speedo { max-width:max(120px,calc(100vw - 2 * var(--right) - 420px)); }
+}
+@media (min-height:481px) and (max-width:570px), (max-width:500px) {
+  .is-touch #g-meter { position:static; width:72px; }
+}
+@media (max-height:480px) and (max-width:565px) {
+  .pedalbox :is(.pbar, .sbar) { min-width:40px; }
+}
+@media (max-height:480px) and (min-width:501px) {
+  .is-touch #g-meter {
+    width:clamp(48px,calc(50vw - var(--right) - 226px),110px);
+    padding:1px; clip-path:var(--small-cut);
+  }
 }

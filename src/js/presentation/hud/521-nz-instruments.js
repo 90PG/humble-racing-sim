@@ -327,6 +327,24 @@ function vehicleInstrumentFace(face,spec,compact=false){
   return `<svg viewBox="0 0 360 132" text-anchor="middle" aria-hidden="true">${art}</svg>`;
 }
 
+// Vehicle axes are positive forward and left. The ball shows the opposite
+// (felt) load on a screen whose axes are positive down and right. Each
+// concentric ring represents 0.5 g. Clip the radius, never the components.
+function createGForceDial(dial){
+  const dot=dial.querySelector('#g-dot'),vector=dial.querySelector('#g-vector');
+  let prevX,prevY;
+  return function updateGForce(forward,left,g){
+    const scale=42/Math.max(1.5,g);
+    const x=Math.round(left*scale*10)/10,y=Math.round(forward*scale*10)/10;
+    hudCls(dial,'hot',g>.8);
+    hudCls(dial,'limit',g>1.5);
+    if(x===prevX&&y===prevY)return;
+    prevX=x;prevY=y;
+    vector.setAttribute('d','M0 0L'+x+' '+y);
+    dot.setAttribute('transform','translate('+x+' '+y+')');
+  };
+}
+
 function createVehicleInstruments(host){
   const box=host.parentElement;
   let current=null,redline,visible=false,compact=false;
@@ -405,5 +423,5 @@ function createVehicleInstruments(host){
     }
     return true;
   }
-  return {update};
+  return {update,updateGForce:createGForceDial($('g-meter'))};
 }
