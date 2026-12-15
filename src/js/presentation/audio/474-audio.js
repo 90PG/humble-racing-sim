@@ -371,8 +371,17 @@ const ENGINE_SOUND={
     gas:1.19,inertia:.5,limiterBand:100
   }
 };
-// 分路面胎噪：[滤波器类型, 中心频率, Q, 增益系数]。碎石另用滚动声和颗粒声两层。
-const ROAD_SOUND={mud:['lowpass',320,.8,.45],tarmac:['bandpass',900,.8,.09],circuit:['bandpass',1000,.8,.09],wet:['bandpass',1800,.7,.14],snow:['bandpass',2200,1.1,.38],ice:['bandpass',2600,1.2,.12],grass:['lowpass',600,.8,.36]};
+// 以 100 km/h 匀速的滤波后电平配平。低通泥草声需要比宽带胎噪更大的输入增益。
+const ROAD_SOUND={
+  tarmac: {hz:780, q:.8, roll:.034,skid:.055},
+  circuit:{hz:860, q:.8, roll:.034,skid:.055},
+  wet:    {hz:1450,q:.7, roll:.036,skid:.036},
+  snow:   {hz:1550,q:1.1,roll:.038,skid:.018},
+  ice:    {hz:1950,q:1.2,roll:.025,skid:.016},
+  mud:    {hz:320, q:.8, roll:.088,skid:.020,lowpass:true},
+  grass:  {hz:600, q:.8, roll:.064,skid:.020,lowpass:true},
+  gravel: {hz:380, q:.6, roll:.032,skid:0}
+};
 
 // ===== 管路声学（与构建期烘焙同一套定律）=====
 function pipeDelay(L,gas){return 2*L/(343*gas)}          // 管的往返时间（热态声速）
@@ -424,7 +433,7 @@ function makeAudio(){
     pressPreview(){},releasePreview(){},stopPreview(){},isPreviewing(){return false},previewThrottleHeld(){return false}};
   // ?silent：构建完整音频图但强制主增益为 0（用于静音测试）；默认 settings.muted=true 同样静音
   const SILENT=params.has('silent'),eff=()=>(SILENT||settings.muted||game.race?.state==='title')?0:settings.volume;
-  let ctx,master,previewBus,preview,noiseBuf,bus={},cur=null,labVoice=null,labEffects=null,road,wind,skid,gravelRoll,gravelGrain,
+  let ctx,master,previewBus,preview,noiseBuf,bus={},cur=null,labVoice=null,labEffects=null,road,wind,skid,softRoad,gravelGrain,
       retired=[],boost=0,load=0,bark=0,prevLoad=0,
       liftArmed=false,prevShift=false,releaseUntil=0,overrunUntil=0,lastPop=0,lastT=0;
   function noiseBuffer(c){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
@@ -877,9 +886,9 @@ function makeAudio(){
     // 预建的常驻声道只剩 EV 电机（内燃车的 labVoice/labEffects 按需建、换车时退场）
     for(const k in ENGINE_SOUND)if(ENGINE_SOUND[k].electric)bus[k]=buildEngine(ctx,ENGINE_SOUND[k],master,noiseBuf);
     const mk=(filter,buffer=noiseBuf,q)=>noiseVoice(ctx,buffer,filter,master,q);
-    road=mk('bandpass');road.key=null;wind=mk('lowpass');wind.f.Q.value=1;
+    road=mk('bandpass');wind=mk('lowpass');wind.f.Q.value=1;
     skid=mk('bandpass',noiseBuf,.9);skid.f.frequency.value=950;
-    gravelRoll=mk('bandpass',noiseBuf,.60);
+    softRoad=mk('lowpass');
     gravelGrain=mk('bandpass',gravelGrainBuffer(ctx),.62);
     // 浏览器自动播放策略：首次用户交互后再恢复音频上下文（暂停态除外）
     const kick=()=>{if(ctx&&ctx.state==='suspended'&&(!game.race||game.race.state!=='paused'))ctx.resume()};addEventListener('pointerdown',kick,{once:true,capture:true});addEventListener('keydown',kick,{once:true,capture:true});
@@ -975,29 +984,43 @@ function makeAudio(){
       regen:def.electric&&active?clamp(brake*.85+(1-drive)*.13,0,1):0,
       limiting
     });
-    // 风噪：随车速平方增长，截止频率随车速上移
-    const sn=clamp(spd/70,0,1.3);wind.f.frequency.setTargetAtTime(250+900*sn,at,.1);wind.g.gain.setTargetAtTime(.2*sn*sn*(active?1:0),at,.1);
-    // 分路面胎噪
-    const surface=co.surface||'tarmac',gravel=surface==='gravel',vn=clamp(spd/45,0,1.5);
-    if(!gravel&&road.key!==surface){
-      const [filter,frequency,q,gain]=ROAD_SOUND[surface]||ROAD_SOUND.tarmac;
-      road.key=surface;road.f.type=filter;road.f.frequency.value=frequency;road.f.Q.value=q;
-      road.level=gain;
-    }
-    road.g.gain.setTargetAtTime(active&&!gravel?road.level*vn:0,at,.08);
-    skid.g.gain.setTargetAtTime(active&&!gravel?clamp(slip/10,0,.11):0,at,.04);
-    // 碎石打滑时增加颗粒擦碰声，滚动底声、颗粒音量随车速平滑起落。
-    const motion=active&&gravel?smooth(clamp((spd-.6)/26,0,1)):0;
-    const scrub=motion*clamp(slip/4,0,1);
-    gravelRoll.f.frequency.setTargetAtTime(380+260*vn,at,.12);
-    gravelRoll.g.gain.setTargetAtTime(.21*motion+.045*scrub,at,.08);
-    gravelGrain.f.frequency.setTargetAtTime(1150+420*vn,at,.12);
-    gravelGrain.src.playbackRate.setTargetAtTime(.7+.48*vn,at,.12);
-    gravelGrain.g.gain.setTargetAtTime(.34*motion+.20*scrub,at,.065);
+    // 风噪随车速平方增长，高速封顶。四轮离地时风噪继续，胎噪淡出。
+    const sn=clamp(spd/70,0,1);
+    setParam(wind.f.frequency,250+900*sn,at,.1);
+    setParam(wind.g.gain,active ? .075*sn*sn : 0,at,.1);
+    const travel=co.rb?.travel;
+    const grounded=active&&(!travel||travel.some(x=>x>0));
+    const surface=ROAD_SOUND[co.surface]||ROAD_SOUND.tarmac,gravel=co.surface==='gravel';
+    const vn=clamp(spd/45,0,1.2);
+    // slip 包含正常转弯的横向速度和驱动轮空转。随车速提高侧滑门槛，慢速挪车时淡出。
+    const groundSpeed=grounded?Math.hypot(spd,co.lateral||0):0;
+    const slipThreshold=Math.max(.8,.04*spd);
+    const scrub=smooth((groundSpeed-.5)/5)*smooth(((slip||0)-slipThreshold)/3.2);
+    const motion=grounded ? (gravel?smooth((groundSpeed-.6)/26):vn) : 0;
+    // 泥草与硬路用独立滤波器交叉淡化，避免跨路肩时旧增益瞬间套到新滤波器上。
+    const filter=surface.lowpass?softRoad.f:road.f;
+    setParam(filter.frequency,surface.hz+(gravel?260*vn:0),at,.08);
+    setParam(filter.Q,surface.q,at,.08);
+    const roll=motion*(surface.roll+(gravel ? .008*scrub : 0));
+    setParam(road.g.gain,surface.lowpass?0:roll,at,.08);
+    setParam(softRoad.g.gain,surface.lowpass?roll:0,at,.08);
+    setParam(skid.g.gain,surface.skid*scrub,at,.05);
+    // 碎石打滑时增强颗粒擦碰声。
+    setParam(gravelGrain.f.frequency,1150+420*vn,at,.12);
+    setParam(gravelGrain.src.playbackRate,.7+.48*vn,at,.12);
+    setParam(gravelGrain.g.gain,gravel?motion*(.11+.07*scrub):0,at,.065);
   }
   return{resume(){init();ctx.resume();master.gain.setTargetAtTime(eff(),ctx.currentTime,.05)},update,
     pressPreview,releasePreview,stopPreview,isPreviewing:()=>!!preview,previewThrottleHeld:()=>!!preview?.held,
-    beep(freq=700,duration=.12){init();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);o.connect(g).connect(master);o.start();o.stop(ctx.currentTime+duration)},
+    beep(freq=700,duration=.12){
+      init();
+      const o=ctx.createOscillator(),g=ctx.createGain(),at=ctx.currentTime;
+      o.frequency.value=freq;
+      g.gain.setValueAtTime(0,at);
+      g.gain.linearRampToValueAtTime(.055,at+.004);
+      g.gain.exponentialRampToValueAtTime(.0001,at+duration);
+      o.connect(g).connect(master);o.start(at);o.stop(at+duration);
+    },
     pause(){if(ctx)ctx.suspend()},volume(){if(ctx)master.gain.setTargetAtTime(eff(),ctx.currentTime,.05)},
     // 标定/探针口：_state 看当前声道与增压态，_render 以固定工况离线渲染效果链
     _state(){const v=labVoice||(preview&&preview.lab?preview.voice:null);
