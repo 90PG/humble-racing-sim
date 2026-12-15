@@ -10,7 +10,7 @@ const WELLINGTON_LANDMARKS=[
   {n:'西风计',x:1747,z:2808,driveX:1744,driveZ:2835,model:wellingtonZephyrometer},
   {n:'迈克尔·福勒中心',x:159,z:332,yaw:-19.8,driveX:118,driveZ:374,blocks:[[159,332]],model:wellingtonFowler},
   // Use the same oriented footprint centres as import-wellington.py.
-  {n:'旧政府大楼',x:138.8,z:-769.3,yaw:36.8,blocks:[[139,-769]],model:wellingtonOldGovernment},
+  {n:'旧政府大楼',x:138.8,z:-769.3,yaw:36.8,entranceZ:-17.8,blocks:[[139,-769]],model:wellingtonOldGovernment},
   {n:'圣保罗主教座堂',x:76,z:-1131,yaw:.2,blocks:[[76,-1131]],model:wellingtonStPaulCathedral},
   {n:'旧圣保罗教堂',x:299,z:-1105,yaw:.15,blocks:[[299,-1105]],model:wellingtonOldStPauls},
   {n:'国家战争纪念馆',x:114.9,z:1384.5,yaw:-21.1,blocks:[[115,1384],[110,1399]],model:wellingtonCarillon},
@@ -339,11 +339,18 @@ function wellingtonCableCar(add,box){
 
 function buildWellingtonLandmarks(options){
   for(const landmark of WELLINGTON_LANDMARKS){
-    const geometry=asset('geo:wellington:'+landmark.n,()=>{
+    const point=options?.toWorld?options.toWorld(landmark.x,landmark.z):{x:landmark.x,z:landmark.z,yaw:0};
+    const yaw=T.MathUtils.degToRad(landmark.yaw??0)+(point.yaw||0);
+    // Sample the entrance where the bare-earth model dips below the building.
+    const dz=options?.landmarkTerrain?landmark.entranceZ??0:0;
+    const terrain=options?.terrain?options.terrain(point.x+Math.sin(yaw)*dz,point.z+Math.cos(yaw)*dz):
+      CITY_API.wellington.terrain(landmark.x,landmark.z);
+    const geometry=asset((options?.landmarkTerrain?'geo:nz:wellington:':'geo:wellington:')+landmark.n,()=>{
       const parts=[];
       const add=(geo,color,x=0,y=0,z=0)=>{parts.push([geo,color,xform(x,y,z)])};
       const box=(x,y,z,w,h,d,color)=>add(new T.BoxGeometry(w,h,d),color,x,y,z);
       landmark.model(add,box);
+      options?.landmarkTerrain?.support(parts,point.x,point.z,terrain,yaw);
       const merged=mergeGeo(parts);
       for(const [part] of parts)part.dispose();
       return merged;
@@ -353,10 +360,8 @@ function buildWellingtonLandmarks(options){
     }));
     const mesh=new T.Mesh(geometry,material);
     mesh.name=landmark.n;
-    const point=options?.toWorld?options.toWorld(landmark.x,landmark.z):{x:landmark.x,z:landmark.z,yaw:0};
-    const terrain=options?.terrain?options.terrain(point.x,point.z):CITY_API.wellington.terrain(landmark.x,landmark.z);
     mesh.position.set(point.x,terrain,point.z);
-    mesh.rotation.y=T.MathUtils.degToRad(landmark.yaw??0)+(point.yaw||0);
+    mesh.rotation.y=yaw;
     mesh.castShadow=mesh.receiveShadow=true;
     (options?.root??game.stageGroup).add(mesh);
   }

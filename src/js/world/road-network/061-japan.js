@@ -1791,7 +1791,13 @@ function makeNationWorld(cfg){
     const landmarks=map.pois.map(([n,x,z,rx,rz,h,,kind])=>({n,x,z,rx,rz,h,kind}));
     if(cfg.extraLandmarks){
       const have=new Set(landmarks.map(m=>nzNormName(m.n)));
-      for(const m of cfg.extraLandmarks())if(!have.has(nzNormName(m.n)))landmarks.push(m);
+      // A localised model can have a different name from its OSM point.
+      // Match coincident features only, keeping neighbouring buildings.
+      for(const m of cfg.extraLandmarks()){
+        const same=landmarks.findIndex(p=>p.x===m.x&&p.z===m.z&&p.kind===m.kind);
+        if(same>=0)landmarks[same]=m;
+        else if(!have.has(nzNormName(m.n)))landmarks.push(m);
+      }
     }
     return {map,landmarks,districts:map.districts,
       buildingMasks:landmarks.concat(map.overlayLandmarks.map(item=>item.mask))};
@@ -2630,11 +2636,13 @@ function makeNationWorld(cfg){
       const masks=N.currentBuilt.map.overlayLandmarks.map(item=>item.mask);
       for(const mark of N.api.landmarks){
         if(mark.streamBridge||masks.some(m=>cityLandmarkReplaces(m,mark.x,mark.z)))continue;
+        const level=mark.baseElevation??N.terrain(mark.x,mark.z);
         const geometry=asset('geo:'+N.key+':'+mark.n+':'+mark.x,()=>{
           const parts=[];
           const add=(geo,color,x=0,y=0,z=0)=>{parts.push([geo,color,xform(x,y,z)])};
           const box=(x,y,z,w,h,d,color)=>add(new T.BoxGeometry(w,h,d),color,x,y,z);
           cfg.landmarkModel(mark,add,box);
+          landmarkTerrain?.support(parts,mark.x,mark.z,level);
           const merged=mergeGeo(parts);
           for(const [part] of parts)part.dispose();
           return merged;
@@ -2643,7 +2651,7 @@ function makeNationWorld(cfg){
           vertexColors:true,side:T.DoubleSide,roughness:.78,metalness:.1}));
         const mesh=new T.Mesh(geometry,material);
         mesh.name=mark.n;
-        mesh.position.set(mark.x,mark.baseElevation??N.terrain(mark.x,mark.z),mark.z);
+        mesh.position.set(mark.x,level,mark.z);
         mesh.castShadow=mesh.receiveShadow=true;
         root.add(mesh);
       }
@@ -2651,6 +2659,7 @@ function makeNationWorld(cfg){
       for(const overlay of cityOverlays){
         overlay.api.buildLandmarks({
           root,
+          landmarkTerrain,
           toWorld:(x,z)=>{const p=cityToNation(overlay,x,z);return{x:p.x,z:p.z,yaw:overlayYaw(overlay,x,z,0)}},
           terrain:(x,z)=>N.terrain(x,z),
         });
