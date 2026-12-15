@@ -13,6 +13,7 @@ export {fitTunnelProfiles} from '../world/road-network/tunnel-profiles.mjs';
 export {pavementContact} from '../world/terrain/pavement-contact.mjs';
 export {portalSurvey} from '../world/terrain/portal-survey.mjs';
 export {nzDemWindow} from '../world/terrain/nz-dem-window.mjs';
+export {localTerrain} from '../world/terrain/nz-fine-terrain.mjs';
 export {nzLandmarkTerrain} from '../world/terrain/nz-landmark-terrain.mjs';
 export {demPlan} from '../world/terrain/nz-dem-plan.mjs';
 export {demRevision} from '../world/terrain/nz-dem-grid.mjs';

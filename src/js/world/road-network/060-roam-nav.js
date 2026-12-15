@@ -1183,8 +1183,9 @@ function navApplyRoute(route,goal,poiIdx,continuation=null,prepared=null){
   if((prepared||continuation)&&game.car?.position&&game.track.nation==='nz'){
     // The car can move while a replacement route is being computed.
     const p=game.car.position;
+    const reach=100+2*Math.hypot(p.x-points[0].x,p.z-points[0].z);
     let best=Infinity;
-    for(let i=0;i<points.length&&cum[i]<100;i++){
+    for(let i=0;i<points.length&&cum[i]<reach;i++){
       const d=(points[i].x-p.x)**2+(points[i].z-p.z)**2+4*(points[i].y-p.y)**2;
       if(d<best){best=d;nav.ptr=i}
     }

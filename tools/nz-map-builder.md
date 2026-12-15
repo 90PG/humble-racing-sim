@@ -2,6 +2,23 @@
 
 生成游戏使用的 `maps/` 数据和可分发的全国地图 ZIP。街道设施与铁路来自全国 OSM，路宽、标线、住宅、绿化和步道按测区增量生成。程序使用几何运算、图像处理和统计拟合，不需要模型、密钥或识别服务。覆盖情况和计划见[路线图](nz-map-roadmap.md)。
 
+## 按坐标更新局部地形
+
+在项目根目录运行下面的命令即可单独处理一个问题点。示例坐标是 Mangarere Road 弯心。首次启用新版加载器时先构建网页，之后可以直接同步区块。
+
+```sh
+node tools/nz-fine-terrain.mjs --around -39.849238 175.812339
+npm run build
+.map-cache/nz-survey-build/bin/python tools/nz_map.py inspect --around -39.849238 175.812339
+.map-cache/nz-survey-build/bin/python tools/nz_map.py terrain --around -39.849238 175.812339 --publish .zcode-site/stage-wellington
+```
+
+- 默认只取该点所在的 512 米区块。加 `--radius 300` 可以覆盖跨界路段。每块另带 32 米边缘数据，用于衔接相邻块和原有地形。
+- 生成器按现有 LINZ 索引读取原生 1 米 DEM，使用项目的投影和本地缓存，按 0.1 米量化。缺测区域回退到原有地形。加 `--offline --check` 可以从缓存核对区块和发布版本。
+- `maps/nz-fine-4598-3745.gz` 是上述弯道所在区块，格式为 NZF1。普通网页构建和地图 ZIP 会自动收录已安装的区块。`--publish` 仅写入选定文件和网页里的版本清单，重新载入游戏即可使用。整套路网和其他地形块不需要重新生成。
+- 用 `inspect --around 纬度 经度` 查询实际安装的区块。`fineTerrain` 包括文件名、校验值和最近栅格点的裸地高度。
+- 1 米表示输入栅格间隔。沟谷里有路时，地面和路面可能相差十几米。游戏按道路里程寻找陡降、陡升两侧的支撑点，约束未实测路段的纵坡，保留路口、桥隧和实测控制点。路面高程属于估算值。修改道路拓扑仍需更新路网数据。
+
 ## 选择操作
 
 **更新全国地图并构建本地站**　从游戏源码根目录运行 `tools/nz-build-all.sh --strict`。需要 Node.js 22.13 以上、项目的 npm 依赖和 Python 3.11。脚本会准备测绘环境。日常更新会重新核对已安装和缓存的测区。需要扩展测绘时使用 `tools/nz-build-all.sh --strict --expand 8`，无需手动挑路段。

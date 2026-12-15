@@ -11,7 +11,7 @@ const {addNationJunction,oneWaySplitIds}=vm.runInNewContext(
   '\n({addNationJunction,oneWaySplitIds})');
 
 const city=read('road-network/061-city');
-const {Vector3}=new Function("window",read("../../vendor/three")+";return window.THREE")({});
+const {Vector3,Quaternion}=new Function("window",read("../../vendor/three")+";return window.THREE")({});
 const dropCode=read('road-network/059-openworld-track').match(/function cityShoulderDrop.*}/)[0];
 const intersections=vm.runInNewContext(dropCode+'\n'+read('road-network/061-junctions')+'\ncityIntersectionPatches',{
   T:{Vector3},CITY_SHOULDER_WIDTH:1.1,CITY_SHOULDER_DROP:.018,
@@ -84,6 +84,26 @@ test('only connected local streets in the loaded DEM share a junction plane',()=
   for(const local of [{dem,disconnected:true},{dem:{...dem,keys:[]}},{dem:{...dem,x:2300}}]){
     assert.equal(crossing(3,.43,{},null,local).size,0);
   }
+});
+
+test('a side street cannot form a step across an unsurveyed highway split at a real junction',()=>{
+  const build=(survey=false,turn=false)=>{
+    const roads=[],owners=[],p=[],group=[];
+    for(const [rank,dx,dz,slope] of [[1,-1,0,-.12],[1,turn?0:1,turn?-1:0,.12],[6,0,-1,.1],[6,0,1,-.1]]){
+      const start=owners.length;
+      group.push(start);
+      roads.push({_start:start,_end:start+10,structure:0,rank,w:rank===1?11:6.8,datum:survey&&!start});
+      for(let d=0;d<=50;d+=5){
+        owners.push(roads.length-1);
+        p.push(dx*d,400+slope*d,dz*d,d);
+      }
+    }
+    const grades=junctionGrades(p,owners,roads,new Map([[9,group]]),true);
+    return {grades,y:group.map(i=>p[4*(i+1)+1])};
+  };
+  assert.deepEqual(build().y,[399.4,400.6,400,400]);
+  assert.equal(build(true).grades.size,0);
+  assert.equal(build(false,true).grades.size,0);
 });
 
 test('an at-grade one-way ramp joins surface arms only with room before the bridge',()=>{
@@ -330,10 +350,9 @@ test('one-way branch detection uses the same location and source key',()=>{
   assert.equal(oneWaySplitIds([rows[0],rows[1],road(3,1,5000,0)]).size,0);
 });
 
-test('contact reaches the far end of a 29 m elevated segment and respects the lower layer',()=>{
+function twoLanes(points){
   const city=read('road-network/061-city'),ground=read('terrain/130-ground');
   const raw=read('road-network/059-openworld-track');
-  const points=[[0,24,0],[0,24,29],[0,5,0],[0,5,29]];
   const samples=points.map(([x,y,z],i)=>({p:{x,y,z},r:{x:1,z:0},w:7.4,road:i>>1}));
   const track={cityMap:true,long:true,roam:true,width:7.4,samples,count:3,
     positions:new Float32Array(points.flatMap(p=>[...p,0]))};
@@ -347,6 +366,12 @@ test('contact reaches the far end of a 29 m elevated segment and respects the lo
     ground.slice(ground.indexOf('function triH'),ground.indexOf('function contactNormal'))
   ].join('\n'),ctx);
   track.spatial=ctx.citySpatialIndex(track.positions,[-60,-60,60,60],new Uint32Array([0,0,1,1]));
+  return ctx;
+}
+
+test('contact reaches the far end of a 29 m elevated segment and respects the lower layer',()=>{
+  const points=[[0,24,0],[0,24,29],[0,5,0],[0,5,29]];
+  const ctx=twoLanes(points),samples=ctx.game.track.samples;
   for(let i=0;i<=58;i++){
     const z=i/2;
     assert.ok(Math.abs(ctx.contactHeight(0,z,0,24)-24)<.001,'upper '+z);
@@ -360,6 +385,47 @@ test('contact reaches the far end of a 29 m elevated segment and respects the lo
     samples[0].rightVerge=samples[1].rightVerge=w;
     const edge=ctx.contactHeight(3.7+w,14,0,24);
     assert.ok(Math.abs(edge-24+.018*w/1.1)<1e-6);
+  }
+});
+
+test('a map handoff recovers the occupied lane and preserves speed relative to the new grade',()=>{
+  const points=[[5.5,2,76.5],[1.6,3.7,76.54],[.1,3.7,83]];
+  const rb={p:[0,76.967,0],v:[84,1.26,0],q:[0,0,0,1],travel:[.045,.046,.05,.048]};
+  const car={rb,position:{x:0,y:76.517,z:0},refY:76.517,trackIndex:0};
+  const ctx={T:{Vector3,Quaternion},stream:{},game:{car,track:{roadOf:[0,1,2]},camera:{position:{y:78}}},
+    ROAM_ROADS:[{id:1},{id:2},{id:3}],citySamplesNear:()=>[0,1,2],
+    roadFoot:i=>{[ctx.footD,ctx.footWidth,ctx.footY]=points[i]},
+    RallyRuntime:{pavementContact:(_,sample)=>sample},contactHeight:x=>76.54+.015*x};
+  const code=nation.slice(nation.indexOf('function roadAnchor('),nation.indexOf('function windowFeatures('));
+  const {roadAnchor,pavementFrame,alignPavement}=vm.runInNewContext(code+'\n({roadAnchor,pavementFrame,alignPavement})',ctx);
+  assert.equal(roadAnchor(1),null);
+  assert.equal(roadAnchor(1,true).way,2);
+  const old=pavementFrame(),speed=Math.hypot(...rb.v);
+  car.trackIndex=1;
+  car.position.y-=3;car.refY-=3;rb.p[1]-=3;
+  ctx.contactHeight=x=>73.49-.002*x;
+  alignPavement(old,pavementFrame());
+  assert.ok(Math.abs(Math.hypot(...rb.v)-speed)<1e-8);
+  assert.ok(Math.abs(rb.v[1]/rb.v[0]+.002)<1e-8);
+  assert.ok(Math.abs(car.position.y-73.467)<1e-8);
+  assert.ok(Math.abs(rb.p[1]-car.position.y-.45)<1e-8);
+  assert.equal(car.refY,car.position.y);
+  rb.travel.fill(0);
+  assert.equal(pavementFrame(),undefined);
+});
+
+test('overlapping NZ lanes support their own wheels until they leave the strip',()=>{
+  const ctx=twoLanes([[0,10,0],[0,10,25],[6,10.45,0],[6,10.45,25]]);
+  ctx.game.track.nation='nz';
+  ctx.ROAM_ROADS[0].structure=0;
+  ctx.tileHeightAt=()=>9.96;
+  const height=(x,hint,ref)=>ctx.contactHeight(x,12,hint,ref);
+  for(const structure of [0,1]){
+    ctx.ROAM_ROADS[1].structure=structure;
+    assert.ok(Math.abs(height(3,0,10)-10)<1e-6);
+    assert.ok(Math.abs(height(3,2,10.45)-10.45)<1e-6);
+    assert.ok(Math.abs(height(5,0,10)-10.45)<1e-6);
+    assert.ok(Math.abs(height(3,0,14)-10.45)<1e-6);
   }
 });
 

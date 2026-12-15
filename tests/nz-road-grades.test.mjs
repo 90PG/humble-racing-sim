@@ -234,3 +234,33 @@ test('an intermediate junction pins the span and a higher deck vetoes a loss of 
   assert.deepEqual(deckTrack([between,crossing(24)]).y,[15,15,15,24,24]);
   assert.deepEqual(deckTrack([between,crossing(3)]).y,[15,15,15,3,3]);
 });
+
+test('a ramp at a motorway fork follows the adjacent surveyed bridge while protecting lower roads',()=>{
+  const run=(extra=[],flag={})=>{
+    const lanes={oneway:1,rank:0,w:11,datum:true};
+    const ramp={oneway:1,rank:0,w:3.9,structure:0};
+    return deckTrack([
+      {...lanes,structure:0,points:[[-20,10],[0,10]]},
+      {...lanes,structure:0,points:[[0,10],[60,10.3]]},
+      {...lanes,points:[[60,10.3],[80,10.1],[100,10]]},
+      {...ramp,points:[[0,10],[30,12,4,200],[60,14.8,9,480]]},
+      {...ramp,structure:1,points:[[60,14.8,9,480],[80,14.8,9,980],[100,14.8,9,480]],...flag},
+      {...ramp,points:[[100,14.8,9,480],[130,12,11,200],[180,10,12]]},
+      ...extra
+    ],[[1,2,7],[3,4],[9,10],[12,13]]);
+  };
+  const {y,cm}=run();
+  assert.deepEqual(y.slice(0,7),[10,10,10,10.3,10.3,10.1,10]);
+  assert.ok(Math.abs(y[8]-10.15)<.001);
+  assert.equal(y[9],y[10]);assert.equal(y[10],10.3);
+  assert.equal(y[12],y[13]);assert.equal(y[12],10);
+  assert.equal(cm[11],515);
+  assert.equal(run([],{fixedProfile:true}).y[11],14.8);
+  const crossing=h=>run([{structure:0,points:[[81,h,4],[81,h,18]]}]).y;
+  const lifted=crossing(4.8);
+  assert.ok(Math.abs(lifted[11]*.95+lifted[12]*.05-4.8-6.3)<.001);
+  assert.equal(lifted[8],y[8]);
+  assert.equal(lifted[9],lifted[10]);
+  assert.equal(lifted[12],lifted[13]);
+  assert.equal(crossing(8)[11],14.8);
+});

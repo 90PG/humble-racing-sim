@@ -288,7 +288,29 @@ function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false,dem=null){
   return cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem).next().value;
 }
 function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
-  const grades=new Map(),structureEnds=new Set(),pinned=new Set(),splits=new Set();
+  function highwayJunction(group){
+    if(group.length>4)return false;
+    let arms=0,sides=0,tx=0,tz=0;
+    for(const k of group){
+      const r=roads[roadOf[k]];
+      if(r.structure!==0||r.datum||r.fixedProfile||r.surveyed||r.passage||r.roundabout||r.scenic)return false;
+      if(r.rank>=4){
+        if(k!==r._start&&k!==r._end)return false;
+        sides++;
+        continue;
+      }
+      if(r.rank!==1&&r.rank!==2)return false;
+      for(let j=k-1;j<=k+1;j+=2){
+        if(j<r._start||j>r._end)continue;
+        const dx=P[j*4]-P[k*4],dz=P[j*4+2]-P[k*4+2],span=Math.hypot(dx,dz);
+        if(span<.1||++arms>2)return false;
+        if(arms===2&&(tx*dx+tz*dz)>-.9*span)return false;
+        tx=dx/span;tz=dz/span;
+      }
+    }
+    return arms===2&&sides>=1&&sides<=2;
+  }
+  const grades=new Map(),structureEnds=new Set(),pinned=new Set(),splits=new Set(),highwayPlanes=new Set();
   for(const group of junctions.values()){
     if(due?.())yield;
     if(group.length>1)for(const i of group)pinned.add(i);
@@ -302,9 +324,13 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     // The local 8 m surface can change height within a single intersection.
     // Join ordinary at-grade arms on the same plane inside the dense window.
     let local=false,split=false;
+    // A side road can climb a metre inside the highway footprint. The
+    // through road may be a single way or two aligned arms at a shared
+    // node. Only fit actual junctions, including in the coarse DEM.
+    const highwayPlane=datumOnly&&highwayJunction(group);
     if(datumOnly&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout||roads[roadOf[k]].scenic)){
       const at=4*group[0];
-      if(!dem?.keys?.length||(P[at]-dem.x)**2+(P[at+2]-dem.z)**2>2200**2)continue;
+      if(!highwayPlane&&(!dem?.keys?.length||(P[at]-dem.x)**2+(P[at+2]-dem.z)**2>2200**2))continue;
       // Interchange ramps can meet a surface street several nodes before
       // the actual bridge. Only weld explicit, connected one-way arms.
       split=group.length>=3&&group.some(k=>roads[roadOf[k]].rank<3)&&
@@ -315,7 +341,7 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
       let arms=0;
       for(const k of group){
         const r=roads[roadOf[k]];
-        if(r.datum||(!split&&r.rank<3)||r.passage){arms=0;break}
+        if(r.datum||(!split&&!highwayPlane&&r.rank<3)||r.passage){arms=0;break}
         arms+=Number(k>r._start)+Number(k<r._end);
       }
       if(arms<3)continue;
@@ -334,10 +360,11 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     while(b<rd._end*4&&P[b+3]-P[i+3]<8)b+=4;
     const dx=P[b]-P[a],dz=P[b+2]-P[a+2],run=Math.hypot(dx,dz);
     if(run<.1)continue;
-    const limit=(rd.datum||split) ? .06 : .25;
+    const limit=(rd.datum||split) ? .06 : highwayPlane ? .14 : .25;
     const slope=clamp((P[b+1]-P[a+1])/run,-limit,limit);
     const radius=Math.max(...group.map(k=>cityOuterHalfWidth(roads[roadOf[k]])))+3;
     const plane={x:P[i],y:P[i+1],z:P[i+2],gx:slope*dx/run,gz:slope*dz/run,local};
+    if(highwayPlane)highwayPlanes.add(plane);
     if(split)splits.add(plane);
     const planeAt=k=>plane.y+plane.gx*(P[k*4]-plane.x)+plane.gz*(P[k*4+2]-plane.z);
     // A sloping driveway may already be a metre above the arterial at
@@ -388,8 +415,15 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     for(const at of group){
       const road=roads[roadOf[at]],distance=P[at*4+3];
       let kLo=at,kHi=at;
-      while(kLo>road._start&&distance-P[kLo*4+3]<radius+12)kLo--;
-      while(kHi<road._end&&P[kHi*4+3]-distance<radius+12)kHi++;
+      const reach=highwayPlane?42:12;
+      while(kLo>road._start&&distance-P[kLo*4+3]<radius+reach){
+        if(highwayPlane&&kLo!==at&&pinned.has(kLo))break;
+        kLo--;
+      }
+      while(kHi<road._end&&P[kHi*4+3]-distance<radius+reach){
+        if(highwayPlane&&kHi!==at&&pinned.has(kHi))break;
+        kHi++;
+      }
       // 每路一个 blend 常数：取渐出端（zone 边缘外样点）平面与找平中线失配最大处，
       // 混合带=失配/3%——权重沿路单调，不会因逐样点变带长而产生新波浪
       let miss=0;
@@ -397,7 +431,11 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
         if(Math.abs(P[k*4+3]-distance)>radius)miss=Math.max(miss,Math.abs(planeAt(k)-P[k*4+1]));
       }
       const blend=clamp(miss/.03,10,50);
-      for(let k=kLo;k<=kHi;k++)apply(k,Math.abs(P[k*4+3]-distance),blend);
+      for(let k=kLo;k<=kHi;k++){
+        if(highwayPlane&&k!==at&&pinned.has(k))continue;
+        const length=highwayPlane?Math.max(1,Math.min(blend,Math.abs(P[(k<at?kLo:kHi)*4+3]-distance)-radius)):blend;
+        apply(k,Math.abs(P[k*4+3]-distance),length);
+      }
     }
     function apply(k,distance,blend){
       if(structureEnds.has(k)||distance>=(grades.get(k)?.distance??Infinity))return;
@@ -406,7 +444,7 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
   }
   // Don't transfer an approach's elevation change to the last few
   // metres before a fixed bridge end or an adjacent junction.
-  if(splits.size){
+  if(splits.size||highwayPlanes.size){
     const projected=k=>{
       const i=k*4,y=P[i+1],g=grades.get(k);
       if(!g||roads[roadOf[k]].datum)return y;
@@ -415,8 +453,9 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     };
     const unsafe=new Set();
     for(const [k,{plane}] of grades){
-      if(!splits.has(plane))continue;
       const r=roads[roadOf[k]],i=k*4,y=projected(k);
+      // A side street must not steepen an already fitted main road.
+      if(!splits.has(plane)&&!(highwayPlanes.has(plane)&&r.rank<=2))continue;
       for(const j of [k-1,k+1]){
         if(j<r._start||j>r._end)continue;
         const a=j*4,span=Math.hypot(P[a]-P[i],P[a+2]-P[i+2]);

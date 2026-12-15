@@ -63,7 +63,7 @@ function preparePlayerMotion(dt){
   const cn=contactNormal(px,pz,game.car.trackIndex,refY,{h:0,nx:0,ny:1,nz:0});
   const raw=(x,z,layer=refY)=>({h:contactHeight(x,z,game.car.trackIndex,layer),nx:cn.nx,ny:cn.ny,nz:cn.nz});
   const groundAt=game.track.cityMap&&(surface==='tarmac'||surface==='wet')?
-    RallyRuntime.pavementContact(game.car,raw):raw;
+    RallyRuntime.pavementContact(game.car,raw,game.track):raw;
   const vehicleAssists=RallyRuntime.drivingAssists(settings,manual);
   if(manual)game.car.brakePedal=stepBrakePressure(game.car.brakePedal||0,game.input.state.brake,dt);
   const controls=manual?{...game.input.state,brake:game.car.brakePedal}:game.input.state;

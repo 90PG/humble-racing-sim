@@ -6,7 +6,7 @@ const strips=new WeakMap();
 // suspension sag. A point sample would turn each one into a damper impulse.
 // Use a centred moving footprint along the direction of travel, shared by the
 // tyres AND the underside. The raw sample still controls layer changes.
-export function pavementContact(car,raw){
+export function pavementContact(car,raw,track=null){
   // Full filtering by 28 km/h. A deck joint can unload both axles
   // even on a slow interchange if raw height steps reach the dampers.
   const v=Math.abs(car.speed),mix=smooth((v-2)/5.5);
@@ -20,9 +20,9 @@ export function pavementContact(car,raw){
   // Reuse cross sections between frames. Rebuild after a turn, a lane
   // change or a reset. The lattice is fixed in metres, independent of fps.
   let strip=strips.get(car.rb);
-  if(!strip||Math.abs((x-strip.x)*strip.fz-(z-strip.z)*strip.fx)>.55||
+  if(!strip||strip.track!==track||Math.abs((x-strip.x)*strip.fz-(z-strip.z)*strip.fx)>.55||
     fx*strip.fx+fz*strip.fz<.998||Math.hypot(x-strip.x,z-strip.z)>32){
-    strip={x,z,fx,fz,rows:new Map()};
+    strip={x,z,fx,fz,track,rows:new Map()};
     if(car.rb)strips.set(car.rb,strip);
   }
   const {fx:u,fz:w,rows}=strip;

@@ -2,6 +2,8 @@
 import gzip
 import json
 import math
+import re
+import struct
 
 import numpy as np
 import shapely
@@ -9,6 +11,34 @@ import shapely
 from nz_linz import LETTERS, atomic, ordered_collections
 from nz_roads import ORIGIN, json_bytes
 from nz_survey_store import checksum
+
+
+FINE_CORE, FINE_BORDER = 512, 32
+FINE_SIZE = FINE_CORE + 2*FINE_BORDER + 1
+
+
+def fine_grid(path, raw):
+    """Reject valid gzip streams containing the wrong block or a truncated grid."""
+    name = re.fullmatch(r"nz-fine-([0-9]+)-([0-9]+)\.gz", path.name)
+    if not name or len(raw) != 16 + FINE_SIZE**2 * 2:
+        raise ValueError("局部地形区块格式异常 " + path.name)
+    magic, i, j, size = struct.unpack_from("<4siiI", raw)
+    if (magic != b"NZF1" or size != FINE_SIZE or
+            (i+4096, j+4096) != (int(name[1]), int(name[2]))):
+        raise ValueError("局部地形区块位置或尺寸不一致 " + path.name)
+    return np.frombuffer(raw, dtype="<i2", offset=16).reshape((size, size))
+
+
+def fine_terrain_at(root, x, z):
+    i, j = math.floor(x/FINE_CORE), math.floor(z/FINE_CORE)
+    path = root/"maps"/f"nz-fine-{4096+i}-{4096+j}.gz"
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    grid = fine_grid(path, gzip.decompress(data))
+    value = int(grid[round(z)-j*FINE_CORE+FINE_BORDER, round(x)-i*FINE_CORE+FINE_BORDER])
+    return dict(block=path.stem, cellMetres=1, coreMetres=FINE_CORE, sha256=checksum(data),
+                nearestGroundMetres=None if value == -32768 else round(1000+value/10, 1))
 
 
 def terrain_at(root,easting,northing):

@@ -228,6 +228,12 @@ function contactHeight(x,z,hint,ref){
     const reach=P?margin+track.spatial.maxSpan:half+9;
     const list=samplesNear(x,z,P?reach:half+3.6,contactTmp);
     const hintedRoad=game.track.cityMap&&ref!=null?S[hint]?.road:-1;
+    // An adjacent carriageway or an overpass can overlap the driven
+    // lane in plan. Prefer the current strip only where a triangle really
+    // supports this wheel and is still at the car's level.
+    const baseRoad=track.nation==='nz'&&hintedRoad>=0&&ROAM_ROADS[hintedRoad];
+    const through=baseRoad&&baseRoad.structure===0&&!baseRoad.boreApproach;
+    let own=-Infinity,other=-Infinity;
     const shoulderWidth=game.track.cityMap?CITY_SHOULDER_WIDTH:1.1;
     let tunnelHeight=-Infinity,entryHeight=-Infinity,lastPatch=null;
     for(let m=0;m<list.length;m++){
@@ -248,6 +254,14 @@ function contactHeight(x,z,hint,ref){
       // Only accept the tube at the car's level. A car on top of the hill
       // must retain its terrain or its own road above the same footprint.
       const rd=P&&ROAM_ROADS[A.road];
+      if(through&&rd&&A.road===hintedRoad){
+        own=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,own,cap,true);
+        continue;
+      }
+      if(through&&rd&&(rd.structure===1||rd.structure===0&&!rd.boreApproach)){
+        other=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,other,cap,true);
+        continue;
+      }
       if(A.road===hintedRoad&&rd&&(rd.structure===-1||rd.boreApproach?.has(i))){
         const y=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,tunnelHeight,cap,true);
         if(y>=ref-.8||rd.structure===-1)tunnelHeight=y;
@@ -260,6 +274,10 @@ function contactHeight(x,z,hint,ref){
     // At the portal, a surface shoulder can overlap the first part of the ramp.
     // Use the ramp triangle while it is the current road and covers this wheel.
     if(tunnelHeight!==-Infinity)return tunnelHeight;
+    if(through){
+      if(own!==-Infinity&&Math.abs(own-ref)<.65)height=own;
+      else height=Math.max(height,own,other);
+    }
     return entryHeight===-Infinity?height:entryHeight;
   }
   const nearest=game.track.nearest(x,z,hint);

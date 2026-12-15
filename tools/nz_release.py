@@ -8,6 +8,7 @@ import tempfile
 from zipfile import ZipFile, ZipInfo
 
 from nz_linz import registry
+from nz_coverage import fine_grid
 from nz_roads import json_bytes
 from nz_survey_store import checksum
 from nz_streets import ALGORITHM as STREET_ALGORITHM, FORMAT as STREET_FORMAT
@@ -23,6 +24,10 @@ def release_files(folder, store):
             if (folder/(name+".gz")).is_file():
                 names.add(name)
     names.update(row[0] for row in store.db.execute("SELECT block FROM tiles UNION SELECT block FROM profiles"))
+    for tile in folder.glob("nz-fine-*.gz"):
+        if not re.fullmatch(r"nz-fine-\d+-\d+",tile.stem):
+            raise ValueError("局部地形区块名称异常 "+tile.name)
+        names.add(tile.stem)
     if not all(re.fullmatch(r"nz-[a-z0-9-]+", name) for name in names):
         raise ValueError("发现非法地图包名称")
     files = [Path(name+".gz") for name in names]
@@ -85,7 +90,9 @@ def release(folder, destination, store, version, report=print):
                 if source.resolve() != folder.resolve()/path:
                     raise ValueError(f"地图包不应指向外部文件 {path}")
                 data = source.read_bytes()
-                if path.suffix == ".gz":
+                if path.name.startswith("nz-fine-"):
+                    fine_grid(path, gzip.decompress(data))
+                elif path.suffix == ".gz":
                     with gzip.open(source, "rb") as decoded:
                         while decoded.read(1024*1024):
                             pass  # Check CRC and end of stream without retaining a whole region.

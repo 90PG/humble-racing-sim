@@ -32,7 +32,7 @@ from nz_rail import bridge_profiles, ensure_tracks
 from nz_streets import ensure_streets, ALGORITHM as STREET_ALGORITHM
 from nz_release import release
 from nz_base import ensure_base
-from nz_coverage import road_inventory,expand_inventory,terrain_at
+from nz_coverage import road_inventory,expand_inventory,terrain_at,fine_terrain_at
 
 VERSION = "1.5"
 # Include the actual measurement code in the cache key in both source and frozen builds.
@@ -494,6 +494,10 @@ def arguments(argv=None):
         if action=="terrain":
             p.add_argument("--offline",action="store_true",help="校验已有高程图块与来源，不下载")
             p.add_argument("--strict",action="store_true",help="道路坡度或衔接复核异常时终止")
+            p.add_argument("--around",nargs=2,type=float,metavar=("LAT","LON"),help="只更新坐标所在的 512 米原生地形区块")
+            p.add_argument("--radius",type=float,default=0,help="同时更新半径内的区块，单位为米")
+            p.add_argument("--publish",type=Path,help="将所选区块同步到已生成的本地游戏目录")
+            p.add_argument("--check",action="store_true",help="只核对所选区块")
             continue
         p.add_argument("--cache",type=Path,default=Path(".map-cache/nz-survey"),help="源文件和派生数据目录")
         if action in ("update","build","plan"):
@@ -580,6 +584,14 @@ def main(argv=None):
         def run(script,*args):
             subprocess.run(["node","tools/"+script+".mjs",*args],check=True,cwd=root)
         flags=["--offline"] if opts.offline else []
+        if opts.around:
+            if opts.strict:
+                raise ValueError("--strict 只用于全国道路复核，局部校验使用 --check")
+            run("nz-fine-terrain","--around",*map(str,opts.around),"--radius",str(opts.radius),*flags,
+                *(["--publish",str(opts.publish)] if opts.publish else []),*(["--check"] if opts.check else []))
+            return
+        if opts.check or opts.publish or opts.radius:
+            raise ValueError("局部地形更新需要 --around 纬度 经度")
         if not opts.offline:
             run("nz-dem-index","--refresh")
         run("nz-dem-index","--audit")
@@ -608,13 +620,15 @@ def main(argv=None):
             xy=TO_NZTM.transform(*opts.around[::-1])
             key=cell(*xy)
             terrain=terrain_at(Path.cwd(),*xy)
+            x,north=TO_GAME.transform(*xy)
+            fine=fine_terrain_at(Path.cwd(),x,-north)
             row=store.previous(key)
             streets=store.street_tile(key)
-            if row is None and streets is None and terrain is None:
+            if row is None and streets is None and terrain is None and fine is None:
                 raise ValueError(f"{key} 未生成或校验失败")
             if row is None:
                 row=dict(bounds=extent(key),surveyed=False)
-            report(json.dumps(dict(**row,streets=streets,terrain=terrain),ensure_ascii=False,indent=2))
+            report(json.dumps(dict(**row,streets=streets,terrain=terrain,fineTerrain=fine),ensure_ascii=False,indent=2))
             return
         try:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

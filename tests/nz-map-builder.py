@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import sqlite3
+import struct
 import sys
 import tempfile
 import unittest
@@ -20,7 +21,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from nz_cache import RasterCache,workspace,tile_workspace,PBF,managed_pbf,prune_pbf,fingerprint
 from nz_roads import Way,Building,extent,cell,road_index,INDEX_VERSION
 from nz_map import select_tiles,ALGORITHM,arguments,SurveyCache
-from nz_coverage import inventory,expand_inventory,terrain_at
+from nz_coverage import inventory,expand_inventory,terrain_at,fine_terrain_at
 from nz_linz import Cache,Asset,Catalog,sheet_bounds,ordered_collections
 from nz_gardens import ground_labels,ground_cover
 from nz_houses import observations,specifications,use,survey,unique,footprint
@@ -863,6 +864,20 @@ class CacheTests(unittest.TestCase):
                 self.assertIn("maps/nz-streets.gz",manifest["files"])
                 for name,row in manifest["files"].items():
                     self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(),row["sha256"])
+            fine=folder/"nz-fine-4598-3745.gz"
+            values=np.full((577,577),-32768,dtype="<i2")
+            values[32+(-179326)%512,32+257431%512]=-6536
+            header=struct.pack("<4siiI",b"NZF1",502,-351,577)
+            fine.write_bytes(gzip.compress(header+values.tobytes(),mtime=0))
+            self.assertEqual(fine_terrain_at(self.root,257431,-179326)["nearestGroundMetres"],346.4)
+            self.assertIsNone(fine_terrain_at(self.root,257432,-179326)["nearestGroundMetres"])
+            self.assertIsNone(fine_terrain_at(self.root,0,0))
+            with ZipFile(make()) as z:
+                self.assertEqual(z.read("maps/"+fine.name),fine.read_bytes())
+            fine.write_bytes(gzip.compress(header[:-1],mtime=0))
+            with self.assertRaisesRegex(ValueError,"局部地形区块格式异常"):
+                make()
+            fine.unlink()
             dem=folder/"nz-dem8"
             dem.mkdir()
             block=dem/"BP31-4.gz"

@@ -1207,7 +1207,8 @@ function makeNationWorld(cfg){
     const trunkWays=overlays.length||remote?new Set(trunkRoads.map(r=>r[0])):null;
     // Each export numbers junctions independently. Match nodes only on a
     // shared OSM way, then translate every incident regional street.
-    const trunkById=remote&&new Map(trunkRoads.map(r=>[r[0],r[7]]));
+    const joinRegions=remote||N.key==='nz'&&packs.length>1;
+    const trunkById=joinRegions&&new Map(trunkRoads.map(r=>[r[0],r[7]]));
     function regionalKeys(list){
       const keys=new Map();
       for(const [id,,,,,,,pts] of list){
@@ -1263,7 +1264,7 @@ function makeNationWorld(cfg){
     }
     for(const [pi,p] of packs.entries()){
       const list=packRoadsById[pi];let off=-1;
-      const keys=remote&&regionalKeys(list);
+      const keys=joinRegions&&regionalKeys(list);
       for(const r0 of list){
         if(due?.())yield;
         if(seen.has(r0[0]))continue;
@@ -1272,12 +1273,12 @@ function makeNationWorld(cfg){
         seen.add(r0[0]);
         if(off<0){off=names.length;for(const n of p.names)names.push(n)}
         for(const r of fragments){
-          const pts=remote?r[7].slice():r[7];
-          if(remote)for(let i=3;i<pts.length;i+=4){
+          const pts=joinRegions?r[7].slice():r[7];
+          if(joinRegions)for(let i=3;i<pts.length;i+=4){
             if(pts[i])pts[i]=keys.get(pts[i])??(pi+1)*1e10+pts[i];
           }
           // A regional export omits a junction when the next way lies outside it.
-          const base=remote&&trunkById.get(r[0]);
+          const base=joinRegions&&trunkById.get(r[0]);
           if(base)for(const i of [0,pts.length-4]){
             const j=i===0?0:base.length-4;
             if(!pts[i+3]&&pts[i]===base[j]&&pts[i+1]===base[j+1])pts[i+3]=base[j+3];
@@ -1774,17 +1775,51 @@ function makeNationWorld(cfg){
 
   // A late terrain window can move an alpine road by many metres. Match
   // the same way at the same horizontal position, even under an overpass.
-  function roadAnchor(way){
-    const {x,z}=game.car.position;
-    let best=null;
+  function roadAnchor(way,findSupport=false){
+    const {x,y,z}=game.car.position;
+    let best=null,under=null;
     for(const i of citySamplesNear(x,z,40,[])){
       const rd=ROAM_ROADS[game.track.roadOf[i]];
-      if(rd.id!==way)continue;
+      if(rd.id!==way&&!findSupport)continue;
       roadFoot(i,x,z);
-      if(footD>(footWidth+2)||best&&footD>=best.distance)continue;
+      // A sparse station on a slip road can win the nearest-point query
+      // even when only the adjacent through lane is under the car.
+      if(findSupport&&footD<=footWidth&&Math.abs(footY-y)<.45&&(!under||footD<under.distance))
+        under={way:rd.id,index:i,distance:footD,y:footY};
+      if(rd.id!==way||footD>footWidth+2||best&&footD>=best.distance)continue;
       best={way,index:i,distance:footD,y:footY};
     }
-    return best;
+    return best||under;
+  }
+  // Express a rolling vehicle in the local pavement frame. The same way
+  // can have a different grade as well as a different height in a new DEM.
+  function pavementFrame(){
+    const car=game.car,rb=car.rb;
+    if(!rb||!stream||!rb.travel.some(v=>v>0))return;
+    const {x,y,z}=car.position;
+    const raw=(a,b,ref=car.refY??y)=>({h:contactHeight(a,b,car.trackIndex,ref),nx:0,ny:1,nz:0});
+    const sample=RallyRuntime.pavementContact(car,raw,game.track);
+    const h=sample(x,z).h;
+    if(Math.abs(h-y)>.45)return;
+    const dx=(sample(x+1,z).h-sample(x-1,z).h)/2;
+    const dz=(sample(x,z+1).h-sample(x,z-1).h)/2;
+    if(!(Math.hypot(dx,dz)<.32))return;
+    return {height:h-y,normal:new T.Vector3(-dx,1,-dz).normalize()};
+  }
+  function alignPavement(previous,current){
+    if(!previous||!current)return;
+    const car=game.car,rb=car.rb;
+    const dy=current.height-previous.height;
+    if(Math.abs(dy)>.4)return;
+    // Rotate the full velocity so its magnitude, slip and normal component
+    // survive. Do not zero vertical speed or pull airborne cars to the road.
+    const change=new T.Quaternion().setFromUnitVectors(previous.normal,current.normal);
+    new T.Quaternion().fromArray(rb.q).premultiply(change).normalize().toArray(rb.q);
+    new T.Vector3().fromArray(rb.v).applyQuaternion(change).toArray(rb.v);
+    rb.p[1]+=dy;
+    car.position.y+=dy;
+    if(Number.isFinite(car.refY))car.refY+=dy;
+    game.camera.position.y+=dy;
   }
   function windowFeatures(map){
     const landmarks=map.pois.map(([n,x,z,rx,rz,h,,kind])=>({n,x,z,rx,rz,h,kind}));
@@ -1809,8 +1844,10 @@ function makeNationWorld(cfg){
     // 预载其他地区时保留当前路线，直到 loadStage 确认切换。
     if(!activate||game.stageDef?.nation!==N.key)return;
     const changing=N.key==='nz'&&!st&&!transfer&&game.car&&game.track?.nation==='nz'&&N.detail!==built.detail;
-    const oldWay=changing&&ROAM_ROADS[game.track.roadOf[game.car.trackIndex]]?.id;
-    const before=changing&&roadAnchor(oldWay);
+    const hintedWay=changing&&ROAM_ROADS[game.track.roadOf[game.car.trackIndex]]?.id;
+    const before=changing&&roadAnchor(hintedWay,true);
+    const oldWay=before?.way??hintedWay;
+    const previousFrame=before&&before.distance<4&&pavementFrame();
     const oldHeight=changing&&(before?.y??N.terrain(game.car.position.x,game.car.position.z));
     N.detail=built.detail;
     const prevPoi=nav.active?N.world.pois[nav.poi]:null;
@@ -1872,6 +1909,7 @@ function makeNationWorld(cfg){
         if(Number.isFinite(dy)&&Math.abs(dy)>.01){
           game.car.position.y+=dy;
           if(game.car.rb)game.car.rb.p[1]+=dy;
+          if(Number.isFinite(game.car.refY))game.car.refY+=dy;
           game.camera.position.y+=dy;
         }
       }
@@ -1892,6 +1930,8 @@ function makeNationWorld(cfg){
       else{
         N.api.buildLandmarks();
         streamRetrack(next);
+        if(previousFrame&&ROAM_ROADS[game.track.roadOf[game.car.trackIndex]]?.id===oldWay)
+          alignPavement(previousFrame,pavementFrame());
       }
       if(typeof drawMap==='function'){drawMap=buildMap();drawOverview=buildOverview()}
       if(next?.plan&&nav.active&&nav.route===next.previous&&!nav.expanding){
@@ -2410,6 +2450,13 @@ function makeNationWorld(cfg){
       return;
     }
     const want=desired(x,z);
+    // A short local leg can reach a real trunk junction before the usual
+    // 9 km refresh. Prepare its successor while there is still braking room.
+    if(nav.active&&nav.continuation&&nav.cum.at(-1)-(nav.pilot?.at??nav.cum[nav.ptr])<2600&&
+       N.buildCenter&&Math.hypot(x-N.buildCenter[0],z-N.buildCenter[1])>1000){
+      N.refresh(x,z,null,true).catch(e=>console.warn('导航窗口更新失败',e));
+      return;
+    }
     const far=!N.buildCenter||Math.hypot(x-N.buildCenter[0],z-N.buildCenter[1])>JAPAN_REBUILD_DIST;
     // 驻留不变也要看城市层：开近城区（<15km）时触发 refresh 拉层并重建，城区路网/地形切高清
     if(want.join()===N.resident.join()&&!far&&!overlayWanted(x,z))return;
@@ -2574,10 +2621,11 @@ function makeNationWorld(cfg){
     const from=pending?withStreamWindow(pending,nearest):nearest();
     let links=connections.get(track);
     if(!links){
-      // Keep the drivable leg beyond the next rolling-window refresh.
+      // On a rural through road the only forward link can be less than
+      // 11.5 km away. Excluding it sent the driver back to the last town.
       const [cx,cz]=N.buildCenter;
       links=RallyRuntime.routeLinks(track,highways,false,
-        (a,b)=>Math.hypot(a-cx,b-cz)>JAPAN_REBUILD_DIST+2500);
+        (a,b)=>Math.hypot(a-cx,b-cz)>5000);
       connections.set(track,links);
     }
     const layers=[{track,links},{track:highways,links:streets?.links}];

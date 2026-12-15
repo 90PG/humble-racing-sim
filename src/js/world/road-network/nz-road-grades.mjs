@@ -1,13 +1,41 @@
 // A DEM can contain a pre-construction hillside, a tree or the bottom
-// of a cutting. These estimates are only for unsurveyed NZ through roads.
+// of a cutting. These estimates are only for unsurveyed NZ road sections.
 // Positions are in metres. Keep the mapped layer and the original road
 // relief above the finished earthworks (levels) independent of the fit.
-const limit=[.095,.14,.16];
-const trigger=[.105,.17,.175];
+const limit=[.095,.14,.16,.18,.20,.22,.22];
+const trigger=[.105,.17,.175,.24,.29,.32,.32];
 
 function usable(r){
-  return r.rank<=2&&r.structure===0&&(!(r.fixedProfile||r.datum)||r.surveyed)&&!r.scenic&&
+  return trigger[r.rank]!=null&&r.structure===0&&(!(r.fixedProfile||r.datum)||r.surveyed)&&!r.scenic&&
     !r.openApproach&&!r.passage&&!r.roundabout;
+}
+
+// Bare earth continues down into a gully even where the pavement spans
+// it. A grade cap alone spreads the dip along both banks. Find two stable
+// shoulders around a short, steep-sided cut before fitting the approach.
+// Each input span already ends at a survey control or a fixed junction.
+function supportGullies(d,h,maxGrade){
+  let profile=h;
+  for(let i=0;i+2<h.length;i++){
+    const run=d[i+1]-d[i];
+    if(run<.1||h[i]-h[i+1]<.38*run)continue;
+    let low=h[i+1];
+    for(let j=i+2;j<h.length&&d[j]-d[i]<=70;j++){
+      low=Math.min(low,h[j]);
+      const rise=d[j]-d[j-1],span=d[j]-d[i];
+      if(rise<.1||h[j]-h[j-1]<.38*rise||Math.min(h[i],h[j])-low<2)continue;
+      if(j+1<h.length&&h[j+1]-h[j]>.18*(d[j+1]-d[j]))continue;
+      if(Math.abs(h[j]-h[i])>maxGrade*span)continue;
+      if(profile===h)profile=h.slice();
+      for(let p=i+1;p<j;p++){
+        const t=(d[p]-d[i])/span;
+        profile[p]=Math.max(h[p],h[i]+(h[j]-h[i])*t);
+      }
+      i=j-1;
+      break;
+    }
+  }
+  return profile;
 }
 
 // The minimum and maximum grade-limited envelopes meet on good sections.
@@ -17,6 +45,7 @@ export function gradeProfile(d,h,maxGrade){
   const last=d.length-1,run=d[last];
   if(!last||run<.1)return h;
   const grade=Math.max(maxGrade,Math.abs(h[last]-h[0])/run);
+  h=supportGullies(d,h,maxGrade);
   const low=h.slice(),high=h.slice();
   for(let i=1;i<last;i++){
     const left=i-1,right=i+1;
@@ -117,7 +146,7 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
   // kink. Only use it if there is room to taper before its next junction.
   function sideStreet(i){
     const group=joins.get(i);
-    if(group?.length!==2||end(at(i),i))return false;
+    if(group?.length!==2||end(at(i),i)||at(i).rank>2)return false;
     const j=group[0]===i?group[1]:group[0],s=at(j);
     if(s.rank<4||s.structure||s.fixedProfile||s.datum||s.roundabout||s.passage||
        !end(s,j)||Math.abs(height(i)-height(j))>.03)return false;
@@ -134,23 +163,28 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
   // it. Test the interpolated crossing, not the (often noisy) DEM on
   // either side. The importer's 6.3 m separation includes the deck slab.
   const candidates=[];
-  function crossings(i,j,index,out){
+  function visitCrossings(i,j,includeSurface,visit){
     const a=i*4,b=j*4,dx=P[b]-P[a],dz=P[b+2]-P[a+2];
     nearby(Math.min(i,j),candidates);
     for(const k of candidates){
       const other=at(k);
-      if(!other.structure||other===at(i)||k===other._end)continue;
+      if((!includeSurface&&!other.structure)||other===at(i)||k===other._end)continue;
       const c=4*k,ex=P[c+4]-P[c],ez=P[c+6]-P[c+2],det=dx*ez-dz*ex;
       if(Math.abs(det)<.0001)continue;
       const x=P[c]-P[a],z=P[c+2]-P[a+2],u=(x*ez-z*ex)/det,v=(x*dz-z*dx)/det;
       if(u<0||u>1||v<0||v>1)continue;
       if(u<1e-6&&joins.get(i)?.some(n=>at(n)===other)||
          u>1-1e-6&&joins.get(j)?.some(n=>at(n)===other))continue;
-      const ground=height(i)*(1-u)+height(j)*u,deck=height(k)*(1-v)+height(k+1)*v;
-      if(at(i).structure===1&&deck<ground)continue;
+      visit(u,k,v);
+    }
+  }
+  function crossings(i,j,index,out){
+    visitCrossings(i,j,false,(u,k,v)=>{
+      const other=at(k),ground=height(i)*(1-u)+height(j)*u,deck=height(k)*(1-v)+height(k+1)*v;
+      if(at(i).structure===1&&deck<ground)return;
       const sign=Math.sign(other.structure);
       out.push({index,u,sign,cap:Math.max(sign*ground,sign*deck-6.3)});
-    }
+    });
   }
   // A bare-earth grid can sample a riverbed or the road under a bridge.
   // Where the dip reaches an abutment, follow only its directly connected
@@ -439,4 +473,87 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
       }
     }
   }
+  // A short exit can fork off a surveyed motorway just before both cross
+  // the same stream. The generic bridge lift on the unmeasured lane then
+  // puts a second deck several metres above the adjacent measured deck,
+  // starting while the two lanes still overlap. Follow the actual fork and
+  // both pairs of abutments. Do not infer a connection from proximity.
+  function pairedExit(ramp){
+    if(ramp.rank!==0||ramp.oneway!==1||!usable(ramp)||ramp.surveyed||ramp.datum||
+       ramp._start===ramp._end||distance(ramp._end)>110)return;
+    const group=joins.get(ramp._start);
+    if(group?.length!==3)return;
+    const control=group.find(i=>at(i).datum&&at(i).oneway===1&&at(i).rank===0&&
+      at(i)._start===i&&at(i).structure===0&&at(i).w>ramp.w*1.5);
+    if(control==null||Math.abs(height(control)-height(ramp._start))>.03)return;
+    const onward=r=>{
+      const links=joins.get(r._end);
+      if(links?.length!==2)return;
+      const s=at(links[0]===r._end?links[1]:links[0]);
+      if(s!==r&&s.oneway===1&&s.rank===0&&links.includes(s._start))return s;
+    };
+    const deck=onward(ramp),main=onward(at(control));
+    if(deck?.structure!==1||deck.fixedProfile||deck.datum||deck.surveyed||deck.openApproach||
+       main?.structure!==1||!main.datum||deck._start===deck._end)return;
+    const tail=onward(deck);
+    if(!tail||!usable(tail)||tail.surveyed||tail.datum||tail._start===tail._end)return;
+    const run=distance(deck._end),span=distance(main._end);
+    if(run<6||run>120||Math.abs(span-run)>Math.min(10,run*.2))return;
+    for(const [i,j] of [[deck._start,main._start],[deck._end,main._end]]){
+      const dx=P[4*i]-P[4*j],dz=P[4*i+2]-P[4*j+2],gap=height(i)-height(j);
+      if(Math.hypot(dx,dz)>(deck.w+main.w)*.5+4||gap<2||gap>5.5||
+         Math.abs(levels[i]-480)>30)return;
+    }
+    const proposed=new Map();
+    function line(a,b,y,z){
+      const length=distance(b)-distance(a);
+      if(length<.1||Math.abs(z-y)>length*.095)return false;
+      for(let k=a;k<=b;k++){
+        if(k>a&&k<b&&joins.has(k))return false;
+        const h=y+(z-y)*(distance(k)-distance(a))/length;
+        if(Math.abs(h-height(k))>5.5)return false;
+        proposed.set(k,h);
+      }
+      return true;
+    }
+    let stop=tail._start;
+    while(stop<tail._end&&distance(stop)<80){
+      stop++;
+      if(joins.has(stop))break;
+    }
+    const y=height(main._start),z=height(main._end);
+    if(!line(ramp._start,ramp._end,height(control),y)||!line(deck._start,deck._end,y,z)||
+       !line(tail._start,stop,z,height(stop)))return;
+    // Match the adjacent deck unless doing so would cut into the
+    // underpass. Include the 1.3 m slab in the required separation.
+    let lift=0;
+    for(const i of proposed.keys()){
+      if(i===stop||i===at(i)._end)continue;
+      visitCrossings(i,i+1,true,(u,k,v)=>{
+        if(at(i)!==deck||at(k).structure!==0){lift=Infinity;return}
+        const lower=height(k)*(1-v)+height(k+1)*v;
+        const upper=proposed.get(i)*(1-u)+proposed.get(i+1)*u;
+        lift=Math.max(lift,lower+6.3-upper);
+      });
+    }
+    if(lift>0){
+      // Keep the common pavement together near the split. A smoothstep
+      // reaches 1.5 times its mean gradient at the steepest point.
+      const length=distance(ramp._end),blend=Math.max(18,lift/.06);
+      if(lift>1.5||blend>length||!line(deck._start,deck._end,y+lift,z+lift)||
+         !line(tail._start,stop,z+lift,height(stop)))return;
+      for(let i=ramp._start;i<=ramp._end;i++){
+        const f=Math.max(0,1-(length-distance(i))/blend);
+        const h=proposed.get(i)+lift*f*f*(3-2*f);
+        if(i>ramp._start&&Math.abs(h-proposed.get(i-1))>.095*(distance(i)-distance(i-1)))return;
+        proposed.set(i,h);
+      }
+    }
+    for(const [i,h] of proposed){
+      levels[i]+=Math.round((h-height(i))*100);
+      P[4*i+1]=h;
+      at(i).estimatedGrade=true;
+    }
+  }
+  if(nearby&&levels)for(const road of roads)pairedExit(road);
 }

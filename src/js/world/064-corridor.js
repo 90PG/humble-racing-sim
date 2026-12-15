@@ -3,7 +3,7 @@
 async function nzRoadTerrain(config,project){
   const index=JSON.parse(await window.gzCachedText(config.index));
   const {remote}=nzDemReader(config);
-  return RallyRuntime.nzDemWindow(index,project,async (block,source)=>{
+  const coarse=RallyRuntime.nzDemWindow(index,project,async (block,source)=>{
     const local=config.local[block.key];
     if(local)try{
       const bytes=await nationFetchPack(local);
@@ -17,6 +17,7 @@ async function nzRoadTerrain(config,project){
     }
     return new Int16Array(bytes);
   });
+  return RallyRuntime.localTerrain(coarse,window.CITY_WEB_PACKS,nationFetchPack);
 }
 
 const nzDemPrefix='nz-dem8-v2/';
