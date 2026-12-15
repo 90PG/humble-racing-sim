@@ -213,7 +213,7 @@ function syncCityBackdropCoverage(S){
     indices.set(S.farBaseIndex.subarray(0,centralCount));
     const cx=mesh.position.x/TILE,cz=mesh.position.z/TILE;
     for(const t of S.tiles.values()){
-      if(!t.h||Math.abs(t.iz-cz)>8)continue;
+      if(!(t.h||t.partial?.h)||Math.abs(t.iz-cz)>8)continue;
       const start=cells.get((t.ix-cx)*100+t.iz-cz);
       if(start!==undefined)indices.fill(indices[start],start,start+div*div*6);
     }
@@ -224,7 +224,7 @@ function syncCityBackdropCoverage(S){
   indices.set(S.farBaseIndex);
   const div=CITY_BACKDROP_TILES,x0=mesh.position.x/TILE-div/2,z0=mesh.position.z/TILE-div/2;
   for(const tile of S.tiles.values()){
-    if(!tile.h)continue;
+    if(!tile.h&&!tile.partial?.h)continue;
     const col=tile.ix-x0,row=tile.iz-z0;
     if(col<0||col>=div||row<0||row>=div)continue;
     const start=(row*div+col)*6;
@@ -240,10 +240,12 @@ function fitNzBackdropEdges(S,cx,cz){
   const field=far.geometry.attributes.position;
   const pos=[],uv=[],indices=[],photo=!!mesh.material.map;
   const edgeIndex=(d,dx,dz,i)=>dx?i*(d+1)+(dx<0?0:d):(dz<0?0:d*(d+1))+i;
-  for(const t of S.tiles.values()){
+  for(const entry of S.tiles.values()){
+    const t=entry.partial??entry;
     if(!t.h||Math.abs(t.ix-cx)>8||Math.abs(t.iz-cz)>8)continue;
     for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
-      const other=S.tiles.get(tileKey(t.ix+dx,t.iz+dz));
+      const neighbour=S.tiles.get(tileKey(t.ix+dx,t.iz+dz));
+      const other=neighbour?.partial??neighbour;
       if(other?.h&&other.div>=t.div)continue;
       const x=(t.ix-cx+(dx>0?1:0))*TILE,z=(t.iz-cz+(dz>0?1:0))*TILE;
       const div=other?.h?other.div:grid.div;

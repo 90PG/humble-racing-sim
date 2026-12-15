@@ -1,5 +1,48 @@
 // ---------- 路面块：与整条 buildRoad 同样的截面 / UV / 顶点色，UV 沿全段连续 ----------
 // 开放地图：路宽 / 路面 / 路色逐样点取自己的（每条路不一样宽、不一样的面）；跨路的样点对不铺四边形
+// Narrow forks use the same two triangles for asphalt and terrain clearance.
+// Merged junctions already own their footprint, including both kerbs.
+function cityForkPavement(i,emit){
+  const g=game.track.junctionBySample?.get(i);
+  if(!g||g.length<2)return;
+  const S=game.track.samples;
+  for(const k of g){
+    const s=S[k],road=ROAM_ROADS[s.road];
+    if(k<i||road.datum||s.roundabout||s.deck||road.structure||s.patch||s.boundary)return;
+  }
+  const byRoad=new Map();
+  for(const k of g)if(!byRoad.has(S[k].road))byRoad.set(S[k].road,k);
+  const list=[...byRoad.entries()];
+  const edge=(s,other)=>{
+    const side=Math.sign(s.r.x*(other.p.z-s.p.z)-s.r.z*(other.p.x-s.p.x))||1;
+    const half=(s.w||game.track.width)*.5*side,x=s.p.x+s.r.x*half,z=s.p.z+s.r.z*half;
+    return [x,cityRoadHeight(s,x,z)+(s.road%7)*.001,z];
+  };
+  for(let p=0;p<list.length;p++)for(let q=p+1;q<list.length;q++){
+    const [ra,ia]=list[p],[rb,ib]=list[q],A=ROAM_ROADS[ra],B=ROAM_ROADS[rb];
+    let best=null;
+    for(const dA of [-1,1])for(const dB of [-1,1]){
+      let n=0;
+      for(let k=1;k<=12;k++){
+        const ka=ia+dA*k,kb=ib+dB*k;
+        if(ka<A._start||ka>A._end||kb<B._start||kb>B._end)break;
+        const a=S[ka],b=S[kb];
+        if(a.deck||b.deck||a.patch||b.patch||a.boundary||b.boundary)break;
+        if(Math.hypot(a.p.x-b.p.x,a.p.z-b.p.z)>9||Math.abs(a.p.y-b.p.y)>.8)break;
+        n=k;
+      }
+      if(n>=3&&(!best||n>best.n))best={n,dA,dB};
+    }
+    if(!best)continue;
+    for(let k=0;k<best.n;k++){
+      const a=ia+best.dA*k,b=ib+best.dB*k,c=a+best.dA,d=b+best.dB;
+      let e0=edge(S[a],S[b]),e1=edge(S[b],S[a]),e2=edge(S[c],S[d]),e3=edge(S[d],S[c]);
+      if((e2[0]-e0[0])*(e1[2]-e0[2])-(e2[2]-e0[2])*(e1[0]-e0[0])<0)[e1,e3]=[e3,e1];
+      emit(ia,e0,e1,e2,e3);
+    }
+  }
+}
+
 function* buildRoadChunk(ctx){
   const st=game.stageDef,pos=[],uv=[],colors=[],idx=[],sp=[],suv=[],sidx=[],color=new T.Color();
   const city=game.track.cityMap;
@@ -98,61 +141,17 @@ function* buildRoadChunk(ctx){
       ctx.geos.push(g);ctx.group.add(m);
     }
   }
-  // —— 岔口 gore：分叉链对从同一焊接节点张开后之间的窄楔形（≤9m）补沥青面 ——
-  // 楔形区原来既无 deck、又超出 061 地面整平的 verge 覆盖（中点跌回原始 DEM），草沟+路缘带立面
-  // 就是玩家看到的「路面中间破洞」；本填充只认组内最小编号样点所在的块，每个路口只建一次。
-  // 更宽的楔形是真实中央岛：不铺，留草地（地面已由 cityGroundHeight 的楔形填底钳平）。
   if(city&&game.track.junctionBySample){
-    const S2=game.track.samples,walk=(ia,ra,dA,ib,rb,dB)=>{
-      const A=ROAM_ROADS[ra],B=ROAM_ROADS[rb];let n=0;
-      for(let k=1;k<=12;k++){
-        const ka=ia+dA*k,kb=ib+dB*k;
-        if(ka<A._start||ka>A._end||kb<B._start||kb>B._end)break;
-        const pa=S2[ka].p,pb=S2[kb].p;
-        if(Math.hypot(pa.x-pb.x,pa.z-pb.z)>9)break;      // 楔形开口超过 9m = 真岛
-        if(Math.abs(pa.y-pb.y)>.8)break;                 // 不在同一路面平面（坡地/高架）
-        if(S2[ka].deck||S2[kb].deck)break;               // 桥面下不填
-        n=k;
-      }
-      return n;
+    const emit=(ia,e0,e1,e2,e3)=>{
+      color.set(st.road[game.track.surface(ia,0)]??st.road[st.baseSurf]??st.road.gravel);
+      const base=pos.length/3;
+      pos.push(...e0,...e1,...e2,...e3);
+      uv.push(.5,0,.5,0,.5,0,.5,0);
+      if(nz)mask.push(0,1,0,1,0,1,0,1);
+      colors.push(color.r,color.g,color.b,color.r,color.g,color.b,color.r,color.g,color.b,color.r,color.g,color.b);
+      idx.push(base,base+2,base+1,base+1,base+2,base+3);
     };
-    for(let i=ctx.a;i<=ctx.b;i++){
-      const g=game.track.junctionBySample.get(i);
-      if(!g||g.length<2)continue;
-      let mn=Infinity;for(const k of g)if(k<mn)mn=k;
-      // Surveyed junctions have real grade and contact geometry. The legacy
-      // visual filler can span an entire turn above the drivable triangles.
-      if(i!==mn||g.some(k=>ROAM_ROADS[S2[k].road].datum||S2[k].roundabout))continue;
-      const byRoad=new Map();
-      for(const k of g){const rd=game.track.samples[k].road;if(!byRoad.has(rd))byRoad.set(rd,k)}
-      const list=[...byRoad.entries()];
-      for(let p=0;p<list.length;p++)for(let q=p+1;q<list.length;q++){
-        const [ra,ia]=list[p],[rb,ib]=list[q],A=ROAM_ROADS[ra],B=ROAM_ROADS[rb];
-        let best=null;
-        for(const dA of[-1,1])for(const dB of[-1,1]){
-          const n=walk(ia,ra,dA,ib,rb,dB);
-          if(n>=3&&(!best||n>best.n))best={n,dA,dB};
-        }
-        if(!best)continue;
-        color.set(st.road[game.track.surface(ia,0)]??st.road[st.baseSurf]??st.road.gravel);
-        const edge=(idx2,other)=>{ // 朝对方链一侧的路缘点
-          const s=S2[idx2],side=Math.sign(s.r.x*(other.p.z-s.p.z)-s.r.z*(other.p.x-s.p.x))||1;
-          const half=(s.w||game.track.width)*.5*side,x=s.p.x+s.r.x*half,z=s.p.z+s.r.z*half;
-          return [x,cityRoadHeight(s,x,z)+(s.road%7)*.001,z];
-        };
-        for(let k=0;k<best.n;k++){
-          const a0=ia+best.dA*k,a1=a0+best.dA,b0=ib+best.dB*k,b1=b0+best.dB;
-          let e0=edge(a0,S2[b0]),e1=edge(b0,S2[a0]),e2=edge(a1,S2[b1]),e3=edge(b1,S2[a1]);
-          if((e2[0]-e0[0])*(e1[2]-e0[2])-(e2[2]-e0[2])*(e1[0]-e0[0])<0){const t=e1;e1=e3;e3=t} // 绕向定法线朝上
-          const base=pos.length/3;
-          pos.push(...e0,...e1,...e2,...e3);
-          uv.push(.5,0,.5,0,.5,0,.5,0);
-          if(nz)mask.push(0,1,0,1,0,1,0,1);
-          colors.push(color.r,color.g,color.b,color.r,color.g,color.b,color.r,color.g,color.b,color.r,color.g,color.b);
-          idx.push(base,base+2,base+1,base+1,base+2,base+3);
-        }
-      }
-    }
+    for(let i=ctx.a;i<=ctx.b;i++)cityForkPavement(i,emit);
   }
   // National coordinates lose centimetres in Float32. Translate before
   // conversion so a narrow shoulder or a short junction ear keeps its area.

@@ -288,7 +288,7 @@ function cityJunctionGrades(P,roadOf,roads,junctions,datumOnly=false,dem=null){
   return cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem).next().value;
 }
 function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
-  const grades=new Map(),structureEnds=new Set(),pinned=new Set();
+  const grades=new Map(),structureEnds=new Set(),pinned=new Set(),splits=new Set();
   for(const group of junctions.values()){
     if(due?.())yield;
     if(group.length>1)for(const i of group)pinned.add(i);
@@ -301,14 +301,21 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     if(group.length<2||structureEnds.has(group[0]))continue;
     // The local 8 m surface can change height within a single intersection.
     // Join ordinary at-grade arms on the same plane inside the dense window.
-    let local=false;
+    let local=false,split=false;
     if(datumOnly&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout||roads[roadOf[k]].scenic)){
       const at=4*group[0];
       if(!dem?.keys?.length||(P[at]-dem.x)**2+(P[at+2]-dem.z)**2>2200**2)continue;
+      // Interchange ramps can meet a surface street several nodes before
+      // the actual bridge. Only weld explicit, connected one-way arms.
+      split=group.length>=3&&group.some(k=>roads[roadOf[k]].rank<3)&&
+        group.some(k=>roads[roadOf[k]]._start===k)&&group.some(k=>roads[roadOf[k]]._end===k)&&group.every(k=>{
+          const r=roads[roadOf[k]];
+          return r.oneway&&r.rank>=1&&r.rank<=3&&!r.fixedProfile&&(k===r._start||k===r._end);
+        });
       let arms=0;
       for(const k of group){
         const r=roads[roadOf[k]];
-        if(r.datum||r.rank<3||r.passage){arms=0;break}
+        if(r.datum||(!split&&r.rank<3)||r.passage){arms=0;break}
         arms+=Number(k>r._start)+Number(k<r._end);
       }
       if(arms<3)continue;
@@ -327,10 +334,11 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     while(b<rd._end*4&&P[b+3]-P[i+3]<8)b+=4;
     const dx=P[b]-P[a],dz=P[b+2]-P[a+2],run=Math.hypot(dx,dz);
     if(run<.1)continue;
-    const limit=rd.datum?.06:.25;
+    const limit=(rd.datum||split) ? .06 : .25;
     const slope=clamp((P[b+1]-P[a+1])/run,-limit,limit);
     const radius=Math.max(...group.map(k=>cityOuterHalfWidth(roads[roadOf[k]])))+3;
     const plane={x:P[i],y:P[i+1],z:P[i+2],gx:slope*dx/run,gz:slope*dz/run,local};
+    if(split)splits.add(plane);
     const planeAt=k=>plane.y+plane.gx*(P[k*4]-plane.x)+plane.gz*(P[k*4+2]-plane.z);
     // A sloping driveway may already be a metre above the arterial at
     // its second station. Its centreline cannot control the opposite lane.
@@ -395,6 +403,30 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
       if(structureEnds.has(k)||distance>=(grades.get(k)?.distance??Infinity))return;
       grades.set(k,{plane,distance,weight:1-smooth(Math.max(distance-radius,0)/blend)});
     }
+  }
+  // Don't transfer an approach's elevation change to the last few
+  // metres before a fixed bridge end or an adjacent junction.
+  if(splits.size){
+    const projected=k=>{
+      const i=k*4,y=P[i+1],g=grades.get(k);
+      if(!g||roads[roadOf[k]].datum)return y;
+      const p=g.plane;
+      return lerp(y,p.y+p.gx*(P[i]-p.x)+p.gz*(P[i+2]-p.z),g.weight);
+    };
+    const unsafe=new Set();
+    for(const [k,{plane}] of grades){
+      if(!splits.has(plane))continue;
+      const r=roads[roadOf[k]],i=k*4,y=projected(k);
+      for(const j of [k-1,k+1]){
+        if(j<r._start||j>r._end)continue;
+        const a=j*4,span=Math.hypot(P[a]-P[i],P[a+2]-P[i+2]);
+        const cap=Math.max(.17*span,Math.abs(P[i+1]-P[a+1]))+.0001;
+        if(Math.abs(y-projected(j))>cap)unsafe.add(plane);
+        const other=grades.get(j)?.plane;
+        if(other!==plane&&splits.has(other)&&Math.abs(y-P[a+1])>cap)unsafe.add(plane);
+      }
+    }
+    if(unsafe.size)for(const [k,g] of grades)if(unsafe.has(g.plane))grades.delete(k);
   }
   for(const [k,{plane,weight}] of grades){
     if(due?.())yield;
