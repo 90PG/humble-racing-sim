@@ -1,4 +1,6 @@
 export * from '../infrastructure/live-environment.mjs';
+export {createSkyClock} from './weather/sky-clock.mjs';
+export {updateConditions} from './weather/conditions.mjs';
 import {createSimulation, defaultSetup, defaultUpgrades, SURFACE_DEFAULTS} from '../simulation/index.mjs';
 export {resolveSettings, settingsForSave, CAR_ORDER, CAR_RENAME, ASSIST_KEYS, CAR_COLOR_PARTS, CAR_COLOR_RE} from './settings.mjs';
 export {t, tOr, trName, nameAliases, foldSearchChars, setLang, getLang, resolveLang, fmtDist} from '../infrastructure/i18n/index.mjs';

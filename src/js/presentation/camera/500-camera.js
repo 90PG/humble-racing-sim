@@ -202,7 +202,8 @@ function updateCamera(dt,focusCar=game.car){
     }
   }
   if(typeof cityLight!=='undefined'&&cityLight.beams&&skyMesh){
-    game.sun.position.copy(focusCar.position).addScaledVector(skyMesh.material.uniforms.sunDir.value,175);
+    skyMesh.position.copy(game.camera.position);
+    game.sun.position.copy(focusCar.position).addScaledVector(cityLight.keyDir,175);
     updateHeadlights(focusCar);
   }else game.sun.position.set(focusCar.position.x-90,focusCar.position.y+130,focusCar.position.z-65);
   game.sun.target.position.copy(focusCar.position);

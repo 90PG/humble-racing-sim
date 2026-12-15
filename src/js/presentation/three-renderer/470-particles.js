@@ -150,7 +150,7 @@ function makeParticles(){
     // 降水发射器：在相机周围的高空生成，落地即消。雪慢速横摆，雨 21–25 m/s 下坠
     rain(dt,intensity){
       if(intensity<=.03){this._rcarry=0;return}
-      const snow=weather&&weather.snow,rate=(settings.quality==='low'?200:600)*intensity;
+      const rate=(settings.quality==='low'?200:600)*intensity;
       this._rcarry=(this._rcarry||0)+rate*dt;
       const count=Math.floor(this._rcarry);
       this._rcarry-=count;
@@ -166,6 +166,7 @@ function makeParticles(){
         d.y=cy-3+Math.random()*16;
         d.age=0;d.dead=false;
         d.floor=base-8;
+        const snow=Math.random()<(weather?.snowFraction??0);
         if(snow){
           d.snow=true;d.life=5;
           d.vx=(Math.random()-.5)*1.6;d.vy=-1.8-Math.random()*1.2;d.vz=(Math.random()-.5)*1.6;

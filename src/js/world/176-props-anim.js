@@ -1,9 +1,6 @@
 
 // ---------- 每帧环境动画 ----------
 function updateProps(dt,now){const A=propsAnim;if(!A)return;const t=now*.001,cx=game.car.position.x,cz=game.car.position.z;
-  // 天穹以相机为心（流式路径原先在 updateStreamProps 里做，两种玩法统一挪到这里）：
-  // 真实赛道一圈离原点上千米，钉死在原点的穹（r=520）会被相机甩在身后——从外侧看 BackSide 全被剔除，天空黑成背景色
-  if(skyMesh)skyMesh.position.copy(game.camera.position);
   if(A.roamWet&&weather)for(const m of A.roamWet)m.opacity=clamp(weather.wet-.12,0,.8)*.42; // 街口暖灯的湿路反射条：干燥全透明（165）
   if(stream){updateStreamProps(dt,t,cx,cz);return}
   if(A.spectators)bobPeople(A.spectators.P,A.spectators.items,p=>{const d2=(p.x-cx)**2+(p.z-cz)**2;return d2<6400?Math.abs(Math.sin(t*7.5+p.ph))*.16*(1-d2/6400):0});

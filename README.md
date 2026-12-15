@@ -23,6 +23,12 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 用 `node build.js --check` 验证本地预览。ZCode 默认使用已提交的 HEAD。用 `npm run build:zcode -- --ref origin/main` 可指定本地已有的 Git 版本。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览部署包](http://127.0.0.1:8148/)。详见[构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)和[体积与断网实测](tools/nz-map-roadmap.md#15-本地版与-zcode-实测)。
 
+### 实况时段与天气
+
+在「设置 → 驾驶环境」里，可以分别把「时段」和「天气」设为「实况」。[试驾惠灵顿实况](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&light=live&weather=live)。时段按车辆所在位置、设备时钟和地图当地时区计算日出日落、太阳和月亮的方位与月相。天体计算可离线运行，日出日落按无遮挡的地平线估算，山脊和建筑可能挡住日月。
+
+天气取自 [Open-Meteo](https://open-meteo.com/)，使用游戏内坐标。附近数据每 10 分钟刷新，离采样点超过约 3 公里时重新取样。短时断网会沿用 15 公里内最近获取的有效数据，最多保留 20 分钟，之后平滑切回赛段模拟。面板显示数据来源，风、雾、云量、降水和路面状况逐步变化。没有地理坐标的虚构赛段采用惠灵顿天空和赛段模拟天气。
+
 ### 车辆与轮组
 
 主页「车辆」和「车库」共用筛选条件。可用中英文名称、原型品牌和代号搜索，例如 `宝马 335i`、`Civic`、`EK9`。快捷分类包括公路性能、轻量运动、拉力越野、日常家用、商用、混动与纯电。展开「筛选」可组合品牌、车身、驱动、动力类型、气缸数、马力、车重和性能改装。选项旁的数字表示保持其余条件时能找到的车辆数。

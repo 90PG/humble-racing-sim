@@ -176,12 +176,14 @@ def check_weather(page):
         const previous=settings.daylight;
         const sample=(rain,wet,mode='day',snow=false)=>{
             settings.daylight=mode;
-            const w={...weather,rain,wet,snow};
+            const w={...weather,rain,wet,snow,baseSnow:snow,snowFraction:Number(snow),
+                observation:null,skyClock:RallyRuntime.createSkyClock(Date.parse('2026-06-14T00:00Z'))};
+            RallyRuntime.updateConditions(w,90,'auto');
             updateAtmosphere(w,0);
             const sky=skyMesh.material.uniforms,fog=game.scene.fog;
             return {cover:sky.cloudiness.value,low:sky.lowColor.value.toArray(),
                     high:sky.highColor.value.toArray(),sun:game.sun.intensity,
-                    fog:fog.color.toArray(),density:fog.density,beam:cityLight.beam.intensity,
+                    fog:fog.color.toArray(),density:fog.density,beam:cityLight.lamps,
                     clouds:stream.clouds.some(layer=>layer.im.visible)};
         };
         try {
@@ -192,7 +194,8 @@ def check_weather(page):
     dry,light,heavy,wet,dusk,night,snow=states
     assert dry["cover"]==wet["cover"]==0 and 0<light["cover"]<heavy["cover"]==1,states
     assert dry["sun"]>light["sun"]>heavy["sun"] and dry["density"]<light["density"]<heavy["density"]
-    assert heavy["fog"]==heavy["low"] and not heavy["clouds"] and wet["clouds"]
+    assert all(abs(a-b)<1e-12 for a,b in zip(heavy["fog"],heavy["low"]))
+    assert not heavy["clouds"] and wet["clouds"]
     assert wet["low"]==dry["low"] and heavy["high"][2]<dry["high"][2]*.4
     assert night["low"][1]<dusk["low"][1]<heavy["low"][1] and night["beam"]>0
     assert snow["density"]>heavy["density"] and snow["low"][1]>heavy["low"][1]

@@ -25,7 +25,7 @@ function recoverVehicleNaN(car){
 function updateCar(dt){
   if(dt<=0)return;
   const motion=preparePlayerMotion(dt);
-  if(weather?.observation&&game.track.nation==='nz'&&!net.on){
+  if((weather?.windX||weather?.windZ)&&game.track.nation==='nz'&&!net.on){
     const c=game.car,rx=Math.cos(c.yaw),rz=-Math.sin(c.yaw);
     const cross=weather.windX*rx+weather.windZ*rz;
     const dv=1.2*cross*Math.min(70,Math.abs(c.speed))*dt/c.spec.mass;

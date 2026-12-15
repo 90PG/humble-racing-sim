@@ -26,6 +26,25 @@ function showerEnv(e,peak,dur){
 }
 // 气候"雨时预算"：auto 模式下雨占全程时间的期望比例 ≈ cl.rain×.35
 function rainBudget(cl){return (cl.rain||.2)*.35}
+// Standalone circuits use the venue's position, not the car's local x/z
+// (the circuit mesh has been translated to its own origin).
+function circuitWeatherSite(id){
+  for(const key of ['nz','japan']){
+    const circuit=NATION_TRACKS[key]?.find(c=>c.id===id);
+    if(!circuit||!SAT_GEO[key])continue;
+    const [lon,lat]=coordXZToLatLon(SAT_GEO[key],...circuit.start);
+    return {lon,lat,timeZone:key==='japan'?'Asia/Tokyo':'Pacific/Auckland'};
+  }
+  const site={
+    'laguna-seca':[36.584,-121.754,'America/Los_Angeles'],
+    bathurst:[-33.448,149.556,'Australia/Sydney'],
+    spa:[50.437,5.971,'Europe/Brussels'],
+    interlagos:[-23.703,-46.699,'America/Sao_Paulo'],
+    nordschleife:[50.352,6.951,'Europe/Berlin'],
+    goldenport:[40.015,116.561,'Asia/Shanghai']
+  }[id];
+  if(site)return {lat:site[0],lon:site[1],timeZone:site[2]};
+}
 function weatherInit(){
   const cl=game.stageDef.weather||{rain:.2,temp:16,fog:.4};
   let s=(stageSeed^game.stageIndex*2654435761^0x9e3779b9)>>>0;
@@ -40,7 +59,13 @@ function weatherInit(){
     }else timer=(45+65*.5)*(1-f)/f*(0.7+.6*rng()); // 干燥期：平衡时长 ± 抖动（红岩 ~50 分钟≈永不雨，竹林 ~4 分钟）
   }else if(mode==='rain'){startRain=.55;startWet=.6}
   else if(mode==='wet'){startWet=.55}
-  weather={rng,snow:!!cl.snow,
+  if(mode==='live'){startRain=0;startWet=0}
+  const map=game.track.cityId||game.track.nation;
+  const geo=SAT_GEO[map]||(game.stageDef.real?circuitWeatherSite(game.stageDef.id):null);
+  const zone=geo?.timeZone??(map==='japan'?'Asia/Tokyo':map==='beijing'?'Asia/Shanghai':'Pacific/Auckland');
+  weather={rng,snow:!!cl.snow,snowFraction:Number(!!cl.snow),cover:0,
+    windX:0,windZ:0,liveWeight:0,visibility:100000,observation:null,forecast:'fallback',
+    skyClock:RallyRuntime.createSkyClock(Date.now(),zone),geo,
     rain:startRain,rainT:startRain,timer,phase,ep,dur,peak,
     wet:startWet,fastT:0, // fastT>0=刚切换固定模式，收敛加速中
     temp:cl.temp+(rng()-.5)*3,fogK:cl.fog||.4,
@@ -50,16 +75,21 @@ function weatherInit(){
     // copy/lerp 才不会把 undefined 读进 uniform（Color.copy 读 .r/.g/.b 会得到 NaN——天空与环境反射全黑）
     skyLow:new T.Vector3(...game.stageDef.sky.low),skyHigh:new T.Vector3(...game.stageDef.sky.high),
     grayLow:new T.Vector3(.31,.345,.37),grayHigh:new T.Vector3(.112,.135,.16),
-    diffuse:new T.Color(0xd0d8dd),overcast:0,shade:1,
+    diffuse:new T.Color(0xd0d8dd),overcast:mode==='cloudy'?1:1-(1-clamp(startRain*2,0,1))**2,shade:1,
     clearLow:new T.Vector3(.5,.73,.98),clearHigh:new T.Vector3(.024,.18,.49),
     rose:new T.Vector3(1.05,.53,.48),apricot:new T.Vector3(1.4,.52,.17),
     nightLow:new T.Vector3(.034,.059,.12),nightHigh:new T.Vector3(.002,.006,.024),
     twilight:new T.Vector3(.09,.12,.29),gold:new T.Color(0xffae68),peach:new T.Color(0xffc5ad),
     moon:new T.Color(0x92b8ff),darkFog:new T.Color(0x203454),haze:new T.Color(0x93bcdc),
-    envCover:0,envT:0,swayPhase:rng()*6.28,rubberT:0};
+    envCover:0,envNight:0,envT:0,swayPhase:rng()*6.28,rubberT:0};
   rubberGuides=[];
   weather.baseTemp=weather.temp;
   weather.baseSnow=weather.snow;
+  // loadStage resets the car after building the sky. Start at the new
+  // track's spawn, never at the last track's car or the projection origin.
+  const start=game.track.samples[game.track.startIndex??9]?.p;
+  updateObserver(weather,start);
+  RallyRuntime.updateConditions(weather,0,mode);
   applySurfaceWetness();
 }
 // 用户切换天气模式（550「画面」面板）：立即生效于当前赛段。固定模式把雨势目标钉住并开 10s 快速过渡；
@@ -68,8 +98,8 @@ function setWeatherMode(mode){
   if(!WEATHER_MODES.includes(mode))return;
   settings.weather=mode;saveSettings();
   if(weather){
-    weather.fastT=mode==='auto'?0:10;
-    if(mode!=='auto')weather.rainT=mode==='rain'?.5:0;
+    weather.fastT=mode==='live'||mode==='auto'?0:10;
+    if(mode!=='auto')weather.rainT=mode==='live'?weather.rain:mode==='rain'?.5:0;
   }
   if(typeof syncSettings==='function')syncSettings();
   if(game.race&&weather){game.race.message(t('weatherMode.toast',{mode:t('weatherMode.'+mode)}),1.6);game.audio.beep(560,.1)}
@@ -116,25 +146,40 @@ function rubberDeposit(dt){
 }
 // —— 状态机与环境 ——
 const reality={feeds:null,next:0,track:null,rows:[]};
+function updateObserver(w,p){
+  const geo=w.geo;
+  if(!geo||geo.timeZone||!p){
+    w.lat=geo?.lat??SAT_GEO.wellington.lat;
+    w.lon=geo?.lon??SAT_GEO.wellington.lon;
+    w.north=0;
+    return;
+  }
+  if(geo.zone&&!w.origin)w.origin=satUtmFwd(geo.zone,geo.lon,geo.lat);
+  [w.lon,w.lat]=coordXZToLatLon(geo,p.x,p.z,...(w.origin||[]));
+  // Grid north differs from true north away from the map centre.
+  const a=coordLatLonToWorld(geo,w.lon,w.lat),b=coordLatLonToWorld(geo,w.lon,w.lat+.001);
+  w.north=Math.atan2(b.x-a.x,a.z-b.z);
+}
 function updateReality(w){
   const track=game.track,now=Date.now();
-  const selection=[weatherMode(),lightMode(),settings.traffic].join('/');
-  if(track===reality.track&&selection===reality.selection&&now<reality.next)return;
+  const mode=weatherMode(),selection=mode+'/'+settings.traffic;
+  if(w===reality.weather&&selection===reality.selection&&now<reality.next&&now>=reality.next-1000)return;
   const changed=track!==reality.track;
-  reality.track=track;reality.selection=selection;reality.next=now+1000;
-  w.observation=null;cityLight.sunNow=null;
+  reality.track=track;reality.selection=selection;reality.next=now+1000;reality.weather=w;
   if(!track)return;
   if(settings.traffic!=='live'||!trafficAvailable()){track.reports=null;reality.rows=[]}
-  if(track.nation!=='nz'||!selection.includes('live')||!game.car)return;
-  const geo=SAT_GEO.nz,p=game.car.position;
-  const [lon,lat]=coordXZToLatLon(geo,p.x,p.z);
-  if(lightMode()==='live')cityLight.sunNow=RallyRuntime.solarPosition(now,lat,lon);
-  const feeds=reality.feeds??=RallyRuntime.createFeeds();
-  if(weatherMode()==='live'){
-    const url=RallyRuntime.dataSources(+lon.toFixed(2),+lat.toFixed(2)).weather;
-    w.observation=feeds.get('weather',url).value;
+  if(game.car)updateObserver(w,game.car.position);
+  if(mode!=='live'||!w.geo){
+    w.observation=null;w.forecast='fallback';
+  }else{
+    w.sampleWeather??=RallyRuntime.createWeatherSampler(reality.feeds??=RallyRuntime.createFeeds());
+    const {observation,status}=w.sampleWeather(w.lon,w.lat,now);
+    w.observation=observation;w.forecast=status;
   }
+  if(track.nation!=='nz'||!game.car)return;
+  const {lon,lat,geo}=w;
   if(settings.traffic==='live'&&trafficAvailable()){
+    const feeds=reality.feeds??=RallyRuntime.createFeeds();
     const sources=RallyRuntime.dataSources(+lon.toFixed(1),+lat.toFixed(1));
     const rows=['counts','incidents','corridors'].map(k=>feeds.get(k,sources[k]).value);
     if(changed||rows.some((r,i)=>r!==reality.rows[i])){
@@ -155,13 +200,8 @@ function updateWeather(dt){
   if(dryLock)return; // 烘焙期冻结状态机（loadStage 串行调用本来也不会并发）
   updateReality(w);
   const mode=weatherMode(),obs=w.observation;
-  w.windX=obs?.windX||0;w.windZ=obs?.windZ||0;
-  w.temp=obs?.temp??w.baseTemp;
-  w.snow=obs?.snow??w.baseSnow;
-  cityLight.wind.value.set(w.windX,w.windZ);
-  w.cover=clamp((w.cover||0)+dt*(obs?.snow?obs.rain*.04:-.012),0,1);
-  cityLight.snow.value=w.cover;
   if(obs)w.rainT=obs.rain;
+  else if(mode==='live'&&w.forecast==='pending')w.rainT=w.rain;
   else if(mode==='auto'||mode==='live'){
     w.timer-=dt;
     // 回合制控制：干燥期与阵雨各自成回合，只有回合边界才做决定，雨形由包络给出（见 showerEnv）
@@ -181,10 +221,13 @@ function updateWeather(dt){
     }else w.rainT=0;
   }else w.rainT=mode==='rain'?.5:0; // 固定模式：目标钉死，不抽签
   // 固定模式刚切换（fastT）时收敛加速：雨势 .1/s（~5s 到位）、积水蒸发 ×8（十几秒见干，不等自然晾干的 3 分钟）
-  const rate=w.fastT>0?.1:.02;
+  const rate=w.fastT>0?.1:mode==='live'?.045:.02;
   if(w.fastT>0)w.fastT-=dt;
   const dr=w.rainT-w.rain;
   w.rain+=clamp(dr,-rate*dt,rate*dt); // 雨势斜坡：雨不会瞬起瞬停
+  RallyRuntime.updateConditions(w,dt,mode);
+  cityLight.wind.value.set(w.windX,w.windZ);
+  cityLight.snow.value=w.cover;
   const raining=w.rain>.05,dry=.007+(w.temp>12?.003:0);
   w.wet=clamp(w.wet+(raining?w.rain*.045:-dry*(w.fastT>0?8:1))*dt,0,1); // 柏油 ~3 分钟吸湿、~3 分钟见干
   if(mode==='wet')w.wet=Math.max(w.wet,.5); // 湿地模式：练习场恒湿，不晾干
@@ -195,13 +238,16 @@ function updateWeather(dt){
   if(panel&&!panel.classList.contains('hidden')){
     const mins=Math.floor(worldHour()*60);
     const clock=[Math.floor(mins/60),mins%60].map(v=>String(v).padStart(2,'0')).join(':');
-    const sky=w.rain>.05?'rain':w.overcast>.65?'cloudy':w.wet>.25?'wet':'dry';
+    const sky=w.snow&&w.rain>.05?'hud.wx.snow':'view.wx.'+(w.rain>.05?'rain':w.overcast>.65?'cloudy':w.wet>.25?'wet':'dry');
     const count=game.traffic?.population.length||0;
-    const parts=[clock,t('view.wx.'+sky)];
+    const parts=[clock,t(sky)];
     if(trafficAvailable())parts.push(t('view.fleet',{n:count}));
-    const fmt=h=>[Math.floor(h),Math.floor(h*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
+    const fmt=h=>[Math.floor(Math.round(h*60)/60)%24,Math.round(h*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
     if(cityLight.sunNow)parts.push(t('view.sun',{rise:fmt(cityLight.sunNow.rise),set:fmt(cityLight.sunNow.set)}));
-    if(mode==='live')parts.push(obs?'Open-Meteo '+obs.temp.toFixed(1)+' °C · '+Math.round(Math.hypot(w.windX,w.windZ))+' m/s':t('view.wxFallback'));
+    if(mode==='live'){
+      if(obs)parts.push((w.forecast==='cached'?t('view.wxCached'):'Open-Meteo')+' '+obs.temp.toFixed(1)+' °C · '+Math.round(Math.hypot(obs.windX,obs.windZ))+' m/s');
+      else parts.push(t(w.forecast==='pending'?'view.wxPending':'view.wxFallback'));
+    }
     if(settings.traffic==='live'&&trafficAvailable()){
       const r=game.track.reports;
       parts.push(reality.rows.some(Boolean)?'NZTA '+t('view.stations',{n:r.volumes.size,e:r.events}):t('view.trafficFallback'));
@@ -218,21 +264,18 @@ function updateWeather(dt){
 // 固定雨天稳态强度为 .5，大雨从 .4 开始。积水退得慢，不能让晴空一直跟着路面变暗。
 function updateAtmosphere(w,dt){
   const rain=clamp(w.rain,0,1);
-  const cloudy=weatherMode()==='cloudy';
-  w.overcast=w.observation?.cloud??(cloudy?1:1-(1-clamp(rain*2,0,1))**2);
-  w.shade=cloudy?.84:1-(w.snow?.18:.52)*rain;
-  const sway=(Math.sin(w.swayPhase)*.5+.5)*w.fogK*.8+w.fogK*rain*.4;
+  const sway=((Math.sin(w.swayPhase)*.5+.5)*w.fogK*.8+w.fogK*rain*.4)*(1-w.liveWeight);
   // 全国地图的远山要隐入雨幕，短视距赛段按各自的雾浓度增加。
   const range=stream?.range;
   const clearFog=range?lerp(Math.min(w.baseFog,1.9/range),w.baseFog,cityLight.night.value):w.baseFog;
   const mist=clearFog*(1+w.wet*.25+sway);
-  game.scene.fog.density=mist+Math.max(w.baseFog*.9,w.snow?.0038:.0025)*rain;
-  if(w.observation)game.scene.fog.density=Math.max(game.scene.fog.density,1.98/w.observation.visibility);
+  const precipitationFog=Math.max(w.baseFog*.9,lerp(.0025,.0038,w.snowFraction))*rain;
+  game.scene.fog.density=Math.max(mist+precipitationFog*(1-w.liveWeight),1.98/w.visibility);
   game.scene.fog.color.copy(w.fogC);
   if(skyMesh)lightRig(dt,w);
   // 近景的独立积云逐渐并入阴云。
   for(const {im} of (stream||propsAnim)?.clouds||[]){
-    im.material.opacity=1-smooth(w.overcast);
+    im.material.opacity=(1-smooth(w.overcast))*lerp(1,smooth(w.overcast/.3),w.liveWeight);
     im.visible=im.material.opacity>.001;
   }
 }
@@ -244,11 +287,11 @@ function applyWeatherVisual(dt){
   if(roadMatRef){roadMatRef.roughness=lerp(.94,.38,wet);roadMatRef.color.setScalar(lerp(1,.58,wet))}
 
   // 降水粒子（雪段为雪，其余为雨）
-  if(game.particles&&game.particles.rain)game.particles.rain(dt,w.snow?w.rain*.8:w.rain);
+  if(game.particles&&game.particles.rain)game.particles.rain(dt,w.rain*(1-.2*w.snowFraction));
   // env 反射低频重烘（天空色变了，镜面反射跟着变）
   w.envT-=dt;
-  if(w.envT<=0||Math.abs(w.envCover-w.overcast)>.32){
-    w.envT=6;w.envCover=w.overcast;envFromSky();
+  if(w.envT<=0||Math.abs(w.envCover-w.overcast)>.18||Math.abs(w.envNight-cityLight.night.value)>.18){
+    w.envT=6;w.envCover=w.overcast;w.envNight=cityLight.night.value;envFromSky();
   }
 }
 // —— 橡胶线条带：与行车线同几何的暗色条带，顶点 alpha=橡胶量（onBeforeCompile 注入，粒子系统同款写法）——

@@ -47,7 +47,8 @@ function cloudCount(){
 function moveClouds(layer,dt,cx,cz){
   for(let i=0;i<layer.arr.length;i++){
     const p=layer.arr[i];
-    p.x+=dt*layer.vx;
+    p.x+=dt*(layer.vx+(weather?.windX||0)*.48);
+    p.z+=dt*(weather?.windZ||0)*.48;
     if(p.x-cx>340||p.x-cx<-340)p.x-=Math.round((p.x-cx)/680)*680;
     if(p.z-cz>340||p.z-cz<-340)p.z-=Math.round((p.z-cz)/680)*680;
     const base=game.track.cityMap?cityApi.terrain(p.x,p.z)+110:0;

@@ -145,6 +145,8 @@ export default {
   'view.live':'Live',
   'view.sun':'Sunrise {rise} · Sunset {set}',
   'view.wxFallback':'Simulated weather',
+  'view.wxPending':'Fetching weather',
+  'view.wxCached':'Open-Meteo (nearby, cached)',
   'view.trafficFallback':'Simulated traffic',
   'view.stations':'{n} roads · {e} events',
   'weatherMode.live':'Live (Open-Meteo)',

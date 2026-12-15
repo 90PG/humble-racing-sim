@@ -146,6 +146,8 @@ export default {
   'view.live':'实况',
   'view.sun':'日出 {rise} · 日落 {set}',
   'view.wxFallback':'天气采用模拟',
+  'view.wxPending':'正在获取实况',
+  'view.wxCached':'Open-Meteo（附近缓存）',
   'view.trafficFallback':'交通采用模拟',
   'view.stations':'{n} 条道路 · {e} 起事件',
   'weatherMode.live':'实况（Open-Meteo）',

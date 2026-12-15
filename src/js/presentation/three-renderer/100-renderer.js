@@ -1,21 +1,12 @@
 'use strict';
 // 抗锯齿说明：场景绘制进 post 的 sceneTarget（high 档自带 2×MSAA），最终只是向默认帧缓冲贴一张全屏 quad——
 // 上下文 antialias 只让这张 quad 白白多付 4× 采样写入与 resolve，对画面边缘毫无贡献，故关闭并省下 4× 后备缓冲显存。
-const cityLight={night:{value:0},clock:{value:0},wet:{value:0},phase:0,lamps:0};
+const cityLight={night:{value:0},clock:{value:0},wet:{value:0},keyDir:new T.Vector3(),lamps:0};
 cityLight.snow={value:0};
 cityLight.wind={value:new T.Vector2()};
 const lightModes=['live','auto','dawn','day','dusk','night','cycle'];
-function localHour(){
-  const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Pacific/Auckland',hour:'2-digit',minute:'2-digit'}).format().split(':');
-  return Number(h)+Number(m)/60;
-}
-const startHour=localHour();
 function worldHour(){
-  const mode=lightMode();
-  if(mode==='live')return cityLight.sunNow?.hour??localHour();
-  if(mode==='auto')return (startHour+cityLight.clock.value/150)%24;
-  if(mode==='cycle')return (12+cityLight.phase*12/Math.PI)%24;
-  return {dawn:6.65,day:12,dusk:17.58,night:0}[mode];
+  return cityLight.hour??RallyRuntime.localHour(Date.now());
 }
 function lightMode(){
   const mode=params.get('light');
@@ -24,7 +15,6 @@ function lightMode(){
 function changeLight(mode){
   if(!lightModes.includes(mode))return;
   params.delete('light');settings.daylight=mode;
-  if(weather)weather.envT=0;
   saveSettings();syncSettings();
 }
 // 低束配光：压低近处亮度，保留远处中心亮区，水平线上方柔和截止。
@@ -88,26 +78,35 @@ function lightRig(dt,w){
   const {overcast,shade}=w;
   const mode=lightMode(),L=cityLight;
   L.clock.value+=dt;
-  if(mode==='cycle')L.phase=(L.phase+dt*Math.PI/600)%(2*Math.PI);
-  const sun=mode==='live'?L.sunNow:null;
-  const angle=(worldHour()-12)*Math.PI/12;
-  const altitude=sun?.altitude??Math.cos(angle),night=1-smooth((altitude+.23)/.32);
-  const amber=(1-night)*(1-smooth((altitude-.06)/.54)),dawn=sun?.dawn??(angle<0||angle>Math.PI);
+  const sky=w.skyClock(dt,Date.now(),mode,w.lat,w.lon);
+  L.hour=sky.hour;
+  L.sunNow=mode==='live'?sky:null;
+  const {sun,moon}=sky,altitude=sun.altitude;
+  const night=1-smooth((altitude+.22)/.30);
+  const amber=(1-night)*(1-smooth((altitude-.04)/.43)),dawn=sun.x>0;
   L.night.value=night;L.wet.value=w.wet;
-  const u=skyMesh.material.uniforms,dir=u.sunDir.value;
-  dir.set(...game.stageDef.sun.pos).normalize();
-  const az=sun?.az??Math.atan2(dir.z,dir.x)+Math.sin(angle)*1.38;
-  dir.set(Math.cos(az),Math.max(.22,Math.abs(altitude)*.97),Math.sin(az)).normalize();
-  if(sun&&altitude>0)dir.set(Math.cos(az)*Math.sqrt(1-altitude**2),altitude,Math.sin(az)*Math.sqrt(1-altitude**2));
+  const u=skyMesh.material.uniforms;
+  const north=w.gridNorth=w.gridNorth==null?w.north:lerp(w.gridNorth,w.north,1-Math.exp(-dt));
+  const c=Math.cos(north),s=Math.sin(north);
+  u.sunDir.value.set(c*sun.x-s*sun.z,sun.y,c*sun.z+s*sun.x);
+  u.moonDir.value.set(c*moon.x-s*moon.z,moon.y,c*moon.z+s*moon.x);
+  u.sunRadius.value=sun.radius;u.moonRadius.value=moon.radius;
+  // One shadow map. Switch only when the direct beam has faded to zero.
+  const daylight=smooth(sun.y/.22),moonlight=smooth(-sun.y/.15)*smooth(moon.y/.28)*moon.illuminated;
+  L.keyDir.copy(sun.y>0?u.sunDir.value:u.moonDir.value);
   u.cloudiness.value=overcast;
+  u.cloudAmount.value=lerp(1,smooth(overcast/.3),w.liveWeight);
+  u.cloudOffset.value.x-=dt*(.009+w.windX*.0018);
+  u.cloudOffset.value.y-=dt*w.windZ*.0018;
   u.lowColor.value.copy(w.skyLow).lerp(w.clearLow,.78).lerp(dawn?w.rose:w.apricot,amber).lerp(w.nightLow,night);
   u.highColor.value.copy(w.skyHigh).lerp(w.clearHigh,.92).lerp(w.twilight,amber).lerp(w.nightHigh,night);
   const dim=shade*(1-.38*amber*overcast);
   u.lowColor.value.lerp(w.grayLow,overcast*(1-night)).multiplyScalar(dim);
   u.highColor.value.lerp(w.grayHigh,overcast*(1-night)).multiplyScalar(dim);
-  game.sun.color.set(game.stageDef.sun.color).lerp(dawn?w.peach:w.gold,amber).lerp(w.diffuse,overcast).lerp(w.moon,night);
-  game.sun.intensity=w.baseSun*(1-overcast*.89)*shade*(1-.34*amber-.80*night);
-  L.hemi.intensity=(1.24-.26*amber-.68*night)*(1+.12*overcast);
+  if(sun.y>0)game.sun.color.set(game.stageDef.sun.color).lerp(dawn?w.peach:w.gold,amber).lerp(w.diffuse,overcast);
+  else game.sun.color.copy(w.moon);
+  game.sun.intensity=w.baseSun*(1-overcast*.92)*shade*(daylight*(1-.34*amber)+.075*moonlight);
+  L.hemi.intensity=(1.24-.26*amber-.76*night+.10*moonlight)*(1+.12*overcast);
   L.hemi.color.set(0xc5dfff).lerp(w.diffuse,overcast).lerp(w.moon,night);
   const horizon=u.lowColor.value;
   game.scene.fog.color.lerp(w.haze,.48).lerp(dawn?w.peach:w.gold,.58*amber).lerp(w.darkFog,night)
@@ -219,7 +218,9 @@ function addSky(){
   const mat=new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,fog:false,
     uniforms:{
-      night:cityLight.night,clock:cityLight.clock,cloudiness:{value:0},sunDir:{value:new T.Vector3(...sky.sun).normalize()},
+      night:cityLight.night,cloudiness:{value:0},cloudAmount:{value:1},cloudOffset:{value:new T.Vector2()},
+      sunDir:{value:new T.Vector3(...sky.sun).normalize()},moonDir:{value:new T.Vector3(0,-1,0)},
+      sunRadius:{value:.00465},moonRadius:{value:.0045},
       lowColor:{value:new T.Vector3(...sky.low)},
       highColor:{value:new T.Vector3(...sky.high)}
     },
@@ -232,8 +233,9 @@ function addSky(){
     `,
     fragmentShader:`
       varying vec3 vDirection;
-      uniform vec3 sunDir,lowColor,highColor;
-      uniform float clock,night,cloudiness;
+      uniform vec3 sunDir,moonDir,lowColor,highColor;
+      uniform vec2 cloudOffset;
+      uniform float sunRadius,moonRadius,night,cloudiness,cloudAmount;
       float hash21(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
       float noise2(vec2 p){
         vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -244,17 +246,30 @@ function addSky(){
         vec3 d=normalize(vDirection);
         float h=max(d.y,0.),l=max(dot(d,sunDir),0.);
         vec3 c=mix(lowColor,highColor,1.-exp(-4.8*h));
-        vec3 glow=mix(vec3(1.,.57,.24),vec3(.45,.63,1.),night);
-        float direct=1.-smoothstep(.04,.77,cloudiness);
-        c+=glow*(.42*pow(l,9.)+.78*pow(l,90.))*(1.-.91*night)*direct;
-        c+=glow*4.*smoothstep(.99963,.99978,l)*(1.-.72*night)*direct;
-        vec2 q=d.xz/(h+.09)*1.65+vec2(clock*.009,0.);
+        // Chord distance stays precise at the roughly half-degree discs.
+        // Use the projected Sun on the visible lunar sphere for the phase.
+        float ds=length(d-sunDir),dm=length(d-moonDir);
+        float aa=max(.00001,.5*length(fwidth(d)));
+        float horizon=smoothstep(-aa,aa,d.y);
+        float direct=1.-smoothstep(.1,.93,cloudiness);
+        vec3 glow=mix(vec3(1.,.42,.13),vec3(1.,.91,.74),smoothstep(0.,.35,sunDir.y));
+        float sunGlow=(.25*pow(l,9.)+.72*pow(l,90.)+1.35*pow(l,1800.))*smoothstep(-.12,.12,sunDir.y);
+        float disc=1.-smoothstep(sunRadius-aa,sunRadius+aa,ds);
+        c+=glow*direct*(sunGlow+disc*horizon*12.);
+        float lunarDisc=1.-smoothstep(moonRadius-aa,moonRadius+aa,dm);
+        vec3 p=(d-moonDir)/moonRadius;
+        vec3 normal=p-moonDir*sqrt(max(0.,1.-dot(p,p)));
+        float lit=smoothstep(-.08,.08,dot(normal,sunDir));
+        float phase=.5*(1.-dot(moonDir,sunDir));
+        float halo=.085*night*phase*exp(-dm*19.)*smoothstep(-.01,.08,moonDir.y);
+        c+=vec3(.79,.87,1.)*direct*(halo+horizon*lunarDisc*lit*(.41+1.3*night));
+        vec2 q=d.xz/(h+.09)*1.65+cloudOffset;
         float n=.58*noise2(q)+.28*noise2(q*2.7)+.14*noise2(q*6.5);
-        float cover=smoothstep(.51,.68,n+cloudiness*.19)*smoothstep(.01,.19,h);
+        float cover=cloudAmount*smoothstep(.54,.71,n+cloudiness*.26)*smoothstep(.01,.19,h);
         vec3 cloud=mix(lowColor*.75,vec3(1.24,1.18,1.1)*(1.-night*.98),smoothstep(.5,.77,n));
         // A continuous cloud base replaces isolated sunlit clouds.
         // Fade to the exact fog colour at the horizon.
-        float layer=smoothstep(.04,.97,cloudiness);
+        float layer=smoothstep(.6,1.,cloudiness);
         vec3 ceiling=c*(1.+(.5-n)*.82*smoothstep(0.,.16,h));
         c=mix(mix(c,cloud,cover*.86),ceiling,layer);
         gl_FragColor=vec4(c,1.);
