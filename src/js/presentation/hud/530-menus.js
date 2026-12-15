@@ -566,7 +566,7 @@ async function startHomeRace(){
   if(homeStarting)return;
   const index=homeStage,stage=STAGES[index],mark=homeMark,initialRound=game.race.round;
   const target=mark&&stage.nation
-    ?{...stage,nat:{...stage.nat,start:[mark.driveX??mark.x,mark.driveZ??mark.z]}}
+    ?{...stage,landmarkEntry:true,nat:{...stage.nat,start:[mark.driveX??mark.x,mark.driveZ??mark.z]}}
     :homeRegionEntry(stage);
   const current=()=>homeTab==='race'&&homeStage===index&&game.race.round===initialRound&&game.race.state==='title';
   if(!stageAvailable(target))return;

@@ -1843,11 +1843,8 @@ function makeNationWorld(cfg){
           const p=game.track.samples[i].p,d=(p.x-x)**2+(p.z-z)**2;
           if(d<nearest){nearest=d;si=i}
         }
-      }else if(st.nation==='nz'&&params.get('stage')===st.id&&params.has('at')){
-        // A shared coordinate may be on a residential street. The regional
-        // menu deliberately prefers an arterial, but that can be blocks away.
-        const hit=cityNearest(x,z);
-        si=hit.distance<=60?hit.index:citySpawnNear(x,z).index;
+      }else if(st.nation==='nz'&&(st.landmarkEntry||params.get('stage')===st.id&&params.has('at'))){
+        si=nzStartNearLandmark(x,z,st.landmarkEntry,N.api.landmarks);
       }else si=citySpawnNear(x,z).index;
       if(st.randomRegionEntry){
         const inside=p=>RallyRuntime.regionDistance(st.nat.outline,p.x,p.z)===0;
@@ -2911,6 +2908,14 @@ async function nationEnsureStage(st,onProgress){
 // 整个连通分量只有 11 条路——导航寻路必失败、开车也出不去）。rank≤4 干道是路网骨干、不会成孤岛：
 // 从 100m 环起逐环找最近的干道样点（≤1.2km），找不到（起点真在荒野/数据缺干道）退回普通就近样点。
 // 只用于「落生」（commit 里 st 非空）与传送无关——传送要忠实于点击位置。
+// The normal regional start prefers an arterial. At an isolated attraction
+// this can put the car beyond the low-quality terrain window.
+function nzStartNearLandmark(x,z,selected,landmarks){
+  const mark=landmarks.find(m=>m.model&&Math.hypot(m.x-x,m.z-z)<=1);
+  const hit=cityNearest(mark?.driveX??x,mark?.driveZ??z);
+  return selected||mark||hit.distance<=60?hit.index:citySpawnNear(x,z).index;
+}
+
 function citySpawnNear(x,z){
   const S=game.track.samples,tmp=[];
   for(let ring=0;ring<12;ring++){

@@ -188,3 +188,20 @@ test('a translated clocktower replaces its matching pack placeholder without hid
   assert.equal(towers[0].h,13);
   assert.equal(landmarks.filter(m=>m.n.startsWith('Nearby')).length,2);
 });
+
+test('landmark starts use the recorded parking point or nearest road even on residential streets',()=>{
+  const source=read('js/world/road-network/061-japan.js');
+  const marks=new Function(read('js/world/062-nz-landmarks.js')+';return NZ_EXTRA_LANDMARKS')();
+  const start=new Function('cityNearest','citySpawnNear',
+    source.slice(source.indexOf('function nzStartNearLandmark('),source.indexOf('function citySpawnNear('))+
+    ';return nzStartNearLandmark')((x,z)=>{
+      if(x===288316&&z===-60809)return {index:11,distance:0};
+      if(x===0&&z===0)return {index:12,distance:10};
+      return {index:13,distance:256};
+    },()=>({index:14,distance:685}));
+  assert.equal(start(288656.2,-61035,false,marks),11);
+  assert.equal(start(72538,102252,false,marks),13);
+  assert.equal(start(70000,100000,true,marks),13);
+  assert.equal(start(70000,100000,false,marks),14);
+  assert.equal(start(0,0,false,marks),12);
+});
