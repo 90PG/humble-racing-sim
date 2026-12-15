@@ -123,10 +123,10 @@ test('a yielding nose at the side can only be cleared on sufficiently wide pavem
   }
 });
 
-function setup(w=7,rank=4){
-  const points=Array.from({length:81},(_,i)=>({x:0,y:0,z:i*5}));
+function setup(w=7,rank=4,count=81){
+  const points=Array.from({length:count},(_,i)=>({x:0,y:0,z:i*5}));
   const nav={points,ptr:2,route:points.map((_,i)=>i),hd:points.map(()=>0),cum:points.map(p=>p.z)};
-  const road={id:1,w,rank,_start:0,_end:80,anchors:[0,80]};
+  const road={id:1,w,rank,_start:0,_end:count-1,anchors:[0,count-1]};
   const track={roads:[road],nation:'nz',junctionBySample:new Map(),samples:points.map(p=>({p,w,road:0})),
     positions:Float32Array.from(points.flatMap(p=>[p.x,p.y,p.z,p.z]))};
   const car={position:{...points[2]},speed:20,yaw:0,spec:{bodyLength:4.6,tw:1.6,topSpeed:70,brakeForce:12000,mass:1220}};
@@ -234,6 +234,74 @@ test('open straights use vehicle speed regardless of road class',()=>{
     car.spec.topSpeed=60;
     assert.equal(plan().speedGoal,60);
   }
+});
+test('a motorway with small survey ripples keeps full throttle up to the vehicle limit',()=>{
+  const {car,nav,track,road}=setup(7.4,0,401);
+  road.oneway=true;
+  nav.active=true;
+  nav.ptr=80;
+  for(const [i,p] of nav.points.entries()){
+    p.y=.035*p.z+.08*Math.cos(i*Math.PI);
+    p.x=.1*Math.sin(i*Math.PI/2);
+    if(i)nav.cum[i]=nav.cum[i-1]+Math.hypot(5,p.x-nav.points[i-1].x);
+    if(i>=100&&i<112)track.samples[i].w=3.7;
+  }
+  car.position={...nav.points[nav.ptr]};
+  car.spec.topSpeed=325/3.6;
+  car.spec.wheelbase=2.65;
+  car.speed=car.spec.topSpeed-.2;
+  car.yawRate=0;
+  const game={track,car,input:{state:{}}};
+  const source=readFileSync(new URL('../src/js/application/driver/460-ai-drive.js',import.meta.url),'utf8');
+  const drive=vm.runInNewContext(source+'\nroamDrive',{game,nav,window:{},wrapA:a=>a,
+    clamp:(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),steeringRange:()=>.55,
+    RallyRuntime:{pilotPlan,avoidTraffic,startTurn,reverseForRoom}});
+  drive(1/30);
+  assert.equal(nav.pilot.speedGoal,car.spec.topSpeed);
+  assert.equal(game.input.state.throttle,1);
+  assert.equal(game.input.state.brake,0);
+  nav.ptr=380;
+  car.position={...nav.points[nav.ptr]};
+  drive(1/30);
+  assert.equal(game.input.state.throttle,0);
+  assert.ok(game.input.state.brake>0);
+});
+
+test('a genuine motorway exit or steep crest still requires braking',()=>{
+  for(const feature of ['exit','crest']){
+    const {car,nav,plan}=setup(7.4,1,401);
+    car.speed=70;
+    for(const p of nav.points){
+      if(feature==='crest')p.y=-.08*Math.abs(p.z-80);
+      else if(p.z>80){p.x=p.z-80;p.z=80}
+    }
+    const result=plan();
+    assert.ok(result.speedGoal<55,feature);
+    if(feature==='exit')assert.ok(result.speedGoal<32);
+  }
+});
+
+test('a distant slower vehicle can be passed at speed only with a clear continuous lane',()=>{
+  const highway=()=>{
+    const scene=setup(7.4,0,401);
+    scene.road.oneway=true;
+    scene.road.lanes=2;
+    scene.car.spec.topSpeed=90;
+    scene.car.speed=80;
+    return scene;
+  };
+  const lead=npc(300,25),beside=npc(300,25,-3.5);
+  const {plan,car,nav}=highway();
+  const move=plan([lead]);
+  assert.equal(move.pass,lead);
+  assert.equal(move.speedGoal,car.spec.topSpeed);
+  nav.ptr+=1;car.position={...nav.points[nav.ptr]};
+  assert.equal(plan([lead]).pass,lead);
+  assert.equal(plan([lead,beside]).pass,null);
+  assert.ok(move.speedGoal<car.speed);
+  const taper=highway();
+  taper.track.samples[45].lanes=1;
+  assert.ok(taper.plan([lead]).speedGoal<taper.car.speed);
 });
 test('a clear lane lets the player accelerate past slower traffic from a distance',()=>{
   const {plan,car}=setup(9,6),lead=npc(70,12);

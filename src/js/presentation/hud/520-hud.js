@@ -107,7 +107,14 @@ if(roam){
     hudCls(rh,'hidden',!roadName&&!hasNav);
     const rn=$('road-hud-name'),rnav=$('road-hud-nav');
     if(rn){hudCls(rn,'hidden',!roadName);if(roadName)hudTxt(rn,roadName)}
-    if(rnav){hudCls(rnav,'hidden',!hasNav);if(hasNav){hudTxt($('road-hud-dest'),'→ '+trName(nav.hud.dest));hudTxt($('road-hud-turn'),nav.hud.turn||'')}}
+    if(rnav){
+      hudCls(rnav,'hidden',!hasNav);
+      if(hasNav){
+        hudTxt($('road-hud-dest'),'→ '+trName(nav.hud.dest));
+        hudTxt($('road-hud-eta'),nav.hud.eta);
+        hudTxt($('road-hud-turn'),nav.hud.turn||'');
+      }
+    }
   }
 }else{
   if(rh)hudCls(rh,'hidden',true);

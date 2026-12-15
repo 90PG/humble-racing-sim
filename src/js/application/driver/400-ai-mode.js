@@ -18,7 +18,7 @@ function setDriveMode(manual,toast=true){
   if(!(game.track&&game.track.roam))demoPlanWarm(); // 切换后按当前驾驶模式的抓地重算计划与制动提示（漫游没有计划体系，跳过）
   if(game.car){
     game.car.reverseHold=0;game.car.roamTurning=false;game.car.roamAutoReverse=false;
-    if(manual&&game.track?.nation==='nz')nav.pilot=null;
+    if(manual&&game.track?.roam)nav.pilot=null;
   }
   applyDriveMode();
   refreshGhost(); // 用户驾驶时载入幽灵车回放最快圈轨迹；自动驾驶不显示幽灵车

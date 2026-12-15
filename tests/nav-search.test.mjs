@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
 import {lerp,smooth} from '../src/js/simulation/math.mjs';
+import {routeTime} from '../src/js/world/road-network/route-time.mjs';
 import {t, trName, nameAliases, foldSearchChars} from '../src/js/infrastructure/i18n/index.mjs';
 
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -12,7 +13,7 @@ function loadNavSandbox(extra={}){
   const ctx={
     window:{},
     Math,Map,Set,WeakMap,Array,Object,Number,String,Float32Array,Float64Array,Int16Array,Uint32Array,Uint8Array,DataView,TextDecoder,
-    t,trName,nameAliases,foldSearchChars,
+    t,trName,nameAliases,foldSearchChars,RallyRuntime:{routeTime},
     game:{track:null,car:{position:{x:0,y:0,z:0}},race:null,stageDef:null},
     ROAM:{pois:[],areas:[]},
     ROAM_ROADS:[],
@@ -181,6 +182,13 @@ test('NZ scenic landmarks have searchable road approaches and bounded meshes',()
   }
 });
 
+test('a departure that immediately doubles back starts in the intended direction',()=>{
+  const B=loadNavSandbox({ROAM_ROADS:[{}]});
+  B.game.track={samples:Array.from({length:12},()=>({road:0}))};
+  assert.deepEqual(Array.from(B.roamExpandPath([6,10,3])),[6,5,4,3]);
+  assert.deepEqual(Array.from(B.roamExpandPath([2,7])),[2,3,4,5,6,7]);
+});
+
 test('navSetTarget forwards targetRegion to NW.navEnsure for unloaded regions',()=>{
   let ensured=null;
   const B=loadNavSandbox({
@@ -234,6 +242,8 @@ test('late intercity plans cannot replace a newer route or survive cancellation'
   finish[0](plan(50000));await first;
   assert.equal(nav.goal.n,'new');
   assert.equal(nav.total,60000);
+  assert.ok(nav.eta.seconds>1800);
+  assert.ok(nav.hud.eta.includes('到达'));
   assert.equal(nav.mapPoints.at(-1).x,60000);
   assert.deepEqual(Array.from(nav.route),[0,1,2]);
   B.game.car.position.x=20;B.navUpdate(.02);
@@ -242,6 +252,8 @@ test('late intercity plans cannot replace a newer route or survive cancellation'
   B.navClear();finish[2](plan(70000));await third;
   assert.equal(nav.expanding,null);
   assert.equal(nav.mapPoints,null);
+  assert.equal(nav.timing,null);
+  assert.equal(nav.eta,null);
   assert.equal(nav.active,false);
 });
 

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {routeGraph} from '../src/js/world/road-network/route-graph.mjs';
 import {playerRoadCost} from '../src/js/world/road-network/player-route.mjs';
+import {routeTime} from '../src/js/world/road-network/route-time.mjs';
 import {nzRoadBed} from '../src/js/world/terrain/nz-road-bed.mjs';
 import {waterMask} from '../src/js/world/terrain/water-surface.mjs';
 
@@ -273,7 +274,7 @@ test('an intercity request spanning a track swap retries on the new graph withou
     if(++plans===1)game.track=replacement;
     return {track:origin,path:[0,2],continuation:{distance:32000,points:[]}};
   },navEnsure(){expansions++}};
-  const ctx={game,window:{},NATIONS:{nz},ROAM:{pois:[]},ROAM_ROADS:roads,STAGES:[],
+  const ctx={game,window:{},RallyRuntime:{routeTime},NATIONS:{nz},ROAM:{pois:[]},ROAM_ROADS:roads,STAGES:[],
     cityNearest:x=>({index:0,distance:x>1000?Infinity:0}),navBuildRibbon(){},t:x=>x,
     lerp:(a,b,t)=>a+(b-a)*t,smooth:t=>t*t*(3-2*t)};
   const nav=vm.runInNewContext(read('world/road-network/060-roam-nav.js')+'\nnav',ctx);

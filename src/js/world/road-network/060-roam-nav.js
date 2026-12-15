@@ -18,6 +18,15 @@ function roamExpandPath(path){
       else for(let i=a-1;i>=b;i--)out.push(i);
     }else out.push(b);
   }
+  // A departure penalty can send the route to the next node and straight
+  // back over the same samples. Turn in place instead of following a U-turn
+  // whose radius is half a lane, smaller than the vehicle's turning circle.
+  const again=out.indexOf(out[0],1);
+  if(again>0&&again+1<out.length&&again%2===0){
+    let i=1;
+    while(i<again/2&&out[i]===out[again-i])i++;
+    if(i===again/2)out.splice(0,again);
+  }
   return out;
 }
 function roamLaneOffset(s,r){
@@ -1180,9 +1189,11 @@ function navApplyRoute(route,goal,poiIdx,continuation=null,prepared=null){
       if(d<best){best=d;nav.ptr=i}
     }
   }
-  navRefreshHud(true);
+  nav.timing=RallyRuntime.routeTime(nav,game.track,game.car,nav.timing);
+  nav.hudT=0;
+  navRefreshHud(0);
   navBuildRibbon();
-  if(game.race)game.race.message(t('nav.set',{name:goal.n,km:(nav.total/1000).toFixed(1)}),3);
+  if(game.race)game.race.message(t('nav.set',{name:goal.n,km:(nav.eta.metres/1000).toFixed(1),eta:nav.hud.eta}),3);
 }
 
 // Bound the search to a local bypass. Keep the original destination, tail
@@ -1224,7 +1235,8 @@ function cancelPendingNavigation(){
 function navDropRoute(){
   navRemoveRibbon();nav.pilot=null;nav.active=false;nav.poi=-1;nav.goal=null;
   nav.points=null;nav.mapPoints=null;nav.continuation=null;nav.total=0;
-  nav.route=null;nav.roads=null;nav.turns=[];nav.hud={dest:'',left:'',turn:''};
+  nav.route=null;nav.roads=null;nav.turns=[];nav.hud={dest:'',eta:'',turn:''};
+  nav.timing=null;nav.eta=null;
 }
 function navClear(){cancelPendingNavigation();navDropRoute()}
 function navResetTrack(){nav.graph=null;navClear()}
@@ -1250,7 +1262,7 @@ function navUpdate(dt){
   // 只看到终点的直线距离会在「目的地在河对岸、实际要绕 1km」时刚设好导航就误判，所以两个条件都要成立。
   // 走与手动取消同一条 navClear：导航带/HUD 清除；全国图（061-japan）下一次 tick 自动回落 20km 窗口图。
   const endP=points.at(-1),left=nav.total-nav.cum[best];
-  const driving=game.track.nation==='nz'&&typeof demo!=='undefined'&&demo.on;
+  const driving=typeof demo!=='undefined'&&demo.on;
   const arrived=driving?left<=12&&Math.hypot(endP.x-p.x,endP.z-p.z)<4&&Math.abs(endP.y-p.y)<2.2:
     left<=80&&(endP.x-p.x)**2+(endP.z-p.z)**2<=100*100;
   if(arrived&&!nav.continuation){
@@ -1269,13 +1281,23 @@ function navUpdate(dt){
     if(!nav.expanding&&nav.offT>(auto?4:1.2)&&bd>(auto?3600:900)){const g=nav.goal;if(g)navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y,-1,g.region);return}
   }
   else nav.offT=0;
-  if((nav.hudT=(nav.hudT||0)+dt)>.24){nav.hudT=0;navRefreshHud(false)}
+  nav.hudT+=dt;
+  if(nav.hudT>.24){navRefreshHud(nav.hudT);nav.hudT=0}
 }
-// HUD 文案：dest=目的地与剩余距离；turn=下一个转弯
-function navRefreshHud(fresh){
+function navArrival(seconds,now=Date.now()){
+  const s=Math.max(1,Math.round(seconds)),two=n=>String(n).padStart(2,'0');
+  const duration=s<60?t('nav.seconds',{s}):s<3600?
+    t('nav.minutes',{m:Math.floor(s/60),s:two(s%60)}):
+    t('nav.hours',{h:Math.floor(s/3600),m:two(Math.floor(s/60)%60)});
+  const end=new Date(now+s*1000);
+  return t('nav.eta',{duration,clock:two(end.getHours())+':'+two(end.getMinutes())});
+}
+function navRefreshHud(dt){
   if(!nav.active||!nav.route){return}
   const S=game.track.samples,route=nav.route,cum=nav.cum,nm=nav.goal?nav.goal.n:(ROAM.pois[nav.poi]||{}).n;
-  const left=Math.max(0,nav.total-cum[nav.ptr]);
+  nav.eta=nav.timing.update(game.car,dt);
+  const left=nav.eta.metres;
+  nav.hud.eta=navArrival(nav.eta.seconds);
   nav.hud.dest=t('nav.destLeft',{name:nm||t('nav.destination'),km:(left/1000).toFixed(left<950?2:1)});
   let turn=t('nav.turn.straight');
   for(const tn of nav.turns){

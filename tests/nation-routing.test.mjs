@@ -43,6 +43,7 @@ test('the route keeps bends and ends at the selected point partway along a stree
     const result=routeContinuation(layers,paths,dest);
     assert.deepEqual(result.points,[{x:10,z:0},{x:16,z:8},{x:22,z:0},{x:22,z}]);
     assert.equal(result.distance,20+z);
+    assert.ok(Number.isFinite(result.seconds)&&result.seconds>0);
     assert.equal(result.way,8);
   }
   local.reports={segments:new Map([[0,{closed:true}]])};

@@ -1,3 +1,5 @@
+import {roadSeconds} from './route-time.mjs';
+
 // Geometry for planning only. The driving window owns pavement, lane
 // samples, collisions and terrain. Keep the original vertices outside it.
 export function routeGraph(rows,names,elevation,tagRoad){
@@ -85,18 +87,21 @@ export function routeDestination(graph,x,z,y=null){
 
 export function routeContinuation(layers,paths,hit){
   const points=[];
-  let distance=0;
-  function append(x,z){
+  const traffic=layers[0].track?.streets?.traffic;
+  let distance=0,seconds=0,finalDir=hit.other-hit.index;
+  function append(x,z,road,dir){
     const p=points.at(-1);
     if(p){
       if(p.x===x&&p.z===z)return;
-      distance+=Math.hypot(x-p.x,z-p.z);
+      const step=Math.hypot(x-p.x,z-p.z);
+      distance+=step;
+      seconds+=roadSeconds(step,road,dir,traffic);
     }
     points.push({x,z});
   }
   for(let l=1;l<layers.length;l++){
-    const {positions:P,roadOf,junctionBySample}=layers[l].track,path=paths[l];
-    const add=i=>append(P[4*i],P[4*i+2]);
+    const {positions:P,roadOf,roads,junctionBySample}=layers[l].track,path=paths[l];
+    const add=(i,dir=1)=>append(P[4*i],P[4*i+2],roads[roadOf[i]],dir);
     add(path[0]);
     for(let k=1;k<path.length;k++){
       const i=path[k-1],j=path[k];
@@ -104,11 +109,14 @@ export function routeContinuation(layers,paths,hit){
       const dir=Math.sign(j-i);
       for(let a=i;a!==j;){
         a+=dir;
-        if(l===layers.length-1&&k===path.length-1&&a===j&&a-dir===hit.other)break;
-        add(a);
+        if(l===layers.length-1&&k===path.length-1&&a===j&&a-dir===hit.other){
+          finalDir=dir;
+          break;
+        }
+        add(a,dir);
       }
     }
   }
-  append(hit.x,hit.z);
-  return {points,distance,way:hit.road.id,label:hit.road.label};
+  append(hit.x,hit.z,hit.road,finalDir);
+  return {points,distance,seconds,way:hit.road.id,label:hit.road.label};
 }

@@ -63,7 +63,7 @@ function demoPlanWarm(sp){
 // ========== 漫游自动驾驶：导航跟线（2026-12-13） ==========
 // 与电路自动驾驶同一台执行器（写 input.state，过同一台 490 转向机/同一份物理），换一颗大脑：
 // 纯跟踪转向（几何前视 δ=atan(2·wb·sinα/Ld)）+ 前视曲率限速 + 制动剖面，路线就是 nav.route。
-// 新西兰由 pilotPlan 按弯度和制动距离规划，避让真实车流。卡死先倒车 2.2s，倒两次还不行
+// 所有路线由 pilotPlan 按弯度和制动距离规划，避让真实车流。卡死先倒车 2.2s，倒两次还不行
 // 就复位到路线前方样点并记事件，同一地点（120m 内）第 3 次直接跳过 600m——window.SOAK（060
 // 浸泡测试）靠这些事件定位路网问题点。
 const roamCtl={stuckT:0,lowT:0,revT:0,offT:0,tries:0,resetN:0,rx:1e9,rz:1e9,px:1e9,pz:1e9,look:0,uT:0,uN:0,uprog:null,rt:null};
@@ -74,27 +74,23 @@ function roamDrive(dt){
   if(!nav.active||!nav.route||!nav.cum||!nav.hd){ // 没目的地：驻车等待
     st.steer=0;st.throttle=0;st.brake=.45;st.reverseRequest=false;game.car.roamAutoReverse=false;return}
   const v=Math.max(0,game.car.speed),px=game.car.position.x,pz=game.car.position.z;
-  const route=nav.route,cum=nav.cum,p0=nav.ptr||0,endCum=cum[cum.length-1];
+  const route=nav.route,cum=nav.cum,p0=nav.ptr||0;
   if(route!==roamCtl.rt){
     roamCtl.rt=route;roamCtl.uN=0;roamCtl.uprog=cum[p0];roamCtl.upT=0;
     roamCtl.uT=roamCtl.stuckT=roamCtl.revT=roamCtl.lowT=roamCtl.tries=0;
   }
   st.reverseRequest=false;
   const flow=game.traffic?.track===game.track?game.traffic:null;
-  const pilot=game.track.nation==='nz'?RallyRuntime.pilotPlan(nav,game.track,game.car,game.weather?.wet):null;
-  if(pilot){
-    const cars=flow?.cars||[];
-    if(RallyRuntime.startTurn(pilot,nav,game.track,game.car,cars,st)){game.car.roamTurning=true;return}
-    RallyRuntime.avoidTraffic(nav,game.track,pilot,game.car,cars,dt);
-    if(RallyRuntime.reverseForRoom(pilot,nav,game.track,game.car,cars,st,dt)){
-      game.car.roamTurning=true;
-      return;
-    }
+  const pilot=RallyRuntime.pilotPlan(nav,game.track,game.car,game.weather?.wet);
+  const cars=flow?.cars||[];
+  if(RallyRuntime.startTurn(pilot,nav,game.track,game.car,cars,st)){game.car.roamTurning=true;return}
+  RallyRuntime.avoidTraffic(nav,game.track,pilot,game.car,cars,dt);
+  if(RallyRuntime.reverseForRoom(pilot,nav,game.track,game.car,cars,st,dt)){
+    game.car.roamTurning=true;
+    return;
   }
-  const blocked=pilot?.blocked;
-  const Ld=pilot?pilot.look:clamp(6+v*.7,7,45);
-  const li=roamCtl.look=pilot?pilot.index:roamIdxAt(cum,p0,cum[p0]+Ld);
-  const tp=pilot?pilot.aim:nav.points[li];
+  const {blocked,look:Ld,aim:tp}=pilot;
+  roamCtl.look=pilot.index;
   const alpha=wrapA(Math.atan2(tp.x-px,tp.z-pz)-game.car.yaw);
   const delta=Math.atan2(2*sp.wheelbase*Math.sin(alpha),Math.max(3,Ld));
   // —— 卡死脱困（写油门前先算：倒车分支直接 return）——
@@ -122,7 +118,7 @@ function roamDrive(dt){
   // 自愈永不触发——车以满油门原地卡死 20 分钟）。挪不动=位移/秒 <0.7 m/s 即累计，>0.7 清零
   const disp=dt>0?Math.hypot(px-roamCtl.px,pz-roamCtl.pz)/dt:99;
   roamCtl.px=px;roamCtl.pz=pz;
-  if(disp>.7||blocked||rearBlocked||pilot&&pilot.gap<16&&v<1){roamCtl.stuckT=0;roamCtl.lowT=0;roamCtl.tries=0}
+  if(disp>.7||blocked||rearBlocked||pilot.gap<16&&v<1){roamCtl.stuckT=0;roamCtl.lowT=0;roamCtl.tries=0}
   else{
     roamCtl.stuckT+=dt;
     if(disp<2.2&&(st.throttle>.3||st.brake>0))roamCtl.lowT+=dt;else roamCtl.lowT=0;
@@ -157,18 +153,17 @@ function roamDrive(dt){
     if(game.race)game.race.message(roamCtl.resetN>=3?t('driveMode.routeSkip'):t('driveMode.routeReset'),2);
     return;
   }
-  let vTarget=pilot?.speedGoal;
-  if(!pilot)vTarget=roamLegacyTarget(cum,p0,endCum,v,sp.topSpeed||65);
+  let vTarget=pilot.speedGoal;
   if(Math.abs(alpha)>2.2)vTarget=Math.min(vTarget,3);
-  else if(pilot&&Math.abs(alpha)>.65)vTarget=Math.min(vTarget,Math.max(3,7/Math.abs(alpha)));
-  if(pilot&&(vTarget<.6||v>=1.8))pilot.launch=null;
-  if(pilot&&vTarget<.6){
+  else if(Math.abs(alpha)>.65)vTarget=Math.min(vTarget,Math.max(3,7/Math.abs(alpha)));
+  if(vTarget<.6||v>=1.8)pilot.launch=null;
+  if(vTarget<.6){
     st.throttle=0;st.brake=v>1?.98:.65;st.steer=0;
     return;
   }
   // —— 油门/刹车/转向 ——
   const dv=vTarget-v;
-  if(pilot&&v<1.8&&pilot.grade[p0]>.035&&dv>.6){
+  if(v<1.8&&pilot.grade[p0]>.035&&dv>.6){
     // Release spinning tyres before feeding power back on a steep launch.
     const slip=Math.abs(game.car.wheelspin||0);
     const launch=pilot.launch??={pedal:.14,cut:0};
@@ -178,44 +173,24 @@ function roamDrive(dt){
     const hold=launch.cut>0||game.car.speed<-.32;
     st.throttle=hold?0:launch.pedal;
     st.brake=hold?.5:0;
-  }else if(dv>1.2){st.throttle=clamp(.3+dv*.22,0,1);st.brake=0}
-  else if(dv<-(pilot?.gap<12 ? .25 : pilot ? .75 : 1.6)){
-    st.throttle=0;st.brake=clamp(-dv*(pilot ? .23 : .13),.3,1);
+  }else if(vTarget===sp.topSpeed&&dv>=0){st.throttle=1;st.brake=0}
+  else if(dv>1.2){st.throttle=clamp(.3+dv*.22,0,1);st.brake=0}
+  else if(dv<-(pilot.gap<12 ? .25 : .75)){
+    st.throttle=0;st.brake=clamp(-dv*.23,.3,1);
   }
   else{st.throttle=dv>0?.35:0;st.brake=0}
-  st.steer=clamp(delta/steeringRange(sp,v,game.car.surface)-game.car.yawRate*.012,-1,1);
+  const lock=steeringRange(sp,v,game.car.surface);
+  let steer=delta/lock-game.car.yawRate*.012;
+  if(v>24){
+    // Track the velocity vector through fast sweepers. Damping excess yaw
+    // arrests a slide when a wheel unloads on an uneven stretch of road.
+    const slip=Math.atan2(game.car.lateral||0,v);
+    const rate=2*v*Math.sin(alpha-slip)/Ld;
+    const limit=12*pilot.traction/v;
+    const correction=.2*(clamp(rate,-limit,limit)-game.car.yawRate)+.6*(slip-clamp(slip,-.035,.035));
+    steer+=clamp((v-24)/16,0,1)*correction/lock;
+  }
+  st.steer=clamp(steer,-1,1);
   if(game.car.offroad){roamCtl.offT+=dt;if(roamCtl.offT>8){roamCtl.offT=0;if(soak)soak('offroad')}}
   else roamCtl.offT=0;
-}
-
-function roamLegacyTarget(cum,p0,endCum,v,top){
-  // —— 前视速度剖面：按制动距离每 15m 一窗（窗长 28m），终点前收敛到泊车速度（到达判定
-  // 在 navUpdate）。窗内曲率：逐样点累计带符号航向差（不回绕），对前缀取 |φ|/弧长 的最大——
-  // 端点 wrapA 在 >180° 折返处把 4.2rad 读成 2.1rad，短促直角弯又被 28m 弦长稀释成缓弯：
-  // 两种失真都高估限速（夜跑实测「极短的弯转不过去」的主因）——
-  const A_LAT=7.5,A_URBAN=4.8,A_BRK=4.2;
-  const horizon=Math.max(170,v*v/(2*A_BRK)+v+30);
-  let ia=p0,vTarget=top;
-  for(let d=15;d<=horizon;d+=15){
-    if(cum[p0]+d>=endCum)break;
-    const i0=roamIdxAt(cum,ia,cum[p0]+d);ia=i0;
-    const i1=roamIdxAt(cum,i0,Math.min(endCum,cum[p0]+d+28));
-    if(i1-i0<1)continue;
-    let ang=0,kWin=0;
-    for(let j=i0+1;j<=i1;j++){
-      let dh=nav.hd[j]-nav.hd[j-1];dh=((dh+Math.PI*3)%(Math.PI*2))-Math.PI;
-      ang+=dh;
-      const arc=cum[j]-cum[i0];
-      if(arc>3){const kk=Math.abs(ang)/arc;if(kk>kWin)kWin=kk}
-    }
-    if(kWin>1e-4){
-      const aLat=kWin>.033?A_URBAN:A_LAT; // 市区小半径（r<30m）横向按 4.8 收——7.5 是赛道口径
-      const vA=Math.sqrt(aLat/kWin);
-      const vNow=Math.sqrt(vA*vA+2*A_BRK*Math.max(0,d-8)); // 制动距离回推
-      if(vNow<vTarget)vTarget=vNow;
-    }
-  }
-  const left=endCum-cum[p0];
-  vTarget=Math.min(vTarget,Math.max(6,Math.sqrt(2*3*left)));
-  return Math.max(3,vTarget);
 }

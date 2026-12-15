@@ -1,4 +1,5 @@
 import {bodyOverlap} from '../../simulation/collision-system/car-pair.mjs';
+import {routeStation} from '../../world/road-network/route-time.mjs';
 import {project,predict,sweptGap,rearObstructed} from './roam-motion.mjs';
 import {startPass,continuePass} from './roam-passing.mjs';
 
@@ -20,20 +21,6 @@ function point(nav,at,i,out){
   return i;
 }
 
-function station(nav,p){
-  const {points,cum,ptr}=nav;
-  let best=Infinity,at=cum[ptr];
-  for(let i=Math.max(0,ptr-3);i<Math.min(ptr+3,points.length-1);i++){
-    const a=points[i],b=points[i+1],len=cum[i+1]-cum[i];
-    if(len<.01)continue;
-    const dx=b.x-a.x,dz=b.z-a.z;
-    const f=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(len*len),0,1);
-    const d=(p.x-a.x-f*dx)**2+(p.z-a.z-f*dz)**2+((p.y-a.y-f*(b.y-a.y))**2||0);
-    if(d<best){best=d;at=cum[i]+f*len}
-  }
-  return at;
-}
-
 function profile(nav,track){
   const {points,cum,route}=nav,n=points.length,a={},b={};
   const speed=new Float32Array(n),curve=new Float32Array(n),grade=new Float32Array(n);
@@ -41,21 +28,44 @@ function profile(nav,track){
   for(let i=0;i<n;i++){
     const s=track.samples[route[i]],r=track.roads[s.road],p=points[i];
     const w=s.w||r.w||6;
-    // Road class affects route costs only. Keep a clearance margin in narrow streets.
-    speed[i]=w<5.85?Math.max(8,(w-1.9)*7.6+8):Infinity;
+    // Use the pavement available to the car. A divided road can be only
+    // one lane wide at a fork and still have a clear straight ahead.
+    const open=!r.roundabout&&(w>=5.85||r.oneway&&w>=3.5);
+    speed[i]=open?Infinity:Math.max(8,(w-1.9)*11+8);
     point(nav,cum[i]-6,i,a);point(nav,cum[i]+6,i,b);
+    // Resolve sustained bends and crests over the distance the car actually
+    // travels at speed. Keep the short span for sharp turns and abrupt steps.
+    const prev=track.samples[route[i-1]],next=track.samples[route[i+1]];
+    // A changing width only demands steering if it moves the driving line.
+    const taper=prev&&next&&Math.abs((next.w||w)-(prev.w||w))>.6&&
+      Math.abs(Math.hypot(prev.p.x-points[i-1].x,prev.p.z-points[i-1].z)-
+               Math.hypot(next.p.x-points[i+1].x,next.p.z-points[i+1].z))>.3;
+    const span=Math.min(taper?6:open?40:14,cum[i],cum[n-1]-cum[i]);
+    let radius=6;
+    const kink=Math.hypot(2*p.x-a.x-b.x,2*p.z-a.z-b.z);
+    if(span>6&&Math.abs(2*p.y-a.y-b.y)<.55&&kink<.82&&!r.roundabout){
+      radius=span;
+      point(nav,cum[i]-radius,i,a);point(nav,cum[i]+radius,i,b);
+      // A chord spanning more than the road width cuts inside a real bend.
+      // Shorten the window there without amplifying individual noisy samples.
+      const bow=Math.hypot(2*p.x-a.x-b.x,2*p.z-a.z-b.z);
+      if(bow>w){
+        radius=6;
+        point(nav,cum[i]-radius,i,a);point(nav,cum[i]+radius,i,b);
+      }
+    }
     const run=Math.hypot(b.x-a.x,b.z-a.z);
     grade[i]=run>1?clamp((b.y-a.y)/run,-.23,.23):0;
     const slope=Math.abs(grade[i]);
-    const crest=Math.max(0,(p.y-a.y)-(b.y-p.y))/36;
-    if(slope>.025)speed[i]=Math.min(speed[i],Math.sqrt(48/slope));
-    if(crest>.001&&cum[i]>6&&cum[n-1]-cum[i]>6)speed[i]=Math.min(speed[i],Math.sqrt(4.3/crest));
+    const crest=Math.max(0,(p.y-a.y)-(b.y-p.y))/(radius*radius);
+    if(slope>.085)speed[i]=Math.min(speed[i],Math.sqrt(48/slope));
+    if(crest>.0008&&cum[i]>6&&cum[n-1]-cum[i]>6)speed[i]=Math.min(speed[i],Math.sqrt(6.5/crest));
     const ux=p.x-a.x,uz=p.z-a.z,vx=b.x-p.x,vz=b.z-p.z;
     const d=Math.hypot(ux,uz)*Math.hypot(vx,vz);
     if(d>.04){
       // Circumcircle curvature with a separate term for near-hairpins.
       const angle=Math.acos(clamp((ux*vx+uz*vz)/d,-1,1));
-      curve[i]=Math.max(2*Math.abs(ux*vz-uz*vx)/(d*Math.max(.25,run)),angle/7);
+      curve[i]=Math.max(2*Math.abs(ux*vz-uz*vx)/(d*Math.max(.25,run)),angle/(radius+1));
       // An inside hairpin can occupy both lanes well beyond the graph node.
       // Use the exit arm to identify the conflicting oncoming approach.
       if(angle>1.98&&uz*vx>ux*vz){
@@ -83,10 +93,10 @@ function grip(car,wet){
 export function pilotPlan(nav,track,car,wet){
   const plan=nav.pilot??=profile(nav,track);
   const {spec,position}=car,v=Math.max(0,car.speed);
-  const {cum,ptr}=nav,at=plan.at=station(nav,position),end=cum.at(-1);
+  const {cum,ptr}=nav,at=plan.at=routeStation(nav,position),end=cum.at(-1);
   plan.crossing=plan.hairpins.find(h=>h.at-at<=Math.max(10,v*2.25)&&at-h.at<18);
   const traction=plan.traction=grip(car,wet);
-  const brake=Math.min(5.65*traction,(spec.brakeForce/spec.mass||10)*.62);
+  const brake=Math.min(6.35*traction,(spec.brakeForce/spec.mass||10)*.62);
   const local=plan.grade[ptr]||0;
   const decel=plan.brake=Math.max(1.1,brake+9.81*Math.min(0,local));
   const look=Math.max(85,v*v/(2*decel)+v*1.1+32);
@@ -96,7 +106,7 @@ export function pilotPlan(nav,track,car,wet){
     if(d>look)break;
     if(d< -4&&i<ptr)continue;
     const k=plan.curve[i];
-    const lateral=(k>.055?4.05:k>.023?5.15:6.7)*traction;
+    const lateral=(k>.055?4.05:k>.023?5.15:k>.006?6.7:7.35)*traction;
     const cap=Math.min(plan.speed[i]**2,lateral/Math.max(.0001,k));
     const reserve=Math.max(0,d-3-v*.37);
     const b=Math.max(1.1,Math.min(decel,brake+9.81*plan.grade[i]));
@@ -114,10 +124,35 @@ export function pilotPlan(nav,track,car,wet){
   // A long pursuit chord cuts across the uphill kerb of a tight corner.
   const bend=Math.max(plan.curve[ptr],plan.curve[ptr+1]||0,plan.curve[ptr+2]||0);
   const hill=clamp((local-.08)/.09,0,1)*clamp((bend-.035)/.045,0,1);
-  const ld=clamp(4.1+v*.54,5.3,30)*(1-.36*hill);
-  plan.index=point(nav,Math.min(at+ld,end),ptr,plan.aim);
+  const ld=clamp(4.1+v*.54,5.3,52)*(1-.36*hill);
+  plan.aimAt=Math.min(at+ld,end);
+  plan.index=point(nav,plan.aimAt,ptr,plan.aim);
   plan.look=Math.max(3,Math.hypot(plan.aim.x-position.x,plan.aim.z-position.z));
   return plan;
+}
+
+// Flatten the steering arc by moving the aim towards the inside of a bend.
+// Bound it against the raw road strip, leaving room for the entire vehicle.
+// The shared lane and route stay intact for the map and traffic prediction.
+function apexAim(nav,track,plan,car){
+  const {index:i,aim,aimAt}=plan;
+  const a=track.samples[nav.route[i]],b=track.samples[nav.route[i+1]];
+  if(!b||a.road!==b.road||a.section||b.section||a.patch||b.patch)return;
+  const road=track.roads[a.road],dx=b.p.x-a.p.x,dz=b.p.z-a.p.z;
+  const len=Math.hypot(dx,dz);
+  if(len<.1||road.roundabout)return;
+  const width=Math.min(a.w||road.w,b.w||road.w);
+  const room=width*.5-(car.spec.tw||1.6)*.5-.48;
+  if(!(room>0))return;
+  const span=Math.min(14,plan.look*.7,aimAt,nav.cum.at(-1)-aimAt);
+  if(span<2)return;
+  const before=plan.before??={},after=plan.after??={};
+  point(nav,aimAt-span,i,before);point(nav,aimAt+span,i,after);
+  const bow=((before.x+after.x-2*aim.x)*dz-(before.z+after.z-2*aim.z)*dx)/len;
+  const offset=((aim.x-a.p.x)*dz-(aim.z-a.p.z)*dx)/len;
+  const shift=clamp(offset+clamp(bow*.25,-.85,.85),-room,room)-offset;
+  aim.x+=shift*dz/len;aim.z-=shift*dx/len;
+  plan.look=Math.max(3,Math.hypot(aim.x-car.position.x,aim.z-car.position.z));
 }
 
 // At a junction a corner may already lie on the next strip of pavement.
@@ -316,7 +351,11 @@ export function avoidTraffic(nav,track,plan,car,cars,dt=0){
     plan.aim.x-=plan.aim.fz*shift;plan.aim.z+=plan.aim.fx*shift;
     plan.look=Math.max(plan.look,Math.hypot(plan.aim.x-p.x,plan.aim.z-p.z));
     plan.speedGoal=Math.min(plan.speedGoal,limit);
-  }else plan.passing=null;
+  }else{
+    plan.passing=null;
+    if(!plan.creep&&v>6&&!cars.some(c=>(c.x-p.x)**2+(c.z-p.z)**2<(plan.look+15)**2))
+      apexAim(nav,track,plan,car);
+  }
   plan.gap=gap;
   plan.speedGoal=Math.min(plan.speedGoal,cap);
   plan.blocked=gap<8&&cap<2;

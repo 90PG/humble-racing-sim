@@ -74,7 +74,8 @@ function passingWindow(nav,track,plan,car,leader,d,paired,limit){
     for(let j=index;j<cum.length;j++){
       const ahead=cum[j]-plan.at-along;
       if(ahead>speed*speed/(2*plan.brake)+20)break;
-      const k=plan.curve[j],cap=Math.min(plan.speed[j]**2,4.7*plan.traction/Math.max(.0001,k));
+      const k=plan.curve[j],lateral=paired&&k<=.023?6.7:4.7;
+      const cap=Math.min(plan.speed[j]**2,lateral*plan.traction/Math.max(.0001,k));
       target=Math.min(target,cap+2*plan.brake*Math.max(0,ahead-3-speed*.37));
     }
     const accel=Math.max(1,3.25*plan.traction-9.81*plan.grade[index]);
@@ -88,7 +89,7 @@ function passingWindow(nav,track,plan,car,leader,d,paired,limit){
     advance+=other*dt;
     if(along<advance+d+clearance)continue;
     const room=along+Math.max(13,speed*1.25)+3;
-    if(room>(paired?300:175)||plan.at+room>=cum.at(-1))return;
+    if(!paired&&room>175||plan.at+room>=cum.at(-1))return;
     let shift=3.1;
     for(let j=ptr;j<route.length;j++){
       const key=route[j],s=track.samples[key],r=track.roads[s.road],w=s.w||r.w;
@@ -98,7 +99,7 @@ function passingWindow(nav,track,plan,car,leader,d,paired,limit){
       const f=excess>0&&j>ptr?Math.min(1,excess/(cum[j]-cum[j-1]||1)):0;
       const k=f?plan.curve[j]*(1-f)+plan.curve[j-1]*f:plan.curve[j];
       const grade=f?plan.grade[j]*(1-f)+plan.grade[j-1]*f:plan.grade[j];
-      if(w<5.85||(s.lanes??r.lanes??2)<2||r.structure||s.deck||r.mappedTunnel||r.roundabout||
+      if(w<5.85||(s.lanes??r.lanes??2)<2||!paired&&(r.structure||s.deck||r.mappedTunnel)||r.roundabout||
         crossing(track,nav,j,paired)||paired&&!pairedLane(track,nav,j)||
         k>(paired?.036:.028)||Math.abs(grade)>.16)return;
       shift=Math.min(shift,w*.5-.12);
@@ -139,18 +140,22 @@ export function startPass(nav,track,plan,car,cars,leader,d,from){
   if(queueRoom(nav,track,plan,car,cars,leader,d))
     return {room:d+17,duration:5,shift:3.05,limit:12,clearance:7,targets:[leader]};
   const v=car.speed,ptr=nav.ptr,paired=pairedLane(track,nav,ptr);
-  if(v<3||d<Math.max(9,v*.72)||d>Math.min(85,Math.max(24,v*3.2))||
+  // At motorway speed the braking distance is several hundred metres.
+  // Start looking for a clear parallel lane before braking for the leader.
+  const reach=Math.max(24,paired?v*4.5:Math.min(85,v*3.2));
+  if(v<3||d<Math.max(9,v*.72)||d>reach||
     leader.indicator||leader.speed>v+1.2||leader.speed>plan.speedGoal-1||
     plan.traction<.55||Math.abs(car.lateral||0)>1.4||
     Math.cos(nav.hd[ptr]-car.yaw)<.965)return;
   const limit=car.spec.topSpeed||65;
   const hit=plan.hit;
-  if(project(nav,plan.at,leader.x,leader.y,leader.z,from,85,hit)>1)return;
+  if(project(nav,plan.at,leader.x,leader.y,leader.z,from,reach,hit)>1)return;
   const row=[{car:leader,d}];
+  const queue=Math.max(100,reach);
   if(paired)for(const c of cars){
     if(c===leader||c.indicator||c.speed>limit-3)continue;
-    if((c.x-car.position.x)**2+(c.z-car.position.z)**2>100**2)continue;
-    if(project(nav,plan.at,c.x,c.y,c.z,from,100,hit)>1||hit.d<=d||c.fx*hit.fx+c.fz*hit.fz<.96)continue;
+    if((c.x-car.position.x)**2+(c.z-car.position.z)**2>queue**2)continue;
+    if(project(nav,plan.at,c.x,c.y,c.z,from,queue,hit)>1||hit.d<=d||c.fx*hit.fx+c.fz*hit.fz<.96)continue;
     row.push({car:c,d:hit.d});
   }
   row.sort((a,b)=>a.d-b.d);
@@ -170,7 +175,7 @@ export function continuePass(nav,plan,car,cars,from,dt){
   const move=plan.passing,{targets,clearance}=move,hit=plan.hit;
   let front=-Infinity,behind=Infinity;
   for(const c of targets){
-    if(!cars.includes(c)||project(nav,plan.at,c.x,c.y,c.z,from,180,hit)>9)continue;
+    if(!cars.includes(c)||project(nav,plan.at,c.x,c.y,c.z,from,Math.max(180,move.room),hit)>9)continue;
     front=Math.max(front,hit.d);
     behind=Math.min(behind,hit.d);
   }
