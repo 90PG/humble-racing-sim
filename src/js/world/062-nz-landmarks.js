@@ -496,6 +496,32 @@ function nzTownHall(mark,add,box){
 }
 
 // Low-poly silhouettes. Heights and finishes are approximate.
+function nzCastlepoint(mark,add,box){
+  const white=0xf8f6ed,trim=0x343e42;
+  const ring=(a,b,h,y,c)=>add(new T.CylinderGeometry(a,b,h,24),c,0,y,0);
+  ring(3.6,3.9,1,.25,0xaba99d);
+  ring(1.94,3.25,17,9.2,white);
+  for(let i=0;i<5;i++){
+    const y=2+i*3.4,r=3.25-i*.262;
+    ring(r+.03,r+.04,.1,y,0xd3d4cf);
+    if(i)box(-r+.15,y+.9,0,.26,1,.57,trim);
+  }
+  box(-3.2,1.85,0,1.45,2.7,2,white);
+  box(-3.95,1.75,0,.1,2.3,1.2,trim);
+  ring(2.85,1.94,.8,18,white);
+  ring(2.9,2.9,.18,18.45,trim);
+  ring(1.65,1.65,2.55,19.8,0x8bbed0);
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8;
+    box(2.75*Math.cos(a),19.05,2.75*Math.sin(a),.09,1.1,.09,white);
+    box(1.65*Math.cos(a),19.8,1.65*Math.sin(a),.1,2.6,.1,trim);
+  }
+  for(const y of [19,19.6])add(new T.TorusGeometry(2.75,.06,5,24).rotateX(Math.PI/2),white,0,y,0);
+  ring(1.95,1.95,.22,21.1,trim);
+  ring(.23,1.95,1.28,21.85,trim);
+  ring(.08,.12,.55,22.75,trim);
+}
+
 function nzRegionalTower({h,style},add,box){
   const ivory=0xf4ead4,ink=0x283841,red=0xb43023,stone=0x958879;
   const drum=(top,bottom,y,height,c)=>add(new T.CylinderGeometry(top,bottom,height,16),c,0,y,0);
@@ -551,7 +577,6 @@ function nzRegionalTower({h,style},add,box){
 // NZ survey OSM centres and nearby public road nodes in the nation frame.
 const NZ_REGIONAL_TOWERS=[
   {n:'埃格蒙特角灯塔',style:'light',x:82313,z:-247100,driveX:82285,driveZ:-247018,h:20},
-  {n:'城堡角灯塔',style:'light',x:288659,z:-61066,driveX:288316,driveZ:-60809,h:23},
   {n:'帕利瑟角灯塔',style:'stripe',x:207212,z:15452,driveX:207171,driveZ:15565,h:18},
   {n:'努盖特角灯塔',style:'light',x:-229048,z:554898,driveX:-229755,driveZ:554660,h:10},
   {n:'杜里山纪念塔',style:'keep',x:193038,z:-171494,driveX:193055,driveZ:-171477,h:33},
@@ -571,6 +596,7 @@ const NZ_REGIONAL_TOWERS=[
 ].map(m=>({...m,model:'regionaltower',kind:'tower',rx:m.style==='water'?7:4,rz:m.style==='water'?7:4}));
 
 const NZ_MODEL_BUILDERS={
+  castlepointlighthouse:nzCastlepoint,
   regionaltower:nzRegionalTower,
   hukafalls:nzBuildHukaFalls,churchofthegoodshepherd:nzBuildGoodShepherd,moerakiboulders:nzBuildMoeraki,
   'skytower':nzBuildSkyTower,
@@ -615,6 +641,7 @@ const NZ_EXTRA_LANDMARKS=[
   {n:'奥克兰战争纪念博物馆',model:'aucklandwarmemorialmuseum',x:176335,z:-514484,rx:64,rz:44,h:42,kind:'attraction',yaw:-179.1},
   {n:'奥克兰市政厅',model:'aucklandtownhall',x:175054,z:-515385,rx:54,rz:25,h:40,kind:'attraction',yaw:-42.7},
   ...NZ_REGIONAL_TOWERS,
+  {n:'城堡角灯塔',model:'castlepointlighthouse',x:288656,z:-61035,driveX:288316,driveZ:-60809,h:23,rx:4,rz:4,kind:'tower'},
   {n:'基督城大教堂',model:'christchurchcathedral',x:-13162,z:226098,rx:60,rz:50,h:56,kind:'cathedral',yaw:-151.2},
   {n:'纸板大教堂',model:'cardboardcathedral',x:-12786,z:226425,rx:28,rz:14,h:22,kind:'cathedral',yaw:-10},
   // 拉纳克城堡/但尼丁火车站不追加——otago 包 POI 已在（Larnach Castle / Dunedin 站节点），

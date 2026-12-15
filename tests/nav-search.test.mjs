@@ -164,7 +164,7 @@ test('NZ scenic landmarks have searchable road approaches and bounded meshes',()
     read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-nz-landmarks.js')+
     '\nROAM.pois=NZ_EXTRA_LANDMARKS',ctx);
   ctx.game.track={roam:true,cityMap:true,roads:[],samples:[]};
-  for(const [name,query] of [['胡卡瀑布','huka fall'],['好牧羊人教堂','Tekapo Church'],['摩拉基大圆石','Moeraki Boulders']]){
+  for(const [name,query] of [['城堡角灯塔','Castle Point'],['胡卡瀑布','huka fall'],['好牧羊人教堂','Tekapo Church'],['摩拉基大圆石','Moeraki Boulders']]){
     const poi=ctx.ROAM.pois.find(p=>p.n===name);
     for(const q of [query,name]){
       const [hit]=ctx.navSearchPlaces(q);
