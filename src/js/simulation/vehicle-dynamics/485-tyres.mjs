@@ -6,14 +6,10 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
   // 基线抓地（SURFACE_PARAMS 与 tireGrip）的口径是"最优温度、干燥、全新"——能力标定（planAssist.optimalTyres）恒取因子 1，
   // 与 LibreCorsa 的"曲线在最优温度下评估、实时状态连续缩放"同架构。温度 ODE 由 stepVehicleMotion 的子步轮循环
   // 逐轮调用 tyreStep()，抓地因子在轮循环里乘上（tyreFac）。磨耗仅在 settings.wear 开启时积分（默认关）。
-  // 热模型 dT/dt = TYRE_HEAT·(P滑移+P滚动)/m − (T−环温)·(TYRE_COOL0+v·TYRE_COOL1)·散热修正。
-  // TYRE_HEAT 折合每条胎的热容 m/TYRE_HEAT（GT ≈ 6.7 kJ/K：胎+轮辋+胎内空气的量级）；散热 h = 热容·(COOL0+v·COOL1) ≈ 27+1.8v W/K。
-  // 旧值（.3 / .012 / .0006）= 热容 4.3 kJ/K、散热 51+2.6v W/K：时间常数 40 s、平衡温度偏低，而且只有滑移生热——
-  // 直线巡航胎温永远停在环温（滚阻功率 120 km/h 时全车 ≈9 kW，是 0.7g 定圆滑移功率的两三倍，一焦耳都没进轮胎）
-  const TYRE_AMBIENT=18,TYRE_HEAT=.28,TYRE_WEAR=5.2e-5; // 兜底环境温度(°C)；滑移+滚动功率→升温系数(°C per W/kg·s)；磨耗累积系数。制动盘热单独走 490 的 brakeT 口径（盘热不进胎）。
-  // 旧 .19 时低功率车整圈只有 34–40°C（真 NA8 跑两三圈 70–90°C，实测台架口径），全程吃 0.92 冷胎折减；
-  // .28 + tyreHotPsi 的热胎压窗口下移 = 胎温升→胎压升→窗口迎上来，轮胎自己稳进工作窗口（长赛段不再过热单向漂）
-  const TYRE_COOL0=.004,TYRE_COOL1=.00027; // 散热（1/s）：驻车自然对流 + 随车速的强制对流
+  const TYRE_AMBIENT=18,TYRE_HEAT=.28,TYRE_WEAR=5.2e-5;
+  // 散热率（1/s）分为自然对流、相对来流和轮胎自转三项。无风自由滚动时，
+  // 120 km/h 下的基础冷却时间常数约 67 s，静止时约 250 s（游戏标定值）。
+  const TYRE_COOL0=.004,TYRE_COOL_AIR=.00025,TYRE_COOL_SPIN=.00008;
   // —— 车库的轮胎调校（setup.tire 配方序号 / setup.wF·wR 相对原型宽度的 ±10 mm 步数；缺省=标准配方、原型宽度）——
   // 宽度效应 [推导·标定]：抓地 ∝ (宽/参考)^.2——接触面积增益次线性，每 +10 mm ≈ +0.6–0.7%；宽胎热质量大、接地压强低
   // → 生热 ∝ ^−.35、磨耗 ∝ ^−.8。参考宽度 = 310 的 tyreW（原型件宽）；步数 0 时因子恰好 1，与旧行为逐位一致。
@@ -127,7 +123,7 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
   function tyrePressureFac(P,id,surface,ta){
     return clamp(1-TYRE_PGRIP*(P-tyreTargetPsi(id,surface,ta))**2,.9,1);
   }
-  // 每 10 Hz 更新一次的慢状态（温度/磨耗），返回本轮抓地乘子；无状态（外部 headless 车）返回 1。
+  // 返回本轮抓地乘子；无状态（外部 headless 车）返回 1。
   // 宽度抓地不在这里（已在 wheel.grip / tireGrip 里，避免重复计入）。
   // 温度因子与压力因子共用同一个 psiHot：胎温↑→热压↑→窗口迎上来（温度通道）且接触面效应按目标
   // 热胎压计价（压力通道）——胎温↔胎压在这里闭环，冷充调校经由这条链落到真实抓地上
@@ -144,25 +140,28 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
     if(!st)return 1;
     return (tyreFac(car,0)+tyreFac(car,1)+tyreFac(car,2)+tyreFac(car,3))/4;
   }
-  // 温度/磨耗积分（每子步调，量小）。slipP=滑移耗散功率（W/kg，含制动盘热），rollP=滚动阻力功率（W/kg，胎侧屈挠生热，
-  // 与滑移无关——直线巡航、匀速下坡都靠它把胎带进工作区间），v=车速。配方的 heat/wear 与宽度的热/磨因子在此生效
-  function tyreStep(car,wi,slipP,rollP,v,dt){
+  // 每轮滑移、屈挠功率均以整车质量归一（W/kg）。来流与胎面线速度（m/s）在顺风、
+  // 空转和抱死时不同。只传一个速度的台架按静风自由滚动处理。
+  function tyreStep(car,wi,slipP,rollP,airSpeed,dt,treadSpeed=airSpeed){
     const st=car.tyreState;
     if(!st)return;
     // 自动驾驶与玩家同一套胎温：没有 AI 专属抓地预算，生热也不再按倍率归一
     const c=tyreCompEff(car.spec.id,car.surface),wf=tyreWidthFac(car.spec.id,wi<2?'F':'R');
-    const amb=context.weather?context.weather.temp:TYRE_AMBIENT,wet=context.weather?context.weather.wet:0;
+    const weather=context.weather,amb=weather?.temp??TYRE_AMBIENT,wet=weather?.wet??0;
     // 胎压↑（热膨胀）→ 胎侧屈挠变形小 → 屈挠生热按比例下降：这是胎温自稳的另一半——温度升→压力升→生热降，
     // 与窗口随热胎压下移一起把工作点收进窗口（不然热侧因子衰减→更滑→更热，发散）
     const psi=settings.setup[car.spec.id]?.psi??25.5,psiHot=tyreHotPsi(psi,st.t[wi],st.ta??amb),flex=clamp(1-(psiHot-psi)*.032,.78,1.1);
-    const cool=TYRE_COOL0+v*TYRE_COOL1,stiff=1+Math.max(0,(st.t[wi]-amb)-40)*.006; // 热得越狠散热越快（辐射/对流非线性），压住过热失控
-    st.t[wi]+=((slipP+rollP)*TYRE_HEAT*c.heat*wf.heat*flex-(st.t[wi]-amb)*cool*(1+wet*.5)*stiff)*dt;
+    const delta=st.t[wi]-amb;
+    const cool=TYRE_COOL0+airSpeed*TYRE_COOL_AIR+treadSpeed*TYRE_COOL_SPIN;
+    const loss=delta*cool*(1+wet*.5)*(1+Math.max(0,delta-40)*.006);
+    const heat=(slipP+rollP*flex)*TYRE_HEAT*c.heat*wf.heat;
+    st.t[wi]+=(heat-loss)*dt;
     if(settings.wear)st.wear[wi]=Math.min(1,st.wear[wi]+slipP*TYRE_WEAR*dt*c.wear*wf.wear);
   }
   // 初始化慢状态：resetPowertrain 调用（发车/复位=新的一套胎，磨耗随之清零）。ta=充气时的环境温度，
   // 是 tyreHotPsi 理想气体膨胀的基准（车库里调的 psi 是这个口径的冷胎压）
   function tyreInit(car){
-    const amb=context.weather?context.weather.temp:TYRE_AMBIENT;
+    const amb=context.weather?.temp??TYRE_AMBIENT;
     car.tyreState={t:[amb,amb,amb,amb],wear:[0,0,0,0],ta:amb};
     car.brakeT=[amb,amb]; // 制动盘温（°C）[前轴,后轴]：发车/复位=冷盘，与「新的一套胎」同一口径；热积分在 490（60/40 分轴热容 + 对流/辐射冷却）
   }

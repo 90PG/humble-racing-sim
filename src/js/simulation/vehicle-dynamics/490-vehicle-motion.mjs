@@ -34,6 +34,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   // 帧率无关性由根目录 verify.js 的多帧率静止起步对比把关（LibreCorsa 同款验证思路）。
   // 卡顿帧封顶 12 步（≈50 ms，与主循环 dt 钳制同量级）并丢弃积压余量（时间预算语义）
   const FIXED_DT=1/240,MOTION_MAX_STEPS=12;
+  // 以干燥场地的滚阻减速度（m/s²）估计胎体屈挠的份额。排水、推开松土等
+  // 额外阻力仍作用于车身，但耗散在路面，不能全算作轮胎发热。
+  const TYRE_FLEX_DRAG=.18;
   // 制动热口径（通用物理 · spec 参数 sp.brakeFade={on,floor,capJ}，缺省 = 街道配方兜底 {450°C, .62, 11 J/K·kg}）。
   // 盘热 = 液压摩擦扭矩×轮速（regen 份进电池不进盘），按前/后轴分温：car.brakeT=[前轴,后轴] 两条平均盘温，
   // 热容 60/40 分轴（前盘大，BRK_CAP_F）；冷却 = 强迫对流 ∝(1+0.09·v) + 辐射 εσA(T⁴−Ta⁴)（BRK_RAD）。
@@ -220,6 +223,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const manual=!!opts.manual,migA=manual?lerp(.45,.15,setup.migrate??.5):.3,migB=1.2-migA;
     const rb=ensureRb(car);
     let {speed,lateral}=car;
+    const weather=tyreOpt?null:context.weather;
+    const windX=weather?.windX||0,windZ=weather?.windZ||0;
     // 路轮角在固定子步内响应。改变路面或车速时，满舵目标可以变，当前轮角仍连续。
     const steerBlend=1-Math.exp(-(manual?24*(setup.steer??1):24)*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
@@ -415,6 +420,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       // 原厂件持续赛道制动会衰减是真实物理，也是 b 档件的核心收益场景
       const bfS=sp.brakeFade,bfOn=bfS?bfS.on:450,bfFloor=bfS?bfS.floor:.62,bfCapJ=bfS?bfS.capJ:sp.mass*11;
       const brkAmb=car.tyreState?car.tyreState.ta:TYRE_AMBIENT;
+      // 风和刚体速度都在世界坐标系中。每子步四轮共用来流，倒车、侧滑同样适用。
+      const airSpeed=tyreOpt?0:Math.hypot(rb.v[0]-windX,rb.v[1],rb.v[2]-windZ);
       let tireLong=0,tireLat=0;
       for(let wi=0;wi<4;wi++){
         const wheel=wheels[wi],isFront=wheel.front,rs=mounts[wi],gnd=gnds[wi],Fz=fzs[wi];
@@ -528,11 +535,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         wheelG[wi]=g;wheelStiff[wi]=stiff;wheelInvD[wi]=invD;wheelTorque[wi]=netTorque;wheelURef[wi]=uRef;
         wheelBrk[wi]=brakeTorque;wheelFree[wi]=driveTorque-reaction;
         if(driveTorque>0){wheelspin=Math.max(wheelspin,clamp((kappa-.12)/.3,0,1));kDrvSum+=kappa;kDrvN++}
-        // 轮胎温度/磨耗积分：滑移耗散功率（除回质量保持 W/kg 口径）+ 制动盘热
-        // 滚动阻力功率 = 路面滚阻系数·该轮载荷·轮缘线速度（抱死时为 0）：与滑移无关的胎侧屈挠生热
-        // 轮胎热 = 轮胎自己的耗散：滑移功（纵×侧）+ 滚阻屈挠。制动盘热不进胎——它进盘（上面 brakeT 积分），
-        // 大卡钳赛用件不该因为「刹车扭矩大」而假性加热轮胎（实测把 b2 推慢 +0.3s 的正是这条旧代理）
-        if(!tyreOpt)tyreStep(car,wi,(Math.abs(fSide)*Math.abs(wheelSide)+Math.abs(fLong)*Math.abs(omega*R-wheelForward))/m,road.rollDrag*fzs[wi]*Math.abs(omega)*R/(gravity*m),Math.abs(speed),step);
+        if(!tyreOpt){
+          const treadSpeed=Math.abs(omega)*R;
+          const slipP=(Math.abs(fSide*wheelSide)+Math.abs(fLong*(omega*R-wheelForward)))/m;
+          const rollP=Math.min(tyre.rollDrag,TYRE_FLEX_DRAG)*Fz*treadSpeed/(gravity*m);
+          tyreStep(car,wi,slipP,rollP,airSpeed,step,treadSpeed);
+        }
         // 制动盘温积分（与胎温同一 !tyreOpt 门控：计划/标定路径不吃）：盘热 = 液压摩擦扭矩×轮速（regen 份进
         // 电池不进盘——动能回收的功率不耗散在盘/片上）。brakeT=[前轴,后轴] 两条平均盘温：热容按 BRK_CAP_F
         // 60/40 分轴（前盘大），每轮生热/冷却都除以本轴总热容（不是每角 1/4——四轮同灌一个池会把等效热容
