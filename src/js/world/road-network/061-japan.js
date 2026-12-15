@@ -1741,7 +1741,7 @@ function makeNationWorld(cfg){
     }
     if(map.seams?.size)blendOverlayGrades(roads,positions,junctions,map.seams);
     const sb=[bbox[0]-4000,bbox[1]-4000,bbox[2]+4000,bbox[3]+4000];
-    const widths=yield* cityWidthSteps(positions,roadOf,roads,junctions,due);
+    const widths=yield* cityWidthSteps(positions,roadOf,roads,junctions,due,N.key==='nz');
     const splitPlans=N.key==='japan'?alignOneWaySplits(positions,roadOf,roads,junctions):[];
     for(const {road,blendLength} of splitPlans)if(widths){
       const start=positions[road._start*4+3];

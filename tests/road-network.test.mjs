@@ -189,7 +189,7 @@ const junctionWidths=vm.runInNewContext(
     smooth:t=>t*t*(3-2*t),lerp:(a,b,t)=>a+(b-a)*t
   });
 
-function forkFixture({oneway=true,reverse=false,sideStreet=false,intermediate=false,structure=0,gap=0}={}){
+function forkFixture({oneway=true,reverse=false,sideStreet=false,intermediate=false,structure=0,gap=0,nz=false,ramp}={}){
   const roads=[],points=[],owners=[];
   const add=(w,lanes,oneway,list)=>{
     const rd={w,lanes,oneway,datum:true,rank:2,structure:0,_start:owners.length};
@@ -213,9 +213,13 @@ function forkFixture({oneway=true,reverse=false,sideStreet=false,intermediate=fa
   const nodes=[[1,[1,2,oneway?7:11]],[2,[6,oneway?11:7,12]]];
   if(sideStreet)nodes.pop();
   roads[0].structure=structure;
+  if(ramp){
+    for(const r of roads){r.datum=false;r.rank=1}
+    Object.assign(roads[1],ramp);
+  }
   const p=new Float32Array(points);
   p[5]+=gap;
-  const widths=junctionWidths(p,owners,roads,new Map(reverse?nodes.reverse():nodes));
+  const widths=junctionWidths(p,owners,roads,new Map(reverse?nodes.reverse():nodes),nz);
   return {p,sections:widths?.sections};
 }
 
@@ -237,6 +241,23 @@ test('bridge abutments divide only at flush joints and never across a tunnel',()
   assert.equal(flush.p[28]-flush.p[8],5);
   for(const opts of [{structure:1,gap:4},{structure:-1}]){
     const {p,sections}=forkFixture(opts);
+    assert.equal(p[8],0);
+    assert.equal(p[28],0);
+    assert.ok(!sections?.has(1));
+  }
+});
+
+test('an NZ one-way bridge divides its three lanes between the through road and exit',()=>{
+  const base={nz:true,structure:1,ramp:{}};
+  const {p,sections}=forkFixture(base);
+  assert.equal(p[28]-p[8],5);
+  assert.equal(sections.get(2).width,3.5);
+  assert.equal(sections.get(7).width,6.5);
+  assert.equal(sections.get(2).parent,1);
+  assert.equal(sections.get(7).parent,1);
+  for(const opts of [{nz:false},{gap:.5},{structure:0},{oneway:false},
+    {ramp:{fixedProfile:true}},{ramp:{datum:true}},{ramp:{passage:true}},{ramp:{rank:2}}]){
+    const {p,sections}=forkFixture({...base,...opts});
     assert.equal(p[8],0);
     assert.equal(p[28],0);
     assert.ok(!sections?.has(1));
