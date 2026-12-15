@@ -233,6 +233,10 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
         raise(i,Math.min(next,cap));
       }
     }
+    applyDeckFit(proposed);
+  }
+  function applyDeckFit(proposed){
+    const fitted=i=>proposed.get(i)??height(i);
     // Check the interpolated crossing before applying any part of the fit.
     // Raising a deck is safe for traffic below, but there may be another
     // bridge above this deck or above one of the connecting ramps.
@@ -254,6 +258,41 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
       if(levels)levels[i]=Math.min(32767,levels[i]+Math.round(delta*100));
       at(i).estimatedGrade=true;
     }
+  }
+  // A way boundary over a river is not an abutment. If every connected
+  // deck rises away from the same sag, support the shared node from the
+  // first real control on each arm. Never jump to an adjacent carriageway.
+  function bridgeJoint(group){
+    const start=height(group[0]),arms=[];
+    let support=Infinity,steep=false;
+    for(const i of group){
+      const r=at(i);
+      if(!end(r,i)||r.structure!==1||r.datum||r.fixedProfile||r.surveyed||r.openApproach||
+         Math.abs(height(i)-start)>.001)return;
+      const dir=i===r._start?1:-1,threshold=r.rank===0?.105:.17;
+      let k=i;
+      do{
+        if(Math.abs(height(k+dir)-height(k))>threshold*Math.abs(distance(k+dir)-distance(k))+.001)steep=true;
+        k+=dir;
+      }while(!end(r,k)&&!joins.has(k));
+      const run=Math.abs(distance(k)-distance(i));
+      if(run<.25||height(k)<=start+.4||group.includes(k))return;
+      support=Math.min(support,height(k));
+      arms.push({i,k,dir,run});
+    }
+    if(!steep)return;
+    const proposed=new Map();
+    for(const {i,k,dir,run} of arms){
+      for(let j=i;j!==k;j+=dir){
+        const t=Math.abs(distance(j)-distance(i))/run;
+        const y=support*(1-t)+height(k)*t;
+        if(y>height(j)+.0001)proposed.set(j,y);
+      }
+    }
+    applyDeckFit(proposed);
+  }
+  for(const [i,group] of joins){
+    if(i===group[0]&&group.length>1&&at(i).structure===1)bridgeJoint(group);
   }
   for(const r of roads){
     if(r.structure!==1||r.surveyed||r.openApproach||(r.fixedProfile||r.datum)&&!r.blendedDeck)continue;

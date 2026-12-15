@@ -150,10 +150,29 @@ test('a dip extending into a reversed approach keeps both ends of the junction t
   assert.ok(y[0]>18&&y[0]===y[6]);
   assert.equal(y[3],20);
   for(const [a,b] of [[0,1],[1,2],[4,5],[5,6]])assert.ok(Math.abs(y[a]-y[b])<=7*.14+1e-6);
-  for(const flag of [{datum:true},{fixedProfile:true},{openApproach:true},{structure:1}]){
+  for(const flag of [{datum:true},{fixedProfile:true},{openApproach:true},{structure:1,fixedProfile:true}]){
     const {y}=deckTrack([bridge,{...bank,...flag}],[[0,6]]);
     assert.equal(y[0],15);
     assert.deepEqual(y.slice(3),[20,20,18,15]);
+  }
+});
+
+test('connected estimated spans carry the roadway across a low joint without moving surveyed arms',()=>{
+  const a={points:[[-20,20],[-10,14],[0,10]]};
+  const b={points:[[15,21],[7,12],[0,10]]};
+  const c={points:[[0,10],[8,12,3],[16,21,6]]};
+  const groups=[[2,5,6]];
+  const {y}=deckTrack([a,b,c],groups);
+  assert.equal(y[0],20);
+  assert.equal(y[2],20);
+  assert.equal(y[5],y[2]);
+  assert.equal(y[6],y[2]);
+  assert.equal(y[3],21);
+  assert.equal(y[8],21);
+  assert.ok(y[1]>=20&&y[4]>=20&&y[7]>=20);
+  for(const protectedArm of [{fixedProfile:true},{structure:0},{datum:true}]){
+    const kept=deckTrack([a,b,{...c,...protectedArm}],groups).y;
+    assert.deepEqual([kept[2],kept[5],kept[6]],[10,10,10]);
   }
 });
 
