@@ -36,6 +36,7 @@ const BLOCKS = [
     'src/data/nz-portal-survey.js',
     'src/data/nz-huka.js',
     'src/data/nz-scenic-dem.js',
+    'src/data/nz-landmark-dem.js',
     'src/data/nation-tracks.js',
     'src/js/world/track/020-stages.js',
     'src/js/world/track/020-default-stages.js',
@@ -553,7 +554,7 @@ function buildWeb(outDir) {
       'src/js/world/062-wellington-landmarks.js'],
   };
   const exclude = WEB_SITE_EXCLUDE[WEB_SITE];
-  if(exclude)exclude.push('src/data/nz-huka.js','src/data/nz-scenic-dem.js');
+  if(exclude)exclude.push('src/data/nz-huka.js','src/data/nz-scenic-dem.js','src/data/nz-landmark-dem.js');
   if (exclude) for (const b of blocks) b.files = b.files.filter(f => !exclude.includes(f.file));
   // japan 口径补拼 063-imagery（该文件只在 HD 的 hdSources 里拼接；地面贴图消费下面的 IMAGERY_LIVE 注入）。
   // 文件内只有 window/typeof 守卫的模块级语句，插在 061-japan 之后即安全

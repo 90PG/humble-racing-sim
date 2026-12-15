@@ -175,6 +175,7 @@ function streamWants(S,cx,cz,ci){
     if(d2<=420*420)S.keepChunks.add(k);
   }
   const R=S.view;
+  if(positions)cityApi.landmarkTerrain?.want(cx,cz,(i,j)=>S.wantTiles.add(tileKey(i,j)));
   // A second, narrow window at ten seconds of travel. Always retain
   // the full local window for junctions, reversing and emergency stops.
   if(positions&&S.lead){

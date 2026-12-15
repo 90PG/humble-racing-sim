@@ -15,7 +15,7 @@ Wellington 大区卡直接进入 Greater Wellington。惠灵顿 City、Porirua�
 
 `tools/nz-build-all.sh --strict` 联网核对全国源，同步 16 区的道路、地表、地址、海岸线、SH 编号及 `maps/nz-streets.gz`。设施层包含路灯、机动车信号、信号过街、停车、让行、限速牌和 NPC 使用的交通规则。`.map-cache/nz-survey-build/bin/python tools/nz_map.py streets --offline` 只适用于同一份已安装路网的设施重建。增量测绘、导出与来源校验见[生成器说明](./nz-map-builder.md)，覆盖统计见[路线图](./nz-map-roadmap.md)。
 
-[NZ Map Builder](./nz-map-builder.md) 以 480 × 720 米为测绘单位，合并为可分块加载的道路、住宅和标线包。它复用全国版的坐标、OSM 和已缓存图幅。首次可选临时下载，之后用同一测绘库续建。旧的独立测宽脚本仍可用于研究单组断面。批量生成优先使用生成器。
+[NZ Map Builder](./nz-map-builder.md) 以 480 × 720 米为测绘单位，合并为可分块加载的道路、住宅和标线包。它复用全国版的坐标、OSM 和已缓存图幅。默认逐块清理新增栅格，之后用同一测绘库续建。旧的独立测宽脚本仍可用于研究单组断面。批量生成优先使用生成器。
 
 新西兰版直接使用路包中的完工面高程，取消旧的 0.16 米统一铺装抬升。普通地面道路沿最终路肩和路口外缘细分近景地形。接缝目标约 5 毫米，给深度缓冲和位置量化留余量。轮胎采样同一批地形三角形。相邻的下层道路、隧道口和真实高差会限制地面抬升，必要时保留挡墙。该规则直接应用于全国版基础路网，未测绘住宅的区域也生效。
 
@@ -121,7 +121,11 @@ tools/nz-build-all.sh --region nelson
 tools/nz-build-all.sh --offline --strict
 ```
 
-按需要选择其中一条。首次运行会联网拉取资料，后续按输入指纹续建。单区重算也会检查全国源的一致性。下载量较大的正射影像默认只处理已安装、已缓存及抽查范围。用 `--expand 8` 继续扩展高分辨率主路和桥面测区。
+按需要选择其中一条。首次运行会联网拉取资料，后续按输入指纹续建。单区重算也会检查全国源的一致性。下载量较大的正射影像默认只处理已安装、已缓存及抽查范围。用 `--expand 8` 继续扩展高分辨率主路和桥面测区。每次下载一个测区所需的新栅格，保存并校验派生成果后释放本块临时文件。原有缓存保持不变。详细选项见[生成器说明](nz-map-builder.md)。
+
+### 独立地标地形
+
+小范围地形由 `tools/nz-landmark-dem.mjs` 单独生成并随游戏源码分发。常规全国更新无需该工具的缓存。地标模型位置变化、LINZ 原生高程或 OSM 海岸线更新后，可按[地标地形核查](nz-terrain-check.md)重建。Huka 和好牧羊人教堂保留各自的专用地形。
 
 ```sh
 PY=.map-cache/nz-survey-build/bin/python
@@ -131,13 +135,14 @@ $PY tools/nz_map.py verify
 node harness/nz-road-coordinates.js
 node harness/wellington-seams.js --grades --strict
 node harness/wellington-seams.js --national
+node harness/wellington-seams.js --castlepoint
 node tools/nz-tunnel-survey.mjs --offline --check
 npm run build
 ```
 
 ## 数据许可
 
-洞口地形及路面高程估计使用 [LINZ NZ 1m DEM](https://data.linz.govt.nz/)，© Toitū Te Whenua Land Information New Zealand，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。
+地标地形、洞口地形及路面高程估计使用 [LINZ NZ 1m DEM](https://data.linz.govt.nz/)，© Toitū Te Whenua Land Information New Zealand，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。
 
 Takarau 测宽使用 Wellington 2025 正射影像及 Wellington 2013–2014 LiDAR DEM、DSM，来源为 [Toitū Te Whenua Land Information New Zealand](https://data.linz.govt.nz/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。试点区域较新的高程图幅有缺测，测量使用有有效值的较早测区。
 

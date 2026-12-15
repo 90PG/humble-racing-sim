@@ -5,6 +5,7 @@
 const tileKey=(ix,iz)=>(ix+8192)*16384+(iz+8192);
 function tileFine(ix,iz){
   // Preserve narrow gorges and shorelines beyond the road detail radius.
+  if(game.track.nation==='nz'&&cityApi.landmarkTerrain?.fine(ix,iz))return true;
   if(game.track.nation==='nz'&&typeof NZ_SCENIC_DEM!=='undefined'){
     for(const layers of Object.values(NZ_SCENIC_DEM))for(const {elevGrid} of layers){
       const [x,z,step,w,h]=elevGrid;
@@ -53,7 +54,9 @@ function cityGroundVertex(x,z,vertex,beds){
       return lerp(y,Math.min(y,channel.y-.38),blend);
     }
   }
-  return beds&&!vertex.portal&&!vertex.water&&vertex.clearLot?beds(x,z,y,vertex.roadDistance):y;
+  if(vertex.portal||vertex.water||!vertex.clearLot)return y;
+  const ground=beds?beds(x,z,y,vertex.roadDistance):y;
+  return cityApi.landmarkTerrain?.foundation(x,z,ground,vertex.roadDistance)??ground;
 }
 // Parts of the same house can fall on either side of a streaming boundary.
 // For unloaded neighbours, sample just the surrounding graded grid nodes.
