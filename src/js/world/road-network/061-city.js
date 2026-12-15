@@ -1085,7 +1085,7 @@ function cityNearest(x,z,hint=-1,y=null){
   const S=game.track.samples,previous=hint>=0?S[hint]:null;
   if(previous&&previous.road!==S[index].road&&y!=null){
     const rd=game.track.roads[previous.road];
-    if(rd.datum){
+    if(rd.datum||game.track.nation==='nz'&&rd.rank<=2&&rd.structure===0&&!rd.boreApproach){
       let closest=Infinity,match=-1;
       for(let k=Math.max(hint-2,rd._start);k<Math.min(hint+2,rd._end);k++){
         const a=S[k],b=S[k+1],dx=b.p.x-a.p.x,dz=b.p.z-a.p.z;

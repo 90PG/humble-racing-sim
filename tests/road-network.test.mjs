@@ -414,6 +414,21 @@ test('a map handoff recovers the occupied lane and preserves speed relative to t
   assert.equal(pavementFrame(),undefined);
 });
 
+test('unsurveyed motorway keeps the occupied lane until the car leaves its footprint',()=>{
+  const points=[[0,10,0],[0,10,10],[3,10.22,0],[3,10.22,10]];
+  const samples=points.map(([x,y,z],i)=>({p:{x,y,z},t:{x:0,z:1},w:i<2?7.4:3.9,road:i>>1}));
+  const roads=[0,2].map(i=>({_start:i,_end:i+1,structure:0,rank:0}));
+  const positions=points.flatMap(p=>[...p,0]);
+  const ctx={game:{track:{nation:'nz',samples,positions,roads}},
+    citySamplesNear:()=>[0,1,2,3],clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),lerp:(a,b,t)=>a+(b-a)*t,
+    roadFoot:()=>{},footD:Infinity};
+  const nearest=vm.runInNewContext(city.slice(city.indexOf('const cityNearestTmp='),city.indexOf('const cityWaterTmp='))+'\ncityNearest',ctx);
+  assert.equal(nearest(2.1,3,0,10).sample.road,0);
+  assert.equal(nearest(4,3,0,10).sample.road,1);
+  assert.equal(nearest(2.1,11,1,10).sample.road,1);
+  assert.equal(nearest(2.1,3,0,10.6).sample.road,1);
+});
+
 test('overlapping NZ lanes support their own wheels until they leave the strip',()=>{
   const ctx=twoLanes([[0,10,0],[0,10,25],[6,10.45,0],[6,10.45,25]]);
   ctx.game.track.nation='nz';
