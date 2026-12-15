@@ -1,5 +1,44 @@
 # 新西兰地标地形核查
 
+## 独立地标覆盖
+
+全国道路检查沿可驾驶的路网取样。临海灯塔的山脊、停车场到山顶之间的地形和岸线可能超出该范围。地标工具单独生成 `src/data/nz-landmark-dem.js`，全国地图生成器无需读取地标工具的缓存或下载这些窗口。已提交的覆盖数据随游戏构建，运行时按位置解码。
+
+本次清单包含 62 处。59 处使用 LINZ 原生 1 米裸地高程，按游戏世界坐标对齐到 2.5 米格网，高程以分米保存。Huka Falls、好牧羊人教堂沿用已有专用地形。Tui 巨型啤酒瓶所在格使用全国等高线补值。新数据仅在局部范围生效，内陆边缘用 36 米过渡，沿海边缘用 80 米过渡。重叠区域只混合一次。灯塔塔基按模型尺寸和地形三角形覆盖范围找平，城区塔楼避开道路、隧道和水面。
+
+六处沿海地标用 OSM 岸线区分海面和陆地。保留潮间带有效高程，海上无回波的位置按水下 1.2 米处理。Nugget Point 有 915 个陆地缺测格，距离有效陆地点不超过 20 米，采用周边高程插值。更大的缺测区保留底图回退。海床和插值点均不计为 LiDAR 实测。陆地覆盖率及下方 250 米样区统计的分母不同。
+
+## Castlepoint 灯塔
+
+[从停车点进入游戏](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-40.90259754,176.2275322&imagery=1)。停车点在 OSM 道路 `27575805`，距灯塔约 408 米。导航停在道路上，模型仍在海岬。手机低画质常规地形半径约 392 米，临近地标时额外保留塔基周围及视线经过的地形瓦片。
+
+| 位置或数据 | 核查结果 |
+| --- | --- |
+| 塔心 | 游戏坐标 `288656, -61035`，约 `-40.900449, 176.231464` |
+| 原生高程 | Wellington 2013–2014 测区，图幅 `BP36_10000_0205`，中心约 31.39 米。图幅记录无法精确到单个像素的拍摄日 |
+| 局部地形 | 覆盖 860 × 800 米。345 × 321 个格点中的 64,432 个缺测点全部位于海上 |
+| 实际地面 | 原先约 24.26 米、10 米网格。覆盖后塔心约 31.40 米、2.5 米网格，停车点约 1.44 米 |
+
+## 重建和验收
+
+在带有全国地图、道路高程覆盖记录、LINZ 索引和 OSM PBF 的开发目录运行。依赖与全国生成器相同。若 Python 环境位置不同，用 `PYTHON` 指定解释器。
+
+```sh
+node tools/nz-landmark-dem.mjs
+node tools/nz-landmark-dem.mjs --offline --check
+node harness/wellington-seams.js --landmarks
+node harness/wellington-seams.js --castlepoint
+node harness/wellington-seams.js --huka
+node harness/wellington-seams.js --tekapo
+node --test tests/nz-landmark-terrain.test.mjs tests/nz-stream-coverage.test.mjs tests/nz-road-bed.test.mjs
+```
+
+工具从模型清单和区域包读取坐标，按地标顺序采样，回读派生文件并核对 SHA-256，再删除该地标的新原始窗口。`.map-cache/nz-landmarks/audit.json` 记录图幅版本、原生中心高程、缺测数、插值数和校验值。`ground.json` 为离线道路整平后的格网抽查，包含塔基边缘或中心附近 3 米范围的高低点。它不包含网页端全部装饰、路缘细分和水面渲染。实景复查还要分别打开和关闭影像，检查停车点、塔基、远处海面、道路和路肩。
+
+数据来自 [Toitū Te Whenua LINZ](https://www.linz.govt.nz/data/linz-data-service)（CC BY 4.0）及 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL）。已裁切、重投影并局部插值。
+
+## 原始地形对照
+
 以地标为圆心取半径 250 米内的像元，中心取最近格。全国使用本地 LINZ 8 米图块（可能含等高线补值），惠灵顿使用 12 米城市网格。高度单位米。缺块可能联网加载，空值可能是水面。未计入运行时混合、局部覆盖和网格简化。
 
 |地点|间距|中心|范围|有效 %|缺块 %|空值 %|

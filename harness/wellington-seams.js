@@ -9,10 +9,33 @@ const code=[
   ...['nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
   process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
-  world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),'const settings={traffic:0};',
+  world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),
+  fs.existsSync('src/data/nz-landmark-dem.js')?read('data/nz-landmark-dem'):'',
+  'const FINE_CELL=2.5,samplesNear=citySamplesNear;',
+  'const settings={traffic:0};',
   nation.slice(0,nation.indexOf('  return N;')),
+  `N.landmarkGround=(track,detail,x,z,cell,radius)=>{
+    game.track=track;ROAM_ROADS=track.roads;
+    cityApi={...N.api,terrain:(a,b)=>N.terrain(a,b,detail)};
+    const div=10,x0=Math.floor(x/cell-5)*cell,z0=Math.floor(z/cell-5)*cell;
+    const h=new Float32Array(121);
+    let clearance=Infinity;
+    for(let i=0;i<h.length;i++){
+      const a=x0+i%11*cell,b=z0+Math.floor(i/11)*cell,vertex={water:false};
+      h[i]=cityGroundVertex(a,b,vertex);
+      if(Math.hypot(a-x,b-z)<radius+cell)clearance=Math.min(clearance,vertex.roadDistance);
+    }
+    const height=(u,v)=>tileSurfaceHeight({x0,z0,cell,div,h},u,v);
+    const actual=height(x,z);
+    let low=actual,high=actual;
+    for(let i=0;i<128;i++){
+      const angle=i*Math.PI/64,y=height(x+radius*Math.cos(angle),z+radius*Math.sin(angle));
+      low=Math.min(low,y);high=Math.max(high,y);
+    }
+    return {low,high,actual,clearance:Number.isFinite(clearance)?clearance:null};
+  };`,
   'return Object.assign(N,{game,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
-  'const nav={};',process.argv.includes('--grades')?read('data/nz'):'const NZ_INDEX=[];',
+  'const nav={};',process.argv.includes('--grades')||process.argv.includes('--landmarks')?read('data/nz'):'const NZ_INDEX=[];',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:NZ_INDEX,aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
 const {api,N,nationDecodePack,nationAeqdToGeo}=new Function('RallyRuntime',code)(require('../src/js/application/runtime.mjs'));
@@ -297,9 +320,58 @@ function surveyApproach(track,k){
 
 // Rebuild the actual road around each suspect terrain sample, including
 // detailed DEM interpolation, city overlays and structure fitting.
-async function auditRoadGrades(){
+function localDem(x,z){
   const {demSurface}=require('../src/js/world/terrain/nz-dem-window.mjs');
   const {demBlocks,gridPoint}=require('../src/js/world/terrain/nz-dem-grid.mjs');
+  const blocks=demBlocks(...gridPoint(...N.projectNz(x,z)),3350).flatMap(b=>{
+    const file='maps/nz-dem8/'+b.key+'.gz';
+    return fs.existsSync(file)?[{...b,data:new Int16Array(Uint8Array.from(zlib.gunzipSync(fs.readFileSync(file))).buffer)}]:[];
+  });
+  assert(blocks.length,'missing offline DEM '+[x,z]);
+  return {dem:demSurface(x,z,N.projectNz,blocks)};
+}
+
+async function auditLandmarks(){
+  const data=new Function(read('data/nz-landmark-dem')+';return NZ_LANDMARK_DEM;')();
+  const marks=new Function(world('062-nz-landmarks')+';return NZ_EXTRA_LANDMARKS;')();
+  const groups=Map.groupBy(data,p=>N.desired(p.x,p.z).join(','));
+  const results=[];
+  for(const [key,sites] of groups){
+    N.resident=key.split(',').filter(Boolean);
+    for(const id of N.packs.keys())if(!N.resident.includes(id))N.packs.delete(id);
+    for(const id of N.resident)if(!N.packs.has(id))N.packs.set(id,load(id));
+    N.refreshLayers();
+    for(const {n,x,z,step,pad} of sites){
+      const detail=localDem(x,z);
+      const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
+      map.roads=map.roads.filter(r=>{
+        const q=r[7];
+        for(let i=0;i<q.length;i+=4)if(Math.abs(q[i]-x)<2000&&Math.abs(q[i+1]-z)<2000)return true;
+        return false;
+      });
+      map.buildings=[];
+      const {track}=await N.buildTrack(map,detail);
+      const mark=marks.find(m=>m.n===n);
+      const {driveX=x,driveZ=z}=mark||{};
+      const access=N.near(track,driveX,driveZ);
+      const level=N.terrain(x,z,detail);
+      const check=N.landmarkGround(track,detail,x,z,step,pad?pad[0]-step*Math.SQRT2:3);
+      const row={n,x,z,level,access:access.distance,way:track.roads[access.sample.road].id,...check};
+      assert([level,row.actual,row.low,row.high].every(Number.isFinite),n);
+      if(pad){
+        assert(access.distance<5,n+' parking');
+        assert(Math.max(level-row.low,row.high-level)<.01,n+' foundation');
+      }
+      results.push(row);
+      console.log(n,level.toFixed(2),check.actual.toFixed(2),check.low.toFixed(2),check.high.toFixed(2),check.clearance);
+    }
+  }
+  fs.mkdirSync('.map-cache/nz-landmarks',{recursive:true});
+  fs.writeFileSync('.map-cache/nz-landmarks/ground.json',JSON.stringify(results,null,2));
+  console.log('Checked',results.length,'landmark grids');
+}
+
+async function auditRoadGrades(){
   const root='.map-cache/road-dem/';
   const {slopes}=JSON.parse(fs.readFileSync(root+'road-coverage.json'));
   const remaining=new Set(slopes),results=[];
@@ -316,12 +388,7 @@ async function auditRoadGrades(){
     for(const p of candidates){
       if(!remaining.has(p))continue;
       const {x,z}=p;
-      const blocks=demBlocks(...gridPoint(...N.projectNz(x,z)),3350).flatMap(b=>{
-        const file='maps/nz-dem8/'+b.key+'.gz';
-        return fs.existsSync(file)?[{...b,data:new Int16Array(Uint8Array.from(zlib.gunzipSync(fs.readFileSync(file))).buffer)}]:[];
-      });
-      assert(blocks.length,'missing offline DEM '+p.way);
-      const detail={dem:demSurface(x,z,N.projectNz,blocks)};
+      const detail=localDem(x,z);
       const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
       // Only build the window around the sample. Preserve whole ways,
       // their bridge approaches and the original junction keys.
@@ -519,6 +586,21 @@ async function main(){
     console.log({east:east.p.y,west:west.p.y,road:hit.p.y,stations,maxGrade});
     return;
   }
+  if(process.argv.includes('--castlepoint')){
+    const {x,z,driveX,driveZ}=new Function(world('062-nz-landmarks')+
+      ';return NZ_EXTRA_LANDMARKS.find(m=>m.model==="castlepointlighthouse")')();
+    const {landmarkTerrain}=N.api;
+    assert(landmarkTerrain.fine(Math.floor(x/160),Math.floor(z/160)));
+    const {track}=await N.buildTrack(N.mergedMap(false,driveX,driveZ));
+    const hit=N.near(track,driveX,driveZ);
+    const distance=Math.hypot(x-hit.p.x,z-hit.p.z);
+    assert(hit.distance<3&&distance>395&&distance<420,'Castlepoint parking access');
+    assert(Math.abs(N.terrain(x,z)-31.39)<.05,'lighthouse foundation');
+    assert(N.terrain(x+165,z)<0&&N.terrain(x+550,z)<0,'ocean off Castlepoint');
+    assert(N.terrain(driveX,driveZ)>0&&N.terrain(driveX,driveZ)<3,'Castlepoint beach');
+    console.log({way:track.roads[hit.sample.road].id,distance,ground:N.terrain(x,z),beach:N.terrain(driveX,driveZ)});
+    return;
+  }
   if(process.argv.includes('--tekapo')){
     N.resident=['canterbury'];
     N.packs.set('canterbury',load('canterbury'));
@@ -575,6 +657,7 @@ async function main(){
     console.log({nodes:path.length,destinationDistance:b.distance});
     return;
   }
+  if(process.argv.includes('--landmarks'))return auditLandmarks();
   if(process.argv.includes('--grades'))return auditRoadGrades();
   if(process.argv.includes('--national'))return checkNationalStructures();
   const map=N.mergedMap(true,0,0),{joins,unmatched}=inspect(map);

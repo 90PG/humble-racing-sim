@@ -899,6 +899,8 @@ function makeNationWorld(cfg){
     return Number.isFinite(height)?height:0;
   }
   const tunnelData=N.key==='nz'&&typeof NZ_PORTAL_SURVEY!=='undefined'?NZ_PORTAL_SURVEY:null;
+  const landmarkTerrain=N.key==='nz'&&typeof NZ_LANDMARK_DEM!=='undefined'?
+    RallyRuntime.nzLandmarkTerrain(NZ_LANDMARK_DEM):null;
   let survey=tunnelData&&RallyRuntime.portalSurvey(tunnelData);
   N.terrain=(x,z,detail=N.detail)=>{
     let height=nationTerrainBase(x,z,detail);
@@ -931,6 +933,7 @@ function makeNationWorld(cfg){
       height=lerp(height,h,smooth(clamp(edge/JAPAN_TERRAIN_BLEND,0,1)));
       break;
     }
+    if(landmarkTerrain)height=landmarkTerrain.terrain(x,z,height);
     return survey?survey.terrain(x,z,height):height;
   };
   N.activeCityOverlays=()=>N.cityOverlays.filter(o=>o.data&&N.resident.includes(o.config.region));
@@ -2015,6 +2018,9 @@ function makeNationWorld(cfg){
     const skins=residentSkins().filter(p=>p&&p._info);
     // 精细包可独立提供海岸和地面轨道，不能以是否有 SKPV 决定是否绘制。
     const details=(track.details||[]).filter(d=>Math.max(Math.abs(cx-d.origin[0]),Math.abs(cz-d.origin[1]))<JAPAN_BUILD_R+d.radius+450);
+    if(landmarkTerrain)for(const s of landmarkTerrain.coasts){
+      if(Math.max(Math.abs(cx-s.x),Math.abs(cz-s.z))<JAPAN_BUILD_R+4000)details.push({sea:s.sea,rails:[]});
+    }
     if(!skins.length&&!details.length)return;
     const R=JAPAN_BUILD_R;
     const faces=[],lines=[];let palette=null;
@@ -2604,7 +2610,7 @@ function makeNationWorld(cfg){
 
   // 注册：api/world 与 buildLandmarks（通用着色盒塔模型，東京/惠灵顿手作模型不在其列）
   N.api={
-    id:N.key,label:cfg.label,rings:null,
+    id:N.key,label:cfg.label,rings:null,landmarkTerrain,
     bounds:[0,0,1,1],preview:[],districts:[],landmarks:[],map:null,mapVersion:0,
     world:null,start:[0,0],
     get terrainCredit(){

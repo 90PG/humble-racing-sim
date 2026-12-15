@@ -555,7 +555,8 @@ function nzRegionalTower({h,style},add,box){
   const gothic=style==='gothic',modern=style==='modern',classic=style==='classic';
   const cap=gothic?7:classic?3:1,top=h-cap,face=top-2;
   const color=({modern:0xbfc7c8,classic:0xe4cda2,deco:0xf3e5c1,gothic:0x47675f,keepclock:stone})[style];
-  box(0,.45,0,5,.9,5,stone);
+  // The final verge can slope under a corner next to an intersection.
+  box(0,-.3,0,5,2.4,5,stone);
   box(0,top/2,0,3.6,top,3.6,color);
   for(const s of [-1,1]){
     for(const t of [-1,1])box(s*1.76,top*.5,t*1.76,.44,top,.44,modern?ink:ivory);
@@ -657,5 +658,5 @@ const NZ_EXTRA_LANDMARKS=[
   {n:'Kiwi 360 巨型猕猴桃',model:'kiwi360',x:309492,z:-405784,rx:5,rz:5,h:9,kind:'attraction'},
   {n:'凯库拉巨型岩龙虾',model:'crayfish',x:72538,z:102252,rx:6,rz:4,h:6,kind:'attraction'},
   {n:'Tui 巨型啤酒瓶',model:'bigtui',x:245673,z:-93653,rx:3,rz:3,h:9,kind:'attraction'},
-  {n:'雷因加角灯塔',model:'capereingalighthouse',x:-10945,z:-787434,rx:4,rz:4,h:18,kind:'attraction'},
+  {n:'雷因加角灯塔',model:'capereingalighthouse',x:-10945,z:-787434,driveX:-10782,driveZ:-786906,rx:4,rz:4,h:18,kind:'attraction'},
 ];
