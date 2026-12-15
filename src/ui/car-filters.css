@@ -25,7 +25,7 @@
   --cf-highlight: #f6c9764a;
   --cf-field: #fffbf0;
 }
-#menu #quick-car:has(#car-choices:not(.hidden)) {
+:is(#menu,#drive-garage) #quick-car:has(#car-choices:not(.hidden)) {
   width: min(990px, calc(100% - var(--sal) - var(--sar) - 24px));
   height: min(900px, calc(100dvh - var(--sat) - var(--sab) - 26px));
   overflow: hidden;
@@ -155,10 +155,29 @@
     .car-groups small { display: none; }
   }
   #quick-car .car-filters { padding-block: 6px; }
-  #menu #quick-car:has(#car-choices:not(.hidden)) { height: calc(100dvh - var(--sat) - var(--sab) - 12px); padding-bottom: 4px; }
+  :is(#menu,#drive-garage) #quick-car:has(#car-choices:not(.hidden)) { height: calc(100dvh - var(--sat) - var(--sab) - 12px); padding-bottom: 4px; }
   #quick-car .car-card img { height: min(22dvh, 96px); object-fit: contain; }
   #quick-car .car-photo small { top: 2px; left: 2px; padding: 2px 4px; font-size: 9px; }
   #quick-car .car-card { padding-bottom: 7px; }
   #quick-car .car-card strong { font-size: 14px; }
   #quick-car .car-card :is(span, em) { margin-top: 2px; line-height: 1.22; }
+}
+
+/* On the road the existing garage opens over the frozen view or pause map. */
+#drive-garage {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0; background: transparent;
+  width: 100%; max-width: none; height: 100dvh; max-height: none; pointer-events: auto;
+}
+#drive-garage::backdrop { background: #091c28b8; }
+#drive-garage .drive-sections { position: sticky; top: 0; z-index: 3; padding-block: 6px; background: var(--paper); }
+#drive-garage .drive-sections button { min-height: 37px; padding-inline: 3px; }
+#drive-garage .paint-sw { width: 34px; height: 34px; }
+#drive-garage #car-deploy { padding-top: 6px; }
+#quick-garage .drive-tools { margin: 8px 0 4px; }
+#quick-garage .drive-tools button { min-height: 36px; }
+#quick-garage .drive-tools kbd { font-size: 10px; }
+@media (max-height: 460px) {
+  #drive-garage #quick-car { width: min(830px, calc(100% - 24px)); max-height: calc(100dvh - var(--sat) - var(--sab) - 12px); padding-block: 6px; }
+  #drive-garage .wheel-editor:has(#wheel-controls.hidden) { display: none; }
+  #drive-garage .drive-sections button { min-height: 31px; }
 }

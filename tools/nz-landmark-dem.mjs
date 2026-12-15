@@ -87,14 +87,6 @@ function landmarks(){
   const utm=new Function('return '+config.match(/utm:({[^}]+})/)[1])();
   const toGame=proj4('+proj=utm +zone='+utm.zone+' +south +ellps=WGS84 +units=m',world);
   const sites=[...extra];
-  for(const [region,names] of [['otago',['Dunedin','Larnach Castle']],['auckland',['Eden Park']]]){
-    const data=gunzipSync(fs.readFileSync('maps/nz-'+region+'.gz'));
-    const {pois}=JSON.parse(data.subarray(12,12+data.readUInt32LE(8)));
-    for(const name of names){
-      const [n,x,z,rx,rz]=pois.find(row=>row[0]===name);
-      sites.push({n,x,z,rx,rz});
-    }
-  }
   for(const {n,x,z,rx,rz} of city){
     const [e,s]=toGame.forward([utm.easting+x,utm.northing-z]);
     sites.push({n,x:e,z:-s,rx,rz});
@@ -111,7 +103,7 @@ function landmarks(){
     const baseRadius=model==='castlepointlighthouse'?3.9:model==='capereingalighthouse'?5:
       style==='light'||style==='stripe'?(h<12?2.1:3):0;
     const footing=model==='regionaltower'&&!coast?
-      (style==='water'?6.6:style==='keep'?4.6:Math.SQRT2*2.5):0;
+      (style==='water'?6.1:style==='keep'?3.15:Math.hypot(rx,rz)):0;
     return {id,n,x,z,bounds,step,blend:coast?80:36,coast,existing,baseRadius,footing};
   }).sort((a,b)=>Number(b.id==='castlepoint')-Number(a.id==='castlepoint')||Number(b.coast)-Number(a.coast));
 }

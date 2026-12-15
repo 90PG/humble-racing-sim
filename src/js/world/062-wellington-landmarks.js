@@ -5,24 +5,24 @@ const WELLINGTON_LANDMARKS=[
   {n:'国会大厦',x:-12.5,z:-966,driveX:102,driveZ:-978,blocks:[[-12,-966]],model:wellingtonParliament},
   {n:'蒂帕帕博物馆',x:496,z:409,yaw:-2.8,driveX:463,driveZ:509,blocks:[[496,409],[435,443],[441,427]],model:wellingtonTePapa},
   {n:'惠灵顿火车站',x:345,z:-854,yaw:-35.7,driveX:402,driveZ:-814,blocks:[[345,-854]],model:wellingtonStation},
-  {n:'天空体育场',x:771,z:-1514,yaw:-15,driveX:863,driveZ:-1456,blocks:[[716,-1528],[760,-1442],[784,-1596],[829,-1511]],model:wellingtonStadium},
+  {n:'天空体育场',x:771,z:-1514,yaw:12.62,driveX:863,driveZ:-1456,blocks:[[716,-1528],[760,-1442],[784,-1596],[829,-1511]],model:wellingtonStadium},
   {n:'圣心主教座堂',x:-81,z:-1081,driveX:-81,driveZ:-1064,model:wellingtonBasilica},
   {n:'西风计',x:1747,z:2808,driveX:1744,driveZ:2835,model:wellingtonZephyrometer},
   {n:'迈克尔·福勒中心',x:159,z:332,yaw:-19.8,driveX:118,driveZ:374,blocks:[[159,332]],model:wellingtonFowler},
   // Use the same oriented footprint centres as import-wellington.py.
-  {n:'旧政府大楼',x:138.8,z:-769.3,yaw:36.8,entranceZ:-17.8,blocks:[[139,-769]],model:wellingtonOldGovernment},
-  {n:'圣保罗主教座堂',x:76,z:-1131,yaw:.2,blocks:[[76,-1131]],model:wellingtonStPaulCathedral},
-  {n:'旧圣保罗教堂',x:299,z:-1105,yaw:.15,blocks:[[299,-1105]],model:wellingtonOldStPauls},
-  {n:'国家战争纪念馆',x:114.9,z:1384.5,yaw:-21.1,blocks:[[115,1384],[110,1399]],model:wellingtonCarillon},
-  {n:'Basin Reserve 板球场',x:378,z:1536,yaw:-65.2,rx:104,rz:90,model:wellingtonBasinReserve},
-  {n:'Embassy 剧院',x:704,z:853,yaw:-21.1,blocks:[[704,853]],model:wellingtonEmbassy},
-  {n:'圣詹姆斯剧场',x:314,z:755,yaw:68.4,blocks:[[314,755]],model:wellingtonStJames},
-  {n:'总督府',x:464,z:2190,yaw:25.3,blocks:[[464,2190]],model:wellingtonGovernmentHouse},
-  {n:'Hunter 大楼',x:-603.2,z:185.8,yaw:93.7,blocks:[[-603,186]],model:wellingtonHunter},
-  {n:'惠灵顿机场航站楼',x:3020,z:4650,yaw:-80,rx:175,rz:50,model:wellingtonAirport},
-  {n:'Pātaka 美术馆',x:4846,z:-17311,yaw:-95,rx:28,rz:16,model:wellingtonPataka},
-  {n:'Petone 移民博物馆',x:8555,z:-6567,yaw:-18.6,blocks:[[8555,-6567]],model:wellingtonPetoneSettlers},
-  {n:'惠灵顿缆车顶站',x:-745,z:-170,yaw:-32,rx:14,rz:8,model:wellingtonCableCar}
+  {n:'旧政府大楼',previewYaw:2.55,x:138.8,z:-769.3,yaw:36.8,driveX:106,driveZ:-810,entranceZ:-17.8,blocks:[[139,-769]],model:wellingtonOldGovernment},
+  {n:'圣保罗主教座堂',driveX:105,driveZ:-1131,x:76,z:-1131,yaw:.2,blocks:[[76,-1131]],model:wellingtonStPaulCathedral},
+  {n:'旧圣保罗教堂',x:320,z:-1145,yaw:-.28,driveX:283,driveZ:-1145,blocks:[[320,-1145]],model:wellingtonOldStPauls},
+  {n:'国家战争纪念馆',driveX:100,driveZ:1422,x:114.9,z:1384.5,yaw:-21.1,blocks:[[115,1384],[110,1399]],model:wellingtonCarillon},
+  {n:'Basin Reserve 板球场',x:380,z:1528,yaw:-22.68,driveX:347,driveZ:1618,rx:103,rz:88,model:wellingtonBasinReserve},
+  {n:'Embassy 剧院',previewYaw:-1.15,driveX:711,driveZ:831,x:704,z:853,yaw:-21.1,blocks:[[704,853]],model:wellingtonEmbassy},
+  {n:'圣詹姆斯剧场',previewYaw:1.2,driveX:332,driveZ:721,x:314,z:755,yaw:68.4,blocks:[[314,755]],model:wellingtonStJames},
+  {n:'总督府',driveX:418,driveZ:2190,x:464,z:2190,yaw:25.3,blocks:[[464,2190]],model:wellingtonGovernmentHouse},
+  {n:'Hunter 大楼',driveX:-648,driveZ:169,x:-603.2,z:185.8,yaw:93.7,blocks:[[-603,186]],model:wellingtonHunter},
+  {n:'惠灵顿机场航站楼',x:3084,z:4652,yaw:88.52,driveX:3205,driveZ:4655,blocks:[[3084,4652]],model:wellingtonAirport},
+  {n:'Pātaka 美术馆',driveX:4898,driveZ:-17299,x:4846,z:-17311,yaw:-95,rx:28,rz:16,model:wellingtonPataka},
+  {n:'Petone 移民博物馆',driveX:8560,driveZ:-6581,x:8555,z:-6567,yaw:-18.6,blocks:[[8555,-6567]],model:wellingtonPetoneSettlers},
+  {n:'惠灵顿缆车顶站',x:-714,z:-109,yaw:18.74,driveX:-744,driveZ:-101,blocks:[[-714,-109]],model:wellingtonCableCar}
 ];
 
 // 平面轮廓沿 Y 轴拉伸，用于不规则建筑和伸入地形的基座。
@@ -34,7 +34,7 @@ function wellingtonFootprint(add,points,bottom,top,color){
 }
 
 // 蜂巢大厦：约 54 m 直径的基座，圆鼓上方为六圈逐层收分的办公室和顶部两层。
-function wellingtonBeehive(add){
+function wellingtonBeehive(add,box){
   const stone=0xa3917c,glass=0x3c4750,trim=0x8a7a66,roof=0x6d6558,segments=48;
   add(new T.CylinderGeometry(27,27,9,segments),stone,0,.5,0);
   add(new T.CylinderGeometry(24.5,24.5,18,segments),glass,0,12,0);
@@ -47,7 +47,20 @@ function wellingtonBeehive(add){
     add(new T.CylinderGeometry(r-.55,r-.55,5.65,segments),glass,0,y+2.825,0);
     add(new T.CylinderGeometry(r-.18,r,.55,segments),stone,0,y+5.925,0);
   }
-  add(new T.CylinderGeometry(14,19,12,segments),stone,0,64.2,0);
+  // Thin mullions follow each receding office floor. The copper roof has
+  // two levels of glazing below the flagstaff.
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16;
+    for(let floor=0;floor<6;floor++){
+      const r=25.48-1.2*floor;
+      box(r*Math.cos(a),23.82+6.2*floor,r*Math.sin(a),.29,5.64,.29,0xc2b5a3);
+    }
+    add(new T.BoxGeometry(.33,12.7,.33).rotateX(-.39).translate(0,0,16.6).rotateY(a),trim,0,64.2,0);
+  }
+  add(new T.CylinderGeometry(14,19,12,segments),0x687b74,0,64.2,0);
+  for(const [y,r] of [[61.2,18.24],[66.2,16.18]])add(new T.CylinderGeometry(r-.93,r,2.25,segments),glass,0,y,0);
+  box(0,3.7,26.4,12,7.4,2.4,glass);
+  box(0,7.3,26.5,15,.56,4.5,0xb1a68d);
   add(new T.CylinderGeometry(14,14,1.8,segments),trim,0,71.1,0);
   add(new T.CylinderGeometry(.12,.18,5,8),roof,0,74.5,0);
 }
@@ -62,6 +75,20 @@ function wellingtonParliament(add,box){
     add(new T.CylinderGeometry(.9,1.05,15.5,10),light,34,11.75,-31.2+k*5.2);
   }
   box(34,19.6,0,6,1.6,69,light);
+  for(let i=0;i<7;i++)box(34.5+i*.53,4.08-i*.28,0,6,.42,22,light);
+  for(const side of [-1,1]){
+    for(let j=0;j<11;j++){
+      const x=-34+j*5.8;
+      for(const y of [8.5,14.9]){
+        box(x,y,side*35,2.3,3.65,.4,0x384a50);
+        box(x,y,side*35.25,.16,3.65,.17,light);
+      }
+      box(x+2.7,12,side*35.15,.6,15.5,.65,light);
+    }
+    for(const y of [5,11.3,19.5])box(-5,y,side*35.3,66,.62,1.1,light);
+    box(18,24,side*24,12,3,12,granite);
+  }
+  for(let i=-1;i<=1;i++)box(28,7,i*5.2,1,6,3,0x58463d);
   for(let bay=0;bay<13;bay++){
     const z=-30+bay*5;
     for(const y of [8.6,14.8]){
@@ -81,6 +108,22 @@ function wellingtonTePapa(add,box){
   box(26,21.5,27,48,7,49,copper);
   box(26,25.6,27,48,1.2,49,roof);
   box(48,13,-33,18,14,31,glass);
+  // Offset copper and glazed volumes break up the broad harbour frontage.
+  wellingtonFootprint(add,[[-46,9],[-12,-12],[10,10],[-8,43],[-42,36]],17,23,0x858e86);
+  wellingtonFootprint(add,[[1,-21],[34,-56],[55,-42],[31,-3]],16,21,0xa4aaa0);
+  for(const [i,[x,z]] of outline.entries()){
+    const [u,v]=outline[(i+1)%outline.length],w=Math.hypot(u-x,v-z);
+    if(w<16)continue;
+    const a=Math.atan2(z-v,u-x);
+    const strip=(t,y,width,h,depth,c)=>add(new T.BoxGeometry(width,h,depth).rotateY(a),c,
+      (x+t*(u-x))*.96,y,(z+t*(v-z))*.96);
+    strip(.5,10,w*.93,7,.9,glass);
+    strip(.5,14,w*.96,.7,1.6,0xe3dcca);
+    const count=Math.round(w/5);
+    for(let j=0;j<count;j++)strip((j+.5)/count,10,.45,7.7,1.2,0xb7b7a7);
+  }
+  box(-13,5,58,28,10,5,glass);
+  box(-13,10.1,59,31,.78,9,copper);
   // Copper panel seams around the raised exhibition hall.
   for(let x=5;x<50;x+=4){
     box(x,21.5,51.55,.14,6.8,.2,roof);
@@ -109,6 +152,15 @@ function wellingtonStation(add,box){
     box(x,2.4,65.2,2.8,4.8,.45,dark);
     box(x,4.9,65.3,3.3,.32,.65,band);
   }
+  for(let k=0;k<10;k++)for(const y of [5,11]){
+    box(60,y,6+k*5.8,.45,3.6,2.2,dark);
+    box(-60,y,-66+k*4.1,.45,3.6,1.75,dark);
+  }
+  for(const y of [2,9,15.4]){
+    box(5,y,65.12,107,.39,.52,band);
+    box(60.12,y,33,.52,.39,62,band);
+    box(-60.12,y,-47,.52,.39,46,band);
+  }
   for(let k=0;k<12;k++){
     const x=-41+k*8.5;
     box(x,6,65,.95,3.8,.35,dark);
@@ -124,7 +176,7 @@ function wellingtonPediment(add,x,y,z,width,height,depth,color){
 }
 
 // 约 190 × 236 m 的椭圆外缘，连续环形看台和屋盖围绕球场开口。
-function wellingtonStadium(add){
+function wellingtonStadium(add,box){
   const oval=(profile,color)=>{
     const geometry=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),64);
     geometry.scale(95,1,118);
@@ -135,21 +187,48 @@ function wellingtonStadium(add){
   oval([[.8,25],[1,26],[1,24],[.8,23.5],[.8,25]],0x8b9399);
   const pitch=new T.CylinderGeometry(1,1,4.4,64).scale(71,1,88);
   add(pitch,0x3e6e3c,0,-1.95,0);
+  oval([[.73,3],[.81,10],[.81,9.3],[.73,2.6]],0xc8b450);
+  oval([[.806,10],[.92,20],[.92,18.9],[.806,9]],0xd9bf57);
+  oval([[1,15.5],[1.004,15.5],[1.004,19],[1,19]],0x304f60);
+  oval([[.78,23.5],[.78,25],[.82,25],[.82,23.5]],0xdedecf);
+  for(let k=0;k<64;k++){
+    const a=k*Math.PI/32,s=Math.sin(a),c=Math.cos(a);
+    add(new T.BoxGeometry(.89,23,1.3).rotateY(a),0xc4ccd0,95*s,11.5,118*c);
+    if(k%4===0){
+      add(new T.BoxGeometry(6,4,1.4).rotateY(a),0x1c3543,95*s,2,118*c);
+      add(new T.BoxGeometry(1,.6,21).rotateY(a),0xe5e4d9,86*s,25.72,106*c);
+    }
+  }
+  for(const side of [-1,1]){
+    box(side*34,.33,0,.38,.06,106,0xedecdf);
+    for(const z of [22,53])box(0,.33,side*z,68,.06,.41,0xedecdf);
+    for(const x of [-2.8,2.8])box(x,6,side*49,.26,12,.26,0xffffff);
+    box(0,3,side*49,5.8,.26,.26,0xffffff);
+  }
+  box(0,.33,0,68,.06,.41,0xedecdf);
 }
 
-// Hill Street 的古典巴西利卡，南侧门廊和三角山花。
+// Hill Street basilica. The portico projects from the eastern end.
 function wellingtonBasilica(add,box){
-  const lime=0xd9d5cc,roof=0x5f5a52,trim=0xbab5ab;
-  box(0,3,0,38,16,18,lime);
-  box(0,12,-2,34,10,14,lime);
-  const gable=new T.CylinderGeometry(10.5,10.5,34,3).rotateZ(-Math.PI/2).rotateX(-Math.PI/2).scale(1,.42,1);
-  add(gable,roof,0,19.2,0);
-  box(0,0,7,19,10,5,trim);
-  for(let k=0;k<6;k++){
-    add(new T.CylinderGeometry(.46,.55,7,9),lime,-7.5+k*3,8.5,9);
+  const lime=0xe6dfce,roof=0x696b66,trim=0xc4b9a6,glass=0x374b57;
+  box(-2,3,0,34,16,18,lime);
+  box(-2,12,0,33,9,12,lime);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(34,.45,8.3).rotateX(s*.6),roof,-2,18.6,s*3.36);
+    for(let i=-3;i<=3;i++){
+      const x=i*4.2-2;
+      box(x,6.5,s*9,1.72,6,.38,glass);
+      box(x,14,s*6,1.72,3,.34,glass);
+      box(x+1.66,6,s*9,.65,10,.72,trim);
+    }
+    box(-2,11,s*9.1,34.8,.4,.85,trim);
+    box(15.4,6,s*5,1.3,6,2.3,glass);
   }
-  box(0,12.6,8.5,19,1.2,3.6,trim);
-  wellingtonPediment(add,0,13.2,8.5,19,3,3.6,lime);
+  for(let k=0;k<6;k++)add(new T.CylinderGeometry(.52,.66,11,10),lime,18,6,-7.5+k*3);
+  box(16.6,11.9,0,5,1.25,19,trim);
+  wellingtonPediment((g,c)=>add(g.rotateY(Math.PI/2),c,14.2,12.5,0),0,0,0,19,4,5,lime);
+  box(15,4,0,1,7,4.4,glass);
+  for(let i=0;i<4;i++)box(17+i*.6,.7-i*.2,0,5,.35,19,trim);
 }
 
 // Evans Bay 的风力雕塑，姿态取静态示意。Wellington Sculpture Trust 标注总高 33 m。
@@ -158,15 +237,26 @@ function wellingtonZephyrometer(add){
   add(new T.CylinderGeometry(1.5,1.8,8,24),tower,0,3,0);
   const shaft=new T.CylinderGeometry(.14,.52,26,12).translate(0,13,0).rotateZ(.14);
   add(shaft,orange,0,7,0);
+  add(new T.CylinderGeometry(1.92,2.12,1.1,20),0x44535a,0,.4,0);
+  for(const y of [1.2,5.45,6.55])add(new T.CylinderGeometry(1.68,1.72,.21,24),0xbac3be,0,y,0);
+  add(new T.CylinderGeometry(.75,.75,3.6,16).rotateX(Math.PI/2),0x394851,0,6.85,0);
+  for(const z of [-1.86,1.86])add(new T.CylinderGeometry(.45,.45,.13,12).rotateX(Math.PI/2),orange,0,6.85,z);
 }
 
-function wellingtonFowler(add){
+function wellingtonFowler(add,box){
   const white=0xdcdacc,glass=0x2e3942,fold=0xc9c5b6,base=0xa9a496;
   const outline=[[17,24],[22,8],[21,-28],[14,-44],[1,-50],[-13,-47],[-23,-36],
     [-22,6],[-14,16],[-24,23],[-24,41],[-12,41],[-12,49],[9,50],[10,42],[22,42],[22,24]];
   wellingtonFootprint(add,outline,-4,6.8,base);
   wellingtonFootprint(add,outline.map(([x,z])=>[x*.92,z*.95]),6.8,15,glass);
   wellingtonFootprint(add,outline,15,16,white);
+  for(let i=0;i<outline.length;i++){
+    const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length];
+    const m=Math.ceil(Math.hypot(x-u,z-v)/4);
+    for(let j=0;j<m;j++)box(x+(u-x)*j/m,9,z+(v-z)*j/m,.8,13,.8,white);
+  }
+  box(0,3.16,49,19,6.4,3,glass);
+  box(0,6.65,49,21,.55,8,fold);
   for(let k=0;k<5;k++)wellingtonPediment(add,0,16,-30+k*14,36,4,14,fold);
 }
 
@@ -185,6 +275,14 @@ function wellingtonOldGovernment(add,box){
   wellingtonFootprint(add,outline,12.3,13.6,roof);
   for(const side of [-1,1]){
     box(side*31,13.6,0,14,2,48,roof);
+    for(let k=0;k<4;k++)for(const y of [2.6,6.5,10]){
+      const x=side*(23+k*4.65),z=side>0?25.86:25.56;
+      box(x,y,z,1.82,2.45,.35,glass);
+      box(x,y,z+.2,.13,2.46,.16,trim);
+      box(x,y-1.25,z+.11,2,.2,.48,trim);
+      box(side*20,y,9.75+k*4.18,.34,2.42,1.8,glass);
+      box(side*(2.7+k*4.8),y,3.06,1.84,2.4,.37,glass);
+    }
     for(let k=-6;k<=6;k++)for(const y of [2.6,6.5,10]){
       box(side*40.06,y,k*3.8,.16,2.4,1.6,glass);
       box(side*40.14,y-1.25,k*3.8,.35,.2,2,trim);
@@ -200,28 +298,73 @@ function wellingtonOldGovernment(add,box){
   box(0,13.6,-5,50,2,12,roof);
   for(let k=0;k<5;k++)box(-6+k*3,6,-17.8,.6,12,.7,trim);
   wellingtonPediment(add,0,12.3,-16.1,16,3.5,4.4,trim);
+  for(const s of [-1,1])for(const k of [-1,1]){
+    box(s*30,14,k*15,2,3.8,2.3,wood);
+    box(s*30,15.88,k*15,2.5,.41,2.8,trim);
+  }
 }
 
-// 圣保罗主教座堂（Molesworth St，现代哥特混凝土）。
+// A shallow barrel vault, a pink concrete screen and the recessed southern entrance.
 function wellingtonStPaulCathedral(add,box){
-  const concrete=0xc4c0b2,concreteHi=0xd6d2c4,roof=0x59544c,glass=0x37414a;
-  box(0,10,4,26,20,44,concrete);            // 门厅翼
-  box(0,12,-14,34,24,34,concrete);          // 中殿
-  add(new T.CylinderGeometry(19,19,34,3).rotateZ(-Math.PI/2).rotateX(-Math.PI/2).scale(1,.55,1),roof,0,26.4,-14);
-  box(0,30,-30,10,8,8,concreteHi);          // 塔顶环
-  add(new T.ConeGeometry(6.2,12,8),roof,0,40,-30);
-  box(0,10,-30,12,20,10,glass);             // 西端玻璃幕墙
-  for(let k=0;k<6;k++)box(-14+k*5.6,11,-30.6,1.2,18,1,concreteHi);
+  const concrete=0xcaa995,trim=0xead8be,roof=0x637976,glass=0x35505a;
+  box(0,7,0,30,14,83,concrete);
+  box(0,14,-3,20,10,72,trim);
+  const arch=new T.CylinderGeometry(10.7,10.7,74,20,1,false,-Math.PI/2,Math.PI)
+    .rotateX(-Math.PI/2).scale(1,.54,1);
+  add(arch,roof,0,19,-3);
+  for(const s of [-1,1]){
+    for(let i=-6;i<=6;i++){
+      const z=i*6;
+      box(s*15.02,8,z,1.2,16,1.1,trim);
+      box(s*15.05,7,z+2.9,.36,9,2.15,glass);
+      box(s*10,16,z,.5,3.65,3.7,glass);
+    }
+    box(s*15,14,0,2.7,.75,83,trim);
+    box(s*12.6,11.5,39,7,23,9,concrete);
+    for(let j=-1;j<=1;j++)box(s*12.6+j*1.9,14,43.6,.8,13,.5,glass);
+    box(s*12.6,23,39,7.4,.55,9.6,trim);
+  }
+  box(0,11,41.55,16.6,22,2,trim);
+  box(0,9.3,42.65,14,17,.42,glass);
+  for(let i=-4;i<=4;i++)box(i*1.52,10,43,.42,19,.53,trim);
+  box(0,5,43.2,16,.68,3.4,concrete);
+  box(0,23.7,42.35,.4,7,.46,roof);
+  box(0,25,42.35,3.7,.4,.46,roof);
+  box(-10.7,15.5,-35,10,31,11,concrete);
+  for(let k=-1;k<=1;k++)box(-10.7+k*2.5,25,-40.6,1.43,8,.52,glass);
+  box(-10.7,31,-35,10.5,1,11.6,trim);
 }
 
-// 旧圣保罗（Mulgrave St，全木哥特小教堂）。
+// Old St Paul's. The west porch faces Mulgrave Street. The weatherboards
+// are light on the outside, unlike the exposed timber of the interior.
 function wellingtonOldStPauls(add,box){
-  const timber=0x9a8168,roof=0x4a443c;
-  box(0,5.5,0,17,11,26,timber);
-  wellingtonPediment(add,0,11,0,17.5,5,26.5,roof);
-  box(0,13,-16,4.5,14,4.5,timber);
-  add(new T.ConeGeometry(3.2,9,8),roof,0,24,-16);
-  for(let k=0;k<5;k++)box(7.8,6,-14+k*7,.7,8,.7,timber); // 扶壁
+  const wood=0xe8e2d1,trim=0xfffae8,roof=0x535c60,glass=0x293e4b;
+  box(0,3.15,0,34,6.3,14,wood);
+  box(0,5,0,32,10,8,wood);
+  box(5,3.5,0,9,7,26,wood);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(33,.32,7.2).rotateX(s*.91),roof,0,12.6,s*2.17);
+    add(new T.BoxGeometry(35,.32,5.55).rotateX(s*.69),roof,0,7.78,s*5.5);
+    add(new T.BoxGeometry(7.3,.4,27.4).rotateZ(-s*.82),roof,5+s*2.48,9.5,0);
+    wellingtonPediment(add,5,7,s*12.9,9,5.2,.4,wood);
+    for(let i=-1;i<=1;i++)box(5+i*1.81,5.25,s*13.12,1.23,5.3,.32,glass);
+    for(let i=-4;i<=4;i++){
+      const x=3.55*i;
+      if(x>0&&x<10)continue;
+      box(x,3.2,s*7.04,1.17,4,.3,glass);
+      box(x,3.2,s*7.23,.1,4,.12,trim);
+      box(x-1.44,3,s*7,.4,6,.9,trim);
+    }
+  }
+  box(-14.9,8,0,5.65,16,5.65,wood);
+  box(-14.9,16,0,6.2,.65,6.2,trim);
+  for(let k=-1;k<=1;k++)box(-17.76,12.75,k*1.42,.3,3,.87,glass);
+  add(new T.CylinderGeometry(2.55,4.34,2,4).rotateY(Math.PI/4),roof,-14.9,17.18,0);
+  add(new T.ConeGeometry(2.48,10,8),roof,-14.9,23,0);
+  box(-14.9,28,0,.13,1.55,.13,trim);
+  box(-14.9,28.29,0,.13,.13,1.1,trim);
+  box(-17.8,1.83,0,.38,3.65,2.5,0x6c4330);
+  box(-17.8,3.98,0,2.16,.4,4.4,roof);
 }
 
 // 国家战争纪念馆钟塔（Pukeahu，51m 装饰艺术塔 + 铜穹顶 + 廊厅）。
@@ -234,6 +377,17 @@ function wellingtonCarillon(add,box){
   box(0,25.5,0,11,10,11,stone);
   box(0,31.5,0,12,1.4,12,stoneHi);
   box(0,36,0,9.5,7,9.5,stoneHi);
+  for(const side of [-1,1]){
+    for(const i of [-1,0,1]){
+      box(side*4.78,36,i*2.12,.24,5.9,1.28,0x354749);
+      box(i*2.12,36,side*4.78,1.28,5.9,.24,0x354749);
+      box(side*5.55,25,i*2.88,.33,9,1.4,0x645e52);
+      box(i*2.88,25,side*5.55,1.4,9,.33,0x645e52);
+      box(i*3.36,5,25.15,2.1,8,.42,copper);
+    }
+    for(const k of [-1,1])box(side*5.1,17,k*5.1,1.6,32,1.6,stoneHi);
+    for(let k=0;k<5;k++)box(side*6.22,4.8,8+k*3.7,.38,7.8,1.6,copper);
+  }
   add(new T.CylinderGeometry(5.6,5.6,2.6,12),copper,0,40.8,0);
   add(new T.SphereGeometry(5.2,12,8,0,Math.PI*2,0,Math.PI/2),copper,0,42,0);
   add(new T.CylinderGeometry(.3,.5,4,8),copper,0,49,0);
@@ -245,37 +399,108 @@ function wellingtonBasinReserve(add,box){
   const ring=new T.CylinderGeometry(1,1,4.4,48,1,true).scale(100,1,86);
   add(ring,wallC,0,2.2,0);
   add(new T.CylinderGeometry(88,88,1,48).scale(1,1,.86),pitch,0,.5,0);
-  box(-36,3,28,72,6,24,stand); // 旧看台
-  box(-36,6.6,28,73,1.2,25,0x5c6470);
-  box(60,3,-16,32,6,40,stand); // 新看台角
-  add(new T.CylinderGeometry(.7,1,26,8),wallC,-88,13,0);
-  add(new T.CylinderGeometry(.7,1,26,8),wallC,88,13,0);
+  box(0,1.08,0,3.7,.12,22,0xd7b87a);
+  for(const s of [-1,1]){
+    box(0,1.16,10*s,4.6,.11,.24,0xffffff);
+    for(let i=-1;i<=1;i++)box(.26*i,1.55,10*s,.1,1,.1,0xf1e8d2);
+    for(let i=-2;i<=2;i++){
+      const a=(s===1?0:Math.PI)+i*.25;
+      const part=(w,y,h,d,c)=>add(new T.BoxGeometry(w,h,d).rotateY(a),c,85*Math.cos(a),y,-72*Math.sin(a));
+      part(15,3,6,20,stand);
+      add(new T.BoxGeometry(14,1,20).rotateZ(.38).rotateY(a),0x417074,84*Math.cos(a),6,-72*Math.sin(a));
+      if(s===-1){
+        part(18,13,.85,21,0xe0e2d7);
+        for(const dz of [-8,8])add(new T.BoxGeometry(.6,9,.6).translate(5,0,dz).rotateY(a),wallC,85*Math.cos(a),8.5,-72*Math.sin(a));
+      }
+    }
+    add(new T.CylinderGeometry(.5,.83,26,8),wallC,s*76,13,41);
+    box(s*76,26,41,7.6,2.3,1,0x4d5d63);
+    for(let j=-2;j<=2;j++)box(s*76+j*1.45,26,40.44,1.1,1.7,.28,0xfff1c6);
+  }
+}
+
+// Repeated plaster window surrounds, used by both historic theatres.
+function wellingtonBays(box,count,spacing,z,heights,trim,glass){
+  for(let i=0;i<count;i++){
+    const x=(i-(count-1)/2)*spacing;
+    for(const y of heights){
+      box(x,y,z,spacing*.67,3.12,.48,trim);
+      box(x,y,z+Math.sign(z)*.26,spacing*.54,2.75,.19,glass);
+      box(x,y,z+Math.sign(z)*.38,.13,2.75,.12,trim);
+      box(x,y+.58,z+Math.sign(z)*.38,spacing*.55,.17,.12,trim);
+    }
+  }
 }
 
 // Embassy 剧院（Kent Terrace 装饰艺术影院，竖梯塔）。
 function wellingtonEmbassy(add,box){
-  const cream=0xdcd6c4,creamHi=0xe8e2d2,accent=0x7a4a3c;
-  box(0,8,0,26,16,22,cream);
-  add(new T.CylinderGeometry(6,6,20,16).scale(1,1,.6),cream,0,10,10.5); // 圆角前厅
-  box(0,17.5,-6,8,17,8,creamHi); // 竖塔
-  box(0,26.5,-6,8.6,1.4,8.6,accent);
-  for(let k=0;k<4;k++)box(0,10+k*4.4,-10.2,9,.5,.6,accent);
+  const cream=0xe0d2b9,trim=0xffedce,accent=0x874436;
+  box(4,7,0,42,14,27,cream);
+  box(4,14,0,43,.65,28,trim);
+  box(6,15,0,32,4,23,0x766256);
+  box(-19,8,0,12,16,28,cream);
+  box(-19,16,0,13,.7,29,trim);
+  for(const s of [-1,1]){
+    wellingtonBays(box,8,4.02,s*13.52,[6.8,11.2],trim,0x374450);
+    box(-25.08,10,s*10,.6,13,2,accent);
+    box(-25.2,9,s*6,.55,8,3.1,0x304451);
+    box(-25.43,9,s*6,.19,8,.2,cream);
+    box(-22,11,s*14.11,1,10,.39,accent);
+  }
+  for(let k=-3;k<=3;k++)box(-25.1,2,k*2.32,.5,4,1.92,0x35444c);
+  box(-25.74,4.18,0,3.1,.58,22,accent);
+  box(-25.82,4.68,0,3.2,.54,22.3,trim);
+  box(-25.24,11,0,1.1,14,4,accent);
+  for(let i=0;i<6;i++)box(-25.82,6.3+i*2,0,.2,1.42,2.7,trim);
 }
-
-// 圣詹姆斯剧场（Courtenay Pl，穹顶塔楼）。
 function wellingtonStJames(add,box){
-  const brick=0xa8705a,cream=0xe0d8c4,roof=0x54514c;
-  box(0,8,0,28,16,20,brick);
-  box(0,16.4,0,29,1.6,21,cream);
-  box(0,18,6,7,12,7,cream);
-  add(new T.SphereGeometry(4.2,12,8,0,Math.PI*2,0,Math.PI/2),0x6e7d8a,0,24,6);
+  const brick=0x974f3b,cream=0xead4b0,roof=0x58565a,glass=0x3a4750;
+  box(-3,7,0,47,14,38,brick);
+  box(-3,14,0,48,.81,39,roof);
+  box(-8,12,4,18,24,32,0x78443a);
+  box(-8,24,4,19,.83,33,roof);
+  box(22,8,0,10,16,49,cream);
+  for(const s of [-1,1]){
+    box(22,16.44,s*18,11,1.2,13,cream);
+    for(let j=-1;j<=1;j++)box(27.2,10,s*18+j*3,.53,8,1.93,glass);
+    for(let i=-4;i<=3;i++)box(4*i,8,s*19.1,1.8,6,.4,glass);
+  }
+  for(let k=-6;k<=6;k++){
+    const z=k*3.4;
+    box(27.13,2,z,.54,4,2.7,glass);
+    box(27.16,8.1,z,.56,4,1.86,glass);
+    box(27.16,12.6,z,.56,3.2,1.86,glass);
+    box(27.31,9.8,z+1.55,.86,11,.59,0xf6edcf);
+  }
+  box(27.4,15.68,0,1.6,.74,49,cream);
+  box(27.8,4.65,0,3.2,.56,49,0x863028);
+  box(28,5.2,0,3.3,.52,49,0xf4d98d);
 }
 
 // 总督府（Newtown 白色府邸 + 门廊柱 + 旗杆）。
 function wellingtonGovernmentHouse(add,box){
   const white=0xe6e2d8,roof=0x54514c,trim=0xcfc9ba;
   box(0,7,0,42,14,20,white);
-  add(new T.CylinderGeometry(21,21,42,3).rotateZ(-Math.PI/2).rotateX(-Math.PI/2).scale(1,.34,1),roof,0,15.6,0);
+  for(const s of [-1,1]){
+    box(s*34,5.2,-3,31,10.4,20,white);
+    box(s*42,5,-15,16,10,20,white);
+    box(s*42,10,-15,17,1,21,roof);
+    for(const side of [-1,1]){
+      add(new T.BoxGeometry(32,.62,12.3).rotateX(side*.49),roof,s*34,13,-3+side*5.25);
+      for(let i=0;i<6;i++){
+        const x=s*(24+i*4.44);
+        for(const y of [3.2,7.65]){
+          box(x,y,-3+side*10.03,2,2.78,.39,0x35454d);
+          box(x,y,-3+side*10.26,.15,2.8,.16,trim);
+        }
+      }
+    }
+    wellingtonBays(box,9,4.1,s*10.03,[3.4,9.45],trim,0x415460);
+    for(const x of [12,32])box(s*x,14,0,1.9,9,2.8,0xa88773);
+  }
+  for(const s of [-1,1])add(new T.BoxGeometry(44,.68,12.25).rotateX(s*.47),roof,0,16.35,s*5.35);
+  box(0,8.1,12,36,.7,5,trim);
+  for(let j=-4;j<=4;j++)box(4.2*j,4.2,13.6,.62,8.4,.62,white);
   box(-22,8,0,7,16,14,white);box(22,8,0,7,16,14,white);
   box(0,12.5,0,44,1.4,22,trim);
   for(let k=0;k<7;k++)box(-18+k*6,4,10.2,1,8,1,trim);
@@ -286,55 +511,114 @@ function wellingtonGovernmentHouse(add,box){
 function wellingtonHunter(add,box){
   const brick=0x9a5a44,brickHi=0xab6a52,roof=0x54483e;
   box(0,7,0,56,14,15,brick);
+  for(const s of [-1,1]){
+    box(s*34,7.6,2,15,15.2,25,brick);
+    box(s*34,15.3,2,15.6,.52,26,brickHi);
+    wellingtonPediment(add,s*34,15.55,2,16,6,26,roof);
+    for(let i=-2;i<=2;i++){
+      box(s*34+i*2.5,8,14.52,1.6,9,.48,0x314455);
+      box(s*34+i*2.5,8,14.82,.14,9,.18,0xd9c7a8);
+    }
+    wellingtonBays(box,13,3.9,s*7.58,[3,8.1,12],0xcdb499,0x30404a);
+    box(0,14,s*7.6,56,.65,.68,0xdbbb8f);
+    box(s*3.7,17,4.5,.94,14.3,.78,0xd7bb97);
+    for(let i=-1;i<=1;i++)box(i*1.84,19,s*4.52,1.17,6,.34,0x253a45);
+  }
   const gable=new T.Shape([new T.Vector2(-7.6,0),new T.Vector2(7.6,0),new T.Vector2(0,5)]);
   add(new T.ExtrudeGeometry(gable,{depth:56,bevelEnabled:false}).rotateY(Math.PI/2),roof,-28,14,0);
   box(0,17,0,8,14,9,brickHi);
   add(new T.ConeGeometry(5.5,10,4).rotateY(Math.PI/4),roof,0,29,0);
   for(const e of [-1,1]){box(e*24,18.5,0,6,4,10,brickHi);add(new T.ConeGeometry(3.6,6,4).rotateY(Math.PI/4),roof,e*24,24,0)}
-  for(let k=0;k<8;k++)box(-21+k*6,7,-7.4,2.4,10,.8,brickHi);
+  for(let k=-6;k<=6;k++)box(k*3.9+1.95,7,-7.4,.51,13,.83,brickHi);
 }
 
-// 惠灵顿机场（Rongotai：主航站楼 + 塔台）。
+// The main terminal is separate from the international and domestic piers.
+// Keep the neighbouring piers and the hotel from the city building layer.
 function wellingtonAirport(add,box){
-  const white=0xe4e2da,glass=0x39434c,roofEdge=0x7c8894;
-  box(0,7,0,170,14,36,white);
-  box(0,14.4,0,172,1.6,38,roofEdge);
-  for(let k=0;k<11;k++)box(-75+k*15,7,18.2,10,10,1.4,glass);
-  box(38,20,0,12,12,12,white); // 中央二三层
-  box(38,26.4,0,12.6,1.4,12.6,roofEdge);
-  add(new T.CylinderGeometry(2.6,3.2,30,12),white,64,15,-26);
-  box(64,31,-26,9,7,9,glass);
-  box(64,35,-26,10,1.6,10,roofEdge);
+  const glass=0x3e626e,edge=0xa5aba7,trim=0xebebdd;
+  box(0,4.5,0,141,9,84,glass);
+  box(0,9.13,0,143,.85,86,edge);
+  box(0,10,0,111,2,55,trim);
+  for(let i=-5;i<=5;i++){
+    add(new T.CylinderGeometry(5.25,5.25,55,12,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2).scale(1,.56,1),edge,i*10,10.7,0);
+    box(i*10,11.7,0,2.15,.7,54,0x637e88);
+  }
+  for(const s of [-1,1]){
+    for(let j=-11;j<=11;j++){
+      box(j*6,4.6,s*42.2,.5,9.2,.64,trim);
+      box(j*6,2.3,s*44.6,.56,4.6,.55,edge);
+    }
+    for(let j=-6;j<=6;j++)box(s*70.64,4.6,j*6,.47,9.2,.39,trim);
+    box(0,4.8,s*43.54,142,.64,5.7,trim);
+    box(0,8.45,s*42.6,142,.8,2.4,trim);
+    for(const x of [-42,0,42]){
+      box(x,2.32,s*42.65,12,4.55,1.55,0x273c42);
+      box(x,4,s*43.49,12,.6,.28,0xd9a248);
+    }
+  }
 }
 
-// Pātaka（Porirua 美术馆，白体 + 双坡挑檐顶）。
 function wellingtonPataka(add,box){
-  const white=0xe9e5da,roofC=0x3d4a54,wood=0x8a6a48;
-  box(0,7,0,52,14,30,white);
-  box(0,14.3,0,53,1.6,31,0x9aa2a8);
-  add(new T.CylinderGeometry(16,16,54,3).rotateZ(-Math.PI/2).rotateX(-Math.PI/2).scale(1,.4,1),roofC,0,16,-2);
-  for(let k=0;k<6;k++)box(-20+k*8,4,-15.2,1.4,8,1.2,wood);
+  const white=0xe9e5da,roof=0x53696f,wood=0x925832,glass=0x294853;
+  box(0,5.5,0,52,11,30,white);
+  box(0,11,0,53,.8,31,roof);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(54,.4,16.25).rotateX(s*.28),roof,0,13.4,s*7.67);
+    box(0,4.65,s*15.12,49,7.9,.42,glass);
+    box(0,8.65,s*15.72,51,.5,2.6,white);
+    for(let k=-6;k<=6;k++){
+      box(k*3.85,4.4,s*15.86,.6,8.8,.8,wood);
+      box(k*3.85,9.77,s*15.36,2.1,.6,.54,k%2?0xb64432:0x84694a);
+    }
+  }
+  box(0,4,-16.6,12,8,2.8,glass);
+  box(0,8.2,-17,14,.7,4.6,wood);
 }
 
-// Petone 移民博物馆（海滨灯笼塔）。
+// Petone's long low waterfront pavilion and glazed central lantern.
 function wellingtonPetoneSettlers(add,box){
-  const white=0xe8e4da,roofC=0x6e7d8a,trim=0xcfc9ba;
-  box(0,4,0,18,8,18,white);
-  box(0,8.6,0,19,1.4,19,trim);
-  add(new T.CylinderGeometry(4,4.6,9,8),white,0,13.6,0);
-  add(new T.CylinderGeometry(5,5,1.4,8),trim,0,18.6,0);
-  add(new T.ConeGeometry(5,4,8),roofC,0,21.4,0);
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])box(dx*6.5,3,dz*6.5,3,6,3,white);
+  const white=0xe9e3d1,roof=0x637779,trim=0xc0ac8c,glass=0x2d5358;
+  box(0,2.46,0,39.4,4.92,11,white);
+  box(0,5,0,40.2,.48,12,roof);
+  box(0,4,0,12.7,8,15.6,white);
+  box(0,8,0,13.4,.51,16.1,trim);
+  add(new T.CylinderGeometry(3.5,3.5,2,12),glass,0,9,0);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    box(3.45*Math.sin(a),9,3.45*Math.cos(a),.24,2,.24,white);
+  }
+  add(new T.ConeGeometry(4.25,2.5,12),roof,0,11.18,0);
+  for(const s of [-1,1]){
+    for(let i=-2;i<=2;i++)box(i*2.14,3.65,7.84*s,1.49,5.6,.25,glass);
+    for(const t of [-1,1])for(let j=0;j<4;j++){
+      box((8.55+j*3.02)*t,2.8,s*5.6,1.9,2.4,.32,glass);
+      box((8.55+j*3.02)*t,2.8,s*5.8,.16,2.4,.13,white);
+    }
+    box(0,6.9,s*7.91,12.95,.32,.53,trim);
+  }
 }
 
-// 惠灵顿缆车（Kelburn 顶站 + 红色缆车厢示意）。
+// Open platform and a stationary red cabin. The rails descend to the east.
 function wellingtonCableCar(add,box){
-  const concrete=0xcac6ba,glass=0x37414a,red=0xb03a2c;
-  box(0,4,0,26,8,14,concrete);
-  box(0,8.4,0,27,1.2,15,0x8f949a);
-  box(0,9,-4,18,4,8,glass);
-  box(-9,3.2,4,5.5,4.4,3.6,red);   // 顶站红车厢（上行位）
-  box(-9,6.1,4,5.9,.5,4,0x8f8f8f);
+  const concrete=0xbcb7a7,glass=0x233d49,red=0xc33225,trim=0xece1c9;
+  box(0,.52,0,29,1.04,13,concrete);
+  box(0,4,-4.95,29,6.8,3.1,glass);
+  box(-11,4,0,7,6.8,12,concrete);
+  for(let k=0;k<6;k++){
+    const x=-13.7+5.45*k;
+    for(const s of [-1,1])box(x,4,6*s,.42,7,.42,trim);
+    box(x,7.65,0,.44,.8,13.3,trim);
+  }
+  box(0,8,0,30,1,13.4,0x718083);
+  box(0,9.43,-3.7,19,2.85,5.9,glass);
+  box(0,10.86,-3.7,19.6,.28,6.2,trim);
+  for(const z of [.45,2.65])box(4,1.15,z,21,.23,.21,0x323636);
+  box(4,2,1.55,14,1.6,3.55,red);
+  box(4,3.66,1.55,14,1.8,3.5,glass);
+  for(let i=0;i<8;i++)box(-3+i*2,3.68,1.55,.17,1.84,3.58,red);
+  box(4,4.78,1.55,14.25,.42,3.78,red);
+  box(4,2.67,1.55,14.1,.19,3.62,trim);
+  for(const z of [.54,2.55])box(11.06,2.01,z,.22,.48,.54,0xffedba);
 }
 
 function buildWellingtonLandmarks(options){

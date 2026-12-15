@@ -71,11 +71,16 @@ test('native landmark grids are aligned, finite and anchored at each model',()=>
       assert.ok(wet.includes(255)&&wet.includes(0),s.n);
     }
   }
-  assert.equal(data.length,59);
+  // Huka Falls and the Church of the Good Shepherd use the scenic DEM.
+  // Every other selectable site must have its own local survey.
+  const sites=new Function(read('js/world/062-nz-landmarks.js')+'\n'+read('js/world/062-wellington-landmarks.js')+
+    ';return [...NZ_EXTRA_LANDMARKS,...WELLINGTON_LANDMARKS]')();
+  assert.deepEqual(names,new Set(sites.filter(m=>!['hukafalls','churchofthegoodshepherd'].includes(m.model)).map(m=>m.n)));
   assert.equal(survey.coasts.length,6);
   assert.equal(survey.terrain(286074,-312050,337.4),337.4);
   assert.equal(survey.terrain(-185605,281200,715.2),715.2);
   assert.equal(survey.terrain(245673,-93653,219.8),219.8);
+  assert.ok(Math.abs(survey.terrain(259662,-115300,0)-96.4)<.5);
 });
 
 test('local detail fades once, ignores missing land and leaves unrelated terrain unchanged',()=>{
@@ -197,10 +202,12 @@ test('landmark starts use the recorded parking point or nearest road even on res
     ';return nzStartNearLandmark')((x,z)=>{
       if(x===288316&&z===-60809)return {index:11,distance:0};
       if(x===0&&z===0)return {index:12,distance:10};
+      if(x===72287&&z===99331)return {index:15,distance:0};
       return {index:13,distance:256};
     },()=>({index:14,distance:685}));
   assert.equal(start(288656.2,-61035,false,marks),11);
-  assert.equal(start(72538,102252,false,marks),13);
+  assert.equal(start(72268,99344,false,marks),15);
+  assert.equal(start(72538,102252,false,marks),14);
   assert.equal(start(70000,100000,true,marks),13);
   assert.equal(start(70000,100000,false,marks),14);
   assert.equal(start(0,0,false,marks),12);

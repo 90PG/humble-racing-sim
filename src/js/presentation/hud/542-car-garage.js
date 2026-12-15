@@ -151,6 +151,18 @@ function syncFineLock(tt){
     if(out)out.textContent=ok?GARAGE_TUNE_FMT[k](setupOf(tt)[k],tt):t(need===1?'garage.needSprings':'garage.needCoilovers');
   });
 }
+function selectDriveSection(key){
+  driveGarage.section=key;
+  const box=$('car-detail');
+  for(const button of box.querySelectorAll('[data-drive-section]')){
+    const on=button.dataset.driveSection===key;
+    button.setAttribute('aria-pressed',String(on));
+    button.classList.toggle('on',on);
+  }
+  for(const group of box.querySelectorAll('[data-drive-pane]'))group.classList.toggle('hidden',group.dataset.drivePane!==key);
+  $('wheel-controls').classList.toggle('hidden',key!=='wheels');
+  box.closest('.car-scroll').scrollTop=0;
+}
 function renderCarDetail(tt){
   const sp=CAR_SPECS[tt],tag=tOr('car.'+tt+'.tag',sp.tag),box=$('car-detail'),dec=t('garage.dec'),inc=t('garage.inc'),stock=t('garage.stock'),packSfx=t('garage.packSuffix');
   carDetailType=tt;
@@ -173,12 +185,34 @@ function renderCarDetail(tt){
   // 页签切部位（车漆/车顶/轮毂），色板 = 原厂块 + 预设 + 原生选色器；选中态由 syncPaintSwatches 统一刷
   const paintTabs=`<div class="row"><div class="seg" id="car-paint-tabs">${CAR_COLOR_PARTS.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
   box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
+  if(driveGarage){
+    const tabs=document.createElement('div');
+    tabs.className='seg drive-sections';
+    const sections={paint:t('paint.part.paint'),upgrades:t('garage.parts'),wheels:t('garage.fit'),setup:t('tb.setup'),specs:t('garage.sec.specs')};
+    for(const [key,label] of Object.entries(sections)){
+      const button=document.createElement('button');
+      button.dataset.driveSection=key;
+      button.textContent=label;
+      button.onclick=()=>selectDriveSection(key);
+      tabs.append(button);
+    }
+    const headings=box.querySelectorAll('h3');
+    ['specs','upgrades','paint','setup'].forEach((key,i)=>{
+      const group=document.createElement('section'),heading=headings[i];
+      group.dataset.drivePane=key;
+      heading.before(group);
+      while(group.nextElementSibling&&group.nextElementSibling!==headings[i+1])group.append(group.nextElementSibling);
+    });
+    box.prepend(tabs);
+    selectDriveSection(driveGarage.section);
+  }
   wheelZoom(false);
   syncFineLock(tt);
   renderPaintPalette(tt);
   syncWheelPanel(tt);
   // 出战按钮放滚动区外的常驻底栏：详情再长也不用滚到底找按钮（#car-deploy，随详情显隐）
   $('car-deploy').innerHTML=`<button class="btn primary" data-car="${tt}" data-deploy="1">${t('garage.deployCar',{tag})}</button>`; // data-deploy：550 分流——上车并 startHomeRace（普通 data-car 只上车收卡回主页）
+  if(driveGarage)$('car-deploy').firstElementChild.textContent=tt===settings.car?t('garage.done'):t('garage.useCar',{tag});
   $('car-deploy').classList.remove('hidden');
   box.querySelectorAll('[data-dtire]').forEach(b=>b.classList.toggle('on',+b.dataset.dtire===setupOf(tt).tire));
   syncPaintSwatches(tt);
@@ -266,6 +300,13 @@ function bindCarDetail(){
     if(field&&carDetailType)changeWheelControl(carDetailType,field,Number(e.target.value));
   });
   panel.addEventListener('click',e=>{
+    const step=e.target.closest('.st-btn[data-ddir]');
+    if(step&&e.detail===0){
+      const {dcar,dsetup,dupg}=step.closest('.stepper').dataset;
+      if(dsetup)applyDeltaD(dcar,dsetup,+step.dataset.ddir);
+      else upgradeDeltaD(dcar,dupg,+step.dataset.ddir);
+      return;
+    }
     const cycle=e.target.closest('[data-wheel-cycle]')?.dataset.wheelCycle;
     if(cycle){
       const select=$('wheel-style'),n=select.options.length;

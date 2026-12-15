@@ -1,0 +1,78 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {regionDistance} from '../src/js/world/streaming/region-distance.mjs';
+
+const read=file=>fs.readFileSync(new URL('../src/'+file,import.meta.url),'utf8');
+const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
+const source=read('js/world/062-nz-landmarks.js');
+const {marks,build,city}=new Function('T',source+'\n'+read('js/world/062-wellington-landmarks.js')+
+  ';return {marks:NZ_EXTRA_LANDMARKS,build:nzLandmarkModel,city:WELLINGTON_LANDMARKS}')(T);
+const stages=new Function(read('data/nz.js')+';return NZ_INDEX.map(nat=>({nat}))')();
+const choices=new Function('STAGES','RallyRuntime',read('js/presentation/hud/532-nz-picker.js')+
+  ';return nzRegionChoices')(stages,{regionDistance});
+
+function parts(mark){
+  const all=[];
+  const add=(geo,color,x,y,z)=>{
+    geo.computeBoundingBox();
+    const b=geo.boundingBox.translate(new T.Vector3(x,y,z));
+    assert.ok(geo.attributes.position.array.every(Number.isFinite),mark.n);
+    all.push(b);
+    geo.dispose();
+  };
+  build({...mark,yaw:0},add);
+  return all;
+}
+
+test('all 16 regions offer a local destination and each NZ departure occurs exactly once',()=>{
+  const sites=marks.concat(city.map(m=>({...m,region:'wellington'})));
+  const rows=choices(stages.map((s,i)=>i),sites);
+  assert.equal(rows.length,16);
+  for(const row of rows)assert.ok(row.marks.length,row.region.name);
+  const names=rows.flatMap(row=>row.marks.map(m=>m.n));
+  assert.equal(names.length,sites.length);
+  assert.equal(new Set(names).size,sites.length);
+  for(const [id,n] of [['auckland','伊甸公园体育场'],['otago','但尼丁火车站'],['wellington','旧圣保罗教堂'],['nelson','尼尔森基督教座堂']]){
+    assert.ok(rows.find(r=>r.region.id===id).marks.some(m=>m.n===n),n);
+  }
+});
+
+test('mapped landmark replacements remove their original pack POI without moving the new centre',()=>{
+  const src=read('js/world/road-network/061-japan.js');
+  const features=new Function(source+'\n const cfg={extraLandmarks:()=>NZ_EXTRA_LANDMARKS};'+
+    src.slice(src.indexOf('  function windowFeatures('),src.indexOf('  function commit(built,'))+
+    ';return windowFeatures')();
+  const pois=['otago','auckland'].flatMap(id=>{
+    const b=gunzipSync(fs.readFileSync(new URL('../maps/nz-'+id+'.gz',import.meta.url)));
+    return JSON.parse(b.subarray(12,12+b.readUInt32LE(8))).pois;
+  });
+  const {landmarks}=features({pois,overlayLandmarks:[]});
+  for(const m of marks.filter(m=>m.pack)){
+    const [x,z]=m.pack;
+    const original=pois.find(p=>p[1]===x&&p[2]===z&&p[7]===m.kind);
+    assert.ok(original,m.n);
+    assert.ok(!landmarks.some(p=>p.n===original[0]),original[0]);
+    assert.equal(landmarks.filter(p=>p.n===m.n&&p.x===m.x&&p.z===m.z).length,1,m.n);
+  }
+});
+
+test('the Sky Tower has a continuous section and Eden Park has four grounded floodlights',()=>{
+  const sky=parts(marks.find(m=>m.model==='skytower')).sort((a,b)=>a.min.y-b.min.y);
+  let top=0;
+  for(const b of sky){
+    assert.ok(b.min.y<=top+.001,'gap above '+top+' m');
+    top=Math.max(top,b.max.y);
+  }
+  assert.equal(top,328);
+  const park=parts(marks.find(m=>m.model==='edenpark'));
+  const poles=park.filter(b=>b.max.y-b.min.y>40);
+  assert.equal(poles.length,4);
+  for(const b of poles){
+    assert.equal(b.min.y,0);
+    assert.ok(park.some(p=>Math.abs(p.max.y-46)<.001&&p.intersectsBox(b)));
+  }
+  assert.equal(new Set(poles.map(p=>[Math.sign(p.min.x),Math.sign(p.min.z)].join())).size,4);
+  assert.ok(park.every(p=>p.min.y>=-2&&p.max.y<=46.01));
+});

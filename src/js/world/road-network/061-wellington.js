@@ -5,7 +5,7 @@
 const WELLINGTON_START=[160,-25];
 const WELLINGTON_PLACES=[
   ['市民广场',76,-302],['Courtenay街',417,578],['蒂帕帕',388,412],['火车站',324,-1108],
-  ['天空体育场',2452,-1796],['Karori',-3229,-178],['Miramar',3181,3863],['Makara',-5209,1165],
+  ['Karori',-3229,-178],['Miramar',3181,3863],['Makara',-5209,1165],
   ['Khandallah',2312,-4003],['Island Bay',-35,5834]
 ];
 const WELLINGTON_DISTRICTS=[ // 郊区中心作大地图参照点（末四条是 TA 市级导航目的地）

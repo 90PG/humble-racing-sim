@@ -616,6 +616,13 @@ function makeNationWorld(cfg){
     const [east,north]=nationGeoToAeqd(lon,lat,cfg.aeqd);
     return{x:east,z:-north};
   }
+  // Project the city's departure points even before its streaming window is loaded.
+  function cityPoi(o,mark){
+    const target=cityToNation(o,mark.x,mark.z);
+    const drive=cityToNation(o,mark.driveX??mark.x,mark.driveZ??mark.z);
+    return {...mark,...target,driveX:drive.x,driveZ:drive.z,region:o.config.region};
+  }
+  N.cityEntries=()=>N.cityOverlays.flatMap(o=>(o.api.landmarks||[]).map(m=>cityPoi(o,m)));
   function nationToCity(overlay,x,z){
     const [lon,lat]=nationAeqdToGeo(x,-z,cfg.aeqd);
     const [east,north]=nationGeoToUtm(lon,lat,overlay.config.utm.zone,overlay.config.utm.south!==false);
@@ -775,8 +782,10 @@ function makeNationWorld(cfg){
         Math.max(corners[0].x,corners[1].x),Math.max(corners[0].z,corners[1].z)],rings,...district.slice(3)]);
     }
     for(const poi of api.world?.pois||[]){
-      const p=cityToNation(overlay,poi.driveX??poi.x,poi.driveZ??poi.z);
-      data.places.push([poi.n,p.x,p.z,poi.district?1:0]);
+      // A pin belongs on the building. The separate approach is used by
+      // navigation and the departure picker, even for a remote car park.
+      const p=cityPoi(overlay,poi);
+      data.places.push([poi.n,p.x,p.z,poi.district?1:0,null,p.driveX,p.driveZ]);
     }
     for(const area of api.world?.areas||[]){
       const p=cityToNation(overlay,area.x,area.z);
@@ -1784,7 +1793,8 @@ function makeNationWorld(cfg){
       // A localised model can have a different name from its OSM point.
       // Match coincident features only, keeping neighbouring buildings.
       for(const m of cfg.extraLandmarks()){
-        const same=landmarks.findIndex(p=>p.x===m.x&&p.z===m.z&&p.kind===m.kind);
+        const [x,z]=m.pack||[m.x,m.z];
+        const same=landmarks.findIndex(p=>p.x===x&&p.z===z&&p.kind===m.kind);
         if(same>=0)landmarks[same]=m;
         else if(!have.has(nzNormName(m.n)))landmarks.push(m);
       }
@@ -1807,7 +1817,8 @@ function makeNationWorld(cfg){
     Object.assign(N.api,built.features??windowFeatures(built.map));
     N.world.pois=[
       ...N.api.landmarks,
-      ...built.map.places.map(([n,x,z,district,circuit])=>({n,x,z,district:!!district,circuit})),
+      ...built.map.places.map(([n,x,z,district,circuit,driveX,driveZ])=>({n,x,z,district:!!district,circuit,
+        ...(N.key==='nz'&&Number.isFinite(driveX)&&Number.isFinite(driveZ)?{driveX,driveZ}:{})})),
       ...built.map.districts.filter(d=>d[3]).map(([n,,,[ax,az]])=>({n,x:ax,z:az,district:true})),
     ];
     game.track=built.track;ROAM_ROADS=built.track.roads;cityApi=N.api;

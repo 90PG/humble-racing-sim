@@ -1,15 +1,19 @@
 // The preview shares geometry and materials with the car but never borrows its transform.
 const GARAGE_IMAGES={};
 let garageRenderer,garageRelease,garageFrame,previewAxle=0;
-function garagePhoto(type,view){
-  const model=game.car.models[type],detail=view==='side',wheel=view==='wheel';
-  const w=wheel?360:detail?864:264,h=wheel?360:detail?344:148;
+function previewRenderer(w,h){
   const ren=garageRenderer??=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
   clearTimeout(garageRelease);
   garageRelease=setTimeout(()=>{
     ren.dispose();ren.forceContextLoss?.();garageRenderer=null;
   },8000);
   ren.setSize(w,h);
+  return ren;
+}
+function garagePhoto(type,view){
+  const model=game.car.models[type],detail=view==='side',wheel=view==='wheel';
+  const w=wheel?360:detail?864:264,h=wheel?360:detail?344:148;
+  const ren=previewRenderer(w,h);
   const scene=new T.Scene(),group=new T.Group();
   scene.add(group,new T.HemisphereLight(0xe6f3ff,0xcac4b5,1.65));
   for(const [x,y,z,intensity] of [[5,7,3,2.4],[2,3,-5,1.6],[-3,3,2,1]]){

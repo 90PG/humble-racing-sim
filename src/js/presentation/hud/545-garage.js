@@ -127,6 +127,17 @@ const GARAGE_ROWS=[
 function renderGarage(){
   const panel=$('quick-garage');
   if(!panel)return;
+  let links=panel.querySelector('.drive-tools');
+  if(nzDriveGarageAvailable()){
+    if(!links){
+      links=document.createElement('div');
+      links.className='drive-tools seg';
+      panel.querySelector('header').after(links);
+    }
+    links.innerHTML='<button data-action="drive-cars">'+t('garage.selectCar')+' <kbd>V</kbd></button>'+
+      '<button data-action="drive-paint">'+t('paint.part.paint')+'</button>'+
+      '<button data-action="drive-upgrades">'+t('garage.parts')+'</button>';
+  }else links?.remove();
   const type=settings.car,g=setupOf(type),sp=CAR_SPECS[type];
   panel.querySelectorAll('[data-setup]').forEach(el=>{
     const k=el.dataset.setup,f=GARAGE_ROWS.find(r=>r.k===k);

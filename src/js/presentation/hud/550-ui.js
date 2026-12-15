@@ -103,6 +103,7 @@ function setTireCompound(v){
   game.audio.beep(520,.1);
 }
 function overlaySurface(){
+  if(driveGarage)return $('quick-car');
   if(tyreMenuVisible())return $('tire-menu');
   if(assistMenuVisible())return $('assist-menu');
   if(openFlyout)return $('quick-'+openFlyout);
@@ -250,6 +251,11 @@ function bindUI(){
     }
     if(b.dataset.garage!==undefined){showCarDetail(b.dataset.garage);return} // 卡片「自定义」进详情（参数/调校/外观）
     if(carType){ // 车库卡片（主菜单）：点卡片/「选车」上车收卡回主页；「出战」（data-deploy）上车直接开赛
+      if(driveGarage){
+        if(carType!==settings.car)selectCar(carType,true);
+        closeHomeGarage();
+        return;
+      }
       selectCar(carType,true);
       closeHomeGarage();
       if(b.dataset.deploy!==undefined)startHomeRace();
@@ -284,6 +290,9 @@ function bindUI(){
       case 'next-lesson':{const nx=typeof lessonRetry!=='undefined'&&lessonRetry&&lessonRetry.next;closePanel();if(nx)startLesson(nx);break}
       case 'home':showHome();break;
       case 'nz-circuit-return':returnFromNzCircuit();break;
+      case 'drive-cars':openDriveGarage();break;
+      case 'drive-paint':openDriveGarage('paint');break;
+      case 'drive-upgrades':openDriveGarage('upgrades');break;
       case 'home-garage':openHomeGarage();break;
       case 'home-garage-close':closeHomeGarage();break;
       case 'home-start':startHomeRace();break;
@@ -324,6 +333,10 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',end
 cv.addEventListener('dblclick',()=>resetOrbit(true));
 syncSettings()}
 function handleShortcuts(){
+  if(driveGarage){
+    if(game.input.consume('Escape')||game.input.consume('KeyV'))closeHomeGarage();
+    return;
+  }
   const active=document.activeElement;
   if(active===$('seed-input')){
     if(game.input.consume('Escape'))closeFlyout(true);
@@ -359,7 +372,10 @@ function handleShortcuts(){
     game.race.message(document.body.classList.contains('map-off')?t('toast.mapHidden'):t('toast.mapShown'),1);
   }
   if(game.input.consume('KeyC'))selectCamera((cameraMode+1)%2);
-  if(game.input.consume('KeyV')&&!(net.on&&game.race.state!=='title'))selectCar(nextCarType(),true);
+  if(game.input.consume('KeyV')&&!(net.on&&game.race.state!=='title')){
+    if(nzDriveGarageAvailable()){openDriveGarage();return}
+    if(!isNzDrive())selectCar(nextCarType(),true);
+  }
   if(game.input.consume('KeyT'))setDriveMode(demo.on,true);
   if(game.input.consume('KeyX'))toggleFlyout('garage');
   if(game.input.consume('KeyH')){$('panel').classList.contains('open')?closePanel():openPanel()}

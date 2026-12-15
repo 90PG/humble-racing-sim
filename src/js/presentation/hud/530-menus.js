@@ -37,6 +37,7 @@ function pauseShow(){
   $('touch').classList.remove('on');
   game.audio?.stopPreview?.();
   closeFlyout();
+  if(driveGarage)return; // Visiting the garage from the road keeps the driving view behind it.
   closeHomeGarage();
   closeNetPanel(); // 联机大厅面板同属主菜单语境
   closePanel();
@@ -71,6 +72,59 @@ function closeFlyout(restoreFocus=false){
   openFlyout=null;
   if(restoreFocus&&button)button.focus();
 }
+// Keep the same filters, paint editor and per-car setup in both garage entry points.
+let driveGarage=null;
+function isNzDrive(){
+  return window.WELLINGTON_HD||game.stageDef?.id==='wellington'||STAGE_REGIONS[game.stageDef?.id]==='nz';
+}
+function nzDriveGarageAvailable(){
+  return isNzDrive()&&
+    !net.on&&['racing','countdown','paused'].includes(game.race?.state);
+}
+function openDriveGarage(section='cars'){
+  if(driveGarage||!nzDriveGarageAvailable())return;
+  const card=$('quick-car'),dialog=document.createElement('dialog');
+  dialog.id='drive-garage';
+  dialog.setAttribute('aria-labelledby','quick-car-title');
+  closeAssistMenu();
+  closeTireMenu();
+  closeFlyout();
+  closePanel();
+  driveGarage={dialog,resume:game.race.state!=='paused',section:section==='cars'?'paint':section};
+  if(driveGarage.resume)game.race.pause();
+  // The native modal keeps keyboard focus off the map when opened while already paused.
+  $('ui').append(dialog);
+  dialog.append(card);
+  dialog.oncancel=e=>{e.preventDefault();closeHomeGarage()};
+  dialog.onclick=e=>{if(e.target===dialog)closeHomeGarage()};
+  dialog.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.code==='KeyV'&&!e.repeat&&!e.target.closest('input,select'))closeHomeGarage();
+    else overlayNav(e);
+  };
+  card.querySelector('.spec-note').textContent=t('garage.drivingNote');
+  openHomeGarage();
+  dialog.showModal();
+  if(section!=='cars'){
+    carPaintPart='paint';
+    showCarDetail(settings.car);
+  }else{
+    const current=card.querySelector('button[data-car].on');
+    if(current)current.scrollIntoView({block:'nearest'});
+    (current||card.querySelector('.quick-close:not(.hidden)')).focus({preventScroll:true});
+  }
+}
+function closeDriveGarage(){
+  const {dialog,resume}=driveGarage,card=$('quick-car');
+  driveGarage=null;
+  dialog.close();
+  $('menu').append(card);
+  dialog.remove();
+  card.querySelector('.spec-note').textContent=t('car.note');
+  carDetailType=null;
+  if(resume)game.race.resume();
+  else $('pause-resume')?.focus({preventScroll:true});
+}
 // —— 主菜单车库卡片（原 #toolbar 车库飞出层，选择类统一回主菜单）：#quick-car 搬进 #menu，ID 全保留 ——
 // 打开即回选车列表：上次停在某个车的详情页（自定义/调参）不继承（与旧 toggleFlyout('car') 钩子同口径）
 function openHomeGarage(){
@@ -90,6 +144,7 @@ function closeHomeGarage(){
   if(card.contains(document.activeElement))document.activeElement.blur();
   card.classList.add('hidden');
   $('home-screen').inert=false;
+  if(driveGarage){closeDriveGarage();return}
   if($('menu').classList.contains('open')&&!$('home-screen').classList.contains('hidden')){
     renderHome(true);
     $('home-garage').focus({preventScroll:true});
@@ -259,8 +314,8 @@ function strokeRouteThumb(ctx,pts,closed){
   ctx.fillStyle='#f6c976';ctx.beginPath();ctx.arc(fx*sc+ox,fz*sc+oz,3.4,0,6.284);ctx.fill();
   ctx.strokeStyle='rgba(8,14,20,.6)';ctx.lineWidth=1;ctx.stroke();
 }
-function stageThumb(i){
-  const s=STAGES[i],key='st.'+s.id;
+function stageThumb(i,mark=null){
+  const s=STAGES[i],key='st.'+s.id+(mark?'.'+mark.n:'');
   if(HOME_THUMBS[key])return HOME_THUMBS[key];
   // 缩略图按 2× 栅格绘制，最终以 240×135 CSS 像素显示，减轻行政区边缘的锯齿。
   const raster=2,cv=document.createElement('canvas');cv.width=240*raster;cv.height=135*raster;
@@ -322,6 +377,14 @@ function stageThumb(i){
         if(rank>=3){ctx.strokeStyle='rgba(190,198,190,.62)';ctx.lineWidth=rank===5 ? .42 : rank===4 ? .5 : .62}
         else{ctx.strokeStyle=rank===2?'#d6d2bd':'#f4edda';ctx.lineWidth=rank===2 ? .8 : 1.05}
         ctx.stroke();
+      }
+      if(mark&&nz){
+        const px=mark.x*scale+ox,pz=mark.z*scale+oz;
+        ctx.beginPath();ctx.arc(px,pz,5,0,Math.PI*2);
+        ctx.fillStyle='#ffc659';ctx.fill();
+        ctx.strokeStyle='#162b38';ctx.lineWidth=1.7;ctx.stroke();
+        ctx.beginPath();ctx.arc(px,pz,9,0,Math.PI*2);
+        ctx.strokeStyle='#fff6dc';ctx.lineWidth=1.15;ctx.stroke();
       }
       }
     }else{
@@ -456,8 +519,10 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   const stage=STAGES[homeStage],sp=CAR_SPECS[settings.car],carImg=$('home-start-car');
   $('home-start-track').src=stageThumb(homeStage);
   $('home-stage-name').textContent=stage.id?tOr('stage.'+stage.id+'.name',stage.name):stage.name;
-  renderHomeLandmarks(available);
-  $('home-stage-detail').textContent=homeMark?homeMarkName(homeMark):stage.tag+' · '+stageCardSub(stage);
+  const picker=!!$('nz-picker')&&stage.nation==='nz'&&typeof renderNzPicker==='function';
+  if(picker)renderNzPicker(available);
+  else renderHomeLandmarks(available);
+  if(!picker)$('home-stage-detail').textContent=homeMark?homeMarkName(homeMark):stage.tag+' · '+stageCardSub(stage);
   $('home-car-name').textContent=t('car.'+settings.car+'.tag');
   $('home-car-detail').textContent=t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
   carImg.classList.toggle('hidden',!GARAGE_IMAGES[settings.car]);
@@ -494,6 +559,11 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
       k==='all'||available.some(i=>STAGE_REGIONS[STAGES[i].id]===k));
     if(!trackLabels.some(([k])=>k===trackFilter))trackFilter='all';
     stageChips.innerHTML=filters(Object.fromEntries(trackLabels.map(([k,key])=>[k,t(key)])),'data-track-filter',trackFilter);
+  }
+  if(picker){
+    renderHomeCars(revealSelection);
+    if(restoreFocus&&previousButton?.dataset.homeCar)$('home-cars').querySelector('[data-home-car="'+previousButton.dataset.homeCar+'"]')?.focus({preventScroll:true});
+    return;
   }
   const stages=$('home-stages'),trackScroll=stages.scrollLeft;
   stages.innerHTML=available.filter(i=>trackFilter==='all'||STAGE_REGIONS[STAGES[i].id]===trackFilter)
