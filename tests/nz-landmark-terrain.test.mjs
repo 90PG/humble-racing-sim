@@ -136,3 +136,55 @@ test('a tower foundation does not change the road datum or touch the shoulder',(
   assert.equal(model.terrain(x,z,12),level);
   assert.equal(model.foundation(0,0,20,Infinity),20);
 });
+
+test('sloping sites support the rotated building footprint without changing the roof or the road',()=>{
+  const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
+  const {city,build}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
+    read('js/world/062-wellington-landmarks.js')+
+    ';return {city:WELLINGTON_LANDMARKS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
+  const root=new T.Group();
+  const options={
+    root,landmarkTerrain:survey,terrain:(x,z)=>survey.terrain(x,z,0),
+    toWorld(u,v){
+      const mark=city.find(m=>m.x===u&&m.z===v);
+      const {x,z}=data.find(g=>g.n===mark.n);
+      return {x,z,yaw:-.0483};
+    }
+  };
+  build(options);
+  const station=root.getObjectByName('惠灵顿缆车顶站');
+  station.geometry.computeBoundingBox();
+  const {min,max}=station.geometry.boundingBox;
+  assert.ok(Math.abs(max.y-11)<.001);
+  assert.ok(min.y< -5&&min.y> -8);
+  station.updateMatrixWorld();
+  for(const x of [-13,13])for(const z of [-7,7]){
+    const p=station.localToWorld(new T.Vector3(x,min.y,z));
+    assert.ok(p.y<options.terrain(p.x,p.z));
+  }
+  const old=root.getObjectByName('旧政府大楼');
+  assert.ok(old.position.y>1.9&&old.position.y<2.1);
+  assert.ok(options.terrain(old.position.x,old.position.z)<.4);
+  for(const object of root.children){
+    assert.ok(object.geometry.attributes.position.array.every(Number.isFinite),object.name);
+    object.geometry.dispose();object.material.dispose();
+  }
+});
+
+test('a translated clocktower replaces its matching pack placeholder without hiding neighbours',()=>{
+  const source=read('js/world/road-network/061-japan.js');
+  const features=new Function(read('js/world/062-nz-landmarks.js')+'\n'+
+    'const cfg={extraLandmarks:()=>NZ_EXTRA_LANDMARKS};'+
+    source.slice(source.indexOf('  function windowFeatures('),source.indexOf('  function commit(built,'))+
+    ';return windowFeatures')();
+  const {landmarks}=features({overlayLandmarks:[],pois:[
+    ['Greymouth Clocktower',-130523,106724,14,14,60,0,'tower'],
+    ['Nearby tower',-130522,106724,14,14,60,0,'tower'],
+    ['Nearby station',-130523,106724,10,8,12,0,'station']
+  ]});
+  const towers=landmarks.filter(m=>m.kind==='tower'&&m.x===-130523&&m.z===106724);
+  assert.equal(towers.length,1);
+  assert.equal(towers[0].model,'regionaltower');
+  assert.equal(towers[0].h,13);
+  assert.equal(landmarks.filter(m=>m.n.startsWith('Nearby')).length,2);
+});

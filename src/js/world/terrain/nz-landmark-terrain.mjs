@@ -99,6 +99,41 @@ export function nzLandmarkTerrain(grids,tile=160){
     }
     return height;
   }
+  // The terrain under a building can fall several metres across its footprint.
+  // Extend just the base of each upright solid before it enters the mesh cache.
+  // Model rotation is already baked into NZ parts, but Wellington uses mesh yaw.
+  function support(parts,x,z,level,yaw=0){
+    const nearby=bins.get(key(Math.floor(x/tile),Math.floor(z/tile)));
+    const site=nearby?.find(s=>!s.offshore&&Math.hypot(s.x-x,s.z-z)<.1);
+    if(!site)return;
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    for(const [geo,,matrix] of parts){
+      if(geo.type!=='BoxGeometry'&&geo.type!=='CylinderGeometry')continue;
+      const p=geo.getAttribute('position'),m=matrix.elements;
+      let bottom=Infinity;
+      for(let i=0;i<p.count;i++)bottom=Math.min(bottom,p.getY(i)+m[13]);
+      if(Math.abs(bottom)>.001)continue;
+      const base=i=>Math.abs(p.getY(i)+m[13]-bottom)<.001;
+      let low=level;
+      const idx=geo.index?.array;
+      for(let k=0;k<(idx?.length??p.count);k+=3){
+        for(let j=0;j<3;j++){
+          const a=k+j,b=k+(j+1)%3,i=idx?idx[a]:a,q=idx?idx[b]:b;
+          if(!base(i)||!base(q))continue;
+          const u=m[12]+p.getX(i),v=m[14]+p.getZ(i);
+          const dx=p.getX(q)-p.getX(i),dz=p.getZ(q)-p.getZ(i);
+          const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/site.step));
+          for(let t=0;t<=steps;t++){
+            const du=u+dx*t/steps,dv=v+dz*t/steps;
+            low=Math.min(low,terrain(x+c*du+s*dv,z+c*dv-s*du,level));
+          }
+        }
+      }
+      // Allow half a terrain cell for triangle interpolation and verge cuts.
+      const y=low-level-site.step/2-m[13];
+      for(let i=0;i<p.count;i++)if(base(i))p.setY(i,y);
+    }
+  }
   // A coastal landmark can be visible from its car park beyond the
   // quality-dependent road window. Keep the summit and its neighbours.
   function want(cx,cz,add){
@@ -116,5 +151,5 @@ export function nzLandmarkTerrain(grids,tile=160){
       }
     }
   }
-  return {terrain,foundation,want,coasts,fine:(i,j)=>fine.has(key(i,j))};
+  return {terrain,foundation,support,want,coasts,fine:(i,j)=>fine.has(key(i,j))};
 }
