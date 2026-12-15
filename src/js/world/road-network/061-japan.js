@@ -2248,14 +2248,26 @@ function makeNationWorld(cfg){
   function startDem(x,z){
     if(N.key!=='nz'||!window.NZ_DEM8||typeof nzRoadTerrain==='undefined')return;
     if(N.demJob&&Math.hypot(x-N.demJob.x,z-N.demJob.z)<1000)return N.demJob;
-    if(N.demLoader&&!N.demLoader.moved(N.nextDetail?.dem,x,z))return;
+    // An abandoned trip may warm the cache but must never swap the active map.
+    if(N.demJob)N.demJob=null;
+    if(N.demLoader&&!N.demLoader.moved(N.demAttempt||N.nextDetail?.dem,x,z))return;
     if(N.demRetry>Date.now())return;
     const job=N.demJob={x,z};
     N.demPromise??=nzRoadTerrain(window.NZ_DEM8,projectNz);
     job.ready=N.demPromise.then(loader=>{
       N.demLoader=loader;
       return loader.prepare(x,z);
-    }).then(surface=>{job.surface=surface}).catch(e=>{
+    }).then(surface=>{
+      if(N.demJob!==job)return;
+      // A failed retry has no new geometry. Keep the last usable surface
+      // while waiting for the network instead of rebuilding empty windows.
+      if(!surface.keys.length&&N.nextDetail?.dem){
+        N.demAttempt=surface;
+        N.demJob=null;
+        return;
+      }
+      job.surface=surface;
+    }).catch(e=>{
       if(N.demJob!==job)return;
       console.warn('NZ 高程暂不可用',e);
       N.demPromise=null;N.demJob=null;N.demRetry=Date.now()+60000;
@@ -2347,7 +2359,7 @@ function makeNationWorld(cfg){
       if(!current())return;
     }
     const dem=demJob&&N.demJob===demJob&&demJob.surface;
-    if(dem)N.demJob=null;
+    if(dem){N.demJob=null;N.demAttempt=null}
     const corridor=opts?.corridor||(initialCorridor&&await initialCorridor);
     if(!current())return;
     const changed=!!(dem||corridor);
@@ -2379,11 +2391,10 @@ function makeNationWorld(cfg){
     }
     if(N.key==='nz'&&!transfer){
       const surface=startDem(x,z)?.surface;
-      // A late elevation sheet would rebuild the entire active road graph.
-      // Keep the current road/terrain pair until a stop or window change.
-      const ready=surface&&Math.abs(game.car.speed)<.25;
+      // Roads normally rebuild after 9 km. Detail starts fading at 2.4 km,
+      // so prepare the paired terrain and roads while the car is moving.
       const corridor=window.CORRIDOR_tick?.(x,z)&&window.CORRIDOR_snapshot();
-      if(ready||corridor){
+      if(surface||corridor){
         N.refresh(x,z,null,true,{corridor}).catch(e=>console.warn('高程窗口重建失败',e));
         return;
       }

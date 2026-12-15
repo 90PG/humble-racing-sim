@@ -4,7 +4,9 @@ const esbuild = require('esbuild');
 
 function bundle(entry, globalName) {
   const result = esbuild.buildSync({
-    absWorkingDir:path.join(__dirname,'..'),
+    // The deployment snapshot links node_modules. Keep dependency paths
+    // stable so its worker and the preview share the same content hash.
+    absWorkingDir:path.join(__dirname,'..'), preserveSymlinks:true,
     entryPoints:[entry], bundle:true, format:'iife', globalName,
     platform:'browser', target:'es2021', charset:'utf8', write:false,
     legalComments:'none', supported:{'inline-script':true},

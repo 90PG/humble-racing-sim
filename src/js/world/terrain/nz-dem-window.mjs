@@ -83,7 +83,11 @@ export function nzDemWindow(index,project,load,now=Date.now){
     const loaded=await Promise.all(blocks.map(async b=>({...b,data:await get(b)})));
     const ready=loaded.filter(b=>b.data);
     const surface=ready.length?demSurface(x,z,project,ready):{x,z,keys:[],sample:(_x,_z,base)=>base};
-    surface.retryAt=ready.length<blocks.length?now()+60000:Infinity;
+    // Moving to an overlapping window must not postpone a missed tile's
+    // retry. A concurrent load may already have removed its deadline.
+    surface.retryAt=Infinity;
+    for(const b of loaded)if(!b.data)
+      surface.retryAt=Math.min(surface.retryAt,retry.get(b.key)??now());
     return surface;
   }
   return {prepare,moved:(surface,x,z)=>!surface||Math.hypot(surface.x-x,surface.z-z)>MOVE||surface.retryAt<=now()};

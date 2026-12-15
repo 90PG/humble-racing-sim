@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build.js",
+    "build:zcode": "node tools/build-wellington-stage.js",
     "test": "node --test tests/*.test.mjs && node tests/architecture.js && node harness/race-finish.js && node harness/bigmap-coords.js && node verify.js",
     "test:race": "node harness/race.js --contacts --opp 2 && node harness/race.js --laps 1 --opp 3 --quiet",
     "test:net": "node harness/net.js --laps 1"

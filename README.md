@@ -14,6 +14,10 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 可直接试驾 [Johnsonville Road 下穿](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.227349,174.807841)、[Karori 低净空隧道](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.287542,174.756223) 和 [Helston 环岛](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.220665,174.807793)。[道路生成与数据范围](tools/nz-map.md#道路生成)说明了洞口、建筑避让、环岛、河道和乡道测宽的处理方式。
 
+本地版会优先读取 `maps/` 中已生成的高程块、走廊和精测成果。用 `node build.js --check` 验证本地预览。
+
+**ZCode 部署包**　运行 `npm run build:zcode`，使用已提交的 HEAD 和本机地图，生成 `.zcode-site/stage-wellington-zcode/` 及同名 ZIP。也可用 `npm run build:zcode -- --ref origin/main` 指定本地已有的 Git 版本。脚本检查 200 MB 压缩包上限。此版本带有全国路网和基础地形，浏览器按位置获取近景高程并缓存。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览](http://127.0.0.1:8148/)。详见[两种构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)。
+
 ### 车辆与轮组
 
 主页「车辆」和「车库」共用筛选条件。可用中英文名称、原型品牌和代号搜索，例如 `宝马 335i`、`Civic`、`EK9`。快捷分类包括公路性能、轻量运动、拉力越野、日常家用、商用、混动与纯电。展开「筛选」可组合品牌、车身、驱动、动力类型、气缸数、马力、车重和性能改装。选项旁的数字表示保持其余条件时能找到的车辆数。
