@@ -57,7 +57,7 @@ def report(text):
 
 
 class SurveyCache(Cache):
-    """Fallback for truncated range reads after GDAL has exhausted retries."""
+    """Retry a short COG read without fetching an entire aerial photograph."""
     def crop(self,asset,win):
         from rasterio.errors import RasterioIOError
         try:
@@ -65,11 +65,43 @@ class SurveyCache(Cache):
         except RasterioIOError:
             if self.offline:
                 raise
-            # Cache.open retries via the whole-file path, including the
-            # catalogue's SHA-256 and the same projection and bounds checks.
-            self.report(f"{Path(asset.key).name} 窗口读取失败，重新下载整幅并核验 SHA-256")
-            self.whole.add(asset.checksum)
-            return None
+        tag=self.etags.get(asset.checksum)
+        if tag:
+            self.report(f"{Path(asset.key).name} 窗口读取中断，按字节范围续读")
+            try:
+                return self.retry_window(asset,win,tag)
+            except RasterioIOError:
+                pass
+        # Cache.open verifies a complete download against the catalogue SHA-256.
+        self.report(f"{Path(asset.key).name} 窗口读取失败，重新下载整幅并核验 SHA-256")
+        self.whole.add(asset.checksum)
+        return None
+
+    def retry_window(self,asset,win,tag):
+        import rasterio
+        from nz_cog import pinned_cog
+        from nz_roads import digest_file
+
+        path=self.chip_path(asset,win)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        tmp=path.with_suffix(".part")
+        try:
+            with pinned_cog(self.http,asset,tag,self.size(asset)) as src:
+                profile=dict(driver="GTiff",width=win.width,height=win.height,count=src.count,
+                             dtype=src.dtypes[0],transform=src.window_transform(win),
+                             crs=src.crs,nodata=src.nodata,compress="deflate",tiled=True)
+                with rasterio.open(tmp,"w",**profile) as dst:
+                    dst.colorinterp=src.colorinterp
+                    dst.write(src.read(window=win))
+                    if src.count==3 and src.nodata is None:
+                        dst.write_mask(src.dataset_mask(window=win))
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
+        atomic(path.with_suffix(".sha256"),digest_file(path).encode())
+        if self.rasters:
+            self.rasters.touch(path,created=True)
+        return path
 
 
 def selftest():

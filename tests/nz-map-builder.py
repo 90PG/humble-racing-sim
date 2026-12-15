@@ -462,6 +462,96 @@ class CacheTests(unittest.TestCase):
             self.assertIsNone(cache.crop(asset,window))
             self.assertIsNone(cache.window(asset,roi))
 
+    @staticmethod
+    def partial(content,span,tag='"one"'):
+        from unittest.mock import MagicMock
+        result=MagicMock()
+        result.__enter__.return_value=result
+        result.status_code=206
+        result.headers={"ETag":tag,"Content-Range":f"bytes {span}/{len(content)}"}
+        a,b=map(int,span.split("-"))
+        result.iter_content.return_value=[content[a:b+1]]
+        return result
+
+    def test_retry_starts_at_first_unread_byte_and_rejects_changed_sources(self):
+        import requests
+        from nz_cog import PinnedRangeReader
+        session=Mock()
+        reader=PinnedRangeReader(session,"https://example.org/imagery",'"one"',10)
+        reader.seek(2)
+        def broken():
+            yield b"23"
+            raise requests.ConnectionError("lost connection")
+        data=b"0123456789"
+        first=self.partial(data,"2-7")
+        first.iter_content.side_effect=lambda _:broken()
+        session.get.side_effect=[first,self.partial(data,"4-7")]
+        self.assertEqual(reader.read(6),b"234567")
+        ranges=[c.kwargs["headers"]["Range"] for c in session.get.call_args_list]
+        self.assertEqual(ranges,["bytes=2-7","bytes=4-7"])
+        for bad in [self.partial(data,"8-9",'"changed"'),self.partial(data,"1-2")]:
+            session.get.side_effect=[bad]
+            with self.assertRaises(OSError):
+                reader.read(2)
+            self.assertEqual(reader.tell(),8)
+
+    def test_short_range_retry_preserves_partial_edges_mask_and_projection(self):
+        import rasterio
+        from rasterio.errors import RasterioIOError
+        from rasterio.transform import from_origin
+        from rasterio.windows import Window
+        cache=SurveyCache(self.root,report=lambda s:None)
+        self.addCleanup(cache.http.close)
+        original=self.root/"photo.tiff"
+        rgb=np.arange(3*47*67,dtype=np.uint8).reshape(3,47,67)
+        valid=(rgb[0]%3!=0).astype(np.uint8)*255
+        win=Window(5,11,56,30)
+        transform=from_origin(1800000,5400000,.1,.1)
+        with rasterio.open(original,"w",driver="GTiff",count=3,width=67,height=47,dtype="uint8",
+                           crs="EPSG:2193",transform=transform,tiled=True,blockxsize=16,blockysize=16) as f:
+            f.write(rgb)
+            f.write_mask(valid)
+            asset=Asset("rgb","nz-imagery/test/a.tiff","a"*64,.1,tuple(f.bounds),"title","author")
+            placement=f.window_transform(win)
+        cache.etags[asset.checksum]='"one"'
+        data=original.read_bytes()
+        def fetch(url,headers,**kw):
+            self.assertEqual(headers["If-Match"],'"one"')
+            return self.partial(data,headers["Range"][6:])
+        cache.http.get=Mock(side_effect=fetch)
+        with patch.object(Cache,"crop",side_effect=RasterioIOError("truncated")), \
+                patch.object(cache,"size",return_value=len(data)):
+            path=cache.crop(asset,win)
+        self.assertTrue(cache.valid_chip(path))
+        self.assertFalse(cache.whole)
+        with rasterio.open(path) as f:
+            self.assertEqual(f.transform,placement)
+            self.assertEqual(f.crs.to_epsg(),2193)
+            np.testing.assert_array_equal(f.read(),rgb[:,11:41,5:61])
+            np.testing.assert_array_equal(f.dataset_mask(),valid[11:41,5:61])
+        cache.offline=True
+        self.assertEqual(cache.crop(asset,win),path)
+
+    def test_changed_etag_during_gdal_read_rejects_partial_chip(self):
+        from rasterio.errors import RasterioIOError
+        from rasterio.windows import Window
+        cache=SurveyCache(self.root,report=lambda s:None)
+        self.addCleanup(cache.http.close)
+        asset=Asset("rgb","nz-imagery/test/a.tiff","b"*64,.1,(0,0,100,100),"title","author")
+        cache.etags[asset.checksum]='"original"'
+        win=Window(1,2,3,4)
+        path=cache.chip_path(asset,win)
+        path.parent.mkdir(parents=True)
+        path.with_suffix(".part").write_bytes(b"partial")
+        cache.http.get=Mock(return_value=self.partial(bytes(1000),"0-999",'"changed"'))
+        with patch.object(Cache,"crop",side_effect=RasterioIOError("short read")), \
+                patch.object(cache,"size",return_value=1000):
+            self.assertIsNone(cache.crop(asset,win))
+        self.assertTrue(cache.http.get.called)
+        self.assertIn(asset.checksum,cache.whole)
+        self.assertFalse(path.with_suffix(".part").exists())
+        self.assertFalse(cache.valid_chip(path))
+
     def test_corrupted_and_enclosing_chips(self):
         from rasterio.windows import Window
         cache=Cache(self.root,offline=True)
