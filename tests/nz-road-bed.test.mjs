@@ -116,6 +116,17 @@ test('a trough between junction triangles stays below both road faces',()=>{
   }
 });
 
+test('a deck without perimeter constraints still clears high terrain only beneath its face',()=>{
+  const {height,data}=terrain(0,0,()=>12,({face})=>face(5.2,11.9,6.2,14,11.9,6.2,8,11.9,14.2));
+  assert.ok(data?.spans.size);
+  for(let i=0;i<=40;i++)for(let j=0;j+i<=40;j++){
+    const x=5.2+(8.8*i+2.8*j)/40,z=6.2+8*j/40;
+    assert.ok(height(x,z)<11.9,'terrain over deck at '+[x,z]);
+  }
+  assert.equal(height(1,1),12);
+  assert.equal(height(17,18),12);
+});
+
 test('a hillside verge uses the natural ground when a lower parallel cut depressed the grid',()=>{
   const control=({edge,face})=>{
     for(const [z,y] of [[6,30],[10,33]]){

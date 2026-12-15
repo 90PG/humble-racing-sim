@@ -273,6 +273,14 @@ def run(opts):
                 if (e["count"]<500 or e["missing"] or e["penetrations"] or
                         e["gapMm"]["p95"]>10 or e["over30"] or e["contactOver30"] or e["contactMm"]["p95"]>16):
                     errors.append("road and terrain edge mismatch")
+            if opts.clearance:
+                clearance=result["clearance"]=page.evaluate(Path(__file__).with_name("nz-road-clearance.js").read_text())
+                if not clearance["road"].get("near",{}).get("count") or clearance["covered"]:
+                    errors.append("missing road samples or visible backdrop under active terrain")
+                for surface in ("road","shoulder"):
+                    for band,stats in clearance[surface].items():
+                        if stats["above"]:
+                            errors.append(f"terrain above {band} {surface} at {stats['worst']}")
             if opts.benchmark:
                 # Report renderer wall time on the same backend and resolution.
                 # Include GPU completion so a deep command queue can't hide work.
@@ -324,6 +332,7 @@ if __name__=='__main__':
     p.add_argument('--benchmark',action='store_true',help='time a fixed render view with identical route interception')
     p.add_argument('--meshes',action='store_true',help='export final projected triangles for an independent GIS audit')
     p.add_argument('--edges',action='store_true',help='sample the terrain and tyre contacts across the residential street edges')
+    p.add_argument('--clearance',action='store_true',help='check visible pavement, junction and shoulder triangles against loaded terrain within 300 m')
     p.add_argument('--width',type=int,default=1440)
     p.add_argument('--height',type=int,default=900)
     p.add_argument('--areas',choices=AREAS.keys(),nargs='+')

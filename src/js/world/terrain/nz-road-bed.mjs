@@ -320,10 +320,9 @@ export function nzRoadBed({x0,z0,div,cell,h,portals,terrain}){
     for(const p of support.values())share(p,touched);
   }
   function finish(){
-    if(!lines.length)return null;
-    support();
+    if(!lines.length&&!ceilings.size)return null;
+    if(lines.length)support();
     for(const line of lines)trace(line);
-    if(!refined.size&&!walls.length)return null;
     for(const {faces,pins,links} of refined.values()){
       for(const p of pins)if(p.id>=grid)split(faces,p);
       if(pins.size>2)for(const [a,b] of links)constrain(faces,a,b,point);
@@ -344,6 +343,9 @@ export function nzRoadBed({x0,z0,div,cell,h,portals,terrain}){
         breaches([tri.map(vertex)],group,()=>part(k,bit));
       }
     }
+    // A tile containing only a deck or a strip interior has no kerb
+    // constraints. Keep it untouched unless a face actually cuts the DEM.
+    if(!refined.size&&!walls.length)return null;
     // Add a support at the breach instead of depressing an entire road
     // edge. A new grid-edge support must split the adjacent triangle too.
     let touched=refined;

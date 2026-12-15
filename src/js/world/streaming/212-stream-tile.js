@@ -220,7 +220,12 @@ function* buildTile(ix,iz){
   // The queued tile owns partially uploaded geometry until it is published.
   // Both a teleport and eviction can interrupt the remaining decoration work.
   const queued=S.tiles.get(tileKey(ix,iz));
-  if(queued?.job)queued.partial=t;
+  if(queued?.job){
+    queued.partial=t;
+    // Terrain is already in the scene. Decorations may take several more
+    // frames, during which the ungraded backdrop must not cover the road.
+    S.farCoverageDirty=true;
+  }
   if(land?.channels)yield* buildTileWater(t,land);
   if(game.track.rails)buildNzRails(t);
   if(bed?.sides.length)buildCityRetainingSides(t,cuts,bed.sides);
@@ -367,9 +372,14 @@ function* cityBedMeshSteps(tile){
   const profile=s=>[corner(s,cityOuterHalfWidth(s,-1),-1),corner(s,s.w*.5,-1),
                    corner(s,s.w*.5,1),corner(s,cityOuterHalfWidth(s,1),1)];
   const reach=TILE*.5+Math.max(55,track.spatial.maxSpan+track.width*.5+6);
+  const fork=(_i,a,b,c,d)=>{
+    face(...a,...c,...b);
+    face(...b,...c,...d);
+  };
   let visited=0;
   for(const i of citySamplesNear(x0+TILE/2,z0+TILE/2,reach,[])){
     if((++visited&31)===0&&performance.now()>stream.deadline)yield;
+    if(track.nation==='nz')cityForkPavement(i,fork);
     const a=S[i],rd=track.roads[a.road];
     if(rd.structure<0||i>=rd._end)continue;
     // The bridge lip may overlap its approach. It can cap a support
@@ -467,7 +477,7 @@ function buildCityRetainingSides(tile,cuts,sides){
 }
 function tileHeightAt(x,z){
   const t=stream.tiles.get(tileKey(Math.floor(x/TILE),Math.floor(z/TILE)));
-  return tileSurfaceHeight(t,x,z);
+  return tileSurfaceHeight(t?.partial??t,x,z);
 }
 function tileSurfaceHeight(t,x,z){
   if(!t||!t.h)return null;

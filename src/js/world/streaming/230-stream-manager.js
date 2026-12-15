@@ -248,7 +248,7 @@ function streamSweep(S,cx,cz){
     if(t.h&&!t.job&&spare>0&&dx*dx+dz*dz<=(keepR+TILE)**2){spare--;continue}
     S.tiles.delete(key);
     tileUnload(t);
-    if(t.h)S.farCoverageDirty=true;
+    if(t.h||t.partial?.h)S.farCoverageDirty=true;
     unloaded++;
   }
   for(const [k,c] of S.chunks){

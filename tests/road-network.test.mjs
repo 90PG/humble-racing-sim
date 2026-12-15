@@ -86,6 +86,37 @@ test('only connected local streets in the loaded DEM share a junction plane',()=
   }
 });
 
+test('an at-grade one-way ramp joins surface arms only with room before the bridge',()=>{
+  function ramp(flags={},bridge=false){
+    const roads=[1,3,3].map((rank,i)=>({rank,w:7,structure:0,oneway:1,_start:i*3,_end:i*3+2}));
+    Object.assign(roads[0],flags);
+    const positions=[-14,10,0,0, -7,10,0,7, 0,10,0,14,
+      0,10,0,0, 6,10.3,3,Math.hypot(6,3), 12,bridge?12:10.6,6,Math.hypot(12,6),
+      0,10,0,0, 6,10.1,-3,Math.hypot(6,3), 12,10.2,-6,Math.hypot(12,6)];
+    const owners=[0,0,0,1,1,1,2,2,2],junctions=new Map([[11,[2,3,6]]]);
+    if(bridge){
+      roads.push({structure:1,rank:3,_start:9,_end:10});
+      positions.push(12,12,6,0,16,12,8,4.47);
+      owners.push(3,3);
+      junctions.set(12,[5,9]);
+    }
+    const grades=junctionGrades(positions,owners,roads,junctions,true,{x:0,z:0,keys:['local']});
+    return {grades,positions};
+  }
+  const {grades,positions}=ramp();
+  assert.ok(grades.get(2).plane.local);
+  assert.equal(grades.get(2).plane,grades.get(3).plane);
+  assert.equal(grades.get(2).plane,grades.get(6).plane);
+  assert.equal(positions[17],10);
+  for(const flags of [{rank:0},{oneway:0},{datum:true},{fixedProfile:true},{structure:1},{structure:-1},{passage:true}]){
+    assert.equal(ramp(flags).grades.size,0);
+  }
+  const short=ramp({},true);
+  assert.equal(short.grades.size,0);
+  assert.equal(short.positions[17],10.3);
+  assert.equal(short.positions[21],12);
+});
+
 test('a returning fork clears the through strip without absorbing the parallel hillside',()=>{
   for(const reverse of [false,true]){
     const roads=[],samples=[];
