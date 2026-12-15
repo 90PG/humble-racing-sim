@@ -484,7 +484,7 @@ test('a shared intersection is not an overpass',()=>{
 test('Thorndon viaduct separates opposing decks and feeds four distinct lanes',async()=>{
   const {gunzipSync}=await import('node:zlib');
   const {trafficRoute,trafficPose}=await import('../src/js/world/road-network/traffic-route.mjs');
-  const packed=vm.runInNewContext(read('../../data/wellington')+'\nWELLINGTON_MAP_GZIP');
+  const packed=fs.readFileSync(new URL('../src/data/wellington.gz',import.meta.url));
   const {roads:rows}=JSON.parse(gunzipSync(Buffer.from(packed,'base64')));
   const source=read('road-network/061-wellington');
   vm.runInNewContext(source.slice(source.indexOf('function wellingtonMotorwayDecks'))+

@@ -52,7 +52,7 @@ test('every data-i18n key used by templates exists in the catalogs',()=>{
 test('shared template keys match and only NZ exposes terrain downloads',()=>{
   const a=keysOf('src/page.html'),b=keysOf('src/page-wellington-hd.html');
   // The terrain dialog is exclusive to the NZ build.
-  for(const key of ['area','close','free','network','note','space','title']){
+  for(const key of ['area','clear','close','free','network','note','space','title']){
     assert.ok(b.delete('dem.'+key),key);
   }
   // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移

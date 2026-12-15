@@ -4,6 +4,7 @@ node_modules/
 # ZCode 会话数据（计划文件等，不入库）
 .zcode/
 .zcode-site/
+.zcode-site.json
 harness/runs/
 
 .map-cache/

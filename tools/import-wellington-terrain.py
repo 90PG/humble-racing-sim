@@ -29,8 +29,8 @@ def main():
         output.write(f"// © Toitū Te Whenua Land Information New Zealand, CC-BY 4.0, resampled to a {STEP} m grid by tools/import-wellington-terrain.py.\n")
         output.write(f"// GRID=[x0,z0,step,cols,rows,baseline,scale]：高程 = Int16/scale + baseline（相对游戏原点）。\n")
         output.write(f"const WELLINGTON_ELEVATION_GRID={json.dumps([X0,Z0,STEP,COLS,ROWS,baseline,SCALE])};\n")
-        output.write("const WELLINGTON_ELEVATION_DATA=\n")
-        output.write("+\n".join(json.dumps(packed[i:i+12000]) for i in range(0,len(packed),12000))+";\n")
+        output.write("const WELLINGTON_ELEVATION_DATA=null;\n")
+        Path(output.name).with_suffix(".bin").write_bytes(base64.b64decode(packed))
     print(f"{COLS} × {ROWS} @ {STEP} m · origin {baseline} m · max {ground.max():.0f} m")
 
 

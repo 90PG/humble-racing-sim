@@ -9,16 +9,17 @@ function bundle(entry, globalName) {
     absWorkingDir:path.join(__dirname,'..'), preserveSymlinks:true,
     entryPoints:[entry], bundle:true, format:'iife', globalName,
     platform:'browser', target:'es2021', charset:'utf8', write:false,
-    legalComments:'none', supported:{'inline-script':true},
+    legalComments:'eof', metafile:true, supported:{'inline-script':true},
   });
-  return result.outputFiles[0].text;
+  const notices=Object.keys(result.metafile.inputs).some(file=>file.includes('node_modules/lerc/'))
+    ? '/*!\n'+require('node:fs').readFileSync(path.join(__dirname,'../THIRD_PARTY_NOTICES.txt'),'utf8')+'\n*/\n':'';
+  return notices+result.outputFiles[0].text;
 }
 
 function browserRuntime(){
   const worker=bundle('src/js/infrastructure/physics-worker.mjs');
   const inline=JSON.stringify(worker).replace(/</g,'\\u003c');
-  const three=require('node:fs').readFileSync(path.join(__dirname,'../src/vendor/three.js'),'utf8');
-  const bed=JSON.stringify('const window=self;\n'+three+'\n'+bundle('src/js/infrastructure/road-bed-worker.mjs')).replace(/</g,'\\u003c');
-  return bundle('src/js/application/runtime.mjs','RallyRuntime')+'\nconst PHYSICS_WORKER='+inline+';\nconst ROAD_BED_WORKER='+bed+';\n';
+  const bed=JSON.stringify('\n'+bundle('src/js/infrastructure/road-bed-worker.mjs')).replace(/</g,'\\u003c');
+  return bundle('src/js/application/runtime.mjs','RallyRuntime')+'\nconst PHYSICS_WORKER='+inline+';\nconst ROAD_BED_WORKER="const window=self;\\n"+(globalThis.document?.getElementById?.("three-source")?.textContent||"")+'+bed+';\n';
 }
 module.exports={bundle,browserRuntime};

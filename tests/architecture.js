@@ -2,7 +2,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const esbuild=require('esbuild');
-const {FILES}=require('../build');
+const {FILES,legacyFiles}=require('../build');
+const legacy=new Set(legacyFiles);
+assert.equal(new Set(FILES).size,FILES.length,'duplicate build registration');
+for(const name of fs.readdirSync(path.resolve(__dirname,'../src/js'),{recursive:true})){
+  if(!name.endsWith('.js'))continue;
+  const file='src/js/'+name;
+  assert.ok(legacy.has(file),file+' missing from build');
+  const code=fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
+  new (require('node:vm').Script)(code,{filename:file});
+  if(name.startsWith('simulation/'))assert.doesNotMatch(code,/\b(?:indexedDB|WebSocket|fetch)\s*[.(]/,file);
+}
 const root=path.resolve(__dirname,'..');
 for(const file of FILES)assert.ok(fs.existsSync(path.join(root,file)),file);
 const simulation=fs.readdirSync(path.join(root,'src/js/simulation'),{recursive:true})

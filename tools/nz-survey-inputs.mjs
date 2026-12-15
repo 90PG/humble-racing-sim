@@ -9,7 +9,7 @@ export function surveyFingerprint(){
   const hash=createHash('sha256');
   for(const file of ['tools/nz-tunnel-survey.mjs','tools/nz-dem-1m.mjs','tools/nz-tunnel-roads.mjs',
       'src/js/world/terrain/nz-dem-grid.mjs','src/js/world/terrain/nz-dem-source.mjs',
-      'tools/nz-tunnel-fit.mjs','tools/nz-dem-regions.mjs','src/data/nz-road-tags.js','src/data/wellington.js','src/data/nz-dem-index.json',
+      'tools/nz-tunnel-fit.mjs','tools/nz-dem-regions.mjs','src/data/nz-road-tags.js','src/data/wellington.js','src/data/wellington.gz','src/data/nz-dem-index.json',
       ...regions.map(r=>'maps/nz-'+r.id+'.gz')]){
     hash.update(file).update(fs.readFileSync(path.join(root,file)));
   }
@@ -17,5 +17,5 @@ export function surveyFingerprint(){
 }
 export function surveyCurrent(inputs=surveyFingerprint()){
   const file=path.join(root,'src/data/nz-portal-survey.js');
-  return fs.existsSync(file)&&fs.readFileSync(file,'utf8').split('\n',2)[1]==='// Inputs '+inputs;
+  return fs.existsSync(path.join(root,"src/data/nz-portal-grids.gz"))&&fs.existsSync(file)&&fs.readFileSync(file,'utf8').split('\n',2)[1]==='// Inputs '+inputs;
 }

@@ -22,8 +22,7 @@ MERGE_MARGIN = .75
 def terrain_sampler(path):
     source = path.read_text()
     x0, z0, step, nx, nz, *_ = json.loads(re.search(r"GRID=(\[[^\]]+\])", source)[1])
-    encoded = source.split("BEIJING_ELEVATION_DATA=", 1)[1]
-    grid = np.frombuffer(base64.b64decode("".join(re.findall(r'"([^"]+)"', encoded))), dtype="<i2")
+    grid = np.fromfile(path.with_suffix(".bin"), dtype="<i2")
     grid = grid.reshape(nz, nx)
 
     def sample(x, z):

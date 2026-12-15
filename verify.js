@@ -2261,7 +2261,7 @@ function cityMapDataTest() {
   const load = (file, names) => {
     const p = path.join(ROOT, file);
     if (!fs.existsSync(p)) throw new Error(file + ' 未生成');
-    return new Function(fs.readFileSync(p, 'utf8') + ';return{' + names.join(',') + '};')();
+    return new Function(require('./build').offlineSource(file).text + ';return{' + names.join(',') + '};')();
   };
   const unwrap = gzip => JSON.parse(zlib.gunzipSync(Buffer.from(gzip, 'base64')).toString('utf8'));
   const probe = (tag, map, minRoads) => {

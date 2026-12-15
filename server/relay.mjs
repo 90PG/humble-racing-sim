@@ -34,15 +34,25 @@ const MIME = {
 // ---------- 静态站点(与 site-deploy static-server.mjs 同行为:SPA_FALLBACK=0) ----------
 function serve(req, res) {
   if (req.url === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
-  const rel = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^([/\\])+/, '');
+  let rel;
+  try { rel = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^([/\\])+/, '');
+  } catch { res.writeHead(400); res.end('bad request'); return; }
   let path = rel ? join(root, rel) : join(root, 'index.html');
   if (!path.startsWith(root + sep) && path !== root) { res.writeHead(403); res.end(); return; }
   try { if (statSync(path).isDirectory()) path = join(path, 'index.html'); } catch { /* 落到 404 */ }
   let stream;
   try { stream = createReadStream(path); } catch { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
-  stream.on('error', () => { try { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); } catch { /* 已发出 */ } });
-  res.writeHead(200, { 'content-type': MIME[extname(path).toLowerCase()] ?? 'application/octet-stream' });
-  stream.pipe(res);
+  res.once('close', () => stream.destroy());
+  stream.once('error', () => {
+    if (res.headersSent) return res.destroy();
+    res.writeHead(404);
+    res.end('not found');
+  });
+  stream.once('open', () => {
+    if (res.destroyed) return;
+    res.writeHead(200, { 'content-type': MIME[extname(path).toLowerCase()] ?? 'application/octet-stream' });
+    stream.pipe(res);
+  });
 }
 
 // ---------- WebSocket 最小实现 ----------
@@ -157,9 +167,14 @@ function onControl(sock, msg) {
   const t = msg?.t;
   const m = sock.peer;
   if (t === 'create') {
+    if (!allow(sock.clientLimits.creates, 20, 60000) ||
+        [...rooms.values()].filter(r => r.ownerIp === sock.remoteAddress && r.code !== m?.code).length >= 8) {
+      wsText(sock, {t:'err', m:'建房过多，请稍后再试'});
+      return;
+    }
     if (m) leaveRoom(sock, true);
     if (rooms.size >= 64) { wsText(sock, { t: 'err', m: '房间太多,稍后再试' }); return; }
-    const room = { code: genCode(), stage: String(msg.stage ?? ''), stageTag: String(msg.stageTag ?? '').slice(0, 16), host: 1, idSeq: 1, paintSeq: 1, state: 'lobby', last: Date.now(), members: new Map() }; // paintSeq 从 1 起:0 已发给房主
+    const room = { ownerIp: sock.remoteAddress, code: genCode(), stage: String(msg.stage ?? ''), stageTag: String(msg.stageTag ?? '').slice(0, 16), host: 1, idSeq: 1, paintSeq: 1, state: 'lobby', last: Date.now(), members: new Map() }; // paintSeq 从 1 起:0 已发给房主
     const me = Object.assign({ id: 1, code: room.code, sock, name: cleanName(msg.name), car: cleanCar(msg.car), paint: 0 }, physOf(msg));
     room.members.set(1, me); sock.peer = me;
     rooms.set(room.code, room);
@@ -257,8 +272,16 @@ function onData(sock, st, chunk) {
     if (len === 126) { if (b.length < 4) return; len = b.readUInt16BE(2); off = 4; }
     else if (len === 127) { if (b.length < 10) return; const big = b.readBigUInt64BE(2); if (big > BigInt(MAX_FRAME)) { sock.destroy(); return; } len = Number(big); off = 10; }
     if (len > MAX_FRAME) { sock.destroy(); return; }
+    if (!masked || (b[0] & 0x70) || ![0,1,2,8,9,10].includes(op)) return wsClose(sock,1002);
+    if (op >= 8) {
+      if (!fin || len > 125) return wsClose(sock,1002);
+    } else {
+      if ((op === 0) !== !!st.fragOp) return wsClose(sock,1002);
+      if (st.bytes + len > MAX_FRAME || st.frags.length >= 256) return wsClose(sock,1009);
+    }
     const ml = masked ? 4 : 0;
     if (b.length < off + ml + len) return;
+    if (!allow(st, 240, 1000)) return wsClose(sock,1008);
     let payload = b.subarray(off + ml, off + ml + len);
     if (masked) {
       const mask = b.subarray(off, off + 4);
@@ -270,36 +293,66 @@ function onData(sock, st, chunk) {
     if (op === 8) { sock.intentional=payload.length>=2 && payload.readUInt16BE(0)===1000; wsClose(sock, 1000); return; }
     if (op === 9) { wsFrame(sock, 10, payload); continue; } // ping → pong
     if (op === 10) { st.alive = true; continue; }
-    if (op === 1 || op === 2) {
-      if (!fin) { st.fragOp = op; st.frags.push(payload); continue; } // 分片续帧
-      if (st.frags.length) { st.frags.push(payload); payload = Buffer.concat(st.frags); st.frags = []; }
-      if (op === 1) { try { onControl(sock, JSON.parse(payload.toString('utf8'))); } catch { /* 坏 JSON 忽略 */ } }
-      else onBinary(sock, payload);
-    } else if (op === 0 && st.fragOp) { // continuation
+    if (!fin) {
+      st.fragOp ||= op;
+      st.bytes += len;
       st.frags.push(payload);
-      if (fin) {
-        const whole = Buffer.concat(st.frags); const kind = st.fragOp;
-        st.frags = []; st.fragOp = 0;
-        if (kind === 1) { try { onControl(sock, JSON.parse(whole.toString('utf8'))); } catch { /* 忽略 */ } }
-        else onBinary(sock, whole);
-      }
+      continue;
     }
+    const kind = op || st.fragOp;
+    if (!op) {
+      payload = Buffer.concat([...st.frags, payload]);
+      st.frags = [];
+      st.fragOp = st.bytes = 0;
+    }
+    if (kind === 1) {
+      try { onControl(sock, JSON.parse(payload.toString('utf8'))); } catch { /* 忽略无效消息 */ }
+    } else onBinary(sock, payload);
   }
 }
+
+function allow(bucket, limit, ms) {
+  const now = Date.now();
+  if (!bucket.until || now >= bucket.until) {
+    bucket.until = now + ms;
+    bucket.count = 0;
+  }
+  return ++bucket.count <= limit;
+}
+const clients = new Map();
+const origins = (process.env.RELAY_ORIGINS || '').split(',').map(v=>v.trim()).filter(Boolean);
+function validOrigin({origin, host}) {
+  if (!origin) return true; // 非浏览器客户端
+  if (origins.length) return origins.includes(origin);
+  return ['https://jianlou-racing-0ylw.zai.site','https://japan-8peq.zai.site','https://nz-satellite-59uw.zai.site'].includes(origin) ||
+    origin === 'https://' + host || origin === 'http://' + host;
+}
+setInterval(() => {
+  for (const [ip,c] of clients) if (!c.active && Date.now() >= c.until) clients.delete(ip);
+},60000).unref();
 
 // ---------- HTTP + 升级 ----------
 const server = createServer(serve);
 server.on('upgrade', (req, sock) => {
   const path = (req.url ?? '').split('?')[0];
+  const ip = sock.remoteAddress;
+  if (!validOrigin(req.headers)) return sock.destroy();
+  const client = clients.get(ip) || {active:0, creates:{}};
+  if (client.active >= 64 || !allow(client,120,60000)) return sock.destroy();
+  clients.set(ip,client);
   if (path !== '/ws' || !wsHandshake(req, sock)) { sock.destroy(); return; }
-  const st = { buf: Buffer.alloc(0), frags: [], fragOp: 0, alive: true };
+  client.active++;
+  sock.once('close', () => client.active--);
+  sock.clientLimits = client;
+  const st = { bytes: 0, buf: Buffer.alloc(0), frags: [], fragOp: 0, alive: true };
+  sock.setTimeout(60000, () => sock.destroy());
   sock.peer = null;
   sock.wsState = st; // 保活定时器从 sock 上取 pong 状态(onData 写 st.alive)
   sock.on('data', chunk => { try { onData(sock, st, chunk); } catch (e) { console.error('ws 帧处理异常:', e && e.message); sock.destroy(); } });
   sock.on('close', () => disconnected(sock));
   sock.on('error', () => disconnected(sock));
 });
-server.listen(port, '0.0.0.0', () => console.log(`relay ready on :${port} serving ${root}`));
+server.listen(port, '0.0.0.0', () => console.log(`relay ready on :${server.address().port} serving ${root}`));
 
 // 保活:30s ping;两拍没回 pong 就断(死连接占房间名额)。顺带每小时清 6h 无声的房
 setInterval(() => {

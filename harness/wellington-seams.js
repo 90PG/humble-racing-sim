@@ -1,6 +1,6 @@
 // Offline integration check using the actual NZ road packs and Wellington HD overlay.
 const fs=require('fs'),zlib=require('zlib'),assert=require('assert/strict');
-const read=p=>fs.readFileSync('src/'+p+'.js','utf8');
+const read=p=>require('../build').offlineSource('src/'+p+'.js').text;
 const world=name=>read('js/world/'+name);
 const nation=world('road-network/061-japan');
 const code=[

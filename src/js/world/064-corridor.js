@@ -55,21 +55,22 @@ function nzDemReader(config){
   return {remote,stop};
 }
 
-function nzDemKeys(){
-  return new Promise((resolve,reject)=>{
-    const range=IDBKeyRange.bound(nzDemPrefix,nzDemPrefix+'\uffff');
-    const request=jidb.db.transaction('packs').objectStore('packs').getAllKeys(range);
-    request.onsuccess=()=>resolve(new Set(request.result));
-    request.onerror=()=>reject(request.error);
+async function nzDemKeys(index){
+  const current=new Set(RallyRuntime.demPlan(index,null,0).map(row=>nzDemKey(row.block,row.source)));
+  const keys=new Set();
+  await jidb.edit(store=>{
+    const request=store.getAllKeys(IDBKeyRange.bound('nz-dem8-','nz-dem8-\uffff'));
+    request.onsuccess=()=>{
+      for(const key of request.result){
+        if(current.has(key))keys.add(key);
+        else store.delete(key);
+      }
+    };
   });
+  return keys;
 }
 function nzStoreDem(key,buffer){
-  return new Promise((resolve,reject)=>{
-    const tx=jidb.db.transaction('packs','readwrite');
-    tx.oncomplete=()=>resolve();
-    tx.onabort=()=>reject(tx.error);
-    tx.objectStore('packs').put(buffer,key);
-  });
+  return jidb.edit(store=>store.put(buffer,key));
 }
 
 // 走廊瓦片流式层（NZ HD 试点 · Remutaka SH2）：12m LiDAR 微地形按车窗流式取用，LRU 驻留。

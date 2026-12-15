@@ -75,20 +75,6 @@ const JAPAN_DECODE_KEEP=26000;      // 已解码块离新中心 >26km 驱逐（�
                                     // 配合 evictFar 在每次 9km 换心时兜走（夜跑实测堆稳定在 ~1GB 级）
 const JAPAN_PACK_KEEP=45000;        // 驻留包 bbox 距车上限（未被导航 pin 的包不再强留 4 个）
 
-// —— IndexedDB 缓存（干线几十 MB + 常用分区包不该每次访问都重下；各国包共库，URL 为键天然隔离）——
-const jidb={db:null,
-  open(){try{const q=indexedDB.open('feichi-nation-maps',1);
-    q.onupgradeneeded=()=>q.result.createObjectStore('packs');
-    q.onsuccess=()=>{jidb.db=q.result};q.onerror=()=>{}}catch(e){}},
-  get(key){return new Promise(res=>{if(!jidb.db)return res(null);
-    try{const q=jidb.db.transaction('packs').objectStore('packs').get(key);
-      q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
-  put(key,bytes){if(!jidb.db)return;try{jidb.db.transaction('packs','readwrite').objectStore('packs').put(bytes,key)}catch(e){}},
-};
-jidb.open();
-// 城市三件套/走廊瓦片与区包共用同一 IndexedDB 库（URL 由 build 注入 ?v= 版本参，换代天然隔离）。
-// 061-city/064-corridor 经 window.gzCachedText 取用；旧构建无此全局时各自退回直连 fetch。
-window.NATION_CACHE=jidb;
 // RCPK 二进制包解码（tools/pack_codec.py 的镜像；无 RCPK 魔数时按旧 JSON 包解析，双格式共存）
 // v1 布局：'RCPK'|ver|3B保留|u32 metaLen|metaJSON|u32 elevCount|i16[]|道路列式|建筑列式
 // v2 布局（v80）：头部同 v1 + 8km 空间块流 + 末尾块表（u32 tableOff|'BLKT'）；表项 40B：

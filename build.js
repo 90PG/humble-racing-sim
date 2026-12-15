@@ -64,6 +64,7 @@ const BLOCKS = [
     'src/js/world/road-network/061-city.js',
     'src/js/world/road-network/061-beijing.js',
     'src/js/world/road-network/061-wellington.js',
+    'src/js/infrastructure/asset-loader/nation-cache.js',
     'src/js/world/road-network/061-japan.js', 'src/js/infrastructure/asset-loader/nation-gzip.js',
     'src/js/world/track/020-nz-circuits.js']],
   ['@@world@@', '渲染、整张地图（环线）、接地、碰撞、景物', [
@@ -134,8 +135,22 @@ function readOne(file) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
   return { file, text: text.endsWith('\n') ? text : text + '\n' };
 }
-function readSources() {
-  return BLOCKS.map(([ph, desc, list]) => ({ ph, desc, files: list.map(readOne) }));
+function cityBytes(file) {
+  const ext=file.includes('-terrain')?'.bin':'.gz';
+  return fs.readFileSync(path.join(ROOT,file.slice(0,-3)+ext));
+}
+function offlineSource(file){
+  const source=readOne(file);
+  if(file==='src/data/nz-portal-survey.js'){
+    const grids=zlib.gunzipSync(fs.readFileSync(path.join(ROOT,'src/data/nz-portal-grids.gz')));
+    source.text+='\nNZ_PORTAL_SURVEY.grids='+grids+';\n';
+  }
+  source.text=source.text.replace(/(_MAP_GZIP|_ELEVATION(?:_FINE)?_DATA)=null;/,
+    (_,key)=>key+'='+JSON.stringify(cityBytes(file).toString('base64'))+';');
+  return source;
+}
+function readSources(reader=readOne) {
+  return BLOCKS.map(([ph, desc, list]) => ({ ph, desc, files: list.map(reader) }));
 }
 
 // 最后一位有效字符（跳过结尾的空白和注释）
@@ -268,7 +283,7 @@ function check(blocks, html) {
 }
 
 function build() {
-  const blocks = readSources(), html = assemble(blocks);
+  const blocks = readSources(offlineSource), html = assemble(blocks);
   check(blocks, html);
   return html;
 }
@@ -336,7 +351,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   const survey = blocks.flatMap(b => b.files).find(f => f.file === 'src/data/nz-portal-survey.js');
   const { grids, ...controls } = new Function(survey.text + '\nreturn NZ_PORTAL_SURVEY;')();
   survey.webPath = 'data/nz-tunnel-ground.gz';
-  survey.webGz = zlib.gzipSync(JSON.stringify(grids), {level:9});
+  survey.webGz = fs.readFileSync(path.join(ROOT,'src/data/nz-portal-grids.gz'));
   const groundUrl = survey.webPath + '?v=' + version(survey.webGz);
   survey.text = 'const NZ_PORTAL_SURVEY=' + JSON.stringify({...controls, grids:[], groundUrl}) + ';\n';
   if (!packs['nz-streets']) throw new Error('缺少全国街道设施包，请先运行 nz-map streets 或 tools/nz-build-all.sh。');
@@ -367,24 +382,14 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     throw new Error('街道设施包格式或数量不符，请运行 nz-map streets 再构建。');
   for (const b of blocks) for (const f of b.files) {
     if (f.file === 'src/data/wellington.js') {
-      const m = f.text.match(/const WELLINGTON_MAP_GZIP=\[[\s\S]*?\]\.join\(''\);/);
-      if (!m) throw new Error('wellington.js 里找不到 WELLINGTON_MAP_GZIP=[...].join(\'\') 形态');
-      const b64 = [...m[0].matchAll(/"([^"]+)"/g)].map(x => x[1]).join('');
-      const gz = Buffer.from(b64, 'base64');
+      const gz = cityBytes(f.file);
       if (!gz.length || gz.length > HD_WEB_LIMIT) throw new Error(`wellington-map.gz ${(gz.length / 1048576).toFixed(1)}MB 不合规`);
       // IndexedDB keys must change even for equal-length map revisions.
       packs.wellington = 'data/wellington-map.gz?v=' + version(gz);
       f.webGz = gz; f.webPath = 'data/wellington-map.gz';
-      // 只替换 GZIP 段：文件头部的 BOUNDS/PREVIEW 原样保留（大地图/小地图要用）
-      f.text = f.text.slice(0, m.index)
-        + '// 网页版外置：地图包见 data/wellington-map.gz，prepare 走 mapUrl fetch 流式解压\nconst WELLINGTON_MAP_GZIP=null;\n'
-        + f.text.slice(m.index + m[0].length);
     } else if (f.file === 'src/data/wellington-terrain.js' || f.file === 'src/data/wellington-terrain-fine.js') {
       const fine = f.file.includes('fine');
-      const gm = f.text.match(/const WELLINGTON_ELEVATION(_FINE)?_GRID=\[[^\]]*\]/);
-      const dm = f.text.match(/const WELLINGTON_ELEVATION(_FINE)?_DATA=([\s\S]*?);/);
-      if (!gm || !dm) throw new Error(`${f.file} 里找不到 ELEVATION(_FINE)_GRID/DATA`);
-      const payload = JSON.stringify({ g: JSON.parse(gm[0].slice(gm[0].indexOf('['))), b: [...dm[2].matchAll(/"([^"]*)"/g)].map(x => x[1]).join('') });
+      const payload = JSON.stringify({g:JSON.parse(f.text.split('_GRID=')[1].split(';')[0]),b:cityBytes(f.file).toString('base64')});
       const gz = zlib.gzipSync(Buffer.from(payload));
       const name = fine ? 'data/wellington-terrain-fine.gz' : 'data/wellington-terrain.gz';
       if (gz.length > HD_WEB_LIMIT) throw new Error(`${name} ${(gz.length / 1048576).toFixed(1)}MB 超过 25MB`);
@@ -567,20 +572,11 @@ function buildWeb(outDir) {
   for (const b of blocks) for (const f of b.files) {
     const city = Object.keys(WEB_PACKS).find(c => f.file === `src/data/${c}.js`);
     if (!city) continue;
-    const name = city.toUpperCase() + '_MAP_GZIP';
-    const m = f.text.match(new RegExp(`const ${name}=\\[[\\s\\S]*?\\]\\.join\\(''\\);`));
-    if (!m) throw new Error(`${f.file} 里找不到 ${name}=[...].join('') 形态，网页版外置依赖导入器的写出格式`);
-    const b64 = [...m[0].matchAll(/"([^"]+)"/g)].map(x => x[1]).join('');
-    const gz = Buffer.from(b64, 'base64');
-    if (!gz.length) throw new Error(`${f.file} 的 ${name} 没提取到 base64 载荷`);
+    const gz = cityBytes(f.file);
     if (gz.length > WEB_LIMIT) throw new Error(`${WEB_PACKS[city]} ${ (gz.length / 1048576).toFixed(1) }MB 超过单文件 25MB 打包限制，需要按域再拆`);
-    packs[city] = WEB_PACKS[city] + '?v=' + gz.length; // ?v=字节数：gzCachedText IndexedDB 版本参
+    packs[city] = WEB_PACKS[city] + '?v=' + require('crypto').createHash('sha256').update(gz).digest('hex').slice(0,12);
     f.webGz = gz;
     f.webPath = WEB_PACKS[city];
-    // 只替换 GZIP 段：文件头部的 BOUNDS/PREVIEW 等常量原样保留（大地图/小地图要用）
-    f.text = f.text.slice(0, m.index)
-      + `// 网页版外置：${name} 载荷见 ${WEB_PACKS[city]}（build --web 写出），prepare 走 mapUrl fetch 流式解压\nconst ${name}=null;\n`
-      + f.text.slice(m.index + m[0].length);
   }
   // 三城地形同口径外置：地形格加密后（北京 GLO-30 90m / 东京 GSI 60m）内嵌会把网页版页面本体顶爆
   // 25MB 限。*-terrain.js 的 GRID/DATA 打包成 JSON{g:[窗],b:base64} 再 gzip，061 prepare 经 terrainUrl
@@ -590,13 +586,10 @@ function buildWeb(outDir) {
     const city = Object.keys(WEB_TERRAIN).find(c => f.file === `src/data/${c}-terrain.js`);
     if (!city) continue;
     const U = city.toUpperCase();
-    const gm = f.text.match(new RegExp(`const ${U}_ELEVATION_GRID=\\[[^\\]]*\\]`));
-    const dm = f.text.match(new RegExp(`const ${U}_ELEVATION_DATA=([\\s\\S]*?);`));
-    if (!gm || !dm) throw new Error(`${f.file} 里找不到 ${U}_ELEVATION_GRID/DATA，网页版地形外置依赖导入器的写出格式`);
-    const payload = JSON.stringify({ g: JSON.parse(gm[0].slice(gm[0].indexOf('['))), b: [...dm[1].matchAll(/"([^"]*)"/g)].map(x => x[1]).join('') });
+    const payload = JSON.stringify({g:JSON.parse(f.text.split('_GRID=')[1].split(';')[0]),b:cityBytes(f.file).toString('base64')});
     const gz = zlib.gzipSync(Buffer.from(payload));
     if (gz.length > WEB_LIMIT) throw new Error(`${WEB_TERRAIN[city]} ${ (gz.length / 1048576).toFixed(1) }MB 超过单文件 25MB 打包限制`);
-    packs[`${city}Terrain`] = WEB_TERRAIN[city] + '?v=' + gz.length;
+    packs[`${city}Terrain`] = WEB_TERRAIN[city] + '?v=' + require('crypto').createHash('sha256').update(gz).digest('hex').slice(0,12);
     f.webGz = gz;
     f.webPath = WEB_TERRAIN[city];
     f.text = `// 网页版外置：${U} 地形载荷见 ${WEB_TERRAIN[city]}（build --web 写出），prepare 走 terrainUrl fetch 回填\nconst ${U}_ELEVATION_GRID=null;\nconst ${U}_ELEVATION_DATA=null;\n`;
@@ -678,4 +671,5 @@ if (require.main === module) {
   }
 }
 
-module.exports = { build, buildWellingtonHdWeb, writeNationPack, assemble: () => assemble(readSources()), OUT, FILES };
+const legacyFiles = [...FILES,...Object.values(HD_INSERT).flat()];
+module.exports = { legacyFiles, build, buildWellingtonHdWeb, writeNationPack, offlineSource, assemble: () => assemble(readSources(offlineSource)), OUT, FILES };

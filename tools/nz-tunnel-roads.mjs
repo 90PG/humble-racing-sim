@@ -119,8 +119,8 @@ export function motorwayApproaches({roads,names,survey},measured){
 
 export function nationalRoads(){
   const found=new Map(),measured=new Set(),motorways=[];
-  const gzip=new Function(read('src/data/wellington.js')+';return WELLINGTON_MAP_GZIP;')();
-  const city=JSON.parse(gunzipSync(Buffer.from([gzip].flat().join(''),'base64')));
+  const gzip=fs.readFileSync('src/data/wellington.gz');
+  const city=JSON.parse(gunzipSync(gzip));
   if(city.roadElevation==='datum')for(const road of city.roads)measured.add(road[0]);
   for(const {id} of regions){
     const file='maps/nz-'+id+'.gz';

@@ -468,8 +468,8 @@ def main():
         output.write("// Road heights derived from LINZ Wellington LiDAR DEM and DSM, © Toitū Te Whenua · CC BY 4.0\n")
         output.write(f"const WELLINGTON_BOUNDS={encode(data['bounds'])};\n")
         output.write("const WELLINGTON_PREVIEW=[\n" + ",\n".join(map(encode, preview)) + "\n];\n")
-        output.write("const WELLINGTON_MAP_GZIP=[\n")
-        output.write(",\n".join(encode(payload[i:i+12000]) for i in range(0,len(payload),12000)) + "\n].join(\'\');\n")
+        output.write("const WELLINGTON_MAP_GZIP=null;\n")
+        Path(output.name).with_suffix(".gz").write_bytes(base64.b64decode(payload))
     print(f"{data['area']} km² · {len(rows):,} road sections · {len(data['buildings']):,} block buildings")
 
 

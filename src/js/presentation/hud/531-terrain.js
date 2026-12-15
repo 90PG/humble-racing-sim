@@ -17,7 +17,8 @@
     el('space').textContent=size(missing*tileBytes);
     el('free').textContent=size(free);
     el('status').textContent=label(status);
-    area.disabled=!!reader;
+    area.disabled=!!reader||status==='scan';
+    el('clear').disabled=area.disabled;
     action.disabled=['scan','ready','local','missing','quota'].includes(status);
     const button=reader?'pause':['index','db','failed'].includes(status)?'retry':
       status==='paused'||(done&&missing)?'resume':action.disabled?status:'start';
@@ -39,7 +40,7 @@
       const rows=RallyRuntime.demPlan(index,area.value==='all'?null:center,Number(area.value));
       const remote=rows.filter(row=>!config.local[row.block.key]);
       const [keys,estimate]=await Promise.all([
-        remote.length?nzDemKeys():new Set(),
+        remote.length?nzDemKeys(index):new Set(),
         navigator.storage?.estimate?.().catch(()=>null)
       ]);
       if(token!==epoch)return;
@@ -71,9 +72,17 @@
     async function next(){
       while(token===epoch&&cursor<task.queue.length){
         const row=task.queue[cursor++];
-        const buffer=await reader.remote(row.block,row.source);
+        let buffer;
+        for(let attempt=0;attempt<4;attempt++){
+          if(attempt)await new Promise(resolve=>setTimeout(resolve,500*2**(attempt-1)));
+          if(token!==epoch)return;
+          try{
+            buffer=await reader.remote(row.block,row.source);
+            if(buffer?.byteLength===tileBytes)break;
+          }catch{ /* Retry network and worker failures only. */ }
+        }
         if(token!==epoch)return;
-        if(buffer.byteLength!==tileBytes)throw Error('Invalid terrain data');
+        if(buffer?.byteLength!==tileBytes)continue;
         try{await nzStoreDem(row.key,buffer)}
         catch(error){throw Error(error?.name==='QuotaExceededError'?'quota':'db')}
         if(token!==epoch)return;
@@ -85,12 +94,13 @@
     }
     try{
       await Promise.all([next(),next()]);
-      if(token===epoch)scan();
+      if(token===epoch)scan(task.missing?'failed':undefined);
     }catch(error){
       if(token===epoch)scan(['db','quota'].includes(error.message)?error.message:'failed');
     }
   }
   el('open').onclick=()=>{
+    if(reader){render();dialog.showModal();return}
     const stage=STAGES[homeStage],mark=stage.nation==='nz'&&homeMark;
     const start=mark?[mark.driveX??mark.x,mark.driveZ??mark.z]:stage.nation==='nz'&&stage.nat?.start;
     area.replaceChildren();
@@ -107,6 +117,13 @@
   area.onchange=()=>scan();
   action.onclick=()=>reader?scan('paused'):['db','index'].includes(state.status)?scan():download();
   dialog.onkeydown=e=>e.stopPropagation();
-  dialog.onclose=stop;
+  el('clear').onclick=async()=>{
+    if(reader||!confirm(label('confirm')))return;
+    stop();
+    state.status='scan';
+    render();
+    try{await jidb.edit(store=>store.clear());scan()}
+    catch{state.status='db';render()}
+  };
   el('close').onclick=()=>dialog.close();
 })();

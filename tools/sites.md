@@ -10,12 +10,16 @@
 各站分别构建。站与站之间提供
 主界面右上一排互跳链接（见下「站点互联」）。逐城/逐国的数据管线文档不变，见文末索引。
 
+## 日本站构建
+
+公开版使用 `JAPAN_SITE_SLIM=1 WEB_SITE=japan node build.js --web .zcode-site/stage-japan`。请使用空目录，避免混入旧版地图。全量预览请另建目录。发布脚本检查单文件和解压总量，压缩包仍须满足平台限制。
+
 ## 三个站
 
 | 站 | URL | 口味 | 内容 | 体量（实测） |
 |---|---|---|---|---|
 | 主站 | <https://jianlou-racing-0ylw.zai.site> | `WEB_SITE=base` | 真实赛道 + 随机拉力 + 北京全市 | 页面 3.5MB + 2 包 17.5MB |
-| 日本站 | <https://japan-8peq.zai.site> | `WEB_SITE=japan` | 日本全国 47 県（49 包，都带地形） | 页面 3.3MB + 49 包 162.8MB |
+| 日本站 | <https://japan-8peq.zai.site> | `WEB_SITE=japan` | 公开版预装东京、大阪和全国干线 | 页面 3.3MB + 全量版仅供本地使用 |
 | 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD 和精测成果，在线影像与按需高程 | [61 块精测样本](./nz-map-roadmap.md#15-本地版与-zcode-实测) ZIP 175.99 MB，解压 181.73 MB |
 
 缺席内容自动隐藏：base 站无日/新索引 → 全国发车卡与地区页签不渲染（`nationShipped` 双门：索引注册
@@ -53,9 +57,10 @@ npm run build:zcode                        # → .zcode-site/stage-wellington-zc
 #    连发日/新两次就会把主站顶成新西兰内容，2026-12-11 踩过并靠重发主站恢复）。
 #    站点 id 用 `zcode-site list` 核对；仓库根的 .zcode-site.json 链接恒指主站
 #    （CLI 每次 deploy——即使带 --site——都会把仓库根链接改成刚部署的那个站；三站发完必须 checkout/改回主站）
-node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage             --site 2129560484554981376  # 主站
-node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-japan       --site 2131165573609676800  # 日本站
-node <zcode-site>/scripts/zcode-site.mjs deploy .zcode-site/stage-wellington-zcode --site 2131165758393933824  # 新西兰站
+# 仅在明确授权后逐站执行。ZCODE_CLI 指向本地 zcode-site.mjs。
+node tools/publish.mjs base --publish=2129560484554981376
+node tools/publish.mjs japan --publish=2131165573609676800
+node tools/publish.mjs nz --publish=2131165758393933824
 ```
 
 **新西兰站**　`npm run build` 供本地试驾，完整地图和高程保留在 `.zcode-site/stage-wellington/`。部署脚本 `tools/build-wellington-stage.js` 及兼容入口 `tools/build-wellington-site-stage.js` 都只刷新独立的 `stage-wellington-zcode` 和同名 ZIP。使用 `npm run build:zcode -- --ref origin/main` 选择本地已知的主线提交。脚本引用本机地图，读取 Git 快照中的代码和静态服务。每次都会检查 ZIP、解压目录和最大文件字节数，通过解压校验后再替换部署产物。地图数据会随测区增长，发布时以本次构建输出为准。使用 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 预览。站点须以原始 gzip 文件提供地图，禁止对其额外设置 HTTP `Content-Encoding: gzip`。详见[高程和缓存测试](./nz-map.md#本地地图和-zcode-部署包)。

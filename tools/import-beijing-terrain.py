@@ -50,8 +50,8 @@ def main():
         output.write("// Produced using Copernicus WorldDEM™ © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH provided under COPERNICUS by the European Union and ESA; all rights reserved.\n")
         output.write("// The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM™.\n")
         output.write(f"const BEIJING_ELEVATION_GRID={json.dumps([X0, Z0, STEP, COLS, ROWS, baseline])};\n")
-        output.write("const BEIJING_ELEVATION_DATA=\n")
-        output.write("+\n".join(json.dumps(packed[i:i+12000]) for i in range(0, len(packed), 12000)) + ";\n")
+        output.write("const BEIJING_ELEVATION_DATA=null;\n")
+        Path(output.name).with_suffix(".bin").write_bytes(base64.b64decode(packed))
     print(f"{COLS} × {ROWS} @ {STEP} m · origin {baseline} m · max {ground.max():.0f} m")
 
 
