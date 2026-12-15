@@ -2605,11 +2605,22 @@ function makeNationWorld(cfg){
     streetWindow={id,x,z,radius,track,links:RallyRuntime.routeLinks(track,highways,true)};
     return streetWindow;
   }
+  // Sample indices are local to each window. Carry the occupied way into
+  // the replacement graph so a denser parallel ramp cannot steal the start.
+  function windowRouteStart(pending){
+    const {car,track}=game,{x,y,z}=car.position;
+    // At a merge, both ribbons may cover the car. Prefer the route we
+    // are already following. cityNearest checks width, height and ends.
+    const index=nav.route?.[nav.ptr]??car.trackIndex;
+    const way=track.roads[track.roadOf[index]]?.id;
+    return withStreamWindow(pending,()=>{
+      const anchor=way!=null?roadAnchor(way):null;
+      return cityNearest(x,z,anchor?.index??-1,y);
+    });
+  }
   async function localWindowRoute(pending,goal,current){
-    const pos=game.car.position;
-    const [from,to]=withStreamWindow(pending,()=>[
-      cityNearest(pos.x,pos.z,-1,pos.y),cityNearest(goal.x,goal.z,-1,goal.y)
-    ]);
+    const from=windowRouteStart(pending);
+    const to=withStreamWindow(pending,()=>cityNearest(goal.x,goal.z,-1,goal.y));
     if(from.index<0||to.index<0||to.distance>1500)return;
     const layers=[{track:pending.track}];
     const paths=await mapWork(due=>cityNavSteps(from.index,to.index,null,layers,due),current);
@@ -2617,8 +2628,7 @@ function makeNationWorld(cfg){
   }
   async function planAcrossPacks(hit,streets,current,pending){
     const track=pending?.track||game.track,pos=game.car.position;
-    const nearest=()=>cityNearest(pos.x,pos.z,-1,pos.y);
-    const from=pending?withStreamWindow(pending,nearest):nearest();
+    const from=pending?windowRouteStart(pending):cityNearest(pos.x,pos.z,-1,pos.y);
     let links=connections.get(track);
     if(!links){
       // On a rural through road the only forward link can be less than

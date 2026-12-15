@@ -180,6 +180,32 @@ test('complex junctions meet a free slip-lane tail without absorbing the splitte
   }
 });
 
+test('a short Queen Street way boundary inside a wide intersection keeps a single pavement',()=>{
+  function build(structure){
+    const roads=[],samples=[],groups=new Map();
+    function arm(dx,dz,from,to,level=0){
+      const first=samples.length,road=roads.length;
+      for(let d=from;d<=to;d+=4){
+        samples.push({road,w:16.6,grade:{plane:{}},length:d-from,
+          p:new Vector3(dx*d,65.8-Math.max(0,d-8)*.08,dz*d),
+          t:new Vector3(dx,0,dz),r:new Vector3(dz,0,-dx)});
+      }
+      roads.push({id:road,datum:true,structure:level,_start:first,_end:samples.length-1});
+      return first;
+    }
+    const inner=arm(0,1,0,8),outer=arm(0,1,8,36,structure);
+    const middle=[inner,arm(1,0,0,32),arm(0,-1,0,32),arm(-1,0,0,32)];
+    for(const group of [middle,[inner+2,outer]])for(const i of group)groups.set(i,group);
+    const {patches}=intersections(samples,roads,groups);
+    return {patch:patches.get(inner),approach:patches.get(outer),beyond:patches.get(outer+5)};
+  }
+  const {patch,approach,beyond}=build(0);
+  assert.ok(patch?.complex);
+  assert.equal(approach,patch);
+  assert.equal(beyond,undefined);
+  for(const level of [1,-1])assert.equal(build(level).approach,undefined);
+});
+
 test('a gradual extra lane preserves the two incoming lanes and a shared edge',()=>{
   for(const turns of [false,true]){
     const points=[],roads=[],owners=[];
@@ -427,6 +453,40 @@ test('unsurveyed motorway keeps the occupied lane until the car leaves its footp
   assert.equal(nearest(4,3,0,10).sample.road,1);
   assert.equal(nearest(2.1,11,1,10).sample.road,1);
   assert.equal(nearest(2.1,3,0,10.6).sample.road,1);
+});
+
+test('replanning across NZ windows keeps the occupied way when a parallel ramp has a closer station',()=>{
+  const points=[[0,10,0],[0,10,10],[5.5,10,4],[5.5,10,8]];
+  const samples=points.map(([x,y,z],i)=>({p:{x,y,z},w:i<2?7.4:3.9,road:i>>1,t:{x:0,z:1}}));
+  const roads=[0,2].map((i,j)=>({id:71+j,_start:i,_end:i+1,rank:0,structure:0}));
+  const next={nation:'nz',positions:points.flatMap(p=>[...p,0]),samples,roads,roadOf:[0,0,1,1]};
+  const current={roads:[{id:71},{id:72}],roadOf:[0,0,0,1]},position={x:1.85,y:10,z:4};
+  const game={track:current,car:{position,trackIndex:3}};
+  const ctx={game,nav:{route:[2],ptr:0},citySamplesNear:()=>[0,1,2,3],ROAM_ROADS:roads,
+    withStreamWindow(pending,fn){
+      game.track=pending.track;
+      try{return fn()}finally{game.track=current}
+    },
+    roadFoot(i){
+      ctx.footD=Math.abs(position.x-samples[i].p.x);
+      ctx.footWidth=samples[i].w/2;
+      ctx.footY=10;
+    },
+    clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),lerp:(a,b,t)=>a+(b-a)*t};
+  const start=vm.runInNewContext([
+    city.slice(city.indexOf('const cityNearestTmp='),city.indexOf('const cityWaterTmp=')),
+    nation.slice(nation.indexOf('function roadAnchor('),nation.indexOf('function pavementFrame(')),
+    nation.slice(nation.indexOf('function windowRouteStart('),nation.indexOf('async function localWindowRoute(')),
+    'windowRouteStart'
+  ].join('\n'),ctx);
+  const routeWay=()=>roads[start({track:next}).sample.road].id;
+  assert.equal(routeWay(),71);
+  assert.equal(game.track,current);
+  position.x=4.1;
+  assert.equal(routeWay(),72);
+  position.x=1.85;
+  current.roads[0].id=90;
+  assert.equal(routeWay(),72);
 });
 
 test('overlapping NZ lanes support their own wheels until they leave the strip',()=>{

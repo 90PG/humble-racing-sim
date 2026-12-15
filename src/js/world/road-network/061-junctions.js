@@ -5,7 +5,7 @@ function cityIntersectionPatches(samples,roads,groups){
   return cityIntersectionSteps(samples,roads,groups).next().value;
 }
 function* cityIntersectionSteps(samples,roads,groups,due){
-  const patches=new Map(),verges=new Map(),complex=[];
+  const patches=new Map(),verges=new Map(),complex=[],continuations=new Map();
   for(const [k,group] of groups){
     if(due?.())yield;
     if(k!==group[0]||group.length<2)continue;
@@ -28,7 +28,13 @@ function* cityIntersectionSteps(samples,roads,groups,due){
     }
     if(arms.length<2)continue;
     if(!roundabout&&arms.length===2&&Math.abs(samples[arms[0].i].t.dot(samples[arms[1].i].t))>.999999&&
-       Math.abs(samples[arms[0].i].w-samples[arms[1].i].w)<.002&&Math.cos(arms[0].angle-arms[1].angle)<-.85)continue;
+       Math.abs(samples[arms[0].i].w-samples[arms[1].i].w)<.002&&Math.cos(arms[0].angle-arms[1].angle)<-.85){
+      // A straight street can change OSM way inside a wider intersection.
+      // Let that intersection reach its perimeter across the way boundary.
+      continuations.set(arms[0].i,arms[1]);
+      continuations.set(arms[1].i,arms[0]);
+      continue;
+    }
     arms.sort((a,b)=>a.angle-b.angle);
     const acute=arms.some((a,i)=>Math.cos(a.angle-arms[(i+1)%arms.length].angle)>.55);
     const patch=!roundabout&&!acute&&!origin.grade.plane?.priority&&arms.length>=3&&arms.length<=5&&cityIntersectionPatch(origin,arms,samples,groups,patches,verges);
@@ -40,7 +46,7 @@ function* cityIntersectionSteps(samples,roads,groups,due){
       patch.owner=Math.min(patch.owner,segment);
     }
   }
-  if(complex.length)yield* cityComplexJunctions(complex,samples,groups,patches,verges,roads,due);
+  if(complex.length)yield* cityComplexJunctions(complex,samples,groups,patches,verges,roads,due,continuations);
   return {patches,verges};
 }
 
@@ -94,7 +100,7 @@ function cityForkClearance(tips,S,groups,verges){
 
 // Share strips where neighbouring intersections meet. Ownership follows the
 // actual graph, never a proximity query across different levels.
-function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due){
+function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due,continuations){
   const claim=new Map(),existing=new Map();
   for(const [i,patch] of patches){
     if(!existing.has(patch))existing.set(patch,[]);
@@ -103,7 +109,8 @@ function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due){
   for(const arms of junctions){
     if(due?.())yield;
     const spans=new Set(),tips=[];
-    for(const a of arms){
+    for(const arm of arms){
+      let a=arm;
       if(a.rd.roundabout){
         for(let i=a.rd._start;i<a.rd._end;i++)spans.add(i);
         continue;
@@ -116,7 +123,8 @@ function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due){
       }
       // Do not turn a steep hairpin into a ramp across the hillside.
       if(arms.length===2)length=Math.min(length,Math.max(7,S[a.i].w*1.25));
-      for(let k=a.i;;k+=a.dir){
+      let k=a.i,covered=0;
+      for(;;){
         const j=k+a.dir,i=Math.min(k,j);
         if(j<a.rd._start||j>a.rd._end)break;
         // A slip lane can have an ordinary junction at its far end.
@@ -135,8 +143,14 @@ function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due){
           break;
         }
         spans.add(i);
-        if(groups.has(j))break;
-        const run=Math.abs(S[j].length-S[a.i].length);
+        const run=covered+Math.abs(S[j].length-S[a.i].length);
+        if(groups.has(j)){
+          const next=continuations.get(j);
+          if(!next||!(run>covered&&run<length)||S[j].section||S[next.i].section)break;
+          a=next;k=a.i;covered=run;
+          continue;
+        }
+        k=j;
         if(run>=length){
           // Never end a patch across the other half of a divided street.
           if(run<40&&(S[j].leftVerge===0||S[j].rightVerge===0))continue;
