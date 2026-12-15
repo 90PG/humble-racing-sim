@@ -36,29 +36,29 @@
 
 全国 227,537 条道路按 OSM way 去重，每 8 米和终点各取样一次。13,015,726 个采样点使用 LiDAR，842,463 个使用等高线，缺测 0 个。将这些等高线点与本次 LINZ 目录逐点比对，尚无点同时落入区域 LiDAR 采集范围和已发布图幅。后续重点核对 Southland 和 Otago 的新增图幅。
 
-下表来自 `.map-cache/road-dem/road-coverage.json`。区包为跨区驾驶保留邻区道路，同一条路可能出现在多个包里。全国行使用 `national`，各区行使用 `packs`，不能将各区行求和。最后一列给出每个区包的一个抽查路段及其图幅。
+下表来自 `.map-cache/road-dem/road-coverage.json`。区包为跨区驾驶保留邻区道路，同一条路可能出现在多个包里。全国行使用 `national`，各区行使用 `packs`，不能将各区行求和。每区列出一处道路样本。末列取该图幅所有候选批次中最晚的采集结束日（UTC），日期来自 LINZ STAC 的 `extent.temporal.interval`，仅描述图幅来源。
 
-| 区包 | 采样点 | 等高线补足 | LiDAR 占比 | 抽查道路与图幅 |
-| --- | ---: | ---: | ---: | --- |
-| Southland | 1,882,563 | 476,361 | 74.70% | 匝道 · `CG10_10000_0304` |
-| Otago | 3,220,856 | 615,167 | 80.90% | The Octagon · `CE17_10000_0303` |
-| Manawatū-Whanganui | 2,798,856 | 220,821 | 92.11% | Grey Street · `BM34_10000_0304` |
-| Canterbury | 3,567,656 | 274,422 | 92.31% | Hereford Street · `BX24_10000_0202` |
-| Hawke’s Bay | 1,640,965 | 115,558 | 92.96% | Milton Road · `BK39_10000_0103` |
-| Wellington | 933,913 | 51,188 | 94.52% | Willis Street · `BQ31_10000_0204` |
-| West Coast | 3,328,450 | 153,749 | 95.38% | Stafford Street · `BU18_10000_0503` |
-| Waikato | 4,530,977 | 26,511 | 99.41% | Claudelands Road · `BD33_10000_0405` |
-| Bay of Plenty | 1,942,508 | 4,352 | 99.78% | Elizabeth Street · `BD37_10000_0201` |
-| Taranaki | 776,965 | 24 | 99.997% | Rogan Street · `BH29_10000_0303` |
-| Auckland | 2,319,208 | 0 | 100.00% | Victoria Street West · `BA32_10000_0401` |
-| Gisborne | 713,225 | 0 | 100.00% | Aerodrome Road · `BG43_10000_0303` |
-| Marlborough | 1,050,558 | 0 | 100.00% | Alfred Street · `BR28_10000_0105` |
-| Nelson | 142,314 | 0 | 100.00% | Halifax Street · `BQ26_10000_0203` |
-| Northland | 1,267,857 | 0 | 100.00% | Cameron Street · `AX30_10000_0203` |
-| Tasman | 623,984 | 0 | 100.00% | Queen Street · `BQ26_10000_0301` |
-| **全国去重** | **13,858,189** | **842,463** | **93.92%** | — |
+| 区包 | 采样点 | 等高线补足 | LiDAR 占比 | 抽查道路与图幅 | 最晚采集结束日 |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Southland | 1,882,563 | 476,361 | 74.70% | 匝道 · `CG10_10000_0304` | 2024-01-29 |
+| Otago | 3,220,856 | 615,167 | 80.90% | The Octagon · `CE17_10000_0303` | 2021-09-30 |
+| Manawatū-Whanganui | 2,798,856 | 220,821 | 92.11% | Grey Street · `BM34_10000_0304` | 2025-07-24 |
+| Canterbury | 3,567,656 | 274,422 | 92.31% | Hereford Street · `BX24_10000_0202` | 2025-01-19 |
+| Hawke’s Bay | 1,640,965 | 115,558 | 92.96% | Milton Road · `BK39_10000_0103` | 2024-04-26 |
+| Wellington | 933,913 | 51,188 | 94.52% | Willis Street · `BQ31_10000_0204` | 2025-02-07 |
+| West Coast | 3,328,450 | 153,749 | 95.38% | Stafford Street · `BU18_10000_0503` | 2024-07-10 |
+| Waikato | 4,530,977 | 26,511 | 99.41% | Claudelands Road · `BD33_10000_0405` | 2025-11-28 |
+| Bay of Plenty | 1,942,508 | 4,352 | 99.78% | Elizabeth Street · `BD37_10000_0201` | 2025-03-01 |
+| Taranaki | 776,965 | 24 | 99.997% | Rogan Street · `BH29_10000_0303` | 2021-10-15 |
+| Auckland | 2,319,208 | 0 | 100.00% | Victoria Street West · `BA32_10000_0401` | 2024-06-26 |
+| Gisborne | 713,225 | 0 | 100.00% | Aerodrome Road · `BG43_10000_0303` | 2023-12-15 |
+| Marlborough | 1,050,558 | 0 | 100.00% | Alfred Street · `BR28_10000_0105` | 2026-07-02 |
+| Nelson | 142,314 | 0 | 100.00% | Halifax Street · `BQ26_10000_0203` | 2025-05-22 |
+| Northland | 1,267,857 | 0 | 100.00% | Cameron Street · `AX30_10000_0203` | 2024-06-27 |
+| Tasman | 623,984 | 0 | 100.00% | Queen Street · `BQ26_10000_0301` | 2025-05-22 |
+| **全国去重** | **13,858,189** | **842,463** | **93.92%** | — | — |
 
-用 `packs.<区包代号>.sample.sources` 可查示例图幅的候选采集批次。Southland 的 `CG10_10000_0304` 记录了 2020–2023 年的数据。Transmission Gully 的 `BP32_10000_0302` 同时记录 Kāpiti Coast 2024–2025、Porirua 2023 和 Wellington 2013–2014。图幅内可能拼接不同批次，单个像素的采集日期无法据此确定。按坐标查询的方法见[使用说明](nz-map-builder.md#如何读报告)。
+用 `packs.<区包代号>.sample.sources` 可查示例图幅的候选采集批次。Southland 的 `CG10_10000_0304` 对应目录 `southland_2020-2023`，实际采集区间为 2020-12-14 至 2024-01-29（UTC）。West Coast 和 Hawke’s Bay 的采集也延长到 2024 年，原目录名保留。Transmission Gully 的 `BP32_10000_0302` 同时记录 Kāpiti Coast 2024–2025、Porirua 2023 和 Wellington 2013–2014。图幅内可能拼接不同批次，单个像素的采集日期无法据此确定。按坐标查询的方法见[使用说明](nz-map-builder.md#如何读报告)。
 
 ## 1.5 桥头复核
 
