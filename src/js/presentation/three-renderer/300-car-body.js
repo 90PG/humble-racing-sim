@@ -222,12 +222,26 @@ function shapeCarFlanks(vertices,shape){
   }
 }
 
+// 侧板从轮拱继续向后收，取侧板与尾灯转角平面的交点。
+function carQuarterSlope(shape){
+  const [,[z,x,y,,drop],[nextZ,nextX,nextY,,nextDrop]]=shape.body;
+  return (nextX-x-(nextY-nextDrop-y+drop)*shape.sideTaper)/(nextZ-z);
+}
+
+function carQuarterWidth(shape,width,z,sweep){
+  const taper=carQuarterSlope(shape);
+  return width+(z-shape.body[1][0])*taper/(1-sweep*taper);
+}
+
 // 三厢车的后杠上沿在翼子板处收成一点。由灯座底角和后杠正面的斜率
 // 求出后杠比灯座多转过的斜率，底板和贴在杠上的饰条也沿这个平面取点。
 function carBumperSweep(shape){
   const [[,bend],[,width,top,,drop]]=shape.body;
   const [,,[seat,inset],[lip,front],[base,back]]=shape.rearProfile.rows;
-  const side=carBodySideWidth(width,top-drop,seat,shape.sideTaper);
+  const {curve,corner}=shape.rearProfile;
+  const sweep=(corner-curve[1])/(width-bend);
+  const x=carBodySideWidth(width,top-drop,seat,shape.sideTaper);
+  const side=carQuarterWidth(shape,x,shape.body[0][0]+inset+curve[1]+(x-bend)*sweep,sweep);
   const rise=(front-back)/(lip-base);
   return (inset-front-(seat-lip)*rise)/(side-bend);
 }
@@ -371,18 +385,24 @@ function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
   const cap=(a,b)=>carQuad(vertices,mirror(a),a,b,mirror(b));
   const pair=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
   // 厢盖顶边向两侧落下，纵向位置仍取这一整行的后围折线。
-  const heights=deck?[rows[0][0],deck.bendHeight,deck.wingHeight]:null;
+  const heights=deck?[rows[0][0],deck.bendHeight,deck.wingHeight??shoulder[1]]:null;
   // 抬肩处上、下两块侧板向后延长到尾灯转角，沿腰线分面。
   const sideSlope=target=>(target[0]-flankEdge[0])/(target[1]-flankEdge[1]);
+  const tapered=deck&&followShoulder;
+  const turnSlope=followShoulder?(corner-(curve?.[1]??0))/(flankEdge[0]-shape.body[0][1]):0;
+  const bumperSlope=turnSlope+(tapered?carBumperSweep(shape):0);
   const rings=rows.map(([y],i)=>widths.map((x,j)=>{
     const height=i===0&&heights?heights[j]:y;
     if(followShoulder&&j===widths.length-1){
       x=flankEdge[0]+(height-flankEdge[1])*sideSlope(height>flankEdge[1]?shoulder:lower);
+      if(tapered&&i>0){
+        const z=carTailPoint(shape,x,height,0,y)[2];
+        x=carQuarterWidth(shape,x,z,i<3?turnSlope:bumperSlope);
+      }
     }
     return carTailPoint(shape,x,height,0,y);
   }));
 
-  const tapered=deck&&followShoulder;
   if(tapered)rings[3][2]=rings[2][2];
 
   // 上盖和底板分别保持共面，避免转角处出现台阶。
@@ -394,10 +414,9 @@ function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
       if(followShoulder){
         // 沿后围与侧板的交线移动到盖板或底板上，三个平面都保持平整。
         const rise=(p[2]-adjacent[2])/(p[1]-adjacent[1]);
-        const sweep=(corner-(curve?.[1]??0))/(flankEdge[0]-shape.body[0][1])+
-          (tapered?carBumperSweep(shape):0);
-        const dxdy=i===row.length-1?sideSlope(target):0;
-        const dzdy=rise+sweep*dxdy;
+        const taper=tapered?carQuarterSlope(shape):0;
+        const dxdy=i===row.length-1?(sideSlope(target)+taper*rise)/(1-taper*bumperSlope):0;
+        const dzdy=rise+bumperSlope*dxdy;
         const dy=pitch*(q[2]-p[2])/(1-pitch*dzdy);
         q[0]+=dxdy*dy;
         q[1]+=dy;
@@ -419,12 +438,19 @@ function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
     const [inner,outer]=rings[1];
     const rise=(lip[2]-inner[2])/(lip[1]-inner[1]);
     const sweep=(outer[2]-inner[2])/(outer[0]-inner[0]);
-    bend[2]=lip[2]+(bend[1]-lip[1])*rise+(bend[0]-lip[0])*sweep;
     if(tapered){
-      // 灯上方的折面与灯座共用横向斜率，落到实际的翼子板上缘。
-      wing[2]=bend[2]+(wing[1]-bend[1])*rise+(wing[0]-bend[0])*
-        (shape.rearProfile.corner-curve[1])/(flankEdge[0]-bend[0]);
+      // 车肩折面顺着灯眉转到后围。中间折点取肩面和厢盖立面的交线，
+      // 两侧上缘沿轮拱上方的侧板向后延伸，避免出现反向斜面。
+      const waist=rings[1][2];
+      const roll=sideSlope(shoulder);
+      const pitch=-roll*turnSlope;
+      bend[0]+=(rise-pitch)*(bend[1]-outer[1])/(turnSlope-sweep);
+      // C 柱底边与外肩等高，沿厢盖纵坡取翼子板的后角，防止三角形翘起。
+      wing[2]=waist[2];
+      wing[1]=lerp(shoulder[1],deck.ridge[1],(wing[2]-shoulder[2])/(deck.ridge[2]-shoulder[2]));
+      wing[0]=waist[0]+(wing[1]-waist[1])*roll;
     }
+    bend[2]=lip[2]+(bend[1]-lip[1])*rise+(bend[0]-lip[0])*sweep;
     const ridge=deck.ridge,root=[lip[0],ridge[1],deck.lipBase];
     pair(center,mid,root);
     pair(center,root,[0,root[1],root[2]]);
@@ -1565,7 +1591,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         [.547,.703,.841],[.577,.703,.85],[.606,.705,.893],[.694,.704,.903],
         [.731,.735,.877],[.755,.823,.848]],false);
       rearPlate(.787,.517,.119);
-      bumperStrip(grille,[[0,.241,.357],[.365,.241,.357],[.547,.248,.345],[.626,.258,.284]],false);
+      bumperStrip(grille,[[0,.241,.357],[.341,.241,.357],[.486,.248,.345],[.626,.258,.284]],false);
       doorMirrors(.881,1.037,.403);
       break;
     case 'e87120i':
@@ -1586,7 +1612,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       bumperStrip(grille,[[0,.532,.708],[.253,.586,.708],[.34,.696,.708]]);
       bumperStrip(grille,[[0,.278,.421],[.302,.279,.421],[.398,.302,.419],[.443,.407,.419]]);
       bumperStrip(grille,[[.474,.321,.365],[.518,.298,.41],[.558,.298,.419],[.695,.315,.424]]);
-      bumperStrip(taillights,[[.307,.892,.914],[.356,.806,.916],[.636,.801,.914],
+      bumperStrip(taillights,[[.307,.892,.914],[.356,.806,.916],[.517,.803,.915],[.636,.801,.914],
         [.716,.796,.898],[.765,.795,.855],[.795,.796,.807]],false);
       rearPlate(.829,.335,.132);
       // Euro-R 后裙在排气口上方有一道折边，中央下沿向车底收起。

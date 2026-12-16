@@ -544,6 +544,34 @@ test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   }
 });
 
+test('coupe and Accord shoulders continue over the lamps without a hollow at the C-pillar',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['e46330ci','e46330cd','e82135i','cl7']){
+    const body=models[id].shell.children[0];
+    body.updateWorldMatrix(true,false);
+    const [z,,top,,drop]=CAR_SHAPES[id].body[1],belt=top-drop;
+    const normal=(x,y,z,dx,dz)=>{
+      ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz));
+      const [hit]=ray.intersectObject(body);
+      assert.ok(hit,id+' gap in the rear quarter');
+      return hit.face.normal;
+    };
+    for(const side of [-1,1]){
+      // Compare the planes across the last body section, on both sides of the crease.
+      for(const height of [belt-.03,belt+.035,belt+.075]){
+        const front=normal(2*side,height,z+.06,-side,0);
+        const rear=normal(2*side,height,z-.025,-side,0);
+        assert.ok(front.angleTo(rear)<Math.PI/180,id+' rear quarter changes direction at '+height);
+      }
+      // The shoulder must still face upwards where it turns onto the lamp surround.
+      for(const width of [.6,.72]){
+        const shoulder=normal(side*width,belt+.045,-3,0,1);
+        assert.ok(shoulder.y>.15&&shoulder.z<0,id+' inverted shoulder at '+side*width);
+      }
+    }
+  }
+});
+
 test('notchback bumpers taper below the lamps and keep hard edges on painted panels',()=>{
   // Sample the actual shell just above and below the step. In rear three-quarter
   // photos it narrows towards the wheel instead of cutting across the flank.
