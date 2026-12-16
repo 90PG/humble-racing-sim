@@ -1167,11 +1167,15 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
 
   // Each station gives the half-width and the two edges of a single lamp
   // or grille. Follow the corner onto the wing using the shell's own taper.
-  // 过转角后用车侧纵坐标继续同一片灯。与前、后杠共用折面。
+  // 正面给半宽，绕到翼子板后给纵向位置。第四列可指定上角的对应坐标，
+  // 让灯罩与格栅共用斜边，也让灯眉顺着前围后倾。
   function utilityStrip(out,stations,front=true,side=[]){
-    const rows=stations.map(([x,low,high])=>[low,high].map(y=>utilityEnd(shape,front,x,y,.007)));
-    for(const [j,[z,low,high]] of side.entries()){
-      rows.push([low,high].map(y=>[shape.flank+.007+j*.006,y,z]));
+    const rows=stations.map(([x,low,high,topX=x])=>[
+      utilityEnd(shape,front,x,low,.007),utilityEnd(shape,front,topX,high,.007)
+    ]);
+    for(const [j,[z,low,high,topZ=z]] of side.entries()){
+      const x=shape.flank+.007+j*.006;
+      rows.push([[x,low,z],[x,high,topZ]]);
     }
     for(let j=1;j<rows.length;j++){
       const [a,b]=rows[j-1],[c,d]=rows[j];
@@ -1768,17 +1772,21 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       lightPair([[.43,.69],[.72,.63],[.735,.895],[.47,.86]],false);
       endPanel(grille,rect(0,.67,.36,.12),false);
       break;
-    case 'pickup15':
-      utilityStrip(headlights,[[.456,.886,.909],[.485,.888,1.012],[.773,.912,1.084],[.881,.956,1.091]],true,[[2.035,.98,1.099],[1.829,1.118,1.129]]);
-      utilityStrip(grille,[[0,.873,1.03],[.449,.873,1.03],[.485,1.018,1.03]]);
-      utilityStrip(grille,[[0,.59,.796],[.376,.59,.796],[.482,.59,.607]]);
-      utilityStrip(grille,[[.551,.558,.575],[.68,.558,.746],[.773,.558,.759],[.827,.569,.71]]);
-      utilityStrip(taillights,[[.722,.756,1.144],[.806,.754,1.187],[.881,.763,1.175]],false,[[-2.485,.766,1.065],[-2.428,.81,.914]]);
+    case 'pickup15':{
+      // 2015 GUN126R SR5。灯底在前围上近乎水平，绕过翼子板后斜向收尾。
+      const inner=[.536,.846,1.006,.478];
+      utilityStrip(headlights,[inner,[.754,.859,1.046],[.827,.863,1.059]],
+        true,[[2.166,.88,1.061,2.111],[2.064,.887,1.065],[1.816,1.033,1.072]]);
+      utilityStrip(grille,[[0,.837,1.006],[.286,.837,1.006],inner]);
+      utilityStrip(grille,[[0,.508,.688],[.286,.508,.688],[.444,.508,.685],[.526,.508,.532]]);
+      utilityStrip(grille,[[.593,.69,.704],[.68,.516,.701],[.754,.511,.698],[.833,.524,.667]]);
+      utilityStrip(taillights,[[.722,.756,1.144],[.806,.754,1.187],[shape.flank,.763,1.175]],false,[[-2.485,.766,1.065],[-2.428,.81,.914]]);
       utilityStrip(grille,[[.21,.605,.721],[.65,.605,.721],[.806,.621,.717]],false);
       utilityStrip(grille,[[0,1.126,1.181],[.147,1.126,1.181]],false);
       utilityStrip(grille,[[0,.559,.659],[.19,.559,.659]],false);
       doorMirrors(.996,1.276,.892,paint,1.42);
       break;
+    }
     case 'hiace200':
       utilityStrip(headlights,[[.494,.81,.965],[.505,.81,.978],[.549,.816,1.014],[.749,.821,1.035],[.832,.823,1.041]],true,[[2.003,.827,1.045]]);
       utilityStrip(grille,[[0,.821,.913],[.313,.821,.913],[.412,.9,.913]]);
