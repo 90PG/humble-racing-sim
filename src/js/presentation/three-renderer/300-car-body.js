@@ -53,59 +53,53 @@ function carNoseZ(shape,z,y){
 
 // Swift 的竖灯嵌在机盖与翼子板之间。车漆与灯面共用边界，避免侧面露白或穿插。
 function buildSwiftNose(vertices,shape,sections,lower){
-  const {body,frontSill,headlightRows:rows,upperGrille}=shape;
+  const {frontSill,headlightRows,upperGrille,hoodSpine}=shape;
   const [cowl,hood,shoulder]=sections.slice(-4,-1).map(([point])=>point);
-
-  // 侧视线稿给出机盖中央的弧线，翼子板上沿走单独的折线。
-  const [[,peakY],[browZ,browY],[midZ,midY]]=shape.hoodSpine;
-
-  const ridge=[.58,peakY,hood[2]];
-
   const [bottom,top]=upperGrille;
-  const [[inner,outer],[next,outerMid],[innerBend,outerBend],[round],[inside,tip]]=rows;
-  const corner=[.798,.592,1.663];
+  const [[inner,outer],[next,outerMid],[bend,outerBend],[inside,tip]]=headlightRows;
+  const [low,high,ridge]=hoodSpine;
   const mirror=([x,y,z])=>[-x,y,z];
   const tri=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
   const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d)};
-  // 前杠从底面向上接到中网和灯罩下边。
-  const beltY=body.at(-1)[2];
-  const base=shape.noseEdge.map(([x,z])=>[x,swiftChinHeight(shape,z),z]);
-  const belt=shape.noseEdge.map(([x,z])=>[x,beltY,carNoseZ(shape,z,beltY)]);
-  const lip=[...bottom,inner,outer,corner],floor=[0,frontSill,lower[2]];
-  // 中网下方整片横跨车身，避免在中线形成放射状折痕。
-  vertices.push(...floor,...base[1],...mirror(base[1]));
-  carQuad(vertices,mirror(base[1]),base[1],belt[1],mirror(belt[1]));
-  carQuad(vertices,mirror(belt[1]),belt[1],bottom[1],mirror(bottom[1]));
-  for(let i=2;i<base.length;i++){
+
+  // 每块前杠从下唇直接接到中网或灯底，省去灯下那排扭曲的窄面。
+  const base=shape.noseEdge.slice(1).map(([x,z])=>[x,swiftChinHeight(shape,z),z]);
+  const [x,,z]=base.at(-1),corner=[x,.592,carNoseZ(shape,z,.592)];
+  const lip=[bottom,inner,outer,corner],floor=[0,frontSill,lower[2]];
+  vertices.push(...floor,...base[0],...mirror(base[0]));
+  carQuad(vertices,mirror(base[0]),base[0],bottom,mirror(bottom));
+  for(let i=1;i<base.length;i++){
     tri(floor,base[i],base[i-1]);
-    quad(base[i-1],base[i],belt[i],belt[i-1]);
-    quad(belt[i-1],belt[i],lip[i],lip[i-1]);
+    quad(base[i-1],base[i],lip[i],lip[i-1]);
   }
   tri(floor,lower,base.at(-1));
-  quad(base.at(-1),lower,shoulder,belt.at(-1));
-  tri(belt.at(-1),shoulder,corner);
-  quad(bottom[1],inner,next,top[1]);
-  // 机盖沿内角向上，外侧留一圈与轮拱相连的车漆。
-  // 机盖按纵向坡度分成横向大面，折线延伸至灯角。
-  const band=(a,b)=>carQuad(vertices,mirror(a),a,b,mirror(b));
-  const high=[.46,browY,browZ];
-  // 每道折线横贯机盖，中央面板的四角共面。
-  const low=[.43,midY,midZ];
-  band(top[1],low);
-  band(low,high);
-  band(high,ridge);
-  band(ridge,cowl);
-  quad(top[1],next,innerBend,low);
-  quad(low,innerBend,round,high);
-  tri(high,round,inside);
+  quad(base.at(-1),lower,shoulder,corner);
+  quad(bottom,inner,next,top);
+
+  // 每个横截面共用沿机盖纵向曲线算出的法线，灯眉和翼子板仍保留硬边。
+  const spine=[top,...hoodSpine,cowl],offset=vertices.length,normals=[];
+  const directions=spine.map((point,i)=>{
+    const [,y0,z0]=spine[i-1]??point,[,y1,z1]=spine[i+1]??point;
+    return new T.Vector3(0,z0-z1,y1-y0).normalize().toArray();
+  });
+  for(let i=1;i<spine.length;i++){
+    const a=spine[i-1],b=spine[i],na=directions[i-1],nb=directions[i];
+    carQuad(vertices,mirror(a),a,b,mirror(b));
+    carQuad(normals,na,na,nb,nb);
+  }
+
+  tri(top,next,low);
+  tri(low,next,bend);
+  quad(low,bend,inside,high);
   tri(high,inside,ridge);
   tri(inside,tip,ridge);
   tri(ridge,tip,hood);
   tri(ridge,hood,cowl);
   quad(outer,corner,shoulder,outerMid);
   tri(outerMid,shoulder,outerBend);
-  tri(outerBend,shoulder,hood);
-  for(let i=3;i<rows.length;i++)tri(rows[i-1][1],hood,rows[i][1]);
+  tri(outerBend,shoulder,tip);
+  tri(tip,shoulder,hood);
+  return {offset,normals};
 }
 
 function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
@@ -369,7 +363,8 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   if(shape.rearProfile)buildCarTail(vertices,shape,midRear[0],bottom(shoulders[0]),shoulders[0],rearBelt);
   else quadPair(rearLow,rear[0],midRear[0],bottom(midRear[0]));
   const shoulderLow=bottom(shoulders.at(-1),0,frontSill);
-  if(shape.headlightRows)buildSwiftNose(vertices,shape,sections,shoulderLow);
+  let bonnet;
+  if(shape.headlightRows)bonnet=buildSwiftNose(vertices,shape,sections,shoulderLow);
   else if(shape.noseEdge)buildCarNose(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1));
   else quadPair(shoulderLow,midFront[0],front[0],frontLow);
 
@@ -512,7 +507,8 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   }
   shapeCarFlanks(vertices,shape);
   shapeCarFlanks(liners,shape);
-  carFacets(parent,vertices,paint);
+  const shell=carFacets(parent,vertices,paint);
+  if(bonnet)shell.geometry.attributes.normal.array.set(bonnet.normals,bonnet.offset);
   if(liners.length)carFacets(parent,liners,trim);
 }
 
@@ -1260,26 +1256,24 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
     case 'zc31s': {
       // 灯罩和中网使用车身开口的顶点。
       const mirror=([x,y,z])=>[-x,y,z];
-      for(const [material,rows] of [[headlights,shape.headlightRows]]){
-        for(let i=1;i<rows.length;i++){
-          const [a,b]=rows[i-1],[d,c]=rows[i];
-          carQuad(material,a,b,c,d);
-          carQuad(material,mirror(a),mirror(d),mirror(c),mirror(b));
-        }
+      const {headlightRows:rows,upperGrille:[base,rimTop]}=shape;
+      for(let i=1;i<rows.length;i++){
+        const [a,b]=rows[i-1],[d,c]=rows[i];
+        carQuad(headlights,a,b,c,d);
+        carQuad(headlights,mirror(a),mirror(d),mirror(c),mirror(b));
       }
-      const [[,base],[,rimTop]]=shape.upperGrille;
       carQuad(grille,mirror(base),base,rimTop,mirror(rimTop));
       const intake=stations=>bumperStrip(grille,stations,true,.0015);
       if(type==='zc31s'){
         intake([[0,.211,.414],[.293,.211,.414],[.326,.278,.405]]);
-        intake([[.36,.186,.21],[.407,.184,.382],[.461,.181,.395],[.696,.17,.402],
+        intake([[base[0],.186,.21],[.407,.184,.382],[.474,.181,.395],[.719,.17,.402],
           [.73,.165,.395],[.736,.164,.222],[.782,.158,.233]]);
         carBox(parent,paint,.914,.042,.24,0,1.445,-1.36).rotation.x=-.054;
         // Keep the valance on the flat bumper face above the lower fold.
         bumperStrip(grille,[[0,.212,.313],[.298,.212,.313],[.592,.221,.311],[.733,.247,.302]],false,.009);
       }else{
-        intake([[0,.242,.392],[.351,.244,.392],[.393,.368,.387]]);
-        intake([[.461,.253,.281],[.485,.253,.35],[.63,.258,.368],[.68,.287,.34]]);
+        intake([[0,.242,.392],[.351,.244,.392],[.38,.368,.392]]);
+        intake([[.474,.253,.281],[.485,.253,.35],[.63,.258,.368],[.68,.287,.34]]);
       }
       // 雾灯贴在外侧进气口的同一块斜面上，光束定位仍取主灯。
       const fog=[],x=type==='zc31s'?.603:.622;

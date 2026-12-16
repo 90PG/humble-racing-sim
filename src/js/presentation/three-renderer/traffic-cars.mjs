@@ -20,15 +20,21 @@ function bakeModel(T,model,shape){
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         m.roughness<.25?'glass':'trim';
       const name=batchKey??(trailer?'semi-'+key:key);
-      if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[]});
+      // 车漆含独立设置的机盖法线，按三角面重算会让横向折痕重新出现。
+      if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:key==='paint'?[]:null});
       const part=parts.get(name),start=part.positions.length/3;
       const color=m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
         m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
         new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
       const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
+      const normalMatrix=part.normals?new T.Matrix3().getNormalMatrix(local):null;
       for(let i=0;i<p.count;i++){
         v.fromBufferAttribute(p,i).applyMatrix4(local);
         part.positions.push(v.x,v.y,v.z);
+        if(normalMatrix){
+          v.fromBufferAttribute(geo.attributes.normal,i).applyNormalMatrix(normalMatrix);
+          part.normals.push(v.x,v.y,v.z);
+        }
         const tint=geo.attributes.color;
         // Match the alloy shader's paint mask using the stock paint, even on customised cars.
         if(tint){
@@ -73,7 +79,8 @@ function bakeModel(T,model,shape){
     geo.setAttribute('position',new T.Float32BufferAttribute(p.positions,3));
     geo.setAttribute('color',new T.Float32BufferAttribute(p.colors,3));
     geo.setIndex(p.indices);
-    geo.computeVertexNormals();
+    if(p.normals)geo.setAttribute('normal',new T.Float32BufferAttribute(p.normals,3));
+    else geo.computeVertexNormals();
     result[key]=geo;
   }
   return result;
