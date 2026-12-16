@@ -29,9 +29,10 @@ async function run(width, height, lang) {
   const shot = name => page.screenshot({path:output + '/' + width + '-' + name + '.png'});
   const click = loc => mobile ? loc.tap() : loc.click();
   const overflow = root => root.evaluate(el => [el, ...el.querySelectorAll('.car-tools,.car-filters,.car-facets,.car-scroll,.car-card,.car-actions, .car-actions button')].filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.className));
+  let all;
   const result = async (root, expected) => {
     assert.deepEqual(await ids(root), expected);
-    assert.equal(await root.locator('.car-count').innerText(), expected.length + ' / 27');
+    assert.equal(await root.locator('.car-count').innerText(), expected.length + ' / ' + all.length);
     assert.deepEqual(await overflow(root), []);
   };
   const act = async (root, field, value) => {
@@ -43,8 +44,8 @@ async function run(width, height, lang) {
     url.search = new URLSearchParams({stage:'nz-wellington', lang, imagery:0, fast:1, traffic:'off', drive:'manual', car:'c6z06'});
     await page.goto(url.href, {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#boot.hidden', {state:'attached', timeout:80000});
-    const all = await ids(home);
-    assert.equal(all.length, 27);
+    all = await page.evaluate(() => [...CAR_ORDER]);
+    assert.ok(all.length > 0 && new Set(all).size === all.length);
     await result(home, all);
     const initial = await page.evaluate(() => [settings.car,homeStage,settings.muted]);
     const portraits = await home.locator('img').evaluateAll(images => images.map(image => {
@@ -58,18 +59,22 @@ async function run(width, height, lang) {
     assert.ok(portraits.every(n => n > 400 && n < 4000));
     await shot('initial');
     await click(group(home,'utility'));
-    await result(home, ['pickup15','van20']);
+    await result(home, ['pickup15','van20','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor']);
+    await click(group(home,'bike'));
+    await result(home, ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
     await click(group(home,'all'));
     await click(toggle(home));
     await act(home,'drive','awd');
     await act(home,'body','suv');
-    await result(home,['x6mf96','broncoraptor','utility16']);
+    await result(home,['x6mf96','broncoraptor','utility16','prado14']);
     await sort(home).selectOption('light');
-    await result(home,['utility16','broncoraptor','x6mf96']);
+    await result(home,['utility16','prado14','broncoraptor','x6mf96']);
     await shot('filters');
     await click(toggle(home));
     await click(home.locator('[data-remove="body"]'));
-    assert.equal((await ids(home)).length, 9);
+    const awdByWeight = await page.evaluate(() => CAR_ORDER.filter(id => CAR_SPECS[id].drive === 'awd')
+      .sort((a,b) => CAR_SPECS[a].mass - CAR_SPECS[b].mass));
+    await result(home, awdByWeight);
     await input(home).fill('m3');
     await input(home).press('Enter');
     await page.waitForTimeout(150);
@@ -79,6 +84,15 @@ async function run(width, height, lang) {
     assert.deepEqual(await page.evaluate(() => [settings.car,homeStage,settings.muted]), initial);
     await click(home.locator('.car-empty button'));
     await result(home, all);
+    await input(home).fill('MX5');
+    await result(home,['na8','nb8','nc','nd']);
+    const nd = await home.locator('[data-home-car="nd"]').innerText();
+    assert.match(nd, /ND 2\.0 SP/);
+    assert.match(nd, /184 PS · 1064 kg/);
+    await input(home).fill('ND 2.0');
+    await result(home,['nd']);
+    await input(home).fill('CF moto 450R');
+    await result(home,['cf450sr']);
     await input(home).fill('宝马 335i');
     await result(home,['e90']);
     await input(home).press('Escape');
@@ -128,13 +142,17 @@ async function run(width, height, lang) {
     await result(home,all);
     await sort(home).selectOption('sprint');
     const times = await home.locator('.hc-txt span').allInnerTexts();
-    const seconds = times.map(s => Number(s.split(' · ')[1].split(' ')[0]));
+    // Vehicles that cannot reach 100 km/h have no time and sort last.
+    const seconds = times.map(s => s.endsWith('—') ? Infinity : Number(s.split(' · ')[1].split(' ')[0]));
+    assert.ok(Number.isFinite(seconds[0]) && seconds.at(-1) === Infinity);
     assert.ok(seconds.every((v,i) => v > 0 && (!i || v >= seconds[i-1])));
+    await sort(home).selectOption('default');
     await input(home).fill('Civic');
-    await click(home.locator('[data-home-car="ek9"]'));
-    assert.equal(await page.evaluate(() => settings.car), 'ek9');
+    await result(home,['ek9','eg6']);
+    await click(home.locator('[data-home-car="eg6"]'));
+    assert.equal(await page.evaluate(() => settings.car), 'eg6');
     await click(page.locator('#home-start'));
-    await page.waitForFunction(() => !$('menu').classList.contains('open') && game.car.spec.id === 'ek9', null, {timeout:60000});
+    await page.waitForFunction(() => !$('menu').classList.contains('open') && game.car.spec.id === 'eg6', null, {timeout:60000});
     await page.keyboard.down('ArrowUp');
     await page.waitForFunction(() => game.car.speed > 1, null, {timeout:40000});
     const first = await page.evaluate(() => [game.car.position.x,game.car.position.z]);

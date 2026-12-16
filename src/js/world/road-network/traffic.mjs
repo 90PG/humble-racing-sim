@@ -9,6 +9,9 @@ import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 // 商用车与拖拉机按新西兰路面占比取稀有值：房车与巴士高于跑车、低于私家车；
 // 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
 export const trafficValues={
+  e60535d:31,cl7:39,r53:26,e46330ci:35,e82135i:43,nb8:24,nc:27,
+  nd:34,gti7:22,prado14:30,dc5:58,eg6:32,evo3:88,e87120i:20,
+  r1:149,cf450sr:66,zx820rr:122,
   gt93:105,tour01:37,sport95:115,saloon03:49,
   hybrid12:9,liftback10:11,city13:8,utility16:19,
   sedan05:7,pickup15:17,van20:21,f45tourer:18,e90:20,na8:24,
@@ -42,6 +45,8 @@ function contextWeights(road,streets,hour){
   return {
     fv2653:rank<=3?5:rank<=5?1.6:0,
     fp1640:rank<=3?4.5:rank<=5?(urban?2:1):0,
+    r1:urban?.65:1.2,cf450sr:urban?1.45:1,zx820rr:urban?.8:1.1,
+    prado14:rural?1.6:1,r53:urban?1.3:.7,gti7:urban?1.4:1,
     mt03:urban?1.6:1,monkey125:rank<=1?0:urban?1.4:.4,mc22:urban?.8:1,
     sv650:urban?1.55:.95,gsxr750:rank<=5?1.2:.65,vstrom650:rural?1.9:.85,
     logtruck:(rural?1.3:urban?.35:1)*ruralArterial,

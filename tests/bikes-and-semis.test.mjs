@@ -12,7 +12,7 @@ import {advanceTraffic} from '../src/js/world/road-network/traffic-control.mjs';
 import {trafficPose} from '../src/js/world/road-network/traffic-route.mjs';
 
 const sim=new GameContext().simulation;
-const bikes=['sv650','gsxr750','vstrom650','mt03','monkey125','mc22'];
+const bikes=['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr'];
 const opts={manual:true,abs:true,tc:2,esc:2,optimalTyres:true};
 
 function drive(id,speed=0,surface='tarmac'){
@@ -35,7 +35,10 @@ test('stock engines reach rated torque and power at the published speeds with th
   for(const [id,kerb,gears,nm,torqueRpm,kw,powerRpm] of [
     ['mt03',166,6,30,9000,31,10750],
     ['monkey125',104,5,11,5500,6.9,6750],
-    ['mc22',157,6,23.5,11500,32.8,14500]
+    ['mc22',157,6,23.5,11500,32.8,14500],
+    ['r1',201,6,113,11500,147,13500],
+    ['cf450sr',170,6,40,7750,38,9500],
+    ['zx820rr',193,6,80,9500,99,12000]
   ]){
     const sp=sim.CAR_SPECS[id];
     assert.equal(sp.mass,kerb+75,id);

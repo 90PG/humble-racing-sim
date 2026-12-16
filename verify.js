@@ -2004,6 +2004,9 @@ const STREET_ACCEL = {
   fp1640: {speed3s:[4,7],brakeDist:[30,52]},
   // Bikes bank into the turn. atan(.5) is 26.6°, or 53.1°/g.
   sv650: {rollGrad:[43,65],zeroTo100:[3.3,5.8],brakeDist:[105,158]},
+  r1: {rollGrad:[43,65],zeroTo100:[2.7,3.8],brakeDist:[205,275]},
+  cf450sr: {rollGrad:[43,65],zeroTo100:[4.5,6.4],brakeDist:[90,136]},
+  zx820rr: {rollGrad:[43,65],zeroTo100:[2.9,4.1],brakeDist:[205,275]},
   gsxr750: {rollGrad:[43,65],zeroTo100:[2.8,4.9],brakeDist:[205,275]},
   vstrom650: {rollGrad:[43,65],zeroTo100:[3.8,6.3],brakeDist:[95,145]},
   mt03: {rollGrad:[43,65],zeroTo100:[5.4,8.3],brakeDist:[90,130]},

@@ -25,6 +25,23 @@ export function createPowertrain(context){
   // 标 [估计] 的为仿真标定。车身与动力总成参考对象不一致时，按本表分别记录两套参考。
   // 原型的机器可读版（说明文档/车库 UI 直接读这里；详细口径仍看各车条目的 // 原型： 注释）：
   const CAR_PROTO={
+    e60535d:'宝马 535d（E60 LCI 2007，M57 双涡轮柴油，286 PS）',
+    cl7:'本田 Accord Euro-R（CL7 2006 日规，K20A，220 PS）',
+    r53:'MINI Cooper S（R53 2004，W11 机械增压，170 PS）',
+    e46330ci:'宝马 330Ci（E46 2003，M54B30 直六，231 PS）',
+    e82135i:'宝马 135i（E82 2007，N54 双涡轮直六，306 PS）',
+    nb8:'马自达 MX-5（NB8C 2002 日规 RS，BP-VE，160 PS）',
+    nc:'马自达 MX-5（NCEC 2014 日规 RS，LF-VE，170 PS）',
+    nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
+    gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，220 PS）',
+    prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
+    dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
+    eg6:'本田 Civic SiR（EG6 1993 日规，B16A，170 PS）',
+    evo3:'三菱 Lancer Evolution III（CE9A 1995 日规 GSR，4G63，270 PS）',
+    e87120i:'宝马 120i（E87 LCI 2007，N43B20，170 PS）',
+    r1:'雅马哈 YZF-R1（2026 日规，997 cc，147 kW）',
+    cf450sr:'春风 450SR（中国版，449.5 cc，38 kW）',
+    zx820rr:'张雪机车 820RR（中国版，818.8 cc，99 kW）',
     fv2653:'三菱扶桑 Shogun FV2653J Hi Top 6×4（6R30T5）＋ TMC 三轴侧帘半挂',
     fp1640:'三菱扶桑 Shogun FP1640G 4×2（OM470）＋ TMC 12 Lock Quad 四轴骨架半挂',
     mt03:'320 街车',
@@ -88,6 +105,181 @@ export function createPowertrain(context){
       gears:[11.672,9.101,7.055,5.501,4.400,3.430,2.652,2.068,1.603,1.250,1,.779],final:3.909,reverseRatio:11.673*3.909,
       torqueCurve:[[600,910],[900,1710],[1100,2011],[1350,1980],[1600,1749],[1900,1390],[2250,870]],
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00238,suspK:529000,suspD:38900,travel:.23
+    },
+    // 原型与市场见 CAR_PROTO。额定功率点换算为扭矩，中间点、滚动半径和底盘为仿真估值。
+    e60535d:{
+      id:'e60535d',name:'E60 535d · 双涡轮柴油后驱',tag:'E60 535d',cyl:6,drive:'rwd',
+      paintColor:0x34526a,caliperColor:0x636c74,rideLift:0,
+      wheelbase:2.888,bodyLength:4.841,mass:1660,cgHeight:.54,wheelR:0.3212,tw:1.5695,axleTracks:[1.558,1.581],
+      wdF:.526,rollF:.54,bal:.04,maxSteer:.61,brakeForce:24400,tire:5,tyreW:[225,225],tyreProfile:[[50,17],[50,17]],
+      maxRpm:5100,redline:4900,shiftUp:4640,shiftDn:2100,idleRpm:750,launchRpm:1960,pedalRate:7,shiftTime:.21,
+      gears:[4.171,2.34,1.521,1.143,.867,.691],final:2.65,
+      boostRate:5,
+      torqueCurve:[[750,196],[1200,407],[1750,580],[2250,580],[3000,554],[3800,505],[4400,456.527],[4650,418],[4900,358],[5100,290]],
+      topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000304,suspK:43400,suspD:4260,travel:.156
+    },
+    cl7:{
+      id:'cl7',name:'CL7 Euro-R · 高转前驱轿车',tag:'CL7 Euro-R',cyl:4,drive:'fwd',
+      paintColor:0xc4ced5,caliperColor:0x566067,rideLift:0,
+      wheelbase:2.67,bodyLength:4.67,mass:1390,cgHeight:.50,wheelR:0.3058,tw:1.52,axleTracks:[1.52,1.52],
+      wdF:.607,rollF:.56,bal:.06,maxSteer:.59,brakeForce:21500,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
+      maxRpm:8600,redline:8400,shiftUp:8290,shiftDn:3900,idleRpm:850,launchRpm:5900,pedalRate:12,shiftTime:.205,
+      gears:[3.266,2.130,1.517,1.147,.921,.738],final:4.764,reverseRatio:3.583*4.764,
+      diff:{front:{preload:18,lock:.21,coast:.12}},
+      torqueCurve:[[850,89],[2200,155],[4200,177],[5500,184],[6000,206],[7300,202],[8000,193.146],[8400,176],[8600,154]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000302,suspK:46800,suspD:3900,travel:.14
+    },
+    r53:{
+      id:'r53',name:'R53 Cooper S · 机械增压前驱',tag:'R53 Cooper S',cyl:4,drive:'fwd',
+      paintColor:0xb71c28,caliperColor:0x464d58,rideLift:0,
+      wheelbase:2.467,bodyLength:3.655,mass:1140,cgHeight:.485,wheelR:0.3036,tw:1.4565,axleTracks:[1.453,1.46],
+      wdF:.627,rollF:.58,bal:.06,maxSteer:.585,brakeForce:17200,tire:5,tyreW:[195,195],tyreProfile:[[55,16],[55,16]],
+      maxRpm:7100,redline:6900,shiftUp:6250,shiftDn:3100,idleRpm:850,launchRpm:3400,pedalRate:11,shiftTime:.22,
+      gears:[3.308,2.130,1.483,1.139,.949,.816],final:3.65,reverseRatio:3.231*3.65,
+      torqueCurve:[[850,85],[2000,166],[3000,198],[4000,220],[5000,213],[6000,198.999],[6500,182],[7100,148]],
+      topSpeed:222/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000301,suspK:41900,suspD:3500,travel:.125
+    },
+    e46330ci:{
+      id:'e46330ci',name:'E46 330Ci · 直六后驱双门',tag:'E46 330Ci',cyl:6,drive:'rwd',
+      paintColor:0x477699,caliperColor:0x5e6873,rideLift:0,
+      wheelbase:2.725,bodyLength:4.488,mass:1430,cgHeight:.492,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
+      wdF:.504,rollF:.51,bal:.04,maxSteer:.61,brakeForce:21200,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
+      maxRpm:6650,redline:6500,shiftUp:6330,shiftDn:2850,idleRpm:750,launchRpm:3350,pedalRate:10,shiftTime:.235,
+      gears:[4.35,2.496,1.665,1.234,1,.851],final:2.93,reverseRatio:3.926*2.93,
+      torqueCurve:[[750,136],[1650,243],[2500,282],[3500,300],[4750,292],[5500,283],[5900,274.988],[6400,248],[6650,221]],
+      topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.00029,suspK:38600,suspD:3760,travel:.145
+    },
+    e82135i:{
+      id:'e82135i',name:'E82 135i · 双涡轮后驱双门',tag:'E82 135i',cyl:6,drive:'rwd',
+      paintColor:0xb63829,caliperColor:0x404b5d,rideLift:0,
+      wheelbase:2.66,bodyLength:4.36,mass:1485,cgHeight:.50,wheelR:0.3074,tw:1.4835,axleTracks:[1.47,1.497],
+      wdF:.521,rollF:.52,bal:.04,maxSteer:.60,brakeForce:23500,tire:5,tyreW:[215,245],tyreProfile:[[40,18],[35,18]],
+      maxRpm:7100,redline:6950,shiftUp:6600,shiftDn:2900,idleRpm:750,launchRpm:2700,pedalRate:10,shiftTime:.205,
+      gears:[4.055,2.396,1.582,1.192,1,.872],final:3.08,reverseRatio:3.677*3.08,
+      boostRate:8,
+      torqueCurve:[[750,202],[1100,334],[1300,400],[5000,400],[5500,384],[5800,370.55],[6350,333],[6950,281],[7100,246]],
+      topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000319,suspK:53600,suspD:4400,travel:.13
+    },
+    nb8:{
+      id:'nb8',name:'NB 1.8 RS · 双座敞篷',tag:'NB 1.8 RS',cyl:4,drive:'rwd',
+      paintColor:0x286359,caliperColor:0x626975,rideLift:0,
+      wheelbase:2.27,bodyLength:3.96,mass:1080,cgHeight:.462,wheelR:0.289,tw:1.43,axleTracks:[1.42,1.44],
+      wdF:.512,rollF:.54,bal:.04,maxSteer:.58,brakeForce:15900,tire:5,tyreW:[205,205],tyreProfile:[[45,16],[45,16]],
+      maxRpm:7500,redline:7200,shiftUp:7140,shiftDn:3250,idleRpm:850,launchRpm:3900,pedalRate:10,shiftTime:.235,
+      gears:[3.760,2.269,1.645,1.257,1,.843],final:3.909,reverseRatio:3.564*3.909,
+      diff:{rear:{preload:0,lock:.21,coast:.10}},
+      torqueCurve:[[850,77],[2150,125],[3500,148],[4500,161],[5500,170],[6250,168],[7000,160.537],[7200,150],[7500,137]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:26400,suspD:2530,travel:.17
+    },
+    nc:{
+      id:'nc',name:'NC 2.0 RS · 双座敞篷',tag:'NC 2.0 RS',cyl:4,drive:'rwd',
+      paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
+      wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
+      wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
+      maxRpm:7800,redline:7500,shiftUp:7300,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
+      gears:[3.815,2.260,1.640,1.177,1,.832],final:4.1,reverseRatio:3.603*4.1,
+      diff:{rear:{preload:12,lock:.20,coast:.12}},
+      torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[7000,170.571],[7500,155],[7800,138]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
+    },
+    nd:{
+      id:'nd',name:'ND 2.0 SP · 双座敞篷',tag:'ND 2.0 SP',cyl:4,drive:'rwd',
+      paintColor:0xb51528,caliperColor:0x373e45,rideLift:0,
+      wheelbase:2.31,bodyLength:3.915,mass:1064,cgHeight:.449,wheelR:0.3014,tw:1.5,axleTracks:[1.495,1.505],
+      wdF:.515,rollF:.53,bal:.04,maxSteer:.595,brakeForce:16100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
+      maxRpm:7600,redline:7500,shiftUp:7350,shiftDn:3250,idleRpm:750,launchRpm:3650,pedalRate:11,shiftTime:.21,
+      gears:[5.087,2.991,2.035,1.594,1.286,1],final:2.866,reverseRatio:4.696*2.866,
+      diff:{rear:{preload:12,lock:.16,coast:.24}},
+      torqueCurve:[[750,83],[2000,171],[3200,193],[4000,205],[5200,199],[6250,195],[7000,184.165],[7500,165],[7600,151]],
+      topSpeed:219/3.6,speedLimiterFade:.3,aeroDownforce:0,aeroDrag:.000314,suspK:22500,suspD:2320,travel:.185
+    },
+    gti7:{
+      id:'gti7',name:'Mk7 GTI · 涡轮前驱掀背',tag:'Mk7 GTI',cyl:4,drive:'fwd',
+      paintColor:0xe0e3e7,caliperColor:0xd01c24,rideLift:0,
+      wheelbase:2.631,bodyLength:4.268,mass:1306,cgHeight:.50,wheelR:0.3102,tw:1.527,axleTracks:[1.538,1.516],
+      wdF:.609,rollF:.565,bal:.06,maxSteer:.615,brakeForce:20900,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
+      maxRpm:6800,redline:6600,shiftUp:6230,shiftDn:2650,idleRpm:800,launchRpm:2800,pedalRate:10,shiftTime:.195,
+      gears:[3.36,2.09,1.481,1.088,1.097,.912],final:3.944,reverseRatio:4.24*3.087,
+      boostRate:8,highFinal:{from:5,ratio:3.087},
+      torqueCurve:[[800,139],[1200,257],[1500,350],[4400,350],[4500,343.371],[4750,324.39],[5000,308.17],[5250,293.49],[5500,280.15],[5750,267.96],[6000,256.81],[6200,249],[6600,213],[6800,183]],
+      topSpeed:246/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000294,suspK:46500,suspD:3890,travel:.135
+    },
+    prado14:{
+      id:'prado14',name:'J150 4.0 TZ · 全时四驱越野',tag:'J150 4.0 TZ',cyl:6,drive:'awd',
+      paintColor:0xddd2b8,caliperColor:0x525761,rideLift:0,
+      wheelbase:2.79,bodyLength:4.76,mass:2170,cgHeight:.74,wheelR:0.3796,tw:1.59,axleTracks:[1.59,1.59],
+      wdF:.535,rollF:.555,bal:.04,maxSteer:.645,brakeForce:30900,tire:10,tyreW:[265,265],tyreProfile:[[65,17],[65,17]],
+      maxRpm:6200,redline:6000,shiftUp:5620,shiftDn:2450,idleRpm:700,launchRpm:2100,pedalRate:7,shiftTime:.32,
+      gears:[3.520,2.042,1.400,1,.716],final:3.909,
+      frontDrive:.4,diff:{centre:{preload:38,lock:.28,coast:.18}},
+      torqueCurve:[[700,137],[1600,266],[2750,337],[3850,364],[4400,380],[5100,360],[5600,346.158],[6000,300],[6200,264]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000543,suspK:43200,suspD:4950,travel:.214
+    },
+    dc5:{
+      id:'dc5',name:'DC5 Type-R · 高转前驱双门',tag:'DC5 Type-R',cyl:4,drive:'fwd',
+      paintColor:0xfbf5df,caliperColor:0xc02a27,rideLift:0,
+      wheelbase:2.57,bodyLength:4.39,mass:1180,cgHeight:.483,wheelR:0.3058,tw:1.49,axleTracks:[1.49,1.49],
+      wdF:.622,rollF:.556,bal:.06,maxSteer:.576,brakeForce:19600,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
+      maxRpm:8600,redline:8400,shiftUp:8300,shiftDn:4150,idleRpm:900,launchRpm:6300,pedalRate:13,shiftTime:.185,
+      gears:[3.266,2.130,1.517,1.212,.972,.780],final:4.764,reverseRatio:3.583*4.764,
+      diff:{front:{preload:24,lock:.23,coast:.14}},
+      torqueCurve:[[900,86],[2400,149],[4000,173],[5500,180],[6100,198],[7000,206],[8000,193.146],[8400,175],[8600,156]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000313,suspK:51300,suspD:3810,travel:.117
+    },
+    eg6:{
+      id:'eg6',name:'EG6 SiR · 高转前驱掀背',tag:'EG6 SiR',cyl:4,drive:'fwd',
+      paintColor:0x168b94,caliperColor:0x595c62,rideLift:0,
+      wheelbase:2.57,bodyLength:4.07,mass:1040,cgHeight:.477,wheelR:0.2912,tw:1.475,axleTracks:[1.48,1.47],
+      wdF:.614,rollF:.579,bal:.06,maxSteer:.626,brakeForce:15200,tire:6,tyreW:[195,195],tyreProfile:[[55,15],[55,15]],
+      maxRpm:8500,redline:8200,shiftUp:8140,shiftDn:4000,idleRpm:850,launchRpm:6200,pedalRate:12,shiftTime:.21,
+      gears:[3.230,2.105,1.458,1.107,.848],final:4.4,reverseRatio:3*4.4,
+      torqueCurve:[[850,64],[2300,102],[4100,125],[5500,133],[5900,144],[7300,156.9],[7800,153.076],[8200,139],[8500,122]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000307,suspK:33700,suspD:2950,travel:.15
+    },
+    evo3:{
+      id:'evo3',name:'Evo III GSR · 涡轮四驱轿车',tag:'Evo III GSR',cyl:4,drive:'awd',
+      paintColor:0xe4c734,caliperColor:0x545762,rideLift:0,
+      wheelbase:2.51,bodyLength:4.31,mass:1260,cgHeight:.503,wheelR:0.3066,tw:1.47,axleTracks:[1.47,1.47],
+      wdF:.594,rollF:.54,bal:.04,maxSteer:.595,brakeForce:20100,tire:5,tyreW:[205,205],tyreProfile:[[60,15],[60,15]],
+      maxRpm:7800,redline:7500,shiftUp:7140,shiftDn:3400,idleRpm:900,launchRpm:4150,pedalRate:11,shiftTime:.215,
+      gears:[2.750,1.684,1.160,.862,.617],final:5.443,reverseRatio:3.166*5.443,
+      boostRate:4.5,frontDrive:.5,diff:{centre:{preload:25,lock:.27,coast:.18},rear:{preload:45,lock:.24,coast:.16}},
+      torqueCurve:[[900,109],[1800,179],[2400,255],[3000,308.9],[4600,308],[5600,306],[6250,303.415],[6900,270],[7500,225],[7800,190]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000377,suspK:51800,suspD:3940,travel:.148
+    },
+    e87120i:{
+      id:'e87120i',name:'E87 120i · 自吸后驱掀背',tag:'E87 120i',cyl:4,drive:'rwd',
+      paintColor:0x778692,caliperColor:0x63696d,rideLift:0,
+      wheelbase:2.66,bodyLength:4.239,mass:1300,cgHeight:.507,wheelR:0.309,tw:1.4905,axleTracks:[1.484,1.497],
+      wdF:.505,rollF:.524,bal:.04,maxSteer:.626,brakeForce:19100,tire:6,tyreW:[205,205],tyreProfile:[[55,16],[55,16]],
+      maxRpm:7100,redline:6900,shiftUp:6790,shiftDn:3100,idleRpm:750,launchRpm:4080,pedalRate:10,shiftTime:.24,
+      gears:[4.323,2.456,1.659,1.230,1,.848],final:3.727,reverseRatio:3.938*3.727,
+      torqueCurve:[[750,92],[2100,164],[3250,193],[4250,210],[5100,204],[6000,190],[6700,178.208],[6900,169],[7100,151]],
+      topSpeed:224/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000279,suspK:33900,suspD:3380,travel:.15
+    },
+    r1:{
+      ...motorcycleSpec('r1'),name:'R1 仿赛 · 997 cc 十字曲轴四缸',tag:'R1 仿赛',
+      paintColor:0x1842bd,accentColor:0x91bdeb,caliperColor:0x343844,wdF:.535,cgHeight:.59,
+      gears:[2.600,2.176,1.842,1.578,1.380,1.250],final:1.634*2.562,
+      maxRpm:14500,redline:14200,shiftUp:14100,shiftDn:5700,launchRpm:8900,shiftTime:.065,
+      torqueCurve:[[1300,31],[3500,63],[6000,86],[8500,99],[10500,110],[11500,113],[12800,109],[13500,103.981],[14200,94],[14500,84]],
+      topSpeed:299/3.6,speedLimiter:true,speedLimiterFade:.25,aeroDrag:.00015
+    },
+    cf450sr:{
+      ...motorcycleSpec('cf450sr'),name:'450SR 仿赛 · 449.5 cc 并列双缸',tag:'450SR 仿赛',cyl:2,
+      paintColor:0xe5ebef,accentColor:0x00abb7,caliperColor:0x3c4147,wdF:.515,cgHeight:.56,tire:5,
+      suspK:16800,suspD:1020,travel:.12,gears:[2.929,2.056,1.619,1.333,1.154,1.037],final:2.029*41/14,
+      maxRpm:11500,redline:11000,shiftUp:10400,shiftDn:4200,launchRpm:7250,shiftTime:.14,
+      torqueCurve:[[1300,13],[3200,28],[5200,35],[6800,38],[7750,40],[9000,39.1],[9500,38.197],[10500,33.2],[11500,24]],
+      topSpeed:190/3.6,aeroDrag:.000155
+    },
+    zx820rr:{
+      ...motorcycleSpec('zx820rr'),name:'820RR 仿赛 · 818.8 cc 直列三缸',tag:'820RR 仿赛',cyl:3,
+      paintColor:0xc92d23,accentColor:0xf6efe1,caliperColor:0x393c44,wdF:.525,cgHeight:.575,
+      gears:[2.375,1.889,1.571,1.348,1.174,1.040],final:1.878*2.8,
+      maxRpm:13800,redline:13400,shiftUp:13000,shiftDn:5200,launchRpm:9150,shiftTime:.075,
+      torqueCurve:[[1300,21],[3500,40],[5500,55],[7500,70],[9500,80],[11000,79.4],[12000,78.782],[13000,70],[13800,57]],
+      topSpeed:280/3.6,aeroDrag:.000129
     },
     mt03:{
       // MT-03 ABS

@@ -3,22 +3,28 @@ import {clamp,lerp,smooth} from '../math.mjs';
 // Stock specifications for each model. SI units, mass includes a 75 kg rider when
 // moving. See reference/车辆设计规范.md for source dimensions and estimates.
 export const motorcycles={
+  r1:{length:2.055,width:.690,height:1.165,base:1.405,seat:.855,clearance:.13,kerb:201,
+    front:[120,70,17],rear:[190,55,17],lean:56,rim:0x234bba,rate:12,sport:true,barY:.929},
+  cf450sr:{length:1.990,width:.715,height:1.165,base:1.365,seat:.795,clearance:.14,kerb:170,
+    front:[110,70,17],rear:[150,60,17],lean:51,rim:0x30363d,rate:11.7,sport:true,barY:.91,singleFrontDisc:true},
+  zx820rr:{length:2.05,width:.745,height:1.16,base:1.42,seat:.825,clearance:.135,kerb:193,
+    front:[120,70,17],rear:[190,55,17],lean:55,rim:0x30343a,rate:12,sport:true,barY:.918},
   mt03:{length:2.09,width:.755,height:1.075,base:1.38,seat:.78,clearance:.16,kerb:166,
-    front:[110,70,17],rear:[140,70,17],lean:46,rim:0x2652b4,rate:10.5},
+    front:[110,70,17],rear:[140,70,17],lean:46,rim:0x2652b4,rate:10.5,singleFrontDisc:true},
   monkey125:{length:1.71,width:.755,height:1.03,base:1.145,seat:.776,clearance:.175,kerb:104,
-    front:[120,80,12],rear:[130,80,12],lean:39,rim:0xb8b6ad,rate:9.5},
+    front:[120,80,12],rear:[130,80,12],lean:39,rim:0xb8b6ad,rate:9.5,singleFrontDisc:true},
   mc22:{length:1.975,width:.675,height:1.08,base:1.345,seat:.735,clearance:.13,kerb:157,
-    front:[110,70,17],rear:[140,60,17],lean:50,rim:0xeeeae0,rate:12},
+    front:[110,70,17],rear:[140,60,17],lean:50,rim:0xeeeae0,rate:12,sport:true,barY:.852},
   sv650:{length:2.14,width:.76,height:1.09,base:1.445,seat:.785,clearance:.135,kerb:198,
     front:[120,70,17],rear:[160,60,17],lean:48,rim:0x967048},
   gsxr750:{length:2.03,width:.71,height:1.135,base:1.39,seat:.81,clearance:.13,kerb:190,
-    front:[120,70,17],rear:[180,55,17],lean:55,rim:0x315bb0},
+    front:[120,70,17],rear:[180,55,17],lean:55,rim:0x315bb0,sport:true,barY:.90},
   vstrom650:{length:2.275,width:.91,height:1.405,base:1.56,seat:.835,clearance:.17,kerb:216,
     front:[110,80,19],rear:[150,70,17],lean:43,rim:0xb78e49}
 };
 
 export function motorcycleSpec(id){
-  const bike=motorcycles[id],tyres=[bike.front,bike.rear],sport=id==='gsxr750'||id==='mc22',adv=id==='vstrom650';
+  const bike=motorcycles[id],tyres=[bike.front,bike.rear],sport=bike.sport,adv=id==='vstrom650';
   const mass=bike.kerb+75;
   return {id,bike,drive:'rwd',cyl:sport?4:2,bodyLength:bike.length,wheelbase:bike.base,
     axleTracks:[0,0],tw:bike.width-.30,tyreW:tyres.map(t=>t[0]),tyreProfile:tyres.map(t=>t.slice(1)),
