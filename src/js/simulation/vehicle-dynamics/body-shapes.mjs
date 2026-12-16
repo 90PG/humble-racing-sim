@@ -79,38 +79,46 @@ const CAR_SHAPES={
   // E60 LCI, E46 facelift, E82 and E87 LCI. The coupés have a lower,
   // inset greenhouse. The short hatch keeps its roof over the rear axle.
   e60535d:{
-    rimColor:0xb9c1c8,sill:.164,bumperInset:.076,frontInset:.09,sideTaper:.048,archLiners:true,
+    rimColor:0xb9c1c8,sill:.164,frontSill:.164,bumperInset:.076,frontInset:0,sideTaper:.048,archLiners:true,
     body:[[-2.547,.817,.988],[-1.965,.923,1.021],[1.923,.923,.872],[2.294,.774,.724]],
+    noseEdge:[[0,2.294],[.362,2.294],[.706,2.22],[.862,2.025]],
     cabin:[[.911,.774,-1.839,.847,.753,1.014],[1.468,.626,-1.033,.079,.639,1.435]],
     roofline:[[.847,.911],[.079,1.427],[-.46,1.468],[-1.033,1.435],[-1.839,1.014]],
-    glassRoof:[0,3],rearPillar:-1.52
+    glassRoof:[0,3],
+    sideGlass:[[.748,.937],[.044,1.378],[-.456,1.416],[-.965,1.381],[-1.399,1.153],[-1.316,1.031]]
   },
   e46330ci:{
-    rimColor:0xc0c3c9,sill:.144,bumperInset:.053,frontInset:.065,sideTaper:.055,archLiners:true,
+    rimColor:0xc0c3c9,sill:.144,frontSill:.144,bumperInset:.053,frontInset:0,sideTaper:.055,archLiners:true,
     body:[[-2.367,.81,.894],[-1.865,.8785,.941],[1.809,.8785,.79],[2.121,.774,.674]],
+    noseEdge:[[0,2.121],[.326,2.121],[.683,2.072],[.84,1.926]],
     cabin:[[.834,.745,-1.646,.682,.737,.93],[1.369,.59,-.945,.003,.611,1.344]],
     roofline:[[.682,.834],[.003,1.337],[-.51,1.369],[-.945,1.344],[-1.646,.93]],
-    glassRoof:[0,3],rearPillar:-1.344
+    glassRoof:[0,3],
+    sideGlass:[[.591,.862],[-.027,1.289],[-.516,1.32],[-.919,1.291],[-1.247,1.018],[-1.154,.943]]
   },
   e82135i:{
-    rimColor:0xb6bcc4,sill:.14,bumperInset:.092,frontInset:.078,archLiners:true,sideTaper:.056,
+    rimColor:0xb6bcc4,sill:.14,frontSill:.14,bumperInset:.092,archLiners:true,frontInset:0,sideTaper:.056,
     body:[[-2.259,.786,.965],[-1.789,.874,1.002],[1.785,.874,.823],[2.101,.732,.692]],
+    noseEdge:[[0,2.101],[.328,2.101],[.655,2.04],[.836,1.893]],
     cabin:[[.878,.738,-1.581,.651,.708,.99],[1.408,.603,-.927,-.011,.608,1.386]],
     roofline:[[.651,.878],[-.011,1.381],[-.48,1.408],[-.927,1.386],[-1.581,.99]],
-    glassRoof:[0,3],rearPillar:-1.267
+    glassRoof:[0,3],
+    sideGlass:[[.548,.911],[-.057,1.331],[-.48,1.357],[-.886,1.335],[-1.151,1.075],[-1.071,1.006]]
   },
   e87120i:{
-    rimColor:0xb5bac1,sill:.158,bumperInset:.103,frontInset:.079,archLiners:true,sideTaper:.067,
+    rimColor:0xb5bac1,sill:.158,frontSill:.158,bumperInset:.103,archLiners:true,frontInset:0,sideTaper:.067,
     body:[[-2.144,.755,.95],[-1.846,.874,.992],[1.78,.874,.826],[2.095,.729,.694]],
+    noseEdge:[[0,2.095],[.351,2.095],[.663,2.043],[.836,1.913]],
     cabin:[[.874,.741,-2.006,.686,.722,.967],[1.421,.615,-1.57,.067,.625,1.388]],
     roofline:[[.686,.874],[.067,1.361],[-.61,1.421],[-1.57,1.388],[-2.006,.967]],
-    glassRoof:[0,3],rearPillar:-1.734
+    glassRoof:[0,3],
+    sideGlass:[[.573,.904],[.025,1.313],[-.583,1.37],[-1.451,1.333],[-1.62,1.102],[-1.521,.99]]
   },
   // CL7 Euro-R, DC5 Type R and EG6 SiR.
   cl7:{
     rimColor:0xb5b8ba,sill:.15,frontSill:.15,bumperInset:.065,frontInset:0,sideTaper:.057,archLiners:true,
     body:[[-2.396,.754,.988],[-1.897,.88,1.011],[1.789,.88,.786],[2.274,.745,.691]],
-    noseEdge:[[0,2.274],[.373,2.274],[.714,2.17],[.834,2.013],[.864,1.89]],
+    noseEdge:[[0,2.274],[.373,2.274],[.714,2.17],[.845,1.977]],
     cabin:[[.831,.78,-1.889,1.013,.764,1.009],[1.45,.597,-1.057,.12,.611,1.379]],
     roofline:[[1.013,.831],[.125,1.353],[-.142,1.429],[-.61,1.45],[-1.057,1.395],[-1.307,1.296],[-1.889,1.009]],
     glassRoof:[0,1,5],
@@ -118,21 +126,23 @@ const CAR_SHAPES={
       [-1.539,1.058],[-1.521,1.001]]
   },
   dc5:{
-    rimColor:0xe8e5d8,sill:.128,bumperInset:.119,frontInset:.072,sideTaper:.035,archLiners:true,
+    rimColor:0xe8e5d8,sill:.128,frontSill:.128,bumperInset:.119,frontInset:0,sideTaper:.035,archLiners:true,
     body:[[-2.17,.756,.902],[-1.734,.865,.996],[1.734,.865,.815],[2.22,.746,.635]],
+    noseEdge:[[0,2.22],[.345,2.22],[.668,2.132],[.819,1.957]],
     cabin:[[.853,.733,-1.927,.961,.701,.952],[1.39,.566,-.733,.069,.579,1.347]],
     roofline:[[.961,.853],[.069,1.348],[-.315,1.39],[-.733,1.347],[-1.927,.952]],
-    glassRoof:[0,3],rearPillar:-1.38,wing:[-1.993,1.223,.282]
+    glassRoof:[0,3],
+    sideGlass:[[.84,.885],[.04,1.297],[-.315,1.339],[-.696,1.298],[-1.349,.996],[-1.242,.955]],
+    wing:[-1.993,1.223,.282]
   },
   eg6:{
     rimColor:0xbcbeb8,sill:.157,frontSill:.16,bumperInset:.067,frontInset:0,sideTaper:.061,archLiners:true,
     body:[[-1.94,.714,.915],[-1.692,.85,.948],[1.71,.85,.731],[2.13,.696,.634]],
-    noseEdge:[[0,2.13],[.36,2.13],[.675,2.075],[.777,1.997],[.829,1.873]],
+    noseEdge:[[0,2.13],[.36,2.13],[.675,2.075],[.808,1.942]],
     cabin:[[.779,.749,-1.838,.938,.722,.918],[1.35,.579,-1.402,.11,.59,1.297]],
-    roofline:[[.938,.779],[.124,1.235],[-.136,1.321],[-.602,1.35],[-1.166,1.333],[-1.467,1.299],[-1.838,.918]],
-    glassRoof:[0,1,5],
-    sideGlass:[[.79,.809],[.055,1.213],[-.161,1.278],[-.628,1.305],[-1.165,1.285],[-1.397,1.25],
-      [-1.552,1.004],[-1.489,.949]]
+    roofline:[[.938,.779],[.124,1.235],[-.136,1.321],[-.602,1.35],[-1.467,1.299],[-1.838,.918]],
+    glassRoof:[0,1,4],
+    sideGlass:[[.79,.809],[.055,1.213],[-.161,1.278],[-.628,1.305],[-1.397,1.25],[-1.552,1.004],[-1.489,.949]]
   },
   r53:{
     rimColor:0xc9cbd0,roofColor:0xf2ede3,sill:.142,bumperInset:.053,frontInset:.06,archLiners:true,sideTaper:.043,roundedArches:true,
@@ -233,14 +243,16 @@ const CAR_SHAPES={
     glassRoof:[0],
     roofColor:0x2d3136
   },
-  // 原型参考：Subaru Impreza WRX STI 拉力版
+  // 原型参考：Subaru WRX STI（VA）
   wrxsti:{
     rimColor:0xd9ae56,
-    sill:.21,frontSill:.30,frontInset:.13,headIntensity:.48,sideTaper:0,archLiners:true,
+    sill:.21,frontSill:.30,headIntensity:.48,frontInset:0,sideTaper:0,archLiners:true,
     body:[[-2.360,.807,.895],[-1.83,.8975,.98],[1.83,.8975,.86],[2.235,.775,.761]],
+    noseEdge:[[0,2.235],[.405,2.235],[.68,2.178],[.855,1.972]],
     cabin:[[.91,.723,-1.59,.86,.719,1.00],[1.445,.586,-.91,.191,.582,1.46]],
     roofline:[[.86,.89],[.19,1.445],[-.91,1.46],[-1.59,.965]],
     glassRoof:[0,2],
+    sideGlass:[[.747,.94],[.144,1.356],[-.181,1.40],[-.848,1.389],[-1.22,1.102],[-1.152,1.019]],
     wing:[-1.98,1.393,.47]
   },
   // 原型参考：Honda Civic Type R EK9
