@@ -464,7 +464,8 @@ test('Toyota profiles follow the wheelbase-calibrated side elevations',()=>{
   for(const [id,points] of [
     ['hiace200',[[2.31,.98],[2.16,1.32],[1.73,1.68],[1.10,1.96],[-2.33,1.26]]],
     ['van20',[[2.48,1.02],[2.09,1.22],[1.32,1.62],[-2.42,1.98]]],
-    ['pickup15',[[2.51,.93],[1.8,1.23],[.69,1.59],[-.42,1.815],[-2.73,.72]]]
+    // 2015 GUN126R (Outlines 28405). The bumper projects ahead of the grille.
+    ['pickup15',[[2.51,.8],[2.4,.93],[2.28,1.09],[1.8,1.19],[.69,1.59],[-.42,1.815],[-2.73,.72]]]
   ]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
@@ -480,6 +481,36 @@ test('Toyota profiles follow the wheelbase-calibrated side elevations',()=>{
       .intersectObjects(shell.children,true)[0]?.object;
     assert.equal(at(.65,1.44)===glass,true,id+' driver window');
     assert.equal(at(-1.6,1.56)===glass,id==='hiace200',id+' rear side glass');
+  }
+});
+
+test('2015 Hilux SR5 lamps meet the tapered grille and sweep back above the arch',()=>{
+  const {shell}=models.pickup15;
+  shell.updateMatrixWorld(true);
+  const head=shell.userData.headlamps.head;
+  const ray=new T.Raycaster();
+  const lit=(x,y,z)=>{
+    ray.ray.origin.set(x,y,z);
+    return ray.intersectObjects(shell.children,true)[0]?.object.material===head;
+  };
+  for(const side of [-1,1]){
+    ray.ray.direction.set(0,0,-1);
+    // The grille is wider at the bottom. Both lamps have a low, nearly level sill.
+    assert.equal(lit(side*.505,.88,3),false);
+    assert.equal(lit(side*.505,.98,3),true);
+    for(const x of [.56,.72,.81]){
+      assert.equal(lit(side*x,.83,3),false);
+      assert.equal(lit(side*x,.88,3),true);
+    }
+    ray.ray.direction.set(-side,0,0);
+    // At each height sample the space just outside the two ends as well.
+    for(const [y,rear,front] of [[.91,2.03,2.30],[1,1.88,2.29]]){
+      assert.equal(lit(side*2,y,rear-.04),false);
+      for(let z=rear+.04;z<front-.02;z+=.01){
+        assert.ok(lit(side*2,y,z),'gap in Hilux lamp at '+[side,y,z]);
+      }
+      assert.equal(lit(side*2,y,front+.04),false);
+    }
   }
 });
 
