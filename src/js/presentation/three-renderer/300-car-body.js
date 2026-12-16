@@ -65,7 +65,9 @@ function buildSwiftNose(vertices,shape,sections,lower){
   // 每块前杠从下唇直接接到中网或灯底，省去灯下那排扭曲的窄面。
   const base=shape.noseEdge.slice(1).map(([x,z])=>[x,swiftChinHeight(shape,z),z]);
   const [x,,z]=base.at(-1),corner=[x,.592,carNoseZ(shape,z,.592)];
-  const lip=[bottom,inner,outer,corner],floor=[0,frontSill,lower[2]];
+  const [k,,depth]=base[2],y=lerp(inner[1],outer[1],(k-inner[0])/(outer[0]-inner[0]));
+  const knee=[k,y,carNoseZ(shape,depth,y)];
+  const lip=[bottom,inner,knee,outer,corner],floor=[0,frontSill,lower[2]];
   vertices.push(...floor,...base[0],...mirror(base[0]));
   carQuad(vertices,mirror(base[0]),base[0],bottom,mirror(bottom));
   for(let i=1;i<base.length;i++){
@@ -75,18 +77,15 @@ function buildSwiftNose(vertices,shape,sections,lower){
   tri(floor,lower,base.at(-1));
   quad(base.at(-1),lower,shoulder,corner);
   quad(bottom,inner,next,top);
+  tri(inner,knee,outer);
 
-  // 每个横截面共用沿机盖纵向曲线算出的法线，灯眉和翼子板仍保留硬边。
-  const spine=[top,...hoodSpine,cowl],offset=vertices.length,normals=[];
-  const directions=spine.map((point,i)=>{
-    const [,y0,z0]=spine[i-1]??point,[,y1,z1]=spine[i+1]??point;
-    return new T.Vector3(0,z0-z1,y1-y0).normalize().toArray();
-  });
+  // 沿主折线分成平板，最后一块接到风挡的下沿。
+  const spine=[top,...hoodSpine];
   for(let i=1;i<spine.length;i++){
-    const a=spine[i-1],b=spine[i],na=directions[i-1],nb=directions[i];
+    const a=spine[i-1],b=spine[i];
     carQuad(vertices,mirror(a),a,b,mirror(b));
-    carQuad(normals,na,na,nb,nb);
   }
+  buildCowlPanel(vertices,shape,cowl,ridge);
 
   tri(top,next,low);
   tri(low,next,bend);
@@ -99,7 +98,6 @@ function buildSwiftNose(vertices,shape,sections,lower){
   tri(outerMid,shoulder,outerBend);
   tri(outerBend,shoulder,tip);
   tri(tip,shoulder,hood);
-  return {offset,normals};
 }
 
 function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
@@ -113,11 +111,9 @@ function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
   }):top;
   const rear=top.map(([x],i)=>[i===count-1?outer:x,yRear,zRear]);
   // 保险杠和翼子板向内收同一个坡度，转角两侧的面各自共面。
-  const base=shoulderLine.map(([x,y,z])=>{
-    const foot=z-(shape.valanceInset??0);
-    return [x===0?0:carBodySideWidth(x,y,shape.frontSill,shape.sideTaper),shape.frontSill,
-      shape.lampEdges?Math.max(zRear+.005,foot):foot];
-  });
+  const base=shoulderLine.map(([x,y,z])=>[
+    x===0?0:carBodySideWidth(x,y,shape.frontSill,shape.sideTaper),shape.frontSill,z-(shape.valanceInset??0)
+  ]);
   const under=base.map(([x,y],i)=>i===count-1?shoulderLow:[x,y,zRear]);
   const mirror=([x,y,z])=>[-x,y,z];
   const pair=(a,b,c,d)=>{
@@ -132,39 +128,16 @@ function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
     band(shoulderLow,base[1]);
     band(base[1],shoulderLine[1]);
     band(shoulderLine[1],top[1]);
-    const lamp=shape.lampEdges;
     for(let i=2;i<count;i++){
-      if(!lamp)tri(shoulder,top[i-1],top[i]);
+      tri(shoulder,top[i-1],top[i]);
       if(i>2)tri(base[1],base[i],base[i-1]);
       pair(base[i-1],base[i],shoulderLine[i],shoulderLine[i-1]);
-      if(!lamp)pair(shoulderLine[i-1],shoulderLine[i],top[i],top[i-1]);
+      pair(shoulderLine[i-1],shoulderLine[i],top[i],top[i-1]);
     }
     const tip=top.at(-1),belt=shoulderLine.at(-1),foot=base.at(-1);
     tri(base[1],shoulderLow,foot);
-    if(lamp){
-      // 沿灯眉封机盖，沿灯底封保险杠。转角落到翼子板上，灯面和车漆直接共边。
-      const [low,high]=lamp[0],[end,outer]=lamp.at(-1);
-      tri(shoulderLine[1],low,top[1]);
-      tri(low,high,top[1]);
-      tri(top[1],high,lamp[1][1]);
-      tri(shoulder,top[1],lamp[1][1]);
-      for(let i=2;i<lamp.length;i++)tri(shoulder,lamp[i-1][1],lamp[i][1]);
-      let j=1;
-      for(let i=1;i<lamp.length;i++){
-        const a=lamp[i-1][0],b=lamp[i][0];
-        while(j<count-1&&(i===lamp.length-1||shoulderLine[j+1][0]<b[0])){
-          tri(shoulderLine[j],shoulderLine[j+1],a);
-          j++;
-        }
-        tri(shoulderLine[j],b,a);
-      }
-      tri(belt,flankEdge,end);
-      tri(outer,end,flankEdge);
-      tri(outer,flankEdge,shoulder);
-    }else{
-      tri(flankEdge,shoulder,tip);
-      tri(flankEdge,tip,belt);
-    }
+    tri(flankEdge,shoulder,tip);
+    tri(flankEdge,tip,belt);
     tri(shoulderLow,flankEdge,belt);
     tri(shoulderLow,belt,foot);
     return;
@@ -194,22 +167,23 @@ function carProfileAtHeight(rows,y){
 }
 
 // 车身、轮拱内衬和绕过转角的尾灯沿同一个横截面收口。
+function carFlankHalfWidth(shape,y,z){
+  const {flankProfile:profile,body}=shape;
+  const [,,top,,drop]=body[1];
+  if(z>=0||y<=top-drop)return carProfileAtHeight(profile,y);
+  // 尾门侧边和尾灯从腰线起沿同一平面收至后窗下角。
+  return lerp(carProfileAtHeight(profile,top),carProfileAtHeight(profile,top-drop),(top-y)/drop);
+}
+
 function shapeCarFlanks(vertices,shape){
   // Swift 的各纵向截面用轮拱最大半宽建面，再沿同一条正视轮廓收肩和收底。
   if(shape.flankProfile){
-    const [[,bend],[rear,width,top,,drop]]=shape.body;
-    const {corner,curve}=shape.rearProfile;
-    const slope=(corner-curve[1])/(width-bend);
+    const [[,bend],[rear,width]]=shape.body;
     for(let i=0;i<vertices.length;i+=3){
       const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
       const t=z<rear?clamp((Math.abs(x)-bend)/(width-bend),0,1):Number(Math.abs(x)>=width);
       if(!t)continue;
-      // 后灯下沿到侧窗的截面是直线，转到尾门后沿原来的斜率前后移动。
-      const span=z<0&&y>top-drop?lerp(carProfileAtHeight(shape.flankProfile,top),
-        carProfileAtHeight(shape.flankProfile,top-drop),(top-y)/drop):carProfileAtHeight(shape.flankProfile,y);
-      const dx=t*(span-width);
-      vertices[i]+=Math.sign(x)*dx;
-      if(z<rear)vertices[i+2]+=dx*slope;
+      vertices[i]+=Math.sign(x)*t*(carFlankHalfWidth(shape,y,z)-width);
     }
     return;
   }
@@ -229,6 +203,15 @@ function carPlanInset(plan,section,x,bend){
     sweep*Math.max(x-corner,0);
 }
 
+// Swift 后角有两道折线。进深随车肩等比收窄，保持灯罩和保险杠的横坡。
+function carTailFold(shape,x,y){
+  const [[z,start],[,width]]=shape.body;
+  const {curve:[,depth],corner,fold:[knee,d]}=shape.rearProfile;
+  const advance=x<knee?lerp(0,d-depth,(x-start)/(knee-start)):
+    lerp(d-depth,corner-depth,(x-knee)/(width-knee));
+  return advance*(carFlankHalfWidth(shape,y,z)-start)/(width-start);
+}
+
 // 牌照区、灯面和两侧转角共用车壳的折线。
 function carTailPoint(shape,x,y,offset=0,profileY=y){
   const [[z,w,h],[,rearWidth,shoulder,insetWidth=0,drop=0]]=shape.body;
@@ -246,7 +229,7 @@ function carTailPoint(shape,x,y,offset=0,profileY=y){
   const [flat,bend]=curve??[w,0];
   const width=Math.abs(x),t=clamp((width-w)/(outer-w),0,1);
   const k=width>=w?1:width<=flat?0:(width-flat)/(w-flat);
-  const inset=k*bend+t*(corner-bend);
+  const inset=k*bend+(shape.rearProfile.fold&&width>w?carTailFold(shape,width,y):t*(corner-bend));
   const depth=carProfileAtHeight(rows,profileY);
   // 这类侧板已按实际 X 定位，灯面和车壳都在同一转角平面上取点。
   if(followShoulder)return [x*(1+offset),y,z+depth+inset-offset];
@@ -270,8 +253,7 @@ function carLampPanel(vertices,loop,front){
 }
 
 // 前后灯在折角处分成两块。灯沿与开口共边，灯角两侧的漆面各落在自己的平板上。
-function carLampSurround(vertices,lamps,bend,inner,outer,front){
-  const i=lamps.findIndex(([low])=>low[0]===bend);
+function carLampSurround(vertices,lamps,i,inner,outer,front){
   const inside=lamps.slice(0,i+1),outside=lamps.slice(i);
   carLampPanel(vertices,[...inner,...inside.map(p=>p[1]).reverse(),...inside.map(p=>p[0])],front);
   carLampPanel(vertices,[...outer,...outside.map(p=>p[0]),...outside.map(p=>p[1]).reverse()],front);
@@ -279,20 +261,24 @@ function carLampSurround(vertices,lamps,bend,inner,outer,front){
 
 // 灯面、车壳、进气口与牌照取自同一组折板。沿宽度分中央、灯座和外角，
 // 纵深从前后杠最外点向车内量。灯角在第一排大面内绕向车侧。
-function roadsterPoint(shape,front,x,y,offset=0){
-  const {z,bend,curve:[flat,step],corner,rows}=front?shape.noseProfile:shape.rearProfile;
+function carEndPoint(shape,front,x,y,offset=0){
+  const {z,bend,curve:[flat,step],corner,rows,lean=0}=front?shape.noseProfile:shape.rearProfile;
   const width=shape.body.at(front?-2:1)[1]-(shape.flareWidth??0);
   const u=Math.abs(x);
-  const turn=u<bend?step*Math.max(0,u-flat)/(bend-flat):step+(corner-step)*(u-bend)/(width-bend);
+  const inner=step/(bend-flat),outer=(corner-step)/(width-bend);
+  // 改款双门灯座的折线向内倾，E82 则向外倾。两侧的横坡各自保持恒定。
+  const crease=bend-lean*Math.max(0,y-rows[1][0]);
+  const turn=inner*Math.max(0,u-flat)+(outer-inner)*Math.max(0,u-crease);
   // 机盖两角高于中间截面，延长灯座平面到交点。
   const [[top,d],[h,next]]=rows;
   const depth=y>top?d+(y-top)*(d-next)/(top-h):carProfileAtHeight(rows,y);
   return [x,y,z+(front?-1:1)*(depth+turn-offset)];
 }
 
-function roadsterLamps(shape,front){
-  const {outline}=front?shape.noseProfile:shape.rearProfile;
-  return outline.map(([x,low,high])=>[low,high].map(y=>roadsterPoint(shape,front,x,y)));
+function carEndLamps(shape,front){
+  const {outline,lean=0,bend,rows}=front?shape.noseProfile:shape.rearProfile;
+  const point=(x,y)=>carEndPoint(shape,front,x===bend?x-lean*(y-rows[1][0]):x,y);
+  return outline.map(([x,low,high,topX=x])=>[point(x,low),point(topX,high)]);
 }
 
 function roadsterHoodEdge(shape,[x,y,z]){
@@ -324,21 +310,44 @@ function buildRoadsterHood(vertices,shape,sections){
   pair(arch,end,tip);
 }
 
-function buildRoadsterEnd(vertices,shape,shoulder,lower,belt,front){
-  const {rows,curve:[flat,step],corner,bend,lipWidth}=front?shape.noseProfile:shape.rearProfile;
+// 俯视图上保险杠转角独立于灯角。进气口与漆面共用这条折线和向内收的下沿。
+function carBumperPoint(shape,x,y,offset=0){
+  const {z,bumper,inset,rows}=shape.noseProfile;
+  const height=rows[1][0],u=Math.abs(x);
+  let depth=0;
+  for(let i=1;i<bumper.length;i++){
+    const [x0,d0]=bumper[i-1],[x1,d1]=bumper[i];
+    depth=lerp(d0,d1,Math.max(0,(u-x0)/(x1-x0)));
+    if(u<=x1)break;
+  }
+  return [x,y,z-depth-inset*(height-y)/(height-shape.frontSill)+offset];
+}
+
+function buildCarEnd(vertices,shape,shoulder,lower,belt,front,wing){
+  const {rows,curve:[flat,step],corner,bend,lipWidth,outline,lean=0,bumper}=front?shape.noseProfile:shape.rearProfile;
   const mirror=([x,y,z])=>[-x,y,z];
   const pair=(a,b,c)=>{
     if(front)[a,c]=[c,a];
     vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
   };
   const cap=(a,b)=>front?carQuad(vertices,mirror(b),b,a,mirror(a)):carQuad(vertices,mirror(a),a,b,mirror(b));
-  const point=(x,y)=>roadsterPoint(shape,front,x,y);
+  const point=(x,y)=>carEndPoint(shape,front,x,y);
   const centre=rows.map(([y])=>point(flat,y));
-  const middle=rows.map(([y])=>point(bend,y));
-  const flank=rows.map(([y])=>point(belt[0]+(y-belt[1])*shape.sideTaper,y));
+  const middle=rows.map(([y])=>point(bend-lean*(y-rows[1][0]),y));
+  // 灯角伸到轮拱上方时，沿翼子板侧面一直铺到灯座。
+  const [x0,y0,z0]=wing??belt;
+  const [axle,,height,,drop]=shape.body.at(front?-3:2);
+  const beltPitch=wing?(y0-belt[1])/(z0-belt[2]):(belt[1]-height+drop)/(belt[2]-axle);
+  const taperZ=wing?(x0-belt[0])/(z0-belt[2])-shape.sideTaper*beltPitch:0;
+  const sweep=(front?-1:1)*(corner-step)/(x0-bend);
+  const flank=rows.map(([y])=>{
+    const x=carBodySideWidth(x0,y0,y,shape.sideTaper);
+    const p=point(x,y);
+    if(!wing)return p;
+    return point(x+taperZ*(p[2]-z0)/(1-sweep*taperZ),y);
+  });
   // 后杠顶面到外角时收成一条边。令后杠正面延长到灯座底角，
   // 下面两排沿同一横向坡度折回侧板，避免在轮拱后方留出台阶。
-  const sweep=(front?-1:1)*(corner-step)/(belt[0]-bend);
   let lowerSweep=sweep;
   if(!front){
     const [,seat,lip,base]=centre;
@@ -350,26 +359,27 @@ function buildRoadsterEnd(vertices,shape,shoulder,lower,belt,front){
   }
   // 沿纵向延长腰线、肩面和底板到车端折板。dx、dy 是每米纵深的横向和高度变化。
   function meet([x,y,z],dx,dy,i,j,turn){
-    const [,h,d]=middle[i];
-    const slope=(middle[j][2]-d)/(middle[j][1]-h);
-    const dz=(d-z+turn*(x-bend)+slope*(y-h))/(1-turn*dx-slope*dy);
+    const [u,h,d]=middle[i],[v,k,e]=middle[j];
+    const slope=(e-d-turn*(v-u))/(k-h);
+    const dz=(d-z+turn*(x-u)+slope*(y-h))/(1-turn*dx-slope*dy);
     return [x+dx*dz,y+dy*dz,z+dz];
   }
-  const [axle,,height,,drop]=shape.body.at(front?-3:2);
-  const beltPitch=(belt[1]-height+drop)/(belt[2]-axle);
-  const waist=meet(belt,shape.sideTaper*beltPitch,beltPitch,0,1,sweep);
+  const waist=meet(belt,taperZ+shape.sideTaper*beltPitch,beltPitch,0,1,sweep);
   const shoulderSlope=(shoulder[0]-belt[0])/(shoulder[1]-belt[1]);
   // NB 的机盖中央较低。横坡从中央折线开始，随纵坡一直延伸到灯眉。
   const cross=front?(shape.hoodRise??0):0;
   const end=rows.length-1;
-  for(const [i,j,edge,turn] of [[0,1,shoulder,sweep],[end,end-1,lower,lowerSweep]]){
+  const limits=[[0,1,shoulder,sweep]];
+  if(!bumper)limits.push([end,end-1,lower,lowerSweep]);
+  for(const [i,j,edge,turn] of limits){
     const rise=i===0?cross:0;
     const [,y,z]=centre[i];
     const pitch=(edge[1]-y-rise*(edge[0]-flat))/(edge[2]-z);
     const taper=i===0?shoulderSlope:shape.sideTaper;
-    const dx=((shape.sideTaper-taper)*beltPitch+taper*pitch)/(1-rise*taper);
+    const dx=(taperZ+(shape.sideTaper-taper)*beltPitch+taper*pitch)/(1-rise*taper);
     flank[i]=meet(edge,dx,pitch+rise*dx,i,j,turn);
-    middle[i]=meet([bend,y+rise*(bend-flat),z],0,pitch,i,j,turn);
+    const tilt=i===0?lean:0;
+    middle[i]=meet([bend-tilt*(y-rows[1][0]),y+rise*(bend-flat),z],-tilt*pitch,pitch,i,j,turn);
   }
   if(lipWidth)flank[end]=point(lipWidth,rows[end][0]);
   const inner=cross?roadsterHoodEdge(shape,shoulder):shoulder;
@@ -380,9 +390,36 @@ function buildRoadsterEnd(vertices,shape,shoulder,lower,belt,front){
   pair(shoulder,belt,waist);
   pair(shoulder,waist,flank[0]);
   cap(centre[0],centre[1]);
-  carLampSurround(vertices,roadsterLamps(shape,front),bend,
+  carLampSurround(vertices,carEndLamps(shape,front),outline.findIndex(([x])=>x===bend),
     [middle[1],centre[1],centre[0],middle[0]],
     [middle[0],flank[0],waist,flank[1],middle[1]],front);
+  if(bumper){
+    // 灯下平台保持水平。前杠最外一片与翼子板相交，交线连续到前唇。
+    const [w,d]=bumper.at(-2),[x,depth]=bumper.at(-1);
+    const rake=(depth-d)/(x-w);
+    const row=y=>{
+      const points=bumper.map(([u])=>carBumperPoint(shape,u,y));
+      const tip=points.at(-1);
+      const dx=(carBodySideWidth(x0,y0,y,shape.sideTaper)+taperZ*(tip[2]-z0)-x)/(1+taperZ*rake);
+      tip[0]+=dx;
+      tip[2]-=dx*rake;
+      return points;
+    };
+    const rim=row(rows[1][0]),base=row(lower[1]);
+    const ledge=[centre[1],middle[1],flank[1],...rim.slice().reverse()];
+    cap(centre[1],rim[0]);
+    for(const [a,b,c] of T.ShapeUtils.triangulateShape(ledge.map(([x,,z])=>new T.Vector2(x,z)),[])){
+      pair(ledge[a],ledge[b],ledge[c]);
+    }
+    cap(rim[0],base[0]);
+    cap(base[0],lower);
+    for(let i=1;i<rim.length;i++){
+      pair(rim[i-1],rim[i],base[i]);
+      pair(rim[i-1],base[i],base[i-1]);
+      pair(base[i-1],base[i],lower);
+    }
+    return [belt,waist,flank[1],rim.at(-1),base.at(-1),lower];
+  }
   for(let i=1;i<end;i++){
     cap(centre[i],centre[i+1]);
     for(const [a,b] of [[centre,middle],[middle,flank]]){
@@ -404,8 +441,9 @@ function buildRoadsterEnd(vertices,shape,shoulder,lower,belt,front){
 }
 
 function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
-  const {curve,rows,deck,followShoulder,corner,recess,plan}=shape.rearProfile;
+  const {curve,rows,deck,followShoulder,corner,recess,plan,fold,recessRow=2}=shape.rearProfile;
   const widths=[shape.body[0][1],shape.rearProfile.returnWidth??shoulder[0]];
+  if(fold)widths.splice(1,0,fold[0]);
   if(curve)widths.unshift(curve[0]);
   const mirror=([x,y,z])=>[-x,y,z];
   const cap=(a,b)=>carQuad(vertices,mirror(a),a,b,mirror(b));
@@ -534,7 +572,7 @@ function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
   }
   for(let i=1;i<rings.length;i++){
     const prev=rings[i-1],next=rings[i];
-    if(recess&&i===2){
+    if(recess&&i===recessRow){
       // 灯间的牌照窝向内冲压，四周的折边和灯面共用后围横截面。
       const [a]=prev,[b]=next;
       const seat=(x,y)=>[x,y,shape.body[0][0]+carProfileAtHeight(rows,y)+recess];
@@ -566,9 +604,13 @@ function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
     pair(upper,rearBelt,lowerEdge);
     pair(lowerEdge,rearBelt,flankEdge);
     pair(lowerEdge,flankEdge,bumper);
+    // Swift 的后杠转角直接连到轮拱后脚，避免两者之间出现一条内凹的竖折线。
+    if(fold)return flank.slice(split).reverse();
     close([flankEdge,...flank.slice(split),lower]);
   }else if(split>0){
     close([shoulder,...flank.slice(0,split+1),flankEdge]);
+    // Swift 的后杠转角直接连到轮拱后脚，避免两者之间出现一条内凹的竖折线。
+    if(fold)return flank.slice(split).reverse();
     close([flankEdge,...flank.slice(split),lower]);
   }else close([shoulder,...flank,lower]);
 }
@@ -764,22 +806,48 @@ function shapeRoadsterArch(outer,[width,peak,axle],door,taper,front){
   corner[0]=edge(corner[1])-slope*(line(corner[1])-corner[2]);
 }
 
+// 前挡下沿从 A 柱脚向中央前伸。三点都在同一机盖平面上，玻璃和车漆共边。
+function carCowl(shape){
+  const [y,width,,z]=shape.cabin[0];
+  const half=width-(shape.roofBevel?.[0]??0);
+  const [end,,height]=shape.body.at(-3);
+  const pitch=shape.hoodSpine?(shape.hoodSpine.at(-1)[1]-y)/(shape.hoodSpine.at(-1)[2]-z):(height-y)/(end-z);
+  const at=(k,d)=>[half*k,y+d*pitch,z+d];
+  const [bow]=shape.screenPlan;
+  return [at(0,bow),at(.62,bow*.73),at(1,0)];
+}
+
+function buildCowlPanel(vertices,shape,rear,front){
+  const [center,mid,corner]=carCowl(shape);
+  const mirror=([x,y,z])=>[-x,y,z];
+  const pair=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
+  if(!shape.wrapGlass)pair(rear,corner,front);
+  pair(corner,mid,front);
+  pair(mid,center,front);
+  vertices.push(...center,...mirror(front),...front);
+}
+
 function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;
   const vertices=frame?.panels??[];
-  const sections=body.map(([z,width,y,inset=0])=>{
+  const sections=body.map(([z,width,y,inset=0],i)=>{
+    // 短尾两厢车的肩线在后窗下角收尾，轮拱下方仍接到后杠。
+    if(i===1)z=shape.rearProfile?.shoulderZ??z;
     const top=width-inset-(shape.flareWidth??0);
     return [[top,y,z],[-top,y,z]];
   });
 
   // 车身上沿用大平面构成，轮拱只切在侧板上。
-  // Swift 和 NB 从风挡下缘单独建机盖，其余带车鼻轮廓的车型只单独处理最后一段。
-  const noseSections=shape.headlightRows||shape.hoodRise?3:shape.noseEdge||shape.noseProfile?1:0;
+  // Swift 和 NB 机盖独立建面。带前杠俯视折线的车型从轮拱顶开始接入车鼻。
+  const insetNose=shape.noseProfile?.bumper;
+  const noseSections=shape.headlightRows||shape.hoodRise?3:insetNose?2:shape.noseEdge||shape.noseProfile?1:0;
   if(shape.hoodRise)buildRoadsterHood(vertices,shape,sections);
   for(let i=1;i<sections.length-noseSections;i++){
     const [rightRear,leftRear]=sections[i-1], [rightFront,leftFront]=sections[i];
     if(shape.rearProfile&&i===1)continue;
-    if(shape.cockpit&&rightRear[2]===shape.cockpit[0]){
+    if(insetNose&&i===sections.length-3){
+      buildCowlPanel(vertices,shape,rightRear,rightFront);
+    }else if(shape.cockpit&&rightRear[2]===shape.cockpit[0]){
       // 敞篷座舱恰好跨过两道截面。内沿和座舱围板共边，保留向后抬升的门肩。
       const [back,cowl,w]=shape.cockpit;
       carQuad(vertices,rightRear,[w,rightRear[1],back],[w,rightFront[1],cowl],rightFront);
@@ -806,17 +874,19 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   const splitFenders=shape.fenderLine||shape.rearProfile?.deck;
   const rearBelt=shape.fenderLine?[carBodySideWidth(shoulders[0][0],shoulders[0][1],shape.fenderLine,sideTaper),
     shape.fenderLine,midRear[0][2]]:null;
-  if(shape.cockpit)buildRoadsterEnd(vertices,shape,midRear[0],bottom(shoulders[0]),shoulders[0],false);
-  else if(shape.rearProfile)buildCarTail(vertices,shape,midRear[0],bottom(shoulders[0]),shoulders[0],rearBelt);
+  let rearEdge;
+  if(shape.cockpit)buildCarEnd(vertices,shape,midRear[0],bottom(shoulders[0]),shoulders[0],false);
+  else if(shape.rearProfile)rearEdge=buildCarTail(vertices,shape,midRear[0],bottom(shoulders[0]),shoulders[0],rearBelt);
   else quadPair(rearLow,rear[0],midRear[0],bottom(midRear[0]));
   const shoulderLow=bottom(shoulders.at(-1),0,frontSill);
-  let bonnet;
-  if(shape.headlightRows)bonnet=buildSwiftNose(vertices,shape,sections,shoulderLow);
-  else if(shape.noseProfile)buildRoadsterEnd(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1),true);
+  let frontEdge;
+  if(shape.headlightRows)buildSwiftNose(vertices,shape,sections,shoulderLow);
+  else if(insetNose)frontEdge=buildCarEnd(vertices,shape,sections.at(-3)[0],shoulderLow,shoulders.at(-2),true,shoulders.at(-1));
+  else if(shape.noseProfile)buildCarEnd(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1),true);
   else if(shape.noseEdge)buildCarNose(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1));
   else quadPair(shoulderLow,midFront[0],front[0],frontLow);
 
-  for(let i=1;i<shoulders.length;i++){
+  for(let i=1;i<shoulders.length-(insetNose?1:0);i++){
     const rear=shoulders[i-1],front=shoulders[i];
     const rearTop=sections[i][0],frontTop=sections[i+1][0];
     if(i===1&&rearBelt){
@@ -826,7 +896,7 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
     if(rear!==rearTop)vertices.push(...rear,...rearTop,...frontTop,...mirror(frontTop),...mirror(rearTop),...mirror(rear));
     if(front!==frontTop)vertices.push(...rear,...frontTop,...front,...mirror(front),...mirror(frontTop),...mirror(rear));
   }
-  const z0=midRear[0][2],z1=midFront[0][2];
+  const z0=shoulders[0][2],z1=midFront[0][2];
   const outline=shoulders.map(([,y,z])=>[z,y]);
   outline.push([z1,frontSill]);
   const sidePoint=([z,y])=>{
@@ -968,16 +1038,22 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
     const [f,r]=arches,[back,cowl,hood,front]=shoulders;
     const aft=sidePoint([r[0][2],back[1]]),fore=sidePoint([f[7][2],cowl[1]]);
     quadPair(r[0],aft,fore,f[7]);
-    panel([back,aft,...r.slice(1),bottom(back)]);
+    const [foot,knee,rim,waist]=rearEdge;
+    panel([back,aft,...r.slice(1,7),rim,waist]);
+    panel([r[6],r[7],bottom(back),foot]);
+    panel([r[6],foot,knee]);
+    panel([r[6],knee,rim]);
     panel([fore,cowl,hood,front,shoulderLow,...f.slice(0,7)]);
   }else if(splitFenders){
     const [back,backArch,,frontArch,front]=shoulders;
     const [f,r]=arches;
-    panel([frontArch,front,shoulderLow,...f.slice(0,4)]);
+    panel([...(frontEdge??[frontArch,front,shoulderLow]),...f.slice(0,4)]);
     panel([backArch,shoulders[2],frontArch,f[3],f[4],r[3],r[4]]);
     panel([...f.slice(4),...r.slice(0,4)]);
     panel(rearBelt?[back,rearBelt,backArch,r[4]]:[back,backArch,r[4]]);
     panel([back,r[4],...r.slice(5),bottom(back)]);
+  }else if(shape.archTrim&&frontEdge){
+    panel([...shoulders.slice(0,-2),...frontEdge,...outline.slice(shoulders.length+1).map(sidePoint)]);
   }else panel(outline.map(sidePoint));
 
   if(!shape.noseEdge&&!shape.noseProfile)carQuad(vertices,mirror(frontLow),frontLow,front[0],front[1]);
@@ -1006,8 +1082,7 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   }
   shapeCarFlanks(vertices,shape);
   shapeCarFlanks(liners,shape);
-  const shell=carFacets(parent,vertices,paint);
-  if(bonnet)shell.geometry.attributes.normal.array.set(bonnet.normals,bonnet.offset);
+  carFacets(parent,vertices,paint);
   if(liners.length)carFacets(parent,liners,trim);
 }
 
@@ -1107,10 +1182,41 @@ function buildCarCabin(parent,shape,roof,glass){
     return [x-side*bevel,roofline[i][1],z];
   };
   const end=rearGlass?last-2:last;
+  const [,frontBow,rearBow,baseBow]=shape.screenPlan??[];
+  const roofEnd=rearGlass?end:last-1;
+  const peaks=[];
+  if(shape.screenPlan){
+    // 车顶端面延伸到风挡上缘的中点。折点始终在相邻车顶平面上。
+    for(const [i,j,d] of [[1,2,frontBow],[roofEnd,roofEnd-1,-rearBow]]){
+      const [z,y]=roofline[i],[z1,y1]=roofline[j];
+      peaks[i]=[0,y+d*(y1-y)/(z1-z),z+d];
+    }
+  }
+  const mirror=([x,y,z])=>[-x,y,z];
+  const pair=(vertices,a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
+  function screen(top,right,[center,mid,corner],front){
+    const start=glassVertices.length/3;
+    const row=[right,corner,mid,center];
+    if(front)row.reverse();
+    for(let i=1;i<row.length;i++)pair(glassVertices,top,row[i-1],row[i]);
+    curves.push({start,end:glassVertices.length/3,top,center,corner});
+  }
   for(let i=1;i<=end;i++){
     const panel=glassRoof.includes(i-1)?glassVertices:roofVertices;
     const left=inner(i-1,-1),right=inner(i-1,1),nextLeft=inner(i,-1),nextRight=inner(i,1);
-    if(shape.glassBow&&(i===1||i===last)){
+    if(shape.screenPlan&&i===1){
+      screen(peaks[1],nextRight,carCowl(shape),true);
+    }else if(shape.screenPlan&&i===last){
+      const base=(k,d)=>[k*nextRight[0],nextRight[1],nextRight[2]-d];
+      screen(peaks[roofEnd],right,[base(0,baseBow),base(.62,baseBow*.73),nextRight],false);
+      if(shape.rearGlassHalfWidth)pair(roofVertices,right,point(edge[last],1),nextRight);
+    }else if(peaks[i-1]){
+      pair(panel,peaks[i-1],right,nextRight);
+      panel.push(...peaks[i-1],...nextRight,...nextLeft);
+    }else if(peaks[i]){
+      pair(panel,right,nextRight,peaks[i]);
+      panel.push(...left,...right,...peaks[i]);
+    }else if(shape.glassBow&&(i===1||i===last)){
       // 正中和两侧的下沿贴在机盖或厢盖上。扇面从上沿中点展开，与侧窗相互独立。
       const front=i===1,corner=front?right:nextRight,top=front?nextRight:right;
       const [z,,y]=front?shape.body[3]:shape.body[0];
@@ -1131,21 +1237,14 @@ function buildCarCabin(parent,shape,roof,glass){
       carQuad(roofVertices,right,point(edge[i-1],1),point(edge[i],1),nextRight);
     }
   }
-  const rearStart=glassVertices.length/3;
   if(rearGlass){
-    const [center,mid,corner]=rearGlass;
-    const right=inner(end,1),top=[0,right[1],right[2]];
-    const mirror=([x,y,z])=>[-x,y,z];
-    const pair=(vertices,a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
-    pair(glassVertices,top,right,corner);
-    pair(glassVertices,top,corner,mid);
-    pair(glassVertices,top,mid,center);
+    const right=inner(end,1),corner=rearGlass[2];
+    screen(peaks[end]??[0,right[1],right[2]],right,rearGlass,false);
     const upper=point(edge[end],1),lower=point(edge[end+1],1);
     pair(roofVertices,right,upper,lower);
     pair(roofVertices,right,lower,corner);
     pair(roofVertices,corner,lower,point(edge[last],1));
   }
-  const rearEnd=glassVertices.length/3;
   let contour=edge;
   if(shape.wrapGlass){
     contour=shape.sideGlass;
@@ -1191,8 +1290,6 @@ function buildCarCabin(parent,shape,roof,glass){
   roofMesh.userData.hideInHoodView=true;
   const panes=carFacets(parent,glassVertices,glass);
   panes.userData.hideInHoodView=true;
-  if(rearGlass)curves.push({start:rearStart,end:rearEnd,top:inner(end,1),
-    center:rearGlass[0],corner:rearGlass[2]});
   // 每块弧面玻璃单独计算连续法线，避免反光沿三角扇分裂或溢到侧窗。
   const {position,normal}=panes.geometry.attributes;
   for(const {start,end,top,center,corner} of curves){
@@ -1363,7 +1460,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     const inset=isFront?frontInset:bumperInset;
     const direction=isFront?1:-1;
     const points=outline.map(([x,y])=>{
-      if(!isFront&&shape.cockpit)return roadsterPoint(shape,false,x,y,offset);
+      if(!isFront&&shape.cockpit)return carEndPoint(shape,false,x,y,offset);
       if(!isFront&&shape.rearProfile)return carTailPoint(shape,x,y,offset);
       return [x,y,(isFront?carNoseZ(shape,z,y):z)+direction*(offset-inset*(top-y)/(top-lower))];
     });
@@ -1458,7 +1555,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     const [z1,w1,h1]=front?body.at(-2):body[1];
     const inset=front?frontInset:bumperInset,lower=front?frontSill:sill;
     const side=([x,low,high])=>{
-      if(front&&shape.noseProfile)return [low,high].map(y=>roadsterPoint(shape,true,x,y,offset));
+      if(front&&shape.noseProfile)return [low,high].map(y=>shape.noseProfile.bumper&&y<shape.noseProfile.rows[1][0]?
+        carBumperPoint(shape,x,y,offset):carEndPoint(shape,true,x,y,offset));
       if(!front&&shape.rearProfile)return [low,high].map(y=>carTailPoint(shape,x,y,offset));
       let z=z0,h=h0,k=0;
       if(edge){
@@ -1485,7 +1583,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     const mirror=([x,y,z])=>[-x,y,z];
     for(let i=1;i<points.length;i++){
       const [a,b]=points[i-1],[c,d]=points[i];
-      if((shape.cockpit||shape.lampEdges&&shape.rearProfile?.deck)&&i===1&&a[0]===0&&
+      if((shape.cockpit||shape.noseProfile)&&i===1&&a[0]===0&&
         a[1]===c[1]&&b[1]===d[1]&&a[2]===c[2]&&b[2]===d[2]){
         // 贯穿中央平面的开口用一整块四边形。
         if(front)carQuad(vertices,mirror(c),c,d,mirror(d));
@@ -1536,9 +1634,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carQuad(out,mirror(q[0]),mirror(q[3]),mirror(q[2]),mirror(q[1]));
     }
   };
-  if(shape.lampEdges)lampStrip(headlights,shape.lampEdges,true);
-  if(shape.noseProfile)lampStrip(headlights,roadsterLamps(shape,true),true);
-  if(shape.cockpit)lampStrip(taillights,roadsterLamps(shape,false),false);
+  if(shape.noseProfile)lampStrip(headlights,carEndLamps(shape,true),true);
+  if(shape.cockpit)lampStrip(taillights,carEndLamps(shape,false),false);
   switch(type){
     case 's2000':
       // AP1 前期的下进气口两肩较高，尾灯内角贴着行李厢盖收窄。
@@ -1660,19 +1757,18 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'e46330ci':
     case 'e46330cd':
       if(type==='e46330ci'){
-        // 前期双门的灯眉近水平，下沿沿两个圆灯下切，转向灯外端较直。
-        bumperStrip(grille,[[.016,.578,.681],[.057,.553,.707],[.232,.559,.708],[.292,.577,.699],[.307,.659,.677]]);
-        bumperStrip(grille,[[0,.268,.311],[.294,.268,.311],[.378,.27,.41],[.466,.275,.41],[.652,.321,.382]]);
+        // 前期双门窄双肾和一体式下进气口。
+        bumperStrip(grille,[[.016,.578,.681],[.057,.553,.707],[.223,.559,.708],[.269,.577,.695],[.28,.659,.677]]);
+        bumperStrip(grille,[[0,.268,.311],[.268,.268,.311],[.378,.27,.41],[.458,.275,.41],[.638,.321,.382]]);
       }else{
-        // 改款灯角上扬，双肾更宽，下进气口分为三段。
-        bumperStrip(grille,[[.013,.588,.669],[.047,.562,.701],[.253,.568,.701],[.314,.674,.685]]);
-        bumperStrip(grille,[[0,.263,.395],[.298,.263,.395],[.394,.272,.391]]);
-        bumperStrip(grille,[[.438,.276,.387],[.535,.277,.383],[.657,.29,.317]]);
+        // 改款双肾更宽，下进气口分为三段。
+        bumperStrip(grille,[[.013,.588,.669],[.047,.562,.701],[.253,.568,.701],[.29,.674,.685]]);
+        bumperStrip(grille,[[0,.263,.395],[.273,.263,.395],[.394,.272,.391]]);
+        bumperStrip(grille,[[.438,.276,.387],[.596,.277,.383],[.659,.29,.317]]);
       }
-      // 共用厢盖和灯座，尾灯内侧保留矮台阶，外侧沿转角折回。
-      bumperStrip(taillights,[[.352,.714,.743],[.384,.699,.809],[.414,.699,.831],
-        [.517,.699,.831],[.552,.699,.901],[.675,.699,.893],[.717,.699,.854],
-        [.754,.706,.779]],false);
+      // 两款双门共用带内侧台阶的灯壳，后期 LED 排列在单色灯面上省略。
+      bumperStrip(taillights,[[.352,.72,.746],[.393,.705,.835],[.518,.705,.835],
+        [.552,.705,.9],[.675,.705,.891],[.728,.705,.817],[.753,.713,.759]],false,.002);
       rearPlate(.764,.519,.116);
       // E46 后杠下部的窄饰条，两端顺着车身转角收口。
       bumperStrip(grille,[[0,.365,.408],[bumper.flat,.365,.408],
@@ -1681,15 +1777,15 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       break;
     case 'e82135i':
       bumperStrip(grille,[[.014,.592,.704],[.047,.572,.745],[.252,.576,.746],[.326,.692,.711]]);
-      bumperStrip(grille,[[0,.259,.395],[.326,.259,.395],[.376,.272,.39]]);
+      bumperStrip(grille,[[0,.259,.395],[.28,.259,.395],[.376,.272,.39]]);
       bumperStrip(grille,[[.414,.266,.393],[.533,.267,.401],[.692,.299,.381]]);
       bumperStrip(taillights,[[.398,.703,.718],[.449,.703,.818],[.486,.703,.833],
-        [.547,.703,.841],[.577,.703,.85],[.606,.705,.893],[.66,.704,.903],
+        [.577,.703,.85],[.606,.705,.893],[.66,.704,.903],
         [.747,.719,.884],[.762,.823,.851]],false);
       rearPlate(.787,.517,.119);
       bumperStrip(grille,[[0,.241,.357],[bumper.flat,.241,.357],
         [bumper.bend,.248,.345],[.626,.258,.284]],false);
-      doorMirrors(.881,1.037,.403);
+      doorMirrors(.856,1.04,.417);
       break;
     case 'e87120i':
       noseStrip(grille,[[.016,.508,.612],[.033,.472,.644],[.075,.459,.65],
@@ -1705,17 +1801,18 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       mirrors(.892,.969,.512);
       break;
     case 'cl7':
-      // 后期 Euro-R 的盾形中网、细长灯眉和两侧独立的雾灯开口。
-      bumperStrip(grille,[[0,.532,.708],[.253,.586,.708],[.34,.696,.708]]);
-      bumperStrip(grille,[[0,.278,.421],[.302,.279,.421],[.398,.302,.419],[.443,.407,.419]]);
-      bumperStrip(grille,[[.474,.321,.365],[.518,.298,.41],[.558,.298,.419],[.695,.315,.424]]);
-      bumperStrip(taillights,[[.307,.892,.914],[.356,.806,.916],[.517,.803,.915],[.692,.8,.912],
-        [.765,.795,.877],[.799,.796,.807]],false);
+      // 后期 Euro-R 的盾形中网和两侧独立的雾灯开口。
+      bumperStrip(grille,[[0,.544,.708],[.22,.582,.708],[.339,.695,.708]]);
+      bumperStrip(grille,[[0,.278,.421],[.235,.278,.421],[.398,.302,.419],[.443,.407,.419]]);
+      bumperStrip(grille,[[.474,.321,.365],[.558,.298,.419],[.695,.315,.417]]);
+      // 尾灯下沿在同一高度收尖，侧板上的斜线从尖角继续向下。
+      bumperStrip(taillights,[[.307,.915,.919],[.352,.8,.919],[.517,.8,.919],[.692,.8,.919],
+        [.733,.8,.898],[.804,.8,.802]],false,.002);
       rearPlate(.829,.335,.132);
       // Euro-R 后裙在排气口上方有一道折边，中央下沿向车底收起。
       bumperStrip(grille,[[0,.223,.266],[bumper.flat,.223,.266],[.45,.223,.25]],false);
-      endPair(grille,circle(.562,.255,.038,8),false,.013);
-      doorMirrors(.915,1.024,.636);
+      endPair(grille,circle(.562,.255,.038,6),false,.013);
+      doorMirrors(.914,1.032,.624);
       break;
     case 'dc5':
       endPanel(grille,[[-.268,.607],[-.193,.546],[0,.512],[.193,.546],[.268,.607]],true);
@@ -1737,23 +1834,14 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       mirrors(.86,.875,.713);
       break;
     case 'r53': {
-      // 两侧灯罩沿机盖前缘倾斜，保持正视圆形和侧视后掠的共同轮廓。
-      const [[x0,z0],[x1,z1]]=shape.noseEdge.slice(2,4);
-      for(const side of [-1,1]){
-        const lens=circle(.631,.641,.106,14).map(([x,y])=>{
-          const z=lerp(z0,z1,(x-x0)/(x1-x0));
-          return [side*(carBodySideWidth(x,carHoodHeight(shape,z-shape.noseSlope[1]),y,shape.sideTaper)+.005),
-            y,carNoseZ(shape,z,y)+.007];
-        });
-        panel(headlights,side>0?lens:lens.reverse());
-      }
+      // 圆灯和机盖折面共享边界。
       bumperStrip(grille,[[0,.491,.631],[.284,.491,.625],[.373,.491,.572],[.427,.491,.504]]);
-      bumperStrip(grille,[[0,.235,.378],[.363,.235,.378],[.421,.288,.373]]);
+      bumperStrip(grille,[[0,.235,.378],[.288,.235,.378],[.421,.288,.373]]);
       // 机盖进气口向前开，后缘落回机盖。
       const scoop=[];
-      const lip=[.224,.927,1.374],foot=[.255,.858,1.386],back=[.17,.907,1.078];
-      endPanel(scoop,rect(0,.531,.746,.017),true,.011);
-      endPanel(scoop,rect(0,.58,.652,.016),true,.011);
+      const lip=[.224,.919,1.374],foot=[.255,.861,1.386],back=[.17,.907,1.045];
+      bumperStrip(scoop,[[0,.523,.54],[.373,.523,.54]],true,.01);
+      bumperStrip(scoop,[[0,.572,.588],[.326,.572,.588]],true,.01);
       const flip=([x,y,z])=>[-x,y,z];
       carQuad(scoop,flip(lip),lip,back,flip(back));
       scoop.push(...foot,...back,...lip,...flip(lip),...flip(back),...flip(foot));
@@ -1762,7 +1850,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       bumperStrip(taillights,[[.565,.61,.644],[.583,.591,.727],[.61,.59,.799],
         [.636,.59,.833],[.672,.59,.833],[.695,.591,.799],[.706,.61,.632]],false);
       endPanel(grille,rect(0,.723,.466,.133),false);
-      bumperStrip(grille,[[.132,.234,.329],[.376,.234,.329],[.547,.234,.329],[.619,.274,.324]],false);
+      bumperStrip(grille,[[.132,.234,.329],[.318,.234,.329],[.547,.234,.329],[.619,.274,.324]],false);
       // 排气管插入后杠，保留两根独立的六边形尾口。
       for(const side of [-1,1]){
         const tube=circle(side*.057,.212,.047,6);
@@ -1775,7 +1863,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         panel(grille,tip.reverse());
       }
       carBox(parent,roof,1.054,.034,.225,0,1.371,-1.296).rotation.x=.062;
-      doorMirrors(.879,.965,.434,roof);
+      doorMirrors(.879,.981,.427,roof);
       break;
     }
     case 'c6z06':
@@ -1941,14 +2029,14 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       const intake=stations=>bumperStrip(grille,stations,true,.0015);
       if(type==='zc31s'){
         intake([[0,.211,.414],[.293,.211,.414],[.326,.278,.405]]);
-        intake([[base[0],.186,.21],[.407,.184,.382],[.474,.181,.395],[.719,.17,.402],
+        intake([[base[0],.186,.21],[.407,.184,.382],[.474,.181,.395],[.657,.173,.40],[.719,.17,.402],
           [.73,.165,.395],[.736,.164,.222],[.782,.158,.233]]);
         carBox(parent,paint,.914,.042,.24,0,1.445,-1.36).rotation.x=-.054;
         // Keep the valance on the flat bumper face above the lower fold.
-        bumperStrip(grille,[[0,.212,.313],[.298,.212,.313],[.592,.221,.311],[.733,.247,.302]],false,.009);
+        bumperStrip(grille,[[0,.212,.313],[.356,.212,.313],[.625,.221,.311],[.74,.247,.302]],false,.009);
       }else{
         intake([[0,.242,.392],[.351,.244,.392],[.38,.368,.392]]);
-        intake([[.474,.253,.281],[.485,.253,.35],[.63,.258,.368],[.68,.287,.34]]);
+        intake([[.474,.253,.281],[.485,.253,.35],[.657,.258,.368],[.688,.287,.34]]);
       }
       // 雾灯贴在外侧进气口的同一块斜面上，光束定位仍取主灯。
       const fog=[],x=type==='zc31s'?.603:.622;
@@ -1957,11 +2045,11 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(parent,fog,new T.MeshStandardMaterial({color:0xffffff,metalness:.58,roughness:.29})).castShadow=false;
       // 从尾门包过后角，底边靠近后杠，上沿向前延伸到油箱盖上方。
       // 正后视图的灯底与尾门折线齐平，外角沿收窄的车肩向上转到侧面。
-      bumperStrip(taillights,[[.512,.746,.754],[.592,.746,.929],[.714,.746,.991],
-        [.81,.746,1.002],[.8475,.773,1.006]],false,.003,
-        [[-1.558,.766,1.008],[-1.516,.869,1.008],[-1.452,.912,1.006],
-          [-1.34,.922,.997],[-1.296,.923,.956]]);
-      endPanel(grille,rect(0,.453,.338,.136),false);
+      bumperStrip(taillights,[[.512,.746,.754],[.625,.746,.949],[.74,.746,.991],
+        [.81,.746,1.002],[.8475,.746,1.006]],false,.003,
+        [[-1.551,.746,1.008],[-1.51,.867,1.008],[-1.443,.921,1.006],
+          [-1.329,.932,.997],[-1.288,.932,.957]]);
+      rearPlate(.442,.338,.118);
       // 一体式梯形后视镜，内端直接接窗台。
       const housings=[];
       const rim=[[.646,.98],[.889,.995],[.889,1.083],[.7,1.103]]
