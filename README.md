@@ -37,7 +37,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 搜索 `E46` 可对比前期 330Ci 五速汽油双门和后期 330Cd 六速柴油双门。搜索 `MX5` 可找到四代六款敞篷车。NB1（1998）和 NB2（2002）、NC1（2005）和 NC3（2014）各自独立选车与改装，可按代号或“前期”“后期”筛选。ND 采用新西兰版 2.0 Roadster SP 六速手动规格。四代 MX-5 和 S2000 均为右舵。也可以直接搜底盘代号或别名，例如 `E60 535d`、`CL7 Euro-R`、`EG6 SiR`、`R53`、`Evo III`、`霸道` 和 `450R`。
 
-搜索 `Swift GL` 或 `RAV4 GX` 可以找到两款新西兰右舵车。2013 年 Swift GL 是 1.4 升前驱五速手动版，2016 年 RAV4 GX 是 2.5 升四驱六速自动版。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
+搜索 `Swift` 可对比日规两款前驱车，ZC21S 1.5 XS 配四速自动，Swift Sport ZC31S 1.6 配五速手动。搜索 `RAV4 GX` 可找到 2016 年新西兰版 2.5 升四驱六速自动车型。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
 
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 
