@@ -403,13 +403,12 @@ test('representative alloys have the right number of visible spokes, including t
   }
 });
 
-test('wrapped headlights and the split Golf tail lamps stay visible past the bumper and trim',()=>{
+test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
   for(const id of ['cl7','eg6','gti7']){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
-    // The Honda tail lamps deliberately have overlays for the indicators and reverse lights.
-    for(const sign of id==='gti7'?[1,-1]:[1]){
+    for(const sign of [1,-1]){
       const material=sign>0?shell.userData.headlamps.head:player.tail;
       const lamp=shell.children.find(m=>m.material===material);
       const p=lamp.geometry.attributes.position;
