@@ -485,7 +485,7 @@ test('Toyota profiles follow the wheelbase-calibrated side elevations',()=>{
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
+  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -511,12 +511,79 @@ test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   }
 });
 
+test('notchback bumpers taper below the lamps and keep hard edges on painted panels',()=>{
+  // Sample the actual shell just above and below the step. In rear three-quarter
+  // photos it narrows towards the wheel instead of cutting across the flank.
+  const ray=new T.Raycaster();
+  for(const [id,upper,lower] of [
+    ['e46330ci',.664,.616],['e46330cd',.664,.616],['e82135i',.692,.623],['cl7',.747,.68]
+  ]){
+    const {shell,paint,roof}=models[id];
+    shell.updateMatrixWorld(true);
+    const depth=(x,y)=>{
+      ray.set(new T.Vector3(x,y,-3),new T.Vector3(0,0,1));
+      const [hit]=ray.intersectObject(shell.children[0]);
+      assert.ok(hit,id+' missing rear panel at '+x+', '+y);
+      return hit.point.z;
+    };
+    for(const sign of [-1,1]){
+      const step=x=>depth(sign*x,upper)-depth(sign*x,lower);
+      const inner=step(.41),middle=step(.67),outer=step(.78);
+      assert.ok(inner>.04&&inner<.09&&inner>middle&&middle>outer&&Math.abs(outer)<.025,
+        id+' bumper projection '+[inner,middle,outer]);
+    }
+    for(const part of shell.children){
+      if(part.material!==paint&&part.material!==roof)continue;
+      const {normal}=part.geometry.attributes;
+      const index=part.geometry.index;
+      const at=i=>new T.Vector3().fromBufferAttribute(normal,index?index.getX(i):i);
+      for(let i=0;i<(index??normal).count;i+=3){
+        assert.ok(at(i).equals(at(i+1))&&at(i).equals(at(i+2)),id+' interpolated paint normals');
+      }
+    }
+  }
+});
+
+test('lamp outlines follow the same drawing height on the end and the visible flank',()=>{
+  // From the orthographic drawings in 车辆设计规范.md, in mm. Each section gives
+  // height, lateral limits from the centreline, and distances from the axle midpoint.
+  const bmwTail=[730,355,750,2040,2280];
+  const sections={
+    cl7:     [[680,370,800,1770,2200],[817,350,790,1960,2300]],
+    r53:     [[640,520,725,1760,1795],[700,580,705,1685,1695]],
+    e46330ci:[[640,340,780,1760,2040],bmwTail],
+    e46330cd:[[640,340,775,1770,2040],bmwTail],
+    e82135i: [[680,370,785,1810,1960],[803,445,750,1870,2180]]
+  };
+  const ray=new T.Raycaster();
+  for(const [id,rows] of Object.entries(sections)){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    for(const [index,[y,x0,x1,z0,z1]] of rows.entries()){
+      const sign=index?-1:1,material=index?player.tail:shell.userData.headlamps.head;
+      for(const side of [-1,1])for(const flank of [false,true]){
+        const [lo,hi]=flank?[z0,z1]:[x0,x1];
+        ray.ray.direction.set(flank?-side:0,0,flank?0:-sign);
+        const lit=mm=>{
+          ray.ray.origin.set(side*(flank?2:mm/1000),y/1000,sign*(flank?mm/1000:3));
+          return ray.intersectObjects(shell.children,true)[0]?.object.material===material;
+        };
+        const label=id+' '+(index?'tail':'head')+' '+(flank?'side':'end')+' '+side;
+        const margin=Math.min(15,(hi-lo)/3);
+        for(const mm of [lo+margin,(lo+hi)/2,hi-margin])assert.ok(lit(mm),label+' missing at '+mm);
+        for(const mm of [lo-15,hi+15])assert.ok(!lit(mm),label+' extends past '+mm);
+      }
+    }
+  }
+});
+
 test('redrawn passenger cars keep the traced overhangs and low-poly shell budget',()=>{
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear] of [
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],
+    ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],
   ]){
     const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;
     const bounds=new T.Box3().setFromObject(shell.children[0],true);

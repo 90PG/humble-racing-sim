@@ -4,6 +4,7 @@
 const VEHICLE_FACES={
   e60535d:      {layout:'twin',speed:260,tach:6,accent:'#ff964f',ink:'#ffb471',needle:'#ff9255',flip:true,start:-122},
   e46330ci:     {layout:'twin',speed:250,tach:7,accent:'#ffa760',ink:'#ffaf70',needle:'#ff9f5e',flip:true,start:-120},
+  e46330cd:     {layout:'twin',speed:250,tach:6,accent:'#ffa760',ink:'#ffaf70',needle:'#ff9f5e',flip:true,start:-120},
   e82135i:      {layout:'twin',speed:280,tach:8,accent:'#ff9150',ink:'#ffb16b',ring:'steel',flip:true,start:-125},
   e87120i:      {layout:'twin',speed:260,tach:8,accent:'#ff9852',ink:'#ffab69',needle:'#ffa26d',flip:true,start:-125},
   cl7:          {layout:'triple',speed:180,tach:9,accent:'#ff6065',needle:'#ff4a48',ring:'steel'},

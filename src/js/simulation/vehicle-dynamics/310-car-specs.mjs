@@ -28,7 +28,8 @@ export function createPowertrain(context){
     e60535d:'宝马 535d（E60 LCI 2007，M57 双涡轮柴油，286 PS）',
     cl7:'本田 Accord Euro-R（CL7 2006 日规，K20A，220 PS）',
     r53:'MINI Cooper S（R53 2004，W11 机械增压，170 PS）',
-    e46330ci:'宝马 330Ci（E46 2003，M54B30 直六，231 PS）',
+    e46330ci:'宝马 330Ci（E46 2002 前期，M54B30 直六，231 PS，5MT）',
+    e46330cd:'宝马 330Cd（E46 2004 后期，M57D30TU 涡轮柴油直六，204 PS，6MT）',
     e82135i:'宝马 135i（E82 2007，N54 双涡轮直六，306 PS）',
     nb8:'马自达 MX-5（NB8C 2002 日规 RS，BP-VE，160 PS）',
     nc:'马自达 MX-5（NCEC 2014 日规 RS，LF-VE，170 PS）',
@@ -143,14 +144,25 @@ export function createPowertrain(context){
       topSpeed:222/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000301,suspK:41900,suspD:3500,travel:.125
     },
     e46330ci:{
-      id:'e46330ci',name:'E46 330Ci · 直六后驱双门',tag:'E46 330Ci',cyl:6,drive:'rwd',
+      id:'e46330ci',name:'E46 330Ci · 前期直六双门',tag:'E46 330Ci',cyl:6,drive:'rwd',
       paintColor:0x477699,caliperColor:0x5e6873,rideLift:0,
-      wheelbase:2.725,bodyLength:4.488,mass:1430,cgHeight:.492,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
+      wheelbase:2.725,bodyLength:4.488,mass:1400,cgHeight:.492,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
       wdF:.504,rollF:.51,bal:.04,maxSteer:.61,brakeForce:21200,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
       maxRpm:6650,redline:6500,shiftUp:6330,shiftDn:2850,idleRpm:750,launchRpm:3350,pedalRate:10,shiftTime:.235,
-      gears:[4.35,2.496,1.665,1.234,1,.851],final:2.93,reverseRatio:3.926*2.93,
+      gears:[4.21,2.49,1.66,1.24,1],final:2.93,reverseRatio:3.85*2.93,
       torqueCurve:[[750,136],[1650,243],[2500,282],[3500,300],[4750,292],[5500,283],[5900,274.988],[6400,248],[6650,221]],
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.00029,suspK:38600,suspD:3760,travel:.145
+    },
+    e46330cd:{
+      id:'e46330cd',name:'E46 330Cd · 后期柴油双门',tag:'E46 330Cd',cyl:6,drive:'rwd',
+      paintColor:0xa9b4b8,caliperColor:0x5e6873,rideLift:0,
+      wheelbase:2.725,bodyLength:4.488,mass:1540,cgHeight:.509,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
+      wdF:.527,rollF:.53,bal:.05,maxSteer:.61,brakeForce:22500,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
+      maxRpm:4950,redline:4750,shiftUp:4430,shiftDn:1880,idleRpm:750,launchRpm:1950,pedalRate:7,shiftTime:.24,
+      gears:[5.08,2.804,1.783,1.26,1,.835],final:2.35,reverseRatio:4.607*2.35,
+      boostRate:5.6,
+      torqueCurve:[[750,144],[1100,275],[1500,410],[3000,410],[3500,396],[4000,358.198],[4350,316],[4750,259],[4950,210]],
+      topSpeed:242/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000275,suspK:40900,suspD:3960,travel:.145
     },
     e82135i:{
       id:'e82135i',name:'E82 135i · 双涡轮后驱双门',tag:'E82 135i',cyl:6,drive:'rwd',
