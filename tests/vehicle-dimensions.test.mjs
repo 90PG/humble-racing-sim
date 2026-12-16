@@ -439,7 +439,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','city13','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
+  for(const id of ['e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -461,6 +461,105 @@ test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
         }
       }
       assert.deepEqual(sides,new Set([-1,1]),id+' left and right lamps');
+    }
+  }
+});
+
+test('Swift bonnet clears the front axle and rolls down ahead of the lamps',()=>{
+  // Sample the 2007 Swift side drawing at offsets from the front wheel
+  // centre. Both axes use the 2390 mm wheelbase as their scale.
+  const profile=[[-.075,.977],[0,.966],[.20,.928],[.33,.892],[.505,.802],[.605,.707],[.645,.647]];
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(const id of ['city13','zc31s']){
+    const {shell,wheels}=models[id],axle=wheels.find(w=>w.front).z;
+    shell.updateMatrixWorld(true);
+    for(const [offset,height] of profile){
+      ray.ray.origin.set(.005,2,axle+offset);
+      const hit=ray.intersectObjects(shell.children,true)[0];
+      assert.ok(hit&&Math.abs(hit.point.y-height)<.016,id+' bonnet at '+offset+' m from front axle');
+    }
+    for(const side of [-1,1]){
+      ray.ray.origin.set(side*.765,2,axle+.165);
+      const wing=ray.intersectObjects(shell.children,true)[0];
+      assert.ok(wing&&wing.point.y>.84&&wing.point.y<.91,id+' front wing above the arch');
+    }
+  }
+});
+
+test('Swift front view narrows above the wheel arches and follows the roof corners',()=>{
+  // Half-widths on the 2007 front drawing, scaled by body width (1695 mm).
+  // Include the whole car so a wide rear quarter cannot project past the bonnet.
+  const contour=[[.32,.833],[.53,.8475],[.675,.838],[.724,.816],[.785,.779],
+    [.835,.762],[.865,.751],[.91,.725],[.954,.692],[1.2,.604],[1.35,.537],[1.44,.466]];
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,-1));
+  for(const id of ['city13','zc31s']){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1])for(const [y,half] of contour){
+      for(const offset of [-.016,.016]){
+        ray.ray.origin.set(side*(half+offset),y,3);
+        const covered=ray.intersectObjects(shell.children,true).length>0;
+        assert.equal(covered,offset<0,id+' outline at '+[side*(half+offset),y]);
+      }
+    }
+  }
+});
+
+test('Swift door skins lie flat between the wheel arches on both sides',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['city13','zc31s']){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      let normal;
+      for(const y of [.19,.36,.48,.63])for(const z of [-.78,-.36,0,.36,.78]){
+        ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+        const hit=ray.intersectObjects(shell.children,true)[0];
+        assert.ok(hit?.object.material===paint,id+' door skin at '+[side,y,z]);
+        normal??=hit.face.normal;
+        assert.ok(normal.dot(hit.face.normal)>.99999,id+' crease between arches at '+[side,y,z]);
+      }
+    }
+  }
+});
+
+test('Swift front silhouette has a broad base and a distinct top edge with painted outer margins',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['city13','zc31s']){
+    const {shell,paint}=models[id],head=shell.userData.headlamps.head;
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      const visible=(x,y)=>{
+        ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+        return ray.intersectObjects(shell.children,true)[0]?.object.material;
+      };
+      for(const [x,y] of [[.49,.57],[.685,.58],[.581,.787],[.69,.787]]){
+        assert.ok(visible(x,y)===head,id+' front corner '+[side*x,y]);
+      }
+      assert.ok(visible(.763,.665)===paint,id+' outer fender');
+      assert.ok(visible(.448,.62)===paint,id+' grille margin');
+    }
+  }
+});
+
+test('Swift side profiles show the swept headlight and the hooked tail lamp on both fenders',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['city13','zc31s']){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    // Sample the visible surfaces from the side, including the painted area
+    // below the return. A flat, rear-facing lens can pass the end-view test.
+    for(const side of [-1,1]){
+      const visible=(z,y)=>{
+        ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+        return ray.intersectObjects(shell.children,true)[0]?.object.material;
+      };
+      const head=shell.userData.headlamps.head;
+      assert.ok(visible(1.56,.798)===head,id+' headlight over the front arch');
+      assert.ok(visible(1.69,.725)===head,id+' headlight corner');
+      assert.ok(visible(-1.38,.947)===player.tail,id+' tail lamp above the rear arch');
+      assert.ok(visible(-1.585,.783)===player.tail,id+' vertical tail lamp');
+      assert.ok(visible(-1.38,.808)===models[id].paint,id+' exposed quarter panel');
     }
   }
 });
