@@ -1995,6 +1995,8 @@ const STREET_ACCEL = {
   sedan05: {zeroTo100:[9,13],rolling:[5,10]},
   pickup15: {zeroTo100:[9,15],rolling:[6,13]},
   van20: {zeroTo100:[10,16],rolling:[7,14]},
+  // H200 标准车身 1GD 柴油 111 kW / 1930 kg，按同档厢车的功重比估算。
+  hiace200: {zeroTo100:[11,18],rolling:[8,16]},
   campervan: {speed3s:[6,14],brakeDist:[15,35]},
   bus: {speed3s:[4,9],brakeDist:[14,32]},
   logtruck: {speed3s:[4,9],brakeDist:[18,42]},

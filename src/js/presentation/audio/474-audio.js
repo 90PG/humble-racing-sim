@@ -341,6 +341,15 @@ const ENGINE_SOUND={
     turbo:{spool:[1000,1850],time:.23,pitch:[350,1150],gain:.015,airGain:.035,release:.012},
     gas:1.19,inertia:.42,limiterBand:100
   },
+  hiace200:{
+    diesel:true,labLevel:0.125,bus:.43,drive:2.65,jitter:1.22,banks:[[[0,180,360,540],1,0]],
+    body:118,bodyGain:[3.2,.9],resonance:208,resonanceGain:2.4,
+    mechanical:.056,muffleScale:.58,
+    exhaust:{bank:1.18,collector:.96,refl:.34,damp:.64,muffler:[.32,.18,.10],
+      tailpipes:[1.72],pipeMix:.68},
+    turbo:{spool:[1000,1850],time:.23,pitch:[350,1150],gain:.015,airGain:.035,release:.012},
+    gas:1.19,inertia:.42,limiterBand:100
+  },
   van20:{
     diesel:true,labLevel:0.125,bus:.43,drive:2.65,jitter:1.22,banks:[[[0,180,360,540],1,0]],
     body:110,bodyGain:[3.2,.9],resonance:208,resonanceGain:2.4,

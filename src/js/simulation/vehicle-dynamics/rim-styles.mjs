@@ -75,6 +75,7 @@ const factory={
   f45tourer:twins(5,[[.28,.078,.063],[.51,.111,.072],[.78,.176,.068],[.96,.23,.089]],{hub:.35,lip:.075,dish:.04}),
   sedan05:spoke(6,[[.33,0,.162],[.55,0,.115],[.78,0,.117],[.91,0,.146]],{hub:.39,lip:.126,dish:.04,lugs:4}),
   pickup15:twins(6,[[.31,.06,.058],[.50,.092,.058],[.74,.123,.049],[.93,.186,.073]],{hub:.375,lip:.097,dish:.082,lugs:6}),
+  hiace200:spoke(8,[[.39,0,.125],[.59,0,.095],[.84,0,.128]],{hub:.42,lip:.155,step:.04,dish:.065,lugs:6}),
   van20:spoke(16,[[.45,0,.105],[.615,0,.065],[.734,0,.063],[.86,0,.11]],{hub:.545,lip:.19,step:.05,dish:.094,lugs:6}),
   hybrid12:spoke(5,[[.34,0,.205],[.59,.032,.157],[.87,.12,.174],[.98,.17,.228]],{hub:.43,lip:.07,lugs:4,channel:true}),
   liftback10:spoke(5,[[.36,0,.2],[.54,.02,.18],[.78,.065,.235],[.91,.104,.299]],{hub:.45,lip:.12,dish:.038,ridge:.26}),
@@ -219,6 +220,11 @@ const factoryOptions={
     blade(6,.141,.119,{lip:.125,hub:.385,channel:true,color:graphite}),
     vents(12,.531,.155,{color:silver}),
     pair(6,.153,.056,{lip:.158,bolts:18,hub:.392,color:black})
+  ],
+  hiace200:[
+    vents(12,.51,.16,{cap:.24,color:graphite}),
+    blade(6,.144,.096,{lip:.12,hub:.41}),
+    pair(6,.132,.062,{lip:.12,hub:.38,color:black})
   ],
   van20:[
     vents(12,.514,.166,{cap:.236,color:graphite}),

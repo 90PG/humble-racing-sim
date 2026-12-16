@@ -59,7 +59,7 @@ async function run(width, height, lang) {
     assert.ok(portraits.every(n => n > 400 && n < 4000));
     await shot('initial');
     await click(group(home,'utility'));
-    await result(home, ['pickup15','van20','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor']);
+    await result(home, ['pickup15','van20','hiace200','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor']);
     await click(group(home,'bike'));
     await result(home, ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
     await click(group(home,'all'));

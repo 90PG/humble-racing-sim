@@ -437,9 +437,55 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
   }
 });
 
+test('HiAce and Hilux glazing, bed and arch liners close the painted shell',()=>{
+  for(const id of ['pickup15','hiace200','van20']){
+    const edges=new Map();
+    // Ignore independent lamps, grille inserts and mirrors. A shared edge
+    // must occur twice with opposite winding, including at glass cutouts.
+    for(const mesh of models[id].shell.children.slice(0,4)){
+      const p=mesh.geometry.attributes.position;
+      const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
+      for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
+        const a=key(i+j),b=key(i+(j+1)%3),edge=a<b?a+' '+b:b+' '+a;
+        const uses=edges.get(edge)??[];
+        uses.push(a<b?1:-1);
+        edges.set(edge,uses);
+      }
+    }
+    for(const [edge,uses] of edges){
+      assert.ok(uses.length===2&&uses[0]===-uses[1],id+' unpaired edge '+edge);
+    }
+  }
+});
+
+test('Toyota profiles follow the wheelbase-calibrated side elevations',()=>{
+  // Sample the actual rendered silhouette, including the cab-over front
+  // radius, the short H300 bonnet and the Hilux bumper and recessed bed.
+  for(const [id,points] of [
+    ['hiace200',[[2.31,.98],[2.16,1.32],[1.73,1.68],[1.10,1.96],[-2.33,1.26]]],
+    ['van20',[[2.48,1.02],[2.09,1.22],[1.32,1.62],[-2.42,1.98]]],
+    ['pickup15',[[2.51,.93],[1.8,1.23],[.69,1.59],[-.42,1.815],[-2.73,.72]]]
+  ]){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    const height=(x,z)=>new T.Raycaster(new T.Vector3(x,3,z),new T.Vector3(0,-1,0))
+      .intersectObjects(shell.children,true)[0]?.point.y;
+    for(const [z,y] of points){
+      const actual=height(0,z);
+      assert.ok(Math.abs(actual-y)<.065,id+' at '+z+' m, got '+actual);
+    }
+    if(id==='pickup15')assert.ok(height(.81,-1.86)-height(0,-1.86)>.4,'open load bed');
+    const glass=shell.children.find(m=>m.material.roughness===.19);
+    const at=(z,y)=>new T.Raycaster(new T.Vector3(2,y,z),new T.Vector3(-1,0,0))
+      .intersectObjects(shell.children,true)[0]?.object;
+    assert.equal(at(.65,1.44)===glass,true,id+' driver window');
+    assert.equal(at(-1.6,1.56)===glass,id==='hiace200',id+' rear side glass');
+  }
+});
+
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
+  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -469,6 +515,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear] of [
+    ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],
   ]){
     const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;

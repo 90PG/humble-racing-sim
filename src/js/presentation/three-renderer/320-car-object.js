@@ -68,6 +68,7 @@ function makeCar(initialType,lite=false){
     const head=shape.headIntensity==null?headlight:light(0xffffff,shape.headIntensity);
     const commercial=shape.commercial;
     if(spec.bike)buildMotorcycle(shell,shape,spec,paint,roof,glass,trim,head,tail);
+    else if(shape.tailgate)buildUtilityShell(shell,shape,spec,paint,trim,roof,glass);
     else if(commercial)buildCommercial(shell,type,shape,spec,paint,roof,glass,trim,head,tail);
     else{
       if(type==='gryaris')buildYarisShell(shell,shape,spec,paint,trim);
