@@ -9,7 +9,7 @@ import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 // 商用车与拖拉机按新西兰路面占比取稀有值：房车与巴士高于跑车、低于私家车；
 // 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
 export const trafficValues={
-  e60535d:31,cl7:39,r53:26,e46330ci:35,e46330cd:42,e82135i:43,nb8:24,nc:27,
+  e60535d:31,cl7:39,r53:26,e46330ci:35,e46330cd:42,e82135i:43,nb1:23,nb8:24,nc1:25,nc:27,
   nd:34,gti7:22,prado14:30,dc5:58,eg6:32,gtir:75,evo3:88,e87120i:20,
   r1:149,cf450sr:66,zx820rr:122,
   gt93:105,tour01:37,sport95:115,saloon03:49,

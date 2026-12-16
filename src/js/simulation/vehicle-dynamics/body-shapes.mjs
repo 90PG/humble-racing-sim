@@ -145,6 +145,73 @@ const nnrTail=(nnr.length-nnr.box.length)*(1187-1182)/((423-107)+(1187-1182));
 const nnrX=x=>(x-107)*nnr.length/(1187-107);
 const nnrY=y=>(606-y)*nnr.height/(606-92)/1000;
 
+// 敞篷车在后舱壁和风挡根部各留一个截面。座舱内沿、风挡和车身共用边界。
+// windscreenTop 为外框高度、半宽和上角 Z。seat 为座椅中心 Z，hoop 为防滚架顶高。
+function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,...shape}){
+  // 每个截面给出纵向位置、上沿和腰线高度。肩面按相同斜率内收，
+  // 让每段的两个三角形共面。后轴到灯角的腰线等高，肩面不中断。
+  // NC 的轮眉从侧板外扩到标称车宽。
+  const waist=Math.max(...sections.map(row=>row[2]));
+  const side=sections.map(([z,y,h])=>[
+    z,halfWidth-(waist-h)*shape.sideTaper,y,(y-h)*shoulder,y-h
+  ]);
+  const [,,[back,rw,ry,ri],[cowl,fw,fy,fi]]=side;
+  const [height,wide,top]=windscreenTop;
+  const flare=shape.flareWidth??0;
+  const end=profile=>[profile.z,profile.bend,profile.rows[0][0]];
+  return {
+    archMargin:.024,paintRoughness:.51,...shape,
+    body:[end(tail),...side,Array.isArray(nose)?nose:end(nose)],
+    rearProfile:tail,noseProfile:Array.isArray(nose)?null:nose,
+    cockpit:[back,cowl,opening],
+    windscreen:[fy,fw-fi-flare,cowl,height,wide,top],
+    cabin:[[fy,fw-fi-flare,back,cowl,rw-ri-flare,ry],[height,wide,back+.12,top,wide,ry]]
+  };
+}
+
+// 1998 NB1 和 2002 NB2，日规 RS。
+// https://getoutlines.com/blueprints/3206/1999-mazda-mx-5-cabriolet-blueprints
+// https://getoutlines.com/blueprints/3209/2002-mazda-mx-5-miata-cabriolet-blueprints
+function nbRoadster(facelift){
+  return roadsterShape({
+    rimColor:0xc2c7cf,sill:.146,frontSill:facelift?.175:.18,sideTaper:.086,headIntensity:.53,
+    halfWidth:.84,shoulder:.81,
+    sections:[[-1.55,.88,.719],[-1.135,.895,.719],[-.932,.875,.709],
+      [.389,.829,.68],[1.135,.813,.687],[1.512,.753,.625]],
+    tail:{z:-2.025,bend:.627,curve:[.302,.049],corner:.263,
+      outline:[[.344,.676,.743],[.4,.637,.788],[.627,.642,.789],[.695,.652,.782],[.764,.687,.748]],
+      rows:[[.849,.098],[.614,.063],[.566,0],[.414,.012],[.28,.079]]},
+    nose:{z:1.935,bend:.56,curve:[.28,.054],corner:facelift?.244:.216,
+      outline:facelift?
+        [[.311,.606,.645],[.352,.588,.68],[.56,.587,.719],[.622,.59,.721],[.682,.615,.698],[.702,.643,.677]]:
+        [[.358,.556,.59],[.407,.539,.647],[.56,.544,.697],[.661,.547,.707],[.719,.572,.681],[.741,.607,.65]],
+      rows:facelift?[[.727,.213],[.537,0],[.175,.066]]:[[.694,.202],[.493,0],[.18,.086]]},
+    opening:.608,windscreenTop:[1.24,.558,-.057],windscreenFrame:.042,seat:-.488
+  });
+}
+
+// 2005 NC1 和 2014 NC3，日规 RS。改款增加的 20 mm 落在前杠。
+// https://getoutlines.com/blueprints/3214/2006-mazda-mx-5-miata-cabriolet-blueprints
+// https://getoutlines.com/blueprints/26886/2014-mazda-mx-5-roadster-blueprints
+function ncRoadster(facelift){
+  const nose=facelift?1.965:1.945;
+  return roadsterShape({
+    rimColor:0xbac2cb,sill:.15,frontSill:.181,sideTaper:.068,archBrow:.063,flareWidth:.032,headIntensity:.49,
+    halfWidth:.86,shoulder:.82,
+    sections:[[-1.637,.928,.767],[-1.165,.942,.767],[-1.05,.939,.763],
+      [.408,.844,.733],[1.165,.848,.777],[1.596,.77,.68]],
+    tail:{z:-2.055,bend:.651,curve:[.307,.049],corner:.23,
+      outline:[[.361,.689,.748],[.415,.647,.786],[.651,.653,.788],[.744,.683,.749]],
+      rows:[[.864,.106],[.617,.072],[.553,0],[.4,.012],[.25,.068]]},
+    nose:{z:nose,bend:.55,curve:[.27,.041],corner:facelift?.207:.196,
+      outline:facelift?
+        [[.324,.568,.586],[.405,.57,.671],[.55,.584,.723],[.671,.612,.745],[.706,.683,.725]]:
+        [[.331,.612,.653],[.376,.594,.693],[.55,.607,.726],[.646,.618,.738],[.704,.658,.707]],
+      rows:facelift?[[.739,.171],[.526,0],[.181,.043]]:[[.741,.158],[.538,0],[.181,.052]]},
+    opening:.62,windscreenTop:[1.25,.565,-.052],windscreenFrame:.045,seat:-.557,hoop:1.09
+  });
+}
+
 const CAR_SHAPES={
   // 原型参考：Chevrolet Corvette C6
   c6z06:{
@@ -334,25 +401,24 @@ const CAR_SHAPES={
     roofline:[[.868,.838],[.13,1.397],[-.943,1.42],[-1.599,.958]],
     glassRoof:[0,2],rearPillar:-1.29,wing:[-1.993,1.267,.314]
   },
-  // Roadster RS (NB8C, NCEC) and New Zealand MX-5 Roadster SP (ND), folded roofs.
-  nb8:{
-    rimColor:0xc2c7cf,sill:.131,bumperInset:.092,frontInset:.09,frontSill:.151,roundedArches:true,
-    body:[[-1.997,.68,.697],[-1.553,.84,.806],[1.548,.84,.741],[1.963,.656,.516]],
-    cockpit:[-.977,.556,.58],windscreen:[.757,.657,.569,1.24,.509,.208],windscreenFrame:.036,
-    cabin:[[.762,.647,-1.026,.565],[1.24,.509,-.817,.208,.51,1.15]]
-  },
-  nc:{
-    rimColor:0xbac2cb,sill:.139,bumperInset:.128,frontInset:.074,archGap:.064,flare:.052,sideTaper:.15,
-    body:[[-2.016,.693,.77],[-1.618,.86,.866],[1.618,.86,.777],[2.004,.694,.583]],
-    cockpit:[-1.049,.531,.607],windscreen:[.803,.675,.543,1.25,.535,.089],windscreenFrame:.047,
-    cabin:[[.809,.675,-1.08,.543],[1.25,.535,-.834,.089,.53,1.172]]
-  },
-  nd:{
-    rimColor:0x4d565f,sill:.135,bumperInset:.14,frontInset:.057,roundedArches:true,sideTaper:.087,
-    body:[[-2,.698,.765],[-1.61,.8675,.88],[1.587,.8675,.744],[1.915,.657,.505]],
-    cockpit:[-1.103,.436,.585],windscreen:[.791,.652,.45,1.23,.509,-.045],windscreenFrame:.042,
-    cabin:[[.798,.652,-1.118,.45],[1.23,.509,-.87,-.045,.504,1.15]]
-  },
+  nb1:nbRoadster(false),
+  nb8:nbRoadster(true),
+  nc1:ncRoadster(false),
+  nc:ncRoadster(true),
+  // 2026 新西兰 Roadster SP 软顶版，按 2.0 车高。https://drawingdatabase.com/mazda-mx-5-2015/
+  nd:roadsterShape({
+    rimColor:0x4d565f,sill:.14,frontSill:.166,sideTaper:.109,headIntensity:.47,
+    halfWidth:.8675,shoulder:.865,
+    sections:[[-1.618,.907,.753],[-1.155,.926,.753],[-1.078,.923,.75],
+      [.286,.823,.666],[1.155,.833,.746],[1.538,.72,.61]],
+    tail:{z:-2.005,bend:.666,curve:[.31,.072],corner:.254,
+      outline:[[.35,.684,.743],[.387,.647,.781],[.449,.646,.783],[.505,.686,.741],[.666,.697,.754],[.778,.737,.754]],
+      rows:[[.854,.092],[.625,.045],[.556,0],[.322,.04],[.197,.093]]},
+    nose:{z:1.91,bend:.61,curve:[.31,.063],corner:.211,
+      outline:[[.389,.552,.565],[.492,.548,.614],[.61,.543,.653],[.681,.584,.657],[.773,.628,.645]],
+      rows:[[.661,.156],[.49,0],[.166,.04]]},
+    opening:.612,windscreenTop:[1.23,.566,-.223],windscreenFrame:.049,seat:-.605,hoop:1.114
+  }),
   // 原型参考：BMW E90 335i M-sport
   e90:{
     rimColor:0xc2c4c6,
@@ -442,27 +508,33 @@ const CAR_SHAPES={
     sideGlass:[[.817,.825],[.338,1.116],[.008,1.27],[-.268,1.305],[-.88,1.309],
       [-1.109,1.26],[-1.33,1.131],[-1.389,1.036],[-1.355,.986],[-1.24,.961]]
   },
-  // 原型参考：Honda S2000 (AP1)
-  s2000:{
-    rimColor:0xb3bac2,
-    sill:.143,bumperInset:.13,frontInset:0,frontSill:.162,headIntensity:.40,
-    body:[[-2.125,.762,.775],[-1.64,.875,.856],[1.60,.875,.737],[2.01,.74,.6263]],
-    // 半幅车鼻从中心向外后掠。末端接前翼子板，灯组落在同一片斜面上。
-    noseEdge:[[0,2.01],[.54,2.01],[.74,1.927],[.839,1.710]],
-    cockpit:[-1.03,.32,.61],
-    windscreen:[.802,.655,.33,1.24,.52,-.25],
-    windscreenFrame:.024,
-    cabin:[[.81,.655,-.99,.40],[1.24,.53,-.82,.035,.53,1.19]]
-  },
-  // 原型参考：Mazda Roadster (NA8C)
-  na8:{
-    rimColor:0xc8c6bb,
-    sill:.138,bumperInset:.10,frontSill:.156,
-    body:[[-1.977,.61,.648],[-1.53,.8375,.755],[1.52,.8375,.72],[1.978,.615,.489]],
-    cockpit:[-.91,.60,.57],
-    windscreen:[.746,.62,.61,1.19,.515,.381],windscreenFrame:.035,
-    cabin:[[.738,.635,-1.01,.45],[1.19,.507,-.83,.12,.507,1.10]]
-  },
+  // 1999 日规 AP1，开篷四视图 https://www.the-blueprints.com/blueprints/cars/honda/395/view/honda_s2000/
+  s2000:roadsterShape({
+    rimColor:0xb3bac2,sill:.143,frontSill:.182,sideTaper:.075,headIntensity:.46,
+    halfWidth:.875,shoulder:.82,
+    sections:[[-1.633,.949,.778],[-1.2,.958,.778],[-1.005,.948,.771],
+      [.245,.877,.717],[1.2,.816,.745],[1.584,.73,.621]],
+    tail:{z:-2.135,bend:.686,curve:[.323,.063],corner:.275,
+      outline:[[.348,.693,.712],[.401,.695,.803],[.457,.696,.826],[.686,.705,.842],[.775,.723,.839],[.805,.767,.808]],
+      rows:[[.899,.092],[.676,.056],[.627,0],[.379,.024],[.262,.103]]},
+    nose:{z:2,bend:.596,curve:[.302,.065],corner:.215,
+      outline:[[.385,.547,.569],[.442,.53,.621],[.596,.541,.673],[.698,.557,.693],[.737,.58,.691],[.753,.657,.68]],
+      rows:[[.68,.19],[.491,0],[.182,.039]]},
+    opening:.621,windscreenTop:[1.24,.569,-.161],windscreenFrame:.038,seat:-.523,hoop:1.1
+  }),
+  // 1993 日规 NA8C S Special，按同代开篷图校准。https://getoutlines.com/blueprints/3201/1995-mazda-mx-5-miata-cabriolet-blueprints
+  na8:roadsterShape({
+    rimColor:0xc8c6bb,sill:.138,frontSill:.183,sideTaper:.076,headIntensity:.51,
+    halfWidth:.8375,shoulder:.76,nose:[1.9515,.614,.484],
+    sections:[[-1.544,.811,.692],[-1.1325,.826,.692],[-.871,.797,.664],
+      [.419,.765,.638],[1.1325,.745,.695],[1.525,.661,.595]],
+    tail:{z:-2.0035,bend:.607,curve:[.301,.044],corner:.229,
+      outline:[[.336,.611,.658],[.391,.566,.706],[.607,.569,.706],[.678,.576,.699],[.724,.601,.661]],
+      rows:[[.777,.101],[.503,.072],[.454,0],[.302,.012],[.216,.062]]},
+    noseEdge:[[0,1.9515],[.321,1.9515],[.566,1.905],[.714,1.832],[.8,1.698]],
+    noseSlope:[.032,.071],valanceInset:.104,
+    opening:.594,windscreenTop:[1.19,.568,-.023],windscreenFrame:.037,seat:-.423
+  }),
   // 首代三门 GR Yaris：前悬 830 mm、后悬 605 mm，锻造碳纤维车顶向尾门收低。
   gryaris:{
     rimColor:0x565c64,

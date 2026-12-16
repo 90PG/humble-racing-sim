@@ -3,7 +3,7 @@ import {clamp} from '../simulation/math.mjs';
 import {t} from '../infrastructure/i18n/index.mjs';
 
 export const CAR_ORDER=['c6z06','f458italia','f458speciale','a3rally','e90','m3g80','x6mf96','taycan','broncoraptor','wrxsti','ek9','s2000','na8','gryaris','gr86','f45tourer','sedan05','pickup15','van20','hiace200','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor','sv650','gsxr750','vstrom650','mt03','monkey125','mc22','hybrid12','liftback10','city13','zc31s','utility16','gt93','tour01','sport95','saloon03',
-  'e60535d','cl7','r53','e46330ci','e46330cd','e82135i','nb8','nc','nd','gti7',
+  'e60535d','cl7','r53','e46330ci','e46330cd','e82135i','nb1','nb8','nc1','nc','nd','gti7',
   'prado14','dc5','eg6','evo3','e87120i','r1','cf450sr','zx820rr','gtir'];
 export const ASSIST_KEYS=['esc','tc','abs'];
 export const CAR_COLOR_PARTS=['paint','roof','rim','helmet','suit'];

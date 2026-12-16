@@ -31,8 +31,10 @@ export function createPowertrain(context){
     e46330ci:'宝马 330Ci（E46 2002 前期，M54B30 直六，231 PS，5MT）',
     e46330cd:'宝马 330Cd（E46 2004 后期，M57D30TU 涡轮柴油直六，204 PS，6MT）',
     e82135i:'宝马 135i（E82 2007，N54 双涡轮直六，306 PS）',
-    nb8:'马自达 MX-5（NB8C 2002 日规 RS，BP-VE，160 PS）',
-    nc:'马自达 MX-5（NCEC 2014 日规 RS，LF-VE，170 PS）',
+    nb1:'马自达 MX-5（NB8C 1998 前期 日规 RS，BP-ZE，145 PS）',
+    nb8:'马自达 MX-5（NB8C 2002 后期 日规 RS，BP-VE，160 PS）',
+    nc1:'马自达 MX-5（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
+    nc:'马自达 MX-5（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
     nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
     gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，220 PS）',
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
@@ -175,8 +177,19 @@ export function createPowertrain(context){
       torqueCurve:[[750,202],[1100,334],[1300,400],[5000,400],[5500,384],[5800,370.55],[6350,333],[6950,281],[7100,246]],
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000319,suspK:53600,suspD:4400,travel:.13
     },
+    nb1:{
+      id:'nb1',name:'NB1 1.8 RS · 前期敞篷',tag:'NB1 1.8 RS',cyl:4,drive:'rwd',
+      paintColor:0xc16232,caliperColor:0x626975,rideLift:0,
+      wheelbase:2.27,bodyLength:3.96,mass:1030,cgHeight:.462,wheelR:0.282,tw:1.43,axleTracks:[1.42,1.44],
+      wdF:.512,rollF:.54,bal:.04,maxSteer:.58,brakeForce:15200,tire:5,tyreW:[195,195],tyreProfile:[[50,15],[50,15]],
+      maxRpm:7500,redline:7200,shiftUp:6910,shiftDn:3250,idleRpm:850,launchRpm:3900,pedalRate:10,shiftTime:.235,
+      gears:[3.760,2.269,1.645,1.257,1,.843],final:3.909,reverseRatio:3.564*3.909,
+      diff:{rear:{preload:0,lock:.21,coast:.10}},
+      torqueCurve:[[850,75],[2150,122],[3500,148],[5000,162.8],[5850,160],[6500,156.676],[7000,141],[7200,132],[7500,115]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:24900,suspD:2400,travel:.17
+    },
     nb8:{
-      id:'nb8',name:'NB 1.8 RS · 双座敞篷',tag:'NB 1.8 RS',cyl:4,drive:'rwd',
+      id:'nb8',name:'NB2 1.8 RS · 后期敞篷',tag:'NB2 1.8 RS',cyl:4,drive:'rwd',
       paintColor:0x286359,caliperColor:0x626975,rideLift:0,
       wheelbase:2.27,bodyLength:3.96,mass:1080,cgHeight:.462,wheelR:0.289,tw:1.43,axleTracks:[1.42,1.44],
       wdF:.512,rollF:.54,bal:.04,maxSteer:.58,brakeForce:15900,tire:5,tyreW:[205,205],tyreProfile:[[45,16],[45,16]],
@@ -186,8 +199,19 @@ export function createPowertrain(context){
       torqueCurve:[[850,77],[2150,125],[3500,148],[4500,161],[5500,170],[6250,168],[7000,160.537],[7200,150],[7500,137]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:26400,suspD:2530,travel:.17
     },
+    nc1:{
+      id:'nc1',name:'NC1 2.0 RS · 前期敞篷',tag:'NC1 2.0 RS',cyl:4,drive:'rwd',
+      paintColor:0xa5acb4,caliperColor:0x484f5a,rideLift:0,
+      wheelbase:2.33,bodyLength:4,mass:1100,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
+      wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
+      maxRpm:7300,redline:7000,shiftUp:6920,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
+      gears:[3.815,2.260,1.640,1.177,1,.832],final:4.1,reverseRatio:3.603*4.1,
+      diff:{rear:{preload:12,lock:.20,coast:.12}},
+      torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[6700,178.209],[7000,165],[7300,147]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:28500,suspD:2700,travel:.173
+    },
     nc:{
-      id:'nc',name:'NC 2.0 RS · 双座敞篷',tag:'NC 2.0 RS',cyl:4,drive:'rwd',
+      id:'nc',name:'NC3 2.0 RS · 后期敞篷',tag:'NC3 2.0 RS',cyl:4,drive:'rwd',
       paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
       wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
       wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
