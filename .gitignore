@@ -15,5 +15,13 @@ maps/
 # 本地站点工作树：japan-build-all.sh --local-web 生成的部署副本（969MB 生成数据）
 .local-japan-web/
 
+# 调研用第三方代码库快照（xmoto GPL-2 等）：不入库，仅本地只读参考
+# 见《reference/山地车操作手感调研报告.md》§7 源码抽查
+reference/mtb-code/
+
+# 飞度与 Civic Type R 实车调研资料（照片/蓝图/测量数据）：不入库，仅本地与 Mac mini 参考副本
+reference/civic-type-r/
+reference/fit-real/
+
 # Python 字节码缓存
 __pycache__/
