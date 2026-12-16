@@ -245,8 +245,8 @@ const CAR_SHAPES={
   // 原型参考：Subaru WRX STI（VA）
   wrxsti:{
     rimColor:0xd9ae56,headIntensity:.48,
-    sill:.21,frontSill:.174,bumperInset:.081,frontInset:0,sideTaper:.088,
-    archLiners:true,flare:.076,skirt:.06,
+    sill:.21,frontSill:.174,bumperInset:.081,frontInset:0,sideTaper:.012,
+    archLiners:true,rockerHeight:.15,
     body:[[-2.36,.767,1.021],[-1.86,.8975,1.052],[1.85,.8975,.794],[2.235,.758,.726]],
     noseEdge:[[0,2.235],[.406,2.235],[.696,2.173],[.862,1.939]],
     cabin:[[.85,.78,-1.854,1.001,.753,1.048],[1.437,.628,-.941,.085,.631,1.46]],

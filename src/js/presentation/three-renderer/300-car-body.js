@@ -136,31 +136,28 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
       ...profile.map(([dz,dy])=>[axle+span*dz,y+radius*dy]),
       ...profile.slice().reverse().map(([dz,dy])=>[axle-span*dz,y+radius*dy]),
       [axle-span,sill]];
-    // Flared arches rise from the flank to a squared-off lip just below the shoulder.
-    let contour=arch,lip;
-    if(shape.flare){
-      const edge=arch.map(([z,h],j)=>[
-        z+(z-axle)/span*shape.flare,j&&j<arch.length-1?h+shape.flare*.82:h
-      ]);
-      const outer=edge.map(sidePoint);
-      const width=Math.max(...shoulders.map(p=>p[0]));
-      const rim=arch.map(([z,h])=>[width,h,z]);
-      if(shape.skirt){
-        // 侧裙直接连到两道轮眉。侧板止于外圈，内衬从轮眉起，避免叠面。
-        rim[i?0:rim.length-1][1]-=shape.skirt;
-        for(let j=1;j<rim.length;j++)quadPair(rim[j-1],rim[j],outer[j],outer[j-1]);
-        contour=edge;
-        lip=rim;
-        openings.push({outer,rim,inside});
-      }else{
-        for(let j=1;j<rim.length;j++)quadPair(outer[j-1],outer[j],rim[j],rim[j-1]);
-        for(let j=1;j<rim.length;j++)quadPair(rim[j-1],rim[j],sidePoint(arch[j]),sidePoint(arch[j-1]));
-      }
+    if(shape.rockerHeight!=null){
+      // 轮拱直接切进侧板，前后拱脚之间共用一条平直的门槛线。
+      const foot=i?arch[0]:arch.at(-1);
+      foot[1]=shape.rockerHeight;
+      openings.push({front:sidePoint(arch[0]),rear:sidePoint(arch.at(-1)),inside});
     }
-    outline.push(...contour);
+    // Flared arches rise from the flank to a squared-off lip just below the shoulder.
+    if(shape.flare){
+      const outer=arch.map(([z,h],j)=>{
+        const s=(z-axle)/span,edge=[z+s*shape.flare,j&&j<arch.length-1?h+shape.flare*.82:h];
+        return sidePoint(edge);
+      });
+      const rim=arch.map(p=>sidePoint(p));
+      const width=Math.max(...shoulders.map(p=>p[0]));
+      for(const p of rim)p[0]=width;
+      for(let j=1;j<rim.length;j++)quadPair(outer[j-1],outer[j],rim[j],rim[j-1]);
+      for(let j=1;j<rim.length;j++)quadPair(rim[j-1],rim[j],sidePoint(arch[j]),sidePoint(arch[j-1]));
+    }
+    outline.push(...arch);
     if(shape.cockpit||shape.archLiners){
       // 轮拱内侧封住地面视线，前轮内壁给满舵留空间。
-      const outer=lip??arch.map(sidePoint),inner=outer.map(([,y,z])=>[inside,y,z]);
+      const outer=arch.map(sidePoint),inner=arch.map(([z,y])=>[inside,y,z]);
       const pair=(a,b,c,d)=>{
         carQuad(liners,a,b,c,d);
         carQuad(liners,mirror(d),mirror(c),mirror(b),mirror(a));
@@ -184,22 +181,19 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   carQuad(vertices,rearLow,mirror(rearLow),rear[1],rear[0]);
   if(openings.length){
     const [frontArch,rearArch]=openings;
-    quadPair(rearArch.rim[0],rearArch.outer[0],frontArch.outer.at(-1),frontArch.rim.at(-1));
-    // 底板在轮拱处沿内衬收窄，其余部分与两侧裙边及保险杠共边。
+    // 底板在轮拱处沿内衬收窄，其余部分与侧板、保险杠共边。
     const floor=(a,b)=>carQuad(liners,mirror(a),a,b,mirror(b));
-    const throughArch=({rim,inside})=>{
+    const throughArch=({front,rear,inside})=>{
       const inner=([,y,z])=>[inside,y,z];
-      floor(inner(rim.at(-1)),inner(rim[0]));
+      floor(inner(rear),inner(front));
     };
     const rearBase=bottom(midRear[0]);
     floor(rearLow,rearBase);
-    floor(rearBase,rearArch.outer.at(-1));
-    floor(rearArch.outer.at(-1),rearArch.rim.at(-1));
+    floor(rearBase,rearArch.rear);
     throughArch(rearArch);
-    floor(rearArch.rim[0],frontArch.rim.at(-1));
+    floor(rearArch.front,frontArch.rear);
     throughArch(frontArch);
-    floor(frontArch.rim[0],frontArch.outer[0]);
-    floor(frontArch.outer[0],shoulderLow);
+    floor(frontArch.front,shoulderLow);
   }else{
     // 收在车轮内侧的底板。
     const floorWidth=Math.min(...axleWheels.map(w=>w.inside));
