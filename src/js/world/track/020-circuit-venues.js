@@ -2,10 +2,7 @@
 const CIRCUIT_VENUES={
   tsukuba:{
     source:'https://www.tsukuba-circuit.jp/guide/guidemap.html',
-    forest:{trees:95,forestBelt:85,treeType:'mixed'},
-    garages:[{at:45,offset:21,length:68,height:5}],
-    stands:[{at:63,offset:-23,length:60,rows:5,roof:true,seat:0x657580}],
-    runoff:[{from:0,to:155,side:1,width:8,kind:'paved'},{from:155,to:260,side:-1,width:9,kind:'gravel'}],
+    model:'tc2000',
   },
   manfeild:{
     source:'https://www.manfeild.co.nz/plan-your-visit',

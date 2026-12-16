@@ -64,7 +64,10 @@ function* buildRoadChunk(ctx){
     for(const side of [-1,1]){
       const x=s.p.x+s.r.x*W*.5*side,z=s.p.z+s.r.z*W*.5*side;
       const y=city?cityRoadHeight(s,x,z):s.p.y;
-      pos.push(x,y+ro,z);uv.push(side<0?0:lanes,s.length/(city?9:5));
+      pos.push(x,y+ro,z);
+      // 筑波主环使用连续白边线，不画普通公路的车道虚线。
+      const tc=city&&game.track.tsukubaRoad===s.road;
+      uv.push(tc?(side<0?.08:.92):side<0?0:lanes,s.length/(city?9:5));
       colors.push(color.r,color.g,color.b);
       if(nz)mask.push(fallback?1:0,lanes);
       if(city){

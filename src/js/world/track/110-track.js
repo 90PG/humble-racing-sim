@@ -23,7 +23,12 @@ function makeTrack(st,ptsOverride=null,rng=Math.random){st=st||game.stageDef;
   game.track={samples,count,length,width:st.width,loop:isLoop,real:!!st.real,checkpoints:[0,.16,.33,.5,.66,.83,1].map((f,i)=>({index:Math.round(f*count),name:i===0?'起点':i===6?'终点':'CP '+i})),nearest:nearestSample,surface:sampleSurface};
   indexSamples();
   if(st.streamCircuit)game.track.chunks=Math.ceil(count/LONG_CHUNK);
-  else{buildRoad();buildGates();placeLake(st);buildTerrain();buildScenery()}
+  else{
+    buildRoad();
+    if(st.venue?.model==='tc2000')game.track.gates=[]; // 专用计时桥和 Dunlop 拱桥在布景时注册
+    else buildGates();
+    placeLake(st);buildTerrain();buildScenery();
+  }
   return game.track;
 }
 // 长地图赛道：点即等弧长样点；先建样点空间哈希，再做大地貌（地貌带要用到样点）与路面高程剖面。
