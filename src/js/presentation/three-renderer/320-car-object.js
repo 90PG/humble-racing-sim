@@ -82,7 +82,7 @@ function makeCar(initialType,lite=false){
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
         'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
     };
-    if(!commercial&&!spec.bike)buildCarDetails(shell,type,shape,paint,trim,head,tail);
+    if(!commercial&&!spec.bike)buildCarDetails(shell,type,shape,paint,trim,head,tail,roof);
     const wheels=buildCarWheels(wheelsGroup,spec,tire,rim);
     if(spec.bike){
       motorcycleFork(wheels[0],spec,paint);

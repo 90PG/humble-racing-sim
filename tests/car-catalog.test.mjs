@@ -60,7 +60,7 @@ test('search matches localized names, prototype codes and aliases independent of
     for (const [query, id] of [
       ['宝马 335i', 'e90'], ['ＢＭＷ   Ｅ９０', 'e90'], ['I6 sedan', 'e90'], ['六缸轿车', 'e90'],
       ['G80 m3', 'm3g80'], ['NA8', 'na8'], ['NB MX5', 'nb8'], ['NC MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
-      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'],
+      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['toyota prado 2014','prado14'], ['霸道','prado14'],
       ['DC5 integra type-r','dc5'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
@@ -69,6 +69,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['458 speciale', 'f458speciale'], ['V8 赛道版', 'f458speciale'], ['EK9', 'ek9'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
+    assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
     for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na8','nb8','nc','nd']);
     for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['ek9','eg6']);
     for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','liftback10']);
@@ -88,7 +89,8 @@ test('production road cars deliver their rated output at the crank and retain th
     ['e60535d',1660,'rwd',6,286,4400,580,1750],
     ['cl7',1390,'fwd',6,220,8000,206,6000],
     ['r53',1140,'fwd',6,170,6000,220,4000],
-    ['e46330ci',1430,'rwd',6,231,5900,300,3500],
+    ['e46330ci',1400,'rwd',5,231,5900,300,3500],
+    ['e46330cd',1540,'rwd',6,204,4000,410,1500],
     ['e82135i',1485,'rwd',6,306,5800,400,1300],
     ['nb8',1080,'rwd',6,160,7000,170,5500],
     ['nc',1120,'rwd',6,170,7000,189,5000],

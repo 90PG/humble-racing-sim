@@ -42,6 +42,7 @@ const SIX_BANKS=[[[0,240,480],1,0],[[120,360,600],1,0]];
 const ENGINE_SOUND={
   e60535d:roadSound(1.42,1.26,108,184,.435,{banks:[[[0,120,240,360,480,600],1,0]],diesel:true,turbo:[1150,2250]}),
   e46330ci:roadSound(1.24,1.11,181,437,.31,{banks:SIX_BANKS}),
+  e46330cd:roadSound(1.34,1.2,119,203,.408,{banks:[[[0,120,240,360,480,600],1,0]],diesel:true,turbo:[1250,2330]}),
   e82135i:roadSound(1.32,1.02,172,392,.335,{banks:SIX_BANKS,turbo:[1300,2990]}),
   e87120i:roadSound(1.14,1.12,202,439,.278),
   cl7:roadSound(1.16,1.07,217,785,.243,{cam:5800}),

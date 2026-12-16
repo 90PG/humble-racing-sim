@@ -13,6 +13,7 @@ export const CAR_CATALOG = {
   cl7:         model('street', 'honda',       'sedan',    'na'),
   r53:         model('street', 'mini',        'hatch',    'supercharged'),
   e46330ci:    model('street', 'bmw',         'coupe',    'na'),
+  e46330cd:    model('street', 'bmw',         'coupe',    'turbo'),
   e82135i:     model('race',   'bmw',         'coupe',    'turbo'),
   nb8:         model('street', 'mazda',       'roadster', 'na'),
   nc:          model('street', 'mazda',       'roadster', 'na'),
