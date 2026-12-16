@@ -403,6 +403,35 @@ test('representative alloys have the right number of visible spokes, including t
   }
 });
 
+test('wrapped headlights and the split Golf tail lamps stay visible past the bumper and trim',()=>{
+  const ray=new T.Raycaster(),point=new T.Vector3();
+  for(const id of ['cl7','eg6','gti7']){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    // The Honda tail lamps deliberately have overlays for the indicators and reverse lights.
+    for(const sign of id==='gti7'?[1,-1]:[1]){
+      const material=sign>0?shell.userData.headlamps.head:player.tail;
+      const lamp=shell.children.find(m=>m.material===material);
+      const p=lamp.geometry.attributes.position;
+      const sides=new Set();
+      for(let i=0;i<p.count;i+=3){
+        const centre=new T.Vector3();
+        for(let j=0;j<3;j++)centre.add(point.fromBufferAttribute(p,i+j));
+        centre.divideScalar(3).applyMatrix4(lamp.matrixWorld);
+        const side=Math.sign(centre.x);
+        sides.add(side);
+        for(const angle of [0,35]){
+          const view=new T.Vector3(side*Math.tan(angle*Math.PI/180),0,sign).normalize();
+          ray.set(centre.clone().add(view),view.negate());
+          const hit=ray.intersectObjects(shell.children,true)[0];
+          assert.ok(hit?.object===lamp,id+' hidden lamp facet '+i/3+' at '+angle+' degrees');
+        }
+      }
+      assert.deepEqual(sides,new Set([-1,1]),id+' left and right lamps');
+    }
+  }
+});
+
 test('from behind, open cars have the driver and steering column on the right, riders stay centred',()=>{
   const forward=new T.Vector3(0,0,1),right=forward.cross(new T.Vector3(0,1,0));
   for(const id of CAR_ORDER){
