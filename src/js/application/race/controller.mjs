@@ -208,8 +208,10 @@ export class RaceController extends RaceSession {
   }
 
   canTeleport(){
-    const {driver,network,lesson}=this.#services;
-    return this.phase==='racing'&&!driver.on&&!network.on&&!lesson.active;
+    // 2026-12-16 用户令：开自驾也允许传送——传送后路线自当前位置重规划，roamDrive 见路线对象
+    // 更换会重置跟踪控制器，无需人工切手动。联机与驾驶课程仍禁（会干扰对局/教学状态）。
+    const {network,lesson}=this.#services;
+    return this.phase==='racing'&&!network.on&&!lesson.active;
   }
 
   teleportTo(index,arrival=null){
