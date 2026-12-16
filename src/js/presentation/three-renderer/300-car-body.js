@@ -394,7 +394,13 @@ function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
     const [a,b,c]=ring,[d,e]=line;
     const [p,s]=front?[a,d]:[d,a];
     carQuad(panels,mirror(p),p,s,mirror(s));
-    if(front){
+    if(front&&shape.shortBonnet){
+      // H300 的机盖外缘在灯眉上方转向 A 柱，避免从中线斜切到翼子板。
+      const {mid,edge}=shape.shortBonnet;
+      pair(panels,a,b,mid,d);
+      pair(panels,b,c,edge,mid);
+      pair(panels,mid,edge,e,d);
+    }else if(front){
       pair(panels,a,b,e,d);
       panels.push(...b,...c,...e,...mirror(e),...mirror(c),...mirror(b));
     }else{
@@ -410,7 +416,10 @@ function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
   const shoulderLine=[front.at(-1)[2],ledge(frontFoot),ledge(rearFoot)];
   pair(panels,ledge(rearFoot),rearFoot,frontFoot,ledge(frontFoot));
   const cornerFace=(a,b,c)=>panels.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
-  cornerFace(ledge(frontFoot),frontFoot,front.at(-1)[2]);
+  if(shape.shortBonnet){
+    shoulderLine.splice(1,0,shape.shortBonnet.edge);
+    cornerFace(ledge(frontFoot),frontFoot,shape.shortBonnet.edge);
+  }else cornerFace(ledge(frontFoot),frontFoot,front.at(-1)[2]);
   if(shape.bed){
     const [w,backZ,frontZ,floor]=shape.bed;
     const [a,b,c]=back,y=a[1];
@@ -1619,11 +1628,11 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       endPanel(grille,rect(0,.67,.36,.12),false);
       break;
     case 'pickup15':
-      utilityStrip(headlights,[[.474,.9,1.019],[.485,.887,1.033],[.773,.913,1.079],[.881,.937,1.069]],true,[[2.038,.951,1.081],[1.818,1.117,1.135]]);
-      utilityStrip(grille,[[0,.873,1.03],[.444,.873,1.03],[.477,.879,.944]]);
+      utilityStrip(headlights,[[.456,.886,.909],[.485,.888,1.012],[.773,.912,1.084],[.881,.956,1.091]],true,[[2.035,.98,1.099],[1.829,1.118,1.129]]);
+      utilityStrip(grille,[[0,.873,1.03],[.449,.873,1.03],[.485,1.018,1.03]]);
       utilityStrip(grille,[[0,.59,.796],[.376,.59,.796],[.482,.59,.607]]);
       utilityStrip(grille,[[.551,.558,.575],[.68,.558,.746],[.773,.558,.759],[.827,.569,.71]]);
-      utilityStrip(taillights,[[.719,.76,1.137],[.806,.752,1.189],[.881,.778,1.17]],false,[[-2.428,.791,1.038],[-2.389,.854,.934]]);
+      utilityStrip(taillights,[[.722,.756,1.144],[.806,.754,1.187],[.881,.763,1.175]],false,[[-2.485,.766,1.065],[-2.428,.81,.914]]);
       utilityStrip(grille,[[.21,.605,.721],[.65,.605,.721],[.806,.621,.717]],false);
       utilityStrip(grille,[[0,1.126,1.181],[.147,1.126,1.181]],false);
       utilityStrip(grille,[[0,.559,.659],[.19,.559,.659]],false);
@@ -1641,7 +1650,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       doorMirrors(.933,1.423,1.671,paint,2.13);
       break;
     case 'van20':
-      utilityStrip(headlights,[[.519,.868,.954],[.563,.881,1.002],[.859,.934,1.038],[.956,.956,1.04]],true,[[2.074,1.007,1.073],[1.969,1.102,1.115]]);
+      utilityStrip(headlights,[[.519,.86,.931],[.563,.869,.986],[.859,.913,1.054],[.956,.934,1.061]],true,[[2.112,.996,1.096],[1.997,1.127,1.14]]);
       utilityStrip(grille,[[0,.811,.885],[.44,.811,.885],[.53,.848,.88]]);
       utilityStrip(grille,[[0,.304,.789],[.487,.304,.789],[.563,.33,.781],[.63,.392,.775]]);
       utilityStrip(grille,[[.68,.371,.477],[.787,.371,.711],[.859,.368,.752],[.956,.355,.772]]);
