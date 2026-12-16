@@ -616,8 +616,8 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     e46330cd:[[640,340,775,1770,2040],bmwTail],
     e82135i: [[680,370,785,1810,1960],[803,445,750,1870,2180]],
     s2000:   [[620,440,745,1720,1840],[765,380,805,1870,2055]],
-    nb1:     [[610,375,740,1655,1800],[710,345,765,1760,1940]],
-    nb8:     [[645,310,700,1660,1810],[710,345,765,1760,1940]],
+    nb1:     [[610,375,750,1590,1815],[710,375,735,1725,1935]],
+    nb8:     [[645,315,705,1610,1805],[710,375,735,1725,1935]],
     nc1:     [[655,335,700,1730,1845],[715,360,745,1825,1960]],
     nc:      [[660,395,695,1730,1840],[715,360,745,1825,1960]],
     nd:      [[600,465,715,1685,1780],[725,350,745,1795,1930]]
@@ -871,6 +871,30 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
   }
 });
 
+test('NB front wings flank a shallow bonnet bulge and the doors tuck in between the arches',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['nb1','nb8']){
+    const body=models[id].shell.children[0];
+    body.updateWorldMatrix(true,false);
+    for(const side of [-1,1]){
+      const height=x=>{
+        ray.set(new T.Vector3(side*x,2,1.135),new T.Vector3(0,-1,0));
+        return ray.intersectObject(body)[0].point.y;
+      };
+      const valley=height(.22);
+      assert.ok(height(0)-valley>.02&&height(0)-valley<.05,id+' bonnet centre');
+      assert.ok(height(.64)>valley+.04,id+' raised front wing');
+      const width=(y,z)=>{
+        ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+        return Math.abs(ray.intersectObject(body)[0].point.x);
+      };
+      const waist=width(.68,0);
+      for(const z of [-1.135,1.135])assert.ok(width(.68,z)>waist+.018,id+' tucked waist');
+      assert.ok(width(.2,0)<waist-.05,id+' sill return');
+    }
+  }
+});
+
 test('early and late MX-5 front bumpers have different intakes on both sides',()=>{
   const ray=new T.Raycaster();
   const painted=(id,x,y)=>{
@@ -883,7 +907,11 @@ test('early and late MX-5 front bumpers have different intakes on both sides',()
   };
   for(const side of [-1,1]){
     // NB1 has a plain apron. NC1 has a narrow oval mouth and small side openings.
-    assert.ok(painted('nb1',side*.58,.34)&&!painted('nb8',side*.58,.34));
+    assert.ok(painted('nb1',side*.58,.395)&&!painted('nb8',side*.58,.395));
+    // The early car has a wide smile with a flat top and a dipped lower edge.
+    assert.ok(!painted('nb1',side*.05,.26)&&painted('nb1',side*.36,.26));
+    assert.ok(!painted('nb1',side*.415,.35)&&painted('nb8',side*.415,.35));
+    assert.ok(painted('nb1',side*.15,.42)&&!painted('nb8',side*.15,.42));
     assert.ok(painted('nc1',side*.19,.269)&&!painted('nc',side*.19,.269));
     assert.ok(painted('nc1',side*.68,.365)&&!painted('nc',side*.68,.365));
   }
