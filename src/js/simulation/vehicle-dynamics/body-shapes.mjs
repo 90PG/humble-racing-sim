@@ -12,6 +12,18 @@ const F458_SHAPE={
   glassRoof:[0,2],rearPillar:-1.08
 };
 
+// 三厢车俯视截面。lamp 为灯座折线的 [半宽, 进深]，末两点确定回到翼子板的方向。
+// 后杠前两折与灯座平行，给出三处折点的半宽、上沿第一折的半宽和外角斜率。
+function notchbackPlan(lamp,[flat,bend,corner,lipBend,sweep]){
+  const [a,b,c,d]=lamp;
+  const slope=(p,q)=>(q[1]-p[1])/(q[0]-p[0]);
+  return {
+    first:slope(a,b),second:slope(b,c),lipBend,
+    lamp:{flat:a[0],bend:b[0],corner:c[0],sweep:slope(c,d)},
+    bumper:{flat,bend,corner,sweep}
+  };
+}
+
 // BMW 双门手册，前期 09/01 第 133 页，后期 09/03 第 155 页。两款共用 2725 mm 轴距。
 // https://www.bmwsections.com/docs/d.php?file=2002_3_series_coupe
 // https://www.bmwsections.com/docs/d.php?file=2004_manual_3_series_coupe
@@ -19,13 +31,14 @@ function e46Coupe(facelift){
   return {
     rimColor:facelift?0xc3c8cb:0xc0c3c9,sill:.163,frontSill:facelift?.19:.185,
     sideTaper:.078,archLiners:true,archMargin:.025,paintRoughness:.46,headIntensity:.55,
-    body:[[-2.3575,.552,.998],[-1.805,.853,1.011,.046,.111],
+    body:[[-2.3575,.552,.998],[-1.805,facelift?.83:.849,1.011,.046,.111],
       [-1.484,.8785,.995,.03937,.095],[.922,.8785,.927,.052,.111],
       [1.515,.873,.865,.044,.118],[1.738,.852,.819,.032,.108],[2.1305,.761,.692]],
-    rearProfile:{curve:[.351,.054],corner:.365,followShoulder:true,recess:.027,
-      deck:{glassEdge:[[0,1.044,-1.838],[.377,1.04,-1.805],[.619,1.04,-1.695]],
-        ridge:[.454,1.002,-2.192],lipBase:-2.21,bendHeight:.994},
-      rows:[[.998,.078],[.9,.098],[.659,.065],[.621,0],[.359,.034],[.245,.13]]},
+    rearProfile:{recess:.027,
+      plan:notchbackPlan([[.351,0],[.552,.032],[.675,.09],[.756,.247]],
+        facelift?[.25,.53,.714,.526,2.1]:[.33,.626,.729,.51,1.94]),
+      deck:{glassEdge:[[0,1.044,-1.838],[.377,1.04,-1.805],[.619,1.04,-1.695]]},
+      rows:[[.998,.078],[.9,.098],[.659,.065],[.621,0],[.359,facelift?.013:.011],[.245,.13]]},
     noseSlope:facelift?[.23,.082]:[.235,.098],valanceInset:.043,
     noseEdge:facelift?
       [[0,2.1305],[.298,2.1305],[.498,2.047],[.668,1.942],[.837,1.749]]:
@@ -274,13 +287,13 @@ const CAR_SHAPES={
   e82135i:{
     rimColor:0xb6bcc4,sill:.176,frontSill:.198,sideTaper:.096,archLiners:true,paintRoughness:.4,
     headIntensity:.54,
-    body:[[-2.279,.486,1.037],[-1.726,.842,1.035,.05,.125],
+    body:[[-2.279,.486,1.037],[-1.726,.827,1.035,.05,.125],
       [-1.452,.874,1.03,.048,.12],[.903,.871,.975,.063,.114],
       [1.49,.86,.917,.047,.137],[1.756,.851,.875,.04,.15],[2.081,.758,.751]],
-    rearProfile:{curve:[.341,.036],corner:.418,followShoulder:true,recess:.036,
-      deck:{glassEdge:[[0,1.057,-1.795],[.35,1.056,-1.753],[.612,1.068,-1.632]],
-        ridge:[.382,1.032,-2.134],lipBase:-2.145,bendHeight:1.031},
-      rows:[[1.037,.072],[.91,.101],[.687,.074],[.628,0],[.372,.018],[.235,.148]]},
+    rearProfile:{recess:.036,
+      plan:notchbackPlan([[.341,0],[.486,.022],[.66,.145],[.758,.313]],[.176,.581,.7,.455,1.77]),
+      deck:{glassEdge:[[0,1.057,-1.795],[.35,1.056,-1.753],[.612,1.068,-1.632]]},
+      rows:[[1.037,.072],[.91,.101],[.687,.074],[.628,0],[.372,.016],[.235,.148]]},
     noseSlope:[.306,.084],valanceInset:.04,
     noseEdge:[[0,2.081],[.326,2.081],[.533,2.047],[.692,1.974],[.838,1.772]],
     lampEdges:[
@@ -315,13 +328,13 @@ const CAR_SHAPES={
   cl7:{
     rimColor:0xb5b8ba,sill:.162,frontSill:.197,sideTaper:.071,archLiners:true,archMargin:.024,paintRoughness:.48,
     headIntensity:.56,
-    body:[[-2.377,.517,1.064],[-1.806,.858,1.073,.049,.149],
+    body:[[-2.377,.517,1.064],[-1.806,.847,1.073,.049,.149],
       [-1.455,.88,1.056,.04341,.132],[1.081,.88,.955,.064,.127],
       [1.507,.876,.914,.046,.136],[1.727,.865,.87,.037,.129],[2.293,.735,.698]],
-    rearProfile:{curve:[.306,.034],corner:.425,followShoulder:true,recess:.032,
-      deck:{glassEdge:[[0,1.102,-1.876],[.359,1.097,-1.831],[.617,1.101,-1.715]],
-        ridge:[.397,1.065,-2.222],lipBase:-2.258,bendHeight:1.057},
-      rows:[[1.064,.059],[.924,.085],[.742,.06],[.685,0],[.342,.018],[.311,.003],[.213,.063]]},
+    rearProfile:{recess:.032,
+      plan:notchbackPlan([[.306,0],[.517,.032],[.692,.132],[.795,.349]],[.269,.544,.721,.471,2.09]),
+      deck:{glassEdge:[[0,1.102,-1.876],[.359,1.097,-1.831],[.617,1.101,-1.715]]},
+      rows:[[1.064,.059],[.924,.085],[.742,.06],[.685,0],[.342,.009],[.311,.002],[.213,.063]]},
     noseSlope:[.27,.109],valanceInset:.021,
     noseEdge:[[0,2.293],[.302,2.293],[.558,2.175],[.727,1.988],[.85,1.742]],
     lampEdges:[

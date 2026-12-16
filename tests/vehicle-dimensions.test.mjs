@@ -572,6 +572,38 @@ test('coupe and Accord shoulders continue over the lamps without a hollow at the
   }
 });
 
+test('rear quarters follow the plan drawings from the bumper to the wheel arches',()=>{
+  // Half-width in mm at each distance forward from the rearmost body point.
+  // Cut the actual triangles, including the folds between successive bumper vertices.
+  const stations=[100,180,250,300,400,500,650,800];
+  for(const [id,widths] of [
+    ['e46330ci',[714,771,790,802,820,835,856,870]],
+    ['e46330cd',[655,736,762,775,791,808,835,855]],
+    ['e82135i', [609,706,743,760,785,812,852,866]],
+    ['cl7',     [641,724,775,792,816,836,859,872]]
+  ]){
+    const body=models[id].shell.children[0];
+    const {position:p}=body.geometry.attributes;
+    const rear=new T.Box3().setFromBufferAttribute(p).min.z;
+    for(const [i,mm] of stations.entries()){
+      const z=rear+mm/1000;
+      let left=0,right=0;
+      for(let a=0;a<p.count;a++){
+        const b=a%3===2?a-2:a+1;
+        const za=p.getZ(a),zb=p.getZ(b);
+        if((za>z)===(zb>z))continue;
+        const x=lerp(p.getX(a),p.getX(b),(z-za)/(zb-za));
+        left=Math.max(left,-x);
+        right=Math.max(right,x);
+      }
+      for(const width of [left,right]){
+        assert.ok(Math.abs(width*1000-widths[i])<20,
+          id+' at '+mm+' mm from rear, half-width '+Math.round(width*1000)+' mm, expected '+widths[i]);
+      }
+    }
+  }
+});
+
 test('notchback bumpers taper below the lamps and keep hard edges on painted panels',()=>{
   // Sample the actual shell just above and below the step. In rear three-quarter
   // photos it narrows towards the wheel instead of cutting across the flank.
