@@ -403,6 +403,40 @@ test('representative alloys have the right number of visible spokes, including t
   }
 });
 
+test('E60 rear glass bows into a short raised boot lid and meets it without a step',()=>{
+  const {shell,paint}=models.e60535d;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  const surface=(x,z)=>{
+    ray.ray.origin.set(x,2,z);
+    return ray.intersectObjects(shell.children,true)[0];
+  };
+  // Check the visible silhouette against the side and plan views on p. 28
+  // of BMW's 2009 5 Series brochure. Allow for the simplified facets.
+  const glass=surface(0,-1.65).object.material;
+  assert.ok(glass!==paint&&glass!==models.e60535d.roof);
+  const seam=x=>{
+    let previous=surface(x,-1.75);
+    assert.ok(previous.object.material===glass);
+    for(let mm=1755;mm<=2060;mm+=5){
+      const hit=surface(x,-mm/1000);
+      assert.ok(hit&&Math.abs(previous.point.y-hit.point.y)<.005,'step or gap at '+[x,mm]);
+      if(hit.object.material===paint)return hit.point;
+      assert.ok(hit.object.material===glass);
+      previous=hit;
+    }
+    assert.fail('missing glass to boot transition at '+x);
+  };
+  const centre=seam(0),lip=surface(0,-2.42).point;
+  assert.ok(centre.z-lip.z>.39&&centre.z-lip.z<.47);
+  assert.ok(centre.y-lip.y>.025&&centre.y-lip.y<.06);
+  for(const x of [-.58,.58]){
+    const corner=seam(x);
+    assert.ok(corner.z-centre.z>.09&&corner.z-centre.z<.15);
+    assert.ok(corner.y<centre.y&&corner.y>centre.y-.03);
+  }
+});
+
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
   for(const id of ['e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','city13','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
