@@ -73,7 +73,7 @@ export function createPowertrain(context){
     city13:'铃木 Swift（2013）',
     utility16:'丰田 RAV4（2016 美规 LE 2.5 AWD，17 英寸）',
     gt93:'丰田 Supra RZ（1993 日规 JZA80，6MT）',
-    tour01:'丰田 Mark II iR-V（JZX110）',
+    tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
     sport95:'日产 Skyline GT-R（R33）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，美规 2005 四门版）',
     f45tourer:'宝马 218i Active Tourer（F45，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
@@ -666,16 +666,16 @@ export function createPowertrain(context){
       torqueCurve:[[800,165],[1800,298],[2800,395],[3600,431],[4400,421],[5000,390],[5600,351],[6200,312],[7000,251]],
       topSpeed:250/3.6,aeroDownforce:.00012,aeroDrag:.00029,suspK:49200,suspD:4150,travel:.125
     },
-    // Toyota Mark II JZX110 iR-V, successor to the JZX100 Chaser
+    // Toyota Chaser Tourer V（1998 年 8 月 GF-JZX100，5MT）。沿用 tour01 以兼容存档。
     tour01:{
-      id:'tour01',name:'涡轮运动轿车 · 2.5T 后驱',tag:'涡轮运动轿车',cyl:6,drive:'rwd',
+      id:'tour01',name:'Chaser Tourer V · 2.5T 后驱',tag:'Chaser Tourer V',cyl:6,drive:'rwd',
       paintColor:0xeae6da,caliperColor:0x928877,rideLift:0,
-      wheelbase:2.78,bodyLength:4.735,mass:1520,brakeForce:23600,cgHeight:.51,wheelR:.312,maxSteer:.62,wdF:.54,bal:.045,tw:1.485,axleTracks:[1.495,1.475],rollF:.56,
-      tyreW:[215,225],tyreProfile:[[45,17],[45,17]],tire:6,diff:{rear:{preload:32,lock:.22,coast:.09}},
+      wheelbase:2.73,bodyLength:4.715,mass:1480,brakeForce:23600,cgHeight:.49,wheelR:.3157,maxSteer:.62,wdF:.54,bal:.045,tw:1.4875,axleTracks:[1.485,1.49],rollF:.56,
+      tyreW:[205,225],tyreProfile:[[55,16],[50,16]],tire:6,diff:{rear:{preload:32,lock:.22,coast:.09}},
       maxRpm:7100,redline:6900,shiftUp:6550,shiftDn:2460,idleRpm:780,launchRpm:2600,pedalRate:11,shiftTime:.23,boostRate:6.6,
       gears:[3.251,1.955,1.31,1,.753],final:3.727,reverseRatio:3.18*3.727,
-      torqueCurve:[[780,141],[1600,265],[2400,378],[3800,375],[4800,366],[5600,344],[6200,317],[7100,236]],
-      topSpeed:240/3.6,aeroDownforce:.00004,aeroDrag:.0003,suspK:39700,suspD:3750,travel:.15
+      torqueCurve:[[780,141],[1600,265],[2400,377.6],[3800,375],[4800,366],[5600,344],[6200,317],[7100,236]],
+      topSpeed:180/3.6,aeroDownforce:.00004,aeroDrag:.0003,suspK:39700,suspD:3750,travel:.15
     },
     // Nissan Skyline GT-R R33
     sport95:{
