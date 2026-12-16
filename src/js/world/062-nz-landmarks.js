@@ -936,7 +936,128 @@ const NZ_REGIONAL_TOWERS=[
 ].map(m=>({...m,model:'regionaltower',kind:'tower',rx:m.footprint?m.footprint[0]/2:m.style==='water'?7:4,
   rz:m.footprint?m.footprint[1]/2:m.style==='water'?7:4}));
 
+// Manfeild Park, Feilding. Approximate roof footprints from aerial imagery.
+// Local +X follows the main straight towards turn one, +Z faces the track.
+// Keep these in the race POI's scenery layer, outside the departure catalogue.
+function nzManfeildFacilities(track){
+  const [x,z]=track.start;
+  const angle=Math.atan2(.557,.830),c=Math.cos(angle),s=Math.sin(angle);
+  return [
+    ['Pit building','manfeildPit',-84,-27,36,8,9],
+    // Capacities from manfeild.co.nz/motorsport. Paddock assignments approximate.
+    ['Open bays','manfeildBays',-107,-91,25,7,5],
+    ['Single garages','manfeildSingles',-175,-86,22.2,3,4],
+    ['Scrutineering','manfeildInspection',-130,-106,9,6,5],
+    ['Grandstand','manfeildStand',-184,-37,25,7,8],
+    ['Race control','manfeildControl',-151,-29,5,5,12],
+  ].map(([label,model,u,v,halfWidth,halfDepth,h])=>({
+    n:'Manfeild · '+label,model,x:x+c*u-s*v,z:z+s*u+c*v,
+    yaw:-angle*180/Math.PI,h,rx:c*halfWidth+s*halfDepth,rz:s*halfWidth+c*halfDepth,
+    kind:'stadium',
+  }));
+}
+
+// Two banks of 15 covered work spaces, open to the apron on both sides.
+function nzManfeildBays(mark,add,box){
+  const steel=0x49575a;
+  box(0,1.65,0,49.5,3.3,.16,0xb7bcb8);
+  for(const side of [-1,1]){
+    add(new T.BoxGeometry(50.4,.19,7.3).rotateX(side*.15),0xe1e3dd,0,3.94,side*3.55);
+    box(0,3.31,side*7.1,50.4,.32,.15,0x803e36);
+    for(let i=0;i<=15;i++){
+      const x=(i-7.5)*3.3;
+      box(x,1.66,side*6.6,.15,3.32,.15,steel);
+      add(new T.BoxGeometry(.13,.21,7).rotateX(side*.15),steel,x,3.73,side*3.4);
+      if(i<15)box(x+1.65,3.03,side*7,.62,.3,.1,0xf6f1db);
+    }
+  }
+  box(0,4.48,0,50.5,.2,.42,steel);
+}
+
+function nzManfeildSingles(mark,add,box){
+  box(0,1.62,0,44.4,3.24,5.9,0xd6d4c7);
+  add(new T.BoxGeometry(45,.2,6.6).rotateX(-.055),0x8e999c,0,3.43,0);
+  box(0,3.38,3.26,45,.36,.13,0x48545c);
+  for(let i=0;i<12;i++){
+    const x=(i-5.5)*3.7;
+    box(x,1.44,2.99,3.28,2.88,.12,0x414e55);
+    box(x,1.4,3.07,3.05,2.8,.08,0x98a8ac);
+    box(x,.82,3.14,.48,.08,.1,0x34434b);
+  }
+}
+
+function nzManfeildInspection(mark,add,box){
+  for(const side of [-1,1]){
+    box(side*8.8,2,0,.25,4,11,0xb8c1c2);
+    box(0,3.78,side*5.45,18,.48,.18,0x9e3d32);
+    box(0,1.8,side*5.4,.22,3.6,.22,0x445559);
+    add(new T.BoxGeometry(18.6,.23,6.2).rotateX(side*.16),0xdbe0dd,0,4.48,side*3);
+  }
+}
+
+function nzManfeildPit(mark,add,box){
+  const steel=0x40515b,wall=0xe5e3d9,red=0xb13229;
+  box(0,2.1,0,72,4.2,14,wall);
+  box(0,4.25,0,73,.3,15.8,steel);
+  for(let i=0;i<10;i++){
+    const x=i*5-22.5;
+    box(x,1.8,7.04,4.7,3.6,.12,steel);
+    box(x,3.85,7.1,1.2,.34,.16,red);
+    box(x,1.72,7.13,4.45,3.4,.1,0xa4adb0);
+    box(x,2.4,7.21,4.2,.43,.08,0x415a64);
+    box(x,2,-7.05,4.5,3.8,.14,0x899497);
+  }
+  for(const side of [-1,1]){
+    box(side*30,2.4,7.1,8,1.5,.16,0x36596a);
+    box(side*26,1.35,7.18,1.3,2.7,.14,steel);
+  }
+  box(0,5.95,0,70,3.1,12,wall);
+  for(const side of [-1,1]){
+    box(0,6.23,side*6.06,69,1.88,.14,0x36596a);
+    for(let i=-17;i<=17;i++)box(i*2,6.22,side*6.17,.11,2,.14,wall);
+    box(0,7.51,side*7,72.24,.38,.28,red);
+    const roof=new T.BoxGeometry(73,.25,7.4).rotateX(side*.13);
+    add(roof,0xc6cdcb,0,8.07,side*3.55);
+  }
+  box(0,8.58,0,73,.2,.42,steel);
+  for(let i=-8;i<=8;i++)box(i*4.4,4.94,7.64,.08,1.1,.08,steel);
+  box(0,5.48,7.64,71,.09,.09,steel);
+}
+
+function nzManfeildStand(mark,add,box){
+  const steel=0x485659;
+  for(let row=0;row<9;row++){
+    const z=4-row*.89,h=.55+row*.42;
+    box(0,h/2,z,50,h,.91,0xa6a79f);
+    for(const x of [-18,-6,6,18])box(x,h+.12,z,10.9,.24,.48,row%3?0x466778:0x889799);
+  }
+  for(let x=-24;x<=24;x+=6){
+    box(x,3.8,-4.6,.23,7.6,.23,steel);
+    box(x,7.24,.1,.17,.31,10.7,steel);
+    add(new T.BoxGeometry(.16,.18,4.8).rotateX(-.53),steel,x,5.95,-2.58);
+  }
+  add(new T.BoxGeometry(51,.28,11).rotateX(-.06),0xd6d7cb,0,7.72,.1);
+  box(0,7.88,5.56,51,.55,.18,0xb63930);
+  box(0,4.5,-4.82,50,1.6,.14,0x909998);
+}
+
+function nzManfeildControl(mark,add,box){
+  box(0,4,0,7,8,7,0xf0eee3);
+  for(const y of [3,6]){
+    box(0,y,3.52,6,1.45,.14,0x38545f);
+    box(0,y-1,0,7.4,.23,7.5,0x59676b);
+  }
+  box(0,8,0,10,.48,9,0xb33127);
+  box(0,9.35,0,9,2.25,8,0x304e5d);
+  for(const x of [-4.45,-2.2,0,2.2,4.45])
+    for(const z of [-4,4])box(x,9.35,z,.15,2.3,.15,0xe8ebe4);
+  box(0,10.68,0,10.2,.48,9.2,0xe7e5da);
+  box(-3,12,0,.1,3,.1,0x454b4c);
+}
+
 const NZ_MODEL_BUILDERS={
+  manfeildBays:nzManfeildBays,manfeildSingles:nzManfeildSingles,manfeildInspection:nzManfeildInspection,
+  manfeildPit:nzManfeildPit,manfeildStand:nzManfeildStand,manfeildControl:nzManfeildControl,
   castlepointlighthouse:nzCastlepoint,
   regionaltower:nzRegionalTower,
   hukafalls:nzBuildHukaFalls,churchofthegoodshepherd:nzBuildGoodShepherd,moerakiboulders:nzBuildMoeraki,

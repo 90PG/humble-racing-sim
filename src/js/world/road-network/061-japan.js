@@ -2980,7 +2980,10 @@ if(typeof NZ_INDEX!=='undefined'&&NZ_INDEX)
     trail:{fixSeed:4600},
     sceneOf:j=>NZ_SCENE[j.region]||NZ_SCENE['south-island'],
     landmarkModel:(...a)=>nzLandmarkModel(...a), // 手作地标分派（062-nz-landmarks），其余落回通用盒塔
-    extraLandmarks:()=>NZ_EXTRA_LANDMARKS,       // 包 POI 榜外的真地标（天空塔等）+ 公路巨型地标物
+    extraLandmarks:()=>{
+      const track=typeof NATION_TRACKS!=='undefined'&&NATION_TRACKS?.nz?.find(t=>t.id==='manfeild');
+      return track?NZ_EXTRA_LANDMARKS.concat(nzManfeildFacilities(track)):NZ_EXTRA_LANDMARKS;
+    },       // 包 POI 榜外的真地标（天空塔等）+ 公路巨型地标物
   });
 
 // track.nation 赛段的 stage API 解析（110 makeTrack / 120 loadStage / 530 stageThumb 共用）
