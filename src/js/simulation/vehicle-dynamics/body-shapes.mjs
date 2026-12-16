@@ -148,12 +148,12 @@ const nnrY=y=>(606-y)*nnr.height/(606-92)/1000;
 // 敞篷车在后舱壁和风挡根部各留一个截面。座舱内沿、风挡和车身共用边界。
 // windscreenTop 为外框高度、半宽和上角 Z。seat 为座椅中心 Z，hoop 为防滚架顶高。
 function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,...shape}){
-  // 每个截面给出纵向位置、上沿和腰线高度。肩面按相同斜率内收，
+  // 截面依次给出纵向位置、上沿高度、腰线高度和可选的收腰量。肩面按相同斜率内收，
   // 让每段的两个三角形共面。后轴到灯角的腰线等高，肩面不中断。
   // NC 的轮眉从侧板外扩到标称车宽。
   const waist=Math.max(...sections.map(row=>row[2]));
-  const side=sections.map(([z,y,h])=>[
-    z,halfWidth-(waist-h)*shape.sideTaper,y,(y-h)*shoulder,y-h
+  const side=sections.map(([z,y,h,inset=0])=>[
+    z,halfWidth-(waist-h)*shape.sideTaper-inset,y,(y-h)*shoulder,y-h
   ]);
   const [,,[back,rw,ry,ri],[cowl,fw,fy,fi]]=side;
   const [height,wide,top]=windscreenTop;
@@ -174,19 +174,22 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
 // https://getoutlines.com/blueprints/3209/2002-mazda-mx-5-miata-cabriolet-blueprints
 function nbRoadster(facelift){
   return roadsterShape({
-    rimColor:0xc2c7cf,sill:.146,frontSill:facelift?.175:.18,sideTaper:.086,headIntensity:.53,
-    halfWidth:.84,shoulder:.81,
-    sections:[[-1.55,.88,.719],[-1.135,.895,.719],[-.932,.875,.709],
-      [.389,.829,.68],[1.135,.813,.687],[1.512,.753,.625]],
-    tail:{z:-2.025,bend:.627,curve:[.302,.049],corner:.263,
-      outline:[[.344,.676,.743],[.4,.637,.788],[.627,.642,.789],[.695,.652,.782],[.764,.687,.748]],
-      rows:[[.849,.098],[.614,.063],[.566,0],[.414,.012],[.28,.079]]},
-    nose:{z:1.935,bend:.56,curve:[.28,.054],corner:facelift?.244:.216,
+    rimColor:0xc2c7cf,sill:.157,frontSill:facelift?.181:.185,sideTaper:.093,headIntensity:.53,
+    halfWidth:.84,shoulder:1.04,hoodRise:.128,rockerInset:.058,
+    sections:[[-1.516,.887,.702],[-1.135,.901,.702],[-.913,.86,.69,.024],
+      [.42,.827,.69,.024],[1.135,.859,.701],[1.49,.762,.623]],
+    tail:{z:-2.025,bend:.598,curve:[.224,.048],corner:.324,
+      outline:[[.369,.663,.719],[.386,.632,.744],[.43,.613,.761],
+        [.598,.608,.78],[.681,.614,.774],[.723,.638,.753],[.741,.675,.719]],
+      rows:[[.866,.097],[.585,.067],[.534,0],[.385,.011],[.296,.064]]},
+    nose:{z:1.935,bend:.561,curve:[.213,.077],corner:.316,lipWidth:facelift?.702:.657,
       outline:facelift?
-        [[.311,.606,.645],[.352,.588,.68],[.56,.587,.719],[.622,.59,.721],[.682,.615,.698],[.702,.643,.677]]:
-        [[.358,.556,.59],[.407,.539,.647],[.56,.544,.697],[.661,.547,.707],[.719,.572,.681],[.741,.607,.65]],
-      rows:facelift?[[.727,.213],[.537,0],[.175,.066]]:[[.694,.202],[.493,0],[.18,.086]]},
-    opening:.608,windscreenTop:[1.24,.558,-.057],windscreenFrame:.042,seat:-.488
+        [[.313,.616,.637],[.333,.592,.66],[.401,.59,.691],[.561,.587,.721],
+          [.64,.594,.717],[.695,.619,.691],[.708,.644,.675]]:
+        [[.362,.555,.588],[.389,.533,.622],[.448,.532,.651],[.561,.54,.696],
+          [.643,.541,.706],[.701,.548,.697],[.742,.576,.669],[.753,.61,.643]],
+      rows:facelift?[[.687,.155],[.536,0],[.252,.026],[.181,.089]]:[[.647,.123],[.51,0],[.224,.036],[.185,.115]]},
+    opening:.612,windscreenTop:[1.24,.545,-.047],windscreenFrame:.038,seat:-.473
   });
 }
 
