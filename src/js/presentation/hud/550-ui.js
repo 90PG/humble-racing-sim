@@ -339,6 +339,11 @@ const endDrag=e=>{if(e.pointerId===orbit.pid)orbit.dragging=false};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('dblclick',()=>resetOrbit(true));
 syncSettings()}
+function toggleHudMap(){
+  const hidden=document.body.classList.toggle('map-off');
+  $('hud-map')?.setAttribute('aria-pressed',String(!hidden));
+  return !hidden;
+}
 function handleShortcuts(){
   if(game.photo?.active||game.ferry?.active)return;
   if(game.ferry?.update())return;
@@ -360,6 +365,7 @@ function handleShortcuts(){
     else if(homeGarageOpen())closeHomeGarage();
     else if(netPanelOpen())closeNetPanel();
     else if($('panel').classList.contains('open'))closePanel();
+    else if(game.instruments?.hud?.fold())return;
     else toggleRacePause();
     return;
   }
@@ -378,8 +384,7 @@ function handleShortcuts(){
   if(!(net.on&&game.race.state!=='title')&&(game.input.consume('KeyN')||(demo.on&&game.input.consume('Space'))))nextStage();
   if(game.input.consume('KeyM'))toggleMute();
   if(game.input.consume('KeyB')){
-    document.body.classList.toggle('map-off');
-    game.race.message(document.body.classList.contains('map-off')?t('toast.mapHidden'):t('toast.mapShown'),1);
+    game.race.message(toggleHudMap()?t('toast.mapShown'):t('toast.mapHidden'),1);
   }
   if(game.input.consume('KeyC'))selectCamera((cameraMode+1)%2);
   if(game.input.consume('KeyV')&&!(net.on&&game.race.state!=='title')){

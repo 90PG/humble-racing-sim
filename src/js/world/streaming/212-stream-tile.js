@@ -1,20 +1,37 @@
-// ---------- 地形瓦片：离路 24 m 内有样点 → 2.5 m 细网格，其余 10 m 粗网格；细瓦片四边下垂裙边遮 LOD 接缝 ----------
+// ---------- 地形瓦片与路基 ----------
 // key=(ix+8192)*16384+(iz+8192)：偏置 8192 必须覆盖两国 iz 全域（NZ 远北 iz≈-4400、日本北海道
 // iz≈-6200）。旧偏置 4096 在 iz<-4096 时低位字段为负发生借位——key 与 (ix-1, iz+16384) 别名冲突，
 // streamTick 解码出假瓦位把异步构建全部建成虚空瓦（真瓦位永远建不出来，NZ 远北地形全是窟窿）。
 const tileKey=(ix,iz)=>(ix+8192)*16384+(iz+8192);
-function tileFine(ix,iz){
+function tileDivisions(ix,iz){
   // Preserve narrow gorges and shorelines beyond the road detail radius.
-  if(game.track.nation==='nz'&&cityApi.landmarkTerrain?.fine(ix,iz))return true;
+  if(game.track.nation==='nz'&&cityApi.landmarkTerrain?.fine(ix,iz))return FINE_DIV;
   if(game.track.nation==='nz'&&typeof NZ_SCENIC_DEM!=='undefined'){
     for(const layers of Object.values(NZ_SCENIC_DEM))for(const {elevGrid} of layers){
       const [x,z,step,w,h]=elevGrid;
-      if(step<=FINE_CELL&&(ix+1)*TILE>x&&ix*TILE<x+step*(w-1)&&(iz+1)*TILE>z&&iz*TILE<z+step*(h-1))return true;
+      if(step<=FINE_CELL&&(ix+1)*TILE>x&&ix*TILE<x+step*(w-1)&&(iz+1)*TILE>z&&iz*TILE<z+step*(h-1))return FINE_DIV;
     }
   }
-  const x0=ix*TILE,z0=iz*TILE,pts=samplesNear(x0+TILE*.5,z0+TILE*.5,TILE*.7071+TILE_SKEW,stream._near);
-  for(let m=0;m<pts.length;m++){const p=game.track.samples[pts[m]].p,dx=Math.max(x0-p.x,0,p.x-(x0+TILE)),dz=Math.max(z0-p.z,0,p.z-(z0+TILE));if(dx*dx+dz*dz<TILE_SKEW*TILE_SKEW)return true}
-  return false;
+  const x0=ix*TILE,z0=iz*TILE,track=game.track;
+  if(track.nation==='nz'){
+    // Bound the entire segment and both verges, including the bend between
+    // stations. Use the maximum measured width without materialising samples.
+    const pad=track.width*.5+CITY_SHOULDER_WIDTH+track.curveMargin;
+    const reach=TILE/2+150+pad+track.spatial.maxSpan,P=track.positions;
+    let div=TILE/8;
+    for(const i of samplesNear(x0+TILE/2,z0+TILE/2,reach,stream._near)){
+      const a=i*4,b=track.roadOf[i]===track.roadOf[i+1]?a+4:a;
+      const dx=Math.max(x0-Math.max(P[a],P[b]),0,Math.min(P[a],P[b])-x0-TILE);
+      const dz=Math.max(z0-Math.max(P[a+2],P[b+2]),0,Math.min(P[a+2],P[b+2])-z0-TILE);
+      const d2=dx*dx+dz*dz;
+      if(d2<=(50+pad)**2)return FINE_DIV;
+      if(d2<=(150+pad)**2)div=TILE/5;
+    }
+    return div;
+  }
+  const pts=samplesNear(x0+TILE*.5,z0+TILE*.5,TILE*.7071+TILE_SKEW,stream._near);
+  for(let m=0;m<pts.length;m++){const p=track.samples[pts[m]].p,dx=Math.max(x0-p.x,0,p.x-(x0+TILE)),dz=Math.max(z0-p.z,0,p.z-(z0+TILE));if(dx*dx+dz*dz<TILE_SKEW*TILE_SKEW)return FINE_DIV}
+  return COARSE_DIV;
 }
 // A merged pavement can extend beyond either source strip. Every terrain
 // vertex of an overlapping cell must sit below the final triangle plane.
@@ -67,7 +84,7 @@ function cityLotSampler(tile,beds){
     const ix=Math.floor(x/TILE),iz=Math.floor(z/TILE),id=tileKey(ix,iz);
     let next=neighbours.get(id);
     if(!next){
-      const div=tileFine(ix,iz)?FINE_DIV:COARSE_DIV;
+      const div=tileDivisions(ix,iz);
       next={x0:ix*TILE,z0:iz*TILE,cell:TILE/div,div,h:[]};
       neighbours.set(id,next);
     }
@@ -84,7 +101,7 @@ function cityLotSampler(tile,beds){
   return (x,z)=>tileSurfaceHeight(tile,x,z)??tileHeightAt(x,z)??ahead(x,z);
 }
 function* buildTile(ix,iz){
-  const S=stream,st=game.stageDef,x0=ix*TILE,z0=iz*TILE,fine=tileFine(ix,iz),div=fine?FINE_DIV:COARSE_DIV,cell=TILE/div,nv=(div+1)*(div+1),h=new Float32Array(nv),col=new Float32Array(nv*3),c=new T.Color(),hiC=new T.Color(),dirtC=new T.Color(),grassHi=new T.Color(st.terrain.grassHi),lakes=S.lakes,wc=lakes.map(L=>new T.Color(L.color));
+  const S=stream,st=game.stageDef,x0=ix*TILE,z0=iz*TILE,div=tileDivisions(ix,iz),fine=div===FINE_DIV,cell=TILE/div,nv=(div+1)*(div+1),h=new Float32Array(nv),col=new Float32Array(nv*3),c=new T.Color(),hiC=new T.Color(),dirtC=new T.Color(),grassHi=new T.Color(st.terrain.grassHi),lakes=S.lakes,wc=lakes.map(L=>new T.Color(L.color));
   // Ground sampling reads adjoining boundary heights before it draws
   // the pavement. Prepare the shared geometry within the same frame budget.
   if(game.track.nation==='nz'&&S.deadline!==Infinity){

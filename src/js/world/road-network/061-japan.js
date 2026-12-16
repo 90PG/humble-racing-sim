@@ -878,7 +878,7 @@ function makeNationWorld(cfg){
       if(!Number.isFinite(height))height=0;
       const pilot=detail.corridor?.(x,z);
       if(pilot)height=lerp(height,pilot.h,smooth(clamp(pilot.edge/120,0,1)));
-      if(detail.dem)height=detail.dem.sample(x,z,height);
+      if(detail.dem)height=(detail.dem.overview||detail.dem.sample)(x,z,height);
       applied=true;
     }
     for(const fn of N._fine||[]){
@@ -921,12 +921,18 @@ function makeNationWorld(cfg){
       // older regional infill. Keep it as the fallback for holes in the 8 m
       // window and feather the change at the actual district boundary.
       if(absolute&&detail?.dem){
-        const recent=detail.dem.sample(x,z,h);
+        const recent=(detail.dem.overview||detail.dem.sample)(x,z,h);
         if(recent!==h&&!d.mask.contains(x,z))
           h=lerp(h,recent,smooth(d.mask.distance(x,z,160)/160));
       }
       height=lerp(height,h,smooth(clamp(edge/JAPAN_TERRAIN_BLEND,0,1)));
       break;
+    }
+    // Regional 10 m and Wellington 12 m grids should not mask native
+    // bare earth. Retain surveyed gorges, foundations and portals.
+    if(detail?.dem?.nativeSample){
+      const scenic=N._fine?.some(layer=>layer.step<=2.5&&layer.edgeDist(x,z)>=0);
+      if(!scenic)height=detail.dem.nativeSample(x,z,height);
     }
     if(landmarkTerrain)height=landmarkTerrain.terrain(x,z,height);
     return survey?survey.terrain(x,z,height):height;
@@ -1292,6 +1298,18 @@ function makeNationWorld(cfg){
       }
     }
     const seams=new Set();
+    // Apply the OSM fallback to the working rows only. Keep the cached
+    // regional and trunk packs, measured widths and explicit lane counts.
+    if(N.key==='nz'&&typeof NZ_SH35_TWO_LANE!=='undefined')for(let i=0;i<roads.length;i++){
+      if((i&511)===0&&due?.())yield;
+      const row=roads[i];
+      if(row[6]!==3||row[5]||datumRows.has(row)||!NZ_SH35_TWO_LANE.has(row[0]))continue;
+      const lane=row[4]===1?3.55:3.25;
+      if(Math.abs(row[2]-(lane*3+.35))>.051)continue;
+      const corrected=roads[i]=row.slice();
+      corrected[2]=row[4]===1?7.4:6.8;
+      corrected[6]=2;
+    }
     stitchOverlayRoads(roads,overlayRows,overlays,outsideWays,seams,datumRows,terrain);
     if(N.key==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined')for(const site of NZ_SCENIC_ACCESS){
       RallyRuntime.joinScenicAccess(site,roads,names,datumRows,terrain);
@@ -1521,13 +1539,18 @@ function makeNationWorld(cfg){
       1245760341:[-183538,199095]
     }:{};
     const segmentStep=(id,rank,structure,points,k)=>{
+      // Keep the driving grid equally fine on side streets and highways,
+      // including long segments whose endpoints straddle the window.
+      const dem=detail?.dem;
+      if(N.key==='nz'&&dem&&Math.min(points[k-4],points[k])<=dem.x+1800&&
+         Math.max(points[k-4],points[k])>=dem.x-1800&&Math.min(points[k-3],points[k+1])<=dem.z+1800&&
+         Math.max(points[k-3],points[k+1])>=dem.z-1800)return 2.5;
       if(N.key==='nz'&&structure===-1)return 6;
       if(splitWays.has(id))return 4;
       if(N.key==='japan'&&rinkaiApproach[id])return 5;
       if(N.key==='japan'&&rinkaiBore(id)&&Math.max(points[k-2],points[k+2])>-CITY_TUNNEL_COVER)return 2.5;
       if(clearanceByWay[id]||osakaDeckApproaches[id])return 4;
       if(map.measuredRoadProfiles?.[id])return 6;
-      const dem=detail?.dem;
       if(dem?.keys.length&&Math.abs(points[k]-dem.x)<2350&&Math.abs(points[k+1]-dem.z)<2350)return 8;
       const dense=map.stepByWay?.get(id),inside=dense!=null&&map.overlayMasks?.some(mask=>mask.contains((points[k-4]+points[k])*.5,(points[k-3]+points[k+1])*.5));
       if(inside)return structure!==0||points[k-1]||points[k+3]?Math.min(6,dense):dense;
@@ -1559,6 +1582,7 @@ function makeNationWorld(cfg){
       for(let k=4;k<points.length;k+=4){
         x0=Math.min(x0,points[k]);x1=Math.max(x1,points[k]);z0=Math.min(z0,points[k+1]);z1=Math.max(z1,points[k+1]);
         const step=segmentStep(id,rank,rd.structure,points,k);
+        if(N.key==='nz'&&step===2.5)rd.denseTerrain=true;
         size+=Math.max(1,Math.ceil(Math.hypot(points[k]-points[k-4],points[k+1]-points[k-3])/step));
       }
       rd._end=size-1;rd.bounds=[x0,z0,x1,z1];
@@ -2294,12 +2318,13 @@ function makeNationWorld(cfg){
     N.demPromise??=nzRoadTerrain(window.NZ_DEM8,projectNz);
     job.ready=N.demPromise.then(loader=>{
       N.demLoader=loader;
-      return loader.prepare(x,z);
+      return loader.prepare(x,z,N.nextDetail?.dem);
     }).then(surface=>{
       if(N.demJob!==job)return;
       // A failed retry has no new geometry. Keep the last usable surface
       // while waiting for the network instead of rebuilding empty windows.
-      if(!surface.keys.length&&N.nextDetail?.dem){
+      const previous=N.nextDetail?.dem;
+      if(previous&&(!surface.keys.length||N.demLoader.unchanged?.(previous,surface))){
         N.demAttempt=surface;
         N.demJob=null;
         return;

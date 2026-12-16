@@ -991,7 +991,7 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
         if(!before&&sample.patch?.complex||before?.complex&&!sample.patch)sample.boundary=sample.patch||before;
         if(i>rd._start&&i<rd._end&&!group&&!section&&!sample.grade&&!sample.patch&&
            !intersections?.patches.has(i-1)&&!intersections?.verges.has(2*i)&&!intersections?.verges.has(2*i+1)){
-          RallyRuntime.fitRoadStation(sample,positions,i);
+          RallyRuntime.fitRoadStation(sample,positions,i,rd.denseTerrain?rd:null);
         }
       }
       cache.set(i,sample);

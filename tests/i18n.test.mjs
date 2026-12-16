@@ -60,7 +60,8 @@ test('shared template keys match and only NZ exposes terrain downloads',()=>{
   const HD_ONLY=new Set(['doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.startNz','boot.logoNz',
     'hud.g.front','hud.g.back','hud.g.left','hud.g.right','hud.g.description',
     'view.dashboard','view.dashboard.universal','view.dashboard.personal','view.dashboard.hint',
-    'photo.title','photo.short','help.d.nzCar','nz.find','nz.north','nz.south','nz.all','nz.random']);
+    'photo.title','photo.short','help.d.nzCar','nz.find','nz.north','nz.south','nz.all','nz.random',
+    'tb.menu','tb.fold','tb.map']);
   const diff=[...a].filter(k=>!b.has(k)&&!BASE_ONLY.has(k)).concat([...b].filter(k=>!a.has(k)&&!HD_ONLY.has(k)));
   assert.deepEqual(diff.sort(),[],'两模板出现预期外的键集漂移');
   assert.deepEqual([...a].filter(k=>!b.has(k)).sort(),[...BASE_ONLY].sort());

@@ -25,7 +25,7 @@ export function pavementWidth(points,x,z,base){
 
 // Round a free corner by at most a small fraction of the narrower approach.
 // The bearing bisects the two unit directions even on unevenly sampled ways.
-export function fitRoadStation(s,P,i){
+export function fitRoadStation(s,P,i,road){
   const j=i*4,x=P[j],z=P[j+2];
   const ax=x-P[j-4],az=z-P[j-2],bx=P[j+4]-x,bz=P[j+6]-z;
   const a=Math.hypot(ax,az),b=Math.hypot(bx,bz);
@@ -33,8 +33,28 @@ export function fitRoadStation(s,P,i){
   const ux=ax/a,uz=az/a,vx=bx/b,vz=bz/b;
   const alignment=ux*vx+uz*vz;
   if(alignment<.05)return;
-  const length=Math.hypot(ux+vx,uz+vz);
-  s.t.x=(ux+vx)/length;s.t.z=(uz+vz)/length;
+  let tx=ux+vx,tz=uz+vz;
+  // Dense stations either side of a sharp OSM vertex can turn the inner
+  // shoulder back on itself. Average the bearing over one road width,
+  // stopping at the next anchored cross-section in either direction.
+  if(road&&Math.max(a,b)<=2.6){
+    const radius=(s.w*.5+1.1)*1.5;
+    const end=dir=>{
+      let k=i+dir,run=Math.abs(P[k*4+3]-P[j+3]);
+      while(run<radius&&k>road._start&&k<road._end&&!road.anchors?.includes(k)){
+        k+=dir;run=Math.abs(P[k*4+3]-P[j+3]);
+      }
+      const m=k*4,l=m-dir*4;
+      const t=run>radius?(run-radius)/(Math.abs(P[m+3]-P[l+3])||1):0;
+      return [lerp(P[m],P[l],t),lerp(P[m+2],P[l+2],t)];
+    };
+    const [x0,z0]=end(-1),[x1,z1]=end(1);
+    if((x1-x0)*tx+(z1-z0)*tz>radius){
+      tx=x1-x0;tz=z1-z0;
+    }
+  }
+  const length=Math.hypot(tx,tz);
+  s.t.x=tx/length;s.t.z=tz/length;
   s.r.x=s.t.z;s.r.z=-s.t.x;
   const bend=Math.hypot(vx-ux,vz-uz);
   if(bend>.01){
@@ -57,8 +77,11 @@ function forward(a,b){
   const dx=b.p.x-a.p.x,dz=b.p.z-a.p.z;
   const ox=b.r.x*(b.w*.5+1.1)-a.r.x*(a.w*.5+1.1);
   const oz=b.r.z*(b.w*.5+1.1)-a.r.z*(a.w*.5+1.1);
-  return dx*a.t.x+dz*a.t.z>Math.abs(ox*a.t.x+oz*a.t.z)+.002&&
-         dx*b.t.x+dz*b.t.z>Math.abs(ox*b.t.x+oz*b.t.z)+.002;
+  // A few millimetres of positive travel can still collapse an uphill
+  // inside edge to a vertical step. Keep at least half the centre run.
+  const run=.5*Math.hypot(dx,dz);
+  return dx*a.t.x+dz*a.t.z>Math.abs(ox*a.t.x+oz*a.t.z)+run&&
+         dx*b.t.x+dz*b.t.z>Math.abs(ox*b.t.x+oz*b.t.z)+run;
 }
 
 export function roadSections(a,b){

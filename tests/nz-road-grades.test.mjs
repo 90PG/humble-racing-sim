@@ -2,6 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gradeProfile,fitNzRoadGrades} from '../src/js/world/road-network/nz-road-grades.mjs';
 
+test('Whangara Road crosses the same drain at every road rank, on either DEM',()=>{
+  // Both surveys include the bare channel at x=480464, z=-331520.
+  for(const [step,raw] of [
+    [20/3,[6.06,6.14,6.03,4.97,4.15,5.10,6.21,6.26,6.28]],
+    [2.5,[6.30,6.35,6.37,5.70,2.80,2,3.13,6.03,6.47,6.46]]
+  ]){
+    const d=raw.map((_,i)=>i*step);
+    for(let rank=0;rank<=6;rank++){
+      const fit=(h,attrs={})=>{
+        const p=Float64Array.from(d.flatMap((x,i)=>[x,h[i],0,x]));
+        const road={rank,structure:0,_start:0,_end:h.length-1,...attrs};
+        fitNzRoadGrades(p,new Uint32Array(h.length),[road],new Map());
+        return h.map((_,i)=>p[4*i+1]);
+      };
+      const y=fit(raw);
+      assert.ok(Math.min(...y)>6&&Math.max(...y)<6.6);
+      assert.deepEqual(fit(raw,{datum:true}),raw);
+      assert.deepEqual(fit(raw,{structure:-1}),raw);
+      const climb=d.map(x=>x*.135);
+      assert.deepEqual(fit(climb),climb);
+    }
+  }
+});
+
 test('grade limits follow station distance, reject isolated outliers and preserve the endpoints',()=>{
   const d=[0,4,8,11,14,20,35,50,56,65,72,90,110];
   const h=d.map(x=>x*.03);

@@ -19,14 +19,14 @@ async function visit([region, at], mode) {
     args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],
   });
   const page = context.pages()[0];
-  page.setDefaultTimeout(150000);
+  page.setDefaultTimeout(250000);
   const errors = [], requests = [], responses = [], packages = [];
   let blocked = mode !== 'online';
   await context.route(linz, route => {
     requests.push(route.request().headers().range);
     return blocked ? route.abort('internetdisconnected') : route.continue();
   });
-  page.on('response', response => {
+  context.on('response', response => {
     if (linz.test(response.url())) responses.push([response.status(), Number(response.headers()['content-length'])]);
     if (response.url().includes('/data/dem8/')) packages.push(response.status());
   });
@@ -42,6 +42,7 @@ async function visit([region, at], mode) {
     const snapshot = () => page.evaluate(() => {
       const n = __RALLY.nations.nz, {x,y,z} = game.car.position, dem = n.detail?.dem;
       return {x,y,z,ground:n.terrain(x,z),blocks:dem?.keys,retry:Number.isFinite(dem?.retryAt),
+        native:dem?.native||0,nativeRetry:Number.isFinite(dem?.nativeRetry),
         installed:Object.keys(window.NZ_DEM8.local).length,corridor:!!window.CORRIDOR_PACKS};
     });
     await page.waitForFunction(() => {
@@ -63,11 +64,21 @@ async function visit([region, at], mode) {
         return !n.building && n.detail?.dem?.keys.length && !Number.isFinite(n.detail.dem.retryAt);
       });
     }
+    if (!local) await page.waitForFunction(() => {
+      const n = __RALLY.nations.nz;
+      return !n.building && n.detail?.dem?.native && !Number.isFinite(n.detail.dem.nativeRetry);
+    }, {timeout:250000});
     const state = await snapshot();
     console.log(region, mode, {ready,elapsed:Date.now()-started,remote:requests.length,
       bytes:responses.reduce((sum,[,size]) => sum+size,0),files:packages.length,...state});
     assert.ok(state.blocks.length && !state.retry);
-    if (mode === 'cached' || local) assert.equal(requests.length, 0);
+    if (local) {
+      // This build ships the overview. Only the optional native TIFF
+      // directories may be attempted while the network is blocked.
+      assert.ok(requests.every(range => /^bytes=0-(16383|65535)$/.test(range)));
+      assert.equal(responses.length, 0);
+      assert.equal(state.native, 0);
+    } else if (mode === 'cached') assert.equal(requests.length, 0);
     else {
       assert.ok(responses.length > 0 && responses.every(([status]) => status === 206));
       assert.ok(requests.every(range => /^bytes=\d+-\d+$/.test(range)));
@@ -87,6 +98,7 @@ try {
   if (!local) {
     const warm = await visit(tg, 'cached');
     assert.deepEqual(warm.blocks, cold.blocks);
+    assert.equal(warm.native, cold.native);
     assert.ok(Math.abs(warm.ground-cold.ground) < .02);
     await visit(south, 'recover');
   }

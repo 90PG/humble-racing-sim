@@ -1,6 +1,8 @@
 // Browser probe for final rendered surfaces. Keep distance bands separate:
 // outer chunks may extend past the active terrain window.
 (radius=300)=>{
+  // Playwright's Python binding passes null for an omitted argument.
+  radius??=300;
   const {x,z}=game.car.position;
   const result={road:{},shoulder:{},unloaded:0,covered:0,partial:0};
   const far=stream.far,grid=stream.terrainGrid;

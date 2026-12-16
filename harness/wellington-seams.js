@@ -6,7 +6,7 @@ const nation=world('road-network/061-japan');
 const code=[
   'const window={},WELLINGTON_LANDMARKS=[],buildWellingtonLandmarks=()=>{},clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t));',
   read('vendor/three'),world('streaming/212-stream-tile'),world('streaming/210-stream-road-deck'),'const TILE=160;','const T=window.THREE,LONG_CHUNK=100,requestAnimationFrame=setImmediate,game={};',
-  ...['nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
+  ...['nz-sh-refs','nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
   process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
   world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),
@@ -575,6 +575,31 @@ async function checkNationalStructures(){
 }
 
 async function main(){
+  if(process.argv.includes('--sh35')){
+    loadRegions('gisborne');
+    for(const [x,z,id] of [[489805,-403749,179766299],[480465,-331502,179950482]]){
+      const {track}=await localTrack(x,z,800);
+      const {sample}=N.near(track,x,z),r=track.roads[sample.road];
+      assert.equal(r.id,id);
+      assert.equal(r.lanes,2);
+      assert.equal(sample.lanes,2);
+      assert.equal(sample.w,6.8);
+      let min=Infinity,maxStep=0;
+      for(let i=r._start;i<r._end;i++){
+        const p=track.samples[i].p;
+        if(Math.hypot(p.x-x,p.z-z)>45)continue;
+        min=Math.min(min,p.y);
+        maxStep=Math.max(maxStep,track.positions[i*4+7]-track.positions[i*4+3]);
+      }
+      assert(maxStep<=2.51);
+      if(id===179950482)assert(min>5.7,'road must cross the drain');
+      console.log({id,road:r.label,lanes:sample.lanes,width:sample.w,min,maxStep});
+    }
+    const way=load('gisborne').roads.find(r=>r[0]===1044391552);
+    const rows=N.mergedMap(false,way[7][0],way[7][1]).roads;
+    assert.equal(rows.find(row=>row[0]===way[0])[6],3,'explicit lanes=3');
+    return;
+  }
   if(process.argv.includes('--intercity')){
     const [x,z]=new Function(read('data/nz')+';return NZ_INDEX.find(p=>p.id==="wellington").start;')();
     const {track}=await N.buildTrack(N.mergedMap(false,x,z));
