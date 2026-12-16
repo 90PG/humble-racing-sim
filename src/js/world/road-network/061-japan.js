@@ -894,6 +894,7 @@ function makeNationWorld(cfg){
     return Number.isFinite(height)?height:0;
   }
   const tunnelData=N.key==='nz'&&typeof NZ_PORTAL_SURVEY!=='undefined'?NZ_PORTAL_SURVEY:null;
+  const hillProfiles=N.key==='nz'&&typeof NZ_HILL_PROFILES!=='undefined'?NZ_HILL_PROFILES:null;
   const landmarkTerrain=N.key==='nz'&&typeof NZ_LANDMARK_DEM!=='undefined'?
     RallyRuntime.nzLandmarkTerrain(NZ_LANDMARK_DEM):null;
   let survey=tunnelData&&RallyRuntime.portalSurvey(tunnelData);
@@ -1539,6 +1540,7 @@ function makeNationWorld(cfg){
       1245760341:[-183538,199095]
     }:{};
     const segmentStep=(id,rank,structure,points,k)=>{
+      if(hillProfiles?.[id])return 2.5;
       // Keep the driving grid equally fine on side streets and highways,
       // including long segments whose endpoints straddle the window.
       const dem=detail?.dem;
@@ -1760,6 +1762,7 @@ function makeNationWorld(cfg){
       }
     }
     if(map.seams?.size)blendOverlayGrades(roads,positions,junctions,map.seams);
+    if(hillProfiles)RallyRuntime.applyHillProfiles(hillProfiles,positions,levels,roadOf,roads,junctionBySample);
     const sb=[bbox[0]-4000,bbox[1]-4000,bbox[2]+4000,bbox[3]+4000];
     const widths=yield* cityWidthSteps(positions,roadOf,roads,junctions,due,N.key==='nz');
     const splitPlans=N.key==='japan'?alignOneWaySplits(positions,roadOf,roads,junctions):[];
