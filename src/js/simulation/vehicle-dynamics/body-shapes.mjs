@@ -14,33 +14,43 @@ const F458_SHAPE={
 
 // ZC21S 和 ZC31S 共用车窗与灯组轮廓。Sport 的前杠长 10 mm，裙边更低。
 function swiftShape(sport){
+  // 2007 Swift 三视图，侧视按 2390 mm 轴距，正视按 1695 mm 车宽等比取点。
+  // https://drawingdatabase.com/suzuki-swift-2007/
   const front=sport?1.95:1.94,height=sport?1.5:1.51;
+  const frontSill=sport?.135:.163,chinRise=sport?.049:.063;
+  const grille=[sport?.362:.382,.562,1.884];
+  const chinSlope=(front-grille[2])/(grille[1]-frontSill-chinRise);
+  const noseEdge=[[0,front],[grille[0],front],[.474,front-.078],[.719,front-.188],[.796,front-.235]];
+  // 灯底和下唇沿同一斜面，转角处的进气口也沿用这条折线。
+  const archZ=1.596;
+  const lampFoot=([x,z],y)=>{
+    const foot=frontSill+chinRise*(z-archZ)/(front-archZ);
+    return [x,y,z-chinSlope*(y-foot)];
+  };
   const screen=[[1.055,.987],[.458,1.408]];
   const [cowlZ,cowlY]=screen[0];
   return {
-    rimColor:sport?0xc3c7cb:0x929aa0,sideTaper:0,sill:sport?.138:.164,frontSill:sport?.135:.163,
+    rimColor:sport?0xc3c7cb:0x929aa0,sideTaper:0,sill:sport?.138:.164,frontSill,
     // 降低曲面翼子板的镜面高光，使灯罩边界在车库小图中仍然清晰。
-    archLiners:true,wrapGlass:true,paintRoughness:.45,
-    // 侧视按 2390 mm 轴距，正视按 1695 mm 车宽等比取点。轮拱上缘以上收向窗台。
+    archLiners:true,wrapGlass:true,paintRoughness:.54,
+    // 轮拱上缘以上收向窗台。
     flankProfile:[[1.016,.658],[.987,.681],[.865,.755],[.676,.838],[.528,.8475],
       [.37,.838],[.25,.824],[.138,.79]],
     body:[[-1.815,.592,1.016],[-1.58,.8475,1.016,0,.34],[cowlZ,.8475,cowlY,0,.311],
-      [1.36,.8475,.865,0,.189],[1.596,.8475,.676],[front,.688,.464]],
+      [1.36,.8475,.865,0,.189],[archZ,.8475,.676],[front,.688,.464]],
     rearProfile:{curve:[.298,.04],corner:.063,rows:[[1.016,.1265],[.676,.097],[.528,0],
       ...(sport?[[.32,.009],[.202,.046]]:[[.358,.012],[.238,.052]])]},
-    noseEdge:[[0,front],[.351,front],[.461,front-.023],[.696,front-.115],[.786,front-.197]],
-    hoodSpine:[[1.36,.94],[1.566,.881],[1.724,.792]],
-    chinRise:sport?.049:.063,chinSlope:sport?.12:.16,
-    // 正面给出灯罩宽度，侧面给出后掠量。每行从内角到外角，沿下缘往上排。
+    noseEdge,chinRise,chinSlope,
+    // 从中网到前挡的机盖折点，按半宽、高度、纵向位置排列。
+    hoodSpine:[[.446,.792,1.724],[.46,.881,1.566],[.58,.94,1.36]],
+    // 每行从内角到外角，灯底、腰线和灯顶转折沿用同一圈车漆边界。
     headlightRows:[
-      [[.474,.554,1.789],[.719,.582,1.679]],
-      [[.509,.695,1.732],[.724,.695,1.601]],
-      [[.538,.771,1.654],[.724,.771,1.52]],
-      [[.567,.81,1.586],[.721,.81,1.456]],
-      [[.598,.831,1.527],[.687,.835,1.437]]
+      [lampFoot(noseEdge[2],.554),lampFoot(noseEdge[3],.582)],
+      [[.509,.695,1.74],[.724,.695,1.601]],
+      [[.546,.781,1.638],[.722,.781,1.505]],
+      [[.598,.831,1.527],[.687,.835,1.448]]
     ],
-    upperGrille:[[[0,.562,1.884],[sport?.362:.382,.562,1.884]],
-      [[0,.685,1.819],[sport?.42:.429,.685,1.819]]],
+    upperGrille:[grille,[sport?.42:.429,.685,1.819]],
     cabin:[[cowlY,.681,-1.642,cowlZ,.658,1.016],[height,.472,-1.098,.21,.47,1.487]],
     roofRoll:[1.418,1.04],
     roofline:[...screen,[.257,1.481],[-.315,height],[-.93,1.491],
