@@ -641,7 +641,7 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
   // From the orthographic drawings in 车辆设计规范.md, in mm. Each section gives
   // height, lateral limits from the centreline, and distances from the axle midpoint.
   const bmwTail=[730,355,750,2040,2280];
-  const nbLamps=[[610,375,750,1590,1815],[710,375,735,1725,1935]];
+  const nbLamps=[[610,410,750,1560,1810],[710,375,735,1725,1935]];
   const sections={
     cl7:     [[680,370,800,1770,2200],[817,350,790,1960,2300]],
     r53:     [[640,520,725,1760,1795],[700,580,705,1685,1695]],
@@ -907,6 +907,23 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
           if(previous)assert.ok(previous.angleTo(hit.face.normal)<.001,id+' pinched fender at '+[y,z+offset]);
           previous=hit.face.normal;
         }
+      }
+    }
+  }
+});
+
+test('NB headlight cutouts leave the inner bumper return and lower lip painted',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['nb1','nb8']){
+    const {shell,paint}=models[id],head=shell.userData.headlamps.head;
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      // The inner lamp starts at x ≈ 410 mm. The neighbouring U-shaped
+      // return continues under the lens at 527 mm, below its 551 mm sill.
+      for(const [x,y,material] of [[.385,.59,paint],[.43,.59,head],[.465,.54,paint],[.465,.565,head]]){
+        ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+        const [hit]=ray.intersectObjects(shell.children,true);
+        assert.ok(hit?.object.material===material,id+' front lamp margin at '+[side*x,y]);
       }
     }
   }
