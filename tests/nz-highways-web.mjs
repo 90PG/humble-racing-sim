@@ -22,6 +22,9 @@ const sections={
   hawkes:['hawkes-bay',-39.928,176.601,'Great North Road'],
   remutaka:['wellington',-41.107950,175.211113,'State Highway 2'],
   hutt:['wellington',-41.196,174.934,'Western Hutt Road'],
+  remutakaEast:['wellington',-41.1092809,175.2645020,'State Highway 2'],
+  piha:['auckland',-36.9556530,174.5196325,'Piha Road'],
+  pihaCoast:['auckland',-36.96050,174.47733,'Piha Road'],
 };
 function selectHighway({name,metres,reverse}){
   const {track:t,car}=game,{samples:S,roads:R}=t;

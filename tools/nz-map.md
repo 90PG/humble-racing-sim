@@ -150,6 +150,29 @@ tools/nz-build-all.sh --offline --strict
 
 按需要选择其中一条。首次运行会联网拉取资料，后续按输入指纹续建。单区重算也会检查全国源的一致性。下载量较大的正射影像默认只处理已安装、已缓存及抽查范围。用 `--expand 8` 继续扩展高分辨率主路和桥面测区。每次下载一个测区所需的新栅格，保存并校验派生成果后释放本块临时文件。原有缓存保持不变。详细选项见[生成器说明](nz-map-builder.md)。
 
+### Remutaka 和 Piha 的路面高程
+
+[SH2 翻山段](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.10916,175.26912) 从 Main Road North 接到 Featherston 的 Ludlam Street，主线约 22.3 公里，另含分向桥另一幅的 229 米。[Piha Road 和 Seaview Road](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96050,174.47733) 从 Scenic Drive 至 Marine Parade North，约 15.2 公里。
+
+生成器沿 OpenStreetMap 中心线每米读取 [LINZ NZ DEM 1 m](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/new-zealand/new-zealand/dem_1m/2193/collection.json)（CC BY 4.0）。在路堑里，中心线可能偏到山坡上，横向最多搜索 12 米，选取靠近中心且横坡合理的 4 米宽断面。按连续里程拟合纵坡，跨越道路编号和惠灵顿城区边界。桥下裸地和两处经 NZ DSM 1 m 确认的沟槽由两侧引道推算。结果是路面纵剖面的估计，无法分辨单个坑洼或补丁。
+
+每条路的高程控制点间距不超过 4 米，随 `src/data/nz-hill-profiles.js` 分发。游戏以最多 2.5 米的间距生成路面。周边地形分辨率变化时，路面使用同一组高度。路网或高程来源更新后，可先重建再核查，离线核查需要保留原始图块缓存。
+
+```sh
+node tools/nz-hill-profiles.mjs
+node tools/nz-hill-profiles.mjs --offline --check
+node harness/wellington-seams.js --hills
+```
+
+检查程序在每条非桥道路上每隔 2 米量一次中点相对前后各 10 米连线的高差绝对值，跨出道路端点的窗口不计。下表为第 95 百分位，单位厘米。这个指标描述短距离起伏，包含真实的坡顶和坡底。
+
+| 路段 | 原 8 米地形窗口 | 原 1 米近景窗口 | 修正后 |
+| --- | ---: | ---: | ---: |
+| SH2 Remutaka | 31.0 | 11.6 | 4.8 |
+| Piha Road 和 Seaview Road | 30.1 | 9.7 | 7.9 |
+
+Piha 在 `-36.96050,174.47733` 原有约 80 厘米的局部隆起，1 米数据表明此处持续下坡。在 [另一处弯道](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96783,174.49328)，中线及左右各 1 米处的断面都支持约 18 至 19 厘米的凸起，拟合后保留约 19 厘米。
+
 ### 独立地标地形
 
 小范围地形由 `tools/nz-landmark-dem.mjs` 单独生成并随游戏源码分发。常规全国更新无需该工具的缓存。地标模型位置变化、LINZ 原生高程或 OSM 海岸线更新后，可按[地标地形核查](nz-terrain-check.md)重建。Huka 和好牧羊人教堂保留各自的专用地形。
