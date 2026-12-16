@@ -74,10 +74,10 @@ function disposeSceneGroup(root){
 }
 function disposeCar(c){
   // Stock geometry may be detached while a modified wheel is fitted.
-  for(const model of Object.values(c.models||{}))for(const i of [0,2]){
-    const w=model.wheels[i];
+  for(const model of Object.values(c.models||{}))for(const w of [model.wheels[0],model.wheels.at(-1)]){
     if(w.rubber.geometry!==w.stock.tyre){
       w.stock.tyre.dispose();w.stock.rim.dispose();w.stock.brake.dispose();
+      w.stock.rotor?.dispose();
     }
   }
   disposeSceneGroup(c.root);

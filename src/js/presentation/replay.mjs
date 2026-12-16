@@ -50,6 +50,7 @@ export function installReplay(game,{format,onSeek,online}){
       const n=w.channel??index;
       if(w.front)w.pivot.rotation.y=mix(9);
       w.pivot.position.y=mix(11+n);
+      w.updateSwingarm?.();
       w.spin.rotation.x=mix(15+n);
     }
     if(k===0&&active){

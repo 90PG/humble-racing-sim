@@ -84,7 +84,10 @@ function makeCar(initialType,lite=false){
     };
     if(!commercial&&!spec.bike)buildCarDetails(shell,type,shape,paint,trim,head,tail);
     const wheels=buildCarWheels(wheelsGroup,spec,tire,rim);
-    if(spec.bike)motorcycleFork(wheels[0],spec,paint);
+    if(spec.bike){
+      motorcycleFork(wheels[0],spec,paint);
+      motorcycleSwingarm(wheels[1],spec,trim);
+    }
     // 镜头在挡风玻璃前方，按车头高度和长度保持相近的引擎盖取景。
     const [windscreenY,,windscreenZ]=shape.windscreen??[shape.cabin[0][0],0,shape.cabin[0][3]];
     const [noseZ,,noseY]=shape.body[shape.body.length-1];
@@ -238,6 +241,7 @@ function makeCar(initialType,lite=false){
         const travel=clamp((this.rb?this.rb.travel[w.channel]:sag)-sag,-suspensionLimit,suspensionLimit);
         const offset=this.rb?(sp.rideDrop||0)+w.stock.radius-w.radius:0;
         w.pivot.position.y=w.radius+travel+offset;
+        w.updateSwingarm?.();
         patch.set(x,travel+offset,w.z).applyQuaternion(orientation).add(this.root.position);
         const clearance=patch.y-contactHeight(patch.x,patch.z,this.trackIndex,ref);
         wheelShadow.position.set(x,travel+offset+(.026-clearance)/Math.max(.4,up.y),w.z);

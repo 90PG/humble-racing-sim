@@ -46,7 +46,7 @@ function bakeModel(T,model,shape){
     collect(mesh,new T.Matrix4(),mesh.geometry,kind);
   // Capture the stock pose even if the player is cornering or in mid-jump.
   // One baked pair per axle type. The second drive axle reuses the first.
-  for(const {pivot,rubber,alloy,innerTyre,innerRim,brake,stock,z,fork} of model.wheels.slice(0,4)){
+  for(const {pivot,rubber,alloy,innerTyre,innerRim,brake,rotor,stock,z,fork,swingarm} of model.wheels.slice(0,4)){
     const offset=new T.Matrix4().makeTranslation(pivot.position.x,stock.radius,z);
     const wheels=z>0?'frontWheels':'rearWheels';
     collect(rubber,offset,stock.tyre,wheels);
@@ -55,7 +55,11 @@ function bakeModel(T,model,shape){
       collect(innerTyre,offset,stock.tyre,wheels);
       collect(innerRim,offset,stock.rim,wheels);
     }
-    if(fork)collect(fork,offset);
+    if(rotor){
+      collect(rotor,offset,stock.rotor,wheels);
+      // Bake the carrier at rest. Its live caliper may be an upgrade.
+      for(const child of (fork??swingarm).children)if(child!==brake)collect(child,offset);
+    }
     collect(brake,offset,stock.brake);
   }
   if(model.trailer){
