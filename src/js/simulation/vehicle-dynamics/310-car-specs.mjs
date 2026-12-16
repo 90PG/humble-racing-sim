@@ -70,12 +70,12 @@ export function createPowertrain(context){
     van20:'丰田 HiAce（2020，2.8T）',
     hybrid12:'丰田 Aqua（2012，1.5L 混动）',
     liftback10:'丰田 Prius（2010，1.8L 混动）',
-    city13:'铃木 Swift（2013）',
-    utility16:'丰田 RAV4（2016 美规 LE 2.5 AWD，17 英寸）',
+    city13:'铃木 Swift GL（2013 新西兰版 1.4，5MT）',
+    utility16:'丰田 RAV4 GX（2016 新西兰版 2.5 AWD，6AT）',
     gt93:'丰田 Supra RZ（1993 日规 JZA80，6MT）',
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
     sport95:'日产 Skyline GT-R（R33）',
-    saloon03:'梅赛德斯-奔驰 E55 AMG（W211，美规 2005 四门版）',
+    saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
     f45tourer:'宝马 218i Active Tourer（F45，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
     campervan:'正康宏泰 HHT5040XLJ（JX6580TA-M5 / DURATORQ4D225H）',
     bus:'三菱扶桑 Rosa Custom 2WD（BE740JRMUFBD / 4P10-T6）',
@@ -637,7 +637,7 @@ export function createPowertrain(context){
     city13:{
       id:'city13',name:'都市小车 · 1.4L 前驱',tag:'都市小车',cyl:4,drive:'fwd',
       paintColor:0xe9b230,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.43,bodyLength:3.85,mass:1010,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.4925,axleTracks:[1.490,1.495],rollF:.62,
+      wheelbase:2.43,bodyLength:3.85,mass:1005,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.4925,axleTracks:[1.490,1.495],rollF:.62,
       tyreW:[175,175],tyreProfile:[[65,15],[65,15]],tire:1,
       maxRpm:6600,redline:6400,shiftUp:6100,shiftDn:2150,idleRpm:800,launchRpm:2350,pedalRate:12,shiftTime:.21,
       gears:[3.545,1.904,1.31,.969,.769],final:4.105,reverseRatio:13,
@@ -648,11 +648,11 @@ export function createPowertrain(context){
     utility16:{
       id:'utility16',name:'家用 SUV · 2.5L 四驱',tag:'家用 SUV',cyl:4,drive:'awd',frontDrive:.6,
       paintColor:0x436797,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.660,bodyLength:4.660,mass:1610,brakeForce:20200,cgHeight:.61,wheelR:.35,maxSteer:.56,wdF:.57,bal:.04,tw:1.57,axleTracks:[1.57,1.57],rollF:.61,
+      wheelbase:2.660,bodyLength:4.605,mass:1590,brakeForce:20200,cgHeight:.61,wheelR:.35,maxSteer:.56,wdF:.57,bal:.04,tw:1.57,axleTracks:[1.57,1.57],rollF:.61,
       tyreW:[225,225],tyreProfile:[[65,17],[65,17]],tire:6,
       maxRpm:6500,redline:6300,shiftUp:6000,shiftDn:2060,idleRpm:780,launchRpm:2200,pedalRate:10,shiftTime:.19,
       gears:[3.3,1.9,1.42,1,.713,.608],final:4.071,reverseRatio:13,
-      torqueCurve:[[780,118],[1800,185],[3200,222],[4100,233],[5000,222],[6000,209],[6500,172]],
+      torqueCurve:[[780,118],[1800,185],[3200,222],[4100,233],[5000,222],[6000,210],[6500,172]],
       topSpeed:190/3.6,aeroDownforce:0,aeroDrag:.00034,suspK:35700,suspD:3480,travel:.19
     },
     // Toyota Supra A80 RZ
@@ -693,12 +693,12 @@ export function createPowertrain(context){
     saloon03:{
       id:'saloon03',name:'V8 轿车 · 5.4L 机械增压后驱',tag:'V8 轿车',cyl:8,drive:'rwd',
       paintColor:0xb8c0c8,caliperColor:0x90959a,rideLift:0,
-      wheelbase:2.854,bodyLength:4.815,mass:1835,brakeForce:31100,cgHeight:.5,wheelR:.323,maxSteer:.605,
-      wdF:.54,bal:.042,tw:1.5555,axleTracks:[1.559,1.552],rollF:.57,
+      wheelbase:2.854,bodyLength:4.818,mass:1812,brakeForce:31100,cgHeight:.5,wheelR:.323,maxSteer:.605,
+      wdF:.54,bal:.042,tw:1.5635,axleTracks:[1.567,1.560],rollF:.57,
       tyreW:[245,265],tyreProfile:[[40,18],[35,18]],tire:5,
       maxRpm:6400,redline:6200,shiftUp:6050,shiftDn:2200,idleRpm:720,launchRpm:2100,pedalRate:13,shiftTime:.16,
       gears:[3.595,2.186,1.405,1,.831],final:2.82,reverseRatio:3.167*2.82,
-      torqueCurve:[[720,252],[1300,466],[1900,605],[2650,700],[4500,700],[5000,668],[6100,548],[6400,483]],
+      torqueCurve:[[720,252],[1300,466],[1900,605],[2650,700],[4000,700],[5000,668],[6100,548],[6400,483]],
       topSpeed:250/3.6,aeroDownforce:.000045,aeroDrag:.000246,suspK:49200,suspD:4480,travel:.14
     },
     // 原型参考：丰田 Corolla（2005，1.8L）

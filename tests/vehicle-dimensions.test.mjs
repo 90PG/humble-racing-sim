@@ -405,7 +405,7 @@ test('representative alloys have the right number of visible spokes, including t
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
+  for(const id of ['e60535d','e46330ci','e82135i','e87120i','cl7','eg6','dc5','city13','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
