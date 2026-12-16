@@ -471,14 +471,14 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
 
   switch(type){
     case 'nb8':
-      hoodLights([[.36,1.83],[.493,1.633],[.633,1.616],[.698,1.741],[.599,1.866],[.422,1.889]]);
+      hoodLights([[.318,1.868],[.387,1.761],[.601,1.685],[.69,1.724],[.716,1.812],[.647,1.907],[.412,1.928],[.335,1.91]]);
       endPanel(grille,[[-.443,.324],[-.35,.239],[.35,.239],[.443,.324],[.395,.417],[-.395,.417]],true);
       lightPair([[.276,.573],[.339,.504],[.59,.5],[.654,.574],[.582,.644],[.347,.642]],false);
       endPanel(grille,rect(0,.55,.343,.121),false);
       mirrors(.833,.812,.387);
       break;
     case 'nc':
-      hoodLights([[.354,1.881],[.523,1.681],[.661,1.689],[.719,1.815],[.622,1.937],[.419,1.947]]);
+      hoodLights([[.307,1.955],[.391,1.805],[.553,1.711],[.727,1.669],[.762,1.729],[.663,1.874],[.534,1.942]]);
       endPanel(grille,[[-.458,.455],[-.349,.231],[.349,.231],[.458,.455],[.344,.52],[-.344,.52]],true);
       darkPair([[.465,.244],[.598,.223],[.622,.423],[.514,.39]]);
       lightPair([[.272,.635],[.329,.556],[.591,.57],[.669,.637],[.592,.702],[.332,.712]],false);
@@ -494,9 +494,9 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       mirrors(.851,.855,.217,trim);
       break;
     case 'gti7':
-      bumperStrip(grille,[[0,.55,.676],[.477,.55,.676],[.731,.54,.703],[.841,.557,.731]]);
-      bumperStrip(headlights,[[.487,.599,.655],[.731,.591,.683],[.841,.616,.708]],true,.012);
-      colouredStrip(0xbe1929,[[0,.563,.581],[.477,.563,.581],[.731,.553,.571]]);
+      endPanel(grille,rect(0,.613,.954,.126),true);
+      bumperStrip(headlights,[[.487,.591,.663],[.731,.583,.688],[.841,.616,.708]]);
+      colouredStrip(0xbe1929,[[0,.563,.581],[.477,.563,.581]]);
       bumperStrip(grille,[[0,.228,.434],[.477,.228,.434],[.582,.409,.434]]);
       bumperStrip(taillights,[[.345,.813,.855],[.418,.782,.914],[.766,.749,.929],[.889,.74,.755]],false);
       endPanel(grille,rect(0,.422,.448,.116),false);
@@ -531,11 +531,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
     case 'e60535d':
       splitGrille(.014,.326,.492,.707,.054);
       bumperStrip(grille,[[0,.245,.381],[.362,.245,.381],[.634,.258,.372],[.686,.288,.36]]);
-      // The E60 brow sweeps up the wing, the scalloped lower edge stays low.
-      bumperStrip(grille,[[.345,.521,.552],[.362,.521,.582],[.457,.505,.672],[.706,.538,.719],[.852,.728,.791]]);
-      bumperStrip(headlights,[[.388,.562,.583],[.444,.541,.636],[.506,.546,.633],[.537,.581,.612]],true,.013);
-      bumperStrip(headlights,[[.56,.576,.622],[.607,.543,.66],[.683,.552,.66],[.706,.594,.661],[.839,.74,.768]],true,.013);
-      bumperStrip(taillights,[[.383,.717,.754],[.472,.711,.874],[.817,.721,.909],[.88,.866,.926]],false);
+      bumperStrip(headlights,[[.352,.535,.554],[.432,.533,.655],[.621,.536,.684],[.706,.583,.704],[.85,.752,.789]]);
+      bumperStrip(taillights,[[.398,.738,.777],[.485,.726,.874],[.817,.751,.921],[.884,.86,.933]],false);
       endPanel(grille,rect(0,.763,.44,.125),false);
       mirrors(.934,1.002,.621);
       break;
@@ -543,11 +540,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       splitGrille(.014,.307,.486,.655,.043);
       bumperStrip(grille,[[0,.25,.372],[.326,.25,.372],[.434,.269,.372]]);
       bumperStrip(grille,[[.498,.273,.336],[.669,.281,.343]]);
-      bumperStrip(grille,[[.326,.498,.552],[.379,.49,.651],[.683,.495,.671],[.834,.59,.651]]);
-      bumperStrip(headlights,[[.351,.542,.587],[.386,.516,.632],[.468,.516,.632],[.497,.551,.602]],true,.013);
-      bumperStrip(headlights,[[.519,.551,.614],[.553,.512,.646],[.643,.512,.646],[.683,.543,.643],[.807,.606,.633]],true,.013);
-      bumperStrip(taillights,[[.34,.678,.769],[.399,.673,.794],[.595,.673,.794],
-        [.65,.673,.855],[.81,.674,.853],[.842,.683,.8]],false);
+      bumperStrip(headlights,[[.327,.512,.531],[.393,.524,.636],[.683,.512,.643],[.814,.58,.64],[.825,.603,.619]]);
+      bumperStrip(taillights,[[.34,.685,.79],[.587,.678,.793],[.636,.677,.856],[.81,.674,.853],[.846,.694,.769]],false);
       endPanel(grille,rect(0,.688,.425,.11),false);
       mirrors(.898,.928,.5);
       break;
@@ -556,22 +550,18 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       const coupe=type==='e82135i';
       if(coupe){
         splitGrille(.014,.302,.456,.67,.048);
-        bumperStrip(grille,[[.321,.477,.609],[.328,.477,.631],[.458,.475,.678],[.655,.475,.681],[.832,.6,.662]]);
-        bumperStrip(headlights,[[.341,.544,.595],[.377,.51,.626],[.452,.51,.629],[.486,.543,.592]],true,.013);
-        bumperStrip(headlights,[[.512,.545,.614],[.548,.5,.648],[.62,.496,.647],[.655,.529,.638],[.809,.614,.64]],true,.013);
+        bumperStrip(headlights,[[.342,.508,.613],[.396,.501,.648],[.655,.495,.663],[.817,.578,.622]]);
         bumperStrip(grille,[[0,.208,.369],[.317,.208,.369],[.328,.208,.342],[.37,.208,.224]]);
         bumperStrip(grille,[[.414,.219,.234],[.483,.219,.351],[.632,.22,.382]]);
       }else{
         splitGrille(.017,.329,.454,.656,.04);
-        bumperStrip(grille,[[.351,.476,.636],[.474,.464,.677],[.608,.456,.703],[.663,.471,.7],[.827,.573,.632]]);
-        bumperStrip(headlights,[[.378,.535,.588],[.406,.502,.622],[.475,.502,.626],[.505,.534,.59]],true,.013);
-        bumperStrip(headlights,[[.531,.526,.608],[.574,.483,.657],[.64,.49,.662],[.663,.52,.652],[.81,.582,.613]],true,.013);
+        bumperStrip(headlights,[[.368,.502,.633],[.416,.496,.655],[.596,.48,.676],[.663,.492,.665],[.816,.578,.613]]);
         bumperStrip(grille,[[0,.221,.381],[.293,.221,.381],[.351,.307,.381],[.393,.366,.381]]);
         bumperStrip(grille,[[.449,.273,.344],[.659,.273,.356]]);
       }
       bumperStrip(taillights,coupe
-        ?[[.355,.673,.702],[.418,.678,.834],[.575,.683,.84],[.644,.687,.91],[.786,.692,.909],[.837,.73,.847]]
-        :[[.427,.664,.685],[.49,.659,.859],[.678,.673,.923],[.755,.703,.88],[.835,.777,.831]],false);
+        ?[[.361,.691,.794],[.561,.686,.816],[.629,.685,.891],[.786,.704,.904],[.84,.754,.864]]
+        :[[.468,.662,.73],[.506,.662,.878],[.669,.672,.902],[.755,.694,.867],[.826,.771,.824]],false);
       endPanel(grille,rect(0,coupe?.724:.526,.422,.112),false);
       if(!coupe)carBox(parent,paint,1.275,.037,.15,0,1.382,-1.596);
       mirrors(.892,.969,.512);
@@ -605,11 +595,9 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
     case 'r53': {
       // Round bonnet lights, horizontal slats, intercooler scoop and twin central exhaust.
       for(const side of [-1,1]){
-        const outline=circle(.548,1.708,.129,12).map(([x,z])=>[side*x,carHoodHeight(shape,z)+.007,z]);
-        panel(grille,side>0?outline.reverse():outline);
         carBox(parent,trim,.072,.066,.113,side*.052,.182,-1.774);
       }
-      hoodLights(circle(.548,1.708,.114,12),.015);
+      hoodLights(circle(.548,1.708,.12,12));
       endPanel(grille,[[-.278,.429],[.278,.429],[.415,.647],[-.415,.647]],true);
       for(let i=0;i<3;i++)carBox(parent,paint,.64+i*.047,.018,.021,0,.48+i*.055,1.812+i*.006);
       endPanel(grille,rect(0,.286,.878,.117),true);
@@ -622,10 +610,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
     }
     case 'c6z06':
       hoodRectLights(.59,2.02,.21,.25);
-      for(const x of [.41,.62]){
-        for(const sign of [-1,1])endPanel(grille,circle(x*sign,.745,.092,12),false,.008);
-        roundLights(x,.745,.066,false,.015);
-      }
+      for(const x of [.41,.62])roundLights(x,.745,.078,false);
       endPanel(grille,rect(0,.53,.42,.165),false);
       endPanel(grille,[[-.69,.18],[.69,.18],[.61,.34],[-.61,.34]],false);
       endPanel(taillights,rect(0,.818,.34,.018),false);
@@ -688,11 +673,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       break;
     }
     case 'wrxsti':
-      // VA: swept back lamps with the inner point beside the hexagonal grille.
-      bumperStrip(grille,[[.361,.52,.544],[.405,.528,.65],[.68,.55,.744],[.849,.693,.784]]);
-      bumperStrip(headlights,[[.387,.546,.561],[.405,.547,.586],[.553,.568,.608],
-        [.648,.586,.694],[.68,.613,.706],[.823,.703,.738]],true,.013);
-      bumperStrip(taillights,[[.333,.629,.655],[.391,.623,.795],[.56,.633,.85],[.807,.662,.853],[.867,.77,.828]],false);
+      bumperStrip(headlights,[[.39,.545,.57],[.405,.545,.611],[.68,.575,.705],[.836,.69,.746]]);
+      bumperStrip(taillights,[[.351,.644,.765],[.557,.649,.838],[.807,.669,.841],[.863,.773,.814]],false);
       endPanel(grille,[[-.397,.623],[-.305,.476],[.305,.476],[.397,.623],[.327,.702],[-.327,.702]],true);
       bumperStrip(grille,[[0,.334,.428],[.405,.334,.428],[.461,.334,.347]]);
       endPanel(grille,rect(0,.687,.361,.145),false);
@@ -768,8 +750,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
     case 'gt93':
       hoodLights([[.302,2.198],[.596,1.898],[.756,1.947],[.68,2.167]]);
       endPanel(grille,[[-.395,.205],[.395,.205],[.476,.404],[-.476,.404]],true);
-      for(const x of [.329,.446,.563,.68])roundLights(x,.672,.051,false,.013);
-      endPanel(grille,rect(0,.669,1.49,.176),false);
+      for(const x of [.329,.446,.563,.68])roundLights(x,.672,.051,false);
       endPanel(grille,rect(0,.421,.37,.116),false);
       break;
     case 'tour01':
@@ -841,8 +822,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
         carQuad(pod,e,h,g,f);carQuad(pod,a,e,f,b);carQuad(pod,d,c,g,h);
         carFacets(parent,pod,paint);
         const faceY=frontBase+.1275,faceZ=zFront+.005;
-        panel(grille,circle(x,faceY,.126,16).map(([lx,ly])=>[lx,ly,faceZ]));
-        panel(headlights,circle(x,faceY,.114,16).map(([lx,ly])=>[lx,ly,faceZ+.003]));
+        panel(headlights,circle(x,faceY,.114,12).map(([lx,ly])=>[lx,ly,faceZ]));
       }
       endPanel(grille,rect(0,.297,.796,.151),true);
       lightPair([[.213,.512],[.276,.442],[.517,.442],[.581,.512],[.517,.582],[.276,.582]],false);
@@ -1553,9 +1533,10 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
 
   let lamp;
   function roundLamp(x,y,z,r){
-    beam(trim,[x,y,z-.119],[x,y,z],r+.01,r+.01,10);
+    const housing=r*Math.cos(Math.PI/10);
+    beam(trim,[x,y,z-.119],[x,y,z],housing,housing,10);
     panel(head,Array.from({length:10},(_,i)=>{
-      const a=i*Math.PI/5;
+      const a=(i+.5)*Math.PI/5;
       return [x+r*Math.cos(a),y+r*Math.sin(a),z+.003];
     }));
     lamp=new T.Vector3(x,y,z+.003);
@@ -1974,8 +1955,7 @@ function buildSemitrailer(root,rig,paint,trim,tail,tire){
       block(trim,.172,.055,.076,s*(x-.057),deck+.526,rear);
     }
     block(trim,.86,.285,.127,s*.756,1.087,back+.065);
-    block(tail,.32,.118,.062,s*.984,1.096,back+.014);
-    block(amber,.22,.093,.061,s*.658,1.11,back+.014);
+    block(tail,.54,.118,.062,s*.863,1.096,back+.014);
     block(metal,.129,.641,.096,s*.713,.822,back+.166);
     for(let j=0;j<3;j++)block(red,.174,.099,.052,s*(.242+j*.32),.503,back+.01);
   }

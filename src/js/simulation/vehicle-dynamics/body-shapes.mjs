@@ -230,8 +230,7 @@ const CAR_SHAPES={
     bumperInset:.19,sideTaper:0,archLiners:true,
     cabin:[[.823,.757,-1.89,.85,.697,.864],[1.366,.608,-.68,.23,.560,1.378]],
     roofline:[[.85,.842],[.11,1.366],[-.79,1.378],[-1.89,.83]],
-    glassRoof:[0,2],
-    headColor:0xbdeeff
+    glassRoof:[0,2]
   },
   // 原型参考：Ford Bronco
   broncoraptor:{
@@ -267,7 +266,7 @@ const CAR_SHAPES={
   // 原型参考：Honda S2000 (AP1)
   s2000:{
     rimColor:0xb3bac2,
-    sill:.143,bumperInset:.13,frontInset:0,frontSill:.162,headColor:0xcbdce6,headIntensity:.40,
+    sill:.143,bumperInset:.13,frontInset:0,frontSill:.162,headIntensity:.40,
     body:[[-2.125,.762,.775],[-1.64,.875,.856],[1.60,.875,.737],[2.01,.74,.6263]],
     // 半幅车鼻从中心向外后掠。末端接前翼子板，灯组落在同一片斜面上。
     noseEdge:[[0,2.01],[.54,2.01],[.74,1.927],[.839,1.710]],
@@ -288,7 +287,7 @@ const CAR_SHAPES={
   // 首代三门 GR Yaris：前悬 830 mm、后悬 605 mm，锻造碳纤维车顶向尾门收低。
   gryaris:{
     rimColor:0x565c64,
-    sill:.145,bumperInset:.085,frontInset:.04,roofColor:0x242930,headColor:0xcfe2ee,headIntensity:.42,
+    sill:.145,bumperInset:.085,frontInset:.04,roofColor:0x242930,headIntensity:.42,
     // 横截面：[纵向位置，翼子板半宽，机盖/腰线高度，肩面宽度]。肩面统一按 2:1 下斜。
     body:[
       [-1.885,.774,.773,.051],[-1.70,.864,1.04,.082],

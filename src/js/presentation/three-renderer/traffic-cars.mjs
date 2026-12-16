@@ -96,8 +96,8 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     const standard=(roughness,metalness,envMapIntensity=1)=>new T.MeshStandardMaterial({
       vertexColors:true,roughness,metalness,envMapIntensity});
     const materials={paint:standard(.31,.32,1.2),glass:standard(.19,.52,1.45),trim:standard(.76,.12),
-      head:new T.MeshBasicMaterial({color:0xfff5df,toneMapped:false}),
-      tail:new T.MeshBasicMaterial({color:0xff2412,toneMapped:false})};
+      head:new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),
+      tail:new T.MeshBasicMaterial({color:0xe32032,toneMapped:false})};
     const group={};
     for(const [key,geo] of Object.entries(parts)){
       const count=key==='bogie'?model.trailer.axles.length:key==='rearWheels'&&model.wheels.length===6?2:1;
@@ -260,7 +260,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       const j=uniforms.count.value++;
       const inverse=uniforms.poses.value[j].copy(matrix).invert();
       inverse.elements[14]-=front.z;
-      uniforms.colors.value[j].set(0xfff5da).multiplyScalar(.55*lamps);
+      uniforms.colors.value[j].setScalar(.55*lamps);
     }
   }
   function dispose(){
