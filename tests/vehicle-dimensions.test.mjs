@@ -465,6 +465,54 @@ test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   }
 });
 
+test('redrawn passenger cars keep the traced overhangs and low-poly shell budget',()=>{
+  // Distances are measured from the axle centres. Include nested wings, mirrors,
+  // glazing and lights. Wheels are siblings of the shell in the rendered car.
+  for(const [id,front,rear] of [
+    ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],
+  ]){
+    const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;
+    const bounds=new T.Box3().setFromObject(shell.children[0],true);
+    mm(bounds.max.z-half,front,id+' front overhang');
+    mm(-bounds.min.z-half,rear,id+' rear overhang');
+    let faces=0;
+    const triangle=new T.Triangle();
+    shell.traverse(({geometry:g})=>{
+      if(!g)return;
+      const p=g.attributes.position,n=(g.index??p).count;
+      faces+=n/3;
+      for(let i=0;i<n;i+=3){
+        triangle.a.fromBufferAttribute(p,g.index?g.index.getX(i):i);
+        triangle.b.fromBufferAttribute(p,g.index?g.index.getX(i+1):i+1);
+        triangle.c.fromBufferAttribute(p,g.index?g.index.getX(i+2):i+2);
+        assert.ok(triangle.getArea()>0,id+' degenerate body triangle '+i/3);
+      }
+    });
+    assert.ok(Math.abs(faces-500)<=50,id+' body triangles '+faces);
+  }
+});
+
+test('rear quarters keep a continuous highlight on each side of the beltline',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['gt93','tour01','sport95','saloon03']){
+    const body=models[id].shell.children[0];
+    body.updateWorldMatrix(true,false);
+    const [z,,top,,drop]=CAR_SHAPES[id].body[1];
+    // Sweep from the rear wheel towards the lamp. Crossing a diagonal seam
+    // here used to change the surface normal by up to 53 degrees.
+    for(const side of [-1,1])for(const y of [top-drop*.32,top-drop*.75,top-drop-.045]){
+      let reference;
+      for(const offset of [.025,-.015,-.065,-.11]){
+        ray.set(new T.Vector3(2*side,y,z+offset),new T.Vector3(-side,0,0));
+        const [hit]=ray.intersectObject(body);
+        assert.ok(hit,id+' missing rear quarter');
+        reference??=hit.face.normal;
+        assert.ok(reference.angleTo(hit.face.normal)<Math.PI/180,id+' twisted rear quarter at '+y);
+      }
+    }
+  }
+});
+
 test('Swift bonnet clears the front axle and rolls down ahead of the lamps',()=>{
   // Sample the 2007 Swift side drawing at offsets from the front wheel
   // centre. Both axes use the 2390 mm wheelbase as their scale.
