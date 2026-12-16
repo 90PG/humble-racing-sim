@@ -10,6 +10,25 @@ function usable(r){
     !r.openApproach&&!r.passage&&!r.roundabout;
 }
 
+// At 8 m a narrow channel can be smeared across several stations and
+// stay below the normal grade trigger. Look for opposite flanks between
+// two nearly level approaches. A sustained climb never qualifies.
+const FLANK=.13, SHORT=42;
+function shortDefect(d,h,i){
+  const sign=Math.sign(h[i+1]-h[i]);
+  if(!sign||d[i+1]-d[i]<.1||Math.abs(h[i+1]-h[i])<FLANK*(d[i+1]-d[i]))return;
+  if(i&&Math.abs(h[i]-h[i-1])>.065*(d[i]-d[i-1]))return;
+  let peak=h[i+1];
+  for(let j=i+2;j<h.length&&d[j]-d[i]<=SHORT;j++){
+    if(sign*(h[j]-peak)>0)peak=h[j];
+    const run=d[j]-d[j-1];
+    if(run<.1||sign*(h[j-1]-h[j])<FLANK*run)continue;
+    if(j+1<h.length&&Math.abs(h[j+1]-h[j])>.065*(d[j+1]-d[j]))continue;
+    if(Math.abs(h[j]-h[i])>.045*(d[j]-d[i]))continue;
+    if(Math.min(sign*(peak-h[i]),sign*(peak-h[j]))>=1.4)return j;
+  }
+}
+
 // Bare earth continues down into a gully even where the pavement spans
 // it. A grade cap alone spreads the dip along both banks. Find two stable
 // shoulders around a short, steep-sided cut before fitting the approach.
@@ -17,6 +36,20 @@ function usable(r){
 function supportGullies(d,h,maxGrade){
   let profile=h;
   for(let i=0;i+2<h.length;i++){
+    const end=shortDefect(d,h,i);
+    if(end!=null){
+      if(profile===h)profile=h.slice();
+      // Include the shallow tail of the overview filter. Only expand to
+      // a local crest on either bank, never through another control.
+      const sign=Math.sign(h[i+1]-h[i]);
+      let left=i,right=end;
+      while(left>0&&d[i]-d[left-1]<=12&&sign*(h[left]-h[left-1])>0)left--;
+      while(right+1<h.length&&d[right+1]-d[end]<=12&&sign*(h[right]-h[right+1])>0)right++;
+      if(Math.abs(h[left]-h[right])>.06*(d[right]-d[left])){left=i;right=end}
+      for(let p=left+1;p<right;p++)profile[p]=h[left]+(h[right]-h[left])*(d[p]-d[left])/(d[right]-d[left]);
+      i=end-1;
+      continue;
+    }
     const run=d[i+1]-d[i];
     if(run<.1||h[i]-h[i+1]<.38*run)continue;
     let low=h[i+1];
@@ -396,7 +429,17 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
     if(!usable(r))continue;
     for(let i=r._start+1;i<=r._end;i++){
       const span=distance(i)-distance(i-1);
-      if(Math.abs(height(i)-height(i-1))<=trigger[r.rank]*span+.01||done.has(i)||measured(i)&&measured(i-1))continue;
+      const delta=height(i)-height(i-1);
+      if(Math.abs(delta)<=trigger[r.rank]*span+.01){
+        if(span<.1||Math.abs(delta)<FLANK*span)continue;
+        let reversal=false;
+        for(let j=i+1;j<=r._end&&distance(j)-distance(i-1)<=SHORT;j++){
+          const run=distance(j)-distance(j-1);
+          if(run>=.1&&-Math.sign(delta)*(height(j)-height(j-1))>=FLANK*run){reversal=true;break}
+        }
+        if(!reversal)continue;
+      }
+      if(done.has(i)||measured(i)&&measured(i-1))continue;
       const seen=new Set();
       const path=walk(i-1,-1,seen).reverse().concat(walk(i,1,seen));
       if(path.length<3)continue;

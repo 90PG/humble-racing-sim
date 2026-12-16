@@ -6,6 +6,27 @@ import {nzBackdropGrid} from '../src/js/world/streaming/nz-backdrop.mjs';
 const read=file=>readFileSync(new URL('../src/js/world/streaming/'+file+'.js',import.meta.url),'utf8');
 const backdrop=read('232-stream-backdrop'),manager=read('230-stream-manager'),tile=read('212-stream-tile');
 
+test('NZ tile detail follows the whole road and shoulders, including a diagonal past a tile corner',()=>{
+  const track={nation:'nz',spatial:{maxSpan:30},width:10,curveMargin:1.5};
+  const div=new Function('game',[
+    'const TILE=160,CITY_SHOULDER_WIDTH=1.1,FINE_DIV=64,stream={_near:[]},cityApi={};',
+    'const samplesNear=()=>[0,1];',
+    tile.slice(tile.indexOf('function tileDivisions('),tile.indexOf('function gradeJunctionBeds(')),
+    'return tileDivisions'
+  ].join('\n'))({track});
+  track.roadOf=[0,0];
+  const cell=(x,z,a,b)=>{
+    track.positions=[x,0,z,0,a,0,b,0];
+    return 160/div(0,0);
+  };
+  assert.equal(cell(-55,10,-55,40),2.5);
+  assert.equal(cell(-55,-25,-25,-55),2.5);
+  assert.equal(cell(315,40,315,65),5);
+  assert.equal(cell(350,40,350,65),8);
+  track.roadOf=[0,1];
+  assert.equal(cell(-55,-25,-25,-55),5,'distinct ways must not be joined');
+});
+
 test('narrow forks share drawn faces with the road bed and leave merged junctions and decks alone',()=>{
   const samples=[];
   for(let road=0;road<2;road++)for(let j=0;j<6;j++){
@@ -47,7 +68,7 @@ test('a visible terrain tile masks its backdrop until eviction, even during deco
     far:{position:{x:0,z:0},geometry:{index}},tiles:new Map(),chunks:new Map(),view:400,wantTiles:new Set()};
   const {sync,sweep,height,key}=new Function('stream',[
     'const TILE=160,game={track:{nation:"nz"}},syncCitySkyline=()=>{},fitNzBackdropEdges=()=>{},tileUnload=()=>{};',
-    tile.slice(tile.indexOf('const tileKey='),tile.indexOf('function tileFine(')),
+    tile.slice(tile.indexOf('const tileKey='),tile.indexOf('function tileDivisions(')),
     tile.slice(tile.indexOf('function tileHeightAt('),tile.indexOf('function tileUnload(')),
     manager.slice(manager.indexOf('function streamSweep('),manager.indexOf('function streamTick(')),
     backdrop.slice(backdrop.indexOf('function syncCityBackdropCoverage('),backdrop.indexOf('function fitNzBackdropEdges(')),

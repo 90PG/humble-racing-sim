@@ -17,7 +17,74 @@ async function nzRoadTerrain(config,project){
     }
     return new Int16Array(bytes);
   });
-  return RallyRuntime.localTerrain(coarse,window.CITY_WEB_PACKS,nationFetchPack);
+  const local=RallyRuntime.localTerrain(coarse,window.CITY_WEB_PACKS,nationFetchPack);
+  return RallyRuntime.nativeTerrain(local,index,project,nzNativeReader(remote));
+}
+
+// Only the most recent drives need native tiles. Keep the much smaller
+// nationwide overview and explicit offline downloads outside this budget.
+function nzNativeReader(remote){
+  const prefix='nz-dem1-v1/',pending=new Map();
+  const record=prefix+'recent';
+  async function load(block){
+    const key=prefix+block.key;
+    const bytes=await jidb.get(key);
+    if(bytes?.byteLength===512*512*2)return new Int16Array(bytes);
+    return new Int16Array(await remote({...block,native:true}));
+  }
+  function remember(blocks){
+    if(!jidb.db)return;
+    // Touch cache hits too. Update every tile in the window atomically,
+    // so a busy city cannot evict the road we are still driving on.
+    return jidb.edit(store=>{
+      const request=store.get(record);
+      request.onsuccess=()=>{
+        const keys=new Set(request.result);
+        for(const b of blocks){
+          const key=prefix+b.key;
+          if(!keys.delete(key))store.put(b.data.buffer,key);
+          keys.add(key);
+        }
+        while(keys.size>128){
+          const oldest=keys.values().next().value;
+          store.delete(oldest);
+          keys.delete(oldest);
+        }
+        store.put([...keys],record);
+      };
+    }).catch(()=>{});
+  }
+  let current;
+  return async plan=>{
+    current=plan;
+    // Prioritise nearby data, preserving survey order in the raster.
+    const distance=b=>(b.u+b.width/2-plan.u)**2+(b.v+b.height/2-plan.v)**2;
+    const queue=plan.blocks.slice().sort((a,b)=>distance(a)-distance(b));
+    let next=0;
+    async function worker(){
+      while(current===plan&&next<queue.length){
+        const block=queue[next++],key=block.key;
+        if(!pending.has(key))pending.set(key,load(block).finally(()=>pending.delete(key)));
+        try{block.data=await pending.get(key)}
+        catch{ /* An unavailable sheet fades to the installed terrain. */ }
+      }
+    }
+    await Promise.all(Array.from({length:5},worker));
+    // A single timed-out range should not leave a hole in a usable sheet.
+    // When offline, back off instead of repeating every failed request.
+    const missing=queue.filter(b=>!b.data);
+    if(current===plan&&missing.length&&missing.length<=3&&missing.length<queue.length){
+      queue.splice(0,queue.length,...missing);
+      next=0;
+      await Promise.all(missing.map(worker));
+    }
+    if(current!==plan)return;
+    const blocks=plan.blocks.filter(b=>b.data);
+    if(!blocks.length)return;
+    const [raster]=await Promise.all([remote({...plan,blocks,raster:true}),remember(blocks)]);
+    return {...raster,count:blocks.length,missed:plan.blocks.length-blocks.length,
+      revision:blocks.map(b=>b.key).join(',')};
+  };
 }
 
 const nzDemPrefix='nz-dem8-v2/';

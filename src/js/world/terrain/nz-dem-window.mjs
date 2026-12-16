@@ -6,35 +6,42 @@ const smooth=t=>t*t*(3-2*t);
 
 // Copy actual source cells, including the short border blocks. Neighbours
 // share the same bilinear footprint, also across Topo50 sheet boundaries.
-export function demSurface(x,z,project,blocks){
-  const [u,v]=gridPoint(...project(x,z)),half=Math.ceil(RADIUS*1.02/DEM_STEP)+2;
+export function demRaster(u,v,blocks,half,fade){
   const left=Math.floor(u)-half,top=Math.floor(v)-half,size=half*2+1;
   const pixels=new Int16Array(size*size).fill(MISSING);
   for(const b of blocks){
     const dx=b.u-left,dy=b.v-top,x0=Math.max(0,-dx),x1=Math.min(b.width,size-dx);
     if(x0>=x1)continue;
-    for(let y=Math.max(0,-dy);y<Math.min(b.height,size-dy);y++)
-      pixels.set(b.data.subarray(y*BLOCK+x0,y*BLOCK+x1),(dy+y)*size+dx+x0);
+    for(let y=Math.max(0,-dy);y<Math.min(b.height,size-dy);y++){
+      const row=b.data.subarray(y*BLOCK+x0,y*BLOCK+x1),offset=(dy+y)*size+dx+x0;
+      if(!b.overlay)pixels.set(row,offset);
+      else for(let i=0;i<row.length;i++)if(row[i]!==MISSING)pixels[offset+i]=row[i];
+    }
   }
   // Distance to the nearest hole. Fade only beside genuine gaps or the
   // outside of this window. Never interpolate -32768 into valid ground.
   const distance=new Uint8Array(pixels.length);
   for(let i=size+1;i<pixels.length-size;i++)if(i%size&&i%size!==size-1&&pixels[i]!==MISSING)
-    distance[i]=Math.min(FADE+1,distance[i-1]+1,distance[i-size]+1);
+    distance[i]=Math.min(fade+1,distance[i-1]+1,distance[i-size]+1);
   for(let i=pixels.length-size-1;i>=size;i--)if(distance[i])
     distance[i]=Math.min(distance[i],distance[i+1]+1,distance[i+size]+1);
+  return {left,top,size,pixels,distance};
+}
+
+export function demLookup(x,z,project,raster,scale,radius,inner,fade){
+  const {left,top,size,pixels,distance}=raster;
   // Project a small world-aligned lattice once, keeping trigonometry out of
   // the road build and the terrain vertex loop.
-  const step=512,ax=Math.floor((x-RADIUS)/step)*step,az=Math.floor((z-RADIUS)/step)*step;
-  const count=Math.ceil(RADIUS*2/step)+2;
+  const step=512,ax=Math.floor((x-radius)/step)*step,az=Math.floor((z-radius)/step)*step;
+  const count=Math.ceil(radius*2/step)+2;
   const U=new Float64Array(count*count),V=new Float64Array(count*count);
   for(let j=0;j<count;j++)for(let i=0;i<count;i++){
     const [a,b]=gridPoint(...project(ax+i*step,az+j*step));
-    U[j*count+i]=a-left-.5;V[j*count+i]=b-top-.5;
+    U[j*count+i]=a*scale-left-.5;V[j*count+i]=b*scale-top-.5;
   }
   function sample(px,pz,base){
     const r2=(px-x)**2+(pz-z)**2;
-    if(r2>=RADIUS*RADIUS)return base;
+    if(r2>=radius*radius)return base;
     const gx=(px-ax)/step,gz=(pz-az)/step,i=Math.floor(gx),j=Math.floor(gz);
     const k=i+j*count,f=gx-i,g=gz-j;
     const a=mix(mix(U[k],U[k+1],f),mix(U[k+count],U[k+count+1],f),g);
@@ -44,9 +51,15 @@ export function demSurface(x,z,project,blocks){
     const edge=mix(mix(distance[p],distance[p+1],a-l),mix(distance[p+size],distance[p+size+1],a-l),b-m);
     if(edge<=1||!distance[p]||!distance[p+1]||!distance[p+size]||!distance[p+size+1])return base;
     const h=1000+.1*mix(mix(pixels[p],pixels[p+1],a-l),mix(pixels[p+size],pixels[p+size+1],a-l),b-m);
-    const t=r2<=INNER*INNER?1:(RADIUS-Math.sqrt(r2))/(RADIUS-INNER);
-    return mix(base,h,smooth(t)*smooth((edge-1)/FADE));
+    const t=r2<=inner*inner?1:(radius-Math.sqrt(r2))/(radius-inner);
+    return mix(base,h,smooth(t)*smooth((edge-1)/fade));
   }
+  return sample;
+}
+
+export function demSurface(x,z,project,blocks){
+  const raster=demRaster(...gridPoint(...project(x,z)),blocks,Math.ceil(RADIUS*1.02/DEM_STEP)+2,FADE);
+  const sample=demLookup(x,z,project,raster,1,RADIUS,INNER,FADE);
   return {x,z,sample,keys:blocks.map(b=>b.key)};
 }
 

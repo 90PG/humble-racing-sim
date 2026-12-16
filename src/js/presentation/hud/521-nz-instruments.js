@@ -345,8 +345,45 @@ function createGForceDial(dial){
   };
 }
 
+// Only the short landscape driving view folds. The pause map and desktop
+// keep their full toolbars, and the saved choice of instruments is unchanged.
+function bindDrivingHud(){
+  const hud=$('hud'),more=$('hud-more'),map=$('hud-map');
+  const small=matchMedia('(orientation: landscape) and (max-height: 680px)');
+  function show(expanded){
+    hud.classList.toggle('folded',small.matches&&!expanded);
+    hud.classList.toggle('expanded',small.matches&&expanded);
+    more.setAttribute('aria-expanded',String(small.matches&&expanded));
+  }
+  function fold(){
+    if(!hud.classList.contains('expanded'))return false;
+    closeFlyout();
+    closePanel();
+    closeAssistMenu();
+    closeTireMenu();
+    show(false);
+    return true;
+  }
+  more.addEventListener('click',event=>{
+    if(!fold())show(true);
+    if(event.detail)more.blur();
+  });
+  map.addEventListener('click',event=>{
+    toggleHudMap();
+    if(event.detail)map.blur();
+  });
+  // Keep the driving buttons stationary so the first press still steers/brakes.
+  $('touch').addEventListener('pointerdown',fold);
+  $('view').addEventListener('pointerdown',fold);
+  small.addEventListener('change',()=>{fold();show(false)});
+  show(false);
+  new ResizeObserver(measureHudTop).observe($('toolbar'));
+  return {fold,get folded(){return hud.classList.contains('folded')}};
+}
+
 function createVehicleInstruments(host){
   const box=host.parentElement;
+  const hud=bindDrivingHud();
   let current=null,redline,visible=false,compact=false;
   // Read layout once on entry. Resizing only invalidates a face when the
   // available width crosses the threshold, including changes in orientation.
@@ -374,7 +411,7 @@ function createVehicleInstruments(host){
   }
   function update(mode,car,speed,rpm,gear,hot){
     const sp=car.spec;
-    const face=mode==='personal'&&sp&&Object.hasOwn(VEHICLE_FACES,sp.id)?VEHICLE_FACES[sp.id]:null;
+    const face=!hud.folded&&mode==='personal'&&sp&&Object.hasOwn(VEHICLE_FACES,sp.id)?VEHICLE_FACES[sp.id]:null;
     if(visible!==!!face){
       visible=!!face;
       host.hidden=!visible;
@@ -423,5 +460,5 @@ function createVehicleInstruments(host){
     }
     return true;
   }
-  return {update,updateGForce:createGForceDial($('g-meter'))};
+  return {update,updateGForce:createGForceDial($('g-meter')),hud};
 }

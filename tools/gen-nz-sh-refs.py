@@ -22,6 +22,7 @@ class RefScan(osmium.SimpleHandler):
     def __init__(self):
         super().__init__()
         self.refs = {}
+        self.two_lane = set()
 
     def way(self, w):
         tags = w.tags
@@ -34,6 +35,14 @@ class RefScan(osmium.SimpleHandler):
         m = REF_RE.search(ref)
         if not m:
             return
+        # RCPK cannot distinguish an explicit three-lane road from the
+        # shared importer's primary/trunk default. Only correct the latter
+        # on SH35. Keep passing lanes, turning bays and mapped widths.
+        if (m.group(1) == "35" and tags.get("highway") in ("primary", "trunk")
+                and tags.get("oneway", "no") in ("no", "false", "0")
+                and not any(tags.get(k) for k in ("junction", "width", "width:carriageway"))
+                and not any(t.k == "lanes" or t.k.startswith("lanes:") or ":lanes" in t.k for t in tags)):
+            self.two_lane.add(w.id)
         name = (tags.get("name") or "")
         if REF_RE.search(name):
             return  # 名字已带 SH 号——包 label 直接可生成路牌
@@ -68,6 +77,7 @@ def main():
               f"const NZ_SH_REFS_RAW={body};\n"
               "const NZ_SH_REFS=(()=>{const out=new Map();for(const[num,arr]of Object.entries(NZ_SH_REFS_RAW)){"
               "let id=0;for(const d of arr){id+=d;out.set(id,num)}}return out})();\n")
+    header += "const NZ_SH35_TWO_LANE=new Set(" + json.dumps(sorted(scan.two_lane), separators=(",", ":")) + ");\n"
     OUT.write_text(header, encoding="utf-8")
     print(f"{total} ways / {len(by_num)} routes → {OUT} ({OUT.stat().st_size/1024:.0f} KB)")
     for num in sorted(by_num, key=int):

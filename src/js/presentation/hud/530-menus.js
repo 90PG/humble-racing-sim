@@ -1,4 +1,5 @@
 function menuShow(which){
+  game.instruments?.hud?.fold();
   game.replay?.sync();
   const open=which!==null;
   $('menu').classList.toggle('open',open);
@@ -32,6 +33,7 @@ function menuShow(which){
 }
 // 所有入口由 race.pause 保存原状态，地图只负责展示和交互。
 function pauseShow(){
+  game.instruments?.hud?.fold();
   game.replay?.sync();
   $('menu').classList.remove('open');
   $('touch').classList.remove('on');

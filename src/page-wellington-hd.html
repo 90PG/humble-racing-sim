@@ -752,8 +752,11 @@ body.demo .wrong, body.demo .touch { display: none !important; }
 #boot-msg { margin-top: 13px; font-size: 12px; color: var(--white); }
 #fatal { position: absolute; z-index: 100; left: var(--left); right: var(--right); bottom: var(--bottom); padding: 14px; color: var(--white); background: #682d24; clip-path: var(--cut); white-space: pre-wrap; font: 12px/1.5 var(--mono); pointer-events: auto; }
 
-@media (max-width: 1050px) {
+@media (max-width: 1200px) {
   .toolbar .tctl kbd { display: none; }
+}
+@media (min-width: 981px) and (max-width: 1200px) {
+  .road-hud { max-width: calc(100vw - 660px); }
 }
 @media (max-width: 760px) {
   :root { --left: max(12px, var(--sal)); --right: max(12px, var(--sar)); --bottom: calc(12px + var(--sab)); --hud-top: calc(83px + var(--sat)); }
@@ -813,17 +816,20 @@ body.demo .wrong, body.demo .touch { display: none !important; }
   .tyrebox { width: min(21vw, 104px); }
   .pedalbox .label { display: none; }
 }
-@media (max-height: 480px) and (min-width: 501px) {
-  :root { --bottom: calc(8px + var(--sab)); }
+/* Short landscape windows need room for both maps below the coordinates. */
+@media (max-height: 680px) and (min-width: 501px) and (orientation: landscape) {
+  :root { --left: max(10px, var(--sal)); --right: max(10px, var(--sar)); --bottom: calc(8px + var(--sab)); }
   .toolbar { top: calc(6px + var(--sat)); }
-  .toolbar .tctl { min-height: 29px; }
-  .mapbox { width: 76px; }
+  .toolbar .tctl { min-height: 32px; }
+  .mapbox { width: clamp(76px, 18vh, 104px); }
   #tyre-grid { grid-template-columns: repeat(4, 1fr); gap: 2px; }
   .tyrebox { width: 176px; padding: 4px 6px 5px; }
   .tyrebox .label, .tyrebox .t-legend { display: none; }
   .tyrebox .tcell span { display: none; }
-  .speedo { width: 198px; padding: 7px 10px 6px; }
+  .speedo { width: clamp(170px, 29vw, 246px); padding: 7px 10px 6px; }
   .speed { font-size: 38px; }
+  .shift-leds { margin-bottom: 5px; }
+  .rpm-head { margin-top: 5px; }
   .tyrebox .label, .pedalbox .label { margin-bottom: 0; }
   .tcell { padding: 2px 0 1px; }
   .is-touch { --touch-size: 44px; --pedal-w: 52px; --pedal-h: 76px; }
@@ -847,25 +853,40 @@ body.demo .wrong, body.demo .touch { display: none !important; }
   .t-cam { left: calc(var(--left) + 184px); }
   :root { --hud-top: calc(44px + var(--sat)); }
   .toolbar { flex-direction: row; gap: 6px; }
-  .toolbar-drive { flex-shrink: 0; }
-  .toolbar-nav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .toolbar-nav { justify-content: flex-start; }
   .toolbar .tctl { padding-inline: 6px; font-size: 11px; }
   .stage { padding: 6px 10px; }
   .stage-name { font-size: 14px; margin: 0; }
   .stage-district { font-size: 11px; margin-top: 2px; }
   .stage-geo { margin-top: 3px; font-size: 10px; }
-  .tyrebox { width: 158px; }
+  .tyrebox { width: calc(2 * clamp(76px, 18vh, 104px) + 6px); }
   .col-right { gap: 5px; }
   .progress { padding: 6px 8px; }
   .progress-num { font-size: 19px; }
   .pedalbox { padding: 6px 8px; }
   .pedalbox .label { display: none; }
 }
-@media (max-width: 620px) and (max-height: 480px) and (min-width: 501px) {
+@media (max-width: 980px) and (min-width: 501px) and (orientation: landscape) {
+  .toolbar-drive, .assist-controls, .toolbar .tctl { flex-shrink: 0; }
+  .toolbar .tctl { padding-inline: 5px; font-size: 11px; }
+  .toolbar .assist { flex-direction: column; gap: 0; min-width: 38px; }
+  .toolbar-nav { overflow-x: auto; justify-content: flex-start; pointer-events: auto; scrollbar-width: none; }
+  .road-hud { min-width: 0; max-width: calc(100vw - 548px); padding: 5px 9px; }
+  .road-hud-name { font-size: 14px; }
+}
+@media (max-width: 720px) and (min-width: 501px) and (orientation: landscape) {
+  .road-hud { left: auto; right: var(--right); transform: none; max-width: calc(100% - var(--left) - var(--right) - 254px); }
+  .toolbar { flex-direction: column; gap: 3px; }
+  .toolbar-nav .tctl { flex-grow: 1; }
+  .pbar, .sbar { min-width: 40px; }
+}
+@media (max-width: 620px) and (max-height: 620px) and (min-width: 501px) and (orientation: landscape) {
   .t-steer { --steer-w: 48px; }
+  .map-zoom button { width: 30px; height: 30px; }
+  .is-touch #tyrecomp .tyrecomp-btn { min-width: 68px; min-height: 30px; }
   .t-reset { left: calc(var(--left) + 110px); }
   .t-cam { left: calc(var(--left) + 149px); }
-  .t-cam, .t-reset { width: 34px; }
+  .t-cam, .t-reset { width: 40px; height: 42px; }
   .is-touch .speedo { width: clamp(108px, calc(100vw - 394px), 126px); padding-inline: 4px; }
   .is-touch .speed-row { gap: 2px; }
   .is-touch .speed { font-size: clamp(25px, calc(50vw - 226px), 33px); }
@@ -874,8 +895,34 @@ body.demo .wrong, body.demo .touch { display: none !important; }
   .stage-district:not(.arrived) { display: none; }
 }
 /* 500~540 的窄短横屏：轮胎盒收成 150px，给居中速度表留出通道 */
-@media (max-height: 480px) and (min-width: 501px) and (max-width: 540px) {
+@media (max-height: 540px) and (min-width: 501px) and (max-width: 540px) {
   .tyrebox { width: 150px; }
+}
+@media (min-width: 501px) and (max-height: 390px) and (orientation: landscape) {
+  .is-touch .col-left {
+    display: grid; grid-template-columns: 104px minmax(0, 1fr);
+    width: min(200px, 50vw - var(--left) - 100px); align-items: stretch;
+  }
+  .is-touch .map-pair { grid-column: 1 / -1; }
+  .is-touch .tyrebox { width: 100%; padding: 2px 3px; }
+  .is-touch .tyrebox .tcell u, .is-touch .tyrecomp-btn i { display: none; }
+  .is-touch .tyrecomp-btn { justify-content: center; align-items: center; font-size: 11px; }
+  .is-touch .t-cam, .is-touch .t-reset { font-size: 13px; padding: 0; }
+  .stage-district:not(.arrived) { display: none; }
+  .stage { padding-block: 3px; }
+  .stage-geo { margin-top: 1px; line-height: 1.2; }
+  .center-msg { padding: 5px 8px; font-size: 11px; }
+}
+@media (max-height: 380px) and (min-width: 501px) and (max-width: 720px) {
+  .road-hud { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; padding: 4px 6px; }
+  .road-hud-name { font-size: 11px; }
+  .road-hud-nav { display: contents; font-size: 10px; }
+  .road-hud-nav span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .road-hud:has(.road-hud-nav.hidden) { display: block; width: max-content; }
+}
+@media (min-height: 681px) and (max-height: 830px) and (orientation: landscape) {
+  .is-touch .map-pair { flex-direction: row; }
+  .is-touch .mapbox { width: min(15vh, 14vw); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hud, .center-msg, .split, #boot, .boot-track i { transition: none; }
@@ -964,15 +1011,20 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
       <div class="pedalbox" id="pedalbox"><div class="label" data-i18n="hud.pedals">踏板与转向</div><div class="tele"><div class="pedal" data-i18n-title="hud.aria.throttle" title="油门开度"><span data-i18n="hud.throttle">油门</span><div class="pbar"><i id="pedal-th"></i><u id="pedal-cut"></u></div><b id="th-num">0%</b></div><div class="pedal" data-i18n-title="hud.aria.brake" title="刹车开度"><span data-i18n="hud.brake">刹车</span><div class="pbar"><i id="pedal-br"></i></div><b id="br-num">0%</b></div><div class="pedal wide" data-i18n-title="hud.aria.steer" title="横条显示转向输入，数字显示实际前轮转角"><span data-i18n="hud.steer">转向</span><div class="sbar"><u></u><i id="steer-mark"></i></div><b id="steer-num">0.0°</b></div></div></div></div>
     <div class="toolbar" id="toolbar" data-i18n-aria="tb.aria" aria-label="驾驶控制">
       <div class="toolbar-drive">
+        <button type="button" class="tctl" id="hud-more" aria-controls="hud-drive hud-assists hud-tools col-left col-right" aria-expanded="false">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+          <span data-i18n="tb.menu">菜单</span><span data-i18n="tb.fold">收起</span>
+        </button>
+        <button type="button" class="tctl" id="hud-map" aria-controls="map" aria-pressed="true" data-i18n="tb.map">小地图</button>
         <button class="tctl" id="hud-drive" data-action="toggle-drive" data-i18n-title="tb.drive.title" title="切换驾驶模式 (T)"><span>自动驾驶</span><kbd>T</kbd></button>
-        <div class="assist-controls" role="group" data-i18n-aria="tb.assist.aria" aria-label="驾驶辅助，自动驾驶同样生效">
+        <div class="assist-controls" id="hud-assists" role="group" data-i18n-aria="tb.assist.aria" aria-label="驾驶辅助，自动驾驶同样生效">
           <button class="tctl assist" data-assist="esc" data-i18n-aria="tb.esc.aria" aria-label="ESC 车身稳定" aria-haspopup="menu" aria-controls="assist-menu" aria-expanded="false" aria-pressed="false" data-i18n-title="tb.esc.title" title="ESC 车身稳定：甩尾/推头时制动并收油。点按展开档位菜单（关/低/标准/全）。档位越高介入越强；自动驾驶同口径吃这份削弱，行车计划自动按档重标">ESC <small>关</small></button>
           <button class="tctl assist" data-assist="tc" data-i18n-aria="tb.tc.aria" aria-label="TC 牵引力控制" aria-haspopup="menu" aria-controls="assist-menu" aria-expanded="false" aria-pressed="false" data-i18n-title="tb.tc.title" title="TC 牵引力控制：驱动轮空转时削减油门。点按展开档位菜单（关/低/标准/全）。关=纯右脚（出弯全油得自己控滑移），全=最黏；自动驾驶同步生效">TC <small>关</small></button>
           <button class="tctl assist" data-assist="abs" data-i18n-aria="tb.abs.aria" aria-label="ABS 防抱死" aria-pressed="true" data-i18n-title="tb.abs.title" title="ABS 防抱死：开/关。关掉后重刹抱死、前轴失向（制动距离变长）；自动驾驶同步生效">ABS <small>开</small></button>
         </div>
         <button class="tctl hud-pause" id="hud-pause" data-action="pause-toggle" aria-controls="bigmap" aria-expanded="false" data-i18n-title="tb.pause.title" title="暂停与地图 (Esc / P / Tab)"><span>暂停</span><kbd>Esc</kbd></button>
       </div>
-      <div class="toolbar-nav">
+      <div class="toolbar-nav" id="hud-tools">
         <button type="button" class="tctl" id="photo-open" aria-haspopup="dialog" aria-controls="nz-photo" aria-keyshortcuts="F" data-i18n-title="photo.title"><span data-i18n="photo.short">摄影</span><kbd>F</kbd></button>
         <button class="tctl" data-action="regen-stage" title="当前主题随机生成新赛道 (G)" data-i18n-title="tb.regen.title"><span data-i18n="tb.regen">新赛道</span><kbd>G</kbd></button>
         <button class="tctl" data-flyout-toggle="seed" aria-controls="quick-seed" aria-expanded="false" data-i18n="tb.seed" data-i18n-title="tb.seed.title" title="查看当前赛道种子 / 输入数字种子进入指定赛道">种子</button>

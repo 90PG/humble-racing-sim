@@ -198,10 +198,13 @@ function applyQuality(){if(!game.renderer)return;const q=settings.quality,safari
     game.renderer.shadowMap.needsUpdate=true}
   game.renderer.setSize(innerWidth,innerHeight);
   if(game.post){const samples=q==='high'&&!safari?2:0;if(game.post.sceneTarget.samples!==samples){game.post.sceneTarget.samples=samples;game.post.sceneTarget.dispose();game.post.resize()}}}
-function resize(){if(!game.renderer)return;game.camera.aspect=innerWidth/innerHeight;game.camera.updateProjectionMatrix();game.renderer.setSize(innerWidth,innerHeight);
+function measureHudTop(){
   // HUD 顶部基准跟着量出来的工具栏底边走（内联值覆盖 :root 的静态 calc）：工具栏在窄屏/长按钮名下会换行到两行，
   // iPhone/iPad 浏览器的地址栏又随时伸缩——写死的 64px 会让赛段/计时面板顶进工具栏第二行，挤压从根上消失
   const tb=$('toolbar');if(tb)document.documentElement.style.setProperty('--hud-top',Math.max(innerHeight<=480?44:64,Math.round(tb.getBoundingClientRect().bottom)+10)+'px');
+}
+function resize(){if(!game.renderer)return;game.camera.aspect=innerWidth/innerHeight;game.camera.updateProjectionMatrix();game.renderer.setSize(innerWidth,innerHeight);
+  measureHudTop();
   if(game.post)game.post.resize()}
 let idleShadowFrame=0;
 function updateShadowFrame(){
