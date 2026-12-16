@@ -37,6 +37,8 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 搜索 `MX5` 可对比 NA、NB、NC 和 ND 四代敞篷车。ND 采用新西兰版 2.0 Roadster SP 六速手动规格。四代 MX-5 和 S2000 均为右舵。也可以直接搜底盘代号或别名，例如 `E60 535d`、`CL7 Euro-R`、`EG6 SiR`、`R53`、`Evo III`、`霸道` 和 `450R`。
 
+搜索 `Swift GL` 或 `RAV4 GX` 可以找到两款新西兰右舵车。2013 年 Swift GL 是 1.4 升前驱五速手动版，2016 年 RAV4 GX 是 2.5 升四驱六速自动版。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
+
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 
 [车辆设计规范](reference/车辆设计规范.md)列出 59 款原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
