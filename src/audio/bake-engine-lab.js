@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../..');
 const loads=[0,.40,1], samples=384, harmonics=48;
 const displacement={
   e60535d:2.993,e46330ci:2.979,e82135i:2.979,e87120i:1.995,cl7:1.998,dc5:1.998,eg6:1.595,
-  r53:1.598,nb8:1.839,nc:1.998,nd:1.998,gti7:1.984,prado14:3.955,evo3:1.997,
+  r53:1.598,nb8:1.839,nc:1.998,nd:1.998,gti7:1.984,prado14:3.955,evo3:1.997,gtir:1.998,
   r1:.997,cf450sr:.4495,zx820rr:.8188,
   c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,m3g80:3,x6mf96:4.395,
   gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,
