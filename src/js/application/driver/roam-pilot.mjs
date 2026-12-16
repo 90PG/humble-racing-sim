@@ -408,6 +408,10 @@ export function avoidTraffic(nav,track,plan,car,cars,dt=0){
   plan.gap=gap;
   plan.speedGoal=Math.min(plan.speedGoal,cap);
   plan.blocked=gap<8&&cap<2;
+  // A stationary queue can change its nearest vehicle every frame.
+  // Keep braking throughout recovery. Never detour on a signal alone.
+  const stopped=plan.speedGoal<.6&&v<.35&&blocker&&!waiting;
+  plan.stopTime=stopped?(plan.stopTime||0)+dt:0;
   const jam=plan.blocked&&v<.4&&blocker?.speed<.2&&
     (blocker.leaderId===-1||blocker.still>55&&blocker.reason!=='signal');
   plan.stalled=jam&&plan.blocker===blocker?(plan.stalled||0)+dt:0;

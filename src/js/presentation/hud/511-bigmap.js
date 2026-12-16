@@ -605,7 +605,8 @@ function buildBigMap(){
   $('bigmap-tp-yes').addEventListener('click',async()=>{
     const pick=selection;
     tpHide();
-    if(!pick||!game.race.canTeleport())return;
+    if(!pick)return coordFail(t('bigmap.err.stale'));
+    if(!game.race.canTeleport())return coordFail(t('bigmap.err.disabled'));
     const id=++request,round=game.race.round;
     const current=()=>request===id&&game.race.round===round&&game.race.state==='paused'&&game.race.canTeleport();
     if(!game.track.nation){
@@ -622,11 +623,21 @@ function buildBigMap(){
       showProgress();
     };
     onStep(0);
+    // Invalidate a hung transfer before reporting failure so a late pack
+    // cannot move the car after the player retries.
+    const timeout=setTimeout(()=>{
+      if(request!==id)return;
+      cancelTransfer();
+      coordFail(t('bigmap.err.timeout'));
+    },60000);
     try{
       const ok=await nationTeleport(x,z,y,current,onStep);
-      if(current()&&!ok)coordFail(t('bigmap.err.noRoad'));
-    }catch(error){if(current())coordFail(t('bigmap.err.teleport',{msg:error.message}))}
-    finally{if(request===id){transferProgress=null;showProgress()}}
+      if(request===id&&!ok)coordFail(t(current()?'bigmap.err.noRoad':'bigmap.err.stale'));
+    }catch(error){if(request===id)coordFail(t('bigmap.err.teleport',{msg:error.message}))}
+    finally{
+      clearTimeout(timeout);
+      if(request===id){transferProgress=null;showProgress()}
+    }
   });
   tpNav.addEventListener('click',()=>{
     const pick=selection;

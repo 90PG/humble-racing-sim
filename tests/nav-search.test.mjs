@@ -468,3 +468,14 @@ test('NZ nationwide real address packs (NZAD v1) decode & resolve exact house nu
   assert.equal(h7[0].region,'otago');
 });
 
+
+test('a highway number excludes other routes with the same prefix',()=>{
+  const B=loadNavSandbox();
+  const rank=(road,query)=>B.navMatchRoadRank(B.navRoadSearchKey(road),B.navSearchTokens(road),
+    B.navRoadSearchKey(query),B.navSearchTokens(query),null);
+  for(const query of ['SH1','State Highway 1']){
+    assert.equal(rank('State Highway 1',query),0);
+    assert.equal(rank('State Highway 16',query),9);
+    assert.equal(rank('SH11',query),9);
+  }
+});
