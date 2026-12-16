@@ -25,7 +25,8 @@ function garagePhoto(type,view){
     const part=w.pivot.clone();
     part.position.set(0,0,0);
     part.rotation.set(0,0,0);
-    part.children[0].rotation.set(0,0,0);
+    // Reset both wheel spin and the rear arm's suspension angle.
+    for(const child of part.children)if(child.isGroup)child.rotation.set(0,0,0);
     return part;
   }
   if(wheel){
