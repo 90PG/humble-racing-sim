@@ -85,6 +85,19 @@ function carTailInset(rows,y){
   return rows.at(-1)[1];
 }
 
+// Keep the arch at full width and roll the shoulder inward above it.
+// Apply the same section to the shell, arch liners and wraparound lamps.
+function shapeRearShoulder(vertices,shape){
+  if(!shape.rearShoulder)return;
+  const [height,taper]=shape.rearShoulder;
+  for(let i=0;i<vertices.length;i+=3){
+    const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
+    const weight=clamp((-z-.4)/.85,0,1)*clamp((Math.abs(x)-.5)/.31,0,1);
+    vertices[i]-=Math.sign(x)*weight*Math.max(0,y-height)*taper;
+  }
+}
+
+// 牌照区、灯面和两侧转角共用车壳的折线。
 // 牌照区、灯面和两侧转角共用车壳的折线。
 function carTailPoint(shape,x,y,offset=0){
   const [[z,w,h],[,outer,shoulder]]=shape.body;
@@ -285,6 +298,8 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
       [floorWidth,frontSill,shape.noseEdge?midFront[0][2]:frontLow[2]],
       [-floorWidth,frontSill,shape.noseEdge?midFront[0][2]:frontLow[2]]);
   }
+  shapeRearShoulder(vertices,shape);
+  shapeRearShoulder(liners,shape);
   carFacets(parent,vertices,paint);
   if(liners.length)carFacets(parent,liners,trim);
 }
@@ -830,10 +845,27 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       mirrors(.888,1.012,.575);
       buildStiAero(parent,shape,paint,grille);
       break;
-    case 'ek9':
-      rectLights(.51,.466,.25,.058,true);
-      rectLights(.647,.698,.135,.149,false);
+    case 'ek9': {
+      // EK9 前期灯罩贴着保险杠水平延伸，最高点在外半部，外缘绕过翼子板。
+      bumperStrip(headlights,[[.354,.474,.504],[.425,.47,.585],[.552,.47,.632],
+        [.665,.47,.65],[.727,.47,.643],[.793,.477,.599],[.819,.484,.533]]);
+      bumperStrip(grille,[[0,.511,.58],[.252,.511,.58],[.305,.567,.58]]);
+      bumperStrip(grille,[[0,.228,.364],[.305,.228,.364],[.514,.228,.364],[.552,.248,.335]]);
+      // 竖灯下沿贴齐尾门折线，圆肩沿后翼子板收窄。
+      bumperStrip(taillights,[[.572,.601,.736],[.586,.592,.825],[.625,.592,.881],
+        [.677,.592,.903],[.723,.592,.899],[.766,.596,.856],[.791,.61,.775]],false,.007);
+      bumperStrip(grille,[[0,.654,.786],[.188,.654,.786],[.207,.751,.786]],false);
+      mirrors(.855,.886,.597);
+      const spoiler=new T.Group();
+      parent.add(spoiler);
+      spoiler.userData.hideInHoodView=true;
+      carBox(spoiler,paint,1.253,.045,.287,0,1.311,-1.365).rotation.x=-.046;
+      for(const side of [-1,1]){
+        carBox(spoiler,paint,.084,.084,.202,side*.575,1.266,-1.339).rotation.x=-.221;
+        carBox(parent,paint,.05,.062,1.834,side*.807,.181,0);
+      }
       break;
+    }
     case 's2000': {
       hoodLights([[.500,2.002],[.530,1.920],[.706,1.814],[.770,1.821],[.728,1.918],[.633,1.952]]);
       endPanel(grille,[[-.386,.213],[.386,.213],[.461,.252],[.465,.414],[-.465,.414],[-.461,.252]],true);
@@ -1030,6 +1062,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
   const center=bounds.getCenter(new T.Vector3());
   center.y+=parent.position.y;
   parent.userData.headlamps={center,head,day:head.emissiveIntensity};
+  shapeRearShoulder(taillights,shape);
   carFacets(parent,taillights,tail).castShadow=false;
   if(grille.length)carFacets(parent,grille,trim).castShadow=false;
 
