@@ -300,17 +300,17 @@ function roadsterHoodEdge(shape,[x,y,z]){
   return [width,y-(x-width)*shape.hoodRise,z];
 }
 
-// NB 的隆起约从前轴后 285 mm 延伸到前轴前 275 mm。与机盖共用底边，
-// 两侧沿前翼子板抬高，中央靠近灯眉时收回平面。
+// NB 的机盖在两道翼子板之间形成浅谷。中央隆起从前轴后 285 mm
+// 开始，在前轴前 275 mm 收平。前后端分别落在两侧低点所在的平面上。
 function buildRoadsterHood(vertices,shape,sections){
   const [cowl,arch,tip]=sections.slice(-4,-1).map(([p])=>p);
   const low=roadsterHoodEdge(shape,arch),end=roadsterHoodEdge(shape,tip);
   const mirror=([x,y,z])=>[-x,y,z];
   const pair=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
   const band=(a,b)=>carQuad(vertices,a,mirror(a),mirror(b),b);
-  const foot=(p,z)=>[.096,lerp(low[1],p[1],(z-low[2])/(p[2]-low[2])),z];
+  const foot=(edge,z)=>[.155,lerp(low[1],edge[1],(z-low[2])/(edge[2]-low[2])),z];
   const back=foot(cowl,.85),front=foot(end,1.41);
-  const crown=[.071,.837,arch[2]];
+  const crown=[.045,low[1]+.022,arch[2]];
   band(cowl,back);
   pair(cowl,back,low);
   band(back,crown);
@@ -1575,8 +1575,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       if(type==='nb1'){
         bumperStrip(grille,[[0,.245,.387],[.213,.259,.387],[.362,.29,.387],[.418,.312,.384],[.441,.332,.367]]);
       }else{
-        bumperStrip(grille,[[0,.288,.456],[.213,.292,.456],[.311,.313,.454],[.359,.351,.441],[.375,.399,.426]]);
-        bumperStrip(grille,[[.492,.365,.393],[.53,.334,.437],[.561,.331,.45],[.61,.34,.438],[.64,.377,.405]]);
+        bumperStrip(grille,[[0,.252,.431],[.213,.252,.431],[.321,.267,.43],[.392,.35,.42],[.414,.381,.404]]);
+        bumperStrip(grille,[[.483,.309,.334],[.561,.272,.393],[.63,.284,.395],[.672,.323,.368]]);
       }
       endPanel(grille,rect(0,.677,.34,.155),false);
       doorMirrors(.817,.89,.039,paint,1.08);
