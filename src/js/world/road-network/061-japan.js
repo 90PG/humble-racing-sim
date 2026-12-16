@@ -2017,7 +2017,8 @@ function makeNationWorld(cfg){
   }
   function evictFar(x,z){
     const keep=JAPAN_DECODE_KEEP*JAPAN_DECODE_KEEP;
-    for(const p of [N.trunk].concat(residentPacks()).concat(residentSkins())){
+    // Inactive packs can stay cached beyond the decoded window.
+    for(const p of [N.trunk,...N.packs.values(),...N.skins.values()]){
       if(!p?._blocks)continue;
       for(const [i,b] of p._blocks){
         const bb=b.bounds;

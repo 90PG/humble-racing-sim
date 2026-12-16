@@ -408,6 +408,9 @@ function navRoadIndexForTrack(){
   return names;
 }
 function navMatchRoadRank(roadKey,roadTokens,queryKey,queryTokens,areaTokens){
+  // Prefix and typo matching must preserve the full highway number.
+  const ref=/^(?:statehighway|sh)(\d+)$/.exec(queryKey);
+  if(ref&&!roadKey.match(/\d+/g)?.includes(ref[1]))return 9;
   const idx=roadKey.indexOf(queryKey);
   if(idx>=0)return roadKey===queryKey?0:idx===0?1:2;
   let best=9;
@@ -1266,8 +1269,16 @@ function navUpdate(dt){
     best=bd<1600?best:nav.ptr;
   }
   nav.ptr=best;
-  if(nav.pilot?.stalled>5&&typeof demo!=='undefined'&&demo.on){
-    navBypass(nav.pilot);
+  if(!nav.expanding&&(nav.pilot?.stalled>5||nav.pilot?.stopTime>12)&&typeof demo!=='undefined'&&demo.on){
+    const pilot=nav.pilot;
+    navBypass(pilot);
+    // A local bypass may have no exit. Re-anchor from the current lane.
+    if(nav.route===route&&pilot.stopTime>30&&nav.goal){
+      pilot.stopTime=0;
+      const g=nav.goal;
+      navSetTarget(g.x,g.z,g.n,false,nav.poi,g.y,-1,g.region);
+      return;
+    }
     if(nav.route!==route)return;
   }
   // 到达自动取消：路线剩余 ≤80m 且已贴近终点样点（≤100m）→ 结束导航。

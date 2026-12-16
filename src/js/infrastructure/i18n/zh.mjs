@@ -860,6 +860,7 @@ export default {
   'bigmap.err.stale':'地图已更新，请重新定位',
   'bigmap.err.loading':'正在加载目标路段…',
   'bigmap.err.noRoad':'目标附近没有可用道路',
+  'bigmap.err.timeout':'传送超时，请重试',
   'bigmap.err.teleport':'传送失败 · {msg}',
   'bigmap.nav.cancel':'取消导航',
   'bigmap.nav.cancelTip':'结束当前导航：地面导航带、路线与进度面板报读一并清除（再点一次已选中的目的地地标效果相同）',

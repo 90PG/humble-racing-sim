@@ -859,6 +859,7 @@ export default {
   'bigmap.err.stale':'Map updated, re-position',
   'bigmap.err.loading':'Loading target roads…',
   'bigmap.err.noRoad':'No road near target',
+  'bigmap.err.timeout':'Teleport timed out. Please retry.',
   'bigmap.err.teleport':'Teleport failed · {msg}',
   'bigmap.nav.cancel':'Cancel nav',
   'bigmap.nav.cancelTip':'End current navigation: clears the ground guide strip, route and progress readouts (clicking the selected destination POI again does the same)',
