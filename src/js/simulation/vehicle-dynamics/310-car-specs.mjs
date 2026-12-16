@@ -37,6 +37,7 @@ export function createPowertrain(context){
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
     dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
     eg6:'本田 Civic SiR（EG6 1993 日规，B16A，170 PS）',
+    gtir:'日产 Pulsar GTI-R（RNN14 日规，SR20DET，230 PS）',
     evo3:'三菱 Lancer Evolution III（CE9A 1995 日规 GSR，4G63，270 PS）',
     e87120i:'宝马 120i（E87 LCI 2007，N43B20，170 PS）',
     r1:'雅马哈 YZF-R1（2026 日规，997 cc，147 kW）',
@@ -70,7 +71,8 @@ export function createPowertrain(context){
     van20:'丰田 HiAce（2020，2.8T）',
     hybrid12:'丰田 Aqua（2012，1.5L 混动）',
     liftback10:'丰田 Prius（2010，1.8L 混动）',
-    city13:'铃木 Swift GL（2013 新西兰版 1.4，5MT）',
+    city13:'铃木 Swift ZC21S（日规 1.5 XS，4AT）',
+    zc31s:'铃木 Swift Sport ZC31S（日规 1.6，5MT）',
     utility16:'丰田 RAV4 GX（2016 新西兰版 2.5 AWD，6AT）',
     gt93:'丰田 Supra RZ（1993 日规 JZA80，6MT）',
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
@@ -235,6 +237,18 @@ export function createPowertrain(context){
       gears:[3.230,2.105,1.458,1.107,.848],final:4.4,reverseRatio:3*4.4,
       torqueCurve:[[850,64],[2300,102],[4100,125],[5500,133],[5900,144],[7300,156.9],[7800,153.076],[8200,139],[8500,122]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000307,suspK:33700,suspD:2950,travel:.15
+    },
+    // RNN14 RA 5MT. Intermediate torque samples, chassis and differential settings are estimates.
+    gtir:{
+      id:'gtir',name:'Pulsar GTI-R · 涡轮四驱掀背',tag:'Pulsar GTI-R',cyl:4,drive:'awd',
+      paintColor:0x485361,caliperColor:0x545762,rideLift:0,
+      wheelbase:2.43,bodyLength:3.975,mass:1220,cgHeight:.51,wheelR:.2948,tw:1.435,axleTracks:[1.44,1.43],
+      wdF:.61,rollF:.56,bal:.04,maxSteer:.6,brakeForce:18500,tire:5,tyreW:[195,195],tyreProfile:[[55,14],[55,14]],
+      maxRpm:7700,redline:7500,shiftUp:6980,shiftDn:3200,idleRpm:850,launchRpm:4000,pedalRate:11,shiftTime:.225,
+      gears:[3.285,1.85,1.272,.954,.74],final:4.125,reverseRatio:3.428*4.125,
+      boostRate:4,frontDrive:.5,diff:{centre:{preload:20,lock:.25,coast:.14},rear:{preload:32,lock:.21,coast:.13}},
+      torqueCurve:[[850,98],[1800,156],[2500,206],[3300,269],[4800,284],[5600,278],[6400,252.41],[7000,220],[7700,174]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00041,suspK:43000,suspD:3450,travel:.156
     },
     evo3:{
       id:'evo3',name:'Evo III GSR · 涡轮四驱轿车',tag:'Evo III GSR',cyl:4,drive:'awd',
@@ -633,16 +647,26 @@ export function createPowertrain(context){
       torqueCurve:[[800,160],[1850,208],[3150,214],[4100,212],[4900,195],[5200,183],[5700,139]],
       topSpeed:180/3.6,aeroDownforce:0,aeroDrag:.000245,suspK:30400,suspD:3080,travel:.16
     },
-    // 原型参考：Suzuki Swift 2013
+    // 原型参考：日规 Swift ZC21S 及 Swift Sport ZC31S
     city13:{
-      id:'city13',name:'都市小车 · 1.4L 前驱',tag:'都市小车',cyl:4,drive:'fwd',
+      id:'city13',name:'Swift ZC21S · 1.5L 前驱',tag:'Swift ZC21S',cyl:4,drive:'fwd',
       paintColor:0xe9b230,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.43,bodyLength:3.85,mass:1005,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.4925,axleTracks:[1.490,1.495],rollF:.62,
-      tyreW:[175,175],tyreProfile:[[65,15],[65,15]],tire:1,
+      wheelbase:2.39,bodyLength:3.755,mass:1020,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.465,axleTracks:[1.47,1.46],rollF:.62,
+      tyreW:[185,185],tyreProfile:[[60,15],[60,15]],tire:1,
       maxRpm:6600,redline:6400,shiftUp:6100,shiftDn:2150,idleRpm:800,launchRpm:2350,pedalRate:12,shiftTime:.21,
-      gears:[3.545,1.904,1.31,.969,.769],final:4.105,reverseRatio:13,
-      torqueCurve:[[800,74],[1800,102],[3200,124],[4000,130],[5100,123],[6000,111],[6600,90]],
+      gears:[2.875,1.568,1,.697],final:4.375,reverseRatio:13,
+      torqueCurve:[[800,74],[1800,102],[3200,137],[4000,143],[5100,136],[6000,129],[6600,90]],
       topSpeed:170/3.6,aeroDownforce:0,aeroDrag:.00039,suspK:24400,suspD:2510,travel:.15
+    },
+    zc31s:{
+      id:'zc31s',name:'Swift Sport ZC31S · 1.6L 前驱',tag:'Swift Sport ZC31S',cyl:4,drive:'fwd',
+      paintColor:0xffcb16,caliperColor:0x73787a,rideLift:0,
+      wheelbase:2.39,bodyLength:3.765,mass:1060,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.455,axleTracks:[1.46,1.45],rollF:.62,
+      tyreW:[195,195],tyreProfile:[[50,16],[50,16]],tire:1,
+      maxRpm:7200,redline:7000,shiftUp:6800,shiftDn:2150,idleRpm:800,launchRpm:2350,pedalRate:12,shiftTime:.21,
+      gears:[3.545,1.904,1.407,1.064,.885],final:4.235,reverseRatio:13,
+      torqueCurve:[[800,74],[1800,102],[3200,137],[4800,148],[6000,146],[6800,129],[7200,109]],
+      topSpeed:200/3.6,aeroDownforce:0,aeroDrag:.00039,suspK:31700,suspD:2930,travel:.15
     },
     // 原型参考：Toyota RAV4 2016
     utility16:{

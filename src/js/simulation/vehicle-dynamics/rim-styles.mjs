@@ -41,6 +41,7 @@ const factory={
   prado14:pair(6,.197,.078,{lugs:6,hub:.418,lip:.12,dish:.103}),
   dc5:blade(6,.094,.071,{lip:.082,hub:.333,ridge:.42,dish:.065}),
   eg6:blade(6,.118,.086,{lugs:4,hub:.365,lip:.132,step:.041}),
+  gtir:        blade(7,.105,.071,{lugs:4,hub:.36,lip:.12,step:.046}),
   evo3:blade(15,.045,.032,{lugs:4,hub:.372,lip:.113,step:.054}),
   e87120i:blade(7,.095,.064,{hub:.346,lip:.071,dish:.083}),
   r1:twins(5,[[.156,.029,.037],[.45,.055,.023],[.92,.172,.031]],{lugs:1,hub:.191,dish:.045}),
@@ -78,6 +79,7 @@ const factory={
   hybrid12:spoke(5,[[.34,0,.205],[.59,.032,.157],[.87,.12,.174],[.98,.17,.228]],{hub:.43,lip:.07,lugs:4,channel:true}),
   liftback10:spoke(5,[[.36,0,.2],[.54,.02,.18],[.78,.065,.235],[.91,.104,.299]],{hub:.45,lip:.12,dish:.038,ridge:.26}),
   city13:spoke(6,[[.29,0,.143],[.51,.024,.083],[.78,.06,.091],[.95,.079,.143]],{hub:.36,lip:.098,lugs:4}),
+  zc31s:blade(10,.098,.067,{hub:.32,lip:.078,lugs:5}),
   utility16:twins(5,[[.29,.076,.075],[.52,.125,.098],[.8,.21,.104],[.93,.246,.13]],{hub:.39,lip:.101,dish:.048}),
   gt93:spoke(5,[[.28,0,.17],[.48,0,.11],[.74,0,.115],[.925,0,.156]],{hub:.355,lip:.112,dish:.079}),
   tour01:spoke(5,[[.27,0,.165],[.52,0,.118],[.82,0,.082],[.965,0,.126]],{lip:.074,step:.03,ridge:.3}),
@@ -122,6 +124,7 @@ const factoryOptions={
   prado14:[blade(6,.152,.092,{lip:.142}),vents(12,.525,.143),pair(6,.17,.066,{bolts:24,lip:.155})],
   dc5:[blade(7,.098,.058,{color:white}),pair(5,.181,.044,{lip:.09}),blade(10,.064,.038,{color:graphite})],
   eg6:[blade(5,.125,.09,{lip:.13}),mesh(9,.324,{step:.063}),blade(8,.079,.067,{color:white})],
+  gtir:[blade(5,.11,.08,{color:white}),blade(10,.066,.045),blade(6,.11,.072,{color:gold})],
   evo3:[blade(6,.106,.074,{color:white}),blade(12,.057,.038,{brace:.595}),blade(5,.115,.077,{lip:.138,color:gold})],
   e87120i:[pair(5,.249,.061,{lip:.076}),blade(10,.069,.046,{ridge:.44}),blade(5,.133,.085,{channel:true})],
   r1:[blade(7,.05,.033,{hub:.21,sweep:.107}),pair(3,.212,.053,{hub:.19}),blade(10,.039,.028,{hub:.213,color:gold})],
@@ -236,6 +239,11 @@ const factoryOptions={
     blade(5,.126,.078,{hub:.34,lip:.116,color:silver}),
     pair(5,.154,.055,{lip:.096,channel:true,color:graphite}),
     vents(13,.483,.137,{color:0xb8c1c9})
+  ],
+  zc31s:[
+    blade(5,.139,.081,{hub:.34,lip:.116,color:silver}),
+    pair(5,.162,.059,{lip:.096,channel:true,color:graphite}),
+    blade(7,.145,.089,{color:0xb8c1c9})
   ],
   utility16:[
     blade(5,.136,.12,{sweep:.045,hub:.365,lip:.092,color:silver}),

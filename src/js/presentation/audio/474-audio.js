@@ -53,6 +53,7 @@ const ENGINE_SOUND={
   nd:roadSound(1.14,1.03,198,504,.233),
   gti7:roadSound(1.18,1.08,179,358,.283,{turbo:[1450,3150]}),
   prado14:roadSound(1.41,1.32,153,301,.372,{banks:SIX_BANKS}),
+  gtir:        roadSound(1.08,.98,169,398,.24,{turbo:[2400,4400]}),
   evo3:roadSound(1.15,.967,199,417,.245,{turbo:[2150,4100]}),
   r1:bikeSound(true,.423,[0,270,450,540]),
   cf450sr:bikeSound(false,.385,[0,270]),
@@ -306,6 +307,14 @@ const ENGINE_SOUND={
     exhaust:{bank:0.85,collector:.96,refl:.34,damp:.64,muffler:[.32,.18,.10],
       tailpipes:[0.58],pipeMix:.68},
     gas:1.19,inertia:.25,limiterBand:100
+  },
+  zc31s:{
+    labLevel:0.117,bus:.43,drive:3.1,jitter:.72,banks:[[[0,180,360,540],1,0]],
+    body:196,bodyGain:[3.2,.9],resonance:390,resonanceGain:2.4,
+    mechanical:.019,muffleScale:.58,
+    exhaust:{bank:0.85,collector:.96,refl:.34,damp:.64,muffler:[.32,.18,.10],
+      tailpipes:[0.46,.46],pipeMix:.68},
+    gas:1.19,inertia:.21,limiterBand:100
   },
   utility16:{
     labLevel:0.123,bus:.43,drive:2.65,jitter:.72,banks:[[[0,180,360,540],1,0]],

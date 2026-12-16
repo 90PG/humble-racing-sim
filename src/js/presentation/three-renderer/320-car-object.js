@@ -64,7 +64,7 @@ function makeCar(initialType,lite=false){
     const roofColor=shape.roofColor??spec.accentColor;
     // 车顶永远独立材质（默认同色、外观不变）：车库改色时车漆/车顶要能分开调，此前 5 车 roof===paint 共享一个实例
     const roof=matte(roofColor??spec.paintColor);
-    for(const coat of [paint,roof]){coat.roughness=.31;coat.metalness=.32;coat.envMapIntensity=1.2}
+    for(const coat of [paint,roof]){coat.roughness=shape.paintRoughness??.31;coat.metalness=.32;coat.envMapIntensity=1.2}
     const head=shape.headIntensity==null?headlight:light(0xffffff,shape.headIntensity);
     const commercial=shape.commercial;
     if(spec.bike)buildMotorcycle(shell,shape,spec,paint,roof,glass,trim,head,tail);

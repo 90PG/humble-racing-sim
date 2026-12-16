@@ -62,7 +62,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['G80 m3', 'm3g80'], ['NA8', 'na8'], ['NB MX5', 'nb8'], ['NC MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['toyota prado 2014','prado14'], ['霸道','prado14'],
-      ['DC5 integra type-r','dc5'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['E87 120i','e87120i'],
+      ['DC5 integra type-r','dc5'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['普锐斯', 'liftback10'], ['zze122', 'sedan05'],
@@ -98,6 +98,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['tour01',1480,'rwd',5,280,6200,378,2400],
     ['dc5',1180,'fwd',6,220,8000,206,7000],
     ['eg6',1040,'fwd',5,170,7800,157,7300],
+    ['gtir',1220,'awd',5,230,6400,284,4800],
     ['evo3',1260,'awd',5,270,6250,309,3000],
     ['e87120i',1300,'rwd',6,170,6700,210,4250],
   ]) {
