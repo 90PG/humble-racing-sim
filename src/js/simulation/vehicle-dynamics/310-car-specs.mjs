@@ -68,6 +68,7 @@ export function createPowertrain(context){
     gr86:'丰田 GR86（2022 欧规，FA24 2.4L 水平对置，234 PS）',
     sedan05:'丰田 Corolla（2005 日规 1.8 Luxel，ZZE122）',
     pickup15:'丰田 Hilux（2015 澳规 SR5，双排座 2.8T）',
+    hiace200:'丰田 HiAce H200（2021 日规 Super GL，2.8T 后驱）',
     van20:'丰田 HiAce（2020，2.8T）',
     hybrid12:'丰田 Aqua（2012，1.5L 混动）',
     liftback10:'丰田 Prius（2010，1.8L 混动）',
@@ -746,6 +747,17 @@ export function createPowertrain(context){
       gears:[3.6,2.09,1.488,1,.687,.58],final:3.909,reverseRatio:3.732*3.909,
       torqueCurve:[[750,180],[1200,340],[1600,450],[2400,450],[3000,400],[3400,365],[4000,290],[4600,185]],
       topSpeed:175/3.6,aeroDownforce:0,aeroDrag:.00036,suspK:43000,suspD:4400,travel:.25
+    },
+    hiace200:{
+      id:'hiace200',name:'平头厢车 · 2.8T 后驱',tag:'平头厢车',cyl:4,drive:'rwd',
+      paintColor:0xb4c1cb,caliperColor:0x777e83,rideLift:0,
+      // GDH201V 标准地板。丰田手册第 53、54 页，质心按空载估计。
+      wheelbase:2.57,bodyLength:4.695,mass:1930,brakeForce:23200,cgHeight:.65,wheelR:.347,maxSteer:.56,wdF:.55,bal:.04,tw:1.4675,axleTracks:[1.47,1.465],rollF:.6,
+      tyreW:[195,195],tyreProfile:[[80,15],[80,15]],tire:6,
+      maxRpm:4500,redline:4300,shiftUp:3750,shiftDn:1400,idleRpm:750,launchRpm:1500,pedalRate:7,shiftTime:.26,boostRate:5,
+      gears:[3.6,2.09,1.488,1,.687,.58],final:4.1,reverseRatio:3.732*4.1,
+      torqueCurve:[[750,145],[1000,300],[3400,300],[3600,295],[4000,243],[4500,154]],
+      topSpeed:155/3.6,aeroDownforce:0,aeroDrag:.00043,suspK:42300,suspD:4100,travel:.19
     },
     // 原型参考：丰田 HiAce（2020，2.8T）
     van20:{

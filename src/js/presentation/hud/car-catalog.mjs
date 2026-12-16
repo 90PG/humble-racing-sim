@@ -45,6 +45,7 @@ export const CAR_CATALOG = {
   f45tourer:   model('daily',   'bmw',       'mpv',      'turbo'),
   sedan05:     model('daily',   'toyota',    'sedan',    'na'),
   pickup15:    model('utility', 'toyota',    'pickup',   'turbo'),
+  hiace200:    model('utility', 'toyota',    'van',      'turbo'),
   van20:       model('utility', 'toyota',    'van',      'turbo'),
   campervan:   model('utility', 'zhengkang',  'motorhome','turbo'),
   bus:         model('utility', 'fuso',       'bus',      'turbo'),

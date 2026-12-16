@@ -44,7 +44,7 @@ test('each selectable model is classified and every control has a localized labe
     }
   }
   assert.equal(counts.group.all, order.length);
-  assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'campervan', 'bus', 'logtruck', 'stocktruck', 'milktruck', 'containertruck', 'fv2653', 'fp1640', 'tractor']);
+  assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'campervan', 'bus', 'logtruck', 'stocktruck', 'milktruck', 'containertruck', 'fv2653', 'fp1640', 'tractor']);
   assert.deepEqual(ids(browse({query:'半挂'})), ['fv2653','fp1640']);
   assert.deepEqual(ids(browse({group:'bike'})), ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);

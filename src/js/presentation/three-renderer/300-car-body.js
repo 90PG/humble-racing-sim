@@ -334,6 +334,163 @@ function wheelWell(spec,axle){
     reach:axle?r:Math.hypot(r,half)};
 }
 
+// 每一端从保险杠下缘向上铺面，中央、折角、翼子板共用高度截面。
+// 左右对称，纵向坐标按轴距中点计。灯组和进气口也沿这组截面绘制。
+function utilityEnd(shape,front,x,y,offset=0){
+  const {rows,corner}=front?shape.nose:shape.tailgate;
+  const dir=front?1:-1;
+  const [flat,bevel,depth,wrap]=corner;
+  const width=shape.flank;
+  const u=Math.abs(x);
+  const inset=u<flat?0:u<bevel?depth*(u-flat)/(bevel-flat):
+    lerp(depth,wrap,(u-bevel)/(width-bevel));
+  return [x,y,carProfileAtHeight(rows,y)+dir*(offset-inset)];
+}
+
+function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
+  const {flank,sideGlass,roofline}=shape;
+  const panels=[],liners=[],cap=[],panes=[];
+  const mirror=([x,y,z])=>[-x,y,z];
+  const pair=(out,a,b,c,d)=>{
+    carQuad(out,a,b,c,d);
+    carQuad(out,mirror(a),mirror(d),mirror(c),mirror(b));
+  };
+  // 单侧轮廓按 z、y 三角化。侧窗挖空后嵌入同一圈边界。
+  const side=(out,border,hole=[])=>{
+    const points=border.concat(hole);
+    const yz=path=>path.map(([,y,z])=>new T.Vector2(z,y));
+    for(const [a,b,c] of T.ShapeUtils.triangulateShape(yz(border),hole.length?[yz(hole)]:[])){
+      out.push(...points[c],...points[b],...points[a],...mirror(points[a]),...mirror(points[b]),...mirror(points[c]));
+    }
+  };
+  const strip=(a,b,front)=>{
+    if(!front)[a,b]=[b,a];
+    carQuad(panels,mirror(a[0]),a[0],b[0],mirror(b[0]));
+    for(let i=1;i<a.length;i++)pair(panels,a[i-1],a[i],b[i],b[i-1]);
+  };
+  function end(front){
+    const {rows,corner}=front?shape.nose:shape.tailgate;
+    const rings=rows.slice().reverse().map(([y])=>[corner[0],corner[1],flank].map(x=>utilityEnd(shape,front,x,y)));
+    for(let j=1;j<rings.length;j++)strip(rings[j-1],rings[j],front);
+    return rings;
+  }
+  const front=end(true),rear=end(false);
+  // 车顶截面 [侧边 z，中央高度，中心前伸量，内沿半宽，外缘落差]。
+  // 弧面风挡在两侧向后扫，窄边与 A 柱共用同一排顶点。
+  const [beltY,beltW]=shape.cabin[0],[topY,topW]=shape.cabin[1];
+  const cabPoint=([z,y])=>[lerp(beltW,topW,(y-beltY)/(topY-beltY)),y,z];
+  const roofRings=roofline.map(([z,y,bow,w,drop=0])=>[[w,y,z+bow],cabPoint([z,y-drop])]);
+  const roofSide=roofRings.map(r=>r[1]),windows=sideGlass.map(cabPoint);
+  side(cap,roofSide,windows);
+  side(panes,windows);
+  for(let j=1;j<roofRings.length;j++){
+    const [a,b]=roofRings[j-1],[c,d]=roofRings[j];
+    const out=shape.glassRoof.includes(j-1)?panes:cap;
+    carQuad(out,mirror(a),a,c,mirror(c));
+    pair(cap,a,b,d,c);
+  }
+  // 把车窗下方的围板接到发动机盖或尾门。两端在窗根处只保留一道折角。
+  function shoulder(ring,line,front){
+    const [a,b,c]=ring,[d,e]=line;
+    const [p,s]=front?[a,d]:[d,a];
+    carQuad(panels,mirror(p),p,s,mirror(s));
+    if(front){
+      pair(panels,a,b,e,d);
+      panels.push(...b,...c,...e,...mirror(e),...mirror(c),...mirror(b));
+    }else{
+      pair(panels,d,e,b,a);
+      panels.push(...e,...c,...b,...mirror(b),...mirror(c),...mirror(e));
+    }
+  }
+  shoulder(front.at(-1),roofRings[0],true);
+  const aft=roofRings.at(-1);
+  const back=rear.at(-1);
+  const frontFoot=roofSide[0],rearFoot=roofSide.at(-1);
+  const ledge=p=>[flank,p[1]-.047,p[2]];
+  const shoulderLine=[front.at(-1)[2],ledge(frontFoot),ledge(rearFoot)];
+  pair(panels,ledge(rearFoot),rearFoot,frontFoot,ledge(frontFoot));
+  const cornerFace=(a,b,c)=>panels.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
+  cornerFace(ledge(frontFoot),frontFoot,front.at(-1)[2]);
+  if(shape.bed){
+    const [w,backZ,frontZ,floor]=shape.bed;
+    const [a,b,c]=back,y=a[1];
+    const lip=[flank,y,frontZ],corner=[w,y,frontZ],end=[w,y,backZ];
+    // 车厢后壁与货斗前壁之间的凹槽独立于敞开的斗底。
+    const gap=[flank,y-.06,frontZ+.04];
+    const pillar=[flank,y,frontZ+.075];
+    shoulderLine.push(pillar,gap,lip,c);
+    const span=(out,u,v)=>carQuad(out,mirror(u),u,v,mirror(v));
+    span(panels,gap,corner);
+    cornerFace(gap,lip,corner);
+    span(liners,pillar,gap);
+    const [d,e]=aft;
+    span(panels,d,pillar);
+    cornerFace(d,e,pillar);
+    cornerFace(pillar,rearFoot,ledge(rearFoot));
+    const bottom=([x,,z])=>[x,floor,z];
+    span(panels,end,a);
+    pair(panels,end,c,b,a);
+    pair(panels,corner,lip,c,end);
+    // 内壁、前后挡板及斗底均朝向货斗内侧。
+    span(liners,bottom(end),end);
+    span(liners,corner,bottom(corner));
+    span(liners,bottom(corner),bottom(end));
+    pair(liners,end,bottom(end),bottom(corner),corner);
+  }else{
+    shoulder(back,aft,false);
+    shoulderLine.push(back[2]);
+    cornerFace(back[2],rearFoot,ledge(rearFoot));
+  }
+
+  // 轮拱下端随前后杠抬升，轮眉在外侧达到标称车宽。内壁按所有轮组选项的转向范围退让。
+  const arches=[],floor=[];
+  const width=Math.max(...shape.body.map(a=>a[1]));
+  for(const axle of [0,1]){
+    const {inside,reach,radius}=wheelWell(spec,axle);
+    const [span,high,lip,frontY,backY]=shape.arch[axle];
+    const z=(axle?-1:1)*spec.wheelbase/2;
+    const dz=Math.max(span,reach+.026),h=Math.max(high-radius,radius+.056);
+    const arc=[[1,.3],[.79,.75],[.43,.965],[0,1],[-.43,.965],[-.79,.75],[-1,.3]];
+    const edge=(w,s,r)=>[[w,frontY,z+s],...arc.map(([u,v])=>[w,radius+r*v,z+s*u]),[w,backY,z-s]];
+    const rim=edge(width,dz,h),outer=edge(flank,dz+lip,h+lip);
+    for(let j=1;j<rim.length;j++)pair(panels,rim[j-1],rim[j],outer[j],outer[j-1]);
+    arches.push(...outer);
+    const inner=([,y,z])=>[inside,y,z];
+    const a=inner(rim[0]),b=inner(rim[8]),u=[inside,radius+h,a[2]],v=[inside,radius+h,b[2]];
+    pair(liners,rim[0],a,u,rim[1]);
+    pair(liners,u,rim[3],rim[2],rim[1]);
+    pair(liners,rim[3],u,v,rim[5]);
+    const [l,m,r]=rim.slice(3,6);
+    liners.push(...l,...r,...m,...mirror(m),...mirror(r),...mirror(l));
+    pair(liners,v,rim[7],rim[6],rim[5]);
+    pair(liners,rim[7],v,b,rim[8]);
+    pair(liners,b,v,u,a);
+    floor.push([outer[8],rim[8],b,a,rim[0],outer[0]]);
+  }
+  side(panels,[...rear.slice(0,-1).map(r=>r[2]),...shoulderLine.reverse(),
+    ...front.slice(0,-1).reverse().map(r=>r[2]),...arches]);
+  // 按实际拱脚和保险杠的转角封底，前轮满舵时底板也退到内衬以内。
+  const [f,r]=floor;
+  if(shape.bed){
+    const a=r.at(-1),b=f[0];
+    const outer=([,y,z])=>[width,y,z],lower=([x,,z])=>[x,.318,z];
+    const c=outer(a),e=outer(b),u=lower(c),v=lower(e);
+    pair(liners,a,b,e,c);
+    pair(liners,c,e,v,u);
+    liners.push(...a,...c,...u,...e,...b,...v,...mirror(u),...mirror(c),...mirror(a),...mirror(v),...mirror(b),...mirror(e));
+    r.push(u);
+    f.unshift(v);
+  }
+  const edge=[...rear[0],...r,...f,...front[0].slice().reverse()];
+  const base=[...edge,...edge.slice().reverse().map(mirror)];
+  const plan=base.map(([x,,z])=>new T.Vector2(x,z));
+  for(const [a,b,c] of T.ShapeUtils.triangulateShape(plan,[]))liners.push(...base[a],...base[b],...base[c]);
+  carFacets(parent,panels,paint);
+  carFacets(parent,liners,trim);
+  carFacets(parent,cap,roof).userData.hideInHoodView=true;
+  carFacets(parent,panes,glass).userData.hideInHoodView=true;
+}
+
 function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;
   const vertices=frame?.panels??[];
@@ -895,11 +1052,11 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       carBox(parent,material,.155,.081,.112,side*x,y,z).rotation.y=-side*.17;
     }
   }
-  function doorMirrors(x,y,z,material=paint){
+  function doorMirrors(x,y,z,material=paint,height=1){
     const housing=[];
     for(const side of [-1,1]){
       const base=shape.cabin[0][1]-.045;
-      const p=(u,v,w)=>[side*u,y+v,z+w];
+      const p=(u,v,w)=>[side*u,y+v*height,z+w];
       const face=(out,points)=>panel(out,side>0?points:points.reverse());
       const mount=[p(base,-.05,-.023),p(base,-.05,.075),p(base,.025,.052)];
       const stem=p(x-.035,-.016,.013);
@@ -921,6 +1078,21 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
 
   // Each station gives the half-width and the two edges of a single lamp
   // or grille. Follow the corner onto the wing using the shell's own taper.
+  // 过转角后用车侧纵坐标继续同一片灯。与前、后杠共用折面。
+  function utilityStrip(out,stations,front=true,side=[]){
+    const rows=stations.map(([x,low,high])=>[low,high].map(y=>utilityEnd(shape,front,x,y,.007)));
+    for(const [j,[z,low,high]] of side.entries()){
+      rows.push([low,high].map(y=>[shape.flank+.007+j*.006,y,z]));
+    }
+    for(let j=1;j<rows.length;j++){
+      const [a,b]=rows[j-1],[c,d]=rows[j];
+      const quad=front?[a,c,d,b]:[a,b,d,c];
+      carQuad(out,...quad);
+      const reflect=([x,y,z])=>[-x,y,z];
+      carQuad(out,...[quad[0],quad[3],quad[2],quad[1]].map(reflect));
+    }
+  }
+
   function bumperStrip(vertices,stations,front=true,offset=.006,flank=[]){
     const edge=front&&shape.noseEdge,dir=front?1:-1;
     const [z0,w0,h0]=front?body.at(-1):body[0];
@@ -1447,22 +1619,36 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       endPanel(grille,rect(0,.67,.36,.12),false);
       break;
     case 'pickup15':
-      lightPair([[.417,.869],[.776,.899],[.815,1.034],[.423,1.01]],true);
-      endPanel(grille,[[-.34,.66],[.34,.66],[.45,.995],[-.45,.995]],true);
-      rectLights(.75,.925,.16,.45,false);
-      endPanel(grille,rect(0,1.1,.28,.065),false);
-      carBox(parent,trim,1.66,.12,.14,0,.45,rear+.070);
-      carFacets(parent,[
-        -.79,1.254,-2.67, -.79,1.254,-1.16, .79,1.254,-1.16,
-        -.79,1.254,-2.67, .79,1.254,-1.16, .79,1.254,-2.67
-      ],trim);
+      utilityStrip(headlights,[[.474,.9,1.019],[.485,.887,1.033],[.773,.913,1.079],[.881,.937,1.069]],true,[[2.038,.951,1.081],[1.818,1.117,1.135]]);
+      utilityStrip(grille,[[0,.873,1.03],[.444,.873,1.03],[.477,.879,.944]]);
+      utilityStrip(grille,[[0,.59,.796],[.376,.59,.796],[.482,.59,.607]]);
+      utilityStrip(grille,[[.551,.558,.575],[.68,.558,.746],[.773,.558,.759],[.827,.569,.71]]);
+      utilityStrip(taillights,[[.719,.76,1.137],[.806,.752,1.189],[.881,.778,1.17]],false,[[-2.428,.791,1.038],[-2.389,.854,.934]]);
+      utilityStrip(grille,[[.21,.605,.721],[.65,.605,.721],[.806,.621,.717]],false);
+      utilityStrip(grille,[[0,1.126,1.181],[.147,1.126,1.181]],false);
+      utilityStrip(grille,[[0,.559,.659],[.19,.559,.659]],false);
+      doorMirrors(.996,1.276,.892,paint,1.42);
+      break;
+    case 'hiace200':
+      utilityStrip(headlights,[[.494,.81,.965],[.505,.81,.978],[.549,.816,1.014],[.749,.821,1.035],[.832,.823,1.041]],true,[[2.003,.827,1.045]]);
+      utilityStrip(grille,[[0,.821,.913],[.313,.821,.913],[.412,.9,.913]]);
+      utilityStrip(grille,[[0,.54,.694],[.49,.54,.694],[.525,.566,.694]]);
+      utilityStrip(grille,[[.673,.455,.55],[.749,.421,.55],[.792,.423,.55]]);
+      utilityStrip(taillights,[[.709,.527,1.11],[.761,.527,1.213],[.832,.537,1.193]],false,[[-2.204,.718,1.196],[-2.178,.771,1.171]]);
+      utilityStrip(grille,[[0,.719,1.002],[.34,.719,1.002],[.386,.752,.966]],false);
+      utilityStrip(grille,[[0,.435,.509],[.336,.435,.509],[.37,.49,.509]],false);
+      utilityStrip(grille,[[0,.373,.393],[.52,.373,.393],[.563,.374,.382]]);
+      doorMirrors(.933,1.423,1.671,paint,2.13);
       break;
     case 'van20':
-      lightPair([[.429,.626],[.812,.685],[.85,.906],[.455,.794]],true);
-      endPanel(grille,rect(0,.542,.86,.384),true);
-      endPanel(grille,rect(0,.355,1.15,.085),true);
-      rectLights(.805,.84,.155,.55,false);
-      endPanel(grille,rect(0,.83,.39,.125),false);
+      utilityStrip(headlights,[[.519,.868,.954],[.563,.881,1.002],[.859,.934,1.038],[.956,.956,1.04]],true,[[2.074,1.007,1.073],[1.969,1.102,1.115]]);
+      utilityStrip(grille,[[0,.811,.885],[.44,.811,.885],[.53,.848,.88]]);
+      utilityStrip(grille,[[0,.304,.789],[.487,.304,.789],[.563,.33,.781],[.63,.392,.775]]);
+      utilityStrip(grille,[[.68,.371,.477],[.787,.371,.711],[.859,.368,.752],[.956,.355,.772]]);
+      utilityStrip(grille,[[0,.257,.385],[.767,.257,.385],[.879,.27,.39],[.956,.28,.4]],false);
+      utilityStrip(taillights,[[.767,.715,1.161],[.819,.714,1.209],[.879,.717,1.211],[.956,.733,1.203]],false,[[-2.426,.732,1.202]]);
+      utilityStrip(grille,[[0,.818,1.046],[.42,.818,1.046]],false);
+      doorMirrors(1.06,1.31,1.294,trim,1.55);
       break;
     case 'f45tourer':
       // 沿保险杠肩线拆分格栅，避免上下边之间的直面切进车鼻。

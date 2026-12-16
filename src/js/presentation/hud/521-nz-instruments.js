@@ -38,6 +38,7 @@ const VEHICLE_FACES={
   f45tourer:    {layout:'twin',speed:260,tach:8,accent:'#ffac65',ring:'open',flip:true,start:-132,needle:'#fff7dc'},
   sedan05:      {layout:'triple',speed:180,tach:8,accent:'#b7e2ff',ring:'steel'},
   pickup15:     {layout:'twin',speed:200,tach:6,accent:'#6cc4fb',ring:'band',start:-137},
+  hiace200:     {layout:'twin',speed:180,tach:6,accent:'#efbf85',ring:'steel',start:-125},
   van20:        {layout:'twin',speed:180,tach:6,accent:'#9bd9ed',ring:'steel',start:-128},
   campervan:    {layout:'twin',speed:200,tach:6,accent:'#85ddca',needle:'#ed8153',start:-115},
   bus:          {layout:'diesel',speed:140,tach:5,accent:'#ffcd69',band:[2,3.5],flip:true},
