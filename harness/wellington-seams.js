@@ -6,7 +6,7 @@ const nation=world('road-network/061-japan');
 const code=[
   'const window={},WELLINGTON_LANDMARKS=[],buildWellingtonLandmarks=()=>{},clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t));',
   read('vendor/three'),world('streaming/212-stream-tile'),world('streaming/210-stream-road-deck'),'const TILE=160;','const T=window.THREE,LONG_CHUNK=100,requestAnimationFrame=setImmediate,game={};',
-  ...['nz-sh-refs','nz-road-tags','nz-road-widths','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
+  ...['nz-sh-refs','nz-road-tags','nz-road-widths','nz-hill-profiles','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
   process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
   world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
   world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),
@@ -351,6 +351,69 @@ function localTrack(x,z,radius){
   return N.buildTrack(map,detail);
 }
 
+// Test the finished pavement, including the Wellington boundary, short
+// side streets on Seaview Road and both one-way decks near Featherston.
+async function auditHillProfiles(){
+  const profiles=new Function(read('data/nz-hill-profiles')+';return NZ_HILL_PROFILES;')();
+  const remaining=new Set(Object.keys(profiles).map(Number));
+  for(const [id,x,z] of [['wellington',203967,-39986],['auckland',149345,-503930]]){
+    loadRegions(id);
+    const detail=localDem(x,z);
+    const build=async surface=>{
+      const m=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,surface));
+      const nodes=new Set();
+      for(const r of m.roads)if(profiles[r[0]]){
+        for(let i=3;i<r[7].length;i+=4)if(r[7][i])nodes.add(r[7][i]);
+      }
+      m.roads=m.roads.filter(r=>profiles[r[0]]||r[7].some((v,i)=>i%4===3&&nodes.has(v)));
+      m.buildings=[];
+      return (await N.buildTrack(m,surface)).track;
+    };
+    const cold=await build(null),t=await build(detail);
+    let stations=0,joins=0;
+    const observations=[];
+    for(const r of t.roads){
+      if(!profiles[r.id])continue;
+      assert(remaining.delete(r.id),'duplicate way '+r.id);
+      const old=cold.roads.find(s=>s.id===r.id);
+      assert(r.datum&&r.fixedProfile&&old.datum&&old.fixedProfile,'survey missing '+r.id);
+      assert.equal(r._end-r._start,old._end-old._start);
+      const p=t.positions,at=i=>p[4*i+3],height=i=>t.samples[i].p.y;
+      for(let i=r._start;i<=r._end;i++){
+        stations++;
+        assert.equal(height(i),cold.samples[old._start+i-r._start].p.y,'terrain swap '+r.id);
+        for(const j of t.junctionBySample.get(i)||[])if(i!==j){
+          assert(Math.abs(height(i)-height(j))<.005,'step '+r.id+' / '+t.roads[t.roadOf[j]].id);
+          joins++;
+        }
+        if(i===r._start)continue;
+        const run=at(i)-at(i-1);
+        assert(run<=2.501&&Math.abs(height(i)-height(i-1))<.17*run+.001,'grade '+r.id);
+      }
+      if(r.structure)continue;
+      let i=r._start+1;
+      function y(s){
+        while(i<r._end&&at(i)<s)i++;
+        return height(i-1)+(height(i)-height(i-1))*(s-at(i-1))/(at(i)-at(i-1));
+      }
+      const h=[];
+      for(let s=0;s<=at(r._end);s+=2)h.push(y(s));
+      for(let k=5;k<h.length-5;k++){
+        const rise=h[k]-(h[k-5]+h[k+5])/2;
+        observations.push(Math.abs(rise));
+        if(r.id===884561612&&k===101)assert(Math.abs(h[k]-256.8)<.25,'SH2 cutting');
+        if(r.id===255832967&&k===303)assert(Math.abs(rise)<.06,'false Piha crest');
+        if(r.id===136848730&&k===1066)assert(rise>.14&&rise<.23,'measured Piha crest');
+      }
+    }
+    observations.sort((a,b)=>a-b);
+    const p95=observations[Math.floor(.95*observations.length)];
+    assert(p95<(id==='wellington'?.065:.10)&&observations.at(-1)<.25,'short waves '+id);
+    console.log({id,stations,joins,p95,peak:observations.at(-1)});
+  }
+  assert.deepEqual([...remaining],[],'unmatched hill profiles');
+}
+
 async function auditBridgeDecks(){
   // Ground slopes omit structures. Rebuild each tagged deck with the same
   // neighbouring packs, survey controls and 8 m terrain as a local drive.
@@ -575,6 +638,7 @@ async function checkNationalStructures(){
 }
 
 async function main(){
+  if(process.argv.includes('--hills'))return auditHillProfiles();
   if(process.argv.includes('--sh35')){
     loadRegions('gisborne');
     for(const [x,z,id] of [[489805,-403749,179766299],[480465,-331502,179950482]]){
