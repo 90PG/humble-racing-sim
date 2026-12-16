@@ -698,7 +698,7 @@ export function createPowertrain(context){
       tyreW:[245,265],tyreProfile:[[40,18],[35,18]],tire:5,
       maxRpm:6400,redline:6200,shiftUp:6050,shiftDn:2200,idleRpm:720,launchRpm:2100,pedalRate:13,shiftTime:.16,
       gears:[3.595,2.186,1.405,1,.831],final:2.82,reverseRatio:3.167*2.82,
-      torqueCurve:[[720,252],[1300,466],[1900,605],[2650,700],[4000,700],[5000,668],[6100,548],[6400,483]],
+      torqueCurve:[[720,252],[1300,466],[1900,605],[2650,700],[4000,700],[5000,650],[5600,590],[6100,548],[6400,483]],
       topSpeed:250/3.6,aeroDownforce:.000045,aeroDrag:.000246,suspK:49200,suspD:4480,travel:.14
     },
     // 原型参考：丰田 Corolla（2005，1.8L）
