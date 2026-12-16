@@ -1021,11 +1021,23 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
       endPanel(grille,rect(0,.83,.39,.125),false);
       break;
     case 'f45tourer':
-      splitGrille(.017,.347,.555,.734,.046);
-      endPanel(grille,rect(0,.366,.925,.109),true);
-      lightPair([[.375,.668],[.711,.714],[.754,.792],[.413,.748]],true);
-      lightPair([[.415,.858],[.742,.875],[.763,.935],[.446,.912]],false);
-      endPanel(grille,rect(0,.650,.33,.091),false);
+      // 沿保险杠肩线拆分格栅，避免上下边之间的直面切进车鼻。
+      {
+        const kidney=[[.016,.611,.738],[.048,.568,.769],[.233,.566,.76],
+          [.301,.591,.754],[.334,.672,.73]];
+        const [[,z0],[width,z1]]=shape.noseEdge;
+        const seam=(x,low)=>Math.max(low,carHoodHeight(shape,lerp(z0,z1,x/width))-shape.noseSlope[0]);
+        bumperStrip(grille,kidney.map(([x,low])=>[x,low,seam(x,low)]));
+        bumperStrip(grille,kidney.map(([x,low,high])=>[x,seam(x,low),high]));
+      }
+      bumperStrip(headlights,[[.341,.666,.715],[.412,.635,.746],[.569,.657,.781],
+        [.682,.692,.811],[.742,.714,.824],[.809,.757,.826],[.841,.796,.814]]);
+      bumperStrip(grille,[[0,.278,.436],[.334,.278,.436],[.428,.285,.413],[.494,.303,.332]]);
+      bumperStrip(grille,[[.555,.344,.398],[.603,.314,.449],[.742,.334,.476],[.784,.399,.467]]);
+      bumperStrip(taillights,[[.362,.867,.923],[.421,.838,.945],[.592,.828,.973],
+        [.687,.788,.991],[.738,.793,.994],[.789,.831,.992],[.843,.933,.979]],false,.008);
+      bumperStrip(grille,[[0,.664,.789],[.201,.664,.789],[.238,.758,.789]],false);
+      mirrors(.905,1.062,.754);
       break;
     case 'na8': {
       const [z0,,y0]=body.at(-2),[z1,,y1]=body.at(-1);
