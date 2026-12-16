@@ -127,6 +127,7 @@ async function prepareStreamWindow(track,api,current,prepareRoute){
 }
 function streamRetrack(next){
   const S=stream;if(!S)return;
+  if(S.tsukuba)removeTsukuba(S);
   S.pendingFar=null;
   if(next){
     const old={};
@@ -276,6 +277,7 @@ function streamTick(focus=game.car){
   const cruising=game.track.nation==='nz'&&S.budget===6;
   S.deadline=now+(cruising?2.4:S.budget);
   const cx=focus.position.x,cz=focus.position.z,ci=Math.max(0,focus.trackIndex|0);
+  if(game.track.nation==='japan')streamTsukuba(S,cx,cz);
   if((cx-S.pcx)**2+(cz-S.pcz)**2>60*60){
     const chunks=game.track.cityMap?cityLocalChunks(cx,cz,125):[Math.floor(ci/LONG_CHUNK)];
     streamBuildNow(S,cx,cz,110,chunks);
@@ -344,6 +346,7 @@ function streamBuildNow(S,cx,cz,radius,chunks){
 }
 function streamInit(){
   const S=stream,p=game.track.samples[game.track.startIndex??9].p;
+  if(game.track.nation==='japan')streamTsukuba(S,p.x,p.z);
   if(game.track.nation==='nz')nzRefreshHarbourBridge(S);
   if(game.track.cityMap){streamBuildNow(S,p.x,p.z,160,cityLocalChunks(p.x,p.z,155));return}
   streamBuildNow(S,p.x,p.z,200,game.track.loop?[0,1,game.track.chunks-1]:[0,1]);

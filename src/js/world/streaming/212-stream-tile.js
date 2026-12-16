@@ -765,7 +765,7 @@ function streetFurniture(t,points){
   if(!blocks.length)return lamps;
   for(const i of samplesNear(cx,cz,TILE*.5+32,[])){
     const a=game.track.samples[i],rd=game.track.roads[a.road],next=nextInRoad(i);
-    if(next<0||rd.rank>5||rd.boreEnds||a.deck||a.level<-.4||a.w<5.5)continue;
+    if(next<0||rd.rank>5||rd.boreEnds||a.deck||a.level<-.4||a.w<5.5||a.road===game.track.tsukubaRoad)continue;
     const b=game.track.samples[next],step=38,d=Math.ceil((a.length-12)/step)*step+12;
     if(d>=b.length||b.length<=a.length)continue;
     const f=(d-a.length)/(b.length-a.length);

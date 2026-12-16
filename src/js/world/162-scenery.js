@@ -3,6 +3,11 @@ function pineGeometry(){
 }
 function buildScenery(){const scn=game.stageDef.scn,tt=scn.treeType||'pine',count=settings.quality==='low'?Math.round(scn.trees*.5):settings.quality==='medium'?Math.round(scn.trees*.77):scn.trees;const HB=game.stageDef.terrainSize?game.stageDef.terrainSize*.5-70:220,SB=game.stageDef.terrainSize?game.stageDef.terrainSize-140:430;const m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),s=new T.Vector3();let placed=0,tries=0;
 propsAnim={stands:[],clouds:[]};
+if(game.stageDef.venue?.model==='tc2000'){
+  buildTsukuba(game.stageGroup);
+  if(scn.birds)buildBirds(Math.max(1,qScale(scn.birds)),scn.birdSize||1.6);
+  return;
+}
 if(game.stageDef.venue){
   buildCircuitVenue(game.stageDef.venue);
   buildStaticCircuitRoadside();

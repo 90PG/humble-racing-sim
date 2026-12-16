@@ -35,6 +35,7 @@ function roadMaterial(stage){
     material.emissiveIntensity=circuit?.7:.32;
     material.emissiveMap=roadMarkings(circuit,!!stage.cityMap);
   }
+  if(stage.venue?.model==='tc2000')material.map=tsukubaAsphalt();
   if(stage.cityMap){
     const nz=stage.nation==='nz';
     material.map=streetAsphalt();

@@ -76,6 +76,9 @@ const BLOCKS = [
     'src/js/world/150-world.js',
     'src/js/world/151-circuit-venue.js',
     'src/js/world/152-circuit-buildings.js',
+    'src/js/world/153-tsukuba.js',
+    'src/js/world/154-tsukuba-course.js',
+    'src/js/world/155-tsukuba-facilities.js',
     'src/js/world/162-scenery.js',
     'src/js/presentation/three-renderer/166-nav-ribbon.js', // 地面导航带（060 寻路的渲染端）
     'src/js/world/170-props-kit.js',
@@ -300,6 +303,7 @@ function build() {
 // tools/import-wellington-imagery.py 留作未来重烘离线版的备用管线）。
 // 主站构建行为不受影响：钩子走 window.IMAGERY 门面（主站无 063/影像数据时全部缺席=no-op）。
 const HD_EXCLUDE = new Set([
+  'src/js/world/153-tsukuba.js', 'src/js/world/154-tsukuba-course.js', 'src/js/world/155-tsukuba-facilities.js',
   'src/data/beijing.js', 'src/data/beijing-terrain.js', 'src/data/beijing-districts.js',
   'src/data/beijing-ring-roads.js', 'src/js/world/062-beijing-landmarks.js', 'src/js/world/road-network/061-beijing.js',
   'src/data/japan-crossings.js',

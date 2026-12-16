@@ -1444,6 +1444,7 @@ function cityLandmarkReplaces(m,x,z,w=0,d=0){
   return Math.abs(x-m.x)<m.rx+w*.25&&Math.abs(z-m.z)<m.rz+d*.25;
 }
 function cityBuildingReplaced(x,z,w,d){
+  if(game.track.tsukubaFootprint?.(x,z))return true;
   if(game.track.nation==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined'&&NZ_SCENIC_ACCESS.some(({lot:[l,a,r,b]})=>
     x>l&&x<r&&z>a&&z<b))return true;
   return (cityApi.buildingMasks||cityApi.landmarks).some(m=>cityLandmarkReplaces(m,x,z,w,d));
