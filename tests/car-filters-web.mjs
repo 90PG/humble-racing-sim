@@ -85,7 +85,7 @@ async function run(width, height, lang) {
     await click(home.locator('.car-empty button'));
     await result(home, all);
     await input(home).fill('MX5');
-    await result(home,['na8','nb8','nc','nd']);
+    await result(home,['na8','nb1','nb8','nc1','nc','nd']);
     const nd = await home.locator('[data-home-car="nd"]').innerText();
     assert.match(nd, /ND 2\.0 SP/);
     assert.match(nd, /184 PS · 1064 kg/);

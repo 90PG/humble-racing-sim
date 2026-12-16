@@ -514,9 +514,11 @@ test('2015 Hilux SR5 lamps meet the tapered grille and sweep back above the arch
   }
 });
 
+const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
+
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','na8','nb8','nc','nd']){
+  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7',...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -584,7 +586,13 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     r53:     [[640,520,725,1760,1795],[700,580,705,1685,1695]],
     e46330ci:[[640,340,780,1760,2040],bmwTail],
     e46330cd:[[640,340,775,1770,2040],bmwTail],
-    e82135i: [[680,370,785,1810,1960],[803,445,750,1870,2180]]
+    e82135i: [[680,370,785,1810,1960],[803,445,750,1870,2180]],
+    s2000:   [[620,440,745,1720,1840],[765,380,805,1870,2055]],
+    nb1:     [[610,375,740,1655,1800],[710,345,765,1760,1940]],
+    nb8:     [[645,310,700,1660,1810],[710,345,765,1760,1940]],
+    nc1:     [[655,335,700,1730,1845],[715,360,745,1825,1960]],
+    nc:      [[660,395,695,1730,1840],[715,360,745,1825,1960]],
+    nd:      [[600,465,715,1685,1780],[725,350,745,1795,1930]]
   };
   const ray=new T.Raycaster();
   for(const [id,rows] of Object.entries(sections)){
@@ -615,6 +623,8 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],
+    ['s2000',800,935],['na8',819,871],['nb1',800,890],['nb8',800,890],
+    ['nc1',780,890],['nc',800,890],['nd',755,850]
   ]){
     const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;
     const bounds=new T.Box3().setFromObject(shell.children[0],true);
@@ -622,17 +632,21 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     mm(-bounds.min.z-half,rear,id+' rear overhang');
     let faces=0;
     const triangle=new T.Triangle();
-    shell.traverse(({geometry:g})=>{
-      if(!g)return;
-      const p=g.attributes.position,n=(g.index??p).count;
-      faces+=n/3;
-      for(let i=0;i<n;i+=3){
-        triangle.a.fromBufferAttribute(p,g.index?g.index.getX(i):i);
-        triangle.b.fromBufferAttribute(p,g.index?g.index.getX(i+1):i+1);
-        triangle.c.fromBufferAttribute(p,g.index?g.index.getX(i+2):i+2);
-        assert.ok(triangle.getArea()>0,id+' degenerate body triangle '+i/3);
-      }
-    });
+    const driver=models[id].driver?.group;
+    for(const part of shell.children){
+      if(part===driver)continue;
+      part.traverse(({geometry:g})=>{
+        if(!g)return;
+        const p=g.attributes.position,n=(g.index??p).count;
+        faces+=n/3;
+        for(let i=0;i<n;i+=3){
+          triangle.a.fromBufferAttribute(p,g.index?g.index.getX(i):i);
+          triangle.b.fromBufferAttribute(p,g.index?g.index.getX(i+1):i+1);
+          triangle.c.fromBufferAttribute(p,g.index?g.index.getX(i+2):i+2);
+          assert.ok(triangle.getArea()>0,id+' degenerate body triangle '+i/3);
+        }
+      });
+    }
     assert.ok(Math.abs(faces-500)<=50,id+' body triangles '+faces);
   }
 });
@@ -753,6 +767,120 @@ test('Swift side profiles show the swept headlight and the hooked tail lamp on b
       assert.ok(visible(-1.38,.947)===player.tail,id+' tail lamp above the rear arch');
       assert.ok(visible(-1.585,.783)===player.tail,id+' vertical tail lamp');
       assert.ok(visible(-1.38,.808)===models[id].paint,id+' exposed quarter panel');
+    }
+  }
+});
+
+test('roadster lamp edges meet the painted facets and remain clear near every corner',()=>{
+  const ray=new T.Raycaster();
+  for(const id of roadsters){
+    const {shell}=models[id],body=shell.children[0];
+    shell.updateMatrixWorld(true);
+    const edges=mesh=>{
+      const p=mesh.geometry.attributes.position,all=new Map();
+      for(let i=0;i<p.count;i+=3){
+        const points=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(p,i+j));
+        const normal=new T.Triangle(...points).getNormal(new T.Vector3());
+        for(const [j,a] of points.entries()){
+          const b=points[(j+1)%3],key=a.toArray()+'|'+b.toArray();
+          all.set(key,{a,b,points,normal,reverse:b.toArray()+'|'+a.toArray()});
+        }
+      }
+      return all;
+    };
+    const paint=edges(body);
+    for(const sign of [1,-1]){
+      // The NA headlight stands on a separate pop-up housing.
+      if(sign===1&&id==='na8')continue;
+      const material=sign===1?shell.userData.headlamps.head:player.tail;
+      const lamp=shell.children.find(m=>m.material===material),lens=edges(lamp);
+      for(const {a,b,points,normal,reverse} of lens.values()){
+        if(lens.has(reverse))continue;
+        const adjacent=paint.get(reverse);
+        const label=id+' lamp edge '+a.toArray();
+        assert.ok(adjacent&&adjacent.normal.dot(normal)>.99999,label+' disconnected or tilted');
+        const inside=points.reduce((sum,p)=>sum.add(p),new T.Vector3()).divideScalar(3);
+        for(const p of [a,b]){
+          const near=p.clone().lerp(inside,.05).applyMatrix4(lamp.matrixWorld);
+          for(const angle of [0,35,90]){
+            const theta=angle*Math.PI/180;
+            const view=new T.Vector3(Math.sign(p.x)*Math.sin(theta),0,sign*Math.cos(theta));
+            ray.set(near.clone().add(view),view.negate());
+            const [hit]=ray.intersectObjects(shell.children,true);
+            assert.ok(hit?.object===lamp&&Math.abs(hit.distance-1)<1e-5,label+' obscured at '+angle);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
+  const ray=new T.Raycaster();
+  for(const id of roadsters){
+    const body=models[id].shell.children[0],{position,normal}=body.geometry.attributes;
+    body.updateWorldMatrix(true,false);
+    for(let i=0;i<position.count;i+=3){
+      const n=j=>new T.Vector3().fromBufferAttribute(normal,i+j);
+      assert.ok(n(0).equals(n(1))&&n(0).equals(n(2)),id+' softened paint');
+    }
+    const shape=CAR_SHAPES[id];
+    for(const front of [false,true]){
+      if(front&&!shape.noseProfile)continue;
+      const [z,,h,,drop]=shape.body.at(front?-2:1);
+      const offsets=front?[-.03,-.005,.005,.012]:[.07,.03,-.01,-.032];
+      for(const side of [-1,1])for(const y of [h-drop*.45,h-drop*.8,h-drop-.028]){
+        let previous;
+        for(const offset of offsets){
+          ray.set(new T.Vector3(2*side,y,z+offset),new T.Vector3(-side,0,0));
+          const [hit]=ray.intersectObject(body);
+          assert.ok(hit,id+' open fender');
+          if(previous)assert.ok(previous.angleTo(hit.face.normal)<.001,id+' pinched fender at '+[y,z+offset]);
+          previous=hit.face.normal;
+        }
+      }
+    }
+  }
+});
+
+test('early and late MX-5 front bumpers have different intakes on both sides',()=>{
+  const ray=new T.Raycaster();
+  const painted=(id,x,y)=>{
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    ray.set(new T.Vector3(x,y,3),new T.Vector3(0,0,-1));
+    const [hit]=ray.intersectObjects(shell.children,true);
+    assert.ok(hit,id+' bumper surface');
+    return hit.object.material===paint;
+  };
+  for(const side of [-1,1]){
+    // NB1 has a plain apron. NC1 has a narrow oval mouth and small side openings.
+    assert.ok(painted('nb1',side*.58,.34)&&!painted('nb8',side*.58,.34));
+    assert.ok(painted('nc1',side*.19,.269)&&!painted('nc',side*.19,.269));
+    assert.ok(painted('nc1',side*.68,.365)&&!painted('nc',side*.68,.365));
+  }
+});
+
+test('open roadsters have a clear cockpit, two seats, a glazed windscreen and outboard mirrors',()=>{
+  const ray=new T.Raycaster();
+  for(const id of roadsters){
+    const {shell,driver}=models[id],shape=CAR_SHAPES[id];
+    shell.updateMatrixWorld(true);
+    const body=shell.children.filter(node=>node!==driver.group);
+    const hit=(x,y,z,dx,dy,dz)=>{
+      ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz));
+      return ray.intersectObjects(body,true)[0];
+    };
+    const bounds=new T.Box3().setFromObject(body[0],true);
+    assert.ok(bounds.min.y>.1,id+' lower body clears the ground');
+    const glass=hit(0,1.054,3,0,0,-1);
+    assert.ok(glass?.object.material.transparent&&glass.object.material.opacity<1,id+' glazed screen');
+    assert.ok(hit(0,2,-.38,0,-1,0)?.point.y<.65,id+' open between the seats');
+    for(const side of [-1,1]){
+      const seat=hit(.30*side,.958,0,0,0,-1);
+      assert.ok(seat?.point.z<-.45&&seat.point.z>shape.cockpit[0],id+' seat '+side);
+      const mirror=hit(side*(bounds.max.x+.028),shape.windscreen[0]+.062,1,0,0,-1);
+      assert.ok(mirror?.point.z>-.1&&mirror.point.z<shape.cockpit[1],id+' mirror '+side);
     }
   }
 });
