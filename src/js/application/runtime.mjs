@@ -9,6 +9,7 @@ export {readSettings, writeSettings} from '../infrastructure/storage/settings.mj
 export * from '../simulation/index.mjs';
 export {fitBridgeApproaches} from '../world/road-network/bridge-profiles.mjs';
 export {fitNzRoadGrades} from '../world/road-network/nz-road-grades.mjs';
+export {applyHillProfiles} from '../world/road-network/nz-hill-profiles.mjs';
 export {fitTunnelProfiles} from '../world/road-network/tunnel-profiles.mjs';
 export {pavementContact} from '../world/terrain/pavement-contact.mjs';
 export {portalSurvey} from '../world/terrain/portal-survey.mjs';

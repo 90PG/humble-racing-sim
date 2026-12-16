@@ -323,12 +323,15 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     if(group.length<2||structureEnds.has(group[0]))continue;
     // The local 8 m surface can change height within a single intersection.
     // Join ordinary at-grade arms on the same plane inside the dense window.
-    let local=false,split=false;
+    // The survey already ties the side arm to the mainline. Trim the
+    // overlapping strips even when only the mainline has a fixed profile.
+    const hill=group.some(k=>roads[roadOf[k]].hillProfile);
+    let local=hill&&group.some(k=>!roads[roadOf[k]].datum),split=false;
     // A side road can climb a metre inside the highway footprint. The
     // through road may be a single way or two aligned arms at a shared
     // node. Only fit actual junctions, including in the coarse DEM.
     const highwayPlane=datumOnly&&highwayJunction(group);
-    if(datumOnly&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout||roads[roadOf[k]].scenic)){
+    if(datumOnly&&!local&&!group.every(k=>roads[roadOf[k]].datum)&&!group.some(k=>roads[roadOf[k]].roundabout||roads[roadOf[k]].scenic)){
       const at=4*group[0];
       if(!highwayPlane&&(!dem?.keys?.length||(P[at]-dem.x)**2+(P[at+2]-dem.z)**2>2200**2))continue;
       // Interchange ramps can meet a surface street several nodes before
@@ -349,6 +352,7 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     }
     const through=group.reduce((best,i)=>{
       const a=roads[roadOf[best]],b=roads[roadOf[i]];
+      if(hill&&!!a.hillProfile!==!!b.hillProfile)return b.hillProfile?i:best;
       const atEnd=(road,k)=>k===road._start||k===road._end;
       return b.rank<a.rank||b.rank===a.rank&&atEnd(a,best)&&!atEnd(b,i)?i:best;
     });
@@ -360,7 +364,7 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     while(b<rd._end*4&&P[b+3]-P[i+3]<8)b+=4;
     const dx=P[b]-P[a],dz=P[b+2]-P[a+2],run=Math.hypot(dx,dz);
     if(run<.1)continue;
-    const limit=(rd.datum||split) ? .06 : highwayPlane ? .14 : .25;
+    const limit=hill ? .16 : (rd.datum||split) ? .06 : highwayPlane ? .14 : .25;
     const slope=clamp((P[b+1]-P[a+1])/run,-limit,limit);
     const radius=Math.max(...group.map(k=>cityOuterHalfWidth(roads[roadOf[k]])))+3;
     const plane={x:P[i],y:P[i+1],z:P[i+2],gx:slope*dx/run,gz:slope*dz/run,local};
