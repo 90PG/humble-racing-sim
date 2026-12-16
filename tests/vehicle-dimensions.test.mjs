@@ -641,6 +641,7 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
   // From the orthographic drawings in 车辆设计规范.md, in mm. Each section gives
   // height, lateral limits from the centreline, and distances from the axle midpoint.
   const bmwTail=[730,355,750,2040,2280];
+  const nbLamps=[[610,375,750,1590,1815],[710,375,735,1725,1935]];
   const sections={
     cl7:     [[680,370,800,1770,2200],[817,350,790,1960,2300]],
     r53:     [[640,520,725,1760,1795],[700,580,705,1685,1695]],
@@ -648,8 +649,8 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     e46330cd:[[640,340,775,1770,2040],bmwTail],
     e82135i: [[680,370,785,1810,1960],[803,445,750,1870,2180]],
     s2000:   [[620,440,745,1720,1840],[765,380,805,1870,2055]],
-    nb1:     [[610,375,750,1590,1815],[710,375,735,1725,1935]],
-    nb8:     [[645,315,705,1610,1805],[710,375,735,1725,1935]],
+    nb1:     nbLamps,
+    nb8:     nbLamps,
     nc1:     [[655,335,700,1730,1845],[715,360,745,1825,1960]],
     nc:      [[660,395,695,1730,1840],[715,360,745,1825,1960]],
     nd:      [[600,465,715,1685,1780],[725,350,745,1795,1930]]
@@ -849,6 +850,14 @@ test('roadster lamp edges meet the painted facets and remain clear near every co
       return all;
     };
     const paint=edges(body);
+    // A lamp can meet all its neighbours even when the fender just outside it is open.
+    if(id==='nb1'||id==='nb8'){
+      const head=edges(shell.children.find(m=>m.material===shell.userData.headlamps.head));
+      for(const {a,b,reverse} of paint.values()){
+        if(Math.min(a.z,b.z)<1.49||Math.min(a.y,b.y)<.5)continue;
+        assert.ok(paint.has(reverse)||head.has(reverse),id+' open nose at '+a.toArray());
+      }
+    }
     for(const sign of [1,-1]){
       // The NA headlight stands on a separate pop-up housing.
       if(sign===1&&id==='na8')continue;
@@ -903,6 +912,25 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
   }
 });
 
+test('NB1 and NB2 share the same monochrome headlight and tail lamp contours',()=>{
+  const lensPoints=(id,front)=>{
+    const {shell}=models[id];
+    const material=front?shell.userData.headlamps.head:player.tail;
+    const lamp=shell.children.find(m=>m.material===material);
+    const p=lamp.geometry.attributes.position;
+    lamp.updateWorldMatrix(true,false);
+    const points=new Set();
+    for(let i=0;i<p.count;i++){
+      const v=new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(lamp.matrixWorld);
+      points.add(v.toArray().join(','));
+    }
+    return points;
+  };
+  for(const front of [true,false]){
+    assert.deepEqual(lensPoints('nb8',front),lensPoints('nb1',front),front?'headlights':'tail lamps');
+  }
+});
+
 test('NB front wings flank a shallow bonnet bulge and the doors tuck in between the arches',()=>{
   const ray=new T.Raycaster();
   for(const id of ['nb1','nb8']){
@@ -938,12 +966,14 @@ test('early and late MX-5 front bumpers have different intakes on both sides',()
     return hit.object.material===paint;
   };
   for(const side of [-1,1]){
-    // NB1 has a plain apron. NC1 has a narrow oval mouth and small side openings.
-    assert.ok(painted('nb1',side*.58,.395)&&!painted('nb8',side*.58,.395));
+    // The NB2 fog recesses sit low in the apron, below the main intake's upper edge.
+    assert.ok(painted('nb1',side*.58,.31)&&!painted('nb8',side*.58,.31));
+    assert.ok(painted('nb8',side*.58,.42)&&painted('nb8',side*.45,.33));
     // The early car has a wide smile with a flat top and a dipped lower edge.
     assert.ok(!painted('nb1',side*.05,.26)&&painted('nb1',side*.36,.26));
     assert.ok(!painted('nb1',side*.415,.35)&&painted('nb8',side*.415,.35));
-    assert.ok(painted('nb1',side*.15,.42)&&!painted('nb8',side*.15,.42));
+    assert.ok(painted('nb1',side*.15,.412)&&!painted('nb8',side*.15,.412));
+    assert.ok(painted('nb8',side*.15,.445)&&!painted('nb8',side*.15,.265));
     assert.ok(painted('nc1',side*.19,.269)&&!painted('nc',side*.19,.269));
     assert.ok(painted('nc1',side*.68,.365)&&!painted('nc',side*.68,.365));
   }

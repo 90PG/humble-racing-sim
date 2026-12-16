@@ -182,26 +182,24 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
   };
 }
 
-// 1998 NB1 和 2002 NB2，日规 RS。
+// GF-NB8C / GH-NB8C，日规 RS。两款按四孔轮毂的开篷 NB 共用车身和单色灯罩。
 // https://getoutlines.com/blueprints/3206/1999-mazda-mx-5-cabriolet-blueprints
-// https://getoutlines.com/blueprints/3209/2002-mazda-mx-5-miata-cabriolet-blueprints
+// https://www.carsensor.net/catalog/mazda/roadster/F002/M003G008/
 function nbRoadster(facelift){
   return roadsterShape({
     rimColor:0xc2c7cf,sill:.157,frontSill:facelift?.181:.185,sideTaper:.093,headIntensity:.53,
-    halfWidth:.84,shoulder:1.04,hoodRise:.128,rockerInset:.058,
+    halfWidth:.84,shoulder:1.04,hoodRise:.098,rockerInset:.058,
     sections:[[-1.516,.887,.702],[-1.135,.901,.702],[-.913,.86,.69,.024],
-      [.42,.827,.69,.024],[1.135,.859,.701],[1.49,.762,.623]],
+      [.451,.83,.69,.024],[1.135,.85,.701],[1.49,.777,.613]],
     tail:{z:-2.025,bend:.598,curve:[.224,.048],corner:.324,
       outline:[[.369,.663,.719],[.386,.632,.744],[.43,.613,.761],
         [.598,.608,.78],[.681,.614,.774],[.723,.638,.753],[.741,.675,.719]],
       rows:[[.866,.097],[.585,.067],[.534,0],[.385,.011],[.296,.064]]},
-    nose:{z:1.935,bend:.561,curve:[.213,.077],corner:.316,lipWidth:facelift?.702:.657,
-      outline:facelift?
-        [[.313,.616,.637],[.333,.592,.66],[.401,.59,.691],[.561,.587,.721],
-          [.64,.594,.717],[.695,.619,.691],[.708,.644,.675]]:
-        [[.362,.555,.588],[.389,.533,.622],[.448,.532,.651],[.561,.54,.696],
-          [.643,.541,.706],[.701,.548,.697],[.742,.576,.669],[.753,.61,.643]],
-      rows:facelift?[[.687,.155],[.536,0],[.252,.026],[.181,.089]]:[[.647,.123],[.51,0],[.224,.036],[.185,.115]]},
+    // 前期与后期的差别从灯座下方开始，机盖、灯沿和灯座共用上两排截面。
+    nose:{z:1.935,bend:.561,curve:[.213,.074],corner:.322,lipWidth:facelift?.702:.657,
+      outline:[[.357,.56,.591],[.377,.535,.62],[.434,.532,.655],[.561,.54,.696],
+        [.636,.543,.708],[.698,.548,.701],[.737,.574,.674],[.75,.605,.639]],
+      rows:[[.646,.127],[.504,0],...(facelift?[[.252,.026],[.181,.089]]:[[.224,.036],[.185,.115]])]},
     opening:.612,windscreenTop:[1.24,.545,-.047],windscreenFrame:.038,seat:-.473
   });
 }
