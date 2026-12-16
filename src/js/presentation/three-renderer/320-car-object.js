@@ -94,7 +94,7 @@ function makeCar(initialType,lite=false){
     const cameraZ=windscreenZ+.10;
     const cameraY=Math.max(windscreenY+.25,noseY+.44*(noseZ-cameraZ))+shell.position.y;
     const hoodCamera=new T.Vector3(0,cameraY,cameraZ);
-    if(spec.bike)hoodCamera.set(0,spec.bike.seat+(['mc22','gsxr750'].includes(type)?.55:.708),type==='monkey125'?.119:.302);
+    if(spec.bike)hoodCamera.set(0,spec.bike.seat+(spec.bike.sport?.55:.708),type==='monkey125'?.119:.302);
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
     models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver};
     fitCarWheels(models[type],spec,settings.setup[type]?.rimStyle);

@@ -403,6 +403,57 @@ test('representative alloys have the right number of visible spokes, including t
   }
 });
 
+test('from behind, open cars have the driver and steering column on the right, riders stay centred',()=>{
+  const forward=new T.Vector3(0,0,1),right=forward.cross(new T.Vector3(0,1,0));
+  for(const id of CAR_ORDER){
+    const {driver}=models[id],shape=CAR_SHAPES[id];
+    if(!shape.cockpit)continue;
+    const centre=node=>new T.Box3().setFromObject(node,true).getCenter(new T.Vector3()).dot(right);
+    const helmet=driver.group.children.find(n=>n.material===driver.helmet);
+    if(shape.bike){
+      mm(centre(helmet),0,id+' helmet');
+      mm(centre(driver.group),0,id+' rider');
+    }else{
+      const seat=centre(helmet);
+      assert.ok(seat>.2&&seat<shape.cockpit[2]-.2,id+' right seat');
+      mm(centre(driver.group),seat*1000,id+' driver and arms');
+      const column=driver.group.children.find(n=>new T.Box3().setFromObject(n,true).max.z>=shape.cockpit[1]-.001);
+      assert.ok(column,id+' steering column reaches dashboard');
+      mm(centre(column),seat*1000,id+' steering column');
+    }
+  }
+});
+
+test('the front caliper follows fork steering and suspension while the disc spins with the wheel',()=>{
+  for(const id of CAR_ORDER.filter(id=>CAR_SPECS[id].bike)){
+    const {wheels,wheelsGroup}=models[id],{brake,rotor,spin,pivot,fork}=wheels[0];
+    assert.equal(brake.parent,fork,id);
+    assert.equal(fork.parent,pivot,id);
+    assert.equal(rotor.parent,spin,id);
+    const {position}=brake.geometry.attributes;
+    const sides=new Set();
+    for(let i=0;i<position.count;i++){
+      if(Math.hypot(position.getY(i),position.getZ(i))>.1)sides.add(Math.sign(position.getX(i)));
+    }
+    assert.equal(sides.size,['cf450sr','mt03','monkey125'].includes(id)?1:2,id);
+    const point=mesh=>mesh.localToWorld(new T.Vector3(.05,.12,-.04));
+    const start=point(brake),y=pivot.position.y;
+    try{
+      pivot.rotation.y=.32;
+      pivot.position.y+=.032;
+      const steered=point(brake),before=point(rotor);
+      assert.ok(start.distanceTo(steered)>.03,id);
+      spin.rotation.x=1.1;
+      assert.ok(point(brake).distanceTo(steered)<1e-8,id);
+      assert.ok(point(rotor).distanceTo(before)>.1,id);
+    }finally{
+      spin.rotation.x=pivot.rotation.y=0;
+      pivot.position.y=y;
+      wheelsGroup.updateMatrixWorld(true);
+    }
+  }
+});
+
 test('all alloy styles face outwards, with stationary brakes inside each barrel',()=>{
   const sim=game.simulation,id='e90',sp=CAR_SPECS[id],model=models[id],g=game.settings.setup[id];
   try{

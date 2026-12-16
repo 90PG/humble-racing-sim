@@ -25,7 +25,38 @@ function shogunSound(bank){
     turbo:{spool:[700,1320],time:.36,pitch:[250,880],gain:.02,airGain:.04,release:.011},
     gas:1.19,inertia:.66,limiterBand:75};
 }
+// Four-stroke road engines. The lab uses the actual firing angles, pipe lengths
+// and engine dimensions for each model, including the two-bank sixes.
+function roadSound(bank,collector,body,resonance,inertia,options={}){
+  const {banks=[[[0,180,360,540],1,0]],turbo,cam,diesel=false}=options;
+  return {bus:.46,drive:2.9,jitter:diesel?1.35:.97,banks,body,resonance,mechanical:diesel?.064:.034,
+    gas:1.21,inertia,diesel,muffleScale:cam?.69:.61,
+    exhaust:{bank,collector,refl:.49,damp:turbo?.58:.51,muffler:[.34,.23,.14],
+      ...(turbo?{turbineCutoff:diesel?1140:1710}:{}),...(banks.length>1?{bankB:bank+.045,crossoverMix:.5}:{})},
+    ...(turbo?{turbo:{spool:turbo,time:diesel?.34:.21,pitch:diesel?[290,860]:[425,1480],
+      gain:.024,airGain:.042,release:diesel?0:.013}}:{}),
+    ...(cam?{highCam:{onRpm:cam,offRpm:cam-200,onLoad:.45,offLoad:.35,
+      intake:[342,585,.0118],exhaust:[135,370,.0105]}}:{})};
+}
+const SIX_BANKS=[[[0,240,480],1,0],[[120,360,600],1,0]];
 const ENGINE_SOUND={
+  e60535d:roadSound(1.42,1.26,108,184,.435,{banks:[[[0,120,240,360,480,600],1,0]],diesel:true,turbo:[1150,2250]}),
+  e46330ci:roadSound(1.24,1.11,181,437,.31,{banks:SIX_BANKS}),
+  e82135i:roadSound(1.32,1.02,172,392,.335,{banks:SIX_BANKS,turbo:[1300,2990]}),
+  e87120i:roadSound(1.14,1.12,202,439,.278),
+  cl7:roadSound(1.16,1.07,217,785,.243,{cam:5800}),
+  dc5:roadSound(1.08,.93,234,842,.219,{cam:6000}),
+  eg6:roadSound(1.06,.97,256,909,.207,{cam:5500}),
+  r53:{...roadSound(.99,1.03,225,546,.24),blower:true},
+  nb8:roadSound(1.15,1.09,204,415,.237),
+  nc:roadSound(1.19,1.01,193,470,.24),
+  nd:roadSound(1.14,1.03,198,504,.233),
+  gti7:roadSound(1.18,1.08,179,358,.283,{turbo:[1450,3150]}),
+  prado14:roadSound(1.41,1.32,153,301,.372,{banks:SIX_BANKS}),
+  evo3:roadSound(1.15,.967,199,417,.245,{turbo:[2150,4100]}),
+  r1:bikeSound(true,.423,[0,270,450,540]),
+  cf450sr:bikeSound(false,.385,[0,270]),
+  zx820rr:bikeSound(true,.526,[0,240,480]),
   fv2653:shogunSound(1.76),fp1640:shogunSound(1.64),
   mt03:bikeSound(false,.59,[0,180]),monkey125:bikeSound(false,.46,[0]),mc22:bikeSound(true,.51),
   sv650:bikeSound(false,.72),gsxr750:bikeSound(true,.49),vstrom650:bikeSound(false,.90),

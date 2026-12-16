@@ -41,7 +41,7 @@ function buildCarNose(vertices,shape,shoulder,shoulderLow){
   const top=shape.noseEdge.map(([x,z])=>[x,carHoodHeight(shape,z),z]);
   const rear=top.map(([x],i)=>[i===count-1?outer:x,yRear,zRear]);
   // 保险杠和翼子板向内收同一个坡度，转角两侧的面各自共面。
-  const base=top.map(([x,y,z])=>[x===0?0:carBodySideWidth(x,y,shape.frontSill),shape.frontSill,z]);
+  const base=top.map(([x,y,z])=>[x===0?0:carBodySideWidth(x,y,shape.frontSill,shape.sideTaper),shape.frontSill,z]);
   const under=base.map(([x,y],i)=>i===count-1?shoulderLow:[x,y,zRear]);
   const mirror=([x,y,z])=>[-x,y,z];
   const pair=(a,b,c,d)=>{
@@ -135,6 +135,18 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
       ...profile.map(([dz,dy])=>[axle+span*dz,y+radius*dy]),
       ...profile.slice().reverse().map(([dz,dy])=>[axle-span*dz,y+radius*dy]),
       [axle-span,sill]];
+    // Flared arches rise from the flank to a squared-off lip just below the shoulder.
+    if(shape.flare){
+      const outer=arch.map(([z,h],j)=>{
+        const s=(z-axle)/span,edge=[z+s*shape.flare,j&&j<arch.length-1?h+shape.flare*.82:h];
+        return sidePoint(edge);
+      });
+      const rim=arch.map(p=>sidePoint(p));
+      const width=Math.max(...shoulders.map(p=>p[0]));
+      for(const p of rim)p[0]=width;
+      for(let j=1;j<rim.length;j++)quadPair(outer[j-1],outer[j],rim[j],rim[j-1]);
+      for(let j=1;j<rim.length;j++)quadPair(rim[j-1],rim[j],sidePoint(arch[j]),sidePoint(arch[j-1]));
+    }
     outline.push(...arch);
     if(shape.cockpit||shape.archLiners){
       // 轮拱内侧封住地面视线，前轮内壁给满舵留空间。
@@ -256,7 +268,17 @@ function buildCarCabin(parent,shape,roof,glass){
     carQuad(glassRoof.includes(i-1)?glassVertices:roofVertices,point(a,-1),point(a,1),point(b,1),point(b,-1));
   }
   let contour=roofline;
-  if(shape.rearPillar!=null){
+  if(shape.sideGlass){
+    // A single window cut into the side panel. Its rear corner can slope
+    // independently of the tailgate, leaving a full-width C-pillar.
+    const yz=vertices=>vertices.map(([z,y])=>new T.Vector2(z,y));
+    contour=shape.sideGlass;
+    const border=roofline.concat(contour);
+    for(const [a,b,c] of T.ShapeUtils.triangulateShape(yz(roofline),[yz(contour)])){
+      roofVertices.push(...point(border[c],1),...point(border[b],1),...point(border[a],1),
+        ...point(border[a],-1),...point(border[b],-1),...point(border[c],-1));
+    }
+  }else if(shape.rearPillar!=null){
     const a=roofline[0],b=roofline.at(-1),c=roofline.at(-2),z=shape.rearPillar;
     const base=[z,lerp(a[1],b[1],(z-a[0])/(b[0]-a[0]))];
     contour=[...roofline.slice(0,-1),base];
@@ -386,16 +408,250 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
     endPanel(grille,outline,true);
     endPanel(grille,outline.map(([x,y])=>[-x,y]).reverse(),true);
   };
-  const hoodLights=lens=>{
+  const hoodLights=(lens,offset=.007)=>{
     for(const side of [-1,1]){
-      const points=lens.map(([x,z])=>[side*x,carHoodHeight(shape,z)+.007,z]);
+      const points=lens.map(([x,z])=>[side*x,carHoodHeight(shape,z)+offset,z]);
       if(side>0)points.reverse();
       panel(headlights,points);
     }
   };
   const hoodRectLights=(x,z,w,d)=>hoodLights(rect(x,z,w,d));
 
+  function darkPair(outline,front=true,offset){
+    endPanel(grille,outline,front,offset);
+    endPanel(grille,outline.map(([x,y])=>[-x,y]).reverse(),front,offset);
+  }
+  function mirrors(x,y,z,material=paint){
+    for(const side of [-1,1]){
+      carBox(parent,trim,.116,.041,.061,side*(x-.101),y-.018,z);
+      carBox(parent,material,.155,.081,.112,side*x,y,z).rotation.y=-side*.17;
+    }
+  }
+  function hoodPanel(outline){
+    panel(grille,outline.map(([x,z])=>[x,carHoodHeight(shape,z)+.006,z]).reverse());
+  }
+
+  // Wrap a strip around a bumper using the shell's own corners. At the
+  // front, stations are hood half-widths. At the rear use the deck edge,
+  // then continue forward along the rear quarter. Heights are in metres.
+  function bumperStrip(vertices,stations,front=true,offset=.006){
+    const edge=shape.noseEdge;
+    const [[z0,w0,h0],[z1,w1,h1]]=body;
+    const side=([x,low,high])=>{
+      let z=rear,h=h0,k=0;
+      if(front){
+        const i=edge.findIndex(([w],i)=>i>0&&x<=w);
+        const [xa,za]=edge[i-1],[xb,zb]=edge[i];
+        z=lerp(za,zb,(x-xa)/(xb-xa));
+        h=carHoodHeight(shape,z);
+      }else if(x>w0){
+        k=(x-w0)/(w1-w0);
+        z=lerp(z0,z1,k);
+        h=lerp(h0,h1,k);
+      }
+      return [low,high].map(y=>[
+        x===0?0:carBodySideWidth(x,h,y,shape.sideTaper)+offset*x,
+        y,front?z+offset:z+(1-k)*bumperInset*(h0-y)/(h0-sill)-offset
+      ]);
+    };
+    const points=stations.map(side);
+    const mirror=([x,y,z])=>[-x,y,z];
+    for(let i=1;i<points.length;i++){
+      const [a,b]=points[i-1],[c,d]=points[i];
+      const q=front?[a,c,d,b]:[a,b,d,c];
+      carQuad(vertices,...q);
+      carQuad(vertices,...q.reverse().map(mirror));
+    }
+  }
+  function colouredStrip(color,stations,front=true,offset=.012){
+    const vertices=[];
+    bumperStrip(vertices,stations,front,offset);
+    carFacets(parent,vertices,new T.MeshStandardMaterial({color,roughness:.52})).castShadow=false;
+  }
+
   switch(type){
+    case 'nb8':
+      hoodLights([[.36,1.83],[.493,1.633],[.633,1.616],[.698,1.741],[.599,1.866],[.422,1.889]]);
+      endPanel(grille,[[-.443,.324],[-.35,.239],[.35,.239],[.443,.324],[.395,.417],[-.395,.417]],true);
+      lightPair([[.308,.568],[.393,.503],[.589,.504],[.661,.567],[.615,.642],[.392,.653]],false);
+      endPanel(grille,rect(0,.55,.343,.121),false);
+      mirrors(.833,.812,.387);
+      break;
+    case 'nc':
+      hoodLights([[.354,1.881],[.523,1.681],[.661,1.689],[.719,1.815],[.622,1.937],[.419,1.947]]);
+      endPanel(grille,[[-.458,.455],[-.349,.231],[.349,.231],[.458,.455],[.344,.52],[-.344,.52]],true);
+      darkPair([[.465,.244],[.598,.223],[.622,.423],[.514,.39]]);
+      for(const x of [.414,.57]){
+        darkPair(circle(x,.639,.091,10),false);
+        roundLights(x,.639,.064,false,.014);
+      }
+      endPanel(grille,rect(0,.425,.373,.119),false);
+      mirrors(.862,.869,.356);
+      break;
+    case 'nd':
+      hoodLights([[.353,1.839],[.604,1.653],[.767,1.61],[.664,1.762],[.461,1.855]]);
+      endPanel(grille,[[-.533,.423],[-.344,.201],[.344,.201],[.533,.423],[.218,.459],[-.218,.459]],true);
+      darkPair([[.459,.241],[.58,.203],[.593,.297],[.506,.306]]);
+      lightPair([[.431,.589],[.674,.673],[.673,.711],[.442,.686]],false);
+      roundLights(.411,.632,.096,false);
+      darkPair(circle(.411,.632,.045,10),false,.016);
+      endPanel(grille,rect(0,.438,.363,.11),false);
+      mirrors(.851,.855,.217,trim);
+      break;
+    case 'gti7': {
+      // The GTI stripe follows the lenses round each wing.
+      bumperStrip(grille,[[0,.554,.67],[.489,.554,.67],[.736,.536,.699],[.839,.551,.72],[.859,.587,.696]]);
+      // One U-shaped running light around each outer projector.
+      bumperStrip(headlights,[[.505,.594,.627],[.578,.595,.64],[.605,.599,.626]],true,.012);
+      bumperStrip(headlights,[[.628,.606,.657],[.65,.589,.661],[.67,.589,.608],[.736,.59,.608],
+        [.765,.592,.611],[.786,.593,.688],[.806,.611,.689]],true,.012);
+      bumperStrip(headlights,[[.685,.636,.658],[.703,.622,.67],[.732,.622,.67],[.751,.636,.658]],true,.012);
+      colouredStrip(0xbe1929,[[0,.572,.588],[.489,.572,.588],[.736,.561,.577],[.825,.57,.586]],true,.017);
+      bumperStrip(grille,[[0,.23,.435],[.489,.23,.435],[.541,.274,.435],[.575,.421,.435]]);
+      for(let j=0;j<3;j++){
+        const y=.241+j*.066;
+        bumperStrip(grille,[[.564+j*.021,y,y+.024],[.736,y+.014,y+.04],[.826,y+.026,y+.053]]);
+      }
+      bumperStrip(grille,[[0,.151,.182],[.489,.151,.182],[.736,.163,.199],[.839,.192,.216]]);
+      bumperStrip(taillights,[[.349,.827,.892],[.421,.79,.948],[.751,.765,.971],[.819,.758,.945],[.887,.745,.766]],false);
+      endPanel(grille,rect(0,.416,.466,.121),false);
+      endPanel(grille,[[-.664,.155],[.664,.155],[.598,.252],[-.598,.252]],false);
+      const pipes=[];
+      for(const x of [-.515,.515]){
+        endPanel(pipes,circle(x,.208,.055,10),false,.011);
+        endPanel(grille,circle(x,.208,.042,10),false,.014);
+      }
+      carFacets(parent,pipes,new T.MeshStandardMaterial({color:0x8a9399,metalness:.48,roughness:.45})).castShadow=false;
+      for(const side of [-1,1])carBox(parent,trim,.064,.041,1.84,side*.854,.166,0);
+      mirrors(.921,.961,.79);
+      break;
+    }
+    case 'prado14':
+      for(let i=-2;i<=2;i++)endPanel(grille,[[i*.165-.058,.612],[i*.165+.058,.612],
+        [i*.165+.068,.948],[i*.165-.068,.948]],true);
+      lightPair([[.438,.723],[.729,.703],[.828,.946],[.464,.919]],true);
+      lightPair([[.641,.554],[.699,.545],[.726,.728],[.622,.744]],true);
+      endPanel(grille,rect(0,.453,1.057,.126),true);
+      darkPair(rect(.682,.416,.179,.144));
+      lightPair([[.632,.668],[.805,.679],[.834,1.126],[.672,1.131]],false);
+      endPanel(grille,rect(0,.828,.417,.132),false);
+      for(const side of [-1,1]){
+        carBox(parent,trim,.164,.061,1.888,.872*side,.302,0);
+        carBox(parent,trim,.052,.047,2.385,.643*side,1.842,-.801);
+      }
+      mirrors(.981,1.227,.791);
+      break;
+    case 'evo3':
+      rectLights(.551,.563,.399,.132,true);
+      endPanel(grille,rect(0,.561,.626,.128),true);
+      endPanel(grille,rect(0,.314,.854,.258),true);
+      darkPair([[.467,.186],[.705,.188],[.682,.458],[.514,.458]]);
+      roundLights(.59,.331,.098,true,.016);
+      for(const sign of [-1,1])for(let j=0;j<3;j++)hoodPanel(rect(sign*.224,1.786+.065*j,.296,.045));
+      lightPair([[.314,.691],[.717,.671],[.751,.839],[.342,.824]],false);
+      endPanel(grille,rect(0,.74,.568,.14),false);
+      mirrors(.871,.935,.656);
+      break;
+    case 'e60535d':
+      splitGrille(.018,.341,.495,.708,.045);
+      endPanel(grille,[[-.535,.238],[.535,.238],[.456,.393],[-.456,.393]],true);
+      darkPair(rect(.606,.337,.172,.082));
+      lightPair([[.351,.617],[.548,.561],[.691,.595],[.765,.716],[.402,.696]],true);
+      hoodLights([[.59,2.289],[.814,2.06],[.765,2.289]]);
+      lightPair([[.401,.754],[.754,.703],[.799,.924],[.485,.89]],false);
+      endPanel(grille,rect(0,.763,.44,.125),false);
+      mirrors(.934,1.002,.621);
+      break;
+    case 'e46330ci':
+      splitGrille(.013,.289,.503,.653,.029);
+      endPanel(grille,rect(0,.311,.87,.122),true);
+      darkPair(rect(.586,.303,.217,.067));
+      darkPair([[.312,.525],[.708,.511],[.747,.66],[.317,.649]]);
+      for(const x of [.407,.565])roundLights(x,.589,.063,true,.015);
+      rectLights(.694,.597,.065,.099,true);
+      lightPair([[.359,.69],[.783,.649],[.792,.84],[.358,.81]],false);
+      endPanel(grille,rect(0,.688,.425,.11),false);
+      mirrors(.898,.928,.5);
+      break;
+    case 'e82135i':
+    case 'e87120i': {
+      const coupe=type==='e82135i';
+      splitGrille(.018,.289,.469,.666,.047);
+      darkPair([[.312,.505],[.479,.476],[.656,.502],[.718,.68],[.374,.625]]);
+      for(const x of [.422,.58])roundLights(x,x<.5?.553:.569,.06,true,.016);
+      endPanel(grille,[[-.37,.208],[.37,.208],[.321,.378],[-.321,.378]],true);
+      darkPair(coupe?[[.405,.219],[.637,.219],[.645,.39],[.474,.351]]:rect(.552,.309,.216,.072));
+      lightPair(coupe?[[.425,.723],[.736,.692],[.758,.894],[.45,.846]]:
+        [[.364,.696],[.67,.67],[.732,.905],[.475,.848]],false);
+      endPanel(grille,rect(0,coupe?.724:.526,.422,.112),false);
+      if(!coupe)carBox(parent,paint,1.275,.037,.15,0,1.382,-1.596);
+      mirrors(.892,.969,.512);
+      break;
+    }
+    case 'cl7':
+      endPanel(grille,[[-.368,.675],[-.245,.535],[-.115,.507],[.115,.507],[.245,.535],[.368,.675]],true);
+      carBox(parent,new T.MeshStandardMaterial({color:0xc22429}),.084,.023,.008,-.219,.584,2.285);
+      endPanel(grille,[[-.371,.239],[.371,.239],[.339,.376],[-.339,.376]],true);
+      bumperStrip(grille,[[.418,.266,.365],[.714,.278,.384],[.778,.286,.379]]);
+      bumperStrip(headlights,[[.486,.298,.338],[.513,.28,.361],[.561,.28,.361],[.588,.298,.338]],true,.012);
+      bumperStrip(grille,[[.284,.522,.529],[.373,.532,.679],[.714,.562,.704],[.834,.605,.72],[.853,.644,.712]]);
+      bumperStrip(headlights,[[.307,.536,.542],[.373,.548,.653],[.714,.579,.684],[.834,.62,.696],[.846,.664,.69]],true,.012);
+      bumperStrip(taillights,[[.307,.75,.883],[.39,.736,.887],[.754,.721,.886],[.795,.724,.868],[.851,.733,.74]],false);
+      colouredStrip(0xd1d9df,[[.324,.761,.802],[.449,.748,.795]],false);
+      endPanel(grille,rect(0,.793,.377,.143),false);
+      for(const side of [-1,1])carBox(parent,paint,.076,.087,1.865,side*.838,.194,0);
+      mirrors(.899,.959,.732);
+      break;
+    case 'dc5':
+      endPanel(grille,[[-.249,.492],[.249,.492],[.322,.612],[-.322,.612]],true);
+      endPanel(grille,[[-.511,.196],[.511,.196],[.423,.384],[-.423,.384]],true);
+      darkPair(rect(.603,.284,.118,.122));
+      // The early DC5 has two scallops on the bottom edge of each lens.
+      for(const x of [.428,.591]){
+        roundLights(x,.552,.078,true);
+        roundLights(x,.751,.082,false);
+      }
+      lightPair([[.33,.55],[.68,.519],[.735,.632],[.347,.619]],true);
+      lightPair([[.32,.755],[.71,.723],[.735,.87],[.326,.833]],false);
+      endPanel(grille,rect(0,.763,.406,.122),false);
+      mirrors(.883,.928,.685);
+      break;
+    case 'eg6':
+      // Low, almost horizontal lamps with a separate clear corner indicator.
+      bumperStrip(grille,[[.288,.492,.542],[.36,.485,.614],[.675,.485,.638],[.777,.493,.639],[.816,.51,.568]]);
+      bumperStrip(headlights,[[.306,.507,.539],[.36,.499,.598],[.425,.499,.61],[.664,.5,.617]],true,.012);
+      colouredStrip(0xe4ded0,[[.679,.5,.616],[.777,.505,.619],[.809,.517,.564]]);
+      bumperStrip(grille,[[0,.218,.367],[.335,.218,.367],[.362,.24,.361]]);
+      bumperStrip(grille,[[.409,.268,.359],[.634,.274,.356],[.656,.307,.341]]);
+      bumperStrip(taillights,[[.318,.592,.71],[.344,.576,.722],[.714,.576,.722],[.779,.579,.721],[.833,.594,.641]],false);
+      colouredStrip(0xdcd9ca,[[.336,.663,.708],[.489,.663,.708]],false,.011);
+      colouredStrip(0xe28a28,[[.504,.661,.71],[.714,.661,.71],[.779,.661,.707],[.806,.66,.674]],false,.011);
+      endPanel(grille,rect(0,.646,.362,.144),false);
+      for(const side of [-1,1]){
+        const strip=carBox(parent,trim,.017,.031,1.726,side*.833,.548,.014);
+        strip.rotation.y=side*.004;
+      }
+      carBox(parent,paint,1.247,.041,.173,0,1.299,-1.506).rotation.x=-.098;
+      mirrors(.86,.875,.713);
+      break;
+    case 'r53': {
+      // Round bonnet lights, horizontal slats, intercooler scoop and twin central exhaust.
+      for(const side of [-1,1]){
+        const outline=circle(.548,1.708,.129,12).map(([x,z])=>[side*x,carHoodHeight(shape,z)+.007,z]);
+        panel(grille,side>0?outline.reverse():outline);
+        carBox(parent,trim,.072,.066,.113,side*.052,.182,-1.774);
+      }
+      hoodLights(circle(.548,1.708,.114,12),.015);
+      endPanel(grille,[[-.278,.429],[.278,.429],[.415,.647],[-.415,.647]],true);
+      for(let i=0;i<3;i++)carBox(parent,paint,.64+i*.047,.018,.021,0,.48+i*.055,1.812+i*.006);
+      endPanel(grille,rect(0,.286,.878,.117),true);
+      carBox(parent,paint,.499,.074,.173,0,.878,1.402).rotation.x=-.09;
+      carBox(parent,trim,.424,.046,.021,0,.886,1.487);
+      lightPair([[.553,.477],[.683,.477],[.699,.797],[.575,.782]],false);
+      endPanel(grille,rect(0,.583,.393,.103),false);
+      mirrors(.855,.952,.542,trim);
+      break;
+    }
     case 'c6z06':
       hoodRectLights(.59,2.02,.21,.25);
       for(const x of [.41,.62]){
@@ -634,13 +890,13 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail){
   if(grille.length)carFacets(parent,grille,trim).castShadow=false;
 
   if(shape.wing){
-    const [z,y,height]=shape.wing,material=type==='wrxsti'||type==='gt93'||type==='sport95'?paint:trim;
+    const [z,y,height]=shape.wing,material=['wrxsti','gt93','sport95','dc5','evo3'].includes(type)?paint:trim;
     const wing=new T.Group();
     wing.userData.hideInHoodView=true;
     parent.add(wing);
     carBox(wing,material,1.52,.062,.235,0,y,z);
     for(const side of [-1,1]){
-      const highArch=type==='gt93';
+      const highArch=['gt93','evo3','dc5'].includes(type);
       const support=carBox(wing,material,highArch?.116:.088,height,highArch?.23:.126,
         side*(highArch?.699:.625),y-height*.5,z);
       support.rotation.x=type==='wrxsti'?.17:-.25;
@@ -793,7 +1049,7 @@ function joinWheelParts(parts){
 // Bike wheel space: X is the axle, +Y up, +Z forward. The rotor runs
 // outside the spokes. Only the carrier and caliper stay with the suspension.
 function motorcycleBrake(spec,front,radius,disc,outer,big){
-  const rotor=[],fixed=[],{barY,stemZ,mini,armY,armZ}=motorcycleControls(spec);
+  const rotor=[],fixed=[],{barY,stemZ,armY,armZ}=motorcycleControls(spec);
   const halfBase=spec.wheelbase/2;
   const rake=Math.atan2(halfBase-stemZ,barY-.052-radius);
   const arm=Math.atan2(armY-radius,halfBase+armZ);
@@ -801,7 +1057,7 @@ function motorcycleBrake(spec,front,radius,disc,outer,big){
   const angle=support+(front?.565:.62);
   const offset=front?.053:.068,metal=0x939faa,steel=0x515d68;
   const paint=big?0xd53924:spec.caliperColor;
-  const sides=front?(mini||spec.id==='mt03'?[1]:[-1,1]):[1];
+  const sides=front?(spec.bike.singleFrontDisc?[1]:[-1,1]):[1];
   const point=(a,r)=>[Math.sin(a)*r,Math.cos(a)*r];
   function plate(parts,color,x,depth,outline){
     const shape=new T.Shape(outline.map(([u,v])=>new T.Vector2(u,v)));
@@ -1035,15 +1291,15 @@ function vehicleParts(parent){
 // Use the same contact points for the rider and the hardware.
 function motorcycleControls(spec){
   const {id,bike}=spec,mini=id==='monkey125',adv=id==='vstrom650';
-  const sport=id==='mc22'||id==='gsxr750';
-  const barY=mini?.969:adv?1.115:id==='mc22'?.852:id==='gsxr750'?.90:1.005;
+  const sport=bike.sport;
+  const barY=mini?.969:adv?1.115:(bike.barY??1.005);
   const barZ=mini?.244:adv?.29:.39;
   return {mini,adv,sport,barY,barZ,grip:bike.width/2-.073,
     stemZ:barZ+(mini?.093:adv?.062:.051),armY:mini?.316:.402,armZ:-.098,
     pegY:mini?.267:.309,pegZ:mini?-.078:sport?-.211:-.152};
 }
 
-// The rider and the two right-hand-drive roadsters share one suit and helmet.
+// The rider and the right-hand-drive roadsters share one suit and helmet.
 // Torso stations run from the saddle to the collar. The sleeves and legs bend
 // at a shared section instead of exposing separate joints.
 function buildDriver(parent,shape,spec,trim){
@@ -1057,8 +1313,9 @@ function buildDriver(parent,shape,spec,trim){
   const white=new T.MeshStandardMaterial({color:0xe6e9ec,roughness:.68});
   const b=spec.bike,controls=b&&motorcycleControls(spec);
   const mini=controls?.mini,tuck=controls?.sport,upright=mini||controls?.adv;
-  // Leave room for the S2000 roll hoop directly behind the right seat.
-  const x=b?0:.30,y=b?b.seat:.44,z=b?(mini?-.212:-.17):shape.cockpit[0]+(spec.id==='s2000'?.53:.359);
+  // Facing +Z, the driver's right is -X. The wheel and hands share this seat centre.
+  const x=b?0:-.30,y=b?b.seat:.44;
+  const z=b?(mini?-.212:-.17):shape.cockpit[0]+(spec.id==='s2000'?.53:.359);
   const sy=y+(tuck?.373:upright?.535:b?.477:.472),sz=z+(tuck?.342:upright?.065:b?.18:-.046);
   const hy=sy+(tuck?.161:.181),hz=sz+(tuck?.148:b?.072:.05);
   const {barY,barZ,grip}=controls||{barY:y+.355,barZ:z+.37,grip:.137};
@@ -1156,7 +1413,7 @@ function buildDriver(parent,shape,spec,trim){
 function motorcycleFork(wheel,spec,paint){
   const fork=new T.Group(),{loft,beam,finish}=vehicleParts(fork);
   const alloy=new T.MeshStandardMaterial({color:0x9da7b2,metalness:.42,roughness:.46});
-  const gold=['mt03','monkey125','gsxr750'].includes(spec.id)?
+  const gold=['mt03','monkey125','gsxr750','r1','zx820rr'].includes(spec.id)?
     new T.MeshStandardMaterial({color:0xbf9045,metalness:.37,roughness:.46}):alloy;
   const {radius,z}=wheel,{barY,stemZ}=motorcycleControls(spec);
   for(const x of [-.099,.099]){
@@ -1202,8 +1459,10 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
   const dark=new T.MeshStandardMaterial({color:0x121820,roughness:.84});
 
   // The top of the saddle at the rider's hips is the specified seat height.
-  const end=mini?-.65:rear+(adv?.139:sport?.224:.192);
-  const rise=mini?-.048:adv?.055:sport?.138:.094;
+  const crossplane=id==='r1',twin=id==='cf450sr',triple=id==='zx820rr';
+  const modern=crossplane||twin||triple;
+  const end=mini?-.65:rear+(adv?.139:crossplane?.282:twin?.242:triple?.262:sport?.224:.192);
+  const rise=mini?-.048:adv?.055:crossplane?.167:twin?.124:triple?.158:sport?.138:.094;
   if(mini){
     shell(paint,[[-.068,.116,.629,.741],[.065,.165,.604,.859],[.228,.16,.653,.878],[.318,.093,.717,.808]]);
     shell(dark,[[end,.13,h-.149,h-.033],[-.53,.167,h-.134,h],[-.115,.17,h-.121,h],[.012,.107,h-.094,h-.026]]);
@@ -1245,7 +1504,33 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
       panel(mat,s<0?points.reverse():points);
     }
   }
-  if(sport){
+  if(modern){
+    // Three silhouettes, each built around the same steering head and rider.
+    // The CP4 carries a short belly pan. The twin has a deep fairing and low exhaust.
+    if(crossplane){
+      profile(paint,.184,[[-.226,.216],[-.109,.674],[.233,.896],[.483,.836],
+        [.288,.256],[.156,b.clearance],[-.147,b.clearance]]);
+      inlay(trim,.186,[[-.107,.627],[.192,.836],[.401,.79],[.133,.632]]);
+      inlay(accent,.187,[[.023,.548],[.353,.701],[.29,.475],[.222,.416]]);
+      inlay(dark,.189,[[.105,.546],[.328,.666],[.217,.484]]);
+      inlay(trim,.186,[[-.19,.222],[.312,.366],[.233,.219],[.103,.153],[-.127,.152]]);
+    }else if(twin){
+      profile(paint,.165,[[-.261,.199],[-.123,.623],[.262,.838],[.469,.80],
+        [.273,.231],[.086,b.clearance],[-.176,b.clearance]]);
+      inlay(accent,.167,[[-.244,.231],[-.217,.328],[.394,.612],[.331,.429],[.13,.254]]);
+      inlay(dark,.17,[[-.147,.459],[.196,.726],[.352,.756],[.172,.533]]);
+      inlay(trim,.167,[[-.229,.198],[.286,.286],[.074,.155],[-.17,.155]]);
+    }else{
+      profile(paint,.181,[[-.238,.195],[-.105,.671],[.193,.883],[.462,.809],
+        [.303,.269],[.114,b.clearance],[-.156,b.clearance]]);
+      inlay(dark,.184,[[-.164,.424],[-.11,.653],[.197,.846],[.306,.826]]);
+      inlay(accent,.185,[[-.222,.241],[.346,.47],[.292,.279],[.124,.167],[-.14,.165]]);
+      for(let i=0;i<3;i++){
+        const z=.031+i*.081;
+        inlay(trim,.186,[[z,.381+i*.025],[z+.09,.574+i*.032],[z+.143,.598+i*.032],[z+.044,.405+i*.021]]);
+      }
+    }
+  }else if(sport){
     // One continuous lower fairing, with a rising colour break and a vent.
     profile(paint,.176,[[-.252,.197],[-.139,h-.143],[.233,h+.024],
       [.46,.823],[.305,.268],[.092,b.clearance],[-.147,b.clearance]]);
@@ -1282,8 +1567,11 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
       beam(alloy,[s*.067,b.clearance+.036,.302],[.125,b.clearance+.047,-.213],.025);
     }
   }
-  if(!mini){
-    const tip=adv?.674:.541;
+  if(twin){
+    beam(trim,[.131,.201,-.14],[.174,.266,-.53],.049,.074,6);
+    beam(alloy,[.174,.266,-.53],[.177,.278,-.565],.067,.06,6);
+  }else if(!mini){
+    const tip=adv?.674:crossplane?.49:triple?.585:.541;
     beam(alloy,[.121,b.clearance+.055,-.18],[.188,.353,-.383],.038);
     beam(adv?alloy:trim,[.188,.353,-.383],[.198,tip,-.784],.062,.078,6);
     beam(dark,[.198,tip,-.784],[.199,tip+.019,-.815],.046,.043,6);
@@ -1298,7 +1586,39 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
     }));
     lamp=new T.Vector3(x,y,z+.003);
   }
-  if(sport||adv){
+  if(modern){
+    // A slim central intake and two swept running lights on the R1, stacked
+    // blades on the 450SR, and a broad triangular intake on the 820RR.
+    const nose=crossplane?.779:twin?.744:.798;
+    const chin=crossplane?.805:twin?.731:.768,brow=crossplane?.955:twin?.971:.941;
+    shell(paint,[[.251,.158,h-.056,h+.104],[.49,.207,chin-.055,1.036],[nose,.16,chin,brow]]);
+    shell(glass,[[.369,.121,height-.039,height],[.57,.159,.997,1.038],[nose-.058,.112,brow-.036,brow+.024]]);
+    function lens(mat,points,offset=.004){
+      panel(mat,points.map(([x,y])=>[x,y,nose+offset]));
+    }
+    function eyes(points){
+      for(const s of [-1,1]){
+        const outline=points.map(([x,y])=>[s*x,y]);
+        lens(head,s===1?outline:outline.reverse(),.009);
+      }
+    }
+    if(crossplane){
+      lens(trim,[[-.039,.828],[.039,.828],[.068,.928],[-.068,.928]]);
+      eyes([[.056,.899],[.134,.912],[.147,.934],[.075,.923]]);
+      for(const s of [-1,1])roundLamp(s*.109,.843,nose+.009,.029);
+      for(const s of [-1,1])shell(trim,[[.482,.056,.853,.867],[.608,.079,.837,.859],[.686,.041,.827,.841]],s*.208);
+    }else if(twin){
+      lens(trim,[[-.132,.929],[0,.746],[.132,.929],[0,.884]]);
+      eyes([[.011,.848],[.109,.902],[.149,.953],[.082,.923]]);
+      eyes([[.029,.785],[.093,.819],[.122,.877],[.057,.844]]);
+      for(const s of [-1,1])shell(accent,[[.494,.049,.778,.814],[.658,.084,.769,.794],[.735,.027,.789,.805]],s*.184);
+    }else{
+      lens(trim,[[-.094,.786],[.094,.786],[.029,.896],[-.029,.896]]);
+      eyes([[.034,.889],[.121,.813],[.151,.912],[.116,.926]]);
+      for(const s of [-1,1])shell(trim,[[.518,.057,.772,.797],[.642,.084,.798,.823],[.743,.043,.821,.834]],s*.193);
+    }
+    lamp=new T.Vector3(.098,twin?.869:.881,nose+.009);
+  }else if(sport||adv){
     const top=adv?1.082:classic?.961:1.013,lip=adv?.862:classic?.786:.803;
     shell(paint,[[.247,.169,h-.045,h+.132],[.46,.196,lip-.068,top],[.721,.161,lip,top-(adv?.06:classic?.014:.071)]]);
     shell(glass,[[.358,.128,height-.046,height],[.566,.159,top-.031,top+.018],[.649,.13,top-.072,top-.019]]);

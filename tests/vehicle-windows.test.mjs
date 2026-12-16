@@ -17,24 +17,26 @@ test('each closed cabin has a single glass panel covering each full side window'
     if(shape.cockpit)continue;
     const cabin=new T.Group();
     build(cabin,shape,roof,glass);
-    const outline=shape.roofline.slice();
+    const outline=(shape.sideGlass??shape.roofline).slice();
     if(shape.rearPillar!=null){
       const [z,y]=outline[0],[back,height]=outline.pop();
       outline.push([shape.rearPillar,y+(height-y)*(shape.rearPillar-z)/(back-z)]);
     }
     const area=Math.abs(T.ShapeUtils.area(outline.map(([z,y])=>new T.Vector2(z,y))));
     for(const side of [-1,1]){
-      let covered=0;
+      let covered=0,frame=0;
       for(const mesh of cabin.children){
-        if(mesh.material!==glass)continue;
         const p=mesh.geometry.attributes.position;
         for(let i=0;i<p.count;i+=3){
           if(![i,i+1,i+2].every(j=>side*p.getX(j)>0))continue;
           const yz=[i,i+1,i+2].map(j=>new T.Vector2(p.getZ(j),p.getY(j)));
-          covered+=Math.abs(T.ShapeUtils.area(yz));
+          if(mesh.material===glass)covered+=Math.abs(T.ShapeUtils.area(yz));
+          else frame+=Math.abs(T.ShapeUtils.area(yz));
         }
       }
       assert.ok(area>0&&Math.abs(covered-area)<1e-5,type+' side '+side);
+      const total=Math.abs(T.ShapeUtils.area(shape.roofline.map(([z,y])=>new T.Vector2(z,y))));
+      assert.ok(Math.abs(covered+frame-total)<1e-5,type+' unbroken cabin '+side);
     }
   }
 });

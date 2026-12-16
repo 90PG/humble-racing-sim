@@ -3,7 +3,11 @@ const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
 const {renderCycle}=require('./engine-lab');
 const root=path.resolve(__dirname,'../..');
 const loads=[0,.40,1], samples=384, harmonics=48;
-const displacement={c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,m3g80:3,x6mf96:4.395,
+const displacement={
+  e60535d:2.993,e46330ci:2.979,e82135i:2.979,e87120i:1.995,cl7:1.998,dc5:1.998,eg6:1.595,
+  r53:1.598,nb8:1.839,nc:1.998,nd:1.998,gti7:1.984,prado14:3.955,evo3:1.997,
+  r1:.997,cf450sr:.4495,zx820rr:.8188,
+  c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,m3g80:3,x6mf96:4.395,
   gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,
   hybrid12:1.5,liftback10:1.8,city13:1.4,utility16:2.5,
   broncoraptor:3,wrxsti:2.5,ek9:1.595,s2000:2,na8:1.8,gryaris:1.6,gr86:2.4,sedan05:1.8,pickup15:2.8,van20:2.8,f45tourer:1.5,
@@ -21,6 +25,11 @@ function readDefinitions(file,name){
 
 // Bore and stroke (mm), geometric compression, approximate intake path (m).
 const engineDimensions={
+  e60535d:[84,90,16.5,.41],e46330ci:[84,89.6,10.2,.36],e82135i:[84,89.6,10.2,.33],e87120i:[84,90,12,.34],
+  cl7:[86,86,11.5,.29],dc5:[86,86,11.5,.265],eg6:[81,77.4,10.4,.30],r53:[77,85.8,8.3,.28],
+  nb8:[83,85,10.5,.32],nc:[87.5,83.1,10.8,.34],nd:[83.5,91.2,13,.33],
+  gti7:[82.5,92.8,9.6,.32],prado14:[94,95,10.4,.40],evo3:[85,88,9,.30],
+  r1:[79,50.9,13,.175],cf450sr:[72,55.2,11.5,.205],zx820rr:[80,54.3,13,.186],
   mt03:[68,44.1,11.2,.2],monkey125:[50,63.1,10,.22],mc22:[48.5,33.8,11.5,.14],
   sv650:[81,62.6,11.2,.21],vstrom650:[81,62.6,11.2,.26],gsxr750:[70,48.7,12.5,.17],
   hybrid12:[75,84.7,13.4,.39],liftback10:[80.5,88.3,13,.44],

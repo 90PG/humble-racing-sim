@@ -2,6 +2,23 @@
 // The scale is part of the cluster. The live redline and shift light are part of
 // the powertrain. A tuned car can exceed a factory speedometer's last mark.
 const VEHICLE_FACES={
+  e60535d:      {layout:'twin',speed:260,tach:6,accent:'#ff964f',ink:'#ffb471',needle:'#ff9255',flip:true,start:-122},
+  e46330ci:     {layout:'twin',speed:250,tach:7,accent:'#ffa760',ink:'#ffaf70',needle:'#ff9f5e',flip:true,start:-120},
+  e82135i:      {layout:'twin',speed:280,tach:8,accent:'#ff9150',ink:'#ffb16b',ring:'steel',flip:true,start:-125},
+  e87120i:      {layout:'twin',speed:260,tach:8,accent:'#ff9852',ink:'#ffab69',needle:'#ffa26d',flip:true,start:-125},
+  cl7:          {layout:'triple',speed:180,tach:9,accent:'#ff6065',needle:'#ff4a48',ring:'steel'},
+  dc5:          {layout:'triple',speed:180,tach:9,accent:'#ff6757',needle:'#ffe6c5',ink:'#ff9774',italic:true},
+  eg6:          {layout:'twin',speed:180,tach:9,accent:'#ffb068',needle:'#f47743',ink:'#ffdbac',start:-119},
+  r53:          {layout:'ivory',speed:250,tach:8,accent:'#f88048',needle:'#ff5c35',flip:true},
+  nb8:          {layout:'ivory',speed:180,tach:8,accent:'#fb9059',needle:'#ea553d'},
+  nc:           {layout:'twin',speed:180,tach:8,accent:'#ffa267',needle:'#ff6049',ring:'steel',start:-123},
+  nd:           {layout:'triple',speed:240,tach:8,accent:'#f9eeec',needle:'#ff463c',ring:'steel'},
+  gti7:         {layout:'twin',speed:280,tach:8,accent:'#ff4246',needle:'#ff484c',ring:'steel',start:-132},
+  prado14:      {layout:'twin',speed:180,tach:7,accent:'#b0dfff',needle:'#fb7452',ring:'band',start:-136},
+  evo3:         {layout:'twin',speed:180,tach:9,accent:'#ffb347',ink:'#ffdda3',needle:'#ff6547',start:-126,italic:true},
+  r1:           {layout:'arc',tach:15,accent:'#87c9ff'},
+  cf450sr:      {layout:'inverse',tach:12,accent:'#65f0eb'},
+  zx820rr:      {layout:'arc',tach:14,accent:'#ff7864'},
   c6z06:        {layout:'corvette',speed:340,tach:8,accent:'#9be4ff',italic:true},
   f458italia:   {layout:'italia',speed:360,tach:10,accent:'#f9bb40'},
   f458speciale: {layout:'speciale',speed:360,tach:10,accent:'#ffe43b'},

@@ -9,6 +9,23 @@ function model(group, make, body, engine) {
 }
 
 export const CAR_CATALOG = {
+  e60535d:     model('daily',  'bmw',         'sedan',    'turbo'),
+  cl7:         model('street', 'honda',       'sedan',    'na'),
+  r53:         model('street', 'mini',        'hatch',    'supercharged'),
+  e46330ci:    model('street', 'bmw',         'coupe',    'na'),
+  e82135i:     model('race',   'bmw',         'coupe',    'turbo'),
+  nb8:         model('street', 'mazda',       'roadster', 'na'),
+  nc:          model('street', 'mazda',       'roadster', 'na'),
+  nd:          model('street', 'mazda',       'roadster', 'na'),
+  gti7:        model('street', 'volkswagen',  'hatch',    'turbo'),
+  prado14:     model('rally',  'toyota',      'suv',      'na'),
+  dc5:         model('street', 'honda',       'coupe',    'na'),
+  eg6:         model('street', 'honda',       'hatch',    'na'),
+  evo3:        model('rally',  'mitsubishi',  'sedan',    'turbo'),
+  e87120i:     model('daily',  'bmw',         'hatch',    'na'),
+  r1:          model('bike',   'yamaha',      'bike',     'na'),
+  cf450sr:     model('bike',   'cfmoto',      'bike',     'na'),
+  zx820rr:     model('bike',   'zxmoto',      'bike',     'na'),
   c6z06:       model('race',    'chevrolet', 'coupe',    'na'),
   f458italia:  model('race',    'ferrari',   'coupe',    'na'),
   f458speciale:model('race',    'ferrari',   'coupe',    'na'),

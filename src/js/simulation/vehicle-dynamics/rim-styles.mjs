@@ -29,6 +29,23 @@ const mesh=(count,spread,details)=>twins(count,[
 // m3g80  G80 Competition 826M. https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-rims-wheels.html
 // gryaris  GR Yaris Circuit Pack, forged BBS. https://global.toyota/en/newsroom/toyota/30976389.html
 const factory={
+  e60535d:pair(5,.278,.067,{hub:.354,dish:.064,ridge:.37}),
+  cl7:spoke(9,[[.275,0,.093],[.54,0,.066],[.79,0,.051],[.972,0,.077]],{hub:.343,lip:.064,dish:.072}),
+  r53:blade(8,.083,.086,{lugs:4,hub:.391,lip:.092,ridge:.30}),
+  e46330ci:twins(5,[[.25,.052,.059],[.58,.084,.037],[.94,.152,.051]],{step:.04,lip:.093,dish:.085}),
+  e82135i:pair(5,.175,.052,{channel:true,lip:.058,dish:.112}),
+  nb8:blade(5,.122,.081,{lugs:4,hub:.337,lip:.098,ridge:.33}),
+  nc:pair(5,.224,.051,{lip:.082,ridge:.35,dish:.064}),
+  nd:blade(8,.067,.042,{lugs:4,dish:.086,lip:.062,ridge:.46}),
+  gti7:spoke(5,[[.26,0,.166],[.5,.029,.099],[.82,.122,.13],[.985,.16,.176]],{lip:.049,dish:.056,channel:true}),
+  prado14:pair(6,.197,.078,{lugs:6,hub:.418,lip:.12,dish:.103}),
+  dc5:blade(6,.094,.071,{lip:.082,hub:.333,ridge:.42,dish:.065}),
+  eg6:blade(6,.118,.086,{lugs:4,hub:.365,lip:.132,step:.041}),
+  evo3:blade(15,.045,.032,{lugs:4,hub:.372,lip:.113,step:.054}),
+  e87120i:blade(7,.095,.064,{hub:.346,lip:.071,dish:.083}),
+  r1:twins(5,[[.156,.029,.037],[.45,.055,.023],[.92,.172,.031]],{lugs:1,hub:.191,dish:.045}),
+  cf450sr:spoke(5,[[.156,0,.061],[.46,.045,.034],[.93,.114,.046]],{lugs:1,hub:.196,dish:.044}),
+  zx820rr:twins(3,[[.165,.019,.066],[.48,.067,.04],[.93,.239,.047]],{lugs:1,hub:.205,dish:.046}),
   fv2653:spoke(10,[[.32,0,.135],[.5,0,.104],[.71,0,.07],[.9,0,.12]],{hub:.46,lip:.106,dish:.117,lugs:10}),
   fp1640:spoke(10,[[.34,0,.117],[.51,0,.115],[.74,0,.073],[.89,0,.11]],{hub:.45,lip:.118,dish:.101,lugs:10}),
   mt03:spoke(5,[[.16,0,.06],[.55,.058,.043],[.92,.117,.053]],{hub:.21,dish:.036,lugs:1}),
@@ -93,6 +110,23 @@ function vents(count,hub,lip,details={}){
 }
 const silver=0xc4c9d0,graphite=0x666e78,black=0x424952,white=0xe1e2df,gold=0xcda461;
 const factoryOptions={
+  e60535d:[blade(10,.067,.04,{ridge:.36}),mesh(10,.318,{lip:.101}),pair(5,.193,.056,{channel:true,color:graphite})],
+  cl7:[blade(5,.105,.073,{color:white}),pair(7,.148,.039,{lip:.086}),blade(10,.068,.05,{sweep:.083,color:graphite})],
+  r53:[blade(5,.144,.126,{color:white}),blade(7,.109,.072,{channel:true}),mesh(8,.292,{lip:.129})],
+  e46330ci:[mesh(10,.306,{lip:.145,step:.076}),blade(7,.097,.077,{dish:.114}),pair(5,.266,.047,{color:graphite})],
+  e82135i:[blade(10,.056,.046,{dish:.120}),pair(7,.147,.037,{lip:.056}),mesh(8,.323,{color:black})],
+  nb8:[mesh(11,.305,{lip:.13}),blade(6,.091,.069,{color:white}),blade(8,.081,.058,{lip:.161,step:.084})],
+  nc:[blade(5,.115,.08,{dish:.066}),blade(10,.059,.044,{color:graphite}),pair(6,.18,.046,{channel:true})],
+  nd:[pair(4,.294,.055,{color:silver}),blade(10,.056,.032,{ridge:.3}),blade(6,.092,.056,{lip:.115,color:gold})],
+  gti7:[pair(5,.301,.069,{color:black}),blade(10,.071,.055,{sweep:.128}),blade(5,.141,.093,{channel:true,ridge:.55})],
+  prado14:[blade(6,.152,.092,{lip:.142}),vents(12,.525,.143),pair(6,.17,.066,{bolts:24,lip:.155})],
+  dc5:[blade(7,.098,.058,{color:white}),pair(5,.181,.044,{lip:.09}),blade(10,.064,.038,{color:graphite})],
+  eg6:[blade(5,.125,.09,{lip:.13}),mesh(9,.324,{step:.063}),blade(8,.079,.067,{color:white})],
+  evo3:[blade(6,.106,.074,{color:white}),blade(12,.057,.038,{brace:.595}),blade(5,.115,.077,{lip:.138,color:gold})],
+  e87120i:[pair(5,.249,.061,{lip:.076}),blade(10,.069,.046,{ridge:.44}),blade(5,.133,.085,{channel:true})],
+  r1:[blade(7,.05,.033,{hub:.21,sweep:.107}),pair(3,.212,.053,{hub:.19}),blade(10,.039,.028,{hub:.213,color:gold})],
+  cf450sr:[pair(5,.191,.034,{hub:.193}),blade(6,.065,.041,{hub:.21}),blade(3,.083,.088,{hub:.205,sweep:.103})],
+  zx820rr:[blade(5,.063,.035,{hub:.202,sweep:.095}),pair(5,.168,.03,{hub:.197}),blade(9,.043,.031,{hub:.21,color:silver})],
   c6z06:[
     blade(5,.113,.064,{lip:.048,ridge:.34}),
     pair(5,.27,.041,{color:graphite,channel:true,dish:.119}),
