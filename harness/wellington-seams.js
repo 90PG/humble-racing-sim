@@ -338,7 +338,26 @@ function loadRegions(key){
   N.refreshLayers();
 }
 
-function localTrack(x,z,radius){
+// Exercise the same optional, spatially limited profile window as a drive.
+// Keep installations without a profile pack usable for base-map audits.
+let loadPavement;
+async function attachPavement(map,x,z){
+  if(!loadPavement){
+    const {readManifest,out}=require('../tools/nz-road-profile-files.mjs');
+    const index=readManifest();
+    if(!index)return;
+    const {profileWindow}=require('../src/js/world/road-network/nz-profile-tiles.mjs');
+    const tiles=Object.values(index.regions).flatMap(r=>r.chunks.map(({b,hash})=>({b,url:hash})));
+    loadPavement=profileWindow(tiles,hash=>{
+      assert.match(hash,/^[a-f0-9]{64}$/);
+      return zlib.gunzipSync(fs.readFileSync(out+'/'+hash+'.gz'));
+    });
+  }
+  map.roadProfiles=await loadPavement(x,z,11000);
+  if(map.roadProfiles.size)map.profileCenter={x,z};
+}
+
+async function localTrack(x,z,radius){
   const detail=localDem(x,z);
   const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
   // Preserve whole ways with their approaches and original junction keys.
@@ -348,6 +367,7 @@ function localTrack(x,z,radius){
     return false;
   });
   map.buildings=[];
+  await attachPavement(map,x,z);
   return N.buildTrack(map,detail);
 }
 
@@ -367,6 +387,7 @@ async function auditHillProfiles(){
       }
       m.roads=m.roads.filter(r=>profiles[r[0]]||r[7].some((v,i)=>i%4===3&&nodes.has(v)));
       m.buildings=[];
+      await attachPavement(m,x,z);
       return (await N.buildTrack(m,surface)).track;
     };
     const cold=await build(null),t=await build(detail);

@@ -337,7 +337,7 @@ function hdSources() {
 const HD_WEB_LIMIT = 25 * 1024 * 1024;
 // 新西兰站：惠灵顿 HD 融合新西兰全国（nz.js 索引已在 HD 源里，补发 nz 全国包）；影像走在线瓦片
 // （WELLINGTON_IMAGERY_LIVE 注入 Esri World Imagery 模板 URL，惠灵顿城区即 LINZ 正射底图，站点零影像字节）。
-function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache = true } = {}) {
+function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache = true, compactTerrain = false } = {}) {
   // Keep the preview directory and any server files in place. Publish the
   // entry point last, once every asset it references is ready.
   function emit(name, content) {
@@ -347,6 +347,26 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     if (onlyCheck) throw new Error(name + ' 与源码不同步，请运行 npm run build');
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, data);
+  }
+  // Share blocks with maps/ on APFS. The preview and source remain
+  // independent on writes. Publish each verified clone atomically.
+  function emitTerrain(name,src,bytes) {
+    if(onlyCheck)return emit(name,bytes);
+    const file=path.join(outDir,name);
+    const same=fs.existsSync(file)&&fs.readFileSync(file).equals(bytes);
+    if(same&&!compactTerrain)return;
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    const tmp=file+'.'+process.pid+'.tmp';
+    try{
+      try{fs.copyFileSync(src,tmp,fs.constants.COPYFILE_FICLONE_FORCE)}
+      catch(e){
+        if(!['ENOTSUP','EOPNOTSUPP','ENOSYS','EXDEV','EINVAL'].includes(e.code))throw e;
+        if(same)return;
+        fs.writeFileSync(tmp,bytes);
+      }
+      if(!fs.readFileSync(tmp).equals(bytes))throw Error('Terrain changed while copying '+name);
+      fs.renameSync(tmp,file);
+    }finally{fs.rmSync(tmp,{force:true})}
   }
   const version = bytes => require('crypto').createHash('sha256').update(bytes).digest('hex').slice(0, 12);
   const blocks = hdSources();
@@ -442,7 +462,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     if(!sheet?.tiles[tile]||!fs.existsSync(src+'.rev')||fs.readFileSync(src+'.rev','utf8')!==demRevision(tile,sheet))continue;
     const bytes=fs.readFileSync(src);
     demLocal[key]='data/dem8/'+file+'?v='+version(bytes);
-    emit('data/dem8/'+file,bytes);
+    emitTerrain('data/dem8/'+file,src,bytes);
   }
   const demGz=zlib.gzipSync(JSON.stringify(demIndex));
   const demWorker=bundle('src/js/infrastructure/nz-dem-worker.mjs');
@@ -462,7 +482,15 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
       return name+'?v='+version(bytes);
     });
   }
+  const {readManifest,verifyProfiles}=require('./tools/nz-road-profile-files.mjs');
+  const profiles=readManifest(),profileFiles=[];
+  const profileTiles=profiles?verifyProfiles(profiles,(name,data,source)=>{
+    if(data.length>HD_WEB_LIMIT)throw Error(name+' exceeds the road profile limit');
+    emitTerrain(name,source,data);
+    profileFiles.push([name,data.length]);
+  }):[];
   const inject = collect
+    + 'window.NZ_PROFILE_TILES=' + JSON.stringify(profileTiles) + ';\n'
     + 'window.NZ_ROUTE_TILES=' + JSON.stringify(navTiles) + ';\n'
     + 'window.WORLD_SITES=' + JSON.stringify(WORLD_SITES.nz) + ';\n' // 姊妹站互跳
     + 'window.NET_RELAY=' + JSON.stringify(NET_RELAY_MAIN) + ';\n' // 联机中继在主站（466，三站共用房间池）
@@ -482,7 +510,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   const corrCopied = [];
   for (const t of Object.values(corrTiles)) {
     const bytes = fs.readFileSync(path.join(corrDir, t.url.replace(/^corr\//, '')));
-    emit('data/' + t.url, bytes);
+    emitTerrain('data/'+t.url,path.join(corrDir,t.url.replace(/^corr\//, '')),bytes);
     corrCopied.push(['data/' + t.url, bytes.length]);
   }
   emit('index.html', html);
@@ -490,6 +518,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     ...blocks.flatMap(b => b.files).flatMap(f => [...(f.webGz ? [[f.webPath, f.webGz.length]] : []), ...(f.webParts || []).map(p => [p.name, p.gz.length])]),
     ...nzCopied.map(([src, size]) => [`data/${path.basename(src)}`, size]),
     ...navCopied,
+    ...profileFiles,
     ...corrCopied,
   ];
   const total = all.reduce((n, [, z]) => n + z, 0);
@@ -670,7 +699,7 @@ if (require.main === module) {
   if (hdWebIdx >= 0 || (webIdx < 0 && !process.argv.includes('--offline'))) {
     const dest = hdWebIdx >= 0 && process.argv[hdWebIdx + 1];
     const outDir = dest && !dest.startsWith('--') ? dest : NZ_STAGE;
-    try { console.log(`${onlyCheck ? '已校验' : '已生成'}新西兰全国卫星版 ${buildWellingtonHdWeb(outDir, onlyCheck).split('\n')[0]}（${Date.now() - t0} ms）`); }
+    try { console.log(`${onlyCheck ? '已校验' : '已生成'}新西兰全国卫星版 ${buildWellingtonHdWeb(outDir, onlyCheck, {compactTerrain:process.argv.includes('--compact-terrain')}).split('\n')[0]}（${Date.now() - t0} ms）`); }
     catch (e) { console.error('新西兰站网页构建失败：\n  ' + String(e.message).split('\n').join('\n  ')); process.exit(1); }
   } else if (webIdx >= 0) {
     const outDir = process.argv[webIdx + 1];

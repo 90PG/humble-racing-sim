@@ -150,6 +150,30 @@ tools/nz-build-all.sh --offline --strict
 
 按需要选择其中一条。首次运行会联网拉取资料，后续按输入指纹续建。单区重算也会检查全国源的一致性。下载量较大的正射影像默认只处理已安装、已缓存及抽查范围。用 `--expand 8` 继续扩展高分辨率主路和桥面测区。每次下载一个测区所需的新栅格，保存并校验派生成果后释放本块临时文件。原有缓存保持不变。详细选项见[生成器说明](nz-map-builder.md)。
 
+### 全国道路分块测量
+
+地面道路按同一标准提取，包含支路。沿中心线约每米取一次 LINZ 1 米裸地高程，横向寻找接近路面的平缓断面。生成器按 3072 米方格读取原始数据，解码后只在内存保留当前窗口和最近使用的 96 个图块。已有原始缓存可复用。首次全国采样约需 66 GB 流量，实际下载量受跨块复用、网络重试和源版本影响。
+
+本次全国路包有 17,157 个采样块，压缩后共 45.63 MB，在本机占用约 83 MiB。901 个游戏路面图块共 13.22 MB，按位置加载。219,238 条地面道路中，218,544 条生成了纵坡，覆盖约 107,726 公里。其余 694 条道路共约 13 公里，沿用原有估算。
+
+清单按区记录生成结果。全程有 1 米观测的道路计入 `nativeWays`，只需插值补缺的计入 `interpolatedWays`，混用两种高程的计入 `mixedWays`，全部依赖 8 米概览的计入 `overviewWays`。文件中的厘米单位表示存储精度，实地误差取决于测绘和路网定位。
+
+在已有全国路包和 8 米概览的工作区中，可以直接生成路面包。
+
+```sh
+node tools/nz-road-profiles.mjs
+node tools/nz-road-profiles.mjs --check
+node build.js
+```
+
+中断后重新运行同一命令即可续建。每个方格的厘米高差保存在 `.map-cache/nz-road-samples/`，带道路几何、相交图幅版本和压缩校验。重算时先拼回整条道路，再拟合纵坡，每 4 米以内生成一个控制点。短空洞由两端推算，较长缺口尝试读取版本相符的本地 8 米概览。测量不足或坡度异常的道路沿用游戏内估算。桥面、隧道、已测绘城区和人工复核的山路继续使用各自的测量。
+
+- 只处理指定区域可用 `node tools/nz-road-profiles.mjs --region auckland`。跨区重复的道路由大区表中最先出现的区域负责。
+- 限制本次新增的采样块可用 `node tools/nz-road-samples.mjs --limit 20 --jobs 4`。全部采样完成后用 `node tools/nz-road-profiles.mjs --from-samples` 合成。
+- `--offline` 只读本地资料。运行 `tools/nz-build-all.sh --road-profiles` 可在全国更新时同时重算道路。普通游戏构建只读取已有成果。
+- 生成器将校验通过的图块和清单放入 `maps/nz-road-profiles/`。发布时需与对应版本的路网、高程索引一起分发。新西兰站按车辆位置加载，远景保留原有采样间距。
+- 在支持写时复制的文件系统上，本地预览会与 `maps/` 共享基础地形的磁盘块。已有预览可用 `node build.js --compact-terrain` 逐块转换，再运行 `node build.js --check` 校验。
+
 ### Remutaka 和 Piha 的路面高程
 
 [SH2 翻山段](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.10916,175.26912) 从 Main Road North 接到 Featherston 的 Ludlam Street，主线约 22.3 公里，另含分向桥另一幅的 229 米。[Piha Road 和 Seaview Road](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96050,174.47733) 从 Scenic Drive 至 Marine Parade North，约 15.2 公里。

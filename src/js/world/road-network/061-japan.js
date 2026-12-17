@@ -1539,14 +1539,15 @@ function makeNationWorld(cfg){
       1076735474:[-183785,198915],838848874:[-183785,198915],
       1245760341:[-183538,199095]
     }:{};
+    const focus=map.profileCenter||detail?.dem;
     const segmentStep=(id,rank,structure,points,k)=>{
       if(hillProfiles?.[id])return 2.5;
       // Keep the driving grid equally fine on side streets and highways,
       // including long segments whose endpoints straddle the window.
       const dem=detail?.dem;
-      if(N.key==='nz'&&dem&&Math.min(points[k-4],points[k])<=dem.x+1800&&
-         Math.max(points[k-4],points[k])>=dem.x-1800&&Math.min(points[k-3],points[k+1])<=dem.z+1800&&
-         Math.max(points[k-3],points[k+1])>=dem.z-1800)return 2.5;
+      if(N.key==='nz'&&focus&&Math.min(points[k-4],points[k])<=focus.x+1800&&
+         Math.max(points[k-4],points[k])>=focus.x-1800&&Math.min(points[k-3],points[k+1])<=focus.z+1800&&
+         Math.max(points[k-3],points[k+1])>=focus.z-1800)return 2.5;
       if(N.key==='nz'&&structure===-1)return 6;
       if(splitWays.has(id))return 4;
       if(N.key==='japan'&&rinkaiApproach[id])return 5;
@@ -1762,6 +1763,8 @@ function makeNationWorld(cfg){
       }
     }
     if(map.seams?.size)blendOverlayGrades(roads,positions,junctions,map.seams);
+    if(map.roadProfiles?.size)
+      yield* RallyRuntime.applyRoadProfiles(map.roadProfiles,positions,levels,roadOf,roads,junctionBySample,due);
     if(hillProfiles)RallyRuntime.applyHillProfiles(hillProfiles,positions,levels,roadOf,roads,junctionBySample);
     const sb=[bbox[0]-4000,bbox[1]-4000,bbox[2]+4000,bbox[3]+4000];
     const widths=yield* cityWidthSteps(positions,roadOf,roads,junctions,due,N.key==='nz');
@@ -1778,7 +1781,7 @@ function makeNationWorld(cfg){
     cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,survey,lift,N.key==='nz');
     if(due())yield;
     const localDem=N.key==='nz'?detail?.dem:null;
-    const grades=localDem||map.datumRows?.size||roads.some(r=>r.roundabout)?
+    const grades=localDem||map.roadProfiles?.size||map.datumRows?.size||roads.some(r=>r.roundabout)?
       yield* cityGradeSteps(positions,roadOf,roads,junctions,true,localDem,due):null;
     // Keep the original survey stations for maps without the NZ alignment
     // layer. Existing crossing profiles reference their exact coordinates.
@@ -2165,6 +2168,9 @@ function makeNationWorld(cfg){
         const full=!!(nav.active&&!nav.continuation||N.forceFull);
         const c=N.buildCenter||[0,0];
         const detail=N.nextDetail;
+        if(N.key==='nz'&&window.NZ_PROFILE_TILES?.length)
+          N.profileWindow??=RallyRuntime.profileWindow(window.NZ_PROFILE_TILES,url=>readNationGzip(url,'arrayBuffer'));
+        const profiles=N.profileWindow?.(c[0],c[1],JAPAN_REBUILD_DIST+2000);
         const terrain=(x,z)=>N.terrain(x,z,detail);
         const valid=()=>current()&&sig===N.resident.join()+'#'+N.windowSeq;
         const live=N.key==='nz'&&activate&&!st&&!transfer&&game.track?.nation==='nz'&&game.race?.state==='racing'?valid:null;
@@ -2176,6 +2182,10 @@ function makeNationWorld(cfg){
           if(!valid())return;
         }
         if(N.survey)map.widths=await N.survey.widths(...c);
+        if(profiles){
+          map.roadProfiles=await profiles;
+          if(map.roadProfiles.size)map.profileCenter={x:c[0],z:c[1]};
+        }
         if(!valid())return;
         const built=await buildTrack(map,detail,live);
         if(!valid())return;
