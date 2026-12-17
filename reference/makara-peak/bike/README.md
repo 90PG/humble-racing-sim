@@ -1,6 +1,8 @@
 # Mākara 29
 
-游戏里的原创全避震山地车，定位是上坡和林道兼顾的 29 英寸车型。参考 [Specialized Stumpjumper EVO Comp 官方几何表和部件表](https://www.specialized.com/us/en/stumpjumper-evo-comp-sram-gx-eagle-fox-rhythm/p/199749) 的 S3 尺码。未使用厂商网格、标识或贴图。
+**几何原型为 Specialized Stumpjumper EVO Comp（S3）。** Mākara 29 是游戏中的车型名。车架网格、涂装和悬挂连杆由项目自行建模。
+
+尺寸取自 [Specialized Stumpjumper EVO Comp 官方几何表和部件表](https://www.specialized.com/us/en/stumpjumper-evo-comp-sram-gx-eagle-fox-rhythm/p/199749) 的 S3 尺码。未使用厂商网格、标识或贴图。
 
 | 项目 | 采用值与依据 |
 | --- | --- |
@@ -19,4 +21,8 @@ blender --background --python-exit-code 1 --python reference/makara-peak/bike/fr
 
 车轮、避震机构、变速器和曲柄在 [311-mountain-bike.js](../../../src/js/presentation/three-renderer/311-mountain-bike.js) 装配。自行车、摩托和敞篷汽车都调用 [buildDriver](../../../src/js/presentation/three-renderer/300-car-body.js)，使用同一组关节、服装截面和头盔。自行车将把套和脚踏的实时位置交给共用人物，按肘、膝弯曲方向解算手脚位置。颜色和骑手显隐沿用现有按车型存档。
 
-[骑行物理](../../../src/js/simulation/vehicle-dynamics/mountain-bike-motion.mjs) 采用 240 Hz 步进。两轮独立采样路面，弹簧阻尼器仅在接触时受力，刹车向前叉转移载荷。车辆在低速自动保持平衡，停车不倒溜。骑手辅助在园区内按当前路线的几米前视点修正车把，档位为关时只接收玩家转向。建议在急弯前减速。未模拟摔车、骑手疲劳及完整的多连杆受力。
+[骑行物理](../../../src/js/simulation/vehicle-dynamics/mountain-bike-motion.mjs) 采用 240 Hz 步进。两轮独立采样路面，弹簧阻尼器仅在接触时受力，刹车向前叉转移载荷。车辆在低速自动保持平衡，停车不倒溜。手动骑行时车把只接收玩家的转向输入。建议在急弯前减速。未模拟摔车、骑手疲劳及完整的多连杆受力。
+
+## 骑手装备
+
+全盔外形参考 [Fox Proframe](https://www.foxracing.com/product/proframe-helmet/31468.html)。保留后脑包覆、上扬帽檐、开放式护颚和独立护目镜。各截面按游戏骑手头部估算，通风口与镜带简化，镜片颜色自定。模型由共用驾驶员的头部关节驱动。

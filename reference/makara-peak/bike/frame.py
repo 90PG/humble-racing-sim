@@ -1,4 +1,9 @@
-"""Rebuild the Mākara 29 front triangle. Blender --background --python frame.py."""
+"""Rebuild the Mākara 29 front triangle. Blender --background --python frame.py.
+
+Geometry reference: Specialized Stumpjumper EVO Comp (S3), product 199749.
+Reach 448 mm and stack 626 mm locate the head tube relative to the bottom
+bracket. Tube sections and joints are original approximations. See README.md.
+"""
 from pathlib import Path
 from math import tau, sin, cos
 import bpy

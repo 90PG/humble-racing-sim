@@ -244,9 +244,15 @@ function syncChoice(name,value){
     button.setAttribute('aria-pressed',String(selected));
   });
 }
+function assistAvailable(key){
+  return !CAR_SPECS[settings.car]?.bicycle;
+}
 function syncSettings(){
+  if(assistMenuFor&&!assistAvailable(assistMenuFor))closeAssistMenu();
   document.querySelectorAll('[data-assist]').forEach(b=>{
     const key=b.dataset.assist,lvl=assistLevel(settings[key]),on=!!lvl;
+    b.disabled=!assistAvailable(key);
+    b.classList.toggle('hidden',b.disabled);
     b.classList.toggle('on',on);
     b.setAttribute('aria-pressed',String(on));
     // ESC/TC 显示档位字（全/标准/低/关），ABS 仍是开/关

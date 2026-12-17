@@ -41,19 +41,20 @@ function soilStrip(buf,s,local){
   for(const k of [i,i+1]){
     const shade=.88+.17*random(trail.index*101+k);
     const dark=.43+.21*random(k*3+5);
-    for(let j=0;j<4;j++){
-      const edge=j===0||j===3,point=local(trail.sections,12*k+3*j);
-      vertex(buf,point,scale(soil,shade*(edge?dark:1)));
-      buf.uv.push([0,.36,.64,1][j]*trail.width*.68,trail.metres[k]*.68);
+    for(let j=0;j<=8;j++){
+      const point=local(trail.profile,27*k+3*j);
+      const shoulder=Math.abs(j-4)/4;
+      vertex(buf,point,scale(soil,shade*(1-(1-dark)*shoulder**3)));
+      buf.uv.push(j/8*trail.width*.68,trail.metres[k]*.68);
     }
-    for(const j of [0,3]){
-      vertex(buf,up(local(trail.sections,12*k+3*j),shared?-.37:-.24),palette.edge);
+    for(const j of [0,8]){
+      vertex(buf,up(local(trail.profile,27*k+3*j),shared?-.37:-.24),palette.edge);
       buf.uv.push(j?1:0,trail.metres[k]*.68);
     }
   }
-  for(const [l,r] of [[4,0],[0,1],[1,2],[2,3],[3,5]]){
-    const a=base+l,b=base+r;
-    buf.index.push(a,a+6,b,b,a+6,b+6);
+  for(let j=-1;j<=8;j++){
+    const a=base+(j<0?9:j),b=base+(j===8?10:j+1);
+    buf.index.push(a,a+11,b,b,a+11,b+11);
   }
 }
 function bridgeStrip(buf,s,local){

@@ -28,6 +28,9 @@ try{
   await loaded();
   const road=await state();
   assert.equal(road.type,'c6z06');
+  const aids=()=>page.locator('[data-assist]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.assist).sort());
+  const roadAids=await aids();
+  assert.ok(roadAids.includes('esc')&&roadAids.includes('tc'));
   assert.ok(road.road<4&&road.d>4&&road.d<30&&road.surface==='tarmac');
   const q=page.locator('#bigmap-coord');
   const search=async(text,match)=>{
@@ -44,6 +47,7 @@ try{
   await loaded();
   const start=await state();
   assert.equal(start.type,'mtb');
+  assert.deepEqual(await aids(),[]);
   assert.equal(start.choice,start.type);
   assert.ok(start.manual&&start.trail==='Koru'&&Math.abs(start.dy)<.2);
   await page.keyboard.down('w');
@@ -74,6 +78,8 @@ try{
   assert.deepEqual(bridge.frameErrors,[]);
   assert.deepEqual(errors,[]);
   console.log({road,start,stop,bridge});
+  await page.evaluate(()=>selectCar('c6z06'));
+  assert.deepEqual(await aids(),roadAids);
   // Drive from central Wellington. Navigation should finish on South
   // Karori Road, leaving the singletrack for the separate ride action.
   url.searchParams.set('autostart','1');

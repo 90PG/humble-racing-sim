@@ -1,4 +1,6 @@
-// Mākara 29. Local +Z forward, +X rider's left, Y up. Frame stations
+// Mākara 29 geometry follows the Specialized Stumpjumper EVO Comp (S3).
+// Original mesh and simplified linkage. See reference/makara-peak/bike/README.md.
+// Local +Z forward, +X rider's left, Y up. Frame stations
 // are baked in Blender. Moving parts use the two contact patches directly.
 function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim){
   const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),up=v(0,1,0);

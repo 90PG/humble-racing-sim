@@ -6,6 +6,9 @@ const hard=new Set(['tarmac','wet','concrete']);
 const slippery=new Set(['wet','snow','ice']);
 const flat=()=>({h:0,nx:0,ny:1,nz:0});
 
+// Mākara 29 uses Specialized Stumpjumper EVO Comp (S3) geometry and travel.
+// Spring rates, damping and rider power are simulation tuning values.
+// See reference/makara-peak/bike/README.md for the geometry source.
 // Unilateral front/rear spring-dampers. Each end supports half the sprung
 // mass. Stops are progressive, and the tyre can leave the ground without
 // the damper pulling the bike towards the road. The shared telemetry has
@@ -64,7 +67,6 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
   const mu=clamp(Math.min(...wheels.map(w=>w.grip)),.24,wet?.62:loose?.86:1.04);
   const rolling=surface==='grass'?.057:loose?.02:.011;
   const lean=input.lean||{};
-  car.leanAssist=opts?.lean??2;
   car.riderLean=lean;
   let speed=clamp(car.speed||0,0,sp.topSpeed),yaw=car.yaw;
   for(let n=0;n<Math.min(count,maxSteps);n++){
@@ -104,11 +106,13 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
     const available=Math.sqrt(Math.max(.1,(mu*g)**2-(braking/m)**2));
     const limit=Math.min(sp.maxSteer,Math.atan2(wb*available,Math.max(.1,speed*speed)));
     const steer=clamp(input.steer||0,-1,1);
-    const request=input.digitalSteer?steer*(.5+.5*steer*steer):steer;
-    const {angle=0,weight=0}=input.trailGuide||{};
+    // Leave room for small line corrections before committing to a hairpin.
+    const request=input.digitalSteer?steer*(.32+.68*steer*steer):steer;
     const target=opts?.manual===false?clamp(steer*sp.maxSteer,-limit,limit)
-      :clamp(request*limit+weight*angle,-limit,limit);
-    car.steerAngle=damp(car.steerAngle||0,target,speed<4?17:12,step);
+      :clamp(request*limit,-limit,limit);
+    const current=car.steerAngle||0;
+    const unwind=current*target<=0||Math.abs(target)<Math.abs(current);
+    car.steerAngle=damp(current,target,unwind?30:15,step);
     car.yawRate=rb.frontLoad>4?clamp(speed*Math.tan(car.steerAngle)/wb,-1.75,1.75):0;
     const ay=car.yawRate*speed;
     car.loadAy=damp(car.loadAy||0,ay,14,step);
@@ -141,33 +145,4 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
   car.speed=speed;car.wheelspin=car.kappaDrive=0;
   car.position.x=rb.p[0];car.position.y=rb.p[1]-sp.cgHeight;car.position.z=rb.p[2];
   car.velocity?.set?.(...rb.v);
-}
-// Steering assistance on mapped singletrack only. Aim through the next few
-// metres of the current centreline. Never move the bike or override a
-// deliberate steering input. At level zero the bars are entirely manual.
-export function trailGuidance(park,car,input,level){
-  if(!level||!park||!car.spec.bicycle||Math.abs(input.steer)>=.83)return null;
-  const {x,y,z}=car.position;
-  const hit=park.nearest(x,z,1.75,y);
-  if(!hit||hit.trail.access||Math.abs(hit.y-y)>.85)return null;
-  const {trail:t,s,metres}=hit;
-  const reach=t.width*.5+.67;
-  if(hit.distance>reach)return null;
-  const along=Math.cos(hit.yaw-car.yaw);
-  if(Math.abs(along)<.48)return null;
-  const forward=along>0,speed=Math.max(0,car.speed);
-  const distance=clamp(1.52+.26*speed,1.5,4.5);
-  const target=metres+(forward?distance:-distance);
-  const m=t.metres,p=t.p;
-  let j=s.i;
-  while(j+2<t.count&&m[j+1]<target)j++;
-  while(j>0&&m[j]>target)j--;
-  const f=clamp((target-m[j])/(m[j+1]-m[j]||1),0,1);
-  const dx=p[j*3]+(p[j*3+3]-p[j*3])*f-x,dz=p[j*3+2]+(p[j*3+5]-p[j*3+2])*f-z;
-  const d2=dx*dx+dz*dz;
-  if(d2<.75||dx*Math.sin(car.yaw)+dz*Math.cos(car.yaw)<.45)return null;
-  const side=dx*Math.cos(car.yaw)-dz*Math.sin(car.yaw);
-  const angle=Math.atan2(2*car.spec.wheelbase*side,d2);
-  const weight=[0,.34,.72,.97][level]*(1-clamp(Math.abs(input.steer)/.83,0,1))**2;
-  return {angle,weight};
 }

@@ -64,7 +64,7 @@ export function makeFpsMeter({game,params,applyQuality,toggleRoads,getStream,isS
       tele.textContent=t('fps.tele.car',{kmh:kmh.toFixed(0),gear,rpm,thr:st.throttle.toFixed(1),brk:st.brake.toFixed(1),str:st.steer.toFixed(2),hb:st.handbrake?t('fps.tele.hb'):''})
         +'\n'+t('fps.tele.tyres',{slip:(+game.car.slip).toFixed(1),surf:game.car.surface||'',tF,tR,wear,disc:bT?t('fps.tele.disc',{f:Math.round(bT[0]),r:Math.round(bT[1])}):'',wx:weather?t('fps.tele.wx',{temp:Math.round(weather.temp),wet:(weather.wet||0).toFixed(1)}):''})
         +(sp.bike?'\n'+t('fps.tele.bike',{bank:(-(game.car.rb?.bank||0)*57.29578).toFixed(1),tgt:(-(game.car.rb?.targetRoll||0)*57.29578).toFixed(1),
-          slip:((game.car.rearSlip||0)*57.29578).toFixed(1),aid:['off','low','std','max'][game.car.leanAssist??2]+(game.car.leanGuard>.005?' ↓'+Math.round(game.car.leanGuard*100)+'%':''),
+          slip:((game.car.rearSlip||0)*57.29578).toFixed(1),
           rider:(game.car.rb?.riderLeanX||0).toFixed(2),leanY:(game.car.riderLean?.y||0).toFixed(1)}):'')
         +'\n'+t('fps.tele.pos',{x:game.car.position.x.toFixed(0),z:game.car.position.z.toFixed(0),idx:game.track?` · idx ${game.car.trackIndex|0}`:''});
     }else tele.textContent='';

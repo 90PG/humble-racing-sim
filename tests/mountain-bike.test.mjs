@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {makaraTrails} from '../src/js/world/terrain/makara-trails.mjs';
-import {trailGuidance} from '../src/js/simulation/vehicle-dynamics/mountain-bike-motion.mjs';
 import {GameContext} from '../src/js/application/runtime.mjs';
 
 const sim=new GameContext().simulation,sp=sim.CAR_SPECS.mtb;
@@ -83,26 +82,14 @@ test('slow turns lean inward and a held hop clears both tyres once before settli
 
 const park=makaraTrails(vm.runInNewContext(fs.readFileSync('src/data/nz-makara.js','utf8')+';NZ_MAKARA'));
 
-test('trail guidance follows the Peak Flow switchbacks with no position snapping and yields to the bars',()=>{
-  const entry=park.entries.find(e=>e.trail==='985.0');
-  const start=park.nearest(entry.x,entry.z,5,null,entry.trail);
-  const ground=(x,z)=>({h:park.height(x,z,park.dem.height(x,z,0),car.position.y)});
-  const {car,run}=ride('gravel',ground);
-  car.position=park.pose(start).point;
-  car.yaw=start.yaw;
-  assert.equal(trailGuidance(park,car,still,0),null);
-  assert.equal(trailGuidance(park,car,{steer:1},3),null);
-  const hit=()=>park.nearest(car.position.x,car.position.z,3,car.position.y,entry.trail);
-  let max=0;
-  for(let n=0;n<600;n++){
-    const guide=trailGuidance(park,car,still,2);
-    run(1/60,{throttle:car.speed<3.8?1:0,brake:car.speed>4.1?.4:0,trailGuide:guide});
-    const near=hit();
-    assert.ok(near);
-    max=Math.max(max,near.distance);
-  }
-  assert.ok(hit().metres-start.metres>32);
-  assert.ok(max<start.trail.width*.5);
+test('manual steering ignores legacy trail guidance and returns to centre',()=>{
+  const {car,run}=ride();
+  run(2,{throttle:1,trailGuide:{weight:1,angle:.5}});
+  assert.equal(car.yaw,0);
+  run(.3,{steer:-.4,trailGuide:{weight:1,angle:.5}});
+  assert.ok(car.yaw<-.05);
+  run(.5);
+  assert.ok(Math.abs(car.steerAngle)<.001);
 });
 
 test('Wild at Heart deck carries both wheels over the gorge',()=>{
