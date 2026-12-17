@@ -151,7 +151,7 @@ refreshGhost();
 settings.stage=game.stageIndex;saveSettings();updateStageUI();syncSeedUI();
 drawMap=buildMap();drawOverview=buildOverview();
 if(game.car){
-  game.car.reset(game.track.startIndex??9);
+  game.car.reset(game.track.startIndex??9,game.track.startPose);
   game.car.topSpeed=game.car.rpm=game.car.slip=0;
   game.race?.resetTiming(game.track.loop);
 }

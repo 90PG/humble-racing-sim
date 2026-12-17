@@ -116,3 +116,5 @@ export class GameContext {
   get weather(){ return this.getWeather?.() ?? null }
   get stageSeed(){ return this.getSeed?.() ?? 0 }
 }
+export {makaraTrails} from '../world/terrain/makara-trails.mjs';
+export {makaraTile} from '../presentation/three-renderer/makara-mesh.mjs';

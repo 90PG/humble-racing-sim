@@ -4,6 +4,7 @@
 // streamTick 解码出假瓦位把异步构建全部建成虚空瓦（真瓦位永远建不出来，NZ 远北地形全是窟窿）。
 const tileKey=(ix,iz)=>(ix+8192)*16384+(iz+8192);
 function tileDivisions(ix,iz){
+  if(game.track.park?.fine(ix,iz))return FINE_DIV;
   // Preserve narrow gorges and shorelines beyond the road detail radius.
   if(game.track.nation==='nz'&&cityApi.landmarkTerrain?.fine(ix,iz))return FINE_DIV;
   if(game.track.nation==='nz'&&typeof NZ_SCENIC_DEM!=='undefined'){
@@ -63,7 +64,8 @@ function gradeJunctionBeds(x0,z0,div,cell,h,portals){
   }
 }
 function cityGroundVertex(x,z,vertex,beds){
-  const y=cityGroundHeight(x,z,vertex);
+  let y=cityGroundHeight(x,z,vertex);
+  if(game.track.park&&!vertex.portal&&!vertex.water&&vertex.roadDistance>0)y=game.track.park.bedHeight(x,z,y);
   if(game.track.nation==='nz'&&typeof NZ_HUKA_RIVER!=='undefined'&&x>=285980&&x<=286150&&z>=-312118&&z<=-311864){
     const channel=nzHukaChannel(z);
     if(channel&&Math.abs(x-channel.x)<channel.w-.9){
@@ -248,6 +250,7 @@ function* buildTile(ix,iz){
   }
   if(land?.channels)yield* buildTileWater(t,land);
   if(game.track.rails)buildNzRails(t);
+  if(game.track.park)yield* buildMakaraTile(t);
   if(bed?.sides.length)buildCityRetainingSides(t,cuts,bed.sides);
   if(queued?.job&&performance.now()>S.deadline)yield;
   if(game.track.cityMap)yield* buildCityBlocks(t,grid,beds);
@@ -257,7 +260,8 @@ function* buildTile(ix,iz){
   const scenic=game.track.nation==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined'&&
     NZ_SCENIC_ACCESS.find(({woods:[l,a,r,b]})=>l<x0+TILE&&r>x0&&a<z0+TILE&&b>z0);
   if(scenic)buildNzScenicLot(t,scenic);
-  if(grid||scenic)buildLandTrees(t,grid,scenic);
+  const bush=game.track.park?.contains(x0+TILE/2,z0+TILE/2,TILE/2+110);
+  if(grid||scenic||bush)buildLandTrees(t,grid,scenic,bush);
   if(game.track.nation==='nz')buildNzRoadside(t); // NZ 路侧系统：SH/限速/诱导标牌 + 栅栏/电杆/护拦（065）
   return t;
 }
@@ -447,6 +451,7 @@ function* cityBedMeshSteps(tile){
       for(let j=0;j<3;j++)edge(...prev[j],...prev[j+1]);
     }
   }
+  track.park?.bed(Math.floor(x0/TILE),Math.floor(z0/TILE),{edge,face});
   if(!asyncBed)return finish();
   if(edges.length||faces.length){
     const {terrain,...grid}=tile;
@@ -564,7 +569,7 @@ function treeWind(shader){
     #endif
   `);
 }
-function buildLandTrees(t,grid,scenic){
+function buildLandTrees(t,grid,scenic,bush){
   const candidates=[],near=[],blocks=[];
   for(let i=t.ix-1;i<=t.ix+1;i++)for(let j=t.iz-1;j<=t.iz+1;j++){
     for(const b of game.track.blocks.get(tileKey(i,j))||[]){
@@ -572,11 +577,21 @@ function buildLandTrees(t,grid,scenic){
          Math.abs(b[1]-t.z0-TILE/2)<TILE/2+(b[2]+b[3])/2+4)blocks.push(b);
     }
   }
+  function clearOfBuildingsAndRoads(x,z){
+    if(blocks.some(([bx,bz,w,d])=>Math.hypot(x-bx,z-bz)<Math.hypot(w,d)*.5+3))return false;
+    for(const k of samplesNear(x,z,35,near)){
+      const next=nextInRoad(k);
+      if(next>=0&&cityStripHitsBox(game.track.samples[k],game.track.samples[next],x,z,1,0,3,3))return false;
+    }
+    return true;
+  }
+  if(bush)buildMakaraForest(t,clearOfBuildingsAndRoads);
   // 10 m 候选格与地形 LOD 无关，森林、果园、公园分别抽稀。
   for(let i=0;i<TILE;i+=10)for(let j=0;j<TILE;j+=10){
     const a=t.x0+i,b=t.z0+j,u=i+2+6*vhash(a,b,41),v=j+2+6*vhash(a,b,42);
     const id=grid?.[Math.round(v/t.cell)*(t.div+1)+Math.round(u/t.cell)];
     const x=t.x0+u,z=t.z0+v;
+    if(bush&&game.track.park.dem.cover(x,z)!=null)continue;
     let density=id===1?.68:id===3?.34:id===8?.16:0;
     if(scenic){
       const [l,a,r,b]=scenic.woods;
@@ -590,13 +605,8 @@ function buildLandTrees(t,grid,scenic){
       }
     }
     if(vhash(a,b,43)>=density*qualScale())continue;
-    if(blocks.some(([bx,bz,w,d])=>Math.hypot(x-bx,z-bz)<Math.hypot(w,d)*.5+3))continue;
-    let clear=true;
-    for(const k of samplesNear(x,z,35,near)){
-      const next=nextInRoad(k);
-      if(next>=0&&cityStripHitsBox(game.track.samples[k],game.track.samples[next],x,z,1,0,3,3)){clear=false;break}
-    }
-    if(!clear)continue;
+    if(game.track.park&&!game.track.park.clear(x,z,2.2))continue;
+    if(!clearOfBuildingsAndRoads(x,z))continue;
     const scale=(id===3?.62:1)*(.78+.62*vhash(a,b,44));
     candidates.push([x,tileSurfaceHeight(t,x,z)-.2,z,scale]);
     tileShade(t,x,z,.6,.6,1,0,.34);

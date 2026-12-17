@@ -132,7 +132,7 @@ function buildRoamMap(){
   // sort+5 个 Path2D+数千 lineTo+每样点一个 {x,y}（大阪 ~3000 样点/帧 ≈750KB 垃圾），把主 GC 逼成
   // 每 ~2s 一次 650ms 全堆扫描——帧率被 GC 钉死在 17-20。缓存 150m 内复用，跨 150m/换层/重算才重建
   let cache={x:1e9,z:1e9,reach:0,layer:'',zoom:0,route:null};
-  let net=null,water=null,route=null;
+  let net=null,water=null,route=null,parkPaths=null;
   const NET_STYLES=[['rail','#617982',1.7,[4,5]],['other','#718892',2.3,[6,5]],
     ['local','#a0afb0',3.2,[]],['major','#d1d2c2',4.6,[]],['deck','#d7e5e8',5,[]]];
   const buildWaterWorld=()=>{
@@ -158,6 +158,7 @@ function buildRoamMap(){
     // map=p=>({x:p.x,y:p.z})：把世界 (x,z) 喂给 Path2D（roamMapNetwork 的 lineTo 用返回值的 .y 装屏幕纵轴，
     // 世界坐标缓存里那根轴就是 z）。只在世界坐标缓存重建时跑（每 ~150m 一次），逐帧零分配
     net=roamMapNetwork(world,list,p=>({x:p.x,y:p.z}),inFocus);
+    parkPaths=game.track.park?.contains(cx,cz,reach+200)?makaraMapPaths(game.track.park,cx,cz,reach+200):null;
     if(nav.active&&nav.route){
       const visible=new Path2D(),other=new Path2D(),path=nav.route;
       let prev=null;
@@ -203,6 +204,7 @@ function buildRoamMap(){
       ctx.setLineDash(dash.map(d=>d/scale));
       ctx.stroke(net[key]);
     }
+    if(parkPaths)strokeMakaraMap(ctx,parkPaths,scale,2.3);
     if(route){
       ctx.setLineDash([]);
       ctx.strokeStyle=MAP_COLOR.roadEdge;
@@ -222,7 +224,10 @@ function buildRoamMap(){
     ctx.font='600 17px sans-serif';
     ctx.textBaseline='top';
     ctx.textAlign='left';
-    const rd=ROAM_ROADS[s.road],label=(s.deck?t('minimap.deck'):'')+trName(rd.label);
+    const rd=ROAM_ROADS[s.road],trail=parkPaths&&game.track.park.nearest(x,z,3,game.car.refY);
+    const label=trail&&Math.abs(game.car.refY-trail.y)<2?
+      (trail.trail.grade?'G'+trail.trail.grade+' · ':'')+trail.name+(trail.trail.provisional?' *':''):
+      (s.deck?t('minimap.deck'):'')+trName(rd.label);
     const labelWidth=Math.min(ctx.measureText(label).width,compass?w*.43-30:w-30);
     ctx.fillStyle='#182830';
     ctx.fillRect(12,12,labelWidth+18,27);
@@ -320,12 +325,74 @@ function buildMap(){
 // 全国漫游的总览和暂停地图共用北向视幅、路网分层和车头方向。
 const MAP_HOME_WIDTH=5000,MAP_BACKGROUND='#202e34';
 const CITY_MAP_STYLES=[['#61737b',.65],['#b9c6c6',1.4],['#e5e3d5',1.8]];
+function makaraMapPaths(park,cx,cz,r){
+  const groups=new Map(),arrows=[],names=new Map();
+  for(const t of park.trails){
+    const style=t.provisional||t.inferred?'draft':t.style==='shared'?'shared':'trail';
+    const key=style+':'+t.grade;
+    if(!groups.has(key))groups.set(key,{style,color:park.color(t.grade),path:new Path2D()});
+    const {path}=groups.get(key);
+    let pen=false,lastArrow=-20,visible=0,center=null;
+    for(let i=0;i<t.count;i++){
+      const x=t.p[3*i],z=t.p[3*i+2];
+      if(Math.abs(x-cx)>r||Math.abs(z-cz)>r){pen=false;continue}
+      if(pen)path.lineTo(x,z);else path.moveTo(x,z);
+      if(pen&&t.dir!=='both'&&t.dir!=='unknown'&&t.metres[i]-lastArrow>90){
+        arrows.push([x,z,x-t.p[3*i-3],z-t.p[3*i-1]]);
+        lastArrow=t.metres[i];
+      }
+      pen=true;visible++;
+      if(!center||Math.abs(i-t.count*.5)<center.d)center={x,z,d:Math.abs(i-t.count*.5)};
+    }
+    if(visible>42&&!t.access&&(!names.has(t.name)||names.get(t.name).visible<visible))
+      names.set(t.name,{...center,visible,color:park.color(t.grade)});
+  }
+  return {groups,arrows,names};
+}
+function strokeMakaraMap(ctx,paths,scale,width){
+  ctx.save();ctx.lineJoin=ctx.lineCap='round';
+  for(const edge of [true,false])for(const {path,style,color} of paths.groups.values()){
+    ctx.setLineDash(style==='draft'?[6/scale,5/scale]:[]);
+    ctx.strokeStyle=edge?'#112629':style==='shared'?'#b7a084':color;
+    ctx.lineWidth=(width+(edge?1.7:0)+(style==='shared'?.55:0))/scale;
+    ctx.stroke(path);
+  }
+  ctx.restore();
+}
+function paintMakaraMap(ctx,project,w,h,scale){
+  const park=game.track.park;
+  if(!park||scale<.045)return;
+  const [l,t,r,b]=park.bounds,p=project({x:l,z:t});
+  if(p.x>w||p.y>h||p.x+(r-l)*scale<0||p.y+(b-t)*scale<0)return;
+  const paths=makaraMapPaths(park,l+(w/2-p.x)/scale,t+(h/2-p.y)/scale,Math.max(w,h)*.5/scale+5);
+  ctx.save();
+  ctx.translate(p.x-l*scale,p.y-t*scale);ctx.scale(scale,scale);
+  strokeMakaraMap(ctx,paths,scale,Math.min(3.5,.75+scale*3));
+  ctx.restore();
+  if(scale<.15)return;
+  if(scale>.67)for(const [x,z,dx,dz] of paths.arrows){
+    const a=project({x,z});
+    if(a.x>=0&&a.x<w&&a.y>=0&&a.y<h)mapChevron(ctx,a.x,a.y,dx,dz,.8);
+  }
+  ctx.save();ctx.font='bold 14px sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+  const boxes=[];
+  for(const [name,info] of [...paths.names].sort((a,b)=>b[1].visible-a[1].visible)){
+    const {x,y}=project(info),d=ctx.measureText(name).width/2+7;
+    if(x<d||x>w-d||y<16||y>h-16||boxes.some(a=>Math.abs(y-a.y)<32&&Math.abs(x-a.x)<a.d+d+16))continue;
+    boxes.push({x,y,d});
+    ctx.fillStyle='#0e232dee';ctx.fillRect(x-d,y-11,d*2,22);
+    ctx.fillStyle=info.color;ctx.fillText(name,x,y);
+    if(boxes.length>=(scale>.5?16:7))break;
+  }
+  ctx.restore();
+}
 function paintCityMapRoads(ctx,project,w,h,scale,weight){
   ctx.lineJoin=ctx.lineCap='round';
   cityMapPaths(project,w,h,scale).forEach((path,i)=>{
     const [color,width]=CITY_MAP_STYLES[i];
     ctx.strokeStyle=color;ctx.lineWidth=width*weight;ctx.stroke(path);
   });
+  paintMakaraMap(ctx,project,w,h,scale);
 }
 function paintMapPlayer(x,cx,cy){
   x.save();x.translate(cx,cy);x.rotate(Math.PI-game.car.yaw);

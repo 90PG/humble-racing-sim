@@ -32,7 +32,7 @@ export class RaceController extends RaceSession {
     this.signalTime=0;
     this.nzArrival=null;
     const car=world.car;
-    car.reset(spawnIndex(world.track));
+    car.reset(spawnIndex(world.track),world.track.startPose);
     car.topSpeed=car.rpm=car.slip=0;
     view.reset();
     driver.nextT=0;
@@ -218,7 +218,7 @@ export class RaceController extends RaceSession {
     if(!this.canTeleport()||!Number.isInteger(index)||index<0)return false;
     const {world,audio}=this.#services;
     const {track,car}=world;
-    car.reset(clamp(index,0,Math.max(0,track.count-2)));
+    car.reset(clamp(index,0,Math.max(0,track.count-2)),arrival?.pose);
     this.nzArrival=null;
     this.waterTime=0;
     // A crossing can finish loading its road window before the ship docks.

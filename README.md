@@ -23,6 +23,12 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 用 `node build.js --check` 验证本地预览。ZCode 默认使用已提交的 HEAD。用 `npm run build:zcode -- --ref origin/main` 可指定本地已有的 Git 版本。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览部署包](http://127.0.0.1:8148/)。详见[构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)和[体积与断网实测](tools/nz-map-roadmap.md#15-本地版与-zcode-实测)。
 
+### Mākara Peak 山地车公园
+
+在新西兰出发菜单搜索 `Makara` 或“马卡拉”，可从 Koru、Peak Flow、Gnarleys 或 Wild at Heart 吊桥进入。暂停大地图支持按线路名搜索和传送。试驾时可用 [Koru 入口](http://127.0.0.1:8147/?stage=nz-wellington&car=monkey125&drive=manual&autostart=1&at=-41.2975075,174.72184981) 或 [吊桥中段](http://127.0.0.1:8147/?stage=nz-wellington&car=monkey125&drive=manual&autostart=1&at=-41.29253475,174.70774295)。
+
+[线路清单与建模说明](reference/makara-peak/README.md)列出了测绘来源、暂拟线和导出步骤。当前版本建好了地形、路面与桥梁，试驾沿用现有车辆系统。
+
 ### 实况时段与天气
 
 在「设置 → 驾驶环境」里，可以分别把「时段」和「天气」设为「实况」。[试驾惠灵顿实况](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&light=live&weather=live)。时段按车辆所在位置、设备时钟和地图当地时区计算日出日落、太阳和月亮的方位与月相。天体计算可离线运行，日出日落按无遮挡的地平线估算，山脊和建筑可能挡住日月。

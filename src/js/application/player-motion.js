@@ -46,17 +46,19 @@ function preparePlayerMotion(dt){
   // 分层接地的参考高度：车当前所站的地面高度（桥下的车不被桥面托起）
   const refY=game.car.refY!=null?game.car.refY:game.car.position.y,forward=new T.Vector3(Math.sin(game.car.yaw),0,Math.cos(game.car.yaw));
   const right=new T.Vector3(forward.z,0,-forward.x);
-  const wheelNear=[];
+  const wheelNear=[],park=game.track.park;
+  const px=game.car.position.x,pz=game.car.position.z;
   const wheels=vehicleWheels(game.car.spec,(x,z)=>{
-    const nearest=game.track.nearest(game.car.position.x+forward.x*z+right.x*x,
-      game.car.position.z+forward.z*z+right.z*x,game.car.trackIndex,refY);
+    const wx=px+forward.x*z+right.x*x,wz=pz+forward.z*z+right.z*x;
+    const nearest=game.track.nearest(wx,wz,game.car.trackIndex,refY);
     wheelNear.push(nearest);
-    return game.track.surface(nearest.index,nearest.distance);
+    const base=game.track.surface(nearest.index,nearest.distance);
+    return park?park.surface(wx,wz,base,refY,nearest.distance):base;
   });
   // 逐轮叠加"线抓地"（橡胶线增益 + 湿天干燥线）：以赛车线横向位置为中心的高斯；台架/headless 调用不经过这里
   if(wheelNear.length===wheels.length&&lineGripFactor)for(let wi=0;wi<wheels.length;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
-  const surface=game.track.surface(game.car.trackIndex,game.car.distance),manual=!demo.on;
-  const px=game.car.position.x,pz=game.car.position.z;
+  const base=game.track.surface(game.car.trackIndex,game.car.distance),manual=!demo.on;
+  const surface=park?park.surface(px,pz,base,refY,game.car.distance):base;
   // 车轮和底盘共用同一份接地查询。城市铺装路面按行驶方向滤去测绘接缝，保留纵坡和横坡。
   // 逐轮法线在路面/路肩边界会跨层差分出 ~30° 假坡向，轮子每跨一次路缘悬挂就被侧踢一脚（实测行车中突发歪斜）；
   // 车体级法线平滑，对力的方向而言地形跟随精度是二阶量，稳定性优先
@@ -84,7 +86,9 @@ function finishPlayerMotion({refY,manual},dt){
   recoverVehicleNaN(game.car);
   const near=game.track.nearest(game.car.position.x,game.car.position.z,game.car.trackIndex,refY);
   game.car.trackIndex=near.index;game.car.distance=near.distance;
-  game.car.surface=game.track.surface(near.index,near.distance);game.car.offroad=game.car.surface==='grass';
+  const base=game.track.surface(near.index,near.distance);
+  game.car.surface=game.track.park?.surface(game.car.position.x,game.car.position.z,base,refY,near.distance)??base;
+  game.car.offroad=game.car.surface==='grass';
   if(manual)updateLineGuide(dt);
   // 参考高度只缓降（8 m/s，快过最陡下坡上的车速）：从高处飞出后落到更高的路面上也接得住
   game.car.refY=Math.max(game.car.position.y,refY-8*dt);
