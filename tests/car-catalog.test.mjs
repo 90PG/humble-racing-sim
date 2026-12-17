@@ -66,6 +66,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['普锐斯', 'liftback10'], ['zze122', 'sedan05'],
+      ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['458 speciale', 'f458speciale'], ['V8 赛道版', 'f458speciale'], ['EK9', 'ek9'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);

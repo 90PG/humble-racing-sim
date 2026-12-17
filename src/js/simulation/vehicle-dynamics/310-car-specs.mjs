@@ -73,7 +73,7 @@ export function createPowertrain(context){
     na8:'马自达 Roadster（NA8C 1993 日规 S Special，BP-ZE 1.8L，130 PS）',
     gryaris:'丰田 GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T 三缸）',
     gr86:'丰田 GR86（2022 欧规，FA24 2.4L 水平对置，234 PS）',
-    sedan05:'丰田 Corolla（2005 日规 1.8 Luxel，ZZE122）',
+    sedan05:'丰田 Corolla Ascent（2008 澳规三厢 1.8 4AT，E150 / ZRE152R）',
     pickup15:'丰田 Hilux（2015 澳规 SR5，双排座 2.8T）',
     hiace200:'丰田 HiAce H200（2021 日规 Super GL，2.8T 后驱）',
     van20:'丰田 HiAce（2020，2.8T）',
@@ -812,12 +812,12 @@ export function createPowertrain(context){
       torqueCurve:[[720,252],[1300,466],[1900,605],[2650,700],[4000,700],[5000,650],[5600,590],[6100,548],[6400,483]],
       topSpeed:250/3.6,aeroDownforce:.000045,aeroDrag:.000246,suspK:49200,suspD:4480,travel:.14
     },
-    // 原型参考：丰田 Corolla（2005，1.8L）
+    // 2008 Corolla Ascent 三厢版。车身、轮距和轮组取澳规 ZRE152R，动力、质量与有效滚动半径沿用游戏标定。
     sedan05:{
       id:'sedan05',name:'家用轿车 · 1.8L 前驱',tag:'家用轿车',cyl:4,drive:'fwd',
       paintColor:0xbfc6cb,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.6,bodyLength:4.410,mass:1150,brakeForce:14300,cgHeight:.51,wheelR:.307,maxSteer:.56,wdF:.61,bal:.04,tw:1.47,axleTracks:[1.48,1.46],rollF:.61,
-      tyreW:[185,185],tyreProfile:[[70,14],[70,14]],tire:1,
+      wheelbase:2.6,bodyLength:4.54,mass:1150,brakeForce:14300,cgHeight:.51,wheelR:.307,maxSteer:.56,wdF:.61,bal:.04,tw:1.535,axleTracks:[1.535,1.535],rollF:.61,
+      tyreW:[195,195],tyreProfile:[[65,15],[65,15]],tire:1,
       maxRpm:6600,redline:6400,shiftUp:6100,shiftDn:2100,idleRpm:780,launchRpm:2100,pedalRate:10,shiftTime:.25,
       gears:[2.847,1.552,1,.7],final:4.237,reverseRatio:2.343*4.237,
       torqueCurve:[[780,85],[1800,135],[3200,155],[4200,170],[5200,162],[6000,151],[6600,125]],

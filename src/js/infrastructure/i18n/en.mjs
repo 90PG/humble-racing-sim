@@ -622,7 +622,7 @@ export default {
   'car.fit20.aliases':'Honda Fit Jazz 4th fourth GR GR3 e:HEV hybrid hatch',
   'car.na8.aliases':'Mazda MX-5 Miata',
   'car.gryaris.aliases':'Toyota GR Yaris',
-  'car.sedan05.aliases':'Toyota Corolla',
+  'car.sedan05.aliases':'Toyota Corolla Ascent ZZE122',
   'car.hiace200.aliases':'Toyota HiAce H200 Super GL',
   'car.van20.aliases':'Toyota HiAce',
   'car.pickup15.aliases':'Toyota Hilux',

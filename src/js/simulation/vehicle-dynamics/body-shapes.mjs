@@ -319,7 +319,7 @@ const CAR_SHAPES={
   // CL7，Honda Accord Fact Book 第 35 页下半部 Euro-R。后期款尺寸和灯组见车辆设计规范。
   // https://www.honda.co.jp/factbook/auto/ACCORD/200210/ACCORD2002.pdf#page=35
   cl7:{
-    rimColor:0xb5b8ba,sill:.162,frontSill:.197,sideTaper:.071,archLiners:true,archMargin:.024,paintRoughness:.48,
+    rimColor:0xb5b8ba,sill:.162,frontSill:.197,sideTaper:.071,archLiners:true,archMargin:.024,paintRoughness:.518,
     headIntensity:.56,
     body:[[-2.377,.517,1.064],[-1.806,.847,1.073,.049,.149],
       [-1.455,.88,1.05865,.04428,.13465],[.953,.88,.968,.043,.131],
@@ -645,6 +645,7 @@ const CAR_SHAPES={
     sideGlass:[[1.027,1.068],[.331,1.482],[.069,1.586],[-.272,1.612],[-1.403,1.56],
       [-1.806,1.505],[-1.91,1.385],[-1.682,1.318],[-1.46,1.203]]
   },
+  // 三视图坐标和实车尺寸见 reference/车辆设计规范.md。轮轴中点为纵向原点。
   // 1993 年 5 月日规 JZA80 RZ，原厂选装尾翼。https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SUPRA/199305/1000910/
   // https://drawingdatabase.com/wp-content/uploads/2015/07/Supra_MkIV.jpg
   gt93:{
@@ -713,11 +714,25 @@ const CAR_SHAPES={
     sideGlass:[[.6,.972],[.175,1.223],[-.051,1.305],[-.279,1.35],[-.55,1.363],
       [-.848,1.347],[-1.048,1.303],[-1.231,1.212],[-1.351,1.101],[-1.365,1.045]]
   },
+  // 2008 Corolla Ascent ZRE152R，前期三厢。侧视按轴距 2600，正、后视按车宽 1760 mm。
+  // https://www.the-blueprints.com/blueprints/cars/toyota/23309/view/toyota_corolla_sedan_2007/
+  // https://www.carsales.com.au/research/toyota/corolla/2008/ascent/3e282d7d-dfd2-4eb8-9759-0c26d2d5b086/
   sedan05:{
-    rimColor:0xaeb3b8,sideTaper:0,sill:.17,bumperInset:.065,roundedArches:true,archLiners:true,
-    body:[[-2.28,.77,.94],[-1.91,.8475,1.026],[1.073,.8475,.907],[1.84,.8475,.79],[2.13,.74,.71]],
-    cabin:[[.907,.745,-1.643,1.073,.735,1.015],[1.465,.61,-.824,.066,.615,1.458]],
-    roofline:[[1.073,.907],[.296,1.397],[.066,1.465],[-.824,1.458],[-1.07,1.371],[-1.643,1.015]],glassRoof:[0,4],rearPillar:-1.306
+    rimColor:0xb9bfc3,sill:.181,frontSill:.197,sideTaper:.061,archLiners:true,paintRoughness:.41,
+    fenderLine:.965,headIntensity:.54,
+    body:[[-2.32,.654,1.079],[-1.79,.88,1.079,.049,.114],
+      [-1.493,.87933,1.068,.049,.114],[1.147,.8736,.974,.049,.114],
+      [1.414,.8728,.951,.0447,.104],[1.725,.86878,.888,.046,.107],[2.22,.76,.736]],
+    rearProfile:{corner:.346,
+      rows:[[1.079,.127],[.965,.091],[.717,.105],[.624,0],[.333,.014],[.268,.117]]},
+    noseSlope:[.221,.135],valanceInset:.057,
+    noseEdge:[[0,2.22],[.385,2.22],[.52,2.19],[.732,2.079],[.812,1.966],[.844,1.837]],
+    cabin:[[.974,.788,-1.79,1.147,.75,1.079],[1.475,.584,-1.119,.088,.599,1.393]],
+    roofline:[[1.147,.974],[.357,1.391],[.16,1.447],[-.29,1.475],
+      [-.817,1.457],[-1.119,1.393],[-1.79,1.079]],
+    glassRoof:[0,5],roofBevel:[.057,.026],
+    sideGlass:[[.948,.993],[.329,1.319],[.149,1.366],[-.269,1.388],[-.819,1.367],
+      [-.986,1.323],[-1.087,1.242],[-1.164,1.121],[-1.154,1.078],[-.112,1.037]]
   },
   // 侧面由轮心和接地线定标，前后轮廓和玻璃取自车辆设计规范中的三视图。
   // nose、tailgate 按 [高度, 纵向位置] 自上而下排列。corner 为平面半宽、转角半宽及两级退距。

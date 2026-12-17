@@ -597,7 +597,8 @@ function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
   const flank=rings.map(r=>r.at(-1)).filter((p,i,all)=>p!==all[i-1]);
   // 分开封住折肩上下两面，防止跨过腰线的长三角形把翼子板折进去。
   const split=flankEdge===shoulder?-1:flank.findIndex(p=>p[1]<=flankEdge[1]+1e-6);
-  if(split>0&&rearBelt){
+  // 只有腰线落到第四折时才需要把它接到独立的侧面折点。齐平的灯眉与后杠分别封面。
+  if(split===3&&rearBelt){
     const [wing,upper,lowerEdge,bumper]=flank;
     pair(shoulder,rearBelt,wing);
     pair(wing,rearBelt,upper);
@@ -1608,6 +1609,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carBox(parent,material,.155,.081,.112,side*x,y,z).rotation.y=-side*.17;
     }
   }
+  // 镜壳随外缘向后收，镜托从侧窗根部伸入壳内，两侧共用一组截面。
   function doorMirrors(x,y,z,material=paint,height=1){
     const housing=[];
     for(const side of [-1,1]){
@@ -2325,11 +2327,17 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       doorMirrors(.919,1.006,.376);
       break;
     case 'sedan05':
-      lightPair([[.31,.54],[.69,.56],[.72,.69],[.35,.64]],true);
-      endPanel(grille,rect(0,.59,.55,.105),true);
-      endPanel(grille,rect(0,.32,.88,.095),true);
-      lightPair([[.43,.69],[.72,.63],[.735,.895],[.47,.86]],false);
-      endPanel(grille,rect(0,.67,.36,.12),false);
+      // 前期 Corolla 的灯内角低，外端沿翼子板向后收尖。前杠下沿留两个独立的侧进气口。
+      bumperStrip(headlights,[[.465,.59,.606],[.52,.6,.716],[.59,.611,.763],
+        [.732,.648,.795],[.812,.682,.807],[.844,.729,.809]],true,.008,
+        [[1.73,.761,.81],[1.6,.797,.806]]);
+      bumperStrip(grille,[[0,.572,.734],[.301,.587,.734],[.345,.618,.734],[.411,.721,.735]]);
+      bumperStrip(grille,[[0,.282,.415],[.337,.282,.415],[.385,.299,.415],[.446,.399,.415]]);
+      bumperStrip(grille,[[.514,.301,.313],[.622,.304,.428],[.732,.313,.466],[.772,.329,.473]]);
+      bumperStrip(taillights,[[.384,.752,.776],[.464,.748,.904],[.506,.753,.947],
+        [.654,.785,.947],[.788,.829,.943],[.829,.891,.923]],false);
+      endPanel(grille,rect(0,.829,.42,.135),false);
+      mirrors(.906,1.043,.83);
       break;
     case 'pickup15':{
       // 2015 GUN126R SR5。灯底在前围上近乎水平，绕过翼子板后斜向收尾。
