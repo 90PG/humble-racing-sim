@@ -19,7 +19,7 @@
 blender --background --python-exit-code 1 --python reference/makara-peak/bike/frame.py
 ```
 
-车轮、避震机构、变速器和曲柄在 [311-mountain-bike.js](../../../src/js/presentation/three-renderer/311-mountain-bike.js) 装配。自行车、摩托和敞篷汽车都调用 [buildDriver](../../../src/js/presentation/three-renderer/300-car-body.js)，使用同一组关节、服装截面和头盔。自行车将把套和脚踏的实时位置交给共用人物，按肘、膝弯曲方向解算手脚位置。颜色和骑手显隐沿用现有按车型存档。
+车轮、避震机构、变速器和曲柄在 [311-mountain-bike.js](../../../src/js/presentation/three-renderer/311-mountain-bike.js) 装配。自行车、摩托和敞篷汽车都调用 [buildDriver](../../../src/js/presentation/three-renderer/300-car-body.js)，共用关节和服装截面，山地车使用独立的全盔和护目镜。自行车将把套和脚踏的实时位置交给共用人物，按肘、膝弯曲方向解算手脚位置。颜色和骑手显隐沿用现有按车型存档。
 
 [骑行物理](../../../src/js/simulation/vehicle-dynamics/mountain-bike-motion.mjs) 采用 240 Hz 步进。两轮独立采样路面，弹簧阻尼器仅在接触时受力，刹车向前叉转移载荷。车辆在低速自动保持平衡，停车不倒溜。手动骑行时车把只接收玩家的转向输入。建议在急弯前减速。未模拟摔车、骑手疲劳及完整的多连杆受力。
 
