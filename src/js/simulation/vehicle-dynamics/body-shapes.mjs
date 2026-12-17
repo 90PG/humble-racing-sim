@@ -2,6 +2,7 @@
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
+import {dc5Mesh,dc5Roofline,dc5SideGlass} from './dc5-mesh.mjs';
 import {e90Mesh} from './e90-mesh.mjs';
 import {e90323Mesh} from './e90-323i-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from './eg6-mesh.mjs';
@@ -370,19 +371,13 @@ const CAR_SHAPES={
     sideGlass:[[.798,.995],[.281,1.276],[.075,1.345],[-.215,1.377],
       [-.527,1.378],[-.821,1.357],[-1.043,1.303],[-1.332,1.125],[-1.305,1.06]]
   },
+  // 前期日规 Type R。灯座、轮拱和尾翼与车壳共边，见 reference/blueprints/Honda-Integra-DC5。
   dc5:{
-    rimColor:0xe8e5d8,sill:.128,frontSill:.128,frontInset:0,sideTaper:.048,archLiners:true,
-    body:[[-2.17,.748,.958],[-1.756,.865,.981],[1.758,.865,.767],[2.22,.72,.637]],
-    rearProfile:{curve:[.601,.039],corner:.205,
-      rows:[[.958,.068],[.872,.046],[.674,.036],[.598,0],[.321,.019],[.217,.112]]},
-    noseSlope:[.205,.133],noseEdge:[[0,2.22],[.291,2.22],[.59,2.158],[.758,2.061],[.85,1.921]],
-    cabin:[[.807,.759,-1.822,1.07,.725,.968],[1.39,.619,-.733,.044,.62,1.352]],
-    roofline:[[1.07,.807],[.267,1.259],[.027,1.348],[-.333,1.39],[-.708,1.352],
-      [-1.013,1.259],[-1.822,.968]],
-    glassRoof:[0,5],
-    sideGlass:[[.918,.85],[.212,1.226],[-.023,1.305],[-.36,1.335],[-.686,1.294],
-      [-.963,1.19],[-1.167,1.109],[-1.096,1.031],[-1.033,.993]],
-    spoiler:{z:-1.995,y:1.176,base:.941,span:.74,rise:.008,chord:.093,sweep:.225}
+    mesh:dc5Mesh,rimColor:0xe8e5d8,sill:.147,archLiners:true,paintRoughness:.48,
+    body:[[-2.18,0,.633],[-1.52,.865,.82668],[1.516431,.865,.723441],[2.21,0,.489]],
+    cabin:[[.88905,.773316,-1.54,.859,.74875,1.009],[1.39,.567348,-.492,-.159,.57431,1.385]],
+    windscreen:[.952,.706,1.158,1.39,.546,.27],
+    roofline:dc5Roofline,sideGlass:dc5SideGlass
   },
   // 日规三门 SiR。四视图和取点见 reference/blueprints/Honda-Civic-EG6。
   eg6:{
