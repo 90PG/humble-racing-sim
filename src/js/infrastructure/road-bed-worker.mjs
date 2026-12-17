@@ -31,7 +31,7 @@ self.onmessage=({data:{tile,edges,faces,buildings,sampled,water}})=>{
     const bed=nzRoadBed(tile);
     for(let i=0;i<edges.length;i+=6)bed.edge(...edges.subarray(i,i+6));
     for(let i=0;i<faces.length;i+=9)bed.face(...faces.subarray(i,i+9));
-    const result=bed.finish();
+    const result=bed.finish(()=>missing.size>0);
     if(missing.size)self.postMessage({missing});
     else self.postMessage({bed:result,h:tile.h},[tile.h.buffer]);
   }catch(e){self.postMessage({error:e.message})}

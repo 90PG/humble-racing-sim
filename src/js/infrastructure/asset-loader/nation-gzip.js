@@ -16,6 +16,37 @@ async function decodeNationData(bytes,binary){
   const response=new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')));
   return binary?response.arrayBuffer():response.json();
 }
+const reloadNationMaps=params.has('mapRetry');
+let nationCacheStalled=false;
+async function cachedNationPack(key){
+  // Stop waiting on a blocked database once per page, not once per pack.
+  if(reloadNationMaps||nationCacheStalled)return;
+  let timer;
+  try{
+    const timeout=new Promise(resolve=>{
+      timer=setTimeout(()=>{nationCacheStalled=true;resolve()},1800);
+    });
+    return await Promise.race([jidb.get(key),timeout]);
+  }catch(error){console.warn('Map cache unavailable',error)}
+  finally{clearTimeout(timer)}
+}
+
+async function downloadNationPart(path){
+  for(let attempt=0;attempt<2;attempt++){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),25000);
+    let res;
+    try{
+      res=await fetch(path,{cache:reloadNationMaps||attempt?'reload':'no-cache',signal:controller.signal});
+      if(res.ok)return await res.blob();
+    }catch(error){
+      if(attempt)throw error;
+      continue;
+    }finally{clearTimeout(timer)}
+    if(attempt||res.status<500&&res.status!==408)throw new Error('Map HTTP '+res.status+' '+path);
+  }
+}
+
 async function readNationGzip(url,format){
   const key=Array.isArray(url)?JSON.stringify(url):url;
   const decompress=bytes=>{
@@ -23,17 +54,11 @@ async function readNationGzip(url,format){
     const stream=new Blob(Array.isArray(bytes)?bytes:[bytes]).stream();
     return new Response(stream.pipeThrough(new DecompressionStream('gzip')))[format]();
   };
-  const cached=await jidb.get(key);
+  const cached=await cachedNationPack(key);
   if(cached)try{return await decompress(cached)}catch(e){console.warn('地图缓存解压失败，重新下载',url,e)}
-  const download=async path=>{
-    const res=await fetch(path,{cache:'no-cache'});
-    if(!res.ok)throw new Error('地图包拉取失败 '+res.status+' '+path);
-    // Blobs can be shared with both IndexedDB and a decoder worker.
-    return res.blob();
-  };
-  const bytes=Array.isArray(url)?await Promise.all(url.map(download)):await download(url);
+  const bytes=Array.isArray(url)?await Promise.all(url.map(downloadNationPart)):await downloadNationPart(url);
   const decoded=await decompress(bytes);
-  jidb.put(key,bytes);
+  if(!nationCacheStalled)jidb.put(key,bytes);
   return decoded;
 }
 window.gzCachedText=url=>readNationGzip(url,'text');
