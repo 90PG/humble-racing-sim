@@ -100,13 +100,8 @@ async function prepareStreamWindow(track,api,current,prepareRoute){
             const dx=Math.max(ix*TILE-x,0,x-(ix+1)*TILE),dz=Math.max(iz*TILE-z,0,z-(iz+1)*TILE);
             if(dx*dx+dz*dz>radius*radius)continue;
             const key=tileKey(ix,iz);
-            let t=next.tiles.get(key);
-            if(t?.h)continue;
-            if(!t){
-              t={ix,iz,queued:true};
-              t.job={tile:t,it:buildTile(ix,iz)};
-              next.tiles.set(key,t);
-            }
+            const t=queueStreamTile(next,ix,iz);
+            if(t.h)continue;
             const step=t.job.it.next();
             if(!step.done)return false;
             next.tiles.set(key,step.value);
@@ -195,6 +190,16 @@ function streamWants(S,cx,cz,ci){
     if(dx*dx+dz*dz<=R*R)S.wantTiles.add(tileKey(ix,iz));
   }
 }
+function queueStreamTile(S,ix,iz){
+  const key=tileKey(ix,iz);
+  let t=S.tiles.get(key);
+  if(!t){
+    t={queued:true,ix,iz};
+    t.job={tile:t,it:buildTile(ix,iz)};
+    S.tiles.set(key,t);
+  }
+  return t;
+}
 function streamQueue(S,cx,cz){
   const jobs=S.jobs;
   const priority=(dx,dz)=>{
@@ -211,9 +216,7 @@ function streamQueue(S,cx,cz){
   for(const key of S.wantTiles){
     if(S.tiles.has(key))continue;
     const hi=Math.floor(key/16384),ix=hi-8192,iz=key-hi*16384-8192;
-    const t={queued:true,ix,iz};
-    t.job={tile:t,it:buildTile(ix,iz)};
-    S.tiles.set(key,t);
+    queueStreamTile(S,ix,iz);
   }
   // 只在窗口改变时按当前距离排队。先建最近的路，已出窗的生成器不再调度。
   for(const [key,c] of S.chunks){
@@ -263,6 +266,35 @@ function streamSweep(S,cx,cz){
   }
   S.sweeping=unloaded>=2;
 }
+function streamRunJobs(S,cruising){
+  const jobs=S.jobs;
+  let waiting=0;
+  while(jobs.length>waiting&&performance.now()<=S.deadline){
+    const index=jobs.length-1-waiting,job=jobs[index],result=job.it.next();
+    if(!result.done){
+      // Use the second worker while the closest park tile is waiting.
+      // A normal yield means this frame's CPU budget is exhausted.
+      if(!waiting&&result.value==='worker'&&game.track.park?.contains(S.pcx,S.pcz)){
+        waiting++;
+        continue;
+      }
+      break;
+    }
+    jobs.splice(index,1);
+    job.it=null;
+    if(job.tile){
+      const t=result.value;
+      S.tiles.set(tileKey(t.ix,t.iz),t);
+      if(game.track.nation==='nz')game.post?.prepare?.(t.meshes);
+      S.farCoverageDirty=true;
+    }else{
+      job.done=job.ctx.done=true;
+      if(game.track.nation==='nz')game.post?.prepare?.(job.ctx.group.children);
+    }
+    // Limit new mesh batches submitted to the renderer per driving frame.
+    if(cruising)break;
+  }
+}
 function streamTick(focus=game.car){
   const S=stream;if(!S)return;
   if(S.retired?.length)releaseRetired(S,performance.now()+.6);
@@ -295,24 +327,7 @@ function streamTick(focus=game.car){
   }
   if(moved||S.sweeping)streamSweep(S,cx,cz);
   if(moved)streamQueue(S,cx,cz);
-  const jobs=S.jobs;
-  while(jobs.length&&performance.now()<=S.deadline){
-    const job=jobs[jobs.length-1],result=job.it.next();
-    if(!result.done)break;
-    jobs.pop();
-    job.it=null;
-    if(job.tile){
-      const t=result.value;
-      S.tiles.set(tileKey(t.ix,t.iz),t);
-      if(game.track.nation==='nz')game.post?.prepare?.(t.meshes);
-      S.farCoverageDirty=true;
-    }else{
-      job.done=job.ctx.done=true;
-      if(game.track.nation==='nz')game.post?.prepare?.(job.ctx.group.children);
-    }
-    // Limit new mesh batches submitted to the renderer per driving frame.
-    if(cruising)break;
-  }
+  streamRunJobs(S,cruising);
   let builtGuides=0;
   syncCityBackdropCoverage(S);
   if(demo.line)for(const c of S.chunks.values()){
@@ -348,8 +363,53 @@ function streamInit(){
   const S=stream,p=game.track.samples[game.track.startIndex??9].p;
   if(game.track.nation==='japan')streamTsukuba(S,p.x,p.z);
   if(game.track.nation==='nz')nzRefreshHarbourBridge(S);
-  if(game.track.cityMap){streamBuildNow(S,p.x,p.z,160,cityLocalChunks(p.x,p.z,155));return}
+  if(game.track.cityMap){
+    if(!game.car&&game.track.park&&game.track.startPose?.trail!=null){
+      // On first entry the nearest road sample can be several tiles away
+      // from the trail. Wait for reset() to position the rider instead.
+      S.parkStartPending=true;
+      return;
+    }
+    streamBuildNow(S,p.x,p.z,160,cityLocalChunks(p.x,p.z,155));return
+  }
   streamBuildNow(S,p.x,p.z,200,game.track.loop?[0,1,game.track.chunks-1]:[0,1]);
+}
+async function streamPrepareParkStart(){
+  const S=stream;
+  if(!S?.parkStartPending||!game.car)return;
+  const {x,z}=game.car.position,ix=Math.floor(x/TILE),iz=Math.floor(z/TILE),key=tileKey(ix,iz);
+  const previous=S.deadline;
+  S.pcx=x;S.pcz=z;
+  // Warm the nearest adjoining slope at the same time if the rider is
+  // close to a seam. The normal queue resumes it as soon as play begins.
+  const dx=x-(ix+.5)*TILE,dz=z-(iz+.5)*TILE;
+  const start=queueStreamTile(S,ix,iz);
+  try{
+    if(start.h)return;
+    if(Math.max(Math.abs(dx),Math.abs(dz))>TILE/2-24){
+      const side=Math.abs(dx)>Math.abs(dz);
+      const near=queueStreamTile(S,ix+(side?Math.sign(dx):0),iz+(side?0:Math.sign(dz)));
+      if(near.job)S.jobs.push(near.job);
+    }
+    S.jobs.push(start.job);
+    while(stream===S&&S.tiles.get(key)===start){
+      S.deadline=performance.now()+4;
+      streamRunJobs(S,true);
+      if(S.tiles.get(key)===start)await new Promise(done=>RallyRuntime.scheduleFrame(done,45));
+    }
+  }catch(error){
+    console.warn('Mākara 初始瓦片稍后重试',error);
+    if(stream===S)for(const {tile} of S.jobs){
+      if(!tile)continue;
+      tileUnload(tile,true);
+      S.tiles.delete(tileKey(tile.ix,tile.iz));
+    }
+  }finally{
+    S.jobs.length=0;
+    S.parkStartPending=false;
+    S.deadline=previous;
+    S.wx=S.wz=1e9;S.lastWant=-1e9;
+  }
 }
 function cityLocalChunks(x,z,radius){
   const chunks=new Set(),limit=radius*radius;

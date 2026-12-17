@@ -319,10 +319,13 @@ export function nzRoadBed({x0,z0,div,cell,h,portals,terrain}){
     const touched=new Map();
     for(const p of support.values())share(p,touched);
   }
-  function finish(){
+  function finish(needsTerrain){
     if(!lines.length&&!ceilings.size)return null;
     if(lines.length)support();
     for(const line of lines)trace(line);
+    // All DEM requests happen in support and trace. The worker discards
+    // this pass when heights are missing, so skip triangulating it.
+    if(needsTerrain?.())return null;
     for(const {faces,pins,links} of refined.values()){
       for(const p of pins)if(p.id>=grid)split(faces,p);
       if(pins.size>2)for(const [a,b] of links)constrain(faces,a,b,point);
