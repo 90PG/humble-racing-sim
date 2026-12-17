@@ -20,8 +20,9 @@ function bakeModel(T,model,shape){
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         m.roughness<.25?'glass':'trim';
       const name=batchKey??(trailer?'semi-'+key:key);
-      // 车漆含独立设置的机盖法线，按三角面重算会让横向折痕重新出现。
-      if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:key==='paint'?[]:null});
+      // 保留原厂车漆和弧面玻璃的法线，避免车流模型反光沿三角面分裂。
+      const keepNormals=key==='paint'||(key==='glass'&&(shape.glassCurve||shape.mesh));
+      if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:keepNormals?[]:null});
       const part=parts.get(name),start=part.positions.length/3;
       const color=m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
         m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?

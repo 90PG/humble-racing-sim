@@ -437,14 +437,15 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
   }
 });
 
-test('HiAce, Hilux and X6 panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['pickup15','hiace200','van20','x6mf96']){
+test('HiAce, Hilux, G80 and X6 panels close at every glass, lamp and wheel well seam',()=>{
+  for(const id of ['pickup15','hiace200','van20','x6mf96','m3g80']){
     const edges=new Map();
-    // Ignore independent lamps, grille inserts and mirrors. A shared edge
+    // Ignore independent lamps and trim. Include the G80 mirror faces to close their housings. A shared edge
     // must occur twice with opposite winding, including at glass cutouts.
     const {shell}=models[id];
     const panels=shell.children.slice(0,4);
-    if(id==='x6mf96'){
+    if(id==='m3g80')panels.push(shell.children.find(m=>m.name==='Mirror glass'));
+    if(id==='x6mf96'||id==='m3g80'){
       panels.push(...shell.children.filter(m=>m.material===shell.userData.headlamps.head||m.material===player.tail));
     }
     for(const mesh of panels){
@@ -459,6 +460,51 @@ test('HiAce, Hilux and X6 panels close at every glass, lamp and wheel well seam'
     }
     for(const [edge,uses] of edges){
       assert.ok(uses.length===2&&uses[0]===-uses[1],id+' unpaired edge '+edge);
+    }
+  }
+});
+
+test('G80 and F96 traffic preserve the player model’s window positions and normals',()=>{
+  const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
+  try{
+    for(const id of ['m3g80','x6mf96']){
+      const {shell}=models[id];
+      const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
+      fleet.render([car],car,0,0);
+      const source=shell.children.find(m=>m.material.roughness===.19).geometry.attributes;
+      const baked=fleet.meshes.find(m=>m.name==='Traffic '+id+' glass').geometry.attributes;
+      for(const field of ['position','normal']){
+        const a=source[field].array,b=baked[field].array;
+        assert.equal(a.length,b.length);
+        for(let i=0;i<a.length;i++){
+          const offset=field==='position'&&i%3===1?shell.position.y:0;
+          assert.ok(Math.abs(a[i]+offset-b[i])<1e-6,id+' glass '+field+' at '+i);
+        }
+      }
+    }
+  }finally{fleet.dispose()}
+});
+
+test('G80 roof faces upwards and its door and shoulder highlights run continuously',()=>{
+  const {shell,roof}=models.m3g80;
+  const {normal}=shell.children.find(m=>m.material===roof).geometry.attributes;
+  // Include the pillars. A folded corner at the top of the rear glass used to face down.
+  for(let i=0;i<normal.count;i++)assert.ok(normal.getY(i)>0,'inverted roof or frame');
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    for(const samples of [
+      [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
+      [[.856,1.45],[.918,.74],[.954,0],[.969,-.8],[.98,-1.47]]
+    ]){
+      let first;
+      for(const [height,z] of samples){
+        ray.set(new T.Vector3(2*side,height,z),new T.Vector3(-side,0,0));
+        const [hit]=ray.intersectObject(shell.children[0]);
+        assert.ok(hit,'missing paint at '+[side,height,z]);
+        first??=hit.face.normal;
+        assert.ok(hit.face.normal.angleTo(first)<.001,'creased panel at '+[side,height,z]);
+      }
     }
   }
 });
@@ -523,7 +569,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
+  for(const id of ['m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -577,7 +623,7 @@ test('coupe and Accord shoulders continue over the lamps without a hollow at the
   }
 });
 
-const planCars=['e46330ci','e46330cd','e82135i','cl7','r53','city13','zc31s'];
+const planCars=['m3g80','e46330ci','e46330cd','e82135i','cl7','r53','city13','zc31s'];
 
 test('both sides of each shell follow the full plan from front bumper to rear bumper',()=>{
   // Body half-widths from plan drawings, in mm. Measure the paint mesh without mirrors
@@ -588,6 +634,8 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
   const swift=[[490,630,716,774,809,829,841,845,848,848],[848,848,848,848,848],
     [754,825,848,848,848,848,848,848]];
   const samples={
+    m3g80:[[430,576,673,728,808,861,905,933,938,942],[935,909,914,916,914],
+      [649,756,824,844,872,883,912,936]],
     e46330ci:[[418,560,672,742,780,808,842,860,868,872],[875,877,878,878,878],
       [714,771,790,802,820,835,856,870]],
     e46330cd:[[410,545,645,708,760,798,835,848,852,858],[862,872,878,875,870],
@@ -655,6 +703,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   const e46=[[925,895],[175,130],[-1200,-1150],[-1835,-1790]];
   const swift=[[1095,1060],[480,425],[-1300,-1250],[-1630,-1595]];
   const stations={
+    m3g80:[[930,885],[220,165],[-1310,-1260],[-1950,-1880]],
     e46330ci:e46,e46330cd:e46,city13:swift,zc31s:swift,
     cl7:[[1090,1055],[305,255],[-1200,-1150],[-1875,-1810]],
     e82135i:[[910,870],[220,165],[-1200,-1140],[-1795,-1730]],
@@ -732,6 +781,9 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     [830,550,770,1520,1705]];
   const nbLamps=[[610,410,750,1560,1810],[710,375,735,1725,1935]];
   const sections={
+    // G80 灯角按四门尺寸图，轮廓在折面处用直线近似。
+    m3g80: [[[640,435,850,1955,2190],[660,405,865,1915,2190],[720,560,905,1800,2110]],
+             [[835,335,765,2205,2375],[880,310,790,2190,2385],[930,625,780,2205,2320]]],
     // LCI 灯罩分三档高度检查内角、最宽处与外侧上挑，参见 BMW-F96-X6-M。
     x6mf96: [[[854,525,825,2165,2310],[882,505,905,2075,2315],[930,605,963,2000,2265]],
               [[1053,270,820,2340,2500],[1105,225,954,2070,2505],[1144,705,905,2170,2405]]],
@@ -780,7 +832,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear] of [
-    ['x6mf96',890,1086],
+    ['m3g80',860,1077],['x6mf96',890,1086],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],
@@ -936,7 +988,7 @@ test('Swift side profiles show the swept headlight and the hooked tail lamp on b
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...roadsters,'x6mf96','e46330ci','e46330cd','e82135i','cl7','r53']){
+  for(const id of [...roadsters,'x6mf96','m3g80','e46330ci','e46330cd','e82135i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
@@ -960,7 +1012,7 @@ test('inset lamp edges meet the painted facets and remain clear near every corne
         assert.ok(paint.has(reverse)||head.has(reverse),id+' open nose at '+a.toArray());
       }
     }
-    for(const sign of (roadsters.includes(id)||id==='x6mf96')?[1,-1]:[1]){
+    for(const sign of (roadsters.includes(id)||id==='x6mf96'||id==='m3g80')?[1,-1]:[1]){
       // The NA headlight stands on a separate pop-up housing.
       if(sign===1&&id==='na8')continue;
       const material=sign===1?shell.userData.headlamps.head:player.tail;
