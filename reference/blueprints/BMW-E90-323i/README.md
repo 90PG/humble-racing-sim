@@ -51,15 +51,17 @@
 
 [可编辑 Blender 场景](docs/E90.blend) · [两车共用的建模脚本](docs/model.py) · [按材质导出的毫米坐标](docs/e90-mesh.json) · [游戏网格差异](../../../src/js/simulation/vehicle-dynamics/e90-323i-mesh.mjs)
 
-车壳、车顶、窗框、四块玻璃、前后灯罩、镜壳、侧裙、三段前进气和后包围采用前期 335i M Sport 的同一套建模截面。日规车按目录宽度、车长和车高调整取点，保留窄后牌照座。左侧两个排气口中心分别在局部 X=502、592 mm，离地 279 mm。尾口外径 82 mm 按照片比例估读，金属圈和内孔用八边形简化。两车共用 12 组材质中 10 组的全部三角面索引。323i 从 335i 的 362 个顶点中调整 108 个，并更新涉及排气的两组索引。
+车壳、车顶、窗框、四块玻璃、前后灯罩、镜壳、侧裙、三段前进气和后包围采用前期 335i M Sport 的同一套建模截面。日规车按目录宽度、车长和车高调整取点，保留窄后牌照座。左侧两个排气口中心分别在局部 X=502、592 mm，离地 279 mm。尾口外径 82 mm 按照片比例估读，金属圈和内孔用八边形简化。两车共用 12 组材质中 10 组的全部三角面索引。323i 从 335i 的 359 个顶点中调整 114 个，并更新涉及排气的两组索引。
 
 [前杠上缘同角度对比](checks/ledge-comparison.png) · 调整前叠图 [正视](checks/ledge-before-front.png) / [侧视](checks/ledge-before-side.png) / [俯视](checks/ledge-before-top.png)
 
-按[前斜照](photos/front-quarter-2007-jp.jpg)与[侧照](photos/side-2007-jp.jpg)核对。与 335i 共用双肾下方和大灯下方的短折面。按日规车高装配时，中线处的折面从离地 523 mm 延伸到 491 mm。前缘在离地 491 mm 处比调整前向前约 26 mm，前悬仍为 755 mm。折面深度按照片比例估算。
+[实车与灯下折面对比](checks/lamp-bevel-comparison.png) · [修前修后局部对照](checks/lamp-bevel-views.png) · [灯下前角俯视叠图](checks/lamp-bevel-top.png)
+
+按大阪车的[正面](photos/front-2007-jp.jpg)、[前斜](photos/front-quarter-2007-jp.jpg)与[侧面](photos/side-2007-jp.jpg)核对灯下漆面。近照对照图借用同代四门 335i M Sport 的正面和侧前方照片，保留原透视。俯视叠图检查前角外沿从车头向雾灯和轮拱方向的走向。日规 323i 的灯下前缘在距中线约 403、695、772、864 mm 处依次离地 495、521、530、538 mm，灯底取点依次离地 551、571、595 mm。折面由内向外缓升，在雾灯座上方接入侧面。双肾正下方保持竖直，过渡到主进气口。高度依据实车照片估读，不是原厂测量值。前悬为 755 mm。
 
 [雾灯至前轮拱同角度对比](checks/fog-comparison.png) · 调整前叠图 [正视](checks/fog-before-front.png) / [侧视](checks/fog-before-side.png) / [俯视](checks/fog-before-top.png)
 
-雾灯座、前杠转角和轮拱前的侧板依次向外转，法线在俯视图中与车头方向的夹角约为 37°、54°、86°。前两块平面从灯下延续至前杠下缘，轮拱前留出约 52 mm 纵向长度。雾灯按照片估为直径 78 mm，在灯座平面内用正八边形近似。
+雾灯座、前杠转角和轮拱前的侧板依次向外转，法线在俯视图中与车头方向的夹角约为 34°、57°、86°。侧进气口与相邻漆面共用折线。雾灯按照片估为直径 78 mm，在灯座平面内用正八边形近似。
 
 [前杠同机位对比](checks/bumper-comparison.png) · [改前正视叠图](checks/bumper-before-front.png) · [改后正视叠图](checks/overlay-after-front.png)
 
@@ -67,7 +69,7 @@
 
 [双肾格栅下沿对比](checks/kidney-comparison.png) · [修正前正视图](checks/kidney-before-front.png) · [修正后正视图](checks/overlay-after-front.png)
 
-双肾开口与外框沿用 335i 的两条轮廓。按 323i 装配高度，开口与外框最低点分别离地 563 和 534 mm。
+双肾开口与外框沿用 335i 的两条轮廓。按 323i 装配高度，开口与外框最低点分别离地 566 和 534 mm。
 
 [后翼子板腰线对比](checks/waist-comparison.png) · [修正前全图](checks/waist-before-side.png) · [修正后全图](checks/overlay-after-side.png)
 
@@ -97,7 +99,7 @@
 后面 | [335i](checks/overlay-before-rear.png) | [叠图](checks/overlay-after-rear.png) | [模型](checks/model-rear.png)
 俯视 | [335i](checks/overlay-before-top.png) | [叠图](checks/overlay-after-top.png) | [模型](checks/model-top.png)
 
-游戏车身共 **550 个三角面**。车漆与包围 222、窗框与车柱 42、车顶 16、玻璃 38、灯罩 30、后视镜壳与镜面 12、内衬与底板等 88、格栅及装饰 58、金属件 44。车轮和驾驶员另计。正俯视每侧 23 个车漆截面的半宽与图纸差异均小于 20 mm。
+游戏车身共 **550 个三角面**。车漆与包围 230、窗框与车柱 42、车顶 16、玻璃 38、灯罩 28、后视镜壳与镜面 12、内衬与底板等 88、格栅及装饰 56、金属件 40。车轮和驾驶员另计。正俯视每侧 23 个车漆截面的半宽与图纸差异均小于 20 mm。
 
 已检查前后灯面在正对和左右 35° 方向的可见性、玻璃连续性、车壳闭合、镜脚接合、旋转光源、车库及昼夜跟车制动。按可选轮胎的最大半径和最大半宽组合计算，前轮扫过两侧满舵时的最小间隙如下。
 
