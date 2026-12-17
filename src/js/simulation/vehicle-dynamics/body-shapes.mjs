@@ -2,6 +2,8 @@
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
+import {e90Mesh} from './e90-mesh.mjs';
+import {e90323Mesh} from './e90-323i-mesh.mjs';
 import {mtbShape} from './mountain-bike.mjs';
 import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
@@ -236,6 +238,24 @@ function ncRoadster(facelift){
   });
 }
 
+// 前期 E90 M Sport 四门。共用玻璃和车顶，日规车宽、后悬和车肩取点见两车 docs/model.py。
+// 局部车顶均为 1.406 m，装配时 335i 抬升 15 mm，323i 抬升 4 mm。
+function e90Sport(mesh){
+  const jp=mesh===e90323Mesh;
+  const belt=jp?[.866728,.799774,-1.58,.705,.797655,.95601]:[.869167,.79853,-1.58,.705,.796411,.958449];
+  return {
+    mesh,rimColor:0xc2c4c6,sill:.154,archLiners:true,
+    body:[[jp?-2.39:-2.385,0,.56],[-1.38,jp?.9075:.9085,.829],
+      jp?[1.475261,.888941,.740487]:[1.473462,.889952,.740543],[2.135,0,.377]],
+    cabin:[belt,[1.406,.564655,-.842,-.295,.576578,1.403]],
+    windscreen:[.953,.713,.925,1.406],
+    roofline:[[.705,belt[0]],[.702,.936],[.118,1.307],[.066,1.299],[-.295,1.365],
+      [-.842,1.362],[-1.172,1.297],[-1.205,1.299],[-1.768,1.037065],[-1.58,belt[5]]],
+    sideGlass:[[.602,.893],[.455,1.003],[.08,1.23],[-.245,1.315],[-.83,1.325],
+      [-1.135,1.256],[-1.357,1.119],[-1.36,1.073],[-1.302,.967]]
+  };
+}
+
 const CAR_SHAPES={
   // 原型参考：Chevrolet Corvette C6
   c6z06:{
@@ -440,15 +460,8 @@ const CAR_SHAPES={
       rows:[[.661,.156],[.49,0],[.166,.04]]},
     opening:.612,windscreenTop:[1.23,.566,-.223],windscreenFrame:.049,seat:-.605,hoop:1.114
   }),
-  // 原型参考：BMW E90 335i M-sport
-  e90:{
-    rimColor:0xc2c4c6,
-    sill:.196,sideTaper:0,archLiners:true,
-    body:[[-2.365,.815,.948],[-1.85,.9085,1.00],[1.85,.9085,.84],[2.155,.762,.695]],
-    cabin:[[.945,.741,-1.75,.768,.719,1.006],[1.406,.615,-.99,.067,.603,1.388]],
-    roofline:[[.768,.88],[.02,1.392],[-.93,1.406],[-1.75,.984]],
-    glassRoof:[0,2]
-  },
+  e90:e90Sport(e90Mesh),
+  e90323:e90Sport(e90323Mesh),
   // 原型参考：BMW M3 Competition（G80）
   m3g80:{
     // G80 四门，2020 年尺寸图及 Blender 源文件见 reference/blueprints/BMW-G80-M3。

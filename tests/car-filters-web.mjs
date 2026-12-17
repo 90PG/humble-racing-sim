@@ -102,11 +102,14 @@ async function run(width, height, lang) {
     await input(home).fill('E90');
     const other = lang === 'en' ? 'zh' : 'en';
     await click(page.locator('.home-lang [data-lang="' + other + '"]'));
-    await result(home,['e90']);
+    await result(home,['e90','e90323']);
     await click(page.locator('.home-lang [data-lang="' + lang + '"]'));
     await click(page.locator('#home-garage'));
-    await result(garage,['e90']);
+    await result(garage,['e90','e90323']);
     assert.equal(await input(garage).inputValue(), 'E90');
+    await input(garage).fill('323i M Sport');
+    await result(garage,['e90323']);
+    assert.match(await garage.locator('.car-card[data-car="e90323"]').innerText(), /177 PS · 1510 kg/);
     await input(garage).fill('supra');
     await input(garage).press('Enter');
     await click(toggle(garage));

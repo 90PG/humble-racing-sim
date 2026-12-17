@@ -35,6 +35,7 @@ export const CAR_CATALOG = {
   f458italia:  model('race',    'ferrari',   'coupe',    'na'),
   f458speciale:model('race',    'ferrari',   'coupe',    'na'),
   a3rally:     model('rally',   'audi',      'hatch',    'turbo'),
+  e90323:      model('street',  'bmw',       'sedan',    'na'),
   e90:         model('race',    'bmw',       'sedan',    'turbo'),
   m3g80:       model('race',    'bmw',       'sedan',    'turbo'),
   x6mf96:      model('race',    'bmw',       'suv',      'turbo'),
