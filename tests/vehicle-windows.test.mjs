@@ -48,8 +48,11 @@ test('each closed cabin has a single glass panel covering each full side window'
       let covered=0,frame=0;
       for(const mesh of cabin.children){
         if(mesh.material!==glass&&mesh.material!==roof&&mesh.material!==paint)continue;
+        // On imported shells the frame is painted separately. Off-centre
+        // roof triangles can project across the side without being a pillar.
+        if(shape.mesh&&mesh.material===roof)continue;
         const p=mesh.geometry.attributes.position;
-        const screen=shape.glassCurve&&mesh.material===glass?windscreenVertices(p):null;
+        const screen=(shape.glassCurve||shape.mesh)&&mesh.material===glass?windscreenVertices(p):null;
         for(let i=0;i<p.count;i+=3){
           if(screen?.(i))continue;
           if(![i,i+1,i+2].every(j=>side*p.getX(j)>0))continue;
@@ -78,7 +81,7 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
-for(const id of ['x6mf96','m3g80'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['x6mf96','m3g80','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const normals=new Map();
   for(let i=0;i<p.count;i++){
