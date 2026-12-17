@@ -145,13 +145,14 @@ cheek_slope = (460-394)/(711-566)
 def cheek(h):
     return 394-6+cheek_slope*(h-566)
 
-lip_height,ledge = 392,516
+lip_height,ledge = 392,530
 middle_slope,wing_slope = -0.048,-0.338
 lip_rake = 0.233
 taper = middle_slope-wing_slope
 
+centre_depth = 2106
 def mouth(x,h):
-    return 2135+middle_slope*x+(h-lip_height)*(lip_rake-taper*cheek_slope)
+    return centre_depth+middle_slope*x+(2135-centre_depth)*(lip_height-h)/(lip_height-169)
 
 def nose_planes(z,rake,height):
     return ((z,middle_slope,rake),
@@ -193,7 +194,7 @@ f0,f1,f2,_ = nose_high
 r0,r1,r2,_ = tail_high
 front_ridge = nose.edge(shoulder,lambda z:795)
 
-# Below the kidneys, the bumper turns out briefly and then runs
+# Only the outer bumper steps forward. The centre slopes directly
 # nearly upright to the central intake. Hold the existing 755 mm overhang.
 grille_base,bumper_top = 534,502
 bumper_rake = -.16
@@ -240,16 +241,33 @@ def shelf_gap(y):
 shelf_y = lip_height+(ledge-lip_height)*shelf_gap(lip_height)/(shelf_gap(lip_height)-shelf_gap(ledge))
 bumper_edge.append(upright.joint(2,shelf_y))
 assert lip_height<shelf_y<ledge and lip_height<bumper_top<grille_base<545
-for i in (0,1):
-    paint(nose_low[i],bumper_edge[i],bumper_edge[i+1],nose_low[i+1])
-    paint(bumper_edge[i],chin[i],chin[i+1],bumper_edge[i+1])
+# Cut a diagonal valley below each inboard lamp corner. The outer
+# return meets the existing cheek and fades into the fog lamp plane.
+def channel(row):
+    x,y,z = row[1]
+    return [row[0],(x,y,mouth(x,y)),(x+42,y,z+42*wing_slope),row[2]]
+
+upper,lower = channel(bumper_edge),channel(chin)
+# Run straight from the kidney base to the intake without a centre shelf.
+centre = (95,lip_height,mouth(95,lip_height))
+lower[0] = (0,lip_height,centre_depth)
+fan('paint',nose_low[0],lower[0],centre,nose_low[1])
+paint(nose_low[1],centre,lower[1])
+fan('paint',nose_low[1],lower[1],lower[2],upper[2])
+fan('paint',upper[2],upper[3],lower[3],lower[2])
+fan('paint',upper[2],upper[3],nose_low[2],nose_low[1])
 
 def corner_edge(h):
     return valance_front.edge(flank,lambda z:h)
 nose_low.append(intersect(corner_edge(lip_height),valance_front.joint(3,lip_height),nose_low[2],
                           lambda h:nose.edge(flank,lambda z:h)))
 toe = [valance_front.point(0,0,169),*(valance_front.joint(i,169) for i in (1,2,3)),corner_edge(169)]
-band('paint',chin,toe[:3])
+toe[0] = (0,169,2135)
+toe[1] = (toe[1][0],169,mouth(toe[1][0],169))
+fan('paint',toe[1],toe[0],lower[0],centre,lower[1])
+paint(lower[1],lower[2],toe[1])
+paint(lower[2],lower[3],toe[2])
+paint(lower[2],toe[2],toe[1])
 paint(nose_low[2],bumper_edge[2],chin[2],toe[2],toe[3])
 paint(nose_low[2],toe[3],toe[4],nose_low[3])
 
@@ -283,10 +301,10 @@ def carrier(label,low,high,brow,bottom,top,side_cut=()):
 def gap(y):
     return nose.point(2,flank(1580,y),y)[2]-1580
 knee = at_side(1580,gap(0)/(gap(0)-gap(1)))
-a,b = nose.joint(2,579),nose.joint(2,739)
+a,b = nose.joint(2,582),nose.joint(2,739)
 carrier('head',nose_low,nose_high,front_ridge,[
-    [nose.point(1,394,566),a],
-    [a,nose.point(2,805,605),nose.point(2,820,700)]
+    [nose.point(1,394,562),a],
+    [a,nose.point(2,825,610),nose.point(2,825,700)]
 ],[
     [nose.point(1,460,711),nose.point(1,545,713),b],
     [b,nose.point(2,708,744),nose.point(2,813,713)]
@@ -444,15 +462,16 @@ diffuser = panel(bumper,-.186)
 # The front drawing distinguishes the slats (y=345) from the lower
 # surround (y=354–355). Preserve the shallower inboard corner and let
 # the outboard edge turn upwards in two steps towards the headlight.
-kidney_opening = [(23,712),(20,619),(29,589),(54,577),(132,574),
+kidney_opening = [(23,712),(20,619),(29,589),(54,577),
                   (224,579),(282,591),(319,628),(337,712)]
-kidney_frame = [(12,712),(6,623),(12,576),(29,553),(74,545),
+kidney_frame = [(12,712),(8,574),(54,545),
                 (226,549),(281,560),(309,580),(338,627),(349,712)]
 inset('metal',kidney,kidney_frame+[(313,732),(46,732)],4)
 inset('grille',kidney,kidney_opening,8)
 inset('grille',mouth,[(0,231),(196,231),(246,258),(cheek(373),373),(0,373)],1.8)
 low_join,high_join = (valance_front.joint(2,h)[:2] for h in (295,388))
-inset('grille',air,[(378,283),low_join,high_join,(418,373)])
+# The intake follows the lower corner plane.
+inset('grille',lambda x,h:air(x,h)+.1*(low_join[0]-x+(high_join[0]-low_join[0])*(h-295)/93),[(378,283),low_join,high_join,(418,373)])
 inset('grille',air,[low_join,(754,301),(752,391),high_join])
 
 def disc(group,project,x,y,radius,count,offset,sides=(1,-1)):
