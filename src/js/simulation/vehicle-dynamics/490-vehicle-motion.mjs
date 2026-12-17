@@ -1,5 +1,5 @@
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
-import {riderSteer,balanceRider} from './motorcycles.mjs';
+import {bikeCommand,riderSteer,balanceRider} from './motorcycles.mjs';
 import {trackTrailer} from './articulation.mjs';
 import { CAR_SHAPES } from './body-shapes.mjs';
 import { qMul, qYawA, qRot, v3Dot, v3Norm, v3Cross, v3Add, qRotInv, qInteg, v3Len, v3Scale, rbAttitude } from '../physics-world/rigid-body.mjs';
@@ -228,9 +228,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // 骑手辅助档（settings.rider，drivingAssists.lean）：0 真实 · 1 低 · 2 标准 · 3 街机，
     // 消费端在 riderSteer（倾角软上限/滑移护栏/自动骑手）。未传档（旧调用方/测试）按标准档。
     if(sp.bike)car.leanAssist=typeof opts.lean==='number'?clamp(Math.round(opts.lean),0,3):2;
-    // 骑手重心输入（472 的 state.lean，正 x=挂内侧与转向同号、正 y=前倾）：AI/旧调用方没有该字段
-    // 时保持原值，riderSteer 按 0 处理。
-    if(sp.bike&&controls.lean)car.riderLean=controls.lean;
+    // 接管、松手或切回自动驾驶时，不继承上一帧的配重。
+    if(sp.bike)car.riderLean=opts.manual?controls.lean??null:null;
     // 制动迁移强度（Garage 调校）：m=0 弱辅助、1 强辅助，0.5 恢复默认调校 a=.3/b=.9
     const manual=!!opts.manual,migA=manual?lerp(.45,.15,setup.migrate??.5):.3,migB=1.2-migA;
     const rb=ensureRb(car);
@@ -241,12 +240,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const steerBlend=1-Math.exp(-(manual?24*(setup.steer??1):24)*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
     const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
-    // 骑手重心前后（手柄右摇杆 Y，+ = 前倾俯身）：前倾压前轮 → 停车头极限抬高、翘头极限压低；
-    // 出弯后仰（-）反之——真实的"后仰翘头、俯身防翘"。同式作用在下面循环里的 liftLimit。
-    const leanY=sp.bike?clamp(controls.lean?.y||0,-1,1):0;
-    // At zero rear load, braking moment m a h equals m g times the
-    // horizontal distance from the loaded centre of mass to the front patch.
-    const stopLimit=sp.bike?.84*gravity*wb*(1-sp.wdF)/(sp.cgHeight-(sp.rideDrop||0))*(1+.25*leanY):Infinity;
+    // 估算 75 kg 骑手前后移动 18 cm。前移增大质心到后轴的力臂，缩短到前轴的力臂。
+    const leanY=sp.bike?clamp(car.riderLean?.y||0,-1,1):0;
+    const shiftZ=leanY*.18*75/sp.mass;
+    const stopLimit=sp.bike?.84*gravity*(wb*(1-sp.wdF)-shiftZ)/(sp.cgHeight-(sp.rideDrop||0)):Infinity;
     const brake=Math.min(stopLimit,controls.brake*sp.brakeForce/sp.mass),brakeBias=sp.brakeBias||.62;
     const reverseRequest=controls.reverseRequest??(controls.brake>0&&controls.throttle===0);
     const wantsReverse=(manual||car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
@@ -292,7 +289,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       // wind-up；slide catch 只对数字档生效）；AI 直通，与助理零耦合。
       const steerCommand=manual&&!sp.bike?kbSteerCommand(car,sp,road,surface,speed,lateral,downMul,controls.steer,step,reversing,controls.digitalSteer!==false):controls.steer;
       const reqGap=steerCommand-(car.steerReq||0);
-      if(reqGap){
+      if(manual&&sp.bike){
+        car.steerReq=bikeCommand(car,steerCommand,speed,step);
+      }else if(reqGap){
         const attacking=reqGap*(car.steerReq||0)>=0; // 出中/同向加深=打入；回正/反向走快道
         // 低速 12/s（泊车/起步修正要跟得上横摆发展——分裂附着起步的 PI 修正对迟滞敏感，实测
         // 分裂附着扭矩转移对 follower 迟滞回归敏感）→ 高速 5.8/s（高速本就只需小舵角）。
@@ -326,8 +325,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       if(sp.bike&&!reversing){
         // A rider eases the clutch under braking and rolls off as the front
         // unloads. Leave a small margin for transient pitch and road grade.
-        // 前倾（leanY +）压低翘头极限、后仰抬高——翘头技术里"身体后仰"的物理口径。
-        const liftLimit=.9*gravity*wb*sp.wdF/(sp.cgHeight-(sp.rideDrop||0))*(1-.30*leanY);
+        const liftLimit=.9*gravity*(wb*sp.wdF+shiftZ)/(sp.cgHeight-(sp.rideDrop||0));
         driveRequest=clamp(driveRequest,brake-stopLimit,liftLimit);
       }
       // 世界系基与角速度
@@ -685,6 +683,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       speed=(braking||controls.throttle===0)&&speed*nextSpeed<0?0:nextSpeed;
       // 本体系欧拉方程（对角惯量，含陀螺项）+ 四元数积分；悬挂行程随压缩率推进
       const Tb=qRotInv(rb.q,T),I=rb.I,w=rb.w;
+      if(shiftZ)Tb[0]+=shiftZ*(fzs[0]+fzs[1]+fzs[2]+fzs[3]);
       const gyro=[w[1]*I[2]*w[2]-w[2]*I[1]*w[1],w[2]*I[0]*w[0]-w[0]*I[2]*w[2],w[0]*I[1]*w[1]-w[1]*I[0]*w[0]];
       w[0]+=(Tb[0]-gyro[0])/I[0]*step;w[1]+=(Tb[1]-gyro[1])/I[1]*step;
       if(sp.bike)balanceRider(rb,sp,tireLat,fzs,step);
