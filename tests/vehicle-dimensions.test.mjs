@@ -437,12 +437,17 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
   }
 });
 
-test('HiAce and Hilux glazing, bed and arch liners close the painted shell',()=>{
-  for(const id of ['pickup15','hiace200','van20']){
+test('HiAce, Hilux and X6 panels close at every glass, lamp and wheel well seam',()=>{
+  for(const id of ['pickup15','hiace200','van20','x6mf96']){
     const edges=new Map();
     // Ignore independent lamps, grille inserts and mirrors. A shared edge
     // must occur twice with opposite winding, including at glass cutouts.
-    for(const mesh of models[id].shell.children.slice(0,4)){
+    const {shell}=models[id];
+    const panels=shell.children.slice(0,4);
+    if(id==='x6mf96'){
+      panels.push(...shell.children.filter(m=>m.material===shell.userData.headlamps.head||m.material===player.tail));
+    }
+    for(const mesh of panels){
       const p=mesh.geometry.attributes.position;
       const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
@@ -518,7 +523,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
+  for(const id of ['x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -727,6 +732,9 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     [830,550,770,1520,1705]];
   const nbLamps=[[610,410,750,1560,1810],[710,375,735,1725,1935]];
   const sections={
+    // LCI 灯罩分三档高度检查内角、最宽处与外侧上挑，参见 BMW-F96-X6-M。
+    x6mf96: [[[854,525,825,2165,2310],[882,505,905,2075,2315],[930,605,963,2000,2265]],
+              [[1053,270,820,2340,2500],[1105,225,954,2070,2505],[1144,705,905,2170,2405]]],
     // The CL7 lens starts outside the bright grille surround. Trace its own lower corner.
     cl7:     [[[620,387,610,2075,2162],[680,411,802,1771,2122],[700,417,800,1755,2105]],
               [[820,345,791,1968,2294],[850,330,779,2007,2293],[900,310,740,2093,2291]]],
@@ -772,6 +780,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear] of [
+    ['x6mf96',890,1086],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],
@@ -927,7 +936,7 @@ test('Swift side profiles show the swept headlight and the hooked tail lamp on b
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...roadsters,'e46330ci','e46330cd','e82135i','cl7','r53']){
+  for(const id of [...roadsters,'x6mf96','e46330ci','e46330cd','e82135i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
@@ -951,7 +960,7 @@ test('inset lamp edges meet the painted facets and remain clear near every corne
         assert.ok(paint.has(reverse)||head.has(reverse),id+' open nose at '+a.toArray());
       }
     }
-    for(const sign of roadsters.includes(id)?[1,-1]:[1]){
+    for(const sign of (roadsters.includes(id)||id==='x6mf96')?[1,-1]:[1]){
       // The NA headlight stands on a separate pop-up housing.
       if(sign===1&&id==='na8')continue;
       const material=sign===1?shell.userData.headlamps.head:player.tail;

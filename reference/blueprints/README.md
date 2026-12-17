@@ -18,7 +18,7 @@
 [Audi A3 Sportback 拉力宽体（估算）](Audi-A3-Sportback-Rally/) | `a3rally` | [正视](Audi-A3-Sportback-Rally/front.png) | [侧视](Audi-A3-Sportback-Rally/side.png) | [后视](Audi-A3-Sportback-Rally/rear.png) | [俯视](Audi-A3-Sportback-Rally/top.png) | —
 [BMW E90 335i M-sport](BMW-E90-335i/) | `e90` | [正视](BMW-E90-335i/front.png) | [侧视](BMW-E90-335i/side.png) | [后视](BMW-E90-335i/rear.png) | [俯视](BMW-E90-335i/top.png) | —
 [BMW M3 Competition G80](BMW-G80-M3/) | `m3g80` | [模型正视](BMW-G80-M3/checks/model-front.png) | [模型侧视](BMW-G80-M3/checks/model-side.png) | [模型后视](BMW-G80-M3/checks/model-rear.png) | [模型俯视](BMW-G80-M3/checks/model-top.png) | —
-[BMW X6 M Competition F96 LCI](BMW-F96-X6-M/) | `x6mf96` | [正视](BMW-F96-X6-M/front.png) | [侧视](BMW-F96-X6-M/side.png) | [后视](BMW-F96-X6-M/rear.png) | [俯视](BMW-F96-X6-M/top.png) | —
+[BMW X6 M Competition F96 LCI](BMW-F96-X6-M/) | `x6mf96` | [正视](BMW-F96-X6-M/front.png) | [侧视](BMW-F96-X6-M/side.png) | [后视](BMW-F96-X6-M/rear.png) | [俯视](BMW-F96-X6-M/top.png) | [G06 共用线稿、F96 LCI 实车照与叠图](BMW-F96-X6-M/README.md)
 [Porsche Taycan Y1A](Porsche-Taycan-Y1A/) | `taycan` | [正视](Porsche-Taycan-Y1A/front.png) | [侧视](Porsche-Taycan-Y1A/side.png) | [后视](Porsche-Taycan-Y1A/rear.png) | [俯视](Porsche-Taycan-Y1A/top.png) | —
 [Ford Bronco Raptor 四门](Ford-Bronco-Raptor/) | `broncoraptor` | [模型正视](Ford-Bronco-Raptor/checks/model-front.png) | [模型侧视](Ford-Bronco-Raptor/checks/model-side.png) | [模型后视](Ford-Bronco-Raptor/checks/model-rear.png) | [模型俯视](Ford-Bronco-Raptor/checks/model-top.png) | —
 [Subaru WRX STI VA](Subaru-WRX-STI-VA/) | `wrxsti` | [正视](Subaru-WRX-STI-VA/front.png) | [侧视](Subaru-WRX-STI-VA/side.png)（镜像） | [模型后视](Subaru-WRX-STI-VA/checks/model-rear.png) | [模型俯视](Subaru-WRX-STI-VA/checks/model-top.png) | —
