@@ -145,10 +145,10 @@ cheek_slope = (460-394)/(711-566)
 def cheek(h):
     return 394-6+cheek_slope*(h-566)
 
-lip_height,ledge = 392,530
+lip_height,lamp_origin = 392,530
 middle_slope,wing_slope = -0.048,-0.338
-lip_rake = 0.233
 taper = middle_slope-wing_slope
+lip_rake = taper*cheek_slope
 
 centre_depth = 2106
 def mouth(x,h):
@@ -157,7 +157,8 @@ def mouth(x,h):
 def nose_planes(z,rake,height):
     return ((z,middle_slope,rake),
             (z+taper*cheek(height),wing_slope,rake+taper*cheek_slope))
-nose = End(1,ledge,*nose_planes(2085.772,-.312,ledge),(3115-1.05*(ledge-650),-1.72,-1.05))
+nose = End(1,lamp_origin,*nose_planes(2085.772,-.312,lamp_origin),
+           (3115-1.05*(lamp_origin-650),-1.72,-1.05))
 tail = End(-1,840,(2312,-.055,-.08),(2420,-.36,-.16),(3178,-1.48,-.104))
 
 # Locate the Hofmeister kink and the pillars on the plane of the window trim.
@@ -194,82 +195,78 @@ f0,f1,f2,_ = nose_high
 r0,r1,r2,_ = tail_high
 front_ridge = nose.edge(shoulder,lambda z:795)
 
-# Only the outer bumper steps forward. The centre slopes directly
-# nearly upright to the central intake. Hold the existing 755 mm overhang.
-grille_base,bumper_top = 534,502
-bumper_rake = -.16
-bridge = End(1,lip_height,*nose_planes(2135,bumper_rake,lip_height))
-chin = [bridge.point(0,0,lip_height),bridge.joint(1,lip_height),
-        bridge.point(1,660,lip_height)]
+# The centre below the kidneys is upright. Only the two cheeks have
+# a projecting lip. The lens and its lower rim use the same two planes.
+grille_base,bumper_top = 530,506
+bridge = End(1,lip_height,*nose_planes(2135,-0.178,lip_height))
+fog_start = bridge.point(1,642,lip_height)
 # Both use the drawing's 755 mm front overhang and the same wheel centres.
 rear_end = 2135-length
 bumper = [(0,575,rear_end),(369,575,rear_end+20.295),(634,575,-2320),(752,575,-2195),
           at_side(-1980,575)]
 
 def intersect(a,b,c,line):
-    # Find the height at which the next lamp carrier seam crosses
-    # the plane of the current bumper panel.
-    x,y,z = a
-    slope = (b[2]-z)/(b[0]-x)
-    rake = (c[2]-z-slope*(c[0]-x))/(c[1]-y)
+    # Plane through three points. The lamp seat has no horizontal edge.
+    u,v,w = (q-p for p,q in zip(a,b))
+    r,s,t = (q-p for p,q in zip(a,c))
+    normal = (v*t-w*s,w*r-u*t,u*s-v*r)
     def error(h):
-        u,v,w = line(h)
-        return w-z-slope*(u-x)-rake*(v-y)
+        return sum(n*(q-p) for n,p,q in zip(normal,a,line(h)))
     return line(500+100*error(500)/(error(500)-error(600)))
 
-# The lamp bed, fog light and wheel arch meet on two convex planes.
-# Carry each of them all the way to the sill, without a diagonal
-# highlight or a separate sliver at the front of the wheel arch.
-nose_low = [nose.point(0,0,grille_base),nose.joint(1,grille_base),nose.joint(2,ledge)]
-x0,y0,z0 = nose_low[2]
-x1,y1,z1 = chin[2]
-fog_slope,corner_slope,corner_rake = -.75,-1.37,.03
-fog_rake = (z0-z1-fog_slope*(x0-x1))/(y0-y1)
+# The short bevel below each lens rises as it wraps towards the arch.
+# Keep the leading fold and the back edge of this bevel separate.
+nose_low = [nose.point(0,0,grille_base),nose.joint(1,grille_base),
+            nose.joint(2,568),nose.edge(flank,lambda z:615)]
+x1,y1,z1 = fog_start
+fog_slope,fog_rake = -0.62,0.06
 fog_plane = (z1-fog_slope*x1,fog_slope,fog_rake)
-corner_plane = (z0-corner_slope*x0-corner_rake*(y0-lip_height),corner_slope,corner_rake)
-valance_front = End(1,lip_height,
-    (2135,middle_slope,lip_rake-taper*cheek_slope),
-    (z1-wing_slope*x1,wing_slope,lip_rake),fog_plane,corner_plane)
-# Follow the headlamp's inner crease over the top. The shelf runs
-# out on the fog lamp plane, with a single flat face under each lens.
+# Keep the sweep in plan separate from the rise in front elevation.
+# A single plan corner made the bumper too wide behind the lens.
 upright = End(1,lip_height,*bridge.planes,fog_plane)
-bumper_edge = [upright.point(0,0,bumper_top),upright.joint(1,bumper_top)]
-origin = Vector(nose_low[1])
-shelf_normal = (Vector(nose_low[2])-origin).cross(Vector(bumper_edge[1])-origin)
-def shelf_gap(y):
-    return shelf_normal.dot(Vector(upright.joint(2,y))-origin)
-shelf_y = lip_height+(ledge-lip_height)*shelf_gap(lip_height)/(shelf_gap(lip_height)-shelf_gap(ledge))
-bumper_edge.append(upright.joint(2,shelf_y))
-assert lip_height<shelf_y<ledge and lip_height<bumper_top<grille_base<545
-# Cut a diagonal valley below each inboard lamp corner. The outer
-# return meets the existing cheek and fades into the fog lamp plane.
-def channel(row):
-    x,y,z = row[1]
-    return [row[0],(x,y,mouth(x,y)),(x+42,y,z+42*wing_slope),row[2]]
+def return_edge(h):
+    return upright.point(1,cheek(h)+42,h)
+inner = return_edge(bumper_top)
+bevel = (nose_low[1],nose_low[2],inner)
+bend = intersect(*bevel,lambda h:upright.joint(2,h))
+corner_fold = at_side(1790,549)
+def side_fold(x):
+    return intersect(nose_low[2],nose_low[3],corner_fold,
+                     lambda h:upright.point(2,x,h))
+# The fog surround changes direction in plan without a short, steep
+# step in the highlight. Intersect the side fold with the rising edge.
+rise = (corner_fold[1]-bend[1])/(corner_fold[0]-bend[0])+0.020
+def grade_error(x):
+    return side_fold(x)[1]-bend[1]-rise*(x-bend[0])
+outer = side_fold(750+50*grade_error(750)/(grade_error(750)-grade_error(800)))
+assert bumper_top<bend[1]<outer[1]<corner_fold[1]<nose_low[3][1]
+assert bend[0]<outer[0]<corner_fold[0]
+corner_rake = 0.0
+x,y,z = corner_fold
+corner_slope = (z-outer[2]-corner_rake*(y-outer[1]))/(x-outer[0])
+corner_plane = (z-corner_slope*x-corner_rake*(y-lip_height),corner_slope,corner_rake)
+# Continue the intake side wall on one plane down to the floor.
+valance_front = End(1,lip_height,
+    (2135,middle_slope,0),
+    (z1-wing_slope*x1,wing_slope,lip_rake),fog_plane,corner_plane)
+# The shallow channel runs from the inner lens corner to the intake.
+floor_x = cheek(lip_height)
+lower = [(0,lip_height,centre_depth),(floor_x,lip_height,mouth(floor_x,lip_height)),
+         return_edge(lip_height),fog_start]
+paint(nose_low[0],lower[0],lower[1],nose_low[1])
+fan('paint',nose_low[1],lower[1],lower[2],inner)
+paint(inner,bend,lower[3],lower[2])
+paint(inner,bend,nose_low[2],nose_low[1])
+paint(nose_low[2],bend,outer)
+paint(nose_low[2],outer,corner_fold,nose_low[3])
 
-upper,lower = channel(bumper_edge),channel(chin)
-# Run straight from the kidney base to the intake without a centre shelf.
-centre = (95,lip_height,mouth(95,lip_height))
-lower[0] = (0,lip_height,centre_depth)
-fan('paint',nose_low[0],lower[0],centre,nose_low[1])
-paint(nose_low[1],centre,lower[1])
-fan('paint',nose_low[1],lower[1],lower[2],upper[2])
-fan('paint',upper[2],upper[3],lower[3],lower[2])
-fan('paint',upper[2],upper[3],nose_low[2],nose_low[1])
-
-def corner_edge(h):
-    return valance_front.edge(flank,lambda z:h)
-nose_low.append(intersect(corner_edge(lip_height),valance_front.joint(3,lip_height),nose_low[2],
-                          lambda h:nose.edge(flank,lambda z:h)))
-toe = [valance_front.point(0,0,169),*(valance_front.joint(i,169) for i in (1,2,3)),corner_edge(169)]
-toe[0] = (0,169,2135)
-toe[1] = (toe[1][0],169,mouth(toe[1][0],169))
-fan('paint',toe[1],toe[0],lower[0],centre,lower[1])
+toe = [(0,169,2135),*(valance_front.joint(i,169) for i in (1,2,3)),
+       valance_front.edge(flank,lambda z:169)]
+paint(toe[1],toe[0],lower[0],lower[1])
 paint(lower[1],lower[2],toe[1])
-paint(lower[2],lower[3],toe[2])
-paint(lower[2],toe[2],toe[1])
-paint(nose_low[2],bumper_edge[2],chin[2],toe[2],toe[3])
-paint(nose_low[2],toe[3],toe[4],nose_low[3])
+paint(lower[2],lower[3],toe[2],toe[1])
+paint(outer,bend,fog_start,toe[2],toe[3])
+paint(outer,toe[3],toe[4],corner_fold)
 
 def transition(end,corners,height):
     low = [end.point(0,0,height),end.joint(1,height)]
@@ -304,10 +301,10 @@ knee = at_side(1580,gap(0)/(gap(0)-gap(1)))
 a,b = nose.joint(2,582),nose.joint(2,739)
 carrier('head',nose_low,nose_high,front_ridge,[
     [nose.point(1,394,562),a],
-    [a,nose.point(2,825,610),nose.point(2,825,700)]
+    [a,nose.point(2,806,606),nose.point(2,826,708)]
 ],[
     [nose.point(1,460,711),nose.point(1,545,713),b],
-    [b,nose.point(2,708,744),nose.point(2,813,713)]
+    [b,nose.point(2,708,744)]
 ],[knee])
 
 a,b = tail.joint(2,749),tail.joint(2,961)
@@ -362,7 +359,8 @@ def arch(z,inner,span,rise):
 
 front,front_floor,skirt_f = arch(1380,433,386,0)
 rear,rear_floor,skirt_r = arch(-1380,600,380,.061)
-paint(toe[-1],nose_low[-1],knee,*front[2::-1])
+paint(toe[-1],corner_fold,front[1],front[0])
+paint(corner_fold,nose_low[-1],knee,front[2],front[1])
 paint(knee,F,K,*rear[3:0:-1],skirt_r,skirt_f,*front[5:1:-1])
 paint(skirt_f,skirt_r,rear[0],front[-1])
 paint(K,R,tail_low[-1],bumper[-1],heel[-1],*rear[:2:-1])
@@ -471,7 +469,7 @@ inset('grille',kidney,kidney_opening,8)
 inset('grille',mouth,[(0,231),(196,231),(246,258),(cheek(373),373),(0,373)],1.8)
 low_join,high_join = (valance_front.joint(2,h)[:2] for h in (295,388))
 # The intake follows the lower corner plane.
-inset('grille',lambda x,h:air(x,h)+.1*(low_join[0]-x+(high_join[0]-low_join[0])*(h-295)/93),[(378,283),low_join,high_join,(418,373)])
+inset('grille',air,[(378,283),low_join,high_join,(418,373)])
 inset('grille',air,[low_join,(754,301),(752,391),high_join])
 
 def disc(group,project,x,y,radius,count,offset,sides=(1,-1)):
