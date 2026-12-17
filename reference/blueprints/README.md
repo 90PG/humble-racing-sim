@@ -1,10 +1,10 @@
 # 车辆线稿与资料索引
 
-共 63 款，按游戏顺序排列。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。49 款有外部图纸或尺寸图，14 款的四视图仅有游戏模型投影。实车照片已归档 23 款、53 张，点击末列查看。
+共 63 款，按游戏顺序排列。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。50 款有外部图纸或尺寸图，13 款的四视图仅有游戏模型投影。实车照片已归档 25 款、61 张，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 33 款待补或复核 88 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 32 款待补或复核 84 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -17,7 +17,7 @@
 [Ferrari 458 Speciale](Ferrari-458-Speciale/) | `f458speciale` | [正视](Ferrari-458-Speciale/front.png) | [侧视](Ferrari-458-Speciale/side.png) | [后视](Ferrari-458-Speciale/rear.png) | [模型俯视](Ferrari-458-Speciale/checks/model-top.png) | —
 [Audi A3 Sportback 拉力宽体（估算）](Audi-A3-Sportback-Rally/) | `a3rally` | [正视](Audi-A3-Sportback-Rally/front.png) | [侧视](Audi-A3-Sportback-Rally/side.png) | [后视](Audi-A3-Sportback-Rally/rear.png) | [俯视](Audi-A3-Sportback-Rally/top.png) | —
 [BMW E90 335i M-sport](BMW-E90-335i/) | `e90` | [正视](BMW-E90-335i/front.png) | [侧视](BMW-E90-335i/side.png) | [后视](BMW-E90-335i/rear.png) | [俯视](BMW-E90-335i/top.png) | —
-[BMW M3 Competition G80](BMW-G80-M3/) | `m3g80` | [模型正视](BMW-G80-M3/checks/model-front.png) | [模型侧视](BMW-G80-M3/checks/model-side.png) | [模型后视](BMW-G80-M3/checks/model-rear.png) | [模型俯视](BMW-G80-M3/checks/model-top.png) | —
+[BMW M3 Competition G80](BMW-G80-M3/) | `m3g80` | [正视](BMW-G80-M3/front.png) | [侧视](BMW-G80-M3/side.png) | [后视](BMW-G80-M3/rear.png) | [俯视](BMW-G80-M3/top.png) | [G80 四门实车照与叠图](BMW-G80-M3/README.md)
 [BMW X6 M Competition F96 LCI](BMW-F96-X6-M/) | `x6mf96` | [正视](BMW-F96-X6-M/front.png) | [侧视](BMW-F96-X6-M/side.png) | [后视](BMW-F96-X6-M/rear.png) | [俯视](BMW-F96-X6-M/top.png) | [G06 共用线稿、F96 LCI 实车照与叠图](BMW-F96-X6-M/README.md)
 [Porsche Taycan Y1A](Porsche-Taycan-Y1A/) | `taycan` | [正视](Porsche-Taycan-Y1A/front.png) | [侧视](Porsche-Taycan-Y1A/side.png) | [后视](Porsche-Taycan-Y1A/rear.png) | [俯视](Porsche-Taycan-Y1A/top.png) | —
 [Ford Bronco Raptor 四门](Ford-Bronco-Raptor/) | `broncoraptor` | [模型正视](Ford-Bronco-Raptor/checks/model-front.png) | [模型侧视](Ford-Bronco-Raptor/checks/model-side.png) | [模型后视](Ford-Bronco-Raptor/checks/model-rear.png) | [模型俯视](Ford-Bronco-Raptor/checks/model-top.png) | —

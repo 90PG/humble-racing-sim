@@ -1044,7 +1044,19 @@ function buildX6Shell(parent,shape,spec,paint,trim){
   carFacets(parent,liners,trim);
 }
 
+// 导入 Blender 的材质分组。共边顶点使用同一坐标，展开后让每个三角面独立计算法线。
+function carMeshPart(mesh,key,out=[]){
+  const {xyz}=mesh;
+  for(const i of mesh[key])out.push(xyz[3*i]/1000,xyz[3*i+1]/1000,xyz[3*i+2]/1000);
+  return out;
+}
+
 function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
+  if(shape.mesh){
+    carFacets(parent,carMeshPart(shape.mesh,'paint'),paint);
+    carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
+    return;
+  }
   const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;
   const vertices=frame?.panels??[];
   const sections=body.map(([z,width,y,inset=0],i)=>{
@@ -1375,7 +1387,32 @@ function carCabinCorners([y,w,rear,front,rearWidth=w,rearY=y]){
   return [[-w,y,front],[w,y,front],[rearWidth,rearY,rear],[-rearWidth,rearY,rear]];
 }
 
+// 仅在同一片玻璃内按面积加权法线。窗框与灯罩独立着色，左右侧窗也不共享顶点。
+function carGlassNormals(geometry,start,indices){
+  const {position,normal}=geometry.attributes;
+  const sums=[],a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+  for(let i=0;i<indices.length;i+=3){
+    a.fromBufferAttribute(position,start+i);
+    b.fromBufferAttribute(position,start+i+1);
+    c.fromBufferAttribute(position,start+i+2);
+    const n=b.sub(a).cross(c.sub(a));
+    for(let j=0;j<3;j++)(sums[indices[i+j]]??=new T.Vector3()).add(n);
+  }
+  sums.forEach(n=>n.normalize());
+  indices.forEach((vertex,i)=>{
+    const n=sums[vertex];
+    normal.setXYZ(start+i,n.x,n.y,n.z);
+  });
+}
+
 function buildCarCabin(parent,shape,roof,glass){
+  if(shape.mesh){
+    carFacets(parent,carMeshPart(shape.mesh,'roof'),roof).userData.hideInHoodView=true;
+    const panes=carFacets(parent,carMeshPart(shape.mesh,'glass'),glass);
+    carGlassNormals(panes.geometry,0,shape.mesh.glass);
+    panes.userData.hideInHoodView=true;
+    return;
+  }
   const {roofline,glassRoof,cabin}=shape;
   const [beltY,beltW,rearZ,frontZ,rearW=beltW,rearY=beltY]=cabin[0];
   const [roofY,roofW]=cabin[1],taper=(beltW-roofW)/(roofY-beltY);
@@ -1391,7 +1428,12 @@ function buildCarCabin(parent,shape,roof,glass){
   const edge=bevel?roofline.map(([z,y],i)=>
     [z,i===0||i===roofline.length-1?y:y-drop]):roofline;
   const rearGlass=shape.rearProfile?.deck?.glassEdge,last=roofline.length-1;
-  const curves=[];
+  const curves=[],curvedPanes=[];
+  // 每块玻璃单独共用控制点，玻璃四周的顶点直接取自窗框。
+  function pane(points,faces){
+    curvedPanes.push({start:glassVertices.length/3,faces});
+    for(const i of faces)glassVertices.push(...points[i]);
+  }
   const inner=(i,side)=>{
     const [x,,z]=point(edge[i],side);
     // A80 的后窗下角止于尾翼支座内侧，两侧留出车身色的安装面。
@@ -1412,6 +1454,21 @@ function buildCarCabin(parent,shape,roof,glass){
   const mirror=([x,y,z])=>[-x,y,z];
   const pair=(vertices,a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
   function screen(top,right,[center,mid,corner],front){
+    if(shape.glassCurve){
+      // 风挡中腰向上拱，两边回收到原有 A/C 柱。左右共用中点，镜像处反光连续。
+      const rise=front?shape.glassCurve.front:shape.glassCurve.rear;
+      const mix=(a,b,t)=>a.map((u,i)=>lerp(u,b[i],t));
+      const middle=mix(top,center,.5);
+      const shoulder=mix(mix(center,mid,.92),mix(top,right,.57),.5);
+      middle[1]+=rise;
+      shoulder[1]+=.7*rise;
+      const points=[top,center,mid,corner,right,middle,shoulder,mirror(mid),mirror(corner),mirror(right),mirror(shoulder)];
+      const half=[0,5,6, 5,1,2, 5,2,6, 6,2,3, 6,3,4, 6,4,0];
+      const opposite=[0,1,7,8,9,5,10];
+      const faces=half.concat(half.map(i=>opposite[i]).reverse());
+      pane(points,front?faces:faces.reverse());
+      return;
+    }
     const start=glassVertices.length/3;
     const row=[right,corner,mid,center];
     if(front)row.reverse();
@@ -1498,10 +1555,24 @@ function buildCarCabin(parent,shape,roof,glass){
       ...point(base,-1),...point(c,-1),...point(b,-1));
   }
   // One continuous pane per side, bounded by the model's roofline and rear quarter.
-  const triangles=T.ShapeUtils.triangulateShape(contour.map(([z,y])=>new T.Vector2(z,y)),[]);
-  for(const [a,b,c] of triangles){
-    glassVertices.push(...point(contour[c],1),...point(contour[b],1),...point(contour[a],1),
-      ...point(contour[a],-1),...point(contour[b],-1),...point(contour[c],-1));
+  if(shape.glassCurve){
+    // F96 的八个窗框角点之间增加三个拱点，侧窗上下两条边仍与窗框共边。
+    const points=contour.map(p=>point(p,1));
+    for(const [z,y,offset] of shape.glassCurve.side){
+      const p=point([z,y],1);
+      p[0]+=offset;
+      points.push(p);
+    }
+    const faces=[1,0,8, 2,1,8, 9,2,8, 3,2,9, 4,3,9, 10,4,9,
+      5,4,10, 6,5,10, 7,6,10, 9,7,10, 0,7,9, 8,0,9];
+    pane(points,faces);
+    pane(points.map(mirror),faces.slice().reverse());
+  }else{
+    const triangles=T.ShapeUtils.triangulateShape(contour.map(([z,y])=>new T.Vector2(z,y)),[]);
+    for(const [a,b,c] of triangles){
+      glassVertices.push(...point(contour[c],1),...point(contour[b],1),...point(contour[a],1),
+        ...point(contour[a],-1),...point(contour[b],-1),...point(contour[c],-1));
+    }
   }
   const roofMesh=carFacets(parent,roofVertices,roof);
   roofMesh.userData.hideInHoodView=true;
@@ -1509,6 +1580,7 @@ function buildCarCabin(parent,shape,roof,glass){
   panes.userData.hideInHoodView=true;
   // 每块弧面玻璃单独计算连续法线，避免反光沿三角扇分裂或溢到侧窗。
   const {position,normal}=panes.geometry.attributes;
+  for(const {start,faces} of curvedPanes)carGlassNormals(panes.geometry,start,faces);
   for(const {start,end,top,center,corner} of curves){
     const slope=(top[1]-center[1])/(top[2]-center[2]);
     const curve=(center[1]-corner[1]+slope*(corner[2]-center[2]))/(corner[0]*corner[0]);
@@ -2121,12 +2193,16 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.355,.93,.072),true);
       endPanel(grille,rect(0,.698,.374,.12),false);
       break;
-    case 'm3g80':
-      rectLights(.535,.60,.28,.058,true);
-      rectLights(.585,.80,.32,.075,false);
-      splitGrille(.017,.384,.269,.668,.025);
-      endPanel(grille,rect(0,.667,.389,.113),false);
+    case 'm3g80': {
+      const mesh=shape.mesh;
+      carMeshPart(mesh,'head',headlights);
+      carMeshPart(mesh,'tail',taillights);
+      carMeshPart(mesh,'accent',grille);
+      carFacets(parent,carMeshPart(mesh,'grille'),new T.MeshStandardMaterial({color:0x0b1016,roughness:.78})).castShadow=false;
+      const mirrorFace=new T.MeshStandardMaterial({color:0x667785,metalness:.5,roughness:.26});
+      carFacets(parent,carMeshPart(mesh,'mirror'),mirrorFace).name='Mirror glass';
       break;
+    }
     case 'x6mf96': {
       for(const front of [true,false]){
         const rows=x6LampRows(shape,front);

@@ -13,6 +13,23 @@ const {buildCarCabin,buildUtilityShell}=vm.runInNewContext(source+'\n({buildCarC
   T,lerp:(a,b,t)=>a+(b-a)*t,clamp:(x,a,b)=>Math.min(b,Math.max(a,x))
 });
 
+// Once a curved windscreen has interior points, some of its triangles can lie
+// entirely on one side of the car. Exclude the complete centre-crossing panes.
+function windscreenVertices(p){
+  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
+  const connected=new Set();
+  for(let i=0;i<p.count;i++)if(p.getX(i)===0)connected.add(key(i));
+  let size;
+  do{
+    size=connected.size;
+    for(let i=0;i<p.count;i+=3){
+      const face=[key(i),key(i+1),key(i+2)];
+      if(face.some(k=>connected.has(k)))for(const k of face)connected.add(k);
+    }
+  }while(size!==connected.size);
+  return i=>connected.has(key(i));
+}
+
 test('each closed cabin has a single glass panel covering each full side window',()=>{
   const roof=new T.MeshBasicMaterial(),glass=new T.MeshBasicMaterial();
   for(const [type,shape] of Object.entries(CAR_SHAPES)){
@@ -32,7 +49,9 @@ test('each closed cabin has a single glass panel covering each full side window'
       for(const mesh of cabin.children){
         if(mesh.material!==glass&&mesh.material!==roof)continue;
         const p=mesh.geometry.attributes.position;
+        const screen=shape.glassCurve&&mesh.material===glass?windscreenVertices(p):null;
         for(let i=0;i<p.count;i+=3){
+          if(screen?.(i))continue;
           if(![i,i+1,i+2].every(j=>side*p.getX(j)>0))continue;
           if(shape.tailgate){
             // Only the outer roof edge borders the window. The bevel turns inwards.
@@ -49,5 +68,46 @@ test('each closed cabin has a single glass panel covering each full side window'
       const total=Math.abs(T.ShapeUtils.area(shape.roofline.map(([z,y,,,drop=0])=>new T.Vector2(z,shape.tailgate?y-drop:y))));
       assert.ok(Math.abs(covered+frame-total)<1e-5,type+' unbroken cabin '+side);
     }
+  }
+});
+
+function glazing(shape){
+  const cabin=new T.Group();
+  const glass=new T.MeshBasicMaterial(),roof=new T.MeshBasicMaterial();
+  buildCarCabin(cabin,shape,roof,glass);
+  return cabin.children.find(m=>m.material===glass);
+}
+
+for(const id of ['x6mf96','m3g80'])test(id+' has continuous reflections within each pane',()=>{
+  const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
+  const normals=new Map();
+  for(let i=0;i<p.count;i++){
+    const key=[p.getX(i),p.getY(i),p.getZ(i)].join(',');
+    const normal=new T.Vector3().fromBufferAttribute(n,i);
+    assert.ok(Math.abs(normal.length()-1)<1e-5);
+    if(normals.has(key))assert.ok(normal.dot(normals.get(key))>.99999,'split reflection at '+key);
+    normals.set(key,normal);
+  }
+});
+
+test('F96 side windows and windscreens bow away from the frame',()=>{
+  const pane=glazing(CAR_SHAPES.x6mf96);
+  const seen=(origin,direction)=>{
+    const hit=new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...direction)).intersectObject(pane)[0];
+    assert.ok(hit,'missing glass at '+origin);
+    return hit.point;
+  };
+  for(const side of [-1,1]){
+    const x=(y,z)=>side*seen([side*2,y,z],[-side,0,0]).x;
+    for(const z of [-.9,-.4,0]){
+      const bottom=z<-.6?1.30:1.25;
+      const crown=x((bottom+1.5)/2,z)-(x(bottom,z)+x(1.5,z))/2;
+      assert.ok(crown>.005&&crown<.035,'side crown '+[side,z,crown]);
+    }
+  }
+  for(const [front,rear] of [[.375,1.025],[-2.27,-1.64]]){
+    const y=z=>seen([0,2,z],[0,-1,0]).y;
+    const rise=y((front+rear)/2)-(y(front)+y(rear))/2;
+    assert.ok(rise>.007&&rise<.025,'windscreen rise '+rise);
   }
 });
