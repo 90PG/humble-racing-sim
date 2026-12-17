@@ -41,6 +41,10 @@ export function createPowertrain(context){
     dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
     eg6:'本田 Civic SiR（EG6 1993 日规，B16A，170 PS）',
     gtir:'日产 Pulsar GTI-R（RNN14 日规，SR20DET，230 PS）',
+    fit01:'本田 Fit 1.5T（LA-GD3 2001 日规，L15A，CVT 七速模式，110 PS）',
+    fit08:'本田 Fit 1.5 RS（DBA-GE8 2007 日规，L15A，5MT，120 PS）',
+    fit14:'本田 Fit 1.5 RS（DBA-GK5 2017 后期日规，L15B，6MT，132 PS）',
+    fit20:'本田 Fit e:HEV HOME（6AA-GR3 2020 日规，LEB＋i-MMD 电机，98 PS＋80 kW）',
     evo3:'三菱 Lancer Evolution III（CE9A 1995 日规 GSR，4G63，270 PS）',
     e87120i:'宝马 120i（E87 LCI 2007，N43B20，170 PS）',
     r1:'雅马哈 YZF-R1（2026 日规，997 cc，147 kW）',
@@ -704,6 +708,52 @@ export function createPowertrain(context){
       gears:[3.545,1.904,1.407,1.064,.885],final:4.235,reverseRatio:13,
       torqueCurve:[[800,74],[1800,102],[3200,137],[4800,148],[6000,146],[6800,129],[7200,109]],
       topSpeed:200/3.6,aeroDownforce:0,aeroDrag:.00039,suspK:31700,suspD:2930,travel:.15
+    },
+    // 本田 Fit 四代（GD/GE/GK/GR）。尺寸、整备质量与胎规按日规目录，
+    // CVT 七速模式、齿比中段与 e:HEV 传动为仿真近似。外形取点见 reference/fit-real。
+    // 原型参考：Honda Fit 1.5T（LA-GD3，2001）
+    fit01:{
+      id:'fit01',name:'Fit 1.5T · 高顶前驱掀背',tag:'Fit 1.5T',cyl:4,drive:'fwd',
+      paintColor:0x7fa08e,caliperColor:0x73787a,rideLift:0,
+      wheelbase:2.45,bodyLength:3.83,mass:1010,brakeForce:14200,cgHeight:.515,wheelR:.2916,maxSteer:.6,wdF:.63,bal:.04,tw:1.455,axleTracks:[1.46,1.45],rollF:.62,
+      tyreW:[175,175],tyreProfile:[[65,14],[65,14]],tire:1,
+      maxRpm:6800,redline:6600,shiftUp:6300,shiftDn:2600,idleRpm:800,launchRpm:2900,pedalRate:12,shiftTime:.13,
+      gears:[2.526,1.703,1.31,1.043,.858,.722],final:4.4,reverseRatio:11,
+      torqueCurve:[[800,116],[1800,128],[3200,137],[4800,143],[5800,133.2],[6400,118],[6800,100]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00035,suspK:25600,suspD:2520,travel:.16
+    },
+    // 原型参考：Honda Fit 1.5 RS（DBA-GE8，2007）
+    fit08:{
+      id:'fit08',name:'Fit RS · 1.5L 高转前驱',tag:'Fit RS',cyl:4,drive:'fwd',
+      paintColor:0xc23a30,caliperColor:0x6f747c,rideLift:0,
+      wheelbase:2.5,bodyLength:3.92,mass:1050,brakeForce:16000,cgHeight:.505,wheelR:.305,maxSteer:.6,wdF:.62,bal:.05,tw:1.47,axleTracks:[1.48,1.46],rollF:.59,
+      tyreW:[185,185],tyreProfile:[[55,16],[55,16]],tire:5,
+      maxRpm:7000,redline:6800,shiftUp:6550,shiftDn:3200,idleRpm:800,launchRpm:3600,pedalRate:12,shiftTime:.2,
+      gears:[3.538,2.053,1.409,1.074,.855],final:4.2,reverseRatio:3.5*4.2,
+      torqueCurve:[[800,122],[2000,134],[3200,141],[4800,145],[5800,138],[6600,127.7],[7000,108]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00032,suspK:34200,suspD:3130,travel:.15
+    },
+    // 原型参考：Honda Fit 1.5 RS（DBA-GK5 后期型，2017）
+    fit14:{
+      id:'fit14',name:'Fit RS · 直四高转前驱',tag:'Fit RS',cyl:4,drive:'fwd',
+      paintColor:0x4a6b8a,caliperColor:0x6f747c,rideLift:0,
+      wheelbase:2.53,bodyLength:3.99,mass:1070,brakeForce:17000,cgHeight:.505,wheelR:.305,maxSteer:.59,wdF:.62,bal:.05,tw:1.4775,axleTracks:[1.48,1.475],rollF:.58,
+      tyreW:[185,185],tyreProfile:[[55,16],[55,16]],tire:5,
+      maxRpm:7400,redline:7200,shiftUp:6900,shiftDn:3300,idleRpm:800,launchRpm:4000,pedalRate:12,shiftTime:.19,
+      gears:[3.625,2.115,1.523,1.157,.915,.745],final:4.7,reverseRatio:3.6*4.7,
+      torqueCurve:[[800,127],[2000,141],[3200,150],[4600,155],[5500,152],[6600,140.3],[7200,124],[7400,110]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00031,suspK:37800,suspD:3320,travel:.145
+    },
+    // 原型参考：Honda Fit e:HEV HOME（6AA-GR3，2020）。扭矩曲线按电机 253 N·m 与 80 kW 恒功率段近似。
+    fit20:{
+      id:'fit20',name:'Fit e:HEV · 混动前驱掀背',tag:'Fit e:HEV',cyl:4,drive:'fwd',
+      paintColor:0x4a7d99,caliperColor:0x73787a,rideLift:0,
+      wheelbase:2.53,bodyLength:3.995,mass:1180,brakeForce:17200,cgHeight:.49,wheelR:.3015,maxSteer:.58,wdF:.615,bal:.05,tw:1.48,axleTracks:[1.485,1.475],rollF:.585,
+      tyreW:[185,185],tyreProfile:[[60,15],[60,15]],tire:1,
+      maxRpm:7500,redline:7250,shiftUp:7000,shiftDn:3000,idleRpm:800,launchRpm:1400,pedalRate:14,shiftTime:.04,
+      gears:[2.5,1.7,1.25,1],final:3.02,reverseRatio:11,
+      torqueCurve:[[700,253],[1200,253],[2800,253],[4300,215],[5500,180],[6550,170],[7250,138],[7500,120]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00029,suspK:30200,suspD:2980,travel:.142
     },
     // 原型参考：Toyota RAV4 2016
     utility16:{

@@ -48,7 +48,7 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({query:'半挂'})), ['fv2653','fp1640']);
   assert.deepEqual(ids(browse({group:'bike'})), ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);
-  assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'liftback10']);
+  assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'liftback10', 'fit20']);
   assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
   assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'broncoraptor', 'utility16', 'prado14']);
 });
@@ -76,7 +76,9 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'NB MX5'})), ['nb1','nb8']);
     assert.deepEqual(ids(browse({query:'NC MX5'})), ['nc1','nc']);
     for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['ek9','eg6']);
-    for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','liftback10']);
+    assert.deepEqual(ids(browse({query:'飞度'})), ['fit01','fit08','fit14','fit20']);
+    assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
+    for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','liftback10','fit20']);
     assert.deepEqual(ids(browse({query:'rally'})), ids(browse({group:'rally'})));
     assert.deepEqual(ids(browse({query:'4WD'})), ids(browse({drive:'awd'})));
     assert.deepEqual(ids(browse({query:'3缸'})), ids(browse({cylinders:'3'})));
