@@ -23,7 +23,7 @@ function nzRegionChoices(indices,marks){
 // is shared with the vehicle portraits and released when the menu is idle.
 const nzPortraits=new Map();
 function nzPortrait(mark){
-  if(!mark)return null;
+  if(!mark||mark.trail)return null;
   if(nzPortraits.has(mark.n))return nzPortraits.get(mark.n);
   const parts=[],material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.78});
   let geometry;
@@ -148,7 +148,7 @@ function renderNzPicker(available){
         const text=[name,row.region.name,row.region.capital,regionName(row)].flatMap(nameAliases).map(navRoadSearchKey).join(' ');
         return words.every(word=>text.includes(word));
       };
-      const marks=row.marks.filter(m=>!search||matches(m.n));
+      const marks=row.marks.filter(m=>!search||matches(m.n)||m.aliases&&matches(m.aliases));
       if(search&&matches(''))marks.unshift(null);
       for(const m of marks){
         const button=document.createElement('button'),title=document.createElement('span');

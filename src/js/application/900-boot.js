@@ -120,7 +120,7 @@ function assembleGame(){
   drawOverview=buildOverview();
   buildBigMap();
   bindUI();
-  game.car.reset(game.track.startIndex??9);
+  game.car.reset(game.track.startIndex??9,game.track.startPose);
   applyDriveMode();
   fillBuildTag();
   menuShow('home');

@@ -529,6 +529,14 @@ function buildBigMap(){
   const tpEl=$('bigmap-tp'),tpTitle=tpEl.querySelector('.tp-t'),tpSub=$('bigmap-tp-sub'),tpNav=$('bigmap-tp-nav');
   let selection=null;
   const pickSamples=[];
+  function pickMakara(hit,label){
+    const {x,y,z,trail}=hit;
+    const sub=[trail.grade?'G'+trail.grade:null,t('mtb.'+trail.dir),
+      trail.priority==='down'?t('mtb.priority'):null,t('mtb.section',{n:Math.round(trail.length)}),
+      trail.provisional||trail.inferred?t('mtb.draft'):trail.pendingName?t('mtb.pending'):null].filter(Boolean).join(' · ');
+    const point={x,y,z};
+    return {point,target:point,label:label||hit.name+(trail.part?' '+trail.part:''),sub,trail:trail.id};
+  }
   const pickRoad=point=>{
     // Compare distances to the road lines, since samples on adjacent parallel
     // roads can be spaced differently. Cap the tolerance when zoomed far out.
@@ -543,6 +551,8 @@ function buildBigMap(){
       distance=footD;centerDistance=d;
       best={point:{x:footX,z:footZ},target:sample.p,index:i,label:navRoadLabel(i)};
     }
+    const trail=fitS*zoom>=.045&&game.track.park?.nearest(point.x,point.z,Math.min(distance,Math.max(3,Math.min(32,10/(fitS*zoom)))));
+    if(trail&&(!best||trail.distance<distance))return pickMakara(trail);
     return best;
   };
   const drawMapPin=(p,label)=>{
@@ -596,8 +606,8 @@ function buildBigMap(){
     selection={...pick,track:game.track};
     invalidate();
     tpTitle.textContent=pick.label?trName(pick.label):(game.track.roam?t('bigmap.tp.noRoad'):t('bigmap.tp.trackSpot'));
-    tpSub.textContent=game.track.roam?t('bigmap.tp.roamSub'):t('bigmap.tp.raceSub');
-    tpNav.classList.toggle('hidden',!game.track.roam); // 导航只对漫游路网有意义；赛段里只问传送
+    tpSub.textContent=pick.sub||(game.track.roam?t('bigmap.tp.roamSub'):t('bigmap.tp.raceSub'));
+    tpNav.classList.toggle('hidden',!game.track.roam||!!pick.trail); // 导航只对漫游路网有意义；赛段里只问传送
     $('bigmap-tp-yes').classList.toggle('hidden',!game.race.canTeleport());
     tpEl.classList.remove('hidden');
     positionSelection(w2c(pick.point));
@@ -631,7 +641,8 @@ function buildBigMap(){
       coordFail(t('bigmap.err.timeout'));
     },60000);
     try{
-      const ok=await nationTeleport(x,z,y,current,onStep);
+      if(pick.trail&&nav.active)navClear();
+      const ok=await nationTeleport(x,z,y,current,onStep,pick.trail?{trail:pick.trail}:null);
       if(request===id&&!ok)coordFail(t(current()?'bigmap.err.noRoad':'bigmap.err.stale'));
     }catch(error){if(request===id)coordFail(t('bigmap.err.teleport',{msg:error.message}))}
     finally{
@@ -642,7 +653,7 @@ function buildBigMap(){
   tpNav.addEventListener('click',()=>{
     const pick=selection;
     tpHide();
-    if(!pick||!game.track.roam)return;
+    if(!pick||!game.track.roam||pick.trail)return;
     const {x,y,z}=pick.target||pick.point;
     navSetTarget(x,z,trName(pick.label),false,pick.poiIndex??-1,y,pick.track===game.track&&pick.index>=0?pick.index:-1,pick.region||null);
     syncNavCancel();
@@ -717,9 +728,10 @@ function buildBigMap(){
     }
     centerOn(px,pz,item.zoomWidth||2200);
     const point={x:px,z:pz};
-    tpShow({point,target:point,index,poiIndex:item.poiIndex??-1,region:item.region||null,label});
+    const hit=item.trail&&game.track.park?.nearest(px,pz,5,null,item.trail);
+    tpShow(hit?pickMakara(hit,label):{point,target:point,index,poiIndex:item.poiIndex??-1,region:item.region||null,label});
     coordInput.blur();
-    if(focusNav)tpNav.focus({preventScroll:true});
+    if(focusNav)(hit?$('bigmap-tp-yes'):tpNav).focus({preventScroll:true});
   };
   const renderBigMapHits=(hits,searchTrack)=>{
     searchHits=hits;
@@ -736,7 +748,7 @@ function buildBigMap(){
       btn.type='button';btn.className='btn bigmap-res-item';btn.setAttribute('role','option');
       head.className='bigmap-res-head';
       name.textContent=trName(item.label);
-      badge.className='bigmap-res-kind';badge.textContent=t('nav.kind.'+item.kind);
+      badge.className='bigmap-res-kind';badge.textContent=item.trail?'MTB':t('nav.kind.'+item.kind);
       meta.className='bigmap-res-meta';
       meta.textContent=[item.area?trName(item.area):'',fmtDist(Math.sqrt(item.distance2))].filter(Boolean).join(' · ');
       head.append(name,badge);btn.append(head,meta);
@@ -749,15 +761,21 @@ function buildBigMap(){
     resultsEl.classList.remove('hidden');
     positionResults();
   };
+  const findPlaces=raw=>{
+    const {x,z}=game.car.position;
+    const trails=game.track.park?.search(raw,x,z)||[];
+    const places=typeof navSearchPlaces==='function'?navSearchPlaces(raw,10):[];
+    return [...trails,...places].slice(0,10);
+  };
   const renderBigMapSearch=()=>{
     if(!resultsEl)return;
     clearTimeout(searchTimer);
     const raw=coordInput.value.trim();
     if(!raw||!game.track?.roam||coordQueryParse(raw,coordGeo())){hideSearchResults();return}
     const seq=++searchSeq,searchTrack=game.track;
-    const syncHits=typeof navSearchPlaces==='function'?navSearchPlaces(raw,10):[];
+    const syncHits=findPlaces(raw);
     renderBigMapHits(syncHits,searchTrack);
-    const needAsync=typeof navShouldSearchAsync==='function'&&typeof navSearchPlacesAsync==='function'&&navShouldSearchAsync(raw,syncHits);
+    const needAsync=!syncHits[0]?.trail&&typeof navShouldSearchAsync==='function'&&typeof navSearchPlacesAsync==='function'&&navShouldSearchAsync(raw,syncHits);
     if(!needAsync)return;
     if(!syncHits.length)coordFail(t('navMsg.searchingAddr'));
     searchTimer=setTimeout(()=>{
@@ -818,8 +836,8 @@ function buildBigMap(){
         const searchTrack=game.track;
         const isAddr=typeof navParseAddressQuery==='function'&&!!navParseAddressQuery(raw);
         const hasAddrHit=isAddr&&searchHits.length&&searchHits[0].kind==='address';
-        let hits=(!isAddr||hasAddrHit)&&searchHits.length?searchHits:(typeof navSearchPlaces==='function'?navSearchPlaces(raw,10):[]);
-        const needAsync=!hasAddrHit&&typeof navShouldSearchAsync==='function'&&typeof navSearchPlacesAsync==='function'
+        let hits=(!isAddr||hasAddrHit)&&searchHits.length?searchHits:findPlaces(raw);
+        const needAsync=!hits[0]?.trail&&!hasAddrHit&&typeof navShouldSearchAsync==='function'&&typeof navSearchPlacesAsync==='function'
           &&(isAddr||navShouldSearchAsync(raw,hits));
         if(needAsync){
           const seq=++searchSeq;
@@ -848,7 +866,8 @@ function buildBigMap(){
     const elevation=y==null?'':' · '+t('hud.geo.alt',{y:y.toFixed(1)});
     if(game.track.nation){ // 全国世界：目标可能在未驻留分区——样点吸附交给确认后的 N.teleport（窗口换驻后 cityNearest）
       centerOn(x,z,2000);
-      tpShow({point:{x,z},target:{x,z,y},label:lat.toFixed(5)+'°, '+lon.toFixed(5)+'°'+elevation});
+      const trail=game.track.park?.nearest(x,z,2.5,y);
+      tpShow(trail&&(y==null||Math.abs(trail.y-y)<3)?pickMakara(trail):{point:{x,z},target:{x,z,y},label:lat.toFixed(5)+'°, '+lon.toFixed(5)+'°'+elevation});
       coordInput.blur();
       return;
     }
@@ -1028,6 +1047,7 @@ function buildBigMap(){
         cv.title=game.track.nation==='nz'?t('bigmap.tip.nz'):t('bigmap.tip.drag');
         for(const id of ['city-map-attribution','city-terrain-attribution'])$(id).classList.toggle('hidden',!game.track.cityMap);
         $('city-imagery-attribution').classList.toggle('hidden',!(game.track.cityMap&&(sat.on||window.WELLINGTON_HD)));
+        $('makara-attribution')?.classList.toggle('hidden',!game.track.park);
         const terrainLink=$('city-terrain-attribution');
         if(game.track.cityMap&&cityApi?.terrainCredit){terrainLink.textContent=cityApi.terrainCredit[0];terrainLink.href=cityApi.terrainCredit[1]}
         const credits=game.track.survey?.index?.credits;

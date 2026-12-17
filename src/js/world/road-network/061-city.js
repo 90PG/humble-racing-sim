@@ -1149,6 +1149,8 @@ function cityCarInWater(car){
   const {x,z}=car.position,track=game.track,land=track.land;
   if(!cityWaterAt(land,x,z))return false;
   const y=car.refY??car.position.y;
+  const trail=track.park?.nearest(x,z,2,y);
+  if(trail?.s.deck&&Math.abs(trail.y-y)<1.5&&trail.distance<trail.trail.width*.5+.2)return false;
   const reach=track.spatial.maxSpan+track.width*.5+CITY_SHOULDER_WIDTH+1;
   for(const i of citySamplesNear(x,z,reach,cityWaterTmp)){
     roadFoot(i,x,z);

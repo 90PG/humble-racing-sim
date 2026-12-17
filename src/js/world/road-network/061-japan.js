@@ -593,7 +593,8 @@ function makeNationWorld(cfg){
   // 真实赛道（src/data/nation-tracks.js，OSM 主环按 aeqd 同帧变换的世界坐标）：注入 mergedMap
   // 变成普通路行——贴 Esri 影像的真实位置赛道，可漫游可传送；缺席（base 站）时零开销
   const TRACKS=(typeof NATION_TRACKS!=='undefined'&&NATION_TRACKS&&NATION_TRACKS[cfg.key])||[];
-  const N={cfg,
+  const park=cfg.key==='nz'&&typeof NZ_MAKARA!=='undefined'?RallyRuntime.makaraTrails(NZ_MAKARA):null;
+  const N={cfg,park,
     key:cfg.key,api:null,world:null,track:null,currentBuilt:null,
     trunk:null,dem900:null,
     packs:new Map(),            // id → 解析后的分区包（v2 只有块表，道路按窗口解码进 _blocks）
@@ -622,7 +623,7 @@ function makeNationWorld(cfg){
     const drive=cityToNation(o,mark.driveX??mark.x,mark.driveZ??mark.z);
     return {...mark,...target,driveX:drive.x,driveZ:drive.z,region:o.config.region};
   }
-  N.cityEntries=()=>N.cityOverlays.flatMap(o=>(o.api.landmarks||[]).map(m=>cityPoi(o,m)));
+  N.cityEntries=()=>N.cityOverlays.flatMap(o=>(o.api.landmarks||[]).map(m=>cityPoi(o,m))).concat(park?.entries||[]);
   function nationToCity(overlay,x,z){
     const [lon,lat]=nationAeqdToGeo(x,-z,cfg.aeqd);
     const [east,north]=nationGeoToUtm(lon,lat,overlay.config.utm.zone,overlay.config.utm.south!==false);
@@ -936,6 +937,7 @@ function makeNationWorld(cfg){
       if(!scenic)height=detail.dem.nativeSample(x,z,height);
     }
     if(landmarkTerrain)height=landmarkTerrain.terrain(x,z,height);
+    if(park)height=park.dem.height(x,z,height);
     return survey?survey.terrain(x,z,height):height;
   };
   N.activeCityOverlays=()=>N.cityOverlays.filter(o=>o.data&&N.resident.includes(o.config.region));
@@ -1794,7 +1796,7 @@ function makeNationWorld(cfg){
       if(!blocks.has(key))blocks.set(key,[]);
       blocks.get(key).push(block);
     }
-    const tr={samples,count,long:true,roam:true,cityMap:true,nation:N.key,cityId:N.key,mapVersion:N.version,details:map.details,loop:false,width,
+    const tr={samples,count,park,long:true,roam:true,cityMap:true,nation:N.key,cityId:N.key,mapVersion:N.version,details:map.details,loop:false,width,
       onJunction:(patch,x,y,z)=>cityIntersectionHeight(patch,x,z,-Infinity,y+1.3,true)>=y-1.3,
       chunks:Math.ceil(count/LONG_CHUNK),checkpoints:[],finish:count,length,natBounds:sb,blocks,survey:N.survey,rails:N.rails,streets:N.streets,
       nearest:cityNearest,surface:roamSampleSurface,roamJunctions:[],junctionBySample,
@@ -1913,6 +1915,11 @@ function makeNationWorld(cfg){
         }
       }else if(st.nation==='nz'&&(st.landmarkEntry||params.get('stage')===st.id&&params.has('at'))){
         si=nzStartNearLandmark(x,z,st.landmarkEntry,N.api.landmarks);
+        const pin=park?.nearest(x,z,st.trailEntry?6:2.5,null,st.trailEntry);
+        if(pin&&(!st.landmarkEntry||st.trailEntry)){
+          game.track.startPose=park.pose(pin);
+          si=cityNearest(pin.x,pin.z).index;
+        }
       }else si=citySpawnNear(x,z).index;
       if(st.randomRegionEntry){
         const inside=p=>RallyRuntime.regionDistance(st.nat.outline,p.x,p.z)===0;
@@ -2563,12 +2570,15 @@ function makeNationWorld(cfg){
   N.teleport=async function(x,z,y=null,active=()=>true,onStep,arrival=null){
     const stage=game.stageDef,initialWindow=N.windowSeq;
     const reach=arrival?.maxDistance??800;
+    const pin=arrival?.trail&&park?.nearest(x,z,5,y,arrival.trail);
+    if(arrival?.trail&&!pin)return false;
     const current=()=>transfer===job&&game.stageDef===stage&&active();
     const job={current};
     transfer=job;
     let landed=false;
     try{
       const accept=track=>{
+        if(pin&&track.park===park)return true;
         const p=track.positions;
         return citySamplesNear(x,z,reach,[],track).some(i=>(p[4*i]-x)**2+(p[4*i+2]-z)**2<=reach**2);
       };
@@ -2578,7 +2588,8 @@ function makeNationWorld(cfg){
       onStep?.('land');
       const hit=cityNearest(x,z,-1,y);
       // cityNearest 无路时返回救车用的起点索引，不能用作传送落点。
-      if(hit.index>=0&&hit.distance<=reach)landed=game.race.teleportTo(hit.index,arrival);
+      if(pin)landed=game.race.teleportTo(Math.max(0,hit.index),{...arrival,pose:park.pose(pin)});
+      else if(hit.index>=0&&hit.distance<=reach)landed=game.race.teleportTo(hit.index,arrival);
       return landed;
     }finally{
       if(transfer===job){
@@ -3046,8 +3057,8 @@ function citySpawnNear(x,z){
 }
 
 // 大地图点路传送（track.nation 时 511 走这里）
-async function nationTeleport(x,z,y=null,current,onStep){
-  return NATIONS[game.track.nation].teleport(x,z,y,current,onStep);
+async function nationTeleport(x,z,y=null,current,onStep,arrival){
+  return NATIONS[game.track.nation].teleport(x,z,y,current,onStep,arrival);
 }
 
 // 发车卡入册（STAGES 尾部追加，索引只增不动）——双重判定：索引注册在场 + 该国包确实在本站

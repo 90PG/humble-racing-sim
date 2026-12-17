@@ -128,7 +128,11 @@ const sfInfo=SURFACE_PARAMS[game.car.surface];hudTxt($('surface-center'),t('surf
 {const rh=$('road-hud');
 if(roam){
   if(rh){
-    const roadName=trName(ROAM_ROADS[game.track.samples[game.car.trackIndex].road]?.label||'');
+    const path=game.track.park?.nearest(game.car.position.x,game.car.position.z,3,game.car.refY);
+    const roadName=path&&Math.abs(path.y-game.car.refY)<2?
+      (path.s.deck&&path.trail.bridges.some(b=>b.way===484163269)?'Wild at Heart · ':'')+path.name+
+        (path.trail.part?' '+path.trail.part:'')+(path.trail.provisional?' *':''):
+      trName(ROAM_ROADS[game.track.samples[game.car.trackIndex].road]?.label||'');
     const hasNav=!!(nav.active&&nav.route);
     hudCls(rh,'hidden',!roadName&&!hasNav);
     const rn=$('road-hud-name'),rnav=$('road-hud-nav');

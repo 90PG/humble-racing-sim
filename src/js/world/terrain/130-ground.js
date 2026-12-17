@@ -215,6 +215,7 @@ function contactHeight(x,z,hint,ref){
     }else height=groundHeight(x,z)-(game.track.cityMap?0:.12);
   }
   if(game.track.cityMap&&ref!=null&&game.track.samples[hint]?.level<-1)height=Math.min(height,ref-.6);
+  if(game.track.park)height=game.track.park.height(x,z,height,ref);
   if(!game.track.roadContact&&!stream)return height;
   const S=game.track.samples,n=game.track.count;
   if(stream||game.track.long||game.stageDef.streamCircuit){

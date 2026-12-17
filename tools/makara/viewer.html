@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mākara Peak · 山地车公园 3D 线路图</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#edf2e8;--ink:#102622;--mute:#a6b9b1;--lime:#ceef84;--line:#ffffff22;--panel:#112523;--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;font:14px/1.5 system-ui,"PingFang SC",sans-serif;color:var(--paper);display:flex;width:100vw;height:100dvh;background:#0c1b1c;overflow:hidden}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:7px;background:transparent}
+button,select{cursor:pointer}
+button:hover,select:hover{background:#324a45}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+[hidden]{display:none!important}
+aside{width:322px;flex:none;background:var(--panel);display:flex;flex-direction:column;border-right:1px solid var(--line);z-index:3}
+header{padding:25px 23px 14px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--lime);letter-spacing:1.8px;font:600 11px var(--mono)}
+.brand svg{width:39px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round}
+h1{margin:0;font-size:37px;line-height:1.07;letter-spacing:-1.6px}
+.subtitle{color:var(--mute);font-size:13px;margin-top:7px}
+.stats{display:flex;gap:18px;margin:19px 0 5px}
+.stats b{display:block;font:500 22px/1.2 var(--mono);color:var(--paper)}
+.stats span{font-size:11px;color:var(--mute)}
+.note{color:var(--mute);font-size:11px}
+.search{padding:0 19px 12px;border-bottom:1px solid var(--line)}
+#query{display:block;width:100%;background:#0b1a18;border:1px solid #38534d;padding:10px 13px;font-size:13px}
+#query::placeholder{color:#91a6a1}
+.filter{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px}
+#grade{font-size:12px;background:#203934;padding:6px 8px;max-width:156px}
+#count{font-size:12px;color:var(--mute)}
+#list{flex:1;overflow:auto;min-height:0;padding:6px 10px;scrollbar-color:#526964 transparent;scrollbar-width:thin}
+.route{display:flex;align-items:center;width:100%;gap:11px;text-align:left;padding:10px 9px}
+.route:not(.selected):hover{background:#213934}
+.route.selected{background:#29473c;box-shadow:inset 3px 0 var(--lime)}
+.route i{font:600 11px var(--mono);font-style:normal;padding:5px 4px;border-radius:4px;min-width:27px;color:var(--ink);text-align:center}
+.route b{display:block;font-size:13px;color:#f0f4eb;font-weight:560;line-height:1.3}
+.route small{display:block;color:var(--mute);font-size:11px;line-height:1.45;margin-top:4px}
+.route em{font:11px var(--mono);margin-left:auto;flex-shrink:0;color:#c1d1ca}
+.route mark{background:none;color:#ffcd8f}
+footer{border-top:1px solid var(--line);padding:11px 21px;color:#a2b6ae;font-size:10px}
+footer a{color:inherit}
+main{flex:1;min-width:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#28423f,#101f21 75%);isolation:isolate}
+main:before{position:absolute;inset:0;content:"";opacity:.19;background-image:radial-gradient(#aad7b1 0.6px,transparent .9px);background-size:23px 23px;mask-image:linear-gradient(35deg,black,transparent 52%,black)}
+#world,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}
+#world{cursor:grab;touch-action:none}
+#world:active{cursor:grabbing}
+#overlay{pointer-events:none}
+.controls,.tools,#detail,#hint,.legend,#menu{position:absolute;border:1px solid #adc8b533;background:#0e211fee;box-shadow:0 5px 19px #030e1021;border-radius:10px;backdrop-filter:blur(9px)}
+.controls{left:22px;top:21px;display:flex;gap:2px;padding:4px}
+.controls button,.tools button{padding:8px 13px;font-size:13px;font-weight:550}
+button[aria-pressed="true"]{background:var(--lime);color:#132925}
+.tools{right:22px;top:21px;display:grid;padding:4px;gap:3px}
+.tools button{font:21px/1 var(--mono);width:36px;height:35px;padding:0}
+#north svg{width:22px;transform-origin:center}
+.legend{bottom:23px;left:22px;padding:11px 15px;font-size:11px;display:flex;align-items:center;flex-wrap:wrap;gap:13px;color:#d4e0da}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:14px;border-top:3px solid;border-radius:1px}
+#hint{right:23px;bottom:24px;color:var(--mute);font-size:11px;padding:10px 13px}
+#detail{left:22px;bottom:22px;width:min(445px,calc(100% - 44px));padding:16px 19px}
+#detail h2{font-size:20px;line-height:1.2;margin:0 30px 6px 0}
+#meta,#status{font-size:12px;color:#c1d2c9}
+#status{margin-top:4px;color:#ffcf95}
+#close{position:absolute;right:9px;top:7px;font-size:24px;line-height:30px;width:31px;color:#d0ddcf}
+#profile{cursor:crosshair;display:block;width:100%;height:75px;margin-top:9px;touch-action:none}
+#detail nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+#detail nav button{font-size:12px;background:#29433f;padding:6px 10px}
+#detail nav button:hover{background:#40615b}
+#detail nav button[aria-pressed="true"]{color:var(--lime)}
+#readout{margin-left:auto;font:11px var(--mono);color:#cfdecf}
+#loading{position:absolute;top:50%;width:100%;text-align:center;color:var(--lime);pointer-events:none}
+#menu,#hide{display:none}
+@media(max-width:1220px){#hint{display:none}aside{width:290px}.legend{gap:9px}}
+@media(max-height:730px){header{padding-top:14px}.brand{margin-bottom:8px}.stats{margin-top:10px}h1{font-size:31px}}
+@media(max-width:850px){
+ aside{display:none;position:absolute;height:100%;width:min(335px,93%);box-shadow:0 0 0 100vw #02121180}
+ aside.open{display:flex}#menu,#hide{display:block;position:absolute;padding:8px 12px}
+ #hide{top:15px;right:15px;font-size:18px}
+ #menu{top:14px;left:10px;font-size:12px}
+ .controls{top:14px;left:69px;padding:3px}.controls button{font-size:12px;padding:5px 7px}
+ .tools{right:12px;top:70px}.legend{left:10px;right:10px;bottom:12px;gap:8px 12px;max-width:455px}
+ #detail{bottom:10px;left:10px;padding:14px;width:calc(100% - 20px);max-width:445px}
+ #profile{height:64px}.tools button{width:31px;height:32px}
+}
+</style>
+</head>
+<body>
+<aside id="panel">
+<header>
+<div class="brand"><svg viewBox="0 0 44 26" aria-hidden="true"><path d="m1 23 12-18 9 13L31 3l12 20H1Zm10 0 4-5m16-5 5 10M12 12l4 1 1-2"/></svg> WELLINGTON · NZ</div>
+<h1>Mākara Peak</h1>
+<div class="subtitle">山地车公园　/　3D 线路图</div>
+<div class="stats">
+<span><b id="distance"></b>建模公里</span>
+<span><b id="number"></b>分段</span>
+<span><b id="bridges"></b>桥梁</span>
+<span><b id="forks"></b>接点</span>
+</div>
+<div class="note">含共用道、并行选线、支路及暂拟段</div>
+<button id="hide" aria-label="收起线路目录">×</button>
+</header>
+<section class="search">
+<input id="query" type="search" placeholder="搜索线路或桥名" aria-label="搜索线路或桥名" autocomplete="off">
+<div class="filter"><select id="grade" aria-label="按难度或类型筛选">
+<option value="">全部分段</option><option value="2">G2 · 初级</option><option value="3">G3 · 中级</option>
+<option value="4">G4 · 进阶</option><option value="5">G5 · 专家</option><option value="6">G6 · 极限</option>
+<option value="bridge">含桥梁</option><option value="access">共用道与接入段</option><option value="draft">暂拟或推断段</option>
+</select><span id="count"></span></div>
+</section>
+<div id="list"></div>
+<footer>资料截至 2026-12-17，实地开放情况请查<a href="https://makarapeak.bike/" target="_blank" rel="noopener">园区公告</a>。<br>
+<a href="https://gis.wcc.govt.nz/arcgis/rest/services/Parks/WCC_Tracks/MapServer/0">WCC Tracks</a> · Toitū Te Whenua LINZ 2025 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
+© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a></footer>
+</aside>
+<main id="stage">
+<canvas id="world" aria-label="拖动旋转，滚轮缩放，右键或按住 Shift 拖动平移" tabindex="0"></canvas>
+<canvas id="overlay" aria-hidden="true"></canvas>
+<button id="menu">目录</button>
+<div class="controls">
+<button id="home" aria-pressed="true">全园</button>
+<button id="plan">俯视</button>
+<button id="swing">吊桥</button>
+<button id="toggle" aria-pressed="true">线网</button>
+</div>
+<div class="tools">
+<button id="north" title="朝北" aria-label="朝北"><svg viewBox="0 0 24 24"><path d="M12 1 4 23 12 18Z" fill="#ceef84"/><path d="M12 1 20 23 12 18Z" fill="#9aad99"/></svg></button>
+<button id="plus" aria-label="放大">+</button>
+<button id="minus" aria-label="缩小">−</button>
+</div>
+<div class="legend" id="legend"></div>
+<div id="hint">拖动旋转　右键平移　滚轮缩放</div>
+<article id="detail" hidden>
+<button id="close" aria-label="返回全园">×</button>
+<h2 id="title"></h2><div id="meta"></div><div id="status"></div>
+<canvas id="profile" role="img" aria-label="海拔剖面，点击定位到该处"></canvas>
+<nav><button id="fit">整段</button><button id="focus">近看路面</button>
+<button id="span">查看桥梁</button><output id="readout"></output></nav>
+</article>
+<div id="loading">正在生成山体与线路…</div>
+</main>
+<!-- INLINE -->
+</body>
+</html>
