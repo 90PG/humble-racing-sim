@@ -1407,7 +1407,7 @@ function carGlassNormals(geometry,start,indices){
 
 function buildCarCabin(parent,shape,roof,glass,paint){
   if(shape.mesh){
-    // G80 的窗框和车柱随车身改色，碳纤维顶板单独改色。
+    // 窗框和车柱随车身改色，顶板单独改色。
     carFacets(parent,carMeshPart(shape.mesh,'roof'),roof).userData.hideInHoodView=true;
     carFacets(parent,carMeshPart(shape.mesh,'frame'),paint).userData.hideInHoodView=true;
     const panes=carFacets(parent,carMeshPart(shape.mesh,'glass'),glass);
@@ -1668,31 +1668,6 @@ function buildConvertibleCabin(parent,shape,trim,glass){
     }
   }
   finish();
-}
-
-function build458Stripe(parent,shape){
-  const {body,roofline}=shape;
-  const [rear,shoulder,hood,nose]=body.map(([z,,y])=>[z,y]);
-  const deckPoint=(z,a,b)=>[z,lerp(a[1],b[1],(z-a[0])/(b[0]-a[0]))];
-  const panels=[
-    [rear,shoulder],
-    [shoulder,deckPoint(roofline.at(-1)[0]-.015,shoulder,hood)],
-    [deckPoint(roofline[0][0]+.015,shoulder,hood),hood],
-    [hood,nose],
-    [roofline[2],roofline[1]]
-  ];
-  for(const [color,lanes] of [[0x244178,[[-.105,.105]]],[0xf1eee4,[[-.154,-.105],[.105,.154]]]]){
-    const material=new T.MeshStandardMaterial({color,roughness:.86});
-    const deck=[],roof=[];
-    for(const [i,[[z0,y0],[z1,y1]]] of panels.entries()){
-      for(const [left,right] of lanes)carQuad(i===panels.length-1?roof:deck,
-        [left,y0+.004,z0],[left,y1+.004,z1],[right,y1+.004,z1],[right,y0+.004,z0]);
-    }
-    carFacets(parent,deck,material).castShadow=false;
-    const roofStripe=carFacets(parent,roof,material);
-    roofStripe.castShadow=false;
-    roofStripe.userData.hideInHoodView=true;
-  }
 }
 
 function buildStiAero(parent,shape,paint,grille){
@@ -2167,22 +2142,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       for(const side of [-1,1])carBox(parent,trim,.17,.081,.12,.948*side,.87,.46);
       carBox(parent,trim,1.58,.035,.12,0,.884,-2.156);
       break;
-    case 'f458italia':
-    case 'f458speciale': {
-      const [z0,,y0]=body.at(-2),[z1,,y1]=body.at(-1);
-      for(const side of [-1,1]){
-        const lens=[[.51,2.205],[.62,2.17],[.78,1.80],[.69,1.87]];
-        const points=lens.map(([x,z])=>[side*x,lerp(y0,y1,(z-z0)/(z1-z0))+.008,z]);
-        panel(headlights,side>0?points:points.reverse());
-      }
-      roundLights(.692,.708,.075,false);
-      const inlet=[[.09,.208],[.583,.187],[.614,.332],[.148,.334]];
-      endPanel(grille,inlet,true);
-      endPanel(grille,inlet.map(([x,y])=>[-x,y]).reverse(),true);
-      for(const x of [-.113,0,.113])endPanel(grille,circle(x,.258,.044,8),false);
-      if(shape.stripe)build458Stripe(parent,shape);
-      break;
-    }
     case 'a3rally':
       endPanel(grille,[[-.36,.414],[.36,.414],[.49,.665],[-.49,.665]],true);
       rectLights(.615,.686,.25,.058,true);
@@ -2195,11 +2154,27 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.355,.93,.072),true);
       endPanel(grille,rect(0,.698,.374,.12),false);
       break;
+    case 'f458italia':
+    case 'f458speciale':
     case 'm3g80': {
       const mesh=shape.mesh;
       carMeshPart(mesh,'head',headlights);
       carMeshPart(mesh,'tail',taillights);
       carMeshPart(mesh,'accent',grille);
+      if(mesh.housing)carFacets(parent,carMeshPart(mesh,'housing'),paint).name='Mirror housings';
+      if(mesh.metal){
+        const metal=new T.MeshStandardMaterial({color:0x939ea5,roughness:.4,metalness:.58});
+        carFacets(parent,carMeshPart(mesh,'metal'),metal).castShadow=false;
+      }
+      // Speciale 的条纹按机盖、车顶和尾盖的折线分面。车顶条纹随顶板隐藏。
+      if(mesh.blue)for(const [part,roofPart,color] of [['blue','roofBlue',0x244178],['white','roofWhite',0xf1eee4]]){
+        const material=new T.MeshStandardMaterial({color,roughness:.52});
+        carFacets(parent,carMeshPart(mesh,part),material).castShadow=false;
+        const stripe=carFacets(parent,carMeshPart(mesh,roofPart),material);
+        stripe.castShadow=false;
+        stripe.userData.hideInHoodView=true;
+        stripe.name='Roof stripe';
+      }
       carFacets(parent,carMeshPart(mesh,'grille'),new T.MeshStandardMaterial({color:0x0b1016,roughness:.78})).castShadow=false;
       const mirrorFace=new T.MeshStandardMaterial({color:0x667785,metalness:.5,roughness:.26});
       carFacets(parent,carMeshPart(mesh,'mirror'),mirrorFace).name='Mirror glass';

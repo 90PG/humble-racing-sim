@@ -1,17 +1,26 @@
 'use strict';
+import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
 import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
 
 // 车身：[纵向位置, 半宽, 高度]。座舱：[前高度, 前半宽, 后端, 前端, 后半宽, 后高度]。
-const F458_SHAPE={
-  rimColor:0xb9bfc6,
-  sill:.135,bumperInset:.09,frontInset:.13,archLiners:true,
-  body:[[-2.2635,.84,.788],[-1.80,.9685,.854],[1.76,.941,.719],[2.2635,.72,.455]],
-  cabin:[[.753,.666,-1.77,.83,.671,.852],[1.213,.496,-.53,.15,.517,1.175]],
-  roofline:[[.83,.753],[.15,1.213],[-.53,1.175],[-1.77,.852]],
-  glassRoof:[0,2],rearPillar:-1.08
-};
+// F142 硬顶的共用侧窗和车顶投影。两款车的包围、灯座、轮拱和饰件分别由 Blender 导出。
+// 取点和四视叠图见 reference/blueprints/Ferrari-458-{Italia,Speciale}。
+function f458Shape(mesh,special){
+  const drop=special?.01:0;
+  const profile=points=>points.map(([z,y])=>[z,y-drop]);
+  return {
+    mesh,rimColor:0xb9bfc6,sill:special?.131:.144,frontSill:special?.185:.198,archLiners:true,
+    body:special
+      ?[[-2.119,.31,.48],[-1.7,.9755,.829],[1.39,.958,.797],[2.452,.285,.453]]
+      :[[-2.108,.31,.48],[-1.71,.9685,.829],[1.39,.95,.797],[2.419,.235,.489]],
+    cabin:[[.804-drop,.805,-.812,.859,.687,.986-drop],[1.213-drop,.562,-.322,.07,.573,1.196-drop]],
+    windscreen:[.823-drop,.742,1.39,1.213-drop,.546,.377],
+    roofline:profile([[.859,.804],[.335,1.162],[.07,1.213],[-.322,1.196],[-.518,1.16],[-.812,.986],[-.317,.882],[.339,.806]]),
+    sideGlass:profile([[.759,.827],[.255,1.115],[.067,1.146],[-.328,1.097],[-.702,1.002],[-.307,.923],[.258,.852]])
+  };
+}
 
 // 三厢车俯视截面。lamp 为灯座折线的 [半宽, 进深]，末两点确定回到翼子板的方向。
 // 后杠前两折与灯座平行，给出三处折点的半宽、上沿第一折的半宽和外角斜率。
@@ -235,14 +244,8 @@ const CAR_SHAPES={
     roofline:[[.75,.806],[.03,1.22],[-.60,1.237],[-1.96,.9]],
     glassRoof:[0,2]
   },
-  // 外观参考 458 Italia，轴距 2650 mm，车宽 1937 mm，车高 1213 mm。
-  f458italia:F458_SHAPE,
-  f458speciale:{
-    ...F458_SHAPE,stripe:true,
-    body:[[-2.2855,.84,.788],[-1.80,.9755,.854],[1.76,.948,.744],[2.2855,.72,.455]],
-    cabin:[[.753,.666,-1.77,.83,.671,.852],[1.203,.496,-.53,.15,.517,1.165]],
-    roofline:[[.83,.753],[.15,1.203],[-.53,1.165],[-1.77,.852]]
-  },
+  f458italia:f458Shape(f458ItaliaMesh,false),
+  f458speciale:f458Shape(f458SpecialeMesh,true),
   // 原型参考：Audi A3 Sportback 拉力版（《飞驰人生3》）
   a3rally:{
     rimColor:0xe1e2de,
