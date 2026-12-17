@@ -173,7 +173,9 @@ function buildRoamMap(){
     }else route=null;
   };
   return()=>{
-    const yaw=game.car.yaw,{x,z}=game.car.position,sin=Math.sin(yaw),cos=Math.cos(yaw),scale=w/430*miniMapZoom;
+    const yaw=game.car.yaw,{x,z}=game.car.position,sin=Math.sin(yaw),cos=Math.cos(yaw);
+    const inPark=game.car.spec?.bicycle&&game.track.park?.contains(x,z);
+    const scale=w/(inPark?95:430)*miniMapZoom;
     if(compass&&yaw!==previousYaw){
       // +Z points south in world coordinates; at yaw 0 the top of the map is south.
       compass.style.setProperty('--map-angle',(yaw+Math.PI)+'rad');

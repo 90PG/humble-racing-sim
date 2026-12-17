@@ -60,6 +60,7 @@ const VEHICLE_FACES={
   gsxr750:      {layout:'sportbike',tach:16,accent:'#ffd086'},
   vstrom650:    {layout:'adventure',tach:12,accent:'#ccdbbe'},
   mt03:         {layout:'inverse',tach:14,accent:'#c6f4ff'},
+  mtb:          {layout:'cycle',accent:'#b6edcf'},
   monkey125:    {layout:'roundLcd',accent:'#d6dfc6'},
   mc22:         {layout:'screamer',speed:180,tach:20,accent:'#ffd991',needle:'#ff8359'},
   hybrid12:     {layout:'aqua',accent:'#80ddfb'},
@@ -340,6 +341,14 @@ function vehicleInstrumentFace(face,spec,compact=false){
     }
     return s+instrument(43,'tach',36)+kmh(144,41,44)+gear(100,65,17)+number('rpm',151,71,16,accent)+text(190,70,8,'RPM',sub);
   }
+  if(layout==='cycle'){
+    const art=rect(4,3,352,126,'#102d2c',15)+rect(11,10,338,112,'#163e3a',10)
+      +velocity(78,75,53)+gear(165,61,34)
+      +number('rpm',248,55,32,accent)+text(308,54,13,'RPM',sub)
+      +number('watts',248,93,30)+text(308,92,14,'W',sub)
+      +path('M34 109H321',track,4)+progress('rpmArc','M34 109H321',accent,4,spec.maxRpm);
+    return `<svg viewBox="0 0 360 132" text-anchor="middle" aria-hidden="true">${art}</svg>`;
+  }
   if(compact)return `<svg viewBox="0 0 210 80" text-anchor="middle" aria-hidden="true">${smallFace()}</svg>`;
   let art;
   switch(layout){
@@ -455,6 +464,7 @@ function createVehicleInstruments(host){
       switch(b.reading){
         case 'speed':case 'road':case 'speedArc':v=speed;break;
         case 'gear':v=gear;break;
+        case 'watts':v=Math.round(car.watts||0);break;
         case 'hours':v=mins%720;break;
         case 'minutes':v=mins%60;break;
         case 'power':case 'charge':{

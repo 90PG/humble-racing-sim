@@ -38,13 +38,14 @@ test('each selectable model is classified and every control has a localized labe
     const spec = game.simulation.CAR_SPECS[id];
     assert.equal(engine === 'electric', !!spec.electric);
     assert.equal(item.drive, spec.drive);
-    assert.equal(item.cylinders, String(spec.cyl));
+    assert.equal(item.cylinders, spec.bicycle ? 'pedal' : String(spec.cyl));
     for (const [field, options] of Object.entries(CAR_FACETS)) {
       assert.ok(options.includes(field === 'engine' ? engine : item[field]), id + ' ' + field);
     }
   }
   assert.equal(counts.group.all, order.length);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'campervan', 'bus', 'logtruck', 'stocktruck', 'milktruck', 'containertruck', 'fv2653', 'fp1640', 'tractor']);
+  assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
   assert.deepEqual(ids(browse({query:'半挂'})), ['fv2653','fp1640']);
   assert.deepEqual(ids(browse({group:'bike'})), ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);

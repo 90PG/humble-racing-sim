@@ -153,6 +153,7 @@ export default {
   '惠灵顿轮渡码头':{en:'Wellington Ferry Terminal',always:1},
   '皮克顿轮渡码头':{en:'Picton Ferry Terminal',always:1},
   '天空塔':{en:'Sky Tower',always:1},
+  'Mākara Peak 山地车公园':{en:'Mākara Peak Mountain Bike Park',always:1},
   '胡卡瀑布':{en:'Huka Falls',always:1},
   '好牧羊人教堂':{en:'Church of the Good Shepherd',always:1},
   '摩拉基大圆石':{en:'Moeraki Boulders',always:1},

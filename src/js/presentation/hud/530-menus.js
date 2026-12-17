@@ -258,6 +258,14 @@ function syncSettings(){
   syncChoice('daylight',lightMode());
   syncChoice('mute',settings.muted?'1':'0');
   syncChoice('car',settings.car);
+  const cycling=CAR_SPECS[settings.car]?.bicycle;
+  for(const [key,label] of [['gas','pedal'],['hand','hop']]){
+    const button=document.querySelector(`#touch [data-control="${key}"]`);
+    if(button){
+      button.dataset.i18n='touch.'+(cycling?label:key);
+      button.textContent=t(button.dataset.i18n);
+    }
+  }
   syncChoice('camera',cameraMode);
   if(game.instruments){
     syncChoice('dashboard',settings.dashboard);
@@ -477,7 +485,7 @@ function renderHomeCars(reveal=false,resetScroll=false){
   homeCarControls(view);
   row.innerHTML=view.results.map(({id,drive,ps,mass,seconds})=>{
     const sel=id===settings.car,img=GARAGE_IMAGES[id];
-    const stats=carCriteria.sort==='sprint'?'0–100 · '+(seconds==null?'—':seconds.toFixed(2)+' s')
+    const stats=CAR_SPECS[id].bicycle?CAR_SPECS[id].peakWatts+' W · '+CAR_SPECS[id].bike.kerb+' kg':carCriteria.sort==='sprint'?'0–100 · '+(seconds==null?'—':seconds.toFixed(2)+' s')
       :carCriteria.sort==='ratio'?Math.round(ps*1000/mass)+' PS/t · '+ps+' PS':ps+' PS · '+mass+' kg';
     return `<button class="home-card${sel?' on':''}" data-home-car="${id}" aria-pressed="${sel}"><em>${DRIVE_LABELS[drive][1]}</em>${img?`<img src="${img}" alt="" draggable="false">`:''}<span class="hc-txt"><b>${t('car.'+id+'.tag')}</b><span>${stats}</span></span></button>`;
   }).join('');
@@ -501,7 +509,8 @@ function updateHomeArrows(row){
 function syncHomePreview(){
   const button=$('home-audio-preview');
   button.setAttribute('aria-pressed',String(game.audio.previewThrottleHeld()));
-  button.disabled=params.has('noaudio');
+  button.hidden=!!CAR_SPECS[settings.car]?.bicycle;
+  button.disabled=button.hidden||params.has('noaudio');
 }
 function renderHome(revealSelection=false, previousButton=null, restoreFocus=false){
   const raceOn=homeTab==='race';
@@ -524,6 +533,7 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
     homeStage=(window.WELLINGTON_HD?available.find(i=>STAGES[i].nat?.id===region):undefined)??available[0];
   }
   const stage=STAGES[homeStage],sp=CAR_SPECS[settings.car],carImg=$('home-start-car');
+  syncHomePreview();
   $('home-start-track').src=stageThumb(homeStage);
   $('home-stage-name').textContent=stage.id?tOr('stage.'+stage.id+'.name',stage.name):stage.name;
   const picker=!!$('nz-picker')&&stage.nation==='nz'&&typeof renderNzPicker==='function';
@@ -531,7 +541,7 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   else renderHomeLandmarks(available);
   if(!picker)$('home-stage-detail').textContent=homeMark?homeMarkName(homeMark):stage.tag+' · '+stageCardSub(stage);
   $('home-car-name').textContent=t('car.'+settings.car+'.tag');
-  $('home-car-detail').textContent=t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
+  $('home-car-detail').textContent=sp.bicycle?t('mtb.drive')+' · '+sp.peakWatts+' W':t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
   carImg.classList.toggle('hidden',!GARAGE_IMAGES[settings.car]);
   if(GARAGE_IMAGES[settings.car])carImg.src=GARAGE_IMAGES[settings.car];
   $('home-drive-label').textContent=stage.roam?t('menu.driveManualOnly'):t('home.drive.label');
@@ -643,7 +653,7 @@ async function startHomeRace(){
   if(homeStarting)return;
   const index=homeStage,stage=STAGES[index],mark=homeMark,initialRound=game.race.round;
   const target=mark&&stage.nation
-    ?{...stage,landmarkEntry:true,trailEntry:mark.trail,nat:{...stage.nat,start:[mark.driveX??mark.x,mark.driveZ??mark.z]}}
+    ?nzDepartureStage(stage,mark,settings.car)
     :homeRegionEntry(stage);
   const current=()=>homeTab==='race'&&homeStage===index&&game.race.round===initialRound&&game.race.state==='title';
   if(!stageAvailable(target))return;

@@ -25,9 +25,13 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 ### Mākara Peak 山地车公园
 
-在新西兰出发菜单搜索 `Makara` 或“马卡拉”，可从 Koru、Peak Flow、Gnarleys 或 Wild at Heart 吊桥进入。暂停大地图支持按线路名搜索和传送。试驾时可用 [Koru 入口](http://127.0.0.1:8147/?stage=nz-wellington&car=monkey125&drive=manual&autostart=1&at=-41.2975075,174.72184981) 或 [吊桥中段](http://127.0.0.1:8147/?stage=nz-wellington&car=monkey125&drive=manual&autostart=1&at=-41.29253475,174.70774295)。
+在新西兰地图选择惠灵顿的 **Mākara Peak 山地车公园**。汽车从 South Karori Road 入口出发，在车库选择“自行车 → 软尾山地车”则从 Koru 出发。也可在暂停地图搜索 `Makara` 或“马卡拉”，点击“骑软尾出发”。线路名、吊桥和山顶可单独搜索和传送。
 
-[线路清单与建模说明](reference/makara-peak/README.md)列出了测绘来源、暂拟线和导出步骤。当前版本建好了地形、路面与桥梁，试驾沿用现有车辆系统。
+[从 Koru 骑行](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2975075,174.72184981) · [Peak Flow 下坡](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28868186,174.70720691) · [Wild at Heart 吊桥](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29253475,174.70774295)
+
+W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右移重，C 切换车把视角，R 在附近线路复位。骑手辅助档位越高，沿公园小径的转向修正越强，可以随时主动转向或关闭辅助。
+
+[线路清单和建模说明](reference/makara-peak/README.md)记录测绘来源、暂拟段、[车辆几何和动力参数](reference/makara-peak/bike/README.md)。[独立预览](reference/makara-peak/preview/index.html)可从本地直接打开。
 
 ### 实况时段与天气
 

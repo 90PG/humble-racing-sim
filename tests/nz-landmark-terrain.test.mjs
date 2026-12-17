@@ -72,10 +72,11 @@ test('native landmark grids are aligned, finite and anchored at each model',()=>
     }
   }
   // Huka Falls and the Church of the Good Shepherd use the scenic DEM.
+  // Mākara Peak has a separate LINZ survey covering the whole trail network.
   // Every other selectable site must have its own local survey.
   const sites=new Function(read('js/world/062-nz-landmarks.js')+'\n'+read('js/world/062-wellington-landmarks.js')+
     ';return [...NZ_EXTRA_LANDMARKS,...WELLINGTON_LANDMARKS]')();
-  assert.deepEqual(names,new Set(sites.filter(m=>!['hukafalls','churchofthegoodshepherd'].includes(m.model)).map(m=>m.n)));
+  assert.deepEqual(names,new Set(sites.filter(m=>!['hukafalls','churchofthegoodshepherd','makarapeak'].includes(m.model)).map(m=>m.n)));
   assert.equal(survey.coasts.length,6);
   assert.equal(survey.terrain(286074,-312050,337.4),337.4);
   assert.equal(survey.terrain(-185605,281200,715.2),715.2);

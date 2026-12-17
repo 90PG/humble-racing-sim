@@ -2,6 +2,7 @@
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
+import {mtbShape} from './mountain-bike.mjs';
 import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
 
@@ -825,6 +826,7 @@ const CAR_SHAPES={
   cf450sr:motorcycleShape('cf450sr'),
   zx820rr:motorcycleShape('zx820rr'),
   mt03:motorcycleShape('mt03'),
+  mtb:mtbShape(),
   monkey125:motorcycleShape('monkey125'),
   mc22:motorcycleShape('mc22'),
   sv650:motorcycleShape('sv650'),

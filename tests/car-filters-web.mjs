@@ -62,6 +62,8 @@ async function run(width, height, lang) {
     await result(home, ['pickup15','van20','hiace200','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor']);
     await click(group(home,'bike'));
     await result(home, ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
+    await click(group(home,'bicycle'));
+    await result(home, ['mtb']);
     await click(group(home,'all'));
     await click(toggle(home));
     await act(home,'drive','awd');
@@ -143,7 +145,15 @@ async function run(width, height, lang) {
     await sort(home).selectOption('sprint');
     const times = await home.locator('.hc-txt span').allInnerTexts();
     // Vehicles that cannot reach 100 km/h have no time and sort last.
-    const seconds = times.map(s => s.endsWith('—') ? Infinity : Number(s.split(' · ')[1].split(' ')[0]));
+    const sorted = await ids(home);
+    const seconds = times.map((s,i) => {
+      // A bicycle card shows rider power and bike mass in place of the 0–100 time.
+      if (sorted[i] === 'mtb') {
+        assert.match(s, /W · [0-9.]+ kg$/);
+        return Infinity;
+      }
+      return s.endsWith('—') ? Infinity : Number(s.split(' · ')[1].split(' ')[0]);
+    });
     assert.ok(Number.isFinite(seconds[0]) && seconds.at(-1) === Infinity);
     assert.ok(seconds.every((v,i) => v > 0 && (!i || v >= seconds[i-1])));
     await sort(home).selectOption('default');

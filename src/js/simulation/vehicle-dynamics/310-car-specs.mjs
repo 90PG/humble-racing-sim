@@ -1,6 +1,7 @@
 import { lerp, clamp, damp, smooth } from '../math.mjs';
 import {factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace} from './wheel-fitment.mjs';
 
+import {mtbSpec} from './mountain-bike.mjs';
 import {motorcycleSpec} from './motorcycles.mjs';
 import {trailers} from './articulation.mjs';
 import {commercialSpec} from './commercial-dimensions.mjs';
@@ -25,6 +26,7 @@ export function createPowertrain(context){
   // 标 [估计] 的为仿真标定。车身与动力总成参考对象不一致时，按本表分别记录两套参考。
   // 原型的机器可读版（说明文档/车库 UI 直接读这里；详细口径仍看各车条目的 // 原型： 注释）：
   const CAR_PROTO={
+    mtb:'Mākara 29 · 软尾山地车',
     e60535d:'宝马 535d（E60 LCI 2007，M57 双涡轮柴油，286 PS）',
     cl7:'本田 Accord Euro-R（CL7 2006 日规，K20A，220 PS）',
     r53:'MINI Cooper S（R53 2004，W11 机械增压，170 PS）',
@@ -98,6 +100,7 @@ export function createPowertrain(context){
   const REF_MASS=1280;
   // name / tag 是游戏界面代称，原型名称保留在 CAR_PROTO 和注释中。
   const CAR_SPECS={
+    mtb:mtbSpec(),
     fv2653:{
       id:'fv2653',name:'Shogun 530 · 6×4 侧帘半挂',tag:'530 侧帘半挂',cyl:6,drive:'rwd',
       ...commercialSpec('fv2653'),rig:trailers.fv2653,paintColor:0x2e577f,caliperColor:0x626878,rideLift:0,

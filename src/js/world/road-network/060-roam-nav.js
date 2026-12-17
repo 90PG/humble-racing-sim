@@ -567,7 +567,7 @@ function navBuildPlaceIndex(){
     ROAM.pois.forEach((p,i)=>{
       const x=p.driveX??p.x,z=p.driveZ??p.z;
       const kind=p.circuit?'circuit':p.kind==='station'?'station':p.district?'district':'landmark';
-      addPlace({kind,label:p.n,x,z,poiIndex:i,zoomWidth:kind==='district'?6000:2200},kind==='district'?4000:1800);
+      addPlace({kind,label:p.n,aliases:typeof p.aliases==='string'?[p.aliases]:[],x,z,poiIndex:i,zoomWidth:kind==='district'?6000:2200},kind==='district'?4000:1800);
     });
   }
   // 3. 全国一级行政区 / 県 / 大区（未加载区域也可直接搜索）

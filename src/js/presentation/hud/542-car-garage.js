@@ -55,9 +55,9 @@ function renderGarageCars(){
       <div class="car-photo"><img data-car-img="${id}" alt=""><small>${t('menu.carfilter.'+group)}</small></div>
       <strong>${tag}</strong>
       <span>${t('cars.body.'+body)} · ${t('cars.engine.'+engine)} · ${t(DRIVE_LABELS[drive][0])}</span>
-      <em>${ps} PS · ${mass} kg · ${Math.round(ps*1000/mass)} PS/t</em>
+      ${sp.bicycle?`<em>${sp.peakWatts} W · ${sp.bike.kerb} kg</em><em>${t('mtb.drive')}</em><em>${t('mtb.travel')} · 160 / 150 mm</em>`:`<em>${ps} PS · ${mass} kg · ${Math.round(ps*1000/mass)} PS/t</em>
       <em>0–100 km/h · ${seconds==null?'—':seconds.toFixed(2)+' s'}</em>
-      <em data-tune="${id}">${tune}</em>
+      <em data-tune="${id}">${tune}</em>`}
       <div class="car-actions"><button data-car="${id}" aria-pressed="false" aria-label="${t('garage.selectCar')} · ${tag}">${t('garage.selectCar')}</button><button data-garage="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>
     </div>`;
   }).join('');
@@ -70,10 +70,22 @@ function renderGarageCars(){
 // —— 详情视图：点「自定义」进来，参数即时反映当前调校（applySetup 已写回 spec），调校就地编辑 ——
 let carDetailType=null;
 let carPaintPart='paint'; // 外观子菜单当前页签：跨车保持（连看几台车的车顶色不必每次点回车顶）
+function mountainBikeStats(sp,row){
+  return [
+    row(t('carSpec.rider'),sp.bike.kerb+' + 75 kg'),
+    row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
+    row(t('mtb.travel'),Math.round(sp.travel*1000)+' / '+Math.round(sp.rearTravel*1000)+' mm'),
+    row(t('carSpec.gearbox'),t('mtb.drive')),
+    row(t('mtb.power'),sp.peakWatts+' W'),
+    row(t('mtb.cadence'),sp.shiftDn+'–'+sp.shiftUp+' rpm'),
+    row(t('wheel.stockTyres'),factoryWheel(sp,0).size)
+  ].join('');
+}
 function carDetailParamsHTML(tt){
   const sp=CAR_SPECS[tt],pk=specPeaks(sp),win=tyreWindow(setupOf(tt).psi,tt);
   const acc=benchmarkAcceleration(sp,'tarmac'),accG=benchmarkAcceleration(sp,'gravel');
   const row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  if(sp.bicycle)return mountainBikeStats(sp,row);
   return [
     row(t('garage.spec.driveMassWd'),t(DRIVE_LABELS[sp.drive][0])+' · '+sp.mass+' kg · '+Math.round((sp.wdF||.5)*100)+':'+(100-Math.round((sp.wdF||.5)*100))),
     row(t('garage.spec.powerTorque'),pk.ps+' PS @ '+pk.pR+' rpm · '+pk.tQ+' N·m'),
@@ -193,13 +205,15 @@ function renderCarDetail(tt){
   // 外观子菜单（颜色自定义，545 setCarColor 落档）：部位页签共用一条色板——三套色板摊开太占屏，
   // 页签切部位（车漆/车顶/轮毂），色板 = 原厂块 + 预设 + 原生选色器；选中态由 syncPaintSwatches 统一刷
   const hasDriver=!!game.car.models[tt].driver;
-  const parts=CAR_COLOR_PARTS.filter(p=>hasDriver||!['helmet','suit'].includes(p));
+  const parts=CAR_COLOR_PARTS.filter(p=>sp.bicycle?p!=='roof':hasDriver||!['helmet','suit'].includes(p));
   if(!parts.includes(carPaintPart))carPaintPart='paint';
   const driverRow=hasDriver?`<div class="row"><label>${t('paint.driver')}</label><div class="seg">${[true,false].map(on=>
     `<button type="button" data-driver-show="${Number(on)}" aria-pressed="${(settings.driverVisible[tt]!==false)===on}" class="${(settings.driverVisible[tt]!==false)===on?'on':''}">${t(on?'paint.show':'paint.hide')}</button>`).join('')}</div></div>`:'';
   const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
-  box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
-  if(driveGarage){
+  if(sp.bicycle){
+    box.innerHTML=`<h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><p>${t(isTouch?'mtb.touchHelp':'mtb.help')}</p><h3>${t('garage.sec.looks')}</h3>${paintTabs}`;
+  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
+  if(driveGarage&&!sp.bicycle){
     const tabs=document.createElement('div');
     tabs.className='seg drive-sections';
     const sections={paint:t('paint.part.paint'),upgrades:t('garage.parts'),wheels:t('garage.fit'),setup:t('tb.setup'),specs:t('garage.sec.specs')};
@@ -220,10 +234,12 @@ function renderCarDetail(tt){
     box.prepend(tabs);
     selectDriveSection(driveGarage.section);
   }
-  wheelZoom(false);
-  syncFineLock(tt);
+  if(!sp.bicycle){
+    wheelZoom(false);
+    syncFineLock(tt);
+    syncWheelPanel(tt);
+  }
   renderPaintPalette(tt);
-  syncWheelPanel(tt);
   // 出战按钮放滚动区外的常驻底栏：详情再长也不用滚到底找按钮（#car-deploy，随详情显隐）
   $('car-deploy').innerHTML=`<button class="btn primary" data-car="${tt}" data-deploy="1">${t('garage.deployCar',{tag})}</button>`; // data-deploy：550 分流——上车并 startHomeRace（普通 data-car 只上车收卡回主页）
   if(driveGarage)$('car-deploy').firstElementChild.textContent=tt===settings.car?t('garage.done'):t('garage.useCar',{tag});

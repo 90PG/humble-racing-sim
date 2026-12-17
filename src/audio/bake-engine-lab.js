@@ -154,7 +154,7 @@ function bakeEngineLab(){
   const sounds=readDefinitions('presentation/audio/474-audio.js','ENGINE_SOUND');
   const models={};
   for(const [id,spec] of Object.entries(specs)){
-    if(spec.electric)continue;
+    if(spec.electric||spec.bicycle)continue;
     const sound=sounds[id],profile=profileOf(id,spec,sound);
     const rpms=[spec.idleRpm,...[.30,.50,.70,.87].map(f=>Math.round(spec.redline*f)),spec.maxRpm];
     const highCam=sound.highCam,lab=sound.lab;

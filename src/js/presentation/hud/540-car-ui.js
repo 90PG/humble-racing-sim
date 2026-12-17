@@ -19,9 +19,10 @@ function selectCamera(mode){
   cameraMode=game.race.cameraMode=mode;
   resetOrbit(false);
   syncChoice('camera',mode);
-  game.race.message(t(mode===0?'view.cam.chase':'view.cam.hood'),1.1);
+  game.race.message(t(mode===0?'view.cam.chase':game.car.spec.bicycle?'mtb.handlebar':'view.cam.hood'),1.1);
 }
 function specPeaks(sp){
+  if(sp.bicycle)return {tQ:79,tR:0,pKw:sp.peakWatts/1000,ps:sp.peakWatts/735.5,pR:75};
   let pKw=0,pR=0;
   const checkPower=rpm=>{
     const kw=engineTorque(rpm,sp)*rpm*Math.PI/30000;
@@ -37,6 +38,7 @@ function specPeaks(sp){
 // 车库里看到的就是轮端真实的抓地上限
 const accelerationCache=new Map();
 function benchmarkAcceleration(sp,surface){
+  if(sp.bicycle)return {zeroTo100:null,rolling:null};
   // 缓存键必须含轮胎配置（配方/前后胎宽）与改装签名：轮端 grip 在 490 已乘 tyreGripFac 与宽度因子，
   // 改装改 torqueCurve/mass/brakeForce——改件后面板成绩要跟着重算
   const su=settings.setup[sp.id]||{},key=sp.id+'.'+surface+'.'+(su.tire??sp.tire??1)+'.'+(su.wF??0)+'.'+(su.wR??0)+'.'+upgradeSig(sp.id)+'.'+setupSig(sp.id); // setupSig 兜住定位/悬挂细调——外倾吃纵向、束角吃摩擦圆预算，成绩要跟调校走
@@ -98,6 +100,11 @@ function renderSpecSheets(){
     <td>${s.rollDrag.toFixed(2)}</td>
     <td>${Math.round(s.slideGrip*100)}%</td>
   </tr>`).join('');
+  if(sp.bicycle){
+    $('spec-overview').textContent=t(isTouch?'mtb.touchHelp':'mtb.help');
+    $('car-spec').innerHTML=mountainBikeStats(sp,row);
+    return;
+  }
   const frontWeight=Math.round((sp.wdF||.5)*100);
   const finalStr=sp.highFinal?t('carSpec.dualFinal',{loEnd:sp.highFinal.from-1,lo:sp.final,hiStart:sp.highFinal.from,hiEnd:sp.gears.length,hi:sp.highFinal.ratio.toFixed(3)}):sp.final;
   $('car-spec').innerHTML=[

@@ -2969,7 +2969,7 @@ function fitCarWheels(model,spec,style){
 // Build flat panels directly into one triangle buffer per material. Each ring
 // winds outwards when seen from the next station. Keep the bends shared so
 // adjacent panels meet even where the section changes size or direction.
-function vehicleParts(parent){
+function vehicleParts(parent,bindTriangle=null){
   const batches=new Map();
   function add(material,geo){
     if(!batches.has(material))batches.set(material,[]);
@@ -2996,7 +2996,10 @@ function vehicleParts(parent){
   function panel(mat,points){
     if(!batches.has(mat))batches.set(mat,[]);
     const out=batches.get(mat);
-    for(let i=2;i<points.length;i++)out.push(...points[0],...points[i-1],...points[i]);
+    for(let i=2;i<points.length;i++){
+      bindTriangle?.(mat,points[0],points[i-1],points[i]);
+      out.push(...points[0],...points[i-1],...points[i]);
+    }
   }
   function loft(material,rings,caps=true){
     const face=typeof material==='function'?material:()=>material;
@@ -3048,11 +3051,17 @@ function motorcycleControls(spec){
     pegY:mini?.267:.309,pegZ:mini?-.078:sport?-.211:-.152};
 }
 
-// The rider and the right-hand-drive roadsters share one suit and helmet.
-// Torso stations run from the saddle to the collar. The sleeves and legs bend
-// at a shared section instead of exposing separate joints.
-function buildDriver(parent,shape,spec,trim){
-  const group=new T.Group(),{loft,beam,finish}=vehicleParts(group);
+// Shared driver rig. Build the same jacket, helmet, limbs and gloves in
+// bind pose for every open car, motorcycle and bicycle. Each vehicle supplies
+// its own seat, grip and pedal positions. Only live riders deform the mesh.
+function buildDriver(parent,shape,spec,trim,cycle=null){
+  const bindings=new Map(),vertices=new Map(),sections=[];
+  function bindTriangle(mat,a,b,c){
+    if(!vertices.has(mat))vertices.set(mat,[]);
+    const row=vertices.get(mat);
+    for(const point of [a,b,c])row.push(bindings.get(point));
+  }
+  const group=new T.Group(),{loft,beam,finish}=vehicleParts(group,spec.bike?bindTriangle:null);
   group.userData.driver=true;
   group.name='Driver';
   const helmet=new T.MeshStandardMaterial({color:0xf6f4ee,roughness:.36,metalness:.20});
@@ -3060,74 +3069,130 @@ function buildDriver(parent,shape,spec,trim){
   const visor=new T.MeshStandardMaterial({color:0x172c3f,roughness:.19,metalness:.52,envMapIntensity:1.45});
   const black=new T.MeshStandardMaterial({color:0x121923,roughness:.78});
   const white=new T.MeshStandardMaterial({color:0xe6e9ec,roughness:.68});
-  const b=spec.bike,controls=b&&motorcycleControls(spec);
+  const b=spec.bike,controls=b&&!cycle?motorcycleControls(spec):null;
   const mini=controls?.mini,tuck=controls?.sport,upright=mini||controls?.adv;
-  // Facing +Z, the driver's right is -X. The wheel and hands share this seat centre.
-  const x=b?0:-.30,y=b?b.seat:.44;
-  const z=b?(mini?-.212:-.17):shape.seat;
-  const sy=y+(tuck?.373:upright?.535:b?.477:.472),sz=z+(tuck?.342:upright?.065:b?.18:-.046);
-  const hy=sy+(tuck?.161:.181),hz=sz+(tuck?.148:b?.072:.05);
+  const v=(x,y,z)=>new T.Vector3(x,y,z);
+  const x=b?0:-.30,y=cycle?b.seat+.045:b?b.seat:.44;
+  const z=cycle?-.285:b?(mini?-.212:-.17):shape.seat;
+  const sy=y+(cycle?.334:tuck?.373:upright?.535:b?.477:.472);
+  const sz=z+(cycle?.359:tuck?.342:upright?.065:b?.18:-.046);
+  const hy=sy+(cycle?.167:tuck?.161:.181),hz=sz+(cycle?.098:tuck?.148:b?.072:.05);
   const {barY,barZ,grip}=controls||{barY:y+.355,barZ:z+.37,grip:.137};
+  const hips=v(x,y,z),shoulders=v(x,sy,sz),head=v(x,hy,hz);
+  const joints={hips,shoulders,head,limbs:[]};
+  // Analytical two-link bend, using the elbow or knee as a pole vector.
+  function bend(out,a,b,length,pole){
+    const axis=b.clone().sub(a);
+    const h=Math.sqrt(Math.max(0,length*length-axis.lengthSq()*.25));
+    axis.normalize();
+    pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+    return out.lerpVectors(a,b,.5).addScaledVector(pole,h);
+  }
+  for(const s of [-1,1]){
+    const hip=v(x+s*(b?.098:.12),y+.06,z-(b?.039:0));
+    const shoulder=v(x+s*.163,sy+.012,sz);
+    const elbow=v(x+s*(b?tuck?.249:.272:.205),sy-(tuck?.204:b?.231:.219),sz+(tuck?.023:b?.084:.141));
+    const knee=v(x+s*(b?.199:.1),b?y-(mini?.133:tuck?.171:.197):y+.1,b?mini?.05:tuck?.147:.123:z+.30);
+    const foot=b&&!cycle?v(s*(tuck?.221:.199),controls.pegY+.066,controls.pegZ):v(x+s*.10,y-.16,z+.50);
+    const hand=v(x+s*grip,barY,barZ);
+    joints.limbs.push({s,shoulder,elbow,hand,hip,knee,foot,thigh:hip.clone().lerp(knee,.38),shin:foot.clone().lerp(knee,.49)});
+  }
+  function pose(car){
+    const lean=car.riderLean||{},side=(lean.x||0)*.103,reach=(lean.y||0)*.048;
+    const squat=cycle?clamp((cycle.wheels[0].pivot.position.y+cycle.wheels[1].pivot.position.y-2*spec.wheelR)*.4,0,.075):0;
+    const bob=cycle ? .012*Math.sin(2*(car.crank||0))-squat:0;
+    hips.set(x+side*.38,y+bob,z+reach);
+    shoulders.set(x+side,sy+bob-reach,sz+reach);
+    head.set(x+side,hy+bob-reach,hz+reach);
+    for(const limb of joints.limbs){
+      const {s,shoulder,elbow,hand,hip,knee,foot}=limb;
+      shoulder.copy(shoulders).add(v(s*.163,.012,0));
+      hip.copy(hips).add(v(s*.098,.06,-.039));
+      if(cycle){
+        const points=cycle.contact(s);
+        hand.copy(points.hand);foot.copy(points.foot);
+        bend(knee,hip,foot,.449,v(s*.14,0,1));
+        bend(elbow,shoulder,hand,.323,v(s*.34,-.45,-1));
+      }else{
+        elbow.x=x+s*(tuck?.249:.272)+side*.63;
+        knee.x=x+s*.199+side*.24;
+      }
+      limb.thigh.lerpVectors(hip,knee,.38);
+      limb.shin.lerpVectors(foot,knee,.49);
+    }
+  }
+  if(b)pose({});
 
-  // From the front edge round to the nape. Wider flats span the chest and back.
-  const section=(cy,cz,w,back,front)=>[
+  // Bind the corners of every loft section to the joint which owns it.
+  // Shared corners are copied verbatim across triangle boundaries.
+  function bind(ring,joint){
+    if(b)for(const point of ring)bindings.set(point,joint);
+    return ring;
+  }
+  const section=(cy,cz,w,back,front,joint=shoulders)=>bind([
     [-.68*w,front],[.68*w,front],[w,front*.52],[w,-back*.58],
     [.70*w,-back],[-.70*w,-back],[-w,-back*.58],[-w,front*.52]
-  ].map(([dx,dz])=>[x+dx,cy,cz+dz]);
+  ].map(([dx,dz])=>[x+dx,cy,cz+dz]),joint);
   const waist=z+(sz-z)*.28;
   const jacket=section(sy-.053,sz-.018,.191,tuck?.174:.137,.116);
   const shoulder=section(sy+.012,sz,.198,tuck?.153:.126,.10);
   loft(i=>[suit,black,suit,white,suit][i],[
-    section(y-.014,z,.145,.123,.113),
-    section(y+.105,waist-.026,.151,.142,.111),
-    section(y+.143,waist,.14,.136,.115),jacket,shoulder,
+    section(y-.014,z,.145,.123,.113,hips),
+    section(y+.105,waist-.026,.151,.142,.111,hips),
+    section(y+.143,waist,.14,.136,.115,hips),jacket,shoulder,
     section(sy+.056,sz+.026,.099,.099,.067)
   ]);
   loft(black,[section(sy+.025,sz+.027,.098,.096,.086),
-    section(hy-.052,hz-.025,.081,.077,.071)]);
+    section(hy-.052,hz-.025,.081,.077,.071,head)]);
 
-  // Sweep six-sided sections along a bent limb. Use the bisector at elbows
-  // and knees so neither side of a bent sleeve or trouser leg opens up.
+  // Six-sided cuffs share joint centres, including the inside of each bend.
   function limb(mat,rows){
-    loft(mat,rows.map(([cx,cy,cz,w,d=w],i)=>{
-      const [,y0,z0]=rows[Math.max(0,i-1)],[,y1,z1]=rows[Math.min(i+1,rows.length-1)];
-      const k=d/Math.hypot(y1-y0,z1-z0);
-      return [[-1,-.54],[0,-1],[1,-.54],[1,.54],[0,1],[-1,.54]]
-        .map(([u,v])=>[cx+u*w,cy+v*k*(z1-z0),cz-v*k*(y1-y0)]);
+    const points=rows.map(([p,,,joint=p])=>({p,joint,offset:p.clone().sub(joint)}));
+    loft(mat,rows.map(([p,w,d=w,joint=p],i)=>{
+      const a=points[Math.max(0,i-1)],end=points[Math.min(i+1,rows.length-1)];
+      const edge=()=>end.joint.clone().add(end.offset).sub(a.joint).sub(a.offset);
+      const axis=edge();
+      const k=d/Math.max(.001,Math.hypot(axis.y,axis.z));
+      const ring=[[-1,-.54],[0,-1],[1,-.54],[1,.54],[0,1],[-1,.54]]
+        .map(([u,v])=>[p.x+u*w,p.y+v*k*axis.z,p.z-v*k*axis.y]);
+      if(cycle){
+        // Rotate the whole cross section with the bend, keeping the
+        // knee and boot round when the near pedal reaches top dead centre.
+        const corners=ring.map(xyz=>{
+          const corner=new T.Vector3(...xyz);
+          bindings.set(xyz,corner);
+          return {corner,local:corner.clone().sub(joint)};
+        });
+        sections.push({corners,joint,edge,axis:axis.normalize(),turn:new T.Quaternion()});
+        return ring;
+      }
+      return bind(ring,joint);
     }));
   }
-  for(const side of [-1,1]){
-    const elbowX=x+side*(b?tuck?.249:.272:.205);
-    const elbowY=sy-(tuck?.204:b?.231:.219),elbowZ=sz+(tuck?.023:b?.084:.141);
-    const handX=x+side*grip;
+  for(const {s,shoulder,elbow,hand,hip,knee,foot,thigh,shin} of joints.limbs){
     limb(suit,[
-      [x+side*.163,sy+.012,sz,.051,.063],
-      [x+side*.19,sy-.047,sz+.008,.069,.082],
-      [elbowX,elbowY,elbowZ,.063,.086],
-      [handX,barY+.004,barZ-.042,.043,.045]
+      [shoulder,.051,.063],
+      [v(x+s*.19,sy-.047,sz+.008),.069,.082,shoulder],
+      [elbow,.063,.086],
+      [v(hand.x,hand.y+.004,hand.z-.042),.043,.045,hand]
     ]);
-    limb(black,[[handX,barY,barZ-.087,.051,.054],
-      [handX,barY+.006,barZ+.014,.048,.055],[handX,barY-.012,barZ+.049,.043,.033]]);
+    limb(black,[[v(hand.x,hand.y,hand.z-.087),.051,.054,hand],
+      [v(hand.x,hand.y+.006,hand.z+.014),.048,.055,hand],
+      [v(hand.x,hand.y-.012,hand.z+.049),.043,.033,hand]]);
     if(b){
-      const kneeY=y-(mini?.133:tuck?.171:.197),kneeZ=mini?.05:tuck?.147:.123;
-      const footY=controls.pegY+.066,footZ=controls.pegZ;
-      const footX=side*(tuck?.221:.199);
-      limb(suit,[[side*.098,y+.06,z-.039,.083,.094],
-        [side*.181,y-.025,z+.109,.082,.095],
-        [side*.199,kneeY,kneeZ,.076,.092],
-        [footX,footY,footZ,.051,.052]]);
-      limb(black,[[footX,lerp(footY,kneeY,.49),lerp(footZ,kneeZ,.49),.069,.078],
-        [footX,footY,footZ,.061,.068]]);
-      loft(black,[[footY-.06,.079,.148,.059],[footY+.014,.071,.147,.062],
-        [footY+.059,.043,.044,.055]].map(([cy,rear,front,w])=>[
-          [footX-w,cy,footZ+front],[footX+w,cy,footZ+front],
-          [footX+w,cy,footZ-rear],[footX-w,cy,footZ-rear]
-        ]));
+      limb(suit,[[hip,.083,.094],
+        [thigh,.082,.095],
+        [knee,.076,.092],[foot,.051,.052]]);
+      limb(black,[[shin,.069,.078],[foot,.061,.068]]);
+      loft(black,[[foot.y-.06,.079,.148,.059],[foot.y+.014,.071,.147,.062],
+        [foot.y+.059,.043,.044,.055]].map(([cy,rear,front,w])=>bind([
+          [foot.x-w,cy,foot.z+front],[foot.x+w,cy,foot.z+front],
+          [foot.x+w,cy,foot.z-rear],[foot.x-w,cy,foot.z-rear]
+        ],foot)));
     }else{
-      limb(suit,[[x+side*.12,y+.061,z,.08],[x+side*.1,y+.1,z+.30,.067]]);
+      limb(suit,[[hip,.08],[knee,.067]]);
     }
   }
-
   if(!b){
     // Low-sided steering rim, with the grip centres on the gloves.
     const point=(i,r,d)=>{
@@ -3152,10 +3217,45 @@ function buildDriver(parent,shape,spec,trim){
     jaw[j][1]+=.02;
     chin[j][2]=hz+.024;crown[j][2]=hz-.009;
   }
-  loft((i,j)=>i===1&&(j===0||j===1||j===7)?visor:helmet,[chin,jaw,brow,crown]);
+  loft((i,j)=>i===1&&(j===0||j===1||j===7)?visor:helmet,[chin,jaw,brow,crown].map(r=>bind(r,head)));
+
   finish();
   parent.add(group);
-  return {group,helmet,suit};
+
+  // Retain local offsets, independent of the positions at the previous
+  // frame. This also keeps colour changes separate from deformation.
+  const batches=[];
+  if(b)for(const mesh of group.children){
+    const geo=mesh.geometry,p=geo.attributes.position,owner=vertices.get(mesh.material);
+    const local=p.array.slice();
+    for(let i=0;i<p.count;i++){
+      const joint=owner[i];
+      local[i*3]-=joint.x;local[i*3+1]-=joint.y;local[i*3+2]-=joint.z;
+    }
+    p.setUsage(T.DynamicDrawUsage);
+    geo.computeBoundingSphere();geo.boundingSphere.radius+=.55;
+    batches.push({geo,p,local,owner});
+  }
+  let prevX=0,prevY=0;
+  function update(car){
+    const {x=0,y=0}=car.riderLean||{};
+    if(!cycle&&x===prevX&&y===prevY)return;
+    prevX=x;prevY=y;
+    pose(car);
+    for(const {corners,joint,edge,axis,turn} of sections){
+      turn.setFromUnitVectors(axis,edge().normalize());
+      for(const {corner,local} of corners)corner.copy(local).applyQuaternion(turn).add(joint);
+    }
+    for(const {geo,p,local,owner} of batches){
+      for(let i=0;i<p.count;i++){
+        const joint=owner[i];
+        p.setXYZ(i,joint.x+local[i*3],joint.y+local[i*3+1],joint.z+local[i*3+2]);
+      }
+      p.needsUpdate=true;
+      geo.computeVertexNormals();
+    }
+  }
+  return {group,helmet,suit,joints,update:b?update:null};
 }
 
 // Fork, mudguard and front caliper steer and compress together.

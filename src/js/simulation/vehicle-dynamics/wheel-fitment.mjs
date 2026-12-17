@@ -31,6 +31,7 @@ const fitments={
   cf450sr:     [3,4.5],
   zx820rr:     [3.5,6],
   fv2653:[8.25,8.25],fp1640:[8.25,8.25],
+  mtb:[30/25.4,30/25.4],
   mt03:[3,4],monkey125:[2.75,3.5],mc22:[3,4],
   sv650:[3.5,4.5],gsxr750:[3.5,5.5],vstrom650:[2.5,4.25],
   c6z06:       [9.5,12,'285/35R18 335/30R19','265/35R18 315/30R19','275/30R19 325/25R20'],
@@ -88,6 +89,7 @@ const brakeDiameters={
   tour01:[296,291],sport95:[324,300],saloon03:[360,330],
   campervan:[312,300],bus:[320,300],
   fv2653:[440,440],fp1640:[440,440],
+  mtb:[200,180],
   mt03:[298,220],monkey125:[220,190],mc22:[275,220],
   sv650:[290,240],gsxr750:[310,220],vstrom650:[310,260],
   logtruck:[410,400],stocktruck:[410,400],milktruck:[410,400],containertruck:[310,300],
@@ -115,6 +117,7 @@ export function factoryWheel(sp,i){
   const [aspect,inches]=sp.tyreProfile[i];
   const w=wheel(sp,i,sp.tyreW[i],aspect,inches,fitments[sp.id][i],sp.tyreDiameters?.[i]??sp.tyreDiameter);
   if(sp.bike)w.fixedRim=true;
+  if(sp.bicycle)w.size='29 × 2.4';
   if(sp.dimensions){
     w.size=i===1&&sp.dimensions.rearTyre?sp.dimensions.rearTyre:sp.dimensions.tyre;
     w.fixedRim=true;
@@ -204,7 +207,7 @@ export function wheelSets(sp,big=sp.wheelFit?.bigBrakes??false){
   // Suggested pairs first, followed by compatible mixed pairs.
   for(const [f,r] of candidates)add(f,r);
   for(const [f] of candidates)for(const [,r] of candidates)add(f,r);
-  const large=standard.filter(s=>s.axles.every((w,i)=>
+  const large=sp.bicycle?standard:standard.filter(s=>s.axles.every((w,i)=>
     brakeFit(sp,i,w.rimRadius,true).brakeGap>=clearance-1e-9));
   if(standard[0]?.axles[0]!==stock[0]||large[0]!==standard[0])throw Error('Stock wheel clearance '+sp.id);
   catalogue.set(sp,{standard,large});

@@ -730,6 +730,7 @@ body.demo .wrong, body.demo .touch { display: none !important; }
 .t-steer.active { color: var(--ink); background: var(--mint); }
 /* 右侧踏板：竖长条更好按；手刹在刹车上方 */
 .tbtn.pedal { width: var(--pedal-w, 64px); height: var(--pedal-h, 96px); font-size: 14px; letter-spacing: .1em; }
+.t-gas[data-i18n="touch.pedal"] { display: block; font: 800 12px/1 var(--mono); letter-spacing: 0; padding: 0; }
 .t-gas { right: var(--right); bottom: var(--bottom); background: #426752; }
 .t-brake { right: calc(var(--right) + var(--pedal-w, 64px) + 6px); bottom: var(--bottom); }
 .t-hand { right: calc(var(--right) + var(--pedal-w, 64px) + 6px); bottom: calc(var(--bottom) + var(--pedal-h, 96px) + 6px); height: 40px; }

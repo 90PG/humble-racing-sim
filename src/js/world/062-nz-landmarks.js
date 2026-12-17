@@ -1055,7 +1055,26 @@ function nzManfeildControl(mark,add,box){
   box(-3,12,0,.1,3,.1,0x454b4c);
 }
 
+// Double-sided trailhead board beside Koru. Each painted line sits on a
+// separate face so the road approach and the trail both see the route sign.
+function nzMakaraTrailhead(mark,add,box){
+  for(const s of [-1,1]){
+    box(s*1.05,1,0,.13,2.9,.14,0x805336);
+    box(s*1.05,.45,0,.18,1.14,.19,0x513e32);
+  }
+  box(0,2.42,0,2.67,.14,.55,0x183a33);
+  box(0,1.53,0,2.1,1.58,.12,0x164b42);
+  box(0,.8,0,2.28,.12,.22,0xd29544);
+  for(const s of [-1,1]){
+    const line=(x,y,w,h,a,c)=>add(new T.BoxGeometry(w,h,.014).rotateZ(a),c,s*x,y,s*.081);
+    for(const x of [-.51,.51])add(new T.TorusGeometry(.287,.043,6,24),0xf9e7ae,x,1.31,s*.086);
+    for(const [x,y,w,a] of [[-.33,1.49,.51,.79],[-.24,1.31,.52,0],[-.08,1.53,.52,-1.21],[.15,1.72,.59,0],[.46,1.59,.66,-1.23],[.19,1.50,.55,.77],[-.17,1.82,.24,0],[.31,1.91,.24,0]])line(x,y,w,.051,a*s,0xfbc458);
+    for(const x of [-.52,-.18,.16,.50])line(x,2.11,.25,.09,0,0x98dcb5);
+  }
+}
+
 const NZ_MODEL_BUILDERS={
+  makarapeak:nzMakaraTrailhead,
   manfeildBays:nzManfeildBays,manfeildSingles:nzManfeildSingles,manfeildInspection:nzManfeildInspection,
   manfeildPit:nzManfeildPit,manfeildStand:nzManfeildStand,manfeildControl:nzManfeildControl,
   castlepointlighthouse:nzCastlepoint,
@@ -1101,6 +1120,10 @@ function nzLandmarkModel(mark,add0,box0){
 // Coordinates in projected metres, yaw in degrees about +Y. Named building
 // parts take precedence over the outline of the surrounding parcel.
 const NZ_EXTRA_LANDMARKS=[
+  {n:'Mākara Peak 山地车公园',model:'makarapeak',kind:'attraction',region:'wellington',
+    x:160715.55,z:-20756.2,driveX:160727.64,driveZ:-20750.53,rx:1.4,rz:.42,h:2.49,yaw:43,
+    aliases:'Makara Peak Mountain Bike Park MTB 马卡拉山地车公园 惠灵顿'},
+
   // Scenic sites use separate drivable waypoints from the regional road packs.
   {n:'胡卡瀑布',model:'hukafalls',x:286074,z:-312050,baseElevation:337.4,driveX:285992,driveZ:-311968,rx:12,rz:22,h:16,kind:'attraction'},
   {n:'好牧羊人教堂',model:'churchofthegoodshepherd',x:-185605,z:281200,driveX:-185604,driveZ:281235,rx:6,rz:7,h:10,kind:'cathedral',yaw:-15},

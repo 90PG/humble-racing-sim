@@ -9,6 +9,7 @@ function model(group, make, body, engine) {
 }
 
 export const CAR_CATALOG = {
+  mtb:         model('bicycle', 'makara',    'bicycle',  'pedal'),
   e60535d:     model('daily',  'bmw',         'sedan',    'turbo'),
   cl7:         model('street', 'honda',       'sedan',    'na'),
   r53:         model('street', 'mini',        'hatch',    'supercharged'),
@@ -80,14 +81,14 @@ export const CAR_CATALOG = {
   fit20:       model('daily',   'honda',     'hatch',    'hybrid'),
 };
 
-export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'bike', 'ev'];
+export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'bike', 'bicycle', 'ev'];
 const limits = {power:[150, 250, 400, 600], weight:[1200, 1500, 1800, 2100]};
 export const CAR_FACETS = {
   make: [...new Set(Object.values(CAR_CATALOG).map(m => m.make))].sort(),
-  body: ['coupe', 'roadster', 'sedan', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'semi', 'tractor', 'bike'],
+  body: ['coupe', 'roadster', 'sedan', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'semi', 'tractor', 'bike', 'bicycle'],
   drive: ['fwd', 'rwd', 'awd'],
-  engine: ['na', 'turbo', 'supercharged', 'hybrid', 'electric'],
-  cylinders: ['1', '2', '3', '4', '5', '6', '8', '0'],
+  engine: ['na', 'turbo', 'supercharged', 'hybrid', 'electric', 'pedal'],
+  cylinders: ['1', '2', '3', '4', '5', '6', '8', '0', 'pedal'],
   power: ['0', ...limits.power.map(String)],
   weight: ['0', ...limits.weight.map(String)],
   upgrades: ['stock', 'upgraded'],
@@ -99,6 +100,7 @@ export function carFilterLabel(field, value, translate) {
   if (value === 'all') return translate('menu.carfilter.all');
   if (field === 'group') return translate('menu.carfilter.' + value);
   if (field === 'drive') return translate('carSpec.drive.' + value);
+  if (field === 'cylinders' && value === 'pedal') return translate('cars.engine.pedal');
   if (field === 'cylinders') return value === '0' ? translate('cars.engine.electric') : translate('cars.cylCount', {n:value});
   if (limits[field]) {
     const max = limits[field].find(n => n > Number(value));
@@ -157,7 +159,7 @@ export function createCarCatalog({order, specs, prototypes, peaks, upgradeSig, a
     for (const {id, meta, matches} of cars) {
       if (!terms.every(matches)) continue;
       const spec = specs[id], ps = peaks(spec).ps, mass = spec.mass;
-      const item = {id, ...meta, ps, mass, drive:spec.drive, cylinders:String(spec.cyl),
+      const item = {id, ...meta, ps, mass, drive:spec.drive, cylinders:spec.bicycle?'pedal':String(spec.cyl),
         power:band('power', ps), weight:band('weight', mass),
         upgrades:upgradeSig(id) ? 'upgraded' : 'stock'};
       // Count alternatives with all OTHER conditions applied, so switching

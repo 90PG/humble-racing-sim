@@ -78,7 +78,7 @@ function clearCarColor(type,part){ // 原厂：删覆盖键，空壳一并删（
 function carColorChanged(type){
   for(const inst of[game.car,game.ghost])if(inst&&inst.setColor)inst.setColor(type);
   saveSettings();
-  if(typeof updateWheelPreview==='function'&&type===carDetailType)updateWheelPreview(type);
+  if(!CAR_SPECS[type].bicycle&&typeof updateWheelPreview==='function'&&type===carDetailType)updateWheelPreview(type);
   clearTimeout(_paintHeavy);
   _paintHeavy=setTimeout(()=>{if(typeof refreshGaragePortraits==='function')refreshGaragePortraits(type)},300);
 }

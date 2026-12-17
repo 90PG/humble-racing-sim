@@ -205,7 +205,7 @@ function updateCamera(dt,focusCar=game.car){
     const bodyForward=new T.Vector3(0,0,1).applyQuaternion(focusCar.root.quaternion);
     // 视线轻微随俯仰变化，保持水平，方便观察颠簸路面前方。
     const ang=focusCar.yaw+viewYaw;
-    const pitch=.045-.35*Math.asin(clamp(bodyForward.y,-1,1))+viewPitch;
+    const pitch=(focusCar.spec?.bicycle ? .315 : .045)-(focusCar.spec?.bicycle ? .75 : .35)*Math.asin(clamp(bodyForward.y,-1,1))+viewPitch;
     game.camera.position.copy(p);
     constrainCameraPosition(game.camera.position,anchor,true);
     game.camera.lookAt(p.x+Math.sin(ang)*Math.cos(pitch),p.y-Math.sin(pitch),p.z+Math.cos(ang)*Math.cos(pitch));
@@ -217,16 +217,16 @@ function updateCamera(dt,focusCar=game.car){
     const rig=focusCar.spec?.rig,bike=focusCar.spec?.bike;
     const height=rig?rig.roof:dims?dims.height/1000:0;
     const aft=rig?rig.length-rig.front-rig.hitch:dims?(dims.base/2+dims.rear)/1000:0;
-    const follow=rig?aft+height*3.55:dims?aft+height*3.1:bike?5.95:7.3;
+    const follow=rig?aft+height*3.55:dims?aft+height*3.1:focusCar.spec?.bicycle?4.16:bike?5.95:7.3;
     if(rig)anchor.addScaledVector(f,-aft*.35);
-    const elevation=rig?height*2.88:dims?height*2.2:bike?2.52:3.25;
+    const elevation=rig?height*2.88:dims?height*2.2:focusCar.spec?.bicycle?2.56:bike?2.52:3.25;
     const dist=follow+.3+speed*.03,ang=focusCar.yaw+viewYaw;
     const back=lerp(follow+speed*.035,dist*Math.cos(viewPitch),orbitBlend);
     const up=lerp(elevation+speed*.012,1.1+dist*Math.sin(viewPitch),orbitBlend);
     const desired=focusCar.position.clone().add(new T.Vector3(-Math.sin(ang)*back,up,-Math.cos(ang)*back));
     cameraGround(desired,anchor,1.1-.1*orbitBlend);
     placeExternalCamera(desired,anchor,dt,6+10*orbitBlend,true);
-    game.camera.lookAt(anchor.addScaledVector(f,(4+speed*.12)*(1-orbitBlend)));
+    game.camera.lookAt(anchor.addScaledVector(f,((focusCar.spec?.bicycle?1.42:4)+speed*.12)*(1-orbitBlend)));
   }
   if(typeof cityLight!=='undefined'&&cityLight.beams&&skyMesh){
     skyMesh.position.copy(game.camera.position);

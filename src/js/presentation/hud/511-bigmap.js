@@ -215,7 +215,7 @@ function buildBigMap(){
   window.addEventListener('resize',invalidate);
   // 视图状态在每次 open() 按当前 track 重算（511 只建一次，换赛段不换对象——样点一律现读全局 track）
   let minX=0,maxX=1,minZ=0,maxZ=1,fitS=1,zoom=1,offx=0,offy=0;
-  const maxZoom=()=>game.track.nation?W/(1000*fitS):game.track.cityMap?140:7; // 全国地图最窄显示横向 1 公里
+  const maxZoom=()=>game.track.nation?W/((game.track.park?220:1000)*fitS):game.track.cityMap?140:7;
   const fitView=()=>{
     minX=1e9;maxX=-1e9;minZ=1e9;maxZ=-1e9;
     const S=game.track.samples,n=game.track.count;
@@ -601,19 +601,34 @@ function buildBigMap(){
     showProgress();
   }
   const tpHide=()=>{tpEl.classList.add('hidden');selection=null;invalidate()};
+  const tpRide=$('bigmap-tp-mtb');
   const tpShow=pick=>{
     cancelTransfer();
-    selection={...pick,track:game.track};
+    const park=game.track.park&&ROAM?.pois[pick.poiIndex]?.model==='makarapeak';
+    selection={...pick,park,track:game.track};
+    const onBike=game.car.spec?.bicycle;
+    if(tpRide){
+      tpRide.classList.toggle('hidden',!game.race.canTeleport()||!(park||pick.trail&&!onBike));
+      tpRide.textContent=t(onBike?'mtb.start':'mtb.ride');
+    }
     invalidate();
     tpTitle.textContent=pick.label?trName(pick.label):(game.track.roam?t('bigmap.tp.noRoad'):t('bigmap.tp.trackSpot'));
-    tpSub.textContent=pick.sub||(game.track.roam?t('bigmap.tp.roamSub'):t('bigmap.tp.raceSub'));
+    tpSub.textContent=park?t('mtb.enter'):pick.sub||(game.track.roam?t('bigmap.tp.roamSub'):t('bigmap.tp.raceSub'));
     tpNav.classList.toggle('hidden',!game.track.roam||!!pick.trail); // 导航只对漫游路网有意义；赛段里只问传送
     $('bigmap-tp-yes').classList.toggle('hidden',!game.race.canTeleport());
     tpEl.classList.remove('hidden');
     positionSelection(w2c(pick.point));
   };
-  $('bigmap-tp-yes').addEventListener('click',async()=>{
-    const pick=selection;
+  $('bigmap-tp-yes').addEventListener('click',()=>transferTo(false));
+  tpRide?.addEventListener('click',()=>transferTo(true));
+  async function transferTo(ride){
+    let pick=selection;
+    if(ride&&pick?.park){
+      const entry=game.track.park.entries[0];
+      const hit=game.track.park.nearest(entry.x,entry.z,5,null,entry.trail);
+      if(!hit)return coordFail(t('bigmap.err.stale'));
+      pick={...pick,...pickMakara(hit)};
+    }
     tpHide();
     if(!pick)return coordFail(t('bigmap.err.stale'));
     if(!game.race.canTeleport())return coordFail(t('bigmap.err.disabled'));
@@ -642,14 +657,22 @@ function buildBigMap(){
     },60000);
     try{
       if(pick.trail&&nav.active)navClear();
-      const ok=await nationTeleport(x,z,y,current,onStep,pick.trail?{trail:pick.trail}:null);
+      // Change vehicle only after the destination window has loaded. A
+      // failed or cancelled transfer leaves the current vehicle untouched.
+      const ok=await nationTeleport(x,z,y,current,onStep,pick.trail?{trail:pick.trail,stayPaused:ride}:null);
+      if(ok&&ride&&current()){
+        if(!game.car.spec.bicycle)selectCar('mtb');
+        if(demo.on)setDriveMode(true,false);
+        game.race.resume();
+        game.race.message(t(isTouch?'mtb.touchHelp':'mtb.help'),4);
+      }
       if(request===id&&!ok)coordFail(t(current()?'bigmap.err.noRoad':'bigmap.err.stale'));
     }catch(error){if(request===id)coordFail(t('bigmap.err.teleport',{msg:error.message}))}
     finally{
       clearTimeout(timeout);
       if(request===id){transferProgress=null;showProgress()}
     }
-  });
+  }
   tpNav.addEventListener('click',()=>{
     const pick=selection;
     tpHide();
@@ -765,7 +788,9 @@ function buildBigMap(){
     const {x,z}=game.car.position;
     const trails=game.track.park?.search(raw,x,z)||[];
     const places=typeof navSearchPlaces==='function'?navSearchPlaces(raw,10):[];
-    return [...trails,...places].slice(0,10);
+    if(!trails.length)return places;
+    const park=places.find(item=>ROAM.pois[item.poiIndex]?.model==='makarapeak');
+    return [...(park?[park]:[]),...trails,...places.filter(item=>item!==park)].slice(0,10);
   };
   const renderBigMapSearch=()=>{
     if(!resultsEl)return;
@@ -958,6 +983,11 @@ function buildBigMap(){
       }
       const pi=cityOverview()?-1:hitPoi(p.x,p.y);
       if(pi>=0&&game.track.roam){
+        const poi=ROAM.pois[pi];
+        if(poi.model==='makarapeak'&&game.track.park&&!(nav.active&&nav.poi===pi)){
+          tpShow({point:poi,target:{x:poi.driveX,z:poi.driveZ},label:poi.n,poiIndex:pi,region:poi.region});
+          return;
+        }
         if(nav.active&&nav.poi===pi){navClear();navCancelMsg()} // 再点已选中的目的地=取消导航
         else{navSetPOI(pi);game.audio.beep(760,.12)}
         syncNavCancel();tpHide();

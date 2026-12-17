@@ -5,7 +5,7 @@ function solveVehicleGroundPose(car,dt){
   const {x,z}=car.position;
   let front=0,rear=0,left=0,right=0,frontZ=0,rearZ=0,width=0;
   for(const wheel of car.wheels){
-    const wx=wheel.pivot.position.x,wz=wheel.z;
+    const wx=car.spec.bicycle?0:wheel.pivot.position.x,wz=wheel.z;
     const h=contactHeight(x+wx*fz+wz*fx,z-wx*fx+wz*fz,car.trackIndex,car.refY!=null?car.refY:car.position.y);
     const count=car.spec.bike?1:!wheel.front&&car.spec.dimensions?.tandem?4:2;
     if(wheel.front){front+=h/count;frontZ+=wz/count}else{rear+=h/count;rearZ+=wz/count}
@@ -67,7 +67,10 @@ function makeCar(initialType,lite=false){
     for(const coat of [paint,roof]){coat.roughness=shape.paintRoughness??.31;coat.metalness=.32;coat.envMapIntensity=1.2}
     const head=shape.headIntensity==null?headlight:light(0xffffff,shape.headIntensity);
     const commercial=shape.commercial;
-    if(spec.bike)buildMotorcycle(shell,shape,spec,paint,roof,glass,trim,head,tail);
+    const rim=matte(shape.rimColor);rim.roughness=.38;rim.metalness=.59;
+    let cycle=null;
+    if(spec.bicycle)cycle=buildMountainBike(shell,wheelsGroup,spec,shape,paint,roof,rim);
+    else if(spec.bike)buildMotorcycle(shell,shape,spec,paint,roof,glass,trim,head,tail);
     else if(shape.fit)buildFitShell(shell,shape,spec,paint,trim,roof,glass);
     else if(shape.tailgate)buildUtilityShell(shell,shape,spec,paint,trim,roof,glass);
     else if(commercial)buildCommercial(shell,type,shape,spec,paint,roof,glass,trim,head,tail);
@@ -78,15 +81,15 @@ function makeCar(initialType,lite=false){
       if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass);
       else buildCarCabin(shell,shape,roof,glass,paint);
     }
-    const driver=shape.cockpit?buildDriver(shell,shape,spec,trim):null;
-    const rim=matte(shape.rimColor);rim.roughness=.38;rim.metalness=.59;rim.vertexColors=true;
-    rim.onBeforeCompile=shader=>{
+    const driver=shape.cockpit?buildDriver(shell,shape,spec,trim,cycle):null;
+    rim.vertexColors=!cycle;
+    if(!cycle)rim.onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
         'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
     };
     if(!commercial&&!spec.bike)buildCarDetails(shell,type,shape,paint,trim,head,tail,roof);
-    const wheels=buildCarWheels(wheelsGroup,spec,tire,rim);
-    if(spec.bike){
+    const wheels=cycle?.wheels??buildCarWheels(wheelsGroup,spec,tire,rim);
+    if(spec.bike&&!cycle){
       motorcycleFork(wheels[0],spec,paint);
       motorcycleSwingarm(wheels[1],spec,trim);
     }
@@ -97,9 +100,10 @@ function makeCar(initialType,lite=false){
     const cameraY=Math.max(windscreenY+.25,noseY+.44*(noseZ-cameraZ))+shell.position.y;
     const hoodCamera=new T.Vector3(0,cameraY,cameraZ);
     if(spec.bike)hoodCamera.set(0,spec.bike.seat+(spec.bike.sport?.55:.708),type==='monkey125'?.119:.302);
+    if(cycle)hoodCamera.set(0,1.42,-.165);
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
-    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver};
-    fitCarWheels(models[type],spec,settings.setup[type]?.rimStyle);
+    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle};
+    if(!cycle)fitCarWheels(models[type],spec,settings.setup[type]?.rimStyle);
   }
   const exteriorMeshes=[];let hoodView=false;
   root.traverse(o=>{if(o.userData.hideInHoodView)exteriorMeshes.push(o)});
@@ -132,7 +136,7 @@ function makeCar(initialType,lite=false){
       const model=models[type];
       if(!model)return;
       const before=model.wheels.map(w=>w.rolling);
-      fitCarWheels(model,CAR_SPECS[type],settings.setup[type]?.rimStyle);
+      if(!model.cycle)fitCarWheels(model,CAR_SPECS[type],settings.setup[type]?.rimStyle);
       model.rim.color.set(this.rivalPaint?.rim||carColorOf(type,'rim'));
       if(type!==this.type)return;
       for(const [i,w] of model.wheels.entries()){
@@ -218,7 +222,9 @@ function makeCar(initialType,lite=false){
       if(this.rb)this.root.quaternion.set(this.rb.q[0],this.rb.q[1],this.rb.q[2],this.rb.q[3]);
       else this.root.rotation.set(this.pitch,this.yaw,this.roll,'YXZ');
       const orientation=this.root.quaternion;
-      if(sp.bike){
+      if(sp.bicycle){
+        this.models[this.type].shell.visible=true;
+      }else if(sp.bike){
         this.models[this.type].shell.visible=!fp;
         // Physics integrates the centre of mass. The mesh origin is the
         // contact line, which moves outboard as the rider leans in.
@@ -252,7 +258,7 @@ function makeCar(initialType,lite=false){
         const clearance=patch.y-contactHeight(patch.x,patch.z,this.trackIndex,ref);
         wheelShadow.position.set(x,travel+offset+(.026-clearance)/Math.max(.4,up.y),w.z);
         wheelShadow.visible=!fp&&Math.abs(clearance)<.19;
-        if(w.front)w.pivot.rotation.y=this.steerAngle;
+        if(w.front&&!sp.bicycle)w.pivot.rotation.y=this.steerAngle;
         // 按物理轮速转动：起步烧胎、手刹与制动抱死在视觉上可见。物理轮序为前左 0、前右 1、后左 2、后右 3。
         // 轮速先过低通（~40ms 时间常数）再驱动网格：ABS 在抱死↔释放间以几十 Hz 循环，原始轮速在视觉上读成顿挫；
         // 循环纹波被滤平后手刹这类持续抱死仍完整可见
@@ -265,6 +271,9 @@ function makeCar(initialType,lite=false){
       // 车身姿态=物理刚体解（root 四元数已含全部载荷转移），旧的簧载视觉弹簧（sPitch/sRoll）退役
       this.body.position.y=0;this.body.rotation.x=0;this.body.rotation.z=0;
 
+      const model=this.models[this.type];
+      model.cycle?.update(this);
+      if(model.driver?.group.visible)model.driver.update?.(this);
       const brakeGlow=lerp(typeof cityLight==='undefined'?1.35:.42+.93*cityLight.lamps,4.6,smooth((inputState.brake-.035)/.35));
       this.tail.emissiveIntensity=damp(this.tail.emissiveIntensity,brakeGlow,24,step);
       // FOV 只归玩家车管：对手车也调 updateVisual（行驶姿态/轮转/刹车灯），不能抢相机的动态视场

@@ -2,11 +2,11 @@ let hudRpmSpec=null;
 function updateHudRpmScale(spec){
   if(hudRpmSpec===spec)return;
   hudRpmSpec=spec;
-  const scale=$('rpm-scale'),step=spec.electric?4000:2000;
+  const scale=$('rpm-scale'),step=spec.bicycle?30:spec.electric?4000:2000;
   scale.replaceChildren();
   for(let rpm=0;rpm<spec.maxRpm-step*.18;rpm+=step){
     const label=document.createElement('span');
-    label.textContent=String(rpm/1000);
+    label.textContent=String(spec.bicycle?rpm:rpm/1000);
     label.style.left=(100*rpm/spec.maxRpm)+'%';
     label.classList.toggle('rz',rpm>=spec.redline);
     scale.append(label);
@@ -23,7 +23,7 @@ function updateHudInstruments(sp){
     hudTxt(g,gear);
     hudCls(g,'hot',hot);
     updateHudRpmScale(sp);
-    hudTxt($('rpm-num'),String(rpm).padStart(4,'0'));
+    hudTxt($('rpm-num'),sp.bicycle?String(rpm):String(rpm).padStart(4,'0'));
     hudTr($('rpm'),'scaleX('+clamp(car.rpm,0,1).toFixed(3)+')');
   }
   // Shared shift cue stays on the same thresholds in both displays.
@@ -112,6 +112,11 @@ function updateHudGeo(now){
   el.classList.toggle('hidden',!text);
 }
 
+function bicycleMotionLabel(car){
+  if(car.brakePedal>.12)return t('mtb.brake');
+  if(car.watts>1)return t('mtb.pedal');
+  return t(car.speed>.05?'mtb.coast':'mtb.rest');
+}
 function updateHUD(){if(!game.race||!game.car)return;updateHudDistrict(performance.now());updateHudGeo(performance.now());const sp=game.car.spec||CAR_SPECS.c6z06,carTag=sp.tag,isLoop=!!(game.track&&game.track.loop),roam=!!(game.track&&game.track.roam),outLap=!!(isLoop&&game.race.outLap);if(!roam){
   const curT=outLap?0:isLoop?Math.max(0,game.race.time-(game.race.lapStart||0)):(game.race.time+game.race.penalty),best=bestTime();
   hudTxt($('timing-label'),(isLoop?(outLap?t('hud.outlap'):t('hud.lap',{lap:game.race.lap||1})):t('hud.stageTime'))+' · '+carTag);
@@ -123,7 +128,7 @@ function updateHUD(){if(!game.race||!game.car)return;updateHudDistrict(performan
   if(showLL)hudTxt(ll,t('hud.lastLap',{t:fmt(game.race.lastLap)}));
 }
 updateHudInstruments(sp);
-const sfInfo=SURFACE_PARAMS[game.car.surface];hudTxt($('surface-center'),t('surf.'+game.car.surface));hudTxt($('drift'),game.input.state.handbrake?t('hud.drift.handbrake'):(game.car.wheelspin||0)>.5?t('hud.drift.slip'):game.car.slip>3?t('hud.drift.drift'):t('hud.drift.grip'));hudCls($('drift'),'hot',game.input.state.handbrake||(game.car.wheelspin||0)>.5||game.car.slip>3);hudTxt($('camera-mode'),[t('hud.cam.chase'),t('hud.cam.hood')][cameraMode]||t('hud.cam.chase'));
+const sfInfo=SURFACE_PARAMS[game.car.surface];hudTxt($('surface-center'),sp.bicycle?bicycleMotionLabel(game.car):t('surf.'+game.car.surface));hudTxt($('drift'),sp.bicycle?Math.round(game.car.watts||0)+' W':game.input.state.handbrake?t('hud.drift.handbrake'):(game.car.wheelspin||0)>.5?t('hud.drift.slip'):game.car.slip>3?t('hud.drift.drift'):t('hud.drift.grip'));hudCls($('drift'),'hot',game.input.state.handbrake||(game.car.wheelspin||0)>.5||game.car.slip>3);hudTxt($('camera-mode'),[t('hud.cam.chase'),t(sp.bicycle?'mtb.handlebar':'hud.cam.hood')][cameraMode]||t('hud.cam.chase'));
 // 漫游：隐藏右侧进度/里程面板，当前道路与导航改在画面中上居中 HUD 显示；拉力赛段照旧是进度百分比 + 下一检查点
 {const rh=$('road-hud');
 if(roam){
@@ -157,7 +162,9 @@ if(drawMap&&!document.body.classList.contains('map-off'))drawMap();if(drawOvervi
 // 轮胎面板（左栏）：四轮温度/胎压按车位四角排布（FL/FR 上排、RL/RR 下排），色温按蓝→绿→红温度轴——冷=冰蓝、窗口=薄荷绿、过热=红
 // 窗口必须带车型 id 与当前路面：配方改窗口中心/宽度、路面再按热机工况降温（485 tyreWindow），
 // 只按胎压算会把软胎/雨胎/砂石胎以及碎石/雪地上的窗口显示错
-function updateTyreHud(){syncTyreCorner();const box=$('tyrebox'),grid=$('tyre-grid');if(!box||!grid||!game.car)return;const st=game.car.tyreState;if(!st){box.classList.add('hidden');return}box.classList.remove('hidden');const tid=game.car.spec.id,psi=settings.setup[tid]?.psi??25.5,ta=st.ta??TYRE_AMBIENT,target=tyreTargetPsi(tid,game.car.surface,ta),ch=grid.children;
+function updateTyreHud(){syncTyreCorner();const box=$('tyrebox'),grid=$('tyre-grid');if(!box||!grid||!game.car)return;const bicycle=!!game.car.spec.bicycle;
+$('tyrecomp')?.classList.toggle('hidden',bicycle);
+const st=game.car.tyreState;if(!st||bicycle){box.classList.add('hidden');return}box.classList.remove('hidden');const tid=game.car.spec.id,psi=settings.setup[tid]?.psi??25.5,ta=st.ta??TYRE_AMBIENT,target=tyreTargetPsi(tid,game.car.surface,ta),ch=grid.children;
 const bike=!!game.car.spec.bike;
 if(grid._bike!==bike){
   grid._bike=bike;

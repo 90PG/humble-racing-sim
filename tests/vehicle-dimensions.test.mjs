@@ -42,7 +42,7 @@ game.scene=new T.Scene();
 const {CAR_SPECS,CAR_PROTO,factoryWheel,vehicleWheels,tyreWidthMm,resetPowertrain}=game.simulation;
 const renderer=name=>read('js/presentation/three-renderer/'+name);
 const {makeCar,buildSpokeRim}=vm.runInNewContext(renderer('300-car-body').split('function contactShadow(')[0]+
-  renderer('320-car-object')+'\n({makeCar,buildSpokeRim})',{
+  renderer('311-mountain-bike')+renderer('320-car-object')+'\n({makeCar,buildSpokeRim})',{
     T,game,settings:game.settings,clamp,lerp,CAR_ORDER,CAR_SHAPES,CAR_SPECS,factoryWheel,resetPowertrain,
     carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
   });
@@ -248,7 +248,7 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
         for(let i=0;i<p.count;i+=3){
           const tri=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(p,i+j));
           // An open front axle has no arch. Check the entire structure at lock.
-          if(!shape.commercial?.tractor&&(tri.every(a=>a.x<base.halfTrack-.6)||tri.every(a=>a.z<z-.6)||tri.every(a=>a.z>z+.6)))continue;
+          if(!spec.bicycle&&!shape.commercial?.tractor&&(tri.every(a=>a.x<base.halfTrack-.6)||tri.every(a=>a.z<z-.6)||tri.every(a=>a.z>z+.6)))continue;
           triangles.push(tri);
         }
       }
@@ -267,7 +267,9 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
               gap=Math.min(gap,Math.hypot(a.z+t*dz,a.y+t*dy)-radius);
             }
           }
-          assert.ok(Number.isFinite(gap)&&gap>.001,id+' axle '+axle+' drop '+drop+' steer '+n+' gap '+gap);
+          // A thin frame may lie entirely outside the turned tyre strip.
+          // At straight ahead both axles must still have a measured gap.
+          assert.ok((Number.isFinite(gap)||spec.bicycle&&n!==0)&&gap>.001,id+' axle '+axle+' drop '+drop+' steer '+n+' gap '+gap);
         }
       }
     }
@@ -344,7 +346,8 @@ test('the design standard lists one matching reference and wheel package per veh
     // Motorcycle dimensions exclude the rider. Wheels determine the front
     // extreme and the mirrors/handlebars determine the full width.
     const full=bounds(shell);
-    const length=sp.bike?models[id].wheels[0].z+factoryWheel(sp,0).radius-full.min.z:body.max.z-body.min.z;
+    const length=sp.bicycle?models[id].wheels.reduce((n,w)=>n+Math.abs(w.z)+w.radius,0)
+      :sp.bike?models[id].wheels[0].z+factoryWheel(sp,0).radius-full.min.z:body.max.z-body.min.z;
     const width=sp.bike?full.max.x-full.min.x:body.max.x-body.min.x;
     const height=sp.bike?sp.bike.height:bounds(top).max.y;
     assert.equal(mm(length),mm(sp.bodyLength),id+' rendered length');
@@ -1314,7 +1317,7 @@ test('the front caliper follows fork steering and suspension while the disc spin
     for(let i=0;i<position.count;i++){
       if(Math.hypot(position.getY(i),position.getZ(i))>.1)sides.add(Math.sign(position.getX(i)));
     }
-    assert.equal(sides.size,['cf450sr','mt03','monkey125'].includes(id)?1:2,id);
+    assert.equal(sides.size,CAR_SPECS[id].bike.singleFrontDisc?1:2,id);
     const point=mesh=>mesh.localToWorld(new T.Vector3(.05,.12,-.04));
     const start=point(brake),y=pivot.position.y;
     try{
@@ -1372,4 +1375,39 @@ test('all alloy styles face outwards, with stationary brakes inside each barrel'
     sim.applySpec(id);
     player.syncWheels(id);
   }
+});
+
+test('one driver rig serves the bicycle, motorcycle and roadster and tracks moving contact points',()=>{
+  const {driver,cycle,wheels}=models.mtb;
+  for(const id of ['mtb','monkey125','na8']){
+    const d=models[id].driver;
+    assert.equal(d.group.name,'Driver');
+    assert.deepEqual(Object.keys(d.joints),Object.keys(driver.joints));
+    assert.ok(d.group.children.some(m=>m.material===d.suit));
+    assert.ok(d.group.children.some(m=>m.material===d.helmet));
+    assert.equal(d.joints.limbs.length,2);
+  }
+  const snapshot=()=>driver.group.children.map(m=>m.geometry.attributes.position.array.slice());
+  const start=snapshot();
+  const update=car=>{cycle.update(car);driver.update(car)};
+  try{
+    for(let i=0;i<32;i++){
+      const crank=i*Math.PI/16,steerAngle=.42*Math.sin(crank);
+      wheels[0].pivot.position.y=.372+Math.sin(crank)*.035;
+      wheels[1].pivot.position.y=.372+Math.cos(crank)*.035;
+      update({crank,steerAngle,riderLean:{x:.7,y:-.25}});
+      for(const {s,hand,foot,knee,hip} of driver.joints.limbs){
+        const contact=cycle.contact(s);
+        assert.ok(hand.distanceTo(contact.hand)<1e-6&&foot.distanceTo(contact.foot)<1e-6);
+        assert.ok(knee.distanceTo(hip)>.37&&knee.distanceTo(foot)<.51);
+      }
+      for(const row of snapshot())assert.ok(row.every(Number.isFinite));
+    }
+    assert.notDeepEqual(snapshot(),start);
+  }finally{
+    for(const w of wheels)w.pivot.position.y=w.radius;
+    update({});
+  }
+  const after=snapshot();
+  assert.ok(after.every((row,i)=>row.every((x,j)=>Math.abs(x-start[i][j])<1e-6)));
 });

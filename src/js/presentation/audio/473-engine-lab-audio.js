@@ -4,6 +4,7 @@
 // 'ev' 只剩电机声（无内燃声源，本就没有声浪开关）。旧的逐缸合成/谐波回退与
 // 「现有声浪/参数合成」开关已删除——车主不再有第二条内燃声源可选。
 function engineAudioMode(type){
+  if(type==='mtb')return 'pedal';
   return ENGINE_LAB_AUDIO.models[type]?'lab':'ev';
 }
 
