@@ -2435,6 +2435,7 @@ function makeNationWorld(cfg){
         if(pref&&prefDistance(pref,x,z)>JAPAN_DROP){N.packs.delete(id);N.skins.delete(id)}
       }
     }
+    if(opts?.entryRegion)onProgress?.(t('pause.build'));
     // A slow remote sheet must not block entry. The normal tick publishes
     // late arrivals together with a newly built road profile.
     if(demJob&&!demJob.surface&&(opts?.entryRegion||opts?.current)){

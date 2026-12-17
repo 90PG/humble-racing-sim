@@ -12,6 +12,7 @@ const read=file=>readFileSync(new URL('../src/js/'+file,import.meta.url),'utf8')
 const city=read('world/road-network/061-city.js');
 const nation=read('world/road-network/061-japan.js');
 const manager=read('world/streaming/230-stream-manager.js');
+const streamTile=read('world/streaming/212-stream-tile.js');
 function section(source,from,to){
   const i=source.indexOf(from),j=source.indexOf(to,i);
   assert.ok(i>=0&&j>i,from);
@@ -107,6 +108,117 @@ function setup(){
   ctx.cityLocalChunks=()=>[0];
   return {ctx,stream,old,track,api,disposed};
 }
+
+test('a Mākara deep link waits for the rider instead of building at a distant road sample',async()=>{
+  const {ctx,stream,old}=setup();
+  Object.assign(old,{nation:'nz',cityMap:true,park:{},startPose:{trail:0},
+    samples:[{p:{x:1900,z:2000}}],startIndex:0});
+  ctx.game.car=null;
+  stream.jobs.length=0;
+  ctx.streamBuildNow=()=>assert.fail('synchronous build during trail startup');
+  ctx.streamInit();
+  assert.ok(stream.parkStartPending);
+  ctx.game.car={position:{x:160,z:-40}};
+  stream.deadline=91;
+  let slices=0,frames=0;
+  ctx.RallyRuntime.scheduleFrame=done=>{frames++;queueMicrotask(done)};
+  ctx.buildTile=function*(ix,iz){
+    assert.ok(Number.isFinite(stream.deadline)&&stream.deadline>ctx.performance.now());
+    slices++;
+    yield;
+    slices++;
+    return {ix,iz,h:[1],meshes:[]};
+  };
+  const ready=ctx.streamPrepareParkStart();
+  assert.equal(slices,1);
+  assert.ok(stream.tiles.get('0,-1').queued);
+  await ready;
+  assert.equal(frames,1);
+  assert.equal(slices,2);
+  assert.deepEqual(stream.tiles.get('0,-1'),{ix:0,iz:-1,h:[1],meshes:[]});
+  assert.equal(stream.parkStartPending,false);
+  assert.equal(stream.deadline,91);
+  assert.equal(stream.pcx,160);
+  assert.equal(stream.pcz,-40);
+});
+
+test('a worker wait warms a neighbouring slope without delaying play or advancing the same job twice',async()=>{
+  const {ctx,stream,old}=setup();
+  old.nation='nz';
+  old.park={contains:()=>true};
+  stream.parkStartPending=true;
+  stream.jobs.length=0;
+  ctx.game.car.position={x:318,z:100};
+  const order=[];
+  ctx.buildTile=function*(ix,iz){
+    order.push(ix);
+    yield 'worker';
+    order.push(ix);
+    return {ix,iz,h:[1],meshes:[]};
+  };
+  const ready=ctx.streamPrepareParkStart();
+  assert.deepEqual(order,[0,1]);
+  await ready;
+  assert.deepEqual(order,[0,1,0]);
+  assert.ok(stream.tiles.get('0,0').h);
+  const neighbour=stream.tiles.get('1,0');
+  assert.ok(neighbour.job);
+  assert.equal(ctx.queueStreamTile(stream,1,0),neighbour);
+  stream.jobs.push(neighbour.job);
+  stream.deadline=10;
+  ctx.streamRunJobs(stream,true);
+  assert.deepEqual(order,[0,1,0,1]);
+  assert.ok(stream.tiles.get('1,0').h);
+});
+
+test('ordinary NZ spawns and in-game stage changes still prepare the road footprint',()=>{
+  const {ctx,old,stream}=setup();
+  Object.assign(old,{nation:'nz',cityMap:true,park:{},samples:[{p:{x:700,z:2000}}],startIndex:0});
+  const car=ctx.game.car;
+  ctx.game.car=null;
+  const starts=[];
+  ctx.streamBuildNow=(_,x,z)=>starts.push([x,z]);
+  ctx.streamInit();
+  ctx.game.car=car;
+  old.startPose={trail:1};
+  ctx.streamInit();
+  assert.deepEqual(starts,[[700,2000],[700,2000]]);
+  assert.ok(!stream.parkStartPending);
+});
+
+test('an interrupted park build releases partial meshes and leaves the tile free to retry',async()=>{
+  const {ctx,stream,disposed}=setup();
+  ctx.console={warn(){}};
+  stream.jobs.length=0;
+  stream.parkStartPending=true;
+  ctx.buildTile=function*(){
+    stream.tiles.get('0,0').partial={meshes:[]};
+    yield;
+    throw Error('decoration failed');
+  };
+  await ctx.streamPrepareParkStart();
+  assert.deepEqual(disposed,['unpublished']);
+  assert.ok(!stream.tiles.has('0,0'));
+  assert.ok(!stream.parkStartPending);
+});
+
+test('a slow road-bed job can complete off-thread even if a building requested the pool first',async()=>{
+  const ctx={stream:{deadline:4},Worker:class{},ROAD_BED_WORKER:'worker',RallyRuntime:{
+    WorkerPool:class{
+      constructor(source,limit,timeout){this.timeout=timeout}
+      async run(payload){
+        if(payload.elapsed>this.timeout)throw Error('worker timeout');
+        return payload.result;
+      }
+    }
+  }};
+  vm.runInNewContext(section(streamTile,'let roadBedPool;','function* cityBedMeshSteps('),ctx);
+  await ctx.submitBuildings({rows:[]});
+  const job=ctx.tileWorkerJob({elapsed:2800,result:'mesh'});
+  assert.equal(job.next().done,false);
+  await Promise.resolve();
+  assert.equal(job.next().value,'mesh');
+});
 
 test('preparation keeps the old scene drawable until the new terrain and road are ready',async()=>{
   const {ctx,stream,old,track,api,disposed}=setup();
