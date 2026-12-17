@@ -802,6 +802,7 @@ export default {
   'boot.buildShort':'Build {tag}',
   'boot.stageFail':'Failed to load "{name}" — please retry.',
   'boot.mapFail':'Map failed to load: {reason}',
+  'boot.retryMap':'Reload map without cache',
   'boot.noStage':'No stage available to enter',
   'boot.noStageReason':'No stage available to enter: {reason}',
   'boot.fatal':'Humble Racing Sim failed to start: {stack}',
