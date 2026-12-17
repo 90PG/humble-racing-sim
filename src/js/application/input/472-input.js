@@ -2,7 +2,10 @@ function makeInput(){
   const keys=new Set(),pressed=new Set();
   const touch={left:false,right:false,gas:false,brake:false,hand:false};
   const digital={steer:0,throttle:0};
-  const state={steer:0,throttle:0,brake:0,handbrake:false,digitalSteer:false,digitalThrottle:false,reverseRequest:false};
+  // 骑手重心斜坡状态（键盘 Q·E 的数字整形；模拟量摇杆直接写入 state.lean）。
+  const lean={x:0,y:0};
+  const state={steer:0,throttle:0,brake:0,handbrake:false,digitalSteer:false,digitalThrottle:false,reverseRequest:false,
+    lean};
   addEventListener('keydown',e=>{
     const editor=e.target.closest?.('input,textarea,select,[contenteditable="true"]');
     if(editor&&!['Escape','Enter','NumpadEnter'].includes(e.code))return;
@@ -18,6 +21,7 @@ function makeInput(){
   addEventListener('blur',()=>{
     keys.clear();pressed.clear();
     digital.steer=digital.throttle=0;
+    lean.x=lean.y=0;
     for(const b of touchButtons){touch[b.dataset.control]=false;b.classList.remove('active')}
   });
   for(const b of touchButtons){
@@ -41,6 +45,17 @@ function makeInput(){
       const stick=Math.sign(axis)*clamp((Math.abs(axis)-.14)/.86,0,1);
       const analogGas=gp?.buttons[7]?.value||0,analogBrake=gp?.buttons[6]?.value||0;
       const handbrake=keys.has('Space')||touch.hand||!!gp?.buttons[0]?.pressed;
+      // 骑手重心轴（摩托 Direct Lean 之上的人车分离层）：手柄右摇杆 X/Y 模拟量（同 14% 死区），
+      // 键盘 Q（左挂）/ E（右挂）走数字斜坡（3.5/s 打入、6/s 回中——重心移动不该瞬移）。
+      // 符号与转向同约定：x 正=挂向内侧（与 state.steer 左正一致，设备向右为正故取负）；
+      // y 正=前倾俯身（压翘头），负=出弯后仰（翘头技术）。消费端在 490 的 riderSteer/balanceRider。
+      const rStickX=gp?.axes[2]||0,rStickY=gp?.axes[3]||0;
+      const leanStickX=Math.abs(rStickX)>.14?-Math.sign(rStickX)*clamp((Math.abs(rStickX)-.14)/.86,0,1):0;
+      const leanStickY=Math.abs(rStickY)>.14?-Math.sign(rStickY)*clamp((Math.abs(rStickY)-.14)/.86,0,1):0;
+      const leanKey=Number(keys.has('KeyQ'))-Number(keys.has('KeyE'));
+      const leanTarget=leanStickX||leanKey;
+      lean.x+=clamp(leanTarget-lean.x,-(leanTarget?3.5:6)*dt,(leanTarget?3.5:6)*dt);
+      lean.y=leanStickY;
       // 自动油门（触屏默认开，设置里可切/桌面也可当辅助功能）：不踩刹车/手刹即给油，右手只管刹车与走线；
       // 与键盘同走数字斜坡，松刹车约 0.18 秒建满。按住刹车保留倒挡入口。
       const autoGas=!!settings.autoGas&&!demo.on&&!brake&&!handbrake;

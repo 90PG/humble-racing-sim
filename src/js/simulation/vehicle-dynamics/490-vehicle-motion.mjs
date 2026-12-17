@@ -225,6 +225,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const escT=ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
     const tcT=!controls.handbrake&&TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0];
     const setup=settings.setup[sp.id]||{},tyreOpt=!!opts.optimalTyres;
+    // 骑手辅助档（settings.rider，drivingAssists.lean）：0 真实 · 1 低 · 2 标准 · 3 街机，
+    // 消费端在 riderSteer（倾角软上限/滑移护栏/自动骑手）。未传档（旧调用方/测试）按标准档。
+    if(sp.bike)car.leanAssist=typeof opts.lean==='number'?clamp(Math.round(opts.lean),0,3):2;
+    // 骑手重心输入（472 的 state.lean，正 x=挂内侧与转向同号、正 y=前倾）：AI/旧调用方没有该字段
+    // 时保持原值，riderSteer 按 0 处理。
+    if(sp.bike&&controls.lean)car.riderLean=controls.lean;
     // 制动迁移强度（Garage 调校）：m=0 弱辅助、1 强辅助，0.5 恢复默认调校 a=.3/b=.9
     const manual=!!opts.manual,migA=manual?lerp(.45,.15,setup.migrate??.5):.3,migB=1.2-migA;
     const rb=ensureRb(car);
@@ -235,9 +241,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const steerBlend=1-Math.exp(-(manual?24*(setup.steer??1):24)*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
     const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
+    // 骑手重心前后（手柄右摇杆 Y，+ = 前倾俯身）：前倾压前轮 → 停车头极限抬高、翘头极限压低；
+    // 出弯后仰（-）反之——真实的"后仰翘头、俯身防翘"。同式作用在下面循环里的 liftLimit。
+    const leanY=sp.bike?clamp(controls.lean?.y||0,-1,1):0;
     // At zero rear load, braking moment m a h equals m g times the
     // horizontal distance from the loaded centre of mass to the front patch.
-    const stopLimit=sp.bike?.84*gravity*wb*(1-sp.wdF)/(sp.cgHeight-(sp.rideDrop||0)):Infinity;
+    const stopLimit=sp.bike?.84*gravity*wb*(1-sp.wdF)/(sp.cgHeight-(sp.rideDrop||0))*(1+.25*leanY):Infinity;
     const brake=Math.min(stopLimit,controls.brake*sp.brakeForce/sp.mass),brakeBias=sp.brakeBias||.62;
     const reverseRequest=controls.reverseRequest??(controls.brake>0&&controls.throttle===0);
     const wantsReverse=(manual||car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
@@ -317,7 +326,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       if(sp.bike&&!reversing){
         // A rider eases the clutch under braking and rolls off as the front
         // unloads. Leave a small margin for transient pitch and road grade.
-        const liftLimit=.9*gravity*wb*sp.wdF/(sp.cgHeight-(sp.rideDrop||0));
+        // 前倾（leanY +）压低翘头极限、后仰抬高——翘头技术里"身体后仰"的物理口径。
+        const liftLimit=.9*gravity*wb*sp.wdF/(sp.cgHeight-(sp.rideDrop||0))*(1-.30*leanY);
         driveRequest=clamp(driveRequest,brake-stopLimit,liftLimit);
       }
       // 世界系基与角速度

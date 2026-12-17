@@ -108,10 +108,10 @@ test('manual assist preferences survive taking over from the pilot and never cha
   const key=s.planKey(sp.id,car),calibration=s.calibrationKey(sp);
   for(const esc of [0,1,2,3])for(const tc of [0,1,2,3]){
     Object.assign(g.settings,{esc,tc,abs:true});
-    assert.deepEqual(drivingAssists(g.settings,false),{manual:false,esc:3,tc:3,abs:true});
+    assert.deepEqual(drivingAssists(g.settings,false),{manual:false,esc:3,tc:3,abs:true,lean:2});
     assert.equal(s.planKey(sp.id,car),key);
     assert.equal(s.calibrationKey(sp),calibration);
-    assert.deepEqual(drivingAssists(g.settings,true),{manual:true,esc,tc,abs:true});
+    assert.deepEqual(drivingAssists(g.settings,true),{manual:true,esc,tc,abs:true,lean:2});
   }
   g.settings.abs=false;
   assert.equal(drivingAssists(g.settings,false).abs,false);

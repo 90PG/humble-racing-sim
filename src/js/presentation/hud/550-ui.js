@@ -15,7 +15,7 @@ function toggleMute(){
 // 平时仍是驾驶输入，互不干扰。
 // —— ESC/TC 档位菜单：点按展开，选档后收起（不再点按循环）——
 let assistMenuFor=null;
-const ASSIST_MENU_TITLE={esc:'tb.esc.aria',tc:'tb.tc.aria'};
+const ASSIST_MENU_TITLE={esc:'tb.esc.aria',tc:'tb.tc.aria',rider:'tb.rider.aria'};
 const ASSIST_MENU_HINT=['assist.hint.none','assist.hint.big','assist.hint.std','assist.hint.max'];
 function assistMenuVisible(){const m=$('assist-menu');return !!m&&!m.classList.contains('hidden')}
 function closeAssistMenu(restoreFocus=false){
@@ -30,7 +30,7 @@ function setAssist(key,value){
   // 辅助档位改变真实能力（490 执行侧 + 440 标定同口径）：清能力表缓存、按新口径重算计划
   if(planCaps.cache)planCaps.cache.clear();
   if(game.track){demo.plan=null;demoPlanWarm()}
-  const name=t({esc:'tb.esc.aria',tc:'tb.tc.aria',abs:'tb.abs.aria'}[key]);
+  const name=t({esc:'tb.esc.aria',tc:'tb.tc.aria',abs:'tb.abs.aria',rider:'tb.rider.aria'}[key]);
   const now=key==='abs'?(settings.abs?t('common.on'):t('common.off')):t(ASSIST_LABEL[assistLevel(settings[key])]);
   if(game.race)game.race.message(t('toast.assistSet',{name,now}),2);
 }
