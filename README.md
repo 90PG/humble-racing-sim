@@ -41,7 +41,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 
-[车辆设计规范](reference/车辆设计规范.md)列出 已登记原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
+[车辆设计规范](reference/车辆设计规范.md)列出已登记原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
 
 ### 漫游交通
 
@@ -55,7 +55,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 在「商用」里搜索「半挂」可驾驶 FUSO Shogun 530 侧帘半挂和 400 集装箱半挂，倒车时留意车头与挂车的折角。
 
-NPC 从车库的 已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。附近最多 64 辆车按详细车道轨迹行驶，只有镜头可见的车参与玩家刚体碰撞。
+NPC 从车库的已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。附近最多 64 辆车按详细车道轨迹行驶，只有镜头可见的车参与玩家刚体碰撞。
 
 本地构建后，可用 Playwright 运行 `SITE=http://127.0.0.1:8147 node tests/nz-highways-web.mjs` 复测 SH1、SH2 路段。脚本在关闭车流的环境下检查实际到达、越界、碰撞、侧滑、离地和复位。可指定路段名，例如 `napier transmission`，用 `FLEET=mt03,monkey125,mc22` 选车，用 `MODES=dry,wet,rain,snow` 选择干地、湿地、旧胎途中遇雨或积雪，用 `LEVELS=0,1,2,3` 对比手动辅助档位。
 

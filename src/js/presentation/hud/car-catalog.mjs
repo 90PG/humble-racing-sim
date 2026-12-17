@@ -74,6 +74,10 @@ export const CAR_CATALOG = {
   tour01:      model('race',    'toyota',    'sedan',    'turbo'),
   sport95:     model('race',    'nissan',    'coupe',    'turbo'),
   saloon03:    model('race',    'mercedes',  'sedan',    'supercharged'),
+  fit01:       model('daily',   'honda',     'hatch',    'na'),
+  fit08:       model('street',  'honda',     'hatch',    'na'),
+  fit14:       model('street',  'honda',     'hatch',    'na'),
+  fit20:       model('daily',   'honda',     'hatch',    'hybrid'),
 };
 
 export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'bike', 'ev'];

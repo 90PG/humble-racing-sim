@@ -518,7 +518,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7',...roadsters]){
+  for(const id of ['pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -777,7 +777,8 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],
     ['city13',745,620],['zc31s',755,620],
     ['s2000',800,935],['na8',819,871],['nb1',800,890],['nb8',800,890],
-    ['nc1',780,890],['nc',800,890],['nd',755,850]
+    ['nc1',780,890],['nc',800,890],['nd',755,850],
+    ['fit01',735,645],['fit08',780,640],['fit14',815,645],['fit20',808,657]
   ]){
     const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;
     const bounds=new T.Box3().setFromObject(shell.children[0],true);
