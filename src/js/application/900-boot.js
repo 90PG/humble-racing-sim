@@ -93,7 +93,26 @@ async function prepareInitialStage(){
   }
   if(!stage.cityMap)return index;
   try{
-    await prepareStageMap(stage,message=>{$('boot-msg').textContent=message});
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.className='btn';
+    retry.textContent=t('boot.retryMap');
+    retry.style.cssText='margin-top:16px;pointer-events:auto';
+    retry.onclick=()=>{
+      const url=new URL(location.href);
+      url.searchParams.set('mapRetry',String(Date.now()));
+      location.replace(url);
+    };
+    const slow=setTimeout(()=>$('boot-msg').after(retry),12000);
+    try{
+      await prepareStageMap(stage,message=>bootStatus(message===t('pause.build')?64:57,message));
+      bootStatus(68,t('boot.layingStage'));
+      await nextFrame();
+      retry.remove();
+    }catch(error){
+      $('boot-msg').after(retry);
+      throw error;
+    }finally{clearTimeout(slow)}
     return index;
   }catch(error){
     homeMapRetryStage=index;
@@ -123,7 +142,6 @@ function assembleGame(){
   game.car.reset(game.track.startIndex??9,game.track.startPose);
   applyDriveMode();
   fillBuildTag();
-  menuShow('home');
 }
 
 function suggestHomeScreen(){
@@ -176,6 +194,15 @@ async function boot(){
     await nextFrame();
     bootStatus(70,t('boot.assembling'));
     assembleGame();
+    const autoStart=params.has('autostart')&&!homeMapError&&!game.stageDef.menuFallback;
+    const startNow=autoStart&&game.track?.nation==='nz'&&game.track.roam&&game.race.state==='title';
+    // Direct NZ links open the driving HUD immediately. Generate the
+    // garage portraits when the home menu is actually opened.
+    if(!startNow)menuShow('home');
+    if(stream?.parkStartPending){
+      bootStatus(74,t('boot.layingStage'));
+      await streamPrepareParkStart();
+    }
     if(game.track?.nation==='nz'){
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));
@@ -199,9 +226,7 @@ async function boot(){
     }
     suggestHomeScreen();
     await nextFrame();
-    const autoStart=params.has('autostart')&&!homeMapError&&!game.stageDef.menuFallback;
     // Build the traffic grid and audio graph before the first driving frame.
-    const startNow=autoStart&&game.track?.nation==='nz'&&game.track.roam&&game.race.state==='title';
     if(startNow)game.race.start();
     bootStatus(100,t('boot.ready'));
     startFrames(meter);

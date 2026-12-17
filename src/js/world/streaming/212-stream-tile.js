@@ -361,17 +361,20 @@ function tileWorkerAvailable(){
   return Number.isFinite(stream.deadline)&&typeof Worker!=='undefined'&&
     typeof ROAD_BED_WORKER!=='undefined'&&RallyRuntime.WorkerPool;
 }
+function tileWorkerPool(){
+  // Dense trail cuts can exceed two seconds. Allow healthy workers to
+  // finish instead of repeating the same cut on the render thread.
+  return roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,15000);
+}
 function* tileWorkerJob(payload){
-  roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,2000);
   let result;
-  roadBedPool.run(payload).then(data=>result=data,()=>result=null);
+  tileWorkerPool().run(payload).then(data=>result=data,()=>result=null);
   // Teleporting drains in-flight generators synchronously.
-  while(result===undefined&&Number.isFinite(stream.deadline))yield;
+  while(result===undefined&&Number.isFinite(stream.deadline))yield 'worker';
   return result;
 }
 function submitBuildings(chunk){
   if(!tileWorkerAvailable())return null;
-  roadBedPool??=new RallyRuntime.WorkerPool(ROAD_BED_WORKER,2,2000);
   // Snapshot only direct neighbours, never the live scene or tile callbacks.
   const snapshot=b=>({
     x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1,
@@ -380,7 +383,7 @@ function submitBuildings(chunk){
   });
   const rows=chunk.rows.map(b=>({...snapshot(b),y:b.y,wall:b.wall,tint:b.tint,seed:b.seed,
     neighbours:new Set(Array.from(b.neighbours,snapshot))}));
-  return roadBedPool.run({buildings:{x0:chunk.x0,z0:chunk.z0,rows}});
+  return tileWorkerPool().run({buildings:{x0:chunk.x0,z0:chunk.z0,rows}});
 }
 function* cityBedMeshSteps(tile){
   const {x0,z0}=tile,track=game.track,S=track.samples,seen=new Set();

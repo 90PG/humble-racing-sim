@@ -803,6 +803,7 @@ export default {
   'boot.buildShort':'构建 {tag}',
   'boot.stageFail':'「{name}」载入失败，请重试。',
   'boot.mapFail':'地图加载失败：{reason}',
+  'boot.retryMap':'跳过缓存，重新加载地图',
   'boot.noStage':'没有可进入的赛段',
   'boot.noStageReason':'没有可进入的赛段：{reason}',
   'boot.fatal':'简陋赛车模拟器启动失败：{stack}',

@@ -10,6 +10,42 @@ import {routeTiles} from '../tools/nz-route-tiles.mjs';
 
 const read=name=>fs.readFileSync(new URL('../src/js/'+name,import.meta.url),'utf8');
 const load=read('infrastructure/asset-loader/nation-gzip.js');
+const packContext={Response,Blob,DecompressionStream,AbortController,setTimeout,clearTimeout,params:new URLSearchParams()};
+
+test('a blocked map cache only delays the first read and late results cannot replace downloaded data',async()=>{
+  let reads=0,writes=0,release;
+  const fetches=[];
+  const api=vm.runInNewContext(load+';nationFetchPack',{
+    ...packContext,window:{},setTimeout:(fn,ms)=>setTimeout(fn,ms===1800?1:ms),
+    jidb:{get(){reads++;return new Promise(done=>{release=done})},put(){writes++}},
+    fetch:async url=>{fetches.push(url);return new Response(gzipSync(url))}
+  });
+  assert.equal(Buffer.from(await api('trunk')).toString(),'trunk');
+  release(new Blob([gzipSync('obsolete')]));
+  assert.equal(Buffer.from(await api('region')).toString(),'region');
+  assert.deepEqual(fetches,['trunk','region']);
+  assert.equal(reads,1);
+  assert.equal(writes,0);
+});
+
+test('an explicit map retry bypasses cached data, retries transient failures and only writes a good pack',async()=>{
+  const calls=[],writes=[];
+  const api=vm.runInNewContext(load+';nationFetchPack',{
+    ...packContext,window:{},params:new URLSearchParams('mapRetry=1'),
+    jidb:{get(){assert.fail('retried cache')},put:key=>writes.push(key)},
+    fetch:async (url,options)=>{
+      calls.push([url,options.cache]);
+      if(url==='missing')return new Response(null,{status:404});
+      if(calls.length===1)return new Response(null,{status:503});
+      return new Response(gzipSync('ok'));
+    }
+  });
+  assert.equal(Buffer.from(await api('region')).toString(),'ok');
+  await assert.rejects(api('missing'),/404/);
+  assert.deepEqual(calls,[['region','reload'],['region','reload'],['missing','reload']]);
+  assert.deepEqual(writes,['region']);
+});
+
 test('navigation tiles round-trip complete ways, including large IDs and boundary crossings',()=>{
   const src=read('world/road-network/061-japan.js');
   const decode=new Function(src.slice(src.indexOf('function nationDecodeRoads('),
@@ -55,7 +91,7 @@ test('oversize packs keep their gzip stream and cache only complete data',async 
   const cache=new Map();
   let partial=true,requests=0;
   const api=vm.runInNewContext(load+';nationFetchPack',{
-    window:{},Response,Blob,DecompressionStream,
+    ...packContext,window:{},
     jidb:{get:key=>cache.get(key),put:(key,val)=>cache.set(key,val)},
     fetch:async url=>{
       requests++;
