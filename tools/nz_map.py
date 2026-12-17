@@ -492,6 +492,7 @@ def arguments(argv=None):
         if action in ("regions","selftest"):
             continue
         if action=="terrain":
+            p.add_argument("--road-profiles",action="store_true",help="分块生成全国地面道路的路面高程，首次需读取约 66 GB")
             p.add_argument("--offline",action="store_true",help="校验已有高程图块与来源，不下载")
             p.add_argument("--strict",action="store_true",help="道路坡度或衔接复核异常时终止")
             p.add_argument("--around",nargs=2,type=float,metavar=("LAT","LON"),help="只更新坐标所在的 512 米原生地形区块")
@@ -504,6 +505,7 @@ def arguments(argv=None):
             p.add_argument("--cache-mib",type=int,default=0,
                            help="默认逐块清理新栅格，保留已有缓存。正数启用跨块复用，并限制受管缓存总量（MiB）")
         if action=="update":
+            p.add_argument("--road-profiles",action="store_true",help="同时分块更新全国路面高程")
             p.add_argument("--source",type=Path,help="指定全国 OSM PBF")
             p.add_argument("--offline","--skip-download",action="store_true",help="仅使用已缓存资料")
             p.add_argument("--region",choices=[r["id"] for r in registry()],help="额外强制重算指定区域")
@@ -585,6 +587,8 @@ def main(argv=None):
             subprocess.run(["node","tools/"+script+".mjs",*args],check=True,cwd=root)
         flags=["--offline"] if opts.offline else []
         if opts.around:
+            if opts.road_profiles:
+                raise ValueError("--road-profiles 用于全国路网，局部地形更新请单独运行")
             if opts.strict:
                 raise ValueError("--strict 只用于全国道路复核，局部校验使用 --check")
             run("nz-fine-terrain","--around",*map(str,opts.around),"--radius",str(opts.radius),*flags,
@@ -598,6 +602,8 @@ def main(argv=None):
         run("nz-dem-bake","--all",*flags)
         run("nz-dem-audit",*flags)
         run("nz-tunnel-survey","--ensure",*flags)
+        if opts.road_profiles:
+            run("nz-road-profiles",*flags)
         for check in ("--grades","--bridges"):
             subprocess.run(["node","harness/wellington-seams.js",check]+(["--strict"] if opts.strict else []),
                            check=True,cwd=root)
@@ -653,7 +659,8 @@ def main(argv=None):
             if update:
                 opts.source=cache.pbf(opts.source)
                 ensure_base(Path.cwd(),opts.source,report,opts.force,opts.region,opts.offline)
-                main(["terrain"]+(["--offline"] if opts.offline else [])+(["--strict"] if opts.strict else []))
+                main(["terrain"]+(["--offline"] if opts.offline else [])+(["--strict"] if opts.strict else [])+
+                     (["--road-profiles"] if opts.road_profiles else []))
             with closing(cache.http),closing(road_index(cache,opts.source,report)) as db:
                 if opts.action in ("build","streets"):
                     ensure_streets(db,store,cache,report)

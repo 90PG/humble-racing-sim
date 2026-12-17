@@ -1,7 +1,7 @@
 // Rows store the two original endpoints, structure, length (cm), then
 // uniformly spaced heights (mm). The Wellington overlay uses denser,
 // sub-metre geometry. Match the complete way and normalise its distance.
-function match(p,r,P){
+export function profileDirection(p,r,P){
   const a=4*r._start,b=4*r._end,d=P[b+3];
   if(p[4]!==r.structure||!d||Math.abs(p[5]*.01-d)>Math.max(1,d*.005))return;
   const near=(i,k)=>Math.hypot(P[i]-p[k],P[i+2]-p[k+1])<1;
@@ -10,7 +10,7 @@ function match(p,r,P){
 }
 
 // Cubic interpolation keeps grade continuous between survey controls.
-function sample(p,u){
+export function profileHeight(p,u){
   const n=p.length-7,v=Math.max(0,Math.min(n,u*n));
   const i=Math.min(n-1,Math.floor(v)),f=v-i,k=6+i;
   const a=p[k],b=p[k+1],delta=b-a;
@@ -23,14 +23,14 @@ export function applyHillProfiles(profiles,P,levels,roadOf,roads,joins){
   for(const r of roads){
     const p=profiles[r.id];
     if(!p)continue;
-    const direction=match(p,r,P);
+    const direction=profileDirection(p,r,P);
     if(!direction)continue;
     r.hillProfile=r.fixedProfile=r.datum=true;
     controls.add(r);
     const length=P[r._end*4+3];
     for(let i=r._start;i<=r._end;i++){
       const j=4*i,u=P[j+3]/length;
-      const y=sample(p,direction>0?u:1-u);
+      const y=profileHeight(p,direction>0?u:1-u);
       levels[i]=r.structure?Math.max(-32768,Math.min(32767,levels[i]+Math.round((y-P[j+1])*100))):0;
       P[j+1]=y;
     }

@@ -53,6 +53,28 @@ def release(folder, destination, store, version, report=print):
         raise ValueError("街道设施版本过期，请先运行 streets")
     files = release_files(folder, store)
     expected={}
+    profiles = Path("nz-road-profiles/index.json")
+    if (folder/profiles).is_file():
+        raw = (folder/profiles).read_bytes()
+        plan = json.loads(raw)
+        region_ids = [r["id"] for r in registry()]
+        if plan.get("format") != "NZP1" or not plan.get("regions") or not set(plan["regions"]) <= set(region_ids):
+            raise ValueError("道路高程包格式错误")
+        source = Path(__file__).resolve().parent.parent/"src/data/nz-dem-index.json"
+        hashes = [checksum(source.read_bytes())]
+        hashes.extend(checksum((folder/f"nz-{r}.gz").read_bytes()) for r in region_ids)
+        if checksum(json.dumps(hashes, separators=(",", ":")).encode()) != plan.get("inputs"):
+            raise ValueError("道路高程包与路网或地形版本不一致，请运行 node tools/nz-road-profiles.mjs")
+        files.append(profiles)
+        expected["maps/"+profiles.as_posix()] = checksum(raw)
+        for region in plan["regions"].values():
+            for tile in region["chunks"]:
+                sha = tile["hash"]
+                if not re.fullmatch(r"[0-9a-f]{64}", sha):
+                    raise ValueError("道路高程图块名称异常")
+                item = profiles.parent/(sha+".gz")
+                files.append(item)
+                expected["maps/"+item.as_posix()] = sha
     receipt=folder/"nz-source.json"
     if receipt.is_file():
         base=json.loads(receipt.read_bytes())

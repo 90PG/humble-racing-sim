@@ -326,7 +326,8 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     // The survey already ties the side arm to the mainline. Trim the
     // overlapping strips even when only the mainline has a fixed profile.
     const hill=group.some(k=>roads[roadOf[k]].hillProfile);
-    let local=hill&&group.some(k=>!roads[roadOf[k]].datum),split=false;
+    let local=hill&&group.some(k=>!roads[roadOf[k]].datum)||
+      group.every(k=>roads[roadOf[k]].roadProfile)&&group.some(k=>roads[roadOf[k]].denseTerrain),split=false;
     // A side road can climb a metre inside the highway footprint. The
     // through road may be a single way or two aligned arms at a shared
     // node. Only fit actual junctions, including in the coarse DEM.
@@ -418,14 +419,17 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     }
     for(const at of group){
       const road=roads[roadOf[at]],distance=P[at*4+3];
+      // A plane from the adjacent junction must not move one copy of
+      // a shared control on a sparsely sampled, distant road.
+      const stopAtJoin=highwayPlane||road.roadProfile;
       let kLo=at,kHi=at;
       const reach=highwayPlane?42:12;
       while(kLo>road._start&&distance-P[kLo*4+3]<radius+reach){
-        if(highwayPlane&&kLo!==at&&pinned.has(kLo))break;
+        if(stopAtJoin&&kLo!==at&&pinned.has(kLo))break;
         kLo--;
       }
       while(kHi<road._end&&P[kHi*4+3]-distance<radius+reach){
-        if(highwayPlane&&kHi!==at&&pinned.has(kHi))break;
+        if(stopAtJoin&&kHi!==at&&pinned.has(kHi))break;
         kHi++;
       }
       // 每路一个 blend 常数：取渐出端（zone 边缘外样点）平面与找平中线失配最大处，
@@ -436,8 +440,8 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
       }
       const blend=clamp(miss/.03,10,50);
       for(let k=kLo;k<=kHi;k++){
-        if(highwayPlane&&k!==at&&pinned.has(k))continue;
-        const length=highwayPlane?Math.max(1,Math.min(blend,Math.abs(P[(k<at?kLo:kHi)*4+3]-distance)-radius)):blend;
+        if(stopAtJoin&&k!==at&&pinned.has(k))continue;
+        const length=stopAtJoin?Math.max(1,Math.min(blend,Math.abs(P[(k<at?kLo:kHi)*4+3]-distance)-radius)):blend;
         apply(k,Math.abs(P[k*4+3]-distance),length);
       }
     }
@@ -470,6 +474,28 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
       }
     }
     if(unsafe.size)for(const [k,g] of grades)if(unsafe.has(g.plane))grades.delete(k);
+  }
+  // Two close intersection planes can leave a single steep step between
+  // them. Scale the correction over the entire free span together. Keep
+  // both graph nodes and the original slope on steeper surveyed streets.
+  const change=k=>{
+    const g=grades.get(k);
+    if(!g||!g.distance)return 0;
+    const p=g.plane,i=k*4;
+    return g.weight*(p.y+p.gx*(P[i]-p.x)+p.gz*(P[i+2]-p.z)-P[i+1]);
+  };
+  for(const [k,g] of grades){
+    const r=roads[roadOf[k]];
+    if(!r.roadProfile||r.datum||!g.distance||k>r._start&&grades.get(k-1)?.distance)continue;
+    const max=r.rank===0?.105:r.rank<=2?.17:r.rank<=4?.20:.26;
+    let last=k,scale=1;
+    while(last<r._end&&grades.get(last+1)?.distance)last++;
+    for(let j=Math.max(k,r._start+1);j<=Math.min(last+1,r._end);j++){
+      const i=4*j,old=P[i+1]-P[i-3],extra=change(j)-change(j-1);
+      const cap=Math.max(Math.abs(old),max*(P[i+3]-P[i-1]));
+      if(Math.abs(old+extra)>cap)scale=Math.min(scale,(cap-Math.sign(extra)*old)/Math.abs(extra));
+    }
+    if(scale<1)for(let j=k;j<=last;j++)grades.get(j).weight*=scale;
   }
   for(const [k,{plane,weight}] of grades){
     if(due?.())yield;
@@ -1143,7 +1169,7 @@ function cityGroundHeight(x,z,tileVertex=null){
     const offset=footD-footWidth;
     if(offset>=CITY_VERGE_WIDTH+CITY_VERGE_BLEND)continue;
     const road=ROAM_ROADS[s.road],previous=feet.get(road);
-    if(road.datum)wellington=true;
+    if(road.datum||road.roadProfile)wellington=true;
     // Use the closest projection on each road. Farther samples on the same
     // downhill bend must not lower the verge beside this cross-section.
     if(previous&&previous.offset<=offset)continue;
@@ -1212,7 +1238,7 @@ function cityGroundHeight(x,z,tileVertex=null){
     // A terrain vertex can be under the high road AND belong to a triangle
     // crossing the low one. Apply both constraints, even inside the high bed.
     // A low bridge keeps its own slab and never raises the lower carriageway.
-    if(road.datum&&!deck){
+    if((road.datum||road.roadProfile)&&!deck){
       // On a split-level embankment, switching to the nearer upper road
       // in a single grid cell creates a sawtooth cliff. Limit the bank's
       // rise outside the lower shoulder and fade out at the search edge.

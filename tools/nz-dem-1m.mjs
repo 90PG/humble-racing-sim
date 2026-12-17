@@ -1,5 +1,6 @@
 // Native LINZ NZ DEM 1 m COG windows, pinned to the national overview index.
 import fs from 'node:fs';
+import {setTimeout as delay} from 'node:timers/promises';
 import {fromArrayBuffer} from 'geotiff';
 import proj4 from 'proj4';
 import Lerc from 'lerc';
@@ -25,17 +26,26 @@ export function nativeHeight(sources,e,n){
   return NaN;
 }
 
-export function demReader(index,{offline=false,cache='.map-cache/road-dem/native'}={}){
-  const sheets=new Map();
-  fs.mkdirSync(cache,{recursive:true});
+export function demReader(index,{offline=false,cache='.map-cache/road-dem/native',
+  persist=true,reuse=0,stats={},concurrency=6,project=xy,fetchBlock=fetchRange}={}){
+  const sheets=new Map(),recent=new Map();
+  if(persist)fs.mkdirSync(cache,{recursive:true});
+  Object.assign(stats,{downloaded:0,requests:0,diskHits:0,memoryHits:0,peakBlocks:0});
   async function read(sheet,key,offset,size,region){
     const etag=region?.etag||index[sheet].etags[0],file=cache+'/'+etag.replaceAll('"','')+'_'+key;
     const url=region?'https://nz-elevation.s3-ap-southeast-2.amazonaws.com/'+region.key:demUrl(sheet,false);
-    if(fs.existsSync(file)&&fs.statSync(file).size===size)return Uint8Array.from(fs.readFileSync(file)).buffer;
+    if(fs.existsSync(file)&&fs.statSync(file).size===size){
+      stats.diskHits++;
+      return Uint8Array.from(fs.readFileSync(file)).buffer;
+    }
     if(offline)throw Error('Missing cached 1 m DEM '+sheet+' '+key+' (run without --offline)');
     for(let i=0;i<4;i++){
       try{
-        const data=await fetchRange(url,[offset,size],etag);
+        if(i)await delay(500*2**(i-1));
+        const data=await fetchBlock(url,[offset,size],etag);
+        stats.downloaded+=size;
+        stats.requests++;
+        if(!persist)return data;
         const tmp=file+'.'+process.pid+'.tmp';
         fs.writeFileSync(tmp,new Uint8Array(data));
         fs.renameSync(tmp,file);
@@ -64,7 +74,7 @@ export function demReader(index,{offline=false,cache='.map-cache/road-dem/native
   return async function window(points){
     const wanted=new Map();
     for(const [x,z,r] of points){
-      const [e,n]=xy(x,z),radius=r+3;
+      const [e,n]=project(x,z),radius=r+3;
       for(const {sheet} of demBlocks(...gridPoint(e,n),radius)){
         if(!index[sheet])continue;
         if(!wanted.has(sheet))wanted.set(sheet,new Map());
@@ -89,16 +99,32 @@ export function demReader(index,{offline=false,cache='.map-cache/road-dem/native
       }
     }
     const tasks=[];
+    let count=0;
     for(const [sheet,layers] of wanted)for(const {tiles,lengths,offsets,region} of layers.values())for(const key of tiles.keys()){
+      count++;
+      const id=(region?.key||sheet)+'/'+key;
+      if(recent.has(id)){
+        const tile=recent.get(id);
+        recent.delete(id);
+        recent.set(id,tile);
+        tiles.set(key,tile);
+        stats.memoryHits++;
+        continue;
+      }
       tasks.push(async()=>{
         const data=await read(sheet,key,offsets[key],lengths[key],region);
         const tile=Lerc.decode(data);
         if(tile.width!==BLOCK||tile.height!==BLOCK||tile.pixels.length!==1)throw Error('Unexpected DEM tile '+key);
         tiles.set(key,tile);
+        if(reuse){
+          recent.set(id,tile);
+          if(recent.size>reuse)recent.delete(recent.keys().next().value);
+        }
       });
     }
     async function worker(){while(tasks.length)await tasks.shift()()}
-    await Promise.all(Array.from({length:6},worker));
+    stats.peakBlocks=Math.max(stats.peakBlocks,count);
+    await Promise.all(Array.from({length:concurrency},worker));
     const ordered=new Map();
     for(const [sheet,layers] of wanted){
       ordered.set(sheet,[null,...index[sheet].updates||[]].map(p=>layers.get(p)).filter(Boolean));
@@ -108,7 +134,7 @@ export function demReader(index,{offline=false,cache='.map-cache/road-dem/native
       return layers?nativeHeight(layers,e,n):NaN;
     }
     return (x,z)=>{
-      const [e,n]=xy(x,z),u=e-.5,v=n+.5,i=Math.floor(u),j=Math.ceil(v),f=u-i,g=j-v;
+      const [e,n]=project(x,z),u=e-.5,v=n+.5,i=Math.floor(u),j=Math.ceil(v),f=u-i,g=j-v;
       return (1-f)*((1-g)*pixel(i,j)+g*pixel(i,j-1))+f*((1-g)*pixel(i+1,j)+g*pixel(i+1,j-1));
     };
   };
