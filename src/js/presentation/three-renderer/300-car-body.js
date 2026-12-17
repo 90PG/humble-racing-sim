@@ -2092,14 +2092,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.48,.367,.147),false);
       mirrors(.867,.967,.592);
       break;
-    case 'eg6':
-      bumperStrip(headlights,[[.278,.49,.519],[.36,.489,.586],[.675,.492,.606],[.798,.517,.564]]);
-      endPanel(grille,[[-.36,.367],[-.335,.218],[.335,.218],[.36,.367]],true);
-      bumperStrip(taillights,[[.323,.668,.795],[.714,.662,.805],[.823,.685,.747]],false);
-      endPanel(grille,rect(0,.733,.362,.144),false);
-      carBox(parent,paint,1.247,.041,.173,0,1.299,-1.506).rotation.x=-.098;
-      mirrors(.86,.875,.713);
-      break;
     case 'r53': {
       // 圆灯和机盖折面共享边界。
       bumperStrip(grille,[[0,.491,.631],[.284,.491,.625],[.373,.491,.572],[.427,.491,.504]]);
@@ -2147,6 +2139,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.615,.686,.25,.058,true);
       rectLights(.602,.750,.287,.080,false);
       break;
+    case 'eg6':
     case 'e90':
     case 'e90323':
     case 'f45tourer':
