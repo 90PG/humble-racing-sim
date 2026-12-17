@@ -2,6 +2,23 @@
 const orbit={yaw:0,pitch:.22,active:false,dragging:false,pid:null,px:0,py:0};
 function resetOrbit(toast=false){orbit.active=false;orbit.yaw=0;orbit.pitch=cameraMode===1?0:.22;if(toast&&game.race)game.race.message('视角已回正',1)}
 let cameraSnap=true;
+const lastFollowPosition=new T.Vector3();
+let lastFollowCar=null,viewYaw=0,viewPitch=0,orbitBlend=0;
+const shadowRight=new T.Vector3(),shadowUp=new T.Vector3(),shadowShift=new T.Vector3();
+function stabilizeSun(sun){
+  const shadow=sun.shadow;
+  if(!shadow?.mapSize||!sun.castShadow)return;
+  // Align both light and target to the shadow camera's pixel grid.
+  const target=sun.target.position,dir=shadowShift.subVectors(sun.position,target).normalize();
+  shadowRight.crossVectors(shadow.camera.up,dir).normalize();
+  shadowUp.crossVectors(dir,shadowRight);
+  const step=(shadow.camera.right-shadow.camera.left)/shadow.mapSize.x;
+  const snap=v=>Math.round(v/step)*step-v;
+  shadowShift.copy(shadowRight).multiplyScalar(snap(target.dot(shadowRight)))
+    .addScaledVector(shadowUp,snap(target.dot(shadowUp)));
+  target.add(shadowShift);
+  sun.position.add(shadowShift);
+}
 const cameraGateRay=new T.Ray(),cameraGateHit=new T.Vector3();
 const cameraSweepBox=new T.Box3(),cameraFaceBox=new T.Box3(),cameraFace=new T.Triangle();
 const cameraDirection=new T.Vector3(),cameraPoint=new T.Vector3(),cameraNearest=new T.Vector3();
@@ -159,6 +176,7 @@ function updateCamera(dt,focusCar=game.car){
   const f=new T.Vector3(Math.sin(focusCar.yaw),0,Math.cos(focusCar.yaw));
   const anchor=focusCar.position.clone().add(new T.Vector3(0,1.05,0));
   if(game.race.state==='title'){
+    lastFollowCar=null;
     const r=new T.Vector3(-f.z,0,f.x),s=focusCar.position,t=Math.sin(performance.now()*.00018)*.12;
     const desired=s.clone().addScaledVector(f,7.1).addScaledVector(r,3.7+t).add(new T.Vector3(0,2.75,0));
     placeExternalCamera(desired,anchor,dt,5);
@@ -167,15 +185,27 @@ function updateCamera(dt,focusCar=game.car){
     game.camera.lookAt(anchor.addScaledVector(screenRight,-1.65));
     return;
   }
-  if(game.race.cameraMode===1){
+  const hood=game.race.cameraMode===1;
+  const fresh=lastFollowCar!==focusCar||(!hood&&cameraSnap);
+  const blend=fresh?1:1-Math.exp(-17*dt);
+  const yawDelta=(orbit.active?orbit.yaw:0)-viewYaw;
+  viewYaw+=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta))*blend;
+  viewPitch+=((orbit.active?orbit.pitch:0)-viewPitch)*blend;
+  orbitBlend+=((orbit.active?1:0)-orbitBlend)*blend;
+  // Carry translation exactly. Damping world position makes the car
+  // overtake the camera in side and front views at high speed.
+  if(!hood&&!fresh)game.camera.position.add(focusCar.position).sub(lastFollowPosition);
+  lastFollowCar=focusCar;
+  lastFollowPosition.copy(focusCar.position);
+  if(hood){
     cameraSnap=true;
     const p=focusCar.hoodCamera.clone().applyQuaternion(focusCar.root.quaternion).add(focusCar.position);
     const ground=contactHeight(p.x,p.z,focusCar.trackIndex,focusCar.refY??focusCar.position.y);
     p.y=Math.max(p.y,ground+.24);
     const bodyForward=new T.Vector3(0,0,1).applyQuaternion(focusCar.root.quaternion);
     // 视线轻微随俯仰变化，保持水平，方便观察颠簸路面前方。
-    const ang=focusCar.yaw+(orbit.active?orbit.yaw:0);
-    const pitch=.045-.35*Math.asin(clamp(bodyForward.y,-1,1))+(orbit.active?orbit.pitch:0);
+    const ang=focusCar.yaw+viewYaw;
+    const pitch=.045-.35*Math.asin(clamp(bodyForward.y,-1,1))+viewPitch;
     game.camera.position.copy(p);
     constrainCameraPosition(game.camera.position,anchor,true);
     game.camera.lookAt(p.x+Math.sin(ang)*Math.cos(pitch),p.y-Math.sin(pitch),p.z+Math.cos(ang)*Math.cos(pitch));
@@ -189,19 +219,14 @@ function updateCamera(dt,focusCar=game.car){
     const aft=rig?rig.length-rig.front-rig.hitch:dims?(dims.base/2+dims.rear)/1000:0;
     const follow=rig?aft+height*3.55:dims?aft+height*3.1:bike?5.95:7.3;
     if(rig)anchor.addScaledVector(f,-aft*.35);
-    if(orbit.active){
-      const dist=follow+.3+speed*.03,ang=focusCar.yaw+Math.PI+orbit.yaw,cp=Math.cos(orbit.pitch);
-      const desired=focusCar.position.clone().add(new T.Vector3(Math.sin(ang)*dist*cp,1.1+dist*Math.sin(orbit.pitch),Math.cos(ang)*dist*cp));
-      cameraGround(desired,anchor,1);
-      placeExternalCamera(desired,anchor,dt,12,true);
-      game.camera.lookAt(anchor);
-    }else{
-      const elevation=rig?height*2.88:dims?height*2.2:bike?2.52:3.25;
-      const desired=focusCar.position.clone().addScaledVector(f,-(follow+speed*.035)).add(new T.Vector3(0,elevation+speed*.012,0));
-      cameraGround(desired,anchor,1.1);
-      placeExternalCamera(desired,anchor,dt,6,true);
-      game.camera.lookAt(anchor.addScaledVector(f,4+speed*.12));
-    }
+    const elevation=rig?height*2.88:dims?height*2.2:bike?2.52:3.25;
+    const dist=follow+.3+speed*.03,ang=focusCar.yaw+viewYaw;
+    const back=lerp(follow+speed*.035,dist*Math.cos(viewPitch),orbitBlend);
+    const up=lerp(elevation+speed*.012,1.1+dist*Math.sin(viewPitch),orbitBlend);
+    const desired=focusCar.position.clone().add(new T.Vector3(-Math.sin(ang)*back,up,-Math.cos(ang)*back));
+    cameraGround(desired,anchor,1.1-.1*orbitBlend);
+    placeExternalCamera(desired,anchor,dt,6+10*orbitBlend,true);
+    game.camera.lookAt(anchor.addScaledVector(f,(4+speed*.12)*(1-orbitBlend)));
   }
   if(typeof cityLight!=='undefined'&&cityLight.beams&&skyMesh){
     skyMesh.position.copy(game.camera.position);
@@ -209,5 +234,6 @@ function updateCamera(dt,focusCar=game.car){
     updateHeadlights(focusCar);
   }else game.sun.position.set(focusCar.position.x-90,focusCar.position.y+130,focusCar.position.z-65);
   game.sun.target.position.copy(focusCar.position);
+  stabilizeSun(game.sun);
   game.sun.target.updateMatrixWorld();
 }
