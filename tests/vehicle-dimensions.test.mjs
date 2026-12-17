@@ -178,6 +178,45 @@ test('E90 M Sport bumper folds inwards from each headlamp to the centre intake',
   }
 });
 
+test('E90 painted lip follows the lower lens edge around the front corner',()=>{
+  const ray=new T.Raycaster();
+  for(const [id,drop] of [['e90',0],['e90323',.011]]){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      // Look for the upward-facing bevel between the bumper and lens.
+      // The old horizontal lip disappeared altogether in the side view.
+      const section=(station,flank=false)=>{
+        const label=id+' '+side+(flank?' side ':' front ')+station;
+        ray.ray.direction.set(flank?-side:0,0,flank?0:-1);
+        let fold,top,lens;
+        for(let h=470;h<=630;h+=2){
+          ray.ray.origin.set(side*(flank?2:station),h/1000-drop,flank?station:3);
+          const hit=ray.intersectObject(shell)[0];
+          assert.ok(hit,label+' open skin at '+h);
+          if(hit.object.material===shell.userData.headlamps.head){lens=h;break;}
+          if(hit.object.material===paint&&hit.face.normal.y>.49){
+            fold??=h;
+            top=h;
+          }
+        }
+        assert.ok(fold&&lens&&top-fold>=10,label+' missing bevel below lamp');
+        assert.ok(lens-fold>=30&&lens-fold<=72,label+' lamp gap '+(lens-fold));
+        return fold;
+      };
+      const inner=section(.44),middle=section(.66),outer=section(.80);
+      assert.ok(inner+8<middle&&middle+12<outer,id+' rising lip on '+side);
+      const stations=[.66,.70,.74,.78,.80].map(station=>section(station));
+      for(let i=1;i<stations.length;i++){
+        const rise=stations[i]-stations[i-1];
+        assert.ok(rise>=-2&&rise<=8,id+' gradual bevel rise '+rise+' mm between '+[.66,.70,.74,.78,.80][i-1]+' and '+[.66,.70,.74,.78,.80][i]);
+      }
+      const corner=section(1.91,true),wing=section(1.80,true);
+      assert.ok(corner>=middle&&wing>=corner&&Math.abs(wing-outer)<12,id+' continuous corner on '+side);
+    }
+  }
+});
+
 test('E90 front bumper turns outwards continuously from the fog lamp to the wheel arch',()=>{
   const ray=new T.Raycaster();
   for(const id of ['e90','e90323']){
@@ -478,6 +517,9 @@ test('changing wheels keeps rolling speed, disposes old parts, and leaves traffi
 
 test('the design standard lists one matching reference and wheel package per vehicle',()=>{
   const doc=readFileSync(new URL('../reference/车辆设计规范.md',import.meta.url),'utf8');
+  assert.match(doc,/独立的 Blender 场景/);
+  assert.match(doc,/无需先将模型放进游戏道路世界或地图/);
+  assert.match(doc,/接入游戏后/);
   const rows=doc.split('\n').filter(line=>line.startsWith('| `')).map(row=>row.split('|').slice(1,-1).map(v=>v.trim()));
   const mm=m=>+(m*1000).toFixed(2);
   assert.deepEqual(rows.map(r=>r[0].slice(1,-1)),CAR_ORDER);
@@ -954,6 +996,21 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
         assert.ok(Math.abs(width*1000-widths[i])<(id==='r53'?25:20),
           id+' at z='+Math.round(z*1000)+' mm, half-width '+Math.round(width*1000)+' mm, expected '+widths[i]);
       }
+    }
+  }
+});
+
+test('E90 lamp-underedge follows the plan drawing at 175 mm aft of the nose',()=>{
+  // At this station the 2007 E90 top-view outer stroke is about 723 mm
+  // from the centreline. This checks the local bumper corner between the
+  // existing 150 mm and 200 mm plan stations on both shared shells.
+  for(const id of ['e90','e90323']){
+    const body=models[id].shell.children[0];
+    body.updateWorldMatrix(true,false);
+    const p=body.geometry.attributes.position.clone().applyMatrix4(body.matrixWorld);
+    const nose=new T.Box3().setFromBufferAttribute(p).max.z;
+    for(const [side,{width}] of outerPaintSection(p,nose-.175).entries()){
+      assert.ok(Math.abs(width*1000-723)<20,id+' front-corner plan on side '+side+' at 175 mm aft: '+(width*1000).toFixed(1)+' mm');
     }
   }
 });
