@@ -243,3 +243,59 @@ test('rider aid levels cap the target lean and compress it when the rear slides'
   assert.ok(guard[2]<base[2]*.9,'standard guard compresses the target lean');
   assert.ok(guard[3]<guard[2],'arcade guard is stronger');
 });
+
+test('rider movement preserves the line, shifts axle load and clears when input stops',()=>{
+  for(const id of bikes){
+    const straight=drive(id,18);
+    const v=straight.step(612,{throttle:.24,lean:{x:1,y:0}});
+    assert.ok(Math.abs(v.yawRate)<.01,id+' no persistent opposite turn');
+    straight.step(1,{});
+    assert.equal(v.rb.riderLeanX,0,id+' no stale lateral input');
+    const loads=[-1,0,1].map(y=>{
+      const {rb}=drive(id,18).step(240,{lean:{x:0,y}});
+      return rb.frontLoad/(rb.frontLoad+rb.rearLoad);
+    });
+    assert.ok(loads[0]<loads[1]&&loads[1]<loads[2],id+' forward shift loads front');
+    for(const surface of ['tarmac','wet']){
+      const [outside,neutral,inside]=[-1,0,1].map(x=>
+        drive(id,18,surface).step(612,{steer:.52,throttle:.24,lean:{x,y:0}}));
+      assert.ok(outside.roll<neutral.roll&&neutral.roll<inside.roll,id+' '+surface);
+      for(const rider of [outside,inside]){
+        assert.ok(Math.abs(rider.yawRate-neutral.yawRate)<.02,id+' '+surface+' holds turn');
+      }
+    }
+  }
+  const accel=y=>drive('r1',18).step(612,{throttle:1,lean:{x:0,y}}).speed;
+  assert.ok(accel(1)>accel(-1),'forward shift allows more drive before wheelie control');
+});
+
+import {stepDigitalDriving} from '../src/js/simulation/math.mjs';
+
+test('manual bikes build lean progressively at speed, reverse with inertia and self-center sooner',()=>{
+  function replay(id,kmh,reverse,side){
+    const {car,step}=drive(id,kmh/3.6),dt=sim.FIXED_DT,key={steer:0,throttle:0};
+    let entry,transition,sign;
+    for(let i=0;i<2.4/dt;i++){
+      const t=i*dt;
+      stepDigitalDriving(key,t<1?side:reverse?-side:0,0,dt,true);
+      step(1,{steer:key.steer,throttle:.24,digitalSteer:true});
+      const angle=car.roll*180/Math.PI;
+      if(t<1&&Math.abs(angle)>20){
+        entry??=t+dt;
+        sign??=Math.sign(angle);
+      }
+      if(t>=1&&(reverse?angle*sign < -20:Math.abs(angle)<3))transition??=t+dt-1;
+    }
+    assert.ok(entry&&transition&&transition<1.3,id);
+    if(!reverse)assert.ok(Math.abs(car.roll)<.01,id);
+    return {entry,transition,sign};
+  }
+  for(const id of ['r1','sv650']){
+    const slow=replay(id,40,false,1),fast=replay(id,120,false,1);
+    assert.ok(fast.entry>slow.entry+.03&&fast.transition<slow.transition-.03,id);
+    const left=replay(id,120,true,1),right=replay(id,120,true,-1);
+    assert.equal(left.sign,-right.sign);
+    assert.ok(Math.abs(left.transition-right.transition)<.02);
+    assert.ok(left.transition>replay(id,40,true,1).transition+.04,id);
+  }
+});
