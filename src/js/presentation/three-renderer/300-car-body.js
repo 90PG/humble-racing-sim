@@ -1864,7 +1864,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       else carQuad(vertices,...q.reverse().map(mirror));
     }
   }
-  // 和 F45 一样沿保险杠肩线拆面，灯罩跨越多段车鼻折线。
+  // 沿保险杠肩线拆面，灯罩跨越多段车鼻折线。
   const noseStrip=(vertices,stations)=>{
     const lower=[],upper=[];
     for(const [x,low,high] of stations){
@@ -2154,6 +2154,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.355,.93,.072),true);
       endPanel(grille,rect(0,.698,.374,.12),false);
       break;
+    case 'f45tourer':
     case 'f458italia':
     case 'f458speciale':
     case 'm3g80': {
@@ -2587,25 +2588,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       utilityStrip(taillights,[[.767,.715,1.161],[.819,.714,1.209],[.879,.717,1.211],[.956,.733,1.203]],false,[[-2.426,.732,1.202]]);
       utilityStrip(grille,[[0,.818,1.046],[.42,.818,1.046]],false);
       doorMirrors(1.06,1.31,1.294,trim,1.55);
-      break;
-    case 'f45tourer':
-      // 沿保险杠肩线拆分格栅，避免上下边之间的直面切进车鼻。
-      {
-        const kidney=[[.016,.611,.738],[.048,.568,.769],[.233,.566,.76],
-          [.301,.591,.754],[.334,.672,.73]];
-        const [[,z0],[width,z1]]=shape.noseEdge;
-        const seam=(x,low)=>Math.max(low,carHoodHeight(shape,lerp(z0,z1,x/width))-shape.noseSlope[0]);
-        bumperStrip(grille,kidney.map(([x,low])=>[x,low,seam(x,low)]));
-        bumperStrip(grille,kidney.map(([x,low,high])=>[x,seam(x,low),high]));
-      }
-      bumperStrip(headlights,[[.341,.666,.715],[.412,.635,.746],[.569,.657,.781],
-        [.682,.692,.811],[.742,.714,.824],[.809,.757,.826],[.841,.796,.814]]);
-      bumperStrip(grille,[[0,.278,.436],[.334,.278,.436],[.428,.285,.413],[.494,.303,.332]]);
-      bumperStrip(grille,[[.555,.344,.398],[.603,.314,.449],[.742,.334,.476],[.784,.399,.467]]);
-      bumperStrip(taillights,[[.362,.867,.923],[.421,.838,.945],[.592,.828,.973],
-        [.687,.788,.991],[.738,.793,.994],[.789,.831,.992],[.843,.933,.979]],false,.008);
-      bumperStrip(grille,[[0,.664,.789],[.201,.664,.789],[.238,.758,.789]],false);
-      mirrors(.905,1.062,.754);
       break;
   }
 

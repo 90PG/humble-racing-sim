@@ -81,7 +81,7 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
-for(const id of ['x6mf96','m3g80','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['x6mf96','m3g80','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const normals=new Map();
   for(let i=0;i<p.count;i++){
@@ -93,13 +93,34 @@ for(const id of ['x6mf96','m3g80','f458italia','f458speciale'])test(id+' has con
   }
 });
 
-test('F96 side windows and windscreens bow away from the frame',()=>{
-  const pane=glazing(CAR_SHAPES.x6mf96);
-  const seen=(origin,direction)=>{
+function glassProbe(id){
+  const pane=glazing(CAR_SHAPES[id]);
+  return (origin,direction)=>{
     const hit=new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...direction)).intersectObject(pane)[0];
     assert.ok(hit,'missing glass at '+origin);
     return hit.point;
   };
+}
+
+test('F45 glass curves out between the pillars and over both screen centres',()=>{
+  const seen=glassProbe('f45tourer');
+  for(const side of [-1,1]){
+    const x=(y,z)=>side*seen([side*2,y,z],[-side,0,0]).x;
+    // At the front door the roof rail descends towards the A-pillar.
+    for(const [z,low,high] of [[.13,1.04,1.41],[-.4,1.105,1.44],[-.71,1.105,1.44]]){
+      const bow=x((low+high)/2,z)-(x(low,z)+x(high,z))/2;
+      assert.ok(bow>.005&&bow<.025,'F45 side crown '+[side,z,bow]);
+    }
+  }
+  for(const [a,b] of [[.41,1.25],[-2.02,-1.72]]){
+    const y=z=>seen([0,2,z],[0,-1,0]).y;
+    const rise=y((a+b)/2)-(y(a)+y(b))/2;
+    assert.ok(rise>.006&&rise<.03,'F45 screen rise '+[a,b,rise]);
+  }
+});
+
+test('F96 side windows and windscreens bow away from the frame',()=>{
+  const seen=glassProbe('x6mf96');
   for(const side of [-1,1]){
     const x=(y,z)=>side*seen([side*2,y,z],[-side,0,0]).x;
     // Calibrated G06 drawing at the B-pillar and rear door, clear of the border.
