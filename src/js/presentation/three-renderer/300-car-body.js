@@ -1405,9 +1405,11 @@ function carGlassNormals(geometry,start,indices){
   });
 }
 
-function buildCarCabin(parent,shape,roof,glass){
+function buildCarCabin(parent,shape,roof,glass,paint){
   if(shape.mesh){
+    // G80 的窗框和车柱随车身改色，碳纤维顶板单独改色。
     carFacets(parent,carMeshPart(shape.mesh,'roof'),roof).userData.hideInHoodView=true;
+    carFacets(parent,carMeshPart(shape.mesh,'frame'),paint).userData.hideInHoodView=true;
     const panes=carFacets(parent,carMeshPart(shape.mesh,'glass'),glass);
     carGlassNormals(panes.geometry,0,shape.mesh.glass);
     panes.userData.hideInHoodView=true;

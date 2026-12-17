@@ -230,7 +230,7 @@ for x in (312,427):
 face('trim',(921,782,920),(921,786,820),(921,594,957))
 
 # Blender builds the connected closed model. Recalculate winding after mirroring.
-colors = dict(paint='2f6b4f',frame='22262b',trim='212832',glass='34495b',roof='22262b',
+colors = dict(paint='2f6b4f',frame='2f6b4f',trim='212832',glass='34495b',roof='22262b',
               head='ffffff',tail='df2130',grille='0b1016',mirror='667785')
 mesh = bpy.data.meshes.new('G80 • sedan')
 mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in coords],[],polys)
@@ -288,6 +288,12 @@ assert not bad, ('unpaired edge',len(bad))
 print('triangles', len(bm.faces), {k:len(v) for k,v in triangles.items()})
 bm.to_mesh(mesh)
 bm.free()
+# Keep frame indices separate for the hood camera, but use the same paint in Blender.
+frame_index = mesh.materials.find('frame')
+for polygon in mesh.polygons:
+    if polygon.material_index == frame_index:
+        polygon.material_index = mesh.materials.find('paint')
+mesh.materials.pop(index=frame_index)
 bpy.context.view_layer.objects.active = obj
 for area in bpy.context.screen.areas:
     if area.type == 'VIEW_3D':
@@ -310,8 +316,7 @@ def js_array(values, stride):
                                       for i in range(0,len(values),stride))+'\n  ]'
 vertices = {}
 groups = {}
-for material,faces in triangles.items():
-    tag = 'roof' if material == 'frame' else material
+for tag,faces in triangles.items():
     for face_points in faces:
         for p in face_points:
             groups.setdefault(tag,[]).append(vertices.setdefault(p,len(vertices)))
