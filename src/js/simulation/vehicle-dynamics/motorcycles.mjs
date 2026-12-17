@@ -54,13 +54,32 @@ export function motorcycleShape(id){
 // instantaneously: first countersteer, then wind on lock as the bike banks.
 // The driver AI supplies road-wheel angles. A full key asks for available
 // lateral grip, with direct steering for manoeuvres at walking pace.
+// 骑手辅助档（settings.rider，经 drivingAssists.lean 进 490，0 关=真实 · 1 低 · 2 标准 · 3 全=街机）：
+// ① 倾角软上限：满输入=极限倾角×soft——贴着轮胎峰值留余量（LibreCorsa steering-assist 的
+//    "满输入=峰值滑移的 85%" 同一手法搬到侧倾轴），关=现行满限 atan(μ·.97)；
+// ② 滑移护栏：后轮侧偏角越过 ~7° 渐入，目标倾角向直立收缩——大倾角+后滑的高侧翻（highside）
+//    兜底；真实档不介入，滑了就是真滑；
+// ③ 街机自动骑手：玩家不用重心输入时自动挂出车体（内侧半幅配重），其余档位不代管。
+export const LEAN_ASSIST={soft:[1,.97,.95,.87],guard:[0,.08,.16,.28]};
+// 挂出车体的等效 CG 内移摆角：75 kg 骑手向内侧移 .24 m，组合质心横移 .24·75/mass，
+// 绕接地点的平衡摆角偏置 = 横移/质心高（r1 ≈6.6°，monkey125 ≈7.3°）。
+export const RIDER_HANG_MASS=.24*75;
 export function riderSteer(car,request,speed,lateral,mu,manual,dt){
   const {spec:sp,rb}=car,v=Math.abs(speed),blend=smooth((v-2)/6);
   const limit=Math.min(sp.bike.lean*Math.PI/180,Math.atan(mu*.97));
+  const softLimit=limit*LEAN_ASSIST.soft[car.leanAssist??2];
+  const hang=RIDER_HANG_MASS/(sp.mass*sp.cgHeight);
   const k=v*v/(9.81*sp.wheelbase);
   const direct=request*sp.maxSteer;
-  const desired=manual?Math.atan(Math.tan(limit)*request):clamp(Math.atan(k*Math.tan(direct)),-limit,limit);
-  rb.targetRoll=-blend*desired;
+  // 骑手重心轴（手柄右摇杆 / 键盘 Q·E，正=挂向内侧与 request 同号）。挂弯移动组合质心：
+  // 平衡倾角内移（balanceRider 的重力摆角偏置），目标倾角同步偏移让平衡弹簧与新平衡一致——
+  // 同弯速车体更直立，倾角极限前多一份抓地余量（MotoGP 26 式重心即输入）。街机档且玩家
+  // 没用重心输入时，自动骑手按转向意图代管半幅配重。
+  const leanX=car.riderLean?.x||0;
+  rb.riderLeanX=clamp(Math.abs(leanX)>.04?leanX:car.leanAssist===3?request*.45:0,-1,1);
+  // 倾角软上限只在接近饱和段钳制（LibreCorsa "满输入=峰值滑移的 85%" 的上限语义）：
+  // 全输入=request 1 处的 atan 曲线封顶在 softLimit，中段行程与真实档完全同曲线（零回归）。
+  const desired=clamp(manual?Math.atan(Math.tan(limit)*request):Math.atan(k*Math.tan(direct)),-softLimit,softLimit);
   const bank=-rb.bank;
   // Project the steering axis onto the road as the bike banks.
   const lock=Math.atan(Math.tan(clamp(bank,-limit,limit))/(Math.max(.1,k)*Math.max(.5,Math.cos(bank))));
@@ -71,8 +90,12 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt){
   // rear. Estimate slip at the contact patch, including roll velocity.
   const rear=lateral+rb.w[2]*sp.cgHeight*Math.cos(bank)-car.yawRate*sp.wheelbase*sp.wdF;
   const slip=Math.atan2(rear,Math.max(3,v))+.059*turn/Math.max(.2,mu);
+  car.rearSlip=slip; // 遥测出口（F3 调试面板/辅助护栏判据同源），rad
+  // 滑移护栏渐入区 7°→13°（0.122→0.227 rad），低速淡出（挪车/推车不受干扰）。
+  const guard=LEAN_ASSIST.guard[car.leanAssist??2]*smooth((Math.abs(slip)-.122)/.105)*blend;
   const correction=clamp(.8*slip-.104*yawError,-.32,.32);
   const angle=lerp(direct,lock-counter+correction,blend);
+  rb.targetRoll=-blend*desired*(1-guard)+blend*rb.riderLeanX*hang;
   return car.steerAngle=lerp(car.steerAngle,angle,1-Math.exp(-dt*28));
 }
 
@@ -85,7 +108,10 @@ export function balanceRider(rb,sp,force,normal,dt){
   rb.rearLoad=normal[2]+normal[3];
   const support=clamp((rb.frontLoad+rb.rearLoad)/weight,0,1);
   const h=sp.cgHeight,inertia=rb.I[2]+sp.mass*h*h;
-  const rollMoment=h*(force*Math.cos(rb.bank)+weight*Math.sin(rb.bank));
+  // 挂出车体把组合质心移向内侧：重力对接触线的摆角按 leanX·hang 偏置（真实车手挂弯的
+  // 平衡口径——同横摆需求下车体更直立，倾角极限前多一份抓地）。腾空无配重。
+  const leanBias=(rb.riderLeanX||0)*RIDER_HANG_MASS/(sp.mass*h);
+  const rollMoment=h*(force*Math.cos(rb.bank)+weight*Math.sin(rb.bank-leanBias));
   const rate=sp.bike.rate??(sp.id==='gsxr750'?12:sp.id==='sv650'?10:8.8);
   const rider=rate*rate*(rb.targetRoll-rb.bank)-2*rate*rb.w[2];
   const acceleration=support*clamp(rider+rollMoment/inertia,-23,23);

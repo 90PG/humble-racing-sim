@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {GameContext} from '../src/js/application/runtime.mjs';
+import {riderSteer} from '../src/js/simulation/vehicle-dynamics/motorcycles.mjs';
 import {trackTrailer,trailers,tailReach} from '../src/js/simulation/vehicle-dynamics/articulation.mjs';
 import {trafficBodyContacts} from '../src/js/simulation/collision-system/traffic-body.mjs';
 import {rearObstructed} from '../src/js/application/driver/roam-motion.mjs';
@@ -206,4 +207,39 @@ test('unloaded bus termini cannot starve ordinary vehicle trips and can register
   let registered=0;
   for(let i=0;i<3;i++)read(4,p=>{if(p.street==='Depot')registered++;return true});
   assert.equal(registered,1);
+});
+
+test('hanging off stands the bike up, hanging out leans it further, cornering direction unchanged',()=>{
+  const base=drive('r1',18),hang=drive('r1',18),out=drive('r1',18);
+  const input={steer:.52,throttle:.24};
+  const plain=base.step(612,input);
+  const rider=hang.step(612,{...input,lean:{x:.9,y:0}});
+  const wide=out.step(612,{...input,lean:{x:-.9,y:0}});
+  // 同一转向输入：挂内=车体更直立（组合质心内移抬高平衡），挂外=压得更低，方向不可颠倒。
+  assert.ok(Math.abs(rider.roll)<Math.abs(plain.roll)-.03,'hang off stands the bike up');
+  assert.ok(Math.abs(wide.roll)>Math.abs(plain.roll)+.03,'hanging out leans the bike further');
+  // 三种姿态都还在同向过弯（左弯 roll<0、yaw>0），挂出不是翻转也不是丢线失控。
+  for(const c of [plain,rider,wide])assert.ok(c.roll<-.2&&c.yawRate>.15,'still cornering');
+  // 未配重的倾角平衡不受影响（回归保护）。
+  assert.ok(Math.abs(Math.tan(-plain.roll)-plain.speed*plain.yawRate/9.81)<.12,'stock balance unchanged');
+});
+
+test('rider aid levels cap the target lean and compress it when the rear slides',()=>{
+  // 全部挂上满幅配重（leanX=1）：目标倾角=−期望值+riderLeanX·hang，量测里剥掉配重偏移
+  // （|targetRoll|+hang）即纯软上限/护栏口径，街机自动骑手不参与。
+  const mk=level=>({spec:{bike:{lean:55},wheelbase:1.4,maxSteer:.49,wdF:.53,cgHeight:.57,mass:276},
+    rb:{bank:0,w:[0,0,0],targetRoll:0},yawRate:0,steerAngle:0,leanAssist:level,riderLean:{x:1,y:0}});
+  const hang=.24*75/(276*.57),caps=[0,1,2,3].map(mk);
+  for(const car of caps)riderSteer(car,1,25,0,1.2,true,1/240);
+  const limits=caps.map(car=>Math.abs(car.rb.targetRoll)+hang);
+  assert.ok(Math.abs(limits[3]/limits[0]-.87)<.02,'arcade soft cap at 87%');
+  assert.ok(limits[2]<limits[0]&&limits[1]<limits[0],'standard/low stay under the real limit');
+  // 后轮侧偏 13°（speed 25 · lateral 6）：真实档不干预，标准档把目标倾角压向直立（滑移护栏）。
+  const clean=[0,1,2,3].map(mk),slid=[0,1,2,3].map(mk);
+  for(const car of clean)riderSteer(car,.9,25,0,1.2,true,1/240);
+  for(const car of slid)riderSteer(car,.9,25,6,1.2,true,1/240);
+  const base=clean.map(car=>Math.abs(car.rb.targetRoll)+hang),guard=slid.map(car=>Math.abs(car.rb.targetRoll)+hang);
+  assert.ok(Math.abs(guard[0]-base[0])<.01,'real level never intervenes');
+  assert.ok(guard[2]<base[2]*.9,'standard guard compresses the target lean');
+  assert.ok(guard[3]<guard[2],'arcade guard is stronger');
 });

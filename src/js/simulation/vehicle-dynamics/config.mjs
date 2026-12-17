@@ -2,8 +2,12 @@ import {rimStyles} from './rim-styles.mjs';
 
 // One policy for the driver, capability probes, AI rivals and network slots.
 // The garage sliders belong to the human driver. ABS remains a vehicle option.
+// lean = 骑手辅助档（settings.rider，0 真实 · 1 低 · 2 标准 · 3 街机）：倾角软上限/滑移护栏/
+// 自动骑手，消费端在 490 的 riderSteer。摩托车专属，汽车忽略该字段。标定/AI/联机与玩家同口径，
+// 档位改动经 setAssist 的"重算行车计划"保持一致。
 export function drivingAssists(settings,manual){
-  return {manual,esc:manual?assistLevel(settings.esc):3,tc:manual?assistLevel(settings.tc):3,abs:settings.abs!==false};
+  return {manual,esc:manual?assistLevel(settings.esc):3,tc:manual?assistLevel(settings.tc):3,abs:settings.abs!==false,
+    lean:Math.min(3,assistLevel(settings.rider??2))};
 }
 function assistLevel(v){return typeof v==='number'?(v<0?0:v>3?3:Math.round(v)):v?2:0}
 // 调校字段与范围（Garage 滑条 / MFD 的合法域；loadSettings 与 545-garage 共用这一张表）。

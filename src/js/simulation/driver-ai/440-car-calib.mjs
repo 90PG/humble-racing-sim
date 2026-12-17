@@ -1,5 +1,5 @@
 import { lerp, clamp } from '../math.mjs';
-import { drivingAssists } from '../vehicle-dynamics/config.mjs';
+import { assistLevel, drivingAssists } from '../vehicle-dynamics/config.mjs';
 
 export function createCalibration(context, { resetPowertrain, vehicleWheels, tyreSuspFac, stepVehicleMotion, tireGrip, totalGearRatio, steeringRange, upgradeSig, setupSig, SPEC_BASE, REF_MASS }){
   const { settings, SURFACE_PARAMS } = context;
@@ -189,13 +189,13 @@ export function createCalibration(context, { resetPowertrain, vehicleWheels, tyr
   // 其余路面只跑牵引受限的低速段，高速段按滚阻差折算、但不高于测到的末档（牵引封顶，泥地上 25 m/s 以后不可能还有碎石路的加速能力）
   function calibrationKey(sp){
     const power=Math.min(1,context.stageDef.power);
-    // 缓存键带辅助开关状态：切换 ESC/TC/ABS 后能力表自动按新口径重标。驾驶模式不进键——
+    // 缓存键带辅助开关状态：切换 ESC/TC/ABS/骑手档后能力表自动按新口径重标。驾驶模式不进键——
     // 自动驾驶与玩家共用同一份物理，计划不该因 T 键切换而重标出第二套能力。
     // 改装与调校签名并列进键：车辆能力变化后重新标定。
     // 拉力强制胎（485 tyreCompEff）也进键：同一辆车在拉力段与环线的草地/碎石能力表是两套口径
     // （拉力段恶劣面按拉力胎量），环线赛段的草地表不能复用拉力段测的——Math.min(1,power) 让
     // changbai 与环线赛段的 power 段相同，没有这个位就会串
-    return sp.id+'|'+upgradeSig(sp.id)+'|'+setupSig(sp.id)+'|'+power+'|auto3'+Number(settings.abs!==false)+(context.stageDef.rally?'R':'')+'|';
+    return sp.id+'|'+upgradeSig(sp.id)+'|'+setupSig(sp.id)+'|'+power+'|auto3'+Number(settings.abs!==false)+'L'+Math.min(3,assistLevel(settings.rider??2))+(context.stageDef.rally?'R':'')+'|';
   }
   function calibrationSurfaces(){
     const track=context.track,n=track.count;
