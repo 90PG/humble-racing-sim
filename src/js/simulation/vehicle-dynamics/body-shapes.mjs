@@ -4,6 +4,7 @@ import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
 import {e90Mesh} from './e90-mesh.mjs';
 import {e90323Mesh} from './e90-323i-mesh.mjs';
+import {eg6Mesh,eg6Roofline,eg6SideGlass} from './eg6-mesh.mjs';
 import {mtbShape} from './mountain-bike.mjs';
 import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
@@ -383,14 +384,13 @@ const CAR_SHAPES={
       [-.963,1.19],[-1.167,1.109],[-1.096,1.031],[-1.033,.993]],
     spoiler:{z:-1.995,y:1.176,base:.941,span:.74,rise:.008,chord:.093,sweep:.225}
   },
+  // 日规三门 SiR。四视图和取点见 reference/blueprints/Honda-Civic-EG6。
   eg6:{
-    rimColor:0xbcbeb8,sill:.157,frontSill:.16,bumperInset:.067,frontInset:0,sideTaper:.061,archLiners:true,
-    body:[[-1.94,.714,.915],[-1.692,.85,.948],[1.71,.85,.731],[2.13,.696,.634]],
-    noseEdge:[[0,2.13],[.36,2.13],[.675,2.075],[.808,1.942]],
-    cabin:[[.779,.749,-1.838,.938,.722,.918],[1.35,.579,-1.402,.11,.59,1.297]],
-    roofline:[[.938,.779],[.124,1.235],[-.136,1.321],[-.602,1.35],[-1.467,1.299],[-1.838,.918]],
-    glassRoof:[0,1,4],
-    sideGlass:[[.79,.809],[.055,1.213],[-.161,1.278],[-.628,1.305],[-1.397,1.25],[-1.552,1.004],[-1.489,.949]]
+    mesh:eg6Mesh,rimColor:0xbcbeb8,sill:.194,archLiners:true,paintRoughness:.48,
+    body:[[-1.985,.335,.563],[-1.433,.8475,.833485],[1.433,.8475,.704515],[2.085,.407,.507]],
+    cabin:[[.81746,.788,-1.655,.812,.758,.93],[1.35,.533,-1.452,.106,.601,1.253]],
+    windscreen:[.881,.718,.996,1.35,.512,.182],
+    roofline:eg6Roofline,sideGlass:eg6SideGlass
   },
   // R53 Cooper S 三门，按 2467 mm 轴距和 1688 mm 车宽等比描出轮廓。
   // https://carblueprints.info/eng/prints/mini/mini-cooper-s-2003-2
