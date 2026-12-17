@@ -276,7 +276,7 @@ export function createPowertrain(context){
     eg6:{
       id:'eg6',name:'EG6 SiR · 高转前驱掀背',tag:'EG6 SiR',cyl:4,drive:'fwd',
       paintColor:0x168b94,caliperColor:0x595c62,rideLift:0,
-      wheelbase:2.57,bodyLength:4.07,mass:1040,cgHeight:.477,wheelR:0.2912,tw:1.475,axleTracks:[1.48,1.47],
+      wheelbase:2.57,bodyLength:4.07,mass:1040,cgHeight:.477,wheelR:0.2912,tw:1.47,axleTracks:[1.475,1.465],
       wdF:.614,rollF:.579,bal:.06,maxSteer:.626,brakeForce:15200,tire:6,tyreW:[195,195],tyreProfile:[[55,15],[55,15]],
       maxRpm:8500,redline:8200,shiftUp:8140,shiftDn:4000,idleRpm:850,launchRpm:6200,pedalRate:12,shiftTime:.21,
       gears:[3.230,2.105,1.458,1.107,.848],final:4.4,reverseRatio:3*4.4,

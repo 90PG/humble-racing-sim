@@ -635,7 +635,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','f45tourer',...f458s]){
+  for(const id of ['eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -663,10 +663,10 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
   }
 });
 
-test('E90, G80, F45, F96 and 458 traffic preserve the player model’s window positions and normals',()=>{
+test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['e90','e90323','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['eg6','e90','e90323','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -911,7 +911,7 @@ test('coupe and Accord shoulders continue over the lamps without a hollow at the
   }
 });
 
-const planCars=[...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','cl7','r53','city13','zc31s'];
+const planCars=['eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','cl7','r53','city13','zc31s'];
 
 // Intersect the painted triangles with a transverse plane. The widest point
 // on each side also locates the E90's sharp crease above the wheel arch.
@@ -968,6 +968,9 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
     f458speciale:[[447,584,673,763,805,834,873,906,927,954],[957,956,955,955,960],
       [685,858,900,918,951,960,961,961]],
     e90,e90323:e90,
+    // Honda Civic Fact Book p. 32, 031-011. Average the two outline strokes, excluding mirrors.
+    eg6:[[443,575,667,717,736,758,787,828,842,846],[845,847,847,844,847],
+      [719,785,804,804,829,845,849,852]],
     f45tourer:[[362,546,655,737,792,828,865,881,889,893],[894,894,890,887,880],
       [669,764,812,834,861,873,885,885]],
     m3g80:[[430,576,673,728,808,861,905,933,938,942],[935,909,914,916,914],
@@ -1049,6 +1052,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     f458italia:[[1395,1295],[460,400],[-560,-550],[-1630,-1530]],
     f458speciale:[[1400,1295],[460,400],[-560,-550],[-1630,-1530]],
     e90,e90323:e90,
+    eg6:[[1000,960],[180,145],[-1625,-1600],[-1865,-1840]],
     f45tourer:[[1285,1244],[378,341],[-1832,-1785],[-2043,-1995]],
     m3g80:[[930,885],[220,165],[-1310,-1260],[-1950,-1880]],
     e46330ci:e46,e46330cd:e46,city13:swift,zc31s:swift,
@@ -1084,7 +1088,7 @@ test('hatchbacks turn down at the rear glass and reach full length at bumper hei
   // At the backlight the hatch is only a narrow band between glass and tail panel.
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,1));
   for(const [id,top,depth,bumper] of [
-    ['city13',1.01,1.64,1.815],['zc31s',1.01,1.64,1.815],['r53',.96,1.59,1.7795]
+    ['eg6',.91,1.88,1.985],['city13',1.01,1.64,1.815],['zc31s',1.01,1.64,1.815],['r53',.96,1.59,1.7795]
   ]){
     const body=models[id].shell.children[0];
     body.updateWorldMatrix(true,false);
@@ -1135,6 +1139,9 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     f458italia:[f458Head,[[780,718,830,1890,1940],[830,692,856,1875,1950],[890,711,836,1880,1940]]],
     f458speciale:[f458Head,[[780,716,844,1885,1945],[830,696,863,1875,1951],[890,726,835,1884,1936]]],
     e90,e90323:e90.map(rows=>rows.map(([h,...bounds])=>[h-11,...bounds])),
+    // SiR outer lens incl. the adjoining corner indicator, measured at three heights per end.
+    eg6:[[[570,340,780,1680,1980],[600,350,785,1665,1950],[640,415,760,1690,1900]],
+         [[710,370,790,1635,1885],[745,365,780,1640,1885],[795,380,760,1670,1885]]],
     f45tourer:[[[660,438,812,1846,2090],[720,458,843,1718,2077],[760,507,837,1677,2016]],
                [[870,383,832,1743,2042],[950,427,845,1641,2006],[1000,530,849,1597,1958]]],
     // G80 灯角按四门尺寸图，轮廓在折面处用直线近似。
@@ -1188,7 +1195,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear,target=500] of [
-    ['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
+    ['eg6',800,700],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['x6mf96',890,1086],
     ['f458italia',1094,783],['f458speciale',1127,794],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
@@ -1346,7 +1353,7 @@ test('Swift side profiles show the swept headlight and the hooked tail lamp on b
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','cl7','r53']){
+  for(const id of ['eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
