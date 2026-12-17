@@ -8,7 +8,7 @@ const displacement={
   r53:1.598,nb1:1.839,nb8:1.839,nc1:1.998,nc:1.998,nd:1.998,gti7:1.984,prado14:3.955,evo3:1.997,
   fit01:1.496,fit08:1.496,fit14:1.496,fit20:1.496,
   r1:.997,cf450sr:.4495,zx820rr:.8188,
-  c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,m3g80:3,x6mf96:4.395,
+  c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,e90323:2.497,m3g80:3,x6mf96:4.395,
   gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,
   gtir:1.998,hybrid12:1.5,liftback10:1.8,city13:1.5,zc31s:1.6,utility16:2.5,
   broncoraptor:3,wrxsti:2.5,ek9:1.595,s2000:2,na8:1.8,gryaris:1.6,gr86:2.4,sedan05:1.8,pickup15:2.8,hiace200:2.8,van20:2.8,f45tourer:1.5,
@@ -26,6 +26,7 @@ function readDefinitions(file,name){
 
 // Bore and stroke (mm), geometric compression, approximate intake path (m).
 const engineDimensions={
+  e90323:[82,78.8,10.5,.35],
   e60535d:[84,90,16.5,.41],e46330ci:[84,89.6,10.2,.36],e46330cd:[84,90,17,.39],e82135i:[84,89.6,10.2,.33],e87120i:[84,90,12,.34],
   cl7:[86,86,11.5,.29],dc5:[86,86,11.5,.265],eg6:[81,77.4,10.4,.30],r53:[77,85.8,8.3,.28],
   nb1:[83,85,9.5,.31],nb8:[83,85,10.5,.32],nc1:[87.5,83.1,10.8,.34],nc:[87.5,83.1,10.8,.34],nd:[83.5,91.2,13,.33],

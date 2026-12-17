@@ -64,7 +64,8 @@ export function createPowertrain(context){
     f458italia:'法拉利 458 Italia（F136 4.5L V8，570 PS）',
     f458speciale:'法拉利 458 Speciale（605 PS / 1395 kg 赛道版）',
     a3rally:'奥迪 A3 Sportback 拉力版（《飞驰人生3》电影车，EA888 2.0T 强化 · R5 量级）',
-    e90:'宝马 335i M-sport（E90，18 英寸星形十五辐，N54B30 3.0T 双涡轮直六，306 PS）',
+    e90323:'宝马 323i M Sport（E90 2007 日规前期四门，17 英寸 194M 双七辐，N52B25A 2.5L 自吸直六，177 PS，6AT）',
+    e90:'宝马 335i M-sport（E90 前期四门，18 英寸星形十五辐，N54B30 3.0T 双涡轮直六，306 PS）',
     m3g80:'宝马 M3 Competition（G80，S58B30T0，510 PS / 1730 kg）',
     x6mf96:'宝马 X6 M Competition（F96 LCI，S68 4.4T V8，625 PS / 750 N·m）',
     taycan:'保时捷 Taycan（双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）',
@@ -461,10 +462,21 @@ export function createPowertrain(context){
       // 悬挂 [估计]：拉力长行程软弹簧，偏频 1.8 Hz（k=307.5·128≈39 N/mm），ζ=.45（≈3.1 kN·s/m）；行程 .16 m
       suspK:39000,suspD:3100,travel:.16
     },
+    // 日规 ABA-VB23，前期 M Sport。尺寸、齿比、峰值及估值见 reference/blueprints/BMW-E90-323i。
+    e90323:{
+      id:'e90323',name:'E90 323i M Sport · 自吸直六后驱',tag:'E90 323i',cyl:6,drive:'rwd',
+      paintColor:0xe9eae7,caliperColor:0x686f76,rideLift:.004,
+      wheelbase:2.76,bodyLength:4.525,mass:1510,cgHeight:.48,wheelR:.313,tw:1.5075,axleTracks:[1.5,1.515],
+      wdF:.51,rollF:.54,bal:.04,maxSteer:.64,brakeForce:22300,tire:5,tyreW:[225,255],tyreProfile:[[45,17],[40,17]],
+      maxRpm:7100,redline:7000,shiftUp:6350,shiftDn:2600,idleRpm:700,launchRpm:2450,pedalRate:10,shiftTime:.21,
+      gears:[4.171,2.34,1.521,1.143,.867,.691],final:3.73,reverseRatio:3.403*3.73,
+      torqueCurve:[[700,117],[1500,183],[2500,215],[3500,230],[5000,230],[5500,222],[5800,214.04],[6250,195],[6700,170],[7100,141]],
+      topSpeed:180/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.0003,suspK:46700,suspD:3950,travel:.127
+    },
     e90:{
       id:'e90',name:'六缸轿车 · 涡轮增压后驱',tag:'六缸轿车',cyl:6,drive:'rwd',
       paintColor:0x70828f,caliperColor:0xd8a63c,rideLift:.015,
-      // 原型：BMW E90 335i M-sport（N54B30 3.0L 双涡轮直六，225 kW/306 PS @5800，400 N·m @1300–5000，欧规整备 1610 kg / 自排约 1615 kg）。
+      // 原型：2007–2008 BMW E90 335i M Sport 四门前期型（N54B30 3.0L 双涡轮直六，225 kW/306 PS @5800，400 N·m @1300–5000，欧规整备 1610 kg / 自排约 1615 kg）。
       // 6 速自动（ZF 6HP19）为主配置，0–100 5.4–5.6 s，电子限速 250 km/h。
       wheelbase:2.76,bodyLength:4.520,mass:1615,brakeForce:29000,cgHeight:.48,wheelR:.318,maxSteer:.64,wdF:.52,bal:.04,tw:1.5065,axleTracks:[1.500,1.513],rollF:.56,
       // M-sport 选用 18 英寸 星形十五辐，前 8J 配 225/40 R18、后 8.5J 配 255/35 R18。

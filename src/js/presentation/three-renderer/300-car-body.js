@@ -2148,12 +2148,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.602,.750,.287,.080,false);
       break;
     case 'e90':
-      lightPair([[.33,.57],[.56,.543],[.688,.573],[.714,.664],[.386,.634]],true);
-      lightPair([[.325,.752],[.709,.732],[.745,.889],[.48,.884],[.325,.83]],false);
-      splitGrille(.018,.313,.474,.643,.041);
-      endPanel(grille,rect(0,.355,.93,.072),true);
-      endPanel(grille,rect(0,.698,.374,.12),false);
-      break;
+    case 'e90323':
     case 'f45tourer':
     case 'f458italia':
     case 'f458speciale':
