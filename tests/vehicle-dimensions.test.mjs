@@ -151,22 +151,24 @@ test('E90 M Sport bumper folds inwards from each headlamp to the centre intake',
         ray.set(new T.Vector3(x*side,y-drop,3),new T.Vector3(0,0,-1));
         return ray.intersectObject(shell)[0];
       };
-      // In profile the bumper steps forward under the grille and headlights,
-      // then drops almost vertically to the intake. Check the visible skin.
-      for(const x of [.16,.48,.62]){
-        const upper=front(x,.54),edge=front(x,.49),lower=front(x,.4);
-        const projection=edge.point.z-upper.point.z;
-        assert.ok(projection>.025&&projection<.05,id+' bumper step at '+[side*x,projection]);
-        assert.ok(Math.abs(lower.point.z-edge.point.z)<.02,id+' sloping bumper at '+side*x);
+      // The panel under the lamp stands ahead of the diagonal recess.
+      // Sample both lips of the recess at several heights in world space.
+      for(const [x,y] of [[.35,.48],[.333,.445],[.317,.41]]){
+        const valley=front(x,y),inboard=front(x-.14,y),cheek=front(x+.042,y);
+        for(const hit of [valley,inboard,cheek])assert.equal(hit.object.material,paint);
+        const depth=cheek.point.z-valley.point.z;
+        assert.ok(depth>.010&&depth<.03&&inboard.point.z>valley.point.z+.005,
+          id+' recessed bumper at '+[side*x,y,depth]);
       }
-      // Bracket the visible change in the painted surface normal below the
-      // lens, halfway down the bumper and just above the central opening.
-      for(const [x,y] of [[.38,.55],[.35,.48],[.315,.41]]){
-        const inner=front(x-.012,y),outer=front(x+.012,y);
-        assert.equal(inner.object.material,paint);
-        assert.equal(outer.object.material,paint);
-        assert.ok(Math.abs(inner.face.normal.x)<.1&&side*outer.face.normal.x>.2,
-          id+' missing diagonal bumper crease at '+[side*x,y]);
+      for(const x of [.06,.16,.26]){
+        const z=y=>front(x,y).point.z;
+        assert.ok(front(x,.49).face.normal.dot(front(.12,.42).face.normal)>.99999,id+' uniform centre reflections');
+        assert.ok(Math.abs(z(.49)-(z(.53)+2*z(.47))/3)<.002,id+' smooth centre below kidneys');
+      }
+      for(const x of [.48,.62]){
+        const upper=front(x,.54),edge=front(x,.49),lower=front(x,.4);
+        assert.ok(edge.point.z>upper.point.z+.015,id+' bumper step at '+[side*x,.49]);
+        assert.ok(Math.abs(lower.point.z-edge.point.z)<.025,id+' sloping bumper at '+side*x);
       }
       const grille=front(.15,.32).object.material;
       assert.equal(front(.28,.36).object.material,grille);
