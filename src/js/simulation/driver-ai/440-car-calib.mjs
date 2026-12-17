@@ -1,5 +1,5 @@
 import { lerp, clamp } from '../math.mjs';
-import { assistLevel, drivingAssists } from '../vehicle-dynamics/config.mjs';
+import { drivingAssists } from '../vehicle-dynamics/config.mjs';
 
 export function createCalibration(context, { resetPowertrain, vehicleWheels, tyreSuspFac, stepVehicleMotion, tireGrip, totalGearRatio, steeringRange, upgradeSig, setupSig, SPEC_BASE, REF_MASS }){
   const { settings, SURFACE_PARAMS } = context;
@@ -195,7 +195,7 @@ export function createCalibration(context, { resetPowertrain, vehicleWheels, tyr
     // 拉力强制胎（485 tyreCompEff）也进键：同一辆车在拉力段与环线的草地/碎石能力表是两套口径
     // （拉力段恶劣面按拉力胎量），环线赛段的草地表不能复用拉力段测的——Math.min(1,power) 让
     // changbai 与环线赛段的 power 段相同，没有这个位就会串
-    return sp.id+'|'+upgradeSig(sp.id)+'|'+setupSig(sp.id)+'|'+power+'|auto3'+Number(settings.abs!==false)+'L'+Math.min(3,assistLevel(settings.rider??2))+(context.stageDef.rally?'R':'')+'|';
+    return sp.id+'|'+upgradeSig(sp.id)+'|'+setupSig(sp.id)+'|'+power+'|auto3'+Number(settings.abs!==false)+'direct'+(context.stageDef.rally?'R':'')+'|';
   }
   function calibrationSurfaces(){
     const track=context.track,n=track.count;

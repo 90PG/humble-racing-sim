@@ -116,8 +116,28 @@ function decode(data,dem){
       for(let i=b.from;i<=b.to;i++)decks[i]=1;
       bridges.push({...b,trail,span:b.way===484163269});
     }
-    // Mitred cross sections, capped at tight hairpins. Four vertices form
-    // a shallow V. Surveyed trail width is unavailable, widths are estimates.
+    // Estimate curvature over several metres rather than amplifying
+    // individual digitisation corners. Positive curvature means the
+    // outside of the bend lies along (tz,-tx).
+    const turns=new Float64Array(count);
+    for(let i=1;i<count;i++){
+      const k=3*i;
+      trail.metres[i]=trail.metres[i-1]+Math.hypot(p[k]-p[k-3],p[k+2]-p[k-1]);
+    }
+    const m=trail.metres;
+    for(let i=1;i<count-1;i++){
+      let a=i-1,b=i+1;
+      while(a>0&&m[i]-m[a]<3)a--;
+      while(b<count-1&&m[b]-m[i]<3)b++;
+      const dx=p[3*i]-p[3*a],dz=p[3*i+2]-p[3*a+2];
+      const ex=p[3*b]-p[3*i],ez=p[3*b+2]-p[3*i+2];
+      turns[i]=2*Math.atan2(dx*ez-dz*ex,dx*ex+dz*ez)/(m[b]-m[a]||1);
+    }
+    // Ease back to level at decks, junctions and trail ends.
+    const fade=new Float64Array(count).fill(6);
+    fade[0]=fade[count-1]=0;
+    for(let i=1;i<count;i++)fade[i]=pins.has(i)||decks[i]?0:Math.min(6,fade[i-1]+m[i]-m[i-1]);
+    for(let i=count-2;i>=0;i--)fade[i]=Math.min(fade[i],fade[i+1]+m[i+1]-m[i]);
     for(let i=0;i<count;i++){
       const q=at(p,i),a=at(p,Math.max(0,i-1)),b=at(p,Math.min(count-1,i+1));
       const inLen=Math.hypot(q.x-a.x,q.z-a.z),outLen=Math.hypot(b.x-q.x,b.z-q.z);
@@ -127,17 +147,40 @@ function decode(data,dem){
       const len=Math.hypot(tx,tz)||1;tx/=len;tz/=len;
       const miter=Math.min(1.55,1/Math.max(.4,tx*ox+tz*oz));
       const rx=tz,rz=-tx,half=trail.width*.5*miter;
-      if(i)trail.metres[i]=trail.metres[i-1]+inLen;
-      const nearPin=source.pins.some(([k])=>Math.abs(k-i)<=3),deck=!!decks[i];
+      const deck=!!decks[i],blend=smooth(fade[i]/6);
       const base=dem.height(q.x,q.z,q.y),left=dem.height(q.x-rx,q.z-rz,base),right=dem.height(q.x+rx,q.z+rz,base);
-      const cross=nearPin||deck?0:clamp((right-left)*.1,-.075,.075);
-      const turn=(ix*oz-iz*ox)/Math.max(.6,(inLen+outLen)*.5);
-      const berm=nearPin||deck?0:trail.style==='flow'?clamp(turn*.65,-.16,.16):0;
-      const crown=deck?0:trail.style==='shared'?.018:.009;
+      const turn=(turns[i-1]||0)*.25+turns[i]*.5+(turns[i+1]||0)*.25;
+      // Estimate the hillside across a wider baseline than the DEM pixel.
+      // A traversing bench retains a small outslope. Technical trails
+      // retain more of the natural hillside than machine-built flow lines.
+      const shared=trail.style==='shared',flow=trail.style==='flow',tech=trail.style==='tech';
+      const hillside=(dem.height(q.x+rx*3,q.z+rz*3,right)-dem.height(q.x-rx*3,q.z-rz*3,left))/6;
+      const strength=smooth(clamp((Math.abs(turn)-.018)/.215,0,1));
+      const cross=blend*clamp(hillside*(shared?.09:tech?.28:.19),-.12,.12)*(1-strength*(flow?1:.52));
+      const bank=blend*strength*Math.sign(turn)*(flow?1:shared?.08:tech?.27:.42);
+      const crown=deck?0:shared?.025:.009;
       for(let j=0;j<4;j++){
         const side=[-1,-.28,.28,1][j],d=side*half;
-        const y=q.y+cross*d-berm*d-Math.abs(side)*crown+.025;
+        const lip=Math.max(0,Math.sign(bank)*side-.28)/.72;
+        const rise=trail.width*.5*(.16*bank*side+.37*Math.abs(bank)*lip);
+        const y=q.y+cross*d+rise-Math.abs(side)*crown+.025;
         trail.sections.set([q.x+rx*d,y,q.z+rz*d],i*12+j*3);
+      }
+    }
+    // Nine lateral samples. Keep survey stations, pins and bridge
+    // indices intact. The centre is anchored to the longitudinal profile.
+    trail.profile=new Float64Array(count*27);
+    for(let i=0;i<count;i++){
+      const k=i*12,v=trail.sections;
+      const mid=(v[k+4]+v[k+7])*.5;
+      const slope=(v[k+7]-v[k+4])/.56;
+      for(let j=0;j<=8;j++){
+        const side=(j-4)/4,u=j/8;
+        const edge=v[k+(side<0?1:10)];
+        const residual=edge-mid-Math.sign(side)*slope;
+        const lip=Math.max(0,(Math.abs(side)-.25)/.75);
+        const y=mid+side*slope+residual*lip*(.55+.45*lip);
+        trail.profile.set([v[k]*(1-u)+v[k+9]*u,y,v[k+2]*(1-u)+v[k+11]*u],i*27+j*3);
       }
     }
     for(let i=0;i<count-1;i++){
@@ -187,10 +230,10 @@ function decode(data,dem){
       yaw:Math.atan2(s.dx,s.dz),metres:trail.metres[s.i]+Math.sqrt(s.len2)*t};
   }
   function triangles(s,visit,outer=false){
-    const p=s.trail.sections,a=s.i*12,b=a+12;
-    const indices=outer?[0,3]:[0,1,2,3];
-    for(let j=0;j<indices.length-1;j++){
-      const l=indices[j]*3,r=indices[j+1]*3;
+    const p=s.trail.profile,a=s.i*27,b=a+27;
+    const step=outer||s.deck?24:3;
+    for(let l=0;l<24;l+=step){
+      const r=l+step;
       visit(p,a+l,a+r,b+l);visit(p,a+r,b+r,b+l);
     }
   }
@@ -207,7 +250,9 @@ function decode(data,dem){
         const u=((x-ax)*ez-(z-az)*ex)/det,t=((z-az)*dx-(x-ax)*dz)/det;
         if(u<-1e-6||t<-1e-6||u+t>1.000001)return;
         const y=v[a+1]+(v[b+1]-v[a+1])*u+(v[c+1]-v[a+1])*t;
-        if(y<=cap)own=Math.max(own,y);
+        // Overlapping switchbacks can both be below the bridge cutoff.
+        // Keep contact on the level closest to the current tyre.
+        if(y<=cap&&(ref==null?y>own:Math.abs(y-ref)<Math.abs(own-ref)))own=y;
       });
     }
     // A constrained trail is the contact surface even when it cuts the DEM.
@@ -215,7 +260,8 @@ function decode(data,dem){
   }
   function bed(ix,iz,{edge,face}){
     for(const s of tiles.get(key(ix,iz))||[]){
-      triangles(s,(v,a,b,c)=>face(...v.subarray(a,a+3),...v.subarray(b,b+3),...v.subarray(c,c+3)),true);
+      // A chord across the berm intersects the lower riding line.
+      triangles(s,(v,a,b,c)=>face(...v.subarray(a,a+3),...v.subarray(b,b+3),...v.subarray(c,c+3)));
       if(s.deck)continue;
       const p=s.trail.sections,a=s.i*12,b=a+12;
       for(const side of [0,9])edge(...p.subarray(a+side,a+side+3),...p.subarray(b+side,b+side+3));
@@ -231,7 +277,13 @@ function decode(data,dem){
       if(s.deck)continue;
       const p=hit(s,x,z),d=Math.max(0,p.distance-s.trail.width*.5);
       if(d>=2.8||best&&d>=best.d)continue;
-      best={d,y:p.y-.06};
+      const section=s.trail.sections,k=s.i*12;
+      const edge=(x-p.x)*s.dz-(z-p.z)*s.dx>0?10:1;
+      const y=section[k+edge]*(1-p.t)+section[k+12+edge]*p.t;
+      const offset=y-p.y-.025;
+      // Keep the coarse terrain grid below the concave lip. The mesh
+      // supplies the riding surface all the way to the outer rail.
+      best={d,y:p.y-.06+Math.min(offset,0)};
     }
     if(!best)return base;
     const w=1-smooth(best.d/2.8);

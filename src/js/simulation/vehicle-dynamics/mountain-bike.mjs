@@ -1,6 +1,9 @@
 import {framePositions} from './mtb-frame.mjs';
 
-// Original Mākara 29. Geometry references and estimates in reference/makara-peak.
+// Mākara 29 uses the Specialized Stumpjumper EVO Comp (S3) as its geometry reference.
+// Wheelbase 1216 mm, fork/rear travel 160/150 mm. The 29 × 2.4 tyres, 15 kg
+// bike mass and 400 W rider limit are game choices. See reference/makara-peak/bike/README.md.
+// https://www.specialized.com/us/en/stumpjumper-evo-comp-sram-gx-eagle-fox-rhythm/p/199749
 const bike={length:1.960,width:.78,height:1.055,base:1.216,seat:.992,clearance:.157,
   kerb:15,lean:42,rim:0x2e3941,rate:11,singleFrontDisc:true,barY:1.035};
 export function mtbSpec(){
