@@ -14,7 +14,7 @@ export const trafficValues={
   r1:149,cf450sr:66,zx820rr:122,
   gt93:105,tour01:37,sport95:115,saloon03:49,
   hybrid12:9,liftback10:11,city13:7,zc31s:1,utility16:19,
-  sedan05:7,pickup15:17,van20:14,hiace200:7,f45tourer:18,e90:20,na8:24,
+  sedan05:7,pickup15:17,van20:14,hiace200:7,f45tourer:18,e90:20,e90323:16,na8:24,
   fv2653:155,fp1640:170,sv650:74,gsxr750:138,vstrom650:93,mt03:57,monkey125:51,mc22:91,
   campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
   ek9:35,wrxsti:38,gr86:42,gryaris:48,s2000:53,broncoraptor:92,

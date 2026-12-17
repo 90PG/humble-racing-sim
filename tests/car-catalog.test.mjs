@@ -59,7 +59,7 @@ test('search matches localized names, prototype codes and aliases independent of
   for (const lang of ['zh', 'en']) {
     setLang(lang);
     for (const [query, id] of [
-      ['宝马 335i', 'e90'], ['ＢＭＷ   Ｅ９０', 'e90'], ['I6 sedan', 'e90'], ['六缸轿车', 'e90'],
+      ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
       ['G80 m3', 'm3g80'], ['NA8', 'na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['toyota prado 2014','prado14'], ['霸道','prado14'],
@@ -71,6 +71,8 @@ test('search matches localized names, prototype codes and aliases independent of
       ['458 speciale', 'f458speciale'], ['V8 赛道版', 'f458speciale'], ['EK9', 'ek9'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
+    for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
+    assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
     assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
     for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na8','nb1','nb8','nc1','nc','nd']);
     assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
@@ -94,6 +96,7 @@ test('production road cars deliver their rated output at the crank and retain th
   const {CAR_SPECS, engineTorque, totalGearRatio} = game.simulation;
   // Market and trim references in 车辆设计规范.md. PS is metric horsepower.
   for (const [id, kg, drive, gears, ps, peakRpm, nm, torqueRpm] of [
+    ['e90323',1510,'rwd',6,177,5800,230,3500],
     ['e60535d',1660,'rwd',6,286,4400,580,1750],
     ['cl7',1390,'fwd',6,220,8000,206,6000],
     ['r53',1140,'fwd',6,170,6000,220,4000],

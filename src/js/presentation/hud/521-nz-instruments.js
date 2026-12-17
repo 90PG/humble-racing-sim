@@ -1,6 +1,7 @@
 // Metric faces, drawn here from the instrument references in reference/车型仪表.md.
 // The scale is part of the cluster. The live redline and shift light are part of
 // the powertrain. A tuned car can exceed a factory speedometer's last mark.
+const e90Cluster={layout:'twin',speed:260,tach:8,accent:'#ff9d52',ink:'#ffc086',needle:'#ffac63',flip:true,start:-123};
 const VEHICLE_FACES={
   e60535d:      {layout:'twin',speed:260,tach:6,accent:'#ff964f',ink:'#ffb471',needle:'#ff9255',flip:true,start:-122},
   e46330ci:     {layout:'twin',speed:250,tach:7,accent:'#ffa760',ink:'#ffaf70',needle:'#ff9f5e',flip:true,start:-120},
@@ -27,7 +28,8 @@ const VEHICLE_FACES={
   f458italia:   {layout:'italia',speed:360,tach:10,accent:'#f9bb40'},
   f458speciale: {layout:'speciale',speed:360,tach:10,accent:'#ffe43b'},
   a3rally:      {layout:'twin',speed:280,tach:8,accent:'#e6f1f4',ring:'steel',start:-135},
-  e90:          {layout:'twin',speed:260,tach:8,accent:'#ff9d52',ink:'#ffc086',needle:'#ffac63',flip:true,start:-123},
+  e90:          e90Cluster,
+  e90323:       e90Cluster,
   m3g80:        {layout:'mSport',tach:8,accent:'#75cfff'},
   x6mf96:       {layout:'mRoad',speed:330,tach:8,accent:'#92b6ff'},
   taycan:       {layout:'power',accent:'#7cdeff'},

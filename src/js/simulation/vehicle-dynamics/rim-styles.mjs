@@ -63,6 +63,10 @@ const factory={
   f458italia:spoke(5,[[.24,0,.146],[.43,0,.095],[.84,0,.055],[.99,0,.085]],{dish:.088,ridge:.48}),
   f458speciale:twins(5,[[.25,.067,.05],[.51,.098,.037],[.80,.152,.032],[.98,.235,.045]],{dish:.116,lip:.037}),
   a3rally:spoke(15,[[.36,0,.083],[.56,0,.047],[.78,0,.044],[.89,0,.068]],{hub:.47,lip:.143,step:.041}),
+  // 323i M Sport 194M，七组平行双辐。https://bmwoemwheels.com/rim-models/bmw-wheel-style-194/
+  e90323:twins(7,[[.31,.057,.054],[.45,.079,.054],[.75,.095,.051],[.96,.103,.061]],{
+    hub:.35,lip:.065,dish:.076,cap:.124
+  }),
   e90:twins(5,[[.28,.045,.045],[.42,.05,.036],[.78,.071,.032],[.96,.084,.039]],{
     lip:.051,dish:.081,hub:.338,intermediate:[[.30,0,.044],[.45,0,.021],[.96,0,.017]]
   }),
@@ -164,6 +168,11 @@ const factoryOptions={
     vents(12,.465,.149,{brace:.624}),
     blade(6,.126,.094,{lip:.144,channel:true,color:graphite}),
     blade(16,.038,.033,{lip:.088,hub:.365,step:.042})
+  ],
+  e90323:[
+    {...factory.e90,hub:.35,dish:.073,lip:.062},
+    pair(5,.128,.057,{hub:.33,lip:.064,dish:.072}),
+    blade(10,.048,.033,{hub:.31,lip:.056,dish:.095,color:graphite})
   ],
   e90:[
     pair(5,.11,.066,{hub:.351,lip:.076,dish:.061,channel:true}),
