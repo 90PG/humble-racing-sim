@@ -82,6 +82,7 @@ export function createTuning(context, { CAR_SPECS }){
   // 从出厂快照重算一台车的改装后 spec（全零 = 原样写回，逐位一致）
   function applyUpgrades(type){
     const sp=CAR_SPECS[type],base=SPEC_BASE[type],u=upgradeOf(type);
+    if(sp.bicycle)return;
     // —— 动力 ——
     if(sp.electric){ // ECU 解锁：逆变器扭矩表/功率限制/持续功率同比例放大——只抬 powerLimit 不够，
       // 高速段真正卡扭矩的是电机曲线本身（powerLimit 容量在常用转速远高于曲线）
@@ -132,6 +133,7 @@ export function createTuning(context, { CAR_SPECS }){
   function applySpec(type){applyUpgrades(type);applySetup(type)}
   function applySetup(type){
     const sp=CAR_SPECS[type],base=SPEC_BASE[type],g=setupOf(type),{s,b}=upgradeOf(type);
+    if(sp.bicycle){installWheels(sp,base,g,false);return}
     installWheels(sp,base,g,b>=2);
     sp.brakeBias=g.bias;
     const ST=base.heavySusp?HEAVY_TIERS:SUSP_TIERS;

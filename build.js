@@ -101,6 +101,7 @@ const BLOCKS = [
     'src/js/world/streaming/232-stream-backdrop.js']],
   ['@@cars@@', '车辆（车身网格、参数与动力总成、车型、车辆对象）', [
     'src/js/presentation/three-renderer/300-car-body.js',
+    'src/js/presentation/three-renderer/311-mountain-bike.js',
     'src/js/presentation/three-renderer/320-car-object.js']],
   ['@@ai@@', 'AI：模式、赛车线、线几何、车辆能力标定、驾驶计划、跟踪控制、自动驾驶（点对点与环线同一套），以及比赛流程、粒子/输入/音频、车辆动力', [
     'src/js/application/driver/400-ai-mode.js',
@@ -198,6 +199,10 @@ function checkSources(blocks) {
       ...Object.keys(CAR_SHAPES), ...Object.keys(trafficValues)])) {
     if (!garage.has(id) || CAR_SPECS[id]?.id !== id || !CAR_SHAPES[id]?.body?.length || !CAR_PROTO[id]?.trim())
       bad.push(`车型 ${id} 缺少车库登记、规格、车身或原型`);
+    if (CAR_SPECS[id]?.bicycle) {
+      if (id in trafficValues) bad.push(`自行车 ${id} 不能混入机动车流`);
+      continue;
+    }
     if (!Number.isFinite(trafficValues[id]) || trafficValues[id] <= 0) bad.push(`车型 ${id} 车流权重无效`);
   }
   for (const b of blocks) {

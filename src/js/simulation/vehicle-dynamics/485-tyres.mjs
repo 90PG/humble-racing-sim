@@ -206,6 +206,10 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
 
   function resetPowertrain(vehicle){
     vehicle.gear=1;
+    if(vehicle.spec.bicycle){
+      vehicle.cadence=vehicle.watts=vehicle.crank=vehicle.hopTime=0;
+      vehicle.hopHeld=false;
+    }
     vehicle.rpmVal=vehicle.spec.idleRpm;
     vehicle.rpm=vehicle.rpmVal/vehicle.spec.maxRpm;
     vehicle.shiftT=vehicle.shiftDir=vehicle.pedal=vehicle.boost=0;

@@ -293,7 +293,8 @@ function standingStart(sp, hz, dur = 3) {
 // 顺带记录制动点头角（悬挂涌现的俯仰，LibreCorsa 同类的悬挂层级 sanity 指标）
 function brakeTest(sp) {
   const v = makeVehicle(sp), wheels = wheelsOf(sp), dt = 1 / 240;
-  const fromKmh = Math.min(250, Math.floor(sp.topSpeed * 3.6 * .92 / 10) * 10), vT = fromKmh / 3.6;
+  // A pedal bike cannot reach its downhill limit by pedalling on the flat.
+  const fromKmh = sp.bicycle ? 25 : Math.min(250, Math.floor(sp.topSpeed * 3.6 * .92 / 10) * 10), vT = fromKmh / 3.6;
   const full = { throttle: 1, brake: 0, handbrake: false, steer: 0 };
   for (let i = 0; i < 240 * 240 && v.speed < vT; i++) step(v, full, wheels, dt, RAW_ASSIST);
   for (let i = 0; i < 120; i++) step(v, { throttle: servo(v, vT), brake: 0, handbrake: false, steer: 0 }, wheels, dt, RAW_ASSIST);
@@ -1956,7 +1957,7 @@ function measureAll() {
   const cars = {};
   for (const id of B.CAR_ORDER) {
     const sp = B.CAR_SPECS[id], accel = B.benchmarkAcceleration(sp, TARMAC), brake = brakeTest(sp);
-    const lat120 = latGTest(sp, 120);
+    const lat120 = sp.bicycle ? null : latGTest(sp, 120);
     const row = {
       zeroTo100: accel.zeroTo100,           // s：0–100 km/h（规格面板同口径）
       rolling: accel.rolling,               // s：80–120 km/h 连续全油门
@@ -1965,9 +1966,10 @@ function measureAll() {
       brakeDist: brake.dist,                // m：满刹刹停距离
       brakeMeanG: brake.meanG,              // g：全程平均减速度
       brakePitchDeg: brake.pitchDeg,        // °：制动点头稳态角（悬挂涌现俯仰）
-      latG120: lat120.peak,                 // g：120 km/h 裸物理侧向峰值
-      rollGrad: lat120.rollGrad,            // °/g：0.5 g 处侧倾梯度（悬挂层）
+      latG120: lat120?.peak,                 // g：120 km/h 裸物理侧向峰值
+      rollGrad: lat120?.rollGrad,            // °/g：0.5 g 处侧倾梯度（悬挂层）
     };
+    if (sp.bicycle) row.latG25 = latGTest(sp, 25).peak;
     if (sp.topSpeed * 3.6 >= 260) row.latG240 = latGTest(sp, 240).peak; // 下压力区间的高速能力
     cars[id] = row;
   }
@@ -2012,6 +2014,7 @@ const STREET_ACCEL = {
   gsxr750: {rollGrad:[43,65],zeroTo100:[2.8,4.9],brakeDist:[205,275]},
   vstrom650: {rollGrad:[43,65],zeroTo100:[3.8,6.3],brakeDist:[95,145]},
   mt03: {rollGrad:[43,65],zeroTo100:[5.4,8.3],brakeDist:[90,130]},
+  mtb: {speed3s:[3,6],brakeDist:[2,6],brakeMeanG:[.5,1.08],latG25:[.5,1.1]},
   monkey125: {rollGrad:[43,65],speed3s:[7,11],brakeDist:[30,49]},
   mc22: {rollGrad:[43,65],zeroTo100:[4.9,7.8],brakeDist:[90,130]},
   containertruck: {speed3s:[4,10],brakeDist:[16,40]},
@@ -2035,7 +2038,7 @@ const SANITY = {
 const ABS_TOL = { zeroTo100: .002, rolling: .002, speed3s: .01, brakeDist: .1, brakeMeanG: .001, brakePitchDeg: .002, latG120: .001, latG240: .001, rollGrad: .002 };
 const REL_TOL = 5e-4;
 const LABEL = {
-  zeroTo100: '0–100 km/h', rolling: '80–120 连续全油门', speed3s: '3s 起步末速',
+  latG25: '骑行侧向峰值 g @25', zeroTo100: '0–100 km/h', rolling: '80–120 连续全油门', speed3s: '3s 起步末速',
   brakeFromKmh: '制动初速', brakeDist: '刹停距离', brakeMeanG: '制动均值 g', brakePitchDeg: '制动点头角',
   latG120: '侧向峰值 g @120', latG240: '侧向峰值 g @240', rollGrad: '侧倾梯度',
 };
@@ -2424,7 +2427,8 @@ function main() {
     const sp = B.CAR_SPECS[id], row = cur.cars[id], pk = B.specPeaks(sp);
     lines.push('');
     lines.push(C.b(`${sp.name}（${pk.pKw} kW / ${sp.mass} kg）`));
-    const keys = ['zeroTo100', 'rolling', 'speed3s', 'brakeFromKmh', 'brakeDist', 'brakeMeanG', 'brakePitchDeg', 'latG120', 'rollGrad'];
+    const keys = sp.bicycle ? ['speed3s','brakeFromKmh','brakeDist','brakeMeanG','brakePitchDeg','latG25']
+      : ['zeroTo100', 'rolling', 'speed3s', 'brakeFromKmh', 'brakeDist', 'brakeMeanG', 'brakePitchDeg', 'latG120', 'rollGrad'];
     if (row.latG240 != null) keys.push('latG240');
     for (const k of keys) {
       const v = row[k], band = STREET_ACCEL[id]?.[k] ?? SANITY[k];

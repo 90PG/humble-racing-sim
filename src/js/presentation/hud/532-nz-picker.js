@@ -81,6 +81,14 @@ function nzDeparturePreview(i,mark){
   update();
 }
 
+// The park is one Wellington attraction. Its road entrance remains routable
+// for every vehicle. On a bicycle the departure is the Koru trailhead.
+function nzDepartureStage(stage,mark,car){
+  const departure=mark.model==='makarapeak'&&CAR_SPECS[car]?.bicycle?NATIONS.nz.park?.entries[0]??mark:mark;
+  return {...stage,landmarkEntry:true,trailEntry:departure.trail,
+    nat:{...stage.nat,start:[departure.driveX??departure.x,departure.driveZ??departure.z]}};
+}
+
 let nzPickerRows,nzAllSites=false,nzListKey='';
 function renderNzPicker(available){
   const input=$('nz-query'),list=$('nz-destinations'),all=$('nz-all'),random=$('nz-random');
@@ -88,7 +96,7 @@ function renderNzPicker(available){
   nzPickerRows??=nzRegionChoices(indices,[...NATIONS.nz.cityEntries(),...NZ_EXTRA_LANDMARKS]);
   const rows=nzPickerRows,current=rows.find(row=>row.i===homeStage);
   if(!current)return;
-  if(!current.marks.includes(homeMark))homeMark=null;
+  if(!current.marks.includes(homeMark)&&!(homeMark?.trail&&current.region.id===homeMark.region))homeMark=null;
   const regionName=row=>t('nz.'+row.region.id);
   const pressed=(el,on)=>{
     el.classList.toggle('on',on);
@@ -134,7 +142,8 @@ function renderNzPicker(available){
   random.onclick=e=>{choose(current,null,false);if(!e.detail)random.focus()};
   pressed(random,!homeMark);
   $('home-stage-name').textContent=homeMark?homeMarkName(homeMark):regionName(current);
-  $('home-stage-detail').textContent=homeMark?regionName(current)+' · '+t('home.landmarks'):t('nz.random');
+  $('home-stage-detail').textContent=homeMark?.model==='makarapeak'&&CAR_SPECS[settings.car]?.bicycle?
+    regionName(current)+' · '+t('mtb.start'):homeMark?regionName(current)+' · '+t('home.landmarks'):t('nz.random');
   nzDeparturePreview(homeStage,homeMark);
   function refresh(){
     const words=navNormalizeWords(input.value).split(' ').filter(Boolean),search=!!words.length;
@@ -149,6 +158,14 @@ function renderNzPicker(available){
         return words.every(word=>text.includes(word));
       };
       const marks=row.marks.filter(m=>!search||matches(m.n)||m.aliases&&matches(m.aliases));
+      // Trail starts are shortcuts in search. Only the whole park counts
+      // as a Wellington attraction in the region list.
+      if(search&&row.region.id==='wellington'){
+        for(const entry of NATIONS.nz.park?.entries||[]){
+          if(matches(entry.n)||matches(entry.aliases))marks.push(entry);
+        }
+      }
+      if(!search&&row===current&&homeMark?.trail)marks.push(homeMark);
       if(search&&matches(''))marks.unshift(null);
       for(const m of marks){
         const button=document.createElement('button'),title=document.createElement('span');

@@ -47,9 +47,10 @@ function rivalEntry(type,color,name){
 // —— 建队（race.start 竞速分支调）：车型按 CAR_ORDER 从玩家车后顺次取（互不重复），
 // 计划在倒计时里同步暖好（planCaps 首见车型会跑真实物理标定，有几百毫秒一次性的卡顿，倒计时消化）——
 function localGridTypes(){
-  const player=Math.max(0,CAR_ORDER.indexOf(settings.car));
+  const roster=CAR_ORDER.filter(id=>id===settings.car||!CAR_SPECS[id].bicycle);
+  const player=Math.max(0,roster.indexOf(settings.car));
   const n=raceModeWanted()?clamp(Math.round(settings.raceOpp||0),0,7):0;
-  return Array.from({length:n+1},(_,i)=>CAR_ORDER[(player+i)%CAR_ORDER.length]);
+  return Array.from({length:n+1},(_,i)=>roster[(player+i)%roster.length]);
 }
 function rivalsBuild(){
   rivalsDispose();

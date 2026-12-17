@@ -22,8 +22,10 @@ test('commute peaks, rain, road density and independent overrides affect departu
 });
 import {resolveTrafficContacts} from '../src/js/simulation/collision-system/car-pair.mjs';
 
-test('street traffic includes every selectable model and scales inversely with value',()=>{
-  assert.deepEqual(Object.keys(trafficValues).sort(),[...CAR_ORDER].sort());
+test('street traffic includes every motor vehicle, excludes bicycles and scales inversely with value',()=>{
+  const motors=CAR_ORDER.filter(id=>id!=='mtb');
+  assert.deepEqual(Object.keys(trafficValues).sort(),motors.sort());
+  assert.equal(trafficValues.mtb,undefined);
   const counts=new Map(),samples=100000;
   for(let i=0;i<samples;i++){
     const {type,halfLength,halfWidth}=trafficModel((i+.5)/samples);
@@ -31,7 +33,7 @@ test('street traffic includes every selectable model and scales inversely with v
     counts.set(type,(counts.get(type)||0)+1);
   }
   const total=Object.values(trafficValues).reduce((sum,v)=>sum+1/v,0);
-  for(const id of CAR_ORDER){
+  for(const id of motors){
     assert.ok(Math.abs(counts.get(id)-samples/trafficValues[id]/total)<1,id);
   }
 });

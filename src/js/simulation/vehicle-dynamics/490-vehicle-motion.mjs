@@ -1,4 +1,5 @@
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
+import {stepMountainBike} from './mountain-bike-motion.mjs';
 import {bikeCommand,riderSteer,balanceRider} from './motorcycles.mjs';
 import {trackTrailer} from './articulation.mjs';
 import { CAR_SHAPES } from './body-shapes.mjs';
@@ -218,6 +219,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   }
   function stepVehicleMotion(car,controls,wheels,surface,dt,opts,powerScale=1,resolveContacts=null,groundAt=null){
     const sp=car.spec,wb=sp.wheelbase,road=SURFACE_PARAMS[surface];
+    if(sp.bicycle)return stepMountainBike(car,ensureRb(car),controls,wheels,surface,dt,opts,
+      resolveContacts,groundAt,FIXED_DT,MOTION_MAX_STEPS);
     // One front and one rear contact. Split each into equal half loads for
     // the four-channel thermal, ABS and implicit driveline solver. Each pair
     // samples the same ground point and runs with a common angular speed.

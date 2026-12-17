@@ -69,6 +69,8 @@ function preparePlayerMotion(dt){
   const vehicleAssists=RallyRuntime.drivingAssists(settings,manual);
   if(manual)game.car.brakePedal=stepBrakePressure(game.car.brakePedal||0,game.input.state.brake,dt);
   const controls=manual?{...game.input.state,brake:game.car.brakePedal}:game.input.state;
+  if(manual&&game.car.spec.bicycle&&park)
+    controls.trailGuide=RallyRuntime.trailGuidance(park,game.car,controls,vehicleAssists.lean);
   game.car.impactSpeed=0;
   return {car:game.car,controls,wheels,surface,assists:vehicleAssists,power:Math.min(1,game.stageDef.power),groundAt,refY,manual};
 }

@@ -623,7 +623,7 @@ function makeNationWorld(cfg){
     const drive=cityToNation(o,mark.driveX??mark.x,mark.driveZ??mark.z);
     return {...mark,...target,driveX:drive.x,driveZ:drive.z,region:o.config.region};
   }
-  N.cityEntries=()=>N.cityOverlays.flatMap(o=>(o.api.landmarks||[]).map(m=>cityPoi(o,m))).concat(park?.entries||[]);
+  N.cityEntries=()=>N.cityOverlays.flatMap(o=>(o.api.landmarks||[]).map(m=>cityPoi(o,m)));
   function nationToCity(overlay,x,z){
     const [lon,lat]=nationAeqdToGeo(x,-z,cfg.aeqd);
     const [east,north]=nationGeoToUtm(lon,lat,overlay.config.utm.zone,overlay.config.utm.south!==false);

@@ -754,6 +754,7 @@ function makeAudio(){
     stopped.onEnd();
   }
   function pressPreview(type,onEnd){
+    if(CAR_SPECS[type]?.bicycle){stopPreview();onEnd?.();return}
     if(preview?.type===type){
       preview.held=true;
       preview.releasedAt=null;
@@ -974,7 +975,8 @@ function makeAudio(){
     stopRetired(at);
     updatePreview(at);
     if(game.race?.state==='title')return;
-    const useLab=engineAudioMode(type)==='lab';
+    const cycle=CAR_SPECS[type]?.bicycle;
+    const useLab=!cycle&&engineAudioMode(type)==='lab';
     const def=ENGINE_SOUND[type]||ENGINE_SOUND.c6z06,spec=CAR_SPECS[type]||CAR_SPECS.c6z06;
     if(cur!==type||!!labVoice!==useLab){
       if(cur!==type){
@@ -987,6 +989,21 @@ function makeAudio(){
       retireEngine(labEffects);
       labEffects=useLab?buildLabEffects(type,master):null;
       for(const key in bus)setParam(bus[key].out.gain,key===type&&!useLab?bus[key].busLevel:0,at,.075);
+    }
+    if(cycle){
+      const v=active?clamp(Math.abs(speed)/14,0,1.2):0;
+      const rolling=co.rb?.travel?.some(d=>d>0)?v:0;
+      const rough=co.surface==='gravel'||co.surface==='grass';
+      setParam(wind.f.frequency,300+950*v,at,.12);
+      setParam(wind.g.gain,.052*v*v,at,.1);
+      setParam(road.f.frequency,rough?470:730,at,.08);
+      setParam(road.g.gain,rolling*.036,at,.09);
+      setParam(softRoad.g.gain,0,at,.06);
+      setParam(skid.g.gain,rolling*brake*.017,at,.05);
+      setParam(gravelGrain.f.frequency,1200+510*v,at,.1);
+      setParam(gravelGrain.src.playbackRate,.62+.68*v,at,.09);
+      setParam(gravelGrain.g.gain,rough?rolling*.06:0,at,.07);
+      return;
     }
     const effects=useLab?labEffects:bus[type];
     const rpmV=active?(co.rpmVal??rpm*spec.maxRpm):spec.idleRpm;
