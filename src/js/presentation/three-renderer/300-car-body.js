@@ -2081,17 +2081,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPair(grille,circle(.562,.255,.038,6),false,.013);
       doorMirrors(.914,1.032,.624);
       break;
-    case 'dc5':
-      endPanel(grille,[[-.268,.607],[-.193,.546],[0,.512],[.193,.546],[.268,.607]],true);
-      bumperStrip(headlights,[[.292,.521,.532],[.381,.482,.592],[.428,.486,.612],
-        [.505,.517,.644],[.59,.483,.668],[.694,.51,.692],[.758,.54,.691],[.795,.578,.666]]);
-      bumperStrip(grille,[[0,.203,.339],[.291,.203,.338],[.455,.21,.331],[.474,.309,.326]]);
-      bumperStrip(grille,[[.531,.244,.298],[.558,.212,.326],[.59,.213,.33],[.659,.234,.321],[.679,.263,.29]]);
-      bumperStrip(taillights,[[.312,.715,.73],[.376,.715,.837],[.439,.699,.847],[.51,.722,.849],
-        [.601,.69,.851],[.672,.721,.85],[.748,.732,.844],[.832,.733,.763]],false);
-      endPanel(grille,rect(0,.48,.367,.147),false);
-      mirrors(.867,.967,.592);
-      break;
     case 'r53': {
       // 圆灯和机盖折面共享边界。
       bumperStrip(grille,[[0,.491,.631],[.284,.491,.625],[.373,.491,.572],[.427,.491,.504]]);
@@ -2140,6 +2129,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.602,.750,.287,.080,false);
       break;
     case 'eg6':
+    case 'dc5':
     case 'e90':
     case 'e90323':
     case 'f45tourer':
