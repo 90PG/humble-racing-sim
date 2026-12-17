@@ -31,13 +31,13 @@ function windscreenVertices(p){
 }
 
 test('each closed cabin has a single glass panel covering each full side window',()=>{
-  const roof=new T.MeshBasicMaterial(),glass=new T.MeshBasicMaterial();
+  const roof=new T.MeshBasicMaterial(),glass=new T.MeshBasicMaterial(),paint=new T.MeshBasicMaterial();
   for(const [type,shape] of Object.entries(CAR_SHAPES)){
     if(shape.cockpit)continue;
     const cabin=new T.Group();
     // Use the same cabin mesh as makeCar. Utility bodies build the glass with the shell.
     if(shape.tailgate)buildUtilityShell(cabin,shape,game.simulation.CAR_SPECS[type],null,null,roof,glass);
-    else buildCarCabin(cabin,shape,roof,glass);
+    else buildCarCabin(cabin,shape,roof,glass,paint);
     const outline=(shape.sideGlass??shape.roofline).slice();
     if(shape.rearPillar!=null){
       const [z,y]=outline[0],[back,height]=outline.pop();
@@ -47,7 +47,7 @@ test('each closed cabin has a single glass panel covering each full side window'
     for(const side of [-1,1]){
       let covered=0,frame=0;
       for(const mesh of cabin.children){
-        if(mesh.material!==glass&&mesh.material!==roof)continue;
+        if(mesh.material!==glass&&mesh.material!==roof&&mesh.material!==paint)continue;
         const p=mesh.geometry.attributes.position;
         const screen=shape.glassCurve&&mesh.material===glass?windscreenVertices(p):null;
         for(let i=0;i<p.count;i+=3){
@@ -74,7 +74,7 @@ test('each closed cabin has a single glass panel covering each full side window'
 function glazing(shape){
   const cabin=new T.Group();
   const glass=new T.MeshBasicMaterial(),roof=new T.MeshBasicMaterial();
-  buildCarCabin(cabin,shape,roof,glass);
+  buildCarCabin(cabin,shape,roof,glass,new T.MeshBasicMaterial());
   return cabin.children.find(m=>m.material===glass);
 }
 
@@ -99,6 +99,10 @@ test('F96 side windows and windscreens bow away from the frame',()=>{
   };
   for(const side of [-1,1]){
     const x=(y,z)=>side*seen([side*2,y,z],[-side,0,0]).x;
+    // Calibrated G06 drawing at the B-pillar and rear door, clear of the border.
+    for(const [z,low,high] of [[-.4,1.235,1.59],[-1.04,1.273,1.54]]){
+      assert.ok(x(low,z)>x(high,z),'side aperture at '+[side,z]);
+    }
     for(const z of [-.9,-.4,0]){
       const bottom=z<-.6?1.30:1.25;
       const crown=x((bottom+1.5)/2,z)-(x(bottom,z)+x(1.5,z))/2;

@@ -443,8 +443,9 @@ test('HiAce, Hilux, G80 and X6 panels close at every glass, lamp and wheel well 
     // Ignore independent lamps and trim. Include the G80 mirror faces to close their housings. A shared edge
     // must occur twice with opposite winding, including at glass cutouts.
     const {shell}=models[id];
-    const panels=shell.children.slice(0,4);
-    if(id==='m3g80')panels.push(shell.children.find(m=>m.name==='Mirror glass'));
+    const panels=id==='m3g80'
+      ?shell.children.filter((m,i)=>i<2||m.userData.hideInHoodView||m.name==='Mirror glass')
+      :shell.children.slice(0,4);
     if(id==='x6mf96'||id==='m3g80'){
       panels.push(...shell.children.filter(m=>m.material===shell.userData.headlamps.head||m.material===player.tail));
     }
@@ -486,13 +487,24 @@ test('G80 and F96 traffic preserve the player model’s window positions and nor
 });
 
 test('G80 roof faces upwards and its door and shoulder highlights run continuously',()=>{
-  const {shell,roof}=models.m3g80;
-  const {normal}=shell.children.find(m=>m.material===roof).geometry.attributes;
-  // Include the pillars. A folded corner at the top of the rear glass used to face down.
-  for(let i=0;i<normal.count;i++)assert.ok(normal.getY(i)>0,'inverted roof or frame');
+  const {shell,roof,paint}=models.m3g80;
+  // The roof colour is limited to the top panel, including after a respray.
+  const top=shell.children.find(m=>m.material===roof);
+  const frame=shell.children.find(m=>m.material===paint&&m.userData.hideInHoodView);
+  assert.ok(frame&&top&&paint!==roof);
+  for(const panel of [top,frame]){
+    const {normal}=panel.geometry.attributes;
+    for(let i=0;i<normal.count;i++)assert.ok(normal.getY(i)>0,'inverted roof or frame');
+  }
   shell.updateMatrixWorld(true);
   const ray=new T.Raycaster();
+  ray.set(new T.Vector3(0,2,-.45),new T.Vector3(0,-1,0));
+  assert.equal(ray.intersectObject(shell)[0].object.material,roof);
   for(const side of [-1,1]){
+    for(const y of [.99,1.385]){
+      ray.set(new T.Vector3(2*side,y,-.45),new T.Vector3(-side,0,0));
+      assert.equal(ray.intersectObject(shell)[0].object.material,paint,'painted window border');
+    }
     for(const samples of [
       [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
       [[.856,1.45],[.918,.74],[.954,0],[.969,-.8],[.98,-1.47]]
