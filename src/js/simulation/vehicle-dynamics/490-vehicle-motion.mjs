@@ -228,10 +228,6 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const escT=ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
     const tcT=!controls.handbrake&&TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0];
     const setup=settings.setup[sp.id]||{},tyreOpt=!!opts.optimalTyres;
-    // 骑手辅助档（settings.rider，drivingAssists.lean）：0 真实 · 1 低 · 2 标准 · 3 街机，
-    // 消费端在 riderSteer（倾角软上限/滑移护栏/自动骑手）。未传档（旧调用方/测试）按标准档。
-    if(sp.bike)car.leanAssist=typeof opts.lean==='number'?clamp(Math.round(opts.lean),0,3):2;
-    // 接管、松手或切回自动驾驶时，不继承上一帧的配重。
     if(sp.bike)car.riderLean=opts.manual?controls.lean??null:null;
     // 制动迁移强度（Garage 调校）：m=0 弱辅助、1 强辅助，0.5 恢复默认调校 a=.3/b=.9
     const manual=!!opts.manual,migA=manual?lerp(.45,.15,setup.migrate??.5):.3,migB=1.2-migA;

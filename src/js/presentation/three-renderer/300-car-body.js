@@ -3092,13 +3092,21 @@ function buildDriver(parent,shape,spec,trim,cycle=null){
     const hand=v(x+s*grip,barY,barZ);
     joints.limbs.push({s,shoulder,elbow,hand,hip,knee,foot,thigh:hip.clone().lerp(knee,.38),shin:foot.clone().lerp(knee,.49)});
   }
-  function pose(car){
+  function pose(car,plant=0,groundY=0){
     const lean=car.riderLean||{},side=(lean.x||0)*.103,reach=(lean.y||0)*.048;
     const squat=cycle?clamp((cycle.wheels[0].pivot.position.y+cycle.wheels[1].pivot.position.y-2*spec.wheelR)*.4,0,.075):0;
     const bob=cycle ? .012*Math.sin(2*(car.crank||0))-squat:0;
     hips.set(x+side*.38,y+bob,z+reach);
     shoulders.set(x+side,sy+bob-reach,sz+reach);
     head.set(x+side,hy+bob-reach,hz+reach);
+    if(plant){
+      // Slip forward off the saddle before lowering the left shoe.
+      const drop=clamp(y+bob-groundY-.85,.08,.31)*plant;
+      hips.x+=.056*plant;hips.z+=.26*plant;hips.y-=drop;
+      for(const p of [shoulders,head]){
+        p.x+=.04*plant;p.z+=.093*plant;p.y-=drop*.56;
+      }
+    }
     for(const limb of joints.limbs){
       const {s,shoulder,elbow,hand,hip,knee,foot}=limb;
       shoulder.copy(shoulders).add(v(s*.163,.012,0));
@@ -3106,6 +3114,11 @@ function buildDriver(parent,shape,spec,trim,cycle=null){
       if(cycle){
         const points=cycle.contact(s);
         hand.copy(points.hand);foot.copy(points.foot);
+        if(s===1&&plant){
+          // Clear the pedal on the way down and on the return stroke.
+          foot.lerp(v(.308,groundY+.06,-.08),plant);
+          foot.x+=.08*Math.sin(Math.PI*plant);
+        }
         bend(knee,hip,foot,.449,v(s*.14,0,1));
         bend(elbow,shoulder,hand,.323,v(s*.34,-.45,-1));
       }else{
@@ -3202,17 +3215,79 @@ function buildDriver(parent,shape,spec,trim,cycle=null){
     beam(trim,[x,barY,barZ],[x,barY-.061,shape.cockpit[1]],.04);
   }
 
-  // Continuous visor across the front three facets with a sloped chin guard.
-  const chin=section(hy-.121,hz,.099,.107,.127);
-  const jaw=section(hy-.053,hz,.124,.143,.170);
-  const brow=section(hy+.052,hz-.003,.129,.148,.151);
-  const crown=section(hy+.124,hz-.012,.094,.105,.098);
-  for(const j of [2,7]){
-    jaw[j][2]=hz+.009;brow[j][2]=hz-.015;
-    jaw[j][1]+=.02;
-    chin[j][2]=hz+.024;crown[j][2]=hz-.009;
+  if(cycle){
+    // Fox Proframe silhouette study. Estimated millimetres from the shared
+    // head joint. See reference/makara-peak/bike/README.md.
+    const lens=new T.MeshStandardMaterial({color:0x38bede,metalness:.16,roughness:.23,emissive:0x06364d});
+    const strap=new T.MeshStandardMaterial({color:0xc24a20,roughness:.68});
+    const ring=pts=>bind(pts.map(([a,b,c])=>[x+a*.001,hy+b*.001,hz+c*.001]),head);
+    // Horizontal sections taper toward the nape and curve over the crown.
+    function sectionAt(y,w,r,f){
+      return ring([[0,y,f],[.59*w,y,.84*f],[.91*w,y,.47*f],[w,y,-.12*r],
+        [.86*w,y,-.61*r],[.52*w,y,-.9*r],[0,y,-r],[-.52*w,y,-.9*r],
+        [-.86*w,y,-.61*r],[-w,y,-.12*r],[-.91*w,y,.47*f],[-.59*w,y,.84*f]]);
+    }
+    loft((i,j)=>i===0||i<3&&(j<2||j>9)?black:helmet,[
+      [-101,74,88,58],[-82,94,118,74],[-42,108,139,94],
+      [37,113,144,116],[73,104,132,111],[106,80,106,86],
+      [124,49,73,47],[130,23,43,17]
+    ].map(row=>sectionAt(...row)));
+    // A wraparound ribbon follows the rear shell only. The forward ends
+    // tuck underneath the goggle outriggers.
+    function ribbon(y,d){
+      return ring([[101+d,y,84],[116+d,y,26],[115+d,y,-22],[98+d,y,-89],
+        [60+d,y,-132],[0,y,-147-d],[-60-d,y,-132],[-98-d,y,-89],
+        [-115-d,y,-22],[-116-d,y,26],[-101-d,y,84]]);
+    }
+    loft(black,[ribbon(-16,0),ribbon(16,0)],false);
+    loft(strap,[ribbon(-6,1),ribbon(6,1)],false);
+    // One curved lens. Its nose notch is shared with the frame.
+    const optics=(y,w,z,rise)=>ring([[-w,y,z-48],[-.72*w,y,z-18],[-.37*w,y,z-4],
+      [-17,y,z],[0,y+rise,z],[17,y,z],[.37*w,y,z-4],[.72*w,y,z-18],[w,y,z-48],
+      [w-5,y,z-62],[0,y,z-50],[-w+5,y,z-62]]);
+    loft(black,[optics(-43,92,133,17),optics(-22,106,139,0),
+      optics(23,106,136,0),optics(34,92,129,0)]);
+    loft(lens,[optics(-35,87,138,16),optics(-17,98,144,0),
+      optics(19,98,141,0),optics(27,87,136,0)]);
+    // Transverse stations, from back to front, arch over the eye port.
+    const peak=(z,w,y,d)=>ring([[-w,y-d,z],[-w+3,y-d-6,z],[-w*.52,y-6,z],
+      [w*.52,y-6,z],[w-3,y-d-6,z],[w,y-d,z],[w*.52,y,z],[-w*.52,y,z]]);
+    loft((i,j)=>j<5?black:helmet,[peak(34,110,78,43),peak(102,112,83,24),
+      peak(164,103,88,16),peak(199,79,92,9)]);
+    // Two rails leave open space through the sides of the chin bar.
+    for(const s of [-1,1]){
+      const rail=(mat,rows)=>loft(mat,rows.map(([z,c,y,w,h])=>{
+        const a=c*s;
+        return ring([[a-w,y-h,z],[a+w,y-h,z],[a+w,y+h,z],[a-w,y+h,z]]);
+      }));
+      rail(helmet,[[-42,94,-42,10,25],[18,98,-65,10,32],[62,91,-87,10,22],
+        [115,73,-112,9,12],[165,39,-121,11,11],[181,17,-115,17,10]]);
+      rail(helmet,[[18,103,-49,9,16],[59,95,-60,9,9],[116,76,-79,8,7],
+        [156,51,-82,10,9],[180,28,-79,10,11]]);
+      rail(helmet,[[133,64,-101,8,12],[161,47,-101,11,21],[175,32,-97,8,23]]);
+      rail(black,[[12,103,47,9,10],[40,105,53,8,10],[95,97,68,6,6]]);
+      // Swept temple and rear exhaust slots.
+      rail(black,[[-86,93,48,3,3],[-53,108,59,4,8],[-10,105,78,3,2]]);
+      rail(black,[[-135,41,46,8,4],[-112,51,84,12,5],[-72,51,113,6,3]]);
+    }
+    const chin=(y,w,z)=>ring([[-w,y,z-14],[-w*.51,y,z-3],[0,y,z],
+      [w*.51,y,z-3],[w,y,z-14],[w-6,y,z-26],[0,y,z-19],[-w+6,y,z-26]]);
+    loft(black,[chin(-121,34,184),chin(-98,42,191),chin(-76,37,184)]);
+    loft(helmet,[chin(-83,43,189),chin(-71,37,185)]);
+    loft(helmet,[chin(-130,31,180),chin(-119,40,188)]);
+  }else{
+    // Continuous visor across the front three facets with a sloped chin guard.
+    const chin=section(hy-.121,hz,.099,.107,.127);
+    const jaw=section(hy-.053,hz,.124,.143,.170);
+    const brow=section(hy+.052,hz-.003,.129,.148,.151);
+    const crown=section(hy+.124,hz-.012,.094,.105,.098);
+    for(const j of [2,7]){
+      jaw[j][2]=hz+.009;brow[j][2]=hz-.015;
+      jaw[j][1]+=.02;
+      chin[j][2]=hz+.024;crown[j][2]=hz-.009;
+    }
+    loft((i,j)=>i===1&&(j===0||j===1||j===7)?visor:helmet,[chin,jaw,brow,crown].map(r=>bind(r,head)));
   }
-  loft((i,j)=>i===1&&(j===0||j===1||j===7)?visor:helmet,[chin,jaw,brow,crown].map(r=>bind(r,head)));
 
   finish();
   parent.add(group);
@@ -3232,11 +3307,11 @@ function buildDriver(parent,shape,spec,trim,cycle=null){
     batches.push({geo,p,local,owner});
   }
   let prevX=0,prevY=0;
-  function update(car){
+  function update(car,plant=0,groundY=0){
     const {x=0,y=0}=car.riderLean||{};
     if(!cycle&&x===prevX&&y===prevY)return;
     prevX=x;prevY=y;
-    pose(car);
+    pose(car,plant,groundY);
     for(const {corners,joint,edge,axis,turn} of sections){
       turn.setFromUnitVectors(axis,edge().normalize());
       for(const {corner,local} of corners)corner.copy(local).applyQuaternion(turn).add(joint);

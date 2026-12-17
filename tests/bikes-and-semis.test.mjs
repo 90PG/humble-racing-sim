@@ -224,24 +224,14 @@ test('hanging off stands the bike up, hanging out leans it further, cornering di
   assert.ok(Math.abs(Math.tan(-plain.roll)-plain.speed*plain.yawRate/9.81)<.12,'stock balance unchanged');
 });
 
-test('rider aid levels cap the target lean and compress it when the rear slides',()=>{
-  // 全部挂上满幅配重（leanX=1）：目标倾角=−期望值+riderLeanX·hang，量测里剥掉配重偏移
-  // （|targetRoll|+hang）即纯软上限/护栏口径，街机自动骑手不参与。
-  const mk=level=>({spec:{bike:{lean:55},wheelbase:1.4,maxSteer:.49,wdF:.53,cgHeight:.57,mass:276},
-    rb:{bank:0,w:[0,0,0],targetRoll:0},yawRate:0,steerAngle:0,leanAssist:level,riderLean:{x:1,y:0}});
-  const hang=.24*75/(276*.57),caps=[0,1,2,3].map(mk);
-  for(const car of caps)riderSteer(car,1,25,0,1.2,true,1/240);
-  const limits=caps.map(car=>Math.abs(car.rb.targetRoll)+hang);
-  assert.ok(Math.abs(limits[3]/limits[0]-.87)<.02,'arcade soft cap at 87%');
-  assert.ok(limits[2]<limits[0]&&limits[1]<limits[0],'standard/low stay under the real limit');
-  // 后轮侧偏 13°（speed 25 · lateral 6）：真实档不干预，标准档把目标倾角压向直立（滑移护栏）。
-  const clean=[0,1,2,3].map(mk),slid=[0,1,2,3].map(mk);
-  for(const car of clean)riderSteer(car,.9,25,0,1.2,true,1/240);
-  for(const car of slid)riderSteer(car,.9,25,6,1.2,true,1/240);
-  const base=clean.map(car=>Math.abs(car.rb.targetRoll)+hang),guard=slid.map(car=>Math.abs(car.rb.targetRoll)+hang);
-  assert.ok(Math.abs(guard[0]-base[0])<.01,'real level never intervenes');
-  assert.ok(guard[2]<base[2]*.9,'standard guard compresses the target lean');
-  assert.ok(guard[3]<guard[2],'arcade guard is stronger');
+test('legacy rider levels cannot reduce lean or move the rider during a slide',()=>{
+  for(const level of [undefined,0,1,2,3]){
+    const car={spec:{bike:{lean:55},wheelbase:1.4,maxSteer:.49,wdF:.53,cgHeight:.57,mass:276},
+      rb:{bank:0,w:[0,0,0]},yawRate:0,steerAngle:0,leanAssist:level};
+    riderSteer(car,1,25,6,1.2,true,1/240);
+    assert.equal(car.rb.riderLeanX,0);
+    assert.ok(Math.abs(car.rb.targetRoll+Math.atan(1.2*.97))<1e-8);
+  }
 });
 
 test('rider movement preserves the line, shifts axle load and clears when input stops',()=>{

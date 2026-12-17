@@ -273,7 +273,26 @@ function makeCar(initialType,lite=false){
 
       const model=this.models[this.type];
       model.cycle?.update(this);
-      if(model.driver?.group.visible)model.driver.update?.(this);
+      if(model.cycle){
+        // Keep the stopping animation local to this rider and out of physics.
+        const grounded=!this.rb||this.rb.travel.some(t=>t>0);
+        const speed=Math.abs(this.speed);
+        model.standing=grounded&&!this.hopTime&&speed<(model.standing?.48:.16);
+        const target=model.standing?1:0;
+        const rate=target?4:6;
+        const prev=model.support??target;
+        model.support=grounded&&!this.hopTime?prev+clamp(target-prev,-rate*dt,rate*dt):0;
+        if(model.driver?.group.visible){
+          const t=model.support,plant=t*t*(3-2*t);
+          let groundY=0;
+          if(plant){
+            const sole=new T.Vector3(.308,0,-.08).applyQuaternion(orientation).add(this.root.position);
+            const h=contactHeight(sole.x,sole.z,this.trackIndex,ref);
+            if(Number.isFinite(h))groundY=clamp((h-sole.y)/Math.max(.5,up.y),-.14,.14);
+          }
+          model.driver.update(this,plant,groundY);
+        }
+      }else if(model.driver?.group.visible)model.driver.update?.(this);
       const brakeGlow=lerp(typeof cityLight==='undefined'?1.35:.42+.93*cityLight.lamps,4.6,smooth((inputState.brake-.035)/.35));
       this.tail.emissiveIntensity=damp(this.tail.emissiveIntensity,brakeGlow,24,step);
       // FOV 只归玩家车管：对手车也调 updateVisual（行驶姿态/轮转/刹车灯），不能抢相机的动态视场

@@ -118,4 +118,3 @@ export class GameContext {
 }
 export {makaraTrails} from '../world/terrain/makara-trails.mjs';
 export {makaraTile} from '../presentation/three-renderer/makara-mesh.mjs';
-export {trailGuidance} from '../simulation/vehicle-dynamics/mountain-bike-motion.mjs';

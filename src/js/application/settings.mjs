@@ -5,7 +5,7 @@ import {t} from '../infrastructure/i18n/index.mjs';
 export const CAR_ORDER=['c6z06','f458italia','f458speciale','a3rally','e90','m3g80','x6mf96','taycan','broncoraptor','wrxsti','ek9','s2000','na8','gryaris','gr86','f45tourer','sedan05','pickup15','van20','hiace200','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor','sv650','gsxr750','vstrom650','mt03','monkey125','mc22','hybrid12','liftback10','city13','zc31s','utility16','gt93','tour01','sport95','saloon03',
   'e60535d','cl7','r53','e46330ci','e46330cd','e82135i','nb1','nb8','nc1','nc','nd','gti7',
   'prado14','dc5','eg6','evo3','e87120i','r1','cf450sr','zx820rr','gtir','fit01','fit08','fit14','fit20','mtb','e90323'];
-export const ASSIST_KEYS=['esc','tc','abs','rider'];
+export const ASSIST_KEYS=['esc','tc','abs'];
 export const CAR_COLOR_PARTS=['paint','roof','rim','helmet','suit'];
 export const CAR_COLOR_RE=/^#[0-9a-f]{6}$/i;
 export const CAR_RENAME={'gt':'c6z06','f458':'f458speciale','rally':'a3rally','i6':'e90','m3':'m3g80','ev':'taycan','offroad':'broncoraptor','sti':'wrxsti','compactTourer':'f45tourer'};
@@ -19,7 +19,7 @@ const choices = {
 function defaults(touch){
   return {
     quality:touch?'low':'high', lang:'auto', volume:.7, fov:68, muted:true, stage:0, car:CAR_ORDER[0],
-    drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, rider:2, wear:false,
+    drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, wear:false,
     autoGas:touch, autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, driverVisible:{}, upgrades:{},

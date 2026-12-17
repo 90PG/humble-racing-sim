@@ -116,6 +116,18 @@ test('Thirteen structures retain deck height independently of bare earth',()=>{
   assert.equal(park.nearest(low.x,low.z,1,bottom).id,'748.0');
 });
 
+test('Peak Flow outside line rises through the hairpin after the 700 m mark',()=>{
+  const t=park.trails.find(t=>t.id==='985.0');
+  const apex=t.metres.findIndex(m=>m>=706);
+  for(let i=apex-1;i<=apex+3;i++){
+    const k=i*12,p=t.sections;
+    // Heading west through this left turn, the north edge is outside.
+    assert.ok(p[k+2]<p[k+11]);
+    assert.ok(p[k+1]-p[k+10]>.3);
+    assert.ok(p[k+1]-p[k+4]>p[k+7]-p[k+10]);
+  }
+});
+
 test('Physics contact equals every rendered strip triangle, including camber',()=>{
   for(const s of park.segments){
     if(s.id%9)continue;
