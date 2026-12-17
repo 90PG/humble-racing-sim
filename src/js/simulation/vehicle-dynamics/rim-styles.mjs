@@ -71,6 +71,12 @@ const factory={
   broncoraptor:spoke(6,[[.32,0,.15],[.51,0,.099],[.72,0,.105],[.87,0,.164]],{hub:.39,lip:.18,bolts:24,step:.054,channel:true,lugs:6}),
   wrxsti:twins(5,[[.25,.054,.048],[.40,.080,.042],[.71,.143,.034],[.97,.254,.044]],{fork:.46,lip:.055,dish:.068}),
   ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
+  // 飞度原厂:GD3 1.5T 14×5.5J 六辐;GE8 RS 16×6J 十辐;GK5 RS 后期 16×6.5J 十辐;
+  // GR3 e:HEV HOME 15×5.5J 低风阻五辐带导风罩。按各代原厂轮面照片绘制。
+  fit01:spoke(6,[[.29,0,.145],[.51,.022,.09],[.78,.052,.088],[.95,.075,.14]],{hub:.37,lip:.11,lugs:4}),
+  fit08:blade(10,.096,.062,{hub:.325,lip:.075,lugs:5}),
+  fit14:blade(10,.10,.06,{hub:.33,lip:.07,lugs:5,step:.04}),
+  fit20:spoke(5,[[.34,0,.19],[.59,.03,.15],[.87,.11,.165],[.98,.16,.215]],{hub:.42,lip:.07,lugs:4,channel:true}),
   s2000:spoke(5,[[.265,0,.134],[.44,0,.081],[.78,0,.072],[.95,0,.102]],{lip:.086,dish:.057,ridge:.34}),
   na8:mesh(14,.33,{lip:.15,step:.073,cap:.24,lugs:4}),
   gryaris:twins(5,[[.25,.047,.043],[.47,.117,.043],[.73,.184,.037],[.96,.276,.057]],{lip:.062,dish:.095,channel:true}),
@@ -191,6 +197,30 @@ const factoryOptions={
     blade(5,.109,.085,{ridge:.46,hub:.349,lip:.129,color:white}),
     blade(8,.068,.059,{lip:.133,step:.045,color:silver}),
     blade(10,.058,.05,{sweep:.042,lip:.082,color:graphite})
+  ],
+  fit01:[
+    // GD 常见白色五辐、钢圈罩与密网风格;B/C/D 为同期市售意象。
+    blade(5,.128,.092,{lip:.125,color:white}),
+    vents(12,.5,.135),
+    mesh(9,.31,{lip:.128,step:.058,color:graphite})
+  ],
+  fit08:[
+    // GE8 RS 选装与运动风格:白色七辐、开槽十辐、宽双五辐。
+    blade(7,.105,.076,{hub:.33,lip:.09,color:white}),
+    blade(10,.06,.048,{dish:.1,color:graphite}),
+    pair(5,.2,.05,{lip:.068,dish:.08})
+  ],
+  fit14:[
+    // GK5 RS 语境:白色双五辐、深凹十辐与金色六辐。
+    pair(5,.19,.055,{hub:.33,lip:.075,color:white}),
+    blade(10,.055,.042,{dish:.108,color:graphite}),
+    blade(6,.115,.078,{lip:.1,color:gold})
+  ],
+  fit20:[
+    // GR 电动车语境:弯六辐、低风阻双五辐罩与细双十辐。
+    spoke(6,[[.36,0,.17],[.62,.03,.13],[.85,.1,.14],[.97,.15,.18]],{hub:.41,lip:.08,color:white}),
+    spoke(5,[[.34,0,.19],[.58,.02,.16],[.85,.1,.17],[.97,.15,.21]],{hub:.42,lip:.065,channel:true,color:graphite}),
+    blade(10,.052,.036,{lip:.06,dish:.09,color:silver})
   ],
   s2000:[
     pair(5,.136,.042,{hub:.327,lip:.089,dish:.077}),
