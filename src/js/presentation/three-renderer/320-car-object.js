@@ -88,6 +88,17 @@ function makeCar(initialType,lite=false){
     };
     if(!commercial&&!spec.bike)buildCarDetails(shell,type,shape,paint,trim,head,tail,roof);
     const wheels=cycle?.wheels??buildCarWheels(wheelsGroup,spec,tire,rim);
+    if(shape.spareDepth){
+      // 固定在尾门上的原厂后轮。共享几何，不增加悬挂、滚动或制动通道。
+      const stock=wheels.find(w=>!w.front).stock;
+      const rear=shape.body[0][0]-shape.spareDepth;
+      for(const [name,geometry,material] of [['Spare tyre',stock.tyre,tire],['Spare rim',stock.rim,rim]]){
+        const part=carMesh(shell,geometry,material);
+        part.name=name;
+        part.rotation.x=-Math.PI/2;
+        part.position.set(0,shape.spareY,rear+stock.width/2);
+      }
+    }
     if(spec.bike&&!cycle){
       motorcycleFork(wheels[0],spec,paint);
       motorcycleSwingarm(wheels[1],spec,trim);

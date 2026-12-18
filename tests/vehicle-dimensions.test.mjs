@@ -577,7 +577,10 @@ test('the design standard lists one matching reference and wheel package per veh
     shell.updateMatrixWorld(true);
     const bounds=node=>new T.Box3().setFromObject(node,true);
     const body=bounds(shell.children[0]);
-    if(shape.spareDepth)body.union(bounds(shell.children.find(node=>node.geometry?.type==='CylinderGeometry')));
+    if(shape.spareDepth){
+      // The bumper and the widest flares are black. Measure them and the spare, excluding mirrors.
+      body.union(bounds(shell.children[1])).union(bounds(shell.getObjectByName('Spare tyre')));
+    }
     const top=shell.children.find(node=>shape.cockpit?node.isGroup:node.material===roof);
     // Motorcycle dimensions exclude the rider. Wheels determine the front
     // extreme and the mirrors/handlebars determine the full width.
@@ -679,7 +682,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of [...fitModels,...golfModels,'prado14','dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','e82135i','e87120i','f45tourer',...f458s]){
+  for(const id of [...fitModels,...golfModels,'broncoraptor','prado14','dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','e82135i','e87120i','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -710,7 +713,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of [...fitModels,...golfModels,'prado14','dc5','ek9','eg6','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...fitModels,...golfModels,'broncoraptor','prado14','dc5','ek9','eg6','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -913,7 +916,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['prado14',...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti',...golfModels,...fitModels,...roadsters]){
+  for(const id of ['broncoraptor','prado14',...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti',...golfModels,...fitModels,...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){

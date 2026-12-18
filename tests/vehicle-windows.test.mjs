@@ -51,7 +51,7 @@ test('each closed cabin has a single glass panel covering each full side window'
         if(mesh.material!==glass&&mesh.material!==roof&&mesh.material!==paint)continue;
         // On imported shells the frame is painted separately. Off-centre
         // roof triangles can project across the side without being a pillar.
-        if(shape.mesh&&mesh.material===roof)continue;
+        if(shape.mesh&&mesh.material===roof&&mesh.name!=='Hardtop sides')continue;
         const p=mesh.geometry.attributes.position;
         const screen=(shape.glassCurve||shape.mesh)&&mesh.material===glass?windscreenVertices(p,mesh.geometry.attributes.normal):null;
         for(let i=0;i<p.count;i+=3){
@@ -82,7 +82,7 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
-for(const id of ['city13','zc31s','fit01','fit08','fit14','fit20','prado14','dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','gti7','golf7r','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['city13','zc31s','fit01','fit08','fit14','fit20','broncoraptor','prado14','dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','gti7','golf7r','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const screen=windscreenVertices(p,n);
   const normals=new Map();

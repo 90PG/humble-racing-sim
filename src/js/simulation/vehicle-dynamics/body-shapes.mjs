@@ -3,6 +3,7 @@ import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
+import {broncoMesh} from './bronco-mesh.mjs';
 import {e82Mesh,e82Roofline,e82SideGlass} from './e82-mesh.mjs';
 import {e87Mesh,e87Roofline,e87SideGlass} from './e87-mesh.mjs';
 import {gti7Mesh,gti7Roofline,gti7SideGlass,golf7rMesh,golf7rRoofline,golf7rSideGlass} from './golf7-mesh.mjs';
@@ -509,15 +510,20 @@ const CAR_SHAPES={
     roofline:[[.85,.842],[.11,1.366],[-.79,1.378],[-1.89,.83]],
     glassRoof:[0,2]
   },
-  // 原型参考：Ford Bronco
+  // 2022 美规 Bronco Raptor 四门硬顶。取点见 reference/blueprints/Ford-Bronco-Raptor。
+  // 后杠到备胎外缘另计 255.4 mm，轮眉外宽不含后视镜。车壳装配时抬升 75 mm。
   broncoraptor:{
-    rimColor:0x9a9b95,
-    sill:.37,spareDepth:.3374,archLiners:true,sideTaper:0,
-    body:[[-2.222,.95,1.12],[-2.065,1.10363,1.14],[2.065,1.10363,1.14],[2.292,.955,1.046]],
-    cabin:[[1.12,.833,-2.018,1.002,.855],[1.889,.788,-1.966,.509,.811,1.901]],
-    roofline:[[1.002,1.13],[.509,1.889],[-1.98,1.901],[-2.018,1.13]],
-    glassRoof:[0],
-    roofColor:0x2d3136
+    mesh:broncoMesh,rimColor:0x9a9b95,roofColor:0x2d3136,blackMirrors:true,
+    sill:.36,frontSill:.469,spareDepth:.2554,spareY:1.047,archLiners:true,
+    body:[[-2.304,.74,.737],[-1.47955,1.08839,1.141],[0,.881,1.191],
+      [1.47955,1.08839,1.075],[2.292,.56,1.103]],
+    cabin:[[1.255,.8,-2.14,.88,.7872,1.335],[1.901,.624,-1.95,.34,.624,1.901]],
+    windscreen:[1.31,.645,.933,1.901],
+    roofline:[[.88,1.255],[.451,1.821],[.37,1.867],[-1.95,1.867],[-2.055,1.821],
+      [-2.14,1.335],[-1.03,1.335],[-.943,1.300575]],
+    sideGlass:[[.698,1.283],[.393,1.714],[-1.905,1.735],[-1.96,1.385],[-1.023,1.377],[-.923,1.323]],
+    // 圆灯内侧横条及中央高位制动灯会偏移整组包围盒，光源和转向灯取主灯中心。
+    headCenter:[.686,1.028,2.18363],rearIndicator:[.742,1.14,-2.18262]
   },
   // 原型参考：Subaru WRX STI（VA）
   wrxsti:{
