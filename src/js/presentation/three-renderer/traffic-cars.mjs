@@ -1,10 +1,13 @@
 import {trackTrailer} from '../../simulation/vehicle-dynamics/articulation.mjs';
+import {nzBusLiveryAt} from './nz-bus-livery.mjs';
 
 // Bake local transforms once per model. Never copy player steering, upgrades to
 // paint or live material intensities into the civilian fleet.
 function bakeModel(T,model,shape){
   const parts=new Map(),white=new T.Color(0xffffff);
   const cargo=model.shell.livestock;
+  const busPaint=new Map(Object.entries(model.shell.busPaint??{}).map(([key,mat])=>[mat,key]));
+  const busMarks=new Map(Object.entries(model.shell.busMarks??{}).map(([key,mesh])=>[mesh,key]));
   let trailer=false;
   function collect(node,parent,geometry=node.geometry,batchKey){
     if(cargo&&cargo.loads[node.name]===node&&!batchKey)return;
@@ -19,12 +22,12 @@ function bakeModel(T,model,shape){
       const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         m.roughness<.25?'glass':'trim';
-      const name=batchKey??(trailer?'semi-'+key:key);
+      const name=batchKey??busMarks.get(node)??busPaint.get(m)??(trailer?'semi-'+key:key);
       // 保留原厂车漆和弧面玻璃的法线，避免车流模型反光沿三角面分裂。
       const keepNormals=key==='paint'||(key==='glass'&&(shape.glassCurve||shape.mesh));
       if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:keepNormals?[]:null});
       const part=parts.get(name),start=part.positions.length/3;
-      const color=m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
+      const color=busPaint.has(m)?white:m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
         m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
         new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
       const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
@@ -87,7 +90,7 @@ function bakeModel(T,model,shape){
   return result;
 }
 
-export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
+export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regions=[]}){
   const meshes=[],dummy=new T.Object3D(),paint=new T.Color();
   const colors=[0xdce0e0,0x53738c,0x8e3031,0x395349,0x727b82,0xe6dcc9,
     0x252c36,0x254477,0xb3884a,0xc5c7c9,0xe8e8e3,0x9bafbc];
@@ -109,12 +112,17 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     const group={};
     for(const [key,geo] of Object.entries(parts)){
       const count=key==='bogie'?model.trailer.axles.length:key==='rearWheels'&&model.wheels.length===6?2:1;
-      const m=group[key]=batch(type+' '+key,geo,materials[key.replace('semi-','')]??standard(.76,.12),capacity*count);
+      const material=model.shell.busPaint?.[key]||model.shell.busMarks?.[key]?materials.paint:materials[key.replace('semi-','')];
+      const m=group[key]=batch(type+' '+key,geo,material??standard(.76,.12),capacity*count);
       m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
     }
     // Open tractors have no glass batch.
     group.fixed=[group.paint,group.trim,group.head,group.tail];
     if(group.glass)group.fixed.push(group.glass);
+    if(type==='bus'){
+      group.busPaint=Object.keys(model.shell.busPaint);
+      for(const key of group.busPaint)group.fixed.push(group[key]);
+    }
     group.pickLoad=model.shell.livestock?.pick;
     group.front=model.shell.userData.headlamps.center;
     parts.tail.computeBoundingBox();
@@ -227,7 +235,16 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
       const group=fleet.get(c.type)??build(c.type);
       const {paint:body,head,tail,front,rear}=group;
       pose(c,player,group);
-      body.setColorAt(body.count,paint.set(colors[c.style]));
+      const livery=group.busPaint?nzBusLiveryAt(c.x,c.z,regions,c.busLine):null;
+      body.setColorAt(body.count,paint.set(livery?.body??colors[c.style]));
+      if(livery)for(const key of group.busPaint){
+        const panel=group[key];
+        panel.setColorAt(panel.count,paint.set(livery[key]));
+      }
+      if(livery?.mark){
+        const mark=group[livery.mark];
+        mark.setMatrixAt(mark.count++,dummy.matrix);
+      }
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
       tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
       for(const mesh of group.fixed)mesh.setMatrixAt(mesh.count++,dummy.matrix);

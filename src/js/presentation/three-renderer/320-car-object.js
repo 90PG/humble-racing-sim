@@ -130,6 +130,21 @@ function makeCar(initialType,lite=false){
         m.driver.suit.color.set(rp?.paint||carColorOf(id,'suit'));
         m.driver.group.visible=!hoodView&&(!!rp||settings.driverVisible?.[id]!==false);
       }
+      if(id==='bus')this.applyBusLivery(true);
+    },
+    applyBusLivery(force=false){
+      const model=models.bus;
+      const palette=game.track?.nation==='nz'&&typeof RallyRuntime!=='undefined'?
+        RallyRuntime.nzBusLiveryAt(this.position.x,this.position.z,typeof NZ_INDEX!=='undefined'?NZ_INDEX:[]):null;
+      if(!force&&model.livery===palette)return;
+      model.livery=palette;
+      for(const [id,mark] of Object.entries(model.shell.busMarks))mark.visible=palette?.mark===id;
+      const base=palette?.body??this.rivalPaint?.paint??carColorOf('bus','paint');
+      model.paint.color.set(base);
+      for(const [key,material] of Object.entries(model.shell.busPaint)){
+        const fallback=key==='roof'?(this.rivalPaint?.roof??carColorOf('bus','roof')):base;
+        material.color.set(palette?.[key]??fallback);
+      }
     },
     syncWheels(type){
       const model=models[type];
@@ -211,6 +226,7 @@ function makeCar(initialType,lite=false){
     },
     updateVisual(dt,inputState){
       const step=Math.min(dt,.04),spd=Math.abs(this.speed),sp=this.spec,fp=cameraMode===1&&this===game.car;
+      if(this.type==='bus')this.applyBusLivery();
       if(hoodView!==fp){
         hoodView=fp;
         for(const mesh of exteriorMeshes)mesh.visible=!fp;

@@ -64,11 +64,11 @@ const fitments={
   tour01:      [6.5,7.5,'215/45R17 235/40R17','225/45R17 245/40R17','215/40R18 245/35R18','225/40R18 255/35R18'],
   sport95:     [9,9,'235/45R17','255/45R17','245/40R18','255/40R18','245/35R19'],
   saloon03:    [8,9,'235/40R18 255/35R18','245/35R19 265/30R19'],
-  campervan:   [6,6],
-  bus:         [5.5,5.5],
-  logtruck:    [7,7],
-  stocktruck:  [7,7],
-  milktruck:   [7,7],
+  campervan:   [6.5,6.5],
+  bus:         [7.5,7.5],
+  logtruck:    [8.25,8.25],
+  stocktruck:  [8.25,8.25],
+  milktruck:   [8.25,8.25],
   containertruck:[5.5,5.5],
   tractor:     [7,12],
 };
@@ -88,12 +88,12 @@ const brakeDiameters={
   sedan05:[255,228],pickup15:[319,295],hiace200:[285,254],van20:[321,295],hybrid12:[255,200],
   liftback10:[255,259],city13:[258,200],zc31s:[276,278],utility16:[296,281],gt93:[296,307],
   tour01:[296,291],sport95:[324,300],saloon03:[360,330],
-  campervan:[312,300],bus:[320,300],
+  campervan:[300,298],bus:[350,350],
   fv2653:[440,440],fp1640:[440,440],
   mtb:[200,180],
   mt03:[298,220],monkey125:[220,190],mc22:[275,220],
   sv650:[290,240],gsxr750:[310,220],vstrom650:[310,260],
-  logtruck:[410,400],stocktruck:[410,400],milktruck:[410,400],containertruck:[310,300],
+  logtruck:[410,410],stocktruck:[410,410],milktruck:[410,410],containertruck:[310,300],
   tractor:[210,280]
 };
 const barrel=.010,caliper=.023,clearance=.003;

@@ -14,7 +14,7 @@ test('stock trucks keep a single NZ livestock load across frames and re-entry',(
     assert.ok(Math.abs(counts[kind]-80000*head/33342600)<1,kind);
     const b=new T.Box3().setFromObject(loads[kind],true);
     const {deck,loadFront,loadRear}=CAR_SHAPES.stocktruck.commercial;
-    assert.ok(b.min.y>=deck-1e-6&&b.max.y<3.8&&b.min.z>=loadRear+.08-1e-6&&b.max.z<=loadFront-.08+1e-6,kind);
+    assert.ok(b.min.y>=deck-1e-6&&b.max.y<CAR_SPECS.stocktruck.dimensions.height/1000&&b.min.z>=loadRear+.08-1e-6&&b.max.z<=loadFront-.08+1e-6,kind);
     assert.ok(Math.max(b.max.x,-b.min.x)<=1.17+1e-6,kind);
   }
   const fleet=trafficMeshes({T,scene:new T.Scene(),models,shapes:CAR_SHAPES,capacity:5,shadow:new T.Texture(),ground:()=>0});
@@ -313,11 +313,11 @@ test('tyres, single-track wheels and tandem axles match the contact model',()=>{
 
 test('commercial bumpers, roof and gross dimensions agree with the selected complete vehicles',()=>{
   const configs=[
-    ['campervan',933,3750,1097,2000,2800,1740,1704,'215/75R16LT'],
-    ['bus',940,4550,2240,2070,2640,1665,1505,'205/85R16'],
-    ['logtruck',1330,5050,2620,2500,2700,1800,1800,'9.00R20'],
-    ['stocktruck',1290,5300,2405,2500,3800,1830,1800,'9.00R20'],
-    ['milktruck',1365,4700,2365,2480,3100,1883,1847,'9.00R20'],
+    ['campervan',1021,4325,1615,1993,2815,1710,1716,'235/65R16'],
+    ['bus',2500,6500,2500,2470,2860,2090,1800,'245/70R19.5'],
+    ['logtruck',1370,6380,3570,2490,3200,2075,1865,'275/70R22.5'],
+    ['stocktruck',1370,6380,3570,2490,3900,2075,1865,'275/70R22.5'],
+    ['milktruck',1370,6380,3570,2490,3650,2075,1865,'275/70R22.5'],
     ['containertruck',1110,3395,1670,2215,2970,1680,1485,'195/85R16'],
     ['tractor',575,1542,743,1510,2530,910,1090,'23×8.50-12','33×15.5-16.5']
   ];
@@ -326,15 +326,16 @@ test('commercial bumpers, roof and gross dimensions agree with the selected comp
     shell.updateMatrixWorld(true);
     const bounds=new T.Box3().setFromObject(shell.children[0],true);
     mm(bounds.max.z-wheels[0].z,front,id+' front bumper');
-    mm(wheels[0].z-wheels[2].z,base,id+' axle separation');
-    mm(wheels[2].z-bounds.min.z,rear,id+' rear bumper');
+    const rearAxle=wheels[2].z-(sp.dimensions.tandem??0)/2000;
+    mm(wheels[0].z-rearAxle,base,id+' axle separation');
+    mm(rearAxle-bounds.min.z,rear,id+' rear bumper');
     mm(bounds.max.x-bounds.min.x,width,id+' full width');
     mm(new T.Box3().setFromObject(shell,true).max.y,height,id+' roof');
     for(const [i,track] of [fTrack,rTrack].entries()){
       mm(sp.axleTracks[i],track,id+' track');
       assert.equal(factoryWheel(sp,i).size,i?rearTyre:tyre);
     }
-    assert.equal(wheels.filter(w=>w.innerTyre).length,id==='campervan'||id==='tractor'?0:2);
+    assert.equal(wheels.filter(w=>w.innerTyre).length,id==='campervan'||id==='tractor'?0:sp.dimensions.tandem?4:2);
     const glass=shell.children.filter(m=>m.material.roughness===.19);
     assert.equal(glass.length,id==='tractor'?0:1,id+' glass batches');
     if(glass.length){
@@ -342,7 +343,12 @@ test('commercial bumpers, roof and gross dimensions agree with the selected comp
       for(const side of [-1,1]){
         let triangles=0;
         for(let i=0;i<p.count;i+=3)if([0,1,2].every(k=>p.getX(i+k)*side>0))triangles++;
-        assert.equal(triangles,2,id+' continuous side window');
+        if(id==='bus'||id==='campervan'){
+          assert.ok(triangles>2&&triangles%2===0,id+' separated side panes');
+          const coverage=new T.Box3();
+          for(let j=0;j<p.count;j++)if(p.getX(j)*side>.7)coverage.expandByPoint(new T.Vector3().fromBufferAttribute(p,j));
+          assert.ok(coverage.max.z-coverage.min.z>sp.bodyLength*.65,id+' cabin and saloon glazing coverage');
+        }else assert.equal(triangles,2,id+' continuous side window');
       }
     }
   }
@@ -358,7 +364,7 @@ test('the box, insulated tank, stock crate and underrun guards occupy their docu
   mm(axle.max.x-axle.min.x,1915,'NNR outside dual width');
   const box=van.shell.children.find(m=>m.material===van.roof);
   const crate=models.stocktruck.shell.children.find(m=>m.material===models.stocktruck.roof);
-  for(const [mesh,length,height,floor,width] of [[box,4300,2100,870,2215],[crate,6750,2500,1300,2500]]){
+  for(const [mesh,length,height,floor,width] of [[box,4300,2100,870,2215],[crate,8400,2700,1200,2490]]){
     const p=mesh.geometry.attributes.position,load=new T.Box3(),front=bounds(mesh).min.z+length/1000;
     for(let i=0;i<p.count;i++){
       const point=new T.Vector3().fromBufferAttribute(p,i);
@@ -371,10 +377,10 @@ test('the box, insulated tank, stock crate and underrun guards occupy their docu
   }
   const tank=models.milktruck.shell.children.find(m=>m.material.color.getHex()===0xc1c8cc);
   const tankSize=size(tank);
-  mm(tankSize.z,5700,'tank length');
-  mm(tankSize.x,2000,'tank width');
-  mm(tankSize.y,1400,'tank height');
-  for(const [id,clearance,section,depth] of [['stocktruck',490,140,45],['milktruck',540,115,50],['logtruck',530,120,50]]){
+  mm(tankSize.z,8250,'tank length');
+  mm(tankSize.x,2320,'tank width');
+  mm(tankSize.y,2180,'tank height');
+  for(const [id,clearance,section,depth] of [['stocktruck',490,140,80],['milktruck',540,115,80],['logtruck',530,120,80]]){
     const body=models[id].shell.children[0],p=body.geometry.attributes.position;
     const rear=bounds(body).min.z,bar=new T.Box3();
     for(let i=0;i<p.count;i++){
@@ -521,7 +527,7 @@ test('the design standard lists one matching reference and wheel package per veh
   assert.match(doc,/独立的 Blender 场景/);
   assert.match(doc,/无需先将模型放进游戏道路世界或地图/);
   assert.match(doc,/接入游戏后/);
-  const rows=doc.split('\n').filter(line=>line.startsWith('| `')).map(row=>row.split('|').slice(1,-1).map(v=>v.trim()));
+  const rows=doc.split('\n').filter(line=>line.startsWith('| `')).map(row=>row.split('|').slice(1,-1).map(v=>v.trim().replace(/（估计）/g,'')));
   const mm=m=>+(m*1000).toFixed(2);
   assert.deepEqual(rows.map(r=>r[0].slice(1,-1)),CAR_ORDER);
   for(const [i,id] of CAR_ORDER.entries()){
@@ -542,10 +548,10 @@ test('the design standard lists one matching reference and wheel package per veh
     const length=sp.bicycle?models[id].wheels.reduce((n,w)=>n+Math.abs(w.z)+w.radius,0)
       :sp.bike?models[id].wheels[0].z+factoryWheel(sp,0).radius-full.min.z:body.max.z-body.min.z;
     const width=sp.bike?full.max.x-full.min.x:body.max.x-body.min.x;
-    const height=sp.bike?sp.bike.height:bounds(top).max.y;
+    const height=sp.bike?sp.bike.height:shape.commercial?full.max.y:bounds(top).max.y;
     assert.equal(mm(length),mm(sp.bodyLength),id+' rendered length');
     assert.equal(mm(width),mm(2*Math.max(...shape.body.map(a=>a[1]))),id+' rendered width');
-    const profile=shape.windscreen?.[3]??Math.max(shape.commercial?.loadHeight??0,...shape.roofline.map(p=>p[1]));
+    const profile=shape.commercial?sp.dimensions.height/1000:shape.windscreen?.[3]??Math.max(...shape.roofline.map(p=>p[1]));
     assert.equal(mm(height),mm(profile+(sp.rideLift||0)),id+' rendered height');
     const wheels=[factoryWheel(sp,0),factoryWheel(sp,1)];
     assert.match(source,/\]\(https:\/\//,id);

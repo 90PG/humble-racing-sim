@@ -3,6 +3,9 @@ import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
+import {enviro200Mesh} from './enviro200-mesh.mjs';
+import {w906Mesh} from './w906-mesh.mjs';
+import {shogunCab} from './shogun-cab.mjs';
 import {e82Mesh,e82Roofline,e82SideGlass} from './e82-mesh.mjs';
 import {e87Mesh,e87Roofline,e87SideGlass} from './e87-mesh.mjs';
 import {fit01Shape,fit08Shape,fit14Shape,fit20Shape} from './fit-mesh.mjs';
@@ -157,7 +160,8 @@ function commercialShape(id,{belt,screen,roofFront,roofEnd,cab,glassTop,deck,cab
     [rear,w,deck],[back-.08,w,deck],...cabBody
   ]:[
     [rear,w-.055,belt],[back,w,belt],[wind,w,belt],
-    ...(id==='bus'?[]:[[front-.19,w,1.09]]),[front,w-.09,id==='bus'?belt-.08:.96]
+    ...(id==='bus'?[]:[[front-.19,w,id==='campervan'?1.19:1.09]]),
+    [front,w-.09,id==='bus'?belt-.08:id==='campervan'?1.12:.96]
   ];
   const loadRear=rear+loadEnd/1000,loadFront=load?loadRear+load.length/1000:null;
   const cabin=[
@@ -167,6 +171,34 @@ function commercialShape(id,{belt,screen,roofFront,roofEnd,cab,glassTop,deck,cab
   const roofline=[[wind,belt],[top,cabHeight],[end,cabHeight],[back,belt]];
   return {rimColor:rim,sill,sideTaper:0,roundedArches:true,archLiners:true,
     body,cabin,roofline,glassRoof:[0],commercial:{deck,cabBody,cabHeight,glassTop,loadRear,loadFront,loadHeight:load?h:0}};
+}
+
+// W906 NCV3 camper body. The short bonnet drops toward the nose, while the
+// high-roof windscreen and roof edge use the Mercedes 170 WB high-roof drawing.
+function sprinterShape(){
+  const shape=commercialShape('campervan',{belt:1.36,screen:835,roofFront:1985,roofEnd:6720,cab:6870,
+    glassTop:2.21,sill:.29,rim:0xc5cacc});
+  const d=commercialDimensions.campervan,z=s=>(d.front+d.base/2-s)/1000;
+  const half=d.width/2000,back=z(6870),nose=z(0);
+  shape.w906Mesh=w906Mesh;
+  shape.body=[
+    [z(d.length),half-.055,1.36],[back,half,1.36],[z(835),half,1.36],
+    [z(500),half-.012,1.33],[z(180),half-.055,1.29],[nose,half-.105,1.25]
+  ];
+  shape.cabin=[[1.36,half,back,z(835),half,1.36],
+    [d.height/1000,half-.065,z(6720),z(1985),half-.065,d.height/1000]];
+  shape.roofline=[[z(835),1.36],[z(1985),d.height/1000],
+    [z(6720),d.height/1000],[back,1.36]];
+  return shape;
+}
+
+// FV84HT2FBA drawings and the two tractor roof profiles use one front axle datum.
+function shogunShape(id,deck,rim=0xbac4cb){
+  const d=commercialDimensions[id];
+  const shape=commercialShape(id,{belt:1.93,screen:72,roofFront:405,roofEnd:1830,cab:2133,
+    glassTop:2.81,cabTop:(d.cabHeight??d.height)/1000,deck,sill:.38,rim});
+  shape.commercial.cabMesh=shogunCab;
+  return shape;
 }
 
 // NNR D34, Isuzu Australia drawing p.5. Anchor the two ends of the 4300 mm
@@ -783,21 +815,15 @@ const CAR_SHAPES={
   sv650:motorcycleShape('sv650'),
   gsxr750:motorcycleShape('gsxr750'),
   vstrom650:motorcycleShape('vstrom650'),
-  fv2653:commercialShape('fv2653',{belt:1.98,screen:105,roofFront:420,roofEnd:2040,cab:2160,
-    glassTop:2.91,deck:1.19,sill:.38,rim:0xb9c1c7}),
-  fp1640:commercialShape('fp1640',{belt:1.9,screen:105,roofFront:405,roofEnd:2040,cab:2160,
-    glassTop:2.83,deck:1.16,sill:.38,rim:0xbac4cb}),
-  campervan:commercialShape('campervan',{belt:1.31,screen:610,roofFront:1350,roofEnd:5520,cab:5690,
-    glassTop:2.08,sill:.29,rim:0xc5cacc}),
-  // MY25 Rosa p.4 upper elevation. The roof sweeps back past the screen.
-  bus:commercialShape('bus',{belt:1.42,screen:90,roofFront:480,roofEnd:7550,cab:7700,
-    glassTop:2.27,sill:.36,rim:0xb7bdc2}),
-  logtruck:commercialShape('logtruck',{belt:1.59,screen:115,roofFront:320,roofEnd:1940,cab:2070,
-    glassTop:2.48,half:1.09,deck:1.1,sill:.46,rim:0x949a9d}),
-  stocktruck:commercialShape('stocktruck',{belt:1.69,screen:95,roofFront:360,roofEnd:1910,cab:2040,
-    glassTop:2.56,cabTop:2.8,half:1.09,sill:.47,rim:0xaab0b2}),
-  milktruck:commercialShape('milktruck',{belt:1.82,screen:125,roofFront:370,roofEnd:2090,cab:2210,
-    glassTop:2.83,half:1.15,deck:1.3,sill:.48,rim:0xa0a8ad}),
+  fv2653:shogunShape('fv2653',1.19,0xb9c1c7),
+  fp1640:shogunShape('fp1640',1.16),
+  campervan:sprinterShape(),
+  // Enviro200 nominal 11.5 m envelope, with NZ left-side boarding layout.
+  bus:{enviro200Mesh,...commercialShape('bus',{belt:1.05,screen:184,roofFront:300,roofEnd:11350,cab:11397,
+    glassTop:2.32,sill:.245,rim:0xb7bdc2})},
+  logtruck:shogunShape('logtruck',1.2),
+  stocktruck:shogunShape('stocktruck'),
+  milktruck:shogunShape('milktruck',1.4),
   containertruck:commercialShape('containertruck',{belt:nnrY(375),screen:nnrX(118),
     roofFront:nnrX(176),roofEnd:nnrX(383),cab:nnrX(403),glassTop:nnrY(239),
     cabTop:nnrY(212),sill:nnrY(545),loadEnd:nnrTail,rim:0xa4aaa9}),
