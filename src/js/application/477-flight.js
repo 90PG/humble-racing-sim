@@ -67,8 +67,8 @@ function planeToggle(){
     cameraSnap=true;
   }
   game.race?.message(flying?
-    (getLang()==='zh'?'飞行模式 · Shift/Ctrl 油门 · S/W 俯仰 · A/D 横滚 · Q/E 方向舵 · C 襟翼 · J 返回汽车':
-     'Flight mode · Shift/Ctrl throttle · S/W pitch · A/D roll · Q/E rudder · C flaps · J back to car'):('Drive mode'),3);
+    (getLang()==='zh'?'飞行模式 · J 返回汽车 · Shift/Ctrl 油门 · S/W 俯仰 · A/D 横滚 · Q/E 方向舵 · C 襟翼':
+     'Flight mode · J back to car · Shift/Ctrl throttle · S/W pitch · A/D roll · Q/E rudder · C flaps'):('Drive mode'),3);
 }
 // env：物理层的空气与地面查询（weather.atmosphere.mjs 的 airAt + contactHeight 多层接地）
 function planeEnv(){

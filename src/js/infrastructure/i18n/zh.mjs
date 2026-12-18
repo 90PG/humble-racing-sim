@@ -270,6 +270,7 @@ export default {
   'home.sites.aria':'姊妹站点',
   'photo.title':'摄影模式',
   'photo.short':'摄影',
+  'photo.plane':'环绕飞机',
   'photo.car':'环绕车辆',
   'photo.free':'自由镜头',
   'photo.site':'附近地标',
