@@ -635,7 +635,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['dc5','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','f45tourer',...f458s]){
+  for(const id of ['dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -666,7 +666,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['dc5','eg6','e90','e90323','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['dc5','ek9','eg6','e90','e90323','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -861,7 +861,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of [...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
+  for(const id of [...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -915,7 +915,7 @@ test('coupe and Accord shoulders continue over the lamps without a hollow at the
   }
 });
 
-const planCars=['dc5','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','cl7','r53','city13','zc31s'];
+const planCars=['dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','cl7','r53','city13','zc31s'];
 
 // Intersect the painted triangles with a transverse plane. The widest point
 // on each side also locates the E90's sharp crease above the wheel arch.
@@ -976,6 +976,8 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
       [685,858,900,918,951,960,961,961]],
     e90,e90323:e90,
     // Honda Civic Fact Book p. 32, 031-011. Average the two outline strokes, excluding mirrors.
+    ek9:[[395,550,631,700,745,772,791,810,832,834],[835,840,845,847,846],
+      [718,791,814,821,842,844,843,847]],
     eg6:[[443,575,667,717,736,758,787,828,842,846],[845,847,847,844,847],
       [719,785,804,804,829,845,849,852]],
     f45tourer:[[362,546,655,737,792,828,865,881,889,893],[894,894,890,887,880],
@@ -1060,6 +1062,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     f458italia:[[1395,1295],[460,400],[-560,-550],[-1630,-1530]],
     f458speciale:[[1400,1295],[460,400],[-560,-550],[-1630,-1530]],
     e90,e90323:e90,
+    ek9:[[1040,990],[245,190],[-1475,-1460],[-1870,-1825]],
     eg6:[[1000,960],[180,145],[-1625,-1600],[-1865,-1840]],
     f45tourer:[[1285,1244],[378,341],[-1832,-1785],[-2043,-1995]],
     m3g80:[[930,885],[220,165],[-1310,-1260],[-1950,-1880]],
@@ -1081,7 +1084,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     const glass=visible(0,650);
     assert.ok(glass&&glass!==paint&&glass!==roof,id+' missing windscreen');
     for(const [i,[center,outer]] of stations[id].entries()){
-      const trim=i===0||i===3?paint:roof;
+      const trim=i===0||i===3||(id==='ek9'&&i===2)?paint:roof;
       const margin=i%2?25:-25;
       for(const x of [-400,0,400]){
         const z=x===0?center:outer;
@@ -1150,6 +1153,8 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     f458speciale:[f458Head,[[780,716,844,1885,1945],[830,696,863,1875,1951],[890,726,835,1884,1936]]],
     e90,e90323:e90.map(rows=>rows.map(([h,...bounds])=>[h-11,...bounds])),
     // SiR outer lens incl. the adjoining corner indicator, measured at three heights per end.
+    ek9:[[[542,400,775,1695,2050],[593,415,765,1685,2010],[652,505,720,1730,1930]],
+         [[655,565,785,1715,1900],[795,580,775,1710,1885],[918,595,700,1800,1875]]],
     eg6:[[[570,340,780,1680,1980],[600,350,785,1665,1950],[640,415,760,1690,1900]],
          [[710,370,790,1635,1885],[745,365,780,1640,1885],[795,380,760,1670,1885]]],
     f45tourer:[[[660,438,812,1846,2090],[720,458,843,1718,2077],[760,507,837,1677,2016]],
@@ -1397,7 +1402,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of ['dc5','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','cl7','r53']){
+  for(const id of ['dc5','ek9','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
@@ -1710,4 +1715,49 @@ test('one driver rig serves the bicycle, motorcycle and roadster and tracks movi
   }
   const after=snapshot();
   assert.ok(after.every((row,i)=>row.every((x,j)=>Math.abs(x-start[i][j])<1e-6)));
+});
+
+test('1997 EK9 has a slim upper grille, a full lower opening and an elevated hatch wing',()=>{
+  const {shell,paint,roof}=models.ek9;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const see=(x,y,sign)=>{
+    ray.set(new T.Vector3(x,y,sign*3),new T.Vector3(0,0,-sign));
+    return ray.intersectObjects(shell.children)[0];
+  };
+  const inlet=see(.13,.31,1).object.material;
+  assert.equal(inlet.color.getHex(),0x0b1016);
+  for(const side of [-1,1]){
+    for(const [x,y,material] of [[.22,.56,inlet],[.31,.56,paint],[.22,.61,paint],
+      [.44,.315,inlet],[.52,.315,paint],[.15,.43,paint]]){
+      assert.equal(see(side*x,y,1).object.material,material,'EK9 grille '+[side,x,y]);
+    }
+    // The indicators and headlight origins are on the outside of their lenses.
+    const {center,head}=shell.userData.headlamps;
+    for(const [origin,sign,mat] of [[center,1,head],
+      [new T.Vector3(...CAR_SHAPES.ek9.rearIndicator),-1,player.tail]]){
+      const hit=see(side*origin.x,origin.y,sign);
+      assert.equal(hit.object.material,mat);
+      const offset=(origin.z-hit.point.z)*sign;
+      assert.ok(offset>=0&&offset<.005,'EK9 lamp offset '+offset);
+    }
+    // The blade bridges the rear glass. Downward rays see the top and
+    // the glass only between the two feet. Look up to hit the underside.
+    for(const [x,count] of [[.25,2],[.54,1]]){
+      ray.set(new T.Vector3(side*x,1.6,-1.24),new T.Vector3(0,-1,0));
+      const hits=ray.intersectObjects(shell.children).filter(h=>h.point.y>1);
+      assert.equal(hits.length,count,'EK9 wing at '+side*x);
+      assert.equal(hits[0].object.material,paint);
+      if(count===2){
+        assert.equal(hits[1].object.material.roughness,.19);
+        ray.set(hits[1].point.clone(),new T.Vector3(0,1,0));
+        const [underside]=ray.intersectObject(shell.children[0]);
+        assert.ok(underside.distance>.02&&underside.point.y<hits[0].point.y-.02);
+      }
+    }
+  }
+  assert.equal(see(.1,.75,-1).object.material,shell.children[1].material);
+  assert.equal(see(.1,.48,-1).object.material,paint);
+  ray.set(new T.Vector3(0,2,-1.135),new T.Vector3(0,-1,0));
+  assert.equal(ray.intersectObjects(shell.children)[0].object.material,roof);
 });

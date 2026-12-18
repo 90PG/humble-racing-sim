@@ -2129,6 +2129,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.602,.750,.287,.080,false);
       break;
     case 'eg6':
+    case 'ek9':
     case 'dc5':
     case 'e90':
     case 'e90323':
@@ -2259,27 +2260,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         carBox(parent,trim,.167,.017,.324,side*.484,.817,1.376).rotation.x=.052;
         carBox(spoiler,paint,.103,.157,.23,side*.622,1.314,-1.549).rotation.x=-.35;
         carBox(parent,paint,.056,.092,1.63,side*.824,.191,0);
-      }
-      break;
-    }
-    case 'ek9': {
-      // EK9 前期灯罩贴着保险杠水平延伸，最高点在外半部，外缘绕过翼子板。
-      bumperStrip(headlights,[[.354,.474,.504],[.425,.47,.585],[.552,.47,.632],
-        [.665,.47,.65],[.727,.47,.643],[.793,.477,.599],[.819,.484,.533]]);
-      bumperStrip(grille,[[0,.511,.58],[.252,.511,.58],[.305,.567,.58]]);
-      bumperStrip(grille,[[0,.228,.364],[.305,.228,.364],[.514,.228,.364],[.552,.248,.335]]);
-      // 竖灯下沿贴齐尾门折线，圆肩沿后翼子板收窄。
-      bumperStrip(taillights,[[.572,.601,.736],[.586,.592,.825],[.625,.592,.881],
-        [.677,.592,.903],[.723,.592,.899],[.766,.596,.856],[.791,.61,.775]],false,.007);
-      bumperStrip(grille,[[0,.654,.786],[.188,.654,.786],[.207,.751,.786]],false);
-      mirrors(.855,.886,.597);
-      const spoiler=new T.Group();
-      parent.add(spoiler);
-      spoiler.userData.hideInHoodView=true;
-      carBox(spoiler,paint,1.253,.045,.287,0,1.311,-1.365).rotation.x=-.046;
-      for(const side of [-1,1]){
-        carBox(spoiler,paint,.084,.084,.202,side*.575,1.266,-1.339).rotation.x=-.221;
-        carBox(parent,paint,.05,.062,1.834,side*.807,.181,0);
       }
       break;
     }
@@ -2577,6 +2557,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   }
   const center=bounds.getCenter(new T.Vector3());
   center.y+=parent.position.y;
+  if(shape.headCenter)center.fromArray(shape.headCenter);
   parent.userData.headlamps={center,head,day:head.emissiveIntensity};
   shapeCarFlanks(taillights,shape);
   carFacets(parent,taillights,tail).castShadow=false;
