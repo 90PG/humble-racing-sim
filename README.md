@@ -12,6 +12,8 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 打开[全国地图](http://127.0.0.1:8147/)，也可直接试驾 [Hutt Road 分合流](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 或 [Upper Hutt 的 SH2 山路](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.107950,175.211113)。`at` 按纬度、经度指定区域内的起点，会吸附到附近的道路。影像需要联网，`imagery=0` 可单独检查几何。
 
+在新西兰地图的惠灵顿大区搜索 `NZPP` 或 `赛斯纳`，也可[从 Kāpiti Coast Airport 西停机坪出发](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-40.9014322,174.9852425&light=day&weather=dry)。车辆面向停放的 Cessna 172。在该停机位附近按 J 切换到这架飞机，C 切换襟翼，再按 J 回到汽车。[查看桨叶旋向与机身叠图](reference/blueprints/Cessna-172S/checks/model-views.html)。机场按本地 OpenStreetMap 数据和 [NZPP 地面活动图](https://www.aip.net.nz/assets/AIP/Aerodrome-Charts/Paraparaumu-NZPP/NZPP_53.1.pdf) 简化，标线和高度仅供游戏。模型采用 [Skyhawk 外形尺寸](https://cessna.txtav.com/en/piston/cessna-skyhawk)。[机模代码](src/js/presentation/three-renderer/322-cessna.js) 中的 `nzCessna172(add,prop)` 可分别输出机身与螺旋桨，局部 +Z 朝机头，Y=0 为轮胎接地面。运行 `node --test tests/nzpp.test.mjs` 检查尺寸与地面接触。
+
 可直接试驾 [Johnsonville Road 下穿](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.227349,174.807841)、[Karori 低净空隧道](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.287542,174.756223) 和 [Helston 环岛](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.220665,174.807793)。[道路生成与数据范围](tools/nz-map.md#道路生成)说明了洞口、建筑避让、环岛、河道和乡道测宽的处理方式。
 
 **200 MB 上限只适用于 ZCode 部署包。** 两种版本都从本机已生成的 `maps/` 读取地图。
