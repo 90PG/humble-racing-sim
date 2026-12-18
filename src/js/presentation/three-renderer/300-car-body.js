@@ -1976,21 +1976,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.422,.448,.116),false);
       mirrors(.921,.961,.79);
       break;
-    case 'prado14':
-      for(let i=-2;i<=2;i++)endPanel(grille,[[i*.165-.058,.612],[i*.165+.058,.612],
-        [i*.165+.068,.948],[i*.165-.068,.948]],true);
-      lightPair([[.438,.723],[.729,.703],[.828,.946],[.464,.919]],true);
-      lightPair([[.641,.554],[.699,.545],[.726,.728],[.622,.744]],true);
-      endPanel(grille,rect(0,.453,1.057,.126),true);
-      darkPair(rect(.682,.416,.179,.144));
-      lightPair([[.632,.668],[.805,.679],[.834,1.126],[.672,1.131]],false);
-      endPanel(grille,rect(0,.828,.417,.132),false);
-      for(const side of [-1,1]){
-        carBox(parent,trim,.164,.061,1.888,.872*side,.302,0);
-        carBox(parent,trim,.052,.047,2.385,.643*side,1.842,-.801);
-      }
-      mirrors(.981,1.227,.791);
-      break;
     case 'evo3':
       rectLights(.551,.563,.399,.132,true);
       endPanel(grille,rect(0,.561,.626,.128),true);
@@ -2107,6 +2092,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.615,.686,.25,.058,true);
       rectLights(.602,.750,.287,.080,false);
       break;
+    case 'prado14':
     case 'eg6':
     case 'ek9':
     case 'e82135i':
@@ -2123,6 +2109,10 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(mesh,'tail',taillights);
       carMeshPart(mesh,'accent',grille);
       if(mesh.housing)carFacets(parent,carMeshPart(mesh,'housing'),paint).name='Mirror housings';
+      if(mesh.chrome){
+        const chrome=new T.MeshStandardMaterial({color:0xedf1f5,roughness:.35,metalness:.38});
+        carFacets(parent,carMeshPart(mesh,'chrome'),chrome).castShadow=false;
+      }
       if(mesh.metal){
         const metal=new T.MeshStandardMaterial({color:0x939ea5,roughness:.4,metalness:.58});
         carFacets(parent,carMeshPart(mesh,'metal'),metal).castShadow=false;

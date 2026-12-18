@@ -635,7 +635,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','e82135i','e87120i','f45tourer',...f458s]){
+  for(const id of ['prado14','dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','e82135i','e87120i','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -666,7 +666,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['dc5','ek9','eg6','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['prado14','dc5','ek9','eg6','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -865,7 +865,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of [...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
+  for(const id of ['prado14',...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -1264,6 +1264,11 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
               [803,445,750,1870,2180]],
     e87120i: [[[640,362,770,1715,1973],[670,371,785,1665,1967],[700,386,794,1618,1955]],
               [[840,498,725,1788,1993],[910,507,722,1731,1986],[960,512,691,1751,1977]]],
+    // J150 facelift. Follow the outer lens at the paint seam, including the
+    // tip that wraps past the reflector onto the front wing in side view.
+    prado14: [[[810,470,540,2195,2215],[952,525,790,1930,2185],[1040,610,835,1775,2150],
+               [1100,725,840,1725,1945],[1120,780,835,1720,1830]],
+              [[1110,700,880,2075,2320],[1220,690,810,2160,2295],[1350,675,800,2120,2260]]],
     city13:swiftLamps,zc31s:swiftLamps,
     s2000:   [[620,440,745,1720,1840],[765,380,805,1870,2055]],
     nb1:     nbLamps,
@@ -1296,10 +1301,58 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
   }
 });
 
+test('Prado shoulder, glass and lamps follow the five-door J150 profile',()=>{
+  const {shell,paint}=models.prado14;
+  shell.updateMatrixWorld(true);
+  const glass=shell.children.find(m=>m.material.roughness===.19).material;
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const fromSide=(z,y)=>{
+      ray.set(new T.Vector3(2*side,y,z),new T.Vector3(-side,0,0));
+      return ray.intersectObjects(shell.children,true)[0];
+    };
+    const checkPanel=(origin,z,y)=>{
+      const hit=fromSide(z,y);
+      const label='Prado front wing '+[side,z,y];
+      assert.equal(hit?.object.material,paint,label);
+      assert.ok(hit.face.normal.dot(origin.face.normal)>.99999,label+' crease');
+      assert.ok(Math.abs(hit.point.clone().sub(origin.point).dot(origin.face.normal))<.0001,label+' step');
+    };
+    // The outer lens and the wing down to the arch share one flat facet.
+    const tip=fromSide(1.75,1.10);
+    assert.equal(tip?.object.material,shell.userData.headlamps.head,'Prado headlamp tip '+side);
+    for(const [z,y] of [[1.69,1.10],[1.84,.95],[1.91,.88]])checkPanel(tip,z,y);
+    // Behind the lamp the shoulder continues to the foot of the A-pillar.
+    const shoulder=fromSide(1.61,1.09);
+    assert.equal(shoulder?.object.material,paint,'Prado shoulder '+side);
+    for(const [z,y] of [[1.29,1.09],[.95,1.14],[.63,1.09]])checkPanel(shoulder,z,y);
+    // The sill line rises aft. Glass fills the quarter above the rear wheel,
+    // then ends at a forward-sloping lower D-pillar.
+    for(const [z,y,material] of [[.38,1.25,glass],[-1.4,1.25,paint],[-1.4,1.4,glass],
+      [-1.75,1.4,paint],[-1.75,1.59,glass]]){
+      assert.equal(fromSide(z,y)?.object.material,material,'Prado side '+[side,z,y]);
+    }
+    const halfWidth=(z,y)=>Math.abs(fromSide(z,y).point.x);
+    assert.ok(halfWidth(1.395,.89)-halfWidth(0,.89)>.035,'front flare');
+    assert.ok(halfWidth(-1.395,.92)-halfWidth(0,.92)>.035,'rear flare');
+    assert.ok(halfWidth(0,1.68)<.7,'Prado upper cabin taper');
+  }
+  // Confirm the beam and indicator are at the exposed part of each lens.
+  const {center,head}=shell.userData.headlamps;
+  const rear=new T.Vector3(...CAR_SHAPES.prado14.rearIndicator);
+  for(const [p,sign,material] of [[center,1,head],[rear,-1,player.tail]]){
+    ray.set(new T.Vector3(p.x,p.y,sign*3),new T.Vector3(0,0,-sign));
+    const hit=ray.intersectObjects(shell.children,true)[0];
+    assert.equal(hit?.object.material,material);
+    assert.ok(Math.abs(p.z-hit.point.z)<.005,'Prado light source behind body');
+  }
+});
+
 test('redrawn passenger cars keep the traced overhangs and low-poly shell budget',()=>{
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear,target=500] of [
+    ['prado14',895,1075],
     ['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['x6mf96',890,1086],
     ['f458italia',1094,783],['f458speciale',1127,794],
@@ -1492,7 +1545,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of ['dc5','ek9','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of ['prado14','dc5','ek9','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
