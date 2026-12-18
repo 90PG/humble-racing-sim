@@ -344,7 +344,7 @@ function hdSources() {
 const HD_WEB_LIMIT = 25 * 1024 * 1024;
 // 新西兰站：惠灵顿 HD 融合新西兰全国（nz.js 索引已在 HD 源里，补发 nz 全国包）；影像走在线瓦片
 // （WELLINGTON_IMAGERY_LIVE 注入 Esri World Imagery 模板 URL，惠灵顿城区即 LINZ 正射底图，站点零影像字节）。
-function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache = true, compactTerrain = false } = {}) {
+function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache = true, compactTerrain = false, compactRoutes = false } = {}) {
   // Keep the preview directory and any server files in place. Publish the
   // entry point last, once every asset it references is ready.
   function emit(name, content) {
@@ -478,16 +478,23 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   const demConfig={index:'data/nz-dem8-index.gz?v='+version(demGz),
     worker:'data/nz-dem8-worker.js?v='+version(demWorker),local:demLocal};
   const {routeTiles}=require('./tools/nz-route-tiles.mjs');
-  const navTiles={},navCopied=[];
+  const navTiles={},navCopied=[],navIndex={};
   for(const {id} of regions){
     const source=fs.readFileSync(path.join(ROOT,'maps','nz-'+id+'.gz'));
-    navTiles[id]=routeTiles(source,(i,bytes)=>{
+    navTiles[id]=routeTiles(source,(i,bytes,indexed)=>{
       const name='data/nav/'+id+'-'+i+'.gz';
       if(bytes.length>HD_WEB_LIMIT)throw new Error(name+' exceeds the road tile limit');
-      emit(name,bytes);
-      navCopied.push([name,bytes.length]);
+      if(!indexed){
+        emit(name,bytes);
+        navCopied.push([name,bytes.length]);
+      }
       return name+'?v='+version(bytes);
-    });
+    },compactRoutes?index=>{navIndex[id]=index}:null);
+  }
+  if(compactRoutes){
+    const index=Buffer.from(JSON.stringify(navIndex));
+    emit('nav-index.json',index);
+    navCopied.push(['nav-index.json',index.length]);
   }
   const {readManifest,verifyProfiles}=require('./tools/nz-road-profile-files.mjs');
   const profiles=readManifest(),profileFiles=[];
