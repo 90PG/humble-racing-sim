@@ -4,7 +4,7 @@
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 30 款待补或复核 82 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 29 款待补或复核 81 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -22,7 +22,7 @@
 [Porsche Taycan Y1A](Porsche-Taycan-Y1A/) | `taycan` | [正视](Porsche-Taycan-Y1A/front.png) | [侧视](Porsche-Taycan-Y1A/side.png) | [后视](Porsche-Taycan-Y1A/rear.png) | [俯视](Porsche-Taycan-Y1A/top.png) | —
 [Ford Bronco Raptor 四门](Ford-Bronco-Raptor/) | `broncoraptor` | [模型正视](Ford-Bronco-Raptor/checks/model-front.png) | [模型侧视](Ford-Bronco-Raptor/checks/model-side.png) | [模型后视](Ford-Bronco-Raptor/checks/model-rear.png) | [模型俯视](Ford-Bronco-Raptor/checks/model-top.png) | —
 [Subaru WRX STI VA](Subaru-WRX-STI-VA/) | `wrxsti` | [正视](Subaru-WRX-STI-VA/front.png) | [侧视](Subaru-WRX-STI-VA/side.png)（镜像） | [模型后视](Subaru-WRX-STI-VA/checks/model-rear.png) | [模型俯视](Subaru-WRX-STI-VA/checks/model-top.png) | —
-[Honda Civic Type R EK9](Honda-Civic-EK9/) | `ek9` | [正视](Honda-Civic-EK9/front.png) | [侧视](Honda-Civic-EK9/side.png) | [模型后视](Honda-Civic-EK9/checks/model-rear.png) | [俯视](Honda-Civic-EK9/top.png) | [4 张](Honda-Civic-EK9/photos/)
+[Honda Civic Type R EK9 1997 5MT](Honda-Civic-EK9/) | `ek9` | [正视](Honda-Civic-EK9/front.png) | [侧视](Honda-Civic-EK9/side.png) | [后视](Honda-Civic-EK9/rear.png) | [俯视](Honda-Civic-EK9/top.png) | [原厂资料、4 张实车照与四视叠图](Honda-Civic-EK9/README.md)
 [Honda S2000 AP1](Honda-S2000-AP1/) | `s2000` | [正视](Honda-S2000-AP1/front.png) | [侧视](Honda-S2000-AP1/side.png) | [后视](Honda-S2000-AP1/rear.png) | [俯视](Honda-S2000-AP1/top.png) | [2 张](Honda-S2000-AP1/photos/)
 [Mazda MX-5 NA8C](Mazda-MX-5-NA8C/) | `na8` | [正视](Mazda-MX-5-NA8C/front.png) | [侧视](Mazda-MX-5-NA8C/side.png) | [后视](Mazda-MX-5-NA8C/rear.png) | [俯视](Mazda-MX-5-NA8C/top.png) | [2 张](Mazda-MX-5-NA8C/photos/)
 [Toyota GR Yaris](Toyota-GR-Yaris/) | `gryaris` | [模型正视](Toyota-GR-Yaris/checks/model-front.png) | [模型侧视](Toyota-GR-Yaris/checks/model-side.png) | [模型后视](Toyota-GR-Yaris/checks/model-rear.png) | [模型俯视](Toyota-GR-Yaris/checks/model-top.png) | —

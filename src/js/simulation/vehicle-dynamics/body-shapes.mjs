@@ -6,6 +6,7 @@ import {dc5Mesh,dc5Roofline,dc5SideGlass} from './dc5-mesh.mjs';
 import {e90Mesh} from './e90-mesh.mjs';
 import {e90323Mesh} from './e90-323i-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from './eg6-mesh.mjs';
+import {ek9Mesh,ek9Roofline,ek9SideGlass} from './ek9-mesh.mjs';
 import {mtbShape} from './mountain-bike.mjs';
 import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
@@ -543,21 +544,14 @@ const CAR_SHAPES={
     glassRoof:[0,3],
     sideGlass:[[.634,.879],[.029,1.32],[-1.316,1.322],[-1.577,.984],[-1.54,.96]]
   },
-  // 原型参考：Honda Civic Type R EK9
+  // 1997 年 8 月日规前期型。四视图、灯座与尾翼取点见 reference/blueprints/Honda-Civic-EK9。
   ek9:{
-    rimColor:0xf1eee3,sill:.166,frontSill:.166,sideTaper:.048,archLiners:true,
-    body:[[-2.055,.723,.93],[-1.71,.8475,.945],[1.69,.8475,.709],[2.125,.71,.605]],
-    noseSlope:[.159,.096],
-    noseEdge:[[0,2.125],[.305,2.113],[.552,2.066],[.727,1.991],[.834,1.866]],
-    rearShoulder:[.65,.275],
-    rearProfile:{corner:.211,curve:[.455,.052],
-      rows:[[.93,.097],[.806,.077],[.59,.043],[.523,0],[.28,.015],[.166,.087]]},
-    cabin:[[.766,.747,-1.915,.97,.724,.922],[1.302,.592,-1.222,.06,.602,1.323]],
-    roofline:[[.97,.768],[.39,1.147],[.06,1.302],[-.242,1.352],[-.79,1.36],
-      [-1.222,1.323],[-1.47,1.209],[-1.915,.922]],
-    glassRoof:[0,1,5,6],
-    sideGlass:[[.817,.825],[.338,1.116],[.008,1.27],[-.268,1.305],[-.88,1.309],
-      [-1.109,1.26],[-1.33,1.131],[-1.389,1.036],[-1.355,.986],[-1.24,.961]]
+    mesh:ek9Mesh,rimColor:0xf1eee3,sill:.158,archLiners:true,paintRoughness:.48,
+    body:[[-2.01,0,.588],[-1.5,.8475,.849],[1.48884,.8475,.71151],[2.17,0,.4995]],
+    cabin:[[.846656,.78501,-1.48,.778,.78225,.95504],[1.36,.59199,-.861,-.186,.6082,1.355]],
+    windscreen:[.894,.711,1.04,1.36,.535,.245],
+    roofline:ek9Roofline,sideGlass:ek9SideGlass,
+    headCenter:[.56,.591,1.938],rearIndicator:[.706,.772,-1.819]
   },
   // 1999 日规 AP1，开篷四视图 https://www.the-blueprints.com/blueprints/cars/honda/395/view/honda_s2000/
   s2000:roadsterShape({
