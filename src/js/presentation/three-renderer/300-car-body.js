@@ -52,7 +52,11 @@ function carNoseZ(shape,z,y){
 }
 
 // Swift 的竖灯嵌在机盖与翼子板之间。车漆与灯面共用边界，避免侧面露白或穿插。
-function buildSwiftNose(vertices,shape,sections,lower){
+function buildSwiftNose(vertices,shape,sections,lower,panels){
+  // 灯边的三角形沿钣金折线分组，每组左右各用一个平面法线。
+  let start;
+  const begin=()=>{start=vertices.length/3};
+  const finish=()=>panels.push([start,vertices.length/3]);
   const {frontSill,headlightRows,upperGrille,hoodSpine}=shape;
   const [cowl,hood,shoulder]=sections.slice(-4,-1).map(([point])=>point);
   const [bottom,top]=upperGrille;
@@ -87,17 +91,25 @@ function buildSwiftNose(vertices,shape,sections,lower){
   }
   buildCowlPanel(vertices,shape,cowl,ridge);
 
+  begin();
   tri(top,next,low);
   tri(low,next,bend);
   quad(low,bend,inside,high);
+  finish();
+  begin();
   tri(high,inside,ridge);
   tri(inside,tip,ridge);
+  finish();
+  begin();
   tri(ridge,tip,hood);
   tri(ridge,hood,cowl);
+  finish();
+  begin();
   quad(outer,corner,shoulder,outerMid);
   tri(outerMid,shoulder,outerBend);
   tri(outerBend,shoulder,tip);
   tri(tip,shoulder,hood);
+  finish();
 }
 
 function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
@@ -1004,7 +1016,8 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   else quadPair(rearLow,rear[0],midRear[0],bottom(midRear[0]));
   const shoulderLow=bottom(shoulders.at(-1),0,frontSill);
   let frontEdge;
-  if(shape.headlightRows)buildSwiftNose(vertices,shape,sections,shoulderLow);
+  const panels=[];
+  if(shape.headlightRows)buildSwiftNose(vertices,shape,sections,shoulderLow,panels);
   else if(insetNose)frontEdge=buildCarEnd(vertices,shape,sections.at(-3)[0],shoulderLow,shoulders.at(-2),true,shoulders.at(-1));
   else if(shape.noseProfile)buildCarEnd(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1),true);
   else if(shape.noseEdge)buildCarNose(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1));
@@ -1206,7 +1219,23 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   }
   shapeCarFlanks(vertices,shape);
   shapeCarFlanks(liners,shape);
-  carFacets(parent,vertices,paint);
+  const shell=carFacets(parent,vertices,paint);
+  for(const [start,end] of panels){
+    // 按面积加权，避免灯尖的窄三角形产生孤立高光。每对三角形后半为镜像。
+    const {position,normal}=shell.geometry.attributes;
+    const sum=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+    for(let i=start;i<end;i+=6){
+      a.fromBufferAttribute(position,i);
+      b.fromBufferAttribute(position,i+1);
+      c.fromBufferAttribute(position,i+2);
+      sum.add(b.sub(a).cross(c.sub(a)));
+    }
+    sum.normalize();
+    for(let i=start;i<end;i+=6)for(let j=i;j<i+3;j++){
+      normal.setXYZ(j,sum.x,sum.y,sum.z);
+      normal.setXYZ(j+3,-sum.x,sum.y,sum.z);
+    }
+  }
   if(liners.length)carFacets(parent,liners,trim);
 }
 
