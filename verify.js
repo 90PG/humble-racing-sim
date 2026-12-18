@@ -1993,6 +1993,11 @@ const STREET_ACCEL = {
   hybrid12: {zeroTo100:[9,14],rolling:[6,12]},
   liftback10: {zeroTo100:[8,13],rolling:[5,11]},
   city13: {zeroTo100:[9,15],rolling:[6,13]},
+  // 1.5 L FF hatches, 81–97 kW. Check the individual gearing against the measured baselines.
+  fit01: {zeroTo100:[9,13],rolling:[6,10]},
+  fit08: {zeroTo100:[8,12],rolling:[5,10]},
+  fit14: {zeroTo100:[7,11],rolling:[4,9]},
+  fit20: {zeroTo100:[8,12],rolling:[5,10]},
   utility16: {zeroTo100:[7,12],rolling:[4,10]},
   sedan05: {zeroTo100:[9,13],rolling:[5,10]},
   pickup15: {zeroTo100:[9,15],rolling:[6,13]},

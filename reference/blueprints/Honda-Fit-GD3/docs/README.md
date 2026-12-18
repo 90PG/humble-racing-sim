@@ -1,29 +1,31 @@
-# Honda Fit(飞度/Jazz)四代三视图与官方外形图
+# 四代 Honda Fit 建模与传动
 
-本目录存放 `fit01`(GD3)、`fit08`(GE8 RS)、`fit14`(GK5 RS)、`fit20`(GR3 e:HEV)四台飞度的三视图参考,按 `reference/车辆设计规范.md` 的三视图建模流程取点使用。
+四车均为日规五门前驱，排量 1496 cm³，自然吸气。沿用存档编号，实际年款以车型表为准。
 
-## 图片来源
+![各代车型及游戏网格面数](../../Honda-Fit-GD3/checks/four-generations.png)
 
-- drawingdatabase.com:[Honda Fit 2007](https://drawingdatabase.com/honda-fit-2007/)、[Honda Fit e-HEV 2021](https://drawingdatabase.com/honda-fit-e-hev-2021/)
-- the-blueprints.com 免费图纸页:[Honda Jazz (2004)](https://www.the-blueprints.com/blueprints/cars/honda/40813/view/honda_jazz_2004/)、[Honda Jazz (2007)](…/62457/view/honda_jazz_2007/)、[Honda Fit (2008)](…/59342/view/honda_fit_2008/)、[Honda Jazz (2009)](…/82703/view/honda_jazz_2009/)、[Honda Fit (2014)](…/67946/view/honda_fit_2014/)、[Honda Fit (2017)](…/83528/view/honda_fit_2017/)、[Honda Jazz (2011) 矢量预览](…/vectordrawings/show/17117/honda_jazz/)
+| 年款与车型 | 游戏 ID | 发动机 | 变速箱 | 质量 kg | 功率 PS / rpm | 扭矩 N·m / rpm | 车身三角面 |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| [2004 GD3 1.5W](../../Honda-Fit-GD3/README.md) | `fit01` | L15A | 5MT | 1000 | 110 / 5800 | 143 / 4800 | 450 |
+| [2007 GE8 RS](../../Honda-Fit-GE8/README.md) | `fit08` | L15A | 5MT | 1050 | 120 / 6600 | 145 / 4800 | 460 |
+| [2017 GK5 RS](../../Honda-Fit-GK5/README.md) | `fit14` | L15B | 6MT | 1070 | 132 / 6600 | 155 / 4600 | 470 |
+| [2022 GS4 HOME](../../Honda-Fit-GS4/README.md) | `fit20` | L15Z | CVT | 1090 | 118 / 6600 | 142 / 4300 | 474 |
 
-| 本目录文件 | 代际 | 内容 | 用途 |
-| --- | --- | --- | --- |
-| `fit-gd-dimensioned.png` | GD | 侧视+正视,带 1675/3830/2450/1525 尺寸标注 | GD 主量取参考(直接标注尺寸) |
-| `fit-gd-four-view.gif` | GD | 侧视+正视+俯视+后视四视图 | GD 车顶/尾门轮廓 |
-| `fit-gd-side-front.png` | GD | 侧视+正视 | GD 灯组与格栅细节 |
-| `fit-ge-rs-side.png` | GE | GE8 1.5 RS 侧视(裙边+尾翼) | GE 主量取参考 |
-| `fit-ge-side.png` | GE | GE 普通版侧视 | GE 车窗与轮拱对照 |
-| `fit-ge-four-view.jpg` | GE | 2011 改款四视图预览,标 2500/3985/1695/1525 | GE 正/后/俯视比例(欧规改款脸,仅取轮廓比例) |
-| `fit-gk-three-view.png` | GK | 侧视+后视+正视三视图(前期 RS) | GK 后脸与车高比例 |
-| `fit-gk-facelift-views.png` | GK | 2017 改款 RS 正视+侧视+俯视,标 495/1450/1250 内饰尺寸 | GK 主量取参考(后期 RS) |
-| `fit-gr-official-home.gif` | GR | 本田官方外形图:全高 1540、轮距前 1485 后 1475、最低地上高 135、轴距 2530 | GR 主量取参考 |
-| `fit-gr-official-crosstar.gif` | GR | 本田官方外形图:全幅 1725、全长 4090、全高 1545、轴距 2530、离地 160 | GR Crosstar 对照(未建模) |
+| 日规资料 | 前进挡速比 | 倒挡 | 终传 |
+| --- | --- | ---: | ---: |
+| [GD3 1.5W](https://www.honda.co.jp/auto-archive/fit/2007/grade-data/index.html) | 3.142 / 1.750 / 1.241 / 0.969 / 0.756 | 3.230 | 4.111 |
+| [GE8 RS](../../Honda-Fit-GE8/docs/fit-spec.pdf) | 3.461 / 1.869 / 1.303 / 1.054 / 0.853 | 3.307 | 4.294 |
+| [GK5 RS](../../Honda-Fit-GK5/source-fit-spec-2017.pdf) | 3.461 / 1.869 / 1.303 / 1.054 / 0.853 / 0.727 | 3.307 | 4.625 |
+| [GS4 HOME](../../Honda-Fit-GS4/docs/fit-spec-gs4.pdf) | 2.526–0.408 | 2.706–1.466 | 4.992 |
 
-GE 前后期与欧规改款的前后保险杠造型以本田日规 GE8 RS 官方照片补充核对;俯视宽度与正视图比例按 `fit-ge-four-view.jpg` 的标注等比换算。
+[本田 2004 年发布资料](https://global.honda/jp/news/2004/4040610-fit.html)确认 1.5W FF 有五速手动版。第四代采用[2022 年改款](https://global.honda/jp/news/2022/4221006-fit.html)后的 1.5 汽油版。日规规格表列出汽油版 CVT 和混动版电气式无级变速器，未列手动版。游戏按油门开度和车速在汽油版的连续范围内选取速比。额定点之间的扭矩和变速时机为仿真估值。
 
-GR 官方外形图横排多视图(8687×1624),侧视图上标注轴距 2530,正视标注全高 1540、轮距前 1485 后 1475、最低地上高 135,俯视标注全长 3995、全幅 1695。数据与 [carsensor GR 目录](https://www.carsensor.net/catalog/honda/fit/F004/)及日文维基一致。
+## 图纸、建模与复查
 
-## 版权说明
+- [取点记录](测量取点.md)汇总四车尺寸。各车 `docs/stations.py` 中的 `images` 按水平像素、垂直像素、每米像素数排列。车长、轮距和取点坐标以毫米记录。正、后视用车宽，侧视用轴距，俯视用图示车长等比标定。
+- [Blender 脚本](model.py)以米为单位。导出到游戏时 +Z 向前、+Y 向上，原点为两轴中点在地面上的投影。每代使用独立的几何取点。保留一整片侧窗，仅玻璃使用平滑法线。镜座与车门和窗框共边，灯罩替代同一位置的钣金。轮拱内衬和底板计入车身。
+- 每侧前灯沿一道折线包到翼子板。灯罩与周围车漆共面共边，灯座与前杠共用同一排折点。机盖中部用大平面，GD3 和 GS4 在灯肩处各保留一道横折线。可对照[同机位灯区近照](../checks/model-headlights.png)与[游戏车库缩略图](../checks/garage-headlights.png)，左列为本次调整前，右列为简化后。
+- 脚本检查钣金共面性、封闭接缝、非相邻面相交、灯罩及镜面朝向、外廓尺寸和每车 500 个三角面的上限。输出四个带内嵌线稿的场景和 `fit-mesh.mjs`。完整命令见[复现说明](../../Honda-Fit-GD3/README.md#验收与复现)。
+- 游戏装配后逐侧检查 23 个俯视截面，四车半宽最大偏差约 13、18、18、18 mm。检查车灯可见性、轮胎在原高及降低 20、40 mm 时从左满舵到右满舵的间隙，并比对交通车与玩家车的车窗。各车 `checks/` 下有四角模型、同机位修改前后叠图及正投影。
 
-drawingdatabase.com 与 the-blueprints.com 的图纸、本田官方外形图均为各自权利人的作品,仅作为本仓库的本地外形参考,不应随游戏构建产物或发行包再分发(同 `reference/ek9-real/` 的处理方式)。
+[GE8 原厂规格](https://www.honda.co.jp/auto-archive/fit/2010/webcatalog/spec/pdf/fit-spec-list.pdf) · [GK5 原厂规格](https://www.honda.co.jp/auto-archive/fit/2020/common/pdf/fit_spec_list.pdf) · [GS4 原厂规格](https://www.honda.co.jp/auto-archive/fit/2026/common/pdf/fit_spec_list.pdf)
