@@ -137,6 +137,32 @@ test('an at-grade one-way ramp joins surface arms only with room before the brid
   assert.equal(short.positions[21],12);
 });
 
+test('the surveyed through grade continues across a sloping side street in either direction',()=>{
+  for(const slope of [-.174,.174]){
+    const roads=[
+      {datum:true,structure:0,rank:4,w:6.8,_start:0,_end:12},
+      {datum:true,structure:0,rank:6,w:6.8,_start:13,_end:19}
+    ];
+    const P=[],owners=[];
+    for(let x=-12;x<=12;x+=2){
+      P.push(x,54+slope*x,0,x+12);
+      owners.push(0);
+    }
+    for(let d=0;d<=15;d+=2.5){
+      P.push(.6*d,54+Math.sign(slope)*.21*d,.8*d,d);
+      owners.push(1);
+    }
+    const grades=junctionGrades(P,owners,roads,new Map([[1,[6,13]]]),true);
+    const plane=grades.get(6).plane;
+    assert.ok(plane.priority);
+    // The first station is inside the through carriageway. Its height
+    // follows the main road even when the side street climbs away from it.
+    assert.ok(Math.abs(P[4*14+1]-(54+1.5*slope))<.001);
+    assert.ok(Math.abs(plane.priority.gx-slope)<.001);
+    assert.ok(Math.abs(plane.gx)<=.06);
+  }
+});
+
 test('a returning fork clears the through strip without absorbing the parallel hillside',()=>{
   for(const reverse of [false,true]){
     const roads=[],samples=[];

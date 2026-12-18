@@ -232,6 +232,33 @@ test('parallel strips above a bore constrain its profile, connected approaches k
   assert.equal(p[0],p[5]);
 });
 
+test('oblique hillside forks have one asphalt height on each shared edge',()=>{
+  // Successive strips meet exactly in plan. Independent grade fits on
+  // opposite sides of a cut used to open a vertical crack across the lane.
+  for(const angle of [-.35,1.2,1.7]){
+    const samples=[],ids=[],shared=[6,13];
+    const arm=(heading,first,step,grade)=>{
+      const dx=Math.cos(heading),dz=Math.sin(heading);
+      for(let i=first;i<=6;i++){
+        if(i<6)ids.push(samples.length);
+        const d=i*step;
+        samples.push({p:{x:164975+d*dx,y:54.13+grade*d,z:-22534+d*dz},r:{x:dz,z:-dx},w:6.8});
+      }
+    };
+    arm(angle,-6,2,.17);
+    arm(angle+.89,0,2.5,.20);
+    const groups=new Map(shared.map(i=>[i,shared]));
+    const {asphalt}=junctionSurface(ids,samples,groups,new Map(),T,1.1,.018);
+    assert.ok(asphalt.length&&asphalt.every(Number.isFinite));
+    const heights=new Map();
+    for(let i=0;i<asphalt.length;i+=3){
+      const key=asphalt[i]+','+asphalt[i+2];
+      if(heights.has(key))assert.ok(Math.abs(heights.get(key)-asphalt[i+1])<.001,'step at '+key);
+      heights.set(key,asphalt[i+1]);
+    }
+  }
+});
+
 test('a mapped ring has a separate island, an open bend never gets one',()=>{
   const samples=[],ids=[],groups=new Map();
   for(let i=0;i<24;i++){
