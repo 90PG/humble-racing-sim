@@ -128,7 +128,9 @@ function renderSpecSheets(){
     ...(sp.burstCapacity?[row(t('carSpec.cruisePower'),sp.cruisePower/1000+' kW')]:[]),
     row(t('carSpec.pwrWeight'),Math.round(pk.pKw/(sp.mass/1000))+' kW/t'),
     row(t(sp.electric?'carSpec.motorRpm':'carSpec.engineRpm'),(sp.idleRpm||0)+' – '+sp.maxRpm+' rpm'),
-    row(t('carSpec.gearbox'),sp.electric?t('carSpec.singleSpeed',{final:sp.final}):t(sp.bike?'carSpec.sequential':sp.rig?'carSpec.shiftPilot':sp.reverseRatio?'carSpec.gearboxManual':'carSpec.gearboxAuto',{n:sp.gears.length,ratios:sp.gears.join(' / '),final:finalStr})),
+    row(t('carSpec.gearbox'),sp.electric?t('carSpec.singleSpeed',{final:sp.final}):
+      sp.cvt?t('carSpec.cvt',{max:sp.gears[0],min:sp.cvt.min,final:finalStr}):
+      t(sp.bike?'carSpec.sequential':sp.rig?'carSpec.shiftPilot':sp.reverseRatio?'carSpec.gearboxManual':'carSpec.gearboxAuto',{n:sp.gears.length,ratios:sp.gears.join(' / '),final:finalStr})),
     row(t('carSpec.brakes'),(sp.brakeForce/1000).toFixed(1)+' kN ≈ '+(sp.brakeForce/sp.mass/9.81).toFixed(2)+' g'),
     ...(sp.electric?[row(t('carSpec.regen'),sp.regenBrake+' m/s²')]:[]),
     row(t('carSpec.aeroDrag'),(sp.aeroDrag*REF_MASS/.6).toFixed(2)+' m²'),

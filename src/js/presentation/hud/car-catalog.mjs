@@ -79,7 +79,7 @@ export const CAR_CATALOG = {
   fit01:       model('daily',   'honda',     'hatch',    'na'),
   fit08:       model('street',  'honda',     'hatch',    'na'),
   fit14:       model('street',  'honda',     'hatch',    'na'),
-  fit20:       model('daily',   'honda',     'hatch',    'hybrid'),
+  fit20:       model('daily',   'honda',     'hatch',    'na'),
 };
 
 export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'bike', 'bicycle', 'ev'];

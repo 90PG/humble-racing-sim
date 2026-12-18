@@ -52,7 +52,7 @@ const ENGINE_SOUND={
   fit01:roadSound(1.03,1.0,262,875,.215),
   fit08:roadSound(1.05,.99,258,886,.212),
   fit14:roadSound(1.06,.98,252,916,.206,{cam:5300}),
-  fit20:roadSound(1.0,1.06,295,806,.24),
+  fit20:roadSound(1.03,1.01,263,868,.21),
   r53:{...roadSound(.99,1.03,225,546,.24),blower:true},
   nb1:roadSound(1.12,1.07,196,408,.231),
   nb8:roadSound(1.15,1.09,204,415,.237),

@@ -71,7 +71,6 @@ function makeCar(initialType,lite=false){
     let cycle=null;
     if(spec.bicycle)cycle=buildMountainBike(shell,wheelsGroup,spec,shape,paint,roof,rim);
     else if(spec.bike)buildMotorcycle(shell,shape,spec,paint,roof,glass,trim,head,tail);
-    else if(shape.fit)buildFitShell(shell,shape,spec,paint,trim,roof,glass);
     else if(shape.tailgate)buildUtilityShell(shell,shape,spec,paint,trim,roof,glass);
     else if(commercial)buildCommercial(shell,type,shape,spec,paint,roof,glass,trim,head,tail);
     else{
