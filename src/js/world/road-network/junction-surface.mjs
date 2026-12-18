@@ -13,7 +13,9 @@ const metric=p=>({x:p.X/SCALE,z:p.Y/SCALE});
 
 function clip(paths,subtract,output=new PolyTree()){
   const engine=new Clipper();
-  engine.StrictlySimple=true;
+  // Dissolve coincident strip edges before splitting touching contours.
+  // StrictlySimple on raw quads can leave a cut across an entire lane.
+  engine.StrictlySimple=output instanceof PolyTree;
   engine.PreserveCollinear=true;
   engine.AddPaths(paths,PolyType.ptSubject,true);
   if(subtract)engine.AddPaths(subtract,PolyType.ptClip,true);
@@ -49,11 +51,13 @@ function hull(points){
 
 // Keep all surveyed approaches and round reentrant corners towards the
 // unpaved area. Never round away an approach or close an island.
-function roundCorners(strips,ends){
-  // The first union only needs oriented rings. Building a hierarchy for
-  // every shared strip edge can take hundreds of ms on a dense junction.
+function roundedFootprint(strips,ends){
+  // Keep the original coverage as well as the rounded corners. Feed only
+  // dissolved rings to the strict union, never the shared cross-sections:
+  // separate polygons would solve different heights along the same seam.
+  const outlines=clip(strips,null,[]);
   const result=[];
-  for(const path of clip(strips,null,[])){
+  for(const path of outlines){
     const rounded=[];
     for(let i=0;i<path.length;i++){
       const a=metric(path[(i+path.length-1)%path.length]),b=metric(path[i]),c=metric(path[(i+1)%path.length]);
@@ -69,7 +73,7 @@ function roundCorners(strips,ends){
     }
     result.push(rounded);
   }
-  return result;
+  return outlines.concat(result);
 }
 
 function sampleSurface(p,segments,ends,priorities){
@@ -126,7 +130,7 @@ function triangulate(poly,shape,controls){
     for(let i=0;i<faces.length;i++){
       const [a,b,c]=faces[i],u=points[a],v=points[b],w=points[c];
       if(cross(u,v,p)<.001||cross(v,w,p)<.001||cross(w,u,p)<.001)continue;
-      const j=points.push({x:p.x,z:p.z})-1;
+      const j=points.push({x:p.x,z:p.z,station:p.y!=null})-1;
       faces[i]=[a,b,j];faces.push([b,c,j],[c,a,j]);break;
     }
   }
@@ -163,18 +167,19 @@ function* relax(points,faces){
     if(area<1e-8)continue;
     constraints.push([a,b,c,b.z-c.z,c.z-a.z,a.z-b.z,c.x-b.x,a.x-c.x,b.x-a.x,area*.28]);
   }
-  // Two different strips may have nearly coincident kerbs with incompatible
-  // grades. First keep the surveyed ends pinned. Relax them only if there
-  // is no solution, then publish those corrections to the adjoining strip.
+  // Resolve steep kerbs before displacing the centreline used for wheel
+  // height references. Release station constraints before the strip ends,
+  // whose corrections also have to propagate to the adjoining road.
   for(let n=0;n<256;n++){
     let moved=false;
+    const endWeight=n<32 ? 0 : n<96 ? .12 : 1;
+    const mobility=p=>p.fixed ? endWeight : n<32&&p.station ? .12 : 1;
     for(const [a,b,c,ax,bx,cx,az,bz,cz,limit] of constraints){
       const x=ax*a.y+bx*b.y+cx*c.y,z=az*a.y+bz*b.y+cz*c.y,d=Math.hypot(x,z);
       if(d<=limit*1.001)continue;
       moved=true;
-      const weight=n<32?0:n<96?.12:1;
       const u=ax*x+az*z,v=bx*x+bz*z,w=cx*x+cz*z;
-      const du=a.fixed?u*weight:u,dv=b.fixed?v*weight:v,dw=c.fixed?w*weight:w;
+      const du=u*mobility(a),dv=v*mobility(b),dw=w*mobility(c);
       const denom=du*u+dv*v+dw*w;
       if(denom<1e-24)continue;
       const f=Math.min(d*(d-limit)/denom,.12/Math.max(Math.abs(du),Math.abs(dv),Math.abs(dw)));
@@ -202,7 +207,7 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
     const s=samples[i],g=s.grade;
     if(g?.plane.priority&&groups.has(i)){
       const p=g.plane;
-      through.set(p,{...p.priority,x:p.x-center.x,y:p.y-center.y,z:p.z-center.z,gx:p.gx,gz:p.gz});
+      through.set(p,{gx:p.gx,gz:p.gz,...p.priority,x:p.x-center.x,y:p.y-center.y,z:p.z-center.z});
     }
     const a={x:s.p.x-center.x,z:s.p.z-center.z,y:s.p.y-center.y,
       gx:g?g.weight*g.plane.gx:0,gz:g?g.weight*g.plane.gz:0};
@@ -237,17 +242,15 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
     lanes.push(hull(list.flatMap(s=>s.lane)));
     outer.push(hull(list.flatMap(s=>s.out)));
   }
-  // Include the original polygons even for zero-length links where a
-  // rounded boundary can fold back around a sub-millimetre island.
   yield;
-  const rounded=roundCorners(lanes,ends);
+  const rounded=roundedFootprint(lanes,ends);
   yield;
-  const carriageway=clip(lanes.concat(rounded));
+  const carriageway=clip(rounded);
   const asphaltPaths=Clipper.PolyTreeToPaths(carriageway);
   yield;
-  const outside=roundCorners(outer,ends);
+  const outside=roundedFootprint(outer,ends);
   yield;
-  const envelope=clip(outer.concat(outside,asphaltPaths));
+  const envelope=clip(outside.concat(asphaltPaths));
   yield;
   const margins=clip(Clipper.PolyTreeToPaths(envelope),asphaltPaths);
   yield;

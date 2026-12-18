@@ -366,7 +366,8 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     const dx=P[b]-P[a],dz=P[b+2]-P[a+2],run=Math.hypot(dx,dz);
     if(run<.1)continue;
     const limit=hill ? .16 : (rd.datum||split) ? .06 : highwayPlane ? .14 : .25;
-    const slope=clamp((P[b+1]-P[a+1])/run,-limit,limit);
+    const measured=(P[b+1]-P[a+1])/run;
+    const slope=clamp(measured,-limit,limit);
     const radius=Math.max(...group.map(k=>cityOuterHalfWidth(roads[roadOf[k]])))+3;
     const plane={x:P[i],y:P[i+1],z:P[i+2],gx:slope*dx/run,gz:slope*dz/run,local};
     if(highwayPlane)highwayPlanes.add(plane);
@@ -381,14 +382,19 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
       const dir=side===link._start?1:side===link._end?-1:0;
       if(dir&&link.datum&&!link.roundabout&&link.w<=rd.w+.25){
         const tx=dx/run,tz=dz/run,half=rd.w*.5;
+        // A surveyed centreline keeps its longitudinal grade. The crossfall
+        // limit for adjoining strips would flatten a steep through street
+        // and force the mesh to recover the lost height at the two ends.
+        const grade=clamp(measured,-.25,.25),gx=grade*tx,gz=grade*tz;
+        const throughAt=k=>plane.y+gx*(P[4*k]-plane.x)+gz*(P[4*k+2]-plane.z);
         for(let k=side+dir;k>=link._start&&k<=link._end;k+=dir){
           const x=P[k*4]-plane.x,z=P[k*4+2]-plane.z;
           if(Math.hypot(x,z)>half+9)break;
           const along=x*tx+z*tz,lateral=z*tx-x*tz;
           if(Math.abs(lateral)<.45*Math.hypot(x,z))continue;
-          const mismatch=Math.abs(P[4*k+1]-planeAt(k));
+          const mismatch=Math.abs(P[4*k+1]-throughAt(k));
           if(mismatch>.12+.12*Math.max(0,Math.abs(lateral)-half)){
-            plane.priority={tx,tz,half,side:Math.sign(lateral),
+            plane.priority={tx,tz,half,gx,gz,side:Math.sign(lateral),
               span:Math.min(12,Math.max(half+2,Math.abs(along)+link.w+1))};
             // A short steep arm may reach the first untrimmed station
             // before there is room to reconnect. Extend the correction
@@ -400,7 +406,7 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
               const length=Math.abs(P[j*4+3]-P[side*4+3]);
               if(length>42)break;
               const across=Math.abs((P[4*j+2]-plane.z)*tx-(P[4*j]-plane.x)*tz);
-              const old=P[j*4+1],reference=planeAt(j),ramp=Math.max(0,across-half);
+              const old=P[j*4+1],reference=throughAt(j),ramp=Math.max(0,across-half);
               const cap=Math.abs(P[j*4+3]-P[last*4+3])*.255;
               const goal=length<half+5?reference+clamp(old-reference,-ramp*.216,ramp*.216):old;
               const next=clamp(goal,previous-cap,previous+cap);
