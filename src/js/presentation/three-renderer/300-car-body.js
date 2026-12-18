@@ -1464,7 +1464,7 @@ function buildCarCabin(parent,shape,roof,glass,paint){
       p[0]+=offset;
       points.push(p);
     }
-    const faces=[1,0,8, 2,1,8, 9,2,8, 3,2,9, 4,3,9, 10,4,9,
+    const faces=shape.glassCurve.faces??[1,0,8, 2,1,8, 9,2,8, 3,2,9, 4,3,9, 10,4,9,
       5,4,10, 6,5,10, 7,6,10, 9,7,10, 0,7,9, 8,0,9];
     pane(points,faces);
     pane(points.map(mirror),faces.slice().reverse());
