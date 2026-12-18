@@ -1170,6 +1170,34 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   }
 });
 
+test('BMW 1 Series shoulders fill the far corner in three-quarter views',()=>{
+  const ray=new T.Raycaster();
+  // Project the far edge above the lamps. The bumper determines the plan
+  // width lower down, so a plan check alone misses a cut into the shoulder.
+  const check=(id,side,[x,y,z],height,inner,outer)=>{
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    const eye=new T.Vector3(-side*x,y,z).normalize();
+    const up=new T.Vector3(0,1,0).projectOnPlane(eye).normalize();
+    const across=new T.Vector3().crossVectors(up,eye).multiplyScalar(side*Math.sign(z));
+    const hit=offset=>{
+      ray.ray.origin.copy(eye).multiplyScalar(4).addScaledVector(up,height).addScaledVector(across,offset);
+      ray.ray.direction.copy(eye).negate();
+      return ray.intersectObject(shell)[0];
+    };
+    const label=id+' shoulder '+[side,z,height];
+    assert.equal(hit(inner)?.object.material,paint,label+' cut away');
+    assert.equal(hit(outer),undefined,label+' projects too far');
+  };
+  for(const side of [-1,1]){
+    for(const id of ['e82135i','e87120i']){
+      check(id,side,[3.5,2.5,5.8],.45,1.503,1.53);
+    }
+    check('e82135i',side,[3.8,2.45,-5.7],.45,1.68,1.725);
+    check('e82135i',side,[3.8,2.45,-5.7],.525,1.65,1.70);
+  }
+});
+
 test('E82 and E87 keep the lamp corner flush with the wing within 500 body triangles',()=>{
   const ray=new T.Raycaster();
   for(const id of ['e82135i','e87120i']){
