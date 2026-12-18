@@ -657,16 +657,25 @@ function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
       out.push(...points[c],...points[b],...points[a],...mirror(points[a]),...mirror(points[b]),...mirror(points[c]));
     }
   };
+  const pillarFaces=[];
   const strip=(a,b,front)=>{
     if(!front)[a,b]=[b,a];
     carQuad(panels,mirror(a[0]),a[0],b[0],mirror(b[0]));
-    for(let i=1;i<a.length;i++)pair(panels,a[i-1],a[i],b[i],b[i-1]);
+    for(let i=1;i<a.length;i++){
+      if(front&&shape.nose.outerCrease&&i===2&&a[0][1]>=shape.nose.rows[2][0])
+        pillarFaces.push([panels,panels.length/3]);
+      pair(panels,a[i-1],a[i],b[i],b[i-1]);
+    }
   };
   function end(front){
     const {rows,corner}=front?shape.nose:shape.tailgate;
     const rings=rows.slice().reverse().map(([y])=>[corner[0],corner[1],flank].map(x=>utilityEnd(shape,front,x,y)));
     // H200 前围外角与侧窗台共用顶点，省去柱脚下的尖角。
-    if(front&&shape.nose.outerCrease)rings.at(-1)[2]=ledge(frontFoot);
+    if(front&&shape.nose.outerCrease){
+      const foot=ledge(frontFoot),lamp=rings.at(-3)[2];
+      rings.at(-1)[2]=foot;
+      rings.at(-2)[2]=foot.map((v,i)=>(v+lamp[i])*0.5);
+    }
     for(let j=1;j<rings.length;j++)strip(rings[j-1],rings[j],front);
     return rings;
   }
@@ -699,10 +708,10 @@ function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
       continue;
     }
     carQuad(out,mirror(a),a,c,mirror(c));
+    if(shape.nose.outerCrease&&j<=baseIndex+1)pillarFaces.push([cap,cap.length/3]);
     pair(cap,a,b,d,c);
   }
   // 把车窗下方的围板接到发动机盖或尾门。两端在窗根处只保留一道折角。
-  let cornerStart;
   function shoulder(ring,line,front){
     const [a,b,c]=ring,[d,e]=line;
     const [p,s]=front?[a,d]:[d,a];
@@ -717,7 +726,7 @@ function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
       // H200 的折线从灯眉外端接到前挡下角，避免横穿整块围板。
       if(shape.nose.outerCrease){
         panels.push(...a,...b,...d,...mirror(d),...mirror(b),...mirror(a));
-        cornerStart=panels.length/3;
+        pillarFaces.push([panels,panels.length/3]);
         pair(panels,b,c,e,d);
         return;
       }
@@ -814,13 +823,26 @@ function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
   const plan=base.map(([x,,z])=>new T.Vector2(x,z));
   for(const [a,b,c] of T.ShapeUtils.triangulateShape(plan,[]))liners.push(...base[a],...base[b],...base[c]);
   const shell=carFacets(parent,panels,paint);
-  if(cornerStart!=null){
-    // 只平滑 A 柱脚下方四边形的内部对角线，保留灯眉和侧板的边线。
-    for(const start of [cornerStart,cornerStart+6])
-      carSurfaceNormals(shell.geometry,start,[0,1,2,0,2,3]);
-  }
   carFacets(parent,liners,trim);
-  carFacets(parent,cap,roof).userData.hideInHoodView=true;
+  const cabin=carFacets(parent,cap,roof);
+  cabin.userData.hideInHoodView=true;
+  if(pillarFaces.length){
+    // 从 A 柱沿前围延伸到灯眉。两侧分别共用一组法线，避免跨材质的三角折痕。
+    const n=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+    for(const [vertices,start] of pillarFaces){
+      for(let i=start*3;i<start*3+18;i+=9){
+        a.fromArray(vertices,i);
+        b.fromArray(vertices,i+3);
+        c.fromArray(vertices,i+6);
+        n.add(b.sub(a).cross(c.sub(a)));
+      }
+    }
+    n.normalize();
+    for(const [vertices,start] of pillarFaces){
+      const {normal}=(vertices===cap?cabin:shell).geometry.attributes;
+      for(let i=0;i<12;i++)normal.setXYZ(start+i,i<6?n.x:-n.x,n.y,n.z);
+    }
+  }
   carFacets(parent,panes,glass).userData.hideInHoodView=true;
 }
 
