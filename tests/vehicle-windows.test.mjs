@@ -81,7 +81,7 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
-for(const id of ['dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['prado14','dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const normals=new Map();
   for(let i=0;i<p.count;i++){
