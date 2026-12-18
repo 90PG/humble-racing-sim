@@ -1818,12 +1818,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       vertices.push(...facets.slice(i,i+9));
     }
   };
-  function colouredStrip(color,stations,front=true,offset=.012){
-    const vertices=[];
-    bumperStrip(vertices,stations,front,offset);
-    carFacets(parent,vertices,new T.MeshStandardMaterial({color,roughness:.52})).castShadow=false;
-  }
-
   // 前后灯和漆面共用三维边沿，左右两侧沿同一条对角线剖分。
   const lampStrip=(out,rows,front)=>{
     const mirror=([x,y,z])=>[-x,y,z];
@@ -1895,15 +1889,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       bumperStrip(grille,[[.539,.277,.297],[.61,.28,.381],[.704,.282,.312]]);
       endPanel(grille,rect(0,.407,.376,.121),false);
       doorMirrors(.878,.886,.054,trim);
-      break;
-    case 'gti7':
-      endPanel(grille,rect(0,.613,.954,.126),true);
-      bumperStrip(headlights,[[.487,.591,.663],[.731,.583,.688],[.841,.616,.708]]);
-      colouredStrip(0xbe1929,[[0,.563,.581],[.477,.563,.581]]);
-      bumperStrip(grille,[[0,.228,.434],[.477,.228,.434],[.582,.409,.434]]);
-      bumperStrip(taillights,[[.345,.813,.855],[.418,.782,.914],[.766,.749,.929],[.889,.74,.755]],false);
-      endPanel(grille,rect(0,.422,.448,.116),false);
-      mirrors(.921,.961,.79);
       break;
     case 'evo3':
       rectLights(.551,.563,.399,.132,true);
@@ -2021,6 +2006,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.615,.686,.25,.058,true);
       rectLights(.602,.750,.287,.080,false);
       break;
+    case 'gti7':
+    case 'golf7r':
     case 'prado14':
     case 'eg6':
     case 'ek9':
@@ -2042,7 +2029,16 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(mesh,'head',headlights);
       carMeshPart(mesh,'tail',taillights);
       if(mesh.accent)carMeshPart(mesh,'accent',grille);
-      if(mesh.housing)carFacets(parent,carMeshPart(mesh,'housing'),shape.blackMirrors?trim:paint).name='Mirror housings';
+      if(mesh.housing){
+        const housing=shape.silverMirrors
+          ?new T.MeshStandardMaterial({color:0xbbc5ce,roughness:.36,metalness:.49})
+          :shape.blackMirrors?trim:paint;
+        carFacets(parent,carMeshPart(mesh,'housing'),housing).name='Mirror housings';
+      }
+      if(mesh.red){
+        const red=new T.MeshStandardMaterial({color:0xe31e32,roughness:.52});
+        carFacets(parent,carMeshPart(mesh,'red'),red).castShadow=false;
+      }
       if(mesh.chrome){
         const chrome=new T.MeshStandardMaterial({color:0xedf1f5,roughness:.35,metalness:.38});
         carFacets(parent,carMeshPart(mesh,'chrome'),chrome).castShadow=false;
