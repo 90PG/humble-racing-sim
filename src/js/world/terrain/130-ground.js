@@ -203,6 +203,7 @@ function roadTri(x,z,A,B,W,W2,h,cap,cityShoulder=false){
 }
 let contactTmp=[];
 function contactHeight(x,z,hint,ref){
+  if(game.track.nation==='nz'&&typeof nzppPavement==='function'&&nzppPavement(x,z))return NZPP.y;
   let height;
   if(stream){
     const t=tileHeightAt(x,z);

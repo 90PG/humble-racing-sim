@@ -117,6 +117,9 @@ const BLOCKS = [
     'src/js/presentation/audio/473-engine-lab-audio.js',
     'src/js/presentation/audio/474-audio.js',
     'src/js/application/weather/476-weather.js',   // 动态天气：状态机、路面活参数、橡胶线/干燥线、环境视觉
+    'src/data/nz-172.js',
+    'src/js/presentation/three-renderer/322-cessna.js',
+    'src/js/application/477-flight.js',            // 飞行模式：SK-172 从路面起降（天气大气层 airAt 驱动）
     'src/js/application/race/480-race.js',
     'src/js/application/race/481-nz-circuit-entry.js',
     'src/js/application/player-motion.js']],
@@ -319,7 +322,7 @@ const HD_EXCLUDE = new Set([
 ]);
 const HD_INSERT = {
   'src/js/presentation/hud/520-hud.js': ['src/js/presentation/hud/521-nz-instruments.js'],
-  'src/js/world/062-nz-landmarks.js': ['src/js/world/062-nz-ferry.js'],
+  'src/js/world/062-nz-landmarks.js': ['src/js/world/062-nz-ferry.js','src/js/world/062-nzpp.js'],
   'src/js/presentation/three-renderer/100-renderer.js': [
     'src/js/presentation/three-renderer/101-photo-lens.js','src/js/presentation/three-renderer/102-ferry-film.js',
   ],

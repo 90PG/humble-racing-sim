@@ -388,7 +388,7 @@ function handleShortcuts(){
   if(game.input.consume('KeyB')){
     game.race.message(toggleHudMap()?t('toast.mapShown'):t('toast.mapHidden'),1);
   }
-  if(game.input.consume('KeyC'))selectCamera((cameraMode+1)%2);
+  if(!flying&&game.input.consume('KeyC'))selectCamera((cameraMode+1)%2);
   if(game.input.consume('KeyV')&&!(net.on&&game.race.state!=='title')){
     if(nzDriveGarageAvailable()){openDriveGarage();return}
     if(!isNzDrive())selectCar(nextCarType(),true);
