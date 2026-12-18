@@ -67,7 +67,9 @@ test('search matches localized names, prototype codes and aliases independent of
       ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
       ['G80 m3', 'm3g80'], ['NA8', 'na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
-      ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['toyota prado 2014','prado14'], ['霸道','prado14'],
+      ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
+      ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
+      ['toyota prado 2014','prado14'], ['霸道','prado14'],
       ['DC5 integra type-r','dc5'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
@@ -78,6 +80,8 @@ test('search matches localized names, prototype codes and aliases independent of
     ]) assert.deepEqual(ids(browse({query})), [id], query);
     for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
     assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
+    for (const query of ['Mk7','Volkswagen Golf','高尔夫']) assert.deepEqual(ids(browse({query})), ['gti7','golf7r']);
+    assert.deepEqual(ids(browse({make:'volkswagen', drive:'awd'})), ['golf7r']);
     assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
     for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na8','nb1','nb8','nc1','nc','nd']);
     assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
@@ -122,6 +126,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['nc',1120,'rwd',6,170,7000,189,5000],
     ['nd',1064,'rwd',6,184,7000,205,4000],
     ['gti7',1306,'fwd',6,220,4500,350,1500],
+    ['golf7r',1431,'awd',6,300,5550,380,1800],
     ['prado14',2170,'awd',5,276,5600,380,4400],
     ['tour01',1480,'rwd',5,280,6200,378,2400],
     ['dc5',1180,'fwd',6,220,8000,206,7000],

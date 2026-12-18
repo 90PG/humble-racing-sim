@@ -2,15 +2,15 @@
 
 飞行器另册 · [Cessna 172S](Cessna-172S/README.md)（手册三视图，后视待补）
 
-共 64 款，按游戏顺序排列。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。51 款有外部图纸或尺寸图，13 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共 65 款，按游戏顺序排列。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。52 款有外部图纸或尺寸图，13 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 27 款待补或复核 79 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 26 款待补或复核 77 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
-[车辆设计规范](../车辆设计规范.md) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+[车辆设计规范](../车辆设计规范.md) · [第七代 Golf GTI 与 R 对照](Volkswagen-Golf-GTI-Mk7/checks/model-comparison.png) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
 
 车型 | 游戏编号 | 正视 | 侧视 | 后视 | 俯视 | 实车照片
 --- | --- | --- | --- | --- | --- | ---
@@ -63,7 +63,8 @@
 [Mazda MX-5 NC1 RS](Mazda-MX-5-NC1/) | `nc1` | [正视](Mazda-MX-5-NC1/front.png) | [侧视](Mazda-MX-5-NC1/side.png) | [后视](Mazda-MX-5-NC1/rear.png) | [俯视](Mazda-MX-5-NC1/top.png) | [2 张](Mazda-MX-5-NC1/photos/)
 [Mazda MX-5 NC3 RS](Mazda-MX-5-NC3/) | `nc` | [正视](Mazda-MX-5-NC3/front.png) | [侧视](Mazda-MX-5-NC3/side.png) | [后视](Mazda-MX-5-NC3/rear.png) | [模型俯视](Mazda-MX-5-NC3/checks/model-top.png) | [2 张](Mazda-MX-5-NC3/photos/)
 [Mazda MX-5 ND](Mazda-MX-5-ND/) | `nd` | [正视](Mazda-MX-5-ND/front.png) | [侧视](Mazda-MX-5-ND/side.png) | [后视](Mazda-MX-5-ND/rear.png) | [模型俯视](Mazda-MX-5-ND/checks/model-top.png) | [1 张](Mazda-MX-5-ND/photos/)
-[Volkswagen Golf GTI Mk7 五门版 2013 6MT](Volkswagen-Golf-GTI-Mk7/) | `gti7` | [模型正视](Volkswagen-Golf-GTI-Mk7/checks/model-front.png) | [侧视](Volkswagen-Golf-GTI-Mk7/side.png) | [模型后视](Volkswagen-Golf-GTI-Mk7/checks/model-rear.png) | [俯视](Volkswagen-Golf-GTI-Mk7/top.png) | [2 张](Volkswagen-Golf-GTI-Mk7/photos/)
+[Volkswagen Golf GTI Mk7 五门版 2013 6MT](Volkswagen-Golf-GTI-Mk7/) | `gti7` | [正视](Volkswagen-Golf-GTI-Mk7/front.png) | [侧视](Volkswagen-Golf-GTI-Mk7/side.png) | [后视](Volkswagen-Golf-GTI-Mk7/rear.png) | [俯视](Volkswagen-Golf-GTI-Mk7/top.png) | [8 张实车照与叠图](Volkswagen-Golf-GTI-Mk7/README.md)
+[Volkswagen Golf R Mk7 五门版 2014 4MOTION 6MT](Volkswagen-Golf-R-Mk7/) | `golf7r` | [正视](Volkswagen-Golf-R-Mk7/front.png) | [侧视](Volkswagen-Golf-R-Mk7/side.png) | [后视](Volkswagen-Golf-R-Mk7/rear.png) | [俯视](Volkswagen-Golf-R-Mk7/top.png) | [11 张实车照与叠图](Volkswagen-Golf-R-Mk7/README.md)
 [Toyota Land Cruiser Prado 4.0 TZ 2014 5AT](Toyota-Prado-150/) | `prado14` | [正视](Toyota-Prado-150/front.png) | [侧视](Toyota-Prado-150/side.png) | [后视](Toyota-Prado-150/rear.png) | [俯视](Toyota-Prado-150/top.png) | [3 张实车照与叠图](Toyota-Prado-150/README.md)
 [Honda Integra Type R DC5 2001 6MT](Honda-Integra-DC5/) | `dc5` | [正视](Honda-Integra-DC5/front.png) | [侧视](Honda-Integra-DC5/side.png) | [后视](Honda-Integra-DC5/rear.png) | [俯视](Honda-Integra-DC5/top.png) | [前期三门版、10 张实车照与叠图](Honda-Integra-DC5/README.md)
 [Honda Civic SiR EG6 1993 5MT](Honda-Civic-EG6/) | `eg6` | [正视](Honda-Civic-EG6/front.png) | [侧视](Honda-Civic-EG6/side.png) | [后视](Honda-Civic-EG6/rear.png) | [俯视](Honda-Civic-EG6/top.png) | [原厂四视图、8 张实车照与叠图](Honda-Civic-EG6/README.md)
