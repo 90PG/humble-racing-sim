@@ -82,7 +82,7 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
-for(const id of ['city13','zc31s','fit01','fit08','fit14','fit20','dc5','ek9','eg6','broncoraptor','prado14','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['city13','zc31s','fit01','fit08','fit14','fit20','dc5','ek9','eg6','broncoraptor','prado14','x6mf96','m3g80','e82135i','e87120i','gti7','golf7r','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const screen=windscreenVertices(p,n);
   const normals=new Map();
@@ -121,6 +121,22 @@ for(const id of ['e82135i','e87120i'])test(id+' side windows and both screens bo
     for(const [a,b] of [front,rear]){
       const crown=y((a+b)/2)-(y(a)+y(b))/2;
       assert.ok(crown>.006&&crown<.035,id+' screen at '+[x,a,b,crown]);
+    }
+  }
+});
+
+for(const id of ['gti7','golf7r'])test(id+' glazing bows out between both rows of seats and over each screen',()=>{
+  const seen=glassProbe(id),drop=id==='golf7r'?.006:0;
+  for(const side of [-1,1])for(const z of [0,-.46,-.9]){
+    const x=y=>side*seen([side*2,y-drop,z],[-side,0,0]).x;
+    const rise=x(1.15)-(x(1.025)+x(1.275))/2;
+    assert.ok(rise>.005&&rise<.02,id+' side glass at '+[side,z,rise]);
+  }
+  for(const x of [-.4,-.2,0,.2,.4]){
+    const y=z=>seen([x,2,z],[0,-1,0]).y;
+    for(const [a,b] of [[.36,1.07],[-1.875,-1.685]]){
+      const rise=y((a+b)/2)-(y(a)+y(b))/2;
+      assert.ok(rise>.005&&rise<.035,id+' screen at '+[x,a,b,rise]);
     }
   }
 });

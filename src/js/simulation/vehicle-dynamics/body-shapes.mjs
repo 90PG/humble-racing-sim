@@ -9,6 +9,7 @@ import {shogunCab} from './shogun-cab.mjs';
 import {broncoMesh} from './bronco-mesh.mjs';
 import {e82Mesh,e82Roofline,e82SideGlass} from './e82-mesh.mjs';
 import {e87Mesh,e87Roofline,e87SideGlass} from './e87-mesh.mjs';
+import {gti7Mesh,gti7Roofline,gti7SideGlass,golf7rMesh,golf7rRoofline,golf7rSideGlass} from './golf7-mesh.mjs';
 import {fit01Shape,fit08Shape,fit14Shape,fit20Shape} from './fit-mesh.mjs';
 import {dc5Mesh,dc5Roofline,dc5SideGlass} from './dc5-mesh.mjs';
 import {e90Mesh} from './e90-mesh.mjs';
@@ -34,6 +35,21 @@ function f458Shape(mesh,special){
     windscreen:[.823-drop,.742,1.39,1.213-drop,.546,.377],
     roofline:profile([[.859,.804],[.335,1.162],[.07,1.213],[-.322,1.196],[-.518,1.16],[-.812,.986],[-.317,.882],[.339,.806]]),
     sideGlass:profile([[.759,.827],[.255,1.115],[.067,1.146],[-.328,1.097],[-.702,1.002],[-.307,.923],[.258,.852]])
+  };
+}
+
+// Mk7 前期欧规五门。R 车高低 6 mm，已计入 Blender 顶点和窗线，装配时不再下移。
+function golf7Shape(r){
+  const drop=r?.006:0;
+  return {
+    mesh:r?golf7rMesh:gti7Mesh,roofline:r?golf7rRoofline:gti7Roofline,sideGlass:r?golf7rSideGlass:gti7SideGlass,
+    rimColor:r?0xc1c6cd:0xaeb4bc,silverMirrors:r,sill:.194-drop,frontSill:.194-drop,archLiners:true,
+    headIntensity:.5,paintRoughness:.4,
+    body:[[r?-2.086:-2.0825,0,.594-drop],[-1.3155,.883714,.900043-drop],
+      [1.3155,.8995,.807958-drop],[r?2.19:2.1855,0,.518-drop]],
+    cabin:[[.886544-drop,.8225,-1.448,.943,.7809,.994139-drop],[1.419-drop,.5688,-.501,.005,.5596,1.442-drop]],
+    windscreen:[.978-drop,.726,1.13,1.442-drop],
+    headCenter:[.675,.675-drop,1.9112],rearIndicator:[.702,.888-drop,-1.78745]
   };
 }
 
@@ -436,17 +452,8 @@ const CAR_SHAPES={
     glassRoof:[0,5],roofRoll:[1.33,.55],
     sideGlass:[[.748,.941],[.357,1.366],[-1.213,1.379],[-1.488,.965]]
   },
-  gti7:{
-    rimColor:0x777f89,sill:.141,frontSill:.141,bumperInset:.06,frontInset:0,sideTaper:.064,archLiners:true,
-    body:[[-2.0985,.766,.989],[-1.751,.8995,1.003],[1.76,.8995,.796],[2.1695,.788,.69]],
-    noseEdge:[[0,2.1695],[.477,2.1695],[.731,2.099],[.841,1.979],[.879,1.906]],
-    cabin:[[.834,.787,-1.9965,1.076,.765,.989],[1.442,.624,-1.604,.29,.645,1.403]],
-    roofline:[[1.076,.834],[.284,1.322],[-.025,1.409],[-.658,1.442],[-1.59,1.404],
-      [-1.856,1.37],[-1.745,1.318],[-1.9965,.989]],
-    glassRoof:[0,6],
-    sideGlass:[[.953,.859],[.215,1.292],[-.062,1.364],[-.64,1.386],[-1.136,1.354],
-      [-1.298,1.056],[-1.269,.984]]
-  },
+  gti7:golf7Shape(false),
+  golf7r:golf7Shape(true),
   // 日规 J150 中期五门。侧窗、窗框和灯角与 Blender 导出数据共用取点。
   prado14:{
     mesh:pradoMesh,rimColor:0xb8bdc0,sill:.309,frontSill:.387,archLiners:true,

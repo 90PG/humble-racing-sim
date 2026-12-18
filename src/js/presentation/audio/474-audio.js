@@ -60,6 +60,7 @@ const ENGINE_SOUND={
   nc:roadSound(1.19,1.01,193,470,.24),
   nd:roadSound(1.14,1.03,198,504,.233),
   gti7:roadSound(1.18,1.08,179,358,.283,{turbo:[1450,3150]}),
+  golf7r:roadSound(1.23,1.12,177,351,.296,{turbo:[1650,3520]}),
   prado14:roadSound(1.41,1.32,153,301,.372,{banks:SIX_BANKS}),
   gtir:        roadSound(1.08,.98,169,398,.24,{turbo:[2400,4400]}),
   evo3:roadSound(1.15,.967,199,417,.245,{turbo:[2150,4100]}),

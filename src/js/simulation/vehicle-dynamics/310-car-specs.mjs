@@ -38,7 +38,8 @@ export function createPowertrain(context){
     nc1:'马自达 MX-5（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
     nc:'马自达 MX-5（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
     nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
-    gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，220 PS）',
+    gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）',
+    golf7r:'大众 Golf R（Mk7 2014 欧规五门，EA888 CJXC，4MOTION，6MT，300 PS）',
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
     dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
     eg6:'本田 Civic SiR（EG6 1993 日规，B16A，170 PS）',
@@ -250,6 +251,20 @@ export function createPowertrain(context){
       boostRate:8,highFinal:{from:5,ratio:3.087},
       torqueCurve:[[800,139],[1200,257],[1500,350],[4400,350],[4500,343.371],[4750,324.39],[5000,308.17],[5250,293.49],[5500,280.15],[5750,267.96],[6000,256.81],[6200,249],[6600,213],[6800,183]],
       topSpeed:246/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000294,suspK:46500,suspD:3890,travel:.135
+    },
+    // 2014 欧规五门 6MT。前偏分配与中央耦合器近似第五代 4MOTION 的带载状态。
+    golf7r:{
+      id:'golf7r',name:'Mk7 R · 涡轮四驱掀背',tag:'Mk7 R',cyl:4,drive:'awd',
+      paintColor:0x2353ae,caliperColor:0x262a30,rideLift:0,
+      wheelbase:2.63,bodyLength:4.276,mass:1431,cgHeight:.497,wheelR:.3116,tw:1.528,axleTracks:[1.541,1.515],
+      wdF:.59,rollF:.55,bal:.04,maxSteer:.615,brakeForce:23200,tire:5,tyreW:[225,225],tyreProfile:[[40,18],[40,18]],
+      maxRpm:7000,redline:6800,shiftUp:6540,shiftDn:2850,idleRpm:800,launchRpm:3500,pedalRate:10,shiftTime:.215,
+      gears:[3.357,2.086,1.481,1.088,1.096,.911],final:4.235,highFinal:{from:5,ratio:3.272},reverseRatio:3.989*3.272,
+      boostRate:7,frontDrive:.6,diff:{centre:{preload:32,lock:.33,coast:.08}},
+      // 380 N·m 至 5500 rpm，约 5550 rpm 达到 300 PS。平台内各段插值也限制在额定功率附近。
+      torqueCurve:[[800,132],[1200,224],[1500,302],[1800,380],[5500,380],[5550,379.648],[5650,372.68],
+        [5850,359.939],[6050,348.04],[6200,339.62],[6500,310],[6800,273],[7000,236]],
+      topSpeed:250/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:.000305,suspK:51600,suspD:4170,travel:.13
     },
     prado14:{
       id:'prado14',name:'J150 4.0 TZ · 全时四驱越野',tag:'J150 4.0 TZ',cyl:6,drive:'awd',
