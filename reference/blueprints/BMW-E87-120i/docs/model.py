@@ -105,7 +105,7 @@ def crease(z):
     return 906-.027*(z+1330)
 
 # The forward crease terminates directly above a wheel-arch vertex.
-arch_fold = 1425.024
+arch_fold = 1484
 
 def width(z):
     return 874-.005*(z+1330)+(.107 if coupe else .119)*min(0,z+1330)-.052*max(0,z-arch_fold)
@@ -160,13 +160,15 @@ def intersect(a,b,c,line):
 
 # Both models share the outer lens and front wing. The lower valance,
 # side glass, roof, rear bumper and tail lamps differ between bodies.
-nose = End(1,(326,650,1988,-.103,-.15),(326,650,1988,-.520,-.15),
-           (772,650,1693,-1.37,-.81))
-front_rim = [(0,520,2081),(280,520,2081),(533,520,2000),nose.point(2,726,520)]
+# Anchor the outer lamp plane at the end of the wing crease so the
+# shoulder holds its width above the lens in a three-quarter view.
+F = side(arch_fold,crease(arch_fold))
+nose = End(1,(326,650,1988,-.103,-.15),(326,650,1988,-.520,-.15),(*F,-1.23,-.60))
+front_rim = [(0,520,2081),(280,520,2081),(533,520,2000),(726,520,1861)]
 if coupe:
     rear_rim = [(0,632,-2279),(370,632,-2279),(600,632,-2184),(713,632,-2100)]
-    tail = End(-1,(0,803,2217,-.012,-.05),(445,803,2180,-.445,-.105),
-               (750,803,1870,-1.91,-.61))
+    tail = End(-1,(0,803,2217,-.012,-.05),(445,803,2180,-.45,-.18),
+               (750,803,1911,-2.93,-.51))
 else:
     rear_rim = [(0,633,-2158),(270,633,-2158),(598,633,-2062),(698,633,-1978)]
     tail = End(-1,(0,860,2070,-.089,-.024),(485,745,2017,-.6,-.13),
@@ -183,7 +185,7 @@ def bevel(end,rim,y,outer,return_z=None):
     paint(b,c,rim[2],rim[1])
     paint(c,rim[2],rim[3])
     if end is nose:
-        # The outer lens facet runs directly to the bumper corner.
+        # The lip projects independently below the outer lamp plane.
         rim.append(d)
         paint(c,d,rim[3])
     elif return_z is None:
@@ -197,13 +199,11 @@ def bevel(end,rim,y,outer,return_z=None):
 
 # The lamp shelf narrows towards the outer corner of the valance.
 front_low = bevel(nose,front_rim,526,520)
-rear_low = bevel(tail,rear_rim,664,704,-1842) if coupe else bevel(tail,rear_rim,659,698)
+rear_low = bevel(tail,rear_rim,664,704,-1832) if coupe else bevel(tail,rear_rim,659,698)
 
 # The door plane folds at the front of the front arch and above the rear hub.
 A,D = belt(705),belt(-1475 if coupe else -1585)
 K = side(-1330,crease(-1330))
-F = nose.edge(flank,crease)
-assert abs(F[2]-arch_fold)<.001
 
 def rear_crease(z):
     return solve(lambda h:flank(z,h)-shoulder(z,h))
@@ -230,11 +230,11 @@ def lights(group,low,high,bottom,top,ledge):
         paint(high[i],*hi,high[i+1],*(ledge if i==2 else ()))
     paint(low[3],high[3],top[-1][-1],bottom[-1][-1])
 
-a,b = nose.joint(2,610 if coupe else 616),nose.joint(2,759)
-tip = nose.point(2,794,709) if coupe else nose.point(2,797,705)
-brow = nose.point(2,698,751) if coupe else nose.point(2,669,754)
+a,b = nose.joint(2,603 if coupe else 611),nose.joint(2,759)
+tip = nose.point(2,805,709) if coupe else nose.point(2,808,705)
+brow = nose.point(2,716,751) if coupe else nose.point(2,692,754)
 lights('head',front_low,(f0,f1,f2,F),[
-    [nose.point(1,360,604),nose.point(1,506,600),nose.point(1,596,587),a],
+    [nose.point(1,365,604),nose.point(1,506,600),nose.point(1,596,587),a],
     [a,nose.point(2,771,655) if coupe else nose.point(2,772,646),tip]
 ],[
     [nose.point(1,374,676),nose.point(1,405,730),nose.point(1,494,759 if coupe else 754),b],
@@ -242,16 +242,20 @@ lights('head',front_low,(f0,f1,f2,F),[
 ],(ridge,))
 
 if coupe:
-    r0,r1,r2 = tail.point(0,0,1035),tail.joint(1,1003),tail.joint(2,917)
-    corner = tail.edge(shoulder,1016)
+    # Carry the deck out to the lamp fold. Keep the panel from the
+    # backlight to the outer corner planar as the shoulder turns in.
+    back = [(0,1057,-1795),(400,1056,-1733),(617,1064,-1628)]
+    r0,r1 = tail.point(0,0,1035),tail.joint(1,1018)
+    corner = tail.edge(shoulder,1032)
+    r2 = intersect(back[1],r1,corner,lambda h:tail.joint(2,h))
     a,b = tail.joint(2,705),tail.joint(2,890)
-    tip = tail.point(2,752,842)
+    tip = tail.point(2,763,842)
     lights('tail',rear_low,(r0,r1,r2,R),[
         [tail.point(1,407,703),a],
-        [a,tail.point(2,746,715),tip]
+        [a,tail.point(2,757,715),tip]
     ],[
         [tail.point(1,448,813),tail.point(1,556,837),tail.point(1,584,884),b],
-        [b,tail.point(2,727,885),tip]
+        [b,tail.point(2,742,885),tip]
     ],(corner,))
 else:
     r0,r1,r2 = tail.point(0,0,966),tail.joint(1,964),tail.joint(2,1017)
@@ -323,7 +327,7 @@ def arch(z,inner,span,apex,heights,offsets):
     return lip,[lip[0],a,b,lip[-1]],seam
 
 front,front_base,front_sill = arch(1330,390,381,(110,895),
-    [198,462,655,701,711,655,462,sill],[381,370,212,arch_fold-1330,0,-212,-370,-381])
+    [198,462,655,686,711,655,462,sill],[381,370,212,arch_fold-1330,0,-212,-370,-381])
 rear,rear_base,rear_sill = arch(-1330,510,510,(370,925),
     [sill,460,649,705,649,460,rear_floor(-1708)],[378,365,203,0,-203,-365,-378])
 paint(front_rim[-1],F,*front[3::-1])
@@ -378,9 +382,10 @@ def post(z,h):
 
 if coupe:
     a5 = roof_edge(peak[1],a4,(0,1350,-1200),-1086)
-    back = [(0,1057,-1795),(400,1056,-1733),(617,1064,-1628)]
     lintel = [(0,1350,-1200),intersect(peak[1],a4,(0,1350,-1200),lambda h:post(-1118,h))]
-    fan('paint',back[1],back[0],r0,r1,r2,corner,back[2])
+    fan('paint',back[1],back[0],r0,r1)
+    paint(back[1],r1,r2,corner)
+    paint(back[1],corner,back[2])
     paint(D,corner,back[2])
     screen(back,lintel,(0,1225,-1506),(393,1216,-1442))
     w = [pillar(z,y) for z,y in [
