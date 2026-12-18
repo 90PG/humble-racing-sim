@@ -15,8 +15,9 @@ const {buildCarCabin,buildUtilityShell}=vm.runInNewContext(source+'\n({buildCarC
 
 // Once a curved windscreen has interior points, some of its triangles can lie
 // entirely on one side of the car. Exclude the complete centre-crossing panes.
-function windscreenVertices(p){
-  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
+// Swift shares the A-pillar edge. Follow triangles across smooth joins only.
+function windscreenVertices(p,n){
+  const key=i=>[p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)].join(',');
   const connected=new Set();
   for(let i=0;i<p.count;i++)if(p.getX(i)===0)connected.add(key(i));
   let size;
@@ -52,7 +53,7 @@ test('each closed cabin has a single glass panel covering each full side window'
         // roof triangles can project across the side without being a pillar.
         if(shape.mesh&&mesh.material===roof)continue;
         const p=mesh.geometry.attributes.position;
-        const screen=(shape.glassCurve||shape.mesh)&&mesh.material===glass?windscreenVertices(p):null;
+        const screen=(shape.glassCurve||shape.mesh)&&mesh.material===glass?windscreenVertices(p,mesh.geometry.attributes.normal):null;
         for(let i=0;i<p.count;i+=3){
           if(screen?.(i))continue;
           if(![i,i+1,i+2].every(j=>side*p.getX(j)>0))continue;
@@ -81,11 +82,12 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
-for(const id of ['fit01','fit08','fit14','fit20','prado14','dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['city13','zc31s','fit01','fit08','fit14','fit20','prado14','dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
+  const screen=windscreenVertices(p,n);
   const normals=new Map();
   for(let i=0;i<p.count;i++){
-    const key=[p.getX(i),p.getY(i),p.getZ(i)].join(',');
+    const key=[screen(i),p.getX(i),p.getY(i),p.getZ(i)].join(',');
     const normal=new T.Vector3().fromBufferAttribute(n,i);
     assert.ok(Math.abs(normal.length()-1)<1e-5);
     if(normals.has(key))assert.ok(normal.dot(normals.get(key))>.99999,'split reflection at '+key);
