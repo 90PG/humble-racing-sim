@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {CAR_ORDER,GameContext,resolveSettings,settingsForSave} from '../src/js/application/runtime.mjs';
+
+const {CAR_SPECS}=new GameContext().simulation;
+const hud=file=>readFileSync(new URL('../src/js/presentation/hud/'+file,import.meta.url),'utf8');
+const instruments=hud('521-nz-instruments.js');
+
+test('dashboard choice survives a lesson save and falls back for old or invalid preferences',()=>{
+  for(const value of [undefined,true,'custom','constructor']){
+    assert.equal(resolveSettings({dashboard:value}).dashboard,'universal');
+  }
+  for(const dashboard of ['universal','personal']){
+    const settings=resolveSettings({dashboard,car:'s2000'},{touch:true});
+    const restored=resolveSettings(JSON.parse(JSON.stringify(settingsForSave(settings,'ek9'))));
+    assert.equal(restored.dashboard,dashboard);
+    assert.equal(restored.car,'ek9');
+  }
+});
+
+test('every playable vehicle has valid full and compact scales and all three live readings',()=>{
+  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  for(const id of CAR_ORDER){
+    const face=faces[id],spec=CAR_SPECS[id];
+    assert.ok(face,id);
+    if(face.tach)assert.ok(face.tach*1000>=spec.maxRpm,id+' tach limit');
+    for(const compact of [false,true]){
+      const svg=draw(face,spec,compact);
+      assert.doesNotMatch(svg,/NaN|Infinity|undefined/,id);
+      for(const value of ['speed','rpm','gear']){
+        assert.equal(svg.split('data-reading="'+value+'"').length,2,id+' '+value);
+      }
+    }
+  }
+});
+
+test('shared HUD converts reverse, neutral, electric drive and 5-digit engine speeds consistently',()=>{
+  const readings=[],car={},game={car,instruments:{update(...args){readings.push(args);return true}}};
+  const draw=vm.runInNewContext(hud('520-hud.js')+'\nupdateHudInstruments',
+    {game,settings:{dashboard:'personal'},$:()=>null});
+  for(const [id,speed,gear,shown,rpm,hot] of [
+    ['mc22',-12.5,-1,'R',18375,true],['s2000',0,0,'N',900,false],
+    ['taycan',30,2,'D',18000,false],['taycan',-10,-1,'R',1250,false],
+    ['fv2653',25,12,'12',1630,false],
+  ]){
+    Object.assign(car,{spec:CAR_SPECS[id],speed,gear,rpmVal:rpm+.2});
+    draw(car.spec);
+    assert.deepEqual(readings.pop(),['personal',car,Math.round(Math.abs(speed)*3.6),rpm,shown,hot]);
+  }
+});
+
+test('G ball shows felt load, braking moves it forward and cornering moves it outwards',()=>{
+  const create=vm.runInNewContext(instruments+'\ncreateGForceDial',{hudCls(){}});
+  let position;
+  const dial=create({querySelector:id=>({
+    setAttribute(_,value){if(id==='#g-dot')position=value.match(/-?[\d.]+/g).map(Number)},
+  })});
+  const sample=(forward,left)=>{
+    dial(forward,left,Math.hypot(forward,left));
+    return position;
+  };
+  assert.deepEqual(sample(-1,0),[0,-28]);
+  assert.deepEqual(sample(1,0),[0,28]);
+  assert.deepEqual(sample(0,.5),[14,0]);
+  assert.deepEqual(sample(0,-.5),[-14,0]);
+  // Heavy braking into a left turn pins the ball to the rim, preserving direction.
+  const [x,y]=sample(-4,3);
+  assert.ok(Math.abs(Math.hypot(x,y)-42)<.1);
+  assert.ok(x>0&&y<0&&Math.abs(x/y+.75)<.01);
+  assert.deepEqual(sample(0,0),[0,0]);
+});

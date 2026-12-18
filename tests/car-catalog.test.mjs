@@ -1,0 +1,222 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {CAR_BRAND_ORDER, CAR_CATALOG, CAR_FACETS, CAR_GROUPS, CAR_SORTS, carFilterLabel, createCarCatalog} from '../src/js/presentation/hud/car-catalog.mjs';
+import {t, setLang} from '../src/js/infrastructure/i18n/index.mjs';
+
+function ids(view) {
+  return view.results.map(item => item.id);
+}
+
+async function garage() {
+  const {GameContext, CAR_ORDER} = await import('../src/js/application/runtime.mjs');
+  const game = new GameContext();
+  const {CAR_SPECS, CAR_PROTO, engineTorque, upgradeSig} = game.simulation;
+  const hud = readFileSync(new URL('../src/js/presentation/hud/540-car-ui.js', import.meta.url), 'utf8');
+  const peaks = vm.runInNewContext(hud + '\nspecPeaks', {engineTorque});
+  const browse = createCarCatalog({order:CAR_ORDER, specs:CAR_SPECS, prototypes:CAR_PROTO, peaks, upgradeSig});
+  return {game, browse, order:CAR_ORDER};
+}
+
+test('each selectable model is classified and every control has a localized label', async () => {
+  for (const lang of ['zh', 'en']) {
+    setLang(lang);
+    for (const [key, options] of Object.entries({group:CAR_GROUPS, ...CAR_FACETS, sort:CAR_SORTS})) {
+      for (const value of options) {
+        const name = carFilterLabel(key, value, t);
+        assert.ok(name && !/^(cars|menu|carSpec)\.|\{/.test(name), [lang,key,value,name].join(' '));
+      }
+    }
+  }
+  const {game, browse, order} = await garage();
+  const {results, counts} = browse();
+  assert.deepEqual(Object.keys(CAR_CATALOG).sort(), [...order].sort());
+  assert.deepEqual(ids(browse()), order);
+  for (const {id, group, engine, ...item} of results) {
+    assert.ok(CAR_GROUPS.includes(group));
+    const spec = game.simulation.CAR_SPECS[id];
+    assert.equal(engine === 'electric', !!spec.electric);
+    assert.equal(item.drive, spec.drive);
+    assert.equal(item.cylinders, spec.bicycle ? 'pedal' : String(spec.cyl));
+    for (const [field, options] of Object.entries(CAR_FACETS)) {
+      assert.ok(options.includes(field === 'engine' ? engine : item[field]), id + ' ' + field);
+    }
+  }
+  assert.equal(counts.group.all, order.length);
+  // 品牌代称序（轮毂式隐名）：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
+  assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
+  assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
+  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','eg6','ek9','s2000','fit08','fit14','fit01','fit20','monkey125','mc22']);
+  assert.equal(counts.make.bike, undefined);
+  assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
+  assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
+  assert.deepEqual(ids(browse({query:'半挂'})), ['fv2653','fp1640']);
+  assert.deepEqual(ids(browse({group:'bike'})), ['monkey125','mc22','r1','mt03','sv650','gsxr750','vstrom650','cf450sr','zx820rr']);
+  assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);
+  assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'liftback10']);
+  assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
+  assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'prado14', 'broncoraptor', 'utility16']);
+});
+
+test('search matches localized names, prototype codes and aliases independent of UI language', async () => {
+  const {browse, order} = await garage();
+  for (const lang of ['zh', 'en']) {
+    setLang(lang);
+    for (const [query, id] of [
+      ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
+      ['G80 m3', 'm3g80'], ['NA8', 'na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
+      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
+      ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['toyota prado 2014','prado14'], ['霸道','prado14'],
+      ['DC5 integra type-r','dc5'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
+      ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
+      ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
+      ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['普锐斯', 'liftback10'], ['zze122', 'sedan05'],
+      ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
+      ['458 speciale', 'f458speciale'], ['V8 赛道版', 'f458speciale'], ['EK9', 'ek9'],
+      ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
+    ]) assert.deepEqual(ids(browse({query})), [id], query);
+    for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
+    assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
+    assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
+    for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na8','nb1','nb8','nc1','nc','nd']);
+    assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
+    assert.deepEqual(ids(browse({query:'MX5 后期'})), ['nb8','nc']);
+    assert.deepEqual(ids(browse({query:'NB MX5'})), ['nb1','nb8']);
+    assert.deepEqual(ids(browse({query:'NC MX5'})), ['nc1','nc']);
+    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9']);
+    assert.deepEqual(ids(browse({query:'飞度'})), ['fit08','fit14','fit01','fit20']);
+    assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
+    assert.deepEqual(ids(browse({query:'Fit 1.5L',engine:'na'})), ['fit08','fit14','fit01','fit20']);
+    assert.deepEqual(ids(browse({query:'飞度 5MT'})), ['fit08','fit01']);
+    assert.deepEqual(ids(browse({query:'Fit 6MT'})), ['fit14']);
+    assert.deepEqual(ids(browse({query:'飞度 CVT'})), ['fit20']);
+    for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','liftback10']);
+    assert.deepEqual(ids(browse({query:'rally'})), ids(browse({group:'rally'})));
+    assert.deepEqual(ids(browse({query:'4WD'})), ids(browse({drive:'awd'})));
+    assert.deepEqual(ids(browse({query:'3缸'})), ids(browse({cylinders:'3'})));
+    assert.deepEqual(ids(browse({query:'  '})), order);
+    assert.deepEqual(ids(browse({query:'not-a-car'})), []);
+  }
+});
+
+test('production road cars deliver their rated output at the crank and retain their stock driveline', async () => {
+  const {game} = await garage();
+  const {CAR_SPECS, engineTorque, totalGearRatio} = game.simulation;
+  // Market and trim references in 车辆设计规范.md. PS is metric horsepower.
+  for (const [id, kg, drive, gears, ps, peakRpm, nm, torqueRpm] of [
+    ['fit01',1000,'fwd',5,110,5800,143,4800],
+    ['fit08',1050,'fwd',5,120,6600,145,4800],
+    ['fit14',1070,'fwd',6,132,6600,155,4600],
+    ['fit20',1090,'fwd',1,118,6600,142,4300],
+    ['e90323',1510,'rwd',6,177,5800,230,3500],
+    ['e60535d',1660,'rwd',6,286,4400,580,1750],
+    ['cl7',1390,'fwd',6,220,8000,206,6000],
+    ['r53',1140,'fwd',6,170,6000,220,4000],
+    ['e46330ci',1400,'rwd',5,231,5900,300,3500],
+    ['e46330cd',1540,'rwd',6,204,4000,410,1500],
+    ['e82135i',1485,'rwd',6,306,5800,400,1300],
+    ['nb1',1030,'rwd',6,145,6500,163,5000],
+    ['nb8',1080,'rwd',6,160,7000,170,5500],
+    ['nc1',1100,'rwd',6,170,6700,189,5000],
+    ['nc',1120,'rwd',6,170,7000,189,5000],
+    ['nd',1064,'rwd',6,184,7000,205,4000],
+    ['gti7',1306,'fwd',6,220,4500,350,1500],
+    ['prado14',2170,'awd',5,276,5600,380,4400],
+    ['tour01',1480,'rwd',5,280,6200,378,2400],
+    ['dc5',1180,'fwd',6,220,8000,206,7000],
+    ['eg6',1040,'fwd',5,170,7800,157,7300],
+    ['gtir',1220,'awd',5,230,6400,284,4800],
+    ['evo3',1260,'awd',5,270,6250,309,3000],
+    ['e87120i',1300,'rwd',6,170,6700,210,4250],
+  ]) {
+    const sp = CAR_SPECS[id];
+    assert.deepEqual([sp.mass, sp.drive, sp.gears.length], [kg, drive, gears], id);
+    for (let gear = 2; gear <= gears; gear++) {
+      assert.ok(totalGearRatio(sp, gear) < totalGearRatio(sp, gear - 1), id);
+    }
+    const power = rpm => engineTorque(rpm, sp) * rpm * Math.PI / (30 * 735.49875);
+    assert.equal(Math.round(engineTorque(torqueRpm, sp)), nm, id);
+    assert.equal(Math.round(power(peakRpm)), ps, id);
+    for (let rpm = sp.idleRpm; rpm <= sp.redline; rpm += 10) {
+      assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
+    }
+  }
+});
+
+test('Fit HOME holds peak-power rpm in D and lowers revs continuously at cruise', async () => {
+  const {game} = await garage();
+  const {CAR_SPECS, resetPowertrain, stepPowertrain, totalGearRatio} = game.simulation;
+  const spec = CAR_SPECS.fit20, car = {spec};
+  resetPowertrain(car);
+  const run = (kmh, throttle) => {
+    for (let i=0; i<240; i++) {
+      const accel = stepPowertrain(car, {throttle,brake:0}, kmh/3.6, 1/120);
+      assert.ok(Number.isFinite(accel));
+      assert.equal(car.shiftT, 0);
+    }
+    return Math.round(car.rpmVal);
+  };
+  assert.equal(run(0, 0), 800);
+  assert.equal(car.gear, 0);
+  for (const speed of [70, 90, 110, 130]) {
+    assert.equal(run(speed, 1), 6600);
+    assert.equal(car.gear, 1);
+  }
+  const partial = run(100, .55), cruise = run(100, .2);
+  assert.ok(cruise > 1500 && cruise < 2200 && partial > cruise && partial < 6600);
+  assert.equal(totalGearRatio(spec, 1, 100, 1), 2.526*4.992);
+  assert.equal(totalGearRatio(spec, 1, 1200, 0), .408*4.992);
+  run(-10, 0);
+  assert.equal(car.gear, -1);
+});
+
+test('counts reflect the result of replacing just that criterion', async () => {
+  const {browse} = await garage();
+  for (const criteria of [{}, {group:'race', drive:'rwd', cylinders:'6'}, {query:'toyota', body:'hatch'}, {drive:'fwd', engine:'electric'}]) {
+    const {counts} = browse(criteria);
+    for (const [key, options] of Object.entries({group:CAR_GROUPS, ...CAR_FACETS})) {
+      for (const value of ['all', ...options]) {
+        assert.equal(counts[key][value] || 0, browse({...criteria, [key]:value}).results.length, key + '/' + value);
+      }
+    }
+  }
+  assert.deepEqual(ids(browse({group:'race', make:'bmw', drive:'rwd', engine:'turbo', cylinders:'6', body:'sedan', power:'250', weight:'1500', upgrades:'stock'})), ['e90']);
+});
+
+test('live upgrades refresh filter membership without rebuilding the catalog', async () => {
+  const {browse, game} = await garage();
+  const original = browse({query:'gt93'}).results[0];
+  assert.equal(original.weight, '1500');
+  assert.deepEqual(ids(browse({upgrades:'upgraded'})), []);
+  Object.assign(game.settings.upgrades.gt93, {p:3, w:2});
+  game.simulation.applySpec('gt93');
+  const changed = browse({upgrades:'upgraded', weight:'1200'});
+  assert.deepEqual(ids(changed), ['gt93']);
+  assert.ok(changed.results[0].ps > original.ps);
+  assert.deepEqual(ids(browse({query:'gt93', weight:'1500'})), []);
+});
+
+test('bands include their lower bounds, sorting is stable and acceleration runs only on request', () => {
+  const order = ['ek9','e90','c6z06','taycan'];
+  const specs = Object.fromEntries(order.map((id, i) => [id, {
+    id, mass:[1199,1200,1499,2100][i], ps:[149,150,150,600][i],
+    time:[null,7,6,3][i], drive:'rwd', cyl:4,
+  }]));
+  const calls = [];
+  const browse = createCarCatalog({order, specs, prototypes:{}, peaks:s => s, upgradeSig:() => '',
+    acceleration:(s, surface) => { calls.push([s.id, surface]); return {zeroTo100:s.time} }});
+  assert.deepEqual(ids(browse({power:'0', weight:'0'})), ['ek9']);
+  assert.deepEqual(ids(browse({power:'150', weight:'1200'})), ['e90', 'c6z06']);
+  assert.deepEqual(ids(browse({power:'600', weight:'2100'})), ['taycan']);
+  assert.deepEqual(ids(browse({sort:'powerDesc'})), ['taycan','e90','c6z06','ek9']);
+  assert.deepEqual(ids(browse({sort:'powerAsc'})), order);
+  assert.deepEqual(ids(browse({sort:'heavy'})), [...order].reverse());
+  assert.deepEqual(ids(browse({sort:'light'})), order);
+  assert.deepEqual(ids(browse({sort:'ratio'})), ['taycan','e90','ek9','c6z06']);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(ids(browse({sort:'sprint', power:'150'})), ['c6z06','e90']);
+  assert.deepEqual(calls, [['e90','tarmac'],['c6z06','tarmac']]);
+  assert.deepEqual(ids(browse({sort:'sprint'})), ['taycan','c6z06','e90','ek9']);
+  assert.deepEqual(ids(browse()), order);
+});

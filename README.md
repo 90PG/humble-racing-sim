@@ -1,0 +1,210 @@
+# 简陋赛车模拟器
+
+## 新西兰全国卫星版
+
+默认构建使用当前工作区的源码。需要 Node.js 22.13 或更新版和 `maps/` 下的新西兰地图包。地图包不随 Git 分发，生成流程见[全国地图](tools/nz-map.md)。
+
+```sh
+npm ci
+npm run build
+python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-wellington
+```
+
+打开[全国地图](http://127.0.0.1:8147/)，也可直接试驾 [Hutt Road 分合流](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 或 [Upper Hutt 的 SH2 山路](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.107950,175.211113)。`at` 按纬度、经度指定区域内的起点，会吸附到附近的道路。影像需要联网，`imagery=0` 可单独检查几何。
+
+在新西兰地图的惠灵顿大区搜索 `NZPP` 或 `赛斯纳`，也可[从 Kāpiti Coast Airport 西停机坪出发](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-40.9014322,174.9852425&light=day&weather=dry)。车辆面向停放的 Cessna 172。在该停机位附近按 J 切换到这架飞机，C 切换襟翼，再按 J 回到汽车。[查看桨叶旋向与机身叠图](reference/blueprints/Cessna-172S/checks/model-views.html)。机场按本地 OpenStreetMap 数据和 [NZPP 地面活动图](https://www.aip.net.nz/assets/AIP/Aerodrome-Charts/Paraparaumu-NZPP/NZPP_53.1.pdf) 简化，标线和高度仅供游戏。模型采用 [Skyhawk 外形尺寸](https://cessna.txtav.com/en/piston/cessna-skyhawk)。[机模代码](src/js/presentation/three-renderer/322-cessna.js) 中的 `nzCessna172(add,prop)` 可分别输出机身与螺旋桨，局部 +Z 朝机头，Y=0 为轮胎接地面。运行 `node --test tests/nzpp.test.mjs` 检查尺寸与地面接触。
+
+可直接试驾 [Johnsonville Road 下穿](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.227349,174.807841)、[Karori 低净空隧道](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.287542,174.756223) 和 [Helston 环岛](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.220665,174.807793)。[道路生成与数据范围](tools/nz-map.md#道路生成)说明了洞口、建筑避让、环岛、河道和乡道测宽的处理方式。
+
+**200 MB 上限只适用于 ZCode 部署包。** 两种版本都从本机已生成的 `maps/` 读取地图。
+
+| 用途 | 命令 | 输出 |
+| --- | --- | --- |
+| 本地试驾 | `npm run build` | `.zcode-site/stage-wellington/`，优先使用随包的高程、走廊和精测成果 |
+| ZCode 打包 | `npm run build:zcode` | `.zcode-site/stage-wellington-zcode/` 及同名 ZIP。浏览器按位置下载近景高程并缓存，站点包含全国路网和基础地形 |
+
+用 `node build.js --check` 验证本地预览。ZCode 默认使用已提交的 HEAD。用 `npm run build:zcode -- --ref origin/main` 可指定本地已有的 Git 版本。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览部署包](http://127.0.0.1:8148/)。详见[构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)和[体积与断网实测](tools/nz-map-roadmap.md#15-本地版与-zcode-实测)。
+
+### Mākara Peak 山地车公园
+
+[山地车开发进度与后续计划](reference/makara-peak/bike/README.md#开发进度与后续计划) · [公园路面与测绘精度](reference/makara-peak/README.md#路面横断面)
+
+游戏中的 Mākara 29 以 **Specialized Stumpjumper EVO Comp（S3）** 为几何原型。实车尺寸、游戏选配和调校依据见[山地车原型与参数](reference/makara-peak/bike/README.md)。
+
+在新西兰地图选择惠灵顿的 **Mākara Peak 山地车公园**。汽车从 South Karori Road 入口出发，在车库选择“自行车 → 软尾山地车”则从 Koru 出发。也可在暂停地图搜索 `Makara` 或“马卡拉”，点击“骑软尾出发”。线路名、吊桥和山顶可单独搜索和传送。
+
+[从 Koru 骑行](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2975075,174.72184981) · [Peak Flow 下坡](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28868186,174.70720691) · [Wild at Heart 吊桥](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29253475,174.70774295)
+
+W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右移重，C 切换车把视角，R 在附近线路复位。手动骑行时由玩家控制转向和移重。
+
+[线路清单和建模说明](reference/makara-peak/README.md)记录测绘来源、暂拟段、[车辆几何和动力参数](reference/makara-peak/bike/README.md)。[独立预览](reference/makara-peak/preview/index.html)可从本地直接打开。
+
+### 实况时段与天气
+
+在「设置 → 驾驶环境」里，可以分别把「时段」和「天气」设为「实况」。[试驾惠灵顿实况](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&light=live&weather=live)。时段按车辆所在位置、设备时钟和地图当地时区计算日出日落、太阳和月亮的方位与月相。天体计算可离线运行，日出日落按无遮挡的地平线估算，山脊和建筑可能挡住日月。
+
+天气取自 [Open-Meteo](https://open-meteo.com/)，使用游戏内坐标。附近数据每 10 分钟刷新，离采样点超过约 3 公里时重新取样。短时断网会沿用 15 公里内最近获取的有效数据，最多保留 20 分钟，之后平滑切回赛段模拟。面板显示数据来源，风、雾、云量、降水和路面状况逐步变化。没有地理坐标的虚构赛段采用惠灵顿天空和赛段模拟天气。
+
+### 车辆与轮组
+
+主页「车辆」和「车库」共用筛选条件。可用中英文名称、原型品牌和代号搜索，例如 `宝马 335i`、`Civic`、`EK9`。快捷分类包括公路性能、轻量运动、拉力越野、日常家用、商用、混动与纯电。展开「筛选」可组合品牌、车身、驱动、动力类型、气缸数、马力、车重和性能改装。选项旁的数字表示保持其余条件时能找到的车辆数。
+
+马力、车重、推重比和柏油路 0–100 km/h 加速按当前配置排序。性能改装按动力、轻量化、制动、差速器和悬挂的升级档位判断。筛选不会更换出战车。返回车库列表时会按改装后的数据重新匹配，刷新页面后恢复默认顺序和全部车型。
+
+搜索 `E46` 可对比前期 330Ci 五速汽油双门和后期 330Cd 六速柴油双门。搜索 `MX5` 可找到四代六款敞篷车。NB1（1998）和 NB2（2002）、NC1（2005）和 NC3（2014）各自独立选车与改装，可按代号或“前期”“后期”筛选。ND 采用新西兰版 2.0 Roadster SP 六速手动规格。四代 MX-5 和 S2000 均为右舵。也可以直接搜底盘代号或别名，例如 `E60 535d`、`CL7 Euro-R`、`EG6 SiR`、`R53`、`Evo III`、`霸道` 和 `450R`。
+
+搜索 `Swift` 可对比日规两款前驱车，ZC21S 1.5 XS 配四速自动，Swift Sport ZC31S 1.6 配五速手动。搜索 `RAV4 GX` 可找到 2016 年新西兰版 2.5 升四驱六速自动车型。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
+
+新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
+
+[车辆设计规范](reference/车辆设计规范.md)列出已登记原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
+
+### 漫游交通
+
+[试驾惠灵顿车流](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.286,174.776)。全国漫游的「交通流量」默认自动，出发频率随时段、降雨和周边道路密度变化。可用网址参数 `traffic=auto`、`off`、`light`、`normal`、`busy` 复测。封闭赛道和联机比赛沿用独立对手设置。
+
+玩家导航按预计用时选路，允许逆向使用单行道，车流越繁忙越倾向避开迎面车队。只有 NPC 遵守交通和礼让规则。所有漫游路线都按竞速方式自动驾驶。畅通直路全油门冲刺，遇到慢车提前寻找超车空间。弯前按抓地力和制动距离减速，利用可用路宽调整走线，尽量让车身留在路面内。自动驾驶根据轮胎温度、胎压、磨耗、路面湿滑、积雪、横风和刹车热衰减调整入弯和制动时机。手动驾驶的 ESC 和 TC 档位独立保存，切换自动驾驶时使用统一的稳定与牵引控制，切回手动后仍按原档位介入。
+
+导航栏显示剩余里程、预计用时和按设备本地时间计算的到达时刻。起步时按沿途限速、道路等级、转弯和可用路况估算。行驶后结合已走里程、全程和最近一段的实际用时调整。跨区换图或绕行时保留本次驾驶记录，取消导航或更换目的地后重新估算。
+
+在车库选择「摩托车」可骑铃木 SV650 ABS、GSX-R750、V-Strom 650XT、雅马哈 MT-03 ABS、本田 Monkey 125、CBR250RR MC22、雅马哈 YZF-R1、春风 450SR 和张雪 820RR。沿用驾驶按键，低速直接转向，提速后由骑手反打入弯、压弯，停车后长按刹车可倒推。显示质量包括 75 kg 骑手。九款摩托车和敞篷的 S2000、MX-5 NA8、NB、NC、ND 均可在车库自定义里显示或隐藏驾驶员，分别设置头盔和赛车服颜色。选择按车型保存，隐藏驾驶员不改变物理。
+
+在「商用」里搜索「半挂」可驾驶 FUSO Shogun 530 侧帘半挂和 400 集装箱半挂，倒车时留意车头与挂车的折角。
+
+NPC 从车库的已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。附近最多 64 辆车按详细车道轨迹行驶，只有镜头可见的车参与玩家刚体碰撞。
+
+本地构建后，可用 Playwright 运行 `SITE=http://127.0.0.1:8147 node tests/nz-highways-web.mjs` 复测 SH1、SH2 路段。脚本在关闭车流的环境下检查实际到达、越界、碰撞、侧滑、离地和复位。可指定路段名，例如 `napier transmission`，用 `FLEET=mt03,monkey125,mc22` 选车，用 `MODES=dry,wet,rain,snow` 选择干地、湿地、旧胎途中遇雨或积雪，用 `LEVELS=0,1,2,3` 对比手动辅助档位。
+
+附近 NPC 靠左行驶，按地图中的车道、限速、转向限制、信号灯和停让标志行驶，限速缺失时按道路等级估算。各车还受游戏车型速度上限约束（原木车 89、奶罐车 85、运畜车、厢式货车和房车 90、中巴 80、农场拖拉机 25 km/h）。[车辆设计规范](reference/车辆设计规范.md)列出底盘、尺寸、配胎和资料来源。车流根据路线和时段分配车型，原木车与运畜车走乡村，厢式货车集中在城市干道，奶罐车在清晨乡村班次出没，房车偏爱旅游公路，拖拉机只从乡村支路出发。巴士按 [真实线路时刻表](src/js/world/road-network/traffic-schedule.mjs) 在两端站点间定时发班（高峰约 10 分钟、平峰 20 分钟、晚间 30 分钟），沿走向每约 480 m 停站上下客。远处行程只做简化推进。安装新版游戏时需同步更新 `maps/nz-streets.gz`，可只运行 `streets --offline`。使用 `node --test tests/nz-pilot.test.mjs tests/nz-passing.test.mjs tests/nz-traffic.test.mjs tests/nz-streets.test.mjs tests/vehicle-windows.test.mjs` 检查驾驶与车型。启动本地站后，安装了 Playwright 和 Chrome 的机器可运行 `python3 tests/nz-traffic-web.py --drive --seconds 300` 检查九个地点、车流开关和移动端布局。
+
+实机测试使用 [驾驶基准脚本](tests/nz-drive-bench.mjs)。在临时目录安装 Playwright 和完整版 Chromium，脚本单独运行并只监听本机。下面的命令从项目根目录运行，每组行驶 60 秒，输出帧时间、车辆数量、碰撞、地图加载耗时、渲染调用和截图。设置 `IMAGERY=1` 会访问游戏使用的卫星图服务，省略它可在离线条件下复测。基准脚本默认固定画质。添加 `ADAPTIVE=1` 可以测试游戏默认的自动画质，连续出现慢帧时会先降低 3D 渲染分辨率，HUD 和车流数量不受影响。远景卫星图使用循环纹理，连续行驶中只更新变化的图幅，每帧最多上传一块 256 × 256 的远景贴图。可用 `PROFILE=1` 记录耗时超过 3 毫秒的 WebGL 调用。
+
+```sh
+mkdir -p .map-cache/bench
+cp tests/nz-drive-bench.mjs .map-cache/bench/
+npm install --prefix .map-cache/bench playwright@1.58.2
+.map-cache/bench/node_modules/.bin/playwright install chromium --no-shell
+DPR=2 IMAGERY=1 node .map-cache/bench/nz-drive-bench.mjs .zcode-site/stage-wellington .map-cache/frames 60 wellington:busy:day auckland:busy:night christchurch:busy:day
+```
+
+实时模式的 `cars` 是附近车辆平均数，`visible` 和 `dt` 分别给出同屏车数和帧时间（毫秒）的中位数、P95、P99 和最大值。`reverseStarts` 统计倒车次数，`reverse` 统计倒车帧数。加上 `RECORD_IMAGERY=1` 可记录本次行驶请求的卫星图。在测试机设置 `IMAGERY=1 REPLAY_IMAGERY=记录目录` 可重放这些图块，未命中时仍会请求影像服务。`imageryMisses` 统计未命中次数，`failed` 统计请求失败数，`images` 统计成功加载的图片数。测试机无法访问回环地址时，`LOCAL_FILES=1` 让 Playwright 直接提供本地站的文件。缓存回放不测量公网延迟。
+
+加速回放使用固定的 30 Hz 模拟步长，检查整条路线是否到达、发生碰撞或位置跳变。`passes` 统计发起的超车动作，`completedPasses` 仅计入动作结束时整车已经超过原前车的次数。下面的 660 是每条路线允许的模拟秒数，输出不包含帧率。实机帧率须用上面的实时模式测量。
+
+```sh
+REPLAY=1 node .map-cache/bench/nz-drive-bench.mjs .zcode-site/stage-wellington .map-cache/replay 660 wellington:busy auckland:busy hutt:busy highway:busy makara:busy christchurch:busy
+```
+
+### 生成新西兰游戏地图
+
+**2026-12-15 验收**　[全国地图生成器](tools/nz-map-roadmap.md) 已检查 16 个大区约 108,127 公里的可驾驶道路。按 8 米间距和道路终点取样，93.92% 的点使用 LiDAR，6.08% 由等高线补足，缺失 0 个。371 条疑似陡坡干道在游戏中复建后均通过检查。航拍测宽与标线按图块分批扩展，已打包数量和测绘进度见[验收记录](tools/nz-map-roadmap.md)。
+
+在项目根目录运行以下命令联网查新。需要 Node.js 依赖和 Python 3.11，脚本会准备测绘环境。生成器核对 Geofabrik 路网与 LINZ 目录，同步路灯、信号灯、过街点和路牌，复核全国道路高程与既有测区，抽查各区主路和桥面，最后构建本地站。
+
+```sh
+tools/nz-build-all.sh --strict
+```
+
+要继续测量新路段，在命令末尾加 `--expand 8`，每次最多新增 8 个符合条件的图块。生成器只从航拍中提取最上层可见路面的宽度和标线，遮挡或证据不足时保留原值。可试驾 [Transmission Gully 双向道路](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.001504,174.963414) 和 [Tauranga 的 Takitimu Drive 桥面](http://127.0.0.1:8147/?stage=nz-bay-of-plenty&drive=manual&autostart=1&at=-37.675214,176.166763)。
+
+在已完成全国更新的工作区，可离线查看测绘进度、查询指定坐标的高程来源并校验派生包。需要分发时再运行 `$PY tools/nz_map.py release` 导出地图 ZIP。
+
+```sh
+PY=.map-cache/nz-survey-build/bin/python
+$PY tools/nz_map.py status
+$PY tools/nz_map.py inspect --around -41.001504 174.963414
+$PY tools/nz_map.py verify
+```
+
+[NZ Map Builder 使用说明](tools/nz-map-builder.md)包含独立 Mac 工具、按坐标测量、缓存清理、分区续建和地图包校验。它从 OSM、LINZ 航拍与 LiDAR 离线提取道路和建筑信息，游戏只需要生成的地图包。准备好本地包后可试驾 [Lower Hutt](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.210789,174.911159)、[Wellington 山坡](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.298619,174.784293)、[Auckland 郊区](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.882192,174.753035) 和 [Christchurch](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.528509,172.6599)。
+
+### 新西兰沿路高程与远景
+
+全国卫星版按车辆位置获取 [Toitū Te Whenua LINZ](https://www.linz.govt.nz/data/linz-data-service) 的 NZ DEM 1m 八米概览，缺测像素用 NZ Contour DEM 8m 补充。原始高程依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可重投影、插值并量化。各等级公路和支路共用索引，首次读取后缓存在浏览器。网络不可用时保留本地测绘和区域底图。远景根据周边建筑、道路密度、地形遮挡与画质调整，雨雾仍限制能见度。
+
+全国和单区基础路网重建时，生成器沿隧道两端的道路自动测量引道，从 LINZ 1 米数据生成 2.5 米地表网格。洞内坡度根据两端外推标高估算。可复测 [Homer 西口](http://127.0.0.1:8147/?stage=nz-southland&drive=manual&autostart=1&at=-44.763317,167.973160) 与 [Mount Cook Road](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.970033,170.130112)。[Huka 停车场](http://127.0.0.1:8147/?stage=nz-waikato&drive=manual&autostart=1&at=-38.650322,176.087898) 的手绘车道、景观与路侧规则单独保存在游戏源码中，详见[地图生成说明](tools/nz-map.md)。
+
+在完成全国更新且保留生成缓存的工作区运行以下检查。索引审计检查图块是否存在，像素审计读取每个采样点的实际来源。坡度检查再按游戏使用的路面复核疑点。详见[报告字段和复查方法](tools/nz-map-builder.md#如何读报告)。
+
+```sh
+node tools/nz-dem-index.mjs --audit
+node tools/nz-dem-audit.mjs --offline
+node harness/wellington-seams.js --grades --strict
+node tools/nz-tunnel-survey.mjs --offline --check
+node harness/wellington-seams.js --homer
+node harness/wellington-seams.js --huka
+node harness/wellington-seams.js --national
+```
+
+路网来源变化时重新执行全国更新。只更新现有路网的高程时运行 `$PY tools/nz_map.py terrain --strict`，再执行 `npm run build`。单独预缓存使用 NZTM2000 东坐标、北坐标和半径，单位为米。以下命令将两处样本放入不随 Git 分发的 `maps/nz-dem8/` 并生成预览。
+
+```sh
+node tools/nz-dem-bake.mjs 1202176,5031037,5300 1369790,5127451,4500
+npm run build
+```
+
+## 在东京复查一处道路
+
+使用 Node.js 22.13 或更新版。已有本地日本地图包时，在项目根目录运行以下命令。地图包位于 `maps/`，不随 Git 分发。数据来源与生成流程见[日本地图说明](tools/japan-map.md)。
+
+```sh
+npm ci
+WEB_SITE=japan node build.js --web .local-japan-web
+python3 -m http.server 8791 --bind 127.0.0.1 --directory .local-japan-web
+```
+
+打开[本地东京地图](http://127.0.0.1:8791/?stage=japan-tokyo&imagery=0) 并开始漫游。`imagery=0` 可避免在线影像影响道路观察，去掉该参数即可使用默认影像设置。
+
+1. 点击左上角「坐标传送」，或按 `Esc`、`Tab` 打开暂停地图。单机暂停模拟，联机由房主控制全场暂停，客机打开地图时比赛继续。
+2. 输入纬度和经度，如 `35.687485, 139.769492`，或输入当前世界的 `X 205184 Z 88047`。可直接粘贴包含海拔的自由漫游坐标。
+3. 按回车查看目标，再选择「传送」或「导航」。这个例子中，平面位置离上层首都高速更近。加入海拔写成 `X 205184 Z 88047 Y 4.7`，可落到下层江户通。海拔用来选择道路，落点会吸附到附近的可行驶样点。
+
+## 源码分工
+
+| 目录 | 负责的工作 |
+| --- | --- |
+| [application](src/js/application) | [GameContext](src/js/application/runtime.mjs) 组装服务，[比赛控制器](src/js/application/race/controller.mjs) 协调发车、暂停和结算，[帧循环](src/js/application/frame.mjs) 调度驾驶、回放和渲染 |
+| [simulation](src/js/simulation) | 车队物理、轮胎、碰撞、AI、计时与回放采样。模拟模块只依赖本层，通过传入的环境查询道路和地形 |
+| [world](src/js/world) | 赛道、地形、路网、导航、地图分块与场景构建。[桥面与引道](src/js/world/road-network/bridge-profiles.mjs) 在创建路面和轮胎查询所用样点前统一高度 |
+| [presentation](src/js/presentation) | Three.js 渲染、相机、音频、HUD、回放播放。暂停地图的模板和样式在 [src/ui](src/ui) |
+| [infrastructure](src/js/infrastructure) | 联机协议、存储、地图解压与 Worker 池。房间中继程序在 [server](server) |
+| [tests](tests) 和 [harness](harness) | 模块测试、依赖检查、浏览器实驶、联机、地形和地图数据校验 |
+
+[比赛规则](src/js/simulation/race-rules/session.mjs) 负责过门、分段、圈速和完赛期限。[旧脚本入口](src/js/application/race/480-race.js) 给控制器提供赛道、车队、联机、成绩和界面接口。玩家和对手共用驾驶算法，[玩家控制适配](src/js/application/driver/player-planner.mjs) 在调用时读取当前车辆与输入。模拟模块不持有整个 GameContext。
+
+[设置模块](src/js/application/settings.mjs) 处理旧存档迁移、范围检查和网址参数。课程临时使用原厂车，保存设置时保留玩家的选车和改装。[成绩存储](src/js/infrastructure/storage/personal-bests.mjs) 沿用原有键名，按赛道、种子、车型和改装分组。圈速写入失败时保留旧成绩，分段或轨迹写入失败时不再使用上一圈的数据。
+
+车辆在主线程按 1/240 秒固定步长推进，AI 车辆能力标定优先在 Worker 中预计算。禁用 Worker 或 Worker 失败时，程序用独立的模拟实例分批计算，每批约 8 毫秒再交还主线程。比赛回放按 20 Hz 记录最多 30 分钟的车辆姿态，播放时不推进物理。
+
+[构建脚本](build.js) 通过 [esbuild](tools/bundle-runtime.js) 打包模块和 Worker。部分脚本按 `BLOCKS` 的顺序共享作用域。修改源码后执行 `npm run build` 更新新西兰站，`node build.js --check` 只校验页面和数据包。通用浏览器测试用的离线页面单独生成在 `.map-cache/browser-smoke.html`。
+
+## 验证
+
+```sh
+npm run build
+node build.js --check
+python3 tests/pack-coordinates.py
+node harness/nz-road-coordinates.js
+node harness/wellington-seams.js
+node harness/wellington-seams.js --national
+node harness/camera-clearance.js
+.map-cache/venv/bin/python tests/nz-road-widths.py
+.map-cache/venv/bin/python tests/nz-survey.py
+npm test
+npm run test:race
+npm run test:net -- --reconnect --port 18300 --quiet
+```
+
+浏览器测试需要本机安装 Chrome，并在 Python 环境中安装 Playwright 和 Pillow。网页测试需要两国的本地数据，使用上面生成的日本站和下面生成的惠灵顿高清站。测试脚本会自动启动临时 HTTP 服务。
+
+```sh
+node build.js --offline
+python3 tests/browser-smoke.py
+python3 tests/browser-smoke.py --only garage
+python3 tests/browser-smoke.py --only ghost
+python3 tests/browser-smoke.py --only race --fallback --device desktop
+python3 tests/web-maps.py .local-japan-web .zcode-site/stage-wellington
+python3 tests/web-maps.py .local-japan-web .zcode-site/stage-wellington --all-tunnels
+```
+
+[东京桥梁排查记录](tools/japan-map.md#东京新常盤橋的排查记录) 包含原始 OSM 地物、地形来源、筛查阈值和实驶范围。地图测试会打印道路编号和坐标，便于在地图包更新后复查。

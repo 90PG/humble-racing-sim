@@ -1,0 +1,385 @@
+{
+ "projection": {
+  "proj": "+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m",
+  "origin": [
+   172.8,
+   -41.5
+  ],
+  "note": "全国统一球面方位等距投影，中心 41.5S/172.8E（两岛质心）。与日本同法：与 pyproj 精确同帧（R 显式同值），全国形变 <1%；511-bigmap 卫星影像用同一组闭式正逆算（参数化后按国家取中心）。世界坐标 x 东正 / z 南正。"
+ },
+ "trunk": {
+  "ranks": [
+   0,
+   1,
+   2
+  ],
+  "note": "干线口径 motorway/trunk/primary 及 link（NZ OSM 分类与日本同名同序）；普查全国干线 12,689 km（tools/city-map-data.md 新西兰节）。"
+ },
+ "districtLevel": "6",
+ "prefLevel": "4",
+ "prefectureMinAreaKm2": 10,
+ "source": {
+  "pbf": ".map-cache/wellington/new-zealand-latest.osm.pbf",
+  "note": "Geofabrik 只有新西兰全国包（无域级切分）；全部区域共用这一个 pbf，逐区扫描。latest 未钉快照（惠灵顿同款风险，MD5 待首跑记录）。"
+ },
+ "windows": {
+  "nation": [
+   166.0,
+   -47.6,
+   179.0,
+   -33.5
+  ],
+  "note": "逐区窗口=边界发现扫描实测 bbox（含 12 海里领海——NZ 法定区界划到领海限，坎特伯雷 OSM 85,310 km² vs 陆地 45,345 属正常口径）；首跑后已钉死。查塔姆(176.6°W)/克马德克(29°S)天然排除。"
+ },
+ "prefectures": [
+  {
+   "id": "northland",
+   "name": "Northland",
+   "capital": "Whangārei",
+   "region": "north-island",
+   "win": [
+    172.34,
+    -36.73,
+    175.21,
+    -34.1
+   ],
+   "areaKm2": [
+    39970,
+    45072
+   ],
+   "origin": [
+    174.3236,
+    -35.7276
+   ],
+   "osmAreaKm2": 42521
+  },
+  {
+   "id": "auckland",
+   "name": "Auckland",
+   "capital": "Auckland",
+   "region": "north-island",
+   "win": [
+    173.73,
+    -37.59,
+    176.15,
+    -35.51
+   ],
+   "areaKm2": [
+    21746,
+    24522
+   ],
+   "origin": [
+    174.7633,
+    -36.8485
+   ],
+   "osmAreaKm2": 23134
+  },
+  {
+   "id": "waikato",
+   "name": "Waikato",
+   "capital": "Hamilton",
+   "region": "north-island",
+   "win": [
+    173.86,
+    -39.44,
+    176.87,
+    -35.98
+   ],
+   "areaKm2": [
+    47484,
+    53546
+   ],
+   "origin": [
+    175.2833,
+    -37.7833
+   ],
+   "osmAreaKm2": 50515
+  },
+  {
+   "id": "bay-of-plenty",
+   "name": "Bay of Plenty",
+   "capital": "Tauranga",
+   "region": "north-island",
+   "win": [
+    175.65,
+    -39.27,
+    178.54,
+    -36.8
+   ],
+   "areaKm2": [
+    30100,
+    33942
+   ],
+   "origin": [
+    176.1667,
+    -37.6878
+   ],
+   "osmAreaKm2": 32021
+  },
+  {
+   "id": "gisborne",
+   "name": "Gisborne",
+   "capital": "Gisborne",
+   "region": "north-island",
+   "win": [
+    176.83,
+    -39.14,
+    179.16,
+    -37.14
+   ],
+   "areaKm2": [
+    19111,
+    21551
+   ],
+   "origin": [
+    177.9788,
+    -38.6624
+   ],
+   "osmAreaKm2": 20331
+  },
+  {
+   "id": "hawkes-bay",
+   "name": "Hawke's Bay",
+   "capital": "Napier",
+   "region": "north-island",
+   "win": [
+    175.75,
+    -40.67,
+    178.65,
+    -38.4
+   ],
+   "areaKm2": [
+    29761,
+    33561
+   ],
+   "origin": [
+    176.9123,
+    -39.4897
+   ],
+   "osmAreaKm2": 31661
+  },
+  {
+   "id": "taranaki",
+   "name": "Taranaki",
+   "capital": "New Plymouth",
+   "region": "north-island",
+   "win": [
+    173.34,
+    -40.12,
+    175.15,
+    -38.55
+   ],
+   "areaKm2": [
+    17439,
+    19665
+   ],
+   "origin": [
+    174.0833,
+    -39.0667
+   ],
+   "osmAreaKm2": 18552
+  },
+  {
+   "id": "manawatu",
+   "name": "Manawatū-Whanganui",
+   "capital": "Palmerston North",
+   "region": "north-island",
+   "win": [
+    174.34,
+    -40.97,
+    177.02,
+    -38.32
+   ],
+   "areaKm2": [
+    35174,
+    39664
+   ],
+   "origin": [
+    175.6111,
+    -40.3523
+   ],
+   "osmAreaKm2": 37419
+  },
+  {
+   "id": "wellington",
+   "name": "Wellington",
+   "capital": "Wellington",
+   "region": "north-island",
+   "win": [
+    174.16,
+    -41.99,
+    176.86,
+    -40.43
+   ],
+   "areaKm2": [
+    15000,
+    17000,
+    15959
+   ],
+   "origin": [
+    174.7763,
+    -41.2865
+   ],
+   "osmAreaKm2": 15959,
+   "statsNzAreaKm2": 15945.4,
+   "statsNzLandAreaKm2": 8049.4,
+   "outlineTolerancePx": 0.1
+  },
+  {
+   "id": "tasman",
+   "name": "Tasman",
+   "capital": "Richmond",
+   "region": "south-island",
+   "win": [
+    171.66,
+    -42.44,
+    173.78,
+    -40.18
+   ],
+   "areaKm2": [
+    20565,
+    23191
+   ],
+   "origin": [
+    173.1857,
+    -41.3386
+   ],
+   "osmAreaKm2": 21878
+  },
+  {
+   "id": "nelson",
+   "name": "Nelson",
+   "capital": "Nelson",
+   "region": "south-island",
+   "win": [
+    173.06,
+    -41.43,
+    173.68,
+    -40.77
+   ],
+   "areaKm2": [
+    1720,
+    1940
+   ],
+   "origin": [
+    173.284,
+    -41.2708
+   ],
+   "osmAreaKm2": 1830
+  },
+  {
+   "id": "marlborough",
+   "name": "Marlborough",
+   "capital": "Blenheim",
+   "region": "south-island",
+   "win": [
+    172.3,
+    -42.68,
+    175.05,
+    -40.27
+   ],
+   "areaKm2": [
+    24791,
+    27955
+   ],
+   "origin": [
+    173.9571,
+    -41.5114
+   ],
+   "osmAreaKm2": 26373
+  },
+  {
+   "id": "west-coast",
+   "name": "West Coast",
+   "capital": "Hokitika",
+   "region": "south-island",
+   "win": [
+    167.03,
+    -44.93,
+    173.65,
+    -40.13
+   ],
+   "areaKm2": [
+    50793,
+    57277
+   ],
+   "origin": [
+    170.9681,
+    -42.7175
+   ],
+   "osmAreaKm2": 54035
+  },
+  {
+   "id": "canterbury",
+   "name": "Canterbury",
+   "capital": "Christchurch",
+   "region": "south-island",
+   "win": [
+    168.86,
+    -45.47,
+    175.18,
+    -41.41
+   ],
+   "areaKm2": [
+    80191,
+    90429
+   ],
+   "origin": [
+    172.6362,
+    -43.5321
+   ],
+   "osmAreaKm2": 85310
+  },
+  {
+   "id": "otago",
+   "name": "Otago",
+   "capital": "Dunedin",
+   "region": "south-island",
+   "win": [
+    167.86,
+    -47.03,
+    172.01,
+    -43.81
+   ],
+   "areaKm2": [
+    54976,
+    61994
+   ],
+   "origin": [
+    170.5036,
+    -45.8738
+   ],
+   "osmAreaKm2": 58485
+  },
+  {
+   "id": "southland",
+   "name": "Southland",
+   "capital": "Invercargill",
+   "region": "south-island",
+   "win": [
+    165.7,
+    -47.86,
+    169.9,
+    -43.96
+   ],
+   "areaKm2": [
+    78563,
+    88593
+   ],
+   "origin": [
+    168.3557,
+    -46.4132
+   ],
+   "osmAreaKm2": 83578
+  }
+ ],
+ "lodRadius": 0,
+ "lodRadiusNote": "新西兰不裁切：0=全区全细节（社区路与建筑全保留），仅套用 RCPK 二进制容器。",
+ "previewCap": 1200,
+ "previewRank": 5,
+ "previewRankNote": "NZ 路网主体是 unclassified(rank5)——缩略图只取 rank≤2 时卡面只剩干线孤线",
+ "filePrefix": "nz",
+ "cacheDir": "nz",
+ "coastlinePbf": ".map-cache/wellington/new-zealand-latest.osm.pbf",
+ "coastlinePbfNote": "海岸线剪影源=全 NZ 域包单文件（16 大区共用一次扫描）。"
+}

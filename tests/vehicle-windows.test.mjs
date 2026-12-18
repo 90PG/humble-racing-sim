@@ -1,0 +1,164 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {GameContext,CAR_SHAPES} from '../src/js/application/runtime.mjs';
+
+const source=readFileSync(new URL('../src/js/presentation/three-renderer/300-car-body.js',import.meta.url),'utf8');
+const three=readFileSync(new URL('../src/vendor/three.js',import.meta.url),'utf8');
+const T=new Function('window',three+';return window.THREE')({});
+const game=new GameContext();
+const {buildCarCabin,buildUtilityShell}=vm.runInNewContext(source+'\n({buildCarCabin,buildUtilityShell})',{
+  game,factoryWheel:game.simulation.factoryWheel,
+  T,lerp:(a,b,t)=>a+(b-a)*t,clamp:(x,a,b)=>Math.min(b,Math.max(a,x))
+});
+
+// Once a curved windscreen has interior points, some of its triangles can lie
+// entirely on one side of the car. Exclude the complete centre-crossing panes.
+// Swift shares the A-pillar edge. Follow triangles across smooth joins only.
+function windscreenVertices(p,n){
+  const key=i=>[p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)].join(',');
+  const connected=new Set();
+  for(let i=0;i<p.count;i++)if(p.getX(i)===0)connected.add(key(i));
+  let size;
+  do{
+    size=connected.size;
+    for(let i=0;i<p.count;i+=3){
+      const face=[key(i),key(i+1),key(i+2)];
+      if(face.some(k=>connected.has(k)))for(const k of face)connected.add(k);
+    }
+  }while(size!==connected.size);
+  return i=>connected.has(key(i));
+}
+
+test('each closed cabin has a single glass panel covering each full side window',()=>{
+  const roof=new T.MeshBasicMaterial(),glass=new T.MeshBasicMaterial(),paint=new T.MeshBasicMaterial();
+  for(const [type,shape] of Object.entries(CAR_SHAPES)){
+    if(shape.cockpit)continue;
+    const cabin=new T.Group();
+    // Use the same cabin mesh as makeCar. Utility bodies build the glass with the shell.
+    if(shape.tailgate)buildUtilityShell(cabin,shape,game.simulation.CAR_SPECS[type],null,null,roof,glass);
+    else buildCarCabin(cabin,shape,roof,glass,paint);
+    const outline=(shape.sideGlass??shape.roofline).slice();
+    if(shape.rearPillar!=null){
+      const [z,y]=outline[0],[back,height]=outline.pop();
+      outline.push([shape.rearPillar,y+(height-y)*(shape.rearPillar-z)/(back-z)]);
+    }
+    const area=Math.abs(T.ShapeUtils.area(outline.map(([z,y])=>new T.Vector2(z,y))));
+    for(const side of [-1,1]){
+      let covered=0,frame=0;
+      for(const mesh of cabin.children){
+        if(mesh.material!==glass&&mesh.material!==roof&&mesh.material!==paint)continue;
+        // On imported shells the frame is painted separately. Off-centre
+        // roof triangles can project across the side without being a pillar.
+        if(shape.mesh&&mesh.material===roof)continue;
+        const p=mesh.geometry.attributes.position;
+        const screen=(shape.glassCurve||shape.mesh)&&mesh.material===glass?windscreenVertices(p,mesh.geometry.attributes.normal):null;
+        for(let i=0;i<p.count;i+=3){
+          if(screen?.(i))continue;
+          if(![i,i+1,i+2].every(j=>side*p.getX(j)>0))continue;
+          if(shape.tailgate){
+            // Only the outer roof edge borders the window. The bevel turns inwards.
+            const [[y0,w0],[y1,w1]]=shape.cabin;
+            const onSide=j=>Math.abs(side*p.getX(j)-w0-(w1-w0)*(p.getY(j)-y0)/(y1-y0))<1e-5;
+            if(![i,i+1,i+2].every(onSide))continue;
+          }
+          const yz=[i,i+1,i+2].map(j=>new T.Vector2(p.getZ(j),p.getY(j)));
+          if(mesh.material===glass)covered+=Math.abs(T.ShapeUtils.area(yz));
+          else frame+=Math.abs(T.ShapeUtils.area(yz));
+        }
+      }
+      assert.ok(area>0&&Math.abs(covered-area)<1e-5,type+' side '+side);
+      const total=Math.abs(T.ShapeUtils.area(shape.roofline.map(([z,y,,,drop=0])=>new T.Vector2(z,shape.tailgate?y-drop:y))));
+      assert.ok(Math.abs(covered+frame-total)<1e-5,type+' unbroken cabin '+side);
+    }
+  }
+});
+
+function glazing(shape){
+  const cabin=new T.Group();
+  const glass=new T.MeshBasicMaterial(),roof=new T.MeshBasicMaterial();
+  buildCarCabin(cabin,shape,roof,glass,new T.MeshBasicMaterial());
+  return cabin.children.find(m=>m.material===glass);
+}
+
+for(const id of ['city13','zc31s','fit01','fit08','fit14','fit20','prado14','dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+  const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
+  const screen=windscreenVertices(p,n);
+  const normals=new Map();
+  for(let i=0;i<p.count;i++){
+    const key=[screen(i),p.getX(i),p.getY(i),p.getZ(i)].join(',');
+    const normal=new T.Vector3().fromBufferAttribute(n,i);
+    assert.ok(Math.abs(normal.length()-1)<1e-5);
+    if(normals.has(key))assert.ok(normal.dot(normals.get(key))>.99999,'split reflection at '+key);
+    normals.set(key,normal);
+  }
+});
+
+function glassProbe(id){
+  const pane=glazing(CAR_SHAPES[id]);
+  return (origin,direction)=>{
+    const hit=new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...direction)).intersectObject(pane)[0];
+    assert.ok(hit,'missing glass at '+origin);
+    return hit.point;
+  };
+}
+
+for(const id of ['e82135i','e87120i'])test(id+' side windows and both screens bow out across the cabin',()=>{
+  const seen=glassProbe(id),coupe=id==='e82135i';
+  for(const side of [-1,1])for(const z of [0,-.46,-.9]){
+    const x=y=>side*seen([side*2,y,z],[-side,0,0]).x;
+    const low=coupe?1.04:1.025,high=1.275;
+    const crown=x((low+high)/2)-(x(low)+x(high))/2;
+    assert.ok(crown>.005&&crown<.02,id+' door glass at '+[side,z]);
+  }
+  // A single raised centre can leave the glass concave in front of either seat.
+  // Follow the offset upper and lower edges of the two different rear windows.
+  for(const x of [-.4,-.2,0,.2,.4]){
+    const front=x===0?[.25,.88]:[.235,.82];
+    const rear=coupe?(x===0?[-1.78,-1.21]:[-1.72,-1.19]):(x===0?[-2.01,-1.765]:[-1.955,-1.745]);
+    const y=z=>seen([x,2,z],[0,-1,0]).y;
+    for(const [a,b] of [front,rear]){
+      const crown=y((a+b)/2)-(y(a)+y(b))/2;
+      assert.ok(crown>.006&&crown<.035,id+' screen at '+[x,a,b,crown]);
+    }
+  }
+});
+
+test('F45 glass curves out between the pillars and over both screen centres',()=>{
+  const seen=glassProbe('f45tourer');
+  for(const side of [-1,1]){
+    const x=(y,z)=>side*seen([side*2,y,z],[-side,0,0]).x;
+    // At the front door the roof rail descends towards the A-pillar.
+    for(const [z,low,high] of [[.13,1.04,1.41],[-.4,1.105,1.44],[-.71,1.105,1.44]]){
+      const bow=x((low+high)/2,z)-(x(low,z)+x(high,z))/2;
+      assert.ok(bow>.005&&bow<.025,'F45 side crown '+[side,z,bow]);
+    }
+  }
+  for(const [a,b] of [[.41,1.25],[-2.02,-1.72]]){
+    const y=z=>seen([0,2,z],[0,-1,0]).y;
+    const rise=y((a+b)/2)-(y(a)+y(b))/2;
+    assert.ok(rise>.006&&rise<.03,'F45 screen rise '+[a,b,rise]);
+  }
+});
+
+test('F96 side windows and windscreens bow away from the frame',()=>{
+  const seen=glassProbe('x6mf96');
+  for(const side of [-1,1]){
+    const x=(y,z)=>side*seen([side*2,y,z],[-side,0,0]).x;
+    // Calibrated G06 drawing at the B-pillar and rear door, clear of the border.
+    for(const [z,low,high] of [[-.4,1.235,1.59],[-1.04,1.273,1.54]]){
+      assert.ok(x(low,z)>x(high,z),'side aperture at '+[side,z]);
+    }
+    for(const z of [-.9,-.4,0]){
+      const bottom=z<-.6?1.30:1.25;
+      const crown=x((bottom+1.5)/2,z)-(x(bottom,z)+x(1.5,z))/2;
+      assert.ok(crown>.005&&crown<.035,'side crown '+[side,z,crown]);
+    }
+  }
+  for(const [front,rear] of [[.375,1.025],[-2.27,-1.64]]){
+    const y=z=>seen([0,2,z],[0,-1,0]).y;
+    const rise=y((front+rear)/2)-(y(front)+y(rear))/2;
+    assert.ok(rise>.007&&rise<.025,'windscreen rise '+rise);
+  }
+});

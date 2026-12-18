@@ -1,0 +1,86 @@
+#nz-picker { min-width: 0; grid-template-columns: minmax(0,1fr); container-type: inline-size; }
+#nz-picker .home-sec-head { display: flex; flex-wrap: wrap; }
+#nz-picker h2 { margin-right: auto; }
+#nz-picker h3 { margin: 0; color: var(--dim); font-size: 13px; letter-spacing: .04em; }
+#nz-picker button, .nz-search {
+  display: flex; align-items: center; gap: 7px; padding: 5px 10px;
+  border: 1px solid #9ab7c338; min-width: 0; background: #223642;
+  color: var(--white); font: 700 13px/1.24 system-ui,sans-serif; text-align: left; cursor: pointer;
+}
+#nz-picker button:hover { background: #345160; }
+#nz-picker button.on { background: #f6c9761c; color: var(--amber); border-color: var(--amber); }
+#nz-picker button:focus-visible, .nz-search:focus-within { outline: 2px solid var(--ice); outline-offset: -2px; }
+#nz-picker button:disabled { opacity: .7; cursor: wait; }
+#nz-picker button span { overflow-wrap: anywhere; }
+.nz-search { height: 36px; width: min(48%,340px); cursor: text; background: #142632; color: var(--dim); }
+.nz-search input { width: 100%; min-width: 0; background: none; border: none; outline: none; color: var(--white); font: inherit; user-select: text; }
+.nz-search input::placeholder { color: var(--dim); }
+#nz-picker #nz-all { min-height: 36px; }
+.nz-columns { display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); gap: 18px; }
+#nz-picker #home-stages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+#nz-picker #home-stages h3, #nz-sites header { height: 36px; display: flex; align-items: center; gap: 8px; }
+#nz-picker #home-stages button {
+  width: 100%; min-height: 36px; margin-bottom: 4px; gap: 6px; padding: 2px 7px 2px 2px;
+  background: #213642cc; border-color: transparent;
+}
+#nz-picker #home-stages button:hover { background: #324a57; }
+#nz-picker #home-stages button.on { background: #f6c97618; border-color: var(--amber); }
+#nz-picker #home-stages img { width: 48px; height: 30px; object-fit: contain; background: #25495c; }
+#nz-picker #home-stages small, #nz-count, #nz-destinations small { font: 650 11px/1.2 system-ui; color: var(--dim); }
+#nz-picker #home-stages small { margin-left: auto; }
+#nz-sites { display: grid; min-width: 0; grid-template-rows: 36px minmax(0,1fr); }
+#nz-sites h3 { color: var(--white); }
+#nz-sites #nz-random { margin-left: auto; font-size: 12px; min-height: 30px; }
+#nz-destinations {
+  height: 0; min-height: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 5px; align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-block: 2px 4px;
+}
+#nz-destinations button { position: relative; min-height: 43px; flex-direction: column; align-items: start; justify-content: center; gap: 3px; padding-left: 26px; }
+#nz-destinations button::before {
+  content: ""; position: absolute; left: 10px; top: calc(50% - 6px); width: 9px; height: 9px;
+  border: 2px solid var(--dim); border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+}
+#nz-destinations button.on::before { background: var(--amber); border-color: var(--amber); }
+#nz-destinations p { grid-column: 1 / -1; font-size: 13px; color: var(--dim); }
+@container (max-width: 760px) {
+  #nz-picker #home-stages img { display: none; }
+  #nz-picker #home-stages button { padding-left: 7px; }
+  .nz-columns { gap: 9px; }
+  #nz-destinations { grid-template-columns: minmax(0,1fr); }
+}
+@container (max-width: 435px) {
+  .nz-columns { grid-template-columns: minmax(0,1fr); }
+  #nz-picker .nz-search { order: 3; width: 100%; }
+  #nz-picker #home-stages { max-height: 164px; overflow-y: auto; }
+  #nz-picker #home-stages h3 { position: sticky; top: 0; background: #172a36; padding-left: 7px; height: 26px; }
+  #nz-destinations { grid-template-columns: repeat(2,minmax(0,1fr)); height: 150px; min-height: 0; }
+}
+@media (max-height: 650px) and (min-width: 640px) {
+  #nz-picker #home-stages { max-height: 210px; overflow-y: auto; scrollbar-width: thin; }
+  #nz-picker #home-stages h3 { position: sticky; top: 0; background: #172a36; padding-left: 6px; }
+}
+
+@media (max-height: 480px) {
+  #nz-picker .home-sec-head { flex-wrap: nowrap; }
+  #nz-picker h2 { font-size: 14px; }
+  #nz-picker #nz-all { padding-inline: 5px; font-size: 11px; }
+  #nz-picker .nz-search { width: 42%; order: 0; font-size: 12px; }
+  #nz-picker #home-stages button { margin-bottom: 3px; padding: 5px; font-size: 12px; }
+  #nz-picker #home-stages, #nz-sites { max-height: clamp(154px, 50dvh, 215px); }
+  #nz-sites header { gap: 5px; }
+  #nz-sites h3, #nz-sites #nz-random { font-size: 11px; padding-inline: 3px; }
+  #nz-count { display: none; }
+  #home-view-main .home-drive:not(.home-racecfg) { display: none; }
+  #home-view-main .home-setup { padding: 8px; gap: 6px; }
+  .home-setup #home-start { position: sticky; bottom: 0; }
+}
+
+#nz-preview { position: relative; }
+#nz-preview .nz-portrait { background: linear-gradient(#365568,#243d4b); }
+#nz-preview-switch {
+  position: absolute; right: 5px; bottom: 5px; min-height: 31px; padding: 4px 8px;
+  font: 700 12px system-ui; border: 1px solid #c9d8dc66; background: #102330e8;
+  color: var(--white); cursor: pointer;
+}
+#nz-preview-switch:hover { color: var(--amber); }
+@media (max-height: 460px), (max-width: 480px) { #nz-preview { display: none; } }

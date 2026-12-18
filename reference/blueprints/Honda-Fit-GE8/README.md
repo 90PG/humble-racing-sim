@@ -1,0 +1,33 @@
+# Honda Fit GE8 RS（2007 日规 5MT）
+
+车型编号 `fit08`。五门掀背、前置前驱、L15A、五速手动，采用日规 RS 的裙边、前后包围和尾翼。
+
+[四角模型](checks/model-oblique.png) · [前灯调整对比](../Honda-Fit-GD3/checks/model-headlights.png) · [重建前后](checks/model-comparison.png) · [四视叠图](checks/model-orthographic.png) · [Blender 场景](docs/GE8.blend) · [脚本](docs/model.py) · [车型索引](../README.md)
+
+![GE8 RS 重建](checks/model-oblique.png)
+
+## 尺寸与版本
+
+| 长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 车身三角面 |
+| --- | --- | --- | --- | ---: |
+| 3920 × 1695 × 1525 mm | 2500 mm | 1475 / 1460 mm | 185/55 R16 | 460 |
+
+尺寸取日本 [Carsensor F002](https://www.carsensor.net/catalog/honda/fit/F002/M001G005/) 和本田规格表。前悬 / 后悬为 780 / 640 mm。轮心横向为 ±737.5 / ±730 mm。
+
+L15A 1496 cm³ 自然吸气，整备质量 1050 kg，120 PS / 6600 rpm，145 N·m / 4800 rpm。齿比取[日规规格表](docs/fit-spec.pdf)的 RS FF 五速手动列。
+
+## 参考图与标定
+
+- `source-fit-ge-rs-side.png` 用于确认 GE8 RS 的套件，裙边、尾翼和包围按 RS 照片核对。
+- `source-fit-ge-side.png` 作为普通 GE 车窗、A 柱和后窗边界对照。`source-fit-ge-four-view.jpg` 与 `source-jazz-17117.jpg` 提供同代正、后、俯视比例。前后视分别裁为 [front](front.png) 与 [rear](rear.png)，俯视为 [top](top.png)。
+- 原图与模型都统一为车头朝左。RS 原始侧视图朝右。当前 [side](side.png) 使用发布资料 `source-am-fi0710193.eps` 中朝左的同代普通版侧视作为车窗与轮心基准，RS 版的差异另参照 [RS 线稿](source-fit-ge-rs-side.png) 和包围照片，脚本中的 `images` 和像素锚点记录在 `docs/stations.py`，侧视轮心锚点为 `(755.5,549.5)`，前后视为 `(380,539)`、`(189,295)`。
+
+GE8 的侧窗仍是一片平滑玻璃，RS 识别点集中在较低的前唇、侧裙、尾翼和尾灯角。门板保留两道平面折线。灯罩与钣金共边，长灯眉沿机盖外缘向后上扬，翼子板在灯尾向下收。
+
+## 日规照片
+
+[RS 前视](photos/front-rs-cvt-2007.jpg)、[RS 后视](photos/rear-rs-cvt-2007.jpg)、[包围](photos/bumper-rs.jpg) 与 [尾灯](photos/tail-rs.jpg) 用于核对同年 RS 外饰。正后视外部线稿借用同代 Jazz 视图，只作比例和灯角参考。
+
+## 验收与复现
+
+`checks/overlay-before-*.png` 与 `checks/overlay-after-*.png` 是同机位叠图，`checks/model-front.png`、`model-side.png`、`model-rear.png`、`model-top.png` 是实际装配网格正投影。脚本复现命令见 [GD3 说明](../Honda-Fit-GD3/README.md#验收与复现)。

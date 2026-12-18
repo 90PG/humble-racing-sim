@@ -1,0 +1,22 @@
+{
+  "name": "racing-simulator",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "build:zcode": "node tools/build-wellington-stage.js",
+    "test": "node --test tests/*.test.mjs && node tests/architecture.js && node harness/race-finish.js && node harness/bigmap-coords.js && node verify.js",
+    "test:race": "node harness/race.js --contacts --opp 2 && node harness/race.js --laps 1 --opp 3 --quiet",
+    "test:net": "node harness/net.js --laps 1"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "clipper-lib": "6.4.2",
+    "esbuild": "0.28.2",
+    "geotiff": "3.0.5",
+    "lerc": "3.0.0",
+    "lucide": "1.91.0",
+    "proj4": "2.23.0"
+  }
+}

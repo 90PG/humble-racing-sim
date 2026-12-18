@@ -1,0 +1,3150 @@
+{
+  "credit": "Wellington City Council Tracks and Toitū Te Whenua LINZ Wellington City 2025 DEM + DSM, CC BY 4.0 · © OpenStreetMap contributors, ODbL 1.0",
+  "stats": {
+    "councilRecords": 63,
+    "sections": 102,
+    "junctions": 129,
+    "bridges": 13,
+    "stations": 35876,
+    "planMetres": 58229.8,
+    "shared4WD": 7916.81,
+    "provisional": 658.22,
+    "shortInferredLinks": 19.46,
+    "osmAccess": 182.23
+  },
+  "excluded": [
+    {
+      "source": "574.0",
+      "reason": "WCC pylon access outside the network"
+    },
+    {
+      "source": "1201.2",
+      "reason": "21 cm survey stub at a coincident fork"
+    }
+  ],
+  "shared": [
+    {
+      "source": "560.0",
+      "begin": 41,
+      "end": 48,
+      "uses": "1196.0.34"
+    }
+  ],
+  "sections": [
+    {
+      "id": "77.0",
+      "name": "Comms Connector",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "77.0",
+      "begin": 0,
+      "end": 98,
+      "sourceName": "Comms Connector",
+      "length": 345.38,
+      "ascent": 44.81,
+      "descent": 3.99,
+      "start": [
+        174.7212973,
+        -41.2955897
+      ],
+      "endLocation": [
+        174.718007,
+        -41.2962091
+      ],
+      "bridges": [],
+      "junctions": [
+        0,
+        1
+      ],
+      "stations": 211
+    },
+    {
+      "id": "123.0",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.0",
+      "begin": 0,
+      "end": 7,
+      "sourceName": "Livewires",
+      "length": 40.97,
+      "ascent": 0.64,
+      "descent": 4.3,
+      "start": [
+        174.718216,
+        -41.3010206
+      ],
+      "endLocation": [
+        174.7186671,
+        -41.3008912
+      ],
+      "bridges": [],
+      "junctions": [
+        2,
+        3
+      ],
+      "stations": 26
+    },
+    {
+      "id": "123.1",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.1",
+      "begin": 0,
+      "end": 7,
+      "sourceName": "Livewires",
+      "length": 45.15,
+      "ascent": 2.18,
+      "descent": 5.84,
+      "start": [
+        174.718216,
+        -41.3010206
+      ],
+      "endLocation": [
+        174.7186671,
+        -41.3008912
+      ],
+      "bridges": [],
+      "junctions": [
+        2,
+        3
+      ],
+      "stations": 29
+    },
+    {
+      "id": "123.2",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.2",
+      "begin": 0,
+      "end": 20,
+      "sourceName": "Livewires",
+      "length": 44.46,
+      "ascent": 0,
+      "descent": 6.36,
+      "start": [
+        174.7180675,
+        -41.3009998
+      ],
+      "endLocation": [
+        174.718216,
+        -41.3010206
+      ],
+      "bridges": [],
+      "junctions": [
+        4,
+        2
+      ],
+      "stations": 29
+    },
+    {
+      "id": "123.3",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.3",
+      "begin": 0,
+      "end": 10,
+      "sourceName": "Livewires",
+      "length": 23.18,
+      "ascent": 0,
+      "descent": 3.05,
+      "start": [
+        174.7180095,
+        -41.3008972
+      ],
+      "endLocation": [
+        174.7180675,
+        -41.3009998
+      ],
+      "bridges": [],
+      "junctions": [
+        5,
+        4
+      ],
+      "stations": 16
+    },
+    {
+      "id": "123.4",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.4",
+      "begin": 0,
+      "end": 36,
+      "sourceName": "Livewires",
+      "length": 165.74,
+      "ascent": 0.02,
+      "descent": 30.66,
+      "start": [
+        174.7186671,
+        -41.3008912
+      ],
+      "endLocation": [
+        174.7193429,
+        -41.2998431
+      ],
+      "bridges": [],
+      "junctions": [
+        3,
+        6
+      ],
+      "stations": 102
+    },
+    {
+      "id": "123.5",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.5",
+      "begin": 0,
+      "end": 3,
+      "sourceName": "Livewires",
+      "length": 12.53,
+      "ascent": 0,
+      "descent": 3.05,
+      "start": [
+        174.7180095,
+        -41.3008972
+      ],
+      "endLocation": [
+        174.7180675,
+        -41.3009998
+      ],
+      "bridges": [],
+      "junctions": [
+        5,
+        4
+      ],
+      "stations": 9
+    },
+    {
+      "id": "123.6",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.6",
+      "begin": 0,
+      "end": 29,
+      "sourceName": "Livewires",
+      "length": 120.92,
+      "ascent": 0.18,
+      "descent": 12.42,
+      "start": [
+        174.7178834,
+        -41.2999112
+      ],
+      "endLocation": [
+        174.7180095,
+        -41.3008972
+      ],
+      "bridges": [],
+      "junctions": [
+        7,
+        5
+      ],
+      "stations": 75
+    },
+    {
+      "id": "123.7",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.7",
+      "begin": 0,
+      "end": 34,
+      "sourceName": "Livewires",
+      "length": 140.66,
+      "ascent": 1.11,
+      "descent": 32.71,
+      "start": [
+        174.7193429,
+        -41.2998431
+      ],
+      "endLocation": [
+        174.7205815,
+        -41.2991119
+      ],
+      "bridges": [],
+      "junctions": [
+        6,
+        8
+      ],
+      "stations": 87
+    },
+    {
+      "id": "123.8",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.85,
+      "style": "tech",
+      "source": "123.8",
+      "begin": 0,
+      "end": 42,
+      "sourceName": "Livewires",
+      "length": 177.15,
+      "ascent": 4.16,
+      "descent": 35.76,
+      "start": [
+        174.7193429,
+        -41.2998431
+      ],
+      "endLocation": [
+        174.7205815,
+        -41.2991119
+      ],
+      "bridges": [],
+      "junctions": [
+        6,
+        8
+      ],
+      "stations": 109
+    },
+    {
+      "id": "123.9",
+      "name": "Live Wires",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "123.9",
+      "begin": 0,
+      "end": 68,
+      "sourceName": "Livewires",
+      "length": 275.24,
+      "ascent": 14,
+      "descent": 14.9,
+      "start": [
+        174.7205815,
+        -41.2991119
+      ],
+      "endLocation": [
+        174.7214343,
+        -41.2970246
+      ],
+      "bridges": [],
+      "junctions": [
+        8,
+        9
+      ],
+      "stations": 169
+    },
+    {
+      "id": "126.0",
+      "name": "Tower 19 Connector",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "126.0",
+      "begin": 0,
+      "end": 79,
+      "sourceName": "Tower 19 Connector",
+      "length": 703.45,
+      "ascent": 24.77,
+      "descent": 19.07,
+      "start": [
+        174.7178834,
+        -41.2999112
+      ],
+      "endLocation": [
+        174.7164193,
+        -41.295034
+      ],
+      "bridges": [],
+      "junctions": [
+        7,
+        99,
+        101,
+        90,
+        123,
+        13,
+        1,
+        14,
+        10
+      ],
+      "stations": 430
+    },
+    {
+      "id": "128.0",
+      "name": "Skills Area 3",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "128.0",
+      "begin": 0,
+      "end": 8,
+      "sourceName": "Track",
+      "length": 26.36,
+      "ascent": 0,
+      "descent": 6.78,
+      "start": [
+        174.7176673,
+        -41.2993665
+      ],
+      "endLocation": [
+        174.7178351,
+        -41.2995603
+      ],
+      "bridges": [],
+      "junctions": [
+        11,
+        12
+      ],
+      "stations": 18
+    },
+    {
+      "id": "129.0",
+      "name": "Magic Carpet",
+      "dir": "down",
+      "grade": 2,
+      "width": 1.65,
+      "style": "flow",
+      "source": "129.0",
+      "begin": 0,
+      "end": 365,
+      "sourceName": "Magic Carpet",
+      "length": 1334.94,
+      "ascent": 35.35,
+      "descent": 40.41,
+      "start": [
+        174.7180353,
+        -41.2962186
+      ],
+      "endLocation": [
+        174.7172554,
+        -41.2958035
+      ],
+      "bridges": [],
+      "junctions": [
+        13,
+        11,
+        123,
+        14
+      ],
+      "stations": 819
+    },
+    {
+      "id": "133.0",
+      "name": "Tower 18 Connector",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "133.0",
+      "begin": 0,
+      "end": 30,
+      "sourceName": "Tower 18 Connector",
+      "length": 199.81,
+      "ascent": 0.75,
+      "descent": 3.64,
+      "start": [
+        174.7095784,
+        -41.2979077
+      ],
+      "endLocation": [
+        174.7111,
+        -41.2990446
+      ],
+      "bridges": [],
+      "junctions": [
+        15
+      ],
+      "stations": 123
+    },
+    {
+      "id": "133.1",
+      "name": "Tower 18 Connector",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "133.1",
+      "begin": 0,
+      "end": 56,
+      "sourceName": "Tower 18 Connector",
+      "length": 378.58,
+      "ascent": 0.09,
+      "descent": 25.03,
+      "start": [
+        174.7106434,
+        -41.2949125
+      ],
+      "endLocation": [
+        174.7095784,
+        -41.2979077
+      ],
+      "bridges": [],
+      "junctions": [
+        16,
+        62,
+        34,
+        31,
+        15
+      ],
+      "stations": 233
+    },
+    {
+      "id": "145.0",
+      "name": "Tower 16 Connector",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "145.0",
+      "begin": 0,
+      "end": 139,
+      "sourceName": "Tower 16 Connector",
+      "length": 841.8,
+      "ascent": 0.04,
+      "descent": 101.82,
+      "start": [
+        174.7017912,
+        -41.2942635
+      ],
+      "endLocation": [
+        174.7068791,
+        -41.2957265
+      ],
+      "bridges": [],
+      "junctions": [
+        17,
+        40,
+        73,
+        44,
+        18
+      ],
+      "stations": 513
+    },
+    {
+      "id": "145.1",
+      "name": "Tower 16 Connector",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "145.1",
+      "begin": 0,
+      "end": 122,
+      "sourceName": "Tower 16 Connector",
+      "length": 895.04,
+      "ascent": 64.8,
+      "descent": 5.18,
+      "start": [
+        174.7017912,
+        -41.2942635
+      ],
+      "endLocation": [
+        174.7067905,
+        -41.2891674
+      ],
+      "bridges": [],
+      "junctions": [
+        17,
+        82,
+        126,
+        20,
+        19
+      ],
+      "stations": 546
+    },
+    {
+      "id": "146.0",
+      "name": "Snake Charmer",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "146.0",
+      "begin": 0,
+      "end": 315,
+      "sourceName": "Snake Charmer",
+      "length": 2218.81,
+      "ascent": 0,
+      "descent": 223.82,
+      "start": [
+        174.7067905,
+        -41.2891674
+      ],
+      "endLocation": [
+        174.7199691,
+        -41.293276
+      ],
+      "bridges": [],
+      "junctions": [
+        19,
+        122,
+        16,
+        85,
+        35,
+        83,
+        10,
+        49,
+        66,
+        50
+      ],
+      "stations": 1353
+    },
+    {
+      "id": "146.1",
+      "name": "Snake Charmer",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "146.1",
+      "begin": 0,
+      "end": 229,
+      "sourceName": "Snake Charmer",
+      "length": 1516.98,
+      "ascent": 205.56,
+      "descent": 11.54,
+      "start": [
+        174.7145728,
+        -41.2809404
+      ],
+      "endLocation": [
+        174.7067928,
+        -41.2891626
+      ],
+      "bridges": [],
+      "junctions": [
+        22,
+        124,
+        125,
+        21,
+        58,
+        36,
+        121,
+        60,
+        45,
+        20
+      ],
+      "stations": 926
+    },
+    {
+      "id": "250.0",
+      "name": "Trickle Falls",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "250.0",
+      "begin": 0,
+      "end": 347,
+      "sourceName": "Trickle Falls",
+      "length": 1329.1,
+      "ascent": 25.12,
+      "descent": 225.95,
+      "start": [
+        174.7081002,
+        -41.2879709
+      ],
+      "endLocation": [
+        174.7181701,
+        -41.2902782
+      ],
+      "bridges": [
+        {
+          "way": 1331486730,
+          "from": 702,
+          "to": 708
+        }
+      ],
+      "junctions": [
+        21,
+        70,
+        71,
+        39
+      ],
+      "stations": 820
+    },
+    {
+      "id": "490.0",
+      "name": "Snake Charmer Connector",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "490.0",
+      "begin": 0,
+      "end": 27,
+      "sourceName": "Snake Charmer Connector",
+      "length": 175.62,
+      "ascent": 0.25,
+      "descent": 24.74,
+      "start": [
+        174.7097693,
+        -41.2850436
+      ],
+      "endLocation": [
+        174.709108,
+        -41.2845757
+      ],
+      "bridges": [],
+      "junctions": [
+        22
+      ],
+      "stations": 108
+    },
+    {
+      "id": "491.0",
+      "name": "Zac’s Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "491.0",
+      "begin": 0,
+      "end": 317,
+      "sourceName": "Zac's track",
+      "length": 1403.03,
+      "ascent": 16.05,
+      "descent": 96.51,
+      "start": [
+        174.7072692,
+        -41.2885094
+      ],
+      "endLocation": [
+        174.713527,
+        -41.2855545
+      ],
+      "bridges": [],
+      "junctions": [
+        23,
+        127,
+        95,
+        96,
+        24
+      ],
+      "stations": 859
+    },
+    {
+      "id": "557.0",
+      "name": "SWIGG",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.08,
+      "style": "flow",
+      "source": "557.0",
+      "begin": 0,
+      "end": 322,
+      "sourceName": "SWIGG",
+      "length": 1157.04,
+      "ascent": 18.64,
+      "descent": 106.78,
+      "start": [
+        174.7172605,
+        -41.2957341
+      ],
+      "endLocation": [
+        174.7214341,
+        -41.2970015
+      ],
+      "bridges": [],
+      "junctions": [
+        25,
+        26
+      ],
+      "stations": 710
+    },
+    {
+      "id": "560.0",
+      "name": "Nikau Valley",
+      "dir": "traverse",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "560.0",
+      "begin": 0,
+      "end": 41,
+      "sourceName": "Nikau Valley",
+      "length": 202.19,
+      "ascent": 0.63,
+      "descent": 23.19,
+      "start": [
+        174.7022435,
+        -41.300563
+      ],
+      "endLocation": [
+        174.7033669,
+        -41.3005746
+      ],
+      "bridges": [],
+      "junctions": [
+        27,
+        28
+      ],
+      "stations": 125
+    },
+    {
+      "id": "560.0.48",
+      "name": "Nikau Valley",
+      "dir": "traverse",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "560.0",
+      "begin": 48,
+      "end": 298,
+      "sourceName": "Nikau Valley",
+      "length": 1397.71,
+      "ascent": 57.92,
+      "descent": 107.86,
+      "start": [
+        174.7034336,
+        -41.3003188
+      ],
+      "endLocation": [
+        174.7067715,
+        -41.2948118
+      ],
+      "bridges": [
+        {
+          "way": 1331486755,
+          "from": 437,
+          "to": 446
+        },
+        {
+          "way": 1331486757,
+          "from": 793,
+          "to": 796
+        },
+        {
+          "way": 1331486759,
+          "from": 662,
+          "to": 667
+        }
+      ],
+      "junctions": [
+        29,
+        52,
+        30
+      ],
+      "stations": 860
+    },
+    {
+      "id": "561.0",
+      "name": "Missing Link",
+      "dir": "both",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "561.0",
+      "begin": 0,
+      "end": 302,
+      "sourceName": "Missing Link",
+      "length": 1588.54,
+      "ascent": 65.37,
+      "descent": 81.73,
+      "start": [
+        174.7104965,
+        -41.2965328
+      ],
+      "endLocation": [
+        174.7068791,
+        -41.2957265
+      ],
+      "bridges": [],
+      "junctions": [
+        31,
+        30,
+        18
+      ],
+      "stations": 972
+    },
+    {
+      "id": "563.0",
+      "name": "Koru",
+      "dir": "up",
+      "grade": 2,
+      "width": 1.1,
+      "style": "earth",
+      "source": "563.0",
+      "begin": 0,
+      "end": 15,
+      "sourceName": "Sally Alley",
+      "length": 85.26,
+      "ascent": 0.23,
+      "descent": 2.75,
+      "start": [
+        174.7218994,
+        -41.2973972
+      ],
+      "endLocation": [
+        174.7213979,
+        -41.2979582
+      ],
+      "bridges": [
+        {
+          "way": 1008046501,
+          "from": 46,
+          "to": 54
+        }
+      ],
+      "junctions": [
+        32,
+        117,
+        33
+      ],
+      "stations": 56
+    },
+    {
+      "id": "563.1",
+      "name": "Sally Alley",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "563.1",
+      "begin": 0,
+      "end": 215,
+      "sourceName": "Sally Alley",
+      "length": 1344.37,
+      "ascent": 82.2,
+      "descent": 54.14,
+      "start": [
+        174.7172554,
+        -41.2958035
+      ],
+      "endLocation": [
+        174.7105078,
+        -41.2964868
+      ],
+      "bridges": [],
+      "junctions": [
+        14,
+        43,
+        84,
+        86,
+        34
+      ],
+      "stations": 823
+    },
+    {
+      "id": "564.0",
+      "name": "Allington Connector",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "564.0",
+      "begin": 0,
+      "end": 101,
+      "sourceName": "Allington Connector",
+      "length": 734.88,
+      "ascent": 30.45,
+      "descent": 88.86,
+      "start": [
+        174.7132718,
+        -41.293927
+      ],
+      "endLocation": [
+        174.7170972,
+        -41.2914427
+      ],
+      "bridges": [],
+      "junctions": [
+        35,
+        37,
+        64,
+        59,
+        128
+      ],
+      "stations": 449
+    },
+    {
+      "id": "570.0",
+      "name": "Ridgeline",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "570.0",
+      "begin": 0,
+      "end": 292,
+      "sourceName": "Ridgeline",
+      "length": 1280.44,
+      "ascent": 32.51,
+      "descent": 158.73,
+      "start": [
+        174.7073292,
+        -41.2886275
+      ],
+      "endLocation": [
+        174.7137765,
+        -41.2932919
+      ],
+      "bridges": [],
+      "junctions": [
+        36,
+        104,
+        109,
+        87,
+        88,
+        61,
+        37
+      ],
+      "stations": 786
+    },
+    {
+      "id": "576.0",
+      "name": "Vertigo",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "576.0",
+      "begin": 0,
+      "end": 338,
+      "sourceName": "Vertigo",
+      "length": 998.14,
+      "ascent": 10.83,
+      "descent": 166.58,
+      "start": [
+        174.7135522,
+        -41.2855676
+      ],
+      "endLocation": [
+        174.7167391,
+        -41.2890553
+      ],
+      "bridges": [
+        {
+          "way": 975567485,
+          "from": 547,
+          "to": 550
+        },
+        {
+          "way": 975567489,
+          "from": 565,
+          "to": 567
+        }
+      ],
+      "junctions": [
+        38,
+        39
+      ],
+      "stations": 624
+    },
+    {
+      "id": "725.0",
+      "name": "Leaping Lizard",
+      "dir": "down",
+      "grade": 4,
+      "width": 1.45,
+      "style": "earth",
+      "source": "725.0",
+      "begin": 0,
+      "end": 226,
+      "sourceName": "Leaping Lizard",
+      "length": 1816.54,
+      "ascent": 37.49,
+      "descent": 236.19,
+      "start": [
+        174.7023917,
+        -41.2966538
+      ],
+      "endLocation": [
+        174.7062293,
+        -41.3047941
+      ],
+      "bridges": [
+        {
+          "way": 1331486744,
+          "from": 1035,
+          "to": 1041
+        }
+      ],
+      "junctions": [
+        40,
+        27,
+        72,
+        41
+      ],
+      "stations": 1108
+    },
+    {
+      "id": "730.0",
+      "name": "Koru",
+      "dir": "up",
+      "grade": 2,
+      "width": 1.1,
+      "style": "earth",
+      "source": "730.0",
+      "begin": 0,
+      "end": 250,
+      "sourceName": "Koru",
+      "length": 1150.9,
+      "ascent": 45.54,
+      "descent": 25.75,
+      "start": [
+        174.7177113,
+        -41.3006287
+      ],
+      "endLocation": [
+        174.7171236,
+        -41.2958542
+      ],
+      "bridges": [],
+      "junctions": [
+        42,
+        89,
+        43
+      ],
+      "stations": 702
+    },
+    {
+      "id": "730.1",
+      "name": "Koru",
+      "dir": "up",
+      "grade": 2,
+      "width": 1.1,
+      "style": "earth",
+      "source": "730.1",
+      "begin": 0,
+      "end": 337,
+      "sourceName": "Koru",
+      "length": 1553.26,
+      "ascent": 107.86,
+      "descent": 26.86,
+      "start": [
+        174.7213979,
+        -41.2979582
+      ],
+      "endLocation": [
+        174.7177113,
+        -41.3006287
+      ],
+      "bridges": [],
+      "junctions": [
+        33,
+        56,
+        57,
+        42
+      ],
+      "stations": 950
+    },
+    {
+      "id": "748.0",
+      "name": "Aratihi",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "748.0",
+      "begin": 0,
+      "end": 885,
+      "sourceName": "Aratihi",
+      "length": 2464.49,
+      "ascent": 162.68,
+      "descent": 3.48,
+      "start": [
+        174.7066506,
+        -41.2960846
+      ],
+      "endLocation": [
+        174.7071637,
+        -41.2887878
+      ],
+      "bridges": [],
+      "junctions": [
+        44,
+        112,
+        65,
+        79,
+        126,
+        54,
+        45
+      ],
+      "stations": 1507
+    },
+    {
+      "id": "898.0",
+      "name": "Varley’s",
+      "dir": "both",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "898.0",
+      "begin": 0,
+      "end": 358,
+      "sourceName": "Varley's",
+      "length": 865.11,
+      "ascent": 5.65,
+      "descent": 90.95,
+      "start": [
+        174.713527,
+        -41.2855545
+      ],
+      "endLocation": [
+        174.7169744,
+        -41.2831478
+      ],
+      "bridges": [],
+      "junctions": [
+        24,
+        55,
+        106,
+        114,
+        107,
+        115,
+        46
+      ],
+      "stations": 535
+    },
+    {
+      "id": "912.0",
+      "name": "Starfish",
+      "dir": "down",
+      "grade": 4,
+      "width": 1,
+      "style": "flow",
+      "source": "912.0",
+      "begin": 0,
+      "end": 11,
+      "sourceName": "Lazy Fern",
+      "length": 35.55,
+      "ascent": 1.58,
+      "descent": 0.37,
+      "start": [
+        174.722339,
+        -41.2966588
+      ],
+      "endLocation": [
+        174.7222498,
+        -41.2969365
+      ],
+      "bridges": [
+        {
+          "way": 1008046499,
+          "from": 4,
+          "to": 13
+        }
+      ],
+      "junctions": [
+        47,
+        48
+      ],
+      "stations": 26
+    },
+    {
+      "id": "912.0.11",
+      "name": "Lazy Fern",
+      "dir": "down",
+      "grade": 2,
+      "width": 1.25,
+      "style": "flow",
+      "source": "912.0",
+      "begin": 11,
+      "end": 234,
+      "sourceName": "Lazy Fern",
+      "length": 1765.75,
+      "ascent": 29.84,
+      "descent": 129.86,
+      "start": [
+        174.7172554,
+        -41.2958035
+      ],
+      "endLocation": [
+        174.722339,
+        -41.2966588
+      ],
+      "bridges": [],
+      "junctions": [
+        14,
+        9,
+        26,
+        47
+      ],
+      "stations": 1082
+    },
+    {
+      "id": "913.0",
+      "name": "Big Tom’s Wheelie",
+      "dir": "down",
+      "grade": 2,
+      "width": 1.15,
+      "style": "flow",
+      "source": "913.0",
+      "begin": 0,
+      "end": 62,
+      "sourceName": "Big Tom's Wheelie",
+      "length": 185.08,
+      "ascent": 2.96,
+      "descent": 3.83,
+      "start": [
+        174.716169,
+        -41.2945577
+      ],
+      "endLocation": [
+        174.7172554,
+        -41.2958035
+      ],
+      "bridges": [],
+      "junctions": [
+        49,
+        25,
+        14
+      ],
+      "stations": 114
+    },
+    {
+      "id": "914.0",
+      "name": "Rimu Trail",
+      "dir": "both",
+      "grade": 2,
+      "width": 1.6,
+      "style": "flow",
+      "source": "914.0",
+      "begin": 0,
+      "end": 282,
+      "sourceName": "Rimu Trail",
+      "length": 743.34,
+      "ascent": 20.46,
+      "descent": 42.47,
+      "start": [
+        174.7170271,
+        -41.2919579
+      ],
+      "endLocation": [
+        174.719016,
+        -41.2938127
+      ],
+      "bridges": [],
+      "junctions": [
+        110,
+        69,
+        50
+      ],
+      "stations": 455
+    },
+    {
+      "id": "915.0",
+      "name": "Leaping Lizard",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "915.0",
+      "begin": 0,
+      "end": 20,
+      "sourceName": "Possum Bait Line",
+      "length": 193.36,
+      "ascent": 6.4,
+      "descent": 4.37,
+      "start": [
+        174.7062293,
+        -41.3047941
+      ],
+      "endLocation": [
+        174.7069338,
+        -41.303333
+      ],
+      "bridges": [],
+      "junctions": [
+        41,
+        51
+      ],
+      "stations": 119
+    },
+    {
+      "id": "915.0.20",
+      "name": "Possum Bait Line",
+      "dir": "up",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "915.0",
+      "begin": 20,
+      "end": 166,
+      "sourceName": "Possum Bait Line",
+      "length": 1056.09,
+      "ascent": 141.38,
+      "descent": 10.62,
+      "start": [
+        174.7069338,
+        -41.303333
+      ],
+      "endLocation": [
+        174.703847,
+        -41.3002068
+      ],
+      "bridges": [
+        {
+          "way": 1331486751,
+          "from": 95,
+          "to": 100
+        }
+      ],
+      "junctions": [
+        51,
+        91,
+        52
+      ],
+      "stations": 653
+    },
+    {
+      "id": "916.0",
+      "name": "Smokin’",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "flow",
+      "source": "916.0",
+      "begin": 0,
+      "end": 345,
+      "sourceName": "Smokin'",
+      "length": 1232.52,
+      "ascent": 13.78,
+      "descent": 63.01,
+      "start": [
+        174.7153553,
+        -41.292179
+      ],
+      "endLocation": [
+        174.716169,
+        -41.2945577
+      ],
+      "bridges": [],
+      "junctions": [
+        53,
+        128,
+        68,
+        94,
+        49
+      ],
+      "stations": 757
+    },
+    {
+      "id": "930.0",
+      "name": "T4",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "930.0",
+      "begin": 0,
+      "end": 724,
+      "sourceName": "T4",
+      "length": 1499.66,
+      "ascent": 77.14,
+      "descent": 10.95,
+      "start": [
+        174.713527,
+        -41.2855545
+      ],
+      "endLocation": [
+        174.7064055,
+        -41.2889442
+      ],
+      "bridges": [],
+      "junctions": [
+        24,
+        38,
+        21,
+        127,
+        54
+      ],
+      "stations": 922
+    },
+    {
+      "id": "930.1",
+      "name": "T4",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "930.1",
+      "begin": 0,
+      "end": 1026,
+      "sourceName": "T4",
+      "length": 1692.98,
+      "ascent": 94.27,
+      "descent": 9.12,
+      "start": [
+        174.7169744,
+        -41.2831478
+      ],
+      "endLocation": [
+        174.7135783,
+        -41.2855453
+      ],
+      "bridges": [],
+      "junctions": [
+        46,
+        55
+      ],
+      "stations": 1076
+    },
+    {
+      "id": "930.1.1026",
+      "name": "T4",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "also": "Varley’s",
+      "source": "930.1",
+      "begin": 1026,
+      "end": 1097,
+      "sourceName": "T4",
+      "length": 284.08,
+      "ascent": 16.01,
+      "descent": 1.24,
+      "start": [
+        174.7168566,
+        -41.2826026
+      ],
+      "endLocation": [
+        174.7169744,
+        -41.2831478
+      ],
+      "bridges": [],
+      "junctions": [
+        46
+      ],
+      "stations": 175
+    },
+    {
+      "id": "954.0",
+      "name": "Koru Shortcut",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "954.0",
+      "begin": 0,
+      "end": 30,
+      "sourceName": "Koru Shortcut",
+      "length": 130.76,
+      "ascent": 27.84,
+      "descent": 0.24,
+      "start": [
+        174.7212998,
+        -41.3004392
+      ],
+      "endLocation": [
+        174.7206299,
+        -41.3012091
+      ],
+      "bridges": [],
+      "junctions": [
+        56,
+        57
+      ],
+      "stations": 81
+    },
+    {
+      "id": "980.0",
+      "name": "North Face",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.2,
+      "style": "flow",
+      "source": "980.0",
+      "begin": 0,
+      "end": 280,
+      "sourceName": "North Face",
+      "length": 1775.38,
+      "ascent": 5.81,
+      "descent": 130.81,
+      "start": [
+        174.7074277,
+        -41.2886253
+      ],
+      "endLocation": [
+        174.7152973,
+        -41.2922158
+      ],
+      "bridges": [],
+      "junctions": [
+        58,
+        21,
+        105,
+        97,
+        98,
+        53,
+        93,
+        59
+      ],
+      "stations": 1094
+    },
+    {
+      "id": "985.0",
+      "name": "Peak Flow",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.75,
+      "style": "flow",
+      "source": "985.0",
+      "begin": 0,
+      "end": 519,
+      "sourceName": "Peak Flow",
+      "length": 1734.92,
+      "ascent": 10.76,
+      "descent": 136.05,
+      "start": [
+        174.7071849,
+        -41.2887063
+      ],
+      "endLocation": [
+        174.7137084,
+        -41.2932089
+      ],
+      "bridges": [],
+      "junctions": [
+        60,
+        108,
+        61
+      ],
+      "stations": 1062
+    },
+    {
+      "id": "1012.0",
+      "name": "Three Brothers",
+      "dir": "traverse",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "part": 1,
+      "source": "1012.0",
+      "begin": 0,
+      "end": 75,
+      "sourceName": "Three Brothers",
+      "length": 379.2,
+      "ascent": 20.55,
+      "descent": 1.79,
+      "start": [
+        174.7104079,
+        -41.2962595
+      ],
+      "endLocation": [
+        174.7084388,
+        -41.2939174
+      ],
+      "bridges": [],
+      "junctions": [
+        62,
+        63
+      ],
+      "stations": 233
+    },
+    {
+      "id": "1012.0.75",
+      "name": "Three Brothers",
+      "dir": "traverse",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "part": 2,
+      "source": "1012.0",
+      "begin": 75,
+      "end": 281,
+      "sourceName": "Three Brothers",
+      "length": 865.38,
+      "ascent": 32.17,
+      "descent": 30.07,
+      "start": [
+        174.7084388,
+        -41.2939174
+      ],
+      "endLocation": [
+        174.7137765,
+        -41.2932919
+      ],
+      "bridges": [],
+      "junctions": [
+        63,
+        122,
+        37
+      ],
+      "stations": 531
+    },
+    {
+      "id": "1012.0.281",
+      "name": "Three Brothers",
+      "dir": "traverse",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "part": 3,
+      "source": "1012.0",
+      "begin": 281,
+      "end": 335,
+      "sourceName": "Three Brothers",
+      "length": 421.96,
+      "ascent": 10.16,
+      "descent": 9.33,
+      "start": [
+        174.7137765,
+        -41.2932919
+      ],
+      "endLocation": [
+        174.7152668,
+        -41.2922234
+      ],
+      "bridges": [],
+      "junctions": [
+        37,
+        64
+      ],
+      "stations": 258
+    },
+    {
+      "id": "1013.0",
+      "name": "Bail Out",
+      "dir": "both",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "1013.0",
+      "begin": 0,
+      "end": 105,
+      "sourceName": "Bail Out",
+      "length": 669.17,
+      "ascent": 38.12,
+      "descent": 45.38,
+      "start": [
+        174.7069338,
+        -41.303333
+      ],
+      "endLocation": [
+        174.7088469,
+        -41.30597
+      ],
+      "bridges": [],
+      "junctions": [
+        51
+      ],
+      "stations": 410
+    },
+    {
+      "id": "1161.0",
+      "name": "Upswing",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.16,
+      "style": "earth",
+      "source": "1161.0",
+      "begin": 0,
+      "end": 370,
+      "sourceName": "Upswing",
+      "length": 1200.38,
+      "ascent": 50.74,
+      "descent": 3.89,
+      "start": [
+        174.7084388,
+        -41.2939174
+      ],
+      "endLocation": [
+        174.7025946,
+        -41.2922164
+      ],
+      "bridges": [
+        {
+          "title": "Wild at Heart",
+          "way": 484163269,
+          "from": 284,
+          "to": 357
+        }
+      ],
+      "junctions": [
+        63,
+        116,
+        65
+      ],
+      "stations": 767
+    },
+    {
+      "id": "1169.0",
+      "name": "Miro",
+      "dir": "both",
+      "grade": 2,
+      "width": 1.55,
+      "style": "flow",
+      "priority": "down",
+      "source": "1169.0",
+      "begin": 0,
+      "end": 109,
+      "sourceName": "Miro",
+      "length": 368.53,
+      "ascent": 2.92,
+      "descent": 13.8,
+      "start": [
+        174.716255,
+        -41.2944783
+      ],
+      "endLocation": [
+        174.7187567,
+        -41.2928184
+      ],
+      "bridges": [],
+      "junctions": [
+        66,
+        67
+      ],
+      "stations": 226
+    },
+    {
+      "id": "1169.0.109",
+      "name": "Miro",
+      "dir": "up",
+      "grade": 2,
+      "width": 1.55,
+      "style": "flow",
+      "source": "1169.0",
+      "begin": 109,
+      "end": 242,
+      "sourceName": "Miro",
+      "length": 343.08,
+      "ascent": 21.16,
+      "descent": 2.49,
+      "start": [
+        174.7187567,
+        -41.2928184
+      ],
+      "endLocation": [
+        174.7177188,
+        -41.2931785
+      ],
+      "bridges": [],
+      "junctions": [
+        67,
+        111,
+        68
+      ],
+      "stations": 212
+    },
+    {
+      "id": "1170.0",
+      "name": "Miro/Rimu Connector",
+      "dir": "both",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1170.0",
+      "begin": 0,
+      "end": 13,
+      "sourceName": "Miro/Rimu Connector",
+      "length": 23.73,
+      "ascent": 0,
+      "descent": 1.34,
+      "start": [
+        174.7187567,
+        -41.2928184
+      ],
+      "endLocation": [
+        174.7187557,
+        -41.2926154
+      ],
+      "bridges": [],
+      "junctions": [
+        67,
+        69
+      ],
+      "stations": 16
+    },
+    {
+      "id": "1171.0",
+      "name": "Yeah Gnar",
+      "dir": "down",
+      "grade": 6,
+      "width": 0.82,
+      "style": "tech",
+      "source": "1171.0",
+      "begin": 0,
+      "end": 139,
+      "sourceName": "Yeah Gnar",
+      "length": 805,
+      "ascent": 4.49,
+      "descent": 170.43,
+      "start": [
+        174.708405,
+        -41.2878932
+      ],
+      "endLocation": [
+        174.7135951,
+        -41.2884743
+      ],
+      "bridges": [
+        {
+          "way": 1331486734,
+          "from": 483,
+          "to": 490
+        }
+      ],
+      "junctions": [
+        70,
+        71
+      ],
+      "stations": 499
+    },
+    {
+      "id": "1196.0",
+      "name": "Super Kanuka",
+      "dir": "traverse",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1196.0",
+      "begin": 0,
+      "end": 34,
+      "sourceName": "Supa Kanuka",
+      "length": 111.28,
+      "ascent": 6.39,
+      "descent": 10.92,
+      "start": [
+        174.7031518,
+        -41.3014401
+      ],
+      "endLocation": [
+        174.7033669,
+        -41.3005746
+      ],
+      "bridges": [],
+      "junctions": [
+        72,
+        92,
+        28
+      ],
+      "stations": 70
+    },
+    {
+      "id": "1196.0.34",
+      "name": "Super Kanuka",
+      "dir": "traverse",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "also": "Nikau Valley",
+      "source": "1196.0",
+      "begin": 34,
+      "end": 44,
+      "sourceName": "Supa Kanuka",
+      "length": 29.51,
+      "ascent": 3.06,
+      "descent": 3.23,
+      "start": [
+        174.7033669,
+        -41.3005746
+      ],
+      "endLocation": [
+        174.7034336,
+        -41.3003188
+      ],
+      "bridges": [],
+      "junctions": [
+        28,
+        29
+      ],
+      "stations": 19
+    },
+    {
+      "id": "1196.0.44",
+      "name": "Super Kanuka",
+      "dir": "traverse",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1196.0",
+      "begin": 44,
+      "end": 333,
+      "sourceName": "Supa Kanuka",
+      "length": 919.05,
+      "ascent": 50.26,
+      "descent": 58.72,
+      "start": [
+        174.7034336,
+        -41.3003188
+      ],
+      "endLocation": [
+        174.7066383,
+        -41.2960938
+      ],
+      "bridges": [],
+      "junctions": [
+        29,
+        73
+      ],
+      "stations": 563
+    },
+    {
+      "id": "1201.0",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1201.0",
+      "begin": 0,
+      "end": 40,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 224.68,
+      "ascent": 0.88,
+      "descent": 20.95,
+      "start": [
+        174.7034082,
+        -41.2954313
+      ],
+      "endLocation": [
+        174.7023917,
+        -41.2966538
+      ],
+      "bridges": [],
+      "junctions": [
+        74,
+        113,
+        40
+      ],
+      "stations": 139
+    },
+    {
+      "id": "1201.1",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1201.1",
+      "begin": 0,
+      "end": 20,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 125.84,
+      "ascent": 0.01,
+      "descent": 10.27,
+      "start": [
+        174.7027412,
+        -41.2952957
+      ],
+      "endLocation": [
+        174.7032923,
+        -41.2954417
+      ],
+      "bridges": [],
+      "junctions": [
+        75,
+        76
+      ],
+      "stations": 79
+    },
+    {
+      "id": "1201.3",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1201.3",
+      "begin": 0,
+      "end": 3,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 13.7,
+      "ascent": 0,
+      "descent": 2.82,
+      "start": [
+        174.7032923,
+        -41.2954417
+      ],
+      "endLocation": [
+        174.7034082,
+        -41.2954313
+      ],
+      "bridges": [],
+      "junctions": [
+        76,
+        74
+      ],
+      "stations": 10
+    },
+    {
+      "id": "1201.4",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1201.4",
+      "begin": 0,
+      "end": 2,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 6.8,
+      "ascent": 0,
+      "descent": 2.04,
+      "start": [
+        174.7026641,
+        -41.2953143
+      ],
+      "endLocation": [
+        174.7027412,
+        -41.2952957
+      ],
+      "bridges": [],
+      "junctions": [
+        77,
+        75
+      ],
+      "stations": 6
+    },
+    {
+      "id": "1201.5",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1201.5",
+      "begin": 0,
+      "end": 35,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 152.23,
+      "ascent": 3.99,
+      "descent": 6.43,
+      "start": [
+        174.7018977,
+        -41.2941674
+      ],
+      "endLocation": [
+        174.7026641,
+        -41.2953143
+      ],
+      "bridges": [],
+      "junctions": [
+        78,
+        77
+      ],
+      "stations": 94
+    },
+    {
+      "id": "1201.5.35",
+      "name": "Upper Leaping Lizard",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "pendingName": true,
+      "source": "1201.5",
+      "begin": 35,
+      "end": 352,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 1192.58,
+      "ascent": 11.16,
+      "descent": 73.84,
+      "start": [
+        174.7071637,
+        -41.2887878
+      ],
+      "endLocation": [
+        174.7018977,
+        -41.2941674
+      ],
+      "bridges": [
+        {
+          "title": "Aratihi overpass",
+          "way": 1331486738,
+          "from": 69,
+          "to": 75
+        }
+      ],
+      "junctions": [
+        45,
+        80,
+        81,
+        78
+      ],
+      "stations": 731
+    },
+    {
+      "id": "1201.6",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1201.6",
+      "begin": 0,
+      "end": 9,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 41.62,
+      "ascent": 0.08,
+      "descent": 2.12,
+      "start": [
+        174.7026641,
+        -41.2953143
+      ],
+      "endLocation": [
+        174.7027412,
+        -41.2952957
+      ],
+      "bridges": [],
+      "junctions": [
+        77,
+        75
+      ],
+      "stations": 27
+    },
+    {
+      "id": "1201.7",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1201.7",
+      "begin": 0,
+      "end": 21,
+      "sourceName": "Upper Leaping Lizard",
+      "length": 68.59,
+      "ascent": 0,
+      "descent": 10.26,
+      "start": [
+        174.7027412,
+        -41.2952957
+      ],
+      "endLocation": [
+        174.7032923,
+        -41.2954417
+      ],
+      "bridges": [],
+      "junctions": [
+        75,
+        76
+      ],
+      "stations": 44
+    },
+    {
+      "id": "1338.0",
+      "name": "Aratihi Connector",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1338.0",
+      "begin": 0,
+      "end": 10,
+      "sourceName": "Aratihi Connector",
+      "length": 51.36,
+      "ascent": 2.51,
+      "descent": 0,
+      "start": [
+        174.702404,
+        -41.2920959
+      ],
+      "endLocation": [
+        174.7021159,
+        -41.2924676
+      ],
+      "bridges": [],
+      "junctions": [
+        79,
+        80
+      ],
+      "stations": 33
+    },
+    {
+      "id": "1339.0",
+      "name": "Upper Leaping Lizard Connector",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1339.0",
+      "begin": 0,
+      "end": 4,
+      "sourceName": "Upper Leaping Lizard Connector",
+      "length": 25.09,
+      "ascent": 3.02,
+      "descent": 0,
+      "start": [
+        174.7020267,
+        -41.2928734
+      ],
+      "endLocation": [
+        174.7020104,
+        -41.2930525
+      ],
+      "bridges": [],
+      "junctions": [
+        81,
+        82
+      ],
+      "stations": 17
+    },
+    {
+      "id": "1414.0",
+      "name": "Sally Alley",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1414.0",
+      "begin": 0,
+      "end": 39,
+      "sourceName": "Sally Alley",
+      "length": 58.13,
+      "ascent": 0.26,
+      "descent": 9.41,
+      "start": [
+        174.7151748,
+        -41.2945264
+      ],
+      "endLocation": [
+        174.7148378,
+        -41.2944813
+      ],
+      "bridges": [],
+      "junctions": [
+        83,
+        84
+      ],
+      "stations": 39
+    },
+    {
+      "id": "1415.0",
+      "name": "Sally Alley Connector",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1415.0",
+      "begin": 0,
+      "end": 30,
+      "sourceName": "Track",
+      "length": 53.45,
+      "ascent": 0.83,
+      "descent": 3.46,
+      "start": [
+        174.7131672,
+        -41.2941674
+      ],
+      "endLocation": [
+        174.7131816,
+        -41.2945816
+      ],
+      "bridges": [],
+      "junctions": [
+        85,
+        86
+      ],
+      "stations": 35
+    },
+    {
+      "id": "1416.0",
+      "name": "Ridgeline",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "1416.0",
+      "begin": 0,
+      "end": 31,
+      "sourceName": "Ridgeline",
+      "length": 54.13,
+      "ascent": 0.02,
+      "descent": 7.3,
+      "start": [
+        174.7115962,
+        -41.2919608
+      ],
+      "endLocation": [
+        174.7119295,
+        -41.2918867
+      ],
+      "bridges": [],
+      "junctions": [
+        87,
+        88
+      ],
+      "stations": 35
+    },
+    {
+      "id": "1417.0",
+      "name": "Tower 18 Track",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1417.0",
+      "begin": 0,
+      "end": 4,
+      "sourceName": "Track",
+      "length": 38.05,
+      "ascent": 0.28,
+      "descent": 0.31,
+      "start": [
+        174.7095784,
+        -41.2979077
+      ],
+      "endLocation": [
+        174.7092221,
+        -41.2981105
+      ],
+      "bridges": [],
+      "junctions": [
+        15
+      ],
+      "stations": 25
+    },
+    {
+      "id": "1442.0",
+      "name": "Koru",
+      "dir": "up",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1442.0",
+      "begin": 0,
+      "end": 12,
+      "sourceName": "Koru",
+      "length": 50.85,
+      "ascent": 1.83,
+      "descent": 0.44,
+      "start": [
+        174.7172144,
+        -41.2993107
+      ],
+      "endLocation": [
+        174.71743,
+        -41.2996033
+      ],
+      "bridges": [],
+      "junctions": [
+        89,
+        90
+      ],
+      "stations": 33
+    },
+    {
+      "id": "1443.0",
+      "name": "Possum Bait Line",
+      "dir": "up",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "1443.0",
+      "begin": 0,
+      "end": 38,
+      "sourceName": "Possum Bait Line",
+      "length": 132.95,
+      "ascent": 19.65,
+      "descent": 0.18,
+      "start": [
+        174.7037944,
+        -41.3003299
+      ],
+      "endLocation": [
+        174.7030896,
+        -41.3013176
+      ],
+      "bridges": [],
+      "junctions": [
+        91,
+        92
+      ],
+      "stations": 83
+    },
+    {
+      "id": "1444.0",
+      "name": "Tower 16 Track",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1444.0",
+      "begin": 0,
+      "end": 10,
+      "sourceName": "Track",
+      "length": 44.03,
+      "ascent": 4.13,
+      "descent": 0,
+      "start": [
+        174.7017912,
+        -41.2942635
+      ],
+      "endLocation": [
+        174.7013677,
+        -41.2940686
+      ],
+      "bridges": [],
+      "junctions": [
+        17
+      ],
+      "stations": 28
+    },
+    {
+      "id": "1451.0",
+      "name": "Lower Pōhatu",
+      "dir": "down",
+      "grade": 4,
+      "width": 1.35,
+      "style": "flow",
+      "source": "1451.0",
+      "begin": 0,
+      "end": 97,
+      "sourceName": "Pōhatu",
+      "length": 454.43,
+      "ascent": 4.25,
+      "descent": 51.69,
+      "start": [
+        174.7153461,
+        -41.2921916
+      ],
+      "endLocation": [
+        174.7161585,
+        -41.2944783
+      ],
+      "bridges": [],
+      "junctions": [
+        93,
+        94
+      ],
+      "stations": 279
+    },
+    {
+      "id": "1457.0",
+      "name": "Whā Out",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "1457.0",
+      "begin": 0,
+      "end": 233,
+      "sourceName": "Wha Out",
+      "length": 859,
+      "ascent": 17.73,
+      "descent": 62.02,
+      "start": [
+        174.7078734,
+        -41.2878039
+      ],
+      "endLocation": [
+        174.7134391,
+        -41.2853706
+      ],
+      "bridges": [],
+      "junctions": [
+        95,
+        125,
+        124,
+        96
+      ],
+      "stations": 527
+    },
+    {
+      "id": "1468.0",
+      "name": "Middle Pōhatu",
+      "dir": "down",
+      "grade": 4,
+      "width": 1.35,
+      "style": "flow",
+      "source": "1468.0",
+      "begin": 0,
+      "end": 165,
+      "sourceName": "Pōhatu",
+      "length": 602.14,
+      "ascent": 18.28,
+      "descent": 82.49,
+      "start": [
+        174.7107358,
+        -41.2902855
+      ],
+      "endLocation": [
+        174.7140667,
+        -41.2921067
+      ],
+      "bridges": [],
+      "junctions": [
+        97,
+        98
+      ],
+      "stations": 375
+    },
+    {
+      "id": "1521.0",
+      "name": "Skills Area Return Track",
+      "dir": "up",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1521.0",
+      "begin": 0,
+      "end": 7,
+      "sourceName": "Skills Area Return Track",
+      "length": 63.51,
+      "ascent": 2.9,
+      "descent": 1.98,
+      "start": [
+        174.717413,
+        -41.3002479
+      ],
+      "endLocation": [
+        174.717734,
+        -41.2997455
+      ],
+      "bridges": [],
+      "junctions": [
+        99
+      ],
+      "stations": 40
+    },
+    {
+      "id": "1522.0",
+      "name": "Skills Area Return Track",
+      "dir": "unknown",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1522.0",
+      "begin": 0,
+      "end": 6,
+      "sourceName": "Skills Area Return Track",
+      "length": 31.18,
+      "ascent": 0.28,
+      "descent": 1.22,
+      "start": [
+        174.7178209,
+        -41.299616
+      ],
+      "endLocation": [
+        174.7174524,
+        -41.2996219
+      ],
+      "bridges": [],
+      "junctions": [
+        100,
+        101
+      ],
+      "stations": 20
+    },
+    {
+      "id": "1528.0",
+      "name": "Starfish",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "flow",
+      "source": "1528.0",
+      "begin": 0,
+      "end": 326,
+      "sourceName": "Starfish",
+      "length": 1181.51,
+      "ascent": 17.9,
+      "descent": 118.79,
+      "start": [
+        174.716169,
+        -41.2945577
+      ],
+      "endLocation": [
+        174.722339,
+        -41.2966588
+      ],
+      "bridges": [],
+      "junctions": [
+        49,
+        0,
+        47
+      ],
+      "stations": 723
+    },
+    {
+      "id": "1528.0.326",
+      "name": "Ridgeline Extension",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "flow",
+      "source": "1528.0",
+      "begin": 326,
+      "end": 584,
+      "sourceName": "Starfish",
+      "length": 603.51,
+      "ascent": 8.21,
+      "descent": 57.66,
+      "start": [
+        174.7137765,
+        -41.2932919
+      ],
+      "endLocation": [
+        174.716169,
+        -41.2945577
+      ],
+      "bridges": [],
+      "junctions": [
+        37,
+        102,
+        103,
+        49
+      ],
+      "stations": 372
+    },
+    {
+      "id": "1530.0",
+      "name": "Starfish",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1530.0",
+      "begin": 0,
+      "end": 19,
+      "sourceName": "Starfish",
+      "length": 33.27,
+      "ascent": 0,
+      "descent": 15.42,
+      "start": [
+        174.7156816,
+        -41.2946263
+      ],
+      "endLocation": [
+        174.7160031,
+        -41.2945554
+      ],
+      "bridges": [],
+      "junctions": [
+        102,
+        103
+      ],
+      "stations": 22
+    },
+    {
+      "id": "2022.0",
+      "name": "Upper Pōhatu",
+      "dir": "down",
+      "grade": 4,
+      "width": 1.35,
+      "style": "flow",
+      "source": "2022.0",
+      "begin": 0,
+      "end": 275,
+      "sourceName": "Upper Pōhatu",
+      "length": 539.66,
+      "ascent": 5.39,
+      "descent": 51.44,
+      "start": [
+        174.7085161,
+        -41.2898579
+      ],
+      "endLocation": [
+        174.7107028,
+        -41.2902867
+      ],
+      "bridges": [],
+      "junctions": [
+        104,
+        105
+      ],
+      "stations": 337
+    },
+    {
+      "id": "10038.0",
+      "name": "Kārearea",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "flow",
+      "source": "10038.0",
+      "begin": 0,
+      "end": 221,
+      "sourceName": "Kārearea",
+      "length": 812.59,
+      "ascent": 4.54,
+      "descent": 67.83,
+      "start": [
+        174.7138614,
+        -41.2846297
+      ],
+      "endLocation": [
+        174.7164622,
+        -41.2833499
+      ],
+      "bridges": [],
+      "junctions": [
+        106,
+        107
+      ],
+      "stations": 503
+    },
+    {
+      "id": "14838.0",
+      "name": "Peak Flow Ridgeline Connector",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "14838.0",
+      "begin": 0,
+      "end": 16,
+      "sourceName": "Peak Flow Ridgeline Connector",
+      "length": 51.15,
+      "ascent": 6.79,
+      "descent": 0.01,
+      "start": [
+        174.7095354,
+        -41.2913425
+      ],
+      "endLocation": [
+        174.7098638,
+        -41.2910505
+      ],
+      "bridges": [],
+      "junctions": [
+        108,
+        109
+      ],
+      "stations": 33
+    },
+    {
+      "id": "17641.0",
+      "name": "Miro Shortcut",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "earth",
+      "source": "17641.0",
+      "begin": 0,
+      "end": 8,
+      "sourceName": "Miro Shortcut",
+      "length": 60.51,
+      "ascent": 10.9,
+      "descent": 0.1,
+      "start": [
+        174.716999,
+        -41.2924608
+      ],
+      "endLocation": [
+        174.7174824,
+        -41.2927959
+      ],
+      "bridges": [],
+      "junctions": [
+        110,
+        111
+      ],
+      "stations": 38
+    },
+    {
+      "id": "32067.0",
+      "name": "Super Kanuka",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.02,
+      "style": "earth",
+      "source": "32067.0",
+      "begin": 0,
+      "end": 96,
+      "sourceName": "Supakanuka",
+      "length": 1158.52,
+      "ascent": 61.74,
+      "descent": 107.26,
+      "start": [
+        174.7023917,
+        -41.2966538
+      ],
+      "endLocation": [
+        174.7031518,
+        -41.3014401
+      ],
+      "bridges": [],
+      "junctions": [
+        40,
+        72
+      ],
+      "stations": 710
+    },
+    {
+      "id": "35654.0",
+      "name": "Track 7",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "35654.0",
+      "begin": 0,
+      "end": 446,
+      "sourceName": "Track 7",
+      "length": 505.2,
+      "ascent": 29.07,
+      "descent": 6.76,
+      "start": [
+        174.7052164,
+        -41.2958078
+      ],
+      "endLocation": [
+        174.7024783,
+        -41.2966026
+      ],
+      "bridges": [],
+      "junctions": [
+        112,
+        113
+      ],
+      "stations": 311
+    },
+    {
+      "id": "36452.0",
+      "name": "Gnarleys",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "36452.0",
+      "begin": 0,
+      "end": 222,
+      "sourceName": "Gnarlies",
+      "length": 560.12,
+      "ascent": 12.59,
+      "descent": 91.33,
+      "start": [
+        174.7149645,
+        -41.2838022
+      ],
+      "endLocation": [
+        174.7167089,
+        -41.2830238
+      ],
+      "bridges": [],
+      "junctions": [
+        114,
+        115
+      ],
+      "stations": 350
+    },
+    {
+      "id": "osm.529057222",
+      "name": "Upswing lookout",
+      "dir": "both",
+      "grade": null,
+      "width": 1,
+      "style": "earth",
+      "access": true,
+      "osm": 529057222,
+      "length": 9.11,
+      "ascent": 0,
+      "descent": 0.37,
+      "start": [
+        174.7070825,
+        -41.2923965
+      ],
+      "endLocation": [
+        174.7070228,
+        -41.2924632
+      ],
+      "bridges": [],
+      "junctions": [
+        116
+      ],
+      "stations": 7
+    },
+    {
+      "id": "osm.1008046505",
+      "name": "South Karori access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "earth",
+      "access": true,
+      "osm": 1008046505,
+      "length": 139.02,
+      "ascent": 2.48,
+      "descent": 0.25,
+      "start": [
+        174.7217023,
+        -41.29779
+      ],
+      "endLocation": [
+        174.7225347,
+        -41.2968546
+      ],
+      "bridges": [],
+      "junctions": [
+        117,
+        120,
+        119,
+        118,
+        48
+      ],
+      "stations": 87
+    },
+    {
+      "id": "osm.1008046506",
+      "name": "South Karori access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "earth",
+      "access": true,
+      "osm": 1008046506,
+      "length": 12.42,
+      "ascent": 0,
+      "descent": 0.17,
+      "start": [
+        174.7220686,
+        -41.2970562
+      ],
+      "endLocation": [
+        174.7222127,
+        -41.2970289
+      ],
+      "bridges": [],
+      "junctions": [
+        118
+      ],
+      "stations": 9
+    },
+    {
+      "id": "osm.1008046507",
+      "name": "South Karori access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "earth",
+      "access": true,
+      "osm": 1008046507,
+      "length": 12.42,
+      "ascent": 0.09,
+      "descent": 0,
+      "start": [
+        174.7219824,
+        -41.2971686
+      ],
+      "endLocation": [
+        174.7221259,
+        -41.29714
+      ],
+      "bridges": [],
+      "junctions": [
+        119
+      ],
+      "stations": 9
+    },
+    {
+      "id": "osm.1008046508",
+      "name": "South Karori access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "earth",
+      "access": true,
+      "osm": 1008046508,
+      "length": 9.26,
+      "ascent": 0,
+      "descent": 0.06,
+      "start": [
+        174.7219289,
+        -41.297394
+      ],
+      "endLocation": [
+        174.721838,
+        -41.2973582
+      ],
+      "bridges": [],
+      "junctions": [
+        32,
+        120
+      ],
+      "stations": 7
+    },
+    {
+      "id": "dec-2026",
+      "name": "Leaping Lizard",
+      "dir": "down",
+      "grade": 4,
+      "width": 1.08,
+      "style": "flow",
+      "provisional": true,
+      "length": 658.22,
+      "ascent": 27.89,
+      "descent": 65.52,
+      "start": [
+        174.7018977,
+        -41.2941674
+      ],
+      "endLocation": [
+        174.7023917,
+        -41.2966538
+      ],
+      "bridges": [],
+      "junctions": [
+        78,
+        17,
+        40
+      ],
+      "stations": 408
+    },
+    {
+      "id": "skills-link",
+      "name": "Skills Area 3",
+      "dir": "down",
+      "grade": 4,
+      "width": 1,
+      "style": "earth",
+      "inferred": true,
+      "length": 6.31,
+      "ascent": 0,
+      "descent": 1.05,
+      "start": [
+        174.7178351,
+        -41.2995603
+      ],
+      "endLocation": [
+        174.7178209,
+        -41.299616
+      ],
+      "bridges": [],
+      "junctions": [
+        12,
+        100
+      ],
+      "stations": 5
+    },
+    {
+      "id": "zac-link",
+      "name": "Zac’s Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.2,
+      "style": "earth",
+      "inferred": true,
+      "length": 13.15,
+      "ascent": 2.21,
+      "descent": 0,
+      "start": [
+        174.7072831,
+        -41.2886271
+      ],
+      "endLocation": [
+        174.7072692,
+        -41.2885094
+      ],
+      "bridges": [],
+      "junctions": [
+        121,
+        23
+      ],
+      "stations": 9
+    }
+  ]
+}

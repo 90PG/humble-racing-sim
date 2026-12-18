@@ -1,0 +1,121 @@
+export * from '../infrastructure/live-environment.mjs';
+export {createSkyClock} from './weather/sky-clock.mjs';
+export {updateConditions} from './weather/conditions.mjs';
+export {createAtmosphere,isaAtmosphere} from './weather/atmosphere.mjs';
+import {createSimulation, defaultSetup, defaultUpgrades, SURFACE_DEFAULTS} from '../simulation/index.mjs';
+export {resolveSettings, settingsForSave, CAR_ORDER, CAR_RENAME, ASSIST_KEYS, CAR_COLOR_PARTS, CAR_COLOR_RE} from './settings.mjs';
+export {t, tOr, trName, nameAliases, foldSearchChars, setLang, getLang, resolveLang, fmtDist} from '../infrastructure/i18n/index.mjs';
+export {createPersonalBests} from '../infrastructure/storage/personal-bests.mjs';
+export {readSettings, writeSettings} from '../infrastructure/storage/settings.mjs';
+export * from '../simulation/index.mjs';
+export {fitBridgeApproaches} from '../world/road-network/bridge-profiles.mjs';
+export {fitNzRoadGrades} from '../world/road-network/nz-road-grades.mjs';
+export {applyHillProfiles} from '../world/road-network/nz-hill-profiles.mjs';
+export {profileWindow,applyRoadProfiles} from '../world/road-network/nz-profile-tiles.mjs';
+export {fitTunnelProfiles} from '../world/road-network/tunnel-profiles.mjs';
+export {pavementContact} from '../world/terrain/pavement-contact.mjs';
+export {portalSurvey} from '../world/terrain/portal-survey.mjs';
+export {nzDemWindow} from '../world/terrain/nz-dem-window.mjs';
+export {nativeTerrain} from '../world/terrain/nz-native-dem.mjs';
+export {localTerrain} from '../world/terrain/nz-fine-terrain.mjs';
+export {nzLandmarkTerrain} from '../world/terrain/nz-landmark-terrain.mjs';
+export {demPlan} from '../world/terrain/nz-dem-plan.mjs';
+export {demRevision} from '../world/terrain/nz-dem-grid.mjs';
+export {tunnelEnvelope,clipTunnelFace} from '../world/road-network/tunnel-clearance.mjs';
+export {fitRoadStation,roadSections,pavementWidth,ROAD_CURVE_MARGIN} from '../world/road-network/road-alignment.mjs';
+export {junctionSurfaceSteps} from '../world/road-network/junction-surface.mjs';
+export {regionDistance} from '../world/streaming/region-distance.mjs';
+export {nzBackdropGrid,nzViewRange} from '../world/streaming/nz-backdrop.mjs';
+export {channelIndex,waterSurface} from '../world/terrain/water-surface.mjs';
+export {nzHouseBatch,nzHouseDetail} from '../world/nz-houses.mjs';
+export {nzBuildings} from '../world/nz-buildings.mjs';
+export {nzParcelSpace,nzHouseDatum,nzHouseBeds} from '../world/nz-parcels.mjs';
+export {nzSurveyWindow} from '../world/streaming/nz-survey.mjs';
+export {nzStreetIndex,nzSignalSites,nzSignalState,nzAttachStops,nzSignalDistance} from '../world/streaming/nz-streets.mjs';
+export {nzRailIndex,nzRailTile} from '../world/streaming/nz-rail.mjs';
+export {playerRoadCost} from '../world/road-network/player-route.mjs';
+export {routeTime} from '../world/road-network/route-time.mjs';
+export {routeGraph,routeLinks,routeDestination,routeContinuation} from '../world/road-network/route-graph.mjs';
+export {joinScenicAccess} from '../world/road-network/scenic-access.mjs';
+export {createTraffic,trafficCounts,trafficCapacity} from '../world/road-network/traffic.mjs';
+export {BUS_LINES,headwayMinutes} from '../world/road-network/traffic-schedule.mjs';
+export {trafficMeshes} from '../presentation/three-renderer/traffic-cars.mjs';
+export {nzRoadBed,nzBedHeight} from '../world/terrain/nz-road-bed.mjs';
+export {WorkerPool} from '../infrastructure/worker-pool.mjs';
+export {nzRoadPaint} from '../world/road-network/nz-road-paint.mjs';
+export {nzHouseMaterial} from '../presentation/three-renderer/nz-house-material.mjs';
+export {nzGroundMaterial} from '../presentation/three-renderer/nz-ground.mjs';
+export {nzSignalMaterials,nzSignalMeshes,nzSignMeshes} from '../presentation/three-renderer/nz-signals.mjs';
+export {installPauseIcons,wheelIcon} from '../presentation/hud/pause-map.mjs';
+export {installReplay} from '../presentation/replay.mjs';
+export {createPrewarmer} from './prewarm.mjs';
+export {makeFpsMeter} from '../presentation/hud/fps.mjs';
+export {scheduleFrame,createFrameLoop} from './frame.mjs';
+export {RaceController} from './race/controller.mjs';
+export {showGhost} from '../presentation/ghost.mjs';
+export {raceDisplay} from '../presentation/hud/race-results.mjs';
+export {createCarCatalog,CAR_CATALOG} from '../presentation/hud/car-catalog.mjs';
+export {installCarFilters} from '../presentation/hud/car-filters.mjs';
+
+export {rearObstructed} from './driver/roam-motion.mjs';
+export {pilotConditions,pilotPlan,avoidTraffic,startTurn,reverseForRoom} from './driver/roam-pilot.mjs';
+export {playerPlanner} from './driver/player-planner.mjs';
+
+// Only driving settings and world queries cross into the simulation. The stage,
+// track and tuning can all change without rebuilding the simulation.
+export function simulationEnvironment(world){
+  const {settings, SURFACE_PARAMS, roadClear, inLake, withDryParams}=world;
+  return {
+    settings:{
+      get setup(){return settings.setup},
+      get upgrades(){return settings.upgrades},
+      get esc(){return settings.esc},
+      get tc(){return settings.tc},
+      get abs(){return settings.abs},
+      get wear(){return settings.wear},
+      get aiKeys(){return settings.aiKeys},
+    },
+    SURFACE_PARAMS, roadClear, inLake, withDryParams,
+    get track(){return world.track},
+    get stageDef(){return world.stageDef},
+    get stageIndex(){return world.stageIndex},
+    get stageSeed(){return world.stageSeed},
+    get weather(){return world.weather},
+  };
+}
+
+export class GameContext {
+  constructor({
+    settings = {setup:{}, upgrades:{}, drive:'manual'},
+    stageDef = {power:1}, surfaces = structuredClone(SURFACE_DEFAULTS),
+    getWeather, getSeed, roadClear = () => true, inLake = () => false,
+    withDryParams = fn => fn(),
+  } = {}) {
+    this.settings = settings;
+    this.stageIndex = 0;
+    this.stageDef = stageDef;
+    this.stageGroup = null;
+    this.track = this.car = this.race = this.rivals = null;
+    this.ghost = this.ghostTraj = null;
+    this.input = this.audio = this.particles = null;
+    this.renderer = this.scene = this.camera = this.sun = this.post = null;
+    this.demo = {on:settings.drive !== 'manual', nextT:0, line:null, plan:null};
+    this.SURFACE_PARAMS = surfaces;
+    this.getWeather = getWeather;
+    this.getSeed = getSeed;
+    this.roadClear = roadClear;
+    this.inLake = inLake;
+    this.withDryParams = withDryParams;
+    settings.setup ??= {};
+    settings.upgrades ??= {};
+    this.simulation = createSimulation(simulationEnvironment(this));
+    for (const id of Object.keys(this.simulation.CAR_SPECS)) {
+      settings.setup[id] ??= defaultSetup();
+      settings.upgrades[id] ??= defaultUpgrades();
+    }
+  }
+  get weather(){ return this.getWeather?.() ?? null }
+  get stageSeed(){ return this.getSeed?.() ?? 0 }
+}
+export {makaraTrails} from '../world/terrain/makara-trails.mjs';
+export {makaraTile} from '../presentation/three-renderer/makara-mesh.mjs';

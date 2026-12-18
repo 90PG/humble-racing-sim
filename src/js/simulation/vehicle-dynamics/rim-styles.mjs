@@ -1,0 +1,423 @@
+// The stored rimStyle is an index. Append new choices, never reorder old ones.
+export const rimStyles=[
+  'factory','five','six','seven','split','multi','rally',
+  'deepMesh','hexMesh','wideFork','splitEight','cutFork',
+  'broadSix','lipTen','cutTen','slimTwin','dishedSix',
+  'twinSix','bracedTwelve','splitFive','sweptTen',
+  'straightSixteen','deepFive','sweptThree','roundEight',
+  'factoryB','factoryC','factoryD',
+];
+
+const factoryLetters={factory:'A',factoryB:'B',factoryC:'C',factoryD:'D'};
+export function wheelFace(sp,style){
+  const key=Number.isInteger(style)&&rimStyles[style]||'factory';
+  const letter=factoryLetters[key];
+  return letter?'oem-'+sp.id+'-'+letter:key;
+}
+
+// A section is [distance from centre, tangential offset, half width], in rim radii.
+// Mirrored sections form pairs, forks or latticework. Lip width, step and dish
+// are also fractions of radius. See 车辆设计规范.md for model/trim choices.
+const spoke=(count,sections,details)=>({count,sections,...details});
+const twins=(count,sections,details)=>spoke(count,sections,{paired:true,...details});
+const mesh=(count,spread,details)=>twins(count,[
+  [.25,.012,.034],[.41,spread*.24,.027],[.64,spread*.67,.023],[.91,spread,.019]
+],details);
+// 原厂造型参考
+// e90  BMW 335i M-sport 193M. Five twin spokes interleaved with single blades.
+//      https://bmwoemwheels.com/rim-models/bmw-wheel-style-193/
+// m3g80  G80 Competition 826M. https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-rims-wheels.html
+// gryaris  GR Yaris Circuit Pack, forged BBS. https://global.toyota/en/newsroom/toyota/30976389.html
+const factory={
+  e60535d:pair(5,.278,.067,{hub:.354,dish:.064,ridge:.37}),
+  cl7:spoke(9,[[.275,0,.093],[.54,0,.066],[.79,0,.051],[.972,0,.077]],{hub:.343,lip:.064,dish:.072}),
+  r53:blade(8,.083,.086,{lugs:4,hub:.391,lip:.092,ridge:.30}),
+  e46330ci:twins(5,[[.25,.052,.059],[.58,.084,.037],[.94,.152,.051]],{step:.04,lip:.093,dish:.085}),
+  e46330cd:blade(7,.086,.065,{ridge:.42,dish:.067,lip:.084}),
+  e82135i:pair(5,.175,.052,{channel:true,lip:.058,dish:.112}),
+  nb1:spoke(5,[[.31,0,.121],[.57,0,.095],[.916,0,.133]],{lugs:4,hub:.352,lip:.108,dish:.059}),
+  nb8:blade(5,.122,.081,{lugs:4,hub:.337,lip:.098,ridge:.33}),
+  nc1:blade(10,.064,.041,{hub:.321,lip:.071,ridge:.45,dish:.038}),
+  nc:pair(5,.224,.051,{lip:.082,ridge:.35,dish:.064}),
+  nd:blade(8,.067,.042,{lugs:4,dish:.086,lip:.062,ridge:.46}),
+  gti7:spoke(5,[[.26,0,.166],[.5,.029,.099],[.82,.122,.13],[.985,.16,.176]],{lip:.049,dish:.056,channel:true}),
+  prado14:pair(6,.197,.078,{lugs:6,hub:.418,lip:.12,dish:.103}),
+  dc5:blade(6,.094,.071,{lip:.082,hub:.333,ridge:.42,dish:.065}),
+  eg6:blade(6,.118,.086,{lugs:4,hub:.365,lip:.132,step:.041}),
+  gtir:        blade(7,.105,.071,{lugs:4,hub:.36,lip:.12,step:.046}),
+  evo3:blade(15,.045,.032,{lugs:4,hub:.372,lip:.113,step:.054}),
+  e87120i:blade(7,.095,.064,{hub:.346,lip:.071,dish:.083}),
+  r1:twins(5,[[.156,.029,.037],[.45,.055,.023],[.92,.172,.031]],{lugs:1,hub:.191,dish:.045}),
+  cf450sr:spoke(5,[[.156,0,.061],[.46,.045,.034],[.93,.114,.046]],{lugs:1,hub:.196,dish:.044}),
+  zx820rr:twins(3,[[.165,.019,.066],[.48,.067,.04],[.93,.239,.047]],{lugs:1,hub:.205,dish:.046}),
+  fv2653:spoke(10,[[.32,0,.135],[.5,0,.104],[.71,0,.07],[.9,0,.12]],{hub:.46,lip:.106,dish:.117,lugs:10}),
+  fp1640:spoke(10,[[.34,0,.117],[.51,0,.115],[.74,0,.073],[.89,0,.11]],{hub:.45,lip:.118,dish:.101,lugs:10}),
+  mt03:spoke(5,[[.16,0,.06],[.55,.058,.043],[.92,.117,.053]],{hub:.21,dish:.036,lugs:1}),
+  mtb:spoke(32,[[.09,0,.005],[.95,.05,.005]],{hub:.09,lugs:1}),
+  monkey125:spoke(5,[[.21,0,.102],[.53,0,.083],[.94,0,.098]],{hub:.26,dish:.048,lugs:1}),
+  mc22:spoke(6,[[.19,0,.068],[.57,.026,.047],[.93,.051,.058]],{hub:.2,dish:.045,lugs:1}),
+  sv650:spoke(5,[[.16,0,.065],[.48,0,.041],[.93,0,.052]],{hub:.2,dish:.035,lugs:1}),
+  gsxr750:spoke(3,[[.19,0,.091],[.5,.068,.058],[.95,.135,.074]],{hub:.21,dish:.042,lugs:1}),
+  vstrom650:mesh(16,.186,{hub:.21,dish:.06,lip:.071,lugs:1}),
+  c6z06:twins(5,[[.25,.059,.055],[.44,.085,.047],[.77,.145,.042],[.98,.19,.062]],{dish:.107}),
+  f458italia:spoke(5,[[.24,0,.146],[.43,0,.095],[.84,0,.055],[.99,0,.085]],{dish:.088,ridge:.48}),
+  f458speciale:twins(5,[[.25,.067,.05],[.51,.098,.037],[.80,.152,.032],[.98,.235,.045]],{dish:.116,lip:.037}),
+  a3rally:spoke(15,[[.36,0,.083],[.56,0,.047],[.78,0,.044],[.89,0,.068]],{hub:.47,lip:.143,step:.041}),
+  // 323i M Sport 194M，七组平行双辐。https://bmwoemwheels.com/rim-models/bmw-wheel-style-194/
+  e90323:twins(7,[[.31,.057,.054],[.45,.079,.054],[.75,.095,.051],[.96,.103,.061]],{
+    hub:.35,lip:.065,dish:.076,cap:.124
+  }),
+  e90:twins(5,[[.28,.045,.045],[.42,.05,.036],[.78,.071,.032],[.96,.084,.039]],{
+    lip:.051,dish:.081,hub:.338,intermediate:[[.30,0,.044],[.45,0,.021],[.96,0,.017]]
+  }),
+  m3g80:twins(5,[[.25,.051,.045],[.52,.146,.039],[.73,.252,.033],[.97,.315,.039]],{fork:.55,lip:.046,dish:.125}),
+  x6mf96:twins(5,[[.25,.063,.063],[.43,.097,.062],[.75,.203,.066],[.93,.27,.093]],{fork:.64,lip:.079,channel:true}),
+  taycan:spoke(5,[[.26,0,.115],[.49,.05,.126],[.74,.135,.198],[.96,.195,.28]],{lip:.056,ridge:.28,channel:true}),
+  broncoraptor:spoke(6,[[.32,0,.15],[.51,0,.099],[.72,0,.105],[.87,0,.164]],{hub:.39,lip:.18,bolts:24,step:.054,channel:true,lugs:6}),
+  wrxsti:twins(5,[[.25,.054,.048],[.40,.080,.042],[.71,.143,.034],[.97,.254,.044]],{fork:.46,lip:.055,dish:.068}),
+  ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
+  // 飞度原厂:GD3 1.5W 14×5.5J 五辐;GE8 RS 16×6J 十辐;GK5 RS 后期 16×6.5J 十辐;
+  // GS4 1.5 HOME 15×5.5J 低风阻五辐带导风罩。按各代原厂轮面照片绘制。
+  fit01:spoke(5,[[.29,0,.145],[.51,.022,.09],[.78,.052,.088],[.95,.075,.14]],{hub:.37,lip:.11,lugs:4}),
+  fit08:blade(10,.096,.062,{hub:.325,lip:.075,lugs:4}),
+  fit14:blade(10,.10,.06,{hub:.33,lip:.07,lugs:4,step:.04}),
+  fit20:spoke(5,[[.34,0,.19],[.59,.03,.15],[.87,.11,.165],[.98,.16,.215]],{hub:.42,lip:.07,lugs:4,channel:true}),
+  s2000:spoke(5,[[.265,0,.134],[.44,0,.081],[.78,0,.072],[.95,0,.102]],{lip:.086,dish:.057,ridge:.34}),
+  na8:mesh(14,.33,{lip:.15,step:.073,cap:.24,lugs:4}),
+  gryaris:twins(5,[[.25,.047,.043],[.47,.117,.043],[.73,.184,.037],[.96,.276,.057]],{lip:.062,dish:.095,channel:true}),
+  gr86:spoke(10,[[.254,0,.066],[.45,0,.048],[.84,0,.042],[.99,0,.066]],{lip:.047,dish:.088}),
+  f45tourer:twins(5,[[.28,.078,.063],[.51,.111,.072],[.78,.176,.068],[.96,.23,.089]],{hub:.35,lip:.075,dish:.04}),
+  // Corolla E150，15 英寸钢圈配银色全轮罩，五孔固定。
+  sedan05:spoke(8,[[.34,0,.137],[.53,0,.096],[.74,0,.087],[.908,0,.134]],{hub:.399,lip:.125,dish:.034,lugs:5}),
+  pickup15:twins(6,[[.31,.06,.058],[.50,.092,.058],[.74,.123,.049],[.93,.186,.073]],{hub:.375,lip:.097,dish:.082,lugs:6}),
+  hiace200:spoke(8,[[.39,0,.125],[.59,0,.095],[.84,0,.128]],{hub:.42,lip:.155,step:.04,dish:.065,lugs:6}),
+  van20:spoke(16,[[.45,0,.105],[.615,0,.065],[.734,0,.063],[.86,0,.11]],{hub:.545,lip:.19,step:.05,dish:.094,lugs:6}),
+  hybrid12:spoke(5,[[.34,0,.205],[.59,.032,.157],[.87,.12,.174],[.98,.17,.228]],{hub:.43,lip:.07,lugs:4,channel:true}),
+  liftback10:spoke(5,[[.36,0,.2],[.54,.02,.18],[.78,.065,.235],[.91,.104,.299]],{hub:.45,lip:.12,dish:.038,ridge:.26}),
+  city13:spoke(6,[[.29,0,.143],[.51,.024,.083],[.78,.06,.091],[.95,.079,.143]],{hub:.36,lip:.098,lugs:4}),
+  zc31s:blade(10,.098,.067,{hub:.32,lip:.078,lugs:5}),
+  utility16:twins(5,[[.29,.076,.075],[.52,.125,.098],[.8,.21,.104],[.93,.246,.13]],{hub:.39,lip:.101,dish:.048}),
+  gt93:spoke(5,[[.28,0,.17],[.48,0,.11],[.74,0,.115],[.925,0,.156]],{hub:.355,lip:.112,dish:.079}),
+  tour01:spoke(5,[[.27,0,.165],[.52,0,.118],[.82,0,.082],[.965,0,.126]],{lip:.074,step:.03,ridge:.3}),
+  sport95:spoke(5,[[.25,0,.122],[.39,0,.094],[.81,0,.08],[.95,0,.087]],{lip:.084,step:.051,dish:.095,channel:true}),
+  saloon03:twins(5,[[.25,.062,.058],[.41,.079,.046],[.79,.111,.051],[.95,.141,.068]],{lip:.082,dish:.066}),
+  // Stylised faces for the commercial models. Tyre and rim sizes live in wheel-fitment.
+  campervan:spoke(6,[[.36,0,.19],[.58,0,.14],[.8,0,.115],[.94,0,.145]],{hub:.4,lip:.125,step:.05,dish:.085,lugs:6}),
+  bus:spoke(10,[[.32,0,.105],[.52,0,.085],[.74,0,.075],[.9,0,.1]],{hub:.44,lip:.115,step:.04,dish:.085,lugs:10}),
+  logtruck:spoke(10,[[.3,0,.115],[.5,0,.09],[.72,0,.08],[.88,0,.105]],{hub:.42,lip:.12,step:.045,dish:.115,lugs:10}),
+  stocktruck:spoke(10,[[.31,0,.11],[.51,0,.088],[.73,0,.078],[.89,0,.102]],{hub:.43,lip:.118,step:.042,dish:.105,lugs:10}),
+  milktruck:spoke(10,[[.32,0,.108],[.52,0,.086],[.74,0,.077],[.9,0,.1]],{hub:.43,lip:.116,step:.04,dish:.09,lugs:10}),
+  containertruck:spoke(10,[[.3,0,.113],[.5,0,.09],[.72,0,.08],[.88,0,.104]],{hub:.42,lip:.119,step:.044,dish:.11,lugs:5}),
+  tractor:spoke(8,[[.3,0,.24],[.52,0,.17],[.75,0,.13],[.92,0,.17]],{hub:.4,lip:.11,dish:.15,lugs:8,cap:.3}),
+};
+
+// B/C/D are per-car alternatives inspired by period trims, race and accessory
+// wheels. Widths, sweep, branching and hardware vary independently of finish.
+function blade(count,half,tip,details={}){
+  const sweep=details.sweep??0;
+  return spoke(count,[[.28,0,half*1.38],[.46,sweep*.19,half],[.76,sweep*.71,tip],[.94,sweep,tip*1.31]],details);
+}
+function pair(count,spread,half,details={}){
+  return twins(count,[[.27,half,half*1.17],[.44,half+.024,half],
+    [.77,spread*.72,half*.84],[.97,spread,half*1.1]],details);
+}
+function vents(count,hub,lip,details={}){
+  const half=.81/count;
+  return spoke(count,[[hub-.02,0,half*1.63],[hub+.075,0,half],
+    [.92-lip,0,half*.97],[1-lip,0,half*1.65]],{hub,lip,step:.043,...details});
+}
+const silver=0xc4c9d0,graphite=0x666e78,black=0x424952,white=0xe1e2df,gold=0xcda461;
+const factoryOptions={
+  e60535d:[blade(10,.067,.04,{ridge:.36}),mesh(10,.318,{lip:.101}),pair(5,.193,.056,{channel:true,color:graphite})],
+  cl7:[blade(5,.105,.073,{color:white}),pair(7,.148,.039,{lip:.086}),blade(10,.068,.05,{sweep:.083,color:graphite})],
+  r53:[blade(5,.144,.126,{color:white}),blade(7,.109,.072,{channel:true}),mesh(8,.292,{lip:.129})],
+  e46330ci:[mesh(10,.306,{lip:.145,step:.076}),blade(7,.097,.077,{dish:.114}),pair(5,.266,.047,{color:graphite})],
+  e46330cd:[pair(5,.205,.058,{dish:.08,channel:true}),mesh(9,.321,{lip:.114}),blade(10,.062,.049,{sweep:.102,color:graphite})],
+  e82135i:[blade(10,.056,.046,{dish:.120}),pair(7,.147,.037,{lip:.056}),mesh(8,.323,{color:black})],
+  nb1:[blade(6,.119,.077,{lip:.125}),mesh(9,.324,{lip:.119,color:gold}),blade(8,.07,.051,{color:graphite})],
+  nb8:[mesh(11,.305,{lip:.13}),blade(6,.091,.069,{color:white}),blade(8,.081,.058,{lip:.161,step:.084})],
+  nc1:[pair(5,.208,.049,{lip:.086}),blade(6,.098,.073,{color:white}),mesh(8,.27,{lip:.108})],
+  nc:[blade(5,.115,.08,{dish:.066}),blade(10,.059,.044,{color:graphite}),pair(6,.18,.046,{channel:true})],
+  nd:[pair(4,.294,.055,{color:silver}),blade(10,.056,.032,{ridge:.3}),blade(6,.092,.056,{lip:.115,color:gold})],
+  gti7:[pair(5,.301,.069,{color:black}),blade(10,.071,.055,{sweep:.128}),blade(5,.141,.093,{channel:true,ridge:.55})],
+  prado14:[blade(6,.152,.092,{lip:.142}),vents(12,.525,.143),pair(6,.17,.066,{bolts:24,lip:.155})],
+  dc5:[blade(7,.098,.058,{color:white}),pair(5,.181,.044,{lip:.09}),blade(10,.064,.038,{color:graphite})],
+  eg6:[blade(5,.125,.09,{lip:.13}),mesh(9,.324,{step:.063}),blade(8,.079,.067,{color:white})],
+  gtir:[blade(5,.11,.08,{color:white}),blade(10,.066,.045),blade(6,.11,.072,{color:gold})],
+  evo3:[blade(6,.106,.074,{color:white}),blade(12,.057,.038,{brace:.595}),blade(5,.115,.077,{lip:.138,color:gold})],
+  e87120i:[pair(5,.249,.061,{lip:.076}),blade(10,.069,.046,{ridge:.44}),blade(5,.133,.085,{channel:true})],
+  r1:[blade(7,.05,.033,{hub:.21,sweep:.107}),pair(3,.212,.053,{hub:.19}),blade(10,.039,.028,{hub:.213,color:gold})],
+  cf450sr:[pair(5,.191,.034,{hub:.193}),blade(6,.065,.041,{hub:.21}),blade(3,.083,.088,{hub:.205,sweep:.103})],
+  zx820rr:[blade(5,.063,.035,{hub:.202,sweep:.095}),pair(5,.168,.03,{hub:.197}),blade(9,.043,.031,{hub:.21,color:silver})],
+  c6z06:[
+    blade(5,.113,.064,{lip:.048,ridge:.34}),
+    pair(5,.27,.041,{color:graphite,channel:true,dish:.119}),
+    pair(10,.118,.026,{color:black,lip:.059,dish:.111})
+  ],
+  f458italia:[
+    blade(5,.066,.044,{ridge:.39,dish:.11,color:graphite}),
+    pair(5,.238,.046,{lip:.057,dish:.125}),
+    blade(10,.046,.034,{lip:.049,dish:.115,color:gold})
+  ],
+  f458speciale:[
+    blade(5,.082,.049,{lip:.042,channel:true,color:black}),
+    blade(10,.053,.039,{lip:.061,ridge:.42,color:graphite}),
+    pair(5,.112,.036,{lip:.04,dish:.14,color:gold})
+  ],
+  a3rally:[
+    vents(12,.465,.149,{brace:.624}),
+    blade(6,.126,.094,{lip:.144,channel:true,color:graphite}),
+    blade(16,.038,.033,{lip:.088,hub:.365,step:.042})
+  ],
+  e90323:[
+    {...factory.e90,hub:.35,dish:.073,lip:.062},
+    pair(5,.128,.057,{hub:.33,lip:.064,dish:.072}),
+    blade(10,.048,.033,{hub:.31,lip:.056,dish:.095,color:graphite})
+  ],
+  e90:[
+    pair(5,.11,.066,{hub:.351,lip:.076,dish:.061,channel:true}),
+    pair(5,.267,.052,{lip:.067,ridge:.38,color:0xa4aab2}),
+    pair(5,.34,.042,{lip:.046,dish:.096,color:graphite})
+  ],
+  m3g80:[
+    pair(5,.279,.057,{lip:.046,channel:true,dish:.13,color:graphite}),
+    pair(5,.162,.062,{lip:.074,dish:.114,color:silver}),
+    mesh(10,.377,{lip:.06,dish:.128,color:gold})
+  ],
+  x6mf96:[
+    pair(5,.171,.065,{lip:.049,channel:true,dish:.104,color:black}),
+    pair(10,.101,.036,{lip:.063,dish:.11,color:graphite}),
+    blade(5,.145,.116,{sweep:.076,ridge:.55,lip:.045,color:silver})
+  ],
+  taycan:[
+    pair(10,.138,.032,{lip:.055,dish:.078,color:graphite}),
+    spoke(5,[[.29,0,.168],[.6,.044,.085],[.83,.128,.225],[.95,.17,.31]],{lip:.083,color:black}),
+    pair(5,.306,.054,{lip:.052,channel:true,color:silver})
+  ],
+  broncoraptor:[
+    blade(6,.156,.126,{hub:.391,lip:.162,color:black}),
+    pair(6,.166,.063,{hub:.371,lip:.177,bolts:18,color:graphite}),
+    vents(12,.503,.183,{bolts:24,step:.079,color:0x3f4649})
+  ],
+  wrxsti:[
+    blade(15,.046,.033,{lip:.086,dish:.095,color:graphite}),
+    blade(10,.058,.051,{channel:true,step:.04,color:black}),
+    pair(6,.181,.038,{lip:.074,dish:.081,color:silver})
+  ],
+  ek9:[
+    blade(5,.109,.085,{ridge:.46,hub:.349,lip:.129,color:white}),
+    blade(8,.068,.059,{lip:.133,step:.045,color:silver}),
+    blade(10,.058,.05,{sweep:.042,lip:.082,color:graphite})
+  ],
+  fit01:[
+    // GD 常见白色五辐、钢圈罩与密网风格;B/C/D 为同期市售意象。
+    blade(5,.128,.092,{lip:.125,color:white}),
+    vents(12,.5,.135),
+    mesh(9,.31,{lip:.128,step:.058,color:graphite})
+  ],
+  fit08:[
+    // GE8 RS 选装与运动风格:白色七辐、开槽十辐、宽双五辐。
+    blade(7,.105,.076,{hub:.33,lip:.09,color:white}),
+    blade(10,.06,.048,{dish:.1,color:graphite}),
+    pair(5,.2,.05,{lip:.068,dish:.08})
+  ],
+  fit14:[
+    // GK5 RS 语境:白色双五辐、深凹十辐与金色六辐。
+    pair(5,.19,.055,{hub:.33,lip:.075,color:white}),
+    blade(10,.055,.042,{dish:.108,color:graphite}),
+    blade(6,.115,.078,{lip:.1,color:gold})
+  ],
+  fit20:[
+    // GR 电动车语境:弯六辐、低风阻双五辐罩与细双十辐。
+    spoke(6,[[.36,0,.17],[.62,.03,.13],[.85,.1,.14],[.97,.15,.18]],{hub:.41,lip:.08,color:white}),
+    spoke(5,[[.34,0,.19],[.58,.02,.16],[.85,.1,.17],[.97,.15,.21]],{hub:.42,lip:.065,channel:true,color:graphite}),
+    blade(10,.052,.036,{lip:.06,dish:.09,color:silver})
+  ],
+  s2000:[
+    pair(5,.136,.042,{hub:.327,lip:.089,dish:.077}),
+    blade(10,.049,.042,{lip:.082,channel:true,color:graphite}),
+    pair(5,.233,.039,{hub:.331,lip:.065,color:0x929ba1})
+  ],
+  na8:[
+    blade(7,.095,.073,{hub:.359,lip:.158,step:.063,ridge:.51,color:silver}),
+    vents(8,.434,.178,{cap:.208,color:graphite}),
+    blade(5,.104,.084,{hub:.354,lip:.146,step:.062,color:white})
+  ],
+  gryaris:[
+    blade(9,.073,.051,{lip:.057,ridge:.48,color:graphite}),
+    vents(12,.418,.119,{color:white}),
+    blade(10,.06,.037,{lip:.081,dish:.107,color:black})
+  ],
+  gr86:[
+    pair(5,.191,.052,{channel:true,lip:.081,color:graphite}),
+    pair(10,.109,.027,{lip:.056,dish:.095,color:black}),
+    blade(7,.074,.047,{sweep:.053,lip:.056,dish:.086,color:0xb3936d})
+  ],
+  f45tourer:[
+    blade(5,.146,.115,{sweep:.062,ridge:.4,lip:.08}),
+    blade(10,.073,.054,{lip:.092,hub:.354}),
+    pair(5,.265,.055,{lip:.073,channel:true,color:graphite})
+  ],
+  sedan05:[
+    vents(12,.491,.138,{color:0x898f94}),
+    blade(5,.151,.104,{lip:.114,hub:.37}),
+    blade(8,.096,.071,{lip:.121,ridge:.42,color:silver})
+  ],
+  pickup15:[
+    blade(6,.141,.119,{lip:.125,hub:.385,channel:true,color:graphite}),
+    vents(12,.531,.155,{color:silver}),
+    pair(6,.153,.056,{lip:.158,bolts:18,hub:.392,color:black})
+  ],
+  hiace200:[
+    vents(12,.51,.16,{cap:.24,color:graphite}),
+    blade(6,.144,.096,{lip:.12,hub:.41}),
+    pair(6,.132,.062,{lip:.12,hub:.38,color:black})
+  ],
+  van20:[
+    vents(12,.514,.166,{cap:.236,color:graphite}),
+    blade(6,.137,.104,{lip:.116,hub:.402}),
+    pair(6,.136,.064,{lip:.114,hub:.371,color:0x92979e})
+  ],
+  hybrid12:[
+    blade(6,.125,.102,{sweep:.075,lip:.119,hub:.39}),
+    vents(10,.512,.147,{cap:.209,color:graphite}),
+    pair(5,.195,.063,{lip:.096,hub:.361,color:silver})
+  ],
+  liftback10:[
+    blade(5,.122,.126,{lip:.118,hub:.401,ridge:.33,color:black}),
+    blade(10,.076,.06,{sweep:.073,lip:.09,color:silver}),
+    vents(8,.492,.141,{cap:.235,color:0xa7aeb3})
+  ],
+  city13:[
+    blade(5,.126,.078,{hub:.34,lip:.116,color:silver}),
+    pair(5,.154,.055,{lip:.096,channel:true,color:graphite}),
+    vents(13,.483,.137,{color:0xb8c1c9})
+  ],
+  zc31s:[
+    blade(5,.139,.081,{hub:.34,lip:.116,color:silver}),
+    pair(5,.162,.059,{lip:.096,channel:true,color:graphite}),
+    blade(7,.145,.089,{color:0xb8c1c9})
+  ],
+  utility16:[
+    blade(5,.136,.12,{sweep:.045,hub:.365,lip:.092,color:silver}),
+    blade(10,.081,.056,{ridge:.33,lip:.085,color:graphite}),
+    pair(5,.152,.071,{channel:true,hub:.387,lip:.119,color:black})
+  ],
+  gt93:[
+    blade(5,.092,.083,{lip:.094,channel:true,dish:.109,color:graphite}),
+    mesh(12,.369,{lip:.129,bolts:24,step:.072}),
+    pair(5,.14,.055,{lip:.087,dish:.112,color:0x939ca5})
+  ],
+  tour01:[
+    blade(5,.114,.076,{lip:.11,dish:.083,ridge:.36}),
+    pair(5,.204,.051,{lip:.084,hub:.34,color:graphite}),
+    mesh(14,.361,{lip:.117,cap:.219,step:.061})
+  ],
+  sport95:[
+    blade(6,.098,.075,{lip:.099,dish:.127,color:silver}),
+    pair(5,.164,.041,{lip:.101,dish:.122,color:graphite}),
+    blade(5,.083,.074,{lip:.147,step:.103,color:white})
+  ],
+  saloon03:[
+    blade(5,.15,.129,{hub:.372,lip:.109,ridge:.49}),
+    blade(15,.047,.04,{lip:.075,dish:.082}),
+    pair(7,.159,.044,{lip:.087,dish:.078,color:graphite})
+  ],
+  campervan:[
+    vents(10,.478,.152,{color:graphite}),
+    blade(6,.132,.106,{lip:.116,hub:.392,channel:true}),
+    pair(6,.15,.062,{lip:.128,bolts:18,hub:.396,color:silver})
+  ],
+  bus:[
+    vents(12,.48,.16,{cap:.23,color:graphite}),
+    blade(10,.082,.058,{lip:.09,dish:.086}),
+    pair(5,.172,.056,{lip:.1,channel:true,color:silver})
+  ],
+  logtruck:[
+    blade(10,.088,.066,{lip:.098,hub:.41,color:silver}),
+    vents(10,.49,.17,{cap:.242,color:0xb8bec4}),
+    pair(6,.146,.06,{lip:.13,bolts:18,hub:.402,color:black})
+  ],
+  stocktruck:[
+    vents(10,.486,.166,{cap:.236,color:0x9aa1a8}),
+    blade(10,.085,.063,{lip:.094,dish:.1,color:silver}),
+    pair(6,.15,.062,{lip:.126,bolts:18,hub:.4,color:graphite})
+  ],
+  milktruck:[
+    blade(10,.084,.06,{lip:.092,hub:.408,color:0xd3d7da}),
+    vents(10,.492,.164,{cap:.238,color:silver}),
+    pair(5,.176,.056,{lip:.104,channel:true,color:graphite})
+  ],
+  fv2653:[blade(10,.092,.06,{hub:.44,dish:.118,color:silver}),
+    vents(10,.472,.171,{cap:.27,color:silver}),pair(5,.194,.061,{hub:.41,color:graphite})],
+  fp1640:[vents(10,.486,.177,{cap:.25,color:silver}),
+    blade(10,.096,.068,{hub:.45,lip:.108,color:graphite}),pair(10,.116,.045,{lip:.08,color:silver})],
+  mt03:[pair(5,.17,.039,{hub:.21,color:silver}),blade(7,.076,.039,{hub:.21,color:graphite}),mesh(10,.15,{hub:.21})],
+  mtb:[28,24,36].map(n=>spoke(n,[[.09,0,.005],[.95,.05,.005]],{hub:.09})),
+  monkey125:[blade(4,.052,.092,{hub:.26,color:silver}),mesh(12,.145,{hub:.26}),pair(5,.14,.045,{hub:.26,color:graphite})],
+  mc22:[blade(3,.091,.099,{hub:.2,color:silver}),pair(3,.186,.06,{hub:.2,color:graphite}),blade(8,.049,.04,{hub:.21})],
+  sv650:[blade(6,.061,.037,{hub:.21,color:graphite}),pair(5,.13,.031,{hub:.23,color:silver}),
+    blade(7,.057,.04,{hub:.24,color:graphite})],
+  gsxr750:[pair(3,.21,.045,{hub:.22,color:graphite}),blade(5,.064,.047,{hub:.23,color:silver}),
+    blade(10,.041,.029,{hub:.21,color:graphite})],
+  vstrom650:[mesh(18,.146,{hub:.215,color:silver}),blade(8,.047,.036,{hub:.25,color:graphite}),
+    pair(6,.118,.027,{hub:.225,color:silver})],
+  containertruck:[
+    blade(10,.086,.064,{lip:.096,dish:.104,color:silver}),
+    pair(10,.104,.04,{lip:.086,dish:.118,color:graphite}),
+    vents(10,.488,.168,{cap:.24,color:0x9aa1a8})
+  ],
+  tractor:[
+    vents(12,.46,.175,{cap:.28,color:0x8d9297}),
+    blade(5,.148,.118,{lip:.15,hub:.42,color:silver}),
+    mesh(8,.4,{lip:.14,cap:.3,bolts:24,step:.06,color:graphite})
+  ],
+};
+
+const classic={
+  five:spoke(5,[[.25,0,.112],[.74,0,.082],[.95,0,.113]]),
+  six:spoke(6,[[.25,0,.095],[.74,0,.078],[.95,0,.091]]),
+  seven:spoke(7,[[.25,0,.09],[.74,0,.059],[.95,0,.088]]),
+  split:twins(5,[[.26,.051,.05],[.46,.063,.048],[.95,.142,.046]]),
+  multi:spoke(10,[[.25,0,.055],[.73,0,.038],[.95,0,.043]]),
+  rally:spoke(12,[[.45,0,.125],[.63,0,.062],[.79,0,.057],[.91,0,.111]],{hub:.54,lip:.136}),
+};
+
+// 轮面实物参考仅供建模用。车库分组、选项和图像说明统一使用中英文代称。
+// deB / BBS  https://bbs-japan.co.jp/en/products/
+//   deepMesh = LM, hexMesh = Super RS, wideFork = RI-A, splitEight = RG-R, cutFork = FI-R
+// jpR / RAYS  https://www.rayswheels.co.jp/en/products/brand/1 and /brand/2
+//   broadSix = TE37 SAGA S-plus, lipTen = CE28N, cutTen = ZE40, slimTwin = G025, dishedSix = gramLIGHTS 57DR
+// jpE / Enkei  https://enkei.com/product-category/wheels/racing/
+//   twinSix = RPF1, bracedTwelve = NT03+M, splitFive = PF01, sweptTen = TS-10
+// straightSixteen = OZ Racing Superturismo GT  https://www.ozracing.com/alloy-wheels/oz-racing/sport/superturismo-gt
+// deepFive = WORK Meister S1 3P, sweptThree = Super ADVAN Racing SA3R, roundEight = RS Watanabe Eight Spoke R
+const series=(brand,color,design)=>({brand,color,...design});
+const aftermarket={
+  deepMesh:series('deB',0xd1ab66,twins(10,[[.27,.017,.04],[.45,.046,.031],[.66,.132,.025],[.86,.208,.025]],{lip:.166,step:.086,bolts:30,dish:.045})),
+  hexMesh:series('deB',0xc9c8c1,mesh(17,.354,{lip:.177,step:.114,bolts:34,cap:.245,hex:true})),
+  wideFork:series('deB',0x9fa5ae,twins(5,[[.26,.05,.047],[.435,.085,.042],[.76,.22,.039],[.94,.322,.041]],{dish:.096})),
+  splitEight:series('deB',0xbfc4c7,twins(8,[[.25,.018,.044],[.54,.073,.035],[.9,.207,.031]],{lip:.119,step:.038})),
+  cutFork:series('deB',0x868b92,twins(5,[[.25,.06,.041],[.44,.127,.036],[.79,.245,.032],[.96,.347,.046]],{lip:.044,channel:true,dish:.12})),
+  broadSix:series('jpR',0xb68a54,spoke(6,[[.258,0,.103],[.41,0,.096],[.81,0,.088],[.93,0,.11]],{lip:.113,step:.056,dish:.142,hub:.346})),
+  lipTen:series('jpR',0xc0945b,spoke(10,[[.26,0,.061],[.42,0,.046],[.70,0,.039],[.91,0,.054]],{lip:.132,step:.063,dish:.095})),
+  cutTen:series('jpR',0x75828f,spoke(10,[[.26,0,.079],[.44,0,.055],[.75,0,.045],[.966,0,.061]],{channel:true,lip:.069,dish:.131})),
+  slimTwin:series('jpR',0x727982,twins(5,[[.25,.054,.041],[.48,.085,.031],[.78,.134,.027],[.992,.176,.031]],{lip:.04,dish:.123})),
+  dishedSix:series('jpR',0x576169,spoke(6,[[.25,0,.126],[.50,.018,.083],[.86,.047,.073],[.974,.057,.109]],{dish:.155,lip:.062,ridge:.35})),
+  twinSix:series('jpE',0xcdd1d6,twins(6,[[.26,.061,.045],[.42,.066,.037],[.775,.069,.036],[.90,.076,.047]],{lip:.14,step:.077,dish:.026})),
+  bracedTwelve:series('jpE',0xb5bcc1,spoke(12,[[.269,0,.045],[.46,0,.034],[.77,0,.033],[.94,0,.043]],{brace:.635,lip:.093,step:.045})),
+  splitFive:series('jpE',0xbcc3ce,twins(5,[[.25,.057,.052],[.38,.072,.046],[.7,.164,.035],[.96,.259,.043]],{lip:.073,dish:.06})),
+  sweptTen:series('jpE',0x8b939c,spoke(10,[[.25,0,.064],[.48,.026,.055],[.82,.071,.045],[.99,.098,.062]],{lip:.038,ridge:.33})),
+  straightSixteen:series('itO',0xe0e1df,spoke(16,[[.26,0,.049],[.55,0,.033],[.95,0,.036]],{lip:.086,step:.032})),
+  deepFive:series('jpW',0xe1ded7,spoke(5,[[.245,0,.155],[.44,0,.122],[.69,0,.113],[.86,0,.154]],{lip:.188,step:.148,bolts:30,dish:.045})),
+  sweptThree:series('jpA',0x646975,spoke(3,[[.26,0,.217],[.49,.055,.154],[.8,.143,.16],[.933,.184,.226]],{hub:.363,lip:.117,step:.083,cap:.215,ridge:.38})),
+  roundEight:series('jpRW',0x666b70,spoke(8,[[.25,0,.102],[.43,0,.084],[.7,0,.069],[.87,0,.092]],{lip:.173,step:.146,dish:.044,hub:.344,ridge:.53})),
+};
+
+export const rimDesigns={...classic,...aftermarket};
+for(const [id,stock] of Object.entries(factory)){
+  const options=[stock,...factoryOptions[id]];
+  for(const [i,letter] of Object.values(factoryLetters).entries()){
+    rimDesigns['oem-'+id+'-'+letter]={...options[i],letter,lugs:stock.lugs??5};
+  }
+}

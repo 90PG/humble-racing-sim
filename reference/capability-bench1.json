@@ -1,0 +1,323 @@
+{
+ "_meta": {
+  "note": "能力参数基线：harness/lap.js --bench 采集（tag bench1）；改装系统调参基准",
+  "generated": "2026-12-08T20:48:43.506Z"
+ },
+ "cars": {
+  "compactTourer": {
+   "bench": true,
+   "car": "compactTourer",
+   "upgrades": "stock",
+   "mass": 1445,
+   "ps": 136,
+   "tQ": 220,
+   "zeroTo100": 9.94,
+   "zeroTo200": 89.72,
+   "speed3s": 13.1,
+   "brakeFromKmh": 180,
+   "brakeDist": 123.4,
+   "brakeMeanG": 1.032,
+   "latG": {
+    "R20": 11.07,
+    "R40": 11.07,
+    "R100": 11.07
+   },
+   "topSpeedKmh": 200,
+   "wallMs": 9209
+  },
+  "ek9": {
+   "bench": true,
+   "car": "ek9",
+   "upgrades": "stock",
+   "mass": 1070,
+   "ps": 185,
+   "tQ": 160,
+   "zeroTo100": 7.94,
+   "zeroTo200": 41.73,
+   "speed3s": 12.7,
+   "brakeFromKmh": 200,
+   "brakeDist": 133.2,
+   "brakeMeanG": 1.181,
+   "latG": {
+    "R20": 12.98,
+    "R40": 13.34,
+    "R100": 13.71
+   },
+   "topSpeedKmh": 222.1,
+   "wallMs": 9857
+  },
+  "ev": {
+   "bench": true,
+   "car": "ev",
+   "upgrades": "stock",
+   "mass": 1960,
+   "ps": 1033,
+   "tQ": 1340,
+   "zeroTo100": 2.53,
+   "zeroTo200": 6.49,
+   "speed3s": 32.4,
+   "brakeFromKmh": 250,
+   "brakeDist": 176.7,
+   "brakeMeanG": 1.391,
+   "latG": {
+    "R20": 12.18,
+    "R40": 13.7,
+    "R100": 14.08
+   },
+   "topSpeedKmh": 300.3,
+   "wallMs": 6149
+  },
+  "f458": {
+   "bench": true,
+   "car": "f458",
+   "upgrades": "stock",
+   "mass": 1395,
+   "ps": 605,
+   "tQ": 540,
+   "zeroTo100": 2.85,
+   "zeroTo200": 8.72,
+   "speed3s": 28.8,
+   "brakeFromKmh": 250,
+   "brakeDist": 147.1,
+   "brakeMeanG": 1.671,
+   "latG": {
+    "R20": 11.97,
+    "R40": 13.57,
+    "R100": 14.77
+   },
+   "topSpeedKmh": 318,
+   "wallMs": 5365
+  },
+  "f458italia": {
+   "bench": true,
+   "car": "f458italia",
+   "upgrades": "stock",
+   "mass": 1485,
+   "ps": 570,
+   "tQ": 540,
+   "zeroTo100": 2.98,
+   "zeroTo200": 9.56,
+   "speed3s": 27.9,
+   "brakeFromKmh": 250,
+   "brakeDist": 153.9,
+   "brakeMeanG": 1.597,
+   "latG": {
+    "R20": 11.87,
+    "R40": 13.45,
+    "R100": 14.24
+   },
+   "topSpeedKmh": 317.9,
+   "wallMs": 5784
+  },
+  "gr86": {
+   "bench": true,
+   "car": "gr86",
+   "upgrades": "stock",
+   "mass": 1276,
+   "ps": 234,
+   "tQ": 250,
+   "zeroTo100": 6.3,
+   "zeroTo200": 27.21,
+   "speed3s": 16.7,
+   "brakeFromKmh": 200,
+   "brakeDist": 123.3,
+   "brakeMeanG": 1.276,
+   "latG": {
+    "R20": 11.85,
+    "R40": 12.54,
+    "R100": 12.54
+   },
+   "topSpeedKmh": 225.5,
+   "wallMs": 10335
+  },
+  "gryaris": {
+   "bench": true,
+   "car": "gryaris",
+   "upgrades": "stock",
+   "mass": 1280,
+   "ps": 261,
+   "tQ": 360,
+   "zeroTo100": 5.46,
+   "zeroTo200": 22.64,
+   "speed3s": 19.2,
+   "brakeFromKmh": 210,
+   "brakeDist": 130.9,
+   "brakeMeanG": 1.325,
+   "latG": {
+    "R20": 13.33,
+    "R40": 13.74,
+    "R100": 13.74
+   },
+   "topSpeedKmh": 229.7,
+   "wallMs": 10515
+  },
+  "gt": {
+   "bench": true,
+   "car": "gt",
+   "upgrades": "stock",
+   "mass": 1421,
+   "ps": 511,
+   "tQ": 637,
+   "zeroTo100": 3.59,
+   "zeroTo200": 11.09,
+   "speed3s": 24.9,
+   "brakeFromKmh": 250,
+   "brakeDist": 164.4,
+   "brakeMeanG": 1.495,
+   "latG": {
+    "R20": 13.54,
+    "R40": 14.33,
+    "R100": 14.73
+   },
+   "topSpeedKmh": 313.7,
+   "wallMs": 6168
+  },
+  "i6": {
+   "bench": true,
+   "car": "i6",
+   "upgrades": "stock",
+   "mass": 1615,
+   "ps": 306,
+   "tQ": 400,
+   "zeroTo100": 5.59,
+   "zeroTo200": 21.52,
+   "speed3s": 18,
+   "brakeFromKmh": 230,
+   "brakeDist": 159.1,
+   "brakeMeanG": 1.307,
+   "latG": {
+    "R20": 11.58,
+    "R40": 12.6,
+    "R100": 12.6
+   },
+   "topSpeedKmh": 246.3,
+   "wallMs": 6456
+  },
+  "m3": {
+   "bench": true,
+   "car": "m3",
+   "upgrades": "stock",
+   "mass": 1730,
+   "ps": 512,
+   "tQ": 650,
+   "zeroTo100": 4.3,
+   "zeroTo200": 13.14,
+   "speed3s": 20.9,
+   "brakeFromKmh": 250,
+   "brakeDist": 171.4,
+   "brakeMeanG": 1.434,
+   "latG": {
+    "R20": 12.78,
+    "R40": 14.33,
+    "R100": 14.72
+   },
+   "topSpeedKmh": 286.4,
+   "wallMs": 6174
+  },
+  "na8": {
+   "bench": true,
+   "car": "na8",
+   "upgrades": "stock",
+   "mass": 990,
+   "ps": 130,
+   "tQ": 157,
+   "zeroTo100": 8.88,
+   "zeroTo200": null,
+   "speed3s": 13.9,
+   "brakeFromKmh": 170,
+   "brakeDist": 97.9,
+   "brakeMeanG": 1.16,
+   "latG": {
+    "R20": 11.12,
+    "R40": 11.44,
+    "R100": 11.75
+   },
+   "topSpeedKmh": 190,
+   "wallMs": 13245
+  },
+  "offroad": {
+   "bench": true,
+   "car": "offroad",
+   "upgrades": "stock",
+   "mass": 2180,
+   "ps": 424,
+   "tQ": 597,
+   "zeroTo100": 5.21,
+   "zeroTo200": 22.06,
+   "speed3s": 19.3,
+   "brakeFromKmh": 180,
+   "brakeDist": 121.6,
+   "brakeMeanG": 1.048,
+   "latG": {
+    "R20": 8.48,
+    "R40": 8.75,
+    "R100": 9.54
+   },
+   "topSpeedKmh": 202.3,
+   "wallMs": 6503
+  },
+  "rally": {
+   "bench": true,
+   "car": "rally",
+   "upgrades": "stock",
+   "mass": 1230,
+   "ps": 376,
+   "tQ": 500,
+   "zeroTo100": 3.42,
+   "zeroTo200": null,
+   "speed3s": 25.6,
+   "brakeFromKmh": 180,
+   "brakeDist": 101.2,
+   "brakeMeanG": 1.259,
+   "latG": {
+    "R20": 9.86,
+    "R40": 10.17,
+    "R100": 11.09
+   },
+   "topSpeedKmh": 195.4,
+   "wallMs": 8729
+  },
+  "s2000": {
+   "bench": true,
+   "car": "s2000",
+   "upgrades": "stock",
+   "mass": 1240,
+   "ps": 250,
+   "tQ": 218,
+   "zeroTo100": 6.8,
+   "zeroTo200": null,
+   "speed3s": 13.9,
+   "brakeFromKmh": 160,
+   "brakeDist": 95.9,
+   "brakeMeanG": 1.049,
+   "latG": {
+    "R20": 9.67,
+    "R40": 9.95,
+    "R100": 10.5
+   },
+   "topSpeedKmh": 179.7,
+   "wallMs": 13611
+  },
+  "sti": {
+   "bench": true,
+   "car": "sti",
+   "upgrades": "stock",
+   "mass": 1370,
+   "ps": 309,
+   "tQ": 393,
+   "zeroTo100": 4.49,
+   "zeroTo200": 19.73,
+   "speed3s": 21.8,
+   "brakeFromKmh": 200,
+   "brakeDist": 120.1,
+   "brakeMeanG": 1.31,
+   "latG": {
+    "R20": 11.59,
+    "R40": 11.92,
+    "R100": 12.58
+   },
+   "topSpeedKmh": 219.6,
+   "wallMs": 5454
+  }
+ }
+}

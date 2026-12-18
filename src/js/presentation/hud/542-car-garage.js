@@ -1,0 +1,435 @@
+
+// 详情页调校行的量纲渲染（按车型取基准：悬挂/阻尼是倍率，显示为每角实际值；胎宽显示 mm）
+const GARAGE_TUNE_FMT={
+  bias:v=>Math.round(v*100)+'%',
+  psi:v=>v.toFixed(1)+' psi',
+  susp:(v,t)=>(SPEC_BASE[t].suspK*v/1000).toFixed(1)+' N/mm',
+  damp:(v,t)=>Math.round(SPEC_BASE[t].suspD*v)+' N·s/m',
+  down:v=>Math.round(v*100)+'%',
+  drive:v=>(v>=0?'+':'')+Math.round(v*100)+'%',
+  toeF:v=>(v>0?'+':'')+v.toFixed(1)+'°',
+  toeR:v=>(v>0?'+':'')+v.toFixed(1)+'°',
+  camF:v=>v.toFixed(1)+'°',
+  camR:v=>v.toFixed(1)+'°',
+  ride:v=>v===0?t('garage.stock'):t('garage.rideDropFmt',{v}),
+  suspF:v=>'×'+v.toFixed(2),
+  suspR:v=>'×'+v.toFixed(2),
+  dampF:v=>'×'+v.toFixed(2),
+  dampR:v=>'×'+v.toFixed(2),
+  arbF:v=>'×'+v.toFixed(2),
+  arbR:v=>'×'+v.toFixed(2),
+};
+// 车库详情的调校行（h 开头 = 小节标题；fine = 解锁门槛 s 档：1 需短弹簧、2 需绞牙，见 545 FINE_GATED）
+const GARAGE_TUNE_ROWS=[
+  {k:'psi',label:'garage.detail.psi'},
+  {k:'down',label:'garage.down'},
+  {k:'bias',label:'garage.bias'},
+  {h:'garage.group.align'},
+  {k:'toeF',label:'garage.toeF'},
+  {k:'toeR',label:'garage.toeR'},
+  {k:'camF',label:'garage.camF'},
+  {k:'camR',label:'garage.camR'},
+  {h:'garage.group.suspFine'},
+  {k:'ride',label:'garage.ride',fine:1},
+  {k:'suspF',label:'garage.suspF',fine:2},
+  {k:'suspR',label:'garage.suspR',fine:2},
+  {k:'dampF',label:'garage.dampF',fine:2},
+  {k:'dampR',label:'garage.dampR',fine:2},
+  {k:'arbF',label:'garage.arbF',fine:2},
+  {k:'arbR',label:'garage.arbR',fine:2},
+  {k:'susp',label:'garage.detail.susp'},
+  {k:'damp',label:'garage.detail.damp'},
+];
+let garageListScroll=0;
+// 飞机不进 CAR_CATALOG（对手/网战/切车循环不能混入飞机，spec 结构也不同）——只在 NZ 漫游的
+// V 车库里、靠近 NZPP 停机坪时追加一张专用卡（判定口径同 477 planeSpawn，半径放宽到 100 m）。
+// 起飞直接走 477 的 planeToggle：汽车已在判定圈内，spawn 自动落到停机坪。
+function planePickable(){
+  return !!driveGarage&&(flying||(typeof NZPP!=='undefined'&&game.track?.nation==='nz'&&
+    Math.hypot(game.car.position.x-NZPP.x-NZPP.stand.x,game.car.position.z-NZPP.z-NZPP.stand.z)<100));
+}
+function planeCardHTML(){
+  if(!planePickable())return '';
+  const on=flying;
+  return `<div class="car-card${on?' on':''}" data-plane="sk172">
+    <strong>${t('flight.card.tag')}</strong>
+    <span>${t('cars.make.cessna')} · ${t('flight.card.class')} · ${t('flight.card.spec')}</span>
+    <em>${t('flight.card.stats')}</em>
+    <div class="car-actions"><button data-plane="sk172" aria-pressed="${on}" aria-label="${t('flight.card.board')} · ${t('flight.card.tag')}">${on?t('flight.card.onboard'):t('flight.card.board')}</button></div>
+  </div>`;
+}
+function renderGarageCars(){
+  const box=$('car-choices'),view=carMatches();
+  garageCarControls??=RallyRuntime.installCarFilters($('quick-car'),carCriteria,changeCarFilter);
+  garageCarControls(view);
+  garageSnapshots();
+  box.innerHTML=view.results.map(({id,drive,ps,mass,body,engine,group,make})=>{
+    const sp=CAR_SPECS[id],tag=tOr('car.'+id+'.tag',sp.tag);
+    const seconds=benchmarkAcceleration(sp,'tarmac').zeroTo100;
+    const g=setupOf(id),sig=upgradeSig(id);
+    const tune=t('garage.cardTune',{tyre:tyreCompName(id),psi:g.psi.toFixed(1),susp:Math.round(g.susp*100)})+(sig?t('garage.cardUpgrade',{sig}):'');
+    return `<div class="car-card" data-car="${id}">
+      <div class="car-photo"><img data-car-img="${id}" alt=""><small>${t('menu.carfilter.'+group)}</small></div>
+      <strong>${tag}</strong>
+      <span>${t('cars.make.'+make)} · ${t('cars.body.'+body)} · ${t('cars.engine.'+engine)} · ${t(DRIVE_LABELS[drive][0])}</span>
+      ${sp.bicycle?`<em>${sp.peakWatts} W · ${sp.bike.kerb} kg</em><em>${t('mtb.drive')}</em><em>${t('mtb.travel')} · 160 / 150 mm</em>`:`<em>${ps} PS · ${mass} kg · ${Math.round(ps*1000/mass)} PS/t</em>
+      <em>0–100 km/h · ${seconds==null?'—':seconds.toFixed(2)+' s'}</em>
+      <em data-tune="${id}">${tune}</em>`}
+      <div class="car-actions"><button data-car="${id}" aria-pressed="false" aria-label="${t('garage.selectCar')} · ${tag}">${t('garage.selectCar')}</button><button data-garage="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>
+    </div>`;
+  }).join('')+planeCardHTML();
+  for(const img of box.querySelectorAll('[data-car-img]')){
+    const photo=GARAGE_IMAGES[img.dataset.carImg];
+    if(photo)img.src=photo;
+  }
+  syncChoice('car',settings.car);
+}
+// —— 详情视图：点「自定义」进来，参数即时反映当前调校（applySetup 已写回 spec），调校就地编辑 ——
+let carDetailType=null;
+let carPaintPart='paint'; // 外观子菜单当前页签：跨车保持（连看几台车的车顶色不必每次点回车顶）
+function mountainBikeStats(sp,row){
+  return [
+    row(t('cars.make'),t('cars.make.'+CAR_CATALOG[sp.id].make)),
+    row(t('carSpec.rider'),sp.bike.kerb+' + 75 kg'),
+    row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
+    row(t('mtb.travel'),Math.round(sp.travel*1000)+' / '+Math.round(sp.rearTravel*1000)+' mm'),
+    row(t('carSpec.gearbox'),t('mtb.drive')),
+    row(t('mtb.power'),sp.peakWatts+' W'),
+    row(t('mtb.cadence'),sp.shiftDn+'–'+sp.shiftUp+' rpm'),
+    row(t('wheel.stockTyres'),factoryWheel(sp,0).size)
+  ].join('');
+}
+function carDetailParamsHTML(tt){
+  const sp=CAR_SPECS[tt],pk=specPeaks(sp),win=tyreWindow(setupOf(tt).psi,tt);
+  const acc=benchmarkAcceleration(sp,'tarmac'),accG=benchmarkAcceleration(sp,'gravel');
+  const row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  if(sp.bicycle)return mountainBikeStats(sp,row);
+  return [
+    row(t('cars.make'),t('cars.make.'+CAR_CATALOG[tt].make)),
+    row(t('garage.spec.driveMassWd'),t(DRIVE_LABELS[sp.drive][0])+' · '+sp.mass+' kg · '+Math.round((sp.wdF||.5)*100)+':'+(100-Math.round((sp.wdF||.5)*100))),
+    row(t('garage.spec.powerTorque'),pk.ps+' PS @ '+pk.pR+' rpm · '+pk.tQ+' N·m'),
+    row(t('garage.spec.z100Both'),(acc.zeroTo100==null?'—':acc.zeroTo100.toFixed(2)+' s')+' / '+(accG.zeroTo100==null?'—':accG.zeroTo100.toFixed(2)+' s')),
+    row(t(sp.speedLimiter===false?'carSpec.estTopSpeed':'carSpec.speedLimit'),Math.round(sp.topSpeed*3.6)+' km/h'),
+    ...(sp.bike?[
+      row(t('carSpec.rider'),sp.bike.kerb+' + 75 kg'),
+      row(t('carSpec.seatHeight'),Math.round(sp.bike.seat*1000)+' mm'),
+      row(t('carSpec.envelope'),[sp.bike.length,sp.bike.width,sp.bike.height].map(m=>Math.round(m*1000)).join(' × ')+' mm')
+    ]:[row(t('carSpec.diff'),diffLabel(sp))]),
+    row(t('garage.spec.brake'),t('garage.spec.brakeVal',{g:(sp.brakeForce/sp.mass/9.81).toFixed(2),bias:Math.round((sp.brakeBias||.62)*100)})),
+    row(t('garage.spec.suspCur'),t('garage.spec.suspCurVal',{k:(sp.suspK/1000).toFixed(1),travel:Math.round((sp.travel||.12)*1000)})),
+    row(t('garage.spec.dampCur'),Math.round(sp.suspD)+' N·s/m'),
+    sp.bike?'':row(t('garage.spec.arb'),'×'+(sp.arbF??1).toFixed(2)+' / ×'+(sp.arbR??1).toFixed(2)),
+    row(t('garage.spec.rideDrop'),(sp.rideDrop||0)>0?t('garage.spec.rideDropVal',{mm:Math.round(sp.rideDrop*1000)}):t('garage.stock')),
+    sp.bike?'':row(t('garage.spec.align'),t('garage.spec.alignVal',{toeF:(sp.toeF||0).toFixed(1),toeR:(sp.toeR||0).toFixed(1),camF:(sp.camF||0).toFixed(1),camR:(sp.camR||0).toFixed(1)})),
+    ...(sp.dimensions?[
+      row(t('carSpec.variant'),sp.dimensions.model),
+      row(t('carSpec.chassis'),sp.dimensions.chassis),
+      row(t('carSpec.envelope'),[sp.dimensions.length,sp.dimensions.width,sp.dimensions.height].join(' × ')+' mm'),
+      row(t('carSpec.overhangs'),sp.dimensions.front+' / '+sp.dimensions.rear+' mm')
+    ]:[]),
+    ...(sp.rig?[
+      row(t('carSpec.trailer'),t('carSpec.'+sp.rig.kind)),
+      row(t('carSpec.combination'),(sp.wheelbase/2+sp.dimensions.front/1000-sp.rig.hitch+sp.rig.length-sp.rig.front).toFixed(2)+' m')
+    ]:[]),
+    row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
+    sp.bike?'':row(t('carSpec.track'),sp.axleTracks.map(m=>Math.round(m*1000)).join(' / ')+' mm'),
+    row(t('wheel.stockTyres'),[0,1].map(i=>factoryWheel(sp,i).size).join(' · ')),
+    row(t('carSpec.tyreWidth'),tyreWidthMm(tt,'F')+' / '+tyreWidthMm(tt,'R')+' mm'),
+    row(t('garage.spec.tyreWindowCur'),(win.C-win.W/2).toFixed(0)+' – '+(win.C+win.W/2).toFixed(0)+' ℃'),
+  ].join('');
+}
+// 外观子菜单：按当前页签往共用色板里填 原厂块 + 预设 + 原生选色器（页签切换与进详情都走这里）
+function renderPaintPalette(tt){
+  paintSwatches(tt,document.querySelector('#car-detail .paint-swatches:not(.wheel-paint)'),carPaintPart);
+}
+function paintSwatches(tt,box,p){
+  if(!box||!tt)return;
+  const fac=t('paint.factory');
+  box.dataset.dpart=p;
+  box.innerHTML=`<button class="paint-sw" data-dpaint="factory" data-dcar="${tt}" style="background:${carFactoryColor(tt,p)}" title="${fac}" aria-label="${fac}"></button>${PAINT_SWATCHES.map((c,i)=>{const nm=t(PAINT_SWATCH_NAMES[i]);return `<button class="paint-sw" data-dpaint="${c}" data-dcar="${tt}" style="background:${c}" title="${nm}" aria-label="${nm}"></button>`}).join('')}<label class="paint-custom">${t('paint.custom')}<input type="color" data-dpick="${p}" data-dcar="${tt}" value="${carColorOf(tt,p)}"></label>`;
+}
+// 色板选中态 + 页签高亮：原厂块在"无覆盖"时亮；预设块在覆盖值恰好等于它时亮；都不亮=自定义色（点亮自定义格）
+function syncPaintSwatches(t){
+  document.querySelectorAll('#car-detail .paint-swatches').forEach(box=>{
+    const p=box.dataset.dpart,c=settings.carColor[t],ov=c&&c[p];
+    box.querySelectorAll('.paint-sw').forEach(b=>{
+      const factory=b.dataset.dpaint==='factory',v=factory?carFactoryColor(t,p):b.dataset.dpaint.toLowerCase();
+      b.classList.toggle('on',factory?!ov:!!ov&&v===ov.toLowerCase());
+    });
+    const custom=box.querySelector('input[data-dpick]');
+    if(custom)custom.value=carColorOf(t,p);
+    const lab=custom&&custom.closest('.paint-custom');
+    if(lab)lab.classList.toggle('on',!!ov&&!PAINT_SWATCHES.includes(ov.toLowerCase()));
+  });
+  const reset=document.querySelector('[data-wheel-reset]');
+  if(reset)reset.disabled=CAR_SPECS[t].wheelFit.stock&&!setupOf(t).rimStyle&&!settings.carColor[t]?.rim;
+  document.querySelectorAll('#car-paint-tabs [data-dpart-tab]').forEach(b=>b.classList.toggle('on',b.dataset.dpartTab===carPaintPart));
+}
+// 改装行标签：类别（当前件名 · 效果）
+const UPG_CAT_IDS={p:'power',w:'weight',b:'brakes',l:'lsd',s:'susp'};
+function upgCatLabel(cat){return tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.label',cat.label)}
+// 重型商用车（heavySusp）的避震件走商用目录：不装街车短簧/绞牙，车身高度不变。
+function upgTierName(cat,v,tt){return cat.key==='s'&&CAR_SPECS[tt]?.heavySusp
+  ?tOr('upgrade.suspHeavy.t'+v+'.name',cat.heavyTiers[v].name)
+  :tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.t'+v+'.name',cat.tiers[v].name)}
+function upgTierDesc(cat,v,tt){return cat.key==='s'&&CAR_SPECS[tt]?.heavySusp
+  ?tOr('upgrade.suspHeavy.t'+v+'.desc',cat.heavyTiers[v].desc)
+  :tOr('upgrade.'+UPG_CAT_IDS[cat.key]+'.t'+v+'.desc',cat.tiers[v].desc)}
+function upgRowLabel(cat,v,tt){
+  const tiers=cat.key==='s'&&CAR_SPECS[tt]?.heavySusp&&cat.heavyTiers?cat.heavyTiers:cat.tiers;
+  const tier=v?tiers[v]:null;
+  return tier?t('garage.upgEquipped',{cat:upgCatLabel(cat),name:upgTierName(cat,v,tt),desc:upgTierDesc(cat,v,tt)}):t('garage.upgStock',{cat:upgCatLabel(cat)});
+}
+// 细调行的解锁态同步：锁定的行置灰、output 显示解锁所需件名；解锁后恢复量纲读数
+// （renderCarDetail 与 upgradeDeltaD 改避震档后都要调——步进路径不整页重渲，靠这里刷）
+function syncFineLock(tt){
+  document.querySelectorAll('#car-detail .row[data-frow]').forEach(rw=>{
+    const k=rw.dataset.frow,need=FINE_GATED[k],ok=fineUnlocked(tt,k);
+    rw.classList.toggle('locked',!ok);
+    const out=rw.querySelector('output');
+    if(out)out.textContent=ok?GARAGE_TUNE_FMT[k](setupOf(tt)[k],tt):t(need===1?'garage.needSprings':'garage.needCoilovers');
+  });
+}
+function selectDriveSection(key){
+  driveGarage.section=key;
+  const box=$('car-detail');
+  for(const button of box.querySelectorAll('[data-drive-section]')){
+    const on=button.dataset.driveSection===key;
+    button.setAttribute('aria-pressed',String(on));
+    button.classList.toggle('on',on);
+  }
+  for(const group of box.querySelectorAll('[data-drive-pane]'))group.classList.toggle('hidden',group.dataset.drivePane!==key);
+  $('wheel-controls').classList.toggle('hidden',key!=='wheels');
+  box.closest('.car-scroll').scrollTop=0;
+}
+function renderCarDetail(tt){
+  const sp=CAR_SPECS[tt],tag=tOr('car.'+tt+'.tag',sp.tag),box=$('car-detail'),dec=t('garage.dec'),inc=t('garage.inc'),stock=t('garage.stock'),packSfx=t('garage.packSuffix');
+  carDetailType=tt;
+  $('car-choices').classList.add('hidden');
+  box.classList.remove('hidden');
+  $('car-back').classList.remove('hidden');
+  $('quick-car-title').textContent=tag;
+  const upgRows=Object.values(UPGRADE_CATALOG).filter(cat=>!sp.bike||cat.key!=='l').map(cat=>{
+    const v=upgradeOf(tt)[cat.key];
+    return `<div class="row"><label>${upgRowLabel(cat,v,tt)}</label><div class="stepper" data-dupg="${cat.key}" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${v?upgTierName(cat,v,tt):stock}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`;
+  }).join('');
+  const packRow=`<div class="row"><label>${t('garage.packsLabel')}</label><div class="seg">${UPGRADE_PACKS.map(p=>`<button data-dpack="${p.id}" data-dcar="${tt}" title="${tOr('upgrade.pack.'+p.id+'.desc',p.desc)}">${tOr('upgrade.pack.'+p.id+'.name',p.name).replace(packSfx,'').trim()}</button>`).join('')}</div></div>`;
+  const tuneRows=GARAGE_TUNE_ROWS.filter(r=>!sp.bike||
+    r.h!=='garage.group.align'&&!['down','toeF','toeR','camF','camR','arbF','arbR'].includes(r.k)).map(r=>r.h
+    ?`<div class="tune-group">${t(r.h)}</div>`
+    :`<div class="row" data-frow="${r.k}"><label>${t(r.label)}</label><div class="stepper" data-dsetup="${r.k}" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${GARAGE_TUNE_FMT[r.k](setupOf(tt)[r.k],tt)}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`).join('');
+  // 轮胎挂在改装区（GT 同款：轮胎是改装的一部分，但换装随意、不计入分级计榜——配方随车保存进 setup）
+  const tireSeg=`<div class="row"><label>${t('garage.tyreSection')} <output id="car-detail-tire">${tyreCompName(tt)}</output></label><div class="seg">${TIRE_PICKS.map(i=>i===-1?`<button data-dtire="-1" data-dcar="${tt}" title="${tyreHint(-1)}">${t('tyre.oem')}</button>`:`<button data-dtire="${i}" data-dcar="${tt}" title="${tyreHint(i)}">${tOr('tyre.compound.'+i+'.name',TYRE_COMPOUNDS[i].name).split(/[（(]/)[0].trim()}</button>`).join('')}</div></div>`;
+  const driveRow=sp.frontDrive!=null?`<div class="row"><label>${t('garage.drive')}</label><div class="stepper" data-dsetup="drive" data-dcar="${tt}"><button class="st-btn" data-ddir="-1" aria-label="${dec}">−</button><output>${GARAGE_TUNE_FMT.drive(setupOf(tt).drive)}</output><button class="st-btn" data-ddir="1" aria-label="${inc}">＋</button></div></div>`:'';
+  // 外观子菜单（颜色自定义，545 setCarColor 落档）：部位页签共用一条色板——三套色板摊开太占屏，
+  // 页签切部位（车漆/车顶/轮毂），色板 = 原厂块 + 预设 + 原生选色器；选中态由 syncPaintSwatches 统一刷
+  const hasDriver=!!game.car.models[tt].driver;
+  const parts=CAR_COLOR_PARTS.filter(p=>sp.bicycle?p!=='roof':hasDriver||!['helmet','suit'].includes(p));
+  if(!parts.includes(carPaintPart))carPaintPart='paint';
+  const driverRow=hasDriver?`<div class="row"><label>${t('paint.driver')}</label><div class="seg">${[true,false].map(on=>
+    `<button type="button" data-driver-show="${Number(on)}" aria-pressed="${(settings.driverVisible[tt]!==false)===on}" class="${(settings.driverVisible[tt]!==false)===on?'on':''}">${t(on?'paint.show':'paint.hide')}</button>`).join('')}</div></div>`:'';
+  const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
+  if(sp.bicycle){
+    box.innerHTML=`<h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><p>${t(isTouch?'mtb.touchHelp':'mtb.help')}</p><h3>${t('garage.sec.looks')}</h3>${paintTabs}`;
+  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
+  if(driveGarage&&!sp.bicycle){
+    const tabs=document.createElement('div');
+    tabs.className='seg drive-sections';
+    const sections={paint:t('paint.part.paint'),upgrades:t('garage.parts'),wheels:t('garage.fit'),setup:t('tb.setup'),specs:t('garage.sec.specs')};
+    for(const [key,label] of Object.entries(sections)){
+      const button=document.createElement('button');
+      button.dataset.driveSection=key;
+      button.textContent=label;
+      button.onclick=()=>selectDriveSection(key);
+      tabs.append(button);
+    }
+    const headings=box.querySelectorAll('h3');
+    ['specs','upgrades','paint','setup'].forEach((key,i)=>{
+      const group=document.createElement('section'),heading=headings[i];
+      group.dataset.drivePane=key;
+      heading.before(group);
+      while(group.nextElementSibling&&group.nextElementSibling!==headings[i+1])group.append(group.nextElementSibling);
+    });
+    box.prepend(tabs);
+    selectDriveSection(driveGarage.section);
+  }
+  if(!sp.bicycle){
+    wheelZoom(false);
+    syncFineLock(tt);
+    syncWheelPanel(tt);
+  }
+  renderPaintPalette(tt);
+  // 出战按钮放滚动区外的常驻底栏：详情再长也不用滚到底找按钮（#car-deploy，随详情显隐）
+  $('car-deploy').innerHTML=`<button class="btn primary" data-car="${tt}" data-deploy="1">${t('garage.deployCar',{tag})}</button>`; // data-deploy：550 分流——上车并 startHomeRace（普通 data-car 只上车收卡回主页）
+  if(driveGarage)$('car-deploy').firstElementChild.textContent=tt===settings.car?t('garage.done'):t('garage.useCar',{tag});
+  $('car-deploy').classList.remove('hidden');
+  box.querySelectorAll('[data-dtire]').forEach(b=>b.classList.toggle('on',+b.dataset.dtire===setupOf(tt).tire));
+  syncPaintSwatches(tt);
+  syncChoice('car',settings.car); // 出战按钮也是 [data-car]，与卡片共用高亮
+}
+function hideCarDetail(){
+  const previous=carDetailType;
+  carDetailType=null;
+  $('car-detail').classList.add('hidden');
+  $('car-choices').classList.remove('hidden');
+  $('car-back').classList.add('hidden');
+  $('quick-car-title').textContent=t('garage.title');
+  const deploy=$('car-deploy'); // 回列表时收起出战栏（列表卡片/「选车」钮本身即上车，出战栏只在详情里用）
+  deploy.classList.add('hidden');
+  deploy.innerHTML='';
+  if(previous&&homeGarageOpen()){
+    renderGarageCars();
+    const panel=$('quick-car');
+    panel.querySelector('.car-scroll').scrollTop=garageListScroll;
+    const button=panel.querySelector(`[data-garage="${previous}"]`);
+    (button||panel.querySelector('.car-toggle')).focus({preventScroll:true});
+    if(button)button.scrollIntoView({block:'nearest'});
+  }
+}
+function showCarDetail(type){
+  garageListScroll=$('car-choices').closest('.car-scroll').scrollTop;
+  previewAxle=0;
+  renderCarDetail(CAR_ORDER.includes(type)?type:CAR_ORDER[0]);
+  $('car-detail').closest('.car-scroll').scrollTop=0;
+  $('car-back').focus({preventScroll:true});
+}
+function applyDeltaD(t,k,dir){
+  if(!fineUnlocked(t,k))return; // 锁定的细调行：步进 no-op（不刷新读数，锁定文案由 syncFineLock 负责）
+  const v=setupStep(t,k,dir);
+  const out=document.querySelector(`#car-detail .stepper[data-dsetup="${k}"] output`);
+  if(out)out.textContent=GARAGE_TUNE_FMT[k](v,t);
+  if(carDetailType===t){const dl=document.querySelector('#car-detail dl');if(dl)dl.innerHTML=carDetailParamsHTML(t)}
+}
+// 改装档步进（车库详情页）：只改本行 output/label + 重渲参数 dl——0-100/极速/制动 g 靠缓存键
+// （540 benchmarkAcceleration 键含改装签名）即时重算，不整页重建（长按连发的按钮引用不能被换掉）
+function upgradeDeltaD(tt,key,dir){
+  const cat=Object.values(UPGRADE_CATALOG).find(c=>c.key===key),v=upgradeStep(tt,key,dir);
+  const stp=document.querySelector(`#car-detail .stepper[data-dupg="${key}"]`);
+  if(stp){
+    stp.querySelector('output').textContent=v?upgTierName(cat,v):t('garage.stock');
+    const lab=stp.closest('.row')?.querySelector('label');
+    if(lab)lab.textContent=upgRowLabel(cat,v);
+  }
+  if(key==='b'){syncWheelPanel(tt);refreshGaragePortraits(tt)}
+  if(key==='s')syncFineLock(tt); // 避震档变化会翻转细调行的解锁态（s1 解锁离地 / s2 解锁全部）
+  if(carDetailType===tt){const dl=document.querySelector('#car-detail dl');if(dl)dl.innerHTML=carDetailParamsHTML(tt)}
+}
+function bindCarDetail(){
+  const panel=$('quick-car');
+  if(!panel||panel.dataset.detailBound)return;
+  panel.dataset.detailBound='1';
+  // 步进按钮：按下立即执行，540 ms 后开始每 110 ms 连发。
+  panel.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.st-btn[data-ddir]');
+    if(!b||b.disabled||(e.button!=null&&e.button!==0))return;
+    e.preventDefault();
+    const stp=b.closest('[data-dsetup],[data-dupg]'),t=stp.dataset.dcar,dir=+b.dataset.ddir;
+    const apply=stp.dataset.dsetup!=null?()=>applyDeltaD(t,stp.dataset.dsetup,dir):()=>upgradeDeltaD(t,stp.dataset.dupg,dir);
+    // 修改制动会增删轮毂提示，按钮可能在松手前移位或禁用。
+    b.setPointerCapture(e.pointerId);
+    const hold=new AbortController(),options={capture:true,signal:hold.signal};
+    let timer;
+    function stop(ev){
+      if(ev?.pointerId!=null&&ev.pointerId!==e.pointerId)return;
+      clearTimeout(timer);
+      hold.abort();
+    }
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,stop,options);
+    window.addEventListener('blur',stop,{signal:hold.signal});
+    function step(delay){
+      if(b.disabled||!b.isConnected||carDetailType!==t)return stop();
+      apply();
+      if(b.disabled||hold.signal.aborted)return stop();
+      timer=setTimeout(()=>step(110),delay);
+    }
+    step(540);
+  });
+  panel.addEventListener('change',e=>{
+    const field=e.target.dataset.wheel;
+    if(field&&carDetailType)changeWheelControl(carDetailType,field,Number(e.target.value));
+  });
+  panel.addEventListener('click',e=>{
+    const step=e.target.closest('.st-btn[data-ddir]');
+    if(step&&e.detail===0){
+      const {dcar,dsetup,dupg}=step.closest('.stepper').dataset;
+      if(dsetup)applyDeltaD(dcar,dsetup,+step.dataset.ddir);
+      else upgradeDeltaD(dcar,dupg,+step.dataset.ddir);
+      return;
+    }
+    const cycle=e.target.closest('[data-wheel-cycle]')?.dataset.wheelCycle;
+    if(cycle){
+      const select=$('wheel-style'),n=select.options.length;
+      const index=(select.selectedIndex+(cycle==='next'?1:-1)+n)%n;
+      changeWheelControl(carDetailType,'rimStyle',Number(select.options[index].value),cycle);
+      return;
+    }
+    if(e.target.closest('[data-wheel-zoom]')){
+      wheelZoom(!$('wheel-preview').classList.contains('zoomed'));
+      return;
+    }
+    const view=e.target.closest('[data-view-axle]');
+    if(view){
+      previewAxle=Number(view.dataset.viewAxle);
+      for(const btn of panel.querySelectorAll('[data-view-axle]'))btn.setAttribute('aria-pressed',String(btn===view));
+      updateWheelPreview(carDetailType);
+      return;
+    }
+    if(e.target.closest('[data-wheel-reset]')){
+      changeWheelControl(carDetailType,'reset');
+      return;
+    }
+    // 套件（一键成套）：applyPack 走同一条 upgradeChanged 落档链，整页重渲刷新全部行（离散点击无长按引用问题）
+    const pk=e.target.closest('[data-dpack]');
+    if(pk){
+      const tt=pk.dataset.dcar,done=applyPack(tt,pk.dataset.dpack);
+      if(done){renderCarDetail(tt);refreshGaragePortraits(tt);game.race&&game.race.message(t('garage.packApplied',{desc:tOr('upgrade.pack.'+done.id+'.desc',done.desc)}),2.4)}
+      return;
+    }
+    // 外观页签：切部位，共用色板按当前车+部位重填（选中态 syncPaintSwatches 里统一刷）
+    const driver=e.target.closest('[data-driver-show]');
+    if(driver){
+      const show=driver.dataset.driverShow==='1';
+      if(show)delete settings.driverVisible[carDetailType];
+      else settings.driverVisible[carDetailType]=false;
+      for(const button of driver.parentElement.querySelectorAll('[data-driver-show]')){
+        button.classList.toggle('on',button===driver);
+        button.setAttribute('aria-pressed',String(button===driver));
+      }
+      carColorChanged(carDetailType);
+      return;
+    }
+    const pt=e.target.closest('[data-dpart-tab]');
+    if(pt){
+      carPaintPart=CAR_COLOR_PARTS.includes(pt.dataset.dpartTab)?pt.dataset.dpartTab:'paint';
+      renderPaintPalette(carDetailType);
+      syncPaintSwatches(carDetailType);
+      return;
+    }
+    // 色板点击：原厂块=清覆盖，预设块=落覆盖；545 里已直涂两个实例并落档
+    const pb=e.target.closest('.paint-sw[data-dpaint]');
+    if(pb){
+      const t=pb.dataset.dcar,p=pb.closest('.paint-swatches').dataset.dpart;
+      if(pb.dataset.dpaint==='factory')clearCarColor(t,p);
+      else setCarColor(t,p,pb.dataset.dpaint);
+      syncPaintSwatches(t);
+      return;
+    }
+    const tb=e.target.closest('[data-dtire]');
+    if(!tb)return;
+    const tt=tb.dataset.dcar;
+    settings.setup[tt].tire=clamp(+tb.dataset.dtire,SETUP_FIELDS.tire[0],SETUP_FIELDS.tire[1]);
+    setupChanged(tt);
+    const name=$('car-detail-tire');
+    if(name)name.textContent=tyreCompName(tt);
+    tb.closest('.seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===tb));
+  });
+  // 原生选色器：input 拖动实时上色（每步落档开销≈一个 JSON blob，画像重烘焙由 545 防抖兜住）。
+  // 老系统不支持 type=color 时降级成文本框：合法 #rrggbb 照常收，非法被 CAR_COLOR_RE 拒掉
+  panel.addEventListener('input',e=>{
+    const pk=e.target.closest('input[data-dpick]');
+    if(!pk)return;
+    setCarColor(pk.dataset.dcar,pk.dataset.dpick,pk.value);
+    syncPaintSwatches(pk.dataset.dcar);
+  });
+}
+bindCarDetail();

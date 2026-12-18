@@ -1,0 +1,114 @@
+# Mākara Peak 山地车公园
+
+这份模型覆盖 [Trails Wellington 的 Mākara Peak 目录](https://www.trailswellington.co.nz/trail-areas/makara-peak)在 2026 年 12 月 17 日列出的 37 项，另含新开放的 Gnarleys、共用道和园区支路。按实际接点、方向、平行选线和来源拆成 102 个建模段。园区大地图中的彩色细线对应技术等级，褐色表示共用道，虚线表示暂拟或推断连接。
+
+**58.23 公里是模型中各段中心线的平面长度总和。** 其中包括 7.92 公里共用和维护道、并行选线、支路、182 米 OSM 接入段和下述暂拟段。统计官方单轨里程时不能直接使用这个数字。桥面已包含在线长内。模型共有 35,876 个高程采样点、129 个显式接点、13 座桥。无向连通检查覆盖全部 102 段。实际单向骑行还有方向限制和公园边界出入口。
+
+## 在游戏里找到线路
+
+按[项目说明](../../README.md)启动新西兰全国版。在出发菜单输入 `Makara` 查看公园景点及四个线路入口。选中公园后，汽车从 South Karori Road 入口出发，[软尾山地车](bike/README.md)从 Koru 出发。暂停进入大地图，搜索 `Gnarleys`、`Wild at Heart` 或某条小径的名字，确认分段长度、方向和难度后传送。公园小径不参与机动车导航。地图支持带海拔的坐标，例如 `x 159425.19 z -21697.96 y 390.2` 到 Aratihi，改成 `y 393.1` 到它上方的桥。按 R 优先回到当前高度附近的小径。
+
+可从地图选“骑软尾出发”，或在车库搜索 MTB。W 踩踏，松开滑行，S 刹车，空格跳起。Q/E 左右移重。模型用于模拟器和建模复核。现实通行须看[公园公告](https://makarapeak.bike/)与现场标志。采集时 Upswing 和 Three Brothers 第一段的页面仍显示 2026 年 12 月 1 日维护关闭提示。此处保留线形，不提供实时开放状态。
+
+## 路面横断面
+
+**已完成**　全园 102 段中，18 段流畅型路线按弯向抬高外沿，19 段技术线和 54 段普通土路保留更多自然侧坡，11 段共用道采用较缓的路拱。Peak Flow 里程约 700 米处的发卡弯是检查样例。沿骑行方向入左弯时，右侧外沿应高于内侧，出弯后横坡平顺减小。
+
+**待实测**　先选开阔弯道、林下窄路和相邻折返弯，核查原始点云的采集日期、地面点密度和路线对齐误差。只有内沿、中央、外沿都能取得可信地面点的位置，才用测量结果替换估算值。记录来源、采样位置和误差，缺测处保留估算标记。
+
+全部 102 段按路宽取 9 个横向位置。地形数据采用 LINZ 2025 年 1 米 DEM 生成的 2.5 米格网，沿线路法向左右各取 3 米估计山坡趋势。人工流畅线按弯道曲率抬高外沿，普通土路和技术线保留较多自然侧坡，共用道保留路拱。桥面和接点附近平顺过渡。游戏绘制与轮胎接触共用横断面。横坡、弯墙与排水坡是推算值，横向采样间距不代表实测精度。独立预览为早期快照。
+
+## 有待核实的部分
+
+- [12 月 4 日园方公告](https://makarapeak.bike/news-blog/2026/12/4/new-track-addition-and-some-naming-changes)确认新增一段约 650 米的 G4 Leaping Lizard，从原 Upper Leaping Lizard 下行约三分之二处向右分出，汇入原 Leaping Lizard 与 Super Kanuka 的交点。目前没有核实到可用的精确新线测轨。`dec-2026` 用 658.22 米暂拟线表达这条连接。分岔点与旧线改名的分界也暂拟，旧线上段仍叫 Upper Leaping Lizard，等待正式新名。WCC 的 Track 7 是独立的上坡线。
+- `skills-link` 和 `zac-link` 仅用于弥合两处端点缺口，合计 19.46 米。两段标为推断。Skills Area Return Track 的 `1522.0`、Miro Shortcut 和 Peak Flow Ridgeline Connector 方向待核。
+- [12 月 17 日公告](https://makarapeak.bike/news-blog/2026/12/17/and-another-new-track-opens-at-mkara-peak)给出 Gnarleys 的正式名称、G5 等级、从 Varley’s 分出及先爬后降的走向。线形取 WCC 的 `36452`，保留旧拼写 Gnarlies 作为搜索别名。
+- 线宽、横坡、弯道倾角、路肩、桥头高程、扶手、桥塔和吊索垂度按地形与路线类型估算。Wild at Heart 的 72 米跨度来自 Upswing 的路线说明。未逐点测量岩石、树根、跳台、木构件或路牌。林木按地表与地面高程差布置，不代表每棵树的真实位置。
+
+## 资料及授权
+
+| 来源 | 本地资料与用途 |
+| --- | --- |
+| [Wellington City Council · WCC Tracks](https://gis.wcc.govt.nz/arcgis/rest/services/Parks/WCC_Tracks/MapServer/0) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [wcc-tracks.json](wcc-tracks.json) 保存 NZTM2000，EPSG 2193 的 62 条 Makara Peak 记录，以及区域字段为空的 Supakanuka 记录 32067。保留各个独立路径，校准方向、名称、分段与交会点。 |
+| [Toitū Te Whenua Land Information New Zealand](https://registry.opendata.aws/nz-elevation/) · Wellington City 2025 1 m DEM 和 DSM，由 Aerial Surveys 制作 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 高程采用 NZVD2016。用 1 米裸地高程生成路线纵断面，重采样为 2.5 米地形格网。每 5 米取同批次 DSM 与 DEM 差值的五点中位数估计林冠。 |
+| [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | [osm.json](osm.json) 从 2026-12-13 的[新西兰 PBF](https://download.geofabrik.de/australia-oceania/new-zealand.html)提取桥梁、观景点与南侧接入口的 WGS84 线形。桥头投影到对应中心线。保留 OSM way 编号和源数据，派生数据库遵循 ODbL。 |
+| [Mākara Peak Supporters](https://makarapeak.bike/navigate) 和 [Trails Wellington](https://www.trailswellington.co.nz/trail-areas/makara-peak) | 对照线路名、方向、难度、实际分支以及近期变化。未再分发第三方的路线 GPX、图片或底图。 |
+
+[coverage.json](coverage.json) 给出每段源记录、顶点范围、起终点经纬度、海拔增减、桥和接点。WCC 编号后的小数段依次是从零开始的路径序号及可选的原始起始顶点号。按原始顶点编号解释 `begin` 和 `end`，行驶方向可能反转。排除电塔检修支路 `574.0` 和约 21 厘米的重复岔口残段 `1201.2`。Nikau Valley 与 Super Kanuka 重合处只建一次，`1196.0.34` 的 `also` 标明共享关系。没有把仅在平面交叉的桥梁当作接点。
+
+## 目录逐项对照
+
+下表链接到 Trails Wellington 的各路线页。里程、难度与接点的逐段值见 [coverage.json](coverage.json)。一个目录项可以跨多段，一段也可由多条路线共用。
+
+| 路线 | 模型分段 | 处理说明 |
+| --- | --- | --- |
+| [Aratihi](https://www.trailswellington.co.nz/trails/aratihi-intermediate) | 748.0 | 单向上坡，保留上跨桥下方通道 |
+| [Bail Out](https://www.trailswellington.co.nz/trails/bailout-advanced) | 1013.0 | 双向 |
+| [Big Tom’s Wheelie](https://www.trailswellington.co.nz/trails/bigtomswheelie-easy) | 913.0 | 连接上下两个交会点 |
+| [Kārearea](https://www.trailswellington.co.nz/trails/karearea-intermediate) | 10038.0 | 分出前使用 Varley’s 上段 |
+| [Koru](https://www.trailswellington.co.nz/trails/koru-easy) | 563.0、730.0、730.1、1442.0 | 包括入口桥 |
+| [Lazy Fern](https://www.trailswellington.co.nz/trails/lazyfern-easy) | 912.0.11 | 拆出与 Starfish 相接的段落 |
+| [Leaping Lizard](https://www.trailswellington.co.nz/trails/leapinglizard-advanced) | 725.0、915.0、dec-2026 | 新增段暂拟 |
+| [Live Wires](https://www.trailswellington.co.nz/trails/livewires-advanced) | 123.0 至 123.9 | 分叉左线 G5、右线 G4，保留平行线 |
+| [Magic Carpet](https://www.trailswellington.co.nz/trails/magiccarpet-easy) | 129.0 | G2 |
+| [Miro](https://www.trailswellington.co.nz/trails/miro-easy) | 1169.0、1169.0.109 | Snake Charmer 至 Rimu 岔口双向、下行优先，之后单向上行到 Smokin’ |
+| [Missing Link](https://www.trailswellington.co.nz/trails/missinglink-intermediate) | 561.0 | G4，双向 |
+| [Nikau Valley](https://www.trailswellington.co.nz/trails/nikauvalley-advanced) | 560.0、1196.0.34、560.0.48 | 含共享段，保留三座桥 |
+| [North Face](https://www.trailswellington.co.nz/trails/northface-intermediate) | 980.0 | G3 |
+| [Peak Flow](https://www.trailswellington.co.nz/trails/peakflow-intermediate) | 985.0 | 山顶出发点 |
+| [Pōhatu](https://www.trailswellington.co.nz/trails/pohatu) | 2022.0、1468.0、1451.0 | 上、中、下三段 |
+| [Possum Bait Line](https://www.trailswellington.co.nz/trails/possumbaitline-advanced) | 915.0.20、1443.0 | 上行，含桥 |
+| [Ridgeline](https://www.trailswellington.co.nz/trails/ridgeline-expert) | 570.0、1416.0 | G5 |
+| [Ridgeline Extension](https://www.trailswellington.co.nz/trails/ridgelineextension-advanced) | 1528.0.326 | 与 Starfish 分段 |
+| [Rimu Trail](https://www.trailswellington.co.nz/trails/rimutrail-easy) | 914.0 | 双向 |
+| [Sally Alley](https://www.trailswellington.co.nz/trails/sally-alley) | 563.1、1414.0 | 与 Koru 入口拆开 |
+| [Smokin’](https://www.trailswellington.co.nz/trails/smokin-intermediate) | 916.0 | G3 下行 |
+| [Snake Charmer](https://www.trailswellington.co.nz/trails/snake-charmer) | 146.0、146.1 | 双向共用道 |
+| [Starfish](https://www.trailswellington.co.nz/trails/starfish-intermediate) | 912.0、1528.0、1530.0 | G4，含桥 |
+| [Supa Kanuka](https://www.trailswellington.co.nz/trails/supakanuka-intermediate) | 1196.0、1196.0.34、1196.0.44、32067.0、1201.0、1201.1、1201.3、1201.4、1201.5、1201.6、1201.7 | 游戏按园方新拼写 Super Kanuka，含改名的旧 ULL 下段 |
+| [SWIGG](https://www.trailswellington.co.nz/trails/swigg-intermediate) | 557.0 | G3 下行 |
+| [T4](https://www.trailswellington.co.nz/trails/t4-intermediate) | 930.0、930.1、930.1.1026 | 上坡主线及共用段 |
+| [Three Brothers 1](https://www.trailswellington.co.nz/trails/threebrotherspart1-intermediate) | 1012.0 | 至 Upswing |
+| [Three Brothers 2](https://www.trailswellington.co.nz/trails/threebrotherpart2-intermediate) | 1012.0.75 | 至 Ridgeline 交会点 |
+| [Three Brothers 3](https://www.trailswellington.co.nz/trails/threebrotherspart3-intermediate) | 1012.0.281 | 横穿至 Allington 一侧 |
+| [Trickle Falls](https://www.trailswellington.co.nz/trails/tricklefalls-expert) | 250.0 | 溪沟出口 |
+| [Upper Leaping Lizard](https://www.trailswellington.co.nz/trails/upperleapinglizard-intermediate) | 1201.5.35 | 旧线上段，暂沿用旧名 |
+| [Upswing](https://www.trailswellington.co.nz/trails/upswing-intermediate) | 1161.0 | Wild at Heart 悬索桥 |
+| [Varley’s](https://www.trailswellington.co.nz/trails/varleys-advanced) | 898.0、930.1.1026 | G4 双向，后者与 T4 共用 |
+| [Vertigo](https://www.trailswellington.co.nz/trails/vertigo-expert) | 576.0 | 两处短桥 |
+| [Whā Out](https://www.trailswellington.co.nz/trails/whaout-advanced) | 1457.0 | G4 |
+| [Yeah Gnar](https://www.trailswellington.co.nz/trails/yeahgnar-extreme) | 1171.0 | G6，含桥 |
+| [Zac’s Track](https://www.trailswellington.co.nz/trails/zacstrack-intermediate) | 491.0、zac-link | 接入段为推断 |
+
+其余建模内容包括 Gnarleys、Track 7、Skills Area 3 和两段回程、Koru 与 Miro 捷径、Upswing 观景支线、South Karori 入口、Comms、Allington、Tower 16／18／19、Snake Charmer、Sally Alley、Miro／Rimu、Aratihi、Upper Leaping Lizard 和 Peak Flow／Ridgeline 的连接线。相邻 Karori Park 和 Skyline 一带的独立路径不计入本园线路。
+
+## 复现与导出
+
+普通游戏构建读取已生成的 [nz-makara.js](../../src/data/nz-makara.js)，不需下载源栅格。要重新生成数据或另行导出，先在仓库根目录运行 `npm ci`，再准备以下四张 LINZ Wellington City 2025 高程图，分别来自 [DEM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/collection.json)和 [DSM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/collection.json)。默认存放目录为 `.map-cache/makara/`。
+
+| 图幅 | 裸地 DEM 本地文件 | 地表 DSM 本地文件 |
+| --- | --- | --- |
+| BQ31 0203 | [BQ31_10000_0203.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/BQ31_10000_0203.tiff) | [dsm_BQ31_10000_0203.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0203.tiff) |
+| BQ31 0303 | [BQ31_10000_0303.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/BQ31_10000_0303.tiff) | [dsm_BQ31_10000_0303.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0303.tiff) |
+
+两个 DSM 下载文件须加表中所示的 `dsm_` 前缀。导入工具会检查源图 SHA-256 和 WCC 快照，防止换版后错误套用旧顶点编号。采样按像元中心双线性插值，在两张图之间连续取值。游戏只保留沿线高程，边缘用 60 米过渡带混合全国地形。独立模型覆盖完整图块并裁去东南侧缺测区域，裁切边界离最近的路线采样点约 136 米。
+
+```sh
+node tools/import-makara-trails.mjs
+node --test tests/makara.test.mjs
+node tools/export-makara-model.mjs
+npm run build
+node build.js --check
+```
+
+运行导出工具后打开 `.map-cache/makara-model/`。两个工具的第一个位置参数都可指定栅格目录，导出工具的第二个位置参数指定输出目录。单独构建预览可用 `--html-only`。
+
+- `index.html` 是内嵌 Three.js 和地形数据的离线预览。拖动旋转，右键拖动平移，滚轮缩放。选线后点击海拔剖面查看路面。可按难度或暂拟状态筛选。线网叠加层用于选线，关闭后可直接看三角网。
+- `Makara-Peak.glb` 为米制 glTF 2.0，带顶点颜色。分组包括地形、分段路面、共用与接入道、桥梁、路牌和暂拟段。地面颜色根据林冠和高程生成。树木实例和路牌文字由游戏单独绘制。网格原点对应游戏坐标 `x=159920, z=-21200`，局部 X 向东、Y 向上、Z 向南。投影为 `+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m`。
+- `Makara-Peak.geojson` 为可在 GIS 中编辑的 WGS84 数据。按 `kind=section` 筛选线路，`bridge` 和 `junction` 分别代表桥和接点。高程数组 `stations_NZVD2016_m` 与顶点一一对应。独立高程属性避免把 NZVD2016 正高误当成 WGS84 椭球高。暂拟和推断线的 `basis` 为 `provisional` 或 `inferred`。
+
+后续获得授权测轨时，在 [layout.mjs](../../tools/makara/layout.mjs) 同时替换 `provisional` 控制线和 `division` 岔口位置，按实测分界更新旧线命名，并重跑覆盖检查。模型的横断面和接触三角形共用同一计算，修改线宽、桥头或纵坡应重新检查桥上、桥下与岔口。
+
+## 离线预览
+
+直接打开 [preview/index.html](preview/index.html) 即可查看独立模型。页面自带数据和渲染代码，保留在仓库的 reference 目录中，不进入游戏发布目录。重新导出后可用生成的 index.html 更新这份快照。

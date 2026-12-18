@@ -1,0 +1,261 @@
+[
+  {
+    "dataset": "plateau-27100-osaka-shi-2022",
+    "title": "3D都市モデル（Project PLATEAU）大阪市（2022年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/cd/ece22b-6f97-45ee-ab58-51676c60fc2f/27100_osaka-shi_city_2022_citygml_3_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-27100-osaka-shi-2022",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-43206-tamana-shi-2024",
+    "title": "3D都市モデル（Project PLATEAU）玉名市（2024年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/dd/a67abf-21c1-42ca-9c3d-d8fce2129f4b/43206_tamana-shi_city_2024_citygml_2_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-43206-tamana-shi-2024",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13106-taito-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）台東区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/80/45b2b1-5a88-40ab-9877-70b540b8707e/13106_taito-ku_city_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13106-taito-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-29210-kashiba-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）香芝市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/b1/3f4b7c-c54f-4ed7-8259-ca18d36c32a7/29210_kashiba-shi_city_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-29210-kashiba-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-27216-kawachinagano-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）河内長野市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/f9/8cea21-eb75-4245-a328-be1d8c42c8d9/27216_kawachinagano-shi_city_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-27216-kawachinagano-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-26100-kyoto-shi-2023",
+    "title": "3D都市モデル（Project PLATEAU）京都市（2023年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/fb/0a073f-9951-49bf-b347-f267cc67bd81/26100_kyoto-shi_city_2023_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-26100-kyoto-shi-2023",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-24202-yokkaichi-shi-2022",
+    "title": "3D都市モデル（Project PLATEAU）四日市市（2022年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/30/bcd340-31da-463c-9db5-7fc69f84ab54/24202_yokkaichi-shi_city_2022_citygml_4_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-24202-yokkaichi-shi-2022",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-21201-gifu-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）岐阜市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/2e/7a17d9-f3dd-43e3-a42c-0e1ac5288f0b/21201_gifu-shi_city_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-21201-gifu-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-15222-joetsu-shi-2023",
+    "title": "3D都市モデル（Project PLATEAU）上越市（2023年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/d9/b438d9-f893-4ca0-8ce4-de513efc7015/15222_joetsu-shi_city_2023_citygml_2_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-15222-joetsu-shi-2023",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-15100-niigata-shi-2023",
+    "title": "3D都市モデル（Project PLATEAU）新潟市（2023年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/b0/abb9a1-3696-4802-bfad-edd83fe99e93/15100_niigata-shi_city_2023_citygml_2_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-15100-niigata-shi-2023",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-14205-fujisawa-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）藤沢市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/f6/937d63-b787-4319-a5a5-bedcafde2cc7/14205_fujisawa-shi_city_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-14205-fujisawa-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-14100-yokohama-shi-2023",
+    "title": "3D都市モデル（Project PLATEAU）横浜市（2023年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/1f/b94c60-8ca9-48c4-8b6f-8fcdec7570b4/14100_yokohama-shi_city_2023_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-14100-yokohama-shi-2023",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13224-tama-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）多摩市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/75/4d2fb0-a25b-4bb7-8829-f8a6f0e7b719/13224_tama-shi_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13224-tama-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13209-machida-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）町田市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/2a/4c1d12-41e3-43c1-b900-d26d4c63adc7/13209_machida-shi_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13209-machida-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13202-tachikawa-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）立川市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/d9/371af7-599b-4dc5-9307-d2543e044ba6/13202_tachikawa-shi_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13202-tachikawa-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13201-hachioji-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）八王子市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/bd/6a5266-cf05-4046-a301-de125654dc7d/13201_hachioji-shi_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13201-hachioji-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13123-edogawa-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）江戸川区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/4c/df0aa3-231e-4a5b-8b00-a2f27604e3ae/13123_edogawa-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13123-edogawa-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13119-itabashi-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）板橋区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/83/10b7c5-f1ba-4cd9-b268-8db440f2ceed/13119_itabashi-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13119-itabashi-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13117-kita-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）北区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/1b/e3505e-0a13-49ee-8bd5-cf1f22692a92/13117_kita-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13117-kita-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13116-toshima-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）豊島区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/32/d726d2-f749-431e-9c0e-f7f9fad2cd3a/13116_toshima-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13116-toshima-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13115-suginami-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）杉並区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/a7/ca8241-26ed-4d26-9f22-b31e672dca83/13115_suginami-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13115-suginami-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13114-nakano-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）中野区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/e2/9434f5-c5ca-479e-b953-e2c27df299d1/13114_nakano-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13114-nakano-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13113-shibuya-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）渋谷区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/48/e684f3-fb86-44d4-b7e3-a3d72d54582d/13113_shibuya-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13113-shibuya-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13111-ota-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）大田区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/4d/0c7256-c7e6-40b9-ae86-5fd6d2d6bfd9/13111_ota-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13110-meguro-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）目黒区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/10/6cc3b4-2f82-4485-b4df-ba21eed697e1/13110_meguro-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13109-shinagawa-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）品川区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/82/06d786-5090-42cd-96e4-f3c7122192fc/13109_shinagawa-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13109-shinagawa-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13108-koto-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）江東区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/ae/e2fc78-4e4a-4173-9d64-b0e02a916aee/13108_koto-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13108-koto-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13107-sumida-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）墨田区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/a6/8b550a-071a-4e70-9296-4dc203a0065f/13107_sumida-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13107-sumida-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13105-bunkyo-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）文京区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/b1/ea0dc7-342c-4814-b3ff-b2c162e44457/13105_bunkyo-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13105-bunkyo-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13104-shinjuku-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）新宿区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/db/2866b9-e3c2-4bc4-83d3-b7b42e9b85a1/13104_shinjuku-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13104-shinjuku-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13103-minato-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）港区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/ea/d75459-6d62-4a1f-8081-317603bd5f8d/13103_minato-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13103-minato-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13102-chuo-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）中央区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/42/16c58f-1b9f-459d-976b-1f47fcdbbea7/13102_chuo-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13102-chuo-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-13101-chiyoda-ku-2025",
+    "title": "3D都市モデル（Project PLATEAU）千代田区（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/d1/e11ec4-3ad6-4923-a441-32cbd7455dee/13101_chiyoda-ku_pref_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-13101-chiyoda-ku-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-11214-kasukabe-shi-2023",
+    "title": "3D都市モデル（Project PLATEAU）春日部市（2023年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/32/5671d7-6060-4de8-bdca-f40ebb4ddded/11214_kasukabe-shi_pref_2023_citygml_2_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-11214-kasukabe-shi-2023",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-11100-saitama-shi-2025",
+    "title": "3D都市モデル（Project PLATEAU）さいたま市（2025年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/65/77eae6-8d0f-411a-aecb-abe26d464fa8/11100_saitama-shi_city_2025_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-11100-saitama-shi-2025",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-08220-tsukuba-shi-2023",
+    "title": "3D都市モデル（Project PLATEAU）つくば市（2023年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/2a/a9a3a8-5830-48dc-991e-92c2b8939436/08220_tsukuba-shi_city_2023_citygml_2_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-08220-tsukuba-shi-2023",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  },
+  {
+    "dataset": "plateau-04100-sendai-shi-2024",
+    "title": "3D都市モデル（Project PLATEAU）仙台市（2024年度）",
+    "url": "https://assets.cms.plateau.reearth.io/assets/33/3feee9-fb3f-4c08-8f19-a45c75700e6d/04100_sendai-shi_city_2024_citygml_1_op.zip",
+    "dataset_url": "https://www.geospatial.jp/ckan/dataset/plateau-04100-sendai-shi-2024",
+    "coverage_status": "catalog candidate; inspect actual GML geometry and local coverage"
+  }
+]
