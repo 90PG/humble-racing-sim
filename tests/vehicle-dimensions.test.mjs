@@ -635,7 +635,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','f45tourer',...f458s]){
+  for(const id of ['dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','e82135i','e87120i','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -666,7 +666,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['dc5','ek9','eg6','e90','e90323','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['dc5','ek9','eg6','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -764,6 +764,10 @@ for(const [id,border,panels] of [
   ['e90',[.934,1.36],[
     [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
     [[.811,1.15],[.845,.55],[.857,0],[.907,-.8],[.935,-1.42]]
+  ]],
+  ['e87120i',[.98,1.357],[
+    [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
+    [[.872,1.15],[.886,.55],[.906,0],[.928,-.8],[.945,-1.29]]
   ]],
   ['f45tourer',[1.015,1.49],[
     [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
@@ -915,7 +919,7 @@ test('coupe and Accord shoulders continue over the lamps without a hollow at the
   }
 });
 
-const planCars=['dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','cl7','r53','city13','zc31s'];
+const planCars=['dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','city13','zc31s'];
 
 // Intersect the painted triangles with a transverse plane. The widest point
 // on each side also locates the E90's sharp crease above the wheel arch.
@@ -990,6 +994,9 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
       [655,736,762,775,791,808,835,855]],
     e82135i:[[435,550,632,695,745,788,832,848,852,860],[860,865,874,865,865],
       [609,706,743,760,785,812,852,866]],
+    // BMW 1er 5-Türer, German brochure p. 27. Trace both sides, excluding the mirrors.
+    e87120i:[[441,555,634,697,739,781,833,845,853,857],[860,857,860,857,865],
+      [604,708,748,766,806,841,860,867]],
     cl7:[[390,532,632,702,742,772,810,845,872,875],[875,880,878,878,880],
       [641,724,775,792,816,836,859,872]],
     // The MINI line work spans several pixels at about 13 mm/px.
@@ -1069,6 +1076,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     e46330ci:e46,e46330cd:e46,city13:swift,zc31s:swift,
     cl7:[[1090,1055],[305,255],[-1200,-1150],[-1875,-1810]],
     e82135i:[[910,870],[220,165],[-1200,-1140],[-1795,-1730]],
+    e87120i:[[907,871],[210,165],[-1754,-1723],[-2023,-1977]],
     r53:[[930,890],[505,400],[-1310,-1240],[-1575,-1540]]
   };
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
@@ -1094,12 +1102,89 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   }
 });
 
+test('E82 and E87 keep the lamp corner flush with the wing within 500 body triangles',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['e82135i','e87120i']){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    let triangles=0;
+    shell.traverse(part=>{
+      if(part.isMesh)triangles+=(part.geometry.index??part.geometry.attributes.position).count/3;
+    });
+    assert.ok(triangles<=500,id+' body triangles '+triangles);
+    for(const side of [-1,1]){
+      const front=(x,y)=>{
+        ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+        return ray.intersectObject(shell)[0];
+      };
+      const lens=front(.755,.675);
+      assert.equal(lens.object.material,shell.userData.headlamps.head);
+      // A short bevel under the outer corner used to catch a triangular highlight.
+      for(const [x,y] of [[.80,.537],[.797,.59],[.809,.636]]){
+        const wing=front(x,y);
+        assert.equal(wing.object.material,paint);
+        assert.ok(wing.face.normal.angleTo(lens.face.normal)<.001,id+' wing at '+[side*x,y]);
+      }
+      const grille=front(.16,.65).object.material;
+      assert.notEqual(grille,paint);
+      assert.equal(front(0,.65).object.material,paint);
+      assert.equal(front(.395,.365).object.material,id==='e82135i'?paint:grille);
+    }
+  }
+});
+
+test('E87 C-pillars taper rearward and stay planar up to the hatch lip',()=>{
+  const {shell,paint}=models.e87120i;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const at=(y,z)=>{
+      ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+      const [hit]=ray.intersectObject(shell);
+      assert.equal(hit.object.material,paint);
+      return hit.face.normal;
+    };
+    const post=at(1.10,-1.65);
+    assert.ok(post.z<-.3&&post.y>.35);
+    for(const [y,z] of [[1.05,-1.74],[1.19,-1.56],[1.27,-1.56],[1.273,-1.644]]){
+      assert.ok(post.angleTo(at(y,z))<.001,'crease in C-pillar at '+[side,y,z]);
+    }
+    // The crease starts farther forward at the roof than at the beltline.
+    assert.ok(at(1.04,-1.548).z>-.05);
+  }
+});
+
+test('E87 standard bumpers have a continuous lower intake and one left exhaust outlet',()=>{
+  const {shell,paint}=models.e87120i;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const probe=(x,y,sign=1)=>{
+    ray.set(new T.Vector3(x,y,3*sign),new T.Vector3(0,0,-sign));
+    return ray.intersectObjects(shell.children)[0];
+  };
+  // At this height the 135i has a painted divider near x = 395 mm.
+  const opening=probe(0,.365).object.material;
+  assert.notEqual(opening,paint);
+  for(const side of [-1,1]){
+    for(const x of [.27,.395,.50,.615]){
+      assert.equal(probe(side*x,.365).object.material,opening);
+      assert.equal(probe(side*x,.415).object.material,paint);
+    }
+    assert.equal(probe(side*.68,.365).object.material,paint);
+    assert.ok(probe(side*.2,.365).point.z-probe(side*.2,.31).point.z>.01);
+  }
+  // Local +X is on the driver's left when facing +Z.
+  assert.notEqual(probe(.50,.31,-1).object.material,paint);
+  assert.equal(probe(-.50,.31,-1).object.material,paint);
+});
+
 test('hatchbacks turn down at the rear glass and reach full length at bumper height',()=>{
   // Longitudinal distance from the axle midpoint on the calibrated side elevations.
   // At the backlight the hatch is only a narrow band between glass and tail panel.
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,1));
   for(const [id,top,depth,bumper] of [
-    ['eg6',.91,1.88,1.985],['city13',1.01,1.64,1.815],['zc31s',1.01,1.64,1.815],['r53',.96,1.59,1.7795]
+    ['e87120i',.995,2.03,2.143],['eg6',.91,1.88,1.985],['ek9',.96,1.92,2.01],
+    ['city13',1.01,1.64,1.815],['zc31s',1.01,1.64,1.815],['r53',.96,1.59,1.7795]
   ]){
     const body=models[id].shell.children[0];
     body.updateWorldMatrix(true,false);
@@ -1172,8 +1257,13 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
               [700,580,705,1685,1705]],
     e46330ci:[[[600,315,765,1765,2040],[640,330,765,1760,2030],[680,360,736,1784,1987]],bmwTail],
     e46330cd:[[[600,312,740,1850,2030],[640,332,768,1776,2013],[680,370,754,1723,1989]],bmwTail],
-    e82135i: [[[600,355,710,1855,1980],[680,370,780,1800,1960],[720,400,780,1780,1950]],
+    // BMW 1 Series Coupé p. 21. The outer lens edge runs all the way
+    // to the wing tip, past the internal reflector line in the side view.
+    e82135i: [[[620,365,750,1766,1960],[660,365,777,1696,1960],
+               [700,384,794,1635,1954],[720,393,774,1641,1945]],
               [803,445,750,1870,2180]],
+    e87120i: [[[640,362,770,1715,1973],[670,371,785,1665,1967],[700,386,794,1618,1955]],
+              [[840,498,725,1788,1993],[910,507,722,1731,1986],[960,512,691,1751,1977]]],
     city13:swiftLamps,zc31s:swiftLamps,
     s2000:   [[620,440,745,1720,1840],[765,380,805,1870,2055]],
     nb1:     nbLamps,
@@ -1215,7 +1305,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['f458italia',1094,783],['f458speciale',1127,794],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],
-    ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],
+    ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828],
     ['city13',745,620],['zc31s',755,620],
     ['s2000',800,935],['na8',819,871],['nb1',800,890],['nb8',800,890],
     ['nc1',780,890],['nc',800,890],['nd',755,850],
@@ -1402,7 +1492,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of ['dc5','ek9','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','cl7','r53']){
+  for(const id of ['dc5','ek9','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
