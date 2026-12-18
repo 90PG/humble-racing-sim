@@ -1,45 +1,28 @@
 import {readFileSync} from 'node:fs';
-import {gzipSync,gunzipSync} from 'node:zlib';
+import {gunzipSync} from 'node:zlib';
+import {roadTile,indexRoads} from '../server/nz-nav-codec.mjs';
 
 // Use the runtime decoder for both versions of the source road pack.
 const source=readFileSync(new URL('../src/js/world/road-network/061-japan.js',import.meta.url),'utf8');
 const decode=new Function(source.slice(source.indexOf('function nationDecodeRoads('),
   source.indexOf('function nationPackLoad('))+'return nationDecodePack;')();
 
-// A road-only RCPK v1, using the same delta stream as tools/pack_codec.py.
-// Inputs already came through the decoder, so coordinates are whole metres.
-function roadPack(names,rows){
-  const meta=Buffer.from(JSON.stringify({names}));
-  const header=Buffer.alloc(12);
-  header.write('RCPK');header[4]=1;header.writeUInt32LE(meta.length,8);
-  const bytes=[0,0,0,0]; // elevation count
-  const zig=v=>v<0?-2*v-1:2*v;
-  function write(v){
-    while(v>127){bytes.push(128+(v%128));v=Math.floor(v/128)}
-    bytes.push(v);
-  }
-  let way=0,x=0,z=0,y=0,key=0;
-  write(rows.length);
-  for(const [id,name,width,structure,rank,oneway,lanes,p] of rows){
-    write(zig(id-way));way=id;
-    write(Math.round(width*10));
-    bytes.push((structure+1)|(oneway<<2)|(rank<<3),lanes);
-    write(name);write(p.length/4);
-    for(let k=0;k<p.length;k+=4){
-      const h=Math.round(p[k+2]*10);
-      write(zig(p[k]-x));write(zig(p[k+1]-z));write(zig(h-y));
-      x=p[k];z=p[k+1];y=h;
-      if(p[k+3]){write(1+zig(p[k+3]-key));key=p[k+3]}
-      else write(0);
-    }
-  }
-  write(0); // building count
-  return gzipSync(Buffer.concat([header,meta,Buffer.from(bytes)]));
+// The ZCode server can reproduce v1 tiles from the region and their row
+// numbers. Keep static files for JSON, v2 or noncanonical name tables.
+function compactIndex(data,names){
+  if(data.toString('ascii',0,4)!=='RCPK'||data[4]!==1)return;
+  const raw=Buffer.from(JSON.stringify(names));
+  const namesStart=data.subarray(0,12+data.readUInt32LE(8)).indexOf(raw,12);
+  if(namesStart<0)return;
+  return {namesStart,namesEnd:namesStart+raw.length,tiles:[]};
 }
 
-export function routeTiles(bytes,emit){
+export function routeTiles(bytes,emit,saveIndex){
   const data=gunzipSync(bytes);
   const {roads,names}=decode(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));
+  const index=saveIndex&&compactIndex(data,names);
+  const restore=index&&indexRoads(data,index);
+  if(index)roads.forEach((row,i)=>row.push(i));
   const tiles=[];
   function split(rows){
     // Split by street density. Index the entire footprint of every way,
@@ -61,15 +44,15 @@ export function routeTiles(bytes,emit){
       split(rows.slice(0,mid));split(rows.slice(mid));
       return;
     }
-    const local=new Map();
-    for(const row of rows){
-      const name=names[row[1]];
-      if(!local.has(name))local.set(name,local.size);
-      row[1]=local.get(name);
+    const gz=roadTile(names,rows);
+    if(index){
+      const order=rows.map(row=>row[8]);
+      if(!gz.equals(restore(order)))throw Error('Navigation tile differs from source at '+tiles.length);
+      index.tiles.push(order);
     }
-    const gz=roadPack([...local.keys()],rows);
-    tiles.push({b,url:emit(tiles.length,gz)});
+    tiles.push({b,url:emit(tiles.length,gz,!!index)});
   }
   if(roads.length)split(roads);
+  if(index)saveIndex(index);
   return tiles;
 }

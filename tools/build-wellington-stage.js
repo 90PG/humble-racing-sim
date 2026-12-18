@@ -39,8 +39,13 @@ function packStage(dir, archive) {
 
 function buildStage(snapshot, out) {
   const {buildWellingtonHdWeb} = require(path.join(snapshot, 'build.js'));
-  buildWellingtonHdWeb(out, false, {includeTerrainCache:false});
+  buildWellingtonHdWeb(out, false, {includeTerrainCache:false, compactRoutes:true});
   fs.copyFileSync(path.join(snapshot, 'server/static-server.mjs'), path.join(out, 'static-server.mjs'));
+  // Earlier --ref snapshots emit only static navigation tiles.
+  if (fs.existsSync(path.join(out, 'nav-index.json'))) {
+    for (const name of ['nz-nav-codec.mjs', 'nz-nav-worker.mjs'])
+      fs.copyFileSync(path.join(snapshot, 'server', name), path.join(out, name));
+  }
   fs.writeFileSync(path.join(out, 'start.sh'),
     '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\nexec node static-server.mjs\n', {mode:0o755});
 }
