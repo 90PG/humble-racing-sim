@@ -82,7 +82,7 @@ export function createCalibration(context, { resetPowertrain, vehicleWheels, tyr
     // 初始挡位取"该车速下转速不超过升挡点 85%"的最高挡；随后由换挡逻辑和油门伺服自行调整。
     // 不取到升挡点：低速定圆（u=.25 时 GT 只有 12 m/s）挂 7 挡只有 1000 rpm，要连降四挡才能出弯，
     // 14 s 窗口里前几秒都在换挡，会把低速档的稳态转向表量歪
-    for(let g=1;g<=sp.gears.length;g++){
+    for(let g=1;!sp.cvt&&g<=sp.gears.length;g++){
       const rpm=vT/(2*Math.PI*sp.wheelR)*60*totalGearRatio(sp,g);
       if(rpm<=sp.shiftUp*.85)c.gear=g;else break;
     }

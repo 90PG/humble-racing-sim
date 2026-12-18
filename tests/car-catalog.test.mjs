@@ -49,7 +49,7 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({query:'半挂'})), ['fv2653','fp1640']);
   assert.deepEqual(ids(browse({group:'bike'})), ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);
-  assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'liftback10', 'fit20']);
+  assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'liftback10']);
   assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
   assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'broncoraptor', 'utility16', 'prado14']);
 });
@@ -82,7 +82,11 @@ test('search matches localized names, prototype codes and aliases independent of
     for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['ek9','eg6']);
     assert.deepEqual(ids(browse({query:'飞度'})), ['fit01','fit08','fit14','fit20']);
     assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
-    for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','liftback10','fit20']);
+    assert.deepEqual(ids(browse({query:'Fit 1.5L',engine:'na'})), ['fit01','fit08','fit14','fit20']);
+    assert.deepEqual(ids(browse({query:'飞度 5MT'})), ['fit01','fit08']);
+    assert.deepEqual(ids(browse({query:'Fit 6MT'})), ['fit14']);
+    assert.deepEqual(ids(browse({query:'飞度 CVT'})), ['fit20']);
+    for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','liftback10']);
     assert.deepEqual(ids(browse({query:'rally'})), ids(browse({group:'rally'})));
     assert.deepEqual(ids(browse({query:'4WD'})), ids(browse({drive:'awd'})));
     assert.deepEqual(ids(browse({query:'3缸'})), ids(browse({cylinders:'3'})));
@@ -96,6 +100,10 @@ test('production road cars deliver their rated output at the crank and retain th
   const {CAR_SPECS, engineTorque, totalGearRatio} = game.simulation;
   // Market and trim references in 车辆设计规范.md. PS is metric horsepower.
   for (const [id, kg, drive, gears, ps, peakRpm, nm, torqueRpm] of [
+    ['fit01',1000,'fwd',5,110,5800,143,4800],
+    ['fit08',1050,'fwd',5,120,6600,145,4800],
+    ['fit14',1070,'fwd',6,132,6600,155,4600],
+    ['fit20',1090,'fwd',1,118,6600,142,4300],
     ['e90323',1510,'rwd',6,177,5800,230,3500],
     ['e60535d',1660,'rwd',6,286,4400,580,1750],
     ['cl7',1390,'fwd',6,220,8000,206,6000],
@@ -129,6 +137,33 @@ test('production road cars deliver their rated output at the crank and retain th
       assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
     }
   }
+});
+
+test('Fit HOME holds peak-power rpm in D and lowers revs continuously at cruise', async () => {
+  const {game} = await garage();
+  const {CAR_SPECS, resetPowertrain, stepPowertrain, totalGearRatio} = game.simulation;
+  const spec = CAR_SPECS.fit20, car = {spec};
+  resetPowertrain(car);
+  const run = (kmh, throttle) => {
+    for (let i=0; i<240; i++) {
+      const accel = stepPowertrain(car, {throttle,brake:0}, kmh/3.6, 1/120);
+      assert.ok(Number.isFinite(accel));
+      assert.equal(car.shiftT, 0);
+    }
+    return Math.round(car.rpmVal);
+  };
+  assert.equal(run(0, 0), 800);
+  assert.equal(car.gear, 0);
+  for (const speed of [70, 90, 110, 130]) {
+    assert.equal(run(speed, 1), 6600);
+    assert.equal(car.gear, 1);
+  }
+  const partial = run(100, .55), cruise = run(100, .2);
+  assert.ok(cruise > 1500 && cruise < 2200 && partial > cruise && partial < 6600);
+  assert.equal(totalGearRatio(spec, 1, 100, 1), 2.526*4.992);
+  assert.equal(totalGearRatio(spec, 1, 1200, 0), .408*4.992);
+  run(-10, 0);
+  assert.equal(car.gear, -1);
 });
 
 test('counts reflect the result of replacing just that criterion', async () => {

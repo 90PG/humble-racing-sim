@@ -47,6 +47,7 @@ const {makeCar,buildSpokeRim}=vm.runInNewContext(renderer('300-car-body').split(
     carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
   });
 const player=makeCar('e90'),{models}=player;
+const fitModels=['fit01','fit08','fit14','fit20'];
 const mm=(metres,value,label)=>assert.ok(Math.abs(metres*1000-value)<.01,
   label+' expected '+value+' mm, got '+metres*1000+' mm');
 
@@ -635,7 +636,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['prado14','dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','e82135i','e87120i','f45tourer',...f458s]){
+  for(const id of [...fitModels,'prado14','dc5','ek9','eg6','pickup15','hiace200','van20','x6mf96','m3g80','e90','e90323','e82135i','e87120i','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -666,7 +667,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['prado14','dc5','ek9','eg6','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...fitModels,'prado14','dc5','ek9','eg6','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -865,7 +866,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['prado14',...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7','fit01','fit08','fit14','fit20',...roadsters]){
+  for(const id of ['prado14',...f458s,'e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05','wrxsti','gti7',...fitModels,...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -919,7 +920,7 @@ test('coupe and Accord shoulders continue over the lamps without a hollow at the
   }
 });
 
-const planCars=['dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','city13','zc31s'];
+const planCars=[...fitModels,'dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','city13','zc31s'];
 
 // Intersect the painted triangles with a transverse plane. The widest point
 // on each side also locates the E90's sharp crease above the wheel arch.
@@ -971,6 +972,15 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
   const e90=[[430,574,683,757,799,826,853,865,872,878],[877,887,893,893,890],
     [679,747,771,785,805,826,864,882]];
   const samples={
+    // Honda GD three-view outline, calibrated to 1675 mm body width.
+    fit01:[[455,592,670,729,765,788,818,831,832,836],[837,837,837,830,835],[723,771,790,803,822,829,836,835]],
+    // GE/Jazz plan outline, scaled from the 1695 mm body width.
+    fit08:[[395,489,565,647,721,774,826,838,835,835],[835,835,844,844,847],[659,750,797,818,835,844,847,847]],
+    // GK5 late RS plan outline, calibrated to 1695 mm.
+    fit14:[[515,582,644,698,757,784,814,833,838,841],[838,843,843,843,841],[682,790,808,817,833,835,838,838]],
+    // GS4 HOME outline from the updated Honda sheet. The rear half is read
+    // from unobscured lower contour strokes where dimension leaders cross.
+    fit20:[[478,568,630,681,723,755,802,818,826,830],[829,829,825,825,829],[652,750,784,802,814,823,830,831]],
     // The-Blueprints 7590. Read the body outline at 753 px / 4390 mm, excluding mirrors.
     dc5:[[330,477,609,688,738,761,801,842,851,865],[865,865,865,865,859],
       [676,748,782,795,815,844,865,865]],
@@ -1077,7 +1087,11 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     cl7:[[1090,1055],[305,255],[-1200,-1150],[-1875,-1810]],
     e82135i:[[910,870],[220,165],[-1200,-1140],[-1795,-1730]],
     e87120i:[[907,871],[210,165],[-1754,-1723],[-2023,-1977]],
-    r53:[[930,890],[505,400],[-1310,-1240],[-1575,-1540]]
+    r53:[[930,890],[505,400],[-1310,-1240],[-1575,-1540]],
+    fit01:[[1312,1261],[363,311],[-1590,-1540],[-1808,-1800]],
+    fit08:[[1465,1418],[335,284],[-1600,-1600],[-1812,-1778]],
+    fit14:[[1332,1297],[312,240],[-1725,-1675],[-1795,-1769]],
+    fit20:[[1308,1265],[317,258],[-1500,-1500],[-1857,-1825]],
   };
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const id of planCars){
@@ -1362,7 +1376,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['city13',745,620],['zc31s',755,620],
     ['s2000',800,935],['na8',819,871],['nb1',800,890],['nb8',800,890],
     ['nc1',780,890],['nc',800,890],['nd',755,850],
-    ['fit01',735,645],['fit08',780,640],['fit14',815,645],['fit20',808,657]
+    ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
     const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;
     const bounds=new T.Box3().setFromObject(shell.children[0],true);
@@ -1386,6 +1400,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       });
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
+    if(fitModels.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
   }
 });
 
@@ -1545,7 +1560,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of ['prado14','dc5','ek9','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of [...fitModels,'prado14','dc5','ek9','eg6',...roadsters,...f458s,'e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{

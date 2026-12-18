@@ -14,7 +14,7 @@ function updateHudRpmScale(spec){
   scale.parentElement.style.setProperty('--redzone',(spec.electric?0:100*(1-spec.redline/spec.maxRpm))+'%');
 }
 function updateHudInstruments(sp){
-  const car=game.car,gear=car.gear===-1?'R':car.gear===0?'N':sp.electric?'D':String(car.gear);
+  const car=game.car,gear=car.gear===-1?'R':car.gear===0?'N':sp.electric||sp.cvt?'D':String(car.gear);
   const speed=Math.round(Math.abs(car.speed)*3.6),rpm=Math.round(car.rpmVal||0);
   const hot=!sp.electric&&rpm>sp.redline*.88;
   if(!game.instruments?.update(settings.dashboard,car,speed,rpm,gear,hot)){
@@ -29,8 +29,8 @@ function updateHudInstruments(sp){
   // Shared shift cue stays on the same thresholds in both displays.
   const leds=$('shift-leds');
   if(!leds)return;
-  const flash=!sp.electric&&rpm>sp.shiftUp*.98&&Math.floor(performance.now()/70)%2===0;
-  const lo=sp.electric?0:sp.redline*.52,hi=sp.electric?sp.maxRpm:sp.shiftUp;
+  const flash=!sp.electric&&!sp.cvt&&rpm>sp.shiftUp*.98&&Math.floor(performance.now()/70)%2===0;
+  const lo=sp.electric?0:sp.redline*.52,hi=sp.electric?sp.maxRpm:sp.cvt?sp.redline:sp.shiftUp;
   const lit=Math.round(clamp((rpm-lo)/(hi-lo),0,1)*12),key=lit+(flash?13:0);
   if(leds._k===key)return;
   leds._k=key;

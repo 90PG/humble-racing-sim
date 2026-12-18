@@ -1,26 +1,29 @@
-# Honda Fit 1.5 RS 后期
+# Honda Fit GK5 RS Honda SENSING（2017 后期日规 6MT）
 
-车型编号 `fit14` · 长 × 宽 × 高 3990×1700×1525 mm · 轴距 2530 mm
+车型编号 `fit14`。五门掀背、前置前驱、L15B、六速手动，采用后期 RS / Honda SENSING 外饰。GK5 采用 4045 mm 的日规 S/RS 车长，未误用普通版 3990 mm。
 
-后视为同代三视图补充，后期细节需另核。
+[四角模型](checks/model-oblique.png) · [前灯调整对比](../Honda-Fit-GD3/checks/model-headlights.png) · [重建前后](checks/model-comparison.png) · [四视叠图](checks/model-orthographic.png) · [Blender 场景](docs/GK5.blend) · [脚本](docs/model.py) · [车型索引](../README.md)
 
-[正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
+![GK5 RS 重建](checks/model-oblique.png)
 
-## 图源
+## 尺寸与版本
 
-- [source-fit-gk-facelift-views.png](source-fit-gk-facelift-views.png) · [来源](docs/README.md)
-- [source-fit-gk-three-view.png](source-fit-gk-three-view.png) · [来源](docs/README.md)
+| 长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 车身三角面 |
+| --- | --- | --- | --- | ---: |
+| 4045 × 1695 × 1525 mm | 2530 mm | 1475 / 1465 mm | 185/55 R16 | 470 |
 
-[车型资料](https://www.carsensor.net/catalog/honda/fit/F003/) · [返回索引](../README.md)
+尺寸取日规 [Honda 2017 规格表](source-fit-spec-2017.pdf) 与 [Carsensor F003](https://www.carsensor.net/catalog/honda/fit/F003/M006G028/)。前悬 / 后悬为 845 / 670 mm。轮心横向为 ±737.5 / ±732.5 mm。
 
-## 相关资料
+L15B 1496 cm³ 自然吸气，整备质量 1070 kg，132 PS / 6600 rpm，155 N·m / 4600 rpm。齿比取[日规规格表](source-fit-spec-2017.pdf)的 RS FF 六速手动列。
 
-- [手册与取点记录](docs/)（2 份）
+## 参考图与标定
 
-## 尺寸与轮组依据
+- `source-fit-gk-facelift-views.png` 是 2017 改款 RS 正、侧、俯视主图，`source-fit-gk-three-view.png` 为同代三视比例补充。裁图见 [front](front.png)、[side](side.png)、[top](top.png)。
+- `source-jazz-19127.jpg` / [原图](https://www.the-blueprints.com/vectordrawings/show/19127/honda_jazz/) 补充同代后视，裁为 [rear](rear.png)，尾灯包角和后窗下沿再由日规 RS 照片核对。
+- `docs/stations.py` 记录像素锚点、车窗、尾灯和 23 处半宽。前视 `(431.5,628)`、后视 `(187,284)`、侧视轮心 `(875.5,609.5)`。
 
-[Honda Fit 1.5 RS 后期](https://www.carsensor.net/catalog/honda/fit/F003/) [三视图](https://www.the-blueprints.com/blueprints/cars/honda/83528/view/honda_fit_2017/)
+GK5 保留细长上挑的大灯。灯罩内角顺着中网收口，灯下的两块平面在前杠上沿交接。RS 前唇和后杠单独分面，尾灯向上包过 C 柱。镜壳固定在门板，前后灯罩与相邻钣金共边。
 
-前后轮距（mm） | 轮胎 | 轮辋
---- | --- | ---
-1480 / 1475 | 185/55 R16 · 185/55 R16 | 6.5J / 6.5J
+## 日规照片与验收
+
+[RS 前视](photos/front-rs-2017.jpg)、[RS 后视](photos/rear-rs-2017.jpg) 用于包围、灯角和尾翼核对。`checks/overlay-before-*.png` 与 `overlay-after-*.png` 保留修改前后投影，模型正投影和斜视图为最终游戏装配结果。复现命令见 [GD3 说明](../Honda-Fit-GD3/README.md#验收与复现)。
