@@ -61,7 +61,8 @@ function updateTraffic(dt){
       addresses:trafficAddresses(NATIONS.nz)});
     flow.view=RallyRuntime.trafficMeshes({T,scene:game.scene,models:game.car.models,shapes:CAR_SHAPES,
       shadow:contactShadow(),
-      ground:contactHeight,capacity:RallyRuntime.trafficCapacity});
+      ground:contactHeight,capacity:RallyRuntime.trafficCapacity,
+      regions:typeof NZ_INDEX!=='undefined'?NZ_INDEX:[]});
     game.traffic=flow;
     game.post?.prepare?.(flow.view.meshes);
   }

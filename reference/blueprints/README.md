@@ -1,14 +1,14 @@
 # 车辆线稿与资料索引
 
-共 64 款，按游戏顺序排列。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。51 款有外部图纸或尺寸图，13 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共 64 款，按游戏顺序排列。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。52 款有外部图纸或尺寸图，12 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 27 款待补或复核 79 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 26 款待补或复核 75 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
-[车辆设计规范](../车辆设计规范.md) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+[车辆设计规范](../车辆设计规范.md) · [FUSO Shogun 卡车共用驾驶室及原厂侧、俯图](FUSO-Shogun-FV2440T-6x4/README.md) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
 
 车型 | 游戏编号 | 正视 | 侧视 | 后视 | 俯视 | 实车照片
 --- | --- | --- | --- | --- | --- | ---
@@ -32,8 +32,8 @@
 [Toyota Hilux SR5 GUN126R](Toyota-Hilux-GUN126R/) | `pickup15` | [正视](Toyota-Hilux-GUN126R/front.png) | [侧视](Toyota-Hilux-GUN126R/side.png) | [后视](Toyota-Hilux-GUN126R/rear.png) | [模型俯视](Toyota-Hilux-GUN126R/checks/model-top.png) | [1 张](Toyota-Hilux-GUN126R/photos/)
 [Toyota HiAce H300](Toyota-HiAce-H300/) | `van20` | [正视](Toyota-HiAce-H300/front.png) | [侧视](Toyota-HiAce-H300/side.png) | [后视](Toyota-HiAce-H300/rear.png) | [模型俯视](Toyota-HiAce-H300/checks/model-top.png) | —
 [Toyota HiAce H200](Toyota-HiAce-H200/) | `hiace200` | [正视](Toyota-HiAce-H200/front.png) | [侧视](Toyota-HiAce-H200/side.png) | [后视](Toyota-HiAce-H200/rear.png) | [模型俯视](Toyota-HiAce-H200/checks/model-top.png) | —
-[正康宏泰 HHT5040XLJ](HHT5040XLJ/) | `campervan` | [模型正视](HHT5040XLJ/checks/model-front.png) | [模型侧视](HHT5040XLJ/checks/model-side.png) | [模型后视](HHT5040XLJ/checks/model-rear.png) | [模型俯视](HHT5040XLJ/checks/model-top.png) | [1 张](HHT5040XLJ/photos/)
-[三菱扶桑 Rosa Custom 2WD](FUSO-Rosa-2WD/) | `bus` | [正视](FUSO-Rosa-2WD/front.png) | [侧视](FUSO-Rosa-2WD/side.png) | [后视](FUSO-Rosa-2WD/rear.png) | [俯视](FUSO-Rosa-2WD/top.png) | —
+[奔驰 Sprinter W906 长轴高顶房车](Mercedes-Benz-Sprinter-W906/) | `campervan` | [美规正视](Mercedes-Benz-Sprinter-W906/README.md) | [美规侧视](Mercedes-Benz-Sprinter-W906/README.md) | [美规后视](Mercedes-Benz-Sprinter-W906/README.md) | [美规俯视](Mercedes-Benz-Sprinter-W906/README.md) | [3 张实车照及四视取点](Mercedes-Benz-Sprinter-W906/README.md)
+[Alexander Dennis Enviro200 11.5 m](Alexander-Dennis-Enviro200-11.5m/) | `bus` | [同代短版正视](Alexander-Dennis-Enviro200-11.5m/README.md) | [同代短版侧视](Alexander-Dennis-Enviro200-11.5m/README.md) | [同代短版后视](Alexander-Dennis-Enviro200-11.5m/README.md) | [同代短版俯视](Alexander-Dennis-Enviro200-11.5m/README.md) | [2 张实车照及五地涂装](Alexander-Dennis-Enviro200-11.5m/README.md)
 [BCS Strike 35 HY Garden](BCS-Strike-35-HY/) | `tractor` | [正视](BCS-Strike-35-HY/front.png) | [侧视](BCS-Strike-35-HY/side.png) | [后视](BCS-Strike-35-HY/rear.png) | [模型俯视](BCS-Strike-35-HY/checks/model-top.png) | —
 [Suzuki SV650 ABS 2025](Suzuki-SV650/) | `sv650` | [模型正视](Suzuki-SV650/checks/model-front.png) | [模型侧视](Suzuki-SV650/checks/model-side.png) | [模型后视](Suzuki-SV650/checks/model-rear.png) | [模型俯视](Suzuki-SV650/checks/model-top.png) | —
 [Suzuki GSX-R750 2025](Suzuki-GSX-R750/) | `gsxr750` | [模型正视](Suzuki-GSX-R750/checks/model-front.png) | [模型侧视](Suzuki-GSX-R750/checks/model-side.png) | [模型后视](Suzuki-GSX-R750/checks/model-rear.png) | [模型俯视](Suzuki-GSX-R750/checks/model-top.png) | —
