@@ -44,6 +44,7 @@ export {WorkerPool} from '../infrastructure/worker-pool.mjs';
 export {nzRoadPaint} from '../world/road-network/nz-road-paint.mjs';
 export {nzHouseMaterial} from '../presentation/three-renderer/nz-house-material.mjs';
 export {nzGroundMaterial} from '../presentation/three-renderer/nz-ground.mjs';
+export {nzBusLiveryAt} from '../presentation/three-renderer/nz-bus-livery.mjs';
 export {nzSignalMaterials,nzSignalMeshes,nzSignMeshes} from '../presentation/three-renderer/nz-signals.mjs';
 export {installPauseIcons,wheelIcon} from '../presentation/hud/pause-map.mjs';
 export {installReplay} from '../presentation/replay.mjs';

@@ -1753,10 +1753,20 @@ function upgradePhysicsTest() {
   return { ok: bad.length === 0, note: bad.join(' · ') || '还原逐位 / p3 提速+解限速 / 涡轮迟滞参数 / w2 减重 / b2 制动段 / l2 起步牵引 / EV 功率解锁 / s2 硬件+侧倾 / 降车身侧向 / 外倾纵横双向 / 束角生热 / 细解锁门 / 套件签名 / 域表一致', label: '改装系统 A/B（真实件口径）' };
 }
 // —— 件无回退守卫（设计原则：改装件必须正收益，负增益空间只属于调校）——
-// 每车 × 每个单件档 vs stock：0-100 不慢于 +1%（牵引/换挡噪声带）；避震档另测缓增转向侧向峰值
+// 每车 × 每个单件档 vs stock：可测 0-100 不慢于 +1%，限速车 3 秒起步末速不低于 −1%。避震档另测缓增转向侧向峰值
 // 不低于 stock −0.6%（探针量化格的一半——细查真实回退）。l3 差速锁的定圆转向费是真实物理代价
 // （diffSkidpadGuard 口径），不算"回退"；碎石面硬悬挂的接地折减是表面相关收益（口径说明见文档），
 // 本守卫只看柏油台架指标
+// Compare timed acceleration where both vehicles can reach 100 km/h.
+// Speed-limited stock vehicles use the same three-second launch measurement.
+function upgradeAccelerationCheck(stockTime, upgradedTime, stockSpeed, upgradedSpeed) {
+  const timed = Number.isFinite(stockTime) && stockTime > 0;
+  const before = timed ? stockTime : stockSpeed, after = timed ? upgradedTime : upgradedSpeed;
+  const valid = (timed || stockTime == null) && Number.isFinite(before) && before > 0 &&
+    Number.isFinite(after) && after > 0;
+  return { ok: valid && (timed ? after <= before * 1.01 : after >= before * .99),
+    metric: timed ? '0-100' : '3s 起步末速', unit: timed ? 's' : 'm/s', before, after };
+}
 function upgradeNoRegressionTest() {
   const bad = [];
   const set = (id, u) => { B.settings.upgrades[id] = Object.assign(B.defaultUpgrades(), u); B.applySpec(id); B.clearAccelCache(); };
@@ -1768,6 +1778,7 @@ function upgradeNoRegressionTest() {
     for (const id of B.CAR_ORDER) {
       set(id, {});
       const s0 = B.benchmarkAcceleration(B.CAR_SPECS[id], 'tarmac').zeroTo100;
+      const launch0 = s0 == null ? standingStart(B.CAR_SPECS[id], 60).speed : null;
       // heavySusp（巴士/重卡/拖拉机）的缓增转向峰值就是几何侧翻阈值（cg 高、轮距窄），不是轮胎极限；
       // 重载减振只承诺瞬态稳定，任何簧上参数都会挪动侧翻裕度——这些车豁免 s 档定圆条款。
       const lat0 = B.CAR_SPECS[id].travel != null && !B.CAR_SPECS[id].heavySusp ? latGTest(B.CAR_SPECS[id], 120).peak : null;
@@ -1775,7 +1786,13 @@ function upgradeNoRegressionTest() {
         set(id, { [k]: lv });
         const a = B.benchmarkAcceleration(B.CAR_SPECS[id], 'tarmac').zeroTo100;
         n++;
-        if (a > s0 * 1.01) { bad.push(`${id} ${k}${lv} 0-100 回退 ${s0.toFixed(2)}→${a.toFixed(2)}s`); worst = `${id} ${k}${lv}`; }
+        const launch = s0 == null ? standingStart(B.CAR_SPECS[id], 60).speed : null;
+        const acceleration = upgradeAccelerationCheck(s0, a, launch0, launch);
+        if (!acceleration.ok) {
+          const show = value => Number.isFinite(value) ? value.toFixed(2) : '不可测';
+          bad.push(`${id} ${k}${lv} ${acceleration.metric} 回退 ${show(acceleration.before)}→${show(acceleration.after)}${acceleration.unit}`);
+          worst = `${id} ${k}${lv}`;
+        }
         if (k === 's' && lat0 != null) {
           const lat = latGTest(B.CAR_SPECS[id], 120).peak;
           if (lat < lat0 * .994) { bad.push(`${id} ${k}${lv} 定圆峰值回退 ${lat0.toFixed(3)}→${lat.toFixed(3)}`); worst = `${id} ${k}${lv}`; }
@@ -1786,7 +1803,7 @@ function upgradeNoRegressionTest() {
     if (process.env.UPG_DEBUG) console.error(`# 无回退守卫：${n} 个 (车×档) 组合，最差 ${worst || '无'}`);
     for (const id of B.CAR_ORDER) set(id, saved[id]);
   } catch (e) { bad.push('异常 ' + e.message + (process.env.UPG_DEBUG ? ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' / ') : '')); }
-  return { ok: bad.length === 0, note: bad.slice(0, 6).join(' · ') || `${B.CAR_ORDER.length} 车 × 13 档：0-100 全部 ≤stock+1% · s 档定圆峰值 ≥stock−0.6%（件正收益原则）`, label: '件无回退守卫（改装正收益）' };
+  return { ok: bad.length === 0, note: bad.slice(0, 6).join(' · ') || `${B.CAR_ORDER.length} 车 × 13 档：可测 0-100 ≤stock+1% / 限速车 3s 起步末速 ≥stock−1% · s 档定圆峰值 ≥stock−0.6%（件正收益原则）`, label: '件无回退守卫（改装正收益）' };
 }
 // —— 改装分级计榜（030 pbKey .u 段）——
 // 原厂键与历史完全兼容（不加段）；改装键 p/w/b/l/s 全编码（v2 加避震位）；medal（课程）键永不带段；

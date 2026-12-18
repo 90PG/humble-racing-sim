@@ -90,11 +90,11 @@ export function createPowertrain(context){
     sport95:'日产 Skyline GT-R（R33）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
     f45tourer:'宝马 218i Active Tourer（F45，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
-    campervan:'正康宏泰 HHT5040XLJ（JX6580TA-M5 / DURATORQ4D225H）',
-    bus:'三菱扶桑 Rosa Custom 2WD（BE740JRMUFBD / 4P10-T6）',
-    logtruck:'黄海 DD5160JMC（CA1160P9K2L3E / CA6DE3-18E3F）',
-    stocktruck:'江淮 HFC5162CCQP70K1E1V（HFC1162P70K1E1V / ISD160 50）',
-    milktruck:'程力威 CLW5160GNYB5（BJ5163XXY-XP / ISD210 50）',
+    campervan:'Mercedes-Benz Sprinter W906 313 CDI 长轴高顶（OM651，新西兰租赁房车布局参考）',
+    bus:'Alexander Dennis Enviro200 11.5 m 柴油公交（Cummins B4.5，新西兰车队外形参考）',
+    logtruck:'FUSO Shogun FV2440T 6×4 原木车（FV84HT2FBA / OM470，新西兰上装参考）',
+    stocktruck:'FUSO Shogun FV2440T 6×4 运畜车（FV84HT2FBA / OM470，新西兰上装参考）',
+    milktruck:'FUSO Shogun FV2440T 6×4 奶罐车（FV84HT2FBA / OM470，新西兰上装参考）',
     containertruck:'五十铃 NNR 45-150 DT D34 Vanpack（NS-NNRFB-HHS / 4JZ1-TCS）',
     tractor:'BCS Strike 35 HY（Compact DT，Garden，三菱 1318 cm³ 三缸柴油）',
   };
@@ -884,52 +884,55 @@ export function createPowertrain(context){
       topSpeed:205/3.6,speedLimiterFade:.20,aeroDownforce:0,aeroDrag:.00030,
       suspK:33000,suspD:3200,travel:.16
     },
-    // 商用整车几何和原装胎规见 commercial-dimensions。按整备质量模拟，扭矩曲线、
-    // 悬挂、制动、质心和传动为游戏标定。Rosa 采用规格表中的 DUONIC 速比。
+    // Commercial chassis dimensions and tyres follow the cited specification.
+    // Conversion mass, chassis tuning and intermediate torque points are estimates.
     campervan:{
-      id:'campervan',name:'高顶房车 · 2.2T 四缸柴油',tag:'高顶房车',cyl:4,drive:'rwd',
+      id:'campervan',name:'Sprinter 房车 · 2.1T 四缸柴油',tag:'Sprinter 房车',cyl:4,drive:'rwd',
       ...commercialSpec('campervan'),paintColor:0xeae9df,caliperColor:0x616976,rideLift:0,
-      mass:2960,brakeForce:35520,cgHeight:1.02,maxSteer:.58,wdF:0.47,bal:.05,rollF:.52,tire:1,
-      maxRpm:4200,redline:4020,shiftUp:3560,shiftDn:1250,idleRpm:740,launchRpm:1350,pedalRate:6,shiftTime:.25,
-      gears:[5.44,2.84,1.72,1.22,1,.79],final:3.73,reverseRatio:4.94*3.73,
-      torqueCurve:[[750,150],[1200,270],[1600,350],[2400,350],[3200,295],[3600,265],[4200,190]],
-      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:0.00048,suspK:85000,suspD:6000,travel:.2
+      mass:3050,brakeForce:36600,cgHeight:1.02,maxSteer:.58,wdF:.47,bal:.05,rollF:.52,tire:1,
+      maxRpm:4400,redline:4200,shiftUp:3800,shiftDn:1250,idleRpm:740,launchRpm:1350,pedalRate:6,shiftTime:.25,
+      gears:[4.377,2.859,1.921,1.368,1,.820,.728],final:3.923,reverseRatio:3.416*3.923,
+      torqueCurve:[[750,130],[1000,240],[1200,305],[2400,305],[3000,275],[3800,238.73],[4200,190],[4400,150]],
+      topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00050,suspK:88000,suspD:6200,travel:.2
     },
     bus:{
-      id:'bus',name:'Rosa 中巴 · 3.0T 四缸柴油',tag:'Rosa 中巴',cyl:4,drive:'rwd',
-      ...commercialSpec('bus'),paintColor:0xf2bc26,caliperColor:0x616976,rideLift:0,
-      mass:3950,brakeForce:47400,cgHeight:1.08,maxSteer:.58,wdF:0.42,bal:.05,rollF:.52,tire:0,heavySusp:true,
-      maxRpm:4100,redline:3920,shiftUp:3460,shiftDn:1250,idleRpm:740,launchRpm:1350,pedalRate:6,shiftTime:.38,
-      gears:[5.397,3.788,2.310,1.474,1,.701],final:4.875,reverseRatio:5.397*4.875,
-      torqueCurve:[[750,210],[1200,350],[1600,430],[2860,430],[3400,335],[4100,245]],
-      topSpeed:80/3.6,aeroDownforce:0,aeroDrag:0.00056,suspK:102000,suspD:7700,travel:.2
+      id:'bus',name:'Enviro200 公交 · 4.5T 四缸柴油',tag:'Enviro200 公交',cyl:4,drive:'rwd',
+      ...commercialSpec('bus'),paintColor:0x4d9caa,caliperColor:0x616976,rideLift:0,
+      mass:8400,brakeForce:100800,cgHeight:1.12,maxSteer:.63,wdF:.38,bal:.05,rollF:.49,tire:0,heavySusp:true,
+      maxRpm:2700,redline:2500,shiftUp:2200,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.3,
+      // Four-speed DIWA approximation. Gear ratios and torque samples are tuning.
+      gears:[3.8,1.45,1,.73],final:5.13,reverseRatio:4.0*5.13,
+      torqueCurve:[[650,260],[1000,580],[1200,760],[1600,760],[1900,690],[2200,650],[2300,641.2],[2500,550],[2700,430]],
+      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:.00092,suspK:218000,suspD:16400,travel:.22
     },
+    // Shared NZ FV2440T chassis. Empty completed-vehicle masses, suspension,
+    // brakes and axle load split include estimated bodybuilder equipment.
     logtruck:{
-      id:'logtruck',name:'平顶原木车 · 6.6T 六缸柴油',tag:'平顶原木车',cyl:6,drive:'rwd',
+      id:'logtruck',name:'Shogun 原木车 · 10.7T 六缸柴油',tag:'Shogun 原木车',cyl:6,drive:'rwd',
       ...commercialSpec('logtruck'),paintColor:0x4884aa,caliperColor:0x616976,rideLift:0,
-      mass:6680,brakeForce:80160,cgHeight:1.11,maxSteer:.55,wdF:0.46,bal:.05,rollF:.52,tire:10,heavySusp:true,
-      maxRpm:2700,redline:2520,shiftUp:2350,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.37,
-      gears:[7.6,4.4,2.72,1.71,1.21,1,.79],final:4.88,reverseRatio:7.1*4.88,
-      torqueCurve:[[650,360],[1000,530],[1300,680],[1600,680],[2100,610],[2400,530],[2700,420]],
-      topSpeed:89/3.6,aeroDownforce:0,aeroDrag:0.00057,suspK:175000,suspD:12500,travel:.2
+      mass:10200,brakeForce:122400,cgHeight:1.17,maxSteer:.58,wdF:.43,bal:.05,rollF:.49,tire:10,heavySusp:true,
+      maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
+      gears:[11.672,9.101,7.055,5.501,4.400,3.430,2.652,2.068,1.603,1.250,1,.779],final:4.222,reverseRatio:11.673*4.222,
+      torqueCurve:[[600,910],[900,1710],[1100,2011],[1350,1980],[1600,1749],[1900,1390],[2250,870]],
+      topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00072,suspK:245000,suspD:17300,travel:.24
     },
     stocktruck:{
-      id:'stocktruck',name:'运畜车 · 4.5T 四缸柴油',tag:'运畜车',cyl:4,drive:'rwd',
+      id:'stocktruck',name:'Shogun 运畜车 · 10.7T 六缸柴油',tag:'Shogun 运畜车',cyl:6,drive:'rwd',
       ...commercialSpec('stocktruck'),paintColor:0xe1e0d9,caliperColor:0x616976,rideLift:0,
-      mass:6100,brakeForce:73200,cgHeight:1.28,maxSteer:.55,wdF:0.43,bal:.05,rollF:.52,tire:1,heavySusp:true,
-      maxRpm:2800,redline:2620,shiftUp:2450,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.37,
-      gears:[7.6,4.4,2.72,1.71,1.21,1,.79],final:4.88,reverseRatio:7.1*4.88,
-      torqueCurve:[[650,305],[1100,490],[1300,600],[1700,600],[2200,505],[2500,450],[2800,335]],
-      topSpeed:90/3.6,aeroDownforce:0,aeroDrag:0.00065,suspK:155000,suspD:11500,travel:.2
+      mass:11000,brakeForce:132000,cgHeight:1.32,maxSteer:.58,wdF:.42,bal:.05,rollF:.49,tire:1,heavySusp:true,
+      maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
+      gears:[11.672,9.101,7.055,5.501,4.400,3.430,2.652,2.068,1.603,1.250,1,.779],final:4.222,reverseRatio:11.673*4.222,
+      torqueCurve:[[600,910],[900,1710],[1100,2011],[1350,1980],[1600,1749],[1900,1390],[2250,870]],
+      topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00081,suspK:264000,suspD:18500,travel:.24
     },
     milktruck:{
-      id:'milktruck',name:'奶罐车 · 6.7T 六缸柴油',tag:'奶罐车',cyl:6,drive:'rwd',
-      ...commercialSpec('milktruck'),paintColor:0xb94a39,caliperColor:0x616976,rideLift:0,
-      mass:8105,brakeForce:97260,cgHeight:1.18,maxSteer:.55,wdF:0.44,bal:.05,rollF:.52,tire:0,heavySusp:true,
-      maxRpm:2700,redline:2520,shiftUp:2350,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.37,
-      gears:[7.6,4.4,2.72,1.71,1.21,1,.79],final:4.88,reverseRatio:7.1*4.88,
-      torqueCurve:[[650,390],[1000,635],[1300,800],[1700,800],[2100,700],[2400,615],[2700,480]],
-      topSpeed:85/3.6,aeroDownforce:0,aeroDrag:0.00061,suspK:198000,suspD:13000,travel:.2
+      id:'milktruck',name:'Shogun 奶罐车 · 10.7T 六缸柴油',tag:'Shogun 奶罐车',cyl:6,drive:'rwd',
+      ...commercialSpec('milktruck'),paintColor:0xe6e8e5,caliperColor:0x616976,rideLift:0,
+      mass:10800,brakeForce:129600,cgHeight:1.24,maxSteer:.58,wdF:.43,bal:.05,rollF:.49,tire:0,heavySusp:true,
+      maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
+      gears:[11.672,9.101,7.055,5.501,4.400,3.430,2.652,2.068,1.603,1.250,1,.779],final:4.222,reverseRatio:11.673*4.222,
+      torqueCurve:[[600,910],[900,1710],[1100,2011],[1350,1980],[1600,1749],[1900,1390],[2250,870]],
+      topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00076,suspK:259000,suspD:18100,travel:.24
     },
     containertruck:{
       id:'containertruck',name:'厢式货车 · 3.0T 四缸柴油',tag:'厢式货车',cyl:4,drive:'rwd',

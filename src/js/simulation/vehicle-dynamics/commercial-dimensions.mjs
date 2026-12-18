@@ -14,27 +14,42 @@ export const commercialDimensions={
     rearWidth:2475,kerb:6175
   },
   campervan:{
-    model:'HHT5040XLJ',chassis:'JX6580TA-M5',length:5780,width:2000,height:2800,
-    front:933,base:3750,rear:1097,tracks:[1740,1704],tyre:'215/75R16LT',dual:false
+    model:'Sprinter W906 313 CDI LWB high-roof camper',chassis:'NCV3 MY14 313 CDI',
+    length:6961,width:1993,height:2815,front:1021,base:4325,rear:1615,
+    tracks:[1710,1716],tyre:'235/65R16',dual:false,kerb:2245,
+    // 170 HR drawing gives the rear overhang. NZ camper fittings are estimated.
+    bodyEstimated:true
   },
   bus:{
-    model:'Rosa Custom 2WD',chassis:'BE740JRMUFBD',length:7730,width:2070,height:2640,
-    front:940,base:4550,rear:2240,tracks:[1665,1505],tyre:'205/85R16',dual:true
+    model:'Alexander Dennis Enviro200 11.5 m',chassis:'Enviro200 diesel',
+    length:11500,width:2470,height:2860,front:2500,base:6500,rear:2500,
+    tracks:[2090,1800],tyre:'245/70R19.5',dual:true,
+    // Published nominal length / wheelbase take precedence. The brochure's
+    // rounded overhangs total 11.6 m. Rear overhang, tracks and NZ body layout
+    // are modelling estimates, never an operator-specific fleet specification.
+    bodyEstimated:true
   },
+  // FUSO NZ FV2440T chassis dimensions. NZ bodybuilder proportions are
+  // modelling estimates, documented separately in reference/nz-commercial.
   logtruck:{
-    model:'DD5160JMC',chassis:'CA1160P9K2L3E',length:9000,width:2500,height:2700,
-    front:1330,base:5050,rear:2620,tracks:[1800,1800],tyre:'9.00R20',dual:true,
-    stake:1600,underrun:[120,50,530]
+    model:'Shogun FV2440T 6×4 logging body',chassis:'FV84HT2FBA',cabFamily:'shogun',
+    length:11320,width:2490,height:3200,front:1370,base:6380,rear:3570,
+    tracks:[2075,1865],tyre:'275/70R22.5',dual:true,rearWidth:2485,tandem:1320,
+    cabHeight:3175,kerb:7720,bodyEstimated:true,stake:2000,underrun:[120,80,530]
   },
   stocktruck:{
-    model:'HFC5162CCQP70K1E1V',chassis:'HFC1162P70K1E1V',length:8995,width:2500,height:3800,
-    front:1290,base:5300,rear:2405,tracks:[1830,1800],tyre:'9.00R20',dual:true,
-    crate:{length:6750,height:2500},underrun:[140,45,490]
+    model:'Shogun FV2440T 6×4 livestock body',chassis:'FV84HT2FBA',cabFamily:'shogun',
+    length:11320,width:2490,height:3900,front:1370,base:6380,rear:3570,
+    tracks:[2075,1865],tyre:'275/70R22.5',dual:true,rearWidth:2485,tandem:1320,
+    cabHeight:3175,kerb:7720,bodyEstimated:true,
+    crate:{length:8400,height:2700},underrun:[140,80,490]
   },
   milktruck:{
-    model:'CLW5160GNYB5',chassis:'BJ5163XXY-XP',length:8430,width:2480,height:3100,
-    front:1365,base:4700,rear:2365,tracks:[1883,1847],tyre:'9.00R20',dual:true,
-    tank:{length:5700,width:2000,height:1400},underrun:[115,50,540]
+    model:'Shogun FV2440T 6×4 milk tanker',chassis:'FV84HT2FBA',cabFamily:'shogun',
+    length:11320,width:2490,height:3650,front:1370,base:6380,rear:3570,
+    tracks:[2075,1865],tyre:'275/70R22.5',dual:true,rearWidth:2485,tandem:1320,
+    cabHeight:3175,kerb:7720,bodyEstimated:true,
+    tank:{length:8250,width:2320,height:2180},underrun:[115,80,540]
   },
   tractor:{
     model:'BCS Strike 35 HY',chassis:'Compact DT · Garden',length:2860,width:1510,height:2530,
@@ -52,8 +67,8 @@ export const commercialDimensions={
 // Keep the imperial marking rather than invent an aspect ratio.
 const sections={
   '275/70R22.5':[275,70,22.5],
-  '215/75R16LT':[215,75,16],
-  '205/85R16':[205,85,16],
+  '235/65R16':[235,65,16],
+  '245/70R19.5':[245,70,19.5],
   '195/85R16':[195,85,16],
   '9.00R20':[259,null,20,1019],
   // Garden tyre markings give the nominal overall diameter in inches.
