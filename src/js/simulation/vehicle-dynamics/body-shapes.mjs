@@ -2,6 +2,8 @@
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
+import {e82Mesh,e82Roofline,e82SideGlass} from './e82-mesh.mjs';
+import {e87Mesh,e87Roofline,e87SideGlass} from './e87-mesh.mjs';
 import {dc5Mesh,dc5Roofline,dc5SideGlass} from './dc5-mesh.mjs';
 import {e90Mesh} from './e90-mesh.mjs';
 import {e90323Mesh} from './e90-323i-mesh.mjs';
@@ -307,43 +309,25 @@ const CAR_SHAPES={
   },
   e46330ci:e46Coupe(false),
   e46330cd:e46Coupe(true),
-  // E82，BMW 1 Series Coupé 第 21 页标注前后悬 751 / 949 mm。135i 用较低的车高和 M 风格前杠。
-  // https://www.auto-brochures.com/makes/BMW/1%20Series/BMW_US%201SeriesCoupe_2008.pdf#page=21
+  // E82 / E87 共用机盖、灯座和前悬。135i 采用三段式前杠及独立的短厢盖。
   e82135i:{
-    rimColor:0xb6bcc4,sill:.176,frontSill:.198,sideTaper:.096,archLiners:true,paintRoughness:.4,
-    headIntensity:.54,
-    body:[[-2.279,.486,1.037],[-1.726,.827,1.035,.05,.125],
-      [-1.46,.874,1.031,.0453,.121],[.755,.871,.988,.048,.12],
-      [1.45998,.864,.917,.049,.137],[1.732,.848,.875,.04,.15],[2.081,.71,.765]],
-    rearProfile:{recess:.036,
-      plan:notchbackPlan([[.341,0],[.486,.022],[.66,.145],[.758,.313]],[.176,.581,.7,.455,1.77]),
-      deck:{glassEdge:[[0,1.057,-1.795],[.35,1.056,-1.753],[.612,1.068,-1.632]]},
-      rows:[[1.037,.072],[.91,.101],[.687,.074],[.628,0],[.372,.016],[.235,.148]]},
-    noseProfile:{
-      z:2.081,bend:.692,lean:-.23,curve:[.326,.129],corner:.291,
-      outline:[[.352,.589,.674,.37],[.393,.58,.733,.405],[.537,.58,.762,.495],
-        [.608,.579,.765],[.692,.598,.746],[.773,.683,.713,.788]],
-      rows:[[.765,.114],[.529,.078]],
-      bumper:[[.28,0],[.533,.09],[.713,.211],[.841,.343]],inset:.037
-    },
-    screenPlan:[.154,.075,.077],
-    cabin:[[.988,.745,-1.726,.755,.706,1.035],[1.408,.557,-1.123,.147,.567,1.305]],
-    roofline:[[.755,.988],[.147,1.312],[-.094,1.38],[-.464,1.408],
-      [-.826,1.393],[-1.123,1.317],[-1.632,1.068],[-1.726,1.035]],
-    roofBevel:[.057,.024],glassRoof:[0],
-    sideGlass:[[.625,1.013],[.227,1.205],[.047,1.274],[-.213,1.322],[-.534,1.335],
-      [-.806,1.312],[-1.035,1.245],[-1.205,1.148],[-1.252,1.088],[-1.201,1.035]]
+    mesh:e82Mesh,rimColor:0xb6bcc4,sill:.176,frontSill:.198,archLiners:true,
+    headIntensity:.54,paintRoughness:.4,
+    // C 柱根部按门板腰线的延长线取高，后翼子板另向灯眉上折。
+    body:[[-2.279,0,.632],[-1.475,.8601,.996754,.05,.086839],[-1.33,.874,.906],
+      [1.425024,.860225,.831614],[2.081,.28,.52]],
+    cabin:[[.932926,.767217,-1.475,.705,.772255,.996754],[1.398,.537506,-.55,-.177,.538943,1.408]],
+    windscreen:[.9725,.71,.909,1.408],
+    roofline:e82Roofline,sideGlass:e82SideGlass
   },
+  // E87 LCI 五门车保留贯通式下进气口、后窗上沿和掀背尾门。
   e87120i:{
-    rimColor:0xb5bac1,sill:.158,frontSill:.158,bumperInset:.103,archLiners:true,frontInset:0,sideTaper:.067,
-    body:[[-2.144,.755,.95],[-1.846,.874,.992],[1.78,.874,.826],[2.095,.729,.694]],
-    rearProfile:{curve:[.46,.034],corner:.173,
-      rows:[[.95,.068],[.906,.046],[.658,.061],[.603,0],[.342,.018],[.158,.103]]},
-    noseSlope:[.185,.069],noseEdge:[[0,2.095],[.33,2.095],[.56,2.066],[.701,2.015],[.836,1.887]],
-    cabin:[[.874,.741,-2.006,.686,.722,.967],[1.421,.615,-1.57,.067,.625,1.388]],
-    roofline:[[.686,.874],[.067,1.361],[-.61,1.421],[-1.57,1.388],[-2.006,.967]],
-    glassRoof:[0,3],
-    sideGlass:[[.573,.904],[.025,1.313],[-.583,1.37],[-1.451,1.333],[-1.62,1.102],[-1.521,.99]]
+    mesh:e87Mesh,rimColor:0xb5bac1,sill:.178,frontSill:.198,archLiners:true,
+    headIntensity:.5,paintRoughness:.4,
+    body:[[-2.158,0,.633],[-1.33,.874,.906],[1.425024,.860225,.831614],[2.081,.28,.52]],
+    cabin:[[.932926,.767217,-1.585,.705,.77251,.999974],[1.412,.530746,-.842,-.255,.536985,1.421]],
+    windscreen:[.9725,.71,.909,1.421],
+    roofline:e87Roofline,sideGlass:e87SideGlass
   },
   // CL7，Honda Accord Fact Book 第 35 页下半部 Euro-R。后期款尺寸和灯组见车辆设计规范。
   // https://www.honda.co.jp/factbook/auto/ACCORD/200210/ACCORD2002.pdf#page=35
