@@ -69,7 +69,7 @@ export function createPowertrain(context){
     m3g80:'宝马 M3 Competition（G80，S58B30T0，510 PS / 1730 kg）',
     x6mf96:'宝马 X6 M Competition（F96 LCI，S68 4.4T V8，625 PS / 750 N·m）',
     taycan:'保时捷 Taycan（双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）',
-    broncoraptor:'福特 Bronco Raptor（3.0L EcoBoost V6 双涡轮，424 PS，质量/轮胎配方为越野化标定）',
+    broncoraptor:'福特 Bronco Raptor（2022 美规四门硬顶，3.0L EcoBoost V6 双涡轮，424 PS，质量/轮胎配方为越野化标定）',
     wrxsti:'斯巴鲁 WRX STI（VA 代 EJ257 2.5T，305 hp；质量为游戏化标定）',
     ek9:'本田思域 Type R（EK9，B16B 1.6L 自吸，185 PS）',
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
@@ -554,6 +554,7 @@ export function createPowertrain(context){
     broncoraptor:{
       id:'broncoraptor',name:'重型越野车 · 双涡轮四驱',tag:'重型越野',cyl:6,drive:'awd',
       paintColor:0xc9963b,accentColor:0x22262b,caliperColor:0xf59e0b,rideLift:.075,
+      bodyCenterZ:-.1337, // 平面碰撞盒中心取前杠 +2.292 m 与备胎外缘 −2.5594 m 的中点。
       wheelbase:2.9591,bodyLength:4.8514,mass:2180,brakeForce:31500,cgHeight:.68,wheelR:.395,maxSteer:.72,wdF:.55,bal:.07,tw:1.86436,axleTracks:[1.85928,1.86944],rollF:.58, // 满舵 41.3°：越野 40°+ [规格]
       maxRpm:6850,redline:6650,shiftUp:6350,shiftDn:2900,idleRpm:800,launchRpm:2300,pedalRate:8,shiftTime:.22,boostRate:4,frontDrive:.46,
       gears:[4.70,2.99,2.15,1.77,1.52,1.28,1,.85,.69,.64],final:4.27,
