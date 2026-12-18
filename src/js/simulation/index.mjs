@@ -9,6 +9,8 @@ import { createCalibration } from './driver-ai/440-car-calib.mjs';
 import { createPlanning } from './driver-ai/445-drive-plan.mjs';
 import { createController } from './driver-ai/450-plan-track.mjs';
 import { createFleet } from './physics-world/fleet.mjs';
+import { createFlight } from './flight/flight-motion.mjs';
+import { AIR_SPECS, AIR_DEFAULT } from './flight/aircraft-specs.mjs';
 
 export * from './math.mjs';
 export * from './vehicle-dynamics/config.mjs';
@@ -18,6 +20,7 @@ export * from './collision-system/car-pair.mjs';
 export * from './physics-world/rigid-body.mjs';
 export * from './race-rules/checkpoint.mjs';
 export * from './race-rules/session.mjs';
+export { AIR_SPECS, AIR_DEFAULT, createFlight };
 
 export function createSimulation(context){
   const sim = {};
@@ -47,5 +50,10 @@ export function createSimulation(context){
   Object.assign(sim, createPlanning(context, sim));
   Object.assign(sim, createController(context, sim));
   Object.assign(sim, createFleet(context, sim));
+  // 飞行 API 不走 Object.assign：createFlight 的 ensureRb/FIXED_DT 与 490 同名（签名不同，
+  // 直接 assign 会覆盖车辆装配入口——verify.js 的 airborneTurnTest 首个撞点）
+  const flightApi=createFlight();
+  sim.stepFlight=flightApi.stepFlight;
+  sim.ensureFlightRb=flightApi.ensureRb;
   return sim;
 }

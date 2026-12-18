@@ -262,7 +262,10 @@ function* buildTile(ix,iz){
   if(scenic)buildNzScenicLot(t,scenic);
   const bush=game.track.park?.contains(x0+TILE/2,z0+TILE/2,TILE/2+110);
   if(grid||scenic||bush)buildLandTrees(t,grid,scenic,bush);
-  if(game.track.nation==='nz')buildNzRoadside(t); // NZ 路侧系统：SH/限速/诱导标牌 + 栅栏/电杆/护拦（065）
+  if(game.track.nation==='nz'){
+    buildNzRoadside(t);
+    if(typeof nzppObstacles==='function')nzppObstacles(t);
+  }
   return t;
 }
 function buildNzRails(tile){

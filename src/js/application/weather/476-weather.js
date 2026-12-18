@@ -66,6 +66,9 @@ function weatherInit(){
   weather={rng,snow:!!cl.snow,snowFraction:Number(!!cl.snow),cover:0,
     windX:0,windZ:0,liveWeight:0,visibility:100000,observation:null,forecast:'fallback',
     skyClock:RallyRuntime.createSkyClock(Date.now(),zone),geo,
+    // 大气层（湍流/阵风/ISA，weather/atmosphere.mjs）：种子并入 stageSeed 但换常数——独立随机流，
+    // 不与天气状态机/赛道生成互相挪动消耗顺序。飞行器每帧 step() 后 airAt(alt) 取空气状态
+    atmo:RallyRuntime.createAtmosphere({seed:(stageSeed^game.stageIndex*2654435761^0x51ed270b)>>>0}),
     rain:startRain,rainT:startRain,timer,phase,ep,dur,peak,
     wet:startWet,fastT:0, // fastT>0=刚切换固定模式，收敛加速中
     temp:cl.temp+(rng()-.5)*3,fogK:cl.fog||.4,
@@ -226,6 +229,10 @@ function updateWeather(dt){
   const dr=w.rainT-w.rain;
   w.rain+=clamp(dr,-rate*dt,rate*dt); // 雨势斜坡：雨不会瞬起瞬停
   RallyRuntime.updateConditions(w,dt,mode);
+  // 大气层按 1/240 固定子步推进（atmosphere.mjs 内部累积）。飞行时把所在高度/空速喂给湍流
+  // 滤波器（MIL 分层的 σ/L 随高度切换）；车辆侧不消费湍流，行为不变
+  w.atmo.step(dt,{windX:w.windX,windZ:w.windZ,temp:w.temp,rain:w.rain,lat:w.lat,
+    alt:flying?Math.max(0,plane.alt):100,airspeed:flying?Math.max(15,plane.airspeed):40});
   cityLight.wind.value.set(w.windX,w.windZ);
   cityLight.snow.value=w.cover;
   const raining=w.rain>.05,dry=.007+(w.temp>12?.003:0);
@@ -270,7 +277,10 @@ function updateAtmosphere(w,dt){
   const clearFog=range?lerp(Math.min(w.baseFog,1.9/range),w.baseFog,cityLight.night.value):w.baseFog;
   const mist=clearFog*(1+w.wet*.25+sway);
   const precipitationFog=Math.max(w.baseFog*.9,lerp(.0025,.0038,w.snowFraction))*rain;
-  game.scene.fog.density=Math.max(mist+precipitationFog*(1-w.liveWeight),1.98/w.visibility);
+  // 高度分层雾（C 阶段）：地面口径照旧（exp0=1），爬升时霾指数变薄——3000 m 只剩 12%，
+  // 远景从机舱里看得见地平线（FogExp2 是全局密度，无法真分层，这一因子就是"飞高变清"的近似）
+  const flightAlt=flying?Math.max(0,plane.alt):0;
+  game.scene.fog.density=Math.max(mist+precipitationFog*(1-w.liveWeight),1.98/w.visibility)*Math.exp(-flightAlt/1400);
   game.scene.fog.color.copy(w.fogC);
   if(skyMesh)lightRig(dt,w);
   // 近景的独立积云逐渐并入阴云。

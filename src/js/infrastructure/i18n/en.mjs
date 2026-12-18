@@ -269,6 +269,7 @@ export default {
   'home.sites.aria':'Sister sites',
   'photo.title':'Photo mode',
   'photo.short':'Photo',
+  'photo.plane':'Orbit plane',
   'photo.car':'Orbit car',
   'photo.free':'Free camera',
   'photo.site':'Landmark',

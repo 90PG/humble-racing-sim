@@ -11,12 +11,20 @@ function startFrames(meter){
     shortcuts:handleShortcuts,
     pausedByHost:()=>net.on&&net.hostPaused,
     scene:{
-      camera(dt,focus){updateCamera(dt,focus);renderTraffic()},shadow:updateShadowFrame,hud:updateHUD,
+      camera(dt,focus){
+        if(flying){updatePlaneCamera(dt);renderTraffic();return}
+        updateCamera(dt,focus);renderTraffic();
+      },shadow:updateShadowFrame,hud:updateHUD,
       weather:updateWeather,props:updateProps,
-      visual:(dt,state)=>game.car.updateVisual(dt,state),
+      // 飞行时汽车物理暂停（原地停放），玩家对象切到飞机（updatePlane 内部含 240Hz 固定子步）
+      visual:(dt,state)=>{if(flying)updatePlane(dt);else game.car.updateVisual(dt,state)},
       particles:dt=>game.particles.update(dt),
       render:time=>game.post.render(time),
       audio(state,driving){
+        if(flying){ // 飞机遥测映射进音频面：风噪跟空速、发动机负荷跟油门杆（转速假轴 700-3300）
+          game.audio.update(plane.airspeed*1.5,plane.model.rpm,plane.throttle,0,driving,1,false,plane.brakeOn);
+          return;
+        }
         const car=game.car;
         game.audio.update(car.speed,car.rpm,state.throttleTarget??state.throttle,
           car.slip,driving,car.gear,car.shiftT>0,state.brake);

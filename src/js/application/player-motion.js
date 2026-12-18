@@ -1,3 +1,8 @@
+function playerGroundSurface(x,z,base,y,distance){
+  if(game.track.nation==='nz'&&typeof nzppPavement==='function'&&nzppPavement(x,z))return 'tarmac';
+  return game.track.park?.surface(x,z,base,y,distance)??base;
+}
+
 // 非有限状态恢复：四元数/转向/刚体任一分量 NaN 时，不能让 cityInside 的范围比较把 NaN 误判成出界。
 // 保存最近一帧正常位姿，发散时原地回滚并清速度/转向助理，绝不把玩家扔回出生点。
 function recoverVehicleNaN(car){
@@ -24,6 +29,7 @@ function recoverVehicleNaN(car){
 
 function updateCar(dt){
   if(dt<=0)return;
+  if(flying)return; // 飞行模式：汽车物理暂停（原地停放），玩家对象已在 frame visual 阶段由 updatePlane 步进
   const motion=preparePlayerMotion(dt);
   if((weather?.windX||weather?.windZ)&&game.track.nation==='nz'&&!net.on){
     const c=game.car,rx=Math.cos(c.yaw),rz=-Math.sin(c.yaw);
@@ -46,19 +52,19 @@ function preparePlayerMotion(dt){
   // 分层接地的参考高度：车当前所站的地面高度（桥下的车不被桥面托起）
   const refY=game.car.refY!=null?game.car.refY:game.car.position.y,forward=new T.Vector3(Math.sin(game.car.yaw),0,Math.cos(game.car.yaw));
   const right=new T.Vector3(forward.z,0,-forward.x);
-  const wheelNear=[],park=game.track.park;
+  const wheelNear=[];
   const px=game.car.position.x,pz=game.car.position.z;
   const wheels=vehicleWheels(game.car.spec,(x,z)=>{
     const wx=px+forward.x*z+right.x*x,wz=pz+forward.z*z+right.z*x;
     const nearest=game.track.nearest(wx,wz,game.car.trackIndex,refY);
     wheelNear.push(nearest);
     const base=game.track.surface(nearest.index,nearest.distance);
-    return park?park.surface(wx,wz,base,refY,nearest.distance):base;
+    return playerGroundSurface(wx,wz,base,refY,nearest.distance);
   });
   // 逐轮叠加"线抓地"（橡胶线增益 + 湿天干燥线）：以赛车线横向位置为中心的高斯；台架/headless 调用不经过这里
   if(wheelNear.length===wheels.length&&lineGripFactor)for(let wi=0;wi<wheels.length;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
   const base=game.track.surface(game.car.trackIndex,game.car.distance),manual=!demo.on;
-  const surface=park?park.surface(px,pz,base,refY,game.car.distance):base;
+  const surface=playerGroundSurface(px,pz,base,refY,game.car.distance);
   // 车轮和底盘共用同一份接地查询。城市铺装路面按行驶方向滤去测绘接缝，保留纵坡和横坡。
   // 逐轮法线在路面/路肩边界会跨层差分出 ~30° 假坡向，轮子每跨一次路缘悬挂就被侧踢一脚（实测行车中突发歪斜）；
   // 车体级法线平滑，对力的方向而言地形跟随精度是二阶量，稳定性优先
@@ -87,7 +93,7 @@ function finishPlayerMotion({refY,manual},dt){
   const near=game.track.nearest(game.car.position.x,game.car.position.z,game.car.trackIndex,refY);
   game.car.trackIndex=near.index;game.car.distance=near.distance;
   const base=game.track.surface(near.index,near.distance);
-  game.car.surface=game.track.park?.surface(game.car.position.x,game.car.position.z,base,refY,near.distance)??base;
+  game.car.surface=playerGroundSurface(game.car.position.x,game.car.position.z,base,refY,near.distance);
   game.car.offroad=game.car.surface==='grass';
   if(manual)updateLineGuide(dt);
   // 参考高度只缓降（8 m/s，快过最陡下坡上的车速）：从高处飞出后落到更高的路面上也接得住

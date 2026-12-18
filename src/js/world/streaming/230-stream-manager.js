@@ -77,7 +77,7 @@ async function prepareStreamWindow(track,api,current,prepareRoute){
     withStreamWindow(next,()=>nzRefreshHarbourBridge(next));
     while(current()&&stream===S){
       const ready=withStreamWindow(next,()=>{
-        const {x,z}=game.car.position;
+        const {x,z}=(typeof carFocus==="function"?carFocus():game.car).position;
         next.deadline=performance.now()+2.5;
         // Recheck the footprint each frame as the car continues moving.
         // Start with the same road footprint as the live queue. At
@@ -136,7 +136,7 @@ function streamRetrack(next){
     retireWindow(S,old);
     S.refreshFar=S.farCoverageDirty=true;
     S.jobs.length=0;S.lastWant=-1e9;S.wx=S.wz=1e9;
-    S.pcx=game.car.position.x;S.pcz=game.car.position.z;
+    const f0=typeof carFocus==="function"?carFocus():game.car;S.pcx=f0.position.x;S.pcz=f0.position.z;
     return;
   }
   for(const t of S.tiles.values())tileUnload(t,true);
@@ -419,4 +419,4 @@ function cityLocalChunks(x,z,radius){
   }
   return chunks;
 }
-function streamJump(){const S=stream;streamBuildNow(S,game.car.position.x,game.car.position.z,110,game.track.cityMap?cityLocalChunks(game.car.position.x,game.car.position.z,125):[Math.floor(game.car.trackIndex/LONG_CHUNK)])}
+function streamJump(){const S=stream,f=typeof carFocus==="function"?carFocus():game.car;streamBuildNow(S,f.position.x,f.position.z,110,game.track.cityMap?cityLocalChunks(f.position.x,f.position.z,125):[Math.floor((game.car.trackIndex??0)/LONG_CHUNK)])}

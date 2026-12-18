@@ -19,13 +19,14 @@ function nzPhotoMode(){
   }
   function nearby(){
     if(game.track.nation!=='nz')return null;
-    const p=game.car.position,sites=[...NZ_EXTRA_LANDMARKS,...NATIONS.nz.cityEntries()];
-    let best=null,limit=850;
+    // 焦点位置：飞行=飞机（不是停在地面的汽车），判定圈随高度放大——飞得越高看得越远
+    const p=flying?plane.position:game.car.position,sites=[...NZ_EXTRA_LANDMARKS,...NATIONS.nz.cityEntries()];
+    let best=null,limit=850+(flying?Math.max(0,plane.alt)*2.5:0);
     for(const mark of sites){
       const d=Math.hypot(mark.x-p.x,mark.z-p.z);
-      if(d>850)continue;
+      if(d>limit)continue;
       const approach=Math.hypot((mark.driveX??mark.x)-p.x,(mark.driveZ??mark.z)-p.z);
-      const rank=approach<16?approach-100:d;
+      const rank=flying?d:(approach<16?approach-100:d); // 空中没有"驶入路线"概念，按水平距离排
       if(rank>=limit)continue;
       const mesh=game.scene.getObjectByName(mark.n);
       if(!mesh?.geometry||!mesh.visible)continue;
@@ -74,6 +75,7 @@ function nzPhotoMode(){
     c.filmGauge=36;
     c.setFocalLength(read('focal'));
     offset.setFromSphericalCoords(distance,Math.PI/2-pitch,yaw);
+    if(mode==='plane')pivot.copy(plane.position).add(new T.Vector3(0,.6,0)); // 飞机在飞，环绕中心跟着走
     if(mode!=='free'){
       c.position.copy(pivot).add(offset);
       if(mode==='car')clampCameraToBore(c.position,pivot,.2);
@@ -94,10 +96,11 @@ function nzPhotoMode(){
       c.translateZ(-forward*speed*6);
       c.translateX(side*speed*6);
       c.position.y+=lift*speed*5;
-      offset.copy(c.position).sub(game.car.position).clampLength(0,340);
-      c.position.copy(game.car.position).add(offset);
+      const anchor=flying?plane.position:game.car.position;
+      offset.copy(c.position).sub(anchor).clampLength(0,340);
+      c.position.copy(anchor).add(offset);
     }else{
-      distance=clamp(distance*Math.exp(-forward*speed*.85),mode==='car'?2:3,mode==='car'?150:600);
+      distance=clamp(distance*Math.exp(-forward*speed*.85),mode==='car'?2:mode==='plane'?4:3,mode==='car'?150:600);
       yaw+=side*speed*1.1;
       pitch=clamp(pitch+lift*speed*.65,-1.4,1.5);
     }
@@ -136,6 +139,11 @@ function nzPhotoMode(){
       pitch=.19;
       distance=Math.max(6.2,(len||4.8)*1.74);
       set('focal',38);
+    }else if(mode==='plane'){
+      // 环绕飞机：pivot 跟随飞行器（每帧 compose 时更新，飞哪儿绕哪儿）
+      pivot.copy(plane.position);pivot.y+=.6;
+      yaw=plane.yaw+.79;pitch=.19;
+      distance=14;set('focal',38);
     }else if(mode==='site'){
       const {centre,size,mark}=site;
       pivot.copy(centre);
@@ -162,7 +170,7 @@ function nzPhotoMode(){
   function reset(){
     for(const id of ['ev','blur','roll'])set(id,0);
     el('grade').value=el('ratio').value='0';
-    choose('car');
+    choose(flying?'plane':'car');
     layout();
   }
   function open(){
