@@ -119,7 +119,8 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity}){
     group.front=model.shell.userData.headlamps.center;
     parts.tail.computeBoundingBox();
     group.rear=parts.tail.boundingBox.getCenter(new T.Vector3());
-    group.rear.x=parts.tail.boundingBox.max.x;
+    group.rear.x=parts.tail.boundingBox.max.x-.04;
+    if(shape.rearIndicator)group.rear.fromArray(shape.rearIndicator);
     const firstRear=model.wheels.find(w=>!w.front);
     group.frontHalf=Math.abs(model.wheels[0].pivot.position.x);
     group.rearHalf=Math.abs(firstRear.pivot.position.x);
