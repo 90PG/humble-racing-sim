@@ -1,4 +1,5 @@
 'use strict';
+import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
 import {g80Mesh} from './g80-mesh.mjs';
@@ -408,12 +409,14 @@ const CAR_SHAPES={
     sideGlass:[[.953,.859],[.215,1.292],[-.062,1.364],[-.64,1.386],[-1.136,1.354],
       [-1.298,1.056],[-1.269,.984]]
   },
+  // 日规 J150 中期五门。侧窗、窗框和灯角与 Blender 导出数据共用取点。
   prado14:{
-    rimColor:0xb8bdc0,sill:.255,bumperInset:.067,frontInset:.145,sideTaper:.105,archLiners:true,archGap:.104,flare:.063,
-    body:[[-2.47,.84,1.161],[-1.99,.945,1.211],[1.996,.945,1.089],[2.29,.849,.978]],
-    cabin:[[1.116,.819,-2.382,1.035,.821,1.168],[1.85,.715,-2.127,.46,.727,1.83]],
-    roofline:[[1.035,1.116],[.46,1.824],[-.074,1.85],[-2.127,1.83],[-2.382,1.168]],
-    glassRoof:[0,3],rearPillar:-2.165
+    mesh:pradoMesh,rimColor:0xb8bdc0,sill:.309,frontSill:.387,archLiners:true,
+    body:[[-2.47,.713,.602],[-1.395,.945,.897],[1.395,.945,.87],[2.29,0,1.1]],
+    cabin:[[1.167,.846,-1.935,.922,.826,1.29],[1.797,.622,-1.815,-.455,.622,1.796]],
+    windscreen:[1.26,.747,1.09,1.85],roofline:pradoRoofline,sideGlass:pradoSideGlass,
+    // 转向灯跟随实际灯面，避免包角过长将光源中心拉到车壳里面。
+    headCenter:[.663,.964,2.14308],rearIndicator:[.762,1.166,-2.27034]
   },
   evo3:{
     rimColor:0xc3c1b7,sill:.145,bumperInset:.065,frontInset:.037,sideTaper:.036,archLiners:true,
