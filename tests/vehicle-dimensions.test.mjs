@@ -1919,3 +1919,17 @@ test('1997 EK9 has a slim upper grille, a full lower opening and an elevated hat
   ray.set(new T.Vector3(0,2,-1.135),new T.Vector3(0,-1,0));
   assert.equal(ray.intersectObjects(shell.children)[0].object.material,roof);
 });
+
+test('H200 solid red rear lamps leave the painted corner above the bumper exposed',()=>{
+  const {shell,paint}=models.hiace200;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const at=y=>{
+      ray.set(new T.Vector3(side*.75,y,-3),new T.Vector3(0,0,1));
+      return ray.intersectObjects(shell.children,true)[0].object.material;
+    };
+    assert.ok(at(.63)===paint);
+    for(const y of [.76,.88,1.06])assert.ok(at(y)===player.tail);
+  }
+});
