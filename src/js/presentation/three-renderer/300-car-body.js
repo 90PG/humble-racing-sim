@@ -266,7 +266,7 @@ function carEndPoint(shape,front,x,y,offset=0){
   const width=shape.body.at(front?-2:1)[1]-(shape.flareWidth??0);
   const u=Math.abs(x);
   const inner=step/(bend-flat),outer=(corner-step)/(width-bend);
-  // 改款双门灯座的折线向内倾，E82 则向外倾。两侧的横坡各自保持恒定。
+  // 灯座折线的倾斜方向由 lean 决定，两侧的横坡各自保持恒定。
   const crease=bend-lean*Math.max(0,y-rows[1][0]);
   const turn=inner*Math.max(0,u-flat)+(outer-inner)*Math.max(0,u-crease);
   // 机盖两角高于中间截面，延长灯座平面到交点。
@@ -1387,9 +1387,13 @@ function carCabinCorners([y,w,rear,front,rearWidth=w,rearY=y]){
   return [[-w,y,front],[w,y,front],[rearWidth,rearY,rear],[-rearWidth,rearY,rear]];
 }
 
-// 仅在同一片玻璃内按面积加权法线。窗框与灯罩独立着色，左右侧窗也不共享顶点。
-function carGlassNormals(geometry,start,indices){
+// 优先按索引还原 Blender 导出的玻璃法线。其他车窗在各自玻璃内按面积加权。
+function carGlassNormals(geometry,start,indices,glassNormals){
   const {position,normal}=geometry.attributes;
+  if(glassNormals){
+    indices.forEach((vertex,i)=>normal.setXYZ(start+i,...glassNormals[vertex]));
+    return;
+  }
   const sums=[],a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
   for(let i=0;i<indices.length;i+=3){
     a.fromBufferAttribute(position,start+i);
@@ -1411,7 +1415,7 @@ function buildCarCabin(parent,shape,roof,glass,paint){
     carFacets(parent,carMeshPart(shape.mesh,'roof'),roof).userData.hideInHoodView=true;
     carFacets(parent,carMeshPart(shape.mesh,'frame'),paint).userData.hideInHoodView=true;
     const panes=carFacets(parent,carMeshPart(shape.mesh,'glass'),glass);
-    carGlassNormals(panes.geometry,0,shape.mesh.glass);
+    carGlassNormals(panes.geometry,0,shape.mesh.glass,shape.mesh.glassNormals);
     panes.userData.hideInHoodView=true;
     return;
   }
@@ -2042,31 +2046,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         [bumper.bend,.365,.408],[.685,.373,.404]],false);
       doorMirrors(.884,.998,.459);
       break;
-    case 'e82135i':
-      bumperStrip(grille,[[.014,.592,.704],[.047,.572,.745],[.252,.576,.746],[.326,.692,.711]]);
-      bumperStrip(grille,[[0,.259,.395],[.28,.259,.395],[.376,.272,.39]]);
-      bumperStrip(grille,[[.414,.266,.393],[.533,.267,.401],[.692,.299,.381]]);
-      bumperStrip(taillights,[[.398,.703,.718],[.449,.703,.818],[.486,.703,.833],
-        [.577,.703,.85],[.606,.705,.893],[.66,.704,.903],
-        [.747,.719,.884],[.762,.823,.851]],false);
-      rearPlate(.787,.517,.119);
-      bumperStrip(grille,[[0,.241,.357],[bumper.flat,.241,.357],
-        [bumper.bend,.248,.345],[.626,.258,.284]],false);
-      doorMirrors(.856,1.04,.417);
-      break;
-    case 'e87120i':
-      noseStrip(grille,[[.016,.508,.612],[.033,.472,.644],[.075,.459,.65],
-        [.235,.459,.652],[.276,.475,.65],[.311,.584,.631],[.313,.601,.619]]);
-      noseStrip(headlights,[[.347,.561,.608],[.386,.511,.641],[.466,.494,.652],
-        [.56,.51,.669],[.619,.498,.678],[.701,.517,.678],[.776,.564,.665],[.822,.618,.643]]);
-      bumperStrip(grille,[[0,.244,.376],[.279,.244,.376],[.33,.265,.376],[.402,.361,.376]]);
-      bumperStrip(grille,[[.464,.302,.337],[.5,.276,.35],[.56,.276,.356],[.674,.291,.364],[.697,.313,.351]]);
-      bumperStrip(taillights,[[.46,.686,.739],[.503,.667,.862],[.587,.666,.894],[.694,.679,.899],
-        [.755,.699,.876],[.819,.732,.849],[.856,.778,.811]],false);
-      endPanel(grille,rect(0,.496,.422,.112),false);
-      carBox(parent,paint,1.275,.037,.15,0,1.382,-1.596);
-      mirrors(.892,.969,.512);
-      break;
     case 'cl7':
       // 后期 Euro-R 的盾形中网和两侧独立的雾灯开口。
       bumperStrip(grille,[[0,.544,.708],[.22,.582,.708],[.339,.695,.708]]);
@@ -2130,6 +2109,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       break;
     case 'eg6':
     case 'ek9':
+    case 'e82135i':
+    case 'e87120i':
     case 'dc5':
     case 'e90':
     case 'e90323':

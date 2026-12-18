@@ -81,7 +81,7 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
-for(const id of ['dc5','ek9','eg6','x6mf96','m3g80','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['dc5','ek9','eg6','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const normals=new Map();
   for(let i=0;i<p.count;i++){
@@ -101,6 +101,27 @@ function glassProbe(id){
     return hit.point;
   };
 }
+
+for(const id of ['e82135i','e87120i'])test(id+' side windows and both screens bow out across the cabin',()=>{
+  const seen=glassProbe(id),coupe=id==='e82135i';
+  for(const side of [-1,1])for(const z of [0,-.46,-.9]){
+    const x=y=>side*seen([side*2,y,z],[-side,0,0]).x;
+    const low=coupe?1.04:1.025,high=1.275;
+    const crown=x((low+high)/2)-(x(low)+x(high))/2;
+    assert.ok(crown>.005&&crown<.02,id+' door glass at '+[side,z]);
+  }
+  // A single raised centre can leave the glass concave in front of either seat.
+  // Follow the offset upper and lower edges of the two different rear windows.
+  for(const x of [-.4,-.2,0,.2,.4]){
+    const front=x===0?[.25,.88]:[.235,.82];
+    const rear=coupe?(x===0?[-1.78,-1.21]:[-1.72,-1.19]):(x===0?[-2.01,-1.765]:[-1.955,-1.745]);
+    const y=z=>seen([x,2,z],[0,-1,0]).y;
+    for(const [a,b] of [front,rear]){
+      const crown=y((a+b)/2)-(y(a)+y(b))/2;
+      assert.ok(crown>.006&&crown<.035,id+' screen at '+[x,a,b,crown]);
+    }
+  }
+});
 
 test('F45 glass curves out between the pillars and over both screen centres',()=>{
   const seen=glassProbe('f45tourer');
