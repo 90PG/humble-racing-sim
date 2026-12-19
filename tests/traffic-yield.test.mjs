@@ -277,6 +277,95 @@ test('a stopped player in the exit lane prevents passing the same trailer',()=>{
   assert.equal(sedan.at,start);
 });
 
+// The last sample of the inbound lane is before junction 44538. The
+// short trip therefore has no node in common with the right-turning car.
+function auroraArrival(back=0){
+  const [,turn]=terracePair();
+  const out=turn.edge,edge={road:{id:18757117,rank:5},dir:-1,lane:0,limit:30,start:0,end:15};
+  const points=[
+    [-11.2217712,-3.5857218,-8.7025544],[-8.9249391,-3.2036112,-6.3741545],
+    [-6.6125377,-2.821191,-4.0303444],[-4.5201799,-2.1208816,-1.8239006],
+    [-2.4643256,-1.0518469,.4932899],[-.3745591,.2563388,2.958746]
+  ].map(([x,z,d])=>({x,z,at:edge.end+(d-2.958746),y:0,edge,cap:7}));
+  points.push(...turn.path.points.map(p=>({...p,at:p.at+10})));
+  out.start=15;out.end=points.at(-1).at;
+  const node={id:44538,at:15,edge,width:3.4,rank:5,turn:-1,point:{x:0,z:0,y:0},
+    fx:.9863939,fz:.164399,offset:.314428};
+  Object.assign(turn,{id:24226,type:'e90',halfWidth:.9085,halfLength:2.385,at:15-2.958746-back,ptr:0,
+    path:{points,nodes:[node],edges:[edge,out],signs:[],changes:[],length:out.end}});
+  const incoming={road:out.road,dir:1,lane:0,limit:50,start:0,end:11.4326692};
+  const approach=[
+    [-3.6535839,11.0220202,-8.5277342],[-3.3493731,8.9508319,-6.4343243],
+    [-3.0023751,6.8655928,-4.3204109],[-2.6984182,4.7816356,-2.2144035],
+    [-2.3973046,2.6942899,-.1054508],[-2.0500065,1.1958918,1.4326692]
+  ].map(([x,z,d])=>({x,z,at:10+d,y:0,edge:incoming,cap:7}));
+  const arrival={id:25950,type:'nb1',halfWidth:.84,halfLength:2.025,at:10-back,ptr:0,pace:1,still:0,speed:0,
+    path:{points:approach,nodes:[],edges:[incoming],signs:[],changes:[],length:incoming.end}};
+  if(back)arrival.speed=turn.speed=3;
+  trafficPose(turn);trafficPose(arrival);
+  return [turn,arrival];
+}
+
+test('a short trip on The Terrace and a right turn out of Aurora Terrace both finish',()=>{
+  for(const reversed of [false,true])for(const back of [0,1,3,6]){
+    const cars=auroraArrival(back),[turn,arrival]=cars;
+    if(reversed)cars.reverse();
+    const order=[];
+    for(let i=0;i<1200;i++){
+      advanceTraffic(cars,[],{},i/60,1/60,e=>order.push(e.node));
+      assert.ok(!footprintContact(turn,arrival,.035));
+      if(cars.includes(arrival)&&arrival.path.length-arrival.at<.4)cars.splice(cars.indexOf(arrival),1);
+      if(!cars.includes(arrival)&&turn.at>27)break;
+    }
+    assert.ok(turn.at>27&&arrival.path.length-arrival.at<.4,
+      JSON.stringify({back,reversed,rows:cars.map(c=>[c.id,c.at,c.reason,c.leaderId])}));
+    assert.deepEqual(order,[44538]);
+  }
+});
+
+test('a following car cannot squeeze the short trip back into a moving turn',()=>{
+  for(const reversed of [false,true]){
+    const cars=auroraArrival(),[turn,arrival]=cars;
+    const [rear]=terracePair();
+    const edge=rear.edge;
+    edge.road=arrival.edge.road;
+    rear.path.points.unshift(...[
+      [-4.2753277,15.1804322,-3.9869997],[-3.9661258,13.1001502,-1.8838642],
+      [-3.6535839,11.0220202,.2176369],[-3.3493731,8.9508319,2.3110468],
+      [-2.9944405,6.8637842,4.4280602],[-2.6380983,4.7701652,6.551788]
+    ].map(([x,z,d])=>({x,z,at:5-11.747727+d,y:0,edge,cap:7})));
+    edge.start=rear.path.points[0].at;
+    Object.assign(rear,{id:23484,type:'zc31s',speed:1.58165,halfWidth:.8475,halfLength:1.95,
+      rearLength:null,trailer:null,at:5-11.747727,ptr:0});
+    trafficPose(rear);
+    turn.still=arrival.still=7.45;
+    cars.push(rear);
+    if(reversed)cars.reverse();
+    let minimum=arrival.at;
+    for(let i=0;i<1200;i++){
+      advanceTraffic(cars,[],{},i/60,1/60);
+      for(const a of cars)for(const b of cars)if(a.id<b.id)assert.ok(!footprintContact(a,b,.035));
+      minimum=Math.min(minimum,arrival.at);
+      if(turn.at<16)assert.ok(arrival.at<=minimum,'short trip resumed before the turn');
+      if(cars.includes(arrival)&&arrival.path.length-arrival.at<.4)cars.splice(cars.indexOf(arrival),1);
+      if(!cars.includes(arrival)&&turn.at>27&&rear.at>6)break;
+    }
+    assert.ok(minimum<10&&minimum>=7);
+    assert.ok(!cars.includes(arrival)&&turn.at>27&&rear.at>6);
+  }
+});
+
+test('an occupied lane behind the short trip prevents reversing to help the right turn',()=>{
+  const cars=auroraArrival(),[turn,arrival]=cars;
+  const rear={...arrival,id:-1,seat:0,at:5.15};
+  trafficPose(rear);
+  for(let i=0;i<480;i++){
+    advanceTraffic(cars,[rear],{},i/60,1/60);
+    assert.equal(arrival.at,10);
+    assert.ok(!footprintContact(turn,arrival,.035));
+  }
+});
+
 // Barnard Street, way 26600335, reunion seed 3604040467, tick 17940.
 // A window transfer removed both drivers from the trace after 48 s. Keep
 // their actual opposing lane centres and distances in a stationary window.

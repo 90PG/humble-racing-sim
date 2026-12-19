@@ -319,30 +319,37 @@ function canBackTo(c,stop,truck,others,track){
 // A trip can end on the other half of a divided street before reaching
 // the junction. Use its last lane point as the limit of the approach.
 function reserveShortArrival(turn,cars,others,track){
-  const {car:truck,node}=turn;
-  if(truck.trailer||truck.halfLength<5||truck.impact)return;
+  const {car:driver,node}=turn;
+  if(driver.trailer||driver.impact)return;
+  const exit=driver.path.points[pathIndex(driver.path,node.at,driver.ptr)].edge;
   for(const c of cars){
-    if(c===truck||c.trailer||c.busLine||c.impact||c.halfLength>3||
+    if(c===driver||c.trailer||c.busLine||c.impact||c.halfLength>3||
       c.path.length-c.at>20||c.path.nodes.some(n=>n.id===node.id))continue;
     const end=c.path.points.at(-1);
     if((end.x-node.point.x)**2+(end.z-node.point.z)**2>(node.width+3)**2||
       Math.abs(end.y-node.point.y)>1.65||c.edge.road!==end.edge.road)continue;
-    // Use the fixed incoming heading even after the truck begins turning.
-    if(c.fx*node.fx+c.fz*node.fz>-.7)continue;
+    // A short trip on the other side of a right-turn exit has no node
+    // to claim. Also cover a long rigid nose crossing a divided street.
+    const across=node.turn<0&&exit.road===end.edge.road&&exit.dir===-end.edge.dir;
+    if(!across&&(driver.halfLength<5||c.fx*node.fx+c.fz*node.fz>-.7))continue;
     const sweep=turnSweep(turn,{car:c,node:end,arrival:true});
-    if(!sweep.setback||truck.at>sweep.end)continue;
+    if(!sweep.setback||driver.at>sweep.end)continue;
     const stop=end.at-sweep.setback,room=stop-c.at;
-    if(room<0){
+    // A passing driver may have found enough room before the full
+    // setback. Keep the stopped arrival clear until the rear has passed.
+    const passing=driver.clearPast===c.id&&driver.clearUntil>driver.at&&!c.speed;
+    if(room<0&&!passing){
       // If both noses have already stopped at the footprint guard, only
       // back up within this lane and never reverse across a control point.
-      if(room< -3||c.speed||truck.speed||c.still<1.5||truck.still<1.5||
-        c.previousYield!==truck.id||truck.previousYield!==c.id||
-        truck.controlGap<=0||!canBackTo(c,stop,truck,others,track))continue;
+      const mutual=c.previousYield===driver.id&&driver.previousYield===c.id||
+        across&&c.leaderId===driver.id&&driver.leaderId===c.id;
+      if(room< -3||c.speed||driver.speed||c.still<1.5||driver.still<1.5||!mutual||
+        driver.controlGap<=0||!canBackTo(c,stop,driver,others,track))continue;
       c.backTo=stop;
-      truck.leaderId=c.id;
-      constrain(truck,0,'yield');
+      driver.leaderId=c.id;
+      constrain(driver,0,'yield');
     }
-    if(room<=c.gap)c.leaderId=truck.id;
+    if(room<=c.gap)c.leaderId=driver.id;
     constrain(c,room,'yield');
   }
 }
@@ -572,8 +579,8 @@ function junctions(cars,players,track,others){
   // priority over the very approach that could clear that link.
   for(const rows of groups.values()){
     for(const row of rows){
-      if(row.wideTurn){
-        reserveWideTurn(row,rows);
+      if(row.wideTurn)reserveWideTurn(row,rows);
+      if(row.wideTurn||row.node.turn<0&&!row.node.entering&&!row.node.circulating){
         reserveShortArrival(row,cars,others,track);
       }
       if(row.offsetTurn)reserveOffsetCrossing(row,rows);
