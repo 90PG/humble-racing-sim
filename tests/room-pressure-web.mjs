@@ -146,7 +146,7 @@ function observe({group,index}){
       }else if(event.type==='crossing')m.crossings++;
     }
     const {up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings}=m;
-    const stats={tick:w.clock.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
+    const stats={tick:w.clock.tick,trafficTick:w.host?w.clock.tick:w.reader.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
       waitCycle:m.waitCycle,stop:m.stop,cycles:m.incidents?.splice(0),pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
       detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),
