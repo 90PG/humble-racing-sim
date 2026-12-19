@@ -25,3 +25,18 @@ reference/fit-real/
 
 # Python 字节码缓存
 __pycache__/
+
+# Local reference media only
+/reference/**/*.[jJ][pP][gG]
+/reference/**/*.[jJ][pP][eE][gG]
+/reference/**/*.[pP][nN][gG]
+/reference/**/*.[gG][iI][fF]
+/reference/**/*.[bB][mM][pP]
+/reference/**/*.[tT][iI][fF]
+/reference/**/*.[tT][iI][fF][fF]
+/reference/**/*.[pP][dD][fF]
+/reference/**/*.[wW][eE][bB][pP]
+/reference/**/*.[aA][vV][iI][fF]
+/reference/**/*.[hH][eE][iI][cC]
+/reference/**/*.[jJ][fF][iI][fF]
+/reference/**/*.[sS][vV][gG]
