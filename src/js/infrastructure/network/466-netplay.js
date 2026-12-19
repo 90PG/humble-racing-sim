@@ -13,6 +13,96 @@ let net={on:false,role:null,ws:null,code:'',id:0,paint:0,hostId:0,state:'lobby',
   members:[],pl:null,fleetReady:false,laps:3,
   ticket:null,recovering:false,retry:0,deadline:0,retryTimer:null,hostAway:false,hostPaused:false,lastSeq:null,
   buf:new Map(),ctlIn:new Map(),off:null,dt:1/60,seq:0,sendT:0,inT:0,resetSeq:0,err:'',status:''};
+function netV2Enabled(){return typeof params!=='undefined'&&params.get('roomV2')==='1'}
+function netSite(){return window.WELLINGTON_HD?'nz':window.WEB_SITE==='japan'?'japan':'main'}
+function netDescriptor(stage,mode){
+  // Source revision and map package revisions must agree before taking a seat.
+  const packages=Object.entries(window.CITY_WEB_PACKS||{}).filter(([name])=>mode==='road'&&
+    (name.includes('wellington')||name==='nz-streets'||name==='nz-trunk')).sort();
+  let hash=2166136261;
+  for(const ch of JSON.stringify([window.BUILD?.hash,stage,packages,CAR_ORDER]))
+    hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+  return {v:2,mode,stage,site:netSite(),region:mode==='road'?'wellington':'',
+    build:(window.BUILD?.hash||'local')+'.'+(hash>>>0).toString(16)};
+}
+function netRoomCommand(type,fields={}){
+  if(!net.roomV2||net.recovering)return;
+  netSend({t:type,version:net.version,round:net.preparing?.round??net.pl?.round,build:net.roomV2.build,...fields});
+}
+function netLocalOptions(road){
+  const weather=['dry','wet','cloudy','rain'].includes(settings.weather)?settings.weather:'dry';
+  const time=['day','night','dusk','dawn'].includes(settings.daylight)?settings.daylight:'day';
+  return road?{time,weather,traffic:settings.traffic==='live'?'auto':settings.traffic||'auto',meeting:'lambton'}
+    :{time,weather,ai:settings.raceOpp||0,laps:settings.raceLaps||3,skill:settings.raceSkill||'amateur'};
+}
+function netV2Start(){
+  if(!net.members.length||!net.members.every(p=>p.ready&&!p.away)||net.pendingStart)return;
+  const count=Math.min(net.config.ai||0,8-net.members.length);
+  const base=CAR_ORDER.indexOf(settings.car);
+  const ai=Array.from({length:count},(_,i)=>({type:CAR_ORDER[(base+i+1)%CAR_ORDER.length],
+    name:RIVAL_NAMES[i%RIVAL_NAMES.length]}));
+  net.pendingStart=true;
+  netRoomCommand('prepare',{ai});
+  renderNetPanel();
+}
+async function netPrepare(message){
+  net.preparing=message;
+  net.pendingStart=false;
+  net.state='loading';
+  net.err='';
+  const current=()=>net.preparing===message&&(message.boarding||net.version===message.version);
+  const loading=resource=>{if(current()&&!message.boarding)netRoomCommand('loading',{resource})};
+  renderNetPanel();
+  try{
+    const stage=STAGES.find(s=>s.id===message.stage);
+    if(!stage||!stageAvailable(stage))throw Error('map');
+    if(stage.cityMap&&game.stageDef.id!==stage.id){
+      loading('map');
+      await prepareStageMap(stage);
+      if(!current())return;
+    }
+    if(!netGotoStage(message.stage))throw Error('map');
+    const me=message.slots.find(s=>s.id===net.id);
+    if(!me||me.type!==settings.car||message.slots.some(s=>!CAR_SPECS[s.type]))throw Error('car');
+    if(game.prewarmer&&!game.track.roam){
+      loading('cars');
+      if(!await game.prewarmer.warm(message.slots.map(s=>s.type)))throw Error('cars');
+    }
+    if(message.room.mode==='road'){
+      loading('road');
+      await prepareRoadWorld(message,current);
+    }
+    if(current()){
+      if(message.boarding){
+        net.boarding.ready=true;
+        tryRoadBoarding();
+      }else netRoomCommand('loaded');
+    }
+  }catch(error){
+    if(!current())return;
+    console.warn('Room loading',error);
+    loading(String(error.message||'map').slice(0,40));
+    net.err=t('net.loadFailed');
+    renderNetPanel();
+  }
+}
+function netResetPrepare(){
+  net.preparing=net.slow=null;
+  net.pendingStart=false;
+}
+function netApplyLobby(message){
+  if(!message.room||message.t==='inspection')return;
+  if(message.version<net.version)return;
+  net.roomV2=message.room;
+  net.config=message.config;
+  net.version=message.version;
+  if(!game.roadWorld||message.state==='lobby')roomEnvironment(message);
+  if(message.state==='lobby'){
+    if(net.roadPlan)clearRoadWorld();
+    netResetPrepare();
+  }
+  if(message.list)net.members=message.list;
+}
 function netRelayUrl(){
   const q=params.get('relay');
   if(q)return q;
@@ -26,14 +116,23 @@ function netPhys(){return RallyRuntime.drivingAssists(settings,!(demo&&demo.on))
 function netSend(o){if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(o))}
 function netMenuPause(paused){
   if(!net.on||net.state!=='racing'||net.recovering)return;
-  if(net.role==='host')netSend({t:'hostPause',paused});
+  if(game.roadWorld){
+    if(paused&&net.role==='guest'&&!game.roadWorld.observing)netSendInput({brake:1},true);
+    return;
+  }
+  if(net.role==='host')netSend({t:'hostPause',paused,round:net.pl?.round});
   else if(net.role==='guest'){
     net.inT=0;
-    if(paused&&net.ws?.readyState===1)net.ws.send(new Uint8Array([2,0,90,0,0,net.resetSeq&255]));
+    if(paused)netSendInput({brake:90/255},true);
   }
 }
 function netSetHostPaused(paused){
-  if(net.role!=='guest'||paused===net.hostPaused)return;
+  if(net.roomV2?.mode==='road'){
+    if(game.roadWorld)game.roadWorld.clock.paused=paused;
+    if(net.boarding)net.boarding.paused=paused;
+    roadMenuState(paused);
+  }else if(net.role!=='guest')return;
+  if(paused===net.hostPaused)return;
   net.hostPaused=paused;
   net.off=net.corr=null;
   net.buf.clear();
@@ -58,7 +157,7 @@ function netConnect(then,reconnect=false){
   net.ws=ws;ws.binaryType='arraybuffer';
   ws.onopen=()=>{
     if(net.ws!==ws)return;
-    if(reconnect)netSend({t:'resume',ticket:net.ticket,id:net.id,code:net.code});
+    if(reconnect)netSend({...net.roomV2,t:'resume',ticket:net.ticket,id:net.id,code:net.code});
     else {net.on=true;net.status='';then()}
   };
   ws.onmessage=e=>{
@@ -72,7 +171,9 @@ function netConnect(then,reconnect=false){
     }
     if(net.recovering||!d||typeof d.byteLength!=='number')return;
     const bin=d.buffer||d;
-    if(net.role==='host')netBinHost(bin);else netBin(bin);
+    if(net.role==='host')netBinHost(bin);
+    else if(net.roomV2?.mode==='road')receiveRoadFrame(bin);
+    else netBin(bin);
   };
   ws.onclose=()=>{
     if(net.ws!==ws)return;
@@ -87,6 +188,7 @@ function netConnect(then,reconnect=false){
 function netRetry(){
   if(!net.recovering){
     net.recovering=true;
+    if(game.roadWorld)roadBreak(game.roadWorld);
     net.deadline=Date.now()+14500;
     game.race?.message(t('net.reconnecting'),15);
   }
@@ -99,12 +201,20 @@ function netRetry(){
   },Math.min(remaining,200*2**Math.min(net.retry++,3)));
 }
 function netLost(reason){
+  const road=!!game.roadWorld;
   netTeardown();
+  if(road){
+    game.input?.release?.();
+    showHome();
+    openNetPanel();
+  }
   net.err=reason;
   game.race?.message(reason,3);
   renderNetPanel();
 }
 function netTeardown(){
+  net.boarding=null;
+  if(net.roadPlan||game.roadWorld)clearRoadWorld();
   clearTimeout(net.retryTimer);
   const ws=net.ws;
   net.ws=null;
@@ -114,12 +224,37 @@ function netTeardown(){
   net.members=[];net.pl=null;net.fleetReady=false;net.buf.clear();net.ctlIn.clear();
   net.off=null;net.seq=0;net.sendT=0;net.inT=0;net.err='';net.status='';
   net.corr=net.lastSeq=net.ticket=net.retryTimer=null;
-  net.recovering=net.hostAway=false;
+  net.recovering=net.hostAway=net.hostPaused=false;
   net.retry=net.deadline=0;
+  if(net.roomV2)exitRoomEnvironment();
+  net.roomV2=net.inspection=net.config=null;
+  net.version=0;
+  netResetPrepare();
 }
 // —— 控制面(文本帧) ——
 function netMsg(m){
+  if(m.room&&m.t!=='inspection'&&m.version<net.version)return;
+  netApplyLobby(m);
   switch(m.t){
+    case 'inspection':{
+      net.inspection=m;
+      if(m.room){
+        if(m.room.site!==netSite()){
+          net.redirect=roomLink(m.code,m.stage,m.room.site);
+          netLost(t('net.noStageHere',{id:m.stage}));return;
+        }
+        if(!netV2Enabled()||m.room.mode==='road'&&params.get('roadRoom')!=='1'){
+          netLost(t('net.versionMismatch'));return;
+        }
+        const desc=netDescriptor(m.stage,m.room.mode);
+        if(desc.site!==m.room.site||!STAGES.some(s=>s.id===m.stage&&stageAvailable(s))){
+          netLost(t('net.noStageHere',{id:m.stage}));return;
+        }
+        if(desc.build!==m.room.build){netLost(t('net.versionMismatch'));return}
+        netSend({...desc,t:'join',canResume:true,code:m.code,name:netMyName(),car:settings.car,...netPhys()});
+      }else netSend({t:'join',canResume:true,code:m.code,name:netMyName(),car:settings.car,...netPhys()});
+      break;
+    }
     case 'resumeDenied':
       if(!net.recovering)break;
       if(m.busy){const ws=net.ws;net.ws=null;ws?.close();netRetry()}
@@ -134,13 +269,27 @@ function netMsg(m){
       net.buf.clear();net.ctlIn.clear();
       net.sendT=net.inT=0;
       net.state=m.state;
-      if(net.role==='guest'&&m.finish&&net.fleetReady)netMsg(m.finish);
+      if(m.ticket)net.ticket=m.ticket;
+      if(m.start?.room?.mode==='road'&&net.role==='host'&&(!game.roadWorld||game.roadWorld.clock.round!==m.start.round)){
+        netSend({t:'leave',reason:'lostWorld'});netLost(t('net.worldLost'));break;
+      }
+      if(game.roadWorld&&m.start){
+        if(net.role==='host')roadResync(game.roadWorld);
+        else if(!m.pending)netRoomCommand('roadBase');
+      }else if(net.roomV2&&net.role==='host')restoreRoomSurface();
+      if(m.start?.room?.mode==='road'&&m.pending){
+        if(game.roadWorld?.observing){
+          game.roadWorld.confirmedBase=0;
+          game.roadWorld.reader.needsBase=true;
+          netRoomCommand('roadBase');
+        }else beginRoadBoarding(m);
+      }else if(net.role==='guest'&&m.finish&&net.fleetReady)netMsg(m.finish);
       else if(net.role==='guest'&&m.start&&(!net.fleetReady||game.race?.state==='finished'||m.start.round!==net.pl?.round))netMsg(m.start);
       else if(net.role==='host'&&m.state==='racing'&&game.race?.finalRows)netSendFinish(game.race.finalRows);
       else game.race?.message(t('net.resumed'),2);
       if(net.state==='racing'){
         const paused=game.race?.state==='paused';
-        if(net.role==='guest')netSetHostPaused(m.paused===true);
+        if(net.role==='guest'||game.roadWorld)netSetHostPaused(m.paused===true);
         if(net.role==='host'&&paused!==!!m.paused||net.role==='guest'&&paused)netMenuPause(paused);
       }
       renderNetPanel();break;
@@ -152,17 +301,24 @@ function netMsg(m){
       net.ticket=m.ticket||null;
       net.role='guest';net.code=m.code;net.id=m.id;net.paint=m.paint;net.hostId=m.hostId;net.state='lobby';
       net.err='';net.status='';
-      netGotoStage(m.stage);renderNetPanel();break;
+      if(m.start?.room?.mode==='road')beginRoadBoarding(m);
+      else if(!m.room)netGotoStage(m.stage);
+      renderNetPanel();break;
     case 'members':{
+      if(net.roomV2&&net.role==='host'&&net.state==='racing'&&
+        net.lastAway?.some(id=>m.list.some(p=>p.id===id&&!p.away)))restoreRoomSurface();
+      net.lastAway=m.list.filter(p=>p.away).map(p=>p.id);
       net.members=m.list||[];net.state=m.state||net.state;
       const hostAway=!!net.members.find(p=>p.host)?.away;
       if(net.role==='guest'&&hostAway!==net.hostAway){
         net.hostAway=hostAway;
+        if(hostAway&&game.roadWorld)roadBreak(game.roadWorld);
         net.off=net.corr=net.lastSeq=null;
         net.buf.clear();
         game.race?.message(hostAway?t('net.hostReconnecting'):t('net.hostBack'),hostAway?15:2);
       }
       for(const p of net.members)if(p.away)net.ctlIn.delete(p.id);
+      if(game.roadWorld)roadMemberUpdate(game.roadWorld);
       // 只有保留期结束且成员离场，才从场上移除车辆。
       if(game.rivals&&net.fleetReady&&game.race&&game.race.state!=='finished'){
         for(const r of game.rivals.list){
@@ -173,27 +329,77 @@ function netMsg(m){
       }
       renderNetPanel();break;
     }
+    case 'removed':netLost(t('net.removed'));break;
+    case 'environment':
+      if(game.roadWorld&&m.round===net.pl?.round){
+        const w=game.roadWorld;
+        if(w.climate.schedule(m)){
+          w.sendBase=true;
+          roadMenuState(net.hostPaused);
+          game.race.message(t('net.changeNotice',{condition:roomWeatherLabel(m.config.weather)}),3);
+        }
+      }
+      break;
+    case 'roadReady':
+    case 'roadMeet':
+      if(game.roadWorld?.host&&m.round===net.pl?.round)queueRoadArrival(game.roadWorld,m);
+      break;
+    case 'roadBase':
+      if(game.roadWorld?.host&&m.round===net.pl?.round)roadResync(game.roadWorld,m.id);
+      break;
+    case 'prepare':netPrepare(m);break;
+    case 'rubber':if(net.roomV2)receiveRoomSurface(m);break;
+    case 'loadTimeout':
+      if(m.round===net.preparing?.round){
+        net.slow=m.missing;
+        renderNetPanel();
+      }
+      break;
     case 'err':
       if(net.recovering){netLost(t('net.cannotResume'));break}
-      net.err=m.m||t('net.serverDenied');net.status='';renderNetPanel();break;
+      net.pendingStart=false;
+      net.err=m.reason?tOr('net.error.'+m.reason,m.m||t('net.serverDenied')):m.m||t('net.serverDenied');
+      if(!net.role){netLost(net.err);break}
+      if(m.state)net.state=m.state;
+      net.status='';renderNetPanel();break;
     case 'hostPause':
-      if(net.state==='racing')netSetHostPaused(m.paused===true);
+      if(net.state==='racing'||net.boarding)netSetHostPaused(m.paused===true);
       break;
     case 'start': // 房主建队载荷原样落地:同一份 slots 在两端建出同一个发车格
+      if(m.room&&m.round===net.pl?.round&&net.fleetReady)break;
+      netResetPrepare();
       netSetHostPaused(false);
       net.state='racing';net.pl=m;net.fleetReady=false;net.laps=m.laps||3;
       if(m.stage&&m.stage!==game.stageDef.id)netGotoStage(m.stage);
+      if(m.room?.mode==='road'){
+        net.resetSeq=net.inputSeq=0;
+        net.ctlIn.clear();
+      }else if(m.room)startRoomSurface();
       if(game.race)game.race.start();
       break;
     case 'finish':
+      if(net.roomV2?.mode==='road'){
+        net.boarding=null;
+        netResetPrepare();
+        clearRoadWorld();
+        net.fleetReady=false;
+        game.race.state='title';
+        menuShow('home');
+        openNetPanel();
+      }
       netSetHostPaused(false);
       if(net.role==='guest'&&game.race&&Array.isArray(m.rows)&&m.rows.length)game.race.finishRace(m.rows);
       net.state='lobby';renderNetPanel();
       break;
     case 'closed':{
+      if(game.roadWorld){
+        netLost(t(m.reason==='timeout'?'net.hostTimeout':m.reason==='lostWorld'?'net.worldLost':'net.roomClosed'));
+        break;
+      }
       const was=net.on;netTeardown();
-      if(was){net.err=t('net.roomClosed');
-        if(game.race&&game.race.state==='racing')game.race.message(t('net.hostLeftRace'),3);
+      if(was){
+        net.err=t(m.reason==='timeout'?'net.hostTimeout':m.reason==='lostWorld'?'net.worldLost':m.reason==='left'?'net.hostLeftRace':'net.roomClosed');
+        if(game.race&&game.race.state==='racing')game.race.message(m.reason?net.err:t('net.hostLeftRace'),4);
         renderNetPanel()}
       break;
     }
@@ -211,6 +417,7 @@ function netGotoStage(id){
 // 房主杆位,客机按加入顺序排,AI 垫后(与单人比赛「玩家末位」不同——联机先来后到)
 function netStartRace(){
   if(!net.on||net.role!=='host'||net.recovering||net.state!=='lobby')return;
+  if(net.roomV2)return netV2Start();
   const humans=net.members.filter(m=>m.id!==net.id);
   const fillN=clamp(Math.min(settings.raceOpp||0,7-humans.length),0,7);
   const slots=[];let k=0;
@@ -254,7 +461,7 @@ function netFleetBuild(pl){
   game.rivals={list,brainT:.2,standings:null,playerPos:me.slot+1,playerSlot:me.slot,raceLaps:pl.laps,netRace:true};
   net.fleetReady=true;net.laps=pl.laps;
   net.corr=net.off=net.lastSeq=null;
-  net.resetSeq=net.sendT=net.inT=0;
+  net.inputSeq=net.resetSeq=net.sendT=net.inT=0;
   net.buf.clear();net.ctlIn.clear();
   rivalsGrid();
   if(game.ghost)game.ghost.root.visible=false;
@@ -264,9 +471,17 @@ function netFleetBuild(pl){
 // 输入断流 1.5s → 松油滑行刹停(掉线保护);R 键复位由客机上行 resetSeq,房主对齐同一步
 function netHostDrive(r,dt){
   const c=r.car,pk=net.ctlIn.get(r.peer);
-  if(!pk||performance.now()-pk.at>1500){r.ctl.steer=0;r.ctl.throttle=0;r.ctl.brake=.35;r.ctl.handbrake=false}
+  if(!pk||pk.menu||performance.now()-pk.at>1500){
+    r.ctl.steer=0;r.ctl.throttle=0;r.ctl.brake=.35;r.ctl.handbrake=false;r.ctl.reverseRequest=false;
+  }
   else{
     r.ctl.steer=pk.steer;r.ctl.throttle=pk.thr;r.ctl.brake=pk.brk;r.ctl.handbrake=pk.hb;
+    if(net.roomV2){
+      r.netAssists=pk.assists;
+      r.ctl.digitalSteer=pk.digitalSteer;r.ctl.digitalThrottle=pk.digitalThrottle;
+      r.ctl.reverseRequest=pk.reverseRequest;r.ctl.lean=pk.lean;r.ctl.motoAid=pk.motoAid;
+      if(pk.manual)r.ctl.brake=c.brakePedal=stepBrakePressure(c.brakePedal||0,pk.brk,dt);
+    }else delete r.ctl.reverseRequest;
     if(pk.reset!==r.lastReset){r.lastReset=pk.reset;r.car.reset(Math.max(0,c.trackIndex-40));r.prevS=null;r.armed=false}
   }
   if(!isFinite(c.position.x+c.position.z+c.speed)){r.car.reset(Math.max(0,c.trackIndex||9));r.prevS=null;r.armed=false}
@@ -281,8 +496,10 @@ function netRaceFrame(dt){
   const ws=net.ws;
   if(!ws||ws.readyState!==1||ws.bufferedAmount>65536)return;
   const list=game.rivals.list,n=list.length+1;
-  const buf=new ArrayBuffer(14+n*30),v=new DataView(buf);
-  v.setUint8(0,1);v.setUint8(1,1);
+  const length=14+n*30;
+  const buf=new ArrayBuffer(length+(net.roomV2?8:0)),v=new DataView(buf);
+  v.setUint8(0,net.roomV2?2:1);v.setUint8(1,1);
+  if(net.roomV2){v.setUint32(length,net.pl.round);v.setUint32(length+4,Math.round(game.race.time*1000))}
   v.setUint16(2,net.seq++&0xffff);
   v.setFloat64(4,performance.now()/1000);
   v.setUint8(12,game.race.state==='countdown'?0:game.race.state==='racing'?1:2);
@@ -310,21 +527,27 @@ function netBin(data){
   if(!net.on||net.role!=='guest'||!game.rivals||!net.fleetReady||net.state!=='racing')return;
   let v;
   try{v=new DataView(data)}catch{return}
-  if(v.byteLength<14||v.getUint8(0)!==1||v.getUint8(1)!==1)return;
+  if(v.byteLength<14||v.getUint8(0)!==(net.roomV2?2:1)||v.getUint8(1)!==1)return;
   const seq=v.getUint16(2),tHost=v.getFloat64(4),n=v.getUint8(13),local=performance.now()/1000;
-  if(!n||n>8||v.byteLength!==14+n*30||!Number.isFinite(tHost))return;
+  const length=14+n*30;
+  if(!n||n>8||v.byteLength!==length+(net.roomV2?8:0)||!Number.isFinite(tHost))return;
+  if(net.roomV2&&v.getUint32(length)!==net.pl?.round)return;
   if(net.lastSeq!=null){
     const delta=(seq-net.lastSeq)&65535;
     if(!delta||delta>=32768)return;
   }
   for(let i=0;i<n;i++)for(let j=0;j<6;j++)if(!Number.isFinite(v.getFloat32(16+i*30+j*4)))return;
   net.lastSeq=seq;
+  if(net.roomV2&&v.getUint8(12)===1){
+    const hostTime=v.getUint32(length+4)/1000;
+    if(Math.abs(game.race.time-hostTime)>.15&&game.race.state==='racing')game.race.time=hostTime;
+  }
   net.off=net.off==null?local-tHost:net.off+((local-tHost)-net.off)*.08;
   for(let i=0;i<n;i++){
     const id=v.getUint8(i*30+14),flags=v.getUint8(i*30+15);
     const x=v.getFloat32(i*30+16),y=v.getFloat32(i*30+20),z=v.getFloat32(i*30+24),
       yaw=v.getFloat32(i*30+28),sp=v.getFloat32(i*30+32),s=v.getFloat32(i*30+36),laps=v.getUint8(i*30+40);
-    if(id===net.id){net.corr={x,z,yaw,v:sp};continue} // 自车锚点只存不施:每帧统一施加(见 netGuestFrame 尾)
+    if(id===net.id){net.corr={x,y,z,yaw,v:sp,age:0};continue} // 自车锚点只存不施:每帧统一施加(见 netGuestFrame 尾)
     const r=game.rivals.list.find(e=>e.peer===id);
     if(!r)continue;
     let b=net.buf.get(id);
@@ -334,25 +557,54 @@ function netBin(data){
     if((flags&1)&&r.finishTime==null)r.finishTime=game.race.time;
   }
 }
-// —— 客机:自车校正(速度回拉) ——
-// 房主与客机各自模拟同一台车,分歧只有碰撞冲量与掉帧;弹簧-阻尼回拉让半秒内贴合房主权威位,
-// 玩家手感不受影响(自车仍由本地物理预测)。>6m(复位错过/换车)直接吸附。
-function netCorrect(hx,hz,hyaw,hv,dt){
+// Correct the entire pose after a reset. Moving the chassis alone leaves a
+// mismatched yaw and kinetic energy that push the driver away again.
+function netCorrect(hx,hz,hyaw,hv,dt,hy){
   const c=game.car;
   if(!c||!game.race||!dt||(game.race.state!=='racing'&&game.race.state!=='countdown'))return;
   const dx=hx-c.position.x,dz=hz-c.position.z,d=Math.hypot(dx,dz);
-  if(d>6){ // 大偏差(复位错过/换车):直接吸附
-    if(c.rb){c.rb.p[0]+=hx-c.position.x;c.rb.p[2]+=hz-c.position.z}
+  const dy=hy==null?0:hy-c.position.y,angle=wrapA(hyaw-c.yaw);
+  const hvx=Math.sin(hyaw)*hv,hvz=Math.cos(hyaw)*hv,rb=c.rb;
+  if(d>5||Math.abs(dy)>2||Math.abs(angle)>1.3){
+    if(rb){
+      rb.p[0]+=dx;rb.p[1]+=dy;rb.p[2]+=dz;
+      rb.q=qMul(qYawA(angle),rb.q);
+      rb.v[0]=hvx;rb.v[1]=0;rb.v[2]=hvz;
+      rb.w.fill(0);
+    }
     c.position.x=hx;c.position.z=hz;
-    c.root.position.x=hx;c.root.position.z=hz;
+    if(hy!=null)c.refY=c.position.y=hy;
+    c.root.position.x=hx;c.root.position.y=c.position.y;c.root.position.z=hz;
+    c.yaw=hyaw;c.speed=hv;c.lateral=c.yawRate=0;
+    c.velocity?.set(hvx,0,hvz);
+    if(c.wheels&&c.wheelOmega)for(let i=0;i<c.wheelOmega.length;i++)
+      c.wheelOmega[i]=hv/c.wheels[c.spec.bike?i>>1:i].rolling;
     return;
   }
-  if(d<.35||!c.rb)return;
-  const hvx=Math.sin(hyaw)*hv,hvz=Math.cos(hyaw)*hv;
-  let ax=dx*5+(hvx-c.rb.v[0])*3,az=dz*5+(hvz-c.rb.v[2])*3;
+  if(!rb)return;
+  // A bounded critically damped correction preserves normal tyre movement.
+  const blend=1-Math.exp(-dt*8);
+  if(Math.abs(angle)>.02){
+    const turn=angle*blend;
+    c.yaw+=turn;
+    rb.q=qMul(qYawA(turn),rb.q);
+  }
+  if(d<.15&&Math.abs(c.speed-hv)<.8)return;
+  let ax=dx*36+(hvx-rb.v[0])*12,az=dz*36+(hvz-rb.v[2])*12;
   const am=Math.hypot(ax,az);
-  if(am>10){ax*=10/am;az*=10/am}
-  c.rb.v[0]+=ax*dt;c.rb.v[2]+=az*dt;
+  if(am>35){ax*=35/am;az*=35/am}
+  rb.v[0]+=ax*dt;rb.v[2]+=az*dt;
+  if(game.roadWorld){
+    // Keep the controller and tyres on the same velocity as the predicted
+    // rigid body. A correction to the chassis alone looks like a skid.
+    const dv=(ax*Math.sin(c.yaw)+az*Math.cos(c.yaw))*dt;
+    c.speed+=dv;
+    c.velocity?.set(...rb.v);
+    if(c.wheels&&c.wheelOmega)for(let i=0;i<c.wheelOmega.length;i++){
+      const r=c.wheels[c.spec.bike?i>>1:i]?.rolling;
+      if(r>0)c.wheelOmega[i]+=dv/r;
+    }
+  }
 }
 // —— 客机:全场插值渲染(480 竞速分支的联机替身,代替 updateRivals) ——
 // 120ms 缓冲追房主时钟;弧长/圈数直接取快照(房主权威),名次表用 465 rivalsOrder 原样算。
@@ -389,33 +641,73 @@ function netGuestFrame(dt){
   }
   game.rivals.brainT-=dt;
   if(game.rivals.brainT<=0){game.rivals.brainT=.12;rivalsOrder()}
-  if(net.corr)netCorrect(net.corr.x,net.corr.z,net.corr.yaw,net.corr.v,dt); // 自车校正每帧施加(60Hz 弹簧;快照到达只更新锚点)
+  if(net.corr){
+    const p=net.corr,travel=p.v*Math.min(.10,p.age);
+    if(p.age<.25)netCorrect(p.x+Math.sin(p.yaw)*travel,p.z+Math.cos(p.yaw)*travel,p.yaw,p.v,dt,p.y);
+    p.age+=dt;
+  }
 }
-// —— 客机:自车输入上行(7B@30Hz):thr·brk·steer(s8)·手刹·复位计数 ——
-// 读 input.state 而不是 car 内部量:手动与自动驾驶(T 切)从这里走同一条上行
+// Original input stays 6 bytes. V2 carries the round, sequence number and
+// control intent. A menu brake must never engage reverse when the car stops.
+function netSendInput(s,menu=false){
+  const ws=net.ws;
+  if(!ws||ws.readyState!==1)return;
+  const data=new Uint8Array(net.roomV2?16:6);
+  data.set([2,Math.round(clamp(s.throttle||0,0,1)*255),Math.round(clamp(s.brake||0,0,1)*255),
+    Math.round(clamp(s.steer||0,-1,1)*127),s.handbrake?1:0,net.resetSeq&255]);
+  if(net.roomV2){
+    const v=new DataView(data.buffer);
+    v.setUint32(6,net.pl.round);
+    net.inputSeq=((net.inputSeq||0)+1)&65535;
+    v.setUint16(10,net.inputSeq);
+    const w=game.roadWorld;
+    if(w&&!w.host){
+      w.sentInputs.set(net.inputSeq,w.predict.tick);
+      if(w.sentInputs.size>64)w.sentInputs.delete(w.sentInputs.keys().next().value);
+    }
+    data[12]=(s.digitalSteer?1:0)|(s.reverseRequest?2:0)|(menu?4:0)|(!demo.on?8:0)|
+      (settings.motoAid?16:0)|(s.digitalThrottle?32:0);
+    data[13]=Math.round(clamp(s.lean?.x||0,-1,1)*127);
+    data[14]=Math.round(clamp(s.lean?.y||0,-1,1)*127);
+    data[15]=(settings.esc&3)|((settings.tc&3)<<2)|(settings.abs!==false?16:0);
+  }
+  ws.send(data);
+}
 function netGuestInput(dt){
   net.inT-=dt;
   if(net.inT>0)return;
   net.inT=.033;
-  const ws=net.ws;
-  if(!ws||ws.readyState!==1)return;
-  const s=game.input.state;
-  ws.send(new Uint8Array([2,Math.round(clamp(s.throttle||0,0,1)*255),Math.round(clamp(s.brake||0,0,1)*255),
-    Math.round(clamp(s.steer||0,-1,1)*127),s.handbrake?1:0,net.resetSeq&255]));
+  netSendInput(game.input.state);
 }
-// —— 房主:客机输入落地(中继已前缀 1 字节 peerId) ——
 function netBinHost(data){
   let b;
   try{b=new Uint8Array(data)}catch{return}
-  if(b.length<7||b[0]!==2)return;
-  const peer=b[1],pk=net.ctlIn.get(peer)||{at:0,reset:-1};
+  if(b.length!==(net.roomV2?17:7)||b[1]!==2||net.state!=='racing')return;
+  const peer=b[0];
+  if(peer===net.id||!net.members.some(m=>m.id===peer&&!m.away))return;
+  const pk=net.ctlIn.get(peer)||{at:0,reset:-1};
+  if(net.roomV2){
+    const v=new DataView(b.buffer,b.byteOffset,b.byteLength);
+    if(v.getUint32(7)!==net.pl?.round)return;
+    const seq=v.getUint16(11),delta=(seq-pk.seq)&65535;
+    if(pk.seq!=null&&(!delta||delta>=32768))return;
+    pk.seq=seq;
+    pk.digitalSteer=!!(b[13]&1);
+    pk.reverseRequest=!!(b[13]&2);
+    pk.menu=!!(b[13]&4);
+    pk.manual=!!(b[13]&8);
+    pk.motoAid=!!(b[13]&16);
+    pk.digitalThrottle=!!(b[13]&32);
+    pk.lean={x:clamp(v.getInt8(14)/127,-1,1),y:clamp(v.getInt8(15)/127,-1,1)};
+    pk.assists={manual:pk.manual,esc:pk.manual?b[16]&3:3,tc:pk.manual?(b[16]>>2)&3:3,abs:!!(b[16]&16)};
+  }
   pk.at=performance.now();pk.thr=b[2]/255;pk.brk=b[3]/255;
-  pk.steer=((b[4]<<24)>>24)/127; // steer 是 s8:Uint8Array 里负值已回绕,算术移位符号扩展
+  pk.steer=clamp(((b[4]<<24)>>24)/127,-1,1);
   pk.hb=!!b[5];pk.reset=b[6];
   net.ctlIn.set(peer,pk);
 }
 // 房主发送最终名次表，客机收到后结算。
-function netSendFinish(rows){netSend({t:'finish',rows});net.state='lobby';renderNetPanel()}
+function netSendFinish(rows){netSend({t:'finish',round:net.pl?.round,rows});if(!net.roomV2)net.state='lobby';renderNetPanel()}
 function netEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // —— 大厅面板(#quick-net,主菜单真实赛道显示) ——
 function netPanelOpen(){const el=$('quick-net');return !!el&&!el.classList.contains('hidden')}
@@ -423,6 +715,7 @@ function openNetPanel(){
   bindNet();renderNetPanel();
   const el=$('quick-net');
   el.classList.remove('hidden');
+  for(const id of ['home-screen','finish-screen'])$(id).inert=true;
   el.focus({preventScroll:true});
 }
 function closeNetPanel(){
@@ -430,12 +723,14 @@ function closeNetPanel(){
   if(!el)return;
   if(el.contains(document.activeElement))document.activeElement.blur();
   el.classList.add('hidden');
+  for(const id of ['home-screen','finish-screen'])if($(id))$(id).inert=false;
 }
 function renderNetPanel(){
   const box=$('net-body');
   if(!box)return;
   bindNet();
   if(!netRelayUrl()){box.innerHTML='<div class="row"><p class="net-hint">'+t('net.hint.noRelay')+'</p></div>';return}
+  if(netV2Enabled()&&(!net.role||net.roomV2))return renderRoomLobby(box);
   if(!net.on){
     box.innerHTML='<div class="row"><label>'+t('net.name.label')+'</label><input id="net-name" maxlength="12" value="'+netEsc(netMyName())+'" autocomplete="off" spellcheck="false"></div>'
       +'<div class="row net-btns"><button class="btn primary" data-net="create">'+t('net.create')+'</button></div>'
@@ -474,13 +769,16 @@ function bindNet(){
     const b=e.target.closest('[data-net]');
     if(!b)return;
     const a=b.dataset.net;
+    if(netV2Enabled()&&roomLobbyClick(a,b))return;
     if(a==='close')closeNetPanel();
     else if(a==='create')netCreate();
     else if(a==='join')netJoin($('net-code')?.value||'');
     else if(a==='start')netStartRace();
     else if(a==='leave')netLeave();
   });
+  el.addEventListener('change',e=>{if(netV2Enabled())roomLobbyChange(e.target)});
   el.addEventListener('input',e=>{
+    if(e.target.id==='net-code')net.codeInput=e.target.value;
     if(e.target.id==='net-name'){settings.netName=e.target.value.slice(0,12);saveSettings()}
   });
   el.addEventListener('keydown',e=>{
@@ -488,15 +786,25 @@ function bindNet(){
   });
 }
 function netCreate(){
+  if(netV2Enabled()){
+    net.redirect='';
+    const stage=STAGES.find(s=>s.id===$('net-stage')?.value)||game.stageDef;
+    const road=stage?.id==='nz-wellington'&&params.get('roadRoom')==='1';
+    if(!stage?.real&&!road){net.err=t('net.realStageOnly');renderNetPanel();return}
+    const desc=netDescriptor(stage.id,road?'road':'race');
+    netConnect(()=>netSend({...desc,t:'create',config:netLocalOptions(road),stageTag:stage.tag,canResume:true,capacity:road?4:8,name:netMyName(),car:settings.car,...netPhys()}));
+    return;
+  }
   if(!game.stageDef||!game.stageDef.real){net.err=t('net.realStageOnly');renderNetPanel();return}
   netConnect(()=>netSend(Object.assign({t:'create',canResume:true,stage:game.stageDef.id,tag:game.stageDef.tag,name:netMyName(),car:settings.car},netPhys())));
 }
 function netJoin(code){
   const c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(c.length!==5){net.err=t('net.badCode');renderNetPanel();return}
+  if(netV2Enabled()){net.codeInput=c;net.redirect='';netConnect(()=>netSend({t:'inspect',code:c}));return}
   netConnect(()=>netSend(Object.assign({t:'join',canResume:true,code:c,name:netMyName(),car:settings.car},netPhys())));
 }
-function netSync(){if(net.on&&net.role&&game.race&&game.race.state!=='racing'&&game.race.state!=='countdown')netSend(Object.assign({t:'sync',name:netMyName(),car:settings.car},netPhys()))}
+function netSync(){if(net.roomV2&&net.state==='racing')return;if(net.on&&net.role&&game.race&&game.race.state!=='racing'&&game.race.state!=='countdown')netSend(Object.assign({t:'sync',version:net.roomV2?net.version:undefined,name:netMyName(),car:settings.car},netPhys()))}
 function netLeave(){
   netSend({t:'leave'});
   const was=net.on;

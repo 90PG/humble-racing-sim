@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {localRelay,road} from './fixtures/room-relay.mjs';
+
+export async function underway(t,env={}){
+  const open=await localRelay(t,env),h=await open();
+  const {code,version}=await h.ask({...road,t:'create',capacity:4},'created');
+  const {build}=road;
+  h.send({t:'ready',version,build,ready:true});
+  const {round}=await h.ask({t:'prepare',version},'prepare');
+  const start=await h.ask({t:'loaded',round,version,build},'start');
+  const b=await open();
+  const user=await b.ask({...road,t:'join',code},'joined');
+  assert.equal(user.start.round,start.round);
+  assert.equal(user.start.seed,start.seed);
+  assert.equal(user.version,start.version);
+  assert.deepEqual(user.start.slots.map(p=>p.id),[1,user.id]);
+  return {open,h,b,user,code,round,build};
+}
+test('mid-drive seat needs a current baseline and host approval, no inputs while observing',async t=>{
+  const {open,h,b,user,code,round,build}=await underway(t);
+  const id=user.id;
+  const frame=new Uint8Array(16);
+  frame[0]=2;frame[9]=round;
+  b.send(frame);
+  assert.equal((await b.ask({t:'roadAdmit',round,id},'err')).reason,'host');
+  assert.equal((await h.ask({t:'roadAdmit',round,id},'err')).reason,'state');
+  assert.equal((await (await open()).ask({...road,t:'join',code},'err')).reason,'full');
+  const request={t:'roadReady',round,build,tick:108,base:2,id:1};
+  assert.equal((await b.ask({...request,round:0},'err')).reason,'round');
+  assert.equal((await b.ask({...request,build:'old'},'err')).reason,'build');
+  assert.equal((await b.ask({...request,base:0},'err')).reason,'config');
+  await h.ask({t:'hostPause',round,paused:true},'hostPause');
+  b.send(request);
+  assert.equal((await h.get('roadReady')).id,id);
+  assert.equal((await h.ask({t:'roadAdmit',round,id},'err')).reason,'state');
+  await h.ask({t:'hostPause',round,paused:false},'hostPause',m=>!m.paused);
+  assert.ok(!h.messages.some(m=>['bytes','start'].includes(m.t)));
+  h.send({t:'roadAdmit',round,id});
+  await b.get('members',m=>m.list.find(p=>p.id===id)?.loaded);
+  b.send(frame);
+  assert.equal((await h.get('bytes')).bytes[0],id);
+  b.send({t:'roadMeet',round,id:1});
+  assert.equal((await h.get('roadMeet')).id,id);
+  b.send({t:'leave'});
+  await h.get('members',m=>m.state==='racing'&&m.list.length===1);
+  const next=await (await open()).ask({...road,t:'join',code},'joined');
+  assert.deepEqual(next.start.slots.map(p=>p.id),[1,next.id]);
+  assert.notEqual(id,next.id);
+});
+test('a disconnect during loading preserves one unspawned seat, the new ticket must confirm again',async t=>{
+  const {open,h,b,user,code,round,build}=await underway(t);
+  const {id,ticket}=user;
+  b.send({t:'roadReady',round,build,tick:1,base:1});
+  await h.get('roadReady');
+  b.ws.close(4000);
+  await h.get('members',m=>m.list.some(p=>p.away));
+  const c=await open();
+  const back=await c.ask({...road,t:'resume',id,ticket,code},'resumed');
+  assert.equal(back.pending,true);
+  assert.equal(back.start.round,round);
+  assert.notEqual(ticket,back.ticket);
+  assert.equal((await h.ask({t:'roadAdmit',round,id},'err')).reason,'state');
+  assert.ok(!h.messages.some(m=>m.t==='start'));
+});

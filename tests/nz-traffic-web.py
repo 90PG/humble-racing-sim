@@ -2,6 +2,8 @@
 import argparse
 import base64
 import json
+import time
+import traceback
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -45,56 +47,68 @@ SNAPSHOT = """()=>{
    road:game.track.roads[game.track.samples[game.car.trackIndex].road].label};
 }"""
 
-FLEET = """()=>{
+FLEET_VALIDITY = """()=>{
  const {car,traffic,race}=game;
  const draw=rows=>traffic.view.render(rows,car.position,race.signalTime,cityLight.lamps);
- // Material batching may reorder triangles. Compare the whole surface in
- // model coordinates, with steering and rotating wheel groups at rest.
+ // Compare the surface independently of material ordering. Count one stock
+ // mesh per axle type, then check the instance count for repeated axles.
  const vertex=new T.Vector3();
- function triangles(mesh,matrix,out){
-   const geo=mesh.geometry,positions=geo.attributes.position;
+ function triangles(geo,matrix,out){
+   const positions=geo.attributes.position;
    for(let i=0;i<(geo.index?.count??positions.count);i+=3){
      const face=[];
      for(let j=i;j<i+3;j++){
        vertex.fromBufferAttribute(positions,geo.index?.getX(j)??j);
        if(matrix)vertex.applyMatrix4(matrix);
+       if(!Number.isFinite(vertex.x+vertex.y+vertex.z))throw Error('invalid fleet vertex');
        face.push(...vertex.toArray().map(v=>Math.round(Math.fround(v)*10000)));
      }
      out.push(face.join(','));
    }
  }
+ function atRest(root,out,exclude=[]){
+   const copy=root.clone();
+   copy.traverse(n=>{if(!n.isMesh)n.rotation.set(0,0,0)});
+   copy.updateMatrixWorld(true);
+   copy.traverse(n=>{if(n.isMesh&&!exclude.includes(n.geometry))triangles(n.geometry,n.matrixWorld,out)});
+ }
  try{
-   for(const type of CAR_ORDER){
+   const types=CAR_ORDER.filter(type=>!CAR_SPECS[type].bicycle);
+   for(const type of types){
      const model=car.models[type];
      if(!model||!CAR_PROTO[type]||!CAR_SHAPES[type])throw Error('no prototype '+type);
      const {body,spareDepth=0}=CAR_SHAPES[type];
      const near={...traffic.cars[0],type,roadPlane:null,halfWidth:Math.max(...body.map(b=>b[1])),
        halfLength:Math.max(spareDepth-body[0][0],body.at(-1)[0])};
+     if(model.shell.livestock)near.livestock='cattle';
      draw([near,{...near,x:car.position.x+200}]);
      const parts=traffic.view.meshes.filter(m=>m.name.startsWith('Traffic '+type+' ')&&m.visible);
-     const expected=[],actual=[];
-     for(const source of [model.shell,model.wheelsGroup]){
-       const root=source.clone();
-       root.traverse(m=>{if(!m.isMesh)m.rotation.set(0,0,0)});
-       // The active player's suspension follows the ground under each
-       // tyre. Compare both meshes at the factory static ride height.
-       if(source===model.wheelsGroup)root.children.forEach((pivot,i)=>{
-         pivot.position.y=game.simulation.factoryWheel(CAR_SPECS[type],i>>1).radius;
-       });
-       root.updateMatrixWorld(true);
-       root.traverse(m=>{if(m.isMesh)triangles(m,m.matrixWorld,expected)});
+     const expected=[],actual=[],cargo=model.shell.livestock;
+     const loads=Object.values(cargo?.loads??{}).map(m=>m.geometry);
+     atRest(model.shell,expected,loads);
+     if(cargo)atRest(cargo.loads.cattle,expected);
+     const stock=model.wheelsGroup.clone();
+     stock.children.slice(4).forEach(wheel=>stock.remove(wheel));
+     stock.children.forEach((pivot,i)=>{pivot.position.y=model.wheels[i].stock.radius});
+     atRest(stock,expected);
+     if(model.trailer){
+       atRest(model.trailer.chassis,expected);
+       for(const wheel of model.trailer.axles[0].children)atRest(wheel,expected);
      }
      for(const part of parts){
-       if(part.count!==2)throw Error('distance changed the model '+part.name);
-       triangles(part,null,actual);
+       const key=part.name.slice(('Traffic '+type+' ').length);
+       const copies=key==='rearWheels'&&model.wheels.length===6?2:
+         key==='bogie'?model.trailer.axles.length:1;
+       if(part.count!==2*copies)throw Error('distance changed the model '+part.name);
+       triangles(part.geometry,null,actual);
      }
      expected.sort();actual.sort();
      if(!expected.length||actual.length!==expected.length||actual.some((v,i)=>v!==expected[i])||
         !parts.some(m=>m.name.endsWith(' paint')))
        throw Error('fleet geometry mismatch '+type+' '+actual.length+'/'+expected.length);
    }
+   return types.length;
  }finally{draw(traffic.rendered)}
- return CAR_ORDER.length;
 }"""
 
 SOAK = """seconds=>{
@@ -106,6 +120,17 @@ SOAK = """seconds=>{
  let samples=0,over=0,reverse=0,moved=0,worst=0,posted=0,taken=0,redCrossings=0;
  const prev=new Map();
  const close=[],collided=new Set();
+ function checkContact(list,i,step){
+     const c=list[i];
+     if(c.impact||c.body)collided.add(c.id);
+     for(let j=0;j<i;j++){
+       const b=list[j];
+       if(Math.abs(c.y-b.y)>1.65||!RallyRuntime.footprintContact(c,b))continue;
+       const key=Math.min(c.id,b.id)+','+Math.max(c.id,b.id);
+       if(!contacts.has(key)&&close.length<4)close.push([step/20,...[c,b].map(a=>[a.id,a.edge.road.label,a.speed,a.reason,a.x,a.z,a.yaw])]);
+       contacts.add(key);
+     }
+ }
  let nearestEntry=Infinity,longest=0,mostDelayed=null;
  for(let step=0;step<seconds*20;step++){
    const t=performance.now();
@@ -121,7 +146,6 @@ SOAK = """seconds=>{
      if(c.speed*3.6>c.limit+.001)over++;
      if(c.edge.road.oneway&&c.edge.dir<0)reverse++;
      const previous=prev.get(c.id);
-     if(c.impact||c.body)collided.add(c.id);
      if(c.still>longest){
        longest=c.still;
        mostDelayed=[c.id,c.edge.road.label,c.reason,c.leaderId];
@@ -144,15 +168,7 @@ SOAK = """seconds=>{
        stops[c.reason]=(stops[c.reason]||0)+1;
        if(c.reason==='signal')red.add(c.id);
      }else if(c.speed>2&&red.has(c.id))restarts.add(c.id);
-     for(let j=0;j<i;j++){
-       const b=list[j],dx=c.x-b.x,dz=c.z-b.z;
-       if(Math.abs(c.y-b.y)>1.65||dx*dx+dz*dz>36)continue;
-       if(!RallyRuntime.bodyOverlap(dx,dz,c.fx,c.fz,c.halfLength,c.halfWidth,
-           b.fx,b.fz,b.halfLength,b.halfWidth))continue;
-       const key=Math.min(c.id,b.id)+','+Math.max(c.id,b.id);
-       if(!contacts.has(key)&&close.length<4)close.push([step/20,...[c,b].map(a=>[a.id,a.edge.road.label,a.speed,a.reason,a.x,a.z,a.yaw])]);
-       contacts.add(key);
-     }
+     checkContact(list,i,step);
    }
  }
  const queue=flow.cars.filter(c=>c.still>60);
@@ -166,16 +182,56 @@ SOAK = """seconds=>{
     const dist=cityNearest(x,z,-1,car.position.y).distance;
     if(dist>clearance){clearance=dist;parked.position.set(x,car.position.y,z)}
  }
- for(let i=0;i<1800;i++)flow.tick(.05,seconds+i*.05,parked,'busy');
+ for(let i=0;i<1800;i++){
+   flow.tick(.05,seconds+i*.05,parked,'busy');
+   for(let j=0;j<flow.cars.length;j++)checkContact(flow.cars,j,seconds*20+i);
+ }
+ const waitChain=queue.filter(c=>flow.cars.includes(c)&&c.still>145).map(root=>{
+   const chain=[],seen=new Set();let current=root;
+   while(current&&!seen.has(current.id)){
+     seen.add(current.id);
+     const leader=flow.cars.find(other=>other.id===current.leaderId);
+     const dx=leader?leader.x-current.x:0,dz=leader?leader.z-current.z:0;
+     chain.push({id:current.id,reason:current.reason,leader:current.leaderId,
+       road:current.edge.road.label,speed:+current.speed.toFixed(2),still:+current.still.toFixed(1),
+       waited:+current.waited.toFixed(1),at:+current.at.toFixed(1),
+       gap:Number.isFinite(current.gap)?+current.gap.toFixed(1):null,
+       controlGap:Number.isFinite(current.controlGap)?+current.controlGap.toFixed(1):null,
+       previousYield:current.previousYield??null,crossPast:current.crossPast??null,
+       leaderPose:leader&&{road:leader.edge.road.label,dx:+dx.toFixed(2),dz:+dz.toFixed(2),
+         distance:+Math.hypot(dx,dz).toFixed(2),heading:current.fx*leader.fx+current.fz*leader.fz,
+         overlap:RallyRuntime.bodyOverlap(dx,dz,current.fx,current.fz,current.halfLength,current.halfWidth,
+           leader.fx,leader.fz,leader.halfLength,leader.halfWidth)},
+       nodes:current.path.nodes.filter(n=>n.at>current.at-25&&n.at<current.at+45).map(n=>({
+         id:n.id,distance:+(n.at-current.at).toFixed(1),width:n.width,turn:n.turn,
+         entering:n.entering,circulating:n.circulating}))});
+     current=leader;
+   }
+   return chain;
+ });
  const stalled=queue.filter(c=>flow.cars.includes(c)&&c.still>145).map(c=>{
    const next=c.path.nodes.filter(n=>n.at>c.at-12).slice(0,2).map(n=>[n.id,+(n.at-c.at).toFixed(1),n.width,n.turn]);
    const ahead=flow.cars.find(o=>o.id===c.leaderId);
-   return [c.id,c.reason,c.leaderId,ahead&&[ahead.id,ahead.reason,ahead.leaderId,ahead.still],c.edge.road.label,Math.round(c.x-car.position.x),
-     Math.round(c.z-car.position.z),+c.yaw.toFixed(2),Number.isFinite(c.gap)?c.gap:null,next,c.edge.dir,c.edge.road.lanes,c.edge.road.w,
-     c.path.edges.filter(e=>e.end>=c.at-1&&e.start<c.at+20).map(e=>[e.road.id,e.road.roundabout===true,
-       +(e.end-c.at).toFixed(1),e.node?.id,e.node?.turn])];
+   const contenders=next.map(([id])=>[id,flow.cars.filter(other=>other!==c&&
+     other.path.nodes.some(node=>node.id===id&&Math.abs(node.at-other.at)<35)).map(other=>({
+       id:other.id,road:other.edge.road.label,reason:other.reason,leader:other.leaderId,
+       still:+other.still.toFixed(1),waited:+other.waited.toFixed(1),speed:+other.speed.toFixed(2),
+       distance:+(other.path.nodes.find(node=>node.id===id).at-other.at).toFixed(1),
+       crossPast:other.crossPast??null
+     }))]);
+   return {id:c.id,reason:c.reason,leader:c.leaderId,
+     ahead:ahead&&{id:ahead.id,reason:ahead.reason,leader:ahead.leaderId,still:ahead.still,waited:ahead.waited},
+     road:c.edge.road.label,offset:[Math.round(c.x-car.position.x),Math.round(c.z-car.position.z)],
+     yaw:+c.yaw.toFixed(2),speed:+c.speed.toFixed(2),still:+c.still.toFixed(1),waited:+c.waited.toFixed(1),
+     gap:Number.isFinite(c.gap)?c.gap:null,nodes:next,contenders,dir:c.edge.dir,lanes:c.edge.road.lanes,width:c.edge.road.w,
+     changes:c.path.changes.filter(change=>change.end>=c.at-12&&change.start<c.at+45).map(change=>({
+       start:+(change.start-c.at).toFixed(1),end:+(change.end-c.at).toFixed(1),turn:change.turn,
+       steps:change.steps,to:change.to,from:change.from
+     })),
+     crossings:c.path.edges.filter(e=>e.end>=c.at-1&&e.start<c.at+20).map(e=>[e.road.id,e.road.roundabout===true,
+       +(e.end-c.at).toFixed(1),e.node?.id,e.node?.turn])};
  });
- return {samples,over,reverse,redCrossings,posted,vehicles:used.size,metres:Math.round(moved),stops,
+ return {samples,over,reverse,redCrossings,posted,vehicles:used.size,metres:Math.round(moved),stops,waitChain,
    reds:red.size,resumed:restarts.size,contacts:contacts.size,close,msPerStep:taken/(seconds*20),worst,
    waiting,stalled,clearance,collided:collided.size,longest,mostDelayed,
    nearestEntry:Number.isFinite(nearestEntry)?nearestEntry:null};
@@ -238,12 +294,11 @@ DRIVE = """()=>{
    if(leader<near)near=leader;
    if(car.roamAutoReverse)reverse++;
    if(car.offroad)off++;
-   for(const c of flow.cars){
-     const dx=c.x-car.position.x,dz=c.z-car.position.z;
-     if(dx*dx+dz*dz>49||Math.abs(c.y-car.position.y)>1.65)continue;
-     if(RallyRuntime.bodyOverlap(dx,dz,Math.sin(car.yaw),Math.cos(car.yaw),
-       car.spec.bodyLength*.5,car.spec.tw*.5+.15,c.fx,c.fz,c.halfLength,c.halfWidth))contacts++;
-   }
+   const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),offset=car.spec.bodyCenterZ||0;
+   const player={x:car.position.x+fx*offset,z:car.position.z+fz*offset,fx,fz,
+     halfLength:car.spec.bodyLength*.5,halfWidth:car.spec.tw*.5+.15,trailer:car.trailer};
+   for(const c of flow.cars)
+     if(Math.abs(c.y-car.position.y)<=1.65&&RallyRuntime.footprintContact(player,c))contacts++;
    impact=Math.max(impact,car.impactSpeed||0);
    movement+=d;
  }
@@ -254,11 +309,15 @@ DRIVE = """()=>{
 CAPTURE = """near=>{
  const {camera,renderer,car}=game;
  const pos=camera.position.clone(),q=camera.quaternion.clone(),fov=camera.fov;
+ let nearCar=false;
  if(near){
     const npc=game.traffic.cars.filter(c=>c.reason==='signal'||c.reason==='follow').sort((a,b)=>a.speed-b.speed)[0]||game.traffic.cars[0];
-    camera.position.set(npc.x-9*npc.fx+1.6*npc.fz,npc.y+3.4,npc.z-9*npc.fz-1.6*npc.fx);
-    camera.lookAt(npc.x+3*npc.fx,npc.y+1,npc.z+3*npc.fz);
-    camera.fov=55;camera.updateProjectionMatrix();
+    if(npc){
+      nearCar=true;
+      camera.position.set(npc.x-9*npc.fx+1.6*npc.fz,npc.y+3.4,npc.z-9*npc.fz-1.6*npc.fx);
+      camera.lookAt(npc.x+3*npc.fx,npc.y+1,npc.z+3*npc.fz);
+      camera.fov=55;camera.updateProjectionMatrix();
+    }
  }
  renderTraffic();
  game.post.render();
@@ -269,25 +328,94 @@ CAPTURE = """near=>{
  const png=canvas.toDataURL().split(',')[1];
  camera.position.copy(pos);camera.quaternion.copy(q);camera.fov=fov;camera.updateProjectionMatrix();
  renderTraffic();
- return {png,colors};
+ return {png,colors,nearCar};
 }"""
 
 
 def check(page, name, opts):
     region, lat, lon = CASES[name]
     url = (f"{opts.url}/?stage=nz-{region}&drive=manual&autostart=1&lang=zh&fast=1"
-           f"&weather=dry&q=high&at={lat},{lon}&imagery=0&light={'night' if name=='auckland' else 'day'}")
+           f"&weather=dry&q={opts.quality}&at={lat},{lon}&imagery=0&light={'night' if name=='auckland' else 'day'}")
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append([m.text,m.location["url"]]) if m.type == "error" else None)
     page.route("**/favicon.ico", lambda r: r.fulfill(status=204))
     page.on("request", lambda r: requests.append(r.url))
+    started = time.monotonic()
     page.goto(url, wait_until="domcontentloaded")
     page.wait_for_function("window.__RALLY?.race.state==='racing'&&document.querySelector('#boot.hidden')")
-    page.wait_for_function("!__RALLY.nations.nz.building&&!__RALLY.stream.jobs.length")
+    page.wait_for_function("""()=>{
+      const track=game.track,car=game.car,stream=__RALLY.stream;
+      const sample=track?.samples?.[car?.trackIndex];
+      if(!sample||__RALLY.nations.nz.building)return false;
+      const tile=stream.tiles.get(tileKey(Math.floor(car.position.x/TILE),Math.floor(car.position.z/TILE)));
+      return !!tile?.h&&Number.isFinite(track.roads[sample.road]?.structure);
+    }""")
     page.wait_for_function("game.traffic?.population.length>=400")
     page.wait_for_function("game.traffic?.rendered.length>0")
+    # Keep two observations of the same rendered trip. In the countryside
+    # there can be long gaps between vehicles, especially during a retrack.
+    load_ms = (time.monotonic() - started) * 1000
+    movement = page.evaluate("""()=>new Promise((resolve,reject)=>{
+      const seen=new WeakMap();
+      let step=0;
+      function sample(){
+        if(++step>2400)return reject(Error('no visible moving vehicle'));
+        const flow=game.traffic;
+        for(const c of flow?.rendered||[]){
+          const prior=seen.get(c);
+          if(!prior||prior.path!==c.path){seen.set(c,{x:c.x,z:c.z,path:c.path});continue}
+          const metres=Math.hypot(c.x-prior.x,c.z-prior.z);
+          if(metres>.5){
+            game.race.pause();
+            return resolve({id:c.id,metres,step});
+          }
+        }
+        requestAnimationFrame(sample);
+      }
+      sample();
+    })""")
+    print(name, "visible motion", movement, flush=True)
+    assert movement["metres"] > .5
     before = page.evaluate(SNAPSHOT)
+    counts = page.evaluate("[game.traffic.population.length, game.traffic.cars.length]")
+    assert any(c[0] == movement["id"] for c in before["cars"])
+    page.wait_for_timeout(180)
+    assert before == page.evaluate(SNAPSHOT)
+    for view in ["drive", "near"]:
+        image = page.evaluate(CAPTURE, view == "near")
+        assert image["colors"] > 90 and (view != "near" or image["nearCar"])
+        (opts.out/f"{name}-{view}.png").write_bytes(base64.b64decode(image["png"]))
+    page.evaluate("game.race.resume()")
+    frame_times = page.evaluate("""()=>new Promise(resolve=>{
+      const frames=[];
+      let previous;
+      function sample(now){
+        if(previous!==undefined)frames.push(now-previous);
+        previous=now;
+        if(frames.length===120)resolve(frames);
+        else requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    })""")
+    ordered_frames = sorted(frame_times)
+    baseline = {
+        "url": url,
+        "browser": page.context.browser.version,
+        "viewport": page.viewport_size,
+        "loadMs": load_ms,
+        "visibleMotion": movement,
+        "frameSamples": len(frame_times),
+        "frameP95Ms": ordered_frames[int((len(ordered_frames) - 1) * .95)],
+        "frameMaxMs": max(frame_times),
+        "population": counts[0],
+        "detailed": counts[1],
+        "visible": before["bodies"],
+        "quality": opts.quality,
+        "imagery": False,
+    }
+    (opts.out/f"{name}-baseline.json").write_text(json.dumps(baseline, indent=2))
+    print("baseline", name, baseline, flush=True)
     print(name, before["road"], before["bodies"], "visible", errors, flush=True)
     assert before["mode"] == "auto" and before["bodies"] == len(before["cars"])
     assert before["bodies"] > 0, (name, errors)
@@ -295,26 +423,15 @@ def check(page, name, opts):
         fork = page.evaluate(FORK)
         assert max(fork["jumps"]) < .015 and fork["step"] < .01, fork
         (opts.out/"fork-profile.json").write_text(json.dumps(fork, indent=2))
-    page.wait_for_function("t=>game.race.signalTime>=t+1", arg=before["time"])
-    after = page.evaluate(SNAPSHOT)
-    assert any(a[0] == b[0] and a[1:3] != b[1:3] for a in before["cars"] for b in after["cars"])
-    page.evaluate("game.race.pause()")
-    frozen = page.evaluate(SNAPSHOT)
-    page.wait_for_timeout(180)
-    assert frozen == page.evaluate(SNAPSHOT)
-    page.evaluate("game.race.resume()")
-    for view in ["drive", "near"]:
-        image = page.evaluate(CAPTURE, view == "near")
-        assert image["colors"] > 90
-        (opts.out/f"{name}-{view}.png").write_bytes(base64.b64decode(image["png"]))
+    page.wait_for_function("!__RALLY.nations.nz.building")
     report = page.evaluate(SOAK, opts.seconds)
-    print(name, report, flush=True)
+    print(name, {k:v for k,v in report.items() if k not in ("waitChain", "stalled")}, flush=True)
     (opts.out/f"{name}.json").write_text(json.dumps(report, indent=2))
     assert report["samples"] and not any(report[k] for k in ("over","reverse","redCrossings","contacts","collided"))
     assert report["nearestEntry"] is None or report["nearestEntry"] >= 55, report
-    assert not report["stalled"], report["stalled"]
+    assert not report["stalled"], [(c["id"], c["road"], c["leader"]) for c in report["stalled"]]
     if name == "wellington":
-        print("garage models checked", page.evaluate(FLEET), flush=True)
+        print("fleet geometry validity checked", page.evaluate(FLEET_VALIDITY), flush=True)
         page.locator('[data-flyout-toggle="view"]').click()
         assert page.locator('[data-traffic="auto"]').get_attribute("aria-pressed") == "true"
         page.locator('[data-daylight="night"]').click()
@@ -326,17 +443,26 @@ def check(page, name, opts):
         for mode, count in [("off", 0), ("busy", 8192), ("light", 1024)]:
             print("select",mode,flush=True)
             page.locator(f'[data-traffic="{mode}"]').click()
-            # Let addresses finish loading before comparing a mode to the
-            # road network's trip capacity. Busy must exceed normal traffic.
-            page.wait_for_function("""n=>{
-              const flow=game.traffic;
-              if(!n)return !flow;
-              if(!flow)return false;
-              const goal=Math.min(n,flow.tripCapacity());
-              return goal>=(n===8192?4097:n)&&flow.population.length>=goal*.99&&flow.population.length<=goal;
-            }""",arg=count)
             if count:
-                print("capacity and population",page.evaluate("[game.traffic.tripCapacity(),game.traffic.population.length]"),flush=True)
+                # Advance the regular race loop while testing demand. Frame
+                # throughput is measured independently before the soak.
+                page.wait_for_function("game.traffic?.population.length > 0")
+                capacity = page.evaluate("""n=>{
+                  const {traffic:flow,race}=game;
+                  for(let step=0;step<=6000;step++){
+                    const cap=flow.tripCapacity(),goal=Math.min(n,cap),active=flow.population.length;
+                    if(goal>=(n===8192?4097:n)&&active>=goal*.99&&active<=goal){
+                      renderTraffic();
+                      return {cap,goal,active,step};
+                    }
+                    if(step===6000)throw Error('unfilled demand '+JSON.stringify({cap,goal,active}));
+                    race.update(.05);
+                    if(game.traffic!==flow)throw Error('unexpected change of traffic world');
+                  }
+                }""", count)
+                print("capacity and population", capacity, flush=True)
+            else:
+                page.wait_for_function("!game.traffic")
             state = page.evaluate(SNAPSHOT)
             assert state["bodies"] == len(state["cars"]) <= 64 and state["mode"] == mode, state
             if not count:
@@ -384,12 +510,19 @@ def check(page, name, opts):
         assert not result["contacts"] and not result["impact"], result
     print("errors",errors,flush=True)
     assert not errors, errors
-    assert not any("geofabrik" in url or ".pbf" in url or ".tiff" in url for url in requests)
+    terrain = [url for url in requests if ".tiff" in url.lower()]
+    forbidden = [url for url in requests if "geofabrik" in url.lower() or ".pbf" in url.lower()]
+    forbidden.extend(url for url in terrain if not url.startswith("https://nz-elevation.s3-ap-southeast-2.amazonaws.com/new-zealand/"))
+    print(name, "LINZ terrain requests", len(terrain), flush=True)
+    assert not forbidden, forbidden
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", default="chrome", help="Playwright browser channel, e.g. chromium")
+    parser.add_argument("--executable-path", help="Use an existing local browser executable")
+    parser.add_argument("--timeout-ms", type=int, default=90000)
+    parser.add_argument("--quality", choices=["low", "medium", "high"], default="high")
     parser.add_argument("--url", default="http://127.0.0.1:8147")
     parser.add_argument("--out", type=Path, default=Path(".map-cache/traffic-test"))
     parser.add_argument("--cases", nargs="+", choices=CASES)
@@ -397,11 +530,37 @@ if __name__ == "__main__":
     parser.add_argument("--drive", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    failures = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, channel=args.channel, args=["--enable-unsafe-swiftshader"])
+        browser = pw.chromium.launch(headless=True,
+                                    channel=None if args.executable_path else args.channel,
+                                    executable_path=args.executable_path,
+                                    args=["--enable-unsafe-swiftshader"])
         for city in args.cases or CASES:
             page = browser.new_page(viewport=dict(width=1360, height=800))
-            page.set_default_timeout(90000)
-            check(page, city, args)
-            page.close()
+            page.set_default_timeout(args.timeout_ms)
+            try:
+                check(page, city, args)
+            except Exception as error:
+                failure = {"case": city, "error": str(error), "traceback": traceback.format_exc()}
+                try:
+                    failure["runtime"] = page.evaluate("""()=>({
+                      state:window.__RALLY?.race.state,
+                      building:window.__RALLY?.nations.nz.building,
+                      jobs:window.__RALLY?.stream.jobs.length,
+                      population:typeof game==='undefined'?null:game.traffic?.population.length,
+                      tripCapacity:typeof game==='undefined'?null:game.traffic?.tripCapacity(),
+                      visibleCars:typeof game==='undefined'?null:game.traffic?.cars.length,
+                      trafficMode:typeof settings==='undefined'?null:settings.traffic,
+                      boot:document.querySelector('#boot')?.textContent
+                    })""")
+                except Exception as diagnostic_error:
+                    failure["diagnosticError"] = str(diagnostic_error)
+                failures.append(failure)
+                (args.out/f"{city}-failure.json").write_text(json.dumps(failure, indent=2))
+                print("failed", city, failure, flush=True)
+            finally:
+                page.close()
         browser.close()
+    if failures:
+        raise SystemExit(f"{len(failures)} traffic browser case(s) failed")

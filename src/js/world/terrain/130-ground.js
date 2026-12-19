@@ -14,12 +14,12 @@
 const GH_RAMP=4,GH_URAMP=10,GH_MAXOUT=21.75,GH_REACH=32,GH_LAM=3,GH_LM=.5,GH_MAX=256;
 let circuitGroundTmp=[],ghTmp=[],ghP=null,ghY=null,ghO=null,ghX=null,ghZ=null,ghK=null,ghQ=null,ghE=null,ghIdx=null,ghDeck=null,ghDeckFor=null,footWidth=0,footD=0,footY=0,footX=0,footZ=0;
 // 样点 k 前后两段折线里离 (x,z) 最近的垂足：水平距离 footD、该处路面高度 footY、垂足位置 footX/footZ
-function roadFoot(k,x,z){
-  const S=game.track.samples,n=game.track.count,p=S[k].p;
-  let prev=game.track.loop?(k+n-1)%n:Math.max(0,k-1);
-  let next=game.track.loop?(k+1)%n:Math.min(n,k+1);
-  if(game.track.roam){
-    const rd=ROAM_ROADS[S[k].road];
+function roadFoot(k,x,z,track=game.track){
+  const S=track.samples,n=track.count,p=S[k].p;
+  let prev=track.loop?(k+n-1)%n:Math.max(0,k-1);
+  let next=track.loop?(k+1)%n:Math.min(n,k+1);
+  if(track.roam){
+    const rd=(track.roads||ROAM_ROADS)[S[k].road];
     if(k===rd._start)prev=rd.loop?rd._end:k;
     if(k===rd._end)next=rd.loop?rd._start:k;
   }
@@ -35,7 +35,7 @@ function roadFoot(k,x,z){
       let t=((x-u.x)*ux+(z-u.z)*uz)/L2;t=t<0?0:t>1?1:t;
       const fx=u.x+ux*t,fz=u.z+uz*t,dx=x-fx,dz=z-fz,d=dx*dx+dz*dz;
       if(d>=bd)continue;
-      if(game.track.cityMap){
+      if(track.cityMap){
         const side=dx*start.r.x+dz*start.r.z<0?-1:1;
         footWidth=lerp(cityOuterHalfWidth(start,side),cityOuterHalfWidth(end,side),t);
       }
@@ -202,40 +202,45 @@ function roadTri(x,z,A,B,W,W2,h,cap,cityShoulder=false){
   return h;
 }
 let contactTmp=[];
-function contactHeight(x,z,hint,ref){
+function contactHeight(x,z,hint,ref,track=game.track){
   let height;
-  if(stream){
+  if(track.physicsTerrain){
+    height=cityGroundHeight(x,z,null,track,track.physicsTerrain);
+  }else if(stream){
     const t=tileHeightAt(x,z);
-    height=t==null?groundHeight(x,z)-(game.track.cityMap?0:.12):t;
+    height=t==null?groundHeight(x,z)-(track.cityMap?0:.12):t;
   }else{
-    const terrain=game.track.terrainContact,gx=(x+TERRAIN_SIZE*.5)*TERRAIN_DIVISIONS/TERRAIN_SIZE,gz=(z+TERRAIN_SIZE*.5)*TERRAIN_DIVISIONS/TERRAIN_SIZE,col=Math.floor(gx),row=Math.floor(gz);
+    const terrain=track.terrainContact,gx=(x+TERRAIN_SIZE*.5)*TERRAIN_DIVISIONS/TERRAIN_SIZE,gz=(z+TERRAIN_SIZE*.5)*TERRAIN_DIVISIONS/TERRAIN_SIZE,col=Math.floor(gx),row=Math.floor(gz);
     if(terrain&&col>=0&&col<TERRAIN_DIVISIONS&&row>=0&&row<TERRAIN_DIVISIONS){
       const a=row*(TERRAIN_DIVISIONS+1)+col,b=a+TERRAIN_DIVISIONS+1,u=gx-col,v=gz-row,y1=terrain.getY(a+1),y2=terrain.getY(b);
       height=u+v<=1?terrain.getY(a)*(1-u-v)+y1*u+y2*v:y2*(1-u)+y1*(1-v)+terrain.getY(b+1)*(u+v-1);
-    }else height=groundHeight(x,z)-(game.track.cityMap?0:.12);
+    }else height=groundHeight(x,z)-(track.cityMap?0:.12);
   }
-  if(game.track.cityMap&&ref!=null&&game.track.samples[hint]?.level<-1)height=Math.min(height,ref-.6);
-  if(game.track.park)height=game.track.park.height(x,z,height,ref);
-  if(!game.track.roadContact&&!stream)return height;
-  const S=game.track.samples,n=game.track.count;
-  if(stream||game.track.long||game.stageDef.streamCircuit){
+  if(track.cityMap&&ref!=null&&track.samples[hint]?.level<-1)height=Math.min(height,ref-.6);
+  if(track.park)height=track.park.height(x,z,height,ref);
+  if(!track.roadContact&&!stream&&!track.physicsTerrain)return height;
+  const S=track.samples,n=track.count;
+  if(stream||track.long||game.stageDef.streamCircuit){
     // 多层路面（流式 + 长路线的桥）：附近各层样点的三角都算，ref+0.5 cap 分层——桥下的车不会被
     // 桥面托起，从高处飞出后落到桥面上也接得住。游戏内长赛段（120 track.long 分支）与流送赛道
     // （streamCircuit，铃鹿立交）恒走流式分支（stream=makeStream()），headless 台架没有 stream，
     // 靠 track.long / stageDef.streamCircuit 进同一口径，消掉台架与游戏在桥位的接触分歧
     // （headless 下穿桥被桥面三角托起 → bayin 系统性复位实测）。
-    const cap=ref==null?Infinity:ref+.5,track=game.track,P=track.cityMap?track.positions:null;
+    const cap=ref==null?Infinity:ref+.5,P=track.cityMap?track.positions:null;
     const half=track.width*.5,margin=P?half+CITY_SHOULDER_WIDTH+(track.curveMargin||0):0;
     const reach=P?margin+track.spatial.maxSpan:half+9;
-    const list=samplesNear(x,z,P?reach:half+3.6,contactTmp);
-    const hintedRoad=game.track.cityMap&&ref!=null?S[hint]?.road:-1;
+    const list=P?citySamplesNear(x,z,reach,contactTmp,track):samplesNear(x,z,half+3.6,contactTmp);
+    const hintedRoad=track.cityMap&&ref!=null?S[hint]?.road:-1;
     // An adjacent carriageway or an overpass can overlap the driven
     // lane in plan. Prefer the current strip only where a triangle really
     // supports this wheel and is still at the car's level.
-    const baseRoad=track.nation==='nz'&&hintedRoad>=0&&ROAM_ROADS[hintedRoad];
-    const through=baseRoad&&baseRoad.structure===0&&!baseRoad.boreApproach;
+    const baseRoad=track.nation==='nz'&&hintedRoad>=0&&(track.roads||ROAM_ROADS)[hintedRoad];
+    // A bridge abutment can raise interpolated terrain above the deck.
+    // Give the occupied triangle the same priority as an at-grade NZ road.
+    // The reference-height cap still excludes the deck when driving below.
+    const through=baseRoad&&(baseRoad.structure===1||baseRoad.structure===0&&!baseRoad.boreApproach);
     let own=-Infinity,other=-Infinity;
-    const shoulderWidth=game.track.cityMap?CITY_SHOULDER_WIDTH:1.1;
+    const shoulderWidth=track.cityMap?CITY_SHOULDER_WIDTH:1.1;
     let tunnelHeight=-Infinity,entryHeight=-Infinity,lastPatch=null;
     for(let m=0;m<list.length;m++){
       const i=list[m];if(i>=n)continue;
@@ -245,7 +250,7 @@ function contactHeight(x,z,hint,ref){
         if(Math.max(P[k],P[k+4])<x-margin||Math.min(P[k],P[k+4])>x+margin||
            Math.max(P[k+2],P[k+6])<z-margin||Math.min(P[k+2],P[k+6])>z+margin)continue;
       }
-      const A=S[i],wA=A.w||game.track.width,j=game.track.roam?nextInRoad(i):i+1;
+      const A=S[i],wA=A.w||track.width,j=track.roam?nextInRoad(i,track):i+1;
       if(j<0||j>n||Math.abs(A.p.x-x)>reach||Math.abs(A.p.z-z)>reach)continue;
       if(A.patch){
         if(A.patch===lastPatch)continue;
@@ -254,7 +259,7 @@ function contactHeight(x,z,hint,ref){
       // A front wheel can enter a bore before the chassis changes roads.
       // Only accept the tube at the car's level. A car on top of the hill
       // must retain its terrain or its own road above the same footprint.
-      const rd=P&&ROAM_ROADS[A.road];
+      const rd=P&&(track.roads||ROAM_ROADS)[A.road];
       if(through&&rd&&A.road===hintedRoad){
         own=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,own,cap,true);
         continue;
@@ -270,7 +275,7 @@ function contactHeight(x,z,hint,ref){
       }else if(rd&&ref!=null&&height>cap&&(rd.boreEnds||rd.boreApproach?.has(i))){
         const y=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,entryHeight,cap,true);
         if(y>=ref-.8)entryHeight=y;
-      }else height=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,height,cap,game.track.cityMap);
+      }else height=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,height,cap,track.cityMap);
     }
     // At the portal, a surface shoulder can overlap the first part of the ramp.
     // Use the ramp triangle while it is the current road and covers this wheel.
@@ -281,13 +286,13 @@ function contactHeight(x,z,hint,ref){
     }
     return entryHeight===-Infinity?height:entryHeight;
   }
-  const nearest=game.track.nearest(x,z,hint);
-  if(nearest.distance>game.track.width*.5+3)return height;
-  const [road,shoulder]=game.track.roadContact;
+  const nearest=track.nearest(x,z,hint);
+  if(nearest.distance>track.width*.5+3)return height;
+  const [road,shoulder]=track.roadContact;
   for(let offset=-4;offset<=3;offset++){
     let i=nearest.index+offset;
-    if(game.track.loop)i=(i+game.track.count)%game.track.count;
-    if(i<0||i>=game.track.count)continue;
+    if(track.loop)i=(i+track.count)%track.count;
+    if(i<0||i>=track.count)continue;
     const a=i*2;
     height=Math.max(height,triangleHeight(x,z,road,a,a+2,a+1),triangleHeight(x,z,road,a+1,a+2,a+3),triangleHeight(x,z,shoulder,a,a+1,a+2),triangleHeight(x,z,shoulder,a+1,a+3,a+2));
   }
@@ -297,10 +302,10 @@ function contactHeight(x,z,hint,ref){
 // 复合高度场（路面三角取最大 + ref+0.5 cap）经同一口径差分，自动继承桥上/桥下分层语义；
 // 层界跳变被分量钳幅（~31°）限制——更陡的高差是台阶或悬崖，不是坡道
 const CONTACT_EPS=.6;
-function contactNormal(x,z,hint,ref,out){
-  const h0=contactHeight(x,z,hint,ref);
-  const nx=clamp((h0-contactHeight(x+CONTACT_EPS,z,hint,ref))/CONTACT_EPS,-.6,.6);
-  const nz=clamp((h0-contactHeight(x,z+CONTACT_EPS,hint,ref))/CONTACT_EPS,-.6,.6);
+function contactNormal(x,z,hint,ref,out,track=game.track){
+  const h0=contactHeight(x,z,hint,ref,track);
+  const nx=clamp((h0-contactHeight(x+CONTACT_EPS,z,hint,ref,track))/CONTACT_EPS,-.6,.6);
+  const nz=clamp((h0-contactHeight(x,z+CONTACT_EPS,hint,ref,track))/CONTACT_EPS,-.6,.6);
   const l=Math.hypot(nx,1,nz);
   out.h=h0;out.nx=nx/l;out.ny=1/l;out.nz=nz/l;
   return out;

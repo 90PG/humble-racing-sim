@@ -20,7 +20,7 @@ const ASSIST_MENU_HINT=['assist.hint.none','assist.hint.big','assist.hint.std','
 function assistMenuVisible(){const m=$('assist-menu');return !!m&&!m.classList.contains('hidden')}
 function closeAssistMenu(restoreFocus=false){
   const m=$('assist-menu');if(m)m.classList.add('hidden');
-  document.querySelectorAll('[data-assist]').forEach(b=>{if(b.dataset.assist!=='abs')b.setAttribute('aria-expanded','false')});
+  document.querySelectorAll('[data-assist]').forEach(b=>{if(['tc','esc'].includes(b.dataset.assist))b.setAttribute('aria-expanded','false')});
   const key=assistMenuFor;assistMenuFor=null;
   if(restoreFocus&&key){const btn=document.querySelector('.assist[data-assist="'+key+'"]');if(btn)btn.focus()}
 }
@@ -45,7 +45,7 @@ function openAssistMenu(btn,key){
     '<button type="button" role="menuitemradio" aria-checked="'+(i===nowLvl)+'" class="'+(i===nowLvl?'on':'')+'" data-assist-pick="'+key+':'+i+'"><span>'+t(lab)+'</span><small>'+t(ASSIST_MENU_HINT[i])+'</small></button>').join('');
   if(openFlyout)closeFlyout();
   closeTireMenu();
-  document.querySelectorAll('[data-assist]').forEach(b=>{if(b.dataset.assist!=='abs')b.setAttribute('aria-expanded',String(b===btn))});
+  document.querySelectorAll('[data-assist]').forEach(b=>{if(['tc','esc'].includes(b.dataset.assist))b.setAttribute('aria-expanded',String(b===btn))});
   m.classList.remove('hidden');
   const r=btn.getBoundingClientRect(),tr=bar.getBoundingClientRect(),w=m.offsetWidth;
   m.style.left=clamp(r.left-tr.left,0,Math.max(0,tr.width-w-2))+'px';
@@ -219,6 +219,7 @@ function bindUI(){
     if(!b)return;
     const keyboard=e.detail===0;
     if(!keyboard&&b===document.activeElement)b.blur();
+    if(b.dataset.lesson!==undefined&&net.roomV2)return openNetPanel();
     if(b.dataset.lesson!==undefined){closeFlyout();startLesson(b.dataset.lesson);return} // 驾驶课程：列表按钮直接开课
     if(b.dataset.homeScroll){
       const row=$(b.getAttribute('aria-controls'));
@@ -249,6 +250,11 @@ function bindUI(){
     if(b.dataset.flyoutToggle){toggleFlyout(b.dataset.flyoutToggle,keyboard);return}
     if(b.dataset.navpoi!==undefined){navSetPOI(+b.dataset.navpoi);closeFlyout();return} // 导航面板 / 大地图点选的目的地
     const {assist,car:carType,stage,mute,quality,climate,camera:mode,autogas,tour,action}=b.dataset;
+    if(assist==='motoAid'&&assistAvailable(assist)){
+      settings.motoAid=!settings.motoAid;
+      saveSettings();syncSettings();
+      return;
+    }
     if(ASSIST_KEYS.includes(assist)){
       if(assist==='abs')setAssist('abs',!settings.abs); // ABS 是真实的双态开关
       else openAssistMenu(b,assist); // ESC/TC：展开档位菜单选，不再点按循环
@@ -278,6 +284,7 @@ function bindUI(){
       saveSettings();syncSettings();return;
     }
     if(b.dataset.lang!==undefined){setLanguage(b.dataset.lang);return}
+    if(net.environment&&(climate||b.dataset.daylight||b.dataset.traffic||action==='environment-auto'))return;
     if(b.dataset.traffic&&Object.hasOwn(RallyRuntime.trafficCounts,b.dataset.traffic)){
       settings.traffic=b.dataset.traffic;
       if(settings.traffic==='off')clearTraffic();
@@ -306,7 +313,7 @@ function bindUI(){
       case 'home-garage-close':closeHomeGarage();break;
       case 'home-start':startHomeRace();break;
     case 'home-net':openNetPanel();break;
-    case 'start':case 'restart':if(net.on){if(net.role==='host'&&(game.race.state==='finished'||game.race.state==='title'))netStartRace();else game.race.message(net.role==='host'?t('toast.netFinishFirst'):t('toast.netHostStarts'),1.6);break}if(typeof lessonRetry!=='undefined'&&lessonRetry){startLesson(lessonRetry.def.id);lessonRetry=null}else game.race.start();break;
+    case 'start':case 'restart':if(net.roomV2&&net.state!=='racing'){openNetPanel();break}if(net.on){if(net.role==='host'&&(game.race.state==='finished'||game.race.state==='title'))netStartRace();else game.race.message(net.role==='host'?t('toast.netFinishFirst'):t('toast.netHostStarts'),1.6);break}if(typeof lessonRetry!=='undefined'&&lessonRetry){startLesson(lessonRetry.def.id);lessonRetry=null}else game.race.start();break;
       case 'resume':game.race.resume();break;
       case 'pause':game.race.pause();break;
       case 'pause-toggle':toggleRacePause();break;
@@ -396,5 +403,5 @@ function handleShortcuts(){
   if(game.input.consume('KeyT'))setDriveMode(demo.on,true);
   if(game.input.consume('KeyX'))toggleFlyout('garage');
   if(game.input.consume('KeyH')){$('panel').classList.contains('open')?closePanel():openPanel()}
-  if(game.input.consume('Enter')&&game.race.state==='finished'){if(net.on&&net.role==='host')netStartRace();else if(!net.on)game.race.start()}
+  if(game.input.consume('Enter')&&game.race.state==='finished'){if(net.roomV2)openNetPanel();else if(net.on&&net.role==='host')netStartRace();else if(!net.on)game.race.start()}
 }

@@ -9,6 +9,7 @@
 //   · 房主断开=房间解散(广播 closed);比赛开始后锁房(不再收人)
 // WebSocket 服务端按 RFC6455 手写(握手 SHA1/Accept + 帧编解码 + ping/pong),无 ws 依赖。
 'use strict';
+import { roadOutbox, roomConfig, invalidateLobby, lobbyControl, roadControl, tentativeGrid } from './room.mjs';
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream, statSync } from 'node:fs';
@@ -98,8 +99,37 @@ const genCode = () => {
 const cleanName = v => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || '玩家';
 const cleanCar = v => /^[a-z0-9-]{1,24}$/.test(String(v)) ? String(v) : 'c6z06';
 
+const roadLimit=process.env.RELAY_ROAD_CAPACITY==='4'?4:2;
+const mismatch=(room,msg)=>{
+  if((msg.v??1)!==(room.meta?.v??1))return 'protocol';
+  if(!room.meta)return;
+  for(const field of ['site','build','mode','stage','region'])
+    if(room.meta[field]!==msg[field])return field;
+};
+function describe(msg){
+  if(msg.v==null||msg.v===1)return {};
+  if(msg.v!==2||!['race','road'].includes(msg.mode))return {reason:'protocol'};
+  if(!/^[a-zA-Z0-9._:-]{1,128}$/.test(msg.build||''))return {reason:'build'};
+  const road=msg.mode==='road';
+  if(road&&process.env.RELAY_ROAD_ROOMS!=='1')return {reason:'disabled'};
+  if(road&&(msg.stage!=='nz-wellington'||msg.site!=='nz'||msg.region!=='wellington'))return {reason:'site'};
+  if(!road&&(!['main','nz','japan'].includes(msg.site)||!msg.stage||msg.stage==='nz-wellington'))return {reason:'stage'};
+  return {meta:{v:2,epoch:Date.now(),mode:msg.mode,site:msg.site,stage:String(msg.stage).slice(0,96),region:road?'wellington':'',
+    build:msg.build,capacity:road?Math.min(msg.capacity===4?4:2,roadLimit):8}};
+}
+const details=room=>room.meta?{room:room.meta,version:room.version,config:room.config}:{};
+function reject(sock,reason){
+  wsText(sock,{t:'err',reason,m:({build:'版本不一致，请刷新',site:'请切换到房间所在站点',
+    protocol:'房间协议不一致',full:'房间已满',disabled:'道路房暂未开放'})[reason]||'房间设置不匹配'});
+}
+
+function roadStartFor(room){
+  // Rebuild only the roster. A late join retains the active seed and round.
+  return {...room.start,...details(room),slots:tentativeGrid(room,[],cleanCar,cleanName)};
+}
 function memberList(room) {
   return [...room.members.values()].map(m => ({ id: m.id, name: m.name, car: m.car, paint: m.paint, host: m.id === room.host,
+    ...(room.meta?{ready:!!m.ready,loaded:!!m.loaded,resource:m.resource||''}:{}),
     away: !m.sock, manual: m.manual, esc: m.esc, tc: m.tc, abs: m.abs })); // 物理口径随人走(466 netFleetBuild 按成员建副本)
 }
 const physOf = msg => ({ manual: !!msg.manual, esc: clampByte(msg.esc, 0, 3), tc: clampByte(msg.tc, 0, 3), abs: msg.abs !== false });
@@ -107,7 +137,7 @@ function broadcast(room, exceptId, msg) {
   for (const m of room.members.values()) if (m.sock && m.id !== exceptId) wsText(m.sock, msg);
 }
 function broadcastMembers(room) {
-  broadcast(room, -1, { t: 'members', list: memberList(room), state: room.state });
+  broadcast(room, -1, { t: 'members', ...details(room), list: memberList(room), state: room.state });
 }
 function leaveRoom(sock, silent = false) {
   const m = sock.peer;
@@ -123,7 +153,8 @@ function removeSeat(room,m) {
   clearTimeout(m.timer);
   room.members.delete(m.id);
   if (m.id === room.host) { // 房主即房间:广播解散并删房
-    broadcast(room, -1, { t: 'closed' });
+    clearTimeout(room.loadTimer);
+    broadcast(room, -1, { t: 'closed',...(room.meta?.mode==='road'?{reason:m.reason||'left'}:{}) });
     for (const other of room.members.values()) {
       clearTimeout(other.timer);
       if (other.sock) other.sock.peer=null;
@@ -131,7 +162,7 @@ function removeSeat(room,m) {
     rooms.delete(room.code);
   } else {
     if (!room.members.size) rooms.delete(room.code);
-    else broadcastMembers(room);
+    else {invalidateLobby(room);broadcastMembers(room)}
   }
 }
 
@@ -143,22 +174,27 @@ function disconnected(sock) {
   // An interrupted connection may reclaim only its existing slot.
   sock.peer=null;
   m.sock=null;
-  m.timer=setTimeout(()=>{ if (!m.sock) removeSeat(room,m); },resumeMs);
+  m.catchup=null;
+  invalidateLobby(room);
+  m.timer=setTimeout(()=>{ if (!m.sock){m.reason='timeout';removeSeat(room,m)} },resumeMs);
   m.timer.unref();
   broadcastMembers(room);
 }
 function resumeSeat(sock,msg) {
   const room=rooms.get(msg.code), m=room?.members.get(msg.id);
-  if (!m?.ticket || m.ticket!==msg.ticket || m.sock) {
+  if (!m?.ticket || m.ticket!==msg.ticket || m.sock || mismatch(room,msg)) {
     wsText(sock,{t:'resumeDenied',busy:!!m?.sock&&!!m?.ticket&&m.ticket===msg.ticket});
     return;
   }
   clearTimeout(m.timer);
   room.last=Date.now();
   m.sock=sock; sock.peer=m;
-  wsText(sock,{t:'resumed',state:room.state,id:m.id,code:m.code,
+  m.resyncAt=0;
+  if(room.meta)grantSeat(m,{canResume:true});
+  wsText(sock,{t:'resumed',...details(room),...(room.meta?{ticket:m.ticket}:{}),state:room.state,id:m.id,code:m.code,
     paused:room.paused===true,
-    start:room.state==='racing'?room.start:undefined,
+    pending:room.meta?.mode==='road'&&!m.loaded,
+    start:room.state==='racing'?(room.meta?.mode==='road'?roadStartFor(room):room.start):undefined,
     finish:room.state==='lobby'?room.finish:undefined});
   broadcastMembers(room);
 }
@@ -166,7 +202,17 @@ function resumeSeat(sock,msg) {
 function onControl(sock, msg) {
   const t = msg?.t;
   const m = sock.peer;
+  if(t==='inspect'){
+    const room=rooms.get(String(msg.code||'').trim().toUpperCase());
+    if(!room)return reject(sock,'missing');
+    wsText(sock,{t:'inspection',code:room.code,stage:room.stage,state:room.state,count:room.members.size,...details(room)});
+    return;
+  }
   if (t === 'create') {
+    const {reason,meta}=describe(msg);
+    if(reason)return reject(sock,reason);
+    const config=meta&&roomConfig(meta.mode,msg.config);
+    if(meta&&!config)return reject(sock,'config');
     if (!allow(sock.clientLimits.creates, 20, 60000) ||
         [...rooms.values()].filter(r => r.ownerIp === sock.remoteAddress && r.code !== m?.code).length >= 8) {
       wsText(sock, {t:'err', m:'建房过多，请稍后再试'});
@@ -174,11 +220,11 @@ function onControl(sock, msg) {
     }
     if (m) leaveRoom(sock, true);
     if (rooms.size >= 64) { wsText(sock, { t: 'err', m: '房间太多,稍后再试' }); return; }
-    const room = { ownerIp: sock.remoteAddress, code: genCode(), stage: String(msg.stage ?? ''), stageTag: String(msg.stageTag ?? '').slice(0, 16), host: 1, idSeq: 1, paintSeq: 1, state: 'lobby', last: Date.now(), members: new Map() }; // paintSeq 从 1 起:0 已发给房主
+    const room = { meta,config,version:1,ownerIp: sock.remoteAddress, code: genCode(), stage: String(msg.stage ?? ''), stageTag: String(msg.stageTag ?? '').slice(0, 16), host: 1, idSeq: 1, paintSeq: 1, state: 'lobby', last: Date.now(), members: new Map() }; // paintSeq 从 1 起:0 已发给房主
     const me = Object.assign({ id: 1, code: room.code, sock, name: cleanName(msg.name), car: cleanCar(msg.car), paint: 0 }, physOf(msg));
     room.members.set(1, me); sock.peer = me;
     rooms.set(room.code, room);
-    wsText(sock, { t: 'created', ticket:grantSeat(me,msg), code: room.code, id: 1, paint: 0, stage: room.stage, stageTag: room.stageTag });
+    wsText(sock, { t: 'created', ...details(room), ticket:grantSeat(me,msg), code: room.code, id: 1, paint: 0, stage: room.stage, stageTag: room.stageTag });
     broadcastMembers(room); // 房主自己也在成员表里(面板立即显示 车手 1/8)
     return;
   }
@@ -191,6 +237,47 @@ function onControl(sock, msg) {
   const room = rooms.get(m.code);
   if (!room || room.members.get(m.id)!==m || m.sock!==sock) { wsText(sock, { t: 'err', m: '房间已解散' }); return; }
   room.last = Date.now();
+  if(room.meta?.mode==='road'&&['roadAdmit','roadReady','roadMeet'].includes(t)){
+    return roadControl(room,m,msg,{
+      fail:reason=>reject(sock,reason),announce:()=>broadcastMembers(room),
+      toHost:message=>{
+        const host=room.members.get(room.host);
+        if(host?.sock)wsText(host.sock,message);
+      }
+    });
+  }
+  if(room.meta?.mode==='road'&&t==='roadBase'){
+    if(m.id===room.host||room.state!=='racing'||msg.round!==room.round)return;
+    const host=room.members.get(room.host);
+    if(host?.sock&&(!m.resyncAt||Date.now()-m.resyncAt>300)){
+      m.resyncAt=Date.now();
+      wsText(host.sock,{t,round:room.round,id:m.id});
+    }
+    return;
+  }
+  if(room.meta&&t==='rubber'){
+    if(m.id!==room.host)return reject(sock,'host');
+    if(room.meta.mode!=='race'||room.state!=='racing'||room.paused)return reject(sock,'state');
+    if(msg.round!==room.round)return reject(sock,'round');
+    const values=msg.values;
+    if(!Array.isArray(values)||values.length>1024||values.length%2||
+      values.some((v,i)=>!Number.isInteger(v)||v<0||v>(i%2?255:1000000)))return reject(sock,'config');
+    broadcast(room,room.host,{t,round:room.round,values});
+    return;
+  }
+  if(room.meta&&t!=='leave')return lobbyControl(room,m,msg,{
+    cleanCar,cleanName,physOf,details,seed:()=>randomBytes(4).readUInt32LE(),
+    all:message=>broadcast(room,-1,message),
+    fail:reason=>wsText(sock,{t:'err',reason,...details(room),state:room.state,list:memberList(room)}),
+    remove(target){
+      if(target.sock){
+        wsText(target.sock,{t:'removed'});
+        target.sock.peer=null;
+      }
+      removeSeat(room,target);
+    },
+    announce:()=>broadcastMembers(room)
+  });
   switch (t) {
     case 'sync': // 大厅里改名/换车/换驾驶模式(开赛前房主按成员表建队)
       m.name = cleanName(msg.name); m.car = cleanCar(msg.car);
@@ -223,6 +310,7 @@ function onControl(sock, msg) {
       break;
     }
     case 'leave':
+      if(msg.reason==='lostWorld'&&m.id===room.host)m.reason='lostWorld';
       leaveRoom(sock);
       break;
     default:
@@ -235,21 +323,75 @@ function onJoin(sock, msg) { // 无 peer 的 join 专路(onControl 的 !m 分支
   const code = String(msg.code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const room = rooms.get(code);
   if (!room) { wsText(sock, { t: 'err', m: '房间不存在,检查房间码' }); return; }
-  if (room.state !== 'lobby') { wsText(sock, { t: 'err', m: '比赛已开始,等下一局' }); return; }
+  const reason=mismatch(room,msg);
+  if(reason)return reject(sock,reason);
+  const underway=room.meta?.mode==='road'&&room.state==='racing';
+  if(room.meta&&!underway&&room.state!=='lobby')return reject(sock,'state');
+  if (!underway&&room.state !== 'lobby') { wsText(sock, { t: 'err', m: '比赛已开始,等下一局' }); return; }
+  if(room.meta&&room.members.size>=room.meta.capacity)return reject(sock,'full');
   if (room.members.size >= 8) { wsText(sock, { t: 'err', m: '房间已满(8 台)' }); return; }
   do { room.idSeq=room.idSeq%219+1; } while(room.members.has(room.idSeq));
   const id = room.idSeq;
   const me = Object.assign({ id, code: room.code, sock, name: cleanName(msg.name), car: cleanCar(msg.car), paint: room.paintSeq++ % 8 }, physOf(msg));
   room.members.set(id, me); sock.peer = me;
-  wsText(sock, { t: 'joined', ticket:grantSeat(me,msg), code: room.code, id, paint: me.paint, stage: room.stage, stageTag: room.stageTag, hostId: room.host, host: room.members.get(room.host)?.name ?? '' });
+  invalidateLobby(room);
+  wsText(sock, { t: 'joined', ...details(room),
+    ...(underway?{state:'racing',start:roadStartFor(room),pending:true,paused:!!room.paused}:{}), ticket:grantSeat(me,msg), code: room.code, id, paint: me.paint, stage: room.stage, stageTag: room.stageTag, hostId: room.host, host: room.members.get(room.host)?.name ?? '' });
   broadcastMembers(room);
 }
 
+function roadWrite(peer,room,data){
+  const socket=peer.sock;
+  if(!socket||socket.destroyed)return;
+  // A permanently saturated connection re-enters through seat recovery.
+  if(socket.writableLength>1<<20){socket.destroy();return}
+  if(socket.outRound!==room.round||socket.outRoom!==room){
+    const round=room.round;
+    socket.outRound=round;
+    socket.outRoom=room;
+    socket.outbox=roadOutbox(frame=>{
+      if(peer.sock===socket&&socket.peer===peer&&room.state==='racing'&&room.round===round)wsBin(socket,frame);
+    },()=>socket.writableNeedDrain,fn=>socket.once('drain',fn));
+  }
+  socket.outbox.push(data);
+  if(DBG&&socket.outbox.pending)console.error('road queue',peer.id,
+    socket.writableLength+socket.outbox.bytes,socket.outbox.oldestMs);
+}
 function onBinary(sock, data) { // 客机输入 → 前缀 peerId 转发房主;房主快照 → 广播其余成员
   const m = sock.peer;
   if (!m) return;
   const room = rooms.get(m.code);
-  if (!room || room.members.get(m.id) !== m) return;
+  if (!room || room.members.get(m.id) !== m || m.sock!==sock) return;
+  if(room.meta?.mode==='road'){
+    if(room.state!=='racing')return;
+    if(m.id===room.host){
+      let target;
+      if(data[0]===2&&data[1]===7){
+        target=room.members.get(data[2]);
+        if(!target||target.id===m.id||!target.sock)return;
+        data=data.subarray(3);
+      }
+      if(data.length<12||data[0]!==2||data.readUInt32BE(2)!==room.round)return;
+      if(data[1]===3){
+        if(!data[10]||data[10]>4||data.length!==12+38*data[10])return;
+      }else if([4,5,6].includes(data[1])){
+        if(data.length<22)return;
+        const n=data.readUInt16BE(18),meta=data.readUInt16BE(20);
+        if(n>64||data.length!==22+meta+32*n||!!meta!==(data[1]!==5))return;
+      }else return;
+      room.last=Date.now();
+      if(target)roadWrite(target,room,data);
+      else for(const other of room.members.values())if(other!==m)roadWrite(other,room,data);
+      return;
+    }else if(!m.loaded||room.paused||data.length!==16||data[0]!==2||data.readUInt32BE(6)!==room.round)return;
+  }
+  if(room.meta?.mode==='race'){
+    if(room.state!=='racing')return;
+    if(m.id===room.host){
+      if(data.length<22||data[0]!==2||data[1]!==1||data[13]!==room.start.slots.length||
+        data.length!==22+30*data[13]||data.readUInt32BE(data.length-8)!==room.round)return;
+    }else if(data.length!==16||data[0]!==2||data.readUInt32BE(6)!==room.round)return;
+  }
   room.last = Date.now();
   if (m.id === room.host) {
     if (DBG) console.error(`bin host→all len=${data.length} to=${room.members.size - 1}`);
@@ -352,7 +494,7 @@ server.on('upgrade', (req, sock) => {
   sock.on('close', () => disconnected(sock));
   sock.on('error', () => disconnected(sock));
 });
-server.listen(port, '0.0.0.0', () => console.log(`relay ready on :${server.address().port} serving ${root}`));
+server.listen(port, process.env.RELAY_HOST||'0.0.0.0', () => console.log(`relay ready on :${server.address().port} serving ${root}`));
 
 // 保活:30s ping;两拍没回 pong 就断(死连接占房间名额)。顺带每小时清 6h 无声的房
 setInterval(() => {

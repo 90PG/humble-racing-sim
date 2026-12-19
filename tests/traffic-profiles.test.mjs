@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {trafficProfiles} from '../src/js/world/road-network/traffic-profiles.mjs';
+import {createTraffic} from '../src/js/world/road-network/traffic.mjs';
+import {lanePath,nearby,roadFixture,player} from './fixtures/traffic-world.mjs';
+import {roomAddresses} from '../src/js/world/road-network/traffic-trips.mjs';
+
+test('one active journey per profile, only idle records can be recycled and late returns are ignored',()=>{
+  const pool=trafficProfiles(2);
+  const car={type:'e90',style:5,preference:.4,basePace:.9};
+  const a=pool.start('1/1',car,'private'),b=pool.start('1/2',car,'private');
+  assert.ok(a&&b&&a.id!==b.id&&a.plate!==b.plate);
+  assert.equal(pool.start('1/3',car,'private'),null);
+  assert.equal(pool.start('1/2',car,'private'),null);
+  assert.equal(pool.finish('1/1'),true);
+  const returned=pool.start('1/3',{...car,style:7,preference:.7},'private');
+  assert.equal(returned.id,a.id);
+  assert.equal(returned.style,5);
+  assert.equal(returned.preference,.4);
+  assert.equal(pool.finish('1/1'),false);
+  assert.equal(pool.start('1/4',car,'private'),null);
+  for(let i=0;i<12;i++)pool.record('1/3',{type:'crossing',tick:i});
+  assert.deepEqual(returned.events.map(e=>e.tick),[7,8,9,10,11]);
+  pool.finish('1/3');
+  const other=pool.start('1/4',{...car,type:'bus'},'bus');
+  assert.ok(other&&other.id!==a.id&&pool.size===2);
+  assert.equal(pool.active,2);
+  assert.equal(pool.finish('1/2'),true);
+});
+test('a room holds identity through streaming, releases it on removal and never shares it between vehicles',()=>{
+  const feed=roomAddresses(7),seed=()=>.3;
+  feed.register(7,'wellington',Array.from({length:520},(_,i)=>({x:0,z:10*i+10,street:'Test'})));
+  const flow=createTraffic({role:'host',round:7,track:roadFixture(),lanePath,random:seed,
+    addresses:feed.consume,nearby,ready:()=>true,profileCapacity:5});
+  const p=player(1,1000,2800);
+  for(let i=0;i<15;i++)flow.tick(.1,i/10,p,'normal');
+  assert.equal(flow.population.length,5);
+  const ids=()=>flow.population.map(c=>c.profileId);
+  assert.equal(new Set(ids()).size,5);
+  const before=flow.population.map(c=>[c.profileId,c.plate,c.tripId,c.style]);
+  flow.rebind(roadFixture({prefix:40}));
+  assert.deepEqual(flow.population.map(c=>[c.profileId,c.plate,c.tripId,c.style]),before);
+  flow.tick(1,3,p,'off');
+  assert.equal(flow.profiles.active,0);
+  for(let i=0;i<15;i++)flow.tick(.1,5+i/10,p,'normal');
+  const again=flow.population.find(c=>before.some(([id])=>id===c.profileId));
+  assert.ok(again);
+  const [,plate,trip,style]=before.find(([id])=>id===again.profileId);
+  assert.deepEqual([again.plate,again.style],[plate,style]);
+  assert.notEqual(again.tripId,trip);
+});

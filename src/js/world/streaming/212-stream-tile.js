@@ -734,13 +734,13 @@ function buildSurveyProps(t){
     stream.tileRoot.add(batch);t.meshes.push(batch);
   }
 }
-function buildNzSignals(tile,streets){
-  const track=game.track,near=[];
-  const sites=RallyRuntime.nzSignalSites(streets,tile,{
+function roadSignalSites(tile,streets,track,api){
+  const near=[];
+  return RallyRuntime.nzSignalSites(streets,tile,{
     segments(x,z){
       const lines=[];
-      for(const i of citySamplesNear(x,z,55+track.spatial.maxSpan,near)){
-        const j=nextInRoad(i);if(j<0)continue;
+      for(const i of citySamplesNear(x,z,55+track.spatial.maxSpan,near,track)){
+        const j=nextInRoad(i,track);if(j<0)continue;
         const a=track.samples[i],b=track.samples[j],rd=track.roads[a.road];
         if(a.deck||rd.structure||rd.boreEnds||a.level<-.8)continue;
         lines.push({a,b,id:rd.id});
@@ -749,10 +749,13 @@ function buildNzSignals(tile,streets){
     },
     outer:cityOuterHalfWidth,
     clear(x,z,lines){
-      if(cityBuildingReplaced(x,z)||track.land&&cityWaterAt(track.land,x,z))return false;
+      if(cityBuildingReplaced(x,z,null,null,track,api)||track.land&&cityWaterAt(track.land,x,z))return false;
       return !lines.some(({a,b})=>cityStripHitsBox(a,b,x,z,1,0,.2,.2));
     }
   },TILE);
+}
+function buildNzSignals(tile,streets){
+  const track=game.track,sites=roadSignalSites(tile,streets,track,cityApi);
   if(!sites.length)return;
   for(const s of sites)s.ground=tileSurfaceHeight(tile,s.x,s.z);
   tile.streetPosts=sites.filter(s=>Number.isFinite(s.ground)&&Math.abs(s.ground-s.y)<4);

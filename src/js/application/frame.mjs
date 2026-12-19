@@ -36,6 +36,7 @@ export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,
     time('input',()=>input.update(dt));
     time('shortcuts',shortcuts);
     const paused=race.state==='paused'||pausedByHost();
+    if(paused&&race.personalMap&&!pausedByHost())time('race',()=>race.update(dt));
     if(!paused){
       time('race',()=>race.update(dt));
       time('weather',()=>scene.weather(dt));

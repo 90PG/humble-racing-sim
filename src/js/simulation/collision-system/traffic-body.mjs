@@ -89,8 +89,32 @@ export function resolveBodyPair(a,b,bodyContactPoints){
   return tailA&&resolve(tailA,cabB)||tailB&&resolve(cabA,tailB)||tailA&&tailB&&resolve(tailA,tailB);
 }
 
+// Spatial broad phase for the detailed set. Include every displaced body,
+// including a hidden one, and any vehicle it could hit in the next step.
+export function trafficContactCandidates(players,cars){
+  const out=[],bins=new Map(),seen=new Set(),cell=32;
+  for(const c of cars){
+    const key=Math.floor(c.x/cell)*65536+Math.floor(c.z/cell);
+    if(!bins.has(key))bins.set(key,[]);
+    bins.get(key).push(c);
+  }
+  const around=p=>{
+    for(let i=Math.floor((p.x-44)/cell);i<=Math.floor((p.x+44)/cell);i++)
+      for(let j=Math.floor((p.z-44)/cell);j<=Math.floor((p.z+44)/cell);j++)
+        for(const c of bins.get(i*65536+j)||[]){
+          if(seen.has(c)||Math.abs(p.y-c.y)>3||(p.x-c.x)**2+(p.z-c.z)**2>44**2)continue;
+          seen.add(c);out.push(c);
+        }
+  };
+  for(const p of players)around((p.car??p).position);
+  for(const c of cars)if(c.body)around(c);
+  return out.sort((a,b)=>a.id-b.id);
+}
+
 // Prepare a body on demand. Only commit the switch if the 3D envelopes touch.
-export function trafficBodyContacts(player,cars,sim,prepare){
+export function trafficBodyContacts(player,cars,sim,prepare,onContact){
+  const drivers=Array.isArray(player)?player.slice().sort((a,b)=>a.seat-b.seat):[{seat:'local',car:player}];
+  cars=[...new Map(cars.map(c=>[c.id,c])).values()].sort((a,b)=>a.id-b.id);
   const active=cars.filter(c=>c.body);
   const candidate=new Map();
   function body(c){
@@ -108,7 +132,7 @@ export function trafficBodyContacts(player,cars,sim,prepare){
     candidate.set(c,car);
     return car;
   }
-  function hit(a,c){
+  function hit(a,c,otherId,kind){
     const rig=trailers[c.type];
     const reach=(a.spec.rig?tailReach(a.spec.rig):a.spec.bodyLength/2)+(rig?tailReach(rig):sim.SPEC_BASE[c.type].bodyLength/2)+2;
     if((a.position.x-c.x)**2+(a.position.z-c.z)**2>reach*reach||Math.abs(a.position.y-c.y)>3)return;
@@ -116,6 +140,7 @@ export function trafficBodyContacts(player,cars,sim,prepare){
     if(!resolveBodyPair(a,b,sim.bodyContactPoints))return;
     if(!c.body){c.body=b;active.push(c)}
     sync(c);
+    onContact?.({type:'collision',id:c.id,generation:c.generation??0,otherId,otherKind:kind,reason:'body-contact'});
   }
   function sync(c){
     const b=c.body;
@@ -126,23 +151,32 @@ export function trafficBodyContacts(player,cars,sim,prepare){
     c.braking=true;c.indicator=0;c.reason='impact';
   }
   const motions=new Map();
-  return ()=>{
+  let lastStep;
+  return substep=>{
+    if(substep!=null&&substep===lastStep)return;
+    lastStep=substep;
     for(const c of active){
       const car=c.body;
       const stock=sim.trafficDynamics();
-      if(!motions.has(c))motions.set(c,prepare(car,stock.vehicleWheels));
+      if(!motions.has(c))motions.set(c,prepare(car,stock.vehicleWheels,c));
       const m=motions.get(c);
       car.surface=m.surface;
       stock.stepVehicleMotion(car,m.controls,m.wheels,m.surface,sim.FIXED_DT,m.assists,1,
-        sim.resolveVehicleContacts,m.groundAt);
+        m.resolveContacts??sim.resolveVehicleContacts,m.groundAt);
       car.age+=sim.FIXED_DT;
       sync(c);
     }
-    for(const c of cars)hit(player,c);
+    for(const {seat,car} of drivers)for(const c of cars)hit(car,c,seat,'player');
+    // Process a pair once, even if the first contact activates another
+    // driver in this step. Candidate order never depends on camera culling.
+    const solved=new Set();
     for(const c of active){
       for(const other of cars){
-        if(c===other||other.body&&c.id>other.id)continue;
-        hit(c.body,other);
+        if(c===other)continue;
+        const key=c.id<other.id?c.id+'/'+other.id:other.id+'/'+c.id;
+        if(solved.has(key))continue;
+        solved.add(key);
+        hit(c.body,other,c.id,'traffic');
       }
       sync(c);
     }

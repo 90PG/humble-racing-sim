@@ -233,3 +233,27 @@ test('only a host can settle a network race and an old results timer cannot reop
   timers[0]();
   assert.equal(calls.includes('results'),false);
 });
+
+test('road driving skips circuit gates and arrival, including resets and personal maps',()=>{
+  const {race,car,services,track,calls}=setup();
+  track.roam=true;
+  track.checkpoints=[];
+  let steps=0,resets=0;
+  Object.assign(services.network,{on:true,guest:true,road:true,resetCar(){resets++}});
+  services.roam.online=()=>{steps++;return true};
+  services.roam.advance=()=>assert.fail('circuit arrival');
+  race.start();
+  car.trackIndex=7;
+  race.resetCar();
+  assert.equal(car.trackIndex,7);
+  assert.equal(resets,1);
+  race.update(.016);
+  race.pause();
+  race.update(.016);
+  services.network.frozen=true;
+  race.update(.016);
+  assert.equal(steps,2);
+  assert.equal(race.time,0);
+  assert.equal(race.penalty,0);
+  assert.deepEqual(calls,[]);
+});

@@ -22,7 +22,7 @@ function point(nav,at,i,out){
   return i;
 }
 
-function profile(nav,track){
+function profile(nav,track,room=false){
   const {points,cum,route}=nav,n=points.length,a={},b={};
   const speed=new Float32Array(n),curve=new Float32Array(n),grade=new Float32Array(n);
   const crest=new Float32Array(n),hairpins=[];
@@ -33,6 +33,12 @@ function profile(nav,track){
     // one lane wide at a fork and still have a clear straight ahead.
     const open=!r.roundabout&&(w>=5.85||r.oneway&&w>=3.5);
     speed[i]=open?Infinity:Math.max(8,(w-1.9)*11+8);
+    if(room){
+      const dir=route[i+1]===route[i]-1||route[i-1]===route[i]+1?-1:1;
+      const posted=track.streets?.traffic?.limit(r.id,dir);
+      const limit=posted>0?posted:r.rank<2?100:r.rank<5?50:30;
+      speed[i]=Math.min(speed[i],limit/3.6);
+    }
     point(nav,cum[i]-6,i,a);point(nav,cum[i]+6,i,b);
     // Resolve sustained bends and crests over the distance the car actually
     // travels at speed. Keep the short span for sharp turns and abrupt steps.
@@ -122,7 +128,7 @@ export function pilotConditions(car,sim,weather,abs=true,currentMu=SURFACE_DEFAU
 // Propagate the usable speed of every upcoming corner back to the current
 // station. The horizon grows with stopping distance, including on wet descents.
 export function pilotPlan(nav,track,car,wet,conditions){
-  const plan=nav.pilot??=profile(nav,track);
+  const plan=nav.pilot??=profile(nav,track,!!car.roadSeat);
   const {spec,position}=car,v=Math.max(0,car.speed);
   const {cum,ptr}=nav,at=plan.at=routeStation(nav,position),end=cum.at(-1);
   const ref=plan.ref??={};
@@ -372,7 +378,7 @@ export function avoidTraffic(nav,track,plan,car,cars,dt=0){
     }
   }
   plan.retryIn=Math.max(0,(plan.retryIn||0)-dt);
-  const meeting=blocker?.leaderId===-1&&ux*blocker.fx+uz*blocker.fz<-.65;
+  const meeting=blocker?.leaderId===-1-(car.roadSeat||0)&&ux*blocker.fx+uz*blocker.fz<-.65;
   const waiting=blocker&&(blocker.reason==='signal'||blocker.reason==='follow');
   if(!plan.creep&&!plan.pass&&!plan.backup&&v<.35&&cap<.9&&(meeting||blocker?.reason==='yield'||waiting)&&
     blocker.speed<.15&&blocker.still>1.5&&!plan.retryIn){
@@ -413,7 +419,7 @@ export function avoidTraffic(nav,track,plan,car,cars,dt=0){
   const stopped=plan.speedGoal<.6&&v<.35&&blocker&&!waiting;
   plan.stopTime=stopped?(plan.stopTime||0)+dt:0;
   const jam=plan.blocked&&v<.4&&blocker?.speed<.2&&
-    (blocker.leaderId===-1||blocker.still>55&&blocker.reason!=='signal');
+    (blocker.leaderId===-1-(car.roadSeat||0)||blocker.still>55&&blocker.reason!=='signal');
   plan.stalled=jam&&plan.blocker===blocker?(plan.stalled||0)+dt:0;
   plan.blocker=jam?blocker:null;
   return plan;
@@ -425,7 +431,7 @@ export function reverseForRoom(plan,nav,track,car,cars,st,dt){
   const {position:p,spec,speed}=car,fx=Math.sin(car.yaw),fz=Math.cos(car.yaw);
   const c=plan.blocker;
   if(!plan.backup){
-    if(plan.creep||!c||plan.stalled<1.8||Math.abs(speed)>.15||c.leaderId!==-1||
+    if(plan.creep||!c||plan.stalled<1.8||Math.abs(speed)>.15||c.leaderId!==-1-(car.roadSeat||0)||
       fx*c.fx+fz*c.fz>-.65||(c.x-p.x)**2+(c.z-p.z)**2>7.5**2||
       plan.lastBackup===c)return false;
     plan.backup={x:p.x,z:p.z,elapsed:0,c};

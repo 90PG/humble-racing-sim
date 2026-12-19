@@ -426,3 +426,27 @@ test('a car pulling away from a stop can reach the crossing before the player',(
   slow.path={points:[{...slow,at:0},{x:25,y:0,z:74,at:30}]};
   assert.ok(plan([slow]).speedGoal<plan().speedGoal);
 });
+
+test('a head-on wait belongs to the correct road seat and never triggers another driver',()=>{
+  for(const seat of [1,2,3,4]){
+    const {nav,track,car}=setup();
+    const front={...npc(15,0,0,0,-1),leaderId:-1-seat};
+    car.roadSeat=seat;
+    car.speed=0;
+    assert.ok(reverseForRoom({blocker:front,stalled:2},nav,track,car,[front],{},.05));
+    car.roadSeat=seat%4+1;
+    assert.equal(reverseForRoom({blocker:front,stalled:2},nav,track,car,[front],{},.05),false);
+  }
+});
+
+test('road room pilot brakes before the next posted limit, manual cars keep independent control',()=>{
+  const {track,car,road,plan}=setup(8,1);
+  car.roadSeat=2;
+  track.roads.push({...road,id:2,_start:8});
+  for(let i=8;i<track.samples.length;i++)track.samples[i].road=1;
+  track.streets={traffic:{limit:id=>id===1?100:30}};
+  const next=plan();
+  assert.ok(next.speedGoal<20);
+  assert.ok(next.speedGoal>8);
+  assert.ok(next.speed[8]<=30/3.6+.01);
+});

@@ -1,12 +1,12 @@
 
 // ---------- 车辆组装与车型热切换 ----------
-function solveVehicleGroundPose(car,dt){
+function solveVehicleGroundPose(car,dt,heightAt=contactHeight){
   const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw);
   const {x,z}=car.position;
   let front=0,rear=0,left=0,right=0,frontZ=0,rearZ=0,width=0;
   for(const wheel of car.wheels){
     const wx=car.spec.bicycle?0:wheel.pivot.position.x,wz=wheel.z;
-    const h=contactHeight(x+wx*fz+wz*fx,z-wx*fx+wz*fz,car.trackIndex,car.refY!=null?car.refY:car.position.y);
+    const h=heightAt(x+wx*fz+wz*fx,z-wx*fx+wz*fz,car.trackIndex,car.refY!=null?car.refY:car.position.y);
     const count=car.spec.bike?1:!wheel.front&&car.spec.dimensions?.tandem?4:2;
     if(wheel.front){front+=h/count;frontZ+=wz/count}else{rear+=h/count;rearZ+=wz/count}
     if(wx<0)left+=h/count;else right+=h/count;
@@ -205,29 +205,29 @@ function makeCar(initialType,lite=false){
       this.wheelOmega=Array.from({length:4},(_,i)=>speed/this.wheels[sp.bike?i>>1:i].rolling);
       this.wheelOmegaVis=this.wheelOmega.slice();
     },
-    reset(nearIndex=null,pose=null){
-      if(!pose&&nearIndex==null&&this===game.car&&game.track.park){
-        const hit=game.track.park.nearest(this.position.x,this.position.z,8,this.refY);
-        if(hit&&Math.abs(hit.y-this.refY)<4&&hit.distance<Math.max(hit.trail.width,Math.min(7,this.distance)))pose=game.track.park.pose(hit);
+    reset(nearIndex=null,pose=null,track=game.track){
+      if(!pose&&nearIndex==null&&this===game.car&&track.park){
+        const hit=track.park.nearest(this.position.x,this.position.z,8,this.refY);
+        if(hit&&Math.abs(hit.y-this.refY)<4&&hit.distance<Math.max(hit.trail.width,Math.min(7,this.distance)))pose=track.park.pose(hit);
       }
-      const n=nearIndex==null?game.track.nearest(this.position.x,this.position.z,this.trackIndex,this.refY).index:clamp(nearIndex,0,game.track.count-2),s=game.track.samples[n];
+      const n=nearIndex==null?track.nearest(this.position.x,this.position.z,this.trackIndex,this.refY).index:clamp(nearIndex,0,track.count-2),s=track.samples[n];
       // 按样点复位（发车格 / 助跑点 / 测试传送）：赛线在这里可能离中线好几米，直接摆到线上、车头对准赛线，自动驾驶从第一帧起就在自己的线上
-      const L=nearIndex!=null&&typeof demo!=='undefined'&&demo.line&&demo.line.n===game.track.count?demo.line:null;
+      const L=nearIndex!=null&&typeof demo!=='undefined'&&demo.line&&demo.line.n===track.count?demo.line:null;
       if(pose){this.position.copy(pose.point);this.yaw=pose.yaw}
-      else if(L){const dx=L.qx[Math.min(game.track.count,n+1)]-L.qx[Math.max(0,n-1)],dz=L.qz[Math.min(game.track.count,n+1)]-L.qz[Math.max(0,n-1)];this.position.set(L.qx[n],s.p.y,L.qz[n]);this.yaw=Math.atan2(dx,dz)}
+      else if(L){const dx=L.qx[Math.min(track.count,n+1)]-L.qx[Math.max(0,n-1)],dz=L.qz[Math.min(track.count,n+1)]-L.qz[Math.max(0,n-1)];this.position.set(L.qx[n],s.p.y,L.qz[n]);this.yaw=Math.atan2(dx,dz)}
       else{this.position.copy(s.p);this.yaw=Math.atan2(s.t.x,s.t.z)}
-      if(this===game.car&&game.track.nation==='nz'&&settings.traffic!=='off'&&trafficAvailable()){
-        if(!pose&&!L)this.position.addScaledVector(s.r,roamLaneOffset(s,game.track.roads[s.road]));
+      if(this===game.car&&track.nation==='nz'&&settings.traffic!=='off'&&trafficAvailable()){
+        if(!pose&&!L)this.position.addScaledVector(s.r,roamLaneOffset(s,track.roads[s.road]));
       }
       this.refY=pose?.point.y??s.p.y;
       this.velocity.set(0,0,0);this.speed=this.lateral=this.ax=this.ay=0;
       this.sPitch=this.sPitchV=this.sRoll=this.sRollV=0;
       this.yawRate=this.loadAx=this.loadAy=this.steerAngle=this.wheelspin=this.slip=this.reverseHold=this.reversePedal=this.brakePedal=0;
       this.steerReq=this.kbSelf=this.kbCounter=this.kbSlide=0;this.kbLimit=null; // 转向助理状态不得跨复位残留（NaN/满舵卡死一并清掉）
-      this.distance=0;this.surface=pose?.trail?'gravel':game.track.surface(n,0);this.offroad=false;
+      this.distance=0;this.surface=pose?.trail?'gravel':track.surface(n,0);this.offroad=false;
       resetPowertrain(this);
       this.trackIndex=n;
-      solveVehicleGroundPose(this,0);
+      solveVehicleGroundPose(this,0,track.contactHeight);
       if(this.semi)this.semi.pivot.rotation.set(0,0,0);
       if(this===game.car){
         cameraSnap=true;

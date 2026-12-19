@@ -1104,24 +1104,24 @@ function cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatia
 }
 
 const cityNearestTmp=[];
-function cityNearest(x,z,hint=-1,y=null){
-  const P=game.track.positions;
+function cityNearest(x,z,hint=-1,y=null,track=game.track){
+  const P=track.positions;
   let best=Infinity,index=-1,distance=Infinity;
   for(const r of [45,90,180,360,750,1500,3200,7200,16000]){
-    for(const i of citySamplesNear(x,z,r,cityNearestTmp)){
+    for(const i of citySamplesNear(x,z,r,cityNearestTmp,track)){
       const j=i*4,d=(P[j]-x)**2+(P[j+2]-z)**2;
       const score=y==null?d:d+((P[j+1]-y)*4)**2;
       if(score<best){best=score;index=i;distance=d}
     }
     if(best<=r*r)break;
   }
-  if(index<0)index=game.track.startIndex??0;
+  if(index<0)index=track.startIndex??0;
   // A side street can have a nearer centre than the outer lane of a wide
   // road. Keep the driven strip only while a local projection lies on it.
-  const S=game.track.samples,previous=hint>=0?S[hint]:null;
+  const S=track.samples,previous=hint>=0?S[hint]:null;
   if(previous&&previous.road!==S[index].road&&y!=null){
-    const rd=game.track.roads[previous.road];
-    if(rd.datum||game.track.nation==='nz'&&rd.rank<=2&&rd.structure===0&&!rd.boreApproach){
+    const rd=track.roads[previous.road];
+    if(rd.datum||track.nation==='nz'&&rd.rank<=2&&rd.structure===0&&!rd.boreApproach){
       let closest=Infinity,match=-1;
       for(let k=Math.max(hint-2,rd._start);k<Math.min(hint+2,rd._end);k++){
         const a=S[k],b=S[k+1],dx=b.p.x-a.p.x,dz=b.p.z-a.p.z;
@@ -1143,7 +1143,7 @@ function cityNearest(x,z,hint=-1,y=null){
   const sample=S[index];
   let roadDistance=Math.sqrt(distance);
   if(Number.isFinite(roadDistance)){
-    roadFoot(index,x,z);
+    roadFoot(index,x,z,track);
     if(Number.isFinite(footD))roadDistance=footD;
   }
   return {index,distance:roadDistance,sample,p:sample.p};
@@ -1151,32 +1151,32 @@ function cityNearest(x,z,hint=-1,y=null){
 
 // 只检查已确认的水域。允许车辆经过跨水道路、路肩和下穿隧道。
 const cityWaterTmp=[];
-function cityCarInWater(car){
-  const {x,z}=car.position,track=game.track,land=track.land;
+function cityCarInWater(car,track=game.track){
+  const {x,z}=car.position,land=track.land;
   if(!cityWaterAt(land,x,z))return false;
   const y=car.refY??car.position.y;
   const trail=track.park?.nearest(x,z,2,y);
   if(trail?.s.deck&&Math.abs(trail.y-y)<1.5&&trail.distance<trail.trail.width*.5+.2)return false;
   const reach=track.spatial.maxSpan+track.width*.5+CITY_SHOULDER_WIDTH+1;
-  for(const i of citySamplesNear(x,z,reach,cityWaterTmp)){
-    roadFoot(i,x,z);
+  for(const i of citySamplesNear(x,z,reach,cityWaterTmp,track)){
+    roadFoot(i,x,z,track);
     if(footD<=footWidth+1&&Math.abs(footY-y)<1.6)return false;
   }
   // 岸线经过米级简化，近岸不足一辆车宽的误差不触发复位。
   return cityWaterAt(land,x-1.5,z)&&cityWaterAt(land,x+1.5,z)&&
     cityWaterAt(land,x,z-1.5)&&cityWaterAt(land,x,z+1.5);
 }
-function cityGroundHeight(x,z,tileVertex=null){
-  const base=cityApi.terrain(x,z),feet=cityGroundFeet;
-  let wellington=cityApi.id==='wellington';
-  const water=tileVertex?tileVertex.water:cityWaterAt(game.track.land,x,z);
+function cityGroundHeight(x,z,tileVertex=null,track=game.track,api=cityApi){
+  const base=api.terrain(x,z),feet=cityGroundFeet;
+  let wellington=api.id==='wellington';
+  const water=tileVertex?tileVertex.water:cityWaterAt(track.land,x,z);
   feet.clear();
-  for(const i of samplesNear(x,z,39,cityGroundTmp)){
-    const s=game.track.samples[i];
-    roadFoot(i,x,z);
+  for(const i of citySamplesNear(x,z,39,cityGroundTmp,track)){
+    const s=track.samples[i];
+    roadFoot(i,x,z,track);
     const offset=footD-footWidth;
     if(offset>=CITY_VERGE_WIDTH+CITY_VERGE_BLEND)continue;
-    const road=ROAM_ROADS[s.road],previous=feet.get(road);
+    const road=(track.roads||ROAM_ROADS)[s.road],previous=feet.get(road);
     if(road.datum||road.roadProfile)wellington=true;
     // Use the closest projection on each road. Farther samples on the same
     // downhill bend must not lower the verge beside this cross-section.
@@ -1188,7 +1188,7 @@ function cityGroundHeight(x,z,tileVertex=null){
   }
   // A 2.5 m terrain triangle can span the pavement boundary. Carry the cut
   // past the shoulder so its interpolated interior stays below the road.
-  const pad=wellington||game.track.nation==='japan'?Math.SQRT2*FINE_CELL:0;
+  const pad=wellington||track.nation==='japan'?Math.SQRT2*FINE_CELL:0;
   let underpassBed=Infinity,pavement=Infinity,bedLimit=Infinity,error=0,weight=0,closest=Infinity,cut=0,portal=0,bedTop1=-Infinity,bedTop2=-Infinity;
   let boreRoof=-Infinity;
   let bankWeight=0,bankHeight=0;
@@ -1196,14 +1196,14 @@ function cityGroundHeight(x,z,tileVertex=null){
     const {offset,height,deck}=foot,underRoad=offset<=0;
     // Decide once at the closest projection, so a distant low abutment
     // cannot fill the open space below the span.
-    if(deck&&height-DECK_THICK-cityApi.terrain(foot.x,foot.z)>=2.2)continue;
+    if(deck&&height-DECK_THICK-api.terrain(foot.x,foot.z)>=2.2)continue;
     if(road.structure===-1){
       // A DEM samples the hill above a real portal. Classify the approach
       // and roof by distance into the mapped bore, even at a deep entrance.
       if(road.boreEnds){
         if(offset<=Math.SQRT2*FINE_CELL+.25){
           const lip=road.boreEnds.find(k=>{
-            const p=game.track.samples[k].p;
+            const p=track.samples[k].p;
             return Math.hypot(foot.x-p.x,foot.z-p.z)<FINE_CELL*.75;
           });
           if(lip!=null){
@@ -1216,7 +1216,7 @@ function cityGroundHeight(x,z,tileVertex=null){
         }
         continue;
       }
-      const depth=cityApi.terrain(foot.x,foot.z)-height;
+      const depth=api.terrain(foot.x,foot.z)-height;
       if(road.linedBore){
         const distance=Math.min(Math.hypot(foot.x-207882,foot.z-98458),Math.hypot(foot.x-206461,foot.z-99816));
         if(offset<pad+1){
@@ -1287,24 +1287,24 @@ function cityGroundHeight(x,z,tileVertex=null){
   return Math.min(underpassBed,cut<0?Math.min(graded,base+cut):graded);
 }
 
-function cityMergeOpening(i,x,y,z){
-  const s=game.track.samples[i],road=ROAM_ROADS[s.road];
+function cityMergeOpening(i,x,y,z,track=game.track){
+  const s=track.samples[i],road=(track.roads||ROAM_ROADS)[s.road];
   for(const at of road.anchors){
     if(Math.abs(at-i)>12)continue;
-    const group=game.track.junctionBySample.get(at);
+    const group=track.junctionBySample.get(at);
     if(!group)continue;
     for(const other of group){
-      const link=ROAM_ROADS[game.track.samples[other].road];
+      const link=(track.roads||ROAM_ROADS)[track.samples[other].road];
       if(link===road)continue;
       // 同向延续的桥头不需要侧向开口，保留最末一段护栏。
       const deckJoint=road.datum&&link.datum&&road.structure===1&&link.structure===1&&group.length===2;
       if((road.overWater||deckJoint)&&(at===road._start||at===road._end)&&(other===link._start||other===link._end)){
-        const a=game.track.samples[at],b=game.track.samples[other];
+        const a=track.samples[at],b=track.samples[other];
         if(Math.abs(a.t.dot(b.t))>.96)continue;
       }
       const end=Math.min(link._end,other+12);
       for(let j=Math.max(link._start,other-12);j<end;j++){
-        const a=game.track.samples[j],b=game.track.samples[j+1],dx=b.p.x-a.p.x,dz=b.p.z-a.p.z;
+        const a=track.samples[j],b=track.samples[j+1],dx=b.p.x-a.p.x,dz=b.p.z-a.p.z;
         const t=clamp(((x-a.p.x)*dx+(z-a.p.z)*dz)/(dx*dx+dz*dz||1),0,1);
         if(Math.abs(lerp(a.p.y,b.p.y,t)-y)>=1.1)continue;
         const width=lerp(a.w,b.w,t);
@@ -1481,16 +1481,16 @@ function cityLandmarkReplaces(m,x,z,w=0,d=0){
   if(m.blocks)return m.blocks.some(([bx,bz])=>Math.abs(x-bx)<1.6&&Math.abs(z-bz)<1.6);
   return Math.abs(x-m.x)<m.rx+w*.25&&Math.abs(z-m.z)<m.rz+d*.25;
 }
-function cityBuildingReplaced(x,z,w,d){
-  if(game.track.tsukubaFootprint?.(x,z))return true;
-  if(game.track.nation==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined'&&NZ_SCENIC_ACCESS.some(({lot:[l,a,r,b]})=>
+function cityBuildingReplaced(x,z,w,d,track=game.track,api=cityApi){
+  if(track.tsukubaFootprint?.(x,z))return true;
+  if(track.nation==='nz'&&typeof NZ_SCENIC_ACCESS!=='undefined'&&NZ_SCENIC_ACCESS.some(({lot:[l,a,r,b]})=>
     x>l&&x<r&&z>a&&z<b))return true;
-  return (cityApi.buildingMasks||cityApi.landmarks).some(m=>cityLandmarkReplaces(m,x,z,w,d));
+  return (api.buildingMasks||api.landmarks).some(m=>cityLandmarkReplaces(m,x,z,w,d));
 }
 // Foundations extend to the lowest corner of a block. Even when the
 // building centre is on the hillside, its downhill wall can seal a portal.
-function cityFacadeClearance(i,a,b){
-  const r=ROAM_ROADS[a.road];
+function cityFacadeClearance(i,a,b,track=game.track){
+  const r=(track.roads||ROAM_ROADS)[a.road];
   if(r.boreEnds)return Math.max(a.p.y,b.p.y)+(r.clearance??CITY_TUNNEL_CLEARANCE)+.12;
   if(!r.boreApproach?.has(i)&&a.level<=-.9&&b.level<=-.9)return -Infinity;
   return Infinity;
@@ -1719,6 +1719,7 @@ function* cityNavSteps(from,to,avoid,layers,due){
   const prev=new Map(),cost=new Map([[from,0]]),queue=[];
   function relax(graph,i,j,w,g,nextGraph=graph){
     const {owner,fast,P}=graph;
+    if(game.roadRegion&&!RallyRuntime.roadLinkInRegion(game.roadRegion.outline,graph.track,i,j,nextGraph.track))return;
     if(avoid&&owner(i)===avoid.road&&owner(j)===avoid.road&&
       Math.min(i,j)<=avoid.lo&&Math.max(i,j)>=avoid.hi)return;
     // Price a multi-point departure turn once. A goal behind the car
@@ -1897,8 +1898,8 @@ function cityInLimits(limits,x,z){
 
 // Extend the opening over the first metres of each approach. Clipping a
 // neighbour's lining uses the traffic lane and keeps a narrow divider.
-function cityTunnelCuts(x,z,radius,exclude=-1){
-  const t=game.track,cuts=[];
+function cityTunnelCuts(x,z,radius,exclude=-1,t=game.track){
+  const cuts=[];
   const {boreSpans,x0,z0,nx,maxSpan}=t.spatial;
   if(!boreSpans?.size)return cuts;
   const reach=radius+maxSpan+t.width*.5+10;
@@ -1955,11 +1956,11 @@ function cityTunnelCuts(x,z,radius,exclude=-1){
 }
 
 // Covered roads stay separate from the upper terrain. A simple shell makes them readable from inside.
-function cityTunnelFaces(start,end){
-  const samples=game.track.samples,pos=[],idx=[];
+function cityTunnelFaces(start,end,track=game.track,api=cityApi){
+  const samples=track.samples,pos=[],idx=[];
   for(let i=start;i<end;i++){
-    if(nextInRoad(i)!==i+1)continue;
-    const a=samples[i],b=samples[i+1],rd=ROAM_ROADS[a.road];
+    if(nextInRoad(i,track)!==i+1)continue;
+    const a=samples[i],b=samples[i+1],rd=(track.roads||ROAM_ROADS)[a.road];
     if((rd.structure!==-1&&!rd.openApproach)||(!rd.linedBore&&!rd.boreEnds&&Math.min(a.level,b.level)>-.12))continue;
     const base=pos.length/3,firstFace=idx.length;
     for(const s of [a,b]){
@@ -1967,7 +1968,7 @@ function cityTunnelFaces(start,end){
         const width=Math.max(s.w*.5,cityOuterHalfWidth(s,side)-.05);
         const x=s.p.x+s.r.x*width*side,z=s.p.z+s.r.z*width*side;
         const bottom=s.p.y-.11,ceiling=s.p.y+(rd.clearance??CITY_TUNNEL_CLEARANCE);
-        const top=rd.openApproach?cityApi.terrain(x,z)-.04:rd.linedBore||rd.boreEnds||s.level<=-CITY_TUNNEL_COVER?ceiling:Math.min(ceiling,cityApi.terrain(x,z)-.04);
+        const top=rd.openApproach?api.terrain(x,z)-.04:rd.linedBore||rd.boreEnds||s.level<=-CITY_TUNNEL_COVER?ceiling:Math.min(ceiling,api.terrain(x,z)-.04);
         pos.push(x,bottom,z,x,Math.max(bottom,top),z);
       }
     }
@@ -1975,7 +1976,7 @@ function cityTunnelFaces(start,end){
       const k=base+side;
       if(rd.openApproach){
         const x=(pos[k*3]+pos[(k+4)*3])*.5,z=(pos[k*3+2]+pos[(k+4)*3+2])*.5;
-        if(cityMergeOpening(i,x,(a.p.y+b.p.y)*.5,z))continue;
+        if(cityMergeOpening(i,x,(a.p.y+b.p.y)*.5,z,track))continue;
       }
       idx.push(k,k+1,k+4,k+1,k+5,k+4);
     }
@@ -1989,7 +1990,7 @@ function cityTunnelFaces(start,end){
         const face=pos.length/3;
         for(const side of [1,3]){
           const v=(base+j*4+side)*3,x=pos[v],y=pos[v+1],z=pos[v+2];
-          pos.push(x,y,z,x,Math.max(y+.35,cityApi.terrain(x,z)),z);
+          pos.push(x,y,z,x,Math.max(y+.35,api.terrain(x,z)),z);
         }
         idx.push(face,face+1,face+2,face+1,face+3,face+2);
       }
@@ -2047,7 +2048,7 @@ function cityTunnelFaces(start,end){
       idx.push(roof,roof+1,roof+2,roof+1,roof+3,roof+2);
     }
     if(rd.boreEnds){
-      const cuts=cityTunnelCuts(a.p.x,a.p.z,a.w+8,a.road);
+      const cuts=cityTunnelCuts(a.p.x,a.p.z,a.w+8,a.road,track);
       if(cuts.length){
         const faces=idx.splice(firstFace);
         for(let j=0;j<faces.length;j+=3)RallyRuntime.clipTunnelFace(cuts,pos,idx,pos,faces[j],faces[j+1],faces[j+2]);
@@ -2109,13 +2110,13 @@ function cityOutlineEdges(points){
 }
 
 // 道路与实际外墙求交。矩形包围盒会把 L 形楼的内凹空地误当成墙。
-function cityOutlineFloor(near,x,z,radius,edges){
+function cityOutlineFloor(near,x,z,radius,edges,track=game.track){
   let floor=-Infinity;
   for(const i of near){
-    const j=nextInRoad(i);
+    const j=nextInRoad(i,track);
     if(j<0)continue;
-    const a=game.track.samples[i],b=game.track.samples[j];
-    const limit=cityFacadeClearance(i,a,b);
+    const a=track.samples[i],b=track.samples[j];
+    const limit=cityFacadeClearance(i,a,b,track);
     if(limit<=floor||!cityStripHitsBox(a,b,x,z,1,0,radius,radius))continue;
     for(const {p,q,len,c,s} of edges){
       if(cityStripHitsBox(a,b,x+(p.x+q.x)*.5,z+(p.y+q.y)*.5,c,s,len*.5,.08)){floor=limit;break}
@@ -2211,4 +2212,81 @@ function* cityFootprints(tile,detail,houses,grid){
   const mesh=new T.Mesh(g,asset('mat:city-outline',()=>cityBlockMaterial(true)));
   mesh.castShadow=mesh.receiveShadow=true;
   tile.geos.push(g);tile.meshes.push(mesh);stream.tileRoot.add(mesh);
+}
+
+// Road rooms use the survey geometry directly. No meshes, tile jobs or
+// visibility checks are needed to query a wall, a bridge or a tunnel.
+function roadPhysicsObstacles(track,api,cx,cz,half){
+  const obs=[],near=[],index=track.survey?.index,seen=new Set();
+  const wall=(a,b,height,label,r)=>obs.push({
+    x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2,r,label,
+    rail:{x:(b.x-a.x)/2,y:(b.y-a.y)/2,z:(b.z-a.z)/2,height}
+  });
+  function outline(x,z,points,height){
+    const key=x+','+z;
+    if(seen.has(key)||points.length<3||cityBuildingReplaced(x,z,null,null,track,api))return;
+    seen.add(key);
+    const radius=Math.max(...points.map(p=>p.length()));
+    if(Math.max(Math.abs(x-cx),Math.abs(z-cz))>radius+half+4)return;
+    const edges=cityOutlineEdges(points);
+    const floor=cityOutlineFloor(citySamplesNear(x,z,radius+32,near,track),x,z,radius,edges,track);
+    if(floor===Infinity)return;
+    const top=api.terrain(x,z)+(height||6);
+    const vertex=p=>({x:x+p.x,z:z+p.y,y:Math.max(floor,api.terrain(x+p.x,z+p.y)-1)});
+    for(const {p,q,len} of edges){
+      if(len<.02)continue;
+      const a=vertex(p),b=vertex(q);
+      if(top>Math.min(a.y,b.y))wall(a,b,top-Math.min(a.y,b.y),'建筑外墙',.1);
+    }
+  }
+  function ring(x,z,points,h,absolute){
+    const v=[];
+    for(let i=0;i<points.length;i+=2)
+      v.push(new T.Vector2(points[i]-(absolute?x:0),points[i+1]-(absolute?z:0)));
+    outline(x,z,v,h);
+  }
+  const reach=half+165;
+  for(let i=Math.floor((cx-reach)/TILE);i<=Math.floor((cx+reach)/TILE);i++){
+    for(let j=Math.floor((cz-reach)/TILE);j<=Math.floor((cz+reach)/TILE);j++){
+      const key=tileKey(i,j);
+      for(const home of index?.tiles(i,j)||[]){
+        if(Math.max(Math.abs(home.x-cx),Math.abs(home.z-cz))<=half+40)ring(home.x,home.z,home.ring,home.ridge,false);
+      }
+      const details=track.details.filter(d=>d.tiles[key]?.[0]?.length);
+      for(const d of details)for(const [x,z,h,points] of d.tiles[key][0]){
+        if(Math.max(Math.abs(x-cx),Math.abs(z-cz))>reach)continue;
+        ring(x,z,points,h,true);
+      }
+      for(const [x,z,w,d,h,angle] of track.blocks.get(key)||[]){
+        if(Math.max(Math.abs(x-cx),Math.abs(z-cz))>half+4+Math.hypot(w,d)/2||
+           details.some(p=>Math.max(Math.abs(x-p.origin[0]),Math.abs(z-p.origin[1]))<p.radius))continue;
+        const measured=index?.lookup(x,z,Math.hypot(w,d)*.5);
+        if(measured?.home)continue;
+        if(measured?.ring){ring(measured.x,measured.z,measured.ring,h,false);continue}
+        const c=Math.cos(angle),s=Math.sin(angle);
+        outline(x,z,[[-1,-1],[-1,1],[1,1],[1,-1]].map(([u,v])=>
+          new T.Vector2((c*u*w+s*v*d)/2,(c*v*d-s*u*w)/2)),h);
+      }
+    }
+  }
+  for(const i of citySamplesNear(cx,cz,half+track.spatial.maxSpan+track.width+6,[],track)){
+    const s=track.samples[i],road=track.roads[s.road];
+    if(i>=road._end)continue;
+    if(road.structure===-1||road.openApproach){
+      const {pos,idx}=cityTunnelFaces(i,i+1,track,api);
+      registerTunnelFaces({obs},pos,idx);
+    }
+    if(!(s.deck&&track.samples[i+1].deck)&&!waterBridge(road,track))continue;
+    for(const side of [-1,1]){
+      const edge=k=>{
+        const a=track.samples[k],width=side*(a.w*.5+.5);
+        if(a.section?.inner===side&&a.section.shoulder<.75)return;
+        const x=a.p.x+a.r.x*width,z=a.p.z+a.r.z*width,y=a.p.y-CITY_SHOULDER_DROP;
+        if(!cityMergeOpening(k,x,y,z,track))return {x,y:y+.3,z};
+      };
+      const a=edge(i),b=edge(i+1);
+      if(a&&b&&!deckRailHitsLane(track,a,b,near))wall(a,b,.7,'护栏',.15);
+    }
+  }
+  return obs;
 }
