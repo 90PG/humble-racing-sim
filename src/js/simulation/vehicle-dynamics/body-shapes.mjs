@@ -1,4 +1,5 @@
 'use strict';
+import {e60Nose} from './e60-nose.mjs';
 import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
@@ -313,6 +314,7 @@ const CAR_SHAPES={
   // https://www.auto-brochures.com/makes/BMW/5%20Series/BMW_US%205Series_2009.pdf#page=28
   // deck.glassEdge 为后窗下沿从中心到 C 柱的 [x, y, z]，与行李厢盖共边。
   e60535d:{
+    bonnetMesh:e60Nose,
     rimColor:0xb9c1c8,sill:.166,frontSill:.184,valanceInset:.068,sideTaper:.091,archLiners:true,headIntensity:.46,
     fenderLine:.948,
     body:[[-2.547,.66,1.062],[-1.924,.868,1.038,.009,.386],

@@ -642,6 +642,33 @@ test('representative alloys have the right number of visible spokes, including t
   }
 });
 
+test('E60 white headlamps share their perimeter with the bonnet and sweep back over the arch',()=>{
+  const {shell}=models.e60535d;
+  const lamp=shell.children.find(o=>o.material===shell.userData.headlamps.head);
+  const edges=mesh=>{
+    const p=mesh.geometry.attributes.position,seen=new Set();
+    const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
+    for(let i=0;i<p.count;i+=3){
+      for(let j=0;j<3;j++){
+        const a=key(i+j),b=key(i+(j+1)%3);
+        if(!seen.delete(b+'|'+a))seen.add(a+'|'+b);
+      }
+    }
+    return seen;
+  };
+  const paint=edges(shell.children[0]),rim=edges(lamp);
+  assert.ok(rim.size>0);
+  for(const edge of rim)assert.ok(paint.has(edge.split('|').reverse().join('|')),edge);
+  const p=lamp.geometry.attributes.position;
+  for(const sign of [-1,1]){
+    const points=Array.from({length:p.count},(_,i)=>new T.Vector3().fromBufferAttribute(p,i))
+      .filter(v=>v.x*sign>0);
+    const tip=points.reduce((a,b)=>a.z<b.z?a:b);
+    assert.ok(tip.z>1.72&&tip.z<1.77&&tip.y>.79&&tip.y<.83);
+    assert.ok(points.every(v=>Math.abs(v.x)<.855));
+  }
+});
+
 test('E60 rear glass bows into a short raised boot lid and meets it without a step',()=>{
   const {shell,paint}=models.e60535d;
   shell.updateMatrixWorld(true);
