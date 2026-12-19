@@ -284,11 +284,12 @@ function* buildDeckChunk(ctx){
     const thickness=low?.52:DECK_THICK;
     const W=(S[a].w||game.track.width)*.5,W2=game.track.cityMap?cityOuterHalfWidth(S[a]):W+1.1,span=2*W2-.8;
     // 封闭桥板放在铺装之下。上表面需要参与阴影深度绘制，才能遮住下层道路。
+    const {x:x0,z:z0}=S[a].p;
     const pos=[],idx=[];
     const section=s=>{
       for(const side of [-1,1]){
         const half=game.track.cityMap?cityOuterHalfWidth(s,side):(s.w||game.track.width)*.5+1.1;
-        const x=s.p.x+s.r.x*half*side,z=s.p.z+s.r.z*half*side;
+        const x=s.p.x-x0+s.r.x*half*side,z=s.p.z-z0+s.r.z*half*side;
         // 顶面离铺装至少 6cm（城市）/9cm（郊野）：旧缝隙 1.2cm/3cm 小于阴影像素，顶面参与阴影深度
         // 绘制后会把路面啃出波纹；几何缝隙拉大后即使法线偏移不够也不会贴脸打架。
         pos.push(x,s.p.y-(game.track.cityMap?CITY_SHOULDER_DROP+.06:.18),z,x,s.p.y-thickness,z);
@@ -318,8 +319,9 @@ function* buildDeckChunk(ctx){
     g.setIndex(idx);
     g.computeVertexNormals();
     g.computeBoundingBox();
-    (ctx.cameraStructures??=[]).push(g);
     const slab=new T.Mesh(g,concrete);
+    slab.position.set(x0,0,z0);
+    (ctx.cameraStructures??=[]).push(slab);
     slab.userData.roadDeck=1;
     slab.castShadow=slab.receiveShadow=true;
     ctx.geos.push(g);
@@ -332,6 +334,7 @@ function* buildDeckChunk(ctx){
       posts.push(b);
       const cap=posts.length*2,rail=chunkInst(ctx,'geo:railS',()=>mergeGeo([[new T.BoxGeometry(.05,.3,1),0xb9c0c6,xform()]]),'mat:railS',()=>propMat(.55,.4),cap),
             post=chunkInst(ctx,'geo:rpostS',()=>mergeGeo([[new T.BoxGeometry(.11,.74,.11),0x555b61,xform(0,.37,0)]]),'mat:rpostS',()=>propMat(.5,.6),cap);
+      rail.position.copy(slab.position);post.position.copy(slab.position);
       let rc=0,pc=0;
       for(const sd of[-1,1]){
         let prev=null;
@@ -340,12 +343,12 @@ function* buildDeckChunk(ctx){
           if(s.section?.inner===sd&&s.section.shoulder<.75||game.track.roam&&roamMergeOpening(k,x,y,z)){prev=null;continue}
           const current={x,y,z},check=game.track.nation==='nz'||game.track.cityId==='wellington';
           if(check&&deckRailHitsLane(game.track,current,current,deckTmp)){prev=null;continue}
-          setInst(post,pc++,x,y,z,Math.atan2(s.t.x,s.t.z));
+          setInst(post,pc++,x-x0,y,z-z0,Math.atan2(s.t.x,s.t.z));
           if(prev&&(!check||!deckRailHitsLane(game.track,prev,current,deckTmp))){
             const len=Math.hypot(x-prev.x,z-prev.z),spans=Math.ceil(len/.26),lo=Math.min(y,prev.y),hi=Math.max(y,prev.y);
             for(let q=0;q<spans;q++){const t=q/spans;ctx.obs.push({x:lerp(prev.x,x,t),z:lerp(prev.z,z,t),r:.15,label:'护栏',y0:lo+.3,y1:hi+1,tag:ctx.k})}
             _v.set(x-prev.x,y-prev.y,z-prev.z).normalize();_q.setFromUnitVectors(_Z,_v);
-            _v.set((prev.x+x)/2,(prev.y+y)/2+.62,(prev.z+z)/2);_s.set(1,1,len+.06);_m.compose(_v,_q,_s);rail.setMatrixAt(rc++,_m);
+            _v.set((prev.x+x)/2-x0,(prev.y+y)/2+.62,(prev.z+z)/2-z0);_s.set(1,1,len+.06);_m.compose(_v,_q,_s);rail.setMatrixAt(rc++,_m);
           }
           prev=current;
         }

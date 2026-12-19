@@ -1369,7 +1369,7 @@ function cityBlockMaterial(outline=false,nz=false){
       vec2 bays=max(vec2(1.),floor(vec2(spanM,wallHeight)/vec2(3.5,3.2)+.5));
       vBays=vec3(uv.x*bays.x,(1.-(1.-uv.y)*sizeM.y/wallHeight)*bays.y,normal.y);
       vBlockTint=roofTint;
-      vStyle=vec2(fract(dot(instanceMatrix[3].xz,vec2(.037,.053))),bays.y);
+      vStyle=vec2(fract(dot(modelMatrix[3].xz+instanceMatrix[3].xz,vec2(.037,.053))),bays.y);
     `);
     shader.fragmentShader=vary+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
@@ -1638,6 +1638,7 @@ function* cityBoxBuildings(tile,blocks,details,houses,grid){
     heights=new T.InstancedBufferAttribute(new Float32Array(blocks.length),1);
     geo.setAttribute('wallHeight',heights);
     mesh=new T.InstancedMesh(geo,asset('mat:city-block',cityBlockMaterial),blocks.length);
+    mesh.position.set(tile.x0,0,tile.z0);
     cursor=new T.Object3D();
   }
   const color=new T.Color();
@@ -1676,7 +1677,7 @@ function* cityBoxBuildings(tile,blocks,details,houses,grid){
       cityNzOutline(houses,tile,x,z,corners,y,bottom,h);
       continue;
     }
-    cursor.position.set(x,(y+h+bottom)*.5,z);
+    cursor.position.set(x-tile.x0,(y+h+bottom)*.5,z-tile.z0);
     cursor.rotation.y=angle;
     cursor.scale.set(w,y+h-bottom,d);
     heights.setX(index,h);
@@ -2079,13 +2080,16 @@ function buildCityTunnels(ctx){
   const {pos,idx}=cityTunnelFaces(ctx.a,ctx.b);
   if(!idx.length)return;
   registerTunnelFaces(ctx,pos,idx);
+  const x0=pos[0],z0=pos[2];
+  for(let i=0;i<pos.length;i+=3){pos[i]-=x0;pos[i+2]-=z0}
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   geometry.setIndex(idx);
   geometry.computeVertexNormals();
   const mesh=new T.Mesh(geometry,cityTunnelMaterial());
   geometry.computeBoundingBox();
-  (ctx.cameraStructures??=[]).push(geometry);
+  mesh.position.set(x0,0,z0);
+  (ctx.cameraStructures??=[]).push(mesh);
   mesh.name=cityApi.label+'隧道衬砌';
   mesh.receiveShadow=true;
   ctx.group.add(mesh);
@@ -2187,7 +2191,7 @@ function* cityFootprints(tile,detail,houses,grid){
     }
     const floors=Math.max(1,Math.round(h/3.35));
     const vertex=(p,height,u,v,roof)=>{
-      pos.push(x+p.x,height,z+p.y);uv.push(u,v);style.push(seed,floors,roof);rgb.push(color.r,color.g,color.b);
+      pos.push(x-tile.x0+p.x,height,z-tile.z0+p.y);uv.push(u,v);style.push(seed,floors,roof);rgb.push(color.r,color.g,color.b);
     };
     color.setHSL(seed<.47?.085:.57,.075+seed*.07,.35+vhash(x,z,261)*.32);
     for(const {p,q,len} of edges){
@@ -2210,6 +2214,7 @@ function* cityFootprints(tile,detail,houses,grid){
     g.setAttribute(name,new T.Float32BufferAttribute(values,size));
   g.setIndex(idx);g.computeVertexNormals();
   const mesh=new T.Mesh(g,asset('mat:city-outline',()=>cityBlockMaterial(true)));
+  mesh.position.set(tile.x0,0,tile.z0);
   mesh.castShadow=mesh.receiveShadow=true;
   tile.geos.push(g);tile.meshes.push(mesh);stream.tileRoot.add(mesh);
 }

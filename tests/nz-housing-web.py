@@ -186,9 +186,10 @@ MESHES="""()=>{
      }else if(g.attributes.facade){
        render(o,meshes.legacy,a=>g.attributes.facade.getZ(a)===1);
      }else if(o.isInstancedMesh&&g.attributes.wallHeight){
+       o.updateWorldMatrix(true,false);
        const m=new T.Matrix4();
        for(let i=0;i<o.count;i++){
-         o.getMatrixAt(i,m);
+         o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);
          const p=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,z])=>new T.Vector3(x,0,z).applyMatrix4(m));
          for(const tri of [[0,1,2],[0,2,3]])meshes.legacy.push(tri.flatMap(k=>[p[k].x,p[k].z]));
        }

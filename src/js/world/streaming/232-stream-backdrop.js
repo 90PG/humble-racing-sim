@@ -72,14 +72,14 @@ function buildStreamBackdrop(){
 }
 function updateMountains(S,cx,cz,cy){
   if(Math.hypot(cx-S.mtnAx,cz-S.mtnAz)<70)return;
-  S.mtnAx=cx;S.mtnAz=cz;
+  S.mtnAx=cx;S.mtnAz=cz;S.mtn.position.set(cx,0,cz);
   const M=game.stageDef.mtn,cell=MTN_CELL,im=S.mtn,salt=S.mtnSalt;let k=0;
   for(let ix=Math.floor((cx-1560)/cell);ix<=Math.floor((cx+1560)/cell);ix++)for(let iz=Math.floor((cz-1560)/cell);iz<=Math.floor((cz+1560)/cell);iz++){
     if(Math.hypot((ix+.5)*cell-cx,(iz+.5)*cell-cz)<470||vhash(ix,iz,salt)>.55)continue;
     const x=(ix+.2+.6*vhash(ix,iz,salt+1))*cell,z=(iz+.2+.6*vhash(ix,iz,salt+2))*cell;
     if(Math.hypot(x-cx,z-cz)<440)continue;
     const h=M.hMin+vhash(ix,iz,salt+3)*M.hVar,w=55+vhash(ix,iz,salt+4)*55;
-    _q.setFromAxisAngle(_up,vhash(ix,iz,salt+5)*6.28);_v.set(x,Math.min(cy,baseHeight(x,z))-60,z);_s.set(w,h*1.5,w);_m.compose(_v,_q,_s);
+    _q.setFromAxisAngle(_up,vhash(ix,iz,salt+5)*6.28);_v.set(x-cx,Math.min(cy,baseHeight(x,z))-60,z-cz);_s.set(w,h*1.5,w);_m.compose(_v,_q,_s);
     if(k<MTN_CAP)im.setMatrixAt(k++,_m);
   }
   im.count=k;im.instanceMatrix.needsUpdate=true;
@@ -96,10 +96,10 @@ function updateStreamProps(dt,t,cx,cz){
   for(const c of S.chunks.values()){const a=c.ctx.anim.spectators;if(!a)continue;bobPeople(a.P,a.items,p=>{const d2=(p.x-cx)**2+(p.z-cz)**2;return d2<6400?Math.abs(Math.sin(t*7.5+p.ph))*.16*(1-d2/6400):0})}
   for(const layer of S.clouds)moveClouds(layer,dt,cx,cz);
   if(S.birds){
-    const{im,flocks}=S.birds;let k=0;
+    const{im,flocks}=S.birds;im.position.set(cx,0,cz);let k=0;
     for(const f of flocks){
       if(f.stale||(f.cx-cx)**2+(f.cz-cz)**2>270400)anchorFlock(f,cx,cz,ci);
-      for(const b of f.birds){const a=b.a+t*f.sp,x=f.cx+Math.cos(a)*b.r,z=f.cz+Math.sin(a)*b.r,y=f.cy+b.h+Math.sin(t*.7+b.f)*1.2,fl=.25+Math.abs(Math.sin(t*b.fs+b.f))*.95;_e.set(0,Math.atan2(-Math.sin(a)*f.sp,Math.cos(a)*f.sp),0);_q.setFromEuler(_e);_v.set(x,y,z);_s.set(b.s,b.s*fl,b.s);_m.compose(_v,_q,_s);im.setMatrixAt(k++,_m)}
+      for(const b of f.birds){const a=b.a+t*f.sp,x=f.cx+Math.cos(a)*b.r,z=f.cz+Math.sin(a)*b.r,y=f.cy+b.h+Math.sin(t*.7+b.f)*1.2,fl=.25+Math.abs(Math.sin(t*b.fs+b.f))*.95;_e.set(0,Math.atan2(-Math.sin(a)*f.sp,Math.cos(a)*f.sp),0);_q.setFromEuler(_e);_v.set(x-cx,y,z-cz);_s.set(b.s,b.s*fl,b.s);_m.compose(_v,_q,_s);im.setMatrixAt(k++,_m)}
     }
     im.instanceMatrix.needsUpdate=true;
   }
@@ -310,10 +310,11 @@ function refreshCitySkyline(S){
 function syncCitySkyline(S){
   const im=S.skyline;if(!im)return;
   let n=0;
+  im.position.copy(S.far.position);
   for(const {key,b,ground} of S.towers){
     if(S.tiles.get(key)?.h)continue;
     const [x,z,w,d,h,angle]=b;
-    setInst(im,n++,x,ground+(h-28)*.5,z,angle,w,h+28,d);
+    setInst(im,n++,x-im.position.x,ground+(h-28)*.5,z-im.position.z,angle,w,h+28,d);
   }
   im.count=n;im.instanceMatrix.needsUpdate=true;
 }
