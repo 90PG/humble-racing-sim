@@ -89,6 +89,26 @@ test('a quiet seat can retain its tick-zero baseline only if both histories incl
   assert.throws(()=>summary(fixture),/missing trip opening-bus/);
 });
 
+test('a dropped crossing cannot be masked by duplicating a later one for the same final count',()=>{
+  const fixture=spreadRun();
+  fixture.final=structuredClone(fixture.final);
+  fixture.trace[0].rows[0].crossingTicks=[99];
+  for(const row of fixture.trace[0].rows)row.crossings=1;
+  for(const row of fixture.final)row.crossings=1;
+  assert.equal(summary(fixture).each[1].crossings,1);
+  fixture.trace[0].rows[1].crossings=0;
+  assert.throws(()=>summary(fixture),/crossing.*tick 100/);
+});
+
+test('the other drivers must receive the same contact pairs in the same order',()=>{
+  const fixture=spreadRun();
+  fixture.final=structuredClone(fixture.final);
+  for(const row of fixture.trace[0].rows)row.contacts=[[70,'drivers',1,2],[80,'drivers',1,3]];
+  assert.equal(summary(fixture).each[1].contacts,2);
+  fixture.trace[0].rows[2].contacts.reverse();
+  assert.throws(()=>summary(fixture),/contact.*seat 3/);
+});
+
 function weakPair(){
   const fixture=run();
   fixture.group='weak';
