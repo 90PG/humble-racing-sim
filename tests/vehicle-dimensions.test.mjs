@@ -721,7 +721,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of [...vaModels,...fitModels,...golfModels,...toyotaHybrids,'evo3','gryaris','dc5','ek9','eg6','broncoraptor','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of [...vaModels,...fitModels,...golfModels,...toyotaHybrids,'evo3','gryaris','dc5','ek9','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -752,7 +752,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of [...vaModels,...fitModels,...golfModels,...toyotaHybrids,'evo3','gryaris','prado14','dc5','ek9','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...vaModels,...fitModels,...golfModels,...toyotaHybrids,'evo3','gryaris','utility16','prado14','dc5','ek9','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -1725,6 +1725,10 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     e82135i: [[[620,365,750,1766,1960],[660,365,777,1696,1960],
                [700,384,794,1635,1954],[720,393,774,1641,1945]],
               [803,445,750,1870,2180]],
+    // 2016 XA40 GX. Check both the narrow grille ends and the swept tips in profile.
+    utility16:[[[770,529,673,2056,2138],[826,357,766,1859,2186],
+                [882,534,802,1759,2100],[934,737,835,1666,1834]],
+               [[1035,552,810,1972,2196],[1080,330,829,1916,2213],[1145,604,915,1677,2169]]],
     // J150 facelift. Follow the outer lens at the paint seam, including the
     // tip that wraps past the reflector onto the front wing in side view.
     prado14: [[[810,470,540,2195,2215],[952,525,790,1930,2185],[1040,610,835,1775,2150],
@@ -1766,6 +1770,58 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
           for(const mm of [lo-15,hi+15])assert.ok(!lit(mm),label+' extends past '+mm);
         }
       }
+    }
+  }
+});
+
+test('RAV4 GX shoulder reaches the tail lamp and the outer headlamp sits flush up to the arch',()=>{
+  const {shell,paint}=models.utility16;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const hit=(z,y,material=paint)=>{
+      ray.set(new T.Vector3(2*side,y,z),new T.Vector3(-side,0,0));
+      const surface=ray.intersectObject(shell)[0];
+      assert.equal(surface?.object.material,material,'GX panel '+[side,z,y]);
+      return surface.face.normal;
+    };
+    // Sample immediately above and below the crease to catch a triangular
+    // step just before the lamp, even when the lamp outline is unchanged.
+    const shoulder=hit(0,1.07),door=hit(0,1.045);
+    assert.ok(shoulder.y>.9&&door.x*side>.99);
+    for(const z of [-.9,-1.47,-1.57,-1.63]){
+      const y=1.175-(z+1.651)*.0698;
+      assert.ok(hit(z,y+.007).dot(shoulder)>.99999);
+      assert.ok(hit(z,y-.007).dot(door)>.99999);
+    }
+    const lens=hit(1.83,.88,shell.userData.headlamps.head);
+    for(const [z,y] of [[2.04,.717],[1.89,.70],[1.8,.74],[1.695,.835]]){
+      assert.ok(hit(z,y).dot(lens)>.99999,'GX headlamp crease '+[side,z,y]);
+    }
+  }
+});
+
+test('RAV4 GX has rising quarter glass, dark lower bumper and exposed light sources',()=>{
+  const {shell,paint}=models.utility16;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const glass=shell.children.find(m=>m.material.roughness===.19).material;
+  const {center,head}=shell.userData.headlamps;
+  const rear=new T.Vector3(...CAR_SHAPES.utility16.rearIndicator);
+  for(const side of [-1,1]){
+    for(const [z,y,material] of [[0,1.18,glass],[-1.38,1.18,paint],[-1.38,1.4,glass],[-1.62,1.4,paint]]){
+      ray.set(new T.Vector3(2*side,y,z),new T.Vector3(-side,0,0));
+      assert.equal(ray.intersectObject(shell)[0]?.object.material,material,'GX quarter '+[side,z,y]);
+    }
+    for(const [p,sign,material] of [[center,1,head],[rear,-1,player.tail]]){
+      ray.set(new T.Vector3(side*p.x,p.y,sign*3),new T.Vector3(0,0,-sign));
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit?.object.material,material,'GX lamp '+[side,sign]);
+      assert.ok(Math.abs(p.z-hit.point.z)<.005,'GX source off lens');
+    }
+    for(const [y,material] of [[.445,shell.children[1].material],[.57,paint]]){
+      ray.set(new T.Vector3(.63*side,y,-3),new T.Vector3(0,0,1));
+      assert.equal(ray.intersectObject(shell)[0]?.object.material,material,'GX bumper '+[side,y]);
     }
   }
 });
@@ -1823,7 +1879,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   for(const [id,front,rear,target=500] of [
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
     ['wrxsti',950,995],['wrx',950,995],['evo3',845,955],
-    ['prado14',895,1075],
+    ['utility16',930,1015],['prado14',895,1075],
     ['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['x6mf96',890,1086],
     ['f458italia',1094,783],['f458speciale',1127,794],
@@ -2064,7 +2120,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...vaModels,...fitModels,...golfModels,...toyotaHybrids,'evo3','gryaris','dc5','ek9','eg6',...roadsters,...f458s,'prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of [...vaModels,...fitModels,...golfModels,...toyotaHybrids,'evo3','gryaris','dc5','ek9','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{

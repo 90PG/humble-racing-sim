@@ -2,6 +2,7 @@
 import {e60Nose} from './e60-nose.mjs';
 import {evo3Mesh,evo3Roofline,evo3SideGlass} from './evo3-mesh.mjs';
 import {grYarisMesh,grYarisRoofline,grYarisSideGlass} from './gryaris-mesh.mjs';
+import {rav4Mesh,rav4Roofline,rav4SideGlass} from './rav4-mesh.mjs';
 import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
@@ -656,17 +657,13 @@ const CAR_SHAPES={
   fit20:{...fit20Shape,rimColor:0xc4cad1},
   city13:swiftShape(false),
   zc31s:swiftShape(true),
+  // 2016 XA40 GX，四视图与导出脚本见 reference/blueprints/Toyota-RAV4-2016/。
   utility16:{
-    rimColor:0xa4abb1,sideTaper:.058,sill:.235,frontSill:.254,archGap:.06,archLiners:true,
-    body:[[-2.335,.714,1.114],[-2.018,.9225,1.161],[1.192,.9225,1.024],[1.831,.9225,.952],[2.27,.787,.813]],
-    rearProfile:{curve:[.28,.038],corner:.186,rows:[[1.114,.094],[.728,.066],[.551,.069],[.485,0],[.32,.021],[.275,.124]]},
-    noseSlope:[.184,.143],noseEdge:[[0,2.27],[.315,2.27],[.681,2.193],[.889,2.028]],
-    cabin:[[1.024,.79,-2.163,1.192,.788,1.127],[1.685,.638,-1.696,.183,.68,1.642]],
-    roofline:[[1.192,1.024],[.387,1.536],[.123,1.646],[-.258,1.685],[-1.406,1.652],
-      [-1.83,1.61],[-2.163,1.127]],
-    glassRoof:[0,5],
-    sideGlass:[[1.027,1.068],[.331,1.482],[.069,1.586],[-.272,1.612],[-1.403,1.56],
-      [-1.806,1.505],[-1.91,1.385],[-1.682,1.318],[-1.46,1.203]]
+    mesh:rav4Mesh,rimColor:0xa4abb1,sill:.266,frontSill:.312,archLiners:true,
+    body:[[-2.345,0,.616],[-1.651,.9225,1.175],[1.522,0.911431,0.953628],[2.26,0,.885]],
+    cabin:[[1,.8484,-1.59,1.1,.7728,1.21],[1.635,.6198,-1.665,.145,.6378,1.585]],
+    windscreen:[1.11,.72,1.165,1.685],roofline:rav4Roofline,sideGlass:rav4SideGlass,
+    headCenter:[.62,.83,2.0844],rearIndicator:[.717,1.09,-2.166945]
   },
   // 三视图坐标和实车尺寸见 reference/车辆设计规范.md。轮轴中点为纵向原点。
   // 1993 年 5 月日规 JZA80 RZ，原厂选装尾翼。https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SUPRA/199305/1000910/
