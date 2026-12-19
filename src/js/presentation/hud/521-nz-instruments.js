@@ -68,6 +68,7 @@ const VEHICLE_FACES={
   monkey125:    {layout:'roundLcd',accent:'#d6dfc6'},
   mc22:         {layout:'screamer',speed:180,tach:20,accent:'#ffd991',needle:'#ff8359'},
   hybrid12:     {layout:'aqua',accent:'#80ddfb'},
+  nhw20:        {layout:'prius',accent:'#94edbd'},
   liftback10:   {layout:'prius',accent:'#94e9c7'},
   city13:       {layout:'twin',speed:180,tach:8,accent:'#ff9d63',ring:'steel',start:-140},
   zc31s:       {layout:'twin',speed:180,tach:9,accent:'#ff9d63',ring:'steel',start:-140},

@@ -67,6 +67,7 @@ export const CAR_CATALOG = {
   vstrom650:   model('bike',    'suzuki',    'bike',     'na'),
   tractor:     model('utility', 'bcs',       'tractor',  'na'),
   hybrid12:    model('ev',      'toyota',    'hatch',    'hybrid'),
+  nhw20:       model('ev',      'toyota',    'hatch',    'hybrid'),
   liftback10:  model('ev',      'toyota',    'hatch',    'hybrid'),
   mt03:        model('bike',    'yamaha',    'bike',     'na'),
   monkey125:   model('bike',    'honda',     'bike',     'na'),
@@ -159,6 +160,10 @@ function band(field, number) {
   return String(limits[field].filter(n => number >= n).pop() ?? 0);
 }
 
+// "Prius c" is the Aqua overseas. Its Chinese spelling lives in the zh dict
+// so this migrated file stays free of CJK literals.
+const priusC = new RegExp('(?:prius|' + ZH['car.hybrid12.prius'] + ')[\\s-]*c\\b', 'gi');
+
 // Keep the bilingual search index across language changes. Spec and upgrade
 // values are read when the list opens or a selection changes, never per frame.
 export function createCarCatalog({order, specs, prototypes, peaks, upgradeSig, acceleration}) {
@@ -167,7 +172,12 @@ export function createCarCatalog({order, specs, prototypes, peaks, upgradeSig, a
     return {id, meta, matches:searchIndex(specs[id], prototypes[id], meta)};
   });
   return function browse({query = '', sort = 'default', ...filters} = {}) {
-    const terms = query.split(/\s+/).map(fold).filter(Boolean);
+    // Search a complete model name before splitting it into prefix terms.
+    // "Prius c" is the Aqua overseas. "Gen 2" must not match every year containing a 2.
+    const terms = query.normalize('NFKC')
+      .replace(priusC, 'Aqua')
+      .replace(/\bgen\s+(?=\d+\b)/gi, 'gen')
+      .split(/\s+/).map(fold).filter(Boolean);
     const active = fields.filter(k => filters[k] && filters[k] !== 'all');
     const counts = Object.fromEntries(fields.map(k => [k, {all:0}]));
     const results = [];

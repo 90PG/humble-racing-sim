@@ -82,8 +82,9 @@ export function createPowertrain(context){
     pickup15:'丰田 Hilux（2015 澳规 SR5，双排座 2.8T）',
     hiace200:'丰田 HiAce H200（2021 日规 Super GL，2.8T 后驱）',
     van20:'丰田 HiAce（2020，2.8T）',
-    hybrid12:'丰田 Aqua（2012，1.5L 混动）',
-    liftback10:'丰田 Prius（2010，1.8L 混动）',
+    hybrid12:'丰田 Aqua S（NHP10 初代，日规 2012 前期型，1NZ-FXE 1.5L 混动）',
+    nhw20:'丰田 Prius S（NHW20 二代，日规 2003，1NZ-FXE 1.5L 混动，THS II）',
+    liftback10:'丰田 Prius S（ZVW30 三代，日规 2010 前期型，2ZR-FXE 1.8L 混动）',
     city13:'铃木 Swift ZC21S（日规 1.5 XS，4AT）',
     zc31s:'铃木 Swift Sport ZC31S（日规 1.6，5MT）',
     utility16:'丰田 RAV4 GX（2016 新西兰版 2.5 AWD，6AT）',
@@ -712,7 +713,7 @@ export function createPowertrain(context){
     // Hybrids use combined torque curves and close virtual ratios for the power split.
     // 原型参考：Toyota Aqua 2012
     hybrid12:{
-      id:'hybrid12',name:'混动小车 · 1.5L 前驱',tag:'混动小车',cyl:4,drive:'fwd',
+      id:'hybrid12',name:'NHP10 · 1.5L 混动前驱',tag:'NHP10',cyl:4,drive:'fwd',
       paintColor:0x42bed0,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.55,bodyLength:3.995,mass:1080,brakeForce:13700,cgHeight:.48,wheelR:.302,maxSteer:.58,wdF:.6,bal:.04,tw:1.4775,axleTracks:[1.480,1.475],rollF:.61,
       tyreW:[175,175],tyreProfile:[[65,15],[65,15]],tire:1,
@@ -721,9 +722,20 @@ export function createPowertrain(context){
       torqueCurve:[[800,145],[1750,173],[3100,169],[4100,162],[4800,145],[5100,137],[5600,110]],
       topSpeed:170/3.6,aeroDownforce:0,aeroDrag:.00031,suspK:25200,suspD:2560,travel:.15
     },
+    // 日规 2003 Prius S。82 kW 为系统功率，以下是混动等效曲线和模拟速比。
+    nhw20:{
+      id:'nhw20',name:'NHW20 二代 · 1.5L 混动前驱',tag:'NHW20',cyl:4,drive:'fwd',
+      paintColor:0x91b6c9,caliperColor:0x73787a,rideLift:0,
+      wheelbase:2.7,bodyLength:4.445,mass:1250,brakeForce:15500,cgHeight:.5,wheelR:.304,maxSteer:.56,wdF:.6,bal:.04,tw:1.4925,axleTracks:[1.505,1.480],rollF:.61,
+      tyreW:[185,185],tyreProfile:[[65,15],[65,15]],tire:1,
+      maxRpm:5350,redline:5150,shiftUp:5000,shiftDn:1850,idleRpm:800,launchRpm:1800,pedalRate:12,shiftTime:.04,
+      gears:[3.35,2.24,1.65,1.26,1,.8],final:3.48,reverseRatio:10,
+      torqueCurve:[[800,154],[1800,190],[3000,195],[4000,187],[4600,169],[5000,156.6],[5350,123]],
+      topSpeed:180/3.6,aeroDownforce:0,aeroDrag:.000255,suspK:27400,suspD:2810,travel:.155
+    },
     // 原型参考：Toyota Prius 2010
     liftback10:{
-      id:'liftback10',name:'混动掀背车 · 1.8L 前驱',tag:'混动掀背车',cyl:4,drive:'fwd',
+      id:'liftback10',name:'ZVW30 三代 · 1.8L 混动前驱',tag:'ZVW30',cyl:4,drive:'fwd',
       paintColor:0xe5e9ed,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.7,bodyLength:4.46,mass:1380,brakeForce:17000,cgHeight:.5,wheelR:.311,maxSteer:.55,wdF:.6,bal:.04,tw:1.5225,axleTracks:[1.525,1.520],rollF:.6,
       tyreW:[195,195],tyreProfile:[[65,15],[65,15]],tire:1,
