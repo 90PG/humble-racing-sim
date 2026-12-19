@@ -164,7 +164,21 @@ test('a reunion cannot pass with stale window counts or more transfers than sche
   const fixture=spreadRun();
   fixture.group='reunion';
   fixture.transfers=Array.from({length:20},(_,i)=>({start:50*i,end:50*i+10,resident:i%2?4:1}));
+  fixture.final=structuredClone(fixture.final);
+  fixture.trace=fixture.transfers.map(({end,resident})=>{
+    const rows=structuredClone(fixture.final);
+    for(const [i,r] of rows.entries()){
+      r.pending={references:i?[1]:resident===1?[4]:[1,1,1,1],resident:i?1:resident,pending:false};
+    }
+    return {elapsed:end,rows};
+  });
   assert.equal(summary(fixture).transferSeconds.length,20);
+  fixture.trace[8].rows[0].pending.references=[5];
+  assert.throws(()=>summary(fixture),/window references/);
+  fixture.trace[8].rows[0].pending.references=[4];
+  fixture.trace[11].rows[2].pending.resident=2;
+  assert.throws(()=>summary(fixture),/resident/);
+  fixture.trace[11].rows[2].pending.resident=1;
   fixture.final[0].pending.resident=5;
   assert.throws(()=>summary(fixture),/resident/);
   fixture.final[0].pending.resident=4;

@@ -125,6 +125,16 @@ export function summary(run){
   if(group==='reunion'){
     assert.equal(transfers.length,20);
     assert.ok(transfers.every((t,i)=>t.end>=t.start&&t.resident===(i%2===0?1:4)));
+    for(const {end,resident} of transfers){
+      const sample=trace.find(t=>t.elapsed===end);
+      assert.ok(sample,'missing transfer completion sample');
+      for(const [i,r] of sample.rows.entries()){
+        const expected=i?[1]:resident===1?[4]:[1,1,1,1];
+        assert.ok(!r.transferring&&!r.pending.pending,'unfinished window transfer');
+        assert.equal(r.pending.resident,expected.length,'stale resident window after transfer');
+        assert.deepEqual(r.pending.references,expected,'unexpected window references after transfer');
+      }
+    }
     assert.equal(final[0].pending.resident,4,'unexpected resident windows after the last separation');
   }
   let reconnect;
