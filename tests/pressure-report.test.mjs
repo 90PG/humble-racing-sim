@@ -73,6 +73,22 @@ test('a measured traffic tick cannot be later than the final host clock',()=>{
   assert.throws(()=>summary(fixture),/invalid traffic tick/);
 });
 
+test('a quiet seat can retain its tick-zero baseline only if both histories include that opening frame',()=>{
+  const fixture=spreadRun();
+  fixture.final=structuredClone(fixture.final);
+  const [host,,,quiet]=fixture.trace[0].rows;
+  quiet.trafficTick=0;
+  quiet.ids=[];
+  assert.throws(()=>summary(fixture),/missing host identity history at tick 0/);
+  host.identityHistory.unshift([0,[]]);
+  assert.throws(()=>summary(fixture),/missing seat identity history at tick 0/);
+  host.seatHistory.unshift([0,4,[]]);
+  assert.equal(summary(fixture).each[3].matchedTrafficSamples,2);
+  host.identityHistory[0]=[0,['opening-bus']];
+  host.seatHistory[0]=[0,4,['opening-bus']];
+  assert.throws(()=>summary(fixture),/missing trip opening-bus/);
+});
+
 function weakPair(){
   const fixture=run();
   fixture.group='weak';
