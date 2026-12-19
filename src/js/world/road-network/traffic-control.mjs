@@ -290,9 +290,35 @@ function turnSweep(turn,approach){
   return sweep;
 }
 
+// Only an ordinary car with a clear lane behind it can offer space.
+// Recheck the whole remaining reverse manoeuvre on each physical step.
+function canBackTo(c,stop,truck,others,track){
+  if(c.speed||c.trailer||c.busLine||c.impact||c.controlGap<=0||stop<c.path.points[0].at||
+    c.path.nodes.some(n=>n.at>=stop-c.halfLength&&n.at<=c.at)||
+    c.path.signs.some(s=>s.at>=stop-c.halfLength&&s.at<=c.at)||
+    c.path.changes?.some(m=>m.end>=stop&&m.start<=c.at))return false;
+  for(const edge of c.path.edges){
+    if(edge.end<stop-c.halfLength||edge.start>c.at)continue;
+    if(track.reports?.segments.get(Math.min(edge.from,edge.to))?.closed)return false;
+    for(const h of track.signalStops?.get(edge.road.id)||[]){
+      if(h.walk||edge.fx*h.fx+edge.fz*h.fz<.7)continue;
+      const at=trafficStation(edge,h.sx,h.sz);
+      if(at>=stop-c.halfLength&&at<=c.at)return false;
+    }
+  }
+  const probe={...c};
+  for(let at=c.at;at>stop;){
+    probe.at=at=Math.max(stop,at-.1);
+    trafficPose(probe);
+    if(probe.edge.road!==c.edge.road||probe.edge.dir!==c.edge.dir||probe.edge.lane!==c.edge.lane||
+      others.some(b=>b!==c&&touching(probe,b,b===truck ? stepClearance : .5)))return false;
+  }
+  return true;
+}
+
 // A trip can end on the other half of a divided street before reaching
 // the junction. Use its last lane point as the limit of the approach.
-function reserveShortArrival(turn,cars,others){
+function reserveShortArrival(turn,cars,others,track){
   const {car:truck,node}=turn;
   if(truck.trailer||truck.halfLength<5||truck.impact)return;
   for(const c of cars){
@@ -311,20 +337,7 @@ function reserveShortArrival(turn,cars,others){
       // back up within this lane and never reverse across a control point.
       if(room< -3||c.speed||truck.speed||c.still<1.5||truck.still<1.5||
         c.previousYield!==truck.id||truck.previousYield!==c.id||
-        stop<c.path.points[0].at||c.controlGap<=0||truck.controlGap<=0||
-        c.path.nodes.some(n=>n.at>=stop-c.halfLength&&n.at<=c.at)||
-        c.path.signs.some(s=>s.at>=stop-c.halfLength&&s.at<=c.at)||
-        c.path.changes?.some(m=>m.end>=stop&&m.start<=c.at))continue;
-      const probe={...c};
-      let free=true;
-      for(let at=c.at;at>stop;){
-        probe.at=at=Math.max(stop,at-.1);
-        trafficPose(probe);
-        if(probe.edge.road!==end.edge.road||others.some(b=>b!==c&&touching(probe,b,b===truck ? stepClearance : .5))){
-          free=false;break;
-        }
-      }
-      if(!free)continue;
+        truck.controlGap<=0||!canBackTo(c,stop,truck,others,track))continue;
       c.backTo=stop;
       truck.leaderId=c.id;
       constrain(truck,0,'yield');
@@ -561,7 +574,7 @@ function junctions(cars,players,track,others){
     for(const row of rows){
       if(row.wideTurn){
         reserveWideTurn(row,rows);
-        reserveShortArrival(row,cars,others);
+        reserveShortArrival(row,cars,others,track);
       }
       if(row.offsetTurn)reserveOffsetCrossing(row,rows);
     }
@@ -695,8 +708,8 @@ function clearExit(c,others,distance,waiting,margin=.012){
   return !waiting||!touching(test,waiting,.2);
 }
 
-// The normal 35 mm buffer can strand an already stopped pair even when
-// the trailer has room to straighten. Check the entire manoeuvre first.
+// The normal 35 mm buffer can strand an already stopped pair. Try the
+// tractor first. On the outside of a bend only the other car may fit.
 // Never waive a traffic control, shrink a body, or move past a human here.
 const crawlSpeed=.45;
 function trailerClearance(c,cars,others){
@@ -708,7 +721,8 @@ function trailerClearance(c,cars,others){
     if(c.still<1.5||c.speed!==0||c.previousYield==null||c.gap<6||c.at+6>c.path.length||
       c.impact||c.still<(c.tailCheckAt||0))return;
     const b=cars.find(row=>row.id===c.previousYield);
-    if(!b||b.trailer||b.impact||b.speed!==0||b.still<1.5||b.leaderId!==c.id||b.clearUntil>b.at||
+    if(!b||!!b.trailer===!!c.trailer||b.impact||b.speed!==0||b.still<1.5||b.clearUntil>b.at||
+      !(b.leaderId===c.id||b.leaderId==null&&b.previousYield===c.id)||
       b.fx*c.fx+b.fz*c.fz>-.8||!touching(c,b,.08))return;
     c.tailCheckAt=c.still+.5;
     if(!clearExit(c,others,6,b))return;
@@ -717,6 +731,56 @@ function trailerClearance(c,cars,others){
   c.target=Math.min(c.target,crawlSpeed);
   pass.waiting.leaderId=c.id;
   constrain(pass.waiting,0,'yield');
+}
+
+// On a curved two-way street the next opposing car can already be
+// standing inside the trailer's future swept path. Limit the retreat to
+// the length of the car plus half a metre and wait until the tail clears.
+function trailerRoom(truck,cars,others,track){
+  let room=truck.turnSpace;
+  if(room&&(room.path!==truck.path||truck.at>=room.until||!cars.includes(room.car)||
+    room.car.path!==room.lane||room.car.speed||room.car.impact||truck.impact||
+    truck.tailPass||room.car.tailPass))room=truck.turnSpace=null;
+  if(!room){
+    if(truck.speed||truck.still<2||truck.impact||truck.tailPass||truck.previousYield==null||
+      truck.still<(truck.spaceCheckAt||0))return;
+    const c=cars.find(b=>b.id===truck.previousYield);
+    if(!c||c.trailer||c.busLine||c.halfLength>3||c.speed||c.still<2||c.impact||c.tailPass||
+      c.leaderId!==truck.id||c.reason!=='follow'||c.edge.road!==truck.edge.road||
+      c.edge.dir!==-truck.edge.dir||c.fx*truck.fx+c.fz*truck.fz>-.8||!touching(truck,c,.08))return;
+    truck.spaceCheckAt=truck.still+.5;
+    const end=truck.at+truck.rearLength+4;
+    if(end>truck.path.length||truck.controlGap<6)return;
+    const waiting={...c};
+    for(let d=.25;d<=Math.min(4.5,2*c.halfLength+.5);d+=.25){
+      waiting.at=c.at-d;
+      if(waiting.at<c.path.points[0].at)break;
+      trafficPose(waiting);
+      const rig={...truck};
+      let blocked=false;
+      for(let at=truck.at;at<end;){
+        rig.at=at=Math.min(end,at+.1);
+        trafficPose(rig);
+        if(touching(rig,waiting,.1)){blocked=true;break}
+      }
+      if(blocked)continue;
+      room=truck.turnSpace={car:c,lane:c.path,path:truck.path,stop:waiting.at,until:end};
+      break;
+    }
+    if(!room)return;
+  }
+  const c=room.car;
+  if(c.at>room.stop){
+    if(!canBackTo(c,room.stop,truck,others,track)){
+      truck.turnSpace=null;
+      return;
+    }
+    c.backTo=room.stop;
+    truck.leaderId=c.id;
+    constrain(truck,0,'yield');
+  }
+  c.leaderId=truck.id;
+  constrain(c,0,'yield');
 }
 
 // At a shallow merge the two stop lines can leave less than the normal
@@ -828,6 +892,8 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
   sharedExits(cars);
   junctions(cars,players,track,others);
   for(const c of cars)if(c.trailer)trailerClearance(c,cars,others);
+  for(const c of cars)if(!c.trailer&&(c.tailPass||c.previousYield!=null))trailerClearance(c,cars,others);
+  for(const c of cars)if(c.trailer)trailerRoom(c,cars,others,track);
   for(const c of cars){
     const previous=c.speed;
     const speed=Math.min(previous+dt*2.05,Math.max(previous-dt*5.5,c.target),c.limit/3.6);
@@ -881,7 +947,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
     }
     c.braking=!!c.impact||c.speed<previous-.2*dt||c.speed<.2;
     c.still=c.speed<.15?c.still+dt:0;
-    if(!c.still){c.checkExitAt=0;c.checkLinkAt=0;if(c.trailer)c.tailCheckAt=0}
+    if(!c.still){c.checkExitAt=0;c.checkLinkAt=0;c.tailCheckAt=0;if(c.trailer)c.spaceCheckAt=0}
     // Creeping a few centimetres while a gap opens does not lose one's
     // queue position. Reset once the driver has made actual progress.
     if(c.waitAt==null||Math.abs(c.at-c.waitAt)>1){
