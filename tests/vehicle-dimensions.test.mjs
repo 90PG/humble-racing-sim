@@ -720,7 +720,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of [...vaModels,...fitModels,...golfModels,'gryaris','dc5','ek9','eg6','broncoraptor','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of [...vaModels,...fitModels,...golfModels,'evo3','gryaris','dc5','ek9','eg6','broncoraptor','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -751,7 +751,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of [...vaModels,...fitModels,...golfModels,'gryaris','prado14','dc5','ek9','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...vaModels,...fitModels,...golfModels,'evo3','gryaris','prado14','dc5','ek9','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -958,7 +958,7 @@ const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'gryaris',...fitModels,...roadsters]){
+  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'evo3','gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
@@ -1012,6 +1012,45 @@ test('coupe and Accord shoulders continue over the lamps without a hollow at the
   }
 });
 
+test('CE9A GSR keeps the twin bonnet vents, body-mounted lights and two clear wing openings',()=>{
+  const {shell,paint}=models.evo3;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const first=(x,y,z,dy,dz)=>{
+    ray.set(new T.Vector3(x,y,z),new T.Vector3(0,dy,dz));
+    return ray.intersectObject(shell)[0];
+  };
+  const down=(x,z)=>first(x,2,z,-1,0);
+  const rear=(x,y)=>first(x,y,-3,0,1);
+  const {head,center}=shell.userData.headlamps;
+  const [rx,ry,rz]=CAR_SHAPES.evo3.rearIndicator;
+  const duct=first(0,.395,3,0,-1).object.material;
+  assert.notEqual(duct,paint);
+  assert.equal(down(0,1.73).object.material,paint);
+  assert.equal(down(-.49,1.47).object.material,duct);
+  assert.equal(down(.49,1.47).object.material,paint);
+  mm(rear(0,1.12).point.z,-2076,'wing centre brace');
+  for(const s of [-1,1]){
+    const bulb=first(s*center.x,center.y,3,0,-1),tail=rear(s*rx,ry);
+    assert.equal(bulb.object.material,head);
+    assert.equal(tail.object.material,player.tail);
+    assert.ok(Math.abs(bulb.point.z-center.z)<.002&&Math.abs(tail.point.z-rz)<.002);
+    assert.equal(first(s*.55,.4,3,0,-1).object.material,duct);
+    assert.equal(first(s*.4,.4,3,0,-1).object.material,paint);
+    const vent=down(s*.2,1.73);
+    assert.notEqual(vent.object.material,paint);
+    assert.ok(vent.point.y>.79&&vent.point.y<.82);
+    mm(down(s*.3,-2.0).point.y,1225,'wing top');
+    mm(rear(s*.63,1.12).point.z,-2076,'wing end plate');
+    assert.ok(rear(s*.3,1.12).point.z>-1.69,'clear space below wing');
+    for(const z of [-1.35,-1.55,-1.75]){
+      ray.set(new T.Vector3(s*.821,2,z),new T.Vector3(0,-1,0));
+      const [hit]=ray.intersectObject(shell.children[0]);
+      assert.ok(hit?.face.normal.y>.6,'continuous upward shoulder '+[s,z]);
+    }
+  }
+});
+
 test('the VA hood scoop, lights and roof stay aligned between the two deck treatments',()=>{
   const ray=new T.Raycaster();
   for(const id of vaModels){
@@ -1050,7 +1089,7 @@ test('the VA hood scoop, lights and roof stay aligned between the two deck treat
   }
 });
 
-const planCars=[...vaModels,...fitModels,...golfModels,'gryaris','dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','city13','zc31s'];
+const planCars=[...vaModels,...fitModels,...golfModels,'evo3','gryaris','dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','city13','zc31s'];
 
 // Intersect the painted triangles with a transverse plane. The widest point
 // on each side also locates the E90's sharp crease above the wheel arch.
@@ -1107,6 +1146,9 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
     [667,790,822,834,857,868,889,898]];
   const samples={
     wrxsti:va,wrx:va,
+    // CE9A, Outlines 3741. Read the body edges inside the rally mud flaps.
+    evo3:[[495,683,745,763,778,794,818,841,843,843],[845,836,839,836,832],
+      [752,794,803,807,816,823,827,830]],
     // Honda GD three-view outline, calibrated to 1675 mm body width.
     fit01:[[455,592,670,729,765,788,818,831,832,836],[837,837,837,830,835],[723,771,790,803,822,829,836,835]],
     // GE/Jazz plan outline, scaled from the 1695 mm body width.
@@ -1223,6 +1265,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   const va=[[1110,1060],[300,240],[-1225,-1180],[-1825,-1780]];
   const stations={
     wrxsti:va,wrx:va,
+    evo3:[[1035,1005],[250,195],[-1060,-1000],[-1685,-1655]],
     // The top edge of the rear screen is concealed by the body-colour wing.
     ek9:[[1040,990],[245,190],[-1475,-1460],[-1870,-1825]],
     dc5:[[1158,1124],[270,235],[-837,-850],[-1862,-1809]],
@@ -1463,6 +1506,8 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     [[830,500,780,1890,2200],[900,520,795,1820,2185],[970,555,798,1770,2165]]];
   const sections={
     wrxsti:va,wrx:va,
+    evo3:[[[620,350,760,1700,1955],[657,355,775,1675,1945],[700,375,745,1710,1925]],
+      [[725,300,760,1970,2150],[780,300,790,1925,2150],[837,295,755,1970,2150]]],
     // E-EK9 pre-facelift units, including the lens around the fender.
     ek9:[[[542,400,775,1695,2050],[593,415,765,1685,2010],[652,505,720,1730,1930]],
          [[655,565,785,1715,1900],[795,580,775,1710,1885],[918,595,700,1800,1875]]],
@@ -1590,7 +1635,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear,target=500] of [
-    ['wrxsti',950,995],['wrx',950,995],
+    ['wrxsti',950,995],['wrx',950,995],['evo3',845,955],
     ['prado14',895,1075],
     ['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['x6mf96',890,1086],
@@ -1832,7 +1877,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...vaModels,...fitModels,...golfModels,'gryaris','dc5','ek9','eg6',...roadsters,...f458s,'prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of [...vaModels,...fitModels,...golfModels,'evo3','gryaris','dc5','ek9','eg6',...roadsters,...f458s,'prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
