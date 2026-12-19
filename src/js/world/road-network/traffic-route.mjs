@@ -37,10 +37,13 @@ export function trafficEdge(track,from,dir){
     fx:(b.p.x-a.p.x)/length,fz:(b.p.z-a.p.z)/length};
 }
 
-function chooseNext(track,edge,random){
+function exitChoices(track,edge){
   const {samples,junctionBySample,streets}=track;
   const group=junctionBySample.get(edge.to);
-  if(!group)return trafficEdge(track,edge.to,edge.dir);
+  if(!group){
+    const next=trafficEdge(track,edge.to,edge.dir);
+    return next?[{next,total:1}]:[];
+  }
   const point=samples[edge.to].p,choices=[];
   let total=0,arms=0,width=0,skew=0;
   for(const i of group){
@@ -72,22 +75,31 @@ function chooseNext(track,edge,random){
       choices.push({next,total,dot,laneShift:merge?incoming.laneBase:split?-s.section.laneBase:undefined});
     }
   }
-  if(!choices.length)return;
-  const n=random()*total;
-  const {next,dot,laneShift}=choices.find(c=>n<c.total)||choices.at(-1);
-  edge.laneShift=laneShift;
-  if(arms>2){
-    const cross=edge.fz*next.fx-edge.fx*next.fz;
-    edge.node={id:group[0],point,width,turn:dot>.91?0:Math.sign(cross),
-      skew:dot>.91&&!next.road.roundabout?Math.max(0,Math.min(4,skew-width)):0,
-      // An acute right turn runs alongside the opposing exit for several
-      // metres before the two centrelines cross. Keep the nose upstream.
-      setback:cross<0&&dot>.5&&dot<=.91?(width+1)/-cross-width+1:0,
-      entering:!edge.road.roundabout&&!!next.road.roundabout,
-      leaving:!!edge.road.roundabout&&!next.road.roundabout,
-      circulating:!!edge.road.roundabout,rank:edge.road.rank,
-      fx:edge.fx,fz:edge.fz};
+  for(const choice of choices){
+    const {next,dot}=choice;
+    if(arms>2){
+      const cross=edge.fz*next.fx-edge.fx*next.fz;
+      choice.node={id:group[0],point,width,turn:dot>.91?0:Math.sign(cross),
+        skew:dot>.91&&!next.road.roundabout?Math.max(0,Math.min(4,skew-width)):0,
+        // An acute right turn runs alongside the opposing exit for several
+        // metres before the two centrelines cross. Keep the nose upstream.
+        setback:cross<0&&dot>.5&&dot<=.91?(width+1)/-cross-width+1:0,
+        entering:!edge.road.roundabout&&!!next.road.roundabout,
+        leaving:!!edge.road.roundabout&&!next.road.roundabout,
+        circulating:!!edge.road.roundabout,rank:edge.road.rank,
+        fx:edge.fx,fz:edge.fz};
+    }
   }
+  return choices;
+}
+function chooseNext(track,edge,random){
+  const choices=exitChoices(track,edge);
+  if(!choices.length)return;
+  if(!track.junctionBySample.has(edge.to))return choices[0].next;
+  const n=random()*choices.at(-1).total;
+  const {next,laneShift,node}=choices.find(c=>n<c.total)||choices.at(-1);
+  edge.laneShift=laneShift;
+  if(node)edge.node=node;
   return next;
 }
 
@@ -415,4 +427,80 @@ export function trafficPose(car){
     const curve=2*((hi.x+lo.x-2*car.x)*car.fz-(hi.z+lo.z-2*car.z)*car.fx)/(run*run*.5);
     car.bank=-Math.atan(Math.max(-.8,Math.min(.8,curve*car.speed**2/9.81)));
   }
+}
+
+// A bounded directed search for a known destination. It uses the same
+// restrictions, lane masks and turn metadata as an ordinary lane driver.
+// The caller can spread expansion across ticks without sharing a search
+// budget with unrelated departures.
+export function directedTrafficTrip(track,starts,destinations,{limit=45000,minLength=80}={}){
+  const targets=new Set(destinations);
+  const goals=destinations.map(i=>track.samples[i].p);
+  const best=new Map(),queue=[];
+  let expansions=0,done=false;
+  const key=e=>2*e.from+Number(e.dir>0);
+  function push(edge,prev,via){
+    if(!edge)return;
+    const g=(prev?.g||0)+edge.length*(edge.road.rank>5?1.4:1)+(via?.node?.turn?8:0);
+    if((best.get(key(edge))??Infinity)<=g)return;
+    best.set(key(edge),g);
+    const p=track.samples[edge.to].p;
+    let d=Infinity;
+    for(const goal of goals)d=Math.min(d,span(p,goal));
+    const row={edge,prev,via,g,f:g+d};
+    let i=queue.length;
+    while(i>0){
+      const parent=(i-1)>>1;
+      if(queue[parent].f<=row.f)break;
+      queue[i]=queue[parent];i=parent;
+    }
+    queue[i]=row;
+  }
+  function pop(){
+    const head=queue[0],last=queue.pop();
+    if(!queue.length)return head;
+    let i=0;
+    while(2*i+1<queue.length){
+      let j=2*i+1;
+      if(j+1<queue.length&&queue[j+1].f<queue[j].f)j++;
+      if(queue[j].f>=last.f)break;
+      queue[i]=queue[j];i=j;
+    }
+    queue[i]=last;
+    return head;
+  }
+  for(const start of starts){
+    for(const dir of [1,-1])push(trafficEdge(track,start,dir));
+  }
+  function run(budget){
+    while(!done&&queue.length&&expansions<limit){
+      if(budget.remaining<=0)return;
+      const row=pop(),e=row.edge;
+      if(best.get(key(e))!==row.g)continue;
+      expansions++;budget.remaining--;
+      if(targets.has(e.to)&&row.g>=minLength){
+        const edges=[];
+        let length=0;
+        for(let node=row;node;node=node.prev){
+          const edge=node.edge;
+          if(node.prev){
+            node.prev.edge.laneShift=node.via.laneShift;
+            if(node.via.node)node.prev.edge.node=node.via.node;
+          }
+          edges.push(edge);
+          length+=edge.length;
+        }
+        done=true;
+        return {edges:edges.reverse(),length,deadEnd:false};
+      }
+      for(const via of exitChoices(track,e)){
+        const next=via.next;
+        next.via=e.road.id===next.road.id?e.via:[...(e.via||[]),e.road.id].slice(-4);
+        push(next,row,via);
+      }
+    }
+    done=true;
+    return null;
+  }
+  return {run,get expansions(){return expansions}};
 }

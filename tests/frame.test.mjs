@@ -62,3 +62,11 @@ test('a render or input cleanup error cannot terminate the loop',()=>{
   assert.deepEqual(errors.map(e=>e.message),['render','cleanup']);
   assert.equal(frames.length,1);
 });
+
+test('the local road map leaves the shared simulation running while rendering stays frozen',()=>{
+  const {services,steps,tick}=loop();
+  services.race.state='paused';
+  services.race.personalMap=true;
+  tick(20);
+  assert.deepEqual(steps,['input','keys',.02,'stream 14','end']);
+});

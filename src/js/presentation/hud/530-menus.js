@@ -46,6 +46,7 @@ function pauseShow(){
   closePanel();
   document.body.classList.add('paused');
   buildBigMap().showPaused();
+  roadMenuState(net.hostPaused);
   $('pause-screen').scrollTop=0;
   syncPauseControl();
   syncNzCircuitReturn();
@@ -245,7 +246,8 @@ function syncChoice(name,value){
   });
 }
 function assistAvailable(key){
-  return !CAR_SPECS[settings.car]?.bicycle;
+  const spec=CAR_SPECS[settings.car];
+  return !spec?.bicycle&&(key!=='motoAid'||!!spec?.bike);
 }
 function syncSettings(){
   if(assistMenuFor&&!assistAvailable(assistMenuFor))closeAssistMenu();
@@ -256,10 +258,11 @@ function syncSettings(){
     b.classList.toggle('on',on);
     b.setAttribute('aria-pressed',String(on));
     // ESC/TC 显示档位字（全/标准/低/关），ABS 仍是开/关
-    b.querySelector('small').textContent=key==='abs'?(on?t('common.on'):t('common.off')):t(ASSIST_LABEL[lvl]);
+    b.querySelector('small').textContent=(key==='abs'||key==='motoAid')?(on?t('common.on'):t('common.off')):t(ASSIST_LABEL[lvl]);
   });
   syncChoice('quality',settings.quality);
   syncChoice('lang',settings.lang);
+  document.querySelectorAll('[data-climate],[data-daylight],[data-traffic],[data-action="environment-auto"]').forEach(b=>b.disabled=!!net.environment);
   syncChoice('climate',weatherMode());
   syncChoice('daylight',lightMode());
   syncChoice('mute',settings.muted?'1':'0');
@@ -569,9 +572,13 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
     raceCfg.querySelectorAll('[data-race-laps]').forEach(b=>b.classList.toggle('on',+b.dataset.raceLaps===+(settings.raceLaps||3)));
     raceCfg.querySelectorAll('[data-race-skill]').forEach(b=>b.classList.toggle('on',b.dataset.raceSkill===(settings.raceSkill||'amateur')));
   }
-  // 联机房间赛（466）：与 AI 比赛同一前提——只做真实赛道（房间绑房主当前赛道）
+  // 新版先查房再确定地图。旧版保持真实赛道的入口。
   const netBtn=$('home-net');
-  if(netBtn)netBtn.classList.toggle('hidden',!stage.real);
+  if(netBtn){
+    const online=typeof netV2Enabled==='function'&&netV2Enabled();
+    netBtn.classList.toggle('hidden',!online&&!stage.real);
+    if(online){netBtn.dataset.online='1';netBtn.textContent=t('net.online');netBtn.title=t('net.joinHint')}
+  }
 
   const filters=(labels,attr,current)=>Object.entries(labels).map(([k,label])=>
     `<button class="${k===current?'on':''}" ${attr}="${k}" aria-pressed="${k===current}">${label}</button>`).join('');
@@ -656,6 +663,7 @@ function homeRegionEntry(stage){
   return stage;
 }
 async function startHomeRace(){
+  if(net.roomV2)return openNetPanel();
   if(homeStarting)return;
   const index=homeStage,stage=STAGES[index],mark=homeMark,initialRound=game.race.round;
   const target=mark&&stage.nation

@@ -211,6 +211,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 @keyframes portrait-tilt { 0%, 25% { transform: rotate(0) } 60%, 100% { transform: rotate(-90deg) } }
 @media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 500px) {
   #portrait { display: grid; }
+  body:has(.menu.open #home-net:not(.hidden)[data-online]) #portrait { display: none; }
 }
 @media (orientation: portrait) and (min-width: 501px) and (max-width: 620px) {
   .hud .speedo { width: 205px; }
@@ -364,7 +365,17 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 /* 车库卡片（主菜单）：card 居中定位上改用 quick-flyout 的内边距（#car-deploy 负边距按 16px 对齐），放宽到车卡网格宽度 */
 #quick-car { z-index: 5; display: flex; flex-direction: column; width: min(600px, calc(100% - 24px)); padding: 14px 16px 18px; }
 /* 联机房间赛（466）：大厅面板（与车库卡片同层的 quick-flyout），房间码大字 + 成员表 */
-#quick-net { width: min(480px, calc(100% - 24px)); }
+#menu:has(#quick-net:not(.hidden)) :is(#home-screen, #finish-screen) { pointer-events: none; filter: brightness(.55); }
+#quick-net { z-index: 6; width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - var(--sat) - var(--sab) - 24px); overflow: auto; overscroll-behavior: contain; }
+#quick-net .net-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#quick-net .net-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px,100%),1fr)); gap: 8px 12px; }
+#quick-net .net-rules label { min-width: 0; margin: 0; }
+#quick-net select { width: 100%; margin-top: 4px; background: #fff9eb; color: var(--ink); min-height: 36px; border: 1px solid #958b74; font: 600 14px var(--sans, sans-serif); }
+#quick-net select:disabled { opacity: 1; background: transparent; border-color: var(--paper-line); }
+#quick-net .net-mem b { overflow-wrap: anywhere; min-width: 0; }
+#quick-net .net-mem .btn { flex: none; padding: 5px 8px; min-height: 32px; font-size: 12px; }
+#quick-net .net-mem { flex-wrap: wrap; }
+#quick-net .net-btns { grid-template-columns: minmax(0,1fr); }
 #quick-net .net-code { display: block; margin-top: 2px; font: 900 30px/1.3 var(--mono); letter-spacing: .35em; color: var(--ink); }
 #quick-net .net-mem { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
 #quick-net .net-mem i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -1022,6 +1033,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
           <button class="tctl assist" data-assist="esc" data-i18n-aria="tb.esc.aria" aria-label="ESC 车身稳定" aria-haspopup="menu" aria-controls="assist-menu" aria-expanded="false" aria-pressed="false" data-i18n-title="tb.esc.title" title="ESC 车身稳定：甩尾/推头时制动并收油。点按展开档位菜单（关/低/标准/全）。档位越高介入越强；自动驾驶同口径吃这份削弱，行车计划自动按档重标">ESC <small>关</small></button>
           <button class="tctl assist" data-assist="tc" data-i18n-aria="tb.tc.aria" aria-label="TC 牵引力控制" aria-haspopup="menu" aria-controls="assist-menu" aria-expanded="false" aria-pressed="false" data-i18n-title="tb.tc.title" title="TC 牵引力控制：驱动轮空转时削减油门。点按展开档位菜单（关/低/标准/全）。关=纯右脚（出弯全油得自己控滑移），全=最黏；自动驾驶同步生效">TC <small>关</small></button>
           <button class="tctl assist" data-assist="abs" data-i18n-aria="tb.abs.aria" aria-label="ABS 防抱死" aria-pressed="true" data-i18n-title="tb.abs.title" title="ABS 防抱死：开/关。关掉后重刹抱死、前轴失向（制动距离变长）；自动驾驶同步生效">ABS <small>开</small></button>
+          <button class="tctl assist hidden" data-assist="motoAid" aria-pressed="false" data-i18n-title="tb.motoAid.title"><span data-i18n="tb.motoAid">骑手辅助</span> <small>关</small></button>
         </div>
         <button class="tctl hud-pause" id="hud-pause" data-action="pause-toggle" aria-controls="bigmap" aria-expanded="false" data-i18n-title="tb.pause.title" title="暂停与地图 (Esc / P / Tab)"><span>暂停</span><kbd>Esc</kbd></button>
       </div>
@@ -1154,9 +1166,9 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
       <div id="car-deploy" class="hidden"></div>
     </section>
     <!-- 联机房间赛（466）：大厅面板（#net-body 由 466 渲染），车库卡片同层的 quick-flyout -->
-    <section class="quick-flyout card hidden" id="quick-net" aria-labelledby="quick-net-title" tabindex="-1">
+    <section class="quick-flyout card hidden" id="quick-net" role="dialog" aria-modal="true" aria-labelledby="quick-net-title" tabindex="-1">
       <header><h2 id="quick-net-title" data-i18n="net.title">联机 · 房间赛</h2><button class="quick-close" data-net="close" data-i18n-aria="net.close" aria-label="关闭">×</button></header>
-      <div id="net-body"></div>
+      <div id="net-body" aria-live="polite"></div>
     </section>
     <section class="hidden" id="home-screen" data-i18n-aria="home.aria" aria-label="主菜单">
       <header class="home-head">
@@ -1255,7 +1267,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
             <button type="button" hidden tabindex="-1"></button>
           </div>
           <button class="btn" id="home-garage" data-action="home-garage" data-i18n="home.garage" data-i18n-title="home.garage.title" title="车库：选车 · 参数 / 改装 / 外观 / 调校（原赛场右上角「车库」，选择类统一回主菜单）">车库 · 自定义</button>
-          <!-- 联机房间赛（466，真实赛道专用）：房主以当前赛道建房，朋友任意分站按房间码加入 -->
+          <!-- 联机入口（466），新版可以在选择地图前按码查房 -->
           <button class="btn hidden" id="home-net" data-action="home-net" data-i18n="home.net" data-i18n-title="home.net.title" title="联机 · 房间赛：真人同场（最多 8 台），房主权威模拟，中继在主站">联机 · 房间赛</button>
           <p id="home-map-status" role="status"></p>
           <button class="btn primary" id="home-start" data-action="home-start"><span data-i18n="home.startNz">进入全国地图</span><span aria-hidden="true">→</span></button>

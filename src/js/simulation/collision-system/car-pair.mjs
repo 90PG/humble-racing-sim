@@ -21,9 +21,12 @@ export function footprintContact(a,b,pad=0){
   const dx=b.x-a.x,dz=b.z-a.z;
   const ra=a.rearLength??a.halfLength??2.25,rb=b.rearLength??b.halfLength??2.25;
   if(dx*dx+dz*dz>(ra+rb+2+pad)**2)return;
+  // Split clearance between the bodies. Padding only the mover makes a
+  // stopped diagonal trailer obstruct its own departure from a close car.
+  const margin=pad*.5;
   function contact(x,y){
-    return bodyOverlap(y.x-x.x,y.z-x.z,x.fx,x.fz,(x.halfLength||2.25)+pad,
-      (x.halfWidth||.93)+pad,y.fx,y.fz,y.halfLength||2.25,y.halfWidth||.93);
+    return bodyOverlap(y.x-x.x,y.z-x.z,x.fx,x.fz,(x.halfLength||2.25)+margin,
+      (x.halfWidth||.93)+margin,y.fx,y.fz,(y.halfLength||2.25)+margin,(y.halfWidth||.93)+margin);
   }
   return contact(a,b)||(a.trailer&&contact(a.trailer,b))||(b.trailer&&contact(a,b.trailer))||
     (a.trailer&&b.trailer&&contact(a.trailer,b.trailer));
@@ -41,9 +44,10 @@ export function displaceTraffic(c,x,z,vx,vz){
 
 export function resolveTrafficContacts(car,fx,fz,cars){
   const {rb,position,spec}=car;
+  const offset=spec.bodyCenterZ??0;
   for(const other of cars){
     if(Math.abs(other.y-position.y)>1.65)continue;
-    const hit=footprintContact({x:position.x,z:position.z,fx,fz,halfLength:spec.bodyLength*.5,
+    const hit=footprintContact({x:position.x+fx*offset,z:position.z+fz*offset,fx,fz,halfLength:spec.bodyLength*.5,
       halfWidth:spec.tw*.5+.15,trailer:car.trailer,rearLength:spec.rig&&tailReach(spec.rig)},other);
     if(!hit)continue;
     const {nx,nz,bestDepth}=hit;
@@ -70,16 +74,20 @@ export function resolveTrafficContacts(car,fx,fz,cars){
 // 水平面每对每步只解一次。垂直方向由悬挂处理。
 function collideCarPair(a,b,bodyContactPoints){
   const A=a.rb,B=b.rb;if(!A||!B)return;
-  const dx=b.position.x-a.position.x,dz=b.position.z-a.position.z;
+  let dx=b.position.x-a.position.x,dz=b.position.z-a.position.z;
   const haW=a.spec.tw*.5+.15,haL=a.spec.bodyLength*.5,hbW=b.spec.tw*.5+.15,hbL=b.spec.bodyLength*.5;
   if(a.spec.rig||b.spec.rig){
     const extent=(a.spec.rig?tailReach(a.spec.rig):haL)+(b.spec.rig?tailReach(b.spec.rig):hbL)+2;
-    if(dx*dx+dz*dz<=extent*extent)resolveBodyPair(a,b,bodyContactPoints);
+    if(dx*dx+dz*dz<=extent*extent)return resolveBodyPair(a,b,bodyContactPoints);
     return;
   }
-  const reach=haL+hbL+.5;
+  const offsetA=a.spec.bodyCenterZ??0,offsetB=b.spec.bodyCenterZ??0;
+  const reach=haL+hbL+.5+Math.abs(offsetA)+Math.abs(offsetB);
   if(dx*dx+dz*dz>reach*reach)return;
   const faX=Math.sin(a.yaw),faZ=Math.cos(a.yaw),fbX=Math.sin(b.yaw),fbZ=Math.cos(b.yaw);
+  // 外挂备胎使碰撞盒后移。先用盒心算重叠量，再把力臂换回车辆原点。
+  dx+=fbX*offsetB-faX*offsetA;
+  dz+=fbZ*offsetB-faZ*offsetA;
   const hit=bodyOverlap(dx,dz,faX,faZ,haL,haW,fbX,fbZ,hbL,hbW);
   if(!hit)return;
   const {bestDepth,nx,nz}=hit;
@@ -88,8 +96,8 @@ function collideCarPair(a,b,bodyContactPoints){
   const dax=dx*raX+dz*raZ,daz=dx*faX+dz*faZ,dbx=-dx*rbX-dz*rbZ,dbz=-dx*fbX-dz*fbZ;
   const cx=raX*clamp(dax,-haW,haW)+faX*clamp(daz,-haL,haL)+rbX*clamp(dbx,-hbW,hbW)+fbX*clamp(dbz,-hbL,hbL);
   const cz=raZ*clamp(dax,-haW,haW)+faZ*clamp(daz,-haL,haL)+rbZ*clamp(dbx,-hbW,hbW)+fbZ*clamp(dbz,-hbL,hbL);
-  const rcAx=cx*.5-(A.p[0]-a.position.x),rcAz=cz*.5-(A.p[2]-a.position.z); // 接触点→质心（世界系，水平）
-  const rcBx=cx*.5-(B.p[0]-b.position.x),rcBz=cz*.5-(B.p[2]-b.position.z);
+  const rcAx=cx*.5+faX*offsetA-(A.p[0]-a.position.x),rcAz=cz*.5+faZ*offsetA-(A.p[2]-a.position.z);
+  const rcBx=cx*.5+fbX*offsetB-(B.p[0]-b.position.x),rcBz=cz*.5+fbZ*offsetB-(B.p[2]-b.position.z);
   const rcA=[rcAx,0,rcAz],rcB=[rcBx,0,rcBz];
   // 位置推出（质心与地面点同步平移； car.position 语义=地面点）
   const m1=a.spec.mass,m2=b.spec.mass,invM=1/m1+1/m2,depth=bestDepth;
@@ -101,7 +109,7 @@ function collideCarPair(a,b,bodyContactPoints){
   const vAx=A.v[0]+wWA[1]*rcA[2]-wWA[2]*rcA[1],vAz=A.v[2]+wWA[0]*rcA[1]-wWA[1]*rcA[0];
   const vBx=B.v[0]+wWB[1]*rcB[2]-wWB[2]*rcB[1],vBz=B.v[2]+wWB[0]*rcB[1]-wWB[1]*rcB[0];
   const vn=(vBx-vAx)*nx+(vBz-vAz)*nz;
-  if(vn>=0)return;
+  if(vn>=0)return true;
   const I1=A.I,I2=B.I,n3=[nx,0,nz];
   const effFac=(rc,dir,I)=>{const rx=v3Cross(rc,dir),ir=[rx[0]/I[0],rx[1]/I[1],rx[2]/I[2]],t=v3Cross(ir,rc);return v3Dot(t,dir)};
   const nA=qRotInv(A.q,n3),nB=qRotInv(B.q,n3),rAb=qRotInv(A.q,rcA),rBb=qRotInv(B.q,rcB);
@@ -124,6 +132,7 @@ function collideCarPair(a,b,bodyContactPoints){
   const imp=-vn;
   if(imp>a.impactSpeed)a.impactSpeed=imp;
   if(imp>b.impactSpeed)b.impactSpeed=imp;
+  return true;
 }
 
 export { collideCarPair };

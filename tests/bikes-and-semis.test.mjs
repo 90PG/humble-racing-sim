@@ -224,6 +224,20 @@ test('hanging off stands the bike up, hanging out leans it further, cornering di
   assert.ok(Math.abs(Math.tan(-plain.roll)-plain.speed*plain.yawRate/9.81)<.12,'stock balance unchanged');
 });
 
+test('motorcycle aid caps lean, eases a slide and yields to manual weight shifts',()=>{
+  const sample=(lateral,x=0)=>{
+    const car={spec:{bike:{lean:55},wheelbase:1.4,maxSteer:.49,wdF:.53,cgHeight:.57,mass:276},
+      rb:{bank:0,w:[0,0,0]},yawRate:0,steerAngle:0,motoAid:true,riderLean:{x}};
+    riderSteer(car,1,25,lateral,1.2,true,1/240);
+    return car.rb;
+  };
+  const clean=sample(0);
+  assert.equal(clean.riderLeanX,.45);
+  assert.ok(Math.abs(clean.targetRoll-.45*.24*75/(276*.57)+.87*Math.atan(1.2*.97))<1e-8);
+  assert.ok(Math.abs(sample(6).targetRoll)<Math.abs(clean.targetRoll));
+  assert.equal(sample(0,-.6).riderLeanX,-.6);
+});
+
 test('legacy rider levels cannot reduce lean or move the rider during a slide',()=>{
   for(const level of [undefined,0,1,2,3]){
     const car={spec:{bike:{lean:55},wheelbase:1.4,maxSteer:.49,wdF:.53,cgHeight:.57,mass:276},

@@ -111,6 +111,8 @@ const BLOCKS = [
     'src/js/application/driver/460-ai-drive.js',
     'src/js/application/driver/461-traffic.js',
     'src/js/application/race/465-rivals.js', // 比赛模式：AI 对手车队（偏移走线/驾驶计划/比赛大脑/车车碰撞/名次）
+    'src/js/application/driver/467-road.js',
+    'src/js/application/driver/468-road-seats.js',
     'src/js/infrastructure/network/466-netplay.js', // 联机房间赛：真人对手（房主权威模拟/快照插值/输入上行/大厅），复用 465 车队
     'src/js/presentation/three-renderer/470-particles.js',
     'src/js/application/input/472-input.js',
@@ -126,6 +128,7 @@ const BLOCKS = [
     'src/js/presentation/hud/511-bigmap.js', // Forza 式可打开大地图：缩放平移、地标、点选导航（Tab 或点小地图打开）
     'src/js/presentation/hud/520-hud.js',
     'src/js/presentation/hud/530-menus.js',
+    'src/js/presentation/hud/531-room.js',
     'src/js/presentation/hud/540-car-ui.js',
     'src/js/presentation/hud/541-wheel-garage.js',
     'src/js/presentation/hud/542-car-garage.js', // 车库：3D 画像卡片 + 车辆详情（参数 / 调校就地编辑任意车）

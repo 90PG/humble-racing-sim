@@ -18,6 +18,8 @@ body.paused .panel { z-index: 45; }
 #pause-screen { overflow: auto; overscroll-behavior: contain; border-top: 3px solid var(--amber); }
 #pause-title { font-size: 30px; line-height: 1.2; margin: 4px 0; }
 #pause-stage { margin: 6px 0 0; color: var(--dim); font-size: 14px; }
+#road-room-controls:not(.hidden) { display: grid; gap: 6px; }
+#road-room-controls select { color: inherit; font: inherit; max-width: 100%; background: transparent; }
 #pause-screen .stack { display: grid; gap: 8px; margin-top: 24px; }
 #bigmap .btn {
   display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 36px; padding: 6px 12px;

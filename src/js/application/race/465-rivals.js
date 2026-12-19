@@ -129,7 +129,7 @@ function prepareRivalMotion(r){
   // 联机真人条目用成员自己的口径（466 netFleetBuild 落盘），AI 与单机沿房主设置——默认值与旧版逐位一致
   const assists=r.netAssists||RallyRuntime.drivingAssists(settings,false);
   c.impactSpeed=0;
-  return {car:c,controls:r.ctl,wheels,surface,assists,power:Math.min(1,game.stageDef.power),groundAt,refY,r};
+  return {car:c,wind:net.environment,controls:r.ctl,wheels,surface,assists,power:Math.min(1,game.stageDef.power),groundAt,refY,r};
 }
 function finishRivalMotion({car:c,refY},dt){
   const near=game.track.nearest(c.position.x,c.position.z,c.trackIndex,refY);

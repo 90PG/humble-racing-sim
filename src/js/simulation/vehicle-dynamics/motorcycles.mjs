@@ -88,8 +88,11 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt){
   // 平衡倾角内移（balanceRider 的重力摆角偏置），目标倾角同步偏移让平衡弹簧与新平衡一致——
   // 同弯速车体更直立，倾角极限前多一份抓地余量（MotoGP 26 式重心即输入）。
   const leanX=car.riderLean?.x||0;
-  rb.riderLeanX=blend*clamp(leanX,-1,1);
-  const desired=clamp(manual?Math.atan(Math.tan(limit)*request):Math.atan(k*Math.tan(direct)),-limit,limit);
+  // Single opt-in setting matches the former full assistance preset.
+  const aided=manual&&car.motoAid===true;
+  const cap=aided?limit*.87:limit;
+  rb.riderLeanX=blend*clamp(aided&&!leanX?request*.45:leanX,-1,1);
+  const desired=clamp(manual?Math.atan(Math.tan(limit)*request):Math.atan(k*Math.tan(direct)),-cap,cap);
   // 用人车组合质心倾角算曲率，转向轴的投影仍取车架本身的倾角。
   const bank=-rb.bank+rb.riderLeanX*hang;
   // Project the steering axis onto the road as the bike banks.
@@ -102,10 +105,12 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt){
   const rear=lateral+rb.w[2]*sp.cgHeight*Math.cos(rb.bank)-car.yawRate*sp.wheelbase*sp.wdF;
   const slip=Math.atan2(rear,Math.max(3,v))+.059*turn/Math.max(.2,mu);
   car.rearSlip=slip;
-  const counter=clamp((desired-bank)*.023+rb.w[2]*.001,-.014,.014);
+  const guard=aided?.28*smooth((Math.abs(slip)-.122)/.105)*blend:0;
+  const target=desired*(1-guard);
+  const counter=clamp((target-bank)*.023+rb.w[2]*.001,-.014,.014);
   const correction=clamp(.8*slip-.104*yawError,-.32,.32);
   const angle=lerp(direct,lock-counter+correction,blend);
-  rb.targetRoll=-blend*desired+rb.riderLeanX*hang;
+  rb.targetRoll=-blend*target+rb.riderLeanX*hang;
   return car.steerAngle=lerp(car.steerAngle,angle,1-Math.exp(-dt*28));
 }
 

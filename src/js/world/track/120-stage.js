@@ -10,6 +10,7 @@ function prepareStageMap(st,onProgress){
 let switchingRaceStage=false;
 async function switchRaceStage(index){
   if(switchingRaceStage)return;
+  if(typeof net!=='undefined'&&net.roomV2){game.race.message(t('toast.netHostTrack'),1.6);return}
   const target=STAGES[index],from=game.stageDef,{state,round}=game.race;
   const current=()=>game.stageDef===from&&game.race.state===state&&game.race.round===round;
   if(!stageAvailable(target))return;

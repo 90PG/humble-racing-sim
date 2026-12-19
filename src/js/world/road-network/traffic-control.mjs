@@ -1,5 +1,5 @@
 import {nzSignalState} from '../streaming/nz-streets.mjs';
-import {trafficStation,trafficPose} from './traffic-route.mjs';
+import {pathIndex,trafficStation,trafficPose} from './traffic-route.mjs';
 import {footprintContact,displaceTraffic} from '../../simulation/collision-system/car-pair.mjs';
 
 const BRAKE=3.2;
@@ -108,7 +108,7 @@ function mergeGap(c,others,requests){
   }
 }
 
-function lookAhead(c,others,player,track,time,dt,requests){
+function lookAhead(c,others,players,track,time,dt,requests){
   const {path,at,ptr}=c,point=path.points[ptr],next=path.points[ptr+1];
   const range=45+c.speed*c.speed/5;
   c.previousYield=c.reason==='yield'?c.leaderId:null;
@@ -118,12 +118,10 @@ function lookAhead(c,others,player,track,time,dt,requests){
   // 线路巴士停站：到站前按刹车曲线减速，停稳后停留约 10 s（上下客），再驶向下一站。
   if(c.haltAt?.length){
     const stop=c.haltAt[0],d=stop-at;
-    if(d<16){
-      if(d<2.2){
-        if(c.haltUntil==null)c.haltUntil=time+10;
-        if(time<c.haltUntil)c.target=0;
-        else{c.haltAt.shift();c.haltUntil=null}
-      }else c.target=Math.min(c.target,brakeSpeed(d-1.2));
+    if(d<range){
+      if(d<=.1&&c.speed<.05&&c.haltUntil==null)c.haltUntil=time+10;
+      if(c.haltUntil!=null&&time+1e-8>=c.haltUntil){c.haltAt.shift();c.haltUntil=null}
+      else constrain(c,c.haltUntil==null?d:0,'bus-stop');
     }
   }
   if(c.clearUntil>at)c.target=Math.min(c.target,2.3);
@@ -160,9 +158,13 @@ function lookAhead(c,others,player,track,time,dt,requests){
     if(c.clearUntil>at&&other.id===c.clearPast&&other.speed<.1)continue;
     const dx=other.x-c.x,dz=other.z-c.z;
     if(dx*dx+dz*dz>range*range)continue;
-    const turning=other===player&&player.turning;
-    let d=project(path.points,ptr,at,other,range,turning?5.5:other===player?2.05:1.97);
+    const human=players.includes(other),turning=human&&other.turning;
     const dot=c.fx*other.fx+c.fz*other.fz;
+    const opposingLane=!human&&c.edge?.road===other.edge?.road&&
+      c.edge?.dir===-other.edge?.dir&&dot<-.95;
+    const lateral=opposingLane?(c.halfWidth||.95)+(other.halfWidth||.95)+.2:
+      turning?5.5:human?2.05:1.97;
+    let d=project(path.points,ptr,at,other,range,lateral);
     if(Math.abs(dot)<.95&&dx*dx+dz*dz<20**2&&other.speed<2){
       const r=other.halfLength||halfLength;
       for(const sign of [-1,1]){
@@ -173,7 +175,9 @@ function lookAhead(c,others,player,track,time,dt,requests){
     // A trailer can still obstruct this lane after the tractor turned off.
     if(other.trailer){
       const t=other.trailer;
-      const gap=project(path.points,ptr,at,{x:t.x,y:other.y,z:t.z},range,2.2)-t.halfLength-(c.halfLength||halfLength)-1.55;
+      const reach=opposingLane?(c.halfWidth||.95)+t.halfWidth+.2+
+        t.halfLength*Math.abs(c.fx*t.fz-c.fz*t.fx):2.2;
+      const gap=project(path.points,ptr,at,{x:t.x,y:other.y,z:t.z},range,reach)-t.halfLength-(c.halfLength||halfLength)-1.55;
       if(gap<c.gap){
         c.leaderId=other.id??-1;
         constrain(c,gap,'follow',Math.max(0,other.speed*(t.fx*c.fx+t.fz*c.fz)));
@@ -192,7 +196,15 @@ function lookAhead(c,others,player,track,time,dt,requests){
   }
 }
 
+// Only the front driver in each incoming lane can claim the intersection.
+// A following vehicle can still be inside the preceding node of a short link.
+function sameApproach(a,b){
+  const left=a.node.edge,right=b.node.edge;
+  return left&&right&&left.road===right.road&&left.dir===right.dir&&left.lane===right.lane;
+}
+
 function hasPriority(a,b){
+  if(sameApproach(a,b))return a.distance<b.distance||a.distance===b.distance&&a.car.id<b.car.id;
   if(a.inside!==b.inside)return a.inside;
   const A=a.node,B=b.node;
   if(A.circulating!==B.circulating)return A.circulating;
@@ -225,17 +237,149 @@ function hasPriority(a,b){
   return a.distance<b.distance||a.distance===b.distance&&a.car.id<b.car.id;
 }
 
-function junctions(cars,player,track,others){
+// A long rigid nose can swing across the opposing lane during the turn,
+// and an articulated tail may cut across it long after the cab leaves.
+// The outermost contact determines where to wait, the last one when to go.
+const turnSweeps=new WeakMap();
+function turnSweep(turn,approach){
+  let cached=turnSweeps.get(turn.node);
+  if(!cached)turnSweeps.set(turn.node,cached=new WeakMap());
+  if(cached.has(approach.node))return cached.get(approach.node);
+  const tractor={...turn.car},waiting={...approach.car};
+  const reach=Math.max(2.5*(tractor.rearLength||tractor.halfLength||halfLength)+turn.node.width,
+    turn.node.width*2+(waiting.halfLength||halfLength)+2);
+  const stops=[];
+  // Follow the approach forwards so that an articulated waiting vehicle
+  // keeps its trailer behind the cab, including on a curved approach.
+  const limit=Math.floor(Math.min(reach,approach.node.at)/.75);
+  waiting.trailer=null;
+  for(let i=limit;i>=0;i--){
+    waiting.at=approach.node.at-i*.75;
+    trafficPose(waiting);
+    if(waiting.edge.road!==approach.node.edge.road&&i>0){stops.length=0;continue}
+    stops.push({...waiting});
+  }
+  const sweep={setback:0,end:turn.node.at};
+  const end=Math.min(tractor.path.length,turn.node.at+reach);
+  for(let at=tractor.at;at<=end;at+=.5){
+    tractor.at=at;
+    trafficPose(tractor);
+    for(let i=0;i<stops.length;i++){
+      if(!touching(tractor,stops[i],.3))continue;
+      sweep.setback=Math.max(sweep.setback,approach.node.at-stops[i].at+1);
+      sweep.end=Math.max(sweep.end,at+1);
+      break;
+    }
+  }
+  cached.set(approach.node,sweep);
+  return sweep;
+}
+
+function reserveWideTurn(turn,rows){
+  const {car,node}=turn;
+  const exit=car.path.points[pathIndex(car.path,node.at,car.ptr)].edge;
+  for(const other of rows){
+    const incoming=other.node.edge;
+    if(other.car===car||other.distance<=0||incoming?.road!==exit.road||incoming.dir!==-exit.dir)continue;
+    const sweep=turnSweep(turn,other);
+    if(!sweep.setback||car.at>sweep.end)continue;
+    const space=other.distance-sweep.setback;
+    // Let the approaching driver clear if they cannot brake before the
+    // swept area. Once they have offered a gap, keep that decision stable.
+    if(!turn.inside&&(space<-.1||other.car.previousYield!==car.id&&space<other.car.speed**2/(2*BRAKE))){
+      if(turn.line<=car.gap)car.leaderId=other.car.id;
+      constrain(car,turn.line,'yield');
+      turn.blocked=true;
+    }else if(turn.inside||!turn.blocked&&hasPriority(turn,other)){
+      if(space<=other.car.gap)other.car.leaderId=car.id;
+      constrain(other.car,space,'yield');
+      other.blocked=true;
+    }
+  }
+}
+
+// Meter only upstream admissions to a saturated ring. A waiting driver still
+// has to yield to circulating traffic and find space beyond the exit. A
+// blocked arm gets short gaps, never an indefinite hold over the other arms.
+function meterEntries(entries){
+  if(entries.length<2)return;
+  const waiting=entries.filter(({car,line,inside})=>!inside&&line<.45&&car.waited>=12&&
+    (car.waited-12)%18<10&&car.controlGap>line+.5);
+  for(const row of entries){
+    const {car,node,line}=row;
+    if(row.inside||row.blocked)continue;
+    for(const next of waiting){
+      if(next.node.id===node.id||next.car.waited<car.waited||
+        next.car.waited===car.waited&&next.car.id>car.id)continue;
+      if(car.previousYield!==next.car.id&&line+.1<car.speed**2/(2*BRAKE))continue;
+      if(!car.path.nodes.some(n=>n.at>node.at&&n.at<=Math.min(node.exit??Infinity,node.at+45)&&
+        n.circulating&&n.id===next.node.id))continue;
+      if(line<=car.gap)car.leaderId=next.car.id;
+      constrain(car,line,'yield');
+      row.blocked=true;
+      break;
+    }
+  }
+}
+
+// Two queued turns can be beyond their stop lines together when the
+// previous car clears. They still need one reservation for the exit lane.
+// A vehicle already at the corner must finish before the other turns in.
+function reserveTurnExit(a,b){
+  if(!a.inside||!b.inside||a.node.turn*b.node.turn>=0||
+    a.node.fx*b.node.fx+a.node.fz*b.node.fz>-.65)return;
+  const exit=({car,node})=>car.path.points[pathIndex(car.path,node.at,car.ptr)].edge;
+  const x=exit(a),y=exit(b);
+  if(x.road!==y.road||x.dir!==y.dir||x.lane!==y.lane)return;
+  const room=row=>row.distance-(row.car.halfLength||halfLength)-1;
+  const left=room(a),right=room(b);
+  if(left<=0&&right<=0)return;
+  const ahead=left<=0||right>0&&hasPriority(a,b);
+  const first=ahead?a:b,second=ahead?b:a;
+  const gap=room(second);
+  if(gap<=second.car.gap)second.car.leaderId=first.car.id;
+  constrain(second.car,gap,'yield');
+  second.blocked=true;
+}
+
+// A lane near the outer kerb can cross the departing arm several metres
+// after the mapped node. Keep only the affected approach reserved. The
+// sweep uses the actual lane positions and releases as soon as the tail
+// clears, even if the car later stops on the outgoing road.
+function reserveOffsetCrossing(turn,rows){
+  const {car,node}=turn;
+  if(turn.distance>0||node.entering||node.circulating)return;
+  for(const approach of rows){
+    const b=approach.car,n=approach.node;
+    if(b===car||approach.distance<=0||n.turn||n.entering||n.circulating||
+      n.edge?.road===node.edge?.road||Math.abs(n.fx*node.fx+n.fz*node.fz)>.7||
+      (n.offset||0)+b.halfWidth<n.width*.75)continue;
+    const sweep=turnSweep(turn,approach);
+    if(!sweep.setback||car.at>sweep.end)continue;
+    const gap=approach.distance-sweep.setback;
+    if(gap< -1.5&&approach.inside)continue;
+    if(gap<=b.gap)b.leaderId=car.id;
+    constrain(b,gap,'yield');
+    approach.blocked=true;
+  }
+}
+
+function junctions(cars,players,track,others){
   const groups=new Map(),entries=[];
   for(const car of cars){
     let approaching=null;
     for(const node of car.path.nodes){
       const distance=node.at-car.at;
-      if(distance<-(node.width+Math.max(halfLength,car.rearLength||car.halfLength||0)))continue;
+      const rear=Math.max(halfLength,car.rearLength||car.halfLength||0);
+      const wideTurn=node.turn&&(car.trailer&&car.rearLength||car.halfLength>3);
+      const offsetTurn=node.turn&&!node.circulating&&!node.entering&&node.width>=5;
+      const past=distance<-(node.width+rear);
+      if(distance<-(node.width+(wideTurn?2.5*rear:rear)+(offsetTurn?node.width:0)))continue;
       // A stopped outbound queue still occupies its own lane. Once the
       // rear has passed the centre, let non-conflicting paths use the
       // crossing. Following distances and body checks remain in force.
-      if(car.still>1.5&&distance<-(car.halfLength||halfLength)-.7)continue;
+      const departed=car.still>1.5&&distance<-(car.halfLength||halfLength)-.7;
+      if(!wideTurn&&!offsetTurn&&departed)continue;
       if(distance>Math.max(38,car.speed*3+car.speed**2/6))break;
       // A waiting approach has no circulating priority at the next
       // entrance. Reserving it can deadlock all four arms of a small ring.
@@ -252,22 +396,26 @@ function junctions(cars,player,track,others){
       // intersection. Keep the waiting body outside the swept crossing.
       const dx=node.point.x-car.x,dz=node.point.z-car.z;
       const sweep=node.circulating?0:node.turn?Math.max(node.setback||0,Math.min(3,node.width*.55)):node.skew||0;
-      const storage=node.width+(approaching?.node.width||0)+2*Math.max(halfLength,car.rearLength||car.halfLength||0)+1+sweep;
+      const front=Math.max(halfLength,car.halfLength||0);
+      const storage=node.width+(approaching?.node.width||0)+front+rear+1+sweep;
       if(approaching&&distance-approaching.distance>storage)break;
       if(!groups.has(node.id))groups.set(node.id,[]);
       const approach=distance>node.width+14?distance:Math.min(distance,Math.hypot(dx,dz));
-      const stop=approach-node.width-Math.max(halfLength,car.rearLength||car.halfLength||0)-1-sweep;
+      const outside=!node.turn&&node.width>=5&&(node.offset||0)+(car.halfWidth||.95)>=node.width*.75;
+      const stop=approach-node.width-front-1-sweep-(outside?Math.max(.5,car.halfWidth||.95):0);
       const line=approaching?Math.min(stop,approaching.line):stop;
       const inside=line<-.15;
       // Leave a full turn and a car length clear on the opposing arm.
       // Cars already beyond that line must be allowed to finish crossing.
-      const turn=player.crossing;
-      if(turn&&turn.id===node.id&&node.edge?.road===track.roads[turn.exit]){
+      for(const player of players){
+        const turn=player.crossing;
+        if(!turn||turn.id!==node.id||node.edge?.road!==track.roads[turn.exit])continue;
         const room=distance-18-(car.halfLength||halfLength)-player.halfLength-2;
         if(room>=-.1)constrain(car,room,'yield');
       }
       const blocked=car.gap<distance-.1||car.reason==='follow'&&car.gap<distance+node.width+3;
-      const row={node,car,distance,line,inside,blocked,entry:approaching};
+      const row={node,car,distance,line,inside,blocked,entry:approaching,wideTurn,
+        offsetTurn,tailOnly:past||departed&&!wideTurn};
       if(!approaching&&distance>0)approaching=row;
       groups.get(node.id).push(row);
       if(node.entering)entries.push(row);
@@ -277,6 +425,7 @@ function junctions(cars,player,track,others){
   // room for one vehicle to clear the next exit before admitting another.
   const ring=cars.filter(c=>c.edge.road.roundabout);
   entries.sort((a,b)=>a.line-b.line||a.car.id-b.car.id);
+  meterEntries(entries);
   for(const row of entries){
     const {car,node}=row;
     if(!row.inside&&node.exit!=null&&car.gap<node.exit-car.at+(car.halfLength||halfLength)+1.5){
@@ -303,6 +452,12 @@ function junctions(cars,player,track,others){
   // A driver waiting for the far half of a short link must not hold
   // priority over the very approach that could clear that link.
   for(const rows of groups.values()){
+    for(const row of rows){
+      if(row.wideTurn)reserveWideTurn(row,rows);
+      if(row.offsetTurn)reserveOffsetCrossing(row,rows);
+    }
+    // A cab that has left the junction only reserves its actual swept lane.
+    for(let i=rows.length-1;i>=0;i--)if(rows[i].tailOnly)rows.splice(i,1);
     const occupant=rows.find(row=>row.inside);
     if(!occupant)continue;
     for(const {car,entry} of rows){
@@ -311,12 +466,14 @@ function junctions(cars,player,track,others){
     }
   }
   for(const rows of groups.values()){
+    if(!rows.length)continue;
     // Shallow slip roads start overlapping a car length or more before
     // their shared node. Hold the lower-priority approach before the taper.
     for(let i=0;i<rows.length;i++){
       const a=rows[i];
       for(let j=i+1;j<rows.length;j++){
         const b=rows[j],dot=a.node.fx*b.node.fx+a.node.fz*b.node.fz;
+        reserveTurnExit(a,b);
         if(dot<.72||a.car===b.car||a.node.edge?.road===b.node.edge?.road||
           a.node.circulating||b.node.circulating)continue;
         const cross=Math.abs(a.node.fx*b.node.fz-a.node.fz*b.node.fx);
@@ -333,17 +490,19 @@ function junctions(cars,player,track,others){
       }
     }
     const {point,width}=rows[0].node;
-    const dx=point.x-player.x,dz=point.z-player.z;
-    const ahead=dx*player.fx+dz*player.fz;
-    // A parked car outside the intersection can sit inside the approach
-    // buffer indefinitely. The lane follower still checks its whole body.
-    const radius=width+(Math.abs(player.speed)<.1&&!player.turning?0:2);
-    const occupied=Math.abs(point.y-player.y)<2.2&&(
-      dx*dx+dz*dz<radius*radius||
-      player.speed>1&&ahead>0&&ahead<player.speed*2.25+width&&Math.abs(dx*player.fz-dz*player.fx)<width+2);
+    const occupied=players.some(player=>{
+      if(Math.abs(point.y-player.y)>=2.2)return false;
+      const dx=point.x-player.x,dz=point.z-player.z;
+      const ahead=dx*player.fx+dz*player.fz;
+      // Parked cars outside the junction do not reserve the approach.
+      const radius=width+(Math.abs(player.speed)<.1&&!player.turning?0:2);
+      return dx*dx+dz*dz<radius*radius||
+        Math.abs(player.speed)>1&&ahead*player.speed>0&&Math.abs(ahead)<Math.abs(player.speed)*2.25+width&&
+        Math.abs(dx*player.fz-dz*player.fx)<width+2;
+    });
     let first;
     for(const row of rows){
-      if(row.blocked&&!row.inside)continue;
+      if(!row.inside&&(row.blocked||row.entry?.blocked))continue;
       if(!first||hasPriority(row,first))first=row;
     }
     for(const row of rows){
@@ -351,7 +510,7 @@ function junctions(cars,player,track,others){
       if(inside||node.circulating)continue;
       const blockedExit=car.reason==='follow'&&car.gap>line&&car.gap<distance+node.width+3;
       const opposing=first&&node.fx*first.node.fx+node.fz*first.node.fz<-.85;
-      let conflict=first&&first!==row&&!(opposing&&node.turn>=0&&first.node.turn>=0);
+      let conflict=first&&first!==row&&!sameApproach(row,first)&&!(opposing&&node.turn>=0&&first.node.turn>=0);
       // A vehicle stuck on a different arm can reserve a large junction
       // long after its path has separated. Check the actual swept exit.
       if(conflict&&!occupied&&!blockedExit&&!row.blocked&&!node.entering&&
@@ -366,8 +525,10 @@ function junctions(cars,player,track,others){
         }
       }
       if(occupied||blockedExit||conflict){
-        if(line<=car.gap&&!blockedExit)car.leaderId=occupied?-1:first.car.id;
-        constrain(car,line,'yield');
+        const clearance=conflict&&opposing&&node.turn<0?(first.car.halfLength||halfLength)+1.5:0;
+        const stop=line-clearance;
+        if(stop<=car.gap&&!blockedExit)car.leaderId=occupied?-1:first.car.id;
+        constrain(car,stop,'yield');
       }
     }
   }
@@ -444,7 +605,7 @@ function releaseQueue(cars,others){
 }
 
 // Project onto the original lane only after the chassis settles on its wheels.
-function resumeLane(c){
+function resumeLane(c,others){
   const {rb,age,lateral,yawRate}=c.body;
   if(age<1||Math.abs(lateral)>.55||Math.abs(yawRate)>.2||Math.abs(rb.v[1])>.6||
     rb.travel.filter(v=>v>0).length<3||1-2*(rb.q[0]**2+rb.q[2]**2)<.92)return;
@@ -460,6 +621,17 @@ function resumeLane(c){
     best=d;at=a.at+t*(b.at-a.at);
   }
   if(at==null)return;
+  const target={...c,at,impact:null};
+  trafficPose(target);
+  for(const other of others){
+    if(c===other||Math.abs(other.y-target.y)>1.65)continue;
+    if(footprintContact(target,other,.5))return;
+    const x=other.x-target.x,z=other.z-target.z,along=x*target.fx+z*target.fz;
+    if(Math.abs(x*target.fz-z*target.fx)>(target.halfWidth??1)+(other.halfWidth??1)+.5)continue;
+    const delta=target.speed-other.speed*(target.fx*other.fx+target.fz*other.fz);
+    const gap=(target.halfLength??2.3)+(other.halfLength??2.3)+1.5;
+    if(Math.abs(along)<gap+Math.max(0,delta*Math.sign(along))*1.5)return;
+  }
   c.body=null;c.at=at;c.impact=null;c.roadPlane=null;
   const {x,z}=c;
   trafficPose(c);
@@ -476,14 +648,15 @@ function touching(a,b,pad=0){
 
 // All vehicles decide from the same snapshot. Driving order never grants a
 // second car permission to enter a crossing during the first car's update.
-export function advanceTraffic(cars,player,track,time,dt){
+export function advanceTraffic(cars,player,track,time,dt,onCrossing){
   if(dt<=0)return;
-  const others=[...cars,player];
-  for(const c of cars)if(c.body)resumeLane(c);
+  const players=Array.isArray(player)?player.slice().sort((a,b)=>a.seat-b.seat):[player];
+  const others=[...cars,...players];
+  for(const c of cars)if(c.body)resumeLane(c,others);
   if(cars.some(c=>c.body))cars=cars.filter(c=>!c.body);
   const requests=[];
   for(const car of cars){
-    lookAhead(car,others,player,track,time,dt,requests);
+    lookAhead(car,others,players,track,time,dt,requests);
     car.yielding=null;
   }
   for(const {front,back,room} of requests){
@@ -495,7 +668,7 @@ export function advanceTraffic(cars,player,track,time,dt){
   }
   releaseQueue(cars,others);
   sharedExits(cars);
-  junctions(cars,player,track,others);
+  junctions(cars,players,track,others);
   for(const c of cars){
     const previous=c.speed;
     const speed=Math.min(previous+dt*2.05,Math.max(previous-dt*5.5,c.target),c.limit/3.6);
@@ -539,6 +712,11 @@ export function advanceTraffic(cars,player,track,time,dt){
       const push=bestDepth+.005;
       displaceTraffic(c,-nx*push*(1-share),-nz*push*(1-share),-nx*impulse*(1-share),-nz*impulse*(1-share));
       displaceTraffic(other,nx*push*share,nz*push*share,nx*impulse*share,nz*impulse*share);
+    }
+    if(onCrossing&&c.at>start)for(const node of c.path.nodes){
+      if(node.at>c.at)break;
+      if(node.at>start)onCrossing({type:'crossing',id:c.id,tripId:c.tripId,way:node.edge.road.id,
+        node:node.id,turn:node.turn,x:node.point.x,z:node.point.z});
     }
     c.braking=!!c.impact||c.speed<previous-.2*dt||c.speed<.2;
     c.still=c.speed<.15?c.still+dt:0;

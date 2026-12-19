@@ -16,10 +16,11 @@ function crash(speed,z=0,type='broncoraptor',chain=false,tuned=false){
   sim.ensureRb(player);
   const first={id:1,x:0,y:0,z:0,type,speed:0,yaw:0,edge:{from:0}};
   const second={...first,id:2,x:4},bridge={...first,id:3,y:6};
+  const events=[];
   const step=trafficBodyContacts(player,chain?[first,second,bridge]:[first,bridge],sim,(b,sampleWheels)=>({
     wheels:sampleWheels(b.spec,()=> 'tarmac'),surface:'tarmac',
     controls:{throttle:0,brake:.2,steer:0},assists:{abs:true}
-  }));
+  }),event=>events.push(event));
   step();
   assert.ok(first.body);
   assert.equal(first.body.spec,sim.SPEC_BASE[type]);
@@ -31,8 +32,14 @@ function crash(speed,z=0,type='broncoraptor',chain=false,tuned=false){
     assert.ok(Number.isFinite(first.x+first.y+first.z+first.speed));
   }
   assert.equal(bridge.body,undefined);
-  return {up,first,second};
+  return {up,first,second,events};
 }
+
+test('traffic contact observation identifies the contacted entity and excludes other road layers',()=>{
+  const {events}=crash(8);
+  assert.ok(events.length>0);
+  assert.ok(events.every(event=>event.type==='collision'&&event.id===1));
+});
 
 test('low-speed contact slides without flipping, severe SUV side impact reaches roof',()=>{
   const light=crash(8);
