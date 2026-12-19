@@ -1873,7 +1873,12 @@ function cityInside(x,z){
   }
   const [x0,z0,x1,z1]=cityApi.map.bounds;
   if(x>x1+230||x<x0-230||z>z1+230||z<z0-230)return false;
-  for(const ring of cityApi.map.limits){
+  if(cityInLimits(cityApi.map.limits,x,z))return true;
+  return cityApi.insideRegion?.(x,z)??false;
+}
+
+function cityInLimits(limits,x,z){
+  for(const ring of limits){
     let inside=false;
     for(let i=0,j=ring.length-1;i<ring.length;j=i++){
       const [ax,az]=ring[i],[bx,bz]=ring[j];
