@@ -441,9 +441,30 @@ function reserveOffsetCrossing(turn,rows){
   }
 }
 
+// The default stop envelope allows for a full car even on a motorcycle.
+// A smaller vehicle may queue on a short link if it can clear both
+// junctions completely. Keep the second stop active past the first node.
+function shortLinkStop(car,first,node,others){
+  if(!first||car.trailer||car.impact||car.halfLength>=halfLength||!car.halfWidth||
+    first.node.turn||first.node.entering||first.node.circulating||node.entering||node.circulating||
+    car.still<1.5||first.line>.4||first.inside||car.still<(car.checkLinkAt||0))return;
+  const at=(node.at+first.node.at)*.5,d=at-car.at;
+  if(car.gap<d||car.controlGap<d)return;
+  car.checkLinkAt=car.still+.5;
+  const probe={...car,at};
+  trafficPose(probe);
+  const clearance=Math.hypot(car.halfLength,car.halfWidth)+1;
+  for(const n of [first.node,node]){
+    if(Math.hypot(n.point.x-probe.x,n.point.z-probe.z)<n.width+clearance)return;
+  }
+  if(!clearExit(car,others,d))return;
+  return car.linkWait={node,path:car.path,at};
+}
+
 function junctions(cars,players,track,others){
   const groups=new Map(),entries=[];
   for(const car of cars){
+    if(car.linkWait&&(car.linkWait.path!==car.path||car.at>car.linkWait.node.at||car.impact))car.linkWait=null;
     let approaching=null;
     for(const node of car.path.nodes){
       const distance=node.at-car.at;
@@ -480,7 +501,8 @@ function junctions(cars,players,track,others){
       const approach=distance>node.width+14?distance:Math.min(distance,Math.hypot(dx,dz));
       const outside=!node.turn&&node.width>=5&&(node.offset||0)+(car.halfWidth||.95)>=node.width*.75;
       const stop=approach-node.width-front-1-sweep-(outside?Math.max(.5,car.halfWidth||.95):0);
-      const line=approaching?Math.min(stop,approaching.line):stop;
+      const hold=car.linkWait||shortLinkStop(car,approaching,node,others);
+      const line=hold?.node===node?hold.at-car.at:approaching?Math.min(stop,approaching.line):stop;
       const inside=line<-.15;
       // Leave a full turn and a car length clear on the opposing arm.
       // Cars already beyond that line must be allowed to finish crossing.
@@ -838,7 +860,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
     }
     c.braking=!!c.impact||c.speed<previous-.2*dt||c.speed<.2;
     c.still=c.speed<.15?c.still+dt:0;
-    if(!c.still){c.checkExitAt=0;if(c.trailer)c.tailCheckAt=0}
+    if(!c.still){c.checkExitAt=0;c.checkLinkAt=0;if(c.trailer)c.tailCheckAt=0}
     // Creeping a few centimetres while a gap opens does not lose one's
     // queue position. Reset once the driver has made actual progress.
     if(c.waitAt==null||Math.abs(c.at-c.waitAt)>1){
