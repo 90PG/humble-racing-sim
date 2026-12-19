@@ -658,3 +658,6 @@ W00 保持未完成。下一次修正须在两车进入相互侵占的路段之�
 | 等待时长复核 | `tests/fixtures/queue-monitor.mjs` 在首次成环时记下行程和位置，换让行对象仍计时，原行程离开或有成员移动超过 1 m 时解除。另存最长单车停驶及前车链。`node --test tests/queue-monitor.test.mjs tests/traffic-yield.test.mjs`。 |
 | 固定位置回放 | 在本机精简包上运行 `SITE=http://127.0.0.1:8152 SECONDS_RUN=1200 node tests/room-yield-web.mjs`，另设上述浏览器变量、各自的 OUT 和 SEED。聚集 1296732051、GROUP=weak 1174824705 各 72000 步，详细车峰值均为 64，最长互等分别 7 秒和 0 秒。见 `w20-offset-{cluster,weak}/queues.json`。单车最长停驶分别为 162.37 秒、211 秒。`w20-stop-{cluster,weak}` 追到 11 辆车的队首 4774 等信号、9 辆车的队首 11878 已无阻挡。两条队列的长停车辆数随后均回到 0。 |
 | 后续 | `abd55b5` 的代码快照重建精简包，用原来的四个种子逐组跑 20 分钟。清除让行标记的旧试验 `w20-pressure-fixed-cluster` 作废。独立设备待验证。 |
+| The Terrace / Aurora Terrace 复现 | `w20-clear-cluster` 四页种子 1296732051，节点 44538。tick 30960 保存 9331 半挂车与 11213 转弯轿车。tick 46740 互等已达 268 秒，判失败。定点反例 `w20-trailer-red.log` 复现轿车把挂车当作前车，挂车在最后一次车身检测时刹停。下一步重算时挂车的让行对象丢失，轿车一直未检查驶离空间。 |
+| The Terrace 修复 | `traffic-control.mjs` 在两车停稳且车身仍贴近时保留上一帧的挂车让行关系。沿轿车前方 9 m 检查整车空间，确认可通行后以低速驶离，挂车保持原位至轿车前进 7 m。每步仍检查车身、红灯和在场玩家。测试 `tests/traffic-yield.test.mjs` 含出口有玩家停车的反例。外部 `terrace-nearby.mjs` 用原记录的 6 车正逆序回放，挂车前进 15 m，轿车 28.59 m，未发现车身重叠。 |
+| 定点验证 | `node --test tests/traffic*.test.mjs tests/nz-{pilot,traffic,passing}.test.mjs tests/road-*.test.mjs tests/queue-monitor.test.mjs` 共 204 项全部通过，见 `w20-trailer-regress.log`。精简包 index.html SHA-256 前 12 位 673da59c69b7，四页完整复测待记录。 |
