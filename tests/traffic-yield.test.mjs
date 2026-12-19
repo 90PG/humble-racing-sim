@@ -327,3 +327,89 @@ test('long rigid axle fitting preserves impact offsets, route station and the fu
     assert.ok(Math.hypot(truck.x-p.x,truck.z-p.z)<1e-8);
   }
 });
+
+// The Terrace joins the outer lane of Bowen Street at an acute angle.
+// The following car used to enter while the bus waited for the first car.
+function bowenMerge(busBack,mainBack,speed){
+  const terrace={id:165375278,rank:3},bowen={id:412602258,rank:3};
+  function approach(car,turn,distance,coords){
+    const road=turn?terrace:bowen;
+    const edge={road,dir:1,lane:0,start:0,end:40,from:1,to:2,limit:50};
+    const out={...edge,road:bowen,from:2,to:3,start:40,end:140};
+    const points=coords.map(([x,z,d])=>({x,z,y:0,at:40+d,edge:d>0?out:edge,cap:7}));
+    // Continue the exit past the recording so the first car can leave.
+    points.push({x:-96,z:-25,y:0,at:140,edge:out,cap:7});
+    const corner=points.find(p=>p.at===40);
+    points.splice(points.indexOf(corner)+1,0,{...corner,edge:out});
+    const node={id:43922,at:40,point:{x:0,z:0,y:0},edge,turn,rank:3,width:5.05,
+      fx:turn?-.695158:-.968953,fz:turn?-.718857:-.247243,offset:turn?2.395:3.354};
+    Object.assign(car,{at:40-distance,ptr:0,still:0,waited:0,speed,pace:1,
+      path:{points,nodes:[node],edges:[edge,out],length:out.end,signs:[],changes:[]}});
+    trafficPose(car);
+    return car;
+  }
+  const turn=[
+    [19.6491,27.8906,-34.308],[18.8627,25.6001,-31.8862],[18.0403,23.3163,-29.4589],
+    [17.3151,21.9572,-27.9184],[16.5755,20.5957,-26.369],[15.8469,19.2387,-24.8287],
+    [15.1044,17.8861,-23.2858],[13.7208,15.8993,-20.8647],[12.3237,13.9363,-18.4553],
+    [10.8606,12.0108,-16.0369],[9.3806,10.1076,-13.626],[8.0879,8.6439,-11.6731],
+    [6.7937,7.1793,-9.7187],[5.4887,5.7127,-7.7556],[4.1097,4.2973,-5.7795],
+    [2.2469,3.5118,-3.7578],[0.4478,2.8095,-1.8266],[-1.2545,2.1475,0.0],
+    [-1.9493,2.0521,0.7013],[-3.9536,1.889,2.7123],[-5.8565,1.7479,4.6204],
+    [-7.4911,1.4129,6.2889],[-9.2765,0.8989,8.1468],[-11.0618,0.3847,10.0047],
+    [-12.8215,-0.1414,11.8413],[-14.5708,-0.6716,13.6693],[-16.3313,-1.2212,15.5135],
+    [-18.119,-1.823,17.3999],[-19.9186,-2.4339,19.3003],[-21.6864,-3.0304,21.166]
+  ];
+  const straight=[
+    [26.7283,16.1091,-34.1128],[27.1637,13.9197,-31.8806],[26.895,12.2454,-30.1849],
+    [26.4255,11.0584,-28.9084],[26.2371,10.1372,-27.9681],[25.0889,10.0544,-26.817],
+    [24.1176,9.7527,-25.7999],[23.2095,9.3893,-24.8218],[21.4779,8.9549,-23.0366],
+    [19.301,8.3723,-20.783],[17.7714,7.9909,-19.2066],[16.2397,7.6087,-17.6279],
+    [14.3594,7.1225,-15.6857],[12.4571,6.6365,-13.7224],[10.5615,6.1582,-11.7674],
+    [8.6554,5.6742,-9.8008],[6.7644,5.1935,-7.8496],[4.8564,4.7061,-5.8804],
+    [2.9589,4.2152,-3.9204],[1.0584,3.7389,-1.9611],[-0.84,3.247,0.0],
+    [-1.5424,3.0299,0.7352],[-3.6373,2.4848,2.8998],[-5.7324,1.9397,5.0647],
+    [-7.4911,1.4129,6.9006],[-9.2765,0.8989,8.7585],[-11.0618,0.3847,10.6164],
+    [-12.8215,-0.1414,12.453],[-14.5708,-0.6716,14.2809],[-16.3313,-1.2212,16.1252],
+    [-18.119,-1.823,18.0115],[-19.9186,-2.4339,19.912],[-21.6864,-3.0304,21.7777]
+  ];
+  return [
+    approach({id:14938,type:'bus',halfLength:5.75,halfWidth:1.235},1,15.73+busBack,turn),
+    approach({id:12233,type:'gtir',halfLength:2.03,halfWidth:.845},0,11.198+mainBack,straight),
+    approach({id:14029,type:'e87120i',halfLength:2.158,halfWidth:.874},0,17.09+mainBack,straight)
+  ];
+}
+
+test('a bus and two mainline cars take turns at the Bowen Street merge without trapping a second driver',()=>{
+  for(const reversed of [false,true])for(const [a,b,v] of [[0,0,0],[0,2,5],[2,4,0],[8,8,5],[12,4,5],[4,12,5]]){
+    const cars=bowenMerge(a,b,v);
+    if(reversed)cars.reverse();
+    const order=[];
+    for(let i=0;i<1200;i++){
+      advanceTraffic(cars,[],{},i/60,1/60,e=>order.push(e.id));
+      for(const [j,c] of cars.entries())for(const other of cars.slice(j+1))assert.ok(!footprintContact(c,other));
+      if(cars.every(c=>c.at>52))break;
+    }
+    assert.ok(cars.every(c=>c.at>52),JSON.stringify({a,b,v,reversed,order,
+      rows:cars.map(c=>[c.id,c.at,c.reason,c.leaderId])}));
+    assert.equal(new Set(order).size,3);
+    assert.ok(order.indexOf(12233)<order.indexOf(14029));
+  }
+});
+
+test('the merge reservation respects a bus dwell, and releases traffic after the bus departs',()=>{
+  const cars=bowenMerge(0,0,0),[bus]=cars;
+  const start=bus.at;
+  bus.haltAt=[start];
+  const order=[];
+  for(let i=0;i<1800;i++){
+    advanceTraffic(cars,[],{},i/60,1/60,e=>order.push(e.id));
+    if(i<600)assert.equal(bus.at,start);
+    for(const [j,c] of cars.entries())for(const other of cars.slice(j+1))assert.ok(!footprintContact(c,other));
+    if(cars.every(c=>c.at>52))break;
+  }
+  assert.equal(bus.haltAt.length,0);
+  assert.equal(order[0],12233);
+  assert.equal(new Set(order).size,3);
+  assert.ok(cars.every(c=>c.at>52));
+});
