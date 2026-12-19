@@ -32,7 +32,7 @@ export function observeQueues(target=window){
   let peak={seconds:0},longest={seconds:0},unobserved=null;
   target.observeQueue=(tick,cars)=>{
     const byId=new Map(cars.map(c=>[c.id,c]));
-    const chains=new Set(),samples=[];
+    const chains=new Set(),samples=[],active=[];
     for(const car of cars){
       if(car.still>=2&&car.still>longest.seconds){
         const queue=[];
@@ -71,9 +71,11 @@ export function observeQueues(target=window){
       }
       h.last=tick;
       const seconds=(tick-h.tick)/60,ids=h.members.map(b=>b.id);
-      if(seconds>peak.seconds)peak={ids,tick,seconds};
+      const wait={ids,tick,seconds};
+      active.push(wait);
+      if(seconds>peak.seconds)peak=wait;
       if(seconds===5||seconds===60)samples.push({key,age:seconds,ids});
     }
-    return {peak,longest,samples,unobserved};
+    return {peak,longest,samples,unobserved,active};
   };
 }

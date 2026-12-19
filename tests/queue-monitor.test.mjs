@@ -89,3 +89,28 @@ test('a cycle cut short by a window change is reported separately from a confirm
   assert.equal(result.peak.seconds,48);
   assert.equal(read(3600,[]).unobserved.seconds,48);
 });
+
+test('a shorter unresolved wait at the end is still visible after an older peak',()=>{
+  const read=observe(),first=[stopped(1,2),stopped(2,1)],last=[stopped(4,3),stopped(3,4)];
+  read(0,first);
+  read(2400,first);
+  first[0].z+=2;
+  read(2700,last);
+  last[0].leaderId=null;
+  last[1].x+=.6;
+  const result=read(3000,last);
+  assert.equal(result.peak.seconds,40);
+  assert.deepEqual(result.active,[{ids:[3,4],tick:3000,seconds:5}]);
+  last[1].x+=.5;
+  assert.deepEqual(read(3060,last).active,[]);
+  assert.deepEqual(result.active,[{ids:[3,4],tick:3000,seconds:5}]);
+});
+
+test('a lost trip and a continuing wait at the same time have independent records',()=>{
+  const read=observe(),first=[stopped(1,2),stopped(2,1)],next=[stopped(3,4),stopped(4,3)];
+  read(0,[...first,...next]);
+  read(120,[...first,...next]);
+  const result=read(180,next);
+  assert.deepEqual(result.unobserved,{ids:[1,2],tick:120,seconds:2});
+  assert.deepEqual(result.active,[{ids:[3,4],tick:180,seconds:3}]);
+});

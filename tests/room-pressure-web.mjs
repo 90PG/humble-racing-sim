@@ -129,8 +129,9 @@ function observe({group,index}){
   // count as a stopped driver, and following a queue is not a cycle.
   m.waitCycle={seconds:0};
   function measureQueue(tick,cars){
-    const {peak,longest,samples,unobserved}=window.observeQueue(tick,cars);
+    const {peak,longest,samples,unobserved,active}=window.observeQueue(tick,cars);
     m.waitCycle=peak;
+    m.activeWaits=active;
     m.unobserved=unobserved;
     m.stop=longest;
     for(const {ids,age} of samples){
@@ -139,7 +140,7 @@ function observe({group,index}){
       const trace=near.map(c=>{
         const {id,type,x,y,z,at,fx,fz,speed,halfWidth,halfLength,rearLength,trailer,still,reason,leaderId,gap,controlGap}=c;
         return {id,type,x,y,z,at,fx,fz,speed,halfWidth,halfLength,rearLength,trailer,still,reason,leaderId,gap,controlGap,
-          road:c.edge?.road.label,
+          road:c.edge?.road.label,remaining:c.path?.length-at,
           nodes:c.path?.nodes.filter(n=>Math.abs(n.at-at)<35).map(n=>({
             id:n.id,d:n.at-at,width:n.width,turn:n.turn,fx:n.fx,fz:n.fz,offset:n.offset,point:[n.point.x,n.point.z],
             way:n.edge.road.id,dir:n.edge.dir,lane:n.edge.lane})),
@@ -226,7 +227,7 @@ function observe({group,index}){
     const stats={tick:w.clock.tick,trafficTick:w.host?w.clock.tick:w.reader.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
       ...(w.host?{identityHistory:m.identityHistory.splice(0),seatHistory:m.seatHistory.splice(0),
         entries:m.entries,crossingTicks:m.crossingTicks.splice(0)}:{}),
-      waitCycle:m.waitCycle,unobserved:m.unobserved,stop:m.stop,cycles:m.incidents?.splice(0),
+      waitCycle:m.waitCycle,activeWaits:m.activeWaits,unobserved:m.unobserved,stop:m.stop,cycles:m.incidents?.splice(0),
       pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
       detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),

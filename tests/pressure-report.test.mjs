@@ -23,6 +23,17 @@ test('pressure report aligns each guest identity set to the host traffic tick',(
   assert.deepEqual(result.each.slice(1).map(row=>row.matchedTrafficSamples),[2,2,2]);
 });
 
+test('an unfinished wait is distinct from both a cleared queue and an older recording',()=>{
+  const fixture=run();
+  assert.equal(summary(fixture).activeWaits,null);
+  fixture.final=structuredClone(fixture.final);
+  fixture.final[0].activeWaits=[];
+  assert.deepEqual(summary(fixture).activeWaits,[]);
+  const wait={ids:[24226,25950],tick:60,seconds:1};
+  fixture.final[0].activeWaits=[wait];
+  assert.deepEqual(summary(fixture).activeWaits,[wait]);
+});
+
 test('pressure report rejects an unknown trip at an aligned traffic tick',()=>{
   assert.throws(()=>summary(run(['trip-a','unknown'])),/unknown trip unknown at tick 99/);
 });
