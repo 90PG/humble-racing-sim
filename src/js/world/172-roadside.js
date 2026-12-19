@@ -47,6 +47,7 @@ function cloudCount(){
 }
 
 function moveClouds(layer,dt,cx,cz){
+  layer.im.position.set(cx,0,cz);
   for(let i=0;i<layer.arr.length;i++){
     const p=layer.arr[i];
     p.x+=dt*(layer.vx+(weather?.windX||0)*.48);
@@ -54,7 +55,7 @@ function moveClouds(layer,dt,cx,cz){
     if(p.x-cx>340||p.x-cx<-340)p.x-=Math.round((p.x-cx)/680)*680;
     if(p.z-cz>340||p.z-cz<-340)p.z-=Math.round((p.z-cz)/680)*680;
     const base=game.track.cityMap?cityApi.terrain(p.x,p.z)+110:0;
-    setInst(layer.im,i,p.x,p.y+base,p.z,p.yaw,p.sx,p.sx,p.sx);
+    setInst(layer.im,i,p.x-cx,p.y+base,p.z-cz,p.yaw,p.sx,p.sx,p.sx);
   }
   layer.im.instanceMatrix.needsUpdate=true;
 }

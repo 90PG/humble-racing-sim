@@ -159,16 +159,18 @@ function* buildCityRingRails(ctx){
     'mat:railS',()=>propMat(.55,.4),parts.length);
   const post=chunkInst(ctx,'geo:rpostS',()=>mergeGeo([[new T.BoxGeometry(.11,.74,.11),0x555b61,xform(0,.37,0)]]),
     'mat:rpostS',()=>propMat(.5,.6),parts.length);
+  const [x0,,z0]=parts[0];
+  rail.position.set(x0,0,z0);post.position.copy(rail.position);
   rail.name='北京环路护栏';
   post.name='北京环路护栏立柱';
   rail.castShadow=post.castShadow=true;
   for(let i=0;i<parts.length;i++){
     const [x,y,z,x1,y1,z1]=parts[i],yaw=Math.atan2(x1-x,z1-z);
     const horizontal=Math.hypot(x1-x,z1-z),length=Math.hypot(horizontal,y1-y);
-    setInst(post,i,x,y,z,yaw);
+    setInst(post,i,x-x0,y,z-z0,yaw);
     _v.set(x1-x,y1-y,z1-z).normalize();
     _q.setFromUnitVectors(_Z,_v);
-    _v.set((x+x1)*.5,(y+y1)*.5+.62,(z+z1)*.5);
+    _v.set((x+x1)*.5-x0,(y+y1)*.5+.62,(z+z1)*.5-z0);
     _s.set(1,1,length+.04);
     _m.compose(_v,_q,_s);
     rail.setMatrixAt(i,_m);
