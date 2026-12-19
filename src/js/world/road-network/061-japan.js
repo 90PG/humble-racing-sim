@@ -2276,7 +2276,10 @@ function makeNationWorld(cfg){
         const profiles=N.profileWindow?.(c[0],c[1],JAPAN_REBUILD_DIST+2000);
         const terrain=(x,z)=>N.terrain(x,z,detail);
         const valid=()=>current()&&sig===N.resident.join()+'#'+N.windowSeq;
-        const live=N.key==='nz'&&activate&&!st&&!transfer&&game.track?.nation==='nz'&&game.race?.state==='racing'?valid:null;
+        // A room seat already has a separate physics window at the new
+        // position. Build the display there in slices while the room runs.
+        const moving=!transfer||transfer.roadSeat&&game.roadWorld?.me?.transferring;
+        const live=N.key==='nz'&&activate&&!st&&moving&&game.track?.nation==='nz'&&game.race?.state==='racing'?valid:null;
         let map=await mapWork(due=>mergeSteps(full,c[0],c[1],terrain,due),live);
         if(!valid())return;
         if(!full&&!map.roads.length){ // 窗口内无路（出生点/索引坐标异常）→ 全量驻留兜底，至少把驻留包都建出来
@@ -2670,7 +2673,7 @@ function makeNationWorld(cfg){
   N.roadDisplay=async function(point,active){
     const {x,z,y}=point,stage=game.stageDef;
     const current=()=>transfer===job&&stage===game.stageDef&&active();
-    const job=transfer={current};
+    const job=transfer={current,roadSeat:true};
     try{
       if(!N.buildCenter||game.track!==N.track||Math.hypot(x-N.buildCenter[0],z-N.buildCenter[1])>800){
         const accept=tr=>citySamplesNear(x,z,90,[],tr).length>0;
