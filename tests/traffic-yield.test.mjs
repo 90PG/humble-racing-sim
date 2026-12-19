@@ -254,3 +254,76 @@ test('a stopped player in the exit lane prevents passing the same trailer',()=>{
   }
   assert.equal(sedan.at,start);
 });
+
+// Barnard Street, way 26600335, reunion seed 3604040467, tick 17940.
+// A window transfer removed both drivers from the trace after 48 s. Keep
+// their actual opposing lane centres and distances in a stationary window.
+function barnard(){
+  const road={id:26600335,rank:5,lanes:2};
+  function lane(car,dir,coords){
+    const edge={road,dir,lane:0,from:0,to:1,limit:50,start:0,end:coords.at(-1)[2]+15};
+    const points=coords.map(([x,z,d])=>({x,z,at:d+15,y:0,edge,cap:7}));
+    Object.assign(car,{at:15,ptr:0,pace:1,speed:0,still:7.45,waited:5,reason:'yield',
+      path:{points,nodes:[],edges:[edge],length:edge.end,changes:[],signs:[]}});
+    trafficPose(car);
+    return car;
+  }
+  const sedan=lane({id:2587,type:'e90323',leaderId:8124,halfLength:2.39,halfWidth:0.9075},1,[
+    [15.9499,9.3653,-12.7057],[13.6232,8.8739,-10.3277],[11.2828,8.3399,-7.9272],
+    [8.9491,7.7653,-5.5238],[7.0079,7.1089,-3.4746],[5.0585,6.4139,-1.405],
+    [3.1374,5.6753,0.6532],[1.7494,4.9055,2.2403],[0.3779,4.0985,3.8316],
+    [-0.9829,3.2674,5.4262],[-2.2829,2.3547,7.0146],[-3.5556,1.0629,8.828],
+    [-4.7983,-0.2956,10.6692],[-5.9823,-1.6874,12.4964],[-6.9525,-3.3156,14.3918],
+    [-7.7617,-5.0447,16.3009],[-8.5383,-6.7922,18.2132],[-9.1911,-8.5547,20.0927],
+    [-9.5827,-10.3913,21.9706],[-9.8706,-12.2793,23.8804],[-10.1285,-14.1704,25.789],
+    [-10.2852,-16.0403,27.6654],[-10.2391,-17.7746,29.4003],[-10.1505,-19.5133,31.1413]
+  ]);
+  const truck=lane({id:8124,type:'stocktruck',leaderId:2587,halfLength:6.76,halfWidth:1.245},-1,[
+    [-6.5051,-12.7627,-12.6426],[-6.2648,-11.134,-10.9962],[-5.9225,-9.4906,-9.3175],
+    [-5.3347,-7.931,-7.6508],[-4.6663,-6.4514,-6.0272],[-3.9912,-4.9863,-4.4141],
+    [-3.1767,-3.608,-2.8131],[-2.1862,-2.472,-1.3059],[-1.1673,-1.357,0.2045],
+    [-0.1331,-0.2795,1.698],[0.9501,0.4704,3.0155],[2.1229,1.1805,4.3865],
+    [3.3093,1.8844,5.766],[4.5171,2.5678,7.1537],[6.2767,3.2396,9.0372],
+    [8.0722,3.8797,10.9434],[9.8638,4.4906,12.8363],[12.0779,5.0342,15.1161],
+    [14.3122,5.5445,17.408],[16.5831,6.0247,19.729],[18.8992,6.4892,22.0913],
+    [21.2275,6.9712,24.469],[23.5568,7.4823,26.8537],[25.3637,7.9635,28.7236],
+    [27.185,8.4678,30.6134]
+  ]);
+  return [sedan,truck];
+}
+test('a rigid truck and an opposing car clear the Barnard Street bend in either update order',()=>{
+  for(const reversed of [false,true])for(const offset of [0,-2.5,2.5,-5,5]){
+    const cars=barnard(),[sedan,truck]=cars;
+    if(reversed)cars.reverse();
+    sedan.at+=offset;
+    trafficPose(sedan);
+    const start=cars.map(c=>c.at);
+    for(let i=0;i<720;i++){
+      advanceTraffic(cars,[],{},i/60,1/60);
+      assert.ok(!footprintContact(sedan,truck),'bodies must stay separated');
+      if(cars.every((c,j)=>c.at>start[j]+15))break;
+    }
+    assert.ok(cars.every((c,j)=>c.at>start[j]+15),JSON.stringify({reversed,offset,
+      progress:cars.map((c,j)=>[c.id,c.at-start[j],c.reason,c.leaderId])}));
+  }
+});
+
+test('long rigid axle fitting preserves impact offsets, route station and the full collision box',()=>{
+  const [,truck]=barnard();
+  const nominal={...truck,type:'e90323'};
+  trafficPose(nominal);
+  const dx=truck.x-nominal.x,dz=truck.z-nominal.z;
+  assert.ok(Math.hypot(dx,dz)>.01&&Math.hypot(dx,dz)<=.250001);
+  assert.ok(Math.abs(truck.fx*dx+truck.fz*dz)<1e-8);
+  const hit={...truck,impact:{x:-.31,z:.26}};
+  trafficPose(hit);
+  assert.ok(Math.abs(hit.x-truck.x+.31)<1e-8&&Math.abs(hit.z-truck.z-.26)<1e-8);
+  assert.equal(hit.at,15);
+  assert.equal(hit.halfLength,6.76);
+  assert.equal(hit.halfWidth,1.245);
+  for(const p of [truck.path.points[0],truck.path.points.at(-1)]){
+    truck.at=p.at;
+    trafficPose(truck);
+    assert.ok(Math.hypot(truck.x-p.x,truck.z-p.z)<1e-8);
+  }
+});
