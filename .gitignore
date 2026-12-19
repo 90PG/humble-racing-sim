@@ -42,3 +42,4 @@ __pycache__/
 /reference/**/*.[sS][vV][gG]
 /reference/**/*.[eE][pP][sS]
 /reference/**/*.[bB][lL][eE][nN][dD]*
+/reference/blueprints/**/source-*.lzh

@@ -1,10 +1,10 @@
 # 车辆线稿与资料索引
 
-共 66 款。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。55 款有外部图纸或尺寸图，11 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共 67 款。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。56 款有外部图纸或尺寸图，11 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 23 款待补或复核 67 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 22 款待补或复核 64 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -42,8 +42,9 @@
 [Yamaha MT-03 ABS 8BL-RH25J](Yamaha-MT-03/) | `mt03` | [模型正视](Yamaha-MT-03/checks/model-front.png) | [模型侧视](Yamaha-MT-03/checks/model-side.png) | [模型后视](Yamaha-MT-03/checks/model-rear.png) | [模型俯视](Yamaha-MT-03/checks/model-top.png) | —
 [Honda Monkey 125 8BJ-JB05](Honda-Monkey-125/) | `monkey125` | [正视](Honda-Monkey-125/front.png) | [侧视](Honda-Monkey-125/side.png) | [后视](Honda-Monkey-125/rear.png) | [模型俯视](Honda-Monkey-125/checks/model-top.png) | —
 [Honda CBR250RR MC22 1990](Honda-CBR250RR-MC22/) | `mc22` | [模型正视](Honda-CBR250RR-MC22/checks/model-front.png) | [模型侧视](Honda-CBR250RR-MC22/checks/model-side.png) | [模型后视](Honda-CBR250RR-MC22/checks/model-rear.png) | [模型俯视](Honda-CBR250RR-MC22/checks/model-top.png) | —
-[Toyota Aqua](Toyota-Aqua/) | `hybrid12` | [模型正视](Toyota-Aqua/checks/model-front.png) | [侧视](Toyota-Aqua/side.png)（镜像） | [模型后视](Toyota-Aqua/checks/model-rear.png) | [模型俯视](Toyota-Aqua/checks/model-top.png) | —
-[Toyota Prius ZVW30](Toyota-Prius-ZVW30/) | `liftback10` | [正视](Toyota-Prius-ZVW30/front.png) | [侧视](Toyota-Prius-ZVW30/side.png) | [后视](Toyota-Prius-ZVW30/rear.png) | [俯视](Toyota-Prius-ZVW30/top.png) | —
+[Toyota Aqua NHP10 S 2012](Toyota-Aqua/) | `hybrid12` | [正视](Toyota-Aqua/front.png) | [侧视](Toyota-Aqua/side.png) | [后视](Toyota-Aqua/rear.png) | [俯视](Toyota-Aqua/top.png) | [6 张实车照与叠图](Toyota-Aqua/README.md)
+[Toyota Prius II NHW20 S 2003](Toyota-Prius-NHW20/) | `nhw20` | [正视](Toyota-Prius-NHW20/front.png) | [侧视](Toyota-Prius-NHW20/side.png) | [后视](Toyota-Prius-NHW20/rear.png) | [俯视](Toyota-Prius-NHW20/top.png) | [5 张实车照与叠图](Toyota-Prius-NHW20/README.md)
+[Toyota Prius III ZVW30 S 2010](Toyota-Prius-ZVW30/) | `liftback10` | [正视](Toyota-Prius-ZVW30/front.png) | [侧视](Toyota-Prius-ZVW30/side.png) | [后视](Toyota-Prius-ZVW30/rear.png) | [俯视](Toyota-Prius-ZVW30/top.png) | [4 张实车照与叠图](Toyota-Prius-ZVW30/README.md)
 [Suzuki Swift ZC21S 1.5 XS](Suzuki-Swift-ZC21S/) | `city13` | [正视待核](Suzuki-Swift-ZC21S/README.md#投影复核) | [侧视待核](Suzuki-Swift-ZC21S/README.md#投影复核) | [后视待核](Suzuki-Swift-ZC21S/README.md#投影复核) | [俯视待核](Suzuki-Swift-ZC21S/README.md#投影复核) | [1 张](Suzuki-Swift-ZC21S/photos/)
 [Suzuki Swift ZC31S Sport](Suzuki-Swift-ZC31S/) | `zc31s` | [正视待核](Suzuki-Swift-ZC31S/README.md#投影复核) | [侧视待核](Suzuki-Swift-ZC31S/README.md#投影复核) | [后视待核](Suzuki-Swift-ZC31S/README.md#投影复核) | [俯视待核](Suzuki-Swift-ZC31S/README.md#投影复核) | [1 张](Suzuki-Swift-ZC31S/photos/)
 [Toyota RAV4 GX 2.5 AWD 6AT 新西兰版](Toyota-RAV4-2016/) | `utility16` | [正视](Toyota-RAV4-2016/front.png) | [侧视](Toyota-RAV4-2016/side.png)（镜像） | [后视](Toyota-RAV4-2016/rear.png) | [俯视](Toyota-RAV4-2016/top.png)（镜像） | —
