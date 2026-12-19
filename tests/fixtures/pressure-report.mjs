@@ -230,6 +230,9 @@ export function summary(run){
     ids:run.ids,browser:run.browser,stage:run.input.stage,weather:run.input.climate?.weather,time:run.input.climate?.time,
     stepDeficit:round(elapsed*60-host.at(-1).tick),
     rate:round(rate),budget:pressureBudget(rate,perf,run.drawEvery),waitCycle,unobserved:final[0].unobserved,
+    // Older runs captured only the all-time peak, which can hide a
+    // shorter wait still in progress at the final one-second sample.
+    activeWaits:final[0].activeWaits??null,
     longestStop:final[0].stop,detail:final[0].detailStats,entries:final[0].entries,each,
     commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
@@ -283,10 +286,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   if(suite){
     checkPressureSuite(rows);
     console.log(rows[0].build,rows[0].browser,rows[0].renderer);
-    console.table(rows.map(({group,seats,traffic,elapsed,stepDeficit,budget,each,waitCycle,unobserved})=>({
+    console.table(rows.map(({group,seats,traffic,elapsed,stepDeficit,budget,each,waitCycle,unobserved,activeWaits})=>({
       group,seats,traffic,elapsed,hz:budget.rate.toFixed(4),stepDeficit,stepMs:each[0].stepMs,
       drawMs:Math.max(...each.map(p=>p.drawMs)),upKB:each[0].upKB,downKB:Math.max(...each.slice(1).map(p=>p.downKB)),
       exceeded:Object.keys(budget).filter(k=>budget[k]===false).join(', '),
-      wait:waitCycle.seconds,lost:unobserved?.seconds??null})));
+      wait:waitCycle.seconds,lost:unobserved?.seconds??null,active:activeWaits?.length??null})));
   }
 }
