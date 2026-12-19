@@ -109,6 +109,28 @@ function setup(){
   return {ctx,stream,old,track,api,disposed};
 }
 
+test('a road-room transfer never drains the old scene at the new position, then resumes on arrival',()=>{
+  const {ctx,stream,old}=setup();
+  Object.assign(old,{nation:'nz',cityMap:true});
+  const car=ctx.game.car;
+  ctx.game.roadWorld={me:{car,transferring:car.position}};
+  Object.assign(stream,{pcx:12500,pcz:12500,budget:6,wx:12500,wz:12500});
+  const built=[];
+  ctx.streamBuildNow=(s,x,z)=>built.push([x,z]);
+  ctx.streamWants=ctx.streamSweep=ctx.streamQueue=ctx.streamRunJobs=ctx.syncCityBackdropCoverage=()=>{};
+  ctx.demo={line:false};
+  ctx.streamTick();
+  assert.deepEqual(built,[],'built a distant destination against the departing road map');
+  assert.equal(stream.pcx,12500);
+  ctx.game.roadWorld.me.transferring=null;
+  ctx.streamTick();
+  assert.deepEqual(built,[[160,160]]);
+  ctx.game.roadWorld=null;
+  car.position.x+=200;
+  ctx.streamTick();
+  assert.deepEqual(built,[[160,160],[360,160]]);
+});
+
 test('a Mākara deep link waits for the rider instead of building at a distant road sample',async()=>{
   const {ctx,stream,old}=setup();
   Object.assign(old,{nation:'nz',cityMap:true,park:{},startPose:{trail:0},
