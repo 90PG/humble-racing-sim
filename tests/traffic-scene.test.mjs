@@ -10,8 +10,8 @@ function fixture(){
   const b={...a,id:2,z:20,at:20,path:{...path}};
   a.nodeSpace={path,lane:b.path,car:b,start:10,stop:21,until:30,phase:'forward',elapsed:.2};
   b.linkWait={path:b.path,node,at:21};
-  return {cars:[a,b],players:[{id:-2,seat:1,x:5,y:0,z:6,speed:0,fx:0,fz:1,halfLength:2,halfWidth:1}],
-    track:{signalStops:new Map([[1,[{controller:0,axes:2,phase:1,fx:0,fz:1,sx:0,sz:25}]]]),reports:{segments:new Map([[0,{closed:true}]])}},tick:600};
+  return {cars:[a,b],players:[{id:-2,seat:1,x:5,y:0,z:6,speed:0,fx:0,fz:1,halfLength:2,halfWidth:1,crossing:{id:7,exit:9}}],
+    track:{roads:Object.assign([],{9:road}),signalStops:new Map([[1,[{controller:0,axes:2,phase:1,fx:0,fz:1,sx:0,sz:25}]]]),reports:{segments:new Map([[0,{closed:true}]])}},tick:600};
 }
 
 test('queue scenes preserve routes, controls, people, Infinity and permission identities through JSON',()=>{
@@ -28,6 +28,7 @@ test('queue scenes preserve routes, controls, people, Infinity and permission id
     assert.equal(cars[0].nodeSpace.lane,cars[1].path);
     assert.equal(cars[1].linkWait.node,cars[1].path.nodes[0]);
     assert.equal(cars[0].edge.road,cars[1].edge.road);
+    assert.equal(track.roads[9],cars[0].edge.road);
     assert.deepEqual(players,input.players);
     assert.deepEqual([...track.signalStops], [...input.track.signalStops]);
     assert.deepEqual([...track.reports.segments], [...input.track.reports.segments]);
