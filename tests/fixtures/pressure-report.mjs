@@ -50,6 +50,15 @@ export function summary(run){
   const host=trace.map(t=>t.rows[0]),record=host.concat(final[0]);
   const history=record.flatMap(r=>r.identityHistory||[]);
   const directed=record.flatMap(r=>r.seatHistory||[]);
+  const crossings=record.flatMap(r=>r.crossingTicks||[]).map(t=>[t]);
+  const hostContacts=record.flatMap(r=>r.contacts);
+  const dropped=group==='weak'?Math.min(2,seats-1):-1;
+  const timed=record.some(r=>Array.isArray(r.crossingTicks));
+  if(timed||group==='weak'){
+    assert.equal(crossings.length,final[0].crossings,'missing host crossing history');
+    assert.ok(crossings.every(([tick],i)=>Number.isInteger(tick)&&tick>=0&&
+      tick<=final[0].tick&&(!i||tick>=crossings[i-1][0])),'unordered crossing history');
+  }
   const each=final.map((last,i)=>{
     const rows=trace.map(t=>t.rows[i]),stats=perf[i];
     const heap=rows.map(r=>r.heap/1e6).filter(Number.isFinite);
@@ -66,6 +75,10 @@ export function summary(run){
     if(i){
       // These scenarios create the seats in order and resume the original seat.
       const seat=directed.filter(([,id])=>id===i+1).map(([tick,,ids])=>[tick,ids]);
+      if(i!==dropped){
+        assert.deepEqual(contacts,hostContacts,'different contact sequence for seat '+(i+1));
+        assert.equal(last.crossings,final[0].crossings,'wrong crossing count for seat '+(i+1));
+      }
       for(const r of rows.concat(last)){
         const tick=r.trafficTick;
         assert.ok(Number.isInteger(tick)&&tick>=0&&tick<=final[0].tick,'invalid traffic tick '+tick);
@@ -77,6 +90,8 @@ export function summary(run){
         const got=new Set(r.ids);
         for(const id of expected)assert.ok(got.has(id),'missing trip '+id+' at tick '+tick+' for seat '+(i+1));
         assert.equal(got.size,expected.length,'unexpected trip at tick '+tick+' for seat '+(i+1));
+        if(timed&&i!==dropped)assert.equal(r.crossings,upperBound(crossings,tick),
+          'crossing count changed for seat '+(i+1)+' at tick '+tick);
         matched++;
       }
       assert.equal(last.trafficTick,final[0].tick);
@@ -115,22 +130,18 @@ export function summary(run){
   let reconnect;
   if(group==='weak'){
     assert.ok(run.recovered>=5000&&run.recovered<15000);
-    const dropped=Math.min(2,seats-1);
     const before=trace.find(t=>t.elapsed>=run.dropped).rows[dropped];
     const resume=trace.find(t=>t.elapsed>=run.dropped+5&&t.rows[dropped].socket===1&&
       !t.rows[dropped].stalled&&t.rows[dropped].base>before.base);
     assert.ok(resume,'resumed reader must receive a new base');
     // Count only crossings the reader could have received, including for a
     // two-seat run where the returning driver is also the delayed driver.
-    const crossings=record.flatMap(r=>r.crossingTicks||[]).map(t=>[t]);
-    assert.equal(crossings.length,final[0].crossings,'missing host crossing history');
     const aligned=trace.filter(t=>t.elapsed>resume.elapsed).map(t=>t.rows[dropped]);
     assert.ok(aligned.length,'no aligned crossing samples after recovery');
     const missed=final[0].crossings-final[dropped].crossings;
     assert.ok(missed>=0);
     for(const r of aligned)assert.equal(upperBound(crossings,r.trafficTick)-r.crossings,missed,
       'crossing difference changed after recovery at tick '+r.trafficTick);
-    for(let i=1;i<seats;i++)if(i!==dropped)assert.equal(final[i].crossings,final[0].crossings);
     reconnect={confirmedMs:round(run.recovered),oldBase:before.base,newBase:resume.rows[dropped].base,
       firstSampleTick:resume.rows[dropped].tick,missedCrossings:missed,alignedSamples:aligned.length};
   }
