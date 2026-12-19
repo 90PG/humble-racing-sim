@@ -15,16 +15,34 @@ export function scheduleFrame(callback,timeout=50,clock=globalThis){
   const timer=clock.setTimeout(()=>run(clock.performance.now()),timeout);
 }
 
-export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,pausedByHost,
+// Recover a short main-thread stall over several renders. Only the running
+// road host owns this time. Never replay a tab suspension or a previous room.
+export function createRoadFrameTime(){
+  let previous=null,pending=0;
+  return (clock,elapsed)=>{
+    if(clock?.paused)clock=null;
+    const active=clock&&clock===previous&&elapsed<.5;
+    previous=clock;
+    const available=active?Math.min(.5,pending+elapsed):elapsed;
+    const dt=clamp(available,0,.05);
+    pending=active?available-dt:0;
+    return dt;
+  };
+}
+
+export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,pausedByHost,roadHostClock,
   schedule=scheduleFrame,now=performance.now(),onError}){
   let last=now;
   const time=meter.time;
+  const hostTime=createRoadFrameTime();
 
   function advance(now){
     meter.tick(now);
-    const dt=clamp((now-last)/1000,0,.05);
+    const elapsed=Math.max(0,(now-last)/1000);
+    const dt=Math.min(elapsed,.05);
     last=Math.max(last,now);
     if(replay.active){
+      hostTime(null,0);
       const focus=replay.tick(dt);
       scene.camera(dt,focus);
       stream.preview(focus);
@@ -35,10 +53,11 @@ export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,
 
     time('input',()=>input.update(dt));
     time('shortcuts',shortcuts);
-    const paused=race.state==='paused'||pausedByHost();
-    if(paused&&race.personalMap&&!pausedByHost())time('race',()=>race.update(dt));
+    const frozen=pausedByHost(),paused=race.state==='paused'||frozen;
+    const running=!paused||race.personalMap&&!frozen;
+    const raceDt=hostTime(running?roadHostClock?.():null,elapsed);
+    if(running)time('race',()=>race.update(raceDt));
     if(!paused){
-      time('race',()=>race.update(dt));
       time('weather',()=>scene.weather(dt));
       time('visual',()=>scene.visual(dt,input.state));
       replay.capture();

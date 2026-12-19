@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFrameLoop,scheduleFrame} from '../src/js/application/frame.mjs';
+import {createFrameLoop,createRoadFrameTime,scheduleFrame} from '../src/js/application/frame.mjs';
+import {createWorldClock} from '../src/js/world/road-network/world-replay.mjs';
 
 test('animation and timer callbacks can win in either order, once per frame',()=>{
   for(const first of ['animation','timer']){
@@ -29,6 +30,7 @@ function loop(){
   const services={
     scene,now:0,input:{update:log('input'),end:log('end')},shortcuts:log('keys'),
     race:{state:'racing',update:dt=>steps.push(dt)},
+    roadHostClock:()=>services.hostClock,
     meter:{time:(_,fn)=>fn(),tick(){}},
     pausedByHost:()=>false,
     replay:{active:false,capture:log('capture'),tick:log('replay')},
@@ -38,6 +40,56 @@ function loop(){
   createFrameLoop(services)();
   return {services,steps,errors,frames,tick:now=>frames.shift()(now)};
 }
+
+test('road host preserves fixed steps after a brief frame stall without running a large frame',()=>{
+  const {services,tick,steps}=loop();
+  services.hostClock={};
+  tick(10);
+  tick(330);
+  for(let i=1;i<=24;i++)tick(330+i*1000/60);
+  const dt=steps.filter(v=>typeof v==='number');
+  assert.equal(dt.length,26);
+  assert.ok(dt.every(d=>d>=0&&d<=.05));
+  assert.ok(Math.abs(dt.reduce((sum,d)=>sum+d,0)-.73)<1e-8);
+});
+
+test('a host pause, suspended tab or replacement room discards pending frame time',()=>{
+  for(const change of ['pause','sleep','round','replay','leave']){
+    const {services,tick,steps}=loop();
+    services.hostClock={};
+    tick(10);
+    tick(330);
+    if(change==='pause')services.hostClock.paused=true;
+    if(change==='round')services.hostClock={};
+    if(change==='replay')services.replay.active=true;
+    if(change==='leave')services.hostClock=null;
+    const now=change==='sleep'?5330:350;
+    tick(now);
+    if(services.hostClock)services.hostClock.paused=false;
+    services.replay.active=false;
+    steps.length=0;
+    tick(now+20);
+    assert.deepEqual(steps.filter(v=>typeof v==='number'),[.02],change);
+  }
+});
+
+test('repeated 300 ms host stalls retain 60 Hz with at most three steps per render',()=>{
+  const clock=createWorldClock(),time=createRoadFrameTime();
+  time(clock,0);
+  for(let run=1;run<=20;run++){
+    for(let frame=0;frame<=342;frame++){
+      const before=clock.tick;
+      clock.advance(time(clock,frame?1/60:.3),(_,dt)=>assert.equal(dt,1/60));
+      assert.ok(clock.tick-before<=3);
+    }
+    assert.equal(clock.tick,run*360);
+  }
+  for(let i=0;i<30;i++)time(clock,.4);
+  for(let i=0;i<14;i++)time(clock,1/60);
+  assert.equal(time(clock,1/60),1/60);
+  assert.equal(time(null,.3),.05);
+  assert.equal(time(null,.02),.02);
+});
 
 test('pause keeps map loading, replay renders with no live stepping or capture',()=>{
   const {services,steps,tick}=loop();

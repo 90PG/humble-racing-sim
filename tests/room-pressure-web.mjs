@@ -148,14 +148,17 @@ function observe({group,index}){
       (m.incidents??=[]).push({tick,age,ids,trace});
     }
   }
+  const frameTime=RallyRuntime.createRoadFrameTime();
   let last=performance.now(),remainder=0;
   m.timer=setInterval(()=>{
     if(game.roadWorld!==w){clearInterval(m.timer);return}
     connect();
     const now=performance.now();
-    remainder+=Math.min(250,now-last)*.06;
+    // Keep the production frame limit and measure each fixed step separately.
+    const host=w.host&&net.fleetReady&&!net.recovering&&!net.hostAway&&!net.hostPaused;
+    remainder+=frameTime(host?w.clock:null,(now-last)/1000)*60;
     last=now;
-    const n=Math.min(12,Math.floor(remainder));
+    const n=Math.min(3,Math.floor(remainder));
     remainder-=n;
     for(let j=0;j<n;j++){
       const time=w.clock.tick/60,s=time%60;
