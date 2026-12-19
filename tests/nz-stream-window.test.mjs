@@ -81,6 +81,41 @@ test('a superseded map stops at its next slice and closes the iterator',async()=
   assert.equal(closed,true);
 });
 
+test('a road-room arrival prepares a complete scene before publishing and discards a superseded one',async()=>{
+  for(const cancel of [false,true]){
+    const calls=[];
+    let active=true;
+    const old={nation:'nz'},fresh={nation:'nz',nearest:()=>({index:7,distance:0})};
+    const N={key:'nz',resident:['wellington'],windowSeq:2,version:1,api:{},track:old};
+    const game={track:old,stageDef:{nation:'nz'},roadWorld:{me:{transferring:{}}},stageGroup:{},race:{state:'racing'}};
+    const ctx={N,game,window:{},nav:{active:false},stream:{},citySamplesNear:()=>[7],
+      mapWork:async (make,live)=>{calls.push(live?'sliced':'blocking');return {roads:[{}]}},
+      buildTrack:async map=>({map,track:fresh}),prepareSkin:()=>null,windowFeatures:()=>({}),
+      prepareStreamWindow:async(track,api,current)=>{
+        assert.equal(game.track,old);
+        assert.equal(track,fresh);
+        assert.equal(current(),true);
+        calls.push('prepare');
+        if(cancel)active=false;
+        return {ready:true};
+      },
+      retireWindow:()=>calls.push('retire'),
+      commit(built,st,activate,next){
+        calls.push(next?.ready?'prepared':'synchronous');
+        N.track=game.track=built.track;
+      }};
+    vm.runInNewContext('let transfer=null;'+
+      section(nation,'async function rebuild(','function ensurePacks(')+
+      'N.refresh=async(x,z,st,force,opts)=>{N.buildCenter=[x,z];await rebuild(st,true,opts.current,opts.accept)};'+
+      section(nation,'N.roadDisplay=async function','N.teleport=async function'),ctx);
+    const index=await N.roadDisplay({x:200,z:10,y:0},()=>active);
+    assert.deepEqual(calls,['sliced','sliced','prepare',cancel?'retire':'prepared']);
+    assert.equal(index,cancel?undefined:7);
+    assert.equal(game.track,cancel?old:fresh);
+    assert.equal(N.version,cancel?1:2);
+  }
+});
+
 function setup(){
   class Group{
     children=new Set();
