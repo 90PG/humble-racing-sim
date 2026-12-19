@@ -758,6 +758,139 @@ test('a stopped vehicle in the tractor exit and inadequate clearance both preven
   }
 });
 
+// Bowen Street, 60 s into the stopped pair at tick 30480. Advancing
+// the tractor swings the trailer toward the E90. Only the E90 can go.
+function bowenTail(){
+  const road={id:76492292,rank:3};
+  function lane(car,dir,coords){
+    const edge={road,dir,lane:dir>0?0:1,limit:50,from:dir,to:dir*2,start:0,end:40};
+    const points=coords.map(([x,z,d])=>({x,z,at:d+10,y:0,cap:7,edge}));
+    Object.assign(car,{ptr:0,still:0,waited:0,speed:0,pace:1,at:10,
+      path:{points,nodes:[],edges:[edge],signs:[],changes:[],length:points.at(-1).at}});
+    trafficPose(car);
+    return car;
+  }
+  const car=lane({id:7715,type:'e90',halfWidth:.9085,halfLength:2.385},1,[
+    [4.4658000,4.9032966,-6.5815224],[3.5938604,3.6734931,-5.0739762],[2.6072027,2.4161274,-3.4757079],
+    [1.4146797,1.1623566,-1.7453748],[.1775081,.1917049,-.1728742],[-1.1378647,-.7387314,1.4383109],
+    [-2.4627871,-1.5930936,3.0148115],[-4.1540885,-2.4666464,4.9183857],[-5.9043413,-3.2619483,6.8408555],
+    [-7.9633275,-4.0087872,9.0311049],[-10.0844178,-4.6998508,11.2619327],[-11.9373303,-5.1822343,13.1766073],
+    [-13.8419667,-5.6430836,15.1362047],[-15.6311692,-6.0381440,16.9685033],[-38,-10,40]
+  ]);
+  const truck=lane({id:10397,type:'fp1640',halfLength:3.27,halfWidth:1.245,rearLength:12.92,
+    trailer:{px:7.392339333,pz:3.040298763,heading:.471384013,yaw:.899139804,travel:63.95855}},-1,[
+    [3.6756582,-1.3321213,-7.3695557],[5.0634973,.1137242,-5.3654183],[6.3026258,1.6742349,-3.3727736],
+    [7.3628727,3.1882416,-1.5244393],[8.3159680,4.8048358,.3521980],[8.9129394,6.3411846,2.0004524],
+    [9.4953767,7.8977687,3.6624353],[10.0573685,9.4612469,5.3238500],[10.4244935,10.9701421,6.8767651],
+    [10.7260928,12.5022989,8.4383242],[11.0372789,14.0372394,10.0044912],[11.3358935,15.5734246,11.5694307],
+    [11.5858752,17.4360705,13.4487765],[11.8406134,19.3020385,15.3320524],[14,44,40]
+  ]);
+  return [car,truck];
+}
+
+test('a stopped car can pass an articulated tail on Bowen Street while the tractor stays still',()=>{
+  for(const reversed of [false,true]){
+    const cars=bowenTail(),[car,truck]=cars;
+    if(reversed)cars.reverse();
+    assert.ok(!footprintContact(car,truck,.035));
+    for(let i=0;i<1500;i++){
+      advanceTraffic(cars,[],{},i/60,1/60);
+      assert.ok(!footprintContact(car,truck,.01));
+      if(footprintContact(car,truck,.035)){
+        assert.ok(car.speed<=.45);
+        assert.equal(truck.at,10);
+      }
+      if(car.at>22&&truck.at>22)break;
+    }
+    assert.ok(car.at>22&&truck.at>22,JSON.stringify(cars.map(c=>[c.id,c.at,c.reason,c.leaderId])));
+  }
+});
+
+function bowenTailQueue(){
+  const [car,truck]=bowenTail(),at=22;
+  const points=[
+    [8.5029179,19.7427582,-10.2665263],[8.2522509,17.9065948,-8.4133318],[8.0063528,16.0720253,-6.562356],
+    [7.7196544,14.6097877,-5.0722773],[7.4243736,13.1603977,-3.5931146],[7.1404381,11.7113733,-2.1165337],
+    [6.8095445,10.3478601,-.7134447],[6.3016489,8.9629197,.7616884],[5.7908382,7.6009178,2.2163281],
+    [5.2928057,6.2863666,3.6220597]
+  ].map(([x,z,d])=>({x,z,at:at+d,y:0,cap:7,edge:car.edge}));
+  points.push(...car.path.points.map(p=>({...p,at:p.at-10+at+11.8150476})));
+  const second={...car,id:3539,type:'zc31s',halfLength:1.95,halfWidth:.8475,at,ptr:0,
+    path:{...car.path,points,nodes:[],length:points.at(-1).at}};
+  trafficPose(second);
+  return [car,truck,second];
+}
+
+test('the next Bowen Street car leaves room for the articulated tail to finish the bend',()=>{
+  for(const reversed of [false,true]){
+    const cars=bowenTailQueue(),[car,truck,second]=cars;
+    if(reversed)cars.reverse();
+    let min=second.at;
+    for(let i=0;i<2700;i++){
+      const before=second.at;
+      advanceTraffic(cars,[],{},i/60,1/60);
+      assert.ok(before-second.at<=.45/60+1e-8);
+      min=Math.min(min,second.at);
+      for(const [j,c] of cars.entries())for(const b of cars.slice(j+1))assert.ok(!footprintContact(c,b,.01));
+      if(car.at>22&&truck.at>22&&second.at>34)break;
+    }
+    assert.ok(min>=17.5);
+    assert.ok(car.at>22&&truck.at>22&&second.at>34,JSON.stringify(cars.map(c=>[c.id,c.at,c.reason,c.leaderId])));
+  }
+});
+
+test('the second car cannot back across a player, a lane change or a control point to free a trailer',()=>{
+  for(const kind of ['player','sign','signal','lane','node']){
+    const cars=bowenTailQueue(),[,,second]=cars;
+    const rear={...second,id:-1,seat:0,at:16};
+    trafficPose(rear);
+    if(kind==='sign')second.path.signs=[{at:19,h:{stop:true},served:true}];
+    if(kind==='node')second.path.nodes=[{id:3,at:19,point:rear,width:2,turn:0,fx:rear.fx,fz:rear.fz,edge:rear.edge}];
+    if(kind==='lane')second.path.changes=[{start:16,end:20}];
+    const track={};
+    if(kind==='signal'){
+      const {fx,fz,x,z,at}=second;
+      Object.assign(second.edge,{origin:{x:x-at*fx,z:z-at*fz},fx,fz,length:40});
+      Object.assign(cars[1].edge,{fx:-fx,fz:-fz});
+      const signal={controller:0,axes:2,phase:0,fx,fz,sx:x-3*fx,sz:z-3*fz};
+      track.signalStops=new Map([[second.edge.road.id,[signal]]]);
+    }
+    for(let i=0;i<1500;i++){
+      advanceTraffic(cars,kind==='player'?[rear]:[],track,i/60,1/60);
+      assert.ok(second.at>=22,kind);
+    }
+  }
+});
+
+test('a late arrival behind the queue cancels an active reverse manoeuvre',()=>{
+  const cars=bowenTailQueue(),[,truck,second]=cars;
+  for(let i=0;i<1500&&second.at>21.5;i++)advanceTraffic(cars,[],{},i/60,1/60);
+  assert.ok(truck.turnSpace&&second.at<22);
+  const rear={...second,id:-1,seat:0,at:16};
+  trafficPose(rear);
+  const start=second.at;
+  for(let i=0;i<240;i++){
+    advanceTraffic(cars,[rear],{},25+i/60,1/60);
+    assert.equal(second.at,start);
+    assert.ok(!footprintContact(second,rear,.5));
+  }
+  assert.ok(!truck.turnSpace);
+});
+
+test('a car cannot squeeze past a trailer into a player, a closure or an inadequate gap',()=>{
+  for(const blocked of ['player','closure','clearance']){
+    const cars=bowenTail(),[car,truck]=cars;
+    const player={...car,id:-1,seat:0,at:16};
+    trafficPose(player);
+    if(blocked==='clearance')car.halfWidth+=.01;
+    const track=blocked==='closure'?{reports:{segments:new Map([[car.edge.from,{closed:true}]])}}:{};
+    for(let i=0;i<360;i++)advanceTraffic(cars,blocked==='player'?[player]:[],track,i/60,1/60);
+    assert.equal(car.at,10,blocked);
+    assert.equal(truck.at,10,blocked);
+    assert.ok(!footprintContact(car,truck));
+  }
+});
+
 test('the trailer crawl is cancelled when a stopped driver becomes a moving obstacle',()=>{
   const cars=lambtonRig(),[truck,car]=cars;
   for(let i=0;i<150;i++)advanceTraffic(cars,[],{},i/60,1/60);
