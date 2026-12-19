@@ -918,6 +918,33 @@ function touching(a,b,pad=0){
   return footprintContact(a,b,pad);
 }
 
+// A long straight vehicle and a short turning vehicle can meet at an acute
+// shared node after both have already stopped. The lane projection then
+// rejects every next centimetre before the ordinary junction reservation can
+// choose a first driver. Give the short vehicle one verified metre of reverse
+// room, hold the long vehicle for that step, and let the normal reservation
+// logic resume on the following tick.
+function resolveSharedNodeDeadlock(a,b,others,track){
+  if(process.env.TRAFFIC_DEBUG&&[a.id,b.id].every(id=>[14438,15264].includes(id)))console.error('try',a.id,b.id,a.speed,b.speed,a.still,b.still,a.halfLength,b.halfLength);
+  if(a.speed>.2||b.speed>.2||a.still<1.5||b.still<1.5||a.impact||b.impact)return false;
+  const big=a.halfLength>=5?a:b,small=big===a?b:a;
+  if(small.halfLength>=5||big===small)return false;
+  const node=big.path?.nodes?.find(n=>small.path?.nodes?.some(m=>m.id===n.id&&
+    Math.abs(n.at-big.at)<n.width+big.halfLength+6&&Math.abs(m.at-small.at)<m.width+small.halfLength+6));
+  if(!node)return false;
+  const stop=small.at-1;
+  if(small.deadlockStop!=null){
+    if(small.at<=small.deadlockStop+.05){small.deadlockStop=null;return false}
+    small.backTo=small.deadlockStop;
+    return true;
+  }
+  if(!canBackTo(small,stop,big,others,track))return false;
+  small.backTo=stop;
+  small.deadlockStop=stop;
+  big.gap=0;big.reason='yield';big.leaderId=small.id;big.target=0;
+  return true;
+}
+
 // All vehicles decide from the same snapshot. Driving order never grants a
 // second car permission to enter a crossing during the first car's update.
 export function advanceTraffic(cars,player,track,time,dt,onCrossing){
@@ -931,6 +958,10 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
     lookAhead(car,others,players,track,time,dt,requests);
     car.yielding=null;
     car.backTo=null;
+    if(car.deadlockStop!=null){
+      if(car.at<=car.deadlockStop+.05)car.deadlockStop=null;
+      else car.backTo=car.deadlockStop;
+    }
   }
   for(const {front,back,room} of requests){
     if(room>=back.gap||front.controlGap<=0&&front.reason!=='yield')continue;
@@ -970,6 +1001,10 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
       const waiting=c.speed<=crawlSpeed&&c.tailPass?.waiting;
       for(const b of others){
         if(c===b||!touching(c,b,b===waiting ? .01 : stepClearance))continue;
+        if(resolveSharedNodeDeadlock(c,b,others,track)){
+          c.at=start;c.trailer=previousTrailer;c.speed=0;
+          continue;
+        }
         c.at=start;c.trailer=previousTrailer;
         c.speed=0;c.gap=0;c.reason='yield';c.leaderId=b.id??-1;
         trafficPose(c);

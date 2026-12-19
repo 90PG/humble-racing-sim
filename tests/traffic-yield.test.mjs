@@ -1091,3 +1091,16 @@ test('the trailer crawl is cancelled when a stopped driver becomes a moving obst
   assert.equal(truck.speed,0);
   assert.ok(!footprintContact(truck,car));
 });
+
+test('a long straight vehicle and an acute turn clear a shared node after a stationary hold',()=>{
+  const [big,small]=bowenMerge(0,0,0);
+  Object.assign(big,{id:14438,type:'logtruck',halfLength:6.76,halfWidth:1.245,at:40-2.95425016629315});
+  Object.assign(small,{id:15264,type:'zc31s',halfLength:1.95,halfWidth:.8475,at:40-11.807370254000034});
+  trafficPose(big);trafficPose(small);
+  for(const reverse of [false,true]){
+    const cars=reverse?[small,big]:[big,small];
+    for(const c of cars){c.at=c===big?40-2.95425016629315:40-11.807370254000034;c.speed=0;c.still=0;trafficPose(c)}
+    for(let tick=0;tick<1200;tick++)advanceTraffic(cars,[],{},tick/60,1/60);
+    assert.ok(big.at>52&&small.at>52,JSON.stringify(cars.map(c=>[c.id,c.at,c.reason,c.leaderId])));
+  }
+});
