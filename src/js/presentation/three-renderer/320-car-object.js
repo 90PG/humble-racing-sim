@@ -74,8 +74,7 @@ function makeCar(initialType,lite=false){
     else if(shape.tailgate)buildUtilityShell(shell,shape,spec,paint,trim,roof,glass);
     else if(commercial)buildCommercial(shell,type,shape,spec,paint,roof,glass,trim,head,tail);
     else{
-      if(type==='gryaris')buildYarisShell(shell,shape,spec,paint,trim);
-      else if(type==='x6mf96')buildX6Shell(shell,shape,spec,paint,trim);
+      if(type==='x6mf96')buildX6Shell(shell,shape,spec,paint,trim);
       else buildSimpleCarShell(shell,shape,spec,paint,trim);
       if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass);
       else buildCarCabin(shell,shape,roof,glass,paint);
