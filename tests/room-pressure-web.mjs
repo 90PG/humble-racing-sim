@@ -1,4 +1,5 @@
 import {observeQueues} from './fixtures/queue-monitor.mjs';
+import {installTrafficScenes} from './fixtures/traffic-scene.mjs';
 import {pressureBudget} from './fixtures/pressure-report.mjs';
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -146,7 +147,15 @@ function observe({group,index}){
             way:n.edge.road.id,dir:n.edge.dir,lane:n.edge.lane})),
           points:c.path?.points.filter(p=>p.at>at-25&&p.at<at+45).map(p=>[p.x,p.y,p.z,p.at,p.edge.road.id,p.edge.from,p.edge.to])};
       });
-      (m.incidents??=[]).push({tick,age,ids,trace});
+      const players=w.players.map(row=>{
+        const c=row.car,{x,y,z}=c.position,seat=row.seat??row.id;
+        return {seat,id:-1-seat,crossing:row.crossing,x,y,z,trailer:c.trailer,
+          rearLength:c.spec?.rig&&RallyRuntime.tailReach?.(c.spec.rig),turning:c.roamTurning,
+          fx:Math.sin(c.yaw),fz:Math.cos(c.yaw),speed:c.speed,
+          halfLength:(c.spec?.bodyLength||4.6)*.5,halfWidth:(c.spec?.tw||1.6)*.5+.15};
+      });
+      const scene=window.captureTrafficScene({tick,cars:near,players,track:game.traffic.track});
+      (m.incidents??=[]).push({tick,age,ids,trace,scene});
     }
   }
   const frameTime=RallyRuntime.createRoadFrameTime();
@@ -338,6 +347,7 @@ await roomPages(async({open,relay,browser})=>{
   console.log('Pressure',header);
   let dropped,recovered,destination;
   await h.evaluate(observeQueues);
+  await h.evaluate(installTrafficScenes);
   const start=Date.now();
   await Promise.all(pages.map((page,index)=>page.evaluate(observe,{group,index})));
   let previous=0,nextLog=0;
