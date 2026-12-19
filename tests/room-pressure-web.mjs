@@ -14,7 +14,8 @@ const anchors=names=>names.map(id=>({id,...point(id).observedRuntimeRoad.positio
 function observe({group,index}){
   const w=game.roadWorld;
   const m=window.metrics={up:0,down:0,queue:0,steps:[],frames:[],ack:[],draw:[],cost:[],contacts:[],peaks:0,
-    events:new Set(),collisions:0,crossings:0,swaps:0,air:0,waiting:0,peakSpeed:0,input:new Map(),controls:0};
+    events:new Set(),collisions:0,crossings:0,swaps:0,air:0,waiting:0,peakSpeed:0,input:new Map(),controls:0,
+    identityHistory:[],identitySignature:null};
   function connect(){
     const ws=net.ws;
     if(!ws||m.socket===ws)return;
@@ -114,6 +115,12 @@ function observe({group,index}){
       m.steps.push(performance.now()-a);
       if(w.host){
         const traffic=game.traffic;
+        const identities=traffic.cars.map(c=>c.tripId).sort();
+        const signature=identities.join('\0');
+        if(signature!==m.identitySignature){
+          m.identityHistory.push([w.clock.tick,identities]);
+          m.identitySignature=signature;
+        }
         if(w.clock.tick%60===0)measureQueue(w.clock.tick,traffic.cars);
         m.peaks=Math.max(m.peaks,traffic.cars.length);
         if(traffic.cars.length>64)throw Error('capacity');
@@ -147,6 +154,7 @@ function observe({group,index}){
     }
     const {up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings}=m;
     const stats={tick:w.clock.tick,trafficTick:w.host?w.clock.tick:w.reader.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
+      ...(w.host?{identityHistory:m.identityHistory.splice(0)}:{}),
       waitCycle:m.waitCycle,stop:m.stop,cycles:m.incidents?.splice(0),pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
       detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),

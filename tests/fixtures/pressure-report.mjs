@@ -1,6 +1,7 @@
 // Usage: node tests/fixtures/pressure-report.mjs <one or more pressure output directories>
 import {readFileSync,writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 
 const round=v=>Math.round(v*100)/100;
@@ -24,7 +25,7 @@ function commonPauses(trace,each){
   return count;
 }
 
-function summary(run){
+export function summary(run){
   const {group,trace,final,elapsed,perf,transfers,budget}=run;
   assert.ok(final&&budget,'The run is still in progress');
   assert.ok(elapsed>=1200&&final.length===4,'A smoke test is not a full pressure run');
@@ -50,12 +51,27 @@ function summary(run){
         const trips=new Set(owner.ids);
         for(const id of r.ids)assert.ok(trips.has(id),'unknown trip '+id+' at tick '+owner.tick);
       };
-      for(const [j,r] of rows.entries())if(r.trafficTick===host[j].tick){
-        subset(r,host[j]);
+      const history=trace.flatMap(t=>t.rows[0].identityHistory||[])
+        .concat(final[0].identityHistory||[]).sort((a,b)=>a[0]-b[0]);
+      assert.ok(history.length,'missing host identity history');
+      const ownerAt=tick=>{
+        let lo=0,hi=history.length;
+        while(lo<hi){const mid=(lo+hi)>>1;if(history[mid][0]<=tick)lo=mid+1;else hi=mid}
+        assert.ok(lo>0,'missing host identity history at tick '+tick);
+        const [ownerTick,ids]=history[lo-1];
+        return {tick:ownerTick,ids};
+      };
+      for(const r of rows){
+        if(r.trafficTick==null)continue;
+        subset(r,ownerAt(r.trafficTick));
         matched++;
       }
-      if(last.trafficTick!=null)assert.equal(last.trafficTick,final[0].tick);
-      subset(last,final[0]);
+      if(last.trafficTick!=null){
+        assert.equal(last.trafficTick,final[0].tick);
+        subset(last,ownerAt(last.trafficTick));
+        matched++;
+      }
+      assert.equal(matched,rows.length+1,'every guest sample must match the authoritative identity set');
     }
     const lag=rows.map((r,j)=>host[j].tick-r.tick);
     const delays=rows.filter(r=>!r.stalled&&r.socket===1);
@@ -114,17 +130,19 @@ function summary(run){
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
     ...(reconnect?{recoveryMs:reconnect.confirmedMs,reconnect}:{})};
 }
-for(const dir of process.argv.slice(2)){
-  const read=name=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
-  const browser=read('browser');
-  assert.equal(browser.diagnostics.length,4);
-  for(const p of browser.diagnostics){
-    assert.deepEqual(p.errors,[]);
-    assert.ok(p.sockets.length&&p.sockets.every(url=>new URL(url).hostname==='127.0.0.1'));
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  for(const dir of process.argv.slice(2)){
+    const read=name=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
+    const browser=read('browser');
+    assert.equal(browser.diagnostics.length,4);
+    for(const p of browser.diagnostics){
+      assert.deepEqual(p.errors,[]);
+      assert.ok(p.sockets.length&&p.sockets.every(url=>new URL(url).hostname==='127.0.0.1'));
+    }
+    const data=summary(read('pressure'));
+    writeFileSync(join(dir,'summary.json'),JSON.stringify(data,null,2));
+    console.log(data.group,data.rate,'Hz',data.budget);
+    console.table(data.each.map(({role,stepMs,drawMs,drawPauses,upKB,downKB,ackMs,contacts,crossings})=>
+      ({role,stepMs,drawMs,drawPauses,upKB,downKB,ackMs,contacts,crossings})));
   }
-  const data=summary(read('pressure'));
-  writeFileSync(join(dir,'summary.json'),JSON.stringify(data,null,2));
-  console.log(data.group,data.rate,'Hz',data.budget);
-  console.table(data.each.map(({role,stepMs,drawMs,drawPauses,upKB,downKB,ackMs,contacts,crossings})=>
-    ({role,stepMs,drawMs,drawPauses,upKB,downKB,ackMs,contacts,crossings})));
 }
