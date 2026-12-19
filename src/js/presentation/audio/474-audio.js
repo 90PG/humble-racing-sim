@@ -221,15 +221,25 @@ const ENGINE_SOUND={
     turbo:{spool:[1600,3600],time:.42,pitch:[330,1580],gain:.075,release:.085},
     gearbox:.018,pop:{rate:3,gain:.097,band:[85,220],tail:.28}
   },
+  wrx:{
+    // FA20 DIT，较早建立增压，保留较轻的排气与泄压声。
+    bus:.49,drive:2.8,jitter:1.5,labLevel:.35,labGainDb:[-6,0],
+    banks:[[[0,540],1,0],[[180,360],.98,1]],
+    body:144,resonance:552,mechanical:.048,
+    exhaust:{bank:1.16,bankB:1.16,collector:1.32,refl:.52,damp:.51,muffler:[.44,.27,.18]},
+    gas:1.18,inertia:.26,
+    turbo:{spool:[1350,2600],time:.18,pitch:[380,1770],gain:.056,release:.073},
+    gearbox:.023,pop:{rate:3,gain:.07,band:[95,270],tail:.28}
+  },
   wrxsti:{
     bus:.53,drive:3.0,
     jitter:2.3,
-    // 满负载重锚：删除前经典声道实测 −8.1 dBFS（水平对置 + 泄压，车队最响档）；怠速回 −43
+    // 日规 EJ207 双涡管、等长头段。增压建立和换挡泄压按高转发力模拟。
     labLevel:.418,
     labGainDb:[-8,0],
-    banks:[[[0,540],1,0],[[180,360],.74,10]],
+    banks:[[[0,540],1,0],[[180,360],.97,1]],
     body:156,resonance:610,mechanical:.055,
-    exhaust:{bank:1.43,bankB:1.04,collector:1.20,refl:.62,damp:.41,muffler:[.36,.21,.13]},
+    exhaust:{bank:1.23,bankB:1.23,collector:1.20,refl:.62,damp:.41,muffler:[.36,.21,.13]},
     gas:1.25,inertia:.23,
     turbo:{spool:[2400,4500],time:.24,pitch:[420,2040],gain:.093,release:.13},
     gearbox:.04,pop:{rate:8,gain:.16,band:[105,340],tail:.51}

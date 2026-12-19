@@ -76,7 +76,9 @@ const factory={
   x6mf96:twins(5,[[.25,.063,.063],[.43,.097,.062],[.75,.203,.066],[.93,.27,.093]],{fork:.64,lip:.079,channel:true}),
   taycan:spoke(5,[[.26,0,.115],[.49,.05,.126],[.74,.135,.198],[.96,.195,.28]],{lip:.056,ridge:.28,channel:true}),
   broncoraptor:spoke(6,[[.32,0,.15],[.51,0,.099],[.72,0,.105],[.87,0,.164]],{hub:.39,lip:.18,bolts:24,step:.054,channel:true,lugs:6}),
-  wrxsti:twins(5,[[.25,.054,.048],[.40,.080,.042],[.71,.143,.034],[.97,.254,.044]],{fork:.46,lip:.055,dish:.068}),
+  // 2014 日规 VA Type S 的 BBS 锻造双五辐与 GT-S 的宽双五辐。
+  wrxsti:twins(5,[[.26,.06,.043],[.47,.095,.038],[.71,.146,.032],[.97,.192,.047]],{hub:.31,lip:.061,dish:.088,ridge:.39}),
+  wrx:twins(5,[[.27,.075,.064],[.48,.098,.057],[.78,.122,.067],[.97,.162,.097]],{hub:.335,lip:.056,dish:.063,ridge:.31}),
   ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
   // 飞度原厂:GD3 1.5W 14×5.5J 五辐;GE8 RS 16×6J 十辐;GK5 RS 后期 16×6.5J 十辐;
   // GS4 1.5 HOME 15×5.5J 低风阻五辐带导风罩。按各代原厂轮面照片绘制。
@@ -201,6 +203,11 @@ const factoryOptions={
     blade(6,.156,.126,{hub:.391,lip:.162,color:black}),
     pair(6,.166,.063,{hub:.371,lip:.177,bolts:18,color:graphite}),
     vents(12,.503,.183,{bolts:24,step:.079,color:0x3f4649})
+  ],
+  wrx:[
+    blade(10,.065,.049,{dish:.066,sweep:.08,lip:.057,color:graphite}),
+    pair(5,.249,.041,{channel:true,step:.047,lip:.062,color:black}),
+    blade(7,.094,.089,{lip:.085,dish:.073,ridge:.46,color:silver})
   ],
   wrxsti:[
     blade(15,.046,.033,{lip:.086,dish:.095,color:graphite}),

@@ -10,6 +10,7 @@ import {shogunCab} from './shogun-cab.mjs';
 import {broncoMesh} from './bronco-mesh.mjs';
 import {e82Mesh,e82Roofline,e82SideGlass} from './e82-mesh.mjs';
 import {e87Mesh,e87Roofline,e87SideGlass} from './e87-mesh.mjs';
+import {vabMesh,vagMesh,vaRoofline,vaSideGlass} from './va-mesh.mjs';
 import {gti7Mesh,gti7Roofline,gti7SideGlass,golf7rMesh,golf7rRoofline,golf7rSideGlass} from './golf7-mesh.mjs';
 import {fit01Shape,fit08Shape,fit14Shape,fit20Shape} from './fit-mesh.mjs';
 import {dc5Mesh,dc5Roofline,dc5SideGlass} from './dc5-mesh.mjs';
@@ -51,6 +52,19 @@ function golf7Shape(r){
     cabin:[[.886544-drop,.8225,-1.448,.943,.7809,.994139-drop],[1.419-drop,.5688,-.501,.005,.5596,1.442-drop]],
     windscreen:[.978-drop,.726,1.13,1.442-drop],
     headCenter:[.675,.675-drop,1.9112],rearIndicator:[.702,.888-drop,-1.78745]
+  };
+}
+
+// 2014 年 8 月日规 VA。轮心、车身折面和四片玻璃共用，翼座与厢盖一体导出。
+function vaShape(sti){
+  return {
+    mesh:sti?vabMesh:vagMesh,roofline:vaRoofline,sideGlass:vaSideGlass,
+    rimColor:sti?0xaeb4bc:0xc1c8d0,silverMirrors:true,headIntensity:.48,
+    sill:.19,frontSill:.214,archLiners:true,
+    body:[[-2.32,.36,.611],[-1.325,.8975,.9553],[1.535,.89178,.82946],[2.275,.49,.512]],
+    cabin:[[.918775,.803163,-1.5,.895,.757139,1.058722],[1.409831,.568105,-.64,-.152,.57007,1.415661]],
+    windscreen:[.986,.72,1.105,1.475],
+    headCenter:[.65,.67,2.0381],rearIndicator:[.735,.905,-1.97899]
   };
 }
 
@@ -557,20 +571,8 @@ const CAR_SHAPES={
     // 圆灯内侧横条及中央高位制动灯会偏移整组包围盒，光源和转向灯取主灯中心。
     headCenter:[.686,1.028,2.18363],rearIndicator:[.742,1.14,-2.18262]
   },
-  // 原型参考：Subaru WRX STI（VA）
-  wrxsti:{
-    rimColor:0xd9ae56,headIntensity:.48,
-    sill:.21,frontSill:.174,bumperInset:.081,frontInset:0,sideTaper:.012,
-    archLiners:true,rockerHeight:.15,
-    body:[[-2.36,.767,1.021],[-1.86,.8975,1.052],[1.85,.8975,.794],[2.235,.758,.726]],
-    noseEdge:[[0,2.235],[.406,2.235],[.696,2.173],[.862,1.939]],
-    cabin:[[.85,.78,-1.854,1.001,.753,1.048],[1.437,.628,-.941,.085,.631,1.46]],
-    roofline:[[1.001,.85],[.178,1.363],[-.074,1.441],[-.539,1.46],[-.941,1.436],
-      [-1.192,1.366],[-1.854,1.048]],
-    glassRoof:[0,5],
-    sideGlass:[[.855,.901],[.153,1.319],[-.105,1.391],[-.544,1.409],[-.95,1.372],
-      [-1.32,1.22],[-1.292,1.079],[-1.168,1.048]]
-  },
+  wrxsti:vaShape(true),
+  wrx:vaShape(false),
   // Nissan Pulsar GTI-R RNN14
   gtir:{
     rimColor:0xbfc3c6,sill:.175,frontSill:.16,sideTaper:.018,archLiners:true,

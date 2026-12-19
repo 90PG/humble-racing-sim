@@ -42,6 +42,7 @@ export const CAR_CATALOG = {
   x6mf96:      model('race',    'bmw',       'suv',      'turbo'),
   taycan:      model('ev',      'porsche',   'sedan',    'electric'),
   broncoraptor:model('rally',   'ford',      'suv',      'turbo'),
+  wrx:         model('rally',   'subaru',    'sedan',    'turbo'),
   wrxsti:      model('rally',   'subaru',    'sedan',    'turbo'),
   ek9:         model('street',  'honda',     'hatch',    'na'),
   s2000:       model('street',  'honda',     'roadster', 'na'),
