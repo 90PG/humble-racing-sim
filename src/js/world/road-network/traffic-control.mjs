@@ -1002,6 +1002,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
       for(const b of others){
         if(c===b||!touching(c,b,b===waiting ? .01 : stepClearance))continue;
         if(resolveSharedNodeDeadlock(c,b,others,track)){
+          if(c.backTo!=null&&c.backTo<c.at)continue;
           c.at=start;c.trailer=previousTrailer;c.speed=0;
           continue;
         }
