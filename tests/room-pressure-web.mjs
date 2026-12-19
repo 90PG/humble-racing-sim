@@ -97,6 +97,17 @@ function observe({group,index}){
   let previous;
   let lastDraw;
   const slowDraws=[];
+  const longTasks=globalThis.PerformanceObserver?.supportedEntryTypes.includes('longtask')?[]:null;
+  const collect=entries=>{
+    for(const {startTime,duration} of entries){
+      const start=performance.timeOrigin+startTime;
+      longTasks.push([start,start+duration]);
+    }
+  };
+  if(longTasks){
+    m.observer=new PerformanceObserver(list=>collect(list.getEntries()));
+    m.observer.observe({type:'longtask'});
+  }
   window.onRoadDraw=(t,cost)=>{
     if(lastDraw!=null){
       m.draw.push(t-lastDraw);
@@ -186,7 +197,12 @@ function observe({group,index}){
     }
   },12);
   const seen=new WeakSet();
-  window.pressureRead=()=>{
+  window.pressureRead=(final=false)=>{
+    const began=performance.now();
+    if(m.observer){
+      collect(m.observer.takeRecords());
+      if(final)m.observer.disconnect();
+    }
     const flow=game.traffic;
     const ids=(w.host?flow.cars:w.reader.sample()).map(c=>c.tripId);
     if(new Set(ids).size!==ids.length)throw Error('duplicate trip');
@@ -211,13 +227,14 @@ function observe({group,index}){
       pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
       detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),
-      draw:m.draw.splice(0),cost:m.cost.splice(0),slowDraws:slowDraws.splice(0),
+      draw:m.draw.splice(0),cost:m.cost.splice(0),slowDraws:slowDraws.splice(0),longTasks:longTasks?.splice(0),
       blocked:flow.cars.filter(c=>c.reason).map(c=>[c.id,c.reason,c.leaderId]),
       cars:w.players.map(p=>[p.id,p.revision,p.car.position.x,p.car.position.z]),
       step:m.steps.splice(0),frame:m.frames.splice(0),ack:m.ack.splice(0),
       count:flow.population.length,detail:flow.cars.length,arrivals:w.arrivals.size,
       version:w.clock.environmentVersion,transferring:!!w.me.transferring};
     m.up=m.down=m.queue=0;
+    stats.sampleSpan=[performance.timeOrigin+began,performance.timeOrigin+performance.now()];
     return stats;
   };
 }
@@ -381,7 +398,7 @@ await roomPages(async({open,relay,browser})=>{
   const bases=await h.evaluate(()=>game.roadWorld.streams.stats());
   await Promise.all(pages.slice(1).map((p,i)=>p.waitForFunction(base=>game.roadWorld.reader.base===base,
     bases.find(b=>b.id===i+2).base,{timeout:15000})));
-  const final=await onAll(pages,()=>{clearInterval(metrics.timer);return window.pressureRead()});
+  const final=await onAll(pages,()=>{clearInterval(metrics.timer);return window.pressureRead(true)});
   for(const row of final)for(const k of ['step','frame','ack','draw','cost'])delete row[k];
   const perf=summarize(samples,previous),rate=trace.at(-1).rows[0].tick/previous;
   const budget=pressureBudget(rate,perf,drawEvery);
