@@ -65,14 +65,15 @@ function retireWindow(S,old){
   (S.retired??=[]).push(old);
   if(stream!==S)while(S.retired.length)releaseRetired(S,Infinity);
 }
-async function prepareStreamWindow(track,api,current,prepareRoute){
+async function prepareStreamWindow(track,api,current,prepareRoute,arriving=false){
   const S=stream;
+  const pause=()=>new Promise(done=>RallyRuntime.scheduleFrame(done,arriving?4:45));
   const next={track,api,tiles:new Map(),chunks:new Map(),root:new T.Group(),guides:[],
     tileRoot:new T.Group(),chunkRoot:new T.Group(),obstacleCells:new Map(),_near:[],lakes:S.lakes};
   track.obstacleGrid=next.obstacleCells;track.gates=[];
   let complete=false;
   try{
-    await new Promise(done=>RallyRuntime.scheduleFrame(done,45));
+    await pause();
     if(!current()||stream!==S)return;
     withStreamWindow(next,()=>nzRefreshHarbourBridge(next));
     while(current()&&stream===S){
@@ -95,6 +96,7 @@ async function prepareStreamWindow(track,api,current,prepareRoute){
           if(performance.now()>=next.deadline)return false;
         }
         const radius=140;
+        let waiting=false;
         for(let ix=Math.floor((x-radius)/TILE);ix<=Math.floor((x+radius)/TILE);ix++){
           for(let iz=Math.floor((z-radius)/TILE);iz<=Math.floor((z+radius)/TILE);iz++){
             const dx=Math.max(ix*TILE-x,0,x-(ix+1)*TILE),dz=Math.max(iz*TILE-z,0,z-(iz+1)*TILE);
@@ -103,20 +105,26 @@ async function prepareStreamWindow(track,api,current,prepareRoute){
             const t=queueStreamTile(next,ix,iz);
             if(t.h)continue;
             const step=t.job.it.next();
-            if(!step.done)return false;
+            if(!step.done){
+              // Let the second terrain worker take a neighbour. Never poll
+              // either generator twice in this slice or publish a partial tile.
+              if(!arriving||waiting||step.value!=='worker'||performance.now()>=next.deadline)return false;
+              waiting=true;
+              continue;
+            }
             next.tiles.set(key,step.value);
             game.post?.prepare?.(step.value.meshes);
             if(performance.now()>=next.deadline)return false;
           }
         }
-        return true;
+        return !waiting;
       });
       if(ready&&prepareRoute){
         await prepareRoute(next);
         prepareRoute=null;
         // A few more road sections may have entered the footprint.
       }else if(ready){complete=true;return next}
-      await new Promise(done=>RallyRuntime.scheduleFrame(done,45));
+      await pause();
     }
   }finally{if(!complete)retireWindow(S,next)}
 }

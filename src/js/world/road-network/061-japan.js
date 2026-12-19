@@ -1505,20 +1505,20 @@ function makeNationWorld(cfg){
   }
   // Each iterator owns its unfinished arrays. Only publish the completed
   // track. Inactive tabs still progress via the normal frame fallback.
-  async function mapWork(make,live){
+  async function mapWork(make,live,arriving=false){
     let deadline;
     const work=make(()=>performance.now()>=deadline);
     while(!live||live()){
       deadline=performance.now()+(live?2.5:12);
       const part=work.next();
       if(part.done)return part.value;
-      if(live)await new Promise(done=>RallyRuntime.scheduleFrame(done,45));
+      if(live)await new Promise(done=>RallyRuntime.scheduleFrame(done,arriving?4:45));
       else await yieldFrame();
     }
     work.return();
   }
-  function buildTrack(map,detail=N.detail,live=null){
-    return mapWork(due=>trackSteps(map,detail,due),live);
+  function buildTrack(map,detail=N.detail,live=null,arriving=false){
+    return mapWork(due=>trackSteps(map,detail,due),live,arriving);
   }
   function* trackSteps(map,detail,due){
     const terrain=map.physicsTerrain||((x,z)=>N.terrain(x,z,detail));
@@ -2278,13 +2278,16 @@ function makeNationWorld(cfg){
         const valid=()=>current()&&sig===N.resident.join()+'#'+N.windowSeq;
         // A room seat already has a separate physics window at the new
         // position. Build the display there in slices while the room runs.
-        const moving=!transfer||transfer.roadSeat&&game.roadWorld?.me?.transferring;
+        // The departing stream is paused only for this seat. Use its time
+        // between paints without increasing the CPU budget of any slice.
+        const arriving=!!(transfer?.roadSeat&&game.roadWorld?.me?.transferring);
+        const moving=!transfer||arriving;
         const live=N.key==='nz'&&activate&&!st&&moving&&game.track?.nation==='nz'&&game.race?.state==='racing'?valid:null;
-        let map=await mapWork(due=>mergeSteps(full,c[0],c[1],terrain,due),live);
+        let map=await mapWork(due=>mergeSteps(full,c[0],c[1],terrain,due),live,arriving);
         if(!valid())return;
         if(!full&&!map.roads.length){ // 窗口内无路（出生点/索引坐标异常）→ 全量驻留兜底，至少把驻留包都建出来
           decodeAll();
-          map=await mapWork(due=>mergeSteps(true,c[0],c[1],terrain,due),live);
+          map=await mapWork(due=>mergeSteps(true,c[0],c[1],terrain,due),live,arriving);
           if(!valid())return;
         }
         if(N.survey)map.widths=await N.survey.widths(...c);
@@ -2293,12 +2296,12 @@ function makeNationWorld(cfg){
           if(map.roadProfiles.size)map.profileCenter={x:c[0],z:c[1]};
         }
         if(!valid())return;
-        const built=await buildTrack(map,detail,live);
+        const built=await buildTrack(map,detail,live,arriving);
         if(!valid())return;
         if(accept&&!accept(built.track))throw new Error('目标附近没有可用道路');
         let next;
         if(live&&stream&&game.stageGroup){
-          await mapWork(due=>nzShSignSteps(built.track,due),live);
+          await mapWork(due=>nzShSignSteps(built.track,due),live,arriving);
           if(!valid())return;
           const active=stream,skin=prepareSkin(built.track,...c);
           const sameStream=()=>valid()&&active===stream;
@@ -2320,7 +2323,7 @@ function makeNationWorld(cfg){
                 pending.plan={route,data:navRouteData(route),continuation:plan.continuation};
                 pending.previous=previous;
               });
-            });
+            },arriving);
           }finally{
             if(!next||!sameStream()){
               if(next)retireWindow(active,next);
