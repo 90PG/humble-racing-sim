@@ -78,6 +78,29 @@ function measuredTraffic(trace,elapsed,seat,key,limit){
   return {average:bytes/elapsed,max,overSeconds};
 }
 
+function checkResets({resets,trace,final,seats=4}){
+  assert.equal(resets?.length,80,'missing reset requests');
+  const expected=Array(seats).fill(1);
+  function check(rows){
+    for(const r of rows)assert.deepEqual(r.cars.map(([id,revision])=>[id,revision]),
+      expected.map((revision,i)=>[i+1,revision]),'unexpected reset or missing acknowledgement');
+  }
+  check(trace[0].rows);
+  let previous=0;
+  for(const [i,{seat,start,end}] of resets.entries()){
+    assert.equal(seat,i%seats+1,'wrong reset order');
+    assert.ok(start>previous&&end>start&&end<=trace.at(-1).elapsed,'invalid reset interval');
+    const confirmed=trace.find(t=>t.elapsed===end);
+    assert.ok(confirmed,'missing reset confirmation sample');
+    expected[seat-1]++;
+    check(confirmed.rows);
+    previous=end;
+  }
+  check(final);
+  return {count:resets.length,perSeat:expected.map(n=>n-1),
+    maxConfirmationSeconds:round(Math.max(...resets.map(r=>r.end-r.start)))};
+}
+
 export function summary(run){
   const {group,trace,final,elapsed,transfers,budget,seats=4}=run;
   assert.ok(final&&budget,'The run is still in progress');
@@ -235,6 +258,7 @@ export function summary(run){
     activeWaits:final[0].activeWaits??null,
     longestStop:final[0].stop,detail:final[0].detailStats,entries:final[0].entries,each,
     commonPauses100:commonPauses(trace,each),
+    ...(group==='reset'?{resets:checkResets(run)}:{}),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
     ...(reconnect?{recoveryMs:reconnect.confirmedMs,reconnect}:{})};
 }
