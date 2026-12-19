@@ -147,6 +147,30 @@ test('two-seat evidence cannot be counted as a four-seat run',()=>{
   assert.throws(()=>summary(fixture),/full pressure run/);
 });
 
+test('a reconnect can only skip host contacts while the reader was disconnected',()=>{
+  const fixture=weakPair();
+  const [before,resumed,online]=fixture.trace;
+  before.rows[0].contacts=before.rows[1].contacts=[[3300,'drivers',1,2]];
+  resumed.rows[0].contacts=[[3680,'player',2,11],[4120,'player',2,18]];
+  resumed.rows[1].contacts=[[4120,'player',2,18]];
+  online.rows[0].contacts=online.rows[1].contacts=[[4250,'player',1,40]];
+  assert.equal(summary(fixture).each[1].contacts,3);
+  for(const [sample,contacts] of [[before,[]],[resumed,[[4110,'player',2,18]]],[online,[]]]){
+    const saved=sample.rows[1].contacts;
+    sample.rows[1].contacts=contacts;
+    assert.throws(()=>summary(fixture),/contact/);
+    sample.rows[1].contacts=saved;
+  }
+});
+
+test('a reader must account for crossings before the outage and at its first restored sample',()=>{
+  for(const i of [0,1]){
+    const fixture=weakPair();
+    fixture.trace[i].rows[1].crossings=0;
+    assert.throws(()=>summary(fixture),/crossing/);
+  }
+});
+
 test('simulation rate excludes the extra ticks before the final baseline is sent',()=>{
   const fixture=run();
   for(const r of fixture.trace[0].rows)r.tick=r.trafficTick=71940;

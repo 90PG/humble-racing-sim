@@ -144,16 +144,34 @@ export function summary(run){
     const resume=trace.find(t=>t.elapsed>=run.dropped+5&&t.rows[dropped].socket===1&&
       !t.rows[dropped].stalled&&t.rows[dropped].base>before.base);
     assert.ok(resume,'resumed reader must receive a new base');
+    const restored=resume.rows[dropped];
+    // The disconnected seat can miss part of the stream between its
+    // last known publication and its first sample on the new baseline.
+    // It cannot invent contacts, reorder them or lose one outside that gap.
+    const received=trace.map(t=>t.rows[dropped]).concat(final[dropped]).flatMap(r=>r.contacts);
+    let cursor=0;
+    for(const pair of hostContacts){
+      if(JSON.stringify(pair)===JSON.stringify(received[cursor]))cursor++;
+      else assert.ok(pair[0]>before.trafficTick&&pair[0]<=restored.trafficTick,
+        'missing contact outside reconnect at tick '+pair[0]);
+    }
+    assert.equal(cursor,received.length,'unexpected contact on a reconnected seat');
     // Count only crossings the reader could have received, including for a
     // two-seat run where the returning driver is also the delayed driver.
     const aligned=trace.filter(t=>t.elapsed>resume.elapsed).map(t=>t.rows[dropped]);
     assert.ok(aligned.length,'no aligned crossing samples after recovery');
     const missed=final[0].crossings-final[dropped].crossings;
     assert.ok(missed>=0);
-    for(const r of aligned)assert.equal(upperBound(crossings,r.trafficTick)-r.crossings,missed,
+    for(const t of trace){
+      if(t.elapsed>run.dropped)break;
+      const r=t.rows[dropped];
+      assert.equal(r.crossings,upperBound(crossings,r.trafficTick),'wrong crossing count before outage');
+    }
+    for(const r of [restored,...aligned])assert.equal(upperBound(crossings,r.trafficTick)-r.crossings,missed,
       'crossing difference changed after recovery at tick '+r.trafficTick);
     reconnect={confirmedMs:round(run.recovered),oldBase:before.base,newBase:resume.rows[dropped].base,
-      firstSampleTick:resume.rows[dropped].tick,missedCrossings:missed,alignedSamples:aligned.length};
+      firstSampleTick:restored.tick,missedContacts:hostContacts.length-received.length,
+      missedCrossings:missed,alignedSamples:aligned.length};
   }
   assert.equal(run.fifth,'full');
   // The host may advance again between the last measured interval and
