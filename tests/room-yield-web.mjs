@@ -1,23 +1,31 @@
-// Reproduce a stationary four-car queue from room-pressure-web on the same road graph.
+// Reproduce a stopped queue on the same road graph. PRESSURE_INPUT can
+// supply the host's exact final coordinates from a cluster or weak run.
+import {readFileSync} from 'node:fs';
 import {launchRoadBrowser,openRoadPage,point} from './fixtures/road-page.mjs';
 import {observeQueues} from './fixtures/queue-monitor.mjs';
 import {report} from './fixtures/room-pages.mjs';
 import assert from 'node:assert/strict';
 
-const browser=await launchRoadBrowser();
+const input=process.env.PRESSURE_INPUT&&JSON.parse(readFileSync(process.env.PRESSURE_INPUT,'utf8'));
+const recorded=input?.final?.[0]?.cars?.map(([, ,x,z])=>[x,z]);
+if(input){
+  assert.ok(['cluster','weak'].includes(input.group)&&[2,4].includes(recorded?.length));
+  assert.ok(recorded.every(([x,z])=>Number.isFinite(x)&&Number.isFinite(z)));
+}
 const seconds=Number(process.env.SECONDS_RUN||1200);
-const seed=Number(process.env.SEED||1296732051);
+const seed=Number(process.env.SEED||input?.input.seed||1296732051);
+const browser=await launchRoadBrowser();
 try{
   const page=await openRoadPage(browser,'A');
   page.on('console',m=>{if(m.text().startsWith('queue'))console.log(m.text())});
   await page.evaluate(observeQueues);
   await page.exposeFunction('saveQueues',data=>report('pending-queues',data));
-  const result=await page.evaluate(async({seed,seconds,anchor,weak,traffic})=>{
+  const result=await page.evaluate(async({seed,seconds,anchor,weak,traffic,recorded})=>{
     game.race.pause();
     game.post.render=()=>{};
     const windows=NATIONS.nz.createRoadWindows();
-    const positions=weak?[[165273.04,-22538.58],[165273.88,-22547.07],[165272.98,-22529.64],[165273.28,-22522.79]]:
-      [[165273.36,-22551.33],[165274.70,-22555.65],[165272.22,-22546.83],[165272.01,-22542.32]];
+    const positions=recorded||(weak?[[165273.04,-22538.58],[165273.88,-22547.07],[165272.98,-22529.64],[165273.28,-22522.79]]:
+      [[165273.36,-22551.33],[165274.70,-22555.65],[165272.22,-22546.83],[165272.01,-22542.32]]);
     const players=positions.map(([x,z],i)=>({seat:i+1,spec:CAR_SPECS.c6z06,
       position:{x,y:anchor.y,z},yaw:Math.PI,speed:0}));
     await windows.update(players.map(p=>({seat:p.seat,x:anchor.x,z:anchor.z})));
@@ -61,8 +69,9 @@ try{
       }
     }
     flow.dispose();windows.clear();
-    return {seed,seconds,traffic,stuck,stop,peak,records,progress,unobserved};
-  },{seed,seconds,weak:process.env.GROUP==='weak',traffic:process.env.PRESSURE_TRAFFIC||'auto',
+    return {seed,seconds,traffic,positions,stuck,stop,peak,records,progress,unobserved};
+  },{seed,seconds,recorded,weak:process.env.GROUP==='weak',
+    traffic:process.env.PRESSURE_TRAFFIC||input?.input.climate.traffic||'auto',
     anchor:point('A').observedRuntimeRoad.position});
   report('queues',result);
   assert.ok(result.peak>30);
