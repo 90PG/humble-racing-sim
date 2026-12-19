@@ -366,6 +366,106 @@ test('an occupied lane behind the short trip prevents reversing to help the righ
   }
 });
 
+// Park Road at Memorial Square, reunion tick 21900. Both vehicles
+// have crossed the junction centre, but the bus tail is still turning.
+function parkRoad(approach=0){
+  const road={id:51865209,rank:5};
+  function lane(car,d,coords,turn,dir,fx,fz){
+    const edge={road,dir,lane:0,start:0,end:20-d,from:3,to:3+dir,limit:50};
+    const out={...edge,road:turn?{id:51570056,rank:5}:road,start:edge.end,from:edge.to,to:edge.to+dir};
+    const points=coords.map(([x,z,dist])=>({x,z,y:0,at:20+dist,edge:dist> -d?out:edge,cap:7}));
+    const i=points.findIndex(p=>p.at===edge.end);
+    points.splice(i+1,0,{...points[i],edge:out});
+    out.end=points.at(-1).at;
+    const node={id:186495,edge,at:edge.end,point:{x:0,y:0,z:0},width:3.4,rank:5,turn,fx,fz,
+      offset:turn?2.668:1.655};
+    Object.assign(car,{ptr:0,at:20-approach,pace:1,still:approach?0:7,speed:approach?3:0,
+      path:{nodes:[node],signs:[],changes:[],points,edges:[edge,out],length:out.end}});
+    trafficPose(car);
+    return car;
+  }
+  const car=lane({id:10211,type:'wrxsti',halfLength:2.32,halfWidth:.8975},1.680008,[
+    [-10.492056,-10.656831,-16.562239],[-8.557699,-9.09795,-14.07792],[-6.636182,-7.543767,-11.606541],
+    [-4.712877,-5.991147,-9.134754],[-2.790547,-4.425116,-6.655277],[-.8597,-2.846611,-4.161315],
+    [1.058209,-1.272284,-1.680008],[2.939406,.319559,.78431],[4.832057,1.912068,3.257812],
+    [6.700632,3.509031,5.715832],[8.573733,5.108983,8.179235],[10.435009,6.708252,10.633214],
+    [12.309074,8.310982,13.099154],[14.169382,9.907468,15.550585],[36.55,29.13,45]
+  ],0,-1,.777466,.628925);
+  const bus=lane({id:16869,type:'bus',halfLength:5.75,halfWidth:1.235},1.548012,[
+    [11.956494,12.489542,-16.091293],[10.09669,10.892717,-13.640024],[8.222703,9.290053,-11.174185],
+    [6.361351,7.69072,-8.720107],[4.488325,6.090833,-6.256804],[2.804064,4.986396,-4.242724],
+    [1.49591,4.508553,-2.850029],[.375616,3.845086,-1.548012],[-.675379,4.699457,-.19356],
+    [-1.950837,5.457194,1.290002],[-3.482863,6.74121,3.288953],[-5.050238,8.506347,5.64954],
+    [-6.644051,10.237763,8.002845],[-8.24223,12.071243,10.435092],[-9.840864,13.90435,12.867356],
+    [-11.428178,15.771642,15.318141],[-31.1,38,45]
+  ],1,1,-.757681,-.652625);
+  return [car,bus];
+}
+
+test('a bus clears Park Road without sending the oncoming car back across the junction',()=>{
+  for(const [approach,turn] of [[0,0],[8,8],[14,14],[1,3],[1,7],[3,9],[5,11]])for(const reverse of [false,true]){
+    const cars=parkRoad(approach),[car,bus]=cars;
+    bus.at=20-turn;
+    trafficPose(bus);
+    if(reverse)cars.reverse();
+    const crossings=[];
+    for(let i=0;i<1500;i++){
+      const from=car.at;
+      advanceTraffic(cars,[],{},i/60,1/60,e=>crossings.push(e.id));
+      assert.ok(!footprintContact(car,bus,.035));
+      assert.ok(from-car.at<=.007501);
+      if(from>=car.path.nodes[0].at)assert.ok(car.at>=car.path.nodes[0].at);
+      if(car.at>32&&bus.at>32)break;
+    }
+    assert.ok(car.at>32&&bus.at>32,JSON.stringify({approach,reverse,car:car.at,bus:bus.at}));
+    assert.deepEqual(crossings.sort(),approach===0?[]:approach===1?[16869]:[10211,16869]);
+  }
+});
+
+test('Park Road does not allow a retreat through a control, lane change or blocked space',()=>{
+  for(const kind of ['sign','node','lane','closure','player','roundabout','bus-stop','signal']){
+    const cars=parkRoad(),[car,bus]=cars,track={},players=[];
+    if(kind==='sign')car.path.signs.push({at:18.5,h:{stop:true},served:true});
+    if(kind==='node')car.path.nodes.push({...car.path.nodes[0],id:5,at:19.5});
+    if(kind==='lane')car.path.changes.push({start:18.5,end:19});
+    if(kind==='closure')track.reports={segments:new Map([[Math.min(car.edge.from,car.edge.to),{closed:true}]])};
+    if(kind==='roundabout')car.path.nodes[0].circulating=true;
+    if(kind==='bus-stop')bus.haltAt=[bus.at];
+    if(kind==='signal'){
+      const {fx,fz,x,z,at,edge}=car;
+      for(const e of car.path.edges){
+        const d=at-e.start;
+        Object.assign(e,{origin:{x:x-d*fx,z:z-d*fz},fx,fz,length:e.end-e.start});
+      }
+      Object.assign(bus.path.edges[0],{fx:-fx,fz:-fz});
+      track.signalStops=new Map([[edge.road.id,[{controller:0,axes:2,phase:0,fx,fz,sx:x-fx,sz:z-fz}]]]);
+    }
+    if(kind==='player'){
+      const player={...car,id:-1,seat:0,at:14.45};
+      trafficPose(player);
+      players.push(player);
+    }
+    for(let tick=0;tick<300;tick++)advanceTraffic(cars,players,track,tick/60,1/60);
+    assert.equal(car.at,20,kind);
+    assert.equal(bus.at,20,kind);
+  }
+});
+
+test('an approaching player cancels a Park Road retreat in progress',()=>{
+  const cars=parkRoad(),[car,bus]=cars;
+  for(let i=0;i<25;i++)advanceTraffic(cars,[],{},i/60,1/60);
+  assert.ok(car.at<20&&bus.turnSpace);
+  const rear={...car,id:-1,seat:0,at:car.at-5.4};
+  trafficPose(rear);
+  const from=car.at;
+  for(let i=25;i<175;i++){
+    advanceTraffic(cars,[rear],{},i/60,1/60);
+    assert.equal(car.at,from);
+    assert.ok(!footprintContact(rear,car,.5));
+  }
+  assert.ok(!bus.turnSpace);
+});
+
 // Barnard Street, way 26600335, reunion seed 3604040467, tick 17940.
 // A window transfer removed both drivers from the trace after 48 s. Keep
 // their actual opposing lane centres and distances in a stationary window.
