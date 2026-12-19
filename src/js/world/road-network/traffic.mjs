@@ -372,16 +372,23 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.speed=Math.min(c.speed,path.points[c.ptr].cap,c.cap??Infinity);
   }
 
+  function dropLaneReservations(c){
+    // A pass can reference both the old lane graph and a waiting vehicle.
+    c.tailPass=c.linkWait=c.clearUntil=c.clearPast=c.crossPast=null;
+    c.checkLinkAt=c.checkExitAt=c.tailCheckAt=0;
+  }
   function demote(c){
     const e=c.edge;
     c.index=e.index;
     c.offset=e.length*Math.min(1,Math.max(0,(c.at-e.start)/(e.end-e.start||1)));
     if(c.body){c.body=null;c.speed=0}
-    c.path=c.roadPlane=c.clearUntil=c.impact=c.trailer=null;
+    dropLaneReservations(c);
+    c.path=c.roadPlane=c.impact=c.trailer=null;
     c.updated=elapsed;
   }
 
   function detach(c){
+    dropLaneReservations(c);
     c.trip=c.edge=c.path=c.roadPlane=null;
     c.origin=c.destination=c.index=c.ptr=null;
     c.updated=elapsed;

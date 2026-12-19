@@ -350,6 +350,70 @@ test('long rigid axle fitting preserves impact offsets, route station and the fu
   }
 });
 
+// Lambton Quay, seed 1174824705. A motorcycle fits between nodes 44295
+// and 45011 while cross traffic holds the second junction.
+function lambtonLink(large=false){
+  const main={road:{id:328895013,rank:3},dir:1,lane:1,limit:40};
+  const link={road:{id:1087098538,rank:3},dir:1,lane:0,limit:40};
+  const exit={road:{id:362515215,rank:3},dir:1,lane:1,limit:40};
+  const points=[
+    [6.13,-10.63,-6.6],[5.06,-9.02,-4.68],[4.20,-7.35,-2.79],[4.01,-5.31,-.74],
+    [3.62,-3.45,1.15],[3.36,-1.70,2.93],[3.09,.12,4.76],[2.66,1.96,6.65],
+    [1.72,3.93,8.84],[.65,5.82,11.01],[-.4,7.06,12.63],[-1.74,8.01,14.28],
+    [-2.7,8.18,15.25],[-3.5,8.24,16.05],[-4.14,7.98,16.74],[-4.65,7.87,17.26],
+    [-4.09,6.95,18.34],[-3.78,5.93,19.4],[-3.55,4.55,20.8],[-2.95,2.39,23.04],[-.1,-22,48.6]
+  ].map(([x,z,d])=>({x,y:0,z,at:10+d,cap:7,edge:d<6.65?main:d<17.26?link:exit}));
+  const nodes=[
+    {id:44295,at:16.65,edge:main,point:{x:3.969,y:0,z:2.625},offset:1.44,width:3.4,rank:3,turn:0,fx:-.261,fz:.965},
+    {id:45011,at:27.26,edge:link,point:{x:-7.1875,y:0,z:10.111},offset:2.36,width:3.4,rank:3,turn:-1,fx:-.999,fz:-.048}
+  ];
+  const path={points,nodes,edges:[main,link,exit],changes:[],signs:[],length:points.at(-1).at};
+  const v={id:16529,at:10,ptr:0,speed:0,still:45,pace:1,path,
+    ...(large?{type:'hiace200',halfLength:2.36,halfWidth:.8475}:{type:'monkey125',halfLength:.8891,halfWidth:.3775})};
+  trafficPose(v);
+  return v;
+}
+test('Lambton Quay releases the upstream queue only when the entire waiting body fits between junctions',()=>{
+  for(const large of [false,true])for(const occupied of [false,true]){
+    const v=lambtonLink(large),events=[];
+    const blocker={id:-1,seat:1,x:-7.19,z:10.11,y:0,fx:0,fz:-1,speed:0,halfWidth:.9,halfLength:2.2};
+    const players=[blocker];
+    if(occupied)players.push({...blocker,id:-2,seat:2,x:0,z:6.6});
+    const step=(t,ps)=>advanceTraffic([v],ps,{},t/60,1/60,e=>events.push(e.node));
+    for(let t=0;t<600;t++){
+      step(t,players);
+      for(const p of players)assert.ok(!footprintContact(v,p,.035));
+    }
+    if(large||occupied)assert.deepEqual(events,[]);
+    else{
+      assert.deepEqual(events,[44295]);
+      assert.equal(v.speed,0);
+      for(const n of v.path.nodes)assert.ok(Math.hypot(v.x-n.point.x,v.z-n.point.z)>n.width+v.halfLength);
+    }
+    for(let t=600;t<1080;t++)step(t,[]);
+    assert.deepEqual(events,[44295,45011]);
+  }
+});
+
+test('a short link taken while the first junction is blocked cannot be claimed later from a stale check',()=>{
+  const v=lambtonLink(),events=[];
+  const post=(n,seat)=>({...n.point,x:n.point.x-2,id:-seat,seat,fx:1,fz:0,speed:0,halfLength:1,halfWidth:.5});
+  const first=post(v.path.nodes[0],1),next=post(v.path.nodes[1],2);
+  const occupied={...first,id:-3,seat:3,x:1.8,z:7,fx:0,fz:1,halfLength:2.3,halfWidth:1};
+  function step(players,count){
+    for(let i=0;i<count;i++)advanceTraffic([v],players,{},i/60,1/60,e=>events.push(e.node));
+  }
+  step([first,next],60);
+  assert.equal(v.at,10);
+  step([next,occupied],300);
+  assert.deepEqual(events,[]);
+  assert.ok(v.at<10.1);
+  step([next],420);
+  assert.deepEqual(events,[44295]);
+  step([],480);
+  assert.deepEqual(events,[44295,45011]);
+});
+
 // Huia Place, seed 3604040467, tick 3960. The small car's journey
 // terminates three metres ahead on a separate way, before the shared node.
 function huia(start=0){

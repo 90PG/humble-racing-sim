@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createTraffic} from '../src/js/world/road-network/traffic.mjs';
 import {lanePath,nearby,roadFixture,player} from './fixtures/traffic-world.mjs';
 import {planTrip,trafficPose,trafficSameLevel} from '../src/js/world/road-network/traffic-route.mjs';
+import {journeyFor} from '../src/js/world/road-network/traffic-trips.mjs';
 
 function fleet(ready,rows,options={}){
   const track=roadFixture({way:700,x:20000,n:2,more:rows.map(([x,z],i)=>[i+1,x,z,120])});
@@ -59,6 +60,23 @@ test('C: a second driver teleporting over 80 m never authorizes a new car 50 m i
   flow.tick(.05,.1,[a],'normal');
   assert.deepEqual(flow.movedSeats,[]);
   assert.ok(!flow.cars.some(c=>c.id===1));
+});
+
+test('a vehicle leaving the detailed window drops turn reservations on the old path',()=>{
+  for(const change of ['distance','window']){
+    const flow=fleet(()=>true,[[0,-175]]);
+    flow.tick(.05,0,player(1,0,0),'normal');
+    const c=flow.cars[0];
+    assert.ok(c.path);
+    const id=c.tripId;
+    c.journey=journeyFor(flow.track,c.trip);
+    c.linkWait={path:c.path,at:c.at+5};
+    c.tailPass={path:c.path,waiting:{id:2}};
+    if(change==='distance')flow.tick(.05,.05,player(1,0,4000),'normal');
+    else flow.rebind(roadFixture({way:2,x:12000}));
+    assert.equal(c.tripId,id);
+    assert.ok(!c.linkWait&&!c.tailPass,change+' retained the previous lane or driver');
+  }
 });
 
 test('A: an observer facing an arrival blocks sudden promotion even when the host looks away',()=>{
