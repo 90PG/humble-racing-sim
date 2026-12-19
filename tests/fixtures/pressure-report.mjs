@@ -32,6 +32,18 @@ function commonPauses(trace,each){
   return count;
 }
 
+// Observers can deliver entries after the next read. Compare wall times
+// on the same page, counting a gap once even if several tasks overlap it.
+function pauseDetails(rows,last){
+  if(!rows.every(r=>Array.isArray(r.longTasks)&&r.sampleSpan))return null;
+  const gaps=rows.flatMap(r=>r.slowDraws);
+  const tasks=rows.concat(last).flatMap(r=>r.longTasks||[]);
+  const reads=rows.map(r=>r.sampleSpan);
+  const count=spans=>gaps.filter(([a,b])=>spans.some(([c,d])=>c<b&&d>a)).length;
+  const max=spans=>round(spans.reduce((n,[a,b])=>Math.max(n,b-a),0));
+  return {withLongTask:count(tasks),withSample:count(reads),maxTaskMs:max(tasks),maxSampleMs:max(reads)};
+}
+
 // The publication tick and display clock can differ even on localhost.
 // A history row applies until the next recorded change, inclusive of its start.
 function upperBound(history,tick){
@@ -121,7 +133,7 @@ export function summary(run){
         earlyMin:round(Math.min(...heap.slice(0,samples))),lateMin:round(Math.min(...heap.slice(-samples)))}:null,
       stepMs:round(stats.step.p95),stepOverSeconds:round(stats.step.overMs/1000),
       stepPauses:stats.step.pauses100,drawMs:round(stats.draw.p95),drawOverSeconds:round(stats.draw.overMs/1000),
-      drawPauses:stats.draw.pauses100,ackMs:stats.ack?round(stats.ack.p95):null,
+      drawPauses:stats.draw.pauses100,pauses:pauseDetails(rows,last),ackMs:stats.ack?round(stats.ack.p95):null,
       upKB:round(stats.up.average/1000),downKB:round(stats.down.average/1000),
       peakUpKB:round(stats.up.max/1000),peakDownKB:round(stats.down.max/1000),
       upOverSeconds:round(stats.up.overSeconds),downOverSeconds:round(stats.down.overSeconds)

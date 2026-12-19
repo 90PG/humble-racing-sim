@@ -211,6 +211,25 @@ test('budget checks use unrounded measurements even when a stored verdict is sta
   assert.equal(summary(fixture).budget.drawing,false);
 });
 
+test('a late main-thread entry can overlap a draw gap from the preceding sample without implicating another page',()=>{
+  const fixture=weakPair();
+  const [first,resume]=fixture.trace;
+  first.rows[0].slowDraws=[[100,400],[500,620]];
+  first.rows[1].slowDraws=[[120,280]];
+  fixture.perf[0].draw.pauses100=2;
+  fixture.perf[1].draw.pauses100=1;
+  for(const t of fixture.trace)for(const r of t.rows){
+    r.longTasks=[];
+    r.sampleSpan=[420,421];
+  }
+  resume.rows[0].longTasks=[[90,390],[390,441],[620,750]];
+  resume.rows[0].sampleSpan=[510,513.5];
+  const result=summary(fixture);
+  assert.deepEqual(result.each[0].pauses,{withLongTask:1,withSample:1,maxTaskMs:300,maxSampleMs:3.5});
+  assert.deepEqual(result.each[1].pauses,{withLongTask:0,withSample:0,maxTaskMs:0,maxSampleMs:1});
+  assert.equal(summary(run()).each[0].pauses,null);
+});
+
 test('a cleared final queue cannot hide a full minute of reciprocal waiting',()=>{
   const fixture=run();
   fixture.final=structuredClone(fixture.final);
