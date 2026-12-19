@@ -41,11 +41,27 @@ function summary(run){
       assert.equal(new Set(row.ids).size,row.ids.length);
     }
     const host=trace.map(t=>t.rows[0]);
+    // A driver's 20 Hz clock can be newer than its 12 Hz traffic sample.
+    // Compare live identities only at the traffic publication tick. The
+    // final baseline has been received by every seat, even in older logs.
+    let matched=0;
+    if(i){
+      const subset=(r,owner)=>{
+        const trips=new Set(owner.ids);
+        for(const id of r.ids)assert.ok(trips.has(id),'unknown trip '+id+' at tick '+owner.tick);
+      };
+      for(const [j,r] of rows.entries())if(r.trafficTick===host[j].tick){
+        subset(r,host[j]);
+        matched++;
+      }
+      if(last.trafficTick!=null)assert.equal(last.trafficTick,final[0].tick);
+      subset(last,final[0]);
+    }
     const lag=rows.map((r,j)=>host[j].tick-r.tick);
     const delays=rows.filter(r=>!r.stalled&&r.socket===1);
     const samples=Math.ceil(heap.length/4);
     return {
-      role:last.role,steps:stats.step.count,peakDetail:peak('detail'),peakPopulation:peak('count'),
+      role:last.role,matchedTrafficSamples:i?matched:null,steps:stats.step.count,peakDetail:peak('detail'),peakPopulation:peak('count'),
       finalTick:last.tick,peakWindows:Math.max(...rows.map(r=>r.pending.resident)),
       finalWindows:last.pending.resident,groundErrors:last.air,waiting:last.waiting,
       peakSpeed:round(last.peakSpeed),controls:last.controls,contacts:contacts.length,crossings:last.crossings,
