@@ -1247,74 +1247,6 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   if(liners.length)carFacets(parent,liners,trim);
 }
 
-function buildYarisShell(parent,shape,spec,paint,trim){
-  const {body,sill,bumperInset,frontInset}=shape;
-  const halfWheelbase=spec.wheelbase/2;
-  const arches=[halfWheelbase,-halfWheelbase].map((z,axle)=>{
-    const {radius,inside,reach}=wheelWell(spec,axle);
-    // 七段折线留出前轮转向间隙，同时保留真车的圆拱剪影。
-    const gap=radius+.052;
-    const profile=[[-1.02,0],[-1,.33],[-.77,.77],[-.33,1],[.33,1],[.77,.77],[1,.33],[1.02,0]];
-    const points=profile.map(([along,up])=>[z+along*(reach+.056),up?radius+gap*up:sill]);
-    return {points,inside};
-  });
-  const stations=[...new Set([
-    ...body.map(([z])=>z),...arches.flatMap(({points})=>points.map(([z])=>z))
-  ])].sort((a,b)=>a-b);
-  const rings=stations.map((z,i)=>{
-    const upper=body.findIndex(([end],j)=>j>0&&z<=end);
-    const a=body[upper-1],b=body[upper],t=(z-a[0])/(b[0]-a[0]);
-    const [width,top,slopeWidth]=a.slice(1).map((v,j)=>lerp(v,b[j+1],t));
-    const shoulder=top-2*slopeWidth;
-    const arch=arches.find(({points})=>z>=points[0][0]&&z<=points.at(-1)[0]);
-    let low=sill;
-    if(arch){
-      const j=arch.points.findIndex(([end],j)=>j>0&&z<=end);
-      const [za,ya]=arch.points[j-1],[zb,yb]=arch.points[j];
-      low=lerp(ya,yb,(z-za)/(zb-za));
-    }
-    const inset=i===0?bumperInset:i===stations.length-1?-frontInset:0;
-    const point=(x,y)=>[x,y,z+inset*(top-y)/(top-sill)];
-    return {
-      low:point(width-.14*(shoulder-low),low),
-      shoulder:point(width,shoulder),deck:point(width-slopeWidth,top),arch,
-      bodyEdge:z===b[0]
-    };
-  });
-  const panels=[],liners=[];
-  const mirror=([x,y,z])=>[-x,y,z];
-  const pair=(vertices,a,b,c,d)=>{
-    carQuad(vertices,a,b,c,d);
-    carQuad(vertices,mirror(d),mirror(c),mirror(b),mirror(a));
-  };
-  // 轮拱折点仅切分侧板，车肩和上沿只在车身截面处转折。
-  let previous=rings[0];
-  for(let i=1;i<rings.length;i++){
-    const a=rings[i-1],b=rings[i];
-    pair(panels,a.low,a.shoulder,b.shoulder,b.low);
-    if(b.bodyEdge){
-      pair(panels,previous.shoulder,previous.deck,b.deck,b.shoulder);
-      carQuad(panels,previous.deck,mirror(previous.deck),mirror(b.deck),b.deck);
-      previous=b;
-    }
-    if(a.arch&&a.arch===b.arch){
-      const x=a.arch.inside,inner=([,y,z])=>[x,y,z];
-      pair(liners,a.low,b.low,inner(b.low),inner(a.low));
-    }
-  }
-  for(const [ring,front] of [[rings[0],false],[rings.at(-1),true]]){
-    const {low,shoulder,deck}=ring;
-    const end=[mirror(low),low,shoulder,deck,mirror(deck),mirror(shoulder)];
-    if(!front)end.reverse();
-    for(let i=1;i<end.length-1;i++)panels.push(...end[0],...end[i],...end[i+1]);
-  }
-  const floorHalfWidth=arches[0].inside,z0=rings[0].low[2],z1=rings.at(-1).low[2];
-  carQuad(panels,[-floorHalfWidth,sill,z0],[floorHalfWidth,sill,z0],
-    [floorHalfWidth,sill,z1],[-floorHalfWidth,sill,z1]);
-  carFacets(parent,panels,paint);
-  carFacets(parent,liners,trim);
-}
-
 function carCabinCorners([y,w,rear,front,rearWidth=w,rearY=y]){
   return [[-w,y,front],[w,y,front],[rearWidth,rearY,rear],[-rearWidth,rearY,rear]];
 }
@@ -1959,6 +1891,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       break;
     case 'wrxsti':
     case 'wrx':
+    case 'gryaris':
     case 'gti7':
     case 'golf7r':
     case 'prado14':
@@ -2094,19 +2027,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         carBox(spoiler,paint,.103,.157,.23,side*.622,1.314,-1.549).rotation.x=-.35;
         carBox(parent,paint,.056,.092,1.63,side*.824,.191,0);
       }
-      break;
-    }
-    case 'gryaris': {
-      hoodLights([[.425,2.10],[.56,1.978],[.741,1.785],[.749,1.837],[.668,2.104]]);
-      endPanel(grille,[[-.49,.201],[.49,.201],[.545,.514],[-.545,.514]],true);
-      // 尾灯沿后保险杠上方的斜面布置成一条色带。
-      const [za,,ya]=body[0],[zb,,yb]=body[1];
-      const rearLight=rect(0,-1.78,1.38,.037)
-        .map(([x,z])=>[x,lerp(ya,yb,(z-za)/(zb-za))+.009,z]).reverse();
-      panel(taillights,rearLight);
-      const spoiler=carBox(parent,trim,1.20,.032,.30,0,1.35,-1.315);
-      spoiler.rotation.x=-.065;
-      spoiler.userData.hideInHoodView=true;
       break;
     }
     case 'gr86':
