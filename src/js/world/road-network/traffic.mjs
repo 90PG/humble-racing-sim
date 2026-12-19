@@ -374,9 +374,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
 
   function dropLaneReservations(c){
     // A pass can reference both the old lane graph and a waiting vehicle.
-    c.tailPass=c.turnSpace=c.linkWait=c.clearUntil=c.clearPast=c.crossPast=null;
+    c.tailPass=c.turnSpace=c.nodeSpace=c.linkWait=c.clearUntil=c.clearPast=c.crossPast=null;
     c.mergePass=false;
-    c.checkLinkAt=c.checkExitAt=c.tailCheckAt=c.spaceCheckAt=0;
+    c.checkLinkAt=c.checkExitAt=c.tailCheckAt=c.spaceCheckAt=c.nodeCheckAt=0;
   }
   function demote(c){
     const e=c.edge;
