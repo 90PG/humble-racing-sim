@@ -267,7 +267,7 @@ export function summary(run){
 // A successful two-seat case must not fill a missing four-seat slot.
 export function checkPressureSuite(rows){
   const expected=new Set(['cluster4-auto','spread4-busy','reunion4-auto',
-    'weak4-auto','weak4-light','weak2-light','weak2-auto']);
+    'weak4-auto','weak4-light','weak2-light','weak2-auto','reset4-auto']);
   const weak=rows.find(r=>r.group==='weak');
   for(const r of rows){
     const name=r.group+r.seats+'-'+r.traffic;
@@ -280,7 +280,7 @@ export function checkPressureSuite(rows){
     const spread=r.group==='spread';
     assert.equal(r.time,spread?'night':'morning');
     assert.equal(r.weather,spread?'rain':'dry');
-    const points=spread?'ADGH':r.group==='reunion'?'ADGE':'A'.repeat(r.seats);
+    const points=spread?'ADGH':['reunion','reset'].includes(r.group)?'ADGE':'A'.repeat(r.seats);
     assert.deepEqual(r.ids,[...points],name+' driver locations');
     if(r.group==='weak')assert.ok(Number.isInteger(r.seed)&&r.seed===weak.seed,'weak-link seeds differ');
   }

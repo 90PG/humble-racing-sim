@@ -342,7 +342,10 @@ function reserveShortArrival(turn,cars,others,track){
   const exit=driver.path.points[pathIndex(driver.path,node.at,driver.ptr)].edge;
   for(const c of cars){
     if(c===driver||c.trailer||c.busLine||c.impact||c.halfLength>3||
-      c.path.length-c.at>20||c.path.nodes.some(n=>n.id===node.id))continue;
+      c.path.length-c.at>20)continue;
+    // A route may already have crossed this junction before circling
+    // the block. Only a current or upcoming visit can claim the approach.
+    if(c.path.nodes.some(n=>n.id===node.id&&n.at+n.width+c.halfLength>=c.at))continue;
     const end=c.path.points.at(-1);
     if((end.x-node.point.x)**2+(end.z-node.point.z)**2>(node.width+3)**2||
       Math.abs(end.y-node.point.y)>1.65||c.edge.road!==end.edge.road)continue;

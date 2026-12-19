@@ -237,13 +237,13 @@ test('a pressure sample cannot lose bytes, repeat time or substitute the termina
 
 function suite(){
   return [['cluster',4,'auto','AAAA'],['spread',4,'busy','ADGH'],['reunion',4,'auto','ADGE'],
-    ['weak',4,'auto','AAAA'],['weak',4,'light','AAAA'],['weak',2,'light','AA'],['weak',2,'auto','AA']]
+    ['weak',4,'auto','AAAA'],['weak',4,'light','AAAA'],['weak',2,'light','AA'],['weak',2,'auto','AA'],['reset',4,'auto','ADGE']]
     .map(([group,seats,traffic,ids])=>({group,seats,traffic,ids:[...ids],seed:42,
       build:'abcdef.00112233',browser:'test browser',stage:'nz-wellington',renderer:'test GPU',
       drawEvery:1,time:group==='spread'?'night':'morning',weather:group==='spread'?'rain':'dry'}));
 }
 
-test('the seven pressure cases have to use one version and comparable weak-link controls',()=>{
+test('the eight pressure cases have to use one version and comparable weak-link controls',()=>{
   assert.doesNotThrow(()=>checkPressureSuite(suite().reverse()));
   for(const damage of [
     rows=>rows.pop(),rows=>rows[3]=rows[6],rows=>rows[4].seed++,
@@ -251,7 +251,7 @@ test('the seven pressure cases have to use one version and comparable weak-link 
     rows=>rows[5].drawEvery=2,rows=>rows[4].browser='other browser',
     rows=>rows[1].weather='dry',rows=>rows[1].time='morning',
     rows=>rows[1].ids[3]='E',rows=>rows[2].stage='nz-auckland',
-    rows=>rows[6].traffic='busy'
+    rows=>rows[6].traffic='busy',rows=>rows[7].build='old',rows=>rows[7].ids[3]='H'
   ]){
     const rows=suite();
     damage(rows);
