@@ -210,9 +210,18 @@ function resize(){if(!game.renderer)return;game.camera.aspect=innerWidth/innerHe
 let idleShadowFrame=0;
 function updateShadowFrame(){
   if(!game.sun.castShadow||game.race.state==='paused')return;
-  const moving=Math.abs(game.car.speed)>.01||Math.abs(game.car.lateral)>.01;
+  const focus=carFocus();
+  const moving=Math.abs(focus.speed)>.01||Math.abs(focus.lateral??0)>.01||flying&&Math.abs(focus.vspeed??0)>.01;
   idleShadowFrame++;
   if(moving||idleShadowFrame%(settings.quality==='low'?8:2)===0)game.renderer.shadowMap.needsUpdate=true;
+}
+// 飞行视野（C 阶段"起飞不穿帮"）：相机 far 800→9000、天空穹半径 520×17=8840（shader 用
+// normalize(position)，缩放不影响渐变）——远景环形 LOD 网格本就画到地平线，只是被 far 裁掉。
+// 载入/切段后 flying 为 false 自动回到陆跑视野
+function setFlightView(on){
+  game.camera.far=on?9000:800;
+  game.camera.updateProjectionMatrix();
+  if(skyMesh)skyMesh.scale.setScalar(on?17:1);
 }
 function addSky(){
   const sky=game.stageDef.sky;
@@ -294,7 +303,7 @@ function updateStreetLights(dt){
   if(!game.track.cityMap||!stream||!game.car||L.night.value<.001)return;
   if((L.refresh-=dt)>0)return;
   L.refresh=.16;
-  const {x,z}=game.car.position,fx=Math.sin(game.car.yaw),fz=Math.cos(game.car.yaw),cand=[];
+  const focus=carFocus(),{x,z}=focus.position,fx=Math.sin(focus.yaw),fz=Math.cos(focus.yaw),cand=[];
   for(const t of stream.tiles.values())for(const lamp of t.lamps||[]){
     const dx=lamp.x-x,dz=lamp.z-z,r=dx*dx+dz*dz;
     if(r<140*140)cand.push({lamp,rank:r-46*(fx*dx+fz*dz)});

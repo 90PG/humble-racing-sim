@@ -3,6 +3,7 @@ export {roadWeather} from './weather/road-weather.mjs';
 export {fixedEnvironment, applyRoomConditions, roadClimate} from './weather/room-environment.mjs';
 export {createSkyClock} from './weather/sky-clock.mjs';
 export {updateConditions} from './weather/conditions.mjs';
+export {createAtmosphere,isaAtmosphere} from './weather/atmosphere.mjs';
 import {createSimulation, defaultSetup, defaultUpgrades, SURFACE_DEFAULTS} from '../simulation/index.mjs';
 export {resolveSettings, settingsForSave, CAR_ORDER, CAR_RENAME, ASSIST_KEYS, CAR_COLOR_PARTS, CAR_COLOR_RE} from './settings.mjs';
 export {t, tOr, trName, nameAliases, foldSearchChars, setLang, getLang, resolveLang, fmtDist} from '../infrastructure/i18n/index.mjs';
@@ -60,7 +61,7 @@ export {scheduleFrame,createFrameLoop} from './frame.mjs';
 export {RaceController} from './race/controller.mjs';
 export {showGhost} from '../presentation/ghost.mjs';
 export {raceDisplay} from '../presentation/hud/race-results.mjs';
-export {createCarCatalog} from '../presentation/hud/car-catalog.mjs';
+export {createCarCatalog,CAR_CATALOG} from '../presentation/hud/car-catalog.mjs';
 export {installCarFilters} from '../presentation/hud/car-filters.mjs';
 
 export * from './driver/road-world.mjs';

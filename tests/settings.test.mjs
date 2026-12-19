@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveSettings,CAR_RENAME,settingsForSave} from '../src/js/application/settings.mjs';
+import {resolveSettings,CAR_RENAME,settingsForSave,CAR_ORDER} from '../src/js/application/settings.mjs';
 import {readSettings,writeSettings} from '../src/js/infrastructure/storage/settings.mjs';
 
 class Store extends Map {
@@ -88,6 +88,6 @@ test('language defaults to auto, URL can force it, invalid values fall back',()=
 test('bad car and fractional tire selections cannot break startup',()=>{
   const invalid={car:{toString:null},setup:{c6z06:{tire:1.5}}};
   const d=resolveSettings(invalid,options);
-  assert.equal(d.car,'c6z06');
+  assert.equal(d.car,CAR_ORDER[0]); // 非法车型回落默认首车（顺序即车库品牌序，与字面 id 解耦）
   assert.equal(d.setup.c6z06.tire,-1);
 });

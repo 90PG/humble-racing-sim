@@ -936,6 +936,7 @@ function makeNationWorld(cfg){
       const scenic=source._fine?.some(layer=>layer.step<=2.5&&layer.edgeDist(x,z)>=0);
       if(!scenic)height=detail.dem.nativeSample(x,z,height);
     }
+    if(N.key==='nz'&&typeof nzppGrade==='function')height=nzppGrade(x,z,height);
     if(landmarkTerrain)height=landmarkTerrain.terrain(x,z,height);
     if(park)height=park.dem.height(x,z,height);
     return survey?survey.terrain(x,z,height):height;
@@ -1916,6 +1917,8 @@ function makeNationWorld(cfg){
         }
       }else if(st.nation==='nz'&&(st.landmarkEntry||params.get('stage')===st.id&&params.has('at'))){
         si=nzStartNearLandmark(x,z,st.landmarkEntry,N.api.landmarks);
+        const apron=typeof nzppPose==='function'&&nzppPose(x,z);
+        if(apron)game.track.startPose=apron;
         const pin=park?.nearest(x,z,st.trailEntry?6:2.5,null,st.trailEntry);
         if(pin&&(!st.landmarkEntry||st.trailEntry)){
           game.track.startPose=park.pose(pin);
@@ -2701,6 +2704,8 @@ function makeNationWorld(cfg){
       if(!N.track)throw new Error('目标周边地图未能加载');
       onStep?.('land');
       const hit=cityNearest(x,z,-1,y);
+      const apron=N.key==='nz'&&typeof nzppPose==='function'&&nzppPose(x,z);
+      if(apron)arrival={...arrival,pose:apron};
       // cityNearest 无路时返回救车用的起点索引，不能用作传送落点。
       if(pin)landed=game.race.teleportTo(Math.max(0,hit.index),{...arrival,pose:park.pose(pin)});
       else if(hit.index>=0&&hit.distance<=reach)landed=game.race.teleportTo(hit.index,arrival);
@@ -2881,6 +2886,9 @@ function makeNationWorld(cfg){
       const masks=N.currentBuilt.map.overlayLandmarks.map(item=>item.mask);
       for(const mark of N.api.landmarks){
         if(mark.streamBridge||masks.some(m=>cityLandmarkReplaces(m,mark.x,mark.z)))continue;
+        const material=asset('mat:'+N.key+'-landmarks',()=>new T.MeshStandardMaterial({
+          vertexColors:true,side:T.DoubleSide,roughness:.78,metalness:.1}));
+        if(mark.model==='nzpp'){nzppInstall(root,material);continue}
         const level=mark.baseElevation??N.terrain(mark.x,mark.z);
         const geometry=asset('geo:'+N.key+':'+mark.n+':'+mark.x,()=>{
           const parts=[];
@@ -2892,8 +2900,6 @@ function makeNationWorld(cfg){
           for(const [part] of parts)part.dispose();
           return merged;
         });
-        const material=asset('mat:'+N.key+'-landmarks',()=>new T.MeshStandardMaterial({
-          vertexColors:true,side:T.DoubleSide,roughness:.78,metalness:.1}));
         const mesh=new T.Mesh(geometry,material);
         mesh.name=mark.n;
         mesh.position.set(mark.x,level,mark.z);
