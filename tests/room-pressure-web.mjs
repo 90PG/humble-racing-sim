@@ -49,8 +49,14 @@ function observe({group,index}){
   connect();
   let previous;
   let lastDraw;
+  const slowDraws=[];
   window.onRoadDraw=(t,cost)=>{
-    if(lastDraw!=null)m.draw.push(t-lastDraw);
+    if(lastDraw!=null){
+      m.draw.push(t-lastDraw);
+      // Each page has a different performance origin. Use the same wall
+      // clock for matching long intervals across these local contexts.
+      if(t-lastDraw>100)slowDraws.push([performance.timeOrigin+lastDraw,performance.timeOrigin+t]);
+    }
     lastDraw=t;
     m.cost.push(cost);
   };
@@ -144,7 +150,7 @@ function observe({group,index}){
       waitCycle:m.waitCycle,stop:m.stop,cycles:m.incidents?.splice(0),pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
       detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),
-      draw:m.draw.splice(0),cost:m.cost.splice(0),
+      draw:m.draw.splice(0),cost:m.cost.splice(0),slowDraws:slowDraws.splice(0),
       blocked:flow.cars.filter(c=>c.reason).map(c=>[c.id,c.reason,c.leaderId]),
       cars:w.players.map(p=>[p.id,p.revision,p.car.position.x,p.car.position.z]),
       step:m.steps.splice(0),frame:m.frames.splice(0),ack:m.ack.splice(0),

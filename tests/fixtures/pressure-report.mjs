@@ -4,6 +4,26 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
 const round=v=>Math.round(v*100)/100;
+// Count overlapping long draw intervals when all four pages
+// shared at least 100 ms without a new draw. Older logs have no times.
+function commonPauses(trace,each){
+  if(!trace[0].rows.every(row=>Array.isArray(row.slowDraws)))return null;
+  const intervals=each.map((seat,i)=>{
+    const gaps=trace.flatMap(t=>t.rows[i].slowDraws);
+    assert.equal(gaps.length,seat.drawPauses);
+    return gaps;
+  });
+  let count=0;
+  const index=[0,0,0,0];
+  while(intervals.every((list,i)=>index[i]<list.length)){
+    const active=intervals.map((list,i)=>list[index[i]]);
+    const end=Math.min(...active.map(r=>r[1]));
+    if(end-Math.max(...active.map(r=>r[0]))>=100)count++;
+    for(const [i,gap] of active.entries())if(gap[1]===end)index[i]++;
+  }
+  return count;
+}
+
 function summary(run){
   const {group,trace,final,elapsed,perf,transfers,budget}=run;
   assert.ok(final&&budget,'The run is still in progress');
@@ -14,8 +34,12 @@ function summary(run){
     const contacts=rows.concat(last).flatMap(r=>r.contacts);
     const peak=k=>Math.max(...rows.map(s=>s[k]));
     assert.equal(new Set(contacts.map(JSON.stringify)).size,contacts.length,'repeated contact at one tick');
-    assert.ok(rows.every(r=>r.people===4&&r.detail<=64));
-    assert.ok(rows.every(r=>new Set(r.ids).size===r.ids.length));
+    for(const row of [...rows,last]){
+      assert.equal(row.people,4);
+      assert.equal(row.air,0,'ground error at tick '+row.tick);
+      assert.ok(row.detail<=64);
+      assert.equal(new Set(row.ids).size,row.ids.length);
+    }
     const host=trace.map(t=>t.rows[0]);
     const lag=rows.map((r,j)=>host[j].tick-r.tick);
     const delays=rows.filter(r=>!r.stalled&&r.socket===1);
@@ -38,6 +62,7 @@ function summary(run){
     };
   });
   assert.ok(each.every(s=>s.finalTick===each[0].finalTick));
+  assert.ok(Number.isFinite(final[0].stop?.seconds),'missing physical stop measurements');
   assert.ok(final[0].waitCycle.seconds<60,JSON.stringify(final[0].waitCycle));
   if(group==='cluster'){
     for(const row of final.slice(1))assert.deepEqual(row.ids,final[0].ids);
@@ -57,6 +82,7 @@ function summary(run){
     // played as present-time effects. Compare subsequent crossings only
     // when the host and returning reader were sampled at the same tick.
     const aligned=trace.filter(t=>t.elapsed>resume.elapsed&&t.rows[0].tick===t.rows[2].tick);
+    assert.ok(aligned.length,'no aligned crossing samples after recovery');
     const missed=final[0].crossings-final[2].crossings;
     assert.ok(missed>=0);
     for(const t of aligned)assert.equal(t.rows[0].crossings-t.rows[2].crossings,missed,
@@ -68,6 +94,7 @@ function summary(run){
   assert.equal(run.fifth,'full');
   return {group,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
     rate:round(budget.rate),budget,waitCycle:final[0].waitCycle,longestStop:final[0].stop,detail:final[0].detailStats,each,
+    commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
     ...(reconnect?{recoveryMs:reconnect.confirmedMs,reconnect}:{})};
 }
