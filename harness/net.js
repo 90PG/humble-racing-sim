@@ -194,7 +194,7 @@ const MODULES = [
   'src/js/presentation/hud/545-garage.js',
   'src/js/application/driver/400-ai-mode.js', 'src/js/application/race/415-school.js', 'src/js/world/track/420-long-surfaces.js',
   'src/js/application/driver/460-ai-drive.js', 'src/js/application/race/465-rivals.js', 'src/js/infrastructure/network/466-netplay.js', 'src/js/application/input/472-input.js', 'src/js/application/race/480-race.js',
-  'src/js/application/player-motion.js',
+  'src/js/application/477-flight.js', 'src/js/application/player-motion.js',
   'src/js/presentation/hud/540-car-ui.js',
 ];
 function makeEngine(label, seedOffset) {
@@ -380,7 +380,7 @@ try {
   vm.runInContext('netStartRace()', A.__sandbox, { filename: 'start' });
   const DT = 1 / 60, quick = !!argv.quick;
   const capSim = quick ? 20 : Math.max(300, A.track.length / 8 * (LAPS + 1));
-  let frame = 0, worstGap = 0, bufSeen = false, clockSeen = false, uplinkSeen = false, badAll = null, jumpReported = false;
+  let frame = 0, worstGap = 0, worstAt = 0, bufSeen = false, clockSeen = false, uplinkSeen = false, badAll = null, jumpReported = false;
   const gapSamples = [], jumpLog = [];
   const pump = () => {
     // B 的脚本输入在 race.update 之前写进 input.state(手动驾驶不会被 AI 覆盖)
@@ -431,9 +431,19 @@ try {
     }`,B.__sandbox);
     console.log('# 暂停、双端掉线重连和快照校验通过');
   }
+  // 30 Hz 的客机输入在高速机器上会触发中继的每秒 240 帧限制。
+  // 每次最多推进 4 倍速，卡顿后从实际时刻重新计时，避免补帧突发。
+  const interval = 1000 * DT / 4;
+  const sockets = [A, B].map(engine => engine.net.ws);
+  let closed;
+  for (const [i, socket] of sockets.entries()) {
+    socket.addEventListener('close', e => { closed = [A, B][i].label + ' 连接意外关闭 ' + e.code; });
+  }
   for (;;) {
+    const start = performance.now();
     pump();
-    await sleep(0); // 让出事件循环:socket 读写与 ws 回调只在 yield 间隙推进(同步泵帧会饿死 IO)
+    await sleep(Math.max(1, Math.ceil(start + interval - performance.now())));
+    if (closed) throw new Error(closed);
     // 客机侧健康度：快照流入、时钟对齐、输入上行被房主收到、自车贴合房主权威位
     const snapN = [...B.net.buf.values()].reduce((n, b) => n + b.length, 0);
     if (snapN > 0) bufSeen = true;
@@ -444,12 +454,12 @@ try {
       const gap = Math.hypot(rB.car.position.x - B.car.position.x, rB.car.position.z - B.car.position.z);
       jumpLog.push({ t: +A.race.time.toFixed(2), gap: +gap.toFixed(1), cx: +rB.car.position.x.toFixed(1), cz: +rB.car.position.z.toFixed(1), bx: +B.car.position.x.toFixed(1), bz: +B.car.position.z.toFixed(1) });
       if (jumpLog.length > 12) jumpLog.shift();
-      if (gap > 25 && !jumpReported) { // 单帧跳变:打出前后 12 帧
+      if (gap > 12 && !jumpReported) { // 单帧跳变:打出前后 12 帧
         jumpReported = true;
         console.error('#   跳变(t=' + A.race.time.toFixed(2) + ' gap=' + gap.toFixed(1) + ')前后的逐帧轨迹(copy vs 客人本地):');
         for (const j of jumpLog) console.error(`#     t=${j.t} gap=${j.gap} copy=(${j.cx},${j.cz}) B=(${j.bx},${j.bz})`);
       }
-      if (gap > worstGap) worstGap = gap;
+      if (gap > worstGap) { worstGap = gap; worstAt = A.race.time; }
       if (frame % 30 === 0) gapSamples.push({ t: +A.race.time.toFixed(1), gap }); // 0.5s 采样:P95 看常态贴合,极值只看是否失控
     }
     if (badAll) break;
@@ -472,7 +482,7 @@ try {
     const sorted = [...gapSamples].sort((a, b) => a.gap - b.gap);
     const p95e = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * .95))];
     if (p95e.gap > 6) fails.push('自车常态偏差过大 P95=' + p95e.gap.toFixed(2) + ' m'); // 校正契约:常态≤6m(0.05s 视觉差),无界发散才是病
-    if (worstGap > 12) fails.push('自车瞬时偏差失控 ' + worstGap.toFixed(2) + ' m(t=' + sorted[sorted.length - 1].t + 's)');
+    if (worstGap > 12) fails.push('自车瞬时偏差失控 ' + worstGap.toFixed(2) + ' m(t=' + worstAt.toFixed(3) + 's)');
     if (!argv.quiet) console.error('#   贴合采样 n=' + gapSamples.length + ' P50=' + sorted[Math.floor(sorted.length * .5)].gap.toFixed(2) + 'm P95=' + p95e.gap.toFixed(2) + 'm max=' + sorted[sorted.length - 1].gap.toFixed(2) + 'm(t=' + sorted[sorted.length - 1].t + 's 首样=' + gapSamples[0].gap.toFixed(2) + 'm@' + gapSamples[0].t + 's)');
   } else if (worstGap > 6) fails.push('自车与房主权威位偏差过大 ' + worstGap.toFixed(2) + ' m');
   if (protoBad.length === 0 && !fails.length) {

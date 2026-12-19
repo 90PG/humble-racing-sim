@@ -99,7 +99,7 @@ const MODULES = [
   'src/js/presentation/hud/545-garage.js',
   'src/js/application/driver/400-ai-mode.js', 'src/js/application/race/415-school.js', 'src/js/world/track/420-long-surfaces.js',
   'src/js/application/driver/460-ai-drive.js', 'src/js/application/race/465-rivals.js', 'src/js/infrastructure/network/466-netplay.js', 'src/js/application/input/472-input.js', 'src/js/application/race/480-race.js',
-  'src/js/application/player-motion.js',
+  'src/js/application/477-flight.js', 'src/js/application/player-motion.js',
   'src/js/presentation/hud/540-car-ui.js',
 ];
 for (const m of MODULES) {
