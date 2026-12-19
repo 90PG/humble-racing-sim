@@ -605,7 +605,7 @@ test('a short link taken while the first junction is blocked cannot be claimed l
 
 // Huia Place, seed 3604040467, tick 3960. The small car's journey
 // terminates three metres ahead on a separate way, before the shared node.
-function huia(start=0){
+function huia(start=0,loop=false){
   function lane(c,coords,split,ids){
     const edges=ids.map(id=>({road:{id,rank:5},dir:1,lane:0,limit:30}));
     const points=coords.map(([x,z,d],i)=>({x,z,at:15+d,y:4,edge:edges[+(i>split)],cap:7}));
@@ -638,6 +638,21 @@ function huia(start=0){
     [4.297,-17.619,-10.678],[5.061,-16.31,-9.163],[5.448,-15,-7.798],[5.439,-13.286,-6.083],
     [5.25,-11.566,-4.353],[4.934,-9.858,-2.616],[4.433,-8.063,-.752],[3.863,-6.255,1.143],[3.3,-4.442,3.042]
   ],8,[1429645979]);
+  if(loop){
+    // Both routes follow the same block. In the full capture the Swift
+    // has already crossed 123415, 37.30 m before its current position.
+    const delta=38.499059387;
+    const outgoing={...truck.path.edges[1],end:car.path.points[0].at+delta};
+    const prefix=truck.path.points.filter(p=>p.at<outgoing.end-.01)
+      .map(p=>p.edge===truck.path.edges[1]?{...p,edge:outgoing}:p);
+    const points=prefix.concat(car.path.points.map(p=>({...p,at:p.at+delta})));
+    const edge=car.edge;
+    car.at+=delta;
+    car.path={...car.path,points,nodes:truck.path.nodes.map(n=>({...n})),
+      edges:[truck.path.edges[0],outgoing,edge],length:points.at(-1).at};
+    edge.start+=delta;edge.end+=delta;
+    trafficPose(car);
+  }
   return {car,truck};
 }
 
@@ -659,6 +674,36 @@ test('a Huia Place arrival leaves space for a tanker even without a common route
       JSON.stringify({start,reverse,truck:truck.at,car:car.at,closest}));
     assert.ok(start?backed===0:backed>0&&backed<=3);
     assert.deepEqual(crossings,[123415]);
+  }
+});
+
+test('a previous Huia Place crossing does not disqualify an arrival on the return arm',()=>{
+  for(const start of [0,6])for(const reverse of [false,true]){
+    const {car,truck}=huia(start,true),cars=reverse?[car,truck]:[truck,car];
+    const crossings=[];
+    let backed=0;
+    for(let tick=0;tick<1500;tick++){
+      const before=car.at;
+      advanceTraffic(cars,[],{},tick/60,1/60,e=>crossings.push([e.id,e.node]));
+      if(cars.includes(car))assert.ok(!footprintContact(car,truck));
+      backed+=Math.max(0,before-car.at);
+      if(cars.includes(car)&&car.path.length-car.at<.4)cars.splice(cars.indexOf(car),1);
+      if(!cars.includes(car)&&truck.at>28)break;
+    }
+    assert.ok(!cars.includes(car)&&truck.at>28,JSON.stringify({start,reverse,truck:truck.at,car:car.at}));
+    assert.ok(start?backed===0:backed>0&&backed<=3);
+    assert.deepEqual(crossings,[[2638,123415]]);
+  }
+});
+
+test('a current or upcoming visit still reserves the shared junction',()=>{
+  for(const distance of [-3,1]){
+    const {car,truck}=huia(0,true);
+    car.path.nodes.push({...truck.path.nodes[0],edge:car.edge,at:car.at+distance,turn:0,fx:car.fx,fz:car.fz});
+    const before=car.at;
+    for(let i=0;i<60;i++)advanceTraffic([truck,car],[],{},i/60,1/60);
+    assert.ok(car.at>=before);
+    assert.equal(car.backTo,null);
   }
 });
 
