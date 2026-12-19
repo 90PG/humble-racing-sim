@@ -1872,6 +1872,9 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.615,.686,.25,.058,true);
       rectLights(.602,.750,.287,.080,false);
       break;
+    case 'hybrid12':
+    case 'nhw20':
+    case 'liftback10':
     case 'evo3':
     case 'wrxsti':
     case 'wrx':
@@ -2017,19 +2020,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       hoodLights([[.42,2.145],[.76,1.89],[.72,2.145]]);
       endPanel(grille,[[-.46,.222],[.46,.222],[.52,.398],[-.52,.398]],true);
       lightPair([[.49,.728],[.737,.699],[.764,.778],[.55,.795]],false);
-      break;
-    case 'hybrid12':
-      lightPair([[.275,.532],[.632,.428],[.684,.592],[.487,.579]],true);
-      endPanel(grille,[[-.51,.225],[.51,.225],[.32,.425],[-.32,.425]],true);
-      lightPair([[.59,.668],[.716,.61],[.732,.965],[.623,.912]],false);
-      endPanel(grille,rect(0,.716,.36,.1),false);
-      break;
-    case 'liftback10':
-      lightPair([[.295,.515],[.688,.461],[.724,.612],[.453,.604]],true);
-      endPanel(grille,rect(0,.332,.94,.11),true);
-      lightPair([[.578,.66],[.739,.708],[.764,1.038],[.637,.952]],false);
-      carBox(parent,trim,1.546,.044,.122,0,1.157,-2.128);
-      endPanel(grille,rect(0,.798,.39,.125),false);
       break;
     case 'city13':
     case 'zc31s': {

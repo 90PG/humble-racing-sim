@@ -16,7 +16,7 @@ async function garage() {
   const hud = readFileSync(new URL('../src/js/presentation/hud/540-car-ui.js', import.meta.url), 'utf8');
   const peaks = vm.runInNewContext(hud + '\nspecPeaks', {engineTorque});
   const browse = createCarCatalog({order:CAR_ORDER, specs:CAR_SPECS, prototypes:CAR_PROTO, peaks, upgradeSig});
-  return {game, browse, order:CAR_ORDER};
+  return {game, browse, peaks, order:CAR_ORDER};
 }
 
 test('each selectable model is classified and every control has a localized label', async () => {
@@ -54,7 +54,7 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({query:'半挂'})), ['fv2653','fp1640']);
   assert.deepEqual(ids(browse({group:'bike'})), ['monkey125','mc22','r1','mt03','sv650','gsxr750','vstrom650','cf450sr','zx820rr']);
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);
-  assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'liftback10']);
+  assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'nhw20', 'liftback10']);
   assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
   assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'prado14', 'broncoraptor', 'utility16']);
 });
@@ -69,11 +69,15 @@ test('search matches localized names, prototype codes and aliases independent of
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
+      ['NHW20','nhw20'], ['Prius Gen 2','nhw20'], ['二代普锐斯','nhw20'], ['普锐斯二代','nhw20'],
+      ['ZVW30','liftback10'], ['Prius Gen 3','liftback10'], ['三代普锐斯','liftback10'], ['普锐斯三代','liftback10'],
+      ['Toyota Aqua','hybrid12'], ['NHP10','hybrid12'], ['Toyota Prius c','hybrid12'],
+      ['prius-c','hybrid12'], ['PriusC','hybrid12'], ['普锐斯 C','hybrid12'],
       ['toyota prado 2014','prado14'], ['霸道','prado14'],
       ['DC5 integra type-r','dc5'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
-      ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['普锐斯', 'liftback10'], ['zze122', 'sedan05'],
+      ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['458 speciale', 'f458speciale'], ['V8 赛道版', 'f458speciale'], ['EK9', 'ek9'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
@@ -98,13 +102,27 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'飞度 5MT'})), ['fit08','fit01']);
     assert.deepEqual(ids(browse({query:'Fit 6MT'})), ['fit14']);
     assert.deepEqual(ids(browse({query:'飞度 CVT'})), ['fit20']);
-    for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','liftback10']);
+    for (const query of ['普锐斯','Prius','Toyota Prius']) assert.deepEqual(ids(browse({query})), ['nhw20','liftback10']);
+    for (const query of ['混动', 'HEV', 'hybrid']) assert.deepEqual(ids(browse({query})), ['hybrid12','nhw20','liftback10']);
     assert.deepEqual(ids(browse({query:'rally'})), ids(browse({group:'rally'})));
     assert.deepEqual(ids(browse({query:'4WD'})), ids(browse({drive:'awd'})));
     assert.deepEqual(ids(browse({query:'3缸'})), ids(browse({cylinders:'3'})));
     assert.deepEqual(ids(browse({query:'  '})), order);
     assert.deepEqual(ids(browse({query:'not-a-car'})), []);
   }
+});
+
+test('the NHW20 garage rating uses system power and its own stock setup', async () => {
+  const {game, peaks} = await garage();
+  const {CAR_SPECS, engineTorque} = game.simulation;
+  const sp = CAR_SPECS.nhw20;
+  assert.deepEqual([sp.drive, sp.mass], ['fwd', 1250]);
+  const {pKw, pR} = peaks(sp);
+  assert.deepEqual([pKw, pR], [82, 5000]);
+  for (let rpm = sp.idleRpm; rpm <= sp.redline; rpm += 10) {
+    assert.ok(engineTorque(rpm, sp) * rpm * Math.PI / 30000 <= 82);
+  }
+  assert.notEqual(game.settings.setup.nhw20, game.settings.setup.liftback10);
 });
 
 test('production road cars deliver their rated output at the crank and retain their stock driveline', async () => {

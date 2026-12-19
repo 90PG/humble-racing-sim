@@ -86,6 +86,13 @@ async function run(width, height, lang) {
     assert.deepEqual(await page.evaluate(() => [settings.car,homeStage,settings.muted]), initial);
     await click(home.locator('.car-empty button'));
     await result(home, all);
+    await input(home).fill(lang==='zh'?'普锐斯':'Prius');
+    await result(home,['nhw20','liftback10']);
+    await shot('prius');
+    await input(home).fill(lang==='zh'?'二代普锐斯':'Prius Gen 2');
+    await result(home,['nhw20']);
+    await input(home).fill(lang==='zh'?'Aqua':'Prius c');
+    await result(home,['hybrid12']);
     await input(home).fill('WRX 6MT');
     await result(home,['wrxsti','wrx']);
     for (const [id,info] of [['wrxsti','308 PS · 1490 kg'],['wrx','300 PS · 1540 kg']]) {

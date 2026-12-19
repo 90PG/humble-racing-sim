@@ -96,7 +96,8 @@ const factory={
   pickup15:twins(6,[[.31,.06,.058],[.50,.092,.058],[.74,.123,.049],[.93,.186,.073]],{hub:.375,lip:.097,dish:.082,lugs:6}),
   hiace200:spoke(8,[[.39,0,.125],[.59,0,.095],[.84,0,.128]],{hub:.42,lip:.155,step:.04,dish:.065,lugs:6}),
   van20:spoke(16,[[.45,0,.105],[.615,0,.065],[.734,0,.063],[.86,0,.11]],{hub:.545,lip:.19,step:.05,dish:.094,lugs:6}),
-  hybrid12:spoke(5,[[.34,0,.205],[.59,.032,.157],[.87,.12,.174],[.98,.17,.228]],{hub:.43,lip:.07,lugs:4,channel:true}),
+  hybrid12:spoke(8,[[.32,0,.119],[.53,.015,.096],[.78,.064,.11],[.96,.112,.167]],{hub:.39,lip:.09,lugs:4,channel:true}),
+  nhw20:spoke(6,[[.29,0,.138],[.53,0,.096],[.78,.018,.117],[.92,.032,.17]],{hub:.37,lip:.122,dish:.042,ridge:.32}),
   liftback10:spoke(5,[[.36,0,.2],[.54,.02,.18],[.78,.065,.235],[.91,.104,.299]],{hub:.45,lip:.12,dish:.038,ridge:.26}),
   city13:spoke(6,[[.29,0,.143],[.51,.024,.083],[.78,.06,.091],[.95,.079,.143]],{hub:.36,lip:.098,lugs:4}),
   zc31s:blade(10,.098,.067,{hub:.32,lip:.078,lugs:5}),
@@ -292,6 +293,11 @@ const factoryOptions={
     blade(6,.125,.102,{sweep:.075,lip:.119,hub:.39}),
     vents(10,.512,.147,{cap:.209,color:graphite}),
     pair(5,.195,.063,{lip:.096,hub:.361,color:silver})
+  ],
+  nhw20:[
+    blade(7,.119,.084,{lip:.083,hub:.358,dish:.051,color:graphite}),
+    pair(5,.18,.056,{lip:.101,hub:.349,ridge:.36,color:silver}),
+    vents(9,.481,.163,{cap:.212,color:0xabb4bd})
   ],
   liftback10:[
     blade(5,.122,.126,{lip:.118,hub:.401,ridge:.33,color:black}),

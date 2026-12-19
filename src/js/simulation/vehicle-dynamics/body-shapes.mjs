@@ -14,6 +14,7 @@ import {e82Mesh,e82Roofline,e82SideGlass} from './e82-mesh.mjs';
 import {e87Mesh,e87Roofline,e87SideGlass} from './e87-mesh.mjs';
 import {vabMesh,vagMesh,vaRoofline,vaSideGlass} from './va-mesh.mjs';
 import {gti7Mesh,gti7Roofline,gti7SideGlass,golf7rMesh,golf7rRoofline,golf7rSideGlass} from './golf7-mesh.mjs';
+import {nhw20Shape,liftback10Shape,hybrid12Shape} from './toyota-hybrid-mesh.mjs';
 import {fit01Shape,fit08Shape,fit14Shape,fit20Shape} from './fit-mesh.mjs';
 import {dc5Mesh,dc5Roofline,dc5SideGlass} from './dc5-mesh.mjs';
 import {e90Mesh} from './e90-mesh.mjs';
@@ -644,18 +645,10 @@ const CAR_SHAPES={
     roofline:[[.68,.756],[-.10,1.310],[-.69,1.275],[-1.65,.863]],
     glassRoof:[0,2]
   },
-  hybrid12:{
-    rimColor:0xc2c9ce,sideTaper:0,sill:.16,archGap:.045,archLiners:true,
-    body:[[-1.94,.762,1.03],[-1.71,.8475,1.06],[1.26,.8475,.873],[1.76,.8475,.748],[2.055,.72,.61]],
-    cabin:[[.873,.731,-1.9,1.26,.734,1.038],[1.445,.606,-.77,.11,.615,1.445]],
-    roofline:[[1.26,.873],[.43,1.344],[.11,1.427],[-.77,1.445],[-1.31,1.376],[-1.9,1.038]],glassRoof:[0,1,4],rearPillar:-1.455
-  },
-  liftback10:{
-    rimColor:0xa8afb7,sideTaper:0,sill:.152,archGap:.05,archLiners:true,
-    body:[[-2.19,.8,1.065],[-1.89,.8725,1.065],[1.37,.8725,.88],[1.93,.8725,.74],[2.27,.763,.635]],
-    cabin:[[.88,.76,-2.15,1.37,.764,1.065],[1.49,.625,-.62,-.023,.64,1.47]],
-    roofline:[[1.37,.88],[.41,1.394],[-.023,1.49],[-.62,1.47],[-2.115,1.157],[-2.15,1.065]],glassRoof:[0,1,3,4],rearPillar:-1.68
-  },
+  // 独立的 NHP10、NHW20、ZVW30 车壳和灯位。见 reference/blueprints/Toyota-Prius-NHW20/docs/model.py。
+  hybrid12:{...hybrid12Shape,rimColor:0xc2c9ce},
+  nhw20:{...nhw20Shape,rimColor:0xbbc3ca},
+  liftback10:{...liftback10Shape,rimColor:0xa8afb7},
   // 四代飞度分别导出车壳、车窗和碰撞尺寸。见 reference/blueprints/Honda-Fit-GD3/docs/model.py。
   fit01:{...fit01Shape,rimColor:0xb9bfc6},
   fit08:{...fit08Shape,rimColor:0xc3c7cb},
