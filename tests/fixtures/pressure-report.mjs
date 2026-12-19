@@ -1,4 +1,4 @@
-// Usage: node tests/fixtures/pressure-report.mjs <one or more pressure output directories>
+// Usage: node tests/fixtures/pressure-report.mjs [--suite] <pressure output directories>
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -60,13 +60,36 @@ function identitiesAt(history,tick,source){
   return history[n-1];
 }
 
+// A delayed read spans a different amount of wall time. Count application
+// bytes once and charge over-budget time to the actual sampling interval.
+function measuredTraffic(trace,elapsed,seat,key,limit){
+  let bytes=0,last=0,max=0,overSeconds=0;
+  for(const t of trace){
+    const span=t.elapsed-last,n=t.rows[seat][key];
+    assert.ok(span>0,'invalid traffic interval');
+    assert.ok(Number.isSafeInteger(n)&&n>=0,'missing or invalid '+key+' bytes');
+    const rate=n/span;
+    bytes+=n;
+    max=Math.max(max,rate);
+    if(rate>limit)overSeconds+=span;
+    last=t.elapsed;
+  }
+  assert.equal(last,elapsed,'traffic trace duration');
+  return {average:bytes/elapsed,max,overSeconds};
+}
+
 export function summary(run){
-  const {group,trace,final,elapsed,perf,transfers,budget,seats=4}=run;
+  const {group,trace,final,elapsed,transfers,budget,seats=4}=run;
   assert.ok(final&&budget,'The run is still in progress');
   assert.ok(elapsed>=1200&&final.length===seats&&(seats===4||seats===2&&group==='weak'),
     'A smoke test is not a full pressure run');
   assert.ok(trace.length&&trace.every(t=>t.rows.length===seats),'incomplete pressure samples');
   const host=trace.map(t=>t.rows[0]),record=host.concat(final[0]);
+  const measured=run.duration!=null||trace.some(t=>t.rows.some(r=>'up' in r||'down' in r));
+  const perf=measured?run.perf.map((p,i)=>({...p,
+    up:measuredTraffic(trace,elapsed,i,'up',i?30000:100000),
+    down:measuredTraffic(trace,elapsed,i,'down',30000)})):run.perf;
+  if(measured)assert.equal(perf[0].step.count,host.at(-1).tick,'incorrect number of measured host steps');
   for(const {entries} of record)if(entries){
     assert.equal(entries.overlaps,0,'entry overlap '+JSON.stringify(entries.first));
   }
@@ -196,32 +219,74 @@ export function summary(run){
     reconnect={confirmedMs:round(run.recovered),oldBase:before.base,newBase:resume.rows[dropped].base,
       firstSampleTick:restored.tick,missedContacts:hostContacts.length-received.length,
       missedCrossings:missed,alignedSamples:aligned.length};
+    if(measured)reconnect.interval={seconds:Math.round(1000*(resume.elapsed-trace[trace.indexOf(resume)-1].elapsed))/1000,
+      hostUpBytes:resume.rows[0].up,guestDownBytes:restored.down};
   }
   assert.equal(run.fifth,'full');
   // The host may advance again between the last measured interval and
   // the full baseline sent for comparison. Exclude that drain time in old logs too.
   const rate=host.at(-1).tick/elapsed;
   return {group,seats,traffic:run.input.climate?.traffic,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
+    ids:run.ids,browser:run.browser,stage:run.input.stage,weather:run.input.climate?.weather,time:run.input.climate?.time,
+    stepDeficit:round(elapsed*60-host.at(-1).tick),
     rate:round(rate),budget:pressureBudget(rate,perf,run.drawEvery),waitCycle,unobserved:final[0].unobserved,
     longestStop:final[0].stop,detail:final[0].detailStats,entries:final[0].entries,each,
     commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
     ...(reconnect?{recoveryMs:reconnect.confirmedMs,reconnect}:{})};
 }
+
+// Check the complete local comparison separately from individual replays.
+// A successful two-seat case must not fill a missing four-seat slot.
+export function checkPressureSuite(rows){
+  const expected=new Set(['cluster4-auto','spread4-busy','reunion4-auto',
+    'weak4-auto','weak4-light','weak2-light','weak2-auto']);
+  const weak=rows.find(r=>r.group==='weak');
+  for(const r of rows){
+    const name=r.group+r.seats+'-'+r.traffic;
+    assert.ok(expected.delete(name),'unexpected or repeated case '+name);
+    for(const key of ['build','browser','renderer']){
+      assert.ok(r[key]&&r[key]===rows[0][key],name+' uses a different '+key);
+    }
+    assert.equal(r.stage,'nz-wellington');
+    assert.equal(r.drawEvery,1);
+    const spread=r.group==='spread';
+    assert.equal(r.time,spread?'night':'morning');
+    assert.equal(r.weather,spread?'rain':'dry');
+    const points=spread?'ADGH':r.group==='reunion'?'ADGE':'A'.repeat(r.seats);
+    assert.deepEqual(r.ids,[...points],name+' driver locations');
+    if(r.group==='weak')assert.ok(Number.isInteger(r.seed)&&r.seed===weak.seed,'weak-link seeds differ');
+  }
+  assert.equal(expected.size,0,'missing cases '+[...expected].join(', '));
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  for(const dir of process.argv.slice(2)){
+  const suite=process.argv[2]==='--suite',rows=[];
+  for(const dir of process.argv.slice(suite?3:2)){
     const read=name=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
     const browser=read('browser');
     const run=read('pressure');
+    if(suite)assert.equal(browser.version,run.browser);
     assert.equal(browser.diagnostics.length,run.seats??4);
     for(const p of browser.diagnostics){
       assert.deepEqual(p.errors,[]);
       assert.ok(p.sockets.length&&p.sockets.every(url=>new URL(url).hostname==='127.0.0.1'));
     }
     const data=summary(run);
+    rows.push(data);
     writeFileSync(join(dir,'summary.json'),JSON.stringify(data,null,2));
+    if(suite)continue;
     console.log(data.group,data.rate,'Hz',data.budget);
     console.table(data.each.map(({role,stepMs,drawMs,drawPauses,upKB,downKB,ackMs,contacts,crossings})=>
       ({role,stepMs,drawMs,drawPauses,upKB,downKB,ackMs,contacts,crossings})));
+  }
+  if(suite){
+    checkPressureSuite(rows);
+    console.log(rows[0].build,rows[0].browser,rows[0].renderer);
+    console.table(rows.map(({group,seats,traffic,elapsed,stepDeficit,budget,each,waitCycle,unobserved})=>({
+      group,seats,traffic,elapsed,hz:budget.rate.toFixed(4),stepDeficit,stepMs:each[0].stepMs,
+      drawMs:Math.max(...each.map(p=>p.drawMs)),upKB:each[0].upKB,downKB:Math.max(...each.slice(1).map(p=>p.downKB)),
+      exceeded:Object.keys(budget).filter(k=>budget[k]===false).join(', '),
+      wait:waitCycle.seconds,lost:unobserved?.seconds??null})));
   }
 }

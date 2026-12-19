@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {summary} from './fixtures/pressure-report.mjs';
+import {summary,checkPressureSuite} from './fixtures/pressure-report.mjs';
 
 function row(role,ids,tick=100,identityHistory){
   return {role,ids,tick,trafficTick:tick,people:4,air:0,detail:1,count:1,queue:0,heap:1e6,
@@ -155,6 +155,76 @@ test('two-seat evidence cannot be counted as a four-seat run',()=>{
   assert.throws(()=>summary(fixture),/full pressure run/);
 });
 
+function measuredPair(){
+  const r=weakPair();
+  for(const [i,t] of r.trace.entries())for(const [j,row] of t.rows.entries()){
+    row.up=(j?1:2)*(i+1)*1200;
+    row.down=(j?2:1)*(i+1)*1200;
+  }
+  r.perf[0].step.count=72000;
+  return r;
+}
+
+test('WebSocket payload rates and the first restored sample are derived from measured byte counts',()=>{
+  const r=measuredPair();
+  r.perf[0].up.average=1e6;
+  r.perf[1].down.average=1e6;
+  const s=summary(r);
+  assert.equal(s.budget.up,true);
+  assert.equal(s.budget.down,true);
+  assert.equal(s.each[0].upKB,.02);
+  assert.equal(s.each[1].downKB,.02);
+  assert.equal(s.each[0].peakUpKB,2.4);
+  assert.equal(s.each[1].peakDownKB,2.4);
+  assert.deepEqual(s.reconnect.interval,{seconds:9,hostUpBytes:4800,guestDownBytes:4800});
+  r.trace[1].rows[0].up=120000000;
+  r.trace[2].rows[1].down=36000000;
+  const over=summary(r);
+  assert.equal(over.budget.up,false);
+  assert.equal(over.budget.down,false);
+  assert.equal(over.each[0].upOverSeconds,9);
+  assert.equal(over.each[1].downOverSeconds,3);
+});
+
+test('a pressure sample cannot lose bytes, repeat time or substitute the terminal baseline for measured steps',()=>{
+  for(const damage of [
+    r=>{r.duration=1200;for(const t of r.trace)for(const row of t.rows){delete row.up;delete row.down}},
+    r=>delete r.trace[2].rows[0].down,
+    r=>r.trace[1].rows[1].up=-1,
+    r=>r.trace[2].elapsed=r.trace[1].elapsed,
+    r=>r.trace.at(-1).elapsed--,
+    r=>r.perf[0].step.count++
+  ]){
+    const r=measuredPair();
+    damage(r);
+    assert.throws(()=>summary(r),/bytes|interval|duration|steps/);
+  }
+});
+
+function suite(){
+  return [['cluster',4,'auto','AAAA'],['spread',4,'busy','ADGH'],['reunion',4,'auto','ADGE'],
+    ['weak',4,'auto','AAAA'],['weak',4,'light','AAAA'],['weak',2,'light','AA'],['weak',2,'auto','AA']]
+    .map(([group,seats,traffic,ids])=>({group,seats,traffic,ids:[...ids],seed:42,
+      build:'abcdef.00112233',browser:'test browser',stage:'nz-wellington',renderer:'test GPU',
+      drawEvery:1,time:group==='spread'?'night':'morning',weather:group==='spread'?'rain':'dry'}));
+}
+
+test('the seven pressure cases have to use one version and comparable weak-link controls',()=>{
+  assert.doesNotThrow(()=>checkPressureSuite(suite().reverse()));
+  for(const damage of [
+    rows=>rows.pop(),rows=>rows[3]=rows[6],rows=>rows[4].seed++,
+    rows=>rows[1].build='old',rows=>rows[3].renderer='other GPU',
+    rows=>rows[5].drawEvery=2,rows=>rows[4].browser='other browser',
+    rows=>rows[1].weather='dry',rows=>rows[1].time='morning',
+    rows=>rows[1].ids[3]='E',rows=>rows[2].stage='nz-auckland',
+    rows=>rows[6].traffic='busy'
+  ]){
+    const rows=suite();
+    damage(rows);
+    assert.throws(()=>checkPressureSuite(rows),assert.AssertionError);
+  }
+});
+
 test('a reconnect can only skip host contacts while the reader was disconnected',()=>{
   const fixture=weakPair();
   const [before,resumed,online]=fixture.trace;
@@ -189,6 +259,7 @@ test('simulation rate excludes the extra ticks before the final baseline is sent
   const result=summary(fixture);
   assert.equal(result.rate,59.95);
   assert.equal(result.budget.rate,59.95);
+  assert.equal(result.stepDeficit,60);
   assert.equal(result.each[0].finalTick,71955);
 });
 
