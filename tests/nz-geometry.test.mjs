@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {fitTunnelProfiles} from '../src/js/world/road-network/tunnel-profiles.mjs';
 import {clipTunnelFace,tunnelEnvelope} from '../src/js/world/road-network/tunnel-clearance.mjs';
 import {junctionSurface,junctionSurfaceSteps} from '../src/js/world/road-network/junction-surface.mjs';
@@ -21,6 +22,34 @@ test('region streaming uses real outlines across bays and concave boundaries',()
     const near=regions.filter(p=>regionDistance(p.outline,...point)<=20000);
     assert.deepEqual(near.map(p=>p.id),['wellington']);
   }
+});
+
+test('NZ free roam covers both lanes of SH5 across the Waikato–Bay of Plenty seam',()=>{
+  const read=file=>fs.readFileSync(new URL('../src/'+file,import.meta.url),'utf8');
+  const nation=read('js/world/road-network/061-japan.js');
+  const {world,inside}=new Function('window','RallyRuntime',[
+    read('data/nz.js'),read('js/world/road-network/061-city.js'),
+    nation.slice(0,nation.indexOf('function nationLandmarkModel(')),
+    'const world=makeNationWorld({key:"nz",index:NZ_INDEX});',
+    'cityApi=world.api;return {world,inside:cityInside};'
+  ].join('\n'))({},{regionDistance});
+  function metadata(id){
+    const bytes=gunzipSync(fs.readFileSync(new URL('../maps/nz-'+id+'.gz',import.meta.url)));
+    return JSON.parse(bytes.subarray(12,12+bytes.readUInt32LE(8)));
+  }
+  world.api.map=metadata('trunk');
+  // A map pick must work before the neighbouring road pack has loaded.
+  assert.ok(inside(300239,-292886));
+  for(const id of ['waikato','bay-of-plenty'])world.packs.set(id,metadata(id));
+  for(const [x,z] of [[299741,-293784],[299751.28,-293769.41],[299754,-293761],
+    [300028,-293268],[300484,-292448],[301071,-291385],[301213,-291137]]){
+    for(const offset of [-1.85,0,1.85])
+      assert.ok(inside(x+.874*offset,z-.486*offset),'SH5 at '+[x,z,offset]);
+  }
+  // Farther north the menu outline also misses a bend on SH5.
+  assert.ok(inside(304529,-359248));
+  assert.equal(inside(440000,-500000),false,'ocean inside the regional bounding box');
+  assert.equal(inside(999999,0),false,'outside the world');
 });
 
 const three=fs.readFileSync(new URL('../src/vendor/three.js',import.meta.url),'utf8');

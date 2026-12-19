@@ -2738,6 +2738,19 @@ function makeNationWorld(cfg){
     id:N.key,label:cfg.label,rings:null,landmarkTerrain,
     bounds:[0,0,1,1],preview:[],districts:[],landmarks:[],map:null,mapVersion:0,
     world:null,start:[0,0],
+    // Independently simplified trunk rings leave gaps across roads such as
+    // SH5. Check the detailed region, or its outline for a distant map pick.
+    insideRegion(x,z){
+      if(N.key!=='nz')return false;
+      for(const region of cfg.index){
+        if(boundsDistance(region.bounds,x,z)>0)continue;
+        const limits=N.packs.get(region.id)?.limits;
+        if(limits?.length){
+          if(cityInLimits(limits,x,z))return true;
+        }else if(region.outline?.length&&RallyRuntime.regionDistance(region.outline,x,z)===0)return true;
+      }
+      return false;
+    },
     get terrainCredit(){
       if(N.key==='japan'&&N.packs.get('tokyo')?.terrainSource==='GSI dem z12'&&N.resident.includes('tokyo'))
         return ['東京 · 出典 国土地理院 地理院タイル DEM · 全国 Copernicus GLO-90','https://maps.gsi.go.jp/development/ichiran.html'];
