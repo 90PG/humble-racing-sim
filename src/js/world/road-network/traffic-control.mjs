@@ -155,7 +155,12 @@ function lookAhead(c,others,players,track,time,dt,requests){
   c.controlGap=c.gap;c.controlSpeed=c.target;
   for(const other of others){
     if(c===other)continue;
-    if(c.clearUntil>at&&other.id===c.clearPast&&other.speed<.1)continue;
+    if(c.clearUntil>at&&other.id===c.clearPast&&other.speed<.1){
+      // Keep the stopped trailer in the position used for the clearance
+      // sweep until the turning car has moved past its rear corner.
+      if(other.trailer&&other.previousYield===c.id)requests.push({front:c,back:other,room:0});
+      continue;
+    }
     const dx=other.x-c.x,dz=other.z-c.z;
     if(dx*dx+dz*dz>range*range)continue;
     const human=players.includes(other),turning=human&&other.turning;
@@ -594,11 +599,19 @@ function releaseQueue(cars,others){
     if(!other||other.still<1.5||other.clearUntil>other.at)continue;
     // Also handle a third approach holding a merge, and vehicles that
     // stopped abreast in adjacent lanes. Never relax a stop line.
-    if(other.leaderId!==c.id&&c.still<4)continue;
-    if(other.reason!=='follow'&&other.reason!=='yield'&&other.reason!=='signal')continue;
+    // A trailer can stop at the final footprint check, after lookAhead.
+    // Its new prediction has no leader until it attempts that move again.
+    // Only consider the previous hold while the two bodies are still close.
+    const held=other.previousYield===c.id&&other.trailer&&touching(c,other,.08);
+    if(!held&&other.leaderId!==c.id&&c.still<4)continue;
+    if(!held&&other.reason!=='follow'&&other.reason!=='yield'&&other.reason!=='signal')continue;
     if(c.still<(c.checkExitAt||0))continue;
     c.checkExitAt=c.still+.4;
     if(!clearExit(c,others,9))continue;
+    if(held){
+      other.leaderId=c.id;
+      constrain(other,0,'yield');
+    }
     c.clearUntil=c.at+7;c.clearPast=other.id;
     c.gap=c.controlGap;c.target=Math.min(c.controlSpeed,2.3);c.reason='';c.leaderId=null;
   }
