@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>172S · POH Fig. 1-1</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:16px;max-width:940px;font:15px/1.6 system-ui;background:#f0f4f6;color:#17384e}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:24px 0 4px}p{margin:6px 0}
+canvas{display:block;max-width:100%;background:white}header{position:sticky;top:0;background:#f0f4f6;padding:8px 0;border-bottom:1px solid #b8c8d2}
+input,button{vertical-align:middle;accent-color:#026c85}button{padding:6px 14px;border:1px solid #9cbdcb;background:white;color:inherit;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:#12556a;color:white}small{color:#536b7b;font-size:14px}
+</style>
+<h1>Cessna 172S　·　游戏网格与手册图 1-1</h1>
+<header>
+<button aria-pressed="true">修订版</button> <button aria-pressed="false">上一版</button>
+<label>　模型不透明度 <input type="range" min="0" max="100" value="50"></label>
+<p>黑线为手册原图，蓝色为模型。侧视按地面定位，局部图按桨轴定位。下方旋向演示始终使用修订版。</p>
+</header>
+<script src="../../../../src/data/nz-172.js"></script>
+<script src="model-before.js"></script>
+<section id="motion">
+<h2>螺旋桨 · 同一时刻的两个视角</h2>
+<div style="display:flex;justify-content:space-around"><strong>驾驶舱向前看 · 顺时针</strong><strong>机头向后看 · 逆时针</strong></div>
+<canvas id="rotor" width="900" height="252"></canvas>
+<button id="pause">暂停慢放</button> <button id="step">前进 15°</button> <small>以每分钟 6 转演示，黄点跟踪同一桨尖。隐藏机身以免遮挡。</small>
+</section>
+<script src="../../../../src/vendor/three.js"></script>
+<script>const T=window.THREE;</script>
+<script src="../../../../src/js/presentation/three-renderer/322-cessna.js"></script>
+<script>
+{
+  const rig=makePlaneMesh(),panel=document.getElementById('rotor'),ctx=panel.getContext('2d');
+  const pause=document.getElementById('pause'),step=document.getElementById('step');
+  const g=rig.surfaces.Propeller.geometry,p=g.attributes.position,point=new T.Vector3();
+  let running=true,t0=performance.now();
+  function drawRotor(){
+    ctx.clearRect(0,0,900,252);
+    rig.root.updateMatrixWorld();
+    for(const side of [-1,1]){
+      const cx=450+side*224;
+      ctx.strokeStyle='#bdcbd0';ctx.beginPath();ctx.arc(cx,126,109,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#556d79';ctx.font='13px system-ui';ctx.textAlign='center';
+      for(const [i,n] of ['12','3','6','9'].entries()){
+        ctx.fillText(n,cx+121*Math.sin(i*Math.PI/2),130-120*Math.cos(i*Math.PI/2));
+      }
+      for(let i=0;i<p.count;i+=3){
+        ctx.beginPath();
+        for(let j=0;j<3;j++){
+          point.fromBufferAttribute(p,i+j).applyMatrix4(rig.prop.matrixWorld);
+          ctx.lineTo(cx+side*point.x*113,126-(point.y-NZ172_SHAFT[0])*113);
+        }
+        ctx.closePath();
+        ctx.fillStyle=ctx.strokeStyle=g.attributes.color.getX(i)>.6?'#e8651e':'#183041';
+        ctx.lineWidth=.7;ctx.fill();ctx.stroke();
+      }
+      ctx.fillStyle='#285989';ctx.beginPath();ctx.arc(cx,126,16,0,2*Math.PI);ctx.fill();
+      point.set(0,.9652,0).applyMatrix4(rig.prop.matrixWorld);
+      ctx.fillStyle='#ffba12';ctx.beginPath();ctx.arc(cx+side*point.x*113,126-(point.y-NZ172_SHAFT[0])*113,6,0,2*Math.PI);ctx.fill();
+    }
+  }
+  function frame(t){
+    if(running){rig.spin(Math.min(.1,(t-t0)/1000),6);drawRotor()}
+    t0=t;requestAnimationFrame(frame);
+  }
+  pause.onclick=()=>{running=!running;pause.textContent=running?'暂停慢放':'继续慢放'};
+  step.onclick=()=>{running=false;pause.textContent='继续慢放';rig.spin(1/24,60);drawRotor()};
+  requestAnimationFrame(frame);
+}
+</script>
+
+<script>
+const views=[
+ ['side','侧视 · 主轮与地面',880,320,753/8.28,292-.35*753/8.28,275,(x,y,z)=>[-z,-y,x],
+ '按机长等比投影。桨尖离地 285.75 mm，较原图量取值低约 113 mm。图上标高线约 220 px，换算约 2.42 m。模型保留 2.72 m 最大高度，垂尾顶部高于图线。'],
+ ['front','正视 · 地面',864,300,753/11,415,256,(x,y,z)=>[x,-y,z],
+ '按翼展等比投影。原图桨盘下缘约在地面，侧视取点得到约 0.399 m 净空，手册文字标注为 0.286 m，修订版取标注值。桨轴和主翼相对地面均高于图线。'],
+ ['front','正视复核 · 桨轴',864,300,753/11,415,190+NZ172_SHAFT[0]*753/11,(x,y,z)=>[x,-y,z],
+ '将修订版向下平移约 19 px，使桨轴对齐，检查主翼相对发动机的位置。此处轮胎低于图线，不能用于检查接地。'],
+ ['top','俯视 · 机头与中线',680,820,752/11,51+((292-51)*8.28/753-.35)*752/11,410,(x,y,z)=>[-z,x,y],
+ '按翼展等比投影。两版各以自身桨毂前端对齐。'],
+ ['rear','后视 · 仅模型',864,300,753/11,415,256,(x,y,z)=>[-x,-y,-z],'缺少同版外部后视图。']
+];
+const slider=document.querySelector('input'),buttons=[...document.querySelectorAll('header button')];
+let version=0;
+const detail=document.createElement('div');
+detail.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px';
+document.body.append(detail);
+for(const [id,title,w,h,k,u,v,project,note] of views){
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  canvas.width=w;canvas.height=h;
+  const label=document.createElement('h2'),caption=document.createElement('small');
+  label.textContent=title;caption.textContent=note;
+  document.body.append(label,canvas,caption);
+  function raster([palette,parts],old){
+    const model=document.createElement('canvas');
+    model.width=w;model.height=h;
+    const g=model.getContext('2d'),image=g.createImageData(w,h);
+    const depth=new Float32Array(w*h).fill(-Infinity);
+    for(const [coords,polys] of Object.values(parts)){
+      for(const [material,...indices] of polys){
+        const points=indices.map(i=>{
+          const [x,y,z]=project(...coords.slice(i*3,i*3+3).map(n=>n/1e5));
+          return [u+k*(x),v+k*y+(old&&title.includes("桨轴")?(NZ172_PREVIOUS_SHAFT[0]-NZ172_SHAFT[0])*k:0),z];
+        });
+        const [[a,b,c],[d,e,f],[j,l,m]]=points;
+        const det=(e-l)*(a-j)+(j-d)*(b-l);
+        if(Math.abs(det)<1e-8)continue;
+        const col=material===0?0x469dcc:palette[material];
+        for(let y=Math.max(0,Math.floor(Math.min(b,e,l)));y<Math.min(h,Math.max(b,e,l));y++)
+          for(let x=Math.max(0,Math.floor(Math.min(a,d,j)));x<Math.min(w,Math.max(a,d,j));x++){
+            const A=((e-l)*(x+.5-j)+(j-d)*(y+.5-l))/det;
+            const B=((l-b)*(x+.5-j)+(a-j)*(y+.5-l))/det;
+            if(A<0||B<0||A+B>1)continue;
+            const index=y*w+x,z=A*c+B*f+(1-A-B)*m;
+            if(z<depth[index])continue;
+            depth[index]=z;
+            image.data.set([col>>16,col>>8&255,col&255,255],4*index);
+          }
+      }
+    }
+    g.putImageData(image,0,0);
+    return model;
+  }
+  const models=[raster(NZ172_MESH,false),raster(NZ172_BEFORE,true)];
+  let zoom;
+  if(id==='side'||id==='top'){
+    const wrap=document.createElement('div'),name=document.createElement('h2');
+    name.textContent=id==='side'?'侧视 · 桨轴中心对齐':'俯视 · 平尾与升降舵';
+    zoom=document.createElement('canvas');zoom.width=440;zoom.height=440;
+    const info=document.createElement('small');
+    info.textContent=id==='side'?'局部对照把修订版上移 10.3 px，检验桨盘和整流罩。实际净空见下方地面图。':'平尾展长 3.4544 m。上方为右翼，后缘内侧为配平片。';
+    wrap.append(name,zoom,info);detail.append(wrap);
+  }
+  const source=new Image();
+  function draw(){
+    ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);
+    if(source.naturalWidth)ctx.drawImage(source,0,0);
+    ctx.globalAlpha=id==='rear'?1:slider.value/100;
+    ctx.drawImage(models[version],0,0);
+    if(zoom){
+      const z=zoom.getContext('2d');
+      z.clearRect(0,0,440,440);
+      if(id==='side'){
+        z.globalAlpha=1;
+        if(source.naturalWidth)z.drawImage(source,12,43,272,272,0,0,440,440);
+        const axis=version?NZ172_PREVIOUS_SHAFT:NZ172_SHAFT;
+        z.globalAlpha=slider.value/100;
+        z.drawImage(models[version],12,43+275-axis[0]*k-151.6,272,272,0,0,440,440);
+      }else z.drawImage(canvas,403,274,272,272,0,0,440,440);
+    }
+  }
+  buttons.forEach((btn,i)=>btn.addEventListener('click',()=>{
+    version=i;buttons.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));draw();
+  }));
+  slider.addEventListener('input',draw);
+  source.onload=draw;
+  if(id!=='rear')source.src='../'+id+'.png';
+  draw();
+}
+</script></html>

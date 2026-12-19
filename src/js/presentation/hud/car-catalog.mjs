@@ -61,17 +61,17 @@ export const CAR_CATALOG = {
   containertruck:model('utility','isuzu', 'truck',    'turbo'),
   fv2653:      model('utility', 'fuso',      'semi',     'turbo'),
   fp1640:      model('utility', 'fuso',      'semi',     'turbo'),
-  sv650:       model('bike',    'bike',      'bike',     'na'),
-  gsxr750:     model('bike',    'bike',      'bike',     'na'),
-  vstrom650:   model('bike',    'bike',      'bike',     'na'),
+  sv650:       model('bike',    'suzuki',    'bike',     'na'),
+  gsxr750:     model('bike',    'suzuki',    'bike',     'na'),
+  vstrom650:   model('bike',    'suzuki',    'bike',     'na'),
   tractor:     model('utility', 'bcs',       'tractor',  'na'),
   hybrid12:    model('ev',      'toyota',    'hatch',    'hybrid'),
   liftback10:  model('ev',      'toyota',    'hatch',    'hybrid'),
-  mt03:        model('bike',    'bike',      'bike',     'na'),
-  monkey125:   model('bike',    'bike',      'bike',     'na'),
-  mc22:        model('bike',    'bike',      'bike',     'na'),
+  mt03:        model('bike',    'yamaha',    'bike',     'na'),
+  monkey125:   model('bike',    'honda',     'bike',     'na'),
+  mc22:        model('bike',    'honda',     'bike',     'na'),
   city13:      model('daily',   'suzuki',    'hatch',    'na'),
-  zc31s:      model('street',   'suzuki',    'hatch',    'na'),
+  zc31s:       model('street',   'suzuki',    'hatch',    'na'),
   utility16:   model('daily',   'toyota',    'suv',      'na'),
   gt93:        model('race',    'toyota',    'coupe',    'turbo'),
   tour01:      model('race',    'toyota',    'sedan',    'turbo'),
@@ -83,10 +83,20 @@ export const CAR_CATALOG = {
   fit20:       model('daily',   'honda',     'hatch',    'na'),
 };
 
-export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'utility', 'bike', 'bicycle', 'ev'];
+// 车库品牌代称（车辆设计规范.md）：与轮毂 wheel.brand.* 同口径的「国别+字母」，隐藏真名。
+// key 仍指向真车血统（搜索、原厂件注释共用），标签只在 zh/en 词典里做隐名。
+// 默认浏览顺序 = 分组（CAR_GROUPS）→ 本表品牌序 → 车系年代（CAR_ORDER 落实）。
+export const CAR_BRAND_ORDER = [
+  'bmw', 'mercedes', 'audi', 'porsche', 'volkswagen', 'mini',
+  'toyota', 'honda', 'mazda', 'nissan', 'subaru', 'suzuki', 'mitsubishi', 'yamaha', 'isuzu', 'fuso',
+  'ferrari', 'bcs', 'chevrolet', 'ford',
+  'cfmoto', 'zxmoto', 'zhengkang', 'huanghai', 'jac', 'chengli',
+  'makara',
+];
+export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'ev', 'utility', 'bike', 'bicycle'];
 const limits = {power:[150, 250, 400, 600], weight:[1200, 1500, 1800, 2100]};
 export const CAR_FACETS = {
-  make: [...new Set(Object.values(CAR_CATALOG).map(m => m.make))].sort(),
+  make: CAR_BRAND_ORDER.filter(m => Object.values(CAR_CATALOG).some(c => c.make === m)),
   body: ['coupe', 'roadster', 'sedan', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'semi', 'tractor', 'bike', 'bicycle'],
   drive: ['fwd', 'rwd', 'awd'],
   engine: ['na', 'turbo', 'supercharged', 'hybrid', 'electric', 'pedal'],
@@ -118,7 +128,9 @@ function fold(text) {
 
 function searchIndex(spec, proto = '', meta) {
   const key = 'car.' + spec.id;
-  const model = proto.replace(ZH['cars.make.' + meta.make], '').trim();
+  // 原型描述以真名开头（宝马 335i…），剥掉开头中文字段得到型号，拼出 'bmw335i' 这类
+  // key+型号 连写查询（折叠后按前缀命中）。真名本身仍由原型全文与 aliases 覆盖。
+  const model = proto.replace(/^[\p{Script=Han}]+[·\s]*/u, '').trim();
   const values = [proto, model, meta.make + model, spec.drive, meta.make];
   for (const dict of [ZH, EN]) {
     values.push(dict[key + '.name'], dict[key + '.tag'], dict[key + '.aliases'],
