@@ -640,7 +640,7 @@ W00 保持未完成。下一次修正须在两车进入相互侵占的路段之�
 
 | 单卡交接项 | 填写内容 |
 |---|---|
-| 卡号与状态 | W20 · 依赖 W19 满足，四组长测进行中。四席仅用于本地试验，默认两席。 |
+| 卡号与状态 | W20 · 依赖 W19 满足。聚集组修复后长测通过，分散、重聚、弱网组与席位负载对照复测中。四席仅用于本地试验，默认两席。 |
 | 输入 | a776f3c 工作区，Apple M4、16 GB，Chromium 160.0.8195.19，ANGLE Metal，低画质 900×600，单机四个独立浏览器上下文，本机精简包及 127.0.0.1 中继。中继另设 `RELAY_ROAD_CAPACITY=4` 才允许四席。 |
 | 实现 | server/room 和 relay 只接受房主对本房的定向帧。road-codec、461-traffic、466-netplay、467-road、468-road-seats、runtime 分席维护实体字典、基线与字节数。600 m 内局部车流和公交、接触、重要事件优先。按连接合并陈旧的绝对位姿，保留字典及控制事件。fleet 和 car-pair 报告真人接触双方，相同物理步去重。旧车停稳才给替补驾驶权。 |
 | 验证 | /tmp/wellington-w00-20261219/ 下的 w20-{before,stream-before,queue-before,pairs-repro,5-repro}.log 分别复现中继未送达、缺独立发送器、积压统计缺失、真人接触对缺失和退房替补瞬时五车。node --test tests/road-seats.test.mjs tests/relay-road-join.test.mjs tests/road-delivery.test.mjs tests/road-world.test.mjs 14/14。接触和定向组合 w20-pairs.log 12/12。双页 room-recovery、room-join、room-traffic 回归通过，21 路在 5012 站停 600 步，背向撞击一次。 |
@@ -662,6 +662,7 @@ W00 保持未完成。下一次修正须在两车进入相互侵占的路段之�
 | The Terrace 修复 | `traffic-control.mjs` 在两车停稳且车身仍贴近时保留上一帧的挂车让行关系。沿轿车前方 9 m 检查整车空间，确认可通行后以低速驶离，挂车保持原位至轿车前进 7 m。每步仍检查车身、红灯和在场玩家。测试 `tests/traffic-yield.test.mjs` 含出口有玩家停车的反例。外部 `terrace-nearby.mjs` 用原记录的 6 车正逆序回放，挂车前进 15 m，轿车 28.59 m，未发现车身重叠。 |
 | 定点验证 | `node --test tests/traffic*.test.mjs tests/nz-{pilot,traffic,passing}.test.mjs tests/road-*.test.mjs tests/queue-monitor.test.mjs` 共 204 项全部通过，见 `w20-trailer-regress.log`。精简包 index.html SHA-256 前 12 位 673da59c69b7，四页完整复测待记录。 |
 | 完整旧包反例 | `w20-clear-cluster` 结束时 71979 步，9331/11213 从第 511 秒起互等 688 秒，故本轮失败。旧进程保持原网页。加入挂车修复重建精简包后，`w20-actual` 按原四车完整精度的停车坐标静态回放 72000 步，未出现互等，最长单车停驶 162.37 秒，队首在信号灯前。四页聚集组另验。 |
-| 报告校验 | `tests/room-pressure-web.mjs` 记录超过 100 ms 的起止时刻，用各页时间原点对时。`tests/fixtures/pressure-report.mjs` 要求有真实停驶数据和重连后同刻样本，最终帧也检查人数、车数、接地和行程唯一性。以旧日志的副本构造反例，缺失停驶、无对齐样本、末帧离地三种误通过均已修正，60 秒互等仍失败。重叠时间与交错时间的判定分别验证，见本机 `validate-pressure.py`。 |
+| 报告校验 | `tests/room-pressure-web.mjs` 记录超过 100 ms 的起止时刻，用各页时间原点对时。`tests/fixtures/pressure-report.mjs` 要求真实停驶数据、重连后同刻样本，并在最终帧检查人数、接地、行程唯一性。旧版 ID 校验曾因逐页读取时钟不同而得到 0 个匹配样本，该结果不算覆盖。现由房主逐 tick 记录车辆 ID 集合，客机按 `trafficTick` 对照；`tests/pressure-report.test.mjs` 验证匹配、未知 ID 和缺失历史三种情况。缺失停驶、无对齐样本、末帧离地、60 秒互等和重叠停顿反例均由本机 `validate-pressure.py` 覆盖。 |
+| 聚集组 · 修复后长测 | `w20-confirm-trailer-cluster`，原种子 1296732051，1200.704 秒、72041 个房主步，ANGLE Metal。四端最终 tick 72056、64 辆详细车、14 次接触和 2760 次路口事件完全一致；每名客机 398 个逐 tick 身份样本均匹配房主，没有未知 ID。互等 0 秒，接地错误 0。房主步时 P95 8.3 ms，绘制间隔 P95 30.7/29.6/30.0/30.0 ms，上下行均未超预算。单车最长停驶 217.37 秒，队列末端在信号灯，非互等环。四页共同 100 ms 停顿一次。摘要 `w20-confirm-trailer-cluster/summary.json`。 |
 | 弱网 · 2026-12-19 | `w20-clear-weak` 原种子 1174824705，1202.321 秒，四端最终 tick 71958，平均 59.85 Hz，详细车峰值 64，晋升 1239 次，接地错误 0，最长互等 6 秒，单车最长停驶 317.17 秒。掉线 5 秒，9.042 秒确认恢复，基线 1→2。路口事件 2825/2825/2809/2825，离线的 16 次未重播，119 组恢复后同刻采样差值不变。客机控制确认 P95 312.7/45.8/45.2 ms。 |
 | 弱网预算 | 主机步时 P95 8.9 ms，超过 12 ms 的步耗时合计 1 秒。四端绘制间隔 P95 35.1/34.0/34.0/33.0 ms，超过 33 ms 的间隔合计 184.39/146.81/152.01/126.36 秒，超过 100 ms 各 92/96/102/91 次，四页共同停顿至少 100 ms 共 0 次。主机堆内存峰值 1153.8 MB，前后四分之一区间低点 656.92→836.88 MB。主机上行均值/峰值 56.84/72.96 kB/s，最高客机下行均值/峰值 21.18/26.94 kB/s，两项超预算 0 秒。帧时未达到四席目标，继续保留双人默认上限。远景关闭，低车流四席与双席对照分别记入 `w20-light4`、`w20-light2`。 |
