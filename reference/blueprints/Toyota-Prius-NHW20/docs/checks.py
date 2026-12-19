@@ -1,4 +1,4 @@
-"""Compare orthographic projections before and after game assembly.
+"""Compare orthographic projections and optional fitted photo views.
 
 python3 checks.py WORK draft|before|game [NHW20|ZVW30|NHP10]
 Blender output in WORK/out and assembly.mjs output in WORK/before and
@@ -47,7 +47,7 @@ def material(k):
     return k
 
 
-def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4)):
+def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),projected=None):
     w,h = size
     zbuf = np.full((h,w),-1e5,dtype=np.float32)
     parts = np.zeros((h,w),np.int8)
@@ -58,8 +58,16 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4)):
         color = paint if tag=='paint' else palette[tag]
         base = np.array(list(bytes.fromhex(color)))
         world = np.array(faces)
-        norm = unit(np.cross(world[:,1]-world[:,0],world[:,2]-world[:,0]))
-        xyz = world@cam.T*scale+[u,v,0]
+        areas = np.cross(world[:,1]-world[:,0],world[:,2]-world[:,0])
+        norm = unit(areas)
+        if tag=='glass':
+            # Match carGlassNormals. Average only the corners of the same
+            # pane. No light smoothing on the C pillars or lamp shoulders.
+            points,ix = np.unique(world.reshape(-1,3),axis=0,return_inverse=True)
+            sums = np.zeros_like(points,dtype=float)
+            np.add.at(sums,ix,np.repeat(areas,3,axis=0))
+            norm = unit(sums)[ix].reshape(world.shape)
+        xyz = world@cam.T*scale+[u,v,0] if projected is None else projected[k]
         n = np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
         use = n[:,2]<-1e-6
         for tri,N,f in zip(xyz[use],n[use],norm[use]):
@@ -76,14 +84,21 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4)):
             mask &= z>zbuf[roi]
             zbuf[roi][mask] = z[mask]
             parts[roi][mask] = list(palette).index(tag)+1
+            if tag=='glass':
+                rows,cols = np.nonzero(mask)
+                pixels = np.array([x+cols,y+rows,np.ones(len(cols))]).T
+                weights = pixels@np.linalg.inv(np.column_stack((tri[:,:2],np.ones(3))))
+                if projected is not None:
+                    weights *= tri[:,2]
+                f = unit(weights@f)
             normal[roi][mask] = f
-            sun = max(0,np.dot(f,unit(light)))
-            sky = f[1]*.5+.5
+            sun = np.maximum(0,f@unit(light))
+            sky = f[...,1]*.5+.5
             value = .48+.23*sky+.43*sun
             if tag in ('head','tail'):
-                value = .94
-            spec = max(0,np.dot(f,unit(cam[2]+unit(light))))**18
-            rgb[roi][mask] = np.clip(base*value+spec*42,0,255)
+                value = np.array(.94)
+            spec = np.maximum(0,f@unit(cam[2]+unit(light)))**18
+            rgb[roi][mask] = np.clip(base*value[...,None]+spec[...,None]*42,0,255)
     return Image.fromarray(rgb),parts,normal
 
 
@@ -135,6 +150,40 @@ def lamp_views(data, paint):
     return sheet(images,540,506,3)
 
 
+def photo_comparisons(root,c,previous,current):
+    """Use the same camera, crop, paint and lighting for both assemblies."""
+    counts = sum(len(f) for k,f in current.items() if k!='rim' and not k.startswith('wheel'))
+    captions = [c['version']+'   /   '+c['name'], 'Before   /   '+c['code'],
+                f'After   /   {counts} body triangles']
+    for name,views in c['photo_crops'].items():
+        width,height = {'perspective':(630,330),'c-pillar':(455,423),'ends':(480,410)}[name]
+        board = Image.new('RGB',(3*width,len(views)*height+52),'#f2f5f8')
+        pen = ImageDraw.Draw(board)
+        pen.rectangle((0,0,board.width,51),fill='#162839')
+        for i,caption in enumerate(captions):
+            pen.text((i*width+18,26),caption,fill='white',font=font(22,True),anchor='lm')
+        for row,(view,crop) in enumerate(views):
+            az,el,d,f,u,v = c['photo_cameras'][view]
+            cam = camera(az,el)
+            light = (.65,1,.7 if abs(az)<90 else -.7)
+            with Image.open(root/'photos'/(view+'.jpg')) as photo:
+                # Camera fits and crops are in pixels on a 1280 x 960 copy.
+                assert photo.size==(2560,1920), view
+                ref = photo.crop(tuple(2*x for x in crop))
+            images = [ref]
+            centre = np.array([u-crop[0],v-crop[1]])*2
+            for model in (previous,current):
+                projected = {}
+                for k,faces in model.items():
+                    rel = (np.asarray(faces)-[0,720,0])@cam.T
+                    # Reciprocal depth is affine in screen space.
+                    inv = 1/(d-rel[:,:,2:3])
+                    projected[k] = np.concatenate((rel[:,:,:2]*f*inv*2+centre,inv*1e7),axis=2)
+                images.append(render(model,cam,ref.size,0,0,1,'ec773d',light,projected)[0])
+            board.paste(sheet(images,width,height,3),(0,52+row*height))
+        board.save(root/'checks'/f'model-{name}.png')
+
+
 def check(root):
     c = runpy.run_path(str(root/'docs/stations.py'))
     code,key,color = c['code'],c['key'],c['color']
@@ -150,9 +199,10 @@ def check(root):
     if mode=='game':
         for tag,faces in json.loads(draft.read_text()).items():
             np.testing.assert_allclose(data[tag],faces,atol=.001,rtol=0)
+    drawings = root/'docs/cad' if (root/'docs/cad').is_dir() else root
     panels = []
     for name,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('top',camera(90,90))]:
-        ref = Image.open(root/(name+'.png')).convert('RGB')
+        ref = Image.open(drawings/(name+'.png')).convert('RGB')
         u,v,k = c['images'][name]
         model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color)
         img = overlay(ref,ids,normals)
@@ -174,6 +224,9 @@ def check(root):
     if mode=='game':
         panel.save(dest/'model-quarters.png')
         lamp_views(data,color).save(dest/'model-lamps.png')
+        prior = work/'before'/(key+'.json')
+        if 'photo_cameras' in c and prior.is_file():
+            photo_comparisons(root,c,json.loads(prior.read_text()),data)
     if mode!='before':
         angles = []
         shell = {m:t for m,t in data.items() if m!='rim' and not m.startswith('wheel')}

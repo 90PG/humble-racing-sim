@@ -1045,6 +1045,62 @@ test('the Prius hatches have a glazed strip under the blade and Aqua has one roo
   }
 });
 
+test('NHP10 traffic signals blink in the bumper and the upper tail lens, independently of braking',()=>{
+  const {shell}=models.hybrid12,{frontIndicator,rearIndicator}=CAR_SHAPES.hybrid12;
+  const ray=new T.Raycaster(),matrix=new T.Matrix4(),center=new T.Vector3(),color=new T.Color();
+  shell.updateMatrixWorld(true);
+  const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
+  const car={id:0,type:'hybrid12',x:0,y:0,z:0,fx:0,fz:1,yaw:0,style:0,halfWidth:.8475,halfLength:2};
+  const origin={x:0,z:0};
+  try{
+    for(const side of [-1,1]){
+      car.indicator=side;
+      car.braking=false;
+      fleet.render([car],origin,.1,1);
+      const blink=fleet.meshes.find(m=>m.name==='Traffic indicators');
+      const tail=fleet.meshes.find(m=>m.name==='Traffic hybrid12 tail');
+      const paint=fleet.meshes.find(m=>m.name==='Traffic hybrid12 paint');
+      assert.equal(paint.material.roughness,models.hybrid12.paint.roughness);
+      assert.equal(blink.count,2);
+      const body=new T.Matrix4();
+      tail.getMatrixAt(0,body);
+      body.invert();
+      for(const [i,[x,y,z]] of [rearIndicator,frontIndicator].entries()){
+        const sign=i===0?-1:1;
+        blink.getMatrixAt(i,matrix);
+        center.setFromMatrixPosition(matrix.premultiply(body));
+        mm(center.x,side*x*1000,'Aqua indicator side');
+        mm(center.y,y*1000,'Aqua indicator height');
+        mm(center.z,(z+sign*.018)*1000,'Aqua indicator clearance');
+        assert.ok(i?y<.56:y>1.05,'Aqua indicator in the wrong lamp');
+        ray.set(new T.Vector3(side*x,y,3*sign),new T.Vector3(0,0,-sign));
+        const hit=ray.intersectObject(shell)[0];
+        mm(hit.point.z,z*1000,'Aqua signal on its lens');
+        if(i)assert.equal(hit.object.material.color.getHex(),0x939ea5);
+        else assert.equal(hit.object.material,player.tail);
+        // Check the rendered footprint, including the narrow top of each lens.
+        const box=new T.Box3().setFromBufferAttribute(blink.geometry.attributes.position).applyMatrix4(matrix);
+        mm(box.max.x-box.min.x,36,'Aqua indicator width');
+        mm(box.max.y-box.min.y,44,'Aqua indicator height');
+        for(const u of [box.min.x,box.max.x])for(const v of [box.min.y,box.max.y]){
+          ray.set(new T.Vector3(u,v,3*sign),new T.Vector3(0,0,-sign));
+          const corner=ray.intersectObject(shell)[0];
+          assert.equal(corner.object,hit.object,'Aqua indicator spills past lens');
+          assert.ok(sign>0?box.max.z>corner.point.z:box.min.z<corner.point.z,'hidden indicator corner');
+        }
+      }
+      tail.getColorAt(0,color);
+      const running=color.r;
+      car.braking=true;
+      fleet.render([car],origin,.5,1);
+      assert.equal(blink.count,0);
+      tail.getColorAt(0,color);
+      assert.ok(color.r>running&&color.r===color.g&&color.g===color.b);
+      assert.equal(tail.material.color.getHex(),0xe32032);
+    }
+  }finally{fleet.dispose()}
+});
+
 test('NHP10 has an upturned chin, a rising sill crease and a recess below the hatch handle',()=>{
   const body=models.hybrid12.shell.children[0],ray=new T.Raycaster();
   body.updateWorldMatrix(true,false);
@@ -1061,11 +1117,62 @@ test('NHP10 has an upturned chin, a rising sill crease and a recess below the ha
       ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
       return ray.intersectObject(body)[0];
     };
-    const width=y=>side*flank(y,-.66).point.x;
-    assert.ok(width(.374)>width(.27)+.01 && width(.374)>width(.468)+.005,'rear door crease');
+    // Toyota's side drawing runs from 342 mm under the front door up to
+    // 500 mm just ahead of the rear arch. Check relief along both runs.
+    for(const [z,h] of [[.65,.349],[-.18,.383],[-.66,.47],[-.8,.5]]){
+      const width=y=>side*flank(y,z).point.x;
+      assert.ok(width(h)>width(h-.09)+.01&&width(h)>width(h+.09)+.005,'Aqua lower crease at '+z);
+    }
     // The A-pillar and lamp corners define one flat wing, with no diagonal highlight.
     const normal=flank(.85,1.22).face.normal;
     assert.ok(normal.dot(flank(.94,1.22).face.normal)>.99999,'front fender plane');
+  }
+});
+
+test('Aqua carries the C pillar and shoulder into a single tall red lamp on each side',()=>{
+  const {shell,paint,roof}=models.hybrid12,ray=new T.Raycaster();
+  shell.updateMatrixWorld(true);
+  assert.equal(roof.roughness,paint.roughness);
+  assert.ok(paint.roughness>=.44&&paint.roughness<=.54,'Aqua C pillar highlight');
+  const lamps=shell.children.filter(m=>m.material===player.tail);
+  assert.equal(lamps.length,1);
+  assert.equal(lamps[0].geometry.attributes.color,undefined);
+  for(const side of [-1,1]){
+    const flank=(y,z)=>{
+      ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+      return ray.intersectObject(shell)[0];
+    };
+    // Follow each flat facet across material and mesh boundaries. The
+    // upper rail meets the spoiler, the three lower facets meet the lens.
+    const strip=(samples,end,material=player.tail)=>{
+      const first=flank(...samples[0]);
+      for(const [y,z,expected] of [...samples.map(p=>[...p,paint]),[...end,material]]){
+        const hit=flank(y,z);
+        assert.equal(hit.object.material,expected,'Aqua material at '+[y,z]);
+        assert.ok(first.face.normal.dot(hit.face.normal)>.99999,'Aqua tilted facet at '+[y,z]);
+        const normals=hit.object.geometry.attributes.normal;
+        for(const vertex of [hit.face.a,hit.face.b,hit.face.c]){
+          const normal=new T.Vector3().fromBufferAttribute(normals,vertex);
+          assert.ok(normal.dot(first.face.normal)>.99999,'Aqua shading normal at '+[y,z]);
+        }
+        assert.ok(Math.abs(hit.point.clone().sub(first.point).dot(first.face.normal))<.00001);
+      }
+      return first.face.normal;
+    };
+    const rail=strip([[1.32,-1.15],[1.3,-1.28],[1.265,-1.37]],[1.285,-1.575],roof);
+    const pillar=strip([[1.11,-1.13],[1.22,-1.2],[1.1,-1.28],[1.24,-1.32],[1.17,-1.43]],[1.12,-1.53]);
+    const shoulder=strip([[1.018,-1.31],[.99,-1.39],[1.01,-1.43]],[1.008,-1.54]);
+    const flankPanel=strip([[.85,-1.36],[.81,-1.45],[.883,-1.51],[.636,-1.615],[.692,-1.68]],[.88,-1.59]);
+    assert.ok(rail.y>pillar.y+.1,'Aqua fold above the rear side window');
+    assert.ok(shoulder.y>pillar.y+.12&&shoulder.y>flankPanel.y+.25,'Aqua raised shoulder');
+    // A red blade reaches the roof lip, without a separate round centre
+    // or a gap at the junction of the rear window and the hatch.
+    for(const [height,x0,x1] of [[.76,.61,.68],[.93,.61,.74],[1.01,.61,.72],[1.12,.59,.65],[1.21,.57,.60]]){
+      for(let x=x0;x<=x1+.00001;x+=.005){
+        ray.set(new T.Vector3(side*x,height,-3),new T.Vector3(0,0,1));
+        assert.ok(ray.intersectObject(shell)[0]?.object===lamps[0],'Aqua split lens at '+[side*x,height]);
+      }
+    }
   }
 });
 
@@ -1580,8 +1687,11 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
       [[780,564,756,1926,2063],[920,572,731,1860,2028],[1000,576,702,1821,1999]]],
     liftback10:[[[725,501,795,1769,2044],[775,526,798,1676,1991],[805,553,793,1617,1944]],
       [[750,589,756,1963,2052],[910,588,749,1839,2017],[1010,587,737,1764,1994]]],
+    // Aqua S before the facelift. Follow the outside of the housing,
+    // including the taper under the spoiler and the diagonal cut below.
     hybrid12:[[[750,475,765,1607,1894],[785,535,765,1571,1838],[880,690,740,1498,1611]],
-      [[870,595,735,1566,1721],[1040,595,765,1458,1658],[1150,575,700,1492,1596]]],
+      [[760,595,700,1670,1730],[870,595,750,1566,1721],[965,595,765,1500,1695],
+       [1040,595,715,1458,1658],[1150,575,655,1492,1596],[1205,565,620,1516,1563]]],
     evo3:[[[620,350,760,1700,1955],[657,355,775,1675,1945],[700,375,745,1710,1925]],
       [[725,300,760,1970,2150],[780,300,790,1925,2150],[837,295,755,1970,2150]]],
     // E-EK9 pre-facelift units, including the lens around the fender.
