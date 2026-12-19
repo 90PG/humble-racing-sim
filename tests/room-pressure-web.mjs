@@ -1,0 +1,347 @@
+import {observeQueues} from './fixtures/queue-monitor.mjs';
+import assert from 'node:assert/strict';
+import {setTimeout as delay} from 'node:timers/promises';
+import {roomPages,report} from './fixtures/room-pages.mjs';
+import {point} from './fixtures/road-page.mjs';
+import {openDriver,roadStart,onAll} from './fixtures/road-room.mjs';
+
+const group=process.env.GROUP||'cluster';
+const duration=Number(process.env.SECONDS_RUN||1200);
+const spread=['spread','reunion'].includes(group);
+const ids=spread?['A','D','G',group==='spread'?'H':'E']:['A','A','A','A'];
+const anchors=names=>names.map(id=>({id,...point(id).observedRuntimeRoad.position,way:point(id).observedRuntimeRoad.way}));
+
+function observe({group,index}){
+  const w=game.roadWorld;
+  const m=window.metrics={up:0,down:0,queue:0,steps:[],frames:[],ack:[],draw:[],cost:[],contacts:[],peaks:0,
+    events:new Set(),collisions:0,crossings:0,swaps:0,air:0,waiting:0,peakSpeed:0,input:new Map(),controls:0};
+  function connect(){
+    const ws=net.ws;
+    if(!ws||m.socket===ws)return;
+    m.socket=ws;
+    const send=ws.send.bind(ws),receive=ws.onmessage;
+    const size=msg=>msg.byteLength??new TextEncoder().encode(msg).length;
+    const lag=group==='weak'&&index===1?125:0;
+    const late=fn=>{if(lag)setTimeout(()=>{if(ws.readyState===1)fn()},lag);else fn()};
+    ws.send=msg=>{
+      m.up+=size(msg);
+      m.queue=Math.max(m.queue,ws.bufferedAmount);
+      if(!w.host&&msg.byteLength===16){
+        const view=new DataView(msg.buffer??msg);
+        m.input.set(view.getUint16(10),performance.now());
+        if(m.input.size>200)m.input.delete(m.input.keys().next().value);
+      }
+      if(typeof msg==='string')send(msg);else late(()=>send(msg));
+    };
+    ws.onmessage=e=>{
+      m.down+=size(e.data);
+      if(typeof e.data==='string')return receive(e);
+      late(()=>{
+        const seq=w.me.ack;
+        receive(e);
+        if(w.me.ack!==seq&&m.input.has(w.me.ack)){
+          m.ack.push(performance.now()-m.input.get(w.me.ack));
+          m.input.delete(w.me.ack);
+        }
+      });
+    };
+  }
+  connect();
+  let previous;
+  let lastDraw;
+  window.onRoadDraw=(t,cost)=>{
+    if(lastDraw!=null)m.draw.push(t-lastDraw);
+    lastDraw=t;
+    m.cost.push(cost);
+  };
+  function render(t){
+    if(previous!=null)m.frames.push(t-previous);
+    previous=t;
+    if(game.roadWorld===w)requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+  const controls=game.input.state;
+  // Use the host simulation clock. A stalled network reader must not
+  // count as a stopped driver, and following a queue is not a cycle.
+  m.waitCycle={seconds:0};
+  function measureQueue(tick,cars){
+    const {peak,longest,samples}=window.observeQueue(tick,cars);
+    m.waitCycle=peak;
+    m.stop=longest;
+    for(const {ids,age} of samples){
+      const pair=cars.filter(c=>ids.includes(c.id));
+      const near=cars.filter(c=>pair.some(b=>Math.hypot(c.x-b.x,c.z-b.z)<28));
+      const trace=near.map(c=>{
+        const {id,type,x,y,z,at,fx,fz,speed,halfWidth,halfLength,rearLength,trailer,still,reason,leaderId,gap,controlGap}=c;
+        return {id,type,x,y,z,at,fx,fz,speed,halfWidth,halfLength,rearLength,trailer,still,reason,leaderId,gap,controlGap,
+          road:c.edge?.road.label,
+          nodes:c.path?.nodes.filter(n=>Math.abs(n.at-at)<35).map(n=>({
+            id:n.id,d:n.at-at,width:n.width,turn:n.turn,fx:n.fx,fz:n.fz,offset:n.offset,point:[n.point.x,n.point.z],
+            way:n.edge.road.id,dir:n.edge.dir,lane:n.edge.lane})),
+          points:c.path?.points.filter(p=>p.at>at-25&&p.at<at+45).map(p=>[p.x,p.y,p.z,p.at,p.edge.road.id,p.edge.from,p.edge.to])};
+      });
+      (m.incidents??=[]).push({tick,age,ids,trace});
+    }
+  }
+  let last=performance.now(),remainder=0;
+  m.timer=setInterval(()=>{
+    if(game.roadWorld!==w){clearInterval(m.timer);return}
+    connect();
+    const now=performance.now();
+    remainder+=Math.min(250,now-last)*.06;
+    last=now;
+    const n=Math.min(12,Math.floor(remainder));
+    remainder-=n;
+    for(let j=0;j<n;j++){
+      const time=w.clock.tick/60,s=time%60;
+      // Seat 2 leads the queue at A. The lead car brakes first, the third
+      // steers into the gap and the last two brake too late.
+      const place=[1,0,2,3][index];
+      const rolling=group==='cluster'&&time<10&&s>.35+place*.33&&s<2.1+place*.92;
+      const pedal=group==='weak'&&s>1&&s<1.8&&time<365;
+      const steer=rolling&&index===2&&s>2&&s<3.2?(s<2.6?.19:-.19):0;
+      Object.assign(controls,{throttle:rolling?.62:pedal?.22:0,brake:rolling||pedal?0:1,
+        handbrake:!(rolling||pedal),steer,reverseRequest:false});
+      if(rolling||pedal)m.controls++;
+      const a=performance.now();
+      runRoadStep(1/60);
+      m.steps.push(performance.now()-a);
+      if(w.host){
+        const traffic=game.traffic;
+        if(w.clock.tick%60===0)measureQueue(w.clock.tick,traffic.cars);
+        m.peaks=Math.max(m.peaks,traffic.cars.length);
+        if(traffic.cars.length>64)throw Error('capacity');
+        for(const p of w.players){
+          const c=p.car;
+          m.peakSpeed=Math.max(m.peakSpeed,Math.abs(c.speed));
+          if(c.roadBoundary?.state==='waiting')m.waiting++;
+          if(!p.transferring&&w.clock.tick%6===0&&p.track){
+            const {x,y,z}=c.position;
+            const dy=y-p.track.contactHeight(x,z,p.index,c.refY);
+            if(!Number.isFinite(dy)||Math.abs(dy)>1.5)m.air++;
+          }
+        }
+      }
+    }
+  },12);
+  const seen=new WeakSet();
+  window.pressureRead=()=>{
+    const flow=game.traffic;
+    const ids=(w.host?flow.cars:w.reader.sample()).map(c=>c.tripId);
+    if(new Set(ids).size!==ids.length)throw Error('duplicate trip');
+    for(const event of w.events){
+      if(seen.has(event))continue;
+      seen.add(event);
+      if(event.type==='collision'||event.type==='driver-contact'){
+        if(m.events.has(event.eventId))throw Error('duplicate contact');
+        m.events.add(event.eventId);
+        m.collisions++;
+        m.contacts.push(event.seats?[event.tick,'drivers',...event.seats]:[event.tick,event.otherKind,event.otherId,event.id]);
+      }else if(event.type==='crossing')m.crossings++;
+    }
+    const {up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings}=m;
+    const stats={tick:w.clock.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
+      waitCycle:m.waitCycle,stop:m.stop,cycles:m.incidents?.splice(0),pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
+      socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
+      detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),
+      draw:m.draw.splice(0),cost:m.cost.splice(0),
+      blocked:flow.cars.filter(c=>c.reason).map(c=>[c.id,c.reason,c.leaderId]),
+      cars:w.players.map(p=>[p.id,p.revision,p.car.position.x,p.car.position.z]),
+      step:m.steps.splice(0),frame:m.frames.splice(0),ack:m.ack.splice(0),
+      count:flow.population.length,detail:flow.cars.length,arrivals:w.arrivals.size,
+      version:w.clock.environmentVersion,transferring:!!w.me.transferring};
+    m.up=m.down=m.queue=0;
+    return stats;
+  };
+}
+
+const drawEvery=Number(process.env.DRAW_EVERY||1);
+const series=['step','frame','draw','cost','ack','up','down'];
+function metrics(values,limit){
+  if(!values.length)return null;
+  let over=0,longest=0,streak=0;
+  for(const n of values){
+    if(n>limit){over+=n;streak+=n;longest=Math.max(longest,streak)}
+    else streak=0;
+  }
+  const sorted=values.slice().sort((a,b)=>a-b);
+  return {count:values.length,mean:values.reduce((a,b)=>a+b,0)/values.length,
+    p95:sorted[Math.ceil(.95*sorted.length)-1],max:sorted.at(-1),
+    ...(limit?{limit,overMs:over,longestMs:longest,pauses100:sorted.filter(n=>n>100).length}:{})};
+}
+function summarize(samples,elapsed){
+  return samples.map(({up,down,span,...data},index)=>{
+    const calc=(rows,limit)=>({
+      ...metrics(rows),limit,overSeconds:rows.reduce((t,v,i)=>t+(v>limit?span[i]:0),0),
+      average:rows.reduce((s,n,i)=>s+n*span[i],0)/elapsed});
+    return {...Object.fromEntries(Object.entries(data).map(([k,v])=>[k,metrics(v,k==='step'?12:k==='ack'?null:33)])),
+      up:calc(up,index?30000:100000),down:calc(down,30000)};
+  });
+}
+async function gather(h,points){
+  return h.evaluate(async anchors=>{
+    const w=game.roadWorld;
+    if(w.arrivals.size)throw Error('unfinished transfer');
+    for(const [i,p] of w.players.entries()){
+      const member=net.members.find(m=>m.id===p.id);
+      w.arrivals.set(p.id,{seat:-p.id,anchor:anchors[i],member,p,next:w.clock.tick+i*30});
+    }
+    await updateRoadWindows(w);
+  },anchors(points));
+}
+async function outage(page){
+  await page.evaluate(()=>{
+    const connect=netConnect;
+    window.ticketBefore=net.ticket;
+    window.dropTime=performance.now();
+    netConnect=(fn,reconnect)=>{
+      if(reconnect&&performance.now()-window.dropTime<5000)return netRetry();
+      return connect(fn,reconnect);
+    };
+    net.ws.close(4001);
+  });
+}
+async function rejectExtra(h,relay,code){
+  const reason=await h.evaluate(({relay,code})=>new Promise((resolve,reject)=>{
+    const ws=new WebSocket(relay);
+    ws.onopen=()=>ws.send(JSON.stringify({...netDescriptor('nz-wellington','road'),t:'join',code,canResume:true,car:'e90'}));
+    ws.onmessage=e=>{ws.close();resolve(JSON.parse(e.data).reason)};
+    ws.onerror=()=>reject(Error('extra connection'));
+  }),{relay,code});
+  assert.equal(reason,'full');
+  return reason;
+}
+
+assert.ok(['cluster','spread','reunion','weak'].includes(group));
+assert.ok(duration>0&&Number.isInteger(drawEvery)&&drawEvery>0);
+await roomPages(async({open,relay,browser})=>{
+  const pages=[];
+  for(const id of ids)pages.push(await openDriver(open,id,{car:'c6z06'},drawEvery));
+  const [h,,d]=pages;
+  if(process.env.SEED){
+    const seed=Number(process.env.SEED);
+    assert.ok(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff);
+    // Override the fixture's copy of the start message on every page.
+    // No public client can select a network seed.
+    await onAll(pages,seed=>{
+      const start=openRoadWorld;
+      openRoadWorld=message=>start({...message,seed});
+    },seed);
+  }
+  const config=group==='spread'?{traffic:'busy',time:'night',weather:'rain'}:{traffic:'auto',time:'morning'};
+  const code=await roadStart(pages,ids,config);
+  const fifth=await rejectExtra(h,relay,code);
+  await h.evaluate(()=>game.traffic.addressesLoaded);
+  const input=await h.evaluate(()=>({seed:game.roadWorld.room,round:game.roadWorld.clock.round,build:net.roomV2.build,
+    climate:net.config,stage:game.stageDef.id}));
+  const trace=[],transfers=[],samples=ids.map(()=>Object.fromEntries([...series,'span'].map(k=>[k,[]])));
+  const interval=duration>=1200?3:1;
+  const totalRounds=duration>=1200?10:1;
+  const gap=duration/(totalRounds*2+1);
+  const renderer=await h.evaluate(()=>{
+    const gl=game.renderer.getContext();
+    return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+  });
+  const header={group,ids,duration,drawEvery,interval,browser:browser.version(),renderer,input,fifth};
+  console.log('Pressure',header);
+  let dropped,recovered,destination;
+  await h.evaluate(observeQueues);
+  const start=Date.now();
+  await Promise.all(pages.map((page,index)=>page.evaluate(observe,{group,index})));
+  let previous=0,nextLog=0;
+  while(previous<duration){
+    await delay(1000*interval);
+    const rows=await onAll(pages,()=>window.pressureRead());
+    const elapsed=(Date.now()-start)/1000;
+    for(const [i,row] of rows.entries()){
+      const store=samples[i],span=elapsed-previous;
+      store.span.push(span);
+      for(const k of series){
+        if(k==='up'||k==='down'){store[k].push(row[k]/span);continue}
+        store[k].push(...row[k]);delete row[k];
+      }
+      assert.equal(row.people,4);
+      assert.equal(row.air,0,JSON.stringify(row.cars));
+      assert.ok(row.detail<=64);
+      if(group!=='weak'||i!==2)assert.equal(row.socket,1);
+    }
+    const host=rows[0];
+    trace.push({elapsed,rows});
+    if(group==='weak'){
+      if(!dropped&&elapsed>=Math.min(60,duration*.2)){
+        dropped=elapsed;
+        await outage(d);
+      }else if(dropped&&!recovered){
+        recovered=await d.evaluate(()=>net.ticket&&net.ticket!==window.ticketBefore&&!net.recovering&&
+          !game.roadWorld.stalled&&!game.roadWorld.reader.needsBase?performance.now()-window.dropTime:null);
+        if(recovered)console.log('Rejoined after',recovered,'ms');
+      }
+    }
+    if(group==='reunion'){
+      if(destination&&!host.arrivals&&rows.every(r=>!r.transferring&&!r.pending.pending)){
+        const points=anchors(destination);
+        const arrived=host.cars.every(([,rev,x,z],i)=>Math.hypot(x-points[i].x,z-points[i].z)<150&&
+          rows.every(r=>r.cars[i][1]===rev));
+        if(arrived&&new Set(destination).size===host.pending.resident){
+          Object.assign(transfers.at(-1),{end:elapsed,resident:host.pending.resident});
+          console.log('Transfer',transfers.length,transfers.at(-1));
+          destination=null;
+        }
+      }
+      if(!destination&&transfers.length<totalRounds*2&&elapsed>=(transfers.length+1)*gap){
+        destination=transfers.length%2?ids:ids.map(()=>'C');
+        transfers.push({start:elapsed,destination});
+        await gather(h,destination);
+      }
+    }
+    if(elapsed>=nextLog||elapsed>=duration){
+      const perf=summarize(samples,elapsed);
+      console.log(group,Math.floor(elapsed),'s',host.tick,'ticks',host.peaks,'peak',host.pending.resident,
+        'windows, step p95',perf[0].step?.p95,'draw p95',perf.map(p=>p.draw?.p95),'heap MB',rows.map(r=>Math.round(r.heap/1e6)));
+      report('pressure',{...header,elapsed,transfers,dropped,recovered,perf,trace});
+      nextLog+=duration>=1200?60:5;
+    }
+    previous=elapsed;
+  }
+  // Compare identical publication ticks after draining any delayed packets.
+  await h.evaluate(()=>{
+    clearInterval(metrics.timer);
+    const w=game.roadWorld;
+    sendRoadDrivers(w);
+    publishRoadTraffic(w,true);
+  });
+  const bases=await h.evaluate(()=>game.roadWorld.streams.stats());
+  await Promise.all(pages.slice(1).map((p,i)=>p.waitForFunction(base=>game.roadWorld.reader.base===base,
+    bases.find(b=>b.id===i+2).base,{timeout:15000})));
+  const final=await onAll(pages,()=>{clearInterval(metrics.timer);return window.pressureRead()});
+  for(const row of final)for(const k of ['step','frame','ack','draw','cost'])delete row[k];
+  const perf=summarize(samples,previous),rate=final[0].tick/previous;
+  const budget={rate,step:perf[0].step.p95<=12,drawing:drawEvery===1&&perf.every(p=>p.draw?.p95<=33),
+    up:perf[0].up.average<=100000,down:perf.slice(1).every(p=>p.down.average<=30000)};
+  report('pressure',{...header,elapsed:previous,dropped,recovered,transfers,perf,budget,trace,final});
+  console.log('Final',budget,final.map(r=>[r.tick,r.detail,r.collisions,r.crossings]),'ack',perf.map(p=>p.ack?.p95));
+  assert.equal(bases.length,3);
+  assert.ok(final[0].peaks>0);
+  assert.ok(final[0].waitCycle.seconds<60,JSON.stringify(final[0].waitCycle));
+  assert.ok(final.every(r=>r.tick===final[0].tick&&!r.stalled&&r.people===4));
+  for(const guest of perf.slice(1))assert.ok(guest.ack?.count>0);
+  if(group==='weak'){
+    assert.ok(recovered>=5000&&recovered<15000);
+    assert.ok(perf[1].ack.p95>=240);
+  }
+  if(group==='reunion'){
+    assert.equal(transfers.filter(t=>t.end).length,2*totalRounds);
+    assert.equal(final[0].pending.resident,4);
+  }
+  if(group==='cluster'){
+    assert.ok(final[0].peakSpeed>3);
+    const pairs=i=>trace.flatMap(t=>t.rows[i].contacts).concat(final[i].contacts);
+    assert.ok(pairs(0).some(pair=>pair[1]==='drivers'),'missing driver contact');
+    for(let i=1;i<4;i++)assert.deepEqual(pairs(i),pairs(0));
+    for(const r of final.slice(1)){
+      assert.deepEqual(r.ids,final[0].ids);
+      assert.equal(r.collisions,final[0].collisions);
+      assert.equal(r.crossings,final[0].crossings);
+    }
+  }
+},{road:true,env:{RELAY_ROAD_CAPACITY:'4'}});

@@ -81,7 +81,7 @@ function roamDrive(dt){
     roamCtl.uT=roamCtl.stuckT=roamCtl.revT=roamCtl.lowT=roamCtl.tries=0;
   }
   st.reverseRequest=false;
-  const flow=game.traffic?.track===game.track?game.traffic:null;
+  const flow=game.roadWorld||game.traffic?.track===game.track?game.traffic:null;
   const conditions=game.simulation&&RallyRuntime.pilotConditions(game.car,game.simulation,
     game.weather,settings.abs!==false,SURFACE_PARAMS.tarmac.mu);
   const pilot=RallyRuntime.pilotPlan(nav,game.track,game.car,game.weather?.wet,conditions);
@@ -151,6 +151,11 @@ function roamDrive(dt){
     }
     const dLast=Math.hypot(px-roamCtl.rx,pz-roamCtl.rz);
     roamCtl.resetN=dLast<120?roamCtl.resetN+1:1;roamCtl.rx=px;roamCtl.rz=pz;
+    if(game.roadWorld){
+      // Local pilot recovery cannot teleport a room vehicle up the route.
+      game.race.resetCar();
+      return;
+    }
     const ahead=roamCtl.resetN>=3?600:150;
     const k=roamIdxAt(cum,p0,cum[p0]+ahead);
     game.car.reset(route[k],{point:nav.points[k],yaw:nav.hd[k]});
@@ -169,7 +174,10 @@ function roamDrive(dt){
     return;
   }
   // —— 油门/刹车/转向 ——
-  const dv=vTarget-v;
+  // On long descents the local prediction may still be below the speed
+  // limit while the latest authoritative sample already calls for braking.
+  const remote=game.roadWorld?.me?.correction;
+  const dv=vTarget-(remote?.age<.25?Math.max(v,remote.speed):v);
   if(v<1.8&&pilot.grade[p0]>.035&&dv>.6){
     // Release spinning tyres before feeding power back on a steep launch.
     const slip=Math.abs(game.car.wheelspin||0);

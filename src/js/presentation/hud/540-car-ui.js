@@ -1,6 +1,7 @@
 function nextCarType(){const idx=CAR_ORDER.indexOf(settings.car);return CAR_ORDER[(idx+1)%CAR_ORDER.length]}
 const DRIVE_LABELS={rwd:['carSpec.drive.rwd','RWD'],awd:['carSpec.drive.awd','AWD'],fwd:['carSpec.drive.fwd','FWD']};
 function selectCar(type,toast=false){
+  if(net.roomV2&&net.state!=='lobby'){game.race?.message(t('net.error.state'),1.6);return}
   const tt=CAR_ORDER.includes(type)?type:'c6z06',sp=CAR_SPECS[tt];
   if(tt!==settings.car)game.race?.markCarChanged();
   settings.car=tt;

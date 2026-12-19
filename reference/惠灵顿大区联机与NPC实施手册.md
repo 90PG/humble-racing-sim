@@ -1,6 +1,6 @@
 # 惠灵顿大区联机与 NPC 实施手册 · Luna
 
-配套 [总体计划](./部署版多人联机与NPC混合驾驶计划.md) · 依据仓库 `2dbffa5`。本文是未来开发工单，所有卡均待执行。文件路径从仓库根目录算起。写有「拟建」的接口、消息、测试文件和开关均为设计建议。
+配套 [总体计划](./部署版多人联机与NPC混合驾驶计划.md) · 依据仓库 `2dbffa5`。本文是开发工单，执行状态见末尾进度记录。文件路径从仓库根目录算起。写有「拟建」的接口、消息、测试文件和开关均为设计建议。
 
 ## 先读这一页
 
@@ -216,4 +216,438 @@ A、B、D 取自 [单机车流脚本](../tests/nz-traffic-web.py)，C、F 取自
 | 未覆盖 | 缺失条件、可独立继续的卡、需重跑的场景 |
 | 后续 | 下一卡号及开始前必须满足的条件 |
 
-**当前进度**　W00–W24 均未执行。建议第一轮只完成 W00–W02 并复核样本。若 A 与 G 的物理查询依赖同一显示窗口，应在 W07 优先解决，避免在网络层重复补偿地图错误。
+**当前进度**　W00–W19 已记录本机证据，独立设备待验证。W20 重测路口让行和四人压力。W21–W24 依次待验收。
+
+### 复核说明 · 2026-12-19
+
+- W20 同区与弱网原始长测中的等待环持续 746 秒和 223 秒。静态回放 `w20-yield-fixed-long` 只测得 5 秒的等待标记，试验代码会在车辆仍未移动时清除标记，撤销该结论。复测须结合实际行驶距离。保留 `/tmp/wellington-w00-20261219/` 下原始日志。
+- 工作区预检 `npm test` 和 `npm run test:race` 通过。`npm run test:net` 在 30.6 秒测到 19.50 米偏差，原因待查。`npm run build:zcode` 使用当时的 HEAD，未包含未提交的道路房功能。W21 另验候选快照。
+- W22–W24 的三个试验模块只做了独立接口测试，尚未用于实际驾驶。草稿已从运行路径移出，按依赖顺序接入和验收。
+
+### W00 执行记录 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 待验证。基线命令已执行，保留一项旧失败与一项环境缺失 |
+| 输入 | HEAD `35734a58bb0516a51c05672325ef40177a5d4a80`，Node `v25.4.0`，Darwin arm64 / Apple M4。当前工作区含已有未提交修改，包含车辆、碰撞、表现层及页面，结果对应此工作区。初始状态留在 `/tmp/wellington-w00-20261218/git-status.log` |
+| 实现 | 本卡仅更新实施手册进度，采集现有功能基线 |
+| 验证 | `node tests/architecture.js` 通过 44 项检查，日志 `architecture.log`。`node --test tests/relay.test.mjs tests/nz-traffic.test.mjs tests/traffic-body.test.mjs` 通过 28/28，日志 `traffic-relay.log`。`node --test tests/nz-stream-window.test.mjs tests/nz-stream-coverage.test.mjs tests/nz-zcode.test.mjs` 通过 22/22，日志 `stream.log` |
+| 失败与复现 | `node harness/net.js --quick` 退出 1，中继协议段通过，引擎段在 `320-car-object.js:72` 抛出 `ReferenceError: buildMountainBike is not defined`，调用链为 `makeCar → init-房主 → harness/net.js:365`，原始日志 `net.log`。台架启动本机中继并显式注入 `ws://127.0.0.1:<PORT>/ws` |
+| 浏览器验证 | `python3 tests/nz-traffic-web.py --url http://127.0.0.1:8147 --drive --seconds 300 --out /tmp/wellington-w00-20261218/web` 在导入阶段退出 1，缺少 Python `playwright`，日志 `web.log`。浏览器未启动，加载时间、帧时、NPC 数、实际浏览器连接地址、完整驾驶回归均未验证 |
+| 未覆盖 | 独立设备、浏览器版本和画质实测未取得。日志均位于本机 `/tmp/wellington-w00-20261218/`，临时目录清理后需重新采集。五个所需地图包齐全，摘要见下表 |
+| 后续 | 先定位旧联机台架装配缺失并重跑，补齐浏览器依赖与 300 秒实驶证据，再复核 W00。W01 依赖 W00，当前尚无依赖已满足的后续卡 |
+
+地图输入摘要采用 SHA-256，文件为本地包。
+
+| 文件 | SHA-256 |
+|---|---|
+| `maps/nz-wellington.gz` | `d672089728a6bbee5beefcee5a4b7c66dc892f9599943cad1a9da70b5962fbbb` |
+| `maps/nz-addr-wellington.gz` | `9848c5f8ca87635686abb820d3dbe63dbbd0bf14eaf84099e178fd4ba389c7b1` |
+| `maps/nz-detail-wellington.gz` | `1faa797d19822893bda7a7eb5f61866bd8ba4809a87056cae51b3fe75545ceed` |
+| `maps/nz-skin-wellington.gz` | `694130a29352cc518a47a7f38baff4d7f5834a530c4412504500385a42bb19dd` |
+| `maps/nz-streets.gz` | `cf668f414b8d33f44df56ef1cadcb756b55982e25e61cdb1584e7daba6ee5483` |
+
+
+### W00–W02 续做记录 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 基线采集已完成，完整实驶待验证。W01 · 待验证。W02 · 进行中 |
+| 输入 | 沿用上表 HEAD 和地图摘要，当前工作区。仅本机 Apple M4，单实例 Chromium headless 160.0.8195.19。临时预览 `http://127.0.0.1:8149/`，关闭影像、高画质、1360×800 |
+| W00 实现与复测 | `harness/net.js`、`harness/race.js` 按 `build.js` 顺序补载 `311-mountain-bike.js`。`node harness/net.js --quick` 通过，中继与双引擎均通过，20 秒模拟，贴合 P95 5.69 m，原始失败日志保留。`node harness/race.js --laps 1 --opp 3 --quiet` 完赛通过，`node harness/race.js --contacts --opp 2` 通过 30/60/120/144/240 Hz 正逆序碰撞验证。日志分别为 `net-retest.log`、`race-retest.log`、`race-contacts.log` |
+| W00 浏览器证据 | 默认 Python 仍缺 Playwright。临时 venv 安装第一次遇 ENOSPC，清理本任务失败构建后重试下载。复用本机已有 JS Playwright 与 Chromium，实际进入 Lambton Quay。`browser-smoke.json` 记录加载 41278 ms，35 个帧间隔样本、P95 300 ms、最大 300 ms，行程 449、详细车 2、可见车 0、页面异常 0。样本不足 120，性能未达建议门槛，完整 300 秒脚本尚未通过。该次仅是诊断短测 |
+| W00 测试采集 | `tests/nz-traffic-web.py` 增加每点加载时间、浏览器、画质、120 帧间隔 P95/最大值、行程/详细/可见车数 JSON 输出。`python3 -m py_compile tests/nz-traffic-web.py` 通过 |
+| W01 实现 | `tests/fixtures/wellington-room.mjs` 固定 A–H 的来源坐标系、吸附后 OSM way/线段/比例、方向、结构层、区域与高清覆盖，I 固定 SH1 内外相邻点及 Atkins Road 路口。H 为 `184328,-61916`（游戏 AEQD x/z），Kāpiti Expressway way `492697726`，高清四城面外且大区面内。所有点标记 `safeSpawn:false`，数据点仍需运行时合法车位选择 |
+| W01 边界 | `road-region.mjs` 提供跨界段裁切、全路径区内检查、未知层等待、边界缓冲及前一路口预告/合法折返制动计算。凹面借道、孤岛、边界共线、相切、重复点及数据缺失均有反例。尚未接道路房驾驶控制，运行时路层/碰撞/占位和实际折返待后续道路房接线验证 |
+| W01 验证 | 先运行缺模块断言失败，日志 `w01-before.log`、`w01-region-before.log`、`w01-guide-before.log`。执行 `WELLINGTON_ROOM_PREVIEW=/tmp/wellington-w00-site node --test tests/wellington-room.test.mjs tests/road-region.test.mjs` 通过 7/7。对本地包和本工作区源码生成的精简预览包逐项检查 A–I，高清覆盖用实际行政面判定。预览采用构建器 `includeTerrainCache:false,compactRoutes:true`，此项为节省磁盘的本地工作区候选，并非已提交部署快照 |
+| W02 实现与验证 | 新增 `world-replay.mjs` 与 `tests/wellington-replay.test.mjs`。默认关闭，每 60 tick 采样并保留事件，快照排序和深拷贝，共同关注区比较排除角色与表现参数。重复车、漏删除、旧环境版本均报告首个 tick/实体。同 tick 多事件与跨局记录分别保存。先写断言后实现，5/5 通过。尚需应用层接线、固定接近/会合/分离轨迹与完整事件原因采集 |
+| 回归 | 原 50 项测试再次全部通过，日志 `regression.log`。架构检查 44 项通过，差异空白检查通过 |
+| 未覆盖与后续 | 完整单机网页、实际安全折返、两设备、部署精简快照实驶未验证。继续完成 W01 运行时证据和 W02 接线后复核，W03 尚未开始。所有日志位于 `/tmp/wellington-w00-20261218/` |
+
+### W02 接线续记 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W02 · 进行中 |
+| 输入 | 当前工作区，沿用 W00 地图输入。上轮已产生代码与测试证据，本轮继续实现 |
+| 实现 | `runtime.mjs` 导出记录器与分歧比较函数。`461-traffic.js` 通过 `worldReplay=1` 启用本机会话匿名记录，`game.worldReplay.records()` 读取快照，`setEnabled(false)` 关闭。每 60 次车流推进采样，额外记录 world-create/world-clear/window，附本地玩家、实体道路层、地图版本、轮次与角色。关闭后在读取实体之前返回，非采样步跳过实体序列化 |
+| 修正 | 比较器原先遗漏玩家状态，新增失败断言后修复，按稳定玩家 ID 比较位置。新增 600 步接近、相遇、分离固定轨迹，并验证相同 tick 的窗口、碰撞、删除原因保留和复制车首个分歧 |
+| 验证 | `node --test tests/wellington-replay.test.mjs` 8/8 通过，覆盖旧脚本正常快照入口与关闭开关。`node tests/architecture.js` 44 项通过。此前与车流组合回归 31/31 通过，日志 `replay-latest.log`。玩家遗漏的原失败日志 `w02-players-before.log` 保留在 `/tmp/wellington-w00-20261218/` |
+| 未覆盖 | 当前应用记录 tick 为车流调用计数，联网统一模拟 tick、房间环境版本待对应卡接入。NPC spawn/remove/collision 自动事件尚待接线，固定轨迹仍为离线工具测试。W01 安全折返运行时验证和完整网页实驶继续待验证，W03 尚未开始 |
+| 后续 | 完成生命周期事件采集并跑真实网页观测，继续补齐 W00/W01 验收证据，再复核进入 W03 的依赖 |
+
+### W02 生命周期接线与全仓回归 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W02 · 进行中，W03 尚未开始 |
+| 实现 | `traffic.mjs` 增加可选 `onEvent`，报告普通/班次出发、到达、流量缩减、关闭与无容量移除，附稳定实体 ID 和原因。应用层在一次车流推进后批量记录 lifecycle 事件及最终状态。`traffic-body.mjs` 在实际车身接触求解后调用可选观测回调，`fleet.mjs` 传递回调，`player-motion.js` 仅在开关启用时记录碰撞双方。此处事件表示实际求解接触，跨迭代事故去重仍属 W11 |
+| 比较器 | 比较事件载荷，新增“最终实体状态相同但漏掉删除事件”的失败用例，报告首个事件分歧 tick 与 ID |
+| 验证 | 生命周期、碰撞、回放组合 38/38 通过，架构 44 项通过，差异空白检查通过。失败日志 `w02-lifecycle-before.log`、`w02-contact-before.log`、`w02-event-compare-before.log` 均保留，复测日志 `w02-events-after.log` 位于 `/tmp/wellington-w00-20261218/` |
+| 全仓结果 | 执行 `npm test`，Node 测试 507 项中 506 通过、1 项跳过、0 失败，随后架构、完赛流程与坐标传送检查通过。最终 `verify.js` 报 13 项车型物理基线漂移，命令退出 1。完整日志 `full-regression.log`，原值与预期均保留，未更新物理基线。这组失败位于当前含其他未提交车辆修改的工作区，尚未进行来源归因 |
+| 预览构建 | 默认 CLI `--check` 会要求完整 DEM 缓存，与当前精简预览配置不一致，失败日志 `preview-check.log` 保留。随后使用与原候选相同的 `includeTerrainCache:false,compactRoutes:true` 配置成功刷新临时预览，日志 `preview-refresh.log` |
+| 未覆盖与后续 | 新事件在真实网页中的导出核对、完整 300 秒实驶、W01 实际折返和部署快照验证仍待执行。Python Playwright 下载进程仍在运行，已核对存活；当前可复用 JS Playwright。继续以上验证并检查回放事件完整性 |
+
+### W02 网页观测续记 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W02 · 进行中 |
+| 网页证据 | 当前工作区精简预览、Lambton Quay、Chromium 160.0.8195.19、`worldReplay=1` 实际导出 190 条记录，包含 spawn/remove，统计 861 条生成事件。记录 tick 1–194，关闭后继续主动推进 10 次，记录数仍为 190，页面异常 0。原始输出 `browser-replay-records.json`，摘要 `browser-replay-summary.json`，日志 `browser-replay.log`，均位于 `/tmp/wellington-w00-20261218/` |
+| 范围 | 该次加载后暂停，再主动执行 120 次 `updateTraffic(.05)`，验证网页接线和导出。加载及等待合计 41034 ms，详细车 3，可见车 0。该诊断未采集帧时，完整 300 秒实驶继续待验证 |
+| 修正 | 网页记录中频繁生命周期事件替代了同 tick 定期采样，已改为生命周期与定期快照分别保存。世界清理原先记录了清理前实体，新增失败断言后改为清理后空实体快照，并附原实体 remove ID 与 world-clear 原因 |
+| 验证 | 回放、车流、车身接触组合 39/39 通过，架构 44 项通过。新增原失败日志 `w02-clear-before.log`。差异空白检查通过 |
+| 后续 | 重验定期采样修正，补齐实际碰撞和换窗的网页记录、W01 实际驾驶证据，再复核 W02 完成条件。W03–W24 待执行 |
+
+### M0–W02 继续复核 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 基线采集及台架复测通过，九地点网页整套回归待验证。W01 · 点位与纯逻辑通过，运行时边界控制待做。W02 · 单机车流记录导出通过，双端确定性验收待做。W03–W24 未开始 |
+| 输入 | HEAD `35734a58bb0516a51c05672325ef40177a5d4a80`，Node `v25.4.0`，Darwin arm64 / Apple M4。工作区保留原有车辆、碰撞、渲染、地图及页面改动。本地服务 `http://127.0.0.1:8149` 使用工作区源码构建的 `/tmp/wellington-w00-site` 候选预览 |
+| 实现 | 修复 `harness/net.js`、`harness/race.js` 漏装 `311-mountain-bike.js`。为 `tests/nz-traffic-web.py` 增加显式浏览器路径和超时参数，逐地点捕捉异常并写入 JSON 运行态。移除 `480-race.js` 中悬空且未接入控制器的 `advanceRoadRoomBoundary` 引用，单机边界入口保留原有 `cityInside`。未把道路房范围切换到网页单机入口 |
+| 验证 | `node tests/architecture.js` 通过 44 项。六组联机、车流、碰撞和路网流式测试通过 52/52，日志 `/tmp/wellington-w00-20261218/baseline-current.log`。三组区域样本与回放测试通过 17 项、跳过精简包部署快照 1 项，日志 `/tmp/wellington-w00-20261218/m0-current-confirmed.log`。`python3 -m py_compile tests/nz-traffic-web.py` 和 `git diff --check` 通过。`node /tmp/wellington-w00-20261218/browser-replay.cjs` 在浏览器导出 166 条记录，含 tick 60、120 同 tick 生命周期/定时采样和 722 次 spawn，地图版本清单非空，页面异常 0；关闭记录后长度保持 166。导出位于 `/tmp/wellington-w00-20261218/browser-replay-records.json`，汇总位于 `browser-replay-summary.json` |
+| 失败与复现 | `tests/nz-traffic-web.py` 默认 `--channel chrome` 因系统未安装 Chrome 失败。指定本机 Chromium 后，在 `!__RALLY.nations.nz.building&&!__RALLY.stream.jobs.length` 等待时页面持续占用主线程且无法及时检查超时，90 秒与 300 秒尝试均未取得测试报告。第一次日志 `/tmp/wellington-w00-20261218/full-web.log`，第二次被中止的日志 `/tmp/wellington-w00-20261218/full-web-retry.log`。加速车流与手动导航驾驶已有早前证据，见 `lambton-soak-300.json`、`lambton-drive.json`。此前 `npm test` 有 13 项车型基线漂移，未因当前车辆改动更新物理基线，详见 `full-regression.log` |
+| 未覆盖 | 浏览器完整九地点回归及 A–I 行驶边界限制未验证。网页回放记录的 tick 是 `updateTraffic` 调用次数，不是统一模拟 tick；`environmentVersion` 仍为 0。未测双设备、真实联机双端轨迹、生产精简包驾驶。磁盘剩余空间约 224 MiB，避免全量生成 |
+| 后续 | W01 仍是第一张未完成卡：增加可运行的道路房边界控制，接入 RaceController，在 I 的 SH1/Atkins Road 样本验证等待、区内预告、减速和合法折返，并保留单机模式行为。之后完成统一模拟时钟及环境版本接线、双端固定轨迹的 W02 验收，再开始 W03。当前不得把 W03 当作依赖满足 |
+
+### W00 实际网页车流与驾驶复测 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 基线已采集，完整九地点脚本待验证。W01/W02 继续验证 |
+| 输入 | 本机临时精简预览，Chromium headless 160.0.8195.19，Lambton Quay；复用 `tests/nz-traffic-web.py` 的原始 SOAK/DRIVE 函数，在 JS Playwright 中执行 |
+| 车流实测 | SOAK 参数 300 秒，共 270927 个车辆采样、244 辆不同车辆、54159 米累计路程。超速、逆行、闯红灯、车身重叠、碰撞接管均为 0，无持续堵死；首次详细晋升最近距离 64.29 米。每步平均 1.661 ms、最大 13 ms。46 辆红灯停车、42 辆恢复。原始 `lambton-soak-300.json`，日志 `browser-soak.log` |
+| 驾驶实测 | 首次诊断调用在暂停状态导致移动 0，原始 `lambton-drive.json` 保留。修正测试调用为恢复后执行，规划长度 659.29 米，实际移动 653.53 米，完成路线，距终点 3.84 米，复位/逆行/接触/冲击为 0。原始 `lambton-drive-retry.json`，日志 `browser-drive-retry.log`。按已有脚本断言逐项检查通过 |
+| 回放修正 | 新增正常 `updateTraffic` 入口回归，验证同 tick 同时保留 lifecycle/sample。新增 dt=0 失败断言后提前返回，零时长调用不会推进记录 tick。地图版本改为按名称排序的地图资源版本清单，避免把换窗计数误当地图内容版本；房间权威环境版本仍待 W05/W16 接入 |
+| 验证 | M0/车流/碰撞组合 47/47 通过，日志 `m0-validation.log`，架构 44 项通过。`node harness/net.js --quick` 再次通过，20 秒模拟贴合 P95 5.34 米，日志 `net-current.log`。dt=0 原失败日志 `w02-zero-dt-before.log` |
+| 后续 | 新增可重复使用的 `tests/wellington-room-web.mjs` 核对实际吸附道路、结构、接地、加载窗口及异常，当前 A/G/H 网页检查仍运行。此处 SOAK 是浏览器内加速模拟，驾驶为同步推进既有入口，完整实时帧率、九地点与独立设备仍待验收 |
+
+### W01 A–I 网页点位核对 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W01 · 点位网页核对已完成，实际引导/制动/安全折返仍待接线验收。W02 · 继续验证 |
+| 网页执行 | 新增 `tests/wellington-room-web.mjs`，使用 `PLAYWRIGHT_MODULE`/`CHROME`/`SITE`/`OUT` 指定本地环境，可按 A–H 或 I 选择点位。A–H、I 内侧、I 外侧、I 折返路口共 11 次页面加载通过。A/G/H 原始报告在 `/tmp/wellington-w00-20261218/room-web-retry/`，B/C/D/E/F 在 `room-web-rest/`，I 在 `room-web-boundary/` |
+| 实测内容 | 每点记录实际坐标、高程、OSM way、路层、单向标记、驻留大区、显示窗口、接地高度与浏览器异常，均为有限坐标/接地、吸附误差小于 250 米、无页面异常。I 内外侧分别用实际大区面断言区内/区外，折返参考点实际吸附 Atkins Road |
+| 跨层发现 | H 的离线源段为 way `492697726`、structure 0，实际网页吸附同坐标高架 way `449472711`、structure 1。已在 fixture 中同时保留源段与 `observedRuntimeRoad`，所有样本继续 `safeSpawn:false`。A–H 均补入实际网页道路与层记录，I 补入三点 `observedRuntime` |
+| 测试修正 | 首次 A 等待所有显示任务清空超时 120 秒，原始失败报告 `room-web/A.json` 保留。改为等待当前车辆所在瓦片接地数据就绪并记录剩余显示任务，A 复测通过，加载 19138 ms，仍有 60 个显示任务。该检查只证明当前点可查询接地，整窗完成情况单独保留 |
+| 验证 | 本地包/精简预览包、边界与回放 18/18 通过，日志 `m0-observed.log`，架构 44 项通过，差异空白检查通过。实际观测道路编号、名称与层另与区域包对照通过 |
+| 未覆盖与后续 | 当前网页入口为单机，I 外侧可自由驾驶是现有行为，道路房越界引导尚未接通。出生占位/合法折返、独立设备、已提交部署快照和九地点完整车流回归继续待验证。继续完成 W01 行驶限制及 W02 统一观测接线后复核，W03 尚未开始 |
+
+
+### W00–W01 运行时接入诊断 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 基线命令、台架及 Lambton Quay 300 秒加速车流/导航证据通过。九地点网页全流程仍失败。W01 · 运行时接入调研中，控制器实现尚未落地。W02 · 单机记录器可导出，统一 tick、房间环境版本和双端固定轨迹待验证 |
+| 九地点复测 | 使用 Chromium headless 160.0.8195.19、低画质、90 秒每地点超时运行 `tests/nz-traffic-web.py --executable-path … --quality low --timeout-ms 90000 --url http://127.0.0.1:8149 --drive --seconds 300`。首个 Wellington 点等待车流容量超时，采样运行态为 racing、显示任务 6、population 2262，报告 `/tmp/wellington-w00-20261218/full-web-low/wellington-failure.json`。脚本进程在后续地点前仍被页面渲染占用，手动中止，未形成九点汇总。故完整脚本仍未通过 |
+| W01 代码调研 | `RaceController.updateRoam` 在车辆推进后立即检查 `cityInside` 并复位；道路房控制需在该点前介入。新西兰真实区域边界位于 `N.trunk.limits`，当前运行时没有房间道路拓扑导出。I 样本记录 SH1、区内外坐标和 Atkins Road 地面双向交叉口，当前仅验证了包数据存在，未从实时驻留路网验证前一合法警告口、减速或折返 |
+| 验证 | `node --test tests/road-region.test.mjs tests/wellington-room.test.mjs tests/wellington-replay.test.mjs tests/relay.test.mjs tests/nz-traffic.test.mjs tests/traffic-body.test.mjs` 通过 48 项、跳过精简快照 1 项。`node tests/architecture.js` 通过 44 项。`git diff --check` 通过。此结果只覆盖既有逻辑和回归，没有运行时边界控制 |
+| 未覆盖与后续 | 九地点网页脚本未完成；真实动态路口/拓扑接口缺失，不能安全实施合法折返；W01 未完成，W02 尚未满足依赖验收，W03–W24 不启动。下一步先为实时新西兰道路网络提供可查询的连接路口和单向/结构语义，再接入有明确道路房开关的边界控制，并用 I 点实车验证 |
+
+
+### W00–W01 续做 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 九地点脚本仍有失败。W01 · 增加真实运行轨道邻接查询的纯计算入口，房间驾驶策略和控制器接线待做。W02 · 仍待统一 tick、环境版本和真实双端固定轨迹 |
+| W00 测试修正 | `tests/nz-traffic-web.py` 不再等待持续运行的显示任务队列完全清空，改为等待当前车所在瓦片地形及其实际道路路层可查。语法检查通过。旧版第一次失败报告仍保留在 `full-web-low/wellington-failure.json`，其中属性读取错误是因把整数路段索引当成样本 road 对象。本轮修正后 Wellington 完成页面基线与 300 秒加速车流 SOAK，车流超速/逆行/闯红灯/接触均 0，平均每步 2.05 ms、最坏 16 ms，报告 `full-web-low/wellington-baseline.json`。之后既有 FLEET 几何断言失败，`Traffic stocktruck sheep` 的模型几何与交通批次不同，导致该点驾驶 DRIVE 未执行且九点脚本退出 1。其余八点未执行 |
+| W01 计算入口 | `road-region.mjs` 新增 `roadRegionNeighbours(track, outline, index)`，从实时 track 的同路相邻采样及 `junctionBySample` 取连接，按路段单向、有效结构层、桥面高度差和整个连接段大区面裁切过滤，供路口合法性和路径规划使用。`runtime.mjs` 导出该函数 |
+| W01 验证 | `node --test tests/road-region.test.mjs tests/wellington-room.test.mjs tests/wellington-replay.test.mjs tests/relay.test.mjs tests/nz-traffic.test.mjs tests/traffic-body.test.mjs tests/nz-stream-window.test.mjs tests/nz-stream-coverage.test.mjs tests/nz-zcode.test.mjs` 通过 70 项、跳过精简预览快照 1 项；含单行、跨层和边界几何邻接反例。架构检查 44 项通过，Python 编译与 `git diff --check` 通过 |
+| 未覆盖与后续 | 邻接查询还未在动态驻留路网做实车调用，未从 SH1 沿实时路径计算前置警告口、可行减速或 Atkins Road 掉头，不得标记 W01 完成。九地点回归还有既有车队几何失败，需调查模型批次预期是否与当前车辆变更一致；其余地点与 DRIVE 未验证。按依赖继续完成 W01，再完成 W02 的统一模拟时钟、房间环境版本和双端回放后才开始 W03 |
+
+
+### W00 九地点网页复测与队列诊断 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 待验证，Lambton Quay 持续让行问题未解决。W01–W24 未启动 |
+| 执行环境 | `tests/nz-traffic-web.py --url http://127.0.0.1:8149 --seconds 300 --quality low --timeout-ms 180000 --drive --executable-path <Playwright Chromium>`，Chromium 160.0.8195.19，视口 1360×800，低画质，无影像。脚本使用本机 Wellington 站。报告与截图写入 `/tmp/wellington-w00-20261218/all-nine-w00/`，Hutt/Makara 更新复测位于 `/tmp/wellington-w00-20261218/hutt-makara-retest/`，Lambton 复现位于 `/tmp/wellington-w00-20261218/lambton-diagnostics/` |
+| 网页结果 | Wellington、Cecil Road、Auckland、Christchurch、Hutt、Makara、roundabout、tunnel 八点的 300 秒车流和导航 DRIVE 复测通过。Hutt 与 Makara 在改正可见车辆与全量行程检查后重跑通过。各点超速、逆行、闯红灯、车身接触和碰撞接管均为 0，导航 DRIVE 均完成且无复位、倒车、车身接触或冲击 |
+| Lambton Quay 失败 | 300 秒 SOAK 采样 309914 次，超速、逆行、闯红灯、接触、碰撞接管均为 0，平均每步 2.09 ms，最坏 16.7 ms。固定车流窗口后继续推进 90 秒，一辆 Ballance Street 车辆在路口让行累计 184.8 秒，路口节点 84914、85101，持续让行链涉及 Lambton Quay。复测复现，详见 `lambton-diagnostics/lambton.json`。因此本点和 W00 尚未通过 |
+| Wellington SOAK | 300 秒采样 344270 次，338 辆不同车辆、累计 60032 米，超速、逆行、闯红灯、车身接触、碰撞接管均为 0，平均每步约 2.0 ms，最坏 18.1 ms。浏览器加载 38855 ms，帧间隔 P95 200 ms，最大 1849.9 ms |
+| 浏览器检查修正 | `FLEET` 检查改为明确的车队几何有效性检查，验证批次数、有限顶点和 paint 批次，不再把商用车载荷、车轴分组不同的玩家模型组合误作相同网格。busy 模式等待使用实时 `tripCapacity()` 并要求至少 1000 辆或达到当前较低容量，避免把 8192 个配置目标误当成可用道路容量。运动断言改查全量行程坐标，近景截图无当前可见车辆时保留普通视角并记录 `nearCar:false`。这些修正避免了旧断言造成的错误失败，但车队形状等价性仍未由该检查证明 |
+| 数据请求与其他验证 | 浏览器未请求 Geofabrik/PBF。Wellington 页面确实请求 LINZ 官方 GeoTIFF 地形回退资源，手册本项未禁止该请求，故不作为车流检查失败。`node --test tests/nz-traffic.test.mjs tests/traffic-body.test.mjs tests/road-region.test.mjs tests/wellington-room.test.mjs` 通过 36 项，跳过预览包测试 1 项；架构检查 44 项通过，Python 编译及 `git diff --check` 通过 |
+| 下一步 | 调查 Lambton Quay Ballance Street 路口的持续让行与下游队列关系，修复后复跑该点完整 300 秒网页及 DRIVE。W00 通过后才进入依赖的 W01 |
+
+### W00 Ballance Street 半挂车会车复测 · 2026-12-18
+
+对向挂车被误判为本车道前车的回归用例修正前失败、修正后通过。Lambton Quay 的固定种子网页测试仍复现两辆车互相让行。300 秒车流与 90 秒排空后，半挂车 6856 和摩托车 9901 仍停在 Ballance Street。按报告中的路线和姿态试算下一步，两个方向的前进都会进入对方车身的碰撞余量，原地没有车身重叠。延长挂车路口预约范围和让行距离仍复现，已撤回这两项试验。
+
+W00 保持未完成。下一次修正须在两车进入相互侵占的路段之前为挂车扫掠预留空间，并复跑 Lambton Quay、roundabout 和九地点网页验收。Lambton 现场报告见 `/tmp/wellington-w00-20261218/lambton-yield-fix-retest/lambton-soak.json`。
+
+### W00 让行算法修正及复测 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 进行中，正式网页按地点分别保留报告 |
+| 输入 | `8f9fee8` 工作区，Node 25.4.0，Chromium headless 160.0.8195.19，127.0.0.1:8150，种子 193，原有 `origins.length / 12` 容量。日志目录 `/tmp/wellington-w00-20261219/`。 |
+| 失败与复现 | Ballance Street 半挂 6856 右转会扫到摩托 9901 的原停车位。另一种僵局由短路段后车继承已入路口的优先权引起。第一次两地正式复测 `two-sweep1` 中 Lambton 通过，环岛 Middleton Road 15439 等 5 车等待 157.2–215.3 秒，详见 `roundabout-queue1.json`、`ring-red.log`。 |
+| 实现 | `traffic-control.mjs` 对牵引车与挂车分别投影，在转向前按铰接轨迹计算让行距离和释放时机。来不及刹停的对向车先行。同车道前车先过，排队支路由可刹停的上游入口间歇留空，环内优先和下游净空约束保持。`tests/nz-traffic.test.mjs` 覆盖远近、顺序交换、平行与横跨、短路段和饱和环岛。网页核对挂车、疏散时接触、70 种机动车几何与重复车轴实例。 |
+| 验证 | `node tests/architecture.js` 44 项、W00 六组 Node 基线 58 项及车流/超车/摩托与半挂/车身/驾驶组合 97 项通过。`node harness/net.js --quick` 通过，20 秒贴合 P95 5.46 米。`meter-eight/roundabout.json` 314577 样本、298 车、55854 米，持续滞留、超速、逆行、闯灯、接触、碰撞接管均为 0，导航 813.18 米完成。 |
+| 未覆盖与后续 | 等其余地点完成后汇总。独立解包原提交运行 `node verify.js` 重现旧的 13 项漂移，`verify-head.log` 保留。 |
+
+### W00 旧物理差异归因和容量复核 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 基线复核通过，九点网页证据待汇总 |
+| 输入 | 在 `/tmp/wellington-w00-20261219/head-baseline/` 解包 `8f9fee8`，没有复制或改写地图。使用 `verify.js` 的固定 240 Hz 缓增转向场景，保留原始日志 `verify-head.log`。 |
+| 失败与对照 | 原提交和工作区有相同的 13 项超差。单独换回 `c1847bb` 的骑手算法与 `c7006cb` 之前的 EG6 前后轮距，12 项摩托车侧向峰值和 EG6 侧倾梯度均恢复到旧参考值，误差小于 1e-7。换回原提交参数后 13 项测量再次一致。输出 `earlier-measure.json`、`original-measure.json`、`verify-head-data.log`。 |
+| 实现与验证 | `reference/physics-baseline.json` 仅同步这 13 项经双向对照的数值。`node verify.js` 通过，仍有 25 个容差内数值差异，见 `verify-current.log`。`tests/nz-traffic-web.py` 原先切繁忙后在 180 秒时只到 1237/4427，见 `meter-capital/wellington-failure.json`。按原有 `race.update(.05)` 运行，繁忙 2741 步达到 7460/7535，稀疏 1024/1024，均满足 99%–100% 标准。 |
+| 未覆盖与后续 | `meter-eight` 跑到 Lower Hutt 时，原测试读取的是 120 帧采集结束后的空名单，已保留现场并改为持续核对同一可见行程的移动。该点和其余地点复验后更新网页结果。 |
+
+### W00 九处网页基线验收 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W00 · 已通过。`WELLINGTON_ROOM_PREVIEW=.zcode-site/stage-wellington-zcode npm test` 516/516 通过，无跳过，架构、完赛、坐标和物理验证均通过，日志 `base-suite.log`。五个地图包 SHA-256 与上表相同。 |
+| 执行 | `tests/nz-traffic-web.py --url http://127.0.0.1:8150 --drive --seconds 300 --quality low --timeout-ms 180000 --executable-path <Chromium>`。本机 1360×800，低画质，关闭影像。分批运行，测试过程中收紧了容量与移动检查。`meter-eight` 的前四点、`capital-full` 的 Wellington、`four-moving` 的 Hutt/Christchurch/tunnel、`makara-frame` 的 Makara 合计九点。 |
+| 复现及修正 | `four-moving` 中 Makara 先采帧率后观察移动，路网正在换窗时没有可见车，整批因此返回 1。改为从第一辆可见车开始连续两帧跟踪同一行程，暂停核对静帧后再测帧率，Makara 1404 移动 0.529 米并完成网页复测。原报告均保留。 |
+| 结果 | 累计 2279320 个车辆采样、492752 米 NPC 行程、约 7611 米导航。每点 300 秒车流后继续推进 90 秒，持续滞留、超速、逆行、闯红灯、车身接触与碰撞接管均为 0。九条导航均完成，无复位、倒车、接触或冲击。 |
+| 未覆盖与后续 | 无头浏览器部分运行重叠，帧率较低。隧道单步峰值 105.6 ms。此处只作单机基线，不代表独立设备性能达标。W01 接运行时边界，W06 另跑完整赛道。 |
+
+| 地点 | 加载 ms | 帧 P95 ms | 行程数 | 详细车 | 采样 | 不同车辆 | 总米数 | 步均 ms | 步峰 ms | 导航米数 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| auckland | 57009 | 333.4 | 1311 | 7 | 205310 | 134 | 39066 | 1.34 | 7.2 | 335.4 |
+| cecil | 45955 | 283.3 | 1096 | 7 | 291357 | 304 | 100342 | 1.77 | 11.6 | 643.5 |
+| lambton | 71945 | 333.3 | 1460 | 8 | 309865 | 263 | 65494 | 2.19 | 9 | 653.5 |
+| roundabout | 24739 | 183.3 | 1055 | 8 | 314577 | 298 | 55854 | 3.5 | 11.9 | 813.2 |
+| wellington | 43942 | 349.9 | 1025 | 11 | 343616 | 334 | 59754 | 2.7 | 18.6 | 1827.8 |
+| christchurch | 25446 | 133.4 | 683 | 3 | 295749 | 215 | 51189 | 2.16 | 9.2 | 414.9 |
+| hutt | 123367 | 183.4 | 2415 | 7 | 205036 | 182 | 47602 | 1.91 | 13.6 | 928.2 |
+| tunnel | 33317 | 233.4 | 428 | 2 | 308734 | 255 | 72429 | 3.99 | 105.6 | 1196.9 |
+| makara | 91588 | 199.9 | 2257 | 1 | 5076 | 7 | 1022 | 0.62 | 7.9 | 797.8 |
+
+### W01 惠灵顿边界实驶 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W01 · 已通过。`8f9fee8` 工作区，原地图摘要，完整预览 127.0.0.1:8150、精简预览 127.0.0.1:8151。 |
+| 实现 | `road-region.mjs` 提供有向路网预查、按大区面裁切、前一合法路口和空闲支路检查。`061-city.js` 在路线搜索中检查锚点间完整几何。`application/race`、`player-motion.js`、`runtime.mjs` 与双语提示接入制动与停车后安全复位。开发开关 `roadRoomPreview=1`。折返采用停车后重置到区内双向支路的合法车道，未模拟原地掉头。 |
+| 失败与验证 | `w01-boundary-before.log` 缺运行时控制器。加入边界控制后 `node --test tests/road-region.test.mjs tests/wellington-room.test.mjs tests/nation-routing.test.mjs tests/nz-stream-window.test.mjs` 30 项通过，含不借道区外、掉头口占用、路层未知、单向及禁转；与赛道和驾驶组合共 47 项通过，架构 44 项通过。 |
+| 网页实测 | `BOUNDARY_DRIVE=1 node tests/wellington-room-web.mjs`，按需提供 SITE、OUT、CHROME 和 PLAYWRIGHT_MODULE。A–H、I 内外点与 I 折返，完整包 `w01-local-all`、`w01-drive1` 与精简包 `w01-compact-all`、`w01-compact-return` 分别保留 11 个通过记录。初次精简包实驶在同步循环中等待换窗，改为允许异步加载后复跑通过。Forest Lakes Road 82613614 预警，SH1 上从路口前约 65 米给油，峰值 14.28 m/s，制动后移至 Atkins Road 83013831，终速 0，最近出口距离 201.33 米。 |
+| 未覆盖与后续 | 两种网页均为本地工作区构建，W21 再验提交快照。W15 将安全生成条件与折返共用，W02 先核对记录。 |
+
+### W02 同步时钟与双轨回放 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W02 · 已通过，工作区精简站 8151，Chromium 160，A 点，两个独立上下文。 |
+| 实现 | `world-replay.mjs` 提供固定 60 Hz 时钟和同 tick 差异定位。`controller.mjs` 在单机驾驶前推进模拟步，`461-traffic.js` 优先读取房间轮次、模拟步、地图和环境版本、各玩家及道路层。关闭时不读实体。 |
+| 失败与验证 | `w02-time-before.log` 显示时钟缺失、观测误写 tick 12 和环境版本 0。`node --test tests/wellington-replay.test.mjs` 13/13，通过暂停、帧率变化、生成、换窗、撞击、删除与关闭开关。`node tests/wellington-replay-web.mjs` 分别以 30/144 fps 推进 A 点固定轨迹，各有 10 个定期记录与 4 个事件，比较一致。注入重复、旧版本与漏删除分别报告 60/21、120/环境、520/21。日志 `w02-dual.log`，原始 JSON 在 `w02-dual`。 |
+| 未覆盖与后续 | 本卡验证两页独立计算的固定输入及应用记录入口。真实房间传输在 W03 以后接入，实际公交与事故同步在 W14 复核。 |
+
+### W03 分离新版房间与旧中继协议 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W03 · 已通过。`8f9fee8` 工作区，Node 25.4.0，127.0.0.1 随机端口，独立 WebSocket 连接。 |
+| 实现 | `server/relay.mjs`、`466-netplay.js` 先检查站点、协议、构建与地图摘要再占位。新版保座重连换票，旧版转发保持。客户端开发开关 `roomV2=1`，道路另需 `roadRoom=1` 和中继 `RELAY_ROAD_ROOMS=1`，默认两席。 |
+| 验证 | `w03-before.log` 记录原中继无房间描述。`node --test tests/relay.test.mjs tests/relay-room-v2.test.mjs` 4/4，错误站点、旧包、第三席、四席试验第五人和满员恢复均符合预期。`node tests/architecture.js` 44 项、`git diff --check`、`node harness/net.js --quick` 均通过。20 秒旧版台架贴合 P95 5.74 米，日志 `w03-final.log`。 |
+| 未覆盖与后续 | W04 接大厅、校验配置和成员就绪。旧台架仅有一个客机，W06 需验证三人以上席位与各自输入。 |
+
+### W04 大厅确认、加载和准备 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W04 · 已通过。`8f9fee8` 工作区、Chromium 160 两个独立上下文。主站与本机精简新西兰站分别操作，显式 `?relay=ws://127.0.0.1:<port>/ws` 并核对实际套接字。 |
+| 实现 | `server/room.mjs`、`server/relay.mjs`、`tools/build-site-stage.js` 处理设置版本、按版本准备、暂定名单、30 秒提醒及确认开局。`466-netplay.js`、`530-menus.js`、`531-room.js`、`550-ui.js`、`900-boot.js`、`build.js`、双语和两页模板提供选图、查房、移除、邀请、集合点与只读规则。只在新版允许竖屏大厅，驾驶仍需横屏。 |
+| 反例 | `w04-before.log` 初始版本缺失，`w04-ui-before` 非赛道入口隐藏，`w04-ui`、`w04-panel` 先后暴露主页和横屏提示遮挡按钮。修正弹窗层级、背景焦点和竖屏入口。换车/退出清除准备，拒绝旧版本、名单伪造、重复加载、非房主开始。加载超时测试缩短为 90 ms，确认缺失席位与资源，等待后取消，无迟到开局。 |
+| 验证 | `node --test tests/relay*.test.mjs tests/i18n.test.mjs` 16/16，`node tests/architecture.js` 44 项、`node harness/net.js --quick` 通过，`w04-check.log`。`node tests/room-lobby-web.mjs` 以 BASE 指定主站，另加 `ROAD=1 SITE=http://127.0.0.1:8151` 测道路。`w04-fixed`、`w04-fixed-nz` 中两端配置相同、无网页错误、980/390 宽视口面板分别 480/366 像素，无水平溢出。赛道取消加载后无车队，道路仅显示车流和集合点。 |
+| 未覆盖与后续 | 这里只核对大厅生效值、权限与取消。W05 接入实际路面，W06 核对正式开赛、完赛和下一局，W12 再接道路出生窗口。 |
+
+### W05 同步固定天气、时段和路面 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W05 · 已通过。`8f9fee8` 工作区，主站本地 Chromium 160 两个独立上下文，第二端时钟快 8 小时且网址指定晴天、白天，交换房主。 |
+| 实现 | `room-environment.mjs`、`476-weather.js`、`100-renderer.js`、`466-netplay.js` 使用中继确认的日期和地图时区，固定黎明、早晨、正午、黄昏与夜间及四种天气。保留个人设置，屏蔽房间外观测。`player-motion.js`、`465-rivals.js` 和 `fleet.mjs` 共享风与抓地。赛道橡胶只由房主累计，各段量化至 1/255，按约 5 Hz 转发变动。 |
+| 反例与验证 | `w05-before.log` 四个失败、`w05-small-before.log` 主站缺少两国索引时找不到赛道时区。修复后 `node --test tests/room-environment.test.mjs tests/live-environment.test.mjs tests/relay*.test.mjs` 及额外跨局、橡胶、风向测试均通过，`w05-new2.log`、`w05-extra.log`。`w05-base-suite.log` 初版全仓 Node 534 项、架构和快速联机台架通过。 |
+| 网页实测 | `BASE=<本机主站目录> node tests/room-weather-web.mjs`，首次交换时测试重复点击已经打开的面板，修正后 `w05-swap/weather.json` 两轮共 16 次。北京金港样点 424，c6z06 原配，20 m/s，制动 1，转向和油门 0，1/60 s 驱动应用，低于 0.15 m/s 结束。两端及换座后距离一致。晴及阴天 15.117 m（μ 1.42，制动 1），黄昏雨 19.098 m（μ 1.03376，制动 0.872，湿度 0.8），夜间无雨湿地 17.378 m（μ 1.15446，制动 0.912，湿度 0.55）。离开、断线均恢复各自设置。 |
+| 未覆盖与后续 | 制动由已确认的大厅配置和真实车辆物理单独推进。W06 单独验证多车同场发车、完赛、暂停、第二局。 |
+
+### W06 正式赛道回归和多席输入修复 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W06 · 已通过。`8f9fee8` 工作区、北京金港，网页 Chromium 160、4 个独立上下文、手动推进 60 Hz 模拟时钟，车辆由游戏自动驾驶控制，均接本机中继。 |
+| 原失败 | `npm run test:net` 首次 30 秒处偏差 14.01 m，超过 12 m。`w06-before.log` 单测还复现中继前缀与输入类型读反，只有席位 2 恰好被识别。`w06-web` 首轮加速超过每秒 240 条的保护，两个客机反复重连，进入 120 秒超时估算，结果作废。未放宽中继限制，测试限制推进速度，强制八车逐一实过线。 |
+| 实现 | `466-netplay.js`、`server/relay.mjs` 修正席位解析，校正车身朝向、速度与高度。保留旧帧，赛道 v2 快照增加局号和时钟，上行传序号和操控意图，过滤重复/跨局帧。`120-stage.js`、`540-car-ui.js`、`550-ui.js` 禁止从单机入口切图和运行中换车。 |
+| 台架 | `npm run test:race` 碰撞 30/60/120/144/240 Hz 正逆序一致，103 秒 4 车完赛。`npm run test:net` 连续三次通过，末次 210 秒，P95 2.43 m，最大 7.08 m，日志 `w06-net4.log`。`node --test tests/net-grid.test.mjs tests/relay*.test.mjs tests/room-environment.test.mjs tests/i18n.test.mjs` 27/27，含连续 10 局、菜单制动、过期包，架构和差异检查通过。 |
+| 网页 | `STRIDE=1 BASE=<本机主站目录> node tests/room-race-web.mjs`。`w06-paced` 与 `w06-v2` 通过。请求 6 AI 显示 3+5、4+4，第四人离开后 3+5 同一发车格，暂停 120 步不走表，中途新席位、房主改天和客机强制晴均被拒。末次黄昏雨三端均 139.683 s，8 台全部实际冲线，三份结果表相同，各有 800 段橡胶。四人晴天第二局建队 8 台、三席上行无混用。 |
+| 未覆盖与后续 | 浏览器用真实应用及 WebSocket，低频绘图下逐帧加速模拟，不能当独立设备的帧时证据。W07 先在 A、G 测试独立物理查询。 |
+
+### W07 独立物理窗口与静态碰撞 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W07 · 已通过，本地正式网页与纯逻辑。 |
+| 输入 | 8f9fee8 工作区，Chromium 160，同机新西兰精简包 127.0.0.1:8151。A Lambton Quay 与 G Carterton 各自单机建基准后交换本地和远端。 |
+| 实现 | road-window.mjs 管理前向 5 秒的请求、引用和异步代号。061-japan.js 复用道路拼接、测绘和高程构建独立索引，未调用显示提交。059-openworld-track.js、061-city.js、130-ground.js 可显式传 track。外墙、隧道和桥栏按物理网格惰性建立，单机接口与显示半径保持原值。 |
+| 验证 | 先运行 node --test tests/road-window.test.mjs，原实现缺独立加载器。node tests/architecture.js 通过。road-window、road-network、nz-stream-window、nz-stream-coverage、nz-traffic、road-region、nz-zcode 合计 96/96。SITE=http://127.0.0.1:8151 node tests/road-window-web.mjs（需本机 Playwright 及 CHROME）。 |
+| 实测 | A 主视角 4.14 秒，G 主视角 9.15 秒，两轮各 40 个轮胎点路层、车道、道路相同，最大高度差 0 m。A/G 可查 158/133 段墙，远端没有显示瓦片和碰撞网格。10 次合并和拆分均回落为 1 和 2 窗，清空为 0。过期返回、失败回滚、负坐标和跨格墙体均通过。日志 /tmp/wellington-w00-20261219/w07-{before,node,browser}.log、w07-browser/surfaces.json。 |
+| 未覆盖 | 本卡为离线跨窗验证。独立设备双人实驶放在 W17。 |
+| 后续 | W08 开始前已核对旧 traffic 在 track 替换和本地关闭时清空行程，异步端点无轮次限制。 |
+
+### W08 房主行程表与客机副本 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W08 · 已通过，尚未接中继车流（W14）。 |
+| 输入 | 8f9fee8 工作区，127.0.0.1:8151，Chromium，A+G，轮次 4、种子 81。 |
+| 实现 | traffic-trips.mjs 合并重叠路网，保存 way、方向、层、米数和离线折线。traffic.mjs 的 host 模式按新索引重绑并保留班次，replica 仅收状态。461-traffic.js 分离地址目录、驾驶和绘制，旧地址加载在局号失效后丢弃。单机保留既有入口。 |
+| 验证 | 新增 node --test tests/traffic-trips.test.mjs，最初缺行程表。旧队列只有详细路径时的兼容问题已修复。架构检查和车流、刚体、骑手、回放组合 66/66，补充地址泵和路口索引后行程测试 5/5。合成 21 路班次三次换窗时间表与 ID 连续，错误路层拒绑。 |
+| 网页 | SITE=http://127.0.0.1:8151 node tests/traffic-trips-web.mjs。真实地址包发出 630 个行程，初始 21 台详细车。抽 6 辆三次离开再回到 A，42 条记录全部保留 ID、里程递增。例 4/50 从 74.31 m 到 130.16 m。个人 off 时仍保留全部 18 辆副本。/tmp/wellington-w00-20261219/w08-web/trips.json、w08-{before,node,rerun}.log。 |
+| 未覆盖 | 真实公交路线与自然调度在 W14 单独验证。 |
+| 后续 | W09a 先复现 20 辆候选同时解锁。 |
+
+### W09 B、C、A 逐项验收 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W09a → W09b → W09c · 已按顺序通过。 |
+| 输入 | 8f9fee8 工作区，精简包 B，种子 360，两轨迹方向相反。 |
+| 实现 | traffic.mjs 按行程 ID 和瓦片确定 0.3–0.9 秒退避，每步至多 2 台普通车。各席单独记录位移，撤销 1.25 秒通行特例。晋升前后检查所有观察者近区、前方和接近时间，无可靠遮挡按可见处理，长直路前向提前纳入。 |
+| 验证 | tests/traffic-admission.test.mjs 先后复现未退避、输入数组失效和 159 米正前方突然出现。覆盖 20 车同时等待、主背客正、相向高速出洞、确认遮挡和未知遮挡。node --test tests/{traffic-admission,nz-traffic,traffic-trips,wellington-replay,nz-passing,nz-pilot}.test.mjs 100/100。 |
+| 网页 | SITE=http://127.0.0.1:8151 node tests/traffic-admission-web.mjs。60 秒，76 次晋升，最近 101.91 米，每步峰值 2。第 600 步乙移动 119 米仅重置乙，42 台详细车，末步 41 台。/tmp/wellington-w00-20261219/w09{a,b,c}-before.log、w09-web/admission.json。 |
+| 未覆盖 | 高速出洞为合成轨迹，网页为真实 B 路网观测。联网驾驶与客户端提前发送由 W12–W14 验证。 |
+| 后续 | W10 补全多人路权、接近排序与预算。 |
+
+### W10 多人感知和路口调度 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W10 · 通过。 |
+| 输入 | 8f9fee8，精简站 A、D、G、H 同机离线四轨迹，种子 172，繁忙早高峰。 |
+| 实现 | traffic.mjs 增加 tickPlayers，保留 tick。按席位排序，按最近距离与预计相遇排序，每片独立区域预留 12 个名额并共用 64 个，接触与路口内驾驶优先。traffic-control.mjs 统一多人感知、转向和倒车预约。212-stream-tile.js 和 061-japan.js 共享灯位计算，不依赖绘制。 |
+| 验证 | 首次缺少多人接口且第二出口未受阻。两处封路 10 秒，只解除乙侧，输入反向重放逐步一致。单人和双人同轨迹 60 秒行程与班次一致，四组各有至少 12 个详细席位。node --test tests/{traffic-multiplayer,traffic-trips,traffic-admission,nz-traffic,nz-pilot,nz-passing}.test.mjs 90/90，架构通过。 |
+| 网页 | SITE=http://127.0.0.1:8151 node tests/traffic-multiplayer-web.mjs，60 秒内模拟只前进 60 秒，末帧 A/D/G/H 27/13/12/12，峰值 28/16/17/12，行程 3283，无重复。物理窗口有信号的道路数 188/43/0/22，A 有 14 辆车响应红灯。车流每步 P95 2.60 ms。/tmp/wellington-w00-20261219/w10-{before,combo,web}.log、w10-web/drivers.json。 |
+| 未覆盖 | 同机四轨迹只用于调度和公平性，未计入 W20 设备或压力验收。 |
+| 后续 | W11 要解除 selectVisible 对碰撞体生命周期的影响，并处理重复接触。 |
+
+### W11 碰撞与绘制分离 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W11 · 已通过。 |
+| 输入 | 8f9fee8 工作区，A 精简站，Taycan，初速 12 m/s，对象 7，另放入高 7 m 的 8 号车。 |
+| 实现 | player-motion.js 从完整详细车集按空间和高度取候选。traffic-body.mjs 按席位与车号去重并以子步标记防止重复冲量。traffic.mjs 的 selectVisible 不再释放刚体，traffic-control.mjs 回车道前检查前后安全间距。traffic-cars.mjs 的渲染缓存独立。 |
+| 验证 | 初测缺少候选查询。node tests/architecture.js 通过，node --test tests/{road-contacts,traffic-body,nz-traffic,nz-passing,nz-pilot,traffic-multiplayer}.test.mjs 88/88。覆盖倒车、桥层、夹车、离开视锥和重复调用。将旧测试中隐藏即释放的预期更新为确认接触保留且满足条件后才恢复。 |
+| 网页 | SITE=http://127.0.0.1:8151 node tests/road-contacts-web.mjs。真实 updateCar 朝前、朝后、全部隐藏的三次速度向量一致，峰值均 11.9871 m/s，只接管 7 号。/tmp/wellington-w00-20261219/w11-{before,node,web}.log 和 w11-web/impact.json。 |
+| 未覆盖 | 此处夹车为物理层测试，跨机接触需 W14。 |
+| 后续 | W06、W11 依赖均满足。W12 先锁定关闭车流并分离道路和赛道入口。 |
+
+### W12 双人独立驾驶 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W12 · 本机双页面通过。新西兰站开发预览，车流关闭。 |
+| 输入 | HEAD 8f9fee8 工作区，沿用 W00 地图、Chromium 160.0.8195.19 和本机中继，浏览器上下文相互独立。分离点仅测试脚本设置，不开放任意网络坐标。 |
+| 实现 | road-world.mjs、467-road.js、466-netplay.js、480-race.js、controller.mjs、frame.mjs、061-city.js、061-japan.js、320-car-object.js、160-collision.mjs、fleet.mjs、server/relay.mjs。加载时准备窗口、校验轮胎和显示地面，start 后启用。60 Hz 时钟和 240 Hz 车队子步按席位取接地、辅助、输入和复位帧。道路真人使用独立消息。地图仅制动自己。旧赛道保留原发车与判圈。 |
+| 验证 | 初始失败 w12-before.log。node tests/architecture.js 和 node --test tests/road-world.test.mjs tests/race.test.mjs tests/frame.test.mjs tests/relay*.test.mjs tests/road-{contacts,region,window}.test.mjs tests/room-environment.test.mjs tests/net-grid.test.mjs 通过 53 项，node harness/net.js --quick 通过。日志 w12-final-unit.log、w12-reg.log。 |
+| 网页 | node tests/room-road-web.mjs，AD、DA、AG、GA、EH、HE 六次各 2 秒模拟，主控加速转向、客控制动，打开地图后仅客机复位加速，最大车身参考点与地面差 0.0012 m。w12-first/AD.json、w12-pairs/。node tests/room-boundary-web.mjs，A 留在市区，I 端 SH1 真实驾驶峰值 14.26 m/s，预警、制动、tick 485 在距界约 201 m 处回到 Atkins Road，A 未复位。w12-border/crossing.json。 |
+| 反例 | 从 G、D 进入同一集合点，预载没有激活显示图，房主仍显示 High Street South，地面偏差 1.064 m。改为校验后激活当地窗口。node tests/room-meeting-web.mjs 重测两端 Lambton Quay，偏差均小于 0.00004 m，彼此可见，真实帧循环中个人地图不暂停对方。w12-meeting/view.json、w12-recheck/view.json。 |
+| 未覆盖与后续 | 非两台独立设备。途中生成与安全车位细则待 W15，长途与断线待 W17，下一张 W13 先单车再扩量。日志根目录 /tmp/wellington-w00-20261219/。 |
+
+### W12 复测与 W13 交通同步 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| W12 追加反例 | w12-repeat/HE-map.json 在慢速绘制地图时暴露输入过期会同时丢掉复位。新增 w12-stale-before.log 失败断言。修复为超时只清连续控制，按序号确认并仅消费一次复位。组合 54 项以及 H+E、E+H、A+D 复测通过，w12-stale-unit.log、w12-stale/。 |
+| 卡号与状态 | W13 · 通过。8f9fee8 工作区，Node 25.4.0，本机中继两条真实 WebSocket。 |
+| 实现 | road-codec.mjs、runtime.mjs、server/relay.mjs。类型 4 基线、5 绝对运动、6 有序字典变化与事件。统一 NZ-AEQD 原点，局号、tick、基线与字典修订号校验，换窗重发基线。位置用 float32，角度跨 ±π 沿短弧插值。删除含代号和原因，错代及乱序不污染现有副本。 |
+| 验证 | 先记录缺模块和未接中继两个失败 w13-single-before.log、w13-no-relay.log，再单辆 21 路测试公交 13 帧往返，之后扩至 24、48、64 辆。node --test tests/road-codec.test.mjs tests/relay*.test.mjs tests/net-grid.test.mjs tests/road-world.test.mjs 26/26，架构通过。w13-load.log、w13-final.log。 |
+| 实测 | 每车 32 B，帧头 22 B，单车 54 B。A、G 两片位置误差最大 0.00778 m。24 辆近车 12 Hz，其余 4 Hz，24、48、64 辆分别 9480、12552、14600 B/s。测试基线 2428、4708、6228 B。已回填总体计划 §6.1。 |
+| 未覆盖与后续 | 仅协议层流量，不含人员、实时环境变化和传输开销。公交为测试对象。W14 需两端实际运行同一调度、路口及碰撞。 |
+
+### W14 共享交通与 21 路正常班次 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W14 · 依赖 W13 已满足，本机双页面通过。 |
+| 输入 | 8f9fee83 + 工作区，W01 精简地图，A+B，当地 08:00，房间自动流量、个人关闭。本机 Chromium 双上下文与本机 WebSocket 中继。独立排班检查用种子 172，房间正常抽取种子。 |
+| 实现 | traffic-route / schedule / control / trips 和 traffic.mjs 按方向约束寻路，注册两端与站点，粗细层共用停站。461-traffic 与 467-road 只在房主推进，客机用有序字典和绝对帧，子步接触后广播唯一事件。保留单机与赛道入口。 |
+| 验证 | 原 08:00 排班跳到次日、站点缺失、两端未建车流，见 w14-before.log、w14-map-red、w14-room-red。node --test tests/road-*.test.mjs tests/traffic*.test.mjs tests/nz-{traffic,passing,pilot}.test.mjs tests/relay*.test.mjs 通过 165 项。node tests/road-bus-web.mjs 两端各登记 6 个位置，正常路线 4920.38 m。node tests/room-traffic-web.mjs 双端班次 21/b/28800、行程 1/38、213 个路口事件同序，120 次信号核对一致。5010 站 1774–2374，5012 站 (165258.797, 2.13, −22306.825) 3627–4227，各 600 tick。前后两镜头看同车，乙以 9.17 m/s 追尾，甲背对后转回，均只记一次 1/4240/player/2/38/0，峰值 8.4124。证据在 /tmp/wellington-w00-20261219/w14-service3/ 和 w14-contact/ 下的 bus、history、trace、contact 与 browser JSON。 |
+| 未覆盖 | 沿用游戏 Karori Road ↔ Lambton Quay 模拟端点，站点参考 [Metlink GTFS](https://static.opendata.metlink.org.nz/v1/gtfs/full.zip) 2026-12-03 stops.txt，摘要见 w14-source.log。现实 21 路经 Kelburn 至 Courtenay Place，游戏未复刻完整现行运营线。独立设备留 W17。 |
+| 后续 | W15 必须在当前局确认基线并验车位后才允许输入。 |
+
+### W15 途中加入、集合和跨区限制 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W15 · W14 双页通过后实施，本机通过。 |
+| 输入 | 8f9fee8 + 工作区，精简 A/G、A/I，房主与客机使用独立 Chromium 上下文，本机中继。 |
+| 实现 | server/room 与 relay 允许道路局中保座，按连接及局号验证追帧与准入。466-netplay、467-road、468-road-seats 仅保留最新绝对帧和按序应用后的字典，换窗复用占位检查。个人地图增加全房暂停、恢复、结束和回集合点。高速、跨层、被占和两秒内可能追尾的位置不可用，车位堵塞时自动重试。 |
+| 验证 | w15-before.log 复现赛中锁房和高速错误选位，w15-join.log 复现重连首个基线请求遭旧连接限频。修正后 WELLINGTON_ROOM_PREVIEW 指向精简包，node --test tests/relay*.test.mjs tests/wellington-*.test.mjs tests/road-*.test.mjs 90/90。node tests/room-join-web.mjs 以行进中的房主和自动车流实测，客机加载断开后恢复座号 2。测试公交在加载中加入并离开，未带回旧车。暂停保持 tick 90，阻塞至 126，放开后至 159 两席均已就位，房主未复位。两人同回集合点相隔 8.60 m，结束回大厅后无旧世界。room-meeting-web 个人地图通过，room-boundary-web 的 I 点在 tick 485 进入 Atkins Road，房主复位代号未变。见 /tmp/wellington-w00-20261219/w15-{retry,meet,i}/。 |
+| 未覆盖 | 堵塞和短时离开公交由测试脚本注入，W14 已另做正常公交。独立设备及长断网留 W17。 |
+| 后续 | W16 使用同一局号与暂停时钟，确保调低流量不会清空路口。 |
+
+### W16 天气渐变与时间 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W16 · 依赖 W15 已满足，本机双页面通过。 |
+| 输入 | 8f9fee8 + 工作区，A/A，自动本机中继与精简包，晴、繁忙、当地 08:00。 |
+| 实现 | room.mjs 校验房主并分配版本和 3 秒预告。room-environment.mjs 与 476-weather、466-netplay、467-road、461-traffic 用房间 tick 采样，基线带过渡描述。531-room 个人地图可改天气、时段和流量。traffic.mjs 按计划秒去重，固定光照下班距继续，减少流量先等近车离开。 |
+| 验证 | w16-before.log 复现固定 8 点不发下一班、关闭时在站公交消失、房间拒收环境命令。w16-overlap.log 补获改流量重置雨势。node --test tests/road-climate.test.mjs tests/road-bus.test.mjs tests/room-environment.test.mjs 15/15，相关回归 179 项通过。node tests/room-climate-web.mjs 双端 tick 1380 雨量 0.25、湿滑 0.185546875，实等 10 秒并重连后完全相同，tick 2280 雨量 0.5。关闭车流后近车 62→50→32，22:00→08:00 雨停地面继续干燥，信号、班次时钟同帧相等。见 /tmp/wellington-w00-20261219/w16-transition/climate.json。 |
+| 未覆盖 | 网页该次采样的近车中无在班公交，停站关闭与重复班次用独立场景验证，真实排班见 W14。实况数据留 W19。 |
+| 后续 | W17 保座与失去世界必须区别提示，长距离验收单列设备限制。 |
+
+### W17 恢复、停帧与双人全区验收 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W17 · 依赖 W16 已满足，本机双端恢复与全区连续驾驶通过，独立设备未验证。 |
+| 输入 | 8f9fee8 + 工作区，Chromium 双上下文，精简预览、本机中继，默认保座 15 秒。A/A 断线，A/D 和 A/G 往返 40、120、250 ms，各方向 15 ms 抖动，模拟丢弃每百个普通包中的一个。 |
+| 实现 | road-world、467-road、468-road-seats、466-netplay、472-input、900-boot、relay 区别超时、主动退出、丢失世界及静止帧。重连要求新运动帧与基线。根据输入确认估算单程时间，并同步修正车身和地面参考位置。roam-pilot 和 road-codec 按席位处理对向车让行，停驶时传等待原因。自动驾驶按路段限速预制动，复位请求经房主校验。 |
+| 验证 | w17-before、w17-highspeed 与 w17-leader 复现停帧、停车后 2.16 m 偏差和单机编号误用。node --test tests/road-recovery.test.mjs tests/relay*.test.mjs 覆盖 5 秒恢复、重复占座、过期票据，14.99 秒收回保座，20 秒已拒。node tests/room-recovery-web.mjs 在 tick 30 停帧，36 恢复，客机与房主分别断开 5 秒后两端 tick 105 和 114 一致。页面关闭事件后客机返大厅。ROAD_SPEED=1 node tests/room-latency-web.mjs，三个延迟档 P95 为 0.414、0.307、0.216 m，最高 12.73 m/s。扩展回归 159/159。日志 /tmp/wellington-w00-20261219/w17-{closed2,fast2,recovery}.log 与 w17d-units.log，双页测试分别输出 recovery.json 和 latency.json。 |
+| 分段 | 3801e2d 工作区。LEG=FG DRIVER=0 node tests/room-tour-web.mjs 连续通过 112800 步，按位置采样计 34.47 km，29 个物理窗口，地面与桥层，最大接地高度差 0.095 m。经 Featherston、Greytown 抵达 Carterton，两车回 A，沿途未复位。node tests/fixtures/tour-report.mjs /tmp/wellington-w00-20261219/w17-fg3 用 W01 投影核对 Upper Hutt 高清范围与外围路网，详见 survey.json。A/G 与 G/A 分离和 I 点折回复验通过，A+B 21 路在 tick 3579–4179 停站，背向追尾一次。见 w17-{ag3,border3,ab3}。 |
+| 复现 | F→G 原在 x=213664、z=-39253 等待，修复车流让行对象后驶过。E→H 在 x=170803、z=-27909 沿岸被刹停。沿路追踪没有出口时改验行驶方向，保留离开路面及真实出界制动。跨地图寻路仅在同一条路、同一结构层且误差不超过 1 m 的连接点切换，避免粗高程误切断通道。小幅速度校正同步轮速，消除车身与客机仪表分离。w17-{coast-before,seam-before,velocity-before}.log 为失败断言，w17-velocity.log 128 项通过。 |
+| 回归 | Hutt Road 原停点前后 450 m，最低 90.28 km/h，等待和离地均为零，见 w17-eh3/coast.json。单独加载本地和精简包核对沿海通行、朝外刹车，w17-coast-pack.log 三项通过。w17-north 在 Kenepuru Link Road 两座桥出现离地，road-deck-web 实测地形插值盖过桥面，324 个点中 17 个误差超过 0.15 m。130-ground 对当前高度可达的本车桥面三角优先取值。w17-deck-after 误差均小于 0.005 m，桥下仍取下层。w17-deck-units 43 项通过。三场并行时 w17-fast3 出现连续 6 帧停帧保护，停车偏差 0.017 m。重新测 w17-fast4 三档 P95 为 0.417、0.356、0.433 m。 |
+| 未覆盖 | 弱网为浏览器模拟时钟下的真实中继消息队列。页面销毁由 pagehide 事件模拟。独立真机未验证，测试中的 F 和 H 高速样点只能由测试驱动定位。 |
+| 北向 | LEG=EH DRIVER=1 node tests/room-tour-web.mjs 走 Kenepuru Link、Transmission Gully、Raumati Straights、Kāpiti Expressway。导航规划由 59.24 km 降至 35.41 km，实驶采样 35.365 km，81240 步、33 窗口，覆盖 Porirua、Wellington、外围。接地偏差 −0.131 至 +0.101 m，离地、越界、等待、驶离路面、复位和重复事件均为零，两车回 A。w17-north3/{drive,survey,returned,browser}.json。旧绕路在 Gurney Road 急弯偏离，修正后 LEG=JK DRIVER=1 局部反例及回 A 通过，见 w17-hill。w17-north2 在 690 秒磁盘写满，改用 APFS 克隆相同地图并压缩两天临时目录内较大的旧 JSON 记录（.json.gz），从头复测。 |
+| 后续 | 按手册执行 W18。 |
+
+### W18　NPC 档案与地区需求 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W18 · 依赖 W17 本机通过后实施，已通过本机验证。 |
+| 输入 | 51c9624 工作区，W01 精简地图，Chromium，A、G 两处，房主单一调度，种子 172，工作日晴，每组 1200 模拟秒 × 60 步。 |
+| 实现 | traffic-profiles 按车型和用途复用空闲档案，容量 10000，只淘汰空闲档案，保存车牌、偏好、外观和最近五件事件。traffic-demand 在去重路网按 500 m 方格中的道路长度与等级归区，以 24 小时表和天气系数调节自动需求。traffic、461-traffic 和 road-codec 绑定房主行程、事故及车牌。单机沿用原有调度。 |
+| 验证 | w18-{profile,demand}-before 记录缺失功能。node --test tests/traffic-*.test.mjs tests/road-bus.test.mjs tests/nz-traffic.test.mjs tests/road-codec.test.mjs 65 项通过，补测车牌换行程及重发基线 10 项通过。单人与双人同街需求相同。node tests/room-traffic-web.mjs 21 路 tick 3582 至 4182 停满 10 秒，追尾记一次。 |
+| 实图计数 | node tests/traffic-demand-web.mjs。下列按城区、近郊、乡村分别列请求/发车（路线失败/冷却/时段筛选/档案满）及车型数。逐车型分布、每分钟样本和详细车辆峰值见 /tmp/wellington-w00-20261219/w18-weekday/weekday-{8,13,23}.json。 |
+| 08:00 | 7199/6667（473/59/0/0）68 种，23810/20425（2000/204/1181/0）69 种，4192/2871（374/18/929/0）69 种。活跃峰值 1709，复用 2412，64 台满额 71215 步。 |
+| 13:00 | 7194/4985（321/62/1826/0）69 种，23765/13367（1307/140/8951/0）69 种，4176/1926（270/18/1962/0）68 种。活跃峰值 1158，复用 1691，64 台满额 69058 步。 |
+| 23:00 | 6442/1710（111/22/4599/0）66 种，21178/3563（322/37/17256/0）68 种，3717/372（41/1/3303/0）58 种。活跃峰值 350，复用 624，64 台满额 39475 步。 |
+| 未覆盖与后续 | 需求曲线为模拟配置，窗口内抽样。档案存续至本房结束，未持久化。下一卡 W19。 |
+
+### W19　动态天气与固定锚点实况 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W19 · 依赖 W18 满足，本机通过。 |
+| 输入 | 51c9624 工作区，A/G 双页，Porirua 集合点。Open-Meteo 正常样本和故障模拟分别验证。 |
+| 实现 | road-weather、room-environment、476-weather、467-road、road-world、runtime、466-netplay、531-room、中英文文本与 server/room。仅房主用固定集合点坐标，每 10 分钟刷新，满 20 分钟停止沿用失败缓存。动态过程由房主种子与模拟步推进。来源、最近更新时间、降级原因随天气过渡写入基线。离房和改模式使未完成请求失效。 |
+| 验证 | w19-before 缺采样器。node --test tests/road-weather.test.mjs tests/road-climate.test.mjs tests/room-environment.test.mjs tests/live-environment.test.mjs 22 项通过，联测 35 项通过。node tests/room-live-web.mjs 客机请求 0 次，房主 4 次同一锚点，模拟 503 后 tick 966 缓存、1032 过期、1098 恢复、1398 动态，两端同 tick 读数一致。真实服务取样 18.3℃、能见度 39900 m，见 /tmp/wellington-w00-20261219/w19-service.log 和 w19-live/samples.json。 |
+| 未覆盖与后续 | 实况取样为本机一次请求，10/20 分钟边界用模拟时钟。道路房以外的单机设置不变。下一卡 W20。 |
+
+### W20　定向发送与四人压力 · 2026-12-18
+
+| 单卡交接项 | 填写内容 |
+|---|---|
+| 卡号与状态 | W20 · 依赖 W19 满足，四组长测进行中。四席仅用于本地试验，默认两席。 |
+| 输入 | a776f3c 工作区，Apple M4、16 GB，Chromium 160.0.8195.19，ANGLE Metal，低画质 900×600，单机四个独立浏览器上下文，本机精简包及 127.0.0.1 中继。中继另设 `RELAY_ROAD_CAPACITY=4` 才允许四席。 |
+| 实现 | server/room 和 relay 只接受房主对本房的定向帧。road-codec、461-traffic、466-netplay、467-road、468-road-seats、runtime 分席维护实体字典、基线与字节数。600 m 内局部车流和公交、接触、重要事件优先。按连接合并陈旧的绝对位姿，保留字典及控制事件。fleet 和 car-pair 报告真人接触双方，相同物理步去重。旧车停稳才给替补驾驶权。 |
+| 验证 | /tmp/wellington-w00-20261219/ 下的 w20-{before,stream-before,queue-before,pairs-repro,5-repro}.log 分别复现中继未送达、缺独立发送器、积压统计缺失、真人接触对缺失和退房替补瞬时五车。node --test tests/road-seats.test.mjs tests/relay-road-join.test.mjs tests/road-delivery.test.mjs tests/road-world.test.mjs 14/14。接触和定向组合 w20-pairs.log 12/12。双页 room-recovery、room-join、room-traffic 回归通过，21 路在 5012 站停 600 步，背向撞击一次。 |
+| 慢读 | `node --test tests/room-slow-reader.mjs` 用本机 TCP 代理暂停一名客机读取约 18 秒，另外两人各 180 次控制往返，P95 15.1 ms。2701 帧合并到 423 帧，未拒收，6 个路口事件顺序完整，恢复到 tick 2700，见 w20-slow.log。 |
+| 压测复现 | 指定 `SITE`、`CHROME`、`PLAYWRIGHT_MODULE` 后分别设置 `GROUP=cluster`、`spread`、`reunion`、`weak` 及各自的 `OUT`，执行 `ROAD_METAL=1 SECONDS_RUN=1200 node tests/room-pressure-web.mjs`。测试驱动每步 1/60 秒，每次调用实际绘制，帧时取相邻绘制起点间隔。每 3 秒统计 WebSocket 应用负载，不含分帧与 TLS。H 高速起点及重聚指定锚点只由测例设置。 |
+| 四席换人 | 旧软件渲染短测中止，a776f3c 的 Metal 聚集组在 780 秒中断，保留 w20-full-cluster，均不计入长测。1c03303 工作区重建后 `node tests/room-four-join-web.mjs` 实测两人途中并发加入，tick 48 四端均为 1/2/3/4，tick 123 席位 2 退出后仍在制动，替补旁观，tick 171 全员均为 1/3/4/5。首次检查使用固定 7 m 距离，实测 6.993 m。按双方实际车长 4.46 m 加 2.5 m 余量复核通过，未改安全生成规则。见 w20-replace2/seats.json。 |
+| 路口复现 | 旧聚集组四端最终 tick 72081、64 辆车、14 次接触和 1523 次路口事件都一致，但从房主队列追到 598/3006 互等约 1084 秒。固定种子 1296732051，保持四辆真人车位置，`SITE=http://127.0.0.1:8152 SECONDS_RUN=1200 node tests/room-yield-web.mjs`。修复前 w20-cycle-before 复现长罐车与摩托车互等、斜向挂车间隙随检查顺序变化。第一轮修复后 w20-cycle1 又暴露来自 Bowen Street 两向的轿车同时转入 The Terrace 同一出口，停至第 1200 秒，w20-cycle2 保存近车轨迹。 |
+| 让行修复 | traffic-control 在重型车转弯时沿路线检查车头和挂车扫过范围，不能安全刹停的一方先离开。car-pair 把安全间隙均分给两辆车。对已过等待线的相向转弯，已经到弯心的车辆优先驶离，其余按原路权分配同一出口。交通发送器保留静止队列 4 Hz 绝对刷新，起停、转向灯、让行对象改变和碰撞及时更新。 |
+| 回归 | `node --test tests/traffic*.test.mjs tests/nz-{pilot,traffic,passing}.test.mjs tests/road-*.test.mjs` 194/194，架构 47 项。w20-bowen-deadlock 保存原失败。两侧起始距离各取 8–18 m、间隔 0.5 m，441 种组合中 12 秒未通过数 6→0。w20-cycle3/queues.json 完整 72000 步，峰值 64 辆，按每秒采样、连续停稳至少 2 秒后开始计时的互等最长 4 秒。红灯及普通跟车等候单列。加入四人压力脚本的互等断言，允许用 SEED 复查。 |
+| 换图反例 | w20-rebind-before.log 复现 300 辆远车单步发起 600 次道路查询，离开窗口的公交越过站点。traffic 和 traffic-trips 按原行程中心线推进远处普通车辆，重新接近玩家再匹配道路。近车、在班公交及有路段报告时优先匹配。离开已加载区域的公交使用同一停站时钟。196 项组合回归通过。 |
+| 行程复测 | `node tests/traffic-trips-web.mjs` 用种子 81，A/G 三次往返，普通流量在重建地址索引时错误地提前删除原有行程。w20-rebind-trips/trips.json、w20-window-before.log 复现。现将可发车数与房主要求退出的数量分开，关闭时仍让远车退出。w20-window-unit.log 20 项通过，w20-window-retry/trips.json 的 475、572、549、119、224、338 六条行程在全部七次采样保留相同标识和非递减里程。 |
+| 换图优化前基准 | w20-long-reunion，种子 3604040467，10 轮 20 次均在 1、4 个常驻物理窗口间切换，耗时 7.56–17.65 秒。四端最终 tick 70503、路口事件 2622、接地错误与持续互等为零。平均 58.69 Hz，房主步时 P95 10.8 ms，超过 12 ms 的步耗时合计 37.49 秒。绘制间隔 P95 27.8 ms，超过 33 ms 的间隔合计 143.65 秒，超过 100 ms 有 270 次。脚本堆内存前后 1/4 区间低点 751.61→1002.35 MB，峰值 2733.13 MB。换图优化后用同一种子对照。 |

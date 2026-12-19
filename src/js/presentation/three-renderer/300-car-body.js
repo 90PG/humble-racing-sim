@@ -136,21 +136,25 @@ function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
     // 中央没有折点，横跨中线各用一个四边形，外侧沿车鼻轮廓收口。
     const tri=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
     const band=(a,b)=>carQuad(vertices,mirror(a),a,b,mirror(b));
-    band(top[1],shoulder);
+    // 独立机盖网格包含灯座上沿到前杠腰线之间的面，保留原有下包围。
+    if(shape.bonnetMesh)carMeshPart(shape.bonnetMesh,'paint',vertices);
+    else band(top[1],shoulder);
     band(shoulderLow,base[1]);
     band(base[1],shoulderLine[1]);
-    band(shoulderLine[1],top[1]);
+    if(!shape.bonnetMesh)band(shoulderLine[1],top[1]);
     for(let i=2;i<count;i++){
-      tri(shoulder,top[i-1],top[i]);
+      if(!shape.bonnetMesh)tri(shoulder,top[i-1],top[i]);
       if(i>2)tri(base[1],base[i],base[i-1]);
       pair(base[i-1],base[i],shoulderLine[i],shoulderLine[i-1]);
-      pair(shoulderLine[i-1],shoulderLine[i],top[i],top[i-1]);
+      if(!shape.bonnetMesh)pair(shoulderLine[i-1],shoulderLine[i],top[i],top[i-1]);
     }
     const tip=top.at(-1),belt=shoulderLine.at(-1),foot=base.at(-1);
     tri(base[1],shoulderLow,foot);
-    tri(flankEdge,shoulder,tip);
-    tri(flankEdge,tip,belt);
-    tri(shoulderLow,flankEdge,belt);
+    if(!shape.bonnetMesh){
+      tri(flankEdge,shoulder,tip);
+      tri(flankEdge,tip,belt);
+      tri(shoulderLow,flankEdge,belt);
+    }
     tri(shoulderLow,belt,foot);
     return;
   }
@@ -976,7 +980,7 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   // 车身上沿用大平面构成，轮拱只切在侧板上。
   // Swift 和 NB 机盖独立建面。带前杠俯视折线的车型从轮拱顶开始接入车鼻。
   const insetNose=shape.noseProfile?.bumper;
-  const noseSections=shape.headlightRows||shape.hoodRise?3:insetNose?2:shape.noseEdge||shape.noseProfile?1:0;
+  const noseSections=shape.headlightRows||shape.hoodRise||shape.bonnetMesh?3:insetNose?2:shape.noseEdge||shape.noseProfile?1:0;
   if(shape.hoodRise)buildRoadsterHood(vertices,shape,sections);
   for(let i=1;i<sections.length-noseSections;i++){
     const [rightRear,leftRear]=sections[i-1], [rightFront,leftFront]=sections[i];
@@ -1030,6 +1034,8 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
       quadPair(rearBelt,rearTop,frontTop,front);
       continue;
     }
+    // 灯尖占用前翼子板最前两片上折面，剩余漆面已随灯罩一同导出。
+    if(shape.bonnetMesh&&i===shoulders.length-1)continue;
     if(rear!==rearTop)vertices.push(...rear,...rearTop,...frontTop,...mirror(frontTop),...mirror(rearTop),...mirror(rear));
     if(front!==frontTop)vertices.push(...rear,...frontTop,...front,...mirror(front),...mirror(frontTop),...mirror(rear));
   }
@@ -1184,7 +1190,9 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   }else if(splitFenders){
     const [back,backArch,,frontArch,front]=shoulders;
     const [f,r]=arches;
-    panel([...(frontEdge??[frontArch,front,shoulderLow]),...f.slice(0,4)]);
+    // E60 的前灯网格已沿轮拱上缘收口，拱脚仍沿用原面。
+    if(shape.bonnetMesh)panel([shoulderLow,f[0],f[1]]);
+    else panel([...(frontEdge??[frontArch,front,shoulderLow]),...f.slice(0,4)]);
     panel([backArch,shoulders[2],frontArch,f[3],f[4],r[3],r[4]]);
     panel([...f.slice(4),...r.slice(0,4)]);
     panel(rearBelt?[back,rearBelt,backArch,r[4]]:[back,backArch,r[4]]);
@@ -1797,27 +1805,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       else carQuad(vertices,...q.reverse().map(mirror));
     }
   }
-  // 沿保险杠肩线拆面，灯罩跨越多段车鼻折线。
-  const noseStrip=(vertices,stations)=>{
-    const lower=[],upper=[];
-    for(const [x,low,high] of stations){
-      const i=shape.noseEdge.findIndex(([w],j)=>j>0&&x<=w);
-      const [xa,za]=shape.noseEdge[i-1],[xb,zb]=shape.noseEdge[i];
-      const z=lerp(za,zb,(x-xa)/(xb-xa));
-      const seam=clamp(carHoodHeight(shape,z)-shape.noseSlope[0],low,high);
-      lower.push([x,low,seam]);
-      upper.push([x,seam,high]);
-    }
-    const facets=[];
-    bumperStrip(facets,lower);
-    bumperStrip(facets,upper);
-    // 肩线落在灯罩外时，上下边会重合，跳过零面积三角形。
-    for(let i=0;i<facets.length;i+=9){
-      const repeated=(j,k)=>facets[j]===facets[k]&&facets[j+1]===facets[k+1];
-      if(repeated(i,i+3)||repeated(i+3,i+6)||repeated(i,i+6))continue;
-      vertices.push(...facets.slice(i,i+9));
-    }
-  };
   // 前后灯和漆面共用三维边沿，左右两侧沿同一条对角线剖分。
   const lampStrip=(out,rows,front)=>{
     const mirror=([x,y,z])=>[-x,y,z];
@@ -1902,11 +1889,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       mirrors(.871,.935,.656);
       break;
     case 'e60535d':
-      // E60 LCI：双肾上沿与灯眉齐平，单色灯罩的下沿近水平。
-      noseStrip(grille,[[.022,.566,.651],[.049,.53,.681],[.223,.53,.681],
-        [.289,.55,.678],[.339,.594,.666],[.355,.623,.65]]);
-      noseStrip(headlights,[[.457,.558,.566],[.532,.56,.661],[.59,.561,.674],
-        [.764,.567,.708],[.807,.58,.726],[.83,.61,.734],[.844,.697,.748]]);
+      carMeshPart(shape.bonnetMesh,'head',headlights);
+      carMeshPart(shape.bonnetMesh,'accent',grille);
       bumperStrip(grille,[[0,.234,.365],[.361,.234,.365],[.423,.258,.365],[.509,.341,.361]]);
       bumperStrip(grille,[[.565,.251,.27],[.642,.255,.352],[.764,.272,.366],[.812,.323,.351]]);
       bumperStrip(taillights,[[.436,.76,.77],[.48,.76,.862],[.521,.76,.905],

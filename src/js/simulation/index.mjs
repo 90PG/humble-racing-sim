@@ -15,6 +15,7 @@ export * from './vehicle-dynamics/config.mjs';
 export * from './vehicle-dynamics/body-shapes.mjs';
 export * from './vehicle-dynamics/surfaces.mjs';
 export * from './collision-system/car-pair.mjs';
+export {trafficContactCandidates,trafficBodyContacts} from './collision-system/traffic-body.mjs';
 export * from './physics-world/rigid-body.mjs';
 export * from './race-rules/checkpoint.mjs';
 export * from './race-rules/session.mjs';

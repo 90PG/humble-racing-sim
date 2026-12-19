@@ -228,7 +228,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const escT=ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
     const tcT=!controls.handbrake&&TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0];
     const setup=settings.setup[sp.id]||{},tyreOpt=!!opts.optimalTyres;
-    if(sp.bike)car.riderLean=opts.manual?controls.lean??null:null;
+    if(sp.bike){
+      car.motoAid=!!opts.manual&&controls.motoAid===true;
+      car.riderLean=opts.manual?controls.lean??null:null;
+    }
     // 制动迁移强度（Garage 调校）：m=0 弱辅助、1 强辅助，0.5 恢复默认调校 a=.3/b=.9
     const manual=!!opts.manual,migA=manual?lerp(.45,.15,setup.migrate??.5):.3,migB=1.2-migA;
     const rb=ensureRb(car);

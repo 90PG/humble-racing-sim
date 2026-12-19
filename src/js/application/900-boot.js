@@ -130,6 +130,9 @@ function assembleGame(){
   game.car=makeCar();
   game.particles=makeParticles();
   game.input=makeInput();
+  addEventListener('pagehide',event=>{
+    if(!event.persisted&&game.roadWorld?.host)netSend({t:'leave',reason:'lostWorld'});
+  });
   game.audio=makeAudio();
   game.race=makeRace();
   game.replay=RallyRuntime.installReplay(game,{
@@ -233,6 +236,7 @@ async function boot(){
     setTimeout(()=>$('boot').classList.add('done'),250);
     setTimeout(()=>$('boot').classList.add('hidden'),850);
     exposeRuntime(meter);
+    if(!autoStart&&netV2Enabled()&&params.has('room'))openNetPanel();
     if(autoStart&&!startNow){
       const round=game.race.round;
       setTimeout(()=>{

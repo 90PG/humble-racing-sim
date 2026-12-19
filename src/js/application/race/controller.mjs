@@ -30,6 +30,7 @@ export class RaceController extends RaceSession {
     this.resetTiming(world.track.loop);
     this.waterTime=0;
     this.signalTime=0;
+    this.worldTick=0;
     this.nzArrival=null;
     const car=world.car;
     car.reset(spawnIndex(world.track),world.track.startPose);
@@ -192,6 +193,7 @@ export class RaceController extends RaceSession {
   resetCar(){
     const {driver,world,audio,network}=this.#services;
     if(this.state!=='racing'||driver.on)return;
+    if(network.road){network.resetCar();return}
     world.car.reset();
     if(world.track.roam){
       this.waterTime=0;
@@ -235,9 +237,13 @@ export class RaceController extends RaceSession {
     return true;
   }
 
+  get personalMap(){return this.state==='paused'&&!!this.#services.network.road}
+
   update(dt){
     const {world,driver,view,network}=this.#services;
-    if(this.state==='paused'||network.frozen)return false;
+    if(network.frozen)return false;
+    if(this.personalMap){this.updateRoam(dt);return false}
+    if(this.state==='paused')return false;
     if(driver.on&&driver.nextT>0&&(this.state==='finished'||this.state==='racing')){
       driver.nextT-=dt;
       if(driver.nextT<=0){
@@ -271,9 +277,13 @@ export class RaceController extends RaceSession {
 
   updateRoam(dt){
     const {world,roam}=this.#services;
+    if(dt<=0)return;
+    if(roam.online?.(dt))return;
+    this.worldTick=(this.worldTick||0)+1;
     this.signalTime=(this.signalTime||0)+dt;
-    world.drive(dt);
-    if(roam.advance(dt))return;
+    const hold=roam.boundary?.(dt);
+    if(!hold)world.drive(dt);
+    if(roam.advance(dt)||hold)return;
     const {track,car}=world;
     this.waterTime=track.land&&roam.inWater(car)?this.waterTime+dt:0;
     if(this.waterTime>=.6){
@@ -281,7 +291,7 @@ export class RaceController extends RaceSession {
       car.reset();
       this.message(t('race.waterReset'),2);
     }
-    if(track.cityMap&&!roam.inside(car.position.x,car.position.z)){
+    if(track.cityMap&&car.roadBoundary?.state!=='waiting'&&!roam.inside(car.position.x,car.position.z)){
       const nearest=track.nearest(car.position.x,car.position.z,-1,car.refY).index;
       const p=track.samples[nearest].p;
       car.reset(roam.inside(p.x,p.z)?nearest:track.startIndex);

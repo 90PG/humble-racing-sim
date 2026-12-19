@@ -147,6 +147,11 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
   const light=(name,w,h,color,count)=>batch(name,new T.BoxGeometry(w,h,.065),
     new T.MeshBasicMaterial({color,toneMapped:false}),count);
   const blink=light('indicators',.085,.11,0xffa012,capacity*2);
+  const planes=new WeakMap();
+  function pavement(c){
+    if(!planes.has(c))planes.set(c,{x:Infinity,z:Infinity});
+    return planes.get(c);
+  }
   const offset=new T.Matrix4(),matrix=new T.Matrix4();
   function lens(mesh,x,y,z){
     offset.makeTranslation(x,y,z);
@@ -168,11 +173,11 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     if(distance<110**2){
       // Reuse the local pavement plane for sub-wheelbase motion. A stopped
       // queue needs no additional tyre casts, even on a steep grade.
-      const plane=c.roadPlane??={x:Infinity,z:Infinity};
+      const plane=pavement(c);
       const stride=distance<28**2?.22:distance<60**2?.8:1.6;
       if((c.x-plane.x)**2+(c.z-plane.z)**2>stride*stride||plane.edge!==c.edge){
         const sample=(side,along)=>ground(c.x+side*c.fz+along*c.fx,c.z-side*c.fx+along*c.fz,
-          c.edge.from,c.y);
+          c.edge?.from??-1,c.y);
         const fl=sample(-frontHalf,axle),fr=bike?fl:sample(frontHalf,axle);
         const rl=sample(-rearHalf,-axle),rr=bike?rl:sample(rearHalf,-axle);
         plane.x=c.x;plane.z=c.z;plane.edge=c.edge;
@@ -203,9 +208,9 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     let pitch=c.pitch??0;
     if((c.x-player.x)**2+(c.z-player.z)**2<125**2){
       const gx=t.px-t.fx*rig.bogie,gz=t.pz-t.fz*rig.bogie;
-      const plane=c.roadPlane??={};
+      const plane=pavement(c);
       if(!(Math.hypot(gx-plane.gx,gz-plane.gz)<.36)){
-        plane.ground=ground(gx,gz,c.edge.from,c.y);
+        plane.ground=ground(gx,gz,c.edge?.from??-1,c.y);
         plane.gx=gx;plane.gz=gz;
       }
       pitch=Math.asin(Math.max(-.42,Math.min(.42,(plane.ground+rig.height-dummy.position.y)/rig.bogie)));
@@ -250,7 +255,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
       for(const mesh of group.fixed)mesh.setMatrixAt(mesh.count++,dummy.matrix);
       if(group.pickLoad){
         // The same trip can leave the visible tile set and return later.
-        const load=group[c.livestock??=group.pickLoad(Math.random())];
+        const load=group[c.livestock??group.pickLoad((Math.imul(c.profileId??c.id,2654435761)>>>0)/4294967296)];
         if(load)load.setMatrixAt(load.count++,dummy.matrix);
       }
       // Rotate each pair around its stock axle. Route distance progresses even off camera.
@@ -262,7 +267,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
       if(!c.body)floor.setMatrixAt(floor.count++,matrix.multiplyMatrices(dummy.matrix,offset));
       const blinkOn=c.indicator&&(time+c.id*.1)%.74<.37;
       if(blinkOn){
-        if(!group.semi)lens(blink,c.indicator*(rear.x-.04),rear.y,rear.z-.018);
+        if(!group.semi)lens(blink,c.indicator*rear.x,rear.y,rear.z-.018);
         lens(blink,c.indicator*front.x,front.y+.018,front.z+.018);
       }
       if(group.semi)drawTrailer(group,c,player,lamps,blinkOn);

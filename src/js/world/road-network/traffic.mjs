@@ -1,10 +1,12 @@
+import {trafficDemand} from './traffic-demand.mjs';
+import {trafficProfiles} from './traffic-profiles.mjs';
+import {journeyFor,bindJourney,advanceJourney,trafficReplica} from './traffic-trips.mjs';
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
-import {addressEdgeLimit,planTrip,laneGeometry,trafficPose} from './traffic-route.mjs';
-import {BUS_LINES,headwayMinutes} from './traffic-schedule.mjs';
+import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,directedTrafficTrip} from './traffic-route.mjs';
+import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
 
 import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
-
 // Relative in-game values, independent of paint, tuning and player selection.
 // 商用车与拖拉机按新西兰路面占比取稀有值：房车与巴士高于跑车、低于私家车；
 // 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
@@ -108,9 +110,39 @@ function obstructsEntry(c,b){
   return Math.abs(dx*c.fz-dz*c.fx)<width||Math.abs(dx*b.fz-dz*b.fx)<width;
 }
 
-function playerState(car){
+// Stable per trip and tile. Do not consume the route planner's random
+// stream, or a slow tile would change which journeys depart next.
+function waitForRoad(c,elapsed){
+  if(c.retryAt>elapsed)return;
+  const key=(c.tripId??c.id)+'/'+Math.floor(c.x/160)+'/'+Math.floor(c.z/160);
+  let hash=2166136261;
+  for(let i=0;i<key.length;i++)hash=Math.imul(hash^key.charCodeAt(i),16777619);
+  c.retryAt=elapsed+.3+.6*((hash>>>0)/4294967296);
+}
+
+// New arrivals only. The absence of a visibility result means that an
+// approaching player can see the road. Existing drivers keep their path.
+export function safeTrafficArrival(c,players,occluded){
+  const edge=c.path?c.edge:c.trip?.edges[c.index];
+  const vx=(edge?.fx??c.fx)*c.speed,vz=(edge?.fz??c.fz)*c.speed;
+  for(const p of players){
+    const dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz);
+    if(d<100)return false;
+    if(d>560)continue;
+    const forward=dx*p.fx+dz*p.fz;
+    const closing=((p.fx*p.speed-vx)*dx+(p.fz*p.speed-vz)*dz)/d;
+    if(closing>0&&d<Math.min(485,closing*5.5))return false;
+    if(forward<d*.46)continue;
+    const sight=Math.max(180,Math.min(250,170+Math.abs(p.speed)*3));
+    if(d<sight&&occluded?.(p,c)!==true)return false;
+  }
+  return true;
+}
+
+function playerState(row){
+  const car=row.car??row,seat=row.seat??row.id??0;
   const {x,y,z}=car.position;
-  return {x,y,z,trailer:car.trailer,rearLength:car.spec?.rig&&tailReach(car.spec.rig),turning:car.roamTurning,fx:Math.sin(car.yaw),fz:Math.cos(car.yaw),speed:car.speed,
+  return {seat,id:-1-seat,crossing:row.crossing,x,y,z,trailer:car.trailer,rearLength:car.spec?.rig&&tailReach(car.spec.rig),turning:car.roamTurning,fx:Math.sin(car.yaw),fz:Math.cos(car.yaw),speed:car.speed,
     halfLength:(car.spec?.bodyLength||4.6)*.5,halfWidth:(car.spec?.tw||1.6)*.5+.15};
 }
 
@@ -122,18 +154,31 @@ function graphForTrips(track){
     const i=+key,k=i*4,road=roadOf[i];
     return {road,w:roads[road].w,p:{x:p[k],y:p[k+1],z:p[k+2]}};
   }});
-  return {samples,roads,streets:track.streets,junctionBySample:track.junctionBySample,get reports(){return track.reports}};
+  return {samples,roads,positions:p,roadOf,samplesNear:track.samplesNear,streets:track.streets,junctionBySample:track.junctionBySample,get reports(){return track.reports}};
 }
 
-export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses}){
-  const graph=graphForTrips(track),population=[],cars=[],rendered=[];
-  let nextId=0,cursor=random(),elapsed=0,previousPlayer,opening=0;
-  const size=track.samples.length;
+export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses,onEvent:emit,role='solo',round=0,occluded,profileCapacity}){
+  if(role==='replica')return trafficReplica(round);
+  const shared=role==='host',population=[],cars=[],rendered=[];
+  const demand=shared?trafficDemand():null;
+  demand?.bind(track);
+  const profiles=shared?trafficProfiles(profileCapacity):null;
+  const onEvent=shared?event=>{
+    const trip=event.tripId??round+'/'+event.id;
+    profiles.record(trip,{...event,tick:Math.round(serviceTime*60)});
+    if(event.type==='remove')profiles.finish(trip);
+    emit?.(event);
+  }:emit;
+  let graph=graphForTrips(track);
+  let nextId=0,cursor=random(),elapsed=0,previousPlayers=new Map(),movedSeats=[];
+  let size=track.samples.length;
   const buffer=[],origins=[],originStreets=[],stops=new Set(),departed=new Map();
-  let automatic=false,caution=0,hourNow=12,hoursTotal=0,prevHour=null;
+  let serviceTime=0;
+  let automatic=false,caution=0,hourNow=12,hoursTotal=0,prevHour=null,serviceEpoch,previousMode;
+  const dispatched=new Set();
   // 巴士排班：线路端点在地址流里逐字匹配（nz-addr-*.gz 的真实街道名），
   // 两端都有候选才激活；班次按 traffic-schedule 的公开时刻表规律定时发车。
-  const lines=BUS_LINES.map(l=>({...l,a:[],b:[],rot:0,next:null}));
+  const lines=BUS_LINES.filter(l=>!shared||l.label.startsWith('Metlink ')).map(l=>({...l,a:[],b:[],rot:0,next:null}));
 
   function addAddress({x,z,street}){
     let best=-1,score=Infinity,streets=0;
@@ -154,21 +199,45 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if(best<0)return false;
     // Multiple homes sharing a driveway contribute independently to demand.
     origins.push(best);
-    originStreets[best]=streets;
+    if(shared){
+      const s=graph.samples[best],zone=demand.origin(best,s,track.roads[s.road]);
+      originStreets[best]=zone==='urban'?14:zone==='suburban'?8:4;
+    }else originStreets[best]=streets;
     stops.add(best);
     // 巴士线路端点登记：街道名逐字匹配（如 Lambton Quay），每端只收前几个候选。
     for(const st of lines){
       if(st.a.length>=6&&st.b.length>=6)continue;
-      if(street===st.ends[0]){if(st.a.length<6)st.a.push(best)}
-      else if(street===st.ends[1]){if(st.b.length<6)st.b.push(best)}
+      if(street===st.ends[0]){if(st.a.length<6&&!st.a.includes(best))st.a.push(best)}
+      else if(street===st.ends[1]){if(st.b.length<6&&!st.b.includes(best))st.b.push(best)}
     }
+    return true;
+  }
+
+  function register(c,serviceId){
+    c.tripId=round+'/'+c.id;c.generation=0;c.mileage=0;
+    if(serviceId)c.serviceId=serviceId;
+    if(profiles){
+      const purpose=serviceId?'scheduled':TRUCK_TYPES.has(c.type)?'freight':'private';
+      const profile=profiles.start(c.tripId,c,purpose);
+      if(!profile)return false;
+      c.profileId=profile.id;c.plate=profile.plate;
+      c.style=profile.style;c.preference=profile.preference;
+      c.pace=c.basePace=profile.basePace;
+      c.speed=Math.min(8,c.trip.edges[0].limit*c.pace/3.6,c.cap??Infinity);
+    }
+    let distance=0;
+    for(const [i,e] of c.trip.edges.entries()){e.index=i;e.meter=distance;distance+=e.length}
+    if(shared)c.journey=journeyFor(graph,c.trip);
+    coarse(c,0);
+    population.push(c);
     return true;
   }
 
   function depart(budget){
     cursor=(cursor+(origins.length<=64?1/origins.length:.61803398875))%1;
     const origin=origins[Math.floor(cursor*origins.length)];
-    if((departed.get(origin)??-Infinity)>elapsed-6)return;
+    if((departed.get(origin)??-Infinity)>elapsed-6)return demand?.result(origin,'cooldown');
+    if(shared&&automatic&&random()>demand.load(origin))return demand.result(origin,'hour');
     const road=track.roads[graph.samples[origin].road];
     const dir=road.oneway||origin===road._start?1:origin===road._end?-1:random()<.5?1:-1;
     const model=trafficModelFor(random(),road,originStreets[origin]??0,hourNow);
@@ -176,8 +245,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     // 重卡是干线长途：目标里程拉长（SH1 一类线运输的日常）。
     const goal=(120-1200*Math.log1p(-random()))*(TRUCK_TYPES.has(model.type)?2.4:1);
     const trip=planTrip(graph,origin,dir,random,[],goal,stops,budget);
-    if(!trip)return;
-    departed.set(origin,elapsed);
+    if(!trip)return demand?.result(origin,'route');
     const pace=.84+random()*.145;
     const cap=model.type in npcSpeedCaps?npcSpeedCaps[model.type]/3.6:Infinity;
     const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,
@@ -185,28 +253,29 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       style:Math.floor(random()*12),preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6,cap),
       cap:cap===Infinity?null:cap,
       still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
-    let i=0;
-    for(const e of trip.edges)e.index=i++;
-    coarse(c,0);
-    population.push(c);
+    if(!register(c))return demand.result(origin,'pool');
+    demand?.result(origin,null,c);
+    departed.set(origin,elapsed);
+    onEvent?.({type:'spawn',id:c.id,reason:'departure'});
   }
 
   // 按时刻表发一班巴士：从线路一端的端点站出发，终点固定为另一端。
   // 时刻表是服务承诺：人口上限放宽 3 个名额，不被普通车流配额挤掉。
   function departScheduled(st,budget,goal){
     if(population.length>=goal+3)return false;
-    st.rot=(st.rot+1)%8;
-    const fromA=st.rot%2===0;
+    const fromA=st.rot%2===1;
     const pool=fromA?st.a:st.b,dests=fromA?st.b:st.a;
-    const origin=pool[st.rot%pool.length];
-    const road=track.roads[graph.samples[origin].road];
-    const dir=road.oneway||origin===road._start?1:origin===road._end?-1:1;
-    const goalLen=st.goal*(.9+random()*.25);
-    const destSet=new Set(dests);
-    // 端点可能在目的地"后方"：正向找不到就反向再试一次。
-    let trip=planTrip(graph,origin,dir,random,[],goalLen,destSet,budget);
-    if(!trip)trip=planTrip(graph,origin,-dir,random,[],goalLen,destSet,budget);
-    if(!trip)return false;
+    // Depart from the registered terminus. Treating every address as an
+    // interchangeable start let the shortest route skip whole city stops.
+    st.pending??=directedTrafficTrip(track,[pool[0]],dests);
+    const trip=st.pending.run(budget);
+    if(trip===undefined)return;
+    st.expansions=st.pending.expansions;
+    st.pending=null;
+    st.rot=(st.rot+1)%8;
+    if(!trip){st.unavailable='route';demand?.result(pool[0],'route');return false}
+    st.unavailable=null;
+    const origin=trip.edges[0].from;
     const model=fleet.find(m=>m.type==='bus'),pace=.88+random()*.1;
     const cap=npcSpeedCaps.bus/3.6;
     const c={id:nextId++,origin,destination:trip.edges.at(-1).to,trip,pace,basePace:pace,type:'bus',
@@ -214,27 +283,60 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       style:5,preference:random(),speed:Math.min(8,trip.edges[0].limit*pace/3.6,cap),cap,
       busLine:st.label,haltAt:null,haltUntil:null,
       still:0,indicator:0,braking:false,index:0,offset:0,updated:elapsed,path:null};
-    let i=0;
-    for(const e of trip.edges)e.index=i++;
-    coarse(c,0);
-    population.push(c);
+    if(!register(c,[st.label,fromA?'a':'b',Math.round(st.next*3600)].join('/'))){
+      demand.result(origin,'pool');return false;
+    }
+    demand?.result(origin,null,c);
+    c.serviceStops=serviceStops(track,trip,st,fromA);
+    c.nextStop=0;
+    onEvent?.({type:'spawn',id:c.id,tripId:c.tripId,serviceId:c.serviceId,reason:'scheduled-departure'});
     return true;
   }
 
+  function reportStop(c){
+    const atStop=c.haltUntil!=null;
+    if(!!c.atStop===atStop)return;
+    c.atStop=atStop;
+    const station=c.serviceStops[c.nextStop];
+    onEvent?.({type:atStop?'bus-stop':'bus-leave',time:serviceTime,id:c.id,tripId:c.tripId,serviceId:c.serviceId,
+      stop:station?.id,street:station?.street,x:c.x,y:c.y,z:c.z,speed:c.speed});
+    if(!atStop)c.nextStop++;
+  }
+  function serviceTravel(c,travel){
+    if(c.serviceStops?.[c.nextStop]){
+      if(c.haltUntil!=null&&serviceTime+1e-8>=c.haltUntil){c.haltUntil=null;reportStop(c)}
+      const distance=c.serviceStops[c.nextStop]?.meter-c.mileage;
+      if(distance<=travel||c.haltUntil!=null){
+        c.haltUntil??=serviceTime+10;
+        c.speed=0;
+        travel=Math.max(0,distance);
+      }
+    }
+    return travel;
+  }
   function coarse(c,dt){
     const edges=c.trip.edges;
     let e=edges[c.index];
     const reports=track.reports?.segments;
     if(reports?.get(Math.min(e.from,e.to))?.closed){c.speed=0;c.updated=elapsed;return true}
     c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6,c.cap??Infinity);
-    c.offset+=dt*c.speed;
+    let travel=dt*c.speed;
+    if(c.serviceStops)travel=serviceTravel(c,travel);
+    c.offset+=travel;
     while(c.offset>=e.length){
       c.offset-=e.length;
-      if(++c.index===edges.length)return false;
+      if(++c.index===edges.length){
+        if(!c.trip.partial)return false;
+        c.mileage=c.trip.length+c.offset;
+        detach(c);
+        return advanceJourney(c,0);
+      }
       e=edges[c.index];
       if(reports?.get(Math.min(e.from,e.to))?.closed){c.offset=0;c.speed=0;break}
     }
     c.speed=Math.min(c.speed,e.limit*c.pace/3.6,c.cap??Infinity);
+    c.mileage=(e.meter??0)+c.offset*(e.scale||1);
+    c.yaw=Math.atan2(e.fx,e.fz);
     // Steady-state updates of distant vehicles read the packed samples
     // directly, without allocating two point wrappers for each update.
     const packed=track.positions;
@@ -246,6 +348,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       const p=graph.samples[e.from].p,q=graph.samples[e.to].p;
       c.x=p.x+c.offset*e.fx;c.z=p.z+c.offset*e.fz;c.y=p.y+(q.y-p.y)*c.offset/e.length;
     }
+    if(c.serviceStops)reportStop(c);
     c.updated=elapsed;
     return true;
   }
@@ -255,6 +358,16 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const e=path.edges[c.index];
     c.at=e.start+(e.end-e.start)*c.offset/e.length;
     c.ptr=e.first;
+    if(c.serviceStops){
+      c.haltAt=[];
+      while(c.serviceStops[c.nextStop]?.meter<c.mileage-1)c.nextStop++;
+      for(const stop of c.serviceStops.slice(c.nextStop)){
+        const segment=path.edges.find(e=>e.meter+e.length*(e.scale||1)>=stop.meter);
+        if(!segment)break;
+        const f=Math.max(0,(stop.meter-segment.meter)/(segment.length*(segment.scale||1)));
+        c.haltAt.push(segment.start+(segment.end-segment.start)*f);
+      }
+    }
     trafficPose(c);
     c.speed=Math.min(c.speed,path.points[c.ptr].cap,c.cap??Infinity);
   }
@@ -268,41 +381,126 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.updated=elapsed;
   }
 
+  function detach(c){
+    c.trip=c.edge=c.path=c.roadPlane=null;
+    c.origin=c.destination=c.index=c.ptr=null;
+    c.updated=elapsed;
+  }
+  function saveMileage(c){
+    const e=c.edge;
+    if(!c.path||!e||!Number.isFinite(e.meter))return;
+    const along=Math.max(0,Math.min(1,(c.at-e.start)/(e.end-e.start||1)));
+    c.mileage=Math.max(c.mileage,e.meter+along*e.length*(e.scale||1));
+  }
+  function rebind(next){
+    if(!shared||track===next)return;
+    track=next;graph=graphForTrips(track);size=track.samples.length;
+    origins.length=originStreets.length=0;
+    departed.clear();stops.clear();demand?.bind(track);
+    for(const line of lines){line.a.length=line.b.length=0;line.pending=null}
+    addresses?.rewind?.();
+    addresses?.(512,addAddress);
+    cars.length=rendered.length=0;
+    for(const c of population){
+      const detailed=!!c.path;
+      saveMileage(c);
+      const previous=detailed&&{x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.speed};
+      const updated=c.updated;
+      detach(c);
+      // Keep the saved centreline for distant trips. Reconstruct lane edges
+      // near a player, or now if a timetable or an incident needs the road.
+      if(!detailed)c.updated=updated;
+      if(!detailed&&!c.busLine&&!track.reports?.segments?.size)continue;
+      if(!bindJourney(c,graph,nearby))continue;
+      if(detailed){
+        promote(c);
+        Object.assign(c,previous);
+        cars.push(c);
+      }
+    }
+  }
+
   function tripCapacity(){
     return Math.min(Math.ceil(size/3),Math.ceil(origins.length/12),stops.size);
   }
 
   function tick(dt,time,car,mode,crossing,environment){
+    const players=Array.isArray(car)?car:[{car,seat:car.seat??0,crossing}];
+    return tickPlayers(dt,time,players,mode,environment);
+  }
+  function tickPlayers(dt,time,rows,mode,environment){
+    serviceTime=time;
     const conditions=trafficConditions(mode,environment);
     if(environment?.hour!=null){
       hourNow=Math.floor(environment.hour);
       // 世界时钟锚定：首帧直接取当前时刻；跨日回绕补 24 h。hoursTotal 是
       // 不回绕的绝对游戏小时，时刻表按它连续推班。
-      if(prevHour==null)hoursTotal=environment.hour;
+      if(shared&&Number.isFinite(environment.serviceHour)){
+        hoursTotal=environment.serviceHour;
+        if(serviceEpoch!==environment.serviceEpoch||previousMode==='off'&&mode!=='off'){
+          serviceEpoch=environment.serviceEpoch;
+          for(const st of lines){st.next=null;st.pending=null}
+        }
+      }else if(prevHour==null)hoursTotal=environment.hour;
       else{
         if(environment.hour+1e-6<prevHour)hoursTotal+=24;
         hoursTotal+=environment.hour-prevHour;
       }
       prevHour=environment.hour;
     }
+    previousMode=mode;
     if(dt>0&&conditions.goal&&addresses)addresses(512,addAddress);
-    const goal=Math.min(conditions.goal,tripCapacity());
-    if(!goal){rendered.length=cars.length=population.length=0;previousPlayer=null;return}
+    const capacity=tripCapacity();
+    const goal=shared&&(mode==='auto'||mode==='live')?
+      Math.min(conditions.goal,demand.goal(capacity,environment?.hour??12,conditions.caution)):
+      Math.min(conditions.goal,capacity);
+    if(!goal&&!shared){
+      for(const c of population)onEvent?.({type:'remove',id:c.id,reason:mode==='off'?'traffic-off':'no-capacity'});
+      rendered.length=cars.length=population.length=0;previousPlayers.clear();movedSeats=[];return;
+    }
     if(dt<=0)return;
     automatic=mode==='auto'||mode==='live';
     caution=conditions.caution;
     elapsed+=dt;
-    const player=playerState(car);
-    player.crossing=crossing;
-    const moved=!previousPlayer||distance2(player,previousPlayer)>80**2;
-    if(moved)opening=elapsed+1.25;
-    previousPlayer=player;
+    const players=rows.map(playerState).sort((a,b)=>a.seat-b.seat);
+    if(!players.length)return;
+    movedSeats=players.filter(p=>{
+      const previous=previousPlayers.get(p.seat);
+      return !previous||distance2(p,previous)>80**2;
+    }).map(p=>p.seat);
+    previousPlayers=new Map(players.map(p=>[p.seat,p]));
+    // Connected groups reserve a single share even with coincident drivers.
+    for(const p of players){
+      p.enter=Math.max(350,Math.min(525,Math.abs(p.speed)*6+230));
+      p.group=p.seat;
+    }
+    for(const a of players)for(const b of players){
+      if(a.group>=b.group||distance2(a,b)>(a.enter+b.enter)**2)continue;
+      const old=b.group;
+      for(const p of players)if(p.group===old)p.group=a.group;
+    }
+    function within(c,margin){
+      for(const p of players)if(distance2(c,p)<(p.enter+margin)**2)return true;
+      return false;
+    }
     // Manual reductions retire distant trips first. Automatic demand only
     // regulates new journeys so existing queues survive a change of weather.
-    if(!automatic&&population.length>goal){
+    // Address capacity starts at zero on a new map. It limits departures,
+    // while the host's actual setting limits the trips already on the road.
+    if(shared&&!automatic&&population.length>conditions.goal){
+      let retire=Math.min(population.length-conditions.goal,Math.max(1,Math.ceil(90*dt))),keep=0;
+      for(const c of population){
+        if(retire&&!c.body&&!c.impact&&!within(c,40)){
+          retire--;
+          onEvent?.({type:'remove',id:c.id,tripId:c.tripId,serviceId:c.serviceId,reason:'demand-reduction'});
+        }else population[keep++]=c;
+      }
+      population.length=keep;
+    }
+    if(!automatic&&!shared&&population.length>goal){
       let excess=population.length-goal,keep=0;
       for(const c of population){
-        if(excess&&!c.path){excess--;continue}
+        if(excess&&!c.path){excess--;onEvent?.({type:'remove',id:c.id,reason:'demand-reduction'});continue}
         population[keep++]=c;
       }
       population.length=keep;
@@ -315,18 +513,17 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       const busBudget={remaining:2048};
       for(const st of lines){
         if(!st.a.length||!st.b.length)continue;
-        if(st.next==null){
-          const day=Math.floor(hoursTotal/24)*24;
-          st.next=day+st.span[0];
-          if(st.next<hoursTotal||hoursTotal%24>st.span[1])st.next+=24;
+        st.next??=nextBusHour(st,hoursTotal);
+        if(hoursTotal+1e-9<st.next)continue;
+        const slot=st.label+'/'+Math.round(st.next*3600);
+        if(shared&&dispatched.has(slot)){
+          st.next=nextBusHour(st,Math.max(hoursTotal,st.next)+1/3600);
           continue;
         }
-        let fired=0;
-        while(hoursTotal>=st.next&&fired<2){
-          departScheduled(st,busBudget,goal);
-          st.next+=headwayMinutes(st.next)/60;
-          if(st.next%24>st.span[1])st.next=Math.floor(st.next/24)*24+24+st.span[0];
-          fired++;
+        const result=departScheduled(st,busBudget,goal);
+        if(result!==undefined){
+          if(shared&&result)dispatched.add(slot);
+          st.next=nextBusHour(st,Math.max(hoursTotal,st.next)+1/3600);
         }
       }
     }
@@ -340,71 +537,113 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const local=[];
     let live=0;
     for(const c of population){
+      if(!c.trip&&!c.path&&c.journey){
+        const age=elapsed-c.updated;
+        if(!c.busLine&&age<.4&&!within(c,45)){population[live++]=c;continue}
+        if(c.basePace!=null)c.pace=c.basePace*(1-.17*caution);
+        if(!advanceJourney(c,age,c.serviceStops?serviceTravel:null)){
+          onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue;
+        }
+        if(c.serviceStops)reportStop(c);
+        c.updated=elapsed;
+        if(!within(c,40)||!bindJourney(c,graph,nearby)){
+          population[live++]=c;continue;
+        }
+      }
       if(c.basePace!=null){
         const e=c.path?c.edge:c.trip.edges[c.index];
         c.pace=c.basePace*(1-.17*caution)*(track.reports?.segments.get(Math.min(e.from,e.to))?.factor??1);
       }
       if(c.path){
-        if(!c.body&&c.path.length-c.at<.4)continue;
-        if(distance2(c,player)>390**2)demote(c);
+        if(!c.body&&c.path.length-c.at<.4&&c.trip?.partial){
+          c.mileage=c.trip.length;detach(c);population[live++]=c;continue;
+        }
+        if(!c.body&&c.path.length-c.at<.4){onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue}
+        if(!c.body&&!c.impact&&!within(c,40))demote(c);
       }else{
         const age=elapsed-c.updated;
-        if(age>=.4||distance2(c,player)<365**2){
-          if(!coarse(c,age))continue;
+        if(age>=.4||c.haltUntil!=null||within(c,15)){
+          if(!coarse(c,age)){onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue}
         }
       }
       population[live++]=c;
-      if(c.path||distance2(c,player)<350**2)local.push(c);
+      if(c.path||c.trip&&within(c,0))local.push(c);
     }
     population.length=live;
-    // Reserve incumbents first, even when a new arrival is closer to the
-    // viewer. A small distance bias keeps the last slot from oscillating.
-    const priority=c=>c.body?-Infinity:distance2(c,player)-(c.path?55**2:0);
-    local.sort((a,b)=>priority(a)-priority(b)||a.id-b.id);
-    cars.length=0;
-    const arrivals=[],visible=Math.max(65,Math.abs(player.speed)*3);
+    // Rank by closest approach over the next three seconds. Contacts and
+    // occupied crossings stay attached regardless of the camera direction.
     for(const c of local){
-      if(!ready(c.x,c.z)){
+      let closest=Infinity,risk=Infinity;
+      const edge=c.path?c.edge:c.trip.edges[c.index];
+      const vx=edge.fx*c.speed,vz=edge.fz*c.speed;
+      for(const p of players){
+        const d=distance2(c,p);
+        if(d<closest){closest=d;c.group=p.group}
+        const dx=c.x-p.x,dz=c.z-p.z,rx=vx-p.fx*p.speed,rz=vz-p.fz*p.speed;
+        const seconds=Math.min(3,Math.max(0,-(dx*rx+dz*rz)/(rx*rx+rz*rz||1)));
+        risk=Math.min(risk,.45*d+.55*((dx+rx*seconds)**2+(dz+rz*seconds)**2));
+      }
+      const crossing=c.path?.nodes.some(n=>Math.abs(n.at-c.at)<n.width+(c.rearLength||c.halfLength)+2);
+      c.priority=c.body||c.impact?-Infinity:crossing?-2e6:c.busLine?-1.5e6:risk-(c.path?55**2:0);
+    }
+    const order=(a,b)=>a.priority-b.priority||a.id-b.id;
+    local.sort(order);
+    cars.length=0;
+    const arrivals=[];
+    for(const c of local){
+      if(!c.path&&c.retryAt>elapsed)continue;
+      if(!c.body&&!c.impact&&!ready(c.x,c.z)){
         if(c.path)demote(c);
+        waitForRoad(c,elapsed);
         continue;
       }
       if(c.path)cars.push(c);
       else{
-        if(!moved&&c.retryAt>elapsed||elapsed>opening&&distance2(c,player)<visible*visible)continue;
+        if(!safeTrafficArrival(c,players,occluded))continue;
         arrivals.push(c);
       }
     }
+    // Reserve the best twelve per independent group. Interleave reserved
+    // candidates so a busy city cannot exhaust every step's promotion budget.
+    const shares=new Map();
+    for(const c of [...cars,...arrivals].sort(order)){
+      const index=shares.get(c.group)??0;
+      shares.set(c.group,index+1);
+      if(index<12&&shares.size<=4&&c.priority>=-1e6)c.priority=index*1000-1e6+c.group;
+    }
+    cars.sort(order);arrivals.sort(order);
+    let promoted=0;
     for(const c of arrivals){
-      if(cars.length>=trafficCapacity&&priority(c)>=priority(cars.at(-1)))break;
+      if(!c.busLine&&promoted>=2)continue;
+      if(cars.length>=trafficCapacity&&order(c,cars.at(-1))>=0)break;
       promote(c);
       // A coarse trip has not reserved a turn or a lane change. Only
       // hand it to a lane driver outside those conflict zones.
       const crossing=c.path.nodes.some(n=>Math.abs(n.at-c.at)<n.width+(c.rearLength||c.halfLength)+3);
       const merging=c.path.changes.some(m=>c.at>m.start-5&&c.at<m.end+5);
-      if(crossing||merging||!ready(c.x,c.z)||obstructsEntry(c,player)||cars.some(b=>obstructsEntry(c,b))){
+      if(!ready(c.x,c.z)){demote(c);waitForRoad(c,elapsed);continue}
+      if(crossing||merging||!safeTrafficArrival(c,players,occluded)||players.some(p=>obstructsEntry(c,p))||cars.some(b=>obstructsEntry(c,b))){
         demote(c);
         c.retryAt=elapsed+.65;
         continue;
       }
       if(cars.length>=trafficCapacity)demote(cars.pop());
       let slot=cars.length;
-      while(slot&&priority(cars[slot-1])>priority(c))slot--;
+      while(slot&&order(cars[slot-1],c)>0)slot--;
       cars.splice(slot,0,c);
+      if(!c.busLine)promoted++;
     }
+    demand?.detail(cars.length,promoted,trafficCapacity);
     for(const c of cars)c.caution=caution;
-    advanceTraffic(cars,player,track,time,dt);
+    advanceTraffic(cars,players,track,time,dt,shared?onEvent:null);
+    for(const c of cars){
+      saveMileage(c);
+      if(c.busLine)reportStop(c);
+    }
   }
-  // The next fixed steps consume exactly the instances submitted for this view.
   function selectVisible(intersects){
     rendered.length=0;
-    for(const c of cars){
-      if(intersects(c)){rendered.push(c);continue}
-      if(!c.body&&!c.impact)continue;
-      if(c.body)c.speed=Math.max(0,c.body.speed);
-      c.body=c.impact=c.roadPlane=null;
-      trafficPose(c);
-      if(intersects(c))rendered.push(c);
-    }
+    for(const c of cars)if(intersects(c))rendered.push(c);
   }
-  return {track,population,cars,rendered,tripCapacity,selectVisible,tick,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {role,round,profiles,demand,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

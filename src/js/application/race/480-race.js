@@ -19,8 +19,14 @@ function makeRace(){
       drive:dt=>updateCar(dt),
     },
     grid:{
-      dispose(){rivalsDispose();if(game.traffic)clearTraffic()},
+      dispose(){
+        rivalsDispose();
+        if(game.traffic)clearTraffic();
+        game.roadRegion=null;
+        if(game.car)game.car.roadBoundary=null;
+      },
       build(){
+        if(net.on&&net.roomV2?.mode==='road'&&net.pl){openRoadWorld(net.pl);return null}
         if(net.on&&net.pl&&netFleetBuild(net.pl))return game.rivals;
         return raceModeWanted()?rivalsBuild():null;
       },
@@ -33,6 +39,7 @@ function makeRace(){
     },
     network:{
       get on(){return net.on},
+      get road(){return !!game.roadWorld},
       get guest(){return net.on&&net.role==='guest'},
       get host(){return net.on&&net.role==='host'},
       get id(){return net.id},
@@ -81,8 +88,36 @@ function makeRace(){
       ghost:(time,index)=>RallyRuntime.showGhost(game.ghost,game.ghostTraj,time,index),
     },
     roam:{
+      online:dt=>game.roadWorld&&stepRoadWorld(game.roadWorld,dt),
+      boundary(){
+        const enabled=game.track.nation==='nz'&&(net.on?net.roomV2?.mode==='road':params.get('roadRoomPreview')==='1');
+        const car=game.car;
+        if(!enabled){
+          game.roadRegion=null;
+          car.roadBoundary=null;
+          return false;
+        }
+        const outline=NZ_INDEX.find(region=>region.id==='wellington').outline;
+        if(game.roadRegion?.track!==game.track)game.roadRegion=RallyRuntime.createRoadBoundary(game.track,outline);
+        const ready=p=>!NATIONS.nz.building&&tileHeightAt(p.x,p.z)!=null;
+        const free=pose=>![...(game.traffic?.cars||[]),...(game.roadPlayers||[])].some(other=>{
+          const p=other.position||other;
+          return other!==car&&Math.abs(p.y-pose.point.y)<2.2&&
+            Math.hypot(p.x-pose.point.x,p.z-pose.point.z)<(other.rearLength||other.halfLength||3)+6+Math.abs(other.speed||0)*2;
+        });
+        const plan=game.roadRegion.inspect(car,{ready,free});
+        if(plan.state!==car.roadBoundary?.state&&['warn','brake','return','waiting'].includes(plan.state))
+          game.race.message(t('race.region.'+plan.state,{road:plan.turnaround?.name||''}),4);
+        car.roadBoundary=plan;
+        if(plan.state==='return'){
+          car.reset(plan.pose.index,plan.pose);
+          if(nav.active)nav.active=false;
+          return true;
+        }
+        return plan.state==='waiting'&&Math.abs(car.speed)<.15;
+      },
       advance(dt){
-        if(window.WELLINGTON_HD&&game.track.nation==='nz'&&updateNzCircuitArrival(dt))return true;
+        if(!game.roadRegion&&window.WELLINGTON_HD&&game.track.nation==='nz'&&updateNzCircuitArrival(dt))return true;
         if(game.track.nation==='nz')updateTraffic(dt);
         if(game.track.nation){
           const region=NATIONS[game.track.nation];

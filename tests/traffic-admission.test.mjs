@@ -1,0 +1,89 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createTraffic} from '../src/js/world/road-network/traffic.mjs';
+import {lanePath,nearby,roadFixture,player} from './fixtures/traffic-world.mjs';
+import {planTrip} from '../src/js/world/road-network/traffic-route.mjs';
+
+function fleet(ready,rows,options={}){
+  const track=roadFixture({way:700,x:20000,n:2,more:rows.map(([x,z],i)=>[i+1,x,z,120])});
+  const flow=createTraffic({role:'host',round:1,track,lanePath,nearby,ready,random:()=>.3,...options});
+  for(const [id,[x,z,dir=1]] of rows.entries()){
+    const road=track.roads[id+1];
+    const trip=planTrip(track,dir>0?road._start:road._end,dir,()=>.3);
+    let d=0;
+    trip.edges.forEach((e,i)=>{e.index=i;e.meter=d;d+=e.length});
+    flow.population.push({id,tripId:'1/'+id,trip,index:0,offset:0,updated:0,x,y:0,z:z+(dir>0?0:1190),pace:.94,
+      mileage:0,preference:0,halfLength:2.16,halfWidth:.9,still:0,speed:5});
+  }
+  return flow;
+}
+test('B: twenty blocked trips get stable staggered retries and no more than two ordinary promotions per step',()=>{
+  const rows=Array.from({length:20},(_,i)=>[i*18-170,-195]);
+  let ready=false,checks=0;
+  const flow=fleet(()=>{checks++;return ready},rows),p=player(1,0,0);
+  flow.tick(.05,0,p,'busy');
+  const retry=flow.population.map(c=>c.retryAt);
+  assert.ok(retry.every(t=>t>=.35&&t<=.95));
+  assert.ok(new Set(retry).size>=10);
+  assert.equal(checks,20);
+  for(let i=0;i<5;i++)flow.tick(.05,.05*(i+1),p,'busy');
+  assert.equal(checks,20);
+  assert.deepEqual(flow.population.map(c=>c.retryAt),retry);
+  const replay=fleet(()=>false,rows);
+  replay.tick(.05,0,p,'busy');
+  assert.deepEqual(replay.population.map(c=>c.retryAt),retry);
+  ready=true;
+  let previous=0;
+  for(let i=0;i<40;i++){
+    flow.tick(.05,.3+i*.05,p,'busy');
+    assert.ok(flow.cars.length-previous<=2);
+    previous=flow.cars.length;
+  }
+  assert.equal(previous,20);
+});
+
+test('C: a second driver teleporting over 80 m never authorizes a new car 50 m in front of the first',()=>{
+  const flow=fleet(()=>true,[[0,-175],[12,50],[30,-190]]);
+  const a=player(1,0,0),b=player(2,4000,0);
+  flow.tick(.05,0,[a,b],'normal');
+  const first=flow.cars.find(c=>c.id===0);
+  assert.ok(first);
+  const at=first.at;
+  assert.ok(!flow.cars.some(c=>c.id===1));
+  b.position.x+=99;
+  flow.tick(.05,.05,[b,a],'normal');
+  assert.deepEqual(flow.movedSeats,[2]);
+  assert.ok(!flow.cars.some(c=>c.id===1));
+  assert.equal(flow.cars.find(c=>c.id===0),first);
+  assert.ok(first.at>at);
+  flow.tick(.05,.1,[a],'normal');
+  assert.deepEqual(flow.movedSeats,[]);
+  assert.ok(!flow.cars.some(c=>c.id===1));
+});
+
+test('A: an observer facing an arrival blocks sudden promotion even when the host looks away',()=>{
+  const flow=fleet(()=>true,[[0,159],[0,324],[20,-160]]);
+  const host=player(1,0,0,0,Math.PI),guest=player(2,1,0,12,0);
+  flow.tick(.05,0,[host,guest],'normal');
+  assert.ok(!flow.cars.some(c=>c.id===0));
+  assert.ok(!flow.cars.some(c=>c.id===2));
+  const distant=flow.cars.find(c=>c.id===1);
+  assert.ok(distant,'a long straight is populated from outside the visible corridor');
+  guest.position.z=225;
+  flow.tick(.05,.05,[host,guest],'normal');
+  assert.equal(flow.cars.find(c=>c.id===1),distant);
+  assert.ok(distant.z>324);
+});
+
+test('A: approaching a tunnel exit at speed needs reliable cover plus safe time to meet',()=>{
+  const pair=[player(1,0,0,48),player(2,0,490,48,Math.PI)];
+  for(const cover of [undefined,()=>undefined,()=>false,()=>true]){
+    const flow=fleet(()=>true,[[0,235],[20,-190]],{occluded:cover});
+    flow.tick(.05,0,pair,'normal');
+    assert.ok(!flow.cars.some(c=>c.id===0),'do not pop in just before a high speed encounter');
+    assert.ok(flow.cars.some(c=>c.id===1));
+  }
+  const flow=fleet(()=>true,[[0,165],[0,346]],{occluded:()=>true});
+  flow.tick(.05,0,[player(1,0,0,5)],'normal');
+  assert.equal(flow.cars.length,2);
+});

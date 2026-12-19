@@ -20,7 +20,8 @@ test('commute peaks, rain, road density and independent overrides affect departu
   assert.ok(departureChance({rank:6},14)>departureChance({rank:6},1));
   assert.ok(departureChance({rank:2},3)>departureChance({rank:7},3));
 });
-import {resolveTrafficContacts} from '../src/js/simulation/collision-system/car-pair.mjs';
+import {footprintContact,resolveTrafficContacts} from '../src/js/simulation/collision-system/car-pair.mjs';
+import {tailReach,trailers} from '../src/js/simulation/vehicle-dynamics/articulation.mjs';
 
 test('street traffic includes every motor vehicle, excludes bicycles and scales inversely with value',()=>{
   const motors=CAR_ORDER.filter(id=>id!=='mtb');
@@ -169,6 +170,112 @@ test('forward and backward travel stay on the left with directional caps and acc
   }
   assert.ok(b.z<a.z);
 });
+test('an opposing-lane trailer does not become a false following leader',()=>{
+  const t=network();t.road(1,line(0,0,0,10,41),{w:6.8});
+  const bike=vehicle(t,0,1,20,0,1),truck=vehicle(t,40,-1,380,0,2);
+  bike.halfLength=1.05;bike.halfWidth=.35;
+  truck.halfLength=3.5;truck.halfWidth=1.25;truck.rearLength=10;
+  truck.trailer={x:bike.x-2.05,y:bike.y,z:bike.z+2,fx:truck.fx,fz:truck.fz,halfLength:6.8,halfWidth:1.25};
+  step(t,[bike,truck],1);
+  assert.notEqual(bike.reason,'follow');
+  assert.ok(bike.at>20,'the opposing-lane vehicle should continue past the clear trailer');
+});
+
+test('a cab in the opposite lane still warns of a trailer crossing the rider’s lane',()=>{
+  const t=network();t.road(1,line(0,0,0,10,41),{w:6.8});
+  const bike=vehicle(t,0,1,20,6,1),truck=vehicle(t,40,-1,375,0,2);
+  bike.halfLength=1.05;bike.halfWidth=.35;
+  truck.halfLength=3.415;truck.halfWidth=1.245;truck.rearLength=tailReach(trailers.fv2653);
+  truck.trailer={x:bike.x,y:bike.y,z:bike.z+11,fx:-.6,fz:-.8,halfLength:6.8,halfWidth:1.25};
+  step(t,[bike,truck],1);
+  assert.equal(bike.leaderId,truck.id);
+  assert.ok(bike.speed<6);
+});
+
+// Lane centre samples in metres relative to Featherston St / Ballance St.
+// Replaying the two actual approaches keeps this regression independent of
+// the number and order of trips selected from the Wellington address pack.
+function ballanceTurn(bikeDistance){
+  const featherston={id:1,rank:3},ballance={id:2,rank:6},exit={id:3,rank:6};
+  function approach(car,incoming,outgoing,dir,turn,fx,fz,coords,corner,distance){
+    const edge={road:incoming,dir,limit:30,fx,fz,from:0,to:1,index:0,start:0};
+    const next={road:outgoing,dir:turn,limit:30,from:2,to:3,index:1};
+    const points=[];
+    let length=0;
+    for(const [x,z,cap=30/3.6] of coords){
+      const last=points.at(-1);
+      if(last)length+=Math.hypot(x-last.x,z-last.z);
+      points.push({x,z,y:0,at:length,cap,edge:points.length<corner?edge:next});
+    }
+    edge.end=next.start=points[corner].at;
+    next.end=length;
+    const node={id:1,point:{x:0,y:0,z:0},width:3.4,at:edge.end,rank:incoming.rank,edge,turn,fx,fz};
+    car.path={edges:[edge,next],nodes:[node],signs:[],changes:[],points,length};
+    car.at=node.at-distance;car.ptr=0;car.still=0;
+    trafficPose(car);
+    return car;
+  }
+  const truck=approach({id:1,type:'fv2653',halfLength:3.415,halfWidth:1.245,
+    rearLength:tailReach(trailers.fv2653),speed:7.93,pace:.952},featherston,ballance,1,-1,-.434,.901,[
+    [18.77,-42.71],[5.24,-14.73],[4.39,-12.98,7.97],[2.70,-9.49,6.64],[1.06,-6.06,5],
+    [.31,-3.88,3.68],[-.34,-2.47,2.4],[-2.05,-2.65,4.96],[-4.13,-3.11,3.73],[-5.98,-4.36,4.4],
+    [-7.52,-6.23],[-10.89,-10.93],[-14.04,-15.67],[-20.31,-25.14],[-28,-36.8]
+  ],6,42.93);
+  const bike=approach({id:2,type:'r1',halfLength:1.053,halfWidth:.345,speed:7.71,pace:.925},
+    ballance,exit,1,1,.663,.749,[
+      [-31,-47.4],[-22.71,-34.91],[-11.21,-17.54],[-9.11,-14.39],[-4.83,-8.3,8.24],
+      [-3.35,-6.51,7.5],[-1.82,-4.87,6.72],[-.24,-3.38,5.85],[1.38,-1.9,4.83],
+      [3.37,-.78],[7.5,1.4],[35.63,13.83]
+    ],8,bikeDistance);
+  return [truck,bike];
+}
+
+test('the Ballance Street turn leaves space for the trailer before committing either vehicle',()=>{
+  for(const distance of [20.7,48]){
+    for(const reverseOrder of [false,true]){
+      const [truck,bike]=ballanceTurn(distance);
+      const cars=reverseOrder?[bike,truck]:[truck,bike];
+      let first;
+      for(let i=0;i<480;i++){
+        step({},cars,1,outside,i*.05);
+        assert.ok(!footprintContact(truck,bike),'cab and trailer must both stay clear');
+        first??=cars.find(c=>c.at>=c.path.nodes[0].at);
+      }
+      assert.equal(first?.id,distance<30?bike.id:truck.id,'only the distant rider can stop before the swept turn');
+      for(const car of cars)assert.ok(car.at>car.path.nodes[0].at+25,car.type+' must clear the turn');
+    }
+  }
+});
+
+test('a follower inside an upstream junction cannot reserve the next crossing against its own leader',()=>{
+  const t=network();t.road(1,line(0,0,0,5,81));
+  const lead=vehicle(t,0,1,26,0,1),back=vehicle(t,0,1,20,0,2);
+  for(const c of [lead,back]){
+    c.still=c.waited=18;c.waitAt=c.at;
+    for(const at of [20,22,39.45]){
+      c.path.nodes.push({id:at,point:{x:0,y:0,z:at},at,width:5.05,rank:4,
+        fx:0,fz:1,turn:at===22?0:1,edge:c.path.edges[Math.floor(at/5)]});
+    }
+  }
+  step(t,[back,lead],180);
+  assert.ok(lead.at>50&&back.at>40);
+});
+test('a losing turn stops before the priority vehicle clears the junction',()=>{
+  const t=network(),start=t.road(1,Array.from({length:101},(_,i)=>[0,i]),{w:6.8,lanes:2});
+  const a=vehicle(t,start,1,35,8,1),b=vehicle(t,start+100,-1,52,0,2);
+  for(const car of [a,b]){
+    const last=car.path.points.at(-1);
+    last.cap=27;
+    car.path.points.push({...last,at:last.at+100,x:last.x+car.fx*100,z:last.z+car.fz*100,cap:27});
+    car.path.length+=100;car.path.deadEnd=false;
+  }
+  const crossing={id:99,point:{x:0,y:0,z:50},width:3.4,fx:0,fz:1,rank:4};
+  a.path.nodes.push({...crossing,at:50,turn:-1});
+  b.path.nodes.push({...crossing,at:50,turn:1,fz:-1});
+  step(t,[a,b],30);
+  assert.ok(a.at<40,'the losing approach must keep clear of the active turn');
+  assert.ok(b.at<56,'the priority vehicle is still clearing the junction');
+});
 test('the lower speed applies at the boundary, with braking already in progress',()=>{
   const t=network({limits:[[1,100,100],[2,30,30]]});
   t.road(1,line(0,0,0,10,21));
@@ -230,6 +337,30 @@ test('circulating traffic has priority at the entrance to a roundabout',()=>{
   assert.notEqual(ring.reason,'yield');
   step(t,[entry,ring],160);
   assert.ok(ring.x>15&&entry.x>0,JSON.stringify([ring,entry].map(c=>[c.x,c.z,c.speed,c.reason,c.edge.road.id])));
+});
+test('a saturated roundabout leaves an opening from upstream for a waiting arm',()=>{
+  for(const reverse of [false,true]){
+    const t=network();
+    const a=t.road(1,line(0,0,0,10,6),{oneway:true});
+    const b=t.road(2,line(30,0,0,10,6),{oneway:true});
+    const ring=t.road(3,line(-50,50,10,0,23),{roundabout:true,oneway:1,lanes:1,w:4});
+    t.join(a+5,ring+5);t.join(b+5,ring+8);
+    const upstream=vehicle(t,a,1,35,3,1),queued=vehicle(t,b,1,32,5,2);
+    const passing=vehicle(t,ring,1,70,5,3);
+    step(t,[queued],100,{...outside,x:30,z:50});
+    queued.still=queued.waited=14;queued.waitAt=queued.at;
+    const cars=[upstream,queued,passing];
+    if(reverse)cars.reverse();
+    step(t,cars,1);
+    assert.equal(upstream.reason,'yield','make a gap before entering the ring');
+    assert.equal(queued.reason,'yield','circulating traffic still goes first');
+    assert.notEqual(passing.reason,'yield');
+    for(let i=0;i<240;i++){
+      step(t,cars,1);
+      for(const a of cars)for(const b of cars)if(a.id<b.id)assert.ok(!footprintContact(a,b));
+    }
+    assert.ok(queued.x>42&&upstream.x>0,JSON.stringify(cars.map(c=>[c.id,c.x,c.z,c.speed,c.at,c.reason,c.leaderId])));
+  }
 });
 test('curved approaches keep the waiting body outside the crossing envelope',()=>{
   const t=network();
@@ -367,20 +498,21 @@ test('trips persist outside loaded tiles and across teleports until traffic swit
   assert.equal(flow.cars.length,0);
 });
 
-test('a hidden vehicle leaves rigid physics and continues the same trip',()=>{
+test('a hidden vehicle keeps rigid physics until it can safely continue the same trip',()=>{
   const t=network();t.road(1,line(0,0,0,10,80));
   const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>true});
   const c=vehicle(t,0,1,45,6,9);
   const path=c.path,at=c.at;
   flow.cars.push(c);
-  c.body={speed:6};
+  c.body={speed:6,age:1.2,lateral:0,yawRate:0,rb:{v:[0,0,0],travel:[1,1,1,1],q:[0,0,0,1]}};
   flow.selectVisible(()=>true);
   assert.equal(flow.rendered[0],c);
   assert.ok(c.body);
   flow.selectVisible(()=>false);
   assert.equal(flow.rendered.length,0);
-  assert.equal(c.body,null);
+  assert.ok(c.body);
   step(t,flow.cars,10);
+  assert.equal(c.body,null);
   assert.ok(c.at>at);
   flow.selectVisible(()=>true);
   assert.equal(flow.rendered[0],c);
@@ -403,4 +535,19 @@ test('a nearer arrival cannot materialize inside a car already in a queue',()=>{
   assert.ok(!flow.cars.includes(next));
   assert.ok(!waiting.impact);
   assert.equal(waiting.x,0);
+});
+
+test('traffic lifecycle reports stable spawn IDs and explicit switch-off removals',()=>{
+  const t=network();t.road(1,line(0,0,0,10,550),{oneway:true});
+  const events=[];
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,ready:()=>false,
+    ...addressFixture(t),onEvent:event=>events.push(event)});
+  const player={position:{x:0,y:0,z:0},yaw:0,speed:0};
+  for(let step=0;step<5;step++)flow.tick(.05,step*.05,player,'normal');
+  const ids=flow.population.map(c=>c.id);
+  assert.ok(ids.length>0);
+  assert.deepEqual(events.filter(e=>e.type==='spawn').map(e=>e.id),ids);
+  flow.tick(.05,.3,player,'off');
+  assert.deepEqual(events.filter(e=>e.type==='remove').map(e=>e.id),ids);
+  assert.ok(events.filter(e=>e.type==='remove').every(e=>e.reason==='traffic-off'));
 });

@@ -25,16 +25,10 @@ function recoverVehicleNaN(car){
 function updateCar(dt){
   if(dt<=0)return;
   const motion=preparePlayerMotion(dt);
-  if((weather?.windX||weather?.windZ)&&game.track.nation==='nz'&&!net.on){
-    const c=game.car,rx=Math.cos(c.yaw),rz=-Math.sin(c.yaw);
-    const cross=weather.windX*rx+weather.windZ*rz;
-    const dv=1.2*cross*Math.min(70,Math.abs(c.speed))*dt/c.spec.mass;
-    const rb=ensureRb(c);
-    rb.v[0]+=rx*dv;rb.v[2]+=rz*dv;
-  }
   if(game.traffic&&game.traffic.track===game.track){
-    motion.traffic=game.traffic.rendered;
+    motion.traffic=RallyRuntime.trafficContactCandidates([game.car],game.traffic.cars);
     motion.prepareTraffic=prepareTrafficMotion;
+    if(game.worldReplay?.enabled)motion.onTrafficContact=event=>trafficReplaySnapshot('collision',[event]);
   }
   advanceMotion(motion,dt);
   finishPlayerMotion(motion,dt);
@@ -69,8 +63,10 @@ function preparePlayerMotion(dt){
   const vehicleAssists=RallyRuntime.drivingAssists(settings,manual);
   if(manual)game.car.brakePedal=stepBrakePressure(game.car.brakePedal||0,game.input.state.brake,dt);
   const controls=manual?{...game.input.state,brake:game.car.brakePedal}:game.input.state;
+  if(manual&&game.car.spec.bike&&!game.car.spec.bicycle)controls.motoAid=settings.motoAid===true;
   game.car.impactSpeed=0;
-  return {car:game.car,controls,wheels,surface,assists:vehicleAssists,power:Math.min(1,game.stageDef.power),groundAt,refY,manual};
+  const bounded=game.car.roadBoundary?RallyRuntime.boundaryControls(controls,game.car.roadBoundary,game.car.speed):controls;
+  return {car:game.car,wind:net.environment||(!net.on&&game.track.nation==='nz'?weather:null),controls:bounded,wheels,surface,assists:vehicleAssists,power:Math.min(1,game.stageDef.power),groundAt,refY,manual};
 }
 
 function finishPlayerMotion({refY,manual},dt){

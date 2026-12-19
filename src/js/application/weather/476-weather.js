@@ -16,7 +16,7 @@ const SURFACE_BASE=JSON.parse(JSON.stringify(SURFACE_PARAMS));
 // 是"湿"的状态，雨再叠加的只是积水增量——砍 10% 会把 baseSurf='wet' 的赛段叠乘出真实的积水路都不该有的低抓地
 const WET_MU={circuit:.34,tarmac:.36,wet:.05,gravel:.1,snow:.06,mud:.05,ice:.03,grass:.3};
 const WEATHER_MODES=['live','auto','dry','cloudy','wet','rain'];
-const weatherMode=()=>WEATHER_MODES.includes(settings.weather)?settings.weather:'auto';
+const weatherMode=()=>net.environment?.mode||(WEATHER_MODES.includes(settings.weather)?settings.weather:'auto');
 let weather=null,dryLock=0,roadMatRef=null,rubberGuides=[]; // dryLock>0=烘焙期锁干燥；roadMatRef=路面材质（140 存）；rubberGuides=橡胶线条带注册表
 // 天气专用的确定性随机流（不与赛道生成的 rnd 共享，避免互相挪动消耗顺序）
 // 阵雨包络：起势 18s → 峰值平台（轻微起伏）→ 收势 18s。init 与状态机共用，保证同一段落形状一致
@@ -31,8 +31,10 @@ function rainBudget(cl){return (cl.rain||.2)*.35}
 function circuitWeatherSite(id){
   for(const key of ['nz','japan']){
     const circuit=NATION_TRACKS[key]?.find(c=>c.id===id);
-    if(!circuit||!SAT_GEO[key])continue;
-    const [lon,lat]=coordXZToLatLon(SAT_GEO[key],...circuit.start);
+    if(!circuit)continue;
+    // The circuit catalogue also ships to the base site, without the national map indices.
+    const aeq=SAT_GEO[key]?.aeqd||(key==='nz'?{lat0:-41.5,lon0:172.8}:{lat0:36.5,lon0:137.5});
+    const [lon,lat]=nationAeqdToGeo(circuit.start[0],-circuit.start[1],aeq);
     return {lon,lat,timeZone:key==='japan'?'Asia/Tokyo':'Pacific/Auckland'};
   }
   const site={
@@ -44,6 +46,75 @@ function circuitWeatherSite(id){
     goldenport:[40.015,116.561,'Asia/Shanghai']
   }[id];
   if(site)return {lat:site[0],lon:site[1],timeZone:site[2]};
+}
+// Keep room choices separate from both the driver's save and URL overrides.
+function roomEnvironment(message){
+  const {config,room,version}=message;
+  if(!config||!room||!Number.isFinite(room.epoch))return;
+  if(net.environment?.version===version)return;
+  net.personalClimate??={daylight:settings.daylight,weather:settings.weather,traffic:settings.traffic};
+  const meeting=room.mode==='road'&&RallyRuntime.ROAD_MEETINGS[config.meeting||'lambton'];
+  const site=room.mode==='road'&&meeting?{lat:meeting.lat,lon:meeting.lon,timeZone:'Pacific/Auckland'}:
+    circuitWeatherSite(room.stage||game.stageDef.id);
+  if(!site)return;
+  game.roomEnvironment=net.environment=RallyRuntime.fixedEnvironment(config,room.epoch,
+    {lat:site.lat,lon:site.lon,zone:site.timeZone},version);
+  if(weather){
+    weather.observation=null;
+    weather.swayPhase=0;
+    if(game.track)game.track.reports=null;
+    updateWeather(0);
+    if(typeof syncSettings==='function')syncSettings();
+  }
+}
+function exitRoomEnvironment(){
+  if(!net.personalClimate)return;
+  Object.assign(settings,net.personalClimate);
+  net.personalClimate=net.environment=game.roomEnvironment=net.rubber=null;
+  if(weather){
+    const guides=rubberGuides;
+    weatherInit();
+    rubberGuides=guides;
+    game.track.rubber?.fill(0);
+    rubberStripTint();
+    applyWeatherVisual(0);
+    if(typeof syncSettings==='function')syncSettings();
+  }
+}
+function startRoomSurface(){
+  const R=game.track.rubber;
+  if(!R)return;
+  R.fill(0);
+  net.rubber={timer:0,changed:new Set(),sent:new Uint8Array(R.length)};
+}
+function roomSurfaceFrame(dt){
+  const state=net.rubber,R=game.track.rubber;
+  if(!R||!state||net.state!=='racing'||net.role!=='host'||net.recovering)return;
+  for(const car of [game.car,...(game.rivals?.list||[]).filter(r=>!r.disconnected).map(r=>r.car)])
+    rubberDeposit(dt,car,state.changed);
+  state.timer-=dt;
+  if(state.timer>0||!net.ws||net.ws.readyState!==1||net.ws.bufferedAmount>32768)return;
+  state.timer=.2;
+  const values=[];
+  for(const i of state.changed){
+    const value=Math.round(R[i]*255);
+    state.changed.delete(i);
+    if(state.sent[i]===value)continue;
+    state.sent[i]=value;
+    values.push(i,value);
+    if(values.length>=1024)break;
+  }
+  if(values.length)netSend({t:'rubber',round:net.pl.round,values});
+}
+function restoreRoomSurface(){
+  if(!net.rubber||net.role!=='host')return;
+  net.rubber.sent.fill(0);
+  game.track.rubber?.forEach((value,i)=>{if(value)net.rubber.changed.add(i)});
+}
+function receiveRoomSurface({values,round}){
+  const R=game.track.rubber;
+  if(!R||net.role!=='guest'||net.pl?.round!==round||net.state!=='racing'||!net.rubber)return;
+  for(let i=0;i<values.length;i+=2)if(values[i]<R.length)R[values[i]]=values[i+1]/255;
 }
 function weatherInit(){
   const cl=game.stageDef.weather||{rain:.2,temp:16,fog:.4};
@@ -89,12 +160,14 @@ function weatherInit(){
   // track's spawn, never at the last track's car or the projection origin.
   const start=game.track.samples[game.track.startIndex??9]?.p;
   updateObserver(weather,start);
-  RallyRuntime.updateConditions(weather,0,mode);
+  if(net.environment)RallyRuntime.applyRoomConditions(weather,net.environment);
+  else RallyRuntime.updateConditions(weather,0,mode);
   applySurfaceWetness();
 }
 // 用户切换天气模式（550「画面」面板）：立即生效于当前赛段。固定模式把雨势目标钉住并开 10s 快速过渡；
 // auto 交还状态机（时间线仍是种子序列，不做跳变）
 function setWeatherMode(mode){
+  if(net.environment)return;
   if(!WEATHER_MODES.includes(mode))return;
   settings.weather=mode;saveSettings();
   if(weather){
@@ -130,18 +203,19 @@ function lineGripFactor(i,d){
   return 1+game.track.rubber[i]*prox*.06+dry*prox*.12;
 }
 // 橡胶沉积：车跑过的地方留胶（雨大会缓慢冲掉）。靠近赛车线的沉积才对线抓地有意义——AI 与熟练玩家本来就在线上
-function rubberDeposit(dt){
+function rubberDeposit(dt,car=game.car,changed=null){
   const R=game.track.rubber;
-  if(!R||!game.car)return;
-  const v=Math.abs(game.car.speed);
+  if(!R||!car)return;
+  const v=Math.abs(car.speed);
   if(v<6)return;
-  const wash=weather&&weather.rain>.5?.03:0,i0=game.car.trackIndex,n=game.track.count;
+  const wash=weather&&weather.rain>.5?.03:0,i0=car.trackIndex,n=game.track.count;
   const amt=smooth(Math.min(1,(v-6)/24))*dt*.045;
   for(let d=-6;d<=6;d++){
     const j=game.track.loop?(i0+d+n)%n:i0+d;
     if(j<0||j>n)continue;
     const prox=1-Math.abs(d)/7.5;
     R[j]=clamp(R[j]+(amt*prox-wash*dt*prox),0,1);
+    changed?.add(j);
   }
 }
 // —— 状态机与环境 ——
@@ -194,10 +268,7 @@ function updateReality(w){
     }
   }
 }
-function updateWeather(dt){
-  if(!weather)return;
-  const w=weather;
-  if(dryLock)return; // 烘焙期冻结状态机（loadStage 串行调用本来也不会并发）
+function advanceLocalWeather(w,dt){ // 烘焙期冻结状态机（loadStage 串行调用本来也不会并发）
   updateReality(w);
   const mode=weatherMode(),obs=w.observation;
   if(obs)w.rainT=obs.rain;
@@ -226,12 +297,19 @@ function updateWeather(dt){
   const dr=w.rainT-w.rain;
   w.rain+=clamp(dr,-rate*dt,rate*dt); // 雨势斜坡：雨不会瞬起瞬停
   RallyRuntime.updateConditions(w,dt,mode);
-  cityLight.wind.value.set(w.windX,w.windZ);
-  cityLight.snow.value=w.cover;
   const raining=w.rain>.05,dry=.007+(w.temp>12?.003:0);
   w.wet=clamp(w.wet+(raining?w.rain*.045:-dry*(w.fastT>0?8:1))*dt,0,1); // 柏油 ~3 分钟吸湿、~3 分钟见干
   if(mode==='wet')w.wet=Math.max(w.wet,.5); // 湿地模式：练习场恒湿，不晾干
   w.swayPhase+=dt*.05;
+}
+function updateWeather(dt){
+  if(!weather||dryLock)return;
+  const w=weather,mode=weatherMode();
+  if(net.environment)RallyRuntime.applyRoomConditions(w,net.environment);
+  else advanceLocalWeather(w,dt);
+  const obs=w.observation;
+  cityLight.wind.value.set(w.windX,w.windZ);
+  cityLight.snow.value=w.cover;
   applySurfaceWetness();
   applyWeatherVisual(dt);
   const panel=$('quick-view');
@@ -256,7 +334,8 @@ function updateWeather(dt){
     const live=$('environment-live');
     if(live&&live.textContent!==label)live.textContent=label;
   }
-  rubberDeposit(dt);
+  if(net.environment)roomSurfaceFrame(dt);
+  else rubberDeposit(dt);
   // 橡胶线条带 alpha 低频刷新
   w.rubberT-=dt;
   if(w.rubberT<=0){w.rubberT=.5;rubberStripTint()}
@@ -351,4 +430,19 @@ function weatherStageReset(){
   applyWeatherVisual(0);
   game.track.rubber=game.track.cityMap?null:new Float32Array(game.track.count+1);
   buildRubberGuide();
+}
+
+function updateRoadClimate(w){
+  const env=w.climate.sample(w.clock.tick);
+  if(w.forecast&&(w.weatherMode!==env.mode||w.clock.tick%60===0)){
+    w.weatherMode=env.mode;
+    w.forecast.update(env.mode,w.clock.tick,Date.now());
+  }
+  net.environment=game.roomEnvironment=env;
+  w.clock.environmentVersion=env.version;
+  if(weather){
+    RallyRuntime.applyRoomConditions(weather,env);
+    applySurfaceWetness();
+  }
+  if(game.race.state==='paused'&&w.clock.tick%15===0)roadClimateReadout();
 }

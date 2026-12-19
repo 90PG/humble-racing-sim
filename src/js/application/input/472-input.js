@@ -18,12 +18,15 @@ function makeInput(){
   });
   addEventListener('keyup',e=>keys.delete(e.code));
   const touchButtons=document.querySelectorAll('[data-control]');
-  addEventListener('blur',()=>{
+  function release(){
+    Object.assign(state,{steer:0,throttle:0,throttleTarget:0,brake:0,reverseRequest:false,
+      digitalSteer:false,digitalThrottle:false,handbrake:false});
     keys.clear();pressed.clear();
     digital.steer=digital.throttle=0;
     lean.x=lean.y=0;
     for(const b of touchButtons){touch[b.dataset.control]=false;b.classList.remove('active')}
-  });
+  }
+  addEventListener('blur',release);
   for(const b of touchButtons){
     const set=value=>{touch[b.dataset.control]=value;b.classList.toggle('active',value)};
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(true)});
@@ -35,7 +38,7 @@ function makeInput(){
   // 松手回正——按钮的按下/松开由上面的 [data-control] 通道写入 touch.left/right，update 里直接参与转向计算。
   $('touch')?.addEventListener('contextmenu',e=>e.preventDefault()); // 长按不弹系统菜单
 
-  return {state,
+  return {state,release,
     update(dt){
       const steer=Number(keys.has('KeyD')||keys.has('ArrowRight')||touch.right)
         -Number(keys.has('KeyA')||keys.has('ArrowLeft')||touch.left);

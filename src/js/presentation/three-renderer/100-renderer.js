@@ -6,14 +6,15 @@ cityLight.snow={value:0};
 cityLight.wind={value:new T.Vector2()};
 const lightModes=['live','auto','dawn','day','dusk','night','cycle'];
 function worldHour(){
-  return cityLight.hour??RallyRuntime.localHour(Date.now());
+  return net.environment?.hour??cityLight.hour??RallyRuntime.localHour(Date.now());
 }
 function lightMode(){
+  if(net.environment)return net.environment.time;
   const mode=params.get('light');
   return lightModes.includes(mode)?mode:settings.daylight||'day';
 }
 function changeLight(mode){
-  if(!lightModes.includes(mode))return;
+  if(net.environment||!lightModes.includes(mode))return;
   params.delete('light');settings.daylight=mode;
   saveSettings();syncSettings();
 }
@@ -78,7 +79,7 @@ function lightRig(dt,w){
   const {overcast,shade}=w;
   const mode=lightMode(),L=cityLight;
   L.clock.value+=dt;
-  const sky=w.skyClock(dt,Date.now(),mode,w.lat,w.lon);
+  const sky=net.environment?.sky??w.skyClock(dt,Date.now(),mode,w.lat,w.lon);
   L.hour=sky.hour;
   L.sunNow=mode==='live'?sky:null;
   const {sun,moon}=sky,altitude=sun.altitude;
