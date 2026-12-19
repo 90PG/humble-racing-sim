@@ -155,11 +155,14 @@ function lookAhead(c,others,players,track,time,dt,requests){
   c.controlGap=c.gap;c.controlSpeed=c.target;
   for(const other of others){
     if(c===other)continue;
-    if(c.clearUntil>at&&other.id===c.clearPast&&other.speed<.1){
-      // Keep the stopped trailer in the position used for the clearance
-      // sweep until the turning car has moved past its rear corner.
-      if(other.trailer&&other.previousYield===c.id)requests.push({front:c,back:other,room:0});
-      continue;
+    if(c.clearUntil>at&&other.id===c.clearPast){
+      // A tight sweep is valid only while the other driver stays still.
+      if(c.mergePass&&(other.speed||other.impact||c.impact)){
+        c.clearUntil=null;c.mergePass=false;
+      }else if(other.speed<.1){
+        if(c.mergePass||other.trailer&&other.previousYield===c.id)requests.push({front:c,back:other,room:0});
+        continue;
+      }
     }
     const dx=other.x-c.x,dz=other.z-c.z;
     if(dx*dx+dz*dz>range*range)continue;
@@ -674,7 +677,7 @@ function sharedExits(cars){
   }
 }
 
-function clearExit(c,others,distance,waiting){
+function clearExit(c,others,distance,waiting,margin=.012){
   const test={...c,speed:0};
   const steps=Math.ceil(distance/(waiting ? .025 : .25));
   for(let i=1;i<=steps;i++){
@@ -682,7 +685,7 @@ function clearExit(c,others,distance,waiting){
     trafficPose(test);
     for(const b of others){
       if(c===b||!trafficSameLevel(test,b,1.8))continue;
-      if(footprintContact(test,b,b===waiting ? .012 : .08))return false;
+      if(footprintContact(test,b,b===waiting ? margin : .08))return false;
     }
   }
   return !waiting||!touching(test,waiting,.2);
@@ -712,6 +715,18 @@ function trailerClearance(c,cars,others){
   constrain(pass.waiting,0,'yield');
 }
 
+// At a shallow merge the two stop lines can leave less than the normal
+// 8 cm sweep margin. Only a stationary pair sharing the next exit can use
+// the tighter sweep. Keep the full step guard and hold the second car.
+function clearMerge(c,b,others){
+  if(c.speed||b.speed||c.impact||b.impact||c.trailer||b.trailer||b.leaderId!==c.id||
+    c.fx*b.fx+c.fz*b.fz<.72||!touching(c,b,.08))return false;
+  const next=car=>car.path.nodes.find(n=>n.at>car.at);
+  const a=next(c),d=next(b);
+  return a&&d&&a.id===d.id&&a.edge.road!==d.edge.road&&!a.entering&&!d.entering&&
+    sameExit({car:c,node:a},{car:b,node:d})&&clearExit(c,others,9,b,.04);
+}
+
 // An angled pair of stopped vehicles can each project onto the other's
 // lane, even though one has room to clear the junction. Trace that car's
 // whole body up to the exit before relaxing just its following distance.
@@ -730,8 +745,10 @@ function releaseQueue(cars,others){
     if(!held&&other.reason!=='follow'&&other.reason!=='yield'&&other.reason!=='signal')continue;
     if(c.still<(c.checkExitAt||0))continue;
     c.checkExitAt=c.still+.4;
-    if(!clearExit(c,others,9))continue;
-    if(held){
+    const close=!clearExit(c,others,9);
+    if(close&&!clearMerge(c,other,others))continue;
+    c.mergePass=close;
+    if(held||close){
       other.leaderId=c.id;
       constrain(other,0,'yield');
     }
