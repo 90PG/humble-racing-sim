@@ -192,6 +192,32 @@ test('simulation rate excludes the extra ticks before the final baseline is sent
   assert.equal(result.each[0].finalTick,71955);
 });
 
+test('budget checks use unrounded measurements even when a stored verdict is stale',()=>{
+  const fixture=run();
+  const result=ok=>({rate:100/1200,step:ok,drawing:ok,up:ok,down:ok});
+  Object.assign(fixture.budget,result(true));
+  const [host,a,b]=fixture.perf;
+  host.step.p95=12.001;
+  b.draw.p95=33.001;
+  host.up.average=100001;
+  a.down.average=30001;
+  assert.deepEqual(summary(fixture).budget,result(false));
+  host.step.p95=12;
+  b.draw.p95=33;
+  host.up.average=100000;
+  a.down.average=30000;
+  assert.deepEqual(summary(fixture).budget,result(true));
+  fixture.drawEvery=2;
+  assert.equal(summary(fixture).budget.drawing,false);
+});
+
+test('a cleared final queue cannot hide a full minute of reciprocal waiting',()=>{
+  const fixture=run();
+  fixture.final=structuredClone(fixture.final);
+  fixture.trace[0].rows[0].waitCycle={ids:[2131,2638],seconds:60};
+  assert.throws(()=>summary(fixture),/2131.*2638/);
+});
+
 test('a reunion cannot pass with stale window counts or more transfers than scheduled',()=>{
   const fixture=spreadRun();
   fixture.group='reunion';

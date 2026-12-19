@@ -1,4 +1,5 @@
 import {observeQueues} from './fixtures/queue-monitor.mjs';
+import {pressureBudget} from './fixtures/pressure-report.mjs';
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 import {roomPages,report} from './fixtures/room-pages.mjs';
@@ -383,8 +384,7 @@ await roomPages(async({open,relay,browser})=>{
   const final=await onAll(pages,()=>{clearInterval(metrics.timer);return window.pressureRead()});
   for(const row of final)for(const k of ['step','frame','ack','draw','cost'])delete row[k];
   const perf=summarize(samples,previous),rate=trace.at(-1).rows[0].tick/previous;
-  const budget={rate,step:perf[0].step.p95<=12,drawing:drawEvery===1&&perf.every(p=>p.draw?.p95<=33),
-    up:perf[0].up.average<=100000,down:perf.slice(1).every(p=>p.down.average<=30000)};
+  const budget=pressureBudget(rate,perf,drawEvery);
   report('pressure',{...header,elapsed:previous,dropped,recovered,transfers,perf,budget,trace,final});
   console.log('Final',budget,final.map(r=>[r.tick,r.detail,r.collisions,r.crossings]),'ack',perf.map(p=>p.ack?.p95));
   assert.equal(bases.length,seats-1);

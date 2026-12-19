@@ -5,6 +5,13 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 
 const round=v=>Math.round(v*100)/100;
+export function pressureBudget(rate,perf,drawEvery){
+  const within=(n,limit)=>Number.isFinite(n)&&n>=0&&n<=limit;
+  return {rate,step:within(perf[0].step.p95,12),
+    drawing:drawEvery===1&&perf.every(p=>within(p.draw.p95,33)),
+    up:within(perf[0].up.average,100000),down:perf.slice(1).every(p=>within(p.down.average,30000))};
+}
+
 // Count overlapping long draw intervals when all pages
 // shared at least 100 ms without a new draw. Older logs have no times.
 function commonPauses(trace,each){
@@ -122,7 +129,8 @@ export function summary(run){
   });
   assert.ok(each.every(s=>s.finalTick===each[0].finalTick));
   assert.ok(Number.isFinite(final[0].stop?.seconds),'missing physical stop measurements');
-  assert.ok(final[0].waitCycle.seconds<60,JSON.stringify(final[0].waitCycle));
+  const waitCycle=record.reduce((peak,row)=>row.waitCycle.seconds>peak.seconds?row.waitCycle:peak,final[0].waitCycle);
+  assert.ok(waitCycle.seconds<60,JSON.stringify(waitCycle));
   if(group==='cluster'){
     for(const row of final.slice(1))assert.deepEqual(row.ids,final[0].ids);
   }
@@ -182,7 +190,7 @@ export function summary(run){
   // the full baseline sent for comparison. Exclude that drain time in old logs too.
   const rate=host.at(-1).tick/elapsed;
   return {group,seats,traffic:run.input.climate?.traffic,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
-    rate:round(rate),budget:{...budget,rate},waitCycle:final[0].waitCycle,unobserved:final[0].unobserved,
+    rate:round(rate),budget:pressureBudget(rate,perf,run.drawEvery),waitCycle,unobserved:final[0].unobserved,
     longestStop:final[0].stop,detail:final[0].detailStats,entries:final[0].entries,each,
     commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
