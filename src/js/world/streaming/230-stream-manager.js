@@ -298,6 +298,9 @@ function streamRunJobs(S,cruising){
 function streamTick(focus=game.car){
   const S=stream;if(!S)return;
   if(S.retired?.length)releaseRetired(S,performance.now()+.6);
+  // A room transfer moves the physics car before its destination map is
+  // published. Let displayRoadTransfer prepare the tiles on the new track.
+  if(focus===game.car&&game.roadWorld?.me?.transferring)return;
   if(game.track.streets){
     const time=game.race?.signalTime||0,tick=Math.floor(time*5);
     if(tick!==S.signalTick){
