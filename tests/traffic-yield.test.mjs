@@ -4,6 +4,28 @@ import {advanceTraffic} from '../src/js/world/road-network/traffic-control.mjs';
 import {trafficPose} from '../src/js/world/road-network/traffic-route.mjs';
 import {footprintContact} from '../src/js/simulation/collision-system/car-pair.mjs';
 
+test('a steep lane does not let a queued car creep through a stationary trailer',()=>{
+  for(const grade of [-.22,.22])for(const bridge of [false,true]){
+    const road={id:18757117,rank:5};
+    const edge={road,dir:1,lane:0,from:0,to:1,limit:50,start:0,end:130};
+    function lane(c,level){
+      const points=Array.from({length:66},(_,i)=>({x:0,y:level+2*i*grade,z:2*i,at:2*i,edge,cap:7}));
+      Object.assign(c,{ptr:0,pace:1,still:0,path:{points,nodes:[],signs:[],changes:[],edges:[edge],length:130}});
+      trafficPose(c);
+      return c;
+    }
+    const truck=lane({id:404,type:'fv2653',at:52,speed:0,halfLength:3.415,halfWidth:1.245,rearLength:13.94,
+      haltAt:[52],haltUntil:60},0);
+    const car=lane({id:3875,type:'zc31s',at:26,speed:5,halfLength:1.95,halfWidth:.8475},bridge?6:0);
+    for(let i=0;i<840;i++){
+      advanceTraffic([truck,car],[],{},i/60,1/60);
+      if(!bridge)assert.ok(!footprintContact(truck,car),'car entered the trailer at step '+i);
+    }
+    assert.equal(truck.at,52);
+    assert.ok(bridge?car.at>70:car.at>30&&car.at<36.11,'car stopped at '+car.at);
+  }
+});
+
 // Lane-centre coordinates relative to the 08:00 queue at The Terrace /
 // Aurora Terrace (room seed 1296732051). Keep both edges at the corner
 // so the outgoing direction is unambiguous to the reservation logic.

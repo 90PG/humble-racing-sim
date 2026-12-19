@@ -1,5 +1,5 @@
 import {nzSignalState} from '../streaming/nz-streets.mjs';
-import {pathIndex,trafficStation,trafficPose} from './traffic-route.mjs';
+import {pathIndex,trafficStation,trafficPose,trafficSameLevel} from './traffic-route.mjs';
 import {footprintContact,displaceTraffic} from '../../simulation/collision-system/car-pair.mjs';
 
 const BRAKE=3.2;
@@ -609,7 +609,7 @@ function clearExit(c,others,distance,waiting){
     test.at=c.at+distance*i/steps;
     trafficPose(test);
     for(const b of others){
-      if(c===b||Math.abs(b.y-test.y)>1.8)continue;
+      if(c===b||!trafficSameLevel(test,b,1.8))continue;
       if(footprintContact(test,b,b===waiting ? .012 : .08))return false;
     }
   }
@@ -688,7 +688,7 @@ function resumeLane(c,others){
   const target={...c,at,impact:null};
   trafficPose(target);
   for(const other of others){
-    if(c===other||Math.abs(other.y-target.y)>1.65)continue;
+    if(c===other||!trafficSameLevel(target,other,1.65))continue;
     if(footprintContact(target,other,.5))return;
     const x=other.x-target.x,z=other.z-target.z,along=x*target.fx+z*target.fz;
     if(Math.abs(x*target.fz-z*target.fx)>(target.halfWidth??1)+(other.halfWidth??1)+.5)continue;
@@ -706,7 +706,7 @@ function resumeLane(c,others){
 // cars that have already advanced this tick. Leave genuine impact motion
 // to the contact solver rather than snapping a displaced chassis to a lane.
 function touching(a,b,pad=0){
-  if(Math.abs(a.y-b.y)>1.65)return;
+  if(!trafficSameLevel(a,b,1.65))return;
   return footprintContact(a,b,pad);
 }
 
