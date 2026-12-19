@@ -1,12 +1,22 @@
 # Ford Bronco Raptor 四门
 
-**待补外部线稿**　正视、侧视、后视、俯视。补齐前不通过外形验收。
+2022 美规四门硬顶版，游戏内名称为「重型越野车 · 双涡轮四驱」。
 
 车型编号 `broncoraptor` · 长 × 宽 × 高 4851.4×2207.26×1976 mm · 轴距 2959.1 mm
 
+## 黄色车外观参考
+
+![黄色 Bronco 六视图](checks/yellow-six-views.png)
+
+黄色车身搭配深灰硬顶、黑色宽轮眉和银灰六辐轮毂。前脸采用圆灯和水平灯带，尾门中央挂备胎，上方有高位刹车灯。六视图的生成版本尚未确认，仅供外观对照。
+
+## 模型与游戏资源
+
+[Blender 源文件](docs/Bronco-Raptor.blend) · [建模脚本](docs/model.py) · [游戏车身网格](../../../src/js/simulation/vehicle-dynamics/bronco-mesh.mjs) · [车型配置](../../../src/js/simulation/vehicle-dynamics/body-shapes.mjs)
+
 [模型正视](checks/model-front.png) · [模型侧视](checks/model-side.png) · [模型后视](checks/model-rear.png) · [模型俯视](checks/model-top.png)
 
-标有「模型」的图由游戏当前网格正交投影生成，仅用于查看现状。对应视角尚缺外部图纸，不能据此校准实车。
+模型检查图来自游戏网格的正交投影。校准时请对照下方图纸和实拍照片，外形验收状态待核实。
 
 ## 图源
 
@@ -14,7 +24,9 @@
 
 ## 相关资料
 
-- [模型与验收对照](checks/)（4 份）
+[四视图原图](source-23475.jpg) · [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
+
+[前侧实拍](photos/front-quarter-2022.jpg) · [侧面实拍](photos/side-2022.jpg) · [后侧实拍](photos/rear-quarter-2022.jpg)
 
 
 ## 尺寸与轮组依据
