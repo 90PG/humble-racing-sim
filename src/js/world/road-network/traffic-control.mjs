@@ -265,13 +265,14 @@ function turnSweep(turn,approach){
   // keeps its trailer behind the cab, including on a curved approach.
   const limit=Math.floor(Math.min(reach,approach.node.at)/.75);
   waiting.trailer=null;
-  for(let i=limit;i>=0;i--){
+  const beyond=approach.through?Math.floor(Math.min(throughReach-1,reach,waiting.path.length-approach.node.at)/.75):0;
+  for(let i=limit;i>=-beyond;i--){
     waiting.at=approach.node.at-i*.75;
     trafficPose(waiting);
     if(waiting.edge.road!==approach.node.edge.road&&i>0){stops.length=0;continue}
     stops.push({...waiting});
   }
-  const sweep={setback:0,end:turn.node.at};
+  const sweep={setback:0,end:turn.node.at,start:Infinity,throughEnd:-Infinity};
   // At a short trip's destination the two routes can join again after
   // the truck circles a block. Reserve only until the rigid body clears.
   const end=Math.min(tractor.path.length,turn.node.at+
@@ -283,6 +284,11 @@ function turnSweep(turn,approach){
       if(!touching(tractor,stops[i],.3))continue;
       sweep.setback=Math.max(sweep.setback,approach.node.at-stops[i].at+1);
       sweep.end=Math.max(sweep.end,at+1);
+      if(approach.through){
+        sweep.start=Math.min(sweep.start,at-1);
+        sweep.throughEnd=Math.max(sweep.throughEnd,stops[i].at+1);
+        continue;
+      }
       break;
     }
   }
@@ -292,9 +298,9 @@ function turnSweep(turn,approach){
 
 // Only an ordinary car with a clear lane behind it can offer space.
 // Recheck the whole remaining reverse manoeuvre on each physical step.
-function canBackTo(c,stop,truck,others,track){
+function canBackTo(c,stop,truck,others,track,straddled){
   if(c.speed||c.trailer||c.busLine||c.impact||c.controlGap<=0||stop<c.path.points[0].at||
-    c.path.nodes.some(n=>n.at>=stop-c.halfLength&&n.at<=c.at)||
+    c.path.nodes.some(n=>n.at>=stop-c.halfLength&&n.at<=c.at&&(n!==straddled||stop<=n.at))||
     c.path.signs.some(s=>s.at>=stop-c.halfLength&&s.at<=c.at)||
     c.path.changes?.some(m=>m.end>=stop&&m.start<=c.at))return false;
   for(const edge of c.path.edges){
@@ -354,11 +360,32 @@ function reserveShortArrival(turn,cars,others,track){
   }
 }
 
+// Retain a straight car past the usual junction envelope just for the
+// rear swing check. It cannot claim the junction again.
+const throughReach=18;
 function reserveWideTurn(turn,rows){
   const {car,node}=turn;
   const exit=car.path.points[pathIndex(car.path,node.at,car.ptr)].edge;
   for(const other of rows){
     const incoming=other.node.edge;
+    // A long rigid vehicle turning left can swing its rear into the
+    // opposite lane beyond the common node. Keep one approach outside
+    // the overlap until the committed driver has cleared it.
+    if(node.turn>0&&!car.trailer&&car.halfLength>=5&&!node.entering&&!node.circulating&&
+      other.car!==car&&!other.node.turn&&!other.node.circulating&&!other.node.entering&&!other.car.trailer&&
+      incoming?.road===node.edge.road&&incoming.dir===-node.edge.dir){
+      const sweep=turnSweep(turn,{...other,through:true}),b=other.car;
+      if(car.at>sweep.end||b.at>sweep.throughEnd)continue;
+      const room=sweep.start-car.at,gap=other.distance-sweep.setback;
+      if(room>=0&&gap<Math.max(.1,b.speed*b.speed/(2*BRAKE))){
+        if(room<=car.gap)car.leaderId=b.id;
+        constrain(car,room,'yield');
+      }else{
+        if(gap<=b.gap)b.leaderId=car.id;
+        constrain(b,gap,'yield');
+      }
+      continue;
+    }
     if(other.car===car||other.distance<=0||incoming?.road!==exit.road||incoming.dir!==-exit.dir)continue;
     const sweep=turnSweep(turn,other);
     if(!sweep.setback||car.at>sweep.end)continue;
@@ -499,12 +526,13 @@ function junctions(cars,players,track,others){
       const wideTurn=node.turn&&(car.trailer&&car.rearLength||car.halfLength>3);
       const offsetTurn=node.turn&&!node.circulating&&!node.entering&&node.width>=5;
       const past=distance<-(node.width+rear);
-      if(distance<-(node.width+(wideTurn?2.5*rear:rear)+(offsetTurn?node.width:0)))continue;
+      const through=!node.turn&&!node.entering&&!node.circulating&&distance<0&&distance>=-throughReach;
+      if(!through&&distance<-(node.width+(wideTurn?2.5*rear:rear)+(offsetTurn?node.width:0)))continue;
       // A stopped outbound queue still occupies its own lane. Once the
       // rear has passed the centre, let non-conflicting paths use the
       // crossing. Following distances and body checks remain in force.
       const departed=car.still>1.5&&distance<-(car.halfLength||halfLength)-.7;
-      if(!wideTurn&&!offsetTurn&&departed)continue;
+      if(!through&&!wideTurn&&!offsetTurn&&departed)continue;
       if(distance>Math.max(38,car.speed*3+car.speed**2/6))break;
       // A waiting approach has no circulating priority at the next
       // entrance. Reserving it can deadlock all four arms of a small ring.
@@ -740,10 +768,19 @@ function trailerClearance(c,cars,others){
   constrain(pass.waiting,0,'yield');
 }
 
-// On a curved two-way street the next opposing car can already be
-// standing inside the trailer's future swept path. Limit the retreat to
-// the length of the car plus half a metre and wait until the tail clears.
-function trailerRoom(truck,cars,others,track){
+// The back of a rigid bus can swing towards the opposing lane even on a
+// left turn. Both centres must stay past the same uncontrolled junction.
+function straddledJunction(truck,c){
+  const over=n=>!n.entering&&!n.circulating&&!n.leaving&&!n.sign;
+  const turn=truck.path.nodes.find(n=>n.turn>0&&over(n)&&n.at<truck.at&&truck.at-n.at<truck.halfLength);
+  if(!turn||turn.edge.road!==c.edge.road||turn.edge.dir!==-c.edge.dir)return;
+  return c.path.nodes.find(n=>n.id===turn.id&&!n.turn&&over(n)&&n.at<c.at&&c.at-n.at<c.halfLength&&
+    n.edge.road===c.edge.road&&n.edge.dir===c.edge.dir&&n.edge.lane===c.edge.lane);
+}
+
+// Trace the entire turn and keep the waiting car still until the rear
+// clears. Never back the car across a junction or out of its lane.
+function turnRoom(truck,cars,others,track){
   let room=truck.turnSpace;
   if(room&&(room.path!==truck.path||truck.at>=room.until||!cars.includes(room.car)||
     room.car.path!==room.lane||room.car.speed||room.car.impact||truck.impact||
@@ -753,15 +790,22 @@ function trailerRoom(truck,cars,others,track){
       truck.still<(truck.spaceCheckAt||0))return;
     const c=cars.find(b=>b.id===truck.previousYield);
     if(!c||c.trailer||c.busLine||c.halfLength>3||c.speed||c.still<2||c.impact||c.tailPass||
-      c.leaderId!==truck.id||c.reason!=='follow'||c.edge.road!==truck.edge.road||
-      c.edge.dir!==-truck.edge.dir||c.fx*truck.fx+c.fz*truck.fz>-.8||!touching(truck,c,.08))return;
+      c.leaderId!==truck.id||!touching(truck,c,.08))return;
+    let straddled;
+    if(truck.trailer){
+      if(c.reason!=='follow'||c.edge.road!==truck.edge.road||c.edge.dir!==-truck.edge.dir||
+        c.fx*truck.fx+c.fz*truck.fz>-.8)return;
+    }else{
+      straddled=straddledJunction(truck,c);
+      if(!straddled||c.reason!=='follow'&&c.reason!=='yield')return;
+    }
     truck.spaceCheckAt=truck.still+.5;
-    const end=truck.at+truck.rearLength+4;
+    const end=truck.at+(truck.rearLength||truck.halfLength)+4;
     if(end>truck.path.length||truck.controlGap<6)return;
     const waiting={...c};
     for(let d=.25;d<=Math.min(4.5,2*c.halfLength+.5);d+=.25){
       waiting.at=c.at-d;
-      if(waiting.at<c.path.points[0].at)break;
+      if(waiting.at<c.path.points[0].at||straddled&&waiting.at<=straddled.at)break;
       trafficPose(waiting);
       const rig={...truck};
       let blocked=false;
@@ -771,14 +815,14 @@ function trailerRoom(truck,cars,others,track){
         if(touching(rig,waiting,.1)){blocked=true;break}
       }
       if(blocked)continue;
-      room=truck.turnSpace={car:c,lane:c.path,path:truck.path,stop:waiting.at,until:end};
+      room=truck.turnSpace={car:c,lane:c.path,path:truck.path,stop:waiting.at,until:end,straddled};
       break;
     }
     if(!room)return;
   }
   const c=room.car;
   if(c.at>room.stop){
-    if(!canBackTo(c,room.stop,truck,others,track)){
+    if(!canBackTo(c,room.stop,truck,others,track,room.straddled)){
       truck.turnSpace=null;
       return;
     }
@@ -900,7 +944,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
   junctions(cars,players,track,others);
   for(const c of cars)if(c.trailer)trailerClearance(c,cars,others);
   for(const c of cars)if(!c.trailer&&(c.tailPass||c.previousYield!=null))trailerClearance(c,cars,others);
-  for(const c of cars)if(c.trailer)trailerRoom(c,cars,others,track);
+  for(const c of cars)if(c.trailer||c.halfLength>=5)turnRoom(c,cars,others,track);
   for(const c of cars){
     const previous=c.speed;
     const speed=Math.min(previous+dt*2.05,Math.max(previous-dt*5.5,c.target),c.limit/3.6);
