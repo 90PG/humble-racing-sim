@@ -299,10 +299,13 @@ function turnSweep(turn,approach){
 
 // Only an ordinary car with a clear lane behind it can offer space.
 // Recheck the whole remaining reverse manoeuvre on each physical step.
-function canBackTo(c,stop,truck,others,track,straddled){
+function canBackTo(c,stop,truck,others,track,straddled,giveWay){
   if(c.speed||c.trailer||c.busLine||c.impact||c.controlGap<.001||stop<c.path.points[0].at||
     c.path.nodes.some(n=>n.at>=stop-c.halfLength&&n.at<=c.at&&(n!==straddled||stop<=n.at))||
-    c.path.signs.some(s=>s.at>=stop-c.halfLength&&s.at<=c.at)||
+    // At a signed merge the rear may already straddle the give-way
+    // marking. Neither the centre nor the rear may cross it in reverse.
+    c.path.signs.some(s=>s.at>=stop-c.halfLength&&s.at<=c.at&&
+      !(s===giveWay&&s.h.stop===0&&s.at>=c.at-c.halfLength&&s.at<stop))||
     c.path.changes?.some(m=>m.end>=stop&&m.start<=c.at))return false;
   for(const edge of c.path.edges){
     if(edge.end<stop-c.halfLength||edge.start>c.at)continue;
@@ -472,6 +475,15 @@ function reserveTurnExit(a,b){
 // Once committed, compare fronts instead of centres.
 function reserveMerge(a,b,taper){
   if(!sameExit(a,b))return false;
+  // The mapped give-way line can be several metres upstream of the
+  // junction envelope. If the shared exit is occupied, queue behind the
+  // marking before the two fronts overlap, even on a blocked main road.
+  for(const row of [a,b]){
+    const {node,car}=row;
+    if(node.turn&&node.sign?.h.stop===0&&!node.entering&&!row.inside){
+      row.giveWayLine=node.sign.at-car.at-(car.halfLength||halfLength)-.45;
+    }
+  }
   const nose=row=>row.distance-(row.car.halfLength||halfLength);
   const da=nose(a),db=nose(b);
   if(Math.min(da,db)>taper-halfLength)return false;
@@ -699,7 +711,7 @@ function junctions(cars,players,track,others){
       }
       if(occupied||blockedExit||conflict){
         const clearance=conflict&&opposing&&node.turn<0?(first.car.halfLength||halfLength)+1.5:0;
-        const stop=line-clearance;
+        const stop=Math.min(line-clearance,row.giveWayLine??Infinity);
         if(stop<=car.gap&&!blockedExit)car.leaderId=occupied?-1:first.car.id;
         constrain(car,stop,'yield');
       }
@@ -981,35 +993,41 @@ function prepareNodeSpaces(cars,others,track,dt){
         clearNodeSpace(driver);continue;
       }
       clearing.set(c,driver);
-    }else if(!canBackTo(c,space.stop,driver,others,track))clearNodeSpace(driver);
+    }else if(!canBackTo(c,space.stop,driver,others,track,null,space.giveWay))clearNodeSpace(driver);
   }
   return clearing;
 }
 
 function sharedNodeSpace(cars,others,track,time){
   const busy=new Set(cars.flatMap(c=>c.nodeSpace?[c,c.nodeSpace.car]:[]));
-  const uncontrolled=n=>!n.sign&&!n.entering&&!n.circulating&&!n.leaving;
+  const ordinary=n=>!n.entering&&!n.circulating&&!n.leaving;
   for(const driver of cars){
     if(driver.nodeSpace||busy.has(driver)||driver.turnSpace||driver.tailPass||driver.speed||driver.still<1.5||driver.impact||
       driver.halfLength<5&&!driver.trailer||driver.previousYield==null||time<(driver.nodeCheckAt||0))continue;
     const c=cars.find(row=>row.id===driver.previousYield);
     if(!c||busy.has(c)||c.turnSpace||c.tailPass||c.backTo!=null||c.speed||c.still<1.5||c.impact||c.trailer||c.busLine||c.halfLength>3||
       c.leaderId!==driver.id||!touching(driver,c,.08)||touching(driver,c))continue;
-    const node=driver.path.nodes.find(n=>!n.turn&&uncontrolled(n)&&
+    const matchingTurn=n=>c.path.nodes.find(m=>m.id===n.id&&m.turn&&ordinary(m)&&
+      Math.abs(m.at-c.at)<m.width+c.halfLength+6);
+    const node=driver.path.nodes.find(n=>!n.turn&&!n.sign&&ordinary(n)&&
       Math.abs(n.at-driver.at)<n.width+(driver.rearLength||driver.halfLength)+6&&
-      c.path.nodes.some(m=>m.id===n.id&&m.turn&&uncontrolled(m)&&Math.abs(m.at-c.at)<m.width+c.halfLength+6));
+      matchingTurn(n));
     if(!node)continue;
+    const turn=matchingTurn(node);
+    const giveWay=turn.sign;
+    if(giveWay&&(giveWay.h.stop!==0||giveWay.at<c.at-c.halfLength||giveWay.at>=c.at||
+      turn.at<=c.at||node.at<=driver.at||!sameExit({car:driver,node},{car:c,node:turn})))continue;
     driver.nodeCheckAt=time+.5;
     const until=node.at+(driver.rearLength||driver.halfLength)+node.width+1;
     if(until>driver.path.length-.4||until<=driver.at)continue;
-    const forward=!!driver.trailer;
-    for(const d of forward?[.5,1,1.5,2]:[1,1.5,2,2.5,3]){
+    const forward=!!driver.trailer&&!giveWay;
+    for(const d of giveWay?[.25,.5]:forward?[.5,1,1.5,2]:[1,1.5,2,2.5,3]){
       const stop=c.at+(forward?d:-d),waiting={...c,at:stop,original:c};
       if(forward?c.controlGap<d||c.controlSpeed<=0||!canAdvanceTo(c,stop,others):
-        !canBackTo(c,stop,driver,others,track))continue;
+        !canBackTo(c,stop,driver,others,track,null,giveWay))continue;
       trafficPose(waiting);
       if(!nodeSweep(driver,waiting,until,others))continue;
-      driver.nodeSpace={car:c,path:driver.path,lane:c.path,start:driver.at,stop,until,
+      driver.nodeSpace={car:c,path:driver.path,lane:c.path,start:driver.at,stop,until,giveWay,
         phase:forward?'forward':'reverse',elapsed:0};
       busy.add(driver);busy.add(c);
       break;
@@ -1027,7 +1045,7 @@ function sharedNodeSpace(cars,others,track,time){
     }
     const remaining=space.stop-c.at;
     if(space.phase==='reverse'){
-      if(!canBackTo(c,space.stop,driver,others,track)){clearNodeSpace(driver);continue}
+      if(!canBackTo(c,space.stop,driver,others,track,null,space.giveWay)){clearNodeSpace(driver);continue}
       c.backTo=space.stop;
     }else{
       if(space.elapsed===0){

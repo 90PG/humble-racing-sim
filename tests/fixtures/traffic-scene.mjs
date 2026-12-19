@@ -27,7 +27,8 @@ export function installTrafficScenes(){
       if(c.tailPass)saved.tailPass={...pick(c.tailPass,['until','x','z']),waiting:c.tailPass.waiting.id};
       if(c.turnSpace)saved.turnSpace={...pick(c.turnSpace,['stop','until']),car:c.turnSpace.car.id,
         straddled:c.turnSpace.car.path.nodes.indexOf(c.turnSpace.straddled)};
-      if(c.nodeSpace)saved.nodeSpace={...pick(c.nodeSpace,['start','stop','until','phase','elapsed','x','z']),car:c.nodeSpace.car.id};
+      if(c.nodeSpace)saved.nodeSpace={...pick(c.nodeSpace,['start','stop','until','phase','elapsed','x','z']),car:c.nodeSpace.car.id,
+        giveWay:c.nodeSpace.car.path.signs.indexOf(c.nodeSpace.giveWay)};
       if(c.linkWait)saved.linkWait={at:c.linkWait.at,node:p.nodes.indexOf(c.linkWait.node)};
       return saved;
     });
@@ -69,7 +70,10 @@ export function restoreTrafficScene(input){
       const car=byId.get(c.turnSpace.car);
       c.turnSpace={...c.turnSpace,path:c.path,lane:car.path,car,straddled:car.path.nodes[c.turnSpace.straddled]};
     }
-    if(c.nodeSpace){const car=byId.get(c.nodeSpace.car);c.nodeSpace={...c.nodeSpace,path:c.path,lane:car.path,car}}
+    if(c.nodeSpace){
+      const car=byId.get(c.nodeSpace.car);
+      c.nodeSpace={...c.nodeSpace,path:c.path,lane:car.path,car,giveWay:car.path.signs[c.nodeSpace.giveWay]};
+    }
     if(c.linkWait)c.linkWait={...c.linkWait,path:c.path,node:c.path.nodes[c.linkWait.node]};
   }
   const crossingRoads=[];
