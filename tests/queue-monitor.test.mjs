@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {observeQueues} from './fixtures/queue-monitor.mjs';
+
+function stopped(id,leaderId){
+  return {id,tripId:100+id,at:8,x:3,z:id*6,still:2,reason:'yield',leaderId};
+}
+function observe(){
+  const target={};
+  observeQueues(target);
+  return target.observeQueue;
+}
+
+test('a queue keeps its time when the leader changes without clearing the lane',()=>{
+  const read=observe(),cars=[stopped(3,2),stopped(2,1),stopped(1,2)];
+  read(60,cars);
+  cars[1].leaderId=null;
+  cars[2].at+=.5;
+  assert.deepEqual(read(360,cars).samples,[{key:'1/2',age:5,ids:[1,2]}]);
+  cars[2].reason='signal';
+  cars[2].leaderId=null;
+  assert.equal(read(3660,cars).peak.seconds,60);
+  cars[2].z+=1.1;
+  assert.equal(read(3720,cars).peak.seconds,60);
+});
+test('reused vehicle IDs do not inherit a previous trip’s mutual wait',()=>{
+  const read=observe(),cars=[stopped(1,2),stopped(2,1)];
+  read(0,cars);
+  read(240,cars);
+  cars[1].tripId++;
+  cars[1].leaderId=-1;
+  cars[1].still=85;
+  const result=read(6000,cars);
+  assert.equal(result.peak.seconds,4);
+  assert.equal(result.longest.seconds,85);
+  assert.equal(result.longest.leader,-1);
+});
+test('a stopped queue ending at a human or signal has no cycle',()=>{
+  for(const leader of [-1,null]){
+    const read=observe(),cars=[stopped(1,2),stopped(2,3),stopped(3,leader)];
+    cars[2].reason=leader===null?'signal':'follow';
+    read(0,cars);
+    cars[0].still=92;
+    const result=read(5400,cars);
+    assert.equal(result.peak.seconds,0);
+    assert.deepEqual(result.longest.queue.map(q=>q.id),[1,2,3]);
+    assert.equal(result.longest.queue.at(-1).leader,leader);
+  }
+});

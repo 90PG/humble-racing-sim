@@ -1,14 +1,22 @@
 // Use the host clock and the path distances from the first stopped cycle.
 // A different reason for waiting is not evidence that a lane has cleared.
 // This function is also evaluated directly on the host page by Playwright.
-export function observeQueues(){
+export function observeQueues(target=window){
   const holds=new Map();
   let peak={seconds:0},longest={seconds:0};
-  window.observeQueue=(tick,cars)=>{
+  target.observeQueue=(tick,cars)=>{
     const byId=new Map(cars.map(c=>[c.id,c]));
     const chains=new Set(),samples=[];
     for(const car of cars){
-      if(car.still>=2&&car.still>longest.seconds)longest={id:car.id,tick,seconds:car.still,reason:car.reason,leader:car.leaderId};
+      if(car.still>=2&&car.still>longest.seconds){
+        const queue=[];
+        let link=car;
+        while(link&&!queue.some(q=>q.id===link.id)){
+          queue.push({id:link.id,road:link.edge?.road?.label,reason:link.reason,leader:link.leaderId});
+          link=byId.get(link.leaderId);
+        }
+        longest={id:car.id,tick,seconds:car.still,reason:car.reason,leader:car.leaderId,queue};
+      }
       if(chains.has(car.id))continue;
       const chain=[];
       let c=car;
