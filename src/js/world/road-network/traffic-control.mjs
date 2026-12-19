@@ -322,6 +322,17 @@ function canBackTo(c,stop,truck,others,track,straddled){
   return true;
 }
 
+function canAdvanceTo(c,stop,others){
+  if(c.speed||c.impact||stop<=c.at)return false;
+  const probe={...c};
+  for(let at=c.at;at<stop;){
+    probe.at=at=Math.min(stop,at+.1);
+    trafficPose(probe);
+    if(others.some(b=>b!==c&&touching(probe,b,stepClearance)))return false;
+  }
+  return true;
+}
+
 // A trip can end on the other half of a divided street before reaching
 // the junction. Use its last lane point as the limit of the approach.
 function reserveShortArrival(turn,cars,others,track){
@@ -925,10 +936,10 @@ function touching(a,b,pad=0){
 // room, hold the long vehicle for that step, and let the normal reservation
 // logic resume on the following tick.
 function resolveSharedNodeDeadlock(a,b,others,track){
-  if(process.env.TRAFFIC_DEBUG&&[a.id,b.id].every(id=>[14438,15264].includes(id)))console.error('try',a.id,b.id,a.speed,b.speed,a.still,b.still,a.halfLength,b.halfLength);
   if(a.speed>.2||b.speed>.2||a.still<1.5||b.still<1.5||a.impact||b.impact)return false;
-  const big=a.halfLength>=5?a:b,small=big===a?b:a;
-  if(small.halfLength>=5||big===small)return false;
+  const isLong=c=>c.halfLength>=5||!!c.trailer||c.rearLength>=5;
+  const big=isLong(a)?a:b,small=big===a?b:a;
+  if(isLong(small)||big===small||!isLong(big))return false;
   const node=big.path?.nodes?.find(n=>small.path?.nodes?.some(m=>m.id===n.id&&
     Math.abs(n.at-big.at)<n.width+big.halfLength+6&&Math.abs(m.at-small.at)<m.width+small.halfLength+6));
   if(!node)return false;
@@ -937,6 +948,21 @@ function resolveSharedNodeDeadlock(a,b,others,track){
     if(small.at<=small.deadlockStop+.05){small.deadlockStop=null;return false}
     small.backTo=small.deadlockStop;
     return true;
+  }
+  if(small.deadlockForward!=null){
+    if(small.at>=small.deadlockForward-.05){small.deadlockForward=null;return false}
+    small.gap=Math.max(small.gap,small.deadlockForward-small.at);
+    small.target=Math.max(small.target,1.5);
+    return true;
+  }
+  if(big.trailer||big.rearLength>=5){
+    for(const advance of [0.5,1,1.5,2]){
+      if(!canAdvanceTo(small,small.at+advance,others))continue;
+      small.deadlockForward=small.at+advance;
+      small.gap=Math.max(small.gap,advance);small.target=Math.max(small.target,1.5);
+      return true;
+    }
+    return false;
   }
   if(!canBackTo(small,stop,big,others,track))return false;
   small.backTo=stop;
@@ -961,6 +987,10 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
     if(car.deadlockStop!=null){
       if(car.at<=car.deadlockStop+.05)car.deadlockStop=null;
       else car.backTo=car.deadlockStop;
+    }
+    if(car.deadlockForward!=null){
+      if(car.at>=car.deadlockForward-.05)car.deadlockForward=null;
+      else {car.gap=Math.max(car.gap,car.deadlockForward-car.at);car.target=Math.max(car.target,1.5)}
     }
   }
   for(const {front,back,room} of requests){
@@ -1002,7 +1032,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
       for(const b of others){
         if(c===b||!touching(c,b,b===waiting ? .01 : stepClearance))continue;
         if(resolveSharedNodeDeadlock(c,b,others,track)){
-          if(c.backTo!=null&&c.backTo<c.at)continue;
+          if(c.backTo!=null&&c.backTo<c.at||c.deadlockForward!=null&&c.deadlockForward>c.at)continue;
           c.at=start;c.trailer=previousTrailer;c.speed=0;
           continue;
         }
