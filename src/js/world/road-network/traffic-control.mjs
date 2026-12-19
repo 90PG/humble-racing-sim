@@ -327,15 +327,19 @@ function meterEntries(entries){
   }
 }
 
+function sameExit(a,b){
+  const exit=({car,node})=>car.path.points[pathIndex(car.path,node.at,car.ptr)].edge;
+  const x=exit(a),y=exit(b);
+  return x.road===y.road&&x.dir===y.dir&&x.lane===y.lane;
+}
+
 // Two queued turns can be beyond their stop lines together when the
 // previous car clears. They still need one reservation for the exit lane.
 // A vehicle already at the corner must finish before the other turns in.
 function reserveTurnExit(a,b){
   if(!a.inside||!b.inside||a.node.turn*b.node.turn>=0||
     a.node.fx*b.node.fx+a.node.fz*b.node.fz>-.65)return;
-  const exit=({car,node})=>car.path.points[pathIndex(car.path,node.at,car.ptr)].edge;
-  const x=exit(a),y=exit(b);
-  if(x.road!==y.road||x.dir!==y.dir||x.lane!==y.lane)return;
+  if(!sameExit(a,b))return;
   const room=row=>row.distance-(row.car.halfLength||halfLength)-1;
   const left=room(a),right=room(b);
   if(left<=0&&right<=0)return;
@@ -345,6 +349,24 @@ function reserveTurnExit(a,b){
   if(gap<=second.car.gap)second.car.leaderId=first.car.id;
   constrain(second.car,gap,'yield');
   second.blocked=true;
+}
+
+// A long turning vehicle and the through lane can overlap well upstream
+// of their shared exit. Keep the next through car back while the bus waits
+// for the first one. Once committed, compare fronts instead of centres.
+function reserveMerge(a,b,taper){
+  if(!(a.wideTurn||b.wideTurn)||!sameExit(a,b))return false;
+  const nose=row=>row.distance-(row.car.halfLength||halfLength);
+  const da=nose(a),db=nose(b);
+  if(Math.min(da,db)>taper-halfLength)return false;
+  const aFirst=Math.abs(da-db)<.1?hasPriority(a,b):da<db;
+  const first=aFirst?a:b,second=aFirst?b:a;
+  if(first.distance< -Math.max(5,first.car.rearLength||first.car.halfLength||0))return false;
+  const gap=Math.max(0,second.distance-taper);
+  if(gap<second.car.gap)second.car.leaderId=first.car.id;
+  constrain(second.car,gap,'yield');
+  second.blocked=true;
+  return true;
 }
 
 // A lane near the outer kerb can cross the departing arm several metres
@@ -487,6 +509,7 @@ function junctions(cars,players,track,others){
         const offset=Math.max(a.node.offset||0,b.node.offset||0);
         const taper=Math.min(31,4.5+(3.6+offset)/Math.max(.12,cross));
         if(Math.min(a.distance,b.distance)>taper+12)continue;
+        if(reserveMerge(a,b,taper))continue;
         const first=hasPriority(a,b)?a:b,second=first===a?b:a;
         if(first.distance< -5||first.blocked&&!first.inside||second.inside)continue;
         if(first.distance>second.distance+12)continue;
