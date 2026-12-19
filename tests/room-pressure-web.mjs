@@ -164,6 +164,7 @@ function observe({group,index}){
         const identities=traffic.cars.map(c=>c.tripId).sort();
         const signature=identities.join('\0');
         if(signature!==m.identitySignature){
+          m.entries=window.observeEntries(w.clock.tick,traffic.cars,RallyRuntime.footprintContact);
           m.identityHistory.push([w.clock.tick,identities]);
           m.identitySignature=signature;
         }
@@ -204,7 +205,7 @@ function observe({group,index}){
     const {up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings}=m;
     const stats={tick:w.clock.tick,trafficTick:w.host?w.clock.tick:w.reader.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
       ...(w.host?{identityHistory:m.identityHistory.splice(0),seatHistory:m.seatHistory.splice(0),
-        crossingTicks:m.crossingTicks.splice(0)}:{}),
+        entries:m.entries,crossingTicks:m.crossingTicks.splice(0)}:{}),
       waitCycle:m.waitCycle,unobserved:m.unobserved,stop:m.stop,cycles:m.incidents?.splice(0),
       pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
@@ -388,6 +389,7 @@ await roomPages(async({open,relay,browser})=>{
   console.log('Final',budget,final.map(r=>[r.tick,r.detail,r.collisions,r.crossings]),'ack',perf.map(p=>p.ack?.p95));
   assert.equal(bases.length,seats-1);
   assert.ok(final[0].peaks>0);
+  assert.ok(final[0].entries?.checked>0&&final[0].entries.overlaps===0,JSON.stringify(final[0].entries));
   assert.ok(final[0].waitCycle.seconds<60,JSON.stringify(final[0].waitCycle));
   assert.ok(final.every(r=>r.tick===final[0].tick&&!r.stalled&&r.people===seats));
   for(const guest of perf.slice(1))assert.ok(guest.ack?.count>0);

@@ -32,7 +32,7 @@ try{
     const flow=roomTraffic({role:'host',round:1,seed,windows});
     await flow.addressesLoaded;
     const records=[],progress=[],recent=[];
-    let peak=0,stuck=0,stop,unobserved;
+    let peak=0,stuck=0,stop,unobserved,entries;
     function inspect(c){
       const road=e=>({id:e.road.id,label:e.road.label,dir:e.dir,lane:e.lane,rank:e.road.rank});
       const {id,type,reason,leaderId,x,y,z,at,fx,fz,halfLength,halfWidth,rearLength,trailer,
@@ -48,6 +48,7 @@ try{
     for(let i=1;i<=seconds*60;i++){
       const time=i/60;
       flow.tickPlayers(1/60,time,players,traffic,{hour:8,serviceHour:8+time/3600,wet:0,rain:0});
+      entries=window.observeEntries(i,flow.cars,RallyRuntime.footprintContact);
       if(i%60)continue;
       const measured=window.observeQueue(i,flow.cars);
       stuck=measured.peak.seconds;stop=measured.longest;unobserved=measured.unobserved;
@@ -69,11 +70,12 @@ try{
       }
     }
     flow.dispose();windows.clear();
-    return {seed,seconds,traffic,positions,stuck,stop,peak,records,progress,unobserved};
+    return {seed,seconds,traffic,positions,stuck,stop,peak,records,progress,unobserved,entries};
   },{seed,seconds,recorded,weak:process.env.GROUP==='weak',
     traffic:process.env.PRESSURE_TRAFFIC||input?.input.climate.traffic||'auto',
     anchor:point('A').observedRuntimeRoad.position});
   report('queues',result);
   assert.ok(result.peak>30);
+  assert.ok(result.entries.checked>0&&result.entries.overlaps===0,JSON.stringify(result.entries));
   assert.ok(result.stuck<60,'A motionless cycle of NPCs must not persist for a minute');
 }finally{await browser.close()}
