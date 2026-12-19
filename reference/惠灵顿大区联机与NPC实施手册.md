@@ -701,3 +701,5 @@ W00 保持未完成。下一次修正须在两车进入相互侵占的路段之�
 **换区时旧地图重复生成**　玩家的物理车辆先到新坐标，显示地图随后切换。旧地图中的 `streamTick` 检测到超过 60 m 的跳变，立即在旧图上生成新坐标周围的瓦片。用 `tests/nz-stream-window.test.mjs` 复现，见 `w20-transfer-red.log`。在本地席位换区期间跳过该车的旧场景更新，保留已有资源的回收，目的地图就绪后恢复。运行 `node --test tests/nz-stream-window.test.mjs tests/road-window.test.mjs tests/road-seats.test.mjs tests/road-world.test.mjs` 共 28 项通过，含切换完成后恢复和普通单机传送，见 `w20-transfer-green.log`。实际帧时另验。
 
 **目的地地图的分帧构建**　`w20-prep-red.log` 复现第二处同步停顿。`N.roadDisplay` 与单机传送共用了整张地图一次建完的路径。道路房换区时本地席位已具备目的地物理窗口，现允许模拟继续运行，分帧合并道路、建立标志和准备显示场景。新地图就绪才切换。若中途退出或改换目的地，回收未发布的场景并保留原图。上面的四个测试文件共 29 项通过，`node tests/architecture.js` 通过 54 项，见 `w20-prep-green.log` 和 `w20-prep-arch.log`。`b44d95d` 长测仍为修复前的对照，待同种子复测。
+
+**掉线席的事件核对**　`w20-resumed-red.log` 复现了掉线前漏报、重连后少报或出现错误碰撞仍能生成报告的问题。现以掉线前最后一条车流时刻和新基线首样本为界，逐一对照房主的碰撞车对、顺序、发生时刻。仅允许这段间隔漏收，漏掉的接触单列。断线前、恢复首样本和之后的路口计数也逐样本核对。`node --test tests/pressure-report.test.mjs tests/road-delivery.test.mjs tests/queue-monitor.test.mjs` 共 26 项通过，见 `w20-resumed-green.log`。
