@@ -144,6 +144,75 @@ function setup(){
   return {ctx,stream,old,track,api,disposed};
 }
 
+test('only a transferring road seat can use the gap between frames to finish its destination',async()=>{
+  for(const arriving of [false,true]){
+    const {ctx,old,track,stream}=setup();
+    const delays=[];
+    let time=0;
+    const N={key:'nz',resident:['wellington'],windowSeq:2,version:1,api:{},track:old};
+    old.nation=track.nation='nz';
+    Object.assign(ctx.game,{race:{state:'racing'},stageGroup:{},roadWorld:{me:{transferring:arriving}}});
+    Object.assign(ctx,{N,window:{},nav:{active:false},transfer:arriving?{roadSeat:true}:null,
+      prepareSkin:()=>null,windowFeatures:()=>({}),performance:{now:()=>time},
+      *mergeSteps(){yield;return {roads:[{}]}},
+      *trackSteps(map,detail,due){
+        assert.ok(!due());
+        time+=2.6;
+        assert.ok(due(),'a slice must still yield after its CPU budget');
+        yield;
+        assert.ok(!due());
+        return {map,track};
+      },
+      *nzShSignSteps(){yield},
+      commit(built,st,activate,next){
+        assert.ok(next.chunks.get(0).done&&next.tiles.get('0,0').h);
+        assert.equal(built.track,track);
+      }});
+    ctx.RallyRuntime.scheduleFrame=(run,delay)=>{
+      assert.equal(ctx.stream,stream);
+      assert.equal(ctx.game.track,old);
+      delays.push(delay);
+      queueMicrotask(run);
+    };
+    vm.runInNewContext(section(nation,'async function mapWork(','function* trackSteps(')+
+      section(nation,'async function rebuild(','function ensurePacks('),ctx);
+    await ctx.rebuild(null,true,()=>true);
+    assert.ok(delays.length>=6);
+    assert.ok(delays.every(ms=>arriving?ms>0&&ms<1000/120:ms===45),delays.join());
+  }
+});
+
+test('a transferring seat warms two tiles at once and keeps both workers out of a busy loop',async()=>{
+  for(const cancel of [false,true]){
+    const {ctx,old,track,api,stream,disposed}=setup();
+    let slice=0,active=true;
+    const work=[];
+    ctx.game.car.position.x=319;
+    ctx.cityLocalChunks=()=>[];
+    ctx.RallyRuntime.scheduleFrame=run=>{
+      assert.equal(ctx.stream,stream);
+      assert.equal(ctx.game.track,old);
+      if(++slice===2&&cancel)active=false;
+      queueMicrotask(run);
+    };
+    ctx.buildTile=function*(ix,iz){
+      work.push([ix,slice]);
+      yield 'worker';
+      work.push([ix,slice]);
+      return {ix,iz,h:[1],meshes:[]};
+    };
+    const result=await ctx.prepareStreamWindow(track,api,()=>active,null,true);
+    assert.deepEqual(work,cancel?[[0,1],[1,1]]:[[0,1],[1,1],[0,2],[1,2]]);
+    if(cancel){
+      assert.equal(result,undefined);
+      ctx.releaseRetired(stream,Infinity);
+      assert.equal(disposed.length,2);
+    }else{
+      assert.ok(result.tiles.get('0,0').h&&result.tiles.get('1,0').h);
+    }
+  }
+});
+
 test('a road-room transfer never drains the old scene at the new position, then resumes on arrival',()=>{
   const {ctx,stream,old}=setup();
   Object.assign(old,{nation:'nz',cityMap:true});
