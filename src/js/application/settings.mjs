@@ -14,7 +14,7 @@ export const CAR_ORDER=[
   // 日常：德国 → 日本
   'e60535d','e87120i','f45tourer','fit01','fit20','sedan05','utility16','city13',
   // 电动/混动：德国 → 日本
-  'taycan','hybrid12','liftback10',
+  'taycan','hybrid12','nhw20','liftback10',
   // 工程商用：日本 → 意大利 → 中国
   'pickup15','van20','hiace200','containertruck','bus','fv2653','fp1640','tractor','campervan','logtruck','stocktruck','milktruck',
   // 摩托：日本 → 中国

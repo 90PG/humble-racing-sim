@@ -15,7 +15,8 @@ export const trafficValues={
   nd:34,gti7:22,golf7r:38,prado14:30,dc5:58,eg6:32,gtir:75,evo3:88,e87120i:20,
   r1:149,cf450sr:66,zx820rr:122,
   gt93:105,tour01:37,sport95:115,saloon03:49,
-  hybrid12:9,liftback10:11,city13:7,zc31s:1,utility16:19,
+  // 两代各占原普锐斯车流权重的一半。
+  hybrid12:9,nhw20:22,liftback10:22,city13:7,zc31s:1,utility16:19,
   sedan05:7,pickup15:17,van20:14,hiace200:7,f45tourer:18,e90:20,e90323:16,na8:24,
   fv2653:155,fp1640:170,sv650:74,gsxr750:138,vstrom650:93,mt03:57,monkey125:51,mc22:91,
   campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,

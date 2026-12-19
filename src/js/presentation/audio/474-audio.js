@@ -311,6 +311,14 @@ const ENGINE_SOUND={
       tailpipes:[0.63],pipeMix:.68},
     gas:1.19,inertia:.25,limiterBand:100
   },
+  nhw20:{
+    hybrid:true,labLevel:0.085,bus:.43,drive:2.65,jitter:.72,banks:[[[0,180,360,540],1,0]],
+    body:164,bodyGain:[3.2,.9],resonance:298,resonanceGain:2.4,
+    mechanical:.019,muffleScale:.58,
+    exhaust:{bank:1,collector:.96,refl:.34,damp:.64,muffler:[.32,.18,.10],
+      tailpipes:[0.81],pipeMix:.68},
+    gas:1.19,inertia:.25,limiterBand:100
+  },
   liftback10:{
     hybrid:true,labLevel:0.088,bus:.43,drive:2.65,jitter:.72,banks:[[[0,180,360,540],1,0]],
     body:152,bodyGain:[3.2,.9],resonance:285,resonanceGain:2.4,

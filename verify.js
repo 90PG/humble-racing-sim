@@ -2008,6 +2008,7 @@ function measureAll() {
 // 它们的 3s 起步与刹停距离按各自法定限速下的实测物理带单独标定。
 const STREET_ACCEL = {
   hybrid12: {zeroTo100:[9,14],rolling:[6,12]},
+  nhw20: {zeroTo100:[9,13],rolling:[6,12]},
   liftback10: {zeroTo100:[8,13],rolling:[5,11]},
   city13: {zeroTo100:[9,15],rolling:[6,13]},
   // 1.5 L FF hatches, 81–97 kW. Check the individual gearing against the measured baselines.
