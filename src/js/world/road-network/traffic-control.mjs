@@ -4,6 +4,7 @@ import {footprintContact,displaceTraffic} from '../../simulation/collision-syste
 
 const BRAKE=3.2;
 const halfLength=2.25;
+const stepClearance=.035;
 const brakeSpeed=(distance,speed=0)=>Math.sqrt(speed*speed+2*BRAKE*Math.max(0,distance));
 
 // Distance along the planned lane, with an elevation gate so a queue on an
@@ -319,7 +320,7 @@ function reserveShortArrival(turn,cars,others){
       for(let at=c.at;at>stop;){
         probe.at=at=Math.max(stop,at-.1);
         trafficPose(probe);
-        if(probe.edge.road!==end.edge.road||others.some(b=>b!==c&&touching(probe,b,b===truck ? .035 : .5))){
+        if(probe.edge.road!==end.edge.road||others.some(b=>b!==c&&touching(probe,b,b===truck ? stepClearance : .5))){
           free=false;break;
         }
       }
@@ -404,16 +405,19 @@ function reserveTurnExit(a,b){
   second.blocked=true;
 }
 
-// A long turning vehicle and the through lane can overlap well upstream
-// of their shared exit. Keep the next through car back while the bus waits
-// for the first one. Once committed, compare fronts instead of centres.
+// Two approaches can overlap well upstream of their shared exit. Even a
+// short car rolling a few centimetres farther may pin the other driver.
+// Once committed, compare fronts instead of centres.
 function reserveMerge(a,b,taper){
-  if(!(a.wideTurn||b.wideTurn)||!sameExit(a,b))return false;
+  if(!sameExit(a,b))return false;
   const nose=row=>row.distance-(row.car.halfLength||halfLength);
   const da=nose(a),db=nose(b);
   if(Math.min(da,db)>taper-halfLength)return false;
   const aFirst=Math.abs(da-db)<.1?hasPriority(a,b):da<db;
   const first=aFirst?a:b,second=aFirst?b:a;
+  // Leave uncommitted cars under normal junction priority. A driver still
+  // behind the line may be following the very car they would hold back.
+  if(!a.wideTurn&&!b.wideTurn&&first.line>.1)return false;
   if(first.distance< -Math.max(5,first.car.rearLength||first.car.halfLength||0))return false;
   const gap=Math.max(0,second.distance-taper);
   if(gap<second.car.gap)second.car.leaderId=first.car.id;
@@ -720,11 +724,11 @@ function trailerClearance(c,cars,others){
 // the tighter sweep. Keep the full step guard and hold the second car.
 function clearMerge(c,b,others){
   if(c.speed||b.speed||c.impact||b.impact||c.trailer||b.trailer||b.leaderId!==c.id||
-    c.fx*b.fx+c.fz*b.fz<.72||!touching(c,b,.08))return false;
+    c.fx*b.fx+c.fz*b.fz<.72||!touching(c,b,.5))return false;
   const next=car=>car.path.nodes.find(n=>n.at>car.at);
   const a=next(c),d=next(b);
   return a&&d&&a.id===d.id&&a.edge.road!==d.edge.road&&!a.entering&&!d.entering&&
-    sameExit({car:c,node:a},{car:b,node:d})&&clearExit(c,others,9,b,.04);
+    sameExit({car:c,node:a},{car:b,node:d})&&clearExit(c,others,9,b,stepClearance);
 }
 
 // An angled pair of stopped vehicles can each project onto the other's
@@ -848,7 +852,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
       // The slow pass still checks a positive gap on every physical step.
       const waiting=c.speed<=crawlSpeed&&c.tailPass?.waiting;
       for(const b of others){
-        if(c===b||!touching(c,b,b===waiting ? .01 : .035))continue;
+        if(c===b||!touching(c,b,b===waiting ? .01 : stepClearance))continue;
         c.at=start;c.trailer=previousTrailer;
         c.speed=0;c.gap=0;c.reason='yield';c.leaderId=b.id??-1;
         trafficPose(c);
