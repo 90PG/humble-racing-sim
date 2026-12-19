@@ -413,3 +413,104 @@ test('the merge reservation respects a bus dwell, and releases traffic after the
   assert.equal(new Set(order).size,3);
   assert.ok(cars.every(c=>c.at>52));
 });
+
+// Lambton Quay, two separate OSM ways. A tractor has almost finished
+// turning, but its bogie has not passed the oncoming car's front corner.
+function lambtonRig(back=0){
+  function lane(car,way,coords){
+    const edge={road:{id:way,rank:3},dir:1,lane:1,start:0,end:50,limit:50};
+    const points=coords.map(([x,z,d])=>({x,z,at:d+20,y:0,cap:7,edge}));
+    Object.assign(car,{ptr:0,still:0,waited:0,speed:0,pace:1,
+      path:{points,nodes:[],edges:[edge],signs:[],changes:[],length:points.at(-1).at}});
+    trafficPose(car);
+    return car;
+  }
+  const truck=lane({id:13219,type:'fp1640',at:20,halfLength:3.27,halfWidth:1.245,rearLength:12.92,
+    trailer:{px:-.9458199553,pz:-3.503337548,heading:-3.03641532,yaw:-2.761113926,travel:54.1656}},362515215,[
+    [-0.037678,4.465959,-9.671192],[-0.331833,3.154716,-8.32736],
+    [-0.454655,1.288233,-6.45684],[-0.625883,-0.565984,-4.594734],
+    [-0.826294,-2.411725,-2.738144],[-1.027534,-4.253706,-0.885203],
+    [-1.216919,-6.097273,0.968066],[-1.419092,-7.939702,2.821554],
+    [-1.621324,-9.78302,4.675933],[-1.81058,-11.62463,6.527242],
+    [-2.011949,-13.468566,8.38214],[-2.211581,-15.30889,10.233261],
+    [-2.402902,-17.153271,12.087538],[-2.603902,-18.995181,13.940383],
+    [-2.796238,-20.836814,15.792032],[-2.979824,-22.577147,17.542022],
+    [-3.167296,-24.317425,19.292368],[-3.3519,-26.057733,21.04244],
+    [-3.528122,-27.796899,22.79051],[-3.715622,-29.537133,24.540816]
+  ]);
+  const car=lane({id:9597,type:'s2000',at:20-back,halfLength:2.135,halfWidth:.875},328895013,[
+    [3.040643,-7.548709,-8.348236],[3.195322,-5.681394,-6.474526],
+    [3.340551,-3.814385,-4.601877],[3.494109,-1.945075,-2.726271],
+    [3.651428,-0.076547,-0.851132],[3.801669,1.79425,1.025688],
+    [3.958421,3.66253,2.900532],[4.128918,5.653564,4.898854],
+    [4.239985,7.614579,6.863011],[4.347096,9.574568,8.825924],
+    [4.456424,11.531543,10.785951],[4.446958,13.619175,12.873604],
+    [4.33882,15.63894,14.896262],[4.202506,17.649799,16.911737],
+    [4.013906,19.692365,18.962991],[3.618893,21.551497,20.863624],
+    [3.202598,23.387165,22.745904],[2.788546,25.224622,24.629435]
+  ]);
+  return [truck,car];
+}
+
+test('an angled trailer reserves its tail on the opposite carriageway before the oncoming car reaches it',()=>{
+  for(const back of [.5,1,2,3,5])for(const reverse of [false,true]){
+    const cars=lambtonRig(back),[truck,car]=cars;
+    if(reverse)cars.reverse();
+    car.speed=5;
+    truck.speed=2;
+    for(let i=0;i<720;i++){
+      advanceTraffic(cars,[],{},i/60,1/60);
+      assert.ok(!footprintContact(truck,car,.035));
+      if(truck.at>35&&car.at>35)break;
+    }
+    assert.ok(truck.at>35&&car.at>35,JSON.stringify({back,reverse,truck:truck.at,car:car.at}));
+  }
+});
+
+test('a stopped articulated pair only creeps past a clear swept path and keeps the opposing driver still',()=>{
+  for(const reverse of [false,true]){
+    const cars=lambtonRig(),[truck,car]=cars;
+    if(reverse)cars.reverse();
+    for(let i=0;i<1200;i++){
+      advanceTraffic(cars,[],{},i/60,1/60);
+      assert.ok(!footprintContact(truck,car,.01));
+      if(footprintContact(truck,car,.035)){
+        assert.ok(truck.speed<=.5);
+        assert.equal(car.speed,0);
+      }
+      if(truck.at>35&&car.at>35)break;
+    }
+    assert.ok(truck.at>35&&car.at>35,JSON.stringify({reverse,truck:truck.at,car:car.at}));
+  }
+});
+
+test('a stopped vehicle in the tractor exit and inadequate clearance both prevent a close pass',()=>{
+  for(const blocked of [true,false]){
+    const cars=lambtonRig(),[truck,car]=cars;
+    const player={...truck,id:-1,type:'s2000',halfLength:2.135,halfWidth:.875,at:28,trailer:null};
+    trafficPose(player);
+    if(!blocked){
+      car.halfWidth+=.012;
+      assert.ok(!footprintContact(truck,car));
+    }
+    for(let i=0;i<480;i++){
+      advanceTraffic(cars,blocked?[player]:[],{},i/60,1/60);
+      assert.ok(!footprintContact(truck,car));
+      if(blocked)assert.ok(!footprintContact(truck,player));
+    }
+    assert.equal(truck.at,20);
+    assert.equal(car.at,20);
+  }
+});
+
+test('the trailer crawl is cancelled when a stopped driver becomes a moving obstacle',()=>{
+  const cars=lambtonRig(),[truck,car]=cars;
+  for(let i=0;i<150;i++)advanceTraffic(cars,[],{},i/60,1/60);
+  assert.ok(truck.at>20&&truck.speed>0);
+  car.speed=1;
+  const before=truck.at;
+  advanceTraffic(cars,[],{},3,1/60);
+  assert.equal(truck.at,before);
+  assert.equal(truck.speed,0);
+  assert.ok(!footprintContact(truck,car));
+});
