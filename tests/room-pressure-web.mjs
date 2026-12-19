@@ -150,7 +150,7 @@ function observe({group,index}){
       const players=w.players.map(row=>{
         const c=row.car,{x,y,z}=c.position,seat=row.seat??row.id;
         return {seat,id:-1-seat,crossing:row.crossing,x,y,z,trailer:c.trailer,
-          rearLength:c.spec?.rig&&RallyRuntime.tailReach?.(c.spec.rig),turning:c.roamTurning,
+          rearLength:c.spec?.rig&&(c.spec.rig.length-c.spec.rig.front-c.spec.rig.hitch),turning:c.roamTurning,
           fx:Math.sin(c.yaw),fz:Math.cos(c.yaw),speed:c.speed,
           halfLength:(c.spec?.bodyLength||4.6)*.5,halfWidth:(c.spec?.tw||1.6)*.5+.15};
       });
