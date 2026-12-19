@@ -1440,6 +1440,11 @@ function buildCarCabin(parent,shape,roof,glass,paint){
     // 窗框和车柱随车身改色，顶板单独改色。
     carFacets(parent,carMeshPart(shape.mesh,'roof'),roof).userData.hideInHoodView=true;
     carFacets(parent,carMeshPart(shape.mesh,'frame'),paint).userData.hideInHoodView=true;
+    if(shape.mesh.hardtop){
+      const sides=carFacets(parent,carMeshPart(shape.mesh,'hardtop'),roof);
+      sides.name='Hardtop sides';
+      sides.userData.hideInHoodView=true;
+    }
     const panes=carFacets(parent,carMeshPart(shape.mesh,'glass'),glass);
     carSurfaceNormals(panes.geometry,0,shape.mesh.glass,shape.mesh.glassNormals);
     panes.userData.hideInHoodView=true;
@@ -2186,6 +2191,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'fit20':
     case 'dc5':
     case 'e90':
+    case 'broncoraptor':
     case 'e90323':
     case 'f45tourer':
     case 'f458italia':
@@ -2198,7 +2204,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       if(mesh.housing){
         const housing=shape.silverMirrors
           ?new T.MeshStandardMaterial({color:0xbbc5ce,roughness:.36,metalness:.49})
-          :paint;
+          :shape.blackMirrors?trim:paint;
         carFacets(parent,carMeshPart(mesh,'housing'),housing).name='Mirror housings';
       }
       if(mesh.red){
@@ -2287,16 +2293,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.527,.423,.215,.055,true);
       endPanel(taillights,rect(0,body[0][2]-.045,1.44,.030),false);
       break;
-    case 'broncoraptor': {
-      endPanel(grille,rect(0,.849,1.68,.292),true);
-      roundLights(.654,.847,.122,true,.012);
-      rectLights(.754,.875,.107,.224,false);
-      const {radius,width}=factoryWheel(CAR_SPECS.broncoraptor,1);
-      const spare=carMesh(parent,new T.CylinderGeometry(radius,radius,width,DRIVING_WHEEL_SEGMENTS),trim);
-      spare.position.set(0,.90,rear-shape.spareDepth+width/2);
-      spare.rotation.x=Math.PI/2;
-      break;
-    }
     case 'wrxsti':
       endPanel(grille,[[-.396,.636],[-.324,.478],[.324,.478],[.396,.636],[.327,.676],[-.327,.676]],true);
       bumperStrip(headlights,[[.425,.535,.561],[.501,.543,.652],[.696,.571,.706],[.797,.608,.738],[.838,.702,.742]]);
