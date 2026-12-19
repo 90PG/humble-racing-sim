@@ -1,28 +1,62 @@
-# Subaru WRX STI VA
+# Subaru WRX STI Type S · VA 前期日规
 
-**待补外部线稿**　后视、俯视。补齐前不通过外形验收。
+游戏编号 `wrxsti`，保留旧存档键。采用 2014 年 8 月日本首发 CBA-VAB Type S 四门轿车。大尾翼、带进气口的机盖、银色镜壳和锻造双五辐轮圈均按这一版本取形。[同代 WRX](../Subaru-WRX-VA/README.md) 共用基础车身。[双车对照](checks/model-pair.png) · [可编辑场景](docs/VAB.blend) · [资料索引](../README.md)
 
-车型编号 `wrxsti` · 长 × 宽 × 高 4595×1795×1475 mm · 轴距 2650 mm
+| 项目 | 游戏标定及依据 |
+| --- | --- |
+| 尺寸 | 4595 × 1795 × 1475 mm，轴距 2650 mm。车顶 1465 mm，含鲨鱼鳍天线 1475 mm。镜外沿间距按线稿约 2020 mm。 |
+| 底盘 | [Type S 规格](https://www.goo-net.com/catalog/SUBARU/WRX_STI/10092475/)给出 1490 kg，前后轮距 1530 / 1540 mm。[轮组](https://cars-japan.net/wheel/n007103850.html)为 18 × 8.5J，245/40 R18。 |
+| 动力 | EJ20（EJ207）1994 cm³，92 × 75 mm，压缩比 8.0。308 PS / 6400 rpm，422 N·m / 4400 rpm。 |
+| 传动 | [日规 6MT](https://www.carsensor.net/catalog/subaru/wrx/F001/M001G004/)，前进挡 3.636、2.375、1.761、1.346、1.062、0.842，倒挡 3.545，终传 3.900。DCCD 基准分配前 41% 后 59%，前后桥限滑。 |
 
-[正视](front.png) · [侧视](side.png)（镜像） · [模型后视](checks/model-rear.png) · [模型俯视](checks/model-top.png)
+模拟保留 180 km/h 限速。发动机中间扭矩点、转速上限、增压响应、差速器锁止、弹簧和阻尼、滚动半径及空气阻力均为游戏估算。挡位由现有驾驶逻辑控制。原厂柏油测试 0–100 km/h 为 4.76 s，80–120 km/h 连续加速为 3.20 s。旧模型按 1370 kg 和 2.5T 标定。新版的制动测试随限速从 200 改为 160 km/h 起测，刹停距离和旧结果不能直接对比。
 
-标有「模型」的图由游戏当前网格正交投影生成，仅用于查看现状。对应视角尚缺外部图纸，不能据此校准实车。
+## 图源与取点
 
-## 图源
+[正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
-- [source-28973.gif](source-28973.gif) · [来源](https://getoutlines.com/blueprints/28973/2014-subaru-impreza-wrx-sti-tag-blueprints)
+- [日本原厂手册](https://ucar.subaru.jp/img/catalog/201408_wrx_sti.pdf)的 PDF 第 4 页，印刷页码 32，图注为 STI Type S。[本地手册](docs/201408_wrx_sti.pdf) · [整页](source-201408-p32.png)。整页每点 3 px，分图每点 12 px。正、后、侧裁切框按 PDF 点分别为 (185,574,266,647)、(287,574,358,647)、(375,574,535,647)。车头本来朝左，未镜像。
+- [The Blueprints 25360](https://www.the-blueprints.com/vectordrawings/show/25360/subaru_wrx_sti_type_s/) 的 [2014 Type S 原图](source-type-s-25360.jpg)取俯视，裁切框 (17,438,858,829)，保留水印。整车中线 v = 193.5 px，前后杠 u = 29 / 818 px。按 789 px 对应 4595 mm 均匀缩放。轴心中点 u = 419.637 px，由前悬与半轴距定位。
+- [日本发布资料](https://www.subaru.co.jp/news/archives/contents/pdf_102443.pdf)第 1 页的[前斜照](photos/launch-front.jpeg)和[后斜照](photos/launch-rear.jpeg)用于确认原厂轮圈、灯罩边缘、进气口和翼座。[本地发布稿](docs/20140825-release.pdf)。
+- [原有双视图](https://getoutlines.com/blueprints/28973/2014-subaru-impreza-wrx-sti-tag-blueprints)保留[原图](source-28973.gif)作历史参考。[美规手册](docs/2015-US-WRX-STI-brochure.pdf)末页侧视的轴距占车长约 0.602，日规尺寸为 0.577。俯视来源同页的侧视标注 2623 mm，均不用于轴距、灯位或断面标定。
 
-[车型资料](https://www.auto-data.net/en/subaru-wrx-sti-2.5-300hp-awd-22289) · [返回索引](../README.md)
+侧视前后轮心在原页 u = 414.512、495.281 点，保险杠端点约 385.552、525.423 点。按轴距换算约得前悬 950 mm，后悬取车长闭合值 995 mm。正后视分别以车宽标定，中线与接地线相交于分图像素 (558.420,627.804)、(430.188,627.804)，比例 365.362 px/m。侧视原点为 (958.758,627.804)，比例 365.746 px/m。
 
-## 相关资料
+侧面可见两个门把手、独立后门及 B 柱。正后视由同页车型图注确认，按同一车宽反向核对轮胎接地点、车顶、翼子板和外后视镜。俯视左右肩线和轮拱对称，未见明显汇聚。俯图外轮廓约 312 px，按车长推算应约 308 px，横向取点据钣金宽度复核，排除镜壳。保留等比例原图叠合。前挡与进气口纵向优先采用日规侧视，俯视校核两侧收分。每侧玻璃按规范合并为一整片，省略 B 柱和门缝。
 
-- [模型与验收对照](checks/)（2 份）
+## 建模与验收
 
+Blender 米制正交场景内以两轴中点为原点，车头在游戏中朝 +Z。先布置四视图与车肩、风挡、轮拱、保险杠，随后用灯座折面切出每侧单色灯罩。机盖口、尾翼支座、轮拱内衬和底板共边，前后挡及左右侧窗各自使用连续法线。车漆、灯罩与窗框保留平面硬边。高翼横板中点比两端高 43 mm。四出排气简化为金属色口沿。原有独立尾翼和进气口生成器已经移除。
 
-## 尺寸与轮组依据
+游戏装配为 550 个车身三角面，旧版 424 面。统计包括玻璃、翼、后视镜和灯组，排除车轮。逐三角面校验导出与装配坐标、绕序，旋转光源查看侧板与杠角。正面和同侧斜向 35° 射线检查前后灯罩。按可选最大胎宽及半径包络，在原高、降低 20 / 40 mm 下扫转向，105 个前轮转角的最小余量约 7.1 mm。
 
-[Subaru WRX STI VA](https://www.auto-data.net/en/subaru-wrx-sti-2.5-300hp-awd-22289)
+| 视角 | 原模型 | 重建后 | 装配投影 |
+| --- | --- | --- | --- |
+| 正 | [叠图](checks/overlay-before-front.png) | [叠图](checks/overlay-game-front.png) | [模型](checks/model-front.png) |
+| 侧 | [叠图](checks/overlay-before-side.png) | [叠图](checks/overlay-game-side.png) | [模型](checks/model-side.png) |
+| 后 | [叠图](checks/overlay-before-rear.png) | [叠图](checks/overlay-game-rear.png) | [模型](checks/model-rear.png) |
+| 俯 | [叠图](checks/overlay-before-top.png) | [叠图](checks/overlay-game-top.png) | [模型](checks/model-top.png) |
 
-前后轮距（mm） | 轮胎 | 轮辋
---- | --- | ---
-1530 / 1540 | 245/40 R18 · 245/40 R18 | 8.5J / 8.5J
+[实车与模型](checks/model-comparison.png) · [左右后斜](checks/model-rear-quarters.png) · [旋转照明](checks/model-light.png)。橙色为参考原图，蓝色为装配投影。照片有透视，仅用于造型核对。
+
+## 本地重建
+
+从仓库根目录执行。图纸、手册、照片、场景和投影按项目约定留在本地。需要 Blender 5.3、Node，以及带 PyMuPDF、Pillow、NumPy、OpenCV 的 Python 环境。[裁图脚本](docs/drawings.py)调用本地两份画册和发布稿。[建模脚本](docs/model.py)同时生成两个场景。[装配脚本](docs/assembly.mjs)使用与尺寸测试相同的游戏生成器。[投影脚本](docs/checks.py)使用 Blender 标定数据。
+
+```sh
+va_docs=reference/blueprints/Subaru-WRX-STI-VA/docs
+va_work=$(mktemp -d)
+python3 "$va_docs/drawings.py"
+blender -b --factory-startup --python-exit-code 1 -P "$va_docs/model.py" -- "$va_work/out"
+python3 "$va_docs/checks.py" "$va_work" draft
+```
+
+检查独立场景与草图后，更新游戏共用网格并复核。旧版叠图只在首次改造前从旧模型导出，用相同标定在 before 模式下生成。
+
+```sh
+cp "$va_work/out/va-mesh.mjs" src/js/simulation/vehicle-dynamics/va-mesh.mjs
+cp "$va_work/out/VAB.blend" "$va_docs/"
+cp "$va_work/out/VAG.blend" reference/blueprints/Subaru-WRX-VA/docs/
+node "$va_docs/assembly.mjs" "$va_work/game"
+python3 "$va_docs/checks.py" "$va_work" game
+```

@@ -10,7 +10,7 @@ export const CAR_ORDER=[
   // 街车：德国 → 英国 → 日本
   'e46330ci','e46330cd','e82135i','e90323','r53','gti7','golf7r','gryaris','gr86','cl7','dc5','eg6','ek9','s2000','fit08','fit14','na8','nb1','nb8','nc1','nc','nd','zc31s',
   // 拉力：德国 → 日本 → 美国
-  'a3rally','prado14','gtir','wrxsti','evo3','broncoraptor',
+  'a3rally','prado14','gtir','wrxsti','wrx','evo3','broncoraptor',
   // 日常：德国 → 日本
   'e60535d','e87120i','f45tourer','fit01','fit20','sedan05','utility16','city13',
   // 电动/混动：德国 → 日本

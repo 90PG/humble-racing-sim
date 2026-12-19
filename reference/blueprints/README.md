@@ -1,10 +1,10 @@
 # 车辆线稿与资料索引
 
-共 65 款，按游戏顺序排列。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。53 款有外部图纸或尺寸图，12 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共 66 款。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。54 款有外部图纸或尺寸图，12 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 25 款待补或复核 73 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 24 款待补或复核 71 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -21,7 +21,8 @@
 [BMW X6 M Competition F96 LCI](BMW-F96-X6-M/) | `x6mf96` | [正视](BMW-F96-X6-M/front.png) | [侧视](BMW-F96-X6-M/side.png) | [后视](BMW-F96-X6-M/rear.png) | [俯视](BMW-F96-X6-M/top.png) | [G06 共用线稿、F96 LCI 实车照与叠图](BMW-F96-X6-M/README.md)
 [Porsche Taycan Y1A](Porsche-Taycan-Y1A/) | `taycan` | [正视](Porsche-Taycan-Y1A/front.png) | [侧视](Porsche-Taycan-Y1A/side.png) | [后视](Porsche-Taycan-Y1A/rear.png) | [俯视](Porsche-Taycan-Y1A/top.png) | —
 [Ford Bronco Raptor 四门](Ford-Bronco-Raptor/) | `broncoraptor` | [模型正视](Ford-Bronco-Raptor/checks/model-front.png) | [模型侧视](Ford-Bronco-Raptor/checks/model-side.png) | [模型后视](Ford-Bronco-Raptor/checks/model-rear.png) | [模型俯视](Ford-Bronco-Raptor/checks/model-top.png) | —
-[Subaru WRX STI VA](Subaru-WRX-STI-VA/) | `wrxsti` | [正视](Subaru-WRX-STI-VA/front.png) | [侧视](Subaru-WRX-STI-VA/side.png)（镜像） | [模型后视](Subaru-WRX-STI-VA/checks/model-rear.png) | [模型俯视](Subaru-WRX-STI-VA/checks/model-top.png) | —
+[Subaru WRX STI Type S VAB 2014](Subaru-WRX-STI-VA/) | `wrxsti` | [正视](Subaru-WRX-STI-VA/front.png) | [侧视](Subaru-WRX-STI-VA/side.png) | [后视](Subaru-WRX-STI-VA/rear.png) | [俯视](Subaru-WRX-STI-VA/top.png) | [日规图册、2 张实车照与改前改后叠图](Subaru-WRX-STI-VA/README.md)
+[Subaru WRX 2.0T 6MT · VAG 2014](Subaru-WRX-VA/) | `wrx` | [正视](Subaru-WRX-VA/front.png) | [侧视](Subaru-WRX-VA/side.png) | [后视](Subaru-WRX-VA/rear.png) | [俯视](Subaru-WRX-VA/top.png)（同代 Type S 车身） | [日规图册、4 张实车照与手动传动资料](Subaru-WRX-VA/README.md)
 [Honda Civic Type R EK9 1997 5MT](Honda-Civic-EK9/) | `ek9` | [正视](Honda-Civic-EK9/front.png) | [侧视](Honda-Civic-EK9/side.png) | [后视](Honda-Civic-EK9/rear.png) | [俯视](Honda-Civic-EK9/top.png) | [原厂资料、4 张实车照与四视叠图](Honda-Civic-EK9/README.md)
 [Honda S2000 AP1](Honda-S2000-AP1/) | `s2000` | [正视](Honda-S2000-AP1/front.png) | [侧视](Honda-S2000-AP1/side.png) | [后视](Honda-S2000-AP1/rear.png) | [俯视](Honda-S2000-AP1/top.png) | [2 张](Honda-S2000-AP1/photos/)
 [Mazda MX-5 NA8C](Mazda-MX-5-NA8C/) | `na8` | [正视](Mazda-MX-5-NA8C/front.png) | [侧视](Mazda-MX-5-NA8C/side.png) | [后视](Mazda-MX-5-NA8C/rear.png) | [俯视](Mazda-MX-5-NA8C/top.png) | [2 张](Mazda-MX-5-NA8C/photos/)
