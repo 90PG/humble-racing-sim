@@ -72,10 +72,11 @@ test('a vehicle leaving the detailed window drops turn reservations on the old p
     c.journey=journeyFor(flow.track,c.trip);
     c.linkWait={path:c.path,at:c.at+5};
     c.tailPass={path:c.path,waiting:{id:2}};
+    c.mergePass=true;
     if(change==='distance')flow.tick(.05,.05,player(1,0,4000),'normal');
     else flow.rebind(roadFixture({way:2,x:12000}));
     assert.equal(c.tripId,id);
-    assert.ok(!c.linkWait&&!c.tailPass,change+' retained the previous lane or driver');
+    assert.ok(!c.linkWait&&!c.tailPass&&!c.mergePass,change+' retained the previous lane or driver');
   }
 });
 

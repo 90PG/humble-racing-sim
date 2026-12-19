@@ -540,6 +540,75 @@ function bowenMerge(busBack,mainBack,speed){
   ];
 }
 
+// Two cars stopped at the same merge in the four-seat run at tick 23400.
+// The through lane has just over 5 cm to clear the stationary turning car.
+function bowenQueue(){
+  const cars=bowenMerge(0,0,0);
+  const poses=[
+    [5479,'zc31s',1.95,.8475,11.15983154],
+    [4176,'dc5',2.21,.865,9.165],
+    [7195,'zc31s',1.95,.8475,15.42927905]
+  ];
+  for(const [i,c] of cars.entries()){
+    const [id,type,halfLength,halfWidth,distance]=poses[i];
+    Object.assign(c,{id,type,halfLength,halfWidth,at:40-distance});
+    trafficPose(c);
+  }
+  return cars;
+}
+
+test('stopped passenger cars at the Bowen Street taper clear the junction in either update order',()=>{
+  for(const reversed of [false,true]){
+    const cars=bowenQueue(),order=[];
+    if(reversed)cars.reverse();
+    for(let tick=0;tick<1200;tick++){
+      advanceTraffic(cars,[],{},tick/60,1/60,e=>order.push(e.id));
+      for(const [i,c] of cars.entries())for(const b of cars.slice(i+1))assert.ok(!footprintContact(c,b,.035));
+      if(cars.every(c=>c.at>52))break;
+    }
+    assert.ok(cars.every(c=>c.at>52),JSON.stringify(cars.map(c=>[c.id,c.at,c.reason,c.leaderId])));
+    assert.equal(order[0],4176);
+    assert.deepEqual(order.toSorted(),[4176,5479,7195]);
+  }
+});
+
+test('the merge clearance respects a red light, a stopped player and insufficient lateral space',()=>{
+  for(const block of ['red','player','clearance']){
+    const cars=bowenQueue(),[turn,through]=cars;
+    if(block==='clearance')through.halfWidth+=.018;
+    assert.ok(!footprintContact(turn,through,.035));
+    const at=through.at,start=turn.at;
+    const player={...through,id:-1,seat:0,at:at+7};
+    trafficPose(player);
+    const {fx,fz,x,z}=through;
+    for(const car of cars)for(const edge of car.path.edges){
+      const d=edge.start-at;
+      Object.assign(edge,{origin:{x:x+fx*d,z:z+fz*d},fx,fz,length:edge.end-edge.start});
+    }
+    const d=through.halfLength+.65;
+    const h={controller:0,axes:2,phase:1,fx,fz,sx:x+fx*d,sz:z+fz*d};
+    const track=block==='red'?{signalStops:new Map([[through.edge.road.id,[h]]])}:{};
+    for(let tick=0;tick<360;tick++){
+      advanceTraffic(cars,block==='player'?[player]:[],track,tick/60,1/60);
+      assert.ok(Math.abs(through.at-at)<1e-6,block);
+      assert.ok(Math.abs(turn.at-start)<.05,block);
+      assert.ok(!footprintContact(turn,through,.035));
+    }
+  }
+});
+
+test('the tight merge sweep is invalidated when the waiting driver moves',()=>{
+  for(const speed of [.05,1]){
+    const cars=bowenQueue(),[turn,through]=cars;
+    for(let tick=0;tick<95;tick++)advanceTraffic(cars,[],{},tick/60,1/60);
+    assert.ok(through.at>30.835&&through.clearUntil>through.at);
+    turn.speed=speed;
+    advanceTraffic(cars,[],{},95/60,1/60);
+    assert.ok(!(through.clearUntil>through.at));
+    assert.ok(!footprintContact(turn,through,.035));
+  }
+});
+
 test('a bus and two mainline cars take turns at the Bowen Street merge without trapping a second driver',()=>{
   for(const reversed of [false,true])for(const [a,b,v] of [[0,0,0],[0,2,5],[2,4,0],[8,8,5],[12,4,5],[4,12,5]]){
     const cars=bowenMerge(a,b,v);
