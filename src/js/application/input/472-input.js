@@ -4,8 +4,13 @@ function makeInput(){
   const digital={steer:0,throttle:0};
   // 骑手重心斜坡状态（键盘 Q·E 的数字整形；模拟量摇杆直接写入 state.lean）。
   const lean={x:0,y:0};
+  // 飞行轴（477-flight 消费；不飞行时空转，不触碰任何汽车路径）：
+  // 俯仰 S/↓ 拉杆抬头(+1)、W/↑ 推杆低头(−1)（真实杆系"拉杆抬头"手感，数字斜坡整形）；
+  // 横滚与汽车转向同键同摇杆（state.steer 直用，右压杆=+1 同号）；方向舵 Q 左舵(−1)/E 右舵(+1)；
+  // 油门是杆位（增量保持，非踏板）：Shift/RT 加、Ctrl/LT 减。襟翼 C 键由 477 消费 pressed
+  const fly={pitch:0,yaw:0,throttle:0};
   const state={steer:0,throttle:0,brake:0,handbrake:false,digitalSteer:false,digitalThrottle:false,reverseRequest:false,
-    lean};
+    lean,fly};
   addEventListener('keydown',e=>{
     const editor=e.target.closest?.('input,textarea,select,[contenteditable="true"]');
     if(editor&&!['Escape','Enter','NumpadEnter'].includes(e.code))return;
@@ -59,6 +64,15 @@ function makeInput(){
       const leanTarget=leanStickX||leanKey;
       lean.x+=clamp(leanTarget-lean.x,-(leanTarget?3.5:6)*dt,(leanTarget?3.5:6)*dt);
       lean.y=leanStickY;
+      // 飞行轴整形（见 state.fly 注释）。俯仰"拉杆抬头"：S/↓=+1；回中斜坡比打入快（姿态不该漂）
+      const pitchKey=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);
+      fly.pitch+=clamp(pitchKey-fly.pitch,-(pitchKey?2.2:3.2)*dt,(pitchKey?2.2:3.2)*dt);
+      const yawKey=Number(keys.has('KeyE'))-Number(keys.has('KeyQ'));
+      fly.yaw+=clamp(yawKey-fly.yaw,-(yawKey?2.5:4)*dt,(yawKey?2.5:4)*dt);
+      const thrKey=Number(keys.has('ShiftLeft')||keys.has('ShiftRight'))-Number(keys.has('ControlLeft')||keys.has('ControlRight'));
+      if(thrKey)fly.throttle=clamp(fly.throttle+thrKey*.55*dt,0,1);
+      if(analogGas>.05)fly.throttle=clamp(fly.throttle+analogGas*.6*dt,0,1);
+      if(analogBrake>.05)fly.throttle=clamp(fly.throttle-analogBrake*.6*dt,0,1);
       // 自动油门（触屏默认开，设置里可切/桌面也可当辅助功能）：不踩刹车/手刹即给油，右手只管刹车与走线；
       // 与键盘同走数字斜坡，松刹车约 0.18 秒建满。按住刹车保留倒挡入口。
       const autoGas=!!settings.autoGas&&!demo.on&&!brake&&!handbrake;

@@ -41,12 +41,29 @@ const GARAGE_TUNE_ROWS=[
   {k:'damp',label:'garage.detail.damp'},
 ];
 let garageListScroll=0;
+// 飞机不进 CAR_CATALOG（对手/网战/切车循环不能混入飞机，spec 结构也不同）——只在 NZ 漫游的
+// V 车库里、靠近 NZPP 停机坪时追加一张专用卡（判定口径同 477 planeSpawn，半径放宽到 100 m）。
+// 起飞直接走 477 的 planeToggle：汽车已在判定圈内，spawn 自动落到停机坪。
+function planePickable(){
+  return !!driveGarage&&(flying||(typeof NZPP!=='undefined'&&game.track?.nation==='nz'&&
+    Math.hypot(game.car.position.x-NZPP.x-NZPP.stand.x,game.car.position.z-NZPP.z-NZPP.stand.z)<100));
+}
+function planeCardHTML(){
+  if(!planePickable())return '';
+  const on=flying;
+  return `<div class="car-card${on?' on':''}" data-plane="sk172">
+    <strong>${t('flight.card.tag')}</strong>
+    <span>${t('cars.make.cessna')} · ${t('flight.card.class')} · ${t('flight.card.spec')}</span>
+    <em>${t('flight.card.stats')}</em>
+    <div class="car-actions"><button data-plane="sk172" aria-pressed="${on}" aria-label="${t('flight.card.board')} · ${t('flight.card.tag')}">${on?t('flight.card.onboard'):t('flight.card.board')}</button></div>
+  </div>`;
+}
 function renderGarageCars(){
   const box=$('car-choices'),view=carMatches();
   garageCarControls??=RallyRuntime.installCarFilters($('quick-car'),carCriteria,changeCarFilter);
   garageCarControls(view);
   garageSnapshots();
-  box.innerHTML=view.results.map(({id,drive,ps,mass,body,engine,group})=>{
+  box.innerHTML=view.results.map(({id,drive,ps,mass,body,engine,group,make})=>{
     const sp=CAR_SPECS[id],tag=tOr('car.'+id+'.tag',sp.tag);
     const seconds=benchmarkAcceleration(sp,'tarmac').zeroTo100;
     const g=setupOf(id),sig=upgradeSig(id);
@@ -54,13 +71,13 @@ function renderGarageCars(){
     return `<div class="car-card" data-car="${id}">
       <div class="car-photo"><img data-car-img="${id}" alt=""><small>${t('menu.carfilter.'+group)}</small></div>
       <strong>${tag}</strong>
-      <span>${t('cars.body.'+body)} · ${t('cars.engine.'+engine)} · ${t(DRIVE_LABELS[drive][0])}</span>
+      <span>${t('cars.make.'+make)} · ${t('cars.body.'+body)} · ${t('cars.engine.'+engine)} · ${t(DRIVE_LABELS[drive][0])}</span>
       ${sp.bicycle?`<em>${sp.peakWatts} W · ${sp.bike.kerb} kg</em><em>${t('mtb.drive')}</em><em>${t('mtb.travel')} · 160 / 150 mm</em>`:`<em>${ps} PS · ${mass} kg · ${Math.round(ps*1000/mass)} PS/t</em>
       <em>0–100 km/h · ${seconds==null?'—':seconds.toFixed(2)+' s'}</em>
       <em data-tune="${id}">${tune}</em>`}
       <div class="car-actions"><button data-car="${id}" aria-pressed="false" aria-label="${t('garage.selectCar')} · ${tag}">${t('garage.selectCar')}</button><button data-garage="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>
     </div>`;
-  }).join('');
+  }).join('')+planeCardHTML();
   for(const img of box.querySelectorAll('[data-car-img]')){
     const photo=GARAGE_IMAGES[img.dataset.carImg];
     if(photo)img.src=photo;
@@ -72,6 +89,7 @@ let carDetailType=null;
 let carPaintPart='paint'; // 外观子菜单当前页签：跨车保持（连看几台车的车顶色不必每次点回车顶）
 function mountainBikeStats(sp,row){
   return [
+    row(t('cars.make'),t('cars.make.'+CAR_CATALOG[sp.id].make)),
     row(t('carSpec.rider'),sp.bike.kerb+' + 75 kg'),
     row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
     row(t('mtb.travel'),Math.round(sp.travel*1000)+' / '+Math.round(sp.rearTravel*1000)+' mm'),
@@ -87,6 +105,7 @@ function carDetailParamsHTML(tt){
   const row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
   if(sp.bicycle)return mountainBikeStats(sp,row);
   return [
+    row(t('cars.make'),t('cars.make.'+CAR_CATALOG[tt].make)),
     row(t('garage.spec.driveMassWd'),t(DRIVE_LABELS[sp.drive][0])+' · '+sp.mass+' kg · '+Math.round((sp.wdF||.5)*100)+':'+(100-Math.round((sp.wdF||.5)*100))),
     row(t('garage.spec.powerTorque'),pk.ps+' PS @ '+pk.pR+' rpm · '+pk.tQ+' N·m'),
     row(t('garage.spec.z100Both'),(acc.zeroTo100==null?'—':acc.zeroTo100.toFixed(2)+' s')+' / '+(accG.zeroTo100==null?'—':accG.zeroTo100.toFixed(2)+' s')),

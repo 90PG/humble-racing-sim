@@ -2,9 +2,25 @@ import {assistLevel, SETUP_FIELDS, defaultSetup, UPGRADE_MAXES, defaultUpgrades}
 import {clamp} from '../simulation/math.mjs';
 import {t} from '../infrastructure/i18n/index.mjs';
 
-export const CAR_ORDER=['c6z06','f458italia','f458speciale','a3rally','e90','m3g80','x6mf96','taycan','broncoraptor','wrxsti','ek9','s2000','na8','gryaris','gr86','f45tourer','sedan05','pickup15','van20','hiace200','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor','sv650','gsxr750','vstrom650','mt03','monkey125','mc22','hybrid12','liftback10','city13','zc31s','utility16','gt93','tour01','sport95','saloon03',
-  'e60535d','cl7','r53','e46330ci','e46330cd','e82135i','nb1','nb8','nc1','nc','nd','gti7','golf7r',
-  'prado14','dc5','eg6','evo3','e87120i','r1','cf450sr','zx820rr','gtir','fit01','fit08','fit14','fit20','mtb','e90323'];
+// 车库默认顺序 = 分组（car-catalog CAR_GROUPS）→ 品牌代称序（CAR_BRAND_ORDER）→ 车系年代，
+// 不按模型添加顺序。对手车队与切车循环都按本表顺次取，重排后天然同级同品牌。
+export const CAR_ORDER=[
+  // 赛道：德国 → 意大利 → 美国 → 日本
+  'e90','m3g80','x6mf96','saloon03','f458italia','f458speciale','c6z06','gt93','tour01','sport95',
+  // 街车：德国 → 英国 → 日本
+  'e46330ci','e46330cd','e82135i','e90323','r53','gti7','golf7r','gryaris','gr86','cl7','dc5','eg6','ek9','s2000','fit08','fit14','na8','nb1','nb8','nc1','nc','nd','zc31s',
+  // 拉力：德国 → 日本 → 美国
+  'a3rally','prado14','gtir','wrxsti','evo3','broncoraptor',
+  // 日常：德国 → 日本
+  'e60535d','e87120i','f45tourer','fit01','fit20','sedan05','utility16','city13',
+  // 电动/混动：德国 → 日本
+  'taycan','hybrid12','liftback10',
+  // 工程商用：日本 → 意大利 → 中国
+  'pickup15','van20','hiace200','containertruck','bus','fv2653','fp1640','tractor','campervan','logtruck','stocktruck','milktruck',
+  // 摩托：日本 → 中国
+  'monkey125','mc22','r1','mt03','sv650','gsxr750','vstrom650','cf450sr','zx820rr',
+  // 山地车：新西兰
+  'mtb'];
 export const ASSIST_KEYS=['esc','tc','abs'];
 export const CAR_COLOR_PARTS=['paint','roof','rim','helmet','suit'];
 export const CAR_COLOR_RE=/^#[0-9a-f]{6}$/i;
@@ -14,6 +30,7 @@ const choices = {
   daylight:['live','auto','day','dusk','night','dawn','cycle'], raceOpp:[0,3,5,7], raceLaps:[1,2,3,5],
   raceSkill:['rookie','amateur','pro'], car:CAR_ORDER, lang:['auto','zh','en'],
   traffic:['live','auto','off','light','normal','busy'], dashboard:['universal','personal'],
+  plane:['sk172'], // 机型选择（477 飞行）：多机型时改从 AIR_SPECS 生成
 };
 
 function defaults(touch){

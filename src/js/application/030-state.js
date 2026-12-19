@@ -1,4 +1,4 @@
-const {CAR_ORDER, ASSIST_KEYS, CAR_COLOR_PARTS, CAR_COLOR_RE}=RallyRuntime;
+const {CAR_ORDER, CAR_CATALOG, ASSIST_KEYS, CAR_COLOR_PARTS, CAR_COLOR_RE}=RallyRuntime;
 const ASSIST_LABEL=['assist.off','assist.low','assist.standard','assist.full'];
 function settingsStorage(){
   try{return localStorage}catch{return null}
