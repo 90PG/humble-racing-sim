@@ -367,3 +367,25 @@ test('a reunion cannot pass with stale window counts or more transfers than sche
   fixture.transfers.push({start:1070,end:1080,resident:1});
   assert.throws(()=>summary(fixture));
 });
+
+test('two-seat cluster controls stay separate from the four-seat suite and check every event',()=>{
+  const fixture=run();
+  fixture.seats=2;
+  fixture.perf.length=2;
+  fixture.final.length=2;
+  for(const r of fixture.final)r.people=2;
+  fixture.final=structuredClone(fixture.final);
+  const short=summary(fixture);
+  assert.equal(short.seats,2);
+  const rows=suite();
+  rows[0].seats=2;
+  rows[0].ids=['A','A'];
+  assert.throws(()=>checkPressureSuite(rows),/unexpected/);
+  fixture.final[1].ids=[];
+  assert.throws(()=>summary(fixture),/missing trip/);
+  fixture.final[1].ids=['trip-a'];
+  fixture.final[1].contacts=[[100,'drivers',1,2]];
+  assert.throws(()=>summary(fixture),/different contact/);
+  fixture.group='spread';
+  assert.throws(()=>summary(fixture),/full pressure run/);
+});
