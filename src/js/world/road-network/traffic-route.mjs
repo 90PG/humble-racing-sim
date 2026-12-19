@@ -1,4 +1,5 @@
 import {trailers,trackTrailer} from '../../simulation/vehicle-dynamics/articulation.mjs';
+import {commercialDimensions} from '../../simulation/vehicle-dynamics/commercial-dimensions.mjs';
 import {motorcycles} from '../../simulation/vehicle-dynamics/motorcycles.mjs';
 // Work only on the loaded navigation graph. The dense lane samples belong to
 // this short rolling route, never to the shared track or the player's nav.
@@ -408,19 +409,31 @@ export function trafficPose(car){
   car.x=mix(a.x,b.x,f);
   car.z=mix(a.z,b.z,f);
   car.y=mix(a.y,b.y,f);
-  if(car.impact){car.x+=car.impact.x;car.z+=car.impact.z}
   const pointAt=d=>{
     const k=pathIndex(path,d,i),p=path.points[k],q=path.points[k+1];
     const t=Math.min(1,Math.max(0,(d-p.at)/(q.at-p.at||1)));
     return {x:mix(p.x,q.x,t),y:mix(p.y,q.y,t),z:mix(p.z,q.z,t)};
   };
-  const lo=pointAt(at-1.6),hi=pointAt(at+1.6);
+  // A short centre tangent swings both ends of a rigid truck across the
+  // opposing lane on a bend. Fit its axle chord, keeping the route station
+  // unchanged. A tractor still uses the separate articulated hitch model.
+  const rig=trailers[car.type];
+  const halfBase=rig?0:(commercialDimensions[car.type]?.base||0)/2000;
+  const reach=halfBase<=1.6?1.6:Math.max(1.6,Math.min(halfBase,at-path.points[0].at,path.points.at(-1).at-at));
+  const lo=pointAt(at-reach),hi=pointAt(at+reach);
   car.yaw=Math.atan2(hi.x-lo.x,hi.z-lo.z);
   car.pitch=Math.atan2(lo.y-hi.y,span(lo,hi));
   car.fx=Math.sin(car.yaw);car.fz=Math.cos(car.yaw);
+  if(reach>1.6){
+    // Apply just the lateral component. Bound the correction at a tight
+    // corner so an axle spanning two streets cannot cut across the kerb.
+    const dx=(lo.x+hi.x)*.5-car.x,dz=(lo.z+hi.z)*.5-car.z;
+    const side=Math.max(-.25,Math.min(.25,dx*car.fz-dz*car.fx));
+    car.x+=side*car.fz;car.z-=side*car.fx;
+  }
+  if(car.impact){car.x+=car.impact.x;car.z+=car.impact.z}
   car.edge=a.edge;car.limit=a.edge.limit;
   car.speed=Math.min(car.speed,car.limit/3.6);
-  const rig=trailers[car.type];
   if(rig)car.trailer=trackTrailer(car.trailer,rig,car.x,car.z,car.yaw);
   if(motorcycles[car.type]){
     const run=Math.max(.1,span(lo,hi));
