@@ -13,7 +13,7 @@ const seats=Number(process.env.PRESSURE_SEATS||4);
 const trafficMode=process.env.PRESSURE_TRAFFIC||'auto';
 assert.ok(seats===4||group==='weak'&&seats===2);
 assert.ok(trafficMode==='auto'||group==='weak'&&trafficMode==='light');
-const spread=['spread','reunion'].includes(group);
+const spread=['spread','reunion','reset'].includes(group);
 const ids=spread?['A','D','G',group==='spread'?'H':'E']:Array(seats).fill('A');
 const anchors=names=>names.map(id=>({id,...point(id).observedRuntimeRoad.position,way:point(id).observedRuntimeRoad.way}));
 
@@ -300,7 +300,7 @@ async function rejectExtra(h,relay,code){
   return reason;
 }
 
-assert.ok(['cluster','spread','reunion','weak'].includes(group));
+assert.ok(['cluster','spread','reunion','weak','reset'].includes(group));
 assert.ok(duration>0&&Number.isInteger(drawEvery)&&drawEvery>0);
 await roomPages(async({open,relay,browser})=>{
   const pages=[];
@@ -332,6 +332,9 @@ await roomPages(async({open,relay,browser})=>{
     return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
   });
   const header={group,seats,ids,duration,drawEvery,interval,browser:browser.version(),renderer,input,fifth};
+  const resets=[],expected=ids.map(()=>1);
+  const resetCount=duration>=1200?80:seats;
+  if(group==='reset')header.resets=resets;
   console.log('Pressure',header);
   let dropped,recovered,destination;
   await h.evaluate(observeQueues);
@@ -356,6 +359,20 @@ await roomPages(async({open,relay,browser})=>{
     }
     const host=rows[0];
     trace.push({elapsed,rows});
+    if(group==='reset'){
+      const last=resets.at(-1);
+      const ready=rows.every(r=>r.cars.every(([id,revision])=>revision===expected[id-1]));
+      if(last&&!last.end){
+        if(ready)last.end=elapsed;
+        else assert.ok(elapsed-last.start<15,'missing reset for seat '+last.seat);
+      }else assert.ok(ready,'unrequested reset');
+      if(ready&&resets.length<resetCount&&elapsed>=duration*(resets.length+1)/(resetCount+1)){
+        const index=resets.length%seats;
+        await pages[index].evaluate(()=>game.race.resetCar());
+        expected[index]++;
+        resets.push({seat:index+1,start:elapsed});
+      }
+    }
     if(group==='weak'){
       if(!dropped&&elapsed>=Math.min(60,duration*.2)){
         dropped=elapsed;
@@ -413,6 +430,10 @@ await roomPages(async({open,relay,browser})=>{
   assert.ok(final[0].entries?.checked>0&&final[0].entries.overlaps===0,JSON.stringify(final[0].entries));
   assert.ok(final[0].waitCycle.seconds<60,JSON.stringify(final[0].waitCycle));
   assert.ok(final.every(r=>r.tick===final[0].tick&&!r.stalled&&r.people===seats));
+  if(group==='reset'){
+    assert.equal(resets.filter(r=>r.end).length,resetCount);
+    for(const row of final)assert.deepEqual(row.cars.map(c=>c[1]),expected);
+  }
   for(const guest of perf.slice(1))assert.ok(guest.ack?.count>0);
   if(group==='weak'){
     assert.ok(recovered>=5000&&recovered<15000);

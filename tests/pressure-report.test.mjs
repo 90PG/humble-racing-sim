@@ -70,6 +70,29 @@ function spreadRun(){
   return fixture;
 }
 
+test('repeated resets change only the requesting driver once and reach every peer',()=>{
+  const fixture=spreadRun();
+  fixture.group='reset';
+  fixture.resets=[];
+  const sample=(elapsed,count)=>({elapsed,rows:fixture.final.map(row=>({...row,
+    cars:[1,2,3,4].map((id,i)=>[id,1+Math.floor((count+3-i)/4),0,0])}))});
+  fixture.trace=[sample(0,0)];
+  for(let i=0;i<80;i++){
+    fixture.resets.push({seat:i%4+1,start:i*15+3,end:i*15+6});
+    fixture.trace.push(sample(i*15+6,i+1));
+  }
+  fixture.final=sample(1200,80).rows;
+  const before=structuredClone(fixture);
+  assert.equal(summary(fixture).resets.count,80);
+  for(const [observer,id,delta] of [[1,0,-1],[0,0,1],[3,2,1]]){
+    const broken=structuredClone(before);
+    broken.trace[1].rows[observer].cars[id][1]+=delta;
+    assert.throws(()=>summary(broken),/reset/);
+  }
+  fixture.resets.pop();
+  assert.throws(()=>summary(fixture),/reset/);
+});
+
 test('dispersed guests see exactly their own sets, including when a peer receives a valid but distant ID',()=>{
   const fixture=spreadRun();
   assert.equal(summary(fixture).each[1].matchedTrafficSamples,2);
