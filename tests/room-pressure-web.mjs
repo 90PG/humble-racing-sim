@@ -7,15 +7,40 @@ import {openDriver,roadStart,onAll} from './fixtures/road-room.mjs';
 
 const group=process.env.GROUP||'cluster';
 const duration=Number(process.env.SECONDS_RUN||1200);
+// The weak-link control runs vary density and occupancy independently.
+const seats=Number(process.env.PRESSURE_SEATS||4);
+const trafficMode=process.env.PRESSURE_TRAFFIC||'auto';
+assert.ok(seats===4||group==='weak'&&seats===2);
+assert.ok(trafficMode==='auto'||group==='weak'&&trafficMode==='light');
 const spread=['spread','reunion'].includes(group);
-const ids=spread?['A','D','G',group==='spread'?'H':'E']:['A','A','A','A'];
+const ids=spread?['A','D','G',group==='spread'?'H':'E']:Array(seats).fill('A');
 const anchors=names=>names.map(id=>({id,...point(id).observedRuntimeRoad.position,way:point(id).observedRuntimeRoad.way}));
 
 function observe({group,index}){
   const w=game.roadWorld;
   const m=window.metrics={up:0,down:0,queue:0,steps:[],frames:[],ack:[],draw:[],cost:[],contacts:[],peaks:0,
     events:new Set(),collisions:0,crossings:0,swaps:0,air:0,waiting:0,peakSpeed:0,input:new Map(),controls:0,
-    identityHistory:[],identitySignature:null};
+    identityHistory:[],identitySignature:null,seatHistory:[],crossingTicks:[]};
+  if(w.host){
+    // Record the expected set before encoding. A global subset check would
+    // accept a completely empty client or a car sent to the wrong window.
+    const send=w.streams.send.bind(w.streams),last=new Map();
+    w.streams.send=packet=>{
+      const {tick,rows,peers,events=[],target}=packet;
+      const important=new Set(events.map(e=>e.id));
+      for(const {id,position,away} of peers){
+        if(away||target!=null&&target!==id)continue;
+        const ids=rows.filter(c=>c.body||c.busLine||important.has(c.id)||
+          (c.x-position.x)**2+(c.z-position.z)**2<=600**2).map(c=>c.tripId).sort();
+        const key=ids.join('\0');
+        if(last.get(id)!==key){
+          m.seatHistory.push([tick,id,ids]);
+          last.set(id,key);
+        }
+      }
+      return send(packet);
+    };
+  }
   function connect(){
     const ws=net.ws;
     if(!ws||m.socket===ws)return;
@@ -150,11 +175,15 @@ function observe({group,index}){
         m.events.add(event.eventId);
         m.collisions++;
         m.contacts.push(event.seats?[event.tick,'drivers',...event.seats]:[event.tick,event.otherKind,event.otherId,event.id]);
-      }else if(event.type==='crossing')m.crossings++;
+      }else if(event.type==='crossing'){
+        m.crossings++;
+        if(w.host)m.crossingTicks.push(event.tick);
+      }
     }
     const {up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings}=m;
     const stats={tick:w.clock.tick,trafficTick:w.host?w.clock.tick:w.reader.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
-      ...(w.host?{identityHistory:m.identityHistory.splice(0)}:{}),
+      ...(w.host?{identityHistory:m.identityHistory.splice(0),seatHistory:m.seatHistory.splice(0),
+        crossingTicks:m.crossingTicks.splice(0)}:{}),
       waitCycle:m.waitCycle,stop:m.stop,cycles:m.incidents?.splice(0),pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
       detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),
@@ -231,7 +260,7 @@ assert.ok(duration>0&&Number.isInteger(drawEvery)&&drawEvery>0);
 await roomPages(async({open,relay,browser})=>{
   const pages=[];
   for(const id of ids)pages.push(await openDriver(open,id,{car:'c6z06'},drawEvery));
-  const [h,,d]=pages;
+  const h=pages[0],d=pages[Math.min(2,seats-1)];
   if(process.env.SEED){
     const seed=Number(process.env.SEED);
     assert.ok(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff);
@@ -242,7 +271,7 @@ await roomPages(async({open,relay,browser})=>{
       openRoadWorld=message=>start({...message,seed});
     },seed);
   }
-  const config=group==='spread'?{traffic:'busy',time:'night',weather:'rain'}:{traffic:'auto',time:'morning'};
+  const config=group==='spread'?{traffic:'busy',time:'night',weather:'rain'}:{traffic:trafficMode,time:'morning'};
   const code=await roadStart(pages,ids,config);
   const fifth=await rejectExtra(h,relay,code);
   await h.evaluate(()=>game.traffic.addressesLoaded);
@@ -256,7 +285,7 @@ await roomPages(async({open,relay,browser})=>{
     const gl=game.renderer.getContext();
     return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
   });
-  const header={group,ids,duration,drawEvery,interval,browser:browser.version(),renderer,input,fifth};
+  const header={group,seats,ids,duration,drawEvery,interval,browser:browser.version(),renderer,input,fifth};
   console.log('Pressure',header);
   let dropped,recovered,destination;
   await h.evaluate(observeQueues);
@@ -274,10 +303,10 @@ await roomPages(async({open,relay,browser})=>{
         if(k==='up'||k==='down'){store[k].push(row[k]/span);continue}
         store[k].push(...row[k]);delete row[k];
       }
-      assert.equal(row.people,4);
+      assert.equal(row.people,seats);
       assert.equal(row.air,0,JSON.stringify(row.cars));
       assert.ok(row.detail<=64);
-      if(group!=='weak'||i!==2)assert.equal(row.socket,1);
+      if(group!=='weak'||pages[i]!==d)assert.equal(row.socket,1);
     }
     const host=rows[0];
     trace.push({elapsed,rows});
@@ -334,10 +363,10 @@ await roomPages(async({open,relay,browser})=>{
     up:perf[0].up.average<=100000,down:perf.slice(1).every(p=>p.down.average<=30000)};
   report('pressure',{...header,elapsed:previous,dropped,recovered,transfers,perf,budget,trace,final});
   console.log('Final',budget,final.map(r=>[r.tick,r.detail,r.collisions,r.crossings]),'ack',perf.map(p=>p.ack?.p95));
-  assert.equal(bases.length,3);
+  assert.equal(bases.length,seats-1);
   assert.ok(final[0].peaks>0);
   assert.ok(final[0].waitCycle.seconds<60,JSON.stringify(final[0].waitCycle));
-  assert.ok(final.every(r=>r.tick===final[0].tick&&!r.stalled&&r.people===4));
+  assert.ok(final.every(r=>r.tick===final[0].tick&&!r.stalled&&r.people===seats));
   for(const guest of perf.slice(1))assert.ok(guest.ack?.count>0);
   if(group==='weak'){
     assert.ok(recovered>=5000&&recovered<15000);
@@ -358,4 +387,4 @@ await roomPages(async({open,relay,browser})=>{
       assert.equal(r.crossings,final[0].crossings);
     }
   }
-},{road:true,env:{RELAY_ROAD_CAPACITY:'4'}});
+},{road:true,env:{RELAY_ROAD_CAPACITY:String(seats)}});

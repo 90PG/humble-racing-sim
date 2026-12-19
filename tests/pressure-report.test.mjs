@@ -32,3 +32,81 @@ test('pressure report rejects a guest tick older than captured host identity his
   fixture.trace[0].rows[1].trafficTick=98;
   assert.throws(()=>summary(fixture),/missing host identity history at tick 98/);
 });
+
+test('a clustered reader cannot omit a car mid-run and restore it for the final baseline',()=>{
+  const fixture=run();
+  fixture.final=structuredClone(fixture.final);
+  fixture.trace[0].rows[2].ids=[];
+  assert.throws(()=>summary(fixture),/missing trip/);
+});
+
+function spreadRun(){
+  const fixture=run();
+  fixture.group='spread';
+  const [host,...guests]=fixture.final;
+  host.ids=['trip-a','trip-b'];
+  host.identityHistory=[[99,host.ids]];
+  guests[1].ids=['trip-b'];
+  host.seatHistory=guests.map((r,i)=>[99,i+2,r.ids]);
+  return fixture;
+}
+
+test('dispersed guests see exactly their own sets, including when a peer receives a valid but distant ID',()=>{
+  const fixture=spreadRun();
+  assert.equal(summary(fixture).each[1].matchedTrafficSamples,2);
+  fixture.final[1].ids=['trip-a','trip-b'];
+  assert.throws(()=>summary(fixture),/unexpected trip/);
+});
+
+test('missing per-seat evidence or an empty reader cannot pass the dispersed run',()=>{
+  const fixture=spreadRun();
+  fixture.final[1].ids=[];
+  assert.throws(()=>summary(fixture),/missing trip/);
+  fixture.final[0].seatHistory=[];
+  assert.throws(()=>summary(fixture),/missing seat identity history/);
+});
+
+test('a measured traffic tick cannot be later than the final host clock',()=>{
+  const fixture=run();
+  fixture.final=structuredClone(fixture.final);
+  fixture.trace[0].rows[1].trafficTick=101;
+  assert.throws(()=>summary(fixture),/invalid traffic tick/);
+});
+
+function weakPair(){
+  const fixture=run();
+  fixture.group='weak';
+  fixture.seats=2;
+  fixture.dropped=60;
+  fixture.recovered=9000;
+  fixture.perf.length=2;
+  fixture.final.length=2;
+  const sample=(elapsed,tick,guestTick,base,counts,crossingTicks)=>{
+    const rows=structuredClone(fixture.final);
+    const [host,guest]=rows;
+    Object.assign(host,{tick,trafficTick:tick,people:2,crossings:counts[0],crossingTicks,
+      identityHistory:elapsed===60?[[0,host.ids]]:[],seatHistory:elapsed===60?[[0,2,guest.ids]]:[]});
+    Object.assign(guest,{tick:guestTick,trafficTick:guestTick,people:2,base,crossings:counts[1]});
+    return {elapsed,rows};
+  };
+  fixture.trace=[sample(60,3600,3590,1,[1,1],[3330]),sample(69,4140,4130,2,[3,1],[3650,4139]),
+    sample(72,4320,4310,2,[4,2],[4319]),sample(1200,72000,71990,2,[5,3],[71998])];
+  fixture.final=sample(1200,72000,72000,3,[5,4],[]).rows;
+  return fixture;
+}
+
+test('two-seat weak link compares crossings at publication ticks even when the returning reader also has 250 ms RTT',()=>{
+  const fixture=weakPair();
+  const result=summary(fixture);
+  assert.equal(result.seats,2);
+  assert.equal(result.reconnect.missedCrossings,1);
+  assert.equal(result.reconnect.alignedSamples,2);
+  fixture.trace[2].rows[1].crossings++;
+  assert.throws(()=>summary(fixture),/crossing difference changed/);
+});
+
+test('two-seat evidence cannot be counted as a four-seat run',()=>{
+  const fixture=weakPair();
+  delete fixture.seats;
+  assert.throws(()=>summary(fixture),/full pressure run/);
+});
