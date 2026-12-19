@@ -7,16 +7,23 @@ export function installTrafficScenes(){
       'cap','caution','haltAt','haltUntil','busLine','impact','previousYield','clearUntil','clearPast','mergePass',
       'crossPast','nextSweep','checkExitAt','checkLinkAt','tailCheckAt','spaceCheckAt','nodeCheckAt'];
     const pick=(object,keys)=>Object.fromEntries(keys.filter(key=>object[key]!==undefined).map(key=>[key,object[key]]));
-    const roadKeys=['id','label','rank','roundabout','oneway','lanes'];
+    const roadKeys=['id','label','rank','roundabout','oneway','lanes','structure'];
+    // A way can have multiple sections on different decks. Driver logic
+    // compares road objects by identity, not only by the mapped way ID.
+    const roads=new Map();
+    function roadFor(road){
+      if(!roads.has(road))roads.set(road,{...pick(road,roadKeys),sectionKey:roads.size});
+      return roads.get(road);
+    }
     const edgeKeys=['from','to','dir','lane','index','start','end','origin','length','limit','fx','fz'];
     const nodeKeys=['id','at','point','width','turn','rank','fx','fz','offset','skew','setback','entering','leaving','circulating','exit'];
     const rows=cars.map(c=>{
-      const p=c.path,edges=p.edges;
+      const p=c.path,edges=p.edges,indices=new Map(edges.map((e,i)=>[e,i]));
       const path={length:p.length,deadEnd:p.deadEnd,changes:p.changes,signs:p.signs,
-        points:p.points.map(q=>[q.x,q.y,q.z,q.at,edges.indexOf(q.edge),q.cap]),
-        edges:edges.map(e=>({...pick(e,edgeKeys),road:pick(e.road,roadKeys)})),
-        nodes:p.nodes.map(n=>({...pick(n,nodeKeys),edge:edges.indexOf(n.edge),sign:p.signs.indexOf(n.sign)}))};
-      const saved={...pick(c,fields),path,edge:edges.indexOf(c.edge)};
+        points:p.points.map(q=>[q.x,q.y,q.z,q.at,indices.get(q.edge),q.cap]),
+        edges:edges.map(e=>({...pick(e,edgeKeys),road:roadFor(e.road)})),
+        nodes:p.nodes.map(n=>({...pick(n,nodeKeys),edge:indices.get(n.edge),sign:p.signs.indexOf(n.sign)}))};
+      const saved={...pick(c,fields),path,edge:indices.get(c.edge)};
       if(c.tailPass)saved.tailPass={...pick(c.tailPass,['until','x','z']),waiting:c.tailPass.waiting.id};
       if(c.turnSpace)saved.turnSpace={...pick(c.turnSpace,['stop','until']),car:c.turnSpace.car.id,
         straddled:c.turnSpace.car.path.nodes.indexOf(c.turnSpace.straddled)};
@@ -27,8 +34,9 @@ export function installTrafficScenes(){
     const ways=new Set(cars.flatMap(c=>c.path.edges.map(e=>e.road.id)));
     const scene={format:'traffic-scene-1',tick,cars:rows,players,
       crossingRoads:players.filter(p=>p.crossing&&track.roads[p.crossing.exit]).map(p=>
-        [p.crossing.exit,pick(track.roads[p.crossing.exit],roadKeys)]),
-      signals:[...(track.signalStops||[])].filter(([id])=>ways.has(id)),
+        [p.crossing.exit,roadFor(track.roads[p.crossing.exit])]),
+      // Both a single window and the merged graph index heads by Set.
+      signals:[...(track.signalStops||[])].filter(([id])=>ways.has(id)).map(([id,heads])=>[id,[...heads]]),
       reports:[...(track.reports?.segments||[])]};
     return JSON.parse(JSON.stringify(scene,(_,value)=>typeof value==='number'&&!Number.isFinite(value)?'@'+value:value));
   };
@@ -37,13 +45,18 @@ export function installTrafficScenes(){
 export function restoreTrafficScene(input){
   const data=JSON.parse(JSON.stringify(input),(_,value)=>typeof value==='string'&&/^@(-?Infinity|NaN)$/.test(value)?Number(value.slice(1)):value);
   if(data.format!=='traffic-scene-1')throw Error('Unsupported traffic scene');
+  for(const [way,heads] of data.signals){
+    if(!Array.isArray(heads))throw Error('Missing signal heads for way '+way+' in old recording');
+  }
   const roads=new Map();
+  function restoreRoad(road){
+    const key=road.sectionKey??road.id;
+    if(!roads.has(key))roads.set(key,road);
+    return roads.get(key);
+  }
   const cars=data.cars.map(c=>{
     const p=c.path;
-    for(const e of p.edges){
-      if(!roads.has(e.road.id))roads.set(e.road.id,e.road);
-      e.road=roads.get(e.road.id);
-    }
+    for(const e of p.edges)e.road=restoreRoad(e.road);
     p.points=p.points.map(([x,y,z,at,edge,cap])=>({x,y,z,at,edge:p.edges[edge],cap}));
     p.nodes=p.nodes.map(n=>({...n,edge:p.edges[n.edge],sign:p.signs[n.sign]}));
     c.edge=p.edges[c.edge];
@@ -61,8 +74,7 @@ export function restoreTrafficScene(input){
   }
   const crossingRoads=[];
   for(const [index,road] of data.crossingRoads||[]){
-    if(!roads.has(road.id))roads.set(road.id,road);
-    crossingRoads[index]=roads.get(road.id);
+    crossingRoads[index]=restoreRoad(road);
   }
   const track={roads:crossingRoads,signalStops:new Map(data.signals),reports:{segments:new Map(data.reports)}};
   return {cars,players:data.players,track,tick:data.tick};
