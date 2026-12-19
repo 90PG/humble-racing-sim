@@ -27,6 +27,14 @@ test('pressure report rejects an unknown trip at an aligned traffic tick',()=>{
   assert.throws(()=>summary(run(['trip-a','unknown'])),/unknown trip unknown at tick 99/);
 });
 
+test('a clean final pose cannot conceal an earlier overlap during entry',()=>{
+  const fixture=run();
+  fixture.final=structuredClone(fixture.final);
+  fixture.trace[0].rows[0].entries={checked:21,overlaps:1,first:{tick:91,ids:[3875,404]}};
+  fixture.final[0].entries={checked:22,overlaps:0};
+  assert.throws(()=>summary(fixture),/overlap.*3875/);
+});
+
 test('pressure report rejects a guest tick older than captured host identity history',()=>{
   const fixture=run();
   fixture.trace[0].rows[1].trafficTick=98;

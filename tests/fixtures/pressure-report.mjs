@@ -48,6 +48,10 @@ export function summary(run){
     'A smoke test is not a full pressure run');
   assert.ok(trace.length&&trace.every(t=>t.rows.length===seats),'incomplete pressure samples');
   const host=trace.map(t=>t.rows[0]),record=host.concat(final[0]);
+  for(const {entries} of record)if(entries){
+    assert.equal(entries.overlaps,0,'entry overlap '+JSON.stringify(entries.first));
+  }
+  if(record.some(r=>r.entries))assert.ok(final[0].entries?.checked>0,'missing final entry count');
   const history=record.flatMap(r=>r.identityHistory||[]);
   const directed=record.flatMap(r=>r.seatHistory||[]);
   const crossings=record.flatMap(r=>r.crossingTicks||[]).map(t=>[t]);
@@ -179,7 +183,7 @@ export function summary(run){
   const rate=host.at(-1).tick/elapsed;
   return {group,seats,traffic:run.input.climate?.traffic,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
     rate:round(rate),budget:{...budget,rate},waitCycle:final[0].waitCycle,unobserved:final[0].unobserved,
-    longestStop:final[0].stop,detail:final[0].detailStats,each,
+    longestStop:final[0].stop,detail:final[0].detailStats,entries:final[0].entries,each,
     commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
     ...(reconnect?{recoveryMs:reconnect.confirmedMs,reconnect}:{})};

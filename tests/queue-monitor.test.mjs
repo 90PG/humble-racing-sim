@@ -1,6 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {observeQueues} from './fixtures/queue-monitor.mjs';
+import {footprintContact} from '../src/js/simulation/collision-system/car-pair.mjs';
+
+test('an arrival overlapping the tail on Aurora Terrace is reported even when the cab is downhill',()=>{
+  const host={};
+  observeQueues(host);
+  const cab={...stopped(404,3176),x:0,y:0,z:0,fx:0,fz:1,halfLength:3.415,halfWidth:1.245,
+    rearLength:13.94,trailer:{x:0,z:-7.14,fx:0,fz:1,halfWidth:1.25,halfLength:6.8},
+    edge:{road:{id:18757117,structure:0}}};
+  const car={...stopped(3875,404),x:0,z:-10.56,y:2.32,fx:0,fz:1,halfLength:1.95,
+    halfWidth:.8475,edge:{road:{id:18757117,structure:0}}};
+  const overpass={...car,id:9,tripId:909,y:8.32,edge:{road:{id:12,structure:1}}};
+  host.observeEntries(60,[cab],footprintContact);
+  const result=host.observeEntries(61,[overpass,cab,car],footprintContact);
+  assert.equal(result.checked,3);
+  assert.equal(result.overlaps,1);
+  assert.deepEqual(result.first.ids,[3875,404]);
+  assert.equal(result.first.tick,61);
+  assert.equal(host.observeEntries(62,[car,cab],footprintContact).overlaps,1);
+  assert.equal(host.observeEntries(63,[{...car,tripId:1234},cab],footprintContact).overlaps,2);
+});
 
 function stopped(id,leaderId){
   return {id,tripId:100+id,at:8,x:3,z:id*6,still:2,reason:'yield',leaderId};

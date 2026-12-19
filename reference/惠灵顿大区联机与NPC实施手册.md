@@ -712,3 +712,5 @@ W00 保持未完成。下一次修正须在两车进入相互侵占的路段之�
 **Aurora Terrace 陡坡挂车占位**　`b44d95d` 的四席自动车流弱网组，种子 1174824705。404 和 3176 互等 9 秒后恢复，但在第 12180 步的 7 车记录中，另一辆 3875 与 404 的挂车车身已重叠。两车同向，相距 10.56 m，中心高差 2.32 m。原先转入近场时，高差超过 2 m 会跳过间距检查，行驶和驶离检查也仅看车头所在层。`w20-404.json` 保存现场，`w20-grade-red.log` 复现新车进入挂车内，`w20-crest-red.log` 复现两辆挂车换顺序时判断不同。
 
 `trafficSameLevel` 沿挂车占用的车道取高程，双方都有挂车时检查两端。转入近场、驶离队列、碰撞后回道和每步车身检查继续使用各自原有的高度阈值。测试覆盖双向 22% 坡、坡顶和坡底、6 m 桥层、两种车序、正常跟车。`node --test --test-concurrency=1 tests/traffic*.test.mjs tests/nz-{pilot,traffic,passing,stream-window}.test.mjs tests/road-*.test.mjs tests/pressure-report.test.mjs tests/queue-monitor.test.mjs` 通过 250 项，架构 54 项，见 `w20-grade-{green,regress}.log`。旧包该组记为车身检查失败，修复后另验。
+
+**近场加入检查**　`tests/fixtures/queue-monitor.mjs` 按行程标识找出刚进入详细模拟的车辆，检查车体和挂车与同层车辆的实际占位，记录首个异常的时刻、车号、道路和姿态。陡坡同一道路的挂车不按车头高差直接排除。网页压力和固定坐标回放都检查累计重叠数，中途重叠后末帧分开仍判失败。`w20-entry-{red,green}.log` 覆盖这两个反例，`node --test tests/queue-monitor.test.mjs tests/pressure-report.test.mjs` 通过 23 项。用 `w20-404.json` 的 7 车原始坐标模拟 3875 最后加入，检出 1 对重叠，见 `w20-entry-replay.json`。该回放只验证检查器，历史压力记录本身未采集进入近场的时刻。
