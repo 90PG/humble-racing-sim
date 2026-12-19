@@ -1,5 +1,6 @@
 'use strict';
 import {e60Nose} from './e60-nose.mjs';
+import {evo3Mesh,evo3Roofline,evo3SideGlass} from './evo3-mesh.mjs';
 import {grYarisMesh,grYarisRoofline,grYarisSideGlass} from './gryaris-mesh.mjs';
 import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
@@ -480,12 +481,14 @@ const CAR_SHAPES={
     // 转向灯跟随实际灯面，避免包角过长将光源中心拉到车壳里面。
     headCenter:[.663,.964,2.14308],rearIndicator:[.762,1.166,-2.27034]
   },
+  // 1995 日规 CE9A GSR。尾翼、镜壳、机盖风口和灯座均由 Blender 导出。
   evo3:{
-    rimColor:0xc3c1b7,sill:.145,bumperInset:.065,frontInset:.037,sideTaper:.036,archLiners:true,
-    body:[[-2.13,.769,.946],[-1.741,.85,.967],[1.697,.85,.8],[2.18,.763,.652]],
-    cabin:[[.838,.724,-1.599,.868,.718,.958],[1.42,.564,-.943,.13,.584,1.42]],
-    roofline:[[.868,.838],[.13,1.397],[-.943,1.42],[-1.599,.958]],
-    glassRoof:[0,2],rearPillar:-1.29,wing:[-1.993,1.267,.314]
+    mesh:evo3Mesh,roofline:evo3Roofline,sideGlass:evo3SideGlass,
+    rimColor:0xc3c1b7,sill:.18,archLiners:true,headIntensity:.5,
+    body:[[-2.21,.43,.61],[-1.255,.85,.89271],[1.465,.85,.77847],[2.1,.313,.527]],
+    cabin:[[.91232,.764928,-1.43,.81,.790016,.97504],[1.356966,.586253,-.546,-.125,.592489,1.365391]],
+    windscreen:[.947,.707,1.038,1.42],
+    headCenter:[.592,.662,1.87768],rearIndicator:[.719,.78,-2.02344]
   },
   nb1:nbRoadster(false),
   nb8:nbRoadster(true),

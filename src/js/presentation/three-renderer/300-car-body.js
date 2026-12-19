@@ -1600,9 +1600,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   };
   const hoodRectLights=(x,z,w,d)=>hoodLights(rect(x,z,w,d));
 
-  function darkPair(outline,front=true,offset){
-    endPair(grille,outline,front,offset);
-  }
   function mirrors(x,y,z,material=paint){
     for(const side of [-1,1]){
       carBox(parent,trim,.116,.041,.061,side*(x-.101),y-.018,z);
@@ -1630,9 +1627,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       face(housing,outer);
     }
     carFacets(parent,housing,material);
-  }
-  function hoodPanel(outline){
-    panel(grille,outline.map(([x,z])=>[x,carHoodHeight(shape,z)+.006,z]).reverse());
   }
 
   // Each station gives the half-width and the two edges of a single lamp
@@ -1776,17 +1770,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.407,.376,.121),false);
       doorMirrors(.878,.886,.054,trim);
       break;
-    case 'evo3':
-      rectLights(.551,.563,.399,.132,true);
-      endPanel(grille,rect(0,.561,.626,.128),true);
-      endPanel(grille,rect(0,.314,.854,.258),true);
-      darkPair([[.467,.186],[.705,.188],[.682,.458],[.514,.458]]);
-      roundLights(.59,.331,.098,true,.016);
-      for(const sign of [-1,1])for(let j=0;j<3;j++)hoodPanel(rect(sign*.224,1.786+.065*j,.296,.045));
-      lightPair([[.314,.691],[.717,.671],[.751,.839],[.342,.824]],false);
-      endPanel(grille,rect(0,.74,.568,.14),false);
-      mirrors(.871,.935,.656);
-      break;
     case 'e60535d':
       carMeshPart(shape.bonnetMesh,'head',headlights);
       carMeshPart(shape.bonnetMesh,'accent',grille);
@@ -1889,6 +1872,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.615,.686,.25,.058,true);
       rectLights(.602,.750,.287,.080,false);
       break;
+    case 'evo3':
     case 'wrxsti':
     case 'wrx':
     case 'gryaris':
@@ -2274,17 +2258,14 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     }));
     finish();
   }else if(shape.wing){
-    const [z,y,height]=shape.wing,highArch=type==='evo3';
-    const material=highArch?paint:trim;
+    const [z,y,height]=shape.wing;
     const wing=new T.Group();
     wing.userData.hideInHoodView=true;
     parent.add(wing);
-    carBox(wing,material,1.52,.062,.235,0,y,z);
+    carBox(wing,trim,1.52,.062,.235,0,y,z);
     for(const side of [-1,1]){
-      const support=carBox(wing,material,highArch?.116:.088,height,highArch?.23:.126,
-        side*(highArch?.699:.625),y-height*.5,z);
+      const support=carBox(wing,trim,.088,height,.126,side*.625,y-height*.5,z);
       support.rotation.x=-.25;
-      if(highArch)support.rotation.z=side*.205;
     }
   }
 }
