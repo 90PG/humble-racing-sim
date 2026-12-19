@@ -110,6 +110,7 @@ export function summary(run){
   if(group==='reunion'){
     assert.equal(transfers.length,20);
     assert.ok(transfers.every((t,i)=>t.end>=t.start&&t.resident===(i%2===0?1:4)));
+    assert.equal(final[0].pending.resident,4,'unexpected resident windows after the last separation');
   }
   let reconnect;
   if(group==='weak'){
@@ -134,8 +135,11 @@ export function summary(run){
       firstSampleTick:resume.rows[dropped].tick,missedCrossings:missed,alignedSamples:aligned.length};
   }
   assert.equal(run.fifth,'full');
+  // The host may advance again between the last measured interval and
+  // the full baseline sent for comparison. Exclude that drain time in old logs too.
+  const rate=host.at(-1).tick/elapsed;
   return {group,seats,traffic:run.input.climate?.traffic,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
-    rate:round(budget.rate),budget,waitCycle:final[0].waitCycle,unobserved:final[0].unobserved,
+    rate:round(rate),budget:{...budget,rate},waitCycle:final[0].waitCycle,unobserved:final[0].unobserved,
     longestStop:final[0].stop,detail:final[0].detailStats,each,
     commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),

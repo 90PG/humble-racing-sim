@@ -110,3 +110,28 @@ test('two-seat evidence cannot be counted as a four-seat run',()=>{
   delete fixture.seats;
   assert.throws(()=>summary(fixture),/full pressure run/);
 });
+
+test('simulation rate excludes the extra ticks before the final baseline is sent',()=>{
+  const fixture=run();
+  for(const r of fixture.trace[0].rows)r.tick=r.trafficTick=71940;
+  fixture.final=structuredClone(fixture.final);
+  for(const r of fixture.final)r.tick=r.trafficTick=71955;
+  fixture.perf[0].step.count=71940;
+  fixture.budget.rate=71955/1200;
+  const result=summary(fixture);
+  assert.equal(result.rate,59.95);
+  assert.equal(result.budget.rate,59.95);
+  assert.equal(result.each[0].finalTick,71955);
+});
+
+test('a reunion cannot pass with stale window counts or more transfers than scheduled',()=>{
+  const fixture=spreadRun();
+  fixture.group='reunion';
+  fixture.transfers=Array.from({length:20},(_,i)=>({start:50*i,end:50*i+10,resident:i%2?4:1}));
+  assert.equal(summary(fixture).transferSeconds.length,20);
+  fixture.final[0].pending.resident=5;
+  assert.throws(()=>summary(fixture),/resident/);
+  fixture.final[0].pending.resident=4;
+  fixture.transfers.push({start:1070,end:1080,resident:1});
+  assert.throws(()=>summary(fixture));
+});
