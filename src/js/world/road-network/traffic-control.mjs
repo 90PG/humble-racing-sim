@@ -180,7 +180,10 @@ function lookAhead(c,others,players,track,time,dt,requests){
     // A trailer can still obstruct this lane after the tractor turned off.
     if(other.trailer){
       const t=other.trailer;
-      const reach=opposingLane?(c.halfWidth||.95)+t.halfWidth+.2+
+      // A divided road can have one way ID per carriageway. The tractor
+      // has straightened, but the bogie is still sweeping the other lane.
+      const oppositeTail=opposingLane||!human&&dot<-.8&&c.fx*t.fx+c.fz*t.fz<-.5;
+      const reach=oppositeTail?(c.halfWidth||.95)+t.halfWidth+.2+
         t.halfLength*Math.abs(c.fx*t.fz-c.fz*t.fx):2.2;
       const gap=project(path.points,ptr,at,{x:t.x,y:other.y,z:t.z},range,reach)-t.halfLength-(c.halfLength||halfLength)-1.55;
       if(gap<c.gap){
@@ -599,17 +602,42 @@ function sharedExits(cars){
   }
 }
 
-function clearExit(c,others,distance){
+function clearExit(c,others,distance,waiting){
   const test={...c,speed:0};
-  for(let d=.25;d<=distance;d+=.25){
-    test.at=c.at+d;
+  const steps=Math.ceil(distance/(waiting ? .025 : .25));
+  for(let i=1;i<=steps;i++){
+    test.at=c.at+distance*i/steps;
     trafficPose(test);
     for(const b of others){
       if(c===b||Math.abs(b.y-test.y)>1.8)continue;
-      if(footprintContact(test,b,.08))return false;
+      if(footprintContact(test,b,b===waiting ? .012 : .08))return false;
     }
   }
-  return true;
+  return !waiting||!touching(test,waiting,.2);
+}
+
+// The normal 35 mm buffer can strand an already stopped pair even when
+// the trailer has room to straighten. Check the entire manoeuvre first.
+// Never waive a traffic control, shrink a body, or move past a human here.
+const crawlSpeed=.45;
+function trailerClearance(c,cars,others){
+  let pass=c.tailPass;
+  if(pass&&(pass.path!==c.path||pass.until<=c.at||pass.until>c.at+c.gap||
+    !cars.includes(pass.waiting)||pass.waiting.speed!==0||pass.waiting.impact||c.impact||
+    pass.waiting.x!==pass.x||pass.waiting.z!==pass.z))pass=c.tailPass=null;
+  if(!pass){
+    if(c.still<1.5||c.speed!==0||c.previousYield==null||c.gap<6||c.at+6>c.path.length||
+      c.impact||c.still<(c.tailCheckAt||0))return;
+    const b=cars.find(row=>row.id===c.previousYield);
+    if(!b||b.trailer||b.impact||b.speed!==0||b.still<1.5||b.leaderId!==c.id||b.clearUntil>b.at||
+      b.fx*c.fx+b.fz*c.fz>-.8||!touching(c,b,.08))return;
+    c.tailCheckAt=c.still+.5;
+    if(!clearExit(c,others,6,b))return;
+    pass=c.tailPass={path:c.path,until:c.at+6,waiting:b,x:b.x,z:b.z};
+  }
+  c.target=Math.min(c.target,crawlSpeed);
+  pass.waiting.leaderId=c.id;
+  constrain(pass.waiting,0,'yield');
 }
 
 // An angled pair of stopped vehicles can each project onto the other's
@@ -705,6 +733,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
   releaseQueue(cars,others);
   sharedExits(cars);
   junctions(cars,players,track,others);
+  for(const c of cars)if(c.trailer)trailerClearance(c,cars,others);
   for(const c of cars){
     const previous=c.speed;
     const speed=Math.min(previous+dt*2.05,Math.max(previous-dt*5.5,c.target),c.limit/3.6);
@@ -726,8 +755,10 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
     c.speed=move>=c.gap?0:speed;
     trafficPose(c);
     if(move>0&&!hit){
+      // The slow pass still checks a positive gap on every physical step.
+      const waiting=c.speed<=crawlSpeed&&c.tailPass?.waiting;
       for(const b of others){
-        if(c===b||!touching(c,b,.035))continue;
+        if(c===b||!touching(c,b,b===waiting ? .01 : .035))continue;
         c.at=start;c.trailer=previousTrailer;
         c.speed=0;c.gap=0;c.reason='yield';c.leaderId=b.id??-1;
         trafficPose(c);
@@ -756,7 +787,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
     }
     c.braking=!!c.impact||c.speed<previous-.2*dt||c.speed<.2;
     c.still=c.speed<.15?c.still+dt:0;
-    if(!c.still)c.checkExitAt=0;
+    if(!c.still){c.checkExitAt=0;if(c.trailer)c.tailCheckAt=0}
     // Creeping a few centimetres while a gap opens does not lose one's
     // queue position. Reset once the driver has made actual progress.
     if(c.waitAt==null||Math.abs(c.at-c.waitAt)>1){
