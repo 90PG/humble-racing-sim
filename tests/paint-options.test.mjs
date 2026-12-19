@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CAR_ORDER, CAR_COLOR_RE, resolveSettings} from '../src/js/application/settings.mjs';
+import {createPowertrain} from '../src/js/simulation/vehicle-dynamics/310-car-specs.mjs';
+import {CAR_PAINTS} from '../src/js/simulation/vehicle-dynamics/paint-options.mjs';
+
+const {CAR_SPECS}=createPowertrain({});
+
+test('every drivable model has a sourced factory palette and exactly one launch colour',()=>{
+  assert.deepEqual(Object.keys(CAR_PAINTS).sort(),[...CAR_ORDER].sort());
+  for(const id of CAR_ORDER){
+    const entry=CAR_PAINTS[id];
+    assert.ok(entry.source,id+' source');
+    assert.ok(entry.options.length>0,id+' options');
+    assert.equal(entry.options.filter(option=>option.press).length,1,id+' launch colour');
+    const ids=new Set(),hexes=new Set();
+    for(const option of entry.options){
+      assert.ok(option.id&&!ids.has(option.id),id+' unique option id');
+      assert.ok(CAR_COLOR_RE.test(option.hex),id+' '+option.id+' hex');
+      assert.ok(!hexes.has(option.hex.toLowerCase()),id+' unique option hex');
+      assert.ok(option.name.zh&&option.name.en,id+' '+option.id+' names');
+      ids.add(option.id);hexes.add(option.hex.toLowerCase());
+    }
+  }
+});
+
+test('vehicle specs expose the same palette and derive their default from its launch colour',()=>{
+  for(const id of CAR_ORDER){
+    const entry=CAR_PAINTS[id],press=entry.options.find(option=>option.press);
+    assert.equal(CAR_SPECS[id].paintOptions,entry.options,id);
+    assert.equal(CAR_SPECS[id].paintSource,entry.source,id);
+    assert.equal(CAR_SPECS[id].paintColor,parseInt(press.hex.slice(1),16),id);
+  }
+});
+
+test('launch research keeps model-year colours and corrects known legacy defaults',()=>{
+  assert.equal(CAR_SPECS.s2000.paintOptions.find(option=>option.press).id,'new-formula-red');
+  assert.equal(CAR_SPECS.s2000.paintOptions.length,7);
+  assert.deepEqual(CAR_SPECS.s2000.paintOptions.slice(4).map(option=>option.id),['spa-yellow','suzuka-blue','sebring-silver']);
+  assert.ok(!CAR_SPECS.s2000.paintOptions.some(option=>['rio-yellow','laguna-blue'].includes(option.id)));
+  assert.equal(CAR_SPECS.broncoraptor.paintOptions.find(option=>option.press).id,'code-orange');
+  assert.equal(CAR_SPECS.m3g80.paintOptions.find(option=>option.press).id,'isle-of-man-green');
+  assert.equal(CAR_SPECS.c6z06.paintOptions.find(option=>option.press).id,'le-mans-blue');
+  assert.deepEqual(CAR_SPECS.vstrom650.paintOptions.map(option=>option.id),['glass-sparkle-black']);
+  assert.deepEqual(CAR_SPECS.r1.paintOptions.map(option=>option.id),['deep-purplish-blue']);
+});
+
+test('existing custom colour saves are preserved without a palette migration',()=>{
+  const settings=resolveSettings({carColor:{s2000:{paint:'#e8b735'},ek9:{paint:'#D92626'}}});
+  assert.equal(settings.carColor.s2000.paint,'#e8b735');
+  assert.equal(settings.carColor.ek9.paint,'#d92626');
+  assert.notEqual(settings.carColor.s2000.paint,'#'+CAR_SPECS.s2000.paintColor.toString(16));
+  assert.notEqual(settings.carColor.ek9.paint,'#'+CAR_SPECS.ek9.paintColor.toString(16));
+});

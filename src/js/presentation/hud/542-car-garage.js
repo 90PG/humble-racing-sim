@@ -138,28 +138,52 @@ function carDetailParamsHTML(tt){
     row(t('garage.spec.tyreWindowCur'),(win.C-win.W/2).toFixed(0)+' – '+(win.C+win.W/2).toFixed(0)+' ℃'),
   ].join('');
 }
-// 外观子菜单：按当前页签往共用色板里填 原厂块 + 预设 + 原生选色器（页签切换与进详情都走这里）
+// 外观子菜单：车漆显示逐车原厂目录；其他部位保留原厂块 + 通用预设 + 自定义。
 function renderPaintPalette(tt){
   paintSwatches(tt,document.querySelector('#car-detail .paint-swatches:not(.wheel-paint)'),carPaintPart);
 }
 function paintSwatches(tt,box,p){
   if(!box||!tt)return;
-  const fac=t('paint.factory');
   box.dataset.dpart=p;
-  box.innerHTML=`<button class="paint-sw" data-dpaint="factory" data-dcar="${tt}" style="background:${carFactoryColor(tt,p)}" title="${fac}" aria-label="${fac}"></button>${PAINT_SWATCHES.map((c,i)=>{const nm=t(PAINT_SWATCH_NAMES[i]);return `<button class="paint-sw" data-dpaint="${c}" data-dcar="${tt}" style="background:${c}" title="${nm}" aria-label="${nm}"></button>`}).join('')}<label class="paint-custom">${t('paint.custom')}<input type="color" data-dpick="${p}" data-dcar="${tt}" value="${carColorOf(tt,p)}"></label>`;
+  const generic=PAINT_SWATCHES.map((c,i)=>{const nm=t(PAINT_SWATCH_NAMES[i]);return `<button class="paint-sw" data-dpaint="${c}" data-dcar="${tt}" style="background:${c}" title="${nm}" aria-label="${nm}"></button>`}).join('');
+  const custom=`<label class="paint-custom">${t('paint.custom')}<input type="color" data-dpick="${p}" data-dcar="${tt}" value="${carColorOf(tt,p)}"></label><span class="paint-current" data-paint-current></span>`;
+  if(p!=='paint'){
+    const fac=t('paint.factory');
+    box.innerHTML=`<button class="paint-sw" data-dpaint="factory" data-dcar="${tt}" style="background:${carFactoryColor(tt,p)}" title="${fac}" aria-label="${fac}"></button>${generic}${custom}`;
+    return;
+  }
+  const options=CAR_SPECS[tt].paintOptions||[],lang=getLang()==='zh'?'zh':'en';
+  const factory=options.map(option=>{
+    const nm=option.name[lang],label=option.press?`${t('paint.press')} · ${nm}`:nm;
+    return `<button class="paint-sw${option.press?' press':''}" data-dpaint="${option.press?'factory':option.hex}" data-dcar="${tt}" style="background:${option.hex}" title="${label}" aria-label="${label}"></button>`;
+  }).join('');
+  box.innerHTML=`<span class="paint-group-title">${t('paint.factorySet')}</span>${factory}<span class="paint-group-title">${t('paint.more')}</span>${generic}${custom}`;
 }
-// 色板选中态 + 页签高亮：原厂块在"无覆盖"时亮；预设块在覆盖值恰好等于它时亮；都不亮=自定义色（点亮自定义格）
+function paintColorName(tt,p){
+  const hex=carColorOf(tt,p).toLowerCase();
+  if(p==='paint'){
+    const option=(CAR_SPECS[tt].paintOptions||[]).find(o=>o.hex.toLowerCase()===hex);
+    if(option)return `${option.press?t('paint.press')+' · ':''}${option.name[getLang()==='zh'?'zh':'en']}`;
+  }
+  const i=PAINT_SWATCHES.indexOf(hex);
+  if(i>=0)return t(PAINT_SWATCH_NAMES[i]);
+  return settings.carColor[tt]?.[p]?t('paint.custom'):t('paint.factory');
+}
+// 原厂发布色与同名手写值都按该色块选中；当前车全部原厂色都参与自定义色判定。
 function syncPaintSwatches(t){
   document.querySelectorAll('#car-detail .paint-swatches').forEach(box=>{
-    const p=box.dataset.dpart,c=settings.carColor[t],ov=c&&c[p];
+    const p=box.dataset.dpart,c=settings.carColor[t],ov=c&&c[p],known=[...PAINT_SWATCHES];
+    if(p==='paint')for(const option of CAR_SPECS[t].paintOptions||[])known.push(option.hex);
     box.querySelectorAll('.paint-sw').forEach(b=>{
       const factory=b.dataset.dpaint==='factory',v=factory?carFactoryColor(t,p):b.dataset.dpaint.toLowerCase();
-      b.classList.toggle('on',factory?!ov:!!ov&&v===ov.toLowerCase());
+      b.classList.toggle('on',factory?(!ov||v===ov.toLowerCase()):!!ov&&v===ov.toLowerCase());
     });
     const custom=box.querySelector('input[data-dpick]');
     if(custom)custom.value=carColorOf(t,p);
     const lab=custom&&custom.closest('.paint-custom');
-    if(lab)lab.classList.toggle('on',!!ov&&!PAINT_SWATCHES.includes(ov.toLowerCase()));
+    if(lab)lab.classList.toggle('on',!!ov&&!known.includes(ov.toLowerCase()));
+    const current=box.querySelector('[data-paint-current]');
+    if(current)current.textContent=paintColorName(t,p);
   });
   const reset=document.querySelector('[data-wheel-reset]');
   if(reset)reset.disabled=CAR_SPECS[t].wheelFit.stock&&!setupOf(t).rimStyle&&!settings.carColor[t]?.rim;
