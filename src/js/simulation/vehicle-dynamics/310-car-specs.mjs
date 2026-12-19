@@ -16,7 +16,7 @@ export function createPowertrain(context){
   //   m3g80   BMW M3 Competition（G80，S58B30T0 3.0T 双涡轮，375 kW/510 PS/650 N·m，8AT，1730 kg）。
   //   taycan  Porsche Taycan（双电机四驱）；760 kW/1100 N·m/1960 kg 为通用化设定，不对应单一 Turbo/Turbo S/Turbo GT。
   //   broncoraptor Ford Bronco Raptor（3.0L EcoBoost V6 双涡轮，424 PS/596 N·m 原厂动力），质量/轮胎配方/极速为游戏越野化。
-  //   wrxsti  Subaru Impreza WRX STI（VA 代 EJ257 2.5T，原厂 305 hp/393 N·m）；质量 1370 kg 为游戏化标定（原厂约 1530 kg）。
+  //   wrxsti / wrx  日规 VA 前期 VAB Type S 与 VAG 2.0GT-S。后者采用同代海外 WRX 的 6MT 传动。
   //   ek9     Honda Civic Type R（EK9，B16B 1.6L 自吸，185 PS/160 N·m）。
   //   s2000   Honda S2000（AP1，日规 1999，F20C 2.0L 自吸，250 PS/22.2 kgf·m）。
   //   na8     Mazda Roadster（NA8C，1993 日规 S Special，BP-ZE 1.8L，130 PS/16 kgf·m）。
@@ -71,7 +71,8 @@ export function createPowertrain(context){
     x6mf96:'宝马 X6 M Competition（F96 LCI，S68 4.4T V8，625 PS / 750 N·m）',
     taycan:'保时捷 Taycan（双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）',
     broncoraptor:'福特 Bronco Raptor（2022 美规四门硬顶，3.0L EcoBoost V6 双涡轮，424 PS，质量/轮胎配方为越野化标定）',
-    wrxsti:'斯巴鲁 WRX STI（VA 代 EJ257 2.5T，305 hp；质量为游戏化标定）',
+    wrxsti:'斯巴鲁 WRX STI Type S（VA 日规 2014 VAB，EJ207 2.0T，6MT，308 PS）',
+    wrx:'斯巴鲁 WRX S4 2.0GT-S（VA 日规 2014 VAG，FA20 DIT 2.0T，300 PS，海外 WRX 6MT 移植）',
     ek9:'本田思域 Type R（EK9，B16B 1.6L 自吸，185 PS）',
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
     na8:'马自达 Roadster（NA8C 1993 日规 S Special，BP-ZE 1.8L，130 PS）',
@@ -586,24 +587,36 @@ export function createPowertrain(context){
       // 悬挂 [估计]：重型越野最长行程最软，偏频 1.5 Hz（k=545·89≈48 N/mm），ζ=.5（≈5.1 kN·s/m）；行程 .18 m
       suspK:48000,suspD:5100,travel:.18
     },
+    // 2014.08 日规 VA，尺寸与传动出处见 reference/blueprints/Subaru-WRX*-VA。
+    // 厂方峰值之间按曲线估算。底盘、滚动半径、差速锁止和增压响应为模拟值。
     wrxsti:{
-      id:'wrxsti',name:'四驱拉力轿车 · 涡轮增压',tag:'四驱拉力',cyl:4,drive:'awd',
-      // 原型：Subaru Impreza WRX STI（VA 代 EJ257 2.5T）；原厂动力标定：
-      // 290 lb-ft @4000、305 hp @6000（=362 N·m @6000，EJ257 的宽平台特性——4000–6000 扭矩只掉 8%），
-      // 红线 6700（旧 7500 超出 EJ257 原厂断油）；中间段按 EJ257 马力机图的形态拟合。
-      // 质量 1370 kg 为游戏化标定（原厂约 1530 kg）
-      paintColor:0x255fb8,rideLift:.015,
-      wheelbase:2.650,bodyLength:4.595,mass:1370,brakeForce:23000,cgHeight:.49,wheelR:.351,maxSteer:.70,wdF:.58,bal:.05,tw:1.535,axleTracks:[1.530,1.540],rollF:.53,
-      maxRpm:6800,redline:6700,shiftUp:6500,shiftDn:3450,idleRpm:900,launchRpm:3600,pedalRate:11,shiftTime:.14,boostRate:7,frontDrive:.41,
-      gears:[3.64,2.38,1.76,1.35,1.06,.84],final:4.44,
-      // 水平对置拉力：前/后桥螺旋齿轮式 LSD（扭矩偏比 ≈2.3 / 3.0）+ 中央电控离合式
+      id:'wrxsti',name:'VA STI · 2.0T 四驱 6MT',tag:'VA STI',cyl:4,drive:'awd',
+      paintColor:0x255fb8,rideLift:0,
+      wheelbase:2.650,bodyLength:4.595,mass:1490,brakeForce:23700,cgHeight:.49,wheelR:.318,maxSteer:.60,
+      wdF:.59,bal:.05,tw:1.535,axleTracks:[1.530,1.540],rollF:.53,
+      maxRpm:8100,redline:8000,shiftUp:7400,shiftDn:3900,idleRpm:850,launchRpm:4300,pedalRate:11,shiftTime:.14,boostRate:6,frontDrive:.41,
+      gears:[3.636,2.375,1.761,1.346,1.062,.842],final:3.9,reverseRatio:3.545*3.9,
+      // EJ20、DCCD 基本分配 41:59，前后桥限滑。
       diff:{front:{preload:40,lock:.2,coast:.2},rear:{preload:50,lock:.25,coast:.25},centre:{preload:40,lock:.35,coast:.1}},
-      tyreW:[245,245],tyreProfile:[[40,18],[40,18]],
-      torqueCurve:[[900,110],[2000,250],[2800,340],[4000,393],[5000,385],[5500,375],[6000,362],[6500,320],[6700,300]],
-      topSpeed:62,aeroDownforce:.00017,aeroDrag:.00043,
-      // 原厂装车：冬季性能胎（雪地/冰面保持抓地，干地正常）
-      tire:11,
-      suspK:45000,suspD:3500,travel:.15
+      tyreW:[245,245],tyreProfile:[[40,18],[40,18]],tire:5,
+      torqueCurve:[[850,113],[1800,176],[2500,231],[3200,324],[3800,401],[4400,422],[5000,403],[5600,379],[6000,357],[6400,338.006],[6900,306],[7400,271],[8000,231],[8100,218]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:.00012,aeroDrag:.000353,
+      suspK:51300,suspD:4150,travel:.135
+    },
+    wrx:{
+      id:'wrx',name:'VA WRX · 2.0T 四驱 6MT',tag:'VA WRX',cyl:4,drive:'awd',
+      paintColor:0x96acbb,rideLift:0,
+      wheelbase:2.650,bodyLength:4.595,mass:1540,brakeForce:22900,cgHeight:.50,wheelR:.321,maxSteer:.60,
+      wdF:.60,bal:.05,tw:1.535,axleTracks:[1.530,1.540],rollF:.55,
+      maxRpm:6800,redline:6700,shiftUp:6200,shiftDn:2950,idleRpm:750,launchRpm:3250,pedalRate:10,shiftTime:.17,boostRate:9,frontDrive:.5,
+      // 日规 S4 原配 Sport Lineartronic。保留 GT-S 质量与 FA20 DIT 标定，
+      // 采用 2015 美规 WRX 6MT 齿比、50:50 中央黏性限滑和前后开放式差速器。
+      gears:[3.454,1.947,1.296,.972,.780,.666],final:4.11,reverseRatio:3.636*4.11,
+      diff:{centre:{preload:16,lock:.23,coast:.12}},
+      tyreW:[225,225],tyreProfile:[[45,18],[45,18]],tire:5,
+      torqueCurve:[[750,113],[1200,195],[1600,313],[2000,400],[4800,400],[5200,392],[5600,376.259],[6000,341],[6400,302],[6700,272],[6800,256]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00033,
+      suspK:42700,suspD:3960,travel:.15
     },
     ek9:{
       id:'ek9',name:'前驱掀背车 · 自然吸气',tag:'前驱掀背',cyl:4,drive:'fwd',

@@ -82,6 +82,9 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
     for (const query of ['Mk7','Volkswagen Golf','高尔夫']) assert.deepEqual(ids(browse({query})), ['gti7','golf7r']);
     assert.deepEqual(ids(browse({make:'volkswagen', drive:'awd'})), ['golf7r']);
+    assert.deepEqual(ids(browse({query:'WRX 6MT'})), ['wrxsti','wrx']);
+    assert.deepEqual(ids(browse({query:'VAB EJ207'})), ['wrxsti']);
+    assert.deepEqual(ids(browse({query:'VAG FA20'})), ['wrx']);
     assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
     for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na8','nb1','nb8','nc1','nc','nd']);
     assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
@@ -131,6 +134,8 @@ test('production road cars deliver their rated output at the crank and retain th
     ['tour01',1480,'rwd',5,280,6200,378,2400],
     ['dc5',1180,'fwd',6,220,8000,206,7000],
     ['eg6',1040,'fwd',5,170,7800,157,7300],
+    ['wrxsti',1490,'awd',6,308,6400,422,4400],
+    ['wrx',1540,'awd',6,300,5600,400,2000],
     ['gtir',1220,'awd',5,230,6400,284,4800],
     ['evo3',1260,'awd',5,270,6250,309,3000],
     ['e87120i',1300,'rwd',6,170,6700,210,4250],
@@ -147,6 +152,26 @@ test('production road cars deliver their rated output at the crank and retain th
       assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
     }
   }
+});
+
+test('VA gearboxes keep six fixed ratios, reverse and different centre splits', async () => {
+  const {game} = await garage();
+  const {CAR_SPECS, totalGearRatio, engineTorque} = game.simulation;
+  for (const [car, gears, final, reverse, split] of [
+    ['wrxsti',[3.636,2.375,1.761,1.346,1.062,.842],3.9,3.545,.41],
+    ['wrx',[3.454,1.947,1.296,.972,.780,.666],4.11,3.636,.5],
+  ]) {
+    const sp = CAR_SPECS[car];
+    assert.equal(sp.frontDrive, split);
+    assert.equal(totalGearRatio(sp,-1), reverse * final);
+    for (const [i,ratio] of gears.entries()) {
+      assert.equal(totalGearRatio(sp,i+1,120,.1), ratio * final);
+      assert.equal(totalGearRatio(sp,i+1,920,.99), ratio * final);
+    }
+  }
+  for (const rpm of [2000,3500,4800]) assert.equal(engineTorque(rpm,CAR_SPECS.wrx),400);
+  assert.ok(engineTorque(2400,CAR_SPECS.wrx) > engineTorque(2400,CAR_SPECS.wrxsti));
+  assert.ok(engineTorque(6400,CAR_SPECS.wrxsti) > engineTorque(6400,CAR_SPECS.wrx));
 });
 
 test('Fit HOME holds peak-power rpm in D and lowers revs continuously at cruise', async () => {
