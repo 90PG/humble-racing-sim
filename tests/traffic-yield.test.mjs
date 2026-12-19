@@ -198,3 +198,59 @@ test('a departing Lambton Quay car clears the nose on Bowen Street before the wa
       JSON.stringify({distance,speed,reverse,cars:cars.map(c=>[c.id,c.reason,c.leaderId,c.at-c.path.nodes[0].at,c.still])}));
   }
 });
+
+// Observed at The Terrace / Aurora Terrace, road room seed 1296732051,
+// tick 30960. The sedan's rear corner clears the side of the trailer as
+// it drives away, but advancing the truck first closes the gap.
+function terracePair(){
+  const road={id:467842067,rank:3};
+  function lane(car,dir,points){
+    const edge={road,dir,lane:0,from:0,to:1,limit:50,start:0,end:points.at(-1)[2]+5};
+    const path={nodes:[],signs:[],changes:[],edges:[edge],length:edge.end,
+      points:points.map(([x,z,at])=>({x,z,y:0,at:at+5,edge,cap:7}))};
+    Object.assign(car,{path,at:car.at+5,ptr:0,speed:0,still:0,pace:1});
+    trafficPose(car);
+    return car;
+  }
+  const truck=lane({id:9331,type:'fv2653',at:.1095,halfLength:3.415,halfWidth:1.245,rearLength:13.94,
+    trailer:{px:-1.96593,pz:1.147687,heading:2.944433,yaw:2.972317,travel:183.65}},1,[
+    [-2.30165,2.68225,-3.08109],[-1.990302,1.174927,-1.541947],[-1.668876,-.333146,0],
+    [-1.225409,-2.690198,2.398407],[-.756858,-5.014549,4.769514],[-.276996,-7.338025,7.142024],
+    [.190128,-9.675336,9.525557],[1.113525,-14.345801,14.286445],[6.66,-42.38,42.86]
+  ]);
+  const sedan=lane({id:11213,type:'e46330ci',at:4.117688,halfLength:2.3575,halfWidth:.8785},-1,[
+    [-.374559,.256339,0],[-.044649,1.818455,1.596573],[.186558,3.366098,3.161392],
+    [.480115,5.40512,5.221437],[.361316,7.410501,7.230333],[.01339,9.452654,9.301913],
+    [-.290821,11.523842,11.395323],[-.603359,13.60195,13.496802],[-1.221151,17.757185,17.697712],
+    [-6.833,48.192,48.65]
+  ]);
+  return [truck,sedan];
+}
+
+test('a turning car can clear a stationary oncoming trailer when its lane is open',()=>{
+  for(const reverse of [false,true]){
+    const [truck,sedan]=terracePair(),cars=reverse?[sedan,truck]:[truck,sedan];
+    const start=[truck.at,sedan.at];
+    for(let i=0;i<720;i++){
+      advanceTraffic(cars,[],{},i/60,1/60);
+      assert.ok(!footprintContact(truck,sedan));
+      if(i===60){
+        assert.equal(truck.leaderId,sedan.id);
+        assert.equal(sedan.leaderId,truck.id);
+      }
+    }
+    assert.ok(truck.at>start[0]+15&&sedan.at>start[1]+15,
+      JSON.stringify(cars.map(c=>[c.id,c.at,c.reason,c.leaderId])));
+  }
+});
+
+test('a stopped player in the exit lane prevents passing the same trailer',()=>{
+  const pair=terracePair(),[truck,sedan]=pair;
+  const player={id:-1,x:.013,y:0,z:9.45,fx:0,fz:1,halfLength:2.3,halfWidth:.9,speed:0};
+  const start=sedan.at;
+  for(let i=0;i<360;i++){
+    advanceTraffic(pair,[player],{},i/60,1/60);
+    assert.ok(!footprintContact(truck,sedan)&&!footprintContact(player,sedan));
+  }
+  assert.equal(sedan.at,start);
+});
