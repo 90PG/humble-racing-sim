@@ -76,6 +76,29 @@ for(const name of ['bowen','terrace']){
     assert.deepEqual(...results);
   });
 
+  test(name+' legal upstream approaches clear at different positions and speeds',()=>{
+    let checked=0;
+    const driverOffsets=name==='bowen'?[12,12.5,13]:[14,18,22];
+    for(const driverBack of driverOffsets)for(const carBack of [14,18,22])for(const driverSpeed of [0,2,5])for(const carSpeed of [0,2,5])for(const reverse of [false,true]){
+      const pair=sharedNodeQueue(name);
+      pair.forEach((c,i)=>{
+        c.at-=i?carBack:driverBack;c.speed=i?carSpeed:driverSpeed;c.still=c.waited=0;trafficPose(c);
+      });
+      assert.ok(!footprintContact(...pair,.035));
+      for(const c of pair)assert.ok(c.path.nodes.every(n=>Math.abs(n.at-c.at)>n.width+(c.rearLength||c.halfLength)+3));
+      const order=reverse?[...pair].reverse():pair;
+      const cleared=c=>c.at>40+(c.rearLength||c.halfLength)+3;
+      for(let tick=0;tick<3600;tick++){
+        step(order,tick);
+        if(pair.every(cleared))break;
+      }
+      assert.ok(pair.every(cleared),JSON.stringify({driverBack,carBack,driverSpeed,carSpeed,reverse,
+        rows:pair.map(c=>[c.id,c.at,c.reason,c.leaderId])}));
+      checked++;
+    }
+    assert.equal(checked,162);
+  });
+
   test(name+' clearing obeys a new red light, closure and bus dwell on every step',()=>{
     for(const phase of [name==='bowen'?'reverse':'forward','pass'])for(const control of ['signal','closure','dwell']){
       const {pair,driver,car,tick}=active(name,phase);
