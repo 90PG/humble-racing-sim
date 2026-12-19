@@ -362,6 +362,28 @@ function reserveShortArrival(turn,cars,others,track){
     // A passing driver may have found enough room before the full
     // setback. Keep the stopped arrival clear until the rear has passed.
     const passing=driver.clearPast===c.id&&driver.clearUntil>driver.at&&!c.speed;
+    // A second driver still outside the intersection has no claim over
+    // an arrival already at its setback. Wait at the line instead of
+    // transferring the first driver's reservation down the entire queue.
+    if(across&&!turn.inside&&!passing&&room<=.01){
+      if(turn.line<driver.gap)driver.leaderId=c.id;
+      constrain(driver,turn.line,'yield');
+      turn.blocked=true;
+      continue;
+    }
+    // At the exact setback the arrival is already giving way. Its centre
+    // can still project onto the turning lane, even when both bodies fit.
+    // Hold that one vehicle and relax only its projection on the next step.
+    if(across&&room>=0&&room<.01&&turn.inside&&c.speed===0&&c.still>=1.5&&
+      driver.speed===0&&driver.still>=1.5&&driver.reason==='follow'&&driver.leaderId===c.id&&
+      !(driver.clearUntil>driver.at)&&driver.still>=(driver.checkExitAt||0)){
+      const until=Math.max(sweep.end,node.at+node.width+driver.halfLength+1);
+      driver.checkExitAt=driver.still+.4;
+      if(until<driver.path.length&&driver.at+driver.controlGap>=until&&
+        clearExit(driver,others,until-driver.at,c,stepClearance)){
+        driver.mergePass=true;driver.clearPast=c.id;driver.clearUntil=until;
+      }
+    }
     if(room<0&&!passing){
       // If both noses have already stopped at the footprint guard, only
       // back up within this lane and never reverse across a control point.

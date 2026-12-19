@@ -1136,3 +1136,71 @@ test('the trailer crawl is cancelled when a stopped driver becomes a moving obst
   assert.equal(truck.speed,0);
   assert.ok(!footprintContact(truck,car));
 });
+
+// W20, 44580. The motorcycle is already at the reserved setback.
+// Its centre projects onto the turning car's lane, but the swept bodies
+// can pass without either vehicle backing up.
+function auroraMotorcycle(){
+  const pair=auroraArrival(),[turn,rider]=pair;
+  turn.at=15-5.04276856748;
+  Object.assign(rider,{type:'cf450sr',halfLength:1.0146,halfWidth:.3575,
+    at:rider.path.length-1,reason:'yield',leaderId:turn.id});
+  for(const c of pair){c.still=c.waited=7;trafficPose(c)}
+  return pair;
+}
+
+test('the Aurora Terrace right turn clears a stationary motorcycle at its arrival setback',()=>{
+  for(const reverse of [false,true])for(const extra of [false,true]){
+    const cars=auroraMotorcycle(),[turn,rider]=cars,events=[],start=rider.at;
+    if(extra){
+      const rear={...turn,id:3,at:turn.at-7};
+      trafficPose(rear);cars.push(rear);
+    }
+    if(reverse)cars.reverse();
+    let arrived=false;
+    for(let i=0;i<1800;i++){
+      advanceTraffic(cars,[],{},i/60,1/60,e=>events.push(e.id));
+      for(const a of cars)for(const b of cars)if(a.id<b.id)assert.ok(!footprintContact(a,b,.035));
+      if(turn.at<16)assert.equal(rider.at,start,'rider left the reservation before the turn cleared');
+      if(!arrived&&rider.path.length-rider.at<.4){arrived=true;cars.splice(cars.indexOf(rider),1)}
+      if(arrived&&cars.every(c=>c.at>27))break;
+    }
+    assert.ok(arrived&&cars.every(c=>c.at>27),JSON.stringify(cars.map(c=>[c.at,c.reason,c.leaderId])));
+    assert.deepEqual(events,extra?[turn.id,3]:[turn.id]);
+  }
+});
+
+test('the arrival pass rechecks the traffic signal, closure, player and stationary partner',()=>{
+  for(const kind of ['red','closure','player','motion','impact']){
+    const cars=auroraMotorcycle(),[turn,rider]=cars,players=[];
+    advanceTraffic(cars,players,{},0,1/60);
+    assert.ok(turn.mergePass&&turn.clearPast===rider.id);
+    const start=turn.at,edge=turn.edge;
+    let track={};
+    if(kind==='closure'){
+      edge.from=470;edge.to=471;
+      track={reports:{segments:new Map([[470,{closed:true}]])}};
+    }
+    if(kind==='red'){
+      const {x,z,fx,fz}=turn,d=turn.halfLength+.65;
+      Object.assign(edge,{origin:{x:x-fx*start,z:z-fz*start},fx,fz,length:edge.end});
+      const h={controller:0,axes:2,phase:1,fx,fz,sx:x+fx*d,sz:z+fz*d};
+      track={signalStops:new Map([[edge.road.id,[h]]])};
+    }
+    if(kind==='player'){
+      const player={...turn,id:-1,seat:1,at:turn.at+5.2,speed:0};
+      trafficPose(player);
+      assert.ok(!footprintContact(turn,player));
+      players.push(player);
+    }
+    if(kind==='motion')rider.speed=1;
+    if(kind==='impact')rider.impact={x:0,z:0,vx:0,vz:0};
+    for(let i=1;i<=(['motion','impact'].includes(kind)?1:120);i++){
+      advanceTraffic(cars,players,track,i/60,1/60);
+      assert.ok(!footprintContact(turn,rider,.035));
+      for(const player of players)assert.ok(!footprintContact(turn,player,.035));
+    }
+    if(['motion','impact'].includes(kind))assert.ok(!turn.mergePass,kind);
+    else assert.ok(turn.at-start<1e-6,kind+' '+(turn.at-start));
+  }
+});
