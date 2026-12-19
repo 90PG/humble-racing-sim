@@ -1881,6 +1881,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'gryaris':
     case 'gti7':
     case 'golf7r':
+    case 'utility16':
     case 'prado14':
     case 'eg6':
     case 'ek9':
@@ -2074,20 +2075,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(parent,housings,paint);
       break;
     }
-    case 'utility16':
-      bumperStrip(headlights,[[.35,.749,.78],[.448,.713,.792],[.608,.707,.819],
-        [.681,.739,.849],[.816,.825,.886],[.86,.88,.892]]);
-      bumperStrip(grille,[[0,.679,.768],[.108,.699,.772],[.315,.744,.78],[.35,.749,.78]]);
-      bumperStrip(grille,[[0,.568,.621],[.315,.568,.621],[.471,.57,.602],[.53,.571,.578]]);
-      bumperStrip(grille,[[0,.31,.497],[.315,.31,.497],[.513,.31,.515],[.681,.322,.353]]);
-      bumperStrip(grille,[[.606,.554,.56],[.681,.488,.584],[.791,.334,.596],[.829,.437,.594]]);
-      bumperStrip(taillights,[[.297,.963,.976],[.356,.971,1.019],[.568,.961,1.055],
-        [.714,.896,1.081],[.817,.921,1.062],[.912,1.012,1.029]],false);
-      endPanel(grille,rect(0,.853,.377,.132),false);
-      bumperStrip(grille,[[0,.323,.47],[.714,.323,.47],[.918,.344,.445]],false);
-      carBox(parent,paint,1.363,.046,.228,0,1.596,-1.885).rotation.x=-.083;
-      mirrors(.926,1.11,.73,trim);
-      break;
     case 'gt93':
       // 进气口贴合后轮前方的门板。
       for(const side of [-1,1]){
