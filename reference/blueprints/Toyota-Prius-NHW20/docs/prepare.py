@@ -12,7 +12,9 @@ base = Path(__file__).resolve().parents[2]
 
 def cad_views(code, archive):
     """Read only the primitive entities used by these two Japanese DXF sheets."""
-    data = check_output([which('7zz') or '7z', 'e', '-so', archive, code+'_DXF.dxf'])
+    tool = which('7zz') or which('7z')
+    extract = [tool,'e','-so'] if tool else ['bsdtar','-xOf']
+    data = check_output([*extract,archive,code+'_DXF.dxf'])
     rows = data.decode('cp932', errors='replace').splitlines()
     entities = []
     for tag, value in zip(rows[::2], rows[1::2]):
@@ -46,6 +48,9 @@ def cad_views(code, archive):
 
 def prius(code, axle_midpoint, length, nose):
     root = base/('Toyota-Prius-'+code)
+    # The original ZVW30 folder also holds crops from Outlines 13382.
+    dest = root/'docs/cad' if code=='ZVW30' else root
+    dest.mkdir(exist_ok=True)
     for name, lines in cad_views(code, root/('source-'+code+'.lzh')).items():
         points = np.vstack(lines)
         lo, hi = points.min(0), points.max(0)
@@ -68,7 +73,7 @@ def prius(code, axle_midpoint, length, nose):
                 shape.draw_polyline([((x-left)*.4, (top-y)*.4) for x, y in line])
             shape.finish(color=(.10, .12, .14), width=1.35, lineCap=1, lineJoin=1)
             shape.commit()
-            page.get_pixmap().save(root/(name+'.png'))
+            page.get_pixmap().save(dest/(name+'.png'))
 
 
 def aqua():

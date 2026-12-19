@@ -12,7 +12,7 @@
 
 ## 模型对照
 
-[四视叠图](checks/model-overlay.png)保留原图比例，另有[重建对照](checks/model-comparison.png)。
+[四视叠图](checks/model-overlay.png)保留原图比例。[三车等比例对照](checks/model-hybrids.png)从前斜、正侧和后斜比较两代普锐斯与初代 Aqua。另见[四角视图](checks/model-quarters.png)与[Blender 场景](docs/NHW20.blend)。
 
 ## 尺寸与轮组依据
 

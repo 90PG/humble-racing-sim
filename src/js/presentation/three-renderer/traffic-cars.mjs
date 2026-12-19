@@ -106,7 +106,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     const model=models[type],shape=shapes[type],parts=bakeModel(T,model,shape);
     const standard=(roughness,metalness,envMapIntensity=1)=>new T.MeshStandardMaterial({
       vertexColors:true,roughness,metalness,envMapIntensity});
-    const materials={paint:standard(.31,.32,1.2),glass:standard(.19,.52,1.45),trim:standard(.76,.12),
+    const materials={paint:standard(shape.paintRoughness??.31,.32,1.2),glass:standard(.19,.52,1.45),trim:standard(.76,.12),
       head:new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),
       tail:new T.MeshBasicMaterial({color:0xe32032,toneMapped:false})};
     const group={};
@@ -125,6 +125,16 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     }
     group.pickLoad=model.shell.livestock?.pick;
     group.front=model.shell.userData.headlamps.center;
+    // Keep the headlight origin for the road beam. Some front turn signals
+    // sit in the bumper, well below the headlamps.
+    group.frontSignal=group.front.clone();
+    if(shape.frontIndicator)group.frontSignal.fromArray(shape.frontIndicator);
+    else group.frontSignal.y+=.018;
+    if(shape.indicatorSize){
+      const {width,height}=blink.geometry.parameters;
+      const [w,h]=shape.indicatorSize;
+      group.signalScale=new T.Vector3(w/width,h/height,1);
+    }
     parts.tail.computeBoundingBox();
     group.rear=parts.tail.boundingBox.getCenter(new T.Vector3());
     group.rear.x=parts.tail.boundingBox.max.x-.04;
@@ -153,8 +163,9 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     return planes.get(c);
   }
   const offset=new T.Matrix4(),matrix=new T.Matrix4();
-  function lens(mesh,x,y,z){
+  function lens(mesh,x,y,z,scale){
     offset.makeTranslation(x,y,z);
+    if(scale)offset.scale(scale);
     matrix.multiplyMatrices(dummy.matrix,offset);
     mesh.setMatrixAt(mesh.count++,matrix);
   }
@@ -238,7 +249,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     for(const m of meshes)m.count=0;
     for(const c of cars){
       const group=fleet.get(c.type)??build(c.type);
-      const {paint:body,head,tail,front,rear}=group;
+      const {paint:body,head,tail,frontSignal,rear}=group;
       pose(c,player,group);
       const livery=group.busPaint?nzBusLiveryAt(c.x,c.z,regions,c.busLine):null;
       body.setColorAt(body.count,paint.set(livery?.body??colors[c.style]));
@@ -267,8 +278,8 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
       if(!c.body)floor.setMatrixAt(floor.count++,matrix.multiplyMatrices(dummy.matrix,offset));
       const blinkOn=c.indicator&&(time+c.id*.1)%.74<.37;
       if(blinkOn){
-        if(!group.semi)lens(blink,c.indicator*rear.x,rear.y,rear.z-.018);
-        lens(blink,c.indicator*front.x,front.y+.018,front.z+.018);
+        if(!group.semi)lens(blink,c.indicator*rear.x,rear.y,rear.z-.018,group.signalScale);
+        lens(blink,c.indicator*frontSignal.x,frontSignal.y,frontSignal.z+.018,group.signalScale);
       }
       if(group.semi)drawTrailer(group,c,player,lamps,blinkOn);
     }

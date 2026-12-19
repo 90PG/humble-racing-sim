@@ -104,6 +104,21 @@ function glassProbe(id){
   };
 }
 
+test('NHP10 glazing bows out across both seats and the rear doors',()=>{
+  const seen=glassProbe('hybrid12');
+  const crown=(at,a,b)=>at((a+b)/2)-(at(a)+at(b))/2;
+  for(const x of [-.4,-.2,0,.2,.4]){
+    const front=crown(z=>seen([x,2,z],[0,-1,0]).y,.393,1.115);
+    const rear=crown(y=>-seen([x,y,-3],[0,0,1]).z,1.035,1.22);
+    assert.ok(front>.008&&front<.035,'Aqua windscreen at '+x);
+    assert.ok(rear>.005&&rear<.025,'Aqua backlight at '+x);
+  }
+  for(const side of [-1,1])for(const z of [.2,-.25,-.6,-.85]){
+    const sideGlass=crown(y=>side*seen([side*2,y,z],[-side,0,0]).x,.99-.078*z,1.285);
+    assert.ok(sideGlass>.005&&sideGlass<.02,'Aqua side glass at '+[side,z]);
+  }
+});
+
 for(const id of ['e82135i','e87120i'])test(id+' side windows and both screens bow out across the cabin',()=>{
   const seen=glassProbe(id),coupe=id==='e82135i';
   for(const side of [-1,1])for(const z of [0,-.46,-.9]){

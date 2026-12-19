@@ -646,7 +646,7 @@ const CAR_SHAPES={
     glassRoof:[0,2]
   },
   // 独立的 NHP10、NHW20、ZVW30 车壳和灯位。见 reference/blueprints/Toyota-Prius-NHW20/docs/model.py。
-  hybrid12:{...hybrid12Shape,rimColor:0xc2c9ce},
+  hybrid12:{...hybrid12Shape,rimColor:0xc2c9ce,paintRoughness:.48},
   nhw20:{...nhw20Shape,rimColor:0xbbc3ca},
   liftback10:{...liftback10Shape,rimColor:0xa8afb7},
   // 四代飞度分别导出车壳、车窗和碰撞尺寸。见 reference/blueprints/Honda-Fit-GD3/docs/model.py。
