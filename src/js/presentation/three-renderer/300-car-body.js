@@ -1611,39 +1611,6 @@ function buildConvertibleCabin(parent,shape,trim,glass){
   finish();
 }
 
-function buildStiAero(parent,shape,paint,grille){
-  // 进气口下缘和后缘贴合挡风玻璃前方的机盖平面。
-  const [,[za,,ya],[zb,,yb]]=shape.body;
-  const hood=z=>lerp(ya,yb,(z-za)/(zb-za));
-  const front=1.618,base=hood(front),back=1.14;
-  const left=[-.353,base,front],right=[.353,base,front];
-  const tl=[-.297,base+.091,front],tr=[.297,base+.091,front];
-  const bl=[-.251,hood(back),back],br=[.251,hood(back),back];
-  const paintFaces=[];
-  carQuad(grille,left,right,tr,tl);
-  carQuad(paintFaces,tl,tr,br,bl);
-  paintFaces.push(...left,...tl,...bl,...right,...br,...tr);
-  carFacets(parent,paintFaces,paint);
-
-  // 两侧支座从行李厢向外、向后展开，翼面中段微微拱起。
-  const wing=new T.Group();
-  wing.userData.hideInHoodView=true;
-  parent.add(wing);
-  const {loft,finish}=vehicleParts(wing);
-  const mounts=[[1.011,.558,.069,-2.246,-1.923],[1.101,.59,.054,-2.205,-1.964],
-    [1.311,.706,.053,-2.342,-2.128]];
-  for(const side of [-1,1]){
-    loft(paint,mounts.map(([y,x,w,rear,front])=>[
-      [side*x-w,y,front],[side*x+w,y,front],[side*x+w,y,rear],[side*x-w,y,rear]
-    ]));
-  }
-  loft(paint,[-.763,-.355,.355,.763].map(x=>{
-    const h=Math.abs(x)>.5?1.31:1.36;
-    return [[x,h-.018,-2.35],[x,h+.026,-2.35],[x,h+.008,-2.115],[x,h-.031,-2.115]];
-  }));
-  finish();
-}
-
 function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   const {body,sill,bumperInset=0,frontInset=bumperInset,frontSill=sill}=shape;
   const [rear]=body[0];
@@ -1990,6 +1957,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.615,.686,.25,.058,true);
       rectLights(.602,.750,.287,.080,false);
       break;
+    case 'wrxsti':
+    case 'wrx':
     case 'gti7':
     case 'golf7r':
     case 'prado14':
@@ -2104,17 +2073,6 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'taycan':
       rectLights(.527,.423,.215,.055,true);
       endPanel(taillights,rect(0,body[0][2]-.045,1.44,.030),false);
-      break;
-    case 'wrxsti':
-      endPanel(grille,[[-.396,.636],[-.324,.478],[.324,.478],[.396,.636],[.327,.676],[-.327,.676]],true);
-      bumperStrip(headlights,[[.425,.535,.561],[.501,.543,.652],[.696,.571,.706],[.797,.608,.738],[.838,.702,.742]]);
-      bumperStrip(grille,[[0,.212,.354],[.363,.212,.354],[.406,.212,.306],[.474,.214,.225]]);
-      bumperStrip(grille,[[.53,.407,.425],[.61,.232,.451],[.696,.232,.468],[.782,.24,.459]]);
-      bumperStrip(taillights,[[.404,.705,.733],[.457,.705,.866],[.642,.705,.936],[.767,.735,.932],[.848,.81,.929],[.858,.882,.90]],false);
-      endPanel(grille,rect(0,.68,.401,.143),false);
-      endPanel(grille,[[-.689,sill],[.689,sill],[.653,.339],[.311,.386],[-.311,.386],[-.653,.339]],false);
-      mirrors(.888,1.012,.575);
-      buildStiAero(parent,shape,paint,grille);
       break;
     case 'gtir': {
       bumperStrip(headlights,[[.36,.553,.7],[.736,.557,.701],[.827,.574,.685]]);

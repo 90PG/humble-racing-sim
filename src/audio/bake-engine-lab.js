@@ -11,7 +11,7 @@ const displacement={
   c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,e90323:2.497,m3g80:3,x6mf96:4.395,
   gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,
   gtir:1.998,hybrid12:1.5,liftback10:1.8,city13:1.5,zc31s:1.6,utility16:2.5,
-  broncoraptor:3,wrxsti:2.5,ek9:1.595,s2000:2,na8:1.8,gryaris:1.6,gr86:2.4,sedan05:1.8,pickup15:2.8,hiace200:2.8,van20:2.8,f45tourer:1.5,
+  broncoraptor:3,wrxsti:1.994,wrx:1.998,ek9:1.595,s2000:2,na8:1.8,gryaris:1.6,gr86:2.4,sedan05:1.8,pickup15:2.8,hiace200:2.8,van20:2.8,f45tourer:1.5,
   campervan:2.2,bus:3.0,logtruck:6.6,stocktruck:4.5,milktruck:6.7,containertruck:3.0,tractor:1.318,
   fv2653:12.809,fp1640:10.671,sv650:.645,gsxr750:.75,vstrom650:.645,mt03:.320,monkey125:.123,mc22:.249};
 const bases=Array.from({length:harmonics},(_,i)=>Array.from({length:samples},(_,j)=>{
@@ -26,6 +26,7 @@ function readDefinitions(file,name){
 
 // Bore and stroke (mm), geometric compression, approximate intake path (m).
 const engineDimensions={
+  wrxsti:[92,75,8,.32],wrx:[86,86,10.6,.34],
   e90323:[82,78.8,10.5,.35],
   e60535d:[84,90,16.5,.41],e46330ci:[84,89.6,10.2,.36],e46330cd:[84,90,17,.39],e82135i:[84,89.6,10.2,.33],e87120i:[84,90,12,.34],
   cl7:[86,86,11.5,.29],dc5:[86,86,11.5,.265],eg6:[81,77.4,10.4,.30],r53:[77,85.8,8.3,.28],

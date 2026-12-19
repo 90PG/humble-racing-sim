@@ -59,16 +59,16 @@ async function run(width, height, lang) {
     assert.ok(portraits.every(n => n > 400 && n < 4000));
     await shot('initial');
     await click(group(home,'utility'));
-    await result(home, ['pickup15','van20','hiace200','campervan','bus','logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640','tractor']);
+    await result(home, ['pickup15','van20','hiace200','containertruck','bus','fv2653','fp1640','tractor','campervan','logtruck','stocktruck','milktruck']);
     await click(group(home,'bike'));
-    await result(home, ['sv650','gsxr750','vstrom650','mt03','monkey125','mc22','r1','cf450sr','zx820rr']);
+    await result(home, ['monkey125','mc22','r1','mt03','sv650','gsxr750','vstrom650','cf450sr','zx820rr']);
     await click(group(home,'bicycle'));
     await result(home, ['mtb']);
     await click(group(home,'all'));
     await click(toggle(home));
     await act(home,'drive','awd');
     await act(home,'body','suv');
-    await result(home,['x6mf96','broncoraptor','utility16','prado14']);
+    await result(home,['x6mf96','prado14','broncoraptor','utility16']);
     await sort(home).selectOption('light');
     await result(home,['utility16','prado14','broncoraptor','x6mf96']);
     await shot('filters');
@@ -86,6 +86,12 @@ async function run(width, height, lang) {
     assert.deepEqual(await page.evaluate(() => [settings.car,homeStage,settings.muted]), initial);
     await click(home.locator('.car-empty button'));
     await result(home, all);
+    await input(home).fill('WRX 6MT');
+    await result(home,['wrxsti','wrx']);
+    for (const [id,info] of [['wrxsti','308 PS · 1490 kg'],['wrx','300 PS · 1540 kg']]) {
+      assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
+    }
+    await shot('va');
     await input(home).fill('MX5');
     await result(home,['na8','nb1','nb8','nc1','nc','nd']);
     const nd = await home.locator('[data-home-car="nd"]').innerText();
@@ -161,7 +167,7 @@ async function run(width, height, lang) {
     assert.ok(seconds.every((v,i) => v > 0 && (!i || v >= seconds[i-1])));
     await sort(home).selectOption('default');
     await input(home).fill('Civic');
-    await result(home,['ek9','eg6']);
+    await result(home,['eg6','ek9']);
     await click(home.locator('[data-home-car="eg6"]'));
     assert.equal(await page.evaluate(() => settings.car), 'eg6');
     await click(page.locator('#home-start'));
