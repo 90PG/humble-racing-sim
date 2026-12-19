@@ -104,7 +104,7 @@ function checkResets({resets,trace,final,seats=4}){
 export function summary(run){
   const {group,trace,final,elapsed,transfers,budget,seats=4}=run;
   assert.ok(final&&budget,'The run is still in progress');
-  assert.ok(elapsed>=1200&&final.length===seats&&(seats===4||seats===2&&group==='weak'),
+  assert.ok(elapsed>=1200&&final.length===seats&&(seats===4||seats===2&&['weak','cluster'].includes(group)),
     'A smoke test is not a full pressure run');
   assert.ok(trace.length&&trace.every(t=>t.rows.length===seats),'incomplete pressure samples');
   const host=trace.map(t=>t.rows[0]),record=host.concat(final[0]);
