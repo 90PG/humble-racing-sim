@@ -47,3 +47,25 @@ test('a stopped queue ending at a human or signal has no cycle',()=>{
     assert.equal(result.longest.queue.at(-1).leader,leader);
   }
 });
+
+test('rebuilding a route does not count as physically moving out of a cycle',()=>{
+  const read=observe(),cars=[stopped(1,2),stopped(2,1)];
+  read(0,cars);
+  cars[0].at=0;
+  cars[0].leaderId=null;
+  assert.equal(read(600,cars).peak.seconds,10);
+  cars[0].x+=1.2;
+  const result=read(1200,cars);
+  assert.equal(result.peak.seconds,10);
+  assert.equal(result.unobserved,null);
+});
+
+test('a cycle cut short by a window change is reported separately from a confirmed departure',()=>{
+  const read=observe(),cars=[stopped(1,2),stopped(2,1)];
+  read(600,cars);
+  read(3480,cars);
+  const result=read(3540,[cars[0]]);
+  assert.deepEqual(result.unobserved,{ids:[1,2],tick:3480,seconds:48});
+  assert.equal(result.peak.seconds,48);
+  assert.equal(read(3600,[]).unobserved.seconds,48);
+});
