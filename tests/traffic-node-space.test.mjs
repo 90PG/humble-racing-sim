@@ -157,3 +157,102 @@ for(const name of ['bowen','terrace']){
     assert.ok(driver.at-before<.7);
   });
 }
+
+// W20 weak4-light, ticks 67020 and 70320. Same lanes as the log truck
+// fixture, with the original tractor, articulated heading and give-way sign.
+function bowenGiveWay(){
+  const pair=sharedNodeQueue('bowen'),[truck,car]=pair;
+  Object.assign(truck,{type:'fv2653',at:40-8.63430841747,halfLength:3.415,rearLength:13.94});
+  Object.assign(car,{at:40-11.81105357961});
+  const sign={at:40-13.65150454411,h:{dir:1,stop:0}};
+  car.path.signs.push(sign);
+  car.path.nodes[0].sign=sign;
+  trafficPose(car);trafficPose(truck);
+  truck.trailer.yaw=-1.81047670531;
+  trafficPose(truck);
+  return pair;
+}
+
+test('Bowen tractor clears a turning car still astride its give-way line',()=>{
+  const results=[];
+  for(const reverse of [false,true]){
+    const pair=bowenGiveWay(),[truck,car]=pair,order=reverse?pair.slice().reverse():pair;
+    const sign=car.path.signs[0],events=[];
+    let back=0;
+    for(let i=0;i<2400;i++){
+      const before=car.at;
+      advanceTraffic(order,[],{},i/60,1/60,e=>events.push(e.id+'/'+e.node));
+      assert.ok(!footprintContact(...pair,.035),'clearance at '+i);
+      assert.ok(car.at>sign.at,'centre must not reverse across the sign');
+      assert.ok(before-car.at<=.45/60+1e-8);
+      back+=Math.max(0,before-car.at);
+      if(car.at>45&&truck.at>40+truck.rearLength+3)break;
+    }
+    assert.ok(car.at>45&&truck.at>40+truck.rearLength+3,JSON.stringify(pair.map(c=>[c.at,c.reason])));
+    assert.ok(back>0&&back<=.501);
+    assert.deepEqual(events,[truck.id+'/43922',car.id+'/43922']);
+    results.push(pair.map(c=>c.at));
+  }
+  assert.deepEqual(...results);
+});
+
+test('Bowen cannot reverse past a stop, second sign, following car or a closed lane',()=>{
+  for(const kind of ['stop','second','behind','closure','centre','different exit','red','dwell']){
+    const pair=bowenGiveWay(),[truck,car]=pair,sign=car.path.signs[0];
+    const start=car.at,players=[];
+    let track={};
+    if(kind==='stop')sign.h.stop=1;
+    if(kind==='second')car.path.signs.push({at:car.at-1,h:{stop:0}});
+    if(kind==='centre')sign.at=car.at-.1;
+    if(kind==='different exit')for(const e of car.path.edges)if(e.start>=40)e.lane=1;
+    if(kind==='behind'){
+      const player={...car,id:-1,seat:0,at:car.at-2*car.halfLength-.55};
+      trafficPose(player);players.push(player);
+    }
+    if(kind==='closure')track={reports:{segments:new Map([[Math.min(car.edge.from,car.edge.to),{closed:true}]])}};
+    if(kind==='red')track=redAt(car);
+    if(kind==='dwell'){car.haltAt=[car.at];car.haltUntil=300}
+    for(let i=0;i<120;i++)step(pair,i,track,players);
+    assert.equal(car.at,start,kind);
+    assert.ok(!truck.nodeSpace,kind);
+  }
+});
+
+test('Bowen keeps the signed approach upstream of the taper when a player blocks the exit',()=>{
+  for(const reverse of [false,true]){
+    const pair=bowenGiveWay(),[truck,car]=pair,order=reverse?pair.slice().reverse():pair;
+    const player={...car,id:-2,seat:0,at:41,halfLength:2,halfWidth:.9};
+    trafficPose(player);delete player.path;
+    Object.assign(truck,{at:16,speed:8,trailer:null});
+    car.at=21;
+    for(const c of pair){
+      c.waited=c.still=0;c.reason='';c.leaderId=null;trafficPose(c);
+    }
+    const sign=car.path.signs[0];
+    for(let i=0;i<2400;i++){
+      const before=car.at;
+      step(order,i,{},i<480?[player]:[]);
+      if(i<480)assert.ok(car.at+car.halfLength<=sign.at,'front crossed the give-way line at '+i);
+      assert.ok(car.at>=before,'should not need to reverse');
+      if(car.at>45&&truck.at>40+truck.rearLength+3)break;
+    }
+    assert.ok(car.at>45&&truck.at>40+truck.rearLength+3);
+  }
+});
+
+test('Bowen cancels a give-way manoeuvre if the marking or rear gap changes mid-step',()=>{
+  for(const kind of ['stop','player']){
+    const pair=bowenGiveWay(),[truck,car]=pair;
+    for(let i=0;i<8;i++)step(pair,i);
+    assert.equal(truck.nodeSpace.phase,'reverse');
+    const before=car.at,players=[];
+    if(kind==='stop')car.path.signs[0].h.stop=1;
+    else{
+      const player={...car,id:-1,seat:0,at:car.at-2*car.halfLength-.55};
+      trafficPose(player);players.push(player);
+    }
+    for(let i=8;i<128;i++)step(pair,i,{},players);
+    assert.equal(car.at,before,kind);
+    assert.equal(truck.nodeSpace,null,kind);
+  }
+});
