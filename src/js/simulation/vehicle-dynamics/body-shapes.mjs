@@ -1,5 +1,6 @@
 'use strict';
 import {e60Nose} from './e60-nose.mjs';
+import {grYarisMesh,grYarisRoofline,grYarisSideGlass} from './gryaris-mesh.mjs';
 import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
 import {f458ItaliaMesh,f458SpecialeMesh} from './f458-mesh.mjs';
 import {f45Mesh} from './f45-mesh.mjs';
@@ -621,21 +622,15 @@ const CAR_SHAPES={
     noseSlope:[.032,.071],valanceInset:.104,
     opening:.594,windscreenTop:[1.19,.568,-.023],windscreenFrame:.037,seat:-.423
   }),
-  // 首代三门 GR Yaris：前悬 830 mm、后悬 605 mm，锻造碳纤维车顶向尾门收低。
+  // 2020 欧规三门 Circuit Pack。按轴距标定侧视，估算前悬 805 mm、后悬 630 mm。
   gryaris:{
-    rimColor:0x565c64,
-    sill:.145,bumperInset:.085,frontInset:.04,roofColor:0x242930,headIntensity:.42,
-    // 横截面：[纵向位置，翼子板半宽，机盖/腰线高度，肩面宽度]。肩面统一按 2:1 下斜。
-    body:[
-      [-1.885,.774,.773,.051],[-1.70,.864,1.04,.082],
-      [-1.30,.9025,1.045,.091],[-.74,.873,1.04,.104],
-      [.42,.845,1.04,.095],[1.03,.873,1.04,.094],
-      [1.51,.880,.944,.088],[1.76,.852,.821,.084],
-      [2.11,.744,.681,.057]
-    ],
-    cabin:[[1.04,.733,-1.70,1.03,.735,1.04],[1.455,.607,-1.20,.10,.592,1.352]],
-    roofline:[[1.03,1.04],[.38,1.40],[.10,1.455],[-.79,1.415],[-1.20,1.352],[-1.70,1.04]],
-    glassRoof:[0,4]
+    mesh:grYarisMesh,roofline:grYarisRoofline,sideGlass:grYarisSideGlass,
+    rimColor:0x565c64,roofColor:0x242930,blackMirrors:true,sill:.194,archLiners:true,
+    headIntensity:.42,paintRoughness:.4,
+    body:[[-1.91,.478,.531],[-1.28,.9025,.794],[1.28,.885,.816],[2.085,.55,.631]],
+    cabin:[[.949,.815758,-1.092,.895,.75732,1.038],[1.455,.518,-1.092,-.201,.529,1.379]],
+    windscreen:[1.021,.725,1.21,1.455],
+    headCenter:[.6,.765,1.83285],rearIndicator:[.648,.951,-1.75475]
   },
   // GR86：长车头、紧凑座舱和短尾，后翼子板与行李厢盖上沿外扩。
   gr86:{

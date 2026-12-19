@@ -1,10 +1,10 @@
 # 车辆线稿与资料索引
 
-共 66 款。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。54 款有外部图纸或尺寸图，12 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共 66 款。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。55 款有外部图纸或尺寸图，11 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 24 款待补或复核 71 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 23 款待补或复核 67 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -26,7 +26,7 @@
 [Honda Civic Type R EK9 1997 5MT](Honda-Civic-EK9/) | `ek9` | [正视](Honda-Civic-EK9/front.png) | [侧视](Honda-Civic-EK9/side.png) | [后视](Honda-Civic-EK9/rear.png) | [俯视](Honda-Civic-EK9/top.png) | [原厂资料、4 张实车照与四视叠图](Honda-Civic-EK9/README.md)
 [Honda S2000 AP1](Honda-S2000-AP1/) | `s2000` | [正视](Honda-S2000-AP1/front.png) | [侧视](Honda-S2000-AP1/side.png) | [后视](Honda-S2000-AP1/rear.png) | [俯视](Honda-S2000-AP1/top.png) | [2 张](Honda-S2000-AP1/photos/)
 [Mazda MX-5 NA8C](Mazda-MX-5-NA8C/) | `na8` | [正视](Mazda-MX-5-NA8C/front.png) | [侧视](Mazda-MX-5-NA8C/side.png) | [后视](Mazda-MX-5-NA8C/rear.png) | [俯视](Mazda-MX-5-NA8C/top.png) | [2 张](Mazda-MX-5-NA8C/photos/)
-[Toyota GR Yaris](Toyota-GR-Yaris/) | `gryaris` | [模型正视](Toyota-GR-Yaris/checks/model-front.png) | [模型侧视](Toyota-GR-Yaris/checks/model-side.png) | [模型后视](Toyota-GR-Yaris/checks/model-rear.png) | [模型俯视](Toyota-GR-Yaris/checks/model-top.png) | —
+[Toyota GR Yaris GXPA16 Circuit Pack 2020](Toyota-GR-Yaris/) | `gryaris` | [正视](Toyota-GR-Yaris/front.png) | [侧视](Toyota-GR-Yaris/side.png) | [后视](Toyota-GR-Yaris/rear.png) | [俯视](Toyota-GR-Yaris/top.png) | [前期三门四视预览、10 张实车照与重建叠图](Toyota-GR-Yaris/README.md)
 [Toyota GR86](Toyota-GR86/) | `gr86` | [模型正视](Toyota-GR86/checks/model-front.png) | [模型侧视](Toyota-GR86/checks/model-side.png) | [模型后视](Toyota-GR86/checks/model-rear.png) | [模型俯视](Toyota-GR86/checks/model-top.png) | —
 [BMW 218i Active Tourer F45](BMW-F45-218i/) | `f45tourer` | [正视](BMW-F45-218i/front.png) | [侧视](BMW-F45-218i/side.png) | [后视](BMW-F45-218i/rear.png) | [俯视](BMW-F45-218i/top.png) | [3 张实车照与叠图](BMW-F45-218i/README.md)
 [Toyota Corolla Ascent ZRE152R](Toyota-Corolla-ZRE152R/) | `sedan05` | [正视](Toyota-Corolla-ZRE152R/front.png) | [侧视](Toyota-Corolla-ZRE152R/side.png) | [后视](Toyota-Corolla-ZRE152R/rear.png) | [模型俯视](Toyota-Corolla-ZRE152R/checks/model-top.png) | [2 张](Toyota-Corolla-ZRE152R/photos/)
