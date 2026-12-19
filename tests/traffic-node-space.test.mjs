@@ -8,15 +8,16 @@ import {footprintContact} from '../src/js/simulation/collision-system/car-pair.m
 // Captured W20 routes. Bowen has a straight log truck and a turning Swift.
 // The Terrace has a straight tractor and a van already leaving its turn.
 const scenes=JSON.parse(fs.readFileSync(new URL('./fixtures/shared-node-queues.json',import.meta.url)));
+scenes.parallel=JSON.parse(fs.readFileSync(new URL('./fixtures/parallel-turn-queue.json',import.meta.url)));
 function sharedNodeQueue(name){
  const roads=new Map();
  return structuredClone(scenes[name]).map(c=>{
   const edges=[],points=[];
-  for(const [x,y,z,at,id,from,to] of c.points){
+  for(const [x,y,z,at,id,from,to,lane=0,cap=7] of c.points){
    if(!roads.has(id))roads.set(id,{id,rank:3});
    let edge=edges.at(-1);
-   if(!edge||edge.from!==from||edge.to!==to){edge={from,to,road:roads.get(id),index:edges.length,dir:Math.sign(to-from),limit:50,lane:0,start:at,end:at};edges.push(edge)}
-   edge.end=at;points.push({x,y,z,at,edge,cap:7});
+   if(!edge||edge.from!==from||edge.to!==to){edge={from,to,road:roads.get(id),index:edges.length,dir:Math.sign(to-from),limit:50,lane,start:at,end:at};edges.push(edge)}
+   edge.end=at;points.push({x,y,z,at,edge,cap});
   }
   for(const edge of edges){
     const run=points.filter(p=>p.edge===edge),a=run[0],b=run.at(-1);
@@ -254,5 +255,68 @@ test('Bowen cancels a give-way manoeuvre if the marking or rear gap changes mid-
     for(let i=8;i<128;i++)step(pair,i,{},players);
     assert.equal(car.at,before,kind);
     assert.equal(truck.nodeSpace,null,kind);
+  }
+});
+
+// W20 cluster, 14100. Both vehicles turn from different lanes of the
+// same way to lane zero. The Prado has already crossed the mapped node.
+test('parallel turns from Bowen Street into one lane clear without a repeated crossing',()=>{
+  for(const reverse of [false,true]){
+    const pair=sharedNodeQueue('parallel'),[front,back]=pair,order=reverse?pair.slice().reverse():pair;
+    const events=[];let retreat=0;
+    for(let i=0;i<1800;i++){
+      const before=back.at;
+      advanceTraffic(order,[],{},i/60,1/60,e=>events.push([e.id,e.node]));
+      assert.ok(!footprintContact(...pair,.035));
+      retreat+=Math.max(0,before-back.at);
+      if(pair.every(c=>c.at>75))break;
+    }
+    assert.ok(pair.every(c=>c.at>75),JSON.stringify(pair.map(c=>[c.id,c.at,c.reason,c.leaderId])));
+    assert.ok(retreat>0&&retreat<=.501);
+    assert.deepEqual(events.filter(([,node])=>node===52114),[[back.id,52114]]);
+    assert.equal(events.length,new Set(events.map(e=>e.join('/'))).size);
+    assert.ok(front.at>back.at);
+  }
+});
+
+test('parallel turning lanes take turns before the paths overlap, including a blocked exit',()=>{
+  for(const reverse of [false,true])for(const a of [14.1,15,18])for(const b of [14.1,15,18])
+  for(const [u,v] of [[0,3],[3,0],[0,0],[6,6]])for(const block of [false,true]){
+    const pair=sharedNodeQueue('parallel'),order=reverse?pair.slice().reverse():pair;
+    pair.forEach((c,i)=>{
+      c.at=60-(i?b:a);c.speed=i?v:u;c.reason='';c.leaderId=null;c.still=c.waited=0;trafficPose(c);
+    });
+    const player={...pair[0],id:-1,seat:0,speed:0,at:65};trafficPose(player);delete player.path;
+    const events=[];
+    for(let tick=0;tick<2400;tick++){
+      const players=block&&tick<480?[player]:[],before=pair.map(c=>c.at);
+      advanceTraffic(order,players,{},tick/60,1/60,e=>{if(e.node===52114)events.push(e.id)});
+      assert.ok(!footprintContact(...pair,.035));
+      assert.ok(pair.every((c,i)=>c.at>=before[i]&&players.every(p=>!footprintContact(c,p,.035))));
+      if(pair.every(c=>c.at>75))break;
+    }
+    assert.ok(pair.every(c=>c.at>75),JSON.stringify({a,b,u,v,block,reverse}));
+    assert.deepEqual(events.sort(),[1917,2374]);
+  }
+});
+
+test('parallel turn recovery stays in its lane and never overrides a new control or obstacle',()=>{
+  for(const change of ['stop','closure','player','lane','exit','signal','dwell']){
+    const pair=sharedNodeQueue('parallel'),[front,back]=pair;
+    const before=back.at,players=[];
+    let track={};
+    if(change==='stop')back.path.signs.push({at:back.at-.2,h:{stop:1}});
+    if(change==='closure')track={reports:{segments:new Map([[Math.min(back.edge.from,back.edge.to),{closed:true}]])}};
+    if(change==='player'){
+      const player={...back,id:-1,seat:0,speed:0,at:back.at-4.8};
+      trafficPose(player);delete player.path;players.push(player);
+    }
+    if(change==='lane')back.path.changes=[{start:back.at-.4,end:back.at-.1}];
+    if(change==='exit')for(const edge of back.path.edges)if(edge.start>=60)edge.lane=1;
+    if(change==='signal')track=redAt(back);
+    if(change==='dwell'){back.haltAt=[back.at];back.haltUntil=20}
+    for(let i=0;i<120;i++)step(pair,i,track,players);
+    assert.equal(back.at,before,change);
+    assert.ok(!front.nodeSpace,change);
   }
 });

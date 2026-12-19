@@ -474,6 +474,26 @@ function sameExit(a,b){
   return x.road===y.road&&x.dir===y.dir&&x.lane===y.lane;
 }
 
+// Two lanes of the same approach can converge during a turn, before
+// normal following can see a leader in the common destination lane.
+function parallelTurns(a,b){
+  const A=a.node,B=b.node;
+  return A.turn*B.turn>0&&!!A.edge&&!!B.edge&&A.edge.road===B.edge.road&&A.edge.dir===B.edge.dir&&
+    A.edge.lane!==B.edge.lane&&!A.entering&&!B.entering&&!A.circulating&&!B.circulating&&
+    !A.leaving&&!B.leaving&&sameExit(a,b);
+}
+
+function reserveParallelTurn(a,b){
+  if(!a.inside&&!b.inside||!parallelTurns(a,b))return;
+  const ahead=a.inside!==b.inside?a.inside:
+    a.distance!==b.distance?a.distance<b.distance:a.car.id<b.car.id;
+  const first=ahead?a:b,second=ahead?b:a;
+  if(first.car.leaderId===second.car.id&&first.car.reason==='follow')return;
+  if(second.line<=second.car.gap)second.car.leaderId=first.car.id;
+  constrain(second.car,second.line,'yield');
+  second.blocked=true;
+}
+
 // Two queued turns can be beyond their stop lines together when the
 // previous car clears. They still need one reservation for the exit lane.
 // A vehicle already at the corner must finish before the other turns in.
@@ -680,8 +700,11 @@ function junctions(cars,players,track,others){
       for(let j=i+1;j<rows.length;j++){
         const b=rows[j],dot=a.node.fx*b.node.fx+a.node.fz*b.node.fz;
         reserveTurnExit(a,b);
-        if(dot<.72||a.car===b.car||a.node.edge?.road===b.node.edge?.road||
-          a.node.circulating||b.node.circulating)continue;
+        if(dot<.72||a.car===b.car||a.node.circulating||b.node.circulating)continue;
+        if(a.node.edge?.road===b.node.edge?.road){
+          reserveParallelTurn(a,b);
+          continue;
+        }
         const cross=Math.abs(a.node.fx*b.node.fz-a.node.fz*b.node.fx);
         // An outside lane can meet a turning car several metres before
         // the two centre lines meet. Leave room for the rear corner too.
@@ -967,8 +990,8 @@ function touching(a,b,pad=0){
   return footprintContact(a,b,pad);
 }
 
-// A stopped long vehicle can pin a turning car at an acute shared node.
-// Move only the ordinary car, then hold it while the long body clears.
+// A long vehicle or two converging turns can pin a car at a shared node.
+// Move only the ordinary car and hold it while the first driver clears.
 // The stored permission excludes that one stationary partner from following
 // projections. Controls, other road users and the final body guard stay active.
 function nodeSweep(driver,waiting,until,others){
@@ -1025,15 +1048,19 @@ function sharedNodeSpace(cars,others,track,time){
   const ordinary=n=>!n.entering&&!n.circulating&&!n.leaving;
   for(const driver of cars){
     if(driver.nodeSpace||busy.has(driver)||driver.turnSpace||driver.tailPass||driver.speed||driver.still<1.5||driver.impact||
-      driver.halfLength<5&&!driver.trailer||driver.previousYield==null||time<(driver.nodeCheckAt||0))continue;
+      driver.previousYield==null||time<(driver.nodeCheckAt||0))continue;
     const c=cars.find(row=>row.id===driver.previousYield);
     if(!c||busy.has(c)||c.turnSpace||c.tailPass||c.backTo!=null||c.speed||c.still<1.5||c.impact||c.trailer||c.busLine||c.halfLength>3||
       c.leaderId!==driver.id||!touching(driver,c,.08)||touching(driver,c))continue;
     const matchingTurn=n=>c.path.nodes.find(m=>m.id===n.id&&m.turn&&ordinary(m)&&
       Math.abs(m.at-c.at)<m.width+c.halfLength+6);
-    const node=driver.path.nodes.find(n=>!n.turn&&!n.sign&&ordinary(n)&&
-      Math.abs(n.at-driver.at)<n.width+(driver.rearLength||driver.halfLength)+6&&
-      matchingTurn(n));
+    const node=driver.path.nodes.find(n=>{
+      if(n.sign||!ordinary(n)||Math.abs(n.at-driver.at)>=n.width+(driver.rearLength||driver.halfLength)+6)return false;
+      if(!n.turn)return (driver.halfLength>=5||driver.trailer)&&matchingTurn(n);
+      if(n.at>driver.at||driver.trailer||driver.busLine)return false;
+      const m=matchingTurn(n);
+      return m&&!m.sign&&m.at>c.at&&parallelTurns({car:driver,node:n},{car:c,node:m});
+    });
     if(!node)continue;
     const turn=matchingTurn(node);
     const giveWay=turn.sign;
@@ -1043,7 +1070,7 @@ function sharedNodeSpace(cars,others,track,time){
     const until=node.at+(driver.rearLength||driver.halfLength)+node.width+1;
     if(until>driver.path.length-.4||until<=driver.at)continue;
     const forward=!!driver.trailer&&!giveWay;
-    for(const d of giveWay?[.25,.5]:forward?[.5,1,1.5,2]:[1,1.5,2,2.5,3]){
+    for(const d of giveWay||node.turn?[.25,.5]:forward?[.5,1,1.5,2]:[1,1.5,2,2.5,3]){
       const stop=c.at+(forward?d:-d),waiting={...c,at:stop,original:c};
       if(forward?c.controlGap<d||c.controlSpeed<=0||!canAdvanceTo(c,stop,others):
         !canBackTo(c,stop,driver,others,track,null,giveWay))continue;
