@@ -5,6 +5,7 @@ import {mtbSpec} from './mountain-bike.mjs';
 import {motorcycleSpec} from './motorcycles.mjs';
 import {trailers} from './articulation.mjs';
 import {commercialSpec} from './commercial-dimensions.mjs';
+import {applyPaintCatalog} from './paint-options.mjs';
 
 export function createPowertrain(context){
   // ---------- 车型规格与动力总成 ----------
@@ -1161,5 +1162,6 @@ export function createPowertrain(context){
     return accel;
   }
 
+  applyPaintCatalog(CAR_SPECS);
   return { CAR_PROTO, REF_MASS, CAR_SPECS, TYRE_COMPOUNDS, factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace, engineTorque, drivenWheelRpm, totalGearRatio, stepPowertrain };
 }

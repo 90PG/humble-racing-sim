@@ -42,7 +42,7 @@ if(typeof PHYSICS_WORKER==='string'){
   game.prewarmer=RallyRuntime.createPrewarmer(game,source,navigator.hardwareConcurrency||2);
   addEventListener('pagehide',game.prewarmer.close);
 }
-// 原厂色回落：paint=spec.paintColor；roof=车顶专色 ?? 车型 accent ?? 车漆；rim=轮毂专色。
+// 原厂色回落：paint=逐车目录的发布色（spec.paintColor）；roof=车顶专色 ?? 车型 accent ?? 车漆；rim=轮毂专色。
 // 引用 CAR_SHAPES/CAR_SPECS 都在调用时（300/310 已载），300 后于此文件也没关系
 function carFactoryColor(t,part){
   const hex=part==='helmet'?0xf6f4ee:part==='suit'?0x21447d:part==='paint'?CAR_SPECS[t].paintColor

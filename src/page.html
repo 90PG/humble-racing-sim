@@ -476,9 +476,13 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 /* 颜色自定义（车库详情「外观」行）：色块 + 原生选色器。
    clip-path 会把 outline/外描边一起裁掉，选中态只能用 inset 阴影内环画 */
 .paint-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
-.paint-sw { width: 26px; height: 26px; padding: 0; border: 0; clip-path: var(--small-cut); cursor: pointer; pointer-events: auto; box-shadow: inset 0 0 0 1px #958b74; }
+.paint-group-title { flex: 0 0 100%; margin-top: 3px; color: var(--paper-dim); font-size: 11px; font-weight: 700; }
+.paint-group-title ~ .paint-group-title { margin-top: 8px; }
+.paint-current { flex: 0 0 100%; min-height: 15px; color: var(--paper-dim); font-size: 11px; }
+.paint-sw { position: relative; width: 26px; height: 26px; padding: 0; border: 0; clip-path: var(--small-cut); cursor: pointer; pointer-events: auto; box-shadow: inset 0 0 0 1px #958b74; }
 .paint-sw:hover { box-shadow: inset 0 0 0 1px #958b74, inset 0 0 0 3px #fff9eb; }
 .paint-sw.on { box-shadow: inset 0 0 0 1px #958b74, inset 0 0 0 4px var(--amber); }
+.paint-sw.press::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 1px #182832; }
 .paint-custom { display: inline-flex; align-items: center; gap: 5px; color: var(--paper-dim); font-size: 11px; font-weight: 700; cursor: pointer; }
 .paint-custom input[type="color"] { width: 26px; height: 26px; padding: 0; border: 1px solid #958b74; background: #fff9eb; cursor: pointer; }
 .paint-custom.on { color: var(--ink); }
