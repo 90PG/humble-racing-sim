@@ -16,17 +16,24 @@ const spread=['spread','reunion'].includes(group);
 const ids=spread?['A','D','G',group==='spread'?'H':'E']:Array(seats).fill('A');
 const anchors=names=>names.map(id=>({id,...point(id).observedRuntimeRoad.position,way:point(id).observedRuntimeRoad.way}));
 
-function observe({group,index}){
-  const w=game.roadWorld;
-  const m=window.metrics={up:0,down:0,queue:0,steps:[],frames:[],ack:[],draw:[],cost:[],contacts:[],peaks:0,
-    events:new Set(),collisions:0,crossings:0,swaps:0,air:0,waiting:0,peakSpeed:0,input:new Map(),controls:0,
-    identityHistory:[],identitySignature:null,seatHistory:[],crossingTicks:[]};
-  if(w.host){
+// An empty area can legitimately stay on the opening baseline for several
+// seconds. Watch the original publication, before the first simulation step.
+function observePublications(){
+  const start=startRoadTraffic;
+  startRoadTraffic=(w,message)=>{
+    start(w,message);
+    if(!w.host)return;
+    const m=window.pressureHistory={identityHistory:[],identitySignature:null,seatHistory:[]};
     // Record the expected set before encoding. A global subset check would
     // accept a completely empty client or a car sent to the wrong window.
     const send=w.streams.send.bind(w.streams),last=new Map();
     w.streams.send=packet=>{
       const {tick,rows,peers,events=[],target}=packet;
+      if(m.identitySignature===null){
+        const ids=rows.map(c=>c.tripId).sort();
+        m.identityHistory.push([tick,ids]);
+        m.identitySignature=ids.join('\0');
+      }
       const important=new Set(events.map(e=>e.id));
       for(const {id,position,away} of peers){
         if(away||target!=null&&target!==id)continue;
@@ -40,6 +47,19 @@ function observe({group,index}){
       }
       return send(packet);
     };
+  };
+}
+
+function observe({group,index}){
+  const w=game.roadWorld;
+  const m=window.metrics={up:0,down:0,queue:0,steps:[],frames:[],ack:[],draw:[],cost:[],contacts:[],peaks:0,
+    events:new Set(),collisions:0,crossings:0,swaps:0,air:0,waiting:0,peakSpeed:0,input:new Map(),controls:0,
+    crossingTicks:[]};
+  if(w.host){
+    Object.assign(m,window.pressureHistory);
+    if(m.identityHistory[0]?.[0]!==0||w.streams.stats().some(({id})=>
+      !m.seatHistory.some(([tick,seat])=>tick===0&&id===seat)))
+      throw Error('Missing opening traffic observation');
   }
   function connect(){
     const ws=net.ws;
@@ -274,6 +294,7 @@ await roomPages(async({open,relay,browser})=>{
     },seed);
   }
   const config=group==='spread'?{traffic:'busy',time:'night',weather:'rain'}:{traffic:trafficMode,time:'morning'};
+  await h.evaluate(observePublications);
   const code=await roadStart(pages,ids,config);
   const fifth=await rejectExtra(h,relay,code);
   await h.evaluate(()=>game.traffic.addressesLoaded);
