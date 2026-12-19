@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 
 const round=v=>Math.round(v*100)/100;
-// Count overlapping long draw intervals when all four pages
+// Count overlapping long draw intervals when all pages
 // shared at least 100 ms without a new draw. Older logs have no times.
 function commonPauses(trace,each){
   if(!trace[0].rows.every(row=>Array.isArray(row.slowDraws)))return null;
@@ -15,7 +15,7 @@ function commonPauses(trace,each){
     return gaps;
   });
   let count=0;
-  const index=[0,0,0,0];
+  const index=each.map(()=>0);
   while(intervals.every((list,i)=>index[i]<list.length)){
     const active=intervals.map((list,i)=>list[index[i]]);
     const end=Math.min(...active.map(r=>r[1]));
@@ -25,10 +25,31 @@ function commonPauses(trace,each){
   return count;
 }
 
+// The publication tick and display clock can differ even on localhost.
+// A history row applies until the next recorded change, inclusive of its start.
+function upperBound(history,tick){
+  let lo=0,hi=history.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(history[mid][0]<=tick)lo=mid+1;else hi=mid;
+  }
+  return lo;
+}
+function identitiesAt(history,tick,source){
+  const n=upperBound(history,tick);
+  assert.ok(n,'missing '+source+' identity history at tick '+tick);
+  return history[n-1];
+}
+
 export function summary(run){
-  const {group,trace,final,elapsed,perf,transfers,budget}=run;
+  const {group,trace,final,elapsed,perf,transfers,budget,seats=4}=run;
   assert.ok(final&&budget,'The run is still in progress');
-  assert.ok(elapsed>=1200&&final.length===4,'A smoke test is not a full pressure run');
+  assert.ok(elapsed>=1200&&final.length===seats&&(seats===4||seats===2&&group==='weak'),
+    'A smoke test is not a full pressure run');
+  assert.ok(trace.length&&trace.every(t=>t.rows.length===seats),'incomplete pressure samples');
+  const host=trace.map(t=>t.rows[0]),record=host.concat(final[0]);
+  const history=record.flatMap(r=>r.identityHistory||[]);
+  const directed=record.flatMap(r=>r.seatHistory||[]);
   const each=final.map((last,i)=>{
     const rows=trace.map(t=>t.rows[i]),stats=perf[i];
     const heap=rows.map(r=>r.heap/1e6).filter(Number.isFinite);
@@ -36,42 +57,29 @@ export function summary(run){
     const peak=k=>Math.max(...rows.map(s=>s[k]));
     assert.equal(new Set(contacts.map(JSON.stringify)).size,contacts.length,'repeated contact at one tick');
     for(const row of [...rows,last]){
-      assert.equal(row.people,4);
+      assert.equal(row.people,seats);
       assert.equal(row.air,0,'ground error at tick '+row.tick);
       assert.ok(row.detail<=64);
       assert.equal(new Set(row.ids).size,row.ids.length);
     }
-    const host=trace.map(t=>t.rows[0]);
-    // A driver's 20 Hz clock can be newer than its 12 Hz traffic sample.
-    // Compare live identities only at the traffic publication tick. The
-    // final baseline has been received by every seat, even in older logs.
     let matched=0;
     if(i){
-      const subset=(r,owner)=>{
-        const trips=new Set(owner.ids);
-        for(const id of r.ids)assert.ok(trips.has(id),'unknown trip '+id+' at tick '+owner.tick);
-      };
-      const history=trace.flatMap(t=>t.rows[0].identityHistory||[])
-        .concat(final[0].identityHistory||[]).sort((a,b)=>a[0]-b[0]);
-      assert.ok(history.length,'missing host identity history');
-      const ownerAt=tick=>{
-        let lo=0,hi=history.length;
-        while(lo<hi){const mid=(lo+hi)>>1;if(history[mid][0]<=tick)lo=mid+1;else hi=mid}
-        assert.ok(lo>0,'missing host identity history at tick '+tick);
-        const [ownerTick,ids]=history[lo-1];
-        return {tick:ownerTick,ids};
-      };
-      for(const r of rows){
-        if(r.trafficTick==null)continue;
-        subset(r,ownerAt(r.trafficTick));
+      // These scenarios create the seats in order and resume the original seat.
+      const seat=directed.filter(([,id])=>id===i+1).map(([tick,,ids])=>[tick,ids]);
+      for(const r of rows.concat(last)){
+        const tick=r.trafficTick;
+        assert.ok(Number.isInteger(tick)&&tick>=0&&tick<=final[0].tick,'invalid traffic tick '+tick);
+        const [ownerTick,ids]=identitiesAt(history,tick,'host');
+        const all=new Set(ids);
+        for(const id of r.ids)assert.ok(all.has(id),'unknown trip '+id+' at tick '+ownerTick);
+        // All cars should be in range in the single-intersection cluster.
+        const expected=group==='cluster'?ids:identitiesAt(seat,tick,'seat')[1];
+        const got=new Set(r.ids);
+        for(const id of expected)assert.ok(got.has(id),'missing trip '+id+' at tick '+tick+' for seat '+(i+1));
+        assert.equal(got.size,expected.length,'unexpected trip at tick '+tick+' for seat '+(i+1));
         matched++;
       }
-      if(last.trafficTick!=null){
-        assert.equal(last.trafficTick,final[0].tick);
-        subset(last,ownerAt(last.trafficTick));
-        matched++;
-      }
-      assert.equal(matched,rows.length+1,'every guest sample must match the authoritative identity set');
+      assert.equal(last.trafficTick,final[0].tick);
     }
     const lag=rows.map((r,j)=>host[j].tick-r.tick);
     const delays=rows.filter(r=>!r.stalled&&r.socket===1);
@@ -106,25 +114,27 @@ export function summary(run){
   let reconnect;
   if(group==='weak'){
     assert.ok(run.recovered>=5000&&run.recovered<15000);
-    const before=trace.find(t=>t.elapsed>=run.dropped);
-    const resume=trace.find(t=>t.elapsed>=run.dropped+5&&t.rows[2].socket===1&&
-      !t.rows[2].stalled&&t.rows[2].base>before.rows[2].base);
+    const dropped=Math.min(2,seats-1);
+    const before=trace.find(t=>t.elapsed>=run.dropped).rows[dropped];
+    const resume=trace.find(t=>t.elapsed>=run.dropped+5&&t.rows[dropped].socket===1&&
+      !t.rows[dropped].stalled&&t.rows[dropped].base>before.base);
     assert.ok(resume,'resumed reader must receive a new base');
-    // Ignore events before the replacement base. They must not be
-    // played as present-time effects. Compare subsequent crossings only
-    // when the host and returning reader were sampled at the same tick.
-    const aligned=trace.filter(t=>t.elapsed>resume.elapsed&&t.rows[0].tick===t.rows[2].tick);
+    // Count only crossings the reader could have received, including for a
+    // two-seat run where the returning driver is also the delayed driver.
+    const crossings=record.flatMap(r=>r.crossingTicks||[]).map(t=>[t]);
+    assert.equal(crossings.length,final[0].crossings,'missing host crossing history');
+    const aligned=trace.filter(t=>t.elapsed>resume.elapsed).map(t=>t.rows[dropped]);
     assert.ok(aligned.length,'no aligned crossing samples after recovery');
-    const missed=final[0].crossings-final[2].crossings;
+    const missed=final[0].crossings-final[dropped].crossings;
     assert.ok(missed>=0);
-    for(const t of aligned)assert.equal(t.rows[0].crossings-t.rows[2].crossings,missed,
-      'crossing difference changed after recovery at tick '+t.rows[0].tick);
-    for(const i of [1,3])assert.equal(final[i].crossings,final[0].crossings);
-    reconnect={confirmedMs:round(run.recovered),oldBase:before.rows[2].base,newBase:resume.rows[2].base,
-      firstSampleTick:resume.rows[2].tick,missedCrossings:missed,alignedSamples:aligned.length};
+    for(const r of aligned)assert.equal(upperBound(crossings,r.trafficTick)-r.crossings,missed,
+      'crossing difference changed after recovery at tick '+r.trafficTick);
+    for(let i=1;i<seats;i++)if(i!==dropped)assert.equal(final[i].crossings,final[0].crossings);
+    reconnect={confirmedMs:round(run.recovered),oldBase:before.base,newBase:resume.rows[dropped].base,
+      firstSampleTick:resume.rows[dropped].tick,missedCrossings:missed,alignedSamples:aligned.length};
   }
   assert.equal(run.fifth,'full');
-  return {group,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
+  return {group,seats,traffic:run.input.climate?.traffic,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
     rate:round(budget.rate),budget,waitCycle:final[0].waitCycle,longestStop:final[0].stop,detail:final[0].detailStats,each,
     commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
@@ -134,12 +144,13 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   for(const dir of process.argv.slice(2)){
     const read=name=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
     const browser=read('browser');
-    assert.equal(browser.diagnostics.length,4);
+    const run=read('pressure');
+    assert.equal(browser.diagnostics.length,run.seats??4);
     for(const p of browser.diagnostics){
       assert.deepEqual(p.errors,[]);
       assert.ok(p.sockets.length&&p.sockets.every(url=>new URL(url).hostname==='127.0.0.1'));
     }
-    const data=summary(read('pressure'));
+    const data=summary(run);
     writeFileSync(join(dir,'summary.json'),JSON.stringify(data,null,2));
     console.log(data.group,data.rate,'Hz',data.budget);
     console.table(data.each.map(({role,stepMs,drawMs,drawPauses,upKB,downKB,ackMs,contacts,crossings})=>
