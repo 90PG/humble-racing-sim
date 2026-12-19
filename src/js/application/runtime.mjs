@@ -57,7 +57,7 @@ export {installPauseIcons,wheelIcon} from '../presentation/hud/pause-map.mjs';
 export {installReplay} from '../presentation/replay.mjs';
 export {createPrewarmer} from './prewarm.mjs';
 export {makeFpsMeter} from '../presentation/hud/fps.mjs';
-export {scheduleFrame,createFrameLoop} from './frame.mjs';
+export {scheduleFrame,createFrameLoop,createRoadFrameTime} from './frame.mjs';
 export {RaceController} from './race/controller.mjs';
 export {showGhost} from '../presentation/ghost.mjs';
 export {raceDisplay} from '../presentation/hud/race-results.mjs';

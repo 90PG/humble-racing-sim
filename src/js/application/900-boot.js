@@ -10,6 +10,8 @@ function startFrames(meter){
     input:game.input,race:game.race,replay:game.replay,meter,
     shortcuts:handleShortcuts,
     pausedByHost:()=>net.on&&net.hostPaused,
+    roadHostClock:()=>game.roadWorld?.host&&net.fleetReady&&!net.recovering&&!net.hostAway?
+      game.roadWorld.clock:null,
     scene:{
       camera(dt,focus){
         if(flying){updatePlaneCamera(dt);renderTraffic();return}
