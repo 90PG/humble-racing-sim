@@ -268,7 +268,10 @@ function turnSweep(turn,approach){
     stops.push({...waiting});
   }
   const sweep={setback:0,end:turn.node.at};
-  const end=Math.min(tractor.path.length,turn.node.at+reach);
+  // At a short trip's destination the two routes can join again after
+  // the truck circles a block. Reserve only until the rigid body clears.
+  const end=Math.min(tractor.path.length,turn.node.at+
+    (approach.arrival?2*tractor.halfLength+turn.node.width:reach));
   for(let at=tractor.at;at<=end;at+=.5){
     tractor.at=at;
     trafficPose(tractor);
@@ -281,6 +284,50 @@ function turnSweep(turn,approach){
   }
   cached.set(approach.node,sweep);
   return sweep;
+}
+
+// A trip can end on the other half of a divided street before reaching
+// the junction. Use its last lane point as the limit of the approach.
+function reserveShortArrival(turn,cars,others){
+  const {car:truck,node}=turn;
+  if(truck.trailer||truck.halfLength<5||truck.impact)return;
+  for(const c of cars){
+    if(c===truck||c.trailer||c.busLine||c.impact||c.halfLength>3||
+      c.path.length-c.at>20||c.path.nodes.some(n=>n.id===node.id))continue;
+    const end=c.path.points.at(-1);
+    if((end.x-node.point.x)**2+(end.z-node.point.z)**2>(node.width+3)**2||
+      Math.abs(end.y-node.point.y)>1.65||c.edge.road!==end.edge.road)continue;
+    // Use the fixed incoming heading even after the truck begins turning.
+    if(c.fx*node.fx+c.fz*node.fz>-.7)continue;
+    const sweep=turnSweep(turn,{car:c,node:end,arrival:true});
+    if(!sweep.setback||truck.at>sweep.end)continue;
+    const stop=end.at-sweep.setback,room=stop-c.at;
+    if(room<0){
+      // If both noses have already stopped at the footprint guard, only
+      // back up within this lane and never reverse across a control point.
+      if(room< -3||c.speed||truck.speed||c.still<1.5||truck.still<1.5||
+        c.previousYield!==truck.id||truck.previousYield!==c.id||
+        stop<c.path.points[0].at||c.controlGap<=0||truck.controlGap<=0||
+        c.path.nodes.some(n=>n.at>=stop-c.halfLength&&n.at<=c.at)||
+        c.path.signs.some(s=>s.at>=stop-c.halfLength&&s.at<=c.at)||
+        c.path.changes?.some(m=>m.end>=stop&&m.start<=c.at))continue;
+      const probe={...c};
+      let free=true;
+      for(let at=c.at;at>stop;){
+        probe.at=at=Math.max(stop,at-.1);
+        trafficPose(probe);
+        if(probe.edge.road!==end.edge.road||others.some(b=>b!==c&&touching(probe,b,b===truck ? .035 : .5))){
+          free=false;break;
+        }
+      }
+      if(!free)continue;
+      c.backTo=stop;
+      truck.leaderId=c.id;
+      constrain(truck,0,'yield');
+    }
+    if(room<=c.gap)c.leaderId=truck.id;
+    constrain(c,room,'yield');
+  }
 }
 
 function reserveWideTurn(turn,rows){
@@ -483,7 +530,10 @@ function junctions(cars,players,track,others){
   // priority over the very approach that could clear that link.
   for(const rows of groups.values()){
     for(const row of rows){
-      if(row.wideTurn)reserveWideTurn(row,rows);
+      if(row.wideTurn){
+        reserveWideTurn(row,rows);
+        reserveShortArrival(row,cars,others);
+      }
       if(row.offsetTurn)reserveOffsetCrossing(row,rows);
     }
     // A cab that has left the junction only reserves its actual swept lane.
@@ -722,6 +772,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
   for(const car of cars){
     lookAhead(car,others,players,track,time,dt,requests);
     car.yielding=null;
+    car.backTo=null;
   }
   for(const {front,back,room} of requests){
     if(room>=back.gap||front.controlGap<=0&&front.reason!=='yield')continue;
@@ -737,7 +788,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
   for(const c of cars){
     const previous=c.speed;
     const speed=Math.min(previous+dt*2.05,Math.max(previous-dt*5.5,c.target),c.limit/3.6);
-    const move=Math.min(c.gap,(previous+speed)*dt*.5);
+    const move=c.backTo==null?Math.min(c.gap,(previous+speed)*dt*.5):Math.max(c.backTo-c.at,-crawlSpeed*dt);
     const hit=c.impact;
     if(hit){
       // Damped suspension of the lane offset. Keep post-impact motion even
@@ -752,9 +803,9 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
     }
     const start=c.at,previousTrailer=c.trailer;
     c.at+=move;
-    c.speed=move>=c.gap?0:speed;
+    c.speed=move<0||move>=c.gap?0:speed;
     trafficPose(c);
-    if(move>0&&!hit){
+    if(move!==0&&!hit){
       // The slow pass still checks a positive gap on every physical step.
       const waiting=c.speed<=crawlSpeed&&c.tailPass?.waiting;
       for(const b of others){

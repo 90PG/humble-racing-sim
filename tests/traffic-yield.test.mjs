@@ -350,6 +350,80 @@ test('long rigid axle fitting preserves impact offsets, route station and the fu
   }
 });
 
+// Huia Place, seed 3604040467, tick 3960. The small car's journey
+// terminates three metres ahead on a separate way, before the shared node.
+function huia(start=0){
+  function lane(c,coords,split,ids){
+    const edges=ids.map(id=>({road:{id,rank:5},dir:1,lane:0,limit:30}));
+    const points=coords.map(([x,z,d],i)=>({x,z,at:15+d,y:4,edge:edges[+(i>split)],cap:7}));
+    edges[0].start=points[0].at;
+    edges.at(-1).end=points.at(-1).at;
+    const nodes=[];
+    if(edges.length===2){
+      const edge=edges[0],at=points[split].at;
+      edge.end=edges[1].start=at;
+      points.splice(split+1,0,{...points[split],edge:edges[1]});
+      nodes.push({id:123415,edge,at,width:3.4,point:{x:3.78125,y:4,z:-.30859},
+        turn:1,fx:.198824,fz:-.980035,rank:5,offset:2.014});
+    }
+    Object.assign(c,{at:15-start,ptr:0,pace:1,still:start?0:7,speed:start?3:0,
+      reason:start?'':'yield',path:{nodes,points,edges,changes:[],signs:[],length:edges.at(-1).end}});
+    trafficPose(c);
+    return c;
+  }
+  const truck=lane({id:2638,leaderId:2131,type:'milktruck',halfLength:6.76,halfWidth:1.245},[
+    [-.198,10.912,-10.016],[.267,8.601,-7.658],[.724,6.291,-5.304],[1.043,4.064,-3.053],
+    [1.311,1.928,-.901],[1.691,-.137,1.199],[1.578,-1.471,2.538],[1.526,-2.914,3.981],
+    [1.368,-4.053,5.132],[1.186,-5.306,6.398],[.109,-7.389,8.742],[-.996,-9.233,10.892],
+    [-2.09,-11.013,12.981],[-2.944,-12.587,14.772],[-3.41,-14.047,16.305],[-3.408,-15.447,17.704],
+    [-2.985,-16.813,19.135],[-2.141,-17.972,20.569],[-.998,-18.776,21.966],[.337,-19.203,23.368],
+    [1.822,-19.127,24.855],[3.25,-18.626,26.368],[4.297,-17.619,27.821],[5.061,-16.31,29.336],
+    [5.448,-15,30.702],[5.439,-13.286,32.416],[5.25,-11.566,34.146],[4.934,-9.858,35.884],
+    [4.433,-8.063,37.747],[3.863,-6.255,39.642],[3.3,-4.442,41.541]
+  ],5,[1429645978,1429645980]);
+  const car=lane({id:2131,leaderId:2638,type:'zc31s',halfLength:1.95,halfWidth:.8475},[
+    [4.297,-17.619,-10.678],[5.061,-16.31,-9.163],[5.448,-15,-7.798],[5.439,-13.286,-6.083],
+    [5.25,-11.566,-4.353],[4.934,-9.858,-2.616],[4.433,-8.063,-.752],[3.863,-6.255,1.143],[3.3,-4.442,3.042]
+  ],8,[1429645979]);
+  return {car,truck};
+}
+
+test('a Huia Place arrival leaves space for a tanker even without a common route node',()=>{
+  for(const start of [0,6])for(const reverse of [false,true]){
+    const {car,truck}=huia(start),cars=reverse?[car,truck]:[truck,car];
+    const crossings=[];
+    let closest=car.at,backed=0;
+    for(let tick=0;tick<1200;tick++){
+      const prev=car.at;
+      advanceTraffic(cars,[],{},tick/60,1/60,e=>crossings.push(e.node));
+      assert.ok(!footprintContact(car,truck),'body overlap at '+tick);
+      assert.ok(prev-car.at<=.01,'retreated too fast');
+      backed+=Math.max(0,prev-car.at);
+      closest=Math.min(closest,car.at);
+      if(car.at>=car.path.length-.4&&truck.at>28)break;
+    }
+    assert.ok(car.at>=car.path.length-.4&&truck.at>28,
+      JSON.stringify({start,reverse,truck:truck.at,car:car.at,closest}));
+    assert.ok(start?backed===0:backed>0&&backed<=3);
+    assert.deepEqual(crossings,[123415]);
+  }
+});
+
+test('a wedged arrival cannot reverse across a junction, another vehicle or a player',()=>{
+  for(const kind of ['node','npc','player']){
+    const {car,truck}=huia();
+    const cars=[truck,car],players=[];
+    const rear={...car,id:999,at:car.at-4.7,haltAt:[car.at-4.7],haltUntil:100};
+    trafficPose(rear);
+    if(kind==='node')car.path.nodes.push({id:1,at:car.at-.75,edge:car.edge,point:rear,width:2,turn:0,fx:car.fx,fz:car.fz});
+    if(kind==='npc')cars.push(rear);
+    if(kind==='player')players.push({...rear,seat:0,id:-1});
+    for(let tick=0;tick<240;tick++)advanceTraffic(cars,players,{},tick/60,1/60);
+    assert.equal(car.at,15,kind);
+    assert.ok(!footprintContact(car,truck));
+  }
+});
+
 // The Terrace joins the outer lane of Bowen Street at an acute angle.
 // The following car used to enter while the bus waited for the first car.
 function bowenMerge(busBack,mainBack,speed){
