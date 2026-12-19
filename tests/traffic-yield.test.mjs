@@ -557,25 +557,51 @@ function bowenQueue(){
   return cars;
 }
 
-test('stopped passenger cars at the Bowen Street taper clear the junction in either update order',()=>{
-  for(const reversed of [false,true]){
-    const cars=bowenQueue(),order=[];
+test('passenger cars reaching the Bowen Street taper clear the junction in either update order',()=>{
+  for(const reversed of [false,true])for(const [speed,turnBack,straightBack] of [
+    [0,0,0],[0,.2,-.05],[0,.5,-.05],[3,0,0],[3,.5,0],[6,.1,0],[6,2,3],[0,0,2],[3,.5,2],
+    [0,-.035,0],[0,-.035,1.4],[0,0,1.6],[3,.05,1.6]
+  ]){
+    const cars=bowenQueue(),[turn]=cars,order=[];
+    for(const c of cars){
+      c.at-=c===turn?turnBack:straightBack;
+      c.speed=speed;
+      trafficPose(c);
+    }
     if(reversed)cars.reverse();
     for(let tick=0;tick<1200;tick++){
       advanceTraffic(cars,[],{},tick/60,1/60,e=>order.push(e.id));
       for(const [i,c] of cars.entries())for(const b of cars.slice(i+1))assert.ok(!footprintContact(c,b,.035));
       if(cars.every(c=>c.at>52))break;
     }
-    assert.ok(cars.every(c=>c.at>52),JSON.stringify(cars.map(c=>[c.id,c.at,c.reason,c.leaderId])));
-    assert.equal(order[0],4176);
+    assert.ok(cars.every(c=>c.at>52),JSON.stringify({speed,turnBack,straightBack,
+      cars:cars.map(c=>[c.id,c.at,c.reason,c.leaderId])}));
+    if(straightBack<=0)assert.equal(order[0],4176);
     assert.deepEqual(order.toSorted(),[4176,5479,7195]);
   }
 });
 
-test('the merge clearance respects a red light, a stopped player and insufficient lateral space',()=>{
-  for(const block of ['red','player','clearance']){
+test('a tight merge checks the whole sweep with the same clearance as a normal step',()=>{
+  for(const wider of [.018,.022]){
     const cars=bowenQueue(),[turn,through]=cars;
-    if(block==='clearance')through.halfWidth+=.018;
+    through.halfWidth+=wider;
+    const start=through.at,probe={...through,at:start+2.95};
+    trafficPose(probe);
+    assert.ok(!footprintContact(turn,through,.035));
+    const blocked=!!footprintContact(turn,probe,.035);
+    assert.equal(blocked,wider===.022);
+    for(let i=0;i<480;i++){
+      advanceTraffic(cars,[],{},i/60,1/60);
+      assert.ok(!footprintContact(turn,through,.035));
+    }
+    if(blocked)assert.equal(through.at,start);
+    else assert.ok(through.at>40);
+  }
+});
+
+test('the merge clearance respects a red light and a stopped player',()=>{
+  for(const block of ['red','player']){
+    const cars=bowenQueue(),[turn,through]=cars;
     assert.ok(!footprintContact(turn,through,.035));
     const at=through.at,start=turn.at;
     const player={...through,id:-1,seat:0,at:at+7};
