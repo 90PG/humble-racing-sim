@@ -2,7 +2,7 @@ import {trafficDemand} from './traffic-demand.mjs';
 import {trafficProfiles} from './traffic-profiles.mjs';
 import {journeyFor,bindJourney,advanceJourney,trafficReplica} from './traffic-trips.mjs';
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
-import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,directedTrafficTrip} from './traffic-route.mjs';
+import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSameLevel,directedTrafficTrip} from './traffic-route.mjs';
 import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
 
 import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
@@ -97,7 +97,7 @@ const distance2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 // not cut into a queue or appear just ahead of a fast approaching vehicle.
 function obstructsEntry(c,b){
   const dx=b.x-c.x,dz=b.z-c.z;
-  if(Math.abs(c.y-b.y)>2)return false;
+  if(!trafficSameLevel(c,b,2))return false;
   const separation=dx*dx+dz*dz;
   const length=(c.rearLength||c.halfLength)+(b.rearLength||b.halfLength);
   if(separation<(length+1.6)**2)return true;

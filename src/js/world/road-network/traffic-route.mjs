@@ -402,6 +402,25 @@ export function pathIndex(path,at,i=0){
   return i;
 }
 
+// A cab and the car behind its semitrailer can be on the same steep
+// street with their origins several metres apart vertically. Compare at
+// the occupied part of the lane, without increasing the deck tolerance.
+export function trafficSameLevel(a,b,tolerance){
+  if(Math.abs(a.y-b.y)<=tolerance)return true;
+  return trailerAtLevel(a,b,tolerance)||trailerAtLevel(b,a,tolerance);
+}
+function trailerAtLevel(truck,other,tolerance){
+  if(!truck.trailer||!truck.path||!truck.rearLength)return false;
+  const behind=(truck.x-other.x)*truck.fx+(truck.z-other.z)*truck.fz;
+  if(behind<=0)return false;
+  const at=truck.at-Math.min(behind,truck.rearLength);
+  const points=truck.path.points;
+  const i=pathIndex(truck.path,at,truck.ptr),p=points[i],q=points[i+1];
+  // The trailer can extend past the first lane point on promotion.
+  const height=p.y+(q.y-p.y)*(at-p.at)/(q.at-p.at||1);
+  return Math.abs(height-other.y)<=tolerance;
+}
+
 export function trafficPose(car){
   const {path,at}=car;
   const i=car.ptr=pathIndex(path,at,car.ptr),a=path.points[i],b=path.points[i+1];

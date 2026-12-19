@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createTraffic} from '../src/js/world/road-network/traffic.mjs';
 import {lanePath,nearby,roadFixture,player} from './fixtures/traffic-world.mjs';
-import {planTrip} from '../src/js/world/road-network/traffic-route.mjs';
+import {planTrip,trafficPose,trafficSameLevel} from '../src/js/world/road-network/traffic-route.mjs';
 
 function fleet(ready,rows,options={}){
   const track=roadFixture({way:700,x:20000,n:2,more:rows.map(([x,z],i)=>[i+1,x,z,120])});
@@ -86,4 +86,39 @@ test('A: approaching a tunnel exit at speed needs reliable cover plus safe time 
   const flow=fleet(()=>true,[[0,165],[0,346]],{occluded:()=>true});
   flow.tick(.05,0,[player(1,0,0,5)],'normal');
   assert.equal(flow.cars.length,2);
+});
+
+// Aurora Terrace, seed 1174824705. At tick 12180 the two centres were
+// 10.56 m apart and 2.32 m apart vertically, on the same downhill lane.
+test('a coarse trip cannot become a detailed car inside a trailer on a grade',()=>{
+  for(const grade of [-.22,.22])for(const bridge of [false,true])for(const reversed of [false,true]){
+    const rows=[[0,-180],[0,-190.56]];
+    if(reversed)rows.reverse();
+    const flow=fleet(()=>true,rows);
+    const truck=flow.population[reversed?1:0];
+    Object.assign(truck,{type:'fv2653',halfLength:3.415,rearLength:13.94,halfWidth:1.245});
+    for(const s of flow.track.samples){
+      const above=s.road!==truck.id+1&&bridge;
+      s.p.y=(s.p.z+180)*grade+(above?6:0);
+    }
+    flow.tick(1/60,0,player(1,0,0),'normal');
+    assert.equal(flow.cars.length,bridge?2:1,JSON.stringify({grade,bridge,reversed}));
+    if(!bridge)assert.ok(flow.population.find(c=>!c.path)?.retryAt>0);
+  }
+});
+
+test('two semitrailers on either side of a crest or dip share a deck in either update order',()=>{
+  for(const sign of [-1,1]){
+    const points=Array.from({length:41},(_,i)=>({x:0,z:i,at:i,y:sign*.25*Math.abs(i-17),edge:{limit:50}}));
+    function rig(at,level=0){
+      const c={type:'fv2653',at,path:{points},ptr:0,rearLength:13.94,speed:0};
+      trafficPose(c);
+      c.y+=level;
+      if(level)c.path={points:points.map(p=>({...p,y:p.y+level}))};
+      return c;
+    }
+    const front=rig(18),rear=rig(5),bridge=rig(5,6*sign);
+    for(const [a,b] of [[rear,front],[front,rear]])assert.ok(trafficSameLevel(a,b,1.65));
+    for(const [a,b] of [[bridge,front],[front,bridge]])assert.equal(trafficSameLevel(a,b,1.65),false);
+  }
 });
