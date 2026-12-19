@@ -12,7 +12,7 @@ try{
   page.on('console',m=>{if(m.text().startsWith('queue'))console.log(m.text())});
   await page.evaluate(observeQueues);
   await page.exposeFunction('saveQueues',data=>report('pending-queues',data));
-  const result=await page.evaluate(async({seed,seconds,anchor,weak})=>{
+  const result=await page.evaluate(async({seed,seconds,anchor,weak,traffic})=>{
     game.race.pause();
     game.post.render=()=>{};
     const windows=NATIONS.nz.createRoadWindows();
@@ -24,7 +24,7 @@ try{
     const flow=roomTraffic({role:'host',round:1,seed,windows});
     await flow.addressesLoaded;
     const records=[],progress=[],recent=[];
-    let peak=0,stuck=0,stop;
+    let peak=0,stuck=0,stop,unobserved;
     function inspect(c){
       const road=e=>({id:e.road.id,label:e.road.label,dir:e.dir,lane:e.lane,rank:e.road.rank});
       const {id,type,reason,leaderId,x,y,z,at,fx,fz,halfLength,halfWidth,rearLength,trailer,
@@ -39,10 +39,10 @@ try{
     }
     for(let i=1;i<=seconds*60;i++){
       const time=i/60;
-      flow.tickPlayers(1/60,time,players,'auto',{hour:8,serviceHour:8+time/3600,wet:0,rain:0});
+      flow.tickPlayers(1/60,time,players,traffic,{hour:8,serviceHour:8+time/3600,wet:0,rain:0});
       if(i%60)continue;
       const measured=window.observeQueue(i,flow.cars);
-      stuck=measured.peak.seconds;stop=measured.longest;
+      stuck=measured.peak.seconds;stop=measured.longest;unobserved=measured.unobserved;
       recent.push([time,flow.cars.map(c=>[c.id,c.at,c.speed,c.reason,c.leaderId,c.gap,c.controlGap,c.still])]);
       if(recent.length>24)recent.shift();
       for(const {key,age,ids:members} of measured.samples){
@@ -61,8 +61,9 @@ try{
       }
     }
     flow.dispose();windows.clear();
-    return {seed,seconds,stuck,stop,peak,records,progress};
-  },{seed,seconds,weak:process.env.GROUP==='weak',anchor:point('A').observedRuntimeRoad.position});
+    return {seed,seconds,traffic,stuck,stop,peak,records,progress,unobserved};
+  },{seed,seconds,weak:process.env.GROUP==='weak',traffic:process.env.PRESSURE_TRAFFIC||'auto',
+    anchor:point('A').observedRuntimeRoad.position});
   report('queues',result);
   assert.ok(result.peak>30);
   assert.ok(result.stuck<60,'A motionless cycle of NPCs must not persist for a minute');

@@ -135,7 +135,8 @@ export function summary(run){
   }
   assert.equal(run.fifth,'full');
   return {group,seats,traffic:run.input.climate?.traffic,elapsed,seed:run.input.seed,build:run.input.build,renderer:run.renderer,drawEvery:run.drawEvery,
-    rate:round(budget.rate),budget,waitCycle:final[0].waitCycle,longestStop:final[0].stop,detail:final[0].detailStats,each,
+    rate:round(budget.rate),budget,waitCycle:final[0].waitCycle,unobserved:final[0].unobserved,
+    longestStop:final[0].stop,detail:final[0].detailStats,each,
     commonPauses100:commonPauses(trace,each),
     ...(transfers.length?{transferSeconds:transfers.map(t=>round(t.end-t.start))}:{}),
     ...(reconnect?{recoveryMs:reconnect.confirmedMs,reconnect}:{})};

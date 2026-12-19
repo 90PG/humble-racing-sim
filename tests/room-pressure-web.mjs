@@ -97,8 +97,9 @@ function observe({group,index}){
   // count as a stopped driver, and following a queue is not a cycle.
   m.waitCycle={seconds:0};
   function measureQueue(tick,cars){
-    const {peak,longest,samples}=window.observeQueue(tick,cars);
+    const {peak,longest,samples,unobserved}=window.observeQueue(tick,cars);
     m.waitCycle=peak;
+    m.unobserved=unobserved;
     m.stop=longest;
     for(const {ids,age} of samples){
       const pair=cars.filter(c=>ids.includes(c.id));
@@ -184,7 +185,8 @@ function observe({group,index}){
     const stats={tick:w.clock.tick,trafficTick:w.host?w.clock.tick:w.reader.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
       ...(w.host?{identityHistory:m.identityHistory.splice(0),seatHistory:m.seatHistory.splice(0),
         crossingTicks:m.crossingTicks.splice(0)}:{}),
-      waitCycle:m.waitCycle,stop:m.stop,cycles:m.incidents?.splice(0),pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
+      waitCycle:m.waitCycle,unobserved:m.unobserved,stop:m.stop,cycles:m.incidents?.splice(0),
+      pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
       detailStats:flow.demand?.snapshot().detail,contacts:m.contacts.splice(0),
       draw:m.draw.splice(0),cost:m.cost.splice(0),slowDraws:slowDraws.splice(0),
