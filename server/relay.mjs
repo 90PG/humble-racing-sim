@@ -12,7 +12,7 @@
 import { roadOutbox, roomConfig, invalidateLobby, lobbyControl, roadControl, tentativeGrid } from './room.mjs';
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 
 const root = resolve(process.argv[2] ?? '.');
@@ -100,6 +100,7 @@ const cleanName = v => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().
 const cleanCar = v => /^[a-z0-9-]{1,24}$/.test(String(v)) ? String(v) : 'c6z06';
 
 const roadLimit=process.env.RELAY_ROAD_CAPACITY==='4'?4:2;
+const roadDrain=process.env.RELAY_ROAD_DRAIN_FILE;
 const mismatch=(room,msg)=>{
   if((msg.v??1)!==(room.meta?.v??1))return 'protocol';
   if(!room.meta)return;
@@ -111,7 +112,9 @@ function describe(msg){
   if(msg.v!==2||!['race','road'].includes(msg.mode))return {reason:'protocol'};
   if(!/^[a-zA-Z0-9._:-]{1,128}$/.test(msg.build||''))return {reason:'build'};
   const road=msg.mode==='road';
-  if(road&&process.env.RELAY_ROAD_ROOMS!=='1')return {reason:'disabled'};
+  // Only creation reads the operator's local flag. Existing rooms keep
+  // their configuration, including while a driver reconnects.
+  if(road&&(process.env.RELAY_ROAD_ROOMS!=='1'||roadDrain&&existsSync(roadDrain)))return {reason:'disabled'};
   if(road&&(msg.stage!=='nz-wellington'||msg.site!=='nz'||msg.region!=='wellington'))return {reason:'site'};
   if(!road&&(!['main','nz','japan'].includes(msg.site)||!msg.stage||msg.stage==='nz-wellington'))return {reason:'stage'};
   return {meta:{v:2,epoch:Date.now(),mode:msg.mode,site:msg.site,stage:String(msg.stage).slice(0,96),region:road?'wellington':'',

@@ -41,6 +41,8 @@ function buildStage(snapshot, out) {
   const {buildWellingtonHdWeb} = require(path.join(snapshot, 'build.js'));
   buildWellingtonHdWeb(out, false, {includeTerrainCache:false, compactRoutes:true});
   fs.copyFileSync(path.join(snapshot, 'server/static-server.mjs'), path.join(out, 'static-server.mjs'));
+  const assets = path.join(snapshot, 'server/site');
+  if (fs.existsSync(assets)) fs.cpSync(assets, out, {recursive:true});
   // Earlier --ref snapshots emit only static navigation tiles.
   if (fs.existsSync(path.join(out, 'nav-index.json'))) {
     for (const name of ['nz-nav-codec.mjs', 'nz-nav-worker.mjs'])

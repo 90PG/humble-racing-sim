@@ -11,7 +11,7 @@ const SITE = path.join(ROOT, '.zcode-site');
 const STAGE = path.join(SITE, 'stage');
 const SNAP = '/tmp/racer-head-deploy';
 
-// 上一轮 stage 的 PWA 附件先取出（模板一次生成、历次复用；首轮可从 stage-wellington 抄）。
+// 保留站点已有的 PWA 附件，首次构建从提交快照读取。
 // 服务器脚本不再 carry：start.sh 改由本脚本生成（联机中继随主站，466），relay.mjs 从 HEAD 快照取
 const CARRY = ['apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest'];
 const carried = {};
@@ -21,7 +21,6 @@ for (const f of CARRY) {
     if (fs.existsSync(p)) { carried[f] = fs.readFileSync(p); break; }
   }
 }
-for (const f of CARRY) if (!carried[f]) throw new Error(`stage 缺少 ${f}——首轮请从 site-deploy 模板放入 ${STAGE}`);
 
 // HEAD 干净快照 → --web 构建（WEB_SITE=base：裁两国索引/惠灵顿旧段，包只发北京）
 // 构建标签（主菜单 hash+提交时间）：快照目录没有 .git，仓库 HEAD 经环境变量传给 build.js 的 buildTagJson
@@ -50,7 +49,7 @@ const fresh = new Set(fs.readdirSync(path.join(STAGE_NEXT, 'data')));
 fs.mkdirSync(path.join(STAGE, 'data'), { recursive: true });
 for (const f of fs.readdirSync(path.join(STAGE, 'data'))) if (!fresh.has(f)) fs.rmSync(path.join(STAGE, 'data', f));
 for (const f of fresh) fs.copyFileSync(path.join(STAGE_NEXT, 'data', f), path.join(STAGE, 'data', f));
-for (const f of CARRY) fs.writeFileSync(path.join(STAGE, f), carried[f]);
+for (const f of CARRY) fs.writeFileSync(path.join(STAGE, f), carried[f] ?? fs.readFileSync(path.join(SNAP, 'server/site', f)));
 
 // 服务器形态（联机房间赛，466）：start.sh 起单进程 node = 静态站点 + WS 房间中继（同一端口，
 // WS 升级 /ws）。中继只做房间登记与字节转发，零游戏逻辑；三站页面共用主站的房间池
@@ -65,7 +64,7 @@ set -euo pipefail
 cd "$(dirname "\${BASH_SOURCE[0]}")"
 export PORT="\${PORT:-3000}"
 exec node relay.mjs .
-`);
+`, {mode:0o755});
 cp.execSync(`rm -rf ${JSON.stringify(SNAP)} ${JSON.stringify(STAGE_NEXT)}`);
 
 // 体积契约：单文件 ≤25MB（公开站点硬限制），总包数与总量一并报告
