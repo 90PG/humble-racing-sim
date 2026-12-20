@@ -197,7 +197,7 @@ export class RaceController extends RaceSession {
     world.car.reset();
     if(world.track.roam){
       this.waterTime=0;
-      this.message(t('race.resetRoam'),1.8);
+      this.message(t(world.car.lastResetTrail?'race.resetTrail':'race.resetRoam'),1.8);
       audio.beep(420,.15);
       return;
     }

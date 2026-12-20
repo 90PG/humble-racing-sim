@@ -1615,6 +1615,7 @@ export default {
   'race.victory':'Victory · P1',
   'race.finishedPos':'Race over · P{pos} · Winner: {winner}',
   'race.resetRoam':'Reset to the nearest road',
+  'race.resetTrail':'Back on the trail',
   'race.resetPenalty':'Car reset · +3s penalty',
   'race.tpRoam':'Teleported to target road',
   'race.tpLoopInvalid':'Teleported · Lap invalidated',

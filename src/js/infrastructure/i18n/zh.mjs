@@ -1617,6 +1617,7 @@ export default {
   'race.victory':'比赛胜利 · P1',
   'race.finishedPos':'比赛结束 · P{pos} · 冠军 {winner}',
   'race.resetRoam':'已复位到最近的路',
+  'race.resetTrail':'已回到步道',
   'race.resetPenalty':'车辆已复位 · 罚时 +3 秒',
   'race.tpRoam':'已传送到目标路段',
   'race.tpLoopInvalid':'已传送 · 本圈无效',
