@@ -83,6 +83,26 @@ test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
   }
 });
 
+test('NA rear fascia has a defined bumper roll and a wraparound upper seam',()=>{
+  for(const [id,{shell}] of Object.entries(models)){
+    const shape=CAR_SHAPES[id],rows=shape.rearProfile.rows;
+    const upper=rows.find(([y])=>Math.abs(y-.464)<1e-6);
+    const roll=rows.find(([y])=>Math.abs(y-.395)<1e-6);
+    const lower=rows.find(([y])=>Math.abs(y-.319)<1e-6);
+    assert.ok(upper&&roll&&lower,id+' bumper section stations');
+    assert.ok(roll[1]>=upper[1]&&roll[1]<.01,id+' lower fascia stays full length');
+    assert.ok(lower[1]>roll[1],id+' bumper rolls back under the upper seam');
+    const seam=[];
+    shell.traverse(object=>{
+      const p=object.geometry?.attributes?.position;
+      if(!p)return;
+      for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-.446)<1e-6)seam.push([p.getX(i),p.getZ(i)]);
+    });
+    assert.ok(seam.some(([x])=>Math.abs(x)<1e-6),id+' seam crosses rear centre');
+    assert.ok(seam.some(([x])=>x>.55),id+' seam reaches rear corners');
+  }
+});
+
 test('NA glass shares smooth normals across triangles and is visible from both sides',()=>{
   for(const [id,{shell}] of Object.entries(models)){
     shell.updateMatrixWorld(true);
