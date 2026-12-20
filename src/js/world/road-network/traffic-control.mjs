@@ -151,6 +151,17 @@ function reserveBend(truck,car){
   constrain(wait,d,'yield');
 }
 
+// Route stations are monotone. Keep the upstream edge at an exact
+// boundary: its closure or stop line still applies at this position.
+function firstEdge(edges,at){
+  let lo=0,hi=edges.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>>1;
+    if(edges[mid].end<at)lo=mid+1;else hi=mid;
+  }
+  return lo;
+}
+
 function lookAhead(c,others,players,track,time,dt,requests,clearing){
   const {path,at,ptr}=c,point=path.points[ptr],next=path.points[ptr+1];
   const range=45+c.speed*c.speed/5;
@@ -169,8 +180,9 @@ function lookAhead(c,others,players,track,time,dt,requests,clearing){
   }
   if(c.clearUntil>at)c.target=Math.min(c.target,2.3);
   if(path.deadEnd)constrain(c,path.length-at-3,'end');
-  for(const edge of path.edges){
-    if(edge.end<at)continue;
+  c.aheadIndex=firstEdge(path.edges,at);
+  for(let i=c.aheadIndex;i<path.edges.length;i++){
+    const edge=path.edges[i];
     if(edge.start>at+range)break;
     const incident=track.reports?.segments.get(Math.min(edge.from,edge.to));
     if(incident?.closed)constrain(c,edge.start-at-c.halfLength-2,'closure');
@@ -840,11 +852,11 @@ function sharedExits(cars){
         (a.x-b.x)**2+(a.z-b.z)**2>42**2||
         a.fx*b.fx+a.fz*b.fz<.45)continue;
       let da,db;
-      find:for(const e of a.path.edges){
-        if(e.end<a.at)continue;
+      find:for(let u=a.aheadIndex;u<a.path.edges.length;u++){
+        const e=a.path.edges[u];
         if(e.start-a.at>45)break;
-        for(const f of b.path.edges){
-          if(f.end<b.at)continue;
+        for(let v=b.aheadIndex;v<b.path.edges.length;v++){
+          const f=b.path.edges[v];
           if(f.start-b.at>45)break;
           if(e.from!==f.from||e.to!==f.to)continue;
           da=e.start-a.at;db=f.start-b.at;
@@ -1051,8 +1063,10 @@ function resumeLane(c,others){
 // cars that have already advanced this tick. Leave genuine impact motion
 // to the contact solver rather than snapping a displaced chassis to a lane.
 function touching(a,b,pad=0){
-  if(!trafficSameLevel(a,b,1.65))return;
-  return footprintContact(a,b,pad);
+  // The footprint rejects distant pairs before a trailer needs a
+  // second lane-height lookup on steep streets.
+  const hit=footprintContact(a,b,pad);
+  if(hit&&trafficSameLevel(a,b,1.65))return hit;
 }
 
 // A long vehicle or two converging turns can pin a car at a shared node.
