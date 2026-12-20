@@ -1,14 +1,14 @@
 # 车辆线稿与资料索引
 
-共 67 款。排除六款卡车，保留皮卡、房车、巴士、农用拖拉机和摩托车。56 款有外部图纸或尺寸图，11 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共 68 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。58 款有外部图纸或尺寸图，10 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 22 款待补或复核 64 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 21 款待补或复核 60 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
-[车辆设计规范](../车辆设计规范.md) · [FUSO Shogun 卡车共用驾驶室及原厂侧、俯图](FUSO-Shogun-FV2440T-6x4/README.md) · [第七代 Golf GTI 与 R 对照](Volkswagen-Golf-GTI-Mk7/checks/model-comparison.png) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+[车辆设计规范](../车辆设计规范.md) · [FUSO Shogun 卡车共用驾驶室及原厂侧、俯图](FUSO-Shogun-FV2440T-6x4/README.md) · [日规 86 与 GR86 对照](Toyota-GR86/checks/model-generations.png) · [86 / GR86 实车同透视](Toyota-GR86/checks/photo-perspective-comparison.png) · [第七代 Golf GTI 与 R 对照](Volkswagen-Golf-GTI-Mk7/checks/model-comparison.png) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
 
 车型 | 游戏编号 | 正视 | 侧视 | 后视 | 俯视 | 实车照片
 --- | --- | --- | --- | --- | --- | ---
@@ -27,7 +27,8 @@
 [Honda S2000 AP1](Honda-S2000-AP1/) | `s2000` | [正视](Honda-S2000-AP1/front.png) | [侧视](Honda-S2000-AP1/side.png) | [后视](Honda-S2000-AP1/rear.png) | [俯视](Honda-S2000-AP1/top.png) | [2 张](Honda-S2000-AP1/photos/)
 [Mazda MX-5 NA8C](Mazda-MX-5-NA8C/) | `na8` | [正视](Mazda-MX-5-NA8C/front.png) | [侧视](Mazda-MX-5-NA8C/side.png) | [后视](Mazda-MX-5-NA8C/rear.png) | [俯视](Mazda-MX-5-NA8C/top.png) | [2 张](Mazda-MX-5-NA8C/photos/)
 [Toyota GR Yaris GXPA16 Circuit Pack 2020](Toyota-GR-Yaris/) | `gryaris` | [正视](Toyota-GR-Yaris/front.png) | [侧视](Toyota-GR-Yaris/side.png) | [后视](Toyota-GR-Yaris/rear.png) | [俯视](Toyota-GR-Yaris/top.png) | [前期三门四视预览、10 张实车照与重建叠图](Toyota-GR-Yaris/README.md)
-[Toyota GR86](Toyota-GR86/) | `gr86` | [模型正视](Toyota-GR86/checks/model-front.png) | [模型侧视](Toyota-GR86/checks/model-side.png) | [模型后视](Toyota-GR86/checks/model-rear.png) | [模型俯视](Toyota-GR86/checks/model-top.png) | —
+[Toyota 86 GT Limited · ZN6 2012](Toyota-GT86/) | `gt86` | [正视](Toyota-GT86/front.png) | [侧视](Toyota-GT86/side.png) | [后视](Toyota-GT86/rear.png) | [俯视](Toyota-GT86/top.png) | [日规资料、13 张实车照与叠图](Toyota-GT86/README.md)
+[Toyota GR86 RZ · ZN8 2021](Toyota-GR86/) | `gr86` | [正视](Toyota-GR86/front.png) | [侧视](Toyota-GR86/side.png) | [后视](Toyota-GR86/rear.png) | [俯视](Toyota-GR86/top.png) | [日规资料、11 张实车照与叠图](Toyota-GR86/README.md)
 [BMW 218i Active Tourer F45](BMW-F45-218i/) | `f45tourer` | [正视](BMW-F45-218i/front.png) | [侧视](BMW-F45-218i/side.png) | [后视](BMW-F45-218i/rear.png) | [俯视](BMW-F45-218i/top.png) | [3 张实车照与叠图](BMW-F45-218i/README.md)
 [Toyota Corolla Ascent ZRE152R](Toyota-Corolla-ZRE152R/) | `sedan05` | [正视](Toyota-Corolla-ZRE152R/front.png) | [侧视](Toyota-Corolla-ZRE152R/side.png) | [后视](Toyota-Corolla-ZRE152R/rear.png) | [模型俯视](Toyota-Corolla-ZRE152R/checks/model-top.png) | [2 张](Toyota-Corolla-ZRE152R/photos/)
 [Toyota Hilux SR5 GUN126R](Toyota-Hilux-GUN126R/) | `pickup15` | [正视](Toyota-Hilux-GUN126R/front.png) | [侧视](Toyota-Hilux-GUN126R/side.png) | [后视](Toyota-Hilux-GUN126R/rear.png) | [模型俯视](Toyota-Hilux-GUN126R/checks/model-top.png) | [1 张](Toyota-Hilux-GUN126R/photos/)

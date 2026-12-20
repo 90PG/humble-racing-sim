@@ -74,11 +74,15 @@ function disposeSceneGroup(root){
   for(const resource of resources)resource.dispose();
 }
 function disposeCar(c){
-  // Stock geometry may be detached while a modified wheel is fitted.
-  for(const model of Object.values(c.models||{}))for(const w of [model.wheels[0],model.wheels.at(-1)]){
-    if(w.rubber.geometry!==w.stock.tyre){
-      w.stock.tyre.dispose();w.stock.rim.dispose();w.stock.brake.dispose();
-      w.stock.rotor?.dispose();
+  // Stock geometry may be detached while a replacement part is fitted.
+  for(const model of Object.values(c.models||{})){
+    model.factorySkin?.dispose();
+    if(model.factoryWing&&!model.factoryWing.parent)model.factoryWing.traverse(o=>o.geometry?.dispose());
+    for(const w of [model.wheels[0],model.wheels.at(-1)]){
+      if(w.rubber.geometry!==w.stock.tyre){
+        w.stock.tyre.dispose();w.stock.rim.dispose();w.stock.brake.dispose();
+        w.stock.rotor?.dispose();
+      }
     }
   }
   disposeSceneGroup(c.root);

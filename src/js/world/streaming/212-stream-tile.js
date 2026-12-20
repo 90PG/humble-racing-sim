@@ -161,8 +161,10 @@ function* buildTile(ix,iz){
     }
   }
   const count=nv+(bed?.extra.length||0);
-  const pos=bed?new Float64Array(count*3):new Float32Array(count*3),idx=[];
-  for(let v=0;v<nv;v++){const row=Math.floor(v/(div+1)),ci=v%(div+1);pos[v*3]=x0+ci*cell;pos[v*3+1]=h[v];pos[v*3+2]=z0+row*cell}
+  // 只有裁剪或路基细分需要世界坐标，其余瓦片直接写局部网格。
+  const world=!!bed||cuts.length>0,ox=world?x0:0,oz=world?z0:0;
+  const pos=world?new Float64Array(count*3):new Float32Array(count*3),idx=[];
+  for(let v=0;v<nv;v++){const row=Math.floor(v/(div+1)),ci=v%(div+1);pos[v*3]=ox+ci*cell;pos[v*3+1]=h[v];pos[v*3+2]=oz+row*cell}
   if(bed)for(const {id,x,y,z} of bed.extra){
     pos[id*3]=x+x0;pos[id*3+1]=y;pos[id*3+2]=z+z0;
   }
@@ -196,14 +198,15 @@ function* buildTile(ix,iz){
   if(performance.now()>S.deadline)yield;
   const geo=new T.BufferGeometry();
   let vertices=pos,colors=col;
-  if(extra.length||bed){
+  // 隧道裁剪结束后，普通网格、加密路基和边裙统一使用瓦片坐标。
+  if(world){
     vertices=new Float32Array(pos.length+extra.length);
-    if(bed){
-      for(let j=0;j<vertices.length;j+=3){
-        const p=j<pos.length?pos:extra,i=j<pos.length?j:j-pos.length;
-        vertices[j]=p[i]-x0;vertices[j+1]=p[i+1];vertices[j+2]=p[i+2]-z0;
-      }
-    }else{vertices.set(pos);vertices.set(extra,pos.length)}
+    for(let j=0;j<vertices.length;j+=3){
+      const p=j<pos.length?pos:extra,i=j<pos.length?j:j-pos.length;
+      vertices[j]=p[i]-x0;vertices[j+1]=p[i+1];vertices[j+2]=p[i+2]-z0;
+    }
+  }
+  if(extra.length||bed){
     colors=new Float32Array(vertices.length);
     colors.set(col);
     if(bed)for(const {id,x,z} of bed.extra){
@@ -217,15 +220,13 @@ function* buildTile(ix,iz){
   const mesh=new T.Mesh(geo,asset('groundMat',terrainMaterial));
   mesh.receiveShadow=true;S.tileRoot.add(mesh);
   const t={ix:ix,iz:iz,x0:x0,z0:z0,div:div,cell:cell,h:h,openings,geos:[geo],meshes:[mesh]};
-  if(bed){
-    mesh.position.set(x0,0,z0);
-    t.roadBed={points:count-nv,ranges};
-  }
+  mesh.position.set(x0,0,z0);
+  if(bed)t.roadBed={points:count-nv,ranges};
   if(window.IMAGERY&&window.IMAGERY.ok&&game.track.cityMap)window.IMAGERY.attachTile(t,x0,z0,geo,nv,div,mesh); // 卫星贴片（063）：换材质+世界对齐 uv
   if(fine){
     const sk=[],skc=[],ski=[];let base=0;
     const edge=(list)=>{ // list：一条边上的顶点序号；复制一份下沉 SKIRT_DEPTH 再连成墙
-      for(let m=0;m<list.length;m++){const v=list[m];sk.push(pos[v*3],pos[v*3+1],pos[v*3+2],pos[v*3],pos[v*3+1]-SKIRT_DEPTH,pos[v*3+2]);skc.push(col[v*3]*.8,col[v*3+1]*.8,col[v*3+2]*.8,col[v*3]*.6,col[v*3+1]*.6,col[v*3+2]*.6)}
+      for(let m=0;m<list.length;m++){const v=list[m];sk.push(vertices[v*3],h[v],vertices[v*3+2],vertices[v*3],h[v]-SKIRT_DEPTH,vertices[v*3+2]);skc.push(col[v*3]*.8,col[v*3+1]*.8,col[v*3+2]*.8,col[v*3]*.6,col[v*3+1]*.6,col[v*3+2]*.6)}
       for(let m=0;m<list.length-1;m++){if(portals&&((portals[list[m]]|portals[list[m+1]])&80))continue;const a=base+m*2;ski.push(a,a+1,a+2,a+1,a+3,a+2)}
       base+=list.length*2;
     };
@@ -234,6 +235,7 @@ function* buildTile(ix,iz){
     edge(top);edge(bot);edge(lef);edge(rig);
     const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sk,3));sg.setAttribute('color',new T.Float32BufferAttribute(skc,3));sg.setIndex(ski);sg.computeVertexNormals();
     const sm=new T.Mesh(sg,asset('skirtMat',()=>new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:T.DoubleSide})));
+    sm.position.copy(mesh.position);
     sm.receiveShadow=true;S.tileRoot.add(sm);t.geos.push(sg);t.meshes.push(sm);
   }
   // 卫星照片自带地色，只让顶点颜色承载接触遮蔽。
@@ -630,10 +632,11 @@ function buildLandTrees(t,grid,scenic,bush){
     [new T.IcosahedronGeometry(1.9,0),0x668949,xform(.25,6,0,0,.7,0,1,1.18,1)]
   ]));
   const mesh=new T.InstancedMesh(geo,asset('mat:landTree',()=>new T.MeshLambertMaterial({vertexColors:true,flatShading:true})),candidates.length);
+  mesh.position.set(t.x0,0,t.z0);
   mesh.material.onBeforeCompile=treeWind;
   const tint=new T.Color();
   candidates.forEach(([x,y,z,k],i)=>{
-    setInst(mesh,i,x,y,z,vhash(x,z,45)*6.28,k,k,k);
+    setInst(mesh,i,x-t.x0,y,z-t.z0,vhash(x,z,45)*6.28,k,k,k);
     mesh.setColorAt(i,tint.setScalar(.72+.45*vhash(x,z,46)));
   });
   mesh.castShadow=mesh.receiveShadow=true;
@@ -694,6 +697,7 @@ function buildSurveyProps(t){
       return mat;
     });
     const batch=new T.InstancedMesh(geometry,material,points.length);
+    batch.position.set(t.x0,0,t.z0);
     let n=0;
     for(const [x,z,height,orientation] of points){
       if(game.track.land&&cityWaterAt(game.track.land,x,z))continue;
@@ -728,7 +732,7 @@ function buildSurveyProps(t){
       yaw=orientation??yaw;
       const width=tree?scale:clamp(scale,.62,1.38);
       if(!tree)t.lamps.push(new T.Vector3(x+Math.sin(yaw)*1.94*width,y+7.4*scale,z+Math.cos(yaw)*1.94*width));
-      setInst(batch,n++,x,y,z,tree?vhash(x,z,46)*6.28:yaw,width,scale,width);
+      setInst(batch,n++,x-t.x0,y,z-t.z0,tree?vhash(x,z,46)*6.28:yaw,width,scale,width);
       tileShade(t,x,z,.3,.3,1,0,tree?.33:.14);
     }
     if(!n){batch.dispose();continue}
@@ -763,8 +767,10 @@ function buildNzSignals(tile,streets){
   for(const s of sites)s.ground=tileSurfaceHeight(tile,s.x,s.z);
   tile.streetPosts=sites.filter(s=>Number.isFinite(s.ground)&&Math.abs(s.ground-s.y)<4);
   if(!tile.streetPosts.length)return;
-  const render={T,asset,mergeGeo,xform,setInst,
-    add(mesh){stream.tileRoot.add(mesh);tile.meshes.push(mesh)}};
+  const {x0,z0}=tile;
+  const render={T,asset,mergeGeo,xform,
+    setInst(mesh,i,x,y,z,yaw,sx,sy,sz){setInst(mesh,i,x-x0,y,z-z0,yaw,sx,sy,sz)},
+    add(mesh){mesh.position.set(x0,0,z0);stream.tileRoot.add(mesh);tile.meshes.push(mesh)}};
   tile.signals=tile.streetPosts.filter(s=>!s.sign);
   RallyRuntime.nzSignMeshes(tile.streetPosts.filter(s=>s.sign),render);
   if(!tile.signals.length)return;
@@ -838,7 +844,7 @@ function surveyedCrossings(tile,points){
       for(const along of [-1.52,1.52])for(const side of [offset-.215,offset+.215]){
         const px=cx+fx*along+fz*side,pz=cz+fz*along-fx*side;
         const py=roadTri(px,pz,a,b,a.w*.5,cityOuterHalfWidth(a),-Infinity,y+.55,true);
-        pos.push(px,(Number.isFinite(py)?py:y+grade*along)+.014,pz);
+        pos.push(px-tile.x0,(Number.isFinite(py)?py:y+grade*along)+.014,pz-tile.z0);
       }
       index.push(k,k+2,k+1,k+1,k+2,k+3);
     }
@@ -847,5 +853,6 @@ function surveyedCrossings(tile,points){
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals();
   const m=new T.Mesh(g,asset('mat:crossing',()=>new T.MeshLambertMaterial({color:0xe7e4d9,emissive:0x272724,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));
+  m.position.set(tile.x0,0,tile.z0);
   m.receiveShadow=true;tile.geos.push(g);tile.meshes.push(m);stream.tileRoot.add(m);
 }

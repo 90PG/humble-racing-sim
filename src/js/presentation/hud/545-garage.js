@@ -136,7 +136,7 @@ function renderGarage(){
       panel.querySelector('header').after(links);
     }
     links.innerHTML='<button data-action="drive-cars">'+t('garage.selectCar')+' <kbd>V</kbd></button>'+
-      '<button data-action="drive-paint">'+t('paint.part.paint')+'</button>'+
+      '<button data-action="drive-paint">'+t('garage.appearance')+'</button>'+
       '<button data-action="drive-upgrades">'+t('garage.parts')+'</button>';
   }else links?.remove();
   const type=settings.car,g=setupOf(type),sp=CAR_SPECS[type];

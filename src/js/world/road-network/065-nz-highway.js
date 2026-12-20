@@ -205,6 +205,14 @@ function buildNzRoadside(tile){
   const postGeo=asset('nz-prop-post',()=>{const g=new T.CylinderGeometry(1,1,1,6);g.translate(0,.5,0);return g});
   const barGeo=asset('nz-prop-bar',()=>new T.BoxGeometry(1,1,1));
   const propMat=asset('nz-prop-mat',()=>new T.MeshStandardMaterial({color:0xffffff,roughness:.75}));
+  // 先在双精度下减掉瓦片原点，再写 Float32 实例矩阵。碰撞、归属和地面采样始终用世界坐标。
+  function batch(geometry,material,count){
+    const mesh=new T.InstancedMesh(geometry,material,count);
+    mesh.position.set(x0,0,z0);
+    mesh.frustumCulled=false;
+    stream.tileRoot.add(mesh);tile.meshes.push(mesh);
+    return mesh;
+  }
   const posts=[],bars=[];
   function span(a,b,height,th,wid,c){
     const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
@@ -251,16 +259,14 @@ function buildNzRoadside(tile){
     const plateGeo=asset('nz-plate-geo-'+kind,()=>{const g=new T.BoxGeometry(pw,ph,.07);g.translate(0,py,0);return g});
     const tex=kind==='shield'?nzShieldTexture(key.slice(7)):kind==='speed'?nzSpeedTexture(key.slice(6)):nzChevronTexture(key.slice(5));
     const mat=asset('nz-plate-'+key,()=>new T.MeshStandardMaterial({map:tex,roughness:.5,transparent:true}));
-    const mesh=new T.InstancedMesh(plateGeo,mat,rows.length);
+    const mesh=batch(plateGeo,mat,rows.length);
     rows.forEach((s,i)=>{
-      cursor.position.set(s.x,ground(s.x,s.z),s.z);
+      cursor.position.set(s.x-x0,ground(s.x,s.z),s.z-z0);
       cursor.rotation.y=s.yaw;cursor.scale.set(1,1,1);cursor.updateMatrix();
       mesh.setMatrixAt(i,cursor.matrix);
       posts.push({x:s.x,z:s.z,y:ground(s.x,s.z),yaw:s.yaw,r:.09,h:py-.25,c:0x9aa0a4});
     });
-    mesh.frustumCulled=false;
     mesh.renderOrder=2;
-    stream.tileRoot.add(mesh);tile.meshes.push(mesh);
   }
   // —— 护拦（急弯外侧）：沿样点弧线走 4.2m 一桩。旧实现从顶点走直线弦——弯道上弦端斜插进
   // 自家/邻路路面（实测 Paterson/Dufferin/Buckle St 路中桩）；桩位逐个过弃置层，任一受阻整组不立
@@ -350,26 +356,22 @@ function buildNzRoadside(tile){
   }
   // —— 家具柱/杆合并成两枚 InstancedMesh ——
   if(posts.length){
-    const mesh=new T.InstancedMesh(postGeo,propMat,posts.length);
+    const mesh=batch(postGeo,propMat,posts.length);
     posts.forEach((p,i)=>{
-      cursor.position.set(p.x,p.y,p.z);cursor.rotation.set(0,p.yaw,0);
+      cursor.position.set(p.x-x0,p.y,p.z-z0);cursor.rotation.set(0,p.yaw,0);
       cursor.scale.set(p.r,p.h,p.r);cursor.updateMatrix();
       mesh.setMatrixAt(i,cursor.matrix);
       color.setHex(p.c);mesh.setColorAt(i,color);
     });
-    mesh.frustumCulled=false;
-    stream.tileRoot.add(mesh);tile.meshes.push(mesh);
   }
   if(bars.length){
-    const mesh=new T.InstancedMesh(barGeo,propMat,bars.length);
+    const mesh=batch(barGeo,propMat,bars.length);
     bars.forEach((b,i)=>{
-      cursor.position.set(b.x,b.y,b.z);cursor.rotation.set(0,b.yaw,b.pitch||0);
+      cursor.position.set(b.x-x0,b.y,b.z-z0);cursor.rotation.set(0,b.yaw,b.pitch||0);
       cursor.scale.set(b.len,b.th,b.wid);cursor.updateMatrix();
       mesh.setMatrixAt(i,cursor.matrix);
       color.setHex(b.c);mesh.setColorAt(i,color);
     });
-    mesh.frustumCulled=false;
-    stream.tileRoot.add(mesh);tile.meshes.push(mesh);
   }
   // 瓦片和道路块共用碰撞网格，独立的标签让两者可以分别卸载。
   if(rails.length){

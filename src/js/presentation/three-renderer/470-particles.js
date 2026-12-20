@@ -27,7 +27,7 @@ function makeParticles(){
   };
   const position=attribute('position',3),color=attribute('color',3);
   const alpha=attribute('particleAlpha',1),size=attribute('particleSize',1);
-  const particles=Array.from({length:capacity},()=>({age:0,life:0,v:new T.Vector3(),kind:0})); // kind: 0=尘/烟/水雾（降水已独立成层）
+  const particles=Array.from({length:capacity},()=>({age:0,life:0,p:new T.Vector3(),v:new T.Vector3(),kind:0})); // kind: 0=尘/烟/水雾（降水已独立成层）
   const points=new T.Points(geometry,pointFadeShader(new T.PointsMaterial({vertexColors:true,size:1,transparent:true,depthWrite:false})));
   points.frustumCulled=false;
   points.renderOrder=4;
@@ -51,7 +51,7 @@ function makeParticles(){
   // 雪片逐帧写位置/颜色/alpha/尺寸（尺寸带序号参差，更像乱飘的鹅毛而非激光点阵）
   function flakeWrite(i,d,bright){
     const j=i*3,fade=Math.min(1,(d.life-d.age)*3);
-    fPos[j]=d.x;fPos[j+1]=d.y;fPos[j+2]=d.z;
+    fPos[j]=d.x-snowMesh.position.x;fPos[j+1]=d.y;fPos[j+2]=d.z-snowMesh.position.z;
     const c=bright*fade;
     fCol[j]=c;fCol[j+1]=c;fCol[j+2]=Math.min(1,c*1.05);
     fA[i]=.7*fade;fS[i]=.62+((i*7)%5)*.08;
@@ -87,9 +87,8 @@ function makeParticles(){
         const i=cursor++%capacity,puff=particles[i],j=i*3;
         const side=car.spec.bike?(Math.random()-.5)*.16:(i%2?1:-1)*(car.spec.tw*.5+Math.random()*.18);
         const rear=(car.spec.wheelbase*car.spec.wdF+.14+Math.random()*.4)*Math.sign(car.speed||1);
-        position[j]=car.position.x+right.x*side-forward.x*rear;
-        position[j+1]=car.position.y+.13;
-        position[j+2]=car.position.z+right.z*side-forward.z*rear;
+        puff.p.copy(car.position).addScaledVector(right,side).addScaledVector(forward,-rear);
+        puff.p.y=car.position.y+.13;
         tint.toArray(color,j);
         puff.age=0;
         puff.life=(wet?.36:.65)+Math.random()*(wet?.28:.58);
@@ -100,11 +99,14 @@ function makeParticles(){
     },
     update(dt){
       // 降水层先更新：它独立于尘雾池，尘雾空闲时的早退不能跳过降水（倒计时无胎雾，旧写法下雨永远不出现）
+      // 保留双精度世界位置来积分，每帧仅上传相机附近的偏移量。
+      const {x:cx,z:cz}=game.camera.position;
+      rainMesh.position.set(cx,0,cz);snowMesh.position.copy(rainMesh.position);points.position.copy(rainMesh.position);
       let rVis=false,sVis=false;
       for(let i=0;i<PCAP;i++){
         const d=drops[i];
         if(d.life<=0){
-          if(!d.dead){d.dead=true;const j=i*6;dPos[j]=dPos[j+3]=d.x;dPos[j+1]=dPos[j+4]=d.y;dPos[j+2]=dPos[j+5]=d.z;fA[i]=0}
+          if(!d.dead){d.dead=true;const j=i*6;dPos.fill(0,j,j+6);fA[i]=0}
           continue;
         }
         d.dead=false;
@@ -116,8 +118,9 @@ function makeParticles(){
           sVis=true;
         }else{
           const j=i*6,trail=.038+(-d.vy)*.001; // 21–25 m/s → 尾迹 0.8–1.4 m
-          dPos[j]=d.x;dPos[j+1]=d.y;dPos[j+2]=d.z;
-          dPos[j+3]=d.x-d.vx*trail;dPos[j+4]=d.y-d.vy*trail;dPos[j+5]=d.z-d.vz*trail;
+          const x=d.x-cx,z=d.z-cz;
+          dPos[j]=x;dPos[j+1]=d.y;dPos[j+2]=z;
+          dPos[j+3]=x-d.vx*trail;dPos[j+4]=d.y-d.vy*trail;dPos[j+5]=z-d.vz*trail;
           // 雨丝要"暗"：雨天背景是亮灰雾，深色丝才有对比度（亮丝会融进天空）；亮度兼做尾端淡出
           const fade=Math.min(1,(d.life-d.age)*6)*(.75+.25*Math.sin(i*12.9898)); // 微明暗参差，避免整条线墙死板
           dCol[j]=dCol[j+3]=.11*fade;dCol[j+1]=dCol[j+4]=.14*fade;dCol[j+2]=dCol[j+5]=.19*fade;
@@ -137,7 +140,8 @@ function makeParticles(){
         const t=puff.age/puff.life;
         if(t>=1){puff.life=0;alpha[i]=0;continue}
         const j=i*3;
-        position[j]+=puff.v.x*dt;position[j+1]+=puff.v.y*dt;position[j+2]+=puff.v.z*dt;
+        const p=puff.p.addScaledVector(puff.v,dt);
+        position[j]=p.x-cx;position[j+1]=p.y;position[j+2]=p.z-cz;
         puff.v.multiplyScalar(Math.exp(-1.9*dt));
         size[i]=lerp(.40,2.15,t);
         alpha[i]=.26*smooth(t*13)*(1-smooth(t));

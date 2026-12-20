@@ -224,6 +224,7 @@ function selectDriveSection(key){
   }
   for(const group of box.querySelectorAll('[data-drive-pane]'))group.classList.toggle('hidden',group.dataset.drivePane!==key);
   $('wheel-controls').classList.toggle('hidden',key!=='wheels');
+  box.querySelector('.wheel-editor').classList.toggle('hidden',key==='paint'&&!!$('wing-style'));
   box.closest('.car-scroll').scrollTop=0;
 }
 function renderCarDetail(tt){
@@ -255,11 +256,11 @@ function renderCarDetail(tt){
   const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
   if(sp.bicycle){
     box.innerHTML=`<h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><p>${t(isTouch?'mtb.touchHelp':'mtb.help')}</p><h3>${t('garage.sec.looks')}</h3>${paintTabs}`;
-  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
+  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${wingControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
   if(driveGarage&&!sp.bicycle){
     const tabs=document.createElement('div');
     tabs.className='seg drive-sections';
-    const sections={paint:t('paint.part.paint'),upgrades:t('garage.parts'),wheels:t('garage.fit'),setup:t('tb.setup'),specs:t('garage.sec.specs')};
+    const sections={paint:t('garage.appearance'),upgrades:t('garage.parts'),wheels:t('garage.fit'),setup:t('tb.setup'),specs:t('garage.sec.specs')};
     for(const [key,label] of Object.entries(sections)){
       const button=document.createElement('button');
       button.dataset.driveSection=key;
@@ -278,6 +279,11 @@ function renderCarDetail(tt){
     selectDriveSection(driveGarage.section);
   }
   if(!sp.bicycle){
+    if($('wing-style')){
+      for(const b of box.querySelectorAll('[data-wing-cycle]'))b.append(RallyRuntime.wheelIcon(b.dataset.wingCycle));
+      box.querySelector('[data-wing-reset]').append(RallyRuntime.wheelIcon('reset'));
+      syncWingPanel(tt);
+    }
     wheelZoom(false);
     syncFineLock(tt);
     syncWheelPanel(tt);
@@ -369,6 +375,7 @@ function bindCarDetail(){
     step(540);
   });
   panel.addEventListener('change',e=>{
+    if(e.target.id==='wing-style'&&carDetailType)changeWing(carDetailType,e.target.value);
     const field=e.target.dataset.wheel;
     if(field&&carDetailType)changeWheelControl(carDetailType,field,Number(e.target.value));
   });
@@ -378,6 +385,21 @@ function bindCarDetail(){
       const {dcar,dsetup,dupg}=step.closest('.stepper').dataset;
       if(dsetup)applyDeltaD(dcar,dsetup,+step.dataset.ddir);
       else upgradeDeltaD(dcar,dupg,+step.dataset.ddir);
+      return;
+    }
+    if(e.target.closest('[data-jump-wing]')){
+      const wing=$('wing-style');
+      wing.closest('.wing-editor').previousElementSibling.scrollIntoView({block:'start'});
+      wing.focus({preventScroll:true});
+      return;
+    }
+    const wingButton=e.target.closest('[data-wing-cycle],[data-wing-remove],[data-wing-reset]');
+    if(wingButton){
+      const select=$('wing-style'),n=select.options.length;
+      const {wingCycle,wingRemove}=wingButton.dataset;
+      const index=(select.selectedIndex+(wingCycle==='next'?1:-1)+n)%n;
+      const bare=CAR_SHAPES[carDetailType].wingFit.styles.includes('none')?'none':'factory';
+      changeWing(carDetailType,wingCycle?select.options[index].value:wingRemove!=null?bare:'factory');
       return;
     }
     const cycle=e.target.closest('[data-wheel-cycle]')?.dataset.wheelCycle;

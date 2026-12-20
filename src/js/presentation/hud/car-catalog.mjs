@@ -48,6 +48,7 @@ export const CAR_CATALOG = {
   s2000:       model('street',  'honda',     'roadster', 'na'),
   na8:         model('street',  'mazda',     'roadster', 'na'),
   gryaris:     model('street',  'toyota',    'hatch',    'turbo'),
+  gt86:        model('street',  'toyota',    'coupe',    'na'),
   gr86:        model('street',  'toyota',    'coupe',    'na'),
   f45tourer:   model('daily',   'bmw',       'mpv',      'turbo'),
   sedan05:     model('daily',   'toyota',    'sedan',    'na'),

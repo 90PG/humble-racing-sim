@@ -13,12 +13,12 @@ const source=[
   city.slice(city.indexOf('function cityEdgeSeparates'),city.indexOf('function cityBlockMaterial'))
 ].join('\n');
 
-function fixture(branchHeight,access=[]){
+function fixture(branchHeight,access=[],x0=0,z0=0){
   const game=new GameContext(),{COLLISION_CELL}=game.simulation;
   const samples=[],roads=[];
   function road(points,rank){
     const a=samples.length;
-    for(const [x,y,z] of points)samples.push({p:{x,y,z},w:6,r:rank===4?{x:0,z:-1}:{x:1,z:0},level:0,road:roads.length});
+    for(const [x,y,z] of points)samples.push({p:{x:x+x0,y,z:z+z0},w:6,r:rank===4?{x:0,z:-1}:{x:1,z:0},level:0,road:roads.length});
     roads.push({_start:a,_end:samples.length-1,rank,structure:0,id:roads.length+1});
   }
   road([[148,0,80],[156,0,80],[164,0,80],[172,0,80]],4);
@@ -31,10 +31,11 @@ function fixture(branchHeight,access=[]){
     cityGroundHeight:()=>0,samplesNear:()=>samples.map((_,i)=>i)
   });
   const tiles=[1,0].map(ix=>{
-    const tile={ix,iz:0,meshes:[],geos:[]};
+    const tile={ix:ix+Math.floor(x0/160),iz:Math.floor((z0+80)/160),meshes:[],geos:[]};
     api.buildNzRoadside(tile);
     return tile;
   });
+  streamState.tileRoot.updateMatrixWorld(true);
   const rails=()=>[...new Set([...obstacleGrid.values()].flat())];
   return {game,rails,tiles,...api};
 }
@@ -44,6 +45,7 @@ test('a shared fence post and a span crossing the tile boundary each have one ow
   const posts=[],spans=[],m=new T.Matrix4();
   for(const t of tiles)for(const mesh of t.meshes)for(let i=0;i<mesh.count;i++){
     mesh.getMatrixAt(i,m);
+    m.premultiply(mesh.matrixWorld);
     const e=m.elements;
     if(Math.abs(e[5]-1.15)<.01)posts.push([e[12],e[14]].join());
     if(Math.abs(e[5]-.07)<.01)spans.push([e[12],e[14]].join());
@@ -61,6 +63,30 @@ test('a shared fence post and a span crossing the tile boundary each have one ow
   assert.equal(game.track.obstacleGrid.size,0);
 });
 
+test('NZ posts and rails keep sub-millimetre detail across distant tiles while contacts stay in world space',()=>{
+  const x0=179520.003,z0=-50720.001;
+  const {tiles,rails}=fixture(null,[],x0,z0),m=new T.Matrix4();
+  const contacts=rails();
+  let posts=0,spans=0;
+  for(const t of tiles)for(const mesh of t.meshes)for(let i=0;i<mesh.count;i++){
+    mesh.getMatrixAt(i,m);
+    const e=m.elements;
+    assert.ok(e[12]>=0&&e[12]<160&&e[14]>=0&&e[14]<160);
+    m.premultiply(mesh.matrixWorld);
+    if(Math.abs(e[5]-1.15)<.01){
+      assert.ok([148,156,164,172].some(x=>Math.abs(x+x0-e[12])<.00002));
+      assert.ok(Math.abs(Math.abs(e[14]-z0-80)-4.5)<.00002);
+      posts++;
+    }else if(Math.abs(e[5]-.07)<.01){
+      assert.ok(contacts.some(o=>Math.hypot(o.x-e[12],o.z-e[14])<.00002));
+      spans++;
+    }
+  }
+  assert.equal(posts,8);
+  assert.equal(spans,6);
+  assert.equal(contacts.length,6);
+});
+
 test('a scenic entrance clears visible and solid fencing on just one side across tiles',()=>{
   const {tiles,rails}=fixture(null,[{opening:[158,74,162,77]}]);
   assert.equal(rails().length,5);
@@ -68,6 +94,7 @@ test('a scenic entrance clears visible and solid fencing on just one side across
   const m=new T.Matrix4();
   for(const tile of tiles)for(const mesh of tile.meshes)for(let i=0;i<mesh.count;i++){
     mesh.getMatrixAt(i,m);
+    m.premultiply(mesh.matrixWorld);
     const e=m.elements;
     assert(!(e[12]===160&&e[14]===75.5));
   }
