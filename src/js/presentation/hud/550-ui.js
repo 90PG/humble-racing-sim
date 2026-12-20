@@ -208,7 +208,7 @@ function bindUI(){
       updateHomeArrows($('home-cars'));
     }
   });
-  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-plane],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-dashboard],[data-autogas],[data-tour],[data-traffic],[data-flyout-toggle]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）；data-plane：机场飞机卡
+  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-plane],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-home-custom],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-dashboard],[data-autogas],[data-tour],[data-traffic],[data-flyout-toggle]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）；data-plane：机场飞机卡
   document.addEventListener('click',e=>{
     const b=e.target.closest(controls);
     if(!e.target.closest('#toolbar'))closeFlyout();
@@ -236,6 +236,10 @@ function bindUI(){
     if(b.dataset.homeCar!==undefined){
       if(b.dataset.homeCar!==settings.car){game.audio.stopPreview();selectCar(b.dataset.homeCar)}
       renderHome(false,b,keyboard);return
+    }
+    if(b.dataset.homeCustom!==undefined){
+      game.audio.stopPreview();
+      openHomeGarage(b.dataset.homeCustom);return;
     }
     if(b.dataset.driveMode!==undefined){homeDrive=b.dataset.driveMode;renderHome();return}
     // 比赛模式（465）：对手数（0=单人计时）/圈数/对手水平——写回设置，renderHome 刷新选中态
@@ -308,7 +312,7 @@ function bindUI(){
         params.delete('light');settings.daylight='auto';
         setWeatherMode('auto');
         break;
-      case 'car-back':hideCarDetail();break;
+      case 'car-back':if(driveGarage)hideCarDetail();else closeHomeGarage();break;
       case 'next-lesson':{const nx=typeof lessonRetry!=='undefined'&&lessonRetry&&lessonRetry.next;closePanel();if(nx)startLesson(nx);break}
       case 'home':showHome();break;
       case 'nz-circuit-return':returnFromNzCircuit();break;
