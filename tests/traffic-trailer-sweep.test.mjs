@@ -38,16 +38,17 @@ function approach(da,db,va,vb,reverse){
 }
 
 test('an articulated right turn reserves tail swing in the adjacent straight lane',()=>{
-  for(const [da,db,va,vb] of [[32,32,3,3],[27,18,7,0],[27,26,0,7],[30,18,0,7]]){
+  for(const da of [27,30,32])for(const db of [18,26,32])for(const va of [0,3,7])for(const vb of [0,3,7]){
     const crossings=approach(da,db,va,vb,false);
     assert.deepEqual(approach(da,db,va,vb,true),crossings);
-    if(da===32)assert.deepEqual(crossings,[13195,14199]);
+    if(da===32&&db===32&&va===3&&vb===3)assert.deepEqual(crossings,[13195,14199]);
   }
 });
 
 const bend=JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/bowen-trailer-bend.json.gz',import.meta.url))));
 test('Bowen bend leaves room for an articulated trailer between intersections',()=>{
-  for(const reverse of [false,true])for(const [da,db,va,vb] of [[22,22,3,3],[18,14,7,3],[30,22,3,7],[22,30,7,3]]){
+  const distances=[14,18,22,26,30];
+  for(const da of distances)for(const db of distances)for(const va of [0,3,7])for(const vb of [0,3,7])for(const reverse of [false,true]){
     const {cars,players,track,tick}=restoreTrafficScene(bend);
     const [car,truck]=cars,order=reverse?[truck,car]:cars;
     const end=cars.map(c=>c.at+14);

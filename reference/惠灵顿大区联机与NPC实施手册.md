@@ -858,12 +858,21 @@ W00 保持未完成。下一次修正须在两车进入相互侵占的路段之�
 
 已修复同节点长车、拖挂车、合流让行和互相跟随车辆的死锁恢复。长车只有在车头接近路口实体范围时才可取得路口优先级，避免扫掠止线提前放行。互相引用且等待超过 12 秒时，稳定 ID 较大的车辆仅在 `canBackTo` 通过时尝试退让 0.5 m，下一步重新评估低 ID 车辆。长车转弯与短车直行的共享节点预约仍逐步检查扫掠、净距、信号、封路、停车线、换道、站点、玩家和其他车辆。
 
-新增回归场景 `tests/fixtures/bolton-opposing-stall.json`、`tests/fixtures/wellington-rigid-turn.json.gz`、`tests/fixtures/wellington-bowen-merge.json.gz`，以及 `tests/traffic-bolton-queue.test.mjs`、`tests/traffic-wellington-rigid-turn.test.mjs`、`tests/traffic-wellington-merge-deadlock.test.mjs`。`node --test tests/traffic*.test.mjs` 共 93 项通过，`node tests/architecture.js` 共 61 项通过。旧版现场已能复现，更新代码的固定窗口回放通过。四席轻流量网页长测正在使用固定种子 `1296732051` 运行，完成后以最终日志和 `pressure.json` 为准。独立设备长测尚未验证。
+新增回归场景 `tests/fixtures/bolton-opposing-stall.json`、`tests/fixtures/wellington-rigid-turn.json.gz`、`tests/fixtures/wellington-bowen-merge.json.gz`，以及 `tests/traffic-bolton-queue.test.mjs`、`tests/traffic-wellington-rigid-turn.test.mjs`、`tests/traffic-wellington-merge-deadlock.test.mjs`。`node --test tests/traffic*.test.mjs` 共 93 项通过，`node tests/architecture.js` 共 61 项通过。此轮只验证了所列的入口和排队现场。固定种子 `1296732051` 的四席轻流量网页长测在末段仍有互等，见下方复查。独立设备长测尚未验证。
 
-### W21 联机候选验收
+### W21 早期本机预检，尚未验收
 
-本机 `npm test`、`npm run test:race`、`npm run test:net` 和 `npm run build:zcode` 全部通过。中继协议和双引擎台架通过。Zcode 包包含 `data/nz-wellington.gz` 与 `nav-index.json`，展开 180,334,173 字节，压缩包 169,567,028 字节。真实三站互跳、HTTPS/WSS、外网中继和独立设备尚未验证。
+合并前本机 `npm test`、`npm run test:race`、`npm run test:net` 和 `npm run build:zcode` 全部通过。中继协议和双引擎台架通过。Zcode 包包含 `data/nz-wellington.gz` 与 `nav-index.json`，展开 180,334,173 字节，压缩包 169,567,028 字节。真实三站互跳、HTTPS/WSS、外网中继和独立设备尚未验证。
 
 ### W22–W24 状态
 
-W22 的事故封路、导航重算已有单测基础，本轮没有把新的每步重估队列接入交通运行路径，不能标记完成。W23 的远景底图、道路窗口和投递已有单测基础，没有完成 390 m 远景 NPC 真实驾驶验收。W24 的道路挑战入口和社会车流竞速验收尚未实现。基础道路房候选不依赖 W24。
+W22 的事故封路、导航重算已有单测基础，预检时还没有把新的每步重估队列接入交通运行路径，不能标记完成。W23 的远景底图、道路窗口和投递已有单测基础，没有完成 390 m 远景 NPC 真实驾驶验收。W24 的道路挑战入口和社会车流竞速验收尚未实现。基础道路房候选不依赖 W24。
+
+
+### W20 同向挂车与汇合倒退复查 · 2026-12-20
+
+- **反例**　`localfix2-cluster4-light` 在 1,202 秒内实测 59.987 Hz，四端最终 72127 步、各 3,795 次路口事件和 17 次接触，模拟步 P95 为 11.9 ms，绘制 P95 为 30.5/28.7/28.6/28.8 ms。第 57960、61260 步，13195 的半挂车右转扫入 14199 所在的直行车道。末次观测已互等 241 秒。自动车流旧现场 `control-afd0058-cluster4-auto` 的 8845/9314 则卡在 Bowen Street 同向弯道，互等 285 秒。分别运行 `node tests/fixtures/replay-queue.mjs "$QA/<组名>/pressure.json" <车号>`，原地正逆序回放各 3600 步都无法依靠纵向移动安全解开。
+- **修正**　`5a35571` 的 `traffic-control.mjs` 在进场前按拖挂铰接姿态计算同向直行车道的占用范围。路口间的弯道比较两条车道的完整车身轨迹，车速下降时保持原有让行顺序。合流车 10520 和 12170 使用固定的 0.25 或 0.5 m 目标，先确认前车有 9 m 出口，再按步复核退路。旧目标逐步后移，玩家停在出口时后车仍会退，已加反例。没有放宽停车线、控制点和最终车身检查。
+- **验证**　`node --test tests/traffic-trailer-sweep.test.mjs tests/traffic-wellington-merge-deadlock.test.mjs`。Featherston Street 起点回移 27/30/32 m 和 18/26/32 m，双方各取 0/3/7 m/s、正逆更新顺序。旧逻辑 162 组有 124 组未通过，修复后全部越过节点 12 m。Bowen Street 双方各回移 14/18/22/26/30 m，同样组合 450 组，未通过数从 112 降至 0。逐步检查 35 mm 净距。这两组证明可以预防进场互锁，未声称能从已经夹死的姿态越过信号或后车脱困。
+- **同机复核**　组合回归 301 项、架构 61 项通过。`node --test tests/room-slow-reader.mjs` 在一席暂停读取 18 秒时其余两席正常，输入确认 P95 16.56 ms，2701 帧合并为 423 帧，恢复至 2700 步，6 次事件有序，拒收 0。日志位于 `/tmp/wellington-w00-20261219/closeout/` 的 `matrix-red.log`、`matrix4.log`、`bend-red.log`、`bend4-matrix.log`、`merge-red.log`、`612.log`、`traffic2.log`、`arch2.log`、`slow.log`。试验精简包首页 SHA-256 前 12 位 `20df00aa72c2`，构建号 `5a35571.d919bcf7`。四席仍限本机显式打开。
+- **合并回归**　车辆分支将法线函数改名后，NA 弧形风挡仍调旧名，组装车辆抛出 `ReferenceError`。`d240b1f` 统一调用 `carSurfaceNormals`。含本地在途车辆的车灯、尺寸、窗面检查共 132 项通过，只提交风挡修复。候选包另按已提交快照验证。
