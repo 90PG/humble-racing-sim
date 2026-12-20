@@ -851,3 +851,19 @@ W00 保持未完成。下一次修正须在两车进入相互侵占的路段之�
 **聚集组绘制预算 · 2026-12-19**　`afd0058.e24e91fc` 同机 4 窗口 900×600、低画质，原 1917、2374 末次出现于 tick 14610 和 14155，未形成持续等待。四端各 23 次接触、3187 次路口事件，1322 次入场无重叠。另一次 9 秒等待，回放 54960 步正逆序在 919 步内两车各前进超过 12 m。整组实测 1202.28 秒，模拟 59.999 Hz，房主步时 P95 8.9 ms，上下行均值最高 56.77/21.10 kB/s。绘制 P95 为 35.9/34.5/34.5/35.1 ms，超 33 ms，房主超限累计 223.16 秒，四页同时停顿超过 100 ms 为 0。此组通过同步和路口验收，未达到四席绘制目标。独立快照回归 305 项、架构 57 项，8 组既往队列的 36 次回放均通过，慢读 18 秒合并至 423 帧，两席输入确认 P95 13.68 ms，6 次事件有序。
 
 按总体计划 §6.1 同路线调整密度及人数做对照。扩展 `tests/room-pressure-web.mjs` 的 `GROUP=cluster`，允许 `PRESSURE_TRAFFIC=light` 和 `PRESSURE_SEATS=2`。两席没有后两辆延迟制动车，仍逐次比对接触、路口事件与车辆集合。八组套件仍要求原四席自动车流，诊断结果不替代它。报告、队列监测和采集器单测 37 项通过。见 `/tmp/wellington-w00-20261219/cluster-budget/`。
+
+## 计划收尾复测（2026-12-20）
+
+### W20 交通死锁修复
+
+已修复同节点长车、拖挂车、合流让行和互相跟随车辆的死锁恢复。长车只有在车头接近路口实体范围时才可取得路口优先级，避免扫掠止线提前放行。互相引用且等待超过 12 秒时，稳定 ID 较大的车辆仅在 `canBackTo` 通过时尝试退让 0.5 m，下一步重新评估低 ID 车辆。长车转弯与短车直行的共享节点预约仍逐步检查扫掠、净距、信号、封路、停车线、换道、站点、玩家和其他车辆。
+
+新增回归场景 `tests/fixtures/bolton-opposing-stall.json`、`tests/fixtures/wellington-rigid-turn.json.gz`、`tests/fixtures/wellington-bowen-merge.json.gz`，以及 `tests/traffic-bolton-queue.test.mjs`、`tests/traffic-wellington-rigid-turn.test.mjs`、`tests/traffic-wellington-merge-deadlock.test.mjs`。`node --test tests/traffic*.test.mjs` 共 93 项通过，`node tests/architecture.js` 共 61 项通过。旧版现场已能复现，更新代码的固定窗口回放通过。四席轻流量网页长测正在使用固定种子 `1296732051` 运行，完成后以最终日志和 `pressure.json` 为准。独立设备长测尚未验证。
+
+### W21 联机候选验收
+
+本机 `npm test`、`npm run test:race`、`npm run test:net` 和 `npm run build:zcode` 全部通过。中继协议和双引擎台架通过。Zcode 包包含 `data/nz-wellington.gz` 与 `nav-index.json`，展开 180,334,173 字节，压缩包 169,567,028 字节。真实三站互跳、HTTPS/WSS、外网中继和独立设备尚未验证。
+
+### W22–W24 状态
+
+W22 的事故封路、导航重算已有单测基础，本轮没有把新的每步重估队列接入交通运行路径，不能标记完成。W23 的远景底图、道路窗口和投递已有单测基础，没有完成 390 m 远景 NPC 真实驾驶验收。W24 的道路挑战入口和社会车流竞速验收尚未实现。基础道路房候选不依赖 W24。
