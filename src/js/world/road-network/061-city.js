@@ -327,7 +327,8 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
     // overlapping strips even when only the mainline has a fixed profile.
     const hill=group.some(k=>roads[roadOf[k]].hillProfile);
     let local=hill&&group.some(k=>!roads[roadOf[k]].datum)||
-      group.every(k=>roads[roadOf[k]].roadProfile)&&group.some(k=>roads[roadOf[k]].denseTerrain),split=false;
+      group.every(k=>roads[roadOf[k]].roadProfile||roads[roadOf[k]].profileAnchors?.has(k))&&
+        group.some(k=>roads[roadOf[k]].denseTerrain),split=false;
     // A side road can climb a metre inside the highway footprint. The
     // through road may be a single way or two aligned arms at a shared
     // node. Only fit actual junctions, including in the coarse DEM.
@@ -427,7 +428,7 @@ function* cityGradeSteps(P,roadOf,roads,junctions,datumOnly,dem,due){
       const road=roads[roadOf[at]],distance=P[at*4+3];
       // A plane from the adjacent junction must not move one copy of
       // a shared control on a sparsely sampled, distant road.
-      const stopAtJoin=highwayPlane||road.roadProfile;
+      const stopAtJoin=highwayPlane||road.roadProfile||road.profileAnchors?.has(at);
       let kLo=at,kHi=at;
       const reach=highwayPlane?42:12;
       while(kLo>road._start&&distance-P[kLo*4+3]<radius+reach){
