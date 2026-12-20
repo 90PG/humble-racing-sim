@@ -1153,12 +1153,13 @@ function reserveStoppedPair(driver,c,others,track){
     if(!a||!b||a.id!==b.id||a.entering||b.entering||a.circulating||b.circulating||
       a.leaving||b.leaving||a.sign||b.sign||driver.halfLength>3)return false;
     if(a.edge.road===b.edge.road){
-      // A turning car is already in the junction. Allow it to finish
-      // without moving its stationary neighbour in the through lane.
+      // The turning car is already committed. Prefer a stationary
+      // neighbour, then try the smallest safe retreat on the through
+      // lane if the tail would otherwise clip its front corner.
       if(!a.turn||b.turn||a.edge.dir!==b.edge.dir||a.edge.lane===b.edge.lane||
         a.at-driver.at>a.width||a.at-driver.at>=b.at-c.at)return false;
       length=a.at-driver.at+a.width+driver.halfLength+1;
-      retreat=0;
+      retreat=.5;
     }else{
       // At a shallow merge choose one order for both updates.
       if(driver.id>=c.id||driver.waited<=12||c.waited<=12||dot<.72||
