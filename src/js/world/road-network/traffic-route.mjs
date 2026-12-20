@@ -502,7 +502,11 @@ export function directedTrafficTrip(track,starts,destinations,{limit=45000,minLe
     return head;
   }
   for(const start of starts){
-    for(const dir of [1,-1])push(trafficEdge(track,start,dir));
+    // A junction can store one sample per arm at the same physical node.
+    // A reroute beginning exactly at that node must seed every arm because
+    // there is no incoming edge from which to discover its siblings.
+    const group=track.junctionBySample.get(start)??[start];
+    for(const origin of group)for(const dir of [1,-1])push(trafficEdge(track,origin,dir));
   }
   function run(budget){
     while(!done&&queue.length&&expansions<limit){

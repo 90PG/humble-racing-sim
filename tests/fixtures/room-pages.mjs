@@ -10,7 +10,7 @@ export const report=(name,data)=>{
   mkdirSync(output,{recursive:true});
   writeFileSync(join(output,name+'.json'),JSON.stringify(data,null,2));
 };
-export async function roomPages(run,{env={},road=false}={}){
+export async function roomPages(run,{env={},road=false,relayUrl=null}={}){
   const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
   const sites=(process.env.SITE||'').split(',').filter(Boolean);
   for(const s of sites)assert.ok(['127.0.0.1','localhost'].includes(new URL(s).hostname));
@@ -23,7 +23,7 @@ export async function roomPages(run,{env={},road=false}={}){
   try{
     const [line]=await once(child.stdout,'data');
     const address='127.0.0.1:'+String(line).match(/ready on :(\d+)/)[1];
-    const relay='ws://'+address+'/ws',site=sites[0]||'http://'+address;
+    const relay='ws://'+address+'/ws',site=sites[0]||'http://'+address,expectedRelay=relayUrl||relay;
     browser=await chromium.launch({executablePath:process.env.CHROME||undefined,headless:true,
       args:[...(process.env.ROAD_METAL==='1'?['--enable-gpu','--use-angle=metal']:['--enable-unsafe-swiftshader']),
         '--disable-background-timer-throttling','--disable-renderer-backgrounding','--enable-precise-memory-info']});
@@ -38,7 +38,7 @@ export async function roomPages(run,{env={},road=false}={}){
       page.on('pageerror',err=>log.errors.push(String(err.stack||err).slice(0,800)));
       const url=new URL(target);
       url.search=new URLSearchParams({stage:road?'nz-wellington':'goldenport',drive:'manual',q:'low',fast:'1',
-        imagery:'0',traffic:'off',light:'day',weather:'dry',roomV2:'1',roadRoom:road?'1':'0',...query,relay});
+        imagery:'0',traffic:'off',light:'day',weather:'dry',roomV2:'1',roadRoom:road?'1':'0',...query,relay:expectedRelay});
       await page.goto(String(url),{waitUntil:'domcontentloaded',timeout:120000});
       await page.waitForFunction(()=>window.__RALLY&&document.querySelector('#boot.hidden')||
         !document.querySelector('#fatal').classList.contains('hidden'),null,{timeout:150000});
@@ -50,7 +50,7 @@ export async function roomPages(run,{env={},road=false}={}){
     for(const [i,page] of pages.entries()){
       if(!page.isClosed())assert.deepEqual(await page.evaluate(()=>window.__frameErrs||[]),[]);
       assert.deepEqual(diagnostics[i].errors,[]);
-      for(const actual of diagnostics[i].sockets)assert.equal(actual,relay);
+      for(const actual of diagnostics[i].sockets)assert.equal(actual,expectedRelay);
     }
     assert.ok(diagnostics.some(d=>d.sockets.length>0));
   }catch(error){

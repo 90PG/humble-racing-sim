@@ -317,22 +317,32 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     }
     return travel;
   }
+  function queueDetour(c,start){
+    let search;
+    reestimate.enqueue(c.id,budget=>{
+      search??=directedTrafficTrip(track,[start],[c.destination],{limit:12000,minLength:1});
+      const result=search.run(budget);
+      if(result===undefined)return {pending:true};
+      return result?{route:result.edges}:{reason:'no-legal-route'};
+    },elapsed);
+  }
   function coarse(c,dt){
     const edges=c.trip.edges;
     let e=edges[c.index];
     const reports=track.reports?.segments;
     if(reports?.get(Math.min(e.from,e.to))?.closed){
-      reestimate.enqueue(c.id,()=>{
-        const route=directedTrafficTrip(track,[e.from],[c.destination],{limit:2048,minLength:1});
-        const result=route?.run({remaining:2048});
-        return result?{route:result.edges}: {reason:'blocked'};
-      },elapsed);
+      if(c.offset<=.05)queueDetour(c,e.from);
       c.speed=0;c.updated=elapsed;return true}
     c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6,c.cap??Infinity);
     let travel=dt*c.speed;
     if(c.serviceStops)travel=serviceTravel(c,travel);
     c.offset+=travel;
     while(c.offset>=e.length){
+      const next=edges[c.index+1];
+      if(next&&reports?.get(Math.min(next.from,next.to))?.closed){
+        queueDetour(c,next.from);
+        c.offset=e.length;c.speed=0;break;
+      }
       c.offset-=e.length;
       if(++c.index===edges.length){
         if(!c.trip.partial)return false;
@@ -411,6 +421,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   }
   function rebind(next){
     if(!shared||track===next)return;
+    reestimate.clear();
     track=next;graph=graphForTrips(track);size=track.samples.length;
     origins.length=originStreets.length=0;
     departed.clear();stops.clear();demand?.bind(track);
@@ -449,11 +460,13 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     serviceTime=time;
     // At most four route searches per simulation step. A failed search remains
     // stopped and may be retried after the queue cooldown.
-    for(const result of reestimate.drain(4,elapsed)){
+    for(const result of reestimate.drain({jobs:4,budget:2048,now:elapsed})){
       const c=population.find(row=>row.id===result.id);
       if(!c||!result.route?.length)continue;
       c.trip={edges:result.route,length:result.route.reduce((n,e)=>n+e.length,0),partial:false};
       c.index=0;c.offset=0;c.mileage=0;c.journey=journeyFor(graph,c.trip);
+      const p=graph.samples[c.trip.edges[0].from].p;
+      c.x=p.x;c.y=p.y;c.z=p.z;c.updated=elapsed;
     }
     const conditions=trafficConditions(mode,environment);
     if(environment?.hour!=null){

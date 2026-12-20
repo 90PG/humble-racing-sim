@@ -1,7 +1,7 @@
 // Bounded incident re-estimation. One live incident can only enqueue a trip once
 // until its cooldown expires, which keeps repeated feed updates from starving
 // ordinary traffic work.
-export function createTrafficReestimateQueue({cooldown=1.5,max=256}={}){
+export function createTrafficReestimateQueue({cooldown=2,max=256}={}){
   const pending=new Map(),last=new Map();
   return {
     enqueue(id,job,now=0){
@@ -10,14 +10,17 @@ export function createTrafficReestimateQueue({cooldown=1.5,max=256}={}){
       if(pending.size>=max)return false;
       pending.set(id,{job,queuedAt:now}); return true;
     },
-    drain(budget=4,now=0){
+    drain({jobs=4,budget=2048,now=0}={}){
       const out=[];
+      const allowance={remaining:budget};
+      let attempted=0;
       for(const [id,item] of pending){
-        if(out.length>=budget)break;
+        if(attempted>=jobs||allowance.remaining<=0)break;
+        attempted++;
+        const result=item.job(allowance);
+        if(result?.pending)continue;
         pending.delete(id); last.set(id,now);
-        const result=item.job();
-        if(result&&result.route)out.push({id,...result});
-        else out.push({id,route:null,reason:result?.reason||'no-route'});
+        out.push({id,route:result?.route??null,...(result?.reason?{reason:result.reason}:{})});
       }
       return out;
     },
