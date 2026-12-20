@@ -8,7 +8,7 @@ import path from 'node:path';
 import {gzipSync} from 'node:zlib';
 import proj4 from 'proj4';
 import {blockAt,gridPoint,demRevision} from '../src/js/world/terrain/nz-dem-grid.mjs';
-import {decodeProfileTile,profileWindow,applyRoadProfiles} from '../src/js/world/road-network/nz-profile-tiles.mjs';
+import {decodeProfileTile,profileWindow,applyRoadProfiles,applyStitchedProfile} from '../src/js/world/road-network/nz-profile-tiles.mjs';
 import {profileHeight} from '../src/js/world/road-network/nz-hill-profiles.mjs';
 
 const stats=()=>({native:0,overview:0});
@@ -130,6 +130,27 @@ test('a reversed local road meets the main road at the node without dragging a c
   assert.equal(P[5],P[13]);assert.ok(Math.abs(P[5]-9.1)<1e-5);
   assert.ok(P[21]>P[17]&&P[17]>P[13]);
   assert.equal(P[25],18);assert.equal(P[33],5);
+});
+
+test('a reversed stitched way only replaces national ground and pins corrections at each city cut',()=>{
+  const road={id:1,rank:4,datum:true,fixedProfile:true,structure:0,_start:0,_end:12,anchors:[0,2,4,5,6,8,10,12]};
+  const P=Float32Array.from(Array.from({length:13},(_,i)=>[4*i,60+i,0,4*i]).flat().concat([48,19,0,0,52,19,0,4]));
+  const cuts=new Map([[2,-1],[4,1],[6,-1],[8,0],[10,1]]);
+  const p=[48,0,0,0,0,4800,18000,12000];
+  const initial=P.slice();
+  applyStitchedProfile([49,0,...p.slice(2)],road,P,cuts);
+  assert.deepEqual(P,initial,'unmatched endpoint');
+  applyStitchedProfile(p,road,P,cuts);
+  assert.deepEqual([...road.profileAnchors],[0,5,12]);
+  const heights=()=>Array.from({length:13},(_,i)=>P[i*4+1]);
+  assert.deepEqual(heights(),[12,12.5,62,63,64,14.5,66,67,68,69,70,17.5,18]);
+  const fixed={id:2,rank:2,datum:true,structure:0,_start:13,_end:14,anchors:[13]};
+  const owner=[...Array(13).fill(0),1,1],group=[12,13];
+  for(const _ of applyRoadProfiles(new Map([[1,p]]),P,new Int16Array(15),owner,[road,fixed],
+      new Map(group.map(k=>[k,group])))){}
+  assert.equal(P[49],19);
+  assert.ok(P[45]>17.5&&P[45]<18.5);
+  assert.deepEqual(heights().slice(0,11),[12,12.5,62,63,64,14.5,66,67,68,69,70]);
 });
 
 test('a coarse bridge approach follows its measured banks and preserves a fixed deck',()=>{
