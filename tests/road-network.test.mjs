@@ -515,6 +515,30 @@ test('replanning across NZ windows keeps the occupied way when a parallel ramp h
   assert.equal(routeWay(),72);
 });
 
+test('room wheels on their own NZ deck avoid the terrain search and still check portals and the lower level',()=>{
+  const ctx=twoLanes([[0,24,0],[0,24,25],[0,5,0],[0,5,25]]);
+  const tr=ctx.game.track;
+  tr.nation='nz';
+  tr.physicsTerrain={};
+  ctx.ROAM_ROADS[0].structure=1;
+  ctx.ROAM_ROADS[1].structure=0;
+  let queries=0;
+  ctx.cityGroundHeight=()=>{queries++;return 4};
+  assert.equal(ctx.contactHeight(0,12,0,24),24);
+  assert.equal(ctx.contactHeight(0,12,2,5),5);
+  assert.equal(queries,0);
+  assert.equal(ctx.contactHeight(0,12,0,5),5);
+  assert.equal(ctx.contactHeight(8,12,0,24),4);
+  assert.equal(queries,2);
+  // A mapped tunnel entrance can override the upper terrain cap.
+  ctx.ROAM_ROADS[0].structure=-1;
+  ctx.ROAM_ROADS[0].boreEnds=[0];
+  tr.samples[0].p.y=tr.samples[1].p.y=5.25;
+  ctx.cityGroundHeight=()=>{queries++;return 30};
+  assert.equal(ctx.contactHeight(0,12,2,5),5.25);
+  assert.equal(queries,3);
+});
+
 test('overlapping NZ lanes support their own wheels until they leave the strip',()=>{
   const ctx=twoLanes([[0,10,0],[0,10,25],[6,10.45,0],[6,10.45,25]]);
   ctx.game.track.nation='nz';

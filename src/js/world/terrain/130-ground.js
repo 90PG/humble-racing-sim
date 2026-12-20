@@ -204,9 +204,14 @@ function roadTri(x,z,A,B,W,W2,h,cap,cityShoulder=false){
 let contactTmp=[];
 function contactHeight(x,z,hint,ref,track=game.track){
   if(track.nation==='nz'&&typeof nzppPavement==='function'&&nzppPavement(x,z))return NZPP.y;
+  // In road-room physics a wheel supported by its own NZ strip never
+  // uses the terrain below it. Delay the verge search until a portal,
+  // a layer change or a wheel off the strip actually needs that height.
+  let deferred=track.physicsTerrain&&track.nation==='nz'&&track.cityMap&&ref!=null&&
+    !track.park&&!(track.samples[hint]?.level<-1);
   let height;
   if(track.physicsTerrain){
-    height=cityGroundHeight(x,z,null,track,track.physicsTerrain);
+    height=deferred?-Infinity:cityGroundHeight(x,z,null,track,track.physicsTerrain);
   }else if(stream){
     const t=tileHeightAt(x,z);
     height=t==null?groundHeight(x,z)-(track.cityMap?0:.12):t;
@@ -269,6 +274,10 @@ function contactHeight(x,z,hint,ref,track=game.track){
         other=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,other,cap,true);
         continue;
       }
+      if(deferred&&rd&&(rd.boreEnds||rd.boreApproach?.has(i))){
+        height=Math.max(height,cityGroundHeight(x,z,null,track,track.physicsTerrain));
+        deferred=false;
+      }
       if(A.road===hintedRoad&&rd&&(rd.structure===-1||rd.boreApproach?.has(i))){
         const y=roadTri(x,z,A,S[j],wA*.5,wA*.5+shoulderWidth,tunnelHeight,cap,true);
         if(y>=ref-.8||rd.structure===-1)tunnelHeight=y;
@@ -281,11 +290,10 @@ function contactHeight(x,z,hint,ref,track=game.track){
     // At the portal, a surface shoulder can overlap the first part of the ramp.
     // Use the ramp triangle while it is the current road and covers this wheel.
     if(tunnelHeight!==-Infinity)return tunnelHeight;
-    if(through){
-      if(own!==-Infinity&&Math.abs(own-ref)<.65)height=own;
-      else height=Math.max(height,own,other);
-    }
-    return entryHeight===-Infinity?height:entryHeight;
+    if(entryHeight!==-Infinity)return entryHeight;
+    if(through&&own!==-Infinity&&Math.abs(own-ref)<.65)return own;
+    if(deferred)height=Math.max(height,cityGroundHeight(x,z,null,track,track.physicsTerrain));
+    return through?Math.max(height,own,other):height;
   }
   const nearest=track.nearest(x,z,hint);
   if(nearest.distance>track.width*.5+3)return height;

@@ -12,6 +12,19 @@ try{
     await w.update([{seat:2,x:171180,z:-37520}]);
     const tr=w.get(2);
     const stations=[];
+    // A neutral park height forces the full terrain path for comparison.
+    // Probe the deck, the ground under it and the verges on both sides.
+    const park=tr.park;
+    const full={height:(x,z,h,ref)=>park?park.height(x,z,h,ref):h};
+    function check(x,z,i,ref){
+      const actual=tr.contactHeight(x,z,i,ref);
+      tr.park=full;
+      try{
+        const expected=tr.contactHeight(x,z,i,ref);
+        if(!Number.isFinite(actual)||actual!==expected)throw Error(JSON.stringify({x,z,i,ref,expected,actual}));
+      }finally{tr.park=park}
+      return actual;
+    }
     for(const id of [1013913321,1013913319]){
       const road=tr.roads.find(r=>r.id===id);
       if(road?.structure!==1)throw Error('missing Kenepuru Link bridge '+id);
@@ -22,9 +35,10 @@ try{
           const a=s.p.clone().addScaledVector(s.r,side+dx),b=t.p.clone().addScaledVector(t.r,side+dx);
           const {x,y,z}=a.lerp(b,.5);
           const ref=y-.14;
-          const actual=tr.contactHeight(x,z,i,ref);
+          const actual=check(x,z,i,ref);
           const p=tr.physicsTerrain,ground=cityGroundHeight(x,z,null,tr,p);
-          const below=ground<y-3?tr.contactHeight(x,z,i,ground):null;
+          const below=ground<y-3?check(x,z,i,ground):null;
+          if(!dx)for(const d of [-10,-5,5,10])check(x+s.r.x*d,z+s.r.z*d,i,ref);
           stations.push({id,i,x,y,z,dx,actual,ground,dem:p.terrain(x,z),error:actual-y,deck:s.deck,below});
         }
       }
