@@ -876,3 +876,9 @@ W22 的事故封路、导航重算已有单测基础，预检时还没有把新�
 - **验证**　`node --test tests/traffic-trailer-sweep.test.mjs tests/traffic-wellington-merge-deadlock.test.mjs`。Featherston Street 起点回移 27/30/32 m 和 18/26/32 m，双方各取 0/3/7 m/s、正逆更新顺序。旧逻辑 162 组有 124 组未通过，修复后全部越过节点 12 m。Bowen Street 双方各回移 14/18/22/26/30 m，同样组合 450 组，未通过数从 112 降至 0。逐步检查 35 mm 净距。这两组证明可以预防进场互锁，未声称能从已经夹死的姿态越过信号或后车脱困。
 - **同机复核**　组合回归 301 项、架构 61 项通过。`node --test tests/room-slow-reader.mjs` 在一席暂停读取 18 秒时其余两席正常，输入确认 P95 16.56 ms，2701 帧合并为 423 帧，恢复至 2700 步，6 次事件有序，拒收 0。日志位于 `/tmp/wellington-w00-20261219/closeout/` 的 `matrix-red.log`、`matrix4.log`、`bend-red.log`、`bend4-matrix.log`、`merge-red.log`、`612.log`、`traffic2.log`、`arch2.log`、`slow.log`。试验精简包首页 SHA-256 前 12 位 `20df00aa72c2`，构建号 `5a35571.d919bcf7`。四席仍限本机显式打开。
 - **合并回归**　车辆分支将法线函数改名后，NA 弧形风挡仍调旧名，组装车辆抛出 `ReferenceError`。`d240b1f` 统一调用 `carSurfaceNormals`。含本地在途车辆的车灯、尺寸、窗面检查共 132 项通过，只提交风挡修复。候选包另按已提交快照验证。
+
+### W20 Stout Street 与 Barnard Street 回放 · 2026-12-20
+
+限制合流退让后，Stout Street 的 7050 与 7110 仍会互相当作前车。Barnard Street 另有刚性卡车 35523 和对向车 39589 在无路口弯道相遇，原重聚记录中互等 32 秒后离开观测范围。两处分别保存为 `tests/fixtures/stout-turn.json.gz` 与 `barnard-bend.json.gz`。先复现，再检查两车保持正向时能否通过。只有整段出口及退路都安全才允许小车倒退。对向弯道限 2 m，浅角汇合限 0.5 m。即使已经开始退让，任一侧临时封路也立即停下。
+
+`node --test tests/traffic-stalled-pairs.test.mjs` 正逆序都通过。Stout 两车不倒退，依次经过 44477 号节点且各只计一次，Barnard 两车均净前进超过 16 m。全程保留 35 mm 净距。玩家占位、停车牌、起步前封路和中途封路均已验证。初次组合回归 304 项、架构 61 项通过，补入中途封路后专项 32 项通过。现场重放检查 38 个记录正逆序共 76 次，剩余 12 次来自三对早已夹死的旧现场，按上游进场和同种子网页复测判定。见 `/tmp/wellington-w00-20261219/closeout/{pairs-red.log,pairs-regression.log,pairs3.log,replays-bend2.log}`。

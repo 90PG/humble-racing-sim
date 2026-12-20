@@ -1108,25 +1108,50 @@ function prepareNodeSpaces(cars,others,track,dt){
   return clearing;
 }
 
-// At a shallow merge both drivers can see the other as their leader.
-// Reserve one fixed retreat only when it actually clears the entire exit.
-// Reuse the same per-step controls and cancellation as other node passes.
-function reserveStoppedMerge(driver,c,others,track){
-  if(driver.id>=c.id||driver.waited<=12||c.waited<=12||driver.controlGap<9||
-    driver.trailer||driver.busLine||driver.halfLength>3||c.halfLength>3||
-    driver.at+9>driver.path.length||driver.fx*c.fx+driver.fz*c.fz<.72)return false;
+// Two drivers can project onto each other's lanes. Prefer a verified
+// forward exit. Only offer a fixed retreat if it clears the whole path,
+// and reuse the per-step controls and cancellation of other node passes.
+function reserveStoppedPair(driver,c,others,track){
+  if(driver.trailer||driver.busLine||c.halfLength>3||driver.waited<4||c.waited<4)return false;
   const next=car=>car.path.nodes.find(n=>n.at>car.at);
   const a=next(driver),b=next(c);
-  if(!a||!b||a.id!==b.id||a.edge.road===b.edge.road||a.entering||b.entering||
-    a.circulating||b.circulating||a.sign||b.sign||!sameExit({car:driver,node:a},{car:c,node:b}))return false;
-  const until=driver.at+9;
-  for(const distance of [.25,.5]){
+  const dot=driver.fx*c.fx+driver.fz*c.fz;
+  let length,retreat;
+  if(driver.halfLength>=5&&driver.edge.road===c.edge.road&&driver.edge.dir===-c.edge.dir&&dot<-.7){
+    // A long rigid vehicle meeting an opposing car on a tight bend.
+    // Junctions, lane changes and trailers have separate envelopes.
+    length=2*driver.halfLength+8;
+    if(a&&a.at-driver.at<length||b&&b.at-c.at<length||
+      driver.path.changes?.some(m=>m.end>=driver.at&&m.start<=driver.at+length))return false;
+    retreat=2;
+  }else{
+    if(!a||!b||a.id!==b.id||a.entering||b.entering||a.circulating||b.circulating||
+      a.leaving||b.leaving||a.sign||b.sign||driver.halfLength>3)return false;
+    if(a.edge.road===b.edge.road){
+      // A turning car is already in the junction. Allow it to finish
+      // without moving its stationary neighbour in the through lane.
+      if(!a.turn||b.turn||a.edge.dir!==b.edge.dir||a.edge.lane===b.edge.lane||
+        a.at-driver.at>a.width||a.at-driver.at>=b.at-c.at)return false;
+      length=a.at-driver.at+a.width+driver.halfLength+1;
+      retreat=0;
+    }else{
+      // At a shallow merge choose one order for both updates.
+      if(driver.id>=c.id||driver.waited<=12||c.waited<=12||dot<.72||
+        !sameExit({car:driver,node:a},{car:c,node:b}))return false;
+      length=9;
+      retreat=.5;
+    }
+  }
+  const until=driver.at+length;
+  if(until>driver.path.length-.4||driver.controlGap<length||driver.controlSpeed<=0)return false;
+  for(let distance=0;distance<=retreat;distance+=.25){
     const stop=c.at-distance;
-    if(!canBackTo(c,stop,driver,others,track))return false;
+    if(distance&&!canBackTo(c,stop,driver,others,track))break;
     const waiting={...c,at:stop,original:c};
     trafficPose(waiting);
     if(!nodeSweep(driver,waiting,until,others))continue;
-    driver.nodeSpace={car:c,path:driver.path,lane:c.path,start:driver.at,stop,until,phase:'reverse',elapsed:0};
+    driver.nodeSpace={car:c,path:driver.path,lane:c.path,start:driver.at,stop,until,
+      phase:distance?'reverse':'pass',elapsed:0,x:c.x,z:c.z};
     return true;
   }
   return false;
@@ -1165,15 +1190,15 @@ function sharedNodeSpace(cars,others,track,time){
     const rigidSweepQueue=rigidOncomingQueue||rigidTurnQueue;
     if(busy.has(c)||c.turnSpace||c.tailPass||c.backTo!=null||c.speed||c.still<1.5||c.impact||c.trailer||c.busLine||
       (c.halfLength>3&&!rigidSweepQueue)||
-      c.leaderId!==driver.id||!rigidSweepQueue&&(!touching(driver,c,.08)||touching(driver,c))||
-      rigidSweepQueue&&touching(driver,c,.035))continue;
-    if(mutualQueue&&driver.id<c.id&&driver.waited>12&&c.waited>12&&!rigidSweepQueue){
+      c.leaderId!==driver.id||touching(driver,c,stepClearance))continue;
+    if(mutualQueue&&!rigidSweepQueue&&touching(driver,c,.2)){
       driver.nodeCheckAt=time+.5;
-      if(reserveStoppedMerge(driver,c,others,track)){
+      if(reserveStoppedPair(driver,c,others,track)){
         busy.add(driver);busy.add(c);
         continue;
       }
     }
+    if(!rigidSweepQueue&&!touching(driver,c,.08))continue;
     const matchingTurn=n=>c.path.nodes.find(m=>m.id===n.id&&m.turn&&ordinary(m)&&
       Math.abs(m.at-c.at)<m.width+c.halfLength+6);
     const node=driver.path.nodes.find(n=>{
@@ -1220,7 +1245,9 @@ function sharedNodeSpace(cars,others,track,time){
     }
     const remaining=space.stop-c.at;
     if(space.phase==='reverse'){
-      if(!canBackTo(c,space.stop,driver,others,track,null,space.giveWay)){clearNodeSpace(driver);continue}
+      // An exit can close while the other car is backing up.
+      if(driver.controlGap<space.until-driver.at||driver.controlSpeed<=0||
+        !canBackTo(c,space.stop,driver,others,track,null,space.giveWay)){clearNodeSpace(driver);continue}
       c.backTo=space.stop;
     }else{
       if(space.elapsed===0){
