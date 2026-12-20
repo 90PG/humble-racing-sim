@@ -125,7 +125,7 @@ function wingControls(type){
   if(!fit)return '';
   const style=settings.appearance[type]?.wing??'factory';
   const options=fit.styles.map(id=>{
-    const key=id==='factory'&&!fit.styles.includes('none')?'bare':id;
+    const key=id==='factory'?(fit.factoryLabel??(fit.styles.includes('none')?'factory':'bare')):id;
     return '<option value="'+id+'"'+(style===id?' selected':'')+'>'+t('wing.'+key)+'</option>';
   }).join('');
   const arrow=dir=>'<button type="button" data-wing-cycle="'+dir+'" aria-label="'+t('wing.'+dir)+'" title="'+t('wing.'+dir)+'"></button>';

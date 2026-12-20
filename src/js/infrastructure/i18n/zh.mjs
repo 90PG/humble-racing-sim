@@ -1540,6 +1540,8 @@ export default {
   'wing.title':'尾翼',
   'wing.view':'车尾斜视图',
   'wing.factory':'原厂尾翼',
+  'wing.wrx':'WRX S4 · 低尾唇',
+  'wing.wrxsti':'STI Type S · 原厂高翼',
   'wing.bare':'原厂 · 无外置尾翼',
   'wing.none':'无尾翼',
   'wing.street':'街道低翼 · 车身同色',

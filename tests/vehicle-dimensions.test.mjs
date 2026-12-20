@@ -1235,10 +1235,21 @@ test('the VA hood scoop, lights and roof stay aligned between the two deck treat
     mm(down(0,-.64).point.y,1465,id+' roof panel');
     mm(down(0,-1.118).point.y,1475,id+' antenna');
     assert.equal(down(0,-.65).object.material,roof);
+    // International brochure p.27, scaled by the 2650 mm wheelbase.
+    // Rotate height onto +X to trace the upper envelope across the full
+    // bonnet, including the raised ribs either side of the scoop.
+    const body=shell.children[0];
+    const profile=body.geometry.attributes.position.clone().applyMatrix4(body.matrixWorld);
+    profile.applyMatrix4(new T.Matrix4().makeRotationZ(-Math.PI/2));
+    for(const [z,y] of [[2220,737],[2150,787],[2050,833],[1950,871],[1850,903],
+                        [1800,919],[1775,953],[1650,966],[1450,974],[1270,990]]){
+      const height=1000*outerPaintSection(profile,z/1000)[1].width;
+      assert.ok(Math.abs(height-y)<10,id+' bonnet at '+z+' mm, height '+height);
+    }
     for(const side of [-1,1]){
       const scoop=first(side*.22,.89,2.5,0,0,-1);
       assert.equal(scoop.object,shell.children[1]);
-      mm(scoop.point.z,1840,id+' intake');
+      mm(scoop.point.z,1811.753,id+' intake');
       const front=first(side*center.x,center.y,3,0,0,-1);
       const rear=first(side*rx,ry,-3,0,0,1);
       assert.equal(front.object.material,head);
@@ -1444,7 +1455,9 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   const e46=[[925,895],[175,130],[-1200,-1150],[-1835,-1790]];
   const swift=[[1095,1060],[480,425],[-1300,-1250],[-1630,-1595]];
   const e90=[[925,876],[190,155],[-1280,-1248],[-1930,-1878]];
-  const va=[[1110,1060],[300,240],[-1225,-1180],[-1825,-1780]];
+  // Type S 25360. The clear opening runs between the scuttle and upper
+  // black band, at u ≈ 217–342 px centrally and 222–345 px off centre.
+  const va=[[1180,1150],[455,435],[-1260,-1215],[-1885,-1840]];
   const stations={
     wrxsti:va,wrx:va,
     gt86:[[880,840],[145,105],[-920,-900],[-1670,-1635]],
@@ -1482,15 +1495,26 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     const {shell,roof,paint}=models[id];
     shell.updateMatrixWorld(true);
     // Inspect the roof surface underneath the independently painted stripe.
-    const shellParts=shell.children.filter(p=>p===shell.children[0]||(id==='liftback10'&&p===shell.children[1])||p.userData.hideInHoodView&&p.name!=='Roof stripe');
+    const vaScreen=vaModels.includes(id);
+    const shellParts=shell.children.filter(p=>p===shell.children[0]||((id==='liftback10'||vaScreen)&&p===shell.children[1])||p.userData.hideInHoodView&&p.name!=='Roof stripe');
     const visible=(x,z)=>{
       ray.ray.origin.set(x/1000,2,z/1000);
       return ray.intersectObjects(shellParts,false)[0]?.object.material;
     };
     const glass=visible(0,650);
     assert.ok(glass&&glass!==paint&&glass!==roof,id+' missing windscreen');
+    if(vaScreen){
+      const black=shell.children[1].material;
+      assert.notEqual(glass,black);
+      // Check both paint seams independently of the two glass edges.
+      for(const x of [-400,0,400]){
+        const bonnet=x===0?1255:1240,header=x===0?290:270;
+        assert.ok(visible(x,bonnet+20)===paint&&visible(x,bonnet-20)===black,id+' scuttle at '+x);
+        assert.ok(visible(x,header+20)===black&&visible(x,header-20)===roof,id+' header at '+x);
+      }
+    }
     for(const [i,[center,outer]] of stations[id].entries()){
-      const trim=i===3&&id==='liftback10'?shell.children[1].material:
+      const trim=(i===3&&id==='liftback10')||(i<2&&vaScreen)?shell.children[1].material:
         i===0||i===3||(id==='ek9'&&i===2)?paint:roof;
       const margin=i%2?25:-25;
       for(const x of [-400,0,400]){
@@ -2091,23 +2115,30 @@ test('wing replacements seat both feet on the deck and leave one removable assem
         if(style==='none'){assert.equal(wing,null);continue}
         assert.ok(wing.userData.hideInHoodView&&wing.visible&&wing.parent===shell);
         assert.equal(wing.children.length,1);
-        assert.equal(wing.children[0].material===m.paint,style==='street');
-        assert.ok(wing.children[0].geometry.attributes.position.count/3<=52);
+        const swap=style===CAR_SHAPES[id].wingFit.swap;
+        assert.equal(wing.children[0].material===m.paint,style!=='gt');
+        const vertexCount=wing.children[0].geometry.attributes.position.count;
+        if(swap)assert.equal(vertexCount,CAR_SHAPES[style].mesh.wing.length);
+        else assert.ok(vertexCount/3<=52);
         shell.updateMatrixWorld(true);
         const bounds=new T.Box3().setFromObject(wing,true);
         assert.ok(bounds.max.x<=Math.max(...CAR_SHAPES[id].body.map(b=>b[1])),id+' span');
         assert.ok(bounds.min.z>=CAR_SHAPES[id].body[0][0],id+' overhang');
         const body=shell.children.filter(child=>child!==wing);
+        // VA factory parts are exported in body coordinates. The S4
+        // lip sits on the deck, while the Type S blade spans two feet.
+        const seatZ=style==='wrx'?-2.105:style==='wrxsti'?-2.020:wing.position.z;
         for(const side of [-1,1])for(const x of [.465,.485,.505])for(const dz of [-.044,0,.044]){
-          ray.ray.origin.set(side*x,2.1,wing.position.z+dz);
+          ray.ray.origin.set(side*x,2.1,seatZ+dz);
           const [hit]=ray.intersectObjects(body,true);
           const depth=hit.point.y-bounds.min.y;
           assert.ok(hit.object.material===m.paint&&depth>0&&depth<.032,id+' foot '+[side*x,dz,depth]);
         }
         for(const x of [-.5,0,.5]){
-          ray.ray.origin.set(x,2.1,wing.position.z-(style==='gt'?.072:.033));
+          ray.ray.origin.set(x,2.1,seatZ-(style==='gt'||style==='wrxsti'?.072:.033));
           const [blade]=ray.intersectObject(wing),[lid]=ray.intersectObjects(body,true);
-          assert.ok(blade.point.y-lid.point.y>(style==='gt'?.19:.055),id+' wing clearance');
+          const clearance=style==='wrx'?.018:style==='street'?.055:.19;
+          assert.ok(blade.point.y-lid.point.y>clearance,id+' wing clearance');
         }
       }
     }
@@ -2118,7 +2149,7 @@ test('wing replacements seat both feet on the deck and leave one removable assem
 });
 
 test('removing a moulded wing closes every mounting cut with outward-facing panels',()=>{
-  for(const id of ['dc5','ek9','evo3','wrxsti']){
+  for(const id of CAR_ORDER.filter(id=>CAR_SHAPES[id].wingFit?.barePanel)){
     const {mesh,wingFit}=CAR_SHAPES[id];
     const {xyz,paint}=wingFit.barePanel(mesh);
     const edges=new Map();

@@ -2388,15 +2388,20 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   return wing;
 }
 
-// Both designs share the deck footprint. The braces end inside the deck
-// and blade, so they need no end caps. Batch the complete part in one mesh.
+// OEM swaps use shell coordinates. Street and GT share a deck footprint.
 function buildRearWing(shape,style,paint,trim){
+  const wing=new T.Group();
+  wing.userData.hideInHoodView=true;
+  if(style===shape.wingFit.swap){
+    wing.name=style+' OEM rear wing';
+    carFacets(wing,carMeshPart(CAR_SHAPES[style].mesh,'wing'),paint);
+    return wing;
+  }
   const {seat,span}=shape.wingFit,gt=style==='gt',material=gt?trim:paint;
-  const wing=new T.Group(),{loft,finish}=vehicleParts(wing);
+  const {loft,finish}=vehicleParts(wing);
   const half=gt?span:span-.08,h=gt?.258:.108,chord=gt?.103:.068;
   const z=gt?-.072:-.033;
   wing.name=gt?'GT rear wing':'Street rear wing';
-  wing.userData.hideInHoodView=true;
   wing.position.set(0,seat,shape.body[0][0]+.264);
   for(const side of [-1,1]){
     const foot=(x,y,w,back,front)=>[

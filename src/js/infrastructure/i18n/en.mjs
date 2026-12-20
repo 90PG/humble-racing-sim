@@ -1538,6 +1538,8 @@ export default {
   'wing.title':'Rear wing',
   'wing.view':'Rear three-quarter view',
   'wing.factory':'Factory wing',
+  'wing.wrx':'WRX S4 · Trunk lip',
+  'wing.wrxsti':'STI Type S · High wing',
   'wing.bare':'Stock · No wing',
   'wing.none':'No wing',
   'wing.street':'Street · Body colour',
