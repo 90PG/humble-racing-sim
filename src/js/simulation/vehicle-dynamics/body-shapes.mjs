@@ -265,13 +265,14 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
   const [,,[back,rw,ry,ri],[cowl,fw,fy,fi]]=side;
   const [height,wide,top]=windscreenTop;
   const flare=shape.flareWidth??0;
+  const [screenY=fy,screenW=fw-fi-flare]=shape.windscreenBase??[];
   const end=profile=>[profile.z,profile.bend,profile.rows[0][0]];
   return {
     archMargin:.024,paintRoughness:.51,...shape,
     body:[end(tail),...side,Array.isArray(nose)?nose:end(nose)],
     rearProfile:tail,noseProfile:Array.isArray(nose)?null:nose,
     cockpit:[back,cowl,opening],
-    windscreen:[fy,fw-fi-flare,cowl,height,wide,top],
+    windscreen:[screenY,screenW,cowl,height,wide,top],
     cabin:[[fy,fw-fi-flare,back,cowl,rw-ri-flare,ry],[height,wide,back+.12,top,wide,ry]]
   };
 }
@@ -293,7 +294,8 @@ function naRoadster(specV){
     noseSlope:[.022,.122],valanceInset:.108,
     // 按俯视图拟合风挡下沿、上沿的横向弧度，两侧沿用侧视 A 柱端点。
     // 玻璃和外框共用连续曲面，保留外倾 A 柱和顶部圆角。
-    opening:.601,windscreenTop:[1.19,.565,-.029],windscreenFrame:.034,windscreenBow:[.22,.14],seat:-.437
+    opening:.601,windscreenBase:[.8,.667],windscreenTop:[1.19,.565,-.029],
+    windscreenFrame:.034,windscreenBow:[.22,.14],seat:-.437
   });
 }
 
