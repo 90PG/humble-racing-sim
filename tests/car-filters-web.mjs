@@ -195,9 +195,9 @@ async function run(width, height, lang) {
     await page.keyboard.up('KeyV');
     await page.waitForSelector('#drive-garage[open]', {state:'attached', timeout:10000});
     assert.ok(await garage.locator('#car-choices').isVisible());
-    await click(garage.locator('.car-actions [data-car="wrxsti"]'));
+    await click(garage.locator('.car-actions [data-car="ek9"]'));
     assert.ok(await garage.isHidden());
-    assert.equal(await page.evaluate(() => settings.car), 'wrxsti');
+    assert.equal(await page.evaluate(() => settings.car), 'ek9');
     assert.deepEqual(errors,[]);
     console.log(width, height, lang, 'OK', portraits.length, 'portraits,',colors,'frame colors');
   } catch (err) {
