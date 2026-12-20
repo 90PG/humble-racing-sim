@@ -526,7 +526,7 @@ function cityLandIndex(faces,palette){
       left=Math.min(left,p[i]);right=Math.max(right,p[i]);
       top=Math.min(top,p[i+1]);bottom=Math.max(bottom,p[i+1]);
     }
-    const item={f,left,right,top,bottom};
+    const item={f,rings:f.slice(1),left,right,top,bottom};
     for(let i=Math.floor(left/span);i<=Math.floor(right/span);i++)
       for(let j=Math.floor(top/span);j<=Math.floor(bottom/span);j++){
         const key=tileKey(i,j);
@@ -536,6 +536,20 @@ function cityLandIndex(faces,palette){
   }
   const water=palette.findIndex(p=>p.k==='water');
   return {bins,span,water,colors:palette.map(p=>new T.Color(p.c))};
+}
+function cityLandRank(land,id){return id===land.water?3:id>=11&&id<=13?1:2}
+function cityLandInfoAt(land,x,z){
+  if(!land)return {id:-1,edge:Infinity};
+  const items=land.bins.get(tileKey(Math.floor(x/land.span),Math.floor(z/land.span)));
+  let id=-1,rank=-1,edge=Infinity;
+  for(const {f,rings,left,right,top,bottom} of items||[]){
+    if(x<left||x>=right||z<top||z>=bottom)continue;
+    const clearance=RallyRuntime.polygonClearance(x,z,rings);
+    if(clearance>0)continue;
+    const next=cityLandRank(land,f[0]);
+    if(next>rank||next===rank&&f[0]<id){id=f[0];rank=next;edge=-clearance}
+  }
+  return {id,edge};
 }
 // 与瓦片栅格相同的奇偶填充，保留岛屿和内环。河流中心线没有可靠岸线，不作落水依据。
 function cityWaterAt(land,x,z){
@@ -565,7 +579,7 @@ function cityLandGrid(land,x0,z0,div){
     if(list)for(const item of list)if(item.right>=x0&&item.left<=x0+TILE&&item.bottom>=z0&&item.top<=z0+TILE)items.add(item);
   }
   // 大范围住宅/商业底色让位于细分类，水域最高。
-  const rank=id=>id===land.water?3:id>=11&&id<=13?1:2;
+  const rank=id=>cityLandRank(land,id);
   for(const {f,top,bottom} of items){
     for(let row=Math.max(0,Math.ceil((top-z0)/step));row<=div&&z0+row*step<bottom;row++){
       const z=z0+row*step;cuts.length=0;

@@ -263,7 +263,7 @@ function* buildTile(ix,iz){
     NZ_SCENIC_ACCESS.find(({woods:[l,a,r,b]})=>l<x0+TILE&&r>x0&&a<z0+TILE&&b>z0);
   if(scenic)buildNzScenicLot(t,scenic);
   const bush=game.track.park?.contains(x0+TILE/2,z0+TILE/2,TILE/2+110);
-  if(grid||scenic||bush)buildLandTrees(t,grid,scenic,bush);
+  if(grid||scenic||bush)yield* buildLandTrees(t,grid,scenic,bush);
   if(game.track.nation==='nz'){
     buildNzRoadside(t);
     if(typeof nzppObstacles==='function')nzppObstacles(t);
@@ -577,30 +577,57 @@ function treeWind(shader){
     #endif
   `);
 }
-function buildLandTrees(t,grid,scenic,bush){
-  const candidates=[],near=[],blocks=[];
+function* buildLandTrees(t,grid,scenic,bush){
+  const candidates=[],near=[],blocks=[],footprints=[],anchors=new ZoneHash(),land=game.track.land,survey=game.track.survey?.index;
+  function addFootprint(x,z,ring){
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(let i=0;i<ring.length;i+=2){
+      left=Math.min(left,x+ring[i]);right=Math.max(right,x+ring[i]);
+      top=Math.min(top,z+ring[i+1]);bottom=Math.max(bottom,z+ring[i+1]);
+    }
+    if(right<t.x0-2||left>t.x0+TILE+2||bottom<t.z0-2||top>t.z0+TILE+2)return;
+    footprints.push({x,z,ring,left,right,top,bottom});
+  }
   for(let i=t.ix-1;i<=t.ix+1;i++)for(let j=t.iz-1;j<=t.iz+1;j++){
-    for(const b of game.track.blocks.get(tileKey(i,j))||[]){
+    const key=tileKey(i,j);
+    for(const b of game.track.blocks.get(key)||[]){
       if(Math.abs(b[0]-t.x0-TILE/2)<TILE/2+(b[2]+b[3])/2+4&&
          Math.abs(b[1]-t.z0-TILE/2)<TILE/2+(b[2]+b[3])/2+4)blocks.push(b);
     }
+    for(const d of game.track.details||[]){
+      const data=d.tiles[key];
+      if(!data)continue;
+      for(const p of data[1]||[])anchors.add(p[0],p[1],5);
+      for(const row of data[0]||[])addFootprint(row[0],row[1],row[3]);
+    }
+    if(survey){
+      for(const p of survey.trees(i,j))anchors.add(p[0],p[1],5);
+      for(const home of survey.tiles(i,j))addFootprint(home.x,home.z,home.ring);
+    }
   }
   function clearOfBuildingsAndRoads(x,z){
-    if(blocks.some(([bx,bz,w,d])=>Math.hypot(x-bx,z-bz)<Math.hypot(w,d)*.5+3))return false;
+    if(cityBuildingReplaced(x,z)||!anchors.free(x,z,0,0))return false;
+    for(const b of blocks)if(RallyRuntime.insideRotatedBox(x,z,b,1.2))return false;
+    for(const f of footprints){
+      if(x<f.left-1.2||x>f.right+1.2||z<f.top-1.2||z>f.bottom+1.2)continue;
+      if(RallyRuntime.polygonClearance(x,z,[f.ring],f.x,f.z)<1.2)return false;
+    }
     for(const k of samplesNear(x,z,35,near)){
       const next=nextInRoad(k);
       if(next>=0&&cityStripHitsBox(game.track.samples[k],game.track.samples[next],x,z,1,0,3,3))return false;
     }
     return true;
   }
-  if(bush)buildMakaraForest(t,clearOfBuildingsAndRoads);
-  // 10 m 候选格与地形 LOD 无关，森林、果园、公园分别抽稀。
+  if(bush)yield* buildMakaraForest(t,clearOfBuildingsAndRoads);
+  // 固定候选格保证加载顺序无关；土地多边形、林缘和低频林团共同决定密度。
+  let visited=0;
   for(let i=0;i<TILE;i+=10)for(let j=0;j<TILE;j+=10){
+    if((++visited&31)===0&&performance.now()>stream.deadline)yield;
     const a=t.x0+i,b=t.z0+j,u=i+2+6*vhash(a,b,41),v=j+2+6*vhash(a,b,42);
-    const id=grid?.[Math.round(v/t.cell)*(t.div+1)+Math.round(u/t.cell)];
     const x=t.x0+u,z=t.z0+v;
     if(bush&&game.track.park.dem.cover(x,z)!=null)continue;
-    let density=id===1?.68:id===3?.34:id===8?.16:0;
+    const info=land?cityLandInfoAt(land,x,z):null,id=info?.id??-1;
+    let density=RallyRuntime.landTreeDensity(id,info?.edge??0,.5+.5*vnoise(x*.035,z*.035,417));
     if(scenic){
       const [l,a,r,b]=scenic.woods;
       if(x>=l&&x<=r&&z>=a&&z<=b){
@@ -639,7 +666,7 @@ function buildLandTrees(t,grid,scenic,bush){
     setInst(mesh,i,x-t.x0,y,z-t.z0,vhash(x,z,45)*6.28,k,k,k);
     mesh.setColorAt(i,tint.setScalar(.72+.45*vhash(x,z,46)));
   });
-  mesh.castShadow=mesh.receiveShadow=true;
+  mesh.castShadow=settings.quality!=='low';mesh.receiveShadow=true;
   stream.tileRoot.add(mesh);t.meshes.push(mesh);
 }
 

@@ -36,6 +36,7 @@ export {nzHouseBatch,nzHouseDetail} from '../world/nz-houses.mjs';
 export {nzBuildings} from '../world/nz-buildings.mjs';
 export {nzParcelSpace,nzHouseDatum,nzHouseBeds} from '../world/nz-parcels.mjs';
 export {nzSurveyWindow} from '../world/streaming/nz-survey.mjs';
+export {polygonClearance,insideRotatedBox,landTreeDensity} from '../world/streaming/vegetation-rules.mjs';
 export {nzStreetIndex,nzSignalSites,nzSignalState,nzAttachStops,nzSignalDistance} from '../world/streaming/nz-streets.mjs';
 export {nzRailIndex,nzRailTile} from '../world/streaming/nz-rail.mjs';
 export {playerRoadCost} from '../world/road-network/player-route.mjs';

@@ -69,13 +69,15 @@ function* buildMakaraTile(t){
   append({pos,uv,index},'signs',()=>makaraSignMaterial(park));
 }
 
-function buildMakaraForest(t,clearOfBuildingsAndRoads){
-  const park=game.track.park,groups=[[],[],[]],step=4;
+function* buildMakaraForest(t,clearOfBuildingsAndRoads){
+  const park=game.track.park,groups=[[],[],[]],step=4,acceptance=.84*qualScale();
+  let visited=0;
   for(let i=0;i<TILE;i+=step)for(let j=0;j<TILE;j+=step){
+    if((++visited&63)===0&&performance.now()>stream.deadline)yield;
     const x=t.x0+i+.5+(step-1)*vhash(t.x0+i,t.z0+j,791),
       z=t.z0+j+.5+(step-1)*vhash(t.x0+i,t.z0+j,792);
     const canopy=park.dem.cover(x,z);
-    if(canopy==null||canopy<1.45||vhash(x,z,421)>.84||!park.clear(x,z,1.35))continue;
+    if(canopy==null||canopy<1.45||vhash(x,z,421)>acceptance||!park.clear(x,z,1.35))continue;
     if(cityWaterAt(game.track.land,x,z)||!clearOfBuildingsAndRoads(x,z))continue;
     const y=tileSurfaceHeight(t,x,z)??park.dem.height(x,z,0);
     const h=Math.min(15,Math.max(1.2,canopy*(.78+.28*vhash(x,z,423))));
@@ -108,7 +110,7 @@ function buildMakaraForest(t,clearOfBuildingsAndRoads){
       setInst(mesh,i,x,y,z,vhash(x,z,81)*Math.PI*2,d,h,d);
       mesh.setColorAt(i,color.setRGB(.79+.21*vhash(x,z,12),.85+.17*vhash(x,z,13),.8+.18*vhash(x,z,15)));
     });
-    mesh.position.set(t.x0,0,t.z0);mesh.receiveShadow=mesh.castShadow=true;mesh.name='Mākara native bush';
+    mesh.position.set(t.x0,0,t.z0);mesh.receiveShadow=true;mesh.castShadow=settings.quality!=='low';mesh.name='Mākara native bush';
     t.meshes.push(mesh);stream.tileRoot.add(mesh);
   }
 }
