@@ -20,7 +20,7 @@ export const trafficValues={
   sedan05:7,pickup15:17,van20:14,hiace200:7,f45tourer:18,e90:20,e90323:16,na8:24,
   fv2653:155,fp1640:170,sv650:74,gsxr750:138,vstrom650:93,mt03:57,monkey125:51,mc22:91,
   campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
-  ek9:35,wrxsti:38,wrx:40,gr86:42,gryaris:48,s2000:53,broncoraptor:92,
+  ek9:35,wrxsti:38,wrx:40,gt86:30,gr86:42,gryaris:48,s2000:53,broncoraptor:92,
   fit01:24,fit08:26,fit14:28,fit20:30,
   c6z06:95,m3g80:110,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
 };

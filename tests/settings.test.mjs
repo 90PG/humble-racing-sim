@@ -11,6 +11,21 @@ class Store extends Map {
   removeItem(k){ this.delete(k) }
 }
 const options={stageCount:30};
+test('rear wings are per-car cosmetics with a sparse, model-checked save',()=>{
+  const store=new Store(),stock=resolveSettings({},options);
+  assert.deepEqual(stock.appearance,{});
+  const saved=resolveSettings({appearance:{
+    gt86:{wing:'none'},gr86:{wing:'street'},gtir:{wing:'gt'},a3rally:{wing:'none'},
+    e90:{wing:'none'},tour01:{wing:'factory'},gt:{wing:'gt'},mtb:{wing:'gt'},
+    nc:{wing:1},nd:{wing:'unknown'},unknown:{wing:'street'}
+  }},options);
+  assert.deepEqual(saved.appearance,{gt86:{wing:'none'},gr86:{wing:'street'},a3rally:{wing:'none'},c6z06:{wing:'gt'}});
+  assert.deepEqual(saved.setup,stock.setup);
+  assert.deepEqual(saved.upgrades,stock.upgrades);
+  assert.ok(writeSettings(store,saved));
+  assert.deepEqual(resolveSettings(readSettings(store),options),saved);
+});
+
 test('new settings survive multiple saves including tire 1 and stage 6',()=>{
   const store=new Store();
   const first=resolveSettings(null,options);

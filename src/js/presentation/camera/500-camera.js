@@ -20,7 +20,7 @@ function stabilizeSun(sun){
   sun.position.add(shadowShift);
 }
 const cameraGateRay=new T.Ray(),cameraGateHit=new T.Vector3();
-const cameraSweepBox=new T.Box3(),cameraFaceBox=new T.Box3(),cameraFace=new T.Triangle();
+const cameraSweepBox=new T.Box3(),cameraStructureBox=new T.Box3(),cameraFaceBox=new T.Box3(),cameraFace=new T.Triangle();
 const cameraDirection=new T.Vector3(),cameraPoint=new T.Vector3(),cameraNearest=new T.Vector3();
 function structureCameraDistance(anchor,offset,length,radius){
   if(!stream)return length;
@@ -29,12 +29,14 @@ function structureCameraDistance(anchor,offset,length,radius){
   let limit=length;
   for(const {ctx} of stream.chunks.values()){
     if(!ctx.cameraStructures)continue;
-    for(const geo of ctx.cameraStructures){
-      if(!geo||!cameraSweepBox.intersectsBox(geo.boundingBox))continue;
+    // 桥板与隧道只有平移。先用世界包围盒筛选，再把候选三角形还原到相机所在的世界坐标。
+    for(const {geometry:geo,position} of ctx.cameraStructures){
+      if(!cameraSweepBox.intersectsBox(cameraStructureBox.copy(geo.boundingBox).translate(position)))continue;
       const pos=geo.attributes.position,indices=geo.index.array;
       for(let i=0;i<indices.length;i+=3){
         const {a,b,c}=cameraFace;
         a.fromBufferAttribute(pos,indices[i]);b.fromBufferAttribute(pos,indices[i+1]);c.fromBufferAttribute(pos,indices[i+2]);
+        a.add(position);b.add(position);c.add(position);
         cameraFaceBox.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c);
         if(!cameraSweepBox.intersectsBox(cameraFaceBox)||cameraFace.getArea()<1e-6)continue;
         // A triangle is convex. Its nearest point gives a separating plane.

@@ -45,6 +45,7 @@ const VEHICLE_FACES={
   s2000:        {layout:'arc',tach:10,accent:'#ff9847'},
   na8:          {layout:'twin',speed:180,tach:8,accent:'#bee0ba',needle:'#f58450',ink:'#f1f4db',ring:'steel',start:-116},
   gryaris:      {layout:'twin',speed:280,tach:8,accent:'#ff6258',ring:'open',start:-150,italic:true},
+  gt86:         {layout:'triple',whiteTach:true,speed:260,tach:9,accent:'#ff7448',needle:'#ff4536',ring:'steel'},
   gr86:         {layout:'boxer',tach:9,accent:'#ebf2fa'},
   f45tourer:    {layout:'twin',speed:260,tach:8,accent:'#ffac65',ring:'open',flip:true,start:-132,needle:'#fff7dc'},
   sedan05:      {layout:'triple',speed:180,tach:8,accent:'#b7e2ff',ring:'steel'},
@@ -173,14 +174,20 @@ function vehicleInstrumentFace(face,spec,compact=false){
   }
 
   function triple(){
-    const ivory=layout==='ivory',tachCentre=layout==='supra'||layout==='screamer';
+    const ivory=layout==='ivory',tachCentre=face.whiteTach||layout==='supra'||layout==='screamer';
     const x=face.flip||ivory?305:55,side=360-x;
     const opts=ivory?{base:paper,fg:dark,pointer:'#b12f20',ring:'steel'}:{};
     const main=tachCentre?'tach':'road',small=tachCentre?'road':'tach';
     let s=ivory?clockDial(side,66):'';
-    s+=dial(small,x,ivory?48:66,ivory?43:50,opts)+dial(main,180,66,64,{...opts,units:false,start:-138,end:138});
+    s+=dial(small,x,ivory?48:66,ivory?43:50,opts);
+    const centre=face.whiteTach?{base:paper,fg:dark,start:-128,end:128}:opts;
+    s+=dial(main,180,66,64,{units:false,start:-138,end:138,...centre});
     if(ivory){
       s+=disc(180,66,33,'#115276')+velocity(180,71,29,paper)+gear(180,113,17,paper)+revs(305,113,accent);
+    }else if(face.whiteTach){
+      // ZN6. The right pod shows the game's gear and rpm in place of fuel and coolant.
+      s+=disc(side,66,50,dark,sub,2.2)+gear(side,48,29)+revs(side,91,ink)+
+        rect(152,80,56,37,dark,4)+number('speed',180,103,25,accent)+text(180,114,9,'km/h');
     }else if(tachCentre){
       s+=gear(180,101,23)+velocity(side,62,50)+revs(side,109,accent);
     }else{
@@ -339,7 +346,7 @@ function vehicleInstrumentFace(face,spec,compact=false){
     };
     const twin=['twin','diesel','shogun','corvette','triple','ivory'].includes(layout);
     if(twin){
-      const first=face.flip||layout==='ivory'?'road':'tach';
+      const first=face.flip||face.whiteTach||layout==='ivory'?'road':'tach';
       return s+instrument(34,first,31)+instrument(176,first==='road'?'tach':'road',31)+
         kmh(105,36,38)+gear(105,64,19)+number('rpm',first==='tach'?34:176,59,12,layout==='ivory'?dark:ink)+
         text(first==='tach'?34:176,70,8,'RPM',layout==='ivory'?dark:ink);

@@ -1544,6 +1544,7 @@ function buildConvertibleCabin(parent,shape,trim,glass){
 }
 
 function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
+  let wing=null;
   const {body,sill,bumperInset=0,frontInset=bumperInset,frontSill=sill}=shape;
   const [rear]=body[0];
   const bumper=shape.rearProfile?.plan?.bumper;
@@ -1878,6 +1879,8 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'evo3':
     case 'wrxsti':
     case 'wrx':
+    case 'gt86':
+    case 'gr86':
     case 'gryaris':
     case 'gti7':
     case 'golf7r':
@@ -2006,22 +2009,15 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       // Top-mounted intercooler scoop and the two flanking bonnet vents.
       carBox(parent,paint,.676,.104,.556,0,.826,1.331).rotation.x=-.035;
       carBox(parent,trim,.587,.067,.016,0,.834,1.61);
-      const spoiler=new T.Group();
-      parent.add(spoiler);
-      spoiler.userData.hideInHoodView=true;
-      carBox(spoiler,paint,1.396,.073,.36,0,1.396,-1.598).rotation.x=.123;
+      wing=new T.Group();
+      carBox(wing,paint,1.396,.073,.36,0,1.396,-1.598).rotation.x=.123;
       for(const side of [-1,1]){
         carBox(parent,trim,.167,.017,.324,side*.484,.817,1.376).rotation.x=.052;
-        carBox(spoiler,paint,.103,.157,.23,side*.622,1.314,-1.549).rotation.x=-.35;
+        carBox(wing,paint,.103,.157,.23,side*.622,1.314,-1.549).rotation.x=-.35;
         carBox(parent,paint,.056,.092,1.63,side*.824,.191,0);
       }
       break;
     }
-    case 'gr86':
-      hoodLights([[.42,2.145],[.76,1.89],[.72,2.145]]);
-      endPanel(grille,[[-.46,.222],[.46,.222],[.52,.398],[-.52,.398]],true);
-      lightPair([[.49,.728],[.737,.699],[.764,.778],[.55,.795]],false);
-      break;
     case 'city13':
     case 'zc31s': {
       // 灯罩和中网使用车身开口的顶点。
@@ -2201,11 +2197,12 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   if(grille.length)carFacets(parent,grille,trim).castShadow=false;
 
   // 保留尾翼的跨度、上拱量与支座前伸量，翼面和支座共用车漆。
-  if(shape.wingArch){
+  if(shape.mesh?.wing){
+    wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),paint);
+    wing.castShadow=wing.receiveShadow=true;
+  }else if(shape.wingArch){
     // A80 翼面顺着两端弯入支座，两个开口端都埋在厢盖里。
-    const wing=new T.Group();
-    wing.userData.hideInHoodView=true;
-    parent.add(wing);
+    wing=new T.Group();
     const {loft,finish}=vehicleParts(wing);
     const half=side=>shape.wingArch.map(([x,h,w,t,rear,front])=>[
       [side*(x-w),h-t,rear],[side*(x+w),h+t,rear],
@@ -2215,9 +2212,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     finish();
   }else if(shape.spoiler){
     const {z,y,base,span,rise,chord,sweep,thickness=.021}=shape.spoiler;
-    const wing=new T.Group();
-    wing.userData.hideInHoodView=true;
-    parent.add(wing);
+    wing=new T.Group();
     const {loft,finish}=vehicleParts(wing);
     for(const side of [-1,1]){
       const ring=(h,x,w,front,rear)=>[
@@ -2236,15 +2231,54 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     finish();
   }else if(shape.wing){
     const [z,y,height]=shape.wing;
-    const wing=new T.Group();
-    wing.userData.hideInHoodView=true;
-    parent.add(wing);
+    wing=new T.Group();
     carBox(wing,trim,1.52,.062,.235,0,y,z);
     for(const side of [-1,1]){
       const support=carBox(wing,trim,.088,height,.126,side*.625,y-height*.5,z);
       support.rotation.x=-.25;
     }
   }
+  if(wing){
+    wing.name='Factory rear wing';
+    wing.userData.hideInHoodView=true;
+    parent.add(wing);
+  }
+  return wing;
+}
+
+// Both designs share the deck footprint. The braces end inside the deck
+// and blade, so they need no end caps. Batch the complete part in one mesh.
+function buildRearWing(shape,style,paint,trim){
+  const {seat,span}=shape.wingFit,gt=style==='gt',material=gt?trim:paint;
+  const wing=new T.Group(),{loft,finish}=vehicleParts(wing);
+  const half=gt?span:span-.08,h=gt?.258:.108,chord=gt?.103:.068;
+  const z=gt?-.072:-.033;
+  wing.name=gt?'GT rear wing':'Street rear wing';
+  wing.userData.hideInHoodView=true;
+  wing.position.set(0,seat,shape.body[0][0]+.264);
+  for(const side of [-1,1]){
+    const foot=(x,y,w,back,front)=>[
+      [x-w,y,front],[x+w,y,front],[x+w,y,back],[x-w,y,back]
+    ];
+    loft(material,[
+      foot(side*.485,0,.020,-.044,.044),
+      foot(side*(gt?.485:.535),h,gt?.009:.027,z-chord*.55,z+chord*.55)
+    ],false);
+    if(gt){
+      const plate=x=>[[x,h-.070,z-.080],[x,h+.060,z-.130],
+        [x,h+.038,z+.074],[x,h-.041,z+.126]];
+      loft(material,[plate(side*half-.006),plate(side*half+.006)]);
+    }
+  }
+  const section=(x,y,sweep)=>[
+    [x,y-.010,z-chord+sweep],[x,y+.021,z-chord+sweep],
+    [x,y+.009,z+chord+sweep],[x,y-.019,z+chord+sweep]
+  ];
+  loft(material,gt?[section(-half,h,0),section(half,h,0)]:[
+    section(-half,h-.025,.022),section(-.55,h,0),section(.55,h,0),section(half,h-.025,.022)
+  ]);
+  finish();
+  return wing;
 }
 
 const DRIVING_WHEEL_SEGMENTS=32;

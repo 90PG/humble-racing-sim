@@ -294,6 +294,15 @@ const ENGINE_SOUND={
     gearbox:.04,
     revWarning:{from:6600,to:7200,hz:27},limiterBand:100
   },
+  gt86:{
+    // 日规 FA20，等长排气，两列气缸和左右双尾管。进气共鸣与负载增益为估计。
+    bus:.49,drive:2.75,jitter:.66,banks:[[[0,180],1,0],[[360,540],1,0]],
+    body:198,bodyGain:[3,1.1],resonance:515,resonanceGain:2.7,
+    mechanical:.026,muffleScale:.74,
+    exhaust:{bank:1.04,bankB:1.06,collector:1.09,refl:.42,damp:.57,muffler:[.37,.22,.15],
+      tailpipes:[1.02,1.05],crossoverMix:.65,pipeMix:.61},
+    gas:1.21,inertia:.22,limiterBand:85
+  },
   gr86:{
     // FA24：水平对置四缸的两个缸列汇入原厂双尾管。负载升高时加重座舱内的进气与发动机声。
     bus:.49,drive:2.8,jitter:.64,banks:[[[0,180],1,0],[[360,540],1,0]],

@@ -69,6 +69,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
+      ['GT86 2012','gt86'], ['Toyota 86 GT Limited','gt86'], ['ZN6','gt86'], ['GR86 RZ','gr86'], ['ZN8','gr86'],
       ['NHW20','nhw20'], ['Prius Gen 2','nhw20'], ['二代普锐斯','nhw20'], ['普锐斯二代','nhw20'],
       ['ZVW30','liftback10'], ['Prius Gen 3','liftback10'], ['三代普锐斯','liftback10'], ['普锐斯三代','liftback10'],
       ['Toyota Aqua','hybrid12'], ['NHP10','hybrid12'], ['Toyota Prius c','hybrid12'],
@@ -146,6 +147,8 @@ test('production road cars deliver their rated output at the crank and retain th
     ['nc1',1100,'rwd',6,170,6700,189,5000],
     ['nc',1120,'rwd',6,170,7000,189,5000],
     ['nd',1064,'rwd',6,184,7000,205,4000],
+    ['gt86',1230,'rwd',6,200,7000,205,6400],
+    ['gr86',1270,'rwd',6,235,7000,250,3700],
     ['gti7',1306,'fwd',6,220,4500,350,1500],
     ['golf7r',1431,'awd',6,300,5550,380,1800],
     ['prado14',2170,'awd',5,276,5600,380,4400],
@@ -170,6 +173,23 @@ test('production road cars deliver their rated output at the crank and retain th
       assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
     }
   }
+});
+
+test('Japanese 86s share manual ratios but keep separate setups and engine curves', async () => {
+  const {game} = await garage();
+  const {CAR_SPECS:{gt86,gr86}, engineTorque, totalGearRatio} = game.simulation;
+  assert.notEqual(gt86.gears,gr86.gears);
+  for (const sp of [gt86,gr86]) {
+    assert.equal(sp.topSpeed*3.6,180);
+    assert.equal(totalGearRatio(sp,-1),3.437*4.1);
+    for (const [i,ratio] of [3.626,2.188,1.541,1.213,1,.767].entries()) {
+      assert.equal(totalGearRatio(sp,i+1),ratio*4.1);
+    }
+  }
+  assert.ok(engineTorque(4000,gt86)<engineTorque(3200,gt86));
+  assert.ok(engineTorque(4000,gt86)<engineTorque(5200,gt86));
+  assert.equal(engineTorque(6600,gt86),205);
+  assert.equal(engineTorque(3700,gr86),250);
 });
 
 test('VA gearboxes keep six fixed ratios, reverse and different centre splits', async () => {

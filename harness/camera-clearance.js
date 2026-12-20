@@ -40,10 +40,10 @@ const boreUp = vm.runInContext('BORE_UP', context);
 
 function addBox(x, y, z, width, height, depth){
   const geometry = new T.BoxGeometry(width, height, depth);
-  geometry.translate(x, y, z);
+  const position = new T.Vector3(x, y, z);
   geometry.computeBoundingBox();
-  context.stream.chunks.set(`${x}:${y}:${z}`, {ctx: {cameraStructures: [geometry]}});
-  return geometry.boundingBox;
+  context.stream.chunks.set(`${x}:${y}:${z}`, {ctx: {cameraStructures: [{geometry, position}]}});
+  return geometry.boundingBox.clone().translate(position);
 }
 
 function assertOutsideBox(position, bounds, description){
@@ -69,7 +69,7 @@ function constrainAttachedCamera(desired, anchor){
   return context.camera.position.clone();
 }
 
-for(const [x, z] of [[0, 0], [420, -730]]){
+for(const [x, z] of [[0, 0], [420, -730], [179599.84, -50579.77]]){
   context.stream.chunks.clear();
   const roof = addBox(x, 3.5, z - 4, 18, 0.4, 18);
   const anchor = new T.Vector3(x, 1.05, z);

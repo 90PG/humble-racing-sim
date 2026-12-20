@@ -17,13 +17,14 @@ CASES={
 
 INSPECT="""()=>{
  const {track,car,race}=game,tiles=Array.from(stream.tiles.values()).filter(t=>t.h);
+ stream.tileRoot.updateMatrixWorld(true);
  const index=track.streets,violations=[],lamps=[],heads=[],signs=[],posts=[],seen=new Set();
  if(!index)throw Error("missing streets");
  for(const tile of tiles){
    const mapped=index.lamps(tile.ix,tile.iz);
    const poles=tile.meshes.filter(m=>m.name==='Street lamps');
    for(const batch of poles)for(let i=0;i<batch.count;i++){
-     const matrix=new T.Matrix4();batch.getMatrixAt(i,matrix);
+     const matrix=new T.Matrix4();batch.getMatrixAt(i,matrix);matrix.premultiply(batch.matrixWorld);
      const x=matrix.elements[12],z=matrix.elements[14];
      const source=mapped.find(([a,b])=>Math.hypot(x-a,z-b)<.08);
      if(!source)violations.push('unmapped lamp');
@@ -46,7 +47,7 @@ INSPECT="""()=>{
        const faces=boards.find(m=>m.name==='NZ sign '+h.sign+'-'+h.limit);
        let found=false;
        for(let i=0;i<(faces?.count||0);i++){
-         const matrix=new T.Matrix4();faces.getMatrixAt(i,matrix);
+         const matrix=new T.Matrix4();faces.getMatrixAt(i,matrix);matrix.premultiply(faces.matrixWorld);
          const a=matrix.elements;
          if(Math.hypot(a[12]-h.x,a[14]-h.z)>.11)continue;
          found=true;

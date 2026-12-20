@@ -1,0 +1,1 @@
+../../Toyota-GR86/docs/assembly.mjs
