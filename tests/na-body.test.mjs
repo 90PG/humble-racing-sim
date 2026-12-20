@@ -22,14 +22,21 @@ const key=v=>v.toArray().map(n=>n.toFixed(6)).join(',');
 
 test('NA windscreen follows the top-view arcs with shared glass and frame boundaries',()=>{
   for(const [id,{shell}] of Object.entries(models)){
+    const shape=CAR_SHAPES[id],[,baseWidth,,topY,topWidth]=shape.windscreen;
+    const scale=236/1.675;
+    const blueprintY=height=>169-height*scale;
+    assert.ok(Math.abs(blueprintY(shape.windscreen[0]-.006)-56)<3,id+' cowl height');
+    assert.ok(Math.abs(blueprintY(topY)-2)<3,id+' roof height');
+    assert.ok(Math.abs(baseWidth*scale-94)<5,id+' cowl width');
+    assert.ok(Math.abs(topWidth*scale-80)<5,id+' roof width');
     const frame=shell.getObjectByName('NA windscreen frame');
     const glass=shell.getObjectByName('NA curved windscreen');
     assert.ok(frame&&glass,id);
     const f=frame.geometry.attributes.position,p=glass.geometry.attributes.position;
     const framePoints=new Set(Array.from({length:f.count},(_,i)=>key(vector(f,i))));
     const points=new Map(Array.from({length:p.count},(_,i)=>[key(vector(p,i)),vector(p,i)]));
-    assert.equal(points.size,27,id+' nine columns and three rows');
-    const rows=Array.from({length:3},()=>[]);
+    assert.equal(points.size,65,id+' thirteen columns and five rows');
+    const rows=Array.from({length:5},()=>[]);
     const ys=[...new Set([...points.values()].filter(v=>Math.abs(v.x)<1e-7).map(v=>v.y))].sort((a,b)=>a-b);
     for(const v of points.values()){
       const row=ys.reduce((best,y,j)=>Math.abs(y-v.y)<Math.abs(ys[best]-v.y)?j:best,0);
@@ -38,23 +45,41 @@ test('NA windscreen follows the top-view arcs with shared glass and frame bounda
     let boundary=0;
     rows.forEach((row,j)=>{
       row.sort((a,b)=>a.x-b.x);
-      assert.equal(row.length,9,id+' horizontal row');
-      const half=row.at(-1).x,edge=row[0].z,centre=row[4].z;
+      assert.equal(row.length,13,id+' horizontal row');
+      const half=row.at(-1).x,edge=row[0].z,centre=row[6].z;
       for(const [i,v] of row.entries()){
         close(v.z,edge+(centre-edge)*(1-(v.x/half)**2),id+' parabolic glass');
-        if(j===0||j===2||i===0||i===8){
+        if(j===0||j===4||i===0||i===12){
           assert.ok(framePoints.has(key(v)),id+' glass/frame gap');
           boundary++;
         }
       }
+      const rise=row[6].y-row[0].y;
+      if(j===0)assert.ok(rise>.019&&rise<.03,id+' lower windscreen arc');
+      if(j===4)assert.ok(rise>.034&&rise<.045,id+' upper windscreen arc');
     });
-    assert.equal(boundary,20,id+' closed glass boundary');
+    assert.equal(boundary,32,id+' closed glass boundary');
     // Archived top view, 556 px per 3955 mm. Allow the raster drawing's line width.
     const baseZ=Math.max(...Array.from({length:f.count},(_,i)=>f.getZ(i)));
     const topZ=Array.from({length:f.count},(_,i)=>vector(f,i)).sort((a,b)=>b.y-a.y)[0].z;
     const drawingX=z=>284.35-z*556/3.955;
     assert.ok(Math.abs(drawingX(baseZ)-191)<7,id+' lower arc on top view');
     assert.ok(Math.abs(drawingX(topZ)-267)<5,id+' upper arc on top view');
+  }
+});
+
+test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
+  for(const [id,{shell}] of Object.entries(models)){
+    const seam=shell.getObjectByName('NA popup lid reveal');
+    assert.ok(seam,id+' panel gap');
+    assert.equal(seam.geometry.attributes.position.count/3,16,id+' eight reveal quads');
+    assert.ok(seam.material.color.getHex()<0x202830,id+' dark edge');
+    const closed=new T.Box3().setFromObject(seam,true);
+    shell.popups.setTravel(1);
+    shell.updateMatrixWorld(true);
+    const raised=new T.Box3().setFromObject(seam,true);
+    assert.ok(raised.max.y>closed.max.y+.12,id+' reveal follows the popup hinge');
+    shell.popups.setTravel(0);
   }
 });
 

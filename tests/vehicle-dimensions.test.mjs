@@ -1909,7 +1909,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gt86',845,825],['gr86',865,825],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],
     ['city13',745,620],['zc31s',755,620],
-    ['s2000',800,935],['na6',819,886,550],['na8',819,871,550],['nb1',800,890],['nb8',800,890],
+    ['s2000',800,935],['na6',819,886,675],['na8',819,871,675],['nb1',800,890],['nb8',800,890],
     ['nc1',780,890],['nc',800,890],['nd',755,850],
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -2447,11 +2447,11 @@ test('NA lids close flush, reverse in flight and follow the next daylight transi
     const car=makeCar(id,true),p=car.popups,{shell,paint}=car.models[id];
     assert.equal(p.travel,0);
     const moving=shell.children.filter(part=>part.userData.popup);
-    assert.equal(moving.length,3);
+    assert.equal(moving.length,4);
     const ray=new T.Raycaster();
     shell.updateMatrixWorld(true);
     for(const side of [-1,1]){
-      for(const z of [1.51,1.60,1.69])for(const x of [.42,.522,.62]){
+      for(const z of [1.55,1.60,1.66])for(const x of [.45,.522,.60]){
         ray.set(new T.Vector3(side*x,2,z),new T.Vector3(0,-1,0));
         const [hit]=ray.intersectObject(shell);
         assert.equal(hit.object.material,paint);
