@@ -210,12 +210,12 @@ export const CAR_PAINTS={
     paint('sapphire-blue','Sapphire Blue','蓝宝石蓝','#2a557e'),
   ]),
   cl7:model('https://cars.japanesecartrade.com/detail/honda/accord/euro-r/158708',[
-    paint('premium-white','Premium White Pearl','高级白珍珠','#efeee4',true),
+    paint('premium-white','Premium White Pearl','高级白珍珠','#efeee4'),
     paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),
     paint('graphite-pearl','Graphite Pearl','石墨珍珠','#555c62'),
     paint('alabaster-silver','Alabaster Silver Metallic','雪花石膏银','#c4ced5'),
     paint('milano-red','Milano Red','米兰红','#b63132'),
-    paint('arctic-blue','Arctic Blue Pearl','北极蓝珍珠','#386888'),
+    paint('arctic-blue','Arctic Blue Pearl','北极蓝珍珠','#386888',true),
   ]),
   dc5:model('https://www.carsensor.net/catalog/honda/integra_r/F002/M001G001/',[
     paint('championship-white','Championship White','冠军白','#fbf5df',true),

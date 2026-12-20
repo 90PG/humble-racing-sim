@@ -143,7 +143,7 @@ export function createPowertrain(context){
     },
     cl7:{
       id:'cl7',name:'本田 Accord Euro-R（CL7，2006）',tag:'本田 Accord Euro-R（CL7，2006）',cyl:4,drive:'fwd',
-      paintColor:0xc4ced5,caliperColor:0x566067,rideLift:0,
+      paintColor:0x386888,caliperColor:0x566067,rideLift:0,
       wheelbase:2.67,bodyLength:4.67,mass:1390,cgHeight:.50,wheelR:0.3058,tw:1.52,axleTracks:[1.52,1.52],
       wdF:.607,rollF:.56,bal:.06,maxSteer:.59,brakeForce:21500,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
       maxRpm:8600,redline:8400,shiftUp:8290,shiftDn:3900,idleRpm:850,launchRpm:5900,pedalRate:12,shiftTime:.205,
