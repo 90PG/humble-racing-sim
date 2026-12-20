@@ -13,6 +13,8 @@ function writePose(c,row,i){
     row[i+11+channel]=w.pivot.position.y;
     row[i+15+channel]=w.spin.rotation.x;
   }
+  // 敞篷车没有拖车，复用其姿态槽记录翻灯行程。
+  if(c.popups)row[i+21]=c.popups.travel;
   if(c.semi){
     c.semi.pivot.quaternion.toArray(row,i+21);
     row[i+25]=c.semi.axles[0].rotation.x;
@@ -41,6 +43,7 @@ export function installReplay(game,{format,onSeek,online}){
     if(f)root.quaternion.slerp(quat.fromArray(b,j+3),f);
     root.visible=!!(f<.5?a[i+19]:b[j+19]);
     c.tail.emissiveIntensity=mix(10);
+    if(c.popups)c.popups.setTravel(mix(21));
     if(c.semi){
       c.semi.pivot.quaternion.fromArray(a,i+21);
       if(f)c.semi.pivot.quaternion.slerp(quat.fromArray(b,j+21),f);

@@ -185,6 +185,7 @@ function updateCamera(dt,focusCar=game.car){
     const view=s.clone().sub(game.camera.position).normalize();
     const screenRight=view.cross(new T.Vector3(0,1,0)).normalize();
     game.camera.lookAt(anchor.addScaledVector(screenRight,-1.65));
+    if(typeof cityLight!=='undefined'&&cityLight.beams&&skyMesh)updateHeadlights(focusCar);
     return;
   }
   const hood=game.race.cameraMode===1;

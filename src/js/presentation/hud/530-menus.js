@@ -249,7 +249,23 @@ function assistAvailable(key){
   const spec=CAR_SPECS[settings.car];
   return !spec?.bicycle&&(key!=='motoAid'||!!spec?.bike);
 }
+function syncPopupButton(){
+  const button=$('hud-popups'),lights=game.car?.popups;
+  const visible=!!lights&&!flying;
+  if(button.classList.contains('hidden')===visible)button.classList.toggle('hidden',!visible);
+  if(!visible||button.classList.contains('on')===lights.up)return;
+  button.classList.toggle('on',lights.up);
+  button.setAttribute('aria-pressed',String(lights.up));
+}
+function togglePopups(){
+  const lights=game.car?.popups;
+  if(!lights||flying)return;
+  lights.up=!lights.up;
+  syncPopupButton();
+  game.race.message(t(lights.up===lights.autoUp?'toast.popups.auto':lights.up?'toast.popups.on':'toast.popups.off'),1.3);
+}
 function syncSettings(){
+  syncPopupButton();
   if(assistMenuFor&&!assistAvailable(assistMenuFor))closeAssistMenu();
   document.querySelectorAll('[data-assist]').forEach(b=>{
     const key=b.dataset.assist,lvl=assistLevel(settings[key]),on=!!lvl;
@@ -485,6 +501,8 @@ function syncHomeRow(row,scroll,reveal){
   if(reveal&&selected){
     const cardRect=selected.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
     if(cardRect.left<rowRect.left||cardRect.right>rowRect.left+row.clientWidth)row.scrollLeft+=cardRect.left-rowRect.left;
+    // 宽屏 NZ 主页的车辆是竖向网格（不横向溢出）：选中卡同样竖着滚进视野
+    if(row.scrollWidth<=row.clientWidth+1&&(cardRect.top<rowRect.top||cardRect.bottom>rowRect.top+row.clientHeight))row.scrollTop+=cardRect.top-rowRect.top;
   }
   updateHomeArrows(row);
 }

@@ -1,0 +1,153 @@
+"""blender -b -t 2 -P reference/blueprints/Mazda-MX-5-NA8C/docs/model.py
+NA6CE / NA8C. Millimetres, axle midpoint, +Z forward, +Y up.
+The shared roadster generator continues the fenders aft and the bumper below.
+"""
+import json
+import math
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import bpy
+from mathutils import Vector
+
+folder = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(folder.parent))
+from blender_shell import scene_for, Skin
+
+scene, refs = scene_for(SimpleNamespace(code='NA', views='1995 open two-door',
+    images=dict(side=(281.5,172,321/2.265), front=(131,169,236/1.675),
+                rear=(139,183,236/1.675), top=(284.35,133,556/3.955))), folder)
+skin = Skin()
+up, forward = (0,1,0), (0,0,1)
+
+
+def panel(direction, *points, group='paint', full=False):
+    # Explicit diagonals for the folded surfaces. Mirror after triangulation.
+    a = Vector(points[0])
+    for b,c in zip(points[1:], points[2:]):
+        n = (Vector(b)-a).cross(Vector(c)-a)
+        assert n.length > 1
+        if n.dot(Vector(direction)) < 0:
+            b,c = c,b
+        skin.face(group,a,b,c,full=True)
+        if not full:
+            skin.face(group,*[(-x,y,z) for x,y,z in (c,b,a)],full=True)
+
+
+def band(a,b):
+    panel(up, a, (-a[0],*a[1:]), (-b[0],*b[1:]), b, full=True)
+
+
+# Side projection. Width at the shoulder falls inwards 80 mm per metre.
+def section(z,h,belt,inset=0):
+    x = 837.5 - (690-belt)*.08 - inset
+    return (x-(h-belt)*1.04,h,z), (x,belt,z)
+
+
+cowl,_ = section(419,780,650,18)
+arch,wing = section(1132.5,809,690)
+tip,edge = section(1525,715,612)
+low = (edge[0]-(612-189)*.08,189,1525)
+
+# Shallow central power bulge, and the recessed flat between each raised wing.
+back = (134,780,720)
+crest = (78,804,1090)
+end = (118,740,1370)
+valley = (422,768,1132.5)
+inner,outer = (392,710,1450),(648,710,1450)
+for a,b in [(cowl,back),(back,crest),(crest,end),(end,inner)]:
+    band(a,b)
+panel(up, valley,cowl,back,crest,end,inner,outer,arch,cowl)
+panel(up, arch,outer,tip)
+panel((1,1,0), wing,arch,tip,edge)
+
+# The two lids share a horizontal hinge through the rear edge. The sloping
+# front edge follows the wing in plan. A 3 mm dark reveal surrounds the lid.
+hinge_y,hinge_z = inner[1:]
+angle_down = math.atan(.5625)+math.atan(.25)
+def closed(p):
+    x,y,z = p
+    dz = math.hypot(y-hinge_y,z-hinge_z)/math.hypot(1,.25)
+    return x,hinge_y-.25*dz,hinge_z+dz
+
+g,h = (395,872,1738),(645,851,hinge_z+141/.5625)
+a0,b0 = closed(g),closed(h)
+a,b = (392,a0[1]-.75,a0[2]+3),(648,b0[1]-.75,b0[2]+3)
+band(inner,a)
+panel(up, outer,b,tip)
+# Shallow black returns cover the gap between the moving pod and the shell.
+floor_a,floor_b = (401,598,1683),(643,598,1683)
+panel(up,inner,outer,floor_b,floor_a,group='well')
+panel(up,inner,floor_a,a,group='well')
+panel(up,outer,b,floor_b,group='well')
+panel(up,a,floor_a,floor_b,b,group='well')
+left,right = (401,644,1704),(643,644,1704)
+d,e = (405,841,1695),(639,839,1695)
+panel(forward,left,right,e,d,group='pod')
+panel((-1,0,0),inner,left,d,group='pod')
+panel((1,0,0),outer,right,e,group='pod')
+panel(up,inner,outer,h,g,group='lid')
+panel(forward,g,h,e,d,group='lid')
+panel((-1,0,0),inner,d,g,group='lid')
+panel((1,0,0),outer,e,h,group='lid')
+circle = []
+for i in range(12):
+    angle = i*math.pi/6
+    y = 744 + 88*math.sin(angle)
+    circle.append((522+88*math.cos(angle),y,1709-(y-644)*9/205))
+panel(forward,*circle,group='head')
+
+# Plan at the belt. The lower bumper is generated from these same stations.
+plan = [(0,1951.5),(315,1951.5),(655,1896),(757,1816),(804,1682)]
+lip, waist = [], []
+for (x,z),top_x in zip(plan[1:], (315,655,717,746), strict=True):
+    y = 715+(475-715)*(z-1525)/(1951.5-1525)
+    height = y+122*240/426.5
+    lip.append((top_x,height,z-122))
+    waist.append((x-.08*(height-y+22),y-22,z))
+band(a,lip[0])
+panel(up,a,b,lip[1],lip[0])
+panel(up,b,tip,lip[2],lip[1])
+panel(up,tip,lip[3],lip[2])
+band(waist[0],lip[0])
+for i in range(3):
+    panel(forward,waist[i],waist[i+1],lip[i+1],lip[i])
+panel((1,0,0),edge,tip,lip[3],waist[3],low)
+
+# Slim position lights on the raked panel below the pods.
+p,q,r = map(Vector,(waist[0],waist[1],lip[0]))
+n = (q-p).cross(r-p)
+def marker(x,y):
+    return x,y,p.z-((x-p.x)*n.x+(y-p.y)*n.y)/n.z+5
+panel(forward,*(marker(x,y) for x,y in [(340,518),(369,496),(578,496),
+    (630,511),(596,546),(381,549),(348,540)]),group='marker')
+
+mesh = bpy.data.meshes.new('NA front clip')
+mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in skin.vertices],[],skin.faces)
+assert not mesh.validate()
+mesh.update()
+for group,color in dict(paint=(.67,.045,.03),lid=(.67,.045,.03),well=(.012,.016,.02),pod=(.015,.02,.025),head=(1,1,1),marker=(.66,.69,.71)).items():
+    mat = bpy.data.materials.new(group)
+    mat.diffuse_color = (*color,1)
+    mesh.materials.append(mat)
+for poly,group in zip(mesh.polygons, skin.groups, strict=True):
+    poly.material_index = mesh.materials.find(group)
+obj = bpy.data.objects.new(mesh.name,mesh)
+scene.collection.objects.link(obj)
+bpy.context.preferences.filepaths.save_version = 0
+bpy.ops.wm.save_as_mainfile(filepath=str(folder/'docs/NA.blend'))
+
+def numbers(row):
+    return ','.join(f'{v:.3f}'.rstrip('0').rstrip('.') for v in row)
+def array(values,stride):
+    return '[\n    '+',\n    '.join(numbers(values[i:i+stride]) for i in range(0,len(values),stride))+'\n  ]'
+coords = [v*1000 for vert in mesh.vertices for v in (vert.co.x,vert.co.z,-vert.co.y)]
+lines = ['// Generated by reference/blueprints/Mazda-MX-5-NA8C/docs/model.py',
+         'export const naNose={', '  xyz:'+array(coords,15)+',']
+for mat in mesh.materials:
+    indices = [i for poly in mesh.polygons if poly.material_index==mesh.materials.find(mat.name) for i in poly.vertices]
+    lines.append('  '+mat.name+':'+array(indices,24)+',')
+lines.append(f'  hinge:[{hinge_y/1000},{hinge_z/1000}],closedAngle:{angle_down:.9f},')
+lines.append('  edge:'+json.dumps([[x/1000,z/1000] for x,z in plan],separators=(',',':'))+'\n};\n')
+(folder.parents[2]/'src/js/simulation/vehicle-dynamics/na-nose.mjs').write_text('\n'.join(lines))

@@ -186,7 +186,7 @@ function renderTraffic(){
   const flow=game.traffic;
   if(!flow?.view||flow.role==='solo'&&flow.track!==game.track)return;
   flow.selectVisible(flow.view.visibility(game.camera));
-  flow.view.render(flow.rendered,game.car.position,game.race.signalTime,cityLight.lamps);
+  flow.view.render(flow.rendered,game.car.position,game.race.signalTime,cityLight.lamps,cityLight.popupTravel);
 }
 
 function prepareTrafficMotion(car,sampleWheels){

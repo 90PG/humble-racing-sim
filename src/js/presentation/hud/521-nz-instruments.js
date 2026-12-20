@@ -43,6 +43,7 @@ const VEHICLE_FACES={
   fit14:        {layout:'twin',speed:180,tach:8,accent:'#9fd8f0',ink:'#f2f7fa',needle:'#2f9fd0',start:-130},
   fit20:        {layout:'twin',speed:180,tach:8,accent:'#a7d8c8',ink:'#f4faf8',needle:'#1f8f74',start:-126},
   s2000:        {layout:'arc',tach:10,accent:'#ff9847'},
+  na6:          {layout:'twin',speed:180,tach:8,accent:'#bee0ba',needle:'#f58450',ink:'#f1f4db',ring:'steel',start:-116},
   na8:          {layout:'twin',speed:180,tach:8,accent:'#bee0ba',needle:'#f58450',ink:'#f1f4db',ring:'steel',start:-116},
   gryaris:      {layout:'twin',speed:280,tach:8,accent:'#ff6258',ring:'open',start:-150,italic:true},
   gt86:         {layout:'triple',whiteTach:true,speed:260,tach:9,accent:'#ff7448',needle:'#ff4536',ring:'steel'},
