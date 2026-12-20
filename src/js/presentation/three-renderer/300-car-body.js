@@ -26,6 +26,25 @@ function carFacets(parent,vertices,material){
   return carMesh(parent,carFacetGeometry(vertices),material);
 }
 
+function carSmoothFacets(parent,vertices,material){
+  const points=[],indices=[],indexByPoint=new Map();
+  for(let i=0;i<vertices.length;i+=3){
+    const point=vertices.slice(i,i+3),key=point.map(value=>value.toFixed(6)).join(',');
+    let index=indexByPoint.get(key);
+    if(index===undefined){
+      index=points.length/3;
+      points.push(...point);
+      indexByPoint.set(key,index);
+    }
+    indices.push(index);
+  }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return carMesh(parent,geometry,material);
+}
+
 function carHoodHeight(shape,z){
   const [z0,,y0]=shape.body.at(-2),[z1,,y1]=shape.body.at(-1);
   return lerp(y0,y1,(z-z0)/(z1-z0));
@@ -1957,7 +1976,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(shape.bonnetMesh,'head',headlights);
       carMeshPart(shape.bonnetMesh,'well',grille);
       // 示宽灯独立于翻灯，夜间光束中心取圆灯本身。
-      carFacets(parent,carMeshPart(shape.bonnetMesh,'marker'),
+      carSmoothFacets(parent,carMeshPart(shape.bonnetMesh,'marker'),
         new T.MeshStandardMaterial({color:0xd4dadd,roughness:.38})).castShadow=false;
       noseIntake([[-.367,.301],[-.315,.268],[-.232,.25],[0,.244],
         [.232,.25],[.315,.268],[.367,.301],[.367,.341],[.315,.366],

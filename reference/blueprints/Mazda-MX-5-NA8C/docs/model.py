@@ -52,9 +52,9 @@ low = (edge[0]-(612-220)*.08,220,1525)
 
 # Shallow central power bulge, and the recessed flat between each raised wing.
 back = (134,780,720)
-crest = (78,804,1090)
-end = (118,740,1370)
-valley = (422,768,1132.5)
+crest = (78,795,1090)
+end = (118,744,1370)
+valley = (422,758,1132.5)
 inner,outer = (392,710,1450),(648,710,1450)
 for a,b in [(cowl,back),(back,crest),(crest,end),(end,inner)]:
     band(a,b)
@@ -116,13 +116,79 @@ for i in range(3):
     panel(forward,waist[i],waist[i+1],lip[i+1],lip[i])
 panel((1,0,0),edge,tip,lip[3],waist[3],low)
 
-# Slim position lights on the raked panel below the pods.
-p,q,r = map(Vector,(waist[0],waist[1],lip[0]))
-n = (q-p).cross(r-p)
-def marker(x,y):
-    return x,y,p.z-((x-p.x)*n.x+(y-p.y)*n.y)/n.z+5
-panel(forward,*(marker(x,y) for x,y in [(340,518),(369,496),(578,496),
-    (630,511),(596,546),(381,549),(348,540)]),group='marker')
+# Slim position lamps follow the individual fascia facets and carry a shallow
+# convex lens. This keeps them flush to the body through the bumper's corners.
+marker_outline = [(340,518),(369,496),(578,496),(630,511),
+                  (596,546),(348,540)]
+reference_h = sum(h for _,h in marker_outline)/len(marker_outline)
+fascia_centreline = [((base[0]+top[0])/2,(base[1]+top[1])/2)
+                     for base,top in zip(waist,lip)]
+def fascia_centre_h(x):
+    for (x0,h0),(x1,h1) in zip(fascia_centreline,fascia_centreline[1:]):
+        if x <= x1:
+            return h0+(h1-h0)*(x-x0)/(x1-x0)
+    return fascia_centreline[-1][1]
+marker_outline = [(x,fascia_centre_h(x)+h-reference_h) for x,h in marker_outline]
+fascia_triangles = []
+for i in range(len(waist)-1):
+    fascia_triangles.extend(((waist[i],waist[i+1],lip[i+1]),
+                             (waist[i],lip[i+1],lip[i])))
+
+centre = (sum(x for x,_ in marker_outline)/len(marker_outline),
+          sum(h for _,h in marker_outline)/len(marker_outline))
+def cross2(a,b,p):
+    return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])
+
+def clip_to_fascia(polygon,triangle):
+    clip = [(x,h) for x,h,_ in triangle]
+    if sum(cross2(clip[i],clip[(i+1)%3],clip[(i+2)%3]) for i in range(3)) < 0:
+        clip.reverse()
+    result = polygon
+    for a,b in zip(clip,clip[1:]+clip[:1]):
+        source,result = result,[]
+        if not source:
+            break
+        previous = source[-1]
+        previous_side = cross2(a,b,previous)
+        for current in source:
+            current_side = cross2(a,b,current)
+            if (current_side >= -1e-6) != (previous_side >= -1e-6):
+                fraction = previous_side/(previous_side-current_side)
+                result.append((previous[0]+fraction*(current[0]-previous[0]),
+                               previous[1]+fraction*(current[1]-previous[1])))
+            if current_side >= -1e-6:
+                result.append(current)
+            previous,previous_side = current,current_side
+    clean = []
+    for point in result:
+        if not clean or math.dist(point,clean[-1]) > .001:
+            clean.append(point)
+    if len(clean)>2 and math.dist(clean[0],clean[-1]) <= .001:
+        clean.pop()
+    return clean
+
+def surface_z(x,h,triangle):
+    (ax,ay,az),(bx,by,bz),(cx,cy,cz) = triangle
+    denominator = (by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+    u = ((by-cy)*(x-cx)+(cx-bx)*(h-cy))/denominator
+    v = ((cy-ay)*(x-cx)+(ax-cx)*(h-cy))/denominator
+    return u*az+v*bz+(1-u-v)*cz
+
+max_radius = max(math.dist(centre,point) for point in marker_outline)
+for triangle in fascia_triangles:
+    patch = clip_to_fascia(marker_outline,triangle)
+    if len(patch)<3:
+        continue
+    patch_centre = (sum(x for x,_ in patch)/len(patch),
+                    sum(h for _,h in patch)/len(patch))
+    def lens_point(point):
+        x,h = point
+        dome = 5*max(0,1-math.dist(centre,point)/max_radius)
+        return x,h,surface_z(x,h,triangle)+2+dome
+    crown = lens_point(patch_centre)
+    edge = [lens_point(point) for point in patch]
+    for j in range(len(edge)):
+        panel(forward,crown,edge[j],edge[(j+1)%len(edge)],group='marker')
 
 mesh = bpy.data.meshes.new('NA front clip')
 mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in skin.vertices],[],skin.faces)

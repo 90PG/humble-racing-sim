@@ -116,6 +116,59 @@ test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
   }
 });
 
+test('NA position lamps stay fixed to the bumper while pop-up headlights move',()=>{
+  for(const [id,{shell}] of Object.entries(models)){
+    const markers=[];
+    shell.traverse(object=>{
+      if(object.isMesh&&object.material?.color?.getHex()===0xd4dadd)markers.push(object);
+    });
+    assert.equal(markers.length,1,id+' fixed position lamp pair');
+    const positions=()=>{
+      shell.updateMatrixWorld(true);
+      return markers.flatMap(object=>{
+        const p=object.geometry.attributes.position;
+        return Array.from({length:p.count},(_,i)=>vector(p,i).applyMatrix4(object.matrixWorld).toArray());
+      });
+    };
+    const closed=positions();
+    shell.popups.setTravel(1);
+    const raised=positions();
+    assert.deepEqual(raised,closed,id+' position lamps remain attached to the body');
+    shell.popups.setTravel(0);
+  }
+});
+
+test('NA position-lamp lenses curve with the fascia and sit just proud of it',()=>{
+  const ray=new T.Raycaster();
+  for(const [id,{shell}] of Object.entries(models)){
+    const markers=[];
+    shell.traverse(object=>{
+      if(object.isMesh&&object.material?.color?.getHex()===0xd4dadd)markers.push(object);
+    });
+    const lamp=markers[0],position=lamp.geometry.attributes.position;
+    const normals=lamp.geometry.attributes.normal,index=lamp.geometry.index;
+    assert.ok(index&&position.count>20&&index.count>=108&&position.count<index.count,
+      id+' shared smooth lens vertices');
+    const normalSamples=new Set();
+    for(let i=0;i<normals.count;i++){
+      const normal=vector(normals,i);
+      close(normal.length(),1,id+' lens normal');
+      normalSamples.add(normal.toArray().map(value=>value.toFixed(3)).join(','));
+    }
+    assert.ok(normalSamples.size>8,id+' normals follow the fascia and lens arc');
+    shell.updateMatrixWorld(true);
+    const step=Math.max(1,Math.floor(position.count/7));
+    for(let i=0;i<position.count;i+=step){
+      const point=vector(position,i).applyMatrix4(lamp.matrixWorld);
+      ray.set(point.clone().add(new T.Vector3(0,0,.02)),new T.Vector3(0,0,-1));
+      const [body]=ray.intersectObject(shell.children[0]);
+      assert.ok(body,id+' lens remains over the bumper fascia');
+      const offset=point.z-body.point.z;
+      assert.ok(offset>.001&&offset<.007,id+' lens follows fascia curvature '+offset);
+    }
+  }
+});
+
 test('NA rear fascia has a defined bumper roll and a wraparound upper seam',()=>{
   for(const [id,{shell}] of Object.entries(models)){
     const shape=CAR_SHAPES[id],rows=shape.rearProfile.rows;
