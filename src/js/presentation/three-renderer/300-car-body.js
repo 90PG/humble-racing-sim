@@ -1555,7 +1555,7 @@ function buildFramedWindscreen(parent,base,top,border,trim,glass,bow){
     screen.transparent=true;screen.opacity=.53;screen.depthWrite=false;screen.side=T.DoubleSide;
     const mesh=carFacets(parent,pane,screen);
     mesh.name='NA curved windscreen';mesh.castShadow=false;
-    carGlassNormals(mesh.geometry,0,indices);
+    carSurfaceNormals(mesh.geometry,0,indices);
     return;
   }
   // 风挡中央向前弓，边缘压低。玻璃和窗框沿同一条轮廓拼合。
