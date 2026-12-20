@@ -5,6 +5,7 @@ import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
 import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSameLevel,directedTrafficTrip} from './traffic-route.mjs';
 import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
 import {createTrafficReestimateQueue} from './traffic-reestimate.mjs';
+import {trafficLodRows} from '../../presentation/three-renderer/traffic-lod.mjs';
 
 import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
@@ -679,9 +680,11 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       if(c.busLine)reportStop(c);
     }
   }
-  function selectVisible(intersects){
+  function selectVisible(intersects,player={x:0,z:0}){
     rendered.length=0;
     for(const c of cars)if(intersects(c))rendered.push(c);
+    const rows=trafficLodRows(rendered,player);
+    rendered.length=0;rendered.push(...rows);
   }
   return {role,round,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

@@ -169,12 +169,50 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
   const light=(name,w,h,color,count)=>batch(name,new T.BoxGeometry(w,h,.065),
     new T.MeshBasicMaterial({color,toneMapped:false}),count);
   const blink=light('indicators',.085,.11,0xffa012,capacity*2);
+  // Distant journeys use two small boxes instead of a complete car model.
+  const farBodyGeo=new T.BoxGeometry(1.86,.68,4.4).translate(0,.42,0);
+  const farCabinGeo=new T.BoxGeometry(1.22,.5,2.05).translate(0,.98,-.08);
+  function farBatch(name,geometry){
+    const geo=geometry.clone();
+    const fade=new T.InstancedBufferAttribute(new Float32Array(capacity),1);
+    geo.setAttribute('instanceFade',fade);
+    const material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false});
+    material.onBeforeCompile=shader=>{
+      shader.vertexShader=shader.vertexShader.replace('#include <common>',
+        '#include <common>\nattribute float instanceFade;\nvarying float vInstanceFade;');
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvInstanceFade=instanceFade;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
+        '#include <common>\nvarying float vInstanceFade;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\ndiffuseColor.a*=vInstanceFade;');
+    };
+    const mesh=batch(name,geo,material,capacity);
+    return {mesh,fade};
+  }
+  const farBody=farBatch('far simplified body',farBodyGeo);
+  const farCabin=farBatch('far simplified cabin',farCabinGeo);
+  const farBatches=[farBody,farCabin];
   const planes=new WeakMap();
   function pavement(c){
     if(!planes.has(c))planes.set(c,{x:Infinity,z:Infinity});
     return planes.get(c);
   }
   const offset=new T.Matrix4(),matrix=new T.Matrix4();
+  function farPose(c,player){
+    dummy.position.set(c.x-player.x,c.y+.035,c.z-player.z);
+    dummy.rotation.set(0,c.yaw,0,'YXZ');
+    const width=Math.max(.7,(c.halfWidth||.93)/.93),length=Math.max(.8,(c.halfLength||2.2)/2.2);
+    dummy.scale.set(width,1,length);
+    dummy.updateMatrix();
+    for(const {mesh,fade} of farBatches){
+      const i=mesh.count;
+      mesh.setColorAt(i,paint.set(colors[c.style]).multiplyScalar(mesh===farCabin.mesh ? .72 : 1));
+      mesh.setMatrixAt(i,dummy.matrix);
+      fade.setX(i,c.lodOpacity??.5);
+      mesh.count++;
+    }
+  }
   function lens(mesh,x,y,z,scale){
     offset.makeTranslation(x,y,z);
     if(scale)offset.scale(scale);
@@ -220,6 +258,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     // Float32 world coordinates in NZ can lose more than the 7 mm lamp
     // clearance. Keep the large translation in the CPU model-view matrix.
     dummy.position.set(c.x-player.x,y+.016,c.z-player.z);
+    dummy.scale.set(1,1,1);
     dummy.rotation.set(pitch,c.yaw,roll+(c.bank||0),'YXZ');
     dummy.updateMatrix();
   }
@@ -260,6 +299,10 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
   function render(cars,player,time,lamps,popupTravel=lamps>.12?1:0){
     for(const m of meshes)m.count=0;
     for(const c of cars){
+      if(c.lod==='far'){
+        farPose(c,player);
+        continue;
+      }
       const group=fleet.get(c.type)??build(c.type);
       const {paint:body,head,tail,frontSignal,rear}=group;
       pose(c,player,group);
@@ -314,6 +357,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
       m.instanceMatrix.needsUpdate=true;
       if(m.instanceColor)m.instanceColor.needsUpdate=true;
     }
+    for(const {fade} of farBatches)fade.needsUpdate=true;
   }
   function spill(uniforms,player,lamps){
     if(!lamps)return;
