@@ -1,7 +1,7 @@
 
 // ---------- 车辆组装与车型热切换 ----------
 // 逻辑全部在 car-object.mjs（经 RallyRuntime 暴露）；本壳只把页面态接进去。
-// deps 全部用惰性 getter：本块先于 @@ai@@/@@ui@@ 求值，且各台架只装部分世界块——
+// deps 全部用惰性 getter：本块先于 AI 与 UI 块求值，且各台架只装部分世界块——
 // 首次调用才解引用，缺的块（cityLight、roamLaneOffset 等）按 typeof 落到 undefined。
 RallyRuntime.bindThree(window.THREE);
 const {makeCar}=RallyRuntime.createCarObject({
