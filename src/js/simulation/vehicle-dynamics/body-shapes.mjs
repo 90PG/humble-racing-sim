@@ -1,5 +1,6 @@
 'use strict';
 import {naNose} from './na-nose.mjs';
+import {naWindscreen,nbWindscreen} from './mx5-windscreens.mjs';
 import {e60Nose} from './e60-nose.mjs';
 import {rearWingFits} from './rear-wings.mjs';
 import {evo3Mesh,evo3Roofline,evo3SideGlass} from './evo3-mesh.mjs';
@@ -265,16 +266,15 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
   const [[back,rw,ry,ri],[cowl,fw,fy,fi]]=cockpitStations?
     cockpitStations.map(z=>side.find(row=>Math.abs(row[0]-z)<1e-6)):
     [side[2],side[3]];
-  const [height,wide,top]=windscreenTop;
+  const [height,wide,top]=shape.windscreenMesh?.top??windscreenTop;
   const flare=shape.flareWidth??0;
-  const [screenY=fy,screenW=fw-fi-flare]=shape.windscreenBase??[];
   const end=profile=>[profile.z,profile.bend,profile.rows[0][0]];
   return {
     archMargin:.024,paintRoughness:.51,...shape,
     body:[end(tail),...side,Array.isArray(nose)?nose:end(nose)],
     rearProfile:tail,noseProfile:Array.isArray(nose)?null:nose,
     cockpit:[back,cowl,opening],
-    windscreen:[screenY,screenW,cowl,height,wide,top],
+    windscreen:[fy,fw-fi-flare,cowl,height,wide,top],
     cabin:[[fy,fw-fi-flare,back,cowl,rw-ri-flare,ry],[height,wide,back+.12,top,wide,ry]]
   };
 }
@@ -288,7 +288,7 @@ function naRoadster(specV){
     // The side drawing dips through the centre of the door, then rises into the rear arch.
     cockpitStations:[-.893,.419],
     sections:[[-1.544,.85,.69],[-1.1325,.85,.69],[-.893,.796,.65,.018],
-      [-.13,.765,.65,.018],[.419,.78,.65,.018],[1.1325,specV?.79:.809,.69],[1.525,.715,.612]],
+      [-.13,.765,.65,.018],[.419,.78,.65,.018],[1.1325,.79,.69],[1.525,.715,.612]],
     // NA6CE 比 NA8C 长 15 mm，按同轴距估在后杠上。
     tail:{z:specV?-2.0035:-2.0185,bend:.602,curve:[.305,.037],corner:.23,
       outline:[[.334,.612,.658],[.376,.572,.699],[.602,.572,.699],[.655,.579,.69],[.698,.605,.659]],
@@ -298,10 +298,8 @@ function naRoadster(specV){
     bonnetMesh:naNose,nose:[1.9515,.17,.475],noseEdge:naNose.edge,
     noseSlope:[.022,.122],valanceInset:.16,
     noseSideProfile:[[.395,.022],[.317,.022],[.282,.18],[.22,.16]],
-    // 按俯视图拟合风挡下沿、上沿的横向弧度，两侧沿用侧视 A 柱端点。
-    // 玻璃和外框共用连续曲面，保留外倾 A 柱和顶部圆角。
-    opening:.601,windscreenBase:[.8,.667],windscreenTop:[specV?1.19:1.17,.565,.02],
-    windscreenFrame:.034,windscreenBow:[.22,specV?.10:.08],seat:-.437
+    // NA6CE 与 NA8C 共用 1995 年开篷图中的风挡和 A 柱。
+    opening:.601,windscreenMesh:naWindscreen,seat:-.437
   });
 }
 
@@ -324,10 +322,8 @@ function nbRoadster(facelift){
       outline:[[.409,.589,.609],[.422,.566,.631],[.454,.551,.655],[.561,.553,.697],
         [.635,.554,.709],[.698,.556,.705],[.737,.575,.68],[.752,.604,.649]],
       rows:[[.642,.055],[.504,0],...(facelift?[[.252,.026],[.181,.089]]:[[.224,.036],[.185,.115]])]},
-    // NB 俯视图里挡风玻璃下沿向前弓，上沿也向前弓，但幅度较小。
-    // 两代都使用连续扫掠曲面，并保留各自的上下沿弧度。
-    opening:.612,windscreenTop:[1.24,.545,-.047],windscreenFrame:.038,
-    windscreenBow:[.158,.09],seat:-.473
+    // 改款保留前期风挡，按 1999 年开篷四视图独立于 NA 取点。
+    opening:.612,windscreenMesh:nbWindscreen,seat:-.473
   });
 }
 

@@ -54,87 +54,140 @@ test('NA front bumper follows the nose draw-in and lower return',()=>{
   }
 });
 
-test('NA windscreen follows the top-view arcs with shared glass and frame boundaries',()=>{
-  for(const [id,{shell}] of Object.entries(models)){
-    const shape=CAR_SHAPES[id],[,baseWidth,,topY,topWidth]=shape.windscreen;
-    const scale=236/1.675;
-    const blueprintY=height=>169-height*scale;
-    assert.ok(Math.abs(blueprintY(shape.windscreen[0]-.006)-56)<3,id+' cowl height');
-    assert.ok(Math.abs(blueprintY(topY)-2)<3,id+' roof height');
-    assert.ok(Math.abs(baseWidth*scale-94)<5,id+' cowl width');
-    assert.ok(Math.abs(topWidth*scale-80)<5,id+' roof width');
-    const frame=shell.getObjectByName('Roadster windscreen frame');
-    const glass=shell.getObjectByName('Roadster curved windscreen');
-    assert.ok(frame&&glass,id);
-    const f=frame.geometry.attributes.position,p=glass.geometry.attributes.position;
-    const framePoints=new Set(Array.from({length:f.count},(_,i)=>key(vector(f,i))));
-    const points=new Map(Array.from({length:p.count},(_,i)=>[key(vector(p,i)),vector(p,i)]));
-    assert.equal(points.size,65,id+' thirteen columns and five rows');
-    const rows=Array.from({length:5},()=>[]);
-    const ys=[...new Set([...points.values()].filter(v=>Math.abs(v.x)<1e-7).map(v=>v.y))].sort((a,b)=>a-b);
-    for(const v of points.values()){
-      const row=ys.reduce((best,y,j)=>Math.abs(y-v.y)<Math.abs(ys[best]-v.y)?j:best,0);
-      rows[row].push(v);
+const mx5={...models,...nbModels};
+function screenParts(shell){
+  shell.updateMatrixWorld(true);
+  const points=name=>{
+    const mesh=shell.getObjectByName('Roadster '+name);
+    assert.ok(mesh,name);
+    const {position}=mesh.geometry.attributes;
+    return Array.from({length:position.count},(_,j)=>vector(position,j).applyMatrix4(mesh.matrixWorld));
+  };
+  return {
+    glass:points('curved windscreen'),
+    frame:[...points('windscreen frame'),...points('windscreen lining')],
+    quarter:points('fixed quarter windows'),channel:points('quarter window channels')
+  };
+}
+
+// Intersect the projected triangles with a scan line. A new triangulation
+// must still put the outline on the same pixels of the archived drawing.
+function section(vertices,project,at){
+  const hits=[];
+  for(let j=0;j<vertices.length;j+=3){
+    const tri=vertices.slice(j,j+3).map(project);
+    for(let k=0;k<3;k++){
+      const [a,y]=tri[k],[b,z]=tri[(k+1)%3];
+      if(a===b||at<Math.min(a,b)||at>Math.max(a,b))continue;
+      hits.push(lerp(y,z,(at-a)/(b-a)));
     }
-    let boundary=0;
-    rows.forEach((row,j)=>{
-      row.sort((a,b)=>a.x-b.x);
-      assert.equal(row.length,13,id+' horizontal row');
-      const half=row.at(-1).x,edge=row[0].z,centre=row[6].z;
-      for(const [i,v] of row.entries()){
-        close(v.z,edge+(centre-edge)*(1-(v.x/half)**2),id+' parabolic glass');
-        if(j===0||j===4||i===0||i===12){
-          assert.ok(framePoints.has(key(v)),id+' glass/frame gap');
-          boundary++;
-        }
+  }
+  return [Math.min(...hits),Math.max(...hits)];
+}
+
+test('open MX-5 windscreen outlines follow the independently scaled NA and NB drawings',()=>{
+  for(const [id,{shell}] of Object.entries(mx5)){
+    const nb=id.startsWith('nb'),{frame,glass,channel}=screenParts(shell);
+    const all=[...frame,...glass];
+    // side.png uses the two axle centres and ground line. top.png uses the
+    // nose datum and length. No rescaling of height or per-part offsets.
+    const side=({y,z})=>nb?[321-z*366/2.27,213-y*366/2.27]:[281.5-z*321/2.265,172-y*321/2.265];
+    const top=({x,z})=>nb?[161-x*638/3.96,15+(1.935-z)*638/3.96]:[133-x*556/3.955,284.35-z*556/3.955];
+    const front=({x,y})=>nb?[215-y*271/1.68,156+x*271/1.68]:[169-y*236/1.675,131+x*236/1.675];
+    const check=(vertices,project,samples,tolerance=2.5)=>{
+      for(const [at,lo,hi] of samples){
+        const [a,b]=section(vertices,project,at);
+        const message=id+' '+project.name+' at '+at+' px, measured '+a.toFixed(1)+' to '+b.toFixed(1);
+        if(lo!=null)assert.ok(Math.abs(a-lo)<=tolerance,message+' expected '+lo);
+        if(hi!=null)assert.ok(Math.abs(b-hi)<=tolerance,message+' expected '+hi);
       }
-      const rise=row[6].y-row[0].y;
-      if(j===0)assert.ok(rise>.019&&rise<.03,id+' lower windscreen arc');
-      if(j===4)assert.ok(rise>.034&&rise<.045,id+' upper windscreen arc');
-    });
-    assert.equal(boundary,32,id+' closed glass boundary');
-    // Archived top view, 556 px per 3955 mm. Allow the raster drawing's line width.
-    const baseZ=Math.max(...Array.from({length:f.count},(_,i)=>f.getZ(i)));
-    const topZ=Array.from({length:f.count},(_,i)=>vector(f,i)).sort((a,b)=>b.y-a.y)[0].z;
-    const drawingX=z=>284.35-z*556/3.955;
-    assert.ok(Math.abs(drawingX(baseZ)-191)<7,id+' lower arc on top view');
-    assert.ok(Math.abs(drawingX(topZ)-267)<5,id+' upper arc on top view');
+    };
+    check(all,side,nb?
+      [[226,69.7],[250,54.3],[270,41.6,78.9],[290,29.6,58.5],[310,18,42.5],[322,13,34.4],[330,19.9,30.5]]:
+      [[198,54],[222,39.5],[242,28,58.4],[250,23.6,49.6],[266,15.5,36],[278,9.4,28],[286,15.7,23.4]]);
+    check(glass,side,nb?[[258,48.6,73.9],[282,34.4,52.9],[302,22.6,36.8]]:[[226,37,56],[242,28,42],[258,19,32]]);
+    check(glass,top,nb?
+      [[161,231,318],[121,235,319],[101,240.5,321],[81,248.4,323.6]]:
+      [[133,193,267],[93,196,270],[77,200,272],[60,209,276]]);
+    check(all,top,nb?[[161,224.4,334.4],[121,228.5,336.5],[101,234,340.4]]:[[133,187,282],[93,191,285],[77,194,288]]);
+    check(all,front,nb?[[31,66.7,244.6],[55,54.7,257],[73,47.3,264.4]]:[[19,48.5,214.5],[37,40,222.6],[49,35.4,226.5]]);
+    check(glass,front,nb?[[31,73.5,238],[55,61,250.9],[73,53.4,258]]:[[19,54,208.3],[37,44.3,218.6],[49,40,223.6]]);
+    // Front and rear use body width without mirrors. The rear deck hides
+    // the base in rear.png, so only the peak is measured there.
+    const high=Math.max(...frame.map(v=>v.y));
+    const px=high*(nb?271/1.68:236/1.675);
+    assert.ok(Math.abs(px-(nb?200:164))<2,id+' front header');
+    assert.ok(Math.abs(px-(nb?200:166))<3,id+' rear header');
+    close(high,CAR_SHAPES[id].windscreen[3],id+' actual windscreen height');
+    const channelX=v=>side(v).reverse();
+    check(channel,channelX,nb?[[32,331,334],[55,325,328]]:[[26,285,289],[46,278,281]],3);
   }
 });
 
-test('NB1 and NB2 windscreens follow the shared curved blueprint',()=>{
+test('MX-5 frames close around the pane, with mirrored posts and attached quarter lights',()=>{
   const samples={};
-  for(const id of ['nb1','nb8']){
-    const shape=CAR_SHAPES[id],shell=nbModels[id].shell;
-    const frame=shell.getObjectByName('Roadster windscreen frame');
-    const glass=shell.getObjectByName('Roadster curved windscreen');
-    assert.ok(frame&&glass,id+' curved windscreen meshes');
-    const f=frame.geometry.attributes.position,p=glass.geometry.attributes.position;
-    const framePoints=Array.from({length:f.count},(_,i)=>vector(f,i));
-    const glassPoints=new Map(Array.from({length:p.count},(_,i)=>[key(vector(p,i)),vector(p,i)]));
-    assert.equal(glassPoints.size,65,id+' thirteen columns and five rows');
-    const [beltY,beltW,baseZ,roofY,roofW,roofZ]=shape.windscreen;
-    const near=(points,x,y)=>points
-      .filter(v=>Math.abs(v.x-x)<1e-6)
-      .sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0];
-    const lowerCentre=near(framePoints,0,beltY-.006);
-    const lowerSide=near(framePoints,beltW,beltY-.028);
-    const upperCentre=near(framePoints,0,roofY);
-    const upperSide=near(framePoints,roofW,roofY-.04);
-    assert.ok(lowerCentre&&lowerSide&&upperCentre&&upperSide,id+' sampled frame anchors');
-    close(lowerCentre.z-lowerSide.z,.158,id+' lower edge bows forward by 158 mm');
-    close(upperCentre.z-upperSide.z,.09,id+' upper edge keeps its smaller forward bow');
-    const sideScale=366/2.27,sideX=z=>321-z*sideScale,sideY=y=>213-y*sideScale;
-    assert.ok(Math.abs(sideX(baseZ)-248)<4,id+' lower side-foot position on side.png');
-    assert.ok(Math.abs(sideY(beltY-.006-.022)-84)<5,id+' lower side-foot height on side.png');
-    assert.ok(Math.abs(sideX(roofZ)-329)<4,id+' upper side-foot position on side.png');
-    assert.ok(Math.abs(sideY(roofY-.04)-24)<5,id+' upper side-foot height on side.png');
-    const drawingScale=160;
-    assert.ok(Math.abs((lowerCentre.z-lowerSide.z)*drawingScale-25)<4,id+' lower bow follows the NB top view');
-    assert.ok(Math.abs((upperCentre.z-upperSide.z)*drawingScale-14)<4,id+' upper bow follows the NB top view');
-    samples[id]=shape.windscreenBow;
+  function edges(vertices){
+    const map=new Map();
+    for(let i=0;i<vertices.length;i+=3){
+      const tri=vertices.slice(i,i+3).map(key);
+      for(let j=0;j<3;j++){
+        const a=tri[j],b=tri[(j+1)%3],k=[a,b].sort().join('/');
+        assert.notEqual(a,b,'collapsed edge');
+        if(!map.has(k))map.set(k,[]);
+        map.get(k).push(a<b?1:-1);
+      }
+    }
+    return map;
   }
-  assert.deepEqual(samples.nb1,samples.nb8,'NB1 and NB2 share the same screen curvature');
+  for(const [id,{shell,paint}] of Object.entries(mx5)){
+    const parts=samples[id]=screenParts(shell);
+    const frame=edges(parts.frame),glass=edges(parts.glass);
+    for(const pair of frame.values()){
+      assert.equal(pair.length,2,id+' open or non-manifold frame');
+      assert.equal(pair[0],-pair[1],id+' inconsistent frame winding');
+    }
+    for(const [edge,uses] of glass){
+      if(uses.length===1)assert.ok(frame.has(edge),id+' glass/frame gap at '+edge);
+      else assert.deepEqual(uses,[uses[0],-uses[0]],id+' glass overlap');
+    }
+    const quarter=edges(parts.quarter),channel=edges(parts.channel);
+    assert.ok([...quarter.keys()].filter(k=>frame.has(k)).length>=4,id+' quarter windows share the A-pillars');
+    assert.equal([...channel.keys()].filter(k=>quarter.has(k)).length,2,id+' both rear channels meet the glass');
+    for(const [name,points] of Object.entries(parts)){
+      const positions=new Set(points.map(key));
+      for(const v of points)assert.ok(positions.has(key(new T.Vector3(-v.x,v.y,v.z))),id+' mirrored '+name);
+    }
+    assert.equal(shell.getObjectByName('Roadster windscreen frame').material,paint,id+' painted surround');
+    assert.notEqual(shell.getObjectByName('Roadster windscreen lining').material,paint,id+' dark lining');
+  }
+  assert.deepEqual(samples.na6,samples.na8,'same NA drawing');
+  assert.deepEqual(samples.nb1,samples.nb8,'the NB facelift retains the windscreen');
+  assert.notDeepEqual(samples.na8.glass,samples.nb1.glass);
+});
+
+test('MX-5 window feet meet the door and the cockpit stays open up to the dashboard',()=>{
+  const ray=new T.Raycaster();
+  for(const [id,{shell}] of Object.entries(mx5)){
+    const {quarter,channel}=screenParts(shell),body=shell.children[0];
+    const height=(x,z)=>{
+      ray.set(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
+      return ray.intersectObject(body)[0]?.point.y;
+    };
+    for(const {x,y,z} of [...quarter,...channel]){
+      if(y>CAR_SHAPES[id].windscreen[0]+.03)continue;
+      const gap=y-height(x,z);
+      assert.ok(gap<.001&&gap>-.012,id+' floating quarter light '+gap);
+    }
+    for(const z of [-.35,0,.16]){
+      for(const x of [-.5,0,.5])assert.ok((height(x,z)??0)<.5,id+' painted deck inside cockpit');
+    }
+    if(id.startsWith('na'))for(const sign of [-1,1]){
+      // Sample across the Blender bonnet / body joint at several depths.
+      for(const z of [.6,.8,1,1.12])for(let mm=670;mm<=748;mm+=2){
+        assert.ok(height(sign*mm/1000,z)>.68,id+' gap at bonnet shoulder '+[sign,mm,z]);
+      }
+    }
+  }
 });
 
 test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
@@ -248,8 +301,8 @@ test('NA rear wheel arch and bumper join at the raised rear sill',()=>{
   }
 });
 
-test('NA glass shares smooth normals across triangles and is visible from both sides',()=>{
-  for(const [id,{shell}] of Object.entries(models)){
+test('NA and NB glass shares smooth normals across triangles and is visible from both sides',()=>{
+  for(const [id,{shell}] of Object.entries(mx5)){
     shell.updateMatrixWorld(true);
     const glass=shell.getObjectByName('Roadster curved windscreen');
     const {position:p,normal:n}=glass.geometry.attributes,seen=new Map();
@@ -261,7 +314,7 @@ test('NA glass shares smooth normals across triangles and is visible from both s
       seen.set(k,normal);
     }
     for(let i=0;i<p.count;i+=3){
-      for(const j of [1,2])assert.ok(vector(n,i).angleTo(vector(n,i+j))<.26,id+' sharp glass fold');
+      for(let j=0;j<3;j++)assert.ok(vector(n,i+j).angleTo(vector(n,i+(j+1)%3))<.26,id+' sharp glass fold');
     }
     const ray=new T.Raycaster();
     for(const side of [-1,1]){
