@@ -32,7 +32,7 @@
 图纸是收灯状态。升灯后圆灯中心距、黑色灯座和盖板外伸量由以下照片估算，照片只用于比例和遮挡检查。
 
 - [1990 年原车正面](photos/raised-front-1990.jpg)（[Car and Driver](https://www.caranddriver.com/news/a60872816/1990-mazda-miata-bring-a-trailer-auction/)）与[原厂修复车前视](photos/raised-front-factory-restoration.jpg)（[Road & Track](https://www.roadandtrack.com/reviews/a64451037/mazda-miata-na-classic-factory-restored-drive/)）。第一张按 540 px 宽预览，两灯中心距约 213 px，车宽约 338 px。模型取中心距 1044 mm，约为车宽的 62%，圆灯直径 176 mm，中心离地 744 mm。
-- [开灯斜前方](photos/raised-three-quarter-1990.jpg)（[Cars & Bids](https://carsandbids.com/auctions/3y01AVdM/1990-mazda-mx-5-miata)）与[低角度侧前方](photos/raised-low-1990.jpg)（[Classic.com](https://www.classic.com/veh/1990-mazda-mx-5-miata-5-speed-jm1na3516l0143884-WjZw7NW/)）。盖板前沿从内向外降 21 mm，略伸出黑色灯架。灯座侧板直接连到机盖。前杠示宽灯为横向椭圆浅凸透镜，按保险杠各个车身折面裁分并以共享法线平滑过渡，贴合并固定在车身上。夜间照明中心仍取圆灯。
+- [开灯斜前方](photos/raised-three-quarter-1990.jpg)（[Cars & Bids](https://carsandbids.com/auctions/3y01AVdM/1990-mazda-mx-5-miata)）与[低角度侧前方](photos/raised-low-1990.jpg)（[Classic.com](https://www.classic.com/veh/1990-mazda-mx-5-miata-5-speed-jm1na3516l0143884-WjZw7NW/)）。盖板前沿从内向外降 21 mm，略伸出黑色灯架。灯座侧板直接连到机盖。前杠示宽灯为横向折边平板，按保险杠各个车身折面裁分，每个面保持独立法线，贴合并固定在车身上。夜间照明中心仍取圆灯。
 - [同代收灯斜前方](photos/front-three-quarter.jpg)（原项目资料，原始网址待核）与[车尾](photos/rear-three-quarter.jpg)（[Carsensor](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F001_M005_2_L.jpg)）用于检查进气口、舱盖和尾灯。
 
 ## 翻灯控制与动画
@@ -43,9 +43,9 @@
 
 ## 模型与复核
 
-闭合翻灯盖增加细缝线，对应俯视图中的盖板边界。示宽灯贴合保险杠各面并带有浅凸曲面，测试检查灯面曲率、车身间隙和翻灯时的位置固定。照片用于核对翻灯状态下的灯座比例与曲面观感。
+闭合翻灯盖增加细缝线，对应俯视图中的盖板边界。示宽灯以平面贴合保险杠各面，测试检查硬边法线、车身间隙和翻灯时的位置固定。照片用于核对翻灯状态下的灯座比例与折面观感。
 
-前杠最前截面高为 475 mm，与 Blender 车头脚本一致。下进气口沿实际前杠三角面裁切后向前偏移 5 mm，避免跨转角的面穿入车漆并被遮成三个开口。`tests/na-body.test.mjs` 检查弧线、窗框接合、玻璃法线、示宽灯透镜曲率与贴合、翻灯状态下灯位固定、前杠接缝和进气口连续性。
+前杠最前截面高为 475 mm，与 Blender 车头脚本一致。下进气口沿实际前杠三角面裁切后向前偏移 5 mm，避免跨转角的面穿入车漆并被遮成三个开口。`tests/na-body.test.mjs` 检查弧线、窗框接合、玻璃法线、车身与示宽灯平面法线、示宽灯贴合、翻灯状态下灯位固定、前杠接缝和进气口连续性。
 
 [车头 Blender 场景](docs/NA.blend)和[建模脚本](docs/model.py)包含前翼、机盖、升灯和示宽灯。项目根目录执行 `blender -b -t 2 -P reference/blueprints/Mazda-MX-5-NA8C/docs/model.py` 可重新生成车头场景和 `na-nose.mjs`。侧后方截面由 `body-shapes.mjs` 中的 `naRoadster` 定义，敞篷车装配在 `300-car-body.js` 完成。调整机盖、前轮拱或前杠接缝时须同步脚本截面。
 

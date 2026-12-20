@@ -115,8 +115,7 @@ for i in range(3):
     panel(forward,waist[i],waist[i+1],lip[i+1],lip[i])
 panel((1,0,0),edge,tip,lip[3],waist[3],low)
 
-# Slim position lamps follow the individual fascia facets and carry a shallow
-# convex lens. This keeps them flush to the body through the bumper's corners.
+# Slim position lamps are flat panels clipped to the individual fascia facets.
 marker_outline = [(320,536),(332,521),(356,514),(578,514),
                   (625,528),(620,543),(590,556),(332,550)]
 fascia_triangles = []
@@ -164,21 +163,12 @@ def surface_z(x,h,triangle):
     v = ((cy-ay)*(x-cx)+(ax-cx)*(h-cy))/denominator
     return u*az+v*bz+(1-u-v)*cz
 
-max_radius = max(math.dist(centre,point) for point in marker_outline)
 for triangle in fascia_triangles:
     patch = clip_to_fascia(marker_outline,triangle)
     if len(patch)<3:
         continue
-    patch_centre = (sum(x for x,_ in patch)/len(patch),
-                    sum(h for _,h in patch)/len(patch))
-    def lens_point(point):
-        x,h = point
-        dome = 5*max(0,1-math.dist(centre,point)/max_radius)
-        return x,h,surface_z(x,h,triangle)+2+dome
-    crown = lens_point(patch_centre)
-    edge = [lens_point(point) for point in patch]
-    for j in range(len(edge)):
-        panel(forward,crown,edge[j],edge[(j+1)%len(edge)],group='marker')
+    edge = [(x,h,surface_z(x,h,triangle)+2) for x,h in patch]
+    panel(forward,*edge,group='marker')
 
 mesh = bpy.data.meshes.new('NA front clip')
 mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in skin.vertices],[],skin.faces)

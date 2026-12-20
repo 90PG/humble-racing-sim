@@ -231,24 +231,25 @@ test('NA position lamps stay fixed to the bumper while pop-up headlights move',(
   }
 });
 
-test('NA position-lamp lenses curve with the fascia and sit just proud of it',()=>{
+test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
   const ray=new T.Raycaster();
-  for(const [id,{shell}] of Object.entries(models)){
+  for(const [id,{shell,paint}] of Object.entries(models)){
     const markers=[];
     shell.traverse(object=>{
       if(object.isMesh&&object.material?.color?.getHex()===0xd4dadd)markers.push(object);
     });
     const lamp=markers[0],position=lamp.geometry.attributes.position;
-    const normals=lamp.geometry.attributes.normal,index=lamp.geometry.index;
-    assert.ok(index&&position.count>20&&index.count>=108&&position.count<index.count,
-      id+' shared smooth lens vertices');
-    const normalSamples=new Set();
-    for(let i=0;i<normals.count;i++){
-      const normal=vector(normals,i);
-      close(normal.length(),1,id+' lens normal');
-      normalSamples.add(normal.toArray().map(value=>value.toFixed(3)).join(','));
+    const parts=[shell.children[0],shell.getObjectByName('NA painted front clip'),
+      shell.children.find(object=>object.userData.popup&&object.material===paint),lamp];
+    for(const part of parts){
+      assert.ok(part,id+' flat panel mesh');
+      assert.equal(part.geometry.index,null,id+' independent facet vertices');
+      const normals=part.geometry.attributes.normal;
+      for(let i=0;i<normals.count;i+=3){
+        close(vector(normals,i).distanceTo(vector(normals,i+1)),0,id+' first facet edge');
+        close(vector(normals,i).distanceTo(vector(normals,i+2)),0,id+' second facet edge');
+      }
     }
-    assert.ok(normalSamples.size>8,id+' normals follow the fascia and lens arc');
     shell.updateMatrixWorld(true);
     const step=Math.max(1,Math.floor(position.count/7));
     for(let i=0;i<position.count;i+=step){
@@ -257,7 +258,7 @@ test('NA position-lamp lenses curve with the fascia and sit just proud of it',()
       const [body]=ray.intersectObject(shell.getObjectByName('NA painted front clip'));
       assert.ok(body,id+' lens remains over the bumper fascia');
       const offset=point.z-body.point.z;
-      assert.ok(offset>.001&&offset<.007,id+' lens follows fascia curvature '+offset);
+      assert.ok(offset>.001&&offset<.003,id+' flat lens follows its fascia plane '+offset);
     }
     for(const side of [-1,1]){
       const points=Array.from({length:position.count},(_,i)=>vector(position,i).applyMatrix4(lamp.matrixWorld))

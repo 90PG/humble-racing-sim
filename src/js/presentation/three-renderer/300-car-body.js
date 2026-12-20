@@ -26,49 +26,6 @@ function carFacets(parent,vertices,material){
   return carMesh(parent,carFacetGeometry(vertices),material);
 }
 
-function carSmoothFacets(parent,vertices,material){
-  const points=[],indices=[],indexByPoint=new Map();
-  for(let i=0;i<vertices.length;i+=3){
-    const point=vertices.slice(i,i+3),key=point.map(value=>value.toFixed(6)).join(',');
-    let index=indexByPoint.get(key);
-    if(index===undefined){
-      index=points.length/3;
-      points.push(...point);
-      indexByPoint.set(key,index);
-    }
-    indices.push(index);
-  }
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  return carMesh(parent,geometry,material);
-}
-
-function carCreaseFacets(parent,vertices,material,angle=40){
-  const geometry=carFacetGeometry(vertices),position=geometry.attributes.position,normal=geometry.attributes.normal;
-  const faces=[],incident=new Map(),cosine=Math.cos(angle*Math.PI/180);
-  for(let i=0;i<position.count;i+=3){
-    const a=new T.Vector3().fromBufferAttribute(position,i),b=new T.Vector3().fromBufferAttribute(position,i+1),c=new T.Vector3().fromBufferAttribute(position,i+2);
-    const area=b.sub(a).cross(c.sub(a)),unit=area.clone().normalize();
-    faces.push({area,unit});
-    for(let j=0;j<3;j++){
-      const p=new T.Vector3().fromBufferAttribute(position,i+j),key=p.toArray().map(value=>value.toFixed(6)).join(',');
-      if(!incident.has(key))incident.set(key,[]);
-      incident.get(key).push(i/3);
-    }
-  }
-  for(let i=0;i<position.count;i+=3)for(let j=0;j<3;j++){
-    const p=new T.Vector3().fromBufferAttribute(position,i+j),key=p.toArray().map(value=>value.toFixed(6)).join(',');
-    const sum=new T.Vector3(),face=faces[i/3];
-    for(const k of incident.get(key))if(face.unit.dot(faces[k].unit)>=cosine)sum.add(faces[k].area);
-    sum.normalize();
-    normal.setXYZ(i+j,sum.x,sum.y,sum.z);
-  }
-  normal.needsUpdate=true;
-  return carMesh(parent,geometry,material);
-}
-
 function carHoodHeight(shape,z){
   const [z0,,y0]=shape.body.at(-2),[z1,,y1]=shape.body.at(-1);
   return lerp(y0,y1,(z-z0)/(z1-z0));
@@ -1358,7 +1315,7 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   shapeCarFlanks(liners,shape);
   const shell=carFacets(parent,vertices,paint);
   if(importedNose.length){
-    const nose=carCreaseFacets(parent,importedNose,paint);
+    const nose=carFacets(parent,importedNose,paint);
     nose.name='NA painted front clip';
   }
   for(const [start,end] of panels){
@@ -1721,7 +1678,7 @@ function popupStep(travel,up,dt){
 
 function buildPopups(parent,nose,paint,trim,lens){
   const lidVertices=carMeshPart(nose,'cover',carMeshPart(nose,'lid'));
-  const lid=carCreaseFacets(parent,lidVertices,paint);
+  const lid=carFacets(parent,lidVertices,paint);
   const pod=carFacets(parent,carMeshPart(nose,'pod'),trim);
   // The production drawing shows a distinct panel gap around each closed lid.
   // Trace only the painted cover, excluding the lamp housing below its front edge.
@@ -1999,7 +1956,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(shape.bonnetMesh,'head',headlights);
       carMeshPart(shape.bonnetMesh,'well',grille);
       // 示宽灯独立于翻灯，夜间光束中心取圆灯本身。
-      carSmoothFacets(parent,carMeshPart(shape.bonnetMesh,'marker'),
+      carFacets(parent,carMeshPart(shape.bonnetMesh,'marker'),
         new T.MeshStandardMaterial({color:0xd4dadd,roughness:.38})).castShadow=false;
       noseIntake([[-.367,.301],[-.315,.268],[-.232,.25],[0,.244],
         [.232,.25],[.315,.268],[.367,.301],[.367,.341],[.315,.366],
