@@ -289,7 +289,7 @@ function naRoadster(specV){
       outline:[[.334,.612,.658],[.376,.572,.699],[.602,.572,.699],[.655,.579,.69],[.698,.605,.659]],
       rows:[[.802,.099],[.513,.068],[.464,0],[.319,.013],[.221,.072]]},
     frontIndicator:[.557,.519,1.88],indicatorSize:[.093,.041],
-    bonnetMesh:naNose,nose:[1.9515,.615,.475],noseEdge:naNose.edge,
+    bonnetMesh:naNose,nose:[1.9515,.17,.46],noseEdge:naNose.edge,
     noseSlope:[.022,.122],valanceInset:.108,
     opening:.601,windscreenTop:[1.19,.565,-.029],windscreenFrame:.034,seat:-.437
   });

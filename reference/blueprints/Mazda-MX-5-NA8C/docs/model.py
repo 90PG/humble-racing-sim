@@ -99,9 +99,9 @@ for i in range(12):
 panel(forward,*circle,group='head')
 
 # Plan at the belt. The lower bumper is generated from these same stations.
-plan = [(0,1951.5),(315,1951.5),(655,1896),(757,1816),(804,1682)]
+plan = [(0,1951.5),(190,1951.5),(540,1851.5),(676,1751.5),(720,1682)]
 lip, waist = [], []
-for (x,z),top_x in zip(plan[1:], (315,655,717,746), strict=True):
+for (x,z),top_x in zip(plan[1:], (190,540,650,690), strict=True):
     y = 715+(475-715)*(z-1525)/(1951.5-1525)
     height = y+122*240/426.5
     lip.append((top_x,height,z-122))
