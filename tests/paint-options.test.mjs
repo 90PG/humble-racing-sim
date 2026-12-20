@@ -41,6 +41,7 @@ test('launch research keeps model-year colours and corrects known legacy default
   assert.equal(CAR_SPECS.broncoraptor.paintOptions.find(option=>option.press).id,'code-orange');
   assert.equal(CAR_SPECS.m3g80.paintOptions.find(option=>option.press).id,'isle-of-man-green');
   assert.equal(CAR_SPECS.c6z06.paintOptions.find(option=>option.press).id,'le-mans-blue');
+  assert.equal(CAR_SPECS.cl7.paintOptions.find(option=>option.press).id,'arctic-blue');
   assert.deepEqual(CAR_SPECS.vstrom650.paintOptions.map(option=>option.id),['glass-sparkle-black']);
   assert.deepEqual(CAR_SPECS.r1.paintOptions.map(option=>option.id),['deep-purplish-blue']);
 });
