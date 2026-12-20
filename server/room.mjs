@@ -173,6 +173,7 @@ export function lobbyControl(room,m,msg,services){
       return all({t:'hostPause',round:room.round,paused:room.paused});
     }
     room.state='lobby';
+    room.challenge=null;
     room.paused=false;
     room.finish={t:'finish',round:room.round,rows:Array.isArray(msg.rows)?msg.rows.slice(0,8):[]};
     all(room.finish);

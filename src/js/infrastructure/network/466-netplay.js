@@ -96,7 +96,7 @@ function netApplyLobby(message){
   if(message.version<net.version)return;
   net.roomV2=message.room;
   net.config=message.config;
-  if(message.room.challenge)net.challenge=message.room.challenge;
+  net.challenge=message.room.challenge??null;
   net.version=message.version;
   if(!game.roadWorld||message.state==='lobby')roomEnvironment(message);
   if(message.state==='lobby'){

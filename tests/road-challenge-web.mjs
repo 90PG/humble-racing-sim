@@ -26,7 +26,7 @@ await roomPages(async({open,pages})=>{
     buses:game.traffic?.population.filter(p=>p.busLine&&p.serviceId).map(p=>({id:p.id,
       serviceId:p.serviceId,tripId:p.tripId,stops:p.serviceStops?.length||0,
       nextStop:p.nextStop,atStop:!!p.atStop,
-      distanceToNextStop:p.serviceStops?.[p.nextStop]?.meter-p.mileage??null}))||[],
+      distanceToNextStop:p.serviceStops?.[p.nextStop]?p.serviceStops[p.nextStop].meter-p.mileage:null}))||[],
     busStopCount:game.roadWorld.events.filter(e=>e.type==='bus-stop').length}));
   evidence.steps.push({step:'road-room-ready',before});
   assert.ok(before.traffic>=40,'the shared social-traffic system should be running before the challenge');
@@ -123,6 +123,17 @@ await roomPages(async({open,pages})=>{
       Math.hypot(after.ordinary.position.x-social.ordinary.position.x,
         after.ordinary.position.z-social.ordinary.position.z)>.1),
     'the existing social vehicle must continue its trip after the challenge ends');
+  await host.waitForFunction(()=>!game.roadWorld.players.some(p=>p.challengeAi));
+  await host.locator('#hud-pause').click();
+  await action(host,'challengeStart');
+  await host.locator('[data-action="resume"]').click();
+  await host.waitForFunction(()=>net.challenge.phase==='active'&&game.roadWorld.players.some(p=>p.challengeAi));
+  const next=await host.evaluate(()=>({participants:net.challenge.participants.map(p=>p.id),
+    ai:game.roadWorld.players.filter(p=>p.challengeAi).length,waiting:net.challenge.waiting}));
+  assert.ok(next.participants.includes(waiting.id));
+  assert.equal(next.ai,1);
+  assert.deepEqual(next.waiting,[]);
+  evidence.steps.push({step:'next-round',next});
   evidence.status='passed';
 },{road:true,env:{RELAY_ROAD_CAPACITY:'4'}});
 evidence.completedAt=new Date().toISOString();

@@ -21,7 +21,13 @@ function roadChallengeApply(w,state){
   const preset=roadChallengePreset(w);
   challenge.core??=RallyRuntime.createRoadChallenge({duration:preset?.duration||600});
   challenge.core.restore(state);
-  if(w.host&&state.phase==='active')roadChallengeEnsureAi(w);
+  if(state.phase==='finished'){
+    for(const p of [...w.players])if(p.challengeAi){
+      disposeCar(p.car);
+      w.players.splice(w.players.indexOf(p),1);
+    }
+    if(w.host)updateRoadWindows(w);
+  }else if(w.host&&state.phase==='active')roadChallengeEnsureAi(w);
 }
 function roadChallengeEnsureAi(w){
   const challenge=w.challenge,preset=roadChallengePreset(w);
@@ -88,10 +94,6 @@ function roadChallengeAiControls(p){
   const brake=clamp((speed-desired)*.09,0,.7);
   return {throttle,brake,steer,handbrake:false};
 }
-function roadChallengeControlFor(w,p){
-  if(p.challengeAi)return roadChallengeAiControls(p);
-  return null;
-}
 function roadChallengeTick(w){
   const c=w.challenge,preset=roadChallengePreset(w);
   if(!w.host||!c||c.phase!=='active'||!preset)return;
@@ -110,7 +112,7 @@ function roadChallengeTick(w){
       c.sentStart.add(row.id);
       netRoomCommand('roadChallenge',{action:'participant-start',id:row.id});
     }
-    if(!c.sentFinish.has(row.id)&&atFinish){c.sentFinish.add(row.id);netRoomCommand('roadChallenge',{action:'participant-finish',id:row.id})}
+    if(row.startedAt!=null&&!row.done&&!c.sentFinish.has(row.id)&&atFinish){c.sentFinish.add(row.id);netRoomCommand('roadChallenge',{action:'participant-finish',id:row.id})}
   }
   if(elapsed>=preset.duration&&!c.sentTimeout){c.sentTimeout=true;netRoomCommand('roadChallenge',{action:'finish',reason:'timeout'})}
 }

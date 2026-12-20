@@ -77,7 +77,7 @@ function roadReplicaDriver(w,id){
   if(m?.loaded&&CAR_SPECS[m.car])return addRoadDriver(w,{...m,type:m.car});
   const ai=net.challenge?.participants?.find(p=>p.ai&&p.wireId===id);
   const preset=RallyRuntime.ROAD_CHALLENGES?.[net.challenge?.id];
-  if(ai&&preset&&CAR_SPECS[preset.aiType]){
+  if(net.challenge?.phase==='active'&&ai&&preset&&CAR_SPECS[preset.aiType]){
     const driver=addRoadDriver(w,{id,type:preset.aiType,name:'Harbour AI',paint:7,ai:true});
     driver.ai=true;driver.challengeAi=true;
     return driver;
