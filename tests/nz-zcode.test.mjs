@@ -96,6 +96,16 @@ test('compact navigation serves byte-identical static tiles and retries failed r
   assert.deepEqual(Buffer.from(await other.arrayBuffer()),refs[1]);
   assert.equal((await fetch(url(refs.length))).status,404);
   assert.equal((await fetch(root+'nav-index.json')).status,404);
+  for(const [name,type] of [['apple-touch-icon.png','image/png'],['icon-512.png','image/png'],
+    ['manifest.webmanifest','application/manifest+json']]){
+    writeFileSync(join(dir,name),'fixture');
+    const asset=await fetch(root+name);
+    assert.equal(asset.status,200,name);
+    assert.equal(asset.headers.get('content-type'),type);
+  }
+  writeFileSync(join(dir,'other.png'),'private');
+  assert.equal((await fetch(root+'other.png')).status,404);
+
   assert.equal(await (await fetch(root+'healthz')).text(),'ok');
   writeFileSync(join(dir,'data/nav/legacy-0.gz'),refs[0]);
   assert.deepEqual(Buffer.from(await (await fetch(root+'data/nav/legacy-0.gz')).arrayBuffer()),refs[0]);

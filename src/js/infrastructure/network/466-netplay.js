@@ -12,7 +12,8 @@
 let net={on:false,role:null,ws:null,code:'',id:0,paint:0,hostId:0,state:'lobby',
   members:[],pl:null,fleetReady:false,laps:3,
   ticket:null,recovering:false,retry:0,deadline:0,retryTimer:null,hostAway:false,hostPaused:false,lastSeq:null,
-  buf:new Map(),ctlIn:new Map(),off:null,dt:1/60,seq:0,sendT:0,inT:0,resetSeq:0,err:'',status:''};
+  buf:new Map(),ctlIn:new Map(),off:null,dt:1/60,seq:0,sendT:0,inT:0,resetSeq:0,err:'',status:'',
+  challenge:null};
 function netV2Enabled(){return typeof params!=='undefined'&&params.get('roomV2')==='1'}
 function netSite(){return window.WELLINGTON_HD?'nz':window.WEB_SITE==='japan'?'japan':'main'}
 function netDescriptor(stage,mode){
@@ -95,6 +96,7 @@ function netApplyLobby(message){
   if(message.version<net.version)return;
   net.roomV2=message.room;
   net.config=message.config;
+  net.challenge=message.room.challenge??null;
   net.version=message.version;
   if(!game.roadWorld||message.state==='lobby')roomEnvironment(message);
   if(message.state==='lobby'){
@@ -228,7 +230,7 @@ function netTeardown(){
   net.retry=net.deadline=0;
   if(net.roomV2)exitRoomEnvironment();
   net.roomV2=net.inspection=net.config=null;
-  net.version=0;
+  net.version=0;net.challenge=null;
   netResetPrepare();
 }
 // —— 控制面(文本帧) ——
@@ -343,6 +345,14 @@ function netMsg(m){
     case 'roadReady':
     case 'roadMeet':
       if(game.roadWorld?.host&&m.round===net.pl?.round)queueRoadArrival(game.roadWorld,m);
+      break;
+    case 'roadChallengeState':
+      if(m.round!==net.pl?.round||!m.challenge)break;
+      net.challenge=m.challenge;
+      if(game.roadWorld){
+        roadChallengeApply(game.roadWorld,m.challenge);
+        roadMenuState(net.hostPaused);
+      }
       break;
     case 'roadBase':
       if(game.roadWorld?.host&&m.round===net.pl?.round)roadResync(game.roadWorld,m.id);

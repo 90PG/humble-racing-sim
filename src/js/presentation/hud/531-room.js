@@ -119,8 +119,20 @@ function roadMenuState(paused){
   box.classList.toggle('hidden',!w);
   if(!w)return;
   const host=w.host;
+  const challenge=net.challenge?.round===w.clock.round?net.challenge:null;
+  const self=challenge?.participants?.some(p=>String(p.id)===String(net.id))||false;
+  const challengeStatus=challenge?'<div class="net-challenge"><b>'+
+    netEsc(tOr('net.roadChallenge.'+challenge.phase,challenge.phase))+'</b> '+
+    '<span>'+netEsc(tOr('net.roadChallenge.participants','Participants')+': '+challenge.participants.length)+'</span>'+
+    (challenge.results||[]).map(row=>'<small>'+netEsc(String(row.id))+' · '+
+      (Number(row.time)/60).toFixed(2)+' min</small>').join('')+
+    (w.challenge?.aiError?'<small role="alert">'+netEsc(w.challenge.aiError)+'</small>':'')+'</div>':'';
+  const challengeButton=host?roomButton('challengeStart',challenge?.phase==='active'
+    ?'net.roadChallenge.running':'net.roadChallenge.start',paused||net.recovering||challenge?.phase==='active'):
+    challenge?.phase==='active'&&!self?roomButton('challengeJoin','net.roadChallenge.join',paused||net.recovering):'';
   box.innerHTML='<strong>'+t('net.code')+' '+netEsc(net.code)+'</strong>'+
     roadClimatePanel(host)+roomButton('roadMeet',w.observing?'net.retrySpace':'net.returnMeeting',paused||net.recovering)+
+    challengeStatus+challengeButton+
     (host?roomButton('hostPause',paused?'net.playAll':'net.pauseAll')+roomButton('finish','net.endDrive'):'');
   box.onchange=e=>{
     const k=e.target.dataset.roadField;
@@ -132,6 +144,8 @@ function roadMenuState(paused){
     const action=e.target.closest('[data-net]')?.dataset.net;
     if(action==='hostPause')netRoomCommand('hostPause',{paused:!net.hostPaused});
     if(action==='finish')netRoomCommand('finish');
+    if(action==='challengeStart')netRoomCommand('roadChallenge',{action:'start',id:'harbour-sprint',tick:w.clock.tick});
+    if(action==='challengeJoin')netRoomCommand('roadChallenge',{action:'join'});
     if(action==='roadMeet'){
       if(w.observing){w.confirmedBase=0;netRoomCommand('roadBase')}
       else netRoomCommand('roadMeet');

@@ -11,7 +11,7 @@ const SLIM = process.env.JAPAN_STAGE_SLIM === '1' || process.argv.includes('--sl
 const STAGE = path.join(SITE, SLIM ? 'stage-japan-public' : 'stage-japan');
 const SNAP = '/tmp/racer-head-japan';
 
-const CARRY = ['start.sh', 'static-server.mjs', 'apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest'];
+const CARRY = ['apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest'];
 const carried = {};
 for (const f of CARRY) {
   for (const dir of [STAGE, path.join(SITE, 'stage-japan'), path.join(SITE, 'stage')]) {
@@ -19,7 +19,6 @@ for (const f of CARRY) {
     if (fs.existsSync(p)) { carried[f] = fs.readFileSync(p); break; }
   }
 }
-for (const f of CARRY) if (!carried[f]) throw new Error(`stage-japan 缺少 ${f}——首轮请从 site-deploy 模板放入 ${STAGE}`);
 
 const HEAD_TAG = (() => {
   try {
@@ -49,7 +48,11 @@ const fresh = new Set(fs.readdirSync(path.join(STAGE_NEXT, 'data')));
 fs.mkdirSync(path.join(STAGE, 'data'), { recursive: true });
 for (const f of fs.readdirSync(path.join(STAGE, 'data'))) if (!fresh.has(f)) fs.rmSync(path.join(STAGE, 'data', f));
 for (const f of fresh) fs.copyFileSync(path.join(STAGE_NEXT, 'data', f), path.join(STAGE, 'data', f));
-for (const f of CARRY) fs.writeFileSync(path.join(STAGE, f), carried[f]);
+for (const f of CARRY) fs.writeFileSync(path.join(STAGE, f), carried[f] ?? fs.readFileSync(path.join(SNAP, 'server/site', f)));
+// The static site must start on a fresh checkout, without borrowing the main relay launcher.
+fs.copyFileSync(path.join(SNAP, 'server/static-server.mjs'), path.join(STAGE, 'static-server.mjs'));
+fs.writeFileSync(path.join(STAGE, 'start.sh'),
+  '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\nexec node static-server.mjs\n', {mode:0o755});
 cp.execSync(`rm -rf ${JSON.stringify(SNAP)} ${JSON.stringify(STAGE_NEXT)}`);
 
 let total = 0;

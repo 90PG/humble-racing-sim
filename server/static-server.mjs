@@ -55,14 +55,16 @@ function routeTile(name, info) {
   return info.result;
 }
 
-const types = {html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', gz:'application/gzip'};
+const types = {html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', gz:'application/gzip',
+  png:'image/png', webmanifest:'application/manifest+json'};
+const publicFiles = new Set(['index.html','manifest.webmanifest','apple-touch-icon.png','icon-512.png']);
 const server = createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD')
     return res.writeHead(405, {Allow:'GET, HEAD'}).end();
   const path = req.url.split('?')[0];
   if (path === '/healthz') return res.writeHead(200, {'Content-Type':'text/plain'}).end('ok');
   const name = path === '/' ? 'index.html' : path.slice(1);
-  if (name !== 'index.html' && !/^data\/(?:[\w-]+\/)*[\w-]+\.(?:gz|js)$/.test(name))
+  if (!publicFiles.has(name) && !/^data\/(?:[\w-]+\/)*[\w-]+\.(?:gz|js)$/.test(name))
     return res.writeHead(404).end();
   const file = fileURLToPath(new URL(name, import.meta.url));
   const route = routes.get(name);
@@ -90,6 +92,6 @@ const server = createServer(async (req, res) => {
   res.on('close', () => stream.destroy());
   stream.on('error', () => res.destroy()).pipe(res);
 });
-server.listen(Number(process.env.PORT || 3000), '0.0.0.0', () => {
+server.listen(Number(process.env.PORT || 3000), process.env.STATIC_HOST || '0.0.0.0', () => {
   console.log('NZ site listening on port', server.address().port);
 });

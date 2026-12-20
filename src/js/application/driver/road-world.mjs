@@ -8,6 +8,15 @@ export const ROAD_MEETINGS={
   carterton:{lon:175.527385,lat:-41.025086,x:229016,z:-49266,way:1169535275},
 };
 
+// Preset routes are bounded to roads already inside the Wellington room.
+// Gates are checked against real vehicle positions and do not move drivers.
+export const ROAD_CHALLENGES={
+  'harbour-sprint':{
+    name:'Harbour to Hutt',start:ROAD_MEETINGS.lambton,finish:ROAD_MEETINGS.hutt,
+    startRadius:85,finishRadius:75,duration:600,aiType:'e90',aiId:220,
+  }
+};
+
 export function roadInput(driver,packet,now){
   // Expiry applies to held pedals. Reset is an edge, acknowledged exactly
   // once even if rendering a map took longer than the input freshness limit.

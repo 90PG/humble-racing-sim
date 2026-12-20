@@ -4,6 +4,8 @@ import {journeyFor,bindJourney,advanceJourney,trafficReplica} from './traffic-tr
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
 import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSameLevel,directedTrafficTrip} from './traffic-route.mjs';
 import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
+import {createTrafficReestimateQueue} from './traffic-reestimate.mjs';
+import {trafficLodRows} from '../../presentation/three-renderer/traffic-lod.mjs';
 
 import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
@@ -175,6 +177,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   let size=track.samples.length;
   const buffer=[],origins=[],originStreets=[],stops=new Set(),departed=new Map();
   let serviceTime=0;
+  const reestimate=createTrafficReestimateQueue({cooldown:2,max:256});
   let automatic=false,caution=0,hourNow=12,hoursTotal=0,prevHour=null,serviceEpoch,previousMode;
   const dispatched=new Set();
   // 巴士排班：线路端点在地址流里逐字匹配（nz-addr-*.gz 的真实街道名），
@@ -315,16 +318,84 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     }
     return travel;
   }
+  const parked=new Map();
+  function checkExit(c,players){
+    if(c.body||c.impact||c.busLine||c.trailer||!c.trip||c.trip.partial||!Number.isInteger(c.destination)||
+      c.checkBlockAt>elapsed)return;
+    c.checkBlockAt=elapsed+.5;
+    const path=c.path,node=path.nodes.find(n=>n.at>c.at+Math.max(20,c.speed*2));
+    if(!node||node.at>c.at+120)return;
+    const index=node.edge.index,exit=path.edges[index+1];
+    if(!exit)return;
+    let blocker;
+    for(const p of players){
+      if((parked.get(p.id)?.since??Infinity)>elapsed-8)continue;
+      if(path.points.slice(exit.first,exit.first+16).some(q=>q.at<node.at+35&&
+        Math.abs(q.y-p.y)<1.6&&Math.hypot(q.x-p.x,q.z-p.z)<1.8)){
+        blocker=parked.get(p.id);break;
+      }
+    }
+    const key=Math.min(exit.from,exit.to);
+    if(!blocker&&!track.reports?.segments.get(key)?.closed)return;
+    let search;
+    reestimate.enqueue(c.id,budget=>{
+      if(c.path!==path||c.body||c.impact||node.at-c.at<15||
+        !(track.reports?.segments.get(key)?.closed||blocker&&parked.get(blocker.id)===blocker))
+        return {reason:'cleared'};
+      if(!search){
+        const segments=new Map(track.reports?.segments);
+        segments.set(key,{closed:true});
+        const local=Object.create(track,{reports:{value:{segments}}});
+        search=directedTrafficTrip(local,[],[c.destination],{approach:node.edge,limit:12000,minLength:1});
+      }
+      const result=search.run(budget);
+      if(result===undefined)return {pending:true};
+      if(!result||result.edges.some(e=>track.reports?.segments.get(Math.min(e.from,e.to))?.closed))
+        return {reason:'no-legal-route'};
+      const edges=path.edges.slice(0,index).map(e=>({...e}));
+      result.edges[0].lane=node.edge.lane;
+      edges.push(...result.edges);
+      edges.forEach((e,i)=>e.index=i);
+      const next=laneGeometry(track,edges,lanePath,()=>c.preference);
+      const pose={...c,path:next};
+      trafficPose(pose);
+      if(Math.hypot(pose.x-c.x,pose.z-c.z,pose.y-c.y)>.01)return {reason:'lane-shift'};
+      c.trip={edges,length:edges.reduce((n,e)=>n+e.length,0),partial:false};
+      c.journey=journeyFor(graph,c.trip);
+      c.path=next;
+      trafficPose(c);
+      return {reason:'diverted'};
+    },elapsed);
+  }
+  function queueDetour(c,start,blocked){
+    if(c.busLine||c.trip.partial)return;
+    const key=Math.min(blocked.from,blocked.to);
+    let search;
+    reestimate.enqueue(c.id,budget=>{
+      if(c.path||!c.trip||!track.reports?.segments.get(key)?.closed)return {reason:'cleared'};
+      search??=directedTrafficTrip(track,[start],[c.destination],{limit:12000,minLength:1});
+      const result=search.run(budget);
+      if(result===undefined)return {pending:true};
+      return result?{route:result.edges}:{reason:'no-legal-route'};
+    },elapsed);
+  }
   function coarse(c,dt){
     const edges=c.trip.edges;
     let e=edges[c.index];
     const reports=track.reports?.segments;
-    if(reports?.get(Math.min(e.from,e.to))?.closed){c.speed=0;c.updated=elapsed;return true}
+    if(reports?.get(Math.min(e.from,e.to))?.closed){
+      if(c.offset<=.05)queueDetour(c,e.from,e);
+      c.speed=0;c.updated=elapsed;return true}
     c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6,c.cap??Infinity);
     let travel=dt*c.speed;
     if(c.serviceStops)travel=serviceTravel(c,travel);
     c.offset+=travel;
     while(c.offset>=e.length){
+      const next=edges[c.index+1];
+      if(next&&reports?.get(Math.min(next.from,next.to))?.closed){
+        queueDetour(c,next.from,next);
+        c.offset=e.length;c.speed=0;break;
+      }
       c.offset-=e.length;
       if(++c.index===edges.length){
         if(!c.trip.partial)return false;
@@ -403,6 +474,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   }
   function rebind(next){
     if(!shared||track===next)return;
+    reestimate.clear();
     track=next;graph=graphForTrips(track);size=track.samples.length;
     origins.length=originStreets.length=0;
     departed.clear();stops.clear();demand?.bind(track);
@@ -439,6 +511,21 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   }
   function tickPlayers(dt,time,rows,mode,environment){
     serviceTime=time;
+    const currentPlayers=rows.map(playerState);
+    for(const [id,p] of parked)if(!currentPlayers.some(q=>q.id===id&&Math.abs(q.speed)<.1&&
+      Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<.5))parked.delete(id);
+    for(const p of currentPlayers)if(Math.abs(p.speed)<.1&&!parked.has(p.id))parked.set(p.id,{...p,since:elapsed});
+    // At most four route searches per simulation step. A failed search remains
+    // stopped and may be retried after the queue cooldown.
+    for(const result of reestimate.drain({jobs:4,budget:2048,now:elapsed})){
+      const c=population.find(row=>row.id===result.id);
+      if(!c||!result.route?.length)continue;
+      result.route.forEach((e,i)=>e.index=i);
+      c.trip={edges:result.route,length:result.route.reduce((n,e)=>n+e.length,0),partial:false};
+      c.index=0;c.offset=0;c.mileage=0;c.journey=journeyFor(graph,c.trip);
+      const p=graph.samples[c.trip.edges[0].from].p;
+      c.x=p.x;c.y=p.y;c.z=p.z;c.updated=elapsed;
+    }
     const conditions=trafficConditions(mode,environment);
     if(environment?.hour!=null){
       hourNow=Math.floor(environment.hour);
@@ -471,7 +558,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     automatic=mode==='auto'||mode==='live';
     caution=conditions.caution;
     elapsed+=dt;
-    const players=rows.map(playerState).sort((a,b)=>a.seat-b.seat);
+    const players=currentPlayers.sort((a,b)=>a.seat-b.seat);
     if(!players.length)return;
     movedSeats=players.filter(p=>{
       const previous=previousPlayers.get(p.seat);
@@ -648,11 +735,25 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     for(const c of cars){
       saveMileage(c);
       if(c.busLine)reportStop(c);
+      else if(parked.size||track.reports?.segments.size)checkExit(c,players);
     }
   }
-  function selectVisible(intersects){
+  function selectVisible(intersects,player={x:0,z:0},farTraffic=false){
     rendered.length=0;
     for(const c of cars)if(intersects(c))rendered.push(c);
+    if(!farTraffic){
+      for(const row of rendered)row.lod='near';
+      return;
+    }
+    // Only the renderer sees distant trips. Keep physics and network membership unchanged.
+    const coarseStart=rendered.length;
+    for(const c of population){
+      if(c.path||!Number.isFinite(c.y))continue;
+      const d=distance2(c,player);
+      if(d>150**2&&d<1040**2&&intersects(c))rendered.push(c);
+    }
+    const rows=trafficLodRows(rendered,player,{coarseStart});
+    rendered.length=0;rendered.push(...rows.slice(0,trafficCapacity));
   }
-  return {role,round,profiles,demand,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {role,round,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

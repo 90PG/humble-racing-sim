@@ -9,10 +9,10 @@
 //   · 房主断开=房间解散(广播 closed);比赛开始后锁房(不再收人)
 // WebSocket 服务端按 RFC6455 手写(握手 SHA1/Accept + 帧编解码 + ping/pong),无 ws 依赖。
 'use strict';
-import { roadOutbox, roomConfig, invalidateLobby, lobbyControl, roadControl, tentativeGrid } from './room.mjs';
+import { roadOutbox, roadChallengeSnapshot, roomConfig, invalidateLobby, lobbyControl, roadControl, tentativeGrid } from './room.mjs';
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 
 const root = resolve(process.argv[2] ?? '.');
@@ -100,6 +100,7 @@ const cleanName = v => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().
 const cleanCar = v => /^[a-z0-9-]{1,24}$/.test(String(v)) ? String(v) : 'c6z06';
 
 const roadLimit=process.env.RELAY_ROAD_CAPACITY==='4'?4:2;
+const roadDrain=process.env.RELAY_ROAD_DRAIN_FILE;
 const mismatch=(room,msg)=>{
   if((msg.v??1)!==(room.meta?.v??1))return 'protocol';
   if(!room.meta)return;
@@ -111,13 +112,15 @@ function describe(msg){
   if(msg.v!==2||!['race','road'].includes(msg.mode))return {reason:'protocol'};
   if(!/^[a-zA-Z0-9._:-]{1,128}$/.test(msg.build||''))return {reason:'build'};
   const road=msg.mode==='road';
-  if(road&&process.env.RELAY_ROAD_ROOMS!=='1')return {reason:'disabled'};
+  // Only creation reads the operator's local flag. Existing rooms keep
+  // their configuration, including while a driver reconnects.
+  if(road&&(process.env.RELAY_ROAD_ROOMS!=='1'||roadDrain&&existsSync(roadDrain)))return {reason:'disabled'};
   if(road&&(msg.stage!=='nz-wellington'||msg.site!=='nz'||msg.region!=='wellington'))return {reason:'site'};
   if(!road&&(!['main','nz','japan'].includes(msg.site)||!msg.stage||msg.stage==='nz-wellington'))return {reason:'stage'};
   return {meta:{v:2,epoch:Date.now(),mode:msg.mode,site:msg.site,stage:String(msg.stage).slice(0,96),region:road?'wellington':'',
     build:msg.build,capacity:road?Math.min(msg.capacity===4?4:2,roadLimit):8}};
 }
-const details=room=>room.meta?{room:room.meta,version:room.version,config:room.config}:{};
+const details=room=>room.meta?{room:{...room.meta,...(room.meta.mode==='road'?{challenge:roadChallengeSnapshot(room)}:{})},version:room.version,config:room.config}:{};
 function reject(sock,reason){
   wsText(sock,{t:'err',reason,m:({build:'版本不一致，请刷新',site:'请切换到房间所在站点',
     protocol:'房间协议不一致',full:'房间已满',disabled:'道路房暂未开放'})[reason]||'房间设置不匹配'});
@@ -237,9 +240,10 @@ function onControl(sock, msg) {
   const room = rooms.get(m.code);
   if (!room || room.members.get(m.id)!==m || m.sock!==sock) { wsText(sock, { t: 'err', m: '房间已解散' }); return; }
   room.last = Date.now();
-  if(room.meta?.mode==='road'&&['roadAdmit','roadReady','roadMeet'].includes(t)){
+  if(room.meta?.mode==='road'&&['roadAdmit','roadReady','roadMeet','roadChallenge'].includes(t)){
     return roadControl(room,m,msg,{
       fail:reason=>reject(sock,reason),announce:()=>broadcastMembers(room),
+      all:message=>broadcast(room,-1,message),
       toHost:message=>{
         const host=room.members.get(room.host);
         if(host?.sock)wsText(host.sock,message);

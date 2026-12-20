@@ -254,7 +254,7 @@ const nnrY=y=>(606-y)*nnr.height/(606-92)/1000;
 
 // 敞篷车在后舱壁和风挡根部各留一个截面。座舱内沿、风挡和车身共用边界。
 // windscreenTop 为外框高度、半宽和上角 Z。seat 为座椅中心 Z，hoop 为防滚架顶高。
-function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,...shape}){
+function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,cockpitStations,...shape}){
   // 截面依次给出纵向位置、上沿高度、腰线高度和可选的收腰量。肩面按相同斜率内收，
   // 让每段的两个三角形共面。后轴到灯角的腰线等高，肩面不中断。
   // NC 的轮眉从侧板外扩到标称车宽。
@@ -262,7 +262,9 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
   const side=sections.map(([z,y,h,inset=0])=>[
     z,halfWidth-(waist-h)*shape.sideTaper-inset,y,(y-h)*shoulder,y-h
   ]);
-  const [,,[back,rw,ry,ri],[cowl,fw,fy,fi]]=side;
+  const [[back,rw,ry,ri],[cowl,fw,fy,fi]]=cockpitStations?
+    cockpitStations.map(z=>side.find(row=>Math.abs(row[0]-z)<1e-6)):
+    [side[2],side[3]];
   const [height,wide,top]=windscreenTop;
   const flare=shape.flareWidth??0;
   const [screenY=fy,screenW=fw-fi-flare]=shape.windscreenBase??[];
@@ -282,21 +284,24 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
 function naRoadster(specV){
   return roadsterShape({
     rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,softTopCover:true,headIntensity:.51,
-    sill:.138,frontSill:.189,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
-    sections:[[-1.544,.832,.69],[-1.1325,.836,.69],[-.893,.796,.65,.018],
-      [.419,.78,.65,.018],[1.1325,.809,.69],[1.525,.715,.612]],
+    sill:.138,frontSill:.22,rearSill:.247,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
+    // The side drawing dips through the centre of the door, then rises into the rear arch.
+    cockpitStations:[-.893,.419],
+    sections:[[-1.544,.85,.69],[-1.1325,.85,.69],[-.893,.796,.65,.018],
+      [-.13,.765,.65,.018],[.419,.78,.65,.018],[1.1325,specV?.79:.809,.69],[1.525,.715,.612]],
     // NA6CE 比 NA8C 长 15 mm，按同轴距估在后杠上。
     tail:{z:specV?-2.0035:-2.0185,bend:.602,curve:[.305,.037],corner:.23,
       outline:[[.334,.612,.658],[.376,.572,.699],[.602,.572,.699],[.655,.579,.69],[.698,.605,.659]],
-      // 后杠在横向接缝以下略向后鼓出，底缘再圆收回车底。
-      rows:[[.802,.099],[.513,.068],[.464,0],[.438,.002],[.395,.006],[.319,.014],[.221,.052]]},
+      // 后围在横向接缝下凸出，低处按侧视图向前收至后杠底边。
+      rows:[[.802,.099],[.513,.093],[.464,0],[.438,.004],[.395,.006],[.319,.045],[.247,.107]]},
     frontIndicator:[.557,.519,1.88],indicatorSize:[.093,.041],
     bonnetMesh:naNose,nose:[1.9515,.17,.475],noseEdge:naNose.edge,
-    noseSlope:[.022,.122],valanceInset:.108,
+    noseSlope:[.022,.122],valanceInset:.16,
+    noseSideProfile:[[.395,.022],[.317,.022],[.282,.18],[.22,.16]],
     // 按俯视图拟合风挡下沿、上沿的横向弧度，两侧沿用侧视 A 柱端点。
     // 玻璃和外框共用连续曲面，保留外倾 A 柱和顶部圆角。
-    opening:.601,windscreenBase:[.8,.667],windscreenTop:[1.19,.565,-.029],
-    windscreenFrame:.034,windscreenBow:[.22,.14],seat:-.437
+    opening:.601,windscreenBase:[.8,.667],windscreenTop:[specV?1.19:1.17,.565,.02],
+    windscreenFrame:.034,windscreenBow:[.22,specV?.10:.08],seat:-.437
   });
 }
 
@@ -319,7 +324,10 @@ function nbRoadster(facelift){
       outline:[[.409,.589,.609],[.422,.566,.631],[.454,.551,.655],[.561,.553,.697],
         [.635,.554,.709],[.698,.556,.705],[.737,.575,.68],[.752,.604,.649]],
       rows:[[.642,.055],[.504,0],...(facelift?[[.252,.026],[.181,.089]]:[[.224,.036],[.185,.115]])]},
-    opening:.612,windscreenTop:[1.24,.545,-.047],windscreenFrame:.038,seat:-.473
+    // NB 俯视图里挡风玻璃下沿向前弓，上沿也向前弓，但幅度较小。
+    // 两代都使用连续扫掠曲面，并保留各自的上下沿弧度。
+    opening:.612,windscreenTop:[1.24,.545,-.047],windscreenFrame:.038,
+    windscreenBow:[.158,.09],seat:-.473
   });
 }
 
@@ -805,10 +813,10 @@ const CAR_SHAPES={
     rimColor:0xbac0c5,sill:.276,frontSill:.337,archLiners:true,flank:.832,
     body:[[-2.36,.765,.507],[-2.269,.8475,1.249],[2.046,.8475,1.355],[2.272,.81,1.061],[2.335,.73,.555]],
     cabin:[[1.246,.823,-2.223,1.989,.823,1.251],[1.98,.732,-2.101,1.234,.732,1.956]],
-    nose:{rows:[[1.325,2.151],[1.232,2.24],[1.053,2.304],[.808,2.324],[.555,2.335],[.337,2.321]],corner:[.505,.749,.024,.153]},
+    nose:{outerCrease:true,rows:[[1.304,2.212],[1.221,2.265],[1.053,2.304],[.808,2.324],[.555,2.335],[.337,2.321]],corner:[.505,.749,.024,.153]},
     tailgate:{rows:[[1.249,-2.345],[.541,-2.34],[.507,-2.36],[.352,-2.347]],corner:[.678,.761,.014,.076]},
     arch:[[.397,.791,.137,.302,.276],[.396,.778,.135,.276,.284]],
-    roofline:[[1.989,1.357,.12,.771,.111],[1.935,1.381,.127,.746],[1.432,1.836,.05,.69],[1.296,1.91,.023,.677,.023],
+    roofline:[[1.989,1.364,.134,.771,.118],[1.935,1.381,.112,.746],[1.432,1.836,.05,.69],[1.296,1.91,.023,.677,.023],
       [1.126,1.97,0,.642,.042],[.684,1.98,0,.635,.031],[-2.084,1.977,0,.636,.029],
       [-2.165,1.949,-.036,.654,.033],[-2.183,1.855,-.092,.661,.02],[-2.223,1.251,-.103,.717]],
     glassRoof:[1,2,8],
@@ -816,6 +824,7 @@ const CAR_SHAPES={
       [-2.035,1.791],[-2.084,1.338],[-2.062,1.276],[.252,1.276],[.48,1.289],[.864,1.388],[1.76,1.29]]
   },
   van20:{
+    windscreenChamfer:.055,
     rimColor:0xc4c9c9,sill:.21,frontSill:.258,archLiners:true,flank:.956,
     body:[[-2.71,.903,.4],[-2.598,.975,1.206],[1.695,.975,1.283],[2.304,.844,1.168],[2.555,.765,.801]],
     cabin:[[1.105,.933,-2.531,1.695,.937,1.218],[1.99,.85,-2.427,.69,.85,1.968]],

@@ -65,6 +65,7 @@ export {createCarCatalog,CAR_CATALOG} from '../presentation/hud/car-catalog.mjs'
 export {installCarFilters} from '../presentation/hud/car-filters.mjs';
 
 export * from './driver/road-world.mjs';
+export {createRoadChallenge} from './driver/road-challenge.mjs';
 export {roadPublisher,roadReader,roadStreams} from '../infrastructure/network/road-codec.mjs';
 export {rearObstructed} from './driver/roam-motion.mjs';
 export {pilotConditions,pilotPlan,avoidTraffic,startTurn,reverseForRoom} from './driver/roam-pilot.mjs';

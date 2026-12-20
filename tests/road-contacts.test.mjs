@@ -6,7 +6,7 @@ import {createTraffic} from '../src/js/world/road-network/traffic.mjs';
 import {advanceTraffic} from '../src/js/world/road-network/traffic-control.mjs';
 import {trafficRoute,trafficPose} from '../src/js/world/road-network/traffic-route.mjs';
 import {roadFixture,lanePath} from './fixtures/traffic-world.mjs';
-function trial(view,reverse=false,second=false,swap=false){
+function trial(view,reverse=false,second=false,swap=false,farTraffic=false){
   const track=roadFixture();
   const sim=createSimulation({settings:{setup:{},upgrades:{}},track,SURFACE_PARAMS:SURFACE_DEFAULTS});
   const flow=createTraffic({track,lanePath,ready:()=>true,random:()=>.3});
@@ -21,7 +21,8 @@ function trial(view,reverse=false,second=false,swap=false){
   const c={id:55,generation:2,x:0,y:0,z:0,halfLength:2.4,halfWidth:1,type:'sedan05',speed:0,yaw:0,edge:{from:0}};
   const bridge={...c,id:56,y:6},far={...c,id:57,x:230};
   flow.cars.push(c,bridge,far);
-  flow.selectVisible(view);
+  flow.selectVisible(view,{x:-200,z:0},farTraffic);
+  if(farTraffic)assert.equal(far.lod,'far');
   const contacts=trafficContactCandidates(drivers,flow.cars);
   assert.deepEqual(contacts.map(c=>c.id),[55]);
   const events=[];
@@ -42,6 +43,7 @@ function trial(view,reverse=false,second=false,swap=false){
 test('front, back and hidden views have the same collision object and velocities, including reverse contact',()=>{
   for(const reverse of [false,true]){
     const reference=trial(()=>true,reverse);
+    assert.deepEqual(trial(()=>true,reverse,false,false,true),reference);
     assert.deepEqual(trial(c=>c.z<0,reverse),reference);
     assert.deepEqual(trial(()=>false,reverse),reference);
     assert.ok(reference.v[0]>0);

@@ -46,7 +46,7 @@ test('each closed cabin has a single glass panel covering each full side window'
     }
     const area=Math.abs(T.ShapeUtils.area(outline.map(([z,y])=>new T.Vector2(z,y))));
     for(const side of [-1,1]){
-      let covered=0,frame=0;
+      let covered=0,frame=0,frameSigned=0;
       for(const mesh of cabin.children){
         if(mesh.material!==glass&&mesh.material!==roof&&mesh.material!==paint)continue;
         // On imported shells the frame is painted separately. Off-centre
@@ -65,12 +65,12 @@ test('each closed cabin has a single glass panel covering each full side window'
           }
           const yz=[i,i+1,i+2].map(j=>new T.Vector2(p.getZ(j),p.getY(j)));
           if(mesh.material===glass)covered+=Math.abs(T.ShapeUtils.area(yz));
-          else frame+=Math.abs(T.ShapeUtils.area(yz));
+          else{const signed=T.ShapeUtils.area(yz);frame+=Math.abs(signed);frameSigned+=signed;}
         }
       }
       assert.ok(area>0&&Math.abs(covered-area)<1e-5,type+' side '+side);
       const total=Math.abs(T.ShapeUtils.area(shape.roofline.map(([z,y,,,drop=0])=>new T.Vector2(z,shape.tailgate?y-drop:y))));
-      assert.ok(Math.abs(covered+frame-total)<1e-5,type+' unbroken cabin '+side);
+      assert.ok(Math.abs(covered+Math.abs(frameSigned)-total)<1e-5,type+' unbroken cabin '+side);
     }
   }
 });
@@ -191,5 +191,30 @@ test('F96 side windows and windscreens bow away from the frame',()=>{
     const y=z=>seen([0,2,z],[0,-1,0]).y;
     const rise=y((front+rear)/2)-(y(front)+y(rear))/2;
     assert.ok(rise>.007&&rise<.025,'windscreen rise '+rise);
+  }
+});
+
+// Plan-view samples on the upper side-glass outline in top.png.
+// The source is raster artwork. Four pixels allow for its thick outline.
+test('VA side glazing matches sampled plan-view edges and bows outside its frame',()=>{
+  const samples=[[.506,1.135,73],[.19,1.301,84],[-.038,1.377,88],
+    [-.483,1.397,88],[-.83,1.372,86],[-1.04,1.32,82]];
+  for(const id of ['wrxsti','wrx']){
+    const p=glazing(CAR_SHAPES[id]).geometry.attributes.position;
+    for(const side of [-1,1]){
+      for(const [z,y,pixel] of samples){
+        const vertices=[];
+        for(let i=0;i<p.count;i++)if(side*p.getX(i)>0&&Math.abs(p.getZ(i)-z)<1e-5&&Math.abs(p.getY(i)-y)<1e-5)vertices.push(side*p.getX(i));
+        assert.ok(vertices.length,id+' missing window station '+z);
+        for(const x of vertices)assert.ok(Math.abs(193.5-x*171.708379-pixel)<4,id+' plan-view boundary '+z);
+      }
+      for(const [z,y] of [[.042,1.164],[-.767,1.220]]){
+        const points=[];
+        for(let i=0;i<p.count;i++)if(side*p.getX(i)>0&&Math.abs(p.getZ(i)-z)<1e-5&&Math.abs(p.getY(i)-y)<1e-5)points.push(side*p.getX(i));
+        const frame=.805-.5*(y-.933)-.01*z+.12*(y-1.067);
+        assert.ok(points.length,id+' missing glass crown');
+        for(const x of points)assert.ok(x-frame>.005&&x-frame<.03,id+' outward glass crown '+z+' offset '+(x-frame));
+      }
+    }
   }
 });
