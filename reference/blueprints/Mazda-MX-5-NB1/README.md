@@ -6,6 +6,12 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 风挡与固定三角窗
+
+[风挡四视图](checks/model-windscreen.png) · [整车侧视叠图](checks/model-overlay.png) · [NB 风挡场景](../Mazda-MX-5-NB1/docs/NB-windscreen.blend) · [建模脚本与生成方法](../Mazda-MX-5-NA8C/README.md#风挡与固定三角窗)
+
+1998 和 2002 年 RS 使用相同的开篷风挡及两侧固定三角窗。侧视按 366 px 对应 2270 mm 轴距，轴间中点 x=321，地面 y=213。正、后视车宽均取 271 px 对应 1680 mm，风挡外框最高处离地 1240 mm。俯视按 638 px 对应 3960 mm 车长，车头 x=15，距轴间中点 1935 mm，车身中线 y=161。中线上玻璃下沿和上沿分别约在 x=231、318，向外约 500 mm 处约为 x=248、324。窗框后缘和玻璃上沿分开取点。两车前杠、灯口和轮组差异仍按各自年款保留。
+
 ## 图源
 
 - [source-nb-1999.gif](source-nb-1999.gif) · 1000 × 539 px · [出处](https://getoutlines.com/blueprints/3206/1999-mazda-mx-5-cabriolet-blueprints) · 正视 · 侧视 · 后视 · 俯视
@@ -15,7 +21,7 @@
 ## 相关资料
 
 - [实车照片](photos/)（2 份）
-- [模型与验收对照](checks/)（5 份）
+- [模型与验收对照](checks/)
 
 - [前灯](photos/front-three-quarter.jpg)（[出处](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F002_M001_1_L.jpg)）
 - [后斜照](photos/rear-three-quarter.jpg)（[出处](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F002_M001_2_L.jpg)）

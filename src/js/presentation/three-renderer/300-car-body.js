@@ -1084,11 +1084,11 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
     if(shape.rearProfile&&i===1)continue;
     if(insetNose&&i===sections.length-3){
       buildCowlPanel(vertices,shape,rightRear,rightFront);
-    }else if(shape.cockpit&&rightRear[2]===shape.cockpit[0]){
-      // 敞篷座舱恰好跨过两道截面。内沿和座舱围板共边，保留向后抬升的门肩。
-      const [back,cowl,w]=shape.cockpit;
-      carQuad(vertices,rightRear,[w,rightRear[1],back],[w,rightFront[1],cowl],rightFront);
-      carQuad(vertices,[-w,leftRear[1],back],leftRear,leftFront,[-w,leftFront[1],cowl]);
+    }else if(shape.cockpit&&rightRear[2]>=shape.cockpit[0]&&rightFront[2]<=shape.cockpit[1]){
+      // 敞篷车门肩沿每个截面收至内沿，不能在中间截面铺满整个座舱。
+      const rim=([x,y,z])=>[Math.sign(x)*shape.cockpit[2],y,z];
+      carQuad(vertices,rightRear,rim(rightRear),rim(rightFront),rightFront);
+      carQuad(vertices,rim(leftRear),leftRear,leftFront,rim(leftFront));
     }else{
       carQuad(vertices,rightRear,leftRear,leftFront,rightFront);
     }
@@ -1572,49 +1572,34 @@ function buildCarCabin(parent,shape,roof,glass,paint){
   }
 }
 
-function buildFramedWindscreen(parent,base,top,border,trim,glass,bow){
-  const [beltW,beltY,frontZ]=base,[roofW,roofY,roofZ]=top;
-  const inset=border/Math.hypot(roofY-beltY,roofZ-frontZ);
-  if(bow!=null){
-    // 敞篷 MX-5 的风挡按上下沿各自的俯视弧度扫掠。窗框、玻璃四边共用曲线，
-    // 相邻玻璃三角形共享连续法线，避免中央三角扇产生 V 形反光。
-    const frame=[],pane=[],indices=[],points=[];
-    const point=(u,t,edge=0)=>{
-      const width=lerp(beltW,roofW,t)-edge;
-      const corner=Math.max(0,(Math.abs(u)-.8)/.2);
-      const edgeArch=lerp(.022,.032,t)*u*u+.008*t*corner;
-      return [u*width,lerp(beltY,roofY,t)-edgeArch,
-        lerp(frontZ,roofZ,t)+lerp(bow[0],bow[1],t)*(1-u*u)];
-    };
-    const count=13,steps=5;
-    const row=(t,edge)=>Array.from({length:count},(_,i)=>point(i/(count-1)*2-1,t,edge));
-    const outer=[row(0,0),row(1,0)],inner=[row(inset,border),row(1-inset,border)];
-    for(let i=0;i<count-1;i++){
-      carQuad(frame,outer[0][i],outer[0][i+1],inner[0][i+1],inner[0][i]);
-      carQuad(frame,inner[1][i],inner[1][i+1],outer[1][i+1],outer[1][i]);
-    }
-    for(const i of [0,count-1]){
-      const side=i===0?-1:1;
-      for(let j=0;j<steps-1;j++){
-        const t0=lerp(inset,1-inset,j/(steps-1)),t1=lerp(inset,1-inset,(j+1)/(steps-1));
-        carQuad(frame,point(side,t0),point(side,t0,border),point(side,t1,border),point(side,t1));
-      }
-    }
-    for(let j=0;j<steps;j++)points.push(...row(lerp(inset,1-inset,j/(steps-1)),border));
-    for(let j=0;j<steps-1;j++)for(let i=0;i<count-1;i++){
-      const a=j*count+i,b=a+1,c=a+count,d=c+1;
-      indices.push(a,b,d,a,d,c);
-    }
-    for(const i of indices)pane.push(...points[i]);
-    const frameMaterial=trim.clone();frameMaterial.side=T.DoubleSide;
-    carFacets(parent,frame,frameMaterial).name='Roadster windscreen frame';
-    const screen=glass.clone();
-    screen.transparent=true;screen.opacity=.53;screen.depthWrite=false;screen.side=T.DoubleSide;
-    const mesh=carFacets(parent,pane,screen);
-    mesh.name='Roadster curved windscreen';mesh.castShadow=false;
-    carSurfaceNormals(mesh.geometry,0,indices);
+function buildFramedWindscreen(parent,shape,trim,glass,paint){
+  const screen=glass.clone();
+  screen.transparent=true;
+  screen.opacity=.53;
+  screen.depthWrite=false;
+  const data=shape.windscreenMesh;
+  if(data){
+    // NA、NB 的 A 柱有独立的后缘。外侧随车身改色，座舱侧和机盖接缝保留黑色。
+    carFacets(parent,carMeshPart(data,'paint'),paint).name='Roadster windscreen frame';
+    carFacets(parent,carMeshPart(data,'trim'),trim).name='Roadster windscreen lining';
+    screen.side=T.DoubleSide;
+    const pane=carFacets(parent,carMeshPart(data,'glass'),screen);
+    pane.name='Roadster curved windscreen';
+    pane.castShadow=false;
+    carSurfaceNormals(pane.geometry,0,data.glass);
+    // 从侧面能同时透过两扇固定三角窗，单层比主风挡更透亮。
+    const clear=screen.clone(),channel=trim.clone();
+    clear.opacity=.27;
+    channel.side=T.DoubleSide;
+    const windows=carFacets(parent,carMeshPart(data,'quarter'),clear);
+    windows.name='Roadster fixed quarter windows';
+    windows.castShadow=false;
+    carFacets(parent,carMeshPart(data,'divider'),channel).name='Roadster quarter window channels';
     return;
   }
+  const [baseY,beltW,frontZ,roofY,roofW,roofZ]=shape.windscreen;
+  const beltY=baseY-.006,border=shape.windscreenFrame;
+  const inset=border/Math.hypot(roofY-beltY,roofZ-frontZ);
   // 风挡中央向前弓，边缘压低。玻璃和窗框沿同一条轮廓拼合。
   const contour=(edge,bottom,upper,corner)=>{
     const point=(side,t,cut=0)=>{
@@ -1638,24 +1623,29 @@ function buildFramedWindscreen(parent,base,top,border,trim,glass,bow){
     pane.push(...inner[a],...inner[b],...inner[c],...inner[c],...inner[b],...inner[a]);
   }
   carFacets(parent,frame,trim);
-  const screen=glass.clone();
-  screen.transparent=true;
-  screen.opacity=.53;
-  screen.depthWrite=false;
   carFacets(parent,pane,screen).castShadow=false;
 }
 
-function buildConvertibleCabin(parent,shape,trim,glass){
+function buildConvertibleCabin(parent,shape,trim,glass,paint){
   const [back,cowl,w]=shape.cockpit;
-  const [beltY,beltW,frontZ,roofY,roofW,roofZ]=shape.windscreen;
-  const rearY=shape.cabin[0][5];
+  const beltY=shape.cabin[0][0],rearY=shape.cabin[0][5];
   const rim=[[-w,rearY,back],[w,rearY,back],[w,beltY,cowl],[-w,beltY,cowl]];
+  const door=shape.body.filter(([z])=>z>back&&z<cowl);
   const floor=rim.map(([x,,z])=>[x,.485,z]);
   const tub=[];
   carQuad(tub,floor[3],floor[2],floor[1],floor[0]);
   for(let i=0;i<rim.length;i++){
     const next=(i+1)%rim.length;
-    carQuad(tub,rim[next],rim[i],floor[i],floor[next]);
+    // 门内衬上沿跟随门肩的中间截面，下沿与整块地板共边。
+    let last=rim[i];
+    if(door.length&&(i===1||i===3)){
+      for(const [z,,y] of i===1?door:door.slice().reverse()){
+        const point=[last[0],y,z];
+        tub.push(...point,...last,...floor[i]);
+        last=point;
+      }
+    }
+    carQuad(tub,rim[next],last,floor[i],floor[next]);
   }
   // 折叠软顶与仪表台封住开口两端，防滚架底座埋入座椅后方。
   const shelf=back+.164;
@@ -1665,7 +1655,7 @@ function buildConvertibleCabin(parent,shape,trim,glass){
   const cabin=new T.Group();
   cabin.userData.hideInHoodView=true;
   parent.add(cabin);
-  buildFramedWindscreen(cabin,[beltW,beltY-.006,frontZ],[roofW,roofY,roofZ],shape.windscreenFrame,trim,glass,shape.windscreenBow);
+  buildFramedWindscreen(cabin,shape,trim,glass,paint);
   const {loft,panel,finish}=vehicleParts(cabin);
   if(shape.softTopCover){
     // 收折软顶贴在两座后方的台面上，后缘顺着行李厢盖收窄。

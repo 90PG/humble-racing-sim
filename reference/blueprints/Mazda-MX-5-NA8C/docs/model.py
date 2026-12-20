@@ -46,7 +46,7 @@ def section(z,h,belt,inset=0):
 
 
 cowl,_ = section(419,780,650,18)
-arch,wing = section(1132.5,809,690)
+arch,wing = section(1132.5,790,690)
 tip,edge = section(1525,715,612)
 low = (edge[0]-(612-220)*.08,220,1525)
 

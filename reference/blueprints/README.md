@@ -8,7 +8,7 @@
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
-[车辆设计规范](../车辆设计规范.md) · [FUSO Shogun 卡车共用驾驶室及原厂侧、俯图](FUSO-Shogun-FV2440T-6x4/README.md) · [日规 86 与 GR86 对照](Toyota-GR86/checks/model-generations.png) · [86 / GR86 实车同透视](Toyota-GR86/checks/photo-perspective-comparison.png) · [第七代 Golf GTI 与 R 对照](Volkswagen-Golf-GTI-Mk7/checks/model-comparison.png) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+[车辆设计规范](../车辆设计规范.md) · [MX-5 NA 风挡四视图](Mazda-MX-5-NA8C/checks/model-windscreen.png) · [MX-5 NB 风挡四视图](Mazda-MX-5-NB1/checks/model-windscreen.png) · [FUSO Shogun 卡车共用驾驶室及原厂侧、俯图](FUSO-Shogun-FV2440T-6x4/README.md) · [日规 86 与 GR86 对照](Toyota-GR86/checks/model-generations.png) · [86 / GR86 实车同透视](Toyota-GR86/checks/photo-perspective-comparison.png) · [第七代 Golf GTI 与 R 对照](Volkswagen-Golf-GTI-Mk7/checks/model-comparison.png) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
 
 车型 | 游戏编号 | 正视 | 侧视 | 后视 | 俯视 | 实车照片
 --- | --- | --- | --- | --- | --- | ---
