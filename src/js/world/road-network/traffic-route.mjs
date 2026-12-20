@@ -465,7 +465,7 @@ export function trafficPose(car){
 // restrictions, lane masks and turn metadata as an ordinary lane driver.
 // The caller can spread expansion across ticks without sharing a search
 // budget with unrelated departures.
-export function directedTrafficTrip(track,starts,destinations,{limit=45000,minLength=80}={}){
+export function directedTrafficTrip(track,starts,destinations,{limit=45000,minLength=80,approach=null}={}){
   const targets=new Set(destinations);
   const goals=destinations.map(i=>track.samples[i].p);
   const best=new Map(),queue=[];
@@ -501,7 +501,15 @@ export function directedTrafficTrip(track,starts,destinations,{limit=45000,minLe
     queue[i]=last;
     return head;
   }
-  for(const start of starts){
+  // A driver already on an approach must respect its lane and turn restrictions.
+  if(approach){
+    const edge=trafficEdge(track,approach.from,approach.dir);
+    if(edge){
+      edge.via=approach.via;
+      if(edge.lanes&&approach.lane!=null)edge.lanes=edge.lanes.map((mask,i)=>i===approach.lane?mask:0);
+      push(edge);
+    }
+  }else for(const start of starts){
     // A junction can store one sample per arm at the same physical node.
     // A reroute beginning exactly at that node must seed every arm because
     // there is no incoming edge from which to discover its siblings.

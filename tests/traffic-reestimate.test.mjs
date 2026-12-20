@@ -95,3 +95,36 @@ test('long-road searches resume within one shared per-step budget without starva
     assert.equal(result.route.at(-1).to,count);
   }
 });
+
+import {createTraffic} from '../src/js/world/road-network/traffic.mjs';
+import {laneGeometry,trafficPose} from '../src/js/world/road-network/traffic-route.mjs';
+import {roadFixture,lanePath,player} from './fixtures/traffic-world.mjs';
+
+test('a parked human blocks the exit, only a legal upstream turn replaces the trip',()=>{
+  for(const allowed of [true,false]){
+    const track=roadFixture({n:40,oneway:true,more:[[2,0,0,6]]});
+    [[0,150],[25,150],[25,180],[25,200],[25,220],[0,220]].forEach(([x,z],i)=>{
+      track.samples[40+i].p={x,y:0,z};
+    });
+    for(const group of [[15,40],[22,45]])for(const i of group)track.junctionBySample.set(i,group);
+    track.streets.traffic.allows=(a,b)=>allowed||b!==2;
+    const flow=createTraffic({role:'host',track,lanePath,ready:()=>true,random:()=>.3});
+    const trip=directedTrafficTrip(track,[0],[39]).run({remaining:500});
+    trip.edges.forEach((e,i)=>{e.index=i;e.meter=i*10});
+    const path=laneGeometry(track,trip.edges,lanePath,()=>.3);
+    const c={trip,path,id:100,tripId:'0/100',destination:39,at:0,ptr:0,mileage:0,
+      speed:0,pace:1,preference:.3,halfLength:2.2,halfWidth:.9,still:0,type:'sedan05'};
+    trafficPose(c);
+    flow.population.push(c);
+    const human=player(1,c.x,170);
+    const tick=i=>flow.tick(1/60,i/60,human,'busy');
+    for(let i=1;i<=1800;i++)tick(i);
+    assert.equal(c.trip.edges.some(e=>e.road.id===2),allowed);
+    if(!allowed){assert.ok(c.z<170);assert.equal(c.speed,0)}
+    const selected=c.trip;
+    human.position.x=50;
+    for(let i=1801;i<=2100;i++)tick(i);
+    assert.equal(c.trip,selected);
+    assert.ok(c.speed>0);
+  }
+});

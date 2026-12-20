@@ -30,24 +30,26 @@ try{
     null,{timeout:150000});
   // Let address registration and the actual traffic loop warm up on the
   // Lambton Quay anchor before choosing a safely-injectable city connector.
-  await page.waitForTimeout(9000);
+  await page.waitForFunction(()=>game.traffic?.population.some(c=>!c.path&&c.trip?.edges?.some(
+    e=>e.road.id===25636395&&game.track.junctionBySample.get(e.from)?.length>=3)),null,{timeout:90000});
   injection=await page.evaluate(async()=>{
     const flow=game.traffic,track=game.track,player=game.car.position;
     if(!flow||flow.role!=='solo'||track.nation!=='nz')throw Error('expected the single-player Wellington traffic flow');
     const ranked=flow.population.filter(c=>!c.path&&c.trip?.edges?.length&&!c.busLine)
       .map(c=>({c,d:Math.hypot(c.x-player.x,c.z-player.z)}))
-      .filter(row=>row.d>=90&&row.d<=900).sort((a,b)=>a.d-b.d);
+      .filter(row=>row.d>=90).sort((a,b)=>a.d-b.d);
     let chosen=null;
     for(const {c,d} of ranked){
-      const end=Math.min(c.trip.edges.length,c.index+48);
+      const end=Math.min(c.trip.edges.length,c.trip.edges.length);
       for(let at=c.index;at<end;at++){
         const edge=c.trip.edges[at],group=track.junctionBySample.get(edge.from);
-        if(!group||group.length<3)continue;
+        if(edge.road.id!==25636395||!group||group.length<3)continue;
         chosen={car:c,distance:d,index:at,edge,groupSize:group.length};break;
       }
       if(chosen)break;
     }
     if(!chosen)throw Error('no nearby multi-arm junction exists in a coarse trip');
+    game.race.pause();
     const oldReports=track.reports;
     const reports={segments:new Map(oldReports?.segments||[])};
     window.__w22OriginalReports=oldReports;
@@ -69,11 +71,15 @@ try{
     car.x=p.x;car.y=p.y;car.z=p.z;car.yaw=Math.atan2(edge.fx,edge.fz);car.speed=0;
     car.updated=flow.elapsed;
     reports.segments.set(closedKey,{closed:true,factor:0});
+    window.stepIncident=()=>{
+      if(game.traffic!==flow)throw Error('map changed');
+      flow.tick(1/60,game.race.signalTime+flow.elapsed,game.car,'busy',null,{hour:12});
+    };
     return {carId:car.id,tripId:car.tripId,distance:chosen.distance,targetIndex:index,
       junctionArms:chosen.groupSize,closedKey,closedWay:edge.road.id,closedRoad:edge.road.label,
       from:edge.from,to:edge.to,originalRoute,oldReports,saved,busBefore};
   });
-  const reestimateJobs=[];
+
   await page.evaluate(()=>{
     const flow=game.traffic,queue=flow.reestimate,enqueue=queue.enqueue.bind(queue);
     queue.enqueue=(id,job,now)=>enqueue(id,budget=>{
@@ -95,6 +101,7 @@ try{
     game.track.reports??={segments:new Map()};
     game.track.reports.segments??=new Map();
     game.track.reports.segments.set(closedKey,{closed:true,factor:0});
+    window.stepIncident();
     const c=flow?.population.find(row=>row.tripId===tripId);
     if(!c?.trip?.edges)return false;
     const stillClosed=c.trip.edges.some(e=>Math.min(e.from,e.to)===closedKey);
@@ -111,7 +118,7 @@ try{
 
   // Keep the bus on the same service while the injected NPC drives for five
   // more seconds, then remove the temporary closure from the live page.
-  await page.waitForTimeout(5000);
+  await page.evaluate(()=>{for(let i=0;i<300;i++)window.stepIncident()});
   const after=await page.evaluate(({id,serviceId,tripId,closedKey})=>{
     const flow=game.traffic,bus=flow.population.find(c=>c.id===id);
     const c=flow.population.find(row=>row.tripId===tripId);
