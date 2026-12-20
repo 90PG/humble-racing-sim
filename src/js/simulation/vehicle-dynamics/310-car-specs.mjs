@@ -22,7 +22,8 @@ export function createPowertrain(context){
   //   s2000   Honda S2000（AP1，日规 1999，F20C 2.0L 自吸，250 PS/22.2 kgf·m）。
   //   na8     Mazda Roadster（NA8C，1993 日规 S Special，BP-ZE 1.8L，130 PS/16 kgf·m）。
   //   gryaris Toyota GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T，6MT）。
-  //   gr86    Toyota GR86（2022 欧规，FA24 2.4L 自吸，6MT）。
+  //   gt86    Toyota 86 GT Limited（2012 日规 ZN6，FA20 2.0L 自吸，6MT）。
+  //   gr86    Toyota GR86 RZ（2021 日规 ZN8，FA24 2.4L 自吸，6MT）。
   // 车身造型见 body-shapes.mjs 各条目的“原型参考”；引擎音效参考见 474-audio.js。数值来源：厂商资料 / Wikipedia 车型条目；
   // 标 [估计] 的为仿真标定。车身与动力总成参考对象不一致时，按本表分别记录两套参考。
   // 原型的机器可读版（说明文档/车库 UI 直接读这里；详细口径仍看各车条目的 // 原型： 注释）：
@@ -78,7 +79,8 @@ export function createPowertrain(context){
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
     na8:'马自达 Roadster（NA8C 1993 日规 S Special，BP-ZE 1.8L，130 PS）',
     gryaris:'丰田 GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T 三缸）',
-    gr86:'丰田 GR86（2022 欧规，FA24 2.4L 水平对置，234 PS）',
+    gt86:'丰田 86 GT Limited（2012 日规 ZN6，FA20 2.0L 水平对置，200 PS）',
+    gr86:'丰田 GR86 RZ（2021 日规 ZN8，FA24 2.4L 水平对置，235 PS）',
     sedan05:'丰田 Corolla Ascent（2008 澳规三厢 1.8 4AT，E150 / ZRE152R）',
     pickup15:'丰田 Hilux（2015 澳规 SR5，双排座 2.8T）',
     hiace200:'丰田 HiAce H200（2021 日规 Super GL，2.8T 后驱）',
@@ -102,6 +104,8 @@ export function createPowertrain(context){
     containertruck:'五十铃 NNR 45-150 DT D34 Vanpack（NS-NNRFB-HHS / 4JZ1-TCS）',
     tractor:'BCS Strike 35 HY（Compact DT，Garden，三菱 1318 cm³ 三缸柴油）',
   };
+  // 两代日规 86 的 6MT 速比相同。每台车各自持有改装前的齿比数组。
+  const sixSpeed86=()=>({gears:[3.626,2.188,1.541,1.213,1,.767],final:4.100,reverseRatio:3.437*4.100});
   const REF_MASS=1280;
   // name / tag 是游戏界面代称，原型名称保留在 CAR_PROTO 和注释中。
   const CAR_SPECS={
@@ -694,18 +698,32 @@ export function createPowertrain(context){
       tire:7,
       suspK:39000,suspD:3400,travel:.14
     },
+    // 2012.04 日规 86 GT Limited，DBA-ZN6。详见 reference/blueprints/Toyota-GT86。
+    gt86:{
+      id:'gt86',name:'86 GT Limited · 2.0L 自吸后驱',tag:'86 GT Limited',cyl:4,drive:'rwd',
+      paintColor:0xe66e24,caliperColor:0x94999f,rideLift:0,
+      wheelbase:2.570,bodyLength:4.240,mass:1230,brakeForce:19800,cgHeight:.46,wheelR:.31265,maxSteer:.56,wdF:.53,bal:.04,tw:1.530,axleTracks:[1.520,1.540],rollF:.54,
+      tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
+      diff:{rear:{preload:0,lock:.22,coast:.07}},
+      maxRpm:7500,redline:7400,shiftUp:7350,shiftDn:3500,idleRpm:750,launchRpm:3800,pedalRate:12,shiftTime:.18,
+      ...sixSpeed86(),
+      // FA20 147 kW @7000，205 N·m @6400–6600。中段扭矩低谷与其余非额定点为估计。
+      torqueCurve:[[750,65],[1500,125],[2400,171],[3200,188],[4000,161],[4500,168],[5200,192],[6000,200],[6400,205],[6600,205],[7000,200.57],[7350,183],[7500,169]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000342,
+      tire:1,suspK:31200,suspD:2910,travel:.13
+    },
+    // 2021.10 日规 GR86 RZ，3BA-ZN8。详见 reference/blueprints/Toyota-GR86。
     gr86:{
-      id:'gr86',name:'水平对置轿跑 · 2.4L 自吸后驱',tag:'水平对置轿跑',cyl:4,drive:'rwd',
-      // 原型：Toyota GR86（2022 欧规，FA24 2.4L 水平对置自吸，6MT）
+      id:'gr86',name:'GR86 RZ · 2.4L 自吸后驱',tag:'GR86 RZ',cyl:4,drive:'rwd',
       paintColor:0xca242b,caliperColor:0x9b9fa4,rideLift:0,
-      wheelbase:2.575,bodyLength:4.265,mass:1276,brakeForce:20800,cgHeight:.46,wheelR:.3146,maxSteer:.56,wdF:.53,bal:.04,tw:1.535,axleTracks:[1.520,1.550],rollF:.54,
+      wheelbase:2.575,bodyLength:4.265,mass:1270,brakeForce:20800,cgHeight:.46,wheelR:.3146,maxSteer:.56,wdF:.53,bal:.04,tw:1.535,axleTracks:[1.520,1.550],rollF:.54,
       tyreW:[215,215],tyreProfile:[[40,18],[40,18]],
       diff:{rear:{preload:0,lock:.24,coast:.08}},
       maxRpm:7550,redline:7500,shiftUp:7460,shiftDn:3250,idleRpm:750,launchRpm:3700,pedalRate:12,shiftTime:.13,
-      gears:[3.626,2.189,1.541,1.213,1,.767],final:4.100,reverseRatio:3.438*4.100,
-      // 丰田欧规 172 kW @7000，250 N·m @3700；其余曲线采样点为拟合。
-      torqueCurve:[[750,77],[1500,164],[2200,205],[3000,237],[3700,250],[4600,237],[5400,240],[6400,244],[7000,234.64],[7300,220],[7500,199],[7550,192]],
-      topSpeed:226/3.6,speedLimiter:false,aeroDownforce:0,aeroDrag:.000363,
+      ...sixSpeed86(),
+      // FA24 173 kW @7000，250 N·m @3700。其余曲线采样点为拟合。
+      torqueCurve:[[750,77],[1500,164],[2200,205],[3000,237],[3700,250],[4600,237],[5400,240],[6400,244],[7000,235.92],[7300,220],[7500,199],[7550,192]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000363,
       // 原厂装车：夏季性能胎
       tire:5,
       suspK:34000,suspD:3100,travel:.13

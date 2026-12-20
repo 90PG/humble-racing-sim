@@ -11,8 +11,8 @@ function previewRenderer(w,h){
   return ren;
 }
 function garagePhoto(type,view){
-  const model=game.car.models[type],detail=view==='side',wheel=view==='wheel';
-  const w=wheel?360:detail?864:264,h=wheel?360:detail?344:148;
+  const model=game.car.models[type],detail=view==='side',wheel=view==='wheel',rear=view==='rear';
+  const w=wheel?360:rear?900:detail?864:264,h=wheel?360:rear?410:detail?344:148;
   const ren=previewRenderer(w,h);
   const scene=new T.Scene(),group=new T.Group();
   scene.add(group,new T.HemisphereLight(0xe6f3ff,0xcac4b5,1.65));
@@ -47,9 +47,26 @@ function garagePhoto(type,view){
     }
   }
   group.traverse(o=>{o.visible=!o.userData.driver||settings.driverVisible[type]!==false});
-  group.rotation.set(0,wheel?.15:detail?.36:model.trailer?.64:.93,0);
-  group.rotateOnWorldAxis(new T.Vector3(0,0,1),wheel?0:-.16);
+  group.rotation.set(0,wheel?.15:rear?-.85:detail?.36:model.trailer?.64:.93,0);
+  group.rotateOnWorldAxis(new T.Vector3(0,0,1),wheel?0:rear?-.22:-.16);
   const bounds=new T.Box3().setFromObject(group,true);
+  if(rear){
+    // Keep the same framing across all wing options. Include the original
+    // shell and reserve the tallest wing's span even when the lid is bare.
+    const shell=group.children[0],shape=CAR_SHAPES[type],fit=shape.wingFit;
+    const include=part=>{
+      part.applyMatrix4(shell.matrixWorld);
+      bounds.expandByObject(part,true);
+    };
+    if(model.factorySkin)include(new T.Mesh(model.factorySkin,model.paint));
+    if(model.factoryWing&&model.wing!==model.factoryWing)include(model.factoryWing.clone());
+    if(fit.span){
+      const z=shape.body[0][0]+.264;
+      const volume=new T.Box3(new T.Vector3(-fit.span-.01,fit.seat,z-.21),
+        new T.Vector3(fit.span+.01,fit.seat+.32,z+.06));
+      bounds.union(volume.applyMatrix4(shell.matrixWorld));
+    }
+  }
   const size=bounds.getSize(new T.Vector3()),c=bounds.getCenter(new T.Vector3());
   const half=Math.max(size.z,size.y*w/h)*(wheel?.547:.552);
   const cam=new T.OrthographicCamera(-half,half,half*h/w,-half*h/w,.1,40);
@@ -81,6 +98,12 @@ function updateWheelPreview(type){
   garageFrame=requestAnimationFrame(()=>{
     const strip=$('wheel-preview');
     if(carDetailType!==type||!strip||!game.car?.models[type])return;
+    const rear=$('wing-preview');
+    if(rear)try{
+      rear.src=garagePhoto(type,'rear');
+      rear.alt=t('wing.view')+' · '+$('wing-style').selectedOptions[0].textContent;
+      rear.hidden=false;
+    }catch(e){rear.hidden=true;console.warn('Rear wing preview',e)}
     try{
       strip.querySelector('[data-view="side"]').src=garagePhoto(type,'side');
       const detail=strip.querySelector('[data-view="wheel"]');
@@ -90,6 +113,49 @@ function updateWheelPreview(type){
       strip.classList.remove('hidden');
     }catch(e){strip.classList.add('hidden');console.warn('Wheel preview',e)}
   });
+}
+
+function wingControls(type){
+  const fit=CAR_SHAPES[type].wingFit;
+  if(!fit)return '';
+  const style=settings.appearance[type]?.wing??'factory';
+  const options=fit.styles.map(id=>{
+    const key=id==='factory'&&!fit.styles.includes('none')?'bare':id;
+    return '<option value="'+id+'"'+(style===id?' selected':'')+'>'+t('wing.'+key)+'</option>';
+  }).join('');
+  const arrow=dir=>'<button type="button" data-wing-cycle="'+dir+'" aria-label="'+t('wing.'+dir)+'" title="'+t('wing.'+dir)+'"></button>';
+  return `<div class="wing-editor">
+    <img id="wing-preview" data-view="rear" alt="${t('wing.view')}">
+    <div class="wing-controls">
+      <div class="wheel-title"><label for="wing-style">${t('wing.title')}</label>
+        <button type="button" data-wing-remove>${t('wing.remove')}</button>
+        <button type="button" data-wing-reset title="${t('wing.reset')}" aria-label="${t('wing.reset')}"></button>
+      </div>
+      <div class="wheel-style-picker">${arrow('previous')}<select id="wing-style">${options}</select>${arrow('next')}</div>
+    </div>
+  </div>`;
+}
+function syncWingPanel(type){
+  const select=$('wing-style');
+  if(!select)return;
+  const style=select.value=settings.appearance[type]?.wing??'factory';
+  const panel=select.closest('.wing-controls');
+  panel.querySelector('[data-wing-reset]').disabled=style==='factory';
+  panel.querySelector('[data-wing-remove]').disabled=style==='none'||
+    (style==='factory'&&!CAR_SHAPES[type].wingFit.styles.includes('none'));
+}
+function changeWing(type,style){
+  if(!CAR_SHAPES[type].wingFit?.styles.includes(style))return;
+  const parts=settings.appearance[type]??={};
+  if(style==='factory'){
+    delete parts.wing;
+    if(!Object.keys(parts).length)delete settings.appearance[type];
+  }else parts.wing=style;
+  for(const car of [game.car,game.ghost])car?.syncWing(type);
+  saveSettings();
+  syncWingPanel(type);
+  updateWheelPreview(type);
+  refreshGaragePortraits(type);
 }
 
 function wheelZoom(zoomed){
@@ -139,6 +205,7 @@ function wheelControls(type){
   }).join('');
   const reset=stock&&!setup.rimStyle&&!settings.carColor[type]?.rim;
   return `<div class="wheel-title"><h3>${t('wheel.title')}</h3>
+    ${!driveGarage&&CAR_SHAPES[type].wingFit?`<button type="button" data-jump-wing>${t('wing.title')} ↓</button>`:''}
     <div>${[0,1].map(i=>`<button type="button" data-view-axle="${i}" aria-pressed="${i===previewAxle}">${t(i?'wheel.viewRear':'wheel.viewFront')}</button>`).join('')}</div>
     <button type="button" data-wheel-reset aria-label="${t('wheel.reset')}" title="${t('wheel.reset')}" ${reset?'disabled':''}></button></div>
     ${wheelStylePicker(sp,setup.rimStyle)}

@@ -1,6 +1,9 @@
 'use strict';
 import {e60Nose} from './e60-nose.mjs';
+import {rearWingFits} from './rear-wings.mjs';
 import {evo3Mesh,evo3Roofline,evo3SideGlass} from './evo3-mesh.mjs';
+import {gt86Mesh,gt86Roofline,gt86SideGlass} from './gt86-mesh.mjs';
+import {gr86Mesh,gr86Roofline,gr86SideGlass} from './gr86-mesh.mjs';
 import {grYarisMesh,grYarisRoofline,grYarisSideGlass} from './gryaris-mesh.mjs';
 import {rav4Mesh,rav4Roofline,rav4SideGlass} from './rav4-mesh.mjs';
 import {pradoMesh,pradoRoofline,pradoSideGlass} from './prado-mesh.mjs';
@@ -637,14 +640,25 @@ const CAR_SHAPES={
     windscreen:[1.021,.725,1.21,1.455],
     headCenter:[.6,.765,1.83285],rearIndicator:[.648,.951,-1.75475]
   },
-  // GR86：长车头、紧凑座舱和短尾，后翼子板与行李厢盖上沿外扩。
+  // 日规 86 GT Limited 与 GR86 RZ。玻璃和灯座分别按各代四视图标定。
+  gt86:{
+    mesh:gt86Mesh,roofline:gt86Roofline,sideGlass:gt86SideGlass,
+    rimColor:0xc6c8c9,sill:.157,archLiners:true,headIntensity:.42,
+    body:[[-2.11,.390,.584],[-1.285,.8875,.835985],[1.285,.8875,.782015],[2.13,.397,.509]],
+    cabin:[[.793669,.842315,-1.475,.756,.751206,.968],[1.300,.570236,-.515,-.185,.576071,1.287]],
+    windscreen:[.872,.732,.879,1.300],
+    // 前期型的转向灯在前杠上，紧挨圆雾灯上沿。
+    headCenter:[.667,.633,1.793447],frontIndicator:[.743,.405,1.82336],
+    rearIndicator:[.538,.818,-1.937754],indicatorSize:[.09,.034]
+  },
   gr86:{
-    rimColor:0x515962,
-    sill:.143,bumperInset:.07,frontInset:.102,archLiners:true,headIntensity:.42,
-    body:[[-2.1175,.803,.817],[-1.6875,.8875,.861],[1.696,.86,.715],[2.1475,.746,.551]],
-    cabin:[[.752,.704,-1.65,.68,.685,.858],[1.310,.566,-.63,-.10,.548,1.277]],
-    roofline:[[.68,.756],[-.10,1.310],[-.69,1.275],[-1.65,.863]],
-    glassRoof:[0,2]
+    mesh:gr86Mesh,roofline:gr86Roofline,sideGlass:gr86SideGlass,
+    rimColor:0x454b52,blackMirrors:true,sill:.153,archLiners:true,headIntensity:.42,
+    body:[[-2.1125,.368,.623],[-1.2875,.8875,.84135],[1.2875,.8875,.74865],[2.1525,.43,.529]],
+    // 车顶 1280 mm，含鲨鱼鳍 1310 mm。接触点取顶板。
+    cabin:[[.808953,.833394,-1.415,.677,.749476,.970],[1.280,.581171,-.504,-.188,.581804,1.275]],
+    windscreen:[.865,.731,.970,1.310],
+    headCenter:[.631,.659,1.84861],rearIndicator:[.685,.825,-1.806296]
   },
   // 独立的 NHP10、NHW20、ZVW30 车壳和灯位。见 reference/blueprints/Toyota-Prius-NHW20/docs/model.py。
   hybrid12:{...hybrid12Shape,rimColor:0xc2c9ce,paintRoughness:.48},
@@ -855,4 +869,5 @@ function tractorShape(){
   };
 }
 
+for(const [type,fit] of Object.entries(rearWingFits))CAR_SHAPES[type].wingFit=fit;
 export { CAR_SHAPES };

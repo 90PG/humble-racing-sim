@@ -1,0 +1,61 @@
+// Cosmetic parts use stable names so new designs never renumber saved choices.
+// A bare factory deck already serves as the "remove" option on a wingless car.
+const bare=['factory','street','gt'];
+const removable=['factory','none','street','gt'];
+const hatch={styles:['factory','none']};
+// Millimetres in shell space. Seat the entire 40 × 88 mm foot just inside
+// the deck at ±485 mm, 264 mm forward of the rear bumper. Span is half-width.
+const deck=(seat,span,styles=bare)=>({seat:seat/1000,span:span/1000,styles});
+
+// Some older Blender shells share the wing feet with the deck. Keep the
+// original geometry intact. Only build the alternative painted panel when
+// removing the factory part. The cut selects the raised points, in mm.
+function insetWing(fit,above,behind){
+  return {...fit,barePanel({xyz,paint}){
+    const panel=[],boundary=new Map();
+    for(let i=0;i<paint.length;i+=3){
+      const tri=paint.slice(i,i+3);
+      if(!tri.some(j=>xyz[j*3+1]>above&&xyz[j*3+2]<behind)){
+        panel.push(...tri);
+        continue;
+      }
+      // Cancel internal edges in opposite pairs. What remains is the
+      // exact perimeter of each foot, in the winding of the missing skin.
+      for(const [k,a] of tri.entries()){
+        const b=tri[(k+1)%3];
+        if(!boundary.delete(b+':'+a))boundary.set(a+':'+b,[a,b]);
+      }
+    }
+    const next=new Map(boundary.values());
+    while(next.size){
+      // Fan each convex seat from its foremost point. On the Evo the
+      // centre of the front seam also preserves both collinear edges.
+      const pole=[...next.keys()].sort((a,b)=>xyz[3*b+2]-xyz[3*a+2]||Math.abs(xyz[3*a])-Math.abs(xyz[3*b]))[0];
+      let a=next.get(pole);
+      next.delete(pole);
+      while(next.has(a)){
+        const b=next.get(a);
+        if(b!==pole)panel.push(pole,a,b);
+        next.delete(a);
+        a=b;
+      }
+    }
+    return {xyz,paint:panel};
+  }};
+}
+
+export const rearWingFits={
+  gt86:deck(954,790,removable),gr86:deck(990,790),
+  gt93:deck(919,810,removable),tour01:deck(924,780,removable),sport95:deck(1022,795,removable),
+  a3rally:hatch,gtir:hatch,
+  wrxsti:insetWing(deck(1077,800,removable),1200,-1800),
+  evo3:insetWing(deck(981,755,removable),1020,-1799),
+  dc5:insetWing(deck(994,765,removable),1100,-1750),
+  ek9:insetWing(hatch,1290,-1170),
+  e90:deck(1007,805),e90323:deck(1007,805),m3g80:deck(1033,850),saloon03:deck(982,810),
+  e46330ci:deck(1001,780),e46330cd:deck(1001,780),e82135i:deck(1020,775),e60535d:deck(1059,820),
+  f458italia:deck(923,860),f458speciale:deck(929,860),c6z06:deck(900,850),
+  cl7:deck(1065,780),s2000:deck(913,775),na8:deck(787,740),nb1:deck(871,745),nb8:deck(871,745),
+  nc1:deck(886,760),nc:deck(886,760),nd:deck(875,770),
+  wrx:deck(1077,800),sedan05:deck(1077,780),taycan:deck(771,860)
+};

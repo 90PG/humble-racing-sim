@@ -1,5 +1,6 @@
 import {assistLevel, SETUP_FIELDS, defaultSetup, UPGRADE_MAXES, defaultUpgrades} from '../simulation/vehicle-dynamics/config.mjs';
 import {clamp} from '../simulation/math.mjs';
+import {rearWingFits} from '../simulation/vehicle-dynamics/rear-wings.mjs';
 import {t} from '../infrastructure/i18n/index.mjs';
 
 // 车库默认顺序 = 分组（car-catalog CAR_GROUPS）→ 品牌代称序（CAR_BRAND_ORDER）→ 车系年代，
@@ -8,7 +9,7 @@ export const CAR_ORDER=[
   // 赛道：德国 → 意大利 → 美国 → 日本
   'e90','m3g80','x6mf96','saloon03','f458italia','f458speciale','c6z06','gt93','tour01','sport95',
   // 街车：德国 → 英国 → 日本
-  'e46330ci','e46330cd','e82135i','e90323','r53','gti7','golf7r','gryaris','gr86','cl7','dc5','eg6','ek9','s2000','fit08','fit14','na8','nb1','nb8','nc1','nc','nd','zc31s',
+  'e46330ci','e46330cd','e82135i','e90323','r53','gti7','golf7r','gt86','gryaris','gr86','cl7','dc5','eg6','ek9','s2000','fit08','fit14','na8','nb1','nb8','nc1','nc','nd','zc31s',
   // 拉力：德国 → 日本 → 美国
   'a3rally','prado14','gtir','wrxsti','wrx','evo3','broncoraptor',
   // 日常：德国 → 日本
@@ -39,7 +40,7 @@ function defaults(touch){
     drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, motoAid:false, wear:false,
     autoGas:touch, autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
-    raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, driverVisible:{}, upgrades:{},
+    raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
     stageV2:true, assistV2:true, tireOemV2:true,
   };
 }
@@ -51,7 +52,7 @@ function migrate(saved){
     if(s.traffic==='normal')s.traffic='auto';
   }
   if(typeof s.car==='string' && Object.hasOwn(CAR_RENAME,s.car)) s.car = CAR_RENAME[s.car];
-  for(const key of ['setup','upgrades','carColor']){
+  for(const key of ['setup','upgrades','carColor','appearance']){
     const values = s[key] = {...s[key]};
     for(const [old,id] of Object.entries(CAR_RENAME)) values[id] ??= values[old];
   }
@@ -103,6 +104,8 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       if(Number.isFinite(value)) upgrades[key]=clamp(Math.round(value),0,max);
     }
     if(s.driverVisible?.[id]===false)d.driverVisible[id]=false;
+    const wing=s.appearance[id]?.wing;
+    if(wing!=='factory'&&rearWingFits[id]?.styles.includes(wing))d.appearance[id]={wing};
     for(const part of CAR_COLOR_PARTS){
       const hex=s.carColor[id]?.[part];
       if(typeof hex==='string' && CAR_COLOR_RE.test(hex)) (d.carColor[id]??={})[part]=hex.toLowerCase();

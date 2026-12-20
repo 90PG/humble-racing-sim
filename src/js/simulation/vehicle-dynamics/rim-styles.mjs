@@ -89,6 +89,8 @@ const factory={
   s2000:spoke(5,[[.265,0,.134],[.44,0,.081],[.78,0,.072],[.95,0,.102]],{lip:.086,dish:.057,ridge:.34}),
   na8:mesh(14,.33,{lip:.15,step:.073,cap:.24,lugs:4}),
   gryaris:twins(5,[[.25,.047,.043],[.47,.117,.043],[.73,.184,.037],[.96,.276,.057]],{lip:.062,dish:.095,channel:true}),
+  // ZN6 GT Limited 17×7J，双五辐切削亮面。见 Toyota-GT86/photos/uk-wheel.jpg。
+  gt86:twins(5,[[.254,.065,.046],[.45,.076,.042],[.88,.114,.055],[.982,.122,.063]],{hub:.307,dish:.08,lip:.056,ridge:.34}),
   gr86:spoke(10,[[.254,0,.066],[.45,0,.048],[.84,0,.042],[.99,0,.066]],{lip:.047,dish:.088}),
   f45tourer:twins(5,[[.28,.078,.063],[.51,.111,.072],[.78,.176,.068],[.96,.23,.089]],{hub:.35,lip:.075,dish:.04}),
   // Corolla E150，15 英寸钢圈配银色全轮罩，五孔固定。
@@ -259,6 +261,11 @@ const factoryOptions={
     blade(9,.073,.051,{lip:.057,ridge:.48,color:graphite}),
     vents(12,.418,.119,{color:white}),
     blade(10,.06,.037,{lip:.081,dish:.107,color:black})
+  ],
+  gt86:[
+    blade(10,.062,.034,{lip:.063,dish:.074,color:graphite}),
+    pair(6,.142,.043,{lip:.062,hub:.312,color:0xaaaaae}),
+    blade(6,.103,.066,{lip:.077,dish:.124,color:0xa78861})
   ],
   gr86:[
     pair(5,.191,.052,{channel:true,lip:.081,color:graphite}),

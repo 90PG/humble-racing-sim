@@ -198,6 +198,9 @@ export const CAR_PAINTS={
     paint('emotional-red-2','Emotional Red 2','情感红 2','#ba302f'),
     paint('precious-black','Precious Black','珍贵黑','#25272a'),
   ]),
+  gt86:model('https://toyota.jp/ucar/catalog/brand-TOYOTA/car-86/201204/10074301/',[
+    paint('orange-metallic','Orange Metallic','金属橙','#e66e24',true),
+  ]),
   gr86:model('https://www.toyota.co.uk/new-cars/gr86',[
     paint('track-red','Track bRED','赛道红','#ca242b',true),
     paint('crystal-white','Crystal White Pearl','水晶白珍珠','#eeeae2'),
