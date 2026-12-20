@@ -75,11 +75,19 @@ function roadReplicaDriver(w,id){
   if(id===net.id)return;
   const m=net.members.find(p=>p.id===id);
   if(m?.loaded&&CAR_SPECS[m.car])return addRoadDriver(w,{...m,type:m.car});
+  const ai=net.challenge?.participants?.find(p=>p.ai&&p.wireId===id);
+  const preset=RallyRuntime.ROAD_CHALLENGES?.[net.challenge?.id];
+  if(ai&&preset&&CAR_SPECS[preset.aiType]){
+    const driver=addRoadDriver(w,{id,type:preset.aiType,name:'Harbour AI',paint:7,ai:true});
+    driver.ai=true;driver.challengeAi=true;
+    return driver;
+  }
 }
 function roadMemberUpdate(w){
   for(const [id] of w.arrivals)if(!net.members.some(m=>m.id===id&&!m.away))w.arrivals.delete(id);
   for(const p of [...w.players]){
     const member=net.members.find(m=>m.id===p.id);
+    if(p.challengeAi)continue;
     if(member?.loaded){p.pending=false;continue}
     if(p.local||member&&!member.away)continue;
     net.ctlIn.delete(p.id);

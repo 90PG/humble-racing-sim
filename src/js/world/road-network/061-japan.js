@@ -2856,6 +2856,44 @@ function makeNationWorld(cfg){
     }
   };
 
+  // Road-room challenges need a route for a world-owned NPC without moving
+  // the local driver's car or borrowing its navigation target. Use the same
+  // resident NZ trunk graph and the same region-safe A* edges as map routing.
+  if(N.key==='nz')N.challengeRoute=async function(start,finish,current=()=>true){
+    await ensureCore();
+    if(!current()||!N.trunk)return null;
+    highways??=RallyRuntime.routeGraph(routeRows(N.trunk),N.trunk.names,routeElevation,applyNzRoadTags);
+    const regionAt=(x,z)=>cfg.index.find(row=>prefDistance(row,x,z)===0)?.id;
+    const startId=regionAt(start.x,start.z),finishId=regionAt(finish.x,finish.z);
+    const [fromPack,toPack]=await Promise.all([
+      startId&&destinationStreets(startId,start.x,start.z,9000,current),
+      finishId&&destinationStreets(finishId,finish.x,finish.z,9000,current),
+    ]);
+    if(!current()||!fromPack||!toPack)return null;
+    const from=RallyRuntime.routeDestination(fromPack.track,start.x,start.z,start.y);
+    const hit=RallyRuntime.routeDestination(toPack.track,finish.x,finish.z,finish.y);
+    if(!from||!hit||from.distance>1500||hit.distance>1500)return null;
+    const tracks=fromPack.track===toPack.track?[fromPack.track]:[fromPack.track,highways,toPack.track];
+    const layers=fromPack.track===toPack.track?[{track:fromPack.track}]:[
+      {track:fromPack.track,links:RallyRuntime.routeLinks(fromPack.track,highways,false)},
+      {track:highways,links:RallyRuntime.routeLinks(toPack.track,highways,true)},
+      {track:toPack.track},
+    ];
+    const paths=await mapWork(due=>cityNavSteps(from.index,hit.index,null,layers,due),current);
+    if(!current()||!paths?.[0]||paths[0].length<2)return null;
+    const route=[];
+    for(let layer=0;layer<paths.length;layer++){
+      const graph=tracks[layer];
+      for(const i of paths[layer]){
+        const p=graph.positions,k=i*4,last=route.at(-1);
+        if(!last||Math.hypot(last.x-p[k],last.z-p[k+2])>.05)
+          route.push({x:p[k],y:p[k+1],z:p[k+2]});
+      }
+    }
+    route[0]={...start};route.push({...finish});
+    return route;
+  };
+
   // Fallback for destinations without a continuous path on the trunk graph.
   // 导航期间保持全量驻留（寻路/reroute 需要连通图）；导航结束由 tick 自动换回窗口图。
   N.navEnsure=async function(gx,gz,region,current){

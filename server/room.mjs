@@ -60,10 +60,11 @@ export function watchLoading(room,notify){
 
 // Only the host can turn a loaded observer into a driver. Identity always
 // comes from the socket. An old confirmation dies with its connection.
-export function roadControl(room,m,msg,{fail,announce,toHost}){
+export function roadControl(room,m,msg,{fail,announce,toHost,all}){
   const {t,round}=msg;
   if(room.state!=='racing')return fail('state');
   if(round!==room.round)return fail('round');
+  if(t==='roadChallenge')return roadChallengeControl(room,m,msg,{fail,all});
   if(t==='roadAdmit'){
     if(m.id!==room.host)return fail('host');
     const p=room.members.get(msg.id);
@@ -86,6 +87,64 @@ export function roadControl(room,m,msg,{fail,announce,toHost}){
     m.resource='space';
     return toHost({t,round,id:m.id,tick,base});
   }
+}
+
+function roadChallengeCopy(room){
+  const c=room.challenge;
+  return c?{...c,participants:c.participants.map(row=>({...row})),waiting:[...c.waiting],
+    results:c.results.map(row=>({...row}))}:null;
+}
+
+export function roadChallengeSnapshot(room){return roadChallengeCopy(room)}
+
+function roadChallengeControl(room,m,msg,{fail,all}){
+  const {action}=msg;
+  const host=m.id===room.host,c=room.challenge;
+  if(action==='join'){
+    if(!m.loaded||!c||c.phase!=='active')return fail('state');
+    if(c.participants.some(row=>String(row.id)===String(m.id)))return;
+    if(!c.waiting.includes(m.id))c.waiting.push(m.id);
+    c.revision++;
+    return all({t:'roadChallengeState',round:room.round,challenge:roadChallengeCopy(room)});
+  }
+  if(!host)return fail('host');
+  if(action==='start'){
+    if(c?.phase==='active')return fail('state');
+    if(msg.id!=='harbour-sprint'||!Number.isSafeInteger(msg.tick)||msg.tick<0)return fail('config');
+    const members=[...room.members.values()].filter(p=>p.sock&&!p.away&&p.loaded);
+    // The road-driver snapshot holds four rows. Reserve one row for the
+    // racing AI and give it an unused wire ID without changing human IDs.
+    if(!members.length||members.length>3)return fail('state');
+    const wireId=Array.from({length:255},(_,i)=>255-i).find(id=>!room.members.has(id));
+    if(!wireId)return fail('full');
+    const participants=members
+      .map(p=>({id:p.id,ai:false,startedAt:null,done:false,time:null}));
+    participants.push({id:'ai-1',wireId,ai:true,startedAt:null,done:false,time:null});
+    room.challenge={phase:'active',round:room.round,id:msg.id,elapsed:0,duration:600,
+      revision:(c?.revision||0)+1,finishReason:'',participants,waiting:[],results:[]};
+    return all({t:'roadChallengeState',round:room.round,challenge:roadChallengeCopy(room)});
+  }
+  if(!c||c.phase!=='active'||c.round!==room.round)return fail('state');
+  if(action==='tick'){
+    const value=Number(msg.elapsed);
+    if(!Number.isFinite(value)||value<c.elapsed||value-c.elapsed>2.5||value>c.duration)return fail('config');
+    if(value===c.elapsed)return;
+    c.elapsed=value;
+  }else if(action==='participant-start'){
+    const p=c.participants.find(row=>String(row.id)===String(msg.id));
+    if(!p||p.done||p.startedAt!=null)return fail('state');
+    p.startedAt=c.elapsed;
+  }else if(action==='participant-finish'){
+    const p=c.participants.find(row=>String(row.id)===String(msg.id));
+    if(!p||p.done||p.startedAt==null)return fail('state');
+    p.done=true;p.time=Math.max(0,c.elapsed-p.startedAt);
+    c.results.push({id:p.id,ai:p.ai,time:p.time});
+    if(c.participants.every(row=>row.done)){c.phase='finished';c.finishReason='all-finished'}
+  }else if(action==='finish'){
+    c.phase='finished';c.finishReason=msg.reason==='timeout'?'timeout':'host';
+  }else return fail('config');
+  c.revision++;
+  return all({t:'roadChallengeState',round:room.round,challenge:roadChallengeCopy(room)});
 }
 export function lobbyControl(room,m,msg,services){
   const {all,fail,remove,announce,cleanCar,cleanName,physOf,details,seed}=services;
