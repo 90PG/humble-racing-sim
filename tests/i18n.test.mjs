@@ -143,6 +143,8 @@ test('trName translates map names; New Zealand names stay English in every langu
   setLang('zh');
   assert.equal(trName('朝阳'),'朝阳'); // zh 显示中文原名
   assert.equal(trName('天空塔'),'Sky Tower'); // 新西兰地名任何语言都是英文
+  assert.equal(trName('西风计'),'Zephyrometer'); // 新西兰地标按钮/标题同样保留英文原名
+  assert.equal(trName('Kāpiti Coast Airport 卡皮蒂机场'),'Kāpiti Coast Airport');
   assert.equal(trName('不存在的小镇'),'不存在的小镇'); // 缺表项回落原名
   setLang('en');
   assert.equal(trName('朝阳'),'Chaoyang');

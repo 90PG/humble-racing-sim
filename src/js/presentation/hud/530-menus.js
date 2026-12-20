@@ -629,7 +629,7 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   }
 }
 let homeMark=null;
-const homeMarkName=m=>document.documentElement.lang.startsWith('zh')?m.n:trName(m.n);
+const homeMarkName=m=>trName(m.n);
 function renderHomeLandmarks(available){
   const box=$('home-landmarks');
   if(!box)return;

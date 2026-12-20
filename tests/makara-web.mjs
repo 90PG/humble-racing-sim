@@ -23,7 +23,7 @@ try{
   const query=page.locator('#nz-query');
   await query.waitFor({timeout:40000});
   await query.fill('Makara');
-  await page.locator('#nz-destinations button').filter({hasText:'山地车公园'}).first().click();
+  await page.locator('#nz-destinations button').filter({hasText:'Mountain Bike Park'}).first().click();
   await page.locator('#home-start').click();
   await loaded();
   const road=await state();
