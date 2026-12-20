@@ -144,7 +144,7 @@
     display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto;
     align-items: center; gap: 0 10px; flex: none;
   }
-  .nz-home .home-current .home-current-car { padding-top: 0; border-top: 0; }
+  .nz-home .home-current .home-current-car { display: none; }
   .nz-home .home-current-track { grid-template-columns: 96px minmax(0, 220px) auto; }
   .nz-home .home-current-track img { grid-row: 1 / 3; max-height: none; margin-bottom: 0; }
   .nz-home #nz-preview { display: contents; }
@@ -160,7 +160,7 @@
   .nz-home .home-drive button:disabled { display: none; }
   .nz-home .home-drive:has(button:disabled) button { grid-column: 1 / -1; }
   .nz-home .home-racecfg:not(.hidden) { flex-basis: 100%; }
-  .nz-home #home-garage, .nz-home #home-net { flex: none; white-space: nowrap; }
+  .nz-home #home-net { flex: none; white-space: nowrap; }
   .nz-home #home-map-status { flex: 1 1 120px; }
   .nz-home #home-start { flex: 1 1 236px; max-width: 340px; min-height: 44px; }
   @media (max-width: 1199px) {

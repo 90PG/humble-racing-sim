@@ -19,8 +19,8 @@ try{
     const click=selector=>page.locator(selector).click();
     const choose=style=>page.locator('#wing-style').selectOption(style);
     const open=async(id,first=false)=>{
-      await click(first?'#home-garage':'#car-back');
-      await click('[data-garage="'+id+'"]');
+      if(!first)await click('#car-back');
+      await click('[data-home-custom="'+id+'"]');
       await click('[data-jump-wing]');
     };
     const fronts=new Map();

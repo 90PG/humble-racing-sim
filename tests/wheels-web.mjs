@@ -24,8 +24,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   await page.goto((process.env.SITE||'http://127.0.0.1:8147')+'/?stage=nz-wellington&imagery=0&lang='+lang+'&fast=1&traffic=off&drive=manual',{waitUntil:'domcontentloaded'});
   async function open(){
     await page.waitForSelector('#boot.hidden',{state:'attached',timeout:65000});
-    await page.locator('#home-garage').click();
-    await page.locator('[data-garage="e90"]').click();
+    await page.locator('[data-home-custom="e90"]').click();
     await page.waitForFunction(()=>document.querySelector('#wheel-preview img[data-view="wheel"]')?.naturalWidth>0);
     await page.waitForTimeout(200);
   }
@@ -69,7 +68,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   }
   const changeCar=async id=>{
     await page.locator('#car-back').click();
-    await page.locator('[data-garage="'+id+'"]').click();
+    await page.locator('[data-home-custom="'+id+'"]').click();
     await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]')?.naturalWidth>0);
   };
   if(width>1000){

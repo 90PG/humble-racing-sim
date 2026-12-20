@@ -445,8 +445,8 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 #car-detail .row.locked { opacity: .42; }
 #car-detail .row.locked output { letter-spacing: .02em; }
 /* 出战栏：常驻面板底缘（不随详情滚动）——参数再长按钮也不会沉到看不见 */
-#car-deploy { flex: none; margin: 10px -16px -18px; padding: 10px 16px 18px; border-top: 1px solid var(--paper-line); background: var(--paper); }
-#car-deploy .btn { width: 100%; }
+#car-deploy { display: flex; gap: 8px; flex: none; margin: 10px -16px -18px; padding: 10px 16px 18px; border-top: 1px solid var(--paper-line); background: var(--paper); }
+#car-deploy .btn { display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; width: auto; text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
 /* 提示行浮在滚动区上缘（负边距布局），不透底的话滚动的文字会从字缝里透出来 */
 #quick-car .spec-note { position: relative; background: var(--paper); }
 #quick-car header h2 { font-size: 20px; margin: 0; }
@@ -612,18 +612,21 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
 .home-chips button:hover, .home-arrows button:enabled:hover { color: var(--white); background: var(--facet); }
 .home-chips button.on { color: var(--amber); border-color: #f6c97680; background: #f6c97618; }
 .home-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; scroll-snap-type: x proximity; }
-.home-card { position: relative; flex: none; width: clamp(146px, 15vw, 224px); padding: 0; border: 0; color: var(--white); background: var(--panel); clip-path: var(--cut); cursor: pointer; text-align: left; scroll-snap-align: start; }
+.home-card { position: relative; flex: none; width: clamp(146px, 15vw, 224px); padding: 0; border: 0; color: var(--white); background: var(--panel); clip-path: var(--cut); text-align: left; scroll-snap-align: start; }
 #home-cars .home-card { width: clamp(140px, 13.25vw, 200px); }
 .home-card:hover { background: var(--facet); }
+.hc-pick { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .home-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #203440; }
 .home-card .hc-txt { display: block; padding: 8px 10px 9px; }
 .home-card b, .home-card .hc-txt span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-card b { font-size: 14px; }
 .home-card .hc-txt span { margin-top: 3px; color: var(--dim); font-size: 11px; font-weight: 650; }
-.home-card em { position: absolute; z-index: 2; top: 6px; left: 6px; color: var(--white); background: #0e1d29e8; font: 800 10px/1 var(--mono); font-style: normal; padding: 4px 6px; }
+.home-card em { position: absolute; z-index: 2; top: 6px; left: 6px; color: var(--white); background: #0e1d29e8; font: 800 10px/1 var(--mono); font-style: normal; padding: 4px 6px; pointer-events: none; }
 .home-card.on em { background: var(--amber); color: var(--ink); }
-.home-card:is(.on, :focus-visible)::before { content: ""; position: absolute; inset: 0; z-index: 3; box-shadow: inset 0 0 0 2px var(--amber); pointer-events: none; }
-.home-card:focus-visible::before { box-shadow: inset 0 0 0 3px var(--ice); }
+.home-card:is(.on, :has(:focus-visible))::before { content: ""; position: absolute; inset: 0; z-index: 3; box-shadow: inset 0 0 0 2px var(--amber); pointer-events: none; }
+.home-card:has(.hc-pick:focus-visible)::before { box-shadow: inset 0 0 0 3px var(--ice); }
+.hc-custom { position: absolute; z-index: 4; top: 15px; right: 0; min-height: 26px; padding: 3px 8px; border: 0; border-left: 2px solid #f6c97666; background: #0e1d29e8; color: var(--white); font: 750 11px/1.2 system-ui, sans-serif; cursor: pointer; }
+.hc-custom:hover, .hc-custom:focus-visible { color: var(--amber); background: #142632; box-shadow: inset 0 0 0 1px var(--amber); }
 /* 出发准备面板比左列更容易超高（横屏平板视口矮）：不裁不滚的话「进入自由漫游」会被 #ui overflow:hidden 裁掉，
    点不到。与 .home-catalog 同款：锁行高内滚，任何视口高度都保证出发键可达。 */
 .home-setup { display: grid; gap: 13px; padding: clamp(10px, 1.45vw, 20px); border-top: 3px solid var(--amber); clip-path: var(--cut); background: #172a36f2; min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
@@ -1119,7 +1122,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
             <div class="home-row" id="home-stages"></div>
           </section>
           <section class="home-sec" id="home-car-browser" aria-labelledby="home-car-title">
-            <div class="home-sec-head"><h2 id="home-car-title" data-i18n="home.section.cars">车辆</h2>
+            <div class="home-sec-head"><h2 id="home-car-title" data-i18n="garage.title">车库</h2>
               <output class="car-count"></output><div class="car-tools"></div>
               <div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsL.aria" aria-label="向左浏览车辆">‹</button><button type="button" data-home-scroll="1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsR.aria" aria-label="向右浏览车辆">›</button></div>
             </div>
@@ -1160,7 +1163,6 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
             <button type="button" data-race-skill="pro" data-i18n="home.skill.pro">职业</button>
             <button type="button" hidden tabindex="-1"></button>
           </div>
-          <button class="btn" id="home-garage" data-action="home-garage" data-i18n="home.garage" data-i18n-title="home.garage.title" title="车库：选车 · 参数 / 改装 / 外观 / 调校（原赛场右上角「车库」，选择类统一回主菜单）">车库 · 自定义</button>
           <!-- 联机入口（466），新版可以在选择地图前按码查房 -->
           <button class="btn hidden" id="home-net" data-action="home-net" data-i18n="home.net" data-i18n-title="home.net.title" title="联机 · 房间赛：真人同场（最多 8 台），房主权威模拟，中继在主站">联机 · 房间赛</button>
           <p id="home-map-status" role="status"></p>

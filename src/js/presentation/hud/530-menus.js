@@ -129,9 +129,8 @@ function closeDriveGarage(){
   if(resume)game.race.resume();
   else $('pause-resume')?.focus({preventScroll:true});
 }
-// —— 主菜单车库卡片（原 #toolbar 车库飞出层，选择类统一回主菜单）：#quick-car 搬进 #menu，ID 全保留 ——
-// 打开即回选车列表：上次停在某个车的详情页（自定义/调参）不继承（与旧 toggleFlyout('car') 钩子同口径）
-function openHomeGarage(){
+// —— 主菜单车库详情浮层：主页右侧 #home-car-browser 即车库列表，卡片「自定义」传 detailType 直达该车详情 ——
+function openHomeGarage(detailType=null){
   closeFlyout();
   closePanel();
   hideCarDetail();
@@ -139,19 +138,23 @@ function openHomeGarage(){
   $('home-screen').inert=true;
   renderGarageCars();
   $('quick-car').querySelector('.car-scroll').scrollTop=0;
-  $('quick-car').focus({preventScroll:true});
+  if(detailType)showCarDetail(detailType);
+  else $('quick-car').focus({preventScroll:true});
 }
 function homeGarageOpen(){return!$('quick-car').classList.contains('hidden')}
 function closeHomeGarage(){
   const card=$('quick-car');
   if(!homeGarageOpen())return;
+  const previous=carDetailType;
   if(card.contains(document.activeElement))document.activeElement.blur();
   card.classList.add('hidden');
   $('home-screen').inert=false;
+  hideCarDetail();
   if(driveGarage){closeDriveGarage();return}
   if($('menu').classList.contains('open')&&!$('home-screen').classList.contains('hidden')){
     renderHome(true);
-    $('home-garage').focus({preventScroll:true});
+    const target=(previous&&$('home-cars').querySelector(`[data-home-custom="${previous}"]`))||$('home-cars').querySelector('.hc-pick.on');
+    target?.focus({preventScroll:true});
   }
 }
 function renderNavPanel(){const box=$('nav-poi-list');if(!box)return;box.innerHTML='';navPoiList().forEach(p=>{const b=document.createElement('button');b.className='btn'+(nav.active&&nav.poi===p.i?' primary':'');b.dataset.navpoi=p.i;b.textContent=trName(p.n);box.appendChild(b)});const off=$('nav-clear');if(off)off.classList.toggle('hidden',!nav.active)}
@@ -511,10 +514,10 @@ function renderHomeCars(reveal=false,resetScroll=false){
   homeCarControls??=RallyRuntime.installCarFilters($('home-car-browser'),carCriteria,changeCarFilter);
   homeCarControls(view);
   row.innerHTML=view.results.map(({id,drive,ps,mass,seconds})=>{
-    const sel=id===settings.car,img=GARAGE_IMAGES[id];
+    const sel=id===settings.car,img=GARAGE_IMAGES[id],tag=t('car.'+id+'.tag');
     const stats=CAR_SPECS[id].bicycle?CAR_SPECS[id].peakWatts+' W · '+CAR_SPECS[id].bike.kerb+' kg':carCriteria.sort==='sprint'?'0–100 · '+(seconds==null?'—':seconds.toFixed(2)+' s')
       :carCriteria.sort==='ratio'?Math.round(ps*1000/mass)+' PS/t · '+ps+' PS':ps+' PS · '+mass+' kg';
-    return `<button class="home-card${sel?' on':''}" data-home-car="${id}" aria-pressed="${sel}"><em>${DRIVE_LABELS[drive][1]}</em>${img?`<img src="${img}" alt="" draggable="false">`:''}<span class="hc-txt"><b>${t('car.'+id+'.tag')}</b><span>${stats}</span></span></button>`;
+    return `<div class="home-card${sel?' on':''}"><button type="button" class="hc-pick" data-home-car="${id}" aria-pressed="${sel}"><em>${DRIVE_LABELS[drive][1]}</em>${img?`<img src="${img}" alt="" draggable="false">`:''}<span class="hc-txt"><b>${tag}</b><span>${stats}</span></span></button><button type="button" class="hc-custom" data-home-custom="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>`;
   }).join('');
   syncHomeRow(row,scroll,reveal);
 }

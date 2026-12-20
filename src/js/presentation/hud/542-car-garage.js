@@ -289,9 +289,11 @@ function renderCarDetail(tt){
     syncWheelPanel(tt);
   }
   renderPaintPalette(tt);
-  // 出战按钮放滚动区外的常驻底栏：详情再长也不用滚到底找按钮（#car-deploy，随详情显隐）
-  $('car-deploy').innerHTML=`<button class="btn primary" data-car="${tt}" data-deploy="1">${t('garage.deployCar',{tag})}</button>`; // data-deploy：550 分流——上车并 startHomeRace（普通 data-car 只上车收卡回主页）
-  if(driveGarage)$('car-deploy').firstElementChild.textContent=tt===settings.car?t('garage.done'):t('garage.useCar',{tag});
+  // 详情底栏固定在滚动区外：主页可直接换用或出战（列表就在主页右侧），赛中只换车并返回
+  const keep=tt===settings.car?`<button class="btn" data-action="home-garage-close">${t('garage.done')}</button>`:`<button class="btn" data-car="${tt}">${t('garage.useCar',{tag})}</button>`;
+  $('car-deploy').innerHTML=driveGarage
+    ?`<button class="btn primary" data-car="${tt}">${tt===settings.car?t('garage.done'):t('garage.useCar',{tag})}</button>`
+    :keep+`<button class="btn primary" data-car="${tt}" data-deploy="1">${t('garage.deployCar',{tag})}</button>`; // data-deploy：550 分流——上车并 startHomeRace（普通 data-car 只上车收卡回主页）
   $('car-deploy').classList.remove('hidden');
   box.querySelectorAll('[data-dtire]').forEach(b=>b.classList.toggle('on',+b.dataset.dtire===setupOf(tt).tire));
   syncPaintSwatches(tt);
