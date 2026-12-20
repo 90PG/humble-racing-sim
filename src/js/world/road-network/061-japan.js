@@ -1092,7 +1092,7 @@ function makeNationWorld(cfg){
       }
       if(ends.length>count){outsideByWay.set(row[0],ends);row[7]=points.slice()}
     }
-    const next=new Map(),previous=new Set();
+    const next=new Map(),previous=new Set(),groundRows=new Set();
     let nextKey=2000000000;
     for(const [row,overlay] of overlayRows){
       const candidates=outsideByWay.get(row[0]),points=row[7];
@@ -1132,7 +1132,14 @@ function makeNationWorld(cfg){
         // Convert the outside fragment once. An inside way can cross the
         // boundary repeatedly, and must stay in the same datum at both ends.
         if(datumRows.has(row)&&!datumRows.has(end.row)){
-          for(let j=0;j<other.length;j+=4)other[j+2]+=terrain(other[j],other[j+1]);
+          // A terrain-derived absolute height is still replaceable outside
+          // the city. Preserve authored approach offsets and structures.
+          let ground=end.row[3]===0;
+          for(let j=0;j<other.length;j+=4){
+            if(other[j+2]!==0)ground=false;
+            other[j+2]+=terrain(other[j],other[j+1]);
+          }
+          if(ground)groundRows.add(end.row);
           datumRows.add(end.row);
         }
         end.used=true;
@@ -1152,7 +1159,9 @@ function makeNationWorld(cfg){
         if(key>=2000000000&&key<nextKey&&(i===0)!==end.start&&
           row[2]===end.row[2]&&row[4]===end.row[4]&&row[5]===end.row[5]&&row[6]===end.row[6]){
           const left=i===0?end.row:row,right=i===0?row:end.row;
-          next.set(left,right);previous.add(right);seams.add(key);
+          next.set(left,right);previous.add(right);
+          // Direction along the merged way towards the national fragment.
+          seams.set(key,groundRows.has(end.row)?(right===end.row?1:-1):0);
         }
       }
     }
@@ -1302,7 +1311,7 @@ function makeNationWorld(cfg){
         if((!keepBld||keepBld(b))&&!overlays.some(o=>o.data.mask.contains(b[0],b[1])))blds.push(b);
       }
     }
-    const seams=new Set();
+    const seams=new Map();
     // Apply the OSM fallback to the working rows only. Keep the cached
     // regional and trunk packs, measured widths and explicit lane counts.
     if(N.key==='nz'&&typeof NZ_SH35_TWO_LANE!=='undefined')for(let i=0;i<roads.length;i++){
@@ -1440,13 +1449,16 @@ function makeNationWorld(cfg){
   const yieldFrame=()=>new Promise(r=>{let done=false;const go=()=>{if(!done){done=true;r()}};requestAnimationFrame(go);setTimeout(go,0)});
   // 高清包的纵断面已平滑，全国包保存的是相对 DEM 的原始偏移。
   // 先合并重叠过渡区，再按弧长重采样，真实路口和道路端点是固定控制点。
-  function blendOverlayGrades(roads,positions,junctions,seams){
+  function blendOverlayGrades(roads,positions,junctions,{seams,roadProfiles,measuredRoadProfiles}){
     if(!seams.size)return;
-    const cuts=new Set();
-    for(const key of seams)for(const i of junctions.get(key)||[])cuts.add(i);
+    const cuts=new Map();
+    for(const [key,side] of seams)for(const i of junctions.get(key)||[])cuts.set(i,side);
     const P=positions,height=i=>P[4*i+1];
     for(const rd of roads){
       if(rd.structure!==0||!rd.anchors.some(i=>cuts.has(i)))continue;
+      const profile=roadProfiles?.get(rd.id);
+      if(profile&&rd.datum&&!rd.passage&&!rd.scenic&&!measuredRoadProfiles?.[rd.id]&&!hillProfiles?.[rd.id])
+        RallyRuntime.applyStitchedProfile(profile,rd,P,cuts);
       // The national projection is rounded to Float32 before rendering.
       // Short boundary fragments need the actual run of those vertices.
       const runAt=new Float64Array(rd._end-rd._start+1),d=i=>runAt[i-rd._start];
@@ -1766,7 +1778,7 @@ function makeNationWorld(cfg){
         levels[k]=Math.round((y-ground)*100);
       }
     }
-    if(map.seams?.size)blendOverlayGrades(roads,positions,junctions,map.seams);
+    if(map.seams?.size)blendOverlayGrades(roads,positions,junctions,map);
     if(map.roadProfiles?.size)
       yield* RallyRuntime.applyRoadProfiles(map.roadProfiles,positions,levels,roadOf,roads,junctionBySample,due);
     if(hillProfiles)RallyRuntime.applyHillProfiles(hillProfiles,positions,levels,roadOf,roads,junctionBySample);
