@@ -22,7 +22,7 @@
 图纸是收灯状态。升灯后圆灯中心距、黑色灯座和盖板外伸量由以下照片估算，照片只用于比例和遮挡检查。
 
 - [1990 年原车正面](photos/raised-front-1990.jpg)（[Car and Driver](https://www.caranddriver.com/news/a60872816/1990-mazda-miata-bring-a-trailer-auction/)）与[原厂修复车前视](photos/raised-front-factory-restoration.jpg)（[Road & Track](https://www.roadandtrack.com/reviews/a64451037/mazda-miata-na-classic-factory-restored-drive/)）。第一张按 540 px 宽预览，两灯中心距约 213 px，车宽约 338 px。模型取中心距 1044 mm，约为车宽的 62%，圆灯直径 176 mm，中心离地 744 mm。
-- [开灯斜前方](photos/raised-three-quarter-1990.jpg)（[Cars & Bids](https://carsandbids.com/auctions/3y01AVdM/1990-mazda-mx-5-miata)）与[低角度侧前方](photos/raised-low-1990.jpg)（[Classic.com](https://www.classic.com/veh/1990-mazda-mx-5-miata-5-speed-jm1na3516l0143884-WjZw7NW/)）。盖板前沿从内向外降 21 mm，略伸出黑色灯架。灯座侧板直接连到机盖。前杠白色示宽灯单独用材质，夜间照明中心仍取圆灯。
+- [开灯斜前方](photos/raised-three-quarter-1990.jpg)（[Cars & Bids](https://carsandbids.com/auctions/3y01AVdM/1990-mazda-mx-5-miata)）与[低角度侧前方](photos/raised-low-1990.jpg)（[Classic.com](https://www.classic.com/veh/1990-mazda-mx-5-miata-5-speed-jm1na3516l0143884-WjZw7NW/)）。盖板前沿从内向外降 21 mm，略伸出黑色灯架。灯座侧板直接连到机盖。前杠示宽灯为横向椭圆浅凸透镜，按保险杠各个车身折面裁分并以共享法线平滑过渡，贴合并固定在车身上。夜间照明中心仍取圆灯。
 - [同代收灯斜前方](photos/front-three-quarter.jpg)（原项目资料，原始网址待核）与[车尾](photos/rear-three-quarter.jpg)（[Carsensor](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F001_M005_2_L.jpg)）用于检查进气口、舱盖和尾灯。
 
 ## 翻灯控制与动画
@@ -35,7 +35,7 @@
 
 [两款整车 Blender 场景](docs/NA-roadsters.blend)包含车身、座舱和四轮，不含驾驶员。每车单独分组，局部原点为轴间中点。按空格播放 1–72 帧翻灯动画，灯架父节点为 Headlight pivot。该场景是游戏网格的可编辑副本，轮圈使用简化材质。当前游戏中的车身各 675 个三角面，车轮和驾驶员另计。旧场景需重新导出才能包含下面的风挡与进气口修正。
 
-风挡外框按正视线稿校准，根部半宽 667 mm、顶边半宽 565 mm，根部与顶边分别位于离地 800 mm、1190 mm。玻璃沿宽度与高度各加密采样并形成横向弧面，横向弧度和俯视线稿相符。侧边保留 A 柱外倾，玻璃和边框共用采样点。闭合翻灯盖增加细缝线，对应俯视图中的盖板边界。照片用于核对翻灯状态下的灯座比例与曲面观感。
+风挡外框按正视线稿校准，根部半宽 667 mm、顶边半宽 565 mm，根部与顶边分别位于离地 800 mm、1190 mm。玻璃沿宽度与高度各加密采样并形成横向弧面，横向弧度和俯视线稿相符。侧边保留 A 柱外倾，玻璃和边框共用采样点。闭合翻灯盖增加细缝线，对应俯视图中的盖板边界。示宽灯贴合保险杠各面并带有浅凸曲面，测试检查灯面曲率、车身间隙和翻灯时的位置固定。照片用于核对翻灯状态下的灯座比例与曲面观感。
 
 前杠最前截面高为 475 mm，与 Blender 车头脚本一致。下进气口沿实际前杠三角面裁切后向前偏移 5 mm，避免跨转角的面穿入车漆并被遮成三个开口。`tests/na-body.test.mjs` 检查弧线、窗框接合、玻璃法线、前杠接缝和进气口连续性。
 

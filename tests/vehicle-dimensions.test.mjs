@@ -1909,7 +1909,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gt86',845,825],['gr86',865,825],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],
     ['city13',745,620],['zc31s',755,620],
-    ['s2000',800,935],['na6',819,886,675],['na8',819,871,675],['nb1',800,890],['nb8',800,890],
+    ['s2000',800,935],['na6',819,886,700],['na8',819,871,700],['nb1',800,890],['nb8',800,890],
     ['nc1',780,890],['nc',800,890],['nd',755,850],
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -2528,7 +2528,7 @@ test('NA beams originate in the raised round lamps, above the separate marker le
       };
       assert.equal(hit(.522,.744),lens);
       assert.notEqual(hit(.423,.744),lens);
-      const marker=hit(.51,.522);
+      const marker=hit(.51,.554);
       assert.ok(marker&&marker!==lens&&marker.material!==models[id].paint);
     }
   }
