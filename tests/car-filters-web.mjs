@@ -100,7 +100,13 @@ async function run(width, height, lang) {
     }
     await shot('va');
     await input(home).fill('MX5');
-    await result(home,['na8','nb1','nb8','nc1','nc','nd']);
+    await result(home,['na6','na8','nb1','nb8','nc1','nc','nd']);
+    await input(home).fill('NA');
+    await result(home,['na6','na8']);
+    for (const [id,info] of [['na6','120 PS · 940 kg'],['na8','130 PS · 990 kg']]) {
+      assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
+    }
+    await input(home).fill('MX5');
     const nd = await home.locator('[data-home-car="nd"]').innerText();
     assert.match(nd, /ND 2\.0 SP/);
     assert.match(nd, /184 PS · 1064 kg/);

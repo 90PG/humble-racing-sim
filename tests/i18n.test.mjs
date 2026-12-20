@@ -56,7 +56,9 @@ test('shared template keys match and only NZ exposes terrain downloads',()=>{
     assert.ok(b.delete('dem.'+key),key);
   }
   // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移
-  const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.scrollTrackL.aria','home.scrollTrackR.aria','home.chips.aria','home.start','boot.logo','help.d.car']);
+  const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.scrollTrackL.aria','home.scrollTrackR.aria','home.chips.aria','home.start','boot.logo','help.d.car',
+    // NZ 版支持竖屏不再有横屏锁遮罩（portrait.* 仅 page.html 使用）
+    'portrait.title','portrait.sub']);
   const HD_ONLY=new Set(['doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.startNz','boot.logoNz',
     'hud.g.front','hud.g.back','hud.g.left','hud.g.right','hud.g.description',
     'view.dashboard','view.dashboard.universal','view.dashboard.personal','view.dashboard.hint',

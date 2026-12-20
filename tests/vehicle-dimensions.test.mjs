@@ -956,12 +956,16 @@ test('2015 Hilux SR5 lamps meet the tapered grille and sweep back above the arch
   }
 });
 
-const roadsters=['s2000','na8','nb1','nb8','nc1','nc','nd'];
+const roadsters=['s2000','na6','na8','nb1','nb8','nc1','nc','nd'];
 
-test('wrapped front and rear lamps stay visible past the bumper and trim',()=>{
+test('wrapped front and rear lamps stay visible past the bumper and trim',t=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
   for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
+    if(shell.popups){
+      shell.popups.setTravel(1);
+      t.after(()=>{shell.popups.setTravel(0);shell.updateMatrixWorld(true)});
+    }
     shell.updateMatrixWorld(true);
     for(const sign of [1,-1]){
       const material=sign>0?shell.userData.headlamps.head:player.tail;
@@ -1905,7 +1909,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gt86',845,825],['gr86',865,825],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],
     ['city13',745,620],['zc31s',755,620],
-    ['s2000',800,935],['na8',819,871],['nb1',800,890],['nb8',800,890],
+    ['s2000',800,935],['na6',819,886],['na8',819,871],['nb1',800,890],['nb8',800,890],
     ['nc1',780,890],['nc',800,890],['nd',755,850],
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -2414,7 +2418,7 @@ test('inset lamp edges meet the painted facets and remain clear near every corne
     }
     for(const sign of (roadsters.includes(id)||id==='x6mf96'||CAR_SHAPES[id].mesh)?[1,-1]:[1]){
       // The NA headlight stands on a separate pop-up housing.
-      if(sign===1&&id==='na8')continue;
+      if(sign===1&&['na6','na8'].includes(id))continue;
       const material=sign===1?shell.userData.headlamps.head:player.tail;
       const lamp=shell.children.find(m=>m.material===material),lens=edges(lamp);
       for(const {a,b,points,normal,reverse} of lens.values()){
@@ -2434,6 +2438,98 @@ test('inset lamp edges meet the painted facets and remain clear near every corne
           }
         }
       }
+    }
+  }
+});
+
+test('NA lids close flush, reverse in flight and follow the next daylight transition',()=>{
+  for(const id of ['na6','na8']){
+    const car=makeCar(id,true),p=car.popups,{shell,paint}=car.models[id];
+    assert.equal(p.travel,0);
+    const moving=shell.children.filter(part=>part.userData.popup);
+    assert.equal(moving.length,3);
+    const ray=new T.Raycaster();
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      for(const z of [1.51,1.60,1.69])for(const x of [.42,.522,.62]){
+        ray.set(new T.Vector3(side*x,2,z),new T.Vector3(0,-1,0));
+        const [hit]=ray.intersectObject(shell);
+        assert.equal(hit.object.material,paint);
+        assert.ok(hit.object.userData.popup);
+        mm(hit.point.y,710-(z-1.45)*250,id+' flush lid');
+      }
+    }
+    p.up=true;
+    p.update(.23,false);
+    assert.equal(p.travel,.5);
+    assert.equal(p.beam,0);
+    shell.updateMatrixWorld(true);
+    for(const mesh of moving){
+      const hinge=new T.Vector3(0,.71,1.45);
+      assert.ok(mesh.localToWorld(hinge.clone()).distanceTo(hinge)<1e-6);
+      assert.ok(Math.abs(mesh.rotation.x-CAR_SHAPES[id].bonnetMesh.closedAngle/2)<1e-6);
+    }
+    p.up=false;
+    p.update(.115,false);
+    assert.equal(p.travel,.25);
+    p.update(.5,false);
+    assert.equal(p.travel,0);
+    for(let i=0;i<30;i++)p.update(1/60,true);
+    assert.equal(p.travel,1);
+    assert.equal(p.beam,1);
+    p.up=false;
+    p.update(.5,true);
+    assert.equal(p.beam,0);
+    p.update(.5,false);
+    p.update(.5,true);
+    assert.equal(p.travel,1);
+    p.update(.5,false);
+    assert.equal(p.travel,0);
+  }
+});
+
+test('NA traffic lamps use the sky independently of the player hinge',()=>{
+  const fleet=trafficMeshes({T,scene:new T.Scene(),models,shapes:CAR_SHAPES,capacity:2,shadow:new T.Texture(),ground:()=>0});
+  const car={id:1,type:'na6',x:0,y:0,z:0,yaw:0,fx:0,fz:1,halfWidth:.8375,halfLength:2.02,style:0,edge:{from:0}};
+  const pose=new T.Matrix4(),origin={x:0,z:0};
+  try{
+    for(const travel of [0,.5,1]){
+      fleet.render([car],origin,0,1,travel);
+      for(const part of ['head','popup-paint','popup-trim']){
+        const m=fleet.meshes.find(o=>o.name==='Traffic na6 '+part);
+        assert.equal(m.count,1);
+        m.getMatrixAt(0,pose);
+        assert.ok(Math.abs(pose.elements[5]-Math.cos((1-travel)*CAR_SHAPES.na6.bonnetMesh.closedAngle))<1e-6);
+      }
+      assert.equal(models.na6.shell.popups.travel,0);
+    }
+  }finally{fleet.dispose()}
+});
+
+test('NA beams originate in the raised round lamps, above the separate marker lenses',t=>{
+  const ray=new T.Raycaster();
+  for(const id of ['na6','na8']){
+    const {shell}=models[id];
+    if(shell.popups){
+      shell.popups.setTravel(1);
+      t.after(()=>{shell.popups.setTravel(0);shell.updateMatrixWorld(true)});
+    }
+    shell.updateMatrixWorld(true);
+    const {head,center}=shell.userData.headlamps;
+    mm(center.x,522,id+' offset');
+    mm(center.y,744,id+' height');
+    const lens=shell.children.find(m=>m.material===head);
+    const bounds=new T.Box3().setFromObject(lens,true);
+    mm(bounds.max.y-bounds.min.y,176,id+' diameter');
+    for(const side of [-1,1]){
+      const hit=(x,y)=>{
+        ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+        return ray.intersectObject(shell)[0]?.object;
+      };
+      assert.equal(hit(.522,.744),lens);
+      assert.notEqual(hit(.423,.744),lens);
+      const marker=hit(.51,.522);
+      assert.ok(marker&&marker!==lens&&marker.material!==models[id].paint);
     }
   }
 });

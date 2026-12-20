@@ -87,6 +87,7 @@ const factory={
   fit14:blade(10,.10,.06,{hub:.33,lip:.07,lugs:4,step:.04}),
   fit20:spoke(5,[[.34,0,.19],[.59,.03,.15],[.87,.11,.165],[.98,.16,.215]],{hub:.42,lip:.07,lugs:4,channel:true}),
   s2000:spoke(5,[[.265,0,.134],[.44,0,.081],[.78,0,.072],[.95,0,.102]],{lip:.086,dish:.057,ridge:.34}),
+  na6:spoke(7,[[.29,0,.128],[.52,0,.084],[.79,0,.066],[.91,0,.092]],{hub:.35,lip:.14,step:.058,lugs:4}),
   na8:mesh(14,.33,{lip:.15,step:.073,cap:.24,lugs:4}),
   gryaris:twins(5,[[.25,.047,.043],[.47,.117,.043],[.73,.184,.037],[.96,.276,.057]],{lip:.062,dish:.095,channel:true}),
   // ZN6 GT Limited 17×7J，双五辐切削亮面。见 Toyota-GT86/photos/uk-wheel.jpg。
@@ -251,6 +252,11 @@ const factoryOptions={
     pair(5,.136,.042,{hub:.327,lip:.089,dish:.077}),
     blade(10,.049,.042,{lip:.082,channel:true,color:graphite}),
     pair(5,.233,.039,{hub:.331,lip:.065,color:0x929ba1})
+  ],
+  na6:[
+    vents(12,.448,.164,{cap:.215,color:silver}),
+    blade(8,.092,.072,{hub:.353,lip:.145,step:.067,color:graphite}),
+    pair(5,.196,.047,{hub:.328,lip:.119,dish:.075,color:white})
   ],
   na8:[
     blade(7,.095,.073,{hub:.359,lip:.158,step:.063,ridge:.51,color:silver}),

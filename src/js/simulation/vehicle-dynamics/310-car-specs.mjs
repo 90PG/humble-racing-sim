@@ -20,7 +20,7 @@ export function createPowertrain(context){
   //   wrxsti / wrx  日规 VA 前期 VAB Type S 与 VAG 2.0GT-S。后者采用同代海外 WRX 的 6MT 传动。
   //   ek9     Honda Civic Type R（EK9，B16B 1.6L 自吸，185 PS/160 N·m）。
   //   s2000   Honda S2000（AP1，日规 1999，F20C 2.0L 自吸，250 PS/22.2 kgf·m）。
-  //   na8     Mazda Roadster（NA8C，1993 日规 S Special，BP-ZE 1.8L，130 PS/16 kgf·m）。
+  //   na6 / na8  Mazda Roadster（1989 NA6CE 标准版 / 1993 NA8C Spec V，5MT）。
   //   gryaris Toyota GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T，6MT）。
   //   gt86    Toyota 86 GT Limited（2012 日规 ZN6，FA20 2.0L 自吸，6MT）。
   //   gr86    Toyota GR86 RZ（2021 日规 ZN8，FA24 2.4L 自吸，6MT）。
@@ -77,7 +77,8 @@ export function createPowertrain(context){
     wrx:'斯巴鲁 WRX S4 2.0GT-S（VA 日规 2014 VAG，FA20 DIT 2.0T，300 PS，海外 WRX 6MT 移植）',
     ek9:'本田思域 Type R（EK9，B16B 1.6L 自吸，185 PS）',
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
-    na8:'马自达 Roadster（NA8C 1993 日规 S Special，BP-ZE 1.8L，130 PS）',
+    na6:'马自达 MX-5 Roadster（NA6CE 1989 标准版，B6-ZE 1.6L，120 PS，5MT，开放式后差速器）',
+    na8:'马自达 MX-5 Roadster（NA8C 1993 日规 Spec V，BP-ZE 1.8L，130 PS，5MT，LSD）',
     gryaris:'丰田 GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T 三缸）',
     gt86:'丰田 86 GT Limited（2012 日规 ZN6，FA20 2.0L 水平对置，200 PS）',
     gr86:'丰田 GR86 RZ（2021 日规 ZN8，FA24 2.4L 水平对置，235 PS）',
@@ -661,17 +662,30 @@ export function createPowertrain(context){
       // 每角等效轮上刚度、阻尼、悬挂总压缩行程，以及重心、制动和气动等为仿真估计。
       suspK:30500,suspD:2850,travel:.185
     },
-    na8:{
-      id:'na8',name:'翻灯轻型敞篷 · 后驱',tag:'翻灯敞篷',cyl:4,drive:'rwd',
+    na6:{
+      id:'na6',name:'NA 1.6 标准版 · 翻灯敞篷',tag:'NA 1.6 标准版',cyl:4,drive:'rwd',
       paintColor:0xd33f34,caliperColor:0x818890,
-      // 原型：Mazda Roadster（NA8C，1993 日规 S Special，BP-ZE 1.8L，130 PS/16 kgf·m）
-      // 1993.09 日规 E-NA8C S Special 五速，BP-ZE (RS)，185/60R14 82H 四轮等宽。
+      // 1989 NA6CE 5MT。按游戏配置保留开放式后桥（不设 diff），与日规目录的限滑配置有别。
+      wheelbase:2.265,bodyLength:3.97,mass:940,cgHeight:.47,wheelR:.289,wdF:.515,tw:1.4125,axleTracks:[1.405,1.420],
+      brakeForce:13600,brakeBias:.62,maxSteer:.59,rollF:.66,bal:.05,
+      tyreW:[185,185],tyreProfile:[[60,14],[60,14]],tire:8,
+      maxRpm:7200,redline:7000,shiftUp:6990,shiftDn:3750,idleRpm:850,launchRpm:4400,pedalRate:9,shiftTime:.29,
+      gears:[3.136,1.888,1.330,1,.814],final:4.3,reverseRatio:3.758*4.3,
+      // B6-ZE 137.3 N·m / 5500 rpm、120 PS / 6500 rpm。其余扭矩点和底盘参数为仿真估计。
+      torqueCurve:[[850,56],[1800,91],[2700,109],[3700,122],[4500,130],[5500,137.3],[6100,134],[6500,129.67],[7000,112],[7200,99]],
+      topSpeed:185/3.6,speedLimiter:false,aeroDownforce:0,aeroDrag:.000372,
+      suspK:17500,suspD:1940,travel:.235
+    },
+    na8:{
+      id:'na8',name:'NA 1.8 Spec V · 翻灯敞篷',tag:'NA 1.8 Spec V',cyl:4,drive:'rwd',
+      paintColor:0x285345,caliperColor:0x818890,
+      // 1993.09 日规 E-NA8C V Special 五速，BP-ZE (RS)，原厂后桥 LSD，锁止比例为仿真估计。
       wheelbase:2.265,bodyLength:3.955,mass:990,cgHeight:.47,wheelR:.289,wdF:.52,tw:1.4125,axleTracks:[1.405,1.420],
       brakeForce:14500,brakeBias:.62,maxSteer:.59,rollF:.66,bal:.05, // 单轨等效舵角参考原厂 4.6 m 转弯半径
       tyreW:[185,185],tyreProfile:[[60,14],[60,14]],
       diff:{rear:{preload:0,lock:.21,coast:.10}},
       maxRpm:7200,redline:7000,shiftUp:6990,shiftDn:3600,idleRpm:850,launchRpm:4200,pedalRate:9,shiftTime:.29,
-      gears:[3.136,1.888,1.330,1,.814],final:4.1,
+      gears:[3.136,1.888,1.330,1,.814],final:4.1,reverseRatio:3.758*4.1,
       // 16.0 kgf·m / 4500 rpm，130 PS / 6500 rpm；其余扭矩点为拟合。
       torqueCurve:[[850,65],[1800,101],[2700,122],[3700,143],[4500,156.9],[5000,155],[5700,149],[6500,140.45],[7000,119],[7200,108]],
       topSpeed:190/3.6,speedLimiter:false,aeroDownforce:0,aeroDrag:.000353, // 早期 NA8C 的平路极速由可用动力和阻力决定

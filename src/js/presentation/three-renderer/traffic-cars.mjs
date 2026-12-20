@@ -12,7 +12,9 @@ function bakeModel(T,model,shape){
   function collect(node,parent,geometry=node.geometry,batchKey){
     if(cargo&&cargo.loads[node.name]===node&&!batchKey)return;
     const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
-    if(node.isMesh){
+    // 活动车灯按升起姿态烘焙，车流实例另用天空时钟，不能继承玩家的手动开关。
+    if(node.userData.popup)local.identity();
+    else if(node.isMesh){
       local.makeRotationFromQuaternion(node.quaternion).setPosition(node.position);
       local.scale(node.scale);
     }
@@ -22,7 +24,7 @@ function bakeModel(T,model,shape){
       const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         m.roughness<.25?'glass':'trim';
-      const name=batchKey??busMarks.get(node)??busPaint.get(m)??(trailer?'semi-'+key:key);
+      const name=batchKey??busMarks.get(node)??busPaint.get(m)??(node.userData.popup&&key!=='head'?'popup-'+key:trailer?'semi-'+key:key);
       // 保留原厂车漆和弧面玻璃的法线，避免车流模型反光沿三角面分裂。
       const keepNormals=key==='paint'||(key==='glass'&&(shape.glassCurve||shape.mesh));
       if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:keepNormals?[]:null});
@@ -118,12 +120,16 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     const group={};
     for(const [key,geo] of Object.entries(parts)){
       const count=key==='bogie'?model.trailer.axles.length:key==='rearWheels'&&model.wheels.length===6?2:1;
-      const material=model.shell.busPaint?.[key]||model.shell.busMarks?.[key]?materials.paint:materials[key.replace('semi-','')];
+      const material=model.shell.busPaint?.[key]||model.shell.busMarks?.[key]?materials.paint:materials[key.replace(/^(semi|popup)-/,'')];
       const m=group[key]=batch(type+' '+key,geo,material??standard(.76,.12),capacity*count);
       m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
     }
     // Open tractors have no glass batch.
-    group.fixed=[group.paint,group.trim,group.head,group.tail];
+    group.fixed=[group.paint,group.trim,group.tail];
+    if(model.shell.popups){
+      group.popupMatrix=new T.Matrix4();
+      group.popupTransform=model.shell.popups.transform;
+    }else group.fixed.push(group.head);
     if(group.glass)group.fixed.push(group.glass);
     if(type==='bus'){
       group.busPaint=Object.keys(model.shell.busPaint);
@@ -251,7 +257,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     floor.setMatrixAt(floor.count++,matrix.multiplyMatrices(dummy.matrix,offset));
     if(blinkOn)lens(blink,c.indicator*.65,1.105-rig.height,rig.front-rig.length-.054);
   }
-  function render(cars,player,time,lamps){
+  function render(cars,player,time,lamps,popupTravel=lamps>.12?1:0){
     for(const m of meshes)m.count=0;
     for(const c of cars){
       const group=fleet.get(c.type)??build(c.type);
@@ -270,6 +276,18 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
       tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
       for(const mesh of group.fixed)mesh.setMatrixAt(mesh.count++,dummy.matrix);
+      if(group.popupMatrix){
+        if(group.travel!==popupTravel){
+          group.popupTransform(group.popupMatrix,popupTravel);
+          group.travel=popupTravel;
+        }
+        const lid=group['popup-paint'],pod=group['popup-trim'];
+        matrix.multiplyMatrices(dummy.matrix,group.popupMatrix);
+        lid.setColorAt(lid.count,paint.set(colors[c.style]));
+        lid.setMatrixAt(lid.count++,matrix);
+        pod.setMatrixAt(pod.count++,matrix);
+        head.setMatrixAt(head.count++,matrix);
+      }
       if(group.pickLoad){
         // The same trip can leave the visible tile set and return later.
         const load=group[c.livestock??group.pickLoad((Math.imul(c.profileId??c.id,2654435761)>>>0)/4294967296)];
@@ -299,7 +317,8 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
   }
   function spill(uniforms,player,lamps){
     if(!lamps)return;
-    for(const {paint:bodies,front} of fleet.values())for(let i=0;i<bodies.count&&uniforms.count.value<uniforms.poses.value.length;i++){
+    for(const {paint:bodies,front,travel} of fleet.values())for(let i=0;i<bodies.count&&uniforms.count.value<uniforms.poses.value.length;i++){
+      if(travel!=null&&travel<=.8)break;
       bodies.getMatrixAt(i,matrix);
       // Road lighting consumes world-space poses, including the batch origin.
       matrix.elements[12]+=bodies.position.x;
@@ -308,7 +327,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
       const j=uniforms.count.value++;
       const inverse=uniforms.poses.value[j].copy(matrix).invert();
       inverse.elements[14]-=front.z;
-      uniforms.colors.value[j].setScalar(.55*lamps);
+      uniforms.colors.value[j].setScalar(.55*(travel==null?lamps:(travel-.8)*5));
     }
   }
   function dispose(){

@@ -65,7 +65,7 @@ test('search matches localized names, prototype codes and aliases independent of
     setLang(lang);
     for (const [query, id] of [
       ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
-      ['G80 m3', 'm3g80'], ['NA8', 'na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
+      ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
@@ -91,7 +91,8 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'VAB EJ207'})), ['wrxsti']);
     assert.deepEqual(ids(browse({query:'VAG FA20'})), ['wrx']);
     assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
-    for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na8','nb1','nb8','nc1','nc','nd']);
+    assert.deepEqual(ids(browse({query:'NA'})), ['na6','na8']);
+    for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na6','na8','nb1','nb8','nc1','nc','nd']);
     assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
     assert.deepEqual(ids(browse({query:'MX5 后期'})), ['nb8','nc']);
     assert.deepEqual(ids(browse({query:'NB MX5'})), ['nb1','nb8']);
@@ -287,4 +288,27 @@ test('bands include their lower bounds, sorting is stable and acceleration runs 
   assert.deepEqual(calls, [['e90','tarmac'],['c6z06','tarmac']]);
   assert.deepEqual(ids(browse({sort:'sprint'})), ['taycan','c6z06','e90','ek9']);
   assert.deepEqual(ids(browse()), order);
+});
+
+test('NA roadsters have separate factory differentials and restore them after upgrades', async () => {
+  const {game, peaks} = await garage();
+  const {CAR_SPECS, applySpec} = game.simulation;
+  const {na6,na8} = CAR_SPECS;
+  assert.deepEqual([peaks(na6).ps,na6.mass,na6.final], [120,940,4.3]);
+  assert.deepEqual([peaks(na8).ps,na8.mass,na8.final], [130,990,4.1]);
+  const stock = () => {
+    assert.equal(na6.diff?.rear, undefined);
+    assert.deepEqual(na8.diff.rear, {preload:0,lock:.21,coast:.10});
+  };
+  stock();
+  for (const id of ['na6','na8']) {
+    game.settings.upgrades[id].l=1;
+    applySpec(id);
+    assert.equal(CAR_SPECS[id].diff.rear.lock,.35);
+    if(id==='na6')assert.equal(na8.diff.rear.lock,.21);
+    else assert.equal(na6.diff?.rear,undefined);
+    game.settings.upgrades[id].l=0;
+    applySpec(id);
+    stock();
+  }
 });

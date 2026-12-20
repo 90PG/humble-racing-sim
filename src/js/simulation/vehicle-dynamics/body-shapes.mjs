@@ -1,4 +1,5 @@
 'use strict';
+import {naNose} from './na-nose.mjs';
 import {e60Nose} from './e60-nose.mjs';
 import {rearWingFits} from './rear-wings.mjs';
 import {evo3Mesh,evo3Roofline,evo3SideGlass} from './evo3-mesh.mjs';
@@ -273,6 +274,25 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
     windscreen:[fy,fw-fi-flare,cowl,height,wide,top],
     cabin:[[fy,fw-fi-flare,back,cowl,rw-ri-flare,ry],[height,wide,back+.12,top,wide,ry]]
   };
+}
+
+// 共用同代开篷四视图。前翼、机盖隆起、升起的翻灯和示宽灯由 Blender 共边建模。
+// 截面与前杠接缝见 reference/blueprints/Mazda-MX-5-NA8C/docs/model.py。
+function naRoadster(specV){
+  return roadsterShape({
+    rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,softTopCover:true,headIntensity:.51,
+    sill:.138,frontSill:.189,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
+    sections:[[-1.544,.832,.69],[-1.1325,.836,.69],[-.893,.796,.65,.018],
+      [.419,.78,.65,.018],[1.1325,.809,.69],[1.525,.715,.612]],
+    // NA6CE 比 NA8C 长 15 mm，按同轴距估在后杠上。
+    tail:{z:specV?-2.0035:-2.0185,bend:.602,curve:[.305,.037],corner:.23,
+      outline:[[.334,.612,.658],[.376,.572,.699],[.602,.572,.699],[.655,.579,.69],[.698,.605,.659]],
+      rows:[[.802,.099],[.513,.068],[.464,0],[.319,.013],[.221,.072]]},
+    frontIndicator:[.557,.519,1.88],indicatorSize:[.093,.041],
+    bonnetMesh:naNose,nose:[1.9515,.615,.475],noseEdge:naNose.edge,
+    noseSlope:[.022,.122],valanceInset:.108,
+    opening:.601,windscreenTop:[1.19,.565,-.029],windscreenFrame:.034,seat:-.437
+  });
 }
 
 // GF-NB8C / GH-NB8C，日规 RS。两款按四孔轮毂的开篷 NB 共用车身和单色灯罩。
@@ -617,19 +637,8 @@ const CAR_SHAPES={
       rows:[[.68,.19],[.491,0],[.182,.039]]},
     opening:.621,windscreenTop:[1.24,.569,-.161],windscreenFrame:.038,seat:-.523,hoop:1.1
   }),
-  // 1993 日规 NA8C S Special，按同代开篷图校准。https://getoutlines.com/blueprints/3201/1995-mazda-mx-5-miata-cabriolet-blueprints
-  na8:roadsterShape({
-    rimColor:0xc8c6bb,sill:.138,frontSill:.183,sideTaper:.076,headIntensity:.51,
-    halfWidth:.8375,shoulder:.76,nose:[1.9515,.614,.484],
-    sections:[[-1.544,.811,.692],[-1.1325,.826,.692],[-.871,.797,.664],
-      [.419,.765,.638],[1.1325,.745,.695],[1.525,.661,.595]],
-    tail:{z:-2.0035,bend:.607,curve:[.301,.044],corner:.229,
-      outline:[[.336,.611,.658],[.391,.566,.706],[.607,.569,.706],[.678,.576,.699],[.724,.601,.661]],
-      rows:[[.777,.101],[.503,.072],[.454,0],[.302,.012],[.216,.062]]},
-    noseEdge:[[0,1.9515],[.321,1.9515],[.566,1.905],[.714,1.832],[.8,1.698]],
-    noseSlope:[.032,.071],valanceInset:.104,
-    opening:.594,windscreenTop:[1.19,.568,-.023],windscreenFrame:.037,seat:-.423
-  }),
+  na6:naRoadster(false),
+  na8:naRoadster(true),
   // 2020 欧规三门 Circuit Pack。按轴距标定侧视，估算前悬 805 mm、后悬 630 mm。
   gryaris:{
     mesh:grYarisMesh,roofline:grYarisRoofline,sideGlass:grYarisSideGlass,

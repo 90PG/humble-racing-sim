@@ -34,6 +34,11 @@ function garagePhoto(type,view){
   }else{
     const shell=model.shell.clone();
     shell.visible=true;
+    // 选车图保持升灯展示，不借用行驶中尚未走完的灯架姿态。
+    if(model.shell.popups)for(const part of shell.children)if(part.userData.popup){
+      part.position.set(0,0,0);
+      part.quaternion.identity();
+    }
     group.add(shell);
     if(model.trailer){
       const trailer=model.trailer.pivot.clone();
