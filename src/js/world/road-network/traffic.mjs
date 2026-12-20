@@ -4,6 +4,7 @@ import {journeyFor,bindJourney,advanceJourney,trafficReplica} from './traffic-tr
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
 import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSameLevel,directedTrafficTrip} from './traffic-route.mjs';
 import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
+import {createTrafficReestimateQueue} from './traffic-reestimate.mjs';
 
 import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
@@ -175,6 +176,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   let size=track.samples.length;
   const buffer=[],origins=[],originStreets=[],stops=new Set(),departed=new Map();
   let serviceTime=0;
+  const reestimate=createTrafficReestimateQueue({cooldown:2,max:256});
   let automatic=false,caution=0,hourNow=12,hoursTotal=0,prevHour=null,serviceEpoch,previousMode;
   const dispatched=new Set();
   // 巴士排班：线路端点在地址流里逐字匹配（nz-addr-*.gz 的真实街道名），
@@ -319,7 +321,13 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const edges=c.trip.edges;
     let e=edges[c.index];
     const reports=track.reports?.segments;
-    if(reports?.get(Math.min(e.from,e.to))?.closed){c.speed=0;c.updated=elapsed;return true}
+    if(reports?.get(Math.min(e.from,e.to))?.closed){
+      reestimate.enqueue(c.id,()=>{
+        const route=directedTrafficTrip(track,[e.from],[c.destination],{limit:2048,minLength:1});
+        const result=route?.run({remaining:2048});
+        return result?{route:result.edges}: {reason:'blocked'};
+      },elapsed);
+      c.speed=0;c.updated=elapsed;return true}
     c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6,c.cap??Infinity);
     let travel=dt*c.speed;
     if(c.serviceStops)travel=serviceTravel(c,travel);
@@ -439,6 +447,14 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   }
   function tickPlayers(dt,time,rows,mode,environment){
     serviceTime=time;
+    // At most four route searches per simulation step. A failed search remains
+    // stopped and may be retried after the queue cooldown.
+    for(const result of reestimate.drain(4,elapsed)){
+      const c=population.find(row=>row.id===result.id);
+      if(!c||!result.route?.length)continue;
+      c.trip={edges:result.route,length:result.route.reduce((n,e)=>n+e.length,0),partial:false};
+      c.index=0;c.offset=0;c.mileage=0;c.journey=journeyFor(graph,c.trip);
+    }
     const conditions=trafficConditions(mode,environment);
     if(environment?.hour!=null){
       hourNow=Math.floor(environment.hour);
@@ -654,5 +670,5 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     rendered.length=0;
     for(const c of cars)if(intersects(c))rendered.push(c);
   }
-  return {role,round,profiles,demand,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {role,round,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }
