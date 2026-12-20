@@ -45,7 +45,7 @@ export function createPowertrain(context){
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
     dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
     eg6:'本田 Civic SiR（EG6 1993 日规，B16A，170 PS）',
-    gtir:'日产 Pulsar GTI-R（RNN14 日规，SR20DET，230 PS）',
+    gtir:'日产 Pulsar GTI-R（RNN14 1991 日规，SR20DET，230 PS）',
     fit01:'本田 Fit 1.5W（CBA-GD3 2004 日规，L15A 1.5L 自吸，5MT，110 PS）',
     fit08:'本田 Fit 1.5 RS（DBA-GE8 2007 日规，L15A 1.5L 自吸，5MT，120 PS）',
     fit14:'本田 Fit 1.5 RS（DBA-GK5 2017 后期日规，L15B 1.5L 自吸，6MT，132 PS）',
@@ -55,27 +55,27 @@ export function createPowertrain(context){
     r1:'雅马哈 YZF-R1（2026 日规，997 cc，147 kW）',
     cf450sr:'春风 450SR（中国版，449.5 cc，38 kW）',
     zx820rr:'张雪机车 820RR（中国版，818.8 cc，99 kW）',
-    fv2653:'三菱扶桑 Shogun FV2653J Hi Top 6×4（6R30T5）＋ TMC 三轴侧帘半挂',
-    fp1640:'三菱扶桑 Shogun FP1640G 4×2（OM470）＋ TMC 12 Lock Quad 四轴骨架半挂',
-    mt03:'320 街车',
-    monkey125:'125 迷你街车',
-    mc22:'250 仿赛',
-    sv650:'650 街车',
-    gsxr750:'750 跑车',
-    vstrom650:'650 探险车',
-    c6z06:'雪佛兰 Corvette C6 Z06（LS7 7.0L V8，505 hp / 1421 kg）',
-    f458italia:'法拉利 458 Italia（F136 4.5L V8，570 PS）',
-    f458speciale:'法拉利 458 Speciale（605 PS / 1395 kg 赛道版）',
-    a3rally:'奥迪 A3 Sportback 拉力版（《飞驰人生3》电影车，EA888 2.0T 强化 · R5 量级）',
+    fv2653:'三菱扶桑 Shogun FV2653J Hi Top 6×4（现款世代，6R30T5）＋ TMC 三轴侧帘半挂',
+    fp1640:'三菱扶桑 Shogun FP1640G 4×2（现款世代，OM470）＋ TMC 12 Lock Quad 四轴骨架半挂',
+    mt03:'雅马哈 MT-03 ABS（8BL-RH25J，321 cc 直列双缸）',
+    monkey125:'本田 Monkey 125（8BJ-JB05，123 cc 单缸）',
+    mc22:'本田 CBR250RR（MC22，249 cc 直列四缸）',
+    sv650:'铃木 SV650 ABS（2025，645 cc V 型双缸）',
+    gsxr750:'铃木 GSX-R750（2025，750 cc 直列四缸）',
+    vstrom650:'铃木 V-Strom 650XT（2025，645 cc V 型双缸）',
+    c6z06:'雪佛兰 Corvette C6 Z06（2006，LS7 7.0L V8，505 hp / 1421 kg）',
+    f458italia:'法拉利 458 Italia（2009，F136 4.5L V8，570 PS）',
+    f458speciale:'法拉利 458 Speciale（2013，605 PS / 1395 kg 赛道版）',
+    a3rally:'奥迪 A3 Sportback 拉力版（《飞驰人生3》2024 电影车，EA888 2.0T 强化 · R5 量级）',
     e90323:'宝马 323i M Sport（E90 2007 日规前期四门，17 英寸 194M 双七辐，N52B25A 2.5L 自吸直六，177 PS，6AT）',
-    e90:'宝马 335i M-sport（E90 前期四门，18 英寸星形十五辐，N54B30 3.0T 双涡轮直六，306 PS）',
-    m3g80:'宝马 M3 Competition（G80，S58B30T0，510 PS / 1730 kg）',
-    x6mf96:'宝马 X6 M Competition（F96 LCI，S68 4.4T V8，625 PS / 750 N·m）',
-    taycan:'保时捷 Taycan（双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）',
+    e90:'宝马 335i M-sport（E90 2007 前期四门，18 英寸星形十五辐，N54B30 3.0T 双涡轮直六，306 PS）',
+    m3g80:'宝马 M3 Competition（G80 2021，S58B30T0，510 PS / 1730 kg）',
+    x6mf96:'宝马 X6 M Competition（F96 LCI 2023，S68 4.4T V8，625 PS / 750 N·m）',
+    taycan:'保时捷 Taycan（2020 首发世代，双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）',
     broncoraptor:'福特 Bronco Raptor（2022 美规四门硬顶，3.0L EcoBoost V6 双涡轮，424 PS，质量/轮胎配方为越野化标定）',
     wrxsti:'斯巴鲁 WRX STI Type S（VA 日规 2014 VAB，EJ207 2.0T，6MT，308 PS）',
     wrx:'斯巴鲁 WRX S4 2.0GT-S（VA 日规 2014 VAG，FA20 DIT 2.0T，300 PS，海外 WRX 6MT 移植）',
-    ek9:'本田思域 Type R（EK9，B16B 1.6L 自吸，185 PS）',
+    ek9:'本田思域 Type R（EK9 1997，B16B 1.6L 自吸，185 PS）',
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
     na6:'马自达 MX-5 Roadster（NA6CE 1989 标准版，B6-ZE 1.6L，120 PS，5MT，开放式后差速器）',
     na8:'马自达 MX-5 Roadster（NA8C 1993 日规 Spec V，BP-ZE 1.8L，130 PS，5MT，LSD）',
@@ -89,30 +89,30 @@ export function createPowertrain(context){
     hybrid12:'丰田 Aqua S（NHP10 初代，日规 2012 前期型，1NZ-FXE 1.5L 混动）',
     nhw20:'丰田 Prius S（NHW20 二代，日规 2003，1NZ-FXE 1.5L 混动，THS II）',
     liftback10:'丰田 Prius S（ZVW30 三代，日规 2010 前期型，2ZR-FXE 1.8L 混动）',
-    city13:'铃木 Swift ZC21S（日规 1.5 XS，4AT）',
-    zc31s:'铃木 Swift Sport ZC31S（日规 1.6，5MT）',
+    city13:'铃木 Swift ZC21S（2004 日规 1.5 XS，4AT）',
+    zc31s:'铃木 Swift Sport ZC31S（2005 日规 1.6，5MT）',
     utility16:'丰田 RAV4 GX（2016 新西兰版 2.5 AWD，6AT）',
     gt93:'丰田 Supra RZ（1993 日规 JZA80，6MT）',
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
-    sport95:'日产 Skyline GT-R（R33）',
+    sport95:'日产 Skyline GT-R（BCNR33 1995 日规，RB26DETT）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
-    f45tourer:'宝马 218i Active Tourer（F45，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
-    campervan:'Mercedes-Benz Sprinter W906 313 CDI 长轴高顶（OM651，新西兰租赁房车布局参考）',
-    bus:'Alexander Dennis Enviro200 11.5 m 柴油公交（Cummins B4.5，新西兰车队外形参考）',
-    logtruck:'FUSO Shogun FV2440T 6×4 原木车（FV84HT2FBA / OM470，新西兰上装参考）',
-    stocktruck:'FUSO Shogun FV2440T 6×4 运畜车（FV84HT2FBA / OM470，新西兰上装参考）',
-    milktruck:'FUSO Shogun FV2440T 6×4 奶罐车（FV84HT2FBA / OM470，新西兰上装参考）',
-    containertruck:'五十铃 NNR 45-150 DT D34 Vanpack（NS-NNRFB-HHS / 4JZ1-TCS）',
+    f45tourer:'宝马 218i Active Tourer（F45 2014，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
+    campervan:'Mercedes-Benz Sprinter W906 313 CDI 长轴高顶（NCV3 MY14，OM651，新西兰租赁房车布局参考）',
+    bus:'Alexander Dennis Enviro200 11.5 m 柴油公交（Cummins B4.5，现款世代，新西兰车队外形参考）',
+    logtruck:'FUSO Shogun FV2440T 6×4 原木车（FV84HT2FBA / OM470，现款世代，新西兰上装参考）',
+    stocktruck:'FUSO Shogun FV2440T 6×4 运畜车（FV84HT2FBA / OM470，现款世代，新西兰上装参考）',
+    milktruck:'FUSO Shogun FV2440T 6×4 奶罐车（FV84HT2FBA / OM470，现款世代，新西兰上装参考）',
+    containertruck:'五十铃 NNR 45-150 DT D34 Vanpack（NS-NNRFB-HHS / 4JZ1-TCS，澳规现款）',
     tractor:'BCS Strike 35 HY（Compact DT，Garden，三菱 1318 cm³ 三缸柴油）',
   };
   // 两代日规 86 的 6MT 速比相同。每台车各自持有改装前的齿比数组。
   const sixSpeed86=()=>({gears:[3.626,2.188,1.541,1.213,1,.767],final:4.100,reverseRatio:3.437*4.100});
   const REF_MASS=1280;
-  // name / tag 是游戏界面代称，原型名称保留在 CAR_PROTO 和注释中。
+  // name / tag 直接显示真实原型名称与年份（车库/HUD/联机读 zh 词典或本表回退）；细节仍在 CAR_PROTO 和注释。
   const CAR_SPECS={
     mtb:mtbSpec(),
     fv2653:{
-      id:'fv2653',name:'Shogun 530 · 6×4 侧帘半挂',tag:'530 侧帘半挂',cyl:6,drive:'rwd',
+      id:'fv2653',name:'三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）',tag:'三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）',cyl:6,drive:'rwd',
       ...commercialSpec('fv2653'),rig:trailers.fv2653,paintColor:0x2e577f,caliperColor:0x626878,rideLift:0,
       mass:26765,brakeForce:306000,cgHeight:1.32,maxSteer:.65,wdF:.32,bal:.05,rollF:.46,tire:1,heavySusp:true,
       maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
@@ -121,7 +121,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00265,suspK:648000,suspD:47800,travel:.24
     },
     fp1640:{
-      id:'fp1640',name:'Shogun 400 · 4×2 集装箱半挂',tag:'400 集装箱半挂',cyl:6,drive:'rwd',
+      id:'fp1640',name:'三菱扶桑 Shogun FP1640G（TMC 骨架半挂）',tag:'三菱扶桑 Shogun FP1640G（TMC 骨架半挂）',cyl:6,drive:'rwd',
       ...commercialSpec('fp1640'),rig:trailers.fp1640,paintColor:0xefe7ce,caliperColor:0x626878,rideLift:0,
       mass:21175,brakeForce:242000,cgHeight:1.24,maxSteer:.65,wdF:.34,bal:.05,rollF:.46,tire:1,heavySusp:true,
       maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
@@ -131,7 +131,7 @@ export function createPowertrain(context){
     },
     // 原型与市场见 CAR_PROTO。额定功率点换算为扭矩，中间点、滚动半径和底盘为仿真估值。
     e60535d:{
-      id:'e60535d',name:'E60 535d · 双涡轮柴油后驱',tag:'E60 535d',cyl:6,drive:'rwd',
+      id:'e60535d',name:'宝马 535d（E60 LCI，2007）',tag:'宝马 535d（E60 LCI，2007）',cyl:6,drive:'rwd',
       paintColor:0x34526a,caliperColor:0x636c74,rideLift:0,
       wheelbase:2.888,bodyLength:4.841,mass:1660,cgHeight:.54,wheelR:0.3212,tw:1.5695,axleTracks:[1.558,1.581],
       wdF:.526,rollF:.54,bal:.04,maxSteer:.61,brakeForce:24400,tire:5,tyreW:[225,225],tyreProfile:[[50,17],[50,17]],
@@ -142,7 +142,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000304,suspK:43400,suspD:4260,travel:.156
     },
     cl7:{
-      id:'cl7',name:'CL7 Euro-R · 高转前驱轿车',tag:'CL7 Euro-R',cyl:4,drive:'fwd',
+      id:'cl7',name:'本田 Accord Euro-R（CL7，2006）',tag:'本田 Accord Euro-R（CL7，2006）',cyl:4,drive:'fwd',
       paintColor:0xc4ced5,caliperColor:0x566067,rideLift:0,
       wheelbase:2.67,bodyLength:4.67,mass:1390,cgHeight:.50,wheelR:0.3058,tw:1.52,axleTracks:[1.52,1.52],
       wdF:.607,rollF:.56,bal:.06,maxSteer:.59,brakeForce:21500,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
@@ -153,7 +153,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000302,suspK:46800,suspD:3900,travel:.14
     },
     r53:{
-      id:'r53',name:'R53 Cooper S · 机械增压前驱',tag:'R53 Cooper S',cyl:4,drive:'fwd',
+      id:'r53',name:'MINI Cooper S（R53，2004）',tag:'MINI Cooper S（R53，2004）',cyl:4,drive:'fwd',
       paintColor:0xb71c28,caliperColor:0x464d58,rideLift:0,
       wheelbase:2.467,bodyLength:3.655,mass:1140,cgHeight:.485,wheelR:0.3036,tw:1.4565,axleTracks:[1.453,1.46],
       wdF:.627,rollF:.58,bal:.06,maxSteer:.585,brakeForce:17200,tire:5,tyreW:[195,195],tyreProfile:[[55,16],[55,16]],
@@ -163,7 +163,7 @@ export function createPowertrain(context){
       topSpeed:222/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000301,suspK:41900,suspD:3500,travel:.125
     },
     e46330ci:{
-      id:'e46330ci',name:'E46 330Ci · 前期直六双门',tag:'E46 330Ci',cyl:6,drive:'rwd',
+      id:'e46330ci',name:'宝马 330Ci（E46，2002）',tag:'宝马 330Ci（E46，2002）',cyl:6,drive:'rwd',
       paintColor:0x477699,caliperColor:0x5e6873,rideLift:0,
       wheelbase:2.725,bodyLength:4.488,mass:1400,cgHeight:.492,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
       wdF:.504,rollF:.51,bal:.04,maxSteer:.61,brakeForce:21200,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
@@ -173,7 +173,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.00029,suspK:38600,suspD:3760,travel:.145
     },
     e46330cd:{
-      id:'e46330cd',name:'E46 330Cd · 后期柴油双门',tag:'E46 330Cd',cyl:6,drive:'rwd',
+      id:'e46330cd',name:'宝马 330Cd（E46，2004）',tag:'宝马 330Cd（E46，2004）',cyl:6,drive:'rwd',
       paintColor:0xa9b4b8,caliperColor:0x5e6873,rideLift:0,
       wheelbase:2.725,bodyLength:4.488,mass:1540,cgHeight:.509,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
       wdF:.527,rollF:.53,bal:.05,maxSteer:.61,brakeForce:22500,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
@@ -184,7 +184,7 @@ export function createPowertrain(context){
       topSpeed:242/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000275,suspK:40900,suspD:3960,travel:.145
     },
     e82135i:{
-      id:'e82135i',name:'E82 135i · 双涡轮后驱双门',tag:'E82 135i',cyl:6,drive:'rwd',
+      id:'e82135i',name:'宝马 135i（E82，2007）',tag:'宝马 135i（E82，2007）',cyl:6,drive:'rwd',
       paintColor:0xb63829,caliperColor:0x404b5d,rideLift:0,
       wheelbase:2.66,bodyLength:4.36,mass:1485,cgHeight:.50,wheelR:0.3074,tw:1.4835,axleTracks:[1.47,1.497],
       wdF:.521,rollF:.52,bal:.04,maxSteer:.60,brakeForce:23500,tire:5,tyreW:[215,245],tyreProfile:[[40,18],[35,18]],
@@ -195,7 +195,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000319,suspK:53600,suspD:4400,travel:.13
     },
     nb1:{
-      id:'nb1',name:'NB1 1.8 RS · 前期敞篷',tag:'NB1 1.8 RS',cyl:4,drive:'rwd',
+      id:'nb1',name:'马自达 MX-5 RS（NB8C，1998）',tag:'马自达 MX-5 RS（NB8C，1998）',cyl:4,drive:'rwd',
       paintColor:0xc16232,caliperColor:0x626975,rideLift:0,
       wheelbase:2.27,bodyLength:3.96,mass:1030,cgHeight:.462,wheelR:0.282,tw:1.43,axleTracks:[1.42,1.44],
       wdF:.512,rollF:.54,bal:.04,maxSteer:.58,brakeForce:15200,tire:5,tyreW:[195,195],tyreProfile:[[50,15],[50,15]],
@@ -206,7 +206,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:24900,suspD:2400,travel:.17
     },
     nb8:{
-      id:'nb8',name:'NB2 1.8 RS · 后期敞篷',tag:'NB2 1.8 RS',cyl:4,drive:'rwd',
+      id:'nb8',name:'马自达 MX-5 RS（NB8C，2002）',tag:'马自达 MX-5 RS（NB8C，2002）',cyl:4,drive:'rwd',
       paintColor:0x286359,caliperColor:0x626975,rideLift:0,
       wheelbase:2.27,bodyLength:3.96,mass:1080,cgHeight:.462,wheelR:0.289,tw:1.43,axleTracks:[1.42,1.44],
       wdF:.512,rollF:.54,bal:.04,maxSteer:.58,brakeForce:15900,tire:5,tyreW:[205,205],tyreProfile:[[45,16],[45,16]],
@@ -217,7 +217,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:26400,suspD:2530,travel:.17
     },
     nc1:{
-      id:'nc1',name:'NC1 2.0 RS · 前期敞篷',tag:'NC1 2.0 RS',cyl:4,drive:'rwd',
+      id:'nc1',name:'马自达 MX-5 RS（NCEC，2005）',tag:'马自达 MX-5 RS（NCEC，2005）',cyl:4,drive:'rwd',
       paintColor:0xa5acb4,caliperColor:0x484f5a,rideLift:0,
       wheelbase:2.33,bodyLength:4,mass:1100,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
       wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
@@ -228,7 +228,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:28500,suspD:2700,travel:.173
     },
     nc:{
-      id:'nc',name:'NC3 2.0 RS · 后期敞篷',tag:'NC3 2.0 RS',cyl:4,drive:'rwd',
+      id:'nc',name:'马自达 MX-5 RS（NCEC，2014）',tag:'马自达 MX-5 RS（NCEC，2014）',cyl:4,drive:'rwd',
       paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
       wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
       wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
@@ -239,7 +239,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
     },
     nd:{
-      id:'nd',name:'ND 2.0 SP · 双座敞篷',tag:'ND 2.0 SP',cyl:4,drive:'rwd',
+      id:'nd',name:'马自达 MX-5 Roadster SP（ND，2026）',tag:'马自达 MX-5 Roadster SP（ND，2026）',cyl:4,drive:'rwd',
       paintColor:0xb51528,caliperColor:0x373e45,rideLift:0,
       wheelbase:2.31,bodyLength:3.915,mass:1064,cgHeight:.449,wheelR:0.3014,tw:1.5,axleTracks:[1.495,1.505],
       wdF:.515,rollF:.53,bal:.04,maxSteer:.595,brakeForce:16100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
@@ -250,7 +250,7 @@ export function createPowertrain(context){
       topSpeed:219/3.6,speedLimiterFade:.3,aeroDownforce:0,aeroDrag:.000314,suspK:22500,suspD:2320,travel:.185
     },
     gti7:{
-      id:'gti7',name:'Mk7 GTI · 涡轮前驱掀背',tag:'Mk7 GTI',cyl:4,drive:'fwd',
+      id:'gti7',name:'大众 Golf GTI（Mk7，2013）',tag:'大众 Golf GTI（Mk7，2013）',cyl:4,drive:'fwd',
       paintColor:0xe0e3e7,caliperColor:0xd01c24,rideLift:0,
       wheelbase:2.631,bodyLength:4.268,mass:1306,cgHeight:.50,wheelR:0.3102,tw:1.527,axleTracks:[1.538,1.516],
       wdF:.609,rollF:.565,bal:.06,maxSteer:.615,brakeForce:20900,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
@@ -262,7 +262,7 @@ export function createPowertrain(context){
     },
     // 2014 欧规五门 6MT。前偏分配与中央耦合器近似第五代 4MOTION 的带载状态。
     golf7r:{
-      id:'golf7r',name:'Mk7 R · 涡轮四驱掀背',tag:'Mk7 R',cyl:4,drive:'awd',
+      id:'golf7r',name:'大众 Golf R（Mk7，2014）',tag:'大众 Golf R（Mk7，2014）',cyl:4,drive:'awd',
       paintColor:0x2353ae,caliperColor:0x262a30,rideLift:0,
       wheelbase:2.63,bodyLength:4.276,mass:1431,cgHeight:.497,wheelR:.3116,tw:1.528,axleTracks:[1.541,1.515],
       wdF:.59,rollF:.55,bal:.04,maxSteer:.615,brakeForce:23200,tire:5,tyreW:[225,225],tyreProfile:[[40,18],[40,18]],
@@ -275,7 +275,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:.000305,suspK:51600,suspD:4170,travel:.13
     },
     prado14:{
-      id:'prado14',name:'J150 4.0 TZ · 全时四驱越野',tag:'J150 4.0 TZ',cyl:6,drive:'awd',
+      id:'prado14',name:'丰田 Land Cruiser Prado TZ（J150，2014）',tag:'丰田 Land Cruiser Prado TZ（J150，2014）',cyl:6,drive:'awd',
       paintColor:0xddd2b8,caliperColor:0x525761,rideLift:0,
       wheelbase:2.79,bodyLength:4.76,mass:2170,cgHeight:.74,wheelR:0.3796,tw:1.59,axleTracks:[1.59,1.59],
       wdF:.535,rollF:.555,bal:.04,maxSteer:.645,brakeForce:30900,tire:10,tyreW:[265,265],tyreProfile:[[65,17],[65,17]],
@@ -286,7 +286,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000543,suspK:43200,suspD:4950,travel:.214
     },
     dc5:{
-      id:'dc5',name:'DC5 Type-R · 高转前驱双门',tag:'DC5 Type-R',cyl:4,drive:'fwd',
+      id:'dc5',name:'本田 Integra Type R（DC5，2001）',tag:'本田 Integra Type R（DC5，2001）',cyl:4,drive:'fwd',
       paintColor:0xfbf5df,caliperColor:0xc02a27,rideLift:0,
       wheelbase:2.57,bodyLength:4.39,mass:1180,cgHeight:.483,wheelR:0.3058,tw:1.49,axleTracks:[1.49,1.49],
       wdF:.622,rollF:.556,bal:.06,maxSteer:.576,brakeForce:19600,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
@@ -297,7 +297,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000313,suspK:51300,suspD:3810,travel:.117
     },
     eg6:{
-      id:'eg6',name:'EG6 SiR · 高转前驱掀背',tag:'EG6 SiR',cyl:4,drive:'fwd',
+      id:'eg6',name:'本田 Civic SiR（EG6，1993）',tag:'本田 Civic SiR（EG6，1993）',cyl:4,drive:'fwd',
       paintColor:0x168b94,caliperColor:0x595c62,rideLift:0,
       wheelbase:2.57,bodyLength:4.07,mass:1040,cgHeight:.477,wheelR:0.2912,tw:1.47,axleTracks:[1.475,1.465],
       wdF:.614,rollF:.579,bal:.06,maxSteer:.626,brakeForce:15200,tire:6,tyreW:[195,195],tyreProfile:[[55,15],[55,15]],
@@ -308,7 +308,7 @@ export function createPowertrain(context){
     },
     // RNN14 RA 5MT. Intermediate torque samples, chassis and differential settings are estimates.
     gtir:{
-      id:'gtir',name:'Pulsar GTI-R · 涡轮四驱掀背',tag:'Pulsar GTI-R',cyl:4,drive:'awd',
+      id:'gtir',name:'日产 Pulsar GTI-R（RNN14，1991）',tag:'日产 Pulsar GTI-R（RNN14，1991）',cyl:4,drive:'awd',
       paintColor:0x485361,caliperColor:0x545762,rideLift:0,
       wheelbase:2.43,bodyLength:3.975,mass:1220,cgHeight:.51,wheelR:.2948,tw:1.435,axleTracks:[1.44,1.43],
       wdF:.61,rollF:.56,bal:.04,maxSteer:.6,brakeForce:18500,tire:5,tyreW:[195,195],tyreProfile:[[55,14],[55,14]],
@@ -319,7 +319,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00041,suspK:43000,suspD:3450,travel:.156
     },
     evo3:{
-      id:'evo3',name:'Evo III GSR · 涡轮四驱轿车',tag:'Evo III GSR',cyl:4,drive:'awd',
+      id:'evo3',name:'三菱 Lancer Evolution III GSR（CE9A，1995）',tag:'三菱 Lancer Evolution III GSR（CE9A，1995）',cyl:4,drive:'awd',
       paintColor:0xe4c734,caliperColor:0x545762,rideLift:0,
       wheelbase:2.51,bodyLength:4.31,mass:1260,cgHeight:.503,wheelR:0.3066,tw:1.47,axleTracks:[1.47,1.47],
       wdF:.594,rollF:.54,bal:.04,maxSteer:.595,brakeForce:20100,tire:5,tyreW:[205,205],tyreProfile:[[60,15],[60,15]],
@@ -330,7 +330,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000377,suspK:51800,suspD:3940,travel:.148
     },
     e87120i:{
-      id:'e87120i',name:'E87 120i · 自吸后驱掀背',tag:'E87 120i',cyl:4,drive:'rwd',
+      id:'e87120i',name:'宝马 120i（E87 LCI，2007）',tag:'宝马 120i（E87 LCI，2007）',cyl:4,drive:'rwd',
       paintColor:0x778692,caliperColor:0x63696d,rideLift:0,
       wheelbase:2.66,bodyLength:4.239,mass:1300,cgHeight:.507,wheelR:0.309,tw:1.4905,axleTracks:[1.484,1.497],
       wdF:.505,rollF:.524,bal:.04,maxSteer:.626,brakeForce:19100,tire:6,tyreW:[205,205],tyreProfile:[[55,16],[55,16]],
@@ -340,7 +340,7 @@ export function createPowertrain(context){
       topSpeed:224/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000279,suspK:33900,suspD:3380,travel:.15
     },
     r1:{
-      ...motorcycleSpec('r1'),name:'R1 仿赛 · 997 cc 十字曲轴四缸',tag:'R1 仿赛',
+      ...motorcycleSpec('r1'),name:'雅马哈 YZF-R1（2026）',tag:'雅马哈 YZF-R1（2026）',
       paintColor:0x1842bd,accentColor:0x91bdeb,caliperColor:0x343844,wdF:.535,cgHeight:.59,
       gears:[2.600,2.176,1.842,1.578,1.380,1.250],final:1.634*2.562,
       maxRpm:14500,redline:14200,shiftUp:14100,shiftDn:5700,launchRpm:8900,shiftTime:.065,
@@ -348,7 +348,7 @@ export function createPowertrain(context){
       topSpeed:299/3.6,speedLimiter:true,speedLimiterFade:.25,aeroDrag:.00015
     },
     cf450sr:{
-      ...motorcycleSpec('cf450sr'),name:'450SR 仿赛 · 449.5 cc 并列双缸',tag:'450SR 仿赛',cyl:2,
+      ...motorcycleSpec('cf450sr'),name:'春风 450SR（2022）',tag:'春风 450SR（2022）',cyl:2,
       paintColor:0xe5ebef,accentColor:0x00abb7,caliperColor:0x3c4147,wdF:.515,cgHeight:.56,tire:5,
       suspK:16800,suspD:1020,travel:.12,gears:[2.929,2.056,1.619,1.333,1.154,1.037],final:2.029*41/14,
       maxRpm:11500,redline:11000,shiftUp:10400,shiftDn:4200,launchRpm:7250,shiftTime:.14,
@@ -356,7 +356,7 @@ export function createPowertrain(context){
       topSpeed:190/3.6,aeroDrag:.000155
     },
     zx820rr:{
-      ...motorcycleSpec('zx820rr'),name:'820RR 仿赛 · 818.8 cc 直列三缸',tag:'820RR 仿赛',cyl:3,
+      ...motorcycleSpec('zx820rr'),name:'张雪机车 820RR',tag:'张雪机车 820RR',cyl:3,
       paintColor:0xc92d23,accentColor:0xf6efe1,caliperColor:0x393c44,wdF:.525,cgHeight:.575,
       gears:[2.375,1.889,1.571,1.348,1.174,1.040],final:1.878*2.8,
       maxRpm:13800,redline:13400,shiftUp:13000,shiftDn:5200,launchRpm:9150,shiftTime:.075,
@@ -365,7 +365,7 @@ export function createPowertrain(context){
     },
     mt03:{
       // MT-03 ABS
-      ...motorcycleSpec('mt03'),name:'320 街车 · 320 cc 直列双缸',tag:'320 街车',
+      ...motorcycleSpec('mt03'),name:'雅马哈 MT-03 ABS',tag:'雅马哈 MT-03 ABS',
       paintColor:0x162b58,accentColor:0x3887f2,cgHeight:.60,wdF:.50,
       suspK:14900,suspD:985,travel:.13,gears:[2.500,1.823,1.347,1.086,.920,.800],final:70/23*43/14,
       maxRpm:12700,redline:12200,shiftUp:11700,shiftDn:4700,launchRpm:5000,
@@ -374,7 +374,7 @@ export function createPowertrain(context){
     },
     monkey125:{
       // Monkey 125
-      ...motorcycleSpec('monkey125'),name:'125 迷你街车 · 123 cc 单缸',tag:'125 迷你街车',
+      ...motorcycleSpec('monkey125'),name:'本田 Monkey 125',tag:'本田 Monkey 125',
       paintColor:0xffbf18,accentColor:0xb42e24,cyl:1,tire:4,cgHeight:.59,wdF:.45,maxSteer:.66,
       suspK:11500,suspD:780,travel:.101,gears:[2.846,1.777,1.315,1.034,.843],final:3.040*2.642,
       idleRpm:1400,maxRpm:8950,redline:8500,shiftUp:7650,shiftDn:3250,launchRpm:3150,shiftTime:.17,
@@ -383,7 +383,7 @@ export function createPowertrain(context){
     },
     mc22:{
       // CBR250RR MC22
-      ...motorcycleSpec('mc22'),name:'250 仿赛 · 249 cc 直列四缸',tag:'250 仿赛',
+      ...motorcycleSpec('mc22'),name:'本田 CBR250RR（MC22）',tag:'本田 CBR250RR（MC22）',
       paintColor:0xf1efe5,accentColor:0xbc2826,cgHeight:.55,wdF:.52,tire:5,
       suspK:18100,suspD:1100,travel:.12,gears:[2.733,2,1.590,1.333,1.153,1.035],final:2.966*55/17,
       idleRpm:1550,maxRpm:19000,redline:18500,shiftUp:16600,shiftDn:7400,launchRpm:8400,
@@ -393,27 +393,27 @@ export function createPowertrain(context){
     },
     sv650:{
       // SV650 ABS
-      ...motorcycleSpec('sv650'),name:'650 街车 · 645 cc V 型双缸',tag:'650 街车',
+      ...motorcycleSpec('sv650'),name:'铃木 SV650 ABS（2025）',tag:'铃木 SV650 ABS（2025）',
       maxRpm:10700,redline:10200,shiftUp:9650,shiftDn:4000,launchRpm:3900,
       torqueCurve:[[1300,28],[3000,48],[5000,56],[8100,64],[8500,62],[9750,51],[10700,38]],
       topSpeed:205/3.6,aeroDrag:.000223
     },
     gsxr750:{
       // GSX-R750
-      ...motorcycleSpec('gsxr750'),name:'750 跑车 · 750 cc 直列四缸',tag:'750 跑车',
+      ...motorcycleSpec('gsxr750'),name:'铃木 GSX-R750（2025）',tag:'铃木 GSX-R750（2025）',
       maxRpm:14800,redline:14300,shiftUp:13900,shiftDn:5600,launchRpm:6200,
       torqueCurve:[[1300,24],[4000,46],[7000,60],[9500,76],[11200,86],[13200,80],[14800,60]],
       topSpeed:280/3.6,aeroDrag:.000139
     },
     vstrom650:{
       // V-Strom 650XT
-      ...motorcycleSpec('vstrom650'),name:'650 探险车 · 645 cc V 型双缸',tag:'650 探险车',
+      ...motorcycleSpec('vstrom650'),name:'铃木 V-Strom 650XT（2025）',tag:'铃木 V-Strom 650XT（2025）',
       maxRpm:10500,redline:10000,shiftUp:9250,shiftDn:3800,launchRpm:3700,
       torqueCurve:[[1300,31],[3000,50],[5000,59],[6500,62],[8100,61],[8800,56],[10500,35]],
       topSpeed:190/3.6,aeroDrag:.000263
     },
     c6z06:{
-      id:'c6z06',name:'大排量 V8 跑车 · 自然吸气后驱',tag:'V8 跑车',cyl:8,drive:'rwd',
+      id:'c6z06',name:'雪佛兰 Corvette C6 Z06（2006）',tag:'雪佛兰 Corvette C6 Z06（2006）',cyl:8,drive:'rwd',
       // 原型：Chevrolet Corvette C6 Z06（LS7 7.0L V8，505 hp/637 N·m，1421 kg，6MT，275/325）
       paintColor:0x265d96,caliperColor:0xe5392e,rideLift:0,
       wheelbase:2.685,bodyLength:4.46,mass:1421,brakeForce:27000,cgHeight:.44,wheelR:.332,maxSteer:.55,wdF:.51,bal:.03,tw:1.6005,axleTracks:[1.613,1.588],rollF:.5, // 满舵 31.5°：GT3 量级 30-33° [规格]
@@ -431,7 +431,7 @@ export function createPowertrain(context){
       suspK:130000,suspD:6400,travel:.10
     },
     f458italia:{
-      id:'f458italia',name:'中置 V8 超跑 · 自然吸气后驱',tag:'V8 超跑',cyl:8,drive:'rwd',
+      id:'f458italia',name:'法拉利 458 Italia（2009）',tag:'法拉利 458 Italia（2009）',cyl:8,drive:'rwd',
       paintColor:0xc8201d,caliperColor:0xf5c542,rideLift:0,
       wheelbase:2.65,bodyLength:4.527,mass:1485,brakeForce:30000,cgHeight:.45,wheelR:.335,maxSteer:.55,wdF:.42,bal:.03,tw:1.639,axleTracks:[1.672,1.606],rollF:.5,
       diff:{rear:{preload:100,lock:.25,coast:.12}},
@@ -443,11 +443,11 @@ export function createPowertrain(context){
       topSpeed:325/3.6,aeroDownforce:.00039,aeroDrag:.00028,
       // 原厂装车：夏季性能胎
       tire:7,
-      // 固定等效阻尼，和 V8 赛道版 拉开街道悬挂与赛道调校的差异。
+      // 固定等效阻尼，和 458 Speciale 拉开街道悬挂与赛道调校的差异。
       suspK:95000,suspD:5900,travel:.11
     },
     f458speciale:{
-      id:'f458speciale',name:'V8 赛道版 · 自然吸气后驱',tag:'V8 赛道版',cyl:8,drive:'rwd',
+      id:'f458speciale',name:'法拉利 458 Speciale（2013）',tag:'法拉利 458 Speciale（2013）',cyl:8,drive:'rwd',
       // F136 4.5L V8，605 PS/445 kW @9000，540 N·m @6000，1395 kg，7DCT。
       paintColor:0xd9231f,caliperColor:0xf5c542,rideLift:0,
       wheelbase:2.65,bodyLength:4.571,mass:1395,brakeForce:30000,cgHeight:.43,wheelR:.335,maxSteer:.55,wdF:.42,bal:.03,tw:1.6555,axleTracks:[1.679,1.632],rollF:.5,
@@ -464,7 +464,7 @@ export function createPowertrain(context){
       suspK:120000,suspD:6200,travel:.10
     },
     a3rally:{
-      id:'a3rally',name:'拉力钢炮 · 涡轮增压四驱',tag:'拉力钢炮',cyl:4,drive:'awd',
+      id:'a3rally',name:'奥迪 A3 Sportback 拉力版（2024）',tag:'奥迪 A3 Sportback 拉力版（2024）',cyl:4,drive:'awd',
       paintColor:0xf2f4f7,accentColor:0xd92626,caliperColor:0xe5392e,rideLift:0,
       // 原型：Audi A3 Sportback 拉力版（《飞驰人生3》电影车，懂车帝/新浪实车拆解口径）：
       // EA888 2.0T 深度强化（锻造活塞 + 赛用大涡轮）、500+ N·m / 300–380 匹（取 375 PS 档）、
@@ -487,7 +487,7 @@ export function createPowertrain(context){
     },
     // 日规 ABA-VB23，前期 M Sport。尺寸、齿比、峰值及估值见 reference/blueprints/BMW-E90-323i。
     e90323:{
-      id:'e90323',name:'E90 323i M Sport · 自吸直六后驱',tag:'E90 323i',cyl:6,drive:'rwd',
+      id:'e90323',name:'宝马 323i M Sport（E90，2007）',tag:'宝马 323i M Sport（E90，2007）',cyl:6,drive:'rwd',
       paintColor:0xe9eae7,caliperColor:0x686f76,rideLift:.004,
       wheelbase:2.76,bodyLength:4.525,mass:1510,cgHeight:.48,wheelR:.313,tw:1.5075,axleTracks:[1.5,1.515],
       wdF:.51,rollF:.54,bal:.04,maxSteer:.64,brakeForce:22300,tire:5,tyreW:[225,255],tyreProfile:[[45,17],[40,17]],
@@ -497,7 +497,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.0003,suspK:46700,suspD:3950,travel:.127
     },
     e90:{
-      id:'e90',name:'六缸轿车 · 涡轮增压后驱',tag:'六缸轿车',cyl:6,drive:'rwd',
+      id:'e90',name:'宝马 335i M Sport（E90，2007）',tag:'宝马 335i M Sport（E90，2007）',cyl:6,drive:'rwd',
       paintColor:0x70828f,caliperColor:0xd8a63c,rideLift:.015,
       // 原型：2007–2008 BMW E90 335i M Sport 四门前期型（N54B30 3.0L 双涡轮直六，225 kW/306 PS @5800，400 N·m @1300–5000，欧规整备 1610 kg / 自排约 1615 kg）。
       // 6 速自动（ZF 6HP19）为主配置，0–100 5.4–5.6 s，电子限速 250 km/h。
@@ -518,7 +518,7 @@ export function createPowertrain(context){
       suspK:68000,suspD:4900,travel:.11
     },
     m3g80:{
-      id:'m3g80',name:'高性能四门 · 双涡轮后驱',tag:'高性能四门',cyl:6,drive:'rwd',
+      id:'m3g80',name:'宝马 M3 Competition（G80，2021）',tag:'宝马 M3 Competition（G80，2021）',cyl:6,drive:'rwd',
       // 原型：BMW M3 Competition（G80，S58B30T0 3.0T 双涡轮，375 kW/510 PS @6250，650 N·m @2750–5500，8AT，1730 kg）
       paintColor:0x2f6b4f,caliperColor:0xe5392e,rideLift:.01,
       wheelbase:2.857,bodyLength:4.794,mass:1730,brakeForce:33000,cgHeight:.47,wheelR:.339,maxSteer:.62,wdF:.52,bal:.04,tw:1.611,axleTracks:[1.617,1.605],rollF:.55,
@@ -539,7 +539,7 @@ export function createPowertrain(context){
       suspK:78000,suspD:5600,travel:.10
     },
     x6mf96:{
-      id:'x6mf96',name:'高性能溜背 SUV · 4.4L V8 双涡轮四驱',tag:'V8 溜背 SUV',cyl:8,drive:'awd',
+      id:'x6mf96',name:'宝马 X6 M Competition（F96 LCI，2023）',tag:'宝马 X6 M Competition（F96 LCI，2023）',cyl:8,drive:'awd',
       // BMW F96 LCI 欧规：DIN 整备质量 2370 kg（EU 含 75 kg 驾驶员为 2445 kg）；原厂限速 250 km/h。
       // 4.395 L V8：460 kW @6000 rpm，750 N·m @1800–5800 rpm。48V 助力并入动力响应。
       // 扭矩平台之外的曲线、重心、扭矩分配、制动和悬挂为游戏标定。
@@ -555,7 +555,7 @@ export function createPowertrain(context){
       suspK:79000,suspD:5700,travel:.135
     },
     taycan:{
-      id:'taycan',name:'纯电四驱车 · 双电机',tag:'纯电四驱',cyl:0,electric:true,drive:'awd',
+      id:'taycan',name:'保时捷 Taycan（2020）',tag:'保时捷 Taycan（2020）',cyl:0,electric:true,drive:'awd',
       // 原型：Porsche Taycan（双电机四驱，按 Turbo GT 原厂输出标定，见下扭矩曲线注释）
       paintColor:0xeef4f8,caliperColor:0x22d3ee,rideLift:0,
       wheelbase:2.900,bodyLength:4.963,mass:1960,brakeForce:34000,cgHeight:.42,wheelR:.355,maxSteer:.62,wdF:.49,bal:.04,tw:1.6725,axleTracks:[1.690,1.655],rollF:.52, // 满舵 35.5°：街跑 33-37° [规格]
@@ -575,7 +575,7 @@ export function createPowertrain(context){
       suspK:94000,suspD:6800,travel:.10
     },
     broncoraptor:{
-      id:'broncoraptor',name:'重型越野车 · 双涡轮四驱',tag:'重型越野',cyl:6,drive:'awd',
+      id:'broncoraptor',name:'福特 Bronco Raptor（2022）',tag:'福特 Bronco Raptor（2022）',cyl:6,drive:'awd',
       paintColor:0xc9963b,accentColor:0x22262b,caliperColor:0xf59e0b,rideLift:.075,
       bodyCenterZ:-.1337, // 平面碰撞盒中心取前杠 +2.292 m 与备胎外缘 −2.5594 m 的中点。
       wheelbase:2.9591,bodyLength:4.8514,mass:2180,brakeForce:31500,cgHeight:.68,wheelR:.395,maxSteer:.72,wdF:.55,bal:.07,tw:1.86436,axleTracks:[1.85928,1.86944],rollF:.58, // 满舵 41.3°：越野 40°+ [规格]
@@ -597,7 +597,7 @@ export function createPowertrain(context){
     // 2014.08 日规 VA，尺寸与传动出处见 reference/blueprints/Subaru-WRX*-VA。
     // 厂方峰值之间按曲线估算。底盘、滚动半径、差速锁止和增压响应为模拟值。
     wrxsti:{
-      id:'wrxsti',name:'VA STI · 2.0T 四驱 6MT',tag:'VA STI',cyl:4,drive:'awd',
+      id:'wrxsti',name:'斯巴鲁 WRX STI Type S（VAB，2014）',tag:'斯巴鲁 WRX STI Type S（VAB，2014）',cyl:4,drive:'awd',
       paintColor:0x255fb8,rideLift:0,
       wheelbase:2.650,bodyLength:4.595,mass:1490,brakeForce:23700,cgHeight:.49,wheelR:.318,maxSteer:.60,
       wdF:.59,bal:.05,tw:1.535,axleTracks:[1.530,1.540],rollF:.53,
@@ -611,7 +611,7 @@ export function createPowertrain(context){
       suspK:51300,suspD:4150,travel:.135
     },
     wrx:{
-      id:'wrx',name:'VA WRX · 2.0T 四驱 6MT',tag:'VA WRX',cyl:4,drive:'awd',
+      id:'wrx',name:'斯巴鲁 WRX S4 2.0GT-S（VAG，2014）',tag:'斯巴鲁 WRX S4 2.0GT-S（VAG，2014）',cyl:4,drive:'awd',
       paintColor:0x96acbb,rideLift:0,
       wheelbase:2.650,bodyLength:4.595,mass:1540,brakeForce:22900,cgHeight:.50,wheelR:.321,maxSteer:.60,
       wdF:.60,bal:.05,tw:1.535,axleTracks:[1.530,1.540],rollF:.55,
@@ -626,7 +626,7 @@ export function createPowertrain(context){
       suspK:42700,suspD:3960,travel:.15
     },
     ek9:{
-      id:'ek9',name:'前驱掀背车 · 自然吸气',tag:'前驱掀背',cyl:4,drive:'fwd',
+      id:'ek9',name:'本田思域 Type R（EK9，1997）',tag:'本田思域 Type R（EK9，1997）',cyl:4,drive:'fwd',
       // 原型：Honda Civic Type R（EK9，B16B 1.6L 自吸，185 PS/160 N·m）
       // 厂方口径：185 PS (136 kW) @8200、16.0 kgf·m (157~160 N·m) @7500、断油 8600（红线 8400）。
       // 8200 处扭矩=136000×9.549/8200=158.4；旧曲线峰扭 164 与断油顶到 9250 都超出真实机（+2.5%/+7.5% 越限），勘误回厂方曲线。
@@ -644,7 +644,7 @@ export function createPowertrain(context){
       suspK:50500,suspD:3250,travel:.115
     },
     s2000:{
-      id:'s2000',name:'高转双座敞篷 · 后驱',tag:'高转敞篷',cyl:4,drive:'rwd',
+      id:'s2000',name:'本田 S2000（AP1，1999）',tag:'本田 S2000（AP1，1999）',cyl:4,drive:'rwd',
       paintColor:0xe8b735,caliperColor:0x818890,
       // 原型：Honda S2000（AP1，日规 1999，F20C 2.0L 自吸，250 PS/22.2 kgf·m）
       // Honda 1999.04 Fact Book：GH-AP1 无导航版，前后 50:50，205/55R16 · 225/50R16。
@@ -663,7 +663,7 @@ export function createPowertrain(context){
       suspK:30500,suspD:2850,travel:.185
     },
     na6:{
-      id:'na6',name:'NA 1.6 标准版 · 翻灯敞篷',tag:'NA 1.6 标准版',cyl:4,drive:'rwd',
+      id:'na6',name:'马自达 MX-5 Roadster 1.6（NA6CE，1989）',tag:'马自达 MX-5 Roadster 1.6（NA6CE，1989）',cyl:4,drive:'rwd',
       paintColor:0xd33f34,caliperColor:0x818890,
       // 1989 NA6CE 5MT。按游戏配置保留开放式后桥（不设 diff），与日规目录的限滑配置有别。
       wheelbase:2.265,bodyLength:3.97,mass:940,cgHeight:.47,wheelR:.289,wdF:.515,tw:1.4125,axleTracks:[1.405,1.420],
@@ -677,7 +677,7 @@ export function createPowertrain(context){
       suspK:17500,suspD:1940,travel:.235
     },
     na8:{
-      id:'na8',name:'NA 1.8 Spec V · 翻灯敞篷',tag:'NA 1.8 Spec V',cyl:4,drive:'rwd',
+      id:'na8',name:'马自达 MX-5 Roadster Spec V（NA8C，1993）',tag:'马自达 MX-5 Roadster Spec V（NA8C，1993）',cyl:4,drive:'rwd',
       paintColor:0x285345,caliperColor:0x818890,
       // 1993.09 日规 E-NA8C V Special 五速，BP-ZE (RS)，原厂后桥 LSD，锁止比例为仿真估计。
       wheelbase:2.265,bodyLength:3.955,mass:990,cgHeight:.47,wheelR:.289,wdF:.52,tw:1.4125,axleTracks:[1.405,1.420],
@@ -695,7 +695,7 @@ export function createPowertrain(context){
       suspK:18500,suspD:2050,travel:.235
     },
     gryaris:{
-      id:'gryaris',name:'三缸钢炮 · 1.6T 涡轮四驱',tag:'三缸钢炮',cyl:3,drive:'awd',
+      id:'gryaris',name:'丰田 GR Yaris Circuit Pack（2020）',tag:'丰田 GR Yaris Circuit Pack（2020）',cyl:3,drive:'awd',
       // 原型：Toyota GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T 三缸涡轮，6MT）
       paintColor:0xf2eee6,caliperColor:0xcd2725,rideLift:0,
       wheelbase:2.56,bodyLength:3.995,mass:1280,brakeForce:22500,cgHeight:.51,wheelR:.3186,maxSteer:.57,wdF:.60,bal:.05,tw:1.554,axleTracks:[1.536,1.572],rollF:.57,
@@ -714,7 +714,7 @@ export function createPowertrain(context){
     },
     // 2012.04 日规 86 GT Limited，DBA-ZN6。详见 reference/blueprints/Toyota-GT86。
     gt86:{
-      id:'gt86',name:'86 GT Limited · 2.0L 自吸后驱',tag:'86 GT Limited',cyl:4,drive:'rwd',
+      id:'gt86',name:'丰田 86 GT Limited（ZN6，2012）',tag:'丰田 86 GT Limited（ZN6，2012）',cyl:4,drive:'rwd',
       paintColor:0xe66e24,caliperColor:0x94999f,rideLift:0,
       wheelbase:2.570,bodyLength:4.240,mass:1230,brakeForce:19800,cgHeight:.46,wheelR:.31265,maxSteer:.56,wdF:.53,bal:.04,tw:1.530,axleTracks:[1.520,1.540],rollF:.54,
       tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
@@ -728,7 +728,7 @@ export function createPowertrain(context){
     },
     // 2021.10 日规 GR86 RZ，3BA-ZN8。详见 reference/blueprints/Toyota-GR86。
     gr86:{
-      id:'gr86',name:'GR86 RZ · 2.4L 自吸后驱',tag:'GR86 RZ',cyl:4,drive:'rwd',
+      id:'gr86',name:'丰田 GR86 RZ（ZN8，2021）',tag:'丰田 GR86 RZ（ZN8，2021）',cyl:4,drive:'rwd',
       paintColor:0xca242b,caliperColor:0x9b9fa4,rideLift:0,
       wheelbase:2.575,bodyLength:4.265,mass:1270,brakeForce:20800,cgHeight:.46,wheelR:.3146,maxSteer:.56,wdF:.53,bal:.04,tw:1.535,axleTracks:[1.520,1.550],rollF:.54,
       tyreW:[215,215],tyreProfile:[[40,18],[40,18]],
@@ -746,7 +746,7 @@ export function createPowertrain(context){
     // Hybrids use combined torque curves and close virtual ratios for the power split.
     // 原型参考：Toyota Aqua 2012
     hybrid12:{
-      id:'hybrid12',name:'NHP10 · 1.5L 混动前驱',tag:'NHP10',cyl:4,drive:'fwd',
+      id:'hybrid12',name:'丰田 Aqua S（NHP10，2012）',tag:'丰田 Aqua S（NHP10，2012）',cyl:4,drive:'fwd',
       paintColor:0x42bed0,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.55,bodyLength:3.995,mass:1080,brakeForce:13700,cgHeight:.48,wheelR:.302,maxSteer:.58,wdF:.6,bal:.04,tw:1.4775,axleTracks:[1.480,1.475],rollF:.61,
       tyreW:[175,175],tyreProfile:[[65,15],[65,15]],tire:1,
@@ -757,7 +757,7 @@ export function createPowertrain(context){
     },
     // 日规 2003 Prius S。82 kW 为系统功率，以下是混动等效曲线和模拟速比。
     nhw20:{
-      id:'nhw20',name:'NHW20 二代 · 1.5L 混动前驱',tag:'NHW20',cyl:4,drive:'fwd',
+      id:'nhw20',name:'丰田 Prius S 二代（NHW20，2003）',tag:'丰田 Prius S 二代（NHW20，2003）',cyl:4,drive:'fwd',
       paintColor:0x91b6c9,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.7,bodyLength:4.445,mass:1250,brakeForce:15500,cgHeight:.5,wheelR:.304,maxSteer:.56,wdF:.6,bal:.04,tw:1.4925,axleTracks:[1.505,1.480],rollF:.61,
       tyreW:[185,185],tyreProfile:[[65,15],[65,15]],tire:1,
@@ -768,7 +768,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Toyota Prius 2010
     liftback10:{
-      id:'liftback10',name:'ZVW30 三代 · 1.8L 混动前驱',tag:'ZVW30',cyl:4,drive:'fwd',
+      id:'liftback10',name:'丰田 Prius S 三代（ZVW30，2010）',tag:'丰田 Prius S 三代（ZVW30，2010）',cyl:4,drive:'fwd',
       paintColor:0xe5e9ed,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.7,bodyLength:4.46,mass:1380,brakeForce:17000,cgHeight:.5,wheelR:.311,maxSteer:.55,wdF:.6,bal:.04,tw:1.5225,axleTracks:[1.525,1.520],rollF:.6,
       tyreW:[195,195],tyreProfile:[[65,15],[65,15]],tire:1,
@@ -779,7 +779,7 @@ export function createPowertrain(context){
     },
     // 原型参考：日规 Swift ZC21S 及 Swift Sport ZC31S
     city13:{
-      id:'city13',name:'Swift ZC21S · 1.5L 前驱',tag:'Swift ZC21S',cyl:4,drive:'fwd',
+      id:'city13',name:'铃木 Swift 1.5 XS（ZC21S，2004）',tag:'铃木 Swift 1.5 XS（ZC21S，2004）',cyl:4,drive:'fwd',
       paintColor:0xe9b230,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.39,bodyLength:3.755,mass:1020,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.465,axleTracks:[1.47,1.46],rollF:.62,
       tyreW:[185,185],tyreProfile:[[60,15],[60,15]],tire:1,
@@ -789,7 +789,7 @@ export function createPowertrain(context){
       topSpeed:170/3.6,aeroDownforce:0,aeroDrag:.00039,suspK:24400,suspD:2510,travel:.15
     },
     zc31s:{
-      id:'zc31s',name:'Swift Sport ZC31S · 1.6L 前驱',tag:'Swift Sport ZC31S',cyl:4,drive:'fwd',
+      id:'zc31s',name:'铃木 Swift Sport（ZC31S，2005）',tag:'铃木 Swift Sport（ZC31S，2005）',cyl:4,drive:'fwd',
       paintColor:0xffcb16,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.39,bodyLength:3.765,mass:1060,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.455,axleTracks:[1.46,1.45],rollF:.62,
       tyreW:[195,195],tyreProfile:[[50,16],[50,16]],tire:1,
@@ -801,7 +801,7 @@ export function createPowertrain(context){
     // 本田 Fit 四代日规 1496 cm³ FF。原厂规格、外形与取点见 reference/blueprints/Honda-Fit-GD3/docs/。
     // 原型参考：Honda Fit 1.5W（CBA-GD3，2004）
     fit01:{
-      id:'fit01',name:'GD3 1.5W · 1.5L 自吸 5MT',tag:'GD3 1.5W 5MT',cyl:4,drive:'fwd',
+      id:'fit01',name:'本田 Fit 1.5W（GD3，2004）',tag:'本田 Fit 1.5W（GD3，2004）',cyl:4,drive:'fwd',
       paintColor:0x7fa08e,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.45,bodyLength:3.845,mass:1000,brakeForce:14200,cgHeight:.515,wheelR:.2916,maxSteer:.6,wdF:.63,bal:.04,tw:1.45,axleTracks:[1.455,1.445],rollF:.62,
       tyreW:[175,175],tyreProfile:[[65,14],[65,14]],tire:1,
@@ -812,7 +812,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Honda Fit 1.5 RS（DBA-GE8，2007）
     fit08:{
-      id:'fit08',name:'GE8 RS · 1.5L 自吸 5MT',tag:'GE8 RS 5MT',cyl:4,drive:'fwd',
+      id:'fit08',name:'本田 Fit 1.5 RS（GE8，2007）',tag:'本田 Fit 1.5 RS（GE8，2007）',cyl:4,drive:'fwd',
       paintColor:0xc23a30,caliperColor:0x6f747c,rideLift:0,
       wheelbase:2.5,bodyLength:3.92,mass:1050,brakeForce:16000,cgHeight:.505,wheelR:.305,maxSteer:.6,wdF:.62,bal:.05,tw:1.4675,axleTracks:[1.475,1.46],rollF:.59,
       tyreW:[185,185],tyreProfile:[[55,16],[55,16]],tire:5,
@@ -823,7 +823,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Honda Fit 1.5 RS（DBA-GK5 后期型，2017）
     fit14:{
-      id:'fit14',name:'GK5 RS · 1.5L 自吸 6MT',tag:'GK5 RS 6MT',cyl:4,drive:'fwd',
+      id:'fit14',name:'本田 Fit 1.5 RS（GK5，2017）',tag:'本田 Fit 1.5 RS（GK5，2017）',cyl:4,drive:'fwd',
       paintColor:0x4a6b8a,caliperColor:0x6f747c,rideLift:0,
       wheelbase:2.53,bodyLength:4.045,mass:1070,brakeForce:17000,cgHeight:.505,wheelR:.305,maxSteer:.59,wdF:.62,bal:.05,tw:1.47,axleTracks:[1.475,1.465],rollF:.58,
       tyreW:[185,185],tyreProfile:[[55,16],[55,16]],tire:5,
@@ -834,7 +834,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Honda Fit 1.5 HOME（5BA-GS4，2022）。单一 D 位，变速范围按汽油 FF 列。
     fit20:{
-      id:'fit20',name:'GS4 HOME · 1.5L 自吸 CVT',tag:'GS4 HOME CVT',cyl:4,drive:'fwd',
+      id:'fit20',name:'本田 Fit 1.5 HOME（GS4，2022）',tag:'本田 Fit 1.5 HOME（GS4，2022）',cyl:4,drive:'fwd',
       paintColor:0x4a7d99,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.53,bodyLength:3.995,mass:1090,brakeForce:17200,cgHeight:.49,wheelR:.3015,maxSteer:.58,wdF:.615,bal:.05,tw:1.48,axleTracks:[1.485,1.475],rollF:.585,
       tyreW:[185,185],tyreProfile:[[60,15],[60,15]],tire:1,
@@ -845,7 +845,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Toyota RAV4 2016
     utility16:{
-      id:'utility16',name:'家用 SUV · 2.5L 四驱',tag:'家用 SUV',cyl:4,drive:'awd',frontDrive:.6,
+      id:'utility16',name:'丰田 RAV4 GX（XA40，2016）',tag:'丰田 RAV4 GX（XA40，2016）',cyl:4,drive:'awd',frontDrive:.6,
       paintColor:0x436797,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.660,bodyLength:4.605,mass:1590,brakeForce:20200,cgHeight:.61,wheelR:.35,maxSteer:.56,wdF:.57,bal:.04,tw:1.57,axleTracks:[1.57,1.57],rollF:.61,
       tyreW:[225,225],tyreProfile:[[65,17],[65,17]],tire:6,
@@ -856,7 +856,7 @@ export function createPowertrain(context){
     },
     // Toyota Supra A80 RZ
     gt93:{
-      id:'gt93',name:'双涡轮跑车 · 3.0T 后驱',tag:'双涡轮跑车',cyl:6,drive:'rwd',
+      id:'gt93',name:'丰田 Supra RZ（JZA80，1993）',tag:'丰田 Supra RZ（JZA80，1993）',cyl:6,drive:'rwd',
       paintColor:0xda3725,caliperColor:0x928877,rideLift:0,
       wheelbase:2.55,bodyLength:4.52,mass:1510,brakeForce:25400,cgHeight:.46,wheelR:.317,maxSteer:.57,wdF:.53,bal:.04,tw:1.5225,axleTracks:[1.520,1.525],rollF:.55,
       tyreW:[225,245],tyreProfile:[[50,16],[50,16]],tire:5,diff:{rear:{preload:45,lock:.28,coast:.12}},
@@ -867,7 +867,7 @@ export function createPowertrain(context){
     },
     // Toyota Chaser Tourer V（1998 年 8 月 GF-JZX100，5MT）。沿用 tour01 以兼容存档。
     tour01:{
-      id:'tour01',name:'Chaser Tourer V · 2.5T 后驱',tag:'Chaser Tourer V',cyl:6,drive:'rwd',
+      id:'tour01',name:'丰田 Chaser Tourer V（JZX100，1998）',tag:'丰田 Chaser Tourer V（JZX100，1998）',cyl:6,drive:'rwd',
       paintColor:0xeae6da,caliperColor:0x928877,rideLift:0,
       wheelbase:2.73,bodyLength:4.715,mass:1480,brakeForce:23600,cgHeight:.49,wheelR:.3157,maxSteer:.62,wdF:.54,bal:.045,tw:1.4875,axleTracks:[1.485,1.49],rollF:.56,
       tyreW:[205,225],tyreProfile:[[55,16],[50,16]],tire:6,diff:{rear:{preload:32,lock:.22,coast:.09}},
@@ -878,7 +878,7 @@ export function createPowertrain(context){
     },
     // Nissan Skyline GT-R R33
     sport95:{
-      id:'sport95',name:'四驱运动轿跑 · 2.6T 四驱',tag:'四驱运动轿跑',cyl:6,drive:'awd',
+      id:'sport95',name:'日产 Skyline GT-R（R33，1995）',tag:'日产 Skyline GT-R（R33，1995）',cyl:6,drive:'awd',
       paintColor:0x493869,caliperColor:0x928877,rideLift:0,
       wheelbase:2.72,bodyLength:4.675,mass:1530,brakeForce:26200,cgHeight:.47,wheelR:.319,maxSteer:.56,wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.57,
       tyreW:[245,245],tyreProfile:[[45,17],[45,17]],tire:5,frontDrive:.28,
@@ -890,7 +890,7 @@ export function createPowertrain(context){
     },
     // Mercedes-Benz E55 AMG (W211), M113K. Mechanical boost is included in crank torque.
     saloon03:{
-      id:'saloon03',name:'V8 轿车 · 5.4L 机械增压后驱',tag:'V8 轿车',cyl:8,drive:'rwd',
+      id:'saloon03',name:'奔驰 E55 AMG（W211，2005）',tag:'奔驰 E55 AMG（W211，2005）',cyl:8,drive:'rwd',
       paintColor:0xb8c0c8,caliperColor:0x90959a,rideLift:0,
       wheelbase:2.854,bodyLength:4.818,mass:1812,brakeForce:31100,cgHeight:.5,wheelR:.323,maxSteer:.605,
       wdF:.54,bal:.042,tw:1.5635,axleTracks:[1.567,1.560],rollF:.57,
@@ -902,7 +902,7 @@ export function createPowertrain(context){
     },
     // 2008 Corolla Ascent 三厢版。车身、轮距和轮组取澳规 ZRE152R，动力、质量与有效滚动半径沿用游戏标定。
     sedan05:{
-      id:'sedan05',name:'家用轿车 · 1.8L 前驱',tag:'家用轿车',cyl:4,drive:'fwd',
+      id:'sedan05',name:'丰田 Corolla Ascent（ZRE152R，2008）',tag:'丰田 Corolla Ascent（ZRE152R，2008）',cyl:4,drive:'fwd',
       paintColor:0xbfc6cb,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.6,bodyLength:4.54,mass:1150,brakeForce:14300,cgHeight:.51,wheelR:.307,maxSteer:.56,wdF:.61,bal:.04,tw:1.535,axleTracks:[1.535,1.535],rollF:.61,
       tyreW:[195,195],tyreProfile:[[65,15],[65,15]],tire:1,
@@ -913,7 +913,7 @@ export function createPowertrain(context){
     },
     // 原型参考：丰田 Hilux（2015，双排座 2.8T）
     pickup15:{
-      id:'pickup15',name:'双排皮卡 · 2.8T 四驱',tag:'双排皮卡',cyl:4,drive:'awd',
+      id:'pickup15',name:'丰田 Hilux SR5（GUN126R，2015）',tag:'丰田 Hilux SR5（GUN126R，2015）',cyl:4,drive:'awd',
       paintColor:0xae4234,caliperColor:0x74797c,rideLift:0,
       wheelbase:3.085,bodyLength:5.33,mass:2075,brakeForce:25300,cgHeight:.76,wheelR:.382,maxSteer:.56,wdF:.55,bal:.03,tw:1.5425,axleTracks:[1.535,1.550],rollF:.54,
       tyreW:[265,265],tyreProfile:[[60,18],[60,18]],tire:10,
@@ -923,7 +923,7 @@ export function createPowertrain(context){
       topSpeed:175/3.6,aeroDownforce:0,aeroDrag:.00036,suspK:43000,suspD:4400,travel:.25
     },
     hiace200:{
-      id:'hiace200',name:'平头厢车 · 2.8T 后驱',tag:'平头厢车',cyl:4,drive:'rwd',
+      id:'hiace200',name:'丰田 HiAce Super GL（H200，2021）',tag:'丰田 HiAce Super GL（H200，2021）',cyl:4,drive:'rwd',
       paintColor:0xb4c1cb,caliperColor:0x777e83,rideLift:0,
       // GDH201V 标准地板。丰田手册第 53、54 页，质心按空载估计。
       wheelbase:2.57,bodyLength:4.695,mass:1930,brakeForce:23200,cgHeight:.65,wheelR:.347,maxSteer:.56,wdF:.55,bal:.04,tw:1.4675,axleTracks:[1.47,1.465],rollF:.6,
@@ -935,7 +935,7 @@ export function createPowertrain(context){
     },
     // 原型参考：丰田 HiAce（2020，2.8T）
     van20:{
-      id:'van20',name:'高顶厢车 · 2.8T 后驱',tag:'高顶厢车',cyl:4,drive:'rwd',
+      id:'van20',name:'丰田 HiAce 短轴（H300，2020）',tag:'丰田 HiAce 短轴（H300，2020）',cyl:4,drive:'rwd',
       paintColor:0xebece6,caliperColor:0x777e83,rideLift:0,
       wheelbase:3.21,bodyLength:5.265,mass:2220,brakeForce:26800,cgHeight:.68,wheelR:.337,maxSteer:.58,wdF:.56,bal:.04,tw:1.67,axleTracks:[1.67,1.67],rollF:.62,
       tyreW:[215,215],tyreProfile:[[70,16],[70,16]],tire:6,
@@ -945,7 +945,7 @@ export function createPowertrain(context){
       topSpeed:160/3.6,aeroDownforce:0,aeroDrag:.00044,suspK:48000,suspD:4550,travel:.21
     },
     f45tourer:{
-      id:'f45tourer',name:'紧凑旅行车 · 1.5T 三缸前驱',tag:'紧凑旅行车',cyl:3,drive:'fwd',
+      id:'f45tourer',name:'宝马 218i Active Tourer（F45，2014）',tag:'宝马 218i Active Tourer（F45，2014）',cyl:3,drive:'fwd',
       paintColor:0x849eaa,caliperColor:0x858b90,rideLift:0,
       // 2016 年款欧规六速自动版：1445 kg，205/60 R16，前桥开式差速器。
       // 重心、前轴荷、制动、气动和悬挂为街道仿真估计。
@@ -961,7 +961,7 @@ export function createPowertrain(context){
     // Commercial chassis dimensions and tyres follow the cited specification.
     // Conversion mass, chassis tuning and intermediate torque points are estimates.
     campervan:{
-      id:'campervan',name:'Sprinter 房车 · 2.1T 四缸柴油',tag:'Sprinter 房车',cyl:4,drive:'rwd',
+      id:'campervan',name:'奔驰 Sprinter 313 CDI 房车（W906，2014）',tag:'奔驰 Sprinter 313 CDI 房车（W906，2014）',cyl:4,drive:'rwd',
       ...commercialSpec('campervan'),paintColor:0xeae9df,caliperColor:0x616976,rideLift:0,
       mass:3050,brakeForce:36600,cgHeight:1.02,maxSteer:.58,wdF:.47,bal:.05,rollF:.52,tire:1,
       maxRpm:4400,redline:4200,shiftUp:3800,shiftDn:1250,idleRpm:740,launchRpm:1350,pedalRate:6,shiftTime:.25,
@@ -970,7 +970,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00050,suspK:88000,suspD:6200,travel:.2
     },
     bus:{
-      id:'bus',name:'Enviro200 公交 · 4.5T 四缸柴油',tag:'Enviro200 公交',cyl:4,drive:'rwd',
+      id:'bus',name:'亚历山大·丹尼斯 Enviro200 巴士',tag:'亚历山大·丹尼斯 Enviro200 巴士',cyl:4,drive:'rwd',
       ...commercialSpec('bus'),paintColor:0x4d9caa,caliperColor:0x616976,rideLift:0,
       mass:8400,brakeForce:100800,cgHeight:1.12,maxSteer:.63,wdF:.38,bal:.05,rollF:.49,tire:0,heavySusp:true,
       maxRpm:2700,redline:2500,shiftUp:2200,shiftDn:1000,idleRpm:650,launchRpm:1000,pedalRate:6,shiftTime:.3,
@@ -982,7 +982,7 @@ export function createPowertrain(context){
     // Shared NZ FV2440T chassis. Empty completed-vehicle masses, suspension,
     // brakes and axle load split include estimated bodybuilder equipment.
     logtruck:{
-      id:'logtruck',name:'Shogun 原木车 · 10.7T 六缸柴油',tag:'Shogun 原木车',cyl:6,drive:'rwd',
+      id:'logtruck',name:'三菱扶桑 Shogun FV2440T 原木车',tag:'三菱扶桑 Shogun FV2440T 原木车',cyl:6,drive:'rwd',
       ...commercialSpec('logtruck'),paintColor:0x4884aa,caliperColor:0x616976,rideLift:0,
       mass:10200,brakeForce:122400,cgHeight:1.17,maxSteer:.58,wdF:.43,bal:.05,rollF:.49,tire:10,heavySusp:true,
       maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
@@ -991,7 +991,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00072,suspK:245000,suspD:17300,travel:.24
     },
     stocktruck:{
-      id:'stocktruck',name:'Shogun 运畜车 · 10.7T 六缸柴油',tag:'Shogun 运畜车',cyl:6,drive:'rwd',
+      id:'stocktruck',name:'三菱扶桑 Shogun FV2440T 运畜车',tag:'三菱扶桑 Shogun FV2440T 运畜车',cyl:6,drive:'rwd',
       ...commercialSpec('stocktruck'),paintColor:0xe1e0d9,caliperColor:0x616976,rideLift:0,
       mass:11000,brakeForce:132000,cgHeight:1.32,maxSteer:.58,wdF:.42,bal:.05,rollF:.49,tire:1,heavySusp:true,
       maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
@@ -1000,7 +1000,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00081,suspK:264000,suspD:18500,travel:.24
     },
     milktruck:{
-      id:'milktruck',name:'Shogun 奶罐车 · 10.7T 六缸柴油',tag:'Shogun 奶罐车',cyl:6,drive:'rwd',
+      id:'milktruck',name:'三菱扶桑 Shogun FV2440T 奶罐车',tag:'三菱扶桑 Shogun FV2440T 奶罐车',cyl:6,drive:'rwd',
       ...commercialSpec('milktruck'),paintColor:0xe6e8e5,caliperColor:0x616976,rideLift:0,
       mass:10800,brakeForce:129600,cgHeight:1.24,maxSteer:.58,wdF:.43,bal:.05,rollF:.49,tire:0,heavySusp:true,
       maxRpm:2250,redline:2100,shiftUp:1840,shiftDn:940,idleRpm:600,launchRpm:1000,pedalRate:5,shiftTime:.28,
@@ -1009,7 +1009,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00076,suspK:259000,suspD:18100,travel:.24
     },
     containertruck:{
-      id:'containertruck',name:'厢式货车 · 3.0T 四缸柴油',tag:'厢式货车',cyl:4,drive:'rwd',
+      id:'containertruck',name:'五十铃 NNR 45-150 厢式货车',tag:'五十铃 NNR 45-150 厢式货车',cyl:4,drive:'rwd',
       ...commercialSpec('containertruck'),paintColor:0x355575,caliperColor:0x616976,rideLift:0,
       mass:3500,brakeForce:42000,cgHeight:1.08,maxSteer:.55,wdF:1893/3500,bal:.05,rollF:.52,tire:0,heavySusp:true,
       maxRpm:3500,redline:3250,shiftUp:2970,shiftDn:1280,idleRpm:700,launchRpm:1200,pedalRate:6,shiftTime:.25,
@@ -1019,7 +1019,7 @@ export function createPowertrain(context){
     },
     // Three hydrostatic ranges approximated by the game's automatic gearbox.
     tractor:{
-      id:'tractor',name:'农场拖拉机 · 1.3L 三缸柴油四驱',tag:'农场拖拉机',cyl:3,drive:'awd',
+      id:'tractor',name:'BCS Strike 35 HY 拖拉机',tag:'BCS Strike 35 HY 拖拉机',cyl:3,drive:'awd',
       ...commercialSpec('tractor'),paintColor:0x387db3,accentColor:0xe9a329,caliperColor:0x6e747c,rideLift:0,
       mass:1100,brakeForce:8250,cgHeight:.57,maxSteer:.55,wdF:.42,bal:.06,rollF:.45,tire:1,frontDrive:.4,
       maxRpm:2750,redline:2500,shiftUp:2400,shiftDn:1100,idleRpm:850,launchRpm:1400,pedalRate:7,shiftTime:.23,

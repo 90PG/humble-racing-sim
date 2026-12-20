@@ -292,9 +292,9 @@ function rivalsRaceOver(){
 function rivalsOrder(){
   if(!game.rivals)return;
   const rows=[];
-  rows.push({player:true,name:net.on?netMyName():t('race.you'),tag:CAR_SPECS[settings.car].tag,fin:game.race.playerFin!=null?game.race.playerFin:null,
+  rows.push({player:true,name:net.on?netMyName():t('race.you'),tag:tOr('car.'+settings.car+'.tag',CAR_SPECS[settings.car].tag),fin:game.race.playerFin!=null?game.race.playerFin:null,
     prog:playerRaceProgress(),v:Math.abs(game.car.speed)});
-  for(const r of game.rivals.list)rows.push({r,name:r.name,tag:r.car.spec.tag,fin:r.finishTime,prog:r.progress,v:Math.abs(r.car.speed)});
+  for(const r of game.rivals.list)rows.push({r,name:r.name,tag:tOr('car.'+r.car.spec.id+'.tag',r.car.spec.tag),fin:r.finishTime,prog:r.progress,v:Math.abs(r.car.speed)});
   const fin=rows.filter(e=>e.fin!=null).sort((a,b)=>a.fin-b.fin);
   const run=rows.filter(e=>e.fin==null).sort((a,b)=>Number(!!a.r?.settled)-Number(!!b.r?.settled)||b.prog-a.prog);
   const order=[...fin,...run];

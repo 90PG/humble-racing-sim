@@ -44,7 +44,7 @@ test('each selectable model is classified and every control has a localized labe
     }
   }
   assert.equal(counts.group.all, order.length);
-  // 品牌代称序（轮毂式隐名）：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
+  // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
   assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
   assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','eg6','ek9','s2000','fit08','fit14','fit01','fit20','monkey125','mc22']);
@@ -80,7 +80,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
-      ['458 speciale', 'f458speciale'], ['V8 赛道版', 'f458speciale'], ['EK9', 'ek9'],
+      ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
     for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);

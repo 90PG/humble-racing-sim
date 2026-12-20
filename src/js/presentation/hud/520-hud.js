@@ -119,7 +119,7 @@ function bicycleMotionLabel(car){
 }
 function updateHUD(){if(!game.race||!game.car)return;
   syncPopupButton();
-  updateHudDistrict(performance.now());updateHudGeo(performance.now());const sp=game.car.spec||CAR_SPECS.c6z06,carTag=sp.tag,isLoop=!!(game.track&&game.track.loop),roam=!!(game.track&&game.track.roam),outLap=!!(isLoop&&game.race.outLap);if(!roam){
+  updateHudDistrict(performance.now());updateHudGeo(performance.now());const sp=game.car.spec||CAR_SPECS.c6z06,carTag=tOr('car.'+sp.id+'.tag',sp.tag),isLoop=!!(game.track&&game.track.loop),roam=!!(game.track&&game.track.roam),outLap=!!(isLoop&&game.race.outLap);if(!roam){
   const curT=outLap?0:isLoop?Math.max(0,game.race.time-(game.race.lapStart||0)):(game.race.time+game.race.penalty),best=bestTime();
   hudTxt($('timing-label'),(isLoop?(outLap?t('hud.outlap'):t('hud.lap',{lap:game.race.lap||1})):t('hud.stageTime'))+' · '+carTag);
   // 暖胎圈（飞行圈发车的助跑段）还没冲线：计时停在 0，过线那刻才起表

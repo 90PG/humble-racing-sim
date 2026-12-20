@@ -56,11 +56,11 @@ export const CAR_CATALOG = {
   pickup15:    model('utility', 'toyota',    'pickup',   'turbo'),
   hiace200:    model('utility', 'toyota',    'van',      'turbo'),
   van20:       model('utility', 'toyota',    'van',      'turbo'),
-  campervan:   model('utility', 'zhengkang',  'motorhome','turbo'),
-  bus:         model('utility', 'fuso',       'bus',      'turbo'),
-  logtruck:    model('utility', 'huanghai',  'truck',    'turbo'),
-  stocktruck:  model('utility', 'jac',  'truck',    'turbo'),
-  milktruck:   model('utility', 'chengli',    'truck',    'turbo'),
+  campervan:   model('utility', 'mercedes',  'motorhome','turbo'),
+  bus:         model('utility', 'adl',       'bus',      'turbo'),
+  logtruck:    model('utility', 'fuso',      'truck',    'turbo'),
+  stocktruck:  model('utility', 'fuso',      'truck',    'turbo'),
+  milktruck:   model('utility', 'fuso',      'truck',    'turbo'),
   containertruck:model('utility','isuzu', 'truck',    'turbo'),
   fv2653:      model('utility', 'fuso',      'semi',     'turbo'),
   fp1640:      model('utility', 'fuso',      'semi',     'turbo'),
@@ -87,14 +87,15 @@ export const CAR_CATALOG = {
   fit20:       model('daily',   'honda',     'hatch',    'na'),
 };
 
-// 车库品牌代称（车辆设计规范.md）：与轮毂 wheel.brand.* 同口径的「国别+字母」，隐藏真名。
-// key 仍指向真车血统（搜索、原厂件注释共用），标签只在 zh/en 词典里做隐名。
+// 品牌口径：车辆与车库一律显示真实品牌（zh/en 词典 cars.make.*），key 指向真车血统。
+// 商用车按底盘厂归属：房车=奔驰 Sprinter、三款货车=扶桑 Shogun、公交=Alexander Dennis（上装为改编建模）。
+// 轮毂 wheel.brand.* 仍沿用「国别+字母」代称，与车辆口径无关。
 // 默认浏览顺序 = 分组（CAR_GROUPS）→ 本表品牌序 → 车系年代（CAR_ORDER 落实）。
 export const CAR_BRAND_ORDER = [
   'bmw', 'mercedes', 'audi', 'porsche', 'volkswagen', 'mini',
-  'toyota', 'honda', 'mazda', 'nissan', 'subaru', 'suzuki', 'mitsubishi', 'yamaha', 'isuzu', 'fuso',
+  'toyota', 'honda', 'mazda', 'nissan', 'subaru', 'suzuki', 'mitsubishi', 'yamaha', 'isuzu', 'fuso', 'adl',
   'ferrari', 'bcs', 'chevrolet', 'ford',
-  'cfmoto', 'zxmoto', 'zhengkang', 'huanghai', 'jac', 'chengli',
+  'cfmoto', 'zxmoto',
   'makara',
 ];
 export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'ev', 'utility', 'bike', 'bicycle'];
