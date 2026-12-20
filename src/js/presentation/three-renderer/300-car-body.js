@@ -1528,24 +1528,28 @@ function buildFramedWindscreen(parent,base,top,border,trim,glass,bow){
     const frame=[],pane=[],indices=[],points=[];
     const point=(u,t,edge=0)=>{
       const width=lerp(beltW,roofW,t)-edge;
-      const corner=Math.max(0,(Math.abs(u)-.875)/.125);
-      return [u*width,lerp(beltY,roofY,t)-.021*t*u*u-.012*t*corner,
+      const corner=Math.max(0,(Math.abs(u)-.8)/.2);
+      const edgeArch=lerp(.022,.032,t)*u*u+.008*t*corner;
+      return [u*width,lerp(beltY,roofY,t)-edgeArch,
         lerp(frontZ,roofZ,t)+lerp(bow[0],bow[1],t)*(1-u*u)];
     };
-    const row=(t,edge)=>Array.from({length:9},(_,i)=>point(i/4-1,t,edge));
+    const count=13,steps=5;
+    const row=(t,edge)=>Array.from({length:count},(_,i)=>point(i/(count-1)*2-1,t,edge));
     const outer=[row(0,0),row(1,0)],inner=[row(inset,border),row(1-inset,border)];
-    for(let i=0;i<8;i++){
+    for(let i=0;i<count-1;i++){
       carQuad(frame,outer[0][i],outer[0][i+1],inner[0][i+1],inner[0][i]);
       carQuad(frame,inner[1][i],inner[1][i+1],outer[1][i+1],outer[1][i]);
     }
-    for(const i of [0,8]){
-      const side=i===0?-1:1,mid=point(side,.5),inside=point(side,.5,border);
-      carQuad(frame,outer[0][i],inner[0][i],inside,mid);
-      carQuad(frame,mid,inside,inner[1][i],outer[1][i]);
+    for(const i of [0,count-1]){
+      const side=i===0?-1:1;
+      for(let j=0;j<steps-1;j++){
+        const t0=lerp(inset,1-inset,j/(steps-1)),t1=lerp(inset,1-inset,(j+1)/(steps-1));
+        carQuad(frame,point(side,t0),point(side,t0,border),point(side,t1,border),point(side,t1));
+      }
     }
-    for(let j=0;j<3;j++)points.push(...row(lerp(inset,1-inset,j/2),border));
-    for(let j=0;j<2;j++)for(let i=0;i<8;i++){
-      const a=j*9+i,b=a+1,c=a+9,d=c+1;
+    for(let j=0;j<steps;j++)points.push(...row(lerp(inset,1-inset,j/(steps-1)),border));
+    for(let j=0;j<steps-1;j++)for(let i=0;i<count-1;i++){
+      const a=j*count+i,b=a+1,c=a+count,d=c+1;
       indices.push(a,b,d,a,d,c);
     }
     for(const i of indices)pane.push(...points[i]);
@@ -1647,7 +1651,32 @@ function popupStep(travel,up,dt){
 function buildPopups(parent,nose,paint,trim,lens){
   const lid=carFacets(parent,carMeshPart(nose,'lid'),paint);
   const pod=carFacets(parent,carMeshPart(nose,'pod'),trim);
-  const moving=[lid,pod,lens];
+  // The production drawing shows a distinct panel gap around each closed lid.
+  // Trace the Blender lid boundary and add a fine reveal that follows the hinge.
+  const edgeCounts=new Map(),vertices=nose.xyz;
+  for(let i=0;i<nose.lid.length;i+=3)for(let j=0;j<3;j++){
+    const a=nose.lid[i+j],b=nose.lid[i+(j+1)%3],key=a<b?`${a}:${b}`:`${b}:${a}`;
+    const edge=edgeCounts.get(key)??{a,b,count:0};edge.count++;edgeCounts.set(key,edge);
+  }
+  const boundary=[...edgeCounts.values()].filter(edge=>edge.count===1);
+  const centre=[0,0,0];
+  for(const i of new Set(boundary.flatMap(({a,b})=>[a,b])))
+    for(let axis=0;axis<3;axis++)centre[axis]+=vertices[i*3+axis];
+  const unique=new Set(boundary.flatMap(({a,b})=>[a,b])).size;
+  for(let axis=0;axis<3;axis++)centre[axis]/=unique;
+  const reveal=[];
+  for(const {a,b} of boundary){
+    const p=[0,1,2].map(axis=>vertices[a*3+axis]/1000);
+    const q=[0,1,2].map(axis=>vertices[b*3+axis]/1000);
+    const dx=(p[0]+q[0])/2-centre[0]/1000,dz=(p[2]+q[2])/2-centre[2]/1000;
+    const length=Math.hypot(dx,dz)||1,nx=dx/length,nz=dz/length;
+    const half=.00135,raise=.0015;
+    const strip=(v,sign)=>[v[0]+nx*half*sign,v[1]+raise,v[2]+nz*half*sign];
+    carQuad(reveal,strip(p,1),strip(q,1),strip(q,-1),strip(p,-1));
+  }
+  const seam=carFacets(parent,reveal,new T.MeshStandardMaterial({color:0x111820,roughness:.82}));
+  seam.name='NA popup lid reveal';
+  const moving=[lid,pod,lens,seam];
   for(const part of moving)part.userData.popup=true;
   const [y,z]=nose.hinge,matrix=new T.Matrix4();
   // 网格以升起状态导出。绕两侧共用的横轴旋转，灯槽与示宽灯固定不动。
