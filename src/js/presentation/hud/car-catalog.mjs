@@ -46,6 +46,7 @@ export const CAR_CATALOG = {
   wrxsti:      model('rally',   'subaru',    'sedan',    'turbo'),
   ek9:         model('street',  'honda',     'hatch',    'na'),
   s2000:       model('street',  'honda',     'roadster', 'na'),
+  na6:         model('street',  'mazda',     'roadster', 'na'),
   na8:         model('street',  'mazda',     'roadster', 'na'),
   gryaris:     model('street',  'toyota',    'hatch',    'turbo'),
   gt86:        model('street',  'toyota',    'coupe',    'na'),
@@ -146,6 +147,8 @@ function searchIndex(spec, proto = '', meta) {
   const terms = values.filter(Boolean).flatMap(value => [value, ...value.split(/[\s·（）(),，/]+/u)]);
   const words = [...new Set(terms.map(fold).filter(Boolean))];
   return term => {
+    // NA 是初代 MX-5 的代号。避免 Naturally aspirated 的前缀命中全部自吸车。
+    if (term === 'na') return spec.id === 'na6' || spec.id === 'na8';
     if (term === 'ev' || term === 'bev') return meta.engine === 'electric';
     if (term === 'hev') return meta.engine === 'hybrid';
     if (term === '4wd') return spec.drive === 'awd';

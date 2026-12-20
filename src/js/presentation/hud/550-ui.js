@@ -325,6 +325,7 @@ function bindUI(){
       case 'pause-toggle':toggleRacePause();break;
       case 'cycle-camera':selectCamera((cameraMode+1)%2);break;
       case 'reset':game.race.resetCar();break;
+      case 'toggle-popups':togglePopups();break;
       case 'toggle-drive':setDriveMode(demo.on,true);break;
       case 'regen-stage':if(net.on){game.race.message(t('toast.netHostTrack'),1.6);break}loadStage(game.stageIndex);game.race.start();game.race.message(game.track.roam?t('toast.roamRestart'):game.track.real?t('toast.regenReal'):t('toast.regenRandom',{n:stageSeed}),1.6);break;
       case 'apply-seed':applySeedInput();break;
@@ -401,6 +402,7 @@ function handleShortcuts(){
   if(game.input.consume('KeyB')){
     game.race.message(toggleHudMap()?t('toast.mapShown'):t('toast.mapHidden'),1);
   }
+  if(game.input.consume('KeyL'))togglePopups();
   if(!flying&&game.input.consume('KeyC'))selectCamera((cameraMode+1)%2);
   if(game.input.consume('KeyV')&&!(net.on&&game.race.state!=='title')){
     if(nzDriveGarageAvailable()){openDriveGarage();return}

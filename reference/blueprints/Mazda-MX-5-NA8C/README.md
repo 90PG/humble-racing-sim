@@ -1,29 +1,40 @@
-# Mazda MX-5 NA8C
+# Mazda MX-5 NA8C 1.8 Spec V
 
-车型编号 `na8` · 长 × 宽 × 高 3955×1675×1190 mm · 轴距 2265 mm
+游戏编号 `na8`，沿用旧存档键。以 [1993 年 9 月日规 V Special 五速手动版](https://gazoo.com/catalog/maker/EUNOS/EUNOS_ROADSTER/198909/3000135/)为原型。游戏按 Spec V 显示，默认赛车绿、棕色座椅和后桥 LSD。加速 / 收油锁止比例 21% / 10% 为仿真标定，预紧为零。另一款为 [NA6CE 1.6 标准版](../Mazda-MX-5-NA6CE/)。
 
-1995 年开篷图用于 1993 年日规 S Special。图中翻灯收起，模型中翻灯升起。
+| 项目 | NA6CE | NA8C |
+| --- | --- | --- |
+| 开篷长 × 宽 × 风挡顶高（mm） | 3970 × 1675 × 1190 | 3955 × 1675 × 1190 |
+| 前 / 后悬（mm） | 819 / 886 | 819 / 871 |
+| 轴距与前 / 后轮距（mm） | 2265，1405 / 1420 | 2265，1405 / 1420 |
+| 轮胎与轮辋 | 185/60 R14，5.5J | 185/60 R14，6J |
+| 发动机和质量 | B6-ZE，120 PS，940 kg | BP-ZE，130 PS，990 kg |
+| 终传与游戏默认后桥 | 4.300，开放式 | 4.100，LSD |
 
-[正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
+## 图源与标定
 
-## 图源
+[1995 年同代双门开篷图](https://getoutlines.com/blueprints/3201/1995-mazda-mx-5-miata-cabriolet-blueprints) · [原图](source-na-1995.gif) · [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
-- [source-na-1995.gif](source-na-1995.gif) · 843 × 441 px · [出处](https://getoutlines.com/blueprints/3201/1995-mazda-mx-5-miata-cabriolet-blueprints) · 正视 · 侧视 · 后视 · 俯视
+原图 843 × 441 px。分图沿用已有裁切，侧视和俯视车头均向左。每侧一个独立门洞和一只门把手。侧视前轮中心约 x=121，后轮约 x=442，地面 y=172，轴距约 321 px。图上轴距 / 车长约 0.577，NA8C 目录为 0.573。正、后视以约 236 px 的车壳宽度定标，分别对齐中线 x=131、139 和地面 y=169、183。两图风挡高度约为 164、166 px，保留线稿误差。俯视以约 556 px 对应 3955 mm，纵向基准取前后悬推算的轴间中点。两款均以风挡外框为开篷高度基准，目录整车高为 1235 mm。NA6CE 的 15 mm 长度差暂计入后悬。
 
-[返回车型索引](../README.md)
+## 升灯造型
 
-## 相关资料
+图纸是收灯状态。升灯后圆灯中心距、黑色灯座和盖板外伸量由以下照片估算，照片只用于比例和遮挡检查。
 
-- [front-three-quarter](photos/front-three-quarter.jpg)（原项目取样，原始网址待核，仅供同代外观参考）
-- [实车照片](photos/)（2 份）
-- [模型与验收对照](checks/)（3 份）
+- [1990 年原车正面](photos/raised-front-1990.jpg)（[Car and Driver](https://www.caranddriver.com/news/a60872816/1990-mazda-miata-bring-a-trailer-auction/)）与[原厂修复车前视](photos/raised-front-factory-restoration.jpg)（[Road & Track](https://www.roadandtrack.com/reviews/a64451037/mazda-miata-na-classic-factory-restored-drive/)）。第一张按 540 px 宽预览，两灯中心距约 213 px，车宽约 338 px。模型取中心距 1044 mm，约为车宽的 62%，圆灯直径 176 mm，中心离地 744 mm。
+- [开灯斜前方](photos/raised-three-quarter-1990.jpg)（[Cars & Bids](https://carsandbids.com/auctions/3y01AVdM/1990-mazda-mx-5-miata)）与[低角度侧前方](photos/raised-low-1990.jpg)（[Classic.com](https://www.classic.com/veh/1990-mazda-mx-5-miata-5-speed-jm1na3516l0143884-WjZw7NW/)）。盖板前沿从内向外降 21 mm，略伸出黑色灯架。灯座侧板直接连到机盖。前杠白色示宽灯单独用材质，夜间照明中心仍取圆灯。
+- [同代收灯斜前方](photos/front-three-quarter.jpg)（原项目资料，原始网址待核）与[车尾](photos/rear-three-quarter.jpg)（[Carsensor](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F001_M005_2_L.jpg)）用于检查进气口、舱盖和尾灯。
 
-- [实车后斜照](photos/rear-three-quarter.jpg)（[出处](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F001_M005_2_L.jpg)）
+## 翻灯控制与动画
 
-## 尺寸与轮组依据
+[游戏网格动画预览](checks/model-popups.mp4)。两车都以机盖后铰线（离地 710 mm，轴间中点前 1450 mm）为轴。盖板、黑色灯壳和圆灯同步旋转约 43.4°，收起时盖板贴合机盖。示宽灯和固定灯槽不随灯架运动。全行程 0.46 秒，最后 20% 行程渐亮近光，反向运动时先灭灯。
 
-[Mazda Roadster NA8C](https://www.carsensor.net/catalog/mazda/roadster/F001/M005G008/)
+白天收起，黄昏自动升起，清晨自动收回。驾驶时按 `L` 或点工具栏「翻灯」切换，再按或到下一个晨昏转换时恢复自动。选车图固定升灯。回放记录灯架行程，路上车流独立按日照控制。
 
-前后轮距（mm） | 轮胎 | 轮辋
---- | --- | ---
-1405 / 1420 | 185/60 R14 · 185/60 R14 | 6J / 6J
+## 模型与复核
+
+[两款整车 Blender 场景](docs/NA-roadsters.blend)包含车身、座舱和四轮，不含驾驶员。每车单独分组，局部原点为轴间中点。按空格播放 1–72 帧翻灯动画，灯架父节点为 Headlight pivot。该场景是游戏网格的可编辑副本，轮圈使用简化材质。游戏中的车身各 534 个三角面，车轮和驾驶员另计。
+
+[车头 Blender 场景](docs/NA.blend)和[建模脚本](docs/model.py)包含前翼、机盖、升灯和示宽灯。项目根目录执行 `blender -b -t 2 -P reference/blueprints/Mazda-MX-5-NA8C/docs/model.py` 可重新生成车头场景和 `na-nose.mjs`。侧后方截面由 `body-shapes.mjs` 中的 `naRoadster` 定义，敞篷车装配在 `300-car-body.js` 完成。调整机盖、前轮拱或前杠接缝时须同步脚本截面。
+
+[四视叠图](checks/model-overlay.png) · [重建前后同机位](checks/model-comparison.png) · [两款前后斜视](checks/model-angles.png) · [返回车型索引](../README.md)

@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共 68 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。58 款有外部图纸或尺寸图，10 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共 69 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。59 款有外部图纸或尺寸图，10 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -25,7 +25,8 @@
 [Subaru WRX 2.0T 6MT · VAG 2014](Subaru-WRX-VA/) | `wrx` | [正视](Subaru-WRX-VA/front.png) | [侧视](Subaru-WRX-VA/side.png) | [后视](Subaru-WRX-VA/rear.png) | [俯视](Subaru-WRX-VA/top.png)（同代 Type S 车身） | [日规图册、4 张实车照与手动传动资料](Subaru-WRX-VA/README.md)
 [Honda Civic Type R EK9 1997 5MT](Honda-Civic-EK9/) | `ek9` | [正视](Honda-Civic-EK9/front.png) | [侧视](Honda-Civic-EK9/side.png) | [后视](Honda-Civic-EK9/rear.png) | [俯视](Honda-Civic-EK9/top.png) | [原厂资料、4 张实车照与四视叠图](Honda-Civic-EK9/README.md)
 [Honda S2000 AP1](Honda-S2000-AP1/) | `s2000` | [正视](Honda-S2000-AP1/front.png) | [侧视](Honda-S2000-AP1/side.png) | [后视](Honda-S2000-AP1/rear.png) | [俯视](Honda-S2000-AP1/top.png) | [2 张](Honda-S2000-AP1/photos/)
-[Mazda MX-5 NA8C](Mazda-MX-5-NA8C/) | `na8` | [正视](Mazda-MX-5-NA8C/front.png) | [侧视](Mazda-MX-5-NA8C/side.png) | [后视](Mazda-MX-5-NA8C/rear.png) | [俯视](Mazda-MX-5-NA8C/top.png) | [2 张](Mazda-MX-5-NA8C/photos/)
+[Mazda MX-5 NA6CE 1.6 标准版](Mazda-MX-5-NA6CE/) | `na6` | [正视](Mazda-MX-5-NA6CE/front.png) | [侧视](Mazda-MX-5-NA6CE/side.png) | [后视](Mazda-MX-5-NA6CE/rear.png) | [俯视](Mazda-MX-5-NA6CE/top.png) | [6 张](Mazda-MX-5-NA6CE/photos/)
+[Mazda MX-5 NA8C 1.8 Spec V](Mazda-MX-5-NA8C/) | `na8` | [正视](Mazda-MX-5-NA8C/front.png) | [侧视](Mazda-MX-5-NA8C/side.png) | [后视](Mazda-MX-5-NA8C/rear.png) | [俯视](Mazda-MX-5-NA8C/top.png) | [6 张](Mazda-MX-5-NA8C/photos/)
 [Toyota GR Yaris GXPA16 Circuit Pack 2020](Toyota-GR-Yaris/) | `gryaris` | [正视](Toyota-GR-Yaris/front.png) | [侧视](Toyota-GR-Yaris/side.png) | [后视](Toyota-GR-Yaris/rear.png) | [俯视](Toyota-GR-Yaris/top.png) | [前期三门四视预览、10 张实车照与重建叠图](Toyota-GR-Yaris/README.md)
 [Toyota 86 GT Limited · ZN6 2012](Toyota-GT86/) | `gt86` | [正视](Toyota-GT86/front.png) | [侧视](Toyota-GT86/side.png) | [后视](Toyota-GT86/rear.png) | [俯视](Toyota-GT86/top.png) | [日规资料、13 张实车照与叠图](Toyota-GT86/README.md)
 [Toyota GR86 RZ · ZN8 2021](Toyota-GR86/) | `gr86` | [正视](Toyota-GR86/front.png) | [侧视](Toyota-GR86/side.png) | [后视](Toyota-GR86/rear.png) | [俯视](Toyota-GR86/top.png) | [日规资料、11 张实车照与叠图](Toyota-GR86/README.md)

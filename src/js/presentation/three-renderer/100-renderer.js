@@ -1,7 +1,7 @@
 'use strict';
 // 抗锯齿说明：场景绘制进 post 的 sceneTarget（high 档自带 2×MSAA），最终只是向默认帧缓冲贴一张全屏 quad——
 // 上下文 antialias 只让这张 quad 白白多付 4× 采样写入与 resolve，对画面边缘毫无贡献，故关闭并省下 4× 后备缓冲显存。
-const cityLight={night:{value:0},clock:{value:0},wet:{value:0},keyDir:new T.Vector3(),lamps:0};
+const cityLight={night:{value:0},clock:{value:0},wet:{value:0},keyDir:new T.Vector3(),lamps:0,popupOn:false,popupTravel:0};
 cityLight.snow={value:0};
 cityLight.wind={value:new T.Vector2()};
 const lightModes=['live','auto','dawn','day','dusk','night','cycle'];
@@ -51,16 +51,20 @@ function updateHeadlights(car){
   const {lamps,beams}=cityLight;
   const traffic=cityLight.traffic;
   traffic.count.value=0;
+  // 手动翻灯只改变本车光束，天气、路灯和其他车辆仍按环境亮度工作。
+  const power=c=>c.popups?c.popups.beam:lamps;
   const illuminate=c=>{
     const {head,day}=c.headlamps;
-    head.emissiveIntensity=day+lamps*2.6;
-    if(c===car||!lamps||!c.root.visible||traffic.count.value>=traffic.poses.value.length)return;
+    const level=power(c);
+    if(c.popups)head.color.setScalar(.29+.71*level);
+    head.emissiveIntensity=c.popups?level*(day+2.6):day+level*2.6;
+    if(c.root===car.root||!level||!c.root.visible||traffic.count.value>=traffic.poses.value.length)return;
     if(c.root.position.distanceToSquared(car.root.position)>140*140)return;
     const i=traffic.count.value++,center=c.headlamps.center;
     c.root.updateMatrix();
     const pose=traffic.poses.value[i].copy(c.root.matrix).invert();
     pose.elements[14]-=center.z;
-    traffic.colors.value[i].copy(head.emissive).multiplyScalar(lamps*(.55+.25*day));
+    traffic.colors.value[i].copy(head.emissive).multiplyScalar(level*(.55+.25*day));
   };
   illuminate(game.car);
   for(const rival of game.rivals?.list||[])illuminate(rival.car);
@@ -69,7 +73,7 @@ function updateHeadlights(car){
   const q=car.root.quaternion;
   for(const {side,spot} of beams){
     spot.color.copy(head.emissive);
-    spot.intensity=lamps*(205+50*day)*(.7/center.y);
+    spot.intensity=power(car)*(205+50*day)*(.7/center.y);
     spot.position.set(side*center.x,center.y,center.z+.06).applyQuaternion(q).add(car.root.position);
     spot.target.position.set(side*.035,-.038,1).applyQuaternion(q).add(spot.position);
   }
@@ -114,6 +118,9 @@ function lightRig(dt,w){
     .lerp({r:horizon.x,g:horizon.y,b:horizon.z},overcast);
   game.scene.environmentIntensity=(.51+.35*w.wet)*(1-.46*night)*(1-.22*overcast);
   L.lamps=Math.max(night,amber,.74*smooth(overcast),smooth(w.rain/.36));
+  // 白天的雨量和云层也会提高 lamps。翻灯只跟随日照，晨昏留出回差。
+  L.popupOn=altitude<(L.popupOn ? .10 : .065);
+  L.popupTravel=popupStep(L.popupTravel,L.popupOn,dt);
   updateStreetLights(dt);
   if(mode!==L.lastMode)game.renderer.shadowMap.needsUpdate=true;
   L.lastMode=mode;

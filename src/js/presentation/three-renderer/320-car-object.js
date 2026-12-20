@@ -213,6 +213,9 @@ function makeCar(initialType,lite=false){
     },
     setType(type){
       const t=CAR_ORDER.includes(type)?type:'c6z06',sp=CAR_SPECS[t];
+      const popups=models[t].shell.popups;
+      if(popups&&this.type!==t)popups.up=popups.autoUp;
+      this.popups=popups;
       this.type=t;
       this.spec=sp;
       this.steerAngle=clamp(this.steerAngle,-sp.maxSteer,sp.maxSteer);
@@ -273,6 +276,7 @@ function makeCar(initialType,lite=false){
     },
     updateVisual(dt,inputState){
       const step=Math.min(dt,.04),spd=Math.abs(this.speed),sp=this.spec,fp=cameraMode===1&&this===game.car;
+      if(this.popups)this.popups.update(dt,typeof cityLight!=='undefined'&&cityLight.popupOn);
       if(this.type==='bus')this.applyBusLivery();
       if(hoodView!==fp){
         hoodView=fp;
