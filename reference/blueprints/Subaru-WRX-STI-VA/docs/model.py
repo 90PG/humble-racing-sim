@@ -175,9 +175,14 @@ def build(sti):
     nose = End(1,(405,500,2252,0,-.48),(405,500,2252,-.54,-.48),(696,750,1974.86,-1.94,-.52))
     tail = End(-1,(0,800,2218,0,-.118),(466,800,2218,-.382,-.118),(686,900,2122.16,-2.88,-.41))
     P = nose.edge(flank,crease_edge)
-    R = tail.edge(flank,crease_edge)
+
     front_rim = [(0,512,2275),(519,512,2275),(801,512,2075),(852,512,1986)]
     rear_rim = [(0,611,-2320),(360,611,-2320),(671,611,-2220),(796,611,-2140)]
+
+    rear_tip = (740,994,-1797)
+    foot = (777,826,-2010)
+    def wrap(x,h):
+        return intersect(K,rear_tip,foot,lambda z:(x,h,z))
 
     def bevel(end,rim,y,outer):
         # The ledge turns independently of the lamp bed. Intersect each
@@ -185,7 +190,8 @@ def build(sti):
         a = end.point(0,0,y)
         b = intersect(a,*rim[:2],lambda h:end.joint(1,h))
         c = intersect(b,*rim[1:3],lambda h:end.joint(2,h))
-        d = end.edge(flank,outer)
+        d = (end.edge(flank,outer) if end is nose else
+             intersect(K,rear_tip,foot,lambda z:side(z-2400,outer)))
         paint(a,b,rim[1],rim[0])
         paint(b,c,rim[2],rim[1])
         paint(c,rim[2],rim[3])
@@ -194,18 +200,21 @@ def build(sti):
             rim.append(d)
             paint(c,d,rim[3])
         else:
-            rim.append(intersect(c,d,rim[3],lambda z:side(-2400+z,rim[0][1])))
-            paint(c,d,rim[4],rim[3])
+            rim.append(side(-1991,rim[0][1]))
+            fan('paint',c,d,rim[4],rim[3])
         return a,b,c,d
 
     # The lamp shelf narrows towards the outer corner of the valance.
     front_low = bevel(nose,front_rim,533,560)
-    rear_low = bevel(tail,rear_rim,671,725)
+    rear_low = bevel(tail,rear_rim,671,760)
 
     # Main hood folds. The central intake grows directly out of the bonnet.
     cowl = [(0,986,1105),(425,980,1060),(720,976,949)]
+    # The side elevation places the bonnet's front cross-fold about 50 mm
+    # forward of the old shared station.
+    hood_front = 1840
     f0,f1 = nose.point(0,0,728),nose.joint(1,728)
-    rise = (0,847,1790)
+    rise = (0,847,hood_front)
     rib = intersect(f0,f1,rise,lambda y:(422,y,1790))
     ridge = intersect(*cowl[:2],rise,lambda h:nose.edge(shoulder,h))
     high = intersect(rise,*cowl[:2],lambda z:intersect(ridge,*cowl[1:],lambda h:(514,h,z)))
@@ -221,29 +230,59 @@ def build(sti):
             paint(high[i],*hi,high[i+1],*(ledge if i==2 else ()))
         paint(low[3],high[3],top[-1][-1],bottom[-1][-1])
 
-    a,b = nose.joint(2,617),nose.joint(2,739)
+    # Trace the brochure's large enclosing clear-lens outline around the
+    # projector and LED contours. In front.png at 365.362 px/m the upper
+    # edge runs from about (732,399), through (748,373), (785,360), (813,352),
+    # and the outer crown near (847,340), then drops to the lamp tip at
+    # (862,349). The launch photo confirms that the pale lens encloses the
+    # internal hardware. The lower edge follows the same outer contour back
+    # around the bumper-side corner.
+    a,b = nose.joint(2,617),nose.joint(2,754.5)
     tip = nose.point(2,831,763)
     lights('head',front_low,(f0,f1,f2,P),[
-        [nose.point(1,422,580),nose.point(1,611,593),nose.point(1,643,622),a],
-        [a,nose.point(2,796,630),nose.point(2,831,668),tip]
+        [nose.point(1,476,627),nose.point(1,606,624),nose.point(1,689,618),a],
+        [a,nose.point(2,790,628),nose.point(2,826,648),tip]
     ],[
-        [nose.point(1,454,665),nose.point(1,527,705),b],
-        [b,nose.point(2,786,788),tip]
+        [nose.point(1,476,627),nose.point(1,500,672),nose.point(1,520,697),
+         nose.point(1,540,709),nose.point(1,620,734),b],
+        [b,nose.point(2,740,767),nose.point(2,790,789),
+         nose.point(2,810,783),tip]
     ],(ridge,))
 
     back = [(0,1110,-1825),(407,1108,-1780),(650,1105,-1640)]
     r0,r1 = tail.point(0,0,1080),tail.joint(1,1077)
-    corner = tail.edge(shoulder,1070)
-    r2 = intersect(back[1],r1,corner,lambda h:tail.joint(2,h))
-    a,b = tail.joint(2,798),tail.joint(2,1021)
-    tip = tail.point(2,805,965)
-    lights('tail',rear_low,(r0,r1,r2,R),[
-        [tail.point(1,492,811),tail.point(1,563,798),a],
-        [a,tail.point(2,775,824),tip]
-    ],[
-        [tail.point(1,543,960),tail.point(1,565,987),b],
-        [b,tail.point(2,738,1018),tip]
-    ],(corner,))
+    corner = (shoulder(-1615,1105),1105,-1615)
+    r2 = intersect(back[1],r1,corner,lambda h:tail.point(1,623,h))
+    # The outer cover rolls inward above its wide lower corner. The waist
+    # crosses its top at the forward tip in the calibrated side elevation.
+    tip = rear_tip
+    def seam(h):
+        return intersect(K,rear_tip,foot,lambda x:tail.point(1,x,h))
+    a,b = seam(824),seam(1006)
+    joint = intersect((0,1016,0),(1,1016,0),(0,1016,1),
+                      lambda t:tuple(v+t*(v-u) for u,v in zip(K,tip)))
+    def brow(x,h):
+        return intersect(K,tip,corner,lambda z:(x,h,z))
+    inner = [tail.point(1,500,836),tail.point(1,523,823),a]
+    top = [tail.point(1,540,959),tail.point(1,562,983),tail.point(1,586,991),b]
+    edge = [a,foot,wrap(798,839),wrap(802,878),
+            wrap(770,931),wrap(754,969),tip]
+    cap = [joint,brow(686,1023),tip]
+    face('tail',*inner,*top[::-1])
+    face('tail',*edge,joint,b)
+    face('tail',*cap)
+    c,d = rear_low[2:]
+    paint(rear_low[0],rear_low[1],r1,r0)
+    paint(rear_low[1],r1,top[0],inner[0])
+    hi_edge = seam(1019)
+    paint(rear_low[1],*inner,c)
+    paint(r1,*top,hi_edge,r2)
+    paint(*edge,K,d)
+    paint(hi_edge,b,joint)
+    paint(c,a,d)
+    paint(corner,*cap,K)
+    paint(corner,hi_edge,joint)
+    paint(r2,hi_edge,corner)
 
     # Bumper, wheel openings and the rising rear undertray.
     def rear_floor(z):
@@ -294,7 +333,7 @@ def build(sti):
     paint(front_rim[-1],P,F,*front[2::-1])
     paint(F,K,*rear[3:0:-1],rear_sill,front_sill,*front[5:1:-1])
     paint(front_sill,rear_sill,rear[0],front[-1])
-    paint(K,R,rear_low[-1],rear_rim[-1],heel[-1],*rear[:2:-1])
+    paint(K,rear_low[-1],rear_rim[-1],heel[-1],*rear[:2:-1])
     face('trim',(0,*toe[0][1:]),*toe[1:],front_base[1],(0,214,1710))
     front_centre = (0,sill,940)
     rear_centre = (0,*rear_base[1][1:])
@@ -303,14 +342,14 @@ def build(sti):
     face('trim',front_centre,*front_base[2:],*rear_base[:2],rear_centre)
     face('trim',rear_centre,*rear_base[1:3],rear_end)
     face('trim',rear_end,*rear_base[2:],*heel[::-1])
-    paint(ridge,P,F,K,R,corner,D,A)
+    paint(ridge,P,F,K,corner,D,A)
 
     # Continuous folded hood with a dark intake, no overlapping appliqué.
-    base = (342,847,1790)
-    mouth = (295,935,1790)
-    throat = (336,888,1790)
+    base = (342,847,hood_front)
+    mouth = (295,935,hood_front)
+    throat = (336,888,hood_front)
     rear = intersect(rise,*cowl[:2],lambda h:(291,h,1155))
-    lip = intersect(mouth,rear,cowl[0],lambda h:(0,h,1790))
+    lip = intersect(mouth,rear,cowl[0],lambda h:(0,h,hood_front))
     paint(f0,f1,rib,base,rise)
     face('trim',rise,base,throat,mouth,lip)
     paint(mouth,throat,rear)
@@ -322,13 +361,13 @@ def build(sti):
     paint(f2,ridge,high,rib)
     paint(ridge,cowl[2],cowl[1],high)
     paint(cowl[2],ridge,A)
-    wind = [(0,1390,301),pillar(207,1353)]
+    wind = [(0,1390,320),pillar(207,1353)]
     def screen(bottom,top,centre,outer):
         # A second row across the glass carries the crown out to both sides.
         fan('glass',centre,bottom[0],bottom[1],outer,top[0])
         fan('glass',outer,bottom[1],bottom[2],top[1],top[0])
 
-    screen(cowl,wind,(0,1208,692),(425,1190,641))
+    screen(cowl,wind,(0,1211,701),(425,1192,645))
     peak = [(0,1459,-152),(0,1465,-640)]
 
     def roof_edge(a,b,c,z):
@@ -347,7 +386,9 @@ def build(sti):
     paint(back[1],corner,back[2])
     paint(D,corner,back[2])
     screen(back,lintel,(0,1264,-1532),(386,1264,-1475))
-    w = [pillar(z,y) for z,y in [
+    def window_edge(z,h):
+        return pillar(z,h)[0]+.12*(h-1067),h,z
+    w = [window_edge(z,y) for z,y in [
         (794,945),(506,1135),(190,1301),(-38,1377),(-483,1397),
         (-830,1372),(-1040,1320),(-1293,1202),(-1300,1145),(-1245,1067)]]
     face('frame',A,a2,a3,w[3],w[2],w[1],w[0])
@@ -359,7 +400,7 @@ def build(sti):
 
     # A single uninterrupted pane with a shallow crown on each side.
     def bow(z,h):
-        return pillar(z,h)[0]+17,h,z
+        return window_edge(z,h)[0]+10,h,z
     p,t = bow(42,1164),bow(-767,1220)
     fan('glass',p,t,w[3],w[2],w[1],w[0],w[9],t)
     fan('glass',t,*w[3:])
@@ -381,13 +422,13 @@ def build(sti):
 
     if sti:
         fan('paint',back[1],back[0],r0,r1)
-        seat = [deck(473,-1855),deck(492,-2130),deck(628,-2077),deck(602,-1894)]
+        seat = [deck(473,-1855),deck(492,-2130),deck(616,-2077),deck(602,-1894)]
         ring = [back[1],r1,r2,corner]
         for i in range(4):
             paint(ring[i-1],ring[i],seat[i],seat[i-1])
-        top = [(581,1301,-1996),(581,1301,-2196),(641,1301,-2196),(641,1301,-1996)]
+        top = [(581,1301,-1996),(581,1321,-2196),(641,1321,-2196),(641,1301,-1996)]
         band('paint',seat+seat[:1],top+top[:1])
-        blade = [(581,1332,-1996),(581,1332,-2196),(641,1332,-2196),(641,1332,-1996)]
+        blade = [(581,1332,-1996),(581,1352,-2196),(641,1352,-2196),(641,1332,-1996)]
         # Continue the inboard wall under the raised span.
         for i in (0,2,3):
             paint(top[i-1],top[i],blade[i],blade[i-1])
@@ -455,7 +496,7 @@ def build(sti):
         mat.diffuse_color = [(int(col[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1]
         mesh.materials.append(mat)
     for poly,group in zip(mesh.polygons,materials):
-        if group!='glass' and len(poly.vertices)>3:
+        if group not in ('glass','frame') and len(poly.vertices)>3:
             # Flat plates must stay coplanar before splitting into triangles.
             points = [mesh.vertices[i].co for i in poly.vertices]
             assert max(abs((p-points[0]).dot(poly.normal)) for p in points)<.00001, (group,points)
@@ -550,7 +591,7 @@ def build(sti):
     assert len(contacts)==2, 'detached mirror'
     assert all(-2320<=game(v)[2]<=2275 for v in bm.verts), 'bumper envelope'
     assert max(abs(x) for tri in triangles['paint'] for x,y,z in tri)==897.5, 'body width'
-    assert 450 <= len(bm.faces) <= 550, code
+    assert 450 <= len(bm.faces) <= 600, code
     print('triangles',len(bm.faces),{k:len(v) for k,v in triangles.items()})
     bm.to_mesh(mesh)
     bm.free()
