@@ -49,7 +49,13 @@ function bakeModel(T,model,shape){
       }
       for(let i=0;i<(geo.index?.count??p.count);i++)part.indices.push(start+(geo.index?.getX(i)??i));
     }
-    for(const child of node.children)collect(child,local);
+    // The player may have a different wing or no wing fitted.
+    for(const child of node.children){
+      if(child===model.wing)continue;
+      const stock=model.factorySkin&&child===model.shell.children[0]?model.factorySkin:child.geometry;
+      collect(child,local,stock);
+    }
+    if(node===model.shell&&model.factoryWing)collect(model.factoryWing,local);
   }
   collect(model.shell,new T.Matrix4());
   if(cargo)for(const [kind,mesh] of Object.entries(cargo.loads))

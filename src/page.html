@@ -409,7 +409,7 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .wheel-title button { color: var(--ink); background: transparent; border: 1px solid var(--paper-line); padding: 6px 9px; font-size: 12px; min-height: 32px; }
 .wheel-title button:hover:enabled, .wheel-title [aria-pressed="true"] { background: var(--amber); }
 .wheel-title h3 { margin-right: auto !important; }
-.wheel-title [data-wheel-reset] { display: grid; place-items: center; width: 34px; padding: 0; }
+.wheel-title :is([data-wheel-reset],[data-wing-reset]) { display: grid; place-items: center; width: 34px; padding: 0; }
 .wheel-title svg { width: 16px; height: 16px; }
 .wheel-warning { margin: 5px 0 0; font-size: 12px; line-height: 1.4; color: var(--rust); }
 #car-detail [data-dpack]:disabled { opacity: .46; cursor: default; }
@@ -417,15 +417,19 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .wheel-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px; margin-top: 8px; }
 .wheel-grid > * { min-width: 0; }
 .wheel-grid span, .wheel-deltas, .wheel-look > span { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
-#wheel-controls select { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; pointer-events: auto; }
+#wheel-controls select, #wing-style { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; pointer-events: auto; }
 .wheel-grid select { margin-top: 3px; }
 .wheel-style-picker { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px; margin: 8px 0; }
 .wheel-style-picker button { display: grid; place-items: center; padding: 0; border: 1px solid #a79f90; color: var(--ink); background: transparent; border-radius: 3px; }
 .wheel-style-picker button:hover, .wheel-style-picker button:active { background: var(--amber); }
-#wheel-controls #wheel-style { font-size: 14px; text-align: center; text-overflow: ellipsis; }
+#wheel-controls #wheel-style, #wing-style { font-size: 14px; text-align: center; text-overflow: ellipsis; }
+.wing-editor { margin: 8px 0 0; border-bottom: 1px solid var(--paper-line); }
+#wing-preview { width: 100%; aspect-ratio: 90 / 41; max-height: 29dvh; object-fit: contain; background: #e4ebe9; }
+.wing-controls { padding: 6px 0; }
+.wing-controls label { margin-right: auto; font-size: 14px; font-weight: 750; }
 .wheel-look { margin-top: 6px; }
 .wheel-grid select:disabled { opacity: 1; color: #4d5353; background: transparent; border-color: var(--paper-line); }
-.wheel-editor :is(select,button):focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
+:is(.wheel-editor,.wing-editor) :is(select,button):focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
 .wheel-deltas { padding: 9px 0 2px; font-variant-numeric: tabular-nums; }
 .wheel-deltas b { color: var(--ink); }
 #wheel-controls .wheel-paint { margin-top: 5px; }
@@ -461,6 +465,9 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
   #quick-car #car-deploy .btn { min-height: 35px; padding: 6px; }
   #menu #quick-car { width: min(830px, calc(100% - 24px)); }
   .wheel-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.3fr); gap: 14px; align-items: start; }
+  .wing-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.3fr); align-items: center; gap: 12px; padding-bottom: 6px; }
+  #wing-preview { max-height: 36dvh; }
+  #wing-style { font-size: 12px; min-height: 34px; }
   #wheel-preview { position: sticky; top: 0; margin: 0; padding: 6px; grid-template-columns: 1fr; height: min(246px, calc(100dvh - 142px)); }
   #wheel-preview img { width: 100%; max-height: min(112px, calc(50dvh - 82px)); }
   #wheel-preview [data-wheel-zoom] { border-left: 0; }
@@ -504,6 +511,7 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 [data-car="s2000"] { --tile-color: #ac7c21; }
 [data-car="na8"] { --tile-color: #b8433d; }
 [data-car="gryaris"] { --tile-color: #727980; }
+[data-car="gt86"] { --tile-color: #d97332; }
 [data-car="gr86"] { --tile-color: #c6353d; }
 [data-car="f45tourer"] { --tile-color: #849eaa; }
 .seg { display: flex; gap: 3px; flex-wrap: wrap; }

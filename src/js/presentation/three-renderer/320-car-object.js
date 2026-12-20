@@ -85,7 +85,7 @@ function makeCar(initialType,lite=false){
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
         'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
     };
-    if(!commercial&&!spec.bike)buildCarDetails(shell,type,shape,paint,trim,head,tail,roof);
+    const factoryWing=!commercial&&!spec.bike?buildCarDetails(shell,type,shape,paint,trim,head,tail,roof):null;
     const wheels=cycle?.wheels??buildCarWheels(wheelsGroup,spec,tire,rim);
     if(shape.spareDepth){
       // 固定在尾门上的原厂后轮。共享几何，不增加悬挂、滚动或制动通道。
@@ -111,11 +111,12 @@ function makeCar(initialType,lite=false){
     if(spec.bike)hoodCamera.set(0,spec.bike.seat+(spec.bike.sport?.55:.708),type==='monkey125'?.119:.302);
     if(cycle)hoodCamera.set(0,1.42,-.165);
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
-    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle};
+    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle,
+      factoryWing,wing:factoryWing,wingStyle:'factory'};
     if(!cycle)fitCarWheels(models[type],spec,settings.setup[type]?.rimStyle);
   }
-  const exteriorMeshes=[];let hoodView=false;
-  root.traverse(o=>{if(o.userData.hideInHoodView)exteriorMeshes.push(o)});
+  const exteriorMeshes=new Set();let hoodView=false;
+  root.traverse(o=>{if(o.userData.hideInHoodView)exteriorMeshes.add(o)});
 
   game.scene.add(root);
 
@@ -156,6 +157,41 @@ function makeCar(initialType,lite=false){
         material.color.set(palette?.[key]??fallback);
       }
     },
+    syncWing(type){
+      const model=models[type],shape=CAR_SHAPES[type];
+      if(lite||!model||!shape.wingFit)return;
+      const saved=settings.appearance?.[type]?.wing;
+      const style=shape.wingFit.styles.includes(saved)?saved:'factory';
+      if(model.wingStyle===style)return;
+      // Older one-piece wings need a closed alternative deck. Keep the
+      // untouched factory skin for traffic and for returning to stock.
+      if(shape.wingFit.barePanel){
+        const panel=model.shell.children[0];
+        if(style==='factory'){
+          panel.geometry.dispose();
+          panel.geometry=model.factorySkin;
+          model.factorySkin=null;
+        }else if(!model.factorySkin){
+          model.factorySkin=panel.geometry;
+          panel.geometry=carFacetGeometry(carMeshPart(shape.wingFit.barePanel(shape.mesh),'paint'));
+        }
+      }
+      // Detach instead of hiding. Garage portraits reset visibility on clones.
+      const old=model.wing;
+      if(old){
+        model.shell.remove(old);
+        exteriorMeshes.delete(old);
+        if(old!==model.factoryWing)old.traverse(o=>o.geometry?.dispose());
+      }
+      model.wingStyle=style;
+      const wing=model.wing=style==='factory'?model.factoryWing:
+        style==='none'?null:buildRearWing(shape,style,model.paint,trim);
+      if(!wing)return;
+      wing.visible=!hoodView;
+      if(model.paint.transparent)wing.traverse(o=>{o.castShadow=o.receiveShadow=false});
+      exteriorMeshes.add(wing);
+      model.shell.add(wing);
+    },
     syncWheels(type){
       const model=models[type];
       if(!model)return;
@@ -189,12 +225,13 @@ function makeCar(initialType,lite=false){
       if(this.semi)this.semi.pivot.rotation.set(0,0,0);
       for(const patch of wheelShadows)patch.visible=false;
       this.syncWheels(t);
+      this.syncWing(t);
       this.headlamps=models[t].shell.userData.headlamps;
       this.hoodCamera=models[t].hoodCamera;
       this.setColor(t); // 车漆/车顶/轮毂按存档着色（makeCar 收尾的首次 setType 也在这里上色）
       // 阴影贴片对齐车型脚印：长=车长×1.08、宽=车宽×1.18（接触暗角略溢出车身），车中偏移对齐
       const sh=CAR_SHAPES[t],zs=sh.body.map(b=>b[0]),
-        zMin=Math.min(zs[0]-(sh.spareDepth||0),sh.wing?sh.wing[0]:Infinity),zMax=Math.max(...zs),
+        zMin=Math.min(zs[0]-(sh.spareDepth||0),models[t].wing&&sh.wing?sh.wing[0]:Infinity),zMax=Math.max(...zs),
         wOut=Math.max(...this.wheels.map(w=>Math.abs(w.pivot.position.x)+w.width/2),...sh.body.map(b=>Math.abs(b[1])));
       shadow.scale.set(wOut*2.36/3,(zMax-zMin)*1.08/5.2,1);
       shadow.position.z=(zMin+zMax)/2;
@@ -327,6 +364,7 @@ function makeCar(initialType,lite=false){
       }
     }
   };
+  for(const type of Object.keys(settings.appearance??{}))carObj.syncWing(type);
   carObj.setType(initialType||settings.car||'c6z06');
   return carObj;
 }
