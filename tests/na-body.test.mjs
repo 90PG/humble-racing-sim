@@ -123,10 +123,15 @@ test('NB1 and NB2 windscreens follow the shared curved blueprint',()=>{
     const upperSide=near(framePoints,roofW,roofY-.04);
     assert.ok(lowerCentre&&lowerSide&&upperCentre&&upperSide,id+' sampled frame anchors');
     close(lowerCentre.z-lowerSide.z,.158,id+' lower edge bows forward by 158 mm');
-    close(upperCentre.z-upperSide.z,-.03,id+' upper edge returns slightly toward the cabin');
+    close(upperCentre.z-upperSide.z,.09,id+' upper edge keeps its smaller forward bow');
+    const sideScale=366/2.27,sideX=z=>321-z*sideScale,sideY=y=>213-y*sideScale;
+    assert.ok(Math.abs(sideX(baseZ)-248)<4,id+' lower side-foot position on side.png');
+    assert.ok(Math.abs(sideY(beltY-.006-.022)-84)<5,id+' lower side-foot height on side.png');
+    assert.ok(Math.abs(sideX(roofZ)-329)<4,id+' upper side-foot position on side.png');
+    assert.ok(Math.abs(sideY(roofY-.04)-24)<5,id+' upper side-foot height on side.png');
     const drawingScale=160;
-    assert.ok((lowerCentre.z-lowerSide.z)*drawingScale>20,id+' lower bow follows the NB top view');
-    assert.ok((upperCentre.z-upperSide.z)*drawingScale<0,id+' upper edge does not repeat the lower bow');
+    assert.ok(Math.abs((lowerCentre.z-lowerSide.z)*drawingScale-25)<4,id+' lower bow follows the NB top view');
+    assert.ok(Math.abs((upperCentre.z-upperSide.z)*drawingScale-14)<4,id+' upper bow follows the NB top view');
     samples[id]=shape.windscreenBow;
   }
   assert.deepEqual(samples.nb1,samples.nb8,'NB1 and NB2 share the same screen curvature');

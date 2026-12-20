@@ -300,8 +300,8 @@ function naRoadster(specV){
     noseSideProfile:[[.395,.022],[.317,.022],[.282,.18],[.22,.16]],
     // 按俯视图拟合风挡下沿、上沿的横向弧度，两侧沿用侧视 A 柱端点。
     // 玻璃和外框共用连续曲面，保留外倾 A 柱和顶部圆角。
-    opening:.601,windscreenBase:[.8,.667],windscreenTop:[specV?1.19:1.17,.565,specV?-.029:.02],
-    windscreenFrame:.034,windscreenBow:[.22,specV?.14:.08],seat:-.437
+    opening:.601,windscreenBase:[.8,.667],windscreenTop:[specV?1.19:1.17,.565,.02],
+    windscreenFrame:.034,windscreenBow:[.22,specV?.10:.08],seat:-.437
   });
 }
 
@@ -324,10 +324,10 @@ function nbRoadster(facelift){
       outline:[[.409,.589,.609],[.422,.566,.631],[.454,.551,.655],[.561,.553,.697],
         [.635,.554,.709],[.698,.556,.705],[.737,.575,.68],[.752,.604,.649]],
       rows:[[.642,.055],[.504,0],...(facelift?[[.252,.026],[.181,.089]]:[[.224,.036],[.185,.115]])]},
-    // NB 俯视图里挡风玻璃下沿向前弓，上沿回到近直线并略向座舱侧收。
-    // 侧视和俯视共用同一组弧度，避免顶部也向车头鼓出。
-    opening:.612,windscreenTop:[1.24,.545,.015],windscreenFrame:.038,
-    windscreenBow:[.158,-.03],seat:-.473
+    // NB 俯视图里挡风玻璃下沿向前弓，上沿也向前弓，但幅度较小。
+    // 两代都使用连续扫掠曲面，并保留各自的上下沿弧度。
+    opening:.612,windscreenTop:[1.24,.545,-.047],windscreenFrame:.038,
+    windscreenBow:[.158,.09],seat:-.473
   });
 }
 
