@@ -16,6 +16,7 @@ const {makeCar}=vm.runInNewContext(read('js/presentation/three-renderer/300-car-
     carColorOf:()=>0x164d39,contactShadow:()=>new T.Texture()
   });
 const models=Object.fromEntries(['na6','na8'].map(id=>[id,makeCar(id,true).models[id]]));
+const nbModels=Object.fromEntries(['nb1','nb8'].map(id=>[id,makeCar(id,true).models[id]]));
 const close=(a,b,label)=>assert.ok(Math.abs(a-b)<1e-6,label+' '+a+' / '+b);
 const vector=(attribute,i)=>new T.Vector3().fromBufferAttribute(attribute,i);
 const key=v=>v.toArray().map(n=>n.toFixed(6)).join(',');
@@ -62,8 +63,8 @@ test('NA windscreen follows the top-view arcs with shared glass and frame bounda
     assert.ok(Math.abs(blueprintY(topY)-2)<3,id+' roof height');
     assert.ok(Math.abs(baseWidth*scale-94)<5,id+' cowl width');
     assert.ok(Math.abs(topWidth*scale-80)<5,id+' roof width');
-    const frame=shell.getObjectByName('NA windscreen frame');
-    const glass=shell.getObjectByName('NA curved windscreen');
+    const frame=shell.getObjectByName('Roadster windscreen frame');
+    const glass=shell.getObjectByName('Roadster curved windscreen');
     assert.ok(frame&&glass,id);
     const f=frame.geometry.attributes.position,p=glass.geometry.attributes.position;
     const framePoints=new Set(Array.from({length:f.count},(_,i)=>key(vector(f,i))));
@@ -99,6 +100,36 @@ test('NA windscreen follows the top-view arcs with shared glass and frame bounda
     assert.ok(Math.abs(drawingX(baseZ)-191)<7,id+' lower arc on top view');
     assert.ok(Math.abs(drawingX(topZ)-267)<5,id+' upper arc on top view');
   }
+});
+
+test('NB1 and NB2 windscreens follow the shared curved blueprint',()=>{
+  const samples={};
+  for(const id of ['nb1','nb8']){
+    const shape=CAR_SHAPES[id],shell=nbModels[id].shell;
+    const frame=shell.getObjectByName('Roadster windscreen frame');
+    const glass=shell.getObjectByName('Roadster curved windscreen');
+    assert.ok(frame&&glass,id+' curved windscreen meshes');
+    const f=frame.geometry.attributes.position,p=glass.geometry.attributes.position;
+    const framePoints=Array.from({length:f.count},(_,i)=>vector(f,i));
+    const glassPoints=new Map(Array.from({length:p.count},(_,i)=>[key(vector(p,i)),vector(p,i)]));
+    assert.equal(glassPoints.size,65,id+' thirteen columns and five rows');
+    const [beltY,beltW,baseZ,roofY,roofW,roofZ]=shape.windscreen;
+    const near=(points,x,y)=>points
+      .filter(v=>Math.abs(v.x-x)<1e-6)
+      .sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0];
+    const lowerCentre=near(framePoints,0,beltY-.006);
+    const lowerSide=near(framePoints,beltW,beltY-.028);
+    const upperCentre=near(framePoints,0,roofY);
+    const upperSide=near(framePoints,roofW,roofY-.04);
+    assert.ok(lowerCentre&&lowerSide&&upperCentre&&upperSide,id+' sampled frame anchors');
+    close(lowerCentre.z-lowerSide.z,.158,id+' lower edge bows forward by 158 mm');
+    close(upperCentre.z-upperSide.z,-.03,id+' upper edge returns slightly toward the cabin');
+    const drawingScale=160;
+    assert.ok((lowerCentre.z-lowerSide.z)*drawingScale>20,id+' lower bow follows the NB top view');
+    assert.ok((upperCentre.z-upperSide.z)*drawingScale<0,id+' upper edge does not repeat the lower bow');
+    samples[id]=shape.windscreenBow;
+  }
+  assert.deepEqual(samples.nb1,samples.nb8,'NB1 and NB2 share the same screen curvature');
 });
 
 test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
@@ -215,7 +246,7 @@ test('NA rear wheel arch and bumper join at the raised rear sill',()=>{
 test('NA glass shares smooth normals across triangles and is visible from both sides',()=>{
   for(const [id,{shell}] of Object.entries(models)){
     shell.updateMatrixWorld(true);
-    const glass=shell.getObjectByName('NA curved windscreen');
+    const glass=shell.getObjectByName('Roadster curved windscreen');
     const {position:p,normal:n}=glass.geometry.attributes,seen=new Map();
     for(let i=0;i<p.count;i++){
       const v=vector(p,i),normal=vector(n,i),k=key(v);

@@ -1576,7 +1576,7 @@ function buildFramedWindscreen(parent,base,top,border,trim,glass,bow){
   const [beltW,beltY,frontZ]=base,[roofW,roofY,roofZ]=top;
   const inset=border/Math.hypot(roofY-beltY,roofZ-frontZ);
   if(bow!=null){
-    // NA 的风挡用横向抛物线扫掠。窗框、玻璃四边共用曲线，
+    // 敞篷 MX-5 的风挡按上下沿各自的俯视弧度扫掠。窗框、玻璃四边共用曲线，
     // 相邻玻璃三角形共享连续法线，避免中央三角扇产生 V 形反光。
     const frame=[],pane=[],indices=[],points=[];
     const point=(u,t,edge=0)=>{
@@ -1607,11 +1607,11 @@ function buildFramedWindscreen(parent,base,top,border,trim,glass,bow){
     }
     for(const i of indices)pane.push(...points[i]);
     const frameMaterial=trim.clone();frameMaterial.side=T.DoubleSide;
-    carFacets(parent,frame,frameMaterial).name='NA windscreen frame';
+    carFacets(parent,frame,frameMaterial).name='Roadster windscreen frame';
     const screen=glass.clone();
     screen.transparent=true;screen.opacity=.53;screen.depthWrite=false;screen.side=T.DoubleSide;
     const mesh=carFacets(parent,pane,screen);
-    mesh.name='NA curved windscreen';mesh.castShadow=false;
+    mesh.name='Roadster curved windscreen';mesh.castShadow=false;
     carSurfaceNormals(mesh.geometry,0,indices);
     return;
   }

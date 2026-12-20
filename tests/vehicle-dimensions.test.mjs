@@ -1911,7 +1911,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gti7',870,767],['golf7r',875,771],
     ['city13',745,620],['zc31s',755,620],
     // The NA fascia side rows add folds while staying below 850 shell triangles.
-    ['s2000',800,935],['na6',819,886,816],['na8',819,871,816],['nb1',800,890],['nb8',800,890],
+    ['s2000',800,935],['na6',819,886,816],['na8',819,871,816],['nb1',800,890,650],['nb8',800,890,650],
     ['nc1',780,890],['nc',800,890],['nd',755,850],
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -2530,8 +2530,8 @@ test('NA beams originate in the raised round lamps, above the separate marker le
       };
       assert.equal(hit(.522,.744),lens);
       assert.notEqual(hit(.423,.744),lens);
-      const marker=hit(.51,.522);
-      assert.ok(marker&&marker!==lens&&marker.material!==models[id].paint);
+      const marker=hit(.51,.56);
+      assert.ok(marker&&marker!==lens&&marker.material!==models[id].paint,id+' marker lens at '+side);
     }
   }
 });
