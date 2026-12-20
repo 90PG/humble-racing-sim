@@ -54,3 +54,14 @@ test('LOD metadata leaves simulation position, service stop, and array membershi
   assert.deepEqual(population,[bus]);
   assert.deepEqual(cars,[bus]);
 });
+
+test('unpromoted journeys fade smoothly inside the promotion band without a close phantom',()=>{
+  const car={id:81,z:0};
+  for(const [x,opacity] of [[390,.78],[300,.78],[225,.39],[150,0]]){
+    car.x=x;
+    const rows=trafficLodRows([car],{x:0,z:0},{coarseStart:0});
+    assert.equal(car.lod,'far');
+    assert.equal(car.lodOpacity,opacity);
+    assert.equal(rows.length,Number(opacity>0));
+  }
+});

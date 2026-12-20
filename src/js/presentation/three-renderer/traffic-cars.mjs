@@ -220,6 +220,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     mesh.setMatrixAt(mesh.count++,matrix);
   }
   function pose(c,player,{frontHalf,rearHalf,axle,bike}){
+    dummy.scale.set(1,1,1);
     if(c.body){
       const {rb,spec}=c.body;
       dummy.quaternion.fromArray(rb.q);
@@ -258,7 +259,6 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     // Float32 world coordinates in NZ can lose more than the 7 mm lamp
     // clearance. Keep the large translation in the CPU model-view matrix.
     dummy.position.set(c.x-player.x,y+.016,c.z-player.z);
-    dummy.scale.set(1,1,1);
     dummy.rotation.set(pitch,c.yaw,roll+(c.bank||0),'YXZ');
     dummy.updateMatrix();
   }

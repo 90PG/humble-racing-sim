@@ -738,11 +738,22 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       else if(parked.size||track.reports?.segments.size)checkExit(c,players);
     }
   }
-  function selectVisible(intersects,player={x:0,z:0}){
+  function selectVisible(intersects,player={x:0,z:0},farTraffic=false){
     rendered.length=0;
     for(const c of cars)if(intersects(c))rendered.push(c);
-    const rows=trafficLodRows(rendered,player);
-    rendered.length=0;rendered.push(...rows);
+    if(!farTraffic){
+      for(const row of rendered)row.lod='near';
+      return;
+    }
+    // Only the renderer sees distant trips. Keep physics and network membership unchanged.
+    const coarseStart=rendered.length;
+    for(const c of population){
+      if(c.path||!Number.isFinite(c.y))continue;
+      const d=distance2(c,player);
+      if(d>150**2&&d<1040**2&&intersects(c))rendered.push(c);
+    }
+    const rows=trafficLodRows(rendered,player,{coarseStart});
+    rendered.length=0;rendered.push(...rows.slice(0,trafficCapacity));
   }
   return {role,round,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

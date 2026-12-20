@@ -18,7 +18,7 @@ const report={site,browser:browser.version(),startedAt:new Date().toISOString(),
 try{
   const url=new URL(site);
   url.search=new URLSearchParams({stage:'nz-wellington',drive:'manual',autostart:'1',fast:'1',
-    q:'low',imagery:'0',traffic:'busy',light:'day',weather:'dry'});
+    q:'low',imagery:'0',farTraffic:'1',traffic:'busy',light:'day',weather:'dry'});
   report.url=String(url);
   await page.goto(String(url),{waitUntil:'domcontentloaded',timeout:120000});
   await page.waitForFunction(()=>window.__RALLY?.race.state==='racing'&&document.querySelector('#boot.hidden'),null,
@@ -37,7 +37,7 @@ try{
     const tripId=target.tripId,id=target.id;
     const at=(distance)=>({x:target.x-distance,z:target.z});
     const select=distance=>{
-      flow.selectVisible(()=>true,at(distance));
+      flow.selectVisible(()=>true,at(distance),true);
       const same=flow.rendered.filter(c=>c.tripId===tripId);
       const row=same[0];
       view.render(flow.rendered,at(distance),game.race.signalTime,0,0);
@@ -54,7 +54,7 @@ try{
       duplicateCheck:(()=>{
         const duplicate={...target,id:target.id+1000000,x:target.x+40,z:target.z};
         flow.cars.push(duplicate);
-        flow.selectVisible(()=>true,{x:target.x,z:target.z});
+        flow.selectVisible(()=>true,{x:target.x,z:target.z},true);
         const rows=flow.rendered.filter(c=>c.tripId===tripId);
         flow.cars.splice(flow.cars.indexOf(duplicate),1);
         return {count:rows.length,id:rows[0]?.id};
@@ -81,15 +81,10 @@ try{
         stops:bus.serviceStops?.length||0,nextStop:bus.nextStop,atStop:!!bus.atStop},
       busEvents:game.worldReplayEvents?.filter(e=>e.type?.startsWith('bus-')).length??0};
   },{id:setup.target.id,tripId:setup.target.tripId,busId:setup.bus.id});
-  const filterOn=await page.evaluate(()=>{
-    const view=game.traffic.view,draw=view.render;
-    window.__w23Restore=()=>{view.render=draw;delete window.__w23Restore};
-    view.render=(rows,...args)=>draw(rows.filter(c=>c.lod!=='far'),...args);
-    return true;
-  });
-  assert.equal(filterOn,true);
+  await page.evaluate(()=>{params.set('farTraffic','0')});
+  await page.waitForFunction(()=>game.traffic.view.meshes.every(m=>!m.name.startsWith('Traffic far')||!m.count));
   await page.waitForTimeout(8000);
-  await page.evaluate(()=>window.__w23Restore?.());
+  await page.evaluate(()=>params.set('farTraffic','1'));
   const after=await page.evaluate(({id,tripId,busId})=>{
     const flow=game.traffic,target=flow.cars.find(c=>c.id===id&&c.tripId===tripId),
       bus=flow.population.find(c=>c.id===busId);

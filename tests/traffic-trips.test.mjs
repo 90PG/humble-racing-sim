@@ -176,3 +176,26 @@ test('clearing a window address index limits departures without retiring trips u
   assert.ok(!flow.population.includes(bus));
   assert.equal(log.filter(e=>e.id===bus.id&&e.reason==='demand-reduction').length,1);
 });
+
+test('distant rendering preserves each tick of scheduled travel and stops',()=>{
+  function trace(enabled){
+    const feed=roomAddresses(7),events=[];
+    feed.register(7,'wellington',[{x:0,z:10,street:'Karori Road'},{x:0,z:5510,street:'Lambton Quay'}]);
+    const flow=createTraffic({role:'host',round:7,track:roadFixture(),lanePath,random:()=>.3,
+      addresses:feed.consume,nearby,ready:()=>false,onEvent:e=>events.push(e)});
+    const p=player(1,500,2800),rows=[];
+    flow.tick(.05,0,p,'auto',null,{hour:5});
+    let far=0;
+    for(let i=1;i<=2000;i++){
+      flow.tick(.05,i/20,p,'auto',null,{hour:6.4});
+      const bus=flow.population.find(c=>c.busLine==='Metlink 21');
+      assert.ok(bus);
+      flow.selectVisible(()=>true,{x:500,z:bus.z},enabled);
+      if(flow.rendered.includes(bus))far++;
+      rows.push([bus.tripId,bus.mileage,bus.speed,bus.nextStop,bus.haltUntil,bus.x,bus.z]);
+    }
+    assert.equal(far,enabled?2000:0);
+    return {events,rows};
+  }
+  assert.deepEqual(trace(true),trace(false));
+});
