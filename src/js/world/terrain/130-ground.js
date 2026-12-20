@@ -202,17 +202,22 @@ function roadTri(x,z,A,B,W,W2,h,cap,cityShoulder=false){
   return h;
 }
 let contactTmp=[];
+function physicsGroundHeight(x,z,hint,ref,track){
+  let base=cityGroundHeight(x,z,null,track,track.physicsTerrain);
+  if(track.cityMap&&ref!=null&&track.samples[hint]?.level<-1)base=Math.min(base,ref-.6);
+  return track.park?track.park.height(x,z,base,ref):base;
+}
 function contactHeight(x,z,hint,ref,track=game.track){
   if(track.nation==='nz'&&typeof nzppPavement==='function'&&nzppPavement(x,z))return NZPP.y;
   // In road-room physics a wheel supported by its own NZ strip never
   // uses the terrain below it. Delay the verge search until a portal,
   // a layer change or a wheel off the strip actually needs that height.
-  let deferred=track.physicsTerrain&&track.nation==='nz'&&track.cityMap&&ref!=null&&
-    !track.park&&!(track.samples[hint]?.level<-1);
-  let height;
   if(track.physicsTerrain){
-    height=deferred?-Infinity:cityGroundHeight(x,z,null,track,track.physicsTerrain);
-  }else if(stream){
+    const defer=track.nation==='nz'&&track.cityMap&&ref!=null;
+    return layeredRoadHeight(x,z,hint,ref,track,defer?-Infinity:physicsGroundHeight(x,z,hint,ref,track),defer);
+  }
+  let height;
+  if(stream){
     const t=tileHeightAt(x,z);
     height=t==null?groundHeight(x,z)-(track.cityMap?0:.12):t;
   }else{
@@ -224,7 +229,10 @@ function contactHeight(x,z,hint,ref,track=game.track){
   }
   if(track.cityMap&&ref!=null&&track.samples[hint]?.level<-1)height=Math.min(height,ref-.6);
   if(track.park)height=track.park.height(x,z,height,ref);
-  if(!track.roadContact&&!stream&&!track.physicsTerrain)return height;
+  if(!track.roadContact&&!stream)return height;
+  return layeredRoadHeight(x,z,hint,ref,track,height,false);
+}
+function layeredRoadHeight(x,z,hint,ref,track,height,deferred){
   const S=track.samples,n=track.count;
   if(stream||track.long||game.stageDef.streamCircuit){
     // 多层路面（流式 + 长路线的桥）：附近各层样点的三角都算，ref+0.5 cap 分层——桥下的车不会被
@@ -275,7 +283,7 @@ function contactHeight(x,z,hint,ref,track=game.track){
         continue;
       }
       if(deferred&&rd&&(rd.boreEnds||rd.boreApproach?.has(i))){
-        height=Math.max(height,cityGroundHeight(x,z,null,track,track.physicsTerrain));
+        height=Math.max(height,physicsGroundHeight(x,z,hint,ref,track));
         deferred=false;
       }
       if(A.road===hintedRoad&&rd&&(rd.structure===-1||rd.boreApproach?.has(i))){
@@ -292,7 +300,7 @@ function contactHeight(x,z,hint,ref,track=game.track){
     if(tunnelHeight!==-Infinity)return tunnelHeight;
     if(entryHeight!==-Infinity)return entryHeight;
     if(through&&own!==-Infinity&&Math.abs(own-ref)<.65)return own;
-    if(deferred)height=Math.max(height,cityGroundHeight(x,z,null,track,track.physicsTerrain));
+    if(deferred)height=Math.max(height,physicsGroundHeight(x,z,hint,ref,track));
     return through?Math.max(height,own,other):height;
   }
   const nearest=track.nearest(x,z,hint);

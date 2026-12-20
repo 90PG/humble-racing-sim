@@ -520,6 +520,9 @@ test('room wheels on their own NZ deck avoid the terrain search and still check 
   const tr=ctx.game.track;
   tr.nation='nz';
   tr.physicsTerrain={};
+  // The NZ registry attaches Makara to every physics window even when
+  // none of its trails are near the driver.
+  tr.park={height:(x,z,h)=>x===8?4.25:h};
   ctx.ROAM_ROADS[0].structure=1;
   ctx.ROAM_ROADS[1].structure=0;
   let queries=0;
@@ -528,7 +531,7 @@ test('room wheels on their own NZ deck avoid the terrain search and still check 
   assert.equal(ctx.contactHeight(0,12,2,5),5);
   assert.equal(queries,0);
   assert.equal(ctx.contactHeight(0,12,0,5),5);
-  assert.equal(ctx.contactHeight(8,12,0,24),4);
+  assert.equal(ctx.contactHeight(8,12,0,24),4.25);
   assert.equal(queries,2);
   // A mapped tunnel entrance can override the upper terrain cap.
   ctx.ROAM_ROADS[0].structure=-1;
