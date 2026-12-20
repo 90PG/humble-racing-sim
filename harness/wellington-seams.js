@@ -34,7 +34,7 @@ const code=[
     }
     return {low,high,actual,clearance:Number.isFinite(clearance)?clearance:null};
   };`,
-  'return Object.assign(N,{game,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
+  'return Object.assign(N,{game,cityIntersectionHeight,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
   'const nav={};',['--grades','--bridges','--landmarks'].some(arg=>process.argv.includes(arg))?read('data/nz'):'const NZ_INDEX=[];',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:NZ_INDEX,aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
@@ -357,6 +357,52 @@ async function attachPavement(map,x,z){
   if(map.roadProfiles.size)map.profileCenter={x,z};
 }
 
+// The same way crosses the Wellington boundary six times before reaching
+// the two one-way approaches to SH59. Exercise both ends of the drive.
+async function checkPaekakariki(){
+  for(const [x,z] of [[179831,-53039],[180847,-54664]]){
+    for(const detail of [null,localDem(x,z)]){
+      const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
+      map.roads=map.roads.filter(r=>r[0]===212624033||r[0]===969132885||
+        r[7].some((v,i,p)=>i%4===0&&Math.hypot(v-180847,p[i+1]+54664)<250));
+      map.buildings=[];
+      await attachPavement(map,x,z);
+      assert(map.roadProfiles?.has(212624033),'requires the national NZP1 pavement tiles');
+      const {track:t}=await N.buildTrack(map,detail);
+      const S=t.samples,hill=t.roads.find(r=>r.id===212624033);
+      assert(hill.datum&&hill.profileAnchors?.has(hill._end));
+      for(const i of hill.profileAnchors)for(const j of t.junctionBySample.get(i)||[])
+        assert(Math.abs(S[i].p.y-S[j].p.y)<.001,'height mismatch at '+i);
+      let peak=0;
+      for(let i=hill._start+1;i<=hill._end;i++){
+        const a=S[i-1].p,b=S[i].p;
+        peak=Math.max(peak,Math.abs(a.y-b.y)/Math.hypot(a.x-b.x,a.z-b.z));
+      }
+      assert(peak<.16,'hill grade '+peak);
+      const y=S[hill._end].p.y,patch=S[hill._end-1].patch;
+      assert(Math.abs(y-9.90)<.05,'SH59 fork height '+y);
+      assert(patch?.roadIds.has(998264199),'missing common SH59 junction');
+      let probes=0;
+      for(const id of [561636811,561636812]){
+        const road=t.roads.find(r=>r.id===id);
+        for(let i=road._start;i<road._end;i++){
+          const a=S[i],b=S[i+1],run=Math.hypot(a.p.x-b.p.x,a.p.z-b.p.z);
+          assert(Math.abs(a.p.y-b.p.y)<.201*run+.001,'approach grade '+id);
+          if(a.patch!==patch)continue;
+          for(const offset of [-.75,.75]){
+            const p=a.p.clone().lerp(b.p,.5).addScaledVector(a.r,offset);
+            const h=N.cityIntersectionHeight(patch,p.x,p.z,-Infinity,Infinity,true);
+            assert(Math.abs(h-p.y)<.6,'missing or displaced asphalt '+id+' at '+i);
+            probes++;
+          }
+        }
+      }
+      assert(probes>20);
+      console.log({x,z,overview:!!detail,peak,y,probes});
+    }
+  }
+}
+
 async function localTrack(x,z,radius){
   const detail=localDem(x,z);
   const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
@@ -659,6 +705,7 @@ async function checkNationalStructures(){
 }
 
 async function main(){
+  if(process.argv.includes('--paekakariki'))return checkPaekakariki();
   if(process.argv.includes('--hills'))return auditHillProfiles();
   if(process.argv.includes('--sh35')){
     loadRegions('gisborne');

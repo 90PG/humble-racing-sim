@@ -77,13 +77,41 @@ export function profileWindow(tiles,load,now=Date.now,timeout=3500){
   };
 }
 
+// Only a complete reassembled way can use the national distance axis.
+// Keep the city's survey and seam controls fixed. The existing seam
+// smoothing pass joins them to the replacement samples on the outside.
+export function applyStitchedProfile(profile,road,P,cuts){
+  const dir=profileDirection(profile,road,P);
+  if(!dir)return;
+  const length=P[4*road._end+3];
+  const first=road.anchors.find(i=>cuts.has(i));
+  let outside=cuts.get(first)===-1;
+  const anchors=new Set(road.anchors);
+  for(let i=road._start;i<=road._end;i++){
+    if(cuts.has(i)){
+      outside=cuts.get(i)===1;
+      anchors.delete(i);
+    }else if(outside){
+      const u=P[4*i+3]/length;
+      P[4*i+1]=profileHeight(profile,dir>0?u:1-u);
+    }else anchors.delete(i);
+  }
+  if(anchors.size)road.profileAnchors=anchors;
+}
+
 // Keep authored bridge ramps, open cuts and survey overrides. The
 // national road pack stores their relative offsets in centimetres.
 // Distinct layers crossing in plan do not share a junction group.
 export function* applyRoadProfiles(profiles,P,levels,owner,roads,joins,due){
-  const active=[];
+  const active=[],targets=new Map();
   for(const road of roads){
     if(due?.())yield;
+    if(road.profileAnchors){
+      // Corrections to a national junction must stop at the next city cut.
+      for(const i of road.anchors)if(!road.profileAnchors.has(i))targets.set(i,P[4*i+1]);
+      active.push(road);
+      continue;
+    }
     if(road.structure||road.passage||road.fixedProfile||road.datum||road.scenic)continue;
     const p=profiles.get(road.id);
     if(!p)continue;
@@ -97,8 +125,8 @@ export function* applyRoadProfiles(profiles,P,levels,owner,roads,joins,due){
     road.roadProfile=true;
     active.push(road);
   }
-  const targets=new Map();
   const at=i=>roads[owner[i]];
+  const profiled=i=>!!(at(i).roadProfile||at(i).profileAnchors?.has(i));
   const end=(i,r)=>i===r._start||i===r._end;
   // An unsurveyed deck, building passage or short missing way can be
   // surrounded by surveyed pavement. Anchor both ends before fitting
@@ -116,7 +144,7 @@ export function* applyRoadProfiles(profiles,P,levels,owner,roads,joins,due){
       // At a fork on a viaduct, preserve the common deck height. The
       // other end can still use its measured connection to dry land.
       if(road.structure===1&&length<=180&&group.every(j=>at(j).structure===1))return P[4*i+1]-levels[i]*.01;
-      if(group.some(j=>j!==i&&!at(j).roadProfile))return;
+      if(group.some(j=>j!==i&&!profiled(j)))return;
       const k=group.find(j=>j!==i);
       if(k!=null)return P[4*k+1]-levels[i]*.01;
     };
@@ -136,12 +164,12 @@ export function* applyRoadProfiles(profiles,P,levels,owner,roads,joins,due){
       // Within the area use the through carriageway as the reference.
       const reference=group.reduce((best,k)=>{
         const a=at(best),b=at(k);
-        if(a.roadProfile!==b.roadProfile)return a.roadProfile?k:best;
+        if(profiled(best)!==profiled(k))return profiled(best)?k:best;
         if(a.rank!==b.rank)return b.rank<a.rank?k:best;
         if(end(best,a)!==end(k,b))return end(best,a)?k:best;
         return b.id<a.id?k:best;
       });
-      for(const k of group)if(at(k).roadProfile)targets.set(k,P[4*reference+1]);
+      for(const k of group)if(profiled(k))targets.set(k,P[4*reference+1]);
     }
   }
   const distance=i=>P[4*i+3];
