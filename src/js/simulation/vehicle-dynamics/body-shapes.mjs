@@ -297,7 +297,7 @@ function naRoadster(specV){
     frontIndicator:[.557,.519,1.88],indicatorSize:[.093,.041],
     bonnetMesh:naNose,nose:[1.9515,.17,.475],noseEdge:naNose.edge,
     noseSlope:[.022,.122],valanceInset:.16,
-    noseSideProfile:[[.395,.022],[.317,.022],[.282,.18],[.22,.16]],
+    noseSideProfile:[[.395,.022],[.282,.18],[.22,.16]],
     // NA6CE 与 NA8C 共用 1995 年开篷图中的风挡和 A 柱。
     opening:.601,windscreenMesh:naWindscreen,seat:-.437
   });

@@ -50,15 +50,14 @@ arch,wing = section(1132.5,790,690)
 tip,edge = section(1525,715,612)
 low = (edge[0]-(612-220)*.08,220,1525)
 
-# Shallow central power bulge, and the recessed flat between each raised wing.
+# One shallow central power bulge, with broad panels between the raised wings.
 back = (134,780,720)
-crest = (78,795,1090)
 end = (118,744,1370)
 valley = (422,758,1132.5)
 inner,outer = (392,710,1450),(648,710,1450)
-for a,b in [(cowl,back),(back,crest),(crest,end),(end,inner)]:
+for a,b in [(cowl,back),(back,end),(end,inner)]:
     band(a,b)
-panel(up, valley,cowl,back,crest,end,inner,outer,arch,cowl)
+panel(up, valley,cowl,back,end,inner,outer,arch,cowl)
 panel(up, arch,outer,tip)
 panel((1,1,0), wing,arch,tip,edge)
 
@@ -118,8 +117,8 @@ panel((1,0,0),edge,tip,lip[3],waist[3],low)
 
 # Slim position lamps follow the individual fascia facets and carry a shallow
 # convex lens. This keeps them flush to the body through the bumper's corners.
-marker_outline = [(340,520),(350,506),(370,498),(578,498),
-                  (630,516),(625,528),(596,540),(350,534)]
+marker_outline = [(320,536),(332,521),(356,514),(578,514),
+                  (625,528),(620,543),(590,556),(332,550)]
 fascia_triangles = []
 for i in range(len(waist)-1):
     fascia_triangles.extend(((waist[i],waist[i+1],lip[i+1]),

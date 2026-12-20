@@ -41,7 +41,7 @@ test('NA body side stations follow the axle-centred elevation',()=>{
 test('NA front bumper follows the nose draw-in and lower return',()=>{
   const shape=CAR_SHAPES.na8,scale=321/2.265,tip=shape.body.at(-1)[0];
   const pixelX=z=>281.5-z*scale,pixelY=y=>172-y*scale;
-  const expected=[[.395,.022,9,116],[.317,.022,9,127],[.282,.18,30,132],[.22,.16,27,141]];
+  const expected=[[.395,.022,9,116],[.282,.18,30,132],[.22,.16,27,141]];
   for(const [height,setback,x,y] of expected){
     assert.ok(Math.abs(pixelX(tip-setback)-x)<1.5,'front outline x at height '+height);
     assert.ok(Math.abs(pixelY(height)-y)<1,'front outline y at height '+height);
@@ -258,6 +258,14 @@ test('NA position-lamp lenses curve with the fascia and sit just proud of it',()
       assert.ok(body,id+' lens remains over the bumper fascia');
       const offset=point.z-body.point.z;
       assert.ok(offset>.001&&offset<.007,id+' lens follows fascia curvature '+offset);
+    }
+    for(const side of [-1,1]){
+      const points=Array.from({length:position.count},(_,i)=>vector(position,i).applyMatrix4(lamp.matrixWorld))
+        .filter(point=>Math.sign(point.x)===side);
+      const xs=points.map(point=>Math.abs(point.x)),ys=points.map(point=>point.y);
+      close((Math.min(...ys)+Math.max(...ys))/2,.535,id+' marker centre height');
+      const width=Math.max(...xs)-Math.min(...xs);
+      assert.ok(Math.abs(width-.305)<.01,id+' marker width '+width);
     }
   }
 });
