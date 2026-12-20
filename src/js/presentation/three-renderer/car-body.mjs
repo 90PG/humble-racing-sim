@@ -1,48 +1,55 @@
-function carMesh(parent,geometry,material){
+// 车身几何构建：壳体、座舱、细节、车轮、驾驶员、摩托与商用车（自 300-car-body.js 迁移，待按职责拆分）。
+// T 由 three-context 注入（页面启动与测试各自 bindThree 一次）；wheel-fitment 与 CAR_SHAPES 直接取 simulation 层同一单例。
+import {T} from "./three-context.mjs";
+import {lerp,clamp} from "../../simulation/math.mjs";
+import {factoryWheel,wheelSets,wheelFace,rimDesigns} from "../../simulation/vehicle-dynamics/wheel-fitment.mjs";
+import {CAR_SHAPES} from "../../simulation/vehicle-dynamics/body-shapes.mjs";
+
+export function carMesh(parent,geometry,material){
   const mesh=new T.Mesh(geometry,material);
   mesh.castShadow=mesh.receiveShadow=true;
   parent.add(mesh);
   return mesh;
 }
 
-function carBox(parent,material,w,h,d,x,y,z){
+export function carBox(parent,material,w,h,d,x,y,z){
   const mesh=carMesh(parent,new T.BoxGeometry(w,h,d),material);
   mesh.position.set(x,y,z);
   return mesh;
 }
 
-function carQuad(vertices,a,b,c,d){
+export function carQuad(vertices,a,b,c,d){
   vertices.push(...a,...b,...c,...a,...c,...d);
 }
 
-function carFacetGeometry(vertices){
+export function carFacetGeometry(vertices){
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geometry.computeVertexNormals();
   return geometry;
 }
 
-function carFacets(parent,vertices,material){
+export function carFacets(parent,vertices,material){
   return carMesh(parent,carFacetGeometry(vertices),material);
 }
 
-function carHoodHeight(shape,z){
+export function carHoodHeight(shape,z){
   const [z0,,y0]=shape.body.at(-2),[z1,,y1]=shape.body.at(-1);
   return lerp(y0,y1,(z-z0)/(z1-z0));
 }
 
-function carBodySideWidth(width,shoulder,y,taper=.15){
+export function carBodySideWidth(width,shoulder,y,taper=.15){
   return width-(shoulder-y)*taper;
 }
 
 // Swift 下唇从轮拱向前抬起，格栅与前杠从同一条下沿向上收。
-function swiftChinHeight(shape,z){
+export function swiftChinHeight(shape,z){
   const [front]=shape.body.at(-1),[arch]=shape.body.at(-2);
   return shape.frontSill+shape.chinRise*(z-arch)/(front-arch);
 }
 
 // 灯罩与进气口沿保险杠上下两段斜面铺开，下沿默认竖直。
-function carNoseZ(shape,z,y){
+export function carNoseZ(shape,z,y){
   if(shape.chinSlope)return z-shape.chinSlope*(y-swiftChinHeight(shape,z));
   if(!shape.noseSlope)return z;
   const [drop,depth]=shape.noseSlope;
@@ -52,7 +59,7 @@ function carNoseZ(shape,z,y){
 }
 
 // Swift 的竖灯嵌在机盖与翼子板之间。车漆与灯面共用边界，避免侧面露白或穿插。
-function buildSwiftNose(vertices,shape,sections,lower,panels){
+export function buildSwiftNose(vertices,shape,sections,lower,panels){
   // 灯边的三角形沿钣金折线分组，每组左右各用一个平面法线。
   let start;
   const begin=()=>{start=vertices.length/3};
@@ -112,7 +119,7 @@ function buildSwiftNose(vertices,shape,sections,lower,panels){
   finish();
 }
 
-function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge,importedNose){
+export function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge,importedNose){
   const [outer,yRear,zRear]=shoulder;
   const count=shape.noseEdge.length;
   const depth=shape.noseSlope?.[1]??0;
@@ -200,7 +207,7 @@ function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge,importedNose
 }
 
 // 按高度从上往下采样，第二列为尾门纵向内收量或车身半宽。
-function carProfileAtHeight(rows,y){
+export function carProfileAtHeight(rows,y){
   for(let i=1;i<rows.length;i++){
     const [h0,d0]=rows[i-1],[h1,d1]=rows[i];
     if(y>=h1)return lerp(d0,d1,clamp((h0-y)/(h0-h1),0,1));
@@ -209,7 +216,7 @@ function carProfileAtHeight(rows,y){
 }
 
 // 车身、轮拱内衬和绕过转角的尾灯沿同一个横截面收口。
-function carFlankHalfWidth(shape,y,z){
+export function carFlankHalfWidth(shape,y,z){
   const {flankProfile:profile,body}=shape;
   const [,,top,,drop]=body[1];
   if(z>=0||y<=top-drop)return carProfileAtHeight(profile,y);
@@ -217,7 +224,7 @@ function carFlankHalfWidth(shape,y,z){
   return lerp(carProfileAtHeight(profile,top),carProfileAtHeight(profile,top-drop),(top-y)/drop);
 }
 
-function shapeCarFlanks(vertices,shape){
+export function shapeCarFlanks(vertices,shape){
   // Swift 的各纵向截面用轮拱最大半宽建面，再沿同一条正视轮廓收肩和收底。
   if(shape.flankProfile){
     const [[,bend],[rear,width]]=shape.body;
@@ -239,14 +246,14 @@ function shapeCarFlanks(vertices,shape){
 }
 
 // 两条俯视折线的中段平行，灯下台阶和后杠正面各自保持共面。
-function carPlanInset(plan,section,x,bend){
+export function carPlanInset(plan,section,x,bend){
   const {flat,corner,sweep}=section;
   return plan.first*clamp(x-flat,0,bend-flat)+plan.second*clamp(x-bend,0,corner-bend)+
     sweep*Math.max(x-corner,0);
 }
 
 // Swift 后角有两道折线。进深随车肩等比收窄，保持灯罩和保险杠的横坡。
-function carTailFold(shape,x,y){
+export function carTailFold(shape,x,y){
   const [[z,start],[,width]]=shape.body;
   const {curve:[,depth],corner,fold:[knee,d]}=shape.rearProfile;
   const advance=x<knee?lerp(0,d-depth,(x-start)/(knee-start)):
@@ -255,7 +262,7 @@ function carTailFold(shape,x,y){
 }
 
 // 牌照区、灯面和两侧转角共用车壳的折线。
-function carTailPoint(shape,x,y,offset=0,profileY=y){
+export function carTailPoint(shape,x,y,offset=0,profileY=y){
   const [[z,w,h],[,rearWidth,shoulder,insetWidth=0,drop=0]]=shape.body;
   const {rows,curve,corner,returnWidth,followShoulder,plan}=shape.rearProfile;
   if(plan){
@@ -285,7 +292,7 @@ function carTailPoint(shape,x,y,offset=0,profileY=y){
 }
 
 // 用正投影轮廓给一块平板开灯口，凹角处按边界剖分。两侧共用同一组对角线。
-function carLampPanel(vertices,loop,front){
+export function carLampPanel(vertices,loop,front){
   const points=loop.map(([x,y])=>new T.Vector2(x,y));
   const mirror=([x,y,z])=>[-x,y,z];
   for(const [a,b,c] of T.ShapeUtils.triangulateShape(points,[])){
@@ -295,7 +302,7 @@ function carLampPanel(vertices,loop,front){
 }
 
 // 前后灯在折角处分成两块。灯沿与开口共边，灯角两侧的漆面各落在自己的平板上。
-function carLampSurround(vertices,lamps,i,inner,outer,front){
+export function carLampSurround(vertices,lamps,i,inner,outer,front){
   const inside=lamps.slice(0,i+1),outside=lamps.slice(i);
   carLampPanel(vertices,[...inner,...inside.map(p=>p[1]).reverse(),...inside.map(p=>p[0])],front);
   carLampPanel(vertices,[...outer,...outside.map(p=>p[0]),...outside.map(p=>p[1]).reverse()],front);
@@ -303,7 +310,7 @@ function carLampSurround(vertices,lamps,i,inner,outer,front){
 
 // 灯面、车壳、进气口与牌照取自同一组折板。沿宽度分中央、灯座和外角，
 // 纵深从前后杠最外点向车内量。灯角在第一排大面内绕向车侧。
-function carEndPoint(shape,front,x,y,offset=0){
+export function carEndPoint(shape,front,x,y,offset=0){
   const {z,bend,curve:[flat,step],corner,rows,lean=0}=front?shape.noseProfile:shape.rearProfile;
   const width=shape.body.at(front?-2:1)[1]-(shape.flareWidth??0);
   const u=Math.abs(x);
@@ -317,20 +324,20 @@ function carEndPoint(shape,front,x,y,offset=0){
   return [x,y,z+(front?-1:1)*(depth+turn-offset)];
 }
 
-function carEndLamps(shape,front){
+export function carEndLamps(shape,front){
   const {outline,lean=0,bend,rows}=front?shape.noseProfile:shape.rearProfile;
   const point=(x,y)=>carEndPoint(shape,front,x===bend?x-lean*(y-rows[1][0]):x,y);
   return outline.map(([x,low,high,topX=x])=>[point(x,low),point(topX,high)]);
 }
 
-function roadsterHoodEdge(shape,[x,y,z]){
+export function roadsterHoodEdge(shape,[x,y,z]){
   const [width]=shape.noseProfile.curve;
   return [width,y-(x-width)*shape.hoodRise,z];
 }
 
 // NB 的机盖在两道翼子板之间形成浅谷。中央隆起从前轴后 285 mm
 // 开始，在前轴前 275 mm 收平。前后端分别落在两侧低点所在的平面上。
-function buildRoadsterHood(vertices,shape,sections){
+export function buildRoadsterHood(vertices,shape,sections){
   const [cowl,arch,tip]=sections.slice(-4,-1).map(([p])=>p);
   const low=roadsterHoodEdge(shape,arch),end=roadsterHoodEdge(shape,tip);
   const mirror=([x,y,z])=>[-x,y,z];
@@ -353,7 +360,7 @@ function buildRoadsterHood(vertices,shape,sections){
 }
 
 // 俯视图上保险杠转角独立于灯角。进气口与漆面共用这条折线和向内收的下沿。
-function carBumperPoint(shape,x,y,offset=0){
+export function carBumperPoint(shape,x,y,offset=0){
   const {z,bumper,inset,rows}=shape.noseProfile;
   const height=rows[1][0],u=Math.abs(x);
   let depth=0;
@@ -365,7 +372,7 @@ function carBumperPoint(shape,x,y,offset=0){
   return [x,y,z-depth-inset*(height-y)/(height-shape.frontSill)+offset];
 }
 
-function buildCarEnd(vertices,shape,shoulder,lower,belt,front,wing){
+export function buildCarEnd(vertices,shape,shoulder,lower,belt,front,wing){
   const {rows,curve:[flat,step],corner,bend,lipWidth,outline,lean=0,bumper}=front?shape.noseProfile:shape.rearProfile;
   const mirror=([x,y,z])=>[-x,y,z];
   const pair=(a,b,c)=>{
@@ -482,7 +489,7 @@ function buildCarEnd(vertices,shape,shoulder,lower,belt,front,wing){
   pair(middle[end],flank[end],lower);
 }
 
-function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
+export function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
   const {curve,rows,deck,followShoulder,corner,recess,plan,fold,recessRow=2}=shape.rearProfile;
   const widths=[shape.body[0][1],shape.rearProfile.returnWidth??shoulder[0]];
   if(fold)widths.splice(1,0,fold[0]);
@@ -658,9 +665,9 @@ function buildCarTail(vertices,shape,shoulder,lower,flankEdge,rearBelt){
   }else close([shoulder,...flank,lower]);
 }
 
-function wheelWell(spec,axle){
+export function wheelWell(spec,axle){
   const {halfTrack,radius}=factoryWheel(spec,axle);
-  const choices=game.simulation.wheelSets(spec);
+  const choices=wheelSets(spec);
   const r=Math.max(...choices.map(s=>s.axles[axle].radius));
   const half=Math.max(...choices.map(s=>s.axles[axle].width/2+(s.axles[axle].twinOffset??0)));
   // At lock the inboard shoulder sweeps under the floor. The longitudinal
@@ -672,7 +679,7 @@ function wheelWell(spec,axle){
 
 // 每一端从保险杠下缘向上铺面，中央、折角、翼子板共用高度截面。
 // 左右对称，纵向坐标按轴距中点计。灯组和进气口也沿这组截面绘制。
-function utilityEnd(shape,front,x,y,offset=0){
+export function utilityEnd(shape,front,x,y,offset=0){
   const {rows,corner}=front?shape.nose:(shape.tailgate??shape.tail);
   const dir=front?1:-1;
   const [flat,bevel,depth,wrap]=corner;
@@ -683,7 +690,7 @@ function utilityEnd(shape,front,x,y,offset=0){
   return [x,y,carProfileAtHeight(rows,y)+dir*(offset-inset)];
 }
 
-function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
+export function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
   const {flank,sideGlass,roofline}=shape;
   const panels=[],liners=[],cap=[],panes=[];
   const mirror=([x,y,z])=>[-x,y,z];
@@ -890,7 +897,7 @@ function buildUtilityShell(parent,shape,spec,paint,trim,roof,glass){
 
 // NB 车门比轮拱窄。沿拱脚到轮轴上方的直线分面，拱顶和中间折点
 // 各落在对应的翼子板平面内，避免侧板出现对角折痕。
-function shapeRoadsterArch(outer,[width,peak,axle],door,taper,front){
+export function shapeRoadsterArch(outer,[width,peak,axle],door,taper,front){
   const [,base,foot]=outer[front?6:1];
   const top=outer[front?4:3],corner=outer[front?5:2];
   const line=y=>lerp(foot,axle,(y-base)/(peak-base));
@@ -902,7 +909,7 @@ function shapeRoadsterArch(outer,[width,peak,axle],door,taper,front){
 }
 
 // 前挡下沿从 A 柱脚向中央前伸。三点都在同一机盖平面上，玻璃和车漆共边。
-function carCowl(shape){
+export function carCowl(shape){
   const [y,width,,z]=shape.cabin[0];
   const half=width-(shape.roofBevel?.[0]??0);
   const [end,,height]=shape.body.at(-3);
@@ -912,7 +919,7 @@ function carCowl(shape){
   return [at(0,bow),at(.62,bow*.73),at(1,0)];
 }
 
-function buildCowlPanel(vertices,shape,rear,front){
+export function buildCowlPanel(vertices,shape,rear,front){
   const [center,mid,corner]=carCowl(shape);
   const mirror=([x,y,z])=>[-x,y,z];
   const pair=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
@@ -923,14 +930,14 @@ function buildCowlPanel(vertices,shape,rear,front){
 }
 
 // F96 的前后灯是车壳开口的一部分。内侧灯座和外侧包角共用折点。
-function x6LampRows(shape,front){
+export function x6LampRows(shape,front){
   const {lamp}=front?shape.nose:shape.tail;
   return lamp.map(([x,low,high,tip=x])=>[
     utilityEnd(shape,front,x,low),utilityEnd(shape,front,tip,high)
   ]);
 }
 
-function buildX6Shell(parent,shape,spec,paint,trim){
+export function buildX6Shell(parent,shape,spec,paint,trim){
   const {flank,sill,body}=shape;
   const panels=[],liners=[];
   const mirror=([x,y,z])=>[-x,y,z];
@@ -1034,13 +1041,13 @@ function buildX6Shell(parent,shape,spec,paint,trim){
 }
 
 // 导入 Blender 的材质分组。共边顶点使用同一坐标，展开后让每个三角面独立计算法线。
-function carMeshPart(mesh,key,out=[]){
+export function carMeshPart(mesh,key,out=[]){
   const {xyz}=mesh;
   for(const i of mesh[key])out.push(xyz[3*i]/1000,xyz[3*i+1]/1000,xyz[3*i+2]/1000);
   return out;
 }
 
-function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
+export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   if(shape.mesh){
     carFacets(parent,carMeshPart(shape.mesh,'paint'),paint);
     carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
@@ -1337,12 +1344,12 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   if(liners.length)carFacets(parent,liners,trim);
 }
 
-function carCabinCorners([y,w,rear,front,rearWidth=w,rearY=y]){
+export function carCabinCorners([y,w,rear,front,rearWidth=w,rearY=y]){
   return [[-w,y,front],[w,y,front],[rearWidth,rearY,rear],[-rearWidth,rearY,rear]];
 }
 
 // 优先按索引还原 Blender 导出的玻璃法线。其他车窗在各自玻璃内按面积加权。
-function carSurfaceNormals(geometry,start,indices,glassNormals){
+export function carSurfaceNormals(geometry,start,indices,glassNormals){
   const {position,normal}=geometry.attributes;
   if(glassNormals){
     indices.forEach((vertex,i)=>normal.setXYZ(start+i,...glassNormals[vertex]));
@@ -1363,7 +1370,7 @@ function carSurfaceNormals(geometry,start,indices,glassNormals){
   });
 }
 
-function buildCarCabin(parent,shape,roof,glass,paint){
+export function buildCarCabin(parent,shape,roof,glass,paint){
   if(shape.mesh){
     // 窗框和车柱随车身改色，顶板单独改色。
     carFacets(parent,carMeshPart(shape.mesh,'roof'),roof).userData.hideInHoodView=true;
@@ -1557,7 +1564,7 @@ function buildCarCabin(parent,shape,roof,glass,paint){
   }
 }
 
-function buildFramedWindscreen(parent,shape,trim,glass,paint){
+export function buildFramedWindscreen(parent,shape,trim,glass,paint){
   const screen=glass.clone();
   screen.transparent=true;
   screen.opacity=.53;
@@ -1611,7 +1618,7 @@ function buildFramedWindscreen(parent,shape,trim,glass,paint){
   carFacets(parent,pane,screen).castShadow=false;
 }
 
-function buildConvertibleCabin(parent,shape,trim,glass,paint){
+export function buildConvertibleCabin(parent,shape,trim,glass,paint){
   const [back,cowl,w]=shape.cockpit;
   const beltY=shape.cabin[0][0],rearY=shape.cabin[0][5];
   const rim=[[-w,rearY,back],[w,rearY,back],[w,beltY,cowl],[-w,beltY,cowl]];
@@ -1672,11 +1679,11 @@ function buildConvertibleCabin(parent,shape,trim,glass,paint){
 }
 
 // 以电机行程驱动铰链。中途反转从当前行程继续，两端减速，0.46 秒走完全程。
-function popupStep(travel,up,dt){
+export function popupStep(travel,up,dt){
   return clamp(travel+(up?dt:-dt)/.46,0,1);
 }
 
-function buildPopups(parent,nose,paint,trim,lens){
+export function buildPopups(parent,nose,paint,trim,lens){
   const lidVertices=carMeshPart(nose,'cover',carMeshPart(nose,'lid'));
   const lid=carFacets(parent,lidVertices,paint);
   const pod=carFacets(parent,carMeshPart(nose,'pod'),trim);
@@ -1737,7 +1744,7 @@ function buildPopups(parent,nose,paint,trim,lens){
   return lights;
 }
 
-function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
+export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   let wing=null;
   const {body,sill,bumperInset=0,frontInset=bumperInset,frontSill=sill}=shape;
   const [rear]=body[0];
@@ -2480,7 +2487,7 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
 }
 
 // OEM swaps use shell coordinates. Street and GT share a deck footprint.
-function buildRearWing(shape,style,paint,trim){
+export function buildRearWing(shape,style,paint,trim){
   const wing=new T.Group();
   wing.userData.hideInHoodView=true;
   if(style===shape.wingFit.swap){
@@ -2519,11 +2526,11 @@ function buildRearWing(shape,style,paint,trim){
   return wing;
 }
 
-const DRIVING_WHEEL_SEGMENTS=32;
+export const DRIVING_WHEEL_SEGMENTS=32;
 
 // The spinning alloy is a single indexed mesh. Local +Y points out of the car.
 // Radii and spoke widths are relative to the rim. Axial clearances are in metres.
-function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
+export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   const {count,sections,paired,hub=.32,lip=.085,step=.018,dish=.073,cap=.137,bolts=0}=design;
   const seat=width/2,edge=1-lip,turn=Math.PI*2;
   const faceY=Math.min(seat-.004,Math.max(.044,seat-.004-step*radius));
@@ -2639,11 +2646,11 @@ function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   geometry.computeVertexNormals();
   return geometry;
 }
-function wheelLathe(profile){
+export function wheelLathe(profile){
   return new T.LatheGeometry(profile.map(([r,x])=>new T.Vector2(r,x)),DRIVING_WHEEL_SEGMENTS);
 }
 // Keep each alloy and each fixed brake assembly to a single draw call.
-function joinWheelParts(parts){
+export function joinWheelParts(parts){
   const vertices=[],normals=[],colors=[];
   for(const [geo,paint] of parts){
     const {position:p,normal:n}=geo.attributes,color=paint==null?null:new T.Color(paint);
@@ -2662,7 +2669,7 @@ function joinWheelParts(parts){
 }
 // Bike wheel space: X is the axle, +Y up, +Z forward. The rotor runs
 // outside the spokes. Only the carrier and caliper stay with the suspension.
-function motorcycleBrake(spec,front,radius,disc,outer,big){
+export function motorcycleBrake(spec,front,radius,disc,outer,big){
   const rotor=[],fixed=[],{barY,stemZ,armY,armZ}=motorcycleControls(spec);
   const halfBase=spec.wheelbase/2;
   const rake=Math.atan2(halfBase-stemZ,barY-.052-radius);
@@ -2717,7 +2724,7 @@ function motorcycleBrake(spec,front,radius,disc,outer,big){
   return {rotor:joinWheelParts(rotor),brake:joinWheelParts(fixed)};
 }
 
-function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,axle,big=false){
+export function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,axle,big=false){
   const half=width/2,seat=rimWidth/2;
   const tyre=spec.bike?wheelLathe([[rimRadius,-seat],[rimRadius+.01,-half],
     ...Array.from({length:13},(_,i)=>{
@@ -2726,7 +2733,6 @@ function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,b
     }),[rimRadius+.01,half],[rimRadius,seat]]):wheelLathe([[rimRadius,-seat],[rimRadius+.014,-half],
     [radius-.012,-half],[radius,.012-half],[radius,half-.012],
     [radius-.012,half],[rimRadius+.014,half],[rimRadius,seat]]);
-  const {wheelFace,rimDesigns}=game.simulation;
   const rim=buildSpokeRim(rimRadius,innerRadius,rimWidth,rimDesigns[style],rimDesigns[wheelFace(spec,0)].lugs??5,!!spec.bike);
   if(spec.bike)return {tyre,rim,radius,width,style,
     ...motorcycleBrake(spec,axle===0,radius,discRadius,innerRadius-brakeGap,big)};
@@ -2751,10 +2757,10 @@ function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,b
   return {tyre,rim,brake,radius,width,style};
 }
 
-function buildCarWheels(parent,spec,tire,rim){
+export function buildCarWheels(parent,spec,tire,rim){
   const wheels=[],halfWheelbase=spec.wheelbase/2;
   const brakeMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.34});
-  const style=game.simulation.wheelFace(spec,0);
+  const style=wheelFace(spec,0);
   for(const [axle,z] of [halfWheelbase,-halfWheelbase].entries()){
     const base=factoryWheel(spec,axle),stock=wheelGeometry(base,style,spec,axle);
     const {halfTrack,radius,width}=base;
@@ -2796,8 +2802,8 @@ function buildCarWheels(parent,spec,tire,rim){
 }
 
 // Keep stock geometry for traffic. Only one replacement pair per axle stays resident.
-function fitCarWheels(model,spec,style){
-  const face=game.simulation.wheelFace(spec,style);
+export function fitCarWheels(model,spec,style){
+  const face=wheelFace(spec,style);
   for(let axle=0;axle<2;axle++){
     const pair=model.wheels.filter(w=>w.front===(axle===0));
     const first=pair[0],base=factoryWheel(spec,axle);
@@ -2834,7 +2840,7 @@ function fitCarWheels(model,spec,style){
 // Build flat panels directly into one triangle buffer per material. Each ring
 // winds outwards when seen from the next station. Keep the bends shared so
 // adjacent panels meet even where the section changes size or direction.
-function vehicleParts(parent,bindTriangle=null){
+export function vehicleParts(parent,bindTriangle=null){
   const batches=new Map();
   function add(material,geo){
     if(!batches.has(material))batches.set(material,[]);
@@ -2906,7 +2912,7 @@ function vehicleParts(parent,bindTriangle=null){
 }
 
 // Use the same contact points for the rider and the hardware.
-function motorcycleControls(spec){
+export function motorcycleControls(spec){
   const {id,bike}=spec,mini=id==='monkey125',adv=id==='vstrom650';
   const sport=bike.sport;
   const barY=mini?.969:adv?1.115:(bike.barY??1.005);
@@ -2919,7 +2925,7 @@ function motorcycleControls(spec){
 // Shared driver rig. Build the same jacket, helmet, limbs and gloves in
 // bind pose for every open car, motorcycle and bicycle. Each vehicle supplies
 // its own seat, grip and pedal positions. Only live riders deform the mesh.
-function buildDriver(parent,shape,spec,trim,cycle=null){
+export function buildDriver(parent,shape,spec,trim,cycle=null){
   const bindings=new Map(),vertices=new Map(),sections=[];
   function bindTriangle(mat,a,b,c){
     if(!vertices.has(mat))vertices.set(mat,[]);
@@ -3199,7 +3205,7 @@ function buildDriver(parent,shape,spec,trim,cycle=null){
 }
 
 // Fork, mudguard and front caliper steer and compress together.
-function motorcycleFork(wheel,spec,paint){
+export function motorcycleFork(wheel,spec,paint){
   const fork=new T.Group(),{loft,beam,finish}=vehicleParts(fork);
   const alloy=new T.MeshStandardMaterial({color:0x9da7b2,metalness:.42,roughness:.46});
   const gold=['mt03','monkey125','gsxr750','r1','zx820rr'].includes(spec.id)?
@@ -3225,7 +3231,7 @@ function motorcycleFork(wheel,spec,paint){
 
 // Relative to the moving axle the arm points back to its frame pivot.
 // The caliper follows the arm angle independently of the wheel's spin.
-function motorcycleSwingarm(wheel,spec,trim){
+export function motorcycleSwingarm(wheel,spec,trim){
   const arm=new T.Group(),{beam,finish}=vehicleParts(arm);
   const {armY,armZ}=motorcycleControls(spec),dz=armZ-wheel.z;
   const dy=armY-wheel.radius,rest=Math.atan2(dy,dz);
@@ -3239,7 +3245,7 @@ function motorcycleSwingarm(wheel,spec,trim){
   };
 }
 
-function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
+export function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
   const {bike:b,id}=spec,classic=id==='mc22',street=id==='mt03';
   const {mini,sport,adv,barY,barZ,grip,stemZ,pegY,pegZ}=motorcycleControls(spec);
   const {seat:h,width,height}=b,axle=b.base/2,rear=shape.body[0][0];
@@ -3448,7 +3454,7 @@ function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,tail){
   parent.userData.headlamps={center:lamp,head,day:head.emissiveIntensity};
 }
 
-function buildFarmTractor(parent,shape,spec,paint,roof,trim,head,tail){
+export function buildFarmTractor(parent,shape,spec,paint,roof,trim,head,tail){
   const [[rear],[guardBack,w],[guardFront],[nose],[front]]=shape.body;
   const [[,bar,seatBack,hoop],[height]]=shape.cabin;
   const axle=spec.wheelbase/2,tyre=factoryWheel(spec,1);
@@ -3507,14 +3513,14 @@ function buildFarmTractor(parent,shape,spec,paint,roof,trim,head,tail){
 // and the fixed body are collected by material for the garage and traffic.
 // Stats NZ, June 2024 final, tables 1 and 7. Head counts proxy the
 // species mix. Empty returns are a separate gameplay choice.
-function livestockLoad(sample){
+export function livestockLoad(sample){
   if(sample<.2)return 'empty';
   const sheep=23583000,cattle=5837000+3679000,pigs=243600;
   const head=(sample-.2)/.8*(sheep+cattle+pigs);
   return head<sheep?'sheep':head<sheep+cattle?'cattle':'pigs';
 }
 
-function buildLivestock(parent,{deck,loadFront,loadRear},width,height){
+export function buildLivestock(parent,{deck,loadFront,loadRear},width,height){
   const length=loadFront-loadRear;
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});
   const loads={};
@@ -3579,7 +3585,7 @@ function buildLivestock(parent,{deck,loadFront,loadRear},width,height){
 }
 
 // Blender exports share the same material and stock-wheel assembly path.
-function buildNZPassengerCommercial(parent,type,shape,paint,roof,glass,trim,head,tail){
+export function buildNZPassengerCommercial(parent,type,shape,paint,roof,glass,trim,head,tail){
   const bus=type==='bus',front=shape.body.at(-1)[0];
   const mesh=bus?shape.enviro200Mesh:shape.w906Mesh;
   const metal=new T.MeshStandardMaterial({color:0xaeb9bf,roughness:.44,metalness:.65});
@@ -3613,7 +3619,7 @@ function buildNZPassengerCommercial(parent,type,shape,paint,roof,glass,trim,head
   }
 }
 
-function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,head,tail){
+export function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,head,tail){
   if(type==='bus'||type==='campervan')return buildNZPassengerCommercial(parent,type,shape,paint,roof,glass,trim,head,tail);
   if(shape.commercial.tractor)return buildFarmTractor(parent,shape,spec,paint,roof,trim,head,tail);
   const {deck,cabBody,glassTop,cabHeight,loadFront,loadRear}=shape.commercial,d=spec.dimensions;
@@ -3823,7 +3829,7 @@ function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,head,tail)
 // The NZ Shoguns share a cab including the wheel arches, LH transom, lights
 // and mirrors. Register the Blender mesh at the bumper and keep the upper
 // roof and intake at the heights on each chassis drawing.
-function buildShogunCab(parent,mesh,height,front,{panels,cap,panes,under,lights},paint,trim){
+export function buildShogunCab(parent,mesh,height,front,{panels,cap,panes,under,lights},paint,trim){
   const bright=[],{xyz}=mesh;
   const delta=height-3.175;
   for(const [part,out] of [['paint',panels],['roof',cap],['glass',panes],['trim',under],['head',lights],['metal',bright]]){
@@ -3844,7 +3850,7 @@ function buildShogunCab(parent,mesh,height,front,{panels,cap,panes,under,lights}
 
 // Local origin at the fifth wheel. Everything aft of it can yaw and pitch
 // independently, including rear lighting, reflectors, landing legs and tyres.
-function buildSemitrailer(root,rig,paint,trim,tail,tire){
+export function buildSemitrailer(root,rig,paint,trim,tail,tire){
   const pivot=new T.Group(),chassis=new T.Group(),axles=[];
   root.add(pivot);pivot.add(chassis);
   pivot.position.set(0,rig.height,rig.hitch);
@@ -3920,7 +3926,9 @@ function buildSemitrailer(root,rig,paint,trim,tail,tire){
   return {pivot,chassis,axles,radius,rig};
 }
 
-function contactShadow(){
+export function contactShadow(){
+  // 台架沙箱在 Node 侧 require 本模块，无 DOM——回退空贴图（台架不读影子像素）。
+  if(typeof document==='undefined')return new T.Texture();
   const c=document.createElement('canvas');c.width=c.height=128;
   const x=c.getContext('2d'),g=x.createRadialGradient(64,64,10,64,64,62);
   g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.55,'rgba(0,0,0,.46)');g.addColorStop(1,'rgba(0,0,0,0)');

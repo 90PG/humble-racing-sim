@@ -1,17 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
 import {GameContext,CAR_SHAPES} from '../src/js/application/runtime.mjs';
+import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
+import {buildCarCabin,buildUtilityShell} from '../src/js/presentation/three-renderer/car-body.mjs';
 
-const source=readFileSync(new URL('../src/js/presentation/three-renderer/300-car-body.js',import.meta.url),'utf8');
 const three=readFileSync(new URL('../src/vendor/three.js',import.meta.url),'utf8');
 const T=new Function('window',three+';return window.THREE')({});
+bindThree(T);
 const game=new GameContext();
-const {buildCarCabin,buildUtilityShell}=vm.runInNewContext(source+'\n({buildCarCabin,buildUtilityShell})',{
-  game,factoryWheel:game.simulation.factoryWheel,
-  T,lerp:(a,b,t)=>a+(b-a)*t,clamp:(x,a,b)=>Math.min(b,Math.max(a,x))
-});
 
 // Once a curved windscreen has interior points, some of its triangles can lie
 // entirely on one side of the car. Exclude the complete centre-crossing panes.

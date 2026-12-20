@@ -99,9 +99,7 @@ const BLOCKS = [
     'src/js/world/streaming/226-stream-chunk.js',
     'src/js/world/streaming/230-stream-manager.js',
     'src/js/world/streaming/232-stream-backdrop.js']],
-  ['@@cars@@', '车辆（车身网格、参数与动力总成、车型、车辆对象）', [
-    'src/js/presentation/three-renderer/300-car-body.js',
-    'src/js/presentation/three-renderer/311-mountain-bike.js',
+  ['@@cars@@', '车辆（车型对象装配壳；车身网格与组装逻辑在 three-renderer/*.mjs，经 RallyRuntime 暴露）', [
     'src/js/presentation/three-renderer/320-car-object.js']],
   ['@@ai@@', 'AI：模式、赛车线、线几何、车辆能力标定、驾驶计划、跟踪控制、自动驾驶（点对点与环线同一套），以及比赛流程、粒子/输入/音频、车辆动力', [
     'src/js/application/driver/400-ai-mode.js',

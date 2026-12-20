@@ -93,8 +93,6 @@ const MODULES = [
   'src/js/presentation/three-renderer/140-textures.js',
   'src/js/world/150-world.js',
   'src/js/world/151-circuit-venue.js', 'src/js/world/152-circuit-buildings.js',
-  'src/js/presentation/three-renderer/300-car-body.js',
-  'src/js/presentation/three-renderer/311-mountain-bike.js',
   'src/js/presentation/three-renderer/320-car-object.js',
   'src/js/presentation/hud/545-garage.js',
   'src/js/application/driver/400-ai-mode.js', 'src/js/application/race/415-school.js', 'src/js/world/track/420-long-surfaces.js',

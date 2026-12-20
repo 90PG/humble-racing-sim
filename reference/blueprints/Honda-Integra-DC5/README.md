@@ -85,4 +85,4 @@ cmp "$dc5out/dc5-mesh.mjs" src/js/simulation/vehicle-dynamics/dc5-mesh.mjs
 node --test tests/vehicle-windows.test.mjs tests/vehicle-dimensions.test.mjs tests/wheel-fitment.test.mjs tests/traffic-body.test.mjs
 ```
 
-[原始三角面](docs/dc5-mesh.json)用于复核。[游戏网格](../../../src/js/simulation/vehicle-dynamics/dc5-mesh.mjs)含车顶和侧窗投影点，由[车身定义](../../../src/js/simulation/vehicle-dynamics/body-shapes.mjs)和[渲染器](../../../src/js/presentation/three-renderer/300-car-body.js)装配。后续修改请同步保存工程、三角面和游戏网格，重新核对四视图。
+[原始三角面](docs/dc5-mesh.json)用于复核。[游戏网格](../../../src/js/simulation/vehicle-dynamics/dc5-mesh.mjs)含车顶和侧窗投影点，由[车身定义](../../../src/js/simulation/vehicle-dynamics/body-shapes.mjs)和[车辆装配](../../../src/js/presentation/three-renderer/car-object.mjs)与[车身网格](../../../src/js/presentation/three-renderer/car-body.mjs)完成。后续修改请同步保存工程、三角面和游戏网格，重新核对四视图。

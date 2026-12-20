@@ -1,20 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp} from '../src/js/application/runtime.mjs';
+import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
+import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
 
 const read=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
 const T=new Function('window',read('vendor/three')+';return window.THREE')({});
+bindThree(T);
 const game=new GameContext();
 game.scene=new T.Scene();
-const {CAR_SPECS,factoryWheel,resetPowertrain}=game.simulation;
-const {makeCar}=vm.runInNewContext(read('js/presentation/three-renderer/300-car-body').split('function contactShadow(')[0]+
-  read('js/presentation/three-renderer/311-mountain-bike')+read('js/presentation/three-renderer/320-car-object')+
-  '\n({makeCar})',{
-    T,game,settings:game.settings,clamp,lerp,CAR_ORDER,CAR_SHAPES,CAR_SPECS,factoryWheel,resetPowertrain,
-    carColorOf:()=>0x164d39,contactShadow:()=>new T.Texture()
-  });
+const {CAR_SPECS,resetPowertrain}=game.simulation;
+const {makeCar}=createCarObject({
+  game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+  carColorOf:()=>0x164d39,contactShadow:()=>new T.Texture()
+});
 const models=Object.fromEntries(['na6','na8'].map(id=>[id,makeCar(id,true).models[id]]));
 const nbModels=Object.fromEntries(['nb1','nb8'].map(id=>[id,makeCar(id,true).models[id]]));
 const close=(a,b,label)=>assert.ok(Math.abs(a-b)<1e-6,label+' '+a+' / '+b);

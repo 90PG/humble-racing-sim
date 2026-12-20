@@ -97,11 +97,11 @@ const MODULES = [
   'src/js/presentation/three-renderer/140-textures.js',               // 纹理生成（venue 材质要）
   'src/js/world/150-world.js',                  // circuitFootprintHeights / placeCircuitBuilding（buildRoad/Terrain 装载后覆写）
   'src/js/world/151-circuit-venue.js', 'src/js/world/152-circuit-buildings.js',
-  'src/js/presentation/three-renderer/300-car-body.js', 'src/js/presentation/three-renderer/320-car-object.js',
+  'src/js/presentation/three-renderer/320-car-object.js',
   'src/js/presentation/hud/545-garage.js',                // setup 链真装（applySetup：避震硬件×细调×四轮定位的 spec 组合；bindGarage 有 DOM 守卫不触发）
   'src/js/application/driver/400-ai-mode.js', 'src/js/application/race/415-school.js', 'src/js/world/track/420-long-surfaces.js',
   'src/js/application/driver/460-ai-drive.js', 'src/js/application/race/465-rivals.js', 'src/js/infrastructure/network/466-netplay.js', 'src/js/application/input/472-input.js', 'src/js/application/race/480-race.js',
-  'src/js/application/player-motion.js',
+  'src/js/application/477-flight.js', 'src/js/application/player-motion.js',
   'src/js/presentation/hud/540-car-ui.js',                // specPeaks / benchmarkAcceleration（--bench 用；顶层只有函数声明）
 ];
 for (const m of MODULES) {

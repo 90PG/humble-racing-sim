@@ -1,21 +1,21 @@
 // Extract the actual three.js assemblies in mm, including the stock wheel sets.
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp} from '../../../../src/js/application/runtime.mjs';
+import {bindThree} from '../../../../src/js/presentation/three-renderer/three-context.mjs';
+import {createCarObject} from '../../../../src/js/presentation/three-renderer/car-object.mjs';
 
 const read=name=>readFileSync(new URL('../../../../src/'+name+'.js',import.meta.url),'utf8');
 const T=new Function('window',read('vendor/three')+';return window.THREE')({});
+bindThree(T);
 const game=new GameContext();
 game.scene=new T.Scene();
-const {CAR_SPECS,factoryWheel,resetPowertrain}=game.simulation;
-const renderer=name=>read('js/presentation/three-renderer/'+name);
-const makeCar=vm.runInNewContext(renderer('300-car-body').split('function contactShadow(')[0]+
-  renderer('311-mountain-bike')+renderer('320-car-object')+'\nmakeCar',{
-    T,game,settings:game.settings,clamp,lerp,CAR_ORDER,CAR_SHAPES,CAR_SPECS,factoryWheel,resetPowertrain,
-    carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
-  });
+const {CAR_SPECS,resetPowertrain}=game.simulation;
+const {makeCar}=createCarObject({
+  game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+  carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
+});
 const id='evo3',car=makeCar(id);
 const out=process.argv[2];
 mkdirSync(out,{recursive:true});

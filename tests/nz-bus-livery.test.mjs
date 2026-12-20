@@ -5,12 +5,15 @@ import vm from 'node:vm';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp} from '../src/js/application/runtime.mjs';
 import {nzBusLiveryAt} from '../src/js/presentation/three-renderer/nz-bus-livery.mjs';
 import {trafficMeshes} from '../src/js/presentation/three-renderer/traffic-cars.mjs';
+import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
+import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
 
 const read=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
 const source=readFileSync(new URL('../src/data/nz.js',import.meta.url),'utf8');
 const indexStart=source.indexOf('const NZ_INDEX='),indexEnd=source.indexOf(';',indexStart);
 const NZ_INDEX=vm.runInNewContext(source.slice(indexStart+6,indexEnd)+';NZ_INDEX');
 const T=new Function('window',read('vendor/three')+';return window.THREE')({});
+bindThree(T);
 
 const start=id=>NZ_INDEX.find(region=>region.id===id).start;
 const cities={auckland:'at-metro',wellington:'metlink',canterbury:'metro',waikato:'busit',otago:'orbus'};
@@ -31,15 +34,11 @@ test('bus liveries use the national outlines and preserve a scheduled operator',
 test('player, local traffic and reordered replica rows retain matching panel colours',()=>{
   const game=new GameContext();
   game.scene=new T.Scene();game.track={nation:'nz'};
-  const {CAR_SPECS,factoryWheel,resetPowertrain}=game.simulation;
-  const liveryApi={nzBusLiveryAt};
-  const makeCar=new Function('window','T','NZ_INDEX','RallyRuntime','game','settings','clamp','lerp',
-    'CAR_ORDER','CAR_SHAPES','CAR_SPECS','factoryWheel','resetPowertrain','carColorOf','contactShadow',
-    read('js/presentation/three-renderer/300-car-body').split('function contactShadow(')[0]+
-    read('js/presentation/three-renderer/311-mountain-bike')+
-    read('js/presentation/three-renderer/320-car-object')+'\nreturn makeCar;')(
-    {THREE:T},T,NZ_INDEX,liveryApi,game,game.settings,clamp,lerp,CAR_ORDER,CAR_SHAPES,CAR_SPECS,
-    factoryWheel,resetPowertrain,()=>0xffffff,()=>new T.Texture());
+  const {CAR_SPECS,resetPowertrain}=game.simulation;
+  const {makeCar}=createCarObject({
+    game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,NZ_INDEX,
+    carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
+  });
   const car=makeCar('bus',true);
   const model=car.models.bus;
   const materials={body:model.paint,...model.shell.busPaint};

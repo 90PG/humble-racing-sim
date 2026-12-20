@@ -1,8 +1,12 @@
+// Mākara 29 山地车网格（自 311-mountain-bike.js 迁移）。
+import {T} from "./three-context.mjs";
+import {factoryWheel} from "../../simulation/vehicle-dynamics/wheel-fitment.mjs";
+
 // Mākara 29 geometry follows the Specialized Stumpjumper EVO Comp (S3).
 // Original mesh and simplified linkage. See reference/makara-peak/bike/README.md.
 // Local +Z forward, +X rider's left, Y up. Frame stations
 // are baked in Blender. Moving parts use the two contact patches directly.
-function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim){
+export function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim){
   const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),up=v(0,1,0);
   const metal=(color,metalness=.58,roughness=.39)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const dark=metal(0x202930),rubber=metal(0x1e2022,0,.91),silver=metal(0xc1c7cb),gold=metal(0xeba348);

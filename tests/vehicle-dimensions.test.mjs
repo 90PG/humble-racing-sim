@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp,trafficMeshes} from '../src/js/application/runtime.mjs';
+import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
+import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
+import {buildSpokeRim} from '../src/js/presentation/three-renderer/car-body.mjs';
 
 test('stock trucks keep a single NZ livestock load across frames and re-entry',()=>{
   const {loads,pick}=models.stocktruck.shell.livestock;
@@ -37,15 +39,14 @@ test('stock trucks keep a single NZ livestock load across frames and re-entry',(
 
 const read=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
 const T=new Function('window',read('vendor/three')+';return window.THREE')({});
+bindThree(T);
 const game=new GameContext();
 game.scene=new T.Scene();
 const {CAR_SPECS,CAR_PROTO,factoryWheel,vehicleWheels,tyreWidthMm,resetPowertrain}=game.simulation;
-const renderer=name=>read('js/presentation/three-renderer/'+name);
-const {makeCar,buildSpokeRim}=vm.runInNewContext(renderer('300-car-body').split('function contactShadow(')[0]+
-  renderer('311-mountain-bike')+renderer('320-car-object')+'\n({makeCar,buildSpokeRim})',{
-    T,game,settings:game.settings,clamp,lerp,CAR_ORDER,CAR_SHAPES,CAR_SPECS,factoryWheel,resetPowertrain,
-    carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
-  });
+const {makeCar}=createCarObject({
+  game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+  carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
+});
 const player=makeCar('e90'),{models}=player;
 const vaModels=['wrxsti','wrx'];
 const toyota86=['gt86','gr86'];
