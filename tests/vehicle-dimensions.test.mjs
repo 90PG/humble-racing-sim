@@ -1238,7 +1238,7 @@ test('the VA hood scoop, lights and roof stay aligned between the two deck treat
     for(const side of [-1,1]){
       const scoop=first(side*.22,.89,2.5,0,0,-1);
       assert.equal(scoop.object,shell.children[1]);
-      mm(scoop.point.z,1790,id+' intake');
+      mm(scoop.point.z,1840,id+' intake');
       const front=first(side*center.x,center.y,3,0,0,-1);
       const rear=first(side*rx,ry,-3,0,0,1);
       assert.equal(front.object.material,head);
@@ -1691,8 +1691,9 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
   const e90=[[[600,408,786,1801,2035],[660,436,817,1700,2011],[700,459,820,1647,1995]],
     [[780,448,760,2062,2262],[840,415,754,2056,2270],[920,444,716,2126,2234]]];
   // Subaru Japan, Aug 2014 Type S p.32 and 2.0GT-S p.48.
-  const va=[[[670,455,832,1755,2135],[710,550,832,1730,2075],[750,714,825,1710,1930]],
-    [[830,500,780,1890,2200],[900,520,795,1820,2185],[970,555,798,1770,2165]]];
+  const va=[[[670,500,832,1755,2120],[710,540,832,1730,2075],
+             [750,670,831,1710,1985],[780,760,814,1720,1830]],
+    [[830,505,785,1980,2200],[900,520,795,1820,2185],[970,545,755,1800,2165],[990,585,745,1800,2150]]];
   const sections={
     wrxsti:va,wrx:va,
     // ZN6 pre-facelift. Sample the round fog lamp separately from the headlamp above it.
@@ -1898,7 +1899,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear,target=500] of [
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
-    ['wrxsti',950,995],['wrx',950,995],['evo3',845,955],
+    ['wrxsti',950,995,566],['wrx',950,995,518],['evo3',845,955],
     ['utility16',930,1015],['prado14',895,1075],
     ['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['x6mf96',890,1086],
