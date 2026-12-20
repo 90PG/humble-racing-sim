@@ -64,3 +64,34 @@ test('a blocked connector uses a legal detour and a blocked sole exit stays clos
   isolated.reports.segments.set(1,{closed:true,factor:0});
   assert.equal(directedTrafficTrip(isolated,[1],[3],{limit:100,minLength:1}).run({remaining:100}),null);
 });
+
+test('long-road searches resume within one shared per-step budget without starvation',()=>{
+  const count=7000,road={id:10,rank:4,structure:0,_start:0,_end:count,w:7,lanes:1,oneway:true};
+  const track={roads:[road],samples:Array.from({length:count+1},(_,i)=>({road:0,w:7,lanes:1,p:{x:0,y:0,z:i*5}})),
+    junctionBySample:new Map(),streets:{traffic:{limit:()=>50,lanes:()=>undefined,allows:()=>true}},
+    reports:{segments:new Map()}};
+  const queue=createTrafficReestimateQueue(),searches=[];
+  for(let id=0;id<8;id++){
+    const search=directedTrafficTrip(track,[id],[count],{limit:12000,minLength:1});
+    searches.push(search);
+    assert.equal(queue.enqueue(id,budget=>{
+      const result=search.run(budget);
+      return result===undefined?{pending:true}:result?{route:result.edges}:{reason:'no-legal-route'};
+    }),true);
+  }
+  const completed=[];
+  let ticks=0,previous=0;
+  while(queue.size&&ticks<40){
+    completed.push(...queue.drain({jobs:4,budget:2048,now:++ticks/60}));
+    const total=searches.reduce((sum,search)=>sum+search.expansions,0);
+    assert.ok(total-previous<=2048,'all jobs share the same expansion allowance');
+    previous=total;
+  }
+  assert.equal(queue.size,0);
+  assert.equal(completed.length,8);
+  assert.ok(ticks>8,'long routes must yield across simulation steps');
+  for(const result of completed){
+    assert.ok(result.route.length>6900);
+    assert.equal(result.route.at(-1).to,count);
+  }
+});
