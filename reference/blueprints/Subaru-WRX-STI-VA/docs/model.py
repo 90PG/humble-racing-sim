@@ -1,4 +1,4 @@
-"""Blender -b --factory-startup --python-exit-code 1 -P model.py -- <export directory>
+"""Blender -b --factory-startup --python-exit-code 1 -P model.py -- <export directory> [--plan-only]
 
 Subaru VA (2014 Japan). One surveyed shell, two deck treatments.
 Controls are in mm (right on the front drawing, up from road, forward).
@@ -36,10 +36,14 @@ def drawings(sti):
 
 
 def reference_planes(sti,scene):
+    root,views = drawings(sti)
     name = 'Subaru Japan • 2014.08 • ' + ('Type S p.32' if sti else 'GT-S p.48 • plan from Type S')
+    if '--plan-only' in sys.argv:
+        # Never substitute the perspective US brochure for the JDM elevations.
+        views = [view for view in views if view[0]=='top']
+        name = 'Type S 25360 • plan only • ' + ('VAB' if sti else 'VAG')
     refs = bpy.data.collections.new(name)
     scene.collection.children.link(refs)
-    root,views = drawings(sti)
     for name,u,v,scale,angles,location in views:
         pic = bpy.data.images.load(str(root/(name+'.png')))
         w,h = pic.size
@@ -172,7 +176,9 @@ def build(sti):
 
     A,D = belt(895),belt(-1500)
     F,K = side(1535,crease(1535)),side(-1325,crease(-1325))
-    nose = End(1,(405,500,2252,0,-.48),(405,500,2252,-.54,-.48),(696,750,1974.86,-1.94,-.52))
+    # The centre above the grille is nearly upright. Only the lamp seats
+    # rake back steeply, meeting the bonnet farther aft at each corner.
+    nose = End(1,(0,533,2245,0,-.103),(650,670,2031,-.71,-.48),(696,750,1974.86,-1.94,-.52))
     tail = End(-1,(0,800,2218,0,-.118),(466,800,2218,-.382,-.118),(686,900,2122.16,-2.88,-.41))
     P = nose.edge(flank,crease_edge)
 
@@ -208,17 +214,18 @@ def build(sti):
     front_low = bevel(nose,front_rim,533,560)
     rear_low = bevel(tail,rear_rim,671,760)
 
-    # Main hood folds. The central intake grows directly out of the bonnet.
-    cowl = [(0,986,1105),(425,980,1060),(720,976,949)]
-    # The side elevation places the bonnet's front cross-fold about 50 mm
-    # forward of the old shared station.
-    hood_front = 1840
-    f0,f1 = nose.point(0,0,728),nose.joint(1,728)
-    rise = (0,847,hood_front)
-    rib = intersect(f0,f1,rise,lambda y:(422,y,1790))
-    ridge = intersect(*cowl[:2],rise,lambda h:nose.edge(shoulder,h))
-    high = intersect(rise,*cowl[:2],lambda z:intersect(ridge,*cowl[1:],lambda h:(514,h,z)))
-    f2 = intersect(rib,high,ridge,lambda h:nose.joint(2,h))
+    # Type S plan, u ≈ 204 / 217 / 342 / 370 at the centre. The dark
+    # scuttle and upper frit are outside the clear opening on both cars.
+    cowl = [(0,993,1184),(560,982,1128),(715,985,1034)]
+    bonnet = [(0,990,1260),(626,954,1211),cowl[2]]
+    # International brochure p.27. Trace the upper silhouette from the
+    # rolled nose to the raised shoulders flanking the recessed inlet.
+    f0,f1 = nose.point(0,0,735),nose.joint(1,735)
+    rib = (415,914,1815)
+    # Keep the fender below the centre crown. The outer fold follows
+    # the second line above the lamp, meeting the door shoulder aft.
+    f2 = nose.joint(2,848)
+    ridge = intersect(f2,bonnet[1],rib,lambda h:nose.edge(shoulder,h))
 
     def lights(group,low,high,bottom,top,ledge):
         # Cut the lens out of its two host planes and keep every outline edge.
@@ -237,21 +244,21 @@ def build(sti):
     # (862,349). The launch photo confirms that the pale lens encloses the
     # internal hardware. The lower edge follows the same outer contour back
     # around the bumper-side corner.
-    a,b = nose.joint(2,617),nose.joint(2,754.5)
+    a,b = nose.joint(2,617),nose.joint(2,758)
     tip = nose.point(2,831,763)
     lights('head',front_low,(f0,f1,f2,P),[
         [nose.point(1,476,627),nose.point(1,606,624),nose.point(1,689,618),a],
         [a,nose.point(2,790,628),nose.point(2,826,648),tip]
     ],[
-        [nose.point(1,476,627),nose.point(1,500,672),nose.point(1,520,697),
-         nose.point(1,540,709),nose.point(1,620,734),b],
+        [nose.point(1,476,627),nose.point(1,509,672),nose.point(1,525,697),
+         nose.point(1,546,709),nose.point(1,620,734),b],
         [b,nose.point(2,740,767),nose.point(2,790,789),
          nose.point(2,810,783),tip]
     ],(ridge,))
 
-    back = [(0,1110,-1825),(407,1108,-1780),(650,1105,-1640)]
+    back = [(0,1110,-1885),(407,1108,-1840),(650,1105,-1700)]
     r0,r1 = tail.point(0,0,1080),tail.joint(1,1077)
-    corner = (shoulder(-1615,1105),1105,-1615)
+    corner = (shoulder(-1690,1105),1105,-1690)
     r2 = intersect(back[1],r1,corner,lambda h:tail.point(1,623,h))
     # The outer cover rolls inward above its wide lower corner. The waist
     # crosses its top at the forward tip in the calibrated side elevation.
@@ -313,6 +320,9 @@ def build(sti):
     # Both sides of the opening stay clear through lock at the 40 mm drop.
     def arch(z,inner,span,apex,heights,offsets):
         lip = [side(z+dz,h) for h,dz in zip(heights,offsets)]
+        # Retain the leading flare over the stock 245 mm tyre.
+        if z>0:
+            lip[1] = (887,*lip[1][1:])
         a = (inner,heights[0],z+span)
         b = (inner,heights[-1] if z>0 else rear_floor(z-span),z-span)
         u = (*apex,z)
@@ -330,10 +340,14 @@ def build(sti):
         [214,472,667,727,667,472,sill],[385,378,210,0,-210,-378,-385])
     rear,rear_base,rear_sill = arch(-1325,508,505,(357,925),
         [sill,465,658,720,658,465,rear_floor(-1710)],[385,364,206,0,-206,-364,-385])
-    paint(front_rim[-1],P,F,*front[2::-1])
+    fan('paint',front[1],front[0],front_rim[-1],P,F,front[2])
     paint(F,K,*rear[3:0:-1],rear_sill,front_sill,*front[5:1:-1])
     paint(front_sill,rear_sill,rear[0],front[-1])
-    paint(K,rear_low[-1],rear_rim[-1],heel[-1],*rear[:2:-1])
+    # Carry the shoulder over the trailing edge of the rear tyre before
+    # turning into the tail lamp bed. The light and its seat stay coplanar.
+    haunch = (893.5,774,-1645)
+    fan('paint',haunch,K,rear_low[-1],rear_rim[-1],heel[-1],*rear[5:2:-1],K)
+    paint(heel[-1],rear[6],rear[5])
     face('trim',(0,*toe[0][1:]),*toe[1:],front_base[1],(0,214,1710))
     front_centre = (0,sill,940)
     rear_centre = (0,*rear_base[1][1:])
@@ -344,58 +358,70 @@ def build(sti):
     face('trim',rear_end,*rear_base[2:],*heel[::-1])
     paint(ridge,P,F,K,corner,D,A)
 
-    # Continuous folded hood with a dark intake, no overlapping appliqué.
-    base = (342,847,hood_front)
-    mouth = (295,935,hood_front)
-    throat = (336,888,hood_front)
-    rear = intersect(rise,*cowl[:2],lambda h:(291,h,1155))
-    lip = intersect(mouth,rear,cowl[0],lambda h:(0,h,hood_front))
-    paint(f0,f1,rib,base,rise)
-    face('trim',rise,base,throat,mouth,lip)
-    paint(mouth,throat,rear)
-    paint(throat,base,rear)
+    # The lip rises above the ribs, then blends back into the cowl.
+    ramp = (285,820,2095)
+    base = (312,866,1822)
+    mouth = (286,955,1784)
+    lip = (0,mouth[1],mouth[2])
+    rear = intersect(lip,mouth,bonnet[0],lambda h:(328,h,1360))
+    paint(f0,f1,ramp)
+    paint(f1,rib,ramp)
+    paint(f0,ramp,(0,*ramp[1:]))
+    paint((0,*ramp[1:]),ramp,base,(0,*base[1:]))
+    paint(ramp,rib,base)
+    face('trim',(0,*base[1:]),base,mouth,lip)
+    paint(mouth,base,rear)
     paint(base,rib,rear)
-    fan('paint',rear,rib,high,cowl[1],cowl[0])
-    paint(lip,mouth,rear,cowl[0])
+    fan('paint',rear,rib,bonnet[1],bonnet[0])
+    paint(lip,mouth,rear,bonnet[0])
     paint(f1,f2,rib)
-    paint(f2,ridge,high,rib)
-    paint(ridge,cowl[2],cowl[1],high)
+    paint(f2,ridge,bonnet[1],rib)
+    paint(cowl[2],ridge,bonnet[1])
     paint(cowl[2],ridge,A)
-    wind = [(0,1390,320),pillar(207,1353)]
-    def screen(bottom,top,centre,outer):
-        # A second row across the glass carries the crown out to both sides.
-        fan('glass',centre,bottom[0],bottom[1],outer,top[0])
-        fan('glass',outer,bottom[1],bottom[2],top[1],top[0])
-
-    screen(cowl,wind,(0,1211,701),(425,1192,645))
+    fan('trim',bonnet[1],bonnet[0],*cowl)
+    wind = [(0,1355,462),pillar(416,1306)]
     peak = [(0,1459,-152),(0,1465,-640)]
 
     def roof_edge(a,b,c,z):
         return intersect(a,b,c,lambda h:pillar(z,h))
 
-    a2 = wind[1]
-    a3 = roof_edge(*wind,peak[0],peak[0][2])
+    # Keep the roof crown and rear pillars fixed when fitting the header.
+    a3 = pillar(peak[0][2],1411.417)
+    header_centre = (0,1402,298)
+    a2 = roof_edge(header_centre,a3,peak[0],250)
+    # Carry the bow from the lower sweep to the narrower upper corners.
+    # The frit occupies the last strip of the screen, up to the roof seam.
+    fan('glass',cowl[1],cowl[0],*wind,cowl[2])
+    band('trim',wind,[header_centre,a2])
     a4 = roof_edge(*peak,a3,peak[1][2])
 
     # Keep a single C-pillar plane between the backlight and the side window.
     def post(z,h):
         return intersect(a5,D,back[-1],lambda x:(x,h,z))
 
-    a5 = roof_edge(peak[1],a4,(0,1388,-1225),-1095)
-    lintel = [(0,1388,-1225),intersect(peak[1],a4,(0,1388,-1225),lambda h:post(-1155,h))]
+    a5 = roof_edge(peak[1],a4,(0,1388,-1260),-1095)
+    lintel = [(0,1388,-1260),intersect(peak[1],a4,(0,1388,-1260),lambda h:post(-1194,h))]
     paint(back[1],corner,back[2])
     paint(D,corner,back[2])
-    screen(back,lintel,(0,1264,-1532),(386,1264,-1475))
+    centre,outer = (0,1264,-1580),(386,1264,-1521)
+    fan('glass',centre,back[0],back[1],outer,lintel[0])
+    fan('glass',outer,back[1],back[2],lintel[1],lintel[0])
     def window_edge(z,h):
-        return pillar(z,h)[0]+.12*(h-1067),h,z
+        # Measure the window rake from the sloping belt, so both lower
+        # corners and the door shoulder share one plane.
+        return pillar(z,h)[0]+.12*(h-belt(z)[1]),h,z
     w = [window_edge(z,y) for z,y in [
         (794,945),(506,1135),(190,1301),(-38,1377),(-483,1397),
         (-830,1372),(-1040,1320),(-1293,1202),(-1300,1145),(-1245,1067)]]
-    face('frame',A,a2,a3,w[3],w[2],w[1],w[0])
-    face('frame',a3,a4,a5,w[6],w[5],w[4],w[3])
+    # Split at the header so triangulation cannot fold the narrow rail
+    # over the top corner of the side window in side elevation.
+    fan('frame',wind[1],A,w[0],w[1],w[2],a2)
+    fan('frame',a2,w[2],w[3],a3)
+    fan('frame',a4,a3,w[3],w[4],w[5])
+    fan('frame',a5,a4,w[5],w[6])
     face('frame',a5,D,w[9],w[8],w[7],w[6])
     face('frame',D,A,w[0],w[9])
-    face('frame',cowl[-1],A,a2)
+    face('frame',cowl[-1],A,wind[1])
 
 
     # A single uninterrupted pane with a shallow crown on each side.
@@ -405,7 +431,7 @@ def build(sti):
     fan('glass',p,t,w[3],w[2],w[1],w[0],w[9],t)
     fan('glass',t,*w[3:])
 
-    face('roof',wind[0],a2,a3,peak[0])
+    face('roof',header_centre,a2,a3,peak[0])
     face('roof',*peak,a4,a3)
     # Centre shark fin. Its base is part of the last transverse roof strip.
     def finpoint(x,z):
@@ -415,44 +441,58 @@ def build(sti):
     fan('roof',(0,1475,-1118),*fin)
     face('frame',D,a5,lintel[1],back[-1])
 
-    # Deck and spoiler form one continuous skin. The Type S pylons are
-    # cut into the two outer deck planes. GT-S has a shallow turned-up lip.
-    def deck(x,z):
-        return intersect(back[1],r1,r2,lambda h:(x,h,z))
+    # Both VA cars have the same closed deck. Each factory part is a
+    # separate solid, with only its mounting surface just inside the lid.
+    fan('paint',back[1],back[0],r0,r1)
+    paint(back[1],r1,r2,corner)
 
     if sti:
-        fan('paint',back[1],back[0],r0,r1)
-        seat = [deck(473,-1855),deck(492,-2130),deck(616,-2077),deck(602,-1894)]
-        ring = [back[1],r1,r2,corner]
-        for i in range(4):
-            paint(ring[i-1],ring[i],seat[i],seat[i-1])
-        top = [(581,1301,-1996),(581,1321,-2196),(641,1321,-2196),(641,1301,-1996)]
-        band('paint',seat+seat[:1],top+top[:1])
-        blade = [(581,1332,-1996),(581,1352,-2196),(641,1352,-2196),(641,1332,-1996)]
-        # Continue the inboard wall under the raised span.
-        for i in (0,2,3):
-            paint(top[i-1],top[i],blade[i],blade[i-1])
-        paint(*blade)
-        section = [top[0],top[1],blade[1],blade[0]]
-        for a,b in zip(section,section[1:]+section[:1]):
-            paint(a,b,(0,b[1]+43,b[2]-12),(0,a[1]+43,a[2]-12))
+        # International brochure p.27: the feet are short. Above them,
+        # the swept side plates project forward and curl up at the rear.
+        def mount(x,z):
+            return intersect(back[1],r1,r2,lambda h:(x,h,z))
+        seat = [mount(470,-1865),mount(480,-2122),mount(582,-2100),mount(571,-1865)]
+        sole = [(x,h-7,z) for x,h,z in seat]
+        lower = [(464,1144,-1878),(521,1144,-2068),(620,1144,-2080),(620,1144,-1812)]
+        face('wing',*sole)
+        band('wing',sole+sole[:1],lower+lower[:1])
+
+        # The blade sweeps aft at its crown in the Type S plan. Its
+        # underside merges into the inner walls, leaving the bridge open.
+        a,b,c,d = lower
+        knee = (620,1171,-2126)
+        fore,aft = (620,1337,-2016),(620,1351,-2216)
+        u,v = (529,1298,-2006),(542,1314,-2194)
+        face('wing',d,c,knee,aft,fore)
+        fan('wing',a,d,fore,u)
+        fan('wing',b,a,u,v)
+        fan('wing',b,v,aft,knee,c)
+        # A shallow central panel flattens the crown in the rear view.
+        # Keep the outer faces planar from the crest to both end plates.
+        leading = (235,1376,-2036)
+        trailing = (235,1386,-2220)
+        under_front,under_rear = (0,1345,-2033),(0,1356,-2216)
+        band('wing',[fore,u,v,aft],[leading,under_front,under_rear,trailing])
+        fan('wing',leading,fore,aft,trailing)
+        face('wing',leading,trailing,(0,*trailing[1:]),(0,*leading[1:]))
+        face('wing',under_front,leading,(0,*leading[1:]))
+        face('wing',under_rear,trailing,(0,*trailing[1:]))
     else:
-        paint(back[1],r1,r2,corner)
+        # Low S4 lip. Taper the return towards the corners of the deck.
+        mid = [(0,1087,-2045),(0,1070,-2172),(0,1122,-2200),(0,1100,-2050)]
+        tip = [(512,1084,-2035),(512,1070,-2152),(512,1113,-2170),(512,1096,-2040)]
+        band('wing',mid+mid[:1],tip+tip[:1])
+        face('wing',*tip)
 
-        lip0,lip1 = (0,1089,-2050),(414,1094,-2040)
-        cap0,cap1 = (0,1122,-2200),(456,1120,-2195)
-        paint(back[1],back[0],lip0)
-        paint(back[1],lip0,lip1)
-        paint(back[1],lip1,r1)
-        fan('paint',cap1,lip1,lip0,cap0,r0,r1,lip1)
-
-    mirror = [(x,h,515-.52*(x-810)) for x,h in
-              [(812,951),(1004,961),(1010,1074),(835,1099)]]
-    cap = (888,1034,639)
-    foot = (790,943,595)
+    # The cap has a distinct outer shoulder ahead of the mirror glass.
+    mirror = [(x,h,580-.44*(x-810)) for x,h in
+              [(815,956),(996,971),(1010,1065),(839,1099)]]
+    cap = (878,1040,704)
+    outer = (986,1049,624)
+    foot = (790,939,641)
     face('mirror',*mirror)
-    fan('housing',cap,*mirror[1:])
-    fan('trim',foot,cap,mirror[-1],mirror[0],mirror[1],cap)
+    fan('housing',outer,mirror[1],mirror[2],mirror[3],cap)
+    fan('trim',foot,cap,mirror[-1],mirror[0],mirror[1],outer,cap)
 
     def inset(group,project,outline,offset,sides=(1,-1)):
         face(group,*[(x,y,project(x,y)+offset) for x,y in outline],sides=sides)
@@ -485,7 +525,7 @@ def build(sti):
 
     # Turn the faceted metre-scale Blender model into indexed game coordinates.
     finish = '2064be' if sti else '92aaba'
-    colors = dict(paint=finish, frame=finish, roof=finish, housing=finish,
+    colors = dict(paint=finish, wing=finish, frame=finish, roof=finish, housing=finish,
                   glass='34495b', trim='212832', head='ffffff', tail='e32032',
                   mirror='667785', grille='0b1016', accent='212832', metal='939ea5')
     mesh = bpy.data.meshes.new(code+' • 2014.08')
@@ -574,20 +614,26 @@ def build(sti):
         if any(surface(f) for f in e.link_faces):
             assert e.is_manifold and e.is_contiguous, ('open seam', [game(v) for v in e.verts])
 
-    # Only the two mirror feet enter the frame. Check triangles without a shared
-    # vertex, so the intentional common edges on the shell don't count as clashes.
+    # Only the mirror feet and spoiler mounts penetrate the body. Check
+    # triangles without a shared vertex to exclude intentional seams.
     bm.faces.ensure_lookup_table()
     tree = BVHTree.FromBMesh(bm)
-    contacts = set()
+    contacts, mounts = set(), set()
     for i,j in tree.overlap(tree):
         if i>=j:
             continue
         f,g = bm.faces[i],bm.faces[j]
         if set(f.verts).isdisjoint(g.verts):
+            if {kind(f),kind(g)}=={'wing','paint'}:
+                part = f if kind(f)=='wing' else g
+                assert all(-2210<=z<=-1812 and 1060<=y<=1144 for x,y,z in map(game,part.verts)), 'wing clash'
+                mounts.add(part.calc_center_median().x>0)
+                continue
             assert {kind(f),kind(g)}=={'trim','frame'}, ('intersection',kind(f),kind(g),[game(v) for v in f.verts],[game(v) for v in g.verts])
             base = f if kind(f)=='trim' else g
             assert any(tuple(map(abs,game(v)))==foot for v in base.verts), ('unexpected overlap',i,j)
             contacts.add(base.calc_center_median().x>0)
+    assert len(mounts)==2, 'detached spoiler'
     assert len(contacts)==2, 'detached mirror'
     assert all(-2320<=game(v)[2]<=2275 for v in bm.verts), 'bumper envelope'
     assert max(abs(x) for tri in triangles['paint'] for x,y,z in tri)==897.5, 'body width'
@@ -635,7 +681,7 @@ def build(sti):
             embedded.filepath = path
     bpy.ops.wm.save_as_mainfile(filepath=str(out/(code+'.blend')),relative_remap=False)
     (out/(code+'.json')).write_text(json.dumps(triangles))
-    return triangles,glass_normals,[A,cowl[-1],a2,a3,a4,a5,lintel[1],back[-1],D],w
+    return triangles,glass_normals,[A,cowl[-1],wind[1],a2,a3,a4,a5,lintel[1],back[-1],D],w
 
 vab = build(True)
 vag = build(False)
@@ -662,13 +708,11 @@ def export():
     for material,faces in vab[0].items():
         first,second = ordered(faces),ordered(vag[0][material])
         assert len(first)==len(faces) and len(second)==len(vag[0][material])
-        shared[material] = sorted(first & second)
-        if material=='paint':
-            sti = sorted(first-second)
-            s4 = sorted(second-first)
-            assert all(p[2]<-1600 for t in sti+s4 for p in t)
+        if material=='wing':
+            sti,s4 = sorted(first),sorted(second)
         else:
             assert first==second, material
+            shared[material] = sorted(first)
     assert vab[2:]==vag[2:]
     assert all(np.allclose(n,vag[1][p]) for p,n in vab[1].items())
     coords = sorted({p for faces in [*shared.values(),sti,s4] for f in faces for p in f})
@@ -686,8 +730,8 @@ def export():
     for tag,faces in shared.items():
         lines.append('  '+tag+':'+indices(faces)+',')
     lines.extend(['  glassNormals:{','    '+',\n    '.join(normal_lines),'  }','};','',
-                  'export const vabMesh={...vaShell,paint:vaShell.paint.concat('+indices(sti)+')};',
-                  'export const vagMesh={...vaShell,paint:vaShell.paint.concat('+indices(s4)+')};',
+                  'export const vabMesh={...vaShell,wing:'+indices(sti)+'};',
+                  'export const vagMesh={...vaShell,wing:'+indices(s4)+'};',
                   'export const vaRoofline='+profile(vab[2])+';',
                   'export const vaSideGlass='+profile(vab[3])+';',''])
     (out/'va-mesh.mjs').write_text('\n'.join(lines))

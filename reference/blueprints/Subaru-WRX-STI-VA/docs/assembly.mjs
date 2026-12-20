@@ -17,9 +17,15 @@ const makeCar=vm.runInNewContext(renderer('300-car-body').split('function contac
   });
 const car=makeCar('wrxsti');
 const out=process.argv[2];
+// Optional garage view: swap, none, street or gt. Default to stock.
+const style=process.argv[3]??'factory';
+game.settings.appearance={};
 mkdirSync(out,{recursive:true});
 for(const id of ['wrxsti','wrx']){
   if(!car.models[id])continue;
+  const fit=CAR_SHAPES[id].wingFit,wing=style==='swap'?fit.swap:style;
+  if(!fit.styles.includes(wing))throw new Error('Unknown VA wing: '+style);
+  game.settings.appearance[id]={wing};
   car.setType(id);
   const {shell,wheelsGroup,paint,roof,rim}=car.models[id],parts={};
   const p=new T.Vector3();

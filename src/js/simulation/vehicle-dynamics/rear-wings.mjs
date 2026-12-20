@@ -7,6 +7,11 @@ const hatch={styles:['factory','none']};
 // the deck at ±485 mm, 264 mm forward of the rear bumper. Span is half-width.
 const deck=(seat,span,styles=bare)=>({seat:seat/1000,span:span/1000,styles});
 
+// The VA sedans share a lid and can fit each other's factory part.
+const vaDeck=(factoryLabel,swap)=>({
+  ...deck(1077,800,['factory','none',swap,'street','gt']),factoryLabel,swap
+});
+
 // Some older Blender shells share the wing feet with the deck. Keep the
 // original geometry intact. Only build the alternative painted panel when
 // removing the factory part. The cut selects the raised points, in mm.
@@ -48,7 +53,7 @@ export const rearWingFits={
   gt86:deck(954,790,removable),gr86:deck(990,790),
   gt93:deck(919,810,removable),tour01:deck(924,780,removable),sport95:deck(1022,795,removable),
   a3rally:hatch,gtir:hatch,
-  wrxsti:insetWing(deck(1077,800,removable),1200,-1800),
+  wrxsti:vaDeck('wrxsti','wrx'),wrx:vaDeck('wrx','wrxsti'),
   evo3:insetWing(deck(981,755,removable),1020,-1799),
   dc5:insetWing(deck(994,765,removable),1100,-1750),
   ek9:insetWing(hatch,1290,-1170),
@@ -57,5 +62,5 @@ export const rearWingFits={
   f458italia:deck(923,860),f458speciale:deck(929,860),c6z06:deck(900,850),
   cl7:deck(1065,780),s2000:deck(913,775),nb1:deck(871,745),nb8:deck(871,745),
   nc1:deck(886,760),nc:deck(886,760),nd:deck(875,770),
-  wrx:deck(1077,800),sedan05:deck(1077,780),taycan:deck(771,860)
+  sedan05:deck(1077,780),taycan:deck(771,860)
 };

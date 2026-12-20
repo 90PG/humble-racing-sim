@@ -36,7 +36,7 @@ palette.update({k:'4281ce' for k in ('paint','frame','roof','housing')})
 
 
 def material(k):
-    if k in ('frame','roof','housing'):
+    if k in ('frame','roof','housing','wing'):
         return 'paint'
     if k.startswith('wheel'):
         return 'tyre' if k.endswith('20242a') else 'rotor'

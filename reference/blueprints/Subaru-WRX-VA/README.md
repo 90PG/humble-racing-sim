@@ -20,17 +20,21 @@
 - [日本发布资料](https://www.subaru.co.jp/news/archives/contents/pdf_102444.pdf)第 1 页的[前斜照](photos/launch-front.jpeg)与[后斜照](photos/launch-rear.jpeg)展示近轮拱、侧裙和低尾唇。[本地发布稿](docs/20140825-release.pdf)。另核对 Car Sensor 的[车头](https://ccsrpcma.carsensor.net/CSphoto/cat/SB/S053/SB_S053_F001_M001_1_L.jpg)及[车尾](https://ccsrpcma.carsensor.net/CSphoto/cat/SB/S053/SB_S053_F001_M001_2_L.jpg)，本地存为[前斜](photos/front-three-quarter.jpg)与[后斜](photos/rear-three-quarter.jpg)。照片仅作轮廓核对。
 - [美规手册](docs/2015-US-WRX-STI-brochure.pdf)末页的侧图轴距占车长约 0.602，与日规尺寸的 0.577 有差异，仅作辅助资料。
 
+[测试前俯拍](photos/2020-US-WRX-overhead.jpeg)和[另一机位](photos/2020-US-WRX-overhead-pole.jpeg)均为 2020 美规 WRX，只参照共用车身的结构。美规手册尺寸页有透视，不用于标定。
+
 同侧可见两个门把手、独立后门和 B 柱，正后图由同页车型图注确认。正后视对齐轮胎接地点与中线后，车顶与镜外侧吻合。侧视前后轮心在原页 u = 366.071 / 447.012 点，杠端约 337.049 / 477.218 点。按轴距量取前悬约 950 mm，车长闭合得到后悬 995 mm。
 
-正后视原点分别为分图像素 (557.016,623.964)、(427.896,625.548)，比例 366.137 px/m。侧视原点 (954.498,625.548)，比例 366.525 px/m。俯视前后杠 u = 29 / 818 px，中线 v = 193.5 px，轴心中点 u = 419.637 px，按车长 4595 mm 均匀缩放。俯图车宽比按长推算值约多 4 px，镜外沿也稍宽。以日规三视校准宽度及前挡、进气口纵向位置，俯图保留原比例。
+正后视原点分别为分图像素 (557.016,623.964)、(427.896,625.548)，比例 366.137 px/m。侧视原点 (954.498,625.548)，比例 366.525 px/m。俯视前后杠 u = 29 / 818 px，中线 v = 193.5 px，轴心中点 u = 419.637 px，按车长 4595 mm 均匀缩放。俯图车宽比按长推算值约多 4 px，镜外沿也稍宽。以日规三视校准宽度。[机盖及进气口](checks/overlay-bonnet-side.png)按[共用侧视取点](../Subaru-WRX-STI-VA/README.md#机盖侧影)复核。[前挡开口](../Subaru-WRX-STI-VA/README.md#前挡开口)按俯图原比例单独核对雨刷槽、玻璃及上黑边。[前挡叠图](checks/overlay-game-windshield.png)。
 
 ## 建模与验收
 
-按[共用建模与导出步骤](../Subaru-WRX-STI-VA/README.md#本地重建)生成。两款 VA 在 Blender 中分别载入各自四视图，共用车肩、轮拱、六角格栅、机盖进气、包角灯罩、镜壳、连续侧窗与四出排气。WRX 的低尾唇由后盖折起，轮面取宽双五辐。游戏实际装配为 542 个车身三角面，含灯、镜、玻璃、底板和尾唇，不含车轮。与 Blender 比对全部三角面的位置与绕序。
+[尾翼装配图](checks/model-wing-options.png)自上而下为 S4 原厂低尾唇、STI Type S 原厂高翼、无翼、同色街道低翼、哑光黑 GT 高翼。低尾唇为 20 面，拆除后保留完整厢盖。两车的[原厂尾翼可互换](../Subaru-WRX-STI-VA/README.md#可拆式尾翼)。
+
+按[共用建模与导出步骤](../Subaru-WRX-STI-VA/README.md#本地重建)生成。两款 VA 在 Blender 中分别载入各自四视图，共用车肩、轮拱、六角格栅、机盖进气、包角灯罩、镜壳、连续侧窗与四出排气。WRX 采用独立可拆的低尾唇，轮面取宽双五辐。游戏原厂装配为 560 个车身三角面，含灯、镜、玻璃、底板和尾唇，不含车轮。本次按[共用俯视修订](../Subaru-WRX-STI-VA/README.md#va-俯视修订)更新雨刷槽、进气口、玻璃、镜壳和轮拱，并加宽 S4 低尾唇。[8731adf 叠图](checks/overlay-8731adf-top.png) · [当前叠图](checks/overlay-game-top.png)。
 
 | 项目 | 正视 | 侧视 | 后视 | 俯视 |
 | --- | --- | --- | --- | --- |
 | 外部线稿叠图 | [正](checks/overlay-game-front.png) | [侧](checks/overlay-game-side.png) | [后](checks/overlay-game-rear.png) | [俯](checks/overlay-game-top.png) |
 | 装配模型 | [正](checks/model-front.png) | [侧](checks/model-side.png) | [后](checks/model-rear.png) | [俯](checks/model-top.png) |
 
-[前后斜照与模型](checks/model-comparison.png) · [左右后斜](checks/model-rear-quarters.png) · [旋转照明](checks/model-light.png)。视角检查了灯下肩线、镜脚、后杠收口与尾唇。正向和 35° 检查左右灯面遮挡。前后轮按最大选装包络检查原高、降低 20 / 40 mm 及前轮 105 个转向角，最小余量约 2.9 mm。
+[前后斜照与模型](checks/model-comparison.png) · [左右后斜](checks/model-rear-quarters.png) · [旋转照明](checks/model-light.png)。上次四视图验收检查了灯下肩线、镜脚、后杠收口与尾唇。正向和 35° 检查左右灯面遮挡。前后轮按最大选装包络检查原高、降低 20 / 40 mm 及前轮 105 个转向角，最小余量约 2.9 mm。
