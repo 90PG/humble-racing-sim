@@ -48,7 +48,7 @@ def section(z,h,belt,inset=0):
 cowl,_ = section(419,780,650,18)
 arch,wing = section(1132.5,809,690)
 tip,edge = section(1525,715,612)
-low = (edge[0]-(612-189)*.08,189,1525)
+low = (edge[0]-(612-220)*.08,220,1525)
 
 # Shallow central power bulge, and the recessed flat between each raised wing.
 back = (134,780,720)

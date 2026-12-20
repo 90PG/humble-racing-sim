@@ -254,7 +254,7 @@ const nnrY=y=>(606-y)*nnr.height/(606-92)/1000;
 
 // 敞篷车在后舱壁和风挡根部各留一个截面。座舱内沿、风挡和车身共用边界。
 // windscreenTop 为外框高度、半宽和上角 Z。seat 为座椅中心 Z，hoop 为防滚架顶高。
-function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,...shape}){
+function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,cockpitStations,...shape}){
   // 截面依次给出纵向位置、上沿高度、腰线高度和可选的收腰量。肩面按相同斜率内收，
   // 让每段的两个三角形共面。后轴到灯角的腰线等高，肩面不中断。
   // NC 的轮眉从侧板外扩到标称车宽。
@@ -262,7 +262,9 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
   const side=sections.map(([z,y,h,inset=0])=>[
     z,halfWidth-(waist-h)*shape.sideTaper-inset,y,(y-h)*shoulder,y-h
   ]);
-  const [,,[back,rw,ry,ri],[cowl,fw,fy,fi]]=side;
+  const [[back,rw,ry,ri],[cowl,fw,fy,fi]]=cockpitStations?
+    cockpitStations.map(z=>side.find(row=>Math.abs(row[0]-z)<1e-6)):
+    [side[2],side[3]];
   const [height,wide,top]=windscreenTop;
   const flare=shape.flareWidth??0;
   const [screenY=fy,screenW=fw-fi-flare]=shape.windscreenBase??[];
@@ -282,17 +284,20 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
 function naRoadster(specV){
   return roadsterShape({
     rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,softTopCover:true,headIntensity:.51,
-    sill:.138,frontSill:.189,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
-    sections:[[-1.544,.832,.69],[-1.1325,.836,.69],[-.893,.796,.65,.018],
-      [.419,.78,.65,.018],[1.1325,.809,.69],[1.525,.715,.612]],
+    sill:.138,frontSill:.22,rearSill:.247,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
+    // The side drawing dips through the centre of the door, then rises into the rear arch.
+    cockpitStations:[-.893,.419],
+    sections:[[-1.544,.85,.69],[-1.1325,.85,.69],[-.893,.796,.65,.018],
+      [-.13,.765,.65,.018],[.419,.78,.65,.018],[1.1325,specV?.79:.809,.69],[1.525,.715,.612]],
     // NA6CE 比 NA8C 长 15 mm，按同轴距估在后杠上。
     tail:{z:specV?-2.0035:-2.0185,bend:.602,curve:[.305,.037],corner:.23,
       outline:[[.334,.612,.658],[.376,.572,.699],[.602,.572,.699],[.655,.579,.69],[.698,.605,.659]],
-      // 后杠在横向接缝以下略向后鼓出，底缘再圆收回车底。
-      rows:[[.802,.099],[.513,.068],[.464,0],[.438,.002],[.395,.006],[.319,.014],[.221,.052]]},
+      // 后围在横向接缝下凸出，低处按侧视图向前收至后杠底边。
+      rows:[[.802,.099],[.513,.093],[.464,0],[.438,.004],[.395,.006],[.319,.045],[.247,.107]]},
     frontIndicator:[.557,.519,1.88],indicatorSize:[.093,.041],
     bonnetMesh:naNose,nose:[1.9515,.17,.475],noseEdge:naNose.edge,
-    noseSlope:[.022,.122],valanceInset:.108,
+    noseSlope:[.022,.122],valanceInset:.16,
+    noseSideProfile:[[.395,.022],[.317,.022],[.282,.18],[.22,.16]],
     // 按俯视图拟合风挡下沿、上沿的横向弧度，两侧沿用侧视 A 柱端点。
     // 玻璃和外框共用连续曲面，保留外倾 A 柱和顶部圆角。
     opening:.601,windscreenBase:[.8,.667],windscreenTop:[1.19,.565,-.029],

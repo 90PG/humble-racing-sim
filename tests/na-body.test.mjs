@@ -20,6 +20,39 @@ const close=(a,b,label)=>assert.ok(Math.abs(a-b)<1e-6,label+' '+a+' / '+b);
 const vector=(attribute,i)=>new T.Vector3().fromBufferAttribute(attribute,i);
 const key=v=>v.toArray().map(n=>n.toFixed(6)).join(',');
 
+test('NA body side stations follow the axle-centred elevation',()=>{
+  const shape=CAR_SHAPES.na8,scale=321/2.265,midX=281.5,groundY=172;
+  const pixelX=z=>midX-z*scale,pixelY=y=>groundY-y*scale;
+  const front=shape.body.find(([z])=>Math.abs(z-1.1325)<1e-6);
+  const rear=shape.body.find(([z])=>Math.abs(z+1.1325)<1e-6);
+  const door=shape.body.find(([z])=>Math.abs(z+.13)<1e-6);
+  assert.ok(front&&rear&&door,'wheel-arch and door stations');
+  assert.ok(Math.abs(pixelX(front[0])-121)<.5,'front axle position');
+  assert.ok(Math.abs(pixelX(rear[0])-442)<.5,'rear axle position');
+  // Measured from side.png, keeping the wheelbase fixed at the reference scale.
+  assert.ok(Math.abs(pixelY(front[2])-60)<1.5,'front arch crown height');
+  assert.ok(Math.abs(pixelY(rear[2])-51)<1.5,'rear arch crown height');
+  assert.ok(Math.abs(pixelY(door[2])-64)<1.2,'door shoulder follows its shallow dip');
+  assert.ok(Math.abs(pixelY(shape.frontSill)-141)<1,'front bumper lower edge height');
+  assert.ok(Math.abs(pixelY(shape.sill)-152)<2,'rocker lower edge');
+});
+
+test('NA front bumper follows the nose draw-in and lower return',()=>{
+  const shape=CAR_SHAPES.na8,scale=321/2.265,tip=shape.body.at(-1)[0];
+  const pixelX=z=>281.5-z*scale,pixelY=y=>172-y*scale;
+  const expected=[[.395,.022,9,116],[.317,.022,9,127],[.282,.18,30,132],[.22,.16,27,141]];
+  for(const [height,setback,x,y] of expected){
+    assert.ok(Math.abs(pixelX(tip-setback)-x)<1.5,'front outline x at height '+height);
+    assert.ok(Math.abs(pixelY(height)-y)<1,'front outline y at height '+height);
+  }
+  const p=models.na8.shell.children[0].geometry.attributes.position;
+  for(const [height,setback] of shape.noseSideProfile){
+    assert.ok(Array.from({length:p.count},(_,i)=>i).some(i=>
+      Math.abs(p.getX(i))<1e-6&&Math.abs(p.getY(i)-height)<1e-6&&
+      Math.abs(p.getZ(i)-(tip-setback))<1e-6),'front mesh row '+height);
+  }
+});
+
 test('NA windscreen follows the top-view arcs with shared glass and frame boundaries',()=>{
   for(const [id,{shell}] of Object.entries(models)){
     const shape=CAR_SHAPES[id],[,baseWidth,,topY,topWidth]=shape.windscreen;
@@ -103,6 +136,29 @@ test('NA rear fascia has a defined bumper roll and a wraparound upper seam',()=>
   }
 });
 
+test('NA8 rear bumper lower edge returns to the side-drawing corner',()=>{
+  const shape=CAR_SHAPES.na8,profile=shape.rearProfile,scale=321/2.265;
+  const pixelX=z=>281.5-z*scale,pixelY=y=>172-y*scale;
+  const at=height=>profile.rows.find(([y])=>Math.abs(y-height)<1e-6);
+  const lower=at(.247),corner=at(.319),back=at(.438);
+  assert.ok(lower&&corner&&back,'measured rear fascia stations');
+  assert.ok(Math.abs(pixelX(profile.z+lower[1])-550)<1.5,'lower bumper returns to the drawn corner');
+  assert.ok(Math.abs(pixelY(lower[0])-137)<1,'lower bumper height');
+  assert.ok(Math.abs(pixelX(profile.z+corner[1])-559)<1.5,'rounded corner begins at the drawn contour');
+  assert.ok(Math.abs(pixelY(back[0])-110)<1,'rear bumper vertical face height');
+  assert.ok(Math.abs(shape.rearSill-.247)<1e-6,'rear side closes at the bumper bottom instead of door-sill height');
+});
+
+test('NA rear wheel arch and bumper join at the raised rear sill',()=>{
+  for(const id of ['na6','na8']){
+    const {shell}=models[id],body=shell.children.find(object=>object.geometry?.attributes?.position);
+    const p=body.geometry.attributes.position,has=(y,z)=>Array.from({length:p.count},(_,i)=>i).some(i=>
+      Math.abs(p.getY(i)-y)<1e-6&&Math.abs(p.getZ(i)-z)<1e-6&&Math.abs(p.getX(i))>.7);
+    assert.ok(has(.247,-1.544),id+' rear bumper meets the outer side at blueprint height');
+    assert.ok(!has(.138,-1.544),id+' no door-sill-height drop remains at the rear corner');
+  }
+});
+
 test('NA glass shares smooth normals across triangles and is visible from both sides',()=>{
   for(const [id,{shell}] of Object.entries(models)){
     shell.updateMatrixWorld(true);
@@ -153,7 +209,7 @@ test('NA lower intake stays continuous and follows each painted bumper triangle'
       ray.set(new T.Vector3(x,y,3),new T.Vector3(0,0,-1));
       const [surface]=ray.intersectObject(shell,true);
       const [body]=ray.intersectObject(shell.children[0]);
-      assert.ok(surface&&body,id+' front surface');
+      assert.ok(surface&&body,id+' front surface '+[x,y]);
       assert.notEqual(surface.object.material,paint,id+' intake occluded at '+[x,y]);
       close(surface.point.z-body.point.z,.005,id+' intake follows bumper');
     }
