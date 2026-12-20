@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const R = require('../src/js/application/runtime.mjs');
-const context = vm.createContext({ assert, RallyRuntime:R, t:R.t, trName:R.trName, setTimeout() {} });
+const context = vm.createContext({ assert, RallyRuntime:R, t:R.t, tOr:R.tOr, trName:R.trName, setTimeout() {} });
 for (const file of ['src/js/application/race/465-rivals.js', 'src/js/application/race/480-race.js', ]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
 }

@@ -743,7 +743,7 @@ function renderNetPanel(){
     return;
   }
   const racing=net.state==='racing';
-  const rows=net.members.map(m=>'<div class="net-mem"><i style="background:'+rivalColorOf(m.paint)+'"></i><b>'+netEsc(m.name)+(m.id===net.id?t('net.you'):'')+'</b><span>'+netEsc(CAR_SPECS[m.car]?CAR_SPECS[m.car].tag:m.car)+'</span>'+(m.away?'<em>'+t('net.away')+'</em>':m.host?'<em>'+t('net.hostTag')+'</em>':'')+'</div>').join('');
+  const rows=net.members.map(m=>'<div class="net-mem"><i style="background:'+rivalColorOf(m.paint)+'"></i><b>'+netEsc(m.name)+(m.id===net.id?t('net.you'):'')+'</b><span>'+netEsc(tOr('car.'+m.car+'.tag',CAR_SPECS[m.car]?CAR_SPECS[m.car].tag:m.car))+'</span>'+(m.away?'<em>'+t('net.away')+'</em>':m.host?'<em>'+t('net.hostTag')+'</em>':'')+'</div>').join('');
   let body='<div class="row"><label>'+t('net.code')+'</label><b class="net-code">'+netEsc(net.code)+'</b><p class="net-hint">'+t('net.hint.code')+'</p></div>'
     +'<div class="row"><label>'+t('net.drivers',{n:net.members.length})+'</label>'+rows+'</div>';
   if(net.role==='host'){

@@ -251,7 +251,7 @@ function finishLesson(r,reason){
   $('finish-title').textContent=reason||(medal?t('school.result.medal',{r:fmtMetric(def,v)}):t('school.result.noMedal',{r:fmtMetric(def,v)}));
   $('final-time').textContent=reason||fmtMetric(def,v);
   $('final-best').textContent=t('school.best',{m:LESSON_MEDALS[best]});
-  $('final-speed').textContent=CAR_SPECS[def.car].name.split('·')[0].trim();
+  $('final-speed').textContent=tOr('car.'+def.car+'.name',CAR_SPECS[def.car].name);
   $('final-penalty').textContent=medal>=3?t('school.gold'):medal>=2?t('school.silver'):medal>=1?t('school.bronze'):'—';
   $('split-rows').innerHTML='';
   const nx=LESSONS[LESSONS.findIndex(x=>x.id===def.id)+1];
@@ -274,7 +274,7 @@ function renderLessonList(box){
     if(!ls.length)return '';
     return '<div class="stage-group">'+t(tn)+'</div>'+ls.map(({l,i})=>{
       const m=bestMedal(l.id),sp=CAR_SPECS[l.car];
-      return '<button class="stage-btn" data-lesson="'+l.id+'"><b>'+LESSON_MEDALS[m]+' '+t(l.name)+'</b><span>'+sp.name.split('·')[0].trim()+' · '+t(l.hud)+'</span><em>'+t(l.hint)+'</em></button>';
+      return '<button class="stage-btn" data-lesson="'+l.id+'"><b>'+LESSON_MEDALS[m]+' '+t(l.name)+'</b><span>'+tOr('car.'+l.car+'.name',sp.name)+' · '+t(l.hud)+'</span><em>'+t(l.hint)+'</em></button>';
     }).join('');
   }).join('');
 }

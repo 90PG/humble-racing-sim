@@ -48,13 +48,13 @@ function roomRules(host,road){
       field('laps','home.race.laps',[1,2,3,4,5,6,7,8,9])+field('ai','net.requestAi',[0,1,2,3,4,5,6,7])+
       field('skill','home.race.skill',['rookie','amateur','pro'],v=>t('home.skill.'+v)))+
     '<label>'+t('net.car')+'<select id="net-car" '+(net.state==='lobby'?'':'disabled')+'>'+
-    roomOptions(CAR_ORDER,settings.car,k=>CAR_SPECS[k]?.tag||k)+'</select></label></div>';
+    roomOptions(CAR_ORDER,settings.car,k=>tOr('car.'+k+'.tag',CAR_SPECS[k]?.tag||k))+'</select></label></div>';
 }
 function roomMembers(host){
   const rows=net.members.map(m=>{
     const state=m.away?'net.away':m.loaded?'net.loaded':net.state==='loading'?'net.loading':m.ready?'net.ready':'net.waiting';
     return '<div class="net-mem"><i style="background:'+rivalColorOf(m.paint)+'"></i><b>'+netEsc(m.name)+
-      (m.id===net.id?t('net.you'):'')+(m.host?' · '+t('net.hostTag'):'')+'</b><span>'+netEsc(CAR_SPECS[m.car]?.tag||m.car)+
+      (m.id===net.id?t('net.you'):'')+(m.host?' · '+t('net.hostTag'):'')+'</b><span>'+netEsc(tOr('car.'+m.car+'.tag',CAR_SPECS[m.car]?.tag||m.car))+
       '</span><em>'+t(state)+'</em>'+(host&&!m.host&&net.state==='lobby'?roomButton('kick','net.kick',false,'data-peer="'+m.id+'"'):'')+'</div>';
   }).join('');
   return '<div class="row"><label>'+t('net.seats',{n:net.members.length,max:net.roomV2.capacity})+'</label>'+rows+'</div>';
