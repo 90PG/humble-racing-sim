@@ -324,7 +324,18 @@ function turnSweep(turn,approach){
   for(let i=limit;i>=-beyond;i--){
     waiting.at=approach.node.at-i*.75;
     trafficPose(waiting);
-    if(waiting.edge.road!==approach.node.edge.road&&i>0){stops.length=0;continue}
+    const arm=approach.node.edge;
+    if(waiting.edge.road!==arm.road&&i>0){
+      // The final mapped way can be shorter than the truck's sweep.
+      // Keep the continuous through lane back to its preceding junction.
+      const straight=!approach.arrival&&!approach.node.turn&&!approach.node.circulating&&
+        !approach.node.entering&&!arm.road.roundabout&&!waiting.edge.road.roundabout&&
+        waiting.edge.lane===arm.lane&&waiting.edge.road.structure===arm.road.structure&&
+        waiting.edge.fx*arm.fx+waiting.edge.fz*arm.fz>.96&&
+        !waiting.path.nodes.some(n=>n.at>=waiting.at&&n.at<approach.node.at)&&
+        !waiting.path.changes?.some(m=>m.end>=waiting.at&&m.start<approach.node.at);
+      if(!straight){stops.length=0;continue}
+    }
     stops.push({...waiting});
   }
   const sweep={setback:0,end:turn.node.at,start:Infinity,throughEnd:-Infinity};

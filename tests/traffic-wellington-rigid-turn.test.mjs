@@ -9,13 +9,13 @@ import {restoreTrafficScene} from './fixtures/traffic-scene.mjs';
 
 const recorded=JSON.parse(gunzipSync(fs.readFileSync(new URL('./fixtures/wellington-rigid-turn.json.gz',import.meta.url))));
 
-function approach(){
+function approach(back=10,otherBack=0){
   const {scene,tick,ids}=recorded;
   const state=restoreTrafficScene(scene),shift=new Set([3641,4291,5190,5982]);
-  // Move the recorded queued approach back 10 m to test the admission
+  // Move the recorded queue upstream to test the admission
   // decision before the long vehicle reaches the junction footprint.
-  for(const car of state.cars)if(shift.has(car.id)){
-    car.at-=10;
+  for(const car of state.cars){
+    car.at-=shift.has(car.id)?back:otherBack;
     trafficPose(car);
   }
   const truck=state.cars.find(car=>car.id===ids[0]);
@@ -61,4 +61,38 @@ test('Wellington long turn waits outside the swept exit and lets the straight ca
     outcomes.push(cars.map(car=>car.at-start.get(car)));
   }
   assert.deepEqual(...outcomes);
+});
+
+test('a short final way on Bowen does not truncate the truck sweep on the continuous through lane',()=>{
+  // One driver has crossed the signal but is still on the previous way.
+  // Vary arrival speed and distance without inheriting 30 s of priority.
+  for(const [a,b,v,u] of [[10,0,0,0],[14,5,3,3],[18,5,6,0],[22,5,6,3],[10,10,3,6],[14,15,0,3]]){
+    const orders=[];
+    for(const reverse of [false,true]){
+      const {cars,players,track,tick,truck,straight}=approach(a,b);
+      const watched=[truck,straight];
+      const nodes=watched.map(c=>c.path.nodes.find(n=>n.id===44017));
+      assert.notEqual(straight.edge.road,nodes[1].edge.road);
+      for(const car of cars){
+        car.waitAt=car.at;car.waited=car.still=0;
+        car.reason='';car.previousYield=car.leaderId=null;
+      }
+      truck.speed=v;straight.speed=u;
+      const order=reverse?cars.slice().reverse():cars;
+      const all=cars.concat(players),crossings=[];
+      const clear=()=>watched.every((c,j)=>c.at>nodes[j].at+12);
+      for(let i=1;i<=2400&&!clear();i++){
+        advanceTraffic(order,players,track,(tick+i)/60,1/60,e=>{
+          if(e.node===44017&&recorded.ids.includes(e.id))crossings.push(e.id);
+        });
+        for(let j=0;j<cars.length;j++)for(let k=j+1;k<all.length;k++){
+          if(trafficSameLevel(cars[j],all[k],1.65))assert.ok(!footprintContact(cars[j],all[k],.035));
+        }
+      }
+      assert.ok(clear(),JSON.stringify({a,b,v,u,reverse,crossings}));
+      assert.deepEqual(crossings.slice().sort(),recorded.ids.slice().sort());
+      orders.push(crossings);
+    }
+    assert.deepEqual(...orders);
+  }
 });
