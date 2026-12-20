@@ -143,6 +143,14 @@ const BLOCKS = [
 const FILES = BLOCKS.flatMap(([, , list]) => list);
 const HAZARD = '([`+-/'; // 上一条语句以 } 结尾时，以这些字符开头的下一条语句会被接上去
 
+// 覆盖写；内容不变就跳过——预览热重建（tools/preview.mjs）改一行源码时，
+// 免掉把 1.1GB 全国包原样重写一遍的落盘开销
+function writeIfChanged(file, data) {
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  if (fs.existsSync(file) && fs.readFileSync(file).equals(buf)) return;
+  fs.writeFileSync(file, buf);
+}
+
 // 读源文件；结尾缺换行就补一个（文件之间、文件与 </script> 之间靠换行分隔）
 function readOne(file) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -561,7 +569,7 @@ function writeNationPack(src,outDir,limit=NATION_PACK_LIMIT) {
   const rev=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,12);
   const write=(name,part)=>{
     const rel='data/'+name;
-    fs.writeFileSync(path.join(outDir,rel),part);
+    writeIfChanged(path.join(outDir,rel),part);
     return rel+'?v='+rev;
   };
   if (bytes.length<=limit) return write(file,bytes);
@@ -706,8 +714,8 @@ function buildWeb(outDir) {
   check(blocks, html);
   if (Buffer.byteLength(html) > WEB_LIMIT) throw new Error(`网页版页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB 超过单文件 25MB 打包限制`);
   fs.mkdirSync(path.join(outDir, 'data'), { recursive: true });
-  for (const f of blocks.flatMap(b => b.files)) if (f.webGz) fs.writeFileSync(path.join(outDir, f.webPath), f.webGz);
-  fs.writeFileSync(path.join(outDir, 'index.html'), html);
+  for (const f of blocks.flatMap(b => b.files)) if (f.webGz) writeIfChanged(path.join(outDir, f.webPath), f.webGz);
+  writeIfChanged(path.join(outDir, 'index.html'), html);
   const total = Object.values(packs).flat().reduce((n, p) => n + fs.statSync(path.join(outDir, p.split('?')[0])).size, 0);
   return `${Object.keys(packs).length} 个城市包外置（${(total / 1048576).toFixed(1)}MB gz）+ 页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB → ${outDir}`;
 }
