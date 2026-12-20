@@ -245,9 +245,19 @@ function makeCar(initialType,lite=false){
       this.wheelOmegaVis=this.wheelOmega.slice();
     },
     reset(nearIndex=null,pose=null,track=game.track){
+      this.lastResetTrail=false;
       if(!pose&&nearIndex==null&&this===game.car&&track.park){
-        const hit=track.park.nearest(this.position.x,this.position.z,8,this.refY);
-        if(hit&&Math.abs(hit.y-this.refY)<4&&hit.distance<Math.max(hit.trail.width,Math.min(7,this.distance)))pose=track.park.pose(hit);
+        // 山地车回到步道：腾空/落坡时 refY 挂在车高、冲出骑线时又常离步道中心好几米（离公路反而近），
+        // 旧的 ±4m 高度闸和「离路近就归路」闸会把骑行者扔到几百米外的公路——8~16m 内最近的步道层
+        // （nearest 已按层加权）就是回程目标，只拒绝头顶过高的层（桥/高架步道）。其他载具维持旧口径。
+        const reach=this.spec.bicycle?16:8;
+        const hit=track.park.nearest(this.position.x,this.position.z,reach,this.refY);
+        if(hit&&(this.spec.bicycle
+          ?hit.y<=this.refY+7
+          :Math.abs(hit.y-this.refY)<4&&hit.distance<Math.max(hit.trail.width,Math.min(7,this.distance)))){
+          pose=track.park.pose(hit);
+          this.lastResetTrail=true;
+        }
       }
       const n=nearIndex==null?track.nearest(this.position.x,this.position.z,this.trackIndex,this.refY).index:clamp(nearIndex,0,track.count-2),s=track.samples[n];
       // 按样点复位（发车格 / 助跑点 / 测试传送）：赛线在这里可能离中线好几米，直接摆到线上、车头对准赛线，自动驾驶从第一帧起就在自己的线上
