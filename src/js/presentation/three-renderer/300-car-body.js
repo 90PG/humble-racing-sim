@@ -1522,14 +1522,22 @@ function buildConvertibleCabin(parent,shape,trim,glass){
   parent.add(cabin);
   buildFramedWindscreen(cabin,[beltW,beltY-.006,frontZ],[roofW,roofY,roofZ],shape.windscreenFrame,trim,glass);
   const {loft,panel,finish}=vehicleParts(cabin);
+  if(shape.softTopCover){
+    // 收折软顶贴在两座后方的台面上，后缘顺着行李厢盖收窄。
+    const cover=(y,half)=>[[-half,y,back+.107],[half,y,back+.107],[half,y,back-.093],
+      [half-.099,y,back-.235],[-half+.099,y,back-.235],[-half,y,back-.093]];
+    loft(trim,[cover(rearY-.02,w),cover(rearY+.062,w-.033)],false);
+    panel(trim,cover(rearY+.062,w-.033));
+  }
+  const upholstery=shape.seatColor==null?trim:new T.MeshStandardMaterial({color:shape.seatColor,roughness:.84});
   for(const side of [-1,1]){
     const x=side*.30;
     const seat=(y,half,z)=>[
       [x-half,y,z],[x+half,y,z],[x+half,y,z-.089],[x-half,y,z-.089]
     ];
     const top=seat(shape.hoop?1.045:.994,.103,shape.seat-.189);
-    loft(trim,[seat(.475,.184,shape.seat-.075),seat(.866,.171,shape.seat-.161),top],false);
-    panel(trim,top);
+    loft(upholstery,[seat(.475,.184,shape.seat-.075),seat(.866,.171,shape.seat-.161),top],false);
+    panel(upholstery,top);
     if(shape.hoop){
       const z=back+.094,h=shape.hoop;
       // 三角截面的弓架，前后两面在内沿相遇，座舱中间保持通透。
@@ -1541,6 +1549,45 @@ function buildConvertibleCabin(parent,shape,trim,glass){
     }
   }
   finish();
+}
+
+// 以电机行程驱动铰链。中途反转从当前行程继续，两端减速，0.46 秒走完全程。
+function popupStep(travel,up,dt){
+  return clamp(travel+(up?dt:-dt)/.46,0,1);
+}
+
+function buildPopups(parent,nose,paint,trim,lens){
+  const lid=carFacets(parent,carMeshPart(nose,'lid'),paint);
+  const pod=carFacets(parent,carMeshPart(nose,'pod'),trim);
+  const moving=[lid,pod,lens];
+  for(const part of moving)part.userData.popup=true;
+  const [y,z]=nose.hinge,matrix=new T.Matrix4();
+  // 网格以升起状态导出。绕两侧共用的横轴旋转，灯槽与示宽灯固定不动。
+  function transform(out,travel){
+    const angle=nose.closedAngle*(1-travel*travel*(3-2*travel));
+    const c=Math.cos(angle),s=Math.sin(angle);
+    return out.makeRotationX(angle).setPosition(0,y*(1-c)+z*s,z*(1-c)-y*s);
+  }
+  const lights={
+    transform,travel:-1,up:false,autoUp:false,
+    setTravel(travel){
+      if(this.travel===travel)return;
+      this.travel=travel;
+      transform(matrix,travel);
+      for(const part of moving){
+        part.position.setFromMatrixPosition(matrix);
+        part.quaternion.setFromRotationMatrix(matrix);
+      }
+      // 光束只在圆灯越过前沿、接近水平时接通。
+      this.beam=clamp(travel*5-4,0,1);
+    },
+    update(dt,autoUp){
+      if(autoUp!==this.autoUp)this.up=this.autoUp=autoUp;
+      this.setTravel(popupStep(this.travel,this.up,dt));
+    }
+  };
+  lights.setTravel(0);
+  return lights;
 }
 
 function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
@@ -1719,29 +1766,17 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.506,.354,.156),false);
       doorMirrors(.853,.942,.061);
       break;
-    case 'na8': {
-      // 翻灯后缘插入机盖，前脸嵌一盏圆灯，机盖上方只保留车色盖板。
-      const covers=[];
-      for(const side of [-1,1]){
-        const x=side*.493,z=1.753,back=1.523;
-        const y=carHoodHeight(shape,z)-.019,h=carHoodHeight(shape,back)-.005;
-        const a=[x-.136,h,back],b=[x+.136,h,back];
-        const c=[x+.136,y,z],d=[x-.136,y,z];
-        const e=[x-.129,y+.229,z-.023],f=[x+.129,y+.229,z-.023];
-        const g=[x-.128,y+.249,z-.019],j=[x+.128,y+.249,z-.019];
-        carQuad(covers,a,g,j,b);
-        carQuad(covers,e,f,j,g);
-        covers.push(...a,...e,...g,...b,...j,...f);
-        carQuad(grille,d,c,f,e);
-        grille.push(...a,...d,...e,...b,...f,...c);
-        panel(headlights,circle(x,y+.124,.095,12).map(([lx,ly])=>[lx,ly,z+.005-(ly-y)*.023/.229]));
-      }
-      carFacets(parent,covers,paint);
-      bumperStrip(grille,[[0,.247,.365],[.273,.256,.365],[.321,.273,.365],[.379,.304,.346]]);
-      endPanel(grille,rect(0,.603,.334,.143),false);
-      doorMirrors(.827,.843,.126);
+    case 'na6':
+    case 'na8':
+      carMeshPart(shape.bonnetMesh,'head',headlights);
+      carMeshPart(shape.bonnetMesh,'well',grille);
+      // 示宽灯独立于翻灯，夜间光束中心取圆灯本身。
+      carFacets(parent,carMeshPart(shape.bonnetMesh,'marker'),
+        new T.MeshStandardMaterial({color:0xd4dadd,roughness:.38})).castShadow=false;
+      bumperStrip(grille,[[0,.244,.369],[.232,.25,.369],[.315,.268,.366],[.367,.301,.341]]);
+      endPanel(grille,rect(0,.621,.334,.148),false);
+      doorMirrors(.826,.849,.103,paint,1.08);
       break;
-    }
     case 'nb1':
     case 'nb8':
       if(type==='nb1'){
@@ -2182,7 +2217,9 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       break;
   }
 
-  carFacets(parent,headlights,head).castShadow=false;
+  const lens=carFacets(parent,headlights,head);
+  lens.castShadow=false;
+  if(shape.bonnetMesh?.hinge)parent.popups=buildPopups(parent,shape.bonnetMesh,paint,trim,lens);
   // 灯罩已左右对称。取单侧包围盒中心，避免三角扇的首顶点影响灯位。
   const bounds=new T.Box3(),point=new T.Vector3();
   for(let i=0;i<headlights.length;i+=3){

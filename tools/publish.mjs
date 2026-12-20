@@ -4,7 +4,8 @@ import {readdirSync,statSync,readFileSync,writeFileSync,rmSync,existsSync} from 
 import {resolve} from 'node:path';
 const targets=new Map([
   ['base',['stage','2129560484554981376']],
-  ['japan',['stage-japan','2131165573609676800']],
+  // 日本站发公开瘦身包(stage-japan 全量 965MB 超 400MB 线上上限,只作本地调试)。
+  ['japan',['stage-japan-public','2131165573609676800']],
   ['nz',['stage-wellington-zcode','2131165758393933824']]
 ]);
 const [site,flag,...rest]=process.argv.slice(2);

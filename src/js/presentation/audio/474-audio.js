@@ -266,6 +266,12 @@ const ENGINE_SOUND={
     exhaust:{bank:1.13,collector:1.10,refl:.51,damp:.52,muffler:[.32,.20,.13],pipeMix:.30},
     gas:1.22,inertia:.22
   },
+  na6:{
+    bus:.43,drive:2.32,jitter:1.65,banks:[[[0,180,360,540],1,0]],
+    body:205,resonance:410,mechanical:.031,muffleScale:.52,
+    exhaust:{bank:1.15,collector:1.13,refl:.48,damp:.61,muffler:[.37,.22,.16],pipeMix:.23},
+    gas:1.20,inertia:.22
+  },
   na8:{
     bus:.44,drive:2.4,jitter:1.7,banks:[[[0,180,360,540],1,0]],
     body:190,resonance:380,mechanical:.029,

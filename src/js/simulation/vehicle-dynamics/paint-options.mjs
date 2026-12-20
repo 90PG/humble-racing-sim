@@ -267,13 +267,19 @@ export const CAR_PAINTS={
     paint('modern-steel','Modern Steel Metallic','现代钢灰','#6d757b'),
     paint('white-orchid','White Orchid Pearl','白兰珍珠','#eeeae0'),
   ]),
-  na8:model(JDM_ROADSTER,[
+  na6:model(JDM_ROADSTER,[
     paint('classic-red','Classic Red','经典红','#d33f34',true),
     paint('crystal-white','Crystal White','水晶白','#eeeae0'),
     paint('mariner-blue','Mariner Blue','水手蓝','#31567b'),
     paint('silver-stone','Silver Stone Metallic','银石金属','#b6bec3'),
+  ]),
+  na8:model(JDM_ROADSTER,[
+    paint('classic-red','Classic Red','经典红','#d33f34'),
+    paint('crystal-white','Crystal White','水晶白','#eeeae0'),
+    paint('mariner-blue','Mariner Blue','水手蓝','#31567b'),
+    paint('silver-stone','Silver Stone Metallic','银石金属','#b6bec3'),
     paint('brilliant-black','Brilliant Black','亮黑','#24272a'),
-    paint('british-racing-green','British Racing Green','英国赛车绿','#285345'),
+    paint('british-racing-green','British Racing Green','英国赛车绿','#285345',true),
   ]),
   nb1:model(JDM_ROADSTER,[
     paint('classic-red','Classic Red','经典红','#c83a32',true),
