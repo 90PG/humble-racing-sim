@@ -63,7 +63,7 @@ panel(up, arch,outer,tip)
 panel((1,1,0), wing,arch,tip,edge)
 
 # The two lids share a horizontal hinge through the rear edge. The sloping
-# front edge follows the wing in plan. A 3 mm dark reveal surrounds the lid.
+# front edge follows the wing in plan. A 5 mm dark reveal surrounds the lid.
 hinge_y,hinge_z = inner[1:]
 angle_down = math.atan(.5625)+math.atan(.25)
 def closed(p):
@@ -87,7 +87,7 @@ d,e = (405,841,1695),(639,839,1695)
 panel(forward,left,right,e,d,group='pod')
 panel((-1,0,0),inner,left,d,group='pod')
 panel((1,0,0),outer,right,e,group='pod')
-panel(up,inner,outer,h,g,group='lid')
+panel(up,inner,outer,h,g,group='cover')
 panel(forward,g,h,e,d,group='lid')
 panel((-1,0,0),inner,d,g,group='lid')
 panel((1,0,0),outer,e,h,group='lid')
@@ -118,17 +118,8 @@ panel((1,0,0),edge,tip,lip[3],waist[3],low)
 
 # Slim position lamps follow the individual fascia facets and carry a shallow
 # convex lens. This keeps them flush to the body through the bumper's corners.
-marker_outline = [(340,518),(369,496),(578,496),(630,511),
-                  (596,546),(348,540)]
-reference_h = sum(h for _,h in marker_outline)/len(marker_outline)
-fascia_centreline = [((base[0]+top[0])/2,(base[1]+top[1])/2)
-                     for base,top in zip(waist,lip)]
-def fascia_centre_h(x):
-    for (x0,h0),(x1,h1) in zip(fascia_centreline,fascia_centreline[1:]):
-        if x <= x1:
-            return h0+(h1-h0)*(x-x0)/(x1-x0)
-    return fascia_centreline[-1][1]
-marker_outline = [(x,fascia_centre_h(x)+h-reference_h) for x,h in marker_outline]
+marker_outline = [(340,520),(350,506),(370,498),(578,498),
+                  (630,516),(625,528),(596,540),(350,534)]
 fascia_triangles = []
 for i in range(len(waist)-1):
     fascia_triangles.extend(((waist[i],waist[i+1],lip[i+1]),
@@ -194,7 +185,7 @@ mesh = bpy.data.meshes.new('NA front clip')
 mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in skin.vertices],[],skin.faces)
 assert not mesh.validate()
 mesh.update()
-for group,color in dict(paint=(.67,.045,.03),lid=(.67,.045,.03),well=(.012,.016,.02),pod=(.015,.02,.025),head=(1,1,1),marker=(.66,.69,.71)).items():
+for group,color in dict(paint=(.67,.045,.03),lid=(.67,.045,.03),cover=(.67,.045,.03),well=(.012,.016,.02),pod=(.015,.02,.025),head=(1,1,1),marker=(.66,.69,.71)).items():
     mat = bpy.data.materials.new(group)
     mat.diffuse_color = (*color,1)
     mesh.materials.append(mat)

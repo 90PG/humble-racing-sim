@@ -169,9 +169,10 @@ test('MX-5 window feet meet the door and the cockpit stays open up to the dashbo
   const ray=new T.Raycaster();
   for(const [id,{shell}] of Object.entries(mx5)){
     const {quarter,channel}=screenParts(shell),body=shell.children[0];
+    const painted=[body,shell.getObjectByName('NA painted front clip')].filter(Boolean);
     const height=(x,z)=>{
       ray.set(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
-      return ray.intersectObject(body)[0]?.point.y;
+      return ray.intersectObjects(painted)[0]?.point.y;
     };
     for(const {x,y,z} of [...quarter,...channel]){
       if(y>CAR_SHAPES[id].windscreen[0]+.03)continue;
@@ -201,6 +202,9 @@ test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
     shell.updateMatrixWorld(true);
     const raised=new T.Box3().setFromObject(seam,true);
     assert.ok(raised.max.y>closed.max.y+.12,id+' reveal follows the popup hinge');
+    const lid=shell.children.find(object=>object.userData.popup&&object.material===models[id].paint);
+    const cover=new T.Box3().setFromObject(lid,true);
+    assert.ok(raised.max.z>=cover.max.z,id+' reveal traces the cover front edge, not the housing');
     shell.popups.setTravel(0);
   }
 });
@@ -250,7 +254,7 @@ test('NA position-lamp lenses curve with the fascia and sit just proud of it',()
     for(let i=0;i<position.count;i+=step){
       const point=vector(position,i).applyMatrix4(lamp.matrixWorld);
       ray.set(point.clone().add(new T.Vector3(0,0,.02)),new T.Vector3(0,0,-1));
-      const [body]=ray.intersectObject(shell.children[0]);
+      const [body]=ray.intersectObject(shell.getObjectByName('NA painted front clip'));
       assert.ok(body,id+' lens remains over the bumper fascia');
       const offset=point.z-body.point.z;
       assert.ok(offset>.001&&offset<.007,id+' lens follows fascia curvature '+offset);
@@ -345,12 +349,13 @@ test('NA lower intake stays continuous and follows each painted bumper triangle'
   for(const [id,{shell,paint}] of Object.entries(models)){
     shell.popups.setTravel(1);
     shell.updateMatrixWorld(true);
+    const painted=[shell.children[0],shell.getObjectByName('NA painted front clip')].filter(Boolean);
     for(const y of [.27,.29,.31,.34,.355])for(let i=-17;i<=17;i++){
       const x=i*.02;
       if(Math.abs(x)>.30&&(y<.29||y>.35))continue;
       ray.set(new T.Vector3(x,y,3),new T.Vector3(0,0,-1));
       const [surface]=ray.intersectObject(shell,true);
-      const [body]=ray.intersectObject(shell.children[0]);
+      const [body]=ray.intersectObjects(painted);
       assert.ok(surface&&body,id+' front surface '+[x,y]);
       assert.notEqual(surface.object.material,paint,id+' intake occluded at '+[x,y]);
       close(surface.point.z-body.point.z,.005,id+' intake follows bumper');

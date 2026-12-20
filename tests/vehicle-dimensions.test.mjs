@@ -2561,7 +2561,7 @@ test('NA beams originate in the raised round lamps, above the separate marker le
       };
       assert.equal(hit(.522,.744),lens);
       assert.notEqual(hit(.423,.744),lens);
-      const marker=hit(.51,.56);
+      const marker=hit(.51,.52);
       assert.ok(marker&&marker!==lens&&marker.material!==models[id].paint,id+' marker lens at '+side);
     }
   }

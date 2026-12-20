@@ -45,6 +45,30 @@ function carSmoothFacets(parent,vertices,material){
   return carMesh(parent,geometry,material);
 }
 
+function carCreaseFacets(parent,vertices,material,angle=40){
+  const geometry=carFacetGeometry(vertices),position=geometry.attributes.position,normal=geometry.attributes.normal;
+  const faces=[],incident=new Map(),cosine=Math.cos(angle*Math.PI/180);
+  for(let i=0;i<position.count;i+=3){
+    const a=new T.Vector3().fromBufferAttribute(position,i),b=new T.Vector3().fromBufferAttribute(position,i+1),c=new T.Vector3().fromBufferAttribute(position,i+2);
+    const area=b.sub(a).cross(c.sub(a)),unit=area.clone().normalize();
+    faces.push({area,unit});
+    for(let j=0;j<3;j++){
+      const p=new T.Vector3().fromBufferAttribute(position,i+j),key=p.toArray().map(value=>value.toFixed(6)).join(',');
+      if(!incident.has(key))incident.set(key,[]);
+      incident.get(key).push(i/3);
+    }
+  }
+  for(let i=0;i<position.count;i+=3)for(let j=0;j<3;j++){
+    const p=new T.Vector3().fromBufferAttribute(position,i+j),key=p.toArray().map(value=>value.toFixed(6)).join(',');
+    const sum=new T.Vector3(),face=faces[i/3];
+    for(const k of incident.get(key))if(face.unit.dot(faces[k].unit)>=cosine)sum.add(faces[k].area);
+    sum.normalize();
+    normal.setXYZ(i+j,sum.x,sum.y,sum.z);
+  }
+  normal.needsUpdate=true;
+  return carMesh(parent,geometry,material);
+}
+
 function carHoodHeight(shape,z){
   const [z0,,y0]=shape.body.at(-2),[z1,,y1]=shape.body.at(-1);
   return lerp(y0,y1,(z-z0)/(z1-z0));
@@ -131,7 +155,7 @@ function buildSwiftNose(vertices,shape,sections,lower,panels){
   finish();
 }
 
-function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
+function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge,importedNose){
   const [outer,yRear,zRear]=shoulder;
   const count=shape.noseEdge.length;
   const depth=shape.noseSlope?.[1]??0;
@@ -159,7 +183,7 @@ function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge){
     const tri=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
     const band=(a,b)=>carQuad(vertices,mirror(a),a,b,mirror(b));
     // 独立机盖网格包含灯座上沿到前杠腰线之间的面，保留原有下包围。
-    if(shape.bonnetMesh)carMeshPart(shape.bonnetMesh,'paint',vertices);
+    if(shape.bonnetMesh)carMeshPart(shape.bonnetMesh,'paint',shape.bonnetMesh.hinge?importedNose:vertices);
     else band(top[1],shoulder);
     band(shoulderLow,base[1]);
     if(noseRows){
@@ -1119,11 +1143,11 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   else quadPair(rearLow,rear[0],midRear[0],bottom(midRear[0]));
   const shoulderLow=bottom(shoulders.at(-1),0,frontSill);
   let frontEdge;
-  const panels=[];
+  const panels=[],importedNose=[];
   if(shape.headlightRows)buildSwiftNose(vertices,shape,sections,shoulderLow,panels);
   else if(insetNose)frontEdge=buildCarEnd(vertices,shape,sections.at(-3)[0],shoulderLow,shoulders.at(-2),true,shoulders.at(-1));
   else if(shape.noseProfile)buildCarEnd(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1),true);
-  else if(shape.noseEdge)buildCarNose(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1));
+  else if(shape.noseEdge)buildCarNose(vertices,shape,midFront[0],shoulderLow,shoulders.at(-1),importedNose);
   else quadPair(shoulderLow,midFront[0],front[0],frontLow);
 
   for(let i=1;i<shoulders.length-(insetNose?1:0);i++){
@@ -1333,6 +1357,10 @@ function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   shapeCarFlanks(vertices,shape);
   shapeCarFlanks(liners,shape);
   const shell=carFacets(parent,vertices,paint);
+  if(importedNose.length){
+    const nose=carCreaseFacets(parent,importedNose,paint);
+    nose.name='NA painted front clip';
+  }
   for(const [start,end] of panels){
     // 按面积加权，避免灯尖的窄三角形产生孤立高光。每对三角形后半为镜像。
     const {position,normal}=shell.geometry.attributes;
@@ -1692,13 +1720,14 @@ function popupStep(travel,up,dt){
 }
 
 function buildPopups(parent,nose,paint,trim,lens){
-  const lid=carFacets(parent,carMeshPart(nose,'lid'),paint);
+  const lidVertices=carMeshPart(nose,'cover',carMeshPart(nose,'lid'));
+  const lid=carCreaseFacets(parent,lidVertices,paint);
   const pod=carFacets(parent,carMeshPart(nose,'pod'),trim);
   // The production drawing shows a distinct panel gap around each closed lid.
-  // Trace the Blender lid boundary and add a fine reveal that follows the hinge.
+  // Trace only the painted cover, excluding the lamp housing below its front edge.
   const edgeCounts=new Map(),vertices=nose.xyz;
-  for(let i=0;i<nose.lid.length;i+=3)for(let j=0;j<3;j++){
-    const a=nose.lid[i+j],b=nose.lid[i+(j+1)%3],key=a<b?`${a}:${b}`:`${b}:${a}`;
+  for(let i=0;i<nose.cover.length;i+=3)for(let j=0;j<3;j++){
+    const a=nose.cover[i+j],b=nose.cover[i+(j+1)%3],key=a<b?`${a}:${b}`:`${b}:${a}`;
     const edge=edgeCounts.get(key)??{a,b,count:0};edge.count++;edgeCounts.set(key,edge);
   }
   const boundary=[...edgeCounts.values()].filter(edge=>edge.count===1);
@@ -1713,12 +1742,13 @@ function buildPopups(parent,nose,paint,trim,lens){
     const q=[0,1,2].map(axis=>vertices[b*3+axis]/1000);
     const dx=(p[0]+q[0])/2-centre[0]/1000,dz=(p[2]+q[2])/2-centre[2]/1000;
     const length=Math.hypot(dx,dz)||1,nx=dx/length,nz=dz/length;
-    const half=.00135,raise=.0015;
+    const half=.0025,raise=.002;
     const strip=(v,sign)=>[v[0]+nx*half*sign,v[1]+raise,v[2]+nz*half*sign];
     carQuad(reveal,strip(p,1),strip(q,1),strip(q,-1),strip(p,-1));
   }
   const seam=carFacets(parent,reveal,new T.MeshStandardMaterial({color:0x111820,roughness:.82}));
   seam.name='NA popup lid reveal';
+  seam.castShadow=seam.receiveShadow=false;
   const moving=[lid,pod,lens,seam];
   for(const part of moving)part.userData.popup=true;
   const [y,z]=nose.hinge,matrix=new T.Matrix4();
@@ -1910,34 +1940,37 @@ function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   // NA 下进气口按前杠各三角面的投影裁切，沿同一折面外移 5 mm。
   // 跨过俯视转角的大面会穿进保险杠，形成原车没有的竖向分隔。
   function noseIntake(outline){
-    const {position}=parent.children[0].geometry.attributes;
+    const surfaces=[parent.children[0],parent.getObjectByName('NA painted front clip')].filter(Boolean);
     const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
-    for(let i=0;i<position.count;i+=3){
-      const triangle=Array.from({length:3},(_,j)=>[
-        position.getX(i+j),position.getY(i+j),position.getZ(i+j)]);
-      const [a,b,c]=triangle,area=cross(a,b,c);
-      if(area<=1e-9||Math.min(a[2],b[2],c[2])<1.5)continue;
-      let polygon=outline;
-      for(let j=0;j<3&&polygon.length;j++){
-        const edge=triangle[j],next=triangle[(j+1)%3],clipped=[];
-        for(let k=0;k<polygon.length;k++){
-          const p=polygon[k],q=polygon[(k+1)%polygon.length];
-          const dp=cross(edge,next,p),dq=cross(edge,next,q);
-          if(dp>=0)clipped.push(p);
-          if((dp>=0)!==(dq>=0)){
-            const t=dp/(dp-dq);
-            clipped.push([lerp(p[0],q[0],t),lerp(p[1],q[1],t)]);
+    for(const surface of surfaces){
+      const {position}=surface.geometry.attributes;
+      for(let i=0;i<position.count;i+=3){
+        const triangle=Array.from({length:3},(_,j)=>[
+          position.getX(i+j),position.getY(i+j),position.getZ(i+j)]);
+        const [a,b,c]=triangle,area=cross(a,b,c);
+        if(area<=1e-9||Math.min(a[2],b[2],c[2])<1.5)continue;
+        let polygon=outline;
+        for(let j=0;j<3&&polygon.length;j++){
+          const edge=triangle[j],next=triangle[(j+1)%3],clipped=[];
+          for(let k=0;k<polygon.length;k++){
+            const p=polygon[k],q=polygon[(k+1)%polygon.length];
+            const dp=cross(edge,next,p),dq=cross(edge,next,q);
+            if(dp>=0)clipped.push(p);
+            if((dp>=0)!==(dq>=0)){
+              const t=dp/(dp-dq);
+              clipped.push([lerp(p[0],q[0],t),lerp(p[1],q[1],t)]);
+            }
           }
+          polygon=clipped;
         }
-        polygon=clipped;
-      }
-      const points=polygon.map(p=>{
-        const u=cross(b,c,p)/area,v=cross(c,a,p)/area;
-        return [...p,u*a[2]+v*b[2]+(1-u-v)*c[2]+.005];
-      });
-      for(let j=1;j<points.length-1;j++){
-        if(cross(points[0],points[j],points[j+1])>1e-10)
-          grille.push(...points[0],...points[j],...points[j+1]);
+        const points=polygon.map(p=>{
+          const u=cross(b,c,p)/area,v=cross(c,a,p)/area;
+          return [...p,u*a[2]+v*b[2]+(1-u-v)*c[2]+.005];
+        });
+        for(let j=1;j<points.length-1;j++){
+          if(cross(points[0],points[j],points[j+1])>1e-10)
+            grille.push(...points[0],...points[j],...points[j+1]);
+        }
       }
     }
   }
