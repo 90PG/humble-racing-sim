@@ -104,7 +104,8 @@ lip, waist = [], []
 for (x,z),top_x in zip(plan[1:], (190,540,650,690), strict=True):
     y = 715+(475-715)*(z-1525)/(1951.5-1525)
     height = y+122*240/426.5
-    lip.append((top_x,height,z-122))
+    # Keep the brow ahead of the closed lid, avoiding a backwards-facing fold.
+    lip.append((top_x,height,z-55))
     waist.append((x-.08*(height-y+22),y-22,z))
 band(a,lip[0])
 panel(up,a,b,lip[1],lip[0])
