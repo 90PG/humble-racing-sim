@@ -209,6 +209,7 @@ export default {
   '总督府':{en:'Government House',always:1},
   'Hunter 大楼':{en:'Hunter Building',always:1},
   '惠灵顿机场航站楼':{en:'Wellington Airport Terminal',always:1},
+  'Kāpiti Coast Airport 卡皮蒂机场':{en:'Kāpiti Coast Airport',always:1},
   'Pātaka 美术馆':{en:'Pātaka Museum',always:1},
   'Petone 移民博物馆':{en:'Petone Settlers Museum',always:1},
   '惠灵顿缆车顶站':{en:'Wellington Cable Car Top Station',always:1},

@@ -154,7 +154,7 @@ function renderNzPicker(available){
     const items=[];
     for(const row of global?rows:[current]){
       const matches=name=>{
-        const text=[name,row.region.name,row.region.capital,regionName(row)].flatMap(nameAliases).map(navRoadSearchKey).join(' ');
+        const text=[name,trName(name),row.region.name,row.region.capital,regionName(row)].flatMap(nameAliases).map(navRoadSearchKey).join(' ');
         return words.every(word=>text.includes(word));
       };
       const marks=row.marks.filter(m=>!search||matches(m.n)||m.aliases&&matches(m.aliases));
