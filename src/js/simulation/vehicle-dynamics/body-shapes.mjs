@@ -289,9 +289,11 @@ function naRoadster(specV){
       outline:[[.334,.612,.658],[.376,.572,.699],[.602,.572,.699],[.655,.579,.69],[.698,.605,.659]],
       rows:[[.802,.099],[.513,.068],[.464,0],[.319,.013],[.221,.072]]},
     frontIndicator:[.557,.519,1.88],indicatorSize:[.093,.041],
-    bonnetMesh:naNose,nose:[1.9515,.17,.46],noseEdge:naNose.edge,
+    bonnetMesh:naNose,nose:[1.9515,.17,.475],noseEdge:naNose.edge,
     noseSlope:[.022,.122],valanceInset:.108,
-    opening:.601,windscreenTop:[1.19,.565,-.029],windscreenFrame:.034,seat:-.437
+    // 按俯视图拟合风挡下沿、上沿的横向弧度，两侧沿用侧视 A 柱端点。
+    // 玻璃和外框共用连续曲面，保留外倾 A 柱和顶部圆角。
+    opening:.601,windscreenTop:[1.19,.565,-.029],windscreenFrame:.034,windscreenBow:[.22,.14],seat:-.437
   });
 }
 
