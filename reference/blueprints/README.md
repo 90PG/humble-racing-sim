@@ -4,7 +4,7 @@
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 21 款待补或复核 60 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**缺图** 表示外部线稿尚未找到。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 21 款待补或复核 60 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -31,7 +31,7 @@
 [Toyota 86 GT Limited · ZN6 2012](Toyota-GT86/) | `gt86` | [正视](Toyota-GT86/front.png) | [侧视](Toyota-GT86/side.png) | [后视](Toyota-GT86/rear.png) | [俯视](Toyota-GT86/top.png) | [日规资料、13 张实车照与叠图](Toyota-GT86/README.md)
 [Mazda RX-8 Type S · SE3P 2003](Mazda-RX-8-SE3P/) | `rx8` | [正视](Mazda-RX-8-SE3P/front.png) | [侧视](Mazda-RX-8-SE3P/side.png) | [后视](Mazda-RX-8-SE3P/rear.png) | [俯视](Mazda-RX-8-SE3P/top.png) | [日规资料、2 张实车照与叠图](Mazda-RX-8-SE3P/README.md)
 [Toyota GR86 RZ · ZN8 2021](Toyota-GR86/) | `gr86` | [正视](Toyota-GR86/front.png) | [侧视](Toyota-GR86/side.png) | [后视](Toyota-GR86/rear.png) | [俯视](Toyota-GR86/top.png) | [日规资料、11 张实车照与叠图](Toyota-GR86/README.md)
-[Toyota Crown Majesta C-type · UZS186 2004](Toyota-Crown-Majesta-S180/) | `majesta04` | [缺图](Toyota-Crown-Majesta-S180/README.md#线稿状态) | [缺图](Toyota-Crown-Majesta-S180/README.md#线稿状态) | [缺图](Toyota-Crown-Majesta-S180/README.md#线稿状态) | [缺图](Toyota-Crown-Majesta-S180/README.md#线稿状态) | [尺寸目录与线稿状态](Toyota-Crown-Majesta-S180/README.md)
+[Toyota Crown Majesta C-type · UZS186 2004](Toyota-Crown-Majesta-S180/) | `majesta04` | [正视](Toyota-Crown-Majesta-S180/front.png) | [侧视](Toyota-Crown-Majesta-S180/side.png) | [后视](Toyota-Crown-Majesta-S180/rear.png) | [俯视](Toyota-Crown-Majesta-S180/top.png) | [尺寸目录与四视线稿](Toyota-Crown-Majesta-S180/README.md)
 [BMW 218i Active Tourer F45](BMW-F45-218i/) | `f45tourer` | [正视](BMW-F45-218i/front.png) | [侧视](BMW-F45-218i/side.png) | [后视](BMW-F45-218i/rear.png) | [俯视](BMW-F45-218i/top.png) | [3 张实车照与叠图](BMW-F45-218i/README.md)
 [Toyota Corolla Ascent ZRE152R](Toyota-Corolla-ZRE152R/) | `sedan05` | [正视](Toyota-Corolla-ZRE152R/front.png) | [侧视](Toyota-Corolla-ZRE152R/side.png) | [后视](Toyota-Corolla-ZRE152R/rear.png) | [模型俯视](Toyota-Corolla-ZRE152R/checks/model-top.png) | [2 张](Toyota-Corolla-ZRE152R/photos/)
 [Toyota Hilux SR5 GUN126R](Toyota-Hilux-GUN126R/) | `pickup15` | [正视](Toyota-Hilux-GUN126R/front.png) | [侧视](Toyota-Hilux-GUN126R/side.png) | [后视](Toyota-Hilux-GUN126R/rear.png) | [模型俯视](Toyota-Hilux-GUN126R/checks/model-top.png) | [1 张](Toyota-Hilux-GUN126R/photos/)

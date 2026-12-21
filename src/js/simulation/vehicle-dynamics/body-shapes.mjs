@@ -785,7 +785,7 @@ const CAR_SHAPES={
     sideGlass:[[.6,.972],[.175,1.223],[-.051,1.305],[-.279,1.35],[-.55,1.363],
       [-.848,1.347],[-1.048,1.303],[-1.231,1.212],[-1.351,1.101],[-1.365,1.045]]
   },
-  // Crown Majesta UZS186 前期 C-type。尺寸标定与线稿缺项见车型资料目录。
+  // Crown Majesta UZS186 前期 C-type。主要侧面、平面和端面比例按车型目录尺寸及 reference/blueprints/Toyota-Crown-Majesta-S180 四视线稿复核。
   majesta04:{
     rimColor:0xbfc3c4,sill:.17,frontSill:.18,sideTaper:.058,archLiners:true,archMargin:.024,
     body:[[-2.475,.62,.694],[-2.12,.868,.965],[-1.72,.8975,1.01],[-1.425,.8975,.985],
