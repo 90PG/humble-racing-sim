@@ -99,7 +99,6 @@ export function createPowertrain(context){
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
     majesta04:'丰田 Crown Majesta C-type（UZS186，2004 日规前期，3UZ-FE 4.3L V8，6AT）',
     f45tourer:'宝马 218i Active Tourer（F45 2014，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
-    f60jcw:'MINI Countryman JCW ALL4（F60 2019，B48 2.0T，231 PS / 1550 kg）',
     campervan:'Mercedes-Benz Sprinter W906 313 CDI 长轴高顶（NCV3 MY14，OM651，新西兰租赁房车布局参考）',
     bus:'Alexander Dennis Enviro200 11.5 m 柴油公交（Cummins B4.5，现款世代，新西兰车队外形参考）',
     logtruck:'FUSO Shogun FV2440T 6×4 原木车（FV84HT2FBA / OM470，现款世代，新西兰上装参考）',

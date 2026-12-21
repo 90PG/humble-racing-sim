@@ -1295,8 +1295,6 @@ export default {
   'car.tractor.tag':'BCS Strike 35 HY 拖拉机',
   'car.f45tourer.name':'宝马 218i Active Tourer（F45，2014）',
   'car.f45tourer.tag':'宝马 218i Active Tourer（F45，2014）',
-  'car.f60jcw.name':'MINI Countryman JCW ALL4（F60，2019）',
-  'car.f60jcw.tag':'MINI Countryman JCW ALL4（F60，2019）',
   'car.majesta04.name':'丰田 Crown Majesta C-type（S180，2004）',
   'car.majesta04.tag':'丰田 Crown Majesta C-type（S180，2004）',
   'tyre.compound.0.name':'硬质（耐久）',

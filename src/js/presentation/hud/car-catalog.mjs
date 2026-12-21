@@ -53,7 +53,6 @@ export const CAR_CATALOG = {
   rx8:         model('street',  'mazda',     'coupe',    'na'),
   gr86:        model('street',  'toyota',    'coupe',    'na'),
   f45tourer:   model('daily',   'bmw',       'mpv',      'turbo'),
-  f60jcw:      model('daily',   'mini',      'suv',      'turbo'),
   majesta04:   model('daily',   'toyota',    'sedan',    'na'),
   sedan05:     model('daily',   'toyota',    'sedan',    'na'),
   pickup15:    model('utility', 'toyota',    'pickup',   'turbo'),
