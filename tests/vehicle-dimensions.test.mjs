@@ -85,6 +85,18 @@ test('E90 335i M-sport uses staggered 18-inch star wheels',()=>{
   }
 });
 
+test('N14 Pulsar GTI-R follows the three-door four-view reference envelope',()=>{
+  const shape=CAR_SHAPES.gtir,sp=CAR_SPECS.gtir;
+  mm(sp.bodyLength,3975,'GTI-R body length');
+  mm(sp.wheelbase,2430,'GTI-R wheelbase');
+  assert.equal(shape.roofline.at(0)[0],.764);
+  assert.equal(shape.roofline.at(-1)[0],-1.87);
+  assert.ok(shape.sideGlass.length>=5,'single continuous three-door side glazing outline');
+  assert.ok(shape.spoiler,'factory hatch wing profile');
+  assert.deepEqual(sp.axleTracks,[1.44,1.43]);
+  assert.deepEqual(sp.tyreW,[195,195]);
+});
+
 test('pre-LCI 323i M Sport shares the E90 shell and has a left pair of exhaust tips',()=>{
   const {shell,paint}=models.e90323,sp=CAR_SPECS.e90323;
   shell.updateMatrixWorld(true);

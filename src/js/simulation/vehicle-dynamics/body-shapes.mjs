@@ -28,6 +28,7 @@ import {e90Mesh} from './e90-mesh.mjs';
 import {e90323Mesh} from './e90-323i-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from './eg6-mesh.mjs';
 import {ek9Mesh,ek9Roofline,ek9SideGlass} from './ek9-mesh.mjs';
+import {taycanMesh} from './taycan-mesh.mjs';
 import {mtbShape} from './mountain-bike.mjs';
 import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
@@ -587,13 +588,16 @@ const CAR_SHAPES={
   },
   // 原型参考：Porsche Taycan
   taycan:{
-    rimColor:0x7c8891,
-    sill:.20,
-    body:[[-2.500,.79,.72],[-1.95,.983,.85],[1.95,.983,.85],[2.463,.73,.51]],
-    bumperInset:.19,sideTaper:0,archLiners:true,
+    mesh:taycanMesh,roofColor:0x3d4f5e,paintRoughness:.38,
+    rimColor:0x7c8891,sill:.20,sideTaper:0,archLiners:true,bumperInset:.19,
+    // 按 Turbo S 四视图描出前后收分、轮拱峰值和侧围肩线，车端与门板使用独立折面。
+    body:[[-2.500,.755,.72],[-2.170,.86,.84],[-1.450,.983,.90],[-.300,.983,.92],
+      [1.450,.983,.95],[1.950,.90,.85],[2.463,.73,.51]],
     cabin:[[.823,.757,-1.89,.85,.697,.864],[1.366,.608,-.68,.23,.560,1.378]],
     roofline:[[.85,.842],[.11,1.366],[-.79,1.378],[-1.89,.83]],
-    glassRoof:[0,2]
+    // 每侧是一整片无分隔线玻璃，沿 A 柱、车顶、C 柱和门腰线取点。
+    sideGlass:[[.68,.93],[.45,1.09],[.11,1.31],[-.79,1.32],[-1.20,1.14],[-1.60,.91]],
+    glassRoof:[0,2],headCenter:[.68,.69,2.31],rearIndicator:[.72,.72,-2.34]
   },
   // 2022 美规 Bronco Raptor 四门硬顶。取点见 reference/blueprints/Ford-Bronco-Raptor。
   // 后杠到备胎外缘另计 255.4 mm，轮眉外宽不含后视镜。车壳装配时抬升 75 mm。
@@ -614,7 +618,9 @@ const CAR_SHAPES={
   wrx:vaShape(false),
   // Nissan Pulsar GTI-R RNN14
   gtir:{
+    // N14 three-door body, 3975 mm overall and 2430 mm axle spacing.
     rimColor:0xbfc3c6,sill:.175,frontSill:.16,sideTaper:.018,archLiners:true,
+    headCenter:[.60,.55,1.985],rearIndicator:[.704,.736,-1.856],
     body:[[-1.945,.76,.922],[-1.605,.845,.943],[1.615,.845,.802],[2.03,.732,.735]],
     noseEdge:[[0,2.03],[.37,2.03],[.736,1.995],[.835,1.91]],
     rearProfile:{corner:.196,curve:[.48,.027],
@@ -622,7 +628,9 @@ const CAR_SHAPES={
     cabin:[[.832,.755,-1.87,.764,.75,.92],[1.364,.62,-1.43,.043,.65,1.37]],
     roofline:[[.764,.83],[.043,1.364],[-.68,1.385],[-1.43,1.37],[-1.87,.92]],
     glassRoof:[0,3],
-    sideGlass:[[.634,.879],[.029,1.32],[-1.316,1.322],[-1.577,.984],[-1.54,.96]]
+    sideGlass:[[.634,.879],[.029,1.32],[-1.316,1.322],[-1.577,.984],[-1.54,.96]],
+    // Fixed GTI-R high wing. Both supports sit on the tailgate within its width.
+    spoiler:{z:-1.598,y:1.396,base:1.396,span:.698,rise:.082,chord:.18,sweep:.028,thickness:.018}
   },
   // 1997 年 8 月日规前期型。四视图、灯座与尾翼取点见 reference/blueprints/Honda-Civic-EK9。
   ek9:{
@@ -776,6 +784,20 @@ const CAR_SHAPES={
     glassRoof:[0,6],roofBevel:[.057,.032],glassBow:[.15,.096],
     sideGlass:[[.6,.972],[.175,1.223],[-.051,1.305],[-.279,1.35],[-.55,1.363],
       [-.848,1.347],[-1.048,1.303],[-1.231,1.212],[-1.351,1.101],[-1.365,1.045]]
+  },
+  // Crown Majesta UZS186 前期 C-type。尺寸标定与线稿缺项见车型资料目录。
+  majesta04:{
+    rimColor:0xbfc3c4,sill:.17,frontSill:.18,sideTaper:.058,archLiners:true,archMargin:.024,
+    body:[[-2.475,.62,.694],[-2.12,.868,.965],[-1.72,.8975,1.01],[-1.425,.8975,.985],
+      [.98,.8975,.938],[1.425,.8975,.884],[1.91,.887,.842],[2.475,.65,.716]],
+    rearProfile:{corner:.31,followShoulder:true,
+      rows:[[1.01,.088],[.884,.088],[.76,.06],[.625,0],[.34,.018],[.25,.105],[.17,.105]]},
+    noseSlope:[.205,.13],valanceInset:.045,
+    noseEdge:[[0,2.475],[.37,2.475],[.63,2.448],[.79,2.31],[.855,2.10]],
+    cabin:[[.938,.789,-1.72,.98,.763,1.01],[1.465,.558,-1.13,.125,.552,1.415]],
+    roofline:[[.98,.938],[.53,1.19],[.20,1.412],[-.15,1.452],[-.52,1.465],[-.91,1.44],[-1.13,1.415],[-1.72,1.01]],
+    glassRoof:[0,6],roofBevel:[.054,.028],glassBow:[.16,.084],
+    sideGlass:[[.839,1.015],[.51,1.178],[.18,1.379],[-.14,1.417],[-.53,1.431],[-.91,1.406],[-1.095,1.377],[-1.257,1.278],[-1.361,1.14],[-1.33,1.056]]
   },
   // 2008 Corolla Ascent ZRE152R，前期三厢。侧视按轴距 2600，正、后视按车宽 1760 mm。
   // https://www.the-blueprints.com/blueprints/cars/toyota/23309/view/toyota_corolla_sedan_2007/

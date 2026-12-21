@@ -395,7 +395,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'f45tourer':
     case 'f458italia':
     case 'f458speciale':
-    case 'm3g80': {
+    case 'm3g80':
+    case 'taycan': {
       const mesh=shape.mesh;
       carMeshPart(mesh,'head',headlights);
       carMeshPart(mesh,'tail',taillights);
@@ -488,11 +489,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(parent,housing,paint);
       break;
     }
-    case 'taycan':
-      rectLights(.527,.423,.215,.055,true);
-      endPanel(taillights,rect(0,body[0][2]-.045,1.44,.030),false);
-      break;
     case 'gtir': {
+      // RNN14 has rectangular lamps tucked into the wide front wings. Keep
+      // each lens on one flat plane so the outer corner remains visible.
       bumperStrip(headlights,[[.36,.553,.7],[.736,.557,.701],[.827,.574,.685]]);
       bumperStrip(grille,[[0,.554,.697],[.344,.554,.697]]);
       bumperStrip(grille,[[0,.231,.426],[.37,.231,.426],[.405,.25,.416]]);
@@ -501,8 +500,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       bumperStrip(grille,[[0,.642,.83],[.303,.642,.83]],false);
       mirrors(.852,.927,.493);
       // Top-mounted intercooler scoop and the two flanking bonnet vents.
-      carBox(parent,paint,.676,.104,.556,0,.826,1.331).rotation.x=-.035;
-      carBox(parent,trim,.587,.067,.016,0,.834,1.61);
+      carBox(parent,paint,.602,.104,.556,0,.826,1.331).rotation.x=-.035;
+      carBox(parent,trim,.516,.067,.016,0,.834,1.61);
       wing=new T.Group();
       carBox(wing,paint,1.396,.073,.36,0,1.396,-1.598).rotation.x=.123;
       for(const side of [-1,1]){
@@ -594,6 +593,15 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         [.689,.644,.835],[.759,.659,.815],[.813,.683,.761]],false);
       endPanel(grille,rect(0,.731,.376,.154),false);
       doorMirrors(.883,.975,.611);
+      break;
+    case 'majesta04':
+      // UZS186 前期垂直镀铬格栅、横向灯罩和尾部竖向灯组。
+      bumperStrip(headlights,[[.39,.63,.641],[.43,.61,.687],[.48,.605,.701],[.63,.62,.704],[.75,.66,.697],[.81,.715,.685]]);
+      bumperStrip(grille,[[0,.555,.739],[.235,.555,.739],[.29,.583,.736],[.302,.694,.728]]);
+      bumperStrip(grille,[[0,.286,.399],[.32,.286,.399],[.43,.303,.392],[.53,.35,.379]]);
+      bumperStrip(taillights,[[.385,.665,.675],[.444,.672,.84],[.484,.681,.863],[.535,.697,.851],[.551,.713,.73]],false,.004);
+      endPanel(grille,rect(0,.759,.41,.126),false);
+      doorMirrors(.909,.989,.49);
       break;
     case 'sport95':
       bumperStrip(headlights,[[.303,.537,.546],[.349,.537,.64],[.399,.536,.651],

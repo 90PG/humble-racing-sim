@@ -187,6 +187,49 @@ export function buildMotorcycle(parent,shape,spec,paint,accent,glass,trim,head,t
     beam(dark,[.198,tip,-.784],[.199,tip+.019,-.815],.046,.043,6);
   }
 
+  // Restore the exposed mechanical layers of the earlier bike models. The
+  // paired crank covers, cylinder fins and header pipes remain visible below
+  // the tank and side fairings. All pipes are kept inside the wheelbase.
+  if(!mini){
+    const cylinders=Math.max(2,spec.cyl||2);
+    for(const side of [-1,1]){
+      // Alternating fin widths catch light and make each cylinder bank legible.
+      for(let fin=0;fin<6;fin++){
+        const y=.439+fin*.027;
+        const span=.048+(fin===0||fin===5?-.004:0);
+        beam(alloy,[side*(.076+span),y,.075],[side*(.076+span),y,.222],.008,.008,4);
+      }
+      for(let cylinder=0;cylinder<cylinders; cylinder++){
+        const x0=(cylinder-(cylinders-1)/2)*.052;
+        beam(dark,[x0,.432,.20],[x0,.515,.246],.031,.027,6);
+        beam(alloy,[x0,.515,.246],[x0,.548,.252],.018,.018,6);
+        beam(alloy,[x0,.51,.24],[x0*.72,.342,.286],.012,.012,6);
+      }
+      // Frame spars and engine mounts tie the headstock to the swingarm pivot.
+      beam(trim,[side*.095,.605,.295],[side*.139,.402,-.16],.018,.022,5);
+      beam(alloy,[side*.142,.398,-.105],[side*.145,.331,-.035],.022,.022,6);
+      beam(trim,[side*.145,.331,-.035],[side*.126,.394,.095],.016,.016,5);
+    }
+    // Visible radiator core with narrow cooling bars and upper/lower hoses.
+    const radY=twin?.474:.459,radZ=.302;
+    beam(dark,[-.112,radY-.065,radZ],[.112,radY-.065,radZ],.012,.012,4);
+    beam(dark,[-.112,radY+.065,radZ],[.112,radY+.065,radZ],.012,.012,4);
+    for(let fin=0;fin<8;fin++){
+      const x=-.091+fin*.026;
+      beam(alloy,[x,radY-.057,radZ+.008],[x,radY+.057,radZ+.008],.005,.005,4);
+    }
+    beam(dark,[-.105,.523,.302],[-.122,.546,.196],.012,.012,5);
+    beam(dark,[.105,.395,.302],[.116,.415,.19],.012,.012,5);
+    // Chain and sprockets on the left side, aligned with the rear axle and
+    // countershaft. The two straight chain runs make the drive path readable.
+    const chainX=-Math.min(.177,b.width/2-.035),rearY=factoryWheel(spec,1).radius;
+    const frontZ=-.035,frontY=.348,rearZ=-axle;
+    beam(dark,[chainX,rearY,rearZ],[chainX,frontY,frontZ],.009,.009,5);
+    beam(dark,[chainX,rearY-.018,rearZ],[chainX,frontY-.018,frontZ],.009,.009,5);
+    beam(alloy,[chainX-.004,rearY,rearZ],[chainX+.004,rearY,rearZ],.035,.035,10);
+    beam(alloy,[chainX-.004,frontY,frontZ],[chainX+.004,frontY,frontZ],.025,.025,10);
+  }
+
   let lamp;
   function roundLamp(x,y,z,r){
     const housing=r*Math.cos(Math.PI/10);

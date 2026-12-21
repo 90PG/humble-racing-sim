@@ -97,6 +97,7 @@ export function createPowertrain(context){
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
     sport95:'日产 Skyline GT-R（BCNR33 1995 日规，RB26DETT）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
+    majesta04:'丰田 Crown Majesta C-type（UZS186，2004 日规前期，3UZ-FE 4.3L V8，6AT）',
     f45tourer:'宝马 218i Active Tourer（F45 2014，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
     campervan:'Mercedes-Benz Sprinter W906 313 CDI 长轴高顶（NCV3 MY14，OM651，新西兰租赁房车布局参考）',
     bus:'Alexander Dennis Enviro200 11.5 m 柴油公交（Cummins B4.5，现款世代，新西兰车队外形参考）',
@@ -913,6 +914,18 @@ export function createPowertrain(context){
       gears:[3.595,2.186,1.405,1,.831],final:2.82,reverseRatio:3.167*2.82,
       torqueCurve:[[720,252],[1300,466],[1900,605],[2650,700],[4000,700],[5000,650],[5600,590],[6100,548],[6400,483]],
       topSpeed:250/3.6,aeroDownforce:.000045,aeroDrag:.000246,suspK:49200,suspD:4480,travel:.14
+    },
+    // 2004 日规 UZS186 C-type 后驱。尺寸与动力按 Toyota 目录，轮胎规格及悬架为估值。
+    majesta04:{
+      id:'majesta04',name:'丰田 Crown Majesta C-type（S180，2004）',tag:'丰田 Crown Majesta C-type（S180，2004）',cyl:8,drive:'rwd',
+      paintColor:0xbfc3c4,caliperColor:0x858b91,rideLift:0,
+      wheelbase:2.850,bodyLength:4.950,mass:1690,brakeForce:27900,cgHeight:.52,wheelR:.332,maxSteer:.57,
+      wdF:.54,bal:.04,tw:1.535,axleTracks:[1.535,1.535],rollF:.56,
+      tyreW:[215,215],tyreProfile:[[60,16],[60,16]],tire:4,
+      maxRpm:6200,redline:6000,shiftUp:5800,shiftDn:1900,idleRpm:650,launchRpm:1700,pedalRate:10,shiftTime:.20,
+      gears:[3.538,2.06,1.404,1,0.713,0.582],final:3.615,reverseRatio:2.951*3.615,
+      torqueCurve:[[650,220],[1200,330],[2000,410],[3400,430],[4400,420],[5200,385],[5800,340],[6200,300]],
+      topSpeed:250/3.6,aeroDownforce:.000035,aeroDrag:.00027,suspK:42000,suspD:3950,travel:.15
     },
     // 2008 Corolla Ascent 三厢版。车身、轮距和轮组取澳规 ZRE152R，动力、质量与有效滚动半径沿用游戏标定。
     sedan05:{
