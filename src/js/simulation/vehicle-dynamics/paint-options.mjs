@@ -62,6 +62,13 @@ export const CAR_PAINTS={
     paint('barolo-red','Barolo Red Metallic','巴罗洛红','#71313b'),
     paint('capri-blue','Capri Blue Metallic','卡普里蓝','#315f78'),
   ]),
+  // majesta04：Crown 车系配色为功能性占位，Majesta 会话按实车资料微调（原始网址待核）
+  majesta04:model('https://www.toyota.co.jp/lineup/crown_majesta/',[
+    paint('crown-pearl','Crown Pearl White','珍珠白','#eceae4',true),
+    paint('precious-black','Precious Black','曜石黑','#0c0d10'),
+    paint('deep-red','Dark Red Mica','暗红云母','#4a1218'),
+    paint('silver-metallic','Silver Metallic','银金属','#b8bdc4'),
+  ]),
   f458italia:model('https://www.ferrari.com/en-EN/auto/458-italia',[
     paint('rosso-corsa','Rosso Corsa','赛车红','#c8201d',true),
     paint('giallo-modena','Giallo Modena','摩德纳黄','#edc51b'),

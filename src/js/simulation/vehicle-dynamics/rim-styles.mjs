@@ -112,6 +112,7 @@ const factory={
   tour01:spoke(5,[[.27,0,.165],[.52,0,.118],[.82,0,.082],[.965,0,.126]],{lip:.074,step:.03,ridge:.3}),
   sport95:spoke(5,[[.25,0,.122],[.39,0,.094],[.81,0,.08],[.95,0,.087]],{lip:.084,step:.051,dish:.095,channel:true}),
   saloon03:twins(5,[[.25,.062,.058],[.41,.079,.046],[.79,.111,.051],[.95,.141,.068]],{lip:.082,dish:.066}),
+  majesta04:spoke(7,[[.26,0,.128],[.46,.038,.098],[.74,.096,.078],[.93,.148,.072]],{lip:.086,dish:.072}),
   // Stylised faces for the commercial models. Tyre and rim sizes live in wheel-fitment.
   campervan:spoke(6,[[.36,0,.19],[.58,0,.14],[.8,0,.115],[.94,0,.145]],{hub:.4,lip:.125,step:.05,dish:.085,lugs:6}),
   bus:spoke(10,[[.32,0,.105],[.52,0,.085],[.74,0,.075],[.9,0,.1]],{hub:.44,lip:.115,step:.04,dish:.085,lugs:10}),
@@ -360,6 +361,7 @@ const factoryOptions={
     blade(15,.047,.04,{lip:.075,dish:.082}),
     pair(7,.159,.044,{lip:.087,dish:.078,color:graphite})
   ],
+  majesta04:[pair(7,.168,.052,{lip:.078,color:silver}),mesh(8,.33,{lip:.12,dish:.09,color:graphite}),blade(6,.098,.06,{channel:true,color:black})],
   campervan:[
     vents(10,.478,.152,{color:graphite}),
     blade(6,.132,.106,{lip:.116,hub:.392,channel:true}),
@@ -409,6 +411,8 @@ const factoryOptions={
     blade(5,.148,.118,{lip:.15,hub:.42,color:silver}),
     mesh(8,.4,{lip:.14,cap:.3,bolts:24,step:.06,color:graphite})
   ],
+  // f60jcw：JCW 五辐的三套售后风格（MINI 会话后续可按实车图微调参数）
+  f60jcw:[blade(5,.104,.07,{color:black}),pair(5,.187,.05,{lip:.056}),blade(10,.062,.045,{sweep:.1,channel:true})],
 };
 
 const classic={
