@@ -226,6 +226,11 @@ test('F60 quarter glass sits below the door glass and bows out on both sides',()
     assert.ok(glass(-.85,1.41));
     assert.ok(!glass(-1.31,1.41));
     assert.ok(glass(-1.31,1.36));
+    // Horizontal quarter light header and the steeper front edge of the D pillar.
+    assert.ok(glass(-1.51,1.36));
+    assert.ok(glass(-1.63,1.13));
+    assert.ok(!glass(-1.63,1.23));
+    assert.ok(!glass(-1.69,1.13));
     for(const z of [-.51,-1.31]){
       const x=y=>side*glass(z,y).x;
       const bow=x(1.24)-(x(1.13)+x(1.35))/2;

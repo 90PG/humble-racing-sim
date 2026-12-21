@@ -28,4 +28,4 @@ python3 "$D/checks.py" "$W" game
 
 [四视叠图](checks/model-overlay.png) · [灯罩放大](checks/model-lamps.png) · [前后斜视](checks/model-quarters.png) · [转动光源](checks/model-light.png)
 
-[后侧窗修前、修后对比](checks/model-quarter-window.png) 使用浅色玻璃便于观察。按实拍和侧视图，在后门上沿 1443 mm 处开始收低，后三角窗上沿为 1374 至 1371 mm。侧窗保持连续，横截面向外弯曲，平滑法线止于窗框。复现对比图时，在替换网格前用 assembly.mjs 将旧版装配导出并另存为工作目录下的 prev.json。
+[后侧窗修前、修后对比](checks/model-quarter-window.png) 使用浅色玻璃便于观察。按实拍和侧视图，在后门上沿 1428 mm 处开始收低，后三角窗上沿按侧视图第 127 像素行保持在 1371 mm。D 柱前缘从图中 (1737,127) 斜至 (1805,247)，窗底后角距轴距中点向后 1669 mm。侧窗保持连续，横截面向外弯曲，平滑法线止于窗框。复现对比图时，在替换网格前用 assembly.mjs 将旧版装配导出并另存为工作目录下的 prev.json。

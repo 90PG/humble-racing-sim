@@ -162,3 +162,10 @@ if mode=='game':
         comparison = [render(car,camera(90),(1024,402),-655,1380,.87,color)[0]
                       for car in (json.loads(previous.read_text()),data)]
         sheet(comparison,900,354,1).save(dest/'model-quarter-window.png')
+    # Isolate the near side so the far window and backlight cannot mask the D pillar.
+    near = {'glass':[t for t in data['glass'] if min(p[0] for p in t)>650]}
+    u,v,k = calibration['side']
+    rect = (1350,10,1920,325)
+    ref = Image.open(root/'side.png').convert('RGB').crop(rect)
+    _,ids,n = render(near,camera(90),ref.size,u-rect[0],v-rect[1],k/1000,color)
+    overlay(ref,ids,n).save(dest/'model-quarter-overlay.png')
