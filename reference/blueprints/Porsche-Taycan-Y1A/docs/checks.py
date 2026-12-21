@@ -13,7 +13,7 @@ mesh = json.loads(subprocess.check_output([
     'import {taycanMesh} from "./taycan-mesh.mjs"; console.log(JSON.stringify(taycanMesh))',
 ], cwd=game.parent))
 xyz = np.array(mesh.pop('xyz')).reshape(-1, 3)
-groups = {name: np.array(ids).reshape(-1, 3) for name, ids in mesh.items()}
+groups = {name: np.array(ids).reshape(-1, 3) for name, ids in mesh.items() if name!='glassNormals'}
 # Origin in source pixels, pixels/mm, horizontal, vertical and viewing axes.
 views = {
     'side': ((456,378), 528/2900, (-3,-2,1)),

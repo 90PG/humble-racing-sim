@@ -8,6 +8,7 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 import bpy
 import bmesh
 from mathutils.bvhtree import BVHTree
@@ -86,19 +87,31 @@ for axle in (-1450,1450):
         panel('trim',wall[1],wall[0],*arc[:3])
         panel('trim',wall[1],arc[2],arc[3])
         panel('trim',wall[2],wall[1],arc[3],arc[4])
-    ridge = [(w-22,h,p[2]) for w,h,p in zip(widths,heights,lip[1:-1])]
-    strip('paint',lip[1:-1],ridge)
+    # The shoulder changes more gradually than the wheel opening.
+    ridge = [(widths[i]-22,heights[i],lip[i+1][2]) for i in (0,3,6)]
+    for arc,outer in [(lip,ridge[0]),(lip[::-1],ridge[-1])]:
+        panel('paint',outer,*arc[1:4])
+        panel('paint',ridge[1],outer,*arc[3:5])
     if rear:
         back = lip[:2]+ridge[:1]
         sill = [lip[-1],lip[-2],ridge[-1]]
     else:
         front = [lip[-1],lip[-2],ridge[-1]]
         other = lip[:2]+ridge[:1]
-        mid = [(891,155,0),(948,390,0),(938,923,0)]
-        for a,b in [(sill,mid),(mid,other)]:
-            strip('paint',a,b)
-        panel('trim',mid[0],other[0],(455,155,1030),(455,155,-1030),sill[0])
-        shoulder.append(mid[-1])
+        # The recessed door skin rolls out to a narrow, rising shelf.
+        # Let the fold die into the flat panel just ahead of the rear arch.
+        foot, shoulder_mid = (936,155,0),(938,923,0)
+        edge = [(969,393,-862),(963,344,820)]
+        recess = [(958,415,-738),(934,420,0),(924,421,793)]
+        panel('paint',edge[0],recess[0],recess[1],edge[1])
+        panel('paint',edge[1],recess[1],recess[2])
+        panel('paint',foot,sill[0],sill[1],edge[0],edge[1],other[0])
+        panel('paint',edge[1],other[1],other[0])
+        panel('paint',sill[1],sill[2],recess[0],edge[0])
+        panel('paint',other[1],other[2],recess[2],edge[1])
+        strip('paint',recess,[sill[2],shoulder_mid,other[2]])
+        panel('trim',foot,other[0],(455,155,1030),(455,155,-1030),sill[0])
+        shoulder.append(shoulder_mid)
     shoulder.extend(ridge)
 panel('trim',(0,155,-1870),(455,155,-1870),(455,155,-1030),
       (455,155,1030),(455,155,1870),(0,155,1870))
@@ -132,10 +145,16 @@ rear_base, front_base = (0,981,-2040),(0,942,1050)
 glass_top = [(0,1255,-1314),(529,1235,-1330)]
 glass_bottom = [(0,1054,-1838),(468,1058,-1779)]
 strip('paint',[rear_base,belt[0]],glass_bottom)
-strip('glass',glass_bottom,glass_top)
+# Bow both screens across the cabin and along their rake.
+rear_mid = [(0,1172,-1576),(498,1161,-1554)]
+strip('glass',glass_bottom,rear_mid)
+strip('glass',rear_mid,glass_top)
 strip('roof',glass_top,[crown[0],rail[0]])
-panel('paint',belt[0],rail[0],glass_top[1],glass_bottom[1])
-strip('glass',[front_base,cowl,belt[-1]],[crown[-1],header,rail[-1]])
+panel('paint',rear_mid[1],glass_top[1],rail[0],belt[0],glass_bottom[1])
+front_mid = [(0,1140,739),(506,1133,678)]
+strip('glass',[front_base,cowl],front_mid)
+strip('glass',front_mid,[crown[-1],header])
+panel('glass',front_mid[1],header,rail[-1],belt[-1],cowl)
 
 lower = [(724,1037,-1330),(802,1000,-900),(821,966,-265),
          (817,943,360),(794,934,741)]
@@ -145,7 +164,12 @@ join(belt,lower,'frame')
 join(rail,upper,'frame')
 for i in (0,-1):
     panel('frame',belt[i],rail[i],upper[i],lower[i])
-join(lower,upper,'glass')
+# A shared row gives the door glass a crown between the window rails.
+middle = [(758,1100,-890),(754,1126,-301),(765,1070,336)]
+join(lower,middle,'glass')
+join(middle,upper,'glass')
+for i in (0,-1):
+    panel('glass',lower[i],middle[i],upper[i])
 
 # Bonnet and rear deck terminate in transverse sections. Lamps replace faces
 # in the surrounding panels, sharing their vertices and swept corners.
@@ -202,18 +226,15 @@ for end,rows in [
                 panel('paint',lamp[4],b,c,d)
             else:
                 panel('tail' if not nose and i==2 and j>=2 else 'paint',a,b,c,d)
-        centre_z = (2437 if nose else -2410) if i==2 else row[0][2]
-        bottom = (0,row[0][1],centre_z)
-        if i==2:
-            lip_mid = (529,178,2358) if nose else (473,282,-2366)
-            panel('trim',lip_mid,bottom,*floor,row[0])
-        else:
-            panel('trim',row[0],bottom,*floor)
-        floor = [bottom,row[0]]
         end = row
+    # One fan under each bumper leaves the intermediate stations for
+    # the visible door and window surfaces.
+    bottom = (0,end[0][1],2437 if nose else -2410)
+    lip_mid = (529,178,2358) if nose else (473,282,-2366)
+    panel('trim',lip_mid,bottom,*floor,*(row[0] for row in rows))
     # Short transverse bands wrap around the corners. Use the same bends
     # for the intake rim and painted skin so no diagonal crosses a crease.
-    base = [floor[0],lip_mid,end[0]]
+    base = [bottom,lip_mid,end[0]]
     if nose:
         opening = [(0,357,2444),(505,348,2389),end[1]]
         brow = [(0,461,2463),(453,466,2415),(704,459,2316)]
@@ -273,6 +294,40 @@ for tag, rgba in materials.items():
 for poly, tag in zip(mesh.polygons, groups):
     poly.material_index = list(materials).index(tag)
     poly.use_smooth = tag == 'glass'
+# Fit one quadratic per pane in a local tangent frame. Use its gradient
+# in Blender and the renderer to avoid reflection seams at triangle edges.
+def pane_normals(points, axis):
+    axis = np.array(axis, dtype=float)
+    axis /= np.linalg.norm(axis)
+    across = np.cross([0,1,0],axis)
+    across /= np.linalg.norm(across)
+    basis = np.array([across,np.cross(axis,across),axis])
+    u,v,h = ((points-np.mean(points,axis=0)) @ basis.T).T
+    system = np.column_stack((u*u,u*v,v*v,u,v,np.ones_like(u)))
+    a,b,c,d,e,_ = np.linalg.lstsq(system,h,rcond=None)[0]
+    normals = np.column_stack((-(2*a*u+b*v+d),-(b*u+2*c*v+e),np.ones_like(u))) @ basis
+    normals /= np.linalg.norm(normals,axis=1,keepdims=True)
+    return normals.round(6).tolist()
+
+normals = {}
+for points,axis in [
+    ([front_base,cowl,belt[-1],*front_mid,crown[-1],header,rail[-1]],(0,623,360)),
+    (glass_bottom+rear_mid+glass_top,(0,524,-201)),
+    (lower+middle+upper,(1,.5,0))]:
+    sides = (-1,1) if axis[0] else (1,)
+    for side in sides:
+        pane = {(side*x,y,z) for x,y,z in points}
+        if not axis[0]:
+            pane.update((-x,y,z) for x,y,z in points)
+        ordered = sorted(pane)
+        normals.update(zip(ordered,pane_normals(ordered,(side*axis[0],*axis[1:]))))
+normal_by_vertex = {ids[p]:n for p,n in normals.items()}
+corners = [(0,0,0)] * len(mesh.loops)
+for poly,tag in zip(mesh.polygons,groups):
+    if tag=='glass':
+        for i in poly.loop_indices:
+            corners[i] = normal_by_vertex[mesh.loops[i].vertex_index]
+mesh.normals_split_custom_set(corners)
 obj = bpy.data.objects.new('Taycan Y1A • 2019 Turbo S', mesh)
 scene.collection.objects.link(obj)
 obj['wheelbase_mm'] = 2900
@@ -308,7 +363,9 @@ source = ['// Blender 生成。取点脚本与四视线稿见 reference/blueprin
 for tag, values in indices.items():
     if values:
         source.append(f'  {tag}:' + js_array(values, 24) + ',')
-source[-1] = source[-1].rstrip(',')
+assert {coords[p] for p in normals} == set(indices['glass'])
+rows = [f'{coords[p]}:' + json.dumps(n,separators=(',',':')) for p,n in normals.items()]
+source.append('  glassNormals:{\n    ' + ',\n    '.join(rows) + '\n  }')
 source.append('};')
 for name, points in [('Roofline',belt[-1:]+rail[::-1]+belt[:-1]),('SideGlass',lower[-1:]+upper[::-1]+lower[:-1])]:
     profile = [[z/1000,y/1000] for _,y,z in points]
