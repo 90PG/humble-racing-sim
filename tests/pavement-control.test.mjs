@@ -1,14 +1,12 @@
 import test from 'node:test';
+import {createRoamDrive} from '../src/js/application/driver/ai-drive.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
 import * as RallyRuntime from '../src/js/application/runtime.mjs';
 import {clamp,wrapA} from '../src/js/simulation/math.mjs';
 
 const {pavementContact,GameContext}=RallyRuntime;
 const sim=new GameContext().simulation;
-const source=readFileSync(new URL('../src/js/application/driver/460-ai-drive.js',import.meta.url),'utf8');
-const driver=new vm.Script(source+'\nroamDrive');
+
 
 function setup(id,v,surface='tarmac'){
   const spec=sim.CAR_SPECS[id],car=sim.planCar(spec);
@@ -131,8 +129,7 @@ function control(id,v,fps,offset,surface){
   const road={w:7.4,rank:1,oneway:true};
   const track={roads:[road],nation:'nz',junctionBySample:new Map(),samples:points.map(p=>({p,w:7.4,road:0}))};
   const game={track,car,input};
-  const drive=driver.runInNewContext({game,nav,window:{},RallyRuntime,wrapA,clamp,
-    tireGrip:sim.tireGrip,steeringRange:sim.steeringRange});
+  const drive=createRoamDrive({game,nav,window:{},steeringRange:sim.steeringRange}).roamDrive;
   car.position={...points[5],x:offset};
   let overshoot=0,last=0,peak=0;
   for(let i=0;i<6*fps;i++){

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createRoamDrive} from '../src/js/application/driver/ai-drive.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -13,10 +14,7 @@ test('the player passes an empty red signal at the same pace as green',()=>{
   const nav={active:true,route:points.map((_,i)=>i),points,ptr:1,cum:points.map(p=>p.z),hd:points.map(()=>0)};
   const car={position:{x:0,z:19,y:0},yaw:0,yawRate:0,speed:0,spec:{wheelbase:2.5},reset:()=>assert.fail('reset at red')};
   const game={track,car,race:{signalTime:21},input:{state:{}}};
-  const source=readFileSync(new URL('../src/js/application/driver/460-ai-drive.js',import.meta.url),'utf8');
-  const drive=vm.runInNewContext(source+'\nroamDrive',{game,nav,window:{},wrapA:a=>a,
-    clamp:(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),steeringRange:()=>1,
-    ROAM_ROADS:track.roads,RallyRuntime:{pilotPlan,avoidTraffic,startTurn,reverseForRoom}});
+  const drive=createRoamDrive({game,nav,window:{},steeringRange:()=>1}).roamDrive;
   nzAttachStops(track,[{way:42,sx:0,sz:23,fx:0,fz:1,controller:0,axes:2,phase:0}]);
   assert.equal(nzSignalDistance(track,nav,car,21),4);
   drive(.05);

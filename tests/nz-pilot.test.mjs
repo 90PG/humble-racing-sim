@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createRoamDrive} from '../src/js/application/driver/ai-drive.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -300,10 +301,7 @@ test('a motorway with small survey ripples keeps full throttle up to the vehicle
   car.speed=car.spec.topSpeed-.2;
   car.yawRate=0;
   const game={track,car,input:{state:{}}};
-  const source=readFileSync(new URL('../src/js/application/driver/460-ai-drive.js',import.meta.url),'utf8');
-  const drive=vm.runInNewContext(source+'\nroamDrive',{game,nav,window:{},wrapA:a=>a,
-    clamp:(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),steeringRange:()=>.55,
-    RallyRuntime:{pilotPlan,avoidTraffic,startTurn,reverseForRoom}});
+  const drive=createRoamDrive({game,nav,window:{},steeringRange:()=>.55}).roamDrive;
   drive(1/30);
   assert.equal(nav.pilot.speedGoal,car.spec.topSpeed);
   assert.equal(game.input.state.throttle,1);

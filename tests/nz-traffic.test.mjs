@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {createRoamDrive} from '../src/js/application/driver/ai-drive.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
@@ -412,9 +413,7 @@ test('automatic navigation waits behind a stopped NPC and resumes when it moves'
   t.nation='nz';
   const game={track:t,car:player,input:{state:{}},race:{state:'racing'},
     traffic:{track:t,cars:queue}};
-  const code=readFileSync(new URL('../src/js/application/driver/460-ai-drive.js',import.meta.url),'utf8');
-  const drive=vm.runInNewContext(code+'\nroamDrive',{game,nav,window:{},wrapA:a=>a,RallyRuntime:{pilotPlan,avoidTraffic,startTurn,reverseForRoom,rearObstructed},
-    clamp:(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),steeringRange:()=>1,ROAM_ROADS:t.roads});
+  const drive=createRoamDrive({game,nav,window:{},steeringRange:()=>1}).roamDrive;
   for(let i=0;i<900;i++){
     drive(.05);
     assert.equal(game.input.state.throttle,0);
