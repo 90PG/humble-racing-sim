@@ -53,4 +53,4 @@ python3 "$docs/checks.py"
 node --test tests/taycan-mesh.test.mjs tests/vehicle-dimensions.test.mjs tests/vehicle-windows.test.mjs
 ```
 
-[Blender 场景](docs/Taycan.blend)和[导出脚本](docs/model.py)生成 [550 个三角面](docs/mesh-stats.json)。[游戏网格](docs/taycan-mesh.mjs)包含完整轮拱内衬、底板、座舱、灯组和后视镜。导出时检查封闭边、退化面和相交面，允许镜座嵌入车肩和窗框。装车测试覆盖原厂及降低车高后的轮胎间隙、改装尾翼支脚和侧窗覆盖范围。
+[Blender 场景](docs/Taycan.blend)和[导出脚本](docs/model.py)生成 [538 个三角面](docs/mesh-stats.json)。[游戏网格](docs/taycan-mesh.mjs)包含完整轮拱内衬、底板、座舱、灯组和后视镜。导出时检查封闭边、退化面和相交面，允许镜座嵌入车肩和窗框。装车测试覆盖原厂及降低车高后的轮胎间隙、改装尾翼支脚和侧窗覆盖范围。

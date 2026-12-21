@@ -72,10 +72,11 @@ def strip(tag, a, b):
 # ends meet the floor and the sill at the very same vertices.
 arch = [(-420,155),(-420,390),(-364,590),(-210,735),(0,793),
         (210,735),(364,590),(420,390),(420,155)]
+tail_tip = (884,864,-1915)
 shoulder = []
 for axle in (-1450,1450):
     rear = axle < 0
-    widths = [949,964,981,983,982,976,970] if rear else [970,974,978,979,977,968,947]
+    widths = [965,954,981,983,982,976,970] if rear else [970,974,978,979,977,968,947]
     heights = [916,943,971,985,989,974,956] if rear else [923,921,912,892,870,829,799]
     lip = [(w,y,axle+d) for (d,y),w in zip(arch,[widths[0]-32,*widths,widths[-1]-32])]
     # Keep all nine visible lip samples. The concealed inboard wall only
@@ -89,6 +90,10 @@ for axle in (-1450,1450):
         panel('trim',wall[2],wall[1],arc[3],arc[4])
     # The shoulder changes more gradually than the wheel opening.
     ridge = [(widths[i]-22,heights[i],lip[i+1][2]) for i in (0,3,6)]
+    if rear:
+        # Carry the quarter directly to the lamp. The arch return and the
+        # tip lie on one facet instead of two closely spaced uprights.
+        ridge[0] = tail_tip
     for arc,outer in [(lip,ridge[0]),(lip[::-1],ridge[-1])]:
         panel('paint',outer,*arc[1:4])
         panel('paint',ridge[1],outer,*arc[3:5])
@@ -183,7 +188,7 @@ for end,rows in [
         [(845,167,2144),(892,332,2125),(901,640,2035),(454,607,2260),(0,582,2355)],
         [(754,180,2231),(689,288,2302),(754,566,2286),(424,551,2411),(0,545,2455)]]),
     (back,[
-        [(870,220,-2070),(918,386,-2015),(884,864,-1915),(627,950,-2110),(0,956,-2130)],
+        [back[0],(921,386,-2015),tail_tip,belt[0],(0,956,-2130)],
         [(796,253,-2202),(819,426,-2218),(834,865,-2140),(610,901,-2290),(0,906,-2350)],
         [(744,273,-2254),(602,500,-2405),(762,808,-2252),(598,851,-2312),(0,858,-2376)]])]:
     nose = end is front
@@ -191,7 +196,16 @@ for end,rows in [
     corner = (858,815,-2070)
     cheek = (775,708,-2252)
     diffuser_corner = (690,393,-2332)
-    for i,row in enumerate(rows):
+    if not nose:
+        # Only the bumper bend and deck centre need a new vertex here.
+        # The other three points are already on the rear arch and shoulder.
+        bend = rows[0][1]
+        panel('paint',back[0],back[1],bend)
+        panel('paint',back[1],tail_tip,bend)
+        panel('paint',belt[0],rear_base,rows[0][4])
+        end = rows[0]
+    start = 0 if nose else 1
+    for i,row in enumerate(rows[start:],start):
         for j in range(4):
             a,b,c,d = end[j],end[j+1],row[j+1],row[j]
             if nose and i==0 and j==3:
@@ -200,7 +214,7 @@ for end,rows in [
                 panel('paint',corner,b,a,d)
             elif not nose and i==2 and j==1:
                 panel('tail',b,c,corner)
-                panel('tail',rows[0][2],b,corner)
+                panel('tail',tail_tip,b,corner)
                 # Keep the break below the light on the bumper corner.
                 panel('paint',cheek,c,corner,a,d)
             elif not nose and i==2 and j==0:
@@ -231,7 +245,7 @@ for end,rows in [
     # the visible door and window surfaces.
     bottom = (0,end[0][1],2437 if nose else -2410)
     lip_mid = (529,178,2358) if nose else (473,282,-2366)
-    panel('trim',lip_mid,bottom,*floor,*(row[0] for row in rows))
+    panel('trim',lip_mid,bottom,*floor,*(row[0] for row in rows[start:]))
     # Short transverse bands wrap around the corners. Use the same bends
     # for the intake rim and painted skin so no diagonal crosses a crease.
     base = [bottom,lip_mid,end[0]]
