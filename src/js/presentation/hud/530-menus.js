@@ -133,11 +133,14 @@ function closeDriveGarage(){
 function openHomeGarage(detailType=null){
   closeFlyout();
   closePanel();
+  // 已开着再点入口：以当前列表位置为准（详情开着则保持进详情前存的值）
+  if(homeGarageOpen()&&!carDetailType)garageListScroll=$('quick-car').querySelector('.car-scroll').scrollTop;
   hideCarDetail();
   $('quick-car').classList.remove('hidden');
   $('home-screen').inert=true;
   renderGarageCars();
-  $('quick-car').querySelector('.car-scroll').scrollTop=0;
+  // 选车收卡后再开车库回到上次的列表位置，不拍回顶（首开 garageListScroll=0 即顶部）
+  $('quick-car').querySelector('.car-scroll').scrollTop=garageListScroll;
   if(detailType)showCarDetail(detailType);
   else $('quick-car').focus({preventScroll:true});
 }
@@ -145,6 +148,8 @@ function homeGarageOpen(){return!$('quick-car').classList.contains('hidden')}
 function closeHomeGarage(){
   const card=$('quick-car');
   if(!homeGarageOpen())return;
+  // 收卡前记下列表位置（详情开着时以进详情前存的为准），下次开车库恢复
+  if(!carDetailType)garageListScroll=card.querySelector('.car-scroll').scrollTop;
   const previous=carDetailType;
   if(card.contains(document.activeElement))document.activeElement.blur();
   card.classList.add('hidden');
@@ -498,8 +503,10 @@ function changeCarFilter(key,value){
     $('quick-car').querySelector('.car-scroll').scrollTop=0;
   }else renderHomeCars(false,true);
 }
-function syncHomeRow(row,scroll,reveal){
+function syncHomeRow(row,scroll,reveal,top){
   row.scrollLeft=scroll;
+  // 竖排网格（NZ 主页车库 #home-cars）重渲后保持纵向位置：选车/切页签重建 innerHTML 不再跳回顶
+  if(top!=null)row.scrollTop=top;
   const selected=row.querySelector('.on');
   if(reveal&&selected){
     const cardRect=selected.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
@@ -510,7 +517,7 @@ function syncHomeRow(row,scroll,reveal){
   updateHomeArrows(row);
 }
 function renderHomeCars(reveal=false,resetScroll=false){
-  const row=$('home-cars'),scroll=resetScroll?0:row.scrollLeft,view=carMatches();
+  const row=$('home-cars'),scroll=resetScroll?0:row.scrollLeft,top=resetScroll?0:row.scrollTop,view=carMatches();
   homeCarControls??=RallyRuntime.installCarFilters($('home-car-browser'),carCriteria,changeCarFilter);
   homeCarControls(view);
   row.innerHTML=view.results.map(({id,drive,ps,mass,seconds})=>{
@@ -519,7 +526,7 @@ function renderHomeCars(reveal=false,resetScroll=false){
       :carCriteria.sort==='ratio'?Math.round(ps*1000/mass)+' PS/t · '+ps+' PS':ps+' PS · '+mass+' kg';
     return `<div class="home-card${sel?' on':''}"><button type="button" class="hc-pick" data-home-car="${id}" aria-pressed="${sel}"><em>${DRIVE_LABELS[drive][1]}</em>${img?`<img src="${img}" alt="" draggable="false">`:''}<span class="hc-txt"><b>${tag}</b><span>${stats}</span></span></button><button type="button" class="hc-custom" data-home-custom="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>`;
   }).join('');
-  syncHomeRow(row,scroll,reveal);
+  syncHomeRow(row,scroll,reveal,top);
 }
 // 卡片显示顺序：随机拉力 → 真实赛道 → 自由漫游（不改 STAGES 数组序——nextStage 巡游依赖它）
 const STAGE_DISPLAY=(()=>{const r=[],rr=[],o=[];STAGES.forEach((s,i)=>{if(!siteStageOk(s))return;(s.roam?o:s.real?rr:r).push(i)});return r.concat(rr,o)})();

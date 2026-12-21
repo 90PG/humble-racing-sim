@@ -59,7 +59,9 @@ function planeCardHTML(){
   </div>`;
 }
 function renderGarageCars(){
-  const box=$('car-choices'),view=carMatches();
+  const box=$('car-choices'),view=carMatches(),scrollBox=box.closest('.car-scroll');
+  // 列表可见时的原地重渲（切语言）不丢滚动位置；隐藏态 scrollTop 恒为 0，恢复交给 hideCarDetail/openHomeGarage
+  const keep=carDetailType?0:scrollBox.scrollTop;
   garageCarControls??=RallyRuntime.installCarFilters($('quick-car'),carCriteria,changeCarFilter);
   garageCarControls(view);
   garageSnapshots();
@@ -82,6 +84,7 @@ function renderGarageCars(){
     const photo=GARAGE_IMAGES[img.dataset.carImg];
     if(photo)img.src=photo;
   }
+  if(keep)scrollBox.scrollTop=keep;
   syncChoice('car',settings.car);
 }
 // —— 详情视图：点「自定义」进来，参数即时反映当前调校（applySetup 已写回 spec），调校就地编辑 ——
