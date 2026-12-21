@@ -57,6 +57,8 @@ export {nzSignalMaterials,nzSignalMeshes,nzSignMeshes} from '../presentation/thr
 export {bindThree} from '../presentation/three-renderer/three-context.mjs';
 export {createCarObject} from '../presentation/three-renderer/car-object.mjs';
 export {popupStep,contactShadow} from '../presentation/three-renderer/car-body.mjs';
+export {createCarUi} from '../presentation/hud/car-ui.mjs';
+export {createKeyboardInput} from './input/keyboard-input.mjs';
 export {installPauseIcons,wheelIcon} from '../presentation/hud/pause-map.mjs';
 export {installReplay} from '../presentation/replay.mjs';
 export {createPrewarmer} from './prewarm.mjs';

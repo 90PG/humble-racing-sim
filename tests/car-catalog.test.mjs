@@ -1,7 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
 import {CAR_BRAND_ORDER, CAR_CATALOG, CAR_FACETS, CAR_GROUPS, CAR_SORTS, carFilterLabel, createCarCatalog} from '../src/js/presentation/hud/car-catalog.mjs';
 import {t, setLang} from '../src/js/infrastructure/i18n/index.mjs';
 
@@ -13,8 +11,8 @@ async function garage() {
   const {GameContext, CAR_ORDER} = await import('../src/js/application/runtime.mjs');
   const game = new GameContext();
   const {CAR_SPECS, CAR_PROTO, engineTorque, upgradeSig} = game.simulation;
-  const hud = readFileSync(new URL('../src/js/presentation/hud/540-car-ui.js', import.meta.url), 'utf8');
-  const peaks = vm.runInNewContext(hud + '\nspecPeaks', {engineTorque});
+  const {createCarUi} = await import('../src/js/presentation/hud/car-ui.mjs');
+  const peaks = createCarUi({engineTorque}).specPeaks;
   const browse = createCarCatalog({order:CAR_ORDER, specs:CAR_SPECS, prototypes:CAR_PROTO, peaks, upgradeSig});
   return {game, browse, peaks, order:CAR_ORDER};
 }
@@ -38,7 +36,7 @@ test('each selectable model is classified and every control has a localized labe
     const spec = game.simulation.CAR_SPECS[id];
     assert.equal(engine === 'electric', !!spec.electric);
     assert.equal(item.drive, spec.drive);
-    assert.equal(item.cylinders, spec.bicycle ? 'pedal' : String(spec.cyl));
+    assert.equal(item.cylinders, spec.bicycle ? 'pedal' : spec.rotors ? 'rotary' : String(spec.cyl));
     for (const [field, options] of Object.entries(CAR_FACETS)) {
       assert.ok(options.includes(field === 'engine' ? engine : item[field]), id + ' ' + field);
     }
@@ -69,6 +67,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
+      ['Mazda RX8','rx8'], ['RX-8 Type S','rx8'], ['SE3P','rx8'], ['13B-MSP','rx8'], ['双转子','rx8'],
       ['GT86 2012','gt86'], ['Toyota 86 GT Limited','gt86'], ['ZN6','gt86'], ['GR86 RZ','gr86'], ['ZN8','gr86'],
       ['NHW20','nhw20'], ['Prius Gen 2','nhw20'], ['二代普锐斯','nhw20'], ['普锐斯二代','nhw20'],
       ['ZVW30','liftback10'], ['Prius Gen 3','liftback10'], ['三代普锐斯','liftback10'], ['普锐斯三代','liftback10'],
@@ -149,6 +148,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['nc',1120,'rwd',6,170,7000,189,5000],
     ['nd',1064,'rwd',6,184,7000,205,4000],
     ['gt86',1230,'rwd',6,200,7000,205,6400],
+    ['rx8',1310,'rwd',6,250,8500,216,5500],
     ['gr86',1270,'rwd',6,235,7000,250,3700],
     ['gti7',1306,'fwd',6,220,4500,350,1500],
     ['golf7r',1431,'awd',6,300,5550,380,1800],
@@ -174,6 +174,19 @@ test('production road cars deliver their rated output at the crank and retain th
       assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
     }
   }
+});
+
+test('RX-8 has a separate rotary filter and a six-speed Type S driveline', async () => {
+  const {game, browse, peaks} = await garage();
+  const sp = game.simulation.CAR_SPECS.rx8;
+  assert.deepEqual(ids(browse({cylinders:'rotary', drive:'rwd', engine:'na'})), ['rx8']);
+  assert.ok(!ids(browse({cylinders:'4'})).includes('rx8'));
+  assert.equal(sp.rotors,2);
+  assert.deepEqual(sp.gears,[3.760,2.269,1.539,1.187,1,.843]);
+  assert.equal(sp.final,4.444);
+  assert.equal(sp.reverseRatio,3.564*sp.final);
+  const {pKw,pR} = peaks(sp);
+  assert.deepEqual([pKw,pR],[184,8500]);
 });
 
 test('Japanese 86s share manual ratios but keep separate setups and engine curves', async () => {

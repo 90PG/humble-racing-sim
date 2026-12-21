@@ -1,17 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
 import {GameContext,clamp,stepDigitalDriving} from '../src/js/application/runtime.mjs';
-
-const inputCode=fs.readFileSync(new URL('../src/js/application/input/472-input.js',import.meta.url),'utf8');
+import {createKeyboardInput} from '../src/js/application/input/keyboard-input.mjs';
 function driver({id='c6z06',kmh=0,surface='wet',front=surface,hz=60,esc=2,tc=2}={}){
   const game=new GameContext(),sim=game.simulation,sp=sim.CAR_SPECS[id];
   const car=sim.planCar(sp),wheels=sim.vehicleWheels(sp,(x,z)=>z>0?front:surface);
   car.speed=kmh/3.6;car.wheelOmega.fill(car.speed/sp.wheelR);
   const events={},settings=game.settings,assists={manual:true,abs:true,esc,tc};
-  const input=vm.runInNewContext(inputCode+'\nmakeInput()',{
-    settings,game,clamp,stepDigitalDriving,navigator:{},document:{querySelectorAll:()=>[]},
+  const input=createKeyboardInput({
+    settings,game,navigator:{},document:{querySelectorAll:()=>[]},
     $:()=>null,addEventListener:(name,fn)=>events[name]=fn
   });
   function key(code,down=true){
