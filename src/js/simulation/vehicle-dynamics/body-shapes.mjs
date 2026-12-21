@@ -284,14 +284,15 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
 // 截面与前杠接缝见 reference/blueprints/Mazda-MX-5-NA8C/docs/model.py。
 function naRoadster(specV){
   return roadsterShape({
-    rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,softTopCover:true,headIntensity:.51,
+    rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,softTopCover:true,headIntensity:.51,archGap:.07,
     sill:.138,frontSill:.22,rearSill:.247,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
     // The side drawing dips through the centre of the door, then rises into the rear arch.
     cockpitStations:[-.893,.419],
-    sections:[[-1.544,.85,.69],[-1.1325,.85,.69],[-.893,.796,.65,.018],
-      [-.13,.765,.65,.018],[.419,.78,.65,.018],[1.1325,.79,.69],[1.525,.715,.612]],
+    sections:[[-1.544,.85,.69,.046],[-1.1325,.85,.69],[-.893,.796,.65,.018],
+      [-.13,.765,.65,.018],[.419,.78,.65,.018],[1.1325,.79,.69],
+      [1.303,.759357,.69],[1.525,.715,.612]],
     // NA6CE 比 NA8C 长 15 mm，按同轴距估在后杠上。
-    tail:{z:specV?-2.0035:-2.0185,bend:.602,curve:[.305,.037],corner:.23,
+    tail:{z:specV?-2.0035:-2.0185,bend:.602,curve:[.305,.093],corner:.286,
       outline:[[.334,.612,.658],[.376,.572,.699],[.602,.572,.699],[.655,.579,.69],[.698,.605,.659]],
       // 后围在横向接缝下凸出，低处按侧视图向前收至后杠底边。
       rows:[[.802,.099],[.513,.093],[.464,0],[.438,.004],[.395,.006],[.319,.045],[.247,.107]]},

@@ -66,6 +66,95 @@ export function buildSwiftNose(vertices,shape,sections,lower,panels){
   finish();
 }
 
+export function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge,importedNose){
+  const [outer,yRear,zRear]=shoulder;
+  const count=shape.noseEdge.length;
+  const depth=shape.noseSlope?.[1]??0;
+  const top=shape.noseEdge.map(([x,z])=>[x,carHoodHeight(shape,z-depth),z-depth]);
+  const shoulderLine=shape.noseSlope?shape.noseEdge.map(([x,z],i)=>{
+    const y=carHoodHeight(shape,z)-shape.noseSlope[0];
+    return [x===0?0:carBodySideWidth(x,top[i][1],y,shape.sideTaper),y,z];
+  }):top;
+  const rear=top.map(([x],i)=>[i===count-1?outer:x,yRear,zRear]);
+  const noseRows=shape.noseSideProfile?.map(([height,setback])=>shape.noseEdge.map(([x,z],i)=>[
+    x===0?0:carBodySideWidth(x,top[i][1],height,shape.sideTaper),height,z-setback
+  ]));
+  // 保险杠和翼子板向内收同一个坡度，转角两侧的面各自共面。
+  const base=noseRows?.at(-1)??shoulderLine.map(([x,y,z])=>[
+    x===0?0:carBodySideWidth(x,y,shape.frontSill,shape.sideTaper),shape.frontSill,z-(shape.valanceInset??0)
+  ]);
+  const under=base.map(([x,y],i)=>i===count-1?shoulderLow:[x,y,zRear]);
+  const mirror=([x,y,z])=>[-x,y,z];
+  const pair=(a,b,c,d)=>{
+    carQuad(vertices,a,b,c,d);
+    carQuad(vertices,mirror(d),mirror(c),mirror(b),mirror(a));
+  };
+  if(flankEdge!==shoulder&&shape.noseSlope){
+    // 中央没有折点，横跨中线各用一个四边形，外侧沿车鼻轮廓收口。
+    const tri=(a,b,c)=>vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
+    const band=(a,b)=>carQuad(vertices,mirror(a),a,b,mirror(b));
+    // 独立机盖网格包含灯座上沿到前杠腰线之间的面，保留原有下包围。
+    if(shape.bonnetMesh)carMeshPart(shape.bonnetMesh,'paint',shape.bonnetMesh.hinge?importedNose:vertices);
+    else band(top[1],shoulder);
+    band(shoulderLow,base[1]);
+    if(noseRows){
+      const rows=[shoulderLine,...noseRows];
+      for(let j=1;j<rows.length;j++){
+        pair(rows[j][0],rows[j][1],rows[j-1][1],rows[j-1][0]);
+        for(let i=2;i<count;i++)pair(rows[j][i-1],rows[j][i],rows[j-1][i],rows[j-1][i-1]);
+      }
+    }else{
+      band(base[1],shoulderLine[1]);
+      if(!shape.bonnetMesh)band(shoulderLine[1],top[1]);
+    }
+    for(let i=2;i<count;i++){
+      if(!shape.bonnetMesh)tri(shoulder,top[i-1],top[i]);
+      if(i>2)tri(base[1],base[i],base[i-1]);
+      if(!noseRows)pair(base[i-1],base[i],shoulderLine[i],shoulderLine[i-1]);
+      if(!shape.bonnetMesh)pair(shoulderLine[i-1],shoulderLine[i],top[i],top[i-1]);
+    }
+    const tip=top.at(-1),belt=shoulderLine.at(-1),foot=base.at(-1);
+    tri(base[1],shoulderLow,foot);
+    if(!shape.bonnetMesh){
+      tri(flankEdge,shoulder,tip);
+      tri(flankEdge,tip,belt);
+      tri(shoulderLow,flankEdge,belt);
+    }else if(noseRows){
+      // The front fascia folds back below the nose. Close the strip from its outer edge
+      // to the front wing so the new side profile leaves no open panel behind it.
+      const edge=[belt,...noseRows.map(row=>row.at(-1))];
+      const sideAt=height=>{
+        const t=clamp((height-shoulderLow[1])/(belt[1]-shoulderLow[1]),0,1);
+        return [lerp(shoulderLow[0],belt[0],t),height,lerp(shoulderLow[2],belt[2],t)];
+      };
+      for(let i=1;i<edge.length;i++){
+        const lower=edge[i],upper=edge[i-1];
+        const sideLower=sideAt(lower[1]),sideUpper=sideAt(upper[1]);
+        if(i===1)tri(lower,sideLower,upper);
+        else pair(lower,sideLower,sideUpper,upper);
+      }
+    }else{
+      tri(shoulderLow,belt,foot);
+    }
+    return;
+  }
+  for(let i=1;i<count;i++){
+    pair(rear[i],rear[i-1],top[i-1],top[i]);
+    pair(base[i-1],base[i],shoulderLine[i],shoulderLine[i-1]);
+    if(shape.noseSlope)pair(shoulderLine[i-1],shoulderLine[i],top[i],top[i-1]);
+  }
+  pair(shoulderLow,shoulder,top.at(-1),base.at(-1));
+  if(shape.noseSlope){
+    const a=base.at(-1),b=top.at(-1),c=shoulderLine.at(-1);
+    vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
+  }
+  for(let i=1;i<count;i++){
+    pair(under[i-1],under[i],base[i],base[i-1]);
+  }
+}
+
+// NB 的机盖在两道翼子板之间形成浅谷。中央隆起从前轴后 285 mm
+// 开始，在前轴前 275 mm 收平。前后端分别落在两侧低点所在的平面上。
 export function buildRoadsterHood(vertices,shape,sections){
   const [cowl,arch,tip]=sections.slice(-4,-1).map(([p])=>p);
   const low=roadsterHoodEdge(shape,arch),end=roadsterHoodEdge(shape,tip);

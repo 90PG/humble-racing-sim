@@ -2589,14 +2589,17 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
       if(front&&!shape.noseProfile)continue;
       const [z,,h,,drop]=shape.body.at(front?-2:1);
       const offsets=front?[-.03,-.005,.005,.012]:[.07,.03,-.01,-.032];
+      const groups=!front&&id.startsWith('na')?[[.07,.03],[-.01,-.032]]:[offsets];
       for(const side of [-1,1])for(const y of [h-drop*.45,h-drop*.8,h-drop-.028]){
-        let previous;
-        for(const offset of offsets){
-          ray.set(new T.Vector3(2*side,y,z+offset),new T.Vector3(-side,0,0));
-          const [hit]=ray.intersectObject(body);
-          assert.ok(hit,id+' open fender');
-          if(previous)assert.ok(previous.angleTo(hit.face.normal)<.001,id+' pinched fender at '+[y,z+offset]);
-          previous=hit.face.normal;
+        for(const offsets of groups){
+          let previous;
+          for(const offset of offsets){
+            ray.set(new T.Vector3(2*side,y,z+offset),new T.Vector3(-side,0,0));
+            const [hit]=ray.intersectObject(body);
+            assert.ok(hit,id+' open fender');
+            if(previous)assert.ok(previous.angleTo(hit.face.normal)<.001,id+' pinched fender at '+[y,z+offset]);
+            previous=hit.face.normal;
+          }
         }
       }
     }

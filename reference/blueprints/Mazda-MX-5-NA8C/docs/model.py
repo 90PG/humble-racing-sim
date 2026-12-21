@@ -47,6 +47,7 @@ def section(z,h,belt,inset=0):
 
 cowl,_ = section(419,780,650,18)
 arch,wing = section(1132.5,790,690)
+shoulder,shoulder_edge = section(1303,759.357,690)
 tip,edge = section(1525,715,612)
 low = (edge[0]-(612-220)*.08,220,1525)
 
@@ -59,7 +60,8 @@ for a,b in [(cowl,back),(back,end),(end,inner)]:
     band(a,b)
 panel(up, valley,cowl,back,end,inner,outer,arch,cowl)
 panel(up, arch,outer,tip)
-panel((1,1,0), wing,arch,tip,edge)
+panel((1,1,0), wing,arch,shoulder,shoulder_edge)
+panel((1,1,0), shoulder_edge,shoulder,tip,edge)
 
 # The two lids share a horizontal hinge through the rear edge. The sloping
 # front edge follows the wing in plan. A 5 mm dark reveal surrounds the lid.
@@ -98,9 +100,9 @@ for i in range(12):
 panel(forward,*circle,group='head')
 
 # Plan at the belt. The lower bumper is generated from these same stations.
-plan = [(0,1951.5),(190,1951.5),(540,1851.5),(676,1751.5),(720,1682)]
+plan = [(0,1951.5),(190,1951.5),(540,1851.5),(600,1825),(676,1782),(720,1697)]
 lip, waist = [], []
-for (x,z),top_x in zip(plan[1:], (190,540,650,690), strict=True):
+for (x,z),top_x in zip(plan[1:], (190,540,600,650,690), strict=True):
     y = 715+(475-715)*(z-1525)/(1951.5-1525)
     height = y+122*240/426.5
     # Keep the brow ahead of the closed lid, avoiding a backwards-facing fold.
@@ -108,12 +110,12 @@ for (x,z),top_x in zip(plan[1:], (190,540,650,690), strict=True):
     waist.append((x-.08*(height-y+22),y-22,z))
 band(a,lip[0])
 panel(up,a,b,lip[1],lip[0])
-panel(up,b,tip,lip[2],lip[1])
-panel(up,tip,lip[3],lip[2])
+panel(up,b,tip,lip[4],lip[3],lip[2],lip[1])
 band(waist[0],lip[0])
-for i in range(3):
+for i in range(len(lip)-1):
     panel(forward,waist[i],waist[i+1],lip[i+1],lip[i])
-panel((1,0,0),edge,tip,lip[3],waist[3],low)
+nose_corner = (800,600,1504)
+panel((1,0,0),nose_corner,edge,tip,lip[-1],waist[-1],low)
 
 # Slim position lamps are flat panels clipped to the individual fascia facets.
 marker_outline = [(320,536),(332,521),(356,514),(578,514),

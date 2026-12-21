@@ -23,7 +23,7 @@
 
 以侧视轮心中点 x=281.5、地面 y=172 定位。前风挡上框最高处距地约 163 px，折合 1150 mm。正、后视分别约为 1164 和 1178 mm，三个投影因原图线宽和视图差异不能精确重合。NA6CE、NA8C 的开篷外框共取 1160 mm。俯视轴间中点为 (284.35, 133)，车身中线上玻璃前后边界约在 x=193 和 x=267。玻璃下沿比顶沿更向前弯。A 柱有独立后缘，柱后保留固定三角窗和通向车门的细框。
 
-模型用车漆和深色内衬封闭窗框截面，只有玻璃使用连续法线。车门内沿经过中间截面，座舱一直敞开至仪表台。机盖和前翼子板在前轴截面共用离地 790 mm 的接点。两款整车各 866 个车身三角面，排除车轮与驾驶员。
+模型用车漆和深色内衬封闭窗框截面，只有玻璃使用连续法线。车门内沿经过中间截面，座舱一直敞开至仪表台。机盖和前翼子板在前轴截面共用离地 790 mm 的接点。两款整车各 858 个车身三角面，排除车轮与驾驶员。
 
 在项目根目录运行 `blender -b -t 2 --python-exit-code 1 -P reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py`。脚本使用本地 NA8C 和 NB1 的四视图分别保存场景，检查窗框闭合、法线和相交情况后生成 `src/js/simulation/vehicle-dynamics/mx5-windscreens.mjs`。运行 `node --test tests/na-body.test.mjs` 可在游戏装配后复核两代轮廓和接缝。
 
@@ -45,8 +45,8 @@
 
 闭合翻灯盖增加细缝线，对应俯视图中的盖板边界。示宽灯以平面贴合保险杠各面，测试检查硬边法线、车身间隙和翻灯时的位置固定。照片用于核对翻灯状态下的灯座比例与折面观感。
 
-前杠最前截面高为 475 mm，与 Blender 车头脚本一致。下进气口沿实际前杠三角面裁切后向前偏移 5 mm，避免跨转角的面穿入车漆并被遮成三个开口。`tests/na-body.test.mjs` 检查弧线、窗框接合、玻璃法线、车身与示宽灯平面法线、示宽灯贴合、翻灯状态下灯位固定、前杠接缝和进气口连续性。
+前杠最前截面高为 475 mm，与 Blender 车头脚本一致。下进气口沿实际前杠三角面裁切后向前偏移 5 mm，避免跨转角的面穿入车漆并被遮成三个开口。顶视前角在轴间中点前 1303 mm 处接全宽腰线，前翼用独立硬折点收至灯角；后轮拱后沿内收 46 mm，后围中央与外角分别用硬折线接回线稿。轮拱包络间隙取 70 mm，完整转向与最低悬挂测试不得穿胎。`tests/na-body.test.mjs` 检查正侧视截面、前后顶视轮廓、窗框接合、玻璃法线、车身与示宽灯平面法线、示宽灯贴合、翻灯状态下灯位固定、前杠接缝和进气口连续性。
 
-[车头 Blender 场景](docs/NA.blend)和[建模脚本](docs/model.py)包含前翼、机盖、升灯和示宽灯。项目根目录执行 `blender -b -t 2 -P reference/blueprints/Mazda-MX-5-NA8C/docs/model.py` 可重新生成车头场景和 `na-nose.mjs`。侧后方截面由 `body-shapes.mjs` 中的 `naRoadster` 定义，敞篷车装配在 `car-body.mjs` 完成。调整机盖、前轮拱或前杠接缝时须同步脚本截面。
+[车头 Blender 场景](docs/NA.blend)和[建模脚本](docs/model.py)包含前翼、机盖、升灯和示宽灯。项目根目录执行 `blender -b -t 2 -P reference/blueprints/Mazda-MX-5-NA8C/docs/model.py` 可重新生成车头场景和 `na-nose.mjs`。侧后方截面由 `body-shapes.mjs` 中的 `naRoadster` 定义，敞篷车装配在 `car-object.mjs` 与 `car-shells.mjs` 完成。调整机盖、前轮拱或前杠接缝时须同步脚本截面。
 
 [风挡四视图](checks/model-windscreen.png) · [两代风挡修改前后](checks/model-comparison.png) · [返回车型索引](../README.md)

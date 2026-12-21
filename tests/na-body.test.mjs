@@ -54,6 +54,23 @@ test('NA front bumper follows the nose draw-in and lower return',()=>{
   }
 });
 
+test('NA front and rear plan outlines follow the drawing through the corner stations',()=>{
+  const scale=556/3.955,expected=[[.6,28,553],[.65,31,548],[.7,43,536],[.75,55,516],[.8,73,491],[.837,101,451]];
+  for(const [id,{shell}] of Object.entries(models)){
+    shell.updateMatrixWorld(true);
+    const vertices=[];
+    for(const mesh of [shell.children[0],shell.getObjectByName('NA painted front clip')]){
+      const position=mesh.geometry.attributes.position;
+      for(let i=0;i<position.count;i++)vertices.push(vector(position,i).applyMatrix4(mesh.matrixWorld));
+    }
+    for(const [x,front,rear] of expected){
+      const [a,b]=section(vertices,({x,z})=>[x*scale,284.35-z*scale],x*scale);
+      assert.ok(Math.abs(a-front)<3.5,id+' front plan at '+x+': '+a+' / '+front);
+      assert.ok(Math.abs(b-rear)<12,id+' rear plan at '+x+': '+b+' / '+rear);
+    }
+  }
+});
+
 const mx5={...models,...nbModels};
 function screenParts(shell){
   shell.updateMatrixWorld(true);
