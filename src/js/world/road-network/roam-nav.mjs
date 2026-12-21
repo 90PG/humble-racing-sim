@@ -1405,7 +1405,7 @@ const soakApi={
     this.hist.push(c);if(this.hist.length>200)this.hist.splice(0,50)},
   status(){const now=Date.now();
     return {on:this.on,hours:+((now-this.t0)/36e5).toFixed(2),routes:this.routes,km:+this.km.toFixed(1),
-      stuck:this.stuck,resets:this.resets,skips:this.skips,offroad:this.offroad,picks:this.picks,
+      stuck:this.stuck,resets:this.resets,skips:this.skips,offroad:this.offroad,offroute:this.offroute||0,picks:this.picks,
       pickFail:this.fail,spots:this.spots.length,pos:deps.game.car?{x:+deps.game.car.position.x.toFixed(0),z:+deps.game.car.position.z.toFixed(0),
         y:+deps.game.car.position.y.toFixed(1),v:+Math.abs(deps.game.car.speed).toFixed(1),
         rd:deps.ROAM_ROADS[deps.game.track.samples[deps.game.car.trackIndex]?.road]?.label||''}:null,

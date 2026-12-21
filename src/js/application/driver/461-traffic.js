@@ -141,6 +141,20 @@ function roomTraffic({role,round,seed,windows,nation=NATIONS.nz,current=()=>true
 }
 function updateTraffic(dt){
   if(dt<=0)return;
+  if(params.get('npcDebug')==='1'&&!globalThis.__npcHook){
+    globalThis.__npcHook=true;
+    const orig=console.warn;
+    console.warn=(...a)=>{(globalThis.__warns??=[]).push(a.map(String).join(' ').slice(0,240));orig.apply(console,a)};
+  }
+  if(globalThis.__npcHook)globalThis.__npc={
+    avail:trafficAvailable(),
+    streets:!!game.track?.streets,
+    trafficFlag:!!game.track?.streets?.traffic,
+    flow:!!game.traffic,
+    pop:game.traffic?.population?.length??-1,
+    cars:game.traffic?.cars?.length??-1,
+    stops:game.traffic?.lines?game.traffic.lines.map(l=>[l.a.length,l.b.length]).filter(p=>p[0]||p[1]).length:-2,
+    mode:settings.traffic};
   if(params.get('worldReplay')==='1'&&!game.worldReplay){
     game.worldReplay=RallyRuntime.createWorldRecorder({enabled:true});
     game.worldReplayRoom='local-'+Math.random().toString(36).slice(2);

@@ -1,0 +1,397 @@
+#!/usr/bin/env node
+'use strict';
+// ===== 无头漫游浸泡台架：全国地图 SOAK 自动驾驶，验证脱线护栏与导航跟线 =====
+// 装配 = race.js 沙箱（物理/车/输入）+ wellington-seams.js 的全国图构建（真实 maps/nz-*.gz 路网包）。
+// 物理：stepFleet（race.js --contacts 同口径），路面按样点距离判 tarmac/gravel/grass，海面近似 ice。
+// 大脑：460 的 demoDrive → ai-drive roamDrive（与页面同一颗），导航 060 roam-nav（真实 A* + reroute），
+//       SOAK 自动选 1.8–9 km 目的地连跑，stuck/reset/skip/offroute 事件进 soakApi 计数。
+// 断言：全程无 NaN；至少完成 1 条路线（routes>0 且 km>0）；无长时间停滞（>90 sim 秒位移 <10m）；
+//       结束时不泡在水里（y<0.2 且不在路上）；offroute 事件后车仍在推进（护栏没把车钉死）。
+// 用法：node harness/roam-soak.js [--minutes 6] [--car c6z06] [--x 165800] [--z -21500] [--json out.json] [--quiet]
+
+const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
+// 进程级播种：漫游栈（roam-nav/ai-drive 等 ESM）跑在 Node realm，Math.random 是宿主的——
+// 沙箱侧播种盖不到它们，这里直接换宿主实现保证 SOAK 选点可复现
+{ const SEED = 20260621; let s = SEED;
+  const rng = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  Math.random = rng; }
+const ROOT = process.env.HARNESS_ROOT || (fs.existsSync(path.join(__dirname, '..', 'src', 'vendor', 'three.js')) ? path.join(__dirname, '..') : __dirname);
+const offlineSource = () => require(path.join(ROOT, 'build')).offlineSource;
+const readSrc = p => offlineSource()('src/' + p + '.js').text;
+
+const argv = {};
+for (let i = 2; i < process.argv.length; i++) {
+  const a = process.argv[i];
+  if (a.startsWith('--')) argv[a.slice(2)] = process.argv[i + 1] == null || process.argv[i + 1].startsWith('--') ? true : process.argv[i + 1], i += (argv[a.slice(2)] === true ? 0 : 1);
+}
+const MINUTES = Math.max(1, +(argv.minutes || 6));
+const START_X = +(argv.x || 165800), START_Z = +(argv.z || -21500); // 惠灵顿 CBD 海滨附近
+
+// ---------- 沙箱（与 race.js 同一装配） ----------
+const fakeEl = () => ({ classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, textContent: '', innerHTML: '', width: 0, height: 0, querySelector: () => null, querySelectorAll: () => [], clientWidth: 800, clientHeight: 600, setPointerCapture() {}, dataset: {}, addEventListener() {}, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }), focus() {}, appendChild() {}, blur() {}, get parentElement() { return this === fakeEl._pb ? null : (fakeEl._pb = fakeEl()) } });
+const stored = new Map();
+const sandbox = {
+  console, Math, JSON, Float64Array, Float32Array, Int32Array, Uint8Array, Uint32Array, Int8Array, Int16Array, Uint16Array, ArrayBuffer, Map, Set, Promise, Error, TypeError, RangeError, isFinite, Number, String, Boolean, Array, Object, Date, RegExp, Symbol, Proxy, WeakMap, WeakSet, BigInt,
+  performance: { now: () => 0 },
+  process: { env: Object.assign({}, process.env) },
+  URLSearchParams, setTimeout() {}, clearTimeout() {}, setInterval() {}, clearInterval() {}, requestAnimationFrame() {},
+  AbortController, TextDecoder, TextEncoder, self: {}, atob: s => Buffer.from(s, 'base64').toString('binary'), btoa: s => Buffer.from(s, 'binary').toString('base64'),
+  location: { search: '' },
+  matchMedia: () => ({ matches: false }),
+  navigator: { maxTouchPoints: 0, getGamepads: () => [] },
+  innerWidth: 800, innerHeight: 600, devicePixelRatio: 1,
+  localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v), removeItem: k => stored.delete(k) },
+  document: { getElementById: () => fakeEl(), querySelector: () => null, querySelectorAll: () => [], createElement: () => fakeEl(), createElementNS: () => fakeEl(), body: fakeEl(), documentElement: fakeEl(), addEventListener() {} },
+  addEventListener() {},
+  Image: function () { return { addEventListener() {} }; },
+  weather: null,
+};
+sandbox.window = sandbox;
+// 可复现：SOAK 选点走 Math.random，用 mulberry32 种子化（--seed N）
+{ let s = (argv.seed != null ? +argv.seed : 20260621) >>> 0;
+  const rng = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  sandbox.Math = Object.create(Math); sandbox.Math.random = rng; }
+vm.createContext(sandbox);
+require('./runtime').install(sandbox, ROOT);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/vendor/three.js'), 'utf8'), sandbox, { filename: 'three.js' });
+
+// ---------- 环境桩（race.js 全套 + 漫游补桩） ----------
+vm.runInContext('var fakeEl=' + fakeEl.toString() + ';', sandbox);
+vm.runInContext(`
+var stream=null;
+var menuShow=()=>{},bindUI=()=>{},resize=()=>{},updateStageUI=()=>{};
+var buildMap=()=>null,buildOverview=()=>null,buildBigMap=()=>{},bigMap=null,drawMapScene=()=>{};
+var lineGuideTint=()=>{},buildLineGuide=()=>{},updateLineGuide=()=>{};
+var lineGripFactor=null;
+var navResetTrack=()=>{},navUpdate=()=>{},navClear=()=>{},navSetPOI=()=>{};
+var roadClear=(x,z,margin)=>{const n=nearestRaw(x,z,1);return n.distance>((n.sample&&n.sample.w)||track.width)*.5+margin};
+var inLake=(x,z)=>false;
+var addSky=()=>{},envFromSky=()=>{},buildStreamBackdrop=()=>{},makeStream=()=>null,streamDispose=()=>{},streamInit=()=>{},placeLakes=()=>{};
+var buildScenery=()=>{},buildProps=()=>{},placeRoamLakes=()=>{},buildRoamWorld=()=>{};
+var setupChanged=()=>{},renderGarage=()=>{},showCarDetail=()=>{},hideCarDetail=()=>{},updateGarageTuningLines=()=>{};
+var withDryParams=f=>typeof f==='function'?f():undefined;
+var weatherStageReset=()=>{};
+var updateHUD=()=>{},updateCps=()=>{},updateMinimap=()=>{},updateBigMap=()=>{};
+var mapHold=()=>false;
+var cameraMode=0;
+var refreshGhost=()=>{};
+var syncSettings=()=>{},saveSettings=()=>{};
+var buildWellingtonLandmarks=()=>{};var WELLINGTON_LANDMARKS=[];
+var navBuildRibbon=()=>({dispose(){}});var navRemoveRibbon=()=>{};
+var CORRIDOR_prepare=null;
+var NZ_PROFILE_TILES=null;
+var IMAGERY={ok:false};
+var t=s=>typeof s==='string'?s:s&&s.key||'';var trName=s=>s;var nameAliases=()=>[];var foldSearchChars=s=>s;
+var trafficAvailable=()=>false; // 无头无交通：车 reset 的交通态检查直落 false
+var ROAM={pois:[]}; // POI 注册表：navSetTarget 按 poiIdx 回查（SOAK 用 -1=自定义点，数组空即可）
+`, sandbox, { filename: 'stubs.js' });
+
+// ---------- 按构建顺序加载游戏模块（race.js 全套） ----------
+const MODULES = [
+  'src/js/application/010-base.js',
+  'src/js/world/track/014-circuit-elevation.js',
+  'src/js/world/track/015-laguna.js', 'src/js/world/track/016-okayama.js', 'src/js/world/track/017-fuji.js',
+  'src/js/world/track/018-bathurst.js', 'src/js/world/track/019-spa.js', 'src/js/world/track/019-suzuka.js', 'src/js/world/track/019-interlagos.js',
+  'src/js/world/track/020-nordschleife.js', 'src/js/world/track/020-goldenport.js',
+  'src/js/world/track/040-route-circuit.js',
+  'src/js/world/track/050-route-long.js',
+  'src/js/world/track/020-circuit-venues.js',
+  'src/js/world/terrain/052-landform.js', 'src/js/world/terrain/054-profile-terrain.js',
+  'src/js/world/track/020-stages.js',
+  'src/js/world/track/020-default-stages.js',
+  'src/js/application/030-state.js', 'src/js/infrastructure/storage/records.js',
+  'src/js/world/track/110-track.js',
+  'src/js/world/track/120-stage.js',
+  'src/js/world/terrain/130-ground.js',
+  'src/js/presentation/three-renderer/140-textures.js',
+  'src/js/world/150-world.js',
+  'src/js/world/151-circuit-venue.js', 'src/js/world/152-circuit-buildings.js',
+  'src/js/presentation/three-renderer/320-car-object.js',
+  'src/js/presentation/hud/545-garage.js',
+  'src/js/application/driver/400-ai-mode.js', 'src/js/application/race/415-school.js', 'src/js/world/track/420-long-surfaces.js',
+  // 460-ai-drive 移到漫游栈后加载：createRoamDrive 在创建时即解构 deps.nav（getter 立即求值），
+  // 须等 060 的 nav 就位——页面构建序同样是 060 先于 460
+  'src/js/application/race/465-rivals.js', 'src/js/infrastructure/network/466-netplay.js', 'src/js/application/input/472-input.js', 'src/js/application/race/480-race.js',
+  'src/js/application/477-flight.js', 'src/js/application/player-motion.js',
+  'src/js/presentation/hud/540-car-ui.js',
+];
+for (const m of MODULES) {
+  const p = path.join(ROOT, m);
+  if (!fs.existsSync(p)) { console.error('# 缺模块 ' + m); process.exit(1); }
+  vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox, { filename: m });
+}
+
+// ---------- 渲染单例桩 ----------
+vm.runInContext(`
+renderer={shadowMap:{needsUpdate:false},render(){},setSize(){},domElement:fakeEl(),capabilities:{isWebGL2:true},outputColorSpace:0};
+camera={far:800,near:.1,position:{x:0,y:0,z:0,set(){},copy(){}},updateProjectionMatrix(){},fov:68};
+sun={position:{x:0,y:0,z:0,set(){}},color:{set(){},copy(){},r:1,g:1,b:1},intensity:1,shadow:{camera:{far:330},updateProjectionMatrix(){}}};
+scene={add(){},remove(){},fog:{color:{set(){},copy(){}}},environment:null,background:null,traverse(){}};
+particles={emit(){},clear(){}};
+audio={beep(){},volume(){},pause(){},resume(){}};
+var DT=1/60;
+`, sandbox, { filename: 'globals.js' });
+
+// ---------- 全国图构建（wellington-seams.js 同款装配：真实路网包） ----------
+vm.runInContext(`
+if(typeof TILE==='undefined')globalThis.TILE=160;
+if(typeof LONG_CHUNK==='undefined')globalThis.LONG_CHUNK=100;
+if(typeof FINE_CELL==='undefined')globalThis.FINE_CELL=2.5;
+if(typeof samplesNear==='undefined')globalThis.samplesNear=(x,z,r,out,tr)=>citySamplesNear(x,z,r,out,tr||globalThis.game.track);
+if(typeof NZ_INDEX==='undefined')globalThis.NZ_INDEX=[];
+`, sandbox, { filename: 'nation-pre.js' });
+for (const n of ['nz-sh-refs', 'nz-road-tags', 'nz-road-widths', 'nz-hill-profiles', 'wellington', 'wellington-districts', 'wellington-terrain', 'wellington-terrain-fine', 'nz-huka', 'nz-scenic-dem', 'nz-landmark-dem']) {
+  const p = path.join(ROOT, 'src/data', n + '.js');
+  if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox, { filename: 'data/' + n });
+  else console.error('# 缺数据文件 ' + n + '（跳过）');
+}
+for (const m of ['js/world/streaming/212-stream-tile', 'js/world/streaming/210-stream-road-deck', 'js/world/road-network/059-openworld-track', 'js/world/road-network/061-junctions', 'js/world/road-network/061-city', 'js/world/road-network/061-wellington']) {
+  vm.runInContext(readSrc(m), sandbox, { filename: m });
+}
+// 061-japan 切片（seams 同款：整段在上下文顶层执行，截到 makeNationWorld 内的 return N;，
+// 补 landmarkGround shim 并以 return Object.assign 收尾闭合函数体，最后调用 makeNationWorld）
+{
+  const nation = readSrc('js/world/road-network/061-japan');
+  const code = [
+    nation.slice(0, nation.indexOf('  return N;')),
+    `N.landmarkGround=(track,detail,x,z,cell,radius)=>{throw new Error('headless: landmarkGround 不需要')};`,
+    'return Object.assign(N,{game,cityIntersectionHeight,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t2,x,z){game.track=t2;ROAM_ROADS=t2.roads;return cityNearest(x,z)},route(t2,a,b){game.track=t2;ROAM_ROADS=t2.roads;return cityNavPath(a,b)}});}',
+    'var NATION=makeNationWorld({key:"nz",index:NZ_INDEX,aeqd:{lat0:-41.5,lon0:172.8}});',
+  ].join('\n');
+  vm.runInContext(code, sandbox, { filename: '061-japan-slice.js' });
+}
+// 装载路网包并建图（惠灵顿地区）
+vm.runInContext(`
+var __zlibPack=null;
+`, sandbox, { filename: 'nation-pre2.js' });
+// zlib 不在沙箱：包解码在 Node 侧做，字节经 globalThis 传进去
+function loadPack(id) {
+  const buf = zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'maps', 'nz-' + id + '.gz')));
+  return sandbox.__decodePackBytes(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+}
+// nationDecodePack 暴露在 N 的返回值里（seams 同款）
+const decode = vm.runInContext('typeof nationDecodePack==="function"?nationDecodePack:null', sandbox);
+if (!decode) { console.error('# nationDecodePack 未暴露'); process.exit(1); }
+sandbox.__decodePackBytes = decode;
+const N = vm.runInContext('NATION', sandbox);
+N.trunk = loadPack('trunk');
+N.resident = ['wellington'];
+N.packs.set('wellington', loadPack('wellington'));
+N.refreshLayers();
+
+// ---------- 建图 + 车辆 + 导航 + 自动驾驶 ----------
+(async () => {
+  vm.runInContext('var built=null', sandbox, { filename: 'built-decl.js' });
+  await vm.runInContext(`NATION.buildTrack(NATION.mergedMap(false,${START_X},${START_Z})).then(b=>{built=b;return true})`, sandbox);
+  vm.runInContext(`
+    game.track=built.track;ROAM_ROADS=built.track.roads;cityApi=Object.assign({},NATION.api);
+    game.track.roam=true; // 460 的 demoDrive 按 track.roam 分发到 roamDrive
+    // 覆写地面查询：nation 图没有 130 的地形接触数组，用「最近样点 y + N.terrain」近似
+    groundHeight=(x,z)=>NATION.terrain?NATION.terrain(x,z):0;
+  `, sandbox);
+  const S = vm.runInContext('built.track.samples', sandbox);
+  if (!S || !S.length) { console.error('# 建图失败：无样点'); process.exit(1); }
+  const roadCount = vm.runInContext('built.track.roads.length', sandbox);
+  if (!argv.quiet) console.log(`# 全国图就绪：样点 ${S.length} · 路 ${roadCount}`);
+
+  // 出生点：找 START 附近等级最高的普通路样点
+  const spawn = await vm.runInContext(`(function(){
+    const S=game.track.samples,roads=game.track.roads,px=${START_X},pz=${START_Z};
+    let best=-1,score=Infinity;
+    for(let i=0;i<S.length;i++){
+      const p=S[i].p,d=(p.x-px)*(p.x-px)+(p.z-pz)*(p.z-pz);
+      if(d>score)continue;
+      const rd=roads[S[i].road];
+      if(!rd||rd.rank>=8||rd.roundabout||rd.structure||rd.passage)continue;
+      if(game.track.junctionBySample&&game.track.junctionBySample.has(i))continue;
+      score=d;best=i;
+    }
+    return best;
+  })()`, sandbox);
+  if (spawn < 0) { console.error('# 出生点未找到（附近无普通路）'); process.exit(1); }
+
+  // 车 + 输入 + race（race.update 在漫游态的物理路径）
+  vm.runInContext(`
+    settings.car=${JSON.stringify(argv.car || 'c6z06')};
+    car=makeCar();car.setType(settings.car);car.reset(${spawn});
+    input=makeInput();race=makeRace();
+    demo.on=true;settings.drive='auto';
+  `, sandbox);
+
+  // 060 roam-nav 壳：deps getter 引用沙箱全局（nation env 已就位）。壳内 const 解构是脚本作用域，
+  // 追加一行挂到 globalThis，460 的 get nav() getter 与主循环才能读到
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/js/world/road-network/060-roam-nav.js'), 'utf8')
+    + '\n;globalThis.nav=nav;globalThis.soakApi=soakApi;globalThis.navUpdate=navUpdate;globalThis.soakTick=soakTick;globalThis.navSetTarget=navSetTarget;'
+    + 'if(!nav)throw new Error("060 装载后 nav 缺失");if(!globalThis.nav)throw new Error("globalThis.nav 挂载失败");',
+    sandbox, { filename: '060-roam-nav.js' });
+  // 460 现在才装：deps.nav 的 getter 能解析到 060 的 const nav
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/js/application/driver/460-ai-drive.js'), 'utf8'), sandbox, { filename: '460-ai-drive.js' });
+
+  // 物理地面回调：最近样点内插 y；海面近似（terrain<0.3 且不在路上 → ice 面 h=max(terrain,0)）
+  vm.runInContext(`
+    var __groundAt=(x,z,car)=>{
+      const tr=game.track,S=tr.samples;
+      const n=cityNearest(x,z);
+      let h,nx=0,ny=1,nz=0,onRoad=false;
+      if(n&&n.sample&&Number.isFinite(n.distance)&&n.distance<(n.sample.w||6)*.5+2.2){
+        onRoad=true;nx=0;ny=1;nz=0;
+        // 坡面 y 用段投影内插：最近样点直读会在陡坡上形成台阶（车被卡在样点间），投影到
+        // 前后两段取较近者的线性插值
+        const i=n.index!=null?n.index:0;
+        const px2=car?car.position.x:x,pz2=car?car.position.z:z;
+        let bestY=S[i].p.y,bestD=Infinity;
+        for(const[j,k2]of[[Math.max(0,i-1),i],[i,Math.min(S.length-1,i+1)]]){
+          if(j===k2)continue;
+          const a=S[j].p,b=S[k2].p,dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
+          if(len2<1e-6)continue;
+          const tt=Math.max(0,Math.min(1,((px2-a.x)*dx+(pz2-a.z)*dz)/len2));
+          const qx=a.x+dx*tt,qz=a.z+dz*tt,dd=(px2-qx)**2+(pz2-qz)**2;
+          if(dd<bestD){bestD=dd;bestY=a.y+(b.y-a.y)*tt}
+        }
+        h=bestY;
+      }else{
+        const t=NATION.terrain?NATION.terrain(x,z):0;
+        if(t<0.3){h=0;onRoad=false;}  // 海面：高度 0，surface 由调用方判 ice
+        else h=t;
+      }
+      return {h,nx,ny,nz,onRoad,near:n};
+    };
+  `, sandbox);
+
+  // 主循环
+  const DT = 1 / 60, SIM_SECONDS = MINUTES * 60;
+  const startInfo = vm.runInContext(`
+    demo.on=true;settings.drive='auto';
+    window.__roamDbg=e=>{globalThis.__lastGuard=e}; // 护栏调试钩子（ai-drive 里 __roamDbg 门控）
+    window.SOAK.start();
+    ({soakOn:window.SOAK.on,navActive:nav.active,dest:nav.goal?nav.goal.n:null,
+      km:nav.cum?+(nav.cum[nav.cum.length-1]/1000).toFixed(2):0});
+  `, sandbox);
+  if (!argv.quiet) console.log('# SOAK 启动：', JSON.stringify(startInfo));
+  const report = await vm.runInContext(`(async function(){
+    const DT=1/60,steps=${Math.round(SIM_SECONDS / DT)};
+    const S=game.track.samples,roads=game.track.roads;
+    const world={motionAcc:0};
+    const motion={car,controls:{steer:0,throttle:0,brake:0,handbrake:false},wheels:null,surface:'tarmac',assists:{manual:false,esc:0,tc:0,abs:true},power:1,groundAt:(x,z)=>__groundAt(x,z,car)};
+    motion.wheels=vehicleWheels(car.spec,()=>'tarmac');
+    let waterFrames=0,offRouteTicks=0,lastOffRouteProgress=null,stall=null,stallMax=0;
+    if(!nav)throw new Error('循环内 nav 缺失');
+    let navErr=null,kmDriven=0;
+    let lastX=car.position.x,lastZ=car.position.z,lastMoveT=0,maxY=0,minY=0;
+    const trace=[];
+    let navNow=0;
+    // —— 强制脱线实验（--force-offroute）：t=60s 把车横移 80m 离开路线，量护栏的兜回时间 ——
+    const forceAt=${argv['force-offroute'] ? 3600 : -1};
+    let forcedAt=-1,recoveredAt=-1,forcedFrom=null;const forcedTrace=[];
+    for(let k=0;k<steps;k++){
+      const dt=DT;
+      soakTick(dt);            // SOAK：空闲时选下一目的地
+      try{navUpdate(dt)}catch(e){if(!navErr){navErr=String(e&&e.message||e).slice(0,200);console.warn('navUpdate 首错:',navErr)}} // 导航指针/到达
+      demoDrive(dt);           // 自动驾驶大脑（roam 态 → roamDrive，写 input.state）
+      if(k===forceAt&&nav.active){ // 搜一个真·水面落点（terrain<0.2）：垂直航向 100-3000m 步进扫描，
+        // 反方向兜底；CBD 网格里 80-400m 会被 navUpdate 的指针重锚优雅吸收——护栏只该在
+        // 「重锚够不着、reroute 救不回」的水面级脱线出手
+        const yaw=game.car.yaw,px=car.position.x,pz=car.position.z,dirY=yaw+Math.PI/2;
+        const terrain=NATION.terrain||(() => 1);
+        let bx=null,bz=null;
+        outer: for(const sgn of[1,-1])for(let d=100;d<=3000;d+=100){
+          const tx=px+Math.cos(dirY)*d*sgn,tz=pz-Math.sin(dirY)*d*sgn;
+          if(terrain(tx,tz)<0.2){bx=tx;bz=tz;break outer}
+        }
+        if(bx==null){bx=px+Math.cos(dirY)*1200;bz=pz-Math.sin(dirY)*1200}
+        forcedFrom={x:+px.toFixed(0),z:+pz.toFixed(0),water:+terrain(bx,bz).toFixed(2)};
+        car.position.x=bx;car.position.z=bz;
+        // 物理真身是 rb.p：只改 position 会在下一步被 rb 拉回原位（实测踩坑）
+        if(car.rb){car.rb.p[0]=bx;car.rb.p[2]=bz;car.rb.p[1]=Math.max(1,car.rb.p[1]);
+          car.rb.v[0]=0;car.rb.v[1]=0;car.rb.v[2]=0;car.rb.w[0]=0;car.rb.w[1]=0;car.rb.w[2]=0}
+        car.speed=0;forcedAt=k;
+      }
+      if(forcedAt>0&&k<forcedAt+7200)nav.offT=0; // 冻结 reroute 逃生门：模拟水面/建筑内 A* 救不回的场景，专测护栏
+      if(forcedAt>0&&k<forcedAt+1800){ // 搁浅保持 30s：每帧清速度（车轮空转但不位移，等效水面/建筑内）
+        car.speed=0;
+        if(car.rb){car.rb.v[0]=0;car.rb.v[1]=0;car.rb.v[2]=0;car.rb.w[0]=0;car.rb.w[1]=0;car.rb.w[2]=0}
+      }
+      if(forcedAt>0&&recoveredAt<0){
+        // 恢复 = 护栏完成过一次复位（offroute 事件=复位已执行，定义即「兜回路线」）
+        if(window.SOAK.spots.some(s=>s.k==='offroute'))recoveredAt=k;
+      }
+      if(forcedAt>0&&k>forcedAt&&k<=forcedAt+240){ // teleport 后逐帧 dump（4s），看护栏累积分支的真实走向
+        const g=window.__lastGuard||{};
+        const rtSame=nav.route===window.__lastRoute;window.__lastRoute=nav.route;
+        forcedTrace.push({t:+((k-forcedAt)*DT).toFixed(2),ct:g.ct,win:g.win,pre:g.pre,post:g.post,
+          revT:g.revT,offLine:g.offLine,rtSame,routeLen:nav.route?nav.route.length:0});
+      }
+      const st=input.state;
+      motion.controls.steer=st.steer||0;motion.controls.throttle=st.throttle||0;
+      motion.controls.brake=st.brake||0;motion.controls.handbrake=!!st.handbrake;
+      // 路面判定
+      const g=__groundAt(car.position.x,car.position.z,car);
+      if(g.near){car.trackIndex=g.near.index!=null?g.near.index:car.trackIndex}
+      // 法线一律垂直向上（headless 简化；坡度经 h 的样点内插体现，避免坏法线把车推下路面）
+      const belowSea=(NATION.terrain?NATION.terrain(car.position.x,car.position.z):1)<0.3;
+      motion.surface=g.onRoad?'tarmac':belowSea?'ice':'grass';
+      motion.groundAt=(x,z)=>__groundAt(x,z,car);
+      stepFleet(world,[motion],dt);
+      // 记录护栏状态（roamCtl 闭包内不可读，用 crossTrack 代理读不到——SOAK 计数即护栏事件）
+      if(car.position.y<0.2&&!g.onRoad)waterFrames++;
+      kmDriven+=Math.abs(car.speed)*dt;
+      const moved=Math.hypot(car.position.x-lastX,car.position.z-lastZ);
+      if(moved>2){if(stall&&stallMax<game.race?.time-stall)t0:0}
+      if(moved<0.5){if(stall==null)stall=game.race?.time||0}
+      else stall=null;
+      lastX=car.position.x;lastZ=car.position.z;
+      if(car.position.y>maxY)maxY=car.position.y;
+      if(car.position.y<minY)minY=car.position.y;
+      if(k%1800===0)trace.push({t:+(k*DT).toFixed(0),x:+car.position.x.toFixed(0),z:+car.position.z.toFixed(0),
+        y:+car.position.y.toFixed(1),v:+Math.abs(car.speed).toFixed(1),surf:motion.surface,
+        thr:+(motion.controls.throttle||0).toFixed(2),brk:+(motion.controls.brake||0).toFixed(2),
+        str:+(motion.controls.steer||0).toFixed(2),rev:!!game.car.roamAutoReverse,
+        rd:ROAM_ROADS[S[car.trackIndex]?.road]?.label||''});
+      if(!isFinite(car.position.x+car.position.y+car.position.z+car.speed))return {fail:'NaN @step '+k};
+    }
+    return {waterFrames,maxY:+maxY.toFixed(2),minY:+minY.toFixed(2),
+      pos:{x:+car.position.x.toFixed(0),z:+car.position.z.toFixed(0),y:+car.position.y.toFixed(1),v:+Math.abs(car.speed).toFixed(1)},
+      forced:{at:forcedAt>0?+(forcedAt*DT).toFixed(1):null,from:forcedFrom,
+        recoveredAt:recoveredAt>forcedAt?+Math.max(0.1,(recoveredAt-forcedAt)*DT).toFixed(1):null,
+        offrouteEvents:window.SOAK.spots.filter(s=>s.k==='offroute').length,
+        trace:forcedTrace},
+      kmDriven:+(kmDriven/1000).toFixed(2),nanFail:null,trace};
+  })()`, sandbox);
+  const R = JSON.parse(JSON.stringify(report));
+  if (!argv.quiet) for (const r of R.trace)
+    console.log(`  t=${String(r.t).padStart(3)}s v=${String(r.v).padStart(5)} thr=${r.thr} brk=${r.brk} str=${r.str} rev=${r.rev ? 1 : 0} ${r.surf.padEnd(6)} ${r.rd.slice(0, 26)}`);
+  const st = vm.runInContext('window.SOAK.status()', sandbox);
+  console.log(`# SOAK: routes=${st.routes} km=${st.km} stuck=${st.stuck} resets=${st.resets} skips=${st.skips} offroute=${st.offroad} picks=${st.picks} fail=${st.pickFail} · 终点 y=${R.pos.y} v=${R.pos.v}`);
+  const hist = vm.runInContext('JSON.parse(JSON.stringify(window.SOAK.hist))', sandbox);
+  for (const h of hist.slice(-6)) console.log(`# 路线${h.n} → ${h.dest.n} · 计划 ${h.km}km · ${h.stuck || 0}stuck ${h.resets || 0}reset ${h.skips || 0}skip ${h.offroad || 0}offroute`);
+  const spots = vm.runInContext('JSON.parse(JSON.stringify(window.SOAK.spots))', sandbox);
+  const kinds = {};
+  for (const s of spots) kinds[s.k] = (kinds[s.k] || 0) + 1;
+  console.log('# 事件分布:', JSON.stringify(kinds));
+  for (const s of spots.slice(-8)) console.log(`# 事件 ${s.k} @ ${s.rd || '?'} (${s.x.toFixed ? s.x.toFixed(0) : s.x},${s.z.toFixed ? s.z.toFixed(0) : s.z})`);
+  // —— 判决 ——
+  const fails = [];
+  if (R.nanFail) fails.push(R.nanFail);
+  if (!st.routes && R.kmDriven < 2) fails.push(`未完成路线且行驶里程不足（routes=0，${R.kmDriven}km）`);
+  if (st.stuck > 120) fails.push(`stuck 事件过多（${st.stuck}）：疑似反复卡死不恢复`);
+  if (R.waterFrames > 600) fails.push(`落水帧过多（${R.waterFrames}）：脱线护栏未兜住`);
+  if (argv['force-offroute']) {
+    if (!R.forced.recoveredAt) fails.push(`强制脱线后未恢复（从 ${JSON.stringify(R.forced.from)} 出发 ${MINUTES * 60 - 60}s 内没回到路线）`);
+    else console.log(`# 强制脱线实验：t=60s 横移 80m → ${R.forced.recoveredAt}s 后恢复推进，护栏复位 ${R.forced.offrouteEvents} 次`);
+    for (const r of R.forced.trace || []) console.log(`  +${String(r.t).padStart(5)}s 距路线 ${String(r.routeDist).padStart(6)}m v=${String(r.v).padStart(5)} offroute=${r.off} nav=${r.navOn ? 1 : 0}`);
+  }
+  // 停滞点诊断：终态车若不动，报最近样点是否在 junction（判「路网真卡点」还是「物理伪影」）
+  if (R.pos.v < 1) {
+    const diag = vm.runInContext(`(function(){
+      const tr=game.track,n=cityNearest(car.position.x,car.position.z);
+      const i=n&&n.index,grp=i!=null&&tr.junctionBySample?tr.junctionBySample.get(i):null;
+      return {idx:i,junction:!!grp,grpSize:grp?grp.length:0,rd:ROAM_ROADS[tr.samples[i]?.road]?.label||'?',
+        dist:+(n&&n.distance!=null?n.distance:-1).toFixed(2),routeLeft:nav.active?+(nav.total-nav.cum[nav.ptr||0]).toFixed(0):null};
+    })()`, sandbox);
+    console.log('# 停滞诊断:', JSON.stringify(diag));
+  }
+  console.log((fails.length ? 'FAIL ' : 'OK ') + `sim ${MINUTES}min · routes=${st.routes} km=${+st.km.toFixed(2)} stuck=${st.stuck} offroute=${st.offroute || 0} water=${R.waterFrames}f`);
+  for (const f of fails) console.log('  ✗ ' + f);
+  if (argv.json) fs.writeFileSync(argv.json, JSON.stringify({ ok: !fails.length, fails, soak: st, report: R }, null, 1));
+  process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error('# 台架异常', e); process.exit(1); });

@@ -15,7 +15,7 @@ const {game,nav}=deps;
 // 所有路线由 pilotPlan 按弯度和制动距离规划，避让真实车流。卡死先倒车 2.2s，倒两次还不行
 // 就复位到路线前方样点并记事件，同一地点（120m 内）第 3 次直接跳过 600m——window.SOAK（060
 // 浸泡测试）靠这些事件定位路网问题点。
-const roamCtl={stuckT:0,lowT:0,revT:0,offT:0,tries:0,resetN:0,rx:1e9,rz:1e9,px:1e9,pz:1e9,look:0,uT:0,uN:0,uprog:null,rt:null};
+const roamCtl={stuckT:0,lowT:0,revT:0,offT:0,offLineT:0,tries:0,resetN:0,rx:1e9,rz:1e9,px:1e9,pz:1e9,look:0,uT:0,uN:0,uprog:null,rt:null};
 function roamIdxAt(cum,from,c){let i=from;while(i<cum.length-1&&cum[i]<c)i++;return i}
 function roamDrive(dt){
   const sp=game.car.spec,st=game.input.state;
@@ -51,6 +51,34 @@ function roamDrive(dt){
   // —— 卡死脱困（写油门前先算：倒车分支直接 return）——
   const soak=deps.window?.SOAK&&deps.window.SOAK.on?deps.window.SOAK.log.bind(deps.window.SOAK):null;
   if(blocked)roamCtl.revT=0;
+  // —— 脱线护栏：横偏超路宽余量持续 1.2s = 已不在车道上。水面/草地行驶位移"正常"，
+  // 卡死检测（disp<0.7）永远不触发，纯跟踪会隔着海湾直线追瞄准点——先刹停再复位到
+  // 路线前方样点，复用 stuck 的 reset 链路（routeStation 的 ±3 投影窗在离线后找不回来）。
+  const ctAbs=Math.abs(pilot.crossTrack||0),twGuard=(sp.tw||1.6)*2+9;
+  // 窗口最小点距：routeStation 重锚可能把参考点翻到近旁支腿上（ct 瞬时变小），水面/深脱线时
+  // 窗口内所有路线点都远——两个口径任一持续超标即脱线
+  let winMin=1e18;
+  for(let i=Math.max(0,p0-160);i<Math.min(nav.points.length,p0+160);i+=4){
+    const q=nav.points[i],dd=(q.x-px)**2+(q.z-pz)**2;if(dd<winMin)winMin=dd;
+  }
+  winMin=Math.sqrt(winMin);
+  const offLine=ctAbs>twGuard&&winMin>twGuard;
+  // 与门：站点横偏大=参考点远（水面/深脱线）；只看窗口距会误伤「ptr 落后但车就在某条支腿上」的
+  // 正常重锚态（ct≈0 而 win 大）——两者都大才是重锚也救不回的真脱线
+  const __preOff=roamCtl.offLineT||0;
+  if(offLine&&roamCtl.revT<=0)roamCtl.offLineT=__preOff+dt;else roamCtl.offLineT=Math.max(0,__preOff-dt*1.5);
+  if(deps.window?.__roamDbg)deps.window.__roamDbg({ct:+ctAbs.toFixed(1),win:+winMin.toFixed(1),pre:+__preOff.toFixed(2),post:+(roamCtl.offLineT||0).toFixed(2),revT:+(roamCtl.revT||0).toFixed(2),offLine});
+  if(roamCtl.offLineT>1.2){
+    roamCtl.offLineT=0;roamCtl.tries=0;
+    const k=roamIdxAt(cum,p0,cum[p0]+25),pt=nav.points?.[k],yaw=nav.hd?.[k];
+    if(pt&&yaw!=null){
+      game.car.reset(route[k],{point:pt,yaw});
+      nav.ptr=k;
+      if(soak)soak('offroute');
+      if(game.race)game.race.message(t('driveMode.routeReset'),2);
+    }
+    return;
+  }
   const reverseSteer=Math.abs(alpha)>1.6?-Math.sign(alpha)*.85:0;
   const rearBlocked=(roamCtl.revT>0||v<2)&&flow?.cars.length&&
     rearObstructed(game.car,flow.cars,reverseSteer);
@@ -73,7 +101,11 @@ function roamDrive(dt){
   // 自愈永不触发——车以满油门原地卡死 20 分钟）。挪不动=位移/秒 <0.7 m/s 即累计，>0.7 清零
   const disp=dt>0?Math.hypot(px-roamCtl.px,pz-roamCtl.pz)/dt:99;
   roamCtl.px=px;roamCtl.pz=pz;
-  if(disp>.7||blocked||rearBlocked||pilot.gap<16&&v<1){roamCtl.stuckT=0;roamCtl.lowT=0;roamCtl.tries=0}
+  // tries 只按「路线进度」复位：倒车抖动/贴线蹭动都有位移（disp>0.7 会清 tries），永远凑不满
+  // 2 次走不到 reset——实测卡点 36 次 stuck 不恢复。沿路线真推进 ≥6m 才算一次有效尝试。
+  const progNow=cum[p0]-(roamCtl.rprog==null?cum[p0]:roamCtl.rprog);
+  if(progNow>6){roamCtl.rprog=cum[p0];roamCtl.tries=0}
+  if(disp>.7||blocked||rearBlocked||pilot.gap<16&&v<1){roamCtl.stuckT=0;roamCtl.lowT=0}
   else{
     roamCtl.stuckT+=dt;
     if(disp<2.2&&(st.throttle>.3||st.brake>0))roamCtl.lowT+=dt;else roamCtl.lowT=0;
