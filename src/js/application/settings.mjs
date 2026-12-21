@@ -13,7 +13,7 @@ export const CAR_ORDER=[
   // 拉力：德国 → 日本 → 美国
   'a3rally','prado14','gtir','wrxsti','wrx','evo3','broncoraptor',
   // 日常：德国 → 日本
-  'e60535d','e87120i','f45tourer','fit01','fit20','sedan05','utility16','city13',
+  'e60535d','e87120i','f45tourer','majesta04','fit01','fit20','sedan05','utility16','city13',
   // 电动/混动：德国 → 日本
   'taycan','hybrid12','nhw20','liftback10',
   // 工程商用：日本 → 意大利 → 中国
