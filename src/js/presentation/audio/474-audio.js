@@ -123,6 +123,16 @@ const ENGINE_SOUND={
     turbo:{spool:[2200,4800],time:.24,pitch:[530,2380],gain:.105,release:.18},
     gearbox:.048,pop:{rate:12,gain:.27,band:[175,580],tail:.73}
   },
+  // majesta04：3UZ-FE 4.3 V8 占位声浪（以 saloon03 V8 三厢为基准），Majesta 会话按实车资料调优
+  majesta04:{
+    labLevel:0.16,bus:.5,drive:3.3,jitter:.8,
+    banks:[[[0,180,450,630],1,0],[[90,270,360,540],.72,0]],
+    body:142,bodyGain:[4.4,1.85],resonance:326,resonanceGain:1.5,
+    mechanical:.03,muffleScale:.68,
+    exhaust:{bank:1.46,bankB:1.5,collector:1.22,refl:.44,damp:.58,muffler:[.46,.31,.18],
+      crossoverMix:.5,tailpipes:[1.32,1.4],pipeMix:.78},
+    gas:1.2,inertia:.46
+  },
   saloon03:{
     blower:true,labLevel:0.165,bus:.51,drive:3.4,jitter:.86,
     banks:[[[0,180,450,630],1,0],[[90,270,360,540],.74,0]],

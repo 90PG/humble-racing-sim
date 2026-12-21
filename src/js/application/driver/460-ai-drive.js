@@ -3,7 +3,7 @@
 // demoPlanWarm 留在本壳——它们依赖驾驶计划管线（demoLine/planDrive/buildDrivePlan）与
 // 455 的 lineGuideTint 页面钩子，两者都经 030 解构或更早块的全局。
 const {roamDrive}=RallyRuntime.createRoamDrive({game,
-  get nav(){return typeof nav==='undefined'?undefined:nav}, // 电路赛台架不装 060：未求值就不解引用
+  get nav(){try{return nav}catch{return undefined}}, // 电路赛台架不装 060：未求值就不解引用
   settings,SURFACE_PARAMS,window,steeringRange});
 function demoDrive(dt){
   // 漫游走导航跟线控制器（roamDrive）：电路的赛车线/标定计划在漫游里不存在，两颗大脑共用同一台执行器

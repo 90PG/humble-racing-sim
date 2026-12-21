@@ -9,7 +9,7 @@ const displacement={
   fit01:1.496,fit08:1.496,fit14:1.496,fit20:1.496,
   r1:.997,cf450sr:.4495,zx820rr:.8188,
   c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,e90323:2.497,m3g80:3,x6mf96:4.395,
-  gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,
+  gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,majesta04:4.292,
   gtir:1.998,hybrid12:1.5,nhw20:1.5,liftback10:1.8,city13:1.5,zc31s:1.6,utility16:2.5,
   broncoraptor:3,wrxsti:1.994,wrx:1.998,ek9:1.595,s2000:2,na6:1.597,na8:1.839,gryaris:1.6,gt86:1.998,gr86:2.387,rx8:1.308,sedan05:1.8,pickup15:2.8,hiace200:2.8,van20:2.8,f45tourer:1.5,
   campervan:2.2,bus:3.0,logtruck:6.6,stocktruck:4.5,milktruck:6.7,containertruck:3.0,tractor:1.318,
