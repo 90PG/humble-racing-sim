@@ -39,6 +39,7 @@ export function createPowertrain(context){
     nb8:'马自达 MX-5（NB8C 2002 后期 日规 RS，BP-VE，160 PS）',
     nc1:'马自达 MX-5（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
     nc:'马自达 MX-5（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
+    rx8:'马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）',
     nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
     gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）',
     golf7r:'大众 Golf R（Mk7 2014 欧规五门，EA888 CJXC，4MOTION，6MT，300 PS）',
@@ -741,6 +742,19 @@ export function createPowertrain(context){
       // 原厂装车：夏季性能胎
       tire:5,
       suspK:34000,suspD:3100,travel:.13
+    },
+    // 2003.04 日规 LA-SE3P。13B-MSP 的两只转子每轴转合计点火两次。
+    rx8:{
+      id:'rx8',name:'马自达 RX-8 Type S（SE3P，2003）',tag:'马自达 RX-8 Type S（SE3P，2003）',rotors:2,drive:'rwd',
+      paintColor:0xbd202b,caliperColor:0x8c9096,rideLift:0,
+      wheelbase:2.700,bodyLength:4.435,mass:1310,brakeForce:21100,cgHeight:.465,wheelR:.32985,maxSteer:.56,wdF:.50,bal:.04,tw:1.5025,axleTracks:[1.500,1.505],rollF:.52,
+      tyreW:[225,225],tyreProfile:[[45,18],[45,18]],tire:5,
+      diff:{rear:{preload:0,lock:.23,coast:.08}},
+      maxRpm:9100,redline:9000,shiftUp:8930,shiftDn:3900,idleRpm:850,launchRpm:4600,pedalRate:13,shiftTime:.14,
+      gears:[3.760,2.269,1.539,1.187,1,.843],final:4.444,reverseRatio:3.564*4.444,
+      torqueCurve:[[850,75],[1600,129],[2600,162],[3700,187],[4600,203],[5500,216],[6400,211],[7300,214],[8000,212],[8500,206.65],[8800,197],[9100,180]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000377,
+      suspK:34300,suspD:3090,travel:.135
     },
     // Street fleet. Torque samples, suspension and weight distribution are gameplay estimates.
     // Hybrids use combined torque curves and close virtual ratios for the power split.

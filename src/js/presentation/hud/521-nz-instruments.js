@@ -47,6 +47,7 @@ const VEHICLE_FACES={
   na8:          {layout:'twin',speed:180,tach:8,accent:'#bee0ba',needle:'#f58450',ink:'#f1f4db',ring:'steel',start:-116},
   gryaris:      {layout:'twin',speed:280,tach:8,accent:'#ff6258',ring:'open',start:-150,italic:true},
   gt86:         {layout:'triple',whiteTach:true,speed:260,tach:9,accent:'#ff7448',needle:'#ff4536',ring:'steel'},
+  rx8:          {layout:'rotary',tach:10,accent:'#ff6243',needle:'#ff432d'},
   gr86:         {layout:'boxer',tach:9,accent:'#ebf2fa'},
   f45tourer:    {layout:'twin',speed:260,tach:8,accent:'#ffac65',ring:'open',flip:true,start:-132,needle:'#fff7dc'},
   sedan05:      {layout:'triple',speed:180,tach:8,accent:'#b7e2ff',ring:'steel'},
@@ -201,6 +202,10 @@ function vehicleInstrumentFace(face,spec,compact=false){
     const sport=layout==='speciale',yellow=layout==='italia'||sport,bronco=layout==='baja';
     let s=dial('tach',180,66,64,{base:yellow?accent:dark,fg:yellow?dark:paper,pointer:yellow?dark:needle,
       start:yellow?-180:-144,end:yellow?100:144,ring:yellow?'steel':'band',units:false});
+    if(layout==='rotary'){
+      return s+disc(180,66,30,dark)+velocity(180,72,29)+disc(60,66,45,dark)+disc(300,66,45,dark)+
+        gear(60,68,38)+revs(300,70,accent);
+    }
     if(layout==='boxer'){
       const d=arc(180,66,54,-144,144);
       return s+disc(180,66,32,dark)+progress('rpmArc',d,accent,4,tach*1000)+velocity(180,71,31)+
@@ -367,7 +372,7 @@ function vehicleInstrumentFace(face,spec,compact=false){
   switch(layout){
     case 'corvette':case 'twin':case 'diesel':case 'shogun':art=paired();break;
     case 'triple':case 'ivory':case 'supra':case 'screamer':art=triple();break;
-    case 'italia':case 'speciale':case 'baja':case 'boxer':art=central();break;
+    case 'italia':case 'speciale':case 'baja':case 'boxer':case 'rotary':art=central();break;
     case 'arc':case 'lcd':case 'inverse':art=lcd();break;
     case 'sportbike':case 'adventure':case 'roundLcd':case 'tractor':art=bike();break;
     case 'power':case 'aqua':case 'prius':art=electric();break;

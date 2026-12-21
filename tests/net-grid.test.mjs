@@ -94,7 +94,7 @@ test('an online driver cannot leave the circuit through the stage picker or chan
   const ctx=vm.createContext({game,settings:{car:'s2000'},CAR_ORDER:['e90'],CAR_SPECS:{e90:{}},
     net:{roomV2:{mode:'race'},role:'guest',state:'racing',on:true},STAGES:[{id:'other'}],t:k=>k,
     loadStage:()=>game.stageDef.id='other',demoPlanWarm(){},saveSettings(){},syncSettings(){},refreshGhost(){},netSync(){}});
-  vm.runInContext(src.slice(0,src.indexOf('// 湖泊随机'))+garage.slice(0,garage.indexOf('function selectCamera'))+
+  vm.runInContext(src.slice(0,src.indexOf('// 湖泊随机'))+garage.slice(garage.indexOf('function selectCar('),garage.indexOf('function selectCamera'))+
     '\nthis.api={switchRaceStage,selectCar}',ctx);
   await ctx.api.switchRaceStage(0);
   ctx.api.selectCar('e90');

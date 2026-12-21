@@ -201,6 +201,15 @@ export const CAR_PAINTS={
   gt86:model('https://toyota.jp/ucar/catalog/brand-TOYOTA/car-86/201204/10074301/',[
     paint('orange-metallic','Orange Metallic','金属橙','#e66e24',true),
   ]),
+  rx8:model('https://www.carsensor.net/catalog/mazda/rx-8/F001/M001G004/',[
+    paint('velocity-red','Velocity Red Mica','速度红云母','#bd202b',true),
+    paint('winning-blue','Winning Blue Metallic','胜利蓝金属','#296aab'),
+    paint('lightning-yellow','Lightning Yellow','闪电黄','#f1c22e'),
+    paint('nordic-green','Nordic Green Mica','北欧绿云母','#254945'),
+    paint('sunlight-silver','Sunlight Silver Metallic','日光银金属','#b9c1ca'),
+    paint('titanium-gray','Titanium Gray Metallic II','钛灰金属 II','#63676c'),
+    paint('brilliant-black','Brilliant Black','亮黑','#222326'),
+  ]),
   gr86:model('https://www.toyota.co.uk/new-cars/gr86',[
     paint('track-red','Track bRED','赛道红','#ca242b',true),
     paint('crystal-white','Crystal White Pearl','水晶白珍珠','#eeeae2'),

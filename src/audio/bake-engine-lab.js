@@ -11,7 +11,7 @@ const displacement={
   c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,e90323:2.497,m3g80:3,x6mf96:4.395,
   gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,
   gtir:1.998,hybrid12:1.5,nhw20:1.5,liftback10:1.8,city13:1.5,zc31s:1.6,utility16:2.5,
-  broncoraptor:3,wrxsti:1.994,wrx:1.998,ek9:1.595,s2000:2,na6:1.597,na8:1.839,gryaris:1.6,gt86:1.998,gr86:2.387,sedan05:1.8,pickup15:2.8,hiace200:2.8,van20:2.8,f45tourer:1.5,
+  broncoraptor:3,wrxsti:1.994,wrx:1.998,ek9:1.595,s2000:2,na6:1.597,na8:1.839,gryaris:1.6,gt86:1.998,gr86:2.387,rx8:1.308,sedan05:1.8,pickup15:2.8,hiace200:2.8,van20:2.8,f45tourer:1.5,
   campervan:2.2,bus:3.0,logtruck:6.6,stocktruck:4.5,milktruck:6.7,containertruck:3.0,tractor:1.318,
   fv2653:12.809,fp1640:10.671,sv650:.645,gsxr750:.75,vstrom650:.645,mt03:.320,monkey125:.123,mc22:.249};
 const bases=Array.from({length:harmonics},(_,i)=>Array.from({length:samples},(_,j)=>{
@@ -46,7 +46,8 @@ const engineDimensions={
   saloon03:[97,92,9,.35]
 };
 function profileOf(id,spec,sound){
-  const litres=displacement[id]/spec.cyl;
+  // Rotary approximation: one 654 cc chamber per pulse, twice per shaft revolution.
+  const litres=displacement[id]/(spec.rotors||spec.cyl);
   if(!Number.isFinite(litres))throw Error('Engine lab displacement missing: '+id);
   // Without measured dimensions, use a near-square cylinder and scale ports by bore.
   const dimensions=engineDimensions[id];
@@ -171,12 +172,13 @@ function bakeEngineLab(){
     const grid=renderGrid(profile);
     // A passage through a resonant node can rotate the pressure wave far
     // enough to cancel its neighbor when blended. Align the firing harmonic.
-    const phases=alignFiringPhase(grid,spec.cyl);
+    const pulses=spec.rotors?2*spec.rotors:spec.cyl;
+    const phases=alignFiringPhase(grid,pulses);
     let highGrid;
     if(highCam){
       const geometry={...profile.geometry,intake:camAtSeat(highCam.intake),exhaust:camAtSeat(highCam.exhaust)};
       highGrid=renderGrid({...profile,geometry});
-      alignFiringPhase(highGrid,spec.cyl,phases);
+      alignFiringPhase(highGrid,pulses,phases);
     }
     // Calibrate one reference gain per engine, retaining the solver's relative
     // magnitude at each operating point. A soft ceiling controls isolated peaks.
@@ -186,7 +188,7 @@ function bakeEngineLab(){
     if(!(reference>1e-5))throw Error('Engine lab produced a silent engine: '+id);
     const scaleWaves=grid=>grid.flatMap((row,i)=>row.map((wave,j)=>{
       const target=sound.labReference?.[i]?.[j];
-      if(target)return calibrateHarmonics(wave,target,spec.cyl);
+      if(target)return calibrateHarmonics(wave,target,pulses);
       const val=rms(wave), relative=val/reference;
       const load=loads[j],rev=rpms[i]/spec.maxRpm;
       const envelope=load===0 ? .075+.13*rev : .19+.81*load;

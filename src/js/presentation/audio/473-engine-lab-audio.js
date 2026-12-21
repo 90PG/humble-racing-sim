@@ -92,7 +92,7 @@ function createEngineLabVoice(ctx,destination,type){
         }
       }
       // 抖动带宽跟发火频率的一半（相邻发火近似独立），深度按低通后噪声 RMS 归一
-      const fireHz=Math.max(4,spec.cyl*actualRpm/120), fc=clamp(fireHz/2,6,90);
+      const fireHz=Math.max(4,(spec.rotors?2*spec.rotors:spec.cyl)*actualRpm/120), fc=clamp(fireHz/2,6,90);
       jitterLP.frequency.setTargetAtTime(fc,at,.05);
       const sig=Math.min(.22,jitter*.014*(.7+2.3*(1-actualLoad)**2)*(1+2.5*rough));
       const norm=Math.max(.02,.6*Math.sqrt(2*fc/ctx.sampleRate));

@@ -5,6 +5,7 @@ import {e60Nose} from './e60-nose.mjs';
 import {rearWingFits} from './rear-wings.mjs';
 import {evo3Mesh,evo3Roofline,evo3SideGlass} from './evo3-mesh.mjs';
 import {gt86Mesh,gt86Roofline,gt86SideGlass} from './gt86-mesh.mjs';
+import {rx8Mesh,rx8Roofline,rx8SideGlass} from './rx8-mesh.mjs';
 import {gr86Mesh,gr86Roofline,gr86SideGlass} from './gr86-mesh.mjs';
 import {grYarisMesh,grYarisRoofline,grYarisSideGlass} from './gryaris-mesh.mjs';
 import {rav4Mesh,rav4Roofline,rav4SideGlass} from './rav4-mesh.mjs';
@@ -668,6 +669,16 @@ const CAR_SHAPES={
     // 前期型的转向灯在前杠上，紧挨圆雾灯上沿。
     headCenter:[.667,.633,1.793447],frontIndicator:[.743,.405,1.82336],
     rearIndicator:[.538,.818,-1.937754],indicatorSize:[.09,.034]
+  },
+  // SE3P 四门车身，见 reference/blueprints/Mazda-RX-8-SE3P/docs/model.py。
+  rx8:{
+    mesh:rx8Mesh,roofline:rx8Roofline,sideGlass:rx8SideGlass,
+    rimColor:0xc6c9cf,sill:.150,archLiners:true,headIntensity:.42,
+    body:[[-2.255,.326,.644],[-1.35,.885,.853],[1.35,.885,.842],[2.18,.410,.547]],
+    cabin:[[.867,.787,-1.650,.731,.761,.969],[1.340,.588,-.490,-.195,.574,1.309]],
+    windscreen:[.868,.692,1.005,1.340],
+    headCenter:[.651,.653,1.915472],frontIndicator:[.755,.678,1.796521],
+    rearIndicator:[.751,.821,-2.013143],indicatorSize:[.082,.037]
   },
   gr86:{
     mesh:gr86Mesh,roofline:gr86Roofline,sideGlass:gr86SideGlass,

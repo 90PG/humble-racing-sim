@@ -376,6 +376,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'wrxsti':
     case 'wrx':
     case 'gt86':
+    case 'rx8':
     case 'gr86':
     case 'gryaris':
     case 'gti7':

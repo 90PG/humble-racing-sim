@@ -309,6 +309,15 @@ const ENGINE_SOUND={
       tailpipes:[1.02,1.05],crossoverMix:.65,pipeMix:.61},
     gas:1.21,inertia:.22,limiterBand:85
   },
+  rx8:{
+    // 13B-MSP. One exhaust pulse per rotor per shaft revolution.
+    bus:.46,drive:2.65,jitter:.34,banks:[[[0,360],1,0],[[180,540],1,0]],
+    body:226,bodyGain:[2.6,.85],resonance:745,resonanceGain:2.9,
+    mechanical:.014,muffleScale:.71,
+    exhaust:{bank:.93,bankB:.93,collector:1.12,refl:.39,damp:.53,muffler:[.35,.18,.12],
+      tailpipes:[.91,.94],crossoverMix:.72,pipeMix:.63},
+    gas:1.23,inertia:.18,limiterBand:90
+  },
   gr86:{
     // FA24：水平对置四缸的两个缸列汇入原厂双尾管。负载升高时加重座舱内的进气与发动机声。
     bus:.49,drive:2.8,jitter:.64,banks:[[[0,180],1,0],[[360,540],1,0]],

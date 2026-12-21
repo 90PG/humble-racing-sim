@@ -55,6 +55,8 @@ W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右�
 
 NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后收回。驾驶时按 **L** 或点工具栏「翻灯」手动切换，手机横屏先展开菜单。再按一次或等到下一次晨昏转换即恢复自动。升降约 0.46 秒，中途可反向。选车卡固定展示升灯外观。
 
+搜索 `RX8`、`SE3P` 或 `13B-MSP` 可选[马自达 RX-8 Type S](reference/blueprints/Mazda-RX-8-SE3P/README.md)，也可在「街车」中筛选「双转子」。2003 年日规六速手动版，原厂 250 PS。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=rx8&drive=manual&autostart=1&imagery=0)。
+
 搜索 `GT86 2012` 或 `ZN6` 可选[日规 86 GT Limited](reference/blueprints/Toyota-GT86/README.md)，搜索 `GR86` 或 `ZN8` 可选[日规 GR86 RZ](reference/blueprints/Toyota-GR86/README.md)。两代均为六速手动后驱，轮组、车漆和改装分别保存。
 
 在「车库 · 自定义」选择车型，点击轮组旁的「尾翼 ↓」跳到「外观」。用左右箭头或菜单切换款式，点「拆除」卸下外置翼，回转箭头恢复原厂。驾驶中也可以在车库的「外观」页操作。GT Limited 可拆原厂翼，GR86 RZ 的一体式鸭尾保留。两车都能选车身同色低翼或哑光黑 GT 高翼。尾翼只改变外观，按车型独立保存。
