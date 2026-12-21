@@ -50,7 +50,11 @@ function carFactoryColor(t,part){
     :game.simulation.rimDesigns[game.simulation.wheelFace(CAR_SPECS[t],settings.setup[t]?.rimStyle)].color??CAR_SHAPES[t].rimColor;
   return '#'+hex.toString(16).padStart(6,'0');
 }
-function carColorOf(t,part){const c=settings.carColor[t];return c&&c[part]?c[part]:carFactoryColor(t,part)}
+function carColorOf(t,part){
+  const c=settings.carColor[t];
+  if(t==='majesta04'&&part==='roof'&&!c?.roof)part='paint';
+  return c?.[part]||carFactoryColor(t,part);
+}
 
 let {
   CAR_PROTO, CAR_SPECS, COLLISION_CELL, FIXED_DT, MOTION_MAX_STEPS, PLAN_BIG_R, PLAN_BRAKE, PLAN_KMIN,

@@ -2364,6 +2364,26 @@ test('Swift side profiles show the swept headlight and the hooked tail lamp on b
   }
 });
 
+test('UZS186 bonnet has a broad centre and the folds widen towards the windscreen',()=>{
+  const {xyz,paint}=CAR_SHAPES.majesta04.mesh;
+  const at=i=>new T.Vector3().fromArray(xyz,3*i);
+  for(const side of [-1,1]){
+    const section=z=>[...new Set(paint)].map(at)
+      .filter(p=>Math.abs(p.z-z)<1&&p.y>800&&side*p.x>400&&side*p.x<600);
+    const ribs=[2001,1832,1400,1005].map(z=>{
+      const points=section(z);
+      assert.equal(points.length,1,'inner fold at '+z);
+      return points[0];
+    });
+    for(let i=1;i<ribs.length;i++)assert.ok(side*(ribs[i].x-ribs[i-1].x)>0);
+    const centre=new T.Plane().setFromCoplanarPoints(ribs[1],ribs[3],new T.Vector3(0,1012,1045));
+    assert.ok(Math.abs(centre.distanceToPoint(ribs[2]))<.01);
+    const bevel=new T.Plane().setFromCoplanarPoints(ribs[0],ribs[1],new T.Vector3(side*757,840,1831.92));
+    const joint=[...new Set(paint)].map(at).find(p=>p.x===side*620&&p.z>1800&&p.y>800);
+    assert.ok(joint&&Math.abs(bevel.distanceToPoint(joint))<.01,'no diagonal fold over the lamp');
+  }
+});
+
 test('UZS186 bonnet meets the lens crown and the door crease levels off before the tail',()=>{
   const {xyz,paint,head}=CAR_SHAPES.majesta04.mesh;
   const edges=new Set();

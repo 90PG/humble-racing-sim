@@ -199,8 +199,11 @@ def build():
 
     # Use the entire clear cover. The brow dips between the high outboard
     # crown and the shorter inboard shoulder. The inner U is part of the lens.
-    f0,f1,f2 = nose.point(0,0,811),nose.joint(1,811),nose.joint(2,850)
+    f0,f1 = nose.point(0,0,811),nose.joint(1,811)
     ridge = nose.point(2,757,840)
+    # The leading bevel meets both lamp seats in one plane.
+    rib = (450,871,ridge[2])
+    f2 = intersect(f1,rib,ridge,lambda h:nose.joint(2,h))
     return_edge = nose.point(2,861,802)
     a,b = nose.joint(2,624),nose.joint(2,782)
     lights('head',front_low,(f0,f1,f2,P),[
@@ -208,7 +211,7 @@ def build():
         [a,nose.point(2,819,633),nose.point(2,826,643)]
     ],[
         [nose.point(1,463,685),nose.point(1,499,727),nose.point(1,548,760),b],
-        [b,nose.point(2,680,810),nose.point(2,720,836),ridge,
+        [b,nose.point(2,680,810),nose.point(2,720,831),ridge,
          nose.point(2,789,821),nose.point(2,813,795),nose.point(2,828,754)]
     ],return_edge,split=ridge)
 
@@ -284,26 +287,34 @@ def build():
     paint(ft,rt,rw[0],fw[-1])
     paint(K,R,rear_low[-1],rear_rim[-1],heel[-1],*rw[:3:-1])
     # The bonnet shut line starts at the actual crown of the clear lens.
-    brow = (798,922,1400)
-    wing = intersect(ridge,brow,return_edge,lambda h:(887,h,1655))
-    fan('paint',wing,return_edge,P,F,W,brow)
-    paint(brow,ridge,return_edge,wing)
-    paint(brow,W,A)
+    brow = (754,922,1400)
+    # Carry the outer lamp edge back to the A-pillar alongside the shut line.
+    wing = (865,832,1655)
+    shoulder_mid = (841,886,1400)
+    fan('paint',wing,return_edge,P,F,W,shoulder_mid,brow,ridge,return_edge)
+    paint(brow,shoulder_mid,A)
+    paint(shoulder_mid,W,A)
     paint(A,W,M)
     paint(A,M,D)
     fan('paint',D,M,K,R,corner)
     face('trim',*toe,*ff,*rf[:2],(0,sill,-1033))
     face('trim',(0,sill,-1033),*rf[1:],*heel[::-1])
 
-    # The bonnet rises quickly from the upper grille to the long centre panel.
-    cowl = [(0,1012,1045),(430,1012+122*40/615,1005),(732,967,910)]
-    rise = (0,890,1660)
-    rib = (408,890,1660)
+    # Transverse folds roll the broad centre down to the grille. Continue
+    # the same side slope across the first two panels, without a diagonal.
+    rise = (0,rib[1],rib[2])
+    base = (0,1012,1045)
+    # Intersect the long centre plane with the side panel so the crease
+    # runs outwards all the way to the screen.
+    centre = intersect(rise,rib,base,lambda h:(0,h,brow[2]))
+    waist = intersect(rib,ridge,brow,lambda x:(x,centre[1],brow[2]))
+    inner = intersect(rise,rib,base,lambda h:(530,h,1005))
+    cowl = [base,inner,(732,967,910)]
     paint(f0,f1,rib,rise)
-    paint(f1,f2,rib)
-    paint(f2,ridge,rib)
-    paint(rib,rise,cowl[0],cowl[1])
-    fan('paint',brow,ridge,rib,cowl[1],cowl[2],A)
+    paint(f1,f2,ridge,rib)
+    paint(rise,rib,waist,inner,base)
+    paint(rib,ridge,brow,waist)
+    fan('paint',brow,waist,inner,cowl[2],A)
 
     wind = [(0,1384,305),pillar(243,1350)]
     def screen(bottom,top,centre,outer):
