@@ -170,7 +170,7 @@ async function run(width, height, lang) {
     assert.ok(seconds.every((v,i) => v > 0 && (!i || v >= seconds[i-1])));
     await sort(home).selectOption('default');
     await input(home).fill('Civic');
-    await result(home,['eg6','ek9']);
+    await result(home,['eg6','ek9','fd2']);
     await click(home.locator('[data-home-car="eg6"]'));
     assert.equal(await page.evaluate(() => settings.car), 'eg6');
     await click(page.locator('#home-start'));

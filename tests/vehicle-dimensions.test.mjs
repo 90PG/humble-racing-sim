@@ -737,7 +737,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -749,7 +749,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
     if(id==='x6mf96'||CAR_SHAPES[id].mesh){
       panels.push(...shell.children.filter(m=>m.material===shell.userData.headlamps.head||m.material===player.tail));
     }
-    for(const mesh of panels){
+    for(const mesh of panels.flatMap(part=>part.isGroup?part.children:[part])){
       const p=mesh.geometry.attributes.position;
       const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
@@ -768,7 +768,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','utility16','prado14','dc5','ek9','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','utility16','prado14','dc5','ek9','fd2','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -975,7 +975,7 @@ const roadsters=['s2000','na6','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',t=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris',...fitModels,...roadsters]){
+  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','fd2','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
     if(shell.popups){
       shell.popups.setTravel(1);
@@ -1940,7 +1940,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
     ['wrxsti',950,995,566],['wrx',950,995,518],['evo3',845,955],
     ['utility16',930,1015],['prado14',895,1075],
-    ['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
+    ['fd2',890,950],['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['x6mf96',890,1086],
     ['f458italia',1094,783],['f458speciale',1127,794],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
@@ -2364,6 +2364,37 @@ test('Swift side profiles show the swept headlight and the hooked tail lamp on b
   }
 });
 
+test('FD2 has swept lenses, three lower intakes and a removable two-tone spoiler',()=>{
+  const {shell,paint,factoryWing}=models.fd2;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const see=(x,y,sign)=>{
+    ray.set(new T.Vector3(x,y,3*sign),new T.Vector3(0,0,-sign));
+    return ray.intersectObject(shell)[0];
+  };
+  const {center,head}=shell.userData.headlamps;
+  const inlet=see(0,.31,1).object.material;
+  assert.equal(inlet.color.getHex(),0x0b1016);
+  assert.deepEqual(CAR_SPECS.fd2.axleTracks,[1.505,1.515]);
+  assert.equal(game.simulation.rimDesigns[game.simulation.wheelFace(CAR_SPECS.fd2,0)].count,7);
+  for(const side of [-1,1]){
+    assert.equal(see(side*.44,.34,1).object.material,paint);
+    assert.equal(see(side*.6,.34,1).object.material,inlet);
+    for(const [p,sign,mat] of [[center,1,head],[new T.Vector3(...CAR_SHAPES.fd2.rearIndicator),-1,player.tail]]){
+      const hit=see(side*p.x,p.y,sign);
+      assert.equal(hit.object.material,mat);
+      mm((p.z-hit.point.z)*sign,2,'FD2 light clearance');
+    }
+    assert.equal(see(side*.57,1.14,-1).object.material,paint);
+    ray.set(new T.Vector3(side*.32,1.6,-2.12),new T.Vector3(0,-1,0));
+    const [blade,deck]=ray.intersectObject(shell);
+    assert.equal(blade.object.parent,factoryWing);
+    assert.notEqual(blade.object.material,paint);
+    assert.equal(deck.object.material,paint);
+    assert.ok(blade.point.y-deck.point.y>.18);
+  }
+});
+
 test('1997 EK9 has a slim upper grille, a full lower opening and an elevated hatch wing',()=>{
   const {shell,paint,roof}=models.ek9;
   shell.updateMatrixWorld(true);
@@ -2445,7 +2476,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of [...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{

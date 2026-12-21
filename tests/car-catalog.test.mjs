@@ -45,7 +45,7 @@ test('each selectable model is classified and every control has a localized labe
   // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
   assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
-  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','eg6','ek9','s2000','fit08','fit14','fit01','fit20','monkey125','mc22']);
+  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','fit01','fit20','monkey125','mc22']);
   assert.equal(counts.make.bike, undefined);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
   assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
@@ -79,7 +79,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
-      ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'],
+      ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'], ['FD2R', 'fd2'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
     for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
@@ -96,7 +96,7 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'MX5 后期'})), ['nb8','nc']);
     assert.deepEqual(ids(browse({query:'NB MX5'})), ['nb1','nb8']);
     assert.deepEqual(ids(browse({query:'NC MX5'})), ['nc1','nc']);
-    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9']);
+    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','fd2']);
     assert.deepEqual(ids(browse({query:'飞度'})), ['fit08','fit14','fit01','fit20']);
     assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
     assert.deepEqual(ids(browse({query:'Fit 1.5L',engine:'na'})), ['fit08','fit14','fit01','fit20']);
@@ -154,6 +154,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['golf7r',1431,'awd',6,300,5550,380,1800],
     ['prado14',2170,'awd',5,276,5600,380,4400],
     ['tour01',1480,'rwd',5,280,6200,378,2400],
+    ['fd2',1270,'fwd',6,225,8000,215,6100],
     ['dc5',1180,'fwd',6,220,8000,206,7000],
     ['eg6',1040,'fwd',5,170,7800,157,7300],
     ['wrxsti',1490,'awd',6,308,6400,422,4400],

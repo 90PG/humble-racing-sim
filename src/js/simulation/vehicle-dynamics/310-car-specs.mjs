@@ -76,6 +76,7 @@ export function createPowertrain(context){
     broncoraptor:'福特 Bronco Raptor（2022 美规四门硬顶，3.0L EcoBoost V6 双涡轮，424 PS，质量/轮胎配方为越野化标定）',
     wrxsti:'斯巴鲁 WRX STI Type S（VA 日规 2014 VAB，EJ207 2.0T，6MT，308 PS）',
     wrx:'斯巴鲁 WRX S4 2.0GT-S（VA 日规 2014 VAG，FA20 DIT 2.0T，300 PS，海外 WRX 6MT 移植）',
+    fd2:'本田思域 Type R（FD2 2007 日规，K20A 2.0L 自吸，225 PS）',
     ek9:'本田思域 Type R（EK9 1997，B16B 1.6L 自吸，185 PS）',
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
     na6:'马自达 MX-5 Roadster（NA6CE 1989 标准版，B6-ZE 1.6L，120 PS，5MT，开放式后差速器）',
@@ -627,6 +628,18 @@ export function createPowertrain(context){
       torqueCurve:[[750,113],[1200,195],[1600,313],[2000,400],[4800,400],[5200,392],[5600,376.259],[6000,341],[6400,302],[6700,272],[6800,256]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00033,
       suspK:42700,suspD:3960,travel:.15
+    },
+    fd2:{
+      id:'fd2',name:'本田思域 Type R（FD2，2007）',tag:'本田思域 Type R（FD2，2007）',cyl:4,drive:'fwd',
+      // ABA-FD2 6MT, air-conditioned. See reference/blueprints/Honda-Civic-FD2.
+      paintColor:0xf3efe3,caliperColor:0xc62a27,rideLift:0,
+      wheelbase:2.7,bodyLength:4.54,mass:1270,cgHeight:.493,wheelR:.312,tw:1.51,axleTracks:[1.505,1.515],
+      wdF:.618,rollF:.56,bal:.06,maxSteer:.555,brakeForce:21200,tire:5,tyreW:[225,225],tyreProfile:[[40,18],[40,18]],
+      maxRpm:8600,redline:8400,shiftUp:8300,shiftDn:4150,idleRpm:900,launchRpm:6200,pedalRate:13,shiftTime:.18,
+      gears:[3.266,2.130,1.517,1.147,.921,.738],final:5.062,reverseRatio:3.583*5.062,
+      diff:{front:{preload:26,lock:.24,coast:.14}},
+      torqueCurve:[[900,90],[2400,153],[4000,179],[5400,186],[5800,205],[6100,215],[7100,210],[8000,197.54],[8400,177],[8600,155]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000309,suspK:56500,suspD:3980,travel:.11
     },
     ek9:{
       id:'ek9',name:'本田思域 Type R（EK9，1997）',tag:'本田思域 Type R（EK9，1997）',cyl:4,drive:'fwd',

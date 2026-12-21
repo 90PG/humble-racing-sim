@@ -37,6 +37,7 @@ const VEHICLE_FACES={
   broncoraptor: {layout:'baja',tach:7,accent:'#ff9b52'},
   wrx:          {layout:'twin',speed:180,tach:8,accent:'#f57864',ink:'#fff4ef',ring:'band',needle:'#ff5544',start:-146,italic:true},
   wrxsti:       {layout:'twin',speed:280,tach:9,accent:'#ff776c',ink:'#ff9785',ring:'band',needle:'#fff5e3',start:-146,italic:true},
+  fd2:          {layout:'multiplex',tach:9,accent:'#ff4142',needle:'#ff3539',italic:true},
   ek9:          {layout:'twin',speed:180,tach:10,accent:'#ffc76c',ink:'#ffd19b',needle:'#ffd140',start:-132,italic:true},
   fit01:        {layout:'twin',speed:180,tach:8,accent:'#9fd8f0',ink:'#f2f7fa',needle:'#2f9fd0',start:-130},
   fit08:        {layout:'twin',speed:180,tach:8,accent:'#9fd8f0',ink:'#f2f7fa',needle:'#2f9fd0',start:-130},
@@ -104,7 +105,7 @@ function vehicleInstrumentFace(face,spec,compact=false){
   const disc=(x,y,r,fill,stroke='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
   const rect=(x,y,w,h,fill,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
   const text=(x,y,size,value,fill=ink,attrs='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${attrs}>${value}</text>`;
-  const lcdSpeed=['arc','lcd','inverse','roundLcd','aqua','prius'].includes(layout);
+  const lcdSpeed=['multiplex','arc','lcd','inverse','roundLcd','aqua','prius'].includes(layout);
   function number(name,x,y,size,color=ink){
     if(name==='speed'&&lcdSpeed){
       const scale=round(size*.036);
@@ -371,6 +372,11 @@ function vehicleInstrumentFace(face,spec,compact=false){
   if(compact)return `<svg viewBox="0 0 210 80" text-anchor="middle" aria-hidden="true">${smallFace()}</svg>`;
   let art;
   switch(layout){
+    case 'multiplex':
+      art=path('M84 36L112 7H248L276 36',track,4)+number('speed',180,32,38,accent)+text(235,31,11,'km/h')+
+        dial('tach',180,96,55,{start:-100,end:100,ring:'open',units:false})+
+        gear(78,87,32)+revs(282,91,accent);
+      break;
     case 'corvette':case 'twin':case 'diesel':case 'shogun':art=paired();break;
     case 'triple':case 'ivory':case 'supra':case 'screamer':art=triple();break;
     case 'italia':case 'speciale':case 'baja':case 'boxer':case 'rotary':art=central();break;

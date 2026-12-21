@@ -45,7 +45,7 @@ try{
       assert.equal(result.saved,style);
       if(!fronts.has(id))fronts.set(id,result.front);
       assert.ok(result.front===fronts.get(id),id+' '+style+' preview moved');
-      const factoryPart=id==='gt86'||id==='gtir';
+      const factoryPart=id==='gt86'||id==='gtir'||id==='fd2';
       const moulded=id==='dc5'||id==='ek9';
       assert.equal(result.attached,style!=='none'&&(style!=='factory'||factoryPart));
       assert.equal(result.remove,result.attached||(style==='factory'&&moulded));
@@ -82,12 +82,12 @@ try{
       await choose('street');
       await check('gr86','street');
       if(width===1440){
-        for(const id of ['dc5','ek9','gtir']){
+        for(const id of ['dc5','ek9','gtir','fd2']){
           await open(id);
           const stock=await check(id,'factory');
           await click('[data-wing-remove]');
           assert.ok(await check(id,'none')!==stock);
-          if(id==='dc5'){
+          if(id==='dc5'||id==='fd2'){
             await choose('gt');
             await check(id,'gt');
           }else assert.equal(await page.locator('#wing-style option').count(),2);

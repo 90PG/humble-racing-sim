@@ -3,6 +3,7 @@
 import {dc5Mesh,dc5Roofline,dc5SideGlass} from '../dc5-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
 import {ek9Mesh,ek9Roofline,ek9SideGlass} from '../ek9-mesh.mjs';
+import {fd2Mesh,fd2Roofline,fd2SideGlass} from '../fd2-mesh.mjs';
 import {notchbackPlan} from './shared.mjs';
 
 export default {
@@ -31,6 +32,15 @@ export default {
     windscreen:[.894,.711,1.04,1.36,.535,.245],
     roofline:ek9Roofline,sideGlass:ek9SideGlass,
     headCenter:[.56,.591,1.938],rearIndicator:[.706,.772,-1.819]
+  },
+  // 2007 日规四门 Type R。四视图与 Blender 取点见 reference/blueprints/Honda-Civic-FD2。
+  fd2:{
+    mesh:fd2Mesh,roofline:fd2Roofline,sideGlass:fd2SideGlass,
+    rimColor:0xf1eee3,sill:.16,archLiners:true,paintRoughness:.48,headIntensity:.51,
+    body:[[-2.3,.461,.586],[-1.35,.885,.937],[1.568,.885,.76192],[2.24,.256,.425]],
+    cabin:[[.88568,.811306,-1.66,1.08,.824129,1.03364],[1.381016,.611606,-.575,-.079,.61727,1.400747]],
+    windscreen:[.907,.704,1.33,1.43,.635,.37],
+    headCenter:[.59,.61,2.00025],rearIndicator:[.724,.786,-2.09032]
   },
   // 1999 日规 AP1，开篷四视图 https://www.the-blueprints.com/blueprints/cars/honda/395/view/honda_s2000/
   cl7:{

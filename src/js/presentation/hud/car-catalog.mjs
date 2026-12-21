@@ -44,6 +44,7 @@ export const CAR_CATALOG = {
   broncoraptor:model('rally',   'ford',      'suv',      'turbo'),
   wrx:         model('rally',   'subaru',    'sedan',    'turbo'),
   wrxsti:      model('rally',   'subaru',    'sedan',    'turbo'),
+  fd2:         model('street', 'honda',       'sedan',    'na'),
   ek9:         model('street',  'honda',     'hatch',    'na'),
   s2000:       model('street',  'honda',     'roadster', 'na'),
   na6:         model('street',  'mazda',     'roadster', 'na'),

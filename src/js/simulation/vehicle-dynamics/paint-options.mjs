@@ -248,6 +248,11 @@ export const CAR_PAINTS={
     paint('phantom-gray','Phantom Gray Pearl','幻影灰','#6f777c'),
     paint('tahitian-green','Tahitian Green Pearl','塔希提绿珍珠','#376557'),
   ]),
+  fd2:model('https://www.carsensor.net/catalog/honda/civic_type_r/F003/M001G001/',[
+    paint('championship-white','Championship White','冠军白','#f3efe3',true),
+    paint('vivid-blue','Vivid Blue Pearl','鲜蓝珍珠','#23569a'),
+    paint('super-platinum','Super Platinum Metallic','超级铂金银','#c2c5c8'),
+  ]),
   ek9:model('https://www.goo-net-exchange.com/catalog/HONDA__CIVIC_TYPE_R/',[
     paint('championship-white','Championship White','冠军白','#f3efe3',true),
     paint('vogue-silver','Vogue Silver Metallic','时尚银','#b8c0c5'),

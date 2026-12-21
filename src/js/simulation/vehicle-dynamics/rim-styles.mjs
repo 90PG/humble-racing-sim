@@ -79,6 +79,7 @@ const factory={
   // 2014 日规 VA Type S 的 BBS 锻造双五辐与 GT-S 的宽双五辐。
   wrxsti:twins(5,[[.26,.06,.043],[.47,.095,.038],[.71,.146,.032],[.97,.192,.047]],{hub:.31,lip:.061,dish:.088,ridge:.39}),
   wrx:twins(5,[[.27,.075,.064],[.48,.098,.057],[.78,.122,.067],[.97,.162,.097]],{hub:.335,lip:.056,dish:.063,ridge:.31}),
+  fd2:spoke(7,[[.25,0,.108],[.43,0,.083],[.79,0,.055],[.962,0,.084]],{hub:.314,lip:.067,step:.028,dish:.061,ridge:.39}),
   ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
   // 飞度原厂:GD3 1.5W 14×5.5J 五辐;GE8 RS 16×6J 十辐;GK5 RS 后期 16×6.5J 十辐;
   // GS4 1.5 HOME 15×5.5J 低风阻五辐带导风罩。按各代原厂轮面照片绘制。
@@ -222,6 +223,7 @@ const factoryOptions={
     blade(10,.058,.051,{channel:true,step:.04,color:black}),
     pair(6,.181,.038,{lip:.074,dish:.081,color:silver})
   ],
+  fd2:[blade(6,.104,.071,{color:white,ridge:.38}),pair(5,.191,.052,{lip:.073}),blade(10,.068,.046,{dish:.083,color:graphite})],
   ek9:[
     blade(5,.109,.085,{ridge:.46,hub:.349,lip:.129,color:white}),
     blade(8,.068,.059,{lip:.133,step:.045,color:silver}),

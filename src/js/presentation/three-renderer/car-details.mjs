@@ -391,6 +391,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'utility16':
     case 'prado14':
     case 'eg6':
+    case 'fd2':
     case 'ek9':
     case 'e82135i':
     case 'e87120i':
@@ -716,8 +717,12 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   carFacets(parent,taillights,tail).castShadow=false;
   if(grille.length)carFacets(parent,grille,trim).castShadow=false;
 
-  // 保留尾翼的跨度、上拱量与支座前伸量，翼面和支座共用车漆。
-  if(shape.mesh?.wing){
+  // FD2 的黑色翼面与同色翼座随同一组件拆装。
+  if(shape.mesh?.blade){
+    wing=new T.Group();
+    carFacets(wing,carMeshPart(shape.mesh,'wing'),paint);
+    carFacets(wing,carMeshPart(shape.mesh,'blade'),trim);
+  }else if(shape.mesh?.wing){
     wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),paint);
     wing.castShadow=wing.receiveShadow=true;
   }else if(shape.wingArch){
