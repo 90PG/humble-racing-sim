@@ -986,6 +986,17 @@ export function createPowertrain(context){
       topSpeed:205/3.6,speedLimiterFade:.20,aeroDownforce:0,aeroDrag:.00030,
       suspK:33000,suspD:3200,travel:.16
     },
+    f60jcw:{
+      id:'f60jcw',name:'MINI Countryman JCW ALL4（F60，2019）',tag:'MINI Countryman JCW ALL4（F60，2019）',cyl:4,drive:'awd',
+      paintColor:0x263642,caliperColor:0xc52a32,rideLift:0,
+      // 2019 JCW ALL4：231 PS、350 N·m、8 速 Steptronic，18 英寸轮圈与 225/50 R18。
+      wheelbase:2.670,bodyLength:4.299,mass:1550,brakeForce:22500,cgHeight:.59,wheelR:.342,maxSteer:.55,wdF:.58,bal:.045,tw:1.562,axleTracks:[1.562,1.562],rollF:.59,
+      tyreW:[225,225],tyreProfile:[[50,18],[50,18]],tire:6,
+      maxRpm:6500,redline:6200,shiftUp:6000,shiftDn:2200,idleRpm:750,launchRpm:2400,pedalRate:10,shiftTime:.16,boostRate:7,
+      gears:[5.25,3.36,2.172,1.72,1.316,1,0.822,0.64],final:3.2,reverseRatio:3.712*3.2,
+      torqueCurve:[[750,145],[1200,260],[1450,350],[4500,350],[5000,325],[5500,286],[6000,258],[6200,238],[6500,205]],
+      topSpeed:234/3.6,aeroDownforce:0,aeroDrag:.00034,suspK:37000,suspD:3550,travel:.16
+    },
     // Commercial chassis dimensions and tyres follow the cited specification.
     // Conversion mass, chassis tuning and intermediate torque points are estimates.
     campervan:{
