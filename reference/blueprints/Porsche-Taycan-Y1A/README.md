@@ -26,6 +26,17 @@
 
 车肩按前后轮拱外缘及俯视图收分取点。侧窗和车顶沿侧视图取前、后风挡接点、车顶最高区和后窗下沿，左右侧各保留一整片连续玻璃。前围保留低鼻、外扬灯角和下唇折面，后围保留贯穿灯带所在的上部平面及后杠下折面。模型轮廓使用平面折面，车窗玻璃可有轻微弧度。线稿只用于车身几何定位，轮胎与悬架仍按车型规格和游戏轮组设置单独标定。
 
-当前来源为尺寸示意图，缺少手册页码和独立实车照片对照。四视图中车身外轮廓用于比例定位，细部灯角与保险杠折线按 Turbo S 参考图作低模概括。独立 Blender 场景把前后轴心设在 Z = ±1.450 m，车身纵向取点沿线稿布置，并导出游戏使用的分材质三角网格。现网格共 476 个三角面，主体长宽高为 4963×1966×1378 mm，满足约 500 面目标。轮拱使用端点、弧顶和中间控制点，灯角及保险杠折线仍是低模概括。
+[四视叠图](checks/model-overlay.png)中蓝色为车身，青色为玻璃，橙色和红色标出前后灯。原线稿各视图的比例略有差异，侧视按轴距标定，其他视图按车宽标定。灯角、保险杠和镜座为低模概括。
 
-模型场景和可复现导出脚本位于 [docs/Taycan.blend](docs/Taycan.blend) 与 [docs/model.py](docs/model.py)。游戏网格为 [docs/taycan-mesh.mjs](docs/taycan-mesh.mjs)，分组面数记录在 [docs/mesh-stats.json](docs/mesh-stats.json)。
+## 重建与校验
+
+在仓库根目录运行以下命令。脚本从本目录读取四张线稿，在 Blender 中以米建模，导出游戏网格时将顶点坐标转为毫米。车顶侧边和侧窗的二维轮廓沿用游戏配置的米制单位，由同一组顶点生成。车顶中线最高点为 1378 mm，侧边最高点为 1351 mm。
+
+```sh
+docs=reference/blueprints/Porsche-Taycan-Y1A/docs
+blender -b --factory-startup --python-exit-code 1 -P "$docs/model.py" -- "$docs"
+cp "$docs/taycan-mesh.mjs" src/js/simulation/vehicle-dynamics/
+node --test tests/taycan-mesh.test.mjs tests/vehicle-dimensions.test.mjs tests/vehicle-windows.test.mjs
+```
+
+[Blender 场景](docs/Taycan.blend)和[导出脚本](docs/model.py)生成 [522 个三角面](docs/mesh-stats.json)。[游戏网格](docs/taycan-mesh.mjs)包含完整轮拱内衬、底板、座舱、灯组和后视镜。导出时检查封闭边、退化面和相交面，允许镜座嵌入车肩和窗框。装车测试覆盖原厂及降低车高后的轮胎间隙、改装尾翼支脚和侧窗覆盖范围。

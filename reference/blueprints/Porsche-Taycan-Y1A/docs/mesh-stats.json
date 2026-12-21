@@ -1,16 +1,16 @@
 {
-  "triangles": 476,
+  "triangles": 522,
   "groups": {
-    "paint": 414,
+    "paint": 226,
     "roof": 16,
-    "frame": 12,
-    "glass": 14,
+    "frame": 46,
+    "glass": 28,
     "head": 4,
-    "tail": 4,
-    "housing": 4,
+    "tail": 12,
+    "housing": 36,
     "mirror": 4,
-    "grille": 2,
-    "trim": 2
+    "grille": 8,
+    "trim": 142
   },
-  "vertices": 287
+  "vertices": 267
 }

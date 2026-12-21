@@ -10,7 +10,7 @@ from pathlib import Path
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 folder = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[sys.argv.index('--') + 1]).resolve() if '--' in sys.argv else folder / 'docs'
@@ -20,12 +20,12 @@ scene = bpy.context.scene
 scene.unit_settings.system = 'METRIC'
 
 # Calibration keeps all four drawing axes at one scale. The side view is
-# anchored to the 4963 mm body length, then checked against axle centres.
+# anchored to the wheelbase, the other views to body width.
 views = [
-    ('front', 254, 376, 362 / 1.966, (math.pi / 2, 0, 0), (0, 2.1, 0)),
-    ('rear', 254, 345, 360 / 1.966, (math.pi / 2, 0, math.pi), (0, -2.1, 0)),
-    ('side', 18, 377, 883 / 4.963, (math.pi / 2, 0, math.pi / 2), (-1.25, 0, 0)),
-    ('top', 18, 291, 883 / 4.963, (0, 0, math.pi / 2), (0, 0, -.04)),
+    ('front', 228, 381, 362 / 1.966, (math.pi / 2, 0, 0), (0, 2.1, 0)),
+    ('rear', 228, 338, 360 / 1.966, (math.pi / 2, 0, math.pi), (0, -2.1, 0)),
+    ('side', 457, 377, 528 / 2.900, (math.pi / 2, 0, math.pi / 2), (-1.25, 0, 0)),
+    ('top', 457, 222, 350 / 1.966, (0, 0, math.pi / 2), (0, 0, -.04)),
 ]
 refs = bpy.data.collections.new('Porsche Taycan Y1A · 2019 Turbo S · four orthographic views')
 scene.collection.children.link(refs)
@@ -47,161 +47,155 @@ for name, u, v, scale, rotation, location in views:
     ref.hide_render = ref.hide_select = True
     ref.color[3] = .58
 
-# Side and plan stations traced from the supplied linework. Axle centres are
-# z=+1.450 and -1.450 m. The shoulder width is 0.983 m before mirrors.
-# Each row is z, shoulder half-width, shoulder height, upper half-width,
-# and upper height. The upper rail follows hood/deck height outside the cabin.
-stations = [
-    (-2.500, .705, .720, .440, .535), (-2.380, .770, .785, .490, .560),
-    (-2.170, .850, .840, .545, .620), (-1.950, .930, .880, .600, .690),
-    (-1.700, .970, .895, .625, .780), (-1.450, .983, .905, .640, .845),
-    (-1.100, .970, .910, .630, .850), (-.550, .945, .920, .610, .850),
-    (-.050, .925, .920, .600, .850), (.450, .920, .915, .600, .850),
-    (.850, .945, .925, .620, .870), (1.150, .970, .940, .640, .900),
-    (1.450, .983, .950, .650, .925), (1.700, .970, .915, .635, .850),
-    (1.950, .925, .860, .595, .740), (2.170, .855, .770, .540, .640),
-    (2.350, .785, .655, .480, .555), (2.463, .705, .535, .420, .475),
-]
+# Dimensions in mm, right half only. Weld shared boundaries before mirroring.
+vertices, faces, groups, ids = [], [], [], {}
+def vertex(p):
+    if p not in ids:
+        ids[p] = len(vertices)
+        vertices.append(tuple(v / 1000 for v in p))
+    return ids[p]
 
-def interpolate(z, column):
-    if z <= stations[0][0]:
-        return stations[0][column]
-    if z >= stations[-1][0]:
-        return stations[-1][column]
-    for a, b in zip(stations, stations[1:]):
-        if a[0] <= z <= b[0]:
-            t = (z - a[0]) / (b[0] - a[0])
-            return a[column] * (1 - t) + b[column] * t
-    raise AssertionError(z)
+def panel(tag, *points):
+    for side in (1, -1):
+        loop = [vertex((side*x, y, z)) for x, y, z in points]
+        for i in range(1, len(loop)-1):
+            faces.append((loop[0], loop[i], loop[i+1]))
+            groups.append(tag)
 
-def arch_height(z, axle):
-    radius = .412
-    d = z - axle
-    return .205 + math.sqrt(max(0, radius * radius - d * d)) if abs(d) < radius else .205
+def strip(tag, a, b):
+    assert len(a) == len(b)
+    for i in range(1, len(a)):
+        panel(tag, a[i-1], a[i], b[i], b[i-1])
 
-# Extra stations trace both wheel openings. The wheel wells remain open to the
-# tyre envelope and the side panels stay flat between their traced creases.
-z_stations = {row[0] for row in stations}
-for axle in (-1.450, 1.450):
-    # Blueprint arch edge, quarter points, and crown. The axle station already
-    # supplies the crown, keeping the complete body close to the 500-face budget.
-    for offset in (-.412, -.206, .206, .412):
-        z_stations.add(round(axle + offset, 6))
-z_stations = sorted(z_stations)
+# Wheel tubs extend inboard of the steered tyre at full lock. Their vertical
+# ends meet the floor and the sill at the very same vertices.
+arch = [(-420,155),(-420,390),(-364,590),(-210,735),(0,793),
+        (210,735),(364,590),(420,390),(420,155)]
+shoulder = []
+for axle in (-1450,1450):
+    rear = axle < 0
+    widths = [950,970,980,983,974,950,942] if rear else [938,947,963,975,967,950,930]
+    heights = [940,967,981,984,967,945,928] if rear else [900,902,899,875,848,824,800]
+    lip = [(w,y,axle+d) for (d,y),w in zip(arch,[widths[0]-32,*widths,widths[-1]-32])]
+    inner = [(455,y,z) for _,y,z in lip]
+    strip('trim', lip, inner)
+    for a,b in zip(inner[1:-1],inner[2:]):
+        panel('trim',inner[0],a,b)
+    ridge = [(w-22,h,p[2]) for w,h,p in zip(widths,heights,lip[1:-1])]
+    strip('paint',lip[1:-1],ridge)
+    if rear:
+        back = lip[:2]+ridge[:1]
+        sill = [lip[-1],lip[-2],ridge[-1]]
+    else:
+        front = [lip[-1],lip[-2],ridge[-1]]
+        other = lip[:2]+ridge[:1]
+        mid = [(868,155,0),(912,390,0),(929,908,0)]
+        for a,b in [(sill,mid),(mid,other)]:
+            strip('paint',a,b)
+        panel('trim',mid[0],other[0],(455,155,1030),(455,155,-1030),sill[0])
+        shoulder.append(mid[-1])
+    shoulder.extend(ridge)
+for z,t in zip([-1870,-1030,1030],[-1030,1030,1870]):
+    panel('trim',(0,155,z),(455,155,z),(455,155,t),(0,155,t))
 
-vertices = []
-faces = []
-groups = []
-def add_triangle(group, a, b, c):
-    faces.append((a, b, c))
-    groups.append(group)
+# Belt, screen corners and roof rail. The rear quarter tapers to a point.
+belt = [(620,987,-1870),(713,1007,-1430),(797,974,-900),
+        (852,937,-265),(847,915,360),(793,907,880)]
+def join(a,b,tag):
+    # Connect two independently sampled longitudinal curves.
+    i = j = 0
+    while i+1<len(a) or j+1<len(b):
+        if j+1==len(b) or (i+1<len(a) and a[i+1][2]<=b[j+1][2]):
+            panel(tag,a[i],b[j],a[i+1])
+            i += 1
+        else:
+            panel(tag,a[i],b[j],b[j+1])
+            j += 1
+join(shoulder,belt,'paint')
+rail = [(575,1232,-1260),(601,1310,-864),(610,1351,-393),
+        (598,1340,-45),(591,1294,235)]
+crown = [(0,1260,-1220),(0,1340,-864),(0,1378,-393),
+         (0,1365,-45),(0,1321,345)]
+strip('roof',rail,crown)
+rear_base, front_base = (0,1015,-1970),(0,940,1170)
+for i,base in [(0,rear_base),(-1,front_base)]:
+    panel('glass',belt[i],rail[i],crown[i],base)
 
-def add_polygon(group, points):
-    if len(points) < 3:
-        return
-    base = len(vertices)
-    vertices.extend(tuple(round(x, 6) for x in p) for p in points)
-    for i in range(1, len(points) - 1):
-        add_triangle(group, base, base + i, base + i + 1)
+lower = [(721,1030,-1320),(779,1000,-900),(832,965,-265),
+         (827,944,360),(806,940,760)]
+upper = [(718,1073,-1270),(678,1167,-1070),(650,1240,-795),
+         (643,1290,-390),(637,1285,-60),(656,1245,181),(728,1110,442)]
+join(belt,lower,'frame')
+join(rail,upper,'frame')
+for i in (0,-1):
+    panel('frame',belt[i],rail[i],upper[i],lower[i])
+join(lower,upper,'glass')
 
-def symmetric_polygon(group, points):
-    add_polygon(group, points)
-    add_polygon(group, [(-x, y, z) for x, y, z in reversed(points)])
+# Bonnet and rear deck terminate in transverse sections. Lamps replace faces
+# in the surrounding panels, sharing their vertices and swept corners.
+back += [belt[0],rear_base]
+front += [belt[-1],front_base]
+def inset(quad, uv):
+    # Interpolate inside the swept panel so the lamp and air curtain
+    # remain on opposite sides of their common bumper crease.
+    def sample(u,v):
+        weights = [(1-u)*(1-v),u*(1-v),u*v,(1-u)*v]
+        return tuple(round(sum(w*x for w,x in zip(weights,axis))) for axis in zip(*quad))
+    return [sample(u,v) for u,v in uv]
 
-def interp_station(z):
-    return tuple(interpolate(z, i) for i in range(1, 5))
+for end,rows,lights in [
+    (front,[
+        [(835,160,2110),(877,373,2110),(887,785,1985),(610,759,2010),(0,827,2110)],
+        [(743,169,2320),(798,348,2290),(867,606,2140),(500,619,2300),(0,617,2380)],
+        [(693,185,2385),(689,325,2380),(647,551,2368),(440,582,2410),(0,587,2463)]],
+        {(1,2):'head',(2,1):'grille'}),
+    (back,[
+        [(837,173,-2160),(901,395,-2140),(903,879,-1960),(631,937,-2130),(0,949,-2130)],
+        [(739,200,-2365),(820,443,-2360),(872,862,-2170),(625,910,-2330),(0,919,-2350)],
+        [(510,218,-2455),(579,490,-2470),(801,806,-2340),(591,841,-2370),(0,856,-2390)]],
+        {(2,2):'tail',(2,3):'tail'})]:
+    floor = [(0,155,end[0][2]),(455,155,end[0][2]),end[0]]
+    for i,row in enumerate(rows):
+        for j in range(4):
+            quad = [end[j],end[j+1],row[j+1],row[j]]
+            tag = lights.get((i,j),'paint')
+            if row[0][2]<0 and i==1 and j==1:
+                corner = (876,813,-2170)
+                panel('paint',corner,end[2],end[1],row[1])
+            elif row[0][2]<0 and i==2 and j==1:
+                # Continue the light bar around the rear quarter.
+                tip = rows[0][2]
+                panel('tail',end[2],row[2],corner)
+                panel('tail',tip,end[2],corner)
+                panel('paint',corner,row[2],row[1],end[1])
+            elif tag == 'grille':
+                # Narrow air curtain runs down from the outer headlamp corner.
+                duct = inset(quad,[(.10,.09),(.98,.05),(.95,.25),(.10,.23)])
+                strip('paint',quad+[quad[0]],duct+[duct[0]])
+                panel(tag,*duct)
+            elif tag == 'head':
+                lamp = inset(quad,[(.05,.13),(.68,.23),(.91,.96),(.04,.96)])
+                strip('paint',quad+[quad[0]],lamp+[lamp[0]])
+                panel(tag,*lamp)
+            else:
+                panel(tag,*quad)
+        panel('trim',row[0],(0,row[0][1],row[0][2]),*floor)
+        floor = [(0,row[0][1],row[0][2]),row[0]]
+        end = row
+    nose = end[0][2]>0
+    centre = (0,333,2450) if nose else (0,490,-2500)
+    panel('grille' if nose else 'trim',floor[0],end[0],end[1],centre)
+    panel('paint',centre,end[1],end[2],end[3],end[4])
 
-# Ten vertices around each body section. The lower side edge rises over each
-# tyre, making the arch opening part of the body silhouette instead of a decal.
-rings = []
-for z in z_stations:
-    width, shoulder_y, top_width, top_y = interp_station(z)
-    wheel_y = max(arch_height(z, -1.450), arch_height(z, 1.450))
-    low_y = max(.205, wheel_y)
-    low_width = min(width * .94, max(.58, width - .075))
-    ring = [
-        (0, .205, z), (low_width, low_y, z), (width, shoulder_y, z),
-        (top_width, top_y, z), (0, top_y, z), (-top_width, top_y, z),
-        (-width, shoulder_y, z), (-low_width, low_y, z),
-    ]
-    rings.append(ring)
-
-body_group = 'paint'
-for ri, (a, b) in enumerate(zip(rings, rings[1:])):
-    for j in range(len(a)):
-        k = (j + 1) % len(a)
-        add_triangle(body_group, len(vertices), len(vertices) + 1, len(vertices) + 2)
-        vertices.extend((a[j], a[k], b[k]))
-        add_triangle(body_group, len(vertices), len(vertices) + 1, len(vertices) + 2)
-        vertices.extend((a[j], b[k], b[j]))
-for ring, reverse in ((rings[0], True), (rings[-1], False)):
-    center = (0, .205, ring[0][2])
-    ordered = ring[1:]
-    if reverse:
-        ordered = list(reversed(ordered))
-    for a, b in zip(ordered, ordered[1:] + ordered[:1]):
-        add_polygon(body_group, [center, a, b])
-
-# Front and rear fascia faces are planar patches. The light faces share the
-# corresponding body envelope and stay one continuous colour per lamp.
-for side in (-1, 1):
-    x = side
-    add_polygon('head', [(.47*x, .675, 2.402), (.79*x, .700, 2.315),
-                         (.88*x, .780, 2.120), (.57*x, .765, 2.210)])
-    add_polygon('tail', [(.10*x, .765, -2.476), (.75*x, .765, -2.438),
-                         (.79*x, .805, -2.385), (.08*x, .805, -2.426)])
-
-# One continuous side window on each side, with a clear perimeter and no B-pillar
-# stripe. The upper edge follows the greenhouse while the lower edge follows the
-# beltline. Small outer trim strips are separated as flat paint/frame facets.
-window_profile = [
-    (.77, .965), (.53, 1.155), (.20, 1.335), (-.48, 1.350),
-    (-1.00, 1.305), (-1.43, 1.120), (-1.72, .930),
-]
-def cabin_x(z, y):
-    shoulder = interpolate(z, 1)
-    roof_t = max(0, min(1, (y - .88) / .498))
-    return shoulder * (1 - roof_t) + .585 * roof_t
-
-for side in (-1, 1):
-    points = [(side * cabin_x(z, y), y, z) for z, y in window_profile]
-    add_polygon('glass', points)
-    # A-pillar and C-pillar are broad planar strips. The glass itself stays whole.
-    front_top = (side * .585, 1.366, .105)
-    rear_top = (side * .585, 1.315, -1.000)
-    front_base = (side * .755, .905, .820)
-    rear_base = (side * .740, .905, -1.890)
-    add_polygon('frame', [front_base, points[0], points[1], front_top])
-    add_polygon('frame', [rear_top, points[4], points[5], rear_base])
-    add_polygon('frame', [points[-1], rear_base, front_base, points[0]])
-
-# The low roof is a set of planar cross sections with the four-view width and
-# crown. Its longitudinal stations follow the side blueprint's sloping screens.
-roof_stations = [(.105, 1.366, .585), (-.20, 1.378, .600),
-                 (-.58, 1.378, .598), (-.95, 1.350, .580), (-1.22, 1.280, .545)]
-for (za, ya, wa), (zb, yb, wb) in zip(roof_stations, roof_stations[1:]):
-    add_polygon('roof', [(-wa, ya, za), (0, ya, za), (0, yb, zb), (-wb, yb, zb)])
-    add_polygon('roof', [(0, ya, za), (wa, ya, za), (wb, yb, zb), (0, yb, zb)])
-
-# Front and rear glass each use a single flat pane with their own outline.
-add_polygon('glass', [(-.69, .985, 1.02), (.69, .985, 1.02),
-                      (.585, 1.366, .105), (-.585, 1.366, .105)])
-add_polygon('glass', [(-.64, .930, -2.020), (.64, .930, -2.020),
-                      (.585, 1.315, -1.000), (-.585, 1.315, -1.000)])
-
-# Mirrors are light low-poly housings, positioned outside the glass frame.
-for side in (-1, 1):
-    housing = [(side*.86, 1.015, .69), (side*1.025, 1.050, .64),
-               (side*1.025, 1.110, .57), (side*.90, 1.105, .55)]
-    add_polygon('housing', housing)
-    add_polygon('mirror', [(side*1.026, 1.056, .63), (side*1.026, 1.102, .58),
-                           (side*1.027, 1.093, .565), (side*1.027, 1.050, .61)])
-
-# Keep a narrow dark front intake and a full-width rear diffuser, both flat.
-add_polygon('grille', [(-.42, .285, 2.445), (.42, .285, 2.445),
-                       (.47, .390, 2.383), (-.47, .390, 2.383)])
-add_polygon('trim', [(-.56, .245, -2.400), (.56, .245, -2.400),
-                     (.64, .315, -2.362), (-.64, .315, -2.362)])
+# Compact mirror shell with a recessed root and a rear-facing lens.
+root = [(810,903,636),(810,906,713),(810,933,708),(810,928,638)]
+rim = [(901,958,588),(901,966,706),(901,1046,671),(901,1050,582)]
+tip = [(1062,980,573),(1070,989,661),(1051,1038,643),(1040,1048,569)]
+strip('housing',root+[root[0]],rim+[rim[0]])
+strip('housing',rim,tip)
+panel('housing',*root)
+panel('housing',*tip)
+panel('mirror',rim[0],rim[3],tip[3],tip[0])
 
 materials = {
     'paint': (0.28, 0.36, 0.42, 1), 'roof': (0.24, 0.31, 0.37, 1),
@@ -212,6 +206,19 @@ materials = {
 }
 mesh = bpy.data.meshes.new('Taycan Y1A Turbo S · low-poly body')
 mesh.from_pydata(vertices, [], faces)
+bm = bmesh.new()
+bm.from_mesh(mesh)
+assert all(e.is_manifold for e in bm.edges)
+assert all(f.calc_area()>1e-8 for f in bm.faces)
+bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+tree = BVHTree.FromBMesh(bm)
+for i,j in tree.overlap(tree):
+    if i >= j or set(faces[i]).intersection(faces[j]):
+        continue
+    # Only the short mirror mounts enter the shoulder and window surround.
+    assert 'housing' in (groups[i],groups[j]) and {groups[i],groups[j]} & {'paint','frame'}, (i,j)
+bm.to_mesh(mesh)
+bm.free()
 mesh.update()
 for tag, rgba in materials.items():
     mat = bpy.data.materials.new(tag)
@@ -233,14 +240,14 @@ coords = {}
 indices = {tag: [] for tag in materials}
 for poly, tag in zip(mesh.polygons, groups):
     for vi in poly.vertices:
-        co = tuple(round(v, 6) for v in mesh.vertices[vi].co)
+        co = tuple(round(v*1000) for v in mesh.vertices[vi].co)
         indices[tag].append(coords.setdefault(co, len(coords)))
 assert 450 <= len(mesh.polygons) <= 550, len(mesh.polygons)
 body_coords = [p for poly, tag in zip(mesh.polygons, groups) if tag in ('paint', 'roof', 'frame', 'glass') for vi in poly.vertices for p in [tuple(mesh.vertices[vi].co)]]
 assert max(abs(p[0]) for p in body_coords) <= .983001
 assert abs(max(p[1] for p in body_coords) - 1.378) < .002
-assert abs(max(p[2] for p in coords) - 2.463) < .002
-assert abs(min(p[2] for p in coords) + 2.500) < .002
+assert max(p[2] for p in coords) == 2463
+assert min(p[2] for p in coords) == -2500
 
 def js_array(values, stride):
     rows = []
@@ -249,7 +256,7 @@ def js_array(values, stride):
     return '[\n    ' + ',\n    '.join(rows) + '\n  ]'
 
 source = ['// Blender 生成。取点脚本与四视线稿见 reference/blueprints/Porsche-Taycan-Y1A/docs/.',
-          '// 游戏局部坐标，单位 m。车头 +Z，轮轴位于 Z = ±1.450。',
+          '// 游戏局部坐标，单位 mm。车头 +Z，轮轴位于 Z = ±1450。',
           'export const taycanMesh={',
           '  xyz:' + js_array([v for p in coords for v in p], 12) + ',']
 for tag, values in indices.items():
@@ -257,11 +264,18 @@ for tag, values in indices.items():
         source.append(f'  {tag}:' + js_array(values, 24) + ',')
 source[-1] = source[-1].rstrip(',')
 source.append('};')
+for name, points in [('Roofline',belt[-1:]+rail[::-1]+belt[:-1]),('SideGlass',lower[-1:]+upper[::-1]+lower[:-1])]:
+    profile = [[z/1000,y/1000] for _,y,z in points]
+    source.append(f'export const taycan{name}={json.dumps(profile)};')
 (out / 'taycan-mesh.mjs').write_text('\n'.join(source) + '\n')
 (out / 'mesh-stats.json').write_text(json.dumps({
     'triangles': len(mesh.polygons),
     'groups': {tag: len(values) // 3 for tag, values in indices.items() if values},
     'vertices': len(coords),
 }, indent=2) + '\n')
+# Blender is Z-up. Rotate the object only, retaining game-local mesh axes.
+obj.rotation_euler.x = math.pi / 2
+for ref in refs.objects:
+    ref.data.pack()
 bpy.ops.wm.save_as_mainfile(filepath=str(out / 'Taycan.blend'), relative_remap=False)
 print('Taycan faces', len(mesh.polygons), 'groups', {k: len(v)//3 for k, v in indices.items() if v})
