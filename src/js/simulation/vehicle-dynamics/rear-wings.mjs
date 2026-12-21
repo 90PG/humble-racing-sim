@@ -63,5 +63,5 @@ export const rearWingFits={
   f458italia:deck(923,860),f458speciale:deck(929,860),c6z06:deck(900,850),
   cl7:deck(1065,780),s2000:deck(913,775),nb1:deck(871,745),nb8:deck(871,745),
   nc1:deck(886,760),nc:deck(886,760),nd:deck(875,770),
-  sedan05:deck(1077,780),taycan:deck(912,860)
+  sedan05:deck(1077,780),taycan:deck(906,860)
 };
