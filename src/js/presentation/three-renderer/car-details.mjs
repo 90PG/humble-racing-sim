@@ -398,7 +398,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'f45tourer':
     case 'f458italia':
     case 'f458speciale':
-    case 'm3g80': {
+    case 'm3g80':
+    case 'taycan': {
       const mesh=shape.mesh;
       carMeshPart(mesh,'head',headlights);
       carMeshPart(mesh,'tail',taillights);
@@ -491,10 +492,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(parent,housing,paint);
       break;
     }
-    case 'taycan':
-      rectLights(.527,.423,.215,.055,true);
-      endPanel(taillights,rect(0,body[0][2]-.045,1.44,.030),false);
-      break;
     case 'gtir': {
       // RNN14 has rectangular lamps tucked into the wide front wings. Keep
       // each lens on one flat plane so the outer corner remains visible.

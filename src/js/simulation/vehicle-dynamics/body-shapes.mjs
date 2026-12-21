@@ -28,6 +28,7 @@ import {e90Mesh} from './e90-mesh.mjs';
 import {e90323Mesh} from './e90-323i-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from './eg6-mesh.mjs';
 import {ek9Mesh,ek9Roofline,ek9SideGlass} from './ek9-mesh.mjs';
+import {taycanMesh} from './taycan-mesh.mjs';
 import {mtbShape} from './mountain-bike.mjs';
 import {motorcycleShape} from './motorcycles.mjs';
 import {commercialDimensions} from './commercial-dimensions.mjs';
@@ -588,6 +589,7 @@ const CAR_SHAPES={
   },
   // 原型参考：Porsche Taycan
   taycan:{
+    mesh:taycanMesh,roofColor:0x3d4f5e,paintRoughness:.38,
     rimColor:0x7c8891,sill:.20,sideTaper:0,archLiners:true,bumperInset:.19,
     // 按 Turbo S 四视图描出前后收分、轮拱峰值和侧围肩线，车端与门板使用独立折面。
     body:[[-2.500,.755,.72],[-2.170,.86,.84],[-1.450,.983,.90],[-.300,.983,.92],
