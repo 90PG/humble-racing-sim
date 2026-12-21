@@ -77,10 +77,15 @@ for axle in (-1450,1450):
     widths = [949,964,981,983,982,976,970] if rear else [970,974,978,979,977,968,947]
     heights = [916,943,971,985,989,974,956] if rear else [923,921,912,892,870,829,799]
     lip = [(w,y,axle+d) for (d,y),w in zip(arch,[widths[0]-32,*widths,widths[-1]-32])]
-    inner = [(455,y,z) for _,y,z in lip]
-    strip('trim', lip, inner)
-    for a,b in zip(inner[1:-1],inner[2:]):
-        panel('trim',inner[0],a,b)
+    # Keep all nine visible lip samples. The concealed inboard wall only
+    # needs the two returns and a raised crown to clear the steered tyre.
+    inner = [(455,y,axle+d) for d,y in
+             [(-420,155),(-420,739),(0,848),(420,739),(420,155)]]
+    panel('trim',*inner)
+    for arc,wall in [(lip,inner),(lip[::-1],inner[::-1])]:
+        panel('trim',wall[1],wall[0],*arc[:3])
+        panel('trim',wall[1],arc[2],arc[3])
+        panel('trim',wall[2],wall[1],arc[3],arc[4])
     ridge = [(w-22,h,p[2]) for w,h,p in zip(widths,heights,lip[1:-1])]
     strip('paint',lip[1:-1],ridge)
     if rear:
@@ -150,17 +155,18 @@ front += [belt[-1],front_base]
 # Keep the outer wing higher than the centre of the bonnet.
 for end,rows in [
     (front,[
-        [(896,148,2020),(932,364,2008),(920,778,1910),(676,752,1940),(0,773,1850)],
-        [(814,157,2155),(889,334,2120),(901,640,2035),(454,607,2260),(0,582,2355)],
-        [(763,185,2235),(669,318,2290),(753,564,2248),(409,549,2389),(0,543,2463)]]),
+        [(896,153,2020),(932,364,2008),(920,778,1910),(676,752,1940),(0,773,1850)],
+        [(845,167,2144),(892,332,2125),(901,640,2035),(454,607,2260),(0,582,2355)],
+        [(754,180,2231),(689,288,2302),(754,566,2286),(424,551,2411),(0,545,2455)]]),
     (back,[
-        [(823,216,-2095),(918,386,-2015),(884,864,-1915),(627,950,-2110),(0,956,-2130)],
-        [(765,263,-2232),(807,443,-2238),(834,865,-2140),(610,901,-2290),(0,906,-2350)],
-        [(702,291,-2300),(602,514,-2388),(762,808,-2252),(598,851,-2312),(0,858,-2376)]])]:
+        [(870,220,-2070),(918,386,-2015),(884,864,-1915),(627,950,-2110),(0,956,-2130)],
+        [(796,253,-2202),(819,426,-2218),(834,865,-2140),(610,901,-2290),(0,906,-2350)],
+        [(744,273,-2254),(602,500,-2405),(762,808,-2252),(598,851,-2312),(0,858,-2376)]])]:
     nose = end is front
     floor = [(0,155,end[0][2]),(455,155,end[0][2]),end[0]]
     corner = (858,815,-2070)
-    cheek = (769,707,-2262)
+    cheek = (775,708,-2252)
+    diffuser_corner = (690,393,-2332)
     for i,row in enumerate(rows):
         for j in range(4):
             a,b,c,d = end[j],end[j+1],row[j+1],row[j]
@@ -173,6 +179,9 @@ for end,rows in [
                 panel('tail',rows[0][2],b,corner)
                 # Keep the break below the light on the bumper corner.
                 panel('paint',cheek,c,corner,a,d)
+            elif not nose and i==2 and j==0:
+                panel('paint',a,b,diffuser_corner,d)
+                panel('paint',b,c,diffuser_corner)
             elif nose and i==1 and j==2:
                 # Six points follow the swept inner tip and flatter outer rim.
                 lamp = [(893,760,1974),(802,770,1990),(646,730,2098),
@@ -183,31 +192,46 @@ for end,rows in [
                 panel('paint',c,lamp[4],lamp[3])
                 panel('paint',d,a,lamp[0])
             elif nose and i==2 and j==1:
-                duct = [(865,376,2145),b,lamp[4],(815,370,2184)]
+                duct = [(866,376,2152),b,lamp[4],(809,370,2204)]
                 panel('paint',a,b,duct[0])
                 panel('paint',d,a,duct[0],duct[3])
-                panel('paint',c,d,duct[3],duct[2])
+                turn = (776,462,2249)
+                panel('paint',turn,d,duct[3],duct[2],c)
                 panel('grille',*duct)
             elif nose and i==2 and j==2:
                 panel('paint',lamp[4],b,c,d)
             else:
                 panel('tail' if not nose and i==2 and j>=2 else 'paint',a,b,c,d)
-        centre_z = 2415 if nose and i==2 else row[0][2]
+        centre_z = (2437 if nose else -2410) if i==2 else row[0][2]
         bottom = (0,row[0][1],centre_z)
-        panel('trim',row[0],bottom,*floor)
+        if i==2:
+            lip_mid = (529,178,2358) if nose else (473,282,-2366)
+            panel('trim',lip_mid,bottom,*floor,row[0])
+        else:
+            panel('trim',row[0],bottom,*floor)
         floor = [bottom,row[0]]
         end = row
-    centre = (0,362,2408) if nose else (0,534,-2500)
-    panel('grille' if nose else 'trim',floor[0],end[0],end[1],centre)
-    # Round the front and rear bumper in plan independently of the lamps.
-    line = (0,418,2430) if nose else (0,754,-2437)
-    corner_mid = (682,435,2305) if nose else (625,729,-2347)
-    panel('paint',centre,end[1],corner_mid,line)
+    # Short transverse bands wrap around the corners. Use the same bends
+    # for the intake rim and painted skin so no diagonal crosses a crease.
+    base = [floor[0],lip_mid,end[0]]
     if nose:
-        panel('paint',end[1],end[2],corner_mid)
+        opening = [(0,357,2444),(505,348,2389),end[1]]
+        brow = [(0,461,2463),(453,466,2415),(704,459,2316)]
+        strip('grille',base,opening)
+        strip('paint',opening,brow)
+        strip('paint',brow,end[4:1:-1])
+        panel('paint',brow[-1],end[1],turn,end[2])
     else:
-        panel('paint',corner_mid,end[1],cheek,end[2])
-    panel('paint',corner_mid,end[2],end[3],end[4],line)
+        opening = [(0,533,-2500),(469,527,-2450),end[1]]
+        waist = [(0,733,-2437),(432,728,-2395),(637,721,-2331)]
+        panel('trim',base[0],base[1],opening[1],opening[0])
+        panel('trim',base[1],base[2],diffuser_corner,opening[2],opening[1])
+        strip('paint',opening,waist)
+        panel('paint',waist[2],end[1],cheek)
+        panel('paint',waist[2],cheek,end[2])
+        panel('paint',waist[2],end[2],end[3])
+        panel('paint',waist[1],waist[2],end[3],end[4])
+        panel('paint',waist[0],waist[1],end[4])
 
 # Compact mirror shell with a recessed root and a rear-facing lens.
 root = [(803,895,616),(803,898,693),(803,931,688),(803,927,618)]
