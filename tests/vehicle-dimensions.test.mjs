@@ -488,7 +488,9 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
       const base=factoryWheel(spec,axle),z=spec.wheelbase*(axle?-.5:.5);
       const radius=Math.max(...sets.map(s=>s.axles[axle].radius));
       const half=Math.max(...sets.map(s=>s.axles[axle].width/2+(s.axles[axle].twinOffset??0)));
-      const parts=shape.commercial?shell.children.length:(shape.archLiners||shape.cockpit?2:1);
+      // NA inserts the painted front clip between the shell and the wheel liners.
+      const parts=shape.commercial?shell.children.length:
+        shell.getObjectByName('NA painted front clip')?3:shape.archLiners||shape.cockpit?2:1;
       const triangles=[];
       for(const mesh of shell.children.slice(0,parts)){
         const p=mesh.geometry.attributes.position;

@@ -46,11 +46,18 @@ test('NA front bumper follows the nose draw-in and lower return',()=>{
     assert.ok(Math.abs(pixelX(tip-setback)-x)<1.5,'front outline x at height '+height);
     assert.ok(Math.abs(pixelY(height)-y)<1,'front outline y at height '+height);
   }
-  const p=models.na8.shell.children[0].geometry.attributes.position;
-  for(const [height,setback] of shape.noseSideProfile){
-    assert.ok(Array.from({length:p.count},(_,i)=>i).some(i=>
-      Math.abs(p.getX(i))<1e-6&&Math.abs(p.getY(i)-height)<1e-6&&
-      Math.abs(p.getZ(i)-(tip-setback))<1e-6),'front mesh row '+height);
+  // The central panel spans the centreline without a vertex down the middle.
+  const ray=new T.Raycaster();
+  for(const [id,{shell}] of Object.entries(models)){
+    shell.updateMatrixWorld(true);
+    for(const [height,setback] of shape.noseSideProfile){
+      for(const x of [-.15,0,.15]){
+        ray.set(new T.Vector3(x,Math.fround(height),3),new T.Vector3(0,0,-1));
+        const [hit]=ray.intersectObject(shell.children[0]);
+        assert.ok(hit,id+' missing bumper at '+[x,height]);
+        close(hit.point.z,tip-setback,id+' front mesh row '+height);
+      }
+    }
   }
 });
 
@@ -208,6 +215,66 @@ test('MX-5 window feet meet the door and the cockpit stays open up to the dashbo
   }
 });
 
+test('NA bonnet has one painted surface from the cowl across the front axle',()=>{
+  const ray=new T.Raycaster();
+  for(const [id,{shell}] of Object.entries(models)){
+    shell.updateMatrixWorld(true);
+    const clip=shell.getObjectByName('NA painted front clip');
+    for(const z of [.45,.71,.97,1.131,1.134,1.25,1.303,1.4]){
+      for(const x of [0,.13,.42,.66,.71,.73,.74,.76]){
+        ray.set(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
+        const hits=ray.intersectObjects([shell.children[0],clip]);
+        assert.ok(hits.length&&hits[0].point.y>.68,id+' open bonnet at '+[x,z]);
+        // A ray along a triangle boundary can hit both adjacent faces.
+        assert.ok(hits.every(h=>Math.abs(h.distance-hits[0].distance)<1e-6),id+' double skin at '+[x,z]);
+        if(x<.67)assert.equal(hits[0].object,clip,id+' bonnet covered by shell at '+[x,z]);
+      }
+    }
+  }
+});
+
+test('NA front wings close above both wheel arches and meet the lamp corners',()=>{
+  const ray=new T.Raycaster();
+  for(const [id,{shell}] of Object.entries(models)){
+    shell.updateMatrixWorld(true);
+    const painted=[shell.children[0],shell.getObjectByName('NA painted front clip')];
+    for(const side of [-1,1]){
+      for(const y of [.65,.67,.685])for(let z=900;z<=1400;z+=5){
+        ray.set(new T.Vector3(side,y,z/1000),new T.Vector3(-side,0,0));
+        const [hit]=ray.intersectObjects(painted);
+        assert.ok(hit&&side*hit.point.x>.78,id+' open arch at '+[side,y,z]);
+      }
+      for(let z=1140;z<=1520;z+=10)for(let x=680;x<=790;x+=5){
+        ray.set(new T.Vector3(side*x/1000,2,z/1000),new T.Vector3(0,-1,0));
+        const [hit]=ray.intersectObjects(painted);
+        assert.ok(hit&&hit.point.y>.60,id+' open wing at '+[side,x,z]);
+      }
+    }
+  }
+});
+
+test('NA front panels, wheel liners and lamp wells share oppositely wound edges',()=>{
+  for(const [id,{shell}] of Object.entries(models)){
+    const {bonnetMesh,cockpit,frontSill}=CAR_SHAPES[id];
+    const vertices=shell.children.slice(0,3).flatMap(mesh=>{
+      const p=mesh.geometry.attributes.position;
+      return Array.from({length:p.count},(_,i)=>vector(p,i));
+    });
+    // The fixed wells are batched with unrelated trim in the assembled car.
+    for(const i of bonnetMesh.well)vertices.push(new T.Vector3().fromArray(bonnetMesh.xyz,i*3).multiplyScalar(.001));
+    const edges=new Map();
+    const pointKey=p=>p.toArray().map(n=>Math.round(n*1e5)).join(',');
+    for(let i=0;i<vertices.length;i+=3)for(let j=0;j<3;j++){
+      const a=vertices[i+j],b=vertices[i+(j+1)%3];
+      if(Math.min(a.z,b.z)<=cockpit[1]+1e-6||Math.max(a.y,b.y)<=frontSill+1e-6)continue;
+      const u=pointKey(a),v=pointKey(b),k=[u,v].sort().join('/');
+      if(!edges.has(k))edges.set(k,[]);
+      edges.get(k).push(u<v?1:-1);
+    }
+    for(const [edge,uses] of edges)assert.deepEqual(uses.sort(),[-1,1],id+' front seam '+edge);
+  }
+});
+
 test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
   for(const [id,{shell}] of Object.entries(models)){
     const seam=shell.getObjectByName('NA popup lid reveal');
@@ -268,8 +335,7 @@ test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
       }
     }
     shell.updateMatrixWorld(true);
-    const step=Math.max(1,Math.floor(position.count/7));
-    for(let i=0;i<position.count;i+=step){
+    for(let i=0;i<position.count;i++){
       const point=vector(position,i).applyMatrix4(lamp.matrixWorld);
       ray.set(point.clone().add(new T.Vector3(0,0,.02)),new T.Vector3(0,0,-1));
       const [body]=ray.intersectObject(shell.getObjectByName('NA painted front clip'));
@@ -282,13 +348,19 @@ test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
         .filter(point=>Math.sign(point.x)===side);
       const xs=points.map(point=>Math.abs(point.x)),ys=points.map(point=>point.y);
       close((Math.min(...ys)+Math.max(...ys))/2,.535,id+' marker centre height');
+      assert.ok(Math.min(...ys)>.5&&Math.max(...ys)-Math.min(...ys)>.05,id+' full lens above bumper');
       const width=Math.max(...xs)-Math.min(...xs);
       assert.ok(Math.abs(width-.305)<.01,id+' marker width '+width);
+      const [x,y,z]=CAR_SHAPES[id].frontIndicator;
+      ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+      const [hit]=ray.intersectObject(lamp);
+      assert.ok(hit&&Math.abs(hit.point.z-z)<.003,id+' signal on marker');
     }
   }
 });
 
-test('NA rear fascia has a defined bumper roll and a wraparound upper seam',()=>{
+test('NA rear bumper retains its painted roll without a dark trim strip',()=>{
+  const ray=new T.Raycaster();
   for(const [id,{shell}] of Object.entries(models)){
     const shape=CAR_SHAPES[id],rows=shape.rearProfile.rows;
     const upper=rows.find(([y])=>Math.abs(y-.464)<1e-6);
@@ -297,14 +369,11 @@ test('NA rear fascia has a defined bumper roll and a wraparound upper seam',()=>
     assert.ok(upper&&roll&&lower,id+' bumper section stations');
     assert.ok(roll[1]>=upper[1]&&roll[1]<.01,id+' lower fascia stays full length');
     assert.ok(lower[1]>roll[1],id+' bumper rolls back under the upper seam');
-    const seam=[];
-    shell.traverse(object=>{
-      const p=object.geometry?.attributes?.position;
-      if(!p)return;
-      for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-.446)<1e-6)seam.push([p.getX(i),p.getZ(i)]);
-    });
-    assert.ok(seam.some(([x])=>Math.abs(x)<1e-6),id+' seam crosses rear centre');
-    assert.ok(seam.some(([x])=>x>.55),id+' seam reaches rear corners');
+    shell.updateMatrixWorld(true);
+    for(let mm=-750;mm<=750;mm+=25){
+      ray.set(new T.Vector3(mm/1000,.444,-3),new T.Vector3(0,0,1));
+      assert.equal(ray.intersectObject(shell)[0]?.object,shell.children[0],id+' trim at '+mm);
+    }
   }
 });
 
@@ -354,18 +423,36 @@ test('NA and NB glass shares smooth normals across triangles and is visible from
   }
 });
 
-test('NA nose and Blender front clip share the entire bumper crease',()=>{
-  for(const id of Object.keys(models)){
-    const shape=CAR_SHAPES[id],{xyz,paint}=shape.bonnetMesh;
-    const source=[...new Set(paint)].map(i=>new T.Vector3(...xyz.slice(i*3,i*3+3)).multiplyScalar(.001));
-    const hood=z=>{
-      const [za,,ya]=shape.body.at(-2),[zb,,yb]=shape.body.at(-1);
-      return lerp(ya,yb,(z-za)/(zb-za));
-    };
-    for(const [x,z] of shape.noseEdge.slice(1)){
-      const y=hood(z)-shape.noseSlope[0];
-      const point=new T.Vector3(x-(hood(z-shape.noseSlope[1])-y)*shape.sideTaper,y,z);
-      assert.ok(source.some(p=>p.distanceTo(point)<2e-6),id+' bumper seam at '+x);
+test('NA front bumper crease runs level beneath the markers and around both corners',()=>{
+  const ray=new T.Raycaster();
+  for(const [id,{shell}] of Object.entries(models)){
+    shell.updateMatrixWorld(true);
+    const body=shell.children[0],clip=shell.getObjectByName('NA painted front clip');
+    for(const mesh of [body,clip]){
+      const p=mesh.geometry.attributes.position;
+      const vertices=Array.from({length:p.count},(_,i)=>vector(p,i));
+      for(const side of [-1,1])for(const [x,z] of CAR_SHAPES[id].noseEdge.slice(1)){
+        const point=new T.Vector3(side*x,.453,z);
+        assert.ok(vertices.some(v=>v.distanceTo(point)<2e-6),id+' bumper seam at '+side*x);
+      }
+    }
+    // Stay inside each facet while crossing the diagonal between its triangles.
+    const strips=[
+      [clip,.46,.58,[.36,.55,.66,.74]],
+      [body,.40,.45,[.36,.55,.66,.74]],
+      [body,.29,.39,[.36,.59,.694,.754]]
+    ];
+    for(const [mesh,low,high,samples] of strips){
+      for(const side of [-1,1])for(const x of samples){
+        let normal;
+        for(let y=low;y<=high;y+=.005){
+          ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+          const [hit]=ray.intersectObject(mesh);
+          assert.ok(hit,id+' open bumper '+[side*x,y]);
+          if(normal)assert.ok(normal.angleTo(hit.face.normal)<.001,id+' diagonal crease '+[side*x,y]);
+          normal=hit.face.normal;
+        }
+      }
     }
   }
 });
