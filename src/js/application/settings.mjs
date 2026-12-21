@@ -38,7 +38,7 @@ function defaults(touch){
   return {
     quality:touch?'low':'high', lang:'auto', volume:.7, fov:68, muted:true, stage:0, car:CAR_ORDER[0],
     drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, motoAid:false, wear:false,
-    autoGas:touch, autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
+    autoGas:false, autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto', // 自动油门任何平台都不默认开（触屏也一样）；想要的人在设置里手动开
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
     stageV2:true, assistV2:true, tireOemV2:true,
