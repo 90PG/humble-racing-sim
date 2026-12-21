@@ -496,6 +496,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(taillights,rect(0,body[0][2]-.045,1.44,.030),false);
       break;
     case 'gtir': {
+      // RNN14 has rectangular lamps tucked into the wide front wings. Keep
+      // each lens on one flat plane so the outer corner remains visible.
       bumperStrip(headlights,[[.36,.553,.7],[.736,.557,.701],[.827,.574,.685]]);
       bumperStrip(grille,[[0,.554,.697],[.344,.554,.697]]);
       bumperStrip(grille,[[0,.231,.426],[.37,.231,.426],[.405,.25,.416]]);
@@ -504,8 +506,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       bumperStrip(grille,[[0,.642,.83],[.303,.642,.83]],false);
       mirrors(.852,.927,.493);
       // Top-mounted intercooler scoop and the two flanking bonnet vents.
-      carBox(parent,paint,.676,.104,.556,0,.826,1.331).rotation.x=-.035;
-      carBox(parent,trim,.587,.067,.016,0,.834,1.61);
+      carBox(parent,paint,.602,.104,.556,0,.826,1.331).rotation.x=-.035;
+      carBox(parent,trim,.516,.067,.016,0,.834,1.61);
       wing=new T.Group();
       carBox(wing,paint,1.396,.073,.36,0,1.396,-1.598).rotation.x=.123;
       for(const side of [-1,1]){

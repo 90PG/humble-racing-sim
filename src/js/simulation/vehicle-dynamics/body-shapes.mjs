@@ -615,7 +615,9 @@ const CAR_SHAPES={
   wrx:vaShape(false),
   // Nissan Pulsar GTI-R RNN14
   gtir:{
+    // N14 three-door body, 3975 mm overall and 2430 mm axle spacing.
     rimColor:0xbfc3c6,sill:.175,frontSill:.16,sideTaper:.018,archLiners:true,
+    headCenter:[.60,.55,1.985],rearIndicator:[.704,.736,-1.856],
     body:[[-1.945,.76,.922],[-1.605,.845,.943],[1.615,.845,.802],[2.03,.732,.735]],
     noseEdge:[[0,2.03],[.37,2.03],[.736,1.995],[.835,1.91]],
     rearProfile:{corner:.196,curve:[.48,.027],
@@ -623,7 +625,9 @@ const CAR_SHAPES={
     cabin:[[.832,.755,-1.87,.764,.75,.92],[1.364,.62,-1.43,.043,.65,1.37]],
     roofline:[[.764,.83],[.043,1.364],[-.68,1.385],[-1.43,1.37],[-1.87,.92]],
     glassRoof:[0,3],
-    sideGlass:[[.634,.879],[.029,1.32],[-1.316,1.322],[-1.577,.984],[-1.54,.96]]
+    sideGlass:[[.634,.879],[.029,1.32],[-1.316,1.322],[-1.577,.984],[-1.54,.96]],
+    // Fixed GTI-R high wing. Both supports sit on the tailgate within its width.
+    spoiler:{z:-1.598,y:1.396,base:1.396,span:.698,rise:.082,chord:.18,sweep:.028,thickness:.018}
   },
   // 1997 年 8 月日规前期型。四视图、灯座与尾翼取点见 reference/blueprints/Honda-Civic-EK9。
   ek9:{
