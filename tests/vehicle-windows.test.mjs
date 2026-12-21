@@ -215,3 +215,21 @@ test('VA side glazing matches sampled plan-view edges and bows outside its frame
     }
   }
 });
+
+test('F60 quarter glass sits below the door glass and bows out on both sides',()=>{
+  const pane=glazing(CAR_SHAPES.f60jcw),ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const glass=(z,y)=>{
+      ray.set(new T.Vector3(2*side,y,z),new T.Vector3(-side,0,0));
+      return ray.intersectObject(pane)[0]?.point;
+    };
+    assert.ok(glass(-.85,1.41));
+    assert.ok(!glass(-1.31,1.41));
+    assert.ok(glass(-1.31,1.36));
+    for(const z of [-.51,-1.31]){
+      const x=y=>side*glass(z,y).x;
+      const bow=x(1.24)-(x(1.13)+x(1.35))/2;
+      assert.ok(bow>.002&&bow<.015,'side glass bow '+[side,z,bow]);
+    }
+  }
+});

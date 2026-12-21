@@ -171,12 +171,21 @@ def build():
     strip('roof',[crown[-1],rail[-1]],tip)
     fan('roof',tip[1],rail[-1],hatch[2],hatch[1],hatch[0],tip[0])
     outer=[A,cowl[2],lintel[2],*rail,hatch[2],back[2],flank(-825)]
-    w=[(798,1051,757),(683,1436,222),(681,1447,-240),(683,1440,-1210),
-       (689,1419,-1525),(784,1127,-1772),(797,1101,-825)]
-    face('glass',*w)
-    for i,j,k,l in [(0,1,0,2),(1,2,2,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(5,6,7,8),(6,7,8,9)]:
-        fan('hardtop' if i<6 else 'frame',w[i],*outer[k:l+1],w[j%7])
-    face("frame",w[0],outer[9],outer[0])
+    # The rear quarter light steps down behind the rear door. Keep a
+    # single pane across the side, with a shallow bow in both directions.
+    def pane(y,z):
+        x=810-.33*(y-1050)-.00027*(y-1230)**2-.000006*(z+510)**2
+        return (x,y,z)
+    w=[pane(y,z) for y,z in [
+        (1051,757),(1436,222),(1447,-240),(1443,-942),(1431,-985),
+        (1374,-1070),(1371,-1525),(1127,-1772),(1101,-825)]]
+    door,quarter=pane(1250,-510),pane(1240,-1310)
+    fan('glass',door,w[8],*w[:6],quarter,w[8])
+    fan('glass',quarter,*w[5:])
+    for i,j,k,l in [(0,1,0,2),(1,2,2,4),(2,3,4,5),(3,4,5,5),(4,5,5,5),
+                    (5,6,5,6),(6,7,6,7),(7,8,7,8),(8,0,8,9)]:
+        fan('hardtop' if i<8 else 'frame',w[i],*outer[k:l+1],w[j])
+    face('frame',w[0],outer[9],outer[0])
 
     # Raised longitudinal roof rails taper into two mounts each.
     mounts=[(596,1494,250),(596,1474,-1440)]
@@ -235,7 +244,11 @@ def build():
 
     bmesh.ops.recalc_face_normals(bm,faces=[f for f in bm.faces if surface(f)])
     bm.normal_update()
-    # Remove only vertices on straight edges through the centre plane.
+    # Reuse the triangle budget of the flat floor for the curved side glass.
+    interior = [v for v in bm.verts if tuple(map(abs,game(v))) in (floor(825),floor(1845))]
+    bmesh.ops.dissolve_verts(bm,verts=interior)
+    bm.normal_update()
+    # Merge coplanar faces at the centre plane.
     joins = [e for e in bm.edges if all(abs(v.co.x)<1e-6 for v in e.verts)
              and len(e.link_faces)==2 and kind(e.link_faces[0])==kind(e.link_faces[1])
              and e.calc_face_angle()<1e-4]

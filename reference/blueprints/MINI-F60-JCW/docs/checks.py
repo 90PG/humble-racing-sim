@@ -155,3 +155,10 @@ if mode=='game':
         lamps.append(overlay(crop,ids,n))
     sheet(lamps,445,375).save(dest/'model-lamps.png')
     render(data,camera(37,9),(264,148),132,115,.056,'263642')[0].save(stage/'card.png')
+    previous = work/'prev.json'
+    if previous.exists():
+        # Lighten the glazing to make the top edge visible against the black roof.
+        palette['glass']='628ba8'
+        comparison = [render(car,camera(90),(1024,402),-655,1380,.87,color)[0]
+                      for car in (json.loads(previous.read_text()),data)]
+        sheet(comparison,900,354,1).save(dest/'model-quarter-window.png')

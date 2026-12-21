@@ -27,3 +27,5 @@ python3 "$D/checks.py" "$W" game
 游戏装配车身 550 个三角面，含玻璃、黑色窗框、轮拱内衬、底板、后视镜和行李架。四个支点接触顶板。网格与导出顶点偏差小于 0.001 mm。原高及降低 20、40 mm，前轮 27 档转角最小间隙 5.15 mm，后轮 17.16 mm。
 
 [四视叠图](checks/model-overlay.png) · [灯罩放大](checks/model-lamps.png) · [前后斜视](checks/model-quarters.png) · [转动光源](checks/model-light.png)
+
+[后侧窗修前、修后对比](checks/model-quarter-window.png) 使用浅色玻璃便于观察。按实拍和侧视图，在后门上沿 1443 mm 处开始收低，后三角窗上沿为 1374 至 1371 mm。侧窗保持连续，横截面向外弯曲，平滑法线止于窗框。复现对比图时，在替换网格前用 assembly.mjs 将旧版装配导出并另存为工作目录下的 prev.json。
