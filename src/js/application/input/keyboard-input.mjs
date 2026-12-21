@@ -79,7 +79,7 @@ function makeInput(){
       if(thrKey)fly.throttle=clamp(fly.throttle+thrKey*.55*dt,0,1);
       if(analogGas>.05)fly.throttle=clamp(fly.throttle+analogGas*.6*dt,0,1);
       if(analogBrake>.05)fly.throttle=clamp(fly.throttle-analogBrake*.6*dt,0,1);
-      // 自动油门（触屏默认开，设置里可切/桌面也可当辅助功能）：不踩刹车/手刹即给油，右手只管刹车与走线；
+      // 自动油门（默认关，任何平台都不自动开，设置里手动开）：不踩刹车/手刹即给油，右手只管刹车与走线；
       // 与键盘同走数字斜坡，松刹车约 0.18 秒建满。按住刹车保留倒挡入口。
       const autoGas=!!env.settings.autoGas&&!env.demo?.on&&!brake&&!handbrake;
       const gasTarget=Number((gas||autoGas)&&!brake);
