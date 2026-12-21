@@ -50,6 +50,7 @@ const VEHICLE_FACES={
   gt86:         {layout:'triple',whiteTach:true,speed:260,tach:9,accent:'#ff7448',needle:'#ff4536',ring:'steel'},
   rx8:          {layout:'rotary',tach:10,accent:'#ff6243',needle:'#ff432d'},
   gr86:         {layout:'boxer',tach:9,accent:'#ebf2fa'},
+  f60jcw:       {layout:'twin',speed:260,tach:8,accent:'#e62938',needle:'#ff392e',ring:'open',flip:true},
   f45tourer:    {layout:'twin',speed:260,tach:8,accent:'#ffac65',ring:'open',flip:true,start:-132,needle:'#fff7dc'},
   sedan05:      {layout:'triple',speed:180,tach:8,accent:'#b7e2ff',ring:'steel'},
   pickup15:     {layout:'twin',speed:200,tach:6,accent:'#6cc4fb',ring:'band',start:-137},

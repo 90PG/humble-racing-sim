@@ -1,4 +1,5 @@
-// MINI Cooper S（R53）。
+import {f60Mesh,f60Roofline,f60SideGlass} from '../f60-mesh.mjs';
+// MINI Cooper S（R53）和 Countryman JCW ALL4（F60）。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 
 export default {
@@ -25,13 +26,11 @@ export default {
     sideGlass:[[.748,.941],[.357,1.366],[-1.213,1.379],[-1.488,.965]]
   },
   f60jcw:{
-    // F60 Countryman JCW. Upright greenhouse, short overhangs and broad wheel arches follow the 2019 body dimensions.
-    roofColor:0x20242a,rimColor:0x25292e,sill:.204,sideTaper:0,roundedArches:true,headIntensity:.52,
-    body:[[-2.1495,0,.525],[-1.62,.891,.965],[-1.335,.911,.932],[1.335,.911,.875],[1.72,.904,.843],[2.1495,0,.578]], // 首尾半宽按 mesh 车骨架约定归零（可见造型来自 mesh；MINI 会话复核）
-    cabin:[[.943,.851,-1.62,1.012,.82,.965],[1.557,.638,-.91,-.105,.632,1.548]],
-    windscreen:[1.012,.675,1.30,1.557],
-    roofline:[[1.012,.943],[1.125,1.025],[.48,1.451],[.34,1.535],[.18,1.557],[-.89,1.548],[-1.34,1.507],[-1.55,1.455],[-1.62,.965]],
-    glassRoof:[0,7],
-    sideGlass:[[.888,.981],[.76,1.112],[.36,1.399],[.17,1.469],[-.79,1.469],[-1.15,1.414],[-1.39,1.292],[-1.43,1.197],[-1.34,1.064]]
-  },
+    mesh:f60Mesh,roofline:f60Roofline,sideGlass:f60SideGlass,
+    roofColor:0x20242a,rimColor:0x25292e,blackMirrors:true,sill:.165,archLiners:true,headIntensity:.52,
+    body:[[-2.128,.485,.509],[-1.335,.911,1.084],[1.335,.911,.978],[2.171,.485,.509]],
+    cabin:[[1.021,.877,-1.91,.825,.877,1.1],[1.51,.665,-1.56,.33,.645,1.472]],
+    windscreen:[1.033,.765,1.125,1.557,.586,.53],
+    headCenter:[.676,.795,1.872],rearIndicator:[.714,.88,-2.011]
+  }
 };

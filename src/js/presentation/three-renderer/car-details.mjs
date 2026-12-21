@@ -366,16 +366,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rectLights(.615,.686,.25,.058,true);
       rectLights(.602,.750,.287,.080,false);
       break;
-    case 'f60jcw':
-      // F60 JCW keeps MINI's circular front lamps and upright split grille.
-      roundLights(.615,.806,.119,true);
-      endPanel(grille,rect(0,.645,.43,.177),true);
-      bumperStrip(grille,[[0,.304,.414],[.31,.304,.414],[.43,.325,.414],[.57,.367,.402]]);
-      // The rear lamps are the Countryman's upright Union Jack units.
-      rectLights(.739,.805,.092,.218,false);
-      bumperStrip(grille,[[0,.332,.407],[.34,.332,.407],[.57,.365,.397]],false);
-      doorMirrors(.938,1.052,.585);
-      break;
     case 'hybrid12':
     case 'nhw20':
     case 'liftback10':
@@ -404,6 +394,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'e90':
     case 'broncoraptor':
     case 'e90323':
+    case 'f60jcw':
     case 'f45tourer':
     case 'f458italia':
     case 'f458speciale':
