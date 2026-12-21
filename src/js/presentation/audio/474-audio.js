@@ -289,6 +289,19 @@ const ENGINE_SOUND={
     exhaust:{bank:1.18,collector:1.16,refl:.49,damp:.62,muffler:[.39,.23,.16],pipeMix:.23},
     gas:1.20,inertia:.24
   },
+  // f60jcw：B48 2.0T 四缸涡轮占位声浪（以 gryaris 涡轮层为骨架、行政化静音档），MINI 会话按实车调优
+  f60jcw:{
+    bus:.5,drive:3.1,jitter:.8,
+    labLevel:.15,labGainDb:[1.4,0],
+    banks:[[[0,180,360,540],1,0]],
+    body:150,bodyGain:[3.5,.95],resonance:290,resonanceGain:3.6,
+    mechanical:.03,muffleScale:.72,
+    exhaust:{bank:1.12,collector:.95,refl:.42,damp:.6,muffler:[.38,.25,.15],turbineCutoff:1750,
+      tailpipes:[.35,.35],pipeMix:.76},
+    gas:1.2,inertia:.35,
+    turbo:{spool:[1900,3300],time:.24,pitch:[400,1600],gain:.05,airGain:.07,release:.06},
+    gearbox:.04,
+  },
   gryaris:{
     // G16E-GTS：三缸等间隔点火，单涡轮。丰田技术报告给出的尾管共振在 315 Hz。
     bus:.49,drive:3.05,

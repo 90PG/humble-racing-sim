@@ -27,16 +27,11 @@ export default {
   f60jcw:{
     // F60 Countryman JCW. Upright greenhouse, short overhangs and broad wheel arches follow the 2019 body dimensions.
     roofColor:0x20242a,rimColor:0x25292e,sill:.204,sideTaper:0,roundedArches:true,headIntensity:.52,
-    body:[[-2.1495,.43,.525],[-1.62,.891,.965],[-1.335,.911,.932],[1.335,.911,.875],[1.72,.904,.843],[2.1495,.55,.578]],
+    body:[[-2.1495,0,.525],[-1.62,.891,.965],[-1.335,.911,.932],[1.335,.911,.875],[1.72,.904,.843],[2.1495,0,.578]], // 首尾半宽按 mesh 车骨架约定归零（可见造型来自 mesh；MINI 会话复核）
     cabin:[[.943,.851,-1.62,1.012,.82,.965],[1.557,.638,-.91,-.105,.632,1.548]],
     windscreen:[1.012,.675,1.30,1.557],
     roofline:[[1.012,.943],[1.125,1.025],[.48,1.451],[.34,1.535],[.18,1.557],[-.89,1.548],[-1.34,1.507],[-1.55,1.455],[-1.62,.965]],
     glassRoof:[0,7],
     sideGlass:[[.888,.981],[.76,1.112],[.36,1.399],[.17,1.469],[-.79,1.469],[-1.15,1.414],[-1.39,1.292],[-1.43,1.197],[-1.34,1.064]]
   },
-  r1:motorcycleShape('r1'),
-  cf450sr:motorcycleShape('cf450sr'),
-  zx820rr:motorcycleShape('zx820rr'),
-  mt03:motorcycleShape('mt03'),
-  mtb:mtbShape(),
 };

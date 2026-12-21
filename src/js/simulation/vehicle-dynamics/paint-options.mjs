@@ -354,6 +354,12 @@ export const CAR_PAINTS={
     paint('bluish-black','Bluish Black Pearl','蓝黑珍珠','#24282d'),
     paint('azure-grey','Azure Grey Metallic','天青灰','#73818a'),
   ]),
+  f60jcw:model('https://www.mini.com/',[
+    paint('island-blue','Island Blue Metallic','岛屿蓝','#263642',true),
+    paint('pepper-white','Pepper White','胡椒白','#e8e6df'),
+    paint('midnight-black','Midnight Black','曜黑','#0e0f12'),
+  ]),
+
   a3rally:model('reference/车辆设计规范.md',[
     paint('film-rally-white','Film Rally White','电影拉力白','#f2f4f7',true),
     paint('glacier-white','Glacier White Metallic','冰川白','#e9eceb'),

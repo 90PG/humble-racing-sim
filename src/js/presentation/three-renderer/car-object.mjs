@@ -70,8 +70,11 @@ function makeCar(initialType,lite=false){
   const models={};
   for(const [type,spec] of Object.entries(deps.CAR_SPECS)){
     if(lite&&type!==initId)continue;
-    const shape=CAR_SHAPES[type];
+    // 单车装配失败不再拖垮整页（并行建模会话的半成品 shape 常见）：跳过该车并醒目告警，
+    // 交由所属会话修复；setType 到未装配车型会读不到 models[type]，控制台先有这里的定位输出。
     const shell=new T.Group(),wheelsGroup=new T.Group();
+    try{
+    const shape=CAR_SHAPES[type];
     shell.position.y=spec.rideLift||0;
     body.add(shell);
     root.add(wheelsGroup);
@@ -129,6 +132,10 @@ function makeCar(initialType,lite=false){
     models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle,
       factoryWing,wing:factoryWing,wingStyle:'factory'};
     if(!cycle)fitCarWheels(models[type],spec,deps.settings.setup[type]?.rimStyle);
+    }catch(e){
+      console.error(`[makeCar] ${type} 装配失败，已跳过（该车型暂不可用，待所属会话修复 shape）：`,e);
+      body.remove(shell);root.remove(wheelsGroup);
+    }
   }
   const exteriorMeshes=new Set();let hoodView=false;
   root.traverse(o=>{if(o.userData.hideInHoodView)exteriorMeshes.add(o)});
