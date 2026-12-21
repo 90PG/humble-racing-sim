@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {trafficLodRows} from '../src/js/presentation/three-renderer/traffic-lod.mjs';
+import {trafficLodRows} from '../src/js/world/road-network/traffic-lod.mjs';
 
 test('far and detailed rows of one journey render once and preserve the nearer pose',()=>{
   const coarse={id:1,tripId:'r/7',x:450,z:0};

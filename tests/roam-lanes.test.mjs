@@ -1,10 +1,10 @@
 import {test} from 'node:test';
+import {createRoamNav} from '../src/js/world/road-network/roam-nav.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/js/world/road-network/060-roam-nav.js',import.meta.url),'utf8');
-const plan=vm.runInNewContext(source+'\nroamLanePath',{window:{}});
+const plan=createRoamNav({}).roamLanePath;
 const road={w:7,lanes:2};
 const straight=[0,3,6,9,12].map(z=>({road:0,p:{x:0,y:1,z}}));
 

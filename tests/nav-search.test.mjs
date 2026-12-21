@@ -6,6 +6,7 @@ import zlib from 'node:zlib';
 import {lerp,smooth} from '../src/js/simulation/math.mjs';
 import {routeTime} from '../src/js/world/road-network/route-time.mjs';
 import {t, trName, nameAliases, foldSearchChars} from '../src/js/infrastructure/i18n/index.mjs';
+import {createRoamNav} from '../src/js/world/road-network/roam-nav.mjs';
 
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
@@ -28,7 +29,23 @@ function loadNavSandbox(extra={}){
     ...extra,
   };
   vm.createContext(ctx);
-  vm.runInContext(read('src/js/world/road-network/060-roam-nav.js'),ctx,{filename:'060-roam-nav.js'});
+  // 060 已是 ESM 工厂：deps 用 getter 转发 ctx 字段（与旧 vm 全局的迟到绑定同语义——测试可以
+  // 事后重绑 B.ROAM_ROADS 等），导出的导航 API 挂回 ctx——runInContext 与 ctx.navXxx 调用面都不变
+  const roam=createRoamNav({
+    get window(){return ctx.window},
+    get t(){return ctx.t},get trName(){return ctx.trName},
+    get nameAliases(){return ctx.nameAliases},get foldSearchChars(){return ctx.foldSearchChars},
+    get game(){return ctx.game},get ROAM(){return ctx.ROAM},get ROAM_ROADS(){return ctx.ROAM_ROADS},
+    get NATIONS(){return ctx.NATIONS},get NZ_SH_REFS(){return ctx.NZ_SH_REFS},
+    get cityNearest(){return ctx.cityNearest},get cityNavPath(){return ctx.cityNavPath},
+    get cityDistrictAt(){return ctx.cityDistrictAt},
+    get NATION_TRACKS(){return ctx.NATION_TRACKS},get cityApi(){return ctx.cityApi},
+    get demo(){return ctx.demo},
+    get navBuildRibbon(){return ctx.navBuildRibbon},get navRemoveRibbon(){return ctx.navRemoveRibbon},
+    get nationPackRoadIndex(){return ctx.nationPackRoadIndex},
+    get nationReadAddrStreet(){return ctx.nationReadAddrStreet},
+  });
+  Object.assign(ctx,roam);
   return ctx;
 }
 

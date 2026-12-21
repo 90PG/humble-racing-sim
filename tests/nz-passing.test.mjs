@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createRoamNav} from '../src/js/world/road-network/roam-nav.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
@@ -10,8 +11,7 @@ import {advanceTraffic} from '../src/js/world/road-network/traffic-control.mjs';
 import {playerRoadCost} from '../src/js/world/road-network/player-route.mjs';
 import {nzTrafficIndex} from '../src/js/world/streaming/nz-streets.mjs';
 
-const lanePath=vm.runInNewContext(readFileSync(new URL('../src/js/world/road-network/060-roam-nav.js',
-  import.meta.url),'utf8')+'\nroamLanePath',{window:{}});
+const lanePath=createRoamNav({}).roamLanePath;
 
 function network(lanes=[]){
   const samples=[],roads=[],junctionBySample=new Map();

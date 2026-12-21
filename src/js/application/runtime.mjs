@@ -60,6 +60,7 @@ export {popupStep,contactShadow} from '../presentation/three-renderer/car-body.m
 export {createCarUi} from '../presentation/hud/car-ui.mjs';
 export {createKeyboardInput} from './input/keyboard-input.mjs';
 export {createRoamDrive} from './driver/ai-drive.mjs';
+export {createRoamNav} from '../world/road-network/roam-nav.mjs';
 export {installPauseIcons,wheelIcon} from '../presentation/hud/pause-map.mjs';
 export {installReplay} from '../presentation/replay.mjs';
 export {createPrewarmer} from './prewarm.mjs';

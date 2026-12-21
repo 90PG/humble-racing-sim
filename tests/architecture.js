@@ -35,6 +35,8 @@ for(const [file,source] of Object.entries(metafile.inputs)){
       assert.ok(dep.path.startsWith('src/js/simulation/'),file+' imports '+dep.path);
     }else if(file.startsWith('src/js/infrastructure/')||file.startsWith('src/js/presentation/')){
       assert.ok(!dep.path.startsWith('src/js/application/'),file+' imports '+dep.path);
+    }else if(file.startsWith('src/js/world/')){
+      assert.ok(!dep.path.startsWith('src/js/application/')&&!dep.path.startsWith('src/js/presentation/'),file+' imports '+dep.path);
     }
   }
 }

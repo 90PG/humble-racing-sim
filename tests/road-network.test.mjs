@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {createRoamNav} from '../src/js/world/road-network/roam-nav.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -717,7 +718,7 @@ test('Thorndon viaduct separates opposing decks and feeds four distinct lanes',a
       assert.ok(gap>1,'median clearance '+gap+' at '+s.p.x);
     }
   }
-  const lanePath=vm.runInNewContext(read('road-network/060-roam-nav')+'\nroamLanePath',{window:{}});
+  const lanePath=createRoamNav({}).roamLanePath;
   const track={cityId:'nz',samples,roads,junctionBySample:new Map(group.map(i=>[i,group])),
     streets:{traffic:{limit:()=>80,allows:()=>true,stops:new Map()}}};
   for(const [road,choice,lane] of [[ramp,.9,0],[main,.1,1],[main,.5,2],[main,.9,3]]){

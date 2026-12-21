@@ -1,8 +1,6 @@
-import vm from 'node:vm';
-import {readFileSync} from 'node:fs';
+import {createRoamNav} from '../../src/js/world/road-network/roam-nav.mjs';
 import {nzTrafficIndex} from '../../src/js/world/streaming/nz-streets.mjs';
-const code=readFileSync(new URL('../../src/js/world/road-network/060-roam-nav.js',import.meta.url),'utf8');
-export const lanePath=vm.runInNewContext(code+'\nroamLanePath',{window:{}});
+export const lanePath=createRoamNav({}).roamLanePath;
 export const player=(seat,x,z,speed=0,yaw=0)=>({seat,position:{x,y:0,z},speed,yaw});
 export function roadFixture({way=1,x=0,z=0,n=560,prefix=0,step=10,layer=0,oneway=false,more=[]}={}){
   const roads=[],samples=[],junctionBySample=new Map();

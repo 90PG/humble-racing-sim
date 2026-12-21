@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {createRoamNav} from '../src/js/world/road-network/roam-nav.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -515,7 +516,10 @@ test('an intercity request spanning a track swap retries on the new graph withou
   const ctx={game,window:{},RallyRuntime:{routeTime},NATIONS:{nz},ROAM:{pois:[]},ROAM_ROADS:roads,STAGES:[],
     cityNearest:x=>({index:0,distance:x>1000?Infinity:0}),navBuildRibbon(){},t:x=>x,
     lerp:(a,b,t)=>a+(b-a)*t,smooth:t=>t*t*(3-2*t)};
-  const nav=vm.runInNewContext(read('world/road-network/060-roam-nav.js')+'\nnav',ctx);
+  const roam=createRoamNav({game,window:{},NATIONS:{nz},ROAM:{pois:[]},ROAM_ROADS:roads,
+    cityNearest:ctx.cityNearest,navBuildRibbon:ctx.navBuildRibbon,t:ctx.t});
+  const nav=roam.nav,navSetTarget=roam.navSetTarget;
+  ctx.navSetTarget=navSetTarget;ctx.nav=nav;
   await ctx.navSetTarget(40000,0,'Auckland',false,-1,0);
   assert.equal(plans,2);
   assert.equal(expansions,0);

@@ -5,7 +5,7 @@ import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
 import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSameLevel,directedTrafficTrip} from './traffic-route.mjs';
 import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
 import {createTrafficReestimateQueue} from './traffic-reestimate.mjs';
-import {trafficLodRows} from '../../presentation/three-renderer/traffic-lod.mjs';
+import {trafficLodRows} from './traffic-lod.mjs';
 
 import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';

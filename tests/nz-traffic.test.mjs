@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {createRoamNav} from '../src/js/world/road-network/roam-nav.mjs';
 import {createRoamDrive} from '../src/js/application/driver/ai-drive.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -122,8 +123,7 @@ test('a short link keeps a waiting car before both crossings until the exit clea
   step(t,[c],125);
   assert.ok(c.z>49);
 });
-const navCode=readFileSync(new URL('../src/js/world/road-network/060-roam-nav.js',import.meta.url),'utf8');
-const lanePath=vm.runInNewContext(navCode+'\nroamLanePath',{window:{}});
+const lanePath=createRoamNav({}).roamLanePath;
 const outside={x:2000,y:0,z:2000,fx:0,fz:1,speed:0};
 const rules=(fields={})=>nzTrafficIndex({format:'NZTR1',stops:[],turns:[],limits:[],...fields});
 function network(fields={}){
