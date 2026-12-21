@@ -291,6 +291,12 @@ const factoryOptions={
     blade(10,.073,.054,{lip:.092,hub:.354}),
     pair(5,.265,.055,{lip:.073,channel:true,color:graphite})
   ],
+  f60jcw:[
+    blade(5,.128,.095,{sweep:.026,ridge:.38,lip:.075,color:graphite}),
+    pair(5,.112,.048,{lip:.071,dish:.06,color:0xb8bec2}),
+    blade(10,.071,.055,{lip:.088,hub:.34,color:black})
+  ],
+  majesta04:[blade(8,.094,.061,{hub:.365,lip:.073}),pair(5,.18,.048,{hub:.35,lip:.08,dish:.055}),blade(10,.056,.037,{color:graphite,hub:.36})],
   sedan05:[
     vents(12,.491,.138,{color:0x898f94}),
     blade(5,.151,.104,{lip:.114,hub:.37}),

@@ -54,7 +54,7 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);
   assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'nhw20', 'liftback10']);
   assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
-  assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'prado14', 'broncoraptor', 'utility16']);
+  assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'prado14', 'broncoraptor', 'f60jcw', 'utility16']);
 });
 
 test('search matches localized names, prototype codes and aliases independent of UI language', async () => {
