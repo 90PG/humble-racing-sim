@@ -597,6 +597,15 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.731,.376,.154),false);
       doorMirrors(.883,.975,.611);
       break;
+    case 'majesta04':
+      // UZS186 前期垂直镀铬格栅、横向灯罩和尾部竖向灯组。
+      bumperStrip(headlights,[[.39,.63,.641],[.43,.61,.687],[.48,.605,.701],[.63,.62,.704],[.75,.66,.697],[.81,.715,.685]]);
+      bumperStrip(grille,[[0,.555,.739],[.235,.555,.739],[.29,.583,.736],[.302,.694,.728]]);
+      bumperStrip(grille,[[0,.286,.399],[.32,.286,.399],[.43,.303,.392],[.53,.35,.379]]);
+      bumperStrip(taillights,[[.385,.665,.675],[.444,.672,.84],[.484,.681,.863],[.535,.697,.851],[.551,.713,.73]],false,.004);
+      endPanel(grille,rect(0,.759,.41,.126),false);
+      doorMirrors(.909,.989,.49);
+      break;
     case 'sport95':
       bumperStrip(headlights,[[.303,.537,.546],[.349,.537,.64],[.399,.536,.651],
         [.624,.543,.65],[.693,.55,.64],[.775,.566,.618],[.819,.58,.598]]);
