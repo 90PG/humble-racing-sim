@@ -62,12 +62,14 @@ export const CAR_PAINTS={
     paint('barolo-red','Barolo Red Metallic','巴罗洛红','#71313b'),
     paint('capri-blue','Capri Blue Metallic','卡普里蓝','#315f78'),
   ]),
-  // majesta04：Crown 车系配色为功能性占位，Majesta 会话按实车资料微调（原始网址待核）
-  majesta04:model('https://www.toyota.co.jp/lineup/crown_majesta/',[
-    paint('crown-pearl','Crown Pearl White','珍珠白','#eceae4',true),
-    paint('precious-black','Precious Black','曜石黑','#0c0d10'),
-    paint('deep-red','Dark Red Mica','暗红云母','#4a1218'),
-    paint('silver-metallic','Silver Metallic','银金属','#b8bdc4'),
+  majesta04:model('https://www.carsensor.net/catalog/toyota/crown_majesta/F004/M001G001/',[
+    paint('silver-metallic','Silver Metallic','金属银','#bfc3c4',true),
+    paint('crown-pearl','White Pearl Crystal Shine','珍珠白','#eceae4'),
+    paint('precious-black','Black','黑色','#101114'),
+    paint('deep-red','Blackish Red Mica','黑红云母','#491d2c'),
+    paint('dark-blue','Dark Blue Mica','深蓝云母','#25334b'),
+    paint('olive','Olive Mica Metallic','橄榄绿云母金属漆','#676b5b'),
+    paint('premium-silver','Premium Silver Pearl','高级珍珠银','#d4d2cb'),
   ]),
   f458italia:model('https://www.ferrari.com/en-EN/auto/458-italia',[
     paint('rosso-corsa','Rosso Corsa','赛车红','#c8201d',true),

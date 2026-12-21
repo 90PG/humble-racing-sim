@@ -80,6 +80,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'], ['FD2R', 'fd2'],
+      ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['皇冠','majesta04'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
     for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
@@ -154,6 +155,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['golf7r',1431,'awd',6,300,5550,380,1800],
     ['prado14',2170,'awd',5,276,5600,380,4400],
     ['tour01',1480,'rwd',5,280,6200,378,2400],
+    ['majesta04',1690,'rwd',6,280,5600,430,3400],
     ['fd2',1270,'fwd',6,225,8000,215,6100],
     ['dc5',1180,'fwd',6,220,8000,206,7000],
     ['eg6',1040,'fwd',5,170,7800,157,7300],

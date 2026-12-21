@@ -81,7 +81,7 @@ const VEHICLE_FACES={
   tour01:       {layout:'triple',speed:180,tach:8,accent:'#e1c996',ring:'steel',flip:true},
   sport95:      {layout:'twin',speed:180,tach:10,accent:'#e0e6d4',ink:'#e5ecdb',needle:'#ff7348',start:-138,flip:true,italic:true},
   saloon03:     {layout:'ivory',speed:320,tach:8,accent:'#e9e3cd'},
-  majesta04:    {layout:'ivory',speed:260,tach:7,accent:'#e9e3cd'}, // Crown C-type：占位，Majesta 会话按实车表底调
+  majesta04:    {layout:'twin',speed:180,tach:8,accent:'#9edbff',needle:'#f4fcff',ink:'#d1f1ff',flip:true,start:-120,ring:'steel'},
 };
 
 // Bevelled LCD segments. Build the ten glyphs once and replace only the

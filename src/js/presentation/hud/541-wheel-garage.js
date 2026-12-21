@@ -85,6 +85,8 @@ function garageSnapshots(){
   GARAGE_IMAGES.done=true;
   try{
     for(const type of CAR_ORDER){
+      // makeCar can skip a failed assembly. Keep the following cars' portraits.
+      if(!game.car.models[type])continue;
       game.car.setColor(type);
       GARAGE_IMAGES[type]=garagePhoto(type,'card');
     }
