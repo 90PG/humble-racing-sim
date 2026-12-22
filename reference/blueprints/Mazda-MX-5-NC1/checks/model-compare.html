@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MX-5 Roadster RS · NC1 / NC2 / NC3</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#14293e;background:#f0f3f6;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;--blue:#136797;--rule:#dce4eb}
+body,h1,h2,p,figure{margin:0}
+header,footer,.tools,.view,.switch,.angles,article h2,.links{display:flex;align-items:center;gap:12px}
+header,footer,.tools,.view{justify-content:space-between}
+header{background:#14293e;color:white;padding:24px max(4vw,calc((100vw - 1600px)/2))}
+header p{color:#b7cfde;font-size:13px;letter-spacing:.09em;font-weight:600}
+h1{font-size:clamp(25px,2vw,40px);font-weight:630;letter-spacing:-.02em}
+main{max-width:1728px;margin:auto;padding:3vh 4%}
+button,a,input{font:inherit;cursor:pointer;touch-action:manipulation}
+button{background:none;color:inherit;padding:8px 17px;border:0;white-space:nowrap;border-radius:6px}
+button:hover,a:hover{background:#e8f3fc;color:#105576}
+button:focus-visible,a:focus-visible{outline:3px solid #ffb000}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.switch{padding:4px;border-radius:9px;background:#233e55;gap:4px}
+.switch button[aria-pressed=true]{color:#14293e;background:#fff;font-weight:600}
+.view{padding:0 1px 16px;color:#506479;font-size:14px;flex-wrap:wrap}
+.view nav{display:flex;gap:16px}
+#cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#cars.single{grid-template-columns:1fr}
+article{background:white;border-radius:12px;min-width:0;overflow:hidden;border:1px solid var(--rule)}
+article[hidden]{display:none}
+article h2{padding:20px 6% 0;gap:10px;font-size:28px;line-height:1.2}
+article h2 small{font-size:14px;font-weight:500;color:#5c7081}
+article h2:before{content:"";width:6px;height:25px;background:var(--accent);transform:skewX(-15deg);margin-right:3px}
+article h2 span{color:#5c7081;font-size:13px;font-weight:400;margin-left:auto}
+figure{width:100%;max-width:960px;margin:8px auto;cursor:grab;touch-action:pan-y;user-select:none;aspect-ratio:21/10;background-size:900% 800%;background-repeat:no-repeat}
+figure:active{cursor:grabbing}
+article p{padding:8px 6% 17px;font-weight:560}
+.links{flex-wrap:wrap;gap:7px 16px;padding:14px 6% 18px;border-top:1px solid var(--rule);font-size:14px}
+.tools{background:white;border:1px solid var(--rule);border-radius:12px;margin-top:14px;padding:14px 22px;gap:28px}
+.angles{gap:2px}
+.angles button{padding:8px 13px}
+.angles button[aria-pressed=true]{background:#14293e;color:#fff}
+.range{display:flex;align-items:center;min-width:200px;gap:18px;flex:1}
+input{flex:1;min-width:0;accent-color:var(--blue)}
+output{font:500 19px ui-monospace,monospace;width:46px;text-align:right}
+#spin{color:var(--blue);font-weight:550;border:1px solid var(--rule)}
+footer{margin-top:18px;padding:0 1px;flex-wrap:wrap;font-size:13px;color:#506479}
+@media(max-width:1060px){.tools{flex-wrap:wrap;gap:14px}.angles{order:3;width:100%;justify-content:center}main{padding:20px 2.5%}article h2{font-size:23px;gap:5px}article h2 small,article h2 span,.links{font-size:12px}header{padding:18px 2.5%}.switch button{padding:8px 12px}}
+@media(max-width:790px){header{flex-wrap:wrap;justify-content:center;text-align:center;gap:10px}header p{font-size:11px}.view{font-size:13px}#cars{grid-template-columns:1fr;gap:10px}article h2{padding-top:13px}article p{padding-bottom:9px;font-size:14px}.links{padding:11px 6%;font-size:13px}figure{margin:0 auto;max-width:440px}.tools{position:sticky;bottom:0;padding:10px;gap:8px;box-shadow:0 -5px 14px #1b355515}#spin,.angles button{padding:7px 10px;font-size:13px}.range{gap:6px;min-width:150px}main{padding-top:15px}.view{padding-bottom:11px}.view span{max-width:70%}}
+@media(prefers-reduced-motion:reduce){#spin{display:none}}
+</style>
+<header>
+  <div><p>MAZDA  /  NCEC　2005 — 2014</p><h1>MX-5 Roadster RS</h1></div>
+  <nav class="switch" aria-label="选择年款">
+    <button data-model="0">三款并排</button><button data-model="1">NC1</button>
+    <button data-model="2">NC2</button><button data-model="3">NC3</button>
+  </nav>
+</header>
+<main>
+  <div class="view"><span>左右拖动车身，或用方向键同步转动。</span>
+    <nav aria-label="三款对照图"><a href="model-generations.png">彩色对照图</a><a href="model-traffic.png">车流视角</a></nav></div>
+  <section id="cars" aria-label="车身多角度对比"></section>
+  <section class="tools" aria-label="相机角度">
+    <button id="spin" aria-pressed="false">自动旋转</button>
+    <div class="range"><input type="range" min="0" max="355" step="5" value="40" aria-label="观察角度"><output>40°</output></div>
+    <div class="angles">
+      <button data-angle="0">车头</button><button data-angle="40">前斜</button><button data-angle="90">侧面</button>
+      <button data-angle="140">后斜</button><button data-angle="180">车尾</button>
+    </div>
+  </section>
+  <footer><span>日规软顶 RS　·　原厂轮组　·　相同车漆与光线　·　每 5° 一帧，共 72 个游戏装配视角</span>
+    <span>车身面数含玻璃、灯组、座舱和后视镜，不含车轮与驾驶员。</span></footer>
+</main>
+<script>
+const cars=document.querySelector('#cars'),spin=document.querySelector('#spin');
+const range=document.querySelector('input'),output=document.querySelector('output');
+const tabs=[...document.querySelectorAll('[data-model]')],presets=[...document.querySelectorAll('[data-angle]')];
+const editions=[
+  [2005,485,'#5f83ac','短前悬、椭圆中网和圆形雾灯窝'],
+  [2009,483,'#e6a413','上扬的中网、叶形侧孔和外扩侧裙'],
+  [2014,487,'#bd3541','五边形中网、横梁和两段下唇']
+];
+for(const [index,[year,count,accent,caption]] of editions.entries()){
+  const n=index+1,dir='../../Mazda-MX-5-NC'+n+'/checks/';
+  const links=[['overlay','四视图'],['photos','实车'],['detail','灯角'],['windscreen','风挡'],['bonnet','机盖'],['rear-quarter','后轮拱'],['light','转光'],['angles','高低视角']];
+  if(n!==2)links.push(['before-after','修前修后']);
+  const item=document.createElement('article');
+  item.style.setProperty('--accent',accent);
+  item.innerHTML='<h2>NC'+n+' <small>'+year+'</small><span>'+count+' 面</span></h2>'+
+    '<figure role="img" aria-label="NC'+n+' 原厂装配"></figure><p>'+caption+'</p>'+
+    '<nav class="links" aria-label="NC'+n+' 检查图">'+links.map(([file,label])=>
+      '<a href="'+dir+'model-'+file+'.png">'+label+'</a>').join('')+'</nav>';
+  item.querySelector('figure').style.backgroundImage='url("'+dir+'model-orbit.webp")';
+  cars.append(item);
+}
+const frames=[...cars.querySelectorAll('figure')];
+let index=8,timer=null;
+function show(i){
+  index=(Math.round(i)%72+72)%72;
+  range.value=index*5;
+  output.value=range.value+'°';
+  for(const frame of frames)frame.style.backgroundPosition=index%9*12.5+'% '+Math.floor(index/9)*100/7+'%';
+  for(const b of presets)b.setAttribute('aria-pressed',b.dataset.angle===range.value);
+}
+function pause(){
+  clearInterval(timer);
+  timer=null;
+  spin.textContent='自动旋转';
+  spin.setAttribute('aria-pressed','false');
+}
+function select(n){
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  [...cars.children].forEach((c,i)=>c.hidden=!!n&&i+1!==n);
+  cars.classList.toggle('single',n!==0);
+}
+for(const b of tabs)b.onclick=()=>select(+b.dataset.model);
+for(const b of presets)b.onclick=()=>{pause();show(+b.dataset.angle/5)};
+range.oninput=()=>{pause();show(+range.value/5)};
+spin.onclick=()=>{
+  if(timer)return pause();
+  timer=setInterval(()=>show(index+1),110);
+  spin.textContent='暂停旋转';
+  spin.setAttribute('aria-pressed','true');
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('keydown',e=>{
+  if(e.target===range||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+  e.preventDefault();
+  pause();
+  show(index+(e.key==='ArrowRight'?1:-1));
+});
+for(const frame of frames){
+  frame.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    pause();
+    const x=e.clientX,i=index,s=Math.max(5,frame.clientWidth/58);
+    frame.setPointerCapture(e.pointerId);
+    frame.onpointermove=p=>{if(frame.hasPointerCapture(p.pointerId))show(i+(x-p.clientX)/s)};
+    frame.onlostpointercapture=()=>frame.onpointermove=null;
+  };
+}
+select(0);
+show(index);
+</script>
+</html>

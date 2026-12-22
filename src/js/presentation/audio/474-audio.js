@@ -60,6 +60,7 @@ const ENGINE_SOUND={
   nb1:roadSound(1.12,1.07,196,408,.231),
   nb8:roadSound(1.15,1.09,204,415,.237),
   nc1:roadSound(1.17,1.02,191,462,.239),
+  nc2:roadSound(1.18,1.02,192,467,.24),
   nc:roadSound(1.19,1.01,193,470,.24),
   nd:roadSound(1.14,1.03,198,504,.233),
   gti7:roadSound(1.18,1.08,179,358,.283,{turbo:[1450,3150]}),

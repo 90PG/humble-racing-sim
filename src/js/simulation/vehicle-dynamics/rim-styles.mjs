@@ -46,7 +46,9 @@ const factory={
   nb1:spoke(5,[[.31,0,.121],[.57,0,.095],[.916,0,.133]],{lugs:4,hub:.352,lip:.108,dish:.059}),
   nb8:blade(5,.122,.081,{lugs:4,hub:.337,lip:.098,ridge:.33}),
   nc1:blade(10,.064,.041,{hub:.321,lip:.071,ridge:.45,dish:.038}),
-  nc:pair(5,.224,.051,{lip:.082,ridge:.35,dish:.064}),
+  // 日规 RS 的 17 英寸十辐。中期改为立体辐面，后期沿用轮廓，改深枪灰色。
+  nc2:spoke(10,[[.28,0,.071],[.48,.012,.05],[.77,.022,.042],[.955,.026,.067]],{hub:.325,lip:.059,ridge:.48,dish:.061}),
+  nc:spoke(10,[[.28,0,.071],[.48,.012,.05],[.77,.022,.042],[.955,.026,.067]],{hub:.325,lip:.059,ridge:.48,dish:.064}),
   nd:blade(8,.067,.042,{lugs:4,dish:.086,lip:.062,ridge:.46}),
   gti7:spoke(5,[[.28,0,.149],[.49,.028,.096],[.76,.102,.123],[.97,.145,.202]],{hub:.307,lip:.05,dish:.064,ridge:.32}),
   // Golf R Cadiz 18 英寸，五根带黑槽的直辐。见 Volkswagen-Golf-R-Mk7/photos/cadiz-jp-2014.jpg。
@@ -198,6 +200,7 @@ const factoryOptions={
   nb1:[blade(6,.119,.077,{lip:.125}),mesh(9,.324,{lip:.119,color:gold}),blade(8,.07,.051,{color:graphite})],
   nb8:[mesh(11,.305,{lip:.13}),blade(6,.091,.069,{color:white}),blade(8,.081,.058,{lip:.161,step:.084})],
   nc1:[pair(5,.208,.049,{lip:.086}),blade(6,.098,.073,{color:white}),mesh(8,.27,{lip:.108})],
+  nc2:[pair(5,.224,.051,{lip:.082,ridge:.35,dish:.064}),blade(7,.096,.062,{lip:.074,dish:.052}),mesh(8,.284,{lip:.089,dish:.074})],
   nc:[blade(5,.115,.08,{dish:.066}),blade(10,.059,.044,{color:graphite}),pair(6,.18,.046,{channel:true})],
   nd:[pair(4,.294,.055,{color:silver}),blade(10,.056,.032,{ridge:.3}),blade(6,.092,.056,{lip:.115,color:gold})],
   gti7:[pair(5,.301,.069,{color:black}),blade(10,.071,.055,{sweep:.128}),blade(5,.141,.093,{channel:true,ridge:.55})],

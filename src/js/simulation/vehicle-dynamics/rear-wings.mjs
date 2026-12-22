@@ -64,6 +64,6 @@ export const rearWingFits={
   cayman987:{...deck(789,760),setback:.372},
   f458italia:deck(923,860),f458speciale:deck(929,860),c6z06:deck(934,850),vipervx:deck(916,845),
   cl7:deck(1065,780),s2000:deck(913,775),nb1:deck(871,745),nb8:deck(871,745),
-  nc1:deck(886,760),nc:deck(886,760),nd:deck(875,770),
+  nc1:deck(860,760),nc2:deck(860,760),nc:deck(860,760),nd:deck(875,770),
   sedan05:deck(1077,780),taycan:deck(906,860)
 };

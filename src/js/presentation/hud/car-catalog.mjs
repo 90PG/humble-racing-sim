@@ -20,6 +20,7 @@ export const CAR_CATALOG = {
   nb1:         model('street', 'mazda',       'roadster', 'na'),
   nb8:         model('street', 'mazda',       'roadster', 'na'),
   nc1:         model('street', 'mazda',       'roadster', 'na'),
+  nc2:         model('street', 'mazda',       'roadster', 'na'),
   nc:          model('street', 'mazda',       'roadster', 'na'),
   nd:          model('street', 'mazda',       'roadster', 'na'),
   gti7:        model('street', 'volkswagen',  'hatch',    'turbo'),
