@@ -76,6 +76,7 @@ if(mesh){
   console.log('largest assembly error (mm)',errorMm);
 }
 const count=Object.values(parts).reduce((n,v)=>n+v.length,0);
+assert.ok(count<=500,id+' body triangles '+count);
 collect(wheelsGroup,true);
 console.log(id,count,'body triangles',Object.fromEntries(Object.entries(parts).map(([key,a])=>[key,a.length])));
 writeFileSync(join(out,id+'.json'),JSON.stringify(parts));

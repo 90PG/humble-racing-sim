@@ -1,4 +1,4 @@
-"""BMW X7 xDrive30d. blender -b --factory-startup -P model.py -- output
+"""BMW X7 xDrive30d. python3 tools/blender-bg.py -P reference/blueprints/BMW-X7-G07/docs/model.py -- output
 Coordinates in millimetres: X right in front elevation, Y up, Z forward.
 """
 import json
@@ -88,60 +88,94 @@ def build():
         outside = [(963,274,460),(987,394,460),(996,603,416),
                    (1000,791,260),(1000,866,0),(1000,791,-260),
                    (996,603,-416),(985,394,-460),(964,265,-460)]
-        flare = [(943,288,503),(975,438,506),(982,663,461),
-                 (985,849,286),(980,922,0),(985,849,-286),
-                 (982,663,-461),(973,438,-506),(950,265,-506)]
 
         def points(row):
             return [(x,h,sign*(axle+dz)) for x,h,dz in row]
         lip = points(outside)
-        rim = points(flare)
+        # Only the crown needs a separate break in the fender.
+        if sign>0:
+            lip[2:4] = points([(987,603,416),(990,791,260)])
+        rim = lip.copy()
+        rim[4] = waist(sign*axle)
+        if sign<0:
+            rim[3] = return_panel(997,-1890)
 
-        inside = [(425,h,z) for x,h,z in lip]
-        strip('paint',lip,rim)
-        # Keep all nine outer arch stations. The hidden liner needs
-        # just one station at each vertical return below axle height.
-        for i,j in [(0,1),(8,7)]:
-            face('trim',lip[i],lip[j],inside[i])
-            inside[j]=inside[i]
-        strip('trim',lip[1:-1],inside[1:-1])
-        inside=inside[1:-1]
+        # Keep extra steering clearance up front. The fixed rear wheels
+        # only need a single high point on the inboard wall.
+        ceiling = [(425,912,460),(425,912,-460)] if sign>0 else [(425,1240,0)]
+        inside = points([(425,274,460),*ceiling,(425,265,-460)])
+        strip('paint',lip[2:7],rim[2:7])
+        fan('trim',inside[0],*lip[:3],inside[1])
+        if sign>0:
+            fan('trim',inside[1],*lip[2:5],inside[2])
+            fan('trim',inside[2],*lip[4:7],inside[3])
+        else:
+            fan('trim',inside[1],*lip[2:7],inside[-1])
+        fan('trim',inside[-1],*lip[6:])
         fan('trim',inside[0],*inside[1:])
-        return rim,[rim[0],lip[0],inside[0],inside[-1],lip[-1],rim[-1]]
+        return rim,[lip[0],inside[0],inside[-1],lip[-1]]
+
+    # The door and the tops of both wings share a straight rising crease.
+    def side(y,z):
+        return (1000+.035*(y-1000),y,z)
+
+    def waist(z):
+        return side(938-.023*z,z)
+
+    def shoulder(y,z):
+        return (side(y,z)[0]-.403*(y-waist(z)[1]),y,z)
+
+    # A second plane takes over at the rear window, above the rear axle.
+    def return_panel(y,z):
+        x,_,_ = shoulder(y,z)
+        join = -axle-(y-waist(-axle)[1])*115/(1225-waist(-axle)[1])
+        return (x+.098*(z-join),y,z)
+
+    def panel(p,q,r):
+        # Define x from the shared boundaries of the panel.
+        a,b,c = np.cross(np.subtract(q,p),np.subtract(r,p))
+        return lambda y,z: (p[0]-(b*(y-p[1])+c*(z-p[2]))/a,y,z)
 
     f,ff = arch(1)
     r,rr = arch(-1)
-    A,B = (914,1132,891),(920,1185,-1770)
-    D = (870,1252,-2090)
-    lower = [(975,385,895),(975,385,-895)]
-    belt = [(981,930,882),(981,972,-934)]
+    A,B = shoulder(1132,891),shoulder(1225,-axle-115)
+    D = return_panel(1252,-2050)
+    lower = [side(385,895),side(385,-895)]
+    belt = [waist(882),waist(-934)]
     paint(f[8],*lower,r[8])
     paint(*lower,belt[1],belt[0])
     paint(*belt,B,A)
     for a,L,H,T in [(f,lower[0],belt[0],A),(r,lower[1],belt[1],B)]:
         fan('paint',L,a[8],a[7],H)
-        fan('paint',H,a[7],a[6],a[5],T)
+        fan('paint',H,a[7],a[6],a[5],a[4],T)
 
-    def bumper(edge,base,a,floor):
+    def bumper(edge,base,a,floor,center):
         strip('paint',base,edge)
         paint(base[-1],edge[-1],a[1],a[0])
-        center = (0,221,floor[2][2])
-        fan('trim',center,*base,*floor[:3])
-        fan('trim',(0,221,0),center,*floor[2:])
+        fan('trim',center,*base,*floor[:2])
+        face('trim',center,floor[1],floor[2])
+        return center
 
-    nose = [(0,810,front-5.2),(412,810,2368),(745,810,2230),(965,810,2080)]
-    chin = [(x,330,z-64) for x,h,z in nose]
-    bumper(nose,chin,f,ff)
-    tail = [(0,1000,-rear),(235,1000,-2685),(834,1000,-2474),(926,1000,-2175)]
-    skirt = [(x,410,z+75) for x,h,z in tail]
-    bumper(tail,skirt,r,rr)
-    face('trim',(0,221,0),f[8],r[8])
-    brow = [(0,1030,front),(412,1030,2352),(770,1040,2142),(905,1040,1800)]
-    deck = [(0,1245,-2630),(235,1245,-2621),(615,1245,-2510),(808,1245,-2280)]
+    # A single chamfer carries the headlamp tip down to the arch.
+    tip = (949,952,1858)
+    wing = panel(f[4],tip,f[3])
+    nose = [(0,810,front),(412,810,2380),(838,810,2210),wing(810,2080)]
+    chin = [(0,315,front-12),(412,315,2368),(838,291,2197.42),(925,329,2090)]
+    front_floor = bumper(nose,chin,f,ff,(0,252,2180))
+    # Peak depth is at the bumper rub strip, well below the tailgate.
+    tail = [(0,1010,-2652),(235,1010,-2642.926),(834,1010,-2460),return_panel(1010,-2175)]
+    rail = [(0,620,-rear),(505,620,-2705),(845,620,-2565),(942,620,-2255)]
+    skirt = [(x,403,z+58) for x,h,z in rail]
+    rear_floor = bumper(rail,skirt,r,rr,(0,221,rr[1][2]))
+    strip('paint',tail,rail)
+    floor_front = [front_floor,ff[2],ff[3]]
+    floor_rear = [rear_floor,rr[2],rr[3]]
+    strip('trim',floor_front,floor_rear)
+    brow = [(0,1004,2381),(412,1028,2356),(770,1040,2142),wing(1040,1800)]
     # Stations follow the outline from the grille to the outermost
     # point, then back to the hood. The lower edge dips below the brow.
     a,b,c = (424,875,2360),(527,880,2324),(610,855,2277)
-    d,tip = (879,887,2053),(941,952,1858)
+    d = (879,887,2053)
     e,g = (872,1015,1943),(423,963,2351)
     paint(nose[0],nose[1],brow[1],brow[0])
     paint(nose[1],a,g,brow[1])
@@ -157,68 +191,103 @@ def build():
     face('head',c,d,ridge)
     face('head',d,e,ridge)
     face('head',d,tip,e)
-    fan('paint',f[2],f[1],nose[-1],tip,f[3])
-    paint(tip,brow[-1],f[4],f[3])
+    fan('paint',nose[-1],tip,f[3],f[2],f[1])
+    paint(tip,brow[-1],f[4])
+    paint(tip,f[4],f[3])
     # Tailgate point, lower chamfer, wrap-around end and raised shoulder.
-    a,b,c = (269,1152,-2665),(399,1064,-2615),(848,1054,-2440)
-    d,end = (879,1069,-2340),(896,1135,-2229)
-    e,g,h = (825,1217,-2290),(619,1221,-2542),(532,1152,-2598)
+    end = return_panel(1132,-2225)
+    def lens(y,z):
+        return (end[0]+.30*(z+2225)-.25*(y-1132),y,z)
+    a,b,c = (269,1152,-2647),(399,1059,-2608),lens(1054,-2425)
+    d = lens(1077,-2320)
+    e,g = lens(1217,-2354),(619,1223,-2587)
+    # The rear-facing part and the wraparound use separate planes.
+    rear_lens = panel(b,c,g)
+    h = rear_lens(1152,-2594)
+    upper = lens(1187,-2260)
+    back = [(0,1292,-2620),(425,1290,-2578),(744,1300,-2480)]
+    ledge = panel(D,back[-1],upper)
+    deck = [(0,1245,-2655),(235,1245,-2650),ledge(1245,-2504),ledge(1245,-2290)]
     paint(tail[0],tail[1],deck[1],deck[0])
     paint(tail[1],a,deck[1])
     paint(tail[1],tail[2],b,a)
     fan('paint',tail[2],tail[3],d,c,b)
-    corner = (892,1102,-2243)
+    corner = lens(1096,-2245)
     paint(tail[3],corner,d)
     paint(tail[3],end,corner)
     fan('paint',deck[1],a,h,g,deck[2])
-    paint(deck[2],g,e,deck[3])
-    paint(deck[3],e,end)
+    joint = lens(1224,-2524)
+    paint(deck[2],g,joint)
+    paint(deck[2],joint,e)
+    paint(deck[2],e,deck[3])
+    paint(deck[3],e,upper)
+    paint(deck[3],upper,D)
     face('tail',a,b,h)
     face('tail',b,c,g,h)
     face('tail',d,corner,end)
-    face('tail',c,d,end,e)
-    face('tail',c,e,g)
-    fan('paint',r[2],r[1],tail[-1],end,r[3])
-    paint(end,deck[-1],r[3])
-    cowl = [(0,1163,1150),(465,1151,1094),(827,1125,914)]
-    back = [(0,1292,-2620),(425,1290,-2578),(737,1300,-2480)]
-    hood = [(0,1112,1640),(510,1107,1620),(822,1068,1520)]
+    face('tail',c,d,end)
+    face('tail',c,end,upper,e)
+    face('tail',c,e,joint,g)
+    paint(r[1],rail[-1],tail[-1],r[2])
+    paint(r[2],tail[-1],r[3])
+    paint(tail[-1],end,r[3])
+    paint(end,upper,D)
+    paint(end,D,r[3])
+    cowl = [(0,1238,1150),(465,1222,1040),(795,1232,914)]
+    hood = [(0,1152,2043),(510,1144,1960),shoulder(1100,1520)]
     strip('paint',brow[:3],hood)
     strip('paint',hood,cowl)
-    paint(brow[2],brow[3],f[4],hood[2])
-    fan('paint',hood[2],f[4],f[5],A,cowl[2])
+    paint(brow[2],brow[3],hood[2])
+    paint(brow[3],f[4],A,hood[2])
+    paint(hood[2],A,cowl[2])
     strip('paint',back,deck[:3])
-    fan('paint',D,back[-1],deck[2],deck[3],r[3],r[4],B)
-    paint(B,r[4],r[5])
-    front_glass = [(0,1715,426),(430,1707,400),(724,1640,275)]
+    fan('paint',back[-1],deck[2],deck[3],D)
+    paint(D,r[3],r[4],B)
+
+    front_glass = [(0,1715,265),(430,1707,236),(609,1666,146)]
     # Roof lip is independent of the recessed, tapered rear screen.
     lip = [(0,1740,-2346),(455,1736,-2316),(584,1705,-2254)]
     rear_glass = [(0,1718,-2262),(410,1710,-2229),(532,1690,-2218)]
-    bend = (617,1610,-2261)
+    bend = (607,1610,-2261)
     strip('glass',cowl,front_glass)
     strip('glass',back,rear_glass)
     face('glass',rear_glass[2],bend,back[2])
     strip('trim',lip,rear_glass)
-    roof = [(0,1805,-775),(474,1798,-775),(737,1754,-775)]
-    strip('roof',front_glass,roof)
-    strip('roof',roof,lip)
+    roof = [(0,1805,-450),(516,1798,-450),(586,1794,-450)]
+    aft = [(490,1782,-1710),(558,1773,-1710)]
+    # The silver rails replace the outer strip of roof. Their feet
+    # share edges with the roof skin, including the tapered ends.
+    strip('roof',front_glass[:2],roof[:2])
+    start,stop = (566,1730,121),(511,1754,-2018)
+    for edge,tip,base in [(front_glass,start,roof[1:]),(lip,stop,aft)]:
+        fan('roof',tip,base[0],edge[1],edge[2],base[1])
+    leading = [roof[1],(551,1860,-450),roof[2]]
+    trailing = [aft[0],(524,1845,-1710),aft[1]]
+    strip('surround',leading,trailing)
+    fan('surround',start,*leading)
+    fan('surround',stop,*trailing)
+    face('roof',roof[0],roof[1],aft[0])
+    face('roof',aft[0],lip[1],lip[0])
+    x,y,z = aft[0]
+    face('roof',roof[0],aft[0],lip[0],(-x,y,z),sides=(1,))
     face('trim',lip[2],rear_glass[2],bend)
-    outline = [A,cowl[2],front_glass[2],roof[2],lip[2],bend,back[2],D,B]
-    w = [(905,1163,745),(843,1375,488),(764,1585,205),
-         (761,1645,-768),(759,1642,-1735),(862,1382,-1935),
-         (899,1260,-1848),(915,1212,-1650)]
-    strip('frame',outline+[A],w[:5]+w[4:]+[w[0]])
+    outline = [A,cowl[2],front_glass[2],roof[2],aft[1],lip[2],bend,back[2],D,B]
+    pillar = panel(D,bend,back[-1])
+    w = [shoulder(1163,745),(795,1375,470),(690,1585,161),
+         (637,1688,-768),pillar(1669,-1735),pillar(1410,-1914),
+         pillar(1320,-1904),shoulder(1270,-1650)]
+    strip('frame',outline+[A],w[:5]+[w[4]]+w[4:]+[w[0]])
     fan('glass',w[7],*w[:7])
 
     # Each mirror has a painted cap, a flat reflecting face and a black
     # pedestal ending just inside the door skin.
     mirror = [(955,1200,502),(1109,1209,484),(1092,1350,486),(928,1341,502)]
-    cap = [(962,1212,657),(1087,1232,625),(1075,1325,621),(941,1330,658)]
+    cap = [(948,1274,657),(1087,1232,625),(1075,1325,621)]
     foot = (910,1085,635)
     face('mirror',*mirror)
-    strip('housing',mirror[1:],cap[1:])
+    strip('housing',mirror[1:],cap[1:]+[cap[0]])
     face('housing',*cap)
-    fan('trim',foot,cap[0],cap[3],mirror[3],mirror[0],mirror[1],cap[1],cap[0])
+    fan('trim',foot,cap[0],mirror[3],mirror[0],mirror[1],cap[1],cap[0])
 
     # Grille and lower valance sit on their corresponding bumper planes.
     def detail(tag,row,rake,offset,points):
@@ -226,18 +295,20 @@ def build():
         x1,_,z1 = row[1]
         face(tag,*[(x,h,min(front,z0+offset+(x-x0)*(z1-z0)/(x1-x0)+rake*(h-h0))) for x,h in points])
     # Twin kidneys, lower intake, bumper corners and exhaust surrounds.
-    detail('grille',nose,0,7,[(12,685),(332,685),(421,782),
-                              (421,961),(350,1018),(12,1018)])
-    detail('grille',nose,64/480,4,[(0,390),(412,390),(380,533),(0,533)])
-    detail('grille',nose[1:],64/480,4,[(475,390),(745,390),(745,681),(620,667)])
-    detail('accent',tail,-75/590,-4,[(0,775),(206,775),(230,915),(0,915)])
-    for tag,z,x,h in [('metal',-4,148,58),('grille',-7,127,41)]:
-        detail(tag,tail[1:],-75/590,z,[(570-x,540-h),(570+x-32,540-h),
-            (570+x,540+h),(570-x+35,540+h)])
+    # The top of each kidney follows the bonnet return.
+    mid = [(16,810,front),(416,810,2386)]
+    face('grille',(16,685,2425),(332,685,2392),mid[1],mid[0])
+    face('grille',*mid,(416,961,2366),(350,1001,2367),(16,1001,2390))
+    detail('grille',nose,10/420,3,[(0,405),(412,405),(380,541),(0,541)])
+    detail('grille',nose[1:],10/420,4,[(484,426),(790,426),(836,469),(836,689),(798,730),(677,695)])
+    face('accent',(-248,978,-2663),(248,978,-2663),(248,1108,-2658),(-248,1108,-2658),sides=(1,))
+    for tag,z,x,h in [('metal',-4,141,55),('grille',-7,117,38)]:
+        detail(tag,rail[1:],-58/217,z,[(682-x+34,472-h),(682+x,472-h),
+            (682+x-12,472+h),(682-x,472+h)])
     finish = '47637a'
     colors = dict(paint=finish, frame=finish, roof=finish, housing=finish,
                   glass='34495b', trim='212832', head='ffffff', tail='e32032',
-                  mirror='667785', grille='0b1016', accent='212832', metal='939ea5')
+                  surround='adb6bc', mirror='667785', grille='0b1016', accent='212832', metal='939ea5')
     mesh = bpy.data.meshes.new(code+' • '+label)
     mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in vertices],[],faces)
     mesh.update()
@@ -328,7 +399,7 @@ def build():
             contacts.add(base.calc_center_median().x>0)
     assert len(contacts)==2, 'detached mirror'
     print('triangles',len(bm.faces),{k:len(v) for k,v in triangles.items()})
-    assert len(bm.faces)<=550, code
+    assert len(bm.faces)<=500, code
     assert max(abs(x) for tri in triangles['paint'] for x,y,z in tri)==1000
     bm.to_mesh(mesh)
     bm.free()
@@ -348,7 +419,9 @@ def build():
 
     assert abs(high[0]-low[0]-2.218)<1e-6
     assert abs(high[1]-low[1]-length/1000)<1e-6, (low,high)
-    assert abs(low[2]-sill/1000)<1e-6 and abs(high[2]-height/1000)<1e-6
+    assert abs(low[2]-sill/1000)<1e-6
+    assert max(p[1] for tri in triangles['roof'] for p in tri)==height
+    assert abs(high[2]-1.860)<1e-6
     obj = bpy.data.objects.new('BMW '+label,mesh)
     scene.collection.objects.link(obj)
     obj['variant'] = code

@@ -30,7 +30,7 @@ def camera(angle,pitch=0,roll=0):
 
 
 palette = dict(glass='243449', trim='202733', liner='202733', head='ffffff', tail='f92035',
-               mirror='899aa6', grille='0a111a', accent='222832', metal='c4d1d7',
+               mirror='899aa6', grille='0a111a', accent='222832', surround='adb6bc', metal='c4d1d7',
                rim='cad0d7', tyre='222831', rotor='6d7883')
 palette.update({k:'e4c734' for k in ('paint','frame','roof','housing')})
 
@@ -78,7 +78,7 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
             sun = max(0,np.dot(f,unit(light)))
             sky = f[1]*.5+.5
             value = .48+.23*sky+.43*sun
-            if tag in ('head','tail'):
+            if tag=='head':
                 value = .94
             spec = max(0,np.dot(f,unit(cam[2]+unit(light))))**18
             rgb[roi][mask] = np.clip(base*value+spec*42,0,255)
@@ -130,8 +130,11 @@ for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('
     model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color)
     img = overlay(ref,ids,normals)
     panels.append(img)
-    if view!='top':
-        edges = overlay(ref,ids,normals,True)
+    edges = overlay(ref,ids,normals,True)
+    if view=='top':
+        # Plan alone reveals how far the outer lens wraps round the corner.
+        plan = edges.crop((1665,58,1896,354)).transpose(Image.Transpose.ROTATE_90)
+    else:
         for end in ('front','rear'):
             if view!=end and view!='side':
                 continue
@@ -143,6 +146,7 @@ for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('
     model.save(dest/f'model-{view}.png')
 sheet(panels,800,370).save(dest/'model-overlay.png')
 sheet(lamps,600,340).save(dest/'model-lamps.png')
+sheet([lamps[1],lamps[3],plan],630,365,3).save(dest/'model-tail-three-views.png')
 views = []
 for a,e in [(38,12),(146,8),(-146,8),(-38,12)]:
     im = render(data,camera(a,e),(1536,816),768,675,.275,color,(.55 if a>0 else -.55,1,.55 if abs(a)<90 else -.55))[0]
@@ -161,3 +165,84 @@ if mode=='game':
             angles.append(render(shell,camera(azimuth,16),(970,535),485,432,.172,color,light)[0])
     sheet(angles,640,355,4).save(dest/'model-light.png')
 
+    # Keep matching cameras and pixel scales when comparing revisions.
+    def comparison(file,box):
+        before=dest/(file+'-before-profile.png')
+        return [Image.open(path).crop(box) for path in (before,dest/(file+'.png'))]
+
+    if (dest/'model-side-before-profile.png').is_file():
+        sheet(comparison('model-side',(0,0,1916,700)),1536,562,1).save(dest/'model-profile-revision.png')
+        pairs = [
+            ('model-side',(1140,142,1890,504)),
+            ('overlay-game-side',(0,206,614,584)),
+            ('overlay-game-side',(1688,390,1916,580)),
+            ('model-lamps',(0,0,1200,680)),
+        ]
+        for name,(file,box) in zip(('shoulder','nose','exhaust','lenses'),pairs):
+            sheet(comparison(file,box),800,round(800*(box[3]-box[1])/(box[2]-box[0]))).save(
+                dest/('model-'+name+'-revision.png'))
+
+    # Use identical camera positions and directional light on both versions.
+    # Shade the red lens by face normal to reveal folds in its outer end.
+    def side_details(assembly):
+        result = []
+        for a,x,y,z in [(67,950,940,1500),(119,920,1090,-1900)]:
+            cam = camera(a,8)
+            u,v,_ = cam @ np.array([x,y,z])*.72
+            result.append(render(assembly,cam,(960,506),480-u,253-v,.72,
+                                 '506e88',(.26,.94,.4))[0])
+        return result
+    current = side_details(data)
+    sheet(current,856,452).save(dest/'model-wing-panels.png')
+    previous = work/'beforeSideGame'/f'{car}.json'
+    if previous.exists():
+        old = json.loads(previous.read_text())
+        sheet(side_details(old)+current,768,406).save(dest/'model-wing-revision.png')
+        side = Image.open(dest/'model-side.png')
+        u,v,k = calibration['side']
+        before = render(old,camera(90),side.size,u,v,k/1000,color)[0]
+        sheet([im.crop((0,0,1916,700)) for im in (before,side)],1400,512,1).save(
+            dest/'model-side-flow.png')
+
+    rails = []
+    for view,box in [('front',(140,0,708,148)),('rear',(251,0,819,148)),
+                     ('side',(760,0,1670,120)),('top',(760,160,1670,285))]:
+        rails.append(Image.open(dest/f'overlay-game-{view}.png').crop(box))
+    sheet(rails,790,180).save(dest/'model-rails.png')
+
+    old_front = dest/'overlay-game-front-before-taper.png'
+    if old_front.is_file():
+        sheet([Image.open(old_front),Image.open(dest/'overlay-game-front.png')],
+              850,796).save(dest/'model-front-revision.png')
+
+    # Approximate perspective from wheel hubs, lamp ends and glass corners
+    # in the 500 x 333 launch photos. Distances in mm, scale in px/mm.
+    pairs, contours = [], []
+    for name,a,e,r,u,v,k,distance in [
+        ('front-quarter',-16.9,-.1,-.48,221,181,.0935,9700),
+        ('rear-left',148.36,.6,-.49,275,214,.0845,22198),
+        ('rear-quarter',-136.76,3.57,6.75,245,202,.0835,12547),
+        ('rear',180.1,2.1,0,283,185,.100,15400)
+    ]:
+        cam = camera(a,e,r)
+        def project(world):
+            x,y,z = ((world-[0,900,-149])@cam.T).transpose(2,0,1)
+            scale = k/(1-z/distance)
+            return np.stack([u+x*scale,v+y*scale,z],axis=-1)
+        photo = Image.open(root/'photos'/(name+'.jpg'))
+        model,ids,_ = render(data,cam,photo.size,u,v,k,color,cam[2]+[.4,1,.2],project)
+        pairs.extend([photo,model])
+        # Show just the projected perimeter, including the fitted wheels.
+        mask = Image.fromarray((ids>0).astype(np.uint8)*255)
+        edge = np.asarray(mask.filter(ImageFilter.MaxFilter(3))) != np.asarray(mask)
+        traced = photo.convert('RGB')
+        traced.paste('#00f5da',mask=Image.fromarray(edge))
+        contours.append(traced)
+    sheet(contours,504,337).save(dest/'model-photo-outline.png')
+    sheet(pairs,504,337).save(dest/'model-photo-comparison.png')
+
+    orbit = []
+    for a in range(0,360,30):
+        cam = camera(a,8)
+        orbit.append(render(data,cam,(820,400),410,330,.143,color,cam[2]+[.3,1,.2])[0])
+    sheet(orbit,500,246,3).save(dest/'model-orbit.png')
