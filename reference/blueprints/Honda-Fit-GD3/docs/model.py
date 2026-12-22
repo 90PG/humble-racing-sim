@@ -104,8 +104,10 @@ def ge_bumper(skin, c, hatch, below, deck, rear, step, heel, flank, F, R):
         face(group,a,b,(-b[0],*b[1:]),(-a[0],*a[1:]),full=True)
     fan('paint',cap,heel[1],heel[0],recess)
     paint(step[1],step[2],heel[2],heel[1],cap)
-    paint(step[2],step[3],heel[3],heel[2])
-    return turn
+    # The rolled corner meets the arch above the floor.
+    roll = rear.row(c.return_height,flank)[-1]
+    paint(step[2],step[3],roll,heel[2])
+    return turn,roll
 
 
 def gd_lamp(skin, hatch, upper, low, high, spec, glass_height, flank):
@@ -261,12 +263,15 @@ def body(c):
     front_z, rear_z = half+nose_length, length-half-nose_length
     fx, rx, lean, front_cut, back_cut = c.side
     front_arch, rear_arch = half+fx, -half-rx
-    # Narrow the GE front shoulder in plan while keeping the door flat.
-    shoulder_slope = (c.belt[0]-c.crease[0])/(width/2-c.belt[2])
+    # The GE belt narrows toward the hatch. Keep its door on one plane
+    # by solving the crease height from the width at each station.
+    def belt_x(z):
+        return c.belt[2]+getattr(c,'belt_sweep',0)*(z-c.posts[0])
+    shoulder_slope = (c.belt[0]-c.crease[0])/(width/2-belt_x(rear_arch))
     def taper(z):
         return getattr(c,'front_taper',0)*(z-rear_arch)/(front_arch-rear_arch)
     def crease(z):
-        return c.crease[0]+c.crease[1]*z + taper(z)*shoulder_slope
+        return c.crease[0]+c.crease[1]*z + (taper(z)+belt_x(z)-belt_x(rear_arch))*shoulder_slope
 
     tuck = getattr(c,'door_inset',0)
     def flank(z,h):
@@ -282,7 +287,7 @@ def body(c):
         return c.belt[0]+c.belt[1]*z
 
     def pillar(z,h):
-        return c.belt[2]-c.belt[3]*(h-belt(z)),h,z
+        return belt_x(z)-c.belt[3]*(h-belt(z)),h,z
 
     front_post,rear_post = c.posts
     A = pillar(front_post,belt(front_post))
@@ -293,7 +298,7 @@ def body(c):
     if rear_post is None:
         # GD and GE end the door crease on the lamp pressing. The shared
         # corner also fixes the bottom of the rear pillar in side view.
-        z = solve(lambda z: upright.point(2,c.belt[2],belt(z))[2]-z,-1470)
+        z = solve(lambda z: upright.point(2,belt_x(z),belt(z))[2]-z,-1470)
         B = corner = pillar(z,belt(z))
     else:
         B = pillar(rear_post,belt(rear_post))
@@ -306,8 +311,11 @@ def body(c):
     # shared with the window frame, the other two edges with the door.
     my,mz = c.mirror[:2]
     seat_front,seat_rear = [pillar(z,belt(z)) for z in (mz+48,mz-48)]
-    t = 30/(belt(front_arch)-crease(front_arch))
-    seat_base = (A[0]+t*(F[0]-tuck-A[0]),belt(mz)-30,mz)
+    if hasattr(c,'belt_sweep'):
+        seat_base = (belt_x(mz)+30/shoulder_slope,belt(mz)-30,mz)
+    else:
+        t = 30/(belt(front_arch)-crease(front_arch))
+        seat_base = (A[0]+t*(F[0]-tuck-A[0]),belt(mz)-30,mz)
     front_door,rear_door = F,R
     if tuck:
         front_door,rear_door = [side(z,crease(z)) for z in (half-rx,-half+fx)]
@@ -390,6 +398,8 @@ def body(c):
     step,heel = [rear.row(h,flank) for h in (y,base_y)]
     if hasattr(c,'skirt_rise'):
         # The insert defines its own two innermost points.
+        if c.code=='GE8':
+            heel = heel[:3]  # The outboard vertex belongs to the roll.
         start = 2 if c.code=='GE8' else 0
         for i in range(start,len(heel)):
             heel[i] = skirt_point(c,lambda h: rear.row(h,flank)[i])
@@ -397,7 +407,7 @@ def body(c):
     if c.code=='GD3':
         gd_bumper(skin,below,step,heel,c.threshold)
     elif c.code=='GE8':
-        rear_corner = ge_bumper(skin,c,hatch,below,deck,rear,step,heel,flank,F,R)
+        rear_corner,bumper_roll = ge_bumper(skin,c,hatch,below,deck,rear,step,heel,flank,F,R)
     else:
         for i in range(4):
             paint(step[i],step[i+1],heel[i+1],heel[i])
@@ -417,6 +427,8 @@ def body(c):
         offsets = [350,344,251,fx,-rx,-251,-344,-350]
         heights = [h0,437+c.arch,595+d,668+d,668+d,595+d,437+c.arch,h1]
         ring = [side(z+k,h) for k,h in zip(offsets,heights)]
+        if z<0 and hasattr(c,'return_width'):
+            ring[-1] = (c.return_width,h1,z-350)
         a,b = (inner,h0,z+350),(inner,h1,z-350)
         u,v = (inner,730,z+350),(inner,730,z-350)
         fan('trim',u,a,*ring[:4],v)
@@ -453,7 +465,11 @@ def body(c):
         paint(front_door,rear_door,*r[3::-1],*f[:3:-1])
     paint(F,front_door,f[4],f[3])
     paint(R,rear_door,r[3],r[4])
-    paint(R,rear_corner,step[-1],heel[-1],*r[:3:-1])
+    if c.code=='GE8':
+        paint(R,rear_corner,step[-1],bumper_roll,r[6],r[5],r[4])
+        fan('paint',bumper_roll,r[6],r[7],heel[-1])
+    else:
+        paint(R,rear_corner,step[-1],heel[-1],*r[:3:-1])
     # One continuous front floor under the engine and sills. The rear
     # floor rises to the bumper between the two wheel tubs.
     def floor(*points):
@@ -574,7 +590,7 @@ def body(c):
     face('frame',B,seat_rear,seat_front,A,w[0],w[-1])
 
     def glass_mid(z,h):
-        return pillar(z,h)[0]+21,h,z
+        return pillar(z,h)[0]+getattr(c,'glass_bow',21),h,z
     if len(c.window_mid)==1:
         fan('glass',glass_mid(*c.window_mid[0]),*w,w[0])
     else:

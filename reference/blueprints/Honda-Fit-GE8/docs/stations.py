@@ -5,13 +5,14 @@ images = dict(front=(380,539,578/1.695), rear=(189,295,298/1.695),
               side=(755.5,549.5,849/2.500), top=(2015*1328/3900,369,1328/3.900))
 size = 3920,1695,1525,2500,780
 tracks = 1475,1460
-side = 100,100,.132,.004,.045
+side = 100,100,.132,.004,.057
 # Difference in half-width at the two arch crowns.
 front_taper = 18.5
 sill, arch = 180,9
 rocker = 253,7
-crease = 704,-.075
-belt = 960,-.075,788,.422
+crease = 703,-.075
+belt = 960,-.075,788,.426
+belt_sweep = .010
 posts = 1345,None
 # The grille is more upright than either flank of the headlamp.
 nose = (603,[(0,0),(390,44),(745,263),(814,344)],[-.903,-1.195,-1.29],(756,965),None)
@@ -20,34 +21,37 @@ head = ([[(417,660)],708,[(794,731)]],
         [[(522,785)],938,[(717,921),(768,850)]])
 chin = 239,-.29
 bumper = .091,180
-hatch = (890,[(0,1826),(420,1826),(640,1752),(792,1502)],
-         [-.115,-.115,-.374],679,[1000,1000,1096],None)
+hatch = (890,[(0,1826),(420,1826),(617,1752),(760,1517)],
+         [-.115,-.115,-.45],679,[1000,1000,1096],None)
 pocket = 702,951,238,357,52
-tail = ([[(513,759)],793,[(730,860),(786,987)]],
-        [[(558,1030)],1070,[(675,1083),(784,1004)]])
-# The rear lamp plane fixes the depth at the 714 mm bumper corner.
-valance = 520,714,.099,242
+tail = ([[(484,754)],792,[(707,860),(763,952)]],
+        [[(548,1022)],1057,[(660,1081),(748,999)]])
+# The rear lamp plane fixes the depth at the 707 mm bumper corner.
+# Roll height and half-width at the trailing foot of the rear wheel arch.
+return_height, return_width = 465,703
+valance = 520,707,.099,256
 # Height and distance behind the axle midpoint at the foot of the hatch.
 threshold = 558,1831
-skirt_rise = .155
+skirt_rise = .09
 # RS insert, with its upper and lower half widths and the depth of the return.
 opening = 398,394,469,20
 cowl = [(302,970,1465),(689,973,1202)]
 cowl_bend = 556,1365
 screen_foot = (0,986,1295)
 # The outer seal meets the D-pillar above the forward tip of the light.
-back = [(0,1034,-1815),(466,1051,-1761),(657,1099,-1642)]
+back = [(0,1034,-1815),(466,1073,-1776),(657,1099,-1642)]
 roof = [(0,1450,325),(0,1525,-183),(0,1525,-1035),(0,1479,-1421),(0,1443,-1585)]
 roll = .063
-rear_lean = .24
+rear_lean = .117
 # Intersect the straight A-pillar with the roof, then taper the rear frame.
 rail = None,(549,289),(431,-1576)
-lintel = [(0,1408,-1572),(509,1389)]
+lintel = [(0,1408,-1572),(530,1397)]
 sp_depth = 23
 front_mid, rear_mid = (0,1274,770),(0,1258,-1708)
 # Two upper corners land on the folds of the window frame.
 window = [(1200,893),(1170,941),(575,1237),(None,1393),(-271,1436),
           (None,1430),(-1290,1386),(-1409,1360),(-1390,1202),(-1083,1118)]
+glass_bow = 3
 window_mid = [(-170,1190)]
 mirror = 1030,698
 mirror_glass = 33,.30,[(815,-52),(994,-40),(1013,39),(836,63)]

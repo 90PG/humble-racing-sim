@@ -163,7 +163,9 @@ const cuts={
   },
   fit08:{
     head:[[705,445,695,1655,1810],[755,485,790,1525,1735],[815,540,785,1465,1640]],
-    tail:[[790,505,660,1760,1810],[930,540,775,1535,1785],[995,555,780,1470,1770],[1020,565,755,1495,1765]],
+    // The GE rear view is centred at u=189 with 298 pixels across the body.
+    // Sample the lens return below the shoulder separately from its forward tip.
+    tail:[[790,500,645,1760,1810],[930,530,755,1525,1785],[995,545,740,1475,1770],[1020,555,715,1505,1765]],
     plate:[825,380,52]
   },
   fit14:{
@@ -239,14 +241,14 @@ for(const [id,{head,tail,plate}] of Object.entries(cuts)){
     const width=section(id,['paint'],Y,X);
     for(const side of [-1,1]){
       const edge=y=>Math.max(...width(y).map(x=>side*x));
-      assert.ok(edge(800)>842 && edge(1000)<810,'rear shoulder at the tail light');
+      assert.ok(edge(800)>842 && edge(1000)<790,'rear shoulder at the tail light');
       const corner=y=>{
         const hit=first(1500*side,y,-1610,-side,0);
         assert.equal(hit?.object.material,car.models[id].paint);
         return side*hit.point.x*1000;
       };
       assert.ok(corner(510)>790 && corner(510)<810,'bumper ledge');
-      assert.ok(corner(270)<775 && corner(510)-corner(270)>27,'lower bumper return');
+      assert.ok(corner(270)<730 && corner(510)-corner(270)>65,'lower bumper return');
     }
   });
 
