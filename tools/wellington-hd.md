@@ -64,6 +64,8 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 [本地 Hutt Road](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 会加载指定位置附近的路网和在线影像。`npm run build` 使用当前工作目录和本机完整地图。`npm run build:zcode` 默认读取 Git HEAD，单独生成 `.zcode-site/stage-wellington-zcode/` 和同名 ZIP。在线高程、断网回退及测试见[新西兰地图](./nz-map.md#本地地图和-zcode-部署包)，发布流程见[站点说明](./sites.md)。
 
+**道路房与画面**　部署版另有[同源中继和行程分片](./sites.md#nz-road-runtime)。地图细节按本机镜头加载，房主还要为所有玩家附近的车辆准备物理道路和碰撞数据。镜头转开、影像下载失败或离开四城高清范围都不能单独作为删除行程的依据。参见[常驻版接管规则](../reference/惠灵顿大区联机与NPC实施手册.md#resident-results)和[按需版实测](../reference/惠灵顿大区联机与NPC实施手册.md#trip-results)。
+
 新西兰站注入 `window.WELLINGTON_HD`。020-default-stages.js 先过滤静态赛段，再由
 061-japan.js 按全国索引和已安装分区包登记入口。主菜单「新西兰全国」的 16 张区域卡用于选择
 同一张全国地图里的出发位置。全国地图中的 7 条真实赛道可导航，驶入主环即可进入比赛，
