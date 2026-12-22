@@ -57,6 +57,12 @@ const relaySrc = path.join(SNAP, 'server', 'relay.mjs');
 if (!fs.existsSync(relaySrc)) throw new Error('HEAD 快照缺 server/relay.mjs——先提交联机中继服务器再刷 stage');
 fs.copyFileSync(relaySrc, path.join(STAGE, 'relay.mjs'));
 fs.copyFileSync(path.join(SNAP, 'server', 'room.mjs'), path.join(STAGE, 'room.mjs'));
+for(const file of ['resident-service.mjs','resident-traffic.mjs'])
+  fs.copyFileSync(path.join(SNAP,'server',file),path.join(STAGE,file));
+const residentGraph=path.join(STAGE,'wellington-traffic.gz');
+if(process.env.BUILD_RESIDENT_TRAFFIC==='1'){
+  cp.execFileSync(process.execPath,[path.join(SNAP,'tools/build-wellington-traffic.mjs'),residentGraph],{stdio:'inherit'});
+}else fs.rmSync(residentGraph,{force:true});
 fs.rmSync(path.join(STAGE, 'static-server.mjs'), { force: true }); // 旧静态模板退役，别再打进包
 fs.writeFileSync(path.join(STAGE, 'start.sh'), `#!/usr/bin/env bash
 # 主站 start.sh：单进程 node = 静态站点 + 联机房间中继（同一端口，WS 升级 /ws）。见 server/relay.mjs

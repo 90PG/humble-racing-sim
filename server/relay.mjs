@@ -2,7 +2,7 @@
 // 主站服务器:静态站点 + 联机房间中继(同一进程同一端口)。零依赖,只用 node 自带模块。
 // 用法:node relay.mjs <站点目录>(start.sh 传入「.」=stage 根,GET / 即 index.html,健康检查同静态模板)。
 //
-// 中继只做「谁在哪个房间」与字节路由,零游戏逻辑:游戏世界由房主浏览器权威模拟(466 netplay),
+// 可选的常驻交通独立于房间推进。房间详细物理由房主浏览器权威模拟(466 netplay),
 // 客机上行输入(7 字节),房主下行全场快照(~250B@18Hz)。路由规则:
 //   · 文本帧=JSON 控制面(建房/加入/成员表/开始/完赛);二进制帧=游戏面(输入/快照)
 //   · 房主二进制 → 原样广播给其余成员;客机二进制 → 前缀 1 字节 peerId 转发给房主
@@ -18,6 +18,20 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 const root = resolve(process.argv[2] ?? '.');
 const port = Number(process.env.PORT ?? 3000);
 const DBG = !!process.env.RELAY_DEBUG; // 排障:RELAY_DEBUG=1 打印二进制路由量(输入/快照每秒几十条,默认静默)
+
+// One regional background, regardless of how many rooms are open. Keep
+// checkpoints outside the served directory, including transient writes.
+let resident;
+if(process.env.RELAY_RESIDENT_GRAPH){
+  const statePath=process.env.RELAY_RESIDENT_STATE;
+  if(!statePath||resolve(statePath).startsWith(root+sep))throw Error('RELAY_RESIDENT_STATE must be outside the web root');
+  const {openResidentService}=await import('./resident-service.mjs');
+  resident=await openResidentService({graphPath:process.env.RELAY_RESIDENT_GRAPH,statePath,
+    count:8192,onError:error=>console.error('resident traffic:',error.message)});
+  for(const signal of ['SIGTERM','SIGINT'])process.once(signal,async()=>{
+    try{await resident.close();process.exit(0)}catch(error){console.error(error);process.exit(1)}
+  });
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
@@ -240,6 +254,19 @@ function onControl(sock, msg) {
   const room = rooms.get(m.code);
   if (!room || room.members.get(m.id)!==m || m.sock!==sock) { wsText(sock, { t: 'err', m: '房间已解散' }); return; }
   room.last = Date.now();
+  if(t==='residentNear'){
+    if(!resident||room.meta?.mode!=='road'||room.state!=='racing'||room.paused)return reject(sock,'state');
+    if(m.id!==room.host)return reject(sock,'host');
+    if(msg.round!==room.round)return reject(sock,'round');
+    if(!Array.isArray(msg.centres)||!msg.centres.length||msg.centres.length>room.members.size||
+      msg.centres.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)))return reject(sock,'config');
+    if(sock.writableLength>65536||Date.now()-(m.residentAt??0)<800)return;
+    m.residentAt=Date.now();
+    const rows=new Map();
+    for(const p of msg.centres)for(const car of resident.near(p.x,p.z,750,48))rows.set(car.id,car);
+    wsText(sock,{t:'residentRows',round:room.round,seconds:resident.stats().seconds,rows:[...rows.values()]});
+    return;
+  }
   if(room.meta?.mode==='road'&&['roadAdmit','roadReady','roadMeet','roadChallenge'].includes(t)){
     return roadControl(room,m,msg,{
       fail:reason=>reject(sock,reason),announce:()=>broadcastMembers(room),
@@ -271,7 +298,10 @@ function onControl(sock, msg) {
   }
   if(room.meta&&t!=='leave')return lobbyControl(room,m,msg,{
     cleanCar,cleanName,physOf,details,seed:()=>randomBytes(4).readUInt32LE(),
-    all:message=>broadcast(room,-1,message),
+    all:message=>{
+      if(resident&&room.meta.mode==='road'&&message.t==='start')message.resident=true;
+      broadcast(room,-1,message);
+    },
     fail:reason=>wsText(sock,{t:'err',reason,...details(room),state:room.state,list:memberList(room)}),
     remove(target){
       if(target.sock){
@@ -478,7 +508,8 @@ setInterval(() => {
 },60000).unref();
 
 // ---------- HTTP + 升级 ----------
-const server = createServer(serve);
+const server = process.env.NZ_ROAD_SERVER==='1'
+  ? (await import('./static-server.mjs')).server : createServer(serve);
 server.on('upgrade', (req, sock) => {
   const path = (req.url ?? '').split('?')[0];
   const ip = sock.remoteAddress;

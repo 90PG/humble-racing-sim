@@ -70,11 +70,13 @@ node tools/publish.mjs japan --publish=2131165573609676800
 node tools/publish.mjs nz --publish=2131165758393933824
 ```
 
+**新西兰站道路房**　当前构建同端口提供地图、导航、WebSocket 和常驻车流，房间码在新西兰站内使用。普通首页默认开放多人入口，房间上限 4 人。后台图从本机地图生成。可将 RELAY_RESIDENT_STATE 指向站点目录外的持久卷，默认临时目录仅供实例内恢复。主站和日本站仍使用原有主站中继。
+
 **新西兰站**　`npm run build` 供本地试驾，完整地图和高程保留在 `.zcode-site/stage-wellington/`。部署脚本 `tools/build-wellington-stage.js` 及兼容入口 `tools/build-wellington-site-stage.js` 都只刷新独立的 `stage-wellington-zcode` 和同名 ZIP。使用 `npm run build:zcode -- --ref origin/main` 选择本地已知的主线提交。脚本引用本机地图，读取 Git 快照中的代码和静态服务。每次都会检查 ZIP、解压目录和最大文件字节数，通过解压校验后再替换部署产物。地图数据会随测区增长，发布时以本次构建输出为准。使用 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 预览。站点须以原始 gzip 文件提供地图，禁止对其额外设置 HTTP `Content-Encoding: gzip`。详见[高程和缓存测试](./nz-map.md#本地地图和-zcode-部署包)。
 
 **主站服务器形态（2026-12-11 联机房间赛起）**：主站不再是静态模板——start.sh 起**单进程 node**
 （`server/relay.mjs`，随仓库入快照）：同一端口既发静态页面又做**联机房间中继**（WS 升级 `/ws`，
-零游戏逻辑，只做建房/按码加入/字节路由）。三站页面共用主站的房间池：分站构建注入
+零游戏逻辑，只做建房/按码加入/字节路由）。主站和日本站共用主站的房间池：分站构建注入
 `window.NET_RELAY=<主站URL>`（build.js 的 `NET_RELAY_MAIN`，换主站域名时与 WORLD_SITES 一起改）；
 主站（base 口味）不注入、客户端用同源。主站部署后记得实测
 `wss://jianlou-racing-0ylw.zai.site/ws` 建房/入房/二进制路由（/tmp/live-relay-test.mjs 式的双客户端脚本）。

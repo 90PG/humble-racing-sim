@@ -1,4 +1,4 @@
-// NZ uses the main site's relay. Serve the page, data and compact navigation.
+// NZ serves compact navigation and can share its HTTP listener with the road relay.
 import {createServer} from 'node:http';
 import {createReadStream, existsSync, readFileSync} from 'node:fs';
 import {stat} from 'node:fs/promises';
@@ -58,7 +58,7 @@ function routeTile(name, info) {
 const types = {html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', gz:'application/gzip',
   png:'image/png', webmanifest:'application/manifest+json'};
 const publicFiles = new Set(['index.html','manifest.webmanifest','apple-touch-icon.png','icon-512.png']);
-const server = createServer(async (req, res) => {
+export const server = createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD')
     return res.writeHead(405, {Allow:'GET, HEAD'}).end();
   const path = req.url.split('?')[0];
@@ -92,6 +92,6 @@ const server = createServer(async (req, res) => {
   res.on('close', () => stream.destroy());
   stream.on('error', () => res.destroy()).pipe(res);
 });
-server.listen(Number(process.env.PORT || 3000), process.env.STATIC_HOST || '0.0.0.0', () => {
+if(process.env.NZ_ROAD_SERVER!=='1')server.listen(Number(process.env.PORT || 3000), process.env.STATIC_HOST || '0.0.0.0', () => {
   console.log('NZ site listening on port', server.address().port);
 });

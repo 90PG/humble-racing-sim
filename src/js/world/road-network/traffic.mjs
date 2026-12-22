@@ -2,7 +2,7 @@ import {trafficDemand} from './traffic-demand.mjs';
 import {trafficProfiles} from './traffic-profiles.mjs';
 import {journeyFor,bindJourney,advanceJourney,trafficReplica} from './traffic-trips.mjs';
 import {advanceTraffic,trafficLeader} from './traffic-control.mjs';
-import {addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSameLevel,directedTrafficTrip} from './traffic-route.mjs';
+import {trafficEdge,addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSameLevel,directedTrafficTrip} from './traffic-route.mjs';
 import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
 import {createTrafficReestimateQueue} from './traffic-reestimate.mjs';
 import {trafficLodRows} from './traffic-lod.mjs';
@@ -160,7 +160,7 @@ function graphForTrips(track){
   return {samples,roads,positions:p,roadOf,samplesNear:track.samplesNear,streets:track.streets,junctionBySample:track.junctionBySample,get reports(){return track.reports}};
 }
 
-export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses,onEvent:emit,role='solo',round=0,occluded,profileCapacity,detailLimit=trafficCapacity}){
+export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses,onEvent:emit,role='solo',round=0,occluded,profileCapacity,detailLimit=trafficCapacity,resident=false}){
   if(role==='replica')return trafficReplica(round);
   // Shared rooms keep the same promotion budget on every host.
   const detailCapacity=role==='solo'?Math.min(trafficCapacity,Math.max(1,detailLimit|0)):trafficCapacity;
@@ -169,11 +169,31 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   demand?.bind(track);
   const profiles=shared?trafficProfiles(profileCapacity):null;
   const onEvent=shared?event=>{
+    if(event.type==='remove'&&event.id>=0x40000000)activeResidents.delete(event.id-0x40000000);
     const trip=event.tripId??round+'/'+event.id;
     profiles.record(trip,{...event,tick:Math.round(serviceTime*60)});
     if(event.type==='remove')profiles.finish(trip);
     emit?.(event);
   }:emit;
+  const regional=shared&&resident;
+  const activeResidents=new Map(),pendingResidents=new Map();
+  const residentGeneration=regional?new Uint16Array(8192):null;
+  let residentTime=-1;
+  function receiveResidents(rows,seconds){
+    if(!regional||!Array.isArray(rows)||!Number.isFinite(seconds)||seconds<=residentTime)return;
+    residentTime=seconds;
+    pendingResidents.clear();
+    for(const row of rows.slice(0,192)){
+      if(!Number.isInteger(row?.id)||row.id<0||row.id>=8192||
+        !Number.isSafeInteger(row.tripId)||![row.x,row.z,row.yaw,row.speed].every(Number.isFinite))continue;
+      const local=activeResidents.get(row.id);
+      if(local){
+        local.latestSource={...row,received:elapsed};
+        continue;
+      }
+      pendingResidents.set(row.id,row);
+    }
+  }
   let graph=graphForTrips(track);
   let nextId=0,cursor=random(),elapsed=0,previousPlayers=new Map(),movedSeats=[];
   let size=track.samples.length;
@@ -222,7 +242,14 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   function register(c,serviceId){
     c.tripId=round+'/'+c.id;c.generation=0;c.mileage=0;
     if(serviceId)c.serviceId=serviceId;
-    if(profiles){
+    if(c.residentId!=null){
+      // The server owns appearance across room lifetimes. A room keeps its
+      // own trajectory once the car is admitted, including after contact.
+      c.tripId='region/'+c.residentId+'/'+c.sourceTrip;
+      c.generation=residentGeneration[c.residentId]++;
+      c.profileId=c.id;
+      c.plate='WR'+c.residentId.toString(36).toUpperCase().padStart(5,'0');
+    }else if(profiles){
       const purpose=serviceId?'scheduled':TRUCK_TYPES.has(c.type)?'freight':'private';
       const profile=profiles.start(c.tripId,c,purpose);
       if(!profile)return false;
@@ -237,6 +264,56 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     coarse(c,0);
     population.push(c);
     return true;
+  }
+
+  // Match a directed centreline, never just the nearest road (overpasses).
+  function admitResident(row,budget){
+    const model=fleet.find(m=>m.type===row.type);
+    if(!model||!ready(row.x,row.z))return;
+    const fx=Math.sin(row.yaw),fz=Math.cos(row.yaw);
+    let best=null,error=8;
+    for(const i of nearby(row.x,row.z,32,buffer,track)){
+      const a=graph.samples[i];
+      if(graph.roads[a.road].id!==row.way)continue;
+      for(const dir of [1,-1]){
+        const e=trafficEdge(graph,i,dir);
+        if(!e||e.fx*fx+e.fz*fz<.7)continue;
+        const dx=row.x-a.p.x,dz=row.z-a.p.z;
+        const offset=Math.max(0,Math.min(e.length-.001,dx*e.fx+dz*e.fz));
+        const d=Math.hypot(dx-e.fx*offset,dz-e.fz*offset);
+        if(d<error){best={i,dir,offset};error=d}
+      }
+    }
+    if(!best)return;
+    let trip;
+    const line=row.type==='bus'&&lines.find(l=>l.label===row.line);
+    if(line){
+      // Retain the incoming direction when searching toward the furthest
+      // reachable downstream stop in the host's physics window.
+      for(const stop of (row.ahead??[]).slice(0,6).reverse()){
+        const targets=nearby(stop.x,stop.z,18,buffer,track).filter(i=>
+          graph.roads[graph.samples[i].road].id===stop.way);
+        if(!targets.length)continue;
+        trip=directedTrafficTrip(graph,[],targets,{limit:1200,approach:{from:best.i,dir:best.dir}}).run(budget);
+        if(trip||budget.remaining<360)break;
+      }
+      if(!trip)return;
+    }else trip=planTrip(graph,best.i,best.dir,random,[],1200,null,budget);
+    if(!trip||trip.length-best.offset<40)return;
+    const c={id:0x40000000+row.id,residentId:row.id,sourceTrip:row.tripId,
+      type:model.type,halfWidth:model.halfWidth,halfLength:model.halfLength,rearLength:model.rearLength,
+      mass:massOf?.(model.type),style:row.id%12,preference:(row.id*.61803398875)%1,
+      trip,origin:best.i,destination:trip.edges.at(-1).to,pace:.95,basePace:.95,
+      cap:npcSpeedCaps[row.type]?npcSpeedCaps[row.type]/3.6:null,speed:Math.max(0,row.speed),
+      index:0,offset:best.offset,updated:elapsed,path:null,still:0,indicator:0,braking:false};
+    if(register(c)){
+      if(line){
+        c.busLine=line.label;c.serviceId=line.label+'/'+c.tripId;
+        c.nextStop=0;c.serviceStops=serviceStops(track,trip,line,true);
+      }
+      activeResidents.set(row.id,c);
+      onEvent?.({type:'spawn',id:c.id,tripId:c.tripId,reason:'regional-handoff'});
+    }
   }
 
   function depart(budget){
@@ -634,7 +711,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     }
     // 时刻表排班先于普通出发：时刻表是服务承诺，用独立小预算，
     // 不与普通车流的搜索配额竞争（traffic=off 时无目标不发班）。
-    if(conditions.goal&&hoursTotal>0){
+    if(!regional&&conditions.goal&&hoursTotal>0){
       // 只有真正到点的班次才消耗预算（每 tick 每线最多 2 班）；长线（跨城 70 路）
       // 一次规划可扫过上千条边，预算与普通出发同量级但互不挤占。
       const busBudget={remaining:2048};
@@ -657,13 +734,36 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     // Reserve a full search before starting so busy ticks don't bias trips short.
     // Failed searches and discarded tails consume the same budget as successful ones.
     const budget={remaining:2048};
-    for(let k=0;k<Math.min(64,stops.size)&&population.length<goal;k++){
+    if(regional){
+      if(!conditions.goal)pendingResidents.clear();
+      let attempts=0;
+      for(const [id,row] of pendingResidents){
+        if(attempts++>=4||budget.remaining<360)break;
+        pendingResidents.delete(id);
+        // Stable nested density selections. The same vehicle is never
+        // re-created by a second observer, a stream refresh or a weather tick.
+        if((!row.line&&(Math.imul(id,4051)&8191)>=conditions.goal)||activeResidents.has(id)||!within(row,70))continue;
+        admitResident(row,budget);
+      }
+    }
+    for(let k=0;!regional&&k<Math.min(64,stops.size)&&population.length<goal;k++){
       if(budget.remaining<addressEdgeLimit)break;
       depart(budget);
     }
     const local=[];
     let live=0;
     for(const c of population){
+      if(c.residentId!=null&&!c.body&&!c.impact&&!c.path&&!within(c,100)){
+        // Hand back only an aligned trajectory. A diverged trip remains
+        // locally simulated to its destination; it never mutates other rooms.
+        const src=c.latestSource;
+        const aligned=src&&elapsed-src.received<2.5&&c.sourceTrip===src.tripId&&
+          Math.hypot(c.x-src.x,c.z-src.z)<20&&Math.cos(c.yaw-src.yaw)>.94&&Math.abs(c.speed-src.speed)<5;
+        if(aligned){
+          onEvent?.({type:'remove',id:c.id,tripId:c.tripId,reason:'regional-return'});
+          continue;
+        }
+      }
       if(!c.trip&&!c.path&&c.journey){
         const age=elapsed-c.updated;
         if(!c.busLine&&age<.4&&!within(c,45)){population[live++]=c;continue}
@@ -793,5 +893,5 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const rows=trafficLodRows(rendered,player,{coarseStart});
     rendered.length=0;rendered.push(...rows.slice(0,trafficCapacity));
   }
-  return {role,round,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {role,round,receiveResidents,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

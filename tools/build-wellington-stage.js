@@ -39,7 +39,14 @@ function packStage(dir, archive) {
 
 function buildStage(snapshot, out) {
   const {buildWellingtonHdWeb} = require(path.join(snapshot, 'build.js'));
-  buildWellingtonHdWeb(out, false, {includeTerrainCache:false, compactRoutes:true});
+  const builder=path.join(snapshot,'tools/build-wellington-traffic.mjs');
+  const residentRooms=fs.existsSync(builder);
+  buildWellingtonHdWeb(out, false, {includeTerrainCache:false, compactRoutes:true,residentRooms});
+  if(residentRooms){
+    for(const name of ['relay.mjs','room.mjs','resident-traffic.mjs','resident-service.mjs'])
+      fs.copyFileSync(path.join(snapshot,'server',name),path.join(out,name));
+    execFileSync(process.execPath,[builder,path.join(out,'wellington-traffic.gz')],{stdio:'inherit'});
+  }
   fs.copyFileSync(path.join(snapshot, 'server/static-server.mjs'), path.join(out, 'static-server.mjs'));
   const assets = path.join(snapshot, 'server/site');
   if (fs.existsSync(assets)) fs.cpSync(assets, out, {recursive:true});
@@ -49,7 +56,12 @@ function buildStage(snapshot, out) {
       fs.copyFileSync(path.join(snapshot, 'server', name), path.join(out, name));
   }
   fs.writeFileSync(path.join(out, 'start.sh'),
-    '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\nexec node static-server.mjs\n', {mode:0o755});
+    '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\n' + (residentRooms ? [
+      'export NZ_ROAD_SERVER=1 RELAY_ROAD_ROOMS=1 RELAY_ROAD_CAPACITY=4',
+      'export RELAY_RESIDENT_GRAPH="$PWD/wellington-traffic.gz"',
+      'export RELAY_RESIDENT_STATE="${RELAY_RESIDENT_STATE:-${TMPDIR:-/tmp}/nz-wellington/traffic.json}"',
+      'exec node relay.mjs .',''
+    ].join('\n') : 'exec node static-server.mjs\n'), {mode:0o755});
 }
 
 function main(args = process.argv.slice(2)) {

@@ -8,6 +8,9 @@ const {
 const T=window.THREE;
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
+if(window.NZ_ROAD_ROOMS){
+  for(const name of ['roomV2','roadRoom'])if(!params.has(name))params.set(name,'1');
+}
 const DEBUG=params.has('debug');
 let seed=2020;
 function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}

@@ -2091,8 +2091,8 @@ function makeNationWorld(cfg){
     // physics grid therefore has its own reader over the shared file cache.
     const grid=RallyRuntime.nzSurveyWindow(window.CITY_WEB_PACKS,
       name=>readNationGzip(URL(name.slice(3)),'survey'),TILE);
-    const profiles=window.NZ_PROFILE_TILES?.length&&RallyRuntime.profileWindow(
-      window.NZ_PROFILE_TILES,url=>readNationGzip(url,'arrayBuffer'));
+    const profiles=window.NZ_PROFILE_TILES?.length>0?RallyRuntime.profileWindow(
+      window.NZ_PROFILE_TILES,url=>readNationGzip(url,'arrayBuffer')):null;
     const demJob=window.NZ_DEM8&&typeof nzRoadTerrain!=='undefined'?
       nzRoadTerrain(window.NZ_DEM8,projectNz).then(reader=>reader.prepare(x,z)):null;
     const region='wellington';

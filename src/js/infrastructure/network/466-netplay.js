@@ -332,6 +332,12 @@ function netMsg(m){
       renderNetPanel();break;
     }
     case 'removed':netLost(t('net.removed'));break;
+    case 'residentRows':{
+      const w=game.roadWorld;
+      if(w?.resident&&w.host&&w.clock.round===m.round&&net.environment.traffic!=='off')
+        game.traffic?.receiveResidents?.(m.rows,m.seconds);
+      break;
+    }
     case 'environment':
       if(game.roadWorld&&m.round===net.pl?.round){
         const w=game.roadWorld;

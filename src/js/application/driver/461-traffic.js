@@ -120,11 +120,11 @@ function roomAddressFeed(nation,round,current){
   consume.loaded=loaded;
   return consume;
 }
-function roomTraffic({role,round,seed,windows,nation=NATIONS.nz,current=()=>true,onEvent}){
+function roomTraffic({role,round,seed,resident=false,windows,nation=NATIONS.nz,current=()=>true,onEvent}){
   if(role==='replica')return RallyRuntime.trafficReplica(round);
   let live=true,tracks=windows.values();
   const read=roomAddressFeed(nation,round,()=>live&&current());
-  const flow=RallyRuntime.createTraffic({role:'host',round,track:RallyRuntime.trafficGraph(tracks),
+  const flow=RallyRuntime.createTraffic({role:'host',round,resident,track:RallyRuntime.trafficGraph(tracks),
     random:mulberry32(seed>>>0),massOf:type=>SPEC_BASE[type].mass,lanePath:roamLanePath,
     ready:(x,z)=>tracks.some(({physicsWindow:p})=>Math.max(Math.abs(x-p.x),Math.abs(z-p.z))<=p.reach),
     nearby:(x,z,r,out,track)=>track.samplesNear(x,z,r,out),addresses:read,onEvent});
@@ -231,7 +231,7 @@ function roadEvent(w,event){
   if(w.events.length>512)w.events.shift();
 }
 function startRoadTraffic(w,message){
-  Object.assign(w,{events:[],pendingEvents:[],replayEvents:[],removed:new Map(),
+  Object.assign(w,{resident:message.resident===true&&w.host,nextResident:0,events:[],pendingEvents:[],replayEvents:[],removed:new Map(),
     contactAt:new Map(),bytes:0,sendBase:false});
   if(w.host)w.onDriverContact=(a,b)=>{
     const key='driver/'+a+'/'+b,last=w.contactAt.get(key);
@@ -247,7 +247,7 @@ function startRoadTraffic(w,message){
   });
   else w.reader=RallyRuntime.roadReader(message.round,{validType:type=>Object.hasOwn(CAR_SPECS,type)});
   const flow=game.traffic=roomTraffic({role:w.host?'host':'replica',round:message.round,
-    seed:message.seed,windows:w.windows,current:()=>game.roadWorld===w,onEvent:e=>roadEvent(w,e)});
+    seed:message.seed,resident:w.resident,windows:w.windows,current:()=>game.roadWorld===w,onEvent:e=>roadEvent(w,e)});
   // A world-graph edge number is never an index in the local scene.
   flow.view=trafficView((x,z,i,y)=>contactHeight(x,z,game.track.nearest(x,z,-1,y).index,y));
   if(params.get('worldReplay')==='1'){
@@ -258,6 +258,11 @@ function startRoadTraffic(w,message){
 function advanceRoadTraffic(w,dt){
   const flow=game.traffic;
   if(flow.bindWindows())trafficReplaySnapshot('window',[]);
+  if(w.resident&&net.environment.traffic!=='off'&&w.clock.seconds>=w.nextResident&&net.ws?.bufferedAmount<65536){
+    const centres=w.players.filter(p=>!p.challengeAi&&p.car?.position).map(({car:{position:{x,z}}})=>({x,z}));
+    if(centres.length)netSend({t:'residentNear',round:w.clock.round,centres});
+    w.nextResident=w.clock.seconds+2;
+  }
   flow.tickPlayers(dt,w.clock.seconds,w.players,net.environment.traffic,net.environment);
   if(w.replayEvents.length)trafficReplaySnapshot('lifecycle',w.replayEvents.splice(0));
   for(const [key,t] of w.contactAt)if(t<w.clock.tick-120)w.contactAt.delete(key);
