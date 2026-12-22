@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
-import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp} from '../../../../src/js/application/runtime.mjs';
+import {GameContext,CAR_SHAPES,CAR_ORDER} from '../../../../src/js/application/runtime.mjs';
 import {bindThree} from '../../../../src/js/presentation/three-renderer/three-context.mjs';
 import {createCarObject} from '../../../../src/js/presentation/three-renderer/car-object.mjs';
 
@@ -14,9 +14,10 @@ game.scene=new T.Scene();
 const {CAR_SPECS,resetPowertrain}=game.simulation;
 const {makeCar}=createCarObject({
   game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
-  carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
+  carColorOf:(id,part)=>part==='rim'?CAR_SHAPES[id].rimColor:CAR_SPECS[id].paintColor,
+  contactShadow:()=>new T.Texture()
 });
-const id='gtir',car=makeCar(id);
+const id='gtir',car=makeCar(id,true);
 const out=process.argv[2];
 mkdirSync(out,{recursive:true});
 const {shell,wheelsGroup,paint,roof,rim}=car.models[id],parts={};
@@ -67,6 +68,14 @@ if(mesh){
   console.log('largest assembly error (mm)',errorMm);
 }
 const count=Object.values(parts).reduce((n,v)=>n+v.length,0);
+assert.ok(count<=500,'body budget exceeded');
 collect(wheelsGroup,true);
 console.log(id,count,'body triangles',Object.fromEntries(Object.entries(parts).map(([key,a])=>[key,a.length])));
 writeFileSync(join(out,id+'.json'),JSON.stringify(parts));
+
+// Keep indexed wheels, paint masks and glass normals for the illuminated views.
+const assembled=new T.Group();
+assembled.add(shell.clone(),wheelsGroup.clone());
+writeFileSync(join(out,id+'-scene.json'),JSON.stringify({
+  model:assembled.toJSON(),paint:paint.uuid,roof:roof.uuid,rim:rim.uuid
+}));

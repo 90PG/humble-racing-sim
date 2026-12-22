@@ -424,7 +424,7 @@ export const CAR_PAINTS={
     paint('dark-green-mica','Dark Green Mica','深绿云母','#36594c'),
     paint('dark-blue-mica','Dark Blue Mica','深蓝云母','#354f68'),
   ]),
-  gtir:model('https://www.nissan-global.com/EN/HERITAGE_COLLECTION/pulsar.html',[
+  gtir:model('https://www2.nissan.co.jp/HERITAGE/DETAIL/420.html',[
     paint('dark-grey','Dark Grey','深灰','#485361',true),
     paint('white','White','白色','#eceae1'),
     paint('ivory-white','Ivory White','象牙白','#e5dfce'),

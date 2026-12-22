@@ -89,12 +89,67 @@ test('N14 Pulsar GTI-R follows the three-door four-view reference envelope',()=>
   const shape=CAR_SHAPES.gtir,sp=CAR_SPECS.gtir;
   mm(sp.bodyLength,3975,'GTI-R body length');
   mm(sp.wheelbase,2430,'GTI-R wheelbase');
-  assert.equal(shape.roofline.at(0)[0],.764);
-  assert.equal(shape.roofline.at(-1)[0],-1.87);
-  assert.ok(shape.sideGlass.length>=5,'single continuous three-door side glazing outline');
-  assert.ok(shape.spoiler,'factory hatch wing profile');
-  assert.deepEqual(sp.axleTracks,[1.44,1.43]);
+  const {shell,factoryWing,roof}=models.gtir;
+  const bounds=mesh=>new T.Box3().setFromObject(mesh,true);
+  mm(bounds(shell.children[0]).getSize(new T.Vector3()).x,1690,'flared wings');
+  mm(bounds(shell.children.find(m=>m.material===roof)).max.y,1400,'roof');
+  mm(bounds(shell).getSize(new T.Vector3()).x,1852,'including mirrors');
+  assert.equal(factoryWing.parent,shell);
+  assert.equal(factoryWing.geometry.attributes.position.count,shape.mesh.wing.length);
+  assert.deepEqual(sp.axleTracks,[1.44,1.415]);
+  const face=game.simulation.rimDesigns[game.simulation.wheelFace(sp,0)];
+  assert.equal(face.count,5);
+  assert.equal(face.lugs,4);
   assert.deepEqual(sp.tyreW,[195,195]);
+  for(const axle of [0,1]){
+    const wheel=factoryWheel(sp,axle);
+    mm(wheel.halfTrack*2,[1440,1415][axle],'track');
+    mm(wheel.radius*2,570.1,'195/55 R14 diameter');
+    mm(wheel.rimWidth,152.4,'6 inch rim');
+  }
+});
+
+test('GTI-R scoop, vents and wraparound lamps register on the assembled panels',()=>{
+  const {shell,paint,factoryWing}=models.gtir;
+  const {headCenter,frontIndicator,rearIndicator}=CAR_SHAPES.gtir;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  const top=(x,z)=>{
+    ray.ray.origin.set(x,2,z);
+    return ray.intersectObject(shell)[0];
+  };
+  const grille=top(.045,1.67).object.material;
+  assert.equal(grille.color.getHex(),0x0b1016);
+  assert.equal(top(0,1.67).object.material,paint);
+  assert.ok(top(0,1.40).point.y>top(.31,1.40).point.y+.05,'raised intercooler fairing');
+  for(const side of [-1,1]){
+    for(const x of [.045,.15])assert.equal(top(side*x,1.67).object.material,grille);
+    for(const x of [.103,.27])assert.equal(top(side*x,1.67).object.material,paint);
+    assert.equal(top(side*.37,1.27).object.material,grille);
+    assert.equal(top(side*.47,-1.63).object,factoryWing);
+  }
+  ray.ray.direction.set(0,0,-1);
+  const front=(x,y)=>{
+    ray.ray.origin.set(x,y,3);
+    return ray.intersectObject(shell)[0].object.material;
+  };
+  for(const side of [-1,1]){
+    for(const y of [.30,.37,.45])assert.equal(front(side*.26,y),grille);
+    for(const y of [.336,.410])assert.equal(front(side*.26,y),paint);
+    assert.equal(front(side*.51,.35),paint);
+    for(const x of [.60,.70])assert.equal(front(side*x,.35),grille);
+  }
+  assert.equal(front(0,.38).color.getHex(),0xedf1f5,'plate ahead of grille');
+  for(const [x,y,z] of [headCenter,frontIndicator,rearIndicator]){
+    const sign=Math.sign(z);
+    ray.ray.direction.set(0,0,-sign);
+    for(const side of [-1,1]){
+      ray.ray.origin.set(side*x,y,sign*3);
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit.object.material,sign>0?shell.userData.headlamps.head:player.tail);
+      mm(hit.point.z,z*1000,'light anchor');
+    }
+  }
 });
 
 test('pre-LCI 323i M Sport shares the E90 shell and has a left pair of exhaust tips',()=>{
@@ -737,7 +792,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of ['vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -769,7 +824,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -1011,7 +1066,7 @@ const roadsters=['s2000','na6','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',t=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['vipervx','prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris',...fitModels,...roadsters]){
+  for(const id of ['vipervx','prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
     if(shell.popups){
       shell.popups.setTravel(1);
@@ -1320,7 +1375,7 @@ test('the VA hood scoop, lights and roof stay aligned between the two deck treat
   }
 });
 
-const planCars=[...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','city13','zc31s'];
+const planCars=[...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','dc5','ek9','eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','city13','zc31s'];
 
 // Intersect the painted triangles with a transverse plane. The widest point
 // on each side also locates the E90's sharp crease above the wheel arch.
@@ -1390,6 +1445,9 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
       [656,776,802,816,839,857,870,872]],
     hybrid12:[[457,587,676,738,771,790,815,834,840,845],[845,842,848,837,845],
       [698,793,812,820,837,842,845,848]],
+    // Sunny GTI-R 3930. At Z=500 interpolate the door edge behind the mirror.
+    gtir:[[593,703,738,755,767,779,796,808,819,831],[831,819,819,819,837],
+      [715,770,790,802,819,831,843,843]],
     // CE9A, Outlines 3741. Read the body edges inside the rally mud flaps.
     evo3:[[495,683,745,763,778,794,818,841,843,843],[845,836,839,836,832],
       [752,794,803,807,816,823,827,830]],
@@ -1517,6 +1575,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     nhw20:[[1432,1394],[430,418],[-1139,-1126],[-1891,-1863]],
     liftback10:[[1301,1283],[395,383],[-1271,-1271],[-1890,-1872]],
     hybrid12:[[1205,1169],[364,332],[-1673,-1629],[-1844,-1794]],
+    gtir:[[975,941],[230,230],[-1496,-1496],[-1824,-1804]],
     evo3:[[1035,1005],[250,195],[-1060,-1000],[-1685,-1655]],
     // The top edge of the rear screen is concealed by the body-colour wing.
     ek9:[[1040,990],[245,190],[-1475,-1460],[-1870,-1825]],
@@ -1547,7 +1606,9 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     shell.updateMatrixWorld(true);
     // Inspect the roof surface underneath the independently painted stripe.
     const vaScreen=vaModels.includes(id);
-    const shellParts=shell.children.filter(p=>p===shell.children[0]||((id==='liftback10'||vaScreen)&&p===shell.children[1])||p.userData.hideInHoodView&&p.name!=='Roof stripe');
+    // On the Pulsar, look under the removable visor for the top edge of the rear glass.
+    const shellParts=shell.children.filter(p=>p===shell.children[0]||((id==='liftback10'||vaScreen)&&p===shell.children[1])||
+      p.userData.hideInHoodView&&p.name!=='Roof stripe'&&!(id==='gtir'&&p===models[id].factoryWing));
     const visible=(x,z)=>{
       ray.ray.origin.set(x/1000,2,z/1000);
       return ray.intersectObjects(shellParts,false)[0]?.object.material;
@@ -1788,6 +1849,8 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     hybrid12:[[[750,475,765,1607,1894],[785,535,765,1571,1838],[880,690,740,1498,1611]],
       [[760,595,700,1670,1730],[870,595,750,1566,1721],[965,595,765,1500,1695],
        [1040,595,715,1458,1658],[1150,575,655,1492,1596],[1205,565,620,1516,1563]]],
+    gtir:[[[590,350,765,1740,1970],[635,365,765,1730,1960],[680,380,755,1735,1945]],
+      [[675,490,780,1695,1865],[740,495,780,1695,1860],[815,565,775,1695,1845]]],
     evo3:[[[620,350,760,1700,1955],[657,355,775,1675,1945],[700,375,745,1710,1925]],
       [[725,300,760,1970,2150],[780,300,790,1925,2150],[837,295,755,1970,2150]]],
     // E-EK9 pre-facelift units, including the lens around the fender.
@@ -1977,7 +2040,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear,target=500] of [
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
-    ['wrxsti',950,995,566],['wrx',950,995,518],['evo3',845,955],
+    ['wrxsti',950,995,566],['wrx',950,995,518],['evo3',845,955],['gtir',815,730],
     ['utility16',930,1015],['prado14',895,1075],
     ['fd2',890,950],['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['sq7',978,1095],['x6mf96',890,1086],['x7g07',874,1172],
@@ -2015,7 +2078,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       });
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
-    if(id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
+    if(id==='gtir'||id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
   }
 });
 
@@ -3038,7 +3101,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','sq7','grs184','majesta04','f60jcw','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of [...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','dc5','ek9','fd2','sq7','grs184','majesta04','f60jcw','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{

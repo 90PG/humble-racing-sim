@@ -331,7 +331,7 @@ export function createPowertrain(context){
     gtir:{
       id:'gtir',name:'日产 Pulsar GTI-R（RNN14，1991）',tag:'日产 Pulsar GTI-R（RNN14，1991）',cyl:4,drive:'awd',
       paintColor:0x485361,caliperColor:0x545762,rideLift:0,
-      wheelbase:2.43,bodyLength:3.975,mass:1220,cgHeight:.51,wheelR:.2948,tw:1.435,axleTracks:[1.44,1.43],
+      wheelbase:2.43,bodyLength:3.975,mass:1220,cgHeight:.51,wheelR:.2948,tw:1.4275,axleTracks:[1.44,1.415],
       wdF:.61,rollF:.56,bal:.04,maxSteer:.6,brakeForce:18500,tire:5,tyreW:[195,195],tyreProfile:[[55,14],[55,14]],
       maxRpm:7700,redline:7500,shiftUp:6980,shiftDn:3200,idleRpm:850,launchRpm:4000,pedalRate:11,shiftTime:.225,
       gears:[3.285,1.85,1.272,.954,.74],final:4.125,reverseRatio:3.428*4.125,

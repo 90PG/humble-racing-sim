@@ -109,7 +109,7 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   band(cap-.016,hubY,cap,hubY+.001,.18);
   const cover={n:design.hex?6:20,paint:0};
   if(design.hex)band(0,hubY-.001,cap,hubY-.001,.22);
-  band(0,hubY+.003,cap-.035,hubY+.003,design.hex?.66:.074,cover);
+  band(0,hubY+.003,cap-.035,hubY+.003,design.capTint??(design.hex?.66:.074),cover);
   band(cap-.035,hubY+.003,cap-.016,hubY,.8,cover);
   if(cap>.2){
     band(0,hubY+.004,.103,hubY+.004,.072,{n:16,paint:0});

@@ -370,6 +370,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'nhw20':
     case 'liftback10':
     case 'evo3':
+    case 'gtir':
     case 'wrxsti':
     case 'wrx':
     case 'gt86':
@@ -504,28 +505,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         face(housing,...outer);
       }
       carFacets(parent,housing,paint);
-      break;
-    }
-    case 'gtir': {
-      // RNN14 has rectangular lamps tucked into the wide front wings. Keep
-      // each lens on one flat plane so the outer corner remains visible.
-      bumperStrip(headlights,[[.36,.553,.7],[.736,.557,.701],[.827,.574,.685]]);
-      bumperStrip(grille,[[0,.554,.697],[.344,.554,.697]]);
-      bumperStrip(grille,[[0,.231,.426],[.37,.231,.426],[.405,.25,.416]]);
-      bumperStrip(grille,[[.48,.254,.401],[.71,.254,.401]]);
-      bumperStrip(taillights,[[.315,.649,.824],[.48,.649,.824],[.76,.649,.824],[.838,.672,.817]],false);
-      bumperStrip(grille,[[0,.642,.83],[.303,.642,.83]],false);
-      mirrors(.852,.927,.493);
-      // Top-mounted intercooler scoop and the two flanking bonnet vents.
-      carBox(parent,paint,.602,.104,.556,0,.826,1.331).rotation.x=-.035;
-      carBox(parent,trim,.516,.067,.016,0,.834,1.61);
-      wing=new T.Group();
-      carBox(wing,paint,1.396,.073,.36,0,1.396,-1.598).rotation.x=.123;
-      for(const side of [-1,1]){
-        carBox(parent,trim,.167,.017,.324,side*.484,.817,1.376).rotation.x=.052;
-        carBox(wing,paint,.103,.157,.23,side*.622,1.314,-1.549).rotation.x=-.35;
-        carBox(parent,paint,.056,.092,1.63,side*.824,.191,0);
-      }
       break;
     }
     case 'city13':

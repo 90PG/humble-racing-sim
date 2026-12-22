@@ -46,7 +46,9 @@ const factory={
   prado14:pair(6,.197,.078,{lugs:6,hub:.418,lip:.12,dish:.103}),
   dc5:blade(6,.094,.071,{lip:.082,hub:.333,ridge:.42,dish:.065}),
   eg6:blade(6,.118,.086,{lugs:4,hub:.365,lip:.132,step:.041}),
-  gtir:        blade(7,.105,.071,{lugs:4,hub:.36,lip:.12,step:.046}),
+  // RNN14 14×6J，四孔宽五辐。日产 Heritage 420 号量产车。
+  gtir:spoke(5,[[.31,0,.229],[.51,0,.187],[.76,0,.158],[.92,0,.204]],
+    {lugs:4,hub:.42,cap:.146,capTint:.53,lip:.103,step:.034,dish:.048,channel:true}),
   evo3:blade(15,.045,.032,{lugs:4,hub:.372,lip:.113,step:.054}),
   e87120i:blade(7,.095,.064,{hub:.346,lip:.071,dish:.083}),
   r1:twins(5,[[.156,.029,.037],[.45,.055,.023],[.92,.172,.031]],{lugs:1,hub:.191,dish:.045}),

@@ -1,10 +1,10 @@
 # 车辆线稿与资料索引
 
-共收录 78 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。68 款有外部图纸或尺寸图，10 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 78 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。69 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**缺图** 表示外部线稿尚未找到。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 21 款待补或复核 60 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**缺图** 表示外部线稿尚未找到。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 21 款待补或复核 58 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -84,7 +84,7 @@
 [Yamaha YZF-R1 2026 日本](Yamaha-YZF-R1/) | `r1` | [模型正视](Yamaha-YZF-R1/checks/model-front.png) | [模型侧视](Yamaha-YZF-R1/checks/model-side.png) | [模型后视](Yamaha-YZF-R1/checks/model-rear.png) | [模型俯视](Yamaha-YZF-R1/checks/model-top.png) | —
 [CFMOTO 450SR 中国](CFMOTO-450SR/) | `cf450sr` | [模型正视](CFMOTO-450SR/checks/model-front.png) | [模型侧视](CFMOTO-450SR/checks/model-side.png) | [模型后视](CFMOTO-450SR/checks/model-rear.png) | [模型俯视](CFMOTO-450SR/checks/model-top.png) | —
 [ZXMOTO 820RR 中国](ZXMOTO-820RR/) | `zx820rr` | [模型正视](ZXMOTO-820RR/checks/model-front.png) | [模型侧视](ZXMOTO-820RR/checks/model-side.png) | [模型后视](ZXMOTO-820RR/checks/model-rear.png) | [模型俯视](ZXMOTO-820RR/checks/model-top.png) | —
-[Nissan Pulsar GTI-R RNN14 日规 RA 5MT](Nissan-Pulsar-GTI-R/) | `gtir` | [模型正视](Nissan-Pulsar-GTI-R/checks/model-front.png) | [模型侧视](Nissan-Pulsar-GTI-R/checks/model-side.png) | [模型后视](Nissan-Pulsar-GTI-R/checks/model-rear.png) | [模型俯视](Nissan-Pulsar-GTI-R/checks/model-top.png) | —
+[Nissan Pulsar GTI-R RNN14 日规 RA 5MT](Nissan-Pulsar-GTI-R/) | `gtir` | [正视待核](Nissan-Pulsar-GTI-R/auxiliary/front.png) | [侧视](Nissan-Pulsar-GTI-R/side.png) | [后视待核](Nissan-Pulsar-GTI-R/auxiliary/rear.png) | [俯视](Nissan-Pulsar-GTI-R/top.png) | [日产实车照、Sunny 尺寸图、FIA 认证与新旧叠图](Nissan-Pulsar-GTI-R/README.md)
 [Honda Fit GD3 1.5W 5MT 2004](Honda-Fit-GD3/) | `fit01` | [正视](Honda-Fit-GD3/front.png) | [侧视](Honda-Fit-GD3/side.png) | [后视](Honda-Fit-GD3/rear.png) | [俯视](Honda-Fit-GD3/top.png) | [模型与叠图](Honda-Fit-GD3/README.md)
 [Honda Fit GE8 RS 5MT 2007](Honda-Fit-GE8/) | `fit08` | [正视](Honda-Fit-GE8/front.png) | [侧视](Honda-Fit-GE8/side.png) | [后视](Honda-Fit-GE8/rear.png) | [俯视](Honda-Fit-GE8/top.png) | [模型与叠图](Honda-Fit-GE8/README.md)
 [Honda Fit GK5 RS 后期 6MT 2017](Honda-Fit-GK5/) | `fit14` | [正视](Honda-Fit-GK5/front.png) | [侧视](Honda-Fit-GK5/side.png) | [后视](Honda-Fit-GK5/rear.png) | [俯视](Honda-Fit-GK5/top.png) | [模型与叠图](Honda-Fit-GK5/README.md)
