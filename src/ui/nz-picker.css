@@ -99,7 +99,7 @@
   .nz-home #nz-picker { grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
   .nz-home #nz-picker .nz-columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
   .nz-home #nz-picker #home-stages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-height: none; overflow: visible; }
-  .nz-home #nz-picker #home-stages > div, .nz-home #nz-north, .nz-home #nz-south { display: contents; }
+  .nz-home #nz-picker #home-stages > div, .nz-home #nz-picker .nz-col { display: contents; }
   .nz-home #nz-picker #home-stages h3 { position: static; height: auto; margin: 0 4px 0 0; padding: 0; font-size: 12px; }
   .nz-home #nz-picker #home-stages button {
     width: auto; min-height: 27px; margin: 0; gap: 5px; padding: 2px 8px;

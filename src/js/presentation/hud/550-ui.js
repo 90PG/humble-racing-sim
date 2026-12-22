@@ -227,12 +227,6 @@ function bindUI(){
       row.scrollBy({left:+b.dataset.homeScroll*step*Math.max(1,Math.floor(row.clientWidth/step))});
       return;
     }
-    if(b.dataset.homeStage!==undefined){
-      const selected=+b.dataset.homeStage;
-      homeMark=null;
-      if(selected!==homeStage)homeMapError='';
-      homeStage=selected;renderHome(false,b,keyboard);return;
-    }
     if(b.dataset.homeCar!==undefined){
       if(b.dataset.homeCar!==settings.car){game.audio.stopPreview();selectCar(b.dataset.homeCar)}
       renderHome(false,b,keyboard);return
@@ -247,7 +241,6 @@ function bindUI(){
     if(b.dataset.raceLaps!==undefined){settings.raceLaps=+b.dataset.raceLaps;saveSettings();renderHome(false,b,keyboard);return}
     if(b.dataset.raceSkill!==undefined){settings.raceSkill=b.dataset.raceSkill;saveSettings();renderHome(false,b,keyboard);return}
     if(b.dataset.homeTab!==undefined){homeTab=b.dataset.homeTab;if(homeTab!=='race')game.audio.stopPreview();closeHomeGarage();renderHome(homeTab==='race');return}
-    if(b.dataset.trackFilter!==undefined){trackFilter=b.dataset.trackFilter;renderHome(false,b,keyboard);return}
     if(b.dataset.assistPick){const [key,val]=b.dataset.assistPick.split(':');setAssist(key,+val);closeAssistMenu(true);return}
     if(b.dataset.tireOpen!==undefined){openTireMenu(b);return} // 无值属性 dataset 是空串，不能直接判真值
     if(b.dataset.tirePick!==undefined){setTireCompound(+b.dataset.tirePick);closeTireMenu(true);return}

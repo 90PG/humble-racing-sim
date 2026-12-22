@@ -938,6 +938,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
 }
 @@pause-css@@
 @@car-filters-css@@
+@@nz-picker-css@@
 @media (orientation: landscape) and (max-height: 340px) {
   .stage { transform-origin: top left; scale: .78; }
 }
@@ -1126,12 +1127,23 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
           <nav class="home-sites" id="home-sites" data-i18n-aria="home.sites.aria" aria-label="姊妹站点" hidden></nav>
         </div>
       </header>
-      <div id="home-view-main" class="home-body">
+      <div id="home-view-main" class="home-body nz-home">
         <div class="home-catalog">
-          <section class="home-sec" aria-labelledby="home-track-title">
-            <div class="home-sec-head"><div style="display:flex;align-items:center;gap:8px;min-width:0;grid-area:1/1"><h2 style="flex:none" id="home-track-title" data-i18n="home.section.track">赛道</h2><select id="home-landmarks" hidden style="min-width:0;width:160px;max-width:32vw;height:30px;color:var(--amber);background:#223642;border:1px solid currentColor;font:700 13px system-ui;cursor:pointer"></select></div><div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-stages" data-i18n-aria="home.scrollTrackL.aria" aria-label="向左浏览赛道">‹</button><button type="button" data-home-scroll="1" aria-controls="home-stages" data-i18n-aria="home.scrollTrackR.aria" aria-label="向右浏览赛道">›</button></div></div>
-            <div class="home-chips" id="home-track-chips" role="group" data-i18n-aria="home.chips.aria" aria-label="赛道分类"></div>
-            <div class="home-row" id="home-stages"></div>
+          <section class="home-sec" id="nz-picker" aria-labelledby="home-track-title">
+            <div class="home-sec-head"><div style="display:flex;align-items:center;gap:8px;min-width:0;grid-area:1/1"><h2 style="flex:none" id="home-track-title" data-i18n="home.section.track">赛道</h2></div>
+              <label class="nz-search">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="search" id="nz-query" autocomplete="off" spellcheck="false" data-i18n-placeholder="nz.find" data-i18n-aria="nz.find" aria-controls="nz-destinations">
+              </label>
+              <button id="nz-all" type="button" aria-pressed="false" data-i18n="nz.all">全国地标</button>
+            </div>
+            <div class="nz-columns">
+              <div id="home-stages"></div>
+              <div id="nz-sites">
+                <header><h3 id="nz-region"></h3><output id="nz-count"></output><button id="nz-random" type="button" data-i18n="nz.random">区内随机出发</button></header>
+                <div id="nz-destinations" aria-labelledby="nz-region"></div>
+              </div>
+            </div>
           </section>
           <section class="home-sec" id="home-car-browser" aria-labelledby="home-car-title">
             <div class="home-sec-head"><h2 id="home-car-title" data-i18n="garage.title">车库</h2>

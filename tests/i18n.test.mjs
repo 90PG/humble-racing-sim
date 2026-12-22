@@ -55,14 +55,16 @@ test('shared template keys match and only NZ exposes terrain downloads',()=>{
   for(const key of ['area','clear','close','free','network','note','space','title']){
     assert.ok(b.delete('dem.'+key),key);
   }
-  // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移
-  const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.scrollTrackL.aria','home.scrollTrackR.aria','home.chips.aria','home.start','boot.logo','help.d.car',
+  // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移。
+  // 出发地选择器（532）两模板共用同一挂载：nz.find/nz.all/nz.random 两侧都有；组标题（nz.north/nz.south
+  // 与 home.picker.*）改由 JS 渲染，不再是模板 data-i18n。
+  const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.start','boot.logo','help.d.car',
     // NZ 版支持竖屏不再有横屏锁遮罩（portrait.* 仅 page.html 使用）
     'portrait.title','portrait.sub']);
   const HD_ONLY=new Set(['doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.startNz','boot.logoNz',
     'hud.g.front','hud.g.back','hud.g.left','hud.g.right','hud.g.description',
     'view.dashboard','view.dashboard.universal','view.dashboard.personal','view.dashboard.hint',
-    'photo.title','photo.short','help.d.nzCar','nz.find','nz.north','nz.south','nz.all','nz.random',
+    'photo.title','photo.short','help.d.nzCar',
     'tb.menu','tb.fold','tb.map']);
   const diff=[...a].filter(k=>!b.has(k)&&!BASE_ONLY.has(k)).concat([...b].filter(k=>!a.has(k)&&!HD_ONLY.has(k)));
   assert.deepEqual(diff.sort(),[],'两模板出现预期外的键集漂移');

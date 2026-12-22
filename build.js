@@ -129,6 +129,7 @@ const BLOCKS = [
     'src/js/presentation/hud/511-bigmap.js', // Forza 式可打开大地图：缩放平移、地标、点选导航（Tab 或点小地图打开）
     'src/js/presentation/hud/520-hud.js',
     'src/js/presentation/hud/530-menus.js',
+    'src/js/presentation/hud/532-nz-picker.js', // 出发地选择器（原 NZ 专用，全部口味共用；HD 经 HD_INSERT 的兄弟模块仍随后拼接）
     'src/js/presentation/hud/531-room.js',
     'src/js/presentation/hud/540-car-ui.js',
     'src/js/presentation/hud/541-wheel-garage.js',
@@ -275,8 +276,9 @@ function assemble(blocks, injects = {}, template = TEMPLATE) {
   for (const [token, file] of [
     ['@@pause-css@@', 'pause-map.css'], ['@@pause-html@@', 'pause-map.html'],
     ['@@car-filters-css@@', 'car-filters.css'],
+    ['@@nz-picker-css@@', 'nz-picker.css'], // 出发地选择器两模板共用（全部站点口味都走 picker 主菜单）
     ...(template==='src/page-wellington-hd.html'?[
-      ['@@nz-picker-css@@','nz-picker.css'],['@@nz-photo-css@@','nz-photo.css'],
+      ['@@nz-photo-css@@','nz-photo.css'],
       ['@@nz-photo-html@@','nz-photo.html'],['@@nz-ferry-css@@','nz-ferry.css'],
       ['@@nz-instruments-css@@','nz-instruments.css'],
     ]:[]),
@@ -336,7 +338,7 @@ const HD_INSERT = {
     'src/js/presentation/three-renderer/101-photo-lens.js','src/js/presentation/three-renderer/102-ferry-film.js',
   ],
   'src/js/presentation/hud/530-menus.js': [
-    'src/js/presentation/hud/531-terrain.js','src/js/presentation/hud/532-nz-picker.js',
+    'src/js/presentation/hud/531-terrain.js',
     'src/js/presentation/hud/533-nz-photo.js','src/js/presentation/hud/534-nz-ferry.js',
   ],
   'src/data/wellington-terrain.js': ['src/data/wellington-terrain-fine.js'],

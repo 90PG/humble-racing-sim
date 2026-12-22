@@ -16,7 +16,6 @@ function menuShow(which){
     homeStage=homeMapRetryStage>=0?homeMapRetryStage:game.stageIndex;
     homeMapRetryStage=-1;
     homeDrive=settings.drive;
-    if(trackFilter!==STAGE_REGIONS[game.stageDef.id])trackFilter='all';
     renderHome(true);
   }
   // 关菜单时把焦点从即将隐藏的按钮上交还：否则 Enter/Space 会被 makeInput 当成「按钮上的按键」放行掉，
@@ -448,11 +447,10 @@ function stageThumb(i,mark=null){
   return HOME_THUMBS[key]=cv.toDataURL('image/png');
 }
 // —— 菜单分类（UI 层归档，不进 STAGES/CAR_SPECS——那两份是台架共链数据）——
-let homeTab='race',homeStage=0,homeDrive='auto',trackFilter='all';
+let homeTab='race',homeStage=0,homeDrive='auto';
 const STAGE_REGIONS={bayin:'rally',muchen:'rally',danxia:'rally',duku:'rally',changbai:'rally',circuit:'rally',beijing:'roam',wellington:'roam',
   tsukuba:'jp',okayama:'jp','fuji-speedway':'jp',suzuka:'jp',goldenport:'intl',
   manfeild:'nz','laguna-seca':'intl',bathurst:'intl',spa:'intl',interlagos:'intl',nordschleife:'intl'}; // manfeild=新西兰 Feilding 的真实赛道，跟日本四 Circuit 入『日本』同理归『新西兰』
-const STAGE_FILTER_LABELS={all:'menu.filter.all',rally:'menu.filter.rally',jp:'menu.filter.jp',nz:'menu.filter.nz',intl:'menu.filter.intl',roam:'menu.filter.roam'};
 if(window.WELLINGTON_HD&&!LESSONS.length)document.querySelector('[data-home-tab="school"]')?.classList.add('hidden'); // 课程全跑在被剔除的场地上，整页收掉
 // 姊妹站互跳（三站架构）：主界面页签行右端一排小链接，普通跳转去对方站（对方站头部同样有回跳）。
 // window.WORLD_SITES 只在分站构建注入（build.js 顶部 WORLD_SITES 表，随数据块头注入）；单文件与全量 main 构建缺席 → 导航保持 hidden
@@ -473,8 +471,8 @@ for(const s of STAGES){
   if(s.circuitTrack)STAGE_REGIONS[s.id]=s.nation==='nz'?'nz':'jp';
   else if(s.region)STAGE_REGIONS[s.id]=s.region;
 }
-// 分站内容策略（build.js 仅 japan 口味注入 window.WEB_SITE）：日本站=纯日本内容——47 県卡 +
-// 筑波/铃鹿/富士/冈山 RT + FR 真实位赛道卡；随机拉力/国际赛道/新西兰卡不进卡片列表与页签，
+// 分站内容策略（build.js 仅 japan 口味注入 window.WEB_SITE）：日本站=纯日本内容——47 県大区 +
+// 筑波/铃鹿/富士/冈山 FR 真实位赛道卡（目的地条目）；随机拉力/国际赛道/新西兰卡不进选择器，
 // 课程按场地区域过滤（只剩筑波两课），巡游同口径。主站(base)/单文件(main)/新西兰站缺席或
 // 非 japan → SITE_REGIONS=null 全放行；FR 全国卡（japan-circuit-* 等）不在 STAGE_REGIONS 表，
 // 用 s.nation 归区。
@@ -561,8 +559,6 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
 
   garageSnapshots();
   const available=STAGE_DISPLAY.filter(i=>stageAvailable(STAGES[i]));
-  const stageChips=$('home-track-chips');
-  if(!stageChips)trackFilter='all';
   if(!available.includes(homeStage)&&available.length){
     const circuit=game.stageDef?.circuitTrack?game.stageDef:nzCircuitRoamStage(game.stageDef);
     const region=circuit?.nat?.region||'wellington';
@@ -572,10 +568,8 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   syncHomePreview();
   $('home-start-track').src=stageThumb(homeStage);
   $('home-stage-name').textContent=stage.id?tOr('stage.'+stage.id+'.name',stage.name):stage.name;
-  const picker=!!$('nz-picker')&&stage.nation==='nz'&&typeof renderNzPicker==='function';
-  if(picker)renderNzPicker(available);
-  else renderHomeLandmarks(available);
-  if(!picker)$('home-stage-detail').textContent=homeMark?homeMarkName(homeMark):stage.tag+' · '+stageCardSub(stage);
+  // 出发地选择器（532）：两模板都有 #nz-picker 挂载，全部站点口味走 picker 模式
+  if(typeof renderNzPicker==='function'&&$('nz-picker'))renderNzPicker(available);
   $('home-car-name').textContent=t('car.'+settings.car+'.tag');
   $('home-car-detail').textContent=sp.bicycle?t('mtb.drive')+' · '+sp.peakWatts+' W':t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
   carImg.classList.toggle('hidden',!GARAGE_IMAGES[settings.car]);
@@ -607,73 +601,15 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
     if(online){netBtn.dataset.online='1';netBtn.textContent=t('net.online');netBtn.title=t('net.joinHint')}
   }
 
-  const filters=(labels,attr,current)=>Object.entries(labels).map(([k,label])=>
-    `<button class="${k===current?'on':''}" ${attr}="${k}" aria-pressed="${k===current}">${label}</button>`).join('');
-  // 分站口味：日本/新西兰分类页签只在对应国注册在场时显示（站点没带该国包就别给空页签）；
-  // 当前筛选恰好是被藏的页签时回落「全部」
-  if(stageChips){
-    const trackLabels=Object.entries(STAGE_FILTER_LABELS).filter(([k])=>
-      k==='all'||available.some(i=>STAGE_REGIONS[STAGES[i].id]===k));
-    if(!trackLabels.some(([k])=>k===trackFilter))trackFilter='all';
-    stageChips.innerHTML=filters(Object.fromEntries(trackLabels.map(([k,key])=>[k,t(key)])),'data-track-filter',trackFilter);
-  }
-  if(picker){
-    renderHomeCars(revealSelection);
-    if(restoreFocus&&previousButton?.dataset.homeCar)$('home-cars').querySelector('[data-home-car="'+previousButton.dataset.homeCar+'"]')?.focus({preventScroll:true});
-    return;
-  }
-  const stages=$('home-stages'),trackScroll=stages.scrollLeft;
-  stages.innerHTML=available.filter(i=>trackFilter==='all'||STAGE_REGIONS[STAGES[i].id]===trackFilter)
-    .map(i=>{const s=STAGES[i],sel=i===homeStage;
-      return `<button class="home-card${sel?' on':''}" data-home-stage="${i}" aria-pressed="${sel}"><em>${s.tag}</em><img src="${stageThumb(i)}" alt="" draggable="false"><span class="hc-txt"><b>${s.id?tOr('stage.'+s.id+'.name',s.name):s.name}</b><span>${stageCardSub(s)}</span></span></button>`}).join('');
-  const trackChanged=previousButton?.hasAttribute('data-track-filter');
-  syncHomeRow(stages,trackChanged?0:trackScroll,revealSelection||trackChanged);
+  // 车流/车辆区不变；赛道选择完全交给出发地选择器（532），旧页签与横向卡片行已退役
   renderHomeCars(revealSelection);
-  if(restoreFocus&&previousButton&&!previousButton.isConnected){
-    const attr=previousButton.getAttributeNames().find(name=>name.startsWith('data-'));
-    if(attr)$('home-view-main').querySelector(`[${attr}="${previousButton.getAttribute(attr)}"]`)?.focus({preventScroll:true});
-  }
+  if(restoreFocus&&previousButton?.dataset.homeCar)$('home-cars').querySelector('[data-home-car="'+previousButton.dataset.homeCar+'"]')?.focus({preventScroll:true});
 }
 let homeMark=null;
 const homeMarkName=m=>trName(m.n);
-function renderHomeLandmarks(available){
-  const box=$('home-landmarks');
-  if(!box)return;
-  const title=t('home.landmarks');
-  box.setAttribute('aria-label',title);
-  box.replaceChildren(new Option(title,''));
-  box.disabled=homeStarting;
-  const choices=[],remaining=new Set(NATIONS.nz?.cfg.extraLandmarks?.()||[]);
-  for(const i of available){
-    const s=STAGES[i];
-    if(!s.roam||s.circuitTrack)continue;
-    const group=document.createElement('optgroup');
-    group.label=trName(s.nat?.name||s.name);
-    const marks=s.nation==='nz'&&s.nat?.outline?.length
-      ?[...remaining].filter(m=>RallyRuntime.regionDistance(s.nat.outline,m.driveX??m.x,m.driveZ??m.z)===0)
-      :CITY_API[s.id]?.landmarks||[];
-    for(const m of marks){
-      remaining.delete(m);
-      group.append(new Option(homeMarkName(m),String(choices.length)));
-      choices.push({i,m});
-    }
-    if(group.children.length)box.append(group);
-  }
-  box.hidden=!choices.length;
-  const selected=choices.findIndex(c=>c.i===homeStage&&c.m===homeMark);
-  box.selectedIndex=selected+1;
-  if(selected<0)homeMark=null;
-  box.onchange=()=>{
-    const choice=choices[box.value];
-    homeMark=choice?.m||null;
-    if(choice){homeStage=choice.i;trackFilter='all'}
-    homeMapError='';
-    renderHome(true);
-  };
-}
 let homeStarting=false,homeMapError='',homeMapRetryStage=-1;
 function homeRegionEntry(stage){
-  if(stage.nation!=='nz'||stage.circuitTrack||stage.id===stage.nation||
+  if(!stage.nation||stage.circuitTrack||stage.id===stage.nation||
      (params.get('stage')===stage.id&&params.has('at')))return stage;
   const region=stage.nat;
   if(!region?.outline?.length||!region.preview?.length)return stage;
