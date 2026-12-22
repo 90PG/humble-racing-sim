@@ -21,6 +21,8 @@ body.paused .panel { z-index: 45; }
 #road-room-controls:not(.hidden) { display: grid; gap: 6px; }
 #road-room-controls select { color: inherit; font: inherit; max-width: 100%; background: transparent; }
 #pause-screen .stack { display: grid; gap: 8px; margin-top: 24px; }
+/* 按钮分组：比赛（继续/重开/回放）‖ 车辆与操作（调校/课程/按键）‖ 退出（主菜单） */
+#pause-screen .pz-sep { height: 1px; margin: 5px 2px; background: #8296a04d; }
 #bigmap .btn {
   display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 36px; padding: 6px 12px;
   color: var(--white); background: #293c46; border: 1px solid #8296a044; border-radius: 0; clip-path: var(--small-cut);
