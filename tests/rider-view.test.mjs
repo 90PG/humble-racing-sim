@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {clamp,lerp} from '../src/js/simulation/math.mjs';
+import {createKeyboardInput} from '../src/js/application/input/keyboard-input.mjs';
+
+const read=file=>readFileSync(new URL('../src/'+file,import.meta.url),'utf8');
+const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
+const mount=new Function('T','game','clamp','lerp',`
+  const CITY_TUNNEL_CLEARANCE=4,stream=null,groundHeight=()=>0,contactHeight=()=>0;
+  ${read('js/presentation/camera/500-camera.js')}
+  return {updateCamera,orbit};
+`);
+
+test('two-wheel keys bypass car smoothing while sticks, cars and aircraft retain their own response',()=>{
+  const events={},pad={axes:[0],buttons:[]},game={car:{spec:{bike:{}}},race:{state:'racing'}};
+  const env={game,navigator:{getGamepads:()=>[pad]},document:{querySelectorAll:()=>[]},
+    $:()=>null,addEventListener:(name,fn)=>events[name]=fn};
+  const input=createKeyboardInput(env);
+  const press=()=>events.keydown({code:'KeyA',target:{}});
+  press();
+  assert.equal(input.update(1/60).steer,1);
+  events.keyup({code:'KeyA'});
+  assert.ok(!input.update(1/60).steer);
+  pad.axes[0]=.57;
+  assert.ok(Math.abs(input.update(1/60).steer+.5)<1e-6);
+  assert.equal(input.state.digitalSteer,false);
+  pad.axes[0]=0;
+  for(const flying of [true,false]){
+    env.flying=flying;
+    if(!flying)game.car.spec={};
+    input.release();press();
+    const value=input.update(1/60).steer;
+    assert.ok(value>0&&value<.1);
+  }
+});
+
+for(const bicycle of [true,false])for(const cameraMode of [0,1]){
+  test(`${bicycle?'MTB':'motorcycle'} camera ${cameraMode} looks into turns, stabilizes in air and releases on orbit`,()=>{
+    const camera=new T.PerspectiveCamera(65,1.6,.1,1000);
+    const car={spec:{bike:{},bicycle},position:new T.Vector3(),yaw:0,roll:-.7,pitch:0,
+      yawRate:.85,speed:10,rb:{travel:[.1,.1],targetRoll:-.65,v:[0,0,10]},
+      hoodCamera:new T.Vector3(0,1.4,0),root:new T.Object3D()};
+    const game={camera,car,race:{cameraMode},track:{gates:[]},sun:new T.DirectionalLight()};
+    const {updateCamera,orbit}=mount(T,game,clamp,lerp);
+    const view=()=>camera.getWorldDirection(new T.Vector3());
+    const advance=n=>{for(let i=0;i<n;i++)updateCamera(1/60)};
+    advance(60);
+    assert.ok(view().x>.07&&view().x<.28);
+    const level=camera.position.y;
+    const bank=()=>new T.Vector3(1,0,0).applyQuaternion(camera.quaternion).y;
+    assert.ok(Math.abs(bank())>.03&&Math.abs(bank())<.16);
+    car.rb.travel.fill(0);car.rb.v[1]=-7;
+    advance(60);
+    assert.ok(Math.abs(view().x)<.003&&Math.abs(bank())<.002);
+    car.rb.travel.fill(.1);
+    advance(1);
+    assert.ok(camera.position.y<level&&camera.position.y>level-.15);
+    advance(60);
+    assert.ok(Math.abs(camera.position.y-level)<.001);
+    orbit.active=true;orbit.yaw=-Math.PI/2;
+    advance(90);
+    assert.ok(view().x<-.85&&Math.abs(bank())<.002);
+  });
+}
+
+import {GameContext} from '../src/js/application/runtime.mjs';
+test('real keyboard and chase camera follow consecutive opposite bends across the yaw seam',()=>{
+  const sim=new GameContext().simulation;
+  for(const [id,speed] of [['mtb',8],['sv650',18]]){
+    const sp=sim.CAR_SPECS[id],car=sim.planCar(sp),wheels=sim.vehicleWheels(sp,()=>'tarmac');
+    car.position=new T.Vector3();car.speed=speed;car.yaw=Math.PI-.08;
+    car.wheelOmega.fill(speed/sp.wheelR);
+    const camera=new T.PerspectiveCamera(65,1.6,.1,1000);
+    const game={camera,car,race:{cameraMode:0,state:'racing'},track:{gates:[]},sun:new T.DirectionalLight()};
+    const {updateCamera}=mount(T,game,clamp,lerp);
+    const events={},input=createKeyboardInput({game,navigator:{},document:{querySelectorAll:()=>[]},
+      $:()=>null,addEventListener:(name,fn)=>events[name]=fn});
+    let previous;
+    for(let i=0;i<120;i++){
+      if(i===12)events.keydown({code:'KeyA',target:{}});
+      if(i===48){events.keyup({code:'KeyA'});events.keydown({code:'KeyD',target:{}})}
+      if(i===96)events.keyup({code:'KeyD'});
+      sim.stepVehicleMotion(car,input.update(1/60),wheels,'tarmac',1/60,{manual:true,abs:true,optimalTyres:true});
+      updateCamera(1/60);
+      const dir=camera.getWorldDirection(new T.Vector3());
+      if(previous)assert.ok(previous.angleTo(dir)<.09,id+' continuous view');
+      previous=dir;
+      const look=dir.x*Math.cos(car.yaw)-dir.z*Math.sin(car.yaw);
+      if(i===47)assert.ok(look>0,id+' sees left bend');
+      if(i===95)assert.ok(look<0,id+' sees right bend');
+    }
+  }
+});

@@ -1,4 +1,4 @@
-import {clamp,damp,wrapA} from '../math.mjs';
+import {clamp,damp,smooth,wrapA} from '../math.mjs';
 import {qMul,qYawA} from '../physics-world/rigid-body.mjs';
 
 const g=9.81;
@@ -56,12 +56,23 @@ function drivetrain(car,speed,effort,dt){
   return torque*ratio*.95/sp.wheelR;
 }
 
+// Demand a fraction of the usable curvature. A key builds pressure over
+// 200–290 ms. On release or reversal only the fork has to unwind.
+function riderRequest(car,steer,digital,speed,dt){
+  if(!digital)return steer*(.66+.34*Math.abs(steer));
+  const held=steer*car.steerReq>0?Math.abs(car.steerReq):0;
+  const rate=4.9-1.4*smooth((speed-8)/10);
+  return Math.sign(steer)*Math.min(Math.abs(steer),held+rate*dt);
+}
+
 export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,groundAt,step,maxSteps){
   const sp=car.spec,wb=sp.wheelbase,m=sp.mass,sag=m*g/(4*sp.suspK);
   const ground=groundAt||flat;
   const acc=(car.motionAcc||0)+dt,count=Math.floor(acc/step+1e-10);
   car.motionAcc=count>maxSteps?0:Math.max(0,acc-count*step);
   const brake=clamp(input.brake||0,0,1);
+  const manual=opts?.manual!==false,steer=clamp(input.steer||0,-1,1);
+  const maxCurve=Math.tan(sp.maxSteer)/wb;
   const effort=brake>.05?0:clamp(input.throttle??input.throttleTarget??0,0,1);
   const loose=!hard.has(surface),wet=slippery.has(surface);
   const mu=clamp(Math.min(...wheels.map(w=>w.grip)),.24,wet?.62:loose?.86:1.04);
@@ -96,24 +107,29 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
     const traction=Math.min(drive,mu*rb.rearLoad);
     const resistance=m*(g*rolling*Math.cos(slope)*contact+sp.aeroDrag*speed*speed);
     const grade=supported?g*Math.sin(slope):0;
-    const braking=Math.min(sp.brakeForce*brake,mu*m*g*contact);
+    car.steerReq=manual?riderRequest(car,steer,input.digitalSteer,speed,step):steer;
+    const grip=mu*g*contact;
+    // Do not request extra lock in response to a landing load spike.
+    const curve=Math.min(maxCurve,1.75/Math.max(.1,speed),Math.min(grip,mu*g)/Math.max(.1,speed*speed));
+    const desired=manual?car.steerReq*curve:Math.tan(steer*sp.maxSteer)/wb;
+    // Trail braking: reserve part of the requested lateral force and use
+    // the remaining tyre budget for slowing down. Full brakes on straights.
+    const reserve=manual?.78*desired*speed*speed:0;
+    const braking=Math.min(sp.brakeForce*brake,m*Math.sqrt(Math.max(0,grip*grip-reserve*reserve)));
     const prev=speed;
     speed=clamp(speed+((traction-resistance-braking)/m-grade)*step,0,sp.topSpeed);
     // At rest a rider can put a foot down instead of rolling backwards.
     if(!effort&&speed<.025&&prev<.025&&car.hopTime===0)speed=0;
     const ax=(speed-prev)/step;
     car.loadAx=damp(car.loadAx||0,ax+grade,13,step);
-    const available=Math.sqrt(Math.max(.1,(mu*g)**2-(braking/m)**2));
+    const available=Math.sqrt(Math.max(0,grip*grip-((traction-braking)/m)**2));
     const limit=Math.min(sp.maxSteer,Math.atan2(wb*available,Math.max(.1,speed*speed)));
-    const steer=clamp(input.steer||0,-1,1);
-    // Leave room for small line corrections before committing to a hairpin.
-    const request=input.digitalSteer?steer*(.32+.68*steer*steer):steer;
-    const target=opts?.manual===false?clamp(steer*sp.maxSteer,-limit,limit)
-      :clamp(request*limit,-limit,limit);
+    const target=clamp(Math.atan(wb*desired),-limit,limit);
     const current=car.steerAngle||0;
     const unwind=current*target<=0||Math.abs(target)<Math.abs(current);
-    car.steerAngle=damp(current,target,unwind?30:15,step);
-    car.yawRate=rb.frontLoad>4?clamp(speed*Math.tan(car.steerAngle)/wb,-1.75,1.75):0;
+    car.steerAngle=damp(current,target,unwind?36:24,step);
+    const yawLimit=Math.min(1.75,available/Math.max(.1,speed));
+    car.yawRate=rb.frontLoad>4?clamp(speed*Math.tan(car.steerAngle)/wb,-yawLimit,yawLimit):0;
     const ay=car.yawRate*speed;
     car.loadAy=damp(car.loadAy||0,ay,14,step);
     rb.targetRoll=clamp(-Math.atan2(ay,g)+(lean.x||0)*.11,-.75,.75);

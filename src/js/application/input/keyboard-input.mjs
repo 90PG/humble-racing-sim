@@ -100,7 +100,9 @@ function makeInput(){
       if(brake)digital.throttle=0;
 
       // 输入设备向右为正，车身朝 +Z 时正偏航转向镜头左侧。
-      state.steer=-(stick||digital.steer);
+      // 两轮车由固定物理子步处理点按和换向，避免先经过汽车斜坡。
+      const riding=env.game.car?.spec?.bike&&!env.flying;
+      state.steer=-(stick||(riding?steer:digital.steer));
       state.digitalSteer=!stick;
       // 短按保留细小行程，按到底仍有完整扭矩。只整形数字输入。
       const keyGas=digital.throttle*(.68+.32*digital.throttle);

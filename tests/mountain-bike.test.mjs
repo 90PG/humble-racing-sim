@@ -62,6 +62,51 @@ test('climbing works from rest and the fork and rear shock respond independently
   assert.ok(car.rb.travel[0]>car.rb.travel[2]);
 });
 
+test('a 100 ms key tap trims the line consistently at different render rates',()=>{
+  for(const speed of [5,8]){
+    const degrees=[30,60,120].map(hz=>{
+      const {car,run}=ride('tarmac',null,hz);
+      car.speed=speed;
+      run(.1,{steer:1,digitalSteer:true});
+      assert.ok(car.yaw>.01&&car.roll<0);
+      run(.5,{digitalSteer:true});
+      assert.ok(Math.abs(car.yawRate)<.001);
+      return car.yaw*180/Math.PI;
+    });
+    assert.ok(degrees.every(d=>d>1.4&&d<2.5));
+    assert.ok(Math.max(...degrees)-Math.min(...degrees)<1e-6);
+  }
+});
+
+test('held steering builds to a stable corner and opposite input crosses centre promptly',()=>{
+  const {car,run}=ride('tarmac');
+  car.speed=8;
+  const right={steer:1,digitalSteer:true};
+  run(.1,right);
+  const initial=car.yawRate;
+  run(.4,right);
+  assert.ok(car.yawRate>2*initial&&car.roll<-.5);
+  run(.1,{steer:-1,digitalSteer:true});
+  assert.ok(car.yawRate<-.2);
+  run(.2,{steer:-1,digitalSteer:true});
+  assert.ok(car.roll>.3);
+});
+
+test('analog steering is progressive and braking in a wet corner shares grip with turning',()=>{
+  function corner(steer){
+    const {car,run}=ride('wet');
+    car.speed=8;
+    run(.5,{steer,digitalSteer:false});
+    const lateral=car.yawRate*car.speed,speed=car.speed;
+    run(.3,{steer,digitalSteer:false,brake:1});
+    return {lateral,braked:car.yawRate*car.speed,decel:(speed-car.speed)/.3};
+  }
+  const straight=corner(0),half=corner(.5),full=corner(1);
+  assert.ok(half.lateral>.3*full.lateral&&half.lateral<.5*full.lateral);
+  assert.ok(full.decel>3&&full.decel<half.decel&&half.decel<straight.decel);
+  assert.ok(full.braked>.6*full.lateral&&full.braked<.85*full.lateral);
+});
+
 test('slow turns lean inward and a held hop clears both tyres once before settling',()=>{
   const {run}=ride();
   const car=run(1.3,pedal);

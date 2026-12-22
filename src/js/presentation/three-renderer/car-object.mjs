@@ -395,7 +395,8 @@ function makeCar(initialType,lite=false){
       this.tail.emissiveIntensity=damp(this.tail.emissiveIntensity,brakeGlow,24,step);
       // FOV 只归玩家车管：对手车也调 updateVisual（行驶姿态/轮转/刹车灯），不能抢相机的动态视场
       if(this===deps.game.car){
-        const targetFov=deps.cameraMode===0?deps.settings.fov+clamp(spd/55,0,1)*10:deps.settings.fov-6;
+        const spread=sp.bike?smooth(spd/(sp.bicycle?19:46))*8:clamp(spd/55,0,1)*10;
+        const targetFov=deps.settings.fov+(deps.cameraMode===0?spread:-6+(sp.bike?spread*.6:0));
         deps.game.camera.fov=damp(deps.game.camera.fov,targetFov,5,dt);deps.game.camera.updateProjectionMatrix();
       }
     }

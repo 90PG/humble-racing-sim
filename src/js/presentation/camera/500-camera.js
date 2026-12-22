@@ -174,6 +174,33 @@ function placeExternalCamera(desired,anchor,dt,followRate,follow=false){
   constrainCameraPosition(game.camera.position,anchor,follow);
 }
 
+// 镜头跟随实际行进方向和压弯趋势，不跟随反打时的车把。只保留渲染状态。
+const riderView={spec:null,hood:false,lead:0,bank:0,pitch:0,y:0,dip:0,fall:0};
+function updateRiderView(car,hood,fresh,dt){
+  const v=riderView,rb=car.rb,speed=Math.abs(car.speed);
+  const reset=fresh||v.spec!==car.spec||v.hood!==hood;
+  v.spec=car.spec;v.hood=hood;
+  const follow=(a,b,k)=>reset?b:lerp(a,b,1-Math.exp(-k*dt));
+  const grounded=!rb?.travel||rb.travel.some(t=>t>0);
+  const moving=clamp((speed-1)/5,0,1);
+  const slip=Math.atan2(car.lateral||0,Math.max(speed,3));
+  // 以约四分之一秒后的弯道为视线目标。低速、腾空和手动环视时退回中线。
+  const turn=.24*(car.yawRate||0)-.13*(rb?.targetRoll||0)+.65*slip;
+  v.lead=follow(v.lead,grounded?moving*clamp(turn,-.31,.31):0,12);
+  v.bank=follow(v.bank,grounded?moving*clamp(car.roll||0,-.85,.85):0,9);
+  v.pitch=follow(v.pitch,grounded?clamp(car.pitch||0,-.55,.55):0,8);
+  // 限制垂直滤波的滞后量，避免上坡穿地。只在落地时响应腾空末段的下降速度。
+  const y=car.position.y;
+  v.y=clamp(follow(v.y,y,18),y-.2,y+.2);
+  if(reset)v.dip=v.fall=0;
+  v.dip*=Math.exp(-10*dt);
+  if(grounded){
+    v.dip=Math.max(v.dip,clamp((v.fall-2)*.023,0,.13));
+    v.fall=0;
+  }else v.fall=-(rb?.v?.[1]||0);
+  return v;
+}
+
 function updateCamera(dt,focusCar=game.car){
   const f=new T.Vector3(Math.sin(focusCar.yaw),0,Math.cos(focusCar.yaw));
   const anchor=focusCar.position.clone().add(new T.Vector3(0,1.05,0));
@@ -200,15 +227,21 @@ function updateCamera(dt,focusCar=game.car){
   if(!hood&&!fresh)game.camera.position.add(focusCar.position).sub(lastFollowPosition);
   lastFollowCar=focusCar;
   lastFollowPosition.copy(focusCar.position);
+  const ride=focusCar.spec?.bike?updateRiderView(focusCar,hood,fresh,dt):null;
+  if(!ride)riderView.spec=null;
+  const lead=ride?ride.lead*(1-orbitBlend):0;
+  const lift=ride?(ride.y-focusCar.position.y-ride.dip)*(1-orbitBlend):0;
   if(hood){
     cameraSnap=true;
     const p=focusCar.hoodCamera.clone().applyQuaternion(focusCar.root.quaternion).add(focusCar.position);
+    p.y+=lift*.55;
     const ground=contactHeight(p.x,p.z,focusCar.trackIndex,focusCar.refY??focusCar.position.y);
     p.y=Math.max(p.y,ground+.24);
     const bodyForward=new T.Vector3(0,0,1).applyQuaternion(focusCar.root.quaternion);
     // 视线轻微随俯仰变化，保持水平，方便观察颠簸路面前方。
-    const ang=focusCar.yaw+viewYaw;
-    const pitch=(focusCar.spec?.bicycle ? .315 : .045)-(focusCar.spec?.bicycle ? .75 : .35)*Math.asin(clamp(bodyForward.y,-1,1))+viewPitch;
+    const ang=focusCar.yaw+viewYaw+lead*.65;
+    const pitch=ride?(focusCar.spec.bicycle?.19:.055)-ride.pitch*.62+viewPitch:
+      .045-.35*Math.asin(clamp(bodyForward.y,-1,1))+viewPitch;
     game.camera.position.copy(p);
     constrainCameraPosition(game.camera.position,anchor,true);
     game.camera.lookAt(p.x+Math.sin(ang)*Math.cos(pitch),p.y-Math.sin(pitch),p.z+Math.cos(ang)*Math.cos(pitch));
@@ -223,14 +256,20 @@ function updateCamera(dt,focusCar=game.car){
     const follow=rig?aft+height*3.55:dims?aft+height*3.1:focusCar.spec?.bicycle?4.16:bike?5.95:7.3;
     if(rig)anchor.addScaledVector(f,-aft*.35);
     const elevation=rig?height*2.88:dims?height*2.2:focusCar.spec?.bicycle?2.56:bike?2.52:3.25;
-    const dist=follow+.3+speed*.03,ang=focusCar.yaw+viewYaw;
+    const dist=follow+.3+speed*.03,ang=focusCar.yaw+viewYaw+lead*.25;
     const back=lerp(follow+speed*.035,dist*Math.cos(viewPitch),orbitBlend);
     const up=lerp(elevation+speed*.012,1.1+dist*Math.sin(viewPitch),orbitBlend);
     const desired=focusCar.position.clone().add(new T.Vector3(-Math.sin(ang)*back,up,-Math.cos(ang)*back));
+    desired.y+=lift;
     cameraGround(desired,anchor,1.1-.1*orbitBlend);
-    placeExternalCamera(desired,anchor,dt,6+10*orbitBlend,true);
+    placeExternalCamera(desired,anchor,dt,(ride?10:6)+10*orbitBlend,true);
+    if(ride){
+      f.set(Math.sin(focusCar.yaw+lead),0,Math.cos(focusCar.yaw+lead));
+      anchor.y+=lift+ride.pitch*(focusCar.spec.bicycle?1.25:2)*(1-orbitBlend);
+    }
     game.camera.lookAt(anchor.addScaledVector(f,((focusCar.spec?.bicycle?1.42:4)+speed*.12)*(1-orbitBlend)));
   }
+  if(ride)game.camera.rotateZ(-ride.bank*(hood?.19:.11)*(1-orbitBlend));
   if(typeof cityLight!=='undefined'&&cityLight.beams&&skyMesh){
     skyMesh.position.copy(game.camera.position);
     game.sun.position.copy(focusCar.position).addScaledVector(cityLight.keyDir,175);

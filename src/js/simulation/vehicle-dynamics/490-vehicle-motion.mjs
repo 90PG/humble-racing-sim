@@ -294,7 +294,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       const steerCommand=manual&&!sp.bike?kbSteerCommand(car,sp,road,surface,speed,lateral,downMul,controls.steer,step,reversing,controls.digitalSteer!==false):controls.steer;
       const reqGap=steerCommand-(car.steerReq||0);
       if(manual&&sp.bike){
-        car.steerReq=bikeCommand(car,steerCommand,speed,step);
+        car.steerReq=bikeCommand(car,steerCommand,speed,step,controls.digitalSteer!==false);
       }else if(reqGap){
         const attacking=reqGap*(car.steerReq||0)>=0; // 出中/同向加深=打入；回正/反向走快道
         // 低速 12/s（泊车/起步修正要跟得上横摆发展——分裂附着起步的 PI 修正对迟滞敏感，实测
@@ -311,7 +311,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       if(sp.bike)rb.bank=rbAttitude(rb.q).roll;
       // The rider balances against available tyre force, including cold or worn rubber.
       const steer=sp.bike?riderSteer(car,car.steerReq||0,speed,lateral,
-        tireGrip(sp,surface)*(tyreOpt?1:tyreAvgFac(car)),manual,step):
+        tireGrip(sp,surface)*(tyreOpt?1:tyreAvgFac(car)),manual,step,braking?brake:0):
         car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,steerBlend);
       let push=0;
       if(escEnabled){
