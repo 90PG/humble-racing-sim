@@ -579,14 +579,43 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       for(const p of players)if(distance2(c,p)<(p.enter+margin)**2)return true;
       return false;
     }
+    // 玩家可能看得见：近距全细节（<enter 半径）之外，远景 LOD 一直渲染到 1040m。
+    function seenBy(c){
+      for(const p of players)if(distance2(c,p)<1040**2)return true;
+      return false;
+    }
+    // 到站不再凭空消失：视野内的车走完行程后，从到达节点按到达方向续规划一段新行程
+    // （与发车同一规划器、同一预算池；行程终点同样是地址站），位置连续、直接接着开。
+    // 规划失败（死路/预算尽）或已出所有玩家视野才按原逻辑移除。巴士须停靠终点站，不续程。
+    function continueTrip(c,budget){
+      if(!seenBy(c)||c.busLine||!conditions.goal)return false;
+      if(budget&&budget.remaining<64)return false;
+      const edge=c.trip.edges.at(-1);
+      if(!Number.isInteger(edge?.to))return false;
+      const goal=(120-1200*Math.log1p(-random()))*(TRUCK_TYPES.has(c.type)?2.4:1);
+      const trip=planTrip(graph,edge.to,edge.dir,random,[],goal,stops,budget);
+      if(!trip)return false;
+      let distance=0;
+      for(const [i,e] of trip.edges.entries()){e.index=i;e.meter=distance;distance+=e.length}
+      c.trip=trip;
+      c.destination=trip.edges.at(-1).to;
+      c.journey=shared?journeyFor(graph,trip):null;
+      c.mileage=0;c.index=0;c.offset=0;c.at=0;c.ptr=0;c.updated=elapsed;
+      if(c.path){c.path=c.roadPlane=null;dropLaneReservations(c)}
+      return true;
+    }
     // Manual reductions retire distant trips first. Automatic demand only
     // regulates new journeys so existing queues survive a change of weather.
     // Address capacity starts at zero on a new map. It limits departures,
     // while the host's actual setting limits the trips already on the road.
+    // goal=0（traffic=off）沿用近距豁免（within(c,40)）：玩家身边的车、尤其停靠中的
+    // 巴士不就地清场，玩家走远/车开远后自然清掉；真正的需求收缩（goal>0）才用远景
+    // 视野豁免（seenBy，1040m），避免调低车流时把远处可见的车变没。
+    const hiddenOnly=conditions.goal>0;
     if(shared&&!automatic&&population.length>conditions.goal){
       let retire=Math.min(population.length-conditions.goal,Math.max(1,Math.ceil(90*dt))),keep=0;
       for(const c of population){
-        if(retire&&!c.body&&!c.impact&&!within(c,40)){
+        if(retire&&!c.body&&!c.impact&&!(hiddenOnly?seenBy(c):within(c,40))){
           retire--;
           onEvent?.({type:'remove',id:c.id,tripId:c.tripId,serviceId:c.serviceId,reason:'demand-reduction'});
         }else population[keep++]=c;
@@ -596,7 +625,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if(!automatic&&!shared&&population.length>goal){
       let excess=population.length-goal,keep=0;
       for(const c of population){
-        if(excess&&!c.path){excess--;onEvent?.({type:'remove',id:c.id,reason:'demand-reduction'});continue}
+        if(excess&&!c.path&&!seenBy(c)){excess--;onEvent?.({type:'remove',id:c.id,reason:'demand-reduction'});continue}
         population[keep++]=c;
       }
       population.length=keep;
@@ -638,6 +667,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         if(!c.busLine&&age<.4&&!within(c,45)){population[live++]=c;continue}
         if(c.basePace!=null)c.pace=c.basePace*(1-.17*caution);
         if(!advanceJourney(c,age,c.serviceStops?serviceTravel:null)){
+          if(continueTrip(c,budget)){population[live++]=c;continue}
           onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue;
         }
         if(c.serviceStops)reportStop(c);
@@ -654,12 +684,18 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         if(!c.body&&c.path.length-c.at<.4&&c.trip?.partial){
           c.mileage=c.trip.length;detach(c);population[live++]=c;continue;
         }
-        if(!c.body&&c.path.length-c.at<.4){onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue}
+        if(!c.body&&c.path.length-c.at<.4){
+          // 目视范围内的车到目的地不消失：续程后原地重建车道路径（新路径起点＝当前位置，
+          // 不占每帧 2 台的晋升名额，也没有闪烁窗口），失败才移除。不 continue——
+          // 让流程落到下面的 local.push，本帧继续留在 cars 里渲染。
+          if(!continueTrip(c,budget)){onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue}
+          promote(c);
+        }
         if(!c.body&&!c.impact&&!within(c,40))demote(c);
       }else{
         const age=elapsed-c.updated;
         if(age>=.4||c.haltUntil!=null||within(c,15)){
-          if(!coarse(c,age)){onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue}
+          if(!coarse(c,age)&&!continueTrip(c,budget)){onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue}
         }
       }
       population[live++]=c;
