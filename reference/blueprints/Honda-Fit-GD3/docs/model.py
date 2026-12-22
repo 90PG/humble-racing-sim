@@ -590,8 +590,14 @@ def body(c):
     face('frame',B,seat_rear,seat_front,A,w[0],w[-1])
 
     def glass_mid(z,h):
-        return pillar(z,h)[0]+getattr(c,'glass_bow',21),h,z
-    if len(c.window_mid)==1:
+        return pillar(z,h)[0]+21,h,z
+    if not c.window_mid:
+        # The GE quarter light lies on the rear frame plane. Use the
+        # belt corner to span the door glass and keep the curved sill.
+        face('glass',w[-1],*w[:4])
+        fan('glass',w[-1],*w[3:6])
+        face('glass',*w[5:])
+    elif len(c.window_mid)==1:
         fan('glass',glass_mid(*c.window_mid[0]),*w,w[0])
     else:
         u,v = [glass_mid(*pt) for pt in c.window_mid]

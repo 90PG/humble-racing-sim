@@ -126,6 +126,16 @@ test('GE8 headlamps wrap around the outer lens in plan',()=>{
   }
 });
 
+test('GE8 side glass follows the rising sill and rounded rear corner',()=>{
+  // Heights from the Honda side drawing, referenced to the axle midpoint.
+  const glass=section('fit08',['glass'],Z,Y);
+  for(const [distance,height] of [[600,1042],[900,1067],[1080,1089],
+    [1200,1117],[1300,1145],[1350,1164],[1390,1200],[1405,1260]]){
+    const sill=Math.min(...glass(-distance));
+    assert.ok(Math.abs(sill-height)<12,'GE8 sill at Z=-'+distance+' got '+sill);
+  }
+});
+
 test('GE8 rear outline follows the pillars from the lamp to the roof',()=>{
   // Rear drawing, 298 px across 1695 mm. Include the side glass and roof
   // because either can project past the pillar in a straight rear view.

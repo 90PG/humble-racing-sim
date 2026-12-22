@@ -199,7 +199,7 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
     }
     if(code==='GE8'){
       // Native drawing coordinates. Use the full-view camera for the detail crops.
-      const details=name==='side'?[['hatch-side',[1224,21,190,320]]]:
+      const details=name==='side'?[['hatch-side',[1224,21,190,320]],['quarter-window',[980,33,434,211]]]:
         name==='top'?[['headlamp-plan',[20,63,241,183]],['hatch-plan',[1040,45,302,648]]]:
         name==='rear'?[['rear-corner',[4,18,174,285]]]:[];
       for(const [tag,crop] of details){
