@@ -32,9 +32,9 @@ BMW 首发相册，同代改款前五门车。各图动力及选装包未逐台�
 
 [Blender 场景](docs/G07.blend) · [建模脚本](docs/model.py) · [装配提取](docs/assembly.mjs) · [投影检查](docs/checks.py)
 
-沿用项目 Cayman 的网格构造与导出工具，重设 G07 全部站位。车顶向后延伸到尾门，侧窗按规范连成一片，行李架和尾门饰条省略。相对[初稿](checks/model-before.png)，收窄车顶、调整后肩转折和尾灯内角，加入双肾格栅竖条。[实装叠图](checks/model-overlay.png)中橙色为线稿，蓝色为游戏网格。灯角、后杠下缘、镜座和轮眉为折面近似。
+沿用项目 Cayman 的网格构造与导出工具，重设 G07 全部站位。车顶向后延伸到尾门，侧窗按规范连成一片，行李架和尾门饰条省略。相对[初稿](checks/model-before.png)，收窄车顶、调整后肩转折和尾灯内角，双肾格栅仅保留两块深色轮廓。[实装叠图](checks/model-overlay.png)中橙色为线稿，蓝色为游戏网格。灯角、后杠下缘、镜座和轮眉为折面近似。
 
-按 (X, Z, −Y) 换轴导出毫米坐标和材质索引，玻璃单独保留法线。游戏原厂车身 **550 个三角面**，含后视镜、底板、内衬和灯组，不计车轮。实装顶点与导出最大差异小于 0.00012 mm。[灯角](checks/model-lamps.png) · [四角投影](checks/model-quarters.png) · [后斜视](checks/model-rear-quarters.png) · [转光检查](checks/model-light.png)
+按 (X, Z, −Y) 换轴导出毫米坐标和材质索引，玻璃单独保留法线。游戏原厂车身 **546 个三角面**，含后视镜、底板、内衬和灯组，不计车轮。实装顶点与导出最大差异小于 0.00012 mm。[灯角](checks/model-lamps.png) · [四角投影](checks/model-quarters.png) · [后斜视](checks/model-rear-quarters.png) · [转光检查](checks/model-light.png)
 
 在本目录执行以下命令，先检查草稿，再将导出的 x7g07-mesh.mjs 同步到 src/js/simulation/vehicle-dynamics 后核对实装。
 
@@ -44,6 +44,16 @@ python3 docs/checks.py /tmp/x7 draft
 node docs/assembly.mjs /tmp/x7/game
 python3 docs/checks.py /tmp/x7 game
 ```
+
+## 双肾格栅与灯罩复核
+
+[修改前四视图](checks/model-before-lamp-revision.png) · [修改后四视图](checks/model-overlay.png) · [原灯罩](checks/model-lamps-before.png) · [现灯罩](checks/model-lamps.png) · [原四角投影](checks/model-quarters-before.png) · [现四角投影](checks/model-quarters.png)
+
+双肾格栅去掉独立亮边和竖条，每半边用六个外轮廓点。按线稿外壳取点，白、红灯面各自连续，不画灯芯和穿过尾灯的镀铬饰条。下列坐标取自分图，正后视均量画面右半侧。
+
+- 前灯靠格栅的内边由约 470 mm 移到 424 mm。正视内侧 x≈576、y≈347–379，下沿在 x≈643 附近下探到 y≈386。侧面灯尖从原来的 x≈170 延长至 x≈238，向前轮拱后掠。
+- 尾灯原下缘离地 990 mm，抬至约 1054 mm。后视内尖角约 (632, 279)，沿上边到 (726, 279) 再抬到 (757, 255)，外肩上缘约 (831, 256)。侧面最前端约 (1708, 282)。同步修改后杠折线、后窗下沿和灯肩共边。
+- 用实装网格在前灯 867、910、950、987 mm 和尾灯 1075、1110、1140、1190 mm 高度分别从两端和两侧投射检测射线，核对灯罩截面的内外边界。转向灯和前灯光源跟随新灯面。
 
 ## 游戏核对
 

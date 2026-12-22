@@ -126,11 +126,11 @@ export default {
   x7g07:{
     mesh:x7g07Mesh,roofline:x7g07Roofline,sideGlass:x7g07SideGlass,
     rimColor:0xc7cace,sill:.221,archLiners:true,headIntensity:.42,
-    body:[[-2.7245,.235,.972],[-1.5525,1,.922],[1.5525,1,.922],[2.4265,.445,1.03]],
-    cabin:[[1.132,.914,-2.18,.891,.9,1.205],[1.805,.737,-2.27,.275,.724,1.715]],
+    body:[[-2.7245,.235,1],[-1.5525,1,.922],[1.5525,1,.922],[2.4265,.412,1.03]],
+    cabin:[[1.132,.914,-2.09,.891,.87,1.252],[1.805,.737,-2.27,.275,.724,1.715]],
     windscreen:[1.163,.827,1.15,1.805],
-    headCenter:[.65,.926,2.36],frontIndicator:[.821,.933,2.25],
-    rearIndicator:[.827,1.051,-2.55],indicatorSize:[.085,.038]
+    headCenter:[.67,.910,2.232],frontIndicator:[.86,.910,2.072],
+    rearIndicator:[.84,1.11,-2.388],indicatorSize:[.085,.038]
   },
   x6mf96:{
     // F96 LCI 五门。G06 的轴距、窗线及车顶按四视图定位，包围与灯罩见 BMW-F96-X6-M/photos。

@@ -27,7 +27,18 @@
 
 [独立 Blender 场景](docs/4M.blend)以米为单位，内嵌四张正交底图。[建模脚本](docs/model.py)以毫米取点，导出时将 Blender 的 X、Z、−Y 对应到游戏的 X、Y、Z。轮拱内壁封闭，机盖增加中段折线，尾门收进后杠，灯面与周围车漆共用两段平面，玻璃逐片计算法线。车侧玻璃依规范省略中柱。车顶纵轨和灯内细节省略。
 
-游戏装配共 **530 个车身三角面**，含镜、灯和一体式顶翼，不计车轮。逐组回读顶点相对导出误差小于 0.001 mm。[四视叠图](checks/model-overlay.png)中橙色为目录，蓝色为装配边线。[灯角](checks/model-lamps.png) · [前后斜视](checks/model-quarters.png) · [左右后斜视](checks/model-rear-quarters.png) · [转动光源](checks/model-light.png)。检查图使用蓝色便于辨认折面。
+游戏装配共 **510 个车身三角面**，含镜、灯和一体式顶翼，不计车轮。逐组回读顶点相对导出误差小于 0.001 mm。[四视叠图](checks/model-overlay.png)中橙色为目录，蓝色为装配边线。[灯角](checks/model-lamps.png) · [前后斜视](checks/model-quarters.png) · [左右后斜视](checks/model-rear-quarters.png) · [转动光源](checks/model-light.png)。检查图使用蓝色便于辨认折面。
+
+### 灯角和中网复核
+
+按第 77 页七座版线稿，沿灯罩与漆面交界取点。前灯内角向中网上沿收窄，尾灯内角靠近尾门中心。侧视中前灯上角向后伸，尾灯上角向前伸。以下取点用侧视图左上角为原点，横坐标沿车头到车尾递增。
+
+| 灯罩外端 | 线稿上角和下角 u（px，近似） | 装配上角和下角 u（px） |
+|---|---|---|
+| 前灯 | 127 / 106 | 127 / 108 |
+| 尾灯 | 856 / 873 | 857 / 874 |
+
+两块折面在灯罩内部共边，灯边与漆面共面。同步调整前后杠转角、光源与转向灯位置。六边形中网只留窄边和深色开口，去掉五道横条。[原灯角](checks/model-lamps-before.png)与[修正后灯角](checks/model-lamps.png)使用同一机位，新图只突出灯罩轮廓，排除金属饰边。[原车身](checks/model-quarters-before.png)与[修正后车身](checks/model-quarters.png)均取自游戏装配。
 
 在本目录运行以下命令。先看草模叠图，确认后将生成的 sq7-mesh.mjs 同步至 src/js/simulation/vehicle-dynamics，再检查游戏装配。
 

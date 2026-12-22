@@ -126,11 +126,7 @@ lamps = []
 for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('top',camera(90,90))]:
     ref = Image.open(root/(view+'.png')).convert('RGB')
     u,v,k = calibration[view]
-    # Enlarge the four line drawings uniformly. The overlays use
-    # the exported camera scale, not a fit to the model bounding box.
-    factor = 1
-    ref = ref.resize(tuple(a*factor for a in ref.size),Image.Resampling.LANCZOS)
-    u,v,k = u*factor,v*factor,k*factor
+    # Use the calibrated pixel scale of each original crop.
     model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color)
     img = overlay(ref,ids,normals)
     panels.append(img)
@@ -140,9 +136,9 @@ for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('
             if view!=end and view!='side':
                 continue
             lo,hi = (720,1160) if end=='front' else (875,1280)
-            x = (-2490 if end=='front' else 2100) if view=='side' else (300 if end=='front' else -980)
+            x = (-2490 if end=='front' else 2030) if view=='side' else (300 if end=='front' else -980)
             lamps.append(edges.crop(tuple(round(n) for n in (
-                u+x*k/1000,v-hi*k/1000,u+(x+690)*k/1000,v-lo*k/1000))))
+                u+x*k/1000,v-hi*k/1000,u+(x+760)*k/1000,v-lo*k/1000))))
     img.save(dest/f'overlay-{mode}-{view}.png')
     model.save(dest/f'model-{view}.png')
 sheet(panels,800,370).save(dest/'model-overlay.png')

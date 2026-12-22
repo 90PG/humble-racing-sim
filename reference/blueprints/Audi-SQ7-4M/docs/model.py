@@ -86,48 +86,76 @@ def build():
     # beyond the steering envelope, leaving a continuous floor.
     def arch(sign):
         lip = [(x,y,sign*(axle+z)) for x,y,z in [
-            (942,275,445),(967,422,445),(980,616,391),(984,776,237),
-            (984,842,0),(984,776,-237),(980,616,-391),(967,422,-445),(942,sill,-445)]]
-        inner = [(390,y,z) for x,y,z in lip]
-        strip('trim',lip,inner)
-        fan('trim',inner[0],*inner[1:])
-        return lip,[lip[0],inner[0],inner[-1],lip[-1]]
+            (938,275,445),(966,422,445),(980,616,391),(984,776,237),
+            (984,842,0),(984,776,-237),(980,616,-391),(966,422,-445),(936,sill,-445)]]
+        # The recessed liner needs only a rectangular inboard wall.
+        # Spend the saved vertices on the arch flare and shoulder instead.
+        a,b = [(390,h,z) for _,h,z in (lip[0],lip[-1])]
+        u,v = (390,882,a[2]),(390,882,b[2])
+        face('trim',a,u,v,b)
+        face('trim',a,u,lip[1],lip[0])
+        fan('trim',u,*lip[1:5])
+        face('trim',u,v,lip[4])
+        fan('trim',v,*lip[4:8])
+        face('trim',b,v,lip[7],lip[8])
 
-    f,ff = arch(1)
-    r,rr = arch(-1)
+        outer = [(960,y,sign*(axle+z)) for y,z in [
+            (390,518),(657,456),(858,272),(932,0),
+            (858,-272),(657,-456),(390,-518)]]
+        strip('paint',lip[1:8],outer)
+        return outer,[lip[0],a,b,lip[-1]],lip
+
+    f,ff,front_lip = arch(1)
+    r,rr,rear_lip = arch(-1)
     A,B = (914,1110,928),(918,1175,-1840)
     def shoulder(z):
         t = (928-z)/2768
         return (914+4*t,1110+65*t,z)
     C = shoulder(-1053)
-    fan('paint',A,*f[4:])
-    fan('paint',C,*r[4:])
-    paint(C,r[4],B)
-    paint(f[-1],r[-1],C,A)
+
+    # Belt line and rocker run continuously between the wheel openings.
+    # All the door and quarter panel vertices between them lie at x=960.
+    F = (960,1003,928)
+    R = (960,1068,-1840)
+    M = (960,1003+65*(928+1053)/2768,-1053)
+    paint(A,F,M,C)
+    paint(C,M,R,B)
+    paint(F,M,r[-1],f[-1])
+    paint(f[-1],r[-1],rr[-1],ff[-1])
+    paint(f[-1],front_lip[-2],ff[-1])
+    paint(r[-1],rear_lip[-2],rr[-1])
+    fan('paint',F,*f[3:])
+    fan('paint',M,*r[3:])
+    paint(M,r[3],R)
 
     # Front/rear fascia rows. Lens returns are part of the shoulder,
     # with a shared front edge on the hood and tailgate respectively.
     nose = [
-        [(0,315,2400),(510,315,2385),(827,321,2315),(904,329,2210)],
-        [(0,380,2476),(520,380,2461),(868,425,2390),(952,425,2230)],
-        [(0,804,2458),(530,804,2443),(864,824,2368),(964,832,2010)],
-        [(0,937,2410),(424,937,2395),(864,976,2318),(952,963,1908)]]
+        [(0,315,2400),(510,315,2385),(827,321,2315),(901,329,2110)],
+        [(0,380,2476),(520,380,2461),(827,425,2338),(931,425,2130)],
+        [(0,804,2458)],[(0,937,2410)]]
     tail = [
-        [(0,264,-2485),(470,280,-2463),(821,302,-2415),(922,303,-2240)],
-        [(0,518,-2593),(492,518,-2579),(890,518,-2510),(965,518,-2330)],
-        [(0,738,-2540),(503,738,-2526),(897,738,-2460),(970,738,-2320)],
-        [(0,975,-2508),(467,975,-2494),(855,966,-2450),(966,961,-2220)],
-        [(0,1110,-2476),(385,1110,-2470),(855,1120,-2420),(949,1110,-2125)]]
-    # Two planes per lamp. Fold at the common vertical edge, then
-    # inset the lens on each plane to share normals with its painted rim.
-    for rows,depth,rake,slopes in [(nose,2368,-.31,(-.22,-3.9)),
-                                    (tail,-2450,.16,(.12,2.12))]:
-        lo,hi = rows[-2:]
-        for row in (lo,hi):
-            for i in range(1,4):
-                x,y,_ = row[i]
-                z = depth + (y-lo[2][1])*rake + (x-lo[2][0])*slopes[i==3]
-                row[i] = (x,y,z)
+        [(0,264,-2485),(470,280,-2463),(821,302,-2415),(870,303,-2240)],
+        [(0,518,-2593),(492,518,-2579),(841,518,-2465),(893,390,-2220)],
+        [(0,738,-2540),(503,738,-2526),(845,738,-2445),(893,738,-2220)],
+        [(0,975,-2508)],[(0,1110,-2476)]]
+
+    # Use the shared fold and the slopes in plan to intersect the
+    # front/rear outline with the two planes of each lens.
+    def lamp(rows,lower,upper,slopes):
+        b,e = lower[1],upper[1]
+        for row,(inner,fold,outer) in zip(rows[-2:],(lower,upper)):
+            def point(x,y,slope):
+                t = (y-b[1])/(e[1]-b[1])
+                fx = b[0]+t*(e[0]-b[0])
+                fz = b[2]+t*(e[2]-b[2])
+                return (x,y,fz+slope*(x-fx))
+            row.extend([point(*inner,slopes[0]),fold,point(*outer,slopes[1])])
+
+    lamp(nose,((532,798),(823,814,2296),(891,830)),
+              ((407,938),(810,974,2255),(897,977)),(-.24,-4.45))
+    lamp(tail,((433,974),(805,966,-2438),(868,952)),
+              ((350,1115),(779,1123,-2410),(860,1114)),(.135,3.81))
     floor = []
     for rows,lip,base,end,tag in [(nose,f,ff,A,'head'),(tail,r,rr,B,'tail')]:
         for lo,hi in zip(rows[:-2],rows[1:-1]):
@@ -144,15 +172,37 @@ def build():
                 if {quad[i-1],quad[i]}!={b,e}:
                     paint(quad[i-1],quad[i],inner[i],inner[i-1])
         corner = [row[-1] for row in rows]
-        paint(*corner[:2],lip[1],lip[0])
-        fan('paint',lip[1],*corner[1:-1],lip[2])
-        paint(*corner[-2:],lip[3],lip[2])
+        rim = rear_lip if tag=='tail' else front_lip
+        paint(corner[0],corner[1],lip[0],rim[0])
+        paint(lip[0],rim[1],rim[0])
         if tag=='tail':
-            paint(corner[-1],end,lip[4],lip[3])
+            # The lamp returns to the side at the same incline as the
+            # upper quarter fold. The bumper has its own lower corner.
+            # Intersect the outer lamp edge with the plane of the side.
+            # The upper and lower panels meet on a horizontal line.
+            _,h,z = corner[3]
+            _,top,depth = corner[4]
+            t = (R[1]-h)/(top-h)
+            run = (R[2]-z-t*(depth-z))/(960-corner[3][0]+t*(corner[3][0]-corner[4][0]))
+            high = (960,h,z+run*(960-corner[3][0]))
+            low = (960,738,corner[2][2]+run*(960-corner[2][0]))
+            paint(lip[0],corner[1],corner[2],low)
+            paint(low,corner[2],corner[3],high)
+            paint(high,corner[3],corner[4],R)
+            paint(R,corner[4],end)
+            paint(low,lip[0],lip[1])
+            paint(low,lip[1],high)
+            paint(high,lip[1],lip[2],R)
+            paint(R,lip[2],lip[3])
         else:
             tip = (938,1002,1635)
-            paint(corner[-1],tip,lip[4],lip[3])
-            paint(tip,end,lip[4])
+            brow = (960,945,1770)
+            paint(lip[0],corner[1],corner[2],lip[1])
+            paint(lip[1],corner[2],corner[3],brow)
+            paint(brow,corner[3],tip)
+            paint(brow,tip,end,F)
+            paint(brow,lip[1],lip[2])
+            paint(brow,lip[2],lip[3],F)
         edge = rows[0]+base
         hub = (0,260,base[0][2])
         fan('trim',hub,*edge[:-2])
@@ -197,14 +247,12 @@ def build():
     face('housing',*cap)
     fan('trim',foot,cap[0],cap[3],mirror[3],mirror[0],mirror[1],cap[1],cap[0])
 
-    # Singleframe border, horizontal bars, outboard ducts and paired outlets.
-    for tag,z,dx in [('metal',2474,0),('grille',2475,22)]:
-        face(tag,(0,453+dx,z),(390-dx,453+dx,z-(390-dx)*.029),(488-dx,774,z-(488-dx)*.029),
-             (400-dx,926-dx,z-(400-dx)*.029),(0,926-dx,z))
-    for y in [515,602,689,776,855]:
-        width = 351+(y-515)*.27 if y<800 else 410
-        face('metal',(0,y,2476),(width,y,2476-width*.029),(width,y+13,2476-width*.029),(0,y+13,2476))
-    face('grille',(505,439,2468),(877,439,2395),(873,638,2395),(573,616,2455))
+    # Singleframe border, outboard ducts and paired outlets.
+    for tag,offset,dx in [('metal',2,0),('grille',3,17)]:
+        outline_xy = [(0,453+dx),(390-dx,453+dx),(488-dx,774),
+                      (400-dx,926-dx),(0,926-dx)]
+        face(tag,*[(x,y,2475+offset-(y-380)*.042-x*.029) for x,y in outline_xy])
+    face('grille',(505,439,2468),(829,439,2346),(820,638,2330),(573,616,2415))
     face('grille',(0,329,-2524),(510,329,-2512),(510,468,-2568),(0,468,-2581))
     for x in (548,677):
         for tag,pad,z in [('metal',0,-2570),('grille',11,-2574)]:

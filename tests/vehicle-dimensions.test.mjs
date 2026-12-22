@@ -1771,6 +1771,9 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     m3g80: [[[640,435,850,1955,2190],[660,405,865,1915,2190],[720,560,905,1800,2110]],
              [[835,335,765,2205,2375],[880,310,790,2190,2385],[930,625,780,2205,2320]]],
     // LCI 灯罩分三档高度检查内角、最宽处与外侧上挑，参见 BMW-F96-X6-M。
+    // G07 pre-LCI: headlamp dip, swept corner, pointed tailgate end and raised outer lens.
+    x7g07: [[[867,570,711,2193,2300],[910,424,901,1984,2356],[950,423,939,1864,2352],[987,612,903,1905,2244]],
+            [[1075,383,881,2322,2621],[1110,331,893,2240,2641],[1140,287,892,2233,2658],[1190,580,848,2270,2567]]],
     x6mf96: [[[854,525,825,2165,2310],[882,505,905,2075,2315],[930,605,963,2000,2265]],
               [[1053,270,820,2340,2500],[1105,225,954,2070,2505],[1144,705,905,2170,2405]]],
     // The CL7 lens starts outside the bright grille surround. Trace its own lower corner.
@@ -2402,6 +2405,67 @@ test('UZS186 bonnet meets the lens crown and the door crease levels off before t
         assert.ok(edges.has(a+','+b)&&edges.has(b+','+a),'shared panel edge '+a+' to '+b);
       }
     }
+  }
+});
+
+test('SQ7 lens tips sweep along the fenders and the grille has no crossbars',()=>{
+  const {shell}=models.sq7,shape=CAR_SHAPES.sq7;
+  const {head}=shell.userData.headlamps;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const cast=(origin,direction)=>{
+    ray.set(new T.Vector3(...origin),new T.Vector3(...direction));
+    return ray.intersectObject(shell)[0];
+  };
+  const grille=cast([0,.6,3],[0,0,-1]).object.material;
+  for(const side of [-1,1]){
+    for(const y of [.52,.61,.695,.78,.86]){
+      assert.equal(cast([side*.23,y,3],[0,0,-1]).object.material,grille);
+    }
+    for(const [anchor,lens,sign] of [[shape.headCenter,head,1],[shape.frontIndicator,head,1],
+                                    [shape.rearIndicator,player.tail,-1]]){
+      const [x,y,z]=anchor,hit=cast([side*x,y,3*sign],[0,0,-sign]);
+      assert.equal(hit.object.material,lens);
+      assert.ok(Math.abs(hit.point.z-z)<.0001);
+    }
+    // Side drawing, axle midpoint u=471 px at 542 px per 2.996 m.
+    // Sample either side of the sloped edge at the top and bottom.
+    for(const [lens,y,u,sign] of [[head,.85,110,1],[head,.95,125,1],
+                                 [player.tail,.98,871,-1],[player.tail,1.09,859,-1]]){
+      for(const offset of [-4,4]){
+        const z=(471-u-sign*offset)*2.996/542;
+        const hit=cast([side*2,y,z],[-side,0,0]);
+        assert.equal(hit.object.material===lens,offset<0,'SQ7 side '+[side,y,u,offset]);
+      }
+    }
+  }
+});
+
+test('987 rear lenses follow the side and plan drawings and meet the bumper flush',()=>{
+  const {shell,paint}=models.cayman987;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const sample=(x,y)=>{
+      ray.set(new T.Vector3(side*x,y,-3),new T.Vector3(0,0,1));
+      return ray.intersectObject(shell)[0];
+    };
+    // Two planes continue through the horizontal lens edge at 686 mm.
+    for(const x of [.55,.65,.73,.80]){
+      const lens=sample(x,.697),below=sample(x,.675);
+      assert.equal(lens.object.material,player.tail);
+      assert.equal(below.object.material,paint);
+      assert.ok(lens.face.normal.dot(below.face.normal)>.99999);
+    }
+    const [x,y,z]=CAR_SHAPES.cayman987.rearIndicator;
+    const hit=sample(x,y);
+    assert.equal(hit.object.material,player.tail);
+    assert.ok(Math.abs(hit.point.z-z)<.0001);
+    // Outer bottom corner is near u=497 in side.png, u=498 in top.png.
+    const corner=sample(.823,.687).point;
+    assert.ok(Math.abs(286.5-corner.z*302/2.415-497)<3);
+    assert.ok(Math.abs(286.5-corner.z*547/4.372-498)<3);
+    assert.ok(Math.abs(128+Math.abs(corner.x)*547/4.372-231)<2);
   }
 });
 

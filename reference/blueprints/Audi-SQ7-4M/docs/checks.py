@@ -87,7 +87,7 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
 def overlay(ref,parts,normal,lamps_only=False):
     edge = np.zeros(parts.shape,np.uint8)
     if lamps_only:
-        parts = np.isin(parts,[list(palette).index(key)+1 for key in ('head','tail','metal')])
+        parts = np.isin(parts,[list(palette).index(key)+1 for key in ('head','tail')])
     for axis in [0,1]:
         adj = np.roll(parts,1,axis=axis)
         change = parts!=adj

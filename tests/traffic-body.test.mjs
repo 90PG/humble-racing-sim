@@ -7,7 +7,9 @@ function crash(speed,z=0,type='broncoraptor',chain=false,tuned=false){
   const settings={setup:{[type]:defaultSetup()},upgrades:{[type]:defaultUpgrades()}};
   const sim=createSimulation({settings,track:{},SURFACE_PARAMS:SURFACE_DEFAULTS});
   if(tuned){
-    Object.assign(settings.setup[type],{rimStep:1,wF:1,wR:1,tire:4,psi:21});
+    // 换直径不同的目录轮组（b=2 大制动件下须从 large 目录选，setIdx 指向 standard 稳定序）+ 自由胎宽步进
+    const large=sim.wheelSets(sim.CAR_SPECS[type],true),set=large.find(s=>s.ratios.some(r=>Math.abs(r-1)>1e-9));
+    Object.assign(settings.setup[type],{rimStep:set?.rimStep??0,setIdx:set?sim.wheelSets(sim.CAR_SPECS[type],false).indexOf(set):0,wF:1,wR:1,tire:4,psi:21});
     Object.assign(settings.upgrades[type],{w:2,b:2,s:3});
     sim.applySpec(type);
     assert.notEqual(sim.CAR_SPECS[type].wheelR,sim.SPEC_BASE[type].wheelR);
@@ -52,8 +54,8 @@ test('off-centre impact spins a saloon and a secondary collision transfers momen
   assert.ok(crash(25,0,'sedan05',true).second.x>4.1);
 });
 
-test('player tuning does not transfer to traffic mass, tyres or crash dynamics',()=>{
-  const stock=crash(16,.6,'e90'),tuned=crash(16,.6,'e90',false,true);
+for(const id of ['e90','sq7','x7g07'])test(id+' player tuning does not transfer to traffic mass, tyres or crash dynamics',()=>{
+  const stock=crash(16,.6,id),tuned=crash(16,.6,id,false,true);
   assert.deepEqual(tuned.first.body.rb,stock.first.body.rb);
   assert.deepEqual(tuned.first.body.tyreState,stock.first.body.tyreState);
 });
