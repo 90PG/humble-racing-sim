@@ -20,6 +20,12 @@ CarSensor 当期车型目录图用于核对外形和仪表布局，照片未单�
 
 [四视叠图](checks/model-overlay.png) · [左右斜视](checks/model-quarters.png) · [实车对照](checks/model-photos.png) · [灯组](checks/model-lamps.png) · [四向光照](checks/model-light.png)
 
-蓝线为游戏装配，橙线为参考。实车机位由两轴、车顶和车身端点估计。低模简化了门缝、车侧折线及后杠下沿，轮拱为降低车身和满舵留出空间。四驱分配、扭矩中间点、差速器、换挡时间、极速与悬架采用游戏估值。[原厂物理基线](../../physics-baseline.json)中 0–100 km/h 为 5.35 秒，80–120 km/h 连续加速为 3.58 秒。
+蓝线为游戏装配，橙线为参考。实车机位由两轴、车顶和车身端点估计。低模简化了门缝、车侧折线及后杠下沿，轮拱为降低车身和满舵留出空间。四驱分配、差速器、极速与悬架采用游戏估值。
+
+## 市售车加速标定
+
+[《Car Graphic》路试（Shinoda Automobile 转述的长期测试）](https://www.shinodaautomobile.com/Details/49y37bvh6hkm7yqeqpg8e5gvnq)记录的 0–100 km/h 为 4.9 秒，静止起步 400 米为 13.2 秒。R32 与 R34 的数据来自不同场次。标定保留目录中的质量、齿比和发动机峰值，按两项成绩估算起步与换挡参数、扭矩曲线中间点、传动效率和转动惯量。
+
+游戏内用原厂配置、干燥柏油、最佳胎温和驾驶辅助，从静止全油门起步。[物理基线](../../physics-baseline.json)中 0–100 km/h 为 4.94 秒，80–120 km/h 连续加速为 3.27 秒。[直线回归测试](../../../tests/skyline-gtr.test.mjs)中 400 米用时 13.24 秒。
 
 [返回车型索引](../README.md)

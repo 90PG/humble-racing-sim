@@ -983,6 +983,8 @@ export function createPowertrain(context){
       topSpeed:180/3.6,aeroDownforce:.00004,aeroDrag:.0003,suspK:39700,suspD:3750,travel:.15
     },
     // Japanese road cars. Nominal engine peaks, estimated boost, chassis and differential response.
+    // BNR32 / BNR34 按市售车 0–100 km/h 和 400 m 联合标定。单轮与发动机惯量（kg·m²）、
+    // 传动效率和曲线中间点均为仿真估值，路试来源见各自的车型 README。
     r32:{
       id:'r32',name:'日产 Skyline GT-R（R32，1989）',tag:'日产 Skyline GT-R（R32，1989）',cyl:6,drive:'awd',
       paintColor:0x545860,caliperColor:0x45464b,rideLift:0,
@@ -990,9 +992,10 @@ export function createPowertrain(context){
       wdF:.59,bal:.043,tw:1.48,axleTracks:[1.48,1.48],rollF:.59,
       tyreW:[225,225],tyreProfile:[[50,16],[50,16]],tire:5,frontDrive:.24,
       diff:{centre:{preload:48,lock:.33,coast:.08},rear:{preload:42,lock:.29,coast:.12}},
-      maxRpm:8200,redline:8000,shiftUp:7550,shiftDn:3400,idleRpm:850,launchRpm:3900,pedalRate:13,shiftTime:.21,boostRate:4.4,
+      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3400,idleRpm:850,launchRpm:4400,pedalRate:13,shiftTime:.21,boostRate:4.4,
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
-      torqueCurve:[[850,126],[2200,212],[3200,274],[4000,335],[4400,353],[5200,343],[6000,318],[6800,289.3],[7600,246],[8200,204]],
+      wheelInertia:1.3,engineInertia:.2,driveEfficiency:.91,
+      torqueCurve:[[850,126],[2200,212],[3200,274],[4000,335],[4400,353],[5200,350],[6000,323],[6400,306],[6800,289.3],[7200,272],[7600,255],[8000,232],[8200,204]],
       topSpeed:250/3.6,aeroDownforce:.000105,aeroDrag:.00032,suspK:46900,suspD:3890,travel:.127
     },
     r34:{
@@ -1002,9 +1005,10 @@ export function createPowertrain(context){
       wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.565,
       tyreW:[245,245],tyreProfile:[[40,18],[40,18]],tire:5,frontDrive:.3,
       diff:{centre:{preload:72,lock:.42,coast:.12},rear:{preload:57,lock:.35,coast:.14}},
-      maxRpm:8200,redline:8000,shiftUp:7490,shiftDn:3200,idleRpm:850,launchRpm:3850,pedalRate:14,shiftTime:.17,boostRate:5.3,
+      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3200,idleRpm:850,launchRpm:4250,pedalRate:14,shiftTime:.15,boostRate:5.3,
       gears:[3.827,2.36,1.685,1.312,1,.793],final:3.545,reverseRatio:3.28*3.545,
-      torqueCurve:[[850,140],[2200,241],[3200,325],[4000,380],[4400,392.3],[5000,375],[5600,344],[6100,319],[6800,289.3],[7600,248],[8200,209]],
+      wheelInertia:1.45,engineInertia:.2,driveEfficiency:.94,
+      torqueCurve:[[850,140],[2200,241],[3200,325],[4000,380],[4400,392.3],[5000,384],[5400,361],[5800,337],[6200,316],[6500,302],[6800,289.3],[7200,272],[7600,257],[8000,238],[8200,209]],
       topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000305,suspK:59600,suspD:4530,travel:.115
     },
     r35:{
@@ -1352,8 +1356,14 @@ export function createPowertrain(context){
       boostFactor=lerp(sp.boostFloor??.64,1,vehicle.boost);
     }
     if(sp.burstCapacity&&throttle<.65)vehicle.burstEnergy=Math.min(sp.burstCapacity,vehicle.burstEnergy+45000*dt);
+    if(sp.engineInertia)vehicle.reflectedInertia=0;
     if(vehicle.gear===0||(speed<-.4&&controls.brake>0))return 0;
     const shiftFactor=vehicle.shiftT>0?1-smooth(vehicle.shiftT/(sp.shiftTime*.42)):1;
+    // I·ω²/2 守恒，发动机惯量按总传动比的平方折算，平摊到驱动轮（kg·m²）。
+    // 离合打滑时发动机独立维持起步转速，换挡期间按传递扭矩比例接合。
+    if(sp.engineInertia&&coupled>=launch){
+      vehicle.reflectedInertia=sp.engineInertia*ratio*ratio*shiftFactor/(sp.drive==='awd'?4:2);
+    }
     const revLimiter=1-smooth((engineRpm-sp.redline)/(sp.maxRpm-sp.redline));
     const limiterFade=sp.speedLimiterFade??1.5;
     const speedLimiter=sp.speedLimiter===false?1:1-smooth((speed-sp.topSpeed+limiterFade)/limiterFade);
@@ -1364,12 +1374,13 @@ export function createPowertrain(context){
       torque=Math.min(torque,available/omega);
       vehicle.burstEnergy=Math.max(0,vehicle.burstEnergy-Math.max(0,torque*omega-sp.cruisePower)*dt);
     }
-    let accel=torque*ratio*(sp.electric?.94:.88)/(sp.wheelR*sp.mass);
+    const efficiency=sp.driveEfficiency??(sp.electric?.94:.88);
+    let accel=torque*ratio*efficiency/(sp.wheelR*sp.mass);
     if(!sp.electric){
       // 发动机制动：节气门关闭时的泵气与摩擦倒拖扭矩，随油门开度让位，低挡位效果更明显。
       // 按原始油门信号让位（而非滞后的 pedal），否则刚踩下油门的头几帧倒拖扭矩大于驱动扭矩，车会先微退。
       const dragTorque=engineTorque(engineRpm,sp)*.22*(1-throttle)*revLimiter;
-      accel-=Math.min(3,dragTorque*ratio*.88/(sp.wheelR*sp.mass))*smooth(speed/2);
+      accel-=Math.min(3,dragTorque*ratio*efficiency/(sp.wheelR*sp.mass))*smooth(speed/2);
     }
     return accel;
   }

@@ -270,10 +270,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     //（静平衡 rb.p[1] = cgHeight − rideDrop，ensureRb 的出生高度同口径，复位无瞬态）
     const mountRadius=sp.bike?0:sp.wheelFit?.baseRadius??sp.wheelR;
     const mountY=mountRadius-sp.cgHeight+(sp.rideDrop||0),travel=sp.travel||.12;
-    // 单轮等效转动惯量（车轮+制动盘+半轴/传动反射），随整备质量缩放 [推导 沿用旧隐式轮动力学口径]。
-    // 传动反射平摊在该轴两侧：两侧同步加速或差速器咬死时与实车一致；开式差速器单侧空转时比实车多带一份发动机惯量（偏保守）
-    // Only the wheel and tyre share of the calibrated inertia moves with radius.
-    const inertiaF=5*massRatio*(fit?.[0].inertia??1),inertiaR=5*massRatio*(fit?.[1].inertia??1);
+    // 有独立惯量标定时，先按轮圈与轮胎修正轮端惯量，再逐步加入折算到轮端的发动机惯量。
+    // 其余车沿用按整备质量缩放的单轮等效惯量（车轮、制动盘、半轴与传动反射合计）。
+    const wheelI=sp.wheelInertia??5*massRatio;
+    const baseF=wheelI*(fit?.[0].inertia??1),baseR=wheelI*(fit?.[1].inertia??1);
     // 键盘不做任何隐藏补偿：弯中满油门是权利，摩擦圆与轮胎峰值自己裁决——滑了就是真滑，ESC/TC 是玩家
     // 在设置里显式打开的选项。输入手感统一在下方转向机一处，AI/键盘/手柄同一条链。
     let wheelspin=0,kDrvSum=0,kDrvN=0;
@@ -283,6 +283,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const mechF=!!(dcfg.front&&sp.drive!=='rwd'),mechR=!!(dcfg.rear&&sp.drive!=='fwd'),mechC=!!(dcfg.centre&&awd&&!motors&&!rearDisconnected),hasDiff=mechF||mechR||mechC;
     for(let i=0;i<steps;i++){
       const drive=stepPowertrain(car,controls,speed,step);
+      const reflected=sp.engineInertia?car.reflectedInertia:0;
+      const inertiaF=sp.drive==='rwd'?baseF:baseF+reflected;
+      const inertiaR=sp.drive==='fwd'?baseR:baseR+reflected;
       const escEnabled=!sp.bike&&escT&&!controls.handbrake&&speed>5;
       const liftRegen=sp.electric&&controls.throttle===0&&!reversing?sp.regenBrake*smooth((speed-1.5)/3):0;
       const regen=braking?Math.min(liftRegen,brake*.35):liftRegen;
