@@ -62,6 +62,7 @@ test('JDM GT-R road cars have their showroom output and transmissions', async ()
   const {CAR_SPECS,engineTorque,totalGearRatio} = game.simulation;
   for(const [id,mass,ps,pR,nm,tR,gears,reverse,final] of [
     ['r32',1430,280,6800,353,4400,[3.214,1.925,1.302,1,.752],3.369,4.111],
+    ['sport95',1530,280,6800,367.7,4400,[3.214,1.925,1.302,1,.752],3.369,4.111],
     ['r34',1560,280,6800,392.3,4400,[3.827,2.36,1.685,1.312,1,.793],3.28,3.545],
     ['r35',1740,480,6400,588,3200,[4.056,2.301,1.595,1.248,1.001,.796],3.383,3.7],
   ]){
@@ -72,10 +73,13 @@ test('JDM GT-R road cars have their showroom output and transmissions', async ()
     assert.equal(engineTorque(tR,sp),nm,id);
     // Check the interpolated peak between the garage's 25 rpm samples.
     const powerAt=rpm=>rpm*engineTorque(rpm,sp);
-    for(let rpm=sp.idleRpm;rpm<=sp.redline;rpm++)assert.ok(powerAt(rpm)<=powerAt(pR),id);
+    for(let rpm=sp.idleRpm;rpm<=sp.redline;rpm++){
+      assert.ok(powerAt(rpm)<=powerAt(pR),id);
+      assert.ok(engineTorque(rpm,sp)<=nm,id);
+    }
     assert.deepEqual(peaks(sp),{ps,pR,tQ:Math.round(nm),tR,pKw:ps===480?353:206},id);
   }
-  for(const rpm of [3200,4200,5200])assert.equal(engineTorque(rpm,CAR_SPECS.r35),588);
+  for(let rpm=3200;rpm<=5200;rpm++)assert.equal(engineTorque(rpm,CAR_SPECS.r35),588);
 });
 
 test('search matches localized names, prototype codes and aliases independent of UI language', async () => {
