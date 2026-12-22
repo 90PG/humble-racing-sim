@@ -197,6 +197,14 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
       const lamp=[i,rows[i][1],0,[52,389,328,216]];
       await save('headlamp',{w:492,h:324,rows:[lamp],scale:1.5,both:!!previous});
     }
+    if(code==='GE8'){
+      // Native drawing coordinates. Use the full-view camera for the detail crops.
+      const details=name==='side'?[['hatch-side',[1224,21,190,320]]]:
+        name==='top'?[['headlamp-plan',[20,63,241,183]],['hatch-plan',[1040,45,302,648]]]:[];
+      for(const [tag,crop] of details){
+        await save(tag,{w:crop[2]*2,h:crop[3]*2,rows:[[i,rows[i][1],0,crop]],scale:1,both:!!previous});
+      }
+    }
     for(const old of previous?[false,true]:[false]){
       const bytes=await page.evaluate(o=>window.trace(o),{w,h,rows:rows.slice(-1),scale:1,old});
       writeFileSync(join(checks,'overlay-'+(old?'before':'after')+'-'+name+'.png'),Buffer.from(bytes,'base64'));

@@ -70,14 +70,14 @@ def ge_bumper(skin, c, hatch, below, deck, rear, step, heel, flank, F, R):
     face,paint,fan = skin.face,skin.paint,skin.fan
     B = deck[-1]
 
-    # Continue both door planes to the tail lamp. Split the outer
-    # pressing at their intersection instead of across the wheel arch.
+    # The lamp tip sits above the door crease. Keep its painted border
+    # on the hatch plane all the way to B, then join the two door planes.
     def side_crease(h):
         x,_,z = hatch.corner(flank,h)
         return h-plane_height(F,R,B,x,z)
     turn = hatch.corner(flank,solve(side_crease,R[1]))
-    hatch.surround(skin,'tail',below[:3]+[step[-1]],deck[:3]+[turn],c.tail,centre=False)
-    paint(deck[2],deck[3],turn)
+    hatch.surround(skin,'tail',below[:3]+[step[-1]],deck,c.tail,centre=False)
+    paint(step[-1],turn,B)
     paint(R,turn,B)
 
     # The lower hatch edge, lip and bumper share the two folds under
@@ -371,14 +371,13 @@ def body(c):
     plate_pocket(skin,hatch,below,deck,c.pocket)
     if c.code=='GD3':
         shoulder,back = gd_lamp(skin,hatch,upright,below,deck,c.tail,c.glass_height,flank)
-    elif c.code=='GE8':
-        back = [*c.back,deck[2]]
     elif c.code=='GK5':
         back = c.back
         shoulder,jamb,seal = rs_lamp(skin,hatch,upright,below,deck,c.tail)
     else:
         back = c.back
-        hatch.surround(skin,'tail',below,deck,c.tail,centre=False)
+        if c.code!='GE8':
+            hatch.surround(skin,'tail',below,deck,c.tail,centre=False)
 
     y,profile,rake,base_y = c.valance
     if c.code=='GE8':
@@ -482,10 +481,10 @@ def body(c):
         paint(deck[1],back[1],back[2])
         paint(deck[1],back[2],jamb)
         paint(jamb,back[2],seal)
-    elif c.code=='GE8':
-        paint(deck[1],deck[2],back[1])
-    elif c.code=='GS4':
-        fan('paint',R,below[-1],D,B)
+    elif c.code in ('GE8','GS4'):
+        # The lower corner of the backlight reaches past the lamp fold.
+        if c.code=='GS4':
+            fan('paint',R,below[-1],D,B)
         paint(deck[1],deck[2],back[1])
         paint(back[1],deck[2],back[2])
         paint(back[2],deck[2],D)
@@ -541,7 +540,7 @@ def body(c):
     face('roof',*lip_top,*reversed(lip_under))
     face('roof',r4,lip_top[-1],lip_under[-1])
     fan('trim',lintel[0],*lip_under,lintel[-1])
-    face('trim',r4,lip_under[-1],lintel[-1])
+    face('roof' if c.code=='GE8' else 'trim',r4,lip_under[-1],lintel[-1])
     fan('glass',c.front_mid,*cowl,*reversed(front_top))
     if c.code=='GD3':
         fan('glass',lintel[0],*back[:2],lintel[-1])

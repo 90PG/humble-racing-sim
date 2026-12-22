@@ -8,6 +8,10 @@
 
 ## 车身复核
 
+[头灯俯视](checks/model-revision-headlamp-plan.png) · [后窗和尾灯侧视](checks/model-revision-hatch-side.png) · [车尾俯视](checks/model-revision-hatch-plan.png)
+
+三图左侧橙线为 `415b6a9`，右侧蓝线为修订后的游戏模型，灰线为本田线稿。头灯外角沿翼子板向后延伸 60 mm，尾灯前端向前移 60 mm、上移 34 mm。后窗下角独立于尾灯上方的折线。俯视下后杠转角仍较方，灯罩内部分区未单独建模。
+
 按[俯视线稿](checks/overlay-after-top.png)调整前后包围的收角、镜壳方向和后侧窗上缘。车身中段保留原宽，前轮拱向内收。见[俯视修订](checks/model-revision-plan.png)。
 
 机盖前缘沿灯眉抬升，后缘到前风挡之间留出雨刷槽。RS 的下格栅两端切角，低位前唇向前伸，侧裙向外翻。

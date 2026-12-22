@@ -113,6 +113,28 @@ test('GE8 plan view wraps the bumper corners and narrows the glass over the rear
   }
 });
 
+test('GE8 headlamps wrap around the outer lens in plan',()=>{
+  // X, bonnet edge and bumper edge traced from the GE plan, in mm.
+  const lamp=section('fit08',['head'],X,Z);
+  const cuts=[[450,1830,1873],[500,1740,1842],[550,1651,1806],[600,1560,1768],
+    [650,1457,1730],[675,1420,1707],[700,1386,1686],[720,1379,1665],
+    [750,1394,1632],[765,1413,1608],[780,1467,1564]];
+  for(const side of [-1,1])for(const [x,inner,outer] of cuts){
+    const z=lamp(side*x);
+    assert.ok(Math.abs(Math.min(...z)-inner)<19,'GE8 lamp inner edge at X='+side*x);
+    assert.ok(Math.abs(Math.max(...z)-outer)<21,'GE8 lamp outer edge at X='+side*x);
+  }
+});
+
+test('GE8 tail lights point forward at the waist and follow the lower hatch',()=>{
+  // Height and distance behind the axle midpoint in the side elevation.
+  const lamp=section('fit08',['tail'],Y,Z);
+  for(const [h,tip] of [[800,1764],[820,1712],[840,1665],[860,1615],[900,1564],
+    [940,1515],[980,1483],[1000,1470],[1020,1491],[1040,1524],[1060,1555],[1080,1599]]){
+    assert.ok(Math.abs(Math.max(...lamp(h))+tip)<28,'GE8 lamp silhouette at Y='+h);
+  }
+});
+
 test('GD3 and GE8 mirror caps follow the plan drawing independently of body width',()=>{
   // Stations in plan: transverse distance, trailing edge, leading edge.
   for(const [id,stations] of [
@@ -141,7 +163,7 @@ const cuts={
   },
   fit08:{
     head:[[705,445,695,1655,1810],[755,485,790,1525,1735],[815,540,785,1465,1640]],
-    tail:[[790,505,660,1760,1810],[930,540,775,1535,1785],[1020,565,715,1600,1765]],
+    tail:[[790,505,660,1760,1810],[930,540,775,1535,1785],[995,555,780,1470,1770],[1020,565,755,1495,1765]],
     plate:[825,380,52]
   },
   fit14:{
@@ -200,13 +222,33 @@ for(const [id,{head,tail,plate}] of Object.entries(cuts)){
       flat(id==='fit01'?[[1100,900],[620,1180],[320,1372]]:[[1100,1003],[620,1245],[320,1395]],1);
       flat([[1460,1330],[1510,1240],[1530,1140],[1580,1175]]);
       if(id==='fit08'){
-        flat([[1000,970],[1390,976]]);
+        // The lamp pressing now begins at Z=-1383 near the waist.
+        flat([[1000,970],[1355,976],[1375,981]]);
         flat([[1505,820],[1560,755],[1610,590],[1650,565],[1710,610]]);
         flat([[1760,350],[1815,340],[1840,340]]);
       }else{
         flat([[1000,900],[1390,920],[1420,935]]);
         flat([[1510,1240],[1490,978],[1520,955]]);
       }
+    }
+  });
+
+  if(id==='fit08')test('GE8 rear glass extends to the forward corner above each lamp',()=>{
+    const glass=first(0,1200,-2500,0,1).object;
+    assert.ok(glass!==shell.children[0]);
+    for(const side of [-1,1]){
+      for(const [h,edge] of [[1120,1633],[1200,1606],[1280,1581],[1360,1543]]){
+        const at=z=>first(side*1500,h,-z,-side,0).object;
+        assert.ok(at(edge+16)===glass&&at(edge-16)!==glass,'GE8 rear pillar at Y='+h);
+      }
+      const above=(x,z)=>{
+        ray.set(new T.Vector3(side*x/1000,2,-z/1000),new T.Vector3(0,-1,0));
+        return ray.intersectObject(shell,true)[0].object;
+      };
+      for(const [x,edge] of [[540,1563],[600,1591],[625,1609]]){
+        assert.ok(above(x,edge-20)!==glass&&above(x,edge+20)===glass,'GE8 upper seal at X='+side*x);
+      }
+      assert.ok(above(650,1642)===glass,'GE8 missing glass corner');
     }
   });
 
