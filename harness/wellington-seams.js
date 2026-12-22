@@ -34,7 +34,7 @@ const code=[
     }
     return {low,high,actual,clearance:Number.isFinite(clearance)?clearance:null};
   };`,
-  'return Object.assign(N,{game,cityRoadHeight,cityOuterHalfWidth,cityShoulderDrop,layeredRoadHeight,cityIntersectionHeight,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
+  'return Object.assign(N,{game,citySamplesNear,cityRoadHeight,cityOuterHalfWidth,cityShoulderDrop,layeredRoadHeight,cityIntersectionHeight,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
   'const nav={};',['--grades','--bridges','--landmarks'].some(arg=>process.argv.includes(arg))?read('data/nz'):'const NZ_INDEX=[];',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:NZ_INDEX,aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
@@ -698,6 +698,7 @@ async function scanNation(){
     const map=center?localRoads(...center,2000,null):N.mergedMap(true,0,0);
     if(center)map.profileCenter={x:center[0],z:center[1]};
     const {track:t}=await N.buildTrack(map);
+    if(process.argv.includes('--nav-layers'))console.log(id,'navigation layer pairs',checkNavLayers(t));
     const local=new Set(N.packs.get(id).roads.map(row=>row[0])),P=t.positions;
     if(junctions){
       const scan=require('./nz-junction-scan').scanJunctions(t,N,r=>{
@@ -748,6 +749,41 @@ async function scanNation(){
     fs.writeFileSync(file,JSON.stringify({stats,issues}));
   }
   if(process.argv.includes('--strict'))assert.equal(issues.length,0,'see '+file+' for road surface issues');
+}
+
+// Stress the global recovery search with real, closely stacked stations.
+// The route is synthetic: put both candidates outside the local pointer
+// window and vary their indices to exercise every previous stride offset.
+function checkNavLayers(track){
+  const {createRoamNav}=require('../src/js/world/road-network/roam-nav.mjs');
+  const car={speed:0},api=createRoamNav({game:{car,track}}),{nav}=api;
+  const route=Array.from({length:400},(_,i)=>i);
+  const far={x:1e8,y:0,z:1e8},points=route.map(()=>far);
+  Object.assign(nav,{points,route,cum:route,total:399,hd:route.map(()=>0),active:true});
+  const P=track.positions,near=[];
+  const pos=i=>({x:P[4*i],y:P[4*i+1],z:P[4*i+2]});
+  let pairs=0;
+  for(const rd of track.roads){
+    if(!rd.structure)continue;
+    for(let i=rd._start;i<=rd._end;i++){
+      const a=pos(i);
+      for(const j of N.citySamplesNear(a.x,a.z,6,near,track)){
+        if(track.roads[track.roadOf[j]].structure)continue;
+        const b=pos(j);
+        if(Math.abs(a.y-b.y)<4||Math.hypot(a.x-b.x,a.z-b.z)>6)continue;
+        const u=250+pairs%5,v=312+pairs%5;
+        points[u]=a;points[v]=b;
+        for(const k of [u,v]){
+          car.position=points[k];nav.ptr=0;nav.hudT=0;
+          api.navUpdate(1/60);
+          assert.equal(nav.ptr,k,'wrong deck near '+a.x+','+a.z);
+        }
+        points[u]=points[v]=far;
+        pairs++;
+      }
+    }
+  }
+  return pairs;
 }
 
 async function checkNationalStructures(){

@@ -462,3 +462,25 @@ test('sustained 15 FPS can lower resolution even with fewer than 25 samples',()=
   assert.equal(fitRoamResolution(game,slow(9000),9000,6000),6000);
   assert.equal(ratio,.8);
 });
+
+test('a new route starts its own recovery timer and progress reference',()=>{
+  const {nav,track,car}=setup();
+  nav.active=true;
+  car.spec.wheelbase=2.65;
+  car.yawRate=0;
+  const game={track,car,input:{state:{}}};
+  const {roamCtl,roamDrive}=createRoamDrive({game,nav,window:{},steeringRange:()=>.55});
+  roamDrive(.02);
+  Object.assign(roamCtl,{offLineT:1.19,rprog:5000,resetN:3,tries:1});
+  nav.route=nav.route.slice();
+  car.position.x=20;
+  let resets=0;
+  car.reset=()=>resets++;
+  roamDrive(.02);
+  assert.equal(resets,0);
+  assert.equal(roamCtl.rprog,nav.cum[nav.ptr]);
+  assert.equal(roamCtl.resetN,0);
+  assert.equal(roamCtl.offLineT,.02);
+  for(let i=0;i<60;i++)roamDrive(.02);
+  assert.equal(resets,1);
+});

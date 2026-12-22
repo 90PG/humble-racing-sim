@@ -496,3 +496,34 @@ test('a highway number excludes other routes with the same prefix',()=>{
     assert.equal(rank('SH11',query),9);
   }
 });
+
+test('a distant route reacquisition keeps the correct deck and does not skip short branches',()=>{
+  const B=loadNavSandbox();
+  const nav=vm.runInContext('nav',B);
+  const points=Array.from({length:500},(_,i)=>({x:i-300,y:0,z:0}));
+  // A viaduct passes exactly above the car. The ground lane is offset.
+  for(let i=285;i<=315;i++)points[i].y=9;
+  for(let i=390;i<=410;i++)points[i]={x:(i-402)*4,y:0,z:2};
+  const route=points.map((_,i)=>i);
+  Object.assign(nav,{active:true,ptr:0,points,route,cum:route,hd:route.map(()=>Math.PI/2),total:499,hudT:0});
+  B.game.track={nation:'nz',roam:true};
+  B.game.car.speed=10;B.game.car.yaw=Math.PI/2;
+  B.navUpdate(.02);
+  assert.equal(nav.ptr,402);
+  nav.ptr=0;B.game.car.position.y=9;
+  B.navUpdate(.02);
+  assert.equal(nav.ptr,300);
+});
+
+test('soak summaries count resets, skips and route departures separately',()=>{
+  const {soakApi,game}=loadNavSandbox();
+  game.track={samples:[]};
+  soakApi.on=true;
+  soakApi.cur={dest:{n:'test'},trace:[]};
+  for(const kind of ['reset','skip','reset','offroute'])soakApi.log(kind);
+  for(const counts of [soakApi.status(),soakApi.cur]){
+    assert.equal(counts.resets,2);
+    assert.equal(counts.skips,1);
+    assert.equal(counts.offroute,1);
+  }
+});
