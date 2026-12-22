@@ -141,7 +141,8 @@ function assembleGame(){
   game.particles=makeParticles();
   game.input=makeInput();
   addEventListener('pagehide',event=>{
-    if(!event.persisted&&game.roadWorld?.host)netSend({t:'leave',reason:'lostWorld'});
+    if(!event.persisted&&game.roadWorld?.host&&!roadSaveStandby(game.roadWorld,true))
+      netSend({t:'leave',reason:'lostWorld'});
   });
   game.audio=makeAudio();
   game.race=makeRace();

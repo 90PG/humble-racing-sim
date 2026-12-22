@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 
 export const output=process.env.OUT||'/tmp/rally-rooms';
 export const report=(name,data)=>{
@@ -14,7 +14,10 @@ export async function roomPages(run,{env={},road=false,relayUrl=null,solo=false}
   const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
   const sites=(process.env.SITE||'').split(',').filter(Boolean);
   for(const s of sites)assert.ok(['127.0.0.1','localhost'].includes(new URL(s).hostname));
-  const child=spawn(process.execPath,['server/relay.mjs',process.env.BASE||'tests'],{
+  const staged=road&&process.env.ROOM_STAGE==='1';
+  if(staged)assert.ok(process.env.BASE&&!sites.length&&!relayUrl,'use a local NZ stage with its own WebSocket');
+  const child=spawn(staged?resolve(process.env.BASE,'start.sh'):process.execPath,
+    staged?[]:['server/relay.mjs',process.env.BASE||'tests'],{
     env:{...process.env,PORT:'0',RELAY_HOST:'127.0.0.1',RELAY_ROAD_ROOMS:'1',
       RELAY_ORIGINS:sites.map(s=>new URL(s).origin).join(','),...env}});
   child.stderr.pipe(process.stderr);
@@ -38,7 +41,8 @@ export async function roomPages(run,{env={},road=false,relayUrl=null,solo=false}
       page.on('pageerror',err=>log.errors.push(String(err.stack||err).slice(0,800)));
       const url=new URL(target);
       url.search=new URLSearchParams({stage:road?'nz-wellington':'goldenport',drive:'manual',q:'low',fast:'1',
-        imagery:'0',traffic:'off',light:'day',weather:'dry',roomV2:'1',roadRoom:road?'1':'0',...query,relay:expectedRelay});
+        imagery:'0',traffic:'off',light:'day',weather:'dry',
+        ...staged?{}:{roomV2:'1',roadRoom:road?'1':'0',relay:expectedRelay},...query});
       await page.goto(String(url),{waitUntil:'domcontentloaded',timeout:120000});
       await page.waitForFunction(()=>window.__RALLY&&document.querySelector('#boot.hidden')||
         !document.querySelector('#fatal').classList.contains('hidden'),null,{timeout:150000});

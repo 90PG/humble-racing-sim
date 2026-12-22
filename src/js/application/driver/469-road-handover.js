@@ -11,37 +11,52 @@ function roadSaveStandby(w,leaving=false){
   if(handover!==1||!w.host||w.promoting||!to||net.recovering||net.state!=='racing'||
       net.ws?.readyState!==1||net.ws.bufferedAmount>65536)return;
   const now=performance.now();
-  if(!leaving&&w.sentStandby===to&&now-w.savedAt<1000)return;
+  if(!leaving&&(w.saving||w.sentStandby===to&&now-w.savedAt<1000))return;
   const drivers=w.players.filter(p=>!p.departing&&!p.pending).map(p=>({
     id:p.id,revision:p.revision,body:RallyRuntime.saveRoadBody(p.car),
     routeIndex:p.challengeAi?p.challengeRouteIndex:undefined
   }));
   const data={v:1,tick:w.clock.tick,drivers,traffic:game.traffic.saveHandover?.(RallyRuntime.saveRoadBody),
     contacts:[...w.contactAt].slice(-48),events:w.events.slice(-32),
-    challengeStart:w.challenge?.startedClock};
-  // A voluntary leave and its last checkpoint share a single ordered frame.
-  const message={t:leaving?'leave':'hostSave',round:w.clock.round,hostTerm,to,data};
-  const encoder=new TextEncoder();
-  let serialized=JSON.stringify(message);
-  if(encoder.encode(serialized).length>160*1024){
-    // Keep collisions and scheduled traffic ahead of distant ordinary trips.
-    while(data.traffic?.cars?.length&&encoder.encode(serialized).length>160*1024){
-      data.traffic.cars.length=Math.floor(data.traffic.cars.length*.85);
-      serialized=JSON.stringify(message);
-    }
-    if(encoder.encode(serialized).length>160*1024)return;
+    weather:w.forecast?.save(Date.now()),challengeStart:w.challenge?.startedClock};
+  const bytes=RallyRuntime.boundedCheckpoint(data);
+  if(!bytes)return;
+  const socket=net.ws;
+  function send(packet){
+    if(game.roadWorld!==w||net.ws!==socket||socket.readyState!==1||socket.bufferedAmount>65536||
+      net.roomV2?.hostTerm!==hostTerm||net.roomV2.standbyId!==to||!w.host)return;
+    const frame=JSON.stringify({t:leaving?'leave':'hostSave',round:w.clock.round,hostTerm,to,data:packet});
+    socket.send(frame);
+    w.savedAt=performance.now();w.sentStandby=to;w.savedBytes=new TextEncoder().encode(frame).length;
+    return true;
   }
-  net.ws.send(serialized);
-  w.savedAt=now;w.sentStandby=to;w.savedBytes=encoder.encode(serialized).length;
-  return true;
+  // A closing page cannot wait for compression. The final checkpoint and
+  // voluntary leave travel together and invalidate any earlier async encode.
+  if(leaving){w.saving=null;return send(data)}
+  const saving=w.saving=RallyRuntime.compressCheckpoint(data,bytes);
+  saving.then(packet=>{
+    if(w.saving!==saving)return;
+    w.saving=null;
+    send(packet);
+  });
 }
 function roadReceiveStandby(m){
   const w=game.roadWorld,d=m.data,room=net.roomV2;
   if(!w||w.host||w.promoting||room?.standbyId!==net.id||m.to!==net.id||
-     m.hostTerm!==room.hostTerm||m.round!==w.clock.round||d?.v!==1||
-     !Number.isSafeInteger(d.tick)||d.tick<0||d.tick>w.clock.tick+180||
-     !Array.isArray(d.drivers)||d.drivers.length>4||!Array.isArray(d.events)||!Array.isArray(d.contacts))return;
+     m.hostTerm!==room.hostTerm||m.round!==w.clock.round||
+     !Number.isSafeInteger(d?.tick)||d.tick<0||d.tick>w.clock.tick+180)return;
   if(w.standby&&w.standby.data.tick>d.tick&&w.standby.hostTerm===m.hostTerm)return;
+  if(d.v===2){
+    if(w.decoding)return;
+    w.decoding=true;
+    RallyRuntime.decompressCheckpoint(d).then(data=>{
+      w.decoding=false;
+      if(data&&game.roadWorld===w)roadReceiveStandby({...m,data});
+    });
+    return;
+  }
+  if(d.v!==1||!Array.isArray(d.drivers)||d.drivers.length>4||
+     !Array.isArray(d.events)||d.events.length>32||!Array.isArray(d.contacts)||d.contacts.length>48)return;
   w.standby=m;
 }
 function roadHostChanged(m){
@@ -58,7 +73,8 @@ function roadHostChanged(m){
   if(w&&m.state==='racing'){
     if(typeof m.paused==='boolean')netSetHostPaused(m.paused);
     if(me){
-      const snapshot=w.standby?.hostTerm===room.hostTerm-1?w.standby.data:null;
+      const snapshot=w.standby?.hostTerm===room.hostTerm-1&&
+        w.clock.tick-w.standby.data.tick<=180?w.standby.data:null;
       w.standby=null;
       w.promoting=true;
       game.input?.release?.();
@@ -159,6 +175,7 @@ async function promoteRoadHost(w,snapshot,term){
     w.adopted=game.traffic.restoreHandover?.(snapshot.traffic,w.clock.seconds+w.signalOffset,game.simulation,RallyRuntime.restoreRoadBody);
   }
   roadHostWeather(w);
+  w.forecast.restore(snapshot?.weather,w.clock.tick,Date.now());
   updateRoadClimate(w);
   if(net.challenge){
     roadChallengeApply(w,net.challenge);

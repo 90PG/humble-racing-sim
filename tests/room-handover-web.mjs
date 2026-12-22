@@ -87,8 +87,20 @@ await roomPages(async({open})=>{
   await checkpoint(second,third);
   const beforeClose=await snapshot([second,third],'second host running');
   assert.ok(beforeClose[0].tick>firstTick);
-  await second.close();
+  // Drop the socket without pagehide or leave and prevent this one test
+  // browser from reclaiming its seat. A timeout is a different path from exit.
+  const lostAt=Date.now();
+  await second.evaluate(()=>{
+    netConnect=()=>{};
+    net.ws.close(4001);
+  });
+  await third.waitForFunction(()=>net.members.some(p=>p.host&&p.away)&&net.hostAway);
+  assert.equal(await third.evaluate(()=>net.role),'guest');
   await promote(third,3);
+  const elapsed=Date.now()-lostAt;
+  assert.ok(elapsed>=Math.min(60000,Number(process.env.RELAY_RESUME_MS)||15000)-100);
+  console.log('Host grace and promotion, ms',elapsed);
+  await second.close();
   const afterSecond=await snapshot([third],'second handover');
   assert.equal(afterSecond[0].round,round);
   assert.ok(afterSecond[0].tick>=beforeClose[0].tick);

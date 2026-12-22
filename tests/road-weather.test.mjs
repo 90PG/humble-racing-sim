@@ -7,6 +7,37 @@ const anchor={lon:174.775813,lat:-41.280619,zone:'Pacific/Auckland'};
 const epoch=Date.UTC(2026,11,18,20);
 const cfg={weather:'live',traffic:'normal',time:'morning'};
 const observation=at=>({time:at,rain:.8,temp:8,cloud:.85,visibility:3500,windX:8,windZ:2,snow:false,snowFraction:0});
+test('the new host continues the dynamic sequence without an extra weather roll',()=>{
+  const a=[],b=[];
+  const first=roadWeather({seed:63,anchor,publish:e=>a.push(e)});
+  const next=roadWeather({seed:63,anchor,publish:e=>b.push(e)});
+  first.update('auto',0,epoch);
+  const state=JSON.parse(JSON.stringify(first.save(epoch+60000)));
+  assert.ok(next.restore(state,3600,epoch+60000));
+  next.update('auto',3600,epoch+60000);
+  assert.equal(b.length,0);
+  for(const tick of [10800,21600,32400]){
+    first.update('auto',tick,epoch+tick*1000/60);
+    next.update('auto',tick,epoch+tick*1000/60);
+  }
+  assert.equal(a.length,4);
+  assert.deepEqual(b,a.slice(1));
+});
+test('host migration retains the live observation and its expiry on a different clock',async()=>{
+  const first=roadWeather({seed:12,anchor,publish:()=>{},request:()=>observation(epoch)});
+  await first.update('live',0,epoch);
+  const messages=[];
+  const second=roadWeather({seed:12,anchor,publish:e=>messages.push(e),request:()=>{throw Error('offline')}});
+  const now=epoch-500000;
+  assert.ok(second.restore(first.save(epoch+590000),35400,now));
+  await second.update('live',35400,now+1000);
+  assert.equal(messages.length,0);
+  await second.update('live',36060,now+11000);
+  assert.equal(messages.at(-1).source,'cached');
+  assert.equal(messages.at(-1).observationAt,epoch);
+  await second.update('live',72060,now+611000);
+  assert.equal(messages.at(-1).source,'fallback');
+});
 test('the road host pins the anchor, waits ten minutes and falls back after twenty, then resumes',async()=>{
   const calls=[],messages=[];
   let fail=false;
