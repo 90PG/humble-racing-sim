@@ -29,7 +29,7 @@
 |---|---|---|---|---|
 | 主站 | <https://jianlou-racing-0ylw.zai.site> | `WEB_SITE=base` | 真实赛道 + 随机拉力 + 北京全市 | 页面 3.5MB + 2 包 17.5MB |
 | 日本站 | <https://japan-8peq.zai.site> | `WEB_SITE=japan` | 公开版预装东京、大阪和全国干线 | 页面 3.3MB + 全量版仅供本地使用 |
-| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD、在线影像、按需高程、四人道路房与区域车流 | `d437771` 部署包 209 个文件，ZIP 163,419,713 B，解压 175,291,195 B，最大文件 14,598,680 B |
+| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD、在线影像、按需高程、惠灵顿四人道路房、按需车流和自动接任 | `f5952e7` 共 3,444 个文件，上传 171,097,865 B，解压 182,994,874 B，最大文件 14,636,149 B |
 
 缺席内容自动隐藏：base 站无日/新索引 → 全国发车卡与地区页签不渲染（`nationShipped` 双门：索引注册
 + `CITY_WEB_PACKS` 带该国包）；japan 站无北京包 → 北京入口不可用；nz 站走 `window.WELLINGTON_HD`
@@ -76,14 +76,16 @@ node tools/publish.mjs nz --publish=2131165758393933824
 
 ### 新西兰站道路房与 ZCode 运行条件
 
+**已核对的发布**　2026-12-23 惠灵顿时间，新西兰站 `2131165758393933824` 的部署 `2135464846098685952`，函数版本 51，网页 BUILD `f5952e7`，行程目录 `trips/f5012dfd1a66b324`。旧版 `d437771` 对应部署 `2135438214013116416`。本次仅更新新西兰站，主站及日本站保持原状。 两端在公网实际跨过 300 秒后恢复，先后完成主动离开和超时交接，见[公网证据](../reference/惠灵顿大区联机与NPC实施手册.md#trip-results)。
+
 新西兰站用同一端口提供地图、导航和同源 `/ws`。邀请码在新西兰站使用，最多四人。主站和日本站仍使用主站中继。对照[构建脚本](./build-wellington-stage.js)、[旧版运行记录](../reference/惠灵顿大区联机与NPC实施手册.md#traffic-evidence)与[按需版实测](../reference/惠灵顿大区联机与NPC实施手册.md#trip-results)排查。先读取网页的 `window.BUILD.hash`，再按构建模式选择检查项。
 
 | 状态 | 适用范围与行为 | 验证办法 |
 |---|---|---|
 | 站点进程 | [ZCode Sites 官方说明](https://zcode.z.ai/cn/docs/agents#部署为网站)列明单个 HTTP 服务、1 vCPU、1 GB 内存。`/data` 重启清空，未给出固定的无访问休眠时长 | 仅常驻版记录相同 BUILD 下两次开局的 `residentSeconds` 和服务端时间，期间关闭自己的连接。时钟回退需查部署及实例日志，不能仅凭两次读数断言原因 |
 | WebSocket | [官方部署指南](https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/packages/zcode-site-plugin/skills/site-deploy/references/app-types.md#platform-specifics-for-every-server)写明请求有 300 秒上限。一次持续收发的公网连接在 300.34 秒关闭 | 保持原页面，观测 `resume → resumed`、原席位、轮次、天气和车辆基线。中继默认保座 15 秒，客户端重试窗口 14.5 秒。连续开两次新房不能验证重连 |
-| 常驻模式 `resident` | 已发布的 `d437771` 中， `start.sh` 设置 `RELAY_ROAD_ROOMS=1`、`RELAY_ROAD_CAPACITY=4` 和 `RELAY_RESIDENT_GRAPH`。一份 `wellington-traffic.gz` 供该进程内各房共享。进程存活即可推进，无需浏览器保活 | 默认每 30 秒写一次 `RELAY_RESIDENT_STATE`。路径为 `${TMPDIR:-/tmp}/nz-wellington/traffic.json`，必须在站点目录外。可用检查点须匹配图与配置，重启最多追赶 60 秒。容器更换时可能从模拟 08:00 重建 |
-| 按需模式 `trips` | 从 `148bd95` 起可用。`start.sh` 清除两个 `RELAY_RESIDENT_*` 环境变量，保留同源中继。单机实况和房主在 Web Worker 内读取附近行程。空房没有逐车模拟、区域图或存档 | 核对 `trips/<版本>/list.json`、Worker 与分片请求。客机不启动第二份近车模拟。房主主动离开或保座到期，按加入顺序自动转给在线且已加载的玩家。最后一人离开或过期释放本房事件 |
+| 常驻模式 `resident` | 旧版 `d437771` 的 `start.sh` 设置 `RELAY_ROAD_ROOMS=1`、`RELAY_ROAD_CAPACITY=4` 和 `RELAY_RESIDENT_GRAPH`。一份 `wellington-traffic.gz` 供该进程内各房共享。进程存活即可推进，无需浏览器保活 | 默认每 30 秒写一次 `RELAY_RESIDENT_STATE`。路径为 `${TMPDIR:-/tmp}/nz-wellington/traffic.json`，必须在站点目录外。可用检查点须匹配图与配置，重启最多追赶 60 秒。容器更换时可能从模拟 08:00 重建 |
+| 按需模式 `trips` | `f5952e7` 正在使用。`start.sh` 清除两个 `RELAY_RESIDENT_*` 环境变量，保留同源中继。单机实况和房主在 Web Worker 内读取附近行程。空房没有逐车模拟、区域图或存档 | 核对 `trips/<版本>/list.json`、Worker 与分片请求。客机不启动第二份近车模拟。房主主动离开或保座到期，按加入顺序自动转给在线且已加载的玩家。最后一人离开或过期释放本房事件 |
 
 **本地验证**　按需版使用已提交代码和本机地图。普通预览与发布包的入口有别。测试发布包需实际运行下述 `start.sh`。
 
@@ -105,7 +107,7 @@ RELAY_HOST=127.0.0.1 PORT=8148 RELAY_RESIDENT_STATE="$D/traffic.json" \
 
 **选择版本**　省略 `--traffic` 时，构建器在选定快照有行程编译器时使用 `trips`。旧快照仍按原能力构建。显式指定不支持的模式会失败。需要回退时选定原提交和同版地图，核对产物与线上 BUILD。直接删除环境变量不能给旧版补齐分片和 Worker。
 
-**上线预算**　本机 ZCode Sites 工具在本轮检查时对上传的 tar.gz、展开和单文件分别限制 200、400、25 MiB，另有 20,000 个文件和深度 32 的上限。200 MiB 等于 209,715,200 B。项目的 ZIP 预检与实际上传采用不同格式，要同时核对。候选 `9911aba` 的项目 ZIP 为 171,513,683 B，上传体 171,094,289 B，展开 182,992,807 B，3,444 个文件，最大 14,634,082 B。上传体为本地试打包结果。扩大至全国还要考虑文件数量与请求开销，不能按大区数直接复制整套分片。站外扩展包只在玩家电脑选取，其文件不进入网站上传目录，详见[部署与扩展包计划](../reference/主站与本地扩展包计划.md)。
+**上线预算**　本机 ZCode Sites 工具在本轮检查时对上传的 tar.gz、展开和单文件分别限制 200、400、25 MiB，另有 20,000 个文件和深度 32 的上限。200 MiB 等于 209,715,200 B。项目的 ZIP 预检与实际上传采用不同格式，要同时核对。`f5952e7` 的项目 ZIP 为 171,514,152 B，ZCode 实际上传体 171,097,865 B。扩大至全国还要考虑文件数量与请求开销，不能按大区数直接复制整套分片。站外扩展包只在玩家电脑选取，其文件不进入网站上传目录，详见[部署与扩展包计划](../reference/主站与本地扩展包计划.md)。
 
 ### 各站构建补充
 

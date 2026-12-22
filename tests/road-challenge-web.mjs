@@ -4,12 +4,14 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {roomPages,create,joinRoom,configure,readyAll,action,report} from './fixtures/room-pages.mjs';
+import {useLambtonTimetable,lambtonBus} from './fixtures/road-room.mjs';
 
 const out=process.env.OUT||'/tmp/wellington-w24-web';
 mkdirSync(out,{recursive:true});
 const evidence={startedAt:new Date().toISOString(),status:'running',steps:[]};
 await roomPages(async({open,pages})=>{
   const [host,guest,late]=await Promise.all([open(),open(),open()]);
+  const scheduled=(await Promise.all([host,guest,late].map(useLambtonTimetable))).every(Boolean);
   evidence.browser=await host.evaluate(()=>({version:navigator.userAgent,
     challengePresets:Object.keys(RallyRuntime.ROAD_CHALLENGES||{})}));
   const code=await create(host,'nz-wellington');
@@ -20,16 +22,27 @@ await roomPages(async({open,pages})=>{
   await Promise.all([host,guest].map(page=>page.waitForFunction(()=>
     net.fleetReady&&game.roadWorld&&game.race.state==='racing'||net.err,null,{timeout:180000})));
   assert.equal(await host.evaluate(()=>net.err),'');
-  await host.waitForFunction(()=>game.traffic?.population.length>=40&&
-    game.traffic.population.some(p=>p.busLine&&p.serviceId),null,{timeout:180000});
+  await host.waitForFunction(service=>{
+    const flow=game.traffic;
+    if(!service)return flow?.population.length>=40&&flow.population.some(p=>p.busLine&&p.serviceId);
+    // A time-based room only instantiates scheduled traffic in the current
+    // window. Check a real bus and moving local traffic, not the old pool size.
+    return flow?.tripFeed?.stats.accepted>=2&&flow.cars.some(p=>p.serviceId===service)&&
+      flow.cars.some(p=>!p.busLine&&p.residentId!=null&&p.speed>2);
+  },scheduled?lambtonBus:null,{timeout:180000});
   const before=await host.evaluate(()=>({traffic:game.traffic?.population.length||0,
+    source:game.traffic?.tripFeed?.stats,regional:game.traffic.population.filter(p=>p.residentId!=null).length,
     buses:game.traffic?.population.filter(p=>p.busLine&&p.serviceId).map(p=>({id:p.id,
       serviceId:p.serviceId,tripId:p.tripId,stops:p.serviceStops?.length||0,
       nextStop:p.nextStop,atStop:!!p.atStop,
       distanceToNextStop:p.serviceStops?.[p.nextStop]?p.serviceStops[p.nextStop].meter-p.mileage:null}))||[],
     busStopCount:game.roadWorld.events.filter(e=>e.type==='bus-stop').length}));
   evidence.steps.push({step:'road-room-ready',before});
-  assert.ok(before.traffic>=40,'the shared social-traffic system should be running before the challenge');
+  if(scheduled){
+    assert.ok(before.source.accepted>=2&&before.source.failed===0);
+    assert.ok(before.regional===before.traffic&&before.regional>=2);
+    assert.ok(before.buses.some(bus=>bus.serviceId===lambtonBus&&bus.stops>0));
+  }else assert.ok(before.traffic>=40,'the shared social-traffic system should be running before the challenge');
 
   await host.locator('#hud-pause').click({timeout:15000});
   await host.locator('[data-net="challengeStart"]').waitFor({state:'visible',timeout:15000});
@@ -77,14 +90,14 @@ await roomPages(async({open,pages})=>{
   assert.ok(!waiting.participants.includes(waiting.id));
 
   const challengeTick=await host.evaluate(()=>game.roadWorld.clock.tick);
-  const busId=before.buses[0]?.id;
+  const busId=(scheduled?before.buses.find(b=>b.serviceId===lambtonBus):before.buses[0])?.id;
   await host.waitForFunction(({id,afterTick})=>{
     const w=game.roadWorld,bus=game.traffic.population.find(p=>p.id===id);
     return !!bus?.atStop||w.events.some(e=>e.type==='bus-stop'&&e.id===id&&e.tick>=afterTick);
   },{id:busId,afterTick:challengeTick},{timeout:180000});
-  const social=await host.evaluate(()=>{
+  const social=await host.evaluate(busId=>{
     const flow=game.traffic,w=game.roadWorld;
-    const bus=flow.population.find(p=>p.busLine&&p.serviceId);
+    const bus=flow.population.find(p=>p.id===busId&&p.busLine&&p.serviceId);
     const ordinary=flow.population.find(p=>!p.busLine&&!p.challengeAi&&p.trip?.edges?.length>5&&p.speed>2);
     return {population:flow.population.length,ids:new Set(flow.population.map(p=>p.id)).size,
       bus:bus&&{id:bus.id,tripId:bus.tripId,serviceId:bus.serviceId,stops:bus.serviceStops?.length||0,
@@ -93,7 +106,7 @@ await roomPages(async({open,pages})=>{
       ordinary:ordinary&&{id:ordinary.id,tripId:ordinary.tripId,mileage:ordinary.mileage,
         position:{x:ordinary.x,z:ordinary.z}},
       challenge:w.challenge.phase,elapsed:w.clock.seconds-w.challenge.startedClock};
-  });
+  },busId);
   evidence.steps.push({step:'social-traffic-during-challenge',social});
   assert.ok(social.bus,'the active challenge must retain its existing scheduled bus');
   assert.ok(social.bus.stops>0,'the bus must retain its published stop schedule');

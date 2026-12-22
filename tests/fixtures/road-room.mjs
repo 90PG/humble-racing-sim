@@ -3,6 +3,22 @@ import {create,joinRoom,readyAll,action,configure} from './room-pages.mjs';
 import assert from 'node:assert/strict';
 
 export const onAll=(pages,fn,arg)=>Promise.all(pages.map(p=>p.evaluate(fn,arg)));
+// Pick a repeatable weekday approach to Lambton Quay for bus tests. Only
+// the test clock is set here. The real worker, tiles, route matching and
+// stop handling still have to produce the expected service in the browser.
+export const lambtonBus='Metlink 21/a/20803/28200';
+export async function useLambtonTimetable(page){
+  return page.evaluate(()=>{
+    if(!window.NZ_TRIPS)return false;
+    const start=openRoadWorld;
+    openRoadWorld=message=>{
+      const utc=Date.parse('2026-12-16T07:57:30+13:00');
+      net.environment={...net.environment,epoch:utc,utc,hour:7+57.5/60};
+      return start({...message,seed:23,room:{...message.room,epoch:utc}});
+    };
+    return true;
+  });
+}
 export async function openDriver(open,id,extra={},drawEvery=30){
   const query={...roadQuery(id),...extra};
   delete query.autostart;

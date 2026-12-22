@@ -6,7 +6,7 @@
 
 **长期方向，后续开发先读**　[主站、新西兰全国联机与本地扩展包计划](./主站与本地扩展包计划.md)是跨会话的范围依据。目标是主站默认新西兰，电脑用户可从其他渠道取得地图包、车型包，在网页选择安装。联机架构最终适用于新西兰全国和其他站点。先验证新西兰。日本的地图生成规则另定，本阶段不动日本站。
 
-**当前选择**　首个发布版 `d437771` 推进全区常驻车流。自 `148bd95` 起，新西兰站构建可按时刻重建当前行程，空房停算。[第 8 节](#on-demand)规定单机和房主如何分工、自动接任和清理事件。[验证记录](./惠灵顿大区联机与NPC实施手册.md#trip-results)区分本机测试、实况校准和公开部署。核对现网请看[站点说明](../tools/sites.md#nz-road-runtime)。
+**当前选择**　新西兰站 `f5952e7` 已上线按时刻重建和自动接任。空房停算，旧版 `d437771` 留作回退。[第 8 节](#on-demand)规定单机和房主如何分工、自动接任和清理事件。[验证记录](./惠灵顿大区联机与NPC实施手册.md#trip-results)区分本机测试、实况校准和公开部署。核对现网请看[站点说明](../tools/sites.md#nz-road-runtime)。
 
 **执行入口**　[常驻版实现 W25–W36](./惠灵顿大区联机与NPC实施手册.md#resident-results) · [按需重建任务 W37–W46](./惠灵顿大区联机与NPC实施手册.md#on-demand) · [历史实验与边界](./惠灵顿大区联机与NPC实施手册.md#traffic-evidence) · [ZCode 运行和恢复](../tools/sites.md#nz-road-runtime)。
 
@@ -29,13 +29,13 @@
 
 ## 2. 已发布的道路房与下一步
 
-| 仓库依据 | 新西兰站 `d437771` | 下一版需要保留或补齐的能力 |
+| 仓库依据 | 新西兰站 `f5952e7` | 继续保留或补齐的能力 |
 |---|---|---|
-| [站点说明](../tools/sites.md#nz-road-runtime)、[新西兰打包](../tools/build-wellington-stage.js) | 新西兰站同端口提供网站、导航、`/ws` 和区域交通。主站和日本站另共用主站中继 | 保留新西兰同源中继、站内房间码和版本检查。按需模式单独核算路线分片的体积与缓存 |
+| [站点说明](../tools/sites.md#nz-road-runtime)、[新西兰打包](../tools/build-wellington-stage.js) | 新西兰站同端口提供网站、导航、`/ws` 和静态行程分片。主站和日本站另共用主站中继 | 保留新西兰同源中继、站内房间码和版本检查。按需模式单独核算路线分片的体积与缓存 |
 | [房间面板](../src/js/presentation/hud/531-room.js)、[联机模块](../src/js/infrastructure/network/466-netplay.js) | 可选择房间天气、时段和车流。单机 `traffic=live` 在创建道路房时映射为 `auto` | 让玩家区分时段、天气观测、历史流量与实时事件。房主选用的数据版本随房间同步 |
-| [中继](../server/relay.mjs) | 道路房可中途加入，短断默认保座 15 秒，原房主页面恢复时可重发基线 | 明示本局采用的交通来源，恢复时核对轮次、地图和行程版本。空房无需保存私人事故 |
-| [房间环境](../src/js/application/weather/room-environment.mjs)、[实况数据](../src/js/infrastructure/live-environment.mjs) | 房间环境按统一时钟推进。单机可读 NZTA 历史流量和道路事件。区域服务使用独立模拟日 | 实况基准车流按惠灵顿日历和房间时间求值，暂停、切换时段及日光节约时间切换均可重放 |
-| [车流](../src/js/world/road-network/traffic.mjs)、[房主接管](../src/js/application/driver/461-traffic.js)、[渲染](../src/js/presentation/three-renderer/traffic-cars.mjs) | 服务端维护全区，房主按所有真人位置接管近车，客机接收附近车辆。屏幕可见性与物理接触已分开 | 允许另一种基准车流来源。保留房主的路口队列、行程去重和碰撞。远景可单独关闭 |
+| [中继](../server/relay.mjs) | 道路房可中途加入，短断默认保座 15 秒，原房主恢复后重发基线。主动退出或超时则由中继选择仍在线且已加载的接任者 | 明示本局采用的交通来源，恢复时核对轮次、地图和行程版本。空房无需保存私人事故 |
+| [房间环境](../src/js/application/weather/room-environment.mjs)、[实况数据](../src/js/infrastructure/live-environment.mjs) | 房间环境按统一时钟推进。单机可读 NZTA 历史流量和道路事件。班表采用惠灵顿本地日历 | 继续用暂停、切换时段及夏令时切换做回归，实际分时流量仍需校准 |
+| [车流](../src/js/world/road-network/traffic.mjs)、[房主接管](../src/js/application/driver/461-traffic.js)、[渲染](../src/js/presentation/three-renderer/traffic-cars.mjs) | 房主查询各玩家附近的行程并接管近车，客机接收附近车辆。屏幕可见性与物理接触已分开 | 扩区前验证行程版本、道路和跨界身份。保留房主的路口队列、行程去重和碰撞。远景可单独关闭 |
 
 **房主承担的工作**　真人输入、路权、近场车辆和碰撞由房主浏览器统一计算，中继管理成员、权限、版本和转发。房主设备性能、上行带宽和页面后台节流会影响全房。成绩仅供房内娱乐。
 
