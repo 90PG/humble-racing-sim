@@ -61,6 +61,9 @@ const factory={
   sv650:spoke(5,[[.16,0,.065],[.48,0,.041],[.93,0,.052]],{hub:.2,dish:.035,lugs:1}),
   gsxr750:spoke(3,[[.19,0,.091],[.5,.068,.058],[.95,.135,.074]],{hub:.21,dish:.042,lugs:1}),
   vstrom650:mesh(16,.186,{hub:.21,dish:.06,lip:.071,lugs:1}),
+  // Launch Edition polished Rattler, six fasteners and five broad spokes.
+  vipervx:spoke(5,[[.27,0,.154],[.44,0,.097],[.76,0,.073],[.96,0,.126]],
+    {hub:.327,lugs:6,lip:.066,dish:.10,ridge:.38,flangeHeight:.017}),
   c6z06:twins(5,[[.25,.059,.055],[.44,.085,.047],[.77,.145,.042],[.98,.19,.062]],{dish:.107}),
   f458italia:spoke(5,[[.24,0,.146],[.43,0,.095],[.84,0,.055],[.99,0,.085]],{dish:.088,ridge:.48}),
   f458speciale:twins(5,[[.25,.067,.05],[.51,.098,.037],[.80,.152,.032],[.98,.235,.045]],{dish:.116,lip:.037}),
@@ -148,6 +151,9 @@ function vents(count,hub,lip,details={}){
     [.92-lip,0,half*.97],[1-lip,0,half*1.65]],{hub,lip,step:.043,...details});
 }
 const silver=0xc4c9d0,graphite=0x666e78,black=0x424952,white=0xe1e2df,gold=0xcda461;
+// 2013 SRT Viper brochure, wheels 4 and 5 share the Venom forging.
+const venom=machined=>twins(6,[[.30,.071,.066],[.44,.086,.049],[.74,.137,.037],[.96,.185,.063]],
+  {hub:.322,lip:.058,dish:.112,flangeHeight:.017,color:graphite,machined});
 const factoryOptions={
   e60535d:[blade(10,.067,.04,{ridge:.36}),mesh(10,.318,{lip:.101}),pair(5,.193,.056,{channel:true,color:graphite})],
   cl7:[blade(5,.105,.073,{color:white}),pair(7,.148,.039,{lip:.086}),blade(10,.068,.05,{sweep:.083,color:graphite})],
@@ -171,6 +177,12 @@ const factoryOptions={
   r1:[blade(7,.05,.033,{hub:.21,sweep:.107}),pair(3,.212,.053,{hub:.19}),blade(10,.039,.028,{hub:.213,color:gold})],
   cf450sr:[pair(5,.191,.034,{hub:.193}),blade(6,.065,.041,{hub:.21}),blade(3,.083,.088,{hub:.205,sweep:.103})],
   zx820rr:[blade(5,.063,.035,{hub:.202,sweep:.095}),pair(5,.168,.03,{hub:.197}),blade(9,.043,.031,{hub:.21,color:silver})],
+  vipervx:[
+    venom(true),venom(false),
+    // Sidewinder II has a narrow slot before the late Y split.
+    twins(6,[[.31,.061,.043],[.50,.059,.032],[.61,.046,.045],[.71,.083,.032],[.96,.221,.041]],
+      {hub:.332,lip:.048,dish:.116,flangeHeight:.017,color:black})
+  ],
   c6z06:[
     blade(5,.113,.064,{lip:.048,ridge:.34}),
     pair(5,.27,.041,{color:graphite,channel:true,dish:.119}),

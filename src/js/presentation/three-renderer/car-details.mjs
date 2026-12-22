@@ -400,6 +400,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'e90323':
     case 'f60jcw':
     case 'f45tourer':
+    case 'vipervx':
     case 'f458italia':
     case 'f458speciale':
     case 'm3g80':
@@ -428,12 +429,17 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       }
       if(mesh.metal){
         const metal=new T.MeshStandardMaterial({color:0x939ea5,roughness:.4,metalness:.58});
-        carFacets(parent,carMeshPart(mesh,'metal'),metal).castShadow=false;
+        const inlay=carFacets(parent,carMeshPart(mesh,'metal'),metal);
+        inlay.name='Metal trim';
+        inlay.castShadow=false;
       }
-      // Speciale 的条纹按机盖、车顶和尾盖的折线分面。车顶条纹随顶板隐藏。
-      if(mesh.blue)for(const [part,roofPart,color] of [['blue','roofBlue',0x244178],['white','roofWhite',0xf1eee4]]){
+      // Speciale 蓝白条纹和 Viper 双白条纹共用材质分组。车顶条纹随顶板隐藏。
+      if(mesh.white)for(const [part,roofPart,color] of [['blue','roofBlue',0x244178],['white','roofWhite',0xf1eee4]]){
+        if(!mesh[part])continue;
         const material=new T.MeshStandardMaterial({color,roughness:.52});
-        carFacets(parent,carMeshPart(mesh,part),material).castShadow=false;
+        const band=carFacets(parent,carMeshPart(mesh,part),material);
+        band.name='Body stripe';
+        band.castShadow=false;
         const stripe=carFacets(parent,carMeshPart(mesh,roofPart),material);
         stripe.castShadow=false;
         stripe.userData.hideInHoodView=true;

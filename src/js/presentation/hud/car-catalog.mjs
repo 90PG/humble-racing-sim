@@ -33,6 +33,7 @@ export const CAR_CATALOG = {
   r1:          model('bike',   'yamaha',      'bike',     'na'),
   cf450sr:     model('bike',   'cfmoto',      'bike',     'na'),
   zx820rr:     model('bike',   'zxmoto',      'bike',     'na'),
+  vipervx:     model('race',    'dodge',     'coupe',    'na'),
   c6z06:       model('race',    'chevrolet', 'coupe',    'na'),
   f458italia:  model('race',    'ferrari',   'coupe',    'na'),
   f458speciale:model('race',    'ferrari',   'coupe',    'na'),
@@ -102,7 +103,7 @@ export const CAR_CATALOG = {
 export const CAR_BRAND_ORDER = [
   'bmw', 'mercedes', 'audi', 'porsche', 'volkswagen', 'mini',
   'toyota', 'honda', 'mazda', 'nissan', 'subaru', 'suzuki', 'mitsubishi', 'yamaha', 'isuzu', 'fuso', 'adl',
-  'ferrari', 'bcs', 'chevrolet', 'ford',
+  'ferrari', 'bcs', 'chevrolet', 'dodge', 'ford',
   'cfmoto', 'zxmoto',
   'makara',
 ];
@@ -113,7 +114,7 @@ export const CAR_FACETS = {
   body: ['coupe', 'roadster', 'sedan', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'semi', 'tractor', 'bike', 'bicycle'],
   drive: ['fwd', 'rwd', 'awd'],
   engine: ['na', 'turbo', 'supercharged', 'hybrid', 'electric', 'pedal'],
-  cylinders: ['1', '2', '3', '4', '5', '6', '8', 'rotary', '0', 'pedal'],
+  cylinders: ['1', '2', '3', '4', '5', '6', '8', '10', 'rotary', '0', 'pedal'],
   power: ['0', ...limits.power.map(String)],
   weight: ['0', ...limits.weight.map(String)],
   upgrades: ['stock', 'upgraded'],

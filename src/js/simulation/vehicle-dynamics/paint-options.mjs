@@ -121,6 +121,9 @@ export const CAR_PAINTS={
     paint('blu-tour-de-france','Blu Tour de France','环法蓝','#284e78'),
     paint('rosso-mugello','Rosso Mugello','穆杰罗红','#8f2830'),
   ]),
+  vipervx:model('https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2013_SRT_Viper_ViperGTS_FA.pdf#page=6',[
+    paint('gts-blue','GTS Blue / Bright White stripes','GTS 蓝 · 亮白双条纹','#104eb7',true),
+  ]),
   c6z06:model('https://www.corvsport.com/corvette-models/corvette-generations/c6-corvette-hub/2006-corvette-research/',[
     paint('le-mans-blue','Le Mans Blue Metallic','勒芒蓝','#265d96',true),
     paint('machine-silver','Machine Silver Metallic','机械银','#b9c0c5'),

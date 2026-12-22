@@ -24,7 +24,7 @@ export const trafficValues={
   campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
   ek9:35,fd2:48,wrxsti:38,wrx:40,cayman987:16,gt86:30,gr86:42,rx8:46,gryaris:48,s2000:53,broncoraptor:92,
   fit01:24,fit08:26,fit14:28,fit20:30,
-  c6z06:95,m3g80:110,sq7:97,x7g07:82,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
+  c6z06:95,vipervx:285,m3g80:110,sq7:97,x7g07:82,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
 };
 let totalWeight=0;
 const fleet=Object.entries(trafficValues).map(([type,value])=>{

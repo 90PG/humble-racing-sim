@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viper GTS · VX I 轮廓复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#142238;font:15px/1.55 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:32px 4%}header,nav,.bar,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}h1{font-size:clamp(25px,4.1vw,44px);line-height:1;letter-spacing:-.04em;margin:9px 0}small,output{font:600 12px/1.55 ui-monospace,monospace;color:#315277;letter-spacing:.06em}h1:before{content:"";display:inline-block;width:.28em;height:.75em;border-inline:.16em solid #1458bb;transform:skew(-16deg);margin-right:.38em}button,select{font:inherit;color:inherit;border:1px solid #cbd6e1;background:white;border-radius:7px;cursor:pointer;padding:7px 13px}button:hover{border-color:#125abb}button[aria-pressed=true]{color:white;background:#124d9f;border-color:#124d9f}nav{border-bottom:1px solid #cbd6e1;padding-bottom:16px}.bar{margin:14px 0}.bar[hidden]{display:none}.bar>label{display:flex;gap:9px;align-items:center}input{accent-color:#125abb;min-width:70px;width:clamp(100px,18vw,255px)}figure{background:#e8edf2;position:relative;overflow:hidden;margin:0;border-radius:12px;display:grid;place-items:center;min-height:230px}img{display:block;grid-area:1/1;max-width:100%;max-height:66vh;object-fit:contain;width:100%}figure.photo img{aspect-ratio:1220/813}figure.photo #base{filter:brightness(.87)}figure.photo.solo #base{filter:none}img[hidden]{display:none}footer{justify-content:space-between;color:#50667f;font-size:13px;margin-top:14px}a{color:#124d9f}#note{max-width:780px}#switches{margin-left:auto}#turn{touch-action:pan-y;cursor:ew-resize}@media(max-width:690px){main{padding:19px 12px}button,select{padding:6px 9px}nav,.bar{gap:5px}#switches{margin-left:0}figure{min-height:120px}}
+</style>
+<main>
+<header><div><small>2013　 SRT　 /　 VX I</small><h1>Viper GTS</h1></div><div><strong>Launch Edition</strong><br><small>GTS BLUE　/　BRIGHT WHITE</small></div></header>
+<nav id="tabs"><button>环视</button><button>实车叠图</button><button>四视线稿</button><button>光照检查</button><small id="switches">500 TRI　·　8.4 L V10</small></nav>
+<div class="bar" id="orbit"><button id="prev" aria-label="上一个角度">←</button><label>方位<input id="angle" type="range" min="0" max="23" value="3"><output id="degrees"></output></label><button id="next" aria-label="下一个角度">→</button><select id="pitch" aria-label="俯角"><option value="4">低机位 · 4°</option><option value="24">高机位 · 24°</option></select></div>
+<div class="bar" id="photo" hidden><select id="shot" aria-label="照片机位"><option value="1">左前</option><option value="4">右前</option><option value="5">正面</option><option value="2">左侧</option><option value="3">右侧</option><option value="10">左后</option><option value="11">后面</option></select>
+<select id="layer" aria-label="叠图内容"><option value="after">修后轮廓</option><option value="before">初版轮廓</option><option value="model">游戏车身</option><option value="solo">实车原图</option></select>
+<label>叠图浓度<input type="range" id="alpha" min="0" max="100" value="95"></label></div>
+<div class="bar" id="plan" hidden><select id="view" aria-label="正交视角"><option value="side">侧视</option><option value="top">俯视</option><option value="front">正视</option><option value="rear">后视</option></select><select id="pass" aria-label="版本"><option value="after">修后叠图</option><option value="before">初版叠图</option><option value="model">游戏投影</option><option value="source">原始分图</option></select></div>
+<div class="bar" id="light" hidden><select id="camera" aria-label="灯光机位"><option value="49">前斜</option><option value="132">后斜</option></select><label>主光方向<input id="sun" type="range" min="0" max="2" value="0"></label></div>
+<figure id="turn"><img id="base" alt="Viper GTS 游戏装配"><img id="over" alt="模型叠图" hidden></figure>
+<footer><span id="note"></span><a id="original" target="_blank">打开当前大图 ↗</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),get=id=>el(id).value;
+const modes=['orbit','photo','plan','light'];
+const refs={1:'front-left',2:'side-left',3:'side-right',4:'front-right',5:'front',10:'rear-left',11:'rear'};
+const buttons=[...el('tabs').querySelectorAll('button')];
+let mode=0;
+function draw(){
+  const name=modes[mode],base=el('base'),over=el('over'),dir='model-views/';
+  let src='',second='',note='';
+  modes.forEach((k,i)=>{el(k).hidden=i!==mode;buttons[i].setAttribute('aria-pressed',String(i===mode))});
+  el('turn').className=name;
+  if(name==='orbit'){
+    const yaw=get('angle')*15;
+    el('degrees').value=yaw+'°';
+    src=dir+'orbit-'+get('pitch')+'-'+yaw+'.webp';
+    note='左右拖动车身，每格 15°。正前为 0°，车尾为 180°。';
+  }else if(name==='photo'){
+    const k=get('shot'),layer=get('layer');
+    src='../photos/'+refs[k]+'.jpg';
+    if(layer!=='solo')second=dir+k+(layer==='model'?'':'-'+layer)+'.webp';
+    if(layer==='solo'||get('alpha')==='0')el('turn').classList.add('solo');
+    over.style.opacity=get('alpha')/100;
+    note='青色为游戏可见边界。照片保留原始透视，轮心和车身特征点用于估算机位。';
+  }else if(name==='plan'){
+    const k=get('view'),pass=get('pass');
+    src=(pass==='source'?'../':pass==='model'?'model-':'overlay-'+pass+'-')+k+'.png';
+    note='蓝线为游戏可见边界。正后视按车宽、侧视按轴距、俯视按车长分别等比标定。';
+  }else{
+    src=dir+'light'+get('camera')+'-'+get('sun')+'.webp';
+    note='切换三组主光方向，检查灯角、翼子板和玻璃反光。';
+  }
+  base.alt=name==='photo'?'2013 GTS Launch Edition 实车':'Viper GTS · '+buttons[mode].textContent;
+  base.src=src;
+  over.hidden=!second;
+  if(second)over.src=second;
+  el('note').textContent=note;
+  el('original').href=src;
+  el('original').textContent=mode===1?'打开原始照片 ↗':'打开当前大图 ↗';
+}
+buttons.forEach((b,i)=>b.onclick=()=>{mode=i;draw()});
+document.querySelectorAll('input,select').forEach(c=>c.oninput=draw);
+function step(n){el('angle').value=(+get('angle')+n+24)%24;draw()}
+el('next').onclick=()=>step(1);
+el('prev').onclick=()=>step(-1);
+const stage=el('turn');
+let start=0;
+stage.ondragstart=e=>e.preventDefault();
+stage.onpointerdown=e=>{if(!mode){start=e.clientX;stage.setPointerCapture(e.pointerId)}};
+stage.onpointermove=e=>{
+  if(!mode&&stage.hasPointerCapture(e.pointerId)){
+    const n=Math.trunc((e.clientX-start)/22);
+    if(n){start+=n*22;step(n)}
+  }
+};
+draw();
+</script>
+</html>

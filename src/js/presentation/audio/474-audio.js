@@ -73,6 +73,15 @@ const ENGINE_SOUND={
   fv2653:shogunSound(1.76),fp1640:shogunSound(1.64),
   mt03:bikeSound(false,.59,[0,180]),monkey125:bikeSound(false,.46,[0]),mc22:bikeSound(true,.51),
   sv650:bikeSound(false,.72),gsxr750:bikeSound(true,.49),vstrom650:bikeSound(false,.90),
+  vipervx:{
+    // Odd-fire 90° V10 with independent side pipes.
+    bus:.54,drive:3.45,jitter:.8,banks:[[[0,144,288,432,576],1,0],[[90,234,378,522,666],.78,0]],
+    pitchRpm:[650,6400,6450],body:205,bodyGain:[5.3,2.4],resonance:440,resonanceGain:1.25,
+    mechanical:.026,muffleScale:.70,
+    exhaust:{bank:1.35,bankB:1.38,collector:.89,refl:.46,damp:.56,muffler:[.40,.28,.18],
+      crossoverMix:0,tailpipes:[.63,.65]},
+    gas:1.17,inertia:.5
+  },
   c6z06:{
     bus:.56,drive:3.7,
     jitter:1.0, // 循环间燃烧抖动指数（旧 pulse.j 口径，下同）

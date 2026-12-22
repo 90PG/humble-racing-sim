@@ -26,6 +26,7 @@ const VEHICLE_FACES={
   r1:           {layout:'arc',tach:15,accent:'#87c9ff'},
   cf450sr:      {layout:'inverse',tach:12,accent:'#65f0eb'},
   zx820rr:      {layout:'arc',tach:14,accent:'#ff7864'},
+  vipervx:      {layout:'viper',speed:360,tach:7,accent:'#609bff',needle:'#ff5047',italic:true},
   c6z06:        {layout:'corvette',speed:340,tach:8,accent:'#9be4ff',italic:true},
   f458italia:   {layout:'italia',speed:360,tach:10,accent:'#f9bb40'},
   f458speciale: {layout:'speciale',speed:360,tach:10,accent:'#ffe43b'},
@@ -209,6 +210,11 @@ function vehicleInstrumentFace(face,spec,compact=false){
     const sport=layout==='speciale',yellow=layout==='italia'||sport,bronco=layout==='baja';
     let s=dial('tach',180,66,64,{base:yellow?accent:dark,fg:yellow?dark:paper,pointer:yellow?dark:needle,
       start:yellow?-180:-144,end:yellow?100:144,ring:yellow?'steel':'band',units:false});
+    if(layout==='viper'){
+      return s+dial('road',55,66,47,{units:false,ring:'steel',start:-136,end:136})+
+        disc(55,66,24,dark)+velocity(55,70,24)+disc(180,66,27,dark)+gear(180,67,36)+
+        path('M259 40h86M259 92h86',accent,2)+revs(302,70,ink);
+    }
     if(layout==='rotary'){
       return s+disc(180,66,30,dark)+velocity(180,72,29)+disc(60,66,45,dark)+disc(300,66,45,dark)+
         gear(60,68,38)+revs(300,70,accent);
@@ -384,7 +390,7 @@ function vehicleInstrumentFace(face,spec,compact=false){
       break;
     case 'corvette':case 'twin':case 'diesel':case 'shogun':art=paired();break;
     case 'triple':case 'ivory':case 'supra':case 'screamer':art=triple();break;
-    case 'italia':case 'speciale':case 'baja':case 'boxer':case 'rotary':art=central();break;
+    case 'italia':case 'speciale':case 'viper':case 'baja':case 'boxer':case 'rotary':art=central();break;
     case 'arc':case 'lcd':case 'inverse':art=lcd();break;
     case 'sportbike':case 'adventure':case 'roundLcd':case 'tractor':art=bike();break;
     case 'power':case 'aqua':case 'prius':art=electric();break;

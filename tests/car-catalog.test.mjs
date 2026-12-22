@@ -81,6 +81,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
+      ['Dodge Viper VX I','vipervx'], ['蝰蛇','vipervx'], ['SRT Viper','vipervx'],
       ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'], ['FD2R', 'fd2'],
       ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['Crown Athlete','grs184'], ['GRS184','grs184'], ['184皇冠','grs184'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
@@ -147,6 +148,7 @@ test('production road cars deliver their rated output at the crank and retain th
   const {CAR_SPECS, engineTorque, totalGearRatio} = game.simulation;
   // Market and trim references in 车辆设计规范.md. PS is metric horsepower.
   for (const [id, kg, drive, gears, ps, peakRpm, nm, torqueRpm] of [
+    ['vipervx',1556,'rwd',6,649,6200,814,5000],
     ['fit01',1000,'fwd',5,110,5800,143,4800],
     ['fit08',1050,'fwd',5,120,6600,145,4800],
     ['fit14',1070,'fwd',6,132,6600,155,4600],

@@ -66,6 +66,7 @@ export function createPowertrain(context){
     sv650:'铃木 SV650 ABS（2025，645 cc V 型双缸）',
     gsxr750:'铃木 GSX-R750（2025，750 cc 直列四缸）',
     vstrom650:'铃木 V-Strom 650XT（2025，645 cc V 型双缸）',
+    vipervx:'道奇 Viper（VX I，2013 美规 SRT Viper GTS Launch Edition，8.4L V10，640 hp / 1556 kg）',
     c6z06:'雪佛兰 Corvette C6 Z06（2006，LS7 7.0L V8，505 hp / 1421 kg）',
     f458italia:'法拉利 458 Italia（2009，F136 4.5L V8，570 PS）',
     f458speciale:'法拉利 458 Speciale（2013，605 PS / 1395 kg 赛道版）',
@@ -431,6 +432,20 @@ export function createPowertrain(context){
       maxRpm:10500,redline:10000,shiftUp:9250,shiftDn:3800,launchRpm:3700,
       torqueCurve:[[1300,31],[3000,50],[5000,59],[6500,62],[8100,61],[8800,56],[10500,35]],
       topSpeed:190/3.6,aeroDrag:.000263
+    },
+    vipervx:{
+      id:'vipervx',name:'道奇 Viper GTS（VX I，2013）',tag:'道奇 Viper GTS（VX I，2013）',cyl:10,drive:'rwd',
+      caliperColor:0xc72220,rideLift:0,caliperArc:[[Math.PI/2,.50],[-Math.PI/2,.42]],
+      wheelbase:2.51,bodyLength:4.463,mass:1556,brakeForce:29200,cgHeight:.46,wheelR:.348,maxSteer:.51,
+      wdF:.496,bal:.03,tw:1.574,axleTracks:[1.598,1.55],rollF:.5,
+      diff:{rear:{preload:85,lock:.24,coast:.11}},
+      tyreW:[295,355],tyreProfile:[[30,18],[30,19]],tire:7,
+      maxRpm:6400,redline:6400,shiftUp:6300,shiftDn:2850,idleRpm:750,launchRpm:2350,pedalRate:9,shiftTime:.16,
+      gears:[2.26,1.58,1.19,1,.77,.63],final:3.55,
+      // SRT 2013 spec pp. 1–4. Intermediate torque and suspension are simulation estimates.
+      torqueCurve:[[750,475],[1500,615],[2500,700],[3500,759],[4500,798],[5000,814],[5700,781],[6200,734.7],[6400,690]],
+      topSpeed:331/3.6,aeroDownforce:.000055,aeroDrag:.00029,
+      suspK:119000,suspD:6300,travel:.105
     },
     c6z06:{
       id:'c6z06',name:'雪佛兰 Corvette C6 Z06（2006）',tag:'雪佛兰 Corvette C6 Z06（2006）',cyl:8,drive:'rwd',
