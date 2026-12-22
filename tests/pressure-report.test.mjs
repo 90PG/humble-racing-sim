@@ -220,6 +220,20 @@ test('WebSocket payload rates and the first restored sample are derived from mea
   assert.equal(over.each[1].downOverSeconds,3);
 });
 
+test('standby bytes are reported separately and still count toward downstream traffic',()=>{
+  const r=measuredPair();
+  for(const [i,{rows}] of r.trace.entries())
+    rows[1].standby={frames:i+1,bytes:1200*(i+1),largest:1200,acknowledged:i+1,shared:i};
+  const result=summary(r).each[1];
+  assert.equal(result.standby.bytesPerSecond,r.trace.length);
+  assert.equal(result.standby.shared,r.trace.length-1);
+  assert.equal(result.downKB,.02);
+  r.trace[1].rows[1].standby.bytes=1;
+  assert.throws(()=>summary(r),/standby bytes/);
+  r.trace[1].rows[1].standby.bytes=120000;
+  assert.throws(()=>summary(r),/standby bytes/);
+});
+
 test('a pressure sample cannot lose bytes, repeat time or substitute the terminal baseline for measured steps',()=>{
   for(const damage of [
     r=>{r.duration=1200;for(const t of r.trace)for(const row of t.rows){delete row.up;delete row.down}},

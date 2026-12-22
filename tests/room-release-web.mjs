@@ -56,6 +56,7 @@ async function snapshot(group,label){
       recovering:net.recovering,away:net.hostAway,offset:w?.signalOffset,term:net.roomV2?.hostTerm,
       tick:w?.clock.tick,weather:net.config?.weather,traffic:net.config?.traffic,standby:!!w?.standby,
       source:game.traffic?.tripFeed?.stats.accepted,adopted:w?.adopted,
+      seq:w?.standby?.data.seq,base:w?.standby?.data.base,
       ids:game.traffic?.cars.map(c=>c.tripId).filter(s=>s?.startsWith('region/'))??[]};
   },code)));
   const shared=rows[0].ids.filter(id=>rows.every(r=>r.ids.includes(id))).length;
@@ -70,6 +71,13 @@ async function snapshot(group,label){
 }
 async function transfer(owner,next,term,abrupt){
   await next.waitForFunction(()=>game.roadWorld?.standby?.data.traffic?.cars?.length>0,null,{timeout:60000});
+  // The standby may have a valid-looking snapshot from before a simultaneous
+  // proxy reconnect. Verify a new path reference on the current sockets.
+  const sent=await owner.evaluate(()=>game.roadWorld.standbySeq);
+  if(sent!=null)await next.waitForFunction(seq=>{
+    const d=game.roadWorld?.standby?.data;
+    return d?.seq>seq&&d.base>=seq&&d.traffic?.cars?.length>0&&d.traffic.cars.every(c=>Array.isArray(c.path));
+  },sent,{timeout:60000});
   const before=await snapshot([owner,next],'before term '+term);
   assert.ok(before.rows[1].standby&&before.rows[1].source==null);
   const start=Date.now();
@@ -91,7 +99,8 @@ async function transfer(owner,next,term,abrupt){
   assert.ok(row.adopted>0&&row.tick>=before.rows[1].tick);
   const continuous=before.rows[0].ids.filter(id=>row.ids.includes(id)).length;
   assert.ok(continuous>0);
-  evidence.handovers.push({term,ms,abrupt,continuous,adopted:row.adopted});
+  evidence.handovers.push({term,ms,abrupt,continuous,adopted:row.adopted,
+    received:before.rows[1].seq,previous:before.rows[1].base});
   await next.waitForFunction(tick=>game.roadWorld.clock.tick>=tick+120,row.tick);
 }
 try{
