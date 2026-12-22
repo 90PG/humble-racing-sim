@@ -432,6 +432,26 @@ def main():
     rows = connect_roads(extract.roads)
     if not rows:
         parser.error("选定区域没有可驾驶道路")
+    # 并行同等级车道分离：OSM 双向车道中线间距常小于半宽和（城市高速 8.3m vs 9.2m），
+    # 重叠带 + 两幅路真实高差渲染成可行驶的假中隔带。先推开再拟合，DEM 采样跟随修正中线。
+    # 见 tools/carriageways.py（与全国管线同一规则；城市导入器只服务惠灵顿，无需门控）。
+    from carriageways import separate
+    items = []
+    for row in rows:
+        if row[3] or row[2] < 5.5 or row[4] > 4:
+            continue  # 只分离地面主干双幅；桥/隧道/小路不碰
+        items.append({"id": row[0], "width": row[2], "rank": row[4], "ground": True,
+                      "verts": [[p[0], p[1], p[3] or None] for p in row[7]]})
+    moved = separate(items)
+    if moved:
+        by_id = {item["id"]: item for item in items}
+        for row in rows:
+            item = by_id.get(row[0])
+            if item is None:
+                continue
+            for i, v in enumerate(item["verts"]):
+                row[7][i][0], row[7][i][1] = v[0], v[1]
+            print(f"  车道分离 {row[0]} {row[1]}")
     from wellington_road_profiles import fit_road_heights
     fit_road_heights(rows, extract.clearances, args.cache, (EAST, NORTH))
     # Spatial ordering keeps neighboring ways in the same streaming chunks.

@@ -14,7 +14,7 @@ from nz_linz import atomic,registry
 from nz_roads import digest_file,json_bytes
 
 
-INPUTS=("import-japan.py","japan-merge-trunk.py","japan-terrain.py","pack_codec.py",
+INPUTS=("import-japan.py","japan-merge-trunk.py","japan-terrain.py","pack_codec.py","carriageways.py",
         "nz-regions.json","japan-prefectures.json","build-city-detail.py","gen-nz-road-tags.py",
         "build-nz-addresses.py","import-auckland-survey.py","wellington_road_profiles.py",
         "wellington_lidar.py","japan-index.js","nation-meta-polish.py","gen-nz-sh-refs.py","nz_base.py")

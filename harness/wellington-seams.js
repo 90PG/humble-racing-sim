@@ -704,7 +704,151 @@ async function checkNationalStructures(){
   }
 }
 
+// Tinakori/Hawkestone 回归检查点（Thorndon 立交，城区 datum + 全国区包双层）。
+// 历史病灶：①全国区包的桥高包络沿路网图穿过路口传染平地路——Tinakori 角被抬 +5.0、
+// Hawkestone 匝道 +6.5，街网在 LiDAR 真值地形上悬空 0~5m（import-japan.py 已修：地面归零
+// 门控，包级锁死）。②城区 datum 行本身是 LiDAR 拟合真值（修过地形锚定），不对 N.terrain
+// 断浮空——harness 没有 8m 细格会误报。城区改锁结构关系：堑在桥下、桥面净空、坡度上限、
+// 焊接不撕裂。LiDAR 真值（Wellington City 2025 1m DEM）：Tinakori 角地面 20.5、堑底 14.3、
+// 桥面 21.5-22.0、Murphy 匝道 21.2→15.3 下堑。
+async function checkTinakori(){
+  const bad=[];
+  const report={};
+  // —— 包级：全国区包地面偏移归零，桥保持「端点落地 + 跨堑段抬升」拱形 ——
+  const pack=load('wellington');
+  const byId=new Map();
+  for(const r of pack.roads)byId.set(r[0],r);
+  const groundWays=[580600837,580600838,352817979,1204347680,39810138,1340404745,580600831,
+    580600832,966726629,26580861,353010219,580596830,580596832,580596826,580596827];
+  for(const id of groundWays){
+    const r=byId.get(id);
+    if(!r){bad.push('pack ground missing '+id);continue}
+    const max=Math.max(...r[7].filter((_,i)=>i%4===2));
+    report['pack '+id]=+max.toFixed(1);
+    if(max>0.3)bad.push('pack ground offset '+id+' '+max.toFixed(2));
+  }
+  for(const [id,lo,hi] of [[352817965,4.5,7.2],[580600834,2.5,4.2],[1525010603,2.5,4.2],
+      [106878219,2.0,4.2],[48951537,4.0,8.0]]){
+    const r=byId.get(id);
+    if(!r){bad.push('pack deck missing '+id);continue}
+    const ys=r[7].filter((_,i)=>i%4===2);
+    const max=Math.max(...ys),min=Math.min(...ys);
+    report['deck '+id]=[+min.toFixed(1),+max.toFixed(1)];
+    if(max<lo)bad.push('pack deck rise '+id+' '+max.toFixed(2)+'<'+lo);
+    if(max>hi)bad.push('pack deck rise '+id+' '+max.toFixed(2)+'>'+hi);
+  }
+  // —— 城市级：并行双幅不再重叠（车道分离后中线中位距 ≥ 半宽和 −0.5）——
+  const cityById=new Map();
+  for(const r of api.map.roads)cityById.set(r[0],r);
+  const cw=[cityById.get(78142036),cityById.get(367071139)];
+  if(cw[0]&&cw[1]){
+    const pa=cw[0][7],pb=cw[1][7],halfSum=(cw[0][2]+cw[1][2])/2,ds=[];
+    for(let i=0;i+4<pa.length;i+=4){
+      let best=Infinity;
+      for(let j=0;j+4<pb.length;j+=4){
+        // 点到线段的垂直距离：顶点对顶点会把错位量化成假距离
+        const ax=pb[j],az=pb[j+1],dx=pb[j+4]-ax,dz=pb[j+5]-az,L=dx*dx+dz*dz;
+        const t=L?Math.max(0,Math.min(1,((pa[i]-ax)*dx+(pa[i+1]-az)*dz)/L)):0;
+        const d=Math.hypot(ax+dx*t-pa[i],az+dz*t-pa[i+1]);
+        if(d<best)best=d;
+      }
+      ds.push(best);
+    }
+    ds.sort((x,y)=>x-y);
+    const med=ds[ds.length>>1];
+    report.pairSpacing=+med.toFixed(1);
+    if(med<halfSum-0.5)bad.push('carriageway overlap '+med.toFixed(2)+'<'+(halfSum-0.5).toFixed(1)+' (halfSum '+halfSum.toFixed(1)+')');
+  }else bad.push('city carriageway pair missing');
+  // —— 隧道门户测量覆盖：城市 datum 排除泄漏已修（nz-tunnel-roads 隧道不进 measured），
+  // Terrace Tunnel（17151353，bore id ≠ 剖面键）的北口 (164918,-21820) 必须进 portals，
+  // 且两条洞口延续路（121864852 北 / 122890809 南）都有实测剖面 ——
+  const portalSrc=fs.existsSync('src/data/nz-portal-survey.js')?fs.readFileSync('src/data/nz-portal-survey.js','utf8'):'';
+  const portalJson=portalSrc.slice(portalSrc.indexOf('{'),portalSrc.lastIndexOf(';'));
+  report.portalTerrace=false;
+  try{
+    const survey=JSON.parse(portalJson.replace(/^.*?=/,''));
+    report.portalTerrace=survey.portals.some(p=>Math.abs(p[0]-164918)<2&&Math.abs(p[1]+21820)<2)
+      &&!!survey.profiles['121864852']&&!!survey.profiles['122890809'];
+  }catch{}
+  if(!report.portalTerrace)bad.push('portal survey missing Terrace Tunnel north portal / approach profiles');
+  // —— 运行时：城区 datum 结构关系 ——
+  const deckIds=[352817965,580600834,1525010603,106878219,48951537,580596807,580596808,580596820,39809971];
+  const checkWays=new Set([...groundWays,...deckIds]);
+  const motorway=new Set([77450197,167047131,1464300511,1464300512,1464300510,1464300533]);
+  const map=N.mergedMap(false,165455,-23530,(a,b)=>N.terrain(a,b));
+  map.roads=map.roads.filter(r=>{
+    const q=r[7];
+    for(let i=0;i<q.length;i+=4)if(Math.abs(q[i]-165455)<900&&Math.abs(q[i+1]+23530)<900)return true;
+    return false;
+  });
+  map.buildings=[];
+  await attachPavement(map,165455,-23530);
+  const {track:t}=await N.buildTrack(map,null),S=t.samples;
+  const roads=new Map(t.roads.map(r=>[r.id,r]));
+  const mw=t.roads.filter(r=>motorway.has(r.id));
+  if(!mw.length)bad.push('motorway missing from window');
+  const span=(r,visit)=>{
+    for(let i=r._start;i<=r._end;i++){
+      const a=S[i].p;
+      for(const m of mw)for(let j=m._start;j<m._end;j++){
+        const u=S[j].p,v=S[j+1].p,dx=v.x-u.x,dz=v.z-u.z;
+        const k=Math.max(0,Math.min(1,((a.x-u.x)*dx+(a.z-u.z)*dz)/(dx*dx+dz*dz||1)));
+        const d=Math.hypot(u.x+dx*k-a.x,u.z+dz*k-a.z);
+        if(d<=14)visit(a.y-(u.y+(v.y-u.y)*k));
+      }
+    }
+  };
+  const clearance={};
+  for(const id of deckIds){
+    const r=roads.get(id);
+    if(!r)continue;
+    let best=-Infinity,least=Infinity;
+    span(r,h=>{best=Math.max(best,h);least=Math.min(least,h)});
+    if(best===-Infinity)continue;
+    clearance[id]=+best.toFixed(1);
+    if(best<4.5)bad.push('deck clearance '+id+' '+r.label+' '+best.toFixed(2)+'<4.5');
+    if(least<1.5)bad.push('deck dip '+id+' '+r.label+' '+least.toFixed(2));
+  }
+  report.clearance=clearance;
+  // 堑在桥下：Molesworth 桥跨中必须比它下方 60m 窗内的 SH1 高 ≥4.5m（堑不许被拟合抬平）
+  const bridge=roads.get(352817965);
+  if(bridge&&mw.length){
+    const mid=S[bridge._start+(bridge._end-bridge._start>>1)].p.y;
+    let worst=-Infinity;
+    for(const m of mw)for(let i=m._start;i<=m._end;i++){
+      const s=S[i].p;
+      if(Math.hypot(s.x-165455,s.z+23530)<60)worst=Math.max(worst,s.y);
+    }
+    if(worst>-Infinity){
+      report.sh1Near=+worst.toFixed(1);
+      if(mid-worst<4.5)bad.push('cutting lost '+(mid-worst).toFixed(2));
+    }
+  }
+  let weld=0,worstGroup=null;
+  for(const [i,group] of t.junctionBySample){
+    if(!group.some(j=>checkWays.has(roads.get(S[j].road)?.id)))continue;
+    const ys=group.map(j=>S[j].p.y);
+    const spread=Math.max(...ys)-Math.min(...ys);
+    if(spread>weld){weld=spread;worstGroup=[S[i].p.x|0,S[i].p.z|0]}
+  }
+  report.weld=weld;
+  if(weld>0.9)bad.push('junction tear '+weld.toFixed(2)+' @ '+worstGroup);
+  for(const id of [580600837,580600838,352817979,1204347680,580596830,353010219]){
+    const r=roads.get(id);
+    if(!r)continue;
+    for(let i=r._start+1;i<=r._end;i++){
+      const a=S[i-1].p,b=S[i].p,d=Math.hypot(a.x-b.x,a.z-b.z);
+      if(Math.abs(b.y-a.y)>0.16*d+.003)
+        bad.push('grade '+id+' '+r.label+' '+((b.y-a.y)/d).toFixed(3)+' @ '+(a.x|0)+','+(a.z|0));
+    }
+  }
+  const clean={...report,weld:+report.weld.toFixed(2)};
+  assert(!bad.length,'tinakori checkpoint: '+bad.length+' violations\n  '+bad.slice(0,24).join('\n  '));
+  console.log('tinakori ok',clean);
+}
+
 async function main(){
+  if(process.argv.includes('--tinakori'))return checkTinakori();
   if(process.argv.includes('--paekakariki'))return checkPaekakariki();
   if(process.argv.includes('--hills'))return auditHillProfiles();
   if(process.argv.includes('--sh35')){

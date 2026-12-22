@@ -555,6 +555,32 @@ def connect_roads(roads):
     nodes, adj, upper, lower, shaped = {}, [], {}, {}, []
     seed_way = {}
     tunnel_edges, surface_junctions = defaultdict(list), set()
+    # 惠灵顿走 LiDAR 真值地形（wellington-region-terrain），运行时路面=地形+包内偏移——
+    # 地面路任何合成偏移都会直接变成悬空。桥的升高度因此只许留在结构物（含桥标匝道）上，
+    # 不再沿图论穿过路口摊给侧面岔路：Tinakori 路口曾因此整体抬 5m 假平台。日本包仍按
+    # 旧口径（地面=全国粗格，偏移即真实地面补偿），等日本侧有了同源真值地形再切换。
+    ground_wins = REGISTRY.get("filePrefix") == "nz"
+    height_of = {entry[0]: entry[3] for entry in roads}
+    if ground_wins:
+        # 并行同等级车道分离：OSM 双向车道中线间距常小于半宽和（惠灵顿城市高速
+        # 8.3m vs 9.2m），路缘重叠 + 真实高差渲染成可行驶的假中隔带。见 tools/carriageways.py。
+        from carriageways import separate
+        items = []
+        for way, name, width, height, rank, one_way, lanes, vertices in roads:
+            if height or width < 5.5 or rank > 4:
+                continue  # 只分离地面主干双幅；桥/隧道/小路不碰
+            items.append({"id": way, "width": width, "rank": rank, "ground": True,
+                          "verts": [[x, z, key] for key, (x, z) in vertices]})
+        moved = separate(items)
+        for item in items:
+            if item["id"] not in moved:
+                continue
+            for entry in roads:
+                if entry[0] == item["id"]:
+                    for i, (key, (x, z)) in enumerate(entry[7]):
+                        v = item["verts"][i]
+                        entry[7][i] = (key, (v[0], v[1]))
+                    break
 
     def node(key):
         if key is not None and key in nodes:
@@ -693,6 +719,8 @@ def connect_roads(roads):
                 new = height - distance * rate
                 if new <= 0:
                     continue
+                if ground_wins and not height_of.get(w):
+                    continue
                 if sw >= 0 and w != sw and (min(sw, w), max(sw, w)) in cross_pairs:
                     continue
                 if new > value[near]:
@@ -717,6 +745,12 @@ def connect_roads(roads):
     for ix, length in portal_distances.items():
         lower[ix] = min(lower[ix], length * TUNNEL_PORTAL_GRADE)
     high = envelope(upper)
+    if ground_wins:
+        # 与地面路共享的节点一律地面优先：桥端在此落地，桥身弧线交给运行时
+        # fitSpan/桥面帽按真实地形重铺（supports 已不再被污染，abutment 逻辑可用）。
+        for ix in surface_junctions:
+            if high[ix]:
+                high[ix] = 0.
     output = []
     for way, name, width, height, rank, one_way, lanes, points in shaped:
         rounded = [[round(x, 1), round(z, 1), round(high[ix]-lower.get(ix, 0.), 2), ix+1 if key is not None and refs[key] > 1 else 0]

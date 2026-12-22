@@ -27,7 +27,10 @@ function trace(names,joins,tunnel,end,limit){
           (distance(q,p)*distance(p,previous)||1);
         const same=sameName(names[next[1]],names[road[1]]);
         if(dot<(same?-.5:.25))continue;
-        choices.push({next,i,dir,score:dot+(same?.55:0)-Math.abs(next[4]-road[4])*.18});
+        // 对向车道在隧道口共节点的匝道/短链会与真延续方向几乎共线（dot 打平）。
+        // 洞口延续必然接相近宽度的路（Terrace 隧道 11m → 7.4m 主线 vs 3.9m 链条），
+        // 宽度差打分只在原本「歧义即断」的场合起裁决作用，单候选路径不变。
+        choices.push({next,i,dir,score:dot+(same?.55:0)-Math.abs(next[4]-road[4])*.18-Math.abs(next[2]-road[2])*.06});
       }
     }
     choices.sort((a,b)=>b.score-a.score);
@@ -121,7 +124,12 @@ export function nationalRoads(){
   const found=new Map(),measured=new Set(),motorways=[];
   const gzip=fs.readFileSync('src/data/wellington.gz');
   const city=JSON.parse(gunzipSync(gzip));
-  if(city.roadElevation==='datum')for(const road of city.roads)measured.add(road[0]);
+  if(city.roadElevation==='datum')for(const road of city.roads){
+    // A datum fit is a surface measurement. Tunnels never see the LiDAR
+    // surface, so they must stay surveyable even when the city maps them
+    // (the Terrace Tunnel used to fall through here and lose its portals).
+    if(road[3]>=0)measured.add(road[0]);
+  }
   for(const {id} of regions){
     const file='maps/nz-'+id+'.gz';
     if(!fs.existsSync(file))throw Error('Missing region '+id);
@@ -130,8 +138,12 @@ export function nationalRoads(){
     // Region packs overlap. Start only from the region that owns each
     // high-resolution survey, not every copy of the same OSM way.
     const local=new Set(Object.keys(pack.survey?.profiles||{}).map(Number));
-    if(id==='wellington'&&city.roadElevation==='datum')for(const row of city.roads)local.add(row[0]);
-    for(const key of local)measured.add(key);
+    const cityOwned=id==='wellington'&&city.roadElevation==='datum';
+    if(cityOwned){
+      const cityTunnels=new Set(city.roads.filter(r=>r[3]<0).map(r=>r[0]));
+      for(const row of city.roads)local.add(row[0]);
+      for(const key of local)if(!cityTunnels.has(key))measured.add(key);
+    }else for(const key of local)measured.add(key);
     for(const route of motorwayApproaches(pack,local))motorways.push({...route,region:id});
     for(const bore of findTunnels(pack)){
       const prev=found.get(bore.id);

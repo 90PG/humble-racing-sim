@@ -329,7 +329,7 @@ export const WELLINGTON_ROOM = {
       "road": {
         "way": 449472711,
         "label": "Kāpiti Expressway",
-        "segment": 0,
+        "segment": 2,
         "t": 1,
         "structure": 1,
         "oneway": 1,
@@ -369,7 +369,7 @@ export const WELLINGTON_ROOM = {
       -83074
     ],
     "turnaround": {
-      "node": 194779,
+      "node": 194783,
       "x": 202670,
       "z": -82743,
       "ways": [
