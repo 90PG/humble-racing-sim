@@ -50,7 +50,7 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   band(barrel,faceY-.011,edge,faceY-.011,.54);
   const shelf=bolts?1-lip*.41:edge+lip*.19;
   const shoulder=1-Math.min(.043,lip*.43);
-  const polished=bolts?{paint:0}:undefined;
+  const polished=bolts||design.machined?{paint:0}:undefined;
   band(edge,faceY,shelf,faceY,bolts?.46:.92,polished);
   band(shelf,faceY,shoulder,seat-.003,.72,polished);
   band(shoulder,seat-.003,(shoulder+.99)/2,seat,1.21,polished);
@@ -63,12 +63,15 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   const channel=[[-.76,0,1],[-.32,0,1],[-.19,-.002,.49],[.19,-.002,.49],[.32,0,1],[.76,0,1]];
   const profile=design.channel?[...bevel.slice(0,2),...channel,...bevel.slice(-2)]:
     design.ridge?[...bevel.slice(0,3),[design.ridge-0.5,.002,1.17],...bevel.slice(3)]:bevel;
+  // Only the two thin front lands are diamond cut. The sides and central
+  // arm retain the selected wheel finish, using the existing paint mask.
+  const machined=[[-1,-.012,.24],[-1,-.002,.46],[-.56,0,.83,0],[.56,0,.83,0],[1,-.002,.46],[1,-.012,.24]];
   function blade(angle,sign,path,cross){
     let previous;
     for(const [r,offset,half] of path){
       const top=height(r),row=[];
-      for(const [u,depth,tint] of cross){
-        row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint));
+      for(const [u,depth,tint,paint=1] of cross){
+        row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint,0,0,paint));
       }
       if(previous)for(let j=0;j<row.length;j++){
         const next=(j+1)%row.length;
@@ -78,12 +81,14 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
     }
   }
   const span=rows=>rows.map(([r,o,w],i)=>[i===0?hub-.022:i===rows.length-1?edge+.016:r,o,w]);
+  const centreArm=design.centreArm&&span(design.centreArm);
   const path=span(sections),intermediate=design.intermediate&&span(design.intermediate);
   for(let i=0;i<count;i++){
-    const angle=turn*i/count;
+    const angle=turn*i/count+(design.phase??0);
+    if(centreArm)blade(angle,1,centreArm,bevel);
     if(intermediate)blade(angle+Math.PI/count,1,intermediate,bevel);
     for(const sign of paired?[-1,1]:[1]){
-      blade(angle,sign,path,profile);
+      blade(angle,sign,path,design.machined?machined:profile);
       if(design.fork){
         const r=design.fork;
         blade(angle,sign,[[r,path[1][1],.033],[.78,.094,.026],[edge+.016,.086,.035]],bevel);
@@ -112,7 +117,7 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   }
   function hardware(n,distance,size,y){
     for(let i=0;i<n;i++){
-      const a=turn*(i+.5)/n,x=distance*Math.cos(a),z=-distance*Math.sin(a);
+      const a=turn*(i+.5)/n+(design.phase??0),x=distance*Math.cos(a),z=-distance*Math.sin(a);
       const bolt={n:6,x,z,paint:0};
       band(0,y+.002,size*.59,y+.002,.59,bolt);
       band(size*.59,y+.002,size,y+.0003,.042,bolt);

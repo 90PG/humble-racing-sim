@@ -53,3 +53,11 @@ test('existing custom colour saves are preserved without a palette migration',()
   assert.notEqual(settings.carColor.s2000.paint,'#'+CAR_SPECS.s2000.paintColor.toString(16));
   assert.notEqual(settings.carColor.ek9.paint,'#'+CAR_SPECS.ek9.paintColor.toString(16));
 });
+
+test('SQ7 uses the 2017 SQ7-specific paint chart including Sepang and Audi exclusive',()=>{
+  const {paintOptions,paintColor}=CAR_SPECS.sq7;
+  assert.equal(paintOptions.length,13);
+  assert.equal(paintOptions.find(p=>p.press).id,'sepang-blue');
+  assert.equal(paintColor,0x2148aa);
+  assert.ok(paintOptions.some(p=>p.id==='garnet-red'&&p.hex==='#942532'));
+});

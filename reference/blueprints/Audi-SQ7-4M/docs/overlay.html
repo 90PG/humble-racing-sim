@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audi SQ7 TDI · 七视角轮廓复核</title>
+<style>
+*{box-sizing:border-box}body{background:#11161c;color:#edf2f7;font:15px system-ui,sans-serif;margin:0 auto;padding:16px;max-width:1100px}
+header,nav,section,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+strong{font-size:21px}header span,footer{color:#a8b7c7}button{cursor:pointer;color:inherit;font:inherit;background:#222d38;border:none;padding:8px 13px;border-radius:6px}
+button[aria-pressed=true]{color:#0b1620;background:#a9ddff}
+figure{margin:0;position:relative;aspect-ratio:1.6;background:#232c34}img{width:100%;position:absolute;inset:0}
+label{display:flex;align-items:center;gap:6px}input{accent-color:#9edcff}input[type=range]{width:min(32vw,300px)}output{min-width:4ch}
+section label:first-of-type{margin-right:auto}footer{font-size:13px}b{font-weight:500;color:#ffdf46}i{font-style:normal;color:#4ce9ee}
+</style>
+<header><strong>Audi SQ7 TDI</strong><span>2017　/　4M　 ·　同机位叠图</span></header>
+<nav aria-label="拍摄视角"></nav>
+<figure><img id="photo" alt="实车"><img id="model" alt="模型"><img id="edge" alt="轮廓线"></figure>
+<section><label>模型透明度 <input type="range" min="0" max="100" value="50"><output>50%</output></label>
+<label><input type="checkbox" checked>轮廓线</label>
+<button id="old">修改前 · 540 面</button><button id="now">修改后 · 548 面</button></section>
+<footer><b>黄色为模型外缘</b>　<i>青色为车窗、灯和饰件边界</i>　相机参数按照片估算，轮圈与悬架姿态可能不同。</footer>
+<script>
+const data=/*DATA*/null;
+const select=q=>document.querySelector(q);
+const range=select('input[type=range]'),lines=select('input[type=checkbox]');
+let index=2,previous=false;
+const tabs=['正前','转弯','低机位','户外','侧面','后斜','正后'].map((label,j)=>{
+  const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>{index=j;show()};select('nav').append(b);return b;
+});
+function display(){
+  select('#model').style.opacity=1-range.value/100;
+  select('output').textContent=range.value+'%';
+  select('#edge').hidden=!lines.checked;
+}
+function show(){
+  const src=data[index];
+  select('#photo').src=src[0];select('#model').src=src[previous?3:1];select('#edge').src=src[previous?4:2];
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===index));
+  select('#old').setAttribute('aria-pressed',previous);
+  select('#now').setAttribute('aria-pressed',!previous);
+  display();
+}
+select('#old').onclick=()=>{previous=true;show()};
+select('#now').onclick=()=>{previous=false;show()};
+lines.onchange=range.oninput=display;show();
+</script></html>

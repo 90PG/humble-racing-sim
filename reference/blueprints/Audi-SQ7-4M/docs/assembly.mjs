@@ -63,8 +63,21 @@ function collect(group,isWheel){
       sourceParts.delete(name);
       errorMm=Math.max(errorMm,matches[0].delta);
     }
-    const faces=parts[name]??=[];
+    const colors=geo.getAttribute('color');
     for(let i=0;i<(index?.count??positions.count);i+=3){
+      // Keep the factory rim's machined lands and the fixed rotor distinct.
+      let group=name;
+      if(isWheel&&colors){
+        const k=index?index.getX(i):i;
+        if(mat===rim){
+          const bright=[0,1,2].filter(j=>{
+            const v=index?index.getX(i+j):i+j;
+            return colors.getW(v)===0&&colors.getX(v)>.5;
+          });
+          group=bright.length>=2?'cut':'titanium';
+        }else group=colors.getX(k)<.055?'caliper':'rotor';
+      }
+      const faces=parts[group]??=[];
       faces.push([0,1,2].map(j=>p.fromBufferAttribute(positions,index?index.getX(i+j):i+j)
         .applyMatrix4(node.matrixWorld).toArray().map(v=>Math.round(v*1e6)/1e3)));
     }
@@ -77,5 +90,6 @@ if(mesh){
 }
 const count=Object.values(parts).reduce((n,v)=>n+v.length,0);
 collect(wheelsGroup,true);
+writeFileSync(join(out,id+'-paint.json'),JSON.stringify(CAR_SPECS[id].paintColor.toString(16).padStart(6,'0')));
 console.log(id,count,'body triangles',Object.fromEntries(Object.entries(parts).map(([key,a])=>[key,a.length])));
 writeFileSync(join(out,id+'.json'),JSON.stringify(parts));

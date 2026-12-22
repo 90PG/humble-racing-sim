@@ -97,6 +97,11 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       if((key==='rimF'||key==='rimR')&&!Number.isInteger(value*2))continue;
       setup[key]=clamp(value,min,max);
     }
+    // SQ7 used to start at 20". Positive steps identify old 21"/22" selections.
+    if(id==='sq7'&&(setup.rimStep===1||setup.rimStep===2)){
+      setup.rimStep-=2;
+      setup.setIdx=-setup.rimStep||0;
+    }
     // 旧默认值 1 与漏写版本标记的手选 1 无法区分，保留其余明确的选择。
     if(!s.tireOemV2 && setup.tire===1) setup.tire=-1;
     for(const [key,max] of Object.entries(UPGRADE_MAXES)){

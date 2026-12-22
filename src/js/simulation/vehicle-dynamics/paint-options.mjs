@@ -39,12 +39,21 @@ export const CAR_PAINTS={
     paint('toronto-red','Toronto Red Metallic','多伦多红','#a93432'),
     paint('mineral-white','Mineral White Metallic','矿石白','#e4e5e2'),
   ]),
-  sq7:model('https://autocatalogarchive.com/wp-content/uploads/2017/06/Audi-Q7-2017-GER.pdf',[
-    paint('garnet-red','Garnet Red Pearl Effect','石榴红','#942532',true),
-    paint('orca-black','Orca Black Metallic','虎鲸黑','#202328'),
-    paint('glacier-white','Glacier White Metallic','冰川白','#edeff0'),
-    paint('floret-silver','Floret Silver Metallic','花剑银','#bfc3c8'),
-    paint('graphite-grey','Graphite Grey Metallic','石墨灰','#535961'),
+  // SQ7 TDI, MY17. German brochure pp. 62–63, 76 and Audi Australia p. 5.
+  sq7:model('https://www.australiancar.reviews/_pdfs/Audi_SQ7_4M_Specifications_201612.pdf#page=5',[
+    paint('sepang-blue','Sepang Blue Pearl Effect','雪邦蓝珠光','#2148aa',true),
+    paint('carrara-white','Carrara White','卡拉拉白','#f4f3ee'),
+    paint('night-black','Night Black','夜黑','#101113'),
+    paint('argus-brown','Argus Brown Metallic','阿古斯棕金属漆','#49382f'),
+    paint('diamond-beige','Diamond Beige Metallic','钻石米色金属漆','#b7a99b'),
+    paint('floret-silver','Florett Silver Metallic','花剑银金属漆','#bfc3c8'),
+    paint('glacier-white','Glacier White Metallic','冰川白金属漆','#edeff0'),
+    paint('graphite-grey','Graphite Grey Metallic','石墨灰金属漆','#535961'),
+    paint('ink-blue','Ink Blue Metallic','墨蓝金属漆','#192e46'),
+    paint('orca-black','Orca Black Metallic','虎鲸黑金属漆','#202328'),
+    paint('daytona-grey','Daytona Grey Pearl Effect','代托纳灰珠光','#44484e'),
+    paint('tofana-white','Tofana White Crystal Effect','托法纳白水晶漆','#e2e3da'),
+    paint('garnet-red','Garnet Red Pearl Effect · Audi exclusive','石榴红珠光 · Audi exclusive','#942532'),
   ]),
   x7g07:model('https://www.press.bmwgroup.com/mexico/article/attachment/T0285988ES/416591',[
     paint('arctic-grey','Arctic Grey Brilliant Effect','极地灰','#47637a',true),

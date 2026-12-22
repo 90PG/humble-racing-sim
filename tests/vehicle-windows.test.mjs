@@ -101,6 +101,21 @@ function glassProbe(id){
   };
 }
 
+test('SQ7 glazing bows outward across both seats and along each side',()=>{
+  const seen=glassProbe('sq7');
+  function crown(at,a,b,min,max){
+    const rise=at((a+b)/2)-(at(a)+at(b))/2;
+    assert.ok(rise>min&&rise<max,'SQ7 pane bow '+[a,b,rise]);
+  }
+  for(const x of [-.45,-.25,0,.25,.45]){
+    crown(z=>seen([x,2,z],[0,-1,0]).y,.50,1.08,.010,.022);
+    crown(y=>-seen([x,y,-3],[0,0,1]).z,1.25,1.52,.007,.018);
+  }
+  for(const side of [-1,1])for(const z of [.2,0,-.4,-.8,-1.2,-1.4]){
+    crown(y=>side*seen([side*2,y,z],[-side,0,0]).x,1.23,1.53,.006,.024);
+  }
+});
+
 test('987 glass bows between the roof and sill on all four panes',()=>{
   const seen=glassProbe('cayman987');
   function crown(at,a,b,min,max){

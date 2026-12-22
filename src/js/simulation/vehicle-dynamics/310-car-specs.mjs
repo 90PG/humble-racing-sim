@@ -561,10 +561,10 @@ export function createPowertrain(context){
     sq7:{
       id:'sq7',name:'奥迪 SQ7 TDI（4M，2017）',tag:'奥迪 SQ7 TDI（4M，2017）',cyl:8,drive:'awd',
       // 德规七座 EU 2405 kg 减去驾驶员及行李 75 kg。电动压气机助力计入低转扭矩和增压响应。
-      paintColor:0x942532,caliperColor:0x343639,rideLift:0,
-      wheelbase:2.996,bodyLength:5.069,mass:2330,brakeForce:45600,cgHeight:.68,wheelR:.376,maxSteer:.55,wdF:.55,bal:.04,tw:1.679,axleTracks:[1.679,1.679],rollF:.55,
+      paintColor:0x2148aa,caliperColor:0x343639,rideLift:0,
+      wheelbase:2.996,bodyLength:5.069,mass:2330,brakeForce:45600,cgHeight:.68,wheelR:.373,maxSteer:.55,wdF:.55,bal:.04,tw:1.679,axleTracks:[1.679,1.679],rollF:.55,
       frontDrive:.40,diff:{centre:{preload:95,lock:.36,coast:.12},rear:{preload:65,lock:.21,coast:.12}},
-      tyreW:[285,285],tyreProfile:[[45,20],[45,20]],tire:5,
+      tyreW:[285,285],tyreProfile:[[35,22],[35,22]],tire:5,
       maxRpm:5300,redline:5100,shiftUp:4920,shiftDn:1950,idleRpm:700,launchRpm:1850,pedalRate:8,shiftTime:.17,boostRate:9,
       gears:[4.714,3.143,2.106,1.667,1.285,1,.839,.667],final:2.848,reverseRatio:3.317*2.848,
       // 320 kW 平台用分段线性扭矩近似，首个额定点为 3750 rpm。

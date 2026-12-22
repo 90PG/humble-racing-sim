@@ -43,7 +43,7 @@ const fitments={
   e90323:      [8,8.5,'225/45R17','225/40R18 255/35R18','235/40R18 265/35R18','225/35R19 255/30R19'],
   e90:         [8,8.5,'225/45R17 255/40R17','225/45R17','235/40R18 265/35R18','225/35R19 255/30R19','235/35R19 265/30R19'],
   m3g80:       [9.5,10.5,'275/40R18 285/35R19','285/35R19 295/30R20','275/30R20 285/25R21'],
-  sq7:         [9,9,'285/40R21','285/35R22'],
+  sq7:         [10,10,'285/40R21','285/45R20'],
   x7g07:       [8.5,8.5,'285/45R21','275/40R22'],
   x6mf96:      [10.5,11.5,'285/35R21 305/30R22','295/30R22 315/25R23'],
   taycan:      [9.5,11.5,'255/40R20 285/35R20','255/35R21 295/30R21'],
@@ -186,7 +186,8 @@ function replacement(sp,i,code,base){
   }
   const w=wheel(sp,i,+width,+aspect,+inches,base.j);
   const options=widthsFor(w);
-  const aim=base.j+Math.round((w.mm-base.mm)/10)*.5;
+  // SQ7 4M factory widths step from 9J through 9.5J to 10J.
+  const aim=sp.id==='sq7'?({20:9,21:9.5})[inches]:base.j+Math.round((w.mm-base.mm)/10)*.5;
   w.j=options.reduce((best,j)=>Math.abs(j-aim)<Math.abs(best-aim)?j:best);
   w.rimWidth=w.j*.0254;
   return w;

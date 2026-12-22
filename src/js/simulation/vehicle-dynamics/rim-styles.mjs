@@ -73,7 +73,11 @@ const factory={
     lip:.051,dish:.081,hub:.338,intermediate:[[.30,0,.044],[.45,0,.021],[.96,0,.017]]
   }),
   m3g80:twins(5,[[.25,.051,.045],[.52,.146,.039],[.73,.252,.033],[.97,.315,.039]],{fork:.55,lip:.046,dish:.125}),
-  sq7:twins(5,[[.25,.074,.069],[.47,.101,.071],[.78,.177,.063],[.955,.216,.094]],{fork:.46,lip:.056,dish:.078}),
+  // Audi Sport 46R. Five titanium arms framed by machined V branches.
+  sq7:twins(5,[[.23,.093,.04],[.43,.113,.038],[.51,.147,.031],[.97,.386,.027]],{
+    oemName:'46R · 22″',phase:Math.PI/5,hub:.261,lip:.039,step:.011,dish:.092,cap:.116,
+    centreArm:[[.23,0,.091],[.44,0,.06],[.95,0,.05]],machined:true
+  }),
   x7g07:pair(10,.122,.038,{hub:.343,lip:.071,dish:.055}),
   x6mf96:twins(5,[[.25,.063,.063],[.43,.097,.062],[.75,.203,.066],[.93,.27,.093]],{fork:.64,lip:.079,channel:true}),
   taycan:spoke(5,[[.26,0,.115],[.49,.05,.126],[.74,.135,.198],[.96,.195,.28]],{lip:.056,ridge:.28,channel:true}),
@@ -202,7 +206,11 @@ const factoryOptions={
     pair(5,.162,.062,{lip:.074,dish:.114,color:silver}),
     mesh(10,.377,{lip:.06,dish:.128,color:gold})
   ],
-  sq7:[blade(5,.165,.093,{color:graphite}),pair(5,.245,.062,{color:silver}),mesh(10,.31,{color:black})],
+  sq7:[
+    blade(5,.154,.095,{oemName:'Tornado · 21″',sweep:.115,lip:.047,ridge:.31,color:silver}),
+    twins(5,[[.26,.066,.063],[.44,.077,.058],[.94,.115,.064]],{oemName:'S · 20″',hub:.30,lip:.06,color:silver}),
+    pair(10,.105,.026,{oemName:'10-Y · 20″',lip:.052,hub:.29,color:black})
+  ],
   x7g07:[blade(10,.092,.051,{ridge:.4}),pair(5,.251,.074,{channel:true,color:graphite}),mesh(8,.336,{lip:.096,color:silver})],
   x6mf96:[
     pair(5,.171,.065,{lip:.049,channel:true,dish:.104,color:black}),

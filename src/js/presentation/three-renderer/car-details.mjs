@@ -418,6 +418,10 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         const red=new T.MeshStandardMaterial({color:0xe31e32,roughness:.52});
         carFacets(parent,carMeshPart(mesh,'red'),red).castShadow=false;
       }
+      if(mesh.surround){
+        const surround=new T.MeshStandardMaterial({color:0xadb6bc,roughness:.38,metalness:.48});
+        carFacets(parent,carMeshPart(mesh,'surround'),surround).name='Silver surrounds';
+      }
       if(mesh.chrome){
         const chrome=new T.MeshStandardMaterial({color:0xedf1f5,roughness:.35,metalness:.38});
         carFacets(parent,carMeshPart(mesh,'chrome'),chrome).castShadow=false;

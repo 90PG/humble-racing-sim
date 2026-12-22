@@ -744,7 +744,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
     const {shell}=models[id];
     const panels=CAR_SHAPES[id].mesh
       ?shell.children.filter((m,i)=>i<2||(m.userData.hideInHoodView&&m.name!=='Roof stripe')||
-        m.name==='Mirror glass'||m.name==='Mirror housings')
+        m.name==='Mirror glass'||m.name==='Mirror housings'||m.name==='Silver surrounds')
       :shell.children.slice(0,4);
     if(id==='x6mf96'||CAR_SHAPES[id].mesh){
       panels.push(...shell.children.filter(m=>m.material===shell.userData.headlamps.head||m.material===player.tail));
@@ -2408,6 +2408,27 @@ test('UZS186 bonnet meets the lens crown and the door crease levels off before t
   }
 });
 
+test('SQ7 plate pad is recessed into the painted tailgate with a clear upper lip',()=>{
+  const {shell,paint}=models.sq7;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const sample=(x,y)=>{
+    ray.set(new T.Vector3(x,y,-3),new T.Vector3(0,0,1));
+    return ray.intersectObject(shell)[0];
+  };
+  for(const side of [-1,1]){
+    const pad=sample(side*.25,.87);
+    assert.equal(pad.object,shell.children[1]);
+    assert.ok(Math.abs(pad.point.z-sample(side*.01,.87).point.z)<1e-5);
+    assert.equal(sample(side*.275,.87).object.material,paint);
+    for(const [x,y] of [[.38,.87],[.12,.97],[.12,.75]]){
+      const lip=sample(side*x,y);
+      assert.equal(lip.object.material,paint);
+      assert.ok(pad.point.z-lip.point.z>.015,'SQ7 plate surround '+[side,x,y]);
+    }
+  }
+});
+
 test('SQ7 doors stay flat into the rear quarter and the lamp return has no diagonal crease',()=>{
   const {shell}=models.sq7;
   shell.updateMatrixWorld(true);
@@ -2440,8 +2461,31 @@ test('SQ7 lens tips sweep along the fenders and the grille has no crossbars',()=
     ray.set(new T.Vector3(...origin),new T.Vector3(...direction));
     return ray.intersectObject(shell)[0];
   };
-  const grille=cast([0,.6,3],[0,0,-1]).object.material;
+  const front=(x,y)=>cast([x,y,3],[0,0,-1]);
+  const grille=front(0,.6).object.material;
+  const triangles=shell.children.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0);
+  assert.ok(triangles<=550,'SQ7 body budget '+triangles);
+  // Single shallow rake across the full opening, on both sides of the centreline.
   for(const side of [-1,1]){
+    for(const y of [.48,.77,.9]){
+      const z=front(0,y).point.z;
+      assert.ok(Math.abs(z-(2.461-.11*(y-.452)))<.001);
+      assert.ok(Math.abs(front(side*.36,y).point.z-z)<.001);
+    }
+    assert.equal(front(side*.505,.78).object.name,'Silver surrounds');
+    assert.equal(front(side*.23,.925).object.name,'Silver surrounds');
+    // The outer intake wraps back sharply after the fold visible in the
+    // low and turning photographs. Both halves remain planar.
+    const vent=x=>front(side*x,.50);
+    mm(vent(.824).point.z,2297.14,'SQ7 intake shoulder');
+    assert.ok(vent(.824).point.z-vent(.865).point.z>.10);
+    for(const [x1,x2] of [[.56,.79],[.835,.865]]){
+      assert.ok(vent(x1).face.normal.dot(vent(x2).face.normal)>.99999);
+    }
+    for(const x of [.53,.84]){
+      assert.equal(front(side*x,.49).object.material,grille);
+      assert.equal(front(side*x,.68).object.material,models.sq7.paint);
+    }
     for(const y of [.52,.61,.695,.78,.86]){
       assert.equal(cast([side*.23,y,3],[0,0,-1]).object.material,grille);
     }
@@ -2912,7 +2956,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
   for(const [x,y] of [[.19,.45],[.05,.57],[.05,.32]])assert.equal(visible(x,y,-1),paint);
 });
 
-test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
+test('lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
   for(const id of [...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','sq7','grs184','majesta04','f60jcw','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
@@ -2949,11 +2993,17 @@ test('inset lamp edges meet the painted facets and remain clear near every corne
         if(lens.has(reverse))continue;
         const adjacent=paint.get(reverse);
         const label=id+' lamp edge '+a.toArray();
-        assert.ok(adjacent&&adjacent.normal.dot(normal)>.99999,label+' disconnected or tilted');
+        // SQ7 lenses terminate directly at the hood, bumper and fender folds.
+        // The other cars have an inset coplanar paint border around each lens.
+        assert.ok(adjacent,label+' disconnected');
+        if(id==='sq7'){
+          assert.ok(adjacent.normal.angleTo(normal)<Math.PI/3,label+' folded back');
+          assert.ok(normal.x*Math.sign(a.x)>0&&normal.z*sign>0,label+' inverted lens');
+        }else assert.ok(adjacent.normal.dot(normal)>.99999,label+' tilted');
         const inside=points.reduce((sum,p)=>sum.add(p),new T.Vector3()).divideScalar(3);
         for(const p of [a,b]){
           const near=p.clone().lerp(inside,.05).applyMatrix4(lamp.matrixWorld);
-          for(const angle of [0,35,90]){
+          for(const angle of (id==='sq7'?[0,15,35,50,65,80,90]:[0,35,90])){
             const theta=angle*Math.PI/180;
             const view=new T.Vector3(Math.sign(p.x)*Math.sin(theta),0,sign*Math.cos(theta));
             ray.set(near.clone().add(view),view.negate());

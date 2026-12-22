@@ -178,8 +178,8 @@ function wheelStylePicker(sp,selected){
   const option=(i,label)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+label+'</option>';
   const stock=[],classic=[],groups=new Map([[t('wheel.factory'),stock]]);
   for(let i=0;i<rimStyles.length;i++){
-    const id=wheelFace(sp,i),{brand,letter}=rimDesigns[id];
-    if(letter){stock.push(option(i,t('wheel.factory')+' '+letter));continue}
+    const id=wheelFace(sp,i),{brand,letter,oemName}=rimDesigns[id];
+    if(letter){stock.push(option(i,t('wheel.factory')+' '+letter+(oemName?' · '+oemName:'')));continue}
     if(!brand){classic.push(option(i,t('wheel.'+id)));continue}
     const label=t('wheel.brand.'+brand);
     if(!groups.has(label))groups.set(label,[]);

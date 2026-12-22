@@ -218,3 +218,28 @@ test('large brake kits fit the stock wheel and reject undersized barrels on eith
     }
   }
 });
+
+test('2017 SQ7 TDI defaults to the 46R set and retains both smaller factory sizes',()=>{
+  const game=new GameContext();
+  const {CAR_SPECS,wheelSets,rimDesigns,wheelFace}=game.simulation;
+  const sp=CAR_SPECS.sq7;
+  const sets=wheelSets(sp);
+  assert.deepEqual(sets.map(s=>s.axles.map(w=>[w.size,w.j])),[
+    [['285/35 R22',10],['285/35 R22',10]],
+    [['285/40 R21',9.5],['285/40 R21',9.5]],
+    [['285/45 R20',9],['285/45 R20',9]]
+  ]);
+  const wheel=sets[0].axles[0];
+  close(wheel.radius*2000,758.3,'SQ7 overall diameter');
+  close((wheel.radius-wheel.rimRadius)*1000,99.75,'SQ7 sidewall');
+  const face=rimDesigns[wheelFace(sp,0)];
+  assert.equal(face.count,5);
+  assert.ok(face.centreArm&&face.paired&&face.machined);
+  for(const [oldIndex,newIndex] of [[1,1],[2,0]]){
+    const saved={setup:{sq7:{rimStep:oldIndex,setIdx:oldIndex,rimStyle:25}}};
+    const setup=resolveSettings(saved,{stageCount:1}).setup.sq7;
+    assert.equal(setup.setIdx,newIndex);
+    assert.equal(setup.rimStep,sets[newIndex].rimStep);
+    assert.equal(setup.rimStyle,25);
+  }
+});
