@@ -38,7 +38,7 @@ function defaults(touch){
   return {
     quality:touch?'low':'high', lang:'auto', volume:.7, fov:68, muted:true, stage:0, car:CAR_ORDER[0],
     drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, motoAid:false, wear:false,
-    autoGas:false, autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto', // 自动油门任何平台都不默认开（触屏也一样）；想要的人在设置里手动开
+    autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
     stageV2:true, assistV2:true, tireOemV2:true,
@@ -73,7 +73,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
   for(const [key,allowed] of Object.entries(choices)){
     if(allowed.includes(s[key])) d[key]=s[key];
   }
-  for(const key of ['muted','wear','autoGas','autoTour','aiKeys','motoAid']){
+  for(const key of ['muted','wear','autoTour','aiKeys','motoAid']){
     if(typeof s[key]==='boolean') d[key]=s[key];
   }
   for(const key of ASSIST_KEYS){

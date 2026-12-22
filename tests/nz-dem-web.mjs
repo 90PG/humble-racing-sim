@@ -37,7 +37,6 @@ async function visit([region, at], mode) {
       light:'day',weather:'dry',traffic:'off',noaudio:1,imagery:0,q:'low'});
     await page.goto(target.href, {waitUntil:'domcontentloaded'});
     await page.waitForFunction(() => window.__RALLY?.race.state === 'racing' && document.querySelector('#boot.hidden'));
-    await page.evaluate(() => { settings.autoGas = false; });
     const ready = Date.now() - started;
     const snapshot = () => page.evaluate(() => {
       const n = __RALLY.nations.nz, {x,y,z} = game.car.position, dem = n.detail?.dem;

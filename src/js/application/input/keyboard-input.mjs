@@ -79,10 +79,7 @@ function makeInput(){
       if(thrKey)fly.throttle=clamp(fly.throttle+thrKey*.55*dt,0,1);
       if(analogGas>.05)fly.throttle=clamp(fly.throttle+analogGas*.6*dt,0,1);
       if(analogBrake>.05)fly.throttle=clamp(fly.throttle-analogBrake*.6*dt,0,1);
-      // 自动油门（默认关，任何平台都不自动开，设置里手动开）：不踩刹车/手刹即给油，右手只管刹车与走线；
-      // 与键盘同走数字斜坡，松刹车约 0.18 秒建满。按住刹车保留倒挡入口。
-      const autoGas=!!env.settings.autoGas&&!env.demo?.on&&!brake&&!handbrake;
-      const gasTarget=Number((gas||autoGas)&&!brake);
+      const gasTarget=Number(gas&&!brake);
       // 数字斜坡只做"键→满锁请求"的输入整形；速度敏感、防搓磨、松手自回正与滑移接管由 490 的
       // 转向助理闭环负责（kbSteerCommand：满键=前轴目标滑移角，随车况连续收放）。AI 直通不经过助理。
       stepDigitalDriving(digital,steer,gasTarget,dt,true);
@@ -101,7 +98,7 @@ function makeInput(){
       // 按键直接请求全刹，液压建压统一在车辆物理里处理。
       state.brake=brake?1:analogBrake;
       state.handbrake=handbrake;
-      // 倒挡只读取物理刹键（自动油门不挡倒车）：按住刹车且几乎静止即倒。
+      // 倒挡只读取物理刹键：按住刹车且几乎静止即倒。
       state.reverseRequest=(brake||analogBrake>.05)&&!gas&&analogGas<.02;
       const gpPause=!!gp?.buttons[9]?.pressed,gpReset=!!gp?.buttons[3]?.pressed;
       if(gpPause&&!this.gpPause)pressed.add('Escape');

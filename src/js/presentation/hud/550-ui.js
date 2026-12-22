@@ -208,7 +208,7 @@ function bindUI(){
       updateHomeArrows($('home-cars'));
     }
   });
-  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-plane],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-home-custom],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-dashboard],[data-autogas],[data-tour],[data-traffic],[data-flyout-toggle]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）；data-plane：机场飞机卡
+  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-plane],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-home-custom],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-dashboard],[data-tour],[data-traffic],[data-flyout-toggle]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）；data-plane：机场飞机卡
   document.addEventListener('click',e=>{
     const b=e.target.closest(controls);
     if(!e.target.closest('#toolbar'))closeFlyout();
@@ -253,7 +253,7 @@ function bindUI(){
     if(b.dataset.tirePick!==undefined){setTireCompound(+b.dataset.tirePick);closeTireMenu(true);return}
     if(b.dataset.flyoutToggle){toggleFlyout(b.dataset.flyoutToggle,keyboard);return}
     if(b.dataset.navpoi!==undefined){navSetPOI(+b.dataset.navpoi);closeFlyout();return} // 导航面板 / 大地图点选的目的地
-    const {assist,car:carType,stage,mute,quality,climate,camera:mode,autogas,tour,action}=b.dataset;
+    const {assist,car:carType,stage,mute,quality,climate,camera:mode,tour,action}=b.dataset;
     if(assist==='motoAid'&&assistAvailable(assist)){
       settings.motoAid=!settings.motoAid;
       saveSettings();syncSettings();
@@ -304,7 +304,6 @@ function bindUI(){
     if(b.dataset.daylight){changeLight(b.dataset.daylight);return}
     if(climate){setWeatherMode(climate);return}
     if(mode!==undefined){selectCamera(+mode);return}
-    if(autogas!==undefined){settings.autoGas=autogas==='1';saveSettings();syncSettings();game.race.message(settings.autoGas?t('toast.autogasOn'):t('toast.autogasManual'),1.2);return}
     if(tour!==undefined){settings.autoTour=tour==='1';saveSettings();syncSettings();game.race.message(settings.autoTour?t('toast.tourOn'):t('toast.tourOff'),1.6);return}
     switch(action){
       case 'environment-auto':

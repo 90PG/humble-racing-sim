@@ -370,7 +370,6 @@ def stream(browser, mobile):
     page,errors=open_game(browser,"wellington")
     page.click("#home-start")
     page.wait_for_selector("#stage-coord")
-    page.evaluate("__RALLY.settings.autoGas=false")
     page.click("#hud-pause")
     check_paused(page)
     path=page.evaluate("""() => {
