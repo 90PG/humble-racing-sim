@@ -1979,7 +1979,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       });
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
-    if(fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
+    if(id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
   }
 });
 
@@ -2670,7 +2670,27 @@ test('987 bonnet creases reach the screen corners without a painted outline',()=
   }
 });
 
-test('987 doors and wheel arch returns have no diagonal folds',()=>{
+test('987 arch crowns straddle the axles and taper towards the bumpers',()=>{
+  const {xyz,paint,trim}=CAR_SHAPES.cayman987.mesh;
+  const liner=new Set(trim);
+  const edge=[...new Set(paint)].filter(i=>liner.has(i)).map(i=>xyz.slice(3*i,3*i+3));
+  const axle=CAR_SPECS.cayman987.wheelbase*500;
+  for(const side of [-1,1])for(const end of [-1,1]){
+    const lip=edge.filter(([x,y,z])=>x*side>800&&y>300&&Math.abs(z*end-axle)<400)
+      .map(([x,y,z])=>[x*side,y,z*end-axle]).sort((a,b)=>a[2]-b[2]);
+    const top=Math.max(...lip.map(([,y])=>y));
+    const crown=lip.filter(([,y])=>y===top);
+    assert.equal(crown.length,2,'short level crown instead of a pointed arch');
+    assert.ok(crown[0][2]<0&&crown[1][2]>0&&crown[1][2]-crown[0][2]<200);
+    const peak=lip.indexOf(crown[1]);
+    for(let i=1;i<lip.length;i++){
+      const [x,y]=lip[i],[prevX,prevY]=lip[i-1];
+      assert.ok(i<=peak?x>=prevX&&y>=prevY:x<=prevX&&y<=prevY,'fold in arch lip at '+lip[i]);
+    }
+  }
+});
+
+test('987 doors, pillars and fenders have no diagonal folds',()=>{
   const {shell,paint}=models.cayman987;
   shell.updateMatrixWorld(true);
   const ray=new T.Raycaster();
@@ -2685,11 +2705,35 @@ test('987 doors and wheel arch returns have no diagonal folds',()=>{
       [[.35,-.56],[.65,.52],[.35,.51],[.66,-.39]],
       [[.78,-.54],[.84,.51],[.78,.52],[.85,-.52]],
       [[.40,.76],[.54,.78],[.64,.87]],
-      [[.40,-.78],[.54,-.79],[.64,-.86]]
+      [[.40,-.78],[.54,-.79],[.64,-.86]],
+      [[.93,-.73],[.945,-.89],[.92,-1.02],[.925,-1.15]],
+      // Follow the shoulder, then both sides of the bumper joint.
+      // A diagonal across the wing must not catch light beside the lens.
+      [[.76,.85],[.75,1.09],[.76,1.18]],
+      [[.63,1.72],[.72,1.57],[.68,1.45],[.735,1.315]],
+      [[.385,1.689],[.50,1.695],[.55,1.65],[.59,1.57]],
+      [[.84,-.90],[.79,-1.13],[.84,-1.24]],
+      [[.76,-1.39],[.73,-1.52],[.70,-1.587],[.71,-1.35]],
+      [[.48,-1.65],[.60,-1.55],[.64,-1.565]]
     ]){
       const [first,...rest]=panel.map(normal);
       assert.ok(rest.every(n=>n.dot(first)>.99999),'fold at '+panel);
     }
+  }
+});
+
+test('987 hatch return stays planar from the lower glass edge to the lamp',()=>{
+  const {xyz,paint,tail}=CAR_SHAPES.cayman987.mesh;
+  for(const side of [-1,1]){
+    const points=indices=>[...new Set(indices)].map(i=>xyz.slice(3*i,3*i+3))
+      .filter(([x])=>side*x>0).map(([x,y,z])=>new T.Vector3(side*x,y,z));
+    const lens=points(tail),skin=points(paint);
+    const brow=[529,612,700,771,824].map(x=>Math.max(...lens.filter(v=>v.x===x).map(v=>v.y)));
+    assert.ok(brow.every(Number.isFinite));
+    assert.ok(brow[0]<brow[1]&&brow[1]<brow[2]&&brow[2]>brow[3]&&brow[3]>brow[4]);
+    const plane=new T.Plane().setFromCoplanarPoints(...[393,530,437].map(x=>
+      skin.find(v=>v.x===x&&v.z < -1300&&v.y>=767)));
+    assert.ok(Math.abs(plane.distanceToPoint(lens.find(v=>v.x===529)))<.002);
   }
 });
 
