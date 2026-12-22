@@ -166,26 +166,82 @@ if mode=='game':
     sheet(angles,640,355,4).save(dest/'model-light.png')
 
 
-# Optional fourth argument: makeCar JSON from before the rear quarter revision.
+# Supply the earlier makeCar JSON for side-by-side inspection. Default to
+# the original rear comparison unless --front is requested.
 if mode=='game' and len(sys.argv)>3:
     original = json.loads(Path(sys.argv[3]).read_text())
-    panels = []
-    for name,cam,box in [('rear',camera(180),(9,60,86,104)),
-                         ('side',camera(90),(462,59,560,109)),
-                         ('top',camera(90,90),(460,164,560,243))]:
+    front = '--front' in sys.argv[4:]
+    end = 'head' if front else 'tail'
+    regions = [('front',camera(0),(158,47,250,120)),
+               ('side',camera(90),(0,49,161,122)),
+               ('top',camera(90,90),(0,157,161,251))] if front else [
+               ('rear',camera(180),(9,60,86,104)),
+               ('side',camera(90),(462,59,560,109)),
+               ('top',camera(90,90),(460,164,560,243))]
+    panels,facets = [],[]
+    for name,cam,box in regions:
         u,v,k = calibration[name]
         ref = Image.open(root/(name+'.png')).convert('RGB').crop(box)
         size = tuple(n*8 for n in ref.size)
+        enlarged = ref.resize(size)
         for shell in [original,data]:
             _,ids,normals = render(shell,cam,size,(u-box[0])*8,(v-box[1])*8,k*.008,color)
-            panels.append(overlay(ref.resize(size),ids,normals,True))
-    sheet(panels,680,404).save(dest/'model-tail-overlay.png')
+            panels.append(overlay(enlarged,ids,normals,True))
+            if front:
+                facets.append(overlay(enlarged,ids,normals))
+    sheet(panels,680,404).save(dest/f'model-{end}-overlay.png')
+    if front:
+        sheet(facets,850,456).save(dest/'model-fender-overlay.png')
     panels = []
-    for angle,pitch in [(146,8),(121,13),(-146,8)]:
+    angles = [(35,10),(64,16),(-35,10),(-45,36)] if front else [(146,8),(121,13),(-146,8)]
+    for angle,pitch in angles:
         cam = camera(angle,pitch)
         sign = np.sign(angle)
-        x,y,_ = cam@[sign*700,740,-1830]
+        target = [sign*620,695,1700] if front else [sign*700,740,-1830]
+        x,y,_ = cam@target
+        light = (sign*.55,1,.55 if front else -.55)
         for shell in [original,data]:
             panels.append(render(shell,cam,(1200,620),600-x*1.12,310-y*1.12,1.12,
-                                 color,(sign*.55,1,-.55))[0])
-    sheet(panels,680,352).save(dest/'model-tail-comparison.png')
+                                 color,light)[0])
+    sheet(panels,680,352).save(dest/f'model-{end}-comparison.png')
+
+    if front:
+        # One pinhole camera for both assemblies, fitted to the brochure
+        # photo using the wheel centres, screen corners, mirrors and nose.
+        photo = Image.open(root/'photos/front-high-quarter.jpg').convert('RGB')
+        assert photo.size==(961,651)
+        cam = camera(-21.608,10.594,-15.926)
+        def project(world):
+            v = (world-[0,650,0])@cam.T/1000
+            z = v[...,2:]
+            uv = (v[...,:2]*174.915+[56.682,30.35])/(1-z/7.64015)+[480,325]
+            return np.concatenate((uv*3,10000/(7.64015-z)),axis=-1)
+
+        whole,detail,lamps = [],[],[]
+        for shell in [None,original,data]:
+            if shell is None:
+                im,mag = photo,1
+            else:
+                im = render(shell,cam,(2883,1953),0,0,1,'bfc3c6',(-.4,1,.42),project)[0]
+                mag = 3
+            for row,box in [(whole,(290,188,910,580)),(detail,(389,328,745,477)),
+                            (lamps,(525,388,657,465))]:
+                row.append(im.crop(tuple(mag*v for v in box)))
+        if original['head'] != data['head']:
+            sheet(lamps,396,231,3).save(dest/'model-lower-lip.png')
+        # Compare the full width of the nose under raking light.
+        views = []
+        for yaw,pitch in [(0,4),(28,13)]:
+            cam = camera(yaw,pitch)
+            x,y,_ = cam@[0,740,1570]
+            for shell in [original,data]:
+                views.append(render(shell,cam,(1800,756),900-x*.88,378-y*.88,.88,
+                                    'e8af24',(-1,.65,.12))[0])
+        sheet(views,660,277).save(dest/'model-bonnet-compare.png')
+        result = Image.new('RGB',(1860,652),'white')
+        result.paste(sheet(whole,620,392,3),(0,0))
+        result.paste(sheet(detail,620,260,3),(0,392))
+        result.save(dest/'model-bonnet-photo.png')
+        current = im.crop((1110,915,2325,1515))
+        current.resize((810,400),Image.Resampling.LANCZOS).save(dest/'model-bonnet-current.png')
+        sheet([photo.crop((370,305,775,505)),current],680,336,2).save(dest/'model-fender-photo.png')

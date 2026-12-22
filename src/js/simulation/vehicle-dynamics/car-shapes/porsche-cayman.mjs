@@ -5,10 +5,10 @@ export default {
   cayman987:{
     mesh:cayman987Mesh,roofline:cayman987Roofline,sideGlass:cayman987SideGlass,
     rimColor:0xc8cace,sill:.150,archLiners:true,headIntensity:.42,
-    body:[[-2.122,.437,.646],[-1.2075,.9005,.916],[1.2075,.875,.818],[2.25,.418,.560]],
+    body:[[-2.122,.437,.646],[-1.2075,.9005,.916],[1.2075,.875,.863],[2.25,.418,.560]],
     cabin:[[.853,.790,-1.456,.592,.733,.899342],[1.305,.577,-.254,.096,.601,1.226]],
-    windscreen:[.901,.717,.937,1.305],
-    headCenter:[.620,.690,1.865259],frontIndicator:[.710,.679,1.827136],
+    windscreen:[.901,.676,.937,1.305],
+    headCenter:[.620,.690,1.763300],frontIndicator:[.710,.679,1.734770],
     rearIndicator:[.767,.740,-1.734984],indicatorSize:[.078,.034]
   },
 };

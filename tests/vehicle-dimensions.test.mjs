@@ -2441,6 +2441,119 @@ test('SQ7 lens tips sweep along the fenders and the grille has no crossbars',()=
   }
 });
 
+test('987 front lenses match all three elevations and share the bumper return plane',()=>{
+  const {shell,paint}=models.cayman987;
+  shell.updateMatrixWorld(true);
+  const {head}=shell.userData.headlamps;
+  const lens=shell.children.find(m=>m.material===head);
+  const positions=lens.geometry.attributes.position,ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const bounds=new T.Box3();
+    for(let i=0;i<positions.count;i++){
+      const p=new T.Vector3().fromBufferAttribute(positions,i).applyMatrix4(lens.matrixWorld);
+      if(p.x*side>0)bounds.expandByPoint(p);
+    }
+    // Local crop coordinates from the 987.1 drawings. Mirror onto the positive side.
+    const {min,max}=bounds;
+    const near=side>0?min.x:-max.x,far=side>0?max.x:-min.x;
+    const pixel=(value,target)=>assert.ok(Math.abs(value-target)<3,[value,target].join(' vs '));
+    pixel(130.5+near*224/1.801,188);
+    pixel(130.5+far*224/1.801,226);
+    pixel(174-max.y*224/1.801,74);
+    pixel(174-min.y*224/1.801,100);
+    pixel(286.5-max.z*302/2.415,48);
+    pixel(286.5-min.z*302/2.415,87);
+    pixel(128+near*547/4.372,187);
+    pixel(128+far*547/4.372,224);
+    const sample=(x,y)=>{
+      ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+      return ray.intersectObject(shell)[0];
+    };
+    const base=sample(.62,.69);
+    for(const [x,y,z] of [CAR_SHAPES.cayman987.headCenter,CAR_SHAPES.cayman987.frontIndicator]){
+      const hit=sample(x,y);
+      assert.equal(hit.object.material,head);
+      assert.ok(Math.abs(hit.point.z-z)<.0001);
+    }
+    // The low point stays illuminated, with painted metal under the rising edge.
+    for(const [x,y,mat] of [[.51,.65,head],[.70,.75,head],[.746,.625,paint],
+                           [.57,.600,head],[.63,.599,paint],[.63,.608,head]]){
+      const hit=sample(x,y);
+      assert.equal(hit.object.material,mat);
+      assert.ok(hit.face.normal.dot(base.face.normal)>.99999);
+    }
+  }
+});
+
+test('987 front fenders carry three flat panels from the lamps to the wheel arches',()=>{
+  const {shell,paint}=models.cayman987;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const normal=(x,z)=>{
+      ray.set(new T.Vector3(side*x,2,z),new T.Vector3(0,-1,0));
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit.object.material,paint);
+      return hit.face.normal;
+    };
+    // Sample opposite sides of each panel's triangulation diagonal.
+    const panels=[[.59,1.52,.633,1.30],[.683,1.53,.72,1.29],[.735,1.525,.783,1.29]];
+    const slopes=panels.map(([x,z,u,v])=>{
+      const n=normal(x,z);
+      assert.ok(n.dot(normal(u,v))>.99999);
+      return side*n.x;
+    });
+    assert.ok(slopes[0]<-.2&&Math.abs(slopes[1])<.05&&slopes[2]>.4);
+  }
+});
+
+test('987 bonnet slopes down to each crease before rising to the fender',()=>{
+  const {shell,paint}=models.cayman987;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const sample=x=>{
+      ray.set(new T.Vector3(side*x,2,1.26),new T.Vector3(0,-1,0));
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit.object.material,paint);
+      return hit;
+    };
+    const edge=sample(.525);
+    assert.ok(sample(0).point.y-edge.point.y>.02);
+    assert.ok(sample(.72).point.y-edge.point.y>.055);
+    assert.ok(sample(.20).face.normal.dot(edge.face.normal)>.99999);
+  }
+});
+
+test('987 bonnet creases reach the screen corners without a painted outline',()=>{
+  const {xyz,accent,glass,head,paint}=CAR_SHAPES.cayman987.mesh;
+  const vertices=group=>[...new Set(group)].map(i=>xyz.slice(3*i,3*i+3));
+  const skin=vertices(paint),screen=vertices(glass);
+  assert.ok(vertices(accent).every(([,,z])=>z<0),'no trim on the bonnet');
+  for(const side of [-1,1]){
+    const edge=[[338,2010],[383,1926],[538,1260],[676,745]].map(([width,at])=>
+      skin.find(([x,,z])=>Math.abs(side*x-width)<2&&Math.abs(z-at)<2));
+    assert.ok(edge.every(Boolean));
+    const [x,y,z]=edge.at(-1);
+    assert.ok(screen.some(([a,b,c])=>a===x&&b===y&&c===z));
+    // Plan view, positive half mirrored. Sample the shut line in the original crop.
+    for(const [u,v] of [[48,177],[92,188],[130,198],[176,210]]){
+      const at=(286.5-u)*4372/547;
+      const i=edge.findIndex(p=>p[2]<=at);
+      assert.ok(i>0);
+      const [a,,b]=edge[i-1],[c,,d]=edge[i];
+      const width=side*(a+(c-a)*(at-b)/(d-b));
+      assert.ok(Math.abs(128+width*547/4372-v)<4,'bonnet at '+u);
+    }
+    for(const [lx,,lz] of vertices(head).filter(p=>p[0]*side>0)){
+      const i=edge.findIndex(p=>p[2]<=lz);
+      assert.ok(i>0);
+      const [a,,b]=edge[i-1],[c,,d]=edge[i];
+      assert.ok(side*(lx-a-(c-a)*(lz-b)/(d-b))>50,'lens touches bonnet');
+    }
+  }
+});
+
 test('987 rear lenses follow the side and plan drawings and meet the bumper flush',()=>{
   const {shell,paint}=models.cayman987;
   shell.updateMatrixWorld(true);

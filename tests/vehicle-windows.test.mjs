@@ -101,6 +101,22 @@ function glassProbe(id){
   };
 }
 
+test('987 glass bows between the roof and sill on all four panes',()=>{
+  const seen=glassProbe('cayman987');
+  function crown(at,a,b,min,max){
+    const rise=at((a+b)/2)-(at(a)+at(b))/2;
+    assert.ok(rise>min&&rise<max,'987 glass crown '+[a,b,rise]);
+  }
+  for(const x of [-.4,-.3,-.15,0,.15,.3,.4]){
+    const height=z=>seen([x,2,z],[0,-1,0]).y;
+    crown(height,.29,.80,.009,.020);
+    crown(height,-1.30,-.79,.009,.020);
+  }
+  for(const side of [-1,1])for(const z of [-.65,-.48,-.20,0]){
+    crown(y=>side*seen([side*2,y,z],[-side,0,0]).x,.92,1.12,.004,.013);
+  }
+});
+
 test('GRS184 glass curves across both seats and along both doors',()=>{
   const seen=glassProbe('grs184');
   const rise=(at,a,b)=>at((a+b)/2)-(at(a)+at(b))/2;
