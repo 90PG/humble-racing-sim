@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共收录 79 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。70 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 82 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。73 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -61,7 +61,10 @@
 [Toyota RAV4 GX 2.5 AWD 6AT 新西兰版](Toyota-RAV4-2016/) | `utility16` | [正视](Toyota-RAV4-2016/front.png) | [侧视](Toyota-RAV4-2016/side.png)（镜像） | [后视](Toyota-RAV4-2016/rear.png) | [俯视](Toyota-RAV4-2016/top.png)（镜像） | [2 张实车照与叠图](Toyota-RAV4-2016/README.md)
 [Toyota Supra RZ JZA80](Toyota-Supra-JZA80/) | `gt93` | [正视](Toyota-Supra-JZA80/front.png) | [侧视](Toyota-Supra-JZA80/side.png) | [后视](Toyota-Supra-JZA80/rear.png) | [俯视](Toyota-Supra-JZA80/top.png) | [3 张](Toyota-Supra-JZA80/photos/)
 [Toyota Chaser Tourer V JZX100](Toyota-Chaser-JZX100/) | `tour01` | [正视](Toyota-Chaser-JZX100/front.png) | [侧视](Toyota-Chaser-JZX100/side.png) | [后视](Toyota-Chaser-JZX100/rear.png) | [俯视](Toyota-Chaser-JZX100/top.png) | [1 张](Toyota-Chaser-JZX100/photos/)
+[Nissan Skyline GT-R R32](Nissan-Skyline-BNR32/) | `r32` | [正视](Nissan-Skyline-BNR32/front.png) | [侧视](Nissan-Skyline-BNR32/side.png) | [后视](Nissan-Skyline-BNR32/rear.png) | [俯视](Nissan-Skyline-BNR32/top.png) | [3 张](Nissan-Skyline-BNR32/photos/)
 [Nissan Skyline GT-R BCNR33](Nissan-Skyline-BCNR33/) | `sport95` | [正视](Nissan-Skyline-BCNR33/front.png) | [侧视](Nissan-Skyline-BCNR33/side.png) | [后视](Nissan-Skyline-BCNR33/rear.png) | [俯视](Nissan-Skyline-BCNR33/top.png) | [3 张](Nissan-Skyline-BCNR33/photos/)
+[Nissan Skyline GT-R V·spec R34](Nissan-Skyline-BNR34/) | `r34` | [正视](Nissan-Skyline-BNR34/front.png) | [侧视](Nissan-Skyline-BNR34/side.png) | [后视](Nissan-Skyline-BNR34/rear.png) | [俯视](Nissan-Skyline-BNR34/top.png) | [3 张](Nissan-Skyline-BNR34/photos/)
+[Nissan GT-R R35](Nissan-GT-R-R35/) | `r35` | [正视](Nissan-GT-R-R35/front.png) | [侧视](Nissan-GT-R-R35/side.png) | [后视](Nissan-GT-R-R35/rear.png) | [俯视](Nissan-GT-R-R35/top.png) | [3 张](Nissan-GT-R-R35/photos/)
 [Mercedes-Benz E55 AMG W211](Mercedes-Benz-W211-E55-AMG/) | `saloon03` | [正视](Mercedes-Benz-W211-E55-AMG/front.png) | [侧视](Mercedes-Benz-W211-E55-AMG/side.png) | [后视](Mercedes-Benz-W211-E55-AMG/rear.png) | [俯视](Mercedes-Benz-W211-E55-AMG/top.png) | [2 张](Mercedes-Benz-W211-E55-AMG/photos/)
 [BMW 535d E60 LCI 2007 6AT](BMW-E60-535d/) | `e60535d` | [正视](BMW-E60-535d/front.png) | [侧视](BMW-E60-535d/side.png) | [后视](BMW-E60-535d/rear.png) | [俯视](BMW-E60-535d/top.png) | —
 [Honda Accord CL7 Euro-R](Honda-Accord-CL7-Euro-R/) | `cl7` | [正视](Honda-Accord-CL7-Euro-R/front.png) | [侧视](Honda-Accord-CL7-Euro-R/side.png) | [后视](Honda-Accord-CL7-Euro-R/rear.png) | [俯视](Honda-Accord-CL7-Euro-R/top.png) | [4 张](Honda-Accord-CL7-Euro-R/photos/)

@@ -57,6 +57,27 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({body:'suv'})), ['sq7', 'x6mf96', 'prado14', 'broncoraptor', 'x7g07', 'f60jcw', 'utility16']);
 });
 
+test('JDM GT-R road cars have their showroom output and transmissions', async () => {
+  const {game,peaks} = await garage();
+  const {CAR_SPECS,engineTorque,totalGearRatio} = game.simulation;
+  for(const [id,mass,ps,pR,nm,tR,gears,reverse,final] of [
+    ['r32',1430,280,6800,353,4400,[3.214,1.925,1.302,1,.752],3.369,4.111],
+    ['r34',1560,280,6800,392.3,4400,[3.827,2.36,1.685,1.312,1,.793],3.28,3.545],
+    ['r35',1740,480,6400,588,3200,[4.056,2.301,1.595,1.248,1.001,.796],3.383,3.7],
+  ]){
+    const sp=CAR_SPECS[id];
+    assert.deepEqual([sp.drive,sp.cyl,sp.mass,sp.gears,sp.final],['awd',6,mass,gears,final],id);
+    for(const [i,ratio] of gears.entries())assert.equal(totalGearRatio(sp,i+1),ratio*final,id);
+    assert.equal(totalGearRatio(sp,-1),reverse*final,id);
+    assert.equal(engineTorque(tR,sp),nm,id);
+    // Check the interpolated peak between the garage's 25 rpm samples.
+    const powerAt=rpm=>rpm*engineTorque(rpm,sp);
+    for(let rpm=sp.idleRpm;rpm<=sp.redline;rpm++)assert.ok(powerAt(rpm)<=powerAt(pR),id);
+    assert.deepEqual(peaks(sp),{ps,pR,tQ:Math.round(nm),tR,pKw:ps===480?353:206},id);
+  }
+  for(const rpm of [3200,4200,5200])assert.equal(engineTorque(rpm,CAR_SPECS.r35),588);
+});
+
 test('search matches localized names, prototype codes and aliases independent of UI language', async () => {
   const {browse, order} = await garage();
   for (const lang of ['zh', 'en']) {
@@ -80,13 +101,16 @@ test('search matches localized names, prototype codes and aliases independent of
       ['DC5 integra type-r','dc5'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
-      ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['zze122', 'sedan05'],
+      ['GT-R R32','r32'], ['BNR32','r32'], ['GT-R R33','sport95'], ['BNR34','r34'],
+      ['GTR34','r34'], ['Vspec','r34'], ['日产 GT-R R35','r35'], ['VR38DETT','r35'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['Dodge Viper VX I','vipervx'], ['蝰蛇','vipervx'], ['SRT Viper','vipervx'],
       ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'], ['FD2R', 'fd2'],
       ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['Crown Athlete','grs184'], ['GRS184','grs184'], ['184皇冠','grs184'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
+    assert.deepEqual(ids(browse({query:'gtR'})), ['r32','sport95','r34','r35']);
+    assert.deepEqual(ids(browse({query:'Skyline'})), ['r32','sport95','r34']);
     assert.deepEqual(ids(browse({query:'皇冠'})), ['grs184','majesta04']);
     for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
     assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);

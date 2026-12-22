@@ -362,6 +362,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'c6z06':
     case 'cayman987':
     case 'rx8':
+    case 'r32':
+    case 'r34':
+    case 'r35':
     case 'gr86':
     case 'gryaris':
     case 'gti7':

@@ -101,6 +101,9 @@ export function createPowertrain(context){
     utility16:'丰田 RAV4 GX（2016 新西兰版 2.5 AWD，6AT）',
     gt93:'丰田 Supra RZ（1993 日规 JZA80，6MT）',
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
+    r32:'日产 Skyline GT-R（BNR32 1989 日规，RB26DETT，5MT）',
+    r34:'日产 Skyline GT-R V·spec（BNR34 1999 日规，RB26DETT，6MT）',
+    r35:'日产 GT-R（R35 2007 日规，VR38DETT，6DCT）',
     sport95:'日产 Skyline GT-R（BCNR33 1995 日规，RB26DETT）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
     grs184:'丰田 Crown Athlete G Package（GRS184，2005 日规后期，2GR-FSE 3.5L V6，6AT）',
@@ -978,6 +981,43 @@ export function createPowertrain(context){
       gears:[3.251,1.955,1.31,1,.753],final:3.727,reverseRatio:3.18*3.727,
       torqueCurve:[[780,141],[1600,265],[2400,377.6],[3800,375],[4800,366],[5600,344],[6200,317],[7100,236]],
       topSpeed:180/3.6,aeroDownforce:.00004,aeroDrag:.0003,suspK:39700,suspD:3750,travel:.15
+    },
+    // Japanese road cars. Nominal engine peaks, estimated boost, chassis and differential response.
+    r32:{
+      id:'r32',name:'日产 Skyline GT-R（R32，1989）',tag:'日产 Skyline GT-R（R32，1989）',cyl:6,drive:'awd',
+      paintColor:0x545860,caliperColor:0x45464b,rideLift:0,
+      wheelbase:2.615,bodyLength:4.545,mass:1430,brakeForce:23300,cgHeight:.469,wheelR:.309,maxSteer:.57,
+      wdF:.59,bal:.043,tw:1.48,axleTracks:[1.48,1.48],rollF:.59,
+      tyreW:[225,225],tyreProfile:[[50,16],[50,16]],tire:5,frontDrive:.24,
+      diff:{centre:{preload:48,lock:.33,coast:.08},rear:{preload:42,lock:.29,coast:.12}},
+      maxRpm:8200,redline:8000,shiftUp:7550,shiftDn:3400,idleRpm:850,launchRpm:3900,pedalRate:13,shiftTime:.21,boostRate:4.4,
+      gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
+      torqueCurve:[[850,126],[2200,212],[3200,274],[4000,335],[4400,353],[5200,343],[6000,318],[6800,289.3],[7600,246],[8200,204]],
+      topSpeed:250/3.6,aeroDownforce:.000105,aeroDrag:.00032,suspK:46900,suspD:3890,travel:.127
+    },
+    r34:{
+      id:'r34',name:'日产 Skyline GT-R V·spec（R34，1999）',tag:'日产 Skyline GT-R V·spec（R34，1999）',cyl:6,drive:'awd',
+      paintColor:0x2455ac,caliperColor:0xb5944e,rideLift:0,
+      wheelbase:2.665,bodyLength:4.6,mass:1560,brakeForce:27400,cgHeight:.467,wheelR:.32,maxSteer:.56,
+      wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.565,
+      tyreW:[245,245],tyreProfile:[[40,18],[40,18]],tire:5,frontDrive:.3,
+      diff:{centre:{preload:72,lock:.42,coast:.12},rear:{preload:57,lock:.35,coast:.14}},
+      maxRpm:8200,redline:8000,shiftUp:7490,shiftDn:3200,idleRpm:850,launchRpm:3850,pedalRate:14,shiftTime:.17,boostRate:5.3,
+      gears:[3.827,2.36,1.685,1.312,1,.793],final:3.545,reverseRatio:3.28*3.545,
+      torqueCurve:[[850,140],[2200,241],[3200,325],[4000,380],[4400,392.3],[5000,375],[5600,344],[6100,319],[6800,289.3],[7600,248],[8200,209]],
+      topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000305,suspK:59600,suspD:4530,travel:.115
+    },
+    r35:{
+      id:'r35',name:'日产 GT-R（R35，2007）',tag:'日产 GT-R（R35，2007）',cyl:6,drive:'awd',
+      paintColor:0xb6bdc3,caliperColor:0xc98036,rideLift:0,
+      wheelbase:2.78,bodyLength:4.655,mass:1740,brakeForce:33500,cgHeight:.48,wheelR:.347,maxSteer:.54,
+      wdF:.54,bal:.047,tw:1.595,axleTracks:[1.59,1.6],rollF:.55,
+      tyreW:[255,285],tyreProfile:[[40,20],[35,20]],tire:5,frontDrive:.32,
+      diff:{centre:{preload:95,lock:.48,coast:.12},rear:{preload:70,lock:.38,coast:.16}},
+      maxRpm:7200,redline:7000,shiftUp:6850,shiftDn:2950,idleRpm:750,launchRpm:4250,pedalRate:16,shiftTime:.075,boostRate:6.2,
+      gears:[4.056,2.301,1.595,1.248,1.001,.796],final:3.7,reverseRatio:3.383*3.7,
+      torqueCurve:[[750,197],[1500,298],[2300,471],[3200,588],[5200,588],[5900,567.5],[6400,526.7],[7000,465],[7200,425]],
+      topSpeed:310/3.6,aeroDownforce:.00029,aeroDrag:.000244,suspK:68700,suspD:5190,travel:.105
     },
     // Nissan Skyline GT-R R33
     sport95:{

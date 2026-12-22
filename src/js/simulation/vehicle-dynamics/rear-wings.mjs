@@ -51,6 +51,7 @@ function insetWing(fit,above,behind){
 
 export const rearWingFits={
   gt86:deck(954,790,removable),gr86:deck(990,790),rx8:deck(959,780),
+  r32:deck(952,790,removable),r34:deck(1006,790,removable),r35:deck(1015,805,removable),
   gt93:deck(919,810,removable),tour01:deck(924,780,removable),sport95:deck(1022,795,removable),
   a3rally:hatch,gtir:hatch,
   wrxsti:vaDeck('wrxsti','wrx'),wrx:vaDeck('wrx','wrxsti'),

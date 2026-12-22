@@ -195,6 +195,9 @@ const ENGINE_SOUND={
     gas:1.21,inertia:0.3,
     turbo:{spool:[1500,2700],time:.23,pitch:[400,1480],gain:.027,airGain:.049,release:.019}
   },
+  r32:roadSound(1.23,1.09,181,434,.28,{banks:SIX_BANKS,turbo:[2450,4550]}),
+  r34:roadSound(1.14,1.02,192,453,.26,{banks:SIX_BANKS,turbo:[2050,4010]}),
+  r35:roadSound(.87,1.26,141,329,.32,{banks:SIX_BANKS,turbo:[1550,3200]}),
   sport95:{
     labLevel:0.17,bus:.49,drive:3.8,jitter:.68,
     banks:[[[0,240,480],1,0],[[120,360,600],1,0]],

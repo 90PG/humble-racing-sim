@@ -1,7 +1,11 @@
-// Nissan Pulsar GTI-R 与 Skyline GT-R R33（sport95）。
+// Nissan Pulsar GTI-R、Skyline GT-R 与 GT-R。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 
 import {gtirMesh,gtirRoofline,gtirSideGlass} from '../gtir-mesh.mjs';
+
+import {r32Shape} from '../r32-mesh.mjs';
+import {r34Shape} from '../r34-mesh.mjs';
+import {r35Shape} from '../r35-mesh.mjs';
 
 export default {
   // RNN14 三门，前后悬 815 / 730 mm。取点见 reference/blueprints/Nissan-Pulsar-GTI-R。
@@ -13,7 +17,10 @@ export default {
     windscreen:[.893,.677,.975,1.4,.503,.23],
     headCenter:[.555,.636,1.914165],frontIndicator:[.68,.635,1.855095],rearIndicator:[.69,.788,-1.826557]
   },
-  // 1997 年 8 月日规前期型。四视图、灯座与尾翼取点见 reference/blueprints/Honda-Civic-EK9。
+  r32:{...r32Shape,rimColor:0x74777c,paintRoughness:.44,headIntensity:.44},
+  r34:{...r34Shape,rimColor:0x8a8d94,paintRoughness:.39,headIntensity:.55},
+  r35:{...r35Shape,rimColor:0x92979f,paintRoughness:.37,headIntensity:.62},
+  // BCNR33 retains its original save key.
   sport95:{
     rimColor:0xa7aab0,sideTaper:.054,sill:.252,frontSill:.146,rockerHeight:.148,archLiners:true,archMargin:.022,
     body:[[-2.366,.733,1.021],[-1.775,.89,1.033,.124,.268],[.746,.89,.938,.113,.203],
@@ -29,5 +36,4 @@ export default {
       [-.614,1.246],[-.863,1.151],[-1.079,1.041],[-1.093,1.024],[-1.024,1.016]],
     spoiler:{z:-2.104,y:1.168,base:1.006,span:.777,rise:.004,chord:.114,sweep:.357,thickness:.018}
   },
-  // W211 E55 AMG  https://getoutlines.com/blueprints/3404/2003-mercedes-benz-e-class-w211-e-55-amg-sedan-blueprints
 };
