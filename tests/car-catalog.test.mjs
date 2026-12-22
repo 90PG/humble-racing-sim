@@ -54,7 +54,7 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);
   assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'nhw20', 'liftback10']);
   assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
-  assert.deepEqual(ids(browse({body:'suv'})), ['x6mf96', 'prado14', 'broncoraptor', 'f60jcw', 'utility16']);
+  assert.deepEqual(ids(browse({body:'suv'})), ['sq7', 'x6mf96', 'prado14', 'broncoraptor', 'x7g07', 'f60jcw', 'utility16']);
 });
 
 test('search matches localized names, prototype codes and aliases independent of UI language', async () => {
@@ -64,9 +64,11 @@ test('search matches localized names, prototype codes and aliases independent of
     for (const [query, id] of [
       ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
       ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
+      ['X7 30d G07','x7g07'], ['B57','x7g07'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
+      ['SQ7 TDI','sq7'], ['987 Cayman S','cayman987'], ['卡曼','cayman987'],
       ['Mazda RX8','rx8'], ['RX-8 Type S','rx8'], ['SE3P','rx8'], ['13B-MSP','rx8'], ['双转子','rx8'],
       ['GT86 2012','gt86'], ['Toyota 86 GT Limited','gt86'], ['ZN6','gt86'], ['GR86 RZ','gr86'], ['ZN8','gr86'],
       ['NHW20','nhw20'], ['Prius Gen 2','nhw20'], ['二代普锐斯','nhw20'], ['普锐斯二代','nhw20'],
@@ -80,9 +82,10 @@ test('search matches localized names, prototype codes and aliases independent of
       ['GT-R R33', 'sport95'], ['gtR', 'sport95'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'], ['FD2R', 'fd2'],
-      ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['皇冠','majesta04'],
+      ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['Crown Athlete','grs184'], ['GRS184','grs184'], ['184皇冠','grs184'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
+    assert.deepEqual(ids(browse({query:'皇冠'})), ['grs184','majesta04']);
     for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
     assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
     for (const query of ['Mk7','Volkswagen Golf','高尔夫']) assert.deepEqual(ids(browse({query})), ['gti7','golf7r']);
@@ -127,6 +130,18 @@ test('the NHW20 garage rating uses system power and its own stock setup', async 
   assert.notEqual(game.settings.setup.nhw20, game.settings.setup.liftback10);
 });
 
+test('stock SQ7 reaches its diesel torque and power plateaus at the rated speeds', async () => {
+  const {game, peaks} = await garage();
+  const {CAR_SPECS, engineTorque} = game.simulation;
+  const sp = CAR_SPECS.sq7;
+  assert.deepEqual(peaks(sp), {tQ:900,tR:1000,pKw:320,ps:435,pR:3750});
+  assert.equal(engineTorque(3250,sp),900);
+  for(let rpm=3750;rpm<=5000;rpm++){
+    const kw=engineTorque(rpm,sp)*rpm*Math.PI/30000;
+    assert.ok(kw>318.5 && kw<=320, 'SQ7 at '+rpm+' rpm');
+  }
+});
+
 test('production road cars deliver their rated output at the crank and retain their stock driveline', async () => {
   const {game} = await garage();
   const {CAR_SPECS, engineTorque, totalGearRatio} = game.simulation;
@@ -137,6 +152,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['fit14',1070,'fwd',6,132,6600,155,4600],
     ['fit20',1090,'fwd',1,118,6600,142,4300],
     ['e90323',1510,'rwd',6,177,5800,230,3500],
+    ['x7g07',2370,'awd',8,265,4000,620,2000],
     ['e60535d',1660,'rwd',6,286,4400,580,1750],
     ['cl7',1390,'fwd',6,220,8000,206,6000],
     ['r53',1140,'fwd',6,170,6000,220,4000],
@@ -149,12 +165,15 @@ test('production road cars deliver their rated output at the crank and retain th
     ['nc',1120,'rwd',6,170,7000,189,5000],
     ['nd',1064,'rwd',6,184,7000,205,4000],
     ['gt86',1230,'rwd',6,200,7000,205,6400],
+    ['sq7',2330,'awd',8,435,3750,900,1000],
+    ['cayman987',1340,'rwd',6,299,6250,340,4400],
     ['rx8',1310,'rwd',6,250,8500,216,5500],
     ['gr86',1270,'rwd',6,235,7000,250,3700],
     ['gti7',1306,'fwd',6,220,4500,350,1500],
     ['golf7r',1431,'awd',6,300,5550,380,1800],
     ['prado14',2170,'awd',5,276,5600,380,4400],
     ['tour01',1480,'rwd',5,280,6200,378,2400],
+    ['grs184',1640,'rwd',6,315,6400,377,4800],
     ['majesta04',1690,'rwd',6,280,5600,430,3400],
     ['fd2',1270,'fwd',6,225,8000,215,6100],
     ['dc5',1180,'fwd',6,220,8000,206,7000],

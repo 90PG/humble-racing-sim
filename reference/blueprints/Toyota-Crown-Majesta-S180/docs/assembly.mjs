@@ -16,7 +16,7 @@ const {makeCar}=createCarObject({
   game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
   carColorOf:(id,key)=>key==='rim'?CAR_SHAPES[id].rimColor:CAR_SPECS[id].paintColor,contactShadow:()=>new T.Texture()
 });
-const id='majesta04',car=makeCar(id,true);
+const id=process.argv.includes('--athlete')?'grs184':'majesta04',car=makeCar(id,true);
 const out=process.argv[2];
 mkdirSync(out,{recursive:true});
 const {shell,wheelsGroup,paint,roof,rim}=car.models[id],parts={};
@@ -51,6 +51,15 @@ function collect(group,isWheel){
       }
       assert.equal(matches.length,1,'unexpected mesh or changed triangle order in '+name);
       name=matches[0].key;
+      if(name==='glass'&&mesh.glassNormals){
+        const normals=geo.getAttribute('normal');
+        const vectors=mesh.glass.map((vertex,i)=>{
+          const n=new T.Vector3().fromBufferAttribute(normals,i);
+          assert.ok(n.distanceTo(new T.Vector3(...mesh.glassNormals[vertex]))<1e-6);
+          return n.toArray();
+        });
+        writeFileSync(join(out,id+'-glass.json'),JSON.stringify(vectors));
+      }
       sourceParts.delete(name);
       errorMm=Math.max(errorMm,matches[0].delta);
     }

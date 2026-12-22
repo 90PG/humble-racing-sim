@@ -259,11 +259,11 @@ function renderCarDetail(tt){
   const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
   if(sp.bicycle){
     box.innerHTML=`<h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><p>${t(isTouch?'mtb.touchHelp':'mtb.help')}</p><h3>${t('garage.sec.looks')}</h3>${paintTabs}`;
-  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${wingControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}`;
+  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><img data-view="side" alt="${tag}"><button type="button" data-wheel-zoom><img data-view="wheel" alt="${t('wheel.front')}"><span></span></button></div><div id="wheel-controls"></div></div><h3>${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}<h3 style="margin-top:13px">${t('garage.sec.looks')}</h3>${wingControls(tt)}${paintTabs}`;
   if(driveGarage&&!sp.bicycle){
     const tabs=document.createElement('div');
     tabs.className='seg drive-sections';
-    const sections={paint:t('garage.appearance'),upgrades:t('garage.parts'),wheels:t('garage.fit'),setup:t('tb.setup'),specs:t('garage.sec.specs')};
+    const sections={specs:t('garage.sec.specs'),upgrades:t('garage.parts'),setup:t('tb.setup'),wheels:t('garage.fit'),paint:t('garage.appearance')};
     for(const [key,label] of Object.entries(sections)){
       const button=document.createElement('button');
       button.dataset.driveSection=key;
@@ -272,7 +272,8 @@ function renderCarDetail(tt){
       tabs.append(button);
     }
     const headings=box.querySelectorAll('h3');
-    ['specs','upgrades','paint','setup'].forEach((key,i)=>{
+    // 详情 h3 顺序 = 参数 → 改装 → 调校 → 外观（外观已移到调校后）
+    ['specs','upgrades','setup','paint'].forEach((key,i)=>{
       const group=document.createElement('section'),heading=headings[i];
       group.dataset.drivePane=key;
       heading.before(group);

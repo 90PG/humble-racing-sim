@@ -35,6 +35,7 @@ const fitments={
   mtb:[30/25.4,30/25.4],
   mt03:[3,4],monkey125:[2.75,3.5],mc22:[3,4],
   sv650:[3.5,4.5],gsxr750:[3.5,5.5],vstrom650:[2.5,4.25],
+  cayman987:   [8,9,'235/35R19 265/35R19','245/35R19 275/35R19'],
   c6z06:       [9.5,12,'285/35R18 335/30R19','265/35R18 315/30R19','275/30R19 325/25R20'],
   f458italia:  [8.5,10.5,'245/35R20 305/35R20','245/30R21 305/30R21'],
   f458speciale:[9,11,'255/35R20 315/30R20','245/30R21 305/25R21'],
@@ -42,6 +43,8 @@ const fitments={
   e90323:      [8,8.5,'225/45R17','225/40R18 255/35R18','235/40R18 265/35R18','225/35R19 255/30R19'],
   e90:         [8,8.5,'225/45R17 255/40R17','225/45R17','235/40R18 265/35R18','225/35R19 255/30R19','235/35R19 265/30R19'],
   m3g80:       [9.5,10.5,'275/40R18 285/35R19','285/35R19 295/30R20','275/30R20 285/25R21'],
+  sq7:         [9,9,'285/40R21','285/35R22'],
+  x7g07:       [8.5,8.5,'285/45R21','275/40R22'],
   x6mf96:      [10.5,11.5,'285/35R21 305/30R22','295/30R22 315/25R23'],
   taycan:      [9.5,11.5,'255/40R20 285/35R20','255/35R21 295/30R21'],
   broncoraptor:[8.5,8.5,'37x12.50R18','37x12.50R20'],
@@ -72,6 +75,7 @@ const fitments={
   tour01:      [6.5,7.5,'215/45R17 235/40R17','225/45R17 245/40R17','215/40R18 245/35R18','225/40R18 255/35R18'],
   sport95:     [9,9,'235/45R17','255/45R17','245/40R18','255/40R18','245/35R19'],
   saloon03:    [8,9,'235/40R18 255/35R18','245/35R19 265/30R19'],
+  grs184:      [8,8,'215/55R17','225/40R19','235/35R20'],
   majesta04:   [7,7,'215/60R16','225/45R18','225/40R19'],
   campervan:   [6.5,6.5],
   bus:         [7.5,7.5],
@@ -90,13 +94,15 @@ const brakeDiameters={
   gtir:[257,258],evo3:[276,284],e87120i:[300,300],r1:[320,220],cf450sr:[320,220],
   fit01:[240,200],fit08:[282,240],fit14:[282,203],fit20:[262,225],
   zx820rr:[320,240],
+  cayman987:[318,299],
   c6z06:[355,340],f458italia:[398,360],f458speciale:[398,360],a3rally:[300,300],
-  e90:[348,336],e90323:[300,300],m3g80:[380,370],x6mf96:[395,380],taycan:[420,410],
+  e90:[348,336],e90323:[300,300],m3g80:[380,370],sq7:[400,370],x7g07:[374,345],x6mf96:[395,380],taycan:[420,410],
   broncoraptor:[350,336],wrxsti:[326,316],wrx:[316,286],fd2:[320,282],ek9:[282,260],s2000:[300,282],
   na6:[235,231],na8:[255,251],gryaris:[356,297],gt86:[294,290],gr86:[294,290],rx8:[323,302],f45tourer:[307,280],f60jcw:[335,330],
   sedan05:[255,228],pickup15:[319,295],hiace200:[285,254],van20:[321,295],hybrid12:[255,200],
   nhw20:[255,200],liftback10:[255,259],city13:[258,200],zc31s:[276,278],utility16:[296,281],gt93:[296,307],
   tour01:[296,291],sport95:[324,300],saloon03:[360,330],
+  grs184:[334,310],
   majesta04:[325,315],
   campervan:[300,298],bus:[350,350],
   fv2653:[440,440],fp1640:[440,440],
@@ -241,9 +247,22 @@ export function rimChoices(w){
   return choices;
 }
 export function installWheels(sp,base,setup,bigBrakes=false){
-  const set=wheelSelection(base,setup,bigBrakes);
-  const {rimStep,wF,wR,ratios}=set;
-  Object.assign(setup,{rimStep,wF,wR});
+  // setIdx 指向标准目录（不受大制动件过滤影响——large 是 standard 的按引用子集，跨 bigBrakes 稳定）；
+  // wF/wR 已解耦目录：只是相对已装套件的 ±10mm 自由步数（物理 tyreWidthMm 与视觉 fitCarWheels 同源消费），
+  // installWheels 不再归一化写回。
+  const standard=wheelSets(base,false),sets=wheelSets(base,bigBrakes);
+  let idx=setup.setIdx|0;
+  if(setup.setIdx==null||!(idx>=0&&idx<standard.length)){
+    // 旧档迁移：老口径把目录偏移存进 wF/wR。按 (rimStep,wF,wR) 找回套件并把步数清零（宽度由套件本身
+    // 表达），找不到回落出厂套件——保证旧档宽度不变。setIdx 写入后本分支不再触发
+    const old=wheelSelection(base,setup,bigBrakes);
+    idx=Math.max(0,standard.indexOf(old));
+    setup.wF=0;setup.wR=0;
+  }
+  let set=standard[idx]??standard[0];
+  if(!sets.includes(set))set=sets[0]; // 大制动件滤掉了所选套件：回落出厂（出厂对永在，见 wheelSets 的清障断言）
+  Object.assign(setup,{rimStep:set.rimStep,setIdx:standard.indexOf(set)});
+  const {ratios}=set;
   const axles=set.axles.map((w,i)=>{
     const field=i?'rimR':'rimF',value=setup[field],choices=rimChoices(w);
     const j=choices.includes(value)?value:w.j;
@@ -259,5 +278,5 @@ export function installWheels(sp,base,setup,bigBrakes=false){
   });
   const [front,rear]=axles;
   sp.wheelR=sp.drive==='rwd'?rear.rolling:sp.drive==='fwd'?front.rolling:Math.min(front.rolling,rear.rolling);
-  sp.wheelFit={axles,bigBrakes,baseRadius:base.wheelR,ratioError:set.ratioError,stock:!rimStep&&!wF&&!wR&&!setup.rimF&&!setup.rimR};
+  sp.wheelFit={axles,bigBrakes,baseRadius:base.wheelR,ratioError:set.ratioError,stock:!set.rimStep&&!setup.setIdx&&!(setup.wF??0)&&!(setup.wR??0)&&!setup.rimF&&!setup.rimR};
 }

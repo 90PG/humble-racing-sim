@@ -87,25 +87,20 @@ let _paintHeavy=null;
 // 未解锁的细调键（FINE_GATED）步进是 no-op：数值不动、不落档、不触发重算
 const SETUP_STEP={bias:.01,migrate:.05,psi:.5,susp:.05,damp:.05,down:.05,steer:.05,drive:.01,
   toeF:.1,toeR:.1,camF:.2,camR:.2,ride:2,suspF:.02,suspR:.02,dampF:.05,dampR:.05,arbF:.05,arbR:.05};
-function nextTyreSize(type,k,dir){
-  const setup=setupOf(type),sp=CAR_SPECS[type];
-  for(let target=setup[k]+dir;target>=-3&&target<=3;target+=dir){
-    const set=game.simulation.wheelChange(sp,setup,k,target);
-    if(set)return set;
-  }
-  return null;
-}
-function selectWheelSet(type,{rimStep,wF,wR}){
-  Object.assign(settings.setup[type],{rimStep,wF,wR,rimF:0,rimR:0});
+function selectWheelSet(type,set){
+  // 换整套目录轮组：胎宽步数归零（新套件宽度即基准）；setIdx 指向标准目录，跨大制动件列表稳定
+  const idx=game.simulation.wheelSets(CAR_SPECS[type],false).indexOf(set);
+  Object.assign(settings.setup[type],{rimStep:set.rimStep,setIdx:idx<0?0:idx,wF:0,wR:0,rimF:0,rimR:0});
   setupChanged(type);
 }
 function setupStep(type,k,dir){
   const g=settings.setup[type];
   if(!fineUnlocked(type,k))return g[k];
   if(k==='wF'||k==='wR'){
-    const set=nextTyreSize(type,k,dir);
-    if(set)selectWheelSet(type,set);
-    return g[k];
+    // 自由胎宽：±10mm/格，相对已装轮组，不再查目录（视觉与物理同源跟随）
+    const v=clamp((g[k]??0)+dir,-3,3);
+    if(v!==g[k]){g[k]=v;setupChanged(type)}
+    return v;
   }
   const [min,max]=SETUP_FIELDS[k],step=SETUP_STEP[k];
   const v=+clamp((Math.round((g[k]-min)/step)+dir)*step+min,min,max).toFixed(4);
@@ -144,7 +139,8 @@ function renderGarage(){
     const k=el.dataset.setup,f=GARAGE_ROWS.find(r=>r.k===k);
     const out=panel.querySelector('[data-setup-out="'+k+'"]');if(out)out.textContent=f.fmt(+g[k]);
     if(k==='wF'||k==='wR'){
-      for(const b of el.querySelectorAll('.st-btn'))b.disabled=!nextTyreSize(type,k,+b.dataset.dir);
+      const v=+g[k]||0;
+      for(const b of el.querySelectorAll('.st-btn'))b.disabled=+b.dataset.dir<0?v<=-3:v>=3;
     }
   });
   const drv=panel.querySelector('.stepper[data-setup="drive"]');

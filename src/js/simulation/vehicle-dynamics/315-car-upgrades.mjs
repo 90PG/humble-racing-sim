@@ -126,7 +126,7 @@ export function createTuning(context, { CAR_SPECS }){
   // 调校指纹（进计划缓存键）：数值变了 460/455 的帧内比对自动触发重算（含轮胎配方与胎宽——它们改 tireGrip；
   // 定位/悬挂细调也进键——束角/外倾/每轴刚度直接改轮胎力与轴荷涌现）
   function setupSig(id){const s=setupOf(id);return s.bias.toFixed(2)+s.migrate.toFixed(2)+s.psi.toFixed(1)+s.tire+s.wF+s.wR+s.susp+s.damp+s.down.toFixed(2)+s.steer.toFixed(2)+s.drive.toFixed(2)
-    +s.toeF.toFixed(1)+s.toeR.toFixed(1)+s.camF.toFixed(1)+s.camR.toFixed(1)+s.ride.toFixed(0)+s.suspF.toFixed(2)+s.suspR.toFixed(2)+s.dampF.toFixed(2)+s.dampR.toFixed(2)+s.arbF.toFixed(2)+s.arbR.toFixed(2)+[s.rimStep||0,s.rimF||0,s.rimR||0].join('/')}
+    +s.toeF.toFixed(1)+s.toeR.toFixed(1)+s.camF.toFixed(1)+s.camR.toFixed(1)+s.ride.toFixed(0)+s.suspF.toFixed(2)+s.suspR.toFixed(2)+s.dampF.toFixed(2)+s.dampR.toFixed(2)+s.arbF.toFixed(2)+s.arbR.toFixed(2)+[s.setIdx||0,s.rimStep||0,s.rimF||0,s.rimR||0].join('/')}
   // spec 应用链：改装（315，从出厂快照改写动力/质量/制动/差速）→ 调校（悬挂硬件×setup 乘子）。
   // 悬挂硬件档（s）在 applySetup 里与 setup 乘子一处组合（315 只声明倍率表 SUSP_TIERS）——
   // setupChanged 单独调 applySetup 时不能丢掉硬件档，全部从 SPEC_BASE 重算保证幂等

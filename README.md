@@ -57,7 +57,15 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 
+搜索 `GRS184` 或 `184皇冠` 可选[丰田 Crown Athlete G Package](reference/blueprints/Toyota-Crown-Athlete-GRS184/README.md)。2005 年日规，3.5 L V6、315 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=grs184&drive=manual&autostart=1&imagery=0)。
+
 搜索 `Majesta 186`、`UZS186` 或 `皇冠` 可选[丰田 Crown Majesta C-type](reference/blueprints/Toyota-Crown-Majesta-S180/README.md)。2004 年日规，4.3 L V8、280 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=majesta04&drive=manual&autostart=1&imagery=0)。
+
+搜索 `X7 30d`、`G07` 或 `B57` 可选[宝马 X7 xDrive30d](reference/blueprints/BMW-X7-G07/README.md)。2019 年欧规七座，3.0 L 直六柴油、八速自动、四驱。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=x7g07)
+
+搜索 `SQ7` 可选[奥迪 SQ7 TDI 4M](reference/blueprints/Audi-SQ7-4M/README.md)。2017 年德规七座，4.0 L V8 柴油、435 PS、900 N·m，quattro 四驱配八挡 tiptronic。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=sq7&drive=manual&autostart=1&imagery=0)。
+
+搜索 `987` 或 `卡曼` 可选[保时捷 Cayman S](reference/blueprints/Porsche-Cayman-S-987/README.md)。2006 年美规，3.4 L 水平对置六缸，中置后驱六速手动。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=cayman987&drive=manual&autostart=1&imagery=0)。
 
 搜索 `RX8`、`SE3P` 或 `13B-MSP` 可选[马自达 RX-8 Type S](reference/blueprints/Mazda-RX-8-SE3P/README.md)，也可在「街车」中筛选「双转子」。2003 年日规六速手动版，原厂 250 PS。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=rx8&drive=manual&autostart=1&imagery=0)。
 

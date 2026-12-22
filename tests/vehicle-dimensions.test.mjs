@@ -558,7 +558,7 @@ test('changing wheels keeps rolling speed, disposes old parts, and leaves traffi
       const fit=CAR_SPECS[id].wheelFit.axles[i>>1];
       assert.ok(Math.abs(player.wheelOmega[i]*w.rolling-20)<1e-9);
       assert.equal(w.radius,fit.radius);
-      assert.equal(w.width,fit.width);
+      assert.equal(w.width,fit.width+((i>>1)?(g.wR??0):(g.wF??0))*.01);
       assert.notEqual(w.rubber.geometry,w.stock.tyre);
       assert.notEqual(w.alloy.geometry,w.stock.rim);
       w.pivot.position.y+=.05;
@@ -575,7 +575,7 @@ test('changing wheels keeps rolling speed, disposes old parts, and leaves traffi
     player.syncWheels(id);
     assert.equal(freed,2);
   }finally{
-    Object.assign(g,{rimStep:0,wF:0,wR:0,rimStyle:0});
+    Object.assign(g,{rimStep:0,wF:0,wR:0,setIdx:0,rimStyle:0});
     sim.applySetup(id);
     player.syncWheels(id);
     for(const w of model.wheels){
@@ -737,7 +737,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -768,7 +768,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','utility16','prado14','dc5','ek9','fd2','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -975,7 +975,7 @@ const roadsters=['s2000','na6','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',t=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','fd2','majesta04','f60jcw','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris',...fitModels,...roadsters]){
+  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'evo3','gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
     if(shell.popups){
       shell.popups.setTravel(1);
@@ -1941,12 +1941,12 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['wrxsti',950,995,566],['wrx',950,995,518],['evo3',845,955],
     ['utility16',930,1015],['prado14',895,1075],
     ['fd2',890,950],['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
-    ['m3g80',860,1077],['x6mf96',890,1086],
+    ['m3g80',860,1077],['sq7',978,1095],['x6mf96',890,1086],['x7g07',874,1172],
     ['f458italia',1094,783],['f458speciale',1127,794],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
-    ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],['majesta04',875,1225],['f60jcw',836,793],
+    ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],['grs184',800,1190],['majesta04',875,1225],['f60jcw',836,793],
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828],
-    ['gt86',845,825],['gr86',865,825],['rx8',830,905],['gryaris',805,630],
+    ['gt86',845,825],['gr86',865,825],['cayman987',1042.5,914.5],['rx8',830,905],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],
     ['city13',745,620],['zc31s',755,620],
     // The NA fascia side rows add folds while staying below 850 shell triangles.
@@ -2405,6 +2405,73 @@ test('UZS186 bonnet meets the lens crown and the door crease levels off before t
   }
 });
 
+test('GRS184 wheel arch edges climb continuously from both ends of the sill',()=>{
+  const {xyz,paint,trim}=CAR_SHAPES.grs184.mesh;
+  const liner=new Set(trim);
+  const border=[...new Set(paint)].filter(i=>liner.has(i));
+  for(const side of [-1,1])for(const end of [-1,1]){
+    const lip=border.map(i=>xyz.slice(i*3,i*3+3))
+      .filter(([x,y,z])=>side*x>800&&end*z>=1000&&end*z<=1425)
+      .sort((a,b)=>end*(a[2]-b[2])||a[1]-b[1]);
+    assert.ok(lip.length>=5);
+    for(let i=1;i<lip.length;i++)assert.ok(lip[i][1]>=lip[i-1][1],'notch at '+lip[i]);
+  }
+});
+
+test('GRS184 has 18-inch wheels, a black grille and lamp anchors on the new lenses',()=>{
+  const {shell,paint}=models.grs184,sp=CAR_SPECS.grs184;
+  assert.equal(sp.cyl,6);
+  assert.deepEqual(sp.axleTracks,[1.525,1.525]);
+  for(const axle of [0,1]){
+    const wheel=factoryWheel(sp,axle);
+    assert.equal(wheel.size,'225/45 R18');
+    assert.equal(wheel.j,8);
+  }
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const see=(x,y,sign)=>{
+    ray.set(new T.Vector3(x,y,3*sign),new T.Vector3(0,0,-sign));
+    return ray.intersectObject(shell)[0];
+  };
+  const {center,head}=shell.userData.headlamps;
+  const rear=new T.Vector3(...CAR_SHAPES.grs184.rearIndicator);
+  for(const side of [-1,1]){
+    // The lower ducts stop before the clear corner fog lamps.
+    const grille=see(0,.7,1).object.material;
+    for(const x of [0,.38,.60])assert.equal(see(side*x,.33,1).object.material,grille);
+    for(const x of [.46,.69])assert.equal(see(side*x,.33,1).object.material,paint);
+    assert.equal(see(side*.77,.33,1).object.material.color.getHex(),0xedf1f5);
+    ray.set(new T.Vector3(side*2,.52,0),new T.Vector3(-side,0,0));
+    assert.equal(ray.intersectObject(shell)[0].object.material,paint);
+    // Side elevation, axle midpoint at u=250.5 px, 305 px per 2.85 m.
+    // Bracket the leading edge within ~2 drawing pixels on both quarters.
+    for(const [height,depth] of [[.69,2.26],[.76,2.32],[.82,2.37],[.88,2.40]]){
+      for(const offset of [-.018,.018]){
+        ray.set(new T.Vector3(side*2,height,-depth-offset),new T.Vector3(-side,0,0));
+        const hit=ray.intersectObject(shell)[0];
+        assert.equal(hit.object.material,offset>0?player.tail:paint,'GRS184 side lamp '+[side,height,offset]);
+      }
+    }
+    // The exhaust recesses meet the lower lip, below the main bumper.
+    for(const x of [.58,.64,.70])assert.equal(see(side*x,.25,-1).object.material,grille);
+    for(const [x,y] of [[.52,.25],[.64,.35],[.76,.25]])assert.equal(see(side*x,y,-1).object.material,paint);
+    // Sample both sides of the shallow lamp brows and the boot cut.
+    for(const [x,low,high,sign,mat] of [
+      [.55,.57,.70,1,head],[.76,.59,.76,1,head],
+      [.48,.673,.808,-1,player.tail],[.70,.673,.913,-1,player.tail],[.79,.68,.91,-1,player.tail]
+    ]){
+      for(const y of [low+.01,high-.01])assert.equal(see(side*x,y,sign).object.material,mat);
+      for(const y of [low-.025,high+.025])assert.notEqual(see(side*x,y,sign).object.material,mat);
+    }
+    for(const x of [0,.385])assert.equal(see(side*x,.7,1).object.material.color.getHex(),0x0b1016);
+    for(const [p,sign,mat] of [[center,1,head],[rear,-1,player.tail]]){
+      const hit=see(side*p.x,p.y,sign);
+      assert.equal(hit.object.material,mat);
+      mm((p.z-hit.point.z)*sign,2,'GRS184 lamp offset');
+    }
+  }
+});
+
 test('UZS186 has a plain grille, raised outer lamp crowns, paired outlets and 17-inch wheels',()=>{
   const {shell,paint}=models.majesta04,sp=CAR_SPECS.majesta04;
   shell.updateMatrixWorld(true);
@@ -2570,7 +2637,7 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
 
 test('inset lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','majesta04','f60jcw','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of [...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'evo3','gryaris','dc5','ek9','fd2','sq7','grs184','majesta04','f60jcw','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{
@@ -2908,12 +2975,13 @@ test('all alloy styles face outwards, with stationary brakes inside each barrel'
   const sim=game.simulation,id='e90',sp=CAR_SPECS[id],model=models[id],g=game.settings.setup[id];
   try{
     for(let style=0;style<sim.rimStyles.length;style++){
-      Object.assign(g,{rimStyle:style,rimStep:1,rimF:8.5,rimR:9});
+      // setIdx=4：rimStep=1 的 19 寸目录套件（胎宽步进解耦后，套件选择走 setIdx 而不是 wF/wR）
+      Object.assign(g,{rimStyle:style,rimStep:1,setIdx:4,rimF:8.5,rimR:9});
       game.settings.upgrades[id].b=2;
       sim.applySpec(id);
       player.syncWheels(id);
       for(const [i,w] of model.wheels.entries()){
-        assert.equal(w.wheelKey.split('/').at(-2),sim.wheelFace(sp,style));
+        assert.equal(w.wheelKey.split('/').at(-3),sim.wheelFace(sp,style));
         const axle=sp.wheelFit.axles[i>>1],p=w.alloy.geometry.attributes.position;
         assert.equal(w.brake.parent,w.pivot);
         assert.equal(w.alloy.parent,w.spin);
@@ -2938,10 +3006,32 @@ test('all alloy styles face outwards, with stationary brakes inside each barrel'
       }
     }
   }finally{
-    Object.assign(g,{rimStyle:0,rimStep:0,rimF:0,rimR:0});
+    Object.assign(g,{rimStyle:0,rimStep:0,setIdx:0,rimF:0,rimR:0});
     game.settings.upgrades[id].b=0;
     sim.applySpec(id);
     player.syncWheels(id);
+  }
+});
+
+test('free tyre width steps widen the visual tyre and the physics width together',()=>{
+  const sim=game.simulation,id='e90',sp=CAR_SPECS[id],model=models[id],g=game.settings.setup[id];
+  try{
+    Object.assign(g,{wF:0,wR:0});
+    sim.applySpec(id);player.syncWheels(id);
+    const axleMm=sp.wheelFit.axles[0].mm,widthF0=model.wheels[0].width,widthR0=model.wheels[2].width,key0=model.wheels[0].wheelKey;
+    assert.equal(sim.tyreWidthMm(id,'F'),axleMm);
+    g.wF=2;
+    sim.applySpec(id);player.syncWheels(id);
+    // 自由胎宽：步数不被 installWheels 归一化写掉；物理宽度=已装胎面+步数；视觉橡胶同源 +20mm；后轴不受牵连
+    assert.equal(g.wF,2);
+    assert.equal(sim.tyreWidthMm(id,'F'),axleMm+20);
+    assert.equal(sim.tyreWidthMm(id,'R'),sp.wheelFit.axles[1].mm);
+    assert.notEqual(model.wheels[0].wheelKey,key0);
+    mm(model.wheels[0].width-widthF0,20,'front tyre width');
+    assert.equal(model.wheels[2].width,widthR0);
+  }finally{
+    Object.assign(g,{wF:0,wR:0});
+    sim.applySpec(id);player.syncWheels(id);
   }
 });
 

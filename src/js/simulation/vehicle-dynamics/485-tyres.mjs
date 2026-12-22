@@ -47,7 +47,9 @@ export function createTyres(context, { TYRE_COMPOUNDS, CAR_SPECS, upgradeOf, SUS
   function tyreWidthMm(id,axle){
     const w=CAR_SPECS[id]?.tyreW;
     if(!w)return null;
-    return w[axle==='F'?0:1]+(settings.setup[id]?.[axle==='F'?'wF':'wR']??0)*10;
+    // 已装轮组的胎面宽（installWheels 按 setIdx 落的目录套件）+ 自由步数 ±10mm；wheelFit 缺失回退出厂宽
+    const installed=CAR_SPECS[id]?.wheelFit?.axles?.[axle==='F'?0:1]?.mm;
+    return (installed??w[axle==='F'?0:1])+(settings.setup[id]?.[axle==='F'?'wF':'wR']??0)*10;
   }
   function tyreWidthFac(id,axle){
     const now=tyreWidthMm(id,axle),ref=CAR_SPECS[id]?.tyreW?.[axle==='F'?0:1];

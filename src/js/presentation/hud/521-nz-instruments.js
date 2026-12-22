@@ -3,6 +3,7 @@
 // the powertrain. A tuned car can exceed a factory speedometer's last mark.
 const e90Cluster={layout:'twin',speed:260,tach:8,accent:'#ff9d52',ink:'#ffc086',needle:'#ffac63',flip:true,start:-123};
 const VEHICLE_FACES={
+  x7g07:        {layout:'mRoad',speed:260,tach:6,accent:'#ef9149'},
   e60535d:      {layout:'twin',speed:260,tach:6,accent:'#ff964f',ink:'#ffb471',needle:'#ff9255',flip:true,start:-122},
   e46330ci:     {layout:'twin',speed:250,tach:7,accent:'#ffa760',ink:'#ffaf70',needle:'#ff9f5e',flip:true,start:-120},
   e46330cd:     {layout:'twin',speed:250,tach:6,accent:'#ffa760',ink:'#ffaf70',needle:'#ff9f5e',flip:true,start:-120},
@@ -28,6 +29,7 @@ const VEHICLE_FACES={
   c6z06:        {layout:'corvette',speed:340,tach:8,accent:'#9be4ff',italic:true},
   f458italia:   {layout:'italia',speed:360,tach:10,accent:'#f9bb40'},
   f458speciale: {layout:'speciale',speed:360,tach:10,accent:'#ffe43b'},
+  sq7:          {layout:'twin',speed:300,tach:6,accent:'#f24243',needle:'#ff3933',ink:'#f0f4fa',ring:'steel',start:-135},
   a3rally:      {layout:'twin',speed:280,tach:8,accent:'#e6f1f4',ring:'steel',start:-135},
   e90:          e90Cluster,
   e90323:       e90Cluster,
@@ -48,6 +50,7 @@ const VEHICLE_FACES={
   na8:          {layout:'twin',speed:180,tach:8,accent:'#bee0ba',needle:'#f58450',ink:'#f1f4db',ring:'steel',start:-116},
   gryaris:      {layout:'twin',speed:280,tach:8,accent:'#ff6258',ring:'open',start:-150,italic:true},
   gt86:         {layout:'triple',whiteTach:true,speed:260,tach:9,accent:'#ff7448',needle:'#ff4536',ring:'steel'},
+  cayman987:    {layout:'triple',speed:300,tach:8,accent:'#ef9a46',needle:'#ff4131',ink:'#f2f2ee',ring:'steel'},
   rx8:          {layout:'rotary',tach:10,accent:'#ff6243',needle:'#ff432d'},
   gr86:         {layout:'boxer',tach:9,accent:'#ebf2fa'},
   f60jcw:       {layout:'twin',speed:260,tach:8,accent:'#e62938',needle:'#ff392e',ring:'open',flip:true},
@@ -82,6 +85,7 @@ const VEHICLE_FACES={
   tour01:       {layout:'triple',speed:180,tach:8,accent:'#e1c996',ring:'steel',flip:true},
   sport95:      {layout:'twin',speed:180,tach:10,accent:'#e0e6d4',ink:'#e5ecdb',needle:'#ff7348',start:-138,flip:true,italic:true},
   saloon03:     {layout:'ivory',speed:320,tach:8,accent:'#e9e3cd'},
+  grs184:       {layout:'twin',speed:180,tach:8,accent:'#e5eeff',needle:'#ff4939',ink:'#f2f6ff',flip:true,start:-120,ring:'steel'},
   majesta04:    {layout:'twin',speed:180,tach:8,accent:'#9edbff',needle:'#f4fcff',ink:'#d1f1ff',flip:true,start:-120,ring:'steel'},
 };
 

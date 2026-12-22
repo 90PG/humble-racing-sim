@@ -68,9 +68,9 @@ async function run(width, height, lang) {
     await click(toggle(home));
     await act(home,'drive','awd');
     await act(home,'body','suv');
-    await result(home,['x6mf96','prado14','broncoraptor','utility16']);
+    await result(home,['sq7','x6mf96','prado14','broncoraptor','x7g07','f60jcw','utility16']);
     await sort(home).selectOption('light');
-    await result(home,['utility16','prado14','broncoraptor','x6mf96']);
+    await result(home,['f60jcw','utility16','prado14','broncoraptor','sq7','x6mf96','x7g07']);
     await shot('filters');
     await click(toggle(home));
     await click(home.locator('[data-remove="body"]'));
@@ -86,6 +86,9 @@ async function run(width, height, lang) {
     assert.deepEqual(await page.evaluate(() => [settings.car,homeStage,settings.muted]), initial);
     await click(home.locator('.car-empty button'));
     await result(home, all);
+    await input(home).fill('X7 30d G07');
+    await result(home,['x7g07']);
+    assert.ok((await home.locator('[data-home-car="x7g07"]').innerText()).includes('265 PS · 2370 kg'));
     await input(home).fill(lang==='zh'?'普锐斯':'Prius');
     await result(home,['nhw20','liftback10']);
     await shot('prius');

@@ -10,6 +10,7 @@ function model(group, make, body, engine) {
 
 export const CAR_CATALOG = {
   mtb:         model('bicycle', 'makara',    'bicycle',  'pedal'),
+  x7g07:       model('daily',   'bmw',       'suv',      'turbo'),
   e60535d:     model('daily',  'bmw',         'sedan',    'turbo'),
   cl7:         model('street', 'honda',       'sedan',    'na'),
   r53:         model('street', 'mini',        'hatch',    'supercharged'),
@@ -39,7 +40,9 @@ export const CAR_CATALOG = {
   e90323:      model('street',  'bmw',       'sedan',    'na'),
   e90:         model('race',    'bmw',       'sedan',    'turbo'),
   m3g80:       model('race',    'bmw',       'sedan',    'turbo'),
+  sq7:         model('street',  'audi',      'suv',      'turbo'),
   x6mf96:      model('race',    'bmw',       'suv',      'turbo'),
+  cayman987:   model('street',  'porsche',   'coupe',    'na'),
   taycan:      model('ev',      'porsche',   'sedan',    'electric'),
   broncoraptor:model('rally',   'ford',      'suv',      'turbo'),
   wrx:         model('rally',   'subaru',    'sedan',    'turbo'),
@@ -50,6 +53,7 @@ export const CAR_CATALOG = {
   na6:         model('street',  'mazda',     'roadster', 'na'),
   na8:         model('street',  'mazda',     'roadster', 'na'),
   gryaris:     model('street',  'toyota',    'hatch',    'turbo'),
+  grs184:      model('street',  'toyota',    'sedan',    'na'),
   gt86:        model('street',  'toyota',    'coupe',    'na'),
   rx8:         model('street',  'mazda',     'coupe',    'na'),
   gr86:        model('street',  'toyota',    'coupe',    'na'),

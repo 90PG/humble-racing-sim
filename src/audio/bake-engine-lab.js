@@ -4,12 +4,12 @@ const {renderCycle}=require('./engine-lab');
 const root=path.resolve(__dirname,'../..');
 const loads=[0,.40,1], samples=384, harmonics=48;
 const displacement={
-  e60535d:2.993,e46330ci:2.979,e46330cd:2.993,e82135i:2.979,e87120i:1.995,cl7:1.998,dc5:1.998,fd2:1.998,eg6:1.595,
+  x7g07:2.993,e60535d:2.993,e46330ci:2.979,e46330cd:2.993,e82135i:2.979,e87120i:1.995,cl7:1.998,dc5:1.998,fd2:1.998,eg6:1.595,
   r53:1.598,nb1:1.839,nb8:1.839,nc1:1.998,nc:1.998,nd:1.998,gti7:1.984,golf7r:1.984,prado14:3.955,evo3:1.997,
   fit01:1.496,fit08:1.496,fit14:1.496,fit20:1.496,
   r1:.997,cf450sr:.4495,zx820rr:.8188,
-  c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,e90323:2.497,m3g80:3,x6mf96:4.395,
-  gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,majesta04:4.292,
+  cayman987:3.387,c6z06:7,f458italia:4.5,f458speciale:4.5,a3rally:2,e90:3,e90323:2.497,m3g80:3,sq7:3.956,x6mf96:4.395,
+  gt93:3,tour01:2.5,sport95:2.6,saloon03:5.439,majesta04:4.292,grs184:3.456,
   gtir:1.998,hybrid12:1.5,nhw20:1.5,liftback10:1.8,city13:1.5,zc31s:1.6,utility16:2.5,
   broncoraptor:3,wrxsti:1.994,wrx:1.998,ek9:1.595,s2000:2,na6:1.597,na8:1.839,gryaris:1.6,gt86:1.998,gr86:2.387,rx8:1.308,sedan05:1.8,pickup15:2.8,hiace200:2.8,van20:2.8,f45tourer:1.5,f60jcw:1.998,
   campervan:2.2,bus:3.0,logtruck:6.6,stocktruck:4.5,milktruck:6.7,containertruck:3.0,tractor:1.318,
@@ -26,10 +26,13 @@ function readDefinitions(file,name){
 
 // Bore and stroke (mm), geometric compression, approximate intake path (m).
 const engineDimensions={
+  sq7:[83,91.4,16,.43],
+  cayman987:[96,78,11.1,.31],
+  grs184:[94,83,11.8,.34],
   gt86:[86,86,12.5,.34],gr86:[94,86,12.5,.32],
   wrxsti:[92,75,8,.32],wrx:[86,86,10.6,.34],
   e90323:[82,78.8,10.5,.35],
-  e60535d:[84,90,16.5,.41],e46330ci:[84,89.6,10.2,.36],e46330cd:[84,90,17,.39],e82135i:[84,89.6,10.2,.33],e87120i:[84,90,12,.34],
+  x7g07:[84,90,16.5,.41],e60535d:[84,90,16.5,.41],e46330ci:[84,89.6,10.2,.36],e46330cd:[84,90,17,.39],e82135i:[84,89.6,10.2,.33],e87120i:[84,90,12,.34],
   cl7:[86,86,11.5,.29],dc5:[86,86,11.5,.265],fd2:[86,86,11.7,.265],eg6:[81,77.4,10.4,.30],r53:[77,85.8,8.3,.28],
   na6:[78,83.6,9.4,.30],na8:[83,85,9,.31],
   nb1:[83,85,9.5,.31],nb8:[83,85,10.5,.32],nc1:[87.5,83.1,10.8,.34],nc:[87.5,83.1,10.8,.34],nd:[83.5,91.2,13,.33],

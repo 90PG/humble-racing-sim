@@ -128,7 +128,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
     await choose('rimStyle',await styleId('deepMesh'));
     await page.locator('[data-wheel-reset]').click();
     assert.equal(await brakeLevel(),2);
-    assert.ok((await state()).keys.every(k=>k.endsWith('/oem-e90-A/1')));
+    assert.ok((await state()).keys.every(k=>k.endsWith('/oem-e90-A/1/0')));
     await brake(-1).click();
     await brake(-1).click();
     assert.equal(await brakeLevel(),0);

@@ -29,6 +29,7 @@ export function createPowertrain(context){
   // 原型的机器可读版（说明文档/车库 UI 直接读这里；详细口径仍看各车条目的 // 原型： 注释）：
   const CAR_PROTO={
     mtb:'Mākara 29 · 软尾山地车',
+    x7g07:'宝马 X7 xDrive30d（G07，2019 欧规，B57 3.0 柴油直六，8AT）',
     e60535d:'宝马 535d（E60 LCI 2007，M57 双涡轮柴油，286 PS）',
     cl7:'本田 Accord Euro-R（CL7 2006 日规，K20A，220 PS）',
     r53:'MINI Cooper S（R53 2004，W11 机械增压，170 PS）',
@@ -39,6 +40,7 @@ export function createPowertrain(context){
     nb8:'马自达 MX-5（NB8C 2002 后期 日规 RS，BP-VE，160 PS）',
     nc1:'马自达 MX-5（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
     nc:'马自达 MX-5（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
+    cayman987:'保时捷 Cayman S（987.1，2006 美规，3.4L 水平对置六缸，6MT）',
     rx8:'马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）',
     nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
     gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）',
@@ -71,6 +73,7 @@ export function createPowertrain(context){
     e90323:'宝马 323i M Sport（E90 2007 日规前期四门，17 英寸 194M 双七辐，N52B25A 2.5L 自吸直六，177 PS，6AT）',
     e90:'宝马 335i M-sport（E90 2007 前期四门，18 英寸星形十五辐，N54B30 3.0T 双涡轮直六，306 PS）',
     m3g80:'宝马 M3 Competition（G80 2021，S58B30T0，510 PS / 1730 kg）',
+    sq7:'奥迪 SQ7 TDI（4M，2017 德规七座，4.0 V8 双涡轮柴油，8AT）',
     x6mf96:'宝马 X6 M Competition（F96 LCI 2023，S68 4.4T V8，625 PS / 750 N·m）',
     taycan:'保时捷 Taycan（2020 首发世代，双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）',
     broncoraptor:'福特 Bronco Raptor（2022 美规四门硬顶，3.0L EcoBoost V6 双涡轮，424 PS，质量/轮胎配方为越野化标定）',
@@ -98,6 +101,7 @@ export function createPowertrain(context){
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
     sport95:'日产 Skyline GT-R（BCNR33 1995 日规，RB26DETT）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
+    grs184:'丰田 Crown Athlete G Package（GRS184，2005 日规后期，2GR-FSE 3.5L V6，6AT）',
     majesta04:'丰田 Crown Majesta C-type（UZS186，2004 日规前期，3UZ-FE 4.3L V8，6AT）',
     f45tourer:'宝马 218i Active Tourer（F45 2014，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）',
     f60jcw:'MINI Countryman JCW ALL4（F60 2019，B48 2.0T，231 PS / 1550 kg）',
@@ -134,6 +138,18 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00238,suspK:529000,suspD:38900,travel:.23
     },
     // 原型与市场见 CAR_PROTO。额定功率点换算为扭矩，中间点、滚动半径和底盘为仿真估值。
+    x7g07:{
+      id:'x7g07',name:'宝马 X7 xDrive30d（G07，2019）',tag:'宝马 X7 xDrive30d（G07，2019）',cyl:6,drive:'awd',
+      // BMW 10/2018 pp. 5–6, DIN。扭矩平台外、底盘及 xDrive 分配为游戏标定。
+      paintColor:0x47637a,caliperColor:0x636c74,rideLift:0,
+      wheelbase:3.105,bodyLength:5.151,mass:2370,cgHeight:.72,wheelR:.384,tw:1.6945,axleTracks:[1.684,1.705],
+      wdF:.518,rollF:.54,bal:.05,maxSteer:.58,brakeForce:35000,tire:5,tyreW:[275,275],tyreProfile:[[50,20],[50,20]],
+      frontDrive:.4,diff:{centre:{preload:85,lock:.34,coast:.1}},
+      maxRpm:5100,redline:4800,shiftUp:4410,shiftDn:1780,idleRpm:730,launchRpm:1850,pedalRate:7,shiftTime:.17,boostRate:6,
+      gears:[5.5,3.52,2.2,1.72,1.317,1,.823,.64],final:3.077,reverseRatio:3.993*3.077,
+      torqueCurve:[[730,196],[1200,398],[1650,561],[2000,620],[2500,620],[3100,568],[3600,510],[4000,465.528],[4450,391],[4800,310],[5100,228]],
+      topSpeed:227/3.6,speedLimiterFade:.22,aeroDownforce:0,aeroDrag:.000495,suspK:62000,suspD:5580,travel:.19
+    },
     e60535d:{
       id:'e60535d',name:'宝马 535d（E60 LCI，2007）',tag:'宝马 535d（E60 LCI，2007）',cyl:6,drive:'rwd',
       paintColor:0x34526a,caliperColor:0x636c74,rideLift:0,
@@ -542,6 +558,20 @@ export function createPowertrain(context){
       // 悬挂 [估计]：M 自适应阻尼，偏频约 2.1 Hz，ζ=.5（≈5.6 kN·s/m）；行程 .10 m
       suspK:78000,suspD:5600,travel:.10
     },
+    sq7:{
+      id:'sq7',name:'奥迪 SQ7 TDI（4M，2017）',tag:'奥迪 SQ7 TDI（4M，2017）',cyl:8,drive:'awd',
+      // 德规七座 EU 2405 kg 减去驾驶员及行李 75 kg。电动压气机助力计入低转扭矩和增压响应。
+      paintColor:0x942532,caliperColor:0x343639,rideLift:0,
+      wheelbase:2.996,bodyLength:5.069,mass:2330,brakeForce:45600,cgHeight:.68,wheelR:.376,maxSteer:.55,wdF:.55,bal:.04,tw:1.679,axleTracks:[1.679,1.679],rollF:.55,
+      frontDrive:.40,diff:{centre:{preload:95,lock:.36,coast:.12},rear:{preload:65,lock:.21,coast:.12}},
+      tyreW:[285,285],tyreProfile:[[45,20],[45,20]],tire:5,
+      maxRpm:5300,redline:5100,shiftUp:4920,shiftDn:1950,idleRpm:700,launchRpm:1850,pedalRate:8,shiftTime:.17,boostRate:9,
+      gears:[4.714,3.143,2.106,1.667,1.285,1,.839,.667],final:2.848,reverseRatio:3.317*2.848,
+      // 320 kW 平台用分段线性扭矩近似，首个额定点为 3750 rpm。
+      torqueCurve:[[700,410],[1000,900],[3250,900],[3750,814.87],[3875,787.7],[4000,763],[4250,718],[4500,678],[4750,642],[5000,611],[5300,489]],
+      topSpeed:250/3.6,speedLimiterFade:.16,aeroDownforce:0,aeroDrag:.00042,
+      suspK:73000,suspD:5400,travel:.15
+    },
     x6mf96:{
       id:'x6mf96',name:'宝马 X6 M Competition（F96 LCI，2023）',tag:'宝马 X6 M Competition（F96 LCI，2023）',cyl:8,drive:'awd',
       // BMW F96 LCI 欧规：DIN 整备质量 2370 kg（EU 含 75 kg 驾驶员为 2445 kg）；原厂限速 250 km/h。
@@ -758,6 +788,18 @@ export function createPowertrain(context){
       tire:5,
       suspK:34000,suspD:3100,travel:.13
     },
+    // 2006 US Cayman S, 295 SAE hp (299 PS), 45:55 static load.
+    cayman987:{
+      id:'cayman987',name:'保时捷 Cayman S（987，2006）',tag:'保时捷 Cayman S（987，2006）',cyl:6,drive:'rwd',
+      paintColor:0xbfc3c6,caliperColor:0xce2226,rideLift:0,
+      wheelbase:2.415,bodyLength:4.372,mass:1340,brakeForce:22500,cgHeight:.445,wheelR:.3346,maxSteer:.54,wdF:.45,bal:.035,tw:1.507,axleTracks:[1.486,1.528],rollF:.47,
+      tyreW:[235,265],tyreProfile:[[40,18],[40,18]],tire:5,
+      maxRpm:7300,redline:7200,shiftUp:7100,shiftDn:3100,idleRpm:800,launchRpm:3500,pedalRate:12,shiftTime:.15,
+      gears:[3.31,1.95,1.41,1.13,.97,.82],final:3.875,reverseRatio:3*3.875,
+      torqueCurve:[[800,123],[1500,228],[2500,282],[3500,313],[4400,340],[6000,340],[6250,336.1],[6700,311],[7300,266]],
+      topSpeed:275/3.6,aeroDownforce:0,aeroDrag:.00032,
+      suspK:36400,suspD:3260,travel:.13
+    },
     // 2003.04 日规 LA-SE3P。13B-MSP 的两只转子每轴转合计点火两次。
     rx8:{
       id:'rx8',name:'马自达 RX-8 Type S（SE3P，2003）',tag:'马自达 RX-8 Type S（SE3P，2003）',rotors:2,drive:'rwd',
@@ -928,6 +970,18 @@ export function createPowertrain(context){
       gears:[3.595,2.186,1.405,1,.831],final:2.82,reverseRatio:3.167*2.82,
       torqueCurve:[[720,252],[1300,466],[1900,605],[2650,700],[4000,700],[5000,650],[5600,590],[6100,548],[6400,483]],
       topSpeed:250/3.6,aeroDownforce:.000045,aeroDrag:.000246,suspK:49200,suspD:4480,travel:.14
+    },
+    // 日规 2005 年 10 月，峰值间扭矩、悬架和极速为游戏估值。
+    grs184:{
+      id:'grs184',name:'丰田 Crown Athlete G Package（GRS184，2005）',tag:'丰田 Crown Athlete G Package（GRS184，2005）',cyl:6,drive:'rwd',
+      paintColor:0xeceae4,caliperColor:0x858b91,rideLift:0,
+      wheelbase:2.850,bodyLength:4.840,mass:1640,brakeForce:28300,cgHeight:.51,wheelR:.330,maxSteer:.57,
+      wdF:.53,bal:.03,tw:1.525,axleTracks:[1.525,1.525],rollF:.55,
+      tyreW:[225,225],tyreProfile:[[45,18],[45,18]],tire:4,
+      maxRpm:6800,redline:6600,shiftUp:6550,shiftDn:2100,idleRpm:650,launchRpm:2050,pedalRate:12,shiftTime:.17,
+      gears:[3.520,2.042,1.400,1,.716,.586],final:3.769,reverseRatio:3.224*3.769,
+      torqueCurve:[[650,162],[1200,245],[2400,316],[3600,351],[4800,377],[5600,367],[6400,345.7],[6800,316]],
+      topSpeed:260/3.6,aeroDownforce:.00004,aeroDrag:.00027,suspK:48500,suspD:4150,travel:.14
     },
     // 2004 日规 UZS186 C-type 后驱。尺寸与动力按 Toyota 目录，胎规按普利司通，悬架为估值。
     majesta04:{

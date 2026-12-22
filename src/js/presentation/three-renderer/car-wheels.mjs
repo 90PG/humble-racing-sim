@@ -226,16 +226,20 @@ export function buildCarWheels(parent,spec,tire,rim){
 }
 
 // Keep stock geometry for traffic. Only one replacement pair per axle stays resident.
-export function fitCarWheels(model,spec,style){
+// setup（可选）：wF/wR 是相对已装套件的 ±10mm 胎宽步数——视觉轮胎截面同源跟随（拉伸胎），
+// 轮辋不跟着变宽；缺省 0 步 = 出厂口径，几何逐位不变
+export function fitCarWheels(model,spec,style,setup){
   const face=wheelFace(spec,style);
   for(let axle=0;axle<2;axle++){
     const pair=model.wheels.filter(w=>w.front===(axle===0));
     const first=pair[0],base=factoryWheel(spec,axle);
-    const fit=spec.wheelFit?.axles[axle]??base;
+    const installed=spec.wheelFit?.axles[axle]??base;
+    const steps=setup?.[axle?'wR':'wF']??0;
+    const fit=steps?{...installed,width:installed.width+steps*.01}:installed;
     const big=!!spec.wheelFit?.bigBrakes;
-    const key=fit.size+'/'+fit.j+'/'+face+'/'+Number(big);
+    const key=fit.size+'/'+fit.j+'/'+face+'/'+Number(big)+'/'+steps;
     if(first.wheelKey===key)continue;
-    const useStock=!big&&face===first.stock.style&&base.size===fit.size&&base.j===fit.j;
+    const useStock=!steps&&!big&&face===first.stock.style&&base.size===fit.size&&base.j===fit.j;
     const geo=useStock?first.stock:wheelGeometry(fit,face,spec,axle,big);
     if(first.rubber.geometry!==first.stock.tyre){
       first.rubber.geometry.dispose();

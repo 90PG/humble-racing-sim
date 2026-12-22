@@ -39,6 +39,21 @@ export const CAR_PAINTS={
     paint('toronto-red','Toronto Red Metallic','多伦多红','#a93432'),
     paint('mineral-white','Mineral White Metallic','矿石白','#e4e5e2'),
   ]),
+  sq7:model('https://autocatalogarchive.com/wp-content/uploads/2017/06/Audi-Q7-2017-GER.pdf',[
+    paint('garnet-red','Garnet Red Pearl Effect','石榴红','#942532',true),
+    paint('orca-black','Orca Black Metallic','虎鲸黑','#202328'),
+    paint('glacier-white','Glacier White Metallic','冰川白','#edeff0'),
+    paint('floret-silver','Floret Silver Metallic','花剑银','#bfc3c8'),
+    paint('graphite-grey','Graphite Grey Metallic','石墨灰','#535961'),
+  ]),
+  x7g07:model('https://www.press.bmwgroup.com/mexico/article/attachment/T0285988ES/416591',[
+    paint('arctic-grey','Arctic Grey Brilliant Effect','极地灰','#47637a',true),
+    paint('alpine-white','Alpine White III','阿尔卑斯白','#e9eae7'),
+    paint('mineral-white','Mineral White Metallic','矿石白','#e4e5e2'),
+    paint('black-sapphire','Black Sapphire Metallic','蓝宝石黑','#20242a'),
+    paint('carbon-black','Carbon Black Metallic','碳黑','#24282d'),
+    paint('phytonic-blue','Phytonic Blue Metallic','量子蓝','#26496c'),
+  ]),
   x6mf96:model('https://www.bimmerfile.com/2023/02/21/world-premier-2024-bmw-x5-m-competition-and-x6-m-competition/',[
     paint('frozen-pure-grey','BMW Individual Frozen Pure Grey','磨砂纯灰','#a1a7aa',true),
     paint('alpine-white','Alpine White III','阿尔卑斯白','#e9eae7'),
@@ -61,6 +76,12 @@ export const CAR_PAINTS={
     paint('tanzanite-blue','Tanzanite Blue Metallic','坦桑蓝','#344c66'),
     paint('barolo-red','Barolo Red Metallic','巴罗洛红','#71313b'),
     paint('capri-blue','Capri Blue Metallic','卡普里蓝','#315f78'),
+  ]),
+  grs184:model('https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CROWN/200510/10030046/',[
+    paint('crown-pearl','White Pearl Crystal Shine','珍珠白','#eceae4',true),
+    paint('silver-metallic','Silver Metallic','金属银','#bfc3c4'),
+    paint('black','Black','黑色','#101114'),
+    paint('dark-blue','Dark Blue Mica','深蓝云母','#25334b'),
   ]),
   majesta04:model('https://www.carsensor.net/catalog/toyota/crown_majesta/F004/M001G001/',[
     paint('silver-metallic','Silver Metallic','金属银','#bfc3c4',true),
@@ -209,6 +230,13 @@ export const CAR_PAINTS={
   ]),
   gt86:model('https://toyota.jp/ucar/catalog/brand-TOYOTA/car-86/201204/10074301/',[
     paint('orange-metallic','Orange Metallic','金属橙','#e66e24',true),
+  ]),
+  cayman987:model('https://autocatalogarchive.com/wp-content/uploads/2019/10/Porsche-Cayman-2005-USA.pdf',[
+    paint('arctic-silver','Arctic Silver Metallic','极地银金属','#bfc3c6',true),
+    paint('speed-yellow','Speed Yellow','极速黄','#f3bf17'),
+    paint('guards-red','Guards Red','卫红','#ce2925'),
+    paint('carrara-white','Carrara White','卡拉拉白','#f0efe9'),
+    paint('black','Black','黑色','#202124'),
   ]),
   rx8:model('https://www.carsensor.net/catalog/mazda/rx-8/F001/M001G004/',[
     paint('velocity-red','Velocity Red Mica','速度红云母','#bd202b',true),

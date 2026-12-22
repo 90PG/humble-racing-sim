@@ -4,7 +4,7 @@ const bare=['factory','street','gt'];
 const removable=['factory','none','street','gt'];
 const hatch={styles:['factory','none']};
 // Millimetres in shell space. Seat the entire 40 × 88 mm foot just inside
-// the deck at ±485 mm, 264 mm forward of the rear bumper. Span is half-width.
+// the deck at ±485 mm, by default 264 mm forward of the rear bumper. Span is half-width.
 const deck=(seat,span,styles=bare)=>({seat:seat/1000,span:span/1000,styles});
 
 // The VA sedans share a lid and can fit each other's factory part.
@@ -60,6 +60,7 @@ export const rearWingFits={
   ek9:insetWing(hatch,1290,-1170),
   e90:deck(1007,805),e90323:deck(1007,805),m3g80:deck(1033,850),saloon03:deck(982,810),
   e46330ci:deck(1001,780),e46330cd:deck(1001,780),e82135i:deck(1020,775),e60535d:deck(1059,820),
+  cayman987:{...deck(812,760),setback:.344},
   f458italia:deck(923,860),f458speciale:deck(929,860),c6z06:deck(900,850),
   cl7:deck(1065,780),s2000:deck(913,775),nb1:deck(871,745),nb8:deck(871,745),
   nc1:deck(886,760),nc:deck(886,760),nd:deck(875,770),

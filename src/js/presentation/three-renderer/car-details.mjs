@@ -373,6 +373,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'wrxsti':
     case 'wrx':
     case 'gt86':
+    case 'sq7':
+    case 'x7g07':
+    case 'cayman987':
     case 'rx8':
     case 'gr86':
     case 'gryaris':
@@ -382,6 +385,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'prado14':
     case 'eg6':
     case 'fd2':
+    case 'grs184':
     case 'majesta04':
     case 'ek9':
     case 'e82135i':
@@ -763,12 +767,12 @@ export function buildRearWing(shape,style,paint,trim){
     carFacets(wing,carMeshPart(CAR_SHAPES[style].mesh,'wing'),paint);
     return wing;
   }
-  const {seat,span}=shape.wingFit,gt=style==='gt',material=gt?trim:paint;
+  const {seat,span,setback=.264}=shape.wingFit,gt=style==='gt',material=gt?trim:paint;
   const {loft,finish}=vehicleParts(wing);
   const half=gt?span:span-.08,h=gt?.258:.108,chord=gt?.103:.068;
   const z=gt?-.072:-.033;
   wing.name=gt?'GT rear wing':'Street rear wing';
-  wing.position.set(0,seat,shape.body[0][0]+.264);
+  wing.position.set(0,seat,shape.body[0][0]+setback);
   for(const side of [-1,1]){
     const foot=(x,y,w,back,front)=>[
       [x-w,y,front],[x+w,y,front],[x+w,y,back],[x-w,y,back]

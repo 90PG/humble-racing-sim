@@ -1,7 +1,16 @@
-// 2004 年 7 月日规 Crown Majesta C-type。取点见 reference/blueprints/Toyota-Crown-Majesta-S180。
+// 日规 S180，取点见 reference/blueprints 下的 Toyota-Crown-Athlete-GRS184 和 Toyota-Crown-Majesta-S180。
+import {grs184Mesh,grs184Roofline,grs184SideGlass} from '../grs184-mesh.mjs';
 import {uzs186Mesh,uzs186Roofline,uzs186SideGlass} from '../uzs186-mesh.mjs';
 
 export default {
+  grs184:{
+    mesh:grs184Mesh,roofline:grs184Roofline,sideGlass:grs184SideGlass,
+    rimColor:0xc6cbd0,sill:.165,archLiners:true,paintRoughness:.37,headIntensity:.52,
+    body:[[-2.615,.369883,.578],[-1.655,.89,.927235],[1.655,.89,.804765],[2.225,.406574,.445]],
+    cabin:[[.908,.825097,-1.91,.875,.837249,.99712],[1.39449,.633034,-.52,-.15,.638812,1.423911]],
+    windscreen:[.975,.748691,.965,1.470,.664555,.225],
+    headCenter:[.59,.65,2.062962],rearIndicator:[.595,.80,-2.516663]
+  },
   majesta04:{
     mesh:uzs186Mesh,roofline:uzs186Roofline,sideGlass:uzs186SideGlass,
     rimColor:0xcdd2d6,sill:.165,archLiners:true,paintRoughness:.39,headIntensity:.52,

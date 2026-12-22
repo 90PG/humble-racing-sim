@@ -1,0 +1,167 @@
+"""Inspect the Blender draft or the actual makeCar assembly using the same cameras.
+Usage: python3 checks.py <workdir> draft|game
+Rasterizer and edge extraction adapted from Toyota-GR86/docs/checks.py.
+"""
+import json
+from pathlib import Path
+import sys
+import numpy as np
+from PIL import Image, ImageOps, ImageFilter
+
+car = 'sq7'
+root = Path(__file__).resolve().parents[1]
+work = Path(sys.argv[1])
+mode = sys.argv[2]
+stage = work/mode/car
+stage.mkdir(parents=True,exist_ok=True)
+source = work/'out'/car
+
+
+def unit(a):
+    return a / np.maximum(1e-9,np.linalg.norm(a,axis=-1,keepdims=True))
+
+
+def camera(angle,pitch=0,roll=0):
+    a,b,r = np.deg2rad([angle,pitch,roll])
+    n = [np.sin(a)*np.cos(b), np.sin(b), np.cos(a)*np.cos(b)]
+    h = [np.cos(a),0,-np.sin(a)]
+    spin = np.array([[np.cos(r),-np.sin(r),0],[np.sin(r),np.cos(r),0],[0,0,1]])
+    return spin @ np.array([h,np.cross(h,n),n])
+
+
+palette = dict(glass='243449', trim='202733', liner='202733', head='ffffff', tail='f92035',
+               mirror='899aa6', grille='0a111a', accent='222832', metal='c4d1d7',
+               rim='cad0d7', tyre='222831', rotor='6d7883')
+palette.update({k:'e4c734' for k in ('paint','frame','roof','housing')})
+
+
+def material(k):
+    if k in ('frame','roof','housing','wing'):
+        return 'paint'
+    if k.startswith('wheel'):
+        return 'tyre' if k.endswith('20242a') else 'rotor'
+    if k.startswith('detail'):
+        return {'0b1016':'grille','939ea5':'metal','667785':'mirror'}.get(k[6:],'trim')
+    return k
+
+
+def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
+    w,h = size
+    zbuf = np.full((h,w),-1e5,dtype=np.float32)
+    parts = np.zeros((h,w),np.int8)
+    rgb = np.full((h,w,3),[242,245,248],dtype=np.uint8)
+    normal = np.zeros((h,w,3),np.float32)
+    for k,faces in data.items():
+        tag = material(k)
+        color = paint if tag=='paint' else palette[tag]
+        base = np.array(list(bytes.fromhex(color)))
+        world = np.array(faces)
+        norm = unit(np.cross(world[:,1]-world[:,0],world[:,2]-world[:,0]))
+        xyz = project(world) if project else world@cam.T*scale+[u,v,0]
+        n = np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
+        use = n[:,2]<-1e-6
+        for tri,N,f in zip(xyz[use],n[use],norm[use]):
+            x,y = np.maximum(np.ceil(tri.min(0)[:2]).astype(int),0)
+            r,t = np.minimum(np.floor(tri.max(0)[:2]).astype(int),[w-1,h-1])
+            if r<x or t<y:
+                continue
+            roi = np.s_[y:t+1,x:r+1]
+            yy,xx = np.ogrid[y:t+1,x:r+1]
+            mask = True
+            for a,b in zip(tri,tri[[2,0,1]]):
+                mask = mask & ((a[0]-b[0])*(yy-b[1])-(a[1]-b[1])*(xx-b[0])<.00001)
+            z = a[2]-(N[0]*(xx-a[0])+N[1]*(yy-a[1]))/N[2]
+            mask &= z>zbuf[roi]
+            zbuf[roi][mask] = z[mask]
+            parts[roi][mask] = list(palette).index(tag)+1
+            normal[roi][mask] = f
+            sun = max(0,np.dot(f,unit(light)))
+            sky = f[1]*.5+.5
+            value = .48+.23*sky+.43*sun
+            if tag in ('head','tail'):
+                value = .94
+            spec = max(0,np.dot(f,unit(cam[2]+unit(light))))**18
+            rgb[roi][mask] = np.clip(base*value+spec*42,0,255)
+    return Image.fromarray(rgb),parts,normal
+
+def overlay(ref,parts,normal,lamps_only=False):
+    edge = np.zeros(parts.shape,np.uint8)
+    if lamps_only:
+        parts = np.isin(parts,[list(palette).index(key)+1 for key in ('head','tail','metal')])
+    for axis in [0,1]:
+        adj = np.roll(parts,1,axis=axis)
+        change = parts!=adj
+        if not lamps_only:
+            cos = (normal*np.roll(normal,1,axis=axis)).sum(2)
+            tyre = list(palette).index('tyre')+1
+            glass = list(palette).index('glass')+1
+            change |= (parts>0)&(parts!=tyre)&(parts!=glass)&(cos<.986)
+        edge[change] = 255
+    mask = Image.fromarray(edge).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6))
+    canvas = ImageOps.colorize(ref.convert('L'),'#cf6b20','white')
+    canvas.paste('#075bb5',(0,0,*ref.size),mask)
+    return canvas
+
+
+def sheet(images,width,height,columns=2):
+    out = Image.new('RGB',(width*columns,height*((len(images)+columns-1)//columns)),'white')
+    for i,im in enumerate(images):
+        obj = ImageOps.contain(im,(width-4,height-4),Image.Resampling.LANCZOS)
+        out.paste(obj,(width*(i%columns)+(width-obj.width)//2,height*(i//columns)+(height-obj.height)//2))
+    return out
+
+
+assert mode in ('game','draft')
+dest = stage if mode=='draft' else root/'checks'
+dest.mkdir(exist_ok=True)
+data = json.loads(((source/'draft.json') if mode=='draft' else work/mode/(car+'.json')).read_text())
+if mode=='game':
+    draft = json.loads((source/'draft.json').read_text())
+    for tag,faces in draft.items():
+        np.testing.assert_allclose(data[tag],faces,atol=.001,rtol=0)
+color = '3673ae'
+calibration = json.loads((source/'views.json').read_text())
+panels = []
+lamps = []
+for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('top',camera(90,90))]:
+    ref = Image.open(root/(view+'.png')).convert('RGB')
+    u,v,k = calibration[view]
+    # Enlarge the four line drawings uniformly. The overlays use
+    # the exported camera scale, not a fit to the model bounding box.
+    factor = 2
+    ref = ref.resize(tuple(a*factor for a in ref.size),Image.Resampling.LANCZOS)
+    u,v,k = u*factor,v*factor,k*factor
+    model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color)
+    img = overlay(ref,ids,normals)
+    panels.append(img)
+    if view!='top':
+        edges = overlay(ref,ids,normals,True)
+        for end in ('front','rear'):
+            if view!=end and view!='side':
+                continue
+            lo,hi = (710,1100) if end=='front' else (850,1250)
+            x = (-2500 if end=='front' else 1890) if view=='side' else (300 if end=='front' else -925)
+            lamps.append(edges.crop(tuple(round(n) for n in (
+                u+x*k/1000,v-hi*k/1000,u+(x+690)*k/1000,v-lo*k/1000))))
+    img.save(dest/f'overlay-{mode}-{view}.png')
+    model.save(dest/f'model-{view}.png')
+sheet(panels,800,370).save(dest/'model-overlay.png')
+sheet(lamps,600,340).save(dest/'model-lamps.png')
+views = []
+for a,e in [(38,12),(146,8),(-146,8),(-38,12)]:
+    im = render(data,camera(a,e),(1536,816),768,614,.293,color,(.55 if a>0 else -.55,1,.55 if abs(a)<90 else -.55))[0]
+    views.append(im)
+quarters = sheet(views,810,430)
+quarters.save(stage/'angles.png')
+if mode=='game':
+    quarters.save(dest/'model-quarters.png')
+    sheet(views[1:3],1080,574).save(dest/'model-rear-quarters.png')
+    # Keep the observer fixed for each half-turn of the light.
+    angles = []
+    shell = {m:t for m,t in data.items() if m!='rim' and not m.startswith('wheel')}
+    for azimuth in [38,142]:
+        for heading in [30,120,210,300]:
+            light = camera(heading,24)[2]
+            angles.append(render(shell,camera(azimuth,16),(970,535),485,383,.18,color,light)[0])
+    sheet(angles,640,355,4).save(dest/'model-light.png')
+

@@ -13,6 +13,9 @@ from PIL import Image, ImageOps, ImageFilter
 root = Path(__file__).resolve().parents[1]
 work = Path(sys.argv[1])
 mode = sys.argv[2]
+athlete = '--athlete' in sys.argv
+if athlete:
+    root = root.parent/'Toyota-Crown-Athlete-GRS184'
 stage = work/mode
 stage.mkdir(exist_ok=True)
 
@@ -31,6 +34,8 @@ def camera(angle,pitch=0):
 palette = dict(glass='243449', trim='202733', head='ffffff', tail='f92035',
                mirror='899aa6', grille='0a111a', accent='222832',
                rim='cdd2d6', tyre='222831', rotor='6d7883')
+if athlete:
+    palette['chrome'] = 'edf1f5'
 palette.update({k:'bfc3c4' for k in ('paint','frame','roof','housing')})
 
 
@@ -42,6 +47,12 @@ def material(k):
     if k.startswith('detail'):
         return {'0b1016':'grille','667785':'mirror'}.get(k[6:],'trim')
     return k
+
+
+# Shade the assembled panes with their exported per-vertex normals.
+glass_normals = None
+if athlete and mode=='game':
+    glass_normals = np.array(json.loads((stage/'grs184-glass.json').read_text())).reshape(-1,3,3)
 
 
 def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4)):
@@ -59,7 +70,8 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4)):
         xyz = world@cam.T*scale+[u,v,0]
         n = np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
         use = n[:,2]<-1e-6
-        for tri,N,f in zip(xyz[use],n[use],norm[use]):
+        for index in np.flatnonzero(use):
+            tri,N,f = xyz[index],n[index],norm[index]
             x,y = np.maximum(np.ceil(tri.min(0)[:2]).astype(int),0)
             r,t = np.minimum(np.floor(tri.max(0)[:2]).astype(int),[w-1,h-1])
             if r<x or t<y:
@@ -73,6 +85,18 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4)):
             mask &= z>zbuf[roi]
             zbuf[roi][mask] = z[mask]
             parts[roi][mask] = list(palette).index(tag)+1
+            if tag=='glass' and glass_normals is not None:
+                # Interpolate normals across this orthographic projection.
+                iy,ix = np.nonzero(mask)
+                coords = np.column_stack((ix+x,iy+y,np.ones(len(ix))))
+                basis = np.column_stack((tri[:,:2],np.ones(3)))
+                ns = unit(coords @ np.linalg.solve(basis,glass_normals[index]))
+                normal[roi][mask] = ns
+                reflected = 2*(ns@cam[2])[:,None]*ns-cam[2]
+                sky = np.clip(.5+.5*reflected[:,1:2],0,1)
+                highlight = np.maximum(0,reflected@unit(light))[:,None]**28
+                rgb[roi][mask] = np.clip(base*(.52+.65*sky)+highlight*95,0,255)
+                continue
             normal[roi][mask] = f
             sun = max(0,np.dot(f,unit(light)))
             sky = f[1]*.5+.5
@@ -108,17 +132,20 @@ def sheet(images,width,height,columns=2):
 
 dest = stage if mode=='draft' else root/'checks'
 dest.mkdir(exist_ok=True)
-data = json.loads(((work/'out'/'draft.json') if mode=='draft' else stage/'majesta04.json').read_text())
+data = json.loads(((work/'out'/'draft.json') if mode=='draft' else stage/('grs184.json' if athlete else 'majesta04.json')).read_text())
 if mode=='game':
     draft = json.loads((work/'out/draft.json').read_text())
     for tag,faces in draft.items():
         np.testing.assert_allclose(data[tag],faces,atol=.001,rtol=0)
-color = 'bfc3c4'
+color = 'eceae4' if athlete else 'bfc3c4'
 calibration = json.loads((work/'out/views.json').read_text())
 panels = []
 for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('top',camera(90,90))]:
-    ref = Image.open(root/'watabe'/(view+'.png')).convert('RGB')
+    ref = Image.open((root if athlete else root/'watabe')/(view+'.png')).convert('RGB')
     u,v,k = calibration[view]
+    if athlete:
+        ref = ref.resize((ref.width*3,ref.height*3),Image.Resampling.LANCZOS)
+        u,v,k = u*3,v*3,k*3
     model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color)
     img = overlay(ref,ids,normals)
     panels.append(img)
@@ -135,6 +162,28 @@ quarters = sheet(views,810,430)
 quarters.save(stage/'angles.png')
 if mode=='game':
     quarters.save(dest/'model-quarters.png')
+    if athlete:
+        # Fit the complete assembly including both mirrors at every angle.
+        points = np.concatenate(list(data.values())).reshape(-1,3)
+        def full_view(a,e):
+            cam = camera(a,e)
+            projected = points @ cam[:2].T
+            lo,hi = projected.min(axis=0),projected.max(axis=0)
+            scale = min(np.array([1290,630])/(hi-lo))
+            u,v = np.array([700,355])-(lo+hi)*scale/2
+            light = (.7 if a>=0 else -.7,1,.54 if abs(a)<90 else -.54)
+            return render(data,cam,(1400,710),u,v,scale,color,light)[0]
+        views = [(0,0),(180,0),(90,0),(-90,0),(43,10),(-137,10),
+                 (-32,26),(153,26),(90,90),(90,-35)]
+        sheet([full_view(*v) for v in views],700,355).save(dest/'model-around.png')
+
+        # Grazing highlights across each pane, using the assembled normals.
+        panes = []
+        for a,e,light in [(38,12,(-.46,.83,-.25)),(146,8,(-.39,.71,.51)),
+                          (-146,8,(-.47,.38,.81)),(-38,12,(-.46,.38,-.8))]:
+            im = render(data,camera(a,e),(1440,630),690,853,.51,color,light)[0]
+            panes.append(im)
+        sheet(panes,720,315).save(dest/'model-glass.png')
     # Keep the observer fixed for each half-turn of the light.
     angles = []
     shell = {m:t for m,t in data.items() if m!='rim' and not m.startswith('wheel')}
@@ -146,14 +195,38 @@ if mode=='game':
 
     # Same-scale view of the plain grille and the outer headlight return.
     nose = []
-    for a,e,u,v,k in [(0,0,640,756,.64),(38,7,1240,662,.85)]:
+    front_views = ([(0,0,640,680,.60),(38,7,1240,510,.85)] if athlete else
+                   [(0,0,640,756,.64),(38,7,1240,662,.85)])
+    for a,e,u,v,k in front_views:
         nose.append(render(data,camera(a,e),(1280,625),u,v,k,color,(.55,.9,.76))[0])
     sheet(nose,695,343).save(dest/'model-front.png')
     rear = []
-    for a,e,u,v,k in [(180,0,640,774,.64),(140,6,-214,763,.85)]:
+    rear_views = ([(180,0,640,706,.60),(148,5,70,589,.60)] if athlete else
+                  [(180,0,640,774,.64),(140,6,-214,763,.85)])
+    for a,e,u,v,k in rear_views:
         rear.append(render(data,camera(a,e),(1280,625),u,v,k,color,(.55,1,-.76))[0])
     sheet(rear,695,343).save(dest/'model-rear.png')
     sheet(nose+rear,650,320).save(dest/'model-lamps.png')
+
+    if athlete:
+        # Keep native side-view scale. Isolate the lens perimeter so the
+        # bumper and boot creases cannot hide the forward edge of the lamp.
+        ref = Image.open(root/'side.png').convert('RGB').crop((450,40,540,128))
+        ref = ref.resize((900,880),Image.Resampling.NEAREST)
+        u,v,k = calibration['side']
+        def lamp_profile(parts):
+            _,ids,ns = render({'tail':parts['tail']},camera(90),ref.size,
+                              (u-450)*10,(v-40)*10,k*.01,color)
+            return overlay(ref,ids,ns)
+        profile = lamp_profile(data)
+        profile.save(dest/'model-tail-profile.png')
+        quarters = [render(data,camera(a,3),(1400,920),offset,1190,1.16,color,(.9,.7,-.6))[0]
+                    for a,offset in [(90,-1940),(108,-1510)]]
+        sheet(quarters,600,396).save(dest/'model-tail-side.png')
+        prior = work/'before/tail.json'
+        if prior.exists():
+            sheet([lamp_profile(json.loads(prior.read_text())),profile],560,545).save(stage/'tail-change.png')
+        sys.exit(0)
 
     # Draw only the visible perimeter of the lens. Blue lines over both
     # external sources use identical physical vertices and independent scales.
@@ -172,7 +245,7 @@ if mode=='game':
         cells = []
         for view,angle,tag,centre in [('front',0,'head',630),('rear',180,'tail',630),
                                       ('side',90,'head',-1990),('side',90,'tail',2390)]:
-            ref = Image.open(root/'watabe'/(view+'.png')).convert('RGB')
+            ref = Image.open((root if athlete else root/'watabe')/(view+'.png')).convert('RGB')
             u,v,k = calibration[view]
             ratio = k/1000
             x,y = round(u+ratio*centre),round(v-ratio*(725 if tag=='head' else 825))

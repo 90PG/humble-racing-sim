@@ -131,7 +131,7 @@ function makeCar(initialType,lite=false){
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
     models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle,
       factoryWing,wing:factoryWing,wingStyle:'factory'};
-    if(!cycle)fitCarWheels(models[type],spec,deps.settings.setup[type]?.rimStyle);
+    if(!cycle)fitCarWheels(models[type],spec,deps.settings.setup[type]?.rimStyle,deps.settings.setup[type]);
     }catch(e){
       console.error(`[makeCar] ${type} 装配失败，已跳过（该车型暂不可用，待所属会话修复 shape）：`,e);
       body.remove(shell);root.remove(wheelsGroup);
@@ -156,7 +156,7 @@ function makeCar(initialType,lite=false){
       const id=deps.CAR_ORDER.includes(type)?type:'c6z06',m=models[id],rp=this.rivalPaint;
       // rivalPaint：比赛对手的强制涂装（互异色，车手识别）；普通车走车库存档口径
       m.paint.color.set(rp?.paint||deps.carColorOf(id,'paint'));
-      m.roof.color.set(rp?.roof||(id==='majesta04'&&rp?.paint)||deps.carColorOf(id,'roof'));
+      m.roof.color.set(rp?.roof||((id==='majesta04'||id==='grs184')&&rp?.paint)||deps.carColorOf(id,'roof'));
       m.rim.color.set(rp?.rim||deps.carColorOf(id,'rim'));
       if(m.driver){
         m.driver.helmet.color.set(rp?.roof||deps.carColorOf(id,'helmet'));
@@ -217,7 +217,7 @@ function makeCar(initialType,lite=false){
       const model=models[type];
       if(!model)return;
       const before=model.wheels.map(w=>w.rolling);
-      if(!model.cycle)fitCarWheels(model,deps.CAR_SPECS[type],deps.settings.setup[type]?.rimStyle);
+      if(!model.cycle)fitCarWheels(model,deps.CAR_SPECS[type],deps.settings.setup[type]?.rimStyle,deps.settings.setup[type]);
       model.rim.color.set(this.rivalPaint?.rim||deps.carColorOf(type,'rim'));
       if(type!==this.type)return;
       for(const [i,w] of model.wheels.entries()){

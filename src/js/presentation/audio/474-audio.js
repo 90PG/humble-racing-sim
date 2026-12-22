@@ -40,6 +40,8 @@ function roadSound(bank,collector,body,resonance,inertia,options={}){
 }
 const SIX_BANKS=[[[0,240,480],1,0],[[120,360,600],1,0]];
 const ENGINE_SOUND={
+  sq7:roadSound(1.48,1.28,96,168,.47,{banks:[[[0,180,270,450],1,0],[[90,360,540,630],.97,.001]],diesel:true,turbo:[1000,2550]}),
+  x7g07:roadSound(1.35,1.18,103,180,.41,{banks:[[[0,120,240,360,480,600],1,0]],diesel:true,turbo:[1200,2450]}),
   e60535d:roadSound(1.42,1.26,108,184,.435,{banks:[[[0,120,240,360,480,600],1,0]],diesel:true,turbo:[1150,2250]}),
   e90323:roadSound(1.22,1.08,189,451,.3,{banks:SIX_BANKS}),
   e46330ci:roadSound(1.24,1.11,181,437,.31,{banks:SIX_BANKS}),
@@ -123,6 +125,26 @@ const ENGINE_SOUND={
     ],
     turbo:{spool:[2200,4800],time:.24,pitch:[530,2380],gain:.105,release:.18},
     gearbox:.048,pop:{rate:12,gain:.27,band:[175,580],tail:.73}
+  },
+  // 987.1 flat six, alternating banks feeding the central twin outlet.
+  cayman987:{
+    labLevel:.167,bus:.5,drive:3.45,jitter:.48,
+    banks:[[[0,240,480],1,0],[[120,360,600],.97,0]],
+    body:182,bodyGain:[3.8,1.8],resonance:435,resonanceGain:1.52,
+    mechanical:.038,muffleScale:.6,
+    exhaust:{bank:.91,bankB:.93,collector:.64,refl:.48,damp:.45,muffler:[.32,.22,.13],
+      crossoverMix:.5,tailpipes:[.65,.68],pipeMix:.84},
+    gas:1.34,inertia:.28
+  },
+  // 2GR-FSE V6, alternating banks at 120° intervals.
+  grs184:{
+    labLevel:.157,bus:.48,drive:3.1,jitter:.62,
+    banks:[[[0,240,480],1,0],[[120,360,600],.86,0]],
+    body:156,bodyGain:[3.9,1.7],resonance:354,resonanceGain:1.35,
+    mechanical:.029,muffleScale:.72,
+    exhaust:{bank:1.34,bankB:1.39,collector:1.08,refl:.45,damp:.53,muffler:[.41,.28,.17],
+      crossoverMix:.38,tailpipes:[1.24,1.3],pipeMix:.72},
+    gas:1.28,inertia:.36
   },
   // UZS186 3UZ-FE，双排气、低机械噪声的自然吸气 V8 合成标定。
   majesta04:{

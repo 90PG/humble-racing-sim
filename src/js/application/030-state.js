@@ -52,7 +52,7 @@ function carFactoryColor(t,part){
 }
 function carColorOf(t,part){
   const c=settings.carColor[t];
-  if(t==='majesta04'&&part==='roof'&&!c?.roof)part='paint';
+  if((t==='majesta04'||t==='grs184')&&part==='roof'&&!c?.roof)part='paint';
   return c?.[part]||carFactoryColor(t,part);
 }
 

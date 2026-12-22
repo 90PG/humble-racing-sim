@@ -25,7 +25,7 @@ test('all tyre packages and half-inch rims are physically bounded and reversible
       codes.add(k);
       for(const rimF of rimChoices(s.axles[0]))for(const rimR of rimChoices(s.axles[1])){
         count++;
-        Object.assign(g,{rimF,rimR,rimStep:s.rimStep,wF:s.wF,wR:s.wR});
+        Object.assign(g,{rimF,rimR,rimStep:s.rimStep,setIdx:sets.indexOf(s),wF:0,wR:0});
         applySpec(id);
         const {axles,ratioError}=sp.wheelFit;
         assert.ok(ratioError<=(sp.drive==='awd'?.005:.015));
@@ -47,9 +47,17 @@ test('all tyre packages and half-inch rims are physically bounded and reversible
         const first=sp.wheelFit;
         applySpec(id);
         assert.deepEqual(sp.wheelFit,first);
+        // 自由胎宽：+2 格只改物理宽度（stock 标记随之失真），轮组套件（半径/轮辋/规格）原地不动
+        g.wF=2;
+        applySpec(id);
+        assert.equal(tyreWidthMm(id,'F'),sp.wheelFit.axles[0].mm+20,id+' free width');
+        assert.equal(sp.wheelFit.stock,false);
+        g.wF=0;
+        applySpec(id);
+        assert.deepEqual(sp.wheelFit,first);
       }
     }
-    Object.assign(g,defaultSetup());
+    Object.assign(g,{...defaultSetup(),setIdx:0});
     applySpec(id);
     assert.equal(sp.wheelR,SPEC_BASE[id].wheelR);
     assert.equal(setupSig(id),key);
@@ -67,6 +75,7 @@ test('tyre changes update gearing, steering clearance and per-axle contacts, sty
   assert.equal(set.axles[0].size,'225/35 R19');
   assert.equal(set.axles[1].size,'255/30 R19');
   s.rimStep=1;
+  s.setIdx=sim.wheelSets(spec,false).indexOf(set);
   sim.applySpec(id);
   const sig=sim.setupSig(id),before=structuredClone(spec);
   s.rimStyle=5;
@@ -94,7 +103,7 @@ test('tyre changes update gearing, steering clearance and per-axle contacts, sty
 
 test('saved wheel selections and paint survive loading and lessons, invalid combinations fall back',()=>{
   const options={stageCount:1},d=resolveSettings({},options);
-  Object.assign(d.setup.e90,{wF:1,wR:1,rimStep:1,rimF:8.5,rimR:9.5,rimStyle:4});
+  Object.assign(d.setup.e90,{setIdx:5,rimStep:1,rimF:8.5,rimR:9.5,rimStyle:4});
   d.carColor.e90={rim:'#345678'};
   const saved=settingsForSave({...d,setup:{...d.setup,e90:defaultSetup()}},'e90',
     {type:'e90',setup:d.setup.e90,upg:d.upgrades.e90});
@@ -104,9 +113,12 @@ test('saved wheel selections and paint survive loading and lessons, invalid comb
   const g=new GameContext({settings:loaded}),sim=g.simulation;
   sim.applySpec('e90');
   assert.deepEqual(sim.CAR_SPECS.e90.wheelFit.axles.map(w=>w.j),[8.5,9.5]);
-  Object.assign(loaded.setup.e90,{rimStep:3,wF:3,wR:-3,rimF:13,rimR:2});
+  // 越界的目录选择回落出厂套件；越界步数一并清零
+  Object.assign(loaded.setup.e90,{setIdx:999,rimStep:3,wF:3,wR:-3,rimF:13,rimR:2});
   sim.applySpec('e90');
   assert.equal(sim.CAR_SPECS.e90.wheelFit.stock,true);
+  assert.equal(loaded.setup.e90.wF,0);
+  assert.equal(loaded.setup.e90.wR,0);
   const bad=resolveSettings({setup:{e90:{rimStep:1.1,rimF:4.2,rimStyle:1.1,wF:.4}}},options);
   assert.deepEqual(bad.setup.e90,defaultSetup());
   const old=resolveSettings({setup:{e90:{wF:1,wR:1}}},options);
@@ -191,8 +203,7 @@ test('large brake kits fit the stock wheel and reject undersized barrels on eith
     assert.equal(large[0],all[0]);
     upgrade.b=2;
     for(const set of all){
-      const {rimStep,wF,wR}=set;
-      Object.assign(setup,{rimStep,wF,wR});
+      Object.assign(setup,{rimStep:set.rimStep,setIdx:all.indexOf(set),wF:0,wR:0});
       sim.applySpec(id);
       assert.equal(sim.wheelSets(sp),large);
       assert.equal(sp.wheelFit.stock,!large.includes(set)||set===all[0]);

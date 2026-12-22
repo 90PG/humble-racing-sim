@@ -73,6 +73,8 @@ const factory={
     lip:.051,dish:.081,hub:.338,intermediate:[[.30,0,.044],[.45,0,.021],[.96,0,.017]]
   }),
   m3g80:twins(5,[[.25,.051,.045],[.52,.146,.039],[.73,.252,.033],[.97,.315,.039]],{fork:.55,lip:.046,dish:.125}),
+  sq7:twins(5,[[.25,.074,.069],[.47,.101,.071],[.78,.177,.063],[.955,.216,.094]],{fork:.46,lip:.056,dish:.078}),
+  x7g07:pair(10,.122,.038,{hub:.343,lip:.071,dish:.055}),
   x6mf96:twins(5,[[.25,.063,.063],[.43,.097,.062],[.75,.203,.066],[.93,.27,.093]],{fork:.64,lip:.079,channel:true}),
   taycan:spoke(5,[[.26,0,.115],[.49,.05,.126],[.74,.135,.198],[.96,.195,.28]],{lip:.056,ridge:.28,channel:true}),
   broncoraptor:spoke(6,[[.32,0,.15],[.51,0,.099],[.72,0,.105],[.87,0,.164]],{hub:.39,lip:.18,bolts:24,step:.054,channel:true,lugs:6}),
@@ -93,6 +95,7 @@ const factory={
   gryaris:twins(5,[[.25,.047,.043],[.47,.117,.043],[.73,.184,.037],[.96,.276,.057]],{lip:.062,dish:.095,channel:true}),
   // ZN6 GT Limited 17×7J，双五辐切削亮面。见 Toyota-GT86/photos/uk-wheel.jpg。
   gt86:twins(5,[[.254,.065,.046],[.45,.076,.042],[.88,.114,.055],[.982,.122,.063]],{hub:.307,dish:.08,lip:.056,ridge:.34}),
+  cayman987:spoke(5,[[.27,0,.135],[.43,0,.119],[.78,0,.073],[.965,0,.121]],{hub:.305,lip:.058,dish:.103,ridge:.36}),
   rx8:spoke(5,[[.265,0,.121],[.52,0,.092],[.83,0,.108],[.974,0,.15]],{hub:.307,lip:.059,dish:.092,ridge:.31}),
   gr86:spoke(10,[[.254,0,.066],[.45,0,.048],[.84,0,.042],[.99,0,.066]],{lip:.047,dish:.088}),
   f45tourer:twins(5,[[.28,.078,.063],[.51,.111,.072],[.78,.176,.068],[.96,.23,.089]],{hub:.35,lip:.075,dish:.04}),
@@ -113,6 +116,7 @@ const factory={
   tour01:spoke(5,[[.27,0,.165],[.52,0,.118],[.82,0,.082],[.965,0,.126]],{lip:.074,step:.03,ridge:.3}),
   sport95:spoke(5,[[.25,0,.122],[.39,0,.094],[.81,0,.08],[.95,0,.087]],{lip:.084,step:.051,dish:.095,channel:true}),
   saloon03:twins(5,[[.25,.062,.058],[.41,.079,.046],[.79,.111,.051],[.95,.141,.068]],{lip:.082,dish:.066}),
+  grs184:twins(5,[[.27,.062,.056],[.46,.092,.051],[.8,.146,.047],[.955,.188,.069]],{hub:.32,lip:.068,dish:.085,ridge:.39}),
   majesta04:spoke(14,[[.285,0,.066],[.42,0,.057],[.75,0,.045],[.955,0,.063]],{hub:.344,lip:.061,dish:.071,ridge:.39}),
   // Stylised faces for the commercial models. Tyre and rim sizes live in wheel-fitment.
   campervan:spoke(6,[[.36,0,.19],[.58,0,.14],[.8,0,.115],[.94,0,.145]],{hub:.4,lip:.125,step:.05,dish:.085,lugs:6}),
@@ -198,6 +202,8 @@ const factoryOptions={
     pair(5,.162,.062,{lip:.074,dish:.114,color:silver}),
     mesh(10,.377,{lip:.06,dish:.128,color:gold})
   ],
+  sq7:[blade(5,.165,.093,{color:graphite}),pair(5,.245,.062,{color:silver}),mesh(10,.31,{color:black})],
+  x7g07:[blade(10,.092,.051,{ridge:.4}),pair(5,.251,.074,{channel:true,color:graphite}),mesh(8,.336,{lip:.096,color:silver})],
   x6mf96:[
     pair(5,.171,.065,{lip:.049,channel:true,dish:.104,color:black}),
     pair(10,.101,.036,{lip:.063,dish:.11,color:graphite}),
@@ -363,6 +369,8 @@ const factoryOptions={
     blade(15,.047,.04,{lip:.075,dish:.082}),
     pair(7,.159,.044,{lip:.087,dish:.078,color:graphite})
   ],
+  cayman987:[pair(5,.16,.052,{color:graphite}),mesh(8,.32,{lip:.08,color:silver}),blade(6,.137,.066,{color:black})],
+  grs184:[blade(5,.146,.06,{color:silver}),mesh(8,.33,{lip:.1,color:graphite}),pair(6,.155,.051,{color:black})],
   majesta04:[pair(7,.168,.052,{lip:.078,color:silver}),mesh(8,.33,{lip:.12,dish:.09,color:graphite}),blade(6,.098,.06,{channel:true,color:black})],
   campervan:[
     vents(10,.478,.152,{color:graphite}),
