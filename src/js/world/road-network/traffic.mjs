@@ -659,11 +659,14 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const rank=c=>c.body||c.impact?0:c.busLine?1:c.path?(c.still?2:3):4;
     const selected=population.filter(c=>c.residentId!=null&&c.journey)
       .sort((a,b)=>rank(a)-rank(b)||a.id-b.id).slice(0,192);
-    return {cars:selected.map(c=>packTrafficCar(c,saveBody)),completed:[...completedResidents].slice(-384)};
+    return {serviceEpoch,cars:selected.map(c=>packTrafficCar(c,saveBody)),completed:[...completedResidents].slice(-384)};
   }
   function restoreHandover(state,now,sim,restoreBody){
     if(!regional||population.length||!Array.isArray(state?.cars))return 0;
     serviceTime=now;
+    // The latest checkpoint can predate a service-clock change. Compare
+    // with the actual room epoch on the first step, even after promotion.
+    if(Number.isSafeInteger(state.serviceEpoch))serviceEpoch=state.serviceEpoch;
     if(Array.isArray(state.completed))for(const pair of state.completed.slice(-384)){
       if(Array.isArray(pair)&&Number.isInteger(pair[0])&&pair[0]>=0&&pair[0]<8192&&Number.isSafeInteger(pair[1]))
         completedResidents.set(pair[0],pair[1]);
