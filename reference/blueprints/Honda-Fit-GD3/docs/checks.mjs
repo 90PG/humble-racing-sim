@@ -192,6 +192,11 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
     await save(name,{w,h,scale:270,n:1,views:[[yaw,pitch]]});
     const [u,v,k]=views(name),width=w*k/.27,height=h*k/.27;
     rows.push([i,[yaw,pitch,0,u,v,k],0,[u-width/2,v-height/2-(pitch?0:k*750),width,height]]);
+    if(code==='GD3'&&name==='side'){
+      // Keep the bonnet seam and both lens edges legible at the drawing's native scale.
+      const lamp=[i,rows[i][1],0,[52,389,328,216]];
+      await save('headlamp',{w:492,h:324,rows:[lamp],scale:1.5,both:!!previous});
+    }
     for(const old of previous?[false,true]:[false]){
       const bytes=await page.evaluate(o=>window.trace(o),{w,h,rows:rows.slice(-1),scale:1,old});
       writeFileSync(join(checks,'overlay-'+(old?'before':'after')+'-'+name+'.png'),Buffer.from(bytes,'base64'));

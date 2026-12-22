@@ -61,6 +61,23 @@ for(const [id,[nose,heights]] of Object.entries(profiles)){
   });
 }
 
+test('GD3 headlamp follows both strokes to the pointed end of the bonnet seam',()=>{
+  // Side elevation, Z=1820..1420 every 20 mm. The top edge follows
+  // the lower of the two parallel strokes where the bonnet seam opens.
+  const upper=[623,641,657,673,689,704,718,731,745,755,766,777,786,795,803,810,812,817,824,829,836];
+  const lower=[595,597,599,602,604,607,609,613,616,618,621,624,628,639,651,668,684,710,741,779,816];
+  const contour=section('fit01',['head'],Z,Y);
+  for(const [i,y] of upper.entries()){
+    const z=1820-20*i,heights=contour(z);
+    // The tiny rounded inner corner is a single bevel in the mesh.
+    assert.ok(Math.abs(Math.max(...heights)-y)<(i<2?10:5),'lamp brow at Z='+z);
+    assert.ok(Math.abs(Math.min(...heights)-lower[i])<6,'lamp base at Z='+z);
+  }
+  const {head,xyz}=CAR_SHAPES.fit01.mesh;
+  const tip=Math.min(...Array.from(head,i=>xyz[3*i+Z]));
+  assert.ok(Math.abs(tip-1407)<5,'lamp must meet the wing at the bonnet seam');
+});
+
 test('GD3 roof follows the side drawing through the spoiler and the bumper rises behind the tyre',()=>{
   const roof=section('fit01',['roof'],Z,Y),body=section('fit01',['paint'],Z,Y);
   // The published side view omits the short aerial on the 1.5W.
@@ -117,8 +134,8 @@ test('GD3 and GE8 mirror caps follow the plan drawing independently of body widt
 const cuts={
   fit01:{
     // The outer corner turns back towards the wheel at the top of the GD lamp.
-    head:[[620,460,745,1625,1805],[700,515,775,1495,1705],[750,565,760,1450,1640],
-          [800,595,760,1410,1580],[850,660,695,1460,1510]],
+    head:[[620,460,745,1625,1805],[700,505,775,1490,1725],[750,565,750,1455,1650],
+          [800,610,725,1430,1545],[830,675,700,1410,1440]],
     tail:[[760,545,755,1600,1785],[890,580,770,1570,1765],[1020,635,720,1570,1680]],
     plate:[790,372,54]
   },
@@ -178,7 +195,8 @@ for(const [id,{head,tail,plate}] of Object.entries(cuts)){
           assert.ok(hit.face.normal.dot(hits[0].face.normal)>.99999,'split face at '+points);
         }
       }
-      flat([[1100,797],[1375,780],[id==='fit01'?1390:1410,770]],1);
+      // Stay on the wing behind the lamp fold, which starts earlier on GD3.
+      flat(id==='fit01'?[[1100,797],[1335,780],[1350,770]]:[[1100,797],[1375,780],[1410,770]],1);
       flat(id==='fit01'?[[1100,900],[620,1180],[320,1372]]:[[1100,1003],[620,1245],[320,1395]],1);
       flat([[1460,1330],[1510,1240],[1530,1140],[1580,1175]]);
       if(id==='fit08'){
