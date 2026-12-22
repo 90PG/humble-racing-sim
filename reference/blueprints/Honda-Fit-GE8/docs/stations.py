@@ -5,13 +5,13 @@ images = dict(front=(380,539,578/1.695), rear=(189,295,298/1.695),
               side=(755.5,549.5,849/2.500), top=(2015*1328/3900,369,1328/3.900))
 size = 3920,1695,1525,2500,780
 tracks = 1475,1460
-side = 100,100,.056,.027,.077
+side = 100,100,.132,.004,.045
 # Difference in half-width at the two arch crowns.
-front_taper = 11.5
+front_taper = 18.5
 sill, arch = 180,9
-rocker = 253,15
-crease = 855,-.083
-belt = 963,-.083,788,.414
+rocker = 253,7
+crease = 704,-.075
+belt = 960,-.075,788,.422
 posts = 1345,None
 # The grille is more upright than either flank of the headlamp.
 nose = (603,[(0,0),(390,44),(745,263),(814,344)],[-.903,-1.195,-1.29],(756,965),None)
@@ -24,12 +24,12 @@ hatch = (890,[(0,1826),(420,1826),(640,1752),(792,1502)],
          [-.115,-.115,-.374],679,[1000,1000,1096],None)
 pocket = 702,951,238,357,52
 tail = ([[(513,759)],793,[(730,860),(786,987)]],
-        [[(558,1030)],1070,[(675,1088),(784,1004)]])
+        [[(558,1030)],1070,[(675,1083),(784,1004)]])
 # The rear lamp plane fixes the depth at the 714 mm bumper corner.
-valance = 520,714,.099,214
+valance = 520,714,.099,242
 # Height and distance behind the axle midpoint at the foot of the hatch.
 threshold = 558,1831
-skirt_rise = .275
+skirt_rise = .155
 # RS insert, with its upper and lower half widths and the depth of the return.
 opening = 398,394,469,20
 cowl = [(302,970,1465),(689,973,1202)]
@@ -39,7 +39,7 @@ screen_foot = (0,986,1295)
 back = [(0,1034,-1815),(466,1051,-1761),(657,1099,-1642)]
 roof = [(0,1450,325),(0,1525,-183),(0,1525,-1035),(0,1479,-1421),(0,1443,-1585)]
 roll = .063
-rear_lean = .256
+rear_lean = .24
 # Intersect the straight A-pillar with the roof, then taper the rear frame.
 rail = None,(549,289),(431,-1576)
 lintel = [(0,1408,-1572),(509,1389)]

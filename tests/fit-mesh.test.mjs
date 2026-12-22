@@ -233,6 +233,23 @@ for(const [id,{head,tail,plate}] of Object.entries(cuts)){
     }
   });
 
+  if(id==='fit08')test('GE8 rear quarters taper above the arch and below the bumper ledge',()=>{
+    // Measure the painted shell separately from the tyres, which obscure
+    // the lower corners in a rear silhouette. Z=-1610 clears the wheel tub.
+    const width=section(id,['paint'],Y,X);
+    for(const side of [-1,1]){
+      const edge=y=>Math.max(...width(y).map(x=>side*x));
+      assert.ok(edge(800)>842 && edge(1000)<810,'rear shoulder at the tail light');
+      const corner=y=>{
+        const hit=first(1500*side,y,-1610,-side,0);
+        assert.equal(hit?.object.material,car.models[id].paint);
+        return side*hit.point.x*1000;
+      };
+      assert.ok(corner(510)>790 && corner(510)<810,'bumper ledge');
+      assert.ok(corner(270)<775 && corner(510)-corner(270)>27,'lower bumper return');
+    }
+  });
+
   if(id==='fit08')test('GE8 rear glass extends to the forward corner above each lamp',()=>{
     const glass=first(0,1200,-2500,0,1).object;
     assert.ok(glass!==shell.children[0]);

@@ -8,6 +8,8 @@
 
 ## 车身复核
 
+[后视轮廓对比](checks/model-rear-corner.png)左侧橙线为 `347f013`，右侧蓝线为本次调整。车身最宽处从离地 967 mm 降至约 805 mm，后杠下角向轮胎内侧收拢。灰线采用同代 Jazz 后视图，RS 包围另对照[实车照片](photos/rear-rs-cvt-2007.jpg)。
+
 [头灯俯视](checks/model-revision-headlamp-plan.png) · [后窗和尾灯侧视](checks/model-revision-hatch-side.png) · [车尾俯视](checks/model-revision-hatch-plan.png)
 
 三图左侧橙线为 `415b6a9`，右侧蓝线为修订后的游戏模型，灰线为本田线稿。头灯外角沿翼子板向后延伸 60 mm，尾灯前端向前移 60 mm、上移 34 mm。后窗下角独立于尾灯上方的折线。俯视下后杠转角仍较方，灯罩内部分区未单独建模。
