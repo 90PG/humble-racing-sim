@@ -995,8 +995,8 @@ export function createPowertrain(context){
       topSpeed:180/3.6,aeroDownforce:.00004,aeroDrag:.0003,suspK:39700,suspD:3750,travel:.15
     },
     // Japanese road cars. Nominal engine peaks, estimated boost, chassis and differential response.
-    // BNR32 / BNR34 按市售车 0–100 km/h 和 400 m 联合标定。单轮与发动机惯量（kg·m²）、
-    // 传动效率和曲线中间点均为仿真估值，路试来源见各自的车型 README。
+    // RB26DETT：按日产日规手册的扭矩图每 400 rpm 读数（1600–7200 rpm），额定点优先。
+    // 图外转速、惯量和传动效率为估值。各版曲线来源与测量误差见 reference/gt-r-powertrains.md。
     r32:{
       id:'r32',name:'日产 Skyline GT-R（R32，1989）',tag:'日产 Skyline GT-R（R32，1989）',cyl:6,drive:'awd',
       paintColor:0x545860,caliperColor:0x45464b,rideLift:0,
@@ -1007,7 +1007,7 @@ export function createPowertrain(context){
       maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3400,idleRpm:850,launchRpm:4400,pedalRate:13,shiftTime:.21,boostRate:4.4,
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
       wheelInertia:1.3,engineInertia:.2,driveEfficiency:.91,
-      torqueCurve:[[850,126],[2200,212],[3200,274],[4000,335],[4400,353],[5200,350],[6000,323],[6400,306],[6800,289.3],[7200,272],[7600,255],[8000,232],[8200,204]],
+      torqueCurve:[[850,126],[1600,201],[2000,225],[2400,254],[2800,283],[3200,314],[3600,336],[4000,349],[4400,353],[4800,351],[5200,345],[5600,335],[6000,322],[6400,306],[6800,289.3],[7200,272],[7600,255],[8000,232],[8200,204]],
       topSpeed:250/3.6,aeroDownforce:.000105,aeroDrag:.00032,suspK:46900,suspD:3890,travel:.127
     },
     r34:{
@@ -1017,10 +1017,10 @@ export function createPowertrain(context){
       wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.565,
       tyreW:[245,245],tyreProfile:[[40,18],[40,18]],tire:5,frontDrive:.3,
       diff:{centre:{preload:72,lock:.42,coast:.12},rear:{preload:57,lock:.35,coast:.14}},
-      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3200,idleRpm:850,launchRpm:4250,pedalRate:14,shiftTime:.15,boostRate:5.3,
+      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3200,idleRpm:850,launchRpm:4400,pedalRate:14,shiftTime:.15,boostRate:6.2,
       gears:[3.827,2.36,1.685,1.312,1,.793],final:3.545,reverseRatio:3.28*3.545,
       wheelInertia:1.45,engineInertia:.2,driveEfficiency:.94,
-      torqueCurve:[[850,140],[2200,241],[3200,325],[4000,380],[4400,392.3],[5000,384],[5400,361],[5800,337],[6200,316],[6500,302],[6800,289.3],[7200,272],[7600,257],[8000,238],[8200,209]],
+      torqueCurve:[[850,140],[1600,206],[2000,236],[2400,267],[2800,300],[3200,333],[3600,365],[4000,387],[4400,392.3],[4800,380],[5200,361],[5600,342],[6000,324],[6400,305],[6800,289.3],[7200,271],[7600,257],[8000,238],[8200,209]],
       topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000305,suspK:59600,suspD:4530,travel:.115
     },
     r35:{
@@ -1032,7 +1032,8 @@ export function createPowertrain(context){
       diff:{centre:{preload:95,lock:.48,coast:.12},rear:{preload:70,lock:.38,coast:.16}},
       maxRpm:7200,redline:7000,shiftUp:6850,shiftDn:2950,idleRpm:750,launchRpm:4250,pedalRate:16,shiftTime:.075,boostRate:6.2,
       gears:[4.056,2.301,1.595,1.248,1.001,.796],final:3.7,reverseRatio:3.383*3.7,
-      torqueCurve:[[750,197],[1500,298],[2300,471],[3200,588],[5200,588],[5900,567.5],[6400,526.7],[7000,465],[7200,425]],
+      // VR38DETT：取 NISMO 对比图中 08MY 纯正曲线的形状，按日规首发版的扭矩平台与峰值校准。
+      torqueCurve:[[750,197],[1200,312],[1400,335],[1600,365],[1800,424],[2000,483],[2200,513],[2400,534],[2600,556],[2800,574],[3000,584],[3200,588],[5200,588],[5400,586],[5600,581],[5800,571],[6000,557],[6200,542],[6400,526.7],[6600,509],[6800,493],[7000,478],[7200,425]],
       topSpeed:310/3.6,aeroDownforce:.00029,aeroDrag:.000244,suspK:68700,suspD:5190,travel:.105
     },
     // Nissan Skyline GT-R R33
@@ -1042,9 +1043,10 @@ export function createPowertrain(context){
       wheelbase:2.72,bodyLength:4.675,mass:1530,brakeForce:26200,cgHeight:.47,wheelR:.319,maxSteer:.56,wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.57,
       tyreW:[245,245],tyreProfile:[[45,17],[45,17]],tire:5,frontDrive:.28,
       diff:{centre:{preload:65,lock:.38,coast:.1},rear:{preload:46,lock:.3,coast:.13}},
-      maxRpm:8200,redline:8000,shiftUp:7650,shiftDn:3250,idleRpm:850,launchRpm:3850,pedalRate:13,shiftTime:.19,boostRate:4.9,
+      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3250,idleRpm:850,launchRpm:4400,pedalRate:13,shiftTime:.19,boostRate:4.9,
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
-      torqueCurve:[[850,134],[2200,228],[3200,293],[4000,350],[4400,368],[5200,359],[6000,322],[6800,289],[7600,249],[8200,205]],
+      wheelInertia:1.38,engineInertia:.2,driveEfficiency:.91,
+      torqueCurve:[[850,134],[1600,208],[2000,235],[2400,264],[2800,293],[3200,319],[3600,340],[4000,357],[4400,367.7],[4800,359],[5200,347],[5600,335],[6000,321],[6400,306],[6800,289.3],[7200,270],[7600,249],[8200,205]],
       topSpeed:255/3.6,aeroDownforce:.00016,aeroDrag:.00031,suspK:53800,suspD:4290,travel:.12
     },
     // Mercedes-Benz E55 AMG (W211), M113K. Mechanical boost is included in crank torque.
