@@ -628,6 +628,53 @@ async function auditRoadGrades(){
     throw Error('Inspect steep roads or discontinuities in '+root+'road-grades.json');
 }
 
+async function scanNation(){
+  const stats=[],issues=[];
+  N.dem900=load('dem-900');
+  for(const {id} of require('../tools/nz-regions.json').prefectures){
+    N.resident=[id];N.packs.clear();
+    const pack=load(id);
+    N.packs.set(id,pack);N.refreshLayers();
+    const map=N.mergedMap(true,0,0);
+    const {track:t}=await N.buildTrack(map);
+    const local=new Set(pack.roads.map(row=>row[0])),P=t.positions;
+    const s={id,roads:0,segments:0,steep:0,jumps:0,gaps:0};
+    for(const r of t.roads){
+      if(!local.has(r.id)&&!map.datumRows.has(map.roads[r._ri]))continue;
+      s.roads++;
+      for(let i=r._start;i<=r._end;i++){
+        const a=i*4,x=P[a],y=P[a+1],z=P[a+2];
+        assert(Number.isFinite(x+y+z));
+        function record(type,value,j){
+          s[type]++;
+          issues.push([id,type,value,r.id,r.label,r.rank,r.structure,!!r.datum,x,y,z,t.roads[t.roadOf[j]].id,P[j*4+1]]);
+        }
+        if(i>r._start){
+          s.segments++;
+          const d=Math.hypot(x-P[a-4],z-P[a-2]),h=Math.abs(y-P[a-3]);
+          if(h>Math.max(.05,(r.rank===0?.20:r.rank<=2?.27:.4)*d))record('steep',h/Math.max(.001,d),i-1);
+        }
+        const group=t.junctionBySample.get(i);
+        if(group)for(const j of group)if(j>i){
+          const gap=Math.hypot(x-P[j*4],z-P[j*4+2]),jump=Math.abs(y-P[j*4+1]);
+          if(gap>.5){
+            // Opposite branches can have a median. Check whether the
+            // parent pavement connects them through this same graph node.
+            const clearance=(a,b)=>Math.hypot(P[4*a]-P[4*b],P[4*a+2]-P[4*b+2])-
+              (t.samples[a].w+t.samples[b].w)/2;
+            const space=clearance(i,j);
+            if(space>.1&&!group.some(k=>clearance(i,k)<=.1&&clearance(j,k)<=.1))
+              record('gaps',space,j);
+          }
+          if(jump>.05)record('jumps',jump,j);
+        }
+      }
+    }
+    stats.push(s);console.log(JSON.stringify(s));
+    fs.writeFileSync(process.argv[process.argv.indexOf('--scan-nz')+1],JSON.stringify({stats,issues}));
+  }
+}
+
 async function checkNationalStructures(){
   const tunnels=new Map(),passages=new Set(),sites=new Map(),measured=new Set();
   const regions=new Function(read('data/nz')+';return NZ_INDEX;')();
@@ -1026,6 +1073,7 @@ async function main(){
   }
   if(process.argv.includes('--landmarks'))return auditLandmarks();
   if(process.argv.includes('--bridges'))return auditBridgeDecks();
+  if(process.argv.includes('--scan-nz'))return scanNation();
   if(process.argv.includes('--grades'))return auditRoadGrades();
   if(process.argv.includes('--national'))return checkNationalStructures();
   const map=N.mergedMap(true,0,0),{joins,unmatched}=inspect(map);

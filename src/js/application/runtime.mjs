@@ -11,7 +11,7 @@ export {createPersonalBests} from '../infrastructure/storage/personal-bests.mjs'
 export {readSettings, writeSettings} from '../infrastructure/storage/settings.mjs';
 export * from '../simulation/index.mjs';
 export {fitBridgeApproaches} from '../world/road-network/bridge-profiles.mjs';
-export {fitNzRoadGrades} from '../world/road-network/nz-road-grades.mjs';
+export {fitNzRoadGrades,reconcileNzGrades} from '../world/road-network/nz-road-grades.mjs';
 export {applyHillProfiles} from '../world/road-network/nz-hill-profiles.mjs';
 export {profileWindow,applyRoadProfiles,applyStitchedProfile} from '../world/road-network/nz-profile-tiles.mjs';
 export {fitTunnelProfiles} from '../world/road-network/tunnel-profiles.mjs';

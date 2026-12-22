@@ -600,3 +600,74 @@ export function fitNzRoadGrades(P,owners,roads,joins,nearby,levels){
   }
   if(nearby&&levels)for(const road of roads)pairedExit(road);
 }
+
+// Final pass after junction planes. Work only along actual road edges and
+// graph joins. Coincident vertices on unrelated decks never share a node.
+export function* reconcileNzGrades(P,owners,roads,joins,levels,due){
+  const road=i=>roads[owners[i]],height=i=>P[4*i+1];
+  const active=new Set();
+  function enqueue(i){
+    const r=road(i);
+    if(i>r._start)active.add(i-1);
+    if(i<r._end)active.add(i);
+  }
+  function move(i,y,queue=true){
+    const delta=y-height(i);
+    if(road(i).structure)levels[i]=Math.max(-32768,Math.min(32767,levels[i]+Math.round(delta*100)));
+    P[4*i+1]=y;
+    if(queue)enqueue(i);
+  }
+  function set(i,y){
+    const group=joins.get(i);
+    if(group)for(const j of group)move(j,y);
+    else move(i,y);
+  }
+  for(const [i,group] of joins){
+    if(i!==group[0])continue;
+    let min=Infinity,max=-Infinity,total=0,weight=0,priority=0;
+    for(const j of group){
+      const y=height(j),r=road(j),w=r.mappedTunnel?3:r.datum?2:r.structure?1:0;
+      min=Math.min(min,y);max=Math.max(max,y);
+      if(w>priority){priority=w;total=weight=0}
+      if(w===priority){total+=y;weight++}
+    }
+    if(max-min>.049)set(i,total/weight);
+  }
+  const run=i=>Math.hypot(P[4*i+4]-P[4*i],P[4*i+6]-P[4*i+2]);
+  for(const r of roads){
+    if(due?.())yield;
+    const trigger=r.rank===0?.2:r.rank<=2?.27:.4;
+    for(let i=r._start;i<r._end;i++){
+      const rise=Math.abs(height(i+1)-height(i));
+      if(rise>.04&&rise>trigger*run(i))active.add(i);
+    }
+  }
+  if(!active.size)return;
+  // Propagate both limiting profiles by road distance. Each pass only
+  // tightens its bound, including across short ways and closed loops.
+  const seeds=[...active],changed=new Set();
+  function* envelope(sign){
+    const values=new Map();
+    const get=i=>values.get(i)??sign*height(i);
+    for(const i of seeds)active.add(i);
+    let steps=0;
+    for(const i of active){
+      active.delete(i);
+      if(++steps%1024===0&&due?.())yield;
+      const r=road(i),a=get(i),b=get(i+1);
+      const allowance=(r.mappedTunnel?.115:r.rank===0?.105:r.rank<=2?.17:r.rank<=4?.23:.32)*run(i);
+      if(Math.abs(a-b)<=allowance+.0001)continue;
+      const low=a<b?i:i+1,target=Math.max(a,b)-allowance;
+      for(const j of joins.get(low)||[low]){
+        if(get(j)>=target)continue;
+        values.set(j,target);changed.add(j);enqueue(j);
+      }
+    }
+    return values;
+  }
+  const upper=yield* envelope(1),lower=yield* envelope(-1);
+  for(const i of changed){
+    const y=height(i);
+    move(i,((upper.get(i)??y)-(lower.get(i)??-y))*.5,false);
+  }
+}

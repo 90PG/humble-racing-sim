@@ -170,7 +170,7 @@ function* relax(points,faces){
   // Resolve steep kerbs before displacing the centreline used for wheel
   // height references. Release station constraints before the strip ends,
   // whose corrections also have to propagate to the adjoining road.
-  for(let n=0;n<256;n++){
+  for(let n=0;n<1024;n++){
     let moved=false;
     const endWeight=n<32 ? 0 : n<96 ? .12 : 1;
     const mobility=p=>p.fixed ? endWeight : n<32&&p.station ? .12 : 1;

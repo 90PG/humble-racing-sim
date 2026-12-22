@@ -320,3 +320,35 @@ test('a mapped ring has a separate island, an open bend never gets one',()=>{
   assert.equal(hit(asphalt),undefined);assert.equal(hit(shoulder),undefined);
   assert.equal(surface(ids.slice(0,19)).island,null);
 });
+
+test('Helston Road underpass blends the ramp survey in absolute metres even at the survey edge',()=>{
+  const read=file=>fs.readFileSync(new URL('../src/'+file,import.meta.url),'utf8');
+  const nation=read('js/world/road-network/061-japan.js');
+  const start=nation.indexOf('function* trackSteps(');
+  const sample=new Function('map',`
+    const N={key:'nz'},hillProfiles=null,JAPAN_TRUNK_STEP=29;
+    const applyNzRoadTags=()=>{},cityRoadLevel=()=>0,cityPavementLift=()=>0;
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+    ${nation.slice(start,nation.indexOf('const junctionBySample=',start))}
+    return {positions,roads};
+    }
+    return trackSteps(map,null,()=>false).next().value;
+  `);
+  const survey=new Function(read('data/nz-portal-survey.js')+';return NZ_PORTAL_SURVEY;')();
+  // Same way ID, different source units. A national fragment uses offsets
+  // from terrain, while Wellington vertices already include the terrain.
+  const city=[225754123,0,7.4,0,0,1,2,[168130,-29085,141.2,0,168107,-29069,141.77,0,
+    168095,-29057,142.04,0,168088,-29047,142.21,0]];
+  const regional=[...city.slice(0,7),[168088,-29047,2.21,0,168080,-29040,2.3,0]];
+  const {positions:p,roads}=sample({roads:[city,regional],names:['Ramp'],physicsTerrain:()=>140,
+    datumRows:new Set([city]),profileRows:new Set([city,regional]),measuredRoadProfiles:survey.profiles});
+  for(const r of roads){
+    assert.ok(r.datum&&r.fixedProfile);
+    for(let i=r._start;i<=r._end;i++){
+      assert.ok(p[4*i+1]>141&&p[4*i+1]<142.4);
+      if(i>r._start)assert.ok(Math.abs(p[4*i+1]-p[4*i-3])<.04*(p[4*i+3]-p[4*i-1]));
+    }
+  }
+  const edge=142.21+(142.16-142.21)*.3541;
+  for(const i of [roads[0]._end,roads[1]._start])assert.ok(Math.abs(p[4*i+1]-edge)<.0001);
+});

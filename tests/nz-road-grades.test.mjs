@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gradeProfile,fitNzRoadGrades} from '../src/js/world/road-network/nz-road-grades.mjs';
+import {gradeProfile,fitNzRoadGrades,reconcileNzGrades} from '../src/js/world/road-network/nz-road-grades.mjs';
 
 test('Whangara Road crosses the same drain at every road rank, on either DEM',()=>{
   // Both surveys include the bare channel at x=480464, z=-331520.
@@ -287,4 +287,26 @@ test('a ramp at a motorway fork follows the adjacent surveyed bridge while prote
   assert.equal(lifted[9],lifted[10]);
   assert.equal(lifted[12],lifted[13]);
   assert.equal(crossing(8)[11],14.8);
+});
+
+test('final NZ grades spread a cliff across a reversed join and leave an unrelated deck alone',()=>{
+  const roads=[
+    {_start:0,_end:3,rank:0,structure:0},
+    {_start:4,_end:7,rank:0,structure:0},
+    {_start:8,_end:9,rank:0,structure:1,datum:true}
+  ];
+  const p=new Float32Array(40),owners=[0,0,0,0,1,1,1,1,2,2];
+  [10,10,10,35,10,10,10,10,40,40].forEach((y,i)=>{
+    const x=[0,10,20,30,60,50,40,30,20,30][i];
+    p.set([x,y,0,x],4*i);
+  });
+  const joins=new Map([[3,[3,7]],[7,[3,7]]]);
+  const fit=()=>reconcileNzGrades(p,owners,roads,joins,new Int16Array(10));
+  for(const _ of fit()){}
+  assert.equal(p[13],p[29]);
+  for(const i of [0,1,2,4,5,6])assert.ok(Math.abs(p[4*i+5]-p[4*i+1])<=1.051);
+  assert.equal(p[33],40);assert.equal(p[37],40);
+  const before=p.slice();
+  for(const _ of fit()){}
+  assert.deepEqual(p,before);
 });

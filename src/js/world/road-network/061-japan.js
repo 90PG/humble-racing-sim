@@ -867,11 +867,20 @@ function makeNationWorld(cfg){
   };
 
   function int16Grid(grid,dataKey,src){
-    const data=src._elev16||(src[dataKey]?nationInt16(src[dataKey]):null);
+    let data=src._elev16||(src[dataKey]?nationInt16(src[dataKey]):null);
     if(!data)return null;
     // 格值是「相对基线」的 int16 差分（工具端 encode_field），baseline 在 grid[5]——读高程必须加回
     const [gx0,gz0,step,nx,nz,baseline,scale=1]=grid;
     if(data.length!==nx*nz||!(scale>0))return null;
+    // NZ coarse grids include anomalous values down to -988 m. Replace
+    // invalid corners before interpolation so a void cannot drag down a road.
+    if(N.key==='nz'&&step>=180&&Number.isFinite(baseline)){
+      const cutoff=(-5-baseline)*scale;
+      if(data.some(v=>v<cutoff)){
+        data=data.slice();
+        for(let k=0;k<data.length;k++)if(data[k]<cutoff)data[k]=-baseline*scale;
+      }
+    }
     return (x,z)=>{
       const gx=(x-gx0)/step,gz=(z-gz0)/step;
       if(gx<0||gz<0||gx>=nx-1||gz>=nz-1)return NaN;
@@ -1364,21 +1373,23 @@ function makeNationWorld(cfg){
     }
     const stepByWay=new Map();
     for(const overlay of overlays)for(const [id,step] of overlay.stepByWay||[])stepByWay.set(id,step);
+    // A profile can lock a road without changing the units of its source vertices.
+    const profileRows=new Set();
     const measuredRoadProfiles=Object.assign({},trunk.measuredRoadProfiles,...packs.map(p=>p.measuredRoadProfiles));
     if(tunnelData?.profiles){
       Object.assign(measuredRoadProfiles,tunnelData.profiles);
       for(const row of roads){
         const profile=tunnelData.profiles[row[0]];
-        if(profile&&(row[3]===0||row[3]===1&&profile.every(p=>p?.[3]===1)))datumRows.add(row);
+        if(profile&&(row[3]===0||row[3]===1&&profile.every(p=>p?.[3]===1)))profileRows.add(row);
       }
     }
     for(const pack of packs){
       if(!pack.survey)continue;
       const profiles=pack.survey.profiles;
       Object.assign(measuredRoadProfiles,profiles);
-      for(const row of roads)if(profiles[row[0]])datumRows.add(row);
+      for(const row of roads)if(profiles[row[0]])profileRows.add(row);
     }
-    return {roads,names,seams,datumRows,details:packs.map(p=>p.detail).filter(Boolean),limits:trunk.limits,bounds:trunk.bounds,stepByWay,measuredRoadProfiles,overlayMasks:overlays.map(o=>o.data.mask),overlayPois,overlayLandmarks,
+    return {roads,names,seams,datumRows,profileRows,details:packs.map(p=>p.detail).filter(Boolean),limits:trunk.limits,bounds:trunk.bounds,stepByWay,measuredRoadProfiles,overlayMasks:overlays.map(o=>o.data.mask),overlayPois,overlayLandmarks,
       buildings:blds,
       districts:overlayDistricts.concat(packs.flatMap(p=>p.districts||[]),trunk.districts),
       pois:overlayPois.concat(packs.flatMap(p=>p.pois||[])),
@@ -1593,7 +1604,7 @@ function makeNationWorld(cfg){
       const [id,name,w,structure,rank,oneway,lanes,points]=row;
       const rd={id,label:map.names[name],w,structure,rank,oneway,lanes,
         _ri:roads.length,_start:size,_end:0,anchors:[],scn:{},elev:structure>0,ring:0};
-      if(map.datumRows?.has(row))rd.datum=rd.fixedProfile=true;
+      if(map.datumRows?.has(row)||map.profileRows?.has(row))rd.datum=rd.fixedProfile=true;
       if(row.scenic)rd.scenic=true;
       if(N.key==='nz')applyNzRoadTags(rd);
       if(rd.mappedTunnel&&tunnelData?.inclines?.[id])
@@ -1630,7 +1641,8 @@ function makeNationWorld(cfg){
     const bbox=[Infinity,Infinity,-Infinity,-Infinity];
     let i=0;
     for(const rd of roads){
-      const points=map.roads[rd._ri][7];
+      const row=map.roads[rd._ri],points=row[7];
+      const absolute=map.datumRows?.has(row);
       // layer 只表示相对顺序。未实测的普通桥按沿线最高地形估算，
       // 引道、分支和相邻桥段统一在 fitBridgeApproaches 中处理。
       if(!rd.datum&&rd.structure===1&&rd.rank>=1){
@@ -1664,7 +1676,7 @@ function makeNationWorld(cfg){
         const ground=terrain(x,z);
         // Supplementary profiles blend from the pack's relative heights.
         // City overlays already carry absolute heights in the road vertices.
-        let elevation=rd.datum&&!measured?y:rd.passage?ground:ground+y;
+        let elevation=absolute?y:rd.passage?ground:ground+y;
         if(measured){
           let nearest=Infinity,height=0,weight=0;
           // Match by position so clipped road fragments retain the source profile.
@@ -1811,8 +1823,9 @@ function makeNationWorld(cfg){
     cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,survey,lift,N.key==='nz');
     if(due())yield;
     const localDem=N.key==='nz'?detail?.dem:null;
-    const grades=localDem||map.roadProfiles?.size||map.datumRows?.size||roads.some(r=>r.roundabout)?
+    const grades=localDem||map.roadProfiles?.size||map.datumRows?.size||map.profileRows?.size||roads.some(r=>r.roundabout)?
       yield* cityGradeSteps(positions,roadOf,roads,junctions,true,localDem,due):null;
+    if(N.key==='nz')yield* RallyRuntime.reconcileNzGrades(positions,roadOf,roads,junctionBySample,levels,due);
     // Keep the original survey stations for maps without the NZ alignment
     // layer. Existing crossing profiles reference their exact coordinates.
     const samples=yield* citySampleSteps(positions,roadOf,levels,roads,junctionBySample,grades,widths,N.key==='nz'?spatial:null,due);
