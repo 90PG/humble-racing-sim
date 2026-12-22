@@ -32,7 +32,7 @@ export function createCalibration(context, { resetPowertrain, vehicleWheels, tyr
   function planAt(tbl,x){const b=Math.floor(x);return b>=0&&b<tbl.length?tbl[b]:0}
   function planPick(tab,key,x){const U=tab.u;let i=1;while(i<U.length&&U[i]<x)i++;return i>=U.length?tab[key][U.length-1]:lerp(tab[key][i-1],tab[key][i],clamp((x-U[i-1])/Math.max(1e-9,U[i]-U[i-1]),0,1))}
   // 只含物理状态的车（标定用，不进场景）
-  function planCar(sp){const c={spec:sp,speed:0,lateral:0,yawRate:0,yaw:0,steerAngle:0,position:{x:0,y:0,z:0},reverseHold:0,reversePedal:0,loadAx:0,loadAy:0,wheelspin:0};resetPowertrain(c);return c}
+  function planCar(sp){const c={spec:sp,speed:0,lateral:0,yawRate:0,yaw:0,steerAngle:0,position:{x:0,y:0,z:0},reverseHold:0,reversePedal:0,reverseGear:false,loadAx:0,loadAy:0,wheelspin:0};resetPowertrain(c);return c}
   // 标定一段：直线满油门（或 ABS 全刹）跑一遍，逐 1 m/s 档取平均加（减）速度；seen = 该档是否真的测到
   // A worker consumes a job immediately. The browser fallback can pause the
   // exact same calculation between short runs of fixed physics steps.

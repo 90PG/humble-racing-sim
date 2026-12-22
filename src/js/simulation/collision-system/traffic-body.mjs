@@ -123,7 +123,7 @@ export function trafficBodyContacts(player,cars,sim,prepare,onContact){
     const car={spec:sim.SPEC_BASE[c.type],position:{x:c.x,y:c.y,z:c.z},yaw:c.yaw,
       pitch:c.pitch,roll:0,speed:c.speed,lateral:0,yawRate:0,trackIndex:c.edge.from,
       refY:c.y,distance:0,loadAx:0,loadAy:0,steerAngle:0,wheelspin:0,impactSpeed:0,
-      reverseHold:0,brakePedal:0,age:0};
+      reverseHold:0,reverseGear:false,brakePedal:0,age:0};
     sim.resetPowertrain(car);
     car.wheelOmega.fill(c.speed/car.spec.wheelR);
     car.trailer=c.trailer;

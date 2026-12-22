@@ -33,7 +33,7 @@ function benchmarkAcceleration(sp,surface){
   if(accelerationCache.has(key))return accelerationCache.get(key);
   // 规格口径 = 实际轮端物理：400 已无 AI 专属抓地加成，自动驾驶与手动量出同一份成绩
   const result=(()=>{
-    const vehicle={spec:sp,position:{x:0,z:0},speed:0,lateral:0,yaw:0,yawRate:0,steerAngle:0,loadAx:0,loadAy:0,wheelspin:0,reverseHold:0};
+    const vehicle={spec:sp,position:{x:0,z:0},speed:0,lateral:0,yaw:0,yawRate:0,steerAngle:0,loadAx:0,loadAy:0,wheelspin:0,reverseHold:0,reverseGear:false};
     deps.resetPowertrain(vehicle);
     const wheels=deps.vehicleWheels(sp,()=>surface);
     const controls={throttle:1,brake:0,handbrake:false,steer:0};

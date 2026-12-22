@@ -1199,9 +1199,11 @@ export function createPowertrain(context){
     vehicle.shiftT=Math.max(0,vehicle.shiftT-dt);
     vehicle.pedal=damp(vehicle.pedal,throttle,throttle>vehicle.pedal?sp.pedalRate:24,dt);
 
+    // reverseGear（490 的 reversing）：倒挡已结合时蠕行速度（|speed|<0.4）也保持 R——旧口径落到
+    // 空挡判据里，HUD 在刚起步的倒挡上显示 N，转速也按怠速+油门计，与实际结合状态不符
     if(sp.electric||sp.cvt){
-      vehicle.gear=speed<-.4?-1:Math.abs(speed)<.2&&throttle<.02?0:1;
-    }else if(speed<-.4){
+      vehicle.gear=speed<-.4||vehicle.reverseGear?-1:Math.abs(speed)<.2&&throttle<.02?0:1;
+    }else if(speed<-.4||vehicle.reverseGear){
       vehicle.gear=-1;
     }else if(Math.abs(speed)<.4&&throttle<.05){
       vehicle.gear=0;

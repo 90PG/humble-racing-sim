@@ -173,6 +173,30 @@ test('traction control releases for the handbrake and never opposes engine braki
   }
 });
 
+test('reverse engages from a stop, keeps R through the creep band and W returns forward drive',()=>{
+  const {key,frame,car}=driver({kmh:0});
+  key('KeyS');
+  let reversing=false,creepR=false;
+  for(let i=0;i<60*2;i++){
+    frame();
+    if(car.speed<=-.05)reversing=true;
+    // 蠕行带（|speed|<0.4）不得落进空挡判据：旧口径在倒挡起步的头几帧把 R 显示成 N
+    if(reversing&&car.speed<-.05&&car.speed>-.4)creepR=creepR||car.gear===-1;
+    if(car.speed<-.8)break;
+  }
+  assert.ok(reversing,'reverse engaged');
+  assert.ok(creepR,'gear stays R through the creep band');
+  // 倒挡扭矩有附着上限后 rpm 不再挂红线，松 S 给 W 要能立刻回到前进驱动
+  assert.ok(car.rpmVal<car.spec.redline,'rpm below redline while reversing');
+  key('KeyS',false);key('KeyW');
+  let cameBack=false;
+  for(let i=0;i<60*3;i++){
+    frame();
+    if(car.speed>.5){cameBack=true;break}
+  }
+  assert.ok(cameBack,'W exits reverse, speed='+car.speed.toFixed(2));
+});
+
 test('full digital steering stays controllable on ice at speed',()=>{
   for(const id of ['ek9','c6z06','a3rally']){
     const {key,car,frame}=driver({id,kmh:120,surface:'ice'});

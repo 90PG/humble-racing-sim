@@ -147,7 +147,7 @@ function makeCar(initialType,lite=false){
     type:initId,spec:deps.CAR_SPECS[initId],
     position:new T.Vector3(),velocity:new T.Vector3(),
     yaw:0,pitch:0,roll:0,speed:0,lateral:0,steerAngle:0,rpm:0,rpmVal:950,gear:1,shiftT:0,shiftDir:0,
-    ax:0,ay:0,yawRate:0,loadAx:0,loadAy:0,wheelspin:0,reverseHold:0,reversePedal:0,sPitch:0,sPitchV:0,sRoll:0,sRollV:0,
+    ax:0,ay:0,yawRate:0,loadAx:0,loadAy:0,wheelspin:0,reverseHold:0,reversePedal:0,reverseGear:false,sPitch:0,sPitchV:0,sRoll:0,sRollV:0,
     trackIndex:3,surface:'gravel',distance:0,topSpeed:0,offroad:false,slip:0,
     // 颜色自定义的统一应用点：按存档（deps.carColorOf，缺省回落原厂）重涂该车型车漆/车顶/轮毂。
     // setType 每次调它 → 玩家车/幽灵车创建即着色、V 键换车即换色，车库画像（542 逐车 setType）同走这里；
@@ -293,6 +293,7 @@ function makeCar(initialType,lite=false){
       this.velocity.set(0,0,0);this.speed=this.lateral=this.ax=this.ay=0;
       this.sPitch=this.sPitchV=this.sRoll=this.sRollV=0;
       this.yawRate=this.loadAx=this.loadAy=this.steerAngle=this.wheelspin=this.slip=this.reverseHold=this.reversePedal=this.brakePedal=0;
+      this.reverseGear=false; // 倒挡口令不得跨复位残留
       this.steerReq=this.kbSelf=this.kbCounter=this.kbSlide=0;this.kbLimit=null; // 转向助理状态不得跨复位残留（NaN/满舵卡死一并清掉）
       this.distance=0;this.surface=pose?.trail?'gravel':track.surface(n,0);this.offroad=false;
       deps.resetPowertrain(this);

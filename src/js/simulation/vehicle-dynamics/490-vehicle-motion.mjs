@@ -254,6 +254,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const braking=!reversing&&brake>0;
     // 倒挡结合有一段短促的渐进（类似液力变矩器充油），不会从静止瞬间以全力矩后窜
     car.reversePedal=damp(car.reversePedal||0,reversing?controls.brake:0,8,dt);
+    // 倒挡口令给 stepPowertrain（310）：蠕行带 |speed|<0.4 不再落进空挡判据，挡位/转速都按 R 挡计
+    car.reverseGear=reversing;
     const acc=(car.motionAcc||0)+dt;
     let steps=Math.floor(acc/FIXED_DT);
     if(steps>MOTION_MAX_STEPS){steps=MOTION_MAX_STEPS;car.motionAcc=0}
@@ -507,7 +509,15 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         const cam=sp.bike?0:isFront?sp.camF||0:sp.camR||0;
         if(cam){const a=Math.abs(cam);fLong*=1-a*.009;fSide*=1+a*.011}
         // 滑移峰值与 k0 成正比，分离路面先按各轮路面换算，再按机械连接关系合并。
-        const driveTorque=driveRequest*m*sp.wheelR*driveShare*.5;
+        let driveTorque=driveRequest*m*sp.wheelR*driveShare*.5;
+        // 倒挡扭矩不经过发动机模型（上面的 reverseAccel 是合成请求，stepPowertrain 在倒挡返回 0），
+        // 前进挡靠 drivenWheelRpm→限转器给空转封顶，倒挡没有这条反馈——不封顶时驱动轮无界空转
+        //（实测湿面 2 s 转到 -700 rad/s ≈ 胎面 880 km/h），rpm 挂上红线后限转器连前进扭矩一起切断，
+        // 挂进倒挡就再也退不出来。按本轮摩擦圆余量封顶：系数 .8 低于滑动段渐近 slideGrip（≈.85），
+        // κ 平衡点落在峰值滑移之前；沿摩擦圆扣掉侧偏占用，弯中倒车同样有界。车的加速度不变
+        //（本就附着受限），只消掉空转
+        if(reversing&&driveTorque<0)
+          driveTorque=Math.max(driveTorque,-grip*R*.8*Math.sqrt(Math.max(0,1-latDemand*latDemand)));
         wheelKappa[wi]=kappa*(TC_REFERENCE_K0/k0);
         wheelCap[wi]=tcT?grip*R*(Math.sqrt(Math.max(0,1-latDemand*latDemand))+tcT.capM):Infinity;
         wheelUnit[wi]=wheelDrive[wi]=driveTorque;
