@@ -65,7 +65,7 @@ function garagePhoto(type,view){
     };
     if(model.factorySkin)include(new T.Mesh(model.factorySkin,model.paint));
     if(model.factoryWing&&model.wing!==model.factoryWing)include(model.factoryWing.clone());
-    if(fit.span){
+    if(fit?.span){
       const z=shape.body[0][0]+.264;
       const volume=new T.Box3(new T.Vector3(-fit.span-.01,fit.seat,z-.21),
         new T.Vector3(fit.span+.01,fit.seat+.32,z+.06));

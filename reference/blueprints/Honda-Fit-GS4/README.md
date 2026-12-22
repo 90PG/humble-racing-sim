@@ -6,11 +6,17 @@
 
 ![GS4 HOME 重建](checks/model-oblique.png)
 
+## 车身复核
+
+HOME 的上格栅贴近前灯内角，前杠下开口的两端抬高。后窗下沿与横向尾灯一起向外展开，尾灯靠车宽中线的一端收尖。牌照移到灯组下方，上窄下宽的槽口与前两代方向相反。后杠两端保留窄反光片。
+
+[同机位车尾](checks/model-hatch.png) · [后斜照局部叠图](checks/model-tail.png) · [前后实车叠图](checks/model-photos.png) · [转动主灯](checks/model-light.png) · [环绕 36 视角](checks/model-orbit.png) · [四代取点与验收](../Honda-Fit-GD3/docs/README.md#同机位验收)
+
 ## 尺寸与传动
 
 | 长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 车身三角面 |
 | --- | --- | --- | --- | ---: |
-| 3995 × 1695 × 1540 mm | 2530 mm | 1485 / 1475 mm | 185/60 R15 | 474 |
+| 3995 × 1695 × 1540 mm | 2530 mm | 1485 / 1475 mm | 185/60 R15 | 496 |
 
 [本田 2022 改款说明](https://global.honda/jp/news/2022/4221006-fit.html)、[日规目录](https://www.carsensor.net/catalog/honda/fit/F004/M003G012/)和[本田规格表](docs/fit-spec-gs4.pdf)列出 1.5 HOME FF 汽油版。液力变矩器式 CVT 的前进速比为 2.526–0.408，倒车为 2.706–1.466，终传为 4.992。游戏中前进显示 D，目标转速随油门从经济巡航的 1250 rpm 向 6600 rpm 过渡。控制曲线为仿真估算。
 

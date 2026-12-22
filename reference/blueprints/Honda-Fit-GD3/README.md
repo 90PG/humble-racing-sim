@@ -22,14 +22,31 @@
 
 ## 验收与复现
 
-`checks/overlay-before-*.png` 与 `checks/overlay-after-*.png` 使用同一图纸、机位和标尺，棕色为参考线稿，蓝色为游戏网格。模型含玻璃、灯罩、镜壳、窗框和尾翼，不含车轮。
+四车共用 [model.py](docs/model.py)，各自的 `docs/stations.py` 保存取点。下列命令使用项目的 Blender 后台入口，将工作区脚本的输出放进独立目录。投影脚本需能解析 Playwright，可通过 `CHROMIUM` 指定浏览器可执行文件。
 
 ```sh
 fit=reference/blueprints/Honda-Fit-GD3
 o=$(mktemp -d)
-blender -b --factory-startup --python-exit-code 1 -P "$fit/docs/model.py" -- "$o"
+python3 tools/blender-bg.py --factory-startup --python-exit-code 1 -P "$fit/docs/model.py" -- "$o"
 cmp "$o/fit-mesh.mjs" src/js/simulation/vehicle-dynamics/fit-mesh.mjs
-node --test tests/vehicle-windows.test.mjs tests/vehicle-dimensions.test.mjs tests/wheel-fitment.test.mjs tests/traffic-body.test.mjs tests/car-catalog.test.mjs
+node "$fit/docs/assembly.mjs" "$o/game"
+node "$fit/docs/checks.mjs" "$o"
+node --test tests/fit-mesh.test.mjs tests/vehicle-windows.test.mjs tests/vehicle-dimensions.test.mjs tests/wheel-fitment.test.mjs tests/traffic-body.test.mjs tests/car-catalog.test.mjs
 ```
 
-四个独立场景在同一次脚本运行中生成，`GE8`、`GK5`、`GS4` 的 `docs/model.py` 通过相对链接复用脚本，车型差异全部位于各自 `docs/stations.py`。
+本轮对照的旧网格来自 `e3486a7`，与改动前游戏文件和核准快照的输出一致。要复现左右对照，可在上面的命令之后运行以下步骤。Node 在独立进程中替换飞度网格的导入路径，其他代码和原厂轮组保持一致。
+
+```sh
+git show e3486a7:src/js/simulation/vehicle-dynamics/fit-mesh.mjs > "$o/old.mjs"
+cat > "$o/use-old.mjs" <<'JS'
+import {registerHooks} from 'node:module';
+registerHooks({resolve(spec,ctx,next){
+  if(spec.endsWith('/fit-mesh.mjs'))return {url:new URL('old.mjs',import.meta.url).href,shortCircuit:true};
+  return next(spec,ctx);
+}});
+JS
+node --import "$o/use-old.mjs" "$fit/docs/assembly.mjs" "$o/old"
+node "$fit/docs/checks.mjs" "$o" "$o/old"
+```
+
+四份场景内嵌各自线稿，导出目录下的 `车型代码/checks/` 保存验收图。核对后再同步回各车型目录。

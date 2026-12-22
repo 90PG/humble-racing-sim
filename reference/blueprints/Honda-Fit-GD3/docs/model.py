@@ -1,6 +1,6 @@
-"""Fit GD3, GE8 RS, GK5 RS and GS4 HOME. Blender 5.3, no game runtime needed.
+"""Fit GD3, GE8 RS, GK5 RS and GS4 HOME. Blender 5.2, no game runtime needed.
 
-blender -b --factory-startup --python-exit-code 1 -P docs/model.py -- OUT
+python3 tools/blender-bg.py --factory-startup --python-exit-code 1 -P docs/model.py -- OUT
 Each stations.py describes a different shell, in mm (left, up, forward).
 The reference origin is on the road halfway between the axles.
 """
@@ -12,6 +12,59 @@ from types import SimpleNamespace
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from blender_shell import Skin, End, solve, plane_height, build
+
+
+def plate_pocket(skin, hatch, low, high, spec):
+    """Cut a trapezoidal recess into the hatch. The plate sits inside the return."""
+    bottom, top, lower, upper, depth = spec
+    def point(x, y, offset=0):
+        a,b,z = hatch.point(0,x,y)
+        return a,b,z+offset
+
+    def across(group, a, b):
+        skin.face(group,a,b,(-b[0],*b[1:]),(-a[0],*a[1:]),full=True)
+
+    foot, brow = point(lower,bottom), point(upper,top)
+    # The reveal is parallel to the two sloping outer edges.
+    slope = (upper-lower)/(top-bottom)
+    base = point(lower-38+18*slope,bottom+18,depth)
+    lip = point(upper-38-14*slope,top-14,depth)
+    skin.paint(low[0],low[1],foot,point(0,bottom))
+    skin.paint(low[1],high[1],brow,foot)
+    skin.paint(high[0],high[1],brow,point(0,top))
+    skin.paint(foot,brow,lip,base)
+    for a,b in [(foot,base),(brow,lip)]:
+        skin.face('paint',a,b,(-b[0],*b[1:]),(-a[0],*a[1:]),point(0,a[1]),full=True)
+    across('paint',base,lip)
+    mid = (bottom+top)/2
+    across('accent',point(165,mid-82,depth-3),point(165,mid+82,depth-3))
+
+
+def rs_lamp(skin, hatch, upper, low, high, spec):
+    """At the belt fold the lamp becomes a narrow reflector beside the glass."""
+    base, waist, cap, seal_x = spec
+    h = hatch.height
+    inside = hatch.point(1,*base[0])
+    foot = hatch.joint(2,base[1])
+    outside = hatch.point(2,*base[2])
+    jamb, elbow = [hatch.point(1,x,h) for x in waist[:2]]
+    fold = hatch.joint(2,h)
+    tip, shoulder = [hatch.point(2,x,h) for x in waist[2:]]
+    inner_top = upper.point(1,*cap[0])
+    top_fold = upper.joint(2,cap[1])
+    outer_top,bend = [upper.point(2,*p) for p in cap[2:]]
+    skin.face('tail',inside,foot,fold,elbow)
+    skin.face('tail',foot,outside,tip,fold)
+    skin.face('tail',elbow,fold,top_fold,inner_top)
+    skin.face('tail',fold,tip,bend,outer_top,top_fold)
+    skin.paint(low[1],inside,elbow,jamb,high[1])
+    skin.paint(low[1],inside,foot,low[2])
+    skin.paint(low[2],foot,outside,low[3])
+    skin.paint(low[3],outside,tip,shoulder)
+    seal = upper.point(1,seal_x,high[2][1])
+    skin.paint(jamb,elbow,inner_top,top_fold,high[2],seal)
+    skin.paint(shoulder,tip,bend,outer_top,top_fold,high[2],high[3])
+    return shoulder,jamb,seal
 
 
 def body(c):
@@ -63,9 +116,19 @@ def body(c):
     nose = End(1,chest,plan,[rake]*3)
     front = End(1,chest,plan,[pitch]*3)
     low = nose.row(chest,flank)
-    lip = front.row(base_y,flank)
-    for i in range(3):
-        paint(low[i],low[i+1],lip[i+1],lip[i])
+    rows = [low]
+    if hasattr(c,'chin'):
+        # GD rolls under the intake. The GE RS lip kicks forward again.
+        h,slope = c.chin
+        rows.append(front.row(h,flank))
+        edge = [(x,z+pitch*(h-chest)) for x,z in plan]
+        lip = End(1,h,edge,[slope]*3).row(base_y,flank)
+    else:
+        lip = front.row(base_y,flank)
+    rows.append(lip)
+    for row,next_row in zip(rows,rows[1:]):
+        for i in range(3):
+            paint(row[i],row[i+1],next_row[i+1],next_row[i])
 
     # Intersect the hood with each headlamp panel before cutting out the
     # lens. The grille, brow and windshield thus share a few flat panels.
@@ -98,17 +161,37 @@ def body(c):
     level,plan,rakes,bottom,upper,high_x = c.hatch
     hatch = End(-1,level,plan,rakes)
     below = hatch.row(bottom,flank)
-    deck = [hatch.point(0,0,upper[0]),hatch.joint(1,upper[1]),hatch.joint(2,upper[2]),
-            hatch.point(2,high_x,upper[3])]
-    hatch.surround(skin,'tail',below,deck,c.tail)
+    # Only the GK5 lens continues onto a second pair of planes above the belt.
+    upright = End(-1,level,plan,c.upright) if c.code=='GK5' else hatch
+    if high_x is None:
+        # Continue the side window frame all the way to the lamp. An
+        # independently rounded X here leaves a bright triangular facet.
+        high_x = upright.corner(lambda z,h: pillar(z,h)[0],upper[3])[0]
+    deck = [hatch.point(0,0,upper[0]),hatch.joint(1,upper[1]),upright.joint(2,upper[2]),
+            upright.point(2,high_x,upper[3])]
+    recessed = hasattr(c,'pocket')
+    if recessed:
+        plate_pocket(skin,hatch,below,deck,c.pocket)
+    if c.code=='GK5':
+        shoulder,jamb,seal = rs_lamp(skin,hatch,upright,below,deck,c.tail)
+    else:
+        hatch.surround(skin,'tail',below,deck,c.tail,centre=not recessed)
     y,profile,rake,base_y = c.valance
+    # Match the fold below the plate to the lamp plane. The centre and
+    # adjacent slopes then stay flat when light grazes the bumper.
+    if recessed:
+        x2,d2 = profile[0]
+        profile = [(0,0),(x2+d2/hatch.panels[1][2],0),*profile]
     rear = End(-1,y,[(x,rear_z-d) for x,d in profile],[rake]*4)
     step,heel = [rear.row(h,flank) for h in (y,base_y)]
     for i in range(4):
         paint(step[i],step[i+1],heel[i+1],heel[i])
-        paint(below[i],step[i],step[i+1])
-        if i<3:
-            paint(below[i],below[i+1],step[i+1])
+        if recessed and i<2:
+            paint(below[i],below[i+1],step[i+1],step[i])
+        else:
+            paint(below[i],step[i],step[i+1])
+            if i<3:
+                paint(below[i],below[i+1],step[i+1])
     # Horizontal sill, open arches, recessed wheel tubs. A 40 mm body drop
     # and a steered 215 section must both fit behind the front opening.
     def arch(z,inner):
@@ -127,8 +210,31 @@ def body(c):
 
     f,pf = arch(half,432)
     r,pr = arch(-half,583)
-    paint(F,low[-1],lip[-1],*f[:4])
-    paint(front_door,rear_door,*r[3::-1],*f[:3:-1])
+    paint(F,*(row[-1] for row in rows),*f[:4])
+    if c.code=='GK5':
+        # The deep lower pressing runs diagonally from the front sill to
+        # the rear arch. Both bevel edges are parallel in side elevation.
+        def groove(t):
+            x,h,z = (a+t*(b-a) for a,b in zip(f[7],r[1]))
+            return x-17,h-48,z
+        tip,heel_end = groove(.27),groove(.88)
+        paint(front_door,rear_door,*r[3:0:-1],*f[:3:-1])
+        paint(f[7],r[1],heel_end,tip)
+        fan('paint',r[0],f[7],tip,heel_end,r[1])
+    elif hasattr(c,'rocker'):
+        # The low RS skirt and the shallow GD sill have different returns.
+        h,offset = c.rocker
+        def lip_edge(p):
+            z = p[2]
+            return flank(z,h)+offset,h,z
+        front_edge,back_edge = lip_edge(f[7]),lip_edge(r[0])
+        paint(front_door,rear_door,*r[3:0:-1],*f[6:3:-1])
+        paint(f[6],r[1],back_edge,front_edge)
+        paint(front_edge,back_edge,r[0],f[7])
+        paint(r[1],back_edge,r[0])
+        paint(f[6],front_edge,f[7])
+    else:
+        paint(front_door,rear_door,*r[3::-1],*f[:3:-1])
     paint(F,front_door,f[4],f[3])
     paint(R,rear_door,r[3],r[4])
     paint(R,below[-1],step[-1],heel[-1],*r[:3:-1])
@@ -140,29 +246,35 @@ def body(c):
     floor(pr[1],pr[2])
     floor(*heel,pr[3],pr[2])
     paint(F,low[-1],hood[-1])
-    paint(R,below[-1],deck[-1])
+    if not recessed:
+        paint(R,below[-1],deck[-1])
     paint(F,p3,A)
     paint(A,p3,c2)
 
-    # The shoulder at the rear remains unbroken until it turns into the lamp.
+    # Match the corner of the rear window to the upper lamp surround.
     back = c.back
-    D = c.post_base
+    D = getattr(c,'post_base',deck[3])
     fan('paint',deck[1],deck[0],back[0],back[1])
-    paint(R,deck[3],B)
+
     if c.code=='GK5':
         # The RS lamp climbs beside the backlight, up to the upper seal.
         # Close the jamb alongside the glass instead of running a ledge
         # through it from the bottom of the hatch.
-        D = deck[3]
+        fan('paint',shoulder,below[-1],R,B,D)
         paint(deck[1],back[1],back[2])
-        paint(deck[1],back[2],deck[2])
+        paint(deck[1],back[2],jamb)
+        paint(jamb,back[2],seal)
     else:
+        if recessed:
+            fan('paint',R,below[-1],deck[3],B)
+        else:
+            paint(R,deck[3],B)
         paint(deck[1],deck[2],back[1])
         paint(back[1],deck[2],back[2])
         paint(back[2],deck[2],D)
-        paint(deck[2],deck[3],D)
-        paint(B,deck[3],D)
-
+        if not recessed:
+            paint(deck[2],deck[3],D)
+            paint(B,deck[3],D)
 
     # Roof panels continue over the hatch to the actual lip, then return to
     # the upper glass seal. The RS spoiler is part of the same closed solid.
@@ -200,7 +312,8 @@ def body(c):
     fan('glass',c.rear_mid,*back,*reversed(lintel))
     fan('frame',cowl[-1],A,r1,front_top[-1])
     if c.code=='GK5':
-        paint(deck[2],back[-1],lintel[-1])
+        paint(seal,back[-1],lintel[-1])
+        paint(seal,deck[2],lintel[-1])
         paint(deck[2],lintel[-1],D)
         paint(D,lintel[-1],r4)
     else:
@@ -232,8 +345,17 @@ def body(c):
                     (seat_rear,seat_front,mirror[0],cap)]:
         face('trim',p,q,a)
         face('trim',q,a,b)
+    # Plates bridge the centre fold. The rear blade and diffuser sit on
+    # flat centre panels, so neither needs an extra split at the mirror line.
     for group,plane,contour in c.trim:
-        [nose,front,hatch,rear][plane].insert(skin,group,contour)
+        panel = [nose,front,hatch,rear][plane]
+        if group in ('metal','plate','diffuser') and len(contour)==2:
+            tag,offset = {'plate':('accent',2.6),'metal':('metal',-2),
+                          'diffuser':('grille',-2)}[group]
+            a,b = [(x,y,panel.point(0,0,y)[2]+offset) for x,y in contour]
+            face(tag,a,b,(-b[0],*b[1:]),(-a[0],*a[1:]),full=True)
+        else:
+            panel.insert(skin,group,contour)
 
     def profile(points):
         return [[round(z/1000,6),round(h/1000,6)] for x,h,z in points]

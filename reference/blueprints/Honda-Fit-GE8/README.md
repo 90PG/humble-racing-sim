@@ -6,11 +6,17 @@
 
 ![GE8 RS 重建](checks/model-oblique.png)
 
+## 车身复核
+
+RS 的下格栅两端切角，低位前唇向前伸，侧裙向外翻。尾灯从尾门斜边包到后翼子板，牌照上方保留窄饰条，后杠下沿按 RS 照片加了中央深色开口。
+
+[同机位车尾](checks/model-hatch.png) · [后斜照局部叠图](checks/model-tail.png) · [前后实车叠图](checks/model-photos.png) · [转动主灯](checks/model-light.png) · [环绕 36 视角](checks/model-orbit.png) · [四代取点与验收](../Honda-Fit-GD3/docs/README.md#同机位验收)
+
 ## 尺寸与版本
 
 | 长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 车身三角面 |
 | --- | --- | --- | --- | ---: |
-| 3920 × 1695 × 1525 mm | 2500 mm | 1475 / 1460 mm | 185/55 R16 | 460 |
+| 3920 × 1695 × 1525 mm | 2500 mm | 1475 / 1460 mm | 185/55 R16 | 500 |
 
 尺寸取日本 [Carsensor F002](https://www.carsensor.net/catalog/honda/fit/F002/M001G005/) 和本田规格表。前悬 / 后悬为 780 / 640 mm。轮心横向为 ±737.5 / ±730 mm。
 
