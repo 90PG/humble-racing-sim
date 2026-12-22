@@ -56,6 +56,7 @@ function observePublications(){
 
 function observe({group,index}){
   const w=game.roadWorld;
+  const standby={frames:0,bytes:0,largest:0,acknowledged:0,shared:0};
   const m=window.metrics={up:0,down:0,queue:0,steps:[],frames:[],ack:[],draw:[],cost:[],contacts:[],peaks:0,
     events:new Set(),collisions:0,crossings:0,swaps:0,air:0,waiting:0,peakSpeed:0,input:new Map(),controls:0,
     crossingTicks:[]};
@@ -75,6 +76,10 @@ function observe({group,index}){
     const late=fn=>{if(lag)setTimeout(()=>{if(ws.readyState===1)fn()},lag);else fn()};
     ws.send=msg=>{
       m.up+=size(msg);
+      if(!w.host&&typeof msg==='string'&&JSON.parse(msg).t==='hostSaved'){
+        standby.acknowledged++;
+        if(w.standby?.data.base!=null)standby.shared++;
+      }
       m.queue=Math.max(m.queue,ws.bufferedAmount);
       if(!w.host&&msg.byteLength===16){
         const view=new DataView(msg.buffer??msg);
@@ -84,8 +89,15 @@ function observe({group,index}){
       if(typeof msg==='string')send(msg);else late(()=>send(msg));
     };
     ws.onmessage=e=>{
-      m.down+=size(e.data);
-      if(typeof e.data==='string')return receive(e);
+      const bytes=size(e.data);
+      m.down+=bytes;
+      if(typeof e.data==='string'){
+        if(!w.host&&JSON.parse(e.data).t==='hostSave'){
+          standby.frames++;standby.bytes+=bytes;
+          standby.largest=Math.max(standby.largest,bytes);
+        }
+        return receive(e);
+      }
       late(()=>{
         const seq=w.me.ack;
         receive(e);
@@ -237,7 +249,7 @@ function observe({group,index}){
     const {up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings}=m;
     const stats={tick:w.clock.tick,trafficTick:w.host?w.clock.tick:w.reader.tick,role:net.role,up,down,queue,air,peakSpeed,waiting,controls,peaks,collisions,crossings,
       ...(w.host?{identityHistory:m.identityHistory.splice(0),seatHistory:m.seatHistory.splice(0),
-        entries:m.entries,crossingTicks:m.crossingTicks.splice(0)}:{}),
+        entries:m.entries,crossingTicks:m.crossingTicks.splice(0)}:{standby:{...standby}}),
       waitCycle:m.waitCycle,activeWaits:m.activeWaits,unobserved:m.unobserved,stop:m.stop,cycles:m.incidents?.splice(0),
       pending:w.windows.stats(),heap:performance.memory?.usedJSHeapSize,ids:ids.sort(),people:w.players.length,
       socket:net.ws?.readyState,stalled:!!w.stalled,base:w.streams?.stats()??w.reader.base,
