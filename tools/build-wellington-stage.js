@@ -43,7 +43,10 @@ function buildStage(snapshot, out) {
   const residentRooms=fs.existsSync(builder);
   buildWellingtonHdWeb(out, false, {includeTerrainCache:false, compactRoutes:true,residentRooms});
   if(residentRooms){
-    for(const name of ['relay.mjs','room.mjs','resident-traffic.mjs','resident-service.mjs'])
+    const modules=['relay.mjs','room.mjs','resident-traffic.mjs','resident-service.mjs'];
+    // The first resident release predates separately scheduled duties.
+    if(fs.existsSync(path.join(snapshot,'server/resident-schedule.mjs')))modules.push('resident-schedule.mjs');
+    for(const name of modules)
       fs.copyFileSync(path.join(snapshot,'server',name),path.join(out,name));
     execFileSync(process.execPath,[builder,path.join(out,'wellington-traffic.gz')],{stdio:'inherit'});
   }

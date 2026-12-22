@@ -335,7 +335,7 @@ function netMsg(m){
     case 'residentRows':{
       const w=game.roadWorld;
       if(w?.resident&&w.host&&w.clock.round===m.round&&net.environment.traffic!=='off')
-        game.traffic?.receiveResidents?.(m.rows,m.seconds);
+        game.traffic?.receiveResidents?.(m.rows,m.seconds,m.extensions);
       break;
     }
     case 'environment':

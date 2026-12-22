@@ -231,6 +231,7 @@ function roadEvent(w,event){
   if(w.events.length>512)w.events.shift();
 }
 function startRoadTraffic(w,message){
+  w.signalOffset=Number.isFinite(message.residentSeconds)?message.residentSeconds:0;
   Object.assign(w,{resident:message.resident===true&&w.host,nextResident:0,events:[],pendingEvents:[],replayEvents:[],removed:new Map(),
     contactAt:new Map(),bytes:0,sendBase:false});
   if(w.host)w.onDriverContact=(a,b)=>{
@@ -260,10 +261,10 @@ function advanceRoadTraffic(w,dt){
   if(flow.bindWindows())trafficReplaySnapshot('window',[]);
   if(w.resident&&net.environment.traffic!=='off'&&w.clock.seconds>=w.nextResident&&net.ws?.bufferedAmount<65536){
     const centres=w.players.filter(p=>!p.challengeAi&&p.car?.position).map(({car:{position:{x,z}}})=>({x,z}));
-    if(centres.length)netSend({t:'residentNear',round:w.clock.round,centres});
+    if(centres.length)netSend({t:'residentNear',round:w.clock.round,centres,extensions:flow.residentRequests()});
     w.nextResident=w.clock.seconds+2;
   }
-  flow.tickPlayers(dt,w.clock.seconds,w.players,net.environment.traffic,net.environment);
+  flow.tickPlayers(dt,w.clock.seconds+(w.signalOffset||0),w.players,net.environment.traffic,net.environment);
   if(w.replayEvents.length)trafficReplaySnapshot('lifecycle',w.replayEvents.splice(0));
   for(const [key,t] of w.contactAt)if(t<w.clock.tick-120)w.contactAt.delete(key);
   const candidates=RallyRuntime.trafficContactCandidates(w.players,flow.cars);
@@ -315,7 +316,7 @@ function receiveRoadTraffic(w,data){
   }
   if(result.tick>w.clock.tick){
     w.clock.accept({round:w.clock.round,tick:result.tick,environmentVersion:w.clock.environmentVersion});
-    game.race.signalTime=w.clock.seconds;
+    game.race.signalTime=w.clock.seconds+(w.signalOffset||0);
     game.race.worldTick=w.clock.tick;
   }
   if(result.kind==='base'){

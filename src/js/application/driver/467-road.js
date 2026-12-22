@@ -242,7 +242,7 @@ function receiveRoadFrame(data){
   w.receivedAt=performance.now();
   w.continuity.motion(frame.tick,w.receivedAt);
   w.clock.accept({...frame,environmentVersion:w.clock.environmentVersion});
-  game.race.signalTime=w.clock.seconds;
+  game.race.signalTime=w.clock.seconds+(w.signalOffset||0);
   game.race.worldTick=w.clock.tick;
   updateRoadClimate(w);
   retireRoadDrivers(w,frame.players);
@@ -366,7 +366,7 @@ function roadPhysics(w,clock,dt){
   }
   roadDisplayIndex(w.me);
   if(w.host){
-    game.race.signalTime=clock.seconds;
+    game.race.signalTime=clock.seconds+(w.signalOffset||0);
     game.race.worldTick=clock.tick;
     if(clock.tick%3===0)sendRoadDrivers(w);
     if(clock.tick%5===0||w.pendingEvents.length||w.sendBase)publishRoadTraffic(w,w.sendBase);

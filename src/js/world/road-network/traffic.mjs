@@ -169,23 +169,46 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   demand?.bind(track);
   const profiles=shared?trafficProfiles(profileCapacity):null;
   const onEvent=shared?event=>{
-    if(event.type==='remove'&&event.id>=0x40000000)activeResidents.delete(event.id-0x40000000);
+    if(event.type==='remove'&&event.id>=0x40000000){
+      const id=event.id-0x40000000,car=activeResidents.get(id);
+      if(car){
+        event.tripId=car.tripId;
+        if(event.reason==='arrival'&&(!car.fixedRoute||car.terminal))
+          completedResidents.set(id,car.sourceTrip);
+      }
+      activeResidents.delete(id);
+    }
     const trip=event.tripId??round+'/'+event.id;
     profiles.record(trip,{...event,tick:Math.round(serviceTime*60)});
     if(event.type==='remove')profiles.finish(trip);
     emit?.(event);
   }:emit;
   const regional=shared&&resident;
-  const activeResidents=new Map(),pendingResidents=new Map();
+  const activeResidents=new Map(),pendingResidents=new Map(),completedResidents=new Map();
   const residentGeneration=regional?new Uint16Array(8192):null;
   let residentTime=-1;
-  function receiveResidents(rows,seconds){
+  function residentRequests(){
+    const requests=[];
+    for(const c of activeResidents.values()){
+      if(!c.fixedRoute||c.terminal||c.extension||!Number.isInteger(c.anchorIndex))continue;
+      requests.push({id:c.residentId,tripId:c.sourceTrip,leg:c.purpose==='home'?1:0,after:c.anchorIndex});
+      if(requests.length===12)break;
+    }
+    return requests;
+  }
+  function receiveResidents(rows,seconds,extensions=[]){
     if(!regional||!Array.isArray(rows)||!Number.isFinite(seconds)||seconds<=residentTime)return;
     residentTime=seconds;
+    for(const ext of extensions){
+      const c=activeResidents.get(ext.id);
+      if(c&&ext.tripId===c.sourceTrip&&ext.after===c.anchorIndex&&ext.ahead?.length)
+        c.extension={purpose:c.purpose,ahead:ext.ahead,direction:c.direction,tripId:c.sourceTrip};
+    }
     pendingResidents.clear();
     for(const row of rows.slice(0,192)){
       if(!Number.isInteger(row?.id)||row.id<0||row.id>=8192||
         !Number.isSafeInteger(row.tripId)||![row.x,row.z,row.yaw,row.speed].every(Number.isFinite))continue;
+      if(row.tripId<=(completedResidents.get(row.id)??-1))continue;
       const local=activeResidents.get(row.id);
       if(local){
         local.latestSource={...row,received:elapsed};
@@ -266,6 +289,52 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     return true;
   }
 
+  function sameRoad(road,point){
+    return road.id===point.way&&(road.structure??0)===(point.layer??0);
+  }
+  // A route anchor is an offline road position, not a local sample number.
+  function corridor(row,approach,budget,after=-1){
+    for(const anchor of (row.ahead??[]).slice().reverse()){
+      if(anchor.index!=null&&anchor.index<=after)continue;
+      const targets=nearby(anchor.x,anchor.z,18,buffer,track).filter(i=>
+        sameRoad(graph.roads[graph.samples[i].road],anchor));
+      if(!targets.length)continue;
+      const trip=directedTrafficTrip(graph,[],targets,{limit:1200,minLength:40,approach}).run(budget);
+      if(trip)return {trip,anchor};
+      if(budget.remaining<360)break;
+    }
+  }
+  function bindCorridor(c,row,anchor){
+    c.terminal=!!anchor.terminal;
+    c.anchorIndex=anchor.index;
+    c.extension=null;
+    if(!c.busLine)return;
+    c.nextStop=0;
+    c.haltUntil=null;
+    c.atStop=false;
+    const line=lines.find(l=>l.label===c.busLine);
+    const stations=[];
+    for(const a of row.ahead??[]){
+      if(!a.stop||a.index>anchor.index)continue;
+      let best,dist=25;
+      for(const e of c.trip.edges){
+        if(!sameRoad(e.road,a))continue;
+        const p=graph.samples[e.to].p,d=Math.hypot(p.x-a.x,p.z-a.z);
+        if(d<dist){best=e;dist=d}
+      }
+      if(!best)continue;
+      const meter=best.meter+best.length;
+      if(meter>c.mileage+1&&meter>(stations.at(-1)?.meter??0))
+        stations.push({meter,id:a.index,x:a.x,z:a.z,street:best.road.label});
+    }
+    c.serviceStops=row.purpose?stations:serviceStops(track,c.trip,line,row.direction!=='b');
+    if(row.wait>0&&row.routeIndex===c.initialRouteIndex){
+      c.haltUntil=serviceTime+row.wait;
+      c.serviceStops.unshift({meter:c.mileage,id:row.routeIndex,x:c.x,z:c.z});
+      c.speed=0;
+      reportStop(c);
+    }
+  }
   // Match a directed centreline, never just the nearest road (overpasses).
   function admitResident(row,budget){
     const model=fleet.find(m=>m.type===row.type);
@@ -274,7 +343,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     let best=null,error=8;
     for(const i of nearby(row.x,row.z,32,buffer,track)){
       const a=graph.samples[i];
-      if(graph.roads[a.road].id!==row.way)continue;
+      if(!sameRoad(graph.roads[a.road],row))continue;
       for(const dir of [1,-1]){
         const e=trafficEdge(graph,i,dir);
         if(!e||e.fx*fx+e.fz*fz<.7)continue;
@@ -285,22 +354,14 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       }
     }
     if(!best)return;
-    let trip;
     const line=row.type==='bus'&&lines.find(l=>l.label===row.line);
-    if(line){
-      // Retain the incoming direction when searching toward the furthest
-      // reachable downstream stop in the host's physics window.
-      for(const stop of (row.ahead??[]).slice(0,6).reverse()){
-        const targets=nearby(stop.x,stop.z,18,buffer,track).filter(i=>
-          graph.roads[graph.samples[i].road].id===stop.way);
-        if(!targets.length)continue;
-        trip=directedTrafficTrip(graph,[],targets,{limit:1200,approach:{from:best.i,dir:best.dir}}).run(budget);
-        if(trip||budget.remaining<360)break;
-      }
-      if(!trip)return;
-    }else trip=planTrip(graph,best.i,best.dir,random,[],1200,null,budget);
+    const fixedRoute=!!(line||row.purpose);
+    const segment=fixedRoute&&corridor(row,{from:best.i,dir:best.dir},budget);
+    const trip=fixedRoute?segment?.trip:planTrip(graph,best.i,best.dir,random,[],1200,null,budget);
     if(!trip||trip.length-best.offset<40)return;
     const c={id:0x40000000+row.id,residentId:row.id,sourceTrip:row.tripId,
+      fixedRoute,purpose:row.purpose,routeDestination:row.destination,initialRouteIndex:row.routeIndex,
+      latestSource:{...row,received:elapsed},
       type:model.type,halfWidth:model.halfWidth,halfLength:model.halfLength,rearLength:model.rearLength,
       mass:massOf?.(model.type),style:row.id%12,preference:(row.id*.61803398875)%1,
       trip,origin:best.i,destination:trip.edges.at(-1).to,pace:.95,basePace:.95,
@@ -308,9 +369,10 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       index:0,offset:best.offset,updated:elapsed,path:null,still:0,indicator:0,braking:false};
     if(register(c)){
       if(line){
-        c.busLine=line.label;c.serviceId=line.label+'/'+c.tripId;
-        c.nextStop=0;c.serviceStops=serviceStops(track,trip,line,true);
+        c.busLine=line.label;c.direction=row.direction;
+        c.serviceId=row.serviceId??line.label+'/'+(row.direction?row.direction+'/':'')+c.tripId;
       }
+      if(segment)bindCorridor(c,row,segment.anchor);
       activeResidents.set(row.id,c);
       onEvent?.({type:'spawn',id:c.id,tripId:c.tripId,reason:'regional-handoff'});
     }
@@ -667,19 +729,31 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     // （与发车同一规划器、同一预算池；行程终点同样是地址站），位置连续、直接接着开。
     // 规划失败（死路/预算尽）或已出所有玩家视野才按原逻辑移除。巴士须停靠终点站，不续程。
     function continueTrip(c,budget){
-      if(!seenBy(c)||c.busLine||!conditions.goal)return false;
+      if(!seenBy(c)||!conditions.goal||c.terminal||c.busLine&&!c.fixedRoute)return false;
       if(budget&&budget.remaining<64)return false;
-      const edge=c.trip.edges.at(-1);
+      // Window eviction can leave only the saved centreline at trip end.
+      const edge=c.trip?.edges.at(-1);
       if(!Number.isInteger(edge?.to))return false;
-      const goal=(120-1200*Math.log1p(-random()))*(TRUCK_TYPES.has(c.type)?2.4:1);
-      const trip=planTrip(graph,edge.to,edge.dir,random,[],goal,stops,budget);
+      if(c.residentId!=null&&!c.fixedRoute&&
+        (c.latestSource?.tripId!==c.sourceTrip||elapsed-c.latestSource.received>6))return false;
+      let trip,segment;
+      if(c.fixedRoute){
+        const src=c.extension??c.latestSource;
+        if(src?.tripId!==c.sourceTrip)return false;
+        segment=corridor(src,{from:edge.to,dir:edge.dir},budget,c.anchorIndex);
+        trip=segment?.trip;
+      }else{
+        const goal=(120-1200*Math.log1p(-random()))*(TRUCK_TYPES.has(c.type)?2.4:1);
+        trip=planTrip(graph,edge.to,edge.dir,random,[],goal,stops,budget);
+      }
       if(!trip)return false;
       let distance=0;
       for(const [i,e] of trip.edges.entries()){e.index=i;e.meter=distance;distance+=e.length}
       c.trip=trip;
       c.destination=trip.edges.at(-1).to;
       c.journey=shared?journeyFor(graph,trip):null;
-      c.mileage=0;c.index=0;c.offset=0;c.at=0;c.ptr=0;c.updated=elapsed;
+      c.mileage=0;c.station=0;c.index=0;c.offset=0;c.at=0;c.ptr=0;c.updated=elapsed;
+      if(segment)bindCorridor(c,c.extension??c.latestSource,segment.anchor);
       if(c.path){c.path=c.roadPlane=null;dropLaneReservations(c)}
       return true;
     }
@@ -757,7 +831,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         // Hand back only an aligned trajectory. A diverged trip remains
         // locally simulated to its destination; it never mutates other rooms.
         const src=c.latestSource;
+        const edge=c.trip?.edges[c.index];
         const aligned=src&&elapsed-src.received<2.5&&c.sourceTrip===src.tripId&&
+          edge&&sameRoad(edge.road,src)&&Math.abs((c.x-src.x)*edge.fx+(c.z-src.z)*edge.fz)<15&&
           Math.hypot(c.x-src.x,c.z-src.z)<20&&Math.cos(c.yaw-src.yaw)>.94&&Math.abs(c.speed-src.speed)<5;
         if(aligned){
           onEvent?.({type:'remove',id:c.id,tripId:c.tripId,reason:'regional-return'});
@@ -893,5 +969,5 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const rows=trafficLodRows(rendered,player,{coarseStart});
     rendered.length=0;rendered.push(...rows.slice(0,trafficCapacity));
   }
-  return {role,round,receiveResidents,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {role,round,receiveResidents,residentRequests,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

@@ -46,7 +46,7 @@ test('assigned buses follow route and expose line identity',()=>{
  const route={line:'Metlink 21',edges:[0,1],stops:[1],distance:200};
  const state={seconds:0,remainder:0,random:1,vehicles:[{id:0,edgeId:0,distance:99,type:'bus',tripId:0,wait:0,speed:0,busRoute:0,busIndex:0,tripDistance:0,tripTarget:1000}]};
  const a=createResidentTraffic(graph,{state,busRoutes:[route]}); a.advance(1);
- assert.equal(a.near(0,0,1000)[0].line,'Metlink 21'); assert.equal(a.save().vehicles[0].wait,5);
+ assert.equal(a.near(0,0,1000)[0].line,'Metlink 21'); assert.equal(a.save().vehicles[0].wait,10);
 });
 
 test('only a closed wait cycle can be cleared, a red light alone is protected',()=>{
@@ -61,4 +61,73 @@ test('only a closed wait cycle can be cleared, a red light alone is protected',(
   stop.advance(100);
   assert.equal(stop.stats().recoveries,0);
   assert.equal(stop.stats().parked,0);
+});
+test('schedule initializes, dispatches, stops and handles arrivals without players', () => {
+ const route={line:'L',purpose:'work',edges:[0,1],stops:[1]};
+ let arrivals=0;
+ const schedule={initialize(v){v[0].parked=1;},tick(){},route(){return route;},arrive(v){arrivals++;v.parked=20;}};
+ const a=createResidentTraffic(graph,{count:1,schedule});
+ a.advance(1); assert.equal(a.near(0,0,1000)[0].routeIndex,0);
+ a.advance(10); assert.equal(a.near(0,0,1000)[0].line,'L');
+ a.advance(50); assert.equal(arrivals,1); assert.equal(a.stats().parked,1);
+});
+test('conflicting approaches cannot enter one intersection in same tick',()=>{
+ const edge=(id,from,to,way)=>({id,way,from,to,x:0,z:0,endX:10,endZ:0,speed:10,length:10,zone:'urban'});
+ const edges=[edge(0,0,2,1),edge(1,1,2,2),{...edge(2,2,3,3),length:100}, {...edge(3,2,4,4),length:100}];
+ const vehicles=[0,1].map(id=>({id,edgeId:id,distance:10,type:'dc5',tripId:0,wait:0,speed:0,tripDistance:0,tripTarget:1000}));
+ const a=createResidentTraffic({version:1,edges},{state:{seconds:0,remainder:0,random:2,vehicles}});
+ a.advance(1); assert.equal(a.save().vehicles.filter(v=>v.edgeId>=2).length,1);
+ a.advance(1); assert.equal(a.save().vehicles.filter(v=>v.edgeId>=2).length,2);
+});
+test('multi-way restrictions prohibit complete sequences and enforce only chains',()=>{
+ const edge=(id,from,to,way)=>({id,way,from,to,x:id*10,z:0,endX:id*10+10,endZ:0,speed:10,length:10,zone:'urban'});
+ const edges=[edge(0,0,1,10),edge(1,1,2,20),{...edge(2,2,3,30),length:100},{...edge(3,2,4,40),length:100}];
+ const vehicle={id:0,edgeId:1,distance:10,type:'dc5',tripId:0,wait:0,speed:0,tripDistance:0,tripTarget:1000,wayHistory:[10,20]};
+ for (const turnChains of [[[0,10,20,30]],[[1,10,20,40]]]) {
+  const a=createResidentTraffic({version:1,edges,turnChains},{state:{seconds:0,remainder:0,random:1,vehicles:[vehicle]}});
+  a.advance(1); assert.equal(a.save().vehicles[0].edgeId,3);
+ }
+});
+test('short connector remains clear when downstream is occupied',()=>{
+ const edge=(id,from,to,length)=>({id,way:id,from,to,x:0,z:0,endX:length,endZ:0,speed:10,length,zone:'urban'});
+ const edges=[edge(0,0,1,10),edge(1,1,2,3),edge(2,2,3,100)];
+ const v=(id,edgeId,distance,wait=0)=>({id,edgeId,distance,type:'dc5',tripId:0,wait,speed:0,tripDistance:0,tripTarget:1000});
+ const a=createResidentTraffic({version:1,edges},{state:{seconds:0,remainder:0,random:1,vehicles:[v(0,0,10),v(1,2,0,10)]}});
+ a.advance(1); assert.equal(a.save().vehicles[0].edgeId,0);
+});
+test('opposing straight movements coexist while crossing movements wait',()=>{
+ const edge=(id,from,to,x,z,endX,endZ)=>({id,way:id,from,to,x,z,endX,endZ,speed:10,length:10,zone:'urban'});
+ const edges=[edge(0,0,4,-10,0,0,0),edge(1,1,4,10,0,0,0),edge(2,2,4,0,-10,0,0),edge(3,4,5,0,0,10,0),edge(4,4,6,0,0,-10,0),edge(5,4,7,0,0,0,10)];
+ const routes=[{edges:[0,3],stops:[]},{edges:[1,4],stops:[]},{edges:[2,5],stops:[]}];
+ const vehicles=[0,1,2].map(id=>({id,edgeId:id,distance:10,type:'bus',busRoute:id,busIndex:0,tripId:0,wait:0,speed:0,tripDistance:0,tripTarget:1000}));
+ const a=createResidentTraffic({version:1,edges},{busRoutes:routes,state:{seconds:0,remainder:0,random:1,vehicles}});
+ a.advance(1); const result=a.save().vehicles; assert.equal(result[0].edgeId,3); assert.equal(result[1].edgeId,4); assert.equal(result[2].edgeId,2);
+});
+test('fixed route short connector checks its own downstream exit',()=>{
+ const edge=(id,from,to,length)=>({id,way:id,from,to,x:0,z:0,endX:length,endZ:0,speed:10,length,zone:'urban'});
+ const edges=[edge(0,0,1,10),edge(1,1,2,3),edge(2,2,3,100),edge(3,2,4,100)];
+ const route={edges:[0,1,2],stops:[]};
+ const v=(id,edgeId,distance,wait=0)=>({id,edgeId,distance,type:'bus',tripId:0,wait,speed:0,tripDistance:0,tripTarget:1000});
+ const bus={...v(0,0,10),busRoute:0,busIndex:0};
+ const a=createResidentTraffic({version:1,edges},{busRoutes:[route],state:{seconds:0,remainder:0,random:1,vehicles:[bus,v(1,2,0,10)]}});
+ a.advance(1); assert.equal(a.save().vehicles[0].edgeId,0);
+});
+test('a trip with no legal exit terminates instead of blocking traffic',()=>{
+ const edges=[{...graph.edges[0],signal:false,blockedWays:[2]},graph.edges[1]];
+ const v={id:0,edgeId:0,distance:100,type:'dc5',tripId:0,wait:0,speed:0,tripDistance:0,tripTarget:1000};
+ const a=createResidentTraffic({version:1,edges},{state:{seconds:0,remainder:0,random:1,vehicles:[v]}});
+ a.advance(1);assert.equal(a.stats().parked,1);assert.equal(a.near(0,0,1000).length,0);
+});
+test('lazy spatial queries match a full scan across ticks and extreme bounds',()=>{
+ const a=createResidentTraffic(graph,{count:20,seed:5});
+ const compare=(x,z,radius)=>{
+  const expected=a.save().vehicles.filter(v=>!v.parked).map(v=>{
+   const e=graph.edges[v.edgeId],t=Math.min(1,v.distance/e.length);
+   return {id:v.id,x:e.x+(e.endX-e.x)*t,z:e.z+(e.endZ-e.z)*t};
+  }).filter(p=>(p.x-x)**2+(p.z-z)**2<=radius**2)
+   .sort((a,b)=>((a.x-x)**2+(a.z-z)**2)-((b.x-x)**2+(b.z-z)**2)||a.id-b.id).map(p=>p.id);
+  assert.deepEqual(a.near(x,z,radius,100).map(v=>v.id),expected);
+ };
+ for(const [x,z,r] of [[25,0,15],[50,0,1e9],[1e100,-1e100,1],[1e100,-1e100,1e101]]) compare(x,z,r);
+ a.advance(1);compare(25,0,15);compare(50,0,1e9);
 });

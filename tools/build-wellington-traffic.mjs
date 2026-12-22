@@ -2,11 +2,13 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {gzipSync, gunzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
+import {residentFreightRoutes} from '../server/resident-freight.mjs';
 import {residentBusRoutes} from '../server/resident-bus.mjs';
+import {residentCommutes} from '../server/resident-commute.mjs';
 import {clipRoadToRegion} from '../src/js/world/road-network/road-region.mjs';
 
 const root = new URL('../', import.meta.url);
-export function buildWellingtonTraffic() {
+export function buildWellingtonTraffic({commutes=true}={}) {
   const source = readFileSync(new URL('src/js/world/road-network/061-japan.js', root), 'utf8');
   const decode = new Function(source.slice(source.indexOf('function nationDecodeRoads('), source.indexOf('function nationPackLoad(')) + '\nreturn nationDecodePack;')();
   const registry = new Function(readFileSync(new URL('src/data/nz.js', root), 'utf8') + ';return NZ_INDEX;')();
@@ -17,7 +19,7 @@ export function buildWellingtonTraffic() {
   const limits = new Map(streets.traffic.limits.map(([id, f, b]) => [id, [f, b]]));
   // These are endpoint streets from traffic-schedule.mjs, not complete bus routes.
   const serviceNames = new Set(['Karori Road','Lambton Quay','Lyall Parade','Brooklyn Road','Jackson Street','High Street']);
-  const edges = [], nodes = new Map();
+  const edges = [], ranks = [], nodes = new Map();
   let nextNode = 0;
   const node = key => { if (!nodes.has(key)) nodes.set(key, nextNode++); return nodes.get(key); };
   for (const [rowIndex, row] of pack.roads.entries()) {
@@ -43,9 +45,10 @@ export function buildWellingtonTraffic() {
         const speed = (rank <= 1 ? 90 : rank <= 3 ? 70 : 50) / 3.6;
         const add = (from,to,x,z,endX,endZ,dir) => {
           const limit = limits.get(way)?.[dir > 0 ? 0 : 1];
-          const edge = {id:edges.length,way,from,to,x,z,endX,endZ,speed:limit > 0 ? limit / 3.6 : speed,length,zone:'wellington'};
+          const edge = {id:edges.length,way,from,to,x,z,endX,endZ,speed:limit > 0 ? limit / 3.6 : speed,length,layer,zone:'wellington'};
           if (serviceNames.has(pack.names[name])) edge.service = pack.names[name];
           edges.push(edge);
+          ranks.push(rank);
         };
         add(from,to,x,z,endX,endZ,1);
         if (!oneway) add(to,from,endX,endZ,x,z,-1);
@@ -102,7 +105,39 @@ export function buildWellingtonTraffic() {
       }
     }
   }
-  return {version:1,edges,busRoutes:residentBusRoutes({edges})};
+  const graph = {version:1,edges,busRoutes:residentBusRoutes({edges}),turnChains:streets.traffic.chains.filter(([, ...ways]) => ways.every(way => byWay.has(way)))};
+  graph.freightRoutes = residentFreightRoutes(graph);
+  if(!commutes)return graph;
+  const addressSource = source.slice(source.indexOf('const _addrDecoder='), source.indexOf('function nationDecodeBlocks('));
+  const addressReader = new Function(addressSource + ';return {decode:nationDecodeAddrPack,read:nationReadAddrStreet};')();
+  const addressBytes = gunzipSync(readFileSync(new URL('maps/nz-addr-wellington.gz', root)));
+  const addressPack = addressReader.decode(Uint8Array.from(addressBytes).buffer);
+  const addresses = [];
+  let addressIndex = 0;
+  for (const row of addressPack.streets) for (const p of addressReader.read(addressPack,row)) if (addressIndex++ % 6 === 0) addresses.push({x:p.x,z:p.z});
+  const projection = new Function('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));' + source.slice(source.indexOf('function nationUtmToGeo('), source.indexOf('const JAPAN_DECODE_KEEP')) + ';return {geo:nationUtmToGeo,project:nationGeoToAeqd};')();
+  const landmarks = readFileSync(new URL('src/js/world/062-wellington-landmarks.js', root), 'utf8').split('];')[0];
+  const workplaces = [];
+  for (const line of landmarks.split('\n')) {
+    const mx = line.match(/driveX:([-\d.]+)/), mz = line.match(/driveZ:([-\d.]+)/);
+    if (!mx || !mz) continue;
+    const [lon,lat] = projection.geo(313781.0698224985 + Number(mx[1]), 5427052.795877879 - Number(mz[1]), 60);
+    const [x,north] = projection.project(lon,lat,{lat0:-41.5,lon0:172.8,R:6378137});
+    workplaces.push({x,z:-north});
+  }
+  // Include station locations from the map as possible workplaces.
+  const skin = gunzipSync(readFileSync(new URL('maps/nz-skin-wellington.gz', root)));
+  const skinRead = new Function(source.slice(source.indexOf('function nationSkinLoad('), source.indexOf('function nationInt16(')) + ';return {load:nationSkinLoad,decode:nationSkinDecodeBlocks};')();
+  const skinMeta = skinRead.load(Uint8Array.from(skin).buffer);
+  skinRead.decode(skinMeta, skinMeta._info.table.map((_,i) => i));
+  const land = [];
+  for (const block of skinMeta._blocks.values()) for (const face of block.faces) if ([11,12,13,15].includes(face[0])) land.push(face);
+  for (const [,x,z] of skinMeta.stations || []) workplaces.push({x,z});
+  const result = residentCommutes(graph,addresses,workplaces,streets.traffic.chains,160,land,ranks);
+  graph.commutes = result.commutes;
+  graph.commuteWaves = 8;
+  graph.commuteStats = result.stats;
+  return graph;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   if (!process.argv[2]) throw new Error('Usage: node tools/build-wellington-traffic.mjs <output.gz>');

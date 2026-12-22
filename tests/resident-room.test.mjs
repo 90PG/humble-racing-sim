@@ -99,3 +99,88 @@ test('a regional bus binds to its downstream corridor without a duplicate local 
   assert.equal(flow.population[0].busLine,'Metlink 21');
   assert.equal(flow.population[0].serviceId,'Metlink 21/region/4/1');
 });
+
+test('same way on a different structure cannot take over or release a resident',()=>{
+  const flow=host();
+  let n=0;
+  const step=z=>flow.tickPlayers(1/60,++n/60,[player(1,0,z)],'busy',{hour:8});
+  flow.receiveResidents([{...row,layer:1}],1);
+  step(0);
+  assert.equal(flow.population.length,0);
+  flow.receiveResidents([row],2);
+  step(0);
+  const car=flow.population[0];
+  for(const change of [{way:2},{layer:1},{tripId:2}]){
+    flow.receiveResidents([{...row,...change,x:car.x,z:car.z,speed:car.speed,yaw:car.yaw}],++n+2);
+    step(-300);
+    assert.equal(flow.population[0],car);
+  }
+});
+
+test('a fixed commute reaches its own destination once and ignores old trip replies',()=>{
+  const flow=host();
+  const commute={...row,purpose:'work',ahead:[{index:5,way:1,x:0,z:420,terminal:true}]};
+  let frame=0;
+  const step=()=>flow.tickPlayers(1/60,++frame/60,[player(1,0,0)],'busy',{hour:8});
+  flow.receiveResidents([commute],1);
+  step();
+  assert.equal(flow.population[0].terminal,true);
+  assert.ok(flow.population[0].trip.length<150);
+  for(let i=0;i<1800&&flow.population.length;i++)step();
+  assert.equal(flow.population.length,0);
+  flow.receiveResidents([commute],2);
+  step();
+  assert.equal(flow.population.length,0);
+  flow.receiveResidents([{...commute,tripId:2,purpose:'home'}],3);
+  step();
+  assert.equal(flow.population[0].purpose,'home');
+});
+
+test('an inbound bus keeps the remaining stop time and its next stop',()=>{
+  const flow=host();
+  flow.receiveResidents([{...row,type:'bus',line:'Metlink 21',direction:'b',purpose:'bus',
+    routeIndex:4,wait:6,ahead:[{index:10,way:1,x:0,z:540,stop:true},{index:20,way:1,x:0,z:800}]}],1);
+  const step=t=>flow.tickPlayers(1/60,t,[player(1,0,0)],'busy',{hour:8});
+  step(100);
+  const car=flow.population[0];
+  assert.equal(car.direction,'b');
+  assert.equal(car.serviceStops[1].id,10);
+  assert.equal(car.haltUntil,106);
+  step(105);
+  assert.equal(car.speed,0);
+  step(107);
+  assert.equal(car.nextStop,1);
+});
+
+test('a delayed local commute can extend its original route after the source has left',()=>{
+  const flow=host();
+  let frame=0;
+  const step=()=>flow.tickPlayers(1/60,++frame/60,[player(1,0,0)],'busy',{hour:8});
+  flow.receiveResidents([{...row,purpose:'home',ahead:[{index:51,way:1,x:0,z:440}]}],1);
+  step();
+  const car=flow.population[0];
+  const [request]=flow.residentRequests();
+  assert.deepEqual(request,{id:4,tripId:1,leg:1,after:51});
+  const ahead=[{index:64,way:1,x:0,z:680,terminal:true}];
+  flow.receiveResidents([],2,[{...request,tripId:0,ahead}]);
+  assert.equal(flow.residentRequests().length,1);
+  flow.receiveResidents([],3,[{...request,ahead}]);
+  assert.equal(flow.residentRequests().length,0);
+  for(let i=0;i<1500&&!car.terminal;i++)step();
+  assert.equal(flow.population[0],car);
+  assert.equal(car.anchorIndex,64);
+  assert.ok(car.terminal);
+  assert.equal(car.tripId,'region/4/1');
+});
+
+test('an evicted local route can finish without accessing a stale road index',()=>{
+  const flow=host();
+  flow.receiveResidents([row],1);
+  flow.tickPlayers(1/60,1,[player(1,0,0)],'busy',{hour:8});
+  const car=flow.population[0];
+  flow.rebind(roadFixture({way:3}));
+  assert.equal(car.trip,null);
+  car.mileage=car.journey.length;
+  flow.tickPlayers(.5,1.5,[player(1,0,0)],'busy',{hour:8});
+  assert.equal(flow.population.length,0);
+});

@@ -264,7 +264,7 @@ function onControl(sock, msg) {
     m.residentAt=Date.now();
     const rows=new Map();
     for(const p of msg.centres)for(const car of resident.near(p.x,p.z,750,48))rows.set(car.id,car);
-    wsText(sock,{t:'residentRows',round:room.round,seconds:resident.stats().seconds,rows:[...rows.values()]});
+    wsText(sock,{t:'residentRows',round:room.round,seconds:resident.stats().seconds,rows:[...rows.values()],extensions:resident.extensions(msg.extensions)});
     return;
   }
   if(room.meta?.mode==='road'&&['roadAdmit','roadReady','roadMeet','roadChallenge'].includes(t)){
@@ -299,7 +299,10 @@ function onControl(sock, msg) {
   if(room.meta&&t!=='leave')return lobbyControl(room,m,msg,{
     cleanCar,cleanName,physOf,details,seed:()=>randomBytes(4).readUInt32LE(),
     all:message=>{
-      if(resident&&room.meta.mode==='road'&&message.t==='start')message.resident=true;
+      if(resident&&room.meta.mode==='road'&&message.t==='start'){
+        message.resident=true;
+        message.residentSeconds=resident.stats().seconds;
+      }
       broadcast(room,-1,message);
     },
     fail:reason=>wsText(sock,{t:'err',reason,...details(room),state:room.state,list:memberList(room)}),

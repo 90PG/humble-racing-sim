@@ -6,7 +6,7 @@ import {WELLINGTON_ROOM} from './fixtures/wellington-room.mjs';
 
 const missing = ['nz-wellington','nz-streets'].some(name=>!existsSync(new URL('../maps/'+name+'.gz',import.meta.url)));
 let cached;
-const load = () => cached ??= buildWellingtonTraffic();
+const load = () => cached ??= buildWellingtonTraffic({commutes:false});
 
 test('resident graph includes the Wellington sample roads and valid directed edges', {skip: missing}, () => {
   const graph = load();
@@ -55,7 +55,7 @@ test('shared bridge endpoints connect without welding unkeyed crossings', {skip:
     if (!shared.has(key)) shared.set(key, []);
     shared.get(key).push({way,layer,x:points[i],z:points[i+1]});
   }
-  const graph = buildWellingtonTraffic(), at = new Map();
+  const graph = load(), at = new Map();
   for (const e of graph.edges) for (const [id,x,z] of [[e.from,e.x,e.z],[e.to,e.endX,e.endZ]]) {
     const key = `${e.way}:${x}:${z}`;
     if (!at.has(key)) at.set(key, new Set());
