@@ -75,7 +75,19 @@ await roomPages(async({open})=>{
     assert.equal(guest.reset,1);
   }
   assert.ok(await h.evaluate(()=>typeof game.input.release==='function'),'preflight road disconnect build');
+  const transfer=await b.evaluate(()=>net.roomV2.handover===1);
+  const before=await state(b);
   await h.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
+  if(transfer){
+    await b.waitForFunction(()=>net.role==='host'&&net.roomV2?.hostTerm===2&&game.roadWorld?.host);
+    const after=await state(b);
+    assert.deepEqual(after.players,[2]);
+    assert.ok(!after.errors&&after.tick>=before.tick);
+    const driver=await b.evaluate(drive,{steps:30});
+    assert.ok(driver.tick>after.tick);
+    await snap('host page passed to last driver');
+    return;
+  }
   await b.waitForFunction(()=>!net.on);
   const lost=await b.evaluate(()=>({lost:net.err===t('net.worldLost'),state:game.race.state}));
   assert.deepEqual(lost,{lost:true,state:'title'});

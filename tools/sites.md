@@ -6,9 +6,9 @@
 > 8137=stage-wellington，`WEB_SITE=base|japan|main` → 8138/8139/8140；工作树直构、含未提交改动，
 > 监听 src/ 存盘自动重建 ~16s，浏览器刷新即见，无需部署；一次只跑一个口味）。`npm run build` 直接更新工作区的新西兰站，供
 > 8137 / 8138 / 8139 常驻服务器调试。只有用户当次明确说「发布 / 部署上线」时，才按下文流程
-> 串行发布三站，发完核对线上 BUILD 并恢复仓库根 `.zcode-site.json` 指向主站。
+> 发布明确指定的站点。若要求多站发布，逐站串行执行。每站都核对线上 BUILD 和本地链接恢复情况。
 
-公开部署是**三个自含站**（ZCode Sites，包 ≤200MB / 解压 ≤400MB / 单文件 ≤25MB），2026-12-11 起生效。
+公开部署分为三个 ZCode Sites 站点。项目按 ZIP ≤200,000,000 B、解压 ≤400,000,000 B、单文件 ≤25,000,000 B 做构建预算，各脚本的实际字节检查见[新西兰站构建器](./build-wellington-stage.js)和[发布脚本](./publish.mjs)。
 各站分别构建。站与站之间提供
 主界面右上一排互跳链接（见下「站点互联」）。逐城/逐国的数据管线文档不变，见文末索引。
 
@@ -19,15 +19,17 @@
 
 ## 日本站构建
 
-公开版使用 `JAPAN_SITE_SLIM=1 WEB_SITE=japan node build.js --web .zcode-site/stage-japan`。请使用空目录，避免混入旧版地图。全量预览请另建目录。发布脚本检查单文件和解压总量，压缩包仍须满足平台限制。
+日本站用 `node tools/build-japan-stage.js --slim` 从已提交版本生成 `.zcode-site/stage-japan-public/`。省略 `--slim` 生成本地全量预览 `stage-japan/`，发布脚本只读取前一个目录。
 
 ## 三个站
+
+本表只描述现网。[统一入口和本地扩展包规划](../reference/主站与本地扩展包计划.md)要求未来主站默认新西兰、可读玩家本地扩展。可选包由站外渠道获得，不随部署 ZIP 上传。站点配额仍约束启动程序和默认内容。切换来源前须测试文件授权、重新导入和旧链接。日本站本阶段保持现状。
 
 | 站 | URL | 口味 | 内容 | 体量（实测） |
 |---|---|---|---|---|
 | 主站 | <https://jianlou-racing-0ylw.zai.site> | `WEB_SITE=base` | 真实赛道 + 随机拉力 + 北京全市 | 页面 3.5MB + 2 包 17.5MB |
 | 日本站 | <https://japan-8peq.zai.site> | `WEB_SITE=japan` | 公开版预装东京、大阪和全国干线 | 页面 3.3MB + 全量版仅供本地使用 |
-| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD 和精测成果，在线影像与按需高程 | [61 块精测样本](./nz-map-roadmap.md#15-本地版与-zcode-实测) ZIP 175.99 MB，解压 181.73 MB |
+| 新西兰站 | <https://nz-satellite-59uw.zai.site> | `npm run build:zcode` | 16 区全国路网、惠灵顿 HD、在线影像、按需高程、惠灵顿四人道路房、按需车流和自动接任 | `f5952e7` 共 3,444 个文件，上传 171,097,865 B，解压 182,994,874 B，最大文件 14,636,149 B |
 
 缺席内容自动隐藏：base 站无日/新索引 → 全国发车卡与地区页签不渲染（`nationShipped` 双门：索引注册
 + `CITY_WEB_PACKS` 带该国包）；japan 站无北京包 → 北京入口不可用；nz 站走 `window.WELLINGTON_HD`
@@ -56,23 +58,60 @@ IMAGERY_LIVE + 拼 063 两步都要做。
 ```sh
 # 1) 从 Git 已提交的快照组装部署目录
 node tools/build-site-stage.js              # → .zcode-site/stage（base）
-node tools/build-japan-stage.js             # → .zcode-site/stage-japan
+node tools/build-japan-stage.js --slim     # → .zcode-site/stage-japan-public
 npm run build:zcode                        # → .zcode-site/stage-wellington-zcode 及同名 ZIP
 
 # 2) 部署——一律显式 --site <id>（无状态，不依赖本地链接文件；隔离目录法已废弃——
 #    .zcode-site/ 不入库，目录里的 .zcode-site.json 一旦丢失，默认部署会静默打到链接站=主站，
 #    连发日/新两次就会把主站顶成新西兰内容，2026-12-11 踩过并靠重发主站恢复）。
 #    站点 id 用 `zcode-site list` 核对；仓库根的 .zcode-site.json 链接恒指主站
-#    （CLI 每次 deploy——即使带 --site——都会把仓库根链接改成刚部署的那个站；三站发完必须 checkout/改回主站）
-# 仅在明确授权后逐站执行。ZCODE_CLI 指向本地 zcode-site.mjs。
+#    tools/publish.mjs 会在 finally 中恢复发布前的链接文件，执行后再核对一次。
+# 下列命令是三个独立目标，按发布范围选用。ZCODE_CLI 指向本地 zcode-site.mjs。
 node tools/publish.mjs base --publish=2129560484554981376
 node tools/publish.mjs japan --publish=2131165573609676800
 node tools/publish.mjs nz --publish=2131165758393933824
 ```
 
-**新西兰站道路房**　当前构建同端口提供地图、导航、WebSocket 和常驻车流，房间码在新西兰站内使用。普通首页默认开放多人入口，房间上限 4 人。后台图从本机地图生成。可将 RELAY_RESIDENT_STATE 指向站点目录外的持久卷，默认临时目录仅供实例内恢复。主站和日本站仍使用原有主站中继。
+<a id="nz-road-runtime"></a>
 
-**新西兰站**　`npm run build` 供本地试驾，完整地图和高程保留在 `.zcode-site/stage-wellington/`。部署脚本 `tools/build-wellington-stage.js` 及兼容入口 `tools/build-wellington-site-stage.js` 都只刷新独立的 `stage-wellington-zcode` 和同名 ZIP。使用 `npm run build:zcode -- --ref origin/main` 选择本地已知的主线提交。脚本引用本机地图，读取 Git 快照中的代码和静态服务。每次都会检查 ZIP、解压目录和最大文件字节数，通过解压校验后再替换部署产物。地图数据会随测区增长，发布时以本次构建输出为准。使用 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 预览。站点须以原始 gzip 文件提供地图，禁止对其额外设置 HTTP `Content-Encoding: gzip`。详见[高程和缓存测试](./nz-map.md#本地地图和-zcode-部署包)。
+### 新西兰站道路房与 ZCode 运行条件
+
+**已核对的发布**　2026-12-23 惠灵顿时间，新西兰站 `2131165758393933824` 的部署 `2135464846098685952`，函数版本 51，网页 BUILD `f5952e7`，行程目录 `trips/f5012dfd1a66b324`。旧版 `d437771` 对应部署 `2135438214013116416`。本次仅更新新西兰站，主站及日本站保持原状。 两端在公网实际跨过 300 秒后恢复，先后完成主动离开和超时交接，见[公网证据](../reference/惠灵顿大区联机与NPC实施手册.md#trip-results)。
+
+新西兰站用同一端口提供地图、导航和同源 `/ws`。邀请码在新西兰站使用，最多四人。主站和日本站仍使用主站中继。对照[构建脚本](./build-wellington-stage.js)、[旧版运行记录](../reference/惠灵顿大区联机与NPC实施手册.md#traffic-evidence)与[按需版实测](../reference/惠灵顿大区联机与NPC实施手册.md#trip-results)排查。先读取网页的 `window.BUILD.hash`，再按构建模式选择检查项。
+
+| 状态 | 适用范围与行为 | 验证办法 |
+|---|---|---|
+| 站点进程 | [ZCode Sites 官方说明](https://zcode.z.ai/cn/docs/agents#部署为网站)列明单个 HTTP 服务、1 vCPU、1 GB 内存。`/data` 重启清空，未给出固定的无访问休眠时长 | 仅常驻版记录相同 BUILD 下两次开局的 `residentSeconds` 和服务端时间，期间关闭自己的连接。时钟回退需查部署及实例日志，不能仅凭两次读数断言原因 |
+| WebSocket | [官方部署指南](https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/packages/zcode-site-plugin/skills/site-deploy/references/app-types.md#platform-specifics-for-every-server)写明请求有 300 秒上限。一次持续收发的公网连接在 300.34 秒关闭 | 保持原页面，观测 `resume → resumed`、原席位、轮次、天气和车辆基线。中继默认保座 15 秒，客户端重试窗口 14.5 秒。连续开两次新房不能验证重连 |
+| 常驻模式 `resident` | 旧版 `d437771` 的 `start.sh` 设置 `RELAY_ROAD_ROOMS=1`、`RELAY_ROAD_CAPACITY=4` 和 `RELAY_RESIDENT_GRAPH`。一份 `wellington-traffic.gz` 供该进程内各房共享。进程存活即可推进，无需浏览器保活 | 默认每 30 秒写一次 `RELAY_RESIDENT_STATE`。路径为 `${TMPDIR:-/tmp}/nz-wellington/traffic.json`，必须在站点目录外。可用检查点须匹配图与配置，重启最多追赶 60 秒。容器更换时可能从模拟 08:00 重建 |
+| 按需模式 `trips` | `f5952e7` 正在使用。`start.sh` 清除两个 `RELAY_RESIDENT_*` 环境变量，保留同源中继。单机实况和房主在 Web Worker 内读取附近行程。空房没有逐车模拟、区域图或存档 | 核对 `trips/<版本>/list.json`、Worker 与分片请求。客机不启动第二份近车模拟。房主主动离开或保座到期，按加入顺序自动转给在线且已加载的玩家。最后一人离开或过期释放本房事件 |
+
+**本地验证**　按需版使用已提交代码和本机地图。普通预览与发布包的入口有别。测试发布包需实际运行下述 `start.sh`。
+
+```sh
+npm run build:zcode -- --ref HEAD --traffic=trips
+RELAY_HOST=127.0.0.1 PORT=8148 .zcode-site/stage-wellington-zcode/start.sh
+```
+
+对照旧模式时，停掉本机预览后再重新构建。常驻版每个独立预览使用单独的状态目录，恢复测试才复用同一路径。
+
+```sh
+npm run build:zcode -- --ref d437771 --traffic=resident
+D=$(mktemp -d)
+RELAY_HOST=127.0.0.1 PORT=8148 RELAY_RESIDENT_STATE="$D/traffic.json" \
+  .zcode-site/stage-wellington-zcode/start.sh
+```
+
+**发布后核对**　访问指定站点核对 `window.BUILD.hash`。用两个独立浏览器加入同一房，检查连接地址为 `wss://nz-satellite-59uw.zai.site/ws`，核对同车行程、信号相位、房主改天气和至少一次跨 300 秒的恢复。日志只记匿名计时和结果，不保存票据、房间码和完整消息。回退时按已知正常的提交重建并只替换目标站点。换版会影响内存中的房间，发布前留出退出时间。
+
+**选择版本**　省略 `--traffic` 时，构建器在选定快照有行程编译器时使用 `trips`。旧快照仍按原能力构建。显式指定不支持的模式会失败。需要回退时选定原提交和同版地图，核对产物与线上 BUILD。直接删除环境变量不能给旧版补齐分片和 Worker。
+
+**上线预算**　本机 ZCode Sites 工具在本轮检查时对上传的 tar.gz、展开和单文件分别限制 200、400、25 MiB，另有 20,000 个文件和深度 32 的上限。200 MiB 等于 209,715,200 B。项目的 ZIP 预检与实际上传采用不同格式，要同时核对。`f5952e7` 的项目 ZIP 为 171,514,152 B，ZCode 实际上传体 171,097,865 B。扩大至全国还要考虑文件数量与请求开销，不能按大区数直接复制整套分片。站外扩展包只在玩家电脑选取，其文件不进入网站上传目录，详见[部署与扩展包计划](../reference/主站与本地扩展包计划.md)。
+
+### 各站构建补充
+
+**新西兰站**　`npm run build` 供本地试驾，完整地图和高程保留在 `.zcode-site/stage-wellington/`。部署脚本 `tools/build-wellington-stage.js` 及兼容入口 `tools/build-wellington-site-stage.js` 都只刷新独立的 `stage-wellington-zcode` 和同名 ZIP。使用 `npm run build:zcode -- --ref origin/main` 选择本地已知的主线提交。脚本引用本机地图，读取 Git 快照中的代码和静态服务。每次都会检查 ZIP、解压目录和最大文件字节数，通过解压校验后再替换部署产物。地图数据会随测区增长，发布时以本次构建输出为准。本地预览见[两种模式的本地验证](#nz-road-runtime)。站点须以原始 gzip 文件提供地图，禁止对其额外设置 HTTP `Content-Encoding: gzip`。详见[高程和缓存测试](./nz-map.md#本地地图和-zcode-部署包)。
 
 **主站服务器形态（2026-12-11 联机房间赛起）**：主站不再是静态模板——start.sh 起**单进程 node**
 （`server/relay.mjs`，随仓库入快照）：同一端口既发静态页面又做**联机房间中继**（WS 升级 `/ws`，
@@ -105,6 +144,8 @@ node tools/publish.mjs nz --publish=2131165758393933824
   注释带这个形态会被误报「没登记的占位符」。
 
 ## 文档索引
+
+- 联机与车流见[多人混合驾驶计划](../reference/部署版多人联机与NPC混合驾驶计划.md)和[实施手册](../reference/惠灵顿大区联机与NPC实施手册.md)。
 
 - 数据管线：[beijing-map.md](./beijing-map.md) · [tokyo-map.md](./tokyo-map.md) ·
   [wellington-map.md](./wellington-map.md) · 三城对照 [city-map-data.md](./city-map-data.md)

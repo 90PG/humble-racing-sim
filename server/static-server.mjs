@@ -56,15 +56,17 @@ function routeTile(name, info) {
 }
 
 const types = {html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', gz:'application/gzip',
-  png:'image/png', webmanifest:'application/manifest+json'};
+  json:'application/json', png:'image/png', webmanifest:'application/manifest+json'};
 const publicFiles = new Set(['index.html','manifest.webmanifest','apple-touch-icon.png','icon-512.png']);
+// No graph, checkpoint or arbitrary modules are served alongside the route data.
+const trips = /^trips\/[a-f0-9]{16}\/(?:worker\.js|list\.json|tiles\/-?\d+,-?\d+\.gz|anchors\/\d+\.gz)$/;
 export const server = createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD')
     return res.writeHead(405, {Allow:'GET, HEAD'}).end();
   const path = req.url.split('?')[0];
   if (path === '/healthz') return res.writeHead(200, {'Content-Type':'text/plain'}).end('ok');
   const name = path === '/' ? 'index.html' : path.slice(1);
-  if (!publicFiles.has(name) && !/^data\/(?:[\w-]+\/)*[\w-]+\.(?:gz|js)$/.test(name))
+  if (!publicFiles.has(name) && !trips.test(name) && !/^data\/(?:[\w-]+\/)*[\w-]+\.(?:gz|js)$/.test(name))
     return res.writeHead(404).end();
   const file = fileURLToPath(new URL(name, import.meta.url));
   const route = routes.get(name);
@@ -84,7 +86,7 @@ export const server = createServer(async (req, res) => {
   // Gzip is a game asset, decompressed explicitly by DecompressionStream.
   res.writeHead(200, {
     'Content-Type':types[name.split('.').at(-1)], 'Content-Length':size,
-    'Cache-Control':'no-cache'
+    'Cache-Control':trips.test(name)?'public, max-age=31536000, immutable':'no-cache'
   });
   if (req.method === 'HEAD') return res.end();
   if (bytes) return res.end(bytes);

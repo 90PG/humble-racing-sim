@@ -111,6 +111,7 @@ const BLOCKS = [
     'src/js/application/race/465-rivals.js', // 比赛模式：AI 对手车队（偏移走线/驾驶计划/比赛大脑/车车碰撞/名次）
     'src/js/application/driver/467-road.js',
     'src/js/application/driver/468-road-seats.js',
+    'src/js/application/driver/469-road-handover.js',
     'src/js/infrastructure/network/466-netplay.js', // 联机房间赛：真人对手（房主权威模拟/快照插值/输入上行/大厅），复用 465 车队
     'src/js/presentation/three-renderer/470-particles.js',
     'src/js/application/input/472-input.js',
@@ -358,7 +359,7 @@ function hdSources() {
 const HD_WEB_LIMIT = 25 * 1024 * 1024;
 // 新西兰站：惠灵顿 HD 融合新西兰全国（nz.js 索引已在 HD 源里，补发 nz 全国包）；影像走在线瓦片
 // （WELLINGTON_IMAGERY_LIVE 注入 Esri World Imagery 模板 URL，惠灵顿城区即 LINZ 正射底图，站点零影像字节）。
-function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache = true, compactTerrain = false, compactRoutes = false, residentRooms = false } = {}) {
+function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache = true, compactTerrain = false, compactRoutes = false, residentRooms = false, tripRevision = '' } = {}) {
   // Keep the preview directory and any server files in place. Publish the
   // entry point last, once every asset it references is ready.
   function emit(name, content) {
@@ -522,6 +523,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     + 'window.NZ_ROUTE_TILES=' + JSON.stringify(navTiles) + ';\n'
     + 'window.WORLD_SITES=' + JSON.stringify(WORLD_SITES.nz) + ';\n' // 姊妹站互跳
     + (residentRooms ? 'window.NZ_ROAD_ROOMS=true;\n' : 'window.NET_RELAY=' + JSON.stringify(NET_RELAY_MAIN) + ';\n')
+    + (tripRevision ? 'window.NZ_TRIPS=' + JSON.stringify('/trips/'+tripRevision) + ';\n' : '')
     + 'window.CITY_WEB_PACKS=' + JSON.stringify(packs) + ';\n'
     + corrInject
     + 'window.NZ_DEM8=' + JSON.stringify(demConfig) + ';\n'

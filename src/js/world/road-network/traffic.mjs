@@ -6,6 +6,7 @@ import {trafficEdge,addressEdgeLimit,planTrip,laneGeometry,trafficPose,trafficSa
 import {BUS_LINES,nextBusHour,serviceStops} from './traffic-schedule.mjs';
 import {createTrafficReestimateQueue} from './traffic-reestimate.mjs';
 import {trafficLodRows} from './traffic-lod.mjs';
+import {packTrafficCar,unpackTrafficCar} from './traffic-handover.mjs';
 
 import {trailers,tailReach} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
@@ -164,7 +165,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   if(role==='replica')return trafficReplica(round);
   // Shared rooms keep the same promotion budget on every host.
   const detailCapacity=role==='solo'?Math.min(trafficCapacity,Math.max(1,detailLimit|0)):trafficCapacity;
-  const shared=role==='host',population=[],cars=[],rendered=[];
+  // A solo live driver uses the same scheduled journeys and handoff rules.
+  // Its graphics budget remains independent of the shared-room capacity.
+  const shared=role==='host'||resident,population=[],cars=[],rendered=[];
   const demand=shared?trafficDemand():null;
   demand?.bind(track);
   const profiles=shared?trafficProfiles(profileCapacity):null;
@@ -173,7 +176,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       const id=event.id-0x40000000,car=activeResidents.get(id);
       if(car){
         event.tripId=car.tripId;
-        if(event.reason==='arrival'&&(!car.fixedRoute||car.terminal))
+        if(!car.previousSchedule&&event.reason==='arrival'&&(!car.fixedRoute||car.terminal))
           completedResidents.set(id,car.sourceTrip);
       }
       activeResidents.delete(id);
@@ -183,15 +186,22 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if(event.type==='remove')profiles.finish(trip);
     emit?.(event);
   }:emit;
-  const regional=shared&&resident;
+  let regional=shared&&resident;
   const activeResidents=new Map(),pendingResidents=new Map(),completedResidents=new Map();
   const residentGeneration=regional?new Uint16Array(8192):null;
   let residentTime=-1;
+  function fallbackToAddresses(){
+    // Never replace a running world or manufacture a second copy of a trip.
+    if(!regional||residentTime>=0||population.length)return false;
+    regional=false;
+    return true;
+  }
   function residentRequests(){
     const requests=[];
     for(const c of activeResidents.values()){
       if(!c.fixedRoute||c.terminal||c.extension||!Number.isInteger(c.anchorIndex))continue;
-      requests.push({id:c.residentId,tripId:c.sourceTrip,leg:c.purpose==='home'?1:0,after:c.anchorIndex});
+      requests.push({id:c.residentId,tripId:c.sourceTrip,leg:c.purpose==='home'?1:0,after:c.anchorIndex,
+        ...(Number.isInteger(c.latestSource?.rid)?{rid:c.latestSource.rid}:{})});
       if(requests.length===12)break;
     }
     return requests;
@@ -266,7 +276,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.tripId=round+'/'+c.id;c.generation=0;c.mileage=0;
     if(serviceId)c.serviceId=serviceId;
     if(c.residentId!=null){
-      // The server owns appearance across room lifetimes. A room keeps its
+      // The baseline owns appearance across rooms. Each room keeps its
       // own trajectory once the car is admitted, including after contact.
       c.tripId='region/'+c.residentId+'/'+c.sourceTrip;
       c.generation=residentGeneration[c.residentId]++;
@@ -642,6 +652,50 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     }
   }
 
+  // A replacement host has a different set of local sample indices. Bind
+  // transferred journeys on its own roads, just as for a physical window move.
+  function saveHandover(saveBody){
+    if(!regional)return;
+    const rank=c=>c.body||c.impact?0:c.busLine?1:c.path?(c.still?2:3):4;
+    const selected=population.filter(c=>c.residentId!=null&&c.journey)
+      .sort((a,b)=>rank(a)-rank(b)||a.id-b.id).slice(0,192);
+    return {serviceEpoch,cars:selected.map(c=>packTrafficCar(c,saveBody)),completed:[...completedResidents].slice(-384)};
+  }
+  function restoreHandover(state,now,sim,restoreBody){
+    if(!regional||population.length||!Array.isArray(state?.cars))return 0;
+    serviceTime=now;
+    // The latest checkpoint can predate a service-clock change. Compare
+    // with the actual room epoch on the first step, even after promotion.
+    if(Number.isSafeInteger(state.serviceEpoch))serviceEpoch=state.serviceEpoch;
+    if(Array.isArray(state.completed))for(const pair of state.completed.slice(-384)){
+      if(Array.isArray(pair)&&Number.isInteger(pair[0])&&pair[0]>=0&&pair[0]<8192&&Number.isSafeInteger(pair[1]))
+        completedResidents.set(pair[0],pair[1]);
+    }
+    for(const row of state.cars.slice(0,192)){
+      if(!row||activeResidents.has(row.residentId))continue;
+      const model=fleet.find(m=>m.type===row.type);
+      const c=unpackTrafficCar(row,model);
+      if(!c||c.sourceTrip<=(completedResidents.get(c.residentId)??-1))continue;
+      c.mass=massOf?.(c.type);
+      c.cap=npcSpeedCaps[c.type]?npcSpeedCaps[c.type]/3.6:null;
+      if(row.detailed&&cars.length<detailCapacity&&bindJourney(c,graph,nearby)){
+        const pose={x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.speed,trailer:c.trailer};
+        promote(c);
+        Object.assign(c,pose);
+        c.fx=Math.sin(c.yaw);c.fz=Math.cos(c.yaw);
+        if(row.body&&sim?.SPEC_BASE[c.type]){
+          const body={spec:sim.SPEC_BASE[c.type],position:{x:c.x,y:c.y,z:c.z},yaw:c.yaw,
+            speed:c.speed,refY:c.y,trackIndex:c.edge.from,trailer:c.trailer};
+          if(restoreBody(body,row.body,sim))c.body=body;
+        }
+        cars.push(c);
+      }
+      population.push(c);
+      activeResidents.set(c.residentId,c);
+      residentGeneration[c.residentId]=c.generation+1;
+    }
+    return population.length;
+  }
   function tripCapacity(){
     return Math.min(Math.ceil(size/3),Math.ceil(origins.length/12),stops.size);
   }
@@ -675,6 +729,13 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       if(shared&&Number.isFinite(environment.serviceHour)){
         hoursTotal=environment.serviceHour;
         if(serviceEpoch!==environment.serviceEpoch||previousMode==='off'&&mode!=='off'){
+          if(regional&&serviceEpoch!==undefined&&serviceEpoch!==environment.serviceEpoch){
+            // Dialling the service clock backwards makes earlier departures
+            // eligible again. Preserve visible cars until their own journey ends.
+            pendingResidents.clear();
+            completedResidents.clear();
+            for(const car of activeResidents.values())car.previousSchedule=true;
+          }
           serviceEpoch=environment.serviceEpoch;
           for(const st of lines){st.next=null;st.pending=null}
         }
@@ -969,5 +1030,5 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const rows=trafficLodRows(rendered,player,{coarseStart});
     rendered.length=0;rendered.push(...rows.slice(0,trafficCapacity));
   }
-  return {role,round,receiveResidents,residentRequests,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {role,round,receiveResidents,residentRequests,fallbackToAddresses,saveHandover,restoreHandover,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }

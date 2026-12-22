@@ -52,6 +52,37 @@ test('ZCode rejects offline caches, oversized nested files and excessive expande
   assert.throws(() => packStage(dir, archive), /解压后.*400000001/);
 });
 
+test('only versioned trip assets are public and compressed tiles stay intact', {timeout:10000}, async t => {
+  const {dir}=stage(t);
+  const base='trips/0a123456789abcde/';
+  for(const sub of ['tiles','anchors'])mkdirSync(join(dir,base,sub),{recursive:true});
+  const bytes=gzipSync('{"edges":[]}');
+  const assets=[
+    ['worker.js','text/javascript','postMessage(1)'],
+    ['list.json','application/json','{}'],
+    ['tiles/-23,8.gz','application/gzip',bytes],
+    ['anchors/4.gz','application/gzip',bytes]
+  ];
+  for(const [name,,data] of assets)writeFileSync(join(dir,base,name),data);
+  const privateFiles=['wellington-traffic.gz','state.json',base+'data.js',base+'tiles/4.gz',base+'anchors/a.gz'];
+  for(const name of privateFiles)writeFileSync(join(dir,name),'private');
+  copyFileSync(new URL('../server/static-server.mjs',import.meta.url),join(dir,'static-server.mjs'));
+  const child=spawn(process.execPath,['static-server.mjs'],{cwd:dir,env:{...process.env,PORT:'0'}});
+  t.after(()=>child.kill());
+  const [message]=await once(child.stdout,'data');
+  const root='http://127.0.0.1:'+message.toString().trim().split(' ').at(-1)+'/';
+  for(const [name,type,data] of assets){
+    const response=await fetch(root+base+name);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('content-type').split(';')[0],type);
+    assert.equal(response.headers.get('content-encoding'),null);
+    assert.match(response.headers.get('cache-control'),/immutable/);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()),Buffer.from(data));
+  }
+  for(const name of privateFiles)assert.equal((await fetch(root+name)).status,404);
+  assert.equal((await fetch(root+base+'worker.js',{method:'POST'})).status,405);
+});
+
 test('compact navigation serves byte-identical static tiles and retries failed reads', {timeout:15000}, async t => {
   const {dir} = stage(t);
   const names = ['Mākara', '中路', 'A'];

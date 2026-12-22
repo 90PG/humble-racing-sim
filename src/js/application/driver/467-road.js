@@ -29,6 +29,21 @@ function roadChallengeApply(w,state){
     if(w.host)updateRoadWindows(w);
   }else if(w.host&&state.phase==='active')roadChallengeEnsureAi(w);
 }
+function roadChallengeRoute(p,route,savedIndex){
+  if(!route||route.length<2)throw Error('challenge-route');
+  const origin=p.car.position;
+  let nearest=Infinity,index=0;
+  p.challengeRoute=route;
+  p.challengeRouteDistance=[0];
+  for(let i=1;i<route.length;i++){
+    const a=route[i-1],b=route[i];
+    p.challengeRouteDistance[i]=p.challengeRouteDistance[i-1]+Math.hypot(b.x-a.x,b.z-a.z);
+    const d=(a.x-origin.x)**2+(a.z-origin.z)**2;
+    if(d<nearest){nearest=d;index=i-1}
+  }
+  p.challengeRouteIndex=Number.isInteger(savedIndex)&&savedIndex>=0&&savedIndex<route.length-1&&
+    Math.hypot(route[savedIndex].x-origin.x,route[savedIndex].z-origin.z)<50?savedIndex:index;
+}
 function roadChallengeEnsureAi(w){
   const challenge=w.challenge,preset=roadChallengePreset(w);
   if(!challenge||challenge.aiReady||challenge.aiLoading||!w.host||!preset)return;
@@ -50,10 +65,8 @@ function roadChallengeEnsureAi(w){
     const pose=RallyRuntime.roadPlacement(track,preset.start,roadOccupied(w),CAR_SPECS[preset.aiType]);
     if(!pose)throw Error('challenge-space');
     const p=addRoadDriver(w,{id:wireId,type:preset.aiType,name:'Harbour AI',paint:7,ai:true,pose});
-    p.ai=true;p.challengeAi=true;p.challengeRoute=route;p.challengeRouteIndex=0;
-    p.challengeRouteDistance=[0];
-    for(let i=1;i<route.length;i++)p.challengeRouteDistance[i]=
-      p.challengeRouteDistance[i-1]+Math.hypot(route[i].x-route[i-1].x,route[i].z-route[i-1].z);
+    p.ai=true;p.challengeAi=true;
+    roadChallengeRoute(p,route,0);
     p.track=track;p.boundary=RallyRuntime.createRoadBoundary(track,w.outline);
     roadLand(p,pose);challenge.aiReady=true;
     updateRoadWindows(w);
@@ -213,10 +226,7 @@ function openRoadWorld(message){
   net.fleetReady=true;
   net.sendT=net.inT=0;
   w.climate=RallyRuntime.roadClimate(net.environment,message.config);
-  if(w.host)w.forecast=RallyRuntime.roadWeather({seed:message.seed,anchor:net.environment,publish:event=>{
-    if(game.roadWorld!==w)return;
-    if(w.climate.observe(w.clock.tick,event))w.sendBase=true;
-  }});
+  if(w.host)roadHostWeather(w);
   updateRoadClimate(w);
   startRoadTraffic(w,message);
   if(w.host){sendRoadDrivers(w);publishRoadTraffic(w,true)}
@@ -238,6 +248,7 @@ function receiveRoadFrame(data){
   if(data.byteLength>1&&new Uint8Array(data)[1]!==3)return receiveRoadTraffic(w,data);
   const frame=RallyRuntime.readRoadDrivers(data,w.clock.round,w.lastTick);
   if(!frame)return;
+  w.lastRoster=frame;
   w.lastTick=frame.tick;
   w.receivedAt=performance.now();
   w.continuity.motion(frame.tick,w.receivedAt);
@@ -375,7 +386,7 @@ function roadPhysics(w,clock,dt){
   if(clock.tick%15===0)updateRoadWindows(w);
 }
 function stepRoadWorld(w,dt){
-  if(!net.fleetReady||w.clock.paused)return true;
+  if(!net.fleetReady||w.clock.paused||w.promoting)return true;
   if(!w.host&&!w.observing&&roadWaiting(w))return true;
   if(w.host)retireRoadDrivers(w);
   const observing=w.observing||w.me.transferring&&!w.host;

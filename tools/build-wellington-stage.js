@@ -3,6 +3,8 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const {tmpdir} = require('node:os');
+const {createHash} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const {parseArgs} = require('node:util');
 
@@ -37,18 +39,42 @@ function packStage(dir, archive) {
   return {files:files.length, expanded, largest, zip};
 }
 
-function buildStage(snapshot, out) {
+function buildStage(snapshot, out, {traffic = 'auto'} = {}) {
   const {buildWellingtonHdWeb} = require(path.join(snapshot, 'build.js'));
   const builder=path.join(snapshot,'tools/build-wellington-traffic.mjs');
   const residentRooms=fs.existsSync(builder);
-  buildWellingtonHdWeb(out, false, {includeTerrainCache:false, compactRoutes:true,residentRooms});
-  if(residentRooms){
-    const modules=['relay.mjs','room.mjs','resident-traffic.mjs','resident-service.mjs'];
-    // The first resident release predates separately scheduled duties.
-    if(fs.existsSync(path.join(snapshot,'server/resident-schedule.mjs')))modules.push('resident-schedule.mjs');
-    for(const name of modules)
-      fs.copyFileSync(path.join(snapshot,'server',name),path.join(out,name));
-    execFileSync(process.execPath,[builder,path.join(out,'wellington-traffic.gz')],{stdio:'inherit'});
+  const compiler=path.join(snapshot,'tools/build-wellington-trips.mjs');
+  const localTrips=residentRooms&&traffic!=='resident'&&fs.existsSync(compiler);
+  if(!['auto','resident','trips'].includes(traffic)||traffic==='trips'&&!localTrips||traffic==='resident'&&!residentRooms)
+    throw Error('该版本不支持指定的交通模式 '+traffic);
+  // buildStage may also be called directly on a developer's source tree.
+  // Never write a private graph into it, or copy that graph into a trips build.
+  const scratch=localTrips?fs.mkdtempSync(path.join(tmpdir(),'wellington-trips-')):null;
+  try {
+    let tripRevision='',graph;
+    if(localTrips){
+      graph=path.join(scratch,'wellington-traffic.gz');
+      execFileSync(process.execPath,[builder,graph],{stdio:'inherit'});
+      tripRevision=createHash('sha256').update(process.env.BUILD_REV||'local')
+        .update(fs.readFileSync(compiler)).update(fs.readFileSync(graph)).digest('hex').slice(0,16);
+    }
+    buildWellingtonHdWeb(out, false, {includeTerrainCache:false, compactRoutes:true,residentRooms,tripRevision});
+    if(residentRooms){
+      const modules=['relay.mjs','room.mjs'];
+      if(!localTrips)modules.push('resident-traffic.mjs','resident-service.mjs');
+      // The first resident release predates separately scheduled duties.
+      if(!localTrips&&fs.existsSync(path.join(snapshot,'server/resident-schedule.mjs')))modules.push('resident-schedule.mjs');
+      for(const name of modules)
+        fs.copyFileSync(path.join(snapshot,'server',name),path.join(out,name));
+      if(localTrips){
+        const dir=path.join(out,'trips',tripRevision);
+        execFileSync(process.execPath,[compiler,graph,dir],{stdio:'inherit'});
+        require('esbuild').buildSync({entryPoints:[path.join(snapshot,'src/js/infrastructure/trip-worker.mjs')],
+          bundle:true,minify:true,target:'es2022',outfile:path.join(dir,'worker.js')});
+      }else execFileSync(process.execPath,[builder,path.join(out,'wellington-traffic.gz')],{stdio:'inherit'});
+    }
+  } finally {
+    if(scratch)fs.rmSync(scratch,{recursive:true,force:true});
   }
   fs.copyFileSync(path.join(snapshot, 'server/static-server.mjs'), path.join(out, 'static-server.mjs'));
   const assets = path.join(snapshot, 'server/site');
@@ -61,14 +87,15 @@ function buildStage(snapshot, out) {
   fs.writeFileSync(path.join(out, 'start.sh'),
     '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\n' + (residentRooms ? [
       'export NZ_ROAD_SERVER=1 RELAY_ROAD_ROOMS=1 RELAY_ROAD_CAPACITY=4',
-      'export RELAY_RESIDENT_GRAPH="$PWD/wellington-traffic.gz"',
-      'export RELAY_RESIDENT_STATE="${RELAY_RESIDENT_STATE:-${TMPDIR:-/tmp}/nz-wellington/traffic.json}"',
+      ...(localTrips?['unset RELAY_RESIDENT_GRAPH RELAY_RESIDENT_STATE']: [
+        'export RELAY_RESIDENT_GRAPH="$PWD/wellington-traffic.gz"',
+        'export RELAY_RESIDENT_STATE="${RELAY_RESIDENT_STATE:-${TMPDIR:-/tmp}/nz-wellington/traffic.json}"']),
       'exec node relay.mjs .',''
     ].join('\n') : 'exec node static-server.mjs\n'), {mode:0o755});
 }
 
 function main(args = process.argv.slice(2)) {
-  const {values:{ref}} = parseArgs({args, options:{ref:{type:'string', default:'HEAD'}}});
+  const {values:{ref,traffic}} = parseArgs({args, options:{ref:{type:'string', default:'HEAD'},traffic:{type:'string',default:'auto'}}});
   const git = (...values) => execFileSync('git', values, {cwd:ROOT, encoding:'utf8'}).trim();
   const commit = git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}');
   const [hash, time] = git('log', '-1', '--format=%h %ct', commit).split(' ');
@@ -86,7 +113,7 @@ function main(args = process.argv.slice(2)) {
       fs.symlinkSync(path.join(ROOT, dir), path.join(snapshot, dir), 'dir');
     process.env.BUILD_REV = hash;
     process.env.BUILD_TIME = time;
-    buildStage(snapshot, out);
+    buildStage(snapshot, out, {traffic});
     const stats = packStage(out, out + '.zip');
 
     // Both artifacts must be complete before replacing the last good build.

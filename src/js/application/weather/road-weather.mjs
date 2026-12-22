@@ -79,5 +79,34 @@ export function roadWeather({anchor,seed,publish,request=fetchRoadWeather}){
       if(token===revision)controller=null;
     });
   }
-  return {update,close(){closed=true;cancel()}};
+  // The receiver can have a different system clock. Only observation age
+  // and time until refresh cross the wire. Never transfer an in-flight request.
+  function save(now){
+    if(mode!=='auto'&&mode!=='live')return;
+    const age=last?Math.min(2*interval,Math.max(0,now-last.at)):0;
+    return {mode,seed:seed>>>0,cloud,nextChange,fallback,
+      retryIn:controller?0:Math.max(0,Math.min(interval,next-now)),
+      last:last?{age,value:last.value}:undefined};
+  }
+  function restore(data,tick,now){
+    if(closed||mode!==undefined||!data||!['auto','live'].includes(data.mode)||
+      !Number.isSafeInteger(data.seed)||data.seed<0||data.seed>0xffffffff||
+      !Number.isFinite(data.cloud)||data.cloud<0||data.cloud>1||
+      !Number.isSafeInteger(data.nextChange)||data.nextChange<0||data.nextChange>tick+10800||
+      !Number.isFinite(data.retryIn)||data.retryIn<0||data.retryIn>interval)return false;
+    if(data.last){
+      const {age,value}=data.last;
+      const keys=['time','rain','temp','cloud','visibility','windX','windZ'];
+      if(!Number.isFinite(age)||age<0||age>interval*2||
+          !keys.every(key=>Number.isFinite(value?.[key])))return false;
+      const observation=Object.fromEntries(keys.map(key=>[key,value[key]]));
+      observation.snow=value.snow===true;
+      observation.snowFraction=Number.isFinite(value.snowFraction)?value.snowFraction:0;
+      last={at:now-age,value:observation};
+    }
+    mode=data.mode;seed=data.seed;cloud=data.cloud;fallback=data.fallback===true;
+    nextChange=data.nextChange;next=now+data.retryIn;
+    return true;
+  }
+  return {update,save,restore,close(){closed=true;cancel()}};
 }

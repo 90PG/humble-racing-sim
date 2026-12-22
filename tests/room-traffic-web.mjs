@@ -1,11 +1,12 @@
 import {roomPages,report} from './fixtures/room-pages.mjs';
-import {openDriver,roadStart,onAll} from './fixtures/road-room.mjs';
+import {openDriver,roadStart,onAll,useLambtonTimetable,lambtonBus} from './fixtures/road-room.mjs';
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 
 await roomPages(async({open})=>{
   const pages=await Promise.all(['A','B'].map(id=>openDriver(open,id,{traffic:'off',car:'c6z06',worldReplay:'0'})));
   const [h,b]=pages;
+  const scheduled=(await Promise.all(pages.map(useLambtonTimetable))).every(Boolean);
   await roadStart(pages,['A','B'],{traffic:'auto',time:'morning'});
   const roles=await onAll(pages,()=>({role:game.traffic?.role,mode:net.config.traffic,local:settings.traffic,clock:net.environment.hour}));
   report('roles',roles);
@@ -16,27 +17,28 @@ await roomPages(async({open})=>{
     Object.assign(game.input.state,{brake:1,throttle:0,steer:0});
     runRoadStep(1/60);
     const line=game.traffic.lines[0];
-    return {a:line.a.length,b:line.b.length,hour:net.environment.hour};
+    return {a:line.a.length,b:line.b.length,hour:net.environment.hour,feed:!!game.traffic.tripFeed};
   });
-  assert.equal(first.hour,8);
-  assert.ok(first.a&&first.b);
+  assert.equal(first.hour,scheduled?7+57.5/60:8);
+  if(scheduled)assert.ok(first.feed);
+  else assert.ok(first.a&&first.b);
   console.log('Termini',first);
   const traces=[];
   let stop,leave;
   for(let i=0;i<1000;i++){
-    const step=await h.evaluate(()=>{
+    const step=await h.evaluate(service=>{
       const w=game.roadWorld;
       Object.assign(game.input.state,{brake:1,throttle:0,steer:0});
       for(let j=0;j<15;j++)runRoadStep(1/60);
-      const bus=game.traffic.cars.find(c=>c.busLine==='Metlink 21');
+      const bus=game.traffic.cars.find(c=>service?c.serviceId===service:c.busLine==='Metlink 21');
       const events=w.events.filter(e=>e.type.startsWith('bus-')&&e.serviceId?.startsWith('Metlink 21'));
       return {tick:w.clock.tick,events,trip:bus?.tripId,x:bus?.x,z:bus?.z,speed:bus?.speed,
         count:game.traffic.cars.length,reason:bus?.reason,closed:!net.on};
-    });
+    },scheduled?lambtonBus:null);
     if(i%4===0||step.events.length&&!stop)traces.push(step);
     if(i%80===0){report('trace',traces);console.log('Track',step.tick,step.trip,step.reason,step.count)}
     if(step.closed)throw Error('Unexpected disconnect');
-    stop=step.events.find(e=>e.type==='bus-stop'&&e.tripId===step.trip&&e.stop===5012);
+    stop=step.events.find(e=>e.type==='bus-stop'&&e.tripId===step.trip&&e.stop===(scheduled?299:5012));
     if(stop)leave=step.events.find(e=>e.type==='bus-leave'&&e.tripId===step.trip&&e.stop===stop.stop);
     if(leave)break;
     // Keep the real socket below its control and binary burst ceiling.
@@ -59,6 +61,7 @@ await roomPages(async({open})=>{
   assert.equal(history[0].trip,stop.tripId);
   assert.equal(history[1].trip,stop.tripId);
   assert.equal(history[0].service,history[1].service);
+  if(scheduled)assert.equal(history[0].service,lambtonBus);
   assert.equal(leave.tick-stop.tick,600);
   const select=row=>row.events.filter(e=>e.tick<=leave.tick);
   assert.deepEqual(select(history[0]),select(history[1]));

@@ -317,6 +317,14 @@ await roomPages(async({open,relay,browser})=>{
   const pages=[];
   for(const id of ids)pages.push(await openDriver(open,id,{car:'c6z06'},drawEvery));
   const h=pages[0],d=pages[Math.min(2,seats-1)];
+  if(seats===2&&process.env.ROOM_STAGE==='1'){
+    // The public launch script always permits up to four. Ask for a smaller
+    // room through the protocol, so the control uses the very same server.
+    await h.evaluate(()=>{
+      const send=netSend;
+      netSend=msg=>send(msg.t==='create'?{...msg,capacity:2}:msg);
+    });
+  }
   if(process.env.SEED){
     const seed=Number(process.env.SEED);
     assert.ok(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff);
@@ -330,6 +338,7 @@ await roomPages(async({open,relay,browser})=>{
   const config=group==='spread'?{traffic:'busy',time:'night',weather:'rain'}:{traffic:trafficMode,time:'morning'};
   await h.evaluate(observePublications);
   const code=await roadStart(pages,ids,config);
+  assert.equal(await h.evaluate(()=>net.roomV2.capacity),seats);
   const fifth=await rejectExtra(h,relay,code);
   await h.evaluate(()=>game.traffic.addressesLoaded);
   const input=await h.evaluate(()=>({seed:game.roadWorld.room,round:game.roadWorld.clock.round,build:net.roomV2.build,

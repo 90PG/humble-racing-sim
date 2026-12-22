@@ -6,6 +6,28 @@ const epoch=Date.UTC(2026,11,18,20);
 const anchor={lat:-41.28,lon:174.77,zone:'Pacific/Auckland'};
 const base={time:'morning',weather:'dry',traffic:'busy'};
 const fixed=cfg=>api.fixedEnvironment({...base,...cfg},epoch,anchor,1);
+test('service UTC uses the same clock after weather, pause, replay, live and deliberate time changes',()=>{
+  const initial=fixed();
+  const state=api.roadClimate(initial,base);
+  const now=state.sample(300);
+  assert.equal(now.serviceUtc,initial.utc+5000);
+  assert.equal(now.utc,initial.utc);
+  assert.deepEqual(state.sample(300),now);
+  state.schedule({version:2,start:360,config:{...base,weather:'rain'}});
+  const wet=state.sample(660);
+  assert.equal(wet.serviceUtc,initial.utc+11000);
+  assert.equal(wet.serviceEpoch,1);
+  const late=api.roadClimate(initial,base);
+  assert.equal(late.restore(JSON.parse(JSON.stringify(state.save()))),true);
+  assert.deepEqual(late.sample(720),state.sample(720));
+  state.schedule({version:3,start:900,config:{...base,time:'live'}});
+  const live=state.sample(960);
+  assert.equal(live.serviceEpoch,3);
+  assert.equal(live.serviceUtc,epoch+16000);
+  state.schedule({version:4,start:1200,config:{...base,time:'cycle'}});
+  const noon=state.sample(1200);
+  assert.equal(state.sample(1260).serviceUtc,noon.serviceUtc+72000);
+});
 test('room climate samples by tick, resumes mid rain and evaporates after rain',()=>{
   const state=api.roadClimate(fixed(),base);
   state.schedule({version:2,start:180,config:{...base,weather:'rain'}});
