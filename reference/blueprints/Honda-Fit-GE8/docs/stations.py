@@ -10,9 +10,9 @@ side = 100,100,.132,.004,.057
 front_taper = 18.5
 sill, arch = 180,9
 rocker = 253,7
-crease = 703,-.075
-belt = 960,-.075,788,.426
-belt_sweep = .010
+crease = 702,-.070
+belt = 957,-.070,788,.427
+belt_sweep = .012
 posts = 1345,None
 # The grille is more upright than either flank of the headlamp.
 nose = (603,[(0,0),(390,44),(745,263),(814,344)],[-.903,-1.195,-1.29],(756,965),None)
@@ -22,10 +22,10 @@ head = ([[(417,660)],708,[(794,731)]],
 chin = 239,-.29
 bumper = .091,180
 hatch = (890,[(0,1826),(420,1826),(617,1752),(760,1517)],
-         [-.115,-.115,-.45],679,[1000,1000,1096],None)
+         [-.115,-.115,-.45],679,[1000,1000,1101],None)
 pocket = 702,951,238,357,52
-tail = ([[(484,754)],792,[(707,860),(763,952)]],
-        [[(548,1022)],1057,[(660,1081),(748,999)]])
+tail = ([[(484,754)],792,[(707,860),(760,952)]],
+        [[(548,1022)],1057,[(649,1081),(751,999)]])
 # The rear lamp plane fixes the depth at the 707 mm bumper corner.
 # Roll height and half-width at the trailing foot of the rear wheel arch.
 return_height, return_width = 465,703
@@ -39,13 +39,13 @@ cowl = [(302,970,1465),(689,973,1202)]
 cowl_bend = 556,1365
 screen_foot = (0,986,1295)
 # The outer seal meets the D-pillar above the forward tip of the light.
-back = [(0,1034,-1815),(466,1073,-1776),(657,1099,-1642)]
+back = [(0,1034,-1815),(466,1078,-1768),(657,1099,-1642)]
 roof = [(0,1450,325),(0,1525,-183),(0,1525,-1035),(0,1479,-1421),(0,1443,-1585)]
 roll = .063
-rear_lean = .117
+rear_lean = .086
 # Intersect the straight A-pillar with the roof, then taper the rear frame.
 rail = None,(549,289),(431,-1576)
-lintel = [(0,1408,-1572),(530,1397)]
+lintel = [(0,1408,-1572),(534,1397)]
 sp_depth = 23
 front_mid, rear_mid = (0,1274,770),(0,1258,-1708)
 # Two upper corners land on the folds of the window frame.

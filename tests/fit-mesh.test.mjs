@@ -126,6 +126,19 @@ test('GE8 headlamps wrap around the outer lens in plan',()=>{
   }
 });
 
+test('GE8 rear outline follows the pillars from the lamp to the roof',()=>{
+  // Rear drawing, 298 px across 1695 mm. Include the side glass and roof
+  // because either can project past the pillar in a straight rear view.
+  const outline=section('fit08',['frame','glass','roof','paint'],Y,X);
+  for(const [h,x] of [[1100,720],[1200,680],[1300,635],[1400,590]]){
+    const hits=outline(h);
+    for(const side of [-1,1]){
+      const edge=Math.max(...hits.map(u=>side*u));
+      assert.ok(Math.abs(edge-x)<16,'GE8 rear outline at Y='+h+' got '+edge);
+    }
+  }
+});
+
 test('GE8 tail lights point forward at the waist and follow the lower hatch',()=>{
   // Height and distance behind the axle midpoint in the side elevation.
   const lamp=section('fit08',['tail'],Y,Z);

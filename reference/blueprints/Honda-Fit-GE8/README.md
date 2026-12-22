@@ -8,7 +8,7 @@
 
 ## 车身复核
 
-[后视轮廓对比](checks/model-rear-corner.png)左侧橙线为 `508fb00`，右侧蓝线为本次调整。窗台从前柱到后柱每侧收窄约 28 mm。尾灯最外点下移 35 mm，后杠从离地 465 mm 处向内折回轮拱。灰线采用同代 Jazz 后视图，RS 包围另对照[实车照片](photos/rear-rs-cvt-2007.jpg)。
+[后视轮廓对比](checks/model-rear-corner.png)左侧橙线为 `38dac29`，右侧蓝线为本次调整。窗台从前柱到后柱每侧收窄约 34 mm，后杠从离地 465 mm 处向内折回轮拱。灰线采用同代 Jazz 后视图，RS 包围另对照[实车照片](photos/rear-rs-cvt-2007.jpg)。
 
 [头灯俯视](checks/model-revision-headlamp-plan.png) · [后窗和尾灯侧视](checks/model-revision-hatch-side.png) · [车尾俯视](checks/model-revision-hatch-plan.png)
 
