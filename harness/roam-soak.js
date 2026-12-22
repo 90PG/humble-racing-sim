@@ -8,6 +8,7 @@
 // 断言：全程无 NaN；至少完成 1 条路线（routes>0 且 km>0）；无长时间停滞（>90 sim 秒位移 <10m）；
 //       结束时不泡在水里（y<0.2 且不在路上）；offroute 事件后车仍在推进（护栏没把车钉死）。
 // 用法：node harness/roam-soak.js [--minutes 6] [--car c6z06] [--x 165800] [--z -21500] [--json out.json] [--quiet]
+// 路口回归：node harness/roam-soak.js --ruahine [--dense] [--car r1] [--z -19160]
 
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
 // 进程级播种：漫游栈（roam-nav/ai-drive 等 ESM）跑在 Node realm，Math.random 是宿主的——
@@ -25,7 +26,8 @@ for (let i = 2; i < process.argv.length; i++) {
   if (a.startsWith('--')) argv[a.slice(2)] = process.argv[i + 1] == null || process.argv[i + 1].startsWith('--') ? true : process.argv[i + 1], i += (argv[a.slice(2)] === true ? 0 : 1);
 }
 const MINUTES = Math.max(1, +(argv.minutes || 6));
-const START_X = +(argv.x || 165800), START_Z = +(argv.z || -21500); // 惠灵顿 CBD 海滨附近
+const ruahine = !!argv.ruahine;
+const START_X = +(argv.x || (ruahine ? 166432 : 165800)), START_Z = +(argv.z || (ruahine ? -19160 : -21500));
 
 // ---------- 沙箱（与 race.js 同一装配） ----------
 const fakeEl = () => ({ classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, textContent: '', innerHTML: '', width: 0, height: 0, querySelector: () => null, querySelectorAll: () => [], clientWidth: 800, clientHeight: 600, setPointerCapture() {}, dataset: {}, addEventListener() {}, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }), focus() {}, appendChild() {}, blur() {}, get parentElement() { return this === fakeEl._pb ? null : (fakeEl._pb = fakeEl()) } });
@@ -142,7 +144,7 @@ if(typeof NZ_INDEX==='undefined')globalThis.NZ_INDEX=[];
 `, sandbox, { filename: 'nation-pre.js' });
 for (const n of ['nz-sh-refs', 'nz-road-tags', 'nz-road-widths', 'nz-hill-profiles', 'wellington', 'wellington-districts', 'wellington-terrain', 'wellington-terrain-fine', 'nz-huka', 'nz-scenic-dem', 'nz-landmark-dem']) {
   const p = path.join(ROOT, 'src/data', n + '.js');
-  if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox, { filename: 'data/' + n });
+  if (fs.existsSync(p)) vm.runInContext(ruahine ? readSrc('data/' + n) : fs.readFileSync(p, 'utf8'), sandbox, { filename: 'data/' + n });
   else console.error('# 缺数据文件 ' + n + '（跳过）');
 }
 for (const m of ['js/world/streaming/212-stream-tile', 'js/world/streaming/210-stream-road-deck', 'js/world/road-network/059-openworld-track', 'js/world/road-network/061-junctions', 'js/world/road-network/061-city', 'js/world/road-network/061-wellington']) {
@@ -177,12 +179,22 @@ const N = vm.runInContext('NATION', sandbox);
 N.trunk = loadPack('trunk');
 N.resident = ['wellington'];
 N.packs.set('wellington', loadPack('wellington'));
+if (ruahine) {
+  N.dem900 = loadPack('dem-900');
+  const overlay = N.cityOverlays[0], gzip = vm.runInContext('WELLINGTON_MAP_GZIP', sandbox);
+  overlay.api.map = JSON.parse(zlib.gunzipSync(Buffer.from([gzip].flat().join(''), 'base64')));
+  overlay.data = N.buildCityOverlay(overlay);
+}
 N.refreshLayers();
 
 // ---------- 建图 + 车辆 + 导航 + 自动驾驶 ----------
 (async () => {
-  vm.runInContext('var built=null', sandbox, { filename: 'built-decl.js' });
-  await vm.runInContext(`NATION.buildTrack(NATION.mergedMap(false,${START_X},${START_Z})).then(b=>{built=b;return true})`, sandbox);
+  const map = N.mergedMap(false, START_X, START_Z);
+  if (ruahine) {
+    map.buildings = [];
+    if (argv.dense) map.profileCenter = { x:166425, z:-19045 };
+  }
+  sandbox.built = await N.buildTrack(map);
   vm.runInContext(`
     game.track=built.track;ROAM_ROADS=built.track.roads;cityApi=Object.assign({},NATION.api);
     game.track.roam=true; // 460 的 demoDrive 按 track.roam 分发到 roamDrive
@@ -212,7 +224,7 @@ N.refreshLayers();
 
   // 车 + 输入 + race（race.update 在漫游态的物理路径）
   vm.runInContext(`
-    settings.car=${JSON.stringify(argv.car || 'c6z06')};
+    settings.car=${JSON.stringify(argv.car || (ruahine ? 'r1' : 'c6z06'))};
     car=makeCar();car.setType(settings.car);car.reset(${spawn});
     input=makeInput();race=makeRace();
     demo.on=true;settings.drive='auto';
@@ -226,6 +238,48 @@ N.refreshLayers();
     sandbox, { filename: '060-roam-nav.js' });
   // 460 现在才装：deps.nav 的 getter 能解析到 060 的 const nav
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/js/application/driver/460-ai-drive.js'), 'utf8'), sandbox, { filename: '460-ai-drive.js' });
+
+  if (ruahine) {
+    // 使用玩家的逐轮接地查询。普通浸泡模式对中心线高度做内插，会漏掉分叉外侧的台阶。
+    const report = vm.runInContext(`(()=>{
+      stream={};
+      tileHeightAt=(x,z)=>cityGroundHeight(x,z,null,game.track,cityApi);
+      game.stageDef??={power:1};
+      if(!Number.isFinite(game.stageDef.power))game.stageDef.power=1;
+      const fort=built.map.pois.find(p=>p[0]==='Fort Ballance');
+      if(!fort)throw Error('Fort Ballance missing');
+      navSetTarget(fort[1],fort[2],fort[0]);
+      const world={motionAcc:0},dt=1/60;
+      const r={car:settings.car,closest:Infinity,minKmh:Infinity,maxRollDeg:0,reverseFrames:0,exited:false};
+      for(let i=0;i<45*60&&nav.active;i++){
+        const x0=car.position.x,z0=car.position.z;
+        navUpdate(dt);
+        const motion=preparePlayerMotion(dt);
+        stepFleet(world,[motion],dt);
+        finishPlayerMotion(motion,dt);
+        const {x,y,z}=car.position;
+        if(!Number.isFinite(x+y+z+car.speed)||window.__nanRecoveries||Math.hypot(x-x0,z-z0)>2)
+          throw Error('invalid state or reset at frame '+i);
+        const d=Math.hypot(x-166419,z+19049);
+        if(d<15){
+          if(d<r.closest)r.remainingKm=(nav.total-nav.cum[nav.ptr])/1000;
+          r.closest=Math.min(r.closest,d);
+          r.minKmh=Math.min(r.minKmh,Math.abs(car.speed)*3.6);
+          r.maxRollDeg=Math.max(r.maxRollDeg,Math.abs(car.roll)*180/Math.PI);
+          if(car.roamAutoReverse||car.speed<-.1)r.reverseFrames++;
+        }
+        // 沿 Wellington Road 驶过分叉后结束，排除原地停住和绕路跳过采样点。
+        if(Math.hypot(x-166545,z+19017)<15){r.exited=true;break}
+      }
+      return r;
+    })()`, sandbox, { filename: 'ruahine-ride.js' });
+    const ok = report.exited && report.closest < 8 && report.minKmh > 1 &&
+      report.maxRollDeg < 55 && report.reverseFrames === 0;
+    console.log('Ruahine Street → Fort Ballance', JSON.stringify({ ok, ...report }));
+    if (argv.json) fs.writeFileSync(argv.json, JSON.stringify({ ok, ...report }, null, 2));
+    if (!ok) throw Error('Ruahine Street junction drive failed');
+    return;
+  }
 
   // 物理地面回调：最近样点内插 y；海面近似（terrain<0.3 且不在路上 → ice 面 h=max(terrain,0)）
   vm.runInContext(`
