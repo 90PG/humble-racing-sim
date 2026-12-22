@@ -219,6 +219,16 @@ function measure(sec){
       finally{current[name]=(current[name]||0)+performance.now()-t}
     };
   };
+  // Main-thread elapsed time for this game frame, including WebGL submission.
+  // GPU execution and worker time are asynchronous and excluded.
+  const input=game.input,update=input.update,end=input.end;
+  let begin=0;
+  input.update=function(...args){begin=performance.now();return update.apply(this,args)};
+  input.end=function(...args){
+    const result=end.apply(this,args);
+    if(begin)current.main=performance.now()-begin;
+    return result;
+  };
   timed(race,'update','race');
   timed(game.post,'render','render');
   if(traffic){
@@ -284,7 +294,7 @@ function summary(data){
     reverseStarts:f.filter((a,i)=>a.reverse&&!f[i-1]?.reverse).length,
     reverseMs:round(f.reduce((v,a)=>v+(a.reverse?a.dt:0),0)),contacts:f.filter(a=>a.contact).length,
     over:[25,33.5,50].map(x=>f.filter(a=>a.dt>x).length)};
-  for(const key of ['dt','race','npc','poses','stream','render','calls','tri','visible']){
+  for(const key of ['dt','main','race','npc','poses','stream','render','calls','tri','visible']){
     const values=all(key).sort((a,b)=>a-b);
     report[key]=[.5,.95,.99,1].map(p=>round(values[Math.ceil(n*p)-1]));
   }
@@ -296,7 +306,8 @@ async function run(test){
   const imagery='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/**';
   const har=city+'-imagery.har.zip';
   const recordHar=process.env.RECORD_IMAGERY?{path:resolve(out,har),mode:'minimal',urlFilter:imagery}:undefined;
-  const page=await browser.newPage({viewport:{width:+process.env.WIDTH||1440,height:+process.env.HEIGHT||900},
+  const phone=process.env.PHONE==='1';
+  const page=await browser.newPage({...(phone?{hasTouch:true,isMobile:true}:{}),viewport:{width:+process.env.WIDTH||1440,height:+process.env.HEIGHT||900},
     deviceScaleFactor:+process.env.DPR||1,recordHar});
   page.setDefaultTimeout(120000);
   const errors=[],failed=[];
@@ -330,6 +341,12 @@ async function run(test){
   page.on('console',m=>{if(m.type()==='error'&&errors.length<10&&(!m.location().url||m.location().url.startsWith(base)))errors.push(m.text().slice(0,250))});
   const params=new URLSearchParams({stage:'nz-'+region,drive:'manual',autostart:1,lang:'zh',fast:1,
     at:lat+','+lon,traffic:mode,q:process.env.QUALITY||'high',fps:1,adaptive:process.env.ADAPTIVE||0,light,weather:process.env.WEATHER||'dry',imagery:process.env.IMAGERY||'0'});
+  if(phone){
+    params.set('phone','1');
+    params.set('fps','mini');
+    params.set('q',process.env.QUALITY||'low');
+    params.set('adaptive',process.env.ADAPTIVE||'1');
+  }
   try{
     const delay=Number(process.env.IMAGERY_DELAY_MS||0);
     if(delay>0)await page.route(imagery,async route=>{

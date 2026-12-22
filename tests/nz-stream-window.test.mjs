@@ -527,3 +527,61 @@ test('an intercity request spanning a track swap retries on the new graph withou
   assert.equal(nav.ptr,2);
   assert.equal(nav.expanding,null);
 });
+
+test('NZ throttles terrain jobs under pressure and restores the current quality radius',()=>{
+  const {ctx,old,stream}=setup();
+  old.nation='nz';
+  ctx.settings={quality:'high'};
+  ctx.demo={line:false};
+  const radius={value:560};
+  Object.assign(stream,{pcx:160,pcz:160,wx:160,wz:160,budget:6,baseView:560,view:560,lastView:560,detailRadius:radius});
+  const windows=[];
+  ctx.streamWants=s=>windows.push(s.view);
+  ctx.streamSweep=ctx.streamQueue=ctx.streamRunJobs=ctx.syncCityBackdropCoverage=()=>{};
+  ctx.game.reduceDistance=true;
+  ctx.streamTick();
+  assert.equal(radius.value,476);
+  assert.equal(stream.deadline,2.4);
+  ctx.settings.quality='low';
+  ctx.streamTick();
+  assert.equal(radius.value,392*.85);
+  ctx.game.reduceDistance=false;
+  ctx.streamTick();
+  assert.equal(stream.deadline,3.4);
+  assert.equal(radius.value,392);
+  assert.deepEqual(windows,[476,392*.85,392]);
+});
+
+test('NZ satellite requests back off during overload and resume after recovery',()=>{
+  const src=read('world/063-imagery.js');
+  const starts=[];
+  const game={track:{nation:'nz'},race:{state:'racing'},reduceDistance:true};
+  const imageryInflight=new Map();
+  const ctx={game,imageryPhone:false,imageryInflight,imageryUploads:new Set(),imageryFar:null,
+    imageryJobs:Array.from({length:20},(_,i)=>({entry:i+1})),
+    imageryKey:e=>e,imageryPriority:j=>j.entry,imageryBitmaps:new Map(),
+    imageryMiss:new Set(),imageryRetryAt:new Map(),performance:{now:()=>0},
+    imageryDecode(e){starts.push(e);imageryInflight.set(e,true)}};
+  const pump=vm.runInNewContext(section(src,'function imageryPump(','// ---------- 远景底图')+'imageryPump',ctx);
+  for(let i=0;i<10;i++)pump();
+  assert.deepEqual(starts,[1,2,3,4,5,6]);
+  game.reduceDistance=false;
+  pump();
+  assert.equal(starts.length,8);
+});
+
+test('phone low quality retains a 300 metre terrain radius even during load shedding',()=>{
+  const {ctx,old,stream}=setup();
+  old.nation='nz';
+  ctx.settings={quality:'low'};
+  ctx.nzPhone=true;
+  ctx.demo={line:false};
+  Object.assign(stream,{pcx:160,pcz:160,wx:160,wz:160,budget:6,baseView:560,view:560,lastView:560,detailRadius:{value:560}});
+  ctx.streamWants=ctx.streamSweep=ctx.streamQueue=ctx.streamRunJobs=ctx.syncCityBackdropCoverage=()=>{};
+  for(const busy of [false,true]){
+    ctx.game.reduceDistance=busy;
+    ctx.streamTick();
+    assert.equal(stream.view,300);
+    assert.equal(stream.detailRadius.value,300);
+  }
+});

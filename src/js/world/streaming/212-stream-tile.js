@@ -138,7 +138,7 @@ function* buildTile(ix,iz){
     if(!game.track.cityMap)setCircuitRunoffTint(c,circuitRunoffAt(x,z,n));
     for(let li=0;li<lakes.length;li++){const L=lakes[li],t2=roamWaterMetric(L,x,z);if(t2<1.08){const blend=L.shore?smooth(clamp((1.04-t2)/.10,0,1)):smooth(clamp((1.08-t2)/.42,0,1));y=lerp(y,L.y-.15,blend);c.lerp(wc[li],1-smooth(clamp((t2-.55)/.33,0,1)))}}
     const br=.9+clamp(y/35,0,.18);h[v]=y;col[v*3]=c.r*br;col[v*3+1]=c.g*br;col[v*3+2]=c.b*br;
-    if((v&63)===0&&performance.now()>S.deadline)yield;
+    if((v&15)===0&&performance.now()>S.deadline)yield;
   }
   let bed=null;
   if(rock){

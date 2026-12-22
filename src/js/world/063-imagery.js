@@ -11,17 +11,20 @@ const IMAGERY_E=313781.0698224985,IMAGERY_N=-4572947.204882121,IMAGERY_CM=177*Ma
 // 在线瓦片模式（NZ 分站）：window.WELLINGTON_IMAGERY_LIVE={zNear,zFar,step,template}——不烘焙 117MB
 // 层表，瓦片按需从原始源拉（Esri World Imagery；惠灵顿城区即 LINZ 正射底图）。烘焙模式（单文件
 // 主站）行为不变；?imagery=0 两模式同关。
-const IMAGERY_LIVE=window.WELLINGTON_IMAGERY_LIVE||window.IMAGERY_LIVE||null; // nz 站旧名 / 日本站通用名（build.js 注入，带 proj 投影表）
+const imagerySource=window.WELLINGTON_IMAGERY_LIVE||window.IMAGERY_LIVE||null;
+const imageryPhone=typeof nzPhone!=='undefined'&&nzPhone;
+const IMAGERY_LIVE=imageryPhone&&imagerySource?
+  {...imagerySource,zNear:18,step:256}:imagerySource; // nz 站旧名 / 日本站通用名（build.js 注入，带 proj 投影表）
 const IMAGERY_OK=(typeof WELLINGTON_IMAGERY!=='undefined'||!!window.WELLINGTON_IMAGERY_URL||!!IMAGERY_LIVE)&&params.get('imagery')!=='0'&&typeof createImageBitmap==='function';
 let imageryBands=null,imageryBitmaps=new Map(),imageryInflight=new Map(),imageryJobs=[],imageryFar=null;
 const imageryUploads=new Set();
 const imageryMiss=new Set(); // 在线瓦片 404/403（远郊无 z19 影像等）负缓存：不再重试、泵直接丢弃
 const imageryRetryAt=new Map(); // 瞬时失败退避（429 限流/5xx/断网 → 15s 后重试）：此前任何非 200 都进
 // 负缓存一票拉黑——连续传送触发 Esri 限流后，整片城区的贴片永久停在空白底色（Willis St 实测）
-const IMAGERY_LRU=1024,IMAGERY_BG='#6f7a68';
+const IMAGERY_LRU=imageryPhone?256:1024,IMAGERY_BG='#6f7a68';
 // 远景底图超出近景 160m 环后才可见，2048²（16MB，≈5.5 m/px）足够清晰，上传带宽只有 4096² 的 1/4
-const IMAGERY_FAR_PX=2048;
-const IMAGERY_ANISO=(typeof isSafari!=='undefined'&&isSafari)?4:8;
+const IMAGERY_FAR_PX=imageryPhone?1024:2048;
+const IMAGERY_ANISO=imageryPhone?2:(typeof isSafari!=='undefined'&&isSafari)?4:8;
 const IMAGERY_PATCH=256;
 // 投影分派：按当前世界（cityApi.id）查注入配置 proj 表——aeqd=全国世界（参数与 src/data/{japan,nz}.js
 // 的 *_AEQ 注册表同帧：中心即原点 E0/N0=0，E=x、N=−z），未列出的世界走 UTM（惠灵顿城市口径）。
@@ -185,7 +188,7 @@ function imageryTerrainBlend(material,atlas,patch){
       const k=atlas.band.npx/(atlas.spanW*npx);
       shader.uniforms.nzAtlas={value:atlas.tex};
       shader.uniforms.nzFootprint={value:new T.Vector4(minWx*k%1,1-(minWy+spanWy)*k%1,spanWx*k,spanWy*k)};
-      shader.uniforms.nzDetailRadius={value:stream.view};
+      shader.uniforms.nzDetailRadius=stream.detailRadius||{value:stream.view};
       shader.fragmentShader='uniform vec4 nzFootprint; uniform sampler2D nzAtlas; uniform float nzDetailRadius;\n'+shader.fragmentShader;
       blend=`
         vec2 parentUV=nzFootprint.xy+vMapUv*nzFootprint.zw;
@@ -345,7 +348,8 @@ function imageryPriority(job,p,aim){
   return d<2.25?d-3:3+d*(job.atlas===imageryFar?.horizon?2:1);
 }
 function imageryPump(){
-  const deadline=performance.now()+1;
+  const busy=imageryPhone||(game.reduceDistance&&game.track?.nation==='nz'&&game.race?.state==='racing');
+  const deadline=performance.now()+(busy?.6:1);
   const farDirty=imageryFar?.dirty.size||imageryFar?.horizon?.dirty.size;
   const ready=(imageryUploads.size||farDirty)&&imageryUploadReady();
   const alternate=imageryUploads.size&&farDirty;
@@ -365,7 +369,7 @@ function imageryPump(){
   if(!imageryJobs.length)return;
   // Only two distinct downloads can start. Select both in one pass,
   // skipping shared, cached and backed-off sources before ranking.
-  if(imageryInflight.size<16){
+  if(imageryInflight.size<(busy?6:16)){
     const p=game.car?.position,now=Date.now();
     const lead=Math.min(160,Math.max(0,game.car?.speed||0)*2.5),yaw=game.car?.yaw||0;
     const aim=p&&imageryFar?.horizon&&imageryMerc(p.x+Math.sin(yaw)*lead,p.z+Math.cos(yaw)*lead);
@@ -383,7 +387,7 @@ function imageryPump(){
       }
     }
     if(first)imageryDecode(first);
-    if(second&&imageryInflight.size<16&&performance.now()<deadline)imageryDecode(second);
+    if(!busy&&second&&imageryInflight.size<16&&performance.now()<deadline)imageryDecode(second);
   }
   // Always allow one ready job to make progress even after a slow upload.
   let painted=0;
@@ -392,7 +396,7 @@ function imageryPump(){
     if(imageryMiss.has(key)){imageryJobs.splice(i,1);continue} // 在线 404 负缓存：直接丢弃，永不补画
     const bmp=imageryBitmaps.get(key);
     if(!bmp)continue;
-    if(painted && (painted>=4||performance.now()>=deadline))break;
+    if(painted && (painted>=(busy?2:4)||performance.now()>=deadline))break;
     painted++;
     if(job.kind==='far'&&imageryFar){
       imageryFarCell(job.atlas||imageryFar,job.entry.tx,job.entry.ty,bmp);

@@ -161,8 +161,11 @@ function suggestHomeScreen(){
   if(!isTouch||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
   try{
     if(localStorage.getItem('shanhai.a2hs'))return;
-    setTimeout(()=>game.race?.message(t('boot.a2hs'),5),2600);
-    localStorage.setItem('shanhai.a2hs','1');
+    setTimeout(()=>{
+      if(game.race?.state==='racing')return;
+      game.race?.message(t('boot.a2hs'),5);
+      try{localStorage.setItem('shanhai.a2hs','1')}catch{}
+    },2600);
   }catch{ /* Storage is optional in offline mode. */ }
 }
 
@@ -241,6 +244,17 @@ async function boot(){
     await nextFrame();
     // Build the traffic grid and audio graph before the first driving frame.
     if(startNow)game.race.start();
+    if(game.track?.nation==='nz'){
+      // compileAsync does not draw the post-processing passes, shadow maps
+      // or upload every texture. Submit the actual view under the loader,
+      // without advancing the simulation or consuming driver input.
+      updateWeather(0);
+      updateCamera(0);
+      if(startNow)updateHUD();
+      updateShadowFrame();
+      game.post.render();
+      await nextFrame();
+    }
     bootStatus(100,t('boot.ready'));
     startFrames(meter);
     setTimeout(()=>$('boot').classList.add('done'),250);

@@ -117,9 +117,11 @@ function bicycleMotionLabel(car){
   if(car.watts>1)return t('mtb.pedal');
   return t(car.speed>.05?'mtb.coast':'mtb.rest');
 }
+let nextDrivingMap=0,nextOverview=0;
 function updateHUD(){if(!game.race||!game.car)return;
+  const folded=game.instruments?.hud?.folded,now=performance.now();
   syncPopupButton();
-  updateHudDistrict(performance.now());updateHudGeo(performance.now());const sp=game.car.spec||CAR_SPECS.c6z06,carTag=tOr('car.'+sp.id+'.tag',sp.tag),isLoop=!!(game.track&&game.track.loop),roam=!!(game.track&&game.track.roam),outLap=!!(isLoop&&game.race.outLap);if(!roam){
+  updateHudDistrict(now);if(!folded)updateHudGeo(now);const sp=game.car.spec||CAR_SPECS.c6z06,carTag=tOr('car.'+sp.id+'.tag',sp.tag),isLoop=!!(game.track&&game.track.loop),roam=!!(game.track&&game.track.roam),outLap=!!(isLoop&&game.race.outLap);if(!roam){
   const curT=outLap?0:isLoop?Math.max(0,game.race.time-(game.race.lapStart||0)):(game.race.time+game.race.penalty),best=bestTime();
   hudTxt($('timing-label'),(isLoop?(outLap?t('hud.outlap'):t('hud.lap',{lap:game.race.lap||1})):t('hud.stageTime'))+' · '+carTag);
   // 暖胎圈（飞行圈发车的助跑段）还没冲线：计时停在 0，过线那刻才起表
@@ -160,7 +162,18 @@ if(roam){
 hudCls($('wrong'),'on',!roam&&game.race.state==='racing'&&Math.abs(game.car.speed)>4&&new T.Vector3(Math.sin(game.car.yaw),0,Math.cos(game.car.yaw)).dot(game.track.samples[game.car.trackIndex].t)<-.35);
 // 比赛名次条（465）：P/圈数/前车差距；计时/漫游/已完赛隐藏（loadStage/race.reset 会清车队，这里兜底藏）
 {const rp=$('race-pos');if(rp){const info=game.rivals&&(game.race.state==='racing'||game.race.state==='countdown')?raceHudInfo():null;if(info){hudCls(rp,'hidden',false);hudTxt(rp,t('hud.racePos',{pos:info.pos,total:info.total,lap:info.lap,laps:info.laps})+(info.gap>0?t('hud.racePos.gap',{gap:info.gap.toFixed(1)}):''))}else hudCls(rp,'hidden',true)}}
-if(drawMap&&!document.body.classList.contains('map-off'))drawMap();if(drawOverview&&!document.body.classList.contains('map-off'))drawOverview();const cpsEl=$('cps');if(cpsEl._nc!==game.race.nextCp){cpsEl._nc=game.race.nextCp;const nodes=cpsEl.children;for(let i=0;i<nodes.length;i++)nodes[i].className=i<game.race.nextCp-1?'done':i===game.race.nextCp-1?'next':''}updateTyreHud();updateTeleHud();updateWeatherHud();syncGarageLive()}
+if(!document.body.classList.contains('map-off')){
+  const nzDrive=game.track?.nation==='nz'&&game.race.state==='racing';
+  if(drawMap&&(!nzDrive||now>=nextDrivingMap)){
+    drawMap();
+    nextDrivingMap=now+(folded?65:32);
+  }
+  if(drawOverview&&!folded&&(!nzDrive||now>=nextOverview)){
+    drawOverview();
+    nextOverview=now+125;
+  }
+}
+const cpsEl=$('cps');if(cpsEl._nc!==game.race.nextCp){cpsEl._nc=game.race.nextCp;const nodes=cpsEl.children;for(let i=0;i<nodes.length;i++)nodes[i].className=i<game.race.nextCp-1?'done':i===game.race.nextCp-1?'next':''}if(!folded)updateTyreHud();updateTeleHud(folded);if(!folded)updateWeatherHud();syncGarageLive()}
 // 轮胎面板（左栏）：四轮温度/胎压按车位四角排布（FL/FR 上排、RL/RR 下排），色温按蓝→绿→红温度轴——冷=冰蓝、窗口=薄荷绿、过热=红
 // 窗口必须带车型 id 与当前路面：配方改窗口中心/宽度、路面再按热机工况降温（485 tyreWindow），
 // 只按胎压算会把软胎/雨胎/砂石胎以及碎石/雪地上的窗口显示错
@@ -195,16 +208,18 @@ if(el._ti!==key){el._ti=key;const wearTxt=settings.wear?t('hud.tyreWear',{n:Math
 const teleCut={d:0,a:0,b:0,e:0};
 // 仪表盘黄牌：迟滞状态（亮起阈值高、熄灭阈值低）+ 多系统同时介入时的缩写标签（E+T 与踏板标签同口径）
 const ltCut={a:false,e:false,t:false},LT_LABEL={A:'ABS',E:'ESC',T:'TC',AE:'A+E',AT:'A+T',ET:'E+T',AET:'A+E+T'};
-function updateTeleHud(){const th=clamp(game.input.state.throttle||0,0,1),br=clamp(demo.on?(game.input.state.brake||0):(game.car.brakePedal||0),0,1);
+function updateTeleHud(folded){const th=clamp(game.input.state.throttle||0,0,1),br=clamp(demo.on?(game.input.state.brake||0):(game.car.brakePedal||0),0,1);
 teleCut.d=th>0?lerp(teleCut.d,game.car?.escCut||0,.22):0;
 teleCut.a=th>0?lerp(teleCut.a,game.car?.tcCut||0,.22):0;
 teleCut.e=lerp(teleCut.e,Math.max(game.car?.escAct||0,game.car?.escCut||0),.25);
 const d=teleCut.d>.02?teleCut.d:0,a=teleCut.a>.02?teleCut.a:0,cut=d+a>0,open=clamp(th*(1-d)*(1-a),0,1);
+if(!folded){
 const pth=$('pedal-th');hudTr(pth,'scaleX('+th.toFixed(3)+')');
 const cutEl=$('pedal-cut');if(cutEl)hudTr(cutEl,'scaleX('+(cut?open.toFixed(3):'0')+')');
 hudTxt($('th-num'),Math.round((cut?open:th)*100)+'%');hudCls($('th-num'),'cut',cut);
 const pedalRow=$('pedal-th').closest('.pedal');if(pedalRow){const tKey=cut?'t'+Math.round(th*100)+'_'+Math.round(open*100)+'_'+Math.round(d*100)+'_'+Math.round(a*100):'0';if(pedalRow._t!==tKey){pedalRow._t=tKey;pedalRow.title=cut?t('hud.pedal.cut',{th:Math.round(th*100),open:Math.round(open*100),d:Math.round(d*100),a:Math.round(a*100)}):t('hud.pedal.open')}}
 hudTr($('pedal-br'),'scaleX('+br.toFixed(3)+')');hudTxt($('br-num'),Math.round(br*100)+'%');
+}
 // 仪表盘 telltale：ABS/ESC/TC 介入时像真车一样闪黄牌（~2.4Hz）。带迟滞（亮起阈值高、熄灭阈值低），临界介入时不抖；
 // HTML 里是单一固定槽位（visibility 常驻占位），亮灭/换字不推挤同一行读数。开关关闭的系统介入量恒 0，灯自然不亮——开关态由顶部芯片表达
 teleCut.b+=((game.car?.absAct||0)-teleCut.b)*.3;
@@ -212,6 +227,7 @@ ltCut.a=teleCut.b>(ltCut.a?.05:.15);ltCut.e=teleCut.e>(ltCut.e?.02:.06);ltCut.t=
 const ltEl=$('lt-hud');if(ltEl){const tag=(ltCut.a?'A':'')+(ltCut.e?'E':'')+(ltCut.t?'T':''),lbl=LT_LABEL[tag]||'';
 hudTxt(ltEl,lbl);hudCls(ltEl,'on',!!lbl);
 const tKey=tag||'0';if(ltEl._t!==tKey){ltEl._t=tKey;ltEl.title=lbl?t('hud.lt.active',{names:[ltCut.a&&t('tb.abs.aria'),ltCut.e&&t('tb.esc.aria'),ltCut.t&&t('tb.tc.aria')].filter(Boolean).join(' + ')}):t('hud.lt.idle')}}
+if(folded)return;
 const deg=(game.car.steerAngle||0)*57.2958;
 hudTr($('steer-mark'),'scaleX('+clamp(-(game.input.state.steer||0),-1,1).toFixed(4)+')');
 hudTxt($('steer-num'),(deg<-0.05?t('hud.steer.r'):deg>0.05?t('hud.steer.l'):'')+Math.abs(deg).toFixed(1)+'°');

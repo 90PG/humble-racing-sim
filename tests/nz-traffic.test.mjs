@@ -550,3 +550,15 @@ test('traffic lifecycle reports stable spawn IDs and explicit switch-off removal
   assert.deepEqual(events.filter(e=>e.type==='remove').map(e=>e.id),ids);
   assert.ok(events.filter(e=>e.type==='remove').every(e=>e.reason==='traffic-off'));
 });
+
+test('solo phone detail limit keeps other journeys in the coarse population',()=>{
+  const t=network();t.road(1,line(0,-1000,0,10,320));
+  const flow=createTraffic({track:t,lanePath,random:()=>.3,...addressFixture(t),ready:()=>true,detailLimit:1});
+  const car={position:{x:1.75,z:0,y:0},trackIndex:100,yaw:0,speed:0};
+  for(let k=0;k<40;k++){
+    flow.tick(.05,k*.05,car,'busy');
+    assert.ok(flow.cars.length<=1);
+  }
+  assert.equal(flow.cars.length,1);
+  assert.ok(flow.population.length>1);
+});

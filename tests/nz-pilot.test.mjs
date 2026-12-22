@@ -448,3 +448,17 @@ test('road room pilot brakes before the next posted limit, manual cars keep inde
   assert.ok(next.speedGoal>8);
   assert.ok(next.speed[8]<=30/3.6+.01);
 });
+
+test('sustained 15 FPS can lower resolution even with fewer than 25 samples',()=>{
+  let ratio=1.65;
+  const game={renderer:{getPixelRatio:()=>ratio,setPixelRatio:r=>ratio=r},
+    race:{state:'racing'},track:{nation:'nz'},post:{resize(){}}};
+  const slow=now=>Array.from({length:18},(_,i)=>({t:now-(17-i)*67,dt:67}));
+  assert.equal(fitRoamResolution(game,slow(3000).slice(-4),3000,0),0);
+  assert.equal(fitRoamResolution(game,slow(3000),3000,0),3000);
+  assert.equal(ratio,1);
+  assert.equal(fitRoamResolution(game,slow(6000),6000,3000),6000);
+  assert.equal(ratio,.8);
+  assert.equal(fitRoamResolution(game,slow(9000),9000,6000),6000);
+  assert.equal(ratio,.8);
+});

@@ -6,6 +6,10 @@ import {clamp,stepDigitalDriving} from "../../simulation/math.mjs";
 export function createKeyboardInput(env){
 function makeInput(){
   const keys=new Set(),pressed=new Set();
+  // A press and release can both be dispatched between two simulation
+  // samples. Keep one edge until update, independently of shortcut events.
+  const taps=new Set();
+  const held=code=>keys.has(code)||taps.has(code);
   const touch={left:false,right:false,gas:false,brake:false,hand:false};
   const digital={steer:0,throttle:0};
   // 骑手重心斜坡状态（键盘 Q·E 的数字整形；模拟量摇杆直接写入 state.lean）。
@@ -24,7 +28,10 @@ function makeInput(){
     if(e.code==='Tab'&&e.target.closest?.('#quick-nav,#bigmap-tp,#bigmap-coord,#bigmap-results'))return; // 坐标与搜索输入框里 Tab 留给原生焦点（不关大地图）
     if(e.code==='Tab'&&['title','finished'].includes(env.game.race?.state))return;
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();
-    if(!keys.has(e.code))pressed.add(e.code);
+    if(!keys.has(e.code)){
+      pressed.add(e.code);
+      if(!e.repeat&&env.game.race?.state==='racing')taps.add(e.code);
+    }
     keys.add(e.code);
   });
   env.addEventListener('keyup',e=>keys.delete(e.code));
@@ -32,17 +39,22 @@ function makeInput(){
   function release(){
     Object.assign(state,{steer:0,throttle:0,throttleTarget:0,brake:0,reverseRequest:false,
       digitalSteer:false,digitalThrottle:false,handbrake:false});
-    keys.clear();pressed.clear();
+    keys.clear();pressed.clear();taps.clear();
     digital.steer=digital.throttle=0;
     lean.x=lean.y=0;
     for(const b of touchButtons){touch[b.dataset.control]=false;b.classList.remove('active')}
   }
   env.addEventListener('blur',release);
   for(const b of touchButtons){
-    const set=value=>{touch[b.dataset.control]=value;b.classList.toggle('active',value)};
+    const set=value=>{
+      const control=b.dataset.control;
+      if(value&&env.game.race?.state==='racing')taps.add(control);
+      touch[control]=value;
+      b.classList.toggle('active',value);
+    };
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(true)});
     b.addEventListener('pointerup',()=>set(false));
-    b.addEventListener('pointercancel',()=>set(false));
+    b.addEventListener('pointercancel',()=>{taps.delete(b.dataset.control);set(false)});
     b.addEventListener('lostpointercapture',()=>set(false));
   }
   // 触屏转向为左右按钮（[data-control="left"/"right"]）：按住即该侧满舵，与键盘 A/D 走同一条数字斜坡，
@@ -51,14 +63,16 @@ function makeInput(){
 
   return {state,release,
     update(dt){
-      const steer=Number(keys.has('KeyD')||keys.has('ArrowRight')||touch.right)
-        -Number(keys.has('KeyA')||keys.has('ArrowLeft')||touch.left);
-      const gas=keys.has('KeyW')||keys.has('ArrowUp')||touch.gas;
-      const brake=keys.has('KeyS')||keys.has('ArrowDown')||touch.brake;
+      const steer=Number(held('KeyD')||held('ArrowRight')||touch.right||taps.has('right'))
+        -Number(held('KeyA')||held('ArrowLeft')||touch.left||taps.has('left'));
+      const gas=held('KeyW')||held('ArrowUp')||touch.gas||taps.has('gas');
+      const braking=keys.has('KeyS')||keys.has('ArrowDown')||touch.brake;
+      const brake=braking||taps.has('KeyS')||taps.has('ArrowDown')||taps.has('brake');
       const gp=env.navigator.getGamepads?.()[0],axis=gp?.axes[0]||0;
       const stick=Math.sign(axis)*clamp((Math.abs(axis)-.14)/.86,0,1);
       const analogGas=gp?.buttons[7]?.value||0,analogBrake=gp?.buttons[6]?.value||0;
-      const handbrake=keys.has('Space')||touch.hand||!!gp?.buttons[0]?.pressed;
+      const handbrake=held('Space')||touch.hand||taps.has('hand')||!!gp?.buttons[0]?.pressed;
+      taps.clear();
       // 骑手重心轴（摩托 Direct Lean 之上的人车分离层）：手柄右摇杆 X/Y 模拟量（同 14% 死区），
       // 键盘 Q（左挂）/ E（右挂）走数字斜坡（3.5/s 打入、6/s 回中——重心移动不该瞬移）。
       // 符号与转向同约定：x 正=挂向内侧（与 state.steer 左正一致，设备向右为正故取负）；
@@ -99,7 +113,7 @@ function makeInput(){
       state.brake=brake?1:analogBrake;
       state.handbrake=handbrake;
       // 倒挡只读取物理刹键：按住刹车且几乎静止即倒。
-      state.reverseRequest=(brake||analogBrake>.05)&&!gas&&analogGas<.02;
+      state.reverseRequest=(braking||analogBrake>.05)&&!gas&&analogGas<.02;
       const gpPause=!!gp?.buttons[9]?.pressed,gpReset=!!gp?.buttons[3]?.pressed;
       if(gpPause&&!this.gpPause)pressed.add('Escape');
       if(gpReset&&!this.gpReset)pressed.add('KeyR');

@@ -160,8 +160,10 @@ function graphForTrips(track){
   return {samples,roads,positions:p,roadOf,samplesNear:track.samplesNear,streets:track.streets,junctionBySample:track.junctionBySample,get reports(){return track.reports}};
 }
 
-export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses,onEvent:emit,role='solo',round=0,occluded,profileCapacity}){
+export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses,onEvent:emit,role='solo',round=0,occluded,profileCapacity,detailLimit=trafficCapacity}){
   if(role==='replica')return trafficReplica(round);
+  // Shared rooms keep the same promotion budget on every host.
+  const detailCapacity=role==='solo'?Math.min(trafficCapacity,Math.max(1,detailLimit|0)):trafficCapacity;
   const shared=role==='host',population=[],cars=[],rendered=[];
   const demand=shared?trafficDemand():null;
   demand?.bind(track);
@@ -747,7 +749,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     let promoted=0;
     for(const c of arrivals){
       if(!c.busLine&&promoted>=2)continue;
-      if(cars.length>=trafficCapacity&&order(c,cars.at(-1))>=0)break;
+      if(cars.length>=detailCapacity&&order(c,cars.at(-1))>=0)break;
       promote(c);
       // A coarse trip has not reserved a turn or a lane change. Only
       // hand it to a lane driver outside those conflict zones.
@@ -759,13 +761,13 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         c.retryAt=elapsed+.65;
         continue;
       }
-      if(cars.length>=trafficCapacity)demote(cars.pop());
+      if(cars.length>=detailCapacity)demote(cars.pop());
       let slot=cars.length;
       while(slot&&order(cars[slot-1],c)>0)slot--;
       cars.splice(slot,0,c);
       if(!c.busLine)promoted++;
     }
-    demand?.detail(cars.length,promoted,trafficCapacity);
+    demand?.detail(cars.length,promoted,detailCapacity);
     for(const c of cars)c.caution=caution;
     advanceTraffic(cars,players,track,time,dt,shared?onEvent:null);
     for(const c of cars){

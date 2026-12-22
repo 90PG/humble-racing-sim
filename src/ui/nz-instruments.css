@@ -196,3 +196,73 @@ body:not(.is-touch) .hud.expanded #g-meter { width:52px; }
   .hud.expanded .map-zoom { right:1px; bottom:2px; }
   .hud.expanded .map-zoom button { width:30px; height:30px; }
 }
+
+/* Keep the centre of the windscreen and both thumb zones clear. */
+.is-touch .hud.folded .toolbar-drive .tb-sep { display:none; }
+.is-touch .hud.folded .road-hud { max-width:240px; background:#11222cc7; border-top-width:1px; }
+.is-touch .hud.folded .road-hud-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.is-touch .hud.folded .mapbox { --map-edge:clamp(78px,27dvh,104px); }
+.is-touch .hud.folded .map-zoom button { height:calc(var(--map-edge) / 2 - 3px); }
+.is-touch .tbtn:not(.active) { background-color:#152935cc; box-shadow:inset 0 0 0 1px #fff2; }
+.is-touch .t-gas:not(.active) { background-color:#33634eda; }
+.is-touch .t-steer { color:#f7f6ed; }
+.is-touch .t-hand { width:var(--pedal-w,64px); height:44px; padding:0; }
+.is-touch #fps-mini {
+  right:var(--right)!important; bottom:calc(var(--bottom) + var(--pedal-h,96px) + 14px)!important;
+  box-sizing:border-box; width:var(--pedal-w,64px)!important; padding:4px 0!important;
+  text-align:center; border:0!important; background:#12232eba!important;
+}
+@media (orientation:portrait) and (max-width:540px) {
+  .is-touch { --steer-w:clamp(54px,17vw,74px); --pedal-w:clamp(50px,15vw,64px); }
+  .is-touch .touch .t-steer { --steer-w:inherit; --steer-h:68px; }
+  .is-touch .t-cam,.is-touch .t-reset {
+    top:auto; bottom:calc(var(--bottom) + 76px); width:var(--steer-w); height:44px;
+    right:auto; padding:0; font-size:12px;
+  }
+  .is-touch .t-cam { left:var(--left); }
+  .is-touch .t-reset { left:calc(var(--left) + var(--steer-w) + 8px); }
+  .is-touch #hud.folded .road-hud {
+    top:calc(var(--sat) + 54px); left:calc(var(--left) + 130px);
+    right:var(--right); max-width:none; height:auto; min-height:32px; padding:6px;
+  }
+  .is-touch #hud.folded .mapbox { --map-edge:86px; }
+  .is-touch #hud.folded .center:has(.count:empty) {
+    inset:calc(var(--sat) + 104px) var(--right) auto calc(var(--left) + 130px);
+  }
+  .is-touch .hud.folded .center-msg { max-width:100%; font-size:11px; }
+  .is-touch .hud.expanded :is(.speedo,.col-right,.road-hud,.map-pair) { display:none; }
+  .is-touch .hud.expanded .stage { left:auto; right:var(--right); top:calc(var(--hud-top) + 8px); width:43vw; }
+  .is-touch .hud.expanded .stage .label { display:none; }
+  .is-touch .hud.expanded .stage-name { font-size:12px; }
+  .is-touch .hud.expanded .tyrebox { width:42vw; }
+  .is-touch .hud.expanded .tyrecomp-btn { min-height:32px; }
+  .is-touch .hud.expanded .tyrecomp-btn i { display:none; }
+  .is-touch .hud.expanded .col-left { top:calc(var(--hud-top) + 8px); bottom:auto; }
+  .is-touch .hud.expanded .toolbar-drive { flex-wrap:wrap; }
+  .is-touch .hud.expanded .assist-controls { order:1; width:100%; }
+  .is-touch .hud.expanded .assist-controls button { flex:1; }
+  .is-touch .hud.expanded #hud-pause { margin-left:auto; }
+  .is-touch .hud.expanded .toolbar-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .is-touch .hud.expanded .toolbar .tctl { min-height:42px; }
+  .is-touch .hud.expanded .toolbar .tb-sep { display:none; }
+}
+@media (max-width:360px) and (orientation:portrait) {
+  body.is-touch:not(.paused) .folded .toolbar-drive .tctl { padding-inline:4px; }
+  .is-touch #hud.folded .speedo { width:100px; padding-inline:3px; }
+  .is-touch #hud.folded .speed { font-size:21px; }
+}
+
+@media (orientation:landscape) and (max-height:420px) {
+  .is-touch .hud.expanded :is(.map-pair,.col-right,.speedo,.road-hud) { display:none; }
+  .is-touch .hud.expanded .toolbar { flex-direction:column; gap:5px; }
+  .is-touch .hud.expanded .toolbar-drive { width:100%; }
+  .is-touch .hud.expanded .toolbar .tctl { min-height:40px; flex:1 0 auto; padding-inline:9px; }
+  .is-touch .hud.expanded .stage { top:var(--hud-top); max-width:31vw; }
+  .is-touch .hud.expanded .stage-geo { display:none; }
+  .is-touch .hud.expanded .col-left {
+    top:var(--hud-top); left:calc(var(--left) + 32vw); bottom:auto;
+    display:flex; width:auto; gap:4px;
+  }
+  .is-touch .hud.expanded .tyrebox { width:clamp(123px,22vw,190px); }
+  .is-touch .hud.expanded .tyrecomp-btn { min-height:34px; }
+}

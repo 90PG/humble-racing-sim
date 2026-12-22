@@ -133,6 +133,16 @@ function nzStartupMeshes(geo){
   batch.add(new T.Mesh(geo,navRibbonMaterial()),new T.InstancedMesh(geo,nzStreetTreeMaterial(),1));
   batch.add(new T.Mesh(geo,cityTunnelMaterial()),
     new T.InstancedMesh(geo,asset('mat:railS',()=>propMat(.55,.4)),1));
+  // Civilian models are baked lazily. Compile both the painted instance
+  // and the plain trim variant before a new vehicle enters the camera.
+  {
+    for(const painted of [false,true]){
+      const mat=asset('mat:nz-fleet-'+painted,()=>new T.MeshStandardMaterial({vertexColors:true}));
+      const car=new T.InstancedMesh(geo,mat,1);
+      if(painted)car.setColorAt(0,new T.Color());
+      batch.add(car);
+    }
+  }
   const {metal,glass}=RallyRuntime.nzSignalMaterials(T,asset);
   const lens=new T.InstancedMesh(geo,glass,1);
   lens.setColorAt(0,new T.Color());
@@ -194,10 +204,12 @@ game.sun=new T.DirectionalLight(0xffdfae,3.8);game.sun.position.set(-90,130,-65)
 // 切画质不重编译全场景 shader：castShadow 恒为 true（避免 NUM_DIR_LIGHT_SHADOWS 宏变化触发全场景重编译，
 // Safari 实测一卡 2.1s），改用阴影贴图尺寸/视锥范围/刷新频率降载；Safari 不开 HalfFloat MSAA（WebKit 慢路径）
 let appliedShadowSize=0,appliedShadowExt=0;
-function applyQuality(){if(!game.renderer)return;const q=settings.quality,safari=typeof isSafari!=='undefined'&&isSafari;
-  game.renderer.setPixelRatio(Math.min(devicePixelRatio,q==='high'?1.65:q==='medium'?1.25:1));
+function applyQuality(maxRatio=Infinity){if(!game.renderer)return;const q=settings.quality,safari=typeof isSafari!=='undefined'&&isSafari;
+  game.renderer.setPixelRatio(Math.min(devicePixelRatio,maxRatio,q==='high'?1.65:q==='medium'?1.25:1));
   if(game.sun){const size=q==='high'?2048:q==='medium'?1024:512,ext=q==='high'?62:q==='medium'?50:36;
-    game.sun.castShadow=true;
+    // Fixed for the session to avoid recompiling shaders on quality changes.
+    // Contact shadows stay on the ground under the vehicles.
+    game.sun.castShadow=!nzPhone;
     // 阴影痤疮修复：法线偏移必须随画质 ≥ 阴影像素的世界尺寸（2*ext/size）。旧固定值 0.035 时，
     // 桥板顶面（贴在铺装下 1-3cm）在路面上啃出与阴影网格同周期的横向波纹——桥面路段整条路都带棱纹。
     game.sun.shadow.normalBias=(2*ext/size)*1.5;
@@ -205,7 +217,7 @@ function applyQuality(){if(!game.renderer)return;const q=settings.quality,safari
     if(ext!==appliedShadowExt){appliedShadowExt=ext;const c=game.sun.shadow.camera;c.left=-ext;c.right=ext;c.top=ext;c.bottom=-ext;c.updateProjectionMatrix()}
     game.renderer.shadowMap.needsUpdate=true}
   game.renderer.setSize(innerWidth,innerHeight);
-  if(game.post){const samples=q==='high'&&!safari?2:0;if(game.post.sceneTarget.samples!==samples){game.post.sceneTarget.samples=samples;game.post.sceneTarget.dispose();game.post.resize()}}}
+  if(game.post){const samples=q==='high'&&!safari&&!nzPhone?2:0;if(game.post.sceneTarget.samples!==samples){game.post.sceneTarget.samples=samples;game.post.sceneTarget.dispose()}game.post.resize()}}
 function measureHudTop(){
   // HUD 顶部基准跟着量出来的工具栏底边走（内联值覆盖 :root 的静态 calc）：工具栏在窄屏/长按钮名下会换行到两行，
   // iPhone/iPad 浏览器的地址栏又随时伸缩——写死的 64px 会让赛段/计时面板顶进工具栏第二行，挤压从根上消失
@@ -301,9 +313,9 @@ function addSky(){
 // 8 位目标最高亮度为 1，永远达不到 1.05 的泛光门槛。跳过三个全屏通道，空采样器返回黑色。
 // Limit outlier highlights before the quarter-resolution blur spreads a
 // single hot terrain pixel over the whole kernel. Keep the scene in HDR.
-function makePost(){const hdr=game.renderer.extensions.has('EXT_color_buffer_float'),type=hdr?T.HalfFloatType:T.UnsignedByteType,sceneTarget=new T.WebGLRenderTarget(1,1,{type,depthBuffer:true}),bright=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false}),blur=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false});const quadScene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2));quadScene.add(quad);const vertex='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';const brightMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:sceneTarget.texture}},vertexShader:vertex,fragmentShader:'varying vec2 vUv;uniform sampler2D tInput;void main(){vec3 c=texture2D(tInput,vUv).rgb;float l=max(c.r,max(c.g,c.b));float w=smoothstep(1.05,1.8,l);gl_FragColor=vec4(c*(w*min(1.,8./max(l,.001))),1.);}'});const blurMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:null},dir:{value:new T.Vector2()}},vertexShader:vertex,fragmentShader:'varying vec2 vUv;uniform sampler2D tInput;uniform vec2 dir;void main(){vec3 c=texture2D(tInput,vUv).rgb*.227027;c+=texture2D(tInput,vUv+dir*1.384615).rgb*.316216;c+=texture2D(tInput,vUv-dir*1.384615).rgb*.316216;c+=texture2D(tInput,vUv+dir*3.230769).rgb*.070270;c+=texture2D(tInput,vUv-dir*3.230769).rgb*.070270;gl_FragColor=vec4(c,1.);}'});const composite=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tScene:{value:sceneTarget.texture},tBloom:{value:hdr?bright.texture:null}},vertexShader:vertex,fragmentShader:`varying vec2 vUv;uniform sampler2D tScene,tBloom;void main(){vec3 c=texture2D(tScene,vUv).rgb+texture2D(tBloom,vUv).rgb*.22;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.09);c*=1.-smoothstep(.35,.82,distance(vUv,vec2(.5)))*.23;gl_FragColor=vec4(c,1.);#include <tonemapping_fragment>
+function makePost(){const hdr=game.renderer.extensions.has('EXT_color_buffer_float'),bloom=hdr&&!nzPhone,type=hdr?T.HalfFloatType:T.UnsignedByteType,sceneTarget=new T.WebGLRenderTarget(1,1,{type,depthBuffer:true}),bright=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false}),blur=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false});const quadScene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2));quadScene.add(quad);const vertex='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';const brightMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:sceneTarget.texture}},vertexShader:vertex,fragmentShader:'varying vec2 vUv;uniform sampler2D tInput;void main(){vec3 c=texture2D(tInput,vUv).rgb;float l=max(c.r,max(c.g,c.b));float w=smoothstep(1.05,1.8,l);gl_FragColor=vec4(c*(w*min(1.,8./max(l,.001))),1.);}'});const blurMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:null},dir:{value:new T.Vector2()}},vertexShader:vertex,fragmentShader:'varying vec2 vUv;uniform sampler2D tInput;uniform vec2 dir;void main(){vec3 c=texture2D(tInput,vUv).rgb*.227027;c+=texture2D(tInput,vUv+dir*1.384615).rgb*.316216;c+=texture2D(tInput,vUv-dir*1.384615).rgb*.316216;c+=texture2D(tInput,vUv+dir*3.230769).rgb*.070270;c+=texture2D(tInput,vUv-dir*3.230769).rgb*.070270;gl_FragColor=vec4(c,1.);}'});const composite=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tScene:{value:sceneTarget.texture},tBloom:{value:bloom?bright.texture:null}},vertexShader:vertex,fragmentShader:`varying vec2 vUv;uniform sampler2D tScene,tBloom;void main(){vec3 c=texture2D(tScene,vUv).rgb+texture2D(tBloom,vUv).rgb*.22;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.09);c*=1.-smoothstep(.35,.82,distance(vUv,vec2(.5)))*.23;gl_FragColor=vec4(c,1.);#include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`.replace(';#include',';\n#include')});const draw=(mat,target)=>{quad.material=mat;game.renderer.setRenderTarget(target);game.renderer.render(quadScene,quadCamera)};return{sceneTarget,resize(){const s=game.renderer.getDrawingBufferSize(new T.Vector2());sceneTarget.setSize(s.x,s.y);const w=Math.max(1,Math.floor(s.x/4)),h=Math.max(1,Math.floor(s.y/4));bright.setSize(w,h);blur.setSize(w,h)},render(mark){const run=mark||((n,f)=>f());run('r.scene',()=>{game.renderer.setRenderTarget(sceneTarget);game.renderer.render(game.scene,game.camera)});if(hdr)run('r.bloom',()=>{draw(brightMat,bright);blurMat.uniforms.tInput.value=bright.texture;blurMat.uniforms.dir.value.set(1/bright.width,0);draw(blurMat,blur);blurMat.uniforms.tInput.value=blur.texture;blurMat.uniforms.dir.value.set(0,1/bright.height);draw(blurMat,bright)});run('r.comp',()=>draw(composite,null))}}}
+}`.replace(';#include',';\n#include')});const draw=(mat,target)=>{quad.material=mat;game.renderer.setRenderTarget(target);game.renderer.render(quadScene,quadCamera)};return{sceneTarget,resize(){const s=game.renderer.getDrawingBufferSize(new T.Vector2());sceneTarget.setSize(s.x,s.y);const w=Math.max(1,Math.floor(s.x/4)),h=Math.max(1,Math.floor(s.y/4));bright.setSize(w,h);blur.setSize(w,h)},render(mark){const run=mark||((n,f)=>f());run('r.scene',()=>{game.renderer.setRenderTarget(sceneTarget);game.renderer.render(game.scene,game.camera)});if(bloom)run('r.bloom',()=>{draw(brightMat,bright);blurMat.uniforms.tInput.value=bright.texture;blurMat.uniforms.dir.value.set(1/bright.width,0);draw(blurMat,blur);blurMat.uniforms.tInput.value=blur.texture;blurMat.uniforms.dir.value.set(0,1/bright.height);draw(blurMat,bright)});run('r.comp',()=>draw(composite,null))}}}
 // 固定 8 个路面光源槽位，按车辆附近已加载的灯杆更新。省去逐灯渲染及阴影贴图。
 function updateStreetLights(dt){
   const L=cityLight;

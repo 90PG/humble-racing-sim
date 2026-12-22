@@ -9,16 +9,20 @@ export function fitRoamResolution(game,samples,now,lastChange){
   const {renderer,post,track,race}=game;
   if(track?.nation!=='nz'||race?.state!=='racing'||!renderer||!post)return lastChange;
   const ratio=renderer.getPixelRatio();
-  if(ratio<=1)return lastChange;
+  if(ratio<=.8)return lastChange;
   if(now-lastChange<2500)return lastChange;
-  let late=0,frames=0;
+  let late=0,frames=0,duration=0;
   for(let i=samples.length-1;i>=0&&samples[i].t>now-1250;i--){
-    if(samples[i].dt>=150)continue;
+    if(samples[i].dt>=250)continue;
+    duration+=samples[i].dt;
     frames++;
     if(samples[i].dt>24)late++;
   }
-  if(frames<25||late<4||late<frames*.05)return lastChange;
-  renderer.setPixelRatio(ratio>1.4?1.35:1);
+  // At 15 FPS the entire window contains fewer than 20 frames.
+  const sustained=frames>=5&&duration>=950&&late>=frames*.6;
+  if(!sustained&&(frames<25||late<4||late<frames*.05))return lastChange;
+  if(ratio<=1&&(!sustained||duration/frames<30))return lastChange;
+  renderer.setPixelRatio(ratio<=1?.8:ratio>1.4&&!sustained?1.35:1);
   post.resize();
   return now;
 }
@@ -35,7 +39,16 @@ export function makeFpsMeter({game,params,applyQuality,toggleRoads,getStream,isS
   box.innerHTML='<div id="fps-title" style="color:#f4c96b;font-weight:700;margin-bottom:2px">FPS</div><div id="fps-sub" style="opacity:.85;margin-bottom:3px"></div><div id="fps-tele" style="opacity:.85;margin-top:3px;white-space:pre"></div><div id="fps-scene" style="opacity:.85;margin-top:2px;white-space:pre"></div><div id="fps-slow" style="opacity:.75;margin-top:2px;font-size:10px"></div>';
   box.appendChild(canvas);document.body.appendChild(box);
   const title=box.querySelector('#fps-title'),sub=box.querySelector('#fps-sub'),tele=box.querySelector('#fps-tele'),sceneEl=box.querySelector('#fps-scene'),slow=box.querySelector('#fps-slow'),samples=[],marks=[],bucketMs=250,windowMs=60000,timings={};
-  let last=performance.now(),lastDraw=last,lastReset=last,lastScan=0,sceneInfo='',shown=params.get('fps')==='1',slowMs=0;
+  const mini=params.get('fps')==='mini';
+  if(mini){
+    box.id='fps-mini';
+    box.replaceChildren(title);
+    box.style.width='auto';
+    box.style.right='calc(env(safe-area-inset-right, 0px) + 10px)';
+    box.style.bottom='50%';
+    title.style.marginBottom='0';
+  }
+  let last=performance.now(),lastDraw=last,lastReset=last,lastScan=0,sceneInfo='',shown=mini||params.get('fps')==='1',slowMs=0;
   box.style.display=shown?'block':'none';
   const setShow=v=>{shown=v;box.style.display=shown?'block':'none'};
   const kfmt=n=>n>=1e4?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1)+'k':String(Math.round(n));
@@ -106,11 +119,11 @@ export function makeFpsMeter({game,params,applyQuality,toggleRoads,getStream,isS
       lastChange=fitRoamResolution(game,samples,now,lastChange);
       let duration=0,count=0;
       for(let i=samples.length-1;i>=0&&samples[i].t>now-5000;i--){
-        if(samples[i].dt>=150)continue;
+        if(samples[i].dt>=(game.track?.nation==='nz'?250:150))continue;
         duration+=samples[i].dt;
         count++;
       }
-      if(game.track?.nation==='nz'&&count>30&&elapsed<1000){
+      if(game.track?.nation==='nz'&&(count>30||count>=5&&duration>=1000)&&elapsed<1000){
         const mean=duration/count;
         pressure=Math.min(2000,Math.max(0,pressure+(mean>18?elapsed:mean<17?-elapsed*.5:0)));
         if(pressure>=1500)game.reduceDistance=true;
@@ -122,13 +135,21 @@ export function makeFpsMeter({game,params,applyQuality,toggleRoads,getStream,isS
         const lower={high:'medium',medium:'low'}[settings.quality];
         if(lower){
           settings.quality=lower;
-          applyQuality();
+          // A quality downgrade must not undo a smaller driving framebuffer.
+          applyQuality(game.track?.nation==='nz'?game.renderer?.getPixelRatio():undefined);
           game.race?.message?.(t('fps.slowdown',{q:lower}),2.5);
         }
         slowMs=0;
       }
     }
-    if(shown){if(now-lastScan>2000)scanScene(now);draw(now)}
+    if(shown&&mini){
+      let count=0,ms=0;
+      for(let i=samples.length-1;i>=0&&samples[i].t>now-1000;i--){
+        ms+=samples[i].dt;
+        count++;
+      }
+      if(ms)title.textContent=Math.round(1000*count/ms)+' FPS';
+    }else if(shown){if(now-lastScan>2000)scanScene(now);draw(now)}
   };
   host.addEventListener('keydown',e=>{if(e.code==='F3'){e.preventDefault();setShow(!shown)}else if(e.code==='F4'){e.preventDefault();toggleRoads()}});
   return {

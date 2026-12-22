@@ -99,7 +99,7 @@ function bakeModel(T,model,shape){
   return result;
 }
 
-export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regions=[]}){
+export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regions=[],compact=false}){
   const meshes=[],dummy=new T.Object3D(),paint=new T.Color();
   const colors=[0xdce0e0,0x53738c,0x8e3031,0x395349,0x727b82,0xe6dcc9,
     0x252c36,0x254477,0xb3884a,0xc5c7c9,0xe8e8e3,0x9bafbc];
@@ -205,6 +205,14 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
   const farBody=farBatch('far simplified body',farBodyGeo);
   const farCabin=farBatch('far simplified cabin',farCabinGeo);
   const farBatches=[farBody,farCabin];
+  // Opaque, depth-writing batches for distant phone traffic. Keep the
+  // optional translucent far-journey layer independent.
+  const distant=compact?{
+    shell:batch('distant shell',farBodyGeo,new T.MeshLambertMaterial(),capacity),
+    glass:batch('distant glass',farCabinGeo,new T.MeshLambertMaterial({color:0x435262}),capacity),
+    front:light('distant headlamps',.32,.13,0xfff8dc,capacity*2),
+    rear:light('distant tail lamps',.29,.13,0xf33121,capacity*2)
+  }:null;
   const planes=new WeakMap();
   function pavement(c){
     if(!planes.has(c))planes.set(c,{x:Infinity,z:Infinity});
@@ -313,6 +321,26 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     for(const c of cars){
       if(c.lod==='far'){
         farPose(c,player);
+        continue;
+      }
+      if(distant&&!c.trailer&&!c.body&&c.halfLength<3&&!shapes[c.type]?.bike&&
+         (c.x-player.x)**2+(c.z-player.z)**2>95**2){
+        dummy.position.set(c.x-player.x,c.y+.035,c.z-player.z);
+        dummy.rotation.set(0,c.yaw,0,'YXZ');
+        dummy.scale.set(c.halfWidth/.93,1,c.halfLength/2.2);
+        dummy.updateMatrix();
+        const {shell,glass,front,rear}=distant;
+        shell.setColorAt(shell.count,paint.set(fleetColor(c.type,c.style)));
+        shell.setMatrixAt(shell.count++,dummy.matrix);
+        glass.setMatrixAt(glass.count++,dummy.matrix);
+        for(const side of [-1,1]){
+          if(lamps>.12)lens(front,side*.63,.59,2.21);
+          if(lamps>.12||c.braking)lens(rear,side*.63,.59,-2.21);
+        }
+        if(c.indicator&&(time+c.id*.1)%.74<.37){
+          lens(blink,c.indicator*.86,.59,-2.21);
+          lens(blink,c.indicator*.86,.59,2.21);
+        }
         continue;
       }
       const group=fleet.get(c.type)??build(c.type);

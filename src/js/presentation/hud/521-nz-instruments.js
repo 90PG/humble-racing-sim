@@ -411,11 +411,11 @@ function createGForceDial(dial){
   };
 }
 
-// Only the short landscape driving view folds. The pause map and desktop
+// Phones in either orientation fold. The pause map and desktop
 // keep their full toolbars, and the saved choice of instruments is unchanged.
 function bindDrivingHud(){
   const hud=$('hud'),more=$('hud-more'),map=$('hud-map');
-  const small=matchMedia('(orientation: landscape) and (max-height: 680px)');
+  const small=matchMedia('(orientation: landscape) and (max-height: 680px), (max-width: 540px) and (pointer: coarse)');
   function show(expanded){
     hud.classList.toggle('folded',small.matches&&!expanded);
     hud.classList.toggle('expanded',small.matches&&expanded);

@@ -1546,7 +1546,9 @@ function makeNationWorld(cfg){
     let deadline;
     const work=make(()=>performance.now()>=deadline);
     while(!live||live()){
-      deadline=performance.now()+(live?2.5:12);
+      // Live background rebuilds compete with input, streaming and drawing.
+      // Keep the larger slice during transfers, when the old view is frozen.
+      deadline=performance.now()+(!live?12:arriving?2.5:1);
       const part=work.next();
       if(part.done)return part.value;
       if(live)await new Promise(done=>RallyRuntime.scheduleFrame(done,arriving?4:45));

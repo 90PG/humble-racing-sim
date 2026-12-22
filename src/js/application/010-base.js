@@ -15,6 +15,10 @@ const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60),ms=Mat
 const isTouch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 // Safari（macOS/iPadOS/iOS）：WebGL 纹理上传与 HalfFloat MSAA 走慢路径，影像画布与后处理据此降载
 const isSafari=typeof navigator!=='undefined'&&/Safari/.test(navigator.userAgent||'')&&!/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent||'');
+// Keep desktop Safari and iPads on their existing profile. The URL override
+// lets a phone compare the two paths without changing saved preferences.
+const nzPhone=!!window.WELLINGTON_HD&&(params.has('phone')?
+  params.get('phone')==='1':/iPhone/.test(navigator.userAgent||''));
 document.body.classList.toggle('is-touch',isTouch);
 document.body.classList.toggle('debug',DEBUG);
 $('touch').classList.toggle('on',isTouch);

@@ -209,3 +209,37 @@ test('full digital steering stays controllable on ice at speed',()=>{
     assert.ok(car.yaw>.12&&car.speed>22,id);
   }
 });
+
+test('driving taps between frames survive once, without a stale reverse request or stuck keys',()=>{
+  const events={},pointer={},button={dataset:{control:'left'},classList:{toggle(){},remove(){}},
+    addEventListener:(name,fn)=>pointer[name]=fn};
+  const input=createKeyboardInput({
+    game:{race:{state:'racing'}},navigator:{},document:{querySelectorAll:()=>[button]},
+    $:()=>null,addEventListener:(name,fn)=>events[name]=fn
+  });
+  function tap(code){
+    events.keydown({target:{},code,preventDefault(){}});
+    events.keyup({code});
+  }
+  tap('KeyW');tap('ArrowRight');
+  let s=input.update(.05);
+  assert.equal(s.throttleTarget,1);
+  assert.ok(s.steer<0);
+  s=input.update(.05);
+  assert.equal(s.throttleTarget,0);
+  assert.equal(Math.abs(s.steer),0);
+  tap('ArrowDown');
+  s=input.update(.05);
+  assert.equal(s.brake,1);
+  assert.equal(s.reverseRequest,false);
+  assert.equal(input.update(.05).brake,0);
+  pointer.pointerdown({preventDefault(){}});
+  pointer.pointerup();
+  pointer.lostpointercapture();
+  assert.ok(input.update(.05).steer>0);
+  pointer.pointerdown({preventDefault(){}});
+  pointer.pointercancel();
+  assert.equal(Math.abs(input.update(.05).steer),0);
+  tap('Space');events.blur();
+  assert.equal(input.update(.05).handbrake,false);
+});

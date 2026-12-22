@@ -4,9 +4,14 @@
 // 已加载集合 = 车后 300 m ~ 车前 600 m 的沿路块 ∪ 空间上离车 300 m 内的任何块（盘山道上下层都有树）
 // + 可见半径内的地形瓦片。每帧按时间预算跑生成器；出窗（带 80 m 滞回）卸载。
 const MTN_CELL=260,MTN_CAP=120;
+function streamView(base,q){
+  // Match the phone's low-quality terrain to the 300 m local road window.
+  if(q==='low'&&typeof nzPhone!=='undefined'&&nzPhone)return Math.min(base*.7,300);
+  return base*(q==='low'?.7:q==='medium'?.85:1);
+}
 function makeStream(){
-  const st=game.stageDef,q=settings.quality,view=(st.view||620)*(q==='low'?.7:q==='medium'?.85:1);
-  const S={view:view,budget:6,deadline:0,tiles:new Map(),chunks:new Map(),jobs:[],obstacleCells:new Map(),lakes:[],cornerEv:roamCornerEvents(),root:new T.Group(),tileRoot:new T.Group(),chunkRoot:new T.Group(),wantChunks:new Set(),keepChunks:new Set(),wantTiles:new Set(),lastWant:-1e9,wx:1e9,wz:1e9,_near:[],rng:mulberry32((stageSeed^0x5bd1e995)>>>0),pcx:1e9,pcz:1e9,extra:[],guides:[],clouds:[],birds:null,mtn:null,far:null,mtnAx:1e9,mtnAz:1e9,geos:[]};
+  const baseView=game.stageDef.view||620,view=streamView(baseView,settings.quality);
+  const S={baseView,view,detailRadius:{value:view},budget:6,deadline:0,tiles:new Map(),chunks:new Map(),jobs:[],obstacleCells:new Map(),lakes:[],cornerEv:roamCornerEvents(),root:new T.Group(),tileRoot:new T.Group(),chunkRoot:new T.Group(),wantChunks:new Set(),keepChunks:new Set(),wantTiles:new Set(),lastWant:-1e9,wx:1e9,wz:1e9,_near:[],rng:mulberry32((stageSeed^0x5bd1e995)>>>0),pcx:1e9,pcz:1e9,extra:[],guides:[],clouds:[],birds:null,mtn:null,far:null,mtnAx:1e9,mtnAz:1e9,geos:[]};
   S.root.add(S.tileRoot,S.chunkRoot);game.scene.add(S.root);game.track.obstacleGrid=S.obstacleCells;game.track.gates=[];
   return S;
 }
@@ -79,7 +84,7 @@ async function prepareStreamWindow(track,api,current,prepareRoute,arriving=false
     while(current()&&stream===S){
       const ready=withStreamWindow(next,()=>{
         const {x,z}=(typeof carFocus==="function"?carFocus():game.car).position;
-        next.deadline=performance.now()+2.5;
+        next.deadline=performance.now()+(arriving?2.5:1.25);
         // Recheck the footprint each frame as the car continues moving.
         // Start with the same road footprint as the live queue. At
         // 200 km/h this leaves over five seconds for the next chunks.
@@ -251,8 +256,9 @@ function streamQueue(S,cx,cz){
   jobs.sort((a,b)=>a.prio-b.prio).reverse();
 }
 function streamSweep(S,cx,cz){
-  const keepR=S.view+80;
-  let spare=game.track.nation==='nz'?6:0;
+  const phone=typeof nzPhone!=='undefined'&&nzPhone;
+  const keepR=S.view+(phone?48:80);
+  let spare=game.track.nation==='nz'?(phone?2:6):0;
   let unloaded=0;
   for(const [key,t] of S.tiles){
     if(unloaded>=2)break;
@@ -318,7 +324,19 @@ function streamTick(focus=game.car){
   }
   const now=performance.now();
   const cruising=game.track.nation==='nz'&&S.budget===6;
-  S.deadline=now+(cruising?2.4:S.budget);
+  const busy=cruising&&game.reduceDistance;
+  if(cruising&&S.baseView){
+    // Keep the road and collision windows intact. Existing terrain materials
+    // share the radius so their fade follows the new tile boundary.
+    const target=streamView(S.baseView,settings.quality);
+    S.view=S.detailRadius.value=busy?Math.min(target,Math.max(300,target*.85)):target;
+  }
+  const phone=typeof nzPhone!=='undefined'&&nzPhone;
+  // Reserve time for rendering and input on high-refresh displays. Keep
+  // the full budget for the road immediately under a moving car.
+  const here=cruising&&S.chunks.get(Math.floor(focus.trackIndex/LONG_CHUNK));
+  const budget=here?.done?(busy?1:1.25):busy?1.4:phone?1.8:2.4;
+  S.deadline=now+(cruising?budget:S.budget);
   const cx=focus.position.x,cz=focus.position.z,ci=Math.max(0,focus.trackIndex|0);
   if(game.track.nation==='japan')streamTsukuba(S,cx,cz);
   if((cx-S.pcx)**2+(cz-S.pcz)**2>60*60){
