@@ -24,8 +24,8 @@ CarSensor 当期车型目录图用于核对外形和仪表布局，照片未单�
 
 ## 市售车加速标定
 
-[《Car Graphic》路试（Shinoda Automobile 转述的长期测试）](https://www.shinodaautomobile.com/Details/49y37bvh6hkm7yqeqpg8e5gvnq)记录的 0–100 km/h 为 4.9 秒，静止起步 400 米为 13.2 秒。R32 与 R34 的数据来自不同场次。标定保留目录中的质量、齿比和发动机峰值，按两项成绩估算起步与换挡参数、扭矩曲线中间点、传动效率和转动惯量。
+[《Car Graphic》路试（Shinoda Automobile 转述的长期测试）](https://www.shinodaautomobile.com/Details/49y37bvh6hkm7yqeqpg8e5gvnq)记录的 0–100 km/h 为 4.9 秒，静止起步 400 米为 13.2 秒。R32 与 R34 的数据来自不同场次。标定保留目录中的质量、齿比和发动机峰值，按[日产手册](../../gt-r-powertrains.md)读取扭矩曲线，结合两项成绩估算起步与换挡参数、传动效率和转动惯量。
 
-游戏内用原厂配置、干燥柏油、最佳胎温和驾驶辅助，从静止全油门起步。[物理基线](../../physics-baseline.json)中 0–100 km/h 为 4.94 秒，80–120 km/h 连续加速为 3.27 秒。[直线回归测试](../../../tests/skyline-gtr.test.mjs)中 400 米用时 13.24 秒。
+游戏内用原厂配置、干燥柏油、最佳胎温和驾驶辅助，从静止全油门起步。[物理基线](../../physics-baseline.json)中 0–100 km/h 为 4.94 秒，80–120 km/h 连续加速为 3.28 秒。[直线回归测试](../../../tests/skyline-gtr.test.mjs)中 400 米用时 13.24 秒。
 
 [返回车型索引](../README.md)

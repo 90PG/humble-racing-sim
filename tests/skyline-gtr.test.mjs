@@ -21,6 +21,23 @@ function standingRun(spec,hz){
   assert.fail(spec.id+' did not finish the standing 400 m');
 }
 
+// Approximate readings from the stock traces in reference/gt-r-powertrains.md.
+// Check the low end and high-rpm taper independently of the advertised peaks.
+test('stock GT-R torque follows the road-car charts between rated points',()=>{
+  const traces={
+    r32:[[1600,201],[2400,254],[3200,314],[4000,349],[5200,346],[6000,322],[7200,273]],
+    sport95:[[1600,208],[2400,264],[3200,319],[4000,357],[5200,347],[6000,321],[7200,270]],
+    r34:[[1600,206],[2400,267],[3200,333],[4000,387],[5200,361],[6000,324],[7200,271]],
+    r35:[[1200,312],[1600,365],[2000,483],[2400,534],[2800,574],[5600,581],[6000,557],[7000,478]],
+  };
+  for(const [id,points] of Object.entries(traces)){
+    for(const [rpm,nm] of points){
+      const torque=sim.engineTorque(rpm,sim.CAR_SPECS[id]);
+      assert.ok(Math.abs(torque-nm)<=5,id+' at '+rpm+' rpm: '+torque+' Nm');
+    }
+  }
+});
+
 // Car Graphic road tests (see each model's README). Measure from rest, without rollout.
 for(const [id,target400] of [['r32',13.2],['r34',13.1]]){
   test(id+' stock acceleration matches both road test intervals',()=>{
@@ -32,7 +49,9 @@ for(const [id,target400] of [['r32',13.2],['r34',13.1]]){
       for(const key of Object.keys(result))assert.ok(Math.abs(result[key]-repeat[key])<.002,key+' at '+hz+' Hz');
     }
   });
+}
 
+for(const id of ['r32','sport95','r34']){
   test(id+' reflects engine inertia only through an engaged gear',()=>{
     const sp=sim.CAR_SPECS[id],car=sim.planCar(sp);
     car.pedal=1;
