@@ -2408,6 +2408,29 @@ test('UZS186 bonnet meets the lens crown and the door crease levels off before t
   }
 });
 
+test('SQ7 doors stay flat into the rear quarter and the lamp return has no diagonal crease',()=>{
+  const {shell}=models.sq7;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const panel=(y,z)=>{
+      ray.set(new T.Vector3(2*side,y,z),new T.Vector3(-side,0,0));
+      return ray.intersectObject(shell.children[0])[0];
+    };
+    for(const z of [-.94,0,.94])for(const y of [.42,.67,.98]){
+      mm(panel(y,z).point.x*side,960,'SQ7 door plane');
+    }
+    for(const z of [-1.26,-1.5,-1.83])mm(panel(.97,z).point.x*side,960,'SQ7 above arch');
+    // Probe opposite corners of each flat return between the bumper and lamp.
+    for(const [bottom,top,near,far] of [[.5,.7,-2.04,-2.18],[.77,.92,-2.04,-2.18],[.98,1.045,-1.94,-2.07]]){
+      const n=panel(bottom,near).face.normal;
+      for(const y of [bottom,top])for(const z of [near,far]){
+        assert.ok(n.dot(panel(y,z).face.normal)>.99999,'SQ7 quarter '+[side,y,z]);
+      }
+    }
+  }
+});
+
 test('SQ7 lens tips sweep along the fenders and the grille has no crossbars',()=>{
   const {shell}=models.sq7,shape=CAR_SHAPES.sq7;
   const {head}=shell.userData.headlamps;
@@ -2880,6 +2903,10 @@ test('early DC5 keeps the scalloped lamps, low rear plate and two seated wing su
       assert.ok(hits[0].point.y>1.19&&hits[0].point.y<1.24);
       if(count===2)assert.ok(hits[1].point.y>.98&&hits[1].point.y<1.04);
     }
+  }
+  for(const x of [-.03,.03]){
+    assert.equal(visible(x,.636,1).color.getHex(),0xe31e32);
+    assert.equal(visible(x,.875,-1).color.getHex(),0xe31e32);
   }
   assert.equal(visible(.05,.45,-1),shell.children[1].material);
   for(const [x,y] of [[.19,.45],[.05,.57],[.05,.32]])assert.equal(visible(x,y,-1),paint);

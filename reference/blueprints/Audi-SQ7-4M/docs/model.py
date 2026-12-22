@@ -117,7 +117,7 @@ def build():
     # All the door and quarter panel vertices between them lie at x=960.
     F = (960,1003,928)
     R = (960,1068,-1840)
-    M = (960,1003+65*(928+1053)/2768,-1053)
+    M = (960,C[1]-107,C[2])
     paint(A,F,M,C)
     paint(C,M,R,B)
     paint(F,M,r[-1],f[-1])
@@ -134,10 +134,12 @@ def build():
         [(0,315,2400),(510,315,2385),(827,321,2315),(901,329,2110)],
         [(0,380,2476),(520,380,2461),(827,425,2338),(931,425,2130)],
         [(0,804,2458)],[(0,937,2410)]]
+    # The return below the lens follows its 0.135 plan slope down
+    # to the exhaust panel, without a diagonal through the rear face.
     tail = [
-        [(0,264,-2485),(470,280,-2463),(821,302,-2415),(870,303,-2240)],
-        [(0,518,-2593),(492,518,-2579),(841,518,-2465),(893,390,-2220)],
-        [(0,738,-2540),(503,738,-2526),(845,738,-2445),(893,738,-2220)],
+        [(0,264,-2485),(470,280,-2489.15),(810,302,-2451.83),(870,303,-2240)],
+        [(0,518,-2593),(492,518,-2579),(808.5,518,-2536.27),(893,390,-2220)],
+        [(0,738,-2540),(503,738,-2526),(823,738,-2481.65),(893,738,-2220)],
         [(0,975,-2508)],[(0,1110,-2476)]]
 
     # Use the shared fold and the slopes in plan to intersect the
@@ -157,7 +159,8 @@ def build():
     lamp(tail,((433,974),(805,966,-2438),(868,952)),
               ((350,1115),(779,1123,-2410),(860,1114)),(.135,3.81))
     floor = []
-    for rows,lip,base,end,tag in [(nose,f,ff,A,'head'),(tail,r,rr,B,'tail')]:
+    for rows,outer,rim,base,end,tag in [
+            (nose,f,front_lip,ff,A,'head'),(tail,r,rear_lip,rr,B,'tail')]:
         for lo,hi in zip(rows[:-2],rows[1:-1]):
             strip('paint',lo,hi)
         strip('paint',rows[-2][:2],rows[-1][:2])
@@ -172,9 +175,8 @@ def build():
                 if {quad[i-1],quad[i]}!={b,e}:
                     paint(quad[i-1],quad[i],inner[i],inner[i-1])
         corner = [row[-1] for row in rows]
-        rim = rear_lip if tag=='tail' else front_lip
-        paint(corner[0],corner[1],lip[0],rim[0])
-        paint(lip[0],rim[1],rim[0])
+        paint(corner[0],corner[1],outer[0],rim[0])
+        paint(outer[0],rim[1],rim[0])
         if tag=='tail':
             # The lamp returns to the side at the same incline as the
             # upper quarter fold. The bumper has its own lower corner.
@@ -186,23 +188,23 @@ def build():
             run = (R[2]-z-t*(depth-z))/(960-corner[3][0]+t*(corner[3][0]-corner[4][0]))
             high = (960,h,z+run*(960-corner[3][0]))
             low = (960,738,corner[2][2]+run*(960-corner[2][0]))
-            paint(lip[0],corner[1],corner[2],low)
+            paint(outer[0],corner[1],corner[2],low)
             paint(low,corner[2],corner[3],high)
             paint(high,corner[3],corner[4],R)
             paint(R,corner[4],end)
-            paint(low,lip[0],lip[1])
-            paint(low,lip[1],high)
-            paint(high,lip[1],lip[2],R)
-            paint(R,lip[2],lip[3])
+            paint(low,outer[0],outer[1])
+            paint(low,outer[1],high)
+            paint(high,outer[1],outer[2],R)
+            paint(R,outer[2],outer[3])
         else:
             tip = (938,1002,1635)
-            brow = (960,945,1770)
-            paint(lip[0],corner[1],corner[2],lip[1])
-            paint(lip[1],corner[2],corner[3],brow)
+            brow = (960,945,1749.697)
+            paint(outer[0],corner[1],corner[2],outer[1])
+            paint(outer[1],corner[2],corner[3],brow)
             paint(brow,corner[3],tip)
             paint(brow,tip,end,F)
-            paint(brow,lip[1],lip[2])
-            paint(brow,lip[2],lip[3],F)
+            paint(brow,outer[1],outer[2])
+            paint(brow,outer[2],outer[3],F)
         edge = rows[0]+base
         hub = (0,260,base[0][2])
         fan('trim',hub,*edge[:-2])
@@ -254,9 +256,10 @@ def build():
         face(tag,*[(x,y,2475+offset-(y-380)*.042-x*.029) for x,y in outline_xy])
     face('grille',(505,439,2468),(829,439,2346),(820,638,2330),(573,616,2415))
     face('grille',(0,329,-2524),(510,329,-2512),(510,468,-2568),(0,468,-2581))
+    # Keep each outlet on the lower bumper plane, including in profile.
     for x in (548,677):
-        for tag,pad,z in [('metal',0,-2570),('grille',11,-2574)]:
-            face(tag,*[(a,b,z+(a-548)*.18) for a,b in [
+        for tag,pad,offset in [('metal',0,4),('grille',11,7)]:
+            face(tag,*[(a,b,-2579+.135*(a-492)-.39*(b-518)-offset) for a,b in [
                 (x+pad,350+pad),(x+118-pad,350+pad),(x+109-pad,432-pad),(x+6+pad,432-pad)]])
     finish = '3673ae'
     colors = dict(paint=finish, frame=finish, roof=finish, housing=finish,

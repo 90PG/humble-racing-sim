@@ -201,6 +201,33 @@ test('F45 glass curves out between the pillars and over both screen centres',()=
   }
 });
 
+test('G07 rear screen narrows under the roof lip and follows the tailgate rake',()=>{
+  const shape=CAR_SHAPES.x7g07;
+  const p=glazing(shape).geometry.attributes.position;
+  const rear=[];
+  for(let i=0;i<p.count;i++){
+    const v=new T.Vector3().fromBufferAttribute(p,i).multiplyScalar(1000);
+    if(v.z < -2000)rear.push(v);
+  }
+  // Half-widths at three heights from rear.png. The edge above the
+  // window projects 84 mm farther back on the centreline in side.png.
+  for(const [height,width] of [[1320,730],[1600,620],[1680,545]]){
+    const cut=[];
+    for(let i=0;i<rear.length;i+=3)for(let j=0;j<3;j++){
+      const a=rear[i+j],b=rear[i+(j+1)%3];
+      if((a.y<height)!==(b.y<height))cut.push(a.clone().lerp(b,(height-a.y)/(b.y-a.y)).x);
+    }
+    assert.ok(Math.abs(Math.min(...cut)+width)<15 && Math.abs(Math.max(...cut)-width)<15,
+      'rear window half-width at '+height+' mm');
+  }
+  const center=rear.filter(v=>Math.abs(v.x)<1).sort((a,b)=>a.y-b.y);
+  const bottom=center[0],top=center.at(-1);
+  assert.ok(Math.abs(bottom.y-1292)<10 && Math.abs(top.y-1718)<10);
+  assert.ok(Math.abs(top.z-bottom.z-358)<15);
+  const lip=Math.min(...shape.mesh.roof.map(i=>shape.mesh.xyz[3*i+2]));
+  assert.ok(Math.abs(top.z-lip-84)<15);
+});
+
 test('F96 side windows and windscreens bow away from the frame',()=>{
   const seen=glassProbe('x6mf96');
   for(const side of [-1,1]){

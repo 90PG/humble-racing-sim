@@ -165,3 +165,14 @@ if mode=='game':
             angles.append(render(shell,camera(azimuth,16),(970,535),485,383,.18,color,light)[0])
     sheet(angles,640,355,4).save(dest/'model-light.png')
 
+    # For a before/after sheet supply the previous assembly JSON as argv[3].
+    if len(sys.argv)>3:
+        previous = json.loads(Path(sys.argv[3]).read_text())
+        for name,angle,pitch,scale,size,centre in [
+                ('quarter',-118,9,.54,(880,720),(-960,615,-1660)),
+                ('side',104,8,.285,(1620,630),(0,860,0))]:
+            cam = camera(angle,pitch)
+            u,v = np.array(size)/2 - (cam @ centre)[:2]*scale
+            pair = [render(body,cam,size,u,v,scale,color,(.60 if angle>0 else -.60,1,-.55))[0]
+                    for body in (previous,data)]
+            sheet(pair,*size,columns=2 if name=='quarter' else 1).save(dest/f'model-{name}-revision.png')

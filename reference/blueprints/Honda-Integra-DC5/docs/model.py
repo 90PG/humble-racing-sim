@@ -408,15 +408,23 @@ air = (nose_belt,chin)
 inset('grille',air,0,[(0,238),(380,238),(380,377),(0,377)],2)
 inset('grille',air,1,[(380,238),(414,243),(445,376),(380,377)],2)
 inset('grille',air,1,[(491,254),(568,264),(606,306),(582,357),(508,369),(485,339)],2)
-inset('accent',(bumper,heel),0,[(0,365),(171,365),(171,533),(0,533)],-3)
+# Rigid plates span the centre crease and follow the vertical rake.
+def plate(group,row,profile,offset):
+    z = plane(row[0][0],row[0][1],row[1][0],2)
+    face(group,*[(x,h,z(0,h,None)+offset) for x,h in profile],sides=(1,))
+
+plate('accent',(bumper,heel),[(-171,365),(171,365),(171,533),(-171,533)],-3)
 
 # One polygonal tailpipe, on the right (-X).
 ring = [(465+45*math.cos(k*math.pi/3),224+45*math.sin(k*math.pi/3)) for k in range(6)]
 inset('grille',(bumper,heel),0,ring,-4,(-1,))
 
+plate('red',(nose_low,nose_high),[(-45,664),(45,664),(37,608),(-37,608)],8)
+plate('red',(tail_low,tail_high),[(-43,907),(-36,842),(36,842),(43,907)],-5)
+
 colors = dict(paint='fbf5df',frame='fbf5df',roof='fbf5df',glass='34495b',trim='212832',
               head='ffffff',tail='e32032',mirror='667785',housing='fbf5df',
-              grille='0b1016',accent='212832')
+              grille='0b1016',accent='212832',red='ce2333')
 mesh = bpy.data.meshes.new('DC5 body')
 mesh.from_pydata([(x/1000,-z/1000,h/1000) for x,h,z in vertices],[],faces)
 mesh.update()
@@ -436,7 +444,7 @@ bm.from_mesh(mesh)
 def kind(f):
     return mesh.materials[f.material_index].name
 def surface(f):
-    return kind(f) not in ('accent','grille')
+    return kind(f) not in ('accent','grille','red')
 def game(v):
     return tuple(round(x*1000,3) for x in (v.co.x,v.co.z,-v.co.y))
 

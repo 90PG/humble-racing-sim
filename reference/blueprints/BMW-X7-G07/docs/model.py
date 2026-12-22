@@ -181,7 +181,7 @@ def build():
     fan('paint',r[2],r[1],tail[-1],end,r[3])
     paint(end,deck[-1],r[3])
     cowl = [(0,1163,1150),(465,1151,1094),(827,1125,914)]
-    back = [(0,1292,-2620),(425,1290,-2576),(737,1310,-2452)]
+    back = [(0,1292,-2620),(425,1290,-2578),(737,1300,-2480)]
     hood = [(0,1112,1640),(510,1107,1620),(822,1068,1520)]
     strip('paint',brow[:3],hood)
     strip('paint',hood,cowl)
@@ -192,9 +192,9 @@ def build():
     paint(B,r[4],r[5])
     front_glass = [(0,1715,426),(430,1707,400),(724,1640,275)]
     # Roof lip is independent of the recessed, tapered rear screen.
-    lip = [(0,1740,-2346),(455,1736,-2312),(578,1705,-2178)]
-    rear_glass = [(0,1718,-2262),(410,1710,-2205),(532,1690,-2125)]
-    bend = (617,1610,-2140)
+    lip = [(0,1740,-2346),(455,1736,-2316),(584,1705,-2254)]
+    rear_glass = [(0,1718,-2262),(410,1710,-2229),(532,1690,-2218)]
+    bend = (617,1610,-2261)
     strip('glass',cowl,front_glass)
     strip('glass',back,rear_glass)
     face('glass',rear_glass[2],bend,back[2])
@@ -203,11 +203,11 @@ def build():
     strip('roof',front_glass,roof)
     strip('roof',roof,lip)
     face('trim',lip[2],rear_glass[2],bend)
-    outline = [A,cowl[2],front_glass[2],roof[2],lip[2],back[2],D,B]
+    outline = [A,cowl[2],front_glass[2],roof[2],lip[2],bend,back[2],D,B]
     w = [(905,1163,745),(843,1375,488),(764,1585,205),
          (761,1645,-768),(759,1642,-1735),(862,1382,-1935),
          (899,1260,-1848),(915,1212,-1650)]
-    strip('frame',outline[:5]+[bend]+outline[5:]+[A],w[:5]+w[4:]+[w[0]])
+    strip('frame',outline+[A],w[:5]+w[4:]+[w[0]])
     fan('glass',w[7],*w[:7])
 
     # Each mirror has a painted cap, a flat reflecting face and a black
