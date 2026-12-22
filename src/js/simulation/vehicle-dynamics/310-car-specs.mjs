@@ -44,6 +44,7 @@ export function createPowertrain(context){
     rx8:'马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）',
     nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
     gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）',
+    focusrs:'福特 福克斯 RS（Focus RS Mk3，2016 欧规五门，2.3 EcoBoost，AWD，6MT，350 PS）',
     golf7r:'大众 Golf R（Mk7 2014 欧规五门，EA888 CJXC，4MOTION，6MT，300 PS）',
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
     dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
@@ -294,6 +295,18 @@ export function createPowertrain(context){
       torqueCurve:[[800,132],[1200,224],[1500,302],[1800,380],[5500,380],[5550,379.648],[5650,372.68],
         [5850,359.939],[6050,348.04],[6200,339.62],[6500,310],[6800,273],[7000,236]],
       topSpeed:250/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:.000305,suspK:51600,suspD:4170,travel:.13
+    },
+    // 欧规 2016 Focus RS。按持续扭矩标定，中央耦合与后桥限滑近似带载四驱。
+    focusrs:{
+      id:'focusrs',name:'福特 福克斯 RS（Mk3，2016）',tag:'福特 福克斯 RS（Mk3，2016）',cyl:4,drive:'awd',
+      paintColor:0x129de2,caliperColor:0x188ace,rideLift:0,
+      wheelbase:2.647,bodyLength:4.39,mass:1524,cgHeight:.51,wheelR:.317,tw:1.5515,axleTracks:[1.564,1.539],
+      wdF:.595,rollF:.54,bal:.04,maxSteer:.55,brakeForce:24700,tire:5,tyreW:[235,235],tyreProfile:[[35,19],[35,19]],
+      maxRpm:6800,redline:6500,shiftUp:6410,shiftDn:2800,idleRpm:850,launchRpm:4500,pedalRate:11,shiftTime:.145,
+      gears:[3.231,1.952,1.321,1.029,1.129,.943],final:4.063,highFinal:{from:5,ratio:2.955},reverseRatio:1.423*3.231*2.955,
+      boostRate:7,frontDrive:.48,diff:{centre:{preload:36,lock:.31,coast:.09},rear:{preload:32,lock:.28,coast:.1}},
+      torqueCurve:[[850,148],[1200,223],[1600,340],[2000,440],[4500,440],[5200,433],[5600,426],[6000,409.704],[6250,386],[6500,355],[6800,297]],
+      topSpeed:266/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:.000319,suspK:55100,suspD:4380,travel:.125
     },
     prado14:{
       id:'prado14',name:'丰田 Land Cruiser Prado TZ（J150，2014）',tag:'丰田 Land Cruiser Prado TZ（J150，2014）',cyl:6,drive:'awd',

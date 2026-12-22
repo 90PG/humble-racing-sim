@@ -2,7 +2,9 @@ import {rimStyles} from './rim-styles.mjs';
 
 // One policy for the driver, capability probes, AI rivals and network slots.
 // The garage sliders belong to the human driver. ABS remains a vehicle option.
-export function drivingAssists(settings,manual){
+export function drivingAssists(settings,manual,car){
+  if(manual&&car?.spec?.id==='focusrs'&&car.rsDrift)
+    return {manual,rsDrift:true,esc:1,tc:0,abs:settings.abs!==false};
   return {manual,esc:manual?assistLevel(settings.esc):3,tc:manual?assistLevel(settings.tc):3,abs:settings.abs!==false};
 }
 function assistLevel(v){return typeof v==='number'?(v<0?0:v>3?3:Math.round(v)):v?2:0}

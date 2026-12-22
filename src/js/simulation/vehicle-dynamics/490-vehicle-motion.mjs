@@ -112,6 +112,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   // ESC 用后轴侧偏和横摆误差识别甩尾，前轮持续饱和时可轻刹弯内后轮。
   const TC_TUNE=[null,{kOn:.16,kFull:.44,capM:.11,recover:36},{kOn:.1,kFull:.35,capM:.06,recover:25},{kOn:.055,kFull:.23,capM:0,recover:18}];
   const ESC_TUNE=[null,{db:.30,gain:.85,cap:.38,cut:1.45,cutCap:.55,push:.09},{db:.19,gain:1.2,cap:.52,cut:2,cutCap:.9,push:.17},{db:.10,gain:1.6,cap:.65,cut:2.6,cutCap:.95,push:.23}];
+  // Focus RS Drift keeps a late spin intervention without braking the inside rear on turn-in.
+  const DRIFT_ESC={db:1.03,gain:1,cap:.42,cut:1.55,cutCap:.6,push:0};
   function stabilityControl(rb,tune,steer,yawRate,speed,lateral,sp,maxYaw,peak,step){
     const target=clamp(speed*Math.tan(steer)/sp.wheelbase,-maxYaw,maxYaw);
     const rear=Math.atan2(lateral-yawRate*sp.wheelbase*sp.wdF,speed);
@@ -225,8 +227,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // the four-channel thermal, ABS and implicit driveline solver. Each pair
     // samples the same ground point and runs with a common angular speed.
     if(sp.bike)wheels=[wheels[0],wheels[0],wheels[1],wheels[1]];
-    const escT=ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
-    const tcT=!controls.handbrake&&TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0];
+    const drift=sp.id==='focusrs'&&opts.manual&&opts.rsDrift===true;
+    const escT=drift?DRIFT_ESC:ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
+    // Preserve low-speed brake-based traction on an unloaded wheel in Drift.
+    const tcT=!controls.handbrake&&(drift?TC_TUNE[1]:TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0]);
     const setup=settings.setup[sp.id]||{},tyreOpt=!!opts.optimalTyres;
     if(sp.bike){
       car.motoAid=!!opts.manual&&controls.motoAid===true;
@@ -403,7 +407,18 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       const frontFz=fzs[0]+fzs[1],allFz=frontFz+fzs[2]+fzs[3];
       // 驱动分配：机械中央差速器按标定分配 frontDrive（差速器壳的固定扭矩比），两轴之间再怎么分配由中央锁止涌现；
       // 双电机（无机械耦合）由控制器按实测轴荷分配
-      const fdMix=sp.drive==='rwd'?0:sp.drive==='fwd'||rearDisconnected?1:motors?lerp(sp.frontDrive,frontFz/Math.max(1,allFz),.55):sp.frontDrive;
+      // The RS rear clutches replace the passive rear and centre locks under power.
+      // Bias the outside rear wheel into the turn, then ease off as the tail steps out.
+      const vectoring=drift&&!reversing&&!controls.handbrake&&driveRequest>0;
+      let rearBias=0,rearShare=0;
+      if(vectoring){
+        const slip=Math.abs(Math.atan2(lateral-car.yawRate*wb*sp.wdF,Math.max(speed,3)));
+        const turn=clamp(steer*4+car.yawRate*.95,-1,1)*smooth((speed-2)/6);
+        const margin=1-smooth((slip-.16)/.22);
+        rearShare=lerp(.35,.52+.18*smooth(Math.abs(turn)*1.6),margin);
+        rearBias=.68*turn*margin;
+      }
+      const fdMix=vectoring?1-rearShare:sp.drive==='rwd'?0:sp.drive==='fwd'||rearDisconnected?1:motors?lerp(sp.frontDrive,frontFz/Math.max(1,allFz),.55):sp.frontDrive;
       // 平面内的车头方向：纵向隐式求解、速度回写、驻坡保持都沿它。沿世界水平方向求解会把重力在坡面内的分量
       // 整个漏掉（重力没有水平分量）
       const df=v3Dot(fwd,nC);
@@ -474,7 +489,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // Combined braking follows the dynamic axle load as the fork dives.
         const bias=sp.bike?clamp(frontFz/Math.max(1,allFz)+brakeBias-.60,.38,.99):brakeBias;
         const brakeShare=isFront?bias:1-bias;
-        const driveShare=isFront?fdMix:1-fdMix;
+        // The outside wheel is opposite the steering sign. Keep total axle torque constant.
+        const driveShare=isFront?fdMix:vectoring?rearShare*(1-Math.sign(wheel.x)*rearBias):1-fdMix;
         const pedalBrake=braking?Math.max(0,brake-regen)*brakeShare*.5:0;
         // per-kg 口径的稳定性制动与迁移上限（与 pedalBrake 同单位，最后统一 ×m·R 成扭矩）
         const stability=isFront?correction:push;
@@ -593,7 +609,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       car.escAct=Math.max(Math.abs(correction),Math.abs(push));
       car.escCut=escCut;
       car.tcCut=0;
-      if(tcT){
+      if(tcT&&!drift){
         let requested=0,delivered=0;
         for(let start=0;start<4;){
           const coupledAxle=start<2?mechF:mechR;
@@ -646,7 +662,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       // 否则取 ±容量（打滑，快的一侧把扭矩交给慢的一侧）。前桥 / 后桥 / 中央三个耦合用带投影的 Gauss-Seidel 迭代几轮。
       // 粘住时两侧转速在本子步末相等：咬死差速器上车轮转速差瞬时就地抹平，之后靠轮胎滑移重新分配——转向时内外轮的
       // 转速差被迫相等，轮胎一推一拽产生的横摆力矩（推头）与弯中内侧不再空转的牵引力都是涌现的
-      if(hasDiff){
+      if(hasDiff&&!vectoring){
         const dv=nextSpeed-speed,om=car.wheelOmega,i0=wheelInvD[0],i1=wheelInvD[1],i2=wheelInvD[2],i3=wheelInvD[3];
         // 无耦合时各轮的子步末转速
         const b0=om[0]+i0*(wheelTorque[0]+wheelStiff[0]/RF*dv),b1=om[1]+i1*(wheelTorque[1]+wheelStiff[1]/RF*dv);

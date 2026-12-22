@@ -236,6 +236,7 @@ function makeCar(initialType,lite=false){
       const t=deps.CAR_ORDER.includes(type)?type:'c6z06',sp=deps.CAR_SPECS[t];
       const popups=models[t].shell.popups;
       if(popups&&this.type!==t)popups.up=popups.autoUp;
+      if(this.type!==t)this.rsDrift=false;
       this.popups=popups;
       this.type=t;
       this.spec=sp;

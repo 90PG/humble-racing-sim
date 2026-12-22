@@ -365,6 +365,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'gr86':
     case 'gryaris':
     case 'gti7':
+    case 'focusrs':
     case 'golf7r':
     case 'utility16':
     case 'prado14':

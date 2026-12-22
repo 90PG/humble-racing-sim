@@ -67,6 +67,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['X7 30d G07','x7g07'], ['B57','x7g07'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
+      ['福克斯RS','focusrs'], ['Ford Focus RS','focusrs'], ['Focus Mk3','focusrs'], ['C346','focusrs'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
       ['SQ7 TDI','sq7'], ['987 Cayman S','cayman987'], ['卡曼','cayman987'],
       ['Mazda RX8','rx8'], ['RX-8 Type S','rx8'], ['SE3P','rx8'], ['13B-MSP','rx8'], ['双转子','rx8'],
@@ -172,6 +173,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['rx8',1310,'rwd',6,250,8500,216,5500],
     ['gr86',1270,'rwd',6,235,7000,250,3700],
     ['gti7',1306,'fwd',6,220,4500,350,1500],
+    ['focusrs',1524,'awd',6,350,6000,440,2000],
     ['golf7r',1431,'awd',6,300,5550,380,1800],
     ['prado14',2170,'awd',5,276,5600,380,4400],
     ['tour01',1480,'rwd',5,280,6200,378,2400],
@@ -198,6 +200,18 @@ test('production road cars deliver their rated output at the crank and retain th
       assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
     }
   }
+});
+
+test('Focus RS Mk3 uses both MMT6 final drives and the sustained EcoBoost curve', async () => {
+  const {game,browse,peaks} = await garage();
+  const {CAR_SPECS:{focusrs:sp},totalGearRatio,engineTorque} = game.simulation;
+  assert.deepEqual(ids(browse({make:'ford',body:'hatch',drive:'awd',engine:'turbo'})),['focusrs']);
+  assert.deepEqual(peaks(sp),{tQ:440,tR:2000,pKw:257,ps:350,pR:6000});
+  for (const rpm of [2000,3250,4500]) assert.equal(engineTorque(rpm,sp),440);
+  for (const [i,ratio] of [3.231,1.952,1.321,1.029,1.129,.943].entries()) {
+    assert.equal(totalGearRatio(sp,i+1),ratio*(i<4?4.063:2.955));
+  }
+  assert.equal(totalGearRatio(sp,-1),1.423*3.231*2.955);
 });
 
 test('RX-8 has a separate rotary filter and a six-speed Type S driveline', async () => {

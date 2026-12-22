@@ -19,6 +19,7 @@ const VEHICLE_FACES={
   nc:           {layout:'twin',speed:180,tach:8,accent:'#ffa267',needle:'#ff6049',ring:'steel',start:-123},
   nd:           {layout:'triple',speed:240,tach:8,accent:'#f9eeec',needle:'#ff463c',ring:'steel'},
   gti7:         {layout:'twin',speed:280,tach:8,accent:'#ff4246',needle:'#ff484c',ring:'steel',start:-132},
+  focusrs:      {layout:'twin',speed:300,tach:8,accent:'#21aafa',needle:'#57c6ff',ring:'steel',start:-132},
   golf7r:       {layout:'twin',speed:320,tach:8,accent:'#5db0ff',needle:'#428fff',ring:'steel',start:-132},
   prado14:      {layout:'twin',speed:180,tach:7,accent:'#b0dfff',needle:'#fb7452',ring:'band',start:-136},
   gtir:        {layout:'twin',speed:180,tach:9,accent:'#ff9357',ink:'#fafafa',needle:'#ff5228',start:-126},

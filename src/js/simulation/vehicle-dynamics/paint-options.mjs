@@ -235,6 +235,13 @@ export const CAR_PAINTS={
     paint('reflex-silver','Reflex Silver Metallic','反射银','#bbc1c5'),
     paint('limestone-grey','Limestone Grey Metallic','石灰岩灰','#777e82'),
   ]),
+  focusrs:model('https://www.fordpresse.be/content/old/2016_pdf_2016-01-25_focus_rs_overview_fr.pdf#page=6',[
+    paint('nitrous-blue','Nitrous Blue','氮光蓝','#129de2',true),
+    paint('stealth-grey','Stealth Grey','隐形灰','#7d858d'),
+    paint('magnetic','Magnetic','磁力灰','#4b5057'),
+    paint('shadow-black','Shadow Black','暗影黑','#191c20'),
+    paint('frozen-white','Frozen White','冰川白','#eff0ec'),
+  ]),
   gryaris:model('https://www.drive.com.au/news/2021-toyota-gr-yaris-priced-from-39-950-drive-away-track-version-coming-soon/',[
     paint('platinum-white','Platinum White Pearl','铂金白珍珠','#f2eee6',true),
     paint('emotional-red-2','Emotional Red 2','情感红 2','#ba302f'),

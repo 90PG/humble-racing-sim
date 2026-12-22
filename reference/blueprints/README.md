@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共收录 78 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。69 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 79 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。70 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -24,6 +24,7 @@
 [BMW X6 M Competition F96 LCI](BMW-F96-X6-M/) | `x6mf96` | [正视](BMW-F96-X6-M/front.png) | [侧视](BMW-F96-X6-M/side.png) | [后视](BMW-F96-X6-M/rear.png) | [俯视](BMW-F96-X6-M/top.png) | [G06 共用线稿、F96 LCI 实车照与叠图](BMW-F96-X6-M/README.md)
 [Porsche Cayman S 987.1](Porsche-Cayman-S-987/) | `cayman987` | [正视](Porsche-Cayman-S-987/front.png) | [侧视](Porsche-Cayman-S-987/side.png) | [后视](Porsche-Cayman-S-987/rear.png) | [俯视](Porsche-Cayman-S-987/top.png) | 2008 前期同款，2006 美规手册，[保时捷 987 侧俯视复核](Porsche-Cayman-S-987/#保时捷原厂图交叉验证)，[498 面轮拱与实车对照](Porsche-Cayman-S-987/#轮拱与翼子板)
 [Porsche Taycan Y1A](Porsche-Taycan-Y1A/) | `taycan` | [正视](Porsche-Taycan-Y1A/front.png) | [侧视](Porsche-Taycan-Y1A/side.png) | [后视](Porsche-Taycan-Y1A/rear.png) | [俯视](Porsche-Taycan-Y1A/top.png) | —
+[Ford Focus RS Mk3 五门](Ford-Focus-RS-Mk3/README.md) | `focusrs` | [正视](Ford-Focus-RS-Mk3/front.png) | [侧视](Ford-Focus-RS-Mk3/side.png) | [后视](Ford-Focus-RS-Mk3/rear.png) | [俯视](Ford-Focus-RS-Mk3/top.png) | [同代五门共用线稿、RS 手册和装配叠图](Ford-Focus-RS-Mk3/README.md)
 [Ford Bronco Raptor 四门](Ford-Bronco-Raptor/) | `broncoraptor` | [模型正视](Ford-Bronco-Raptor/checks/model-front.png) | [模型侧视](Ford-Bronco-Raptor/checks/model-side.png) | [模型后视](Ford-Bronco-Raptor/checks/model-rear.png) | [模型俯视](Ford-Bronco-Raptor/checks/model-top.png) | —
 [Subaru WRX STI Type S VAB 2014](Subaru-WRX-STI-VA/) | `wrxsti` | [正视](Subaru-WRX-STI-VA/front.png) | [侧视](Subaru-WRX-STI-VA/side.png) | [后视](Subaru-WRX-STI-VA/rear.png) | [俯视](Subaru-WRX-STI-VA/top.png) | [日规图册、俯视修订与高翼参考](Subaru-WRX-STI-VA/README.md)
 [Subaru WRX 2.0T 6MT · VAG 2014](Subaru-WRX-VA/) | `wrx` | [正视](Subaru-WRX-VA/front.png) | [侧视](Subaru-WRX-VA/side.png) | [后视](Subaru-WRX-VA/rear.png) | [俯视](Subaru-WRX-VA/top.png)（同代 Type S 车身） | [日规图册、实车俯拍与手动传动资料](Subaru-WRX-VA/README.md)

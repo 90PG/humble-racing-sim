@@ -118,7 +118,7 @@ function netRelayUrl(){
 function netMyName(){return (settings.netName||t('net.defaultName')).replace(/\s+/g,' ').trim().slice(0,12)||t('net.defaultName')}
 // 物理口径随人走:驾驶模式(手动/自动)与 ESC/TC/ABS 档位进房时上报,房主建队时落到该成员的
 // 条目上(r.netAssists)——副本替他跑物理时同口径,否则手动车按自动变速箱跑,轨迹系统性偏
-function netPhys(){return RallyRuntime.drivingAssists(settings,!(demo&&demo.on))}
+function netPhys(){return RallyRuntime.drivingAssists(settings,!(demo&&demo.on),game.car)}
 function netSend(o){if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(o))}
 function netMenuPause(paused){
   if(!net.on||net.state!=='racing'||net.recovering)return;
@@ -698,7 +698,7 @@ function netSendInput(s,menu=false){
       (settings.motoAid?16:0)|(s.digitalThrottle?32:0);
     data[13]=Math.round(clamp(s.lean?.x||0,-1,1)*127);
     data[14]=Math.round(clamp(s.lean?.y||0,-1,1)*127);
-    data[15]=(settings.esc&3)|((settings.tc&3)<<2)|(settings.abs!==false?16:0);
+    data[15]=(settings.esc&3)|((settings.tc&3)<<2)|(settings.abs!==false?16:0)|(game.car?.rsDrift?32:0);
   }
   ws.send(data);
 }
@@ -728,7 +728,7 @@ function netBinHost(data){
     pk.motoAid=!!(b[13]&16);
     pk.digitalThrottle=!!(b[13]&32);
     pk.lean={x:clamp(v.getInt8(14)/127,-1,1),y:clamp(v.getInt8(15)/127,-1,1)};
-    pk.assists={manual:pk.manual,esc:pk.manual?b[16]&3:3,tc:pk.manual?(b[16]>>2)&3:3,abs:!!(b[16]&16)};
+    pk.assists={manual:pk.manual,esc:pk.manual?b[16]&3:3,tc:pk.manual?(b[16]>>2)&3:3,abs:!!(b[16]&16),rsDrift:!!(b[16]&32)};
   }
   pk.at=performance.now();pk.thr=b[2]/255;pk.brk=b[3]/255;
   pk.steer=clamp(((b[4]<<24)>>24)/127,-1,1);

@@ -15,7 +15,7 @@ import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 // 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
 export const trafficValues={
   e60535d:31,cl7:39,r53:26,e46330ci:35,e46330cd:42,e82135i:43,nb1:23,nb8:24,nc1:25,nc:27,
-  nd:34,gti7:22,golf7r:38,prado14:30,dc5:58,eg6:32,gtir:75,evo3:88,e87120i:20,
+  nd:34,gti7:22,golf7r:38,focusrs:49,prado14:30,dc5:58,eg6:32,gtir:75,evo3:88,e87120i:20,
   r1:149,cf450sr:66,zx820rr:122,
   gt93:105,tour01:37,sport95:115,saloon03:49,majesta04:45,grs184:56,
   // 两代各占原普锐斯车流权重的一半。
