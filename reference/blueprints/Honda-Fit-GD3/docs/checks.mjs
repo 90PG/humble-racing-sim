@@ -222,6 +222,12 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
     if(code==='GD3'||code==='GE8'){
       const labels=[code+'  修前',code+'  修后'];
       await save('profile',{w:960,h:393,scale:224,n:1,labels,views:[[90,0,1],[90,0]]});
+      await save('plan',{w:960,h:480,scale:224,n:1,labels,views:[[90,90,1],[90,90]]});
+      await save('bonnet',{w:620,h:390,scale:375,labels,target:[.45,.82,1.33],
+        views:[1,0].flatMap(old=>[[90,0,old],[55,11,old]])});
+      await save('bonnet-light',{w:535,h:355,n:3,scale:357,labels,target:[.4,.85,1.36],
+        views:[1,0].flatMap(old=>[2,85,168].map(az=>[68,8,old,0x687886,az,16]))});
+      await save('side-plan',{w:825,h:405,scale:1,rows:rows.slice(0,2),both:true});
       await save('quarter',{w:554,h:472,scale:300,labels,target:[.54,.76,-1.29],
         views:[1,0].flatMap(old=>[[90,0,old],[127,8,old]])});
     }

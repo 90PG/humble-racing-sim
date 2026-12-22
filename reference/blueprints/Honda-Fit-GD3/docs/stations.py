@@ -5,20 +5,20 @@ images = dict(front=(607.5,843,970/1.675), rear=(220.5,411,401/1.675),
               side=(1143.5,916,1405/2.450), top=(1+1940*2179/3845,539,2179/3.845))
 size = 3845,1675,1525,2450,715
 tracks = 1440,1430
-side = 100,100,.043,.101,.086
-sill, arch, rear_crown = 180,-20,-30
+side = 100,100,.043,.117,.086
+sill, arch, rear_crown = 180,-17,-43
 rocker = 274,-14
 # Continue the door shoulder to the lamp fold at 912 mm.
 crease = 793.178,-.067
 belt = 893,-.067,783,.425
-posts = 1140,None
+posts = 1160,None
 # The side elevation rolls over the grille before reaching the lamp shoulder.
-nose = (535,[(0,0),(405,32),(659,122),(800,304)],[-.665,-.975,-.975],(663,870),(778,827))
-bonnet = (0,837,1590)
-head = ([[(449,592)],595,[(742,613),(764,666)]],
-        [[(476,655)],851,[(693,854),(749,802),(772,709)]])
-chin = 245,.53
-bumper = .092,sill
+nose = (535,[(0,0),(301,0),(641,117),(794,294)],[-.690,-.975,-1.016],(661,881),813)
+bonnet = (267,835,1598)
+head = ([[(449,592)],595,[(754,625),(779,692)]],
+        [[(476,655)],847,[(675,855),(761,806)]])
+chin = 246,.245
+bumper = .052,sill
 # Lower hatch stays upright. The upper half of the lamp rakes forward
 # with the garnish, leaving just a painted seam against the rear glass.
 hatch = (912,[(0,1850),(366,1850),(680,1722),(792,1526)],
@@ -29,24 +29,31 @@ tail = ([(530,700),719,(748,738),(767,789)],(585,768),
         [(650,1058),1063,(694,1045),(734,1003)],604)
 # Bottom corner of the hatch and the outer edge of the bumper ledge.
 threshold = (402,574,-1843),(438,557)
-valance = (496,[(722,95),(810,249)],.235,284)
-cowl = [(0,940,1312),(400,934,1261),(684,932,1115)]
-screen_foot = (0,933,1220)
+valance = (488,[(722,95),(810,249)],.208,211)
+skirt_rise = .223
+cowl = [(308,937,1312),(684,932,1115)]
+screen_foot = (0,933,1227)
 glass_height = 1004
-roof = [(0,1400,363),(0,1525,-337),(0,1509,-986),(0,1476,-1425),(0,1460,-1583)]
-roll = .091
-rail = 233,(534,311),(550,-1547)
+roof = [(0,1404,348),(0,1475,-158),(0,1469,-958),(0,1425,-1427),(0,1417,-1593)]
+roll = .038
+# Narrow aerial foot on the roof panel and the tip projected behind it.
+aerial = [(0,-1136),(9,-1146),(0,-1158)],-1187
+# Meet the windscreen frame at the roof rail, with one flat A-pillar.
+rail = None,(534,311),(550,-1552)
 # Factory 1.5W roof spoiler. The 1.5A rear reference has the plain hatch.
-lintel = [(0,1403,-1542),(590,1369)]
-sp_depth = 45
-front_mid = (0,1202,750)
+lintel = [(0,1384,-1542),(593,1359)]
+sp_depth = 34
+front_mid = (0,1223,700)
 window = [(977,870),(915,935),(515,1193),(174,1347),(-345,1392),
-          (-915,1374),(-1300,1335),(-1379,1304),(-1361,1163),(-1290,1093),(-1090,1018)]
+          (-915,1374),(-1300,1335),(-1384,1302),(-1372,1161),(-1305,1094),(-1090,1018)]
 window_mid = [(-260,1154)]
-mirror = 972,665,950
+mirror = 970,631
+# Glass setback at x=815, sweep, outline and the two points on the cap.
+mirror_glass = 41,.31,[(801,-43),(939,-38),(951,48),(806,64)]
+mirror_cap = (816,977,721),(927,995,642)
 trim = [('plate',1,[(165,315),(165,480)]),
         ('grille',0,[(0,540),(310,574),(390,636),(0,636)]),
-        ('grille',1,[(0,251),(405,261),(502,298),(521,387),(0,387)])]
+        ('grille',1,[(0,251),(301,258),(502,298),(521,387),(0,387)])]
 # Reference half-widths at nose, middle and tail stations (mm), traced from the GD plan.
 plan_widths = [[455,592,670,729,765,788,818,831,832,836],
                [837,837,837,830,835],

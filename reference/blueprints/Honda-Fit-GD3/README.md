@@ -8,24 +8,26 @@
 
 ## 车身复核
 
-后窗下沿在离地约 1004 mm 处横向展开，两角沿灯罩内缘抬升。尾灯在腰线处转折，上段向外收尖，下段包到翼子板。牌照槽沿车长方向内收 54 mm，尾门下缘与后杠之间另有一道台阶。后杠在离地 496 mm 处最突出，往下收回。这里的高度和深度均为线稿与照片约束下的建模值。
+后窗下沿在离地约 1004 mm 处横向展开，两角沿灯罩内缘抬升。尾灯在腰线处转折，上段向外收尖，下段包到翼子板。牌照槽沿车长方向内收 54 mm，尾门下缘与后杠之间另有一道台阶。后杠在离地 488 mm 处最突出，往下收回。这里的高度和深度均为线稿与照片约束下的建模值。
 
-前灯内角贴近上格栅，机盖从格栅上沿逐渐放缓，后缘与前风挡之间留出雨刷槽。后侧窗与后窗之间的钣金沿灯尖收口，后杠上沿在灯下转向尾门。车侧重取后视镜、门槛和后侧窗收角，前后轮拱顶部分别为 648、638 mm。两侧玻璃各为一整片。灯罩保留单色外轮廓，省略内部分色及灯芯。
+[头灯外角](checks/model-revision-bonnet.png)沿翼子板向后延伸，灯罩下缘随前杠转折，内角贴近上格栅。机盖从格栅上沿逐渐放缓，后缘与前风挡之间留出雨刷槽。后侧窗与后窗之间的钣金沿灯尖收口，后杠上沿在灯下转向尾门。车侧重取后视镜、门槛和后侧窗收角，前后轮拱顶部分别为 651、625 mm。两侧玻璃各为一整片。灯罩保留单色外轮廓，省略内部分色及灯芯。
+
+按[侧视线稿](checks/overlay-after-side.png)将车顶钣金最高点设为 1475 mm。短天线单独建模，尖端达到模型总高 1525 mm，倾角按照片估算。
 
 [最新侧面修订](checks/model-revision-profile.png) · [后柱与后杠近景](checks/model-revision-quarter.png) · [两代侧视线稿叠图](checks/bonnet-overlay.png)
 
-| 检查角度 | 上一版 494 面与当前版 | 初始 450 面与当前版 |
+| 检查角度 | 91d5081 的 498 面与当前版 | 初始 450 面与当前版 |
 | --- | --- | --- |
 | 正后与前后斜视 | [正后](checks/model-revision-hatch.png) · [整车](checks/model-revision-comparison.png) | [正后](checks/model-hatch.png) · [整车](checks/model-comparison.png) |
 | 实车照片叠图 | [整车](checks/model-revision-photos.png) · [尾门](checks/model-revision-tail.png) · [尾灯](checks/model-revision-lens.png) | [整车](checks/model-photos.png) · [尾门](checks/model-tail.png) · [尾灯](checks/model-lens.png) |
 
-正后对照左旧右新，斜视对照上旧下新，叠图左橙右蓝。494 面版本为本地中间稿。另见[转动主灯](checks/model-light.png)、[环绕 36 视角](checks/model-orbit.png)和[四代取点与验收](docs/README.md#同机位验收)。
+正后对照左旧右新，斜视对照上旧下新，叠图左橙右蓝。另见[转动主灯](checks/model-light.png)、[环绕 36 视角](checks/model-orbit.png)和[四代取点与验收](docs/README.md#同机位验收)。
 
 ## 尺寸与版本
 
 | 长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 车身三角面 |
 | --- | --- | --- | --- | ---: |
-| 3845 × 1675 × 1525 mm | 2450 mm | 1440 / 1430 mm | 185/55 R15 | 498 |
+| 3845 × 1675 × 1525 mm | 2450 mm | 1440 / 1430 mm | 185/55 R15 | 500 |
 
 [本田 2004 年发布资料](https://global.honda/jp/news/2004/4040610-fit.html)列出 1.5W FF 的五速手动版。[当年目录](https://www.carsensor.net/catalog/honda/fit/F001/M006G005/)用于确认 5MT、基础车重与车型代码。前后悬约 715 / 680 mm。
 
@@ -66,5 +68,7 @@ JS
 node --import "$o/use-old.mjs" "$fit/docs/assembly.mjs" "$o/old"
 node "$fit/docs/checks.mjs" "$o" "$o/old"
 ```
+
+将上面命令的 `e3486a7` 换成 `91d5081`，在独立目录复现本轮对照，比较图按 `model-revision-*.png` 命名。
 
 四份场景内嵌各自线稿，导出目录下的 `车型代码/checks/` 保存验收图。核对后再同步回各车型目录。

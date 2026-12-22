@@ -17,6 +17,30 @@ const {makeCar}=createCarObject({
   contactShadow:()=>new T.Texture()
 });
 
+// Intersect the actual triangle edges with a station in millimetres.
+// Reading both ends of a section catches projecting corners between vertices.
+const X=0,Y=1,Z=2;
+function section(id,parts,along,across){
+  const {mesh}=CAR_SHAPES[id],{xyz}=mesh,edges=[];
+  for(const key of parts){
+    const indices=mesh[key];
+    for(let i=0;i<indices.length;i++){
+      const a=3*indices[i],b=3*indices[i%3===2?i-2:i+1];
+      if(xyz[a+along]!==xyz[b+along]){
+        edges.push([xyz[a+along],xyz[a+across],xyz[b+along],xyz[b+across]]);
+      }
+    }
+  }
+  return station=>{
+    const hits=[];
+    for(const [u,a,v,b] of edges){
+      if((station-u)*(station-v)<=0)hits.push(a+(b-a)*(station-u)/(v-u));
+    }
+    assert.ok(hits.length,id+' empty section at '+station);
+    return hits;
+  };
+}
+
 // Upper stroke of Honda's side elevations (GD 2004, GE 2007), calibrated
 // by wheelbase. Sample every 50 mm from the grille towards the roof.
 const profiles={
@@ -27,34 +51,74 @@ const profiles={
 };
 for(const [id,[nose,heights]] of Object.entries(profiles)){
   test(id+' bonnet, wiper tray and windscreen follow the side elevation',()=>{
-    const {mesh}=CAR_SHAPES[id],{xyz}=mesh;
-    // Take the whole silhouette. A high wing or lamp can hide the bonnet
-    // in profile even when its centreline is exactly on the drawing.
-    const edges=[];
-    for(const key of ['paint','head','trim','glass','frame','roof']){
-      const indices=mesh[key];
-      for(let i=0;i<indices.length;i++){
-        const a=3*indices[i],b=3*indices[i%3===2?i-2:i+1];
-        if(xyz[a+2]!==xyz[b+2])edges.push([xyz[a+2],xyz[a+1],xyz[b+2],xyz[b+1]]);
-      }
-    }
+    // A high wing or lamp can hide the bonnet in profile even if its
+    // centreline follows the drawing.
+    const cut=section(id,['paint','head','trim','glass','frame','roof'],Z,Y);
     for(const [i,height] of heights.entries()){
-      const z=nose-50*i;
-      let top=-Infinity;
-      for(const [z0,h0,z1,h1] of edges){
-        if((z-z0)*(z-z1)<=0)top=Math.max(top,h0+(h1-h0)*(z-z0)/(z1-z0));
-      }
+      const z=nose-50*i,top=Math.max(...cut(z));
       assert.ok(Math.abs(top-height)<13,id+' at Z='+z+' expected '+height+', got '+top);
     }
   });
 }
+
+test('GD3 roof follows the side drawing through the spoiler and the bumper rises behind the tyre',()=>{
+  const roof=section('fit01',['roof'],Z,Y),body=section('fit01',['paint'],Z,Y);
+  // The published side view omits the short aerial on the 1.5W.
+  const spans=[
+    [300,[1410,1422,1433,1439,1445,1450,1455,1460,1463,1466,1468,1471,1473,1475,1477,
+      1477,1476,1475,1474,1473,1473,1471,1470,1468,1467,1465,1462,1460,1456]],
+    [-1200,[1448,1444,1439,1433,1428,1423,1417,1409]]
+  ];
+  for(const [start,heights] of spans)for(const [i,y] of heights.entries()){
+    const z=start-i*50,top=Math.max(...roof(z));
+    assert.ok(Math.abs(top-y)<13,'GD3 roof at Z='+z+' expected '+y+', got '+top);
+  }
+  const foot=Math.min(...body(-1600)),heel=Math.min(...body(-1850));
+  assert.ok(foot>200&&foot<230&&heel-foot>45&&heel-foot<75,'GD3 rear bumper lower edge');
+});
+
+test('GE8 plan view wraps the bumper corners and narrows the glass over the rear seats',()=>{
+  const outline=section('fit08',['paint'],X,Z),glass=section('fit08',['glass'],Z,X);
+  // [half-width, nose, rear] on the 3900 mm GE reference. The RS extends
+  // 15 mm ahead and 5 mm behind it. Keep the wheelbase and centre fixed.
+  const stations=[[200,1999,1878],[350,1975,1863],[450,1936,1848],[520,1892,1834],
+    [600,1837,1812],[650,1811,1791],[700,1780,1751],[740,1748,1716],[780,1705,1666]];
+  for(const side of [-1,1]){
+    for(const [x,nose,rear] of stations){
+      const ends=outline(side*x);
+      assert.ok(Math.abs(Math.max(...ends)-(nose+15))<23,'GE8 nose at X='+side*x);
+      assert.ok(Math.abs(Math.min(...ends)+(rear+5))<23,'GE8 bumper at X='+side*x);
+    }
+    for(const [z,x] of [[-350,583],[-700,573],[-1000,565]]){
+      const rail=Math.min(...glass(z).map(p=>p*side).filter(p=>p>0));
+      assert.ok(Math.abs(rail-x)<25,'GE8 side glass at Z='+z+' got '+rail);
+    }
+  }
+});
+
+test('GD3 and GE8 mirror caps follow the plan drawing independently of body width',()=>{
+  // Stations in plan: transverse distance, trailing edge, leading edge.
+  for(const [id,stations] of [
+    ['fit01',[[850,575,685],[900,559,657],[930,551,625]]],
+    ['fit08',[[850,657,760],[900,641,745],[950,624,720],[980,614,699],[1000,608,679]]]
+  ]){
+    const cut=section(id,['housing','mirror'],X,Z);
+    for(const side of [-1,1])for(const [x,back,front] of stations){
+      const edges=cut(side*x);
+      assert.ok(Math.abs(Math.min(...edges)-back)<15&&Math.abs(Math.max(...edges)-front)<15,
+        id+' mirror at X='+side*x);
+    }
+  }
+});
 
 // Rounded envelope at each horizontal cut, in mm. Use the complete lens
 // outline, including the upright GK reflector and the GS tailgate section.
 // [height, inner X, outer X, near |Z|, far |Z|] from the revised shapes.
 const cuts={
   fit01:{
-    head:[[620,460,745,1625,1805],[750,565,760,1475,1640],[850,660,695,1460,1510]],
+    // The outer corner turns back towards the wheel at the top of the GD lamp.
+    head:[[620,460,745,1625,1805],[700,515,775,1495,1705],[750,565,760,1450,1640],
+          [800,595,760,1410,1580],[850,660,695,1460,1510]],
     tail:[[760,545,755,1600,1785],[890,580,770,1570,1765],[1020,635,720,1570,1680]],
     plate:[790,372,54]
   },
@@ -104,17 +168,18 @@ for(const [id,{head,tail,plate}] of Object.entries(cuts)){
     }
   });
 
-  if(id==='fit01'||id==='fit08')test(id+' rear quarter has no diagonal creases around the lamp',()=>{
+  if(id==='fit01'||id==='fit08')test(id+' wings, windscreen pillars and rear quarters have no diagonal creases',()=>{
     for(const side of [-1,1]){
       // Sample visible paint on opposite sides of each former diagonal.
-      const panel=(d,y)=>first(1500*side,y,-d,-side,0);
-      function flat(points){
-        const hits=points.map(([d,y])=>panel(d,y));
+      function flat(points,end=-1){
+        const hits=points.map(([d,y])=>first(1500*side,y,end*d,-side,0));
         for(const hit of hits){
           assert.ok(hit?.object.material===car.models[id].paint,'expected paint at '+points);
           assert.ok(hit.face.normal.dot(hits[0].face.normal)>.99999,'split face at '+points);
         }
       }
+      flat([[1100,797],[1375,780],[id==='fit01'?1390:1410,770]],1);
+      flat(id==='fit01'?[[1100,900],[620,1180],[320,1372]]:[[1100,1003],[620,1245],[320,1395]],1);
       flat([[1460,1330],[1510,1240],[1530,1140],[1580,1175]]);
       if(id==='fit08'){
         flat([[1000,970],[1390,976]]);

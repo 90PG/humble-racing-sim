@@ -40,6 +40,15 @@ def plate_pocket(skin, hatch, low, high, spec):
     across('accent',point(165,mid-82,depth-3),point(165,mid+82,depth-3))
 
 
+def skirt_point(c, edge):
+    """Intersect a bumper edge with the sloping floor behind the rear wheel."""
+    base_y = c.valance[3]
+    def gap(h):
+        z = edge(h)[2]
+        return h-base_y+c.skirt_rise*(z+c.size[3]/2+350)
+    return edge(solve(gap,base_y))
+
+
 def gd_bumper(skin, low, step, heel, threshold):
     """The flat hatch bottom fits into a shallow step in the bumper."""
     sill, (x,h) = threshold
@@ -60,14 +69,6 @@ def ge_bumper(skin, c, hatch, below, deck, rear, step, heel, flank, F, R):
     """Join the GE8 lamp, hatch ledge, painted bumper and recessed RS insert."""
     face,paint,fan = skin.face,skin.paint,skin.fan
     B = deck[-1]
-    half,base_y = c.size[3]/2,c.valance[3]
-
-    # Rise gently from the rear wheel to the bottom of the RS bumper.
-    def floor_height(z):
-        return base_y-c.skirt_rise*(z+half+350)
-    for i in range(1,len(heel)):
-        h = solve(lambda h: h-floor_height(rear.row(h,flank)[i][2]),base_y)
-        heel[i] = rear.row(h,flank)[i]
 
     # Continue both door planes to the tail lamp. Split the outer
     # pressing at their intersection instead of across the wheel arch.
@@ -79,31 +80,31 @@ def ge_bumper(skin, c, hatch, below, deck, rear, step, heel, flank, F, R):
     paint(deck[2],deck[3],turn)
     paint(R,turn,B)
 
-    # The lower hatch tucks in before it meets the bumper ledge.
-    x0,h,d = c.threshold
-    lip_corner = x0,h,-d
-    # At constant height this edge runs parallel to the fold below the lamp.
-    def edge(x):
-        return -d-(x-x0)*hatch.panels[1][2]
-    x = solve(lambda x: plane_height(below[2],step[1],step[2],x,edge(x))-h,700)
-    end = x,h,edge(x)
+    # The lower hatch edge, lip and bumper share the two folds under
+    # the tail lamp. The ledge tapers out where they meet the side.
+    h,d = c.threshold
+    a,b = below[2],step[2]
+    end = tuple(v+(w-v)*(h-a[1])/(b[1]-a[1]) for v,w in zip(a,b))
+    lip_corner = (end[0]+(end[2]+d)/hatch.panels[1][2],h,-d)
     for a,b in [(below[1],lip_corner),(lip_corner,step[1])]:
         face('paint',a,b,(-b[0],*b[1:]),(-a[0],*a[1:]),full=True)
     paint(below[1],below[2],end,lip_corner)
-    paint(lip_corner,end,step[1])
-    paint(below[2],step[2],step[1],end)
-    paint(below[2],step[2],step[3])
+    paint(lip_corner,end,step[2],step[1])
+    paint(below[2],end,step[2],step[3])
 
     # Recess the dark panel between the two painted bumper corners.
     h,inner,outer,depth = c.opening
-    cap = inner,h,rear.point(0,0,h)[2]
-    recess = inner,h-6,-depth
-    heel[0] = outer,floor_height(-depth),-depth
+    cap = rear.point(1,inner,h)
+    recess = inner,h-6,cap[2]+depth
+    def foot(x,offset):
+        return skirt_point(c,lambda y: (x,y,rear.point(1,x,y)[2]+offset))
+    heel[1] = foot(outer,0)
+    heel[0] = foot(outer-22,depth)
     for group,a,b in [('paint',step[1],cap),('paint',cap,recess),('trim',recess,heel[0])]:
         face(group,a,b,(-b[0],*b[1:]),(-a[0],*a[1:]),full=True)
-    fan('paint',heel[1],step[1],cap,recess,heel[0])
-    for i in range(1,3):
-        paint(step[i],step[i+1],heel[i+1],heel[i])
+    fan('paint',cap,heel[1],heel[0],recess)
+    paint(step[1],step[2],heel[2],heel[1],cap)
+    paint(step[2],step[3],heel[3],heel[2])
     return turn
 
 
@@ -164,6 +165,94 @@ def rs_lamp(skin, hatch, upper, low, high, spec):
     return shoulder,jamb,seal
 
 
+def early_bonnet(skin, c, nose, low, flank, F, R, A):
+    """GD and GE have a two-slope bonnet and an exposed wiper tray."""
+    paint, face, fan = skin.paint, skin.face, skin.fan
+    brow, outer = c.nose[-2:]
+    c1,c2 = c.cowl
+    p0 = nose.point(0,0,brow[0])
+    p2 = nose.joint(2,brow[1])
+
+    # Carry the door shoulder to the outer tip of the lamp. Meet the
+    # front arch on the same fold, with no diagonal across the wing.
+    def shoulder_height(x,z):
+        return plane_height(F,R,A,x,z)
+    def meet_shoulder(h):
+        x,_,z = nose.corner(flank,h)
+        return h-shoulder_height(x,z)
+    cheek = nose.corner(flank,solve(meet_shoulder,F[1]))
+    def wing_tip(h):
+        x = solve(lambda x: h-shoulder_height(x,nose.point(2,x,h)[2]),A[0])
+        return nose.point(2,x,h)
+    if outer is None:
+        def fender(h):
+            x,_,z = wing_tip(h)
+            return h-plane_height(p2,A,c2,x,z)
+        outer = solve(fender,A[1])
+    p3 = wing_tip(outer)
+
+    # A flat centre strip bridges both slopes of the hood. Its
+    # leading corners meet the change of plane on either side of the grille.
+    crown = c.bonnet
+    def opposite(p):
+        return -p[0],p[1],p[2]
+    def meet_bonnet(h):
+        x,_,z = nose.joint(1,h)
+        return h-plane_height(p0,crown,opposite(crown),x,z)
+    p1 = nose.joint(1,solve(meet_bonnet,brow[0]))
+    face('paint',p0,p1,crown,opposite(crown),opposite(p1),full=True)
+    face('paint',crown,c1,opposite(c1),opposite(crown),full=True)
+    scuttle = [c1]
+    if hasattr(c,'cowl_bend'):
+        x,z = c.cowl_bend
+        scuttle.append((x,plane_height(p2,c1,c2,x,z),z))
+    scuttle.append(c2)
+    fan('paint',p2,p1,crown,c1)
+    paint(p2,*scuttle)
+
+    hood = [p0,p1,p2,p3]
+    if c.code=='GD3':
+        paint(p2,p3,c2)
+        paint(A,p3,c2)
+        nose.surround(skin,'head',low,hood,c.head)
+        paint(low[3],cheek,p3)
+    else:
+        paint(p2,p3,A,c2)
+        nose.surround(skin,'head',low[:3]+[cheek],hood,c.head)
+        paint(low[2],low[3],cheek)
+    paint(F,low[3],cheek)
+    paint(F,cheek,p3,A)
+
+    # Both edges of the tray meet the same corner against the A-pillar.
+    face('trim',c.screen_foot,c1,opposite(c1),full=True)
+    fan('trim',c.screen_foot,*scuttle)
+    return hood,[c.screen_foot,c2]
+
+
+def ge_window(c, pillar, rail, edge_z, B):
+    """Set out the GE side glass and rails on three intersecting frame planes."""
+    brow,peak,after,root,_ = c.roof
+    # Keep the door belt straight. Tuck in the rail over the rear seats,
+    # pivoting the rear frame about the foot of the quarter window.
+    end_z,end_y = c.window[-1]
+    def rear_frame(z,h):
+        base = B[1]+(end_y-B[1])*(z-B[2])/(end_z-B[2])
+        return pillar(z,h)[0]-c.rear_lean*(h-base),h,z
+    r3 = rail(peak,after,after[2],rear_frame)
+    r4 = rail(after,root,root[2],rear_frame)
+    slope = (r3[0]-pillar(r3[2],r3[1])[0])/(r3[2]-edge_z)
+    def rail_frame(z,h):
+        return pillar(z,h)[0]+slope*(z-edge_z),h,z
+    r2 = rail(brow,peak,peak[2],rail_frame)
+
+    h = c.window[5][1]
+    join = solve(lambda z: rear_frame(z,h)[0]-rail_frame(z,h)[0])
+    w = [pillar(*p) for p in c.window[:3]]
+    w.extend([pillar(edge_z,c.window[3][1]),rail_frame(*c.window[4]),rear_frame(join,h)])
+    w.extend(rear_frame(*p) for p in c.window[6:])
+    return r2,r3,r4,w
+
+
 def body(c):
     skin = Skin()
     paint, face, fan = skin.paint, skin.face, skin.fan
@@ -172,14 +261,19 @@ def body(c):
     front_z, rear_z = half+nose_length, length-half-nose_length
     fx, rx, lean, front_cut, back_cut = c.side
     front_arch, rear_arch = half+fx, -half-rx
+    # Narrow the GE front shoulder in plan while keeping the door flat.
+    shoulder_slope = (c.belt[0]-c.crease[0])/(width/2-c.belt[2])
+    def taper(z):
+        return getattr(c,'front_taper',0)*(z-rear_arch)/(front_arch-rear_arch)
     def crease(z):
-        return c.crease[0]+c.crease[1]*z
+        return c.crease[0]+c.crease[1]*z + taper(z)*shoulder_slope
 
     tuck = getattr(c,'door_inset',0)
     def flank(z,h):
         # Narrower doors meet the flare at the inner arch crown.
         inset = tuck*max(0,min(1,(front_arch-z)/(fx+rx),(z-rear_arch)/(fx+rx)))
-        return width/2 - inset + lean*(h-crease(z)) - front_cut*max(z-front_arch,0) + back_cut*min(z-rear_arch,0)
+        x = width/2 - inset - taper(z) + lean*(h-crease(z))
+        return x - front_cut*max(z-front_arch,0) + back_cut*min(z-rear_arch,0)
 
     def side(z,h):
         return flank(z,h),h,z
@@ -210,9 +304,9 @@ def body(c):
     F,R = [side(z,crease(z)) for z in (front_arch,rear_arch)]
     # Cut a triangular mounting pad into the shoulder. Its upper edge is
     # shared with the window frame, the other two edges with the door.
-    my,mz,reach = c.mirror
+    my,mz = c.mirror[:2]
     seat_front,seat_rear = [pillar(z,belt(z)) for z in (mz+48,mz-48)]
-    t = 30/(belt(mz)-crease(mz))
+    t = 30/(belt(front_arch)-crease(front_arch))
     seat_base = (A[0]+t*(F[0]-tuck-A[0]),belt(mz)-30,mz)
     front_door,rear_door = F,R
     if tuck:
@@ -245,37 +339,34 @@ def body(c):
 
     # Intersect the bonnet with each headlamp panel before cutting out
     # the lens. Each lamp then shares its edges with the surrounding paint.
-    c0,(cx,_,cz),c2 = c.cowl
-    p0 = nose.point(0,0,brow_y[0])
-    p2 = nose.joint(2,brow_y[1])
-    p3 = nose.point(2,*outer)
     if hasattr(c,'bonnet'):
-        # Give the crown its own station. A plane extrapolated from the
-        # swept-back light otherwise creates a high ridge at the windscreen.
-        crown = c.bonnet
-        c1 = c.cowl[1]
-        fan('paint',p2,crown,c0,c1,c2)
-        hood_back = [crown]
-    elif c.code=='GS4':
-        # The front of the hood pitches down from the lamp shoulder.
-        crown = (0,plane_height(c0,c2,p2,0,p2[2]),p2[2])
-        c1 = (cx,plane_height(c0,c2,p2,cx,cz),cz)
-        paint(crown,p2,c2,c1,c0)
-        hood_back = [crown]
+        hood,cowl = early_bonnet(skin,c,nose,low,flank,F,R,A)
     else:
-        crown = c0
-        c1 = (cx,plane_height(p0,p2,c0,cx,cz),cz)
-        paint(p2,c2,c1)
-        hood_back = [c1,c0]
+        c0,(cx,_,cz),c2 = c.cowl
+        p0 = nose.point(0,0,brow_y[0])
+        p2 = nose.joint(2,brow_y[1])
+        p3 = nose.point(2,*outer)
+        if c.code=='GS4':
+            # The front of the hood pitches down from the lamp shoulder.
+            crown = (0,plane_height(c0,c2,p2,0,p2[2]),p2[2])
+            c1 = (cx,plane_height(c0,c2,p2,cx,cz),cz)
+            paint(crown,p2,c2,c1,c0)
+            hood_back = [crown]
+        else:
+            crown = c0
+            c1 = (cx,plane_height(p0,p2,c0,cx,cz),cz)
+            paint(p2,c2,c1)
+            hood_back = [c1,c0]
 
-    def brow_offset(h):
-        x,_,z = nose.joint(1,h)
-        return h-plane_height(p0,p2,crown,x,z)
-    p1 = nose.joint(1,solve(brow_offset,brow_y[0]))
-    hood = [p0,p1,p2,p3]
-    paint(p0,p1,p2,*hood_back)
-    paint(p2,p3,c2)
-    nose.surround(skin,'head',low,hood,c.head)
+        def brow_offset(h):
+            x,_,z = nose.joint(1,h)
+            return h-plane_height(p0,p2,crown,x,z)
+        p1 = nose.joint(1,solve(brow_offset,brow_y[0]))
+        paint(p0,p1,p2,*hood_back)
+        hood = [p0,p1,p2,p3]
+        paint(p2,p3,c2)
+        nose.surround(skin,'head',low,hood,c.head)
+        cowl = [c0,c1,c2]
 
     plate_pocket(skin,hatch,below,deck,c.pocket)
     if c.code=='GD3':
@@ -292,14 +383,17 @@ def body(c):
     y,profile,rake,base_y = c.valance
     if c.code=='GE8':
         # The outer lamp pressing and the side of the bumper share a fold.
-        outer = [(x,rear_z+hatch.point(2,x,y)[2]) for x in (c.corner_x,width/2)]
-        profile = [(0,0),*profile,*outer]
-    else:
-        # Match the fold below the plate to the lamp plane.
-        x2,d2 = profile[0]
-        profile = [(0,0),(x2+d2/hatch.panels[1][2],0),*profile]
+        profile = [(x,rear_z+hatch.point(2,x,y)[2]) for x in (profile,width/2)]
+    # Match the fold below the plate to the lamp plane.
+    x2,d2 = profile[0]
+    profile = [(0,0),(x2+d2/hatch.panels[1][2],0),*profile]
     rear = End(-1,y,[(x,rear_z-d) for x,d in profile],[rake]*(len(profile)-1))
     step,heel = [rear.row(h,flank) for h in (y,base_y)]
+    if hasattr(c,'skirt_rise'):
+        # The insert defines its own two innermost points.
+        start = 2 if c.code=='GE8' else 0
+        for i in range(start,len(heel)):
+            heel[i] = skirt_point(c,lambda h: rear.row(h,flank)[i])
     rear_corner = below[-1]
     if c.code=='GD3':
         gd_bumper(skin,below,step,heel,c.threshold)
@@ -368,9 +462,10 @@ def body(c):
     floor(*lip,pf[0],pf[1],pf[2],pf[3],pr[0],pr[1])
     floor(pr[1],pr[2])
     floor(*heel,pr[3],pr[2])
-    paint(F,low[-1],hood[-1])
-    paint(F,p3,A)
-    paint(A,p3,c2)
+    if not hasattr(c,'bonnet'):
+        paint(F,low[-1],p3)
+        paint(F,p3,A)
+        paint(A,p3,c2)
 
     # Match the corner of the rear window to the upper lamp surround.
     D = deck[3]
@@ -400,15 +495,25 @@ def body(c):
     brow, peak, after, root, fly = c.roof
     def roof(a,b,x,z):
         return x, a[1]+(b[1]-a[1])*(z-a[2])/(b[2]-a[2])-c.roll*x, z
-    def rail(a,b,z):
-        h = solve(lambda y: roof(a,b,pillar(z,y)[0],z)[1]-y)
-        return pillar(z,h)
+    def rail(a,b,z,post=pillar):
+        h = solve(lambda y: roof(a,b,post(z,y)[0],z)[1]-y)
+        return post(z,h)
 
-    r1 = rail(brow,peak,c.rail[0])
-    r2 = rail(brow,peak,peak[2])
-    r3 = rail(peak,after,after[2])
-    r4 = rail(after,root,root[2])
     front_top = [brow,roof(brow,peak,*c.rail[1])]
+    edge_z = c.rail[0]
+    if edge_z is None:
+        # Intersect the roof rail with the plane of the windscreen frame.
+        def pillar_edge(z):
+            x,h,_ = rail(brow,peak,z)
+            return h-plane_height(A,cowl[-1],front_top[1],x,z)
+        edge_z = solve(pillar_edge,200)
+    r1 = rail(brow,peak,edge_z)
+    if hasattr(c,'rear_lean'):
+        r2,r3,r4,w = ge_window(c,pillar,rail,edge_z,B)
+    else:
+        r2 = rail(brow,peak,peak[2])
+        r3 = rail(peak,after,after[2])
+        r4 = rail(after,root,root[2])
     lip_top = [fly,roof(root,fly,*c.rail[2])]
     lintel = c.lintel
     if rear_post is None:
@@ -419,7 +524,12 @@ def body(c):
     lip_under = [(x,h-c.sp_depth,z+4) for x,h,z in lip_top]
     face('roof',peak,*front_top,r1,r2)
     face('roof',peak,r2,r3,after)
-    if c.code=='GS4':
+    if hasattr(c,'aerial'):
+        base,tip = c.aerial
+        foot = [roof(after,root,x,z) for x,z in base]
+        face('roof',after,r3,r4,root,*reversed(foot))
+        fan('roof',(0,height,tip),*foot)
+    elif c.code=='GS4':
         # HOME has a 1540 mm roof antenna above the 1515 mm roof panel.
         tip = (0,height,-1288)
         fin = [roof(after,root,x,z) for x,z in [(0,-1120),(33,-1288),(0,root[2])]]
@@ -432,20 +542,16 @@ def body(c):
     face('roof',r4,lip_top[-1],lip_under[-1])
     fan('trim',lintel[0],*lip_under,lintel[-1])
     face('trim',r4,lip_under[-1],lintel[-1])
-    # The wiper tray sits between the back of the bonnet and the glass.
-    # Both edges taper into the same corner against the A-pillar.
-    cowl = [c0,c1,c2]
-    if hasattr(c,'screen_foot'):
-        fan('trim',c.screen_foot,c0,c1,c2)
-        cowl = [c.screen_foot,c2]
     fan('glass',c.front_mid,*cowl,*reversed(front_top))
     if c.code=='GD3':
         fan('glass',lintel[0],*back[:2],lintel[-1])
         fan('glass',lintel[-1],*back[1:])
     else:
         fan('glass',c.rear_mid,*back,*reversed(lintel))
-    turns = [pillar(*pt) for pt in getattr(c,'quarter',())]
-    fan('frame',cowl[-1],A,*turns,r1,front_top[-1])
+    if c.rail[0] is None:
+        face('frame',cowl[-1],A,r1,front_top[-1])
+    else:
+        fan('frame',cowl[-1],A,r1,front_top[-1])
     if c.code=='GK5':
         paint(seal,back[-1],lintel[-1])
         paint(seal,deck[2],lintel[-1])
@@ -457,10 +563,15 @@ def body(c):
         fan('frame',back[-1],D,r4,lintel[-1])
     if rear_post is not None:
         face('frame',D,r4,B)
-    w = [pillar(z,y) for z,y in c.window]
-    face('frame',A,*turns,r1,r2,*w[3::-1])
-    face('frame',r2,r3,r4,*w[5:2:-1])
-    face('frame',r4,B,*w[:4:-1])
+    if hasattr(c,'rear_lean'):
+        face('frame',A,r1,*w[3::-1])
+        face('frame',r1,r2,r3,*w[5:2:-1])
+        face('frame',r3,r4,B,*w[:4:-1])
+    else:
+        w = [pillar(z,y) for z,y in c.window]
+        face('frame',A,r1,r2,*w[3::-1])
+        face('frame',r2,r3,r4,*w[5:2:-1])
+        face('frame',r4,B,*w[:4:-1])
     face('frame',B,seat_rear,seat_front,A,w[0],w[-1])
 
     def glass_mid(z,h):
@@ -475,16 +586,15 @@ def body(c):
 
     # Mirror glass and cap share their perimeter. Seat the short black stem
     # on the outer door panel just below the front quarter light.
-    if c.code=='GD3':
-        # The early door mirror has a wide, almost horizontal leading edge.
-        mirror = [(x,my+dh,mz-.68*(x-815)) for x,dh in
-                  [(801,-43),(reach-12,-38),(reach,48),(806,64)]]
-        cap = (824,my-9,mz+97)
-        outer_cap = (928,my+7,mz+46)
+    if hasattr(c,'mirror_glass'):
+        setback,sweep,outline = c.mirror_glass
+        mirror = [(x,my+dh,mz-setback-sweep*(x-815)) for x,dh in outline]
+        cap,outer_cap = c.mirror_cap
         face('mirror',*mirror)
-        fan('housing',outer_cap,cap,mirror[1],mirror[2],mirror[3],cap)
+        fan('housing',outer_cap,cap,*mirror[1:],cap)
         face('housing',mirror[3],cap,mirror[0])
     else:
+        reach = c.mirror[2]
         mirror = [(x,my+dh,mz-.52*(x-818)) for x,dh in
                   [(815,-45),(reach-14,-37),(reach,31),(reach-71,72),(819,68)]]
         cap = (906,my+16,mz+98)
@@ -506,7 +616,8 @@ def body(c):
             a,b = [(x,y,panel.point(0,0,y)[2]+offset) for x,y in contour]
             face(tag,a,b,(-b[0],*b[1:]),(-a[0],*a[1:]),full=True)
         else:
-            panel.insert(skin,group,contour)
+            outline = [(panel.joint(1,h)[0] if x is None else x,h) for x,h in contour]
+            panel.insert(skin,group,outline)
 
     def profile(points):
         return [[round(z/1000,6),round(h/1000,6)] for x,h,z in points]
