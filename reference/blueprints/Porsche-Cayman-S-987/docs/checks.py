@@ -60,7 +60,8 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
         xyz = project(world) if project else world@cam.T*scale+[u,v,0]
         n = np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
         use = n[:,2]<-1e-6
-        for tri,N,f in zip(xyz[use],n[use],norm[use]):
+        for idx in np.flatnonzero(use):
+            tri,N,f = xyz[idx],n[idx],norm[idx]
             x,y = np.maximum(np.ceil(tri.min(0)[:2]).astype(int),0)
             r,t = np.minimum(np.floor(tri.max(0)[:2]).astype(int),[w-1,h-1])
             if r<x or t<y:
@@ -75,13 +76,18 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
             zbuf[roi][mask] = z[mask]
             parts[roi][mask] = list(palette).index(tag)+1
             normal[roi][mask] = f
-            sun = max(0,np.dot(f,unit(light)))
-            sky = f[1]*.5+.5
+            # Use the exported pane normals for orthographic previews.
+            # Keep geometric normals for detecting panel breaks in overlays.
+            if tag=='glass' and project is None and faces==draft['glass']:
+                dx,dy,c = np.linalg.solve(np.column_stack((tri[:,:2],np.ones(3))),pane_normals[idx])
+                f = unit(xx[...,None]*dx+yy[...,None]*dy+c)[mask]
+            sun = np.maximum(0,np.dot(f,unit(light)))
+            sky = f[...,1]*.5+.5
             value = .48+.23*sky+.43*sun
             if tag in ('head','tail'):
                 value = .94
-            spec = max(0,np.dot(f,unit(cam[2]+unit(light))))**18
-            rgb[roi][mask] = np.clip(base*value+spec*42,0,255)
+            spec = np.maximum(0,np.dot(f,unit(cam[2]+unit(light))))**18
+            rgb[roi][mask] = np.clip(base*np.asarray(value)[...,None]+spec[...,None]*42,0,255)
     return Image.fromarray(rgb),parts,normal
 
 def overlay(ref,parts,normal,lamps_only=False):
@@ -115,8 +121,9 @@ assert mode in ('game','draft')
 dest = stage if mode=='draft' else root/'checks'
 dest.mkdir(exist_ok=True)
 data = json.loads(((source/'draft.json') if mode=='draft' else work/mode/(car+'.json')).read_text())
+draft = json.loads((source/'draft.json').read_text())
+pane_normals = np.array(json.loads((source/'glass-normals.json').read_text()))
 if mode=='game':
-    draft = json.loads((source/'draft.json').read_text())
     for tag,faces in draft.items():
         np.testing.assert_allclose(data[tag],faces,atol=.001,rtol=0)
 color = 'd8ad29'
@@ -170,6 +177,30 @@ if mode=='game':
 # the original rear comparison unless --front is requested.
 if mode=='game' and len(sys.argv)>3:
     original = json.loads(Path(sys.argv[3]).read_text())
+    if '--ends' in sys.argv[4:]:
+        ends = []
+        for name,cam,boxes in [
+            ('side',camera(90),[(0,68,105,158),(462,56,567,146)]),
+            ('top',camera(90,90),[(0,123,105,231),(462,123,567,231)])]:
+            u,v,k = calibration[name]
+            for box in boxes:
+                ref = Image.open(root/(name+'.png')).convert('RGB').crop(box)
+                bg = ref.resize(tuple(6*n for n in ref.size))
+                for shell in [original,data]:
+                    _,ids,normals = render(shell,cam,bg.size,(u-box[0])*6,(v-box[1])*6,k*.006,color)
+                    ends.append(overlay(bg,ids,normals))
+        sheet(ends[:4],460,396).save(dest/'model-ends-side.png')
+        sheet(ends[4:],460,474).save(dest/'model-ends-top.png')
+        views = []
+        for yaw,pitch,focus,zoom in [(0,17,(0,515,1920),.75),
+                                     (180,9,(0,598,-1850),.77),
+                                     (140,10,(650,515,-1630),1.45)]:
+            cam = camera(yaw,pitch)
+            x,y,_ = cam@focus
+            for shell in [original,data]:
+                views.append(render(shell,cam,(1440,600),720-x*zoom,300-y*zoom,zoom,color)[0])
+        sheet(views,630,264).save(dest/'model-bumpers-comparison.png')
+        sys.exit(0)
     front = '--front' in sys.argv[4:]
     end = 'head' if front else 'tail'
     regions = [('front',camera(0),(158,47,250,120)),
@@ -245,3 +276,23 @@ if mode=='game' and len(sys.argv)>3:
         current = im.crop((1110,915,2325,1515))
         current.resize((810,400),Image.Resampling.LANCZOS).save(dest/'model-bonnet-current.png')
         sheet([photo.crop((370,305,775,505)),current],680,336,2).save(dest/'model-fender-photo.png')
+
+        # Brochure p. 11, a lower view of both projectors and the fog lamps.
+        # Approximate perspective fitted to the wheels, glass corners and nose.
+        tunnel = root/'photos/front-tunnel.jpg'
+        if not tunnel.exists():
+            import pymupdf as pdf
+            with pdf.open(root/'docs/brochure.pdf') as book:
+                ref = book[10].get_images()[0][0]
+                pdf.Pixmap(pdf.csRGB,pdf.Pixmap(book,ref)).save(str(tunnel),jpg_quality=96)
+        cam = camera(-19.933,8.492,-8.700)
+        def tunnel_view(world):
+            v = (world-[0,650,0])@cam.T/1000
+            z = v[...,2:]
+            uv = (v[...,:2]*133.256+[-53.981,-18.860])/(1-z/5.567)+[210,134]
+            return np.concatenate((uv*3,10000/(5.567-z)),axis=-1)
+
+        views = [Image.open(tunnel).crop(tuple(round(x*1902/850) for x in (410,70,830,345)))]
+        for shell in (original,data):
+            views.append(render(shell,cam,(1260,825),0,0,1,'bfc3c6',(-.4,1,.42),tunnel_view)[0])
+        sheet(views,540,354,3).save(dest/'model-tunnel.png')

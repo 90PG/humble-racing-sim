@@ -1949,7 +1949,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],['grs184',800,1190],['majesta04',875,1225],['f60jcw',836,793],
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828],
-    ['gt86',845,825],['gr86',865,825],['cayman987',1042.5,914.5],['rx8',830,905],['gryaris',805,630],
+    ['gt86',845,825],['gr86',865,825],['cayman987',1014.5,942.5],['rx8',830,905],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],
     ['city13',745,620],['zc31s',755,620],
     // The NA fascia side rows add folds while staying below 850 shell triangles.
@@ -2441,6 +2441,55 @@ test('SQ7 lens tips sweep along the fenders and the grille has no crossbars',()=
   }
 });
 
+test('987 bumper skins exclude the plate and spoiler and the bonnet follows both drawings',()=>{
+  const {shell,factoryWing}=models.cayman987;
+  assert.ok(!factoryWing);
+  shell.updateMatrixWorld(true);
+  // Project the painted centre section onto the side drawing, u increasing aft.
+  const ray=new T.Raycaster();
+  for(const [sign,y,u] of [[1,.493,10],[1,.580,18],[1,.625,28],
+                          [-1,.627,553],[-1,.720,542],[-1,.767,533]]){
+    ray.set(new T.Vector3(.01,y,3*sign),new T.Vector3(0,0,-sign));
+    const [hit]=ray.intersectObject(shell.children[0]);
+    const pixel=286.5-hit.point.z*302/2.415;
+    assert.ok(Math.abs(pixel-u)<2,'987 profile '+[y,pixel,u]);
+  }
+  // Side profile samples from Outlines and Porsche's rescue sheet, in mm.
+  for(const [z,outline,factory] of [[2.10,616,610],[2.0,656,654],[1.95,680,671],[1.90,696,688]]){
+    ray.set(new T.Vector3(0,2,z),new T.Vector3(0,-1,0));
+    const y=ray.intersectObject(shell.children[0])[0].point.y*1000;
+    assert.ok(Math.abs(y-outline)<12&&Math.abs(y-factory)<12,'987 bonnet height '+[z,y]);
+  }
+  // The two bumper corners and centre must share one horizontal edge.
+  const {paint,xyz}=CAR_SHAPES.cayman987.mesh;
+  const lip=[...new Set(paint)].map(i=>xyz.slice(3*i,3*i+3))
+    .filter(([x,y,z])=>Math.abs(x)<=437&&z<-2100&&y>500);
+  assert.equal(lip.length,3);
+  assert.ok(lip.every(([,y])=>y===lip[0][1]));
+});
+
+test('987 front bumper has a flat centre and each rear corner meets the arch on one plane',()=>{
+  const {shell,paint}=models.cayman987;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    for(const y of [.44,.55,.59]){
+      const depths=[0,.10,.20].map(x=>{
+        ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+        return ray.intersectObject(shell.children[0])[0].point.z;
+      });
+      assert.ok(Math.max(...depths)-Math.min(...depths)<.00001);
+    }
+    const normals=[[.30,-1.66],[.44,-1.63],[.55,-1.62],[.60,-1.65]].map(([y,z])=>{
+      ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit.object.material,paint);
+      return hit.face.normal;
+    });
+    assert.ok(normals.every(n=>n.dot(normals[0])>.99999));
+  }
+});
+
 test('987 front lenses match all three elevations and share the bumper return plane',()=>{
   const {shell,paint}=models.cayman987;
   shell.updateMatrixWorld(true);
@@ -2531,7 +2580,7 @@ test('987 bonnet creases reach the screen corners without a painted outline',()=
   const skin=vertices(paint),screen=vertices(glass);
   assert.ok(vertices(accent).every(([,,z])=>z<0),'no trim on the bonnet');
   for(const side of [-1,1]){
-    const edge=[[338,2010],[383,1926],[538,1260],[676,745]].map(([width,at])=>
+    const edge=[[237,2100],[383,1897],[538,1260],[676,745]].map(([width,at])=>
       skin.find(([x,,z])=>Math.abs(side*x-width)<2&&Math.abs(z-at)<2));
     assert.ok(edge.every(Boolean));
     const [x,y,z]=edge.at(-1);
@@ -2554,6 +2603,29 @@ test('987 bonnet creases reach the screen corners without a painted outline',()=
   }
 });
 
+test('987 doors and wheel arch returns have no diagonal folds',()=>{
+  const {shell,paint}=models.cayman987;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    const normal=([y,z])=>{
+      ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit.object.material,paint);
+      return hit.face.normal;
+    };
+    for(const panel of [
+      [[.35,-.56],[.65,.52],[.35,.51],[.66,-.39]],
+      [[.78,-.54],[.84,.51],[.78,.52],[.85,-.52]],
+      [[.40,.76],[.54,.78],[.64,.87]],
+      [[.40,-.78],[.54,-.79],[.64,-.86]]
+    ]){
+      const [first,...rest]=panel.map(normal);
+      assert.ok(rest.every(n=>n.dot(first)>.99999),'fold at '+panel);
+    }
+  }
+});
+
 test('987 rear lenses follow the side and plan drawings and meet the bumper flush',()=>{
   const {shell,paint}=models.cayman987;
   shell.updateMatrixWorld(true);
@@ -2563,9 +2635,10 @@ test('987 rear lenses follow the side and plan drawings and meet the bumper flus
       ray.set(new T.Vector3(side*x,y,-3),new T.Vector3(0,0,1));
       return ray.intersectObject(shell)[0];
     };
-    // Two planes continue through the horizontal lens edge at 686 mm.
+    // The paint below the 686 mm lens tapers to zero at the outer corner.
+    // At 800 mm across, the bumper starts at 678 mm.
     for(const x of [.55,.65,.73,.80]){
-      const lens=sample(x,.697),below=sample(x,.675);
+      const lens=sample(x,.697),below=sample(x,x===.80 ? .682 : .675);
       assert.equal(lens.object.material,player.tail);
       assert.equal(below.object.material,paint);
       assert.ok(lens.face.normal.dot(below.face.normal)>.99999);

@@ -1,4 +1,4 @@
-"""Porsche Cayman S. blender -b --factory-startup -P model.py -- output
+"""Porsche Cayman S. python3 tools/blender-bg.py --factory-startup -P model.py -- output
 Coordinates in millimetres: X right in front elevation, Y up, Z forward.
 """
 import json
@@ -17,13 +17,13 @@ out = Path(sys.argv[sys.argv.index('--')+1]).resolve()/'cayman987'
 out.mkdir(parents=True,exist_ok=True)
 car,code,label = 'cayman987','987','Cayman S 2006'
 axle,length,height = 1207.5,4372,1305
-front,rear = 2250,2122
+front,rear = 2222,2150
 q = math.pi/2
 views = [
     ('front',130.5,174,224/1.801,(q,0,0),(0,2.6,0)),
     ('rear',130,178,225/1.801,(q,0,2*q),(0,-2.6,0)),
     ('side',286.5,175,302/2.415,(q,0,q),(-1.2,0,0)),
-    ('top',5+547*front/length,128,547/4.372,(0,0,q),(0,0,-.05))
+    ('top',286.5,128,547/4.372,(0,0,q),(0,0,-.05))
 ]
 
 def reference_planes(scene):
@@ -86,10 +86,9 @@ def build():
     # down to the bumper crease to avoid a sliver under the wraparound.
     inboard,lens_break,outer = (460,686,-2020),(700,686,-1930),(824,686,-1694)
     tip_inner,crown,tip_outer = (529,806,-1844.125),(700,834,-1745),(824,776,-1581.5)
-    # Extend the inboard lens edge down to the bumper at x=437. This
-    # leaves a single planar triangle between the lamp and boot lid.
-    tail = [(0,646,-rear),(437,646,-2078.625),(700,646,-1980),(824,646,-1744)]
-    deck = [(0,793,-2055),(437,793,-2011.625),tip_inner]
+    # Trace the tailgate below the spoiler. Only the bumper sets rear overhang.
+    tail = [(0,620,-rear),(437,620,-2111.125),(700,646,-1980),outer]
+    deck = [(0,767,-1976),(437,767,-1937.125),tip_inner]
 
     # Front and plan views constrain the almond-shaped lens on one plane.
     def lens(x,y):
@@ -97,8 +96,15 @@ def build():
     light = [lens(x,y) for x,y in [
         (471,646),(500,612),(568,596),(658,605),(729,642),
         (762,700),(754,762),(705,801),(636,795),(551,750)]]
-    nose = [(0,560,front),(418,560,2134),(699,560,2004.74),lens(805,596)]
-    corner = (338,627,2010)
+    # Plan view: a gentle turn from the flat centre, then a steeper
+    # return around the outside of the intake to the wheel arch.
+    nose = [(210,520,front),(365,520,2186),(610,520,2074),(723,520,1984),lens(805,596)]
+    # Break the slope below the lamps before it flattens into the bonnet.
+    # A common rake keeps each bevel planar as its height tapers outboard.
+    roll_edge = [(x,y+rise,z-rise*51/48)
+                 for (x,y,z),rise in zip(nose[:-1],(48,54,42,31))]
+    bridge = (236.705,611,2100)
+    centre = (0,717,1835)
     # Carry each lens edge back to a separate rail over the axle.
     # Intersect adjacent flat panels at a given longitudinal station.
     def plane(p,q,r):
@@ -114,9 +120,13 @@ def build():
     # A crowned bonnet falls into the shut line on either side. Intersect
     # its outer panel with the lamp plane so the narrow return stays flat.
     cowl = [(0,901,937),(411,888,883),cowl_corner]
-    hood = plane(corner,cowl[0],cowl[1])
+    # Use the drawing station to set the slope without splitting the panel.
+    hood = plane((338,647,2010),cowl[0],cowl[1])
     shoulder = (538,hood@[538,1260,1],1260)
-    inner = station(hood,plane(light[0],light[1],j),1926)
+    # Intersect the bonnet return and lens plane at a fixed lateral offset.
+    dx,dz,k = hood-plane(light[0],light[1],j)
+    inner_z = -(383*dx+k)/dz
+    inner = (383,hood@[383,inner_z,1],inner_z)
     rising = plane(j,i,shoulder)
     top = plane(i,h,(724,863,axle))
     bevel = plane(h,g,(748,863,axle))
@@ -125,7 +135,35 @@ def build():
     cap = plane(ridge,crown_front,cowl_corner)
     A = (790,cap@[790,592,1],592)
 
-    fender_end=(812,815,779)
+    B = (789,891,-736)
+    D = (733,899.342,-1456)
+    # Intersect the two door planes along one uninterrupted shoulder.
+    upper_door = plane(A,B,(834,754,0))
+    def door_width(y):
+        return 818+.035*(y-292)
+    def waist(z):
+        dx,dz,k = upper_door
+        y = (dx*door_width(0)+dz*z+k)/(1-.035*dx)
+        return door_width(y),y,z
+    lower = [(818,292,568),(818,292,-670)]
+    belt = [waist(690),waist(-768)]
+
+    def shoulder_end(idx,lip,top,y,z):
+        dx,dz,k = plane(belt[idx],lip,top)
+        return ((y-dz*z-k)/dx,y,z)
+
+    # Use the bumper skins, excluding both plates and the rear spoiler.
+    front_rake = .17
+    rear_rake = -.18
+    chin = [(x,224,z-front_rake*(h-224)) for x,h,z in nose]
+    def on_panel(row,rake,x,h):
+        x0,h0,z0 = row[0]
+        x1,h1,z1 = row[1]
+        return z0+rake*(h-h0)+(x-x0)*(z1-z0-rake*(h1-h0))/(x1-x0)
+    skirt = [(x,268,z+rear_rake*(268-h)) for x,h,z in tail]
+    # The bumper turns directly at the lamp corner. The lower corner
+    # slides inboard along the same plane to meet the wheel arch.
+    skirt[-1] = (775,268,on_panel(tail[2:],rear_rake,775,268))
 
     # Arch lip, outer flare and recessed inboard wall. Local offsets run
     # from the bumper towards the door at both ends.
@@ -133,39 +171,41 @@ def build():
         x = 875 if sign>0 else 900.5
         outside = [(x-49,181,388),(x-20,360,388),(x-9,533,348),
                    (x-3,677,215),(x,739,0),(x-4,677,-215),
-                   (x-15,533,-348),(x-29,360,-388),(x-55,sill,-388)]
-        flare = [(x-63,196,433),(x-28,399,433),(x-20,562,399),
-                 (x-41,748,253),(x-63,818,0),(x-54,786,-252),
-                 (x-42,620,-397),(x-55,422,-452),(792,sill,-466)]
+                   (x-15,533,-348),(x-29,360,-388),(802,sill,-388)]
         def points(row):
             return [(x,h,sign*(axle+dz)) for x,h,dz in row]
         lip = points(outside)
-        rim = points(flare)
+        # Continue a single flank plane from the door to each wheel opening.
+        idx = 0 if sign>0 else 1
+        dx,dz,k = plane(lower[idx],belt[idx],lip[5])
+        for j in (6,7):
+            _,y,z = lip[j]
+            lip[j] = ((y-dz*z-k)/dx,y,z)
+        if sign<0:
+            dx,dz,k = plane(outer,skirt[-1],lip[2])
+            for j in (0,1):
+                _,y,z = lip[j]
+                lip[j] = ((y-dz*z-k)/dx,y,z)
+        rim = lip.copy()
         if sign>0:
             flank = plane(g,lip[3],lip[4])
             roll = station(bevel,flank)
-            rim[:8]=[lip[0],lip[1],nose[3],g,roll,*lip[5:8]]
+            rim[2:5]=[nose[-1],g,roll]
         else:
-            rim[:5]=[(827,252,-1640),(868,431,-1640),outer,
-                     tip_outer,(825,916,-1207.5)]
+            rim[2:5]=[outer,tip_outer,shoulder_end(1,lip[5],B,916,-axle)]
         inside = [(425,h,z) for x,h,z in lip]
+        strip('paint',lip[1:5],rim[1:5])
         if sign>0:
-            strip('paint',lip[1:5],rim[1:5])
-            paint(roll,lip[4],fender_end)
-            paint(lip[4],lip[5],fender_end)
-            paint(lip[7],lip[8],rim[8])
+            fan('paint',shoulder_end(0,lip[5],A,815,779),roll,lip[4],lip[5])
         else:
-            strip('paint',lip,rim)
+            paint(rim[4],lip[4],lip[5])
         strip('trim',lip,inside)
         fan('trim',inside[0],*inside[1:])
-        return rim,[rim[0],lip[0],inside[0],inside[-1],lip[-1],rim[-1]]
+        return rim,inside
 
     f,ff = arch(1)
+    fender_end = shoulder_end(0,f[5],A,815,779)
     r,rr = arch(-1)
-    B = (789,891,-736)
-    D = (733,899.342,-1456)
-    lower = [(801,232,665),(801,232,-665)]
-    belt = [(822.5,683,705),(841,699,-703)]
     paint(f[8],*lower,r[8])
     paint(*lower,belt[1],belt[0])
     paint(*belt,B,A)
@@ -174,8 +214,8 @@ def build():
         end = (fender_end,T) if a is f else (T,)
         fan('paint',H,a[7],a[6],a[5],*end)
     # Recess on the door ahead of the rear arch.
-    face('grille',(853,666,-548),(861,661,-735),(853,537,-718),
-         (839,405,-553),(836,394,-438))
+    face('grille',*((door_width(y)+3,y,z) for y,z in [
+        (665,-554),(665,-736),(546,-718),(411,-561),(399,-445)]))
 
     # Bumper, bonnet and trunk stations are independent of the two lens
     # sweeps. The last point of each light is shared with the outer wing.
@@ -184,51 +224,53 @@ def build():
         return -x,y,z
 
     def bumper(edge,base,a,floor):
-        strip('paint',base,edge)
         paint(base[-1],edge[-1],a[1],a[0])
         # Use the existing wheel well corners to span the underside.
-        fan('trim',floor[2],*base,*floor[:2])
-        face('trim',base[0],floor[2],opposite(floor[2]),sides=(1,))
-        face('trim',*floor[3:])
+        fan('trim',floor[0],*base,a[0])
+        face('trim',base[0],floor[0],opposite(floor[0]),opposite(base[0]),sides=(1,))
 
-    chin = [(x,201,z-53*(h-201)/359) for x,h,z in nose]
+    strip('paint',chin,nose)
     bumper(nose,chin,f,ff)
-    skirt = [(x,268,z+91) for x,h,z in tail]
+    strip('paint',skirt,tail)
     bumper(tail,skirt,r,rr)
-    floor = [ff[2],ff[3],rr[3],rr[2]]
+    floor = [ff[0],ff[-1],rr[-1],rr[0]]
     for a,b in zip(floor,floor[1:]):
         face('trim',a,b,opposite(b),opposite(a),sides=(1,))
-    face('trim',ff[3],f[8],r[8],rr[3])
+    face('trim',ff[-1],f[8],r[8],rr[-1])
 
     # The bonnet crease lies inboard of the entire lamp.
     a,b,c,d,e,outer_edge,g,h,i,j = light
     face('head',*light)
-    paint(nose[0],nose[1],corner)
-    face('paint',nose[0],corner,opposite(corner),sides=(1,))
-    fan('paint',nose[1],corner,inner,b,c)
-    # Keep the bumper crease horizontal from the low point to the corner.
-    # The lens rises away from it, with the intervening paint on the lens plane.
-    paint(nose[1],nose[2],nose[3],c)
-    fan('paint',nose[3],c,d,e,outer_edge,g)
+    for low,high in [(chin[0],nose[0]),(nose[0],roll_edge[0]),(roll_edge[0],bridge)]:
+        face('paint',low,high,opposite(high),opposite(low),sides=(1,))
+    strip('paint',nose[:-1],roll_edge)
+    face('paint',bridge,centre,opposite(bridge),sides=(1,))
+    paint(roll_edge[0],roll_edge[1],bridge)
+    paint(bridge,roll_edge[1],inner)
+    paint(bridge,inner,centre)
+    fan('paint',roll_edge[1],inner,b,c)
+    fan('paint',c,*roll_edge[1:],nose[-1])
+    paint(roll_edge[-1],nose[-2],nose[-1])
+    fan('paint',nose[-1],c,d,e,outer_edge,g)
     fan('paint',inner,b,a,j)
     paint(inner,j,shoulder)
     strip('paint',[j,i,h,g],[shoulder,ridge,crown_front,f[4]])
 
     face('tail',inboard,lens_break,crown,tip_inner)
     face('tail',lens_break,outer,tip_outer,crown)
+    # Match the height and sweep of both ends of the central bumper edge.
     paint(tail[0],tail[1],deck[1],deck[0])
     paint(tail[1],inboard,deck[1])
     paint(inboard,tip_inner,deck[1])
     paint(tail[1],tail[2],lens_break,inboard)
-    paint(tail[2],tail[3],outer,lens_break)
-    paint(tail[3],r[1],outer)
+    paint(tail[2],outer,lens_break)
 
     # Four independent panes. The lower corners of the front and rear
     # screens meet the sill of the window opening through the A/C pillars.
     back = [(0,941,-1424),(393,927,-1390),(530,920,-1331)]
-    face('paint',corner,cowl[0],opposite(corner),sides=(1,))
-    paint(corner,cowl[0],cowl[1])
-    paint(corner,inner,shoulder,cowl[1])
+    paint(centre,inner,cowl[0])
+    paint(inner,cowl[0],cowl[1])
+    paint(inner,shoulder,cowl[1])
     paint(shoulder,cowl[1],cowl[2])
     paint(shoulder,ridge,cowl_corner)
     blend=plane(crown_front,f[4],fender_end)
@@ -253,14 +295,28 @@ def build():
         fan('glass',mid[1],bottom[1],bottom[2],top[2],top[1])
     screen(cowl,front_glass,24)
     screen(back,rear_glass,22)
-    roof = [(0,1305,-254),(360,1296,-254),(577,1254,-254)]
-    strip('roof',front_glass,roof)
-    strip('roof',roof,rear_glass)
-    outline = [A,cowl[2],front_glass[2],roof[2],rear_glass[2],back[2],D,B]
+    # The side drawing has a short level roof, with the shoulders lower
+    # than the centre. Two cross sections replace the pointed apex.
+    leading = [(0,1305,-103),(577,1256,-103)]
+    trailing = [(0,1305,-385),(577,1256,-385)]
+    for screen_edge,row in [(front_glass,leading),(rear_glass,trailing)]:
+        fan('roof',screen_edge[1],screen_edge[0],*row,screen_edge[2])
+    strip('roof',leading,trailing)
+    outline = [A,cowl[2],front_glass[2],leading[1],trailing[1],rear_glass[2],back[2],D,B]
+    # One rear corner per side window. Keep the upper return in the
+    # same plane as the trailing roof edge to avoid a diagonal highlight.
+    tip = (705,1055,-891)
+    slope,rake,offset = plane(trailing[1],rear_glass[2],tip)
+    upper = ((1177+596*rake-offset)/slope,1177,-596)
     w = [(770,875,501),(700,1017,295),(635,1137,96),
-         (609,1200,-196),(627,1172,-596),(690,1091,-854),
-         (720,1021,-874),(769,893,-624)]
-    strip('frame',outline+[A],w+[w[0]])
+         (609,1210,-196),upper,tip,(769,893,-624)]
+    strip('frame',outline[:4],w[:4])
+    face('frame',leading[1],trailing[1],w[3])
+    face('frame',w[3],trailing[1],w[4])
+    face('frame',trailing[1],w[4],rear_glass[2])
+    face('frame',rear_glass[2],upper,tip)
+    fan('frame',tip,*outline[5:],w[-1])
+    face('frame',B,A,w[0],w[-1])
     fan('glass',(705,1040,-170),*w,w[0])
 
     # Each mirror has a painted cap, a flat reflecting face and a black
@@ -275,18 +331,25 @@ def build():
 
     # Grille and lower valance sit on their corresponding bumper planes.
     def detail(tag,row,rake,offset,points):
-        x0,h0,z0 = row[0]
-        x1,_,z1 = row[1]
-        face(tag,*[(x,h,z0+offset+(x-x0)*(z1-z0)/(x1-x0)+rake*(h-h0)) for x,h in points])
-    detail('grille',nose,53/359,3,[(0,267),(221,267),(270,385),(0,385)])
-    detail('grille',nose,53/359,3,[(294,284),(418,284),(418,497),(354,472)])
-    detail('grille',nose[1:],53/359,3,[(418,284),(632,298),(699,438),(656,497),(418,497)])
-    detail('accent',tail,-91/378,-4,[(0,426),(281,426),(309,592),(0,592)])
-    detail('grille',tail,-91/378,-5,[(0,269),(138,269),(159,399),(0,399)])
-    detail('grille',tail,-91/378,-5,[(181,294),(437,294),(437,363),(210,372)])
-    detail('grille',tail[1:],-91/378,-5,[(437,294),(601,294),(564,355),(437,363)])
+        face(tag,*[(x,h,on_panel(row,rake,x,h)+offset) for x,h in points])
+    # A single trapezoid crosses the flat centre of the bumper.
+    face('grille',*((x,h,front+front_rake*(h-520)+3)
+                    for x,h in [(-179,267),(179,267),(210,380),(-210,380)]),sides=(1,))
+    # Split the original intake at the two folds in the bumper skin.
+    def cut(x,a,b):
+        return (x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))
+    lo,lower_corner,upper_corner,outer_top,hi = (294,284),(632,298),(699,438),(656,497),(354,472)
+    for k,x in enumerate((365,610)):
+        bottom,top_edge = cut(x,lo,lower_corner),cut(x,hi,outer_top)
+        detail('grille',nose[k:],front_rake,3,[lo,bottom,top_edge,hi])
+        lo,hi = bottom,top_edge
+    detail('grille',nose[2:],front_rake,3,[lo,lower_corner,upper_corner,outer_top,hi])
+    detail('accent',tail,rear_rake,-1.5,[(0,426),(281,426),(309,578),(0,578)])
+    detail('grille',tail,rear_rake,-5,[(0,269),(138,269),(159,399),(0,399)])
+    detail('grille',tail,rear_rake,-5,[(181,294),(437,294),(437,363),(210,372)])
+    detail('grille',tail[1:],rear_rake,-5,[(437,294),(601,294),(564,355),(437,363)])
     for radius,depth,tag in [(57,-9,'metal'),(42,-13,'grille')]:
-        detail(tag,tail,-91/378,depth,[(65+radius*math.cos(i*math.pi/3),
+        detail(tag,tail,rear_rake,depth,[(65+radius*math.cos(i*math.pi/3),
                  335+radius*.84*math.sin(i*math.pi/3)) for i in range(6)])
 
     finish = 'd8ad29'
@@ -432,6 +495,8 @@ def build():
     bpy.ops.wm.save_as_mainfile(filepath=str(out/(code+'.blend')),relative_remap=False)
 
     (out/'draft.json').write_text(json.dumps(triangles))
+    pane = [[glass_normals[p].round(6).tolist() for p in tri] for tri in triangles['glass']]
+    (out/'glass-normals.json').write_text(json.dumps(pane))
     return triangles,glass_normals,outline,w
 
 
