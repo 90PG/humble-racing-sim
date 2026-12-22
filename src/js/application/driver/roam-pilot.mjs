@@ -249,13 +249,16 @@ function clearanceArc(nav,track,plan,car,cars,obstacle,d,side){
   const {position:p,spec}=car,goal={},near={};
   const length=(spec.bodyLength||4.6)*.5,width=(spec.tw||1.6)*.5+.15;
   const end=plan.at+d+5,remaining=nav.cum.at(-1)-plan.at;
-  if(d<0||d>14||remaining<3.9||Math.abs(side)<1.5)return;
+  if(d<0||d>14||remaining<3.9||Math.abs(side)<(spec.bike?.75:1.5))return;
   // Use the same wheel centres as vehicleWheels(). The overhang can
   // swing past an asphalt corner, but still needs full body clearance.
   const base=spec.wheelbase||2.65,rear=-base*(spec.wdF??.5);
-  const frontTrack=(spec.axleTracks?.[0]||spec.tw||1.6)*.5;
-  const rearTrack=(spec.axleTracks?.[1]||spec.tw||1.6)*.5;
+  const frontTrack=(spec.axleTracks?.[0]??spec.tw??1.6)*.5;
+  const rearTrack=(spec.axleTracks?.[1]??spec.tw??1.6)*.5;
   const wheels=[[rear,-rearTrack],[rear,rearTrack],[rear+base,-frontTrack],[rear+base,frontTrack]];
+  // The body centre cuts inside the pursuit arc on tight turns. Allow
+  // for the rear axle offset as the car rotates around the obstacle.
+  const padding=!spec.bike&&plan.curve.slice(nav.ptr,nav.ptr+4).some(k=>k>.055)?.85:.24;
   for(const amount of [0,.4,.75,1.2,1.75]){
     const offset=-Math.sign(side)*amount;
     let x=p.x,z=p.z,yaw=car.yaw,i=nav.ptr,clear=true;
@@ -272,7 +275,7 @@ function clearanceArc(nav,track,plan,car,cars,obstacle,d,side){
       for(const c of cars){
         const dx=c.x-x,dz=c.z-z;
         if(Math.abs(c.y-near.y)>2||dx*dx+dz*dz>42)continue;
-        if(bodyOverlap(dx,dz,fx,fz,length+.18,width+.24,c.fx,c.fz,c.halfLength||2.25,c.halfWidth||.93)){
+        if(bodyOverlap(dx,dz,fx,fz,length+.18,width+padding,c.fx,c.fz,c.halfLength||2.25,c.halfWidth||.93)){
           clear=false;break;
         }
       }
@@ -439,17 +442,26 @@ export function reverseForRoom(plan,nav,track,car,cars,st,dt){
   const move=plan.backup;
   move.elapsed+=dt;
   const dist=(move.x-p.x)*fx+(move.z-p.z)*fz;
-  const left=2.7-dist,half=(spec.bodyLength||4.6)*.5,width=(spec.tw||1.6)*.5+.22;
-  let ok=left>.16+speed*speed/9&&move.elapsed<4&&cars.includes(move.c)&&!rearObstructed(car,cars);
+  const left=2.7-dist,half=(spec.bodyLength||4.6)*.5;
+  const width=spec.bike?(spec.tyreW?.[1]??180)/2000+.08:(spec.tw||1.6)*.5+.22;
+  const rearWheel=spec.bike?(spec.wheelbase||1.45)*(spec.wdF??.5):half;
+  // A motorcycle may take several seconds just to engage reverse on a slope.
+  // Allow a slow, moving bike to finish the same 2.7 m manoeuvre.
+  const limit=spec.bike&&dist>.15?9:4;
+  let ok=left>.16+speed*speed/9&&move.elapsed<limit&&cars.includes(move.c)&&!rearObstructed(car,cars);
   for(const other of cars){
     const dx=other.x-p.x,dz=other.z-p.z,rear=-dx*fx-dz*fz;
     if(rear<0||Math.abs(other.y-p.y)>2||Math.abs(dx*fz-dz*fx)>3.2)continue;
     if(rear<half+(other.halfLength||2.25)+left+1.1+Math.max(0,other.speed)*1.6)ok=false;
   }
-  for(let d=half;ok&&d<half+left+.35;d+=.35)for(const s of [-width,width])
+  for(let d=rearWheel;ok&&d<rearWheel+left+.35;d+=.35)for(const s of [-width,width])
     if(!onPavement(nav,track,nav.ptr,p.x-fx*d+fz*s,p.y,p.z-fz*d-fx*s))ok=false;
   if(!ok){
-    if(Math.abs(speed)<.1){
+    // A crossing vehicle can briefly occupy the space behind us. Brake
+    // and recheck instead of permanently blacklisting this blocker.
+    const interrupted=spec.bike&&dist>.15&&left>.2&&move.elapsed<limit&&
+      cars.includes(move.c)&&move.c.speed<.15&&move.c.leaderId===-1-(car.roadSeat||0);
+    if(Math.abs(speed)<.1&&!interrupted){
       plan.lastBackup=move.c;plan.backup=null;plan.retryIn=0;
     }
     st.brake=.85;
@@ -479,7 +491,10 @@ export function startTurn(plan,nav,track,car,cars,st){
     turn=plan.turn={x:s.p.x,z:s.p.z,fx:tx*align,fz:tz*align,angle,sign,half:w*.5,dir:1};
   }
   const delta=turn.angle-car.yaw,cos=Math.cos(delta);
-  if(cos>.8&&v>=-.05){
+  // Motorcycles need time to bank after low-speed steering. Hand over
+  // closer to parallel so acceleration cannot carry them across the kerb.
+  const aligned=cos>(spec.bike?.96:.8);
+  if(aligned&&v>=-.05){
     plan.turn=null;plan.departed=true;car.roamAutoReverse=false;
     return false;
   }
@@ -503,11 +518,11 @@ export function startTurn(plan,nav,track,car,cars,st){
     hold=true;
     if(Math.abs(v)<.2&&(reverse?ahead:behind)>6.3)turn.dir=-turn.dir;
   }
-  if(!hold&&margin<.13+v*v/10&&cos<.8){
+  if(!hold&&margin<.13+v*v/10&&!aligned){
     if(Math.abs(v)<.2)turn.dir=-turn.dir;
     hold=true;
   }
-  if(cos>.8&&reverse){turn.dir=1;hold=true}
+  if(aligned&&reverse){turn.dir=1;hold=true}
   st.reverseRequest=car.roamAutoReverse=reverse&&!hold;
   st.steer=turn.sign*turn.dir;
   st.throttle=!hold&&!reverse&&v<1.8 ? .32 : 0;

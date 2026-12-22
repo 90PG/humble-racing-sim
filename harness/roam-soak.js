@@ -7,6 +7,8 @@
 //       SOAK 自动选 1.8–9 km 目的地连跑，stuck/reset/skip/offroute 事件进 soakApi 计数。
 // --strict 额外检查非预期倒车脱困、复位、跳段和偏航。--region 使用对应大区的默认起点。
 // 用法：node harness/roam-soak.js [--region northland] [--strict] [--minutes 6] [--car c6z06] [--x 165800] [--z -21500] [--json out.json] [--quiet]
+// 车流随机路线：node harness/roam-soak.js --drive --region canterbury --seed 624030 --weather cloudy --car mt03 [--urban] [--traffic busy] [--seconds 240] [--json run.json]
+// --urban 从街道密集区随机选起点。终点取直线 650–1400 米内的随机道路样点。
 // 路口回归：node harness/roam-soak.js --ruahine [--dense] [--car r1] [--z -19160]
 
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
@@ -30,7 +32,7 @@ const region = ruahine ? 'wellington' : argv.region || 'wellington';
 const entry = new Function(readSrc('data/nz')+';return NZ_INDEX')().find(r=>r.id===region);
 if (!entry) throw Error('Unknown NZ region '+region);
 const start = ruahine ? [166432,-19160] : argv.region ? entry.start : [165800,-21500];
-const START_X = +(argv.x || start[0]), START_Z = +(argv.z || start[1]);
+let START_X = +(argv.x || start[0]), START_Z = +(argv.z || start[1]);
 
 // ---------- 沙箱（与 race.js 同一装配） ----------
 const fakeEl = () => ({ classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, textContent: '', innerHTML: '', width: 0, height: 0, querySelector: () => null, querySelectorAll: () => [], clientWidth: 800, clientHeight: 600, setPointerCapture() {}, dataset: {}, addEventListener() {}, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }), focus() {}, appendChild() {}, blur() {}, get parentElement() { return this === fakeEl._pb ? null : (fakeEl._pb = fakeEl()) } });
@@ -190,6 +192,36 @@ if (ruahine || argv.region === "wellington") {
   overlay.api.map = JSON.parse(zlib.gunzipSync(Buffer.from([gzip].flat().join(''), 'base64')));
   overlay.data = N.buildCityOverlay(overlay);
 }
+if (argv.drive) {
+  if (!argv.region || ruahine) throw Error('--drive requires --region and cannot use --ruahine');
+  if (!['dry','cloudy','wet','rain'].includes(argv.weather||'rain') ||
+      !['light','normal','busy'].includes(argv.traffic||'normal') ||
+      !Number.isSafeInteger(Number(argv.seed??20260621)) ||
+      !(Number(argv.seconds??420)>0 && Number.isFinite(Number(argv.seconds??420))))
+    throw Error('Invalid --weather, --traffic, --seconds or --seed');
+  const bytes = id => zlib.gunzipSync(fs.readFileSync(path.join(ROOT,'maps','nz-'+id+'.gz')));
+  N.streets = sandbox.RallyRuntime.nzStreetIndex(JSON.parse(bytes('streets')),160);
+  const addresses = Uint8Array.from(bytes('addr-'+region)).buffer;
+  N.addrPacks.set(region,vm.runInContext('nationDecodeAddrPack',sandbox)(addresses));
+  const random = vm.runInContext('mulberry32',sandbox)(Number(argv.seed??20260621));
+  if (argv.urban) {
+    // Sample streets in dense 1 km squares to exercise NPC interactions.
+    const cells = new Map();
+    for (const street of N.addrPacks.get(region).streets) {
+      const x=street.at(-2), z=street.at(-1), key=Math.floor(x/1000)+','+Math.floor(z/1000);
+      if (!cells.has(key)) cells.set(key,[]);
+      cells.get(key).push([x,z]);
+    }
+    const streets=[...cells.values()].filter(rows=>rows.length>=30).flat();
+    if (!streets.length) throw Error('No dense streets in '+region);
+    [START_X,START_Z]=streets[Math.floor(random()*streets.length)];
+  } else {
+    const roads = N.packs.get(region).roads.filter(r=>r[7].length>=12);
+    const row = roads[Math.floor(random()*roads.length)][7];
+    const i = 4*Math.floor(random()*row.length/4);
+    START_X=row[i]; START_Z=row[i+1];
+  }
+}
 N.refreshLayers();
 
 // ---------- 建图 + 车辆 + 导航 + 自动驾驶 ----------
@@ -286,6 +318,31 @@ N.refreshLayers();
     console.log('Ruahine Street → Fort Ballance', JSON.stringify({ ok, ...report }));
     if (argv.json) fs.writeFileSync(argv.json, JSON.stringify({ ok, ...report }, null, 2));
     if (!ok) throw Error('Ruahine Street junction drive failed');
+    return;
+  }
+
+  if (argv.drive) {
+    const traffic = readSrc('js/application/driver/461-traffic');
+    const climate = readSrc('js/application/weather/476-weather');
+    const part = (s,a,b) => {
+      const from=s.indexOf(a), to=s.indexOf(b,from+1);
+      if(from<0||to<0)throw Error('Missing source boundary '+a+' / '+b);
+      return s.slice(from,to);
+    };
+    vm.runInContext([
+      part(traffic,'function trafficAddresses(', 'function trafficView('),
+      part(traffic,'function prepareTrafficMotion(', 'function roadEvent('),
+      part(climate,'const SURFACE_BASE=', 'const WEATHER_MODES='),
+      'var dryLock=0;',
+      part(climate,'function applySurfaceWetness()', 'function withDryParams(')
+    ].join('\n'),sandbox);
+    sandbox.options={region,urban:!!argv.urban,seed:Number(argv.seed??20260621),weather:argv.weather||'rain',
+      traffic:argv.traffic||'normal',seconds:Number(argv.seconds??420)};
+    const result=vm.runInContext(fs.readFileSync(path.join(__dirname,'traffic-drive.js'),'utf8'),sandbox,{filename:'traffic-drive.js'});
+    const {trace,stops,...summary}=result;
+    console.log(JSON.stringify(summary));
+    if(argv.json)fs.writeFileSync(argv.json,JSON.stringify(result,null,2));
+    if(!result.ok)process.exitCode=1;
     return;
   }
 
