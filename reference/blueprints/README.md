@@ -12,7 +12,7 @@
 
 车型 | 游戏编号 | 正视 | 侧视 | 后视 | 俯视 | 实车照片
 --- | --- | --- | --- | --- | --- | ---
-[Chevrolet Corvette C6 Z06](Chevrolet-Corvette-C6-Z06/) | `c6z06` | [正视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | [侧视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | [后视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | [俯视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | —
+[Chevrolet Corvette C6 Z06](Chevrolet-Corvette-C6-Z06/) | `c6z06` | [正视](Chevrolet-Corvette-C6-Z06/front.png) | [侧视](Chevrolet-Corvette-C6-Z06/side.png) | [后视](Chevrolet-Corvette-C6-Z06/rear.png) | [俯视](Chevrolet-Corvette-C6-Z06/top.png) | [24 张实车照与 20 组叠图](Chevrolet-Corvette-C6-Z06/README.md)
 [Dodge Viper VX I · GTS Launch Edition](Dodge-Viper-VX-I/) | `vipervx` | [正视](Dodge-Viper-VX-I/front.png) | [侧视](Dodge-Viper-VX-I/side.png) | [后视](Dodge-Viper-VX-I/rear.png) | [俯视](Dodge-Viper-VX-I/top.png) | [投影复核、实车与叠图](Dodge-Viper-VX-I/README.md)
 [Ferrari 458 Italia](Ferrari-458-Italia/) | `f458italia` | [正视](Ferrari-458-Italia/front.png) | [侧视](Ferrari-458-Italia/side.png) | [后视](Ferrari-458-Italia/rear.png) | [俯视](Ferrari-458-Italia/top.png) | [2 张实车照与叠图](Ferrari-458-Italia/README.md)
 [Ferrari 458 Speciale](Ferrari-458-Speciale/) | `f458speciale` | [正视](Ferrari-458-Speciale/front.png) | [侧视](Ferrari-458-Speciale/side.png) | [后视](Ferrari-458-Speciale/rear.png) | [俯视](Ferrari-458-Speciale/top.png) | [4 张实车照与叠图](Ferrari-458-Speciale/README.md)

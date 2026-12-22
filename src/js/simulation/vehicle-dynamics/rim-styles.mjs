@@ -74,7 +74,10 @@ const factory={
   // Launch Edition polished Rattler, six fasteners and five broad spokes.
   vipervx:spoke(5,[[.27,0,.154],[.44,0,.097],[.76,0,.073],[.96,0,.126]],
     {hub:.327,lugs:6,lip:.066,dish:.10,ridge:.38,flangeHeight:.017}),
-  c6z06:twins(5,[[.25,.059,.055],[.44,.085,.047],[.77,.145,.042],[.98,.19,.062]],{dish:.107}),
+  // 2006 Z06. Approximate visible flange above the bead seat in metres.
+  // Each paired spoke straddles a lug and converges at the lip.
+  c6z06:twins(5,[[.27,.126,.062],[.40,.119,.048],[.77,.103,.041],[.93,.092,.056]],
+    {hub:.295,lip:.096,dish:.093,ridge:.36,lugPhase:0,flangeHeight:.020,capTint:.88}),
   f458italia:spoke(5,[[.24,0,.146],[.43,0,.095],[.84,0,.055],[.99,0,.085]],{dish:.088,ridge:.48}),
   f458speciale:twins(5,[[.25,.067,.05],[.51,.098,.037],[.80,.152,.032],[.98,.235,.045]],{dish:.116,lip:.037}),
   a3rally:spoke(15,[[.36,0,.083],[.56,0,.047],[.78,0,.044],[.89,0,.068]],{hub:.47,lip:.143,step:.041}),

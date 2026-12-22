@@ -57,14 +57,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     endPanel(grille,outline,true);
     endPanel(grille,outline.map(([x,y])=>[-x,y]).reverse(),true);
   };
-  const hoodLights=(lens,offset=.007)=>{
-    for(const side of [-1,1]){
-      const points=lens.map(([x,z])=>[side*x,carHoodHeight(shape,z)+offset,z]);
-      if(side>0)points.reverse();
-      panel(headlights,points);
-    }
-  };
-  const hoodRectLights=(x,z,w,d)=>hoodLights(rect(x,z,w,d));
 
   function mirrors(x,y,z,material=paint){
     for(const side of [-1,1]){
@@ -352,15 +344,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       doorMirrors(.879,.981,.427,roof);
       break;
     }
-    case 'c6z06':
-      hoodRectLights(.59,2.02,.21,.25);
-      for(const x of [.41,.62])roundLights(x,.745,.078,false);
-      endPanel(grille,rect(0,.53,.42,.165),false);
-      endPanel(grille,[[-.69,.18],[.69,.18],[.61,.34],[-.61,.34]],false);
-      endPanel(taillights,rect(0,.818,.34,.018),false);
-      for(const side of [-1,1])carBox(parent,trim,.17,.081,.12,.948*side,.87,.46);
-      carBox(parent,trim,1.58,.035,.12,0,.884,-2.156);
-      break;
     case 'a3rally':
       endPanel(grille,[[-.36,.414],[.36,.414],[.49,.665],[-.49,.665]],true);
       rectLights(.615,.686,.25,.058,true);
@@ -376,6 +359,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'gt86':
     case 'sq7':
     case 'x7g07':
+    case 'c6z06':
     case 'cayman987':
     case 'rx8':
     case 'gr86':

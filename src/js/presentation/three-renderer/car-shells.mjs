@@ -787,10 +787,49 @@ export function buildX6Shell(parent,shape,spec,paint,trim){
   carFacets(parent,liners,trim);
 }
 
+// The texture only covers trim. Each run ends at an exclusive x or y,
+// so repeated rows of a flat material take one entry in the mesh export.
+function applyTrimChart(panel,{size:[width,height],plain,colors,rows,faces}){
+  const stride=4*width,rgba=new Uint8Array(stride*height);
+  let y=0;
+  for(const [end,...runs] of rows){
+    let offset=stride*y;
+    // A lone row index reuses a previously drawn scanline.
+    if(runs.length===1)rgba.copyWithin(offset,stride*runs[0],stride*(runs[0]+1));
+    else for(let j=0;j<runs.length;j+=2){
+      const rgb=colors[runs[j+1]],limit=4*(width*y+runs[j]);
+      while(offset<limit){
+        rgba[offset++]=rgb>>16;
+        rgba[offset++]=rgb>>8;
+        rgba[offset++]=rgb;
+        rgba[offset++]=255;
+      }
+    }
+    for(let i=y+1;i<end;i++)rgba.copyWithin(i*stride,y*stride,(y+1)*stride);
+    y=end;
+  }
+  const map=new T.DataTexture(rgba,width,height);
+  map.colorSpace=T.SRGBColorSpace;
+  map.magFilter=T.LinearFilter;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.generateMipmaps=true;
+  map.needsUpdate=true;
+  const uv=new T.BufferAttribute(new Float32Array(panel.geometry.attributes.position.count*2),2);
+  for(let i=0;i<uv.count;i++)uv.setXY(i,plain[0]/width,plain[1]/height);
+  for(const [i,...p] of faces){
+    for(let v=0;v<3;v++)uv.setXY(i*3+v,p[v*2]/width,p[v*2+1]/height);
+  }
+  panel.geometry.setAttribute('uv',uv);
+  panel.material=panel.material.clone();
+  panel.material.color.setHex(0xffffff);
+  panel.material.map=map;
+}
+
 export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   if(shape.mesh){
     carFacets(parent,carMeshPart(shape.mesh,'paint'),paint);
-    carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
+    const detail=carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
+    if(shape.trimChart)applyTrimChart(detail,shape.trimChart);
     return;
   }
   const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;

@@ -170,9 +170,9 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
     band(0,hubY+.004,.103,hubY+.004,.072,{n:16,paint:0});
     band(.103,hubY+.004,.122,hubY+.003,.91,{n:16,paint:0});
   }
-  function hardware(n,distance,size,y){
+  function hardware(n,distance,size,y,phase=.5){
     for(let i=0;i<n;i++){
-      const a=turn*(i+.5)/n+(design.phase??0),x=distance*Math.cos(a),z=-distance*Math.sin(a);
+      const a=turn*(i+phase)/n+(design.phase??0),x=distance*Math.cos(a),z=-distance*Math.sin(a);
       const bolt={n:6,x,z,paint:0};
       band(0,y+.002,size*.59,y+.002,.59,bolt);
       band(size*.59,y+.002,size,y+.0003,.042,bolt);
@@ -190,7 +190,7 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       band(0,hubY+.0041,size*.42,hubY+.0041,.75,nut);
       band(size*.42,hubY+.0041,size*.64,hubY+.0016,.32,nut);
     }
-  }else if(cap<.2&&!design.covered)hardware(lugs,.224,.056,hubY+.001);
+  }else if(cap<.2&&!design.covered)hardware(lugs,.224,.056,hubY+.001,design.lugPhase);
   if(bolts)hardware(bolts,(shelf+edge)/2,.021,faceY);
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
@@ -240,10 +240,11 @@ export function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discR
   const hub=new T.CylinderGeometry(hubRadius,hubRadius,.014,20).translate(0,.017,0);
   // A short arc clears the wheel barrel by the same margin as the fitment test.
   const outer=innerRadius-brakeGap;
+  const [a,span]=spec.caliperArc?.[axle]??[-Math.PI/2,.32];
   function arc(inner,outer,y,depth){
-    const path=new T.Shape(),a=-Math.PI/2;
-    path.absarc(0,0,outer,a-.32,a+.32,false);
-    path.absarc(0,0,inner,a+.32,a-.32,true);
+    const path=new T.Shape();
+    path.absarc(0,0,outer,a-span,a+span,false);
+    path.absarc(0,0,inner,a+span,a-span,true);
     path.closePath();
     return new T.ExtrudeGeometry(path,{depth,bevelEnabled:false,curveSegments:4})
       .rotateX(-Math.PI/2).translate(0,y,0);

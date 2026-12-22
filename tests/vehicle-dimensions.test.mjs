@@ -718,7 +718,7 @@ test('all rim profiles are distinct at the same size and clear the brake on a na
 test('representative alloys have the right number of visible spokes, including the E90 single blades',()=>{
   const {rimDesigns}=game.simulation;
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
-  for(const [name,expected] of Object.entries({'oem-e90-A':15,'oem-e90323-A':14,'oem-e90323-B':15,deepMesh:20,broadSix:6,twinSix:12,bracedTwelve:12,sweptThree:3})){
+  for(const [name,expected] of Object.entries({'oem-e90-A':15,'oem-e90323-A':14,'oem-e90323-B':15,'oem-c6z06-A':10,deepMesh:20,broadSix:6,twinSix:12,bracedTwelve:12,sweptThree:3})){
     const radius=18*.0127;
     const mesh=new T.Mesh(buildSpokeRim(radius,radius-.01,8*.0254,rimDesigns[name],5));
     const samples=Array.from({length:720},(_,i)=>{
@@ -796,7 +796,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of ['c6z06','vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -828,7 +828,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['c6z06','vipervx',...vaModels,...fitModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -1070,7 +1070,7 @@ const roadsters=['s2000','na6','na8','nb1','nb8','nc1','nc','nd'];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',t=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['vipervx','prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...fitModels,...roadsters]){
+  for(const id of ['c6z06','vipervx','prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','dc5','city13','zc31s','utility16','gt93','tour01','sport95','saloon03','sedan05',...vaModels,...golfModels,'rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
     if(shell.popups){
       shell.popups.setTravel(1);
@@ -2043,6 +2043,173 @@ test('Prado shoulder, glass and lamps follow the five-door J150 profile',()=>{
   }
 });
 
+test('Corvette Z06 rims meet the tyre at the visible flange and calipers face the doors',()=>{
+  const spec=CAR_SPECS.c6z06;
+  const radii=mesh=>{
+    const p=mesh.geometry.attributes.position;
+    return Array.from({length:p.count},(_,i)=>Math.hypot(p.getX(i),p.getZ(i)));
+  };
+  for(const w of models.c6z06.wheels){
+    const axle=factoryWheel(spec,w.front?0:1);
+    const profile=radii(w.alloy),alloy=Math.max(...profile),tyre=radii(w.rubber);
+    mm(2*axle.rimRadius,w.front?457.2:482.6,'bead seat');
+    assert.ok(profile.some(r=>Math.abs(r-axle.rimRadius)<1e-6),'nominal diameter at the barrel');
+    mm(alloy-axle.rimRadius,20,'flange');
+    mm(Math.min(...tyre),alloy*1000,'tyre to lip');
+    mm(2*Math.max(...tyre),w.front?649.7:677.6,'tyre diameter');
+    const {position,color}=w.brake.geometry.attributes;
+    let red=0;
+    for(let i=0;i<color.count;i++){
+      if(color.getX(i)<=color.getY(i)*2)continue;
+      red++;
+      assert.ok(position.getZ(i)*w.z<0,'caliper on inboard end of wheelbase');
+    }
+    assert.ok(red>0);
+  }
+});
+
+test('Corvette C6 splitter wraps around the intake and the crease meets the front arch',()=>{
+  const {shell,paint}=models.c6z06;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const {frontSill}=CAR_SHAPES.c6z06;
+  const low=new T.Box3().setFromObject(shell,true).min.y;
+  mm(low,86,'lowest edge of the recessed air dam');
+  // The existing contact box ends at the nose. The lower deflector is set
+  // back from that edge, so it should not lower the rigid front corners.
+  const v=shell.children.find(m=>m.material.map?.isDataTexture).geometry.attributes.position;
+  let tipLow=Infinity;
+  for(let i=0;i<v.count;i++)if(v.getZ(i)>2.262)tipLow=Math.min(tipLow,v.getY(i));
+  mm(tipLow,frontSill*1000,'front ground contact follows the leading splitter edge');
+  for(const side of [-1,1]){
+    const front=(x,y)=>{
+      ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+      return ray.intersectObject(shell)[0];
+    };
+    // The black lip starts turning by the grille edge. It turns more sharply
+    // again below the fog lamp instead of extending the central wedge.
+    const [nose,bend,slot,outer,corner]=[.01,.48,.55,.68,.8].map(x=>front(x,.17).point.z);
+    assert.ok(nose-bend>.04&&nose-bend<.07);
+    assert.ok(nose-slot>.07&&nose-slot<.095);
+    assert.ok(bend-outer>.085&&bend-outer<.11);
+    assert.ok(outer-corner>.08&&outer-corner<.105);
+    const top=front(.025,.392),intake=front(.025,.305),ledge=front(.025,.207);
+    assert.equal(top.object.material,paint);
+    assert.equal(ledge.object.material,paint);
+    assert.notEqual(intake.object.material,paint);
+    assert.ok(top.point.z-intake.point.z>.042&&top.point.z-intake.point.z<.066);
+    assert.ok(ledge.point.z-intake.point.z>.066&&ledge.point.z-intake.point.z<.09);
+    assert.equal(front(.45,.304).object,intake.object);
+    assert.equal(front(.49,.304).object.material,paint);
+    // Between the fog lamp and the main lens the upright turns back in
+    // two stages. A single ramp or a downward-facing notch loses the corner.
+    const [band,bevel,shoulder]=[.44,.495,.54].map(y=>front(.72,y));
+    for(const hit of [band,bevel,shoulder])assert.equal(hit.object.material,paint);
+    assert.ok(Math.abs(band.face.normal.y)<.18);
+    assert.ok(bevel.face.normal.y>.25&&bevel.face.normal.y<.55);
+    assert.ok(shoulder.face.normal.y>.7);
+    assert.ok(band.point.z>bevel.point.z&&bevel.point.z-shoulder.point.z>.025);
+    // The low deflector is flat across the centre, then sweeps back to
+    // the tyre. The nose projects well beyond it in the side view.
+    const [centre,flat,wing]=[.05,.40,.79].map(x=>front(x,.12));
+    for(const hit of [centre,flat,wing])assert.equal(hit.object,intake.object);
+    assert.ok(Math.abs(centre.point.z-flat.point.z)<.001);
+    assert.ok(centre.point.z>1.87&&centre.point.z<1.90);
+    assert.ok(flat.point.z-wing.point.z>.11&&wing.face.normal.x*side>.3);
+    assert.ok(front(.05,.15).point.z-centre.point.z>.35);
+    // Painted upright below the lamp, then a narrow dark strip to the arch.
+    const lip=front(.72,.17),chin=front(.72,.213);
+    assert.equal(lip.object,intake.object);
+    assert.equal(chin.object.material,paint);
+    assert.ok(Math.abs(lip.point.z-chin.point.z)<.019);
+    for(const [y,material] of [[.17,lip.object.material],[.215,paint]]){
+      ray.set(new T.Vector3(side*2,y,1.74),new T.Vector3(-side,0,0));
+      assert.equal(ray.intersectObject(shell)[0].object.material,material);
+    }
+    // Trace both flats on either side of the crease. A diagonal across the
+    // painted return used to catch a triangular highlight next to the wheel.
+    const normalAt=(y,z)=>{
+      ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit.object.material,paint);
+      return hit.face.normal;
+    };
+    const lower=normalAt(.32,1.81),upper=normalAt(.561,1.87);
+    assert.ok(lower.dot(normalAt(.485,1.77))>.99999&&lower.dot(normalAt(.510,1.72))>.99999);
+    assert.ok(upper.dot(normalAt(.593,1.818))>.99999&&upper.dot(normalAt(.569,1.72))>.99999);
+    assert.ok(upper.dot(lower)<.96,'crease below the headlamp');
+  }
+});
+
+test('Corvette C6 trim keeps three openings per side and the same UVs in traffic',()=>{
+  const {shell}=models.c6z06,ray=new T.Raycaster();
+  shell.updateMatrixWorld(true);
+  const trim=shell.children.find(m=>m.material.map?.isDataTexture);
+  const map=trim.material.map,{data,width,height}=map.image;
+  assert.equal(map.colorSpace,T.SRGBColorSpace);
+  assert.deepEqual([...data.slice(0,4)],[255,255,255,255]);
+  const brightness=(x,y)=>{
+    ray.set(new T.Vector3(x,y,3),new T.Vector3(0,0,-1));
+    const hit=ray.intersectObject(shell)[0];
+    assert.equal(hit.object,trim);
+    const i=4*(Math.floor(hit.uv.y*height)*width+Math.floor(hit.uv.x*width));
+    return data[i]+data[i+1]+data[i+2];
+  };
+  for(const side of [-1,1]){
+    const slots=[.39,.48,.552].map(x=>brightness(side*x,.178));
+    const bars=[.31,.439,.52,.635].map(x=>brightness(side*x,.178));
+    assert.ok(Math.max(...slots)<Math.min(...bars)/2);
+    for(const x of [.002,.283])assert.ok(brightness(side*x,.304)>brightness(side*.08,.304));
+  }
+  const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
+  try{
+    const car={x:0,y:0,z:0,type:'c6z06',fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
+    fleet.render([car],car,0,0);
+    const batch=fleet.meshes.find(m=>m.name==='Traffic c6z06 trim');
+    assert.equal(batch.material.map,map);
+    const src=trim.geometry.attributes.uv.array,dst=batch.geometry.attributes.uv.array;
+    assert.deepEqual(dst.subarray(0,src.length),src);
+    assert.ok(dst.length>src.length&&dst.subarray(src.length).every(v=>v===0));
+  }finally{fleet.dispose()}
+});
+
+test('Corvette C6 Z06 keeps swept headlights, separate fog lamps and four round rear lenses',()=>{
+  const {shell,paint}=models.c6z06,{head,center}=shell.userData.headlamps;
+  const {frontIndicator,rearIndicator}=CAR_SHAPES.c6z06;
+  const ray=new T.Raycaster();
+  shell.updateMatrixWorld(true);
+  const hit=(x,y,end=1)=>{
+    ray.set(new T.Vector3(x,y,3*end),new T.Vector3(0,0,-end));
+    return ray.intersectObject(shell)[0];
+  };
+  for(const side of [-1,1]){
+    const beam=hit(side*center.x,center.y);
+    assert.equal(beam.object.material,head);
+    mm(beam.point.z,center.z*1000,'C6 beam on main lens');
+    const toe=hit(side*.51,.60),tip=hit(side*.76,.73);
+    assert.equal(toe.object.material,head);
+    assert.equal(tip.object.material,head);
+    assert.ok(toe.point.z-tip.point.z>.28,'headlight turns back over the wing');
+    assert.equal(hit(side*.72,.33).object.material,head);
+    assert.equal(hit(side*.72,.44).object.material,paint);
+    for(const [end,[x,y,z]] of [[1,frontIndicator],[-1,rearIndicator]]){
+      const lens=hit(side*x,y,end);
+      assert.equal(lens.object.material,end>0?paint:player.tail);
+      mm(lens.point.z,z*1000,'C6 traffic signal on body');
+    }
+    const rear=(x,y=.792)=>hit(side*x,y,-1);
+    for(const x of [.437,.661]){
+      for(const [dx,dy] of [[.07,0],[-.07,0],[0,.07],[0,-.07]]){
+        assert.equal(rear(x+dx,.792+dy).object.material,player.tail);
+      }
+      assert.equal(rear(x+.07,.862).object.material,paint,'cut corners of each round lamp');
+    }
+    assert.equal(rear(.55).object.material,paint);
+    assert.ok(rear(.661).point.z-rear(.437).point.z>.02,'outer pair follows the taper');
+    assert.equal(rear(.055,.915).object.material,player.tail,'centre brake light');
+  }
+});
+
 test('redrawn passenger cars keep the traced overhangs and low-poly shell budget',()=>{
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
@@ -2056,7 +2223,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005],['tour01',816,1169],['sport95',949,1006],['saloon03',840,1124],['grs184',800,1190],['majesta04',875,1225],['f60jcw',836,793],
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828],
-    ['vipervx',910,1043],['gt86',845,825],['gr86',865,825],['cayman987',1014.5,942.5],['rx8',830,905],['gryaris',805,630],
+    ['c6z06',920,855],['vipervx',910,1043],['gt86',845,825],['gr86',865,825],['cayman987',1014.5,942.5],['rx8',830,905],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],
     ['city13',745,620],['zc31s',755,620],
     // The NA fascia side rows add folds while staying below 850 shell triangles.
@@ -2086,7 +2253,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       });
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
-    if(id==='gtir'||id==='x7g07'||id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
+    if(id==='gtir'||id==='x7g07'||id==='c6z06'||id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
   }
 });
 

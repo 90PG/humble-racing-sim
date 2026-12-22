@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvette C6 Z06 · 实车与装配对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f7;color:#142a40;font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+main{width:min(1180px,94vw);margin:24px auto 48px}
+header,nav,.bar,.buttons,.caption,.readout{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,.caption,.readout{justify-content:space-between}
+h1{margin:0;font:700 clamp(24px,3.5vw,38px)/1.16 system-ui;letter-spacing:-.04em}
+small,.caption,footer{color:#526678;font-size:13px}
+small{display:block;letter-spacing:.08em;margin-bottom:5px}
+a{color:#145788;text-underline-offset:4px}
+nav a{padding:8px 0;margin-left:8px}
+section{background:white;border:1px solid #dbe0e5;margin:18px 0 12px;padding:14px;border-radius:9px}
+button,select,input{font:inherit;accent-color:#185a92;color:inherit;cursor:pointer}
+button,select{border:1px solid #c9d4df;border-radius:5px;padding:7px 13px;background:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e49916;outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+button:hover:not(:disabled){background:#ebf2f7}
+button[aria-pressed=true]{color:#fff;background:#164b79;border-color:#164b79}
+select{max-width:56vw;font-weight:600}
+.buttons{gap:5px}
+#stage{position:relative;overflow:hidden;margin:14px auto;background:#e6ebef;user-select:none;isolation:isolate}
+#stage img{display:block;position:absolute;max-width:none;pointer-events:none}
+#model,#stroke{width:100%;height:100%;inset:0}
+#stage img[hidden]{display:none}
+#base{height:auto}
+#pins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pins[hidden]{display:none}
+#note{margin:10px 0 0;font-size:13px;color:#526678}
+#strip button{min-width:0}
+#strip span{display:block;overflow:hidden;text-overflow:ellipsis}
+.caption{margin-top:-4px;margin-bottom:14px}
+#fade{flex:1;min-width:100px;max-width:600px}
+output{min-width:40px;font-variant-numeric:tabular-nums}
+label{display:flex;align-items:center;gap:5px}
+label:has(input:disabled){color:#67788b}
+input:disabled{cursor:default}
+.readout{margin-top:12px}
+#strip{margin:20px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#strip button{padding:0 0 6px;font-size:13px;overflow:hidden;text-align:left;white-space:nowrap}
+#strip img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 72%;margin-bottom:6px}
+#strip span{padding-left:9px}
+#strip button[aria-pressed=true]{box-shadow:0 0 0 2px #164b79}
+footer{max-width:84ch}
+footer p{display:flex;flex-wrap:wrap;gap:8px 16px}
+@media(max-width:800px){
+  main{margin-top:12px}section{padding:9px}#strip{grid-template-columns:repeat(4,1fr)}
+  nav a{font-size:13px;margin:0 6px 0 0}button,select{padding:6px 9px}#stage{margin:10px auto}
+}
+@media(max-width:530px){
+  #strip{grid-template-columns:repeat(3,1fr)}.caption{font-size:12px}.bar{gap:8px}
+  .readout label:first-child{font-size:13px}output{min-width:32px}
+}
+</style>
+<main>
+  <header>
+    <div><small>2006　/　实车与装配对照</small><h1>Corvette C6 Z06</h1></div>
+    <nav aria-label="检查图">
+      <a href="model-nose.mp4">车头近景</a><a href="model-orbit.mp4">360° 环绕</a><a href="model-nose.png">车头对照</a><a href="model-lenses.png">灯组</a>
+      <a href="model-bumper.png">前杠</a><a href="model-splitter.png">前唇</a><a href="model-undercut.png">前杠仰视</a><a href="model-wheels.png">轮组</a><a href="model-overlay.png">四视线稿</a>
+    </nav>
+  </header>
+  <section aria-label="实车照片与游戏模型">
+    <div class="bar">
+      <div class="buttons">
+        <button id="prev" aria-label="上一视角">←</button>
+        <select id="angle" aria-label="选择视角"></select>
+        <button id="next" aria-label="下一视角">→</button>
+      </div>
+      <div class="buttons" role="group" aria-label="模型版本">
+        <button id="old">上一版</button><button id="new">本次装配</button>
+      </div>
+    </div>
+    <div id="stage">
+      <img id="base" alt="实车照片"><img id="model" alt="游戏模型"><img id="stroke" alt="">
+      <svg id="pins" aria-hidden="true" hidden></svg>
+    </div>
+    <div class="caption"><span id="status" aria-live="polite"></span><a id="original" target="_blank" rel="noopener">查看实车原图 ↗</a></div>
+    <div class="bar">
+      <div class="buttons" role="group" aria-label="显示方式">
+        <button data-mode="photo">实车</button><button data-mode="mix">叠合</button><button data-mode="solid">模型</button>
+      </div>
+      <div class="buttons">
+        <button id="zoom" aria-pressed="true">放大车头</button>
+        <label><input type="checkbox" id="edges" checked>显示轮廓</label>
+        <label><input type="checkbox" id="points">实车取点</label>
+      </div>
+    </div>
+    <div class="readout">
+      <label for="fade">模型不透明度</label>
+      <input type="range" id="fade" min="0" max="100" value="35" step="1">
+      <output for="fade" id="amount"></output>
+    </div>
+    <p id="note"></p>
+  </section>
+  <div id="strip" aria-label="实车视角"></div>
+  <footer>按左右方向键切换机位，按 V 切换版本。青绿线标出可见边界。两版使用相同的透视参数与裁切范围，实车照片取自
+    <a href="https://collectingcars.com/for-sale/2006-chevrolet-corvette-c6-z06">Collecting Cars</a> 和
+    <a href="https://bringatrailer.com/listing/2006-chevrolet-corvette-z06-104/">Bring a Trailer</a>。
+    机位由轮圈和车身特征点估算，照片中的牌照、标志和灯内分色已省略。
+    <p><a href="model-comparison.png">整车三栏对照</a><a href="model-validation.png">三个额外机位</a><a href="model-quarters.png">四角投影</a>
+      <a href="model-light.png">光照检查</a><a href="../docs/C6.glb" download>整车 GLB</a>
+      <a href="../docs/C6.blend" download>Blender 场景</a></p>
+  </footer>
+</main>
+<script src="model-views.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const angle=el('angle'),stage=el('stage'),base=el('base'),model=el('model'),stroke=el('stroke');
+const fade=el('fade'),edges=el('edges');
+const modes=document.querySelectorAll('[data-mode]');
+const pins=el('pins'),points=el('points'),zoom=el('zoom');
+// All rectangles use the same coordinate system as the uncropped photo.
+// Only crop the composition. The three layers keep one perspective and scale.
+const nose={
+  48:[676,498,1055,690],18:[141,521,501,704],19:[129,515,344,687],
+  2:[253,439,980,709],11:[252,300,1037,715],3:[115,342,1105,664],
+  1:[263,410,965,703],49:[692,502,1055,716],10:[177,284,1075,716],
+  20:[120,525,347,692],1104:[256,352,970,651],1106:[121,360,874,690],
+  1111:[91,385,423,601],1141:[175,156,1105,690],1146:[204,374,1080,645]
+};
+let detail=true;
+const start=views.findIndex(([key])=>key===location.hash.slice(1));
+let index=start<0?views.findIndex(([key])=>key==='11'):start;
+let revision='new',mode='mix',mix=35;
+function display(){
+  const opacity=mode==='mix'?mix:mode==='solid'?100:0;
+  fade.value=opacity;
+  el('amount').value=opacity+'%';
+  model.style.opacity=opacity/100;
+  base.hidden=mode==='solid';
+  edges.disabled=mode!=='mix';
+  stroke.hidden=edges.disabled||!edges.checked;
+  const showPoints=!points.disabled&&points.checked;
+  pins.toggleAttribute('hidden',!showPoints);
+  const key=views[index][0];
+  const note=key==='1146'?'贴地仰视可以分辨中网上下沿，以及前唇后方更低的导流挡板。':
+    +key>1000?'黄车没有前牌照和同款黑色前唇，用来核对前杠、雾灯与中网。':
+    detail&&!zoom.disabled?'蓝车保留黑色前唇，前牌照会遮住部分中网。':'';
+  el('note').textContent=note+(!showPoints?'':' 橙点标出实车取样位置。')+
+    (showPoints&&marks[key].deflector?' 粉色点标出导流挡板底边。':'')+
+    (!stroke.hidden?' 青绿线为模型可见边界。':'');
+  modes.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+}
+function change(next=index,version=revision){
+  index=(next+views.length)%views.length;
+  revision=version;
+  const [key,label,file,x,y,w,h]=views[index];
+  const source='../photos/'+file,layer='model-views/'+key+'-'+revision;
+  const crop=nose[key],zoomed=detail&&!!crop;
+  zoom.disabled=!crop;
+  zoom.setAttribute('aria-pressed',zoomed);
+  points.disabled=!marks[key];
+  const [l,t,r,b]=zoomed?crop:[x,y,x+w,y+h],cw=r-l,ch=b-t;
+  stage.style.aspectRatio=cw+'/'+ch;
+  stage.style.maxWidth='max(310px, '+(68*cw/ch)+'vh)';
+  const place=(img,u,v,width,height)=>{
+    img.style.left=(100*(u-l)/cw)+'%';
+    img.style.top=(100*(v-t)/ch)+'%';
+    img.style.width=(100*width/cw)+'%';
+    img.style.height=height?(100*height/ch)+'%':'auto';
+  };
+  place(base,0,0,1220);
+  place(model,x,y,w,h);
+  place(stroke,x,y,w,h);
+  pins.replaceChildren();
+  pins.setAttribute('viewBox',[l,t,cw,ch].join(' '));
+  for(const [part,values] of Object.entries(marks[key]||{})){
+    if(!Array.isArray(values))continue;
+    for(const [u,v] of values){
+      const pin=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      pin.setAttribute('cx',u);
+      pin.setAttribute('cy',v);
+      pin.setAttribute('r',cw*.0036);
+      pin.setAttribute('fill',part==='deflector'?'#ff79ae':'#ffad42');
+      pin.setAttribute('stroke','#381a00');
+      pin.setAttribute('stroke-width',cw*.0011);
+      pins.append(pin);
+    }
+  }
+  angle.selectedIndex=index;
+  base.src=el('original').href=source;
+  base.alt=label+'实车照片';
+  model.alt=label+' · '+el(revision).textContent;
+  model.src=layer+'.png';
+  stroke.src=layer+'-line.png';
+  el('status').textContent=model.alt+'　·　'+(index+1)+' / '+views.length;
+  for(const id of ['old','new'])el(id).setAttribute('aria-pressed',id===revision);
+  [...el('strip').children].forEach((b,i)=>b.setAttribute('aria-pressed',index===i));
+  display();
+}
+views.forEach(([key,label,file],i)=>{
+  angle.add(new Option(label,key));
+  const button=document.createElement('button'),img=new Image(),caption=document.createElement('span');
+  img.src='../photos/'+file;
+  img.alt='';
+  caption.textContent=label;
+  button.title=label;
+  button.append(img,caption);
+  button.onclick=()=>change(i);
+  el('strip').append(button);
+});
+angle.onchange=()=>change(angle.selectedIndex);
+el('prev').onclick=()=>change(index-1);
+el('next').onclick=()=>change(index+1);
+for(const id of ['new','old'])el(id).onclick=()=>change(index,id);
+modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;display()});
+edges.onchange=points.onchange=display;
+zoom.onclick=()=>{detail=!detail;change()};
+fade.oninput=()=>{
+  const v=Number(fade.value);
+  mode=v===0?'photo':v===100?'solid':'mix';
+  if(mode==='mix')mix=v;
+  display();
+};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;
+  if(e.key==='ArrowRight')change(index+1);
+  if(e.key==='ArrowLeft')change(index-1);
+  if(e.key.toLowerCase()==='v')change(index,revision==='new'?'old':'new');
+});
+change();
+</script>
+</html>

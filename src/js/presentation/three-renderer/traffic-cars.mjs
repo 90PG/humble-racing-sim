@@ -34,6 +34,9 @@ function bakeModel(T,model,shape){
         m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
         new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
       const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
+      // One trim chart can share the opaque batch. Unmapped pieces
+      // keep their vertex colour through the neutral texel at (0,0).
+      if(shape.trimChart&&name==='trim'&&m.map)part.chart={start,uv:geo.attributes.uv,map:m.map};
       const normalMatrix=part.normals?new T.Matrix3().getNormalMatrix(local):null;
       for(let i=0;i<p.count;i++){
         v.fromBufferAttribute(p,i).applyMatrix4(local);
@@ -94,9 +97,14 @@ function bakeModel(T,model,shape){
     geo.setIndex(p.indices);
     if(p.normals)geo.setAttribute('normal',new T.Float32BufferAttribute(p.normals,3));
     else geo.computeVertexNormals();
+    if(p.chart){
+      const uv=new Float32Array(p.positions.length/3*2);
+      uv.set(p.chart.uv.array,p.chart.start*2);
+      geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+    }
     result[key]=geo;
   }
-  return result;
+  return {parts:result,trimMap:parts.get('trim')?.chart?.map};
 }
 
 export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regions=[],compact=false}){
@@ -123,12 +131,14 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
   };
   const fleet=new Map();
   function build(type){
-    const model=models[type],shape=shapes[type],parts=bakeModel(T,model,shape);
+    const model=models[type],shape=shapes[type];
+    const {parts,trimMap}=bakeModel(T,model,shape);
     const standard=(roughness,metalness,envMapIntensity=1)=>new T.MeshStandardMaterial({
       vertexColors:true,roughness,metalness,envMapIntensity});
     const materials={paint:standard(shape.paintRoughness??.31,.32,1.2),glass:standard(.19,.52,1.45),trim:standard(.76,.12),
       head:new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),
       tail:new T.MeshBasicMaterial({color:0xe32032,toneMapped:false})};
+    if(trimMap)materials.trim.map=trimMap;
     const group={};
     for(const [key,geo] of Object.entries(parts)){
       const count=key==='bogie'?model.trailer.axles.length:key==='rearWheels'&&model.wheels.length===6?2:1;

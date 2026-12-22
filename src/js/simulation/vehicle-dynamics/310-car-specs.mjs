@@ -451,6 +451,8 @@ export function createPowertrain(context){
       id:'c6z06',name:'雪佛兰 Corvette C6 Z06（2006）',tag:'雪佛兰 Corvette C6 Z06（2006）',cyl:8,drive:'rwd',
       // 原型：Chevrolet Corvette C6 Z06（LS7 7.0L V8，505 hp/637 N·m，1421 kg，6MT，275/325）
       paintColor:0x265d96,caliperColor:0xe5392e,rideLift:0,
+      // 卡钳中心角与半张角（弧度），前卡钳在轮心后方，后卡钳在轮心前方。
+      caliperArc:[[Math.PI/2,.55],[-Math.PI/2,.46]],
       wheelbase:2.685,bodyLength:4.46,mass:1421,brakeForce:27000,cgHeight:.44,wheelR:.332,maxSteer:.55,wdF:.51,bal:.03,tw:1.6005,axleTracks:[1.613,1.588],rollF:.5, // 满舵 31.5°：GT3 量级 30-33° [规格]
       // 后驱跑车后轮更宽（325 对 275）：起步牵引力收益由通用公式 tyreDriveFac（胎宽比 ^0.8）给出
       diff:{rear:{preload:60,lock:.18,coast:.08}}, // C6 Z06：后桥限滑差速器（Torsen 量级偏置）
