@@ -47,6 +47,9 @@ function climateAt(segment,tick){
   const timeSeconds=Math.max(0,tick-(segment.timeStart??start))/60;
   const f=clamp01(weatherSeconds/30),smooth=f*f*(3-2*f);
   const out={...to,traffic,tick,serviceEpoch,serviceHour:serviceHour+seconds*rate(to.time)/3600};
+  // A fixed sun does not freeze departures. The service calendar advances
+  // from its own anchor, unaffected by visual blends and weather-only edits.
+  out.serviceUtc=to.utc+Math.round(timeSeconds*1000*rate(to.time));
   if(f<1)for(const key of physical)out[key]=mix(from[key],to[key],smooth);
   const drying=to.wet<from.wet;
   const wetPhase=drying?clamp01((weatherSeconds-12)/125):clamp01(weatherSeconds/48);

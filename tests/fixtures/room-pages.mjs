@@ -10,7 +10,7 @@ export const report=(name,data)=>{
   mkdirSync(output,{recursive:true});
   writeFileSync(join(output,name+'.json'),JSON.stringify(data,null,2));
 };
-export async function roomPages(run,{env={},road=false,relayUrl=null}={}){
+export async function roomPages(run,{env={},road=false,relayUrl=null,solo=false}={}){
   const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
   const sites=(process.env.SITE||'').split(',').filter(Boolean);
   for(const s of sites)assert.ok(['127.0.0.1','localhost'].includes(new URL(s).hostname));
@@ -52,7 +52,7 @@ export async function roomPages(run,{env={},road=false,relayUrl=null}={}){
       assert.deepEqual(diagnostics[i].errors,[]);
       for(const actual of diagnostics[i].sockets)assert.equal(actual,expectedRelay);
     }
-    assert.ok(diagnostics.some(d=>d.sockets.length>0));
+    assert.equal(diagnostics.some(d=>d.sockets.length>0),!solo);
   }catch(error){
     for(const [i,page] of pages.entries())if(!page.isClosed()){
       diagnostics[i].last=await page.evaluate(()=>({status:typeof net==='undefined'?null:[net.state,net.role,net.version,net.err],

@@ -32,6 +32,7 @@ function clearTraffic(){
   const events=game.worldReplay?.enabled?game.traffic?.population.map(entity=>({
     type:'remove',id:entity.id,reason:'world-clear',
   })):null;
+  game.traffic?.tripFeed?.close();
   game.traffic?.view?.dispose();
   game.traffic?.dispose?.();
   game.traffic=null;
@@ -139,6 +140,24 @@ function roomTraffic({role,round,seed,resident=false,windows,nation=NATIONS.nz,c
   flow.dispose=()=>{live=false;tracks=[]};
   return flow;
 }
+// Live solo traffic follows the NZ civil calendar even with a fixed sun.
+// Only Wellington has a trip dataset. Outside it use the normal local generator.
+function soloTripRegion(flow){
+  if(!globalThis.NZ_TRIPS||settings.traffic!=='live'||typeof NZ_INDEX==='undefined')return null;
+  const {x,z}=game.car.position;
+  const recent=flow?.tripRegion;
+  if(recent&&Math.max(Math.abs(x-recent.x),Math.abs(z-recent.z))<75)return recent;
+  const region=NZ_INDEX.find(row=>row.id==='wellington');
+  return {x,z,inside:!!region?.outline&&RallyRuntime.regionDistance(region.outline,x,z)===0};
+}
+function checkTripStartup(flow){
+  const stats=flow.tripFeed?.stats;
+  if(!stats||stats.accepted||stats.failed<3||!flow.fallbackToAddresses())return;
+  flow.tripFeed.close();
+  flow.tripFailure=stats.error;
+  flow.tripFeed=null;
+  game.race.message(t('view.trafficFallback'),4);
+}
 function updateTraffic(dt){
   if(dt<=0)return;
   if(params.get('npcDebug')==='1'&&!globalThis.__npcHook){
@@ -171,26 +190,40 @@ function updateTraffic(dt){
     if(game.traffic)clearTraffic();
     return;
   }
-  if(game.traffic?.track!==game.track){
+  const region=soloTripRegion(game.traffic),scheduled=!!region?.inside;
+  if(game.traffic?.track!==game.track||scheduled!==!!game.traffic?.scheduled){
     const rebuilding=!!game.traffic;
     clearTraffic();
     if(game.worldReplay?.enabled){
       if(!rebuilding)game.worldReplayRound++;
     }
     const ready=(x,z)=>!!stream?.tiles.get(tileKey(Math.floor(x/TILE),Math.floor(z/TILE)))?.h;
-    const flow=RallyRuntime.createTraffic({track:game.track,massOf:type=>SPEC_BASE[type].mass,lanePath:roamLanePath,
+    const flow=RallyRuntime.createTraffic({track:game.track,resident:scheduled,massOf:type=>SPEC_BASE[type].mass,lanePath:roamLanePath,
       random:mulberry32((stageSeed^0x1f2c5873)>>>0),ready,nearby:citySamplesNear,
       detailLimit:nzPhone?32:RallyRuntime.trafficCapacity,
       addresses:trafficAddresses(NATIONS.nz),
       onEvent:event=>{if(game.worldReplay?.enabled)game.worldReplayEvents.push(event)}});
+    flow.scheduled=scheduled;
+    if(scheduled){
+      flow.tripFeed=RallyRuntime.createTripFeed(globalThis.NZ_TRIPS);
+      flow.nextTrip=0;
+    }
     flow.view=trafficView();
     game.traffic=flow;
     trafficReplaySnapshot(rebuilding?'window':'world-create');
   }
   const flow=game.traffic,time=game.race.signalTime;
   if(game.worldReplay?.enabled)game.worldReplayEvents=[];
+  flow.tripRegion=region;
+  if(flow.tripFeed&&flow.elapsed>=flow.nextTrip){
+    checkTripStartup(flow);
+    const {x,z}=game.car.position;
+    flow.tripFeed?.sample({centres:[{x,z}],flow,utc:Date.now(),version:1,seconds:flow.elapsed,
+      valid:(_,stamp)=>game.traffic===flow&&game.track===flow.track&&settings.traffic==='live'&&flow.elapsed-stamp<2.5});
+    flow.nextTrip=flow.elapsed+2;
+  }
   flow.tick(dt,time,game.car,settings.traffic,demo.on&&nav.active?nav.pilot?.crossing:null,
-    {hour:worldHour(),rain:weather?.rain,wet:weather?.wet});
+    {hour:flow.tripFeed?RallyRuntime.localHour(Date.now()):worldHour(),rain:weather?.rain,wet:weather?.wet});
   const events=game.worldReplayEvents;
   if(events?.length)trafficReplaySnapshot('lifecycle',events);
   trafficReplaySnapshot();
@@ -231,8 +264,10 @@ function roadEvent(w,event){
   if(w.events.length>512)w.events.shift();
 }
 function startRoadTraffic(w,message){
-  w.signalOffset=Number.isFinite(message.residentSeconds)?message.residentSeconds:0;
-  Object.assign(w,{resident:message.resident===true&&w.host,nextResident:0,events:[],pendingEvents:[],replayEvents:[],removed:new Map(),
+  const clientTrips=!message.resident&&!!globalThis.NZ_TRIPS;
+  w.signalOffset=Number.isFinite(message.residentSeconds)?message.residentSeconds:
+    clientTrips?Math.floor(message.room.epoch/1000)%86400:0;
+  Object.assign(w,{resident:(message.resident===true||clientTrips)&&w.host,nextResident:0,events:[],pendingEvents:[],replayEvents:[],removed:new Map(),
     contactAt:new Map(),bytes:0,sendBase:false});
   if(w.host)w.onDriverContact=(a,b)=>{
     const key='driver/'+a+'/'+b,last=w.contactAt.get(key);
@@ -249,6 +284,7 @@ function startRoadTraffic(w,message){
   else w.reader=RallyRuntime.roadReader(message.round,{validType:type=>Object.hasOwn(CAR_SPECS,type)});
   const flow=game.traffic=roomTraffic({role:w.host?'host':'replica',round:message.round,
     seed:message.seed,resident:w.resident,windows:w.windows,current:()=>game.roadWorld===w,onEvent:e=>roadEvent(w,e)});
+  if(w.host&&clientTrips)flow.tripFeed=RallyRuntime.createTripFeed(globalThis.NZ_TRIPS);
   // A world-graph edge number is never an index in the local scene.
   flow.view=trafficView((x,z,i,y)=>contactHeight(x,z,game.track.nearest(x,z,-1,y).index,y));
   if(params.get('worldReplay')==='1'){
@@ -261,7 +297,14 @@ function advanceRoadTraffic(w,dt){
   if(flow.bindWindows())trafficReplaySnapshot('window',[]);
   if(w.resident&&net.environment.traffic!=='off'&&w.clock.seconds>=w.nextResident&&net.ws?.bufferedAmount<65536){
     const centres=w.players.filter(p=>!p.challengeAi&&p.car?.position).map(({car:{position:{x,z}}})=>({x,z}));
-    if(centres.length)netSend({t:'residentNear',round:w.clock.round,centres,extensions:flow.residentRequests()});
+    if(flow.tripFeed){
+      checkTripStartup(flow);
+      const env=net.environment;
+      if(!flow.tripFeed)w.resident=false;
+      flow.tripFeed?.sample({centres,flow,utc:env.serviceUtc,version:env.serviceEpoch,seconds:w.clock.seconds,
+        valid:(version,stamp)=>game.roadWorld===w&&game.traffic===flow&&net.environment.traffic!=='off'&&
+          version===net.environment.serviceEpoch&&w.clock.seconds-stamp<2.5});
+    }else if(centres.length)netSend({t:'residentNear',round:w.clock.round,centres,extensions:flow.residentRequests()});
     w.nextResident=w.clock.seconds+2;
   }
   flow.tickPlayers(dt,w.clock.seconds+(w.signalOffset||0),w.players,net.environment.traffic,net.environment);
@@ -291,6 +334,7 @@ function advanceRoadTraffic(w,dt){
   w.trafficStep=RallyRuntime.trafficBodyContacts(w.players,candidates,game.simulation,prepare,contact);
 }
 function publishRoadTraffic(w,force,target){
+  if(!w.host||!w.streams||w.promoting)return;
   if(net.ws?.readyState!==1||net.ws.bufferedAmount>65536){w.sendBase=true;return}
   const peers=net.members.filter(m=>m.id!==net.id).map(({id,away})=>{
     const driver=w.players.find(p=>p.id===id);
@@ -300,6 +344,7 @@ function publishRoadTraffic(w,force,target){
   const environment={version:net.environment.version,climate:w.climate.save()};
   w.streams.send({tick:w.clock.tick,peers,rows:game.traffic.cars,environment,
     events:target==null?w.pendingEvents:[],force,target,reason:id=>w.removed.get(id)||'range'});
+  roadSaveStandby(w);
   if(target==null){
     w.pendingEvents.length=0;
     w.removed.clear();

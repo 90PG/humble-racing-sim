@@ -97,6 +97,17 @@ function roadChallengeCopy(room){
 
 export function roadChallengeSnapshot(room){return roadChallengeCopy(room)}
 
+// A disconnected driver remains a participant until their seat expires.
+// Keep recorded times even if the driver leaves before the others finish.
+export function retireRoadDriver(room,id){
+  const c=room.challenge;
+  if(c?.phase!=='active'||!c.participants.some(row=>row.id===id)&&!c.waiting.includes(id))return;
+  c.participants=c.participants.filter(row=>row.id!==id);
+  c.waiting=c.waiting.filter(seat=>seat!==id);
+  if(c.participants.every(row=>row.done)){c.phase='finished';c.finishReason='all-finished'}
+  c.revision++;
+}
+
 function roadChallengeControl(room,m,msg,{fail,all}){
   const {action}=msg;
   const host=m.id===room.host,c=room.challenge;

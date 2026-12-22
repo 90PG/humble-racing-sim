@@ -84,7 +84,8 @@ function renderRoomLobby(box){
       }
       if(host)body+=roomButton('cancel','net.cancel');
     }
-    body+=roomButton('leave',host?'net.dissolve':'net.leave')+'</div>';
+    const canTransfer=road&&net.roomV2.handover===1&&net.members.length>1;
+    body+=roomButton('leave',host&&!canTransfer?'net.dissolve':'net.leave')+'</div>';
   }
   box.innerHTML=(net.err?'<p role="alert" class="net-err">'+netEsc(net.err)+'</p>':'')+
     (net.status?'<p class="net-hint">'+netEsc(net.status)+'</p>':'')+body;

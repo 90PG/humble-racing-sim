@@ -31,8 +31,9 @@ function netRoomCommand(type,fields={}){
   netSend({t:type,version:net.version,round:net.preparing?.round??net.pl?.round,build:net.roomV2.build,...fields});
 }
 function netLocalOptions(road){
-  const weather=['dry','wet','cloudy','rain'].includes(settings.weather)?settings.weather:'dry';
-  const time=['day','night','dusk','dawn'].includes(settings.daylight)?settings.daylight:'day';
+  const weather=(['dry','wet','cloudy','rain'].includes(settings.weather)||road&&settings.weather==='live')?settings.weather:'dry';
+  const time=(['day','night','dusk','dawn'].includes(settings.daylight)||road&&['live','cycle'].includes(settings.daylight))?settings.daylight:
+    road&&settings.traffic==='live'?'live':'day';
   return road?{time,weather,traffic:settings.traffic==='live'?'auto':settings.traffic||'auto',meeting:'lambton'}
     :{time,weather,ai:settings.raceOpp||0,laps:settings.raceLaps||3,skill:settings.raceSkill||'amateur'};
 }
@@ -97,6 +98,9 @@ function netApplyLobby(message){
   net.roomV2=message.room;
   net.config=message.config;
   net.challenge=message.room.challenge??null;
+  const w=game.roadWorld;
+  if(w&&net.challenge&&net.challenge.revision>(w.challenge?.revision??0))
+    roadChallengeApply(w,net.challenge);
   net.version=message.version;
   if(!game.roadWorld||message.state==='lobby')roomEnvironment(message);
   if(message.state==='lobby'){
@@ -236,8 +240,11 @@ function netTeardown(){
 // —— 控制面(文本帧) ——
 function netMsg(m){
   if(m.room&&m.t!=='inspection'&&m.version<net.version)return;
+  if(m.room?.handover===1&&m.t!=='inspection'&&m.room.hostTerm<(net.roomV2?.hostTerm??0))return;
   netApplyLobby(m);
   switch(m.t){
+    case 'hostSave':roadReceiveStandby(m);break;
+    case 'hostChanged':roadHostChanged(m);break;
     case 'inspection':{
       net.inspection=m;
       if(m.room){
@@ -307,6 +314,11 @@ function netMsg(m){
       else if(!m.room)netGotoStage(m.stage);
       renderNetPanel();break;
     case 'members':{
+      if(m.room?.handover===1){
+        if(m.room.hostId&&m.room.hostId!==net.hostId)roadHostChanged({...m,hostId:m.room.hostId});
+        const w=game.roadWorld;
+        if(w&&!w.host&&!w.promoting&&net.id!==m.room.standbyId)w.standby=null;
+      }
       if(net.roomV2&&net.role==='host'&&net.state==='racing'&&
         net.lastAway?.some(id=>m.list.some(p=>p.id===id&&!p.away)))restoreRoomSurface();
       net.lastAway=m.list.filter(p=>p.away).map(p=>p.id);
@@ -321,6 +333,7 @@ function netMsg(m){
       }
       for(const p of net.members)if(p.away)net.ctlIn.delete(p.id);
       if(game.roadWorld)roadMemberUpdate(game.roadWorld);
+      if(game.roadWorld?.host)roadSaveStandby(game.roadWorld);
       // 只有保留期结束且成员离场，才从场上移除车辆。
       if(game.rivals&&net.fleetReady&&game.race&&game.race.state!=='finished'){
         for(const r of game.rivals.list){
@@ -808,7 +821,8 @@ function netCreate(){
     const road=stage?.id==='nz-wellington'&&params.get('roadRoom')==='1';
     if(!stage?.real&&!road){net.err=t('net.realStageOnly');renderNetPanel();return}
     const desc=netDescriptor(stage.id,road?'road':'race');
-    netConnect(()=>netSend({...desc,t:'create',config:netLocalOptions(road),stageTag:stage.tag,canResume:true,capacity:road?4:8,name:netMyName(),car:settings.car,...netPhys()}));
+    netConnect(()=>netSend({...desc,t:'create',config:netLocalOptions(road),stageTag:stage.tag,canResume:true,
+      handover:road?1:undefined,capacity:road?4:8,name:netMyName(),car:settings.car,...netPhys()}));
     return;
   }
   if(!game.stageDef||!game.stageDef.real){net.err=t('net.realStageOnly');renderNetPanel();return}
@@ -822,7 +836,7 @@ function netJoin(code){
 }
 function netSync(){if(net.roomV2&&net.state==='racing')return;if(net.on&&net.role&&game.race&&game.race.state!=='racing'&&game.race.state!=='countdown')netSend(Object.assign({t:'sync',version:net.roomV2?net.version:undefined,name:netMyName(),car:settings.car},netPhys()))}
 function netLeave(){
-  netSend({t:'leave'});
+  if(!game.roadWorld?.host||!roadSaveStandby(game.roadWorld,true))netSend({t:'leave'});
   const was=net.on;
   netTeardown();
   if(was)renderNetPanel();
