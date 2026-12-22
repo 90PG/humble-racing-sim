@@ -1,5 +1,5 @@
 """Inspect the Blender draft or the actual makeCar assembly using the same cameras.
-Usage: python3 checks.py <workdir> draft|game
+Usage: python3 checks.py <workdir> draft|game [previous.json] [--photos 98721]
 Rasterizer and edge extraction adapted from Toyota-GR86/docs/checks.py.
 """
 import json
@@ -49,13 +49,17 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
     w,h = size
     zbuf = np.full((h,w),-1e5,dtype=np.float32)
     parts = np.zeros((h,w),np.int8)
-    rgb = np.full((h,w,3),[242,245,248],dtype=np.uint8)
+    rgb = np.full((h,w,3),[219,226,233] if project else [242,245,248],dtype=np.uint8)
     normal = np.zeros((h,w,3),np.float32)
     for k,faces in data.items():
         tag = material(k)
         color = paint if tag=='paint' else palette[tag]
         base = np.array(list(bytes.fromhex(color)))
         world = np.array(faces)
+        # The assembled mesh has passed through Float32. Only reuse the
+        # exported normals on a matching pane with the same triangle order.
+        smooth = (tag=='glass' and world.shape==pane_normals.shape and
+                  np.allclose(world,draft['glass'],atol=.001,rtol=0))
         norm = unit(np.cross(world[:,1]-world[:,0],world[:,2]-world[:,0]))
         xyz = project(world) if project else world@cam.T*scale+[u,v,0]
         n = np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
@@ -76,10 +80,14 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
             zbuf[roi][mask] = z[mask]
             parts[roi][mask] = list(palette).index(tag)+1
             normal[roi][mask] = f
-            # Use the exported pane normals for orthographic previews.
+            # Interpolate the exported normals, correcting for depth in the
+            # perspective comparisons (their third coordinate is inverse Z).
             # Keep geometric normals for detecting panel breaks in overlays.
-            if tag=='glass' and project is None and faces==draft['glass']:
-                dx,dy,c = np.linalg.solve(np.column_stack((tri[:,:2],np.ones(3))),pane_normals[idx])
+            if smooth:
+                normals = pane_normals[idx]
+                if project:
+                    normals = normals*tri[:,2:]
+                dx,dy,c = np.linalg.solve(np.column_stack((tri[:,:2],np.ones(3))),normals)
                 f = unit(xx[...,None]*dx+yy[...,None]*dy+c)[mask]
             sun = np.maximum(0,np.dot(f,unit(light)))
             sky = f[...,1]*.5+.5
@@ -173,9 +181,60 @@ if mode=='game':
     sheet(angles,640,355,4).save(dest/'model-light.png')
 
 
+# Compare the assembled car to the six 98721 views. The pinhole cameras
+# approximate the photographs, never the scale of the orthographic drawings.
+if mode=='game' and '--photos' in sys.argv[3:]:
+    photos = Path(sys.argv[sys.argv.index('--photos')+1])
+    # yaw, pitch, roll, pixels/metre, distance, principal offset at 3883x2592
+    cameras = {
+        6130: (-127.7954,8.5490,2.3793,617.3187,5.80628,47.9340,37.3502),
+        6132: (40.4390,16.9174,-.1655,711.9616,3.69231,422.8490,-230.4340),
+        6146: (-138.4778,.9910,1.4829,807.8181,6.65644,131.2346,188.2143),
+        6147: (89.8790,-1.3076,-.4745,568.2045,11.05181,11.0327,134.6474),
+        6152: (31.3559,1.5699,.6250,754.5519,13.53681,403.4668,188.9521),
+        6162: (153.0685,28.2923,-16.1156,1018.8821,2.77704,-196.4340,-455.5235),
+    }
+
+    def compare_photo(code,box,width):
+        yaw,pitch,roll,k,distance,u,v = cameras[code]
+        cam = camera(yaw,pitch,roll)
+        zoom = width/(box[2]-box[0])
+        size = (width,round(zoom*(box[3]-box[1])))
+        def projection(world):
+            eye = (world-[0,650,0])@cam.T/1000
+            z = eye[...,2:]
+            uv = (eye[...,:2]*k+[u,v])/(1-z/distance)+[1941.5,1296]
+            return np.concatenate(((uv-box[:2])*zoom,10000/(distance-z)),axis=-1)
+
+        with Image.open(photos/f'_DSC{code}.JPG') as photo:
+            crop = tuple(np.array(box)*([photo.width/3883,photo.height/2592]*2))
+            ref = photo.resize(size,Image.Resampling.LANCZOS,box=crop)
+        sun = (.5*np.sign(yaw),1,.33*np.sign(cam[2,2]))
+        model = render(data,cam,size,0,0,1,'38485b',sun,projection)[0]
+        return [ref,model]
+
+    for name,rows,width in [
+        ('fenders',[(6147,(770,1180,1690,1580)),(6147,(2260,1110,3180,1510)),
+                    (6152,(1750,1230,2670,1630)),(6146,(1010,1170,2206,1690))],740),
+        ('front',[(6132,(690,400,3500,2280)),(6152,(800,850,3520,2200))],850),
+        ('rear',[(6147,(500,900,3320,1960)),(6130,(390,800,3240,2110)),
+                 (6146,(120,810,3470,2350))],850),
+        ('hatch',[(6162,(360,0,3800,2530))],930)]:
+        pairs = []
+        for code,box in rows:
+            pair = compare_photo(code,box,width*2)
+            pairs.append(sheet(pair,width,pair[0].height//2))
+        plate = Image.new('RGB',(width*2,sum(im.height for im in pairs)),'white')
+        row = 0
+        for pair in pairs:
+            plate.paste(pair,(0,row))
+            row += pair.height
+        plate.save(dest/f'model-black-{name}.png')
+
+
 # Supply the earlier makeCar JSON for side-by-side inspection. Default to
 # the original rear comparison unless --front is requested.
-if mode=='game' and len(sys.argv)>3:
+if mode=='game' and len(sys.argv)>3 and not sys.argv[3].startswith('--'):
     original = json.loads(Path(sys.argv[3]).read_text())
     if '--ends' in sys.argv[4:]:
         ends = []
@@ -235,6 +294,24 @@ if mode=='game' and len(sys.argv)>3:
             panels.append(render(shell,cam,(1200,620),600-x*1.12,310-y*1.12,1.12,
                                  color,light)[0])
     sheet(panels,680,352).save(dest/f'model-{end}-comparison.png')
+
+    if not front:
+        # Approximate the close-up from the outer lamp and wheel lip.
+        # Grazing light reveals any spurious diagonal across the paint.
+        panels = []
+        cam = camera(36.9,22.1)
+        for light,finish in [((.3,1,.2),'445061'),((.55,.36,-.7),'9daec2')]:
+            for shell in [original,data]:
+                panels.append(render(shell,cam,(1488,912),1487.4,302.56,2.42568,finish,light)[0])
+        sheet(panels,558,342).save(dest/'model-head-arch.png')
+        panels = []
+        for angle,pitch,sign in [(80,14,1),(100,14,-1),(52,23,1),(128,23,-1)]:
+            cam = camera(angle,pitch)
+            x,y,_ = cam@[825,654,1250*sign]
+            light = (.45,1,.48*sign) if pitch==14 else (.75,1,-.6*sign)
+            for shell in [original,data]:
+                panels.append(render(shell,cam,(1500,600),750-x,300-y,1,'9daec2',light)[0])
+        sheet(panels,700,280).save(dest/'model-arch-comparison.png')
 
     if front:
         # One pinhole camera for both assemblies, fitted to the brochure

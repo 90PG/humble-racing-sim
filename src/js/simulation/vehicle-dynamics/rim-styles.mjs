@@ -20,6 +20,14 @@ export function wheelFace(sp,style){
 // are also fractions of radius. See 车辆设计规范.md for model/trim choices.
 const spoke=(count,sections,details)=>({count,sections,...details});
 const twins=(count,sections,details)=>spoke(count,sections,{paired:true,...details});
+// Fit castings. Extra section values give the half-width of the front land,
+// its crown in mm, and its offset towards the outside of a pair. The last
+// two allow the shoulder to move independently of the diamond-cut surface.
+const fitRim=(sections,details)=>spoke(5,sections,{
+  paired:true,lugs:4,pcd:.100,lugPhase:0,phase:Math.PI,flangeHeight:.017,
+  hub:.35,lip:.052,step:.014,dish:.05,cap:.14,capTint:1.3,emblem:'H',
+  ...details
+});
 const mesh=(count,spread,details)=>twins(count,[
   [.25,.012,.034],[.41,spread*.24,.027],[.64,spread*.67,.023],[.91,spread,.019]
 ],details);
@@ -38,15 +46,21 @@ const factory={
   nb1:spoke(5,[[.31,0,.121],[.57,0,.095],[.916,0,.133]],{lugs:4,hub:.352,lip:.108,dish:.059}),
   nb8:blade(5,.122,.081,{lugs:4,hub:.337,lip:.098,ridge:.33}),
   nc1:blade(10,.064,.041,{hub:.321,lip:.071,ridge:.45,dish:.038}),
-  nc:pair(5,.224,.051,{lip:.082,ridge:.35,dish:.064}),
+  // 日规 RS 的 17 英寸十辐。中期改为立体辐面，后期沿用轮廓，改深枪灰色。
+  nc2:spoke(10,[[.28,0,.071],[.48,.012,.05],[.77,.022,.042],[.955,.026,.067]],{hub:.325,lip:.059,ridge:.48,dish:.061}),
+  nc:spoke(10,[[.28,0,.071],[.48,.012,.05],[.77,.022,.042],[.955,.026,.067]],{hub:.325,lip:.059,ridge:.48,dish:.064}),
   nd:blade(8,.067,.042,{lugs:4,dish:.086,lip:.062,ridge:.46}),
   gti7:spoke(5,[[.28,0,.149],[.49,.028,.096],[.76,.102,.123],[.97,.145,.202]],{hub:.307,lip:.05,dish:.064,ridge:.32}),
   // Golf R Cadiz 18 英寸，五根带黑槽的直辐。见 Volkswagen-Golf-R-Mk7/photos/cadiz-jp-2014.jpg。
   golf7r:spoke(5,[[.27,0,.112],[.47,0,.108],[.86,0,.146],[.977,0,.172]],{lip:.048,hub:.302,dish:.049,channel:true}),
+  // Focus RS 19 英寸铸造轮，十组细双辐。
+  focusrs:twins(10,[[.28,.043,.028],[.56,.062,.024],[.96,.091,.032]],{lip:.055,hub:.315,dish:.061}),
   prado14:pair(6,.197,.078,{lugs:6,hub:.418,lip:.12,dish:.103}),
   dc5:blade(6,.094,.071,{lip:.082,hub:.333,ridge:.42,dish:.065}),
   eg6:blade(6,.118,.086,{lugs:4,hub:.365,lip:.132,step:.041}),
-  gtir:        blade(7,.105,.071,{lugs:4,hub:.36,lip:.12,step:.046}),
+  // RNN14 14×6J，四孔宽五辐。日产 Heritage 420 号量产车。
+  gtir:spoke(5,[[.31,0,.229],[.51,0,.187],[.76,0,.158],[.92,0,.204]],
+    {lugs:4,hub:.42,cap:.146,capTint:.53,lip:.103,step:.034,dish:.048,channel:true}),
   evo3:blade(15,.045,.032,{lugs:4,hub:.372,lip:.113,step:.054}),
   e87120i:blade(7,.095,.064,{hub:.346,lip:.071,dish:.083}),
   r1:twins(5,[[.156,.029,.037],[.45,.055,.023],[.92,.172,.031]],{lugs:1,hub:.191,dish:.045}),
@@ -61,7 +75,13 @@ const factory={
   sv650:spoke(5,[[.16,0,.065],[.48,0,.041],[.93,0,.052]],{hub:.2,dish:.035,lugs:1}),
   gsxr750:spoke(3,[[.19,0,.091],[.5,.068,.058],[.95,.135,.074]],{hub:.21,dish:.042,lugs:1}),
   vstrom650:mesh(16,.186,{hub:.21,dish:.06,lip:.071,lugs:1}),
-  c6z06:twins(5,[[.25,.059,.055],[.44,.085,.047],[.77,.145,.042],[.98,.19,.062]],{dish:.107}),
+  // Launch Edition polished Rattler, six fasteners and five broad spokes.
+  vipervx:spoke(5,[[.27,0,.154],[.44,0,.097],[.76,0,.073],[.96,0,.126]],
+    {hub:.327,lugs:6,lip:.066,dish:.10,ridge:.38,flangeHeight:.017}),
+  // 2006 Z06. Approximate visible flange above the bead seat in metres.
+  // Each paired spoke straddles a lug and converges at the lip.
+  c6z06:twins(5,[[.27,.126,.062],[.40,.119,.048],[.77,.103,.041],[.93,.092,.056]],
+    {hub:.295,lip:.096,dish:.093,ridge:.36,lugPhase:0,flangeHeight:.020,capTint:.88}),
   f458italia:spoke(5,[[.24,0,.146],[.43,0,.095],[.84,0,.055],[.99,0,.085]],{dish:.088,ridge:.48}),
   f458speciale:twins(5,[[.25,.067,.05],[.51,.098,.037],[.80,.152,.032],[.98,.235,.045]],{dish:.116,lip:.037}),
   a3rally:spoke(15,[[.36,0,.083],[.56,0,.047],[.78,0,.044],[.89,0,.068]],{hub:.47,lip:.143,step:.041}),
@@ -87,12 +107,28 @@ const factory={
   wrx:twins(5,[[.27,.075,.064],[.48,.098,.057],[.78,.122,.067],[.97,.162,.097]],{hub:.335,lip:.056,dish:.063,ridge:.31}),
   fd2:spoke(7,[[.25,0,.108],[.43,0,.083],[.79,0,.055],[.962,0,.084]],{hub:.314,lip:.067,step:.028,dish:.061,ridge:.39}),
   ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
-  // 飞度原厂:GD3 1.5W 14×5.5J 五辐;GE8 RS 16×6J 十辐;GK5 RS 后期 16×6.5J 十辐;
-  // GS4 1.5 HOME 15×5.5J 低风阻五辐带导风罩。按各代原厂轮面照片绘制。
-  fit01:spoke(5,[[.29,0,.145],[.51,.022,.09],[.78,.052,.088],[.95,.075,.14]],{hub:.37,lip:.11,lugs:4}),
-  fit08:blade(10,.096,.062,{hub:.325,lip:.075,lugs:4}),
-  fit14:blade(10,.10,.06,{hub:.33,lip:.07,lugs:4,step:.04}),
-  fit20:spoke(5,[[.34,0,.19],[.59,.03,.15],[.87,.11,.165],[.98,.16,.215]],{hub:.42,lip:.07,lugs:4,channel:true}),
+  // 日规运动轮组，照片及配置见 Honda-Fit-GD3/docs/README.md。
+  // GD3 1.5S / 1.5W 15×6JJ. Parallel cutouts and a recess on each tip.
+  fit01:fitRim([
+    [.31,.097,.096,.094,-.3],[.39,.139,.104,.098,.75],[.445,.145,.089,.082,2],[.55,.146,.082,.078,3.75],
+    [.82,.153,.082,.077,2.1],[.98,.161,.089,.082,0]
+  ],{oemName:'1.5S',phase:0,hub:.34,lip:.041,tipRecess:true}),
+  // GE8 RS 5MT 16×6J. Narrow slots and broad, bevelled shoulders.
+  fit08:fitRim([
+    [.35,.11,.108,.104,-.3],[.405,.131,.117,.093,1],[.465,.133,.111,.076,2.6],
+    [.565,.136,.104,.061,4.4],[.83,.149,.106,.067,3.6],[.97,.159,.122,.075,0]
+  ],{oemName:'RS',hub:.378,lip:.058,dish:.059}),
+  // GK5 RS 2017. A narrow dark rib separates adjacent pairs of milled blades.
+  fit14:fitRim([
+    [.181,.057,.056,.053,.16],[.294,.088,.085,.033,.16],[.39,.108,.09,.042,1.8],[.565,.124,.087,.067,3.4],
+    [.728,.148,.087,.071,3.1],[.816,.168,.092,.068,1.8,.012],[.98,.194,.095,.076,0]
+  ],{oemName:'RS',hub:.312,cap:.13,capTint:.045,lip:.043,machined:true,cutCentre:.204,
+    intermediate:[[.29,0,.04],[.45,0,.028],[.842,0,.044],[.96,0,.082]]}),
+  // GS4 RS. Black hub with separate, bright V-shaped lands tapering to a point.
+  fit20:fitRim([
+    [.323,.1,.099,.009,-.26],[.414,.112,.11,.027,1.3],[.562,.128,.12,.038,3.3],
+    [.714,.15,.107,.042,4.5],[.875,.174,.096,.051,3.2],[.97,.183,.106,.061,0]
+  ],{oemName:'RS',cap:.135,capTint:.036,lip:.046,machined:true,dish:.074}),
   s2000:spoke(5,[[.265,0,.134],[.44,0,.081],[.78,0,.072],[.95,0,.102]],{lip:.086,dish:.057,ridge:.34}),
   na6:spoke(7,[[.29,0,.128],[.52,0,.084],[.79,0,.066],[.91,0,.092]],{hub:.35,lip:.14,step:.058,lugs:4}),
   na8:mesh(14,.33,{lip:.15,step:.073,cap:.24,lugs:4}),
@@ -118,6 +154,9 @@ const factory={
   utility16:twins(5,[[.29,.076,.075],[.52,.125,.098],[.8,.21,.104],[.93,.246,.13]],{hub:.39,lip:.101,dish:.048}),
   gt93:spoke(5,[[.28,0,.17],[.48,0,.11],[.74,0,.115],[.925,0,.156]],{hub:.355,lip:.112,dish:.079}),
   tour01:spoke(5,[[.27,0,.165],[.52,0,.118],[.82,0,.082],[.965,0,.126]],{lip:.074,step:.03,ridge:.3}),
+  r32:spoke(5,[[.26,0,.134],[.44,0,.108],[.72,0,.084],[.908,0,.12]],{lip:.122,dish:.093,step:.043}),
+  r34:spoke(6,[[.245,0,.118],[.39,0,.085],[.77,0,.065],[.96,0,.082]],{lip:.061,dish:.125,ridge:.32}),
+  r35:twins(7,[[.28,.062,.053],[.46,.079,.045],[.79,.107,.032],[.96,.124,.046]],{lip:.054,dish:.103,ridge:.44}),
   sport95:spoke(5,[[.25,0,.122],[.39,0,.094],[.81,0,.08],[.95,0,.087]],{lip:.084,step:.051,dish:.095,channel:true}),
   saloon03:twins(5,[[.25,.062,.058],[.41,.079,.046],[.79,.111,.051],[.95,.141,.068]],{lip:.082,dish:.066}),
   grs184:twins(5,[[.27,.062,.056],[.46,.092,.051],[.8,.146,.047],[.955,.188,.069]],{hub:.32,lip:.068,dish:.085,ridge:.39}),
@@ -148,6 +187,9 @@ function vents(count,hub,lip,details={}){
     [.92-lip,0,half*.97],[1-lip,0,half*1.65]],{hub,lip,step:.043,...details});
 }
 const silver=0xc4c9d0,graphite=0x666e78,black=0x424952,white=0xe1e2df,gold=0xcda461;
+// 2013 SRT Viper brochure, wheels 4 and 5 share the Venom forging.
+const venom=machined=>twins(6,[[.30,.071,.066],[.44,.086,.049],[.74,.137,.037],[.96,.185,.063]],
+  {hub:.322,lip:.058,dish:.112,flangeHeight:.017,color:graphite,machined});
 const factoryOptions={
   e60535d:[blade(10,.067,.04,{ridge:.36}),mesh(10,.318,{lip:.101}),pair(5,.193,.056,{channel:true,color:graphite})],
   cl7:[blade(5,.105,.073,{color:white}),pair(7,.148,.039,{lip:.086}),blade(10,.068,.05,{sweep:.083,color:graphite})],
@@ -158,9 +200,11 @@ const factoryOptions={
   nb1:[blade(6,.119,.077,{lip:.125}),mesh(9,.324,{lip:.119,color:gold}),blade(8,.07,.051,{color:graphite})],
   nb8:[mesh(11,.305,{lip:.13}),blade(6,.091,.069,{color:white}),blade(8,.081,.058,{lip:.161,step:.084})],
   nc1:[pair(5,.208,.049,{lip:.086}),blade(6,.098,.073,{color:white}),mesh(8,.27,{lip:.108})],
+  nc2:[pair(5,.224,.051,{lip:.082,ridge:.35,dish:.064}),blade(7,.096,.062,{lip:.074,dish:.052}),mesh(8,.284,{lip:.089,dish:.074})],
   nc:[blade(5,.115,.08,{dish:.066}),blade(10,.059,.044,{color:graphite}),pair(6,.18,.046,{channel:true})],
   nd:[pair(4,.294,.055,{color:silver}),blade(10,.056,.032,{ridge:.3}),blade(6,.092,.056,{lip:.115,color:gold})],
   gti7:[pair(5,.301,.069,{color:black}),blade(10,.071,.055,{sweep:.128}),blade(5,.141,.093,{channel:true,ridge:.55})],
+  focusrs:[pair(5,.247,.042,{lip:.05,dish:.068,color:black}),blade(10,.06,.042,{ridge:.41,color:silver}),mesh(5,.264,{lip:.065,color:graphite})],
   golf7r:[pair(5,.239,.047,{lip:.054,dish:.067,color:graphite}),blade(10,.064,.043,{ridge:.42,dish:.072}),mesh(5,.267,{lip:.083,color:black})],
   prado14:[blade(6,.152,.092,{lip:.142}),vents(12,.525,.143),pair(6,.17,.066,{bolts:24,lip:.155})],
   dc5:[blade(7,.098,.058,{color:white}),pair(5,.181,.044,{lip:.09}),blade(10,.064,.038,{color:graphite})],
@@ -171,6 +215,12 @@ const factoryOptions={
   r1:[blade(7,.05,.033,{hub:.21,sweep:.107}),pair(3,.212,.053,{hub:.19}),blade(10,.039,.028,{hub:.213,color:gold})],
   cf450sr:[pair(5,.191,.034,{hub:.193}),blade(6,.065,.041,{hub:.21}),blade(3,.083,.088,{hub:.205,sweep:.103})],
   zx820rr:[blade(5,.063,.035,{hub:.202,sweep:.095}),pair(5,.168,.03,{hub:.197}),blade(9,.043,.031,{hub:.21,color:silver})],
+  vipervx:[
+    venom(true),venom(false),
+    // Sidewinder II has a narrow slot before the late Y split.
+    twins(6,[[.31,.061,.043],[.50,.059,.032],[.61,.046,.045],[.71,.083,.032],[.96,.221,.041]],
+      {hub:.332,lip:.048,dish:.116,flangeHeight:.017,color:black})
+  ],
   c6z06:[
     blade(5,.113,.064,{lip:.048,ridge:.34}),
     pair(5,.27,.041,{color:graphite,channel:true,dish:.119}),
@@ -244,8 +294,11 @@ const factoryOptions={
     blade(10,.058,.05,{sweep:.042,lip:.082,color:graphite})
   ],
   fit01:[
-    // GD 常见白色五辐、钢圈罩与密网风格;B/C/D 为同期市售意象。
-    blade(5,.128,.092,{lip:.125,color:white}),
+    // 2004 1.5W press car. A teardrop facet on each of the five broad spokes.
+    fitRim([
+      [.372,0,.232,.003,-.3],[.409,0,.249,.003,0],[.431,0,.212,.003,0],[.485,0,.177,.004,0],
+      [.517,0,.169,.022,.5],[.572,0,.156,.072,2.3],[.71,0,.147,.099,3],[.835,0,.155,.118,2.1],[.95,0,.172,.132,0]
+    ],{oemName:'1.5W',paired:false,teardrop:true,hub:.393,lip:.07,cap:.15,dish:.06,color:0xe1e5eb}),
     vents(12,.5,.135),
     mesh(9,.31,{lip:.128,step:.058,color:graphite})
   ],
@@ -262,8 +315,11 @@ const factoryOptions={
     blade(6,.115,.078,{lip:.1,color:gold})
   ],
   fit20:[
-    // GR 电动车语境:弯六辐、低风阻双五辐罩与细双十辐。
-    spoke(6,[[.36,0,.17],[.62,.03,.13],[.85,.1,.14],[.97,.15,.18]],{hub:.41,lip:.08,color:white}),
+    // HOME 15-inch full wheel cover, concealing the steel wheel's four lugs.
+    fitRim([
+      [.195,.056,.055,.042,-.3],[.306,.088,.086,.069,.8],[.425,.121,.103,.081,1.3],
+      [.625,.169,.126,.095,3.8],[.798,.167,.132,.108,3],[.96,.149,.142,.113,0]
+    ],{oemName:'HOME',hub:.258,lip:.057,covered:true,cap:.125,dish:.034,color:0xd6dbe0}),
     spoke(5,[[.34,0,.19],[.58,.02,.16],[.85,.1,.17],[.97,.15,.21]],{hub:.42,lip:.065,channel:true,color:graphite}),
     blade(10,.052,.036,{lip:.06,dish:.09,color:silver})
   ],
@@ -367,6 +423,9 @@ const factoryOptions={
     pair(5,.204,.051,{lip:.084,hub:.34,color:graphite}),
     mesh(14,.361,{lip:.117,cap:.219,step:.061})
   ],
+  r32:[blade(6,.097,.077,{lip:.115,color:silver}),mesh(12,.34,{lip:.14,bolts:24}),pair(5,.18,.046,{dish:.106,color:gold})],
+  r34:[blade(5,.114,.088,{lip:.069,dish:.123}),pair(6,.127,.039,{lip:.082,color:graphite}),blade(10,.061,.046,{lip:.068,color:white})],
+  r35:[blade(6,.099,.081,{lip:.064,dish:.129}),pair(5,.219,.047,{dish:.119,color:black}),blade(10,.065,.041,{lip:.071,ridge:.41})],
   sport95:[
     blade(6,.098,.075,{lip:.099,dish:.127,color:silver}),
     pair(5,.164,.041,{lip:.101,dish:.122,color:graphite}),

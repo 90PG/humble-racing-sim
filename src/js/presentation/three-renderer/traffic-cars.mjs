@@ -22,18 +22,24 @@ function bakeModel(T,model,shape){
     local.premultiply(parent);
     if(node.isMesh){
       const m=node.material;
+      // 敞篷车的透明风挡需要单独识别。低粗糙度的头盔面罩仍随内饰先绘制。
+      const glass=shape.trafficGlassAlpha?m.transparent:m.roughness<.25;
       const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
-        m.roughness<.25?'glass':'trim';
+        glass?'glass':'trim';
       const name=batchKey??busMarks.get(node)??busPaint.get(m)??(node.userData.popup&&key!=='head'?'popup-'+key:trailer?'semi-'+key:key);
       // 保留原厂车漆和弧面玻璃的法线，避免车流模型反光沿三角面分裂。
       const keepNormals=key==='paint'||(key==='glass'&&(shape.glassCurve||shape.mesh));
-      if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:keepNormals?[]:null});
+      if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:keepNormals?[]:null,
+        alpha:shape.trafficGlassAlpha&&name==='glass'});
       const part=parts.get(name),start=part.positions.length/3;
       const color=busPaint.has(m)?white:m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
         m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
         new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
       const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
+      // One trim chart can share the opaque batch. Unmapped pieces
+      // keep their vertex colour through the neutral texel at (0,0).
+      if(shape.trimChart&&name==='trim'&&m.map)part.chart={start,uv:geo.attributes.uv,map:m.map};
       const normalMatrix=part.normals?new T.Matrix3().getNormalMatrix(local):null;
       for(let i=0;i<p.count;i++){
         v.fromBufferAttribute(p,i).applyMatrix4(local);
@@ -49,6 +55,8 @@ function bakeModel(T,model,shape){
           part.colors.push(tint.getX(i)*base.r,tint.getY(i)*base.g,tint.getZ(i)*base.b);
         }
         else part.colors.push(color.r,color.g,color.b);
+        // 风挡和固定三角窗共用一次绘制，透明度按顶点保留。
+        if(part.alpha)part.colors.push(m.opacity);
       }
       for(let i=0;i<(geo.index?.count??p.count);i++)part.indices.push(start+(geo.index?.getX(i)??i));
     }
@@ -90,13 +98,18 @@ function bakeModel(T,model,shape){
   for(const [key,p] of parts){
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(p.positions,3));
-    geo.setAttribute('color',new T.Float32BufferAttribute(p.colors,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(p.colors,p.alpha?4:3));
     geo.setIndex(p.indices);
     if(p.normals)geo.setAttribute('normal',new T.Float32BufferAttribute(p.normals,3));
     else geo.computeVertexNormals();
+    if(p.chart){
+      const uv=new Float32Array(p.positions.length/3*2);
+      uv.set(p.chart.uv.array,p.chart.start*2);
+      geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+    }
     result[key]=geo;
   }
-  return result;
+  return {parts:result,trimMap:parts.get('trim')?.chart?.map};
 }
 
 export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regions=[],compact=false}){
@@ -123,18 +136,27 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
   };
   const fleet=new Map();
   function build(type){
-    const model=models[type],shape=shapes[type],parts=bakeModel(T,model,shape);
+    const model=models[type],shape=shapes[type];
+    const {parts,trimMap}=bakeModel(T,model,shape);
     const standard=(roughness,metalness,envMapIntensity=1)=>new T.MeshStandardMaterial({
       vertexColors:true,roughness,metalness,envMapIntensity});
     const materials={paint:standard(shape.paintRoughness??.31,.32,1.2),glass:standard(.19,.52,1.45),trim:standard(.76,.12),
       head:new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),
       tail:new T.MeshBasicMaterial({color:0xe32032,toneMapped:false})};
+    if(trimMap){
+      materials.trim.map=trimMap;
+      if(shape.trimChart.colors.includes(null))materials.trim.alphaTest=.45;
+    }
+    if(shape.trafficGlassAlpha)Object.assign(materials.glass,{
+      side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true
+    });
     const group={};
     for(const [key,geo] of Object.entries(parts)){
       const count=key==='bogie'?model.trailer.axles.length:key==='rearWheels'&&model.wheels.length===6?2:1;
       const material=model.shell.busPaint?.[key]||model.shell.busMarks?.[key]?materials.paint:materials[key.replace(/^(semi|popup)-/,'')];
       const m=group[key]=batch(type+' '+key,geo,material??standard(.76,.12),capacity*count);
       m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
+      if(key==='glass'&&shape.trafficGlassAlpha)m.castShadow=false;
     }
     // Open tractors have no glass batch.
     group.fixed=[group.paint,group.trim,group.tail];

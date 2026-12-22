@@ -62,7 +62,7 @@ function riderRate(sp){
 }
 
 // Reuse steerReq as the rider's command so short taps don't queue up behind a second filter.
-export function bikeCommand(car,input,speed,dt){
+export function bikeCommand(car,input,speed,dt,digital=true){
   const current=car.steerReq||0, gap=input-current;
   const v=Math.abs(speed), moving=smooth((v-2)/6), fast=smooth((v-7)/31);
   const agility=clamp(riderRate(car.spec)/11,.78,1.2);
@@ -71,16 +71,23 @@ export function bikeCommand(car,input,speed,dt){
   const catchSlide=input*car.rearSlip>0?smooth((Math.abs(car.rearSlip)-.09)/.12):0;
   // Full travel per second. Deep lean slows transitions. Release gains restoring
   // authority with speed, and steering into a slide gets priority over inertia.
-  const attack=lerp(4.6,1.95,fast)*(1-.22*bank);
-  const unwind=crossing?lerp(6,2.65,fast)*(1-.24*bank):lerp(4.4,10,fast);
-  const rate=lerp(9,(gap*current<0?unwind:attack)*agility,moving);
+  const highSpeedAttack=lerp(3.4,1.68,smooth(Math.abs(current)/.26));
+  const attack=lerp(5.3,highSpeedAttack,fast)*(1-.16*bank)*(digital?1:1.35);
+  const unwind=crossing?lerp(9,2.85,fast)*(1-.15*bank):lerp(4.7,10,fast);
+  const rate=lerp(digital?5.5:9,(gap*current<0?unwind:attack)*agility,moving);
   const delta=lerp(rate,Math.max(rate,10),catchSlide*moving)*dt;
   return current+clamp(gap,-delta,delta);
 }
 
-export function riderSteer(car,request,speed,lateral,mu,manual,dt){
+export function riderSteer(car,request,speed,lateral,mu,manual,dt,brakeAccel=0){
   const {spec:sp,rb}=car,v=Math.abs(speed),blend=smooth((v-2)/6);
-  const limit=Math.min(sp.bike.lean*Math.PI/180,Math.atan(mu*.97));
+  // Keep a line under light trail braking. As the brake consumes more of the
+  // traction circle, ask for less bank before the front tyre saturates.
+  // Cap the estimate because ABS can release pressure under combined load.
+  const brakeUse=manual?clamp(brakeAccel/(9.81*Math.max(.1,mu)),0,.9):0;
+  const grip=mu*.97;
+  const limit=Math.min(sp.bike.lean*Math.PI/180,Math.atan(grip));
+  const brakeLimit=Math.atan(grip*Math.sqrt(1-brakeUse*brakeUse));
   const hang=RIDER_HANG_MASS/(sp.mass*sp.cgHeight);
   const k=v*v/(9.81*sp.wheelbase);
   const direct=request*sp.maxSteer;
@@ -90,7 +97,7 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt){
   const leanX=car.riderLean?.x||0;
   // Single opt-in setting matches the former full assistance preset.
   const aided=manual&&car.motoAid===true;
-  const cap=aided?limit*.87:limit;
+  const cap=Math.min(brakeLimit,aided?limit*.87:limit);
   rb.riderLeanX=blend*clamp(aided&&!leanX?request*.45:leanX,-1,1);
   const desired=clamp(manual?Math.atan(Math.tan(limit)*request):Math.atan(k*Math.tan(direct)),-cap,cap);
   // 用人车组合质心倾角算曲率，转向轴的投影仍取车架本身的倾角。
@@ -109,7 +116,14 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt){
   const target=desired*(1-guard);
   const counter=clamp((target-bank)*.023+rb.w[2]*.001,-.014,.014);
   const correction=clamp(.8*slip-.104*yawError,-.32,.32);
-  const angle=lerp(direct,lock-counter+correction,blend);
+  // During roll-in the contact patch sweeps sideways under the rider. If
+  // treated purely as a rear slide it prolongs the initial countersteer.
+  // Anticipate this motion at the bars only. Fade on pickup to avoid a
+  // second steering kick when the rider releases the key.
+  const pickup=smooth(rb.w[2]*bank/.04);
+  const leadGain=lerp(1+.28*smooth((v-18)/10),.42,pickup);
+  const lead=manual?clamp(-rb.w[2]*sp.cgHeight/Math.max(4,v),-.08,.08)*leadGain:0;
+  const angle=lerp(direct,lock-counter+correction+lead,blend);
   rb.targetRoll=-blend*target+rb.riderLeanX*hang;
   return car.steerAngle=lerp(car.steerAngle,angle,1-Math.exp(-dt*28));
 }

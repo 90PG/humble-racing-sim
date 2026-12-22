@@ -25,6 +25,7 @@ export {demPlan} from '../world/terrain/nz-dem-plan.mjs';
 export {demRevision} from '../world/terrain/nz-dem-grid.mjs';
 export {tunnelEnvelope,clipTunnelFace} from '../world/road-network/tunnel-clearance.mjs';
 export {fitRoadStation,roadSections,pavementWidth,ROAD_CURVE_MARGIN} from '../world/road-network/road-alignment.mjs';
+export {closeNzJunctions} from '../world/road-network/nz-junctions.mjs';
 export {junctionSurfaceSteps} from '../world/road-network/junction-surface.mjs';
 export {regionDistance} from '../world/streaming/region-distance.mjs';
 export {clipRoadToRegion, roadRouteInRegion, roadRegionStatus, roadBoundaryPlan, roadRegionNeighbours, createRoadBoundary, boundaryControls, roadLinkInRegion} from '../world/road-network/road-region.mjs';

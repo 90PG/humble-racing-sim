@@ -787,10 +787,49 @@ export function buildX6Shell(parent,shape,spec,paint,trim){
   carFacets(parent,liners,trim);
 }
 
+// The texture only covers trim. Each run ends at an exclusive x or y,
+// so repeated rows of a flat material take one entry in the mesh export.
+function applyTrimChart(panel,{size:[width,height],plain,colors,rows,faces}){
+  const stride=4*width,rgba=new Uint8Array(stride*height);
+  let y=0;
+  for(const [end,...runs] of rows){
+    let offset=stride*y;
+    // A lone row index reuses a previously drawn scanline.
+    if(runs.length===1)rgba.copyWithin(offset,stride*runs[0],stride*(runs[0]+1));
+    else for(let j=0;j<runs.length;j+=2){
+      const rgb=colors[runs[j+1]],limit=4*(width*y+runs[j]);
+      while(offset<limit){
+        rgba[offset++]=rgb>>16;
+        rgba[offset++]=rgb>>8;
+        rgba[offset++]=rgb;
+        rgba[offset++]=255;
+      }
+    }
+    for(let i=y+1;i<end;i++)rgba.copyWithin(i*stride,y*stride,(y+1)*stride);
+    y=end;
+  }
+  const map=new T.DataTexture(rgba,width,height);
+  map.colorSpace=T.SRGBColorSpace;
+  map.magFilter=T.LinearFilter;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.generateMipmaps=true;
+  map.needsUpdate=true;
+  const uv=new T.BufferAttribute(new Float32Array(panel.geometry.attributes.position.count*2),2);
+  for(let i=0;i<uv.count;i++)uv.setXY(i,plain[0]/width,plain[1]/height);
+  for(const [i,...p] of faces){
+    for(let v=0;v<3;v++)uv.setXY(i*3+v,p[v*2]/width,p[v*2+1]/height);
+  }
+  panel.geometry.setAttribute('uv',uv);
+  panel.material=panel.material.clone();
+  panel.material.color.setHex(0xffffff);
+  panel.material.map=map;
+}
+
 export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   if(shape.mesh){
     carFacets(parent,carMeshPart(shape.mesh,'paint'),paint);
-    carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
+    const detail=carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
+    if(shape.trimChart)applyTrimChart(detail,shape.trimChart);
     return;
   }
   const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;
@@ -798,7 +837,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   const sections=body.map(([z,width,y,inset=0],i)=>{
     // 短尾两厢车的肩线在后窗下角收尾，轮拱下方仍接到后杠。
     if(i===1)z=shape.rearProfile?.shoulderZ??z;
-    const top=width-inset-(shape.flareWidth??0);
+    const top=width-inset;
     return [[top,y,z],[-top,y,z]];
   });
 
@@ -837,7 +876,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   // 截面的可选末两项给出上沿内收和腰线落差。
   const shoulders=sections.slice(1,-1).map(([top],i)=>{
     const [z,width,y,,drop]=body[i+1];
-    return drop?[width-(shape.flareWidth??0),y-drop,z]:top;
+    return drop?[width,y-drop,z]:top;
   });
   const splitFenders=shape.fenderLine||shape.rearProfile?.deck;
   const rearBelt=shape.fenderLine?[carBodySideWidth(shoulders[0][0],shoulders[0][1],shape.fenderLine,sideTaper),
@@ -964,20 +1003,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
         carQuad(liners,mirror(d),mirror(c),mirror(b),mirror(a));
       };
       if(splitFenders||shape.flankProfile||shape.archMargin!=null){
-        if(shape.archBrow){
-          // NC 的轮眉从拱口外扩，在两侧拱脚收回底板。内衬与轮眉共用拱口。
-          const width=Math.max(...body.map(p=>p[1]));
-          const edge=arch.map(([z,h],j)=>{
-            if(j===0||j===arch.length-1)return outer[j];
-            outer[j][0]=width+(h-arch[3][1])*shape.sideTaper;
-            return sidePoint([z+(z-axle)*shape.archBrow/span,h+(h-y)*shape.archBrow/radius]);
-          });
-          for(let j=2;j<7;j++)quadPair(outer[j-1],outer[j],edge[j],edge[j-1]);
-          for(const [a,b,c] of [[outer[0],outer[1],edge[1]],[outer[6],outer[7],edge[6]]]){
-            vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
-          }
-          arches.push(edge);
-        }else arches.push(outer);
+        arches.push(outer);
         // 外拱保留七段，内侧用一块平板封住轮胎的活动范围。
         const near=[inside,outer[3][1],outer[0][2]],far=[inside,outer[4][1],outer[7][2]];
         pair(outer[0],inner[0],near,outer[1]);

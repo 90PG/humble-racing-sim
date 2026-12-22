@@ -51,7 +51,7 @@ function hull(points){
 
 // Keep all surveyed approaches and round reentrant corners towards the
 // unpaved area. Never round away an approach or close an island.
-function roundedFootprint(strips,ends){
+function roundedFootprint(strips,ends,endEdges){
   // Keep the original coverage as well as the rounded corners. Feed only
   // dissolved rings to the strict union, never the shared cross-sections:
   // separate polygons would solve different heights along the same seam.
@@ -65,7 +65,15 @@ function roundedFootprint(strips,ends){
       if(u<.32||v<.32||cross(a,b,c)>-.16*u*v||ends.some(p=>distance2(p,b)<.01)){
         rounded.push(path[i]);continue;
       }
-      const d=Math.min(2.3,.45*u,.45*v);
+      let d=Math.min(2.3,.45*u,.45*v);
+      // A re-entrant corner can sit in the middle of the next strip's
+      // cut. Keep the fillet on this side of every open cross-section.
+      for(const [l,r] of endEdges){
+        const x=r.x-l.x,z=r.z-l.z;
+        const t=clamp(((b.x-l.x)*x+(b.z-l.z)*z)/(x*x+z*z||1),0,1);
+        if(Math.hypot(b.x-l.x-x*t,b.z-l.z-z*t)<d+.25){d=0;break}
+      }
+      if(d<.12){rounded.push(path[i]);continue}
       for(let j=0;j<=5;j++){
         const f=j/5,s=(1-f)**2*d/u,t=f*f*d/v;
         rounded.push(point(b.x+(a.x-b.x)*s+(c.x-b.x)*t,b.z+(a.z-b.z)*s+(c.z-b.z)*t));
@@ -79,7 +87,15 @@ function roundedFootprint(strips,ends){
 function sampleSurface(p,segments,ends,priorities){
   // Endpoints have to agree exactly with the first untrimmed strip.
   for(const e of ends){
-    if(distance2(e,p)<1e-7)return {y:e.y,fixed:true};
+    if(distance2(e,p)<1e-7)return {y:e.y,fixed:true,locked:e.locked};
+  }
+  // A clipped contour may add vertices inside the finishing edge.
+  // They belong to the same straight cross-section as its two ends.
+  for(let i=0;i<ends.length;i+=2){
+    const a=ends[i],b=ends[i+1],dx=b.x-a.x,dz=b.z-a.z;
+    const t=((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1);
+    if(t>0&&t<1&&(p.x-a.x-dx*t)**2+(p.z-a.z-dz*t)**2<4e-8)
+      return {y:a.y+(b.y-a.y)*t,fixed:true,locked:a.locked};
   }
   let sum=0,w=0;
   for(const [a,b] of segments){
@@ -119,14 +135,16 @@ function trimSpikes(path){
   return out;
 }
 
-function triangulate(poly,shape,controls){
+function* triangulate(poly,shape,controls){
   const points=poly.flat().map(metric);
   const rings=poly.map(path=>path.map(v=>new shape.Vector2(v.X,v.Y)));
   const faces=shape.ShapeUtils.triangulateShape(rings[0],rings.slice(1));
   for(const face of faces)if(cross(...face.map(i=>points[i]))<0)face.reverse();
   // The boundary alone can span an entire curved or hilly street. Add its
   // centreline as height controls and improve very thin ear triangles.
+  let visited=0;
   for(const p of controls){
+    if(faces.length>128&&++visited%32===0)yield;
     for(let i=0;i<faces.length;i++){
       const [a,b,c]=faces[i],u=points[a],v=points[b],w=points[c];
       if(cross(u,v,p)<.001||cross(v,w,p)<.001||cross(w,u,p)<.001)continue;
@@ -135,7 +153,10 @@ function triangulate(poly,shape,controls){
     }
   }
   // Flip only internal diagonals, preserving the clipping polygon and holes.
-  for(let pass=0;pass<12;pass++){
+  // A long chain of dense, almost collinear stations may need more
+  // flips than a small junction. Yield between passes on larger meshes.
+  for(let pass=0;pass<96;pass++){
+    if(faces.length>128&&pass%4===0)yield;
     let changed=false;
     const edges=new Map(),used=new Set();
     for(let i=0;i<faces.length;i++){
@@ -170,13 +191,17 @@ function* relax(points,faces){
   // Resolve steep kerbs before displacing the centreline used for wheel
   // height references. Release station constraints before the strip ends,
   // whose corrections also have to propagate to the adjoining road.
-  for(let n=0;n<1024;n++){
+  // Fixed cuts can slow convergence. Allow more iterations for these
+  // outliers and slice the work even for small, steep intersections.
+  for(let n=0;n<8192;n++){
     let moved=false;
     const endWeight=n<32 ? 0 : n<96 ? .12 : 1;
-    const mobility=p=>p.fixed ? endWeight : n<32&&p.station ? .12 : 1;
+    const mobility=p=>p.locked ? 0 : p.fixed ? endWeight : n<32&&p.station ? .12 : 1;
     for(const [a,b,c,ax,bx,cx,az,bz,cz,limit] of constraints){
       const x=ax*a.y+bx*b.y+cx*c.y,z=az*a.y+bz*b.y+cz*c.y,d=Math.hypot(x,z);
-      if(d<=limit*1.001)continue;
+      if(d<=limit*1.001||a.locked&&b.locked&&c.locked)continue;
+      // Even if all three ends are fixed in the first pass, revisit the
+      // face when the strip offsets are allowed to move.
       moved=true;
       const u=ax*x+az*z,v=bx*x+bz*z,w=cx*x+cz*z;
       const du=u*mobility(a),dv=v*mobility(b),dw=w*mobility(c);
@@ -186,7 +211,7 @@ function* relax(points,faces){
       a.y-=f*du;b.y-=f*dv;c.y-=f*dw;
     }
     if(!moved)break;
-    if(constraints.length>96&&(n&15)===15)yield;
+    if(constraints.length>96?(n&15)===15:(n&127)===127)yield;
   }
 }
 
@@ -199,7 +224,8 @@ export function junctionSurface(...args){
 }
 
 export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,drop){
-  const center=samples[indices[0]].p,sections=new Map(),segments=[],ends=[],endEdges=[];
+  const {p:center,patch}=samples[indices[0]];
+  const sections=new Map(),segments=[],ends=[],endEdges=[];
   const lanes=[],outer=[],nodes=new Map(),covered=new Set(indices),circle=[];
   const through=new Map();
   function read(i){
@@ -211,20 +237,33 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
     }
     const a={x:s.p.x-center.x,z:s.p.z-center.z,y:s.p.y-center.y,
       gx:g?g.weight*g.plane.gx:0,gz:g?g.weight*g.plane.gz:0};
-    const end=(!covered.has(i)||!covered.has(i-1))&&(!groups.has(i)||
-      !groups.get(i).some(k=>k!==i&&(covered.has(k)||covered.has(k-1))));
+    const group=groups.get(i);
+    // The untrimmed half of a through road is an open edge even if
+    // another arm at that node belongs to this patch.
+    const start=!covered.has(i-1),finish=!covered.has(i);
+    const throughRoad=group&&s.road!=null&&samples[i-1]?.road===s.road&&samples[i+1]?.road===s.road;
+    const end=(start||finish)&&(throughRoad||
+      !group?.some(k=>k!==i&&(covered.has(k)||covered.has(k-1))));
+    // An independent neighbouring mesh must see the exact same edge.
+    // A free strip can instead inherit the corrections made by relax().
+    const peer=end&&group?.length===2?(group[0]===i?group[1]:group[0]):null;
+    const shared=peer!=null&&patch&&samples[peer].boundary===patch;
+    const locked=!!(end&&(group&&!shared||finish&&s.patch||
+      start&&samples[i-1]?.road===s.road&&samples[i-1]?.patch));
     const pair=(extra)=>[-1,1].map(side=>{
       const shoulder=s.section?.inner===side?s.section.shoulder:
         Math.min(verges.get(2*i+(side>0?1:0))??width,(side<0?s.leftVerge:s.rightVerge)??s.verge??width);
       const d=(s.w*.5+(extra?shoulder:0))*side;
       const dx=s.r.x*d,dz=s.r.z*d;
       const p=point(a.x+dx,a.z+dz);
-      if(end)ends.push({...metric(p),y:a.y+a.gx*dx+a.gz*dz-(extra?drop*clamp(shoulder/width,0,1):0),extra,i,side});
+      if(end){
+        const y=a.y+a.gx*dx+a.gz*dz-(extra?drop*clamp(shoulder/width,0,1):0);
+        ends.push({...metric(p),y,extra,i,side,locked,peer:shared?peer:null});
+      }
       return p;
     });
     a.lane=pair(false);a.out=pair(true);
     if(end)endEdges.push(a.out.map(metric));
-    const group=groups.get(i);
     if(group){
       if(!nodes.has(group))nodes.set(group,[]);
       nodes.get(group).push(a);
@@ -243,12 +282,12 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
     outer.push(hull(list.flatMap(s=>s.out)));
   }
   yield;
-  const rounded=roundedFootprint(lanes,ends);
+  const rounded=roundedFootprint(lanes,ends,endEdges);
   yield;
   const carriageway=clip(rounded);
   const asphaltPaths=Clipper.PolyTreeToPaths(carriageway);
   yield;
-  const outside=roundedFootprint(outer,ends);
+  const outside=roundedFootprint(outer,ends,endEdges);
   yield;
   const envelope=clip(outside.concat(asphaltPaths));
   yield;
@@ -283,7 +322,7 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
     }
   }
   for(const poly of polygons(carriageway)){
-    const {points,faces}=triangulate(poly,shape,controls);
+    const {points,faces}=yield* triangulate(poly,shape,controls);
     const pins=ends.filter(p=>!p.extra);
     for(const p of points)Object.assign(p,sampleSurface(p,segments,pins,priorities));
     yield;
@@ -293,12 +332,19 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
     yield;
   }
   const offsets=new Map();
+  function offset(i,side,delta){
+    if(!offsets.has(i))offsets.set(i,[0,0]);
+    offsets.get(i)[side>0?1:0]=delta;
+  }
   for(const e of ends){
     if(e.extra)continue;
     const delta=(profile.get(key(e))??e.y)-e.y;
     if(Math.abs(delta)<1e-6)continue;
-    if(!offsets.has(e.i))offsets.set(e.i,[0,0]);
-    offsets.get(e.i)[e.side>0?1:0]=delta;
+    offset(e.i,e.side,delta);
+    if(e.peer!=null){
+      const a=samples[e.i].r,b=samples[e.peer].r;
+      offset(e.peer,a.x*b.x+a.z*b.z>0?e.side:-e.side,delta);
+    }
   }
   for(const e of ends)if(e.extra&&offsets.has(e.i))e.y+=offsets.get(e.i)[e.side>0?1:0];
   const boundary=[];
@@ -334,7 +380,7 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
     // leave a doubled-back edge just one integer unit off the same line.
     const cleaned=poly.map(trimSpikes);
     if(cleaned[0].length<3)continue;
-    const {points,faces}=triangulate(cleaned.filter(path=>path.length>=3),shape,[]);
+    const {points,faces}=yield* triangulate(cleaned.filter(path=>path.length>=3),shape,[]);
     points.forEach(verge);
     for(const [a,b,c] of faces)emit(shoulder,points[a],points[b],points[c]);
     yield;
@@ -359,19 +405,19 @@ export function* junctionSurfaceSteps(indices,samples,groups,verges,shape,width,
       offset.AddPath(path.slice().reverse(),ClipperLib.JoinType.jtRound,ClipperLib.EndType.etClosedPolygon);
       const inset=[];
       offset.Execute(inset,-.24*SCALE);
-      const fill=(paths,target)=>{
+      function* fill(paths,target){
         for(const part of paths){
-          const {points,faces}=triangulate(part,shape,[]);
+          const {points,faces}=yield* triangulate(part,shape,[]);
           for(const p of points){
             verge(p);
             if(!rim.has(key(p)))p.y+=.115;
           }
           for(const [a,b,c] of faces)emit(target,points[a],points[b],points[c]);
         }
-      };
+      }
       const rim=new Set(ring.map(key));
-      fill(polygons(clip([path],inset)),rimFaces);
-      if(inset.length)fill(polygons(clip(inset)),island);
+      yield* fill(polygons(clip([path],inset)),rimFaces);
+      if(inset.length)yield* fill(polygons(clip(inset)),island);
       continue;
     }
     for(let i=0;i<ring.length;i++){

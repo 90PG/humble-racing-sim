@@ -400,8 +400,9 @@ test('NA rear wheel arch and bumper join at the raised rear sill',()=>{
   }
 });
 
-test('NA and NB glass shares smooth normals across triangles and is visible from both sides',()=>{
-  for(const [id,{shell}] of Object.entries(mx5)){
+test('NA, NB and NC glass shares smooth normals across triangles and is visible from both sides',()=>{
+  const ncModels=Object.fromEntries(['nc1','nc2','nc'].map(id=>[id,makeCar(id,true).models[id]]));
+  for(const [id,{shell}] of Object.entries({...mx5,...ncModels})){
     shell.updateMatrixWorld(true);
     const glass=shell.getObjectByName('Roadster curved windscreen');
     const {position:p,normal:n}=glass.geometry.attributes,seen=new Map();

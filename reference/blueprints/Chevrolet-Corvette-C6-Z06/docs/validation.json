@@ -1,0 +1,5 @@
+{
+  "10": {"anchors":[["frontPlate",1,479,494],["plateEdge",1,592,513],["plateEdge",-1,368,475],["emblem",1,521,407],["nose",1,562,365],["Fmarker",1,1023,472],["mirror",-1,728,111],["splitter",1,-1,646]],"checks":[["lampToe",1,757,427],["lampToe",-1,353,364],["lampTip",1,1028,321],["lampTip",-1,369,241],["lampSide",1,984,407],["fog",1,880,589]]},
+  "39": {"anchors":[["backPlate",-1,572,502],["rearEdge",1,451,498],["rearEdge",-1,692,502],["third",1,568,338],["rearLogo",1,568,378],["Rmarker",-1,1052,440],["rearGlassFoot",-1,1072,344],["toptail",-1,941,342],["toptail",1,274,346]],"checks":[["tailOut",1,292,400],["tailIn",1,385,400],["tailOut",-1,904,404],["tailIn",-1,788,403],["pipe",1,479,671],["pipe",-1,673,678],["innerPipe",1,525,673],["innerPipe",-1,626,675]]},
+  "20": {"anchors":[["peak",1,-1,442],["frontPlate",1,159,609],["Fmarker",1,218,598],["Rmarker",1,1004,551],["ventFtop",1,464,578],["ventRbottom",1,779,626],["mirror",1,592,517],["toptail",1,1065,506]],"checks":[["lampTip",1,255,549],["cornerA",1,507,530],["windowTR",1,777,461],["windowBR",1,775,514],["rearGlassFoot",1,811,509],["rearGlassTop",1,810,453]]}
+}

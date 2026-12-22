@@ -498,7 +498,10 @@ function reserveWideTurn(turn,rows){
     // the overlap until the committed driver has cleared it.
     if(node.turn>0&&!car.trailer&&car.halfLength>=5&&!node.entering&&!node.circulating&&
       other.car!==car&&!other.node.turn&&!other.node.circulating&&!other.node.entering&&!other.car.trailer&&
-      incoming?.road===node.edge.road&&incoming.dir===-node.edge.dir){
+      // A mapped way can end at this node. Include a straight continuation
+      // on the opposite arm, then verify actual overlap using turnSweep.
+      incoming&&(incoming.road===node.edge.road&&incoming.dir===-node.edge.dir||
+        incoming.road!==node.edge.road&&node.fx*other.node.fx+node.fz*other.node.fz<-.96)){
       const sweep=turnSweep(turn,{...other,through:true}),b=other.car;
       if(car.at>sweep.end||b.at>sweep.throughEnd)continue;
       const room=sweep.start-car.at,gap=other.distance-sweep.setback;

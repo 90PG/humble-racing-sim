@@ -1275,8 +1275,15 @@ function navUpdate(dt){
     const d=navStationDistance(k,p,heading);
     if(d<bd){bd=d;best=k}
   }
-  if(bd>1600){ // 指针附近找不到（开岔了 / 复位了）：整条 route 粗扫
-    for(let k=0;k<route.length;k+=5){const d=(points[k].x-p.x)**2+(points[k].z-p.z)**2;if(d<bd){bd=d;best=k}}
+  if(bd>1600){
+    // Reacquiring after a reset must respect the same deck and direction
+    // as normal tracking. Sparse ways can span a whole ramp in five points.
+    for(let k=0;k<route.length;k++){
+      const q=points[k];
+      if((q.x-p.x)**2+(q.z-p.z)**2>=Math.min(bd,1600))continue;
+      const d=navStationDistance(k,p,heading);
+      if(d<bd){bd=d;best=k}
+    }
     best=bd<1600?best:nav.ptr;
   }
   nav.ptr=best;
@@ -1392,11 +1399,14 @@ const soakApi={
     if(!nav.active&&!soakPick()&&deps.game.race)deps.game.race.message(deps.t('nav.soak.none'),3);
     else if(deps.game.race&&nav.active)deps.game.race.message(deps.t('nav.soak.start'),3)},
   stop(){this.on=false;if(this.cur)this._close();if(deps.game.race)deps.game.race.message(deps.t('nav.soak.stop'),2)},
-  log(kind){if(!this.on)return;this[kind]=(this[kind]||0)+1;
+  log(kind){
+    if(!this.on)return;
+    const counter=kind==='reset'?'resets':kind==='skip'?'skips':kind;
+    this[counter]=(this[counter]||0)+1;
     this.spots.push({k:kind,t:Date.now(),x:+deps.game.car.position.x.toFixed(1),z:+deps.game.car.position.z.toFixed(1),
       rd:deps.ROAM_ROADS[deps.game.track.samples[deps.game.car.trackIndex]?.road]?.label||''});
     if(this.spots.length>600)this.spots.splice(0,150);
-    if(this.cur)this.cur[kind]=(this.cur[kind]||0)+1},
+    if(this.cur)this.cur[counter]=(this.cur[counter]||0)+1},
   // 注：每条路线明细存 hist 数组（原名 log 与 log(kind) 方法同名互相覆盖——夜跑实测 _close 抛
   // this.log.push is not a function，帧防死兜住但路线明细全丢；取数据读 soakApi.hist）
   arrive(km){this.routes++;this.km+=km;if(this.cur)this.cur.km2=km;this._close()},

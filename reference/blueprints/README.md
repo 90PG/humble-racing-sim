@@ -1,10 +1,10 @@
 # 车辆线稿与资料索引
 
-共收录 77 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。67 款有外部图纸或尺寸图，10 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 82 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。73 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
-**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**缺图** 表示外部线稿尚未找到。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 21 款待补或复核 60 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
+**模型** 链接指向 `checks/model-*.png`，表示该视角缺少外部线稿。**缺图** 表示外部线稿尚未找到。**待核** 表示外部图纸存在投影或版本疑点，不能用于标定。共 21 款待补或复核 58 个视角。四视图齐全仅表示已收录，版本匹配和造型验收另按设计规范核对。飞度四代的模型和修改前后投影已另收录在各自目录。
 
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
@@ -12,7 +12,8 @@
 
 车型 | 游戏编号 | 正视 | 侧视 | 后视 | 俯视 | 实车照片
 --- | --- | --- | --- | --- | --- | ---
-[Chevrolet Corvette C6 Z06](Chevrolet-Corvette-C6-Z06/) | `c6z06` | [正视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | [侧视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | [后视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | [俯视待核](Chevrolet-Corvette-C6-Z06/README.md#投影复核) | —
+[Chevrolet Corvette C6 Z06](Chevrolet-Corvette-C6-Z06/) | `c6z06` | [正视](Chevrolet-Corvette-C6-Z06/front.png) | [侧视](Chevrolet-Corvette-C6-Z06/side.png) | [后视](Chevrolet-Corvette-C6-Z06/rear.png) | [俯视](Chevrolet-Corvette-C6-Z06/top.png) | [24 张实车照与 20 组叠图](Chevrolet-Corvette-C6-Z06/README.md)
+[Dodge Viper VX I · GTS Launch Edition](Dodge-Viper-VX-I/) | `vipervx` | [正视](Dodge-Viper-VX-I/front.png) | [侧视](Dodge-Viper-VX-I/side.png) | [后视](Dodge-Viper-VX-I/rear.png) | [俯视](Dodge-Viper-VX-I/top.png) | [投影复核、实车与叠图](Dodge-Viper-VX-I/README.md)
 [Ferrari 458 Italia](Ferrari-458-Italia/) | `f458italia` | [正视](Ferrari-458-Italia/front.png) | [侧视](Ferrari-458-Italia/side.png) | [后视](Ferrari-458-Italia/rear.png) | [俯视](Ferrari-458-Italia/top.png) | [2 张实车照与叠图](Ferrari-458-Italia/README.md)
 [Ferrari 458 Speciale](Ferrari-458-Speciale/) | `f458speciale` | [正视](Ferrari-458-Speciale/front.png) | [侧视](Ferrari-458-Speciale/side.png) | [后视](Ferrari-458-Speciale/rear.png) | [俯视](Ferrari-458-Speciale/top.png) | [4 张实车照与叠图](Ferrari-458-Speciale/README.md)
 [Audi SQ7 TDI 4M](Audi-SQ7-4M/) | `sq7` | [正视](Audi-SQ7-4M/front.png) | [侧视](Audi-SQ7-4M/side.png) | [后视](Audi-SQ7-4M/rear.png) | [俯视](Audi-SQ7-4M/top.png) | [2017 德规七座原厂目录、七组实车对照与四视叠图](Audi-SQ7-4M/README.md)
@@ -21,8 +22,9 @@
 [BMW M3 Competition G80](BMW-G80-M3/) | `m3g80` | [正视](BMW-G80-M3/front.png) | [侧视](BMW-G80-M3/side.png) | [后视](BMW-G80-M3/rear.png) | [俯视](BMW-G80-M3/top.png) | [G80 四门实车照与叠图](BMW-G80-M3/README.md)
 [BMW X7 xDrive30d G07](BMW-X7-G07/) | `x7g07` | [正视](BMW-X7-G07/front.png) | [侧视](BMW-X7-G07/side.png) | [后视](BMW-X7-G07/rear.png) | [俯视](BMW-X7-G07/top.png) | [原厂参数、取点和叠图](BMW-X7-G07/README.md)
 [BMW X6 M Competition F96 LCI](BMW-F96-X6-M/) | `x6mf96` | [正视](BMW-F96-X6-M/front.png) | [侧视](BMW-F96-X6-M/side.png) | [后视](BMW-F96-X6-M/rear.png) | [俯视](BMW-F96-X6-M/top.png) | [G06 共用线稿、F96 LCI 实车照与叠图](BMW-F96-X6-M/README.md)
-[Porsche Cayman S 987.1](Porsche-Cayman-S-987/) | `cayman987` | [正视](Porsche-Cayman-S-987/front.png) | [侧视](Porsche-Cayman-S-987/side.png) | [后视](Porsche-Cayman-S-987/rear.png) | [俯视](Porsche-Cayman-S-987/top.png) | 2008 前期同款，2006 美规手册，[保时捷 987 侧俯视复核](Porsche-Cayman-S-987/#保时捷原厂图交叉验证)
+[Porsche Cayman S 987.1](Porsche-Cayman-S-987/) | `cayman987` | [正视](Porsche-Cayman-S-987/front.png) | [侧视](Porsche-Cayman-S-987/side.png) | [后视](Porsche-Cayman-S-987/rear.png) | [俯视](Porsche-Cayman-S-987/top.png) | 2008 前期同款，2006 美规手册，[保时捷 987 侧俯视复核](Porsche-Cayman-S-987/#保时捷原厂图交叉验证)，[498 面轮拱与实车对照](Porsche-Cayman-S-987/#轮拱与翼子板)
 [Porsche Taycan Y1A](Porsche-Taycan-Y1A/) | `taycan` | [正视](Porsche-Taycan-Y1A/front.png) | [侧视](Porsche-Taycan-Y1A/side.png) | [后视](Porsche-Taycan-Y1A/rear.png) | [俯视](Porsche-Taycan-Y1A/top.png) | —
+[Ford Focus RS Mk3 五门](Ford-Focus-RS-Mk3/README.md) | `focusrs` | [正视](Ford-Focus-RS-Mk3/front.png) | [侧视](Ford-Focus-RS-Mk3/side.png) | [后视](Ford-Focus-RS-Mk3/rear.png) | [俯视](Ford-Focus-RS-Mk3/top.png) | [同代五门共用线稿、RS 手册和装配叠图](Ford-Focus-RS-Mk3/README.md)
 [Ford Bronco Raptor 四门](Ford-Bronco-Raptor/) | `broncoraptor` | [模型正视](Ford-Bronco-Raptor/checks/model-front.png) | [模型侧视](Ford-Bronco-Raptor/checks/model-side.png) | [模型后视](Ford-Bronco-Raptor/checks/model-rear.png) | [模型俯视](Ford-Bronco-Raptor/checks/model-top.png) | —
 [Subaru WRX STI Type S VAB 2014](Subaru-WRX-STI-VA/) | `wrxsti` | [正视](Subaru-WRX-STI-VA/front.png) | [侧视](Subaru-WRX-STI-VA/side.png) | [后视](Subaru-WRX-STI-VA/rear.png) | [俯视](Subaru-WRX-STI-VA/top.png) | [日规图册、俯视修订与高翼参考](Subaru-WRX-STI-VA/README.md)
 [Subaru WRX 2.0T 6MT · VAG 2014](Subaru-WRX-VA/) | `wrx` | [正视](Subaru-WRX-VA/front.png) | [侧视](Subaru-WRX-VA/side.png) | [后视](Subaru-WRX-VA/rear.png) | [俯视](Subaru-WRX-VA/top.png)（同代 Type S 车身） | [日规图册、实车俯拍与手动传动资料](Subaru-WRX-VA/README.md)
@@ -59,7 +61,10 @@
 [Toyota RAV4 GX 2.5 AWD 6AT 新西兰版](Toyota-RAV4-2016/) | `utility16` | [正视](Toyota-RAV4-2016/front.png) | [侧视](Toyota-RAV4-2016/side.png)（镜像） | [后视](Toyota-RAV4-2016/rear.png) | [俯视](Toyota-RAV4-2016/top.png)（镜像） | [2 张实车照与叠图](Toyota-RAV4-2016/README.md)
 [Toyota Supra RZ JZA80](Toyota-Supra-JZA80/) | `gt93` | [正视](Toyota-Supra-JZA80/front.png) | [侧视](Toyota-Supra-JZA80/side.png) | [后视](Toyota-Supra-JZA80/rear.png) | [俯视](Toyota-Supra-JZA80/top.png) | [3 张](Toyota-Supra-JZA80/photos/)
 [Toyota Chaser Tourer V JZX100](Toyota-Chaser-JZX100/) | `tour01` | [正视](Toyota-Chaser-JZX100/front.png) | [侧视](Toyota-Chaser-JZX100/side.png) | [后视](Toyota-Chaser-JZX100/rear.png) | [俯视](Toyota-Chaser-JZX100/top.png) | [1 张](Toyota-Chaser-JZX100/photos/)
+[Nissan Skyline GT-R R32](Nissan-Skyline-BNR32/) | `r32` | [正视](Nissan-Skyline-BNR32/front.png) | [侧视](Nissan-Skyline-BNR32/side.png) | [后视](Nissan-Skyline-BNR32/rear.png) | [俯视](Nissan-Skyline-BNR32/top.png) | [3 张](Nissan-Skyline-BNR32/photos/)
 [Nissan Skyline GT-R BCNR33](Nissan-Skyline-BCNR33/) | `sport95` | [正视](Nissan-Skyline-BCNR33/front.png) | [侧视](Nissan-Skyline-BCNR33/side.png) | [后视](Nissan-Skyline-BCNR33/rear.png) | [俯视](Nissan-Skyline-BCNR33/top.png) | [3 张](Nissan-Skyline-BCNR33/photos/)
+[Nissan Skyline GT-R V·spec R34](Nissan-Skyline-BNR34/) | `r34` | [正视](Nissan-Skyline-BNR34/front.png) | [侧视](Nissan-Skyline-BNR34/side.png) | [后视](Nissan-Skyline-BNR34/rear.png) | [俯视](Nissan-Skyline-BNR34/top.png) | [3 张](Nissan-Skyline-BNR34/photos/)
+[Nissan GT-R R35](Nissan-GT-R-R35/) | `r35` | [正视](Nissan-GT-R-R35/front.png) | [侧视](Nissan-GT-R-R35/side.png) | [后视](Nissan-GT-R-R35/rear.png) | [俯视](Nissan-GT-R-R35/top.png) | [3 张](Nissan-GT-R-R35/photos/)
 [Mercedes-Benz E55 AMG W211](Mercedes-Benz-W211-E55-AMG/) | `saloon03` | [正视](Mercedes-Benz-W211-E55-AMG/front.png) | [侧视](Mercedes-Benz-W211-E55-AMG/side.png) | [后视](Mercedes-Benz-W211-E55-AMG/rear.png) | [俯视](Mercedes-Benz-W211-E55-AMG/top.png) | [2 张](Mercedes-Benz-W211-E55-AMG/photos/)
 [BMW 535d E60 LCI 2007 6AT](BMW-E60-535d/) | `e60535d` | [正视](BMW-E60-535d/front.png) | [侧视](BMW-E60-535d/side.png) | [后视](BMW-E60-535d/rear.png) | [俯视](BMW-E60-535d/top.png) | —
 [Honda Accord CL7 Euro-R](Honda-Accord-CL7-Euro-R/) | `cl7` | [正视](Honda-Accord-CL7-Euro-R/front.png) | [侧视](Honda-Accord-CL7-Euro-R/side.png) | [后视](Honda-Accord-CL7-Euro-R/rear.png) | [俯视](Honda-Accord-CL7-Euro-R/top.png) | [4 张](Honda-Accord-CL7-Euro-R/photos/)
@@ -70,8 +75,9 @@
 [BMW 135i E82 2007 6MT](BMW-E82-135i/) | `e82135i` | [正视](BMW-E82-135i/front.png) | [侧视](BMW-E82-135i/side.png) | [后视](BMW-E82-135i/rear.png) | [俯视](BMW-E82-135i/top.png) | [双门手册、实车照、Blender 场景与 498 面车身对照](BMW-E82-135i/README.md)
 [Mazda MX-5 NB1 RS](Mazda-MX-5-NB1/) | `nb1` | [正视](Mazda-MX-5-NB1/front.png) | [侧视](Mazda-MX-5-NB1/side.png) | [后视](Mazda-MX-5-NB1/rear.png) | [俯视](Mazda-MX-5-NB1/top.png) | [2 张](Mazda-MX-5-NB1/photos/)
 [Mazda MX-5 NB2 RS](Mazda-MX-5-NB2/) | `nb8` | [正视](Mazda-MX-5-NB2/front.png) | [侧视](Mazda-MX-5-NB2/side.png) | [后视](Mazda-MX-5-NB2/rear.png) | [俯视](Mazda-MX-5-NB2/top.png) | [2 张](Mazda-MX-5-NB2/photos/)
-[Mazda MX-5 NC1 RS](Mazda-MX-5-NC1/) | `nc1` | [正视](Mazda-MX-5-NC1/front.png) | [侧视](Mazda-MX-5-NC1/side.png) | [后视](Mazda-MX-5-NC1/rear.png) | [俯视](Mazda-MX-5-NC1/top.png) | [2 张](Mazda-MX-5-NC1/photos/)
-[Mazda MX-5 NC3 RS](Mazda-MX-5-NC3/) | `nc` | [正视](Mazda-MX-5-NC3/front.png) | [侧视](Mazda-MX-5-NC3/side.png) | [后视](Mazda-MX-5-NC3/rear.png) | [模型俯视](Mazda-MX-5-NC3/checks/model-top.png) | [2 张](Mazda-MX-5-NC3/photos/)
+[Mazda MX-5 NC1 RS](Mazda-MX-5-NC1/) | `nc1` | [正视](Mazda-MX-5-NC1/front.png) | [侧视](Mazda-MX-5-NC1/side.png) | [后视](Mazda-MX-5-NC1/rear.png) | [俯视](Mazda-MX-5-NC1/top.png) | [6 张实车照与四视叠图](Mazda-MX-5-NC1/README.md)
+[Mazda MX-5 NC2 RS](Mazda-MX-5-NC2/) | `nc2` | [正视](Mazda-MX-5-NC2/front.png) | [侧视](Mazda-MX-5-NC2/side.png) | [后视](Mazda-MX-5-NC2/rear.png) | [俯视（借 NC3）](Mazda-MX-5-NC2/top.png) | [6 张实车照与四视叠图](Mazda-MX-5-NC2/README.md)
+[Mazda MX-5 NC3 RS](Mazda-MX-5-NC3/) | `nc` | [正视](Mazda-MX-5-NC3/front.png) | [侧视](Mazda-MX-5-NC3/side.png) | [后视](Mazda-MX-5-NC3/rear.png) | [俯视](Mazda-MX-5-NC3/top.png) | [6 张实车照与四视叠图](Mazda-MX-5-NC3/README.md)
 [Mazda MX-5 ND](Mazda-MX-5-ND/) | `nd` | [正视](Mazda-MX-5-ND/front.png) | [侧视](Mazda-MX-5-ND/side.png) | [后视](Mazda-MX-5-ND/rear.png) | [模型俯视](Mazda-MX-5-ND/checks/model-top.png) | [1 张](Mazda-MX-5-ND/photos/)
 [Volkswagen Golf GTI Mk7 五门版 2013 6MT](Volkswagen-Golf-GTI-Mk7/) | `gti7` | [正视](Volkswagen-Golf-GTI-Mk7/front.png) | [侧视](Volkswagen-Golf-GTI-Mk7/side.png) | [后视](Volkswagen-Golf-GTI-Mk7/rear.png) | [俯视](Volkswagen-Golf-GTI-Mk7/top.png) | [8 张实车照与叠图](Volkswagen-Golf-GTI-Mk7/README.md)
 [Volkswagen Golf R Mk7 五门版 2014 4MOTION 6MT](Volkswagen-Golf-R-Mk7/) | `golf7r` | [正视](Volkswagen-Golf-R-Mk7/front.png) | [侧视](Volkswagen-Golf-R-Mk7/side.png) | [后视](Volkswagen-Golf-R-Mk7/rear.png) | [俯视](Volkswagen-Golf-R-Mk7/top.png) | [11 张实车照与叠图](Volkswagen-Golf-R-Mk7/README.md)
@@ -83,7 +89,7 @@
 [Yamaha YZF-R1 2026 日本](Yamaha-YZF-R1/) | `r1` | [模型正视](Yamaha-YZF-R1/checks/model-front.png) | [模型侧视](Yamaha-YZF-R1/checks/model-side.png) | [模型后视](Yamaha-YZF-R1/checks/model-rear.png) | [模型俯视](Yamaha-YZF-R1/checks/model-top.png) | —
 [CFMOTO 450SR 中国](CFMOTO-450SR/) | `cf450sr` | [模型正视](CFMOTO-450SR/checks/model-front.png) | [模型侧视](CFMOTO-450SR/checks/model-side.png) | [模型后视](CFMOTO-450SR/checks/model-rear.png) | [模型俯视](CFMOTO-450SR/checks/model-top.png) | —
 [ZXMOTO 820RR 中国](ZXMOTO-820RR/) | `zx820rr` | [模型正视](ZXMOTO-820RR/checks/model-front.png) | [模型侧视](ZXMOTO-820RR/checks/model-side.png) | [模型后视](ZXMOTO-820RR/checks/model-rear.png) | [模型俯视](ZXMOTO-820RR/checks/model-top.png) | —
-[Nissan Pulsar GTI-R RNN14 日规 RA 5MT](Nissan-Pulsar-GTI-R/) | `gtir` | [模型正视](Nissan-Pulsar-GTI-R/checks/model-front.png) | [模型侧视](Nissan-Pulsar-GTI-R/checks/model-side.png) | [模型后视](Nissan-Pulsar-GTI-R/checks/model-rear.png) | [模型俯视](Nissan-Pulsar-GTI-R/checks/model-top.png) | —
+[Nissan Pulsar GTI-R RNN14 日规 RA 5MT](Nissan-Pulsar-GTI-R/) | `gtir` | [正视待核](Nissan-Pulsar-GTI-R/auxiliary/front.png) | [侧视](Nissan-Pulsar-GTI-R/side.png) | [后视待核](Nissan-Pulsar-GTI-R/auxiliary/rear.png) | [俯视](Nissan-Pulsar-GTI-R/top.png) | [日产实车照、Sunny 尺寸图、FIA 认证与新旧叠图](Nissan-Pulsar-GTI-R/README.md)
 [Honda Fit GD3 1.5W 5MT 2004](Honda-Fit-GD3/) | `fit01` | [正视](Honda-Fit-GD3/front.png) | [侧视](Honda-Fit-GD3/side.png) | [后视](Honda-Fit-GD3/rear.png) | [俯视](Honda-Fit-GD3/top.png) | [模型与叠图](Honda-Fit-GD3/README.md)
 [Honda Fit GE8 RS 5MT 2007](Honda-Fit-GE8/) | `fit08` | [正视](Honda-Fit-GE8/front.png) | [侧视](Honda-Fit-GE8/side.png) | [后视](Honda-Fit-GE8/rear.png) | [俯视](Honda-Fit-GE8/top.png) | [模型与叠图](Honda-Fit-GE8/README.md)
 [Honda Fit GK5 RS 后期 6MT 2017](Honda-Fit-GK5/) | `fit14` | [正视](Honda-Fit-GK5/front.png) | [侧视](Honda-Fit-GK5/side.png) | [后视](Honda-Fit-GK5/rear.png) | [俯视](Honda-Fit-GK5/top.png) | [模型与叠图](Honda-Fit-GK5/README.md)

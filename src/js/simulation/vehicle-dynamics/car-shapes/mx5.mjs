@@ -1,5 +1,6 @@
 // Mazda MX-5 全系（NA/NB/NC/ND）：共用开篷四视图与同代截面。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
+import {nc1Mesh,nc2Mesh,nc3Mesh,ncWindscreen} from '../nc-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
 import {naWindscreen,nbWindscreen} from '../mx5-windscreens.mjs';
 import {roadsterShape} from './shared.mjs';
@@ -52,27 +53,26 @@ function nbRoadster(facelift){
   });
 }
 
-// 2005 NC1 和 2014 NC3，日规 RS。改款增加的 20 mm 落在前杠。
-// https://getoutlines.com/blueprints/3214/2006-mazda-mx-5-miata-cabriolet-blueprints
-// https://getoutlines.com/blueprints/26886/2014-mazda-mx-5-roadster-blueprints
-
-function ncRoadster(facelift){
-  const nose=facelift?1.965:1.945;
-  return roadsterShape({
-    rimColor:0xbac2cb,sill:.15,frontSill:.181,sideTaper:.068,archBrow:.063,flareWidth:.032,headIntensity:.49,
-    halfWidth:.86,shoulder:.82,
-    sections:[[-1.637,.928,.767],[-1.165,.942,.767],[-1.05,.939,.763],
-      [.408,.844,.733],[1.165,.848,.777],[1.596,.77,.68]],
-    tail:{z:-2.055,bend:.651,curve:[.307,.049],corner:.23,
-      outline:[[.361,.689,.748],[.415,.647,.786],[.651,.653,.788],[.744,.683,.749]],
-      rows:[[.864,.106],[.617,.072],[.553,0],[.4,.012],[.25,.068]]},
-    nose:{z:nose,bend:.55,curve:[.27,.041],corner:facelift?.207:.196,
-      outline:facelift?
-        [[.324,.568,.586],[.405,.57,.671],[.55,.584,.723],[.671,.612,.745],[.706,.683,.725]]:
-        [[.331,.612,.653],[.376,.594,.693],[.55,.607,.726],[.646,.618,.738],[.704,.658,.707]],
-      rows:facelift?[[.739,.171],[.526,0],[.181,.043]]:[[.741,.158],[.538,0],[.181,.052]]},
-    opening:.62,windscreenTop:[1.25,.565,-.052],windscreenFrame:.045,seat:-.557,hoop:1.09
-  });
+// 日规软顶 RS。三套 Blender 网格保留同一套开篷风挡、固定三角窗和右舵坐姿。
+// 车壳包含轮舱、内衬、座椅及收折的软顶。下列截面仅供碰撞与车流取样。
+// 标定、折面和导出见 reference/blueprints/Mazda-MX-5-NC1/docs/model.py。
+function ncRoadster(mesh,rimColor){
+  const early=mesh===nc1Mesh;
+  return {
+    mesh,rimColor,archLiners:true,paintRoughness:.51,headIntensity:.49,
+    sill:.166,frontSill:early?.175:mesh===nc2Mesh?.185:.178,
+    body:[
+      [-2.05,early?.418:.38,.539],[-1.165,.86,.932,.26,.099],
+      [-.785,.856,.875,.202,.14],[.377,.85,.836,.127,.146],
+      [1.165,.86,.831,.18,.157],[early?1.945:1.97,early?.218:.295,.535]
+    ],
+    cockpit:[-.785,.241,.628],seat:-.463,
+    trafficGlassAlpha:true,windscreenMesh:ncWindscreen,windscreen:[.836,.723,.377,1.245,.506,-.047],
+    cabin:[[.836,.723,-.785,.377,.654,.875],[1.245,.506,-.665,-.047,.506,.875]],
+    headCenter:[.514,.648,early?1.74103:1.738791],
+    frontIndicator:[.637,.669,early?1.648082:1.61684],
+    rearIndicator:[.637,.72,-1.802975],indicatorSize:[.063,.031]
+  };
 }
 
 // 前期 E90 M Sport 四门。共用玻璃和车顶，日规车宽、后悬和车肩取点见两车 docs/model.py。
@@ -84,8 +84,9 @@ export default {
   // 2020 欧规三门 Circuit Pack。按轴距标定侧视，估算前悬 805 mm、后悬 630 mm。
   nb1:nbRoadster(false),
   nb8:nbRoadster(true),
-  nc1:ncRoadster(false),
-  nc:ncRoadster(true),
+  nc1:ncRoadster(nc1Mesh,0xbac2cb),
+  nc2:ncRoadster(nc2Mesh,0xc6cbd0),
+  nc:ncRoadster(nc3Mesh,0x585e65),
   // 2026 新西兰 Roadster SP 软顶版，按 2.0 车高。https://drawingdatabase.com/mazda-mx-5-2015/
   nd:roadsterShape({
     rimColor:0x4d565f,sill:.14,frontSill:.166,sideTaper:.109,headIntensity:.47,

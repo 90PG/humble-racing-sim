@@ -7,9 +7,9 @@ import {t} from '../infrastructure/i18n/index.mjs';
 // 不按模型添加顺序。对手车队与切车循环都按本表顺次取，重排后天然同级同品牌。
 export const CAR_ORDER=[
   // 赛道：德国 → 意大利 → 美国 → 日本
-  'e90','m3g80','sq7','x6mf96','saloon03','f458italia','f458speciale','c6z06','gt93','tour01','sport95',
-  // 街车：德国 → 英国 → 日本
-  'e46330ci','e46330cd','e82135i','e90323','cayman987','r53','gti7','golf7r','grs184','gt86','gryaris','gr86','cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc','nd','rx8','zc31s',
+  'e90','m3g80','sq7','x6mf96','saloon03','f458italia','f458speciale','c6z06','vipervx','gt93','tour01','r32','sport95','r34','r35',
+  // 街车：德国 → 英国 → 日本 → 美国
+  'e46330ci','e46330cd','e82135i','e90323','cayman987','r53','gti7','golf7r','grs184','gt86','gryaris','gr86','cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc2','nc','nd','rx8','zc31s','focusrs',
   // 拉力：德国 → 日本 → 美国
   'a3rally','prado14','gtir','wrxsti','wrx','evo3','broncoraptor',
   // 日常：德国 → 日本
@@ -41,8 +41,40 @@ function defaults(touch){
     autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
-    stageV2:true, assistV2:true, tireOemV2:true,
+    stageV2:true, assistV2:true, tireOemV2:true, fitWheelsV2:true,
   };
+}
+
+// Old catalogue order. Each row gives the pre-setIdx tuple (rimStep, wF, wR)
+// followed by the matching index after the GD3 and GS4 moved up one inch.
+const fitWheelMigration={
+  fit01:[[0,0,0,1],[0,1,1,2],[1,1,1,0],[1,2,2,3],
+         [0,0,1,5],[0,1,0,6],[1,1,2,4],[1,2,1,7]],
+  // 195/55 R15 and 185/50 R16 fall outside the new diameter limit.
+  // Use 195/60 R15 or 185/55 R16, keeping mixed 15s on the HOME pair.
+  fit20:[[0,0,0,1],[0,-1,-1,2],[0,1,1,3],[1,0,0,0],
+         [0,0,-1,6],[0,0,1,1],[0,-1,0,7],[0,1,0,1]]
+};
+function migrateFitWheels(id,setup){
+  const rows=fitWheelMigration[id];
+  const old=setup.setIdx==null
+    ?rows.find(([step,f,r])=>step===setup.rimStep&&f===setup.wF&&r===setup.wR)
+    :rows[setup.setIdx];
+  if(!old)return;
+  if(setup.setIdx==null)setup.wF=setup.wR=0;
+  // Move stock cars to the sport package. Preserve explicit width and J changes.
+  if(old===rows[0]&&!setup.wF&&!setup.wR&&!setup.rimF&&!setup.rimR){
+    setup.rimStep=setup.setIdx=0;
+    return;
+  }
+  const [step,f,r,index]=old;
+  setup.setIdx=index;
+  setup.rimStep=step-1;
+  if(id==='fit20'&&f!==r&&index===1){
+    // Retain the wider axle of the discontinued mixed 185/195 pairs.
+    setup.wF=Math.min(SETUP_FIELDS.wF[1],setup.wF+f);
+    setup.wR=Math.min(SETUP_FIELDS.wR[1],setup.wR+r);
+  }
 }
 
 function migrate(saved){
@@ -102,6 +134,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       setup.rimStep-=2;
       setup.setIdx=-setup.rimStep||0;
     }
+    if(!s.fitWheelsV2&&fitWheelMigration[id])migrateFitWheels(id,setup);
     // 旧默认值 1 与漏写版本标记的手选 1 无法区分，保留其余明确的选择。
     if(!s.tireOemV2 && setup.tire===1) setup.tire=-1;
     for(const [key,max] of Object.entries(UPGRADE_MAXES)){

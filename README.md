@@ -57,6 +57,8 @@ W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右�
 
 NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后收回。驾驶时按 **L** 或点工具栏「翻灯」手动切换，手机横屏先展开菜单。再按一次或等到下一次晨昏转换即恢复自动。升降约 0.46 秒，中途可反向。选车卡固定展示升灯外观。
 
+搜索 `福克斯RS` 或 `Focus RS` 可选[福特福克斯 RS Mk3](reference/blueprints/Ford-Focus-RS-Mk3/README.md)。2016 年欧规五门版，2.3 EcoBoost、350 PS、四驱六速手动。手动驾驶时按 **K** 或点击工具栏「漂移」切换原厂漂移模式。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=focusrs&drive=manual&autostart=1&imagery=0)。
+
 搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 
 搜索 `GRS184` 或 `184皇冠` 可选[丰田 Crown Athlete G Package](reference/blueprints/Toyota-Crown-Athlete-GRS184/README.md)。2005 年日规，3.5 L V6、315 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=grs184&drive=manual&autostart=1&imagery=0)。
@@ -76,6 +78,8 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 在「车库 · 自定义」选择车型，点击轮组旁的「尾翼 ↓」跳到「外观」。用左右箭头或菜单切换款式，点「拆除」卸下外置翼，回转箭头恢复原厂。驾驶中也可以在车库的「外观」页操作。GT Limited 可拆原厂翼，GR86 RZ 的一体式鸭尾保留。两车都能选车身同色低翼或哑光黑 GT 高翼。尾翼只改变外观，按车型独立保存。
 
 搜索 `普锐斯` 或 `Prius` 可在二代 NHW20（1.5 升）和三代 ZVW30（1.8 升）之间选车。搜索 `Aqua`、`Prius c` 或 `NHP10` 可找到初代 Aqua。三款车能独立改装，已有的普锐斯存档继续对应三代，Aqua 沿用原存档。
+
+搜索 `GT-R` 可选日产四代日规市售车。[R32](reference/blueprints/Nissan-Skyline-BNR32/) 与 [R33](reference/blueprints/Nissan-Skyline-BCNR33/) 配五速手动，[R34 V·spec](reference/blueprints/Nissan-Skyline-BNR34/) 配六速手动，三款均为 RB26DETT。[R35](reference/blueprints/Nissan-GT-R-R35/) 配 VR38DETT、六速双离合及前后不同宽度的 20 英寸轮胎。每代独立保存改装。
 
 搜索 `Swift` 可对比日规两款前驱车，ZC21S 1.5 XS 配四速自动，Swift Sport ZC31S 1.6 配五速手动。搜索 `RAV4 GX` 可找到 2016 年新西兰版 2.5 升四驱六速自动车型。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
 

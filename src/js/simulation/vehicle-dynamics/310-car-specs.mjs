@@ -38,12 +38,14 @@ export function createPowertrain(context){
     e82135i:'宝马 135i（E82 2007，N54 双涡轮直六，306 PS）',
     nb1:'马自达 MX-5（NB8C 1998 前期 日规 RS，BP-ZE，145 PS）',
     nb8:'马自达 MX-5（NB8C 2002 后期 日规 RS，BP-VE，160 PS）',
-    nc1:'马自达 MX-5（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
-    nc:'马自达 MX-5（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
+    nc1:'马自达 MX-5 NC1（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
+    nc2:'马自达 MX-5 NC2（NCEC 2009 中期 日规 RS，LF-VE，170 PS）',
+    nc:'马自达 MX-5 NC3（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
     cayman987:'保时捷 Cayman S（987.1，2006 美规，3.4L 水平对置六缸，6MT）',
     rx8:'马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）',
     nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
     gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）',
+    focusrs:'福特 福克斯 RS（Focus RS Mk3，2016 欧规五门，2.3 EcoBoost，AWD，6MT，350 PS）',
     golf7r:'大众 Golf R（Mk7 2014 欧规五门，EA888 CJXC，4MOTION，6MT，300 PS）',
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
     dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
@@ -66,6 +68,7 @@ export function createPowertrain(context){
     sv650:'铃木 SV650 ABS（2025，645 cc V 型双缸）',
     gsxr750:'铃木 GSX-R750（2025，750 cc 直列四缸）',
     vstrom650:'铃木 V-Strom 650XT（2025，645 cc V 型双缸）',
+    vipervx:'道奇 Viper（VX I，2013 美规 SRT Viper GTS Launch Edition，8.4L V10，640 hp / 1556 kg）',
     c6z06:'雪佛兰 Corvette C6 Z06（2006，LS7 7.0L V8，505 hp / 1421 kg）',
     f458italia:'法拉利 458 Italia（2009，F136 4.5L V8，570 PS）',
     f458speciale:'法拉利 458 Speciale（2013，605 PS / 1395 kg 赛道版）',
@@ -99,6 +102,9 @@ export function createPowertrain(context){
     utility16:'丰田 RAV4 GX（2016 新西兰版 2.5 AWD，6AT）',
     gt93:'丰田 Supra RZ（1993 日规 JZA80，6MT）',
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
+    r32:'日产 Skyline GT-R（BNR32 1989 日规，RB26DETT，5MT）',
+    r34:'日产 Skyline GT-R V·spec（BNR34 1999 日规，RB26DETT，6MT）',
+    r35:'日产 GT-R（R35 2007 日规，VR38DETT，6DCT）',
     sport95:'日产 Skyline GT-R（BCNR33 1995 日规，RB26DETT）',
     saloon03:'梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）',
     grs184:'丰田 Crown Athlete G Package（GRS184，2005 日规后期，2GR-FSE 3.5L V6，6AT）',
@@ -237,9 +243,9 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:26400,suspD:2530,travel:.17
     },
     nc1:{
-      id:'nc1',name:'马自达 MX-5 RS（NCEC，2005）',tag:'马自达 MX-5 RS（NCEC，2005）',cyl:4,drive:'rwd',
+      id:'nc1',name:'马自达 MX-5 NC1 RS（NCEC，2005）',tag:'马自达 MX-5 NC1 RS（NCEC，2005）',cyl:4,drive:'rwd',
       paintColor:0xa5acb4,caliperColor:0x484f5a,rideLift:0,
-      wheelbase:2.33,bodyLength:4,mass:1100,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
+      wheelbase:2.33,bodyLength:3.995,mass:1100,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
       wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
       maxRpm:7300,redline:7000,shiftUp:6920,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
       gears:[3.815,2.260,1.640,1.177,1,.832],final:4.1,reverseRatio:3.603*4.1,
@@ -247,13 +253,24 @@ export function createPowertrain(context){
       torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[6700,178.209],[7000,165],[7300,147]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:28500,suspD:2700,travel:.173
     },
-    nc:{
-      id:'nc',name:'马自达 MX-5 RS（NCEC，2014）',tag:'马自达 MX-5 RS（NCEC，2014）',cyl:4,drive:'rwd',
-      paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
-      wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
+    nc2:{
+      id:'nc2',name:'马自达 MX-5 NC2 RS（NCEC，2009）',tag:'马自达 MX-5 NC2 RS（NCEC，2009）',cyl:4,drive:'rwd',
+      paintColor:0xeab325,caliperColor:0x484f5a,rideLift:0,
+      wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
       wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
       maxRpm:7800,redline:7500,shiftUp:7300,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
-      gears:[3.815,2.260,1.640,1.177,1,.832],final:4.1,reverseRatio:3.603*4.1,
+      gears:[3.815,2.260,1.640,1.177,1,.787],final:4.1,reverseRatio:3.603*4.1,
+      diff:{rear:{preload:12,lock:.20,coast:.12}},
+      torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[7000,170.571],[7500,155],[7800,138]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
+    },
+    nc:{
+      id:'nc',name:'马自达 MX-5 NC3 RS（NCEC，2014）',tag:'马自达 MX-5 NC3 RS（NCEC，2014）',cyl:4,drive:'rwd',
+      paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
+      wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
+      wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
+      maxRpm:7800,redline:7500,shiftUp:7300,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
+      gears:[3.815,2.260,1.640,1.177,1,.787],final:4.1,reverseRatio:3.603*4.1,
       diff:{rear:{preload:12,lock:.20,coast:.12}},
       torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[7000,170.571],[7500,155],[7800,138]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
@@ -294,6 +311,18 @@ export function createPowertrain(context){
         [5850,359.939],[6050,348.04],[6200,339.62],[6500,310],[6800,273],[7000,236]],
       topSpeed:250/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:.000305,suspK:51600,suspD:4170,travel:.13
     },
+    // 欧规 2016 Focus RS。按持续扭矩标定，中央耦合与后桥限滑近似带载四驱。
+    focusrs:{
+      id:'focusrs',name:'福特 福克斯 RS（Mk3，2016）',tag:'福特 福克斯 RS（Mk3，2016）',cyl:4,drive:'awd',
+      paintColor:0x129de2,caliperColor:0x188ace,rideLift:0,
+      wheelbase:2.647,bodyLength:4.39,mass:1524,cgHeight:.51,wheelR:.317,tw:1.5515,axleTracks:[1.564,1.539],
+      wdF:.595,rollF:.54,bal:.04,maxSteer:.55,brakeForce:24700,tire:5,tyreW:[235,235],tyreProfile:[[35,19],[35,19]],
+      maxRpm:6800,redline:6500,shiftUp:6410,shiftDn:2800,idleRpm:850,launchRpm:4500,pedalRate:11,shiftTime:.145,
+      gears:[3.231,1.952,1.321,1.029,1.129,.943],final:4.063,highFinal:{from:5,ratio:2.955},reverseRatio:1.423*3.231*2.955,
+      boostRate:7,frontDrive:.48,diff:{centre:{preload:36,lock:.31,coast:.09},rear:{preload:32,lock:.28,coast:.1}},
+      torqueCurve:[[850,148],[1200,223],[1600,340],[2000,440],[4500,440],[5200,433],[5600,426],[6000,409.704],[6250,386],[6500,355],[6800,297]],
+      topSpeed:266/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:.000319,suspK:55100,suspD:4380,travel:.125
+    },
     prado14:{
       id:'prado14',name:'丰田 Land Cruiser Prado TZ（J150，2014）',tag:'丰田 Land Cruiser Prado TZ（J150，2014）',cyl:6,drive:'awd',
       paintColor:0xddd2b8,caliperColor:0x525761,rideLift:0,
@@ -330,7 +359,7 @@ export function createPowertrain(context){
     gtir:{
       id:'gtir',name:'日产 Pulsar GTI-R（RNN14，1991）',tag:'日产 Pulsar GTI-R（RNN14，1991）',cyl:4,drive:'awd',
       paintColor:0x485361,caliperColor:0x545762,rideLift:0,
-      wheelbase:2.43,bodyLength:3.975,mass:1220,cgHeight:.51,wheelR:.2948,tw:1.435,axleTracks:[1.44,1.43],
+      wheelbase:2.43,bodyLength:3.975,mass:1220,cgHeight:.51,wheelR:.2948,tw:1.4275,axleTracks:[1.44,1.415],
       wdF:.61,rollF:.56,bal:.04,maxSteer:.6,brakeForce:18500,tire:5,tyreW:[195,195],tyreProfile:[[55,14],[55,14]],
       maxRpm:7700,redline:7500,shiftUp:6980,shiftDn:3200,idleRpm:850,launchRpm:4000,pedalRate:11,shiftTime:.225,
       gears:[3.285,1.85,1.272,.954,.74],final:4.125,reverseRatio:3.428*4.125,
@@ -432,10 +461,26 @@ export function createPowertrain(context){
       torqueCurve:[[1300,31],[3000,50],[5000,59],[6500,62],[8100,61],[8800,56],[10500,35]],
       topSpeed:190/3.6,aeroDrag:.000263
     },
+    vipervx:{
+      id:'vipervx',name:'道奇 Viper GTS（VX I，2013）',tag:'道奇 Viper GTS（VX I，2013）',cyl:10,drive:'rwd',
+      caliperColor:0xc72220,rideLift:0,caliperArc:[[Math.PI/2,.50],[-Math.PI/2,.42]],
+      wheelbase:2.51,bodyLength:4.463,mass:1556,brakeForce:29200,cgHeight:.46,wheelR:.348,maxSteer:.51,
+      wdF:.496,bal:.03,tw:1.574,axleTracks:[1.598,1.55],rollF:.5,
+      diff:{rear:{preload:85,lock:.24,coast:.11}},
+      tyreW:[295,355],tyreProfile:[[30,18],[30,19]],tire:7,
+      maxRpm:6400,redline:6400,shiftUp:6300,shiftDn:2850,idleRpm:750,launchRpm:2350,pedalRate:9,shiftTime:.16,
+      gears:[2.26,1.58,1.19,1,.77,.63],final:3.55,
+      // SRT 2013 spec pp. 1–4. Intermediate torque and suspension are simulation estimates.
+      torqueCurve:[[750,475],[1500,615],[2500,700],[3500,759],[4500,798],[5000,814],[5700,781],[6200,734.7],[6400,690]],
+      topSpeed:331/3.6,aeroDownforce:.000055,aeroDrag:.00029,
+      suspK:119000,suspD:6300,travel:.105
+    },
     c6z06:{
       id:'c6z06',name:'雪佛兰 Corvette C6 Z06（2006）',tag:'雪佛兰 Corvette C6 Z06（2006）',cyl:8,drive:'rwd',
       // 原型：Chevrolet Corvette C6 Z06（LS7 7.0L V8，505 hp/637 N·m，1421 kg，6MT，275/325）
       paintColor:0x265d96,caliperColor:0xe5392e,rideLift:0,
+      // 卡钳中心角与半张角（弧度），前卡钳在轮心后方，后卡钳在轮心前方。
+      caliperArc:[[Math.PI/2,.55],[-Math.PI/2,.46]],
       wheelbase:2.685,bodyLength:4.46,mass:1421,brakeForce:27000,cgHeight:.44,wheelR:.332,maxSteer:.55,wdF:.51,bal:.03,tw:1.6005,axleTracks:[1.613,1.588],rollF:.5, // 满舵 31.5°：GT3 量级 30-33° [规格]
       // 后驱跑车后轮更宽（325 对 275）：起步牵引力收益由通用公式 tyreDriveFac（胎宽比 ^0.8）给出
       diff:{rear:{preload:60,lock:.18,coast:.08}}, // C6 Z06：后桥限滑差速器（Torsen 量级偏置）
@@ -874,8 +919,9 @@ export function createPowertrain(context){
     fit01:{
       id:'fit01',name:'本田 Fit 1.5W（GD3，2004）',tag:'本田 Fit 1.5W（GD3，2004）',cyl:4,drive:'fwd',
       paintColor:0x7fa08e,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.45,bodyLength:3.845,mass:1000,brakeForce:14200,cgHeight:.515,wheelR:.2916,maxSteer:.6,wdF:.63,bal:.04,tw:1.45,axleTracks:[1.455,1.445],rollF:.62,
-      tyreW:[175,175],tyreProfile:[[65,14],[65,14]],tire:1,
+      // 1.5W 和 1.5S 共用的 15 英寸选装轮组，按该列的轮距定位。
+      wheelbase:2.45,bodyLength:3.845,mass:1000,brakeForce:14200,cgHeight:.515,wheelR:.29225,maxSteer:.6,wdF:.63,bal:.04,tw:1.435,axleTracks:[1.44,1.43],rollF:.62,
+      tyreW:[185,185],tyreProfile:[[55,15],[55,15]],tire:1,
       maxRpm:6800,redline:6600,shiftUp:6300,shiftDn:2600,idleRpm:800,launchRpm:2900,pedalRate:12,shiftTime:.22,
       gears:[3.142,1.750,1.241,.969,.756],final:4.111,reverseRatio:3.230*4.111,
       torqueCurve:[[800,116],[1800,128],[3200,137],[4800,143],[5800,133.2],[6400,118],[6800,100]],
@@ -907,8 +953,9 @@ export function createPowertrain(context){
     fit20:{
       id:'fit20',name:'本田 Fit 1.5 HOME（GS4，2022）',tag:'本田 Fit 1.5 HOME（GS4，2022）',cyl:4,drive:'fwd',
       paintColor:0x4a7d99,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.53,bodyLength:3.995,mass:1090,brakeForce:17200,cgHeight:.49,wheelR:.3015,maxSteer:.58,wdF:.615,bal:.05,tw:1.48,axleTracks:[1.485,1.475],rollF:.585,
-      tyreW:[185,185],tyreProfile:[[60,15],[60,15]],tire:1,
+      // HOME 车身搭配同代日规汽油 RS 的 16 英寸轮组和轮胎。
+      wheelbase:2.53,bodyLength:3.995,mass:1090,brakeForce:17200,cgHeight:.49,wheelR:.30495,maxSteer:.58,wdF:.615,bal:.05,tw:1.48,axleTracks:[1.485,1.475],rollF:.585,
+      tyreW:[185,185],tyreProfile:[[55,16],[55,16]],tire:1,
       maxRpm:7100,redline:6850,idleRpm:800,launchRpm:2500,pedalRate:10,
       gears:[2.526],final:4.992,cvt:{min:.408,reverseMax:2.706,reverseMin:1.466,cruiseRpm:1250,powerRpm:6600},
       torqueCurve:[[800,110],[1800,125],[3200,136],[4300,142],[5400,138],[6600,125.6],[7100,105]],
@@ -946,6 +993,47 @@ export function createPowertrain(context){
       gears:[3.251,1.955,1.31,1,.753],final:3.727,reverseRatio:3.18*3.727,
       torqueCurve:[[780,141],[1600,265],[2400,377.6],[3800,375],[4800,366],[5600,344],[6200,317],[7100,236]],
       topSpeed:180/3.6,aeroDownforce:.00004,aeroDrag:.0003,suspK:39700,suspD:3750,travel:.15
+    },
+    // Japanese road cars. Nominal engine peaks, estimated boost, chassis and differential response.
+    // BNR32 / BNR34 按市售车 0–100 km/h 和 400 m 联合标定。单轮与发动机惯量（kg·m²）、
+    // 传动效率和曲线中间点均为仿真估值，路试来源见各自的车型 README。
+    r32:{
+      id:'r32',name:'日产 Skyline GT-R（R32，1989）',tag:'日产 Skyline GT-R（R32，1989）',cyl:6,drive:'awd',
+      paintColor:0x545860,caliperColor:0x45464b,rideLift:0,
+      wheelbase:2.615,bodyLength:4.545,mass:1430,brakeForce:23300,cgHeight:.469,wheelR:.309,maxSteer:.57,
+      wdF:.59,bal:.043,tw:1.48,axleTracks:[1.48,1.48],rollF:.59,
+      tyreW:[225,225],tyreProfile:[[50,16],[50,16]],tire:5,frontDrive:.24,
+      diff:{centre:{preload:48,lock:.33,coast:.08},rear:{preload:42,lock:.29,coast:.12}},
+      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3400,idleRpm:850,launchRpm:4400,pedalRate:13,shiftTime:.21,boostRate:4.4,
+      gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
+      wheelInertia:1.3,engineInertia:.2,driveEfficiency:.91,
+      torqueCurve:[[850,126],[2200,212],[3200,274],[4000,335],[4400,353],[5200,350],[6000,323],[6400,306],[6800,289.3],[7200,272],[7600,255],[8000,232],[8200,204]],
+      topSpeed:250/3.6,aeroDownforce:.000105,aeroDrag:.00032,suspK:46900,suspD:3890,travel:.127
+    },
+    r34:{
+      id:'r34',name:'日产 Skyline GT-R V·spec（R34，1999）',tag:'日产 Skyline GT-R V·spec（R34，1999）',cyl:6,drive:'awd',
+      paintColor:0x2455ac,caliperColor:0xb5944e,rideLift:0,
+      wheelbase:2.665,bodyLength:4.6,mass:1560,brakeForce:27400,cgHeight:.467,wheelR:.32,maxSteer:.56,
+      wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.565,
+      tyreW:[245,245],tyreProfile:[[40,18],[40,18]],tire:5,frontDrive:.3,
+      diff:{centre:{preload:72,lock:.42,coast:.12},rear:{preload:57,lock:.35,coast:.14}},
+      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3200,idleRpm:850,launchRpm:4250,pedalRate:14,shiftTime:.15,boostRate:5.3,
+      gears:[3.827,2.36,1.685,1.312,1,.793],final:3.545,reverseRatio:3.28*3.545,
+      wheelInertia:1.45,engineInertia:.2,driveEfficiency:.94,
+      torqueCurve:[[850,140],[2200,241],[3200,325],[4000,380],[4400,392.3],[5000,384],[5400,361],[5800,337],[6200,316],[6500,302],[6800,289.3],[7200,272],[7600,257],[8000,238],[8200,209]],
+      topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000305,suspK:59600,suspD:4530,travel:.115
+    },
+    r35:{
+      id:'r35',name:'日产 GT-R（R35，2007）',tag:'日产 GT-R（R35，2007）',cyl:6,drive:'awd',
+      paintColor:0xb6bdc3,caliperColor:0xc98036,rideLift:0,
+      wheelbase:2.78,bodyLength:4.655,mass:1740,brakeForce:33500,cgHeight:.48,wheelR:.347,maxSteer:.54,
+      wdF:.54,bal:.047,tw:1.595,axleTracks:[1.59,1.6],rollF:.55,
+      tyreW:[255,285],tyreProfile:[[40,20],[35,20]],tire:5,frontDrive:.32,
+      diff:{centre:{preload:95,lock:.48,coast:.12},rear:{preload:70,lock:.38,coast:.16}},
+      maxRpm:7200,redline:7000,shiftUp:6850,shiftDn:2950,idleRpm:750,launchRpm:4250,pedalRate:16,shiftTime:.075,boostRate:6.2,
+      gears:[4.056,2.301,1.595,1.248,1.001,.796],final:3.7,reverseRatio:3.383*3.7,
+      torqueCurve:[[750,197],[1500,298],[2300,471],[3200,588],[5200,588],[5900,567.5],[6400,526.7],[7000,465],[7200,425]],
+      topSpeed:310/3.6,aeroDownforce:.00029,aeroDrag:.000244,suspK:68700,suspD:5190,travel:.105
     },
     // Nissan Skyline GT-R R33
     sport95:{
@@ -1280,8 +1368,14 @@ export function createPowertrain(context){
       boostFactor=lerp(sp.boostFloor??.64,1,vehicle.boost);
     }
     if(sp.burstCapacity&&throttle<.65)vehicle.burstEnergy=Math.min(sp.burstCapacity,vehicle.burstEnergy+45000*dt);
+    if(sp.engineInertia)vehicle.reflectedInertia=0;
     if(vehicle.gear===0||(speed<-.4&&controls.brake>0))return 0;
     const shiftFactor=vehicle.shiftT>0?1-smooth(vehicle.shiftT/(sp.shiftTime*.42)):1;
+    // I·ω²/2 守恒，发动机惯量按总传动比的平方折算，平摊到驱动轮（kg·m²）。
+    // 离合打滑时发动机独立维持起步转速，换挡期间按传递扭矩比例接合。
+    if(sp.engineInertia&&coupled>=launch){
+      vehicle.reflectedInertia=sp.engineInertia*ratio*ratio*shiftFactor/(sp.drive==='awd'?4:2);
+    }
     const revLimiter=1-smooth((engineRpm-sp.redline)/(sp.maxRpm-sp.redline));
     const limiterFade=sp.speedLimiterFade??1.5;
     const speedLimiter=sp.speedLimiter===false?1:1-smooth((speed-sp.topSpeed+limiterFade)/limiterFade);
@@ -1292,12 +1386,13 @@ export function createPowertrain(context){
       torque=Math.min(torque,available/omega);
       vehicle.burstEnergy=Math.max(0,vehicle.burstEnergy-Math.max(0,torque*omega-sp.cruisePower)*dt);
     }
-    let accel=torque*ratio*(sp.electric?.94:.88)/(sp.wheelR*sp.mass);
+    const efficiency=sp.driveEfficiency??(sp.electric?.94:.88);
+    let accel=torque*ratio*efficiency/(sp.wheelR*sp.mass);
     if(!sp.electric){
       // 发动机制动：节气门关闭时的泵气与摩擦倒拖扭矩，随油门开度让位，低挡位效果更明显。
       // 按原始油门信号让位（而非滞后的 pedal），否则刚踩下油门的头几帧倒拖扭矩大于驱动扭矩，车会先微退。
       const dragTorque=engineTorque(engineRpm,sp)*.22*(1-throttle)*revLimiter;
-      accel-=Math.min(3,dragTorque*ratio*.88/(sp.wheelR*sp.mass))*smooth(speed/2);
+      accel-=Math.min(3,dragTorque*ratio*efficiency/(sp.wheelR*sp.mass))*smooth(speed/2);
     }
     return accel;
   }

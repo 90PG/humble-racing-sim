@@ -121,6 +121,9 @@ export const CAR_PAINTS={
     paint('blu-tour-de-france','Blu Tour de France','环法蓝','#284e78'),
     paint('rosso-mugello','Rosso Mugello','穆杰罗红','#8f2830'),
   ]),
+  vipervx:model('https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2013_SRT_Viper_ViperGTS_FA.pdf#page=6',[
+    paint('gts-blue','GTS Blue / Bright White stripes','GTS 蓝 · 亮白双条纹','#104eb7',true),
+  ]),
   c6z06:model('https://www.corvsport.com/corvette-models/corvette-generations/c6-corvette-hub/2006-corvette-research/',[
     paint('le-mans-blue','Le Mans Blue Metallic','勒芒蓝','#265d96',true),
     paint('machine-silver','Machine Silver Metallic','机械银','#b9c0c5'),
@@ -147,6 +150,29 @@ export const CAR_PAINTS={
     paint('black','Black','黑色','#252729'),
     paint('super-red-ii','Super Red II','超级红 II','#b73532'),
     paint('dark-blue-mica','Dark Blue Mica','深蓝云母','#354b64'),
+  ]),
+  r32:model('https://www.carsensor.net/catalog/nissan/skyline_gt-r/F001/M001G001/',[
+    paint('gun-grey','Gun Grey Metallic','枪灰金属','#545860',true),
+    paint('black-pearl','Black Pearl Metallic','珍珠黑','#25272b'),
+    paint('jet-silver','Jet Silver Metallic','金属银','#b8bcc0'),
+    paint('red-pearl','Red Pearl Metallic','珍珠红','#9e3037'),
+    paint('dark-blue','Dark Blue Pearl','深蓝珍珠','#243653'),
+  ]),
+  r34:model('https://www.carsensor.net/catalog/nissan/skyline_gt-r/F003/M001G002/',[
+    paint('bayside-blue','Bayside Blue','海湾蓝','#2455ac',true),
+    paint('active-red','Active Red','活力红','#ba3434'),
+    paint('sonic-silver','Sonic Silver','音速银','#a6adb4'),
+    paint('black-pearl','Black Pearl','珍珠黑','#202328'),
+    paint('white','White','白色','#ecece6'),
+    paint('lightning-yellow','Lightning Yellow','闪电黄','#f5c933'),
+  ]),
+  r35:model('https://www.carsensor.net/catalog/nissan/gt_r/F001/M001G001/',[
+    paint('super-silver','Super Silver','超级银','#b6bdc3',true),
+    paint('vibrant-red','Vibrant Red','鲜红','#c0272d'),
+    paint('super-black','Super Black','超级黑','#1d2024'),
+    paint('titanium-grey','Titanium Grey','钛灰','#77716c'),
+    paint('dark-metal-grey','Dark Metal Grey','深金属灰','#51555b'),
+    paint('white-pearl','White Pearl','珍珠白','#e6e6e1'),
   ]),
   sport95:model('https://www.gtrusablog.com/2018/06/r33-nissan-skyline-gt-r-buyers-guide.html',[
     paint('midnight-purple','Midnight Purple','午夜紫','#493869',true),
@@ -231,6 +257,13 @@ export const CAR_PAINTS={
     paint('deep-black','Deep Black Pearl','深黑珍珠','#24272a'),
     paint('reflex-silver','Reflex Silver Metallic','反射银','#bbc1c5'),
     paint('limestone-grey','Limestone Grey Metallic','石灰岩灰','#777e82'),
+  ]),
+  focusrs:model('https://www.fordpresse.be/content/old/2016_pdf_2016-01-25_focus_rs_overview_fr.pdf#page=6',[
+    paint('nitrous-blue','Nitrous Blue','氮光蓝','#129de2',true),
+    paint('stealth-grey','Stealth Grey','隐形灰','#7d858d'),
+    paint('magnetic','Magnetic','磁力灰','#4b5057'),
+    paint('shadow-black','Shadow Black','暗影黑','#191c20'),
+    paint('frozen-white','Frozen White','冰川白','#eff0ec'),
   ]),
   gryaris:model('https://www.drive.com.au/news/2021-toyota-gr-yaris-priced-from-39-950-drive-away-track-version-coming-soon/',[
     paint('platinum-white','Platinum White Pearl','铂金白珍珠','#f2eee6',true),
@@ -370,6 +403,16 @@ export const CAR_PAINTS={
     paint('copper-red','Copper Red','铜红','#a34b3e'),
     paint('galaxy-gray','Galaxy Gray','银河灰','#666f75'),
   ]),
+  nc2:model('https://gazoo.com/catalog/maker/MAZDA/ROADSTER/200508/10052482/',[
+    paint('sunflower-yellow','Sunflower Yellow','向日葵黄','#eab325',true),
+    paint('true-red','True Red','真红','#bd3631'),
+    paint('crystal-white','Crystal White Pearl Mica','水晶白珍珠云母','#eeeae0'),
+    paint('stormy-blue','Stormy Blue Mica','风暴蓝云母','#273c59'),
+    paint('aluminium','Aluminium Metallic','铝金属','#b7bec2'),
+    paint('metropolitan-grey','Metropolitan Grey Mica','都市灰云母','#5a6169'),
+    paint('copper-red','Copper Red Mica','铜红云母','#a34b3e'),
+    paint('brilliant-black','Brilliant Black','亮黑','#24272a'),
+  ]),
   nc:model(JDM_ROADSTER,[
     paint('deep-crystal-blue','Deep Crystal Blue Mica','深水晶蓝云母','#638bb3',true),
     paint('soul-red','Soul Red Metallic','魂动红','#ae3032'),
@@ -421,7 +464,7 @@ export const CAR_PAINTS={
     paint('dark-green-mica','Dark Green Mica','深绿云母','#36594c'),
     paint('dark-blue-mica','Dark Blue Mica','深蓝云母','#354f68'),
   ]),
-  gtir:model('https://www.nissan-global.com/EN/HERITAGE_COLLECTION/pulsar.html',[
+  gtir:model('https://www2.nissan.co.jp/HERITAGE/DETAIL/420.html',[
     paint('dark-grey','Dark Grey','深灰','#485361',true),
     paint('white','White','白色','#eceae1'),
     paint('ivory-white','Ivory White','象牙白','#e5dfce'),

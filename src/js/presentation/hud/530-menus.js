@@ -271,11 +271,35 @@ function togglePopups(){
   syncPopupButton();
   game.race.message(t(lights.up===lights.autoUp?'toast.popups.auto':lights.up?'toast.popups.on':'toast.popups.off'),1.3);
 }
+function rsDriftAvailable(){
+  return game.car?.spec?.id==='focusrs'&&!demo.on&&!flying&&(!net.on||net.roomV2);
+}
+function toggleRsDrift(){
+  if(!rsDriftAvailable())return;
+  closeAssistMenu();
+  game.car.rsDrift=!game.car.rsDrift;
+  syncSettings();
+  game.race.message(t(game.car.rsDrift?'toast.rsDrift.on':'toast.rsDrift.off'),2);
+}
 function syncSettings(){
   syncPopupButton();
+  const driftButton=$('hud-rs-drift'),available=rsDriftAvailable();
+  if(!available&&game.car)game.car.rsDrift=false;
+  const drift=available&&!!game.car.rsDrift;
+  driftButton.classList.toggle('hidden',!available);
+  driftButton.classList.toggle('on',drift);
+  driftButton.setAttribute('aria-pressed',String(drift));
   if(assistMenuFor&&!assistAvailable(assistMenuFor))closeAssistMenu();
   document.querySelectorAll('[data-assist]').forEach(b=>{
     const key=b.dataset.assist,lvl=assistLevel(settings[key]),on=!!lvl;
+    if(drift&&(key==='esc'||key==='tc')){
+      b.disabled=true;
+      b.classList.remove('hidden');
+      b.classList.toggle('on',key==='esc');
+      b.setAttribute('aria-pressed',String(key==='esc'));
+      b.querySelector('small').textContent=key==='esc'?'RS':t('common.off');
+      return;
+    }
     b.disabled=!assistAvailable(key);
     b.classList.toggle('hidden',b.disabled);
     b.classList.toggle('on',on);

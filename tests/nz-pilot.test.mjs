@@ -462,3 +462,79 @@ test('sustained 15 FPS can lower resolution even with fewer than 25 samples',()=
   assert.equal(fitRoamResolution(game,slow(9000),9000,6000),6000);
   assert.equal(ratio,.8);
 });
+
+test('a new route starts its own recovery timer and progress reference',()=>{
+  const {nav,track,car}=setup();
+  nav.active=true;
+  car.spec.wheelbase=2.65;
+  car.yawRate=0;
+  const game={track,car,input:{state:{}}};
+  const {roamCtl,roamDrive}=createRoamDrive({game,nav,window:{},steeringRange:()=>.55});
+  roamDrive(.02);
+  Object.assign(roamCtl,{offLineT:1.19,rprog:5000,resetN:3,tries:1});
+  nav.route=nav.route.slice();
+  car.position.x=20;
+  let resets=0;
+  car.reset=()=>resets++;
+  roamDrive(.02);
+  assert.equal(resets,0);
+  assert.equal(roamCtl.rprog,nav.cum[nav.ptr]);
+  assert.equal(roamCtl.resetN,0);
+  assert.equal(roamCtl.offLineT,.02);
+  for(let i=0;i<60;i++)roamDrive(.02);
+  assert.equal(resets,1);
+});
+
+test('motorcycles finish aligning after a three-point turn before accelerating',()=>{
+  const {track,nav,car}=setup();
+  car.spec.bike=true;
+  car.yaw=Math.PI;car.speed=0;nav.ptr=0;car.position={x:0,z:0,y:0};
+  const plan=pilotPlan(nav,track,car,0),st={};
+  assert.ok(startTurn(plan,nav,track,car,[],st));
+  car.yaw=.55;
+  assert.ok(startTurn(plan,nav,track,car,[],st));
+  assert.ok(st.throttle<=.32);
+  car.yaw=.2;
+  plan.turn.dir=-1;
+  car.speed=-.6;
+  assert.ok(startTurn(plan,nav,track,car,[],st));
+  assert.equal(st.reverseRequest,false);
+  assert.ok(st.brake>0);
+  car.speed=0;
+  assert.equal(startTurn(plan,nav,track,car,[],st),false);
+  assert.equal(plan.departed,true);
+});
+
+test('motorcycle reversing checks the rear tyre at the kerb and still respects traffic',()=>{
+  const {nav,track,car}=setup(6);
+  Object.assign(car.spec,{bike:{width:.76},tw:.46,wheelbase:1.445,bodyLength:2.14,tyreW:[120,160],axleTracks:[0,0]});
+  car.speed=0;
+  const front={...npc(15,0,2.6,0,-1),leaderId:-1};
+  const backUp=(x,others=[])=>{
+    car.position.x=x;
+    const st={};
+    assert.ok(reverseForRoom({blocker:front,stalled:2},nav,track,car,[front,...others],st,.05));
+    return st.reverseRequest;
+  };
+  assert.equal(backUp(2.6),true);
+  assert.equal(backUp(2.85),false);
+  assert.equal(backUp(2.6,[npc(5,0,2.6)]),false);
+});
+
+test('a slow motorcycle can finish backing out but cannot keep reversing indefinitely',()=>{
+  const {nav,track,car}=setup();
+  Object.assign(car.spec,{bike:{width:.76},tw:.46,wheelbase:1.445,bodyLength:2.14});
+  car.speed=0;
+  const front={...npc(15,0,0,0,-1),leaderId:-1};
+  const plan={blocker:front,stalled:2},st={};
+  const tick=()=>reverseForRoom(plan,nav,track,car,[front],st,.05);
+  assert.ok(tick());
+  car.position.z-=.6;
+  plan.backup.elapsed=4;
+  assert.ok(tick());
+  assert.equal(st.reverseRequest,true);
+  plan.backup.elapsed=9;
+  assert.ok(tick());
+  assert.equal(st.reverseRequest,false);
+  assert.equal(plan.backup,null);
+});

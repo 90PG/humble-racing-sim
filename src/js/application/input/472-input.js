@@ -3,5 +3,6 @@
 // 键盘与触屏事件仍挂本壳的全局监听。900-boot 与各台架的裸 makeInput() 零改动。
 function makeInput(){
   return RallyRuntime.createKeyboardInput({settings,demo,navigator,document,$,game,
+    get flying(){return typeof flying!=='undefined'&&flying},
     addEventListener:(...args)=>addEventListener(...args)});
 }

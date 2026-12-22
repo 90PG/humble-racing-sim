@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛车 · 方向盘输入检测</title>
+<style>
+body{max-width:880px;margin:5vh auto;padding:0 18px;background:#10161c;color:#edf2f7;font:16px/1.65 system-ui}
+h1{font-size:28px;margin:0}p,small{color:#b7c6d3}section{background:#1b2732;padding:18px;margin:16px 0;border-radius:12px}
+h2{font-size:17px;margin:0 0 8px;overflow-wrap:anywhere}button,select,input{font:inherit;border:1px solid #536371;background:#223342;color:inherit;border-radius:7px;padding:6px 10px;max-width:100%}
+button:enabled{cursor:pointer}button:disabled{opacity:.45}#take:enabled{background:#68e6c1;color:#10251f}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}strong{color:#68e6c1}
+.row{display:grid;grid-template-columns:4em 1fr 5em;align-items:center;font:15px/1.9 monospace}
+progress{width:100%;accent-color:#68e6c1}output{text-align:right}#log{overflow-wrap:anywhere}
+</style>
+<h1>方向盘输入检测</h1>
+<p>连接设备，点一下页面，再按方向盘按钮。独立 USB 踏板也要踩一下。只读取浏览器输入，不发送力反馈，不上传数据。</p>
+<strong id="status"></strong>
+<section>
+<label>测试配置 <input id="config" placeholder="型号、驱动版本、转角、接线方式" size="34"></label>
+<p>先回正并松开踏板。每次保持选中的动作，点击记录或按空格。可跳过没有的部件。重新插拔后请重新采集。</p>
+<nav><select id="action" aria-label="动作"></select><button id="take" disabled>记录</button><button id="save" disabled>导出 JSON</button><button id="clear" disabled>清空记录</button></nav>
+<small id="log" aria-live="polite"></small>
+</section>
+<div id="devices"></div>
+<script>
+const byId=id=>document.getElementById(id);
+const action=byId('action'), take=byId('take'), save=byId('save'), reset=byId('clear');
+for(const name of ['回正松脚','左满舵','右满舵','只踩满油门','只踩满刹车','油门刹车同踩到底','只踩满离合','左拨片','右拨片','手刹','再次回正松脚']){
+  action.add(new Option(name,name));
+}
+const records=new Map();
+function updateLog(){
+  byId('log').textContent=records.size?'已记录 '+Array.from(records.keys()).join(' · '):'尚未记录。重复记录同一动作会覆盖旧值。';
+  save.disabled=reset.disabled=!records.size;
+}
+reset.onclick=()=>{records.clear();action.selectedIndex=0;updateLog()};
+updateLog();
+function read(){
+  if(!window.isSecureContext||!navigator.getGamepads)throw Error('请通过 localhost 或 HTTPS 在支持 Gamepad 的浏览器打开。');
+  return Array.from(navigator.getGamepads()).filter(g=>g?.connected).map(g=>({
+    index:g.index,id:g.id,mapping:g.mapping,axes:Array.from(g.axes),
+    buttons:g.buttons.map(b=>({value:b.value,pressed:b.pressed}))
+  }));
+}
+function append(parent,tag,label){
+  const el=document.createElement(tag);
+  el.textContent=label;parent.append(el);return el;
+}
+function render(pads){
+  const root=byId('devices');
+  root.replaceChildren();
+  for(const g of pads){
+    const card=append(root,'section','');
+    append(card,'h2','#'+g.index+'  '+g.id);
+    append(card,'small',(g.mapping||'未标准化')+' · '+g.axes.length+' 轴 · '+g.buttons.length+' 键');
+    g.axes.forEach((v,i)=>{
+      const row=append(card,'div','轴 '+i);row.className='row';
+      const bar=append(row,'progress','');bar.max=2;bar.value=v+1;
+      append(row,'output',v.toFixed(3));
+    });
+    const active=g.buttons.flatMap((b,i)=>b.pressed||b.value>0?['B'+i+' '+b.value.toFixed(3)]:[]);
+    append(card,'div','活动按钮  '+(active.join(' · ')||'无'));
+  }
+}
+let previous='';
+function poll(){
+  let pads=[];
+  try{
+    pads=read();
+    byId('status').textContent=pads.length?'已检测到 '+pads.length+' 个设备':'等待设备 · 若无响应，请先在系统驱动面板检查输入';
+  }catch(e){byId('status').textContent=e.message}
+  take.disabled=!pads.length;
+  const key=JSON.stringify(pads);
+  if(key!==previous){render(pads);previous=key}
+  return pads;
+}
+take.onclick=()=>{
+  const pads=poll();
+  if(!pads.length)return;
+  records.set(action.value,pads);
+  if(action.selectedIndex<action.length-1)action.selectedIndex++;
+  updateLog();
+};
+document.addEventListener('keydown',e=>{
+  if(e.code!=='Space'||e.target.matches('input,select,button'))return;
+  e.preventDefault();if(!e.repeat)take.click();
+});
+save.onclick=()=>{
+  const data={config:byId('config').value,browser:navigator.userAgent,samples:Object.fromEntries(records)};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='wheel-probe.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+poll();setInterval(poll,50);
+</script>
+</html>

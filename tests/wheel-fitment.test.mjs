@@ -127,6 +127,20 @@ test('saved wheel selections and paint survive loading and lessons, invalid comb
   assert.equal(legacy.simulation.CAR_SPECS.e90.wheelFit.axles[1].size,'265/35 R18');
 });
 
+test('Viper factory rims retain the Rattler, both Venom finishes and the late Sidewinder II split',()=>{
+  const {rimDesigns,wheelFace,CAR_SPECS}=new GameContext().simulation;
+  const faces=[0,25,26,27].map(index=>rimDesigns[wheelFace(CAR_SPECS.vipervx,index)]);
+  const [rattler,polished,painted,track]=faces;
+  assert.ok(faces.every(face=>face.lugs===6));
+  assert.equal(rattler.count,5);
+  assert.ok(!rattler.paired);
+  assert.ok(faces.slice(1).every(face=>face.paired&&face.count===6));
+  assert.deepEqual(polished.sections,painted.sections);
+  assert.ok(polished.machined&&!painted.machined);
+  assert.ok(track.sections[2][1]<track.sections[1][1]);
+  assert.ok(track.sections.at(-1)[1]>painted.sections.at(-1)[1]);
+});
+
 test('each car has its own four original faces and all saved style IDs stay stable',()=>{
   const game=new GameContext(),sim=game.simulation;
   const {rimStyles,rimDesigns,wheelFace,CAR_SPECS}=sim;

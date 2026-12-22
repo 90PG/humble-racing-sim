@@ -138,7 +138,7 @@ export function carLampSurround(vertices,lamps,i,inner,outer,front){
 // 纵深从前后杠最外点向车内量。灯角在第一排大面内绕向车侧。
 export function carEndPoint(shape,front,x,y,offset=0){
   const {z,bend,curve:[flat,step],corner,rows,lean=0}=front?shape.noseProfile:shape.rearProfile;
-  const width=shape.body.at(front?-2:1)[1]-(shape.flareWidth??0);
+  const width=shape.body.at(front?-2:1)[1];
   const u=Math.abs(x);
   const inner=step/(bend-flat),outer=(corner-step)/(width-bend);
   // 灯座折线的倾斜方向由 lean 决定，两侧的横坡各自保持恒定。

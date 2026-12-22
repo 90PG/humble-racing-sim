@@ -2,12 +2,14 @@
 'use strict';
 // ===== 无头漫游浸泡台架：全国地图 SOAK 自动驾驶，验证脱线护栏与导航跟线 =====
 // 装配 = race.js 沙箱（物理/车/输入）+ wellington-seams.js 的全国图构建（真实 maps/nz-*.gz 路网包）。
-// 物理：stepFleet（race.js --contacts 同口径），路面按样点距离判 tarmac/gravel/grass，海面近似 ice。
+// 物理：stepFleet（race.js --contacts 同口径），使用玩家车辆的分层接地和逐轮物理。
 // 大脑：460 的 demoDrive → ai-drive roamDrive（与页面同一颗），导航 060 roam-nav（真实 A* + reroute），
 //       SOAK 自动选 1.8–9 km 目的地连跑，stuck/reset/skip/offroute 事件进 soakApi 计数。
-// 断言：全程无 NaN；至少完成 1 条路线（routes>0 且 km>0）；无长时间停滞（>90 sim 秒位移 <10m）；
-//       结束时不泡在水里（y<0.2 且不在路上）；offroute 事件后车仍在推进（护栏没把车钉死）。
-// 用法：node harness/roam-soak.js [--minutes 6] [--car c6z06] [--x 165800] [--z -21500] [--json out.json] [--quiet]
+// --strict 额外检查非预期倒车脱困、复位、跳段和偏航。--region 使用对应大区的默认起点。
+// 用法：node harness/roam-soak.js [--region northland] [--strict] [--minutes 6] [--car c6z06] [--x 165800] [--z -21500] [--json out.json] [--quiet]
+// 车流随机路线：node harness/roam-soak.js --drive --region canterbury --seed 624030 --weather cloudy --car mt03 [--urban] [--traffic busy] [--seconds 240] [--json run.json]
+// --urban 从街道密集区随机选起点。终点取直线 650–1400 米内的随机道路样点。
+// 路口回归：node harness/roam-soak.js --ruahine [--dense] [--car r1] [--z -19160]
 
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
 // 进程级播种：漫游栈（roam-nav/ai-drive 等 ESM）跑在 Node realm，Math.random 是宿主的——
@@ -25,7 +27,12 @@ for (let i = 2; i < process.argv.length; i++) {
   if (a.startsWith('--')) argv[a.slice(2)] = process.argv[i + 1] == null || process.argv[i + 1].startsWith('--') ? true : process.argv[i + 1], i += (argv[a.slice(2)] === true ? 0 : 1);
 }
 const MINUTES = Math.max(1, +(argv.minutes || 6));
-const START_X = +(argv.x || 165800), START_Z = +(argv.z || -21500); // 惠灵顿 CBD 海滨附近
+const ruahine = !!argv.ruahine;
+const region = ruahine ? 'wellington' : argv.region || 'wellington';
+const entry = new Function(readSrc('data/nz')+';return NZ_INDEX')().find(r=>r.id===region);
+if (!entry) throw Error('Unknown NZ region '+region);
+const start = ruahine ? [166432,-19160] : argv.region ? entry.start : [165800,-21500];
+let START_X = +(argv.x || start[0]), START_Z = +(argv.z || start[1]);
 
 // ---------- 沙箱（与 race.js 同一装配） ----------
 const fakeEl = () => ({ classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, textContent: '', innerHTML: '', width: 0, height: 0, querySelector: () => null, querySelectorAll: () => [], clientWidth: 800, clientHeight: 600, setPointerCapture() {}, dataset: {}, addEventListener() {}, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }), focus() {}, appendChild() {}, blur() {}, get parentElement() { return this === fakeEl._pb ? null : (fakeEl._pb = fakeEl()) } });
@@ -142,7 +149,7 @@ if(typeof NZ_INDEX==='undefined')globalThis.NZ_INDEX=[];
 `, sandbox, { filename: 'nation-pre.js' });
 for (const n of ['nz-sh-refs', 'nz-road-tags', 'nz-road-widths', 'nz-hill-profiles', 'wellington', 'wellington-districts', 'wellington-terrain', 'wellington-terrain-fine', 'nz-huka', 'nz-scenic-dem', 'nz-landmark-dem']) {
   const p = path.join(ROOT, 'src/data', n + '.js');
-  if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox, { filename: 'data/' + n });
+  if (fs.existsSync(p)) vm.runInContext((ruahine || argv.region) ? readSrc('data/' + n) : fs.readFileSync(p, 'utf8'), sandbox, { filename: 'data/' + n });
   else console.error('# 缺数据文件 ' + n + '（跳过）');
 }
 for (const m of ['js/world/streaming/212-stream-tile', 'js/world/streaming/210-stream-road-deck', 'js/world/road-network/059-openworld-track', 'js/world/road-network/061-junctions', 'js/world/road-network/061-city', 'js/world/road-network/061-wellington']) {
@@ -175,18 +182,60 @@ if (!decode) { console.error('# nationDecodePack 未暴露'); process.exit(1); }
 sandbox.__decodePackBytes = decode;
 const N = vm.runInContext('NATION', sandbox);
 N.trunk = loadPack('trunk');
-N.resident = ['wellington'];
-N.packs.set('wellington', loadPack('wellington'));
+N.resident = [region];
+N.packs.set(region, loadPack(region));
+if (ruahine || argv.region) {
+  N.dem900 = loadPack('dem-900');
+}
+if (ruahine || argv.region === "wellington") {
+  const overlay = N.cityOverlays[0], gzip = vm.runInContext('WELLINGTON_MAP_GZIP', sandbox);
+  overlay.api.map = JSON.parse(zlib.gunzipSync(Buffer.from([gzip].flat().join(''), 'base64')));
+  overlay.data = N.buildCityOverlay(overlay);
+}
+if (argv.drive) {
+  if (!argv.region || ruahine) throw Error('--drive requires --region and cannot use --ruahine');
+  if (!['dry','cloudy','wet','rain'].includes(argv.weather||'rain') ||
+      !['light','normal','busy'].includes(argv.traffic||'normal') ||
+      !Number.isSafeInteger(Number(argv.seed??20260621)) ||
+      !(Number(argv.seconds??420)>0 && Number.isFinite(Number(argv.seconds??420))))
+    throw Error('Invalid --weather, --traffic, --seconds or --seed');
+  const bytes = id => zlib.gunzipSync(fs.readFileSync(path.join(ROOT,'maps','nz-'+id+'.gz')));
+  N.streets = sandbox.RallyRuntime.nzStreetIndex(JSON.parse(bytes('streets')),160);
+  const addresses = Uint8Array.from(bytes('addr-'+region)).buffer;
+  N.addrPacks.set(region,vm.runInContext('nationDecodeAddrPack',sandbox)(addresses));
+  const random = vm.runInContext('mulberry32',sandbox)(Number(argv.seed??20260621));
+  if (argv.urban) {
+    // Sample streets in dense 1 km squares to exercise NPC interactions.
+    const cells = new Map();
+    for (const street of N.addrPacks.get(region).streets) {
+      const x=street.at(-2), z=street.at(-1), key=Math.floor(x/1000)+','+Math.floor(z/1000);
+      if (!cells.has(key)) cells.set(key,[]);
+      cells.get(key).push([x,z]);
+    }
+    const streets=[...cells.values()].filter(rows=>rows.length>=30).flat();
+    if (!streets.length) throw Error('No dense streets in '+region);
+    [START_X,START_Z]=streets[Math.floor(random()*streets.length)];
+  } else {
+    const roads = N.packs.get(region).roads.filter(r=>r[7].length>=12);
+    const row = roads[Math.floor(random()*roads.length)][7];
+    const i = 4*Math.floor(random()*row.length/4);
+    START_X=row[i]; START_Z=row[i+1];
+  }
+}
 N.refreshLayers();
 
 // ---------- 建图 + 车辆 + 导航 + 自动驾驶 ----------
 (async () => {
-  vm.runInContext('var built=null', sandbox, { filename: 'built-decl.js' });
-  await vm.runInContext(`NATION.buildTrack(NATION.mergedMap(false,${START_X},${START_Z})).then(b=>{built=b;return true})`, sandbox);
+  const map = N.mergedMap(false, START_X, START_Z);
+  if (ruahine || argv.region) {
+    map.buildings = [];
+    if (argv.dense) map.profileCenter = ruahine ? { x:166425, z:-19045 } : { x:START_X, z:START_Z };
+  }
+  sandbox.built = await N.buildTrack(map);
   vm.runInContext(`
     game.track=built.track;ROAM_ROADS=built.track.roads;cityApi=Object.assign({},NATION.api);
     game.track.roam=true; // 460 的 demoDrive 按 track.roam 分发到 roamDrive
-    // 覆写地面查询：nation 图没有 130 的地形接触数组，用「最近样点 y + N.terrain」近似
+    // 导航目标使用地形高度，车轮另走分层路面查询。
     groundHeight=(x,z)=>NATION.terrain?NATION.terrain(x,z):0;
   `, sandbox);
   const S = vm.runInContext('built.track.samples', sandbox);
@@ -212,7 +261,7 @@ N.refreshLayers();
 
   // 车 + 输入 + race（race.update 在漫游态的物理路径）
   vm.runInContext(`
-    settings.car=${JSON.stringify(argv.car || 'c6z06')};
+    settings.car=${JSON.stringify(argv.car || (ruahine ? 'r1' : 'c6z06'))};
     car=makeCar();car.setType(settings.car);car.reset(${spawn});
     input=makeInput();race=makeRace();
     demo.on=true;settings.drive='auto';
@@ -227,36 +276,75 @@ N.refreshLayers();
   // 460 现在才装：deps.nav 的 getter 能解析到 060 的 const nav
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/js/application/driver/460-ai-drive.js'), 'utf8'), sandbox, { filename: '460-ai-drive.js' });
 
-  // 物理地面回调：最近样点内插 y；海面近似（terrain<0.3 且不在路上 → ice 面 h=max(terrain,0)）
+  // 直接按平面最近点取高会把桥下的车辆抬到桥面。沿用玩家的逐轮分层接地。
   vm.runInContext(`
-    var __groundAt=(x,z,car)=>{
-      const tr=game.track,S=tr.samples;
-      const n=cityNearest(x,z);
-      let h,nx=0,ny=1,nz=0,onRoad=false;
-      if(n&&n.sample&&Number.isFinite(n.distance)&&n.distance<(n.sample.w||6)*.5+2.2){
-        onRoad=true;nx=0;ny=1;nz=0;
-        // 坡面 y 用段投影内插：最近样点直读会在陡坡上形成台阶（车被卡在样点间），投影到
-        // 前后两段取较近者的线性插值
-        const i=n.index!=null?n.index:0;
-        const px2=car?car.position.x:x,pz2=car?car.position.z:z;
-        let bestY=S[i].p.y,bestD=Infinity;
-        for(const[j,k2]of[[Math.max(0,i-1),i],[i,Math.min(S.length-1,i+1)]]){
-          if(j===k2)continue;
-          const a=S[j].p,b=S[k2].p,dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
-          if(len2<1e-6)continue;
-          const tt=Math.max(0,Math.min(1,((px2-a.x)*dx+(pz2-a.z)*dz)/len2));
-          const qx=a.x+dx*tt,qz=a.z+dz*tt,dd=(px2-qx)**2+(pz2-qz)**2;
-          if(dd<bestD){bestD=dd;bestY=a.y+(b.y-a.y)*tt}
-        }
-        h=bestY;
-      }else{
-        const t=NATION.terrain?NATION.terrain(x,z):0;
-        if(t<0.3){h=0;onRoad=false;}  // 海面：高度 0，surface 由调用方判 ice
-        else h=t;
-      }
-      return {h,nx,ny,nz,onRoad,near:n};
-    };
+    stream={};
+    tileHeightAt=(x,z)=>cityGroundHeight(x,z,null,game.track,cityApi);
+    game.stageDef??={power:1};
+    if(!Number.isFinite(game.stageDef.power))game.stageDef.power=1;
   `, sandbox);
+
+  if (ruahine) {
+    const report = vm.runInContext(`(()=>{
+      const fort=built.map.pois.find(p=>p[0]==='Fort Ballance');
+      if(!fort)throw Error('Fort Ballance missing');
+      navSetTarget(fort[1],fort[2],fort[0]);
+      const world={motionAcc:0},dt=1/60;
+      const r={car:settings.car,closest:Infinity,minKmh:Infinity,maxRollDeg:0,reverseFrames:0,exited:false};
+      for(let i=0;i<45*60&&nav.active;i++){
+        const x0=car.position.x,z0=car.position.z;
+        navUpdate(dt);
+        const motion=preparePlayerMotion(dt);
+        stepFleet(world,[motion],dt);
+        finishPlayerMotion(motion,dt);
+        const {x,y,z}=car.position;
+        if(!Number.isFinite(x+y+z+car.speed)||window.__nanRecoveries||Math.hypot(x-x0,z-z0)>2)
+          throw Error('invalid state or reset at frame '+i);
+        const d=Math.hypot(x-166419,z+19049);
+        if(d<15){
+          if(d<r.closest)r.remainingKm=(nav.total-nav.cum[nav.ptr])/1000;
+          r.closest=Math.min(r.closest,d);
+          r.minKmh=Math.min(r.minKmh,Math.abs(car.speed)*3.6);
+          r.maxRollDeg=Math.max(r.maxRollDeg,Math.abs(car.roll)*180/Math.PI);
+          if(car.roamAutoReverse||car.speed<-.1)r.reverseFrames++;
+        }
+        // 沿 Wellington Road 驶过分叉后结束，排除原地停住和绕路跳过采样点。
+        if(Math.hypot(x-166545,z+19017)<15){r.exited=true;break}
+      }
+      return r;
+    })()`, sandbox, { filename: 'ruahine-ride.js' });
+    const ok = report.exited && report.closest < 8 && report.minKmh > 1 &&
+      report.maxRollDeg < 55 && report.reverseFrames === 0;
+    console.log('Ruahine Street → Fort Ballance', JSON.stringify({ ok, ...report }));
+    if (argv.json) fs.writeFileSync(argv.json, JSON.stringify({ ok, ...report }, null, 2));
+    if (!ok) throw Error('Ruahine Street junction drive failed');
+    return;
+  }
+
+  if (argv.drive) {
+    const traffic = readSrc('js/application/driver/461-traffic');
+    const climate = readSrc('js/application/weather/476-weather');
+    const part = (s,a,b) => {
+      const from=s.indexOf(a), to=s.indexOf(b,from+1);
+      if(from<0||to<0)throw Error('Missing source boundary '+a+' / '+b);
+      return s.slice(from,to);
+    };
+    vm.runInContext([
+      part(traffic,'function trafficAddresses(', 'function trafficView('),
+      part(traffic,'function prepareTrafficMotion(', 'function roadEvent('),
+      part(climate,'const SURFACE_BASE=', 'const WEATHER_MODES='),
+      'var dryLock=0;',
+      part(climate,'function applySurfaceWetness()', 'function withDryParams(')
+    ].join('\n'),sandbox);
+    sandbox.options={region,urban:!!argv.urban,seed:Number(argv.seed??20260621),weather:argv.weather||'rain',
+      traffic:argv.traffic||'normal',seconds:Number(argv.seconds??420)};
+    const result=vm.runInContext(fs.readFileSync(path.join(__dirname,'traffic-drive.js'),'utf8'),sandbox,{filename:'traffic-drive.js'});
+    const {trace,stops,...summary}=result;
+    console.log(JSON.stringify(summary));
+    if(argv.json)fs.writeFileSync(argv.json,JSON.stringify(result,null,2));
+    if(!result.ok)process.exitCode=1;
+    return;
+  }
 
   // 主循环
   const DT = 1 / 60, SIM_SECONDS = MINUTES * 60;
@@ -272,22 +360,16 @@ N.refreshLayers();
     const DT=1/60,steps=${Math.round(SIM_SECONDS / DT)};
     const S=game.track.samples,roads=game.track.roads;
     const world={motionAcc:0};
-    const motion={car,controls:{steer:0,throttle:0,brake:0,handbrake:false},wheels:null,surface:'tarmac',assists:{manual:false,esc:0,tc:0,abs:true},power:1,groundAt:(x,z)=>__groundAt(x,z,car)};
-    motion.wheels=vehicleWheels(car.spec,()=>'tarmac');
-    let waterFrames=0,offRouteTicks=0,lastOffRouteProgress=null,stall=null,stallMax=0;
-    if(!nav)throw new Error('循环内 nav 缺失');
-    let navErr=null,kmDriven=0;
-    let lastX=car.position.x,lastZ=car.position.z,lastMoveT=0,maxY=0,minY=0;
+    let waterFrames=0,kmDriven=0,maxY=0,minY=0,maxCrossTrack=0;
     const trace=[];
     let navNow=0;
     // —— 强制脱线实验（--force-offroute）：t=60s 把车横移 80m 离开路线，量护栏的兜回时间 ——
     const forceAt=${argv['force-offroute'] ? 3600 : -1};
-    let forcedAt=-1,recoveredAt=-1,forcedFrom=null;const forcedTrace=[];
+    let previousResets,forcedAt=-1,recoveredAt=-1,forcedFrom=null;const forcedTrace=[];
     for(let k=0;k<steps;k++){
       const dt=DT;
       soakTick(dt);            // SOAK：空闲时选下一目的地
-      try{navUpdate(dt)}catch(e){if(!navErr){navErr=String(e&&e.message||e).slice(0,200);console.warn('navUpdate 首错:',navErr)}} // 导航指针/到达
-      demoDrive(dt);           // 自动驾驶大脑（roam 态 → roamDrive，写 input.state）
+      navUpdate(dt);
       if(k===forceAt&&nav.active){ // 搜一个真·水面落点（terrain<0.2）：垂直航向 100-3000m 步进扫描，
         // 反方向兜底；CBD 网格里 80-400m 会被 navUpdate 的指针重锚优雅吸收——护栏只该在
         // 「重锚够不着、reroute 救不回」的水面级脱线出手
@@ -304,16 +386,17 @@ N.refreshLayers();
         // 物理真身是 rb.p：只改 position 会在下一步被 rb 拉回原位（实测踩坑）
         if(car.rb){car.rb.p[0]=bx;car.rb.p[2]=bz;car.rb.p[1]=Math.max(1,car.rb.p[1]);
           car.rb.v[0]=0;car.rb.v[1]=0;car.rb.v[2]=0;car.rb.w[0]=0;car.rb.w[1]=0;car.rb.w[2]=0}
-        car.speed=0;forcedAt=k;
+        car.speed=0;forcedAt=k;previousResets=window.SOAK.offroute||0;
       }
-      if(forcedAt>0&&k<forcedAt+7200)nav.offT=0; // 冻结 reroute 逃生门：模拟水面/建筑内 A* 救不回的场景，专测护栏
-      if(forcedAt>0&&k<forcedAt+1800){ // 搁浅保持 30s：每帧清速度（车轮空转但不位移，等效水面/建筑内）
+      if(forcedAt>0&&recoveredAt<0&&k<forcedAt+7200)nav.offT=0; // 冻结 reroute 逃生门：模拟水面/建筑内 A* 救不回的场景，专测护栏
+      if(forcedAt>0&&recoveredAt<0&&k<forcedAt+1800){ // 搁浅保持 30s：每帧清速度（车轮空转但不位移，等效水面/建筑内）
         car.speed=0;
         if(car.rb){car.rb.v[0]=0;car.rb.v[1]=0;car.rb.v[2]=0;car.rb.w[0]=0;car.rb.w[1]=0;car.rb.w[2]=0}
       }
+      const motion=preparePlayerMotion(dt);
       if(forcedAt>0&&recoveredAt<0){
         // 恢复 = 护栏完成过一次复位（offroute 事件=复位已执行，定义即「兜回路线」）
-        if(window.SOAK.spots.some(s=>s.k==='offroute'))recoveredAt=k;
+        if(window.SOAK.offroute>previousResets)recoveredAt=k;
       }
       if(forcedAt>0&&k>forcedAt&&k<=forcedAt+240){ // teleport 后逐帧 dump（4s），看护栏累积分支的真实走向
         const g=window.__lastGuard||{};
@@ -321,49 +404,37 @@ N.refreshLayers();
         forcedTrace.push({t:+((k-forcedAt)*DT).toFixed(2),ct:g.ct,win:g.win,pre:g.pre,post:g.post,
           revT:g.revT,offLine:g.offLine,rtSame,routeLen:nav.route?nav.route.length:0});
       }
-      const st=input.state;
-      motion.controls.steer=st.steer||0;motion.controls.throttle=st.throttle||0;
-      motion.controls.brake=st.brake||0;motion.controls.handbrake=!!st.handbrake;
-      // 路面判定
-      const g=__groundAt(car.position.x,car.position.z,car);
-      if(g.near){car.trackIndex=g.near.index!=null?g.near.index:car.trackIndex}
-      // 法线一律垂直向上（headless 简化；坡度经 h 的样点内插体现，避免坏法线把车推下路面）
-      const belowSea=(NATION.terrain?NATION.terrain(car.position.x,car.position.z):1)<0.3;
-      motion.surface=g.onRoad?'tarmac':belowSea?'ice':'grass';
-      motion.groundAt=(x,z)=>__groundAt(x,z,car);
       stepFleet(world,[motion],dt);
-      // 记录护栏状态（roamCtl 闭包内不可读，用 crossTrack 代理读不到——SOAK 计数即护栏事件）
-      if(car.position.y<0.2&&!g.onRoad)waterFrames++;
+      finishPlayerMotion(motion,dt);
+      if(car.position.y<0.2&&car.offroad)waterFrames++;
       kmDriven+=Math.abs(car.speed)*dt;
-      const moved=Math.hypot(car.position.x-lastX,car.position.z-lastZ);
-      if(moved>2){if(stall&&stallMax<game.race?.time-stall)t0:0}
-      if(moved<0.5){if(stall==null)stall=game.race?.time||0}
-      else stall=null;
-      lastX=car.position.x;lastZ=car.position.z;
+      if(nav.active)maxCrossTrack=Math.max(maxCrossTrack,Math.abs(nav.pilot?.crossTrack??0));
+      if(window.__nanRecoveries)throw Error('vehicle recovery after invalid state');
       if(car.position.y>maxY)maxY=car.position.y;
       if(car.position.y<minY)minY=car.position.y;
       if(k%1800===0)trace.push({t:+(k*DT).toFixed(0),x:+car.position.x.toFixed(0),z:+car.position.z.toFixed(0),
-        y:+car.position.y.toFixed(1),v:+Math.abs(car.speed).toFixed(1),surf:motion.surface,
+        y:+car.position.y.toFixed(1),v:+Math.abs(car.speed).toFixed(1),surf:motion.surface,ct:nav.pilot?.crossTrack,roll:car.roll,goal:nav.pilot?.speedGoal,
         thr:+(motion.controls.throttle||0).toFixed(2),brk:+(motion.controls.brake||0).toFixed(2),
         str:+(motion.controls.steer||0).toFixed(2),rev:!!game.car.roamAutoReverse,
         rd:ROAM_ROADS[S[car.trackIndex]?.road]?.label||''});
       if(!isFinite(car.position.x+car.position.y+car.position.z+car.speed))return {fail:'NaN @step '+k};
     }
-    return {waterFrames,maxY:+maxY.toFixed(2),minY:+minY.toFixed(2),
+    return {waterFrames,maxCrossTrack,maxY:+maxY.toFixed(2),minY:+minY.toFixed(2),
       pos:{x:+car.position.x.toFixed(0),z:+car.position.z.toFixed(0),y:+car.position.y.toFixed(1),v:+Math.abs(car.speed).toFixed(1)},
       forced:{at:forcedAt>0?+(forcedAt*DT).toFixed(1):null,from:forcedFrom,
         recoveredAt:recoveredAt>forcedAt?+Math.max(0.1,(recoveredAt-forcedAt)*DT).toFixed(1):null,
         offrouteEvents:window.SOAK.spots.filter(s=>s.k==='offroute').length,
         trace:forcedTrace},
-      kmDriven:+(kmDriven/1000).toFixed(2),nanFail:null,trace};
+      kmDriven:+(kmDriven/1000).toFixed(2),trace};
   })()`, sandbox);
+  if (report.fail) throw Error(report.fail);
   const R = JSON.parse(JSON.stringify(report));
   if (!argv.quiet) for (const r of R.trace)
     console.log(`  t=${String(r.t).padStart(3)}s v=${String(r.v).padStart(5)} thr=${r.thr} brk=${r.brk} str=${r.str} rev=${r.rev ? 1 : 0} ${r.surf.padEnd(6)} ${r.rd.slice(0, 26)}`);
   const st = vm.runInContext('window.SOAK.status()', sandbox);
-  console.log(`# SOAK: routes=${st.routes} km=${st.km} stuck=${st.stuck} resets=${st.resets} skips=${st.skips} offroute=${st.offroad} picks=${st.picks} fail=${st.pickFail} · 终点 y=${R.pos.y} v=${R.pos.v}`);
+  console.log(`# SOAK: routes=${st.routes} km=${st.km} stuck=${st.stuck} resets=${st.resets} skips=${st.skips} offroute=${st.offroute} picks=${st.picks} fail=${st.pickFail} · 终点 y=${R.pos.y} v=${R.pos.v}`);
   const hist = vm.runInContext('JSON.parse(JSON.stringify(window.SOAK.hist))', sandbox);
-  for (const h of hist.slice(-6)) console.log(`# 路线${h.n} → ${h.dest.n} · 计划 ${h.km}km · ${h.stuck || 0}stuck ${h.resets || 0}reset ${h.skips || 0}skip ${h.offroad || 0}offroute`);
+  for (const h of hist.slice(-6)) console.log(`# 路线${h.n} → ${h.dest.n} · 计划 ${h.km}km · ${h.stuck || 0}stuck ${h.resets || 0}reset ${h.skips || 0}skip ${h.offroute || 0}offroute`);
   const spots = vm.runInContext('JSON.parse(JSON.stringify(window.SOAK.spots))', sandbox);
   const kinds = {};
   for (const s of spots) kinds[s.k] = (kinds[s.k] || 0) + 1;
@@ -371,14 +442,15 @@ N.refreshLayers();
   for (const s of spots.slice(-8)) console.log(`# 事件 ${s.k} @ ${s.rd || '?'} (${s.x.toFixed ? s.x.toFixed(0) : s.x},${s.z.toFixed ? s.z.toFixed(0) : s.z})`);
   // —— 判决 ——
   const fails = [];
-  if (R.nanFail) fails.push(R.nanFail);
+  if (argv.strict && (kinds.uturn || st.stuck || st.resets || st.skips || st.offroute > (argv['force-offroute'] ? 1 : 0) || st.offroad))
+    fails.push('发生非预期脱困或偏航');
   if (!st.routes && R.kmDriven < 2) fails.push(`未完成路线且行驶里程不足（routes=0，${R.kmDriven}km）`);
   if (st.stuck > 120) fails.push(`stuck 事件过多（${st.stuck}）：疑似反复卡死不恢复`);
   if (R.waterFrames > 600) fails.push(`落水帧过多（${R.waterFrames}）：脱线护栏未兜住`);
   if (argv['force-offroute']) {
     if (!R.forced.recoveredAt) fails.push(`强制脱线后未恢复（从 ${JSON.stringify(R.forced.from)} 出发 ${MINUTES * 60 - 60}s 内没回到路线）`);
-    else console.log(`# 强制脱线实验：t=60s 横移 80m → ${R.forced.recoveredAt}s 后恢复推进，护栏复位 ${R.forced.offrouteEvents} 次`);
-    for (const r of R.forced.trace || []) console.log(`  +${String(r.t).padStart(5)}s 距路线 ${String(r.routeDist).padStart(6)}m v=${String(r.v).padStart(5)} offroute=${r.off} nav=${r.navOn ? 1 : 0}`);
+    else console.log(`# 强制脱线实验：t=60s 移出路线 → ${R.forced.recoveredAt}s 后触发恢复，护栏复位 ${R.forced.offrouteEvents} 次`);
+    if (!argv.quiet) for (const r of R.forced.trace) console.log(`  +${String(r.t).padStart(5)}s 横偏 ${r.ct}m 窗口距离 ${r.win}m 偏航计时 ${r.post}s`);
   }
   // 停滞点诊断：终态车若不动，报最近样点是否在 junction（判「路网真卡点」还是「物理伪影」）
   if (R.pos.v < 1) {
@@ -392,6 +464,6 @@ N.refreshLayers();
   }
   console.log((fails.length ? 'FAIL ' : 'OK ') + `sim ${MINUTES}min · routes=${st.routes} km=${+st.km.toFixed(2)} stuck=${st.stuck} offroute=${st.offroute || 0} water=${R.waterFrames}f`);
   for (const f of fails) console.log('  ✗ ' + f);
-  if (argv.json) fs.writeFileSync(argv.json, JSON.stringify({ ok: !fails.length, fails, soak: st, report: R }, null, 1));
+  if (argv.json) fs.writeFileSync(argv.json, JSON.stringify({ ok: !fails.length, fails, soak: st, spots, report: R }, null, 1));
   process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error('# 台架异常', e); process.exit(1); });

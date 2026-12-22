@@ -273,16 +273,40 @@ test('rider movement preserves the line, shifts axle load and clears when input 
   assert.ok(accel(1)>accel(-1),'forward shift allows more drive before wheelie control');
 });
 
-import {stepDigitalDriving} from '../src/js/simulation/math.mjs';
+test('a 100 ms key tap changes the actual line promptly and settles after release',()=>{
+  for(const id of bikes)for(const speed of [16.67,28]){
+    const {step,car}=drive(id,speed);
+    step(48,{});
+    step(24,{steer:1,digitalSteer:true});
+    const heading=()=>Math.atan2(car.rb.v[0],car.rb.v[2]);
+    assert.ok(heading()>.001&&car.roll<0,id+' starts cornering while key is down');
+    step(24,{digitalSteer:true});
+    assert.ok(car.yaw>.002&&heading()>.003,id+' bars follow into the turn');
+    step(144,{digitalSteer:true});
+    assert.ok(car.yaw>0&&car.yaw<.09&&Math.abs(car.roll)<.02,id+' settled trim');
+  }
+});
+
+test('trail braking preserves a modest steering request and limits deep lean under heavy braking',()=>{
+  const bank=(steer,brake)=>{
+    const {car,step}=drive('sv650',22);
+    step(120,{steer,digitalSteer:false});
+    step(1,{steer,brake,digitalSteer:false});
+    return -car.rb.targetRoll;
+  };
+  assert.ok(Math.abs(bank(.45,.15)-bank(.45,0))<1e-6);
+  assert.ok(bank(1,1)<bank(1,0)-.1);
+  assert.ok(bank(1,1)>0);
+});
 
 test('manual bikes build lean progressively at speed, reverse with inertia and self-center sooner',()=>{
   function replay(id,kmh,reverse,side){
-    const {car,step}=drive(id,kmh/3.6),dt=sim.FIXED_DT,key={steer:0,throttle:0};
+    const {car,step}=drive(id,kmh/3.6),dt=sim.FIXED_DT;
     let entry,transition,sign;
     for(let i=0;i<2.4/dt;i++){
       const t=i*dt;
-      stepDigitalDriving(key,t<1?side:reverse?-side:0,0,dt,true);
-      step(1,{steer:key.steer,throttle:.24,digitalSteer:true});
+      const steer=t<1?side:reverse?-side:0;
+      step(1,{steer,throttle:.24,digitalSteer:true});
       const angle=car.roll*180/Math.PI;
       if(t<1&&Math.abs(angle)>20){
         entry??=t+dt;

@@ -60,9 +60,11 @@ const ENGINE_SOUND={
   nb1:roadSound(1.12,1.07,196,408,.231),
   nb8:roadSound(1.15,1.09,204,415,.237),
   nc1:roadSound(1.17,1.02,191,462,.239),
+  nc2:roadSound(1.18,1.02,192,467,.24),
   nc:roadSound(1.19,1.01,193,470,.24),
   nd:roadSound(1.14,1.03,198,504,.233),
   gti7:roadSound(1.18,1.08,179,358,.283,{turbo:[1450,3150]}),
+  focusrs:roadSound(1.29,1.18,166,331,.32,{turbo:[1750,3650]}),
   golf7r:roadSound(1.23,1.12,177,351,.296,{turbo:[1650,3520]}),
   prado14:roadSound(1.41,1.32,153,301,.372,{banks:SIX_BANKS}),
   gtir:        roadSound(1.08,.98,169,398,.24,{turbo:[2400,4400]}),
@@ -73,6 +75,15 @@ const ENGINE_SOUND={
   fv2653:shogunSound(1.76),fp1640:shogunSound(1.64),
   mt03:bikeSound(false,.59,[0,180]),monkey125:bikeSound(false,.46,[0]),mc22:bikeSound(true,.51),
   sv650:bikeSound(false,.72),gsxr750:bikeSound(true,.49),vstrom650:bikeSound(false,.90),
+  vipervx:{
+    // Odd-fire 90° V10 with independent side pipes.
+    bus:.54,drive:3.45,jitter:.8,banks:[[[0,144,288,432,576],1,0],[[90,234,378,522,666],.78,0]],
+    pitchRpm:[650,6400,6450],body:205,bodyGain:[5.3,2.4],resonance:440,resonanceGain:1.25,
+    mechanical:.026,muffleScale:.70,
+    exhaust:{bank:1.35,bankB:1.38,collector:.89,refl:.46,damp:.56,muffler:[.40,.28,.18],
+      crossoverMix:0,tailpipes:[.63,.65]},
+    gas:1.17,inertia:.5
+  },
   c6z06:{
     bus:.56,drive:3.7,
     jitter:1.0, // 循环间燃烧抖动指数（旧 pulse.j 口径，下同）
@@ -185,6 +196,9 @@ const ENGINE_SOUND={
     gas:1.21,inertia:0.3,
     turbo:{spool:[1500,2700],time:.23,pitch:[400,1480],gain:.027,airGain:.049,release:.019}
   },
+  r32:roadSound(1.23,1.09,181,434,.28,{banks:SIX_BANKS,turbo:[2450,4550]}),
+  r34:roadSound(1.14,1.02,192,453,.26,{banks:SIX_BANKS,turbo:[2050,4010]}),
+  r35:roadSound(.87,1.26,141,329,.32,{banks:SIX_BANKS,turbo:[1550,3200]}),
   sport95:{
     labLevel:0.17,bus:.49,drive:3.8,jitter:.68,
     banks:[[[0,240,480],1,0],[[120,360,600],1,0]],

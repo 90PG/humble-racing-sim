@@ -4,38 +4,56 @@ reference = '2004 Honda Fit 1.5W. Honda front, side and plan. Shared GD hatch re
 images = dict(front=(607.5,843,970/1.675), rear=(220.5,411,401/1.675),
               side=(1143.5,916,1405/2.450), top=(1+1940*2179/3845,539,2179/3.845))
 size = 3845,1675,1525,2450,715
-tracks = 1455,1445
-side = 100,100,.059,.092,.117
-sill, arch = 171,-12
-crease = 815,-.068
-belt = 912,-.068,786,.407
-posts = 1100,-1480
-# Bumper break, plan insets, lamp rake, centre and shoulder heights and outer corner.
-nose = (548,[(0,0),(393,27),(659,124),(800,305)],-1.01,(765,920),(782,862))
-head = ([[(450,587)],596,[(754,617),(772,655)]],
-        [[(491,681)],893,[(696,879),(767,768)]])
-bumper = .088,171
-hatch = (900,[(0,1847),(420,1824),(613,1780),(775,1632)],
-         [-.17,-.17,-.338],673,[980,996,1098,1095],755)
-tail = ([[(491,733)],743,[(749,798)]],
-        [[(563,1012)],1065,[(678,1040),(755,885)]])
-valance = (521,[(0,0),(420,15),(665,50),(741,117),(837,389)],.155,267)
-cowl = [(0,973,1312),(400,964,1261),(706,949,1129)]
-back = [(0,1025,-1808),(400,1031,-1800),(552,1130,-1736)]
-post_base = (716,1120,-1540)
-roof = [(0,1435,363),(0,1525,-337),(0,1512,-1010),(0,1480,-1390),(0,1446,-1578)]
-roll = .069
-rail = 232,(532,311),(525,-1532)
-lintel = [(0,1394,-1565),(491,1367,-1512)]
-sp_depth = 29
-front_mid, rear_mid = (0,1224,847),(0,1227,-1710)
-window = [(957,885),(914,934),(523,1200),(167,1350),(-342,1392),
-          (-990,1370),(-1310,1320),(-1348,1267),(-1320,1136),(-1065,1038)]
-window_mid = (222,1120),(-766,1183)
-mirror = 1005,632,947
-trim = [('grille',0,[(0,555),(302,595),(381,660),(0,660)]),
-        ('grille',1,[(0,267),(478,275),(533,389),(0,389)]),
-        ('accent',2,[(0,747),(171,747),(171,911),(0,911)])]
+tracks = 1440,1430
+side = 100,100,.043,.117,.086
+sill, arch, rear_crown = 180,-17,-43
+rocker = 274,-14
+# Continue the door shoulder to the lamp fold at 912 mm.
+crease = 793.178,-.067
+belt = 893,-.067,783,.425
+posts = 1160,None
+# The side elevation rolls over the grille before reaching the lamp shoulder.
+nose = (535,[(0,0),(301,0),(641,117),(794,294)],[-.690,-.888,-1.166],(661,833),846)
+bonnet = (267,835,1598)
+head = ([[(441,600)],599,[(763,626),(772,691)]],
+        [[(462,674)],749,[(616,805),(695,838)]])
+chin = 246,.245
+bumper = .052,sill
+# Lower hatch stays upright. The upper half of the lamp rakes forward
+# with the garnish, leaving just a painted seam against the rear glass.
+hatch = (912,[(0,1850),(366,1850),(680,1722),(792,1526)],
+         [.060,-.047,-.075],642,[912,912,1071],None)
+upright = [-.40,-.624,-.862]
+pocket = 686,892,267,348,54
+tail = ([(530,700),719,(748,738),(767,789)],(585,768),
+        [(650,1058),1063,(694,1045),(734,1003)],604)
+# Bottom corner of the hatch and the outer edge of the bumper ledge.
+threshold = (402,574,-1843),(438,557)
+valance = (488,[(722,95),(810,249)],.208,211)
+skirt_rise = .223
+cowl = [(308,937,1312),(684,932,1115)]
+screen_foot = (0,933,1227)
+glass_height = 1004
+roof = [(0,1404,348),(0,1475,-158),(0,1469,-958),(0,1425,-1427),(0,1417,-1593)]
+roll = .038
+# Narrow aerial foot on the roof panel and the tip projected behind it.
+aerial = [(0,-1136),(9,-1146),(0,-1158)],-1187
+# Meet the windscreen frame at the roof rail, with one flat A-pillar.
+rail = None,(534,311),(550,-1552)
+# Factory 1.5W roof spoiler. The 1.5A rear reference has the plain hatch.
+lintel = [(0,1384,-1542),(593,1359)]
+sp_depth = 34
+front_mid = (0,1223,700)
+window = [(977,870),(915,935),(515,1193),(174,1347),(-345,1392),
+          (-915,1374),(-1300,1335),(-1384,1302),(-1372,1161),(-1305,1094),(-1090,1018)]
+window_mid = [(-260,1154)]
+mirror = 970,631
+# Glass setback at x=815, sweep, outline and the two points on the cap.
+mirror_glass = 41,.31,[(801,-43),(939,-38),(951,48),(806,64)]
+mirror_cap = (816,977,721),(927,995,642)
+trim = [('plate',1,[(165,315),(165,480)]),
+        ('grille',0,[(0,540),(310,574),(429,645),(0,645)]),
+        ('grille',1,[(0,251),(301,258),(502,298),(521,387),(0,387)])]
 # Reference half-widths at nose, middle and tail stations (mm), traced from the GD plan.
 plan_widths = [[455,592,670,729,765,788,818,831,832,836],
                [837,837,837,830,835],

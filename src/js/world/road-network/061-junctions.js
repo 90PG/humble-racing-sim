@@ -4,7 +4,7 @@
 function cityIntersectionPatches(samples,roads,groups){
   return cityIntersectionSteps(samples,roads,groups).next().value;
 }
-function* cityIntersectionSteps(samples,roads,groups,due){
+function* cityIntersectionSteps(samples,roads,groups,due,nz=false){
   const patches=new Map(),verges=new Map(),complex=[],continuations=new Map();
   for(const [k,group] of groups){
     if(due?.())yield;
@@ -46,7 +46,7 @@ function* cityIntersectionSteps(samples,roads,groups,due){
       patch.owner=Math.min(patch.owner,segment);
     }
   }
-  if(complex.length)yield* cityComplexJunctions(complex,samples,groups,patches,verges,roads,due,continuations);
+  if(complex.length||nz)yield* cityComplexJunctions(complex,samples,groups,patches,verges,roads,due,continuations,nz);
   return {patches,verges};
 }
 
@@ -100,7 +100,7 @@ function cityForkClearance(tips,S,groups,verges){
 
 // Share strips where neighbouring intersections meet. Ownership follows the
 // actual graph, never a proximity query across different levels.
-function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due,continuations){
+function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due,continuations,nz){
   const claim=new Map(),existing=new Map();
   for(const [i,patch] of patches){
     if(!existing.has(patch))existing.set(patch,[]);
@@ -198,6 +198,7 @@ function* cityComplexJunctions(junctions,S,groups,patches,verges,roads,due,conti
     for(const prior of adjacent)for(const i of prior)spans.add(i);
     for(const i of spans)claim.set(i,spans);
   }
+  if(nz)yield* RallyRuntime.closeNzJunctions(S,roads,groups,claim,existing,verges,CITY_SHOULDER_WIDTH,due);
   for(const spans of new Set(claim.values())){
     if(due?.())yield;
     const ids=[...spans].sort((a,b)=>a-b);

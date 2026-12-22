@@ -891,10 +891,12 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
   return citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,spatial).next().value;
 }
 function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,spatial,due){
-  const cache=new Map(),portalWidths=new Map();
-  // Map.keys().next() rescans deleted slots on every eviction. Remember
-  // insertion order directly for long drives and large junction batches.
-  const order=new Uint32Array(26000);
+  const portalWidths=new Map();
+  // Keep the same bounded FIFO for sample objects. During a junction
+  // rebuild millions of indexed reads revisit a small set of stations.
+  // Slot zero denotes a miss and a reused slot evicts exactly one index.
+  const cache=new Array(26000),order=new Uint32Array(cache.length);
+  const slots=new Uint16Array(roadOf.length);
   let cursor=0;
   const transition=24;
   function approach(i,dir,remaining,bore){
@@ -964,12 +966,10 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
       if(typeof key!=='string')return undefined;
       const i=+key;
       if(!Number.isInteger(i)||i<0||i>=target.length)return undefined;
-      if(cache.has(i))return cache.get(i);
-      if(cache.size===order.length)cache.delete(order[cursor]);
-      order[cursor]=i;
-      cursor=(cursor+1)%order.length;
+      if(slots[i])return cache[slots[i]-1];
       const base=i*4,road=roadOf[i],rd=roads[road],t=tangent(i);
       const group=junctions.get(i),section=widths?.sections?.get(i);
+      let grade=section?.y!=null?null:grades?.get(i);
       if(section?.tx!=null)t.set(section.tx,0,section.tz);
       else if(group?.length>=2){
         let next=null,alignment=.85;
@@ -996,7 +996,18 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
              dot*((i===rd._start)===(j===other._start)?1:-1)<-.1)alignment=.1;
           if(a>alignment){alignment=a;next=dot<0?candidate.negate():candidate}
         }
-        if(next)t.add(next).normalize();
+        if(next){
+          t.add(next).normalize();
+          // A way boundary is one physical cross-section. A fading
+          // plane on just one side must not tilt half of the seam.
+          if(spatial&&!section&&group.length===2&&!rd.structure&&(i===rd._start||i===rd._end)){
+            const j=i===group[0]?group[1]:group[0],other=roads[roadOf[j]];
+            if(!other.structure&&!widths?.sections?.has(j)&&(j===other._start||j===other._end)){
+              const a=grades?.get(group[0]),b=grades?.get(group[1]);
+              grade=b&&(!a||b.distance<a.distance)?b:a;
+            }
+          }
+        }
       }
       const blend=widths?.influence[i]||0;
       // Keep sub-centimetre precision at a shared edge in large national coordinates.
@@ -1005,7 +1016,7 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
         w:section?.width??(blend?lerp(rd.w,widths.widthMean[i],blend):rd.w),section,
         lanes:section?.lanes??(blend?lerp(rd.lanes,widths.laneMean[i],blend):rd.lanes),
         patch:intersections?.patches.get(i),leftVerge:vergeAt(2*i),rightVerge:vergeAt(2*i+1),
-        grade:section?.y!=null?null:grades?.get(i),surf:'tarmac',length:positions[base+3],
+        grade,surf:'tarmac',length:positions[base+3],
         // A surveyed deck ends at its mapped abutment. The height threshold
         // only distinguishes estimated bridge approaches from real spans.
         deck:rd.datum?rd.structure===1:!rd.mappedTunnel&&levels[i]>250&&!rd.groundApproach,level:levels[i]*.01,cut:0};
@@ -1022,22 +1033,41 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
         }
       }
       // 路口裁剪结束后再细分。保护共享横断面、分合流、结构出入口与固定的连接点。
-      if(ready&&spatial&&rd.structure===0&&!sample.deck&&!rd.openApproach&&!rd.ring){
-        sample.index=i;sample.between=between;
-        const before=i>rd._start?intersections?.patches.get(i-1):null;
+      if(ready&&spatial){
+        sample.index=i;
+        const {patches,verges}=intersections;
+        const before=i>rd._start?patches.get(i-1):null;
         if(!before&&sample.patch?.complex||before?.complex&&!sample.patch)sample.boundary=sample.patch||before;
-        if(i>rd._start&&i<rd._end&&!group&&!section&&!sample.grade&&!sample.patch&&
-           !intersections?.patches.has(i-1)&&!intersections?.verges.has(2*i)&&!intersections?.verges.has(2*i+1)){
-          RallyRuntime.fitRoadStation(sample,positions,i,rd.denseTerrain?rd:null);
+        // A connected way (including a bridge abutment) may own the
+        // first strip beyond this cut. It needs the same endpoint offsets.
+        if(group?.length===2&&!sample.patch&&!before&&(i===rd._start||i===rd._end)){
+          const j=group[0]===i?group[1]:group[0],other=roads[roadOf[j]];
+          const patch=j===other._start?patches.get(j):j===other._end?patches.get(j-1):null;
+          if(patch?.complex&&Math.abs(positions[4*j+1]-sample.p.y)<.01)sample.boundary=patch;
+        }
+        if(!rd.structure&&!sample.deck&&!rd.openApproach&&!rd.ring){
+          sample.between=between;
+          // Preserve both ends of the first free strip. Moving the next
+          // station after trimming can fold it back across the cut.
+          if(i>rd._start&&i<rd._end&&!group&&!section&&!sample.grade&&!sample.patch&&!before&&
+             !junctions.has(i-1)&&!junctions.has(i+1)&&!patches.has(i+1)&&
+             (i<rd._start+2||!patches.has(i-2))&&!verges.has(2*i)&&!verges.has(2*i+1)){
+            RallyRuntime.fitRoadStation(sample,positions,i,rd.denseTerrain?rd:null);
+          }
         }
       }
-      cache.set(i,sample);
+      if(cache[cursor])slots[order[cursor]]=0;
+      order[cursor]=i;
+      slots[i]=cursor+1;
+      cache[cursor]=sample;
+      cursor=(cursor+1)%cache.length;
       return sample;
     }
   });
-  if(grades&&(spatial&&grades.size||roads.some(r=>r.datum||r.roundabout))){
-    intersections=yield* cityIntersectionSteps(samples,roads,junctions,due);
-    cache.clear();
+  if(spatial||grades&&roads.some(r=>r.datum||r.roundabout)){
+    intersections=yield* cityIntersectionSteps(samples,roads,junctions,due,!!spatial);
+    cache.fill(null);
+    slots.fill(0);
     cursor=0;
   }
   ready=true;

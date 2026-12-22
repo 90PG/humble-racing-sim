@@ -57,14 +57,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     endPanel(grille,outline,true);
     endPanel(grille,outline.map(([x,y])=>[-x,y]).reverse(),true);
   };
-  const hoodLights=(lens,offset=.007)=>{
-    for(const side of [-1,1]){
-      const points=lens.map(([x,z])=>[side*x,carHoodHeight(shape,z)+offset,z]);
-      if(side>0)points.reverse();
-      panel(headlights,points);
-    }
-  };
-  const hoodRectLights=(x,z,w,d)=>hoodLights(rect(x,z,w,d));
 
   function mirrors(x,y,z,material=paint){
     for(const side of [-1,1]){
@@ -213,7 +205,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     }
   };
   if(shape.noseProfile)lampStrip(headlights,carEndLamps(shape,true),true);
-  if(shape.cockpit)lampStrip(taillights,carEndLamps(shape,false),false);
+  if(shape.cockpit&&!shape.mesh)lampStrip(taillights,carEndLamps(shape,false),false);
   switch(type){
     case 's2000':
       // AP1 前期的下进气口两肩较高，尾灯内角贴着行李厢盖收窄。
@@ -245,18 +237,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       }
       endPanel(grille,rect(0,.677,.34,.155),false);
       doorMirrors(.817,.89,.039,paint,1.08);
-      break;
-    case 'nc1':
-    case 'nc':
-      if(type==='nc1'){
-        bumperStrip(grille,[[0,.312,.486],[.27,.312,.486],[.348,.342,.469],[.384,.374,.439]]);
-        bumperStrip(grille,[[.514,.38,.421],[.55,.342,.46],[.606,.344,.457],[.644,.381,.417]]);
-      }else{
-        bumperStrip(grille,[[0,.225,.505],[.27,.225,.505],[.381,.296,.483],[.458,.423,.47]]);
-        bumperStrip(grille,[[.518,.332,.355],[.55,.299,.44],[.691,.296,.453],[.743,.338,.386]]);
-      }
-      endPanel(grille,rect(0,.696,.36,.151),false);
-      doorMirrors(.862,.918,.109);
       break;
     case 'nd':
       bumperStrip(grille,[[0,.244,.476],[.31,.244,.476],[.419,.301,.46],[.489,.398,.438]]);
@@ -352,15 +332,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       doorMirrors(.879,.981,.427,roof);
       break;
     }
-    case 'c6z06':
-      hoodRectLights(.59,2.02,.21,.25);
-      for(const x of [.41,.62])roundLights(x,.745,.078,false);
-      endPanel(grille,rect(0,.53,.42,.165),false);
-      endPanel(grille,[[-.69,.18],[.69,.18],[.61,.34],[-.61,.34]],false);
-      endPanel(taillights,rect(0,.818,.34,.018),false);
-      for(const side of [-1,1])carBox(parent,trim,.17,.081,.12,.948*side,.87,.46);
-      carBox(parent,trim,1.58,.035,.12,0,.884,-2.156);
-      break;
     case 'a3rally':
       endPanel(grille,[[-.36,.414],[.36,.414],[.49,.665],[-.49,.665]],true);
       rectLights(.615,.686,.25,.058,true);
@@ -370,16 +341,25 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'nhw20':
     case 'liftback10':
     case 'evo3':
+    case 'gtir':
     case 'wrxsti':
     case 'wrx':
     case 'gt86':
     case 'sq7':
     case 'x7g07':
+    case 'c6z06':
     case 'cayman987':
     case 'rx8':
+    case 'r32':
+    case 'r34':
+    case 'r35':
     case 'gr86':
+    case 'nc1':
+    case 'nc2':
+    case 'nc':
     case 'gryaris':
     case 'gti7':
+    case 'focusrs':
     case 'golf7r':
     case 'utility16':
     case 'prado14':
@@ -400,6 +380,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'e90323':
     case 'f60jcw':
     case 'f45tourer':
+    case 'vipervx':
     case 'f458italia':
     case 'f458speciale':
     case 'm3g80':
@@ -428,12 +409,17 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       }
       if(mesh.metal){
         const metal=new T.MeshStandardMaterial({color:0x939ea5,roughness:.4,metalness:.58});
-        carFacets(parent,carMeshPart(mesh,'metal'),metal).castShadow=false;
+        const inlay=carFacets(parent,carMeshPart(mesh,'metal'),metal);
+        inlay.name='Metal trim';
+        inlay.castShadow=false;
       }
-      // Speciale 的条纹按机盖、车顶和尾盖的折线分面。车顶条纹随顶板隐藏。
-      if(mesh.blue)for(const [part,roofPart,color] of [['blue','roofBlue',0x244178],['white','roofWhite',0xf1eee4]]){
+      // Speciale 蓝白条纹和 Viper 双白条纹共用材质分组。车顶条纹随顶板隐藏。
+      if(mesh.white)for(const [part,roofPart,color] of [['blue','roofBlue',0x244178],['white','roofWhite',0xf1eee4]]){
+        if(!mesh[part])continue;
         const material=new T.MeshStandardMaterial({color,roughness:.52});
-        carFacets(parent,carMeshPart(mesh,part),material).castShadow=false;
+        const band=carFacets(parent,carMeshPart(mesh,part),material);
+        band.name='Body stripe';
+        band.castShadow=false;
         const stripe=carFacets(parent,carMeshPart(mesh,roofPart),material);
         stripe.castShadow=false;
         stripe.userData.hideInHoodView=true;
@@ -498,28 +484,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         face(housing,...outer);
       }
       carFacets(parent,housing,paint);
-      break;
-    }
-    case 'gtir': {
-      // RNN14 has rectangular lamps tucked into the wide front wings. Keep
-      // each lens on one flat plane so the outer corner remains visible.
-      bumperStrip(headlights,[[.36,.553,.7],[.736,.557,.701],[.827,.574,.685]]);
-      bumperStrip(grille,[[0,.554,.697],[.344,.554,.697]]);
-      bumperStrip(grille,[[0,.231,.426],[.37,.231,.426],[.405,.25,.416]]);
-      bumperStrip(grille,[[.48,.254,.401],[.71,.254,.401]]);
-      bumperStrip(taillights,[[.315,.649,.824],[.48,.649,.824],[.76,.649,.824],[.838,.672,.817]],false);
-      bumperStrip(grille,[[0,.642,.83],[.303,.642,.83]],false);
-      mirrors(.852,.927,.493);
-      // Top-mounted intercooler scoop and the two flanking bonnet vents.
-      carBox(parent,paint,.602,.104,.556,0,.826,1.331).rotation.x=-.035;
-      carBox(parent,trim,.516,.067,.016,0,.834,1.61);
-      wing=new T.Group();
-      carBox(wing,paint,1.396,.073,.36,0,1.396,-1.598).rotation.x=.123;
-      for(const side of [-1,1]){
-        carBox(parent,trim,.167,.017,.324,side*.484,.817,1.376).rotation.x=.052;
-        carBox(wing,paint,.103,.157,.23,side*.622,1.314,-1.549).rotation.x=-.35;
-        carBox(parent,paint,.056,.092,1.63,side*.824,.191,0);
-      }
       break;
     }
     case 'city13':

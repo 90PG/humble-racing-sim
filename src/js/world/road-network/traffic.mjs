@@ -14,10 +14,10 @@ import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 // 商用车与拖拉机按新西兰路面占比取稀有值：房车与巴士高于跑车、低于私家车；
 // 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
 export const trafficValues={
-  e60535d:31,cl7:39,r53:26,e46330ci:35,e46330cd:42,e82135i:43,nb1:23,nb8:24,nc1:25,nc:27,
-  nd:34,gti7:22,golf7r:38,prado14:30,dc5:58,eg6:32,gtir:75,evo3:88,e87120i:20,
+  e60535d:31,cl7:39,r53:26,e46330ci:35,e46330cd:42,e82135i:43,nb1:23,nb8:24,nc1:25,nc2:54,nc:54,
+  nd:34,gti7:22,golf7r:38,focusrs:49,prado14:30,dc5:58,eg6:32,gtir:75,evo3:88,e87120i:20,
   r1:149,cf450sr:66,zx820rr:122,
-  gt93:105,tour01:37,sport95:115,saloon03:49,majesta04:45,grs184:56,
+  gt93:105,tour01:37,r32:98,r34:220,r35:145,sport95:115,saloon03:49,majesta04:45,grs184:56,
   // 两代各占原普锐斯车流权重的一半。
   hybrid12:9,nhw20:22,liftback10:22,city13:7,zc31s:1,utility16:19,
   sedan05:7,pickup15:17,van20:14,hiace200:7,f45tourer:18,f60jcw:32,e90:20,e90323:16,na6:48,na8:48,
@@ -25,7 +25,7 @@ export const trafficValues={
   campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
   ek9:35,fd2:48,wrxsti:38,wrx:40,cayman987:16,gt86:30,gr86:42,rx8:46,gryaris:48,s2000:53,broncoraptor:92,
   fit01:24,fit08:26,fit14:28,fit20:30,
-  c6z06:95,m3g80:110,sq7:97,x7g07:82,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
+  c6z06:95,vipervx:285,m3g80:110,sq7:97,x7g07:82,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
 };
 let totalWeight=0;
 const fleet=Object.entries(trafficValues).map(([type,value])=>{

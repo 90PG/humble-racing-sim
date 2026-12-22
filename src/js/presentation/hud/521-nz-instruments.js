@@ -16,9 +16,11 @@ const VEHICLE_FACES={
   nb1:          {layout:'twin',speed:180,tach:8,accent:'#abdda7',needle:'#f36245',ink:'#f5f7e5'},
   nb8:          {layout:'ivory',speed:180,tach:8,accent:'#fb9059',needle:'#ea553d'},
   nc1:          {layout:'twin',speed:180,tach:8,accent:'#ff9162',needle:'#ff5845',ring:'steel',start:-122},
+  nc2:          {layout:'twin',speed:180,tach:8,accent:'#ff9c64',needle:'#ff5947',ring:'steel',start:-123},
   nc:           {layout:'twin',speed:180,tach:8,accent:'#ffa267',needle:'#ff6049',ring:'steel',start:-123},
   nd:           {layout:'triple',speed:240,tach:8,accent:'#f9eeec',needle:'#ff463c',ring:'steel'},
   gti7:         {layout:'twin',speed:280,tach:8,accent:'#ff4246',needle:'#ff484c',ring:'steel',start:-132},
+  focusrs:      {layout:'twin',speed:300,tach:8,accent:'#21aafa',needle:'#57c6ff',ring:'steel',start:-132},
   golf7r:       {layout:'twin',speed:320,tach:8,accent:'#5db0ff',needle:'#428fff',ring:'steel',start:-132},
   prado14:      {layout:'twin',speed:180,tach:7,accent:'#b0dfff',needle:'#fb7452',ring:'band',start:-136},
   gtir:        {layout:'twin',speed:180,tach:9,accent:'#ff9357',ink:'#fafafa',needle:'#ff5228',start:-126},
@@ -26,6 +28,7 @@ const VEHICLE_FACES={
   r1:           {layout:'arc',tach:15,accent:'#87c9ff'},
   cf450sr:      {layout:'inverse',tach:12,accent:'#65f0eb'},
   zx820rr:      {layout:'arc',tach:14,accent:'#ff7864'},
+  vipervx:      {layout:'viper',speed:360,tach:7,accent:'#609bff',needle:'#ff5047',italic:true},
   c6z06:        {layout:'corvette',speed:340,tach:8,accent:'#9be4ff',italic:true},
   f458italia:   {layout:'italia',speed:360,tach:10,accent:'#f9bb40'},
   f458speciale: {layout:'speciale',speed:360,tach:10,accent:'#ffe43b'},
@@ -83,6 +86,9 @@ const VEHICLE_FACES={
   utility16:    {layout:'triple',speed:220,tach:8,accent:'#80c6ff',ring:'band'},
   gt93:         {layout:'supra',speed:180,tach:8,accent:'#e9af77',ink:'#fff6df',needle:'#ff8957'},
   tour01:       {layout:'triple',speed:180,tach:8,accent:'#e1c996',ring:'steel',flip:true},
+  r32:          {layout:'twin',speed:180,tach:10,ink:'#d6e5dc',accent:'#cbe2d1',needle:'#ff7646',flip:true,start:-135},
+  r34:          {layout:'twin',speed:180,tach:10,ink:'#f1f2f2',accent:'#ddeaff',needle:'#ff5339',flip:true,italic:true,start:-136},
+  r35:          {layout:'triple',speed:340,tach:8,accent:'#ff684b',ink:'#eef1f2',needle:'#ff472b',ring:'steel'},
   sport95:      {layout:'twin',speed:180,tach:10,accent:'#e0e6d4',ink:'#e5ecdb',needle:'#ff7348',start:-138,flip:true,italic:true},
   saloon03:     {layout:'ivory',speed:320,tach:8,accent:'#e9e3cd'},
   grs184:       {layout:'twin',speed:180,tach:8,accent:'#e5eeff',needle:'#ff4939',ink:'#f2f6ff',flip:true,start:-120,ring:'steel'},
@@ -209,6 +215,11 @@ function vehicleInstrumentFace(face,spec,compact=false){
     const sport=layout==='speciale',yellow=layout==='italia'||sport,bronco=layout==='baja';
     let s=dial('tach',180,66,64,{base:yellow?accent:dark,fg:yellow?dark:paper,pointer:yellow?dark:needle,
       start:yellow?-180:-144,end:yellow?100:144,ring:yellow?'steel':'band',units:false});
+    if(layout==='viper'){
+      return s+dial('road',55,66,47,{units:false,ring:'steel',start:-136,end:136})+
+        disc(55,66,24,dark)+velocity(55,70,24)+disc(180,66,27,dark)+gear(180,67,36)+
+        path('M259 40h86M259 92h86',accent,2)+revs(302,70,ink);
+    }
     if(layout==='rotary'){
       return s+disc(180,66,30,dark)+velocity(180,72,29)+disc(60,66,45,dark)+disc(300,66,45,dark)+
         gear(60,68,38)+revs(300,70,accent);
@@ -384,7 +395,7 @@ function vehicleInstrumentFace(face,spec,compact=false){
       break;
     case 'corvette':case 'twin':case 'diesel':case 'shogun':art=paired();break;
     case 'triple':case 'ivory':case 'supra':case 'screamer':art=triple();break;
-    case 'italia':case 'speciale':case 'baja':case 'boxer':case 'rotary':art=central();break;
+    case 'italia':case 'speciale':case 'viper':case 'baja':case 'boxer':case 'rotary':art=central();break;
     case 'arc':case 'lcd':case 'inverse':art=lcd();break;
     case 'sportbike':case 'adventure':case 'roundLcd':case 'tractor':art=bike();break;
     case 'power':case 'aqua':case 'prius':art=electric();break;

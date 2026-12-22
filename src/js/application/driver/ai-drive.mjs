@@ -27,6 +27,9 @@ function roamDrive(dt){
   if(route!==roamCtl.rt){
     nav.pilot=null;
     roamCtl.rt=route;roamCtl.uN=0;roamCtl.uprog=cum[p0];roamCtl.upT=0;
+    // Distances and elapsed deviation time belong to the previous route.
+    // Do not let a reroute immediately reset or skip the new first leg.
+    roamCtl.rprog=cum[p0];roamCtl.offLineT=roamCtl.offT=roamCtl.resetN=0;
     roamCtl.uT=roamCtl.stuckT=roamCtl.revT=roamCtl.lowT=roamCtl.tries=0;
   }
   st.reverseRequest=false;

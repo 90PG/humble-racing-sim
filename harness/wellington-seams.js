@@ -12,7 +12,7 @@ const code=[
   world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),
   fs.existsSync('src/data/nz-landmark-dem.js')?read('data/nz-landmark-dem'):'',
   'const FINE_CELL=2.5,samplesNear=citySamplesNear;',
-  'const settings={traffic:0};',
+  'const settings={traffic:0},stream=null;',
   nation.slice(0,nation.indexOf('  return N;')),
   `N.landmarkGround=(track,detail,x,z,cell,radius)=>{
     game.track=track;ROAM_ROADS=track.roads;
@@ -34,7 +34,7 @@ const code=[
     }
     return {low,high,actual,clearance:Number.isFinite(clearance)?clearance:null};
   };`,
-  'return Object.assign(N,{game,cityIntersectionHeight,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
+  'return Object.assign(N,{game,citySamplesNear,cityRoadHeight,cityOuterHalfWidth,cityShoulderDrop,layeredRoadHeight,cityIntersectionHeight,desired,prefDistance,projectNz,mergedMap,refreshLayers,buildTrack,buildCityOverlay,cityToNation,decodeRoute,nationPackLoad,near(t,x,z){game.track=t;ROAM_ROADS=t.roads;return cityNearest(x,z)},route(t,a,b){game.track=t;ROAM_ROADS=t.roads;return cityNavPath(a,b)}});}',
   'const nav={};',['--grades','--bridges','--landmarks'].some(arg=>process.argv.includes(arg))?read('data/nz'):'const NZ_INDEX=[];',
   'return {api:Object.assign(CITY_API.wellington,{gzip:WELLINGTON_MAP_GZIP}),N:makeNationWorld({key:"nz",index:NZ_INDEX,aeqd:{lat0:-41.5,lon0:172.8}}),nationDecodePack,nationAeqdToGeo};'
 ].join('\n');
@@ -403,8 +403,7 @@ async function checkPaekakariki(){
   }
 }
 
-async function localTrack(x,z,radius){
-  const detail=localDem(x,z);
+function localRoads(x,z,radius,detail){
   const map=N.mergedMap(false,x,z,(a,b)=>N.terrain(a,b,detail));
   // Preserve whole ways with their approaches and original junction keys.
   map.roads=map.roads.filter(r=>{
@@ -413,8 +412,50 @@ async function localTrack(x,z,radius){
     return false;
   });
   map.buildings=[];
+  return map;
+}
+
+async function localTrack(x,z,radius){
+  const detail=localDem(x,z),map=localRoads(x,z,radius,detail);
   await attachPavement(map,x,z);
   return N.buildTrack(map,detail);
+}
+
+// The two carriageways of Ruahine Street used to give the same wheel
+// different answers just beyond the patch. Exercise both the open height
+// query and the reference-height cap used by a vehicle on the eastern arm.
+function checkRuahine(track){
+  const road=track.roads.find(r=>r.id===41378433);
+  assert(road&&road.label==='Ruahine Street');
+  N.near(track,166425,-19045);
+  const steps=[];
+  for(const ref of [null,24.28]){
+    let peak=0;
+    for(const x of [166417,166418,166419]){
+      let last;
+      for(let j=-60;j<=40;j++){
+        const z=-19049+j/20;
+        const y=N.layeredRoadHeight(x,z,road._start,ref,track,-Infinity,false);
+        assert(Number.isFinite(y),'no Ruahine pavement at '+[x,z,ref]);
+        if(last!=null)peak=Math.max(peak,Math.abs(y-last));
+        last=y;
+      }
+    }
+    steps.push(peak);
+  }
+  console.log({ruahineMaxStep:steps});
+  assert(Math.max(...steps)<.016,'Ruahine wheel height changes too quickly');
+}
+
+async function ruahineWindows(){
+  N.dem900=load('dem-900');
+  const x=166425,z=-19045;
+  for(const dense of [false,true]){
+    const map=localRoads(x,z,2500,null);
+    if(dense)map.profileCenter={x,z};
+    const {track}=await N.buildTrack(map);
+    checkRuahine(track);
+  }
 }
 
 // Test the finished pavement, including the Wellington boundary, short
@@ -630,14 +671,48 @@ async function auditRoadGrades(){
 
 async function scanNation(){
   const stats=[],issues=[];
+  const junctions=process.argv.includes('--scan-junctions');
+  const file=process.argv[process.argv.indexOf(junctions?'--scan-junctions':'--scan-nz')+1];
+  assert(file&&!file.startsWith('--'),'specify the output JSON file after the scan flag');
+  const regions=require('../tools/nz-regions.json').prefectures;
+  const region=process.argv.indexOf('--region');
+  let all=region<0?regions:regions.filter(r=>r.id===process.argv[region+1]);
+  assert(all.length,'unknown NZ region');
+  if(junctions&&process.argv.includes('--dense')){
+    const index=new Function(read('data/nz')+';return NZ_INDEX;')();
+    const from=process.argv.indexOf('--from');
+    const baseline=from<0?null:JSON.parse(fs.readFileSync(process.argv[from+1],'utf8'));
+    const windows=require('./nz-junction-scan').junctionWindows(index,baseline);
+    const ids=new Set(all.map(r=>r.id));
+    all=windows.filter(w=>ids.has(w.id));
+    assert(all.length,'no junction windows selected');
+  }
   N.dem900=load('dem-900');
-  for(const {id} of require('../tools/nz-regions.json').prefectures){
-    N.resident=[id];N.packs.clear();
-    const pack=load(id);
-    N.packs.set(id,pack);N.refreshLayers();
-    const map=N.mergedMap(true,0,0);
+  let resident;
+  for(const {id,center} of all){
+    if(resident!==id){
+      resident=id;
+      N.resident=[id];N.packs.clear();
+      N.packs.set(id,load(id));N.refreshLayers();
+    }
+    const map=center?localRoads(...center,2000,null):N.mergedMap(true,0,0);
+    if(center)map.profileCenter={x:center[0],z:center[1]};
     const {track:t}=await N.buildTrack(map);
-    const local=new Set(pack.roads.map(row=>row[0])),P=t.positions;
+    if(process.argv.includes('--nav-layers'))console.log(id,'navigation layer pairs',checkNavLayers(t));
+    const local=new Set(N.packs.get(id).roads.map(row=>row[0])),P=t.positions;
+    if(junctions){
+      const scan=require('./nz-junction-scan').scanJunctions(t,N,r=>{
+        if(!center)return local.has(r.id)||map.datumRows.has(map.roads[r._ri]);
+        // Audit the interior, leaving a buffer for intersecting ways.
+        for(let i=r._start;i<=r._end;i++)
+          if(Math.max(Math.abs(P[4*i]-center[0]),Math.abs(P[4*i+2]-center[1]))<1500)return true;
+        return false;
+      });
+      stats.push({id,center,...scan.stats});console.log(JSON.stringify(stats.at(-1)));
+      for(const issue of scan.issues)issues.push({id,center,...issue});
+      fs.writeFileSync(file,JSON.stringify({stats,issues}));
+      continue;
+    }
     const s={id,roads:0,segments:0,steep:0,jumps:0,gaps:0};
     for(const r of t.roads){
       if(!local.has(r.id)&&!map.datumRows.has(map.roads[r._ri]))continue;
@@ -671,8 +746,44 @@ async function scanNation(){
       }
     }
     stats.push(s);console.log(JSON.stringify(s));
-    fs.writeFileSync(process.argv[process.argv.indexOf('--scan-nz')+1],JSON.stringify({stats,issues}));
+    fs.writeFileSync(file,JSON.stringify({stats,issues}));
   }
+  if(process.argv.includes('--strict'))assert.equal(issues.length,0,'see '+file+' for road surface issues');
+}
+
+// Stress the global recovery search with real, closely stacked stations.
+// The route is synthetic: put both candidates outside the local pointer
+// window and vary their indices to exercise every previous stride offset.
+function checkNavLayers(track){
+  const {createRoamNav}=require('../src/js/world/road-network/roam-nav.mjs');
+  const car={speed:0},api=createRoamNav({game:{car,track}}),{nav}=api;
+  const route=Array.from({length:400},(_,i)=>i);
+  const far={x:1e8,y:0,z:1e8},points=route.map(()=>far);
+  Object.assign(nav,{points,route,cum:route,total:399,hd:route.map(()=>0),active:true});
+  const P=track.positions,near=[];
+  const pos=i=>({x:P[4*i],y:P[4*i+1],z:P[4*i+2]});
+  let pairs=0;
+  for(const rd of track.roads){
+    if(!rd.structure)continue;
+    for(let i=rd._start;i<=rd._end;i++){
+      const a=pos(i);
+      for(const j of N.citySamplesNear(a.x,a.z,6,near,track)){
+        if(track.roads[track.roadOf[j]].structure)continue;
+        const b=pos(j);
+        if(Math.abs(a.y-b.y)<4||Math.hypot(a.x-b.x,a.z-b.z)>6)continue;
+        const u=250+pairs%5,v=312+pairs%5;
+        points[u]=a;points[v]=b;
+        for(const k of [u,v]){
+          car.position=points[k];nav.ptr=0;nav.hudT=0;
+          api.navUpdate(1/60);
+          assert.equal(nav.ptr,k,'wrong deck near '+a.x+','+a.z);
+        }
+        points[u]=points[v]=far;
+        pairs++;
+      }
+    }
+  }
+  return pairs;
 }
 
 async function checkNationalStructures(){
@@ -895,6 +1006,7 @@ async function checkTinakori(){
 }
 
 async function main(){
+  if(process.argv.includes('--ruahine'))return ruahineWindows();
   if(process.argv.includes('--tinakori'))return checkTinakori();
   if(process.argv.includes('--paekakariki'))return checkPaekakariki();
   if(process.argv.includes('--hills'))return auditHillProfiles();
@@ -1073,7 +1185,7 @@ async function main(){
   }
   if(process.argv.includes('--landmarks'))return auditLandmarks();
   if(process.argv.includes('--bridges'))return auditBridgeDecks();
-  if(process.argv.includes('--scan-nz'))return scanNation();
+  if(process.argv.includes('--scan-nz')||process.argv.includes('--scan-junctions'))return scanNation();
   if(process.argv.includes('--grades'))return auditRoadGrades();
   if(process.argv.includes('--national'))return checkNationalStructures();
   const map=N.mergedMap(true,0,0),{joins,unmatched}=inspect(map);
@@ -1094,6 +1206,7 @@ async function main(){
   const forks=checkWellingtonProfiles(track);
   checkTransmissionGully(track);
   checkJunctionSurfaces(track,'Wellington');
+  checkRuahine(track);
   let paths=0,grade=0;
   const windows=new Map();
   for(const a of joins){
