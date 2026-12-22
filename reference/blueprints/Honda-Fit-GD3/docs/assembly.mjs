@@ -11,16 +11,19 @@ const T=new Function('window',source+';return window.THREE')({});
 bindThree(T);
 const game=new GameContext();
 game.scene=new T.Scene();
-const {CAR_SPECS,resetPowertrain}=game.simulation;
+const {CAR_SPECS,resetPowertrain,rimDesigns,wheelFace,applySpec,wheelChange,wheelSets}=game.simulation;
+const face=id=>rimDesigns[wheelFace(CAR_SPECS[id],game.settings.setup[id].rimStyle)];
 const {makeCar}=createCarObject({
   game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
-  carColorOf:(id,part)=>part==='rim'?CAR_SHAPES[id].rimColor:CAR_SPECS[id].paintColor,
+  carColorOf:(id,part)=>part==='rim'?(face(id).color??CAR_SHAPES[id].rimColor):CAR_SPECS[id].paintColor,
   contactShadow:()=>new T.Texture()
 });
 const out=process.argv[2];
 mkdirSync(out,{recursive:true});
 for(const id of ['fit01','fit08','fit14','fit20']){
-  const {shell,wheelsGroup,paint,roof,rim}=makeCar(id,true).models[id];
+  applySpec(id);
+  const car=makeCar(id,true);
+  const {shell,wheelsGroup,paint,roof,rim}=car.models[id];
   const mesh=CAR_SHAPES[id].mesh;
   const remaining=new Set(Object.keys(mesh).filter(k=>k!=='xyz'&&k!=='glassNormals'));
   const p=new T.Vector3();
@@ -50,16 +53,30 @@ for(const id of ['fit01','fit08','fit14','fit20']){
   assert.equal(remaining.size,0,'missing groups: '+[...remaining]);
   assert.ok(count<=500,id+' body budget exceeded');
   console.log(id,count,'triangles, max error (mm)',errorMm);
-  const assembled=new T.Group();
-  assembled.add(shell.clone(),wheelsGroup.clone());
-  // Object3D.toJSON serializes local matrices without updating the pivots.
-  assembled.updateMatrixWorld(true);
-  for(const wheel of assembled.children[1].children){
-    const centre=new T.Vector3().setFromMatrixPosition(wheel.matrix);
-    assert.ok(Math.abs(Math.abs(centre.z)*2-CAR_SPECS[id].wheelbase)<1e-5);
-    assert.ok(centre.y>.28&&Math.abs(centre.x)>.7);
+  function save(){
+    const assembled=new T.Group(),sp=CAR_SPECS[id],{letter,oemName}=face(id);
+    assembled.add(shell.clone(),wheelsGroup.clone());
+    // Object3D.toJSON serializes local matrices without updating the pivots.
+    assembled.updateMatrixWorld(true);
+    for(const pivot of assembled.children[1].children){
+      const centre=new T.Vector3().setFromMatrixPosition(pivot.matrix);
+      const axle=sp.wheelFit.axles[centre.z>0?0:1];
+      assert.ok(Math.abs(Math.abs(centre.z)*2-sp.wheelbase)<1e-5);
+      assert.ok(Math.abs(centre.y-axle.radius)<1e-5&&Math.abs(Math.abs(centre.x)-axle.halfTrack)<1e-5);
+    }
+    const {inches,j,size}=sp.wheelFit.axles[0];
+    writeFileSync(join(out,id+(letter==='A'?'-scene':'-standard')+'.json'),JSON.stringify({
+      model:assembled.toJSON(),paint:paint.uuid,roof:roof.uuid,rim:rim.uuid,count,
+      wheel:{letter,oemName,inches,j,size}
+    }));
   }
-  writeFileSync(join(out,id+'-scene.json'),JSON.stringify({
-    model:assembled.toJSON(),paint:paint.uuid,roof:roof.uuid,rim:rim.uuid,count
-  }));
+  save();
+  if(id==='fit01'||id==='fit20'){
+    const sp=CAR_SPECS[id],setup=game.settings.setup[id];
+    const smaller=wheelChange(sp,setup,'rimStep',-1);
+    Object.assign(setup,{rimStyle:25,setIdx:wheelSets(sp,false).indexOf(smaller)});
+    applySpec(id);
+    car.syncWheels(id);
+    save();
+  }
 }

@@ -204,7 +204,8 @@ function wheelControls(type){
   const steps=[...new Set(sets.map(s=>s.rimStep))].sort((a,b)=>a-b);
   const diameters=steps.map(step=>[step,pair(sets[0].axles.map(a=>(a.inches+step)+'″'))]);
   const tyres=sets.flatMap((set,i)=>set.rimStep===setup.rimStep?[[i,pair(set.axles.map(a=>a.size))]]:[]);
-  const current=sets.findIndex(s=>s.rimStep===setup.rimStep&&s.wF===setup.wF&&s.wR===setup.wR);
+  // setIdx is in the unfiltered catalogue. Free width adjustments do not select a tyre package.
+  const current=sets.indexOf(sim.wheelSets(sp,false)[setup.setIdx]);
   const rim=(a,i)=>select(i?'rimR':'rimF',i?'wheel.rearRim':'wheel.frontRim',a.choices.map(j=>[j,j+'J']),a.j);
   const stats=axles.map((a,i)=>{
     const delta=100*(a.ratio-1);

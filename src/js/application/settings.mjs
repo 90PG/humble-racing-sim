@@ -41,8 +41,40 @@ function defaults(touch){
     autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
-    stageV2:true, assistV2:true, tireOemV2:true,
+    stageV2:true, assistV2:true, tireOemV2:true, fitWheelsV2:true,
   };
+}
+
+// Old catalogue order. Each row gives the pre-setIdx tuple (rimStep, wF, wR)
+// followed by the matching index after the GD3 and GS4 moved up one inch.
+const fitWheelMigration={
+  fit01:[[0,0,0,1],[0,1,1,2],[1,1,1,0],[1,2,2,3],
+         [0,0,1,5],[0,1,0,6],[1,1,2,4],[1,2,1,7]],
+  // 195/55 R15 and 185/50 R16 fall outside the new diameter limit.
+  // Use 195/60 R15 or 185/55 R16, keeping mixed 15s on the HOME pair.
+  fit20:[[0,0,0,1],[0,-1,-1,2],[0,1,1,3],[1,0,0,0],
+         [0,0,-1,6],[0,0,1,1],[0,-1,0,7],[0,1,0,1]]
+};
+function migrateFitWheels(id,setup){
+  const rows=fitWheelMigration[id];
+  const old=setup.setIdx==null
+    ?rows.find(([step,f,r])=>step===setup.rimStep&&f===setup.wF&&r===setup.wR)
+    :rows[setup.setIdx];
+  if(!old)return;
+  if(setup.setIdx==null)setup.wF=setup.wR=0;
+  // Move stock cars to the sport package. Preserve explicit width and J changes.
+  if(old===rows[0]&&!setup.wF&&!setup.wR&&!setup.rimF&&!setup.rimR){
+    setup.rimStep=setup.setIdx=0;
+    return;
+  }
+  const [step,f,r,index]=old;
+  setup.setIdx=index;
+  setup.rimStep=step-1;
+  if(id==='fit20'&&f!==r&&index===1){
+    // Retain the wider axle of the discontinued mixed 185/195 pairs.
+    setup.wF=Math.min(SETUP_FIELDS.wF[1],setup.wF+f);
+    setup.wR=Math.min(SETUP_FIELDS.wR[1],setup.wR+r);
+  }
 }
 
 function migrate(saved){
@@ -102,6 +134,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       setup.rimStep-=2;
       setup.setIdx=-setup.rimStep||0;
     }
+    if(!s.fitWheelsV2&&fitWheelMigration[id])migrateFitWheels(id,setup);
     // 旧默认值 1 与漏写版本标记的手选 1 无法区分，保留其余明确的选择。
     if(!s.tireOemV2 && setup.tire===1) setup.tire=-1;
     for(const [key,max] of Object.entries(UPGRADE_MAXES)){

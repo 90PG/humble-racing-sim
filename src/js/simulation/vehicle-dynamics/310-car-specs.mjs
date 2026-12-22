@@ -889,8 +889,9 @@ export function createPowertrain(context){
     fit01:{
       id:'fit01',name:'本田 Fit 1.5W（GD3，2004）',tag:'本田 Fit 1.5W（GD3，2004）',cyl:4,drive:'fwd',
       paintColor:0x7fa08e,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.45,bodyLength:3.845,mass:1000,brakeForce:14200,cgHeight:.515,wheelR:.2916,maxSteer:.6,wdF:.63,bal:.04,tw:1.45,axleTracks:[1.455,1.445],rollF:.62,
-      tyreW:[175,175],tyreProfile:[[65,14],[65,14]],tire:1,
+      // 1.5W 和 1.5S 共用的 15 英寸选装轮组，按该列的轮距定位。
+      wheelbase:2.45,bodyLength:3.845,mass:1000,brakeForce:14200,cgHeight:.515,wheelR:.29225,maxSteer:.6,wdF:.63,bal:.04,tw:1.435,axleTracks:[1.44,1.43],rollF:.62,
+      tyreW:[185,185],tyreProfile:[[55,15],[55,15]],tire:1,
       maxRpm:6800,redline:6600,shiftUp:6300,shiftDn:2600,idleRpm:800,launchRpm:2900,pedalRate:12,shiftTime:.22,
       gears:[3.142,1.750,1.241,.969,.756],final:4.111,reverseRatio:3.230*4.111,
       torqueCurve:[[800,116],[1800,128],[3200,137],[4800,143],[5800,133.2],[6400,118],[6800,100]],
@@ -922,8 +923,9 @@ export function createPowertrain(context){
     fit20:{
       id:'fit20',name:'本田 Fit 1.5 HOME（GS4，2022）',tag:'本田 Fit 1.5 HOME（GS4，2022）',cyl:4,drive:'fwd',
       paintColor:0x4a7d99,caliperColor:0x73787a,rideLift:0,
-      wheelbase:2.53,bodyLength:3.995,mass:1090,brakeForce:17200,cgHeight:.49,wheelR:.3015,maxSteer:.58,wdF:.615,bal:.05,tw:1.48,axleTracks:[1.485,1.475],rollF:.585,
-      tyreW:[185,185],tyreProfile:[[60,15],[60,15]],tire:1,
+      // HOME 车身搭配同代日规汽油 RS 的 16 英寸轮组和轮胎。
+      wheelbase:2.53,bodyLength:3.995,mass:1090,brakeForce:17200,cgHeight:.49,wheelR:.30495,maxSteer:.58,wdF:.615,bal:.05,tw:1.48,axleTracks:[1.485,1.475],rollF:.585,
+      tyreW:[185,185],tyreProfile:[[55,16],[55,16]],tire:1,
       maxRpm:7100,redline:6850,idleRpm:800,launchRpm:2500,pedalRate:10,
       gears:[2.526],final:4.992,cvt:{min:.408,reverseMax:2.706,reverseMin:1.466,cruiseRpm:1250,powerRpm:6600},
       torqueCurve:[[800,110],[1800,125],[3200,136],[4300,142],[5400,138],[6600,125.6],[7100,105]],

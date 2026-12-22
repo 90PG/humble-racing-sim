@@ -400,7 +400,11 @@ test('tyres, single-track wheels and tandem axles match the contact model',()=>{
       mm(size.x,width,label+' section width');
       mm(size.y,diameter,label+' diameter');
       mm(size.z,diameter,label+' diameter');
-      mm(alloy.y,rim*25.4,label+' rim');
+      // Nominal diameter runs through the bead seats, below any visible flange.
+      const flange=game.simulation.rimDesigns[game.simulation.wheelFace(sp,0)].flangeHeight??0;
+      mm(2*factoryWheel(sp,axle).rimRadius,rim*25.4,label+' nominal rim');
+      mm(alloy.y-2*flange,rim*25.4,label+' rim');
+      assert.ok(alloy.y<size.y,label+' tyre outside flange');
       mm(alloy.x,factoryWheel(sp,axle).j*25.4,label+' rim width');
       assert.ok(alloy.x<=size.x,label+' rim within sidewalls');
       mm(bounds.min.y,0,label+' ground');
@@ -1595,8 +1599,8 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     golf7r:[[1132,1097],[329,302],[-1680,-1642],[-1926,-1894]],
     e87120i:[[907,871],[210,165],[-1754,-1723],[-2023,-1977]],
     r53:[[930,890],[505,400],[-1310,-1240],[-1575,-1540]],
-    fit01:[[1312,1261],[363,311],[-1590,-1540],[-1808,-1800]],
-    fit08:[[1465,1418],[335,284],[-1600,-1600],[-1812,-1778]],
+    fit01:[[1220,1159],[363,311],[-1590,-1540],[-1808,-1800]],
+    fit08:[[1292,1249],[335,284],[-1600,-1600],[-1812,-1778]],
     fit14:[[1332,1297],[312,240],[-1725,-1675],[-1795,-1769]],
     fit20:[[1308,1265],[317,258],[-1500,-1500],[-1857,-1825]],
   };
@@ -1606,8 +1610,10 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     shell.updateMatrixWorld(true);
     // Inspect the roof surface underneath the independently painted stripe.
     const vaScreen=vaModels.includes(id);
+    // The early Fits have an exposed wiper tray between the bonnet and the screen.
+    const fitBonnet={fit01:[1312,1261],fit08:[1465,1418]}[id];
     // On the Pulsar, look under the removable visor for the top edge of the rear glass.
-    const shellParts=shell.children.filter(p=>p===shell.children[0]||((id==='liftback10'||vaScreen)&&p===shell.children[1])||
+    const shellParts=shell.children.filter(p=>p===shell.children[0]||((id==='liftback10'||vaScreen||fitBonnet)&&p===shell.children[1])||
       p.userData.hideInHoodView&&p.name!=='Roof stripe'&&!(id==='gtir'&&p===models[id].factoryWing));
     const visible=(x,z)=>{
       ray.ray.origin.set(x/1000,2,z/1000);
@@ -1615,18 +1621,18 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     };
     const glass=visible(0,650);
     assert.ok(glass&&glass!==paint&&glass!==roof,id+' missing windscreen');
-    if(vaScreen){
+    if(vaScreen||fitBonnet){
       const black=shell.children[1].material;
       assert.notEqual(glass,black);
       // Check both paint seams independently of the two glass edges.
       for(const x of [-400,0,400]){
-        const bonnet=x===0?1255:1240,header=x===0?290:270;
+        const bonnet=(fitBonnet??[1255,1240])[x===0?0:1],header=x===0?290:270;
         assert.ok(visible(x,bonnet+20)===paint&&visible(x,bonnet-20)===black,id+' scuttle at '+x);
-        assert.ok(visible(x,header+20)===black&&visible(x,header-20)===roof,id+' header at '+x);
+        if(vaScreen)assert.ok(visible(x,header+20)===black&&visible(x,header-20)===roof,id+' header at '+x);
       }
     }
     for(const [i,[center,outer]] of stations[id].entries()){
-      const trim=(i===3&&id==='liftback10')||(i<2&&vaScreen)?shell.children[1].material:
+      const trim=(i===3&&id==='liftback10')||(i<2&&vaScreen)||(i===0&&fitBonnet)?shell.children[1].material:
         i===0||i===3||(id==='ek9'&&i===2)?paint:roof;
       const margin=i%2?25:-25;
       for(const x of [-400,0,400]){

@@ -9,10 +9,9 @@ import {carMesh} from "./car-mesh-kit.mjs";
 export const DRIVING_WHEEL_SEGMENTS=32;
 
 // The spinning alloy is a single indexed mesh. Local +Y points out of the car.
-// The spinning alloy is a single indexed mesh. Local +Y points out of the car.
 // Radii and spoke widths are relative to the rim. Axial clearances are in metres.
-export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
-  const {count,sections,paired,hub=.32,lip=.085,step=.018,dish=.073,cap=.137,bolts=0}=design;
+export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadius=radius){
+  const {count,sections,paired,hub=.32,lip=.085,step=.018,dish=.073,cap=.137,bolts=0,pcd}=design;
   const seat=width/2,edge=1-lip,turn=Math.PI*2;
   const faceY=Math.min(seat-.004,Math.max(.044,seat-.004-step*radius));
   // Bike spokes sit between the braking surfaces on the two sides.
@@ -45,7 +44,12 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   const barrel=inner/radius;
   band(barrel,-seat,barrel,faceY-.011,.29);
   band(1,-seat,barrel,-seat,.5);
-  band(1,seat-.003,1,-seat,.64);
+  if(beadRadius<radius){
+    const bead=beadRadius/radius;
+    band(1,seat-.003,bead,seat-.009,.64);
+    band(bead,seat-.009,bead,.009-seat,.64);
+    band(bead,.009-seat,1,-seat,.64);
+  }else band(1,seat-.003,1,-seat,.64);
   band(edge,bike?-.009:faceY-.011,edge,faceY,.42);
   band(barrel,faceY-.011,edge,faceY-.011,.54);
   const shelf=bolts?1-lip*.41:edge+lip*.19;
@@ -66,11 +70,29 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
   // Only the two thin front lands are diamond cut. The sides and central
   // arm retain the selected wheel finish, using the existing paint mask.
   const machined=[[-1,-.012,.24],[-1,-.002,.46],[-.56,0,.83,0],[.56,0,.83,0],[1,-.002,.46],[1,-.012,.24]];
+  function castProfile(half,land,crown,shift){
+    // Keep the shoulder and the face independent. The two tiny bevels
+    // prevent black vertex paint from bleeding into the machined surface.
+    const centre=shift/half,w=land/half,y=(1+crown)*.001;
+    const sheen=1.14+.15*crown,left=centre-w,right=centre+w;
+    if(design.teardrop){
+      // The raised facet starts as a point half way along each broad spoke.
+      const ridge=Math.max(0,crown)*.001,highlight=1.16+Math.min(.48,ridge*225);
+      return [[-1,-.012,.21],[-1,y-.004,.6],[-.88,y,1.16],
+        [left-.07,y,1.12],[left,y+ridge,highlight],[right,y+ridge,highlight],[right+.07,y,1.12],
+        [.88,y,1.16],[1,y-.004,.6],[1,-.012,.21]];
+    }
+    const face=design.machined
+      ?[[left,y-.0005,.85],[left,y,sheen,0],[right,y,sheen,0],[right,y-.0005,.85]]
+      :[[left,y,sheen],[right,y,sheen]];
+    return [[-1,-.012,.21],[-1,y-.005,.52],...face,[1,y-.005,.52],[1,-.012,.21]];
+  }
   function blade(angle,sign,path,cross){
     let previous;
-    for(const [r,offset,half] of path){
+    for(const [r,offset,half,land,crown=0,shift=0] of path){
       const top=height(r),row=[];
-      for(const [u,depth,tint,paint=1] of cross){
+      const section=land==null?cross:castProfile(half,land,crown,sign*shift);
+      for(const [u,depth,tint,paint=1] of section){
         row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint,0,0,paint));
       }
       if(previous)for(let j=0;j<row.length;j++){
@@ -79,8 +101,18 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
       }
       previous=row;
     }
+    if(design.tipRecess){
+      const [r,o,,,h]=path.at(-1),[r0,o0,,,h0]=path.at(-2),d=edge-.043,t=(d-r0)/(r-r0);
+      const a=angle+sign*lerp(o0,o,t)/d;
+      const dot={n:6,x:d*Math.cos(a),z:-d*Math.sin(a),paint:0};
+      const y=lerp(height(r0)+h0*.001,height(r)+h*.001,t)+.0013;
+      band(0,y,.016,y,.19,dot);
+      band(.016,y,.024,y+.0004,.58,dot);
+    }
   }
-  const span=rows=>rows.map(([r,o,w],i)=>[i===0?hub-.022:i===rows.length-1?edge+.016:r,o,w]);
+  // Castings specify the exact endpoints. Plain blades extend into both rings.
+  const span=rows=>rows[0].length>3?rows:
+    rows.map(([r,o,w],i)=>[i===0?hub-.022:i===rows.length-1?edge+.016:r,o,w]);
   const centreArm=design.centreArm&&span(design.centreArm);
   const path=span(sections),intermediate=design.intermediate&&span(design.intermediate);
   for(let i=0;i<count;i++){
@@ -102,15 +134,38 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
     band(r+.018,y+.001,r+.018,y-.008,.51);
   }
 
-  band(hub-.017,hubY+.001,hub,hubY-.002,.86);
-  band(hub,hubY-.002,hub,hubY-.012,.48);
+  // Cast spoke roots merge into a smooth centre. Leave the mounting
+  // holes at the real pitch circle when the player changes rim diameter.
+  if(pcd){
+    if(design.cutCentre)band(cap,hubY+.001,design.cutCentre,hubY+.001,1.24,polished);
+    band(design.cutCentre??cap,hubY+.001,hub,hubY+.001,1.15);
+    band(hub,hubY+.001,hub,hubY-.012,.42);
+  }else{
+    band(hub-.017,hubY+.001,hub,hubY-.002,.86);
+    band(hub,hubY-.002,hub,hubY-.012,.48);
+    band(cap,hubY+.001,hub-.017,hubY+.001,.94);
+  }
   band(hub,hubY-.012,0,hubY-.012,.52);
-  band(cap,hubY+.001,hub-.017,hubY+.001,.94);
   band(cap-.016,hubY,cap,hubY+.001,.18);
   const cover={n:design.hex?6:20,paint:0};
   if(design.hex)band(0,hubY-.001,cap,hubY-.001,.22);
   band(0,hubY+.003,cap-.035,hubY+.003,design.capTint??(design.hex?.66:.074),cover);
   band(cap-.035,hubY+.003,cap-.016,hubY,.8,cover);
+  if(design.emblem==='H'){
+    // Flat inlay on the rotating cap. Vertex colours keep the bright and
+    // dark finishes legible at garage size without adding a decal material.
+    const tint=design.capTint<.2?1.85:.12,scale=cap-.035;
+    const mark=(u,v)=>vertex(0,0,hubY+.0034,tint,-v*scale,-u*scale,0);
+    const outline=[[-.61,-.64],[.61,-.64],[.78,-.49],[.85,.45],[.7,.63],[-.7,.63],[-.85,.45],[-.78,-.49]];
+    const ring=outline.map(([u,v])=>[mark(u,v),mark(u*.9,v*.88)]);
+    for(let i=0;i<ring.length;i++){
+      const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length];
+      quad(a,c,d,b);
+    }
+    quad(mark(-.49,-.49),mark(-.28,-.49),mark(-.42,.48),mark(-.56,.48));
+    quad(mark(.28,-.49),mark(.49,-.49),mark(.56,.48),mark(.42,.48));
+    quad(mark(-.36,-.12),mark(.36,-.12),mark(.39,.06),mark(-.39,.06));
+  }
   if(cap>.2){
     band(0,hubY+.004,.103,hubY+.004,.072,{n:16,paint:0});
     band(.103,hubY+.004,.122,hubY+.003,.91,{n:16,paint:0});
@@ -123,7 +178,19 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false){
       band(size*.59,y+.002,size,y+.0003,.042,bolt);
     }
   }
-  if(cap<.2)hardware(lugs,.224,.056,hubY+.001);
+  if(pcd&&!design.covered){
+    const d=pcd/(2*radius),size=.016/radius;
+    for(let i=0;i<lugs;i++){
+      const a=turn*(i+(design.lugPhase??0))/lugs+(design.phase??0);
+      const hole={n:10,x:d*Math.cos(a),z:-d*Math.sin(a),paint:0};
+      band(0,hubY+.0013,size*.81,hubY+.0013,.015,hole);
+      band(size*.81,hubY+.0013,size,hubY+.0027,.145,hole);
+      band(size,hubY+.0027,size*1.1,hubY+.0012,.68,hole);
+      const nut={...hole,n:6};
+      band(0,hubY+.0041,size*.42,hubY+.0041,.75,nut);
+      band(size*.42,hubY+.0041,size*.64,hubY+.0016,.32,nut);
+    }
+  }else if(cap<.2&&!design.covered)hardware(lugs,.224,.056,hubY+.001);
   if(bolts)hardware(bolts,(shelf+edge)/2,.021,faceY);
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
@@ -153,17 +220,19 @@ export function joinWheelParts(parts){
   if(colors.length)geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   return geometry;
 }
-// Bike wheel space: X is the axle, +Y up, +Z forward. The rotor runs
+// Only the visible rim and tyre meet at the flange. Brake clearance and
+// nominal tyre dimensions use the bead-seat diameter from wheel-fitment.
 export function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,axle,big=false){
   const half=width/2,seat=rimWidth/2;
+  const design=rimDesigns[style],lipRadius=rimRadius+(design.flangeHeight??0);
   const tyre=spec.bike?wheelLathe([[rimRadius,-seat],[rimRadius+.01,-half],
     ...Array.from({length:13},(_,i)=>{
       const a=i*Math.PI/12;
       return [radius-half*.76*(1-Math.sin(a)),-half*Math.cos(a)];
-    }),[rimRadius+.01,half],[rimRadius,seat]]):wheelLathe([[rimRadius,-seat],[rimRadius+.014,-half],
+    }),[rimRadius+.01,half],[rimRadius,seat]]):wheelLathe([[lipRadius,-seat],[lipRadius+.014,-half],
     [radius-.012,-half],[radius,.012-half],[radius,half-.012],
-    [radius-.012,half],[rimRadius+.014,half],[rimRadius,seat]]);
-  const rim=buildSpokeRim(rimRadius,innerRadius,rimWidth,rimDesigns[style],rimDesigns[wheelFace(spec,0)].lugs??5,!!spec.bike);
+    [radius-.012,half],[lipRadius+.014,half],[lipRadius,seat]]);
+  const rim=buildSpokeRim(lipRadius,innerRadius,rimWidth,design,rimDesigns[wheelFace(spec,0)].lugs??5,!!spec.bike,rimRadius);
   if(spec.bike)return {tyre,rim,radius,width,style,
     ...motorcycleBrake(spec,axle===0,radius,discRadius,innerRadius-brakeGap,big)};
   const disc=new T.CylinderGeometry(discRadius,discRadius,.021,DRIVING_WHEEL_SEGMENTS);

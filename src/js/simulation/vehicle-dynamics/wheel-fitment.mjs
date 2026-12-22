@@ -22,10 +22,10 @@ const fitments={
   dc5:         [7,7,'205/50R17','225/45R17','215/40R18'],
   eg6:         [6,6,'185/60R15','205/50R15','195/50R16','205/40R17'],
   gtir:        [6,6,'195/50R15','205/50R15','205/45R16'],
-  fit01:       [5.5,5.5,'185/60R14','185/55R15','195/50R15'],
+  fit01:       [6,6,'175/65R14','185/60R14','195/50R15'],
   fit08:       [6,6,'195/60R15','205/50R16','215/45R16'],
-  fit14:       [6.5,6.5,'195/60R15','205/50R16','215/45R16'],
-  fit20:       [5.5,5.5,'175/65R15','195/55R15','185/50R16'],
+  fit14:       [6,6,'195/60R15','205/50R16','215/45R16'],
+  fit20:       [6,6,'185/60R15','175/65R15','195/60R15','195/50R16'],
   evo3:        [6,6,'215/55R15','205/55R16','215/50R16','215/45R17'],
   e87120i:     [7,7,'215/50R16','205/50R17','225/45R17','215/40R18'],
   r1:          [3.5,6],
@@ -93,7 +93,7 @@ const brakeDiameters={
   e82135i:[338,324],nb1:[255,251],nb8:[270,276],nc1:[290,280],nc:[290,280],nd:[280,280],
   gti7:[312,300],golf7r:[340,310],prado14:[338,312],dc5:[300,260],eg6:[262,239],
   gtir:[257,258],evo3:[276,284],e87120i:[300,300],r1:[320,220],cf450sr:[320,220],
-  fit01:[240,200],fit08:[282,240],fit14:[282,203],fit20:[262,225],
+  fit01:[240,239],fit08:[282,240],fit14:[282,203],fit20:[262,225],
   zx820rr:[320,240],
   cayman987:[318,299],
   vipervx:[355,355],c6z06:[355,340],f458italia:[398,360],f458speciale:[398,360],a3rally:[300,300],
@@ -241,6 +241,9 @@ export function wheelSelection(sp,setup,big=false){
 export function wheelChange(sp,setup,field,target){
   const sets=wheelSets(sp);
   const matches=sets.filter(s=>s[field]===target&&(field==='rimStep'||s.rimStep===setup.rimStep));
+  // The original 1.5W package is 175/65 R14. Matching the sport width would
+  // choose the wider 185/60 replacement when switching back to 14 inches.
+  if(sp.id==='fit01'&&field==='rimStep'&&target===-1)return matches[0];
   const distance=s=>Math.abs(s.wF-setup.wF)+Math.abs(s.wR-setup.wR);
   return matches.sort((a,b)=>distance(a)-distance(b))[0];
 }

@@ -20,6 +20,14 @@ export function wheelFace(sp,style){
 // are also fractions of radius. See 车辆设计规范.md for model/trim choices.
 const spoke=(count,sections,details)=>({count,sections,...details});
 const twins=(count,sections,details)=>spoke(count,sections,{paired:true,...details});
+// Fit castings. Extra section values give the half-width of the front land,
+// its crown in mm, and its offset towards the outside of a pair. The last
+// two allow the shoulder to move independently of the diamond-cut surface.
+const fitRim=(sections,details)=>spoke(5,sections,{
+  paired:true,lugs:4,pcd:.100,lugPhase:0,phase:Math.PI,flangeHeight:.017,
+  hub:.35,lip:.052,step:.014,dish:.05,cap:.14,capTint:1.3,emblem:'H',
+  ...details
+});
 const mesh=(count,spread,details)=>twins(count,[
   [.25,.012,.034],[.41,spread*.24,.027],[.64,spread*.67,.023],[.91,spread,.019]
 ],details);
@@ -92,12 +100,28 @@ const factory={
   wrx:twins(5,[[.27,.075,.064],[.48,.098,.057],[.78,.122,.067],[.97,.162,.097]],{hub:.335,lip:.056,dish:.063,ridge:.31}),
   fd2:spoke(7,[[.25,0,.108],[.43,0,.083],[.79,0,.055],[.962,0,.084]],{hub:.314,lip:.067,step:.028,dish:.061,ridge:.39}),
   ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
-  // 飞度原厂:GD3 1.5W 14×5.5J 五辐;GE8 RS 16×6J 十辐;GK5 RS 后期 16×6.5J 十辐;
-  // GS4 1.5 HOME 15×5.5J 低风阻五辐带导风罩。按各代原厂轮面照片绘制。
-  fit01:spoke(5,[[.29,0,.145],[.51,.022,.09],[.78,.052,.088],[.95,.075,.14]],{hub:.37,lip:.11,lugs:4}),
-  fit08:blade(10,.096,.062,{hub:.325,lip:.075,lugs:4}),
-  fit14:blade(10,.10,.06,{hub:.33,lip:.07,lugs:4,step:.04}),
-  fit20:spoke(5,[[.34,0,.19],[.59,.03,.15],[.87,.11,.165],[.98,.16,.215]],{hub:.42,lip:.07,lugs:4,channel:true}),
+  // 日规运动轮组，照片及配置见 Honda-Fit-GD3/docs/README.md。
+  // GD3 1.5S / 1.5W 15×6JJ. Parallel cutouts and a recess on each tip.
+  fit01:fitRim([
+    [.31,.097,.096,.094,-.3],[.39,.139,.104,.098,.75],[.445,.145,.089,.082,2],[.55,.146,.082,.078,3.75],
+    [.82,.153,.082,.077,2.1],[.98,.161,.089,.082,0]
+  ],{oemName:'1.5S',phase:0,hub:.34,lip:.041,tipRecess:true}),
+  // GE8 RS 5MT 16×6J. Narrow slots and broad, bevelled shoulders.
+  fit08:fitRim([
+    [.35,.11,.108,.104,-.3],[.405,.131,.117,.093,1],[.465,.133,.111,.076,2.6],
+    [.565,.136,.104,.061,4.4],[.83,.149,.106,.067,3.6],[.97,.159,.122,.075,0]
+  ],{oemName:'RS',hub:.378,lip:.058,dish:.059}),
+  // GK5 RS 2017. A narrow dark rib separates adjacent pairs of milled blades.
+  fit14:fitRim([
+    [.181,.057,.056,.053,.16],[.294,.088,.085,.033,.16],[.39,.108,.09,.042,1.8],[.565,.124,.087,.067,3.4],
+    [.728,.148,.087,.071,3.1],[.816,.168,.092,.068,1.8,.012],[.98,.194,.095,.076,0]
+  ],{oemName:'RS',hub:.312,cap:.13,capTint:.045,lip:.043,machined:true,cutCentre:.204,
+    intermediate:[[.29,0,.04],[.45,0,.028],[.842,0,.044],[.96,0,.082]]}),
+  // GS4 RS. Black hub with separate, bright V-shaped lands tapering to a point.
+  fit20:fitRim([
+    [.323,.1,.099,.009,-.26],[.414,.112,.11,.027,1.3],[.562,.128,.12,.038,3.3],
+    [.714,.15,.107,.042,4.5],[.875,.174,.096,.051,3.2],[.97,.183,.106,.061,0]
+  ],{oemName:'RS',cap:.135,capTint:.036,lip:.046,machined:true,dish:.074}),
   s2000:spoke(5,[[.265,0,.134],[.44,0,.081],[.78,0,.072],[.95,0,.102]],{lip:.086,dish:.057,ridge:.34}),
   na6:spoke(7,[[.29,0,.128],[.52,0,.084],[.79,0,.066],[.91,0,.092]],{hub:.35,lip:.14,step:.058,lugs:4}),
   na8:mesh(14,.33,{lip:.15,step:.073,cap:.24,lugs:4}),
@@ -258,8 +282,11 @@ const factoryOptions={
     blade(10,.058,.05,{sweep:.042,lip:.082,color:graphite})
   ],
   fit01:[
-    // GD 常见白色五辐、钢圈罩与密网风格;B/C/D 为同期市售意象。
-    blade(5,.128,.092,{lip:.125,color:white}),
+    // 2004 1.5W press car. A teardrop facet on each of the five broad spokes.
+    fitRim([
+      [.372,0,.232,.003,-.3],[.409,0,.249,.003,0],[.431,0,.212,.003,0],[.485,0,.177,.004,0],
+      [.517,0,.169,.022,.5],[.572,0,.156,.072,2.3],[.71,0,.147,.099,3],[.835,0,.155,.118,2.1],[.95,0,.172,.132,0]
+    ],{oemName:'1.5W',paired:false,teardrop:true,hub:.393,lip:.07,cap:.15,dish:.06,color:0xe1e5eb}),
     vents(12,.5,.135),
     mesh(9,.31,{lip:.128,step:.058,color:graphite})
   ],
@@ -276,8 +303,11 @@ const factoryOptions={
     blade(6,.115,.078,{lip:.1,color:gold})
   ],
   fit20:[
-    // GR 电动车语境:弯六辐、低风阻双五辐罩与细双十辐。
-    spoke(6,[[.36,0,.17],[.62,.03,.13],[.85,.1,.14],[.97,.15,.18]],{hub:.41,lip:.08,color:white}),
+    // HOME 15-inch full wheel cover, concealing the steel wheel's four lugs.
+    fitRim([
+      [.195,.056,.055,.042,-.3],[.306,.088,.086,.069,.8],[.425,.121,.103,.081,1.3],
+      [.625,.169,.126,.095,3.8],[.798,.167,.132,.108,3],[.96,.149,.142,.113,0]
+    ],{oemName:'HOME',hub:.258,lip:.057,covered:true,cap:.125,dish:.034,color:0xd6dbe0}),
     spoke(5,[[.34,0,.19],[.58,.02,.16],[.85,.1,.17],[.97,.15,.21]],{hub:.42,lip:.065,channel:true,color:graphite}),
     blade(10,.052,.036,{lip:.06,dish:.09,color:silver})
   ],

@@ -16,8 +16,8 @@ const read=file=>JSON.parse(readFileSync(file,'utf8'));
 // Crops in the last column use the same reference width as the camera fit.
 const cars=[
   ['GD3','fit01','1.5w-2004','1.5a-2004',
-    [40.43,-.40,-1.85,245.42,123.58,.11259,23256],
-    [130.34,-2.96,.94,221.50,176.38,.10475,9503],[285,58,161,165]],
+    [41.41,-.50,-.03,254.11,119.88,.111368,10612],
+    [131.28,-.87,-.64,222.45,171.87,.106334,10384],[285,58,161,165]],
   ['GE8','fit08','rs-cvt-2007','rs-cvt-2007',
     [29.73,2.01,-.91,261.71,161.42,.11801,12500],
     [150.12,.59,1.16,221.40,155.29,.12079,13919],[216,37,222,194]],
@@ -35,11 +35,13 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
     'import json,runpy,sys;print(json.dumps(runpy.run_path(sys.argv[1])["images"]))',join(dir,'docs/stations.py')]));
   const views=name=>[...anchors[name].slice(0,2),anchors[name][2]/1000];
   const references=['side.png','top.png','front.png','rear.png','photos/front-'+front+'.jpg','photos/rear-'+rear+'.jpg'];
+  if(code==='GD3')references.push('photos/tail-1.3a-2004.jpg');
   const photos=references.map(file=>'data:image/'+(file.endsWith('jpg')?'jpeg':'png')+';base64,'+
     readFileSync(join(dir,file),'base64'));
   const page=await browser.newPage();
   await page.addScriptTag({path:join(base,'../../src/vendor/three.js')});
   const data=[join(out,'game'),previous].filter(Boolean).map(path=>read(join(path,id+'-scene.json')));
+  if(code==='GD3')data.push(read(join(out,'game',id+'-standard.json')));
   await page.evaluate(async({data,photos})=>{
     const T=window.THREE;
     const refs=await Promise.all(photos.map(async src=>{
@@ -93,7 +95,7 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
       patch.rotation.x=-Math.PI/2;patch.position.set(x,-.001,z);contact.add(patch);
     }
     scene.add(contact);
-    window.stills=({views,w,h,n=2,scale,labels=[]})=>{
+    window.stills=({views,w,h,n=2,scale,labels=[],target=[0,.75,.055]})=>{
       const margin=labels.length?54:0;
       const ctx=canvas(w*n,(h+margin)*Math.ceil(views.length/n));
       ctx.fillStyle='#f2f4f7';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
@@ -102,7 +104,7 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
         const {group,coats}=models[old];
         coats.forEach(mat=>mat.color.set(color));
         const cam=new T.OrthographicCamera(-w/scale/2,w/scale/2,h/scale/2,-h/scale/2,.01,30);
-        const centre=new T.Vector3(0,.75,.055);
+        const centre=new T.Vector3(...target);
         cam.position.copy(centre).addScaledVector(dir(yaw,pitch),10);
         if(pitch===90)cam.up.set(-1,0,0);
         cam.lookAt(centre);
@@ -118,11 +120,16 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
       }
       return ctx.canvas.toDataURL().split(',')[1];
     };
-    window.trace=({rows,w,h,scale=2,both=false,old=false})=>{
-      const cols=both?2:1;
-      const ctx=canvas(w*cols*scale,h*rows.length*scale);
+    // Broad overhead light for the photo pair. Keep the model's flat
+    // normals and use identical lighting for both sides of the car.
+    const studio=new T.Scene(),sun=new T.DirectionalLight(0xfffaf2,2.45);
+    sun.position.copy(dir(43,66));
+    studio.add(new T.HemisphereLight(0xf5f9ff,0xd9d7d1,2.12),sun,contact.clone());
+    window.trace=({rows,w,h,scale=2,both=false,old=false,compare=false,variant=0})=>{
+      const cols=both||compare?2:1,header=compare?40:0;
+      const ctx=canvas(w*cols*scale,(h+header)*rows.length*scale);
       ctx.fillStyle='white';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
-      for(const [i,[ref,camera,baseWidth,crop]] of rows.entries()){
+      for(const [i,[ref,camera,baseWidth,crop,label]] of rows.entries()){
         const im=refs[ref],[yaw,pitch,roll,u,v,k,d]=camera,[left,top,cw,ch]=crop;
         const ratio=Math.min(w/cw,h/ch)*scale,W=Math.round(cw*ratio),H=Math.round(ch*ratio);
         const cx=(u-left)*ratio,cy=(v-top)*ratio,ppm=k*ratio*1000;
@@ -136,6 +143,22 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
         cam.position.copy(target).addScaledVector(dir(yaw,pitch),d?d/1000:10);
         if(pitch===90)cam.up.set(yaw===90?-1:1,0,0);
         cam.lookAt(target);cam.rotateZ(roll*Math.PI/180);
+        if(compare){
+          // Reuse the entire photo projection, including its principal point.
+          const {group,coats}=models[variant],rowTop=i*(h+header)*scale;
+          const x=(w*scale-W)/2,y=rowTop+header*scale+(h*scale-H)/2;
+          ctx.fillStyle='#f1f4f7';ctx.fillRect(w*scale,rowTop,w*scale,(h+header)*scale);
+          ctx.drawImage(im,left*lens,top*lens,cw*lens,ch*lens,x,y,W,H);
+          coats.forEach(m=>m.color.set(0x668aa5));
+          render.setSize(W,H);
+          studio.add(group);render.render(studio,cam);studio.remove(group);
+          ctx.drawImage(render.domElement,x+w*scale,y,W,H);
+          ctx.fillStyle='#e3e9ef';ctx.fillRect(0,rowTop,2*w*scale,header*scale);
+          ctx.fillStyle='#24374b';ctx.font='600 '+17*scale+'px system-ui';
+          ctx.fillText(label,20*scale,rowTop+26*scale);
+          ctx.fillText('GD3 1.5W  ·  游戏模型  ·  '+data[variant].wheel.size,(w+20)*scale,rowTop+26*scale);
+          continue;
+        }
         masks.setSize(W,H);
         for(let j=0;j<cols;j++){
           const index=old?1:cols-1-j;
@@ -179,11 +202,29 @@ async function review(browser,[code,id,front,rear,frontCam,rearCam,detail]){
   await save('light',{w:600,h:320,scale:136,n:3,views:[44,142].flatMap(yaw=>[8,94,180].map(az=>[yaw,12,0,0x778492,az,16]))});
   const gk=code==='GK5';
   const images=[[4,frontCam,480,code==='GD3'?[20,6,440,212]:[20,40,440,235]],[5,rearCam,gk?820:480,gk?[118,116,590,365]:[14,35,452,247]]];
+  if(code==='GD3'){
+    const comparison={w:660,h:333,scale:1.5,compare:true,rows:[
+      [5,rearCam,480,[22,38,436,220],'本田实车  ·  2004 1.5A'],
+      [4,frontCam,480,[22,4,436,220],'本田实车  ·  2004 1.5W']
+    ]};
+    await save('reference',comparison);
+    await save('reference-14',{...comparison,variant:data.length-1});
+    // A separate full-frame pose for the close-up, estimated from the
+    // glass corners, plate opening and the crease above the bumper.
+    const pose=[-157.82,3.81,.73,517.46,336.145,.5991,4517];
+    await save('lens',{w:772,h:488,rows:[[6,pose,772,[0,0,772,488]]],both:!!previous,scale:1.5});
+  }
   await save('photos',{w:620,h:365,rows:images,both:!!previous,scale:1.5});
   await save('tail',{w:525,h:480,rows:[[5,rearCam,gk?820:480,detail]],both:!!previous,scale:1.5});
   if(previous){
     await save('comparison',{w:718,h:382,scale:157,n:2,views:[1,0].flatMap(old=>[[43,12,old],[-146,9,old]]),labels:[code+'  修前',code+'  修后']});
     await save('hatch',{w:660,h:514,scale:269,n:2,views:[1,0].map(old=>[180,4,old])});
+    if(code==='GD3'||code==='GE8'){
+      const labels=[code+'  修前',code+'  修后'];
+      await save('profile',{w:960,h:393,scale:224,n:1,labels,views:[[90,0,1],[90,0]]});
+      await save('quarter',{w:554,h:472,scale:300,labels,target:[.54,.76,-1.29],
+        views:[1,0].flatMap(old=>[[90,0,old],[127,8,old]])});
+    }
   }
   await save('orbit',{w:326,h:176,n:6,scale:69,
     views:Array.from({length:36},(_,i)=>[i*10,i<18?5:19])});
@@ -200,6 +241,51 @@ async function gallery(browser){
     window.settings={driverVisible:{}};
     // The four Fits have integral roof lips and no configurable wing.
     window.CAR_SHAPES=Object.fromEntries(rows.map(({id})=>[id,{}]));
+    function loadCar(id,{model,paint,roof,rim},colour){
+      const [shell,wheels]=new T.ObjectLoader().parse(model).children;
+      for(const obj of [shell,wheels])obj.traverse(m=>{
+        if(!m.material)return;
+        if(colour&&[paint,roof].includes(m.material.uuid))m.material.color.set(colour);
+        if(m.material.uuid===rim)m.material.onBeforeCompile=shader=>{
+          shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
+            'diffuseColor.rgb=vColor.rgb*mix(vec3(1.0),diffuseColor.rgb,vColor.a);');
+        };
+      });
+      game.car.models[id]={shell,wheels:wheels.children.map(pivot=>({
+        pivot,radius:pivot.position.y,z:pivot.position.z,front:pivot.position.z>0,side:Math.sign(pivot.position.x)
+      }))};
+    }
+    // Same assembly, camera, paint and lighting as the actual garage. Label
+    // the fitted package from the simulation so sizes stay in sync.
+    async function wheelSheet(cars){
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      const width=830,height=354;
+      canvas.width=width*2;canvas.height=height*Math.ceil(cars.length/2);
+      ctx.fillStyle='#f1f4f7';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.imageSmoothingQuality='high';
+      for(const [i,{code,id,scene}] of cars.entries()){
+        const {letter,oemName,inches,j,size}=scene.wheel;
+        loadCar(id,scene);
+        const x=i%2*width,y=Math.floor(i/2)*height;
+        ctx.fillStyle='#cbd4dc';
+        if(i%2)ctx.fillRect(x,y+24,1,height-48);
+        if(i>1)ctx.fillRect(x+24,y,width-48,1);
+        ctx.fillStyle='#162d40';ctx.font='700 34px system-ui';
+        ctx.fillText(code,x+40,y+55);
+        ctx.font='500 23px system-ui';ctx.fillStyle='#415d72';
+        ctx.fillText('Stock '+letter+'   ·   '+oemName,x+152,y+54);
+        ctx.font='500 23px system-ui';ctx.fillStyle='#263f54';
+        ctx.fillText(inches+' × '+j+'J     '+size,x+40,y+91);
+        const side=new Image(),wheel=new Image();
+        side.src=garagePhoto(id,'side');wheel.src=garagePhoto(id,'wheel');
+        await Promise.all([side.decode(),wheel.decode()]);
+        ctx.drawImage(side,x-9,y+119,536,213);
+        ctx.drawImage(wheel,x+492,y+14,324,324);
+      }
+      return canvas;
+    }
+    const sport=await wheelSheet(rows.map(({code,id,data})=>({code,id,scene:data.at(-1)})));
+    const standard=await wheelSheet(rows.filter(row=>row.standard).map(({code,id,standard})=>({code,id,scene:standard})));
     const sheet=document.createElement('canvas');
     sheet.width=1520;sheet.height=350*rows.length+70;
     const back=sheet.getContext('2d');
@@ -225,18 +311,7 @@ async function gallery(browser){
       ctx.fillStyle='#23364d';ctx.font='bold 25px system-ui';ctx.fillText(code,24,y+68);
       ctx.font='16px system-ui';ctx.fillText(data[1].count+' 面',24,y+96);
       for(const [j,{model,paint,roof,rim}] of data.entries()){
-        const [shell,wheels]=new T.ObjectLoader().parse(model).children;
-        for(const obj of [shell,wheels])obj.traverse(m=>{
-          if(!m.material)return;
-          if([paint,roof].includes(m.material.uuid))m.material.color.set(0x5686ac);
-          if(m.material.uuid===rim)m.material.onBeforeCompile=shader=>{
-            shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
-              'diffuseColor.rgb=vColor.rgb*mix(vec3(1.0),diffuseColor.rgb,vColor.a);');
-          };
-        });
-        game.car.models[id]={shell,wheels:wheels.children.map(pivot=>({
-          pivot,radius:pivot.position.y,z:pivot.position.z
-        }))};
+        loadCar(id,{model,paint,roof,rim},0x5686ac);
         const im=new Image();im.src=garagePhoto(id,'card');await im.decode();
         ctx.drawImage(im,128+264*j,y);
         const angle=new Image();angle.src=garagePhoto(id,'rear');await angle.decode();
@@ -245,12 +320,13 @@ async function gallery(browser){
       const tail=new Image();tail.src=rear;await tail.decode();
       ctx.drawImage(tail,0,0,tail.width,tail.height,672,y-4,404,404*tail.height/tail.width);
     }
-    return [canvas,sheet].map(c=>c.toDataURL().split(',')[1]);
+    return [canvas,sheet,sport,standard].map(c=>c.toDataURL().split(',')[1]);
   },cars.map(([code,id])=>({code,id,
+    standard:['fit01','fit20'].includes(id)?read(join(out,'game',id+'-standard.json')):null,
     data:[previous,join(out,'game')].map(path=>read(join(path,id+'-scene.json'))),
     rear:'data:image/png;base64,'+readFileSync(join(out,code,'checks','model-hatch.png'),'base64')
   })));
-  for(const [i,name] of ['four-generations','garage-rear'].entries())
+  for(const [i,name] of ['four-generations','garage-rear','wheels-sport','wheels-standard'].entries())
     writeFileSync(join(out,'GD3/checks/'+name+'.png'),Buffer.from(cards[i],'base64'));
   await page.close();
 }

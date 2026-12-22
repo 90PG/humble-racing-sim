@@ -8,7 +8,11 @@
 
 ## 车身复核
 
-RS 的下格栅两端切角，低位前唇向前伸，侧裙向外翻。尾灯从尾门斜边包到后翼子板，牌照上方保留窄饰条，后杠下沿按 RS 照片加了中央深色开口。
+机盖前缘沿灯眉抬升，后缘到前风挡之间留出雨刷槽。RS 的下格栅两端切角，低位前唇向前伸，侧裙向外翻。
+
+后柱从顶翼下缘接到尾灯上角，腰线延伸到灯罩前端。灯下整片钣金沿后轮拱收窄。尾门下缘比后杠前收约 59 mm，后杠底边从后轮向车尾抬升，中央深色饰板内凹，两侧保留车身色。
+
+[侧面修订](checks/model-revision-profile.png) · [后柱与后杠近景](checks/model-revision-quarter.png) · [游戏车库](checks/model-garage.png) · [两代侧视线稿叠图](../Honda-Fit-GD3/checks/bonnet-overlay.png)
 
 [同机位车尾](checks/model-hatch.png) · [后斜照局部叠图](checks/model-tail.png) · [前后实车叠图](checks/model-photos.png) · [转动主灯](checks/model-light.png) · [环绕 36 视角](checks/model-orbit.png) · [四代取点与验收](../Honda-Fit-GD3/docs/README.md#同机位验收)
 
@@ -17,6 +21,8 @@ RS 的下格栅两端切角，低位前唇向前伸，侧裙向外翻。尾灯�
 | 长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 车身三角面 |
 | --- | --- | --- | --- | ---: |
 | 3920 × 1695 × 1525 mm | 2500 mm | 1475 / 1460 mm | 185/55 R16 | 500 |
+
+按[本田 2007 年发布手册](https://www.honda.co.jp/factbook/auto/fit/200710/13.html)的前驱 RS 5MT 配置，装 16 × 6J 银色双五辐，辐条间留窄槽。下方 RS CVT 发布照只作车身参照。[四代轮组实装](../Honda-Fit-GD3/docs/README.md#原厂轮组)
 
 尺寸取日本 [Carsensor F002](https://www.carsensor.net/catalog/honda/fit/F002/M001G005/) 和本田规格表。前悬 / 后悬为 780 / 640 mm。轮心横向为 ±737.5 / ±730 mm。
 

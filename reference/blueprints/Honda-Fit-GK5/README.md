@@ -18,6 +18,8 @@
 | --- | --- | --- | --- | ---: |
 | 4045 × 1695 × 1525 mm | 2530 mm | 1475 / 1465 mm | 185/55 R16 | 500 |
 
+按[本田轮胎与轮辋规格](https://www.honda.co.jp/customer/auto-archive/fit/2013/faq/qa006/)采用 16 × 6J 的后期 RS 轮组。十条切削亮面延伸到中心，五条较细的暗辐分隔各对亮辐。[四代轮组实装](../Honda-Fit-GD3/docs/README.md#原厂轮组)
+
 尺寸取日规 [Honda 2017 规格表](source-fit-spec-2017.pdf) 与 [Carsensor F003](https://www.carsensor.net/catalog/honda/fit/F003/M006G028/)。前悬 / 后悬为 845 / 670 mm。轮心横向为 ±737.5 / ±732.5 mm。
 
 L15B 1496 cm³ 自然吸气，整备质量 1070 kg，132 PS / 6600 rpm，155 N·m / 4600 rpm。齿比取[日规规格表](source-fit-spec-2017.pdf)的 RS FF 六速手动列。
