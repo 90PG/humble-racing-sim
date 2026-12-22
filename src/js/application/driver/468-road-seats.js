@@ -63,7 +63,8 @@ function confirmRoadSeat(w,frame){
 }
 function addRoadDriver(w,s){
   const local=s.id===net.id;
-  const car=local?game.car:rivalEntry(s.type,rivalColorOf(s.paint),s.name).car;
+  // NPC（挑战 AI）优先原厂色；联机真人保持自己选的涂装序号。
+  const car=local?game.car:rivalEntry(s.type,s.ai?rivalColorOf(s.paint,s.type):rivalColorOf(s.paint),s.name).car;
   const p={id:s.id,seat:s.id,local,car,s,seq:0,revision:0,lastReset:0,controls:{},
     assists:{manual:s.manual,esc:s.esc,tc:s.tc,abs:s.abs},samples:[]};
   w.players.push(p);

@@ -9,7 +9,13 @@
 const RIVAL_NAMES=['陈骁','林悦','健一','Sofia','Marcus','阿依','Diego','Yuki'];
 const RIVAL_PAINTS=[0xc9342e,0x2e5fc9,0xd8973c,0x2f9e5e,0x8e4ec9,0x2b9fa8,0xc9568e,0x9aa4a8];
 const RIVAL_SKILLS={rookie:[.85,.03,.35],amateur:[.92,.02,.25],pro:[.985,.012,.12]}; // [剖面速度系数, 个体散布, 额外反应延迟 s]
-function rivalColorOf(i){return '#'+RIVAL_PAINTS[i%RIVAL_PAINTS.length].toString(16).padStart(6,'0')}
+// NPC 涂装优先原厂色：车型收录了出厂色板（CAR_SPECS.paintOptions）就按序取色；
+// 未收录车型或联机真人自选涂装（不给 type）回落传统互异色板。
+function rivalColorOf(i,type){
+  const options=type&&CAR_SPECS[type]?.paintOptions;
+  if(options?.length)return options[i%options.length].hex;
+  return '#'+RIVAL_PAINTS[i%RIVAL_PAINTS.length].toString(16).padStart(6,'0');
+}
 // 玩家是否处于比赛发车格（race.start 的竞速分支调）：只做真实赛道（stageDef.real），虚构拉力段/漫游不参赛；
 // 面板对手数 0=单人计时
 function raceModeWanted(){return !!game.stageDef&&!!game.stageDef.real&&!game.track.roam&&!!settings.raceOpp}
@@ -59,10 +65,14 @@ function rivalsBuild(){
   const SK=RIVAL_SKILLS[settings.raceSkill]||RIVAL_SKILLS.amateur;
   const rng=mulberry32(((stageSeed^0x5EED)>>>0)+n*31);
   const types=localGridTypes();
-  const list=[];
+  const list=[],used=[];
   for(let i=0;i<n;i++){
     const type=types[i+1];
-    const r=rivalEntry(type,rivalColorOf(i),RIVAL_NAMES[i%RIVAL_NAMES.length]);
+    let color=rivalColorOf(i,type);
+    // 不同车型的出厂色板可能撞同色（如各系共有的 Alpine White），同场仍强制互异。
+    for(let k=1;used.includes(color)&&k<=8;k++)color=rivalColorOf(i+k,type);
+    used.push(color);
+    const r=rivalEntry(type,color,RIVAL_NAMES[i%RIVAL_NAMES.length]);
     const fac=clamp(SK[0]+(rng()-.5)*2*SK[1],.8,1.03);
     r.fac=fac;r.speedFac=fac;r.opts.speedFac=fac;
     r.delay=SK[2]+rng()*.3; // 发车反应差（真实发车不齐拍）
