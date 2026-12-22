@@ -38,8 +38,9 @@ export function createPowertrain(context){
     e82135i:'宝马 135i（E82 2007，N54 双涡轮直六，306 PS）',
     nb1:'马自达 MX-5（NB8C 1998 前期 日规 RS，BP-ZE，145 PS）',
     nb8:'马自达 MX-5（NB8C 2002 后期 日规 RS，BP-VE，160 PS）',
-    nc1:'马自达 MX-5（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
-    nc:'马自达 MX-5（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
+    nc1:'马自达 MX-5 NC1（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
+    nc2:'马自达 MX-5 NC2（NCEC 2009 中期 日规 RS，LF-VE，170 PS）',
+    nc:'马自达 MX-5 NC3（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
     cayman987:'保时捷 Cayman S（987.1，2006 美规，3.4L 水平对置六缸，6MT）',
     rx8:'马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）',
     nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
@@ -242,9 +243,9 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:26400,suspD:2530,travel:.17
     },
     nc1:{
-      id:'nc1',name:'马自达 MX-5 RS（NCEC，2005）',tag:'马自达 MX-5 RS（NCEC，2005）',cyl:4,drive:'rwd',
+      id:'nc1',name:'马自达 MX-5 NC1 RS（NCEC，2005）',tag:'马自达 MX-5 NC1 RS（NCEC，2005）',cyl:4,drive:'rwd',
       paintColor:0xa5acb4,caliperColor:0x484f5a,rideLift:0,
-      wheelbase:2.33,bodyLength:4,mass:1100,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
+      wheelbase:2.33,bodyLength:3.995,mass:1100,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
       wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
       maxRpm:7300,redline:7000,shiftUp:6920,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
       gears:[3.815,2.260,1.640,1.177,1,.832],final:4.1,reverseRatio:3.603*4.1,
@@ -252,13 +253,24 @@ export function createPowertrain(context){
       torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[6700,178.209],[7000,165],[7300,147]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:28500,suspD:2700,travel:.173
     },
-    nc:{
-      id:'nc',name:'马自达 MX-5 RS（NCEC，2014）',tag:'马自达 MX-5 RS（NCEC，2014）',cyl:4,drive:'rwd',
-      paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
-      wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.495,axleTracks:[1.49,1.5],
+    nc2:{
+      id:'nc2',name:'马自达 MX-5 NC2 RS（NCEC，2009）',tag:'马自达 MX-5 NC2 RS（NCEC，2009）',cyl:4,drive:'rwd',
+      paintColor:0xeab325,caliperColor:0x484f5a,rideLift:0,
+      wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
       wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
       maxRpm:7800,redline:7500,shiftUp:7300,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
-      gears:[3.815,2.260,1.640,1.177,1,.832],final:4.1,reverseRatio:3.603*4.1,
+      gears:[3.815,2.260,1.640,1.177,1,.787],final:4.1,reverseRatio:3.603*4.1,
+      diff:{rear:{preload:12,lock:.20,coast:.12}},
+      torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[7000,170.571],[7500,155],[7800,138]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
+    },
+    nc:{
+      id:'nc',name:'马自达 MX-5 NC3 RS（NCEC，2014）',tag:'马自达 MX-5 NC3 RS（NCEC，2014）',cyl:4,drive:'rwd',
+      paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
+      wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
+      wdF:.505,rollF:.52,bal:.04,maxSteer:.59,brakeForce:17100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
+      maxRpm:7800,redline:7500,shiftUp:7300,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
+      gears:[3.815,2.260,1.640,1.177,1,.787],final:4.1,reverseRatio:3.603*4.1,
       diff:{rear:{preload:12,lock:.20,coast:.12}},
       torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[7000,170.571],[7500,155],[7800,138]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173

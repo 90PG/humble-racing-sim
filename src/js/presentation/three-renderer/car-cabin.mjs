@@ -230,14 +230,14 @@ export function buildFramedWindscreen(parent,shape,trim,glass,paint){
   screen.depthWrite=false;
   const data=shape.windscreenMesh;
   if(data){
-    // NA、NB 的 A 柱有独立的后缘。外侧随车身改色，座舱侧和机盖接缝保留黑色。
+    // NA、NB、NC 的 A 柱有独立的后缘。外侧随车身改色，座舱侧和机盖接缝保留黑色。
     carFacets(parent,carMeshPart(data,'paint'),paint).name='Roadster windscreen frame';
     carFacets(parent,carMeshPart(data,'trim'),trim).name='Roadster windscreen lining';
     screen.side=T.DoubleSide;
     const pane=carFacets(parent,carMeshPart(data,'glass'),screen);
     pane.name='Roadster curved windscreen';
     pane.castShadow=false;
-    carSurfaceNormals(pane.geometry,0,data.glass);
+    carSurfaceNormals(pane.geometry,0,data.glass,data.glassNormals);
     // 从侧面能同时透过两扇固定三角窗，单层比主风挡更透亮。
     const clear=screen.clone(),channel=trim.clone();
     clear.opacity=.27;
@@ -276,7 +276,7 @@ export function buildFramedWindscreen(parent,shape,trim,glass,paint){
   carFacets(parent,frame,trim);
   carFacets(parent,pane,screen).castShadow=false;
 }
-export function buildConvertibleCabin(parent,shape,trim,glass,paint){
+function buildCockpitTub(parent,shape,trim){
   const [back,cowl,w]=shape.cockpit;
   const beltY=shape.cabin[0][0],rearY=shape.cabin[0][5];
   const rim=[[-w,rearY,back],[w,rearY,back],[w,beltY,cowl],[-w,beltY,cowl]];
@@ -302,10 +302,17 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint){
   carQuad(tub,rim[1],rim[0],[-w,rearY-.018,shelf],[w,rearY-.018,shelf]);
   carQuad(tub,[-w,beltY-.024,cowl-.182],rim[3],rim[2],[w,beltY-.024,cowl-.182]);
   carFacets(parent,tub,trim);
+}
+
+export function buildConvertibleCabin(parent,shape,trim,glass,paint){
+  // NC 的门内衬、脚坑与车壳一同导出。
+  if(!shape.mesh)buildCockpitTub(parent,shape,trim);
   const cabin=new T.Group();
   cabin.userData.hideInHoodView=true;
   parent.add(cabin);
   buildFramedWindscreen(cabin,shape,trim,glass,paint);
+  if(shape.mesh)return;
+  const [back,,w]=shape.cockpit,rearY=shape.cabin[0][5];
   const {loft,panel,finish}=vehicleParts(cabin);
   if(shape.softTopCover){
     // 收折软顶贴在两座后方的台面上，后缘顺着行李厢盖收窄。

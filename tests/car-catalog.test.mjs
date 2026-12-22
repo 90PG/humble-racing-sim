@@ -121,11 +121,11 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'VAG FA20'})), ['wrx']);
     assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
     assert.deepEqual(ids(browse({query:'NA'})), ['na6','na8']);
-    for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na6','na8','nb1','nb8','nc1','nc','nd']);
+    for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na6','na8','nb1','nb8','nc1','nc2','nc','nd']);
     assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
     assert.deepEqual(ids(browse({query:'MX5 后期'})), ['nb8','nc']);
     assert.deepEqual(ids(browse({query:'NB MX5'})), ['nb1','nb8']);
-    assert.deepEqual(ids(browse({query:'NC MX5'})), ['nc1','nc']);
+    assert.deepEqual(ids(browse({query:'NC MX5'})), ['nc1','nc2','nc']);
     for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','fd2']);
     assert.deepEqual(ids(browse({query:'飞度'})), ['fit08','fit14','fit01','fit20']);
     assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
@@ -188,6 +188,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['e82135i',1485,'rwd',6,306,5800,400,1300],
     ['nb1',1030,'rwd',6,145,6500,163,5000],
     ['nb8',1080,'rwd',6,160,7000,170,5500],
+    ['nc2',1120,'rwd',6,170,7000,189,5000],
     ['nc1',1100,'rwd',6,170,6700,189,5000],
     ['nc',1120,'rwd',6,170,7000,189,5000],
     ['nd',1064,'rwd',6,184,7000,205,4000],

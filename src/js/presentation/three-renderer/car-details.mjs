@@ -205,7 +205,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     }
   };
   if(shape.noseProfile)lampStrip(headlights,carEndLamps(shape,true),true);
-  if(shape.cockpit)lampStrip(taillights,carEndLamps(shape,false),false);
+  if(shape.cockpit&&!shape.mesh)lampStrip(taillights,carEndLamps(shape,false),false);
   switch(type){
     case 's2000':
       // AP1 前期的下进气口两肩较高，尾灯内角贴着行李厢盖收窄。
@@ -237,18 +237,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       }
       endPanel(grille,rect(0,.677,.34,.155),false);
       doorMirrors(.817,.89,.039,paint,1.08);
-      break;
-    case 'nc1':
-    case 'nc':
-      if(type==='nc1'){
-        bumperStrip(grille,[[0,.312,.486],[.27,.312,.486],[.348,.342,.469],[.384,.374,.439]]);
-        bumperStrip(grille,[[.514,.38,.421],[.55,.342,.46],[.606,.344,.457],[.644,.381,.417]]);
-      }else{
-        bumperStrip(grille,[[0,.225,.505],[.27,.225,.505],[.381,.296,.483],[.458,.423,.47]]);
-        bumperStrip(grille,[[.518,.332,.355],[.55,.299,.44],[.691,.296,.453],[.743,.338,.386]]);
-      }
-      endPanel(grille,rect(0,.696,.36,.151),false);
-      doorMirrors(.862,.918,.109);
       break;
     case 'nd':
       bumperStrip(grille,[[0,.244,.476],[.31,.244,.476],[.419,.301,.46],[.489,.398,.438]]);
@@ -366,6 +354,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'r34':
     case 'r35':
     case 'gr86':
+    case 'nc1':
+    case 'nc2':
+    case 'nc':
     case 'gryaris':
     case 'gti7':
     case 'focusrs':

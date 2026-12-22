@@ -1,11 +1,10 @@
-// 跨车族共享的车身生成器：roadsterShape（MX-5 全代/S2000 开篷截面）、notchbackPlan（E46/CL7 尾杠规划）。
+// 跨车族共享的车身生成器：roadsterShape（MX-5 NA、NB 和 S2000 开篷截面）、notchbackPlan（E46/CL7 尾杠规划）。
 // 自 body-shapes.mjs 迁出；纯函数，供 car-shapes/ 各车族文件 import。
 // 自 body-shapes.mjs 按车族拆分。
 
 function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,cockpitStations,...shape}){
   // 截面依次给出纵向位置、上沿高度、腰线高度和可选的收腰量。肩面按相同斜率内收，
   // 让每段的两个三角形共面。后轴到灯角的腰线等高，肩面不中断。
-  // NC 的轮眉从侧板外扩到标称车宽。
   const waist=Math.max(...sections.map(row=>row[2]));
   const side=sections.map(([z,y,h,inset=0])=>[
     z,halfWidth-(waist-h)*shape.sideTaper-inset,y,(y-h)*shoulder,y-h
@@ -14,15 +13,14 @@ function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWi
     cockpitStations.map(z=>side.find(row=>Math.abs(row[0]-z)<1e-6)):
     [side[2],side[3]];
   const [height,wide,top]=shape.windscreenMesh?.top??windscreenTop;
-  const flare=shape.flareWidth??0;
   const end=profile=>[profile.z,profile.bend,profile.rows[0][0]];
   return {
     archMargin:.024,paintRoughness:.51,...shape,
     body:[end(tail),...side,Array.isArray(nose)?nose:end(nose)],
     rearProfile:tail,noseProfile:Array.isArray(nose)?null:nose,
     cockpit:[back,cowl,opening],
-    windscreen:[fy,fw-fi-flare,cowl,height,wide,top],
-    cabin:[[fy,fw-fi-flare,back,cowl,rw-ri-flare,ry],[height,wide,back+.12,top,wide,ry]]
+    windscreen:[fy,fw-fi,cowl,height,wide,top],
+    cabin:[[fy,fw-fi,back,cowl,rw-ri,ry],[height,wide,back+.12,top,wide,ry]]
   };
 }
 

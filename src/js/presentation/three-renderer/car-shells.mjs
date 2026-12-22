@@ -837,7 +837,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   const sections=body.map(([z,width,y,inset=0],i)=>{
     // 短尾两厢车的肩线在后窗下角收尾，轮拱下方仍接到后杠。
     if(i===1)z=shape.rearProfile?.shoulderZ??z;
-    const top=width-inset-(shape.flareWidth??0);
+    const top=width-inset;
     return [[top,y,z],[-top,y,z]];
   });
 
@@ -876,7 +876,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   // 截面的可选末两项给出上沿内收和腰线落差。
   const shoulders=sections.slice(1,-1).map(([top],i)=>{
     const [z,width,y,,drop]=body[i+1];
-    return drop?[width-(shape.flareWidth??0),y-drop,z]:top;
+    return drop?[width,y-drop,z]:top;
   });
   const splitFenders=shape.fenderLine||shape.rearProfile?.deck;
   const rearBelt=shape.fenderLine?[carBodySideWidth(shoulders[0][0],shoulders[0][1],shape.fenderLine,sideTaper),
@@ -1003,20 +1003,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
         carQuad(liners,mirror(d),mirror(c),mirror(b),mirror(a));
       };
       if(splitFenders||shape.flankProfile||shape.archMargin!=null){
-        if(shape.archBrow){
-          // NC 的轮眉从拱口外扩，在两侧拱脚收回底板。内衬与轮眉共用拱口。
-          const width=Math.max(...body.map(p=>p[1]));
-          const edge=arch.map(([z,h],j)=>{
-            if(j===0||j===arch.length-1)return outer[j];
-            outer[j][0]=width+(h-arch[3][1])*shape.sideTaper;
-            return sidePoint([z+(z-axle)*shape.archBrow/span,h+(h-y)*shape.archBrow/radius]);
-          });
-          for(let j=2;j<7;j++)quadPair(outer[j-1],outer[j],edge[j],edge[j-1]);
-          for(const [a,b,c] of [[outer[0],outer[1],edge[1]],[outer[6],outer[7],edge[6]]]){
-            vertices.push(...a,...b,...c,...mirror(c),...mirror(b),...mirror(a));
-          }
-          arches.push(edge);
-        }else arches.push(outer);
+        arches.push(outer);
         // 外拱保留七段，内侧用一块平板封住轮胎的活动范围。
         const near=[inside,outer[3][1],outer[0][2]],far=[inside,outer[4][1],outer[7][2]];
         pair(outer[0],inner[0],near,outer[1]);

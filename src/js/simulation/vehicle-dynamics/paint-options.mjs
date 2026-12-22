@@ -403,6 +403,16 @@ export const CAR_PAINTS={
     paint('copper-red','Copper Red','铜红','#a34b3e'),
     paint('galaxy-gray','Galaxy Gray','银河灰','#666f75'),
   ]),
+  nc2:model('https://gazoo.com/catalog/maker/MAZDA/ROADSTER/200508/10052482/',[
+    paint('sunflower-yellow','Sunflower Yellow','向日葵黄','#eab325',true),
+    paint('true-red','True Red','真红','#bd3631'),
+    paint('crystal-white','Crystal White Pearl Mica','水晶白珍珠云母','#eeeae0'),
+    paint('stormy-blue','Stormy Blue Mica','风暴蓝云母','#273c59'),
+    paint('aluminium','Aluminium Metallic','铝金属','#b7bec2'),
+    paint('metropolitan-grey','Metropolitan Grey Mica','都市灰云母','#5a6169'),
+    paint('copper-red','Copper Red Mica','铜红云母','#a34b3e'),
+    paint('brilliant-black','Brilliant Black','亮黑','#24272a'),
+  ]),
   nc:model(JDM_ROADSTER,[
     paint('deep-crystal-blue','Deep Crystal Blue Mica','深水晶蓝云母','#638bb3',true),
     paint('soul-red','Soul Red Metallic','魂动红','#ae3032'),

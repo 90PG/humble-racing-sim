@@ -16,6 +16,7 @@ const VEHICLE_FACES={
   nb1:          {layout:'twin',speed:180,tach:8,accent:'#abdda7',needle:'#f36245',ink:'#f5f7e5'},
   nb8:          {layout:'ivory',speed:180,tach:8,accent:'#fb9059',needle:'#ea553d'},
   nc1:          {layout:'twin',speed:180,tach:8,accent:'#ff9162',needle:'#ff5845',ring:'steel',start:-122},
+  nc2:          {layout:'twin',speed:180,tach:8,accent:'#ff9c64',needle:'#ff5947',ring:'steel',start:-123},
   nc:           {layout:'twin',speed:180,tach:8,accent:'#ffa267',needle:'#ff6049',ring:'steel',start:-123},
   nd:           {layout:'triple',speed:240,tach:8,accent:'#f9eeec',needle:'#ff463c',ring:'steel'},
   gti7:         {layout:'twin',speed:280,tach:8,accent:'#ff4246',needle:'#ff484c',ring:'steel',start:-132},
