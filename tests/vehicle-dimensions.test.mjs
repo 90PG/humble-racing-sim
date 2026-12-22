@@ -1875,10 +1875,12 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     // G80 灯角按四门尺寸图，轮廓在折面处用直线近似。
     m3g80: [[[640,435,850,1955,2190],[660,405,865,1915,2190],[720,560,905,1800,2110]],
              [[835,335,765,2205,2375],[880,310,790,2190,2385],[930,625,780,2205,2320]]],
-    // LCI 灯罩分三档高度检查内角、最宽处与外侧上挑，参见 BMW-F96-X6-M。
     // G07 pre-LCI: headlamp dip, swept corner, pointed tailgate end and raised outer lens.
+    // BMW-X7-G07/docs/spec.pdf p.12: rear lens ends at ~2648/2599 mm
+    // at heights 1140/1190 mm. Exclude the projecting chrome strip.
     x7g07: [[[867,570,711,2193,2300],[910,424,901,1984,2356],[950,423,939,1864,2352],[987,612,903,1905,2244]],
-            [[1075,383,881,2322,2621],[1110,331,893,2240,2641],[1140,287,892,2233,2658],[1190,580,848,2270,2567]]],
+            [[1075,380,870,2330,2615],[1110,330,880,2240,2630],[1140,285,880,2230,2648],[1190,580,850,2270,2599],[1210,605,840,2325,2590]]],
+    // LCI 灯罩分三档高度检查内角、最宽处与外侧上挑，参见 BMW-F96-X6-M。
     x6mf96: [[[854,525,825,2165,2310],[882,505,905,2075,2315],[930,605,963,2000,2265]],
               [[1053,270,820,2340,2500],[1105,225,954,2070,2505],[1144,705,905,2170,2405]]],
     // The CL7 lens starts outside the bright grille surround. Trace its own lower corner.
@@ -2084,7 +2086,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       });
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
-    if(id==='gtir'||id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
+    if(id==='gtir'||id==='x7g07'||id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
   }
 });
 
@@ -2509,6 +2511,89 @@ test('UZS186 bonnet meets the lens crown and the door crease levels off before t
         const a=chain[i-1],b=chain[i];
         assert.ok(edges.has(a+','+b)&&edges.has(b+','+a),'shared panel edge '+a+' to '+b);
       }
+    }
+  }
+});
+
+test('G07 twin silver rails taper into the roof at both ends',()=>{
+  const {shell,roof}=models.x7g07;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const above=(x,z)=>{
+    ray.set(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
+    return ray.intersectObject(shell)[0];
+  };
+  for(const side of [-1,1]){
+    for(const [x,z,h] of [[.563,.05,1.746],[.55,-.45,1.86],[.54,-1,1.853],[.525,-1.71,1.845],[.515,-1.94,1.777]]){
+      const rail=above(side*x,z);
+      assert.equal(rail.object.name,'Silver surrounds');
+      assert.ok(Math.abs(rail.point.y-h)<.01,'G07 rail height at '+z);
+    }
+    assert.equal(above(side*.45,-1).object.material,roof);
+  }
+});
+
+test('G07 roof, bumper, bonnet, quarter panels and tailpipes follow front and side elevations',()=>{
+  const {shell,paint}=models.x7g07;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const hit=(origin,direction)=>{
+    ray.set(new T.Vector3(...origin),new T.Vector3(...direction));
+    return ray.intersectObject(shell)[0];
+  };
+  // side.png at x = 95, 160, 210, 310, 410 and 470 px.
+  for(const [z,y] of [[2254,1076],[2074,1129],[1935,1159],[1657,1192],[1379,1220],[1212,1237]]){
+    const hood=hit([.012,2,z/1000],[0,-1,0]);
+    assert.ok(Math.abs(hood.point.y*1000-y)<19,'G07 bonnet at '+z);
+  }
+  for(const side of [-1,1]){
+    // front.png, centre x=424, ground y=693, 359 px/m. The apron
+    // stays painted below the intakes and the roof tapers above the glass.
+    const front=(x,y)=>hit([side*x,y,3],[0,0,-1]);
+    for(const x of [.05,.4,.8]){
+      const apron=front(x,.34);
+      assert.equal(apron.object.material,paint);
+      assert.ok(apron.point.z>2.19,'G07 lower front bumper '+x);
+    }
+    assert.ok(front(.54,1.75),'G07 roof shoulder');
+    assert.ok(!front(.61,1.75),'G07 roof corner too wide');
+    assert.equal(front(.73,1.3).object.material.roughness,.19);
+    assert.notEqual(front(.81,1.3)?.object.material.roughness,.19);
+    const lateral=(h,z)=>hit([2*side,h,-z],[-side,0,0]);
+    // Reflections should turn only at the rising belt and panel seams.
+    const samePlane=(name,points)=>{
+      const [first,...rest]=points.map(([y,z])=>lateral(y,z));
+      for(const hit of rest){
+        assert.equal(hit.object.material,first.object.material,name);
+        assert.ok(first.face.normal.dot(hit.face.normal)>.99999,name+' diagonal crease');
+        assert.ok(Math.abs(hit.point.clone().sub(first.point).dot(first.face.normal))<.0001,
+          name+' panel step');
+      }
+    };
+    samePlane('G07 front wing',[[.87,-1.89],[.89,-1.77],[.94,-1.71],[.98,-1.76]]);
+    samePlane('G07 shoulder',[[1,-1.46],[1.05,-1.19],[1.01,-.68],[1.11,0],[1.07,.89],[1.1,1.4]]);
+    samePlane('G07 D pillar',[[1.37,2.02],[1.47,2.07],[1.57,1.99],[1.41,2.22]]);
+    samePlane('G07 tail wrap',[[1.12,2.26],[1.16,2.3],[1.1,2.36],[1.17,2.41]]);
+    const forward=lateral(1.09,1.55).face.normal;
+    const aft=lateral(1.09,1.96).face.normal;
+    assert.ok(forward.angleTo(aft)<.105,'G07 shoulder turns less than six degrees');
+    for(const z of [1.36,1.53,1.78,1.91,2.04,2.14]){
+      for(const h of [1.045,1.095,1.125]){
+        const panel=lateral(h,z);
+        assert.equal(panel.object.material,paint);
+        const normal=z<1.7?forward:aft;
+        assert.ok(normal.dot(panel.face.normal)>.99999,'G07 shoulder crease at '+[side,h,z]);
+      }
+    }
+    // At the rear wheel the glass sill is about 1260 mm above ground.
+    assert.equal(lateral(1.235,1.5525).object.material,paint);
+    assert.equal(lateral(1.29,1.5525).object.material.roughness,.19);
+    const pipe=hit([side*.69,.472,-3],[0,0,1]);
+    assert.ok(pipe.point.z < -2.56 && pipe.point.z > -2.64);
+    assert.equal(lateral(.472,2.59).object,pipe.object);
+    assert.notEqual(lateral(.55,2.59).object,pipe.object);
+    for(const [y,z] of [[.43,2.55],[.51,2.64]]){
+      assert.equal(lateral(y,z).object.material.color.getHex(),0x939ea5,'G07 exhaust rim '+[side,y,z]);
     }
   }
 });
