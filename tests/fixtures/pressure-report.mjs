@@ -168,7 +168,23 @@ export function summary(run){
     const lag=rows.map((r,j)=>host[j].tick-r.tick);
     const delays=rows.filter(r=>!r.stalled&&r.socket===1);
     const samples=Math.ceil(heap.length/4);
+    // Standby bytes are a subset of the measured downloads. Never subtract
+    // them from the budget or include packets from the final drain.
+    let standby;
+    if(rows.at(-1).standby){
+      let previous={};
+      for(const row of rows){
+        const s=row.standby;
+        for(const key of ['frames','bytes','largest','acknowledged','shared'])
+          assert.ok(Number.isSafeInteger(s?.[key])&&s[key]>=(previous[key]||0),'invalid standby '+key);
+        assert.ok(s.bytes-(previous.bytes||0)<=row.down&&s.largest<=160*1024,'invalid standby bytes');
+        assert.ok(s.shared<=s.acknowledged,'invalid standby confirmations');
+        previous=s;
+      }
+      standby={...previous,bytesPerSecond:round(previous.bytes/elapsed)};
+    }
     return {
+      ...(standby?{standby}:{}),
       role:last.role,matchedTrafficSamples:i?matched:null,steps:stats.step.count,peakDetail:peak('detail'),peakPopulation:peak('count'),
       finalTick:last.tick,peakWindows:Math.max(...rows.map(r=>r.pending.resident)),
       finalWindows:last.pending.resident,groundErrors:last.air,waiting:last.waiting,

@@ -244,6 +244,7 @@ function netMsg(m){
   netApplyLobby(m);
   switch(m.t){
     case 'hostSave':roadReceiveStandby(m);break;
+    case 'hostSaved':roadStandbyReceipt(m);break;
     case 'hostChanged':roadHostChanged(m);break;
     case 'inspection':{
       net.inspection=m;
@@ -317,7 +318,7 @@ function netMsg(m){
       if(m.room?.handover===1){
         if(m.room.hostId&&m.room.hostId!==net.hostId)roadHostChanged({...m,hostId:m.room.hostId});
         const w=game.roadWorld;
-        if(w&&!w.host&&!w.promoting&&net.id!==m.room.standbyId)w.standby=null;
+        if(w&&!w.host&&!w.promoting&&net.id!==m.room.standbyId)w.standby=w.decoding=null;
       }
       if(net.roomV2&&net.role==='host'&&net.state==='racing'&&
         net.lastAway?.some(id=>m.list.some(p=>p.id===id&&!p.away)))restoreRoomSurface();

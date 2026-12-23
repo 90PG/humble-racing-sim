@@ -86,6 +86,27 @@ test('hostSave goes only to the current standby and rejects guest authority',asy
   assert.equal(c.client.messages.some(m=>m.t==='hostSave'),false);
 });
 
+test('only the current standby can confirm the pending snapshot once',async t=>{
+  const {peers:[a,b,c],round}=await setup(t);
+  const save={t:'hostSave',round,hostTerm:1,to:b.id,data:{v:1,tick:42,seq:7}};
+  const ack={t:'hostSaved',round,hostTerm:1,seq:7};
+  a.client.send(save);
+  assert.deepEqual(await b.client.get('hostSave'),save);
+  c.client.send(ack);
+  b.client.send({...ack,seq:8});
+  b.client.send({...ack,hostTerm:2});
+  b.client.send({...ack,round:round+1});
+  await new Promise(resolve=>setTimeout(resolve,50));
+  assert.equal(a.client.messages.some(m=>m.t==='hostSaved'),false);
+  b.client.send(ack);
+  assert.deepEqual(await a.client.get('hostSaved'),{...ack,id:b.id});
+  b.client.send(ack);
+  c.client.send(ack);
+  await new Promise(resolve=>setTimeout(resolve,50));
+  for(const p of [a,b,c])assert.equal(p.client.messages.some(m=>m.t==='hostSaved'),false);
+  assert.equal(c.client.messages.some(m=>m.t==='hostSave'),false);
+});
+
 test('host resumes within the reserved window without changing term',async t=>{
   const {open,peers:[a,b],code}=await setup(t,2);
   a.client.ws.close(4000);

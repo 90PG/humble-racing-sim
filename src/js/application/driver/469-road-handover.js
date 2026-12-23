@@ -8,6 +8,12 @@ function roadHostWeather(w){
 }
 function roadSaveStandby(w,leaving=false){
   const {handover,standbyId:to,hostTerm}=net.roomV2||{};
+  // A receipt is valid only for this connection and this standby. Losing a
+  // receipt costs one full frame rather than breaking the next takeover.
+  const last=w.pendingStandby;
+  if(last&&(last.to!==to||last.socket!==net.ws||last.hostTerm!==hostTerm)){
+    w.pendingStandby=null;w.sentStandby=0;
+  }
   if(handover!==1||!w.host||w.promoting||!to||net.recovering||net.state!=='racing'||
       net.ws?.readyState!==1||net.ws.bufferedAmount>65536)return;
   const now=performance.now();
@@ -19,6 +25,7 @@ function roadSaveStandby(w,leaving=false){
   const data={v:1,tick:w.clock.tick,drivers,traffic:game.traffic.saveHandover?.(RallyRuntime.saveRoadBody),
     contacts:[...w.contactAt].slice(-48),events:w.events.slice(-32),
     weather:w.forecast?.save(Date.now()),challengeStart:w.challenge?.startedClock};
+  if(!leaving)data.seq=w.standbySeq=(w.standbySeq||0)+1;
   const bytes=RallyRuntime.boundedCheckpoint(data);
   if(!bytes)return;
   const socket=net.ws;
@@ -27,18 +34,26 @@ function roadSaveStandby(w,leaving=false){
       net.roomV2?.hostTerm!==hostTerm||net.roomV2.standbyId!==to||!w.host)return;
     const frame=JSON.stringify({t:leaving?'leave':'hostSave',round:w.clock.round,hostTerm,to,data:packet});
     socket.send(frame);
+    w.pendingStandby=leaving?null:{socket,to,hostTerm,data,confirmed:false};
     w.savedAt=performance.now();w.sentStandby=to;w.savedBytes=new TextEncoder().encode(frame).length;
     return true;
   }
   // A closing page cannot wait for compression. The final checkpoint and
   // voluntary leave travel together and invalidate any earlier async encode.
   if(leaving){w.saving=null;return send(data)}
-  const saving=w.saving=RallyRuntime.compressCheckpoint(data,bytes);
+  const base=w.pendingStandby?.confirmed?w.pendingStandby.data:null;
+  const saving=w.saving=RallyRuntime.compressCheckpoint(data,bytes,base);
   saving.then(packet=>{
     if(w.saving!==saving)return;
     w.saving=null;
     send(packet);
   });
+}
+function roadStandbyReceipt(m){
+  const w=game.roadWorld,saved=w?.pendingStandby;
+  if(!w?.host||!saved||saved.socket!==net.ws||w.clock.round!==m.round||
+      saved.hostTerm!==m.hostTerm||saved.to!==m.id||saved.data.seq!==m.seq)return;
+  saved.confirmed=true;
 }
 function roadReceiveStandby(m){
   const w=game.roadWorld,d=m.data,room=net.roomV2;
@@ -48,16 +63,21 @@ function roadReceiveStandby(m){
   if(w.standby&&w.standby.data.tick>d.tick&&w.standby.hostTerm===m.hostTerm)return;
   if(d.v===2){
     if(w.decoding)return;
-    w.decoding=true;
+    w.decoding=m;
     RallyRuntime.decompressCheckpoint(d).then(data=>{
-      w.decoding=false;
+      if(w.decoding!==m)return;
+      w.decoding=null;
       if(data&&game.roadWorld===w)roadReceiveStandby({...m,data});
     });
     return;
   }
   if(d.v!==1||!Array.isArray(d.drivers)||d.drivers.length>4||
      !Array.isArray(d.events)||d.events.length>32||!Array.isArray(d.contacts)||d.contacts.length>48)return;
+  if(!RallyRuntime.restoreCheckpointPaths(d,w.standby?.data))return;
+  // An uncompressed final save supersedes an in-flight decompression.
+  w.decoding=null;
   w.standby=m;
+  if(Number.isSafeInteger(d.seq)&&d.seq>0)netSend({t:'hostSaved',round:m.round,hostTerm:m.hostTerm,seq:d.seq});
 }
 function roadHostChanged(m){
   const room=net.roomV2;

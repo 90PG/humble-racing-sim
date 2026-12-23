@@ -298,6 +298,17 @@ function onControl(sock, msg) {
   const room = rooms.get(m.code);
   if (!room || room.members.get(m.id)!==m || m.sock!==sock) { wsText(sock, { t: 'err', m: '房间已解散' }); return; }
   room.last = Date.now();
+  if(t==='hostSaved'){
+    // An acknowledgement proves receipt of one frame on this socket. No
+    // paths or world state are retained in the relay.
+    const expected=sock.expectedSave,host=room.members.get(room.host);
+    if(!expected||room.state!=='racing'||!host?.sock||standbyId(room)!==m.id||
+        msg.round!==room.round||msg.round!==expected.round||msg.hostTerm!==room.hostTerm||
+        msg.hostTerm!==expected.hostTerm||msg.seq!==expected.seq)return;
+    sock.expectedSave=null;
+    wsText(host.sock,{t,id:m.id,round:msg.round,hostTerm:msg.hostTerm,seq:msg.seq});
+    return;
+  }
   if(t==='hostSave'||t==='leave'&&msg.data){
     const leave=t==='leave';
     try{
@@ -312,7 +323,12 @@ function onControl(sock, msg) {
       if(!leave&&Date.now()-(m.hostSaveAt||0)<800&&m.savedFor===target.id)return;
       m.savedFor=target.id;
       m.hostSaveAt=Date.now();
-      if(target.sock.writableLength<1<<20)wsText(target.sock,{t:'hostSave',round:msg.round,hostTerm:msg.hostTerm,to:target.id,data:msg.data});
+      if(target.sock.writableLength<1<<20){
+        const seq=msg.data.seq;
+        target.sock.expectedSave=!leave&&Number.isSafeInteger(seq)&&seq>0?
+          {round:msg.round,hostTerm:msg.hostTerm,seq}:null;
+        wsText(target.sock,{t:'hostSave',round:msg.round,hostTerm:msg.hostTerm,to:target.id,data:msg.data});
+      }
     }finally{
       if(leave)leaveRoom(sock);
     }

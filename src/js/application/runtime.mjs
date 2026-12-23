@@ -76,7 +76,7 @@ export {installCarFilters} from '../presentation/hud/car-filters.mjs';
 export * from './driver/road-world.mjs';
 export {createTripFeed} from './driver/trip-feed.mjs';
 export {saveRoadBody,restoreRoadBody,reconcileRoadMotion} from './driver/road-body-state.mjs';
-export {boundedCheckpoint,compressCheckpoint,decompressCheckpoint} from './driver/road-checkpoint.mjs';
+export {boundedCheckpoint,compressCheckpoint,decompressCheckpoint,restoreCheckpointPaths} from './driver/road-checkpoint.mjs';
 export {createRoadChallenge} from './driver/road-challenge.mjs';
 export {roadPublisher,roadReader,roadStreams} from '../infrastructure/network/road-codec.mjs';
 export {rearObstructed} from './driver/roam-motion.mjs';
