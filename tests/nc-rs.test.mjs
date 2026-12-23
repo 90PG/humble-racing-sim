@@ -10,10 +10,15 @@ test('NCEC soft-top RS uses Japanese 6MT ratios and crankshaft output across all
     assert.equal(totalGearRatio(sp,6),sixth*4.1,id);
     assert.equal(sp.reverseRatio,3.603*4.1,id);
     assert.equal(sp.redline,redline,id);
+    // Mazda Technical Review No.24, Fig.6. Later revisions use this as a low/mid-range estimate.
+    for(const [rpm,expected] of [[1000,130],[1500,155],[2500,173],[3000,174],[4000,185],[6000,183]]){
+      assert.ok(Math.abs(engineTorque(rpm,sp)-expected)<=2,id+' at '+rpm);
+    }
     let ps=0,nm=0,powerRpm,torqueRpm;
     for(let rpm=sp.idleRpm;rpm<=sp.maxRpm;rpm++){
       const torque=engineTorque(rpm,sp);
       const power=torque*rpm*Math.PI/(30*735.49875);
+      if(rpm>=2500&&rpm<=rated)assert.ok(torque>=189*.90,id+' at '+rpm);
       if(power>ps){ps=power;powerRpm=rpm;}
       if(torque>nm){nm=torque;torqueRpm=rpm;}
     }

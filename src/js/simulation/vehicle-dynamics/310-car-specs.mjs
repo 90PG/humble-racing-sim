@@ -122,6 +122,17 @@ export function createPowertrain(context){
   // 两代日规 86 的 6MT 速比相同。每台车各自持有改装前的齿比数组。
   const sixSpeed86=()=>({gears:[3.626,2.188,1.541,1.213,1,.767],final:4.100,reverseRatio:3.437*4.100});
   const REF_MASS=1280;
+  // 日规 NCEC 2.0 MT：1000–6000 rpm 估读《マツダ技報》No.24 (2006) p.37 Fig.6。
+  // https://www.mazda.com/content/dam/mazda/corporate/mazda-com/en/pdf/innovation/monozukuri/technology/tech-review/2006/2006_no007.pdf#page=3
+  // NC2/3 中低转沿用 NC1 作为近似。高转按各期 170 PS 标定，怠速与峰后保留模拟值。
+  // NC2 https://www.goo-net.com/catalog/MAZDA/ROADSTER/10052482/
+  // NC3 https://www2.mazda.co.jp/cars/roadster/spec/pdf/roadster_specification.pdf
+  const ncTorqueCurve=early=>[
+    [800,79],[1000,130],[1500,155],[2000,165],[2500,173],[3000,174],[3500,180],
+    [4000,185],[4500,187],[5000,189],[5500,188],[6000,183],
+    ...(early?[[6500,180],[6700,178.209],[7000,165],[7300,147]]:
+              [[7000,170.571],[7500,155],[7800,138]])
+  ];
   // name / tag 直接显示真实原型名称与年份（车库/HUD/联机读 zh 词典或本表回退）；细节仍在 CAR_PROTO 和注释。
   const CAR_SPECS={
     mtb:mtbSpec(),
@@ -250,7 +261,7 @@ export function createPowertrain(context){
       maxRpm:7300,redline:7000,shiftUp:6920,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
       gears:[3.815,2.260,1.640,1.177,1,.832],final:4.1,reverseRatio:3.603*4.1,
       diff:{rear:{preload:12,lock:.20,coast:.12}},
-      torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[6700,178.209],[7000,165],[7300,147]],
+      torqueCurve:ncTorqueCurve(true),
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:28500,suspD:2700,travel:.173
     },
     nc2:{
@@ -261,7 +272,7 @@ export function createPowertrain(context){
       maxRpm:7800,redline:7500,shiftUp:7300,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
       gears:[3.815,2.260,1.640,1.177,1,.787],final:4.1,reverseRatio:3.603*4.1,
       diff:{rear:{preload:12,lock:.20,coast:.12}},
-      torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[7000,170.571],[7500,155],[7800,138]],
+      torqueCurve:ncTorqueCurve(false),
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
     },
     nc:{
@@ -272,7 +283,7 @@ export function createPowertrain(context){
       maxRpm:7800,redline:7500,shiftUp:7300,shiftDn:3300,idleRpm:800,launchRpm:3750,pedalRate:10,shiftTime:.22,
       gears:[3.815,2.260,1.640,1.177,1,.787],final:4.1,reverseRatio:3.603*4.1,
       diff:{rear:{preload:12,lock:.20,coast:.12}},
-      torqueCurve:[[800,79],[2000,144],[3500,166],[5000,189],[6000,185],[7000,170.571],[7500,155],[7800,138]],
+      torqueCurve:ncTorqueCurve(false),
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
     },
     nd:{
