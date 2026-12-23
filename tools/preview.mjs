@@ -41,7 +41,7 @@ if (!existsSync(path.join(OUT, 'manifest.webmanifest')))
 
 function build() {
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'build.js'), ...args],
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'build.js'), ...args, ...(FLAVOR ? [OUT] : [])],
     { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...(FLAVOR ? { WEB_SITE: FLAVOR } : {}) } });
   const tail = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').pop();
   if (r.status !== 0) console.error(`✗ 重建失败（${((Date.now() - t0) / 1000).toFixed(1)}s，预览保持上一版）：${tail}`);
