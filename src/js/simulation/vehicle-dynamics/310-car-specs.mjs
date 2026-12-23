@@ -1079,7 +1079,7 @@ export function createPowertrain(context){
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
       wheelInertia:1.3,engineInertia:.15,driveEfficiency:.90,
       torqueCurve:[[850,126],[1600,201],[2000,225],[2400,254],[2800,283],[3200,314],[3600,336],[4000,349],[4400,353],[4800,351],[5200,345],[5600,335],[6000,322],[6400,306],[6800,289.3],[7200,272],[7600,255],[8000,232],[8200,204]],
-      topSpeed:250/3.6,aeroDownforce:.000105,aeroDrag:.00032,suspK:46900,suspD:3890,travel:.127
+      topSpeed:250/3.6,aeroDownforce:.000105,aeroDrag:.000370,suspK:46900,suspD:3890,travel:.127
     },
     r34:{
       id:'r34',name:'日产 Skyline GT-R V·spec（R34，1999）',tag:'日产 Skyline GT-R V·spec（R34，1999）',cyl:6,drive:'awd',
@@ -1091,9 +1091,9 @@ export function createPowertrain(context){
       maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3200,idleRpm:850,launchRpm:4400,pedalRate:14,shiftTime:.15,boostRate:6.2,
       gears:[3.827,2.36,1.685,1.312,1,.793],final:3.545,reverseRatio:3.28*3.545,
       // 按日规手册的分挡驱动力与游戏滚动半径拟合。与 R33 的换算和惯量估值见 reference/gt-r-powertrains.md。
-      wheelInertia:1.45,engineInertia:.135,driveEfficiency:.920,
+      wheelInertia:1.45,engineInertia:.135,driveEfficiency:.927,
       torqueCurve:[[850,140],[1600,206],[2000,236],[2400,267],[2800,300],[3200,333],[3600,365],[4000,387],[4400,392.3],[4800,380],[5200,361],[5600,342],[6000,324],[6400,305],[6800,289.3],[7200,271],[7600,257],[8000,238],[8200,209]],
-      topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000305,suspK:59600,suspD:4530,travel:.115
+      topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000358,suspK:59600,suspD:4530,travel:.115
     },
     r35:{
       id:'r35',name:'日产 GT-R（R35，2007）',tag:'日产 GT-R（R35，2007）',cyl:6,drive:'awd',
@@ -1117,11 +1117,11 @@ export function createPowertrain(context){
       wheelbase:2.72,bodyLength:4.675,mass:1530,brakeForce:26200,cgHeight:.47,wheelR:.319,maxSteer:.56,wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.57,
       tyreW:[245,245],tyreProfile:[[45,17],[45,17]],tire:5,frontDrive:.28,
       diff:{centre:{preload:65,lock:.38,coast:.1},rear:{preload:46,lock:.3,coast:.13}},
-      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3250,idleRpm:850,launchRpm:4400,pedalRate:13,shiftTime:.19,boostRate:4.9,
+      maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3250,idleRpm:850,launchRpm:6000,launchInFirstOnly:true,pedalRate:13,shiftTime:.19,boostRate:4.9,
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
-      wheelInertia:1.38,engineInertia:.15,driveEfficiency:.914,
+      wheelInertia:1.38,engineInertia:.15,driveEfficiency:.917,
       torqueCurve:[[850,134],[1600,208],[2000,235],[2400,264],[2800,293],[3200,319],[3600,340],[4000,357],[4400,367.7],[4800,359],[5200,347],[5600,335],[6000,321],[6400,306],[6800,289.3],[7200,270],[7600,249],[8200,205]],
-      topSpeed:255/3.6,aeroDownforce:.00016,aeroDrag:.00031,suspK:53800,suspD:4290,travel:.12
+      topSpeed:255/3.6,aeroDownforce:.00016,aeroDrag:.000332,suspK:53800,suspD:4290,travel:.12
     },
     // Mercedes-Benz E55 AMG (W211), M113K. Mechanical boost is included in crank torque.
     saloon03:{
@@ -1431,7 +1431,8 @@ export function createPowertrain(context){
     // 发动机转速取车速与驱动轮实际轮速中的较高者
     const coupled=engineWheelRpm*ratio;
     // 起步时离合器允许发动机转速高于变速箱输入轴转速，随车速升高逐渐接合。
-    const launch=lerp(idle,sp.launchRpm??idle,vehicle.pedal);
+    // R33 路试的一挡高转起步只在起步挡滑磨，升挡后由轮速和传动比决定转速。
+    const launch=sp.launchInFirstOnly&&vehicle.gear!==1?idle:lerp(idle,sp.launchRpm??idle,vehicle.pedal);
     const engineRpm=sp.electric?coupled:vehicle.gear===0?idle+throttle*3000:Math.max(launch,coupled);
     const indicatedRpm=clamp(engineRpm,idle,sp.maxRpm);
     vehicle.rpmVal=damp(vehicle.rpmVal,indicatedRpm,sp.electric?22:18,dt);

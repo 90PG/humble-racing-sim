@@ -26,6 +26,6 @@ CarSensor 当期车型目录图用于核对外形和仪表布局，照片未单�
 
 [《Car Graphic》路试（Shinoda Automobile 转述的长期测试）](https://www.shinodaautomobile.com/Details/49y37bvh6hkm7yqeqpg8e5gvnq)记录的 0–100 km/h 为 4.9 秒，静止起步 400 米为 13.2 秒。R32 与 R34 的数据来自不同场次。标定保留目录中的质量、齿比和发动机峰值，按[日产手册](../../gt-r-powertrains.md)读取扭矩曲线，按 NISMO 原厂飞轮资料取与 R33 相同的发动机侧等效惯量，固定起步与换挡参数，再按两项成绩拟合传动系数。
 
-游戏内用原厂配置、干燥柏油、最佳胎温和驾驶辅助，从静止全油门起步。[物理基线](../../physics-baseline.json)中 0–100 km/h 为 4.89 秒，80–120 km/h 连续加速为 3.26 秒。[直线回归测试](../../../tests/skyline-gtr.test.mjs)中 400 米用时 13.21 秒。
+游戏内用原厂配置、干燥柏油、最佳胎温和驾驶辅助，从静止全油门起步。[物理基线](../../physics-baseline.json)中 0–100 km/h 为 4.90 秒，80–120 km/h 连续加速为 3.30 秒。[直线回归测试](../../../tests/skyline-gtr.test.mjs)中 400 米用时 13.25 秒，[四分之一英里](../../gt-r-powertrains.md#实测对照)用时 13.30 秒。
 
 [返回车型索引](../README.md)
