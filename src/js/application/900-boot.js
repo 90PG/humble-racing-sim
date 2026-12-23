@@ -245,6 +245,10 @@ async function boot(){
     await nextFrame();
     // Build the traffic grid and audio graph before the first driving frame.
     if(startNow)game.race.start();
+    if(startNow&&params.has('works')){
+      try{await inspectNzWorks(Number(params.get('works')),params.get('view'))}
+      catch(error){console.warn('NZ worksite preview',error)}
+    }
     if(game.track?.nation==='nz'){
       // compileAsync does not draw the post-processing passes, shadow maps
       // or upload every texture. Submit the actual view under the loader,

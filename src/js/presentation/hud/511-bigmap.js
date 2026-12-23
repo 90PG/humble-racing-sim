@@ -440,7 +440,27 @@ function buildBigMap(){
     x.clearRect(0,0,W,H);
     x.fillStyle='#202e34';x.fillRect(0,0,W,H); // 背景垫层：影像模式下路网底图是透明背景，瓦片画在其上、路网之下
     const key=[zoom,offx,offy,game.track.mapVersion,nav.active?nav.poi:-1,sat.on].join('/');
-    if(key!==baseKey){drawBase();baseKey=key}
+    if(key!==baseKey){
+      drawBase();
+      const scale=fitS*zoom;
+      if(game.track.nation==='nz'&&W/scale<=30000){
+        const center=c2w(W/2,H/2);
+        bx.save();
+        bx.setTransform(scale,0,0,scale,W/2-center.x*scale,H/2-center.z*scale);
+        const visible=drawNzWorks(bx,center.x,center.z,Math.max(W,H)/2/scale,scale,4);
+        bx.restore();
+        if(visible){
+          bx.save();
+          const caption=t('bigmap.works')+' · OSM '+NZ_WORKS_DATE;
+          bx.font='bold 17px sans-serif';bx.textAlign='left';bx.textBaseline='middle';
+          bx.fillStyle='rgba(13,29,38,.92)';bx.fillRect(14,14,bx.measureText(caption).width+74,36);
+          bx.strokeStyle='#ff993e';bx.lineWidth=4;bx.setLineDash([8,4]);
+          bx.beginPath();bx.moveTo(25,32);bx.lineTo(62,32);bx.stroke();
+          bx.fillStyle='#ffcc83';bx.fillText(caption,74,33);bx.restore();
+        }
+      }
+      baseKey=key;
+    }
     satDraw();
     x.drawImage(base,0,0);
     // 导航路线，目的地标记在玩家箭头上方绘制。
@@ -1078,6 +1098,9 @@ function buildBigMap(){
         for(const id of ['city-map-attribution','city-terrain-attribution'])$(id).classList.toggle('hidden',!game.track.cityMap);
         $('city-imagery-attribution').classList.toggle('hidden',!(game.track.cityMap&&(sat.on||window.WELLINGTON_HD)));
         $('makara-attribution')?.classList.toggle('hidden',!game.track.park);
+        const worksNote=$('works-attribution');
+        worksNote.classList.toggle('hidden',game.track.nation!=='nz');
+        if(game.track.nation==='nz')worksNote.textContent=t('bigmap.worksNote',{date:NZ_WORKS_DATE});
         const terrainLink=$('city-terrain-attribution');
         if(game.track.cityMap&&cityApi?.terrainCredit){terrainLink.textContent=cityApi.terrainCredit[0];terrainLink.href=cityApi.terrainCredit[1]}
         const credits=game.track.survey?.index?.credits;

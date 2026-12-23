@@ -252,6 +252,7 @@ function* buildTile(ix,iz){
   }
   if(land?.channels)yield* buildTileWater(t,land);
   if(game.track.rails)buildNzRails(t);
+  if(game.track.nation==='nz')buildNzWorks(t);
   if(game.track.park)yield* buildMakaraTile(t);
   if(bed?.sides.length)buildCityRetainingSides(t,cuts,bed.sides);
   if(queued?.job&&performance.now()>S.deadline)yield;

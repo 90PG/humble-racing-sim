@@ -91,6 +91,8 @@ const BLOCKS = [
     'src/js/world/streaming/200-stream-core.js',
     'src/js/world/streaming/210-stream-road-deck.js',
     'src/js/world/streaming/211-makara.js',
+    'src/data/nz-path-works.js',
+    'src/js/world/streaming/211-path-works.js',
     'src/js/world/streaming/212-stream-tile.js',
     'src/js/world/streaming/220-stream-vegetation.js',
     'src/js/world/streaming/222-stream-structures.js',

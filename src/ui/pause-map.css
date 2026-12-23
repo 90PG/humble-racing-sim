@@ -58,6 +58,7 @@ body.paused .panel { z-index: 45; }
 #bigmap-status:empty, .bigmap-attribution:not(:has(a:not(.hidden))), .bigmap-tools:not(:has(#bigmap-coordinate:not(.hidden),button:not(.hidden):not(#bigmap-go))) { display: none; }
 .bigmap-attribution { border-top: 1px solid #8296a028; padding-top: 6px; flex-wrap: wrap; gap: 3px 12px; }
 .bigmap-hint { color: #afbec4; font-size: 11px; line-height: 1.4; text-decoration: none; }
+#works-attribution { flex-basis: 100%; color: #ffcc83; }
 a.bigmap-hint:hover { color: var(--amber); }
 #bigmap-results {
   position: absolute; z-index: 42; display: grid; gap: 3px; padding: 6px;
