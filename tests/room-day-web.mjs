@@ -140,6 +140,7 @@ await roomPages(async({open,browser})=>{
     assert.deepEqual(standby.batch,owner.batch);
     assert.deepEqual(standby.events,owner.events);
     assert.equal(owner.entries.overlaps,0,JSON.stringify(owner.entries.first));
+    assert.equal(owner.entries.rebuildOverlaps,0,JSON.stringify(owner.entries.firstRebuild));
     assert.ok(owner.queue.peak.seconds<60,JSON.stringify(owner.queue.peak));
     summary.comparisons++;
     summary.matched+=expected.ids.length;

@@ -577,7 +577,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   }
 
   function promote(c){
-    const path=c.path=laneGeometry(track,c.trip.edges,lanePath,()=>c.preference);
+    // A window replacement can rebuild the same approach mid-merge.
+    const entry=c.trip.edges[0].meter===0?c.laneStart:null;
+    const path=c.path=laneGeometry(track,c.trip.edges,lanePath,()=>c.preference,entry);
     const e=path.edges[c.index];
     c.at=e.start+(e.end-e.start)*c.offset/e.length;
     c.ptr=e.first;
@@ -717,6 +719,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       if(!c||!result.route?.length)continue;
       result.route.forEach((e,i)=>e.index=i);
       c.trip={edges:result.route,length:result.route.reduce((n,e)=>n+e.length,0),partial:false};
+      c.laneStart=null;
       c.index=0;c.offset=0;c.mileage=0;c.journey=journeyFor(graph,c.trip);
       const p=graph.samples[c.trip.edges[0].from].p;
       c.x=p.x;c.y=p.y;c.z=p.z;c.updated=elapsed;
@@ -813,6 +816,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       c.trip=trip;
       c.destination=trip.edges.at(-1).to;
       c.journey=shared?journeyFor(graph,trip):null;
+      // Only an already detailed driver has an occupied lane to preserve.
+      // Post-impact displacement is applied independently by trafficPose.
+      c.laneStart=c.path?{x:c.x-(c.impact?.x||0),y:c.y,z:c.z-(c.impact?.z||0),fx:c.fx,fz:c.fz}:null;
       c.mileage=0;c.station=0;c.index=0;c.offset=0;c.at=0;c.ptr=0;c.updated=elapsed;
       if(segment)bindCorridor(c,c.extension??c.latestSource,segment.anchor);
       if(c.path){c.path=c.roadPlane=null;dropLaneReservations(c)}

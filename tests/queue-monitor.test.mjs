@@ -22,6 +22,22 @@ test('an arrival overlapping the tail on Aurora Terrace is reported even when th
   assert.equal(host.observeEntries(63,[{...car,tripId:1234},cab],footprintContact).overlaps,2);
 });
 
+test('a lane change under an existing ID is checked even when no car enters',()=>{
+  const host={};
+  observeQueues(host);
+  const a={id:1,tripId:'1',x:0,y:0,z:0,fx:0,fz:1,path:{}};
+  const b={...a,id:2,tripId:'2',x:3.5,path:{}};
+  host.observeEntries(1,[a,b],footprintContact);
+  a.path={};b.path={};b.x=0;
+  host.observeEntries(2,[b,a],footprintContact);
+  const result=host.observeEntries(3,[a,b],footprintContact);
+  assert.equal(result.checked,2);
+  assert.equal(result.overlaps,0);
+  assert.equal(result.rebuilt,2);
+  assert.equal(result.rebuildOverlaps,1);
+  assert.equal(result.firstRebuild.tick,2);
+});
+
 function stopped(id,leaderId){
   return {id,tripId:100+id,at:8,x:3,z:id*6,still:2,reason:'yield',leaderId};
 }

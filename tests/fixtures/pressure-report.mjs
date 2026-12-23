@@ -115,6 +115,7 @@ export function summary(run){
   if(measured)assert.equal(perf[0].step.count,host.at(-1).tick,'incorrect number of measured host steps');
   for(const {entries} of record)if(entries){
     assert.equal(entries.overlaps,0,'entry overlap '+JSON.stringify(entries.first));
+    if(entries.rebuilt!=null)assert.equal(entries.rebuildOverlaps,0,'lane rebuild overlap '+JSON.stringify(entries.firstRebuild));
   }
   if(record.some(r=>r.entries))assert.ok(final[0].entries?.checked>0,'missing final entry count');
   const history=record.flatMap(r=>r.identityHistory||[]);

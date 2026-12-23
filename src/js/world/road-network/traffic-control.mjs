@@ -1083,6 +1083,30 @@ function touching(a,b,pad=0){
   if(hit&&trafficSameLevel(a,b,1.65))return hit;
 }
 
+// A restored queue can already have two lane cars occupying the same space.
+// Rejecting every step that ends in contact also rejects the leader's first
+// step out. Only allow it to creep forward, with the follower stopped. Both
+// rear corners must recede along the follower's axis, even on a bend. The
+// shortest SAT axis can switch between the side and the bumper in a queue.
+function separatingLeader(c,b,x,z,fx,fz){
+  if(!b.path||b.id<0||b.speed!==0||b.body||b.impact||
+    !(b.leaderId===c.id&&(b.reason==='follow'||b.reason==='yield')||b.previousYield===c.id)||
+    c.trailer||b.trailer||c.busLine||b.busLine||c.halfLength>3||b.halfLength>3)return false;
+  const along=(x-b.x)*b.fx+(z-b.z)*b.fz;
+  const facing=fx*b.fx+fz*b.fz;
+  if(along<=0||facing<.98||c.fx*b.fx+c.fz*b.fz<.98)return false;
+  const dx=c.x-x,dz=c.z-z;
+  const gain=dx*b.fx+dz*b.fz;
+  const turn=(c.fx-fx)*b.fx+(c.fz-fz)*b.fz;
+  const side=(c.fz-fz)*b.fx-(c.fx-fx)*b.fz;
+  if(gain<=0||gain>.05||gain<.95*Math.hypot(dx,dz)||
+      gain<=c.halfLength*Math.abs(turn)+c.halfWidth*Math.abs(side))return false;
+  const before={...c,x,z,fx,fz};
+  // Keep the ordinary guard for new contacts, including the final few
+  // centimetres where only the safety margin is still touching.
+  return !!touching(before,b,stepClearance)&&(!touching(c,b)||!!touching(before,b));
+}
+
 // A long vehicle or two converging turns can pin a car at a shared node.
 // Move only the ordinary car and hold it while the first driver clears.
 // The stored permission excludes that one stationary partner from following
@@ -1345,7 +1369,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
       }
       if(Math.abs(hit.x)+Math.abs(hit.z)+Math.abs(hit.vx)+Math.abs(hit.vz)<.005)c.impact=null;
     }
-    const start=c.at,previousTrailer=c.trailer;
+    const start=c.at,previousTrailer=c.trailer,x=c.x,z=c.z,fx=c.fx,fz=c.fz;
     c.at+=move;
     c.speed=move<0||move>=c.gap?0:speed;
     trafficPose(c);
@@ -1354,6 +1378,10 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
       const waiting=c.speed<=crawlSpeed&&c.tailPass?.waiting;
       for(const b of others){
         if(c===b||!touching(c,b,b===waiting ? .01 : stepClearance))continue;
+        if(move>0&&previous<=crawlSpeed&&separatingLeader(c,b,x,z,fx,fz)){
+          c.speed=Math.min(c.speed,crawlSpeed);
+          continue;
+        }
         c.at=start;c.trailer=previousTrailer;
         c.speed=0;c.gap=0;c.reason='yield';c.leaderId=b.id??-1;
         trafficPose(c);

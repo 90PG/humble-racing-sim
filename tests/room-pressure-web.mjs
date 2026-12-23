@@ -200,10 +200,10 @@ function observe({group,index}){
       m.steps.push(performance.now()-a);
       if(w.host){
         const traffic=game.traffic;
+        m.entries=window.observeEntries(w.clock.tick,traffic.cars,RallyRuntime.footprintContact);
         const identities=traffic.cars.map(c=>c.tripId).sort();
         const signature=identities.join('\0');
         if(signature!==m.identitySignature){
-          m.entries=window.observeEntries(w.clock.tick,traffic.cars,RallyRuntime.footprintContact);
           m.identityHistory.push([w.clock.tick,identities]);
           m.identitySignature=signature;
         }
@@ -461,6 +461,7 @@ await roomPages(async({open,relay,browser})=>{
   assert.equal(bases.length,seats-1);
   assert.ok(final[0].peaks>0);
   assert.ok(final[0].entries?.checked>0&&final[0].entries.overlaps===0,JSON.stringify(final[0].entries));
+  assert.equal(final[0].entries.rebuildOverlaps,0,JSON.stringify(final[0].entries.firstRebuild));
   assert.ok(final[0].waitCycle.seconds<60,JSON.stringify(final[0].waitCycle));
   assert.ok(final.every(r=>r.tick===final[0].tick&&!r.stalled&&r.people===seats));
   if(group==='reset'){

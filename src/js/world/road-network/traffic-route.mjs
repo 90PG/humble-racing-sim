@@ -246,7 +246,34 @@ function unfoldTurns(points,samples,edges){
   }
 }
 
-export function laneGeometry(track,edges,lanePath,random){
+// The next trip can choose another lane on the very same road. Keep the
+// occupied pose at the seam and join the new lane gradually. Build stations,
+// turn controls and speed caps from the joined points, not the old geometry.
+function continueLane(points,samples,changes,{x,y,z,fx,fz}){
+  const dx=x-points[0].x,dy=y-points[0].y,dz=z-points[0].z;
+  const side=dz*fx-dx*fz;
+  const length=Math.min(35,Math.max(8,7*Math.abs(side)));
+  const smooth=t=>t*t*(3-2*t);
+  let end=0;
+  for(;end<points.length;end++){
+    const p=points[end],d=samples[end].dist;
+    if(d>=length)break;
+    const shift=1-smooth(d/length);
+    // Keep the incoming tangent through the first axle sample. Limiting
+    // this to the first few metres keeps the next bend in the route.
+    const bend=smooth(Math.max(0,Math.min(1,(d-1.6)/5)));
+    p.x=mix(x+fx*d,p.x+dx*shift,bend);
+    p.z=mix(z+fz*d,p.z+dz*shift,bend);
+    p.y+=dy*shift;
+  }
+  if(Math.abs(side)>=1.5){
+    // Use the ordinary gap reservation, including the car alongside us.
+    changes.unshift({from:0,to:Math.min(end,points.length-1),turn:Math.sign(side),
+      steps:Math.max(1,Math.round(Math.abs(side)/3.5))});
+  }
+}
+
+export function laneGeometry(track,edges,lanePath,random,continuing){
   chooseLanes(edges,random);
   const samples=[],indices=[];
   const {roads,streets}=track;
@@ -269,6 +296,7 @@ export function laneGeometry(track,edges,lanePath,random){
   const changes=blendLanes(samples,edges,track);
   const points=lanePath(indices,samples,roads,track.cityId);
   unfoldTurns(points,samples,edges);
+  if(continuing)continueLane(points,samples,changes,continuing);
   let length=0;
   const nodes=[],signs=[];
   for(const e of edges){

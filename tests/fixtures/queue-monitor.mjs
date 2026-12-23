@@ -2,23 +2,32 @@
 // A different reason for waiting is not evidence that a lane has cleared.
 // This function is also evaluated directly on the host page by Playwright.
 export function observeQueues(target=window){
-  const entries={checked:0,overlaps:0};
-  let previous=new Set();
+  const entries={checked:0,overlaps:0,rebuilt:0,rebuildOverlaps:0};
+  let previous=new Map();
   target.observeEntries=(tick,cars,contact)=>{
-    const current=new Set(cars.map(c=>c.tripId));
+    const current=new Map();
     for(const c of cars){
-      if(previous.has(c.tripId))continue;
-      entries.checked++;
+      current.set(c.tripId,c.path);
+      // A continuation or a new road window keeps the journey ID while
+      // replacing the lane geometry. Count these separately from arrivals.
+      const rebuilt=previous.has(c.tripId);
+      if(rebuilt&&previous.get(c.tripId)===c.path)continue;
+      if(rebuilt)entries.rebuilt++;
+      else entries.checked++;
       for(const b of cars){
-        if(c===b||!previous.has(b.tripId)&&b.id>c.id)continue;
+        if(c===b)continue;
+        if(!previous.has(b.tripId)){
+          if(rebuilt||b.id>c.id)continue;
+        }else if(rebuilt&&previous.get(b.tripId)!==b.path&&b.id>c.id)continue;
         if(!contact(c,b))continue;
         // On a grade the deck at the trailer may be much higher than
         // the cab. Check the way and level independently of admission.
         const sameRoad=c.edge?.road.id!=null&&c.edge.road.id===b.edge?.road.id&&
           c.edge.road.structure===b.edge.road.structure;
         if(Math.abs(c.y-b.y)>1.65&&!(sameRoad&&(b.trailer||c.trailer)))continue;
-        entries.overlaps++;
-        entries.first??={tick,ids:[c.id,b.id],cars:[c,b].map(v=>({
+        if(rebuilt)entries.rebuildOverlaps++;
+        else entries.overlaps++;
+        entries[rebuilt?'firstRebuild':'first']??={tick,ids:[c.id,b.id],cars:[c,b].map(v=>({
           trip:v.tripId,type:v.type,way:v.edge?.road.id,road:v.edge?.road.label,
           x:v.x,y:v.y,z:v.z,fx:v.fx,fz:v.fz,halfWidth:v.halfWidth,halfLength:v.halfLength,
           trailer:v.trailer&&{...v.trailer}

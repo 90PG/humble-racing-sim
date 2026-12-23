@@ -84,10 +84,20 @@ function serviceStops(rows){
   if(!Array.isArray(rows))return;
   return rows.slice(0,64).filter(r=>r&&finite(r.meter)).map(r=>({...pick(r,['x','z','id','meter']),street:text(r.street)}));
 }
+// Keep the entry tangent while the car is still changing lanes on a new
+// leg. Reject an invalid pose or an anchor outside the original approach.
+function laneStart(p,journey,mileage){
+  if(!p||mileage>40||![p.x,p.y,p.z,p.fx,p.fz].every(finite)||
+    Math.abs(Math.hypot(p.fx,p.fz)-1)>.001)return;
+  const q=journey.points;
+  if(Math.hypot(p.x-q[0],p.z-q[2])>20||Math.abs(p.y-q[1])>2)return;
+  return pick(p,['x','y','z','fx','fz']);
+}
 export function packTrafficCar(c,saveBody){
   if(!c.journey||c.residentId==null)return;
   const src=c.extension||c.latestSource;
   return {...pick(c,numbers),type:c.type,path:packPath(c.journey),detailed:!!c.path,terminal:!!c.terminal,
+    laneStart:laneStart(c.laneStart,c.journey,c.mileage),
     previousSchedule:c.previousSchedule||undefined,fixedRoute:!!c.fixedRoute,purpose:c.purpose,
     busLine:c.busLine,direction:c.direction,serviceId:c.serviceId,
     serviceStops:serviceStops(c.serviceStops),routeDestination:anchor(c.routeDestination),
@@ -102,6 +112,7 @@ export function unpackTrafficCar(row,model){
   const journey=unpackPath(row.path);
   if(!journey||row.mileage<0||row.mileage>=journey.length)return;
   const c=pick(row,numbers);
+  c.laneStart=laneStart(row.laneStart,journey,c.mileage);
   c.pace??=c.basePace;
   c.previousSchedule=row.previousSchedule===true;
   c.id=0x40000000+c.residentId;c.profileId=c.id;c.tripId='region/'+c.residentId+'/'+c.sourceTrip;

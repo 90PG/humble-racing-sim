@@ -140,6 +140,22 @@ for(const changedBefore of [true,false])test('a clock rewind '+(changedBefore?'b
   assert.equal(b.cars[0]?.sourceTrip,51);
 });
 
+test('a saved lane entry must belong to this approach and have a unit tangent',()=>{
+  const a=host();
+  a.receiveResidents([row],.1);step(a);
+  const [car]=save(a).cars;
+  const pose={x:0,y:0,z:300,fx:0,fz:1};
+  const restore=laneStart=>{
+    const b=host();
+    assert.equal(b.restoreHandover({cars:[{...car,laneStart}]},100),1);
+    return b.cars[0].laneStart;
+  };
+  assert.deepEqual(restore({...pose,extra:'unused'}),pose);
+  for(const invalid of [{x:200},{z:-1000},{y:40},{fx:NaN},{fz:0},{fx:1}]){
+    assert.equal(restore({...pose,...invalid}),undefined);
+  }
+});
+
 test('invalid transfer rows are ignored and neither duplicates nor stale roads bind',()=>{
   const a=host(),b=host();
   a.receiveResidents([row],.1);step(a);
