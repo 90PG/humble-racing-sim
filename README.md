@@ -61,7 +61,7 @@ W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右�
 
 NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后收回。驾驶时按 **L** 或点工具栏「翻灯」手动切换，手机横屏先展开菜单。再按一次或等到下一次晨昏转换即恢复自动。升降约 0.46 秒，中途可反向。选车卡固定展示升灯外观。
 
-搜索 `福克斯RS` 或 `Focus RS` 可选[福特福克斯 RS Mk3](reference/blueprints/Ford-Focus-RS-Mk3/README.md)。2016 年欧规五门版，2.3 EcoBoost、350 PS、四驱六速手动。手动驾驶时按 **K** 或点击工具栏「漂移」切换原厂漂移模式。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=focusrs&drive=manual&autostart=1&imagery=0)。
+搜索 `福克斯RS` 或 `Focus RS` 可选[福特福克斯 RS Mk3](reference/blueprints/Ford-Focus-RS-Mk3/README.md)。2016 年欧规五门版，2.3 EcoBoost、350 PS、四驱六速手动。手动驾驶时按 **K** 或点击工具栏「漂移」切换原厂漂移模式。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=focusrs&drive=manual&autostart=1&imagery=0)。
 
 搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 
