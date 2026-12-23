@@ -38,7 +38,7 @@
 
 1989 年手册第 9 页给出了发动机曲线，未找到该版本的分挡驱动力图。[NISMO](https://www.nismo.co.jp/products/web_catalogue/clutch_mission/lightweight_flywheel.html)将 BNR32 与 BCNR33 列在同一行，原厂飞轮质量均为 9.65 kg，惯量指标均为 2.904。两车的 RB26DETT 和五挡传动比相近，R32 沿用 R33 的发动机侧等效惯量 0.150 kg·m²。单轮惯量保留 1.30 kg·m² 的估值，缺少原配轮胎总成的惯量实测。
 
-保持起步转速、换挡时间、扭矩曲线和车重不变，按[《Car Graphic》长期测试车](https://www.shinodaautomobile.com/Details/49y37bvh6hkm7yqeqpg8e5gvnq)的 0–100 km/h 4.9 秒与 400 米 13.2 秒联合拟合。传动系数取 0.900。更新风阻后，两项误差分别约 0.002 和 0.047 秒。该系数也接近 R33 手册反推的效率，但无法单凭加速时间分离传动损失与轮胎、起步等因素。
+保持起步转速、换挡时间、扭矩曲线和车重不变，按[《Car Graphic》长期测试车](https://www.shinodaautomobile.com/Details/49y37bvh6hkm7yqeqpg8e5gvnq)的 0–100 km/h 4.9 秒与 400 米 13.2 秒联合拟合。传动系数取 0.900。复测两项误差分别约 0.004 和 0.034 秒。该系数也接近 R33 手册反推的效率，但无法单凭加速时间分离传动损失与轮胎、起步等因素。
 
 ## R32、R33 和 R34 中高速与四分之一英里
 
@@ -46,13 +46,29 @@
 
 三车保留市售扭矩曲线、车重、齿比、换挡时间和转动惯量。将游戏风阻项 `aeroDrag × 1280 × v²` 与 `0.5 × ρ × Cd × A × v²` 对齐，空气密度假定为 1.225 kg/m³。按各车原厂宽高分别标定正视图横纵尺度，分水平条带量取车身、轮胎和后视镜的轮廓宽度，梯形积分估算迎风面积。车窗按实心处理，车底空隙不计。图纸比例及轮廓读数有误差。
 
-| 车型与图纸 | 风阻系数 Cd | 估计迎风面积 | 原 aeroDrag | 新 aeroDrag |
+| 车型与图纸 | 风阻系数 Cd | 估计迎风面积 | 早期 aeroDrag | 现用 aeroDrag |
 | --- | ---: | ---: | ---: | ---: |
 | [R32](blueprints/Nissan-Skyline-BNR32/README.md) | 0.40 | 1.93 m² | 0.000320 | 0.000370 |
 | [R33](blueprints/Nissan-Skyline-BCNR33/README.md) | 0.35 | 1.98 m² | 0.000310 | 0.000332 |
 | [R34 V·spec](blueprints/Nissan-Skyline-BNR34/README.md) | 0.36 | 2.08 m² | 0.000305 | 0.000358 |
 
-Cd 取自 [Club Nissan Skyline 的尾翼位置对照表](https://skylinespain.com/wordpress/aerodinamica-aleron-trasero/)。R32 尾翼固定，R33 和 R34 采用 0° 档作为低阻工况，无法确认各次路试尾翼位置。R33 依照 [MotorTrend 原装 1995 年车的起步操作](https://www.motortrend.com/reviews/nissan-skyline-gt-r)将一挡起步转速设为 6000 rpm，升挡后解除这一转速下限。6000 rpm 为该次试车的操作选择。相同新风阻及传动系数下，按原先的 4400 rpm 起步，模拟零百为 5.05 秒，四分之一英里为 13.41 秒。
+Cd 取自 [Club Nissan Skyline 的尾翼位置对照表](https://skylinespain.com/wordpress/aerodinamica-aleron-trasero/)。R32 尾翼固定，R33 和 R34 采用 0° 档作为低阻工况，没有查到两车统一的出厂尾翼角度，也无法确认各次路试尾翼位置。
+
+[Skyline GT-R USA 的 R32 资料](https://www.gtrusablog.com/2018/10/nissan-skyline-gt-r-r32-aerodynamics.html)亦列出 0.40。[日产 1999 年市售手册](https://jdm-catalogues.com/catalogues/nissan/skyline/r34/nissan_skyline_r34_gtr/)印刷页 13 给出了 R33 与未装扩散器的 R34 在不同尾翼位置的相对阻力，纵轴没有数值，不能直接读出 V·spec 的绝对 Cd。重新按正视图逐行量取车宽，含后视镜所在行的水平空隙，三车迎风面积上界估算约 1.99、2.03、2.10 m²。与原轮廓估值相差约 1–3%，仍采用去除空隙的原估值。表中 Cd 与迎风面积均有不确定性，本次保留风阻参数。
+
+### 各挡升挡点
+
+按游戏原厂全油门曲线和齿比，在同一轮速比较换挡前后驱动力。令 `r = 下一挡总传动比 / 当前挡总传动比`，升挡后转速为 `n × r`。两挡的传动效率和轮胎半径相同，取首次满足 `T(n) ≤ r × T(n × r)` 的整数转速。到 8000 rpm 仍未相交时在红线升挡。表中数值为按扭矩曲线计算的模拟驾驶员换挡点，7200 rpm 以上的扭矩为外推值，整数精度仅为复现计算。
+
+| 车型 | 1 → 2 | 2 → 3 | 3 → 4 | 4 → 5 | 5 → 6 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R32 | 8000 | 8000 | 7695 | 7751 | — |
+| R33 | 8000 | 7820 | 7540 | 7603 | — |
+| R34 | 8000 | 7895 | 7691 | 7738 | 7662 |
+
+复测采用同一次全油门加速，30、60、120 和 240 Hz 的 100–200 km/h 结果一致到 0.01 秒。R32、R33、R34 分别为 15.00、15.04、15.55 秒。R34 在约 199.2 km/h 升五挡，计时仍包含换挡中断。以上为游戏在未施加[日规约 180 km/h 限速](https://www.pistonheads.com/features/ph-buying-guides/nissan-skyline-gt-r-r34--ph-used-buying-guide/42101)时的表现。
+
+R33 依照 [MotorTrend 原装 1995 年车的起步操作](https://www.motortrend.com/reviews/nissan-skyline-gt-r)将一挡起步转速设为 6000 rpm，升挡后解除这一转速下限。6000 rpm 为该次试车的操作选择。相同新风阻及传动系数下，按原先的 4400 rpm 起步，模拟零百为 5.05 秒，四分之一英里为 13.41 秒。
 
 ### 实测对照
 
@@ -60,21 +76,21 @@ Cd 取自 [Club Nissan Skyline 的尾翼位置对照表](https://skylinespain.co
 
 | 车型 | 实车四分之一英里 | 模拟四分之一英里 | 模拟末 66 英尺均速 | 模拟冲线瞬时速度 |
 | --- | --- | ---: | ---: | ---: |
-| R32 | [1990 年测试 13.10 秒](https://www.whichcar.com.au/features/1991-r32-nissan-skyline-gt-r-legend-series)，[1989 年 Motor 记录 13.47 秒](https://www.gtrusablog.com/2017/03/nissan-skyline-gt-r-0-60-mph-and-14.html) | 13.30 秒 | 104.16 mph | 168.88 km/h |
-| R33 | [MotorTrend 原装 1995 款 13.58 秒，101.92 mph](https://www.motortrend.com/reviews/nissan-skyline-gt-r) | 13.53 秒 | 104.38 mph | 169.20 km/h |
-| R34 V·spec | [英国 Autocar 转录 13.2 秒，111 mph](https://autotrimdb.com/nissan/gt-r/r34/)，[Road & Track 转录 13.7 秒](https://www.geocities.ws/nissanskyline_uk/r34randt.HTM) | 13.24 秒 | 104.00 mph | 168.63 km/h |
+| R32 | [1990 年测试 13.10 秒](https://www.whichcar.com.au/features/1991-r32-nissan-skyline-gt-r-legend-series)，[1989 年 Motor 记录 13.47 秒](https://www.gtrusablog.com/2017/03/nissan-skyline-gt-r-0-60-mph-and-14.html) | 13.28 秒 | 104.14 mph | 168.85 km/h |
+| R33 | [MotorTrend 原装 1995 款 13.58 秒，101.92 mph](https://www.motortrend.com/reviews/nissan-skyline-gt-r) | 13.53 秒 | 104.08 mph | 167.81 km/h |
+| R34 V·spec | [英国 Autocar 转录 13.2 秒，111 mph](https://autotrimdb.com/nissan/gt-r/r34/)，[Road & Track 转录 13.7 秒](https://www.geocities.ws/nissanskyline_uk/r34randt.HTM) | 13.24 秒 | 103.96 mph | 168.58 km/h |
 
 - R32 保留日规 1430 kg。[澳洲路试](https://www.whichcar.com.au/features/gt-r-retrospective-blood-sports-nissan-gt-r)的 100–160 km/h 约 8.4 秒，但文中车重为 1530 kg。没有按该车的成绩下调日规版功率。
-- R33 的末段均速仍比 MotorTrend 所报尾速高 2.46 mph。原文未明确是否为 V·spec，也未列测试载荷。只将该车作为同年原装车参照，排除同篇改装 R34。另作载荷敏感性检查，模拟增加 75 kg 后为 13.75 秒、102.95 mph，未把此假设写入车重。
-- R34 的日规 [Car Graphic 400 米](https://www.whichcar.com.au/features/gt-r-retrospective-skylines-new-limit-nissan-gt-r)和英规四分之一英里分开比较。[Road & Track 分段转录](https://www.geocities.ws/l_sp3c/lol/skylinespecs.html)给出 60–100 mph 约 7.8 秒，模拟为 7.44 秒。该车只行驶了 350 英里。两份四分之一英里记录的尾速相差约 7.5 mph，不能由单次尾速确定日规版实际输出。
+- R33 的末段均速仍比 MotorTrend 所报尾速高 2.16 mph。原文未明确是否为 V·spec，也未列测试载荷。只将该车作为同年原装车参照，排除同篇改装 R34。另作载荷敏感性检查，模拟增加 75 kg 后为 13.75 秒、102.92 mph，未把此假设写入车重。
+- R34 的日规 [Car Graphic 400 米](https://www.whichcar.com.au/features/gt-r-retrospective-skylines-new-limit-nissan-gt-r)和英规四分之一英里分开比较。[Road & Track 分段转录](https://www.geocities.ws/l_sp3c/lol/skylinespecs.html)给出 60–100 mph 约 7.8 秒，模拟为 7.45 秒。该车只行驶了 350 英里。两份四分之一英里记录的尾速相差约 7.5 mph，不能由单次尾速确定日规版实际输出。
 
 三车均缺少同配置、同条件的完整公制中间分段。下表为游戏回归值，80–120 和 100–160 km/h 均从同一次静止全油门加速中截取。作为另一项核对，用同一份报道的四分之一英里时间减去 0–60 mph 时间，比较达到 60 mph 后到冲线的时间。它随起步成绩和剩余距离变化。
 
 | 车型 | 80–120 km/h | 100–160 km/h | 60 mph 至终点（模拟） | 60 mph 至终点（路试推算） |
 | --- | ---: | ---: | ---: | ---: |
-| R32 | 3.30 s | 6.69 s | 8.65 s | Motor 13.47 − 5.05 ≈ 8.42 s |
-| R33 | 3.39 s | 6.86 s | 8.62 s | MotorTrend 13.58 − 5.12 ≈ 8.46 s |
-| R34 | 3.32 s | 7.03 s | 8.70 s | Autocar 13.2 − 4.6 ≈ 8.6 s |
+| R32 | 3.29 s | 6.68 s | 8.64 s | Motor 13.47 − 5.05 ≈ 8.42 s |
+| R33 | 3.39 s | 6.86 s | 8.61 s | MotorTrend 13.58 − 5.12 ≈ 8.46 s |
+| R34 | 3.32 s | 7.04 s | 8.69 s | Autocar 13.2 − 4.6 ≈ 8.6 s |
 
 ## R35 传动标定
 
@@ -102,8 +118,8 @@ Cd 取自 [Club Nissan Skyline 的尾翼位置对照表](https://skylinespain.co
 
 | 车型 | 0–100 km/h | 80–120 km/h | 400 米 |
 | --- | ---: | ---: | ---: |
-| R32 | 4.90 s | 3.30 s | 13.25 s |
-| R33 | 5.17 s | 3.39 s | 13.48 s |
+| R32 | 4.90 s | 3.29 s | 13.23 s |
+| R33 | 5.18 s | 3.39 s | 13.48 s |
 | R34 | 4.81 s | 3.32 s | 13.19 s |
 | R35 | 3.60 s | 2.29 s | 11.68 s |
 

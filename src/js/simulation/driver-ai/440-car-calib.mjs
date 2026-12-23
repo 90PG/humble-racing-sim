@@ -84,7 +84,7 @@ export function createCalibration(context, { resetPowertrain, vehicleWheels, tyr
     // 14 s 窗口里前几秒都在换挡，会把低速档的稳态转向表量歪
     for(let g=1;!sp.cvt&&g<=sp.gears.length;g++){
       const rpm=vT/(2*Math.PI*sp.wheelR)*60*totalGearRatio(sp,g);
-      if(rpm<=sp.shiftUp*.85)c.gear=g;else break;
+      if(rpm<=(sp.shiftUpByGear?.[g-1]??sp.shiftUp)*.85)c.gear=g;else break;
     }
     let di=0,ti=.5,aS=0,vp=vT;
     for(let k=0;k<60*PLAN_TSS;k++){

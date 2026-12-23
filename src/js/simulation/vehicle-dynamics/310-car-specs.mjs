@@ -1008,6 +1008,7 @@ export function createPowertrain(context){
     // Japanese road cars. Nominal engine peaks, estimated boost, chassis and differential response.
     // RB26DETT：按日产日规手册的扭矩图每 400 rpm 读数（1600–7200 rpm），额定点优先。
     // 图外转速、惯量和传动效率为估值。各版曲线来源与测量误差见 reference/gt-r-powertrains.md。
+    // shiftUpByGear 从一挡开始，取相邻挡同车速轮上驱动力的首个交点，未相交则取红线。
     r32:{
       id:'r32',name:'日产 Skyline GT-R（R32，1989）',tag:'日产 Skyline GT-R（R32，1989）',cyl:6,drive:'awd',
       paintColor:0x545860,caliperColor:0x45464b,rideLift:0,
@@ -1016,6 +1017,7 @@ export function createPowertrain(context){
       tyreW:[225,225],tyreProfile:[[50,16],[50,16]],tire:5,frontDrive:.24,
       diff:{centre:{preload:48,lock:.33,coast:.08},rear:{preload:42,lock:.29,coast:.12}},
       maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3400,idleRpm:850,launchRpm:4400,pedalRate:13,shiftTime:.21,boostRate:4.4,
+      shiftUpByGear:[8000,8000,7695,7751],
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
       wheelInertia:1.3,engineInertia:.15,driveEfficiency:.90,
       torqueCurve:[[850,126],[1600,201],[2000,225],[2400,254],[2800,283],[3200,314],[3600,336],[4000,349],[4400,353],[4800,351],[5200,345],[5600,335],[6000,322],[6400,306],[6800,289.3],[7200,272],[7600,255],[8000,232],[8200,204]],
@@ -1029,6 +1031,7 @@ export function createPowertrain(context){
       tyreW:[245,245],tyreProfile:[[40,18],[40,18]],tire:5,frontDrive:.3,
       diff:{centre:{preload:72,lock:.42,coast:.12},rear:{preload:57,lock:.35,coast:.14}},
       maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3200,idleRpm:850,launchRpm:4400,pedalRate:14,shiftTime:.15,boostRate:6.2,
+      shiftUpByGear:[8000,7895,7691,7738,7662],
       gears:[3.827,2.36,1.685,1.312,1,.793],final:3.545,reverseRatio:3.28*3.545,
       // 按日规手册的分挡驱动力与游戏滚动半径拟合。与 R33 的换算和惯量估值见 reference/gt-r-powertrains.md。
       wheelInertia:1.45,engineInertia:.135,driveEfficiency:.927,
@@ -1058,6 +1061,7 @@ export function createPowertrain(context){
       tyreW:[245,245],tyreProfile:[[45,17],[45,17]],tire:5,frontDrive:.28,
       diff:{centre:{preload:65,lock:.38,coast:.1},rear:{preload:46,lock:.3,coast:.13}},
       maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3250,idleRpm:850,launchRpm:6000,launchInFirstOnly:true,pedalRate:13,shiftTime:.19,boostRate:4.9,
+      shiftUpByGear:[8000,7820,7540,7603],
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
       wheelInertia:1.38,engineInertia:.15,driveEfficiency:.917,
       torqueCurve:[[850,134],[1600,208],[2000,235],[2400,264],[2800,293],[3200,319],[3600,340],[4000,357],[4400,367.7],[4800,359],[5200,347],[5600,335],[6000,321],[6400,306],[6800,289.3],[7200,270],[7600,249],[8200,205]],
@@ -1294,10 +1298,17 @@ export function createPowertrain(context){
     const final=sp.highFinal&&gear>=sp.highFinal.from?sp.highFinal.ratio:sp.final;
     return sp.gears[Math.max(0,gear-1)]*final;
   }
+  function upshiftRpm(sp,gear){
+    return sp.shiftUpByGear?.[gear-1]??sp.shiftUp;
+  }
+  // 只在目标挡会更早升挡时收紧降挡保护，避免提高升挡点后在原有稳态巡航区意外降挡。
+  function downshiftCeiling(sp,gear){
+    return Math.min(sp.shiftUp,upshiftRpm(sp,gear))*.8;
+  }
   function stepPowertrain(vehicle,controls,speed,dt){
     const sp=vehicle.spec,idle=sp.idleRpm,throttle=controls.throttle;
     const wheelRpm=Math.abs(speed)*60/(2*Math.PI*sp.wheelR);
-    // 发动机与驱动轮机械耦合：转速跟随驱动轮的实际轮速（= 差速器壳转速，见 drivenWheelRpm），升挡仍按车速。
+    // 发动机与驱动轮机械耦合：转速跟随驱动轮的实际轮速（= 差速器壳转速，见 drivenWheelRpm），升挡同时检查车速，防止车轮打滑触发连升。
     // 驱动轮空转时发动机跟着飙到限转器、扭矩被切断，轮速因此有界；若只按车速算转速，空转的车轮看不到限转器，会无限飙升
     const engineWheelRpm=Math.max(wheelRpm,drivenWheelRpm(vehicle));
     vehicle.shiftT=Math.max(0,vehicle.shiftT-dt);
@@ -1317,7 +1328,8 @@ export function createPowertrain(context){
       if(!vehicle.shiftT){
         // 升挡看发动机转速（含驱动轮滑移，略早于车速对应的换挡点，滑移才不会把发动机顶到限转器）；
         // 但车速须达到本挡升挡转速的 70%：驱动轮严重空转时不再连升多挡，发动机留在本挡的限转器上来回跳
-        if(vehicle.gear<sp.gears.length&&throttle>.15&&engineCoupled>=sp.shiftUp&&coupled>=sp.shiftUp*.7){
+        const shiftUp=upshiftRpm(sp,vehicle.gear);
+        if(vehicle.gear<sp.gears.length&&throttle>.15&&engineCoupled>=shiftUp&&coupled>=shiftUp*.7){
           vehicle.gear++;
           vehicle.shiftT=sp.shiftTime;
           vehicle.shiftDir=1;
@@ -1338,7 +1350,7 @@ export function createPowertrain(context){
             let bestG=0,bestF=engineTorque(coupled,sp)*ratioNow*1.1;
             for(let g=vehicle.gear-1;g>=1;g--){
               const rg=totalGearRatio(sp,g),rpmG=wheelRpm*rg;
-              if(rpmG>=sp.shiftUp*.80)break;
+              if(rpmG>=downshiftCeiling(sp,g))break;
               const fg=engineTorque(rpmG,sp)*rg;
               if(fg>bestF){bestF=fg;bestG=g}
             }
@@ -1357,7 +1369,7 @@ export function createPowertrain(context){
             const perf=throttle>.45&&speed>20;
             const downRpm=controls.brake>.2?sp.shiftDn:perf?sp.shiftUp*.65:sp.shiftDn*.79;
             const lowerRpm=wheelRpm*totalGearRatio(sp,vehicle.gear-1);
-            if(!slipping&&coupled<downRpm&&lowerRpm<sp.shiftUp*.80){
+            if(!slipping&&coupled<downRpm&&lowerRpm<downshiftCeiling(sp,vehicle.gear-1)){
               vehicle.gear--;
               vehicle.shiftT=sp.shiftTime;
               vehicle.shiftDir=-1;

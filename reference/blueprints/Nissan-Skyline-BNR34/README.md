@@ -26,6 +26,6 @@ CarSensor 当期车型目录图用于核对外形和仪表布局，照片未单�
 
 [《Car Graphic》路试（Wheels 转述的 V·spec 测试）](https://www.whichcar.com.au/features/gt-r-retrospective-skylines-new-limit-nissan-gt-r)记录的 0–100 km/h 为 4.9 秒，静止起步 400 米为 13.1 秒。R32 与 R34 的数据来自不同场次。标定保留目录中的质量、齿比和发动机峰值，按[日产手册](../../gt-r-powertrains.md)读取扭矩曲线和分挡驱动力，结合两项成绩估算起步、换挡和转动惯量。
 
-游戏内用原厂配置、干燥柏油、最佳胎温和驾驶辅助，从静止全油门起步。[物理基线](../../physics-baseline.json)中 0–100 km/h 为 4.81 秒，80–120 km/h 连续加速为 3.32 秒。[直线回归测试](../../../tests/skyline-gtr.test.mjs)中 400 米用时 13.19 秒，[四分之一英里](../../gt-r-powertrains.md#实测对照)用时 13.24 秒。
+游戏内用原厂配置、干燥柏油、最佳胎温和驾驶辅助，从静止全油门起步。[物理基线](../../physics-baseline.json)中 0–100 km/h 为 4.81 秒，80–120 km/h 连续加速为 3.32 秒。[直线回归测试](../../../tests/skyline-gtr.test.mjs)中 400 米用时 13.19 秒，按[分挡升挡点](../../gt-r-powertrains.md#各挡升挡点)跑完[四分之一英里](../../gt-r-powertrains.md#实测对照)用时 13.24 秒。
 
 [返回车型索引](../README.md)

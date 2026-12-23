@@ -29,8 +29,9 @@ function updateHudInstruments(sp){
   // Shared shift cue stays on the same thresholds in both displays.
   const leds=$('shift-leds');
   if(!leds)return;
-  const flash=!sp.electric&&!sp.cvt&&rpm>sp.shiftUp*.98&&Math.floor(performance.now()/70)%2===0;
-  const lo=sp.electric?0:sp.redline*.52,hi=sp.electric?sp.maxRpm:sp.cvt?sp.redline:sp.shiftUp;
+  const shiftUp=sp.shiftUpByGear?.[car.gear-1]??sp.shiftUp;
+  const flash=!sp.electric&&!sp.cvt&&rpm>shiftUp*.98&&Math.floor(performance.now()/70)%2===0;
+  const lo=sp.electric?0:sp.redline*.52,hi=sp.electric?sp.maxRpm:sp.cvt?sp.redline:shiftUp;
   const lit=Math.round(clamp((rpm-lo)/(hi-lo),0,1)*12),key=lit+(flash?13:0);
   if(leds._k===key)return;
   leds._k=key;
