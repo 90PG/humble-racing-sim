@@ -9,23 +9,27 @@ const assists={manual:true,esc:true,tc:true,abs:true,optimalTyres:true};
 function standingRun(spec,hz,gripScale=1){
   const car=sim.planCar(spec),wheels=sim.vehicleWheels(spec,()=>'tarmac');
   if(gripScale!==1)for(const wheel of wheels)wheel.grip*=gripScale;
-  let zeroTo100,zeroTo60mph,zeroTo160,firstFoot,metres400;
-  const mph=0.44704,quarterMile=402.336;
+  let zeroTo80,zeroTo100,zeroTo120,zeroTo60mph,zeroTo160,firstFoot,metres400,trapEntry;
+  const mph=0.44704,quarterMile=402.336,trapStart=quarterMile-66*.3048;
   for(let frame=0;frame<16*hz;frame++){
     const speed=car.speed,z=car.position.z;
     sim.stepVehicleMotion(car,input,wheels,'tarmac',1/hz,assists);
     if(firstFoot==null&&car.position.z>=.3048)firstFoot=(frame+(.3048-z)/(car.position.z-z))/hz;
+    if(zeroTo80==null&&car.speed>=80/3.6)zeroTo80=(frame+(80/3.6-speed)/(car.speed-speed))/hz;
     if(zeroTo60mph==null&&car.speed>=60*mph)zeroTo60mph=(frame+(60*mph-speed)/(car.speed-speed))/hz;
     if(zeroTo100==null&&car.speed>=100/3.6){
       zeroTo100=(frame+(100/3.6-speed)/(car.speed-speed))/hz;
       assert.equal(car.gear,2);
     }
+    if(zeroTo120==null&&car.speed>=120/3.6)zeroTo120=(frame+(120/3.6-speed)/(car.speed-speed))/hz;
     if(zeroTo160==null&&car.speed>=160/3.6)zeroTo160=(frame+(160/3.6-speed)/(car.speed-speed))/hz;
+    if(trapEntry==null&&car.position.z>=trapStart)trapEntry=(frame+(trapStart-z)/(car.position.z-z))/hz;
     if(metres400==null&&car.position.z>=400)metres400=(frame+(400-z)/(car.position.z-z))/hz;
     if(car.position.z>=quarterMile){
       const fraction=(quarterMile-z)/(car.position.z-z);
       const quarter=(frame+fraction)/hz;
       return {zeroTo100,metres400,zeroTo60mph,zeroTo160,quarter,quarterWithRollout:quarter-firstFoot,
+        rolling:zeroTo120-zeroTo80,trapMph:(quarterMile-trapStart)/(quarter-trapEntry)/mph,
         finishMph:(speed+(car.speed-speed)*fraction)/mph};
     }
   }
@@ -67,12 +71,44 @@ for(const [id,second,third] of [['sport95',850,574],['r34',962,686]]){
   });
 }
 
-// Car Graphic road tests (see each model's README). Measure from rest, without rollout.
-for(const [id,target400] of [['r32',13.2],['r34',13.1]]){
-  test(id+' stock acceleration matches both road test intervals',()=>{
+// The automatic driver would kick down in higher gears. Check the locked
+// gear forces separately from the live second/third-gear runs above.
+test('RB26 peak tractive force stays within the chart readings through top gear',()=>{
+  for(const [id,targets] of [['sport95',[1415,850,574,452,339]],['r34',[null,962,686,538,419,323]]]){
+    const sp=sim.CAR_SPECS[id];
+    targets.forEach((target,index)=>{
+      if(target==null)return;
+      const kgf=sim.engineTorque(4400,sp)*sim.totalGearRatio(sp,index+1)*sp.driveEfficiency/(sp.wheelR*9.80665);
+      assert.ok(Math.abs(kgf-target)<10,id+' gear '+(index+1)+' peak '+kgf+' kgf');
+    });
+  }
+});
+
+// Car Graphic measured 400 m. Motor Australia, MotorTrend and Autocar
+// published standing quarters. Use the range of the two R32 reports and
+// ±0.1 s around the R33 and R34 reference times (see gt-r-powertrains.md).
+for(const [id,quarterMin,quarterMax,rolling,highSpeed,trap] of [
+  ['r32',13.10,13.47,3.30,6.69,104.16],
+  ['sport95',13.48,13.68,3.39,6.86,104.38],
+  ['r34',13.10,13.30,3.32,7.03,104.00],
+]){
+  test(id+' stock acceleration through the standing quarter mile',()=>{
     const sp=sim.CAR_SPECS[id],result=standingRun(sp,60);
-    assert.ok(Math.abs(result.zeroTo100-4.9)<.1,id+' 0–100 '+result.zeroTo100);
-    assert.ok(Math.abs(result.metres400-target400)<.1,id+' 400 m '+result.metres400);
+    if(id==='sport95'){
+      assert.equal(sp.launchRpm,6000);
+      const remaining=result.quarter-result.zeroTo60mph;
+      assert.ok(Math.abs(remaining-(13.58-5.12))<.2,'R33 60 mph to finish '+remaining);
+    }else{
+      const target400=id==='r32'?13.2:13.1;
+      assert.ok(Math.abs(result.zeroTo100-4.9)<.1,id+' 0–100 '+result.zeroTo100);
+      assert.ok(Math.abs(result.metres400-target400)<.1,id+' 400 m '+result.metres400);
+    }
+    assert.ok(result.quarter>=quarterMin&&result.quarter<=quarterMax,id+' quarter '+result.quarter);
+    assert.ok(result.quarter>result.metres400&&result.quarter-result.metres400<.06);
+    // Simulation regression values, not instrumented results from those publications.
+    assert.ok(Math.abs(result.rolling-rolling)<.05,id+' 80–120 '+result.rolling);
+    assert.ok(Math.abs(result.zeroTo160-result.zeroTo100-highSpeed)<.05,id+' 100–160 '+(result.zeroTo160-result.zeroTo100));
+    assert.ok(Math.abs(result.trapMph-trap)<.25,id+' last 66 ft '+result.trapMph);
     for(const hz of [30,120]){
       const repeat=standingRun(sp,hz);
       for(const key of Object.keys(result))assert.ok(Math.abs(result[key]-repeat[key])<.002,key+' at '+hz+' Hz');
