@@ -1,12 +1,20 @@
 # 部署版多人联机与 NPC 混合驾驶计划
 
-本文始于 2026-12-18，原设计依据 `2dbffa5` 与 [NPC 行为调研报告](./NPC行为调研报告.md)。第 1–6 节保留玩法目标、协议草案与历史验收预算，[第 7 节](#resident)记录常驻版本，[第 8 节](#on-demand)记录按需方案，公开版本请核对[站点说明](../tools/sites.md#nz-road-runtime)。
+**现行方案**　从[第 8 节的按需车流](#on-demand)开始。单机由本机计算，联机由房主计算所有玩家附近的车流，其他玩家接收结果。空房停算。房主退出或断线超过保座期后，由仍在房间的玩家自动接任。
+
+| 想了解什么 | 从哪里看 |
+|---|---|
+| 这次做了什么、哪些还没验证 | [NPC 交通开发进度](./NPC交通开发进度.md) |
+| 为什么选择按需计算，如何减少车辆突然出现 | [调研结论与来源](#research) |
+| 玩家停车后如何绕行，哪些车会尝试超速 | [实施手册中的驾驶规则和复测命令](./惠灵顿大区联机与NPC实施手册.md#traffic-driving) |
+| 哪个版本已经上线 | [新西兰站发布记录](../tools/sites.md#nz-road-runtime) |
+
+第 1–6 节保留早期玩法目标、协议草案与历史验收预算。[第 7 节](#resident)记录已被替代的常驻方案。
 
 <a id="pack-plan"></a>
 
-**长期方向，后续开发先读**　[主站、新西兰全国联机与本地扩展包计划](./主站与本地扩展包计划.md)是跨会话的范围依据。目标是主站默认新西兰，电脑用户可从其他渠道取得地图包、车型包，在网页选择安装。联机架构最终适用于新西兰全国和其他站点。先验证新西兰。日本的地图生成规则另定，本阶段不动日本站。
+**长期方向**　[主站、新西兰全国联机与本地扩展包计划](./主站与本地扩展包计划.md)是跨会话的范围依据。目标是主站默认新西兰，电脑用户可从其他渠道取得地图包、车型包，在网页选择安装。联机架构最终适用于新西兰全国和其他站点。先验证新西兰。日本的地图生成规则另定，本阶段不动日本站。
 
-**当前选择**　新西兰站 `4a3d95e` 已上线按时刻重建和自动接任（2026-12-23 三站全量发布，含 `07eb69d` 续程修复；旧版 `a4b2ce5` 留作回退）。空房停算。[第 8 节](#on-demand)规定单机和房主如何分工、自动接任和清理事件。[验证记录](./惠灵顿大区联机与NPC实施手册.md#trip-results)区分本机测试、实况校准和公开部署。核对现网请看[站点说明](../tools/sites.md#nz-road-runtime)。继续前先看[开发进度与验收顺序](./NPC交通开发进度.md)，优先复查 Melling Link 的长时间停车，再做多人接任。
 
 **执行入口**　[常驻版实现 W25–W36](./惠灵顿大区联机与NPC实施手册.md#resident-results) · [按需重建任务 W37–W46](./惠灵顿大区联机与NPC实施手册.md#on-demand) · [历史实验与边界](./惠灵顿大区联机与NPC实施手册.md#traffic-evidence) · [ZCode 运行和恢复](../tools/sites.md#nz-road-runtime)。
 
@@ -165,7 +173,7 @@
 
 <a id="resident"></a>
 
-## 7. 已上线的常驻交通与原始验收目标
+## 7. 历史版本 · 常驻交通与原始验收目标
 
 第 7.1–7.3 节是 W25–W36 的原始目标。要求公共进程在服务正常运行时持续推进，玩家接近时再接管。第 7.4 节列出实际具备的能力。尚无跨容器持久运行保证。若采用[按需重建](#on-demand)，空房时只要求同一时刻的行程可还原，真实无人排队历史要单独决定是否保留。
 
@@ -257,3 +265,52 @@
 - 候补完整接收并确认一份状态后，下一份可沿用其中未改变的路线。确认丢失就发完整状态，无需中继代存。重新选人、重新连接和房主主动离开均可独立接收。用[交接测试](../tests/room-standby-web.mjs)故意丢掉一帧确认，核对完整重传和恢复引用后仍能接任。
 - 新房主恢复原房号、时刻、天气、暂停、席位与可用行程进度，再发送基线。旧房主重进按新玩家处理，旧票据和旧任期消息失效。若所有可用副本都丢失，以最后确认的玩家和环境状态恢复，缺失的特殊事件可能无法保留。只有中继仍然维护该房间时才支持自动接任。
 - 最后一人离开或保座到期后清空房间。赛道比赛沿用原退出规则。以后若提供全员「结束本轮」按钮，须与当前的个人离开分开，不能因房主离开就结束其他人的道路房。
+
+<a id="research"></a>
+
+## 调研结论与来源
+
+2026-12-17 的调研基于早期车流代码。原始走读、参数和方案比较保存在 Git 提交 `65901ab` 的旧报告中。以下保留与现行设计有关的结论，具体行为以[实施手册](./惠灵顿大区联机与NPC实施手册.md#traffic-driving)为准。
+
+| 调研问题 | 设计取舍 | 验证方法 |
+|---|---|---|
+| 为什么驶入新路时像突然刷车 | 早期实现将远处行程切换成近处实体时，车辆可能已在视野内。区分行程身份、模拟精度和可见范围 | 进出同一路段、跨道路窗口或转动镜头，按行程身份检查首次可见距离、位置跳变与重复生成 |
+| 如何兼顾车流连续性和计算成本 | 从个体调度与分批更新研究中借鉴稳定身份和按需更新。用日期、时刻和道路重建基础行程，只在有人时计算附近互动 | 同一时刻重进场景核对基础行程。双端会合、接任时另查排队、绕行和特殊事件是否连续 |
+| 如何判断堵车是否需要干预 | 区分红灯、让行、停站和持续阻挡。10 秒触发绕行检查，实际通过仍取决于安全空位 | 分开记录开始等待、首次尝试、拒绝原因、通过和并回。用同车道用例验证借道，用实景验证车流能否恢复 |
+
+### 原调研参考资料
+
+以下链接沿用原报告，包含开源项目、开发者分享和社区观察，仅用于追溯设计背景。
+
+**RCT / OpenRCT2（第一手源码与机制）**
+- [OpenRCT2 Peep.h](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Peep.h)（结构体、24 态状态机、寻路缓存 `pathfindHistory[4]`、能量常量）
+- [OpenRCT2 Guest.h](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Guest.h)（需求字段、5 条思想队列、花销分账、512 字节 static_assert）
+- [Chris Sawyer 访谈（Atari Club）](https://medium.com/atari-club/interview-with-rollercoaster-tycoons-creator-chris-sawyer-684a0efb0f13)
+- [Jürgen Gravestein：RCT 游客的内部模型（56 种表情、需求后果链）](https://jurgengravestein.substack.com/p/breaking-news-rollercoaster-tycoons)
+- [r/rct：OpenRCT2 游客出生机制指南（评分/票价/营销系数）](https://www.reddit.com/r/rct/comments/83xn59/openrct2_guide_when_and_how_do_guests_spawn)
+- [OpenRCT2 论坛：出生点放置规则（入口前 ≥1 格）](https://forums.openrct2.org/topic/2553-cannot-place-spawn-points-in-scenario-editor) ・ [入口配置不合法不出生的 bug 帖](https://forums.openrct2.org/topic/6096-bug-open-my-park-and-guests-wont-spawn)
+- [Frontier 论坛：游客两类行为集（normal / headed-to）与进出流](https://forums.frontier.co.uk/threads/understanding-the-ebb-and-flow-of-guests-guest-ai.504655)
+- [RCT Fandom：Guests and Staff（观察/拍照等行为）](https://rct.fandom.com/wiki/Guests_and_Staff)
+- [MicroRCT：RCT 机制的开源仿真器（arXiv）](https://arxiv.org/html/2105.04342v1)
+- 40 Hz tick 与错峰更新：OpenRCT2 仓库已知问题（game loop @ 40 Hz）与社区逐行考证（faaez.co.in «The Code Excavation» 等以 40 ticks/s 换算内部计时）
+
+**GTA 系（车流生成原典）**
+- [gtamods wiki：PATH 段（GTA III/VC 车流路径与生成频率）](https://gtamods.com/wiki/PATH_(IDE_Section))
+- [gtamods wiki：0ADD opcode（car generators 在最近路径节点生成）](https://gtamods.com/wiki/0ADD)
+- [re3（GTA III 逆向源码）](https://github.com/GTAmodding/re3)，DMCA 后恢复的[报道与镜像说明](https://www.gamingonlinux.com/2021/06/gta-iii-and-vice-city-reverse-engineered-code-is-back-up-on-github)
+- [gta-reversed（GTA SA 逆向源码）](https://github.com/gta-reversed/gta-reversed)
+- [Obbe Vermeij（GTA III/VC/SA 主程序）技术帖示例：红绿灯状态](https://x.com/ObbeVermeij/status/1890434912882213208)
+- [GTAForums：Paths documentation for SA/VC/GTA3（节点 flag、生成频率）](https://gtaforums.com/topic/93990-paths-documentation-for-sa-vc-and-gta3/page/3)
+- [popcycle.dat 字段文档（Traffic Plus+ GitBook）](https://red-ita.gitbook.io/traffic-plus+/learn-more/popcycle.dat)
+- [GTAForums：popcycle.dat 实操](https://gtaforums.com/topic/377419-can-i-increase-traffic-in-gta-san-andreas) ・ [GTA IV 版结构解释（区域类型×时段）](https://steamcommunity.com/app/12210/discussions/0/4337607287061278205)
+- [GTA III 低机位车流消失 glitch（佐证视锥调度）](https://gta.fandom.com/wiki/Glitches_in_GTA_III)
+- [GTAForums：阻止车流/行人消失（生成距离可调）](https://gtaforums.com/topic/985896-how-to-prevent-trafficpeds-from-despawning)
+- [Extended Population mod（生成推远到 ~240 m）](https://libertycity.net/files/gta-3/247879-extended-population-by-cryfore-more.html)
+- [threejs-worldgen issue #79：GTA III 风格环境车流的规格化工程描述](https://github.com/AskAlice/threejs-worldgen/issues/79)
+
+**群体预算 / 时间切片 / 反面教材**
+- [Watch Dogs 2 群体 AI（GDC 2017，GDC Vault）](https://gdcvault.com/play/1024426/Helping-It-All-Emerge-Managing) ・ [YouTube](https://www.youtube.com/watch?v=LHEcpy4DjNc) ・ [Polygon 报道（200+ 列情境表、探索时长 +30%）](https://www.polygon.com/2017/2/28/14759654/watch-dogs-2-gdc-2017-crowd-ai-panel)
+- [Cities: Skylines 交通 agent 设计（Game Developer）](https://www.gamedeveloper.com/design/how-traffic-works-in-cities-skylines)
+- [CS2 全个体模拟的代价（社区讨论）](https://www.reddit.com/r/CitiesSkylines/comments/1nqvchj/) ・ [Paradox 官方 Simulating Life 开发日志](https://www.youtube.com/watch?v=OTOPkhWcIRQ) ・ [Traffic AI 特性页](https://www.paradoxinteractive.com/games/cities-skylines-ii/features/traffic-ai) ・ [Paradox 论坛：agent 交通建模](https://forum.paradoxplaza.com/forum/threads/is-it-a-good-idea-to-model-the-traffic-system-differently.1710000)
+- [Game AI Uncovered：Not All Agents Need to Be Updated at the Same Time（时间切片章节 PDF）](https://attachments.are.na/42448192/2afc701f8d07f9211ef468c58abcd69c.pdf)
+- [Watch Dogs: Legion 个体化模拟（Game Developer）](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works) ・ [Ubisoft 开发者博客：构建伦敦的工具](https://news.ubisoft.com/en-us/article/4po3S9Pwp1YcgBmGPmQxAh/watch-dogs-legion-the-tools-that-built-london)
