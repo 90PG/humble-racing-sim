@@ -52,9 +52,33 @@
 | [R33](blueprints/Nissan-Skyline-BCNR33/README.md) | 0.35 | 1.98 m² | 0.000310 | 0.000332 |
 | [R34 V·spec](blueprints/Nissan-Skyline-BNR34/README.md) | 0.36 | 2.08 m² | 0.000305 | 0.000358 |
 
-Cd 取自 [Club Nissan Skyline 的尾翼位置对照表](https://skylinespain.com/wordpress/aerodinamica-aleron-trasero/)。R32 尾翼固定，R33 和 R34 采用 0° 档作为低阻工况，没有查到两车统一的出厂尾翼角度，也无法确认各次路试尾翼位置。
+Cd 取自 [Club Nissan Skyline 的尾翼位置对照表](https://skylinespain.com/wordpress/aerodinamica-aleron-trasero/)，属于二手资料。R32 尾翼固定，[Skyline GT-R USA](https://www.gtrusablog.com/2018/10/nissan-skyline-gt-r-r32-aerodynamics.html)亦列出 0.40。按正视图逐行量取车宽，含后视镜所在行的水平空隙，三车迎风面积上界估算约 1.99、2.03、2.10 m²。与原轮廓估值相差约 1–3%，仍采用去除空隙的原估值。
 
-[Skyline GT-R USA 的 R32 资料](https://www.gtrusablog.com/2018/10/nissan-skyline-gt-r-r32-aerodynamics.html)亦列出 0.40。[日产 1999 年市售手册](https://jdm-catalogues.com/catalogues/nissan/skyline/r34/nissan_skyline_r34_gtr/)印刷页 13 给出了 R33 与未装扩散器的 R34 在不同尾翼位置的相对阻力，纵轴没有数值，不能直接读出 V·spec 的绝对 Cd。重新按正视图逐行量取车宽，含后视镜所在行的水平空隙，三车迎风面积上界估算约 1.99、2.03、2.10 m²。与原轮廓估值相差约 1–3%，仍采用去除空隙的原估值。表中 Cd 与迎风面积均有不确定性，本次保留风阻参数。
+### R33、R34 市售尾翼与风阻
+
+**两车均采用 0° 低阻档作为模拟参考，交车档位和各次路试档位尚未核实。** [《Best Car》](https://bestcarweb.jp/usedcar/271937?prd=2)记载 R33 从 0° 到 18° 可调四档，[《Wheels》同期报道](https://www.whichcar.com.au/features/classic-wheels/archive-nissan-r33-skyline-gt-r)转述日产给出的 Cd 为 0.35，与表中最低档相符。[日产 R34 发布资料](https://global.nissannews.com/ja-JP/releases/skyline-gtr-presskit)说明可调翼片每档 10°，共四档，最大 30°。[1999 年市售手册](https://jdm-catalogues.com/catalogues/nissan/skyline/r34/nissan_skyline_r34_gtr/)印刷页 13 标注 0° 为第一档，图中 R34 未装扩散器，纵轴没有数值，无法据此确定 V·spec 的绝对 Cd 或出厂档位。
+
+另按[1998 年 R33 手册](https://jdm-catalogues.com/catalogues/nissan/skyline/r33/nissan_skyline_r33_gtr/) PDF 第 7 页及上述 R34 手册 PDF 第 18 页的「走行性能曲線」交叉检查。取最下方平路阻力线，从 60 到 200 km/h 每隔 20 km/h 估读一次，单位 kgf。以 m/s 为速度单位，拟合 F = a + b v²，保留常数项。将斜率 b 乘 9.80665 后除以 1280，得到与游戏可比较的二次项。
+
+| 车型 | 依次读取的平路阻力（约 kgf） | 折算二次项 |
+| --- | --- | ---: |
+| R33 | 48.7、58.4、69.9、83.4、102.1、122.4、145.3、172.4 | 0.000336 |
+| R34 | 32.9、42.7、55.4、71.9、90.7、111.5、134.6、162.2 | 0.000352 |
+
+与现用值相差均不到 2%。曲线包含随车速变化的轮胎阻力等因素，扫描线宽也会影响结果。R33 图来自同代后期车型，R34 图未单列 V·spec。这些读数只用于核对量级，无法分辨相邻尾翼档位。
+
+下表为游戏风阻敏感性测试。按估算面积 R33 约 1.98325 m²、R34 约 2.07637 m² 换算，代码保留面积计算的中间位数，最终 `aeroDrag` 四舍五入到小数点后六位。只改变风阻，固定下压力、动力曲线和换挡策略，从静止全油门加速，未施加日规限速。实车调整尾翼也会改变下压力。
+
+| 车型 | 尾翼档位 | Cd | aeroDrag | 模拟 100–200 km/h | 模拟 1/4 英里 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R33 | 0° | 0.35 | 0.000332 | 15.04 s | 13.53 s |
+| R33 | 6° | 0.36 | 0.000342 | 15.20 s | 13.54 s |
+| R33 | 12° | 0.37 | 0.000351 | 15.34 s | 13.54 s |
+| R33 | 18° | 0.39 | 0.000370 | 15.66 s | 13.56 s |
+| R34 V·spec | 0° | 0.36 | 0.000358 | 15.55 s | 13.24 s |
+| R34 V·spec | 10° | 0.37 | 0.000368 | 15.72 s | 13.25 s |
+| R34 V·spec | 20° | 0.38 | 0.000378 | 15.90 s | 13.26 s |
+| R34 V·spec | 30° | 0.40 | 0.000397 | 16.25 s | 13.27 s |
 
 ### 各挡升挡点
 
