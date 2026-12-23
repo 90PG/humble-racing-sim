@@ -4,7 +4,7 @@ export {carHoodHeight,carBodySideWidth,swiftChinHeight,carNoseZ,carProfileAtHeig
 export {buildSwiftNose,buildCarNose,buildRoadsterHood,buildCowlPanel,buildCarEnd,buildCarTail,utilityEnd,buildUtilityShell,buildX6Shell,x6LampRows,buildSimpleCarShell} from "./car-shells.mjs";
 export {carCabinCorners,carSurfaceNormals,buildCarCabin,buildFramedWindscreen,buildConvertibleCabin,popupStep,buildPopups} from "./car-cabin.mjs";
 export {buildCarDetails,buildRearWing} from "./car-details.mjs";
-export {DRIVING_WHEEL_SEGMENTS,buildSpokeRim,wheelLathe,joinWheelParts,wheelGeometry,buildCarWheels,fitCarWheels} from "./car-wheels.mjs";
+export {DRIVING_WHEEL_SEGMENTS,buildSpokeRim,wheelLathe,joinWheelParts,wheelGeometry,buildCarWheels,fitCarWheels,treadStyleKey,tyreTreadMaterial} from "./car-wheels.mjs";
 export {motorcycleControls,motorcycleFork,motorcycleSwingarm,buildMotorcycle} from "./car-moto.mjs";
 export {motorcycleBrake} from "./car-wheels.mjs";
 export {buildDriver} from "./car-driver.mjs";

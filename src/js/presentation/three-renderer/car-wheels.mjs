@@ -1,4 +1,6 @@
 import {factoryWheel,wheelFace,rimDesigns} from "../../simulation/vehicle-dynamics/wheel-fitment.mjs";
+import {treadStyleKey,tyreTreadGeometry,tyreTreadMaterial} from "./tyre-tread.mjs";
+export {treadStyleKey,tyreTreadMaterial} from "./tyre-tread.mjs";
 // ========== 车身模块：wheels ==========
 // 车轮与轮毂：轮辋辐条、轮胎旋切、卡钳、车轮装配与适配（含挂车备胎）。
 import {T} from "./three-context.mjs";
@@ -227,13 +229,12 @@ export function joinWheelParts(parts){
 export function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,axle,big=false){
   const half=width/2,seat=rimWidth/2;
   const design=rimDesigns[style],lipRadius=rimRadius+(design.flangeHeight??0);
+  // 汽车胎：参数化截面（肩部圆角+沟槽/块纹按配方品类）；摩托车保持圆截面旋切
   const tyre=spec.bike?wheelLathe([[rimRadius,-seat],[rimRadius+.01,-half],
     ...Array.from({length:13},(_,i)=>{
       const a=i*Math.PI/12;
       return [radius-half*.76*(1-Math.sin(a)),-half*Math.cos(a)];
-    }),[rimRadius+.01,half],[rimRadius,seat]]):wheelLathe([[lipRadius,-seat],[lipRadius+.014,-half],
-    [radius-.012,-half],[radius,.012-half],[radius,half-.012],
-    [radius-.012,half],[lipRadius+.014,half],[lipRadius,seat]]);
+    }),[rimRadius+.01,half],[rimRadius,seat]]):tyreTreadGeometry({width,radius,rimRadius,rimWidth,lipRadius,styleKey:treadStyleKey(spec)});
   const rim=buildSpokeRim(lipRadius,innerRadius,rimWidth,design,rimDesigns[wheelFace(spec,0)].lugs??5,!!spec.bike,rimRadius);
   if(spec.bike)return {tyre,rim,radius,width,style,
     ...motorcycleBrake(spec,axle===0,radius,discRadius,innerRadius-brakeGap,big)};
@@ -261,6 +262,8 @@ export function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discR
 export function buildCarWheels(parent,spec,tire,rim){
   const wheels=[],halfWheelbase=spec.wheelbase/2;
   const brakeMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.34});
+  // 汽车胎用按配方品类缓存的胎面材质（含贴图）；摩托车/自行车回落共享哑光胎色
+  const tread=treadStyleKey(spec),tyreMat=tread?tyreTreadMaterial(tread):tire;
   const style=wheelFace(spec,0);
   for(const [axle,z] of [halfWheelbase,-halfWheelbase].entries()){
     const base=factoryWheel(spec,axle),stock=wheelGeometry(base,style,spec,axle);
@@ -271,7 +274,7 @@ export function buildCarWheels(parent,spec,tire,rim){
       pivot.position.set(side*halfTrack,radius,z+dz);
       parent.add(pivot);
       pivot.add(spin);
-      const rubber=carMesh(spin,stock.tyre,tire),alloy=carMesh(spin,stock.rim,rim);
+      const rubber=carMesh(spin,stock.tyre,tyreMat),alloy=carMesh(spin,stock.rim,rim);
       const brake=carMesh(pivot,stock.brake,brakeMaterial);
       rubber.rotation.z=alloy.rotation.z=-side*Math.PI/2;
       let rotor;
@@ -284,7 +287,7 @@ export function buildCarWheels(parent,spec,tire,rim){
       // and geometry, with the brake and contact centred on the axle track.
       let innerTyre,innerRim;
       if(base.twinOffset){
-        innerTyre=carMesh(spin,stock.tyre,tire);
+        innerTyre=carMesh(spin,stock.tyre,tyreMat);
         innerRim=carMesh(spin,stock.rim,rim);
         innerTyre.rotation.z=innerRim.rotation.z=-rubber.rotation.z;
         rubber.position.x=alloy.position.x=side*base.twinOffset;
@@ -295,7 +298,7 @@ export function buildCarWheels(parent,spec,tire,rim){
       brake.userData.hideInHoodView=rubber.userData.hideInHoodView=alloy.userData.hideInHoodView=true;
       // Both faces of a motorcycle wheel are exposed.
       if(spec.bike)rim.side=T.DoubleSide;
-      wheels.push({pivot,spin,rubber,alloy,innerTyre,innerRim,brake,rotor,stock,front:z>0,side,z:z+dz,radius,width,
+      wheels.push({pivot,spin,rubber,alloy,innerTyre,innerRim,brake,rotor,stock,front:z>0,side,z:z+dz,radius,width,tyreKey:tread,
         channel:axle*2+(side>0?1:0),rolling:spec.bike?radius:spec.wheelR});
     }
   }
@@ -307,6 +310,8 @@ export function buildCarWheels(parent,spec,tire,rim){
 // 轮辋不跟着变宽；缺省 0 步 = 出厂口径，几何逐位不变
 export function fitCarWheels(model,spec,style,setup){
   const face=wheelFace(spec,style);
+  // 胎面材质随有效配方（车库替换 ≥0 生效，缺省回落原厂）同步——几何重建/原几何复用两条路都生效
+  const tread=treadStyleKey(spec,setup?.tire),treadMat=tread?tyreTreadMaterial(tread):null;
   for(let axle=0;axle<2;axle++){
     const pair=model.wheels.filter(w=>w.front===(axle===0));
     const first=pair[0],base=factoryWheel(spec,axle);
@@ -325,6 +330,11 @@ export function fitCarWheels(model,spec,style,setup){
       first.rotor?.geometry.dispose();
     }
     for(const w of pair){
+      if(treadMat&&w.tyreKey!==tread){
+        w.rubber.material=treadMat;
+        if(w.innerTyre)w.innerTyre.material=treadMat;
+        w.tyreKey=tread;
+      }
       w.rubber.geometry=geo.tyre;
       w.alloy.geometry=geo.rim;
       w.brake.geometry=geo.brake;

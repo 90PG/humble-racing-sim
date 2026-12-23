@@ -11,7 +11,7 @@ import {
   buildMotorcycle,buildUtilityShell,buildCommercial,buildX6Shell,buildSimpleCarShell,
   buildConvertibleCabin,buildCarCabin,buildDriver,buildCarDetails,buildCarWheels,carMesh,
   motorcycleFork,motorcycleSwingarm,buildSemitrailer,fitCarWheels,carFacetGeometry,carMeshPart,
-  buildRearWing,
+  buildRearWing,treadStyleKey,tyreTreadMaterial,
 } from "./car-body.mjs";
 
 export function createCarObject(deps){
@@ -109,7 +109,8 @@ function makeCar(initialType,lite=false){
       // 固定在尾门上的原厂后轮。共享几何，不增加悬挂、滚动或制动通道。
       const stock=wheels.find(w=>!w.front).stock;
       const rear=shape.body[0][0]-shape.spareDepth;
-      for(const [name,geometry,material] of [['Spare tyre',stock.tyre,tire],['Spare rim',stock.rim,rim]]){
+      const spareTread=treadStyleKey(spec);
+      for(const [name,geometry,material] of [['Spare tyre',stock.tyre,spareTread?tyreTreadMaterial(spareTread):tire],['Spare rim',stock.rim,rim]]){
         const part=carMesh(shell,geometry,material);
         part.name=name;
         part.rotation.x=-Math.PI/2;
