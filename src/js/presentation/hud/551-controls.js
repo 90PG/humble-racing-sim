@@ -14,23 +14,25 @@ function controlsKeys(parent,keys){
 }
 // 正视图的轮廓与控制件位置分别按实物绘制。输入编号使用 Gamepad 标准映射。
 const SVG_NS='http://www.w3.org/2000/svg';
+// 剪影按实物比例勾勒：顶边近平直、肩键区微凸，两侧握把外张下垂、内缘收腰，底心在握把之间下凹。
 const PAD_OUTLINES={
-  xbox:'M80 38 C104 34 130 40 180 40 S256 34 280 38 C302 42 315 57 321 81 L336 145 C339 159 335 171 323 175 C306 179 291 170 278 157 L251 130 C244 123 233 121 221 121 H139 C127 121 116 123 109 130 L82 157 C69 170 54 179 37 175 C25 171 21 159 24 145 L39 81 C45 57 58 42 80 38 Z',
-  dualsense:'M69 34 C93 27 122 31 180 31 S267 27 291 34 C313 40 320 67 325 89 L343 152 C348 171 337 183 325 183 C307 183 291 161 274 136 C263 120 248 126 234 128 C216 131 200 139 180 139 C160 139 144 131 126 128 C112 126 97 120 86 136 C69 161 53 183 35 183 C23 183 12 171 17 152 L35 89 C40 67 47 40 69 34 Z',
-  'switch-pro':'M76 37 C108 29 126 37 180 37 S252 29 284 37 C309 44 317 60 323 87 L333 134 C339 160 333 172 318 176 C297 181 281 165 264 144 C253 130 240 126 219 126 H141 C120 126 107 130 96 144 C79 165 63 181 42 176 C27 172 21 160 27 134 L37 87 C43 60 51 44 76 37 Z',
-  generic:'M95 34 C121 31 149 37 180 37 S239 31 265 34 C291 37 306 48 317 75 C329 105 343 146 335 163 C330 176 317 180 302 175 C283 169 272 149 257 132 C248 123 236 120 220 120 H140 C124 120 112 123 103 132 C88 149 77 169 58 175 C43 180 30 176 25 163 C17 146 31 105 43 75 C54 48 69 37 95 34 Z',
+  xbox:'M64 46 C90 36 122 32 180 32 C238 32 270 36 296 46 C308 51 316 66 321 86 C327 108 335 132 339 150 C342 166 333 180 318 180 C303 180 294 162 284 142 C274 122 262 114 246 112 C234 110 226 116 216 122 C205 128 192 132 180 132 C168 132 155 128 144 122 C134 116 126 110 114 112 C98 114 86 122 76 142 C66 162 57 180 42 180 C27 180 18 166 21 150 C25 132 33 108 39 86 C44 66 52 51 64 46 Z',
+  dualsense:'M62 46 C88 34 122 30 180 30 C238 30 272 34 298 46 C310 52 318 72 324 94 C330 118 338 140 342 158 C345 174 335 186 319 186 C303 186 294 168 284 148 C273 127 261 117 243 114 C231 112 221 118 211 124 C200 130 190 134 180 134 C170 134 160 130 149 124 C139 118 129 112 117 114 C99 117 87 127 76 148 C66 168 57 186 41 186 C25 186 15 174 18 158 C22 140 30 118 36 94 C42 72 50 52 62 46 Z',
+  'switch-pro':'M70 42 C98 33 130 30 180 30 C230 30 262 33 290 42 C304 46 312 62 318 84 C324 106 332 128 336 146 C339 162 329 176 314 176 C299 176 290 158 280 140 C270 122 258 116 242 114 C230 112 222 118 212 124 C201 130 190 134 180 134 C170 134 159 130 148 124 C138 118 130 112 118 114 C102 116 90 122 80 140 C70 158 61 176 46 176 C31 176 21 162 24 146 C28 128 36 106 42 84 C48 62 56 46 70 42 Z',
+  generic:'M88 38 C116 32 146 30 180 30 C214 30 244 32 272 38 C294 43 306 58 314 82 C322 106 332 132 336 150 C339 166 328 179 312 179 C296 179 288 160 278 141 C268 122 256 115 240 113 C228 111 220 117 210 123 C200 129 190 133 180 133 C170 133 160 129 150 123 C140 117 132 111 120 113 C104 115 92 122 82 141 C72 160 64 179 48 179 C32 179 21 166 24 150 C28 132 38 106 46 82 C54 58 66 43 88 38 Z',
 };
+// 握把分模线：贴着握把内缘的细弧，把握把和机身主体分开。
 const PAD_GRIPS={
-  xbox:'M48 84 L34 145 Q30 168 47 165 Q66 160 90 132 M312 84 L326 145 Q330 168 313 165 Q294 160 270 132',
-  'switch-pro':'M42 79 C49 108 73 126 96 144 M318 79 C311 108 287 126 264 144',
-  generic:'M57 90 C46 115 37 146 42 157 C48 169 66 155 80 137 M303 90 C314 115 323 146 318 157 C312 169 294 155 280 137',
+  xbox:'M66 90 C56 112 44 138 38 156 Q34 170 46 166 Q62 160 84 130 M294 90 C304 112 316 138 322 156 Q326 170 314 166 Q298 160 276 130',
+  'switch-pro':'M64 84 C72 108 88 126 104 140 M296 84 C288 108 272 126 256 140',
+  generic:'M66 92 C56 116 46 142 42 156 Q39 168 50 164 Q64 158 86 132 M294 92 C304 116 314 142 318 156 Q321 168 310 164 Q296 158 274 132',
 };
 const PAD_LAYOUTS={
-  xbox:{family:'xbox',shoulder:[54,9,66],bumper:[45,30,89],face:[269,76,21,9.5],dpad:[132,102],sticks:[[88,75],[228,102]]},
-  'xbox-one':{family:'xbox',shoulder:[54,9,66],bumper:[45,30,89],face:[269,76,21,9.5],dpad:[132,102],sticks:[[88,75],[228,102]]},
-  dualsense:{family:'playstation',shoulder:[56,7,52],bumper:[49,25,65],face:[268,72,22,10],dpad:[92,72],sticks:[[132,105],[228,105]]},
-  'switch-pro':{family:'nintendo',shoulder:[59,13,70],bumper:[49,30,87],face:[271,80,22,10.5],dpad:[131,102],sticks:[[88,69],[223,104]]},
-  generic:{family:'generic',shoulder:[61,11,56],bumper:[54,29,72],face:[269,77,20,10],dpad:[91,77],sticks:[[133,100],[227,100]]},
+  xbox:{family:'xbox',shoulder:[58,8,58],bumper:[48,28,78],face:[266,72,20,9.5],dpad:[120,116],sticks:[[96,74],[238,110]],dpadScale:1.05},
+  'xbox-one':{family:'xbox',shoulder:[58,8,58],bumper:[48,28,78],face:[266,72,20,9.5],dpad:[120,116],sticks:[[96,74],[238,110]],dpadScale:1.05},
+  dualsense:{family:'playstation',shoulder:[58,8,54],bumper:[50,27,68],face:[260,78,20,9.5],dpad:[96,80],sticks:[[132,104],[228,104]],dpadScale:1.15},
+  'switch-pro':{family:'nintendo',shoulder:[60,10,62],bumper:[52,29,80],face:[268,78,20,10],dpad:[96,112],sticks:[[94,74],[232,108]],dpadScale:1.2},
+  generic:{family:'generic',shoulder:[60,10,56],bumper:[52,28,72],face:[266,76,20,10],dpad:[94,78],sticks:[[132,102],[228,102]],dpadScale:1.1},
 };
 const PAD_DPAD_CAPS={
   disc:'M-6 -17 L-13 -17 L-8 -22 Q0 -26 8 -22 L13 -17 H6 V-8 L0 -3 L-6 -8 Z',
@@ -50,7 +52,7 @@ function buildPadDiagram(model){
   const root=$('pad-diagram');if(!root)return;
   padDiagramSpots=[];padDiagramNubs=[];
   const svg=svgNode('svg',{viewBox:'0 0 360 194','aria-hidden':'true',class:'pad-figure pad-figure-'+model});
-  const {family,shoulder,bumper,face,dpad,sticks}=PAD_LAYOUTS[model];
+  const {family,shoulder,bumper,face,dpad,sticks,dpadScale=1}=PAD_LAYOUTS[model];
   const outline=PAD_OUTLINES[model==='xbox-one'?'xbox':model];
   const name=index=>RallyRuntime.padButtonName(index,family)||('B'+index);
   const label=(parent,x,y,value,cls='spot-label')=>parent.append(svgNode('text',{x,y,class:cls},value));
@@ -71,26 +73,31 @@ function buildPadDiagram(model){
     cap.classList.add('pad-center-button');
     label(cap,cx,cy+2.8,value,'spot-label spot-label-small');
   };
-  const pair=([x,y,width],left,height,face)=>{
+  const pair=([x,y,width],left,height,cls)=>{
     for(const [index,edge] of [[left,x],[left+1,360-x-width]]){
       const cap=spot(index,'rect',{x:edge,y,width,height,rx:8});
-      label(cap,edge+width/2,y+face,name(index));
+      cap.classList.add(cls);
+      label(cap,edge+width/2,y+height/2+3,name(index));
     }
   };
 
   svg.append(svgNode('path',{d:outline,class:'pad-shell-edge',transform:'translate(0 3)'}));
-  pair(shoulder,6,28,13);
+  pair(shoulder,6,24,'pad-shoulder');
   svg.append(svgNode('path',{d:outline,class:'pad-shell'}));
   if(model==='dualsense'){
-    svg.append(svgNode('path',{d:'M93 126 C108 113 111 92 123 73 L133 38 H227 L237 73 C249 92 252 113 267 126 C248 120 222 139 180 139 C138 139 112 120 93 126 Z',class:'pad-center-panel'}));
+    // 黑色中框：包住十字键、触摸板和动作键，下端收成底尖、嵌在两只摇杆之间。
+    svg.append(svgNode('path',{d:'M104 44 C126 38 152 36 180 36 C208 36 234 38 256 44 C266 52 278 58 288 64 C296 72 298 84 292 94 C286 104 272 110 258 116 C244 121 234 126 231 134 C229 143 224 150 214 155 C205 159 192 156 180 156 C168 156 155 159 146 155 C136 150 131 143 129 134 C126 126 116 121 102 116 C88 110 74 104 68 94 C62 84 64 72 72 64 C82 58 94 52 104 44 Z',class:'pad-center-panel'}));
+  }else if(model==='switch-pro'){
+    // 中轴亮面：−/+、截图/Home 和玩家指示灯都排在这条饰带上。
+    svg.append(svgNode('path',{d:'M158 46 H202 C202 68 200 86 196 98 Q180 106 164 98 C160 86 158 68 158 46 Z',class:'pad-center-panel'}));
   }else{
     const grip=PAD_GRIPS[model==='xbox-one'?'xbox':model];
     svg.append(svgNode('path',{d:grip,class:'pad-grip'}));
   }
-  pair(bumper,4,17,12);
+  pair(bumper,4,17,'pad-bumper');
 
   const [dpadX,dpadY]=dpad;
-  const dpadShape=model==='xbox'?'disc':model==='xbox-one'||model==='switch-pro'?'cross':'split';
+  const dpadShape=model==='xbox'||model==='xbox-one'?'disc':model==='switch-pro'?'cross':'split';
   if(dpadShape==='disc')svg.append(svgNode('circle',{cx:dpadX,cy:dpadY,r:24,class:'pad-disc'}));
   if(dpadShape==='cross'){
     svg.append(svgNode('path',{d:'M-7 -20 H7 V-7 H20 V7 H7 V20 H-7 V7 H-20 V-7 H-7 Z',transform:`translate(${dpadX} ${dpadY})`,class:'pad-dpad-cross'}));
@@ -98,7 +105,7 @@ function buildPadDiagram(model){
   for(const [index,angle] of [[12,0],[13,180],[14,270],[15,90]]){
     const direction=spot(index,'path',{d:PAD_DPAD_CAPS[dpadShape]});
     direction.classList.add('pad-direction');
-    direction.setAttribute('transform',`translate(${dpadX} ${dpadY}) rotate(${angle})`);
+    direction.setAttribute('transform',`translate(${dpadX} ${dpadY}) rotate(${angle}) scale(${dpadScale})`);
     direction.append(svgNode('path',{d:'M-2.5 -13 L0 -16 L2.5 -13',class:'pad-arrow'}));
   }
 
@@ -114,28 +121,30 @@ function buildPadDiagram(model){
   }
 
   if(model==='dualsense'){
-    const touch=spot(17,'path',{d:'M127 39 Q127 35 133 35 H227 Q233 35 233 39 L224 72 Q223 76 219 76 H141 Q137 76 136 72 Z'},'Touch pad');
+    const touch=spot(17,'rect',{x:132,y:44,width:96,height:44,rx:9},'Touch pad');
     touch.classList.add('pad-touch-surface');
-    svg.append(svgNode('path',{d:'M131 46 L137 70 Q139 79 147 79 H213 Q221 79 223 70 L229 46',class:'pad-light-bar'}));
-    pill(8,105,46,22,12);
-    pill(9,233,46,25,12,'···');
-    svg.append(svgNode('path',{d:'M171 88 H189 M173 92 H187',class:'pad-speaker'}));
-    round(16,180,109,8);
-    svg.append(svgNode('rect',{x:173,y:122,width:14,height:4,rx:2,class:'pad-mute'}));
+    svg.append(svgNode('rect',{x:124,y:62,width:4,height:14,rx:2,class:'pad-light-bar'}));
+    svg.append(svgNode('rect',{x:232,y:62,width:4,height:14,rx:2,class:'pad-light-bar'}));
+    for(const [px,py] of [[172,98],[178,98],[184,98],[188,98],[175,103],[181,103],[187,103]])
+      svg.append(svgNode('circle',{cx:px,cy:py,r:.7,class:'pad-speaker-dot'}));
+    pill(8,109,52,22,11);
+    pill(9,229,52,22,11,'···');
+    round(16,180,122,7.5);
+    svg.append(svgNode('rect',{x:174,y:134,width:12,height:4,rx:2,class:'pad-mute'}));
   }else if(family==='xbox'){
-    round(16,180,53,10,'Xbox');
-    pill(8,145,68,24,13);
-    pill(9,191,68,24,13);
-    if(model==='xbox')pill(17,165,90,30,13,'Share');
+    round(16,180,64,10,'Xbox');
+    pill(8,140,80,26,12);
+    pill(9,194,80,26,12);
+    if(model==='xbox')pill(17,167,98,26,11,'Share');
   }else if(model==='switch-pro'){
-    round(8,153,57,8);
-    round(9,207,57,8);
-    round(16,204,76,9,'⌂');
-    pill(17,150,71,16,16,'▣');
-    for(const x of [168,176,184,192])svg.append(svgNode('rect',{x,y:116,width:4,height:3,rx:1,class:'pad-indicator'}));
+    round(8,150,56,7);
+    round(9,210,56,7);
+    round(16,210,76,8,'⌂');
+    pill(17,140,72,16,14,'▣');
+    for(const x of [168,176,184,192])svg.append(svgNode('rect',{x,y:96,width:5,height:3,rx:1,class:'pad-indicator'}));
   }else{
-    pill(8,123,65,24,13);
-    pill(9,213,65,24,13);
+    pill(8,123,64,24,13);
+    pill(9,213,64,24,13);
     pill(16,166,80,28,13);
   }
   sticks.forEach(([cx,cy],index)=>{
@@ -145,7 +154,7 @@ function buildPadDiagram(model){
     stick.classList.add('pad-stick');
     stick.append(svgNode('circle',{cx,cy,r:11,class:'pad-stick-ring'}));
     padDiagramNubs.push({el:stick,axisX,axisY});
-    label(svg,index===0?136:224,model==='dualsense'?154:149,`${index===0?'L':'R'} · ${t('controls.axis')} ${axisX} / ${axisY}`,'axis-label');
+    label(svg,index===0?132:228,model==='dualsense'?172:150,`${index===0?'L':'R'} · ${t('controls.axis')} ${axisX} / ${axisY}`,'axis-label');
   });
   root.replaceChildren(svg);
 }
