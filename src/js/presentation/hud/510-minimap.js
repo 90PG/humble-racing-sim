@@ -206,6 +206,7 @@ function buildRoamMap(){
       ctx.setLineDash(dash.map(d=>d/scale));
       ctx.stroke(net[key]);
     }
+    drawNzWorks(ctx,x,z,reach,scale);
     if(parkPaths)strokeMakaraMap(ctx,parkPaths,scale,2.3);
     if(route){
       ctx.setLineDash([]);
@@ -229,7 +230,7 @@ function buildRoamMap(){
     const rd=ROAM_ROADS[s.road],trail=parkPaths&&game.track.park.nearest(x,z,3,game.car.refY);
     const label=trail&&Math.abs(game.car.refY-trail.y)<2?
       (trail.trail.grade?'G'+trail.trail.grade+' · ':'')+trail.name+(trail.trail.provisional?' *':''):
-      (s.deck?t('minimap.deck'):'')+trName(rd.label);
+      nzWorksLabel()||((s.deck?t('minimap.deck'):'')+trName(rd.label));
     const labelWidth=Math.min(ctx.measureText(label).width,compass?w*.43-30:w-30);
     ctx.fillStyle='#182830';
     ctx.fillRect(12,12,labelWidth+18,27);

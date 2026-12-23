@@ -2752,6 +2752,9 @@ function makeNationWorld(cfg){
       onStep?.('land');
       const hit=cityNearest(x,z,-1,y);
       const apron=N.key==='nz'&&typeof nzppPose==='function'&&nzppPose(x,z);
+      if(N.key==='nz'&&Number.isFinite(arrival?.worksYaw)){
+        arrival={...arrival,pose:{point:new T.Vector3(x,cityGroundHeight(x,z),z),yaw:arrival.worksYaw}};
+      }
       if(apron)arrival={...arrival,pose:apron};
       // cityNearest 无路时返回救车用的起点索引，不能用作传送落点。
       if(pin)landed=game.race.teleportTo(Math.max(0,hit.index),{...arrival,pose:park.pose(pin)});
