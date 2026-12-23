@@ -34,7 +34,16 @@ export function createPowertrain(context){
     cl7:'本田 Accord Euro-R（CL7 2006 日规，K20A，220 PS）',
     r53:'MINI Cooper S（R53 2004，W11 机械增压，170 PS）',
     e46330ci:'宝马 330Ci（E46 2002 前期，M54B30 直六，231 PS，5MT）',
-    e46330cd:'宝马 330Cd（E46 2004 后期，M57D30TU 涡轮柴油直六，204 PS，6MT）',
+    e46330cd:'宝马 330Cd M Sport（E46 2004 后期，M57D30TU 涡轮柴油直六，204 PS，6MT）',
+    e46325i:'宝马 325i 三厢（E46，2001 欧规，M54B25 直六，192 PS，5MT）',
+    e46330i:'宝马 330i 三厢 M Sport（E46，2004 欧规，M54B30 直六，231 PS，6MT）',
+    e46325it:'宝马 325i 旅行版（E46，2001 欧规，M54B25 直六，192 PS，5MT）',
+    e46330it:'宝马 330i 旅行版 M Sport（E46，2004 欧规，M54B30 直六，231 PS，6MT）',
+    e46325ti:'宝马 325ti Compact（E46，2001 欧规，M54B25 直六，192 PS，5MT）',
+    e46325tilci:'宝马 325ti Compact M Sport（E46，2004 欧规，M54B25 直六，192 PS，6MT）',
+    e46m3:'宝马 M3 双门（E46，2004 欧规，S54B32 直六，343 PS，6MT）',
+    e46330cicab:'宝马 330Ci 敞篷 M Sport（E46，2004 欧规，M54B30 直六，231 PS，6MT）',
+    e46m3cab:'宝马 M3 敞篷（E46，2004 欧规，S54B32 直六，343 PS，6MT）',
     e82135i:'宝马 135i（E82 2007，N54 双涡轮直六，306 PS）',
     nb1:'马自达 MX-5（NB8C 1998 前期 日规 RS，BP-ZE，145 PS）',
     nb8:'马自达 MX-5（NB8C 2002 后期 日规 RS，BP-VE，160 PS）',
@@ -134,6 +143,44 @@ export function createPowertrain(context){
               [[7000,170.571],[7500,155],[7800,138]])
   ];
   // name / tag 直接显示真实原型名称与年份（车库/HUD/联机读 zh 词典或本表回退）；细节仍在 CAR_PROTO 和注释。
+  // E46 M54 manuals. DIN mass excludes the 75 kg EU driver allowance.
+  // Shock rates, drag, brake force and the intermediate torque points are game estimates.
+  function e46Manual(id,name,body,sport,mass,kmh){
+    const compact=body==='compact',wagon=body==='touring',three=sport&&!compact;
+    const final=compact?3.23:three?2.93:3.15;
+    return {
+      id,name,tag:name,cyl:6,drive:'rwd',caliperColor:0x5e6873,rideLift:0,
+      wheelbase:2.725,bodyLength:compact?4.262:wagon?4.478:4.471,mass,cgHeight:wagon?.52:.505,
+      wheelR:sport?.3102:.3096,tw:compact?1.4785:1.477,axleTracks:[compact?1.474:1.471,1.483],
+      wdF:compact?.521:wagon?.50:.506,rollF:wagon?.53:.51,bal:.04,maxSteer:.61,brakeForce:three?21800:20200,tire:5,
+      tyreW:sport?[225,245]:[205,205],tyreProfile:sport?[[45,17],[40,17]]:[[55,16],[55,16]],
+      maxRpm:6650,redline:6500,shiftUp:6330,shiftDn:2850,idleRpm:750,launchRpm:3350,pedalRate:10,shiftTime:.235,
+      gears:sport?[4.35,2.5,1.66,1.23,1,.85]:[4.23,2.52,1.66,1.22,1],final,reverseRatio:4.04*final,
+      torqueCurve:three?[[750,136],[1650,243],[2500,282],[3500,300],[4750,292],[5500,283],[5900,274.988],[6400,248],[6650,221]]
+        :[[750,110],[1650,198],[2500,231],[3500,245],[4750,237],[5500,233],[6000,224.409],[6400,201],[6650,179]],
+      topSpeed:kmh/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:wagon?.000319:.000296,
+      suspK:sport?39600:35000,suspD:sport?3820:3480,travel:sport?.145:.16
+    };
+  }
+
+  // EU 6MT with the standard 18-inch wheels. The two bodies share the
+  // S54 and final drive. Mass, balance and damping differ with the roof.
+  function e46M3(id,name,open){
+    return {
+      id,name,tag:name,cyl:6,drive:'rwd',caliperColor:0x515860,rideLift:0,
+      wheelbase:2.731,bodyLength:4.492,mass:open?1580:1495,cgHeight:open?.484:.492,
+      wheelR:.3229,tw:1.5165,axleTracks:[1.508,1.525],
+      wdF:open?.511:.516,rollF:open?.515:.523,bal:.04,maxSteer:.59,brakeForce:24900,tire:5,
+      tyreW:[225,255],tyreProfile:[[45,18],[40,18]],
+      maxRpm:8100,redline:8000,shiftUp:7860,shiftDn:3750,idleRpm:860,launchRpm:4550,pedalRate:12,shiftTime:.205,
+      gears:[4.227,2.528,1.669,1.226,1,.828],final:3.62,reverseRatio:3.746*3.62,
+      diff:{rear:{preload:32,lock:.33,coast:.16}},
+      torqueCurve:[[860,143],[1800,255],[3000,310],[4000,349],[4900,365],[5800,349],[6700,336],[7400,318],[7900,304.936],[8100,278]],
+      topSpeed:250/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:open?.000331:.000297,
+      suspK:open?43500:45700,suspD:open?4130:4040,travel:.14
+    };
+  }
+
   const CAR_SPECS={
     mtb:mtbSpec(),
     fv2653:{
@@ -210,16 +257,29 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.00029,suspK:38600,suspD:3760,travel:.145
     },
     e46330cd:{
-      id:'e46330cd',name:'宝马 330Cd（E46，2004）',tag:'宝马 330Cd（E46，2004）',cyl:6,drive:'rwd',
+      id:'e46330cd',name:'宝马 330Cd M Sport（E46，2004）',tag:'宝马 330Cd M Sport（E46，2004）',cyl:6,drive:'rwd',
       paintColor:0xa9b4b8,caliperColor:0x5e6873,rideLift:0,
       wheelbase:2.725,bodyLength:4.488,mass:1540,cgHeight:.509,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
-      wdF:.527,rollF:.53,bal:.05,maxSteer:.61,brakeForce:22500,tire:5,tyreW:[225,225],tyreProfile:[[45,17],[45,17]],
+      wdF:.527,rollF:.53,bal:.05,maxSteer:.61,brakeForce:22500,tire:5,tyreW:[225,245],tyreProfile:[[45,17],[40,17]],
       maxRpm:4950,redline:4750,shiftUp:4430,shiftDn:1880,idleRpm:750,launchRpm:1950,pedalRate:7,shiftTime:.24,
       gears:[5.08,2.804,1.783,1.26,1,.835],final:2.35,reverseRatio:4.607*2.35,
       boostRate:5.6,
       torqueCurve:[[750,144],[1100,275],[1500,410],[3000,410],[3500,396],[4000,358.198],[4350,316],[4750,259],[4950,210]],
       topSpeed:242/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000275,suspK:40900,suspD:3960,travel:.145
     },
+    e46325i:e46Manual('e46325i','宝马 325i 三厢（E46，2001）','sedan',false,1410,240),
+    e46330i:e46Manual('e46330i','宝马 330i 三厢 M Sport（E46，2004）','sedan',true,1430,250),
+    e46325it:e46Manual('e46325it','宝马 325i 旅行版（E46，2001）','touring',false,1460,237),
+    e46330it:e46Manual('e46330it','宝马 330i 旅行版 M Sport（E46，2004）','touring',true,1500,250),
+    e46325ti:e46Manual('e46325ti','宝马 325ti Compact（E46，2001）','compact',false,1405,235),
+    e46325tilci:e46Manual('e46325tilci','宝马 325ti Compact M Sport（E46，2004）','compact',true,1405,235),
+    e46m3:e46M3('e46m3','宝马 M3 双门（E46，2004）',false),
+    e46330cicab:{
+      ...e46Manual('e46330cicab','宝马 330Ci 敞篷 M Sport（E46，2004）','cabriolet',true,1600,247),
+      wheelbase:2.725,bodyLength:4.488,final:3.07,reverseRatio:4.04*3.07,wdF:.495,rollF:.507,
+      suspK:40100,suspD:4020,aeroDrag:.000329
+    },
+    e46m3cab:e46M3('e46m3cab','宝马 M3 敞篷（E46，2004）',true),
     e82135i:{
       id:'e82135i',name:'宝马 135i（E82，2007）',tag:'宝马 135i（E82，2007）',cyl:6,drive:'rwd',
       paintColor:0xb63829,caliperColor:0x404b5d,rideLift:0,

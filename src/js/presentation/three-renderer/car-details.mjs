@@ -264,27 +264,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         carBox(parent,paint,.157,.086,.112,side*.9,1.059,.61).rotation.set(0,-side*.21,side*.065);
       }
       break;
-    case 'e46330ci':
-    case 'e46330cd':
-      if(type==='e46330ci'){
-        // 前期双门窄双肾和一体式下进气口。
-        bumperStrip(grille,[[.016,.578,.681],[.057,.553,.707],[.223,.559,.708],[.269,.577,.695],[.28,.659,.677]]);
-        bumperStrip(grille,[[0,.268,.311],[.268,.268,.311],[.378,.27,.41],[.458,.275,.41],[.638,.321,.382]]);
-      }else{
-        // 改款双肾更宽，下进气口分为三段。
-        bumperStrip(grille,[[.013,.588,.669],[.047,.562,.701],[.253,.568,.701],[.29,.674,.685]]);
-        bumperStrip(grille,[[0,.263,.395],[.273,.263,.395],[.394,.272,.391]]);
-        bumperStrip(grille,[[.438,.276,.387],[.596,.277,.383],[.659,.29,.317]]);
-      }
-      // 两款双门共用带内侧台阶的灯壳，后期 LED 排列在单色灯面上省略。
-      bumperStrip(taillights,[[.352,.72,.746],[.393,.705,.835],[.518,.705,.835],
-        [.552,.705,.9],[.675,.705,.891],[.728,.705,.817],[.753,.713,.759]],false,.002);
-      rearPlate(.764,.519,.116);
-      // E46 后杠下部的窄饰条，两端顺着车身转角收口。
-      bumperStrip(grille,[[0,.365,.408],[bumper.flat,.365,.408],
-        [bumper.bend,.365,.408],[.685,.373,.404]],false);
-      doorMirrors(.884,.998,.459);
-      break;
     case 'cl7':
       // 后期 Euro-R 的盾形中网和两侧独立的雾灯开口。
       bumperStrip(grille,[[0,.544,.708],[.22,.582,.708],[.339,.695,.708]]);
@@ -373,6 +352,17 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'dc5':
     case 'e90':
     case 'broncoraptor':
+    case 'e46330ci':
+    case 'e46330cd':
+    case 'e46325i':
+    case 'e46330i':
+    case 'e46325it':
+    case 'e46330it':
+    case 'e46325ti':
+    case 'e46325tilci':
+    case 'e46m3':
+    case 'e46330cicab':
+    case 'e46m3cab':
     case 'e90323':
     case 'f60jcw':
     case 'f45tourer':
@@ -400,6 +390,12 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         }
       }
       if(mesh.scoop)carFacets(parent,carMeshPart(mesh,'scoop'),trim).userData.hideInHoodView=true;
+      if(mesh.fog){
+        const lens=new T.MeshStandardMaterial({color:0xffffff,metalness:.58,roughness:.29});
+        const fog=carFacets(parent,carMeshPart(mesh,'fog'),lens);
+        fog.name='Fog lamps';
+        fog.castShadow=false;
+      }
       if(mesh.surround){
         const surround=new T.MeshStandardMaterial({color:0xadb6bc,roughness:.38,metalness:.48});
         carFacets(parent,carMeshPart(mesh,'surround'),surround).name='Silver surrounds';

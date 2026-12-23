@@ -22,6 +22,8 @@ palette.update(paint='ca2433',frame='22272b',housing='1c2126',bar='1b2329',seat=
 
 
 def material(k):
+    if k=='fog':
+        return 'head'
     if k in ('roof','wing'):
         return 'paint'
     if k.startswith('wheel'):

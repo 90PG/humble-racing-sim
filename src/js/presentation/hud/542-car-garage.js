@@ -65,7 +65,7 @@ function renderGarageCars(){
   garageCarControls??=RallyRuntime.installCarFilters($('quick-car'),carCriteria,changeCarFilter);
   garageCarControls(view);
   garageSnapshots();
-  box.innerHTML=view.results.map(({id,drive,ps,mass,body,engine,group,make})=>{
+  box.innerHTML=renderCarSections(view,({id,drive,ps,mass,body,engine,group,make})=>{
     const sp=CAR_SPECS[id],tag=tOr('car.'+id+'.tag',sp.tag);
     const seconds=benchmarkAcceleration(sp,'tarmac').zeroTo100;
     const g=setupOf(id),sig=upgradeSig(id);
@@ -79,7 +79,7 @@ function renderGarageCars(){
       <em data-tune="${id}">${tune}</em>`}
       <div class="car-actions"><button data-car="${id}" aria-pressed="false" aria-label="${t('garage.selectCar')} · ${tag}">${t('garage.selectCar')}</button><button data-garage="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>
     </div>`;
-  }).join('')+planeCardHTML();
+  },true)+planeCardHTML();
   for(const img of box.querySelectorAll('[data-car-img]')){
     const photo=GARAGE_IMAGES[img.dataset.carImg];
     if(photo)img.src=photo;
@@ -88,7 +88,7 @@ function renderGarageCars(){
   syncChoice('car',settings.car);
 }
 // —— 详情视图：点「自定义」进来，参数即时反映当前调校（applySetup 已写回 spec），调校就地编辑 ——
-let carDetailType=null;
+let carDetailType=null,detailFromVersions=false;
 let carPaintPart='paint'; // 外观子菜单当前页签：跨车保持（连看几台车的车顶色不必每次点回车顶）
 function mountainBikeStats(sp,row){
   return [
@@ -303,9 +303,18 @@ function renderCarDetail(tt){
   syncPaintSwatches(tt);
   syncChoice('car',settings.car); // 出战按钮也是 [data-car]，与卡片共用高亮
 }
+function backFromCarDetail(){
+  if(driveGarage)return hideCarDetail();
+  const previous=detailFromVersions&&carDetailType;
+  closeHomeGarage(false);
+  if(previous){
+    const button=carBrowserButton($('home-cars'),previous,'home-custom');
+    if(button?.dataset.carFamily)showCarVersions(button,previous);
+  }
+}
 function hideCarDetail(){
-  const previous=carDetailType;
-  carDetailType=null;
+  const previous=carDetailType,fromVersions=detailFromVersions;
+  carDetailType=null;detailFromVersions=false;
   $('car-detail').classList.add('hidden');
   $('car-choices').classList.remove('hidden');
   $('car-back').classList.add('hidden');
@@ -317,12 +326,14 @@ function hideCarDetail(){
     renderGarageCars();
     const panel=$('quick-car');
     panel.querySelector('.car-scroll').scrollTop=garageListScroll;
-    const button=panel.querySelector(`[data-garage="${previous}"]`);
+    const button=carBrowserButton(panel,previous,'garage');
     (button||panel.querySelector('.car-toggle')).focus({preventScroll:true});
     if(button)button.scrollIntoView({block:'nearest'});
+    if(fromVersions&&button?.dataset.carFamily)showCarVersions(button,previous);
   }
 }
-function showCarDetail(type){
+function showCarDetail(type,fromVersions=false){
+  detailFromVersions=fromVersions;
   garageListScroll=$('car-choices').closest('.car-scroll').scrollTop;
   previewAxle=0;
   renderCarDetail(CAR_ORDER.includes(type)?type:CAR_ORDER[0]);

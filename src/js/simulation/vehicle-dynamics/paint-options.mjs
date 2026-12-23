@@ -4,6 +4,29 @@
 const paint=(id,en,zh,hex,press=false)=>({id,name:{en,zh},hex,press});
 const model=(source,options)=>({source,options});
 const BMW_E46='https://www.edmunds.com/bmw/3-series/2002/st-100003669/features-specs/';
+const e46Paints=(main,sport)=>model(BMW_E46,[
+  paint('alpine-white','Alpine White III','阿尔卑斯白','#e9eae7'),
+  paint('jet-black','Jet Black','墨黑','#202326'),
+  paint('titanium-silver','Titanium Silver Metallic','钛银','#b8c0c8'),
+  paint('oxford-green','Oxford Green Metallic','牛津绿','#355c4c'),
+  ...(sport?[
+    paint('imola-red','Imola Red','伊莫拉红','#a83b37'),
+    paint('mystic-blue','Mystic Blue Metallic','神秘蓝','#293c50'),
+    paint('silver-grey','Silver Grey Metallic','银灰','#a9b4b8'),
+  ]:[
+    paint('topaz-blue','Topaz Blue Metallic','托帕石蓝','#477699'),
+    paint('steel-grey','Steel Grey Metallic','钢灰','#656d73'),
+  ])
+].map(option=>({...option,press:option.id===main})));
+const e46MPaints=main=>model('https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-e46-portraet.html',[
+  paint('phoenix-yellow','Phoenix Yellow Metallic','凤凰黄','#beac4b'),
+  paint('laguna-seca-blue','Laguna Seca Blue','拉古纳蓝','#207795'),
+  paint('imola-red','Imola Red','伊莫拉红','#a83b37'),
+  paint('titanium-silver','Titanium Silver Metallic','钛银','#b8c0c8'),
+  paint('alpine-white','Alpine White III','阿尔卑斯白','#e9eae7'),
+  paint('carbon-black','Carbon Black Metallic','碳黑','#1d2332')
+].map(option=>({...option,press:option.id===main})));
+
 const BMW_E90='https://www.press.bmwgroup.com/global/article/detail/T0018581EN/the-new-bmw-3-series';
 const JDM_ROADSTER='https://www.goo-net-exchange.com/catalog/MAZDA__ROADSTER/';
 const FUSO='https://www.fuso.co.nz/range/shogun';
@@ -206,6 +229,15 @@ export const CAR_PAINTS={
     paint('oxford-green','Oxford Green Metallic','牛津绿','#355c4c'),
     paint('imola-red','Imola Red','伊莫拉红','#a83b37'),
   ]),
+  e46325i:e46Paints('topaz-blue',false),
+  e46330i:e46Paints('imola-red',true),
+  e46325it:e46Paints('oxford-green',false),
+  e46330it:e46Paints('mystic-blue',true),
+  e46325ti:e46Paints('titanium-silver',false),
+  e46325tilci:e46Paints('silver-grey',true),
+  e46m3:e46MPaints('phoenix-yellow'),
+  e46330cicab:e46Paints('silver-grey',true),
+  e46m3cab:e46MPaints('laguna-seca-blue'),
   e82135i:model('https://www.press.bmwgroup.com/global/article/detail/T0017974EN/the-new-bmw-1-series-coupe',[
     paint('sedona-red','Sedona Red Metallic','塞多纳红','#b63829',true),
     paint('alpine-white','Alpine White III','阿尔卑斯白','#e9eae7'),

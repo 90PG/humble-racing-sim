@@ -104,6 +104,16 @@ function setTireCompound(v){
   if(game.race)game.race.message(t('toast.tyreSet',{name:tyreCompName(id),hint:TIRE_PICK_HINT[settings.setup[id].tire]?tyreHint(settings.setup[id].tire):t('toast.tyreCustom')}),2.2);
   game.audio.beep(520,.1);
 }
+function chooseHomeCar(type,button,keyboard){
+  if(type!==settings.car){game.audio.stopPreview();selectCar(type)}
+  renderHome(false,button,keyboard);
+}
+function chooseGarageCar(type,deploy=false){
+  if(flying)planeToggle();
+  if(!driveGarage||type!==settings.car)selectCar(type,true);
+  closeHomeGarage();
+  if(deploy)startHomeRace();
+}
 function overlaySurface(){
   if(driveGarage)return $('quick-car');
   if(tyreMenuVisible())return $('tire-menu');
@@ -208,7 +218,7 @@ function bindUI(){
       updateHomeArrows($('home-cars'));
     }
   });
-  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-plane],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-home-custom],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-dashboard],[data-tour],[data-traffic],[data-flyout-toggle]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）；data-plane：机场飞机卡
+  const controls='[data-home-scroll],[data-home-stage],[data-action],[data-quality],[data-climate],[data-daylight],[data-mute],[data-lang],[data-navpoi],[data-stage],[data-car],[data-plane],[data-garage],[data-assist],[data-assist-pick],[data-tire-open],[data-tire-pick],[data-lesson],[data-home-car],[data-home-custom],[data-drive-mode],[data-race-opp],[data-race-laps],[data-race-skill],[data-home-tab],[data-track-filter],[data-camera],[data-dashboard],[data-tour],[data-traffic],[data-flyout-toggle],[data-car-sec],[data-car-family]'; // data-navpoi：导航面板目的地按钮——此前不在委托选择器里，面板点目的地永远无效（点击被吞+面板被关）；data-plane：机场飞机卡；data-car-sec：选车目录分节标题（折叠）
   document.addEventListener('click',e=>{
     const b=e.target.closest(controls);
     if(!e.target.closest('#toolbar'))closeFlyout();
@@ -227,10 +237,8 @@ function bindUI(){
       row.scrollBy({left:+b.dataset.homeScroll*step*Math.max(1,Math.floor(row.clientWidth/step))});
       return;
     }
-    if(b.dataset.homeCar!==undefined){
-      if(b.dataset.homeCar!==settings.car){game.audio.stopPreview();selectCar(b.dataset.homeCar)}
-      renderHome(false,b,keyboard);return
-    }
+    if(b.dataset.carFamily!==undefined)return showCarVersions(b);
+    if(b.dataset.homeCar!==undefined)return chooseHomeCar(b.dataset.homeCar,b,keyboard);
     if(b.dataset.homeCustom!==undefined){
       game.audio.stopPreview();
       openHomeGarage(b.dataset.homeCustom);return;
@@ -257,24 +265,20 @@ function bindUI(){
       else openAssistMenu(b,assist); // ESC/TC：展开档位菜单选，不再点按循环
       return;
     }
+    if(b.dataset.carSec!==undefined){ // 选车目录节标题（530 renderCarSections）：就地折叠/展开，不重渲保滚动位
+      const on=!carSectionFold[b.dataset.carSec];
+      carSectionFold[b.dataset.carSec]=on;
+      b.setAttribute('aria-expanded',String(!on));
+      b.closest('.car-sec').classList.toggle('folded',on);
+      return;
+    }
     if(b.dataset.garage!==undefined){showCarDetail(b.dataset.garage);return} // 卡片「自定义」进详情（参数/调校/外观）
     if(b.dataset.plane){ // 机场飞机卡（542）：起飞进飞行模式（spawn 落停机坪）；已在飞行则只关车库
       closeHomeGarage();
       if(!flying)planeToggle();
       return;
     }
-    if(carType){ // 车库卡片（主菜单）：点卡片/「选车」上车收卡回主页；「出战」（data-deploy）上车直接开赛
-      if(flying)planeToggle(); // 飞行中选车：先落回汽车（与 477 的 J 同一入口），再走常规上车
-      if(driveGarage){
-        if(carType!==settings.car)selectCar(carType,true);
-        closeHomeGarage();
-        return;
-      }
-      selectCar(carType,true);
-      closeHomeGarage();
-      if(b.dataset.deploy!==undefined)startHomeRace();
-      return;
-    }
+    if(carType)return chooseGarageCar(carType,b.dataset.deploy!==undefined);
     if(stage!==undefined&&STAGES[+stage]&&stageAvailable(STAGES[+stage])){
       switchRaceStage(+stage);
       return;
@@ -304,7 +308,7 @@ function bindUI(){
         params.delete('light');settings.daylight='auto';
         setWeatherMode('auto');
         break;
-      case 'car-back':if(driveGarage)hideCarDetail();else closeHomeGarage();break;
+      case 'car-back':backFromCarDetail();break;
       case 'next-lesson':{const nx=typeof lessonRetry!=='undefined'&&lessonRetry&&lessonRetry.next;closePanel();if(nx)startLesson(nx);break}
       case 'home':showHome();break;
       case 'nz-circuit-return':returnFromNzCircuit();break;

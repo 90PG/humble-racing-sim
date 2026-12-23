@@ -8,46 +8,71 @@ import {e90Mesh} from '../e90-mesh.mjs';
 import {e90323Mesh} from '../e90-323i-mesh.mjs';
 import {g80Mesh} from '../g80-mesh.mjs';
 import {f45Mesh} from '../f45-mesh.mjs';
-import {notchbackPlan} from './shared.mjs';
-
+import {e46330ciMesh,e46330ciRoofline,e46330ciSideGlass} from '../e46330ci-mesh.mjs';
+import {e46330cdMesh,e46330cdRoofline,e46330cdSideGlass} from '../e46330cd-mesh.mjs';
+import {e46325iMesh,e46325iRoofline,e46325iSideGlass} from '../e46325i-mesh.mjs';
+import {e46330iMesh,e46330iRoofline,e46330iSideGlass} from '../e46330i-mesh.mjs';
+import {e46325itMesh,e46325itRoofline,e46325itSideGlass} from '../e46325it-mesh.mjs';
+import {e46330itMesh,e46330itRoofline,e46330itSideGlass} from '../e46330it-mesh.mjs';
+import {e46325tiMesh,e46325tiRoofline,e46325tiSideGlass} from '../e46325ti-mesh.mjs';
+import {e46325tilciMesh,e46325tilciRoofline,e46325tilciSideGlass} from '../e46325tilci-mesh.mjs';
+import {e46m3Mesh,e46m3PaintNormals,e46m3Roofline,e46m3SideGlass} from '../e46m3-mesh.mjs';
+import {e46m3cabMesh,e46m3cabPaintNormals} from '../e46m3cab-mesh.mjs';
+import {e46330cicabMesh} from '../e46330cicab-mesh.mjs';
 
 function e46Coupe(facelift){
   return {
-    rimColor:facelift?0xc3c8cb:0xc0c3c9,sill:.163,frontSill:facelift?.19:.185,
-    sideTaper:.078,archLiners:true,archMargin:.025,paintRoughness:.54,headIntensity:.55,
-    body:[[-2.3575,.552,.998],[-1.805,facelift?.83:.849,1.011,.046,.111],
-      [-1.484,.8785,1.00111,.0419,.10111],[.779,.8785,.939,.05,.119],
-      [1.48432,.873,.868,.049,.118],[1.738,.842,.819,.04,.12],[2.1305,.64,.72]],
-    rearProfile:{recess:.027,
-      plan:notchbackPlan([[.351,0],[.552,.032],[.675,.09],[.756,.247]],
-        facelift?[.25,.53,.714,.526,2.1]:[.33,.626,.729,.51,1.94]),
-      deck:{glassEdge:[[0,1.044,-1.838],[.377,1.04,-1.805],[.619,1.04,-1.695]]},
-      rows:[[.998,.078],[.9,.098],[.659,.065],[.621,0],[.359,facelift?.013:.011],[.245,.13]]},
-    // 前期内外灯底各有一处浅下切。改款内段变平，外灯下缘上收至翼子板。
-    noseProfile:facelift?{
-      z:2.1305,bend:.712,lean:.74,curve:[.29,.152],corner:.293,
-      outline:[[.307,.586,.653,.342],[.55,.586,.699,.398],[.626,.57,.705,.49],
-        [.712,.571,.706],[.742,.611,.702,.692],[.768,.65,.687,.767]],
-      rows:[[.72,.122],[.538,.078]],
-      bumper:[[.273,0],[.596,.118],[.747,.232],[.838,.355]],inset:.043
-    }:{
-      z:2.1305,bend:.661,curve:[.28,.15],corner:.391,
-      outline:[[.309,.592,.652,.34],[.427,.576,.702,.391],
-        [.5,.593,.704],[.583,.577,.704],[.661,.58,.702],[.733,.581,.687],[.768,.585,.639,.763]],
-      rows:[[.72,.107],[.537,.061]],
-      bumper:[[.268,0],[.638,.132],[.758,.214],[.834,.364]],inset:.039
-    },
-    screenPlan:[.149,.065,.071],
-    cabin:[[.939,.754,-1.805,.779,.723,1.011],[1.369,.552,-1.134,.11,.57,1.288]],
-    roofline:[[.779,.939],[.11,1.306],[-.104,1.353],[-.409,1.369],
-      [-.825,1.354],[-1.134,1.295],[-1.695,1.04],[-1.805,1.011]],
-    roofBevel:[.052,.021],glassRoof:[0],
-    sideGlass:[[.647,.969],[.143,1.212],[-.046,1.274],[-.25,1.295],
-      [-.552,1.296],[-.82,1.265],[-1.054,1.195],[-1.31,1.053],[-1.278,1.013]]
+    mesh:facelift?e46330cdMesh:e46330ciMesh,
+    rimColor:facelift?0xc3c8cb:0xc0c3c9,sill:facelift?.150:.163,frontSill:facelift?.150:.188,
+    archLiners:true,paintRoughness:.42,headIntensity:.55,
+    body:[[-2.3575,.35,1],[-1.805,facelift?.825:.832,1.011,.046,.111],
+      [-1.3625,.8785,.895],[.779,.871,.862],facelift?[1.511,.862,.718]:[1.533,.863,.729],
+      [2.1305,facelift?.230:.268,.731]],
+    cabin:[[.862,.791,-1.66,.779,.754,.953],[1.369,.572,-1.135,.114,.593,1.289]],
+    windscreen:[.958,.709,.928,1.369],
+    roofline:facelift?e46330cdRoofline:e46330ciRoofline,
+    sideGlass:facelift?e46330cdSideGlass:e46330ciSideGlass
   };
 }
 
-// ZC21S 和 ZC31S 共用车窗与灯组轮廓。Sport 的前杠长 10 mm，裙边更低。
+// E46/2S and /2CS have their own sheet metal, wheel openings and bumper stations.
+// On both four-seat convertibles the folded roof sits below the deck.
+function e46Sport(mesh,open,m3){
+  const top=open?1.320:1.372;
+  return {
+    paintNormals:m3?(open?e46m3cabPaintNormals:e46m3PaintNormals):null,
+    mesh,rimColor:m3?0x9ca4ac:0xc3c8cb,sill:.15,frontSill:.15,
+    archLiners:true,paintRoughness:.42,headIntensity:.55,
+    body:m3?[[-2.3485,.35,1],[-1.805,.813,1.011,.046,.111],
+      [-1.3655,.89,.895],[.779,.842,.848],[1.3655,.883,.813],[1.553,.84,.767],
+      [2.1435,.232,.731]]:e46Coupe(true).body,
+    windscreen:open?[.958,.709,.928,top,.606,.097]:[.958,.709,.928,top],
+    cabin:open?[[.888,.686,-1.185,.535,.686,.953],[top,.606,-1.065,.097,.606,.953]]:
+      [[.848,.798,-1.66,.779,.762,.937],[top,.572,-1.135,.114,.593,1.292]],
+    ...(open?{cockpit:[-1.185,.535,.686],seat:-.102}:
+      {roofline:e46m3Roofline,sideGlass:e46m3SideGlass})
+  };
+}
+
+// Sedan and Touring share front sheet metal. The E46/5 uses its own
+// overhangs, hatch, rocker line and tracks. Coordinates are in metres.
+function e46Body(mesh,roofline,sideGlass,body,sport){
+  const wagon=body==='touring',compact=body==='compact';
+  const rear=compact?2.1425:wagon?2.3805:2.3735;
+  const width=compact?.8755:.8695, height=compact?1.408:wagon?1.409:1.415;
+  const [front, ,a, , , ,header, ,back]=roofline;
+  return {
+    mesh,roofline,sideGlass,archLiners:true,paintRoughness:.42,headIntensity:.55,
+    rimColor:sport?0xc3c8cb:0xc0c3c9,sill:sport?.150:.163,frontSill:sport?.150:.188,
+    body:[[-rear,.35,wagon?.99:1.035],[-rear+.38,width-.043,1.01,.046,.1],
+      [-1.3625,width,compact?.924:.903],[.779,width-.008,front[1]],
+      sport?[1.511,width-.018,.718]:[1.533,width-.016,.729],
+      [compact?2.1195:2.0975,sport?.230:.268,.746]],
+    cabin:[[front[1],compact?.777:.788,back[0],front[0],compact?.744:wagon?.751:.755,back[1]],
+      [height,wagon?.55:.57,header[0],a[0],wagon?.605:compact?.597:.594,header[1]]],
+    windscreen:[.975,.712,.919,height],
+  };
+}
 
 function e90Sport(mesh){
   const jp=mesh===e90323Mesh;
@@ -88,6 +113,15 @@ export default {
   },
   e46330ci:e46Coupe(false),
   e46330cd:e46Coupe(true),
+  e46325i:e46Body(e46325iMesh,e46325iRoofline,e46325iSideGlass,'sedan',false),
+  e46330i:e46Body(e46330iMesh,e46330iRoofline,e46330iSideGlass,'sedan',true),
+  e46325it:e46Body(e46325itMesh,e46325itRoofline,e46325itSideGlass,'touring',false),
+  e46330it:e46Body(e46330itMesh,e46330itRoofline,e46330itSideGlass,'touring',true),
+  e46325ti:e46Body(e46325tiMesh,e46325tiRoofline,e46325tiSideGlass,'compact',false),
+  e46325tilci:e46Body(e46325tilciMesh,e46325tilciRoofline,e46325tilciSideGlass,'compact',true),
+  e46m3:e46Sport(e46m3Mesh,false,true),
+  e46330cicab:e46Sport(e46330cicabMesh,true,false),
+  e46m3cab:e46Sport(e46m3cabMesh,true,true),
   // E82 / E87 共用机盖、灯座和前悬。135i 采用三段式前杠及独立的短厢盖。
   e82135i:{
     mesh:e82Mesh,rimColor:0xb6bcc4,sill:.176,frontSill:.198,archLiners:true,

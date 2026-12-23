@@ -829,7 +829,13 @@ function applyTrimChart(panel,{size:[width,height],plain,colors,rows,faces}){
 
 export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   if(shape.mesh){
-    carFacets(parent,carMeshPart(shape.mesh,'paint'),paint);
+    const shell=carFacets(parent,carMeshPart(shape.mesh,'paint'),paint);
+    // Blender 导出的局部逐角法线。只在指定的轮眉面内插值，保留相邻钣金的折线。
+    const corners=shape.paintNormals;
+    if(corners){
+      const normal=shell.geometry.attributes.normal;
+      for(let i=0;i<corners.length;i+=4)normal.setXYZ(corners[i],corners[i+1],corners[i+2],corners[i+3]);
+    }
     const detail=carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
     if(shape.trimChart)applyTrimChart(detail,shape.trimChart);
     return;

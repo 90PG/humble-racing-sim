@@ -19,7 +19,9 @@ const {makeCar}=createCarObject({
 const id=process.argv[3],car=makeCar(id);
 const out=process.argv[2];
 mkdirSync(out,{recursive:true});
-const {shell,wheelsGroup,paint,roof,rim}=car.models[id],parts={};
+const {shell,wheelsGroup,paint,roof,rim,driver}=car.models[id],parts={};
+// A driver is an animated attachment. Compare only body groups to the Blender source.
+if(driver)driver.group.visible=false;
 const mesh=CAR_SHAPES[id].mesh;
 const sourceParts=mesh?new Set(Object.keys(mesh).filter(name=>name!=='xyz'&&name!=='glassNormals')):null;
 let errorMm=0;
@@ -43,7 +45,7 @@ function collect(group,isWheel){
         if(mesh[key].length!==positions.count)continue;
         let delta=0;
         for(const [j,i] of mesh[key].entries()){
-          p.fromBufferAttribute(positions,j).applyMatrix4(node.matrixWorld).multiplyScalar(1000);
+          p.fromBufferAttribute(positions,j).applyMatrix4(node.matrixWorld).sub(shell.position).multiplyScalar(1000);
           for(let k=0;k<3;k++)delta=Math.max(delta,Math.abs(p.getComponent(k)-mesh.xyz[3*i+k]));
           if(delta>.001)break;
         }
@@ -53,6 +55,16 @@ function collect(group,isWheel){
       name=matches[0].key;
       sourceParts.delete(name);
       errorMm=Math.max(errorMm,matches[0].delta);
+      if(name==='glass'&&mesh.glassNormals){
+        const normals=geo.getAttribute('normal'),panes=[];
+        for(const [j,i] of mesh.glass.entries()){
+          const n=p.fromBufferAttribute(normals,j);
+          assert.ok(n.distanceTo(new T.Vector3(...mesh.glassNormals[i]))<1e-5,'changed glass normal');
+          if(j%3===0)panes.push([]);
+          panes.at(-1).push(n.toArray());
+        }
+        writeFileSync(join(out,id+'-glass-normals.json'),JSON.stringify(panes));
+      }
     }
     const faces=parts[name]??=[];
     for(let i=0;i<(index?.count??positions.count);i+=3){

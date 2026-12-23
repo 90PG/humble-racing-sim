@@ -9,7 +9,9 @@ export const CAR_ORDER=[
   // 赛道：德国 → 意大利 → 美国 → 日本
   'e90','m3g80','sq7','x6mf96','saloon03','f458italia','f458speciale','c6z06','vipervx','gt93','tour01','r32','sport95','r34','r35',
   // 街车：德国 → 英国 → 日本 → 美国
-  'e46330ci','e46330cd','e82135i','e90323','cayman987','r53','gti7','golf7r','grs184','gt86','gryaris','gr86','cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc2','nc','nd','rx8','zc31s','focusrs',
+  'e46330ci','e46330cd','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
+  'e46m3','e46330cicab','e46m3cab',
+  'e82135i','e90323','cayman987','r53','gti7','golf7r','grs184','gt86','gryaris','gr86','cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc2','nc','nd','rx8','zc31s','focusrs',
   // 拉力：德国 → 日本 → 美国
   'a3rally','prado14','gtir','wrxsti','wrx','evo3','broncoraptor',
   // 日常：德国 → 日本

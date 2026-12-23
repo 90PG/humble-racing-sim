@@ -1666,6 +1666,197 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   }
 });
 
+test('E46 derivatives share front sheet metal by generation and keep different roofs and tailgates',()=>{
+  const pane=id=>CAR_SHAPES[id].sideGlass;
+  const glassEnd=id=>Math.min(...pane(id).map(p=>p[0]));
+  const coordinates=(id,part)=>{
+    const m=CAR_SHAPES[id].mesh;
+    return m[part].map(i=>m.xyz.slice(i*3,i*3+3));
+  };
+  for(const [sedan,wagon,compact] of [['e46325i','e46325it','e46325ti'],['e46330i','e46330it','e46325tilci']]){
+    assert.deepEqual(coordinates(sedan,'head'),coordinates(wagon,'head'));
+    assert.deepEqual(coordinates(sedan,'fog'),coordinates(wagon,'fog'));
+    assert.notDeepEqual(coordinates(sedan,'tail'),coordinates(wagon,'tail'));
+    assert.ok(glassEnd(wagon)<-1.84&&glassEnd(sedan)>-1.42);
+    assert.ok(glassEnd(compact)<-1.38);
+    assert.ok(CAR_SHAPES[wagon].roofline.at(-2)[0]<-2.15);
+    assert.ok(CAR_SHAPES[compact].body[0][0]>-2.16);
+    for(const id of [sedan,wagon,compact]){
+      const {shell}=models[id];
+      shell.updateMatrixWorld(true);
+      assert.ok(shell.getObjectByName('Fog lamps'));
+      const ray=new T.Raycaster();
+      const onLamp=x=>{
+        ray.set(new T.Vector3(x,.645,3),new T.Vector3(0,0,-1));
+        return ray.intersectObject(shell)[0].object.material===shell.userData.headlamps.head;
+      };
+      for(const side of [-1,1]){
+        assert.ok(onLamp(side*.415)&&onLamp(side*.57),id);
+        assert.equal(onLamp(side*.49),id!==compact,id+' isolated inner light');
+      }
+    }
+  }
+  for(const [a,b] of [['e46325i','e46330i'],['e46325it','e46330it'],['e46325ti','e46325tilci']]){
+    assert.deepEqual(pane(a),pane(b));
+    assert.notDeepEqual(coordinates(a,'grille'),coordinates(b,'grille'));
+  }
+});
+
+test('330Cd M Sport has a raised centre lip, two round fog lamps and staggered 68M wheels',()=>{
+  const {shell,paint}=models.e46330cd;
+  shell.updateMatrixWorld(true);
+  const fog=shell.getObjectByName('Fog lamps'),ray=new T.Raycaster();
+  assert.ok(fog);
+  assert.equal(fog.material.color.getHex(),0xffffff);
+  assert.equal(models.e46330ci.shell.getObjectByName('Fog lamps'),undefined);
+  for(const side of [-1,1]){
+    const front=(x,y)=>{
+      ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+      return ray.intersectObject(shell)[0];
+    };
+    assert.equal(front(.685,.321).object,fog);
+    const grille=front(.58,.321).object;
+    assert.equal(grille.material.color.getHex(),0x0b1016);
+    assert.equal(front(.28,.32).object,grille);
+    assert.equal(front(.45,.32).object.material,paint);
+    assert.equal(front(.60,.17).object.material,paint);
+    assert.notEqual(front(.18,.17)?.object.material,paint);
+    assert.equal(front(.18,.20).object.material,paint);
+    ray.set(new T.Vector3(side*.48,.27,-3),new T.Vector3(0,0,1));
+    assert.equal(ray.intersectObject(shell)[0]?.object,grille);
+  }
+  const wheels=[0,1].map(axle=>factoryWheel(CAR_SPECS.e46330cd,axle));
+  assert.deepEqual(wheels.map(w=>[w.size,w.j]),[['225/45 R17',7.5],['245/40 R17',8.5]]);
+});
+
+test('E46 M3 arch lips, S54 dome, recessed air dam and paired exhausts survive assembly',()=>{
+  const ray=new T.Raycaster();
+  function hit(id,origin,dir,paintOnly=false){
+    const {shell}=models[id];
+    ray.set(new T.Vector3(...origin),new T.Vector3(...dir));
+    const [p]=ray.intersectObject(paintOnly?shell.children[0]:shell);
+    assert.ok(p,id+' missing surface at '+origin);
+    return p;
+  }
+  const height=(id,x,z)=>hit(id,[x,2,z],[0,-1,0],true).point.y;
+  models.e46330ci.shell.updateMatrixWorld(true);
+  for(const id of ['e46m3','e46m3cab']){
+    const {shell,paint}=models[id],shape=CAR_SHAPES[id];
+    shell.updateMatrixWorld(true);
+    assert.equal(CAR_SPECS[id].wheelbase,2.731);
+    for(const side of [-1,1]){
+      const width=(z,y)=>side*hit(id,[2*side,y,z],[-side,0,0],true).point.x;
+      const door=width(0,.68);
+      assert.ok(width(1.3655,.726)>door+.024);
+      assert.ok(width(-1.3655,.721)>door+.034);
+      // Lateral drops from the public M3 reference, scaled by wheelbase.
+      for(const [z,drop] of [[1.25,13],[1.41,18],[1.55,24]]){
+        const centre=height(id,0,z);
+        assert.ok(Math.abs(1000*(centre-height(id,side*.30,z))-drop)<6,id+' dome '+z);
+        assert.ok(centre>height('e46330ci',0,z)+.009);
+      }
+      const nose=(x,y)=>hit(id,[side*x,y,3],[0,0,-1]);
+      assert.ok(nose(.12,.46).point.z>nose(.12,.32).point.z+.074);
+      assert.equal(nose(.431,.31).object.material,paint);
+      assert.equal(nose(.664,.332).object.name,'Fog lamps');
+      const rear=x=>hit(id,[side*x,.269,-3],[0,0,1]).object.material;
+      for(const x of [.233,.329])assert.equal(rear(x).color.getHex(),0x0b1016);
+      assert.equal(rear(.125),paint);
+    }
+    const {position,normal}=shell.children[0].geometry.attributes,c=shape.paintNormals;
+    for(let j=0;j<c.length;j+=4){
+      const i=c[j],n=new T.Vector3().fromBufferAttribute(normal,i);
+      assert.ok(Math.abs(n.length()-1)<.00001);
+      assert.ok(n.distanceTo(new T.Vector3(...c.slice(j+1,j+4)))<1e-5);
+      if(Math.abs(position.getX(i))>.75)assert.ok(n.x*position.getX(i)>0);
+      else assert.ok(n.y>.85&&position.getZ(i)>.85);
+    }
+  }
+});
+
+test('E46 Cabriolets have an open four-seat cabin and only one glazed windscreen',()=>{
+  for(const id of ['e46330cicab','e46m3cab']){
+    const {mesh}=CAR_SHAPES[id];
+    assert.ok(!mesh.roof&&models[id].driver);
+    assert.ok(mesh.glass.every(i=>mesh.xyz[3*i+2]>0));
+    const xs=mesh.seat.map(i=>mesh.xyz[3*i]),zs=mesh.seat.map(i=>mesh.xyz[3*i+2]);
+    for(const side of [-1,1]){
+      for(const row of [true,false]){
+        assert.ok(xs.some((x,j)=>side*x>100&&(zs[j]<-640)===row&&mesh.xyz[3*mesh.seat[j]+1]>1000));
+      }
+    }
+    assert.equal(Math.max(...mesh.frame.map(i=>mesh.xyz[3*i+1])),1320);
+  }
+});
+
+test('E46 bonnet rolls into both wings ahead of the front axle',()=>{
+  // Transverse drops in mm from the wheelbase-scaled E46/2C reference.
+  // Measuring differences avoids importing the cabriolet's ride height.
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  for(const id of ['e46330ci','e46330cd']){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    for(const [z,drop] of [[1.4,81],[1.55,87],[1.7,103]]){
+      const height=x=>{
+        ray.set(new T.Vector3(x,2,z),down);
+        const [hit]=ray.intersectObject(shell.children[0]);
+        assert.ok(hit,id+' missing bonnet at '+[x,z]);
+        return 1000*hit.point.y;
+      };
+      const centre=height(0);
+      for(const side of [-1,1]){
+        const outer=height(side*.740),inner=height(side*.440);
+        assert.ok(centre>inner&&inner>outer,id+' bonnet slope '+[side,z]);
+        assert.ok(Math.abs(centre-outer-drop)<15,id+' wing drop '+[side,z,centre-outer]);
+      }
+    }
+  }
+});
+
+test('facelift E46 lens dips under the outer reflector and turns up before the wing',()=>{
+  const {shell,paint}=models.e46330cd;
+  shell.updateMatrixWorld(true);
+  const lamp=shell.userData.headlamps.head,ray=new T.Raycaster();
+  // The ADAC low front view shows paint under the inner lens, then a
+  // short white return. Horizontal cuts above 600 mm miss the lower edge.
+  for(const side of [-1,1]){
+    for(const [x,y,material] of [[.50,.578,paint],[.62,.575,lamp],[.725,.578,paint],[.725,.61,lamp]]){
+      ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
+      assert.equal(ray.intersectObject(shell)[0]?.object.material,material,'330Cd lens '+[side,x,y]);
+    }
+  }
+});
+
+test('E46 far lens follows the bonnet and bumper in both garage quarter views',()=>{
+  // Same orthographic view as the garage card (yaw .93, world roll -.16).
+  // Probe the projected far corner, including the visible return of the lens.
+  const yaw=.93,tilt=.16,ray=new T.Raycaster();
+  for(const id of ['e46330ci','e46330cd']){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      const eye=new T.Vector3(side*Math.cos(yaw)*Math.cos(tilt),Math.sin(tilt),Math.sin(yaw)*Math.cos(tilt));
+      const across=new T.Vector3(-side*Math.sin(yaw),0,Math.cos(yaw));
+      const up=new T.Vector3(0,1,0).projectOnPlane(eye).normalize();
+      const sample=(mm,h)=>{
+        const origin=eye.clone().multiplyScalar(5).addScaledVector(across,mm/1000).addScaledVector(up,h/1000);
+        ray.set(origin,eye.clone().negate());
+        return ray.intersectObject(shell)[0]?.object.material;
+      };
+      for(const [height,first,last] of [[410,1510,1685],[450,1510,1675],[490,1565,1665]]){
+        for(let x=first;x<=last;x+=5)
+          assert.equal(sample(x,height),shell.userData.headlamps.head,id+' far lamp '+[side,x,height]);
+      }
+      // The far lip should project only slightly beyond the lamp, then roll under.
+      // Above the brow the silhouette recedes towards the windscreen.
+      for(const [height,inside,outside] of [[340,1725,1750],[555,1620,1655],[630,1520,1570],[665,1435,1500]]){
+        assert.equal(sample(inside,height),paint,id+' corner cut away '+[side,height]);
+        assert.equal(sample(outside,height),undefined,id+' protruding corner '+[side,height]);
+      }
+    }
+  }
+});
+
 test('BMW 1 Series shoulders fill the far corner in three-quarter views',()=>{
   const ray=new T.Raycaster();
   // Project the far edge above the lamps. The bumper determines the plan

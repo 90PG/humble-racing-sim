@@ -90,7 +90,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
       ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
       ['X7 30d G07','x7g07'], ['B57','x7g07'],
-      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330ci','e46330ci'], ['E46 330cd','e46330cd'],
+      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['福克斯RS','focusrs'], ['Ford Focus RS','focusrs'], ['Focus Mk3','focusrs'], ['C346','focusrs'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
@@ -116,14 +116,27 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'gtR'})), ['r32','sport95','r34','r35']);
     assert.deepEqual(ids(browse({query:'Skyline'})), ['r32','sport95','r34']);
     assert.deepEqual(ids(browse({query:'皇冠'})), ['grs184','majesta04']);
-    for(const query of ['ＢＭＷ   Ｅ９０','I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e90323'],query);
+    assert.deepEqual(ids(browse({query:'ＢＭＷ   Ｅ９０'})), ['e90','e90323']);
+    for(const query of ['I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e46325i','e46330i','e90323'],query);
     assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
     for (const query of ['Mk7','Volkswagen Golf','高尔夫']) assert.deepEqual(ids(browse({query})), ['gti7','golf7r']);
     assert.deepEqual(ids(browse({make:'volkswagen', drive:'awd'})), ['golf7r']);
     assert.deepEqual(ids(browse({query:'WRX 6MT'})), ['wrxsti','wrx']);
     assert.deepEqual(ids(browse({query:'VAB EJ207'})), ['wrxsti']);
     assert.deepEqual(ids(browse({query:'VAG FA20'})), ['wrx']);
-    assert.deepEqual(ids(browse({query:'E46'})), ['e46330ci','e46330cd']);
+    assert.deepEqual(ids(browse({query:'E46'})), [
+      'e46330ci','e46330cd','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
+      'e46m3','e46330cicab','e46m3cab'
+    ]);
+    assert.deepEqual(ids(browse({query:'330Cd M Sport'})), ['e46330cd']);
+    assert.deepEqual(ids(browse({query:'E46 M-Sport'})), ['e46330cd','e46330i','e46330it','e46325tilci','e46330cicab']);
+    assert.deepEqual(ids(browse({query:'E46',body:'wagon'})), ['e46325it','e46330it']);
+    assert.deepEqual(ids(browse({query:'E46 Compact'})), ['e46325ti','e46325tilci']);
+    assert.deepEqual(ids(browse({query:'E46 330ci'})), ['e46330ci','e46330cicab']);
+    assert.deepEqual(ids(browse({query:'E46 M3'})), ['e46m3','e46m3cab']);
+    assert.deepEqual(ids(browse({query:'E46',body:'convertible'})), ['e46330cicab','e46m3cab']);
+    assert.deepEqual(ids(browse({query:'S54B32',body:'convertible'})), ['e46m3cab']);
+    assert.deepEqual(ids(browse({query:'E46 三厢'})), ['e46325i','e46330i']);
     assert.deepEqual(ids(browse({query:'NA'})), ['na6','na8']);
     for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na6','na8','nb1','nb8','nc1','nc2','nc','nd']);
     assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
@@ -189,6 +202,15 @@ test('production road cars deliver their rated output at the crank and retain th
     ['r53',1140,'fwd',6,170,6000,220,4000],
     ['e46330ci',1400,'rwd',5,231,5900,300,3500],
     ['e46330cd',1540,'rwd',6,204,4000,410,1500],
+    ['e46325i',1410,'rwd',5,192,6000,245,3500],
+    ['e46330i',1430,'rwd',6,231,5900,300,3500],
+    ['e46325it',1460,'rwd',5,192,6000,245,3500],
+    ['e46330it',1500,'rwd',6,231,5900,300,3500],
+    ['e46325ti',1405,'rwd',5,192,6000,245,3500],
+    ['e46325tilci',1405,'rwd',6,192,6000,245,3500],
+    ['e46m3',1495,'rwd',6,343,7900,365,4900],
+    ['e46330cicab',1600,'rwd',6,231,5900,300,3500],
+    ['e46m3cab',1580,'rwd',6,343,7900,365,4900],
     ['e82135i',1485,'rwd',6,306,5800,400,1300],
     ['nb1',1030,'rwd',6,145,6500,163,5000],
     ['nb8',1080,'rwd',6,160,7000,170,5500],

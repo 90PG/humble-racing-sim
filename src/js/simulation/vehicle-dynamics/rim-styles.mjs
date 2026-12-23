@@ -36,12 +36,27 @@ const mesh=(count,spread,details)=>twins(count,[
 //      https://bmwoemwheels.com/rim-models/bmw-wheel-style-193/
 // m3g80  G80 Competition 826M. https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-rims-wheels.html
 // gryaris  GR Yaris Circuit Pack, forged BBS. https://global.toyota/en/newsroom/toyota/30976389.html
+const mDouble68=(dish,spread=.136)=>twins(5,[[.29,.068,.062],[.53,.089,.047],[.83,.122,.043],[.95,spread,.060]],{
+  oemName:'68M · 17″',hub:.356,dish,lip:.078,step:.038
+});
+const mDouble67=spread=>twins(10,[[.26,.034,.039],[.58,.065,.025],[.96,spread,.033]],{
+  oemName:'67M · 18″',hub:.298,dish:.110,lip:.063,step:.033
+});
 const factory={
   e60535d:pair(5,.278,.067,{hub:.354,dish:.064,ridge:.37}),
   cl7:spoke(9,[[.275,0,.093],[.54,0,.066],[.79,0,.051],[.972,0,.077]],{hub:.343,lip:.064,dish:.072}),
   r53:blade(8,.083,.086,{lugs:4,hub:.391,lip:.092,ridge:.30}),
   e46330ci:twins(5,[[.25,.052,.059],[.58,.084,.037],[.94,.152,.051]],{step:.04,lip:.093,dish:.085}),
-  e46330cd:blade(7,.086,.065,{ridge:.42,dish:.067,lip:.084}),
+  e46330cd:mDouble68(.09),
+  e46325i:blade(7,.084,.056,{lip:.089,dish:.066,hub:.341}),
+  e46330i:mDouble68(.085,.133),
+  e46325it:blade(10,.058,.046,{lip:.087,dish:.065,hub:.337}),
+  e46330it:mDouble68(.096,.14),
+  e46325ti:pair(5,.202,.054,{lip:.074,dish:.062}),
+  e46325tilci:pair(5,.158,.061,{oemName:'97M · 17″',lip:.073,dish:.091,step:.043}),
+  e46m3:mDouble67(.079),
+  e46330cicab:mDouble68(.089,.138),
+  e46m3cab:mDouble67(.081),
   e82135i:pair(5,.175,.052,{channel:true,lip:.058,dish:.112}),
   nb1:spoke(5,[[.31,0,.121],[.57,0,.095],[.916,0,.133]],{lugs:4,hub:.352,lip:.108,dish:.059}),
   nb8:blade(5,.122,.081,{lugs:4,hub:.337,lip:.098,ridge:.33}),
@@ -190,12 +205,24 @@ const silver=0xc4c9d0,graphite=0x666e78,black=0x424952,white=0xe1e2df,gold=0xcda
 // 2013 SRT Viper brochure, wheels 4 and 5 share the Venom forging.
 const venom=machined=>twins(6,[[.30,.071,.066],[.44,.086,.049],[.74,.137,.037],[.96,.185,.063]],
   {hub:.322,lip:.058,dish:.112,flangeHeight:.017,color:graphite,machined});
+const e46Alternatives=dish=>[
+  pair(5,.175+dish,.053,{dish,channel:true}),mesh(9,.238+dish,{dish,lip:.116}),blade(10,.059,.043,{dish,sweep:.025+dish,color:graphite})
+];
 const factoryOptions={
   e60535d:[blade(10,.067,.04,{ridge:.36}),mesh(10,.318,{lip:.101}),pair(5,.193,.056,{channel:true,color:graphite})],
   cl7:[blade(5,.105,.073,{color:white}),pair(7,.148,.039,{lip:.086}),blade(10,.068,.05,{sweep:.083,color:graphite})],
   r53:[blade(5,.144,.126,{color:white}),blade(7,.109,.072,{channel:true}),mesh(8,.292,{lip:.129})],
   e46330ci:[mesh(10,.306,{lip:.145,step:.076}),blade(7,.097,.077,{dish:.114}),pair(5,.266,.047,{color:graphite})],
   e46330cd:[pair(5,.205,.058,{dish:.08,channel:true}),mesh(9,.321,{lip:.114}),blade(10,.062,.049,{sweep:.102,color:graphite})],
+  e46325i:e46Alternatives(.062),
+  e46330i:e46Alternatives(.067),
+  e46325it:e46Alternatives(.072),
+  e46330it:e46Alternatives(.077),
+  e46325ti:e46Alternatives(.082),
+  e46325tilci:e46Alternatives(.087),
+  e46m3:e46Alternatives(.091),
+  e46330cicab:e46Alternatives(.079),
+  e46m3cab:e46Alternatives(.092),
   e82135i:[blade(10,.056,.046,{dish:.120}),pair(7,.147,.037,{lip:.056}),mesh(8,.323,{color:black})],
   nb1:[blade(6,.119,.077,{lip:.125}),mesh(9,.324,{lip:.119,color:gold}),blade(8,.07,.051,{color:graphite})],
   nb8:[mesh(11,.305,{lip:.13}),blade(6,.091,.069,{color:white}),blade(8,.081,.058,{lip:.161,step:.084})],

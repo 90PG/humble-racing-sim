@@ -1,6 +1,6 @@
 import {createElement, Search, SlidersHorizontal, ArrowUpDown, RotateCcw, X} from 'lucide';
 import {t, getLang} from '../../infrastructure/i18n/index.mjs';
-import {CAR_FACETS, CAR_GROUPS, CAR_SORTS, carFilterLabel} from './car-catalog.mjs';
+import {CAR_FACETS, CAR_GROUPS, CAR_SORTS, CAR_VIEWS, carFilterLabel} from './car-catalog.mjs';
 
 function icon(glyph) {
   const svg = createElement(glyph);
@@ -17,6 +17,10 @@ export function installCarFilters(root, state, change) {
   const count = root.querySelector('.car-count');
   const filters = root.querySelector('.car-filters');
   const groups = filters.querySelector('.car-groups');
+  // 浏览方式三档（品牌/类别/地区）决定列表怎么分节，跟筛选正交，两个界面共用同一 state.view。
+  const viewRow = document.createElement('div');
+  viewRow.className = 'car-view';
+  filters.prepend(viewRow);
   const facets = document.createElement('div');
   facets.className = 'car-facets';
   facets.id = root.id + '-facets';
@@ -46,6 +50,9 @@ export function installCarFilters(root, state, change) {
     reset.append(icon(RotateCcw));
     groups.innerHTML = ['all', ...CAR_GROUPS].map(k =>
       `<button type="button" data-car-filter="${k}">${label('group', k)}<small></small></button>`).join('');
+    viewRow.setAttribute('aria-label', t('cars.view'));
+    viewRow.innerHTML = CAR_VIEWS.map(v =>
+      `<button type="button" data-car-view="${v}">${t('cars.view.' + v)}</button>`).join('');
     facets.innerHTML = Object.entries(CAR_FACETS).map(([field, options]) =>
       `<label><span>${t('cars.' + field)}</span><select data-facet="${field}" aria-label="${t('cars.' + field)}">${['all', ...options].map(v => `<option value="${v}"></option>`).join('')}</select></label>`).join('');
     empty.innerHTML = `<strong>${t('cars.none')}</strong><button type="button" class="car-reset">${t('cars.resetAll')}</button>`;
@@ -79,6 +86,7 @@ export function installCarFilters(root, state, change) {
     const button = e.target.closest('button');
     if (!button) return;
     if (button.dataset.carFilter) change('group', button.dataset.carFilter);
+    if (button.dataset.carView) change('view', button.dataset.carView);
     if (button.dataset.remove) {
       change(button.dataset.remove, 'all');
       toggle.focus({preventScroll:true});
@@ -96,10 +104,14 @@ export function installCarFilters(root, state, change) {
     }
   });
 
-  return ({counts, results, total}) => {
+  return ({counts, results, total, cards = results}) => {
     if (lang !== getLang()) setup();
-    count.textContent = results.length + ' / ' + total;
-    count.setAttribute('aria-label', t('cars.count', {n:results.length, total}));
+    const models = cards.length, n = results.length;
+    const countLabel = t(models === 1?'cars.browseOne':'cars.browseCount',{models,n});
+    count.textContent = n > models ? countLabel : n + ' / ' + total;
+    count.dataset.short = n + ' / ' + total;
+    count.title = t('cars.count', {n,total});
+    count.setAttribute('aria-label', n > models ? countLabel : count.title);
     if (search.value !== (state.query || '')) search.value = state.query || '';
     sort.value = state.sort || 'default';
     sort.parentElement.classList.toggle('active', sort.value !== 'default');
@@ -112,6 +124,11 @@ export function installCarFilters(root, state, change) {
       button.classList.toggle('on', on);
       button.querySelector('small').textContent = n;
       button.disabled = !n && !on && key !== 'all';
+    }
+    for (const button of viewRow.children) {
+      const on = button.dataset.carView === (state.view || 'make');
+      button.setAttribute('aria-pressed', String(on));
+      button.classList.toggle('on', on);
     }
     summary.replaceChildren();
     for (const select of facets.querySelectorAll('select')) {
@@ -134,10 +151,10 @@ export function installCarFilters(root, state, change) {
       chip.append(icon(X));
       summary.append(chip);
     }
-    const n = summary.childElementCount;
-    toggle.querySelector('b').textContent = n || '';
-    toggle.classList.toggle('active', n > 0);
-    reset.disabled = !n && !state.query && sort.value === 'default' && (!state.group || state.group === 'all');
+    const applied = summary.childElementCount;
+    toggle.querySelector('b').textContent = applied || '';
+    toggle.classList.toggle('active', applied > 0);
+    reset.disabled = !applied && !state.query && sort.value === 'default' && (!state.group || state.group === 'all');
     empty.hidden = results.length !== 0;
   };
 }

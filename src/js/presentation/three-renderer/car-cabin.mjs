@@ -305,11 +305,35 @@ function buildCockpitTub(parent,shape,trim){
 }
 
 export function buildConvertibleCabin(parent,shape,trim,glass,paint){
-  // NC 的门内衬、脚坑与车壳一同导出。
+  // NC 和 ND 的门内衬、脚坑与车壳一同导出。
   if(!shape.mesh)buildCockpitTub(parent,shape,trim);
   const cabin=new T.Group();
   cabin.userData.hideInHoodView=true;
   parent.add(cabin);
+  if(shape.mesh?.seat){
+    // ND 和 E46 敞篷的座椅与风挡随车身导出。ND 另有防滚架。
+    const {mesh}=shape;
+    carFacets(cabin,carMeshPart(mesh,'frame'),trim);
+    const upholstery=trim.clone();
+    upholstery.color.setHex(0x333942);
+    upholstery.side=T.DoubleSide;
+    carFacets(cabin,carMeshPart(mesh,'seat'),upholstery);
+    if(mesh.bar){
+      const hoop=trim.clone();
+      hoop.side=T.DoubleSide;
+      carFacets(cabin,carMeshPart(mesh,'bar'),hoop);
+    }
+    const clear=glass.clone();
+    clear.transparent=true;
+    clear.opacity=.53;
+    clear.depthWrite=false;
+    clear.side=T.DoubleSide;
+    const pane=carFacets(cabin,carMeshPart(mesh,'glass'),clear);
+    pane.name='Roadster curved windscreen';
+    pane.castShadow=false;
+    carSurfaceNormals(pane.geometry,0,mesh.glass,mesh.glassNormals);
+    return;
+  }
   buildFramedWindscreen(cabin,shape,trim,glass,paint);
   if(shape.mesh)return;
   const [back,,w]=shape.cockpit,rearY=shape.cabin[0][5];

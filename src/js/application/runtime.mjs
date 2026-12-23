@@ -70,7 +70,8 @@ export {scheduleFrame,createFrameLoop,createRoadFrameTime} from './frame.mjs';
 export {RaceController} from './race/controller.mjs';
 export {showGhost} from '../presentation/ghost.mjs';
 export {raceDisplay} from '../presentation/hud/race-results.mjs';
-export {createCarCatalog,CAR_CATALOG} from '../presentation/hud/car-catalog.mjs';
+export {createCarCatalog,CAR_CATALOG,CAR_BRAND_REGION,CAR_REGION_ORDER,CAR_VIEWS,carSections,carFamilyId,carModelCards} from '../presentation/hud/car-catalog.mjs';
+export {carFamilyCard,openCarVariants} from '../presentation/hud/car-variants.mjs';
 export {installCarFilters} from '../presentation/hud/car-filters.mjs';
 
 export * from './driver/road-world.mjs';

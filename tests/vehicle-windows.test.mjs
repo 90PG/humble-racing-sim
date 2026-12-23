@@ -79,6 +79,28 @@ function glazing(shape){
   return cabin.children.find(m=>m.material===glass);
 }
 
+test('E46 coupe side glass follows the low sill and carries past the rear hub',()=>{
+  // Side elevations in the 2002 and 2004 coupe manuals. In mm, measured
+  // aft of the axle midpoint, then lower and upper edges above the road.
+  const cuts=[[350,925,1305],[950,940,1255],[1250,955,1130]];
+  for(const id of ['e46330ci','e46330cd']){
+    const pane=glazing(CAR_SHAPES[id]);
+    for(const side of [-1,1]){
+      const ray=new T.Raycaster();
+      const hit=(aft,h)=>{
+        ray.set(new T.Vector3(side*2,h/1000,-aft/1000),new T.Vector3(-side,0,0));
+        return ray.intersectObject(pane).some(p=>side*p.point.x>.55);
+      };
+      for(const [aft,low,high] of cuts){
+        for(const [h,inside] of [[low-16,false],[low+16,true],[high-16,true],[high+16,false]]){
+          assert.equal(hit(aft,h),inside,id+' window at '+[side,aft,h]);
+        }
+      }
+      assert.ok(hit(1363,1030)&&!hit(1363,975),id+' lower rear corner');
+    }
+  }
+});
+
 for(const id of ['hybrid12','nhw20','liftback10','city13','zc31s','fit01','fit08','fit14','fit20','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','taycan','f60jcw','eg6','broncoraptor','utility16','prado14','x6mf96','m3g80','e82135i','e87120i','gt86','gr86','r32','r34','r35','c6z06','a3rally','vipervx','rx8','gryaris','gtir','evo3','gti7','golf7r','focusrs','wrxsti','wrx','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const screen=windscreenVertices(p,n);
