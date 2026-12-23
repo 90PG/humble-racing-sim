@@ -1,9 +1,11 @@
 // The preview shares geometry and materials with the car but never borrows its transform.
 const GARAGE_IMAGES={};
-let garageRenderer,garageRelease,garageFrame,previewAxle=0;
+let garageRenderer,garageRelease,garageFrame;
 // 实时预览状态（542 详情页顶部可拖转 canvas）：仅详情打开时存在，hideCarDetail/详情重建时释放。
-// spinPitch 是相机仰角（轨道俯仰），不是车身倾角——车身永远水平。
-let spinRenderer,spinCanvas,spinScene,spinCam,spinCenter,spinInner,spinType,spinRAF,spinYaw,spinPitch,spinDirty,spinIdleAt=0;
+// spinPitch 是相机仰角（轨道俯仰），不是车身倾角——车身永远水平。spinZoom/pan 支持
+// 滚轮/触控板捏合/双指捏合放大整车探索细节（无单独"轮毂特写"静态图）。
+let spinRenderer,spinCanvas,spinScene,spinCam,spinCenter,spinInner,spinType,spinRAF,spinYaw,spinPitch,spinDirty,spinIdleAt=0,
+  spinZoom=1,spinPanX=0,spinPanY=0,spinHalf=1;
 function previewRenderer(w,h){
   const ren=garageRenderer??=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
   clearTimeout(garageRelease);
@@ -32,32 +34,28 @@ function staticWheel(w){
   return part;
 }
 function garagePhoto(type,view){
-  const model=game.car.models[type],detail=view==='side',wheel=view==='wheel';
-  const w=wheel?360:detail?864:264,h=wheel?360:detail?344:148;
+  const model=game.car.models[type],detail=view==='side';
+  const w=detail?864:264,h=detail?344:148;
   const ren=previewRenderer(w,h);
   const scene=studioLights(new T.Scene()),group=new T.Group();
   scene.add(group);
-  if(wheel){
-    group.add(staticWheel(model.wheels.find(w=>w.front===!previewAxle&&w.side===1)));
-  }else{
-    const shell=model.shell.clone();
-    shell.visible=true;
-    // 选车图保持升灯展示，不借用行驶中尚未走完的灯架姿态。
-    if(model.shell.popups)for(const part of shell.children)if(part.userData.popup){
-      part.position.set(0,0,0);
-      part.quaternion.identity();
-    }
-    group.add(shell);
-    if(model.trailer){
-      const trailer=model.trailer.pivot.clone();
-      trailer.rotation.set(0,0,0);
-      group.add(trailer);
-    }
-    for(const w of model.wheels){
-      const part=staticWheel(w);
-      part.position.set(w.pivot.position.x,w.radius,w.z);
-      group.add(part);
-    }
+  const shell=model.shell.clone();
+  shell.visible=true;
+  // 选车图保持升灯展示，不借用行驶中尚未走完的灯架姿态。
+  if(model.shell.popups)for(const part of shell.children)if(part.userData.popup){
+    part.position.set(0,0,0);
+    part.quaternion.identity();
+  }
+  group.add(shell);
+  if(model.trailer){
+    const trailer=model.trailer.pivot.clone();
+    trailer.rotation.set(0,0,0);
+    group.add(trailer);
+  }
+  for(const w of model.wheels){
+    const part=staticWheel(w);
+    part.position.set(w.pivot.position.x,w.radius,w.z);
+    group.add(part);
   }
   // 克隆口径：非司机件一律显示；例外是条纹组——拉花关掉保持隐藏（引擎盖视角临时藏起的车顶条纹也不烘进画像）
   const stripesVisible=settings.appearance?.[type]?.stripes!==false;
@@ -65,11 +63,11 @@ function garagePhoto(type,view){
     if(o.userData.stripe)o.visible=stripesVisible; // 拉花开关
     else if(!o.userData.busLiveryMark)o.visible=!o.userData.driver||settings.driverVisible[type]!==false; // 公交标识组保持已应用涂装的显隐
   });
-  group.rotation.set(0,wheel?.15:detail?.36:model.trailer?.64:.93,0);
-  group.rotateOnWorldAxis(new T.Vector3(0,0,1),wheel?0:-.16);
+  group.rotation.set(0,detail?.36:model.trailer?.64:.93,0);
+  group.rotateOnWorldAxis(new T.Vector3(0,0,1),-.16);
   const bounds=new T.Box3().setFromObject(group,true);
   const size=bounds.getSize(new T.Vector3()),c=bounds.getCenter(new T.Vector3());
-  const half=Math.max(size.z,size.y*w/h)*(wheel?.547:.552);
+  const half=Math.max(size.z,size.y*w/h)*.552;
   const cam=new T.OrthographicCamera(-half,half,half*h/w,-half*h/w,.1,40);
   cam.position.set(c.x+(model.trailer?19:10),c.y,c.z);
   cam.lookAt(c);
@@ -134,18 +132,57 @@ function buildSpinScene(type){
 function spinFrame(now){
   const canvas=spinRenderer?.domElement;
   if(!spinRenderer||!canvas||!canvas.isConnected)return stopCarSpin(); // 详情已关闭/重建：自清
-  if(now-spinIdleAt>4000)spinYaw+=.0032; // 闲置 ~4s 起慢速自转（≈0.2 rad/s）
+  if(spinZoom===1&&now-spinIdleAt>4000)spinYaw+=.0032; // 闲置 ~4s 起慢速自转（放大探索细节时不打扰）
   spinInner.rotation.y=spinYaw;
   // 俯仰 = 相机绕车心的仰角轨道（地平线始终水平，车身永不滚转/倾斜）
   spinCam.position.set(spinCenter.x,spinCenter.y+10*Math.sin(spinPitch),spinCenter.z+10*Math.cos(spinPitch));
   spinCam.lookAt(spinCenter);
+  spinCam.translateX(-spinPanX); // 平移取景框（内容跟手），缩放锚点=光标/捏合中点
+  spinCam.translateY(spinPanY);
+  spinCam.zoom=spinZoom;
+  spinCam.updateProjectionMatrix();
   spinRenderer.render(spinScene,spinCam);
   spinRAF=requestAnimationFrame(spinFrame);
+}
+// —— 缩放/平移（世界单位）：spinHalf 是 zoom=1 时取景半宽，wpp=每 CSS 像素的世界尺寸（等方） ——
+function clampSpinPan(){
+  const limit=spinHalf*(1-1/spinZoom); // 平移后取景框仍落在整车包络内
+  spinPanX=Math.max(-limit,Math.min(limit,spinPanX));
+  spinPanY=Math.max(-limit,Math.min(limit,spinPanY));
+}
+function spinZoomAt(factor,px,py){ // px/py=页面坐标锚点（缩放前后该点下的车身位置不动），缺省=画布中心
+  const canvas=spinCanvas;
+  if(!canvas)return;
+  const next=Math.max(1,Math.min(8,spinZoom*factor));
+  if(next===spinZoom)return;
+  if(px!=null){
+    const r=canvas.getBoundingClientRect(),w=canvas.clientWidth,h=canvas.clientHeight;
+    const wpp=2*spinHalf/(spinZoom*w),f=next/spinZoom,k=wpp*(1-1/f);
+    const sx=px-r.left-w/2,sy=py-r.top-h/2;
+    // 锚定推导：屏幕偏移 s=(D+pan)/wpp 不变（垂直经屏幕 y 翻转后同形）→ pan-=s·wpp·(1-1/f)
+    spinPanX-=sx*k;
+    spinPanY-=sy*k;
+  }
+  spinZoom=next;
+  clampSpinPan();
+}
+function spinPanBy(dx,dy){ // CSS 像素位移→世界位移（内容跟手：拖右=车右移）
+  const canvas=spinCanvas;
+  if(!canvas)return;
+  const wpp=2*spinHalf/(spinZoom*(canvas.clientWidth||640));
+  spinPanX+=dx*wpp;
+  spinPanY+=dy*wpp;
+  clampSpinPan();
 }
 function startCarSpin(type){
   const canvas=$('car-spin');
   if(!canvas||!game.car?.models[type]||typeof T==='undefined')return;
   if(spinRAF){cancelAnimationFrame(spinRAF);spinRAF=null}
+  // 结构重建（spinDirty：换尾翼/轮组/拉花/涂装）沿用当前机位与缩放——换件不重置用户转好/放大的视图；
+  // 只有换车或详情重开（渲染器/canvas 已换）才回默认正机位整车视图
+  const keepView=spinType===type&&spinRenderer?.domElement===canvas;
+  const yaw=keepView?spinYaw:.55,pitch=keepView?spinPitch:.12,
+    zoom=keepView?spinZoom:1,panX=keepView?spinPanX:0,panY=keepView?spinPanY:0;
   // 同一 canvas 重建克隆（尾翼/轮组等结构变化）时必须复用渲染器：canvas 一旦
   // forceContextLoss，再 getContext 只会拿回已丢失的上下文，新建 renderer 画不出任何东西
   if(!spinRenderer||spinRenderer.domElement!==canvas){
@@ -155,38 +192,69 @@ function startCarSpin(type){
   }
   const ren=spinRenderer;
   const {scene,inner}=buildSpinScene(type);
-  // 取景包住整个回转圈（对角线），任意转角都不裁车身；水平正机位起步，垂直拖拽只改仰角。
-  spinPitch=.12;
+  // 取景包住整个回转圈（对角线，按 yaw=0 计算则任意转角都不裁车身）；首开为水平正机位，
+  // 垂直拖拽只改仰角；重建时上面已取当前 yaw/pitch，这里只落位不再改值。
+  spinPitch=pitch;
   inner.rotation.y=0;
   const bounds=new T.Box3().setFromObject(inner,true);
   const size=bounds.getSize(new T.Vector3()),c=bounds.getCenter(new T.Vector3());
-  inner.rotation.y=spinYaw=.55;
-  const w=canvas.clientWidth||640,h=Math.max(140,Math.round(w*344/864));
+  inner.rotation.y=spinYaw=yaw;
+  // 缓冲尺寸跟随画布盒子的实际 CSS 尺寸（宽窄屏 aspect-ratio 不同）：若缓冲高宽比与显示盒不一致，
+  // 画面会被拉变形，缩放锚定的垂直换算也随之失真
+  const w=canvas.clientWidth||640,h=Math.max(140,canvas.clientHeight||Math.round(w*344/864));
   ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
   ren.setSize(w,h,false);
   const half=Math.max(Math.hypot(size.x,size.z)*.53,size.y*(w/h)*.62);
   const cam=new T.OrthographicCamera(-half,half,half*h/w,-half*h/w,.1,40);
   cam.position.set(c.x,c.y,c.z+10);
   cam.lookAt(c);
+  cam.zoom=zoom;
+  cam.updateProjectionMatrix();
   spinRenderer=ren;spinCanvas=canvas;spinScene=scene;spinCam=cam;spinCenter=c;spinInner=inner;spinType=type;spinDirty=false;
+  spinHalf=half;spinZoom=zoom;spinPanX=panX;spinPanY=panY;
   canvas.hidden=false;
   canvas.style.touchAction='none';
   const img=canvas.parentElement?.querySelector('img[data-view="side"]');
   if(img)img.hidden=true;
-  let drag=null;
+  // 单指/鼠标拖=抓住车身转；双指捏合=中点平移+距离比缩放；滚轮/触控板捏合（ctrl+wheel）=光标处缩放；
+  // 双击=回整车视图。点开画布即接管手势，页面滚动/浏览器捏合一律 preventDefault。
+  const pointers=new Map();
   canvas.onpointerdown=e=>{
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
-    canvas.setPointerCapture(e.pointerId);
+    try{canvas.setPointerCapture(e.pointerId)}catch{} // 合成/已释放的 pointerId 会抛：捕获失败不挡手势
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     spinIdleAt=performance.now();
   };
   canvas.onpointermove=e=>{
-    if(!drag||e.pointerId!==drag.id)return;
-    spinYaw+=(e.clientX-drag.x)*.011;
-    spinPitch=Math.max(-.03,Math.min(.62,spinPitch-(e.clientY-drag.y)*.005));
-    drag={id:drag.id,x:e.clientX,y:e.clientY};
+    const prev=pointers.get(e.pointerId);
+    if(!prev)return;
+    const now={x:e.clientX,y:e.clientY};
+    const others=[...pointers.entries()].filter(([id])=>id!==e.pointerId).map(([,p])=>p);
+    pointers.set(e.pointerId,now);
+    spinIdleAt=performance.now();
+    if(!others.length){ // 单指：两轴同为「抓住车身转」手感（与 OrbitControls 同向）：左右拉=近侧车面跟着手走，
+      // 上下拉=拉下露出车顶、拉上露出车底（相机随之升降）
+      spinYaw+=(now.x-prev.x)*.011;
+      spinPitch=Math.max(-.03,Math.min(.62,spinPitch+(now.y-prev.y)*.005));
+    }else if(others.length===1){ // 双指：捏合缩放 + 中点位移平移（内容跟手）
+      const o=others[0];
+      const d0=Math.hypot(prev.x-o.x,prev.y-o.y),d1=Math.hypot(now.x-o.x,now.y-o.y);
+      const mx=(now.x+o.x)/2,my=(now.y+o.y)/2;
+      spinPanBy(mx-(prev.x+o.x)/2,my-(prev.y+o.y)/2);
+      if(d0>0&&d1>0)spinZoomAt(Math.max(1/1.5,Math.min(1.5,d1/d0)),mx,my);
+    }
+  };
+  const release=e=>pointers.delete(e.pointerId);
+  canvas.onpointerup=release;
+  canvas.onpointercancel=release;
+  canvas.onwheel=e=>{ // 触控板捏合=ctrl+wheel（步距更细）；普通滚轮一格一档；deltaMode=1（行）换算成像素
+    e.preventDefault();
+    const dy=e.deltaMode===1?e.deltaY*33:e.deltaY;
+    spinZoomAt(Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX,e.clientY);
+  };
+  canvas.ondblclick=()=>{ // 双击回整车（复位缩放与平移，保留转好的方位角）
+    spinZoom=1;spinPanX=spinPanY=0;
     spinIdleAt=performance.now();
   };
-  canvas.onpointerup=canvas.onpointercancel=e=>{if(drag&&e.pointerId===drag.id)drag=null};
   spinIdleAt=performance.now();
   spinRAF=requestAnimationFrame(spinFrame);
 }
@@ -199,6 +267,7 @@ function stopCarSpin(){
     spinRenderer=null;
   }
   spinScene=spinCam=spinCenter=spinInner=spinCanvas=null;spinType=null;
+  spinZoom=1;spinPanX=spinPanY=0;
 }
 function updateWheelPreview(type){
   cancelAnimationFrame(garageFrame);
@@ -210,10 +279,6 @@ function updateWheelPreview(type){
     try{
       const spin=$('car-spin');
       if(!spin||spin.hidden)strip.querySelector('img[data-view="side"]').src=garagePhoto(type,'side');
-      const detail=strip.querySelector('[data-view="wheel"]');
-      detail.src=garagePhoto(type,'wheel');
-      detail.alt=[t(previewAxle?'wheel.viewRear':'wheel.viewFront'),CAR_SPECS[type].wheelFit.axles[previewAxle].size,
-        $('wheel-style').selectedOptions[0].textContent].join(' · ');
       strip.classList.remove('hidden');
     }catch(e){strip.classList.add('hidden');console.warn('Wheel preview',e)}
   });
@@ -306,17 +371,6 @@ function changeStripes(type,on){
   refreshGaragePortraits(type);
 }
 
-function wheelZoom(zoomed){
-  const strip=$('wheel-preview'),button=strip.querySelector('[data-wheel-zoom]');
-  strip.classList.toggle('zoomed',zoomed);
-  // 轮毂特写平时不占位（车为主），点放大按钮才替换整车预览
-  const wheel=strip.querySelector('img[data-view="wheel"]');
-  if(wheel)wheel.hidden=!zoomed;
-  const action=zoomed?'zoomOut':'zoomIn';
-  button.setAttribute('aria-label',button.title=t('wheel.'+action));
-  button.querySelector('span').replaceChildren(RallyRuntime.wheelIcon(action));
-}
-
 function wheelStylePicker(sp,selected){
   const {rimStyles,rimDesigns,wheelFace}=game.simulation;
   const option=(i,label)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+label+'</option>';
@@ -350,23 +404,26 @@ function wheelControls(type){
   const tyres=sets.flatMap((set,i)=>set.rimStep===setup.rimStep?[[i,pair(set.axles.map(a=>a.size))]]:[]);
   // setIdx is in the unfiltered catalogue. Free width adjustments do not select a tyre package.
   const current=sets.indexOf(sim.wheelSets(sp,false)[setup.setIdx]);
-  const rim=(a,i)=>select(i?'rimR':'rimF',i?'wheel.rearRim':'wheel.frontRim',a.choices.map(j=>[j,j+'J']),a.j);
-  const stats=axles.map((a,i)=>{
+  // 前后轴分列：每轴一块=辋宽选择 + 当前胎规/外径读数。直径步进与胎规套件是整车成组项
+  // （升降保持前后差，如 Corvette/Viper 的错位胎），放上面的 wheel-grid，轴列只呈现结果。
+  const axleBlock=(a,i)=>{
     const delta=100*(a.ratio-1);
-    return '<span>'+t(i?'wheel.rear':'wheel.front')+' <b>'+(a.radius*2000).toFixed(1)+' mm</b> '+(delta>0?'+':'')+delta.toFixed(2)+'%</span>';
-  }).join('');
+    const size=sets[current]?.axles[i]?.size??a.size;
+    return `<div class="axle"><h4>${t(i?'wheel.axleR':'wheel.axleF')}</h4>
+      ${select(i?'rimR':'rimF','wheel.rimWidth',a.choices.map(j=>[j,j+'J']),a.j)}
+      <p class="axle-stats"><b>${size}</b> ${t('wheel.outer')} ${(a.radius*2000).toFixed(1)} mm · ${delta>0?'+':''}${delta.toFixed(2)}%</p>
+    </div>`;
+  };
   const reset=stock&&!setup.rimStyle&&!settings.carColor[type]?.rim;
   return `<div class="wheel-title"><h3>${t('wheel.title')}</h3>
     ${!driveGarage&&CAR_SHAPES[type].wingFit?`<button type="button" data-jump-wing>${t('wing.title')} ↓</button>`:''}
-    <div>${[0,1].map(i=>`<button type="button" data-view-axle="${i}" aria-pressed="${i===previewAxle}">${t(i?'wheel.viewRear':'wheel.viewFront')}</button>`).join('')}</div>
     <button type="button" data-wheel-reset aria-label="${t('wheel.reset')}" title="${t('wheel.reset')}" ${reset?'disabled':''}></button></div>
     ${wheelStylePicker(sp,setup.rimStyle)}
     <div class="wheel-grid">
       ${select('rimStep','wheel.diameter',diameters,setup.rimStep)}
       ${select('tyres','wheel.tyres',tyres,current)}
-      ${axles.map(rim).join('')}
     </div>
-    <div class="wheel-deltas" aria-live="polite">${stats}</div>
+    <div class="wheel-axles" aria-live="polite">${axles.map(axleBlock).join('')}</div>
     <p class="wheel-warning" role="status" hidden></p>
     <div class="wheel-look"><span>${t('wheel.colour')}</span><div class="paint-swatches wheel-paint" data-dpart="rim"></div></div>`;
 }
@@ -393,7 +450,6 @@ function syncBrakeCompatibility(type){
 function syncWheelPanel(type,focus){
   if(carDetailType!==type)return;
   const box=$('wheel-controls');
-  if(focus==='rimF'||focus==='rimR')previewAxle=Number(focus==='rimR');
   box.innerHTML=wheelControls(type);
   box.querySelector('[data-wheel-reset]').append(RallyRuntime.wheelIcon('reset'));
   for(const b of box.querySelectorAll('[data-wheel-cycle]'))b.append(RallyRuntime.wheelIcon(b.dataset.wheelCycle));

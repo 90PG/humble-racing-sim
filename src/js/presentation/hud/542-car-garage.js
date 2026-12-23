@@ -272,11 +272,11 @@ function renderCarDetail(tt){
     `<button type="button" data-livery="${id}" aria-pressed="${liveryNow===id}" class="${liveryNow===id?'on':''}">${t('livery.'+id)}</button>`).join('')}</div></div>`:'';
   const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
   // 详情分区顺序 = 外观（紧跟顶部实时预览，改色即所见）→ 参数 → 改装 → 调校；
-  // 内容收进 .detail-body 便于宽屏双栏里做两列行排版。预览槽位只放整车（车为主）：
-  // 轮毂特写平时不占位，data-wheel-zoom 悬浮钮切换才显示。
+  // 内容收进 .detail-body 便于宽屏双栏里做两列行排版。预览槽位只放整车：拖转+捏合/滚轮
+  // 缩放直接在同一块画布里探索细节，没有单独的"轮毂特写"静态图；WebGL 不可用才露侧视图回退。
   if(sp.bicycle){
     box.innerHTML=`<div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><p>${t(isTouch?'mtb.touchHelp':'mtb.help')}</p></div>`;
-  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><canvas id="car-spin" data-view="side"></canvas><img data-view="side" alt="${tag}" hidden><img data-view="wheel" alt="${t('wheel.front')}" hidden><button type="button" data-wheel-zoom><span></span></button></div><div id="wheel-controls"></div></div><div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${liveryRow}${wingControls(tt)}${stripesControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}</div>`;
+  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><canvas id="car-spin" data-view="side"></canvas><img data-view="side" alt="${tag}" hidden></div><div id="wheel-controls"></div></div><div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${liveryRow}${wingControls(tt)}${stripesControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}</div>`;
   if(driveGarage&&!sp.bicycle){
     const tabs=document.createElement('div');
     tabs.className='seg drive-sections';
@@ -305,7 +305,6 @@ function renderCarDetail(tt){
       syncWingPanel(tt);
     }
     if($('car-stripes'))syncStripesPanel(tt);
-    wheelZoom(false);
     syncFineLock(tt);
     syncWheelPanel(tt);
   }
@@ -353,7 +352,6 @@ function hideCarDetail(){
 function showCarDetail(type,fromVersions=false){
   detailFromVersions=fromVersions;
   garageListScroll=$('car-choices').closest('.car-scroll').scrollTop;
-  previewAxle=0;
   renderCarDetail(CAR_ORDER.includes(type)?type:CAR_ORDER[0]);
   $('car-detail').closest('.car-scroll').scrollTop=0;
   $('car-back').focus({preventScroll:true});
@@ -454,17 +452,6 @@ function bindCarDetail(){
       const select=$('wheel-style'),n=select.options.length;
       const index=(select.selectedIndex+(cycle==='next'?1:-1)+n)%n;
       changeWheelControl(carDetailType,'rimStyle',Number(select.options[index].value),cycle);
-      return;
-    }
-    if(e.target.closest('[data-wheel-zoom]')){
-      wheelZoom(!$('wheel-preview').classList.contains('zoomed'));
-      return;
-    }
-    const view=e.target.closest('[data-view-axle]');
-    if(view){
-      previewAxle=Number(view.dataset.viewAxle);
-      for(const btn of panel.querySelectorAll('[data-view-axle]'))btn.setAttribute('aria-pressed',String(btn===view));
-      updateWheelPreview(carDetailType);
       return;
     }
     if(e.target.closest('[data-wheel-reset]')){

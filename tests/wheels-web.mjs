@@ -27,32 +27,26 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   async function open(){
     await page.waitForSelector('#boot.hidden',{state:'attached',timeout:65000});
     await customizeHomeCar(page,'e90');
-    await page.waitForFunction(()=>document.querySelector('#wheel-preview img[data-view="wheel"]')?.naturalWidth>0);
+    // 实时 3D 预览就绪：#car-spin 已渲染 e90 且结构重建（spinDirty）收尾（无单独轮毂特写图）
+    await page.waitForFunction(()=>{
+      const c=document.getElementById('car-spin');
+      return typeof spinType!=='undefined'&&spinType==='e90'&&!spinDirty&&c&&!c.hidden&&c.clientWidth>0;
+    });
     await page.waitForTimeout(200);
   }
   const state=()=>page.evaluate(()=>{
-    const g=game.car.models.e90,el=document.querySelector('#wheel-controls'),strip=document.querySelector('#wheel-preview'),w=strip.querySelector('img[data-view=wheel]');
-    const can=document.createElement('canvas');can.width=180;can.height=180;
-    const ctx=can.getContext('2d');ctx.drawImage(w,0,0,180,180);
-    const data=ctx.getImageData(0,0,180,180).data;
-    let pixels=0,edge=0;
-    for(let i=3;i<data.length;i+=4)if(data[i]>0){
-       pixels++;
-       const p=(i-3)/4;
-       if(p%180<2||p%180>177||p<360||p>=178*180)edge++;
-    }
-    return {wheel:g.wheels.map(w=>[w.width,w.radius,w.rolling]),pixels,edge,
+    const g=game.car.models.e90,el=document.querySelector('#wheel-controls');
+    return {wheel:g.wheels.map(w=>[w.width,w.radius,w.rolling]),
      labels:Object.fromEntries([...el.querySelectorAll('select')].map(sel=>[sel.dataset.wheel,sel.selectedOptions[0].textContent])),
-     rim:g.rim.color.getHexString(),preview:w.alt,
-     stats:el.querySelector('.wheel-deltas').innerText,keys:[...new Set(g.wheels.map(w=>w.wheelKey))],
+     rim:g.rim.color.getHexString(),
+     keys:[...new Set(g.wheels.map(w=>w.wheelKey))],
      config:[settings.setup.e90.rimStep,settings.setup.e90.rimStyle,settings.carColor.e90?.rim],overflow:el.scrollWidth-el.clientWidth};
   });
   await open();
   const initial=await state();
   const star=lang==='zh'?'原厂 A':'Stock A';
   assert.equal(initial.labels.rimStyle,star);
-  assert.ok(initial.preview.includes(star));
-  assert.ok(initial.pixels>16000&&initial.edge===0&&initial.overflow<=1);
+  assert.ok(initial.overflow<=1);
   await shot('-stock');
   const choose=(field,value)=>page.locator('[data-wheel="'+field+'"]').selectOption(String(value));
   const styleId=name=>page.evaluate(name=>game.simulation.rimStyles.indexOf(name),name);
@@ -71,50 +65,58 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   const changeCar=async id=>{
     await page.locator('#car-back').click();
     await customizeHomeCar(page,id);
-    await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]')?.naturalWidth>0);
+    await page.waitForFunction(id=>{
+      const c=document.getElementById('car-spin');
+      return typeof spinType!=='undefined'&&spinType===id&&!spinDirty&&c&&!c.hidden&&c.clientWidth>0;
+    },id);
   };
   if(width>1000){
-    const wheel=page.locator('[data-view="wheel"]');
-    await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]').alt.endsWith(' D'));
-    const e90D=await wheel.getAttribute('src');
+    const wheelKeys=()=>page.evaluate(()=>JSON.stringify(game.car.models[carDetailType].wheels.map(w=>w.wheelKey)));
+    await page.waitForFunction(()=>document.querySelector('#wheel-style option:checked')?.textContent.endsWith(' D'));
+    const e90D=await wheelKeys();
     await changeCar('ek9');
     assert.equal(await page.locator('#wheel-style').inputValue(),'0');
-    const renders=new Set([await wheel.getAttribute('src')]);
+    const renders=new Set([await wheelKeys()]);
     for(const letter of ['B','C','D']){
-      const before=await wheel.getAttribute('src');
+      const before=await wheelKeys();
       await cycle('next');
-      await page.waitForFunction(src=>document.querySelector('[data-view="wheel"]').src!==src,before);
+      await page.waitForFunction(prev=>JSON.stringify(game.car.models[carDetailType].wheels.map(w=>w.wheelKey))!==prev,before);
       assert.equal(await page.locator('#wheel-style option:checked').textContent(),groups[0]+' '+letter);
       const keys=await page.evaluate(()=>game.car.models.ek9.wheels.map(w=>w.wheelKey));
       assert.ok(keys.every(k=>k.includes('/oem-ek9-'+letter+'/')));
-      renders.add(await wheel.getAttribute('src'));
+      renders.add(await wheelKeys());
     }
     assert.equal(renders.size,4);
     assert.ok(!renders.has(e90D));
     await changeCar('e90');
-    assert.equal(await wheel.getAttribute('src'),e90D);
+    assert.equal(await wheelKeys(),e90D);
     assert.equal((await state()).labels.rimStyle,groups[0]+' D');
   }
   await cycle('next');
   const name=lang==='zh'?'德国B · 深唇网辐':'Germany B · Deep mesh';
-  await page.waitForFunction(label=>document.querySelector('[data-view="wheel"]').alt.includes(label),name);
+  await page.waitForFunction(label=>document.querySelector('#wheel-style option:checked')?.textContent.includes(label),name);
   const mesh=await state();
   assert.equal(mesh.labels.rimStyle,name);
   assert.equal(mesh.config[1],await styleId('deepMesh'));
   assert.equal(mesh.rim,'d1ab66');
   assert.deepEqual(mesh.wheel,initial.wheel);
   assert.equal(mesh.overflow,0);
-  await page.locator('[data-wheel-zoom]').click();
-  assert.ok(await page.locator('#wheel-preview canvas[data-view="side"]').isHidden());
+  // 实时缩放冒烟：滚轮放大 → 相机 zoom 生效（细节探索全在 3D 画布内）；双击回整车
+  const zoomState=()=>page.evaluate(()=>({zoom:spinZoom,pan:[spinPanX,spinPanY],cam:spinCam.zoom}));
+  await page.locator('#car-spin').hover();
+  await page.mouse.wheel(0,-480);
+  await page.waitForFunction(()=>spinZoom>1);
+  assert.ok((await zoomState()).cam>1);
   await shot('-mesh');
+  await page.locator('#car-spin').dblclick();
+  await page.waitForFunction(()=>spinZoom===1);
+  assert.deepEqual((await zoomState()).pan,[0,0]);
   for(let i=0;i<4;i++)await cycle('previous');
   assert.equal((await state()).rim,initial.rim);
   await cycle('previous');
   assert.equal((await state()).config[1],6);
   await cycle('next');
   assert.equal((await state()).config[1],0);
-  await page.locator('[data-wheel-zoom]').click();
-  assert.ok(await page.locator('#wheel-preview canvas[data-view="side"]').isVisible());
   if(width>1000){
     const brake=dir=>page.locator('[data-dupg="b"] [data-ddir="'+dir+'"]');
     const brakeLevel=()=>page.evaluate(()=>settings.upgrades.e90.b);
@@ -142,10 +144,10 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
     const count=await page.locator('#wheel-style option').count();
     const renders=new Set();
     for(let i=1;i<count;i++){
-      const before=await page.locator('[data-view="wheel"]').getAttribute('src');
+      const before=await wheelKeys();
       await choose('rimStyle',i);
-      await page.waitForFunction(previous=>document.querySelector('[data-view="wheel"]').src!==previous,before);
-      renders.add(await page.locator('[data-view="wheel"]').getAttribute('src'));
+      await page.waitForFunction(prev=>JSON.stringify(game.car.models.e90.wheels.map(w=>w.wheelKey))!==prev,before);
+      renders.add(await wheelKeys());
       const name=await page.evaluate(i=>game.simulation.wheelFace(CAR_SPECS.e90,i),i);
       const picked=await state();
       assert.ok(picked.keys.every(k=>k.includes('/'+name+'/')));
@@ -158,9 +160,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   await choose('rimStep',1);
   await choose('rimF',8.5);
   await choose('rimR',9);
-  await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]').alt.includes('255/30'));
-  await page.locator('[data-view-axle="0"]').click();
-  await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]').alt.includes('225/35'));
+  await page.waitForFunction(()=>game.car.models.e90.wheels.some(w=>w.width>=.25));
   await choose('rimStyle',await styleId('twinSix'));
   await page.locator('.wheel-paint [data-dpaint="#e8b32a"]').click();
   const broadSix=await styleId('broadSix');

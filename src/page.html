@@ -398,19 +398,12 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .car-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: -2px -16px -18px; padding: 2px 16px 18px; }
 #car-detail h3 { margin: 4px 0 2px; font-size: 14px; }
 #car-detail .row { padding: 9px 0; }
-/* 预览槽位以车为主：只放实时整车 canvas，轮毂特写与回退侧视图都靠 [hidden] 收起，
-   data-wheel-zoom 是画布右下角的悬浮钮，点开才用轮毂特写替换整车。 */
+/* 预览槽位只放实时整车 canvas：拖转+捏合/滚轮缩放探索细节；回退侧视图靠 [hidden] 收起。 */
 #wheel-preview { position: relative; background: #e4ebe9; margin: 0 -16px; padding: 6px 12px 12px; }
 #wheel-preview img:not([hidden]), #wheel-preview canvas { width: 100%; display: block; object-fit: contain; }
 #car-spin { cursor: grab; touch-action: none; }
 #wheel-preview [data-view="side"] { aspect-ratio: 864 / 344; }
-#wheel-preview [data-view="wheel"] { aspect-ratio: 1; }
-#wheel-preview.zoomed [data-view="side"] { display: none; }
-#wheel-preview.zoomed [data-view="wheel"] { width: min(100%, 360px, 40dvh); margin: 0 auto; }
-[data-wheel-zoom] { position: absolute; right: 18px; bottom: 16px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #b6c4c1; background: #e4ebe9d9; color: var(--ink); cursor: zoom-in; }
-[data-wheel-zoom] span { display: grid; }
-[data-wheel-zoom] svg, .wheel-style-picker svg { width: 18px; height: 18px; }
-#wheel-preview.zoomed [data-wheel-zoom] { cursor: zoom-out; }
+.wheel-style-picker svg { width: 18px; height: 18px; }
 /* 行内滑块（调校/改装/驱动）：滑块占主宽，步进器收窄靠右 */
 #car-detail .row-tune { display: flex; align-items: center; gap: 10px; }
 .row-tune .row-slider { flex: 1 1 12rem; min-width: 80px; }
@@ -418,7 +411,7 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .row-tune .stepper .st-btn { width: 44px; }
 .row-tune .stepper output { flex: 0 1 auto; min-width: 64px; max-width: 200px; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #wheel-controls { padding: 8px 0 14px; margin-bottom: 12px; border-bottom: 1px solid var(--paper-line); }
-.wheel-title, .wheel-deltas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
+.wheel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
 .wheel-title button { color: var(--ink); background: transparent; border: 1px solid var(--paper-line); padding: 6px 9px; font-size: 12px; min-height: 32px; }
 .wheel-title button:hover:enabled, .wheel-title [aria-pressed="true"] { background: var(--amber); }
 .wheel-title h3 { margin-right: auto !important; }
@@ -429,7 +422,7 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .wheel-title button:disabled, .stepper button:disabled { opacity: .5; cursor: default; }
 .wheel-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px; margin-top: 8px; }
 .wheel-grid > * { min-width: 0; }
-.wheel-grid span, .wheel-deltas, .wheel-look > span { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
+.wheel-grid span, .axle-stats, .wheel-look > span { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
 #wheel-controls select { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; pointer-events: auto; }
 .wheel-grid select { margin-top: 3px; }
 .wheel-style-picker { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px; margin: 8px 0; }
@@ -444,8 +437,10 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .wheel-look { margin-top: 6px; }
 .wheel-grid select:disabled { opacity: 1; color: #4d5353; background: transparent; border-color: var(--paper-line); }
 :is(.wheel-editor,.wing-editor) :is(select,button):focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
-.wheel-deltas { padding: 9px 0 2px; font-variant-numeric: tabular-nums; }
-.wheel-deltas b { color: var(--ink); }
+.wheel-axles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; margin-top: 10px; }
+.axle h4 { margin: 0 0 4px; font-size: 12px; font-weight: 750; color: var(--ink); }
+.axle-stats { margin: 5px 0 0; font-variant-numeric: tabular-nums; }
+.axle-stats b { color: var(--ink); }
 #wheel-controls .wheel-paint { margin-top: 5px; }
 @media (max-width: 510px) {
   .wheel-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 10px; }
@@ -481,12 +476,11 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
   .wheel-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.3fr); gap: 14px; align-items: start; }
   #wheel-preview { position: sticky; top: 0; margin: 0; padding: 6px; height: min(246px, calc(100dvh - 142px)); }
   #wheel-preview img:not([hidden]), #wheel-preview canvas { max-height: min(112px, calc(50dvh - 82px)); margin-inline: auto; }
-  #wheel-preview.zoomed [data-view="wheel"] { width: auto; max-width: 100%; max-height: min(234px, calc(100dvh - 154px)); }
   #wheel-controls { padding-top: 0; }
   .wheel-grid { gap: 3px 8px; margin-top: 4px; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   #wheel-controls select, #wheel-controls #wheel-style { font-size: 12px; padding: 2px; min-height: 34px; }
   .wheel-style-picker { grid-template-columns: 36px minmax(0, 1fr) 36px; margin: 4px 0; }
-  .wheel-deltas { font-size: 11px; padding-top: 4px; }
+  .axle-stats { font-size: 11px; }
   #wheel-controls .wheel-paint { gap: 4px; }
   #wheel-controls .paint-sw { width: 24px; height: 24px; }
 }
