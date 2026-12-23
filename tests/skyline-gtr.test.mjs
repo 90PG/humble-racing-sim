@@ -84,13 +84,38 @@ test('RB26 peak tractive force stays within the chart readings through top gear'
   }
 });
 
+// Compare the two wheel forces at one road speed. Common driveline losses
+// and wheel radius cancel. Do not extrapolate a shift beyond redline.
+for(const id of ['r32','sport95','r34']){
+  test(id+' shifts at each adjacent-gear force crossover or redline',()=>{
+    const sp=sim.CAR_SPECS[id];
+    assert.equal(sp.shiftUpByGear.length,sp.gears.length-1);
+    for(let gear=1;gear<sp.gears.length;gear++){
+      const from=sim.totalGearRatio(sp,gear),to=sim.totalGearRatio(sp,gear+1);
+      const target=sp.shiftUpByGear[gear-1];
+      const advantage=rpm=>sim.engineTorque(rpm,sp)*from-sim.engineTorque(rpm*to/from,sp)*to;
+      assert.ok(target<=sp.redline&&advantage(target-1)>0,id+' early crossover in '+gear);
+      assert.ok(target===sp.redline||advantage(target)<=0,id+' late crossover in '+gear);
+      for(const offset of [-.5,.5]){
+        const car=sim.planCar(sp);
+        car.gear=gear;
+        car.pedal=car.boost=1;
+        const omega=(target+offset)*Math.PI/(30*from);
+        car.wheelOmega.fill(omega);
+        sim.stepPowertrain(car,input,omega*sp.wheelR,1/240);
+        assert.equal(car.gear,offset<0?gear:gear+1,id+' gear '+gear+' at '+(target+offset));
+      }
+    }
+  });
+}
+
 // Car Graphic measured 400 m. Motor Australia, MotorTrend and Autocar
 // published standing quarters. Use the range of the two R32 reports and
 // ±0.1 s around the R33 and R34 reference times (see gt-r-powertrains.md).
 for(const [id,quarterMin,quarterMax,rolling,highSpeed,trap] of [
-  ['r32',13.10,13.47,3.30,6.69,104.16],
-  ['sport95',13.48,13.68,3.39,6.86,104.38],
-  ['r34',13.10,13.30,3.32,7.03,104.00],
+  ['r32',13.10,13.47,3.29,6.68,104.14],
+  ['sport95',13.48,13.68,3.39,6.86,104.08],
+  ['r34',13.10,13.30,3.32,7.04,103.96],
 ]){
   test(id+' stock acceleration through the standing quarter mile',()=>{
     const sp=sim.CAR_SPECS[id],result=standingRun(sp,60);
