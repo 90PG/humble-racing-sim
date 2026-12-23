@@ -92,6 +92,23 @@ test('saving during lessons keeps the selected car and upgrades without changing
   assert.equal(live.upgrades.na8.p,0);
 });
 
+test('gamepad bindings survive saves and malformed actions fall back independently',()=>{
+  const store=new Store();
+  const first=resolveSettings({padBindings:{
+    steer:null,camera:{type:'button',index:2},throttle:{type:'axis',index:4,sign:-1},
+    reset:{type:'button',index:-1},unknown:{type:'button',index:1}
+  }},options);
+  assert.equal(first.padBindings.steer,null);
+  assert.deepEqual(first.padBindings.camera,{type:'button',index:2});
+  assert.deepEqual(first.padBindings.throttle,{type:'axis',index:4,sign:-1});
+  assert.deepEqual(first.padBindings.reset,{type:'button',index:3});
+  assert.equal('unknown' in first.padBindings,false);
+  assert.ok(writeSettings(store,first));
+  const restored=resolveSettings(readSettings(store),options);
+  assert.deepEqual(restored.padBindings,first.padBindings);
+  assert.deepEqual(resolveSettings({padBindings:[]},options).padBindings,resolveSettings(null,options).padBindings);
+});
+
 test('language defaults to auto, URL can force it, invalid values fall back',()=>{
   assert.equal(resolveSettings(null,options).lang,'auto');
   const d=resolveSettings(null,{...options,params:new URLSearchParams('lang=en')});

@@ -741,7 +741,9 @@ function netSendFinish(rows){netSend({t:'finish',round:net.pl?.round,rows});if(!
 function netEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // —— 大厅面板(#quick-net,主菜单真实赛道显示) ——
 function netPanelOpen(){const el=$('quick-net');return !!el&&!el.classList.contains('hidden')}
-function openNetPanel(){
+let netPanelOpener=null;
+function openNetPanel(opener=document.activeElement){
+  netPanelOpener=opener;
   bindNet();renderNetPanel();
   const el=$('quick-net');
   el.classList.remove('hidden');
@@ -751,9 +753,12 @@ function openNetPanel(){
 function closeNetPanel(){
   const el=$('quick-net');
   if(!el)return;
+  const wasOpen=netPanelOpen();
   if(el.contains(document.activeElement))document.activeElement.blur();
   el.classList.add('hidden');
   for(const id of ['home-screen','finish-screen'])if($(id))$(id).inert=false;
+  const opener=netPanelOpener;netPanelOpener=null;
+  if(wasOpen&&opener?.isConnected&&opener.getClientRects().length)opener.focus({preventScroll:true});
 }
 function renderNetPanel(){
   const box=$('net-body');
@@ -812,7 +817,7 @@ function bindNet(){
     if(e.target.id==='net-name'){settings.netName=e.target.value.slice(0,12);saveSettings()}
   });
   el.addEventListener('keydown',e=>{
-    if(e.key==='Enter'&&e.target.id==='net-code'){e.preventDefault();netJoin(e.target.value)}
+    if(e.key==='Enter'&&e.target.id==='net-code'){e.preventDefault();e.stopPropagation();netJoin(e.target.value)}
   });
 }
 function netCreate(){

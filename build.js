@@ -138,7 +138,7 @@ const BLOCKS = [
     'src/js/presentation/hud/541-wheel-garage.js',
     'src/js/presentation/hud/542-car-garage.js', // 车库：3D 画像卡片 + 车辆详情（参数 / 调校就地编辑任意车）
     'src/js/presentation/hud/545-garage.js',    // Garage 调校：setup 持久化/应用、调校浮层与赛中 MFD
-    'src/js/presentation/hud/550-ui.js']],
+    'src/js/presentation/hud/550-ui.js', 'src/js/presentation/hud/551-controls.js']],
   ['@@boot@@', '启动与主循环', [
     'src/js/application/900-boot.js']],
 ];
@@ -278,6 +278,7 @@ function assemble(blocks, injects = {}, template = TEMPLATE) {
   let html = fs.readFileSync(path.join(ROOT, template), 'utf8');
   for (const [token, file] of [
     ['@@pause-css@@', 'pause-map.css'], ['@@pause-html@@', 'pause-map.html'],
+    ['@@controls-css@@', 'controls.css'], ['@@controls-html@@', 'controls.html'],
     ['@@car-filters-css@@', 'car-filters.css'],
     ['@@nz-picker-css@@', 'nz-picker.css'], // 出发地选择器两模板共用（全部站点口味都走 picker 主菜单）
     ...(template==='src/page-wellington-hd.html'?[

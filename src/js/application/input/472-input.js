@@ -4,5 +4,6 @@
 function makeInput(){
   return RallyRuntime.createKeyboardInput({settings,demo,navigator,document,$,game,
     get flying(){return typeof flying!=='undefined'&&flying},
+    uiActive:()=>typeof overlaySurface==='function'&&!!overlaySurface(),
     addEventListener:(...args)=>addEventListener(...args)});
 }

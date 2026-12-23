@@ -27,8 +27,14 @@ function menuShow(which){
   if(!open)closePanel();
   syncPauseControl();
   syncNzCircuitReturn();
-  // 打开即把焦点放到主按钮（继续比赛 / 再次挑战）：方向键立刻可上下移动，Enter 直接确认。
-  if(open)$(`${which}-screen`).querySelector(which==='home'&&homeTab==='school'?'.home-tabs .on':'.btn')?.focus({preventScroll:true});
+  // 打开即聚焦可见主按钮；主页不能匹配到隐藏的联机入口。
+  if(open){
+    const screen=$(`${which}-screen`);
+    const preferred=which==='home'&&homeTab==='school'?screen.querySelector('.home-tabs .on'):
+      which==='home'?$('home-start'):screen.querySelector('.btn.primary');
+    const target=preferred?.getClientRects().length?preferred:overlayFocusables(screen)[0];
+    target?.focus({preventScroll:true});
+  }
 }
 // 所有入口由 race.pause 保存原状态，地图只负责展示和交互。
 function pauseShow(){
@@ -51,28 +57,36 @@ function pauseShow(){
   syncNzCircuitReturn();
   $('pause-screen').querySelector('.btn')?.focus({preventScroll:true});
 }
-function openPanel(){
+let panelOpener=null;
+function openPanel(opener=document.activeElement){
+  panelOpener=opener;
   closeFlyout();
+  renderControlsPanel();
   $('panel').classList.add('open');
   document.querySelectorAll('[data-action="controls"]').forEach(b=>b.setAttribute('aria-expanded','true'));
+  $('panel').querySelector('.panel-head .btn')?.focus({preventScroll:true});
 }
 function closePanel(){
-  const panel=$('panel');
+  const panel=$('panel'),wasOpen=panel.classList.contains('open');
+  if(game.input?.capturing)game.input.cancelCapture('close');
   if(panel.contains(document.activeElement))document.activeElement.blur();
   panel.classList.remove('open');
   document.querySelectorAll('[data-action="controls"]').forEach(b=>b.setAttribute('aria-expanded','false'));
+  const opener=panelOpener;panelOpener=null;
+  if(wasOpen&&opener?.isConnected&&opener.getClientRects().length)opener.focus({preventScroll:true});
 }
-let openFlyout=null;
+let openFlyout=null,flyoutOpener=null;
 function flyoutButton(key){
   return document.querySelector(`[data-flyout-toggle="${key}"]`);
 }
 function closeFlyout(restoreFocus=false){
   if(!openFlyout)return;
-  const button=flyoutButton(openFlyout),panel=$('quick-'+openFlyout);
+  const button=flyoutOpener||flyoutButton(openFlyout),panel=$('quick-'+openFlyout);
   if(panel.contains(document.activeElement))document.activeElement.blur();
   panel.classList.add('hidden');
   if(button)button.setAttribute('aria-expanded','false'); // 工具栏按钮可被删（赛段只剩完赛卡入口、驾教只剩暂停卡入口）：querySelector 落空不崩
   openFlyout=null;
+  flyoutOpener=null;
   if(restoreFocus&&button)button.focus();
 }
 // Keep the same filters, paint editor and per-car setup in both garage entry points.
@@ -218,7 +232,7 @@ function renderNavRoadSearch(){
     });
   },120);
 }
-function toggleFlyout(key,focus=false){
+function toggleFlyout(key,focus=false,opener=null){
   if(key==='school'&&typeof renderLessonList==='function')renderLessonList();
   if(key==='nav'&&(!game.track||!game.track.roam)){if(game.race)game.race.message(t('navMsg.roamOnly'),2);return}
   if(key==='seed'&&game.track&&(game.track.roam||game.track.real)){if(game.race)game.race.message(game.track.real?t('navMsg.seedReal'):t('navMsg.seedRoam'),1.6);return}
@@ -226,6 +240,7 @@ function toggleFlyout(key,focus=false){
   closeFlyout();
   closePanel();
   openFlyout=key;
+  flyoutOpener=opener||flyoutButton(key);
   const panel=$('quick-'+key);
   if(key==='seed')syncSeedUI();
   if(key==='view')syncSettings();
@@ -374,6 +389,7 @@ function setLanguage(pref){
   if(homeGarageOpen()){renderGarageCars();if(carDetailType)renderCarDetail(carDetailType)}
   if(typeof renderSpecSheets==='function')renderSpecSheets();
   if(openFlyout==='nav'){renderNavPanel();renderNavRoadSearch()}
+  if($('panel').classList.contains('open'))renderControlsPanel();
   if(bigMap?.isOpen())bigMap.refresh?.();
 }
 // —— 赛道缩略图：数据驱动的俯视小图（缓存 dataURL，每个赛段只画一次）——

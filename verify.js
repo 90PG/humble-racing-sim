@@ -616,8 +616,15 @@ function digitalInputTest() {
   input.update(dt);
   const analog = controls.brake === .4 && controls.throttle === .6 && !controls.digitalThrottle &&
     Math.abs(controls.steer + .5) < 1e-9 && !controls.digitalSteer;
+  buttons[6] = buttons[7] = { value: 0, pressed: false };
+  buttons[2] = { value: 1, pressed: true };
+  B.settings.padBindings.camera = { type: 'button', index: 2 };
+  B.setGamepad({ axes: [0], buttons });
+  input.update(dt);
+  const customMapping = input.consume('KeyC');
+  B.settings.padBindings.camera = null;
   B.setGamepad(null);
-  return [gasTap, steerTap].every(x => x > 0 && x < .15) && held && braking && reverse && released && analog;
+  return [gasTap, steerTap].every(x => x > 0 && x < .15) && held && braking && reverse && released && analog && customMapping;
 }
 
 function manualBrakeResponseTest() {

@@ -61,6 +61,9 @@ export {createCarObject} from '../presentation/three-renderer/car-object.mjs';
 export {popupStep,contactShadow} from '../presentation/three-renderer/car-body.mjs';
 export {createCarUi} from '../presentation/hud/car-ui.mjs';
 export {createKeyboardInput} from './input/keyboard-input.mjs';
+export {CONTROL_GROUPS,CONTROL_ACTIONS,CONTROL_ACTION,BINDABLE_ACTIONS,DEFAULT_PAD_BINDINGS,
+  keyboardKeyLabel,keyboardBindingLabel,gamepadBindingLabel,padButtonName,detectPadFamily,detectPadModel,
+  normalizePadBindings,reassignPadBinding} from './input/control-actions.mjs';
 export {createRoamDrive} from './driver/ai-drive.mjs';
 export {createRoamNav} from '../world/road-network/roam-nav.mjs';
 export {installPauseIcons,wheelIcon} from '../presentation/hud/pause-map.mjs';

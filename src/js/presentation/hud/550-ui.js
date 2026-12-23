@@ -115,33 +115,81 @@ function chooseGarageCar(type,deploy=false){
   if(deploy)startHomeRace();
 }
 function overlaySurface(){
+  const dialogs=[...document.querySelectorAll('dialog[open]')].filter(dialog=>!['nz-photo','ferry-film'].includes(dialog.id));
+  if(dialogs.length)return dialogs.at(-1);
+  if(bigMap?.tpOpen())return $('bigmap-tp');
   if(driveGarage)return $('quick-car');
   if(tyreMenuVisible())return $('tire-menu');
   if(assistMenuVisible())return $('assist-menu');
   if(openFlyout)return $('quick-'+openFlyout);
   if($('panel').classList.contains('open'))return $('panel');
+  if(netPanelOpen())return $('quick-net');
   if(bigMap?.isOpen())return $('bigmap');
   if($('menu').classList.contains('open'))return [...$('menu').querySelectorAll('.card,#home-screen')].find(c=>!c.classList.contains('hidden'))||null;
   return null;
 }
 function overlayFocusables(root){
-  return [...root.querySelectorAll('button,input,select,textarea')]
-    .filter(el=>!el.disabled&&el.tabIndex>=0&&el.getClientRects().length>0); // .hidden 是 display:none，矩形数为 0 即不可见
+  return [...root.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex]:not([tabindex="-1"])')]
+    .filter((el,index,all)=>all.indexOf(el)===index&&!el.disabled&&el.tabIndex>=0&&el.getClientRects().length>0&&!el.closest('[inert]'));
+}
+function focusOverlayElement(el){
+  el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function moveOverlayFocus(direction){
+  const root=overlaySurface();if(!root)return false;
+  const items=overlayFocusables(root);if(!items.length)return false;
+  const active=document.activeElement,index=items.indexOf(active);
+  if(index<0){focusOverlayElement(items[0]);return true}
+  const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+  const horizontal=direction==='left'||direction==='right',sign=direction==='left'||direction==='up'?-1:1;
+  let best=null,bestScore=Infinity;
+  for(const el of items){
+    if(el===active)continue;
+    const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    const primary=horizontal?(x-ax)*sign:(y-ay)*sign;if(primary<=4)continue;
+    const orthogonal=Math.abs(horizontal?y-ay:x-ax);
+    const score=primary+orthogonal*2.2+Math.hypot(primary,orthogonal)*.08;
+    if(score<bestScore){best=el;bestScore=score}
+  }
+  if(!best)best=items[(index+sign+items.length)%items.length];
+  focusOverlayElement(best);return true;
+}
+function adjustOverlayControl(direction){
+  if(direction!=='left'&&direction!=='right')return false;
+  const active=document.activeElement,sign=direction==='left'?-1:1;
+  if(active?.tagName==='INPUT'&&active.type==='range'){
+    try{sign<0?active.stepDown():active.stepUp()}catch{return true}
+    active.dispatchEvent(new Event('input',{bubbles:true}));return true;
+  }
+  if(active?.tagName==='SELECT'){
+    const options=[...active.options];if(!options.length)return true;
+    let index=active.selectedIndex;
+    do{index=(index+sign+options.length)%options.length}while(options[index].disabled&&index!==active.selectedIndex);
+    active.selectedIndex=index;active.dispatchEvent(new Event('change',{bubbles:true}));return true;
+  }
+  return false;
 }
 function overlayNav(e){
-  const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;
-  if(!d&&e.key!=='Home'&&e.key!=='End')return;
-  const root=overlaySurface();
-  if(!root)return;
+  const direction={ArrowDown:'down',ArrowRight:'right',ArrowUp:'up',ArrowLeft:'left'}[e.key];
+  if(!direction&&e.key!=='Home'&&e.key!=='End')return;
+  const root=overlaySurface();if(!root)return;
   const active=document.activeElement,tag=active?.tagName;
-  if(tag==='SELECT'||tag==='TEXTAREA'||(tag==='INPUT'&&active.type!=='range'))return; // 文本框/下拉：方向键留给原生行为
-  if(tag==='INPUT'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;              // 滑杆：←→ 原生调值，↑↓ 才离开
+  if(tag==='SELECT'||tag==='TEXTAREA'||(tag==='INPUT'&&active.type!=='range'))return;
+  if(tag==='INPUT'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
   e.preventDefault();
-  const items=overlayFocusables(root);
-  if(!items.length)return;
-  const i=items.indexOf(active);
-  if(i<0){items[0].focus();return} // 焦点不在浮层里（鼠标点过空白处）：从头进
-  items[d?(i+d+items.length)%items.length:e.key==='Home'?0:items.length-1].focus();
+  if(e.key==='Home'||e.key==='End'){
+    const items=overlayFocusables(root);if(items.length)focusOverlayElement(items[e.key==='Home'?0:items.length-1]);
+    return;
+  }
+  moveOverlayFocus(direction);
+}
+function confirmOverlayFocus(){
+  const root=overlaySurface();if(!root)return false;
+  const items=overlayFocusables(root);if(!items.length)return false;
+  const active=document.activeElement;
+  if(!items.includes(active)){focusOverlayElement(items[0]);return true}
+  if(active.matches('button,a[href],summary,input[type="button"],input[type="checkbox"],input[type="color"]'))active.click();
+  return true;
 }
 function bindHomePreviewPedal(){
   const pedal=$('home-audio-preview');
@@ -189,6 +237,7 @@ function bindHomePreviewPedal(){
   syncHomePreview();
 }
 function bindUI(){
+  bindControlsPanel();
   bindHomePreviewPedal();
   if(typeof createVehicleInstruments==='function')game.instruments=createVehicleInstruments($('vehicle-instruments'));
   if(typeof nzPhotoMode==='function')game.photo=nzPhotoMode();
@@ -252,7 +301,7 @@ function bindUI(){
     if(b.dataset.assistPick){const [key,val]=b.dataset.assistPick.split(':');setAssist(key,+val);closeAssistMenu(true);return}
     if(b.dataset.tireOpen!==undefined){openTireMenu(b);return} // 无值属性 dataset 是空串，不能直接判真值
     if(b.dataset.tirePick!==undefined){setTireCompound(+b.dataset.tirePick);closeTireMenu(true);return}
-    if(b.dataset.flyoutToggle){toggleFlyout(b.dataset.flyoutToggle,keyboard);return}
+    if(b.dataset.flyoutToggle){toggleFlyout(b.dataset.flyoutToggle,keyboard,b);return}
     if(b.dataset.navpoi!==undefined){navSetPOI(+b.dataset.navpoi);closeFlyout();return} // 导航面板 / 大地图点选的目的地
     const {assist,car:carType,stage,mute,quality,climate,camera:mode,tour,action}=b.dataset;
     if(assist==='motoAid'&&assistAvailable(assist)){
@@ -318,7 +367,7 @@ function bindUI(){
       case 'home-garage':openHomeGarage();break;
       case 'home-garage-close':closeHomeGarage();break;
       case 'home-start':startHomeRace();break;
-    case 'home-net':openNetPanel();break;
+    case 'home-net':openNetPanel(b);break;
     case 'start':case 'restart':if(net.roomV2&&net.state!=='racing'){openNetPanel();break}if(net.on){if(net.role==='host'&&(game.race.state==='finished'||game.race.state==='title'))netStartRace();else game.race.message(net.role==='host'?t('toast.netFinishFirst'):t('toast.netHostStarts'),1.6);break}if(typeof lessonRetry!=='undefined'&&lessonRetry){startLesson(lessonRetry.def.id);lessonRetry=null}else game.race.start();break;
       case 'resume':game.race.resume();break;
       case 'pause':game.race.pause();break;
@@ -332,9 +381,9 @@ function bindUI(){
       case 'regen-stage':if(net.on){game.race.message(t('toast.netHostTrack'),1.6);break}loadStage(game.stageIndex);game.race.start();game.race.message(game.track.roam?t('toast.roamRestart'):game.track.real?t('toast.regenReal'):t('toast.regenRandom',{n:stageSeed}),1.6);break;
       case 'apply-seed':applySeedInput();break;
       case 'next-stage':nextStage();break;
-      case 'pick-stage':toggleFlyout('stage',keyboard);break;
+      case 'pick-stage':toggleFlyout('stage',keyboard,b);break;
       case 'close-flyout':closeFlyout(keyboard);break;
-      case 'controls':$('panel').classList.contains('open')?closePanel():openPanel();break;
+      case 'controls':$('panel').classList.contains('open')?closePanel():openPanel(b);break;
       case 'close-panel':closePanel();break;
       case 'nav-clear':navClear();closeFlyout();game.race.message(t('toast.navCleared'),1.4);break;
     }
@@ -362,9 +411,42 @@ function toggleHudMap(){
   $('hud-map')?.setAttribute('aria-pressed',String(!hidden));
   return !hidden;
 }
+function backFromUI(){
+  const dialog=[...document.querySelectorAll('dialog[open]')].filter(el=>!['nz-photo','ferry-film'].includes(el.id)).at(-1);
+  if(dialog){
+    const event=new Event('cancel',{cancelable:true});
+    if(dialog.dispatchEvent(event)&&dialog.open)dialog.close();
+    return true;
+  }
+  if(bigMap?.tpOpen()){bigMap.cancelTeleport();return true}
+  if(assistMenuVisible()){closeAssistMenu(true);return true}
+  if(tyreMenuVisible()){closeTireMenu(true);return true}
+  if(openFlyout){closeFlyout(document.activeElement!==document.body);return true}
+  if(homeGarageOpen()){closeHomeGarage();return true}
+  if(netPanelOpen()){closeNetPanel();return true}
+  if($('panel').classList.contains('open')){closePanel();return true}
+  if(game.race.state==='title'){
+    if(game.audio.isPreviewing())game.audio.stopPreview();
+    return true;
+  }
+  if(game.instruments?.hud?.fold())return true;
+  toggleRacePause();return true;
+}
+function handleGamepadUI(){
+  for(const direction of ['up','down','left','right'])if(game.input.consumeUI(direction)){
+    if(!adjustOverlayControl(direction))moveOverlayFocus(direction);
+    return true;
+  }
+  if(game.input.consumeUI('confirm')){confirmOverlayFocus();return true}
+  if(game.input.consumeUI('back')){backFromUI();return true}
+  return false;
+}
 function handleShortcuts(){
+  syncControlsPanel();
   if(game.photo?.active||game.ferry?.active)return;
   if(game.ferry?.update())return;
+  if(game.input.capturing)return;
+  if(handleGamepadUI())return;
   if(driveGarage){
     if(game.input.consume('Escape')||game.input.consume('KeyV'))closeHomeGarage();
     return;
@@ -375,25 +457,21 @@ function handleShortcuts(){
     else if(game.input.consume('Enter')||game.input.consume('NumpadEnter'))applySeedInput();
     return;
   }
-  if(game.input.consume('Escape')||game.input.consume('KeyP')){
-    if(game.race.state==='title'&&game.audio.isPreviewing()){game.audio.stopPreview();return}
-    if(assistMenuVisible()){closeAssistMenu(true);return}
-    if(tyreMenuVisible()){closeTireMenu(true);return}
-    if(openFlyout)closeFlyout(document.activeElement!==document.body);
-    else if(homeGarageOpen())closeHomeGarage();
-    else if(netPanelOpen())closeNetPanel();
-    else if($('panel').classList.contains('open'))closePanel();
-    else if(game.instruments?.hud?.fold())return;
-    else toggleRacePause();
-    return;
-  }
+  if(game.input.consume('Escape')||game.input.consume('KeyP')){backFromUI();return}
   if(game.input.consume('Tab')){
     toggleRacePause();
     return;
   }
   if(game.race.state==='title'){
     if(game.input.consume('KeyM'))toggleMute();
+    if(game.input.consume('KeyH')){$('panel').classList.contains('open')?closePanel():openPanel();return}
+    if($('panel').classList.contains('open'))return;
     if(homeTab==='race'&&(game.input.consume('Enter')||game.input.consume('NumpadEnter')))startHomeRace();
+    return;
+  }
+  if(overlaySurface()){
+    if(game.input.consume('KeyM'))toggleMute();
+    if($('panel').classList.contains('open')&&game.input.consume('KeyH'))closePanel();
     return;
   }
   if(game.photo&&game.input.consume('KeyF')){game.photo.open();return}

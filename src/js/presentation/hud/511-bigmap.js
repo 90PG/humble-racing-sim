@@ -620,10 +620,16 @@ function buildBigMap(){
     transferProgress=null;
     showProgress();
   }
-  const tpHide=()=>{tpEl.classList.add('hidden');selection=null;invalidate()};
+  let tpOpener=null;
+  const tpHide=(restoreFocus=false)=>{
+    tpEl.classList.add('hidden');selection=null;invalidate();
+    const opener=tpOpener;tpOpener=null;
+    if(restoreFocus&&opener?.isConnected)opener.focus({preventScroll:true});
+  };
   const tpRide=$('bigmap-tp-mtb');
   const tpShow=pick=>{
     cancelTransfer();
+    if(tpEl.classList.contains('hidden'))tpOpener=document.activeElement;
     const park=game.track.park&&ROAM?.pois[pick.poiIndex]?.model==='makarapeak';
     selection={...pick,park,track:game.track};
     const onBike=game.car.spec?.bicycle;
@@ -638,6 +644,7 @@ function buildBigMap(){
     $('bigmap-tp-yes').classList.toggle('hidden',!game.race.canTeleport());
     tpEl.classList.remove('hidden');
     positionSelection(w2c(pick.point));
+    $('bigmap-tp-no').focus({preventScroll:true});
   };
   $('bigmap-tp-yes').addEventListener('click',()=>transferTo(false));
   tpRide?.addEventListener('click',()=>transferTo(true));
@@ -701,7 +708,7 @@ function buildBigMap(){
     navSetTarget(x,z,trName(pick.label),false,pick.poiIndex??-1,y,pick.track===game.track&&pick.index>=0?pick.index:-1,pick.region||null);
     syncNavCancel();
   });
-  $('bigmap-tp-no').addEventListener('click',tpHide);
+  $('bigmap-tp-no').addEventListener('click',()=>tpHide(true));
   // —— 取消导航（点地标导航的撤销入口，此前只藏在导航/帮助面板里，开车时不可发现）：
   // 按钮在导航激活期间常驻画布下方；再点一次已选中的目的地地标同样取消（切换语义，同低音提示）
   const navBtn=document.createElement('button');
@@ -1163,6 +1170,8 @@ function buildBigMap(){
       if(raf){cancelAnimationFrame(raf);raf=0}
     },
     status(message){coordFail(message);syncNavCancel()},
+    tpOpen(){return !tpEl.classList.contains('hidden')},
+    cancelTeleport(){tpHide(true)},
     isOpen(){return !wrap.classList.contains('hidden')}
   };
   // 开发态卫星底图开关（状态进 localStorage；非城市赛段只是不画，其余逻辑不受影响）

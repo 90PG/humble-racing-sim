@@ -1,0 +1,33 @@
+<aside class="panel controls-panel" id="panel" aria-labelledby="controls-title">
+  <div class="panel-head"><h2 id="controls-title" data-i18n="controls.title">操作与按键</h2><button class="btn" data-action="close-panel" data-i18n="help.close">关闭</button></div>
+  <div id="controls-pane">
+    <section class="controls-section" aria-labelledby="pad-bindings-title">
+      <div class="controls-heading"><div><h3 id="pad-bindings-title" data-i18n="controls.pad">手柄映射</h3><output id="pad-status" data-i18n="controls.disconnected">未检测到手柄</output></div><button class="btn" id="pad-reset" data-pad-reset data-i18n="controls.reset">恢复默认</button></div>
+      <p class="controls-help" id="pad-others" hidden></p>
+      <div class="pad-layout">
+        <figure class="pad-diagram-box" id="pad-diagram-box" hidden>
+          <div class="pad-diagram-head" id="pad-family"></div>
+          <div id="pad-diagram"></div>
+          <figcaption class="controls-help" id="pad-note"></figcaption>
+        </figure>
+        <div class="pad-settings">
+          <p class="controls-help" data-i18n="controls.help">选中要改的操作，再按键或推摇杆。按手柄返回键或 Esc 取消。</p>
+          <div id="pad-bindings"></div>
+          <p id="controls-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+    <section class="controls-section" aria-labelledby="menu-bindings-title">
+      <h3 id="menu-bindings-title" data-i18n="controls.menu">菜单操作</h3>
+      <div class="controls-grid" id="menu-bindings"></div>
+    </section>
+    <details class="controls-section controls-details">
+      <summary data-i18n="controls.keyboard">键盘说明</summary>
+      <div id="keyboard-bindings"></div>
+    </details>
+    <details class="controls-section controls-details">
+      <summary data-i18n="controls.tips">游玩提示与触屏</summary>
+      <div class="controls-tips"><p data-i18n-html="help.tips"></p><h4 data-i18n="help.touch.label">触屏</h4><p data-i18n="help.touch">左下方向按钮转向，右侧踏板控制油刹。空白区域可拖拽观察，双击回正。</p></div>
+    </details>
+  </div>
+</aside>

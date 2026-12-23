@@ -2,6 +2,7 @@ import {assistLevel, SETUP_FIELDS, defaultSetup, UPGRADE_MAXES, defaultUpgrades}
 import {clamp} from '../simulation/math.mjs';
 import {rearWingFits} from '../simulation/vehicle-dynamics/rear-wings.mjs';
 import {t} from '../infrastructure/i18n/index.mjs';
+import {normalizePadBindings} from './input/control-actions.mjs';
 
 // 车库默认顺序 = 分组（car-catalog CAR_GROUPS）→ 品牌代称序（CAR_BRAND_ORDER）→ 车系年代，
 // 不按模型添加顺序。对手车队与切车循环都按本表顺次取，重排后天然同级同品牌。
@@ -43,6 +44,7 @@ function defaults(touch){
     autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
+    padBindings:normalizePadBindings(),
     stageV2:true, assistV2:true, tireOemV2:true, fitWheelsV2:true,
   };
 }
@@ -119,6 +121,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
   if(Number.isFinite(s.touchSteer)) d.touchSteer=clamp(s.touchSteer,.8,1.2);
   if(Number.isInteger(s.stage) && s.stage>=0 && s.stage<stageCount) d.stage=s.stage;
   if(typeof s.netName==='string') d.netName=s.netName.replace(/\s+/g,' ').trim().slice(0,12)||d.netName;
+  d.padBindings=normalizePadBindings(s.padBindings);
 
   for(const id of CAR_ORDER){
     const setup = d.setup[id]=defaultSetup();
