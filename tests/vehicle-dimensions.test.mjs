@@ -851,7 +851,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['c6z06','vipervx',...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['c6z06','vipervx',...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,'gt93',...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman987','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -2249,7 +2249,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['m3g80',860,1077],['sq7',978,1095],['x6mf96',890,1086],['x7g07',874,1172],
     ['f458italia',1094,783],['f458speciale',1127,794],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
-    ['gt93',965,1005],['tour01',816,1169],['r32',947.5,982.5,450],['sport95',949,1006],['r34',930,1005,450],['r35',955,920,450],['saloon03',840,1124],['grs184',800,1190],['majesta04',875,1225],['f60jcw',836,793],
+    ['gt93',965,1005,524],['tour01',816,1169],['r32',947.5,982.5,450],['sport95',949,1006],['r34',930,1005,450],['r35',955,920,450],['saloon03',840,1124],['grs184',800,1190],['majesta04',875,1225],['f60jcw',836,793],
     ['cl7',958,1042],['r53',642,546],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828],
     ['c6z06',920,855],['vipervx',910,1043],['gt86',845,825],['gr86',865,825],['cayman987',1014.5,942.5],['rx8',830,905],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],['focusrs',940,803],
@@ -2281,7 +2281,9 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       });
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
-    if(['r32','r34','r35'].includes(id)||id==='focusrs'||id==='gtir'||id==='x7g07'||id==='c6z06'||id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
+    // Only the Supra has a 24-triangle allowance for the flares and their lower returns.
+    if(id==='gt93')assert.ok(faces<=target,id+' body triangles '+faces);
+    else if(['r32','r34','r35'].includes(id)||id==='focusrs'||id==='gtir'||id==='x7g07'||id==='c6z06'||id==='vipervx'||id==='cayman987'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
   }
 });
 
@@ -2546,6 +2548,273 @@ test('a bare GT Limited still has a continuous boot lid and traffic always keeps
   }finally{
     game.settings.appearance=before;
     player.syncWing('gt86');
+  }
+});
+
+test('Supra A80 glazing, mirror and lamps line up with the four-view drawing',()=>{
+  const {shell,paint,roof}=models.gt93,{head,center}=shell.userData.headlamps;
+  const {frontIndicator}=CAR_SHAPES.gt93;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const cast=(origin,direction)=>{
+    ray.set(new T.Vector3(...origin),new T.Vector3(...direction).normalize());
+    const [hit]=ray.intersectObject(shell);
+    assert.ok(hit,'open Supra panel at '+origin);
+    return hit;
+  };
+  // Original, unscaled Toyota-Supra-JZA80/top.png. The nose is on the left.
+  const px=1264/4.520,axle=12+px*2.240;
+  const plan=(u,v)=>cast([(v-285)/px,2,(axle-u)/px],[0,-1,0]).object.material;
+  const glass=plan(520,285);
+  assert.ok(glass!==paint&&glass!==roof);
+  assert.equal(plan(386,285),paint);
+  assert.equal(plan(420,285),glass);
+  assert.equal(plan(875,285),roof);
+  assert.equal(plan(912,285),glass);
+  assert.equal(plan(1130,285),glass);
+  assert.equal(plan(1170,285),paint);
+  const mirrors=new T.Box3().setFromObject(shell.getObjectByName('Mirror housings'),true);
+  const sidePx=z=>639-z*709/2.55;
+  assert.ok(Math.abs(sidePx(mirrors.max.z)-537)<9&&Math.abs(sidePx(mirrors.min.z)-592)<9);
+  assert.ok(Math.abs(317+mirrors.max.x*517/1.81-590)<6);
+  for(const side of [-1,1]){
+    assert.equal(plan(435,285+side*128),glass,'cowl wraps back towards the A-pillar');
+    assert.equal(plan(1055,285+side*153),glass,'hatch widens behind the roof');
+    assert.equal(plan(1044,285+side*176),roof);
+    assert.equal(plan(65,285+side*123),head);
+    assert.equal(plan(99,285+side*182),head,'headlamp wraps over the fender');
+    const front=(x,y)=>cast([side*x,y,3],[0,0,-1]);
+    const beam=front(center.x,center.y);
+    assert.equal(beam.object.material,head);
+    mm(beam.point.z,center.z*1000,'Supra headlamp anchor');
+    const signal=front(...frontIndicator);
+    assert.equal(signal.object.material,head);
+    mm(signal.point.z,frontIndicator[2]*1000,'Supra front indicator');
+    // Low rear three-quarter and front three-quarter rays just inside the arch.
+    for(const [h,z,dx,dy,dz] of [[.615,.275,-.3,.065,1],[.365,1.44,-.6,0,-1]]){
+      const liner=cast([side*1.2,h,z],[side*dx,dy,dz]);
+      assert.equal(liner.object,shell.children[1],'line of sight through front wheel well');
+    }
+  }
+});
+
+test('Supra arches flare relative to the narrowest part of the door',()=>{
+  const body=models.gt93.shell.children[0];
+  body.updateWorldMatrix(true,false);
+  const p=body.geometry.attributes.position.clone().applyMatrix4(body.matrixWorld);
+  // The top drawing has a 10.5 px change in average half-width over a
+  // 1264 px car. Anchor the two crests to the catalogue width, not the mirrors.
+  const flare=10.5*4520/1264;
+  const sections=[1.55,.916,.55,0,-.60,-.96,-1.123,-1.60].map(z=>outerPaintSection(p,z));
+  for(const i of [0,1]){
+    const [nose,front,a,b,waist,c,rear,tail]=sections.map(pair=>1000*pair[i].width);
+    for(const crest of [front,rear]){
+      assert.ok(Math.abs(crest-905)<.1,'Supra arch width '+crest);
+      assert.ok(Math.abs(crest-waist-flare)<1,'Supra flare '+(crest-waist));
+    }
+    assert.ok(nose<front-6&&front>a&&a>b&&b>waist&&waist<c&&c<rear&&tail<rear-6);
+  }
+});
+
+test('Supra door and upper shoulder each stay planar between the wheel arches',()=>{
+  const body=models.gt93.shell.children[0],ray=new T.Raycaster();
+  body.updateWorldMatrix(true,false);
+  // Sweep both sides of the old mid-door fold, below and above the waistline.
+  for(const sign of [-1,1]){
+    for(const h of [.29,.52,.67,.737]){
+      let normal;
+      for(const z of [-.55,-.33,-.17,0,.21,.45,.56]){
+        ray.set(new T.Vector3(2*sign,h,z),new T.Vector3(-sign,0,0));
+        const hit=ray.intersectObject(body)[0];
+        assert.ok(hit,'Supra door gap at '+[sign,h,z]);
+        normal??=hit.face.normal;
+        assert.ok(normal.dot(hit.face.normal)>.999999,'Supra door kink at '+[sign,h,z]);
+      }
+    }
+  }
+});
+
+test('Supra nose clears the far headlamp in the high front view and the lip reaches both arches',()=>{
+  const {shell,paint}=models.gt93,{head}=shell.userData.headlamps;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    // At u=125 of photo 15 (960 px wide), rows 313, 352 and 405 hit sky,
+    // lens and paint. Intersect those rays with z=1.95 m in car space.
+    const eye=new T.Vector3(side*3.02866,1.45445,6.40261);
+    function oblique(x,y){
+      ray.set(eye,new T.Vector3(-side*x,y,1.95).sub(eye).normalize());
+      return ray.intersectObject(shell)[0];
+    }
+    assert.ok(!oblique(.57803,.74832),'hood projects into the sky above the far lamp');
+    assert.ok(oblique(.57863,.62479)?.object.material===head,'far light clipped by fender');
+    assert.ok(oblique(.57946,.45581)?.object.material===paint,'missing return under lamp');
+    function profile(y,z){
+      ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+      return ray.intersectObject(shell)[0];
+    }
+    // The light sweeps over the nose. The sill-coloured bottom of the
+    // front bumper used to interrupt the black lip ahead of each tyre.
+    assert.ok(profile(.610,1.880)?.object.material===head);
+    assert.ok(profile(.615,1.838)?.object.material===paint);
+    assert.ok(!profile(.665,2.025),'high spot at the end of the hood');
+    for(const [y,z] of [[.210,1.720],[.240,1.690]])assert.ok(profile(y,z)?.object===shell.children[1]);
+    assert.ok(profile(.270,1.690)?.object.material===paint);
+    // Line of sight from the rear three-quarter view in photo 03 with the wheels removed.
+    const rear=new T.Vector3(side*14.6085,.9009,-10.1375);
+    ray.set(rear,new T.Vector3(side*.87535,.55167,1.570).sub(rear).normalize());
+    assert.ok(ray.intersectObject(shell)[0]?.object===shell.children[1],'gap through front wheel well');
+  }
+});
+
+test('Supra front intakes sit behind the lip and the rear plate has a lower ledge',()=>{
+  const {shell,paint}=models.gt93;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    function at(x,y,sign=1){
+      ray.set(new T.Vector3(side*x,y,sign*3),new T.Vector3(0,0,-sign));
+      const [hit]=ray.intersectObject(shell);
+      assert.ok(hit,'open bumper at '+[x,y,sign]);
+      return hit;
+    }
+    const lip=at(.055,.493),mouth=at(.055,.361);
+    assert.ok(lip.object.material===paint);
+    assert.equal(mouth.object.material.color.getHex(),0x0b1016);
+    assert.ok(lip.point.z-mouth.point.z>.045,'central opening flush with the nose');
+    for(const [x,y] of [[.403,.365],[.590,.446],[.650,.345]])assert.ok(at(x,y).object===mouth.object);
+    for(const [x,y] of [[.408,.316],[.510,.398],[.612,.477],[.690,.417]])assert.ok(at(x,y).object.material===paint);
+    assert.ok(mouth.point.z-at(.629,.423).point.z>.115,'outboard air ducts too far forward');
+    const plateWell=at(.290,.645,-1),ledge=at(.315,.453,-1),heel=at(.315,.400,-1);
+    assert.ok([plateWell,ledge,heel].every(h=>h.object.material===paint));
+    assert.ok(plateWell.point.z-ledge.point.z>.020,'plate extends through the bumper');
+    assert.ok(heel.point.z>ledge.point.z,'lower bumper does not turn back under the plate');
+    assert.ok(at(.740,.440,-1).point.z>at(.665,.392,-1).point.z+.08,'flat outer bumper');
+  }
+});
+
+test('Supra quarter window and hatch follow the side drawing on both sides of the C-pillar',()=>{
+  const {shell,paint,roof}=models.gt93;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster(),px=709/2.55;
+  for(const side of [-1,1]){
+    // Native side.png coordinates. The axle midpoint is at u=639, ground at v=369.
+    function cast(u,v){
+      ray.set(new T.Vector3(side*2,(369-v)/px,(639-u)/px),new T.Vector3(-side,0,0));
+      const [hit]=ray.intersectObject(shell);
+      assert.ok(hit,'open panel at '+[side,u,v]);
+      return hit;
+    }
+    const glass=cast(850,84).object.material;
+    assert.ok(glass!==paint&&glass!==roof);
+    const isGlass=(u,v)=>cast(u,v).object.material===glass;
+    for(const [u,v] of [[912,92],[906,104],[893,110]])assert.ok(isGlass(u,v),'short quarter window at '+[u,v]);
+    for(const [u,v] of [[920,91],[913,104],[898,115]])assert.ok(!isGlass(u,v),'wide quarter window at '+[u,v]);
+    // Probe both sides of each drawn edge. The lower edge used to rise
+    // almost to the roofline as it approached the stock wing.
+    for(const [u,top,bottom] of [[935,38,52],[990,50.5,71],[1046,64.5,89],[1094,77.5,96.5]]){
+      for(const v of [top+3,bottom-3])assert.ok(isGlass(u,v),'thin rear glass at '+[u,v]);
+      assert.ok(!isGlass(u,bottom+3),'low rear glass at '+u);
+    }
+    const pillar=cast(925,88);
+    assert.ok(pillar.object.material===paint||pillar.object.material===roof);
+    for(const [u,v] of [[932,74],[967,90],[985,101],[1020,107]]){
+      const hit=cast(u,v);
+      assert.equal(hit.object.material,pillar.object.material);
+      assert.ok(hit.face.normal.dot(pillar.face.normal)>.99999,'diagonal fold in C-pillar at '+[u,v]);
+    }
+  }
+});
+
+test('Supra tail lenses follow the depth and angle of the rear panel',()=>{
+  const {shell,paint}=models.gt93;
+  const {rearIndicator}=CAR_SHAPES.gt93;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  const bezel=shell.children.find(o=>o.material?.color?.getHex()===0x0b1016);
+  assert.ok(bezel,'missing dark lamp housing');
+  for(const side of [-1,1]){
+    function rear(x){
+      ray.set(new T.Vector3(side*x,.794,-3),new T.Vector3(0,0,1));
+      return ray.intersectObject(shell);
+    }
+    for(const x of [.317,.420,.522])assert.equal(rear(x)[0].object,bezel);
+    // The old first three lenses were on one flat plate. Require increasing
+    // sweep, with each lens parallel to its own backing and the rear panel.
+    let last,previousStep=.005;
+    for(const [x,u] of [[.266,1250],[.369,1246],[.471,1240],[.573,1229]]){
+      const hits=rear(x),lens=hits[0],seat=hits.find(h=>h.object===bezel);
+      const panel=hits.find(h=>h.object.material===paint);
+      assert.equal(lens.object.material,player.tail);
+      const planU=12+(2.240-lens.point.z)*1264/4.520;
+      assert.ok(Math.abs(planU-u)<2,'lamp at x='+x+' projects to '+planU+' instead of '+u);
+      assert.ok(seat&&panel&&seat.point.z>lens.point.z&&panel.point.z>seat.point.z);
+      assert.ok(panel.point.z-lens.point.z<.005);
+      assert.ok(lens.face.normal.dot(seat.face.normal)>.99999&&seat.face.normal.dot(panel.face.normal)>.99999);
+      // Check the circle in 3D. A round rear projection can hide a stretched
+      // octagon when the lens turns around the side of the car.
+      const positions=lens.object.geometry.attributes.position,ring=new Set();
+      for(let i=0;i<positions.count;i++){
+        const p=new T.Vector3().fromBufferAttribute(positions,i).applyMatrix4(lens.object.matrixWorld);
+        if(Math.abs(p.x-side*x)>.05)continue;
+        ring.add(p.toArray().join(','));
+        assert.ok(Math.abs(p.distanceTo(lens.point)-.046)<.00002,'distorted lens at '+x);
+      }
+      assert.equal(ring.size,8);
+      if(last){
+        const step=lens.point.z-last.z;
+        assert.ok(step>previousStep,'tail sweep does not increase towards the fender at '+x);
+        previousStep=step;
+      }
+      last=lens.point;
+      ray.set(new T.Vector3(last.x,2,last.z),new T.Vector3(0,-1,0));
+      assert.equal(ray.intersectObject(shell)[0].object.material,player.tail,'wing covers lens '+x);
+    }
+    mm(side*last.x,rearIndicator[0]*1000,'Supra rear indicator x');
+    mm(last.y,rearIndicator[1]*1000,'Supra rear indicator height');
+    mm(last.z,rearIndicator[2]*1000,'Supra rear indicator depth');
+  }
+});
+
+test('Supra tail housings stay inside the two drawn arcs with the factory wing fitted',()=>{
+  const {shell}=models.gt93;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  // Native top.png scan lines, measured independently on each side. Test
+  // both edges of the visible assembly, including the gaps between lenses.
+  const inLamp=(u,v)=>{
+    const scale=4.520/1264;
+    ray.set(new T.Vector3((v-285)*scale,2,2.240-(u-12)*scale),new T.Vector3(0,-1,0));
+    const [hit]=ray.intersectObject(shell);
+    return hit?.object.material.color.getHex()===0x0b1016||hit?.object.material===player.tail;
+  };
+  for(const [row,start,end] of [
+    [114,1215,1233],[124,1218,1237],[139,1224,1242],[154,1233,1246],[184,1239,1251],[209,1244,1254],
+    [343,1245,1257],[373,1242,1255],[403,1236,1250],[418,1229,1247],[443,1221,1239],[458,1216,1231]
+  ]){
+    assert.ok(inLamp(start+4,row)&&inLamp(end-4,row),'short lamp at row '+row);
+    assert.ok(!inLamp(start-4,row)&&!inLamp(end+4,row),'lamp overrun at row '+row);
+  }
+});
+
+test('Supra lamp brow, rear shoulder and bumper each stay flat across triangulation',()=>{
+  const {shell,paint}=models.gt93;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  for(const side of [-1,1]){
+    function normal(origin,direction){
+      ray.set(new T.Vector3(...origin),new T.Vector3(...direction));
+      const [hit]=ray.intersectObject(shell);
+      assert.equal(hit.object.material,paint);
+      return hit.face.normal;
+    }
+    const above=(x,z)=>normal([side*x,2,z],[0,-1,0]);
+    const outside=(h,z)=>normal([side*2,h,z],[-side,0,0]);
+    const brow=above(.438,1.911);
+    assert.ok(brow.dot(above(.61,1.788))>.99999);
+    assert.ok(brow.dot(above(.505,1.611))<.9,'distinct fold at the hood');
+    assert.ok(outside(.76,-1.907).dot(outside(.805,-1.94))>.99999);
+    assert.ok(outside(.49,-1.86).dot(outside(.44,-1.978))>.99999);
   }
 });
 

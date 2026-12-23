@@ -1,25 +1,14 @@
-// Toyota Supra（A80）。
-// 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
+// 1993 Toyota Supra RZ JZA80 · reference/blueprints/Toyota-Supra-JZA80/
+import {supraMesh,supraRoofline,supraSideGlass} from '../supra-mesh.mjs';
 
 export default {
   gt93:{
-    rimColor:0xadb3b8,sideTaper:.058,sill:.195,frontSill:.15,rockerHeight:.157,archLiners:true,archMargin:.026,
-    body:[[-2.28,.68,.915],[-1.835,.905,.93,.155,.221],[.795,.905,.875,.107,.166],
-      [1.293,.905,.847,.089,.138],[1.736,.905,.755,.049,.046],[2.24,.71,.54]],
-    rearProfile:{curve:[.228,.073],corner:.243,followShoulder:true,
-      rows:[[.915,.078],[.709,.054],[.655,0],[.397,.016],[.285,.092]]},
-    noseSlope:[.065,.246],valanceInset:.028,
-    noseEdge:[[0,2.24],[.425,2.24],[.618,2.18],[.765,2.077],[.868,1.996]],
-    cabin:[[.875,.768,-1.835,.795,.75,.93],[1.275,.558,-.839,.015,.566,1.228]],
-    roofline:[[.795,.875],[.033,1.204],[-.19,1.263],[-.409,1.275],[-.646,1.258],
-      [-.878,1.22],[-1.835,.93]],
-    glassRoof:[0,5],roofBevel:[.051,.026],glassBow:[.173,.092],rearGlassHalfWidth:.524,
-    sideGlass:[[.644,.887],[.078,1.143],[-.132,1.194],[-.341,1.206],[-.564,1.187],
-      [-.824,1.118],[-.969,1.052],[-.988,.994],[-.928,.952],[-.77,.932]],
-    // 拱形翼从中央到支座的截面 [横向中心, 高, 半宽, 半厚, 后沿 Z, 前沿 Z]。
-    wingArch:[[.298,1.211,0,.017,-2.175,-1.969],[.475,1.194,.007,.021,-2.155,-1.939],
-      [.555,1.155,.016,.016,-2.105,-1.886],[.592,1.102,.023,.007,-2.053,-1.837],
-      [.624,.91,.051,0,-2.011,-1.617]]
+    mesh:supraMesh,roofline:supraRoofline,sideGlass:supraSideGlass,
+    rimColor:0xadb3b8,sill:.164,frontSill:.180977,archLiners:true,headIntensity:.42,paintRoughness:.43,
+    body:[[-2.28,.391529,.699159],[-1.61,.905,.907,.17,.182],[.71,.901,.882],[2.24,.400806,.493677]],
+    cabin:[[.8461,.7674,-1.725,.5021,.7367,.9066],[1.275,.492987,-.824022,.017,.569777,1.180307]],
+    windscreen:[.894024,.747,.811112,1.275],
+    headCenter:[.51,.607,2.017604],frontIndicator:[.645,.57,1.982188],
+    rearIndicator:[.573,.794,-2.11193],indicatorSize:[.062,.03]
   },
-  // JZX100  https://drawingdatabase.com/toyota-chaser-1996/，低翼与前杠按 1998 年 8 月目录。
 };
