@@ -1102,10 +1102,10 @@ export function createPowertrain(context){
       wdF:.54,bal:.047,tw:1.595,axleTracks:[1.59,1.6],rollF:.55,
       tyreW:[255,285],tyreProfile:[[40,20],[35,20]],tire:5,frontDrive:.32,
       diff:{centre:{preload:95,lock:.48,coast:.12},rear:{preload:70,lock:.38,coast:.16}},
-      maxRpm:7200,redline:7000,shiftUp:6850,shiftDn:2950,idleRpm:750,launchRpm:4250,pedalRate:16,shiftTime:.075,boostRate:6.2,
+      maxRpm:7200,redline:7000,shiftUp:6850,shiftDn:2950,idleRpm:750,launchRpm:4500,pedalRate:16,shiftTime:.075,boostRate:6.2,
       gears:[4.056,2.301,1.595,1.248,1.001,.796],final:3.7,reverseRatio:3.383*3.7,
-      // 08MY 日规三挡轮上功率与路试拟合，轮端和发动机侧惯量分开计算。见 reference/gt-r-powertrains.md。
-      wheelInertia:2.3,engineInertia:.40,driveEfficiency:.885,
+      // 08MY 日规三挡轮上功率与首发零百拟合，按日规路试的 4500 rpm 起步。见 reference/gt-r-powertrains.md。
+      wheelInertia:2.3,engineInertia:.25,driveEfficiency:.885,
       // VR38DETT：取 NISMO 对比图中 08MY 纯正曲线的形状，按日规首发版的扭矩平台与峰值校准。
       torqueCurve:[[750,197],[1200,312],[1400,335],[1600,365],[1800,424],[2000,483],[2200,513],[2400,534],[2600,556],[2800,574],[3000,584],[3200,588],[5200,588],[5400,586],[5600,581],[5800,571],[6000,557],[6200,542],[6400,526.7],[6600,509],[6800,493],[7000,478],[7200,425]],
       topSpeed:310/3.6,aeroDownforce:.00029,aeroDrag:.000244,suspK:68700,suspD:5190,travel:.105
