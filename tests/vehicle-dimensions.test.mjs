@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp,trafficMeshes} from '../src/js/application/runtime.mjs';
+import {nc1Mesh,nc2Mesh,nc3Mesh} from '../src/js/simulation/vehicle-dynamics/nc-mesh.mjs';
 import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
 import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
 import {buildSpokeRim} from '../src/js/presentation/three-renderer/car-body.mjs';
@@ -4101,6 +4102,9 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
     body.updateWorldMatrix(true,false);
     for(let i=0;i<position.count;i+=3){
       const n=j=>new T.Vector3().fromBufferAttribute(normal,i+j);
+      // Only the horizontal NC lid rolls continuously. Keep the flanks flat.
+      if(ncModels.includes(id)&&[0,1,2].every(j=>position.getZ(i+j)<=-1.244&&
+          Math.abs(position.getX(i+j))<.611&&position.getY(i+j)>.847&&n(j).y>.94))continue;
       assert.ok(n(0).equals(n(1))&&n(0).equals(n(2)),id+' softened paint');
     }
     const shape=CAR_SHAPES[id];
@@ -4207,6 +4211,65 @@ test('NC quarter panels follow both sides of the factory plan without rescaling 
   }
 });
 
+test('NC rear deck meets the closed top without moving the arches or lamp vertices',()=>{
+  for(const [i,id] of ncModels.entries()){
+    const original=[nc1Mesh,nc2Mesh,nc3Mesh][i],{mesh}=CAR_SHAPES[id];
+    assert.deepEqual(mesh.tail,original.tail);
+    const moved=[];
+    for(let k=0;k<original.xyz.length;k+=3){
+      const before=original.xyz.slice(k,k+3);
+      if(before.some((v,j)=>v!==mesh.xyz[k+j]))moved.push(before);
+    }
+    assert.deepEqual(moved,[[582,950,-1350],[-582,950,-1350]],id+' only the soft-top landing moves');
+    const car=makeCar(id,true);
+    car.softTop.toggle();
+    const roof=car.softTop.group;
+    const rear=new T.Box3().setFromObject(roof.getObjectByName('NC rear glass'),true);
+    const size=rear.getSize(new T.Vector3());
+    assert.ok(Math.abs(size.y/size.z-.65)<.01,id+' rear pane pitch');
+    const ray=new T.Raycaster();
+    for(const x of [-.5,0,.5]){
+      ray.set(new T.Vector3(x,2,-1.244),new T.Vector3(0,-1,0));
+      const [cloth]=ray.intersectObject(roof,true);
+      ray.ray.origin.z=-1.246;
+      const [lid]=ray.intersectObject(car.models[id].shell.children[0]);
+      assert.ok(Math.abs(cloth.point.y-lid.point.y)<.001&&Math.abs(lid.point.y-.934)<.001);
+    }
+  }
+});
+
+test('NC soft top switches instantly with door and rear glass and clears helmet and roll hoops',()=>{
+  for(const id of ncModels){
+    const car=makeCar(id,true),{shell,driver}=car.models[id];
+    const roof=car.softTop;
+    assert.equal(roof.closed,false);
+    assert.equal(roof.toggle(),true);
+    const top=roof.group;
+    assert.equal(top.parent.userData.hideInHoodView,true);
+    assert.ok(top.getObjectByName('NC door glass').material.transparent);
+    assert.ok(top.getObjectByName('NC rear glass').material.transparent);
+    shell.updateMatrixWorld(true);
+    const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+    function clearance(x,y,z){
+      ray.set(new T.Vector3(x,2,z),down);
+      const [hit]=ray.intersectObject(top,true);
+      assert.ok(hit&&hit.point.y>y+.004,id+' clearance at '+[x,y,z]);
+    }
+    for(const x of [-.418,-.184,.184,.418])clearance(x,1.137,-.881);
+    driver.group.traverse(o=>{
+      if(o.material!==driver.helmet)return;
+      const p=o.geometry.attributes.position;
+      for(let i=0;i<p.count;i++)clearance(p.getX(i),p.getY(i),p.getZ(i));
+    });
+    assert.equal(roof.toggle(),false);
+    assert.equal(top.visible,false);
+    roof.toggle();
+    assert.equal(roof.group,top);
+    assert.equal(top.visible,true);
+  }
+  assert.equal(models.na6.shell.softTop,undefined);
+});
+
 test('NC windscreen follows the side elevation and meets both sides of the cowl',()=>{
   const ray=new T.Raycaster();
   for(const [i,id] of ncModels.entries()){
@@ -4302,7 +4365,15 @@ test('NC arches, doors, boot lid and bumper keep continuous facets with sharp sh
       assert.ok(front.angleTo(edge(.775,.7).face.normal)<.0001,id+' front arch to A-pillar');
       const rise=top(0,1.165).point.y-top(.315,1.165).point.y;
       assert.ok(rise>.02&&rise<.035,id+' raised bonnet centre');
-      plane([.025,.26,.5].flatMap(x=>[-1.5,-1.8].map(z=>top(x,z))));
+      // Transverse bands stay level. The fall increases towards the lights.
+      let last=0;
+      for(const [z,y] of [[-1.35,.929],[-1.6,.912],[-1.8,.887],[-1.89,.863]]){
+        const band=[.025,.26,.5].map(x=>top(x,z));
+        const normal=plane(band);
+        assert.ok(-normal.z>last&&band.every(h=>Math.abs(h.point.y-y)<.004),id+' lid at '+z);
+        last=-normal.z;
+      }
+      plane([top(.635,-1.42),top(.6,-1.56),top(.567,-1.74),top(.544,-1.86)]);
       plane([.02,.18,.29,.32].map(x=>hit(s*x,.60,-3,0,0,1)));
       plane([.02,.18,.29,.32].map(x=>hit(s*x,.50,-3,0,0,1)));
     }

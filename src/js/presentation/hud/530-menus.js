@@ -256,6 +256,21 @@ function assistAvailable(key){
   const spec=CAR_SPECS[settings.car];
   return !spec?.bicycle&&(key!=='motoAid'||!!spec?.bike);
 }
+function toggleSoftTop(){
+  const roof=game.car?.softTop;
+  if(!roof||flying)return;
+  const closed=roof.toggle();
+  syncRoofButton();
+  game.race.message(t(closed?'toast.roof.closed':'toast.roof.open'),1.3);
+}
+function syncRoofButton(){
+  const button=$('hud-roof'),roof=game.car?.softTop;
+  const visible=!!roof&&!flying;
+  if(button.classList.contains('hidden')===visible)button.classList.toggle('hidden',!visible);
+  if(!visible||button.classList.contains('on')===roof.closed)return;
+  button.classList.toggle('on',roof.closed);
+  button.setAttribute('aria-pressed',String(roof.closed));
+}
 function syncPopupButton(){
   const button=$('hud-popups'),lights=game.car?.popups;
   const visible=!!lights&&!flying;
@@ -283,6 +298,7 @@ function toggleRsDrift(){
 }
 function syncSettings(){
   syncPopupButton();
+  syncRoofButton();
   const driftButton=$('hud-rs-drift'),available=rsDriftAvailable();
   if(!available&&game.car)game.car.rsDrift=false;
   const drift=available&&!!game.car.rsDrift;

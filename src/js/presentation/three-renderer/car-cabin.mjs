@@ -3,6 +3,7 @@
 import {T} from "./three-context.mjs";
 import {lerp,clamp} from "../../simulation/math.mjs";
 import {carQuad,carFacets,carMeshPart,vehicleParts} from "./car-mesh-kit.mjs";
+import {ncSoftTop} from './nc-soft-top.mjs';
 import {carCowl} from "./car-profiles.mjs";
 
 export function carCabinCorners([y,w,rear,front,rearWidth=w,rearY=y]){
@@ -335,6 +336,7 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint){
     return;
   }
   buildFramedWindscreen(cabin,shape,trim,glass,paint);
+  if(shape.softTop)parent.softTop=ncSoftTop(cabin,glass);
   if(shape.mesh)return;
   const [back,,w]=shape.cockpit,rearY=shape.cabin[0][5];
   const {loft,panel,finish}=vehicleParts(cabin);

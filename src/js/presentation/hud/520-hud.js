@@ -122,6 +122,7 @@ let nextDrivingMap=0,nextOverview=0;
 function updateHUD(){if(!game.race||!game.car)return;
   const folded=game.instruments?.hud?.folded,now=performance.now();
   syncPopupButton();
+  syncRoofButton();
   updateHudDistrict(now);if(!folded)updateHudGeo(now);const sp=game.car.spec||CAR_SPECS.c6z06,carTag=tOr('car.'+sp.id+'.tag',sp.tag),isLoop=!!(game.track&&game.track.loop),roam=!!(game.track&&game.track.roam),outLap=!!(isLoop&&game.race.outLap);if(!roam){
   const curT=outLap?0:isLoop?Math.max(0,game.race.time-(game.race.lapStart||0)):(game.race.time+game.race.penalty),best=bestTime();
   hudTxt($('timing-label'),(isLoop?(outLap?t('hud.outlap'):t('hud.lap',{lap:game.race.lap||1})):t('hud.stageTime'))+' · '+carTag);

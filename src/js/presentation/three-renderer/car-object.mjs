@@ -238,6 +238,7 @@ function makeCar(initialType,lite=false){
       if(popups&&this.type!==t)popups.up=popups.autoUp;
       if(this.type!==t)this.rsDrift=false;
       this.popups=popups;
+      this.softTop=models[t].shell.softTop;
       this.type=t;
       this.spec=sp;
       this.steerAngle=clamp(this.steerAngle,-sp.maxSteer,sp.maxSteer);

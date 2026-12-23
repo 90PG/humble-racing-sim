@@ -11,6 +11,7 @@ function bakeModel(T,model,shape){
   const busMarks=new Map(Object.entries(model.shell.busMarks??{}).map(([key,mesh])=>[mesh,key]));
   let trailer=false;
   function collect(node,parent,geometry=node.geometry,batchKey){
+    if(node===model.shell.softTop?.group)return; // Keep traffic open even after the player closes the roof.
     if(cargo&&cargo.loads[node.name]===node&&!batchKey)return;
     const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
     // 活动车灯按升起姿态烘焙，车流实例另用天空时钟，不能继承玩家的手动开关。

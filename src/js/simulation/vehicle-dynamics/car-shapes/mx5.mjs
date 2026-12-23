@@ -1,5 +1,6 @@
 // Mazda MX-5 软顶开篷系列。各代单独标定，改款保留独立车身和轮面。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
+import {ncDeck} from './nc-deck.mjs';
 import {nc1Mesh,nc2Mesh,nc3Mesh,ncWindscreen} from '../nc-mesh.mjs';
 import {ndMesh,ndEarlyMesh} from '../nd-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
@@ -60,7 +61,7 @@ function nbRoadster(facelift){
 function ncRoadster(mesh,rimColor){
   const early=mesh===nc1Mesh;
   return {
-    mesh,rimColor,archLiners:true,paintRoughness:.51,headIntensity:.49,
+    ...ncDeck(mesh),rimColor,softTop:true,archLiners:true,paintRoughness:.51,headIntensity:.49,
     sill:.166,frontSill:early?.175:mesh===nc2Mesh?.185:.178,
     body:[
       [-2.05,early?.418:.38,.539],[-1.165,.86,.932,.26,.099],
