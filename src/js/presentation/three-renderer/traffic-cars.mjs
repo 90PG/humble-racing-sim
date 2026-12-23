@@ -28,7 +28,9 @@ function bakeModel(T,model,shape){
       const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         glass?'glass':'trim';
-      const name=batchKey??busMarks.get(node)??busPaint.get(m)??(node.userData.popup&&key!=='head'?'popup-'+key:trailer?'semi-'+key:key);
+      const marker=model.shell.busMarker===node; // Metlink 车队圆环标：自成一批，按涂装占位
+      const name=batchKey??busMarks.get(node)??busPaint.get(m)??(marker?'marker':
+        (node.userData.popup&&key!=='head'?'popup-'+key:trailer?'semi-'+key:key));
       // 保留原厂车漆和弧面玻璃的法线，避免车流模型反光沿三角面分裂。
       const keepNormals=key==='paint'||(key==='glass'&&(shape.glassCurve||shape.mesh));
       if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:keepNormals?[]:null,
@@ -154,7 +156,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
     const group={};
     for(const [key,geo] of Object.entries(parts)){
       const count=key==='bogie'?model.trailer.axles.length:key==='rearWheels'&&model.wheels.length===6?2:1;
-      const material=model.shell.busPaint?.[key]||model.shell.busMarks?.[key]?materials.paint:materials[key.replace(/^(semi|popup)-/,'')];
+      const material=model.shell.busPaint?.[key]||model.shell.busMarks?.[key]||key==='marker'?materials.paint:materials[key.replace(/^(semi|popup)-/,'')];
       const m=group[key]=batch(type+' '+key,geo,material??standard(.76,.12),capacity*count);
       m.castShadow=m.receiveShadow=key!=='head'&&key!=='tail';
       if(key==='glass'&&shape.trafficGlassAlpha)m.castShadow=false;
@@ -379,6 +381,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
         const mark=group[livery.mark];
         mark.setMatrixAt(mark.count++,dummy.matrix);
       }
+      if(livery?.ring)group.marker.setMatrixAt(group.marker.count++,dummy.matrix); // 圆环标仅 Metlink 涂装占位渲染
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
       tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
       for(const mesh of group.fixed)mesh.setMatrixAt(mesh.count++,dummy.matrix);

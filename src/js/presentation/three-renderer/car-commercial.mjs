@@ -25,12 +25,15 @@ export function buildNZPassengerCommercial(parent,type,shape,paint,roof,glass,tr
     parent.userData.headlamps={center:new T.Vector3(.70,.97,front-.15),head,day:head.emissiveIntensity};
     parent.userData.commercialLayout={family:'sprinter',accessSide:1};
   }
+  let busMarker=null;
   for(const [key,material] of Object.entries(materials)){
     const part=carFacets(parent,carMeshPart(mesh,key),material);
     part.name=(bus?'Enviro200 ':'Sprinter ')+(key==='glass'?'glazing':key);
     part.userData.hideInHoodView=true;
     if(material===head||material===tail)part.castShadow=false;
+    if(bus&&key==='marker'){busMarker=part;part.userData.busLiveryMark=true} // Metlink 圆环标：显隐跟随涂装
   }
+  if(busMarker)parent.busMarker=busMarker;
   if(bus){
     parent.busMarks={};
     for(const [id,color] of [['orbus',0xf3a21c],['busit',0x2fbbc5]]){
@@ -39,6 +42,7 @@ export function buildNZPassengerCommercial(parent,type,shape,paint,roof,glass,tr
       const mark=parent.busMarks[id]=carFacets(parent,carMeshPart(mesh,id),material);
       mark.name='Fleet marking '+id;
       mark.visible=mark.castShadow=false;
+      mark.userData.busLiveryMark=true; // 同上：车库克隆不得强制复显
     }
   }
 }

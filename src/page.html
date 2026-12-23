@@ -398,17 +398,25 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .car-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: -2px -16px -18px; padding: 2px 16px 18px; }
 #car-detail h3 { margin: 4px 0 2px; font-size: 14px; }
 #car-detail .row { padding: 9px 0; }
-#wheel-preview { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); align-items: center; background: #e4ebe9; margin: 0 -16px; padding: 6px 12px; gap: 8px; }
-#wheel-preview img { width: 100%; display: block; object-fit: contain; }
+/* 预览槽位以车为主：只放实时整车 canvas，轮毂特写与回退侧视图都靠 [hidden] 收起，
+   data-wheel-zoom 是画布右下角的悬浮钮，点开才用轮毂特写替换整车。 */
+#wheel-preview { position: relative; background: #e4ebe9; margin: 0 -16px; padding: 6px 12px 12px; }
+#wheel-preview img:not([hidden]), #wheel-preview canvas { width: 100%; display: block; object-fit: contain; }
+#car-spin { cursor: grab; touch-action: none; }
 #wheel-preview [data-view="side"] { aspect-ratio: 864 / 344; }
-#wheel-preview [data-wheel-zoom] { display: grid; place-items: center; position: relative; background: none; border: 0; border-left: 1px solid #b6c4c1; padding: 0; min-width: 0; cursor: zoom-in; }
 #wheel-preview [data-view="wheel"] { aspect-ratio: 1; }
-[data-wheel-zoom] span { position: absolute; bottom: 0; right: 0; padding: 4px; background: #e4ebe9; color: var(--ink); display: grid; }
-[data-wheel-zoom] svg, .wheel-style-picker svg { width: 18px; height: 18px; }
-#wheel-preview.zoomed { grid-template-columns: 1fr; }
 #wheel-preview.zoomed [data-view="side"] { display: none; }
-#wheel-preview.zoomed [data-wheel-zoom] { border: 0; cursor: zoom-out; }
-#wheel-preview.zoomed [data-view="wheel"] { width: min(100%, 360px, 40dvh); }
+#wheel-preview.zoomed [data-view="wheel"] { width: min(100%, 360px, 40dvh); margin: 0 auto; }
+[data-wheel-zoom] { position: absolute; right: 18px; bottom: 16px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #b6c4c1; background: #e4ebe9d9; color: var(--ink); cursor: zoom-in; }
+[data-wheel-zoom] span { display: grid; }
+[data-wheel-zoom] svg, .wheel-style-picker svg { width: 18px; height: 18px; }
+#wheel-preview.zoomed [data-wheel-zoom] { cursor: zoom-out; }
+/* 行内滑块（调校/改装/驱动）：滑块占主宽，步进器收窄靠右 */
+#car-detail .row-tune { display: flex; align-items: center; gap: 10px; }
+.row-tune .row-slider { flex: 1 1 12rem; min-width: 80px; }
+.row-tune .stepper { flex: none; }
+.row-tune .stepper .st-btn { width: 44px; }
+.row-tune .stepper output { flex: 0 1 auto; min-width: 64px; max-width: 200px; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #wheel-controls { padding: 8px 0 14px; margin-bottom: 12px; border-bottom: 1px solid var(--paper-line); }
 .wheel-title, .wheel-deltas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
 .wheel-title button { color: var(--ink); background: transparent; border: 1px solid var(--paper-line); padding: 6px 9px; font-size: 12px; min-height: 32px; }
@@ -422,16 +430,17 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .wheel-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px; margin-top: 8px; }
 .wheel-grid > * { min-width: 0; }
 .wheel-grid span, .wheel-deltas, .wheel-look > span { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
-#wheel-controls select, #wing-style { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; pointer-events: auto; }
+#wheel-controls select { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; pointer-events: auto; }
 .wheel-grid select { margin-top: 3px; }
 .wheel-style-picker { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px; margin: 8px 0; }
 .wheel-style-picker button { display: grid; place-items: center; padding: 0; border: 1px solid #a79f90; color: var(--ink); background: transparent; border-radius: 3px; }
 .wheel-style-picker button:hover, .wheel-style-picker button:active { background: var(--amber); }
-#wheel-controls #wheel-style, #wing-style { font-size: 14px; text-align: center; text-overflow: ellipsis; }
+#wheel-controls #wheel-style { font-size: 14px; text-align: center; text-overflow: ellipsis; }
 .wing-editor { margin: 8px 0 0; border-bottom: 1px solid var(--paper-line); }
-#wing-preview { width: 100%; aspect-ratio: 90 / 41; max-height: 29dvh; object-fit: contain; background: #e4ebe9; }
 .wing-controls { padding: 6px 0; }
 .wing-controls label { margin-right: auto; font-size: 14px; font-weight: 750; }
+.wing-controls .seg { margin: 7px 0 10px; }
+.wing-styles button, #bus-livery button { white-space: nowrap; } /* 碎片标签不折行，放不下整片挪下一行 */
 .wheel-look { margin-top: 6px; }
 .wheel-grid select:disabled { opacity: 1; color: #4d5353; background: transparent; border-color: var(--paper-line); }
 :is(.wheel-editor,.wing-editor) :is(select,button):focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
@@ -470,13 +479,9 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
   #quick-car #car-deploy .btn { min-height: 35px; padding: 6px; }
   #menu #quick-car { width: min(830px, calc(100% - 24px)); }
   .wheel-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.3fr); gap: 14px; align-items: start; }
-  .wing-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.3fr); align-items: center; gap: 12px; padding-bottom: 6px; }
-  #wing-preview { max-height: 36dvh; }
-  #wing-style { font-size: 12px; min-height: 34px; }
-  #wheel-preview { position: sticky; top: 0; margin: 0; padding: 6px; grid-template-columns: 1fr; height: min(246px, calc(100dvh - 142px)); }
-  #wheel-preview img { width: 100%; max-height: min(112px, calc(50dvh - 82px)); }
-  #wheel-preview [data-wheel-zoom] { border-left: 0; }
-  #wheel-preview.zoomed [data-view="wheel"] { width: 100%; max-height: min(234px, calc(100dvh - 154px)); }
+  #wheel-preview { position: sticky; top: 0; margin: 0; padding: 6px; height: min(246px, calc(100dvh - 142px)); }
+  #wheel-preview img:not([hidden]), #wheel-preview canvas { max-height: min(112px, calc(50dvh - 82px)); margin-inline: auto; }
+  #wheel-preview.zoomed [data-view="wheel"] { width: auto; max-width: 100%; max-height: min(234px, calc(100dvh - 154px)); }
   #wheel-controls { padding-top: 0; }
   .wheel-grid { gap: 3px 8px; margin-top: 4px; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   #wheel-controls select, #wheel-controls #wheel-style { font-size: 12px; padding: 2px; min-height: 34px; }
@@ -983,8 +988,8 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
         <button class="tctl hud-pause" id="hud-pause" data-action="pause-toggle" aria-controls="bigmap" aria-expanded="false" data-i18n-title="tb.pause.title" title="暂停与地图 (Esc / P / Tab)"><span>暂停</span><kbd>Esc</kbd></button>
       </div>
       <div class="toolbar-nav">
-        <button type="button" id="hud-roof" class="tctl hidden" data-action="toggle-roof" aria-keyshortcuts="O" aria-pressed="false" data-i18n-title="tb.roof.title" title="开关软顶 (O)"><span data-i18n="tb.roof">软顶</span><kbd>O</kbd></button>
         <button type="button" id="hud-popups" class="tctl hidden" data-action="toggle-popups" aria-keyshortcuts="L" aria-pressed="false" data-i18n-title="tb.popups.title" title="开关翻灯 (L)，再按恢复自动"><span data-i18n="tb.popups">翻灯</span><kbd>L</kbd></button>
+        <button type="button" id="hud-roof" class="tctl hidden" data-action="toggle-roof" aria-keyshortcuts="O" aria-pressed="false" data-i18n-title="tb.roof.title" title="开关软顶 (O)"><span data-i18n="tb.roof">软顶</span><kbd>O</kbd></button>
         <button class="tctl" data-action="regen-stage" title="当前主题随机生成新赛道 (G)" data-i18n-title="tb.regen.title"><span data-i18n="tb.regen">新赛道</span><kbd>G</kbd></button>
         <button class="tctl" data-flyout-toggle="seed" aria-controls="quick-seed" aria-expanded="false" data-i18n="tb.seed" data-i18n-title="tb.seed.title" title="查看当前赛道种子 / 输入数字种子进入指定赛道">种子</button>
         <button class="tctl" data-action="next-stage" data-i18n-title="tb.next.title" title="下一赛段 (N)"><span data-i18n="tb.next">下一段</span><kbd>N</kbd></button>

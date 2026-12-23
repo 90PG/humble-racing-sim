@@ -19,42 +19,56 @@ try{
     page.on('console',m=>{if(/Garage portrait|preview Error|wing preview|Shader Error/.test(m.text()))errors.push(m.text())});
     const boot=()=>page.waitForSelector('#boot.hidden',{state:'attached',timeout:85000});
     const click=selector=>page.locator(selector).click();
-    const choose=style=>page.locator('#wing-style').selectOption(style);
+    const choose=style=>page.locator('#wing-styles [data-wing-style="'+style+'"]').click();
     const open=async(id,first=false)=>{
       if(!first)await click('#car-back');
       await customizeHomeCar(page,id);
       await click('[data-jump-wing]');
     };
-    const fronts=new Map();
     const check=async(id,style,entry='home')=>{
+      // 实时 3D 预览就绪：选中碎片（.on）与模型样式已同步、#car-spin 渲染器在跑且结构重建（spinDirty）已收尾
       await page.waitForFunction(([id,style])=>{
-        const img=document.getElementById('wing-preview'),select=document.getElementById('wing-style');
-        return img?.complete&&img.naturalWidth&&select.value===style&&img.alt.endsWith(select.selectedOptions[0].textContent)&&
-          game.car.models[id].wingStyle===style;
+        const canvas=document.getElementById('car-spin');
+        return document.querySelector('#wing-styles [data-wing-style].on')?.dataset.wingStyle===style&&
+          game.car.models[id].wingStyle===style&&
+          typeof spinType!=='undefined'&&spinType===id&&spinRenderer&&!canvas.hidden&&!spinDirty;
       },[id,style]);
       const result=await page.evaluate(id=>{
-        const panel=document.querySelector('.wing-editor'),m=game.car.models[id];
-        // Changing the wing must not zoom or move the unchanged front wheel.
-        const image=document.querySelector('#wing-preview'),crop=document.createElement('canvas');
-        crop.width=Math.floor(image.naturalWidth*.35);
-        crop.height=image.naturalHeight;
-        crop.getContext('2d').drawImage(image,0,0);
-        return {src:image.src,front:crop.toDataURL(),over:panel.scrollWidth-panel.clientWidth,
+        const panel=document.querySelector('.wing-editor'),m=game.car.models[id],canvas=document.getElementById('car-spin');
+        // 尾翼指纹：各网格的几何包围盒+局部变换（跨 reload 稳定；换样式必变；拆掉为空串）
+        const r=v=>Math.round(v*500)/500,desc=o=>'p '+[o.position.x,o.position.y,o.position.z].map(r).join(',')+
+          ' q '+[o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w].map(r).join(',');
+        const fp=[],uuids=new Set();
+        if(m.wing){
+          const boxes=new Map();
+          m.wing.traverse(o=>{
+            if(!o.geometry)return;
+            uuids.add(o.geometry.uuid);
+            if(!boxes.has(o.geometry)){o.geometry.computeBoundingBox();boxes.set(o.geometry,o.geometry.boundingBox)}
+            const b=boxes.get(o.geometry);
+            fp.push(desc(o)+' g '+[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].map(r).join(','));
+          });
+        }
+        fp.sort();
+        let shown=0;
+        if(spinInner)spinInner.traverse(o=>{if(o.geometry&&uuids.has(o.geometry.uuid))shown++});
+        return {fp:fp.join(';'),shown,over:panel.scrollWidth-panel.clientWidth,
           attached:!!m.wing&&m.wing.parent===m.shell,remove:!document.querySelector('[data-wing-remove]').disabled,
-          reset:!document.querySelector('[data-wing-reset]').disabled,saved:settings.appearance[id]?.wing??'factory'};
+          reset:!document.querySelector('[data-wing-reset]').disabled,saved:settings.appearance[id]?.wing??'factory',
+          live:!!spinRenderer&&!canvas.hidden&&!spinDirty};
       },id);
       assert.ok(result.over<=1,[width,id,style,result.over].join(' '));
       assert.equal(result.saved,style);
-      if(!fronts.has(id))fronts.set(id,result.front);
-      assert.ok(result.front===fronts.get(id),id+' '+style+' preview moved');
+      assert.ok(result.live,id+' '+style+' live preview off');
       const factoryPart=id==='gt86'||id==='gtir'||id==='fd2';
       const moulded=id==='dc5'||id==='ek9';
       assert.equal(result.attached,style!=='none'&&(style!=='factory'||factoryPart));
+      assert.equal(result.shown>0,result.attached,id+' '+style+' wing in live preview');
       assert.equal(result.remove,result.attached||(style==='factory'&&moulded));
       assert.equal(result.reset,style!=='factory');
-      if(width===1440)writeFileSync(folder+'/'+id+'-'+style+'.png',Buffer.from(result.src.split(',')[1],'base64'));
+      if(width===1440)writeFileSync(folder+'/'+id+'-'+style+'.png',await page.locator('#car-spin').screenshot());
       await page.screenshot({path:folder+'/'+width+'-'+entry+'-'+id+'-'+style+'.png'});
-      return result.src;
+      return result.fp;
     };
     try{
       await page.goto((process.env.SITE??'http://127.0.0.1:8147')+'/?stage=nz-wellington&imagery=0&car=gt86&lang='+lang+
@@ -66,18 +80,18 @@ try{
       const factory=await check('gt86','factory');
       await click('[data-wing-remove]');
       const clean=await check('gt86','none');
-      await click('[data-wing-cycle="next"]');
+      await choose('street');
       const low=await check('gt86','street');
       await choose('gt');
       const high=await check('gt86','gt');
       assert.equal(new Set([factory,clean,low,high]).size,4);
       await click('[data-wing-reset]');
       assert.ok(await check('gt86','factory')===factory);
-      await click('[data-wing-cycle="next"]');
+      await choose('none');
       assert.ok(await check('gt86','none')===clean);
       await open('gr86');
       const rz=await check('gr86','factory');
-      await click('[data-wing-cycle="previous"]');
+      await choose('gt');
       await check('gr86','gt');
       await click('[data-wing-remove]');
       assert.ok(await check('gr86','factory')===rz);
@@ -100,7 +114,7 @@ try{
           if(id==='dc5'||id==='fd2'){
             await choose('gt');
             await check(id,'gt');
-          }else assert.equal(await page.locator('#wing-style option').count(),2);
+          }else assert.equal(await page.locator('#wing-styles [data-wing-style]').count(),2);
           await click('[data-wing-reset]');
           assert.ok(await check(id,'factory')===stock);
         }
@@ -117,7 +131,7 @@ try{
       await page.evaluate(()=>openDriveGarage('paint'));
       await check('gt86','none','drive');
       await click('[data-drive-section="wheels"]');
-      assert.ok(await page.locator('#wing-style').isHidden());
+      assert.ok(await page.locator('#wing-styles').isHidden());
       assert.ok(await page.locator('#wheel-style').isVisible());
       await click('[data-drive-section="paint"]');
       await click('[data-wing-reset]');

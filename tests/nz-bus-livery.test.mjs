@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp} from '../src/js/application/runtime.mjs';
+import {resolveSettings} from '../src/js/application/settings.mjs';
 import {nzBusLiveryAt} from '../src/js/presentation/three-renderer/nz-bus-livery.mjs';
+import {BUS_LIVERY_SCHEMES,BUS_LIVERY_CHOICES} from '../src/js/simulation/vehicle-dynamics/bus-liveries.mjs';
 import {trafficMeshes} from '../src/js/presentation/three-renderer/traffic-cars.mjs';
 import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
 import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
@@ -67,6 +69,12 @@ test('player, local traffic and reordered replica rows retain matching panel col
           assert.equal(instances.count,applied?1:0);
           if(applied)assert.equal(new T.Color().fromBufferAttribute(instances.geometry.attributes.color,0).getHex(),mark.material.color.getHex());
         }
+        // 车队圆环标（Metlink 专属）：玩家车显隐 + 车流批按 livery.ring 占位，且环面三角一个不少
+        assert.equal(model.shell.busMarker.visible,!!palette.ring,palette.id+' player ring');
+        const ringBatch=fleet.meshes.find(m=>m.name==='Traffic bus marker');
+        assert.equal(ringBatch.count,palette.ring?1:0);
+        const tri=g=>(g.index?g.index.count:g.attributes.position.count)/3; // 玩家分面网格不索引，车流批带索引
+        assert.equal(tri(ringBatch.geometry),tri(model.shell.busMarker.geometry),'ring batch keeps every stripe triangle');
         for(const [key,material] of Object.entries(materials)){
           assert.equal(material.color.getHex(),palette[key],palette.id+' '+key);
           const batch=fleet.meshes.find(m=>m.name==='Traffic bus '+(key==='body'?'paint':key));
@@ -99,4 +107,94 @@ test('player, local traffic and reordered replica rows retain matching panel col
     fleet.dispose();
     car.root.traverse(mesh=>{mesh.geometry?.dispose();mesh.material?.dispose()});
   }
+});
+
+test('a garage-chosen livery follows the player across regions and borders',()=>{
+  const game=new GameContext();
+  game.scene=new T.Scene();game.track={nation:'nz'};
+  const {CAR_SPECS,resetPowertrain}=game.simulation;
+  const settings=game.settings;
+  (settings.appearance??={}).bus={livery:'at-metro'};
+  const {makeCar}=createCarObject({
+    game,settings,CAR_ORDER,CAR_SPECS,resetPowertrain,NZ_INDEX,
+    carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
+  });
+  const car=makeCar('bus',true);
+  const model=car.models.bus;
+  const at=BUS_LIVERY_SCHEMES['at-metro'];
+  try{
+    // 手选奥克兰涂装：惠灵顿/奥塔哥区内都保持 AT Metro，不被地区方案覆盖
+    for(const region of ['wellington','otago']){
+      const [x,z]=start(region);
+      car.position.set(x,0,z);
+      car.applyBusLivery();
+      for(const [key,material] of Object.entries({body:model.paint,...model.shell.busPaint}))
+        assert.equal(material.color.getHex(),at[key],region+' '+key);
+      assert.equal(model.shell.busMarks.orbus.visible,false);
+      assert.equal(model.shell.busMarks.busit.visible,false);
+    }
+    // 手选在非 NZ 地图同样生效（自动模式在地图外才会回落车库车漆）
+    game.track={nation:'japan'};
+    car.applyBusLivery();
+    assert.equal(model.paint.color.getHex(),at.body);
+    // 无手选（auto）：地图外回落车库色
+    delete settings.appearance.bus.livery;
+    car.applyBusLivery();
+    assert.equal(model.paint.color.getHex(),0xffffff);
+  }finally{
+    car.root.traverse(mesh=>{mesh.geometry?.dispose();mesh.material?.dispose()});
+  }
+});
+
+test('custom paint mode frees the bus from operator livery everywhere',()=>{
+  const game=new GameContext();
+  game.scene=new T.Scene();game.track={nation:'nz'};
+  const {CAR_SPECS,resetPowertrain}=game.simulation;
+  const settings=game.settings;
+  (settings.appearance??={}).bus={livery:'custom'};
+  settings.carColor??={};
+  settings.carColor.bus={paint:'#d92626',roof:'#1d2126'};
+  const {makeCar}=createCarObject({
+    game,settings,CAR_ORDER,CAR_SPECS,resetPowertrain,NZ_INDEX,
+    carColorOf:(id,part)=>({paint:0xd92626,roof:0x1d2126}[part]??0xffffff),contactShadow:()=>new T.Texture()
+  });
+  const car=makeCar('bus',true);
+  const model=car.models.bus;
+  try{
+    // 惠灵顿区内 custom 模式不吃 Metlink 配色：全车按车库车漆，车队标识全部卸下
+    const [x,z]=start('wellington');
+    car.position.set(x,0,z);
+    car.applyBusLivery();
+    assert.equal(model.paint.color.getHex(),0xd92626);
+    assert.equal(model.shell.busPaint.roof.color.getHex(),0x1d2126);
+    assert.equal(model.shell.busMarker.visible,false);
+    assert.equal(model.shell.busMarks.orbus.visible,false);
+    assert.equal(model.shell.busMarks.busit.visible,false);
+    // 切回手选涂装即恢复覆盖（车漆覆盖键保留、被涂装盖过）
+    settings.appearance.bus.livery='metlink';
+    car.applyBusLivery();
+    const metlink=BUS_LIVERY_SCHEMES.metlink;
+    assert.equal(model.paint.color.getHex(),metlink.body);
+    assert.equal(model.shell.busMarker.visible,true);
+  }finally{
+    car.root.traverse(mesh=>{mesh.geometry?.dispose();mesh.material?.dispose()});
+  }
+});
+
+test('resolveSettings only persists whitelisted bus liveries',()=>{
+  assert.ok(BUS_LIVERY_CHOICES.every(id=>BUS_LIVERY_SCHEMES[id]),'choices are known schemes');
+  assert.equal(resolveSettings({appearance:{bus:{livery:'orbus'}}}).appearance.bus?.livery,'orbus');
+  // 'custom'=自定义车漆模式键，同样白名单放行
+  assert.equal(resolveSettings({appearance:{bus:{livery:'custom'}}}).appearance.bus?.livery,'custom');
+  // 'auto'/未知值/缺省一律不写键 = 按地区自动
+  assert.equal(resolveSettings({appearance:{bus:{livery:'auto'}}}).appearance.bus?.livery,undefined);
+  assert.equal(resolveSettings({appearance:{bus:{livery:'nope'}}}).appearance.bus?.livery,undefined);
+  assert.equal(resolveSettings({}).appearance.bus?.livery,undefined);
+  // 尾翼车的外观档不受公交涂装键影响
+  assert.equal(resolveSettings({appearance:{gt86:{livery:'orbus'}}}).appearance.gt86,undefined);
+});
+
+test('the fleet ring mark is Metlink-only',()=>{
+  for(const [id,scheme] of Object.entries(BUS_LIVERY_SCHEMES))
+    assert.equal(!!scheme.ring,id==='metlink',id+' ring slot');
 });

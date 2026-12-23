@@ -36,6 +36,25 @@ function upgradeStep(type,key,dir){
   upgradeChanged(type);
   return u[key];
 }
+// 滑块绝对赋值（542 行内滑块）：与步进同一套合法域网格与守卫，赋完走同一条落档链
+function setupAssign(type,k,value){
+  const g=settings.setup[type];
+  if(!fineUnlocked(type,k))return;
+  if(k==='wF'||k==='wR'){
+    const v=clamp(Math.round(value),-3,3);
+    if(v!==g[k]){g[k]=v;spinDirty=true;setupChanged(type)}
+    return;
+  }
+  const [min,max]=SETUP_FIELDS[k],step=SETUP_STEP[k];
+  const v=+clamp(Math.round((value-min)/step)*step+min,min,max).toFixed(4);
+  if(v!==g[k]){g[k]=v;setupChanged(type)}
+}
+function upgradeAssign(type,key,value){
+  const cat=Object.values(UPGRADE_CATALOG).find(c=>c.key===key),u=settings.upgrades[type];
+  let v=clamp(Math.round(value),0,cat.max);
+  if(key==='b'&&v>1&&u.b<2&&!canFitLargeBrakes(type))v=1; // 未适配大制动件时 b 档封顶 1
+  if(v!==u[key]){u[key]=v;upgradeChanged(type)}
+}
 
 
 // ===== Garage 调校：setup 持久化 / 应用 / 调校浮层与赛中 MFD =====
@@ -69,11 +88,12 @@ const PAINT_LABEL={paint:'paint.part.paint',roof:'paint.part.roof',rim:'paint.pa
 function setCarColor(type,part,hex){
   if(!CAR_COLOR_PARTS.includes(part)||!CAR_COLOR_RE.test(hex))return;
   (settings.carColor[type]||(settings.carColor[type]={}))[part]=hex.toLowerCase();
+  busPaintMode(type,part); // bus：选漆即切"自定义车漆"模式（要在 setColor 重涂前落档）
   carColorChanged(type);
 }
 function clearCarColor(type,part){ // 原厂：删覆盖键，空壳一并删（存档保持干净）
   const c=settings.carColor[type];
-  if(c&&c[part]){delete c[part];if(!Object.keys(c).length)delete settings.carColor[type];carColorChanged(type)}
+  if(c&&c[part]){delete c[part];if(!Object.keys(c).length)delete settings.carColor[type];busPaintMode(type,part);carColorChanged(type)}
 }
 function carColorChanged(type){
   for(const inst of[game.car,game.ghost])if(inst&&inst.setColor)inst.setColor(type);
@@ -83,6 +103,42 @@ function carColorChanged(type){
   _paintHeavy=setTimeout(()=>{if(typeof refreshGaragePortraits==='function')refreshGaragePortraits(type)},300);
 }
 let _paintHeavy=null;
+// —— 公交运营涂装（外观区碎片组，542 渲染）：手选全国生效、存档记住；'auto'/清空=按地区自动（不写键）；
+// 'custom'=自定义车漆模式（选车漆/车顶色板时切入，见 busPaintMode）。与 carColorChanged 同口径：
+// 两个现存实例直涂 → 落档 → 画像重烘（缩略图跟着所选涂装走）。
+function syncLiveryChips(){ // 碎片组选中态跟手（车漆切入 custom 模式时也走这里）
+  const group=$('bus-livery');
+  if(!group)return;
+  const now=settings.appearance.bus?.livery??'auto';
+  for(const b of group.querySelectorAll('[data-livery]')){
+    const on=b.dataset.livery===now;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on);
+  }
+}
+function setBusLivery(id,scheme){
+  if(id!=='bus')return;
+  const a=settings.appearance[id]??={};
+  if(!scheme||scheme==='auto')delete a.livery;
+  else a.livery=scheme;
+  if(!Object.keys(a).length)delete settings.appearance[id];
+  syncLiveryChips();
+  for(const inst of[game.car,game.ghost])inst?.applyBusLivery?.(true);
+  spinDirty=true; // 车队标识组（圆环/车队花标）显隐属于克隆对象状态：实时预览克隆需重建
+  saveSettings();
+  if(typeof refreshGaragePortraits==='function')refreshGaragePortraits(id);
+  if(!CAR_SPECS[id].bicycle&&typeof updateWheelPreview==='function'&&id===carDetailType)updateWheelPreview(id);
+}
+// 选车漆/车顶=解除运营涂装限制（BUS_LIVERY_CUSTOM）：纯色车身全国生效，车队圆环/花标一并卸下。
+// 轮毂不在涂装覆盖面内，不触发。再点任一运营涂装碎片即切回涂装模式（车漆覆盖键保留，被涂装盖过）。
+function busPaintMode(type,part){
+  if(type!=='bus'||(part!=='paint'&&part!=='roof'))return;
+  if(settings.appearance.bus?.livery===RallyRuntime.BUS_LIVERY_CUSTOM)return;
+  (settings.appearance.bus??={}).livery=RallyRuntime.BUS_LIVERY_CUSTOM;
+  syncLiveryChips();
+  spinDirty=true; // 标识组显隐变化：实时预览克隆需重建
+  saveSettings();
+}
 // —— 步进（调校浮层与车库详情共用）：每格落在 SETUP_FIELDS 合法域的步长网格上，-1/+1 走一格 ——
 // 未解锁的细调键（FINE_GATED）步进是 no-op：数值不动、不落档、不触发重算
 const SETUP_STEP={bias:.01,migrate:.05,psi:.5,susp:.05,damp:.05,down:.05,steer:.05,drive:.01,
@@ -91,6 +147,7 @@ function selectWheelSet(type,set){
   // 换整套目录轮组：胎宽步数归零（新套件宽度即基准）；setIdx 指向标准目录，跨大制动件列表稳定
   const idx=game.simulation.wheelSets(CAR_SPECS[type],false).indexOf(set);
   Object.assign(settings.setup[type],{rimStep:set.rimStep,setIdx:idx<0?0:idx,wF:0,wR:0,rimF:0,rimR:0});
+  spinDirty=true; // 轮组几何变化：实时预览克隆需重建
   setupChanged(type);
 }
 function setupStep(type,k,dir){
@@ -99,7 +156,7 @@ function setupStep(type,k,dir){
   if(k==='wF'||k==='wR'){
     // 自由胎宽：±10mm/格，相对已装轮组，不再查目录（视觉与物理同源跟随）
     const v=clamp((g[k]??0)+dir,-3,3);
-    if(v!==g[k]){g[k]=v;setupChanged(type)}
+    if(v!==g[k]){g[k]=v;spinDirty=true;setupChanged(type)} // 胎宽几何变化：实时预览克隆需重建
     return v;
   }
   const [min,max]=SETUP_FIELDS[k],step=SETUP_STEP[k];

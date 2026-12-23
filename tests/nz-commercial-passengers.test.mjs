@@ -110,7 +110,7 @@ function atRest(root,out){
   const copy=root.clone();
   copy.traverse(node=>{if(!node.isMesh)node.rotation.set(0,0,0)});
   copy.updateMatrixWorld(true);
-  copy.traverse(node=>{if(node.isMesh&&!node.name.startsWith('Fleet marking '))triangles(node.geometry,node.matrixWorld,out)});
+  copy.traverse(node=>{if(node.isMesh&&!node.name.startsWith('Fleet marking ')&&node.name!=='Enviro200 marker')triangles(node.geometry,node.matrixWorld,out)});
 }
 
 test('NPC buses and campers retain every stock shell and wheel triangle at both viewing distances',()=>{
@@ -129,7 +129,7 @@ test('NPC buses and campers retain every stock shell and wheel triangle at both 
       atRest(wheels,expected);
       const parts=fleet.meshes.filter(mesh=>mesh.name.startsWith('Traffic '+type+' '));
       for(const part of parts){
-        if(['Traffic bus orbus','Traffic bus busit'].includes(part.name)){
+        if(['Traffic bus orbus','Traffic bus busit','Traffic bus marker'].includes(part.name)){
           assert.equal(part.count,0,'unassigned buses have no operator decal');
           continue;
         }

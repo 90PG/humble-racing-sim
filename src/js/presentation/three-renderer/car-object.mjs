@@ -6,6 +6,7 @@ import {T} from "./three-context.mjs";
 import {lerp,clamp,damp,smooth} from "../../simulation/math.mjs";
 import {CAR_SHAPES} from "../../simulation/vehicle-dynamics/body-shapes.mjs";
 import {nzBusLiveryAt} from "./nz-bus-livery.mjs";
+import {BUS_LIVERY_SCHEMES,BUS_LIVERY_CUSTOM} from "../../simulation/vehicle-dynamics/bus-liveries.mjs";
 import {buildMountainBike} from "./mountain-bike-mesh.mjs";
 import {
   buildMotorcycle,buildUtilityShell,buildCommercial,buildX6Shell,buildSimpleCarShell,
@@ -68,6 +69,13 @@ function makeCar(initialType,lite=false){
   });
 
   const models={};
+  // 车身拉花（458 蓝白条纹 / Viper 双白条纹，userData.stripe 打标的分面组）：
+  // 开关存 settings.appearance[type].stripes（false=纯色车身，缺省=原厂拉花）。
+  // buildCarDetails 的组挂 shell 下，车库预览/画像克隆天然跟随；引擎盖视角由 exteriorMeshes 循环一并处理。
+  const applyStripes=(m,type)=>{
+    m.stripesOn=deps.settings.appearance?.[type]?.stripes!==false;
+    for(const part of m.stripes)part.visible=m.stripesOn;
+  };
   for(const [type,spec] of Object.entries(deps.CAR_SPECS)){
     if(lite&&type!==initId)continue;
     // 单车装配失败不再拖垮整页（并行建模会话的半成品 shape 常见）：跳过该车并醒目告警，
@@ -132,6 +140,9 @@ function makeCar(initialType,lite=false){
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
     models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle,
       factoryWing,wing:factoryWing,wingStyle:'factory'};
+    const stripes=[];
+    shell.traverse(o=>{if(o.userData.stripe)stripes.push(o)});
+    if(stripes.length){models[type].stripes=stripes;applyStripes(models[type],type)} // 装配即按存档落拉花开关
     if(!cycle)fitCarWheels(models[type],spec,deps.settings.setup[type]?.rimStyle,deps.settings.setup[type]);
     }catch(e){
       console.error(`[makeCar] ${type} 装配失败，已跳过（该车型暂不可用，待所属会话修复 shape）：`,e);
@@ -168,10 +179,17 @@ function makeCar(initialType,lite=false){
     },
     applyBusLivery(force=false){
       const model=models.bus;
-      const palette=deps.game.track?.nation==='nz'?nzBusLiveryAt(this.position.x,this.position.z,deps.NZ_INDEX??[]):null;
+      // 玩家手选运营涂装（车库外观区）全国生效，优先于地区自动；缺省维持按位置自动。
+      const chosen=deps.settings.appearance?.bus?.livery;
+      // custom=自定义车漆模式：全国让位车库车漆；缺省/auto 维持按地区自动（NZ 坐标判定）
+      const palette=chosen===BUS_LIVERY_CUSTOM?null
+        :chosen?BUS_LIVERY_SCHEMES[chosen]
+        :deps.game.track?.nation==='nz'?nzBusLiveryAt(this.position.x,this.position.z,deps.NZ_INDEX??[]):null;
       if(!force&&model.livery===palette)return;
       model.livery=palette;
       for(const [id,mark] of Object.entries(model.shell.busMarks))mark.visible=palette?.mark===id;
+      // 车队圆环标（橙环+圆点）是 Metlink 威灵顿专属：仅 metlink 涂装配环
+      if(model.shell.busMarker)model.shell.busMarker.visible=!!palette?.ring;
       const base=palette?.body??this.rivalPaint?.paint??deps.carColorOf('bus','paint');
       model.paint.color.set(base);
       for(const [key,material] of Object.entries(model.shell.busPaint)){
@@ -213,6 +231,13 @@ function makeCar(initialType,lite=false){
       if(model.paint.transparent)wing.traverse(o=>{o.castShadow=o.receiveShadow=false});
       exteriorMeshes.add(wing);
       model.shell.add(wing);
+    },
+    // 车身拉花开关（545 changeStripes 同口径：直涂可见性，不碰物理不作废本圈）。
+    // 引擎盖视角下车顶条纹属于 exteriorMeshes，随视角一并隐藏
+    syncStripes(type){
+      const m=models[type];if(!m?.stripes)return;
+      applyStripes(m,type);
+      for(const part of m.stripes)if(part.userData.hideInHoodView)part.visible=m.stripesOn&&!hoodView;
     },
     syncWheels(type){
       const model=models[type];
@@ -315,7 +340,7 @@ function makeCar(initialType,lite=false){
       if(this.type==='bus')this.applyBusLivery();
       if(hoodView!==fp){
         hoodView=fp;
-        for(const mesh of exteriorMeshes)mesh.visible=!fp;
+        for(const mesh of exteriorMeshes)mesh.visible=!fp&&!(mesh.userData.stripe&&!this.models[this.type].stripesOn);
         this.setColor(this.type);
       }
       this.root.position.copy(this.position);

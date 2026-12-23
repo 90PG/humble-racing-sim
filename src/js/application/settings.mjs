@@ -1,6 +1,9 @@
 import {assistLevel, SETUP_FIELDS, defaultSetup, UPGRADE_MAXES, defaultUpgrades} from '../simulation/vehicle-dynamics/config.mjs';
 import {clamp} from '../simulation/math.mjs';
 import {rearWingFits} from '../simulation/vehicle-dynamics/rear-wings.mjs';
+import {CAR_SHAPES} from '../simulation/vehicle-dynamics/body-shapes.mjs';
+import {BUS_LIVERY_CHOICES,BUS_LIVERY_CUSTOM} from '../simulation/vehicle-dynamics/bus-liveries.mjs';
+export {BUS_LIVERY_CHOICES,BUS_LIVERY_CUSTOM};
 import {t} from '../infrastructure/i18n/index.mjs';
 import {normalizePadBindings} from './input/control-actions.mjs';
 
@@ -148,7 +151,13 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
     }
     if(s.driverVisible?.[id]===false)d.driverVisible[id]=false;
     const wing=s.appearance[id]?.wing;
-    if(wing!=='factory'&&rearWingFits[id]?.styles.includes(wing))d.appearance[id]={wing};
+    if(wing!=='factory'&&rearWingFits[id]?.styles.includes(wing))(d.appearance[id]??={}).wing=wing;
+    // 公交手选运营涂装：白名单外的值与 'auto' 一律回落"按地区自动"（不写键）
+    const livery=s.appearance[id]?.livery;
+    if(id==='bus'&&(BUS_LIVERY_CHOICES.includes(livery)||livery===BUS_LIVERY_CUSTOM))(d.appearance[id]??={}).livery=livery;
+    // 车身拉花开关：仅条纹车（458 Speciale 蓝白 / Viper 双白）可存"关闭"态；缺省/true 原厂拉花不写键
+    const stripes=s.appearance[id]?.stripes;
+    if(stripes===false&&(CAR_SHAPES[id]?.mesh?.white||CAR_SHAPES[id]?.mesh?.blue))(d.appearance[id]??={}).stripes=false;
     for(const part of CAR_COLOR_PARTS){
       const hex=s.carColor[id]?.[part];
       if(typeof hex==='string' && CAR_COLOR_RE.test(hex)) (d.carColor[id]??={})[part]=hex.toLowerCase();

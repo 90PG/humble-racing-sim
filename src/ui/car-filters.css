@@ -37,6 +37,35 @@
   height: min(900px, calc(100dvh - var(--sat) - var(--sab) - 26px));
   overflow: hidden;
 }
+/* 大屏详情双栏：实时预览（wheel-editor）钉在左栏当主角，其余分区（外观→参数→改装→调校）
+   流右栏并做两列行排版省宽。矮屏/窄屏维持单栏（手机矮横屏的两栏 wheel-editor 规则在两 page 内嵌样式里）。 */
+@media (min-width: 961px) and (min-height: 561px) {
+  :is(#menu,#drive-garage) #quick-car:has(#car-detail:not(.hidden)) {
+    width: min(1100px, calc(100% - var(--sal) - var(--sar) - 24px));
+  }
+  #car-detail:has(.wheel-editor) {
+    display: grid; grid-template-columns: minmax(340px, 1.1fr) minmax(0, 1fr); column-gap: 24px; align-items: start;
+  }
+  #car-detail:has(.wheel-editor) .drive-sections { grid-column: 1 / -1; }
+  #car-detail:has(.wheel-editor) .wheel-editor {
+    grid-column: 1; grid-row: 2 / 99; position: sticky; top: 8px; align-self: start; margin: 0;
+  }
+  #car-detail:has(.wheel-editor) #wheel-preview { margin: 0; }
+  #car-detail:has(.wheel-editor) #wheel-preview [data-view="side"] { aspect-ratio: 16 / 7; } /* 更高的画布让车更大 */
+  #drive-garage #car-detail:has(.wheel-editor) .wheel-editor { top: 48px; } /* 给粘顶的分区页签让位 */
+  #car-detail:has(.wheel-editor) .detail-body { grid-column: 2; grid-row: 2 / 99; } /* 显式右栏，避免自动落位挤掉左栏 */
+  /* 右栏两列行排版：页签模式在 section 上、主页模式在 detail-body 上各铺一份同一网格 */
+  .detail-body, .detail-body section[data-drive-pane] {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; align-items: start;
+  }
+  .detail-body > section[data-drive-pane] { grid-column: 1 / -1; } /* 可见 pane 独占右栏整宽 */
+  :is(.detail-body, .detail-body section[data-drive-pane]) > :is(h3, dl, .tune-group, .wheel-warning, p) { grid-column: 1 / -1; }
+  :is(.detail-body, .detail-body section[data-drive-pane]) > .row { grid-column: 1 / -1; }
+  :is(.detail-body, .detail-body section[data-drive-pane]) > .wing-editor { grid-column: 1 / -1; } /* 尾翼碎片组通栏，选项名不挤压 */
+  /* 调校/驱动行（stepper[data-dsetup]）标签短，两行并排一列；改装/涂装/套件等宽内容行保持通栏 */
+  :is(.detail-body, .detail-body section[data-drive-pane]) > .row:has(.stepper[data-dsetup]) { grid-column: auto; }
+  #car-detail dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; }
+}
 #quick-car:has(#car-choices.hidden) :is(.car-count, .car-tools, .car-filters) { display: none; }
 #quick-car:has(#car-choices:not(.hidden)) .car-scroll { margin-block: 0; padding-block: 0 4px; }
 #quick-car .spec-note { font-size: 12px; }

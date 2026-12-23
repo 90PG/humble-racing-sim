@@ -105,7 +105,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   assert.deepEqual(mesh.wheel,initial.wheel);
   assert.equal(mesh.overflow,0);
   await page.locator('[data-wheel-zoom]').click();
-  assert.ok(await page.locator('[data-view="side"]').isHidden());
+  assert.ok(await page.locator('#wheel-preview canvas[data-view="side"]').isHidden());
   await shot('-mesh');
   for(let i=0;i<4;i++)await cycle('previous');
   assert.equal((await state()).rim,initial.rim);
@@ -114,7 +114,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   await cycle('next');
   assert.equal((await state()).config[1],0);
   await page.locator('[data-wheel-zoom]').click();
-  assert.ok(await page.locator('[data-view="side"]').isVisible());
+  assert.ok(await page.locator('#wheel-preview canvas[data-view="side"]').isVisible());
   if(width>1000){
     const brake=dir=>page.locator('[data-dupg="b"] [data-ddir="'+dir+'"]');
     const brakeLevel=()=>page.evaluate(()=>settings.upgrades.e90.b);

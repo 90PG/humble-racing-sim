@@ -415,15 +415,18 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         inlay.castShadow=false;
       }
       // Speciale 蓝白条纹和 Viper 双白条纹共用材质分组。车顶条纹随顶板隐藏。
+      // userData.stripe：车身拉花开关（car-object 收集、车库可切"纯色车身"）
       if(mesh.white)for(const [part,roofPart,color] of [['blue','roofBlue',0x244178],['white','roofWhite',0xf1eee4]]){
         if(!mesh[part])continue;
         const material=new T.MeshStandardMaterial({color,roughness:.52});
         const band=carFacets(parent,carMeshPart(mesh,part),material);
         band.name='Body stripe';
         band.castShadow=false;
+        band.userData.stripe=true;
         const stripe=carFacets(parent,carMeshPart(mesh,roofPart),material);
         stripe.castShadow=false;
         stripe.userData.hideInHoodView=true;
+        stripe.userData.stripe=true;
         stripe.name='Roof stripe';
       }
       carFacets(parent,carMeshPart(mesh,'grille'),new T.MeshStandardMaterial({color:0x0b1016,roughness:.78})).castShadow=false;
