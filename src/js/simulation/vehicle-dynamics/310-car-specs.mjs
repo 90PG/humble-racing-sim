@@ -131,6 +131,12 @@ export function createPowertrain(context){
   // 两代日规 86 的 6MT 速比相同。每台车各自持有改装前的齿比数组。
   const sixSpeed86=()=>({gears:[3.626,2.188,1.541,1.213,1,.767],final:4.100,reverseRatio:3.437*4.100});
   const REF_MASS=1280;
+  // 原厂尾翼各档对应的整车 Cd。0° 仅作低阻参考，交车档位未核实，见 reference/gt-r-powertrains.md。
+  function skylineDrag(area,cdByAngle,degrees){
+    const cd=cdByAngle[degrees];
+    if(!Number.isFinite(cd))throw new RangeError('Invalid Skyline wing angle: '+degrees);
+    return Number((.5*1.225*area*cd/REF_MASS).toFixed(6));
+  }
   // 日规 NCEC 2.0 MT：1000–6000 rpm 估读《マツダ技報》No.24 (2006) p.37 Fig.6。
   // https://www.mazda.com/content/dam/mazda/corporate/mazda-com/en/pdf/innovation/monozukuri/technology/tech-review/2006/2006_no007.pdf#page=3
   // NC2/3 中低转沿用 NC1 作为近似。高转按各期 170 PS 标定，怠速与峰后保留模拟值。
@@ -1096,7 +1102,9 @@ export function createPowertrain(context){
       // 按日规手册的分挡驱动力与游戏滚动半径拟合。与 R33 的换算和惯量估值见 reference/gt-r-powertrains.md。
       wheelInertia:1.45,engineInertia:.135,driveEfficiency:.927,
       torqueCurve:[[850,140],[1600,206],[2000,236],[2400,267],[2800,300],[3200,333],[3600,365],[4000,387],[4400,392.3],[4800,380],[5200,361],[5600,342],[6000,324],[6400,305],[6800,289.3],[7200,271],[7600,257],[8000,238],[8200,209]],
-      topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000358,suspK:59600,suspD:4530,travel:.115
+      topSpeed:258/3.6,aeroDownforce:.00021,
+      aeroDrag:skylineDrag(2.07637,{0:.36,10:.37,20:.38,30:.40},0),
+      suspK:59600,suspD:4530,travel:.115
     },
     r35:{
       id:'r35',name:'日产 GT-R（R35，2007）',tag:'日产 GT-R（R35，2007）',cyl:6,drive:'awd',
@@ -1125,7 +1133,9 @@ export function createPowertrain(context){
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
       wheelInertia:1.38,engineInertia:.15,driveEfficiency:.917,
       torqueCurve:[[850,134],[1600,208],[2000,235],[2400,264],[2800,293],[3200,319],[3600,340],[4000,357],[4400,367.7],[4800,359],[5200,347],[5600,335],[6000,321],[6400,306],[6800,289.3],[7200,270],[7600,249],[8200,205]],
-      topSpeed:255/3.6,aeroDownforce:.00016,aeroDrag:.000332,suspK:53800,suspD:4290,travel:.12
+      topSpeed:255/3.6,aeroDownforce:.00016,
+      aeroDrag:skylineDrag(1.98325,{0:.35,6:.36,12:.37,18:.39},0),
+      suspK:53800,suspD:4290,travel:.12
     },
     // Mercedes-Benz E55 AMG (W211), M113K. Mechanical boost is included in crank torque.
     saloon03:{

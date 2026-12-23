@@ -109,6 +109,27 @@ for(const id of ['r32','sport95','r34']){
   });
 }
 
+// The 0° low-drag reference is not a verified delivery setting.
+// Compare one physics step with and without air drag to cancel other loads.
+for(const [id,cd,area] of [['sport95',.35,1.98325],['r34',.36,2.07637]]){
+  test(id+' matches the 0° wing drag at 100 and 200 km/h',()=>{
+    const sp=sim.CAR_SPECS[id],dt=1/240;
+    function coast(spec,speed){
+      const car=sim.planCar(spec),wheels=sim.vehicleWheels(spec,()=>'tarmac');
+      car.speed=speed;
+      car.wheelOmega.fill(speed/spec.wheelR);
+      sim.stepVehicleMotion(car,{...input,throttle:0},wheels,'tarmac',dt,assists);
+      return car.speed;
+    }
+    for(const speed of [100/3.6,200/3.6]){
+      const drag=(coast({...sp,aeroDrag:0},speed)-coast(sp,speed))*sp.mass/dt;
+      const expected=.5*1.225*cd*area*speed**2;
+      // Allow for rounding aeroDrag to six decimal places.
+      assert.ok(Math.abs(drag-expected)<.002*expected,id+' drag '+drag+' N at '+speed+' m/s');
+    }
+  });
+}
+
 // Car Graphic measured 400 m. Motor Australia, MotorTrend and Autocar
 // published standing quarters. Use the range of the two R32 reports and
 // ±0.1 s around the R33 and R34 reference times (see gt-r-powertrains.md).
