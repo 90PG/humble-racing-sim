@@ -8,17 +8,25 @@ const assists={manual:true,esc:true,tc:true,abs:true,optimalTyres:true};
 
 function standingRun(spec,hz){
   const car=sim.planCar(spec),wheels=sim.vehicleWheels(spec,()=>'tarmac');
-  let zeroTo100;
+  let zeroTo100,zeroTo60mph,firstFoot,metres400;
+  const mph=0.44704,quarterMile=402.336;
   for(let frame=0;frame<16*hz;frame++){
     const speed=car.speed,z=car.position.z;
     sim.stepVehicleMotion(car,input,wheels,'tarmac',1/hz,assists);
+    if(firstFoot==null&&car.position.z>=.3048)firstFoot=(frame+(.3048-z)/(car.position.z-z))/hz;
+    if(zeroTo60mph==null&&car.speed>=60*mph)zeroTo60mph=(frame+(60*mph-speed)/(car.speed-speed))/hz;
     if(zeroTo100==null&&car.speed>=100/3.6){
       zeroTo100=(frame+(100/3.6-speed)/(car.speed-speed))/hz;
       assert.equal(car.gear,2);
     }
-    if(car.position.z>=400)return {zeroTo100,metres400:(frame+(400-z)/(car.position.z-z))/hz};
+    if(metres400==null&&car.position.z>=400)metres400=(frame+(400-z)/(car.position.z-z))/hz;
+    if(car.position.z>=quarterMile){
+      const fraction=(quarterMile-z)/(car.position.z-z);
+      return {zeroTo100,metres400,zeroTo60mph,quarterWithRollout:(frame+fraction)/hz-firstFoot,
+        finishMph:(speed+(car.speed-speed)*fraction)/mph};
+    }
   }
-  assert.fail(spec.id+' did not finish the standing 400 m');
+  assert.fail(spec.id+' did not finish the quarter mile');
 }
 
 // Approximate readings from the stock traces in reference/gt-r-powertrains.md.
@@ -69,7 +77,30 @@ for(const [id,target400] of [['r32',13.2],['r34',13.1]]){
   });
 }
 
-for(const id of ['r32','sport95','r34']){
+// COBB tested the original JDM R35 in third. Compare mechanical hp, not metric PS.
+test('r35 third-gear power matches the stock wheel-power estimate',()=>{
+  const sp=sim.CAR_SPECS.r35,car=sim.planCar(sp);
+  const speed=6400*Math.PI*sp.wheelR/(30*sim.totalGearRatio(sp,3));
+  car.gear=3;
+  car.pedal=car.boost=1;
+  car.wheelOmega.fill(speed/sp.wheelR);
+  const hp=sim.stepPowertrain(car,input,speed,1/240)*sp.mass*speed/745.7;
+  assert.equal(car.gear,3);
+  assert.ok(Math.abs(hp-419)<2,'r35 wheel power '+hp+' hp');
+});
+
+// Edmunds' Japanese test car. The 60 mph time includes the first foot.
+// The original Japanese finish speed was instantaneous, not a 66 ft average.
+test('r35 standing start and quarter mile match the JDM road test',()=>{
+  for(const hz of [30,60,120]){
+    const result=standingRun(sim.CAR_SPECS.r35,hz);
+    assert.ok(Math.abs(result.zeroTo60mph-3.6)<.1,'r35 0–60 mph '+result.zeroTo60mph);
+    assert.ok(Math.abs(result.quarterWithRollout-11.6)<.1,'r35 quarter mile '+result.quarterWithRollout);
+    assert.ok(Math.abs(result.finishMph-120.9)<1,'r35 finish speed '+result.finishMph+' mph');
+  }
+});
+
+for(const id of ['r32','sport95','r34','r35']){
   test(id+' reflects engine inertia only through an engaged gear',()=>{
     const sp=sim.CAR_SPECS[id],car=sim.planCar(sp);
     car.pedal=1;

@@ -15,7 +15,7 @@
 
 - RB26DETT 按图右轴每 400 rpm 读取 1600–7200 rpm 的扭矩，1 kgf·m 按 9.80665 N·m 换算。扫描线宽和双曲线交叉会引入读数误差。峰值采用车型目录，6800 rpm 处按额定功率折算，邻近点做小幅调整以避免线性插值产生更高的功率峰值。
 - VR38DETT 图中纵轴没有数值刻度。用绿色虚线距横轴的高度表示相对扭矩，1200–3200 rpm 按 3200 rpm 处的 588 N·m 定标，3200–5200 rpm 保留标称平台。5200–6400 rpm 按两端标称值缩放图中的下降幅度。6400–7000 rpm 参考绿色实线的功率趋势并限制在额定峰值内。未直接套用轮上测功数值。
-- 超出图示范围的扭矩、增压响应和换挡时间仍为估值。R32 和 R35 保留原有传动标定。
+- 超出图示范围的扭矩、增压响应和换挡时间仍为估值。下文的传动系数和发动机侧等效惯量均为游戏拟合值。
 
 ## R33 与 R34 传动标定
 
@@ -34,15 +34,28 @@
 
 [NISMO 飞轮目录](https://www.nismo.co.jp/products/web_catalogue/clutch_mission/lightweight_flywheel.html)括号内的原厂惯量指标为 BCNR33 2.904、BNR34 2.615。仅取比值约 0.90 作为两车等效惯量比例的近似约束。结合 [R34 V·spec 路试](https://www.whichcar.com.au/features/gt-r-retrospective-skylines-new-limit-nissan-gt-r)的零百和 400 米成绩，取 R34 发动机侧等效惯量 0.135 kg·m²，R33 为 0.150 kg·m²。两项都是模型拟合值，整套旋转部件的惯量还受曲轴、离合器等影响。R33 标准版没有套用 V·spec 的加速成绩。
 
+## R32 传动标定
+
+1989 年手册第 9 页给出了发动机曲线，未找到该版本的分挡驱动力图。[NISMO](https://www.nismo.co.jp/products/web_catalogue/clutch_mission/lightweight_flywheel.html)将 BNR32 与 BCNR33 列在同一行，原厂飞轮质量均为 9.65 kg，惯量指标均为 2.904。两车的 RB26DETT 和五挡传动比相近，R32 沿用 R33 的发动机侧等效惯量 0.150 kg·m²。单轮惯量保留 1.30 kg·m² 的估值，缺少原配轮胎总成的惯量实测。
+
+保持起步转速、换挡时间、扭矩曲线和车重不变，按[《Car Graphic》长期测试车](https://www.shinodaautomobile.com/Details/49y37bvh6hkm7yqeqpg8e5gvnq)的 0–100 km/h 4.9 秒与 400 米 13.2 秒联合拟合。传动系数取 0.900，两项误差均约 0.01 秒。该系数也接近 R33 手册反推的效率，但无法单凭加速时间分离传动损失与轮胎、起步等因素。
+
+## R35 传动标定
+
+- [日产首发日规量产车](https://www2.nissan.co.jp/HERITAGE/DETAIL/418.html)额定 480 PS。[COBB 日规原车测功记录](https://www.2009gtr.com/2008/02/cobb-tunings-r35-gt-r-on-dyno.html)采用 Mustang 四驱台架，因四挡受限速影响，用三挡测得峰值 419 hp。统一单位后取 `419 × 745.7 ÷ (480 × 735.5) ≈ 0.885`。不同于分挡驱动力图，这是轮上峰值与额定功率之比，受海拔、轮胎、测功负载和个体功率差异影响，不能单独确定机械效率。测试只校验模型在 6400 rpm 的稳态轮端功率。
+- [Edmunds 同期量产车称重](https://www.edmunds.com/nissan/gt-r/2009/long-term-road-test/)给出前后单轮含胎 63 和 67 lb，借用同尺寸美规车的数据。[同期原厂轮圈资料](https://minkara.carview.co.jp/userid/16146/blog/10710387/)给出 11.6 和 12.2 kg。取前后平均，轮圈和轮胎质量约 11.9 和 17.6 kg。按 20 英寸轮圈与原配胎外径估算两者回转半径为 0.22 和 0.315 m，单轮惯量约为 `11.9 × 0.22² + 17.6 × 0.315² ≈ 2.3 kg·m²`。替换包含传动系的通用单轮估值后，单独计算发动机侧惯量随挡位的变化。
+- [Edmunds 试车记录中的日规车](https://www.autospies.com/news/index.aspx?submissionid=29527)从静止到 60 mph 用时 3.6 秒，扣掉首英尺为 3.3 秒，四分之一英里为 11.6 秒，冲线瞬时速度 120.9 mph。保持起步与换挡参数不变，按静止到 60 mph 拟合发动机侧等效惯量为 0.40 kg·m²，涵盖随发动机转速变化的部件。未找到原厂整套旋转件的惯量实测。模拟静止到 60 mph 为 3.59 秒，402.336 米按扣除首英尺用时复测为 11.58 秒，冲线速度 120.27 mph。
+- [首发公布的零百为 3.6 秒](https://www.webcg.net/articles/amp/9531)，[MOTOR 在仙台实测为 4.0 秒](https://www.carsales.com.au/editorial/details/nissan-gt-r-5556//)。前述 60 mph 相当于 96.56 km/h。下表零百从静止计时，400 米也不扣除首英尺。游戏保留原有极速设定，仙台试车在 180 km/h 触发限速，其 400 米成绩未用于拟合。
+
 ## 复测
 
 原厂配置，干燥柏油，最佳胎温，开启 ABS、TC 和 ESC，静止全油门起步。400 米按实际位置跨线时刻插值。80–120 km/h 为同一次连续加速的区间用时。
 
 | 车型 | 0–100 km/h | 80–120 km/h | 400 米 |
 | --- | ---: | ---: | ---: |
-| R32 | 4.94 s | 3.28 s | 13.24 s |
+| R32 | 4.89 s | 3.26 s | 13.21 s |
 | R33 | 5.06 s | 3.39 s | 13.37 s |
 | R34 | 4.83 s | 3.31 s | 13.19 s |
-| R35 | 3.63 s | 2.34 s | 11.79 s |
+| R35 | 3.78 s | 2.37 s | 11.84 s |
 
-[规格测试](../tests/car-catalog.test.mjs)检查各挡传动比、额定扭矩和峰值转速。[动力测试](../tests/skyline-gtr.test.mjs)抽查扭矩采样点及 R33、R34 二三挡轮上驱动力，并对照 [R32](blueprints/Nissan-Skyline-BNR32/README.md) 和 [R34](blueprints/Nissan-Skyline-BNR34/README.md) 的同期路试。[物理基线](physics-baseline.json)另包含各车的制动和转向表现。
+[规格测试](../tests/car-catalog.test.mjs)检查各挡传动比、额定扭矩和峰值转速。[动力测试](../tests/skyline-gtr.test.mjs)抽查扭矩采样点及 R33、R34 二三挡轮上驱动力，并对照 [R32](blueprints/Nissan-Skyline-BNR32/README.md) 和 [R34](blueprints/Nissan-Skyline-BNR34/README.md) 的同期路试。R35 另检验三挡轮端功率、静止到 60 mph、四分之一英里用时和冲线速度。[物理基线](physics-baseline.json)另包含各车的制动和转向表现。
