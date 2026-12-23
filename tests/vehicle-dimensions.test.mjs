@@ -1729,6 +1729,34 @@ test('330Cd M Sport has a raised centre lip, two round fog lamps and staggered 6
   assert.deepEqual(wheels.map(w=>[w.size,w.j]),[['225/45 R17',7.5],['245/40 R17',8.5]]);
 });
 
+function earlyE46Shelf(id,p,i){
+  if(!['e46330ci','e46325i','e46325it','e46325ti','e46m3','e46m3cab'].includes(id))return false;
+  const rim=id.startsWith('e46m3')?504:526;
+  const heights=[0,1,2].map(j=>Math.round(p.getY(i+j)*1000));
+  return heights.includes(rim)&&heights.includes(544)&&heights.every(h=>h===rim||h===544)
+    &&[0,1,2].every(j=>p.getZ(i+j)>1.7);
+}
+
+test('early E46 bumper shelves stay level with continuous reflections between creases',()=>{
+  for(const id of ['e46330ci','e46325i','e46325it','e46325ti','e46m3','e46m3cab']){
+    const {position,normal}=models[id].shell.children[0].geometry.attributes;
+    const seen=new Map();
+    let triangles=0;
+    for(let i=0;i<position.count;i+=3){
+      if(!earlyE46Shelf(id,position,i))continue;
+      triangles++;
+      for(let j=i;j<i+3;j++){
+        const key=new T.Vector3().fromBufferAttribute(position,j).toArray().join(',');
+        const n=new T.Vector3().fromBufferAttribute(normal,j);
+        assert.ok(n.y>.7&&n.z>0&&Math.abs(n.length()-1)<1e-5,id);
+        if(seen.has(key))assert.ok(n.equals(seen.get(key)),id+' shelf crease');
+        seen.set(key,n);
+      }
+    }
+    assert.equal(triangles,id==='e46325ti'?18:16,id);
+  }
+});
+
 test('E46 M3 arch lips, S54 dome, recessed air dam and paired exhausts survive assembly',()=>{
   const ray=new T.Raycaster();
   function hit(id,origin,dir,paintOnly=false){
@@ -1768,6 +1796,7 @@ test('E46 M3 arch lips, S54 dome, recessed air dam and paired exhausts survive a
       const i=c[j],n=new T.Vector3().fromBufferAttribute(normal,i);
       assert.ok(Math.abs(n.length()-1)<.00001);
       assert.ok(n.distanceTo(new T.Vector3(...c.slice(j+1,j+4)))<1e-5);
+      if(earlyE46Shelf(id,position,i-i%3))continue;
       if(Math.abs(position.getX(i))>.75)assert.ok(n.x*position.getX(i)>0);
       else assert.ok(n.y>.85&&position.getZ(i)>.85);
     }
@@ -2026,7 +2055,8 @@ test('paint and lamps stay flat and the bonnet faces outwards',()=>{
       const at=i=>new T.Vector3().fromBufferAttribute(normal,vertex(i));
       for(let i=0;i<(index??normal).count;i+=3){
         const n=at(i);
-        assert.ok(n.equals(at(i+1))&&n.equals(at(i+2)),id+' interpolated facet normals');
+        if(part!==shell.children[0]||index||!earlyE46Shelf(id,position,i))
+          assert.ok(n.equals(at(i+1))&&n.equals(at(i+2)),id+' interpolated facet normals');
         if(part!==shell.children[0]||!CAR_SHAPES[id].noseProfile)continue;
         if([0,1,2].every(j=>position.getZ(vertex(i+j))>1.3&&position.getY(vertex(i+j))>.5)){
           assert.ok(n.z>=-1e-4&&n.y>-.2,id+' inverted nose triangle '+i/3);

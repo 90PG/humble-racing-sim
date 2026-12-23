@@ -8,13 +8,13 @@ import {e90Mesh} from '../e90-mesh.mjs';
 import {e90323Mesh} from '../e90-323i-mesh.mjs';
 import {g80Mesh} from '../g80-mesh.mjs';
 import {f45Mesh} from '../f45-mesh.mjs';
-import {e46330ciMesh,e46330ciRoofline,e46330ciSideGlass} from '../e46330ci-mesh.mjs';
+import {e46330ciMesh,e46330ciPaintNormals,e46330ciRoofline,e46330ciSideGlass} from '../e46330ci-mesh.mjs';
 import {e46330cdMesh,e46330cdRoofline,e46330cdSideGlass} from '../e46330cd-mesh.mjs';
-import {e46325iMesh,e46325iRoofline,e46325iSideGlass} from '../e46325i-mesh.mjs';
+import {e46325iMesh,e46325iPaintNormals,e46325iRoofline,e46325iSideGlass} from '../e46325i-mesh.mjs';
 import {e46330iMesh,e46330iRoofline,e46330iSideGlass} from '../e46330i-mesh.mjs';
-import {e46325itMesh,e46325itRoofline,e46325itSideGlass} from '../e46325it-mesh.mjs';
+import {e46325itMesh,e46325itPaintNormals,e46325itRoofline,e46325itSideGlass} from '../e46325it-mesh.mjs';
 import {e46330itMesh,e46330itRoofline,e46330itSideGlass} from '../e46330it-mesh.mjs';
-import {e46325tiMesh,e46325tiRoofline,e46325tiSideGlass} from '../e46325ti-mesh.mjs';
+import {e46325tiMesh,e46325tiPaintNormals,e46325tiRoofline,e46325tiSideGlass} from '../e46325ti-mesh.mjs';
 import {e46325tilciMesh,e46325tilciRoofline,e46325tilciSideGlass} from '../e46325tilci-mesh.mjs';
 import {e46m3Mesh,e46m3PaintNormals,e46m3Roofline,e46m3SideGlass} from '../e46m3-mesh.mjs';
 import {e46m3cabMesh,e46m3cabPaintNormals} from '../e46m3cab-mesh.mjs';
@@ -22,6 +22,7 @@ import {e46330cicabMesh} from '../e46330cicab-mesh.mjs';
 
 function e46Coupe(facelift){
   return {
+    paintNormals:facelift?null:e46330ciPaintNormals,
     mesh:facelift?e46330cdMesh:e46330ciMesh,
     rimColor:facelift?0xc3c8cb:0xc0c3c9,sill:facelift?.150:.163,frontSill:facelift?.150:.188,
     archLiners:true,paintRoughness:.42,headIntensity:.55,
@@ -56,13 +57,13 @@ function e46Sport(mesh,open,m3){
 
 // Sedan and Touring share front sheet metal. The E46/5 uses its own
 // overhangs, hatch, rocker line and tracks. Coordinates are in metres.
-function e46Body(mesh,roofline,sideGlass,body,sport){
+function e46Body(mesh,roofline,sideGlass,body,sport,paintNormals=null){
   const wagon=body==='touring',compact=body==='compact';
   const rear=compact?2.1425:wagon?2.3805:2.3735;
   const width=compact?.8755:.8695, height=compact?1.408:wagon?1.409:1.415;
   const [front, ,a, , , ,header, ,back]=roofline;
   return {
-    mesh,roofline,sideGlass,archLiners:true,paintRoughness:.42,headIntensity:.55,
+    mesh,roofline,sideGlass,paintNormals,archLiners:true,paintRoughness:.42,headIntensity:.55,
     rimColor:sport?0xc3c8cb:0xc0c3c9,sill:sport?.150:.163,frontSill:sport?.150:.188,
     body:[[-rear,.35,wagon?.99:1.035],[-rear+.38,width-.043,1.01,.046,.1],
       [-1.3625,width,compact?.924:.903],[.779,width-.008,front[1]],
@@ -113,11 +114,11 @@ export default {
   },
   e46330ci:e46Coupe(false),
   e46330cd:e46Coupe(true),
-  e46325i:e46Body(e46325iMesh,e46325iRoofline,e46325iSideGlass,'sedan',false),
+  e46325i:e46Body(e46325iMesh,e46325iRoofline,e46325iSideGlass,'sedan',false,e46325iPaintNormals),
   e46330i:e46Body(e46330iMesh,e46330iRoofline,e46330iSideGlass,'sedan',true),
-  e46325it:e46Body(e46325itMesh,e46325itRoofline,e46325itSideGlass,'touring',false),
+  e46325it:e46Body(e46325itMesh,e46325itRoofline,e46325itSideGlass,'touring',false,e46325itPaintNormals),
   e46330it:e46Body(e46330itMesh,e46330itRoofline,e46330itSideGlass,'touring',true),
-  e46325ti:e46Body(e46325tiMesh,e46325tiRoofline,e46325tiSideGlass,'compact',false),
+  e46325ti:e46Body(e46325tiMesh,e46325tiRoofline,e46325tiSideGlass,'compact',false,e46325tiPaintNormals),
   e46325tilci:e46Body(e46325tilciMesh,e46325tilciRoofline,e46325tilciSideGlass,'compact',true),
   e46m3:e46Sport(e46m3Mesh,false,true),
   e46330cicab:e46Sport(e46330cicabMesh,true,false),

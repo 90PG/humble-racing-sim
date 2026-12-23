@@ -227,7 +227,26 @@ def bevel(end,rim,y,outer=None,return_z=None):
     return a,b,c,d
 
 
-front_low = bevel(nose,front_rim,530 if late else 538)
+shelf_faces = set()
+
+def level_shelf(rim):
+    # Keep the reveal level across the kidneys and both lamp beds.
+    # The bumper bends at different stations, so split each ruled panel.
+    h = 544
+    top = [nose.point(0,0,h), *(nose.joint(i,h) for i in range(1,4)),
+           nose.point(3,770,h)]
+    rim.append(side(1802 if m3 else 1758,rim[0][1]))
+    start = len(faces)
+    for i,(a,b) in enumerate(zip(top,top[1:])):
+        chain = [at_divider(a,b),b] if compact and i==1 else [b]
+        fan('paint',rim[i],a,*chain,rim[i+1])
+    points = list(vertices)
+    shelf_faces.update(frozenset(points[i] for i in f) for f in faces[start:])
+    paint(F,top[-1],rim[-1])
+    return top
+
+
+front_low = bevel(nose,front_rim,530) if late else level_shelf(front_rim)
 rear_low = bevel(tail,rear_rim,647,694,-1870 if compact else -2160 if wagon else -2065 if not coupe else -1938 if late else -2050)
 A,D = belt(779),belt({'Coupe':-1660,'Sedan':-1730,'Touring':-2085,'Compact':-1685}['Coupe' if coupe else body])
 K = side(-axle,crease(-axle))
@@ -852,7 +871,9 @@ if late or m3 or not coupe:
     colors['fog']='ffffff'
 if cabrio:
     colors.update(frame='212832',seat='333942')
-if m3:
+if not m3:
+    dome_faces = set()
+else:
     original=list(vertices)
     # The two folds have separate tangent planes on either side.
     dome_faces = {frozenset(original[i] for i in ids) for ids in dome_faces}
@@ -999,14 +1020,23 @@ def dome_normal(p,points):
     n = np.array([math.copysign(fall,x),1,tilt])
     return n/np.linalg.norm(n)
 
+def shelf_normal(p):
+    # Round the reflection around the bumper without softening either edge.
+    x = p[0]
+    angle = np.interp(abs(x),[0,260,600,760,840],[0,.15,.48,1.05,1.32])
+    tilt = .88 if m3 else .48
+    n = np.array([math.copysign(math.sin(angle),x)*tilt,1,math.cos(angle)*tilt])
+    return n/np.linalg.norm(n)
+
 for poly in mesh.polygons:
-    if m3 and poly.material_index==mesh.materials.find('paint'):
+    if poly.material_index==mesh.materials.find('paint'):
         points=[game(mesh.vertices[i]) for i in poly.vertices]
         key=frozenset(points)
-        if key in flare_faces or key in dome_faces:
+        if key in shelf_faces or key in flare_faces or key in dome_faces:
             poly.use_smooth=True
             for j,(i,p) in enumerate(zip(poly.loop_indices,points)):
-                normal=flare_normals[p] if key in flare_faces else dome_normal(p,points)
+                normal = (shelf_normal(p) if key in shelf_faces else
+                          flare_normals[p] if key in flare_faces else dome_normal(p,points))
                 x,y,z=normal.round(6).tolist()
                 corner_normals[i]=(x,-z,y)
                 paint_normals.extend([paint_corner+j,x,y,z])
@@ -1016,8 +1046,7 @@ for poly in mesh.polygons:
             point = game(mesh.vertices[mesh.loops[i].vertex_index])
             x,y,z = glass_normals[point]
             corner_normals[i] = (x,-z,y)
-if m3:
-    assert len(paint_normals)==12*(len(flare_faces)+len(dome_faces))
+assert len(paint_normals)==12*(len(shelf_faces)+len(flare_faces)+len(dome_faces))
 mesh.normals_split_custom_set(corner_normals)
 low = [min(v.co[axis] for v in mesh.vertices) for axis in range(3)]
 high = [max(v.co[axis] for v in mesh.vertices) for axis in range(3)]
