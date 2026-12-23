@@ -46,6 +46,7 @@ export {routeGraph,routeLinks,routeDestination,routeContinuation} from '../world
 export {joinScenicAccess} from '../world/road-network/scenic-access.mjs';
 export {roomAddresses,trafficGraph,trafficReplica} from '../world/road-network/traffic-trips.mjs';
 export {createTraffic,trafficCounts,trafficCapacity} from '../world/road-network/traffic.mjs';
+export {speedingDriver} from '../world/road-network/traffic-speed.mjs';
 export {BUS_LINES,headwayMinutes} from '../world/road-network/traffic-schedule.mjs';
 export {trafficMeshes} from '../presentation/three-renderer/traffic-cars.mjs';
 export {nzBusLiveryAt} from '../presentation/three-renderer/nz-bus-livery.mjs';

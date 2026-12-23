@@ -5,9 +5,10 @@ export function installTrafficScenes(){
     const fields=['id','tripId','type','x','y','z','at','ptr','yaw','pitch','fx','fz','speed','limit','halfWidth','halfLength',
       'rearLength','trailer','still','waited','waitAt','reason','leaderId','gap','target','controlGap','controlSpeed','pace',
       'cap','caution','haltAt','haltUntil','busLine','impact','previousYield','clearUntil','clearPast','mergePass',
-      'crossPast','nextSweep','checkExitAt','checkLinkAt','tailCheckAt','spaceCheckAt','nodeCheckAt'];
+      'crossPast','nextSweep','checkExitAt','checkLinkAt','tailCheckAt','spaceCheckAt','nodeCheckAt',
+      'blockedFor','retryPassAt','overtake','ringCheckAt','residentId','profileId','basePace'];
     const pick=(object,keys)=>Object.fromEntries(keys.filter(key=>object[key]!==undefined).map(key=>[key,object[key]]));
-    const roadKeys=['id','label','rank','roundabout','oneway','lanes','structure'];
+    const roadKeys=['id','label','rank','roundabout','oneway','lanes','w','structure'];
     // A way can have multiple sections on different decks. Driver logic
     // compares road objects by identity, not only by the mapped way ID.
     const roads=new Map();
@@ -15,12 +16,12 @@ export function installTrafficScenes(){
       if(!roads.has(road))roads.set(road,{...pick(road,roadKeys),sectionKey:roads.size});
       return roads.get(road);
     }
-    const edgeKeys=['from','to','dir','lane','index','start','end','origin','length','limit','fx','fz'];
+    const edgeKeys=['from','to','dir','lane','lanes','index','start','end','origin','length','limit','fx','fz'];
     const nodeKeys=['id','at','point','width','turn','rank','fx','fz','offset','skew','setback','entering','leaving','circulating','exit'];
     const rows=cars.map(c=>{
       const p=c.path,edges=p.edges,indices=new Map(edges.map((e,i)=>[e,i]));
       const path={length:p.length,deadEnd:p.deadEnd,changes:p.changes,signs:p.signs,
-        points:p.points.map(q=>[q.x,q.y,q.z,q.at,indices.get(q.edge),q.cap]),
+        points:p.points.map(q=>[q.x,q.y,q.z,q.at,indices.get(q.edge),q.cap,q.fastCap,q.safetyCap]),
         edges:edges.map(e=>({...pick(e,edgeKeys),road:roadFor(e.road)})),
         nodes:p.nodes.map(n=>({...pick(n,nodeKeys),edge:indices.get(n.edge),sign:p.signs.indexOf(n.sign)}))};
       const saved={...pick(c,fields),path,edge:indices.get(c.edge)};
@@ -28,6 +29,7 @@ export function installTrafficScenes(){
       if(c.turnSpace)saved.turnSpace={...pick(c.turnSpace,['stop','until']),car:c.turnSpace.car.id,
         straddled:c.turnSpace.car.path.nodes.indexOf(c.turnSpace.straddled)};
       if(c.nodeSpace)saved.nodeSpace={...pick(c.nodeSpace,['start','stop','until','phase','elapsed','x','z']),car:c.nodeSpace.car.id,
+        straddled:c.nodeSpace.car.path.nodes.indexOf(c.nodeSpace.straddled),
         giveWay:c.nodeSpace.car.path.signs.indexOf(c.nodeSpace.giveWay)};
       if(c.linkWait)saved.linkWait={at:c.linkWait.at,node:p.nodes.indexOf(c.linkWait.node)};
       return saved;
@@ -58,7 +60,7 @@ export function restoreTrafficScene(input){
   const cars=data.cars.map(c=>{
     const p=c.path;
     for(const e of p.edges)e.road=restoreRoad(e.road);
-    p.points=p.points.map(([x,y,z,at,edge,cap])=>({x,y,z,at,edge:p.edges[edge],cap}));
+    p.points=p.points.map(([x,y,z,at,edge,cap,fastCap,safetyCap])=>({x,y,z,at,edge:p.edges[edge],cap,fastCap,safetyCap}));
     p.nodes=p.nodes.map(n=>({...n,edge:p.edges[n.edge],sign:p.signs[n.sign]}));
     c.edge=p.edges[c.edge];
     return c;
@@ -72,7 +74,8 @@ export function restoreTrafficScene(input){
     }
     if(c.nodeSpace){
       const car=byId.get(c.nodeSpace.car);
-      c.nodeSpace={...c.nodeSpace,path:c.path,lane:car.path,car,giveWay:car.path.signs[c.nodeSpace.giveWay]};
+      c.nodeSpace={...c.nodeSpace,path:c.path,lane:car.path,car,straddled:car.path.nodes[c.nodeSpace.straddled],
+        giveWay:car.path.signs[c.nodeSpace.giveWay]};
     }
     if(c.linkWait)c.linkWait={...c.linkWait,path:c.path,node:c.path.nodes[c.linkWait.node]};
   }

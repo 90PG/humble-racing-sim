@@ -1,3 +1,4 @@
+import {saveOvertake,queueSeconds} from './traffic-overtake.mjs';
 // Capture only stable road references. Local lane objects, GPU references,
 // other drivers and old junction reservations must never cross windows.
 const nodeKeys=['width','turn','skew','setback','entering','leaving','circulating','rank','fx','fz'];
@@ -38,8 +39,9 @@ function packPath(journey){
     const row=[s.way,s.dir,s.layer??null,s.limit,...(i?[]:point(s.first)),...point(s.last)];
     const extra=[];
     bend(s.first,s.last,extra,s.first*4);
-    if(s.node||extra.length)row.push(s.node?nodeKeys.map(k=>s.node[k]):null);
-    if(extra.length)row.push(extra);
+    if(s.node||extra.length||s.roundabout)row.push(s.node?nodeKeys.map(k=>s.node[k]):null);
+    if(extra.length||s.roundabout)row.push(extra.length?extra:null);
+    if(s.roundabout)row.push(true);
     return row;
   });
   packedPaths.set(journey,saved);
@@ -70,7 +72,7 @@ function unpackPath(rows){
       }
     }
     p.push(...values.slice(count-4,count));
-    const span={way,dir,layer:layer??undefined,limit,start,end,first,last:p.length/4-1};
+    const span={way,dir,layer:layer??undefined,limit,start,end,first,last:p.length/4-1,roundabout:values[count+2]===true};
     if(Array.isArray(node)&&node.length===nodeKeys.length&&node.every(n=>finite(n)||typeof n==='boolean'||n==null))
       span.node=Object.fromEntries(nodeKeys.map((key,j)=>[key,node[j]]));
     spans.push(span);
@@ -97,6 +99,7 @@ export function packTrafficCar(c,saveBody){
   if(!c.journey||c.residentId==null)return;
   const src=c.extension||c.latestSource;
   return {...pick(c,numbers),type:c.type,path:packPath(c.journey),detailed:!!c.path,terminal:!!c.terminal,
+    blockedFor:c.blockedFor?Math.min(c.blockedFor,queueSeconds):undefined,overtake:saveOvertake(c),
     laneStart:laneStart(c.laneStart,c.journey,c.mileage),
     previousSchedule:c.previousSchedule||undefined,fixedRoute:!!c.fixedRoute,purpose:c.purpose,
     busLine:c.busLine,direction:c.direction,serviceId:c.serviceId,
@@ -112,6 +115,7 @@ export function unpackTrafficCar(row,model){
   const journey=unpackPath(row.path);
   if(!journey||row.mileage<0||row.mileage>=journey.length)return;
   const c=pick(row,numbers);
+  c.blockedFor=finite(row.blockedFor)?Math.max(0,Math.min(row.blockedFor,queueSeconds)):0;
   c.laneStart=laneStart(row.laneStart,journey,c.mileage);
   c.pace??=c.basePace;
   c.previousSchedule=row.previousSchedule===true;

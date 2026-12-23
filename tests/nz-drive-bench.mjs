@@ -117,7 +117,7 @@ function replay(sec){
   const {car,race,track}=game,p=car.position,end=nav.points.at(-1);
   const dt=1/30;
   let i=0,meters=0,impact=0,jumps=0,passes=0,detours=0,stopped=0,longest=0,maxSpeed=0;
-  let passing=null,route=nav.route,completedPasses=0,reverse=0,reverseStarts=0,off=0,contacts=0,over=0;
+  let passing=null,route=nav.route,completedPasses=0,reverse=0,reverseStarts=0,off=0,contacts=0,over=0,expectedOver=0;
   let backing=false;
   const waits=[],incidents=[],npcHits=new Set(),types=new Set();
   stream.budget=8;
@@ -163,7 +163,10 @@ function replay(sec){
         types.add(c.type);
       }
       if(c.body||c.impact)npcHits.add(c.id);
-      if(!c.body&&c.speed*3.6>c.limit+.001)over++;
+      if(!c.body&&c.speed*3.6>c.limit+.001){
+        over++;
+        if(!c.edge.road.roundabout&&RallyRuntime.speedingDriver(c)&&c.speed*3.6<=c.limit*1.1+.001)expectedOver++;
+      }
       const dx=c.x-p.x,dz=c.z-p.z;
       if(dx*dx+dz*dz>49||Math.abs(c.y-p.y)>1.65)continue;
       if(RallyRuntime.bodyOverlap(dx,dz,fx,fz,car.spec.bodyLength*.5,car.spec.tw*.5+.15,
@@ -193,7 +196,7 @@ function replay(sec){
     .map(c=>({id:c.id,x:c.x-p.x,z:c.z-p.z,y:c.y-p.y,speed:c.speed,yaw:c.yaw,reason:c.reason,
       leader:c.leaderId,still:c.still,road:c.edge.road.label,width:c.edge.road.w}));
   return {finished,seconds:i*dt,meters,maxSpeed,passes,completedPasses,detours,longest,impact,jumps,remaining,
-    reverse,reverseStarts,off,contacts,over,npcHits:npcHits.size,models:types.size,incidents,
+    reverse,reverseStarts,off,contacts,over,expectedOver,npcHits:npcHits.size,models:types.size,incidents,
     road:track.roads[track.samples[car.trackIndex].road].label,nearby,waits,
     stuck:finished?undefined:{yaw:car.yaw,gap:nav.pilot?.gap,stalled:nav.pilot?.stalled,
       goal:nav.pilot?.speedGoal,dx:end.x-p.x,dz:end.z-p.z}};
@@ -372,7 +375,7 @@ async function run(test){
       const name=resolve(out,test.replaceAll(':','-')+'-replay.json');
       writeFileSync(name,JSON.stringify({info,report,errors},null,2));
       console.log(test,JSON.stringify(report));
-      if(errors.length||report.impact||report.jumps||report.contacts||report.over||report.off||!report.finished)
+      if(errors.length||report.impact||report.jumps||report.contacts||report.over!==report.expectedOver||report.off||!report.finished)
         throw Error('Route failed: '+test);
       return;
     }

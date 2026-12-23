@@ -1,3 +1,5 @@
+import {speedingDriver,cruiseSpeed} from './traffic-speed.mjs';
+import {saveOvertake,restoreOvertake} from './traffic-overtake.mjs';
 import {trafficDemand} from './traffic-demand.mjs';
 import {trafficProfiles} from './traffic-profiles.mjs';
 import {journeyFor,bindJourney,advanceJourney,trafficReplica} from './traffic-trips.mjs';
@@ -474,7 +476,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   }
   const parked=new Map();
   function checkExit(c,players){
-    if(c.body||c.impact||c.busLine||c.trailer||!c.trip||c.trip.partial||!Number.isInteger(c.destination)||
+    if(c.body||c.impact||c.overtake||c.busLine||c.trailer||!c.trip||c.trip.partial||!Number.isInteger(c.destination)||
       c.checkBlockAt>elapsed)return;
     c.checkBlockAt=elapsed+.5;
     const path=c.path,node=path.nodes.find(n=>n.at>c.at+Math.max(20,c.speed*2));
@@ -493,7 +495,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if(!blocker&&!track.reports?.segments.get(key)?.closed)return;
     let search;
     reestimate.enqueue(c.id,budget=>{
-      if(c.path!==path||c.body||c.impact||node.at-c.at<15||
+      if(c.path!==path||c.body||c.impact||c.overtake||node.at-c.at<15||
         !(track.reports?.segments.get(key)?.closed||blocker&&parked.get(blocker.id)===blocker))
         return {reason:'cleared'};
       if(!search){
@@ -540,7 +542,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     if(reports?.get(Math.min(e.from,e.to))?.closed){
       if(c.offset<=.05)queueDetour(c,e.from,e);
       c.speed=0;c.updated=elapsed;return true}
-    c.speed=Math.min(c.speed+2*dt,e.limit*c.pace/3.6,c.cap??Infinity);
+    c.speed=Math.min(c.speed+2*dt,cruiseSpeed(c,e.limit,e.road.roundabout));
     let travel=dt*c.speed;
     if(c.serviceStops)travel=serviceTravel(c,travel);
     c.offset+=travel;
@@ -560,7 +562,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       e=edges[c.index];
       if(reports?.get(Math.min(e.from,e.to))?.closed){c.offset=0;c.speed=0;break}
     }
-    c.speed=Math.min(c.speed,e.limit*c.pace/3.6,c.cap??Infinity);
+    c.speed=Math.min(c.speed,cruiseSpeed(c,e.limit,e.road.roundabout));
     c.mileage=(e.meter??0)+c.offset*(e.scale||1);
     c.yaw=Math.atan2(e.fx,e.fz);
     // Steady-state updates of distant vehicles read the packed samples
@@ -579,13 +581,14 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     return true;
   }
 
-  function promote(c){
+  function promote(c,pass){
     // A window replacement can rebuild the same approach mid-merge.
     const entry=c.trip.edges[0].meter===0?c.laneStart:null;
     const path=c.path=laneGeometry(track,c.trip.edges,lanePath,()=>c.preference,entry);
     const e=path.edges[c.index];
     c.at=e.start+(e.end-e.start)*c.offset/e.length;
     c.ptr=e.first;
+    c.overtake=restoreOvertake(c,e,pass);
     if(c.serviceStops){
       c.haltAt=[];
       while(c.serviceStops[c.nextStop]?.meter<c.mileage-1)c.nextStop++;
@@ -597,14 +600,16 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       }
     }
     trafficPose(c);
-    c.speed=Math.min(c.speed,path.points[c.ptr].cap,c.cap??Infinity);
+    const point=path.points[c.ptr];
+    c.speed=Math.min(c.speed,speedingDriver(c)?Math.min(point.fastCap,point.safetyCap*c.pace):point.cap,c.cap??Infinity);
   }
 
   function dropLaneReservations(c){
     // A pass can reference both the old lane graph and a waiting vehicle.
     c.tailPass=c.turnSpace=c.nodeSpace=c.linkWait=c.clearUntil=c.clearPast=c.crossPast=null;
+    c.overtake=null;c.blockedFor=c.retryPassAt=0;
     c.mergePass=false;
-    c.checkLinkAt=c.checkExitAt=c.tailCheckAt=c.spaceCheckAt=c.nodeCheckAt=0;
+    c.checkLinkAt=c.checkExitAt=c.tailCheckAt=c.spaceCheckAt=c.nodeCheckAt=c.ringCheckAt=0;
   }
   function demote(c){
     const e=c.edge;
@@ -641,7 +646,8 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     for(const c of population){
       const detailed=!!c.path;
       saveMileage(c);
-      const previous=detailed&&{x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.speed};
+      const previous=detailed&&{x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.speed,blockedFor:c.blockedFor};
+      const pass=saveOvertake(c);
       const updated=c.updated;
       detach(c);
       // Keep the saved centreline for distant trips. Reconstruct lane edges
@@ -650,7 +656,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       if(!detailed&&!c.busLine&&!track.reports?.segments?.size)continue;
       if(!bindJourney(c,graph,nearby))continue;
       if(detailed){
-        promote(c);
+        promote(c,pass);
         Object.assign(c,previous);
         cars.push(c);
       }
@@ -685,7 +691,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       c.cap=npcSpeedCaps[c.type]?npcSpeedCaps[c.type]/3.6:null;
       if(row.detailed&&cars.length<detailCapacity&&bindJourney(c,graph,nearby)){
         const pose={x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.speed,trailer:c.trailer};
-        promote(c);
+        promote(c,row.overtake);
         Object.assign(c,pose);
         c.fx=Math.sin(c.yaw);c.fz=Math.cos(c.yaw);
         if(row.body&&sim?.SPEC_BASE[c.type]){

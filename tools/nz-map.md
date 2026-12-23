@@ -248,3 +248,5 @@ e.V. / Airbus DS provided under Copernicus。惠灵顿旧段的 LINZ 数据署�
 全国街道设施包提供道路规则和信号关联。游戏据此模拟配时。[交通图构建器](./build-wellington-traffic.mjs)从同版地图生成 `wellington-traffic.gz`。常驻模式将图交给中继。按需模式仅在构建时使用该图，由[行程编译器](./build-wellington-trips.mjs)按途经区域索引路线、班次和停站，网站只下发版本化的行程数据与 Worker。
 
 [按需重建方案](../reference/部署版多人联机与NPC混合驾驶计划.md#on-demand)在单机实况中由本机求值，在道路房中由房主求值，跨瓦片、跨四城高清边界的车沿用同一身份。地图换版须连同有向边、路层、道路标识和班次索引一起验证。见[实施手册](../reference/惠灵顿大区联机与NPC实施手册.md#on-demand)。
+
+本地 [Melling Link 回归](../tests/traffic-melling.test.mjs)冻结了 32 条道路的平面几何、车道与让行关系。地图换版时保留原场景对照，另在新路网复测 `-41.205474,174.908423`。10 秒解堵与超速倾向由[驾驶逻辑](../reference/惠灵顿大区联机与NPC实施手册.md#traffic-driving)决定，地图包仍保存原始限速与方向。

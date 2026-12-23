@@ -15,6 +15,7 @@ CASES = {
     "cecil": ("wellington", -41.261919, 174.774695),
     "auckland": ("auckland", -36.8483, 174.7633),
     "hutt": ("wellington", -41.2136, 174.9066),
+    "melling": ("wellington", -41.205474, 174.908423),
     "christchurch": ("canterbury", -43.5321, 172.6362),
     "makara": ("wellington", -41.272, 174.710),
     "roundabout": ("wellington", -41.220665, 174.807793),
@@ -26,22 +27,29 @@ SNAPSHOT = """()=>{
  const meshes=game.scene.children.filter(o=>o.name.startsWith('Traffic '));
  if(typeof parkedCarGeometry!=='undefined')throw Error('obsolete parked car shell');
  const counts=new Map();
+ let far=0;
  for(const c of rows){
    const shape=CAR_SHAPES[c.type];
    if(!CAR_ORDER.includes(c.type)||!CAR_PROTO[c.type]||!game.car.models[c.type]||!shape||
       c.halfLength!==Math.max((shape.spareDepth||0)-shape.body[0][0],shape.body.at(-1)[0])||
       c.halfWidth!==Math.max(...shape.body.map(b=>b[1])))throw Error('unknown or mismatched NPC '+c.type);
-   counts.set(c.type,(counts.get(c.type)||0)+1);
+   if(c.lod==='far')far++;
+   else counts.set(c.type,(counts.get(c.type)||0)+1);
  }
  let bodies=0;
  for(const m of meshes){
    if(['Traffic contact','Traffic indicators'].includes(m.name))continue;
+   if(m.name==='Traffic far simplified body'||m.name==='Traffic far simplified cabin'){
+     if(m.count!==far)throw Error('unexpected distant batch '+m.name);
+     if(m.name.endsWith(' body'))bodies+=m.count;
+     continue;
+   }
    const [,type,part]=m.name.split(' ');
    if(!CAR_ORDER.includes(type)||!part||m.count!==(counts.get(type)||0))throw Error('unexpected batch '+m.name);
    if(part==='paint')bodies+=m.count;
  }
  return {cars:rows.map(c=>[c.id,Math.round(c.x-p.x),Math.round(c.z-p.z),+c.speed.toFixed(2),
-     c.limit,c.reason,c.edge.road.label,c.edge.dir,Math.round(c.still)]),
+     c.limit,c.reason,c.edge?.road.label,c.edge?.dir,Math.round(c.still)]),
    bodies,meshes:meshes.length,types:[...counts.keys()],
    time:game.race.signalTime,mode:settings.traffic,
    road:game.track.roads[game.track.samples[game.car.trackIndex].road].label};
@@ -111,17 +119,30 @@ FLEET_VALIDITY = """()=>{
  }finally{draw(traffic.rendered)}
 }"""
 
-SOAK = """seconds=>{
+SOAK = """({seconds,holdPosition})=>{
  const {track,car}=game;
  const flow=RallyRuntime.createTraffic({track,lanePath:roamLanePath,
    nearby:citySamplesNear,addresses:trafficAddresses(NATIONS.nz),
    random:mulberry32(193),ready:(x,z)=>tileHeightAt(x,z)!=null});
  const used=new Set(),contacts=new Set(),stops={},red=new Set(),restarts=new Set();
- let samples=0,over=0,reverse=0,moved=0,worst=0,posted=0,taken=0,redCrossings=0;
+ let samples=0,over=0,expectedOver=0,reverse=0,moved=0,worst=0,posted=0,taken=0,redCrossings=0;
  const prev=new Map();
  const close=[],collided=new Set();
+ const fixed={x:car.position.x,y:car.position.y,z:car.position.z,fx:Math.sin(car.yaw),fz:Math.cos(car.yaw),
+   halfLength:car.spec.bodyLength/2,halfWidth:car.spec.tw/2+.15};
+ const attempts=new Map(),passed=new Set();
+ let lastBlock=0;
  function checkContact(list,i,step){
      const c=list[i];
+     if(holdPosition){
+       const dx=c.x-fixed.x,dz=c.z-fixed.z;
+       const along=dx*fixed.fx+dz*fixed.fz,side=dx*fixed.fz-dz*fixed.fx;
+       if(Math.abs(c.y-fixed.y)<1.65&&RallyRuntime.footprintContact(c,fixed))throw Error('player contact '+c.id);
+       if(c.leaderId===-1&&c.still>0&&along<0&&Math.hypot(dx,dz)<32)lastBlock=Math.max(lastBlock,c.still);
+       if(c.overtake&&along<0&&Math.hypot(dx,dz)<32&&!attempts.has(c.id))attempts.set(c.id,step);
+       if(attempts.has(c.id)&&along>fixed.halfLength+c.halfLength&&Math.abs(side)<6&&
+         c.fx*fixed.fx+c.fz*fixed.fz>.9&&c.edge.road.id===145078319)passed.add(c.id);
+     }
      if(c.impact||c.body)collided.add(c.id);
      for(let j=0;j<i;j++){
        const b=list[j];
@@ -131,7 +152,7 @@ SOAK = """seconds=>{
        contacts.add(key);
      }
  }
- let nearestEntry=Infinity,longest=0,mostDelayed=null;
+ let nearestEntry=Infinity,longest=0,mostDelayed=null,continuations=0,maxContinuationStep=0;
  for(let step=0;step<seconds*20;step++){
    const t=performance.now();
    flow.tick(.05,step*.05,car,'busy');
@@ -143,15 +164,23 @@ SOAK = """seconds=>{
      if(!Number.isFinite(c.x+c.y+c.z+c.speed+c.yaw+c.limit))throw Error('non-finite pose');
      samples++;moved+=c.speed*.05;used.add(c.id);
      if(c.edge.posted>0)posted++;
-     if(c.speed*3.6>c.limit+.001)over++;
+     if(c.speed*3.6>c.limit+.001){
+       over++;
+       if(!c.edge.road.roundabout&&RallyRuntime.speedingDriver(c)&&c.speed*3.6<=c.limit*1.1+.001)expectedOver++;
+     }
      if(c.edge.road.oneway&&c.edge.dir<0)reverse++;
      const previous=prev.get(c.id);
      if(c.still>longest){
        longest=c.still;
        mostDelayed=[c.id,c.edge.road.label,c.reason,c.leaderId];
      }
-     if(step>40&&previous?.path!==c.path){
+     // A car reaching an address can continue in the same frame. Check
+     // its movement separately from a newly promoted or reappearing car.
+     if(step>40&&(previous?.step!==step-1||previous.car!==c)){
        nearestEntry=Math.min(nearestEntry,Math.hypot(c.x-car.position.x,c.z-car.position.z));
+     }else if(previous&&previous.path!==c.path&&previous.car===c&&previous.step===step-1){
+       continuations++;
+       maxContinuationStep=Math.max(maxContinuationStep,Math.hypot(c.x-previous.x,c.z-previous.z));
      }
      if(previous&&previous.path===c.path&&previous.at<c.at){
        const e=previous.edge;
@@ -163,7 +192,7 @@ SOAK = """seconds=>{
          if(previous.at<line&&c.at>=line)redCrossings++;
        }
      }
-     prev.set(c.id,{path:c.path,at:c.at,edge:c.edge});
+     prev.set(c.id,{car:c,step,x:c.x,z:c.z,path:c.path,at:c.at,edge:c.edge});
      if(c.speed<.1){
        stops[c.reason]=(stops[c.reason]||0)+1;
        if(c.reason==='signal')red.add(c.id);
@@ -177,7 +206,7 @@ SOAK = """seconds=>{
  // so the parked test vehicle cannot obstruct the exit on another road.
  const parked={...car,position:car.position.clone()};
  let clearance=0;
- for(const radius of [22,34,46,58])for(let i=0;i<24;i++){
+ if(!holdPosition)for(const radius of [22,34,46,58])for(let i=0;i<24;i++){
     const x=car.position.x+radius*Math.cos(i*Math.PI/12),z=car.position.z+radius*Math.sin(i*Math.PI/12);
     const dist=cityNearest(x,z,-1,car.position.y).distance;
     if(dist>clearance){clearance=dist;parked.position.set(x,car.position.y,z)}
@@ -231,10 +260,11 @@ SOAK = """seconds=>{
      crossings:c.path.edges.filter(e=>e.end>=c.at-1&&e.start<c.at+20).map(e=>[e.road.id,e.road.roundabout===true,
        +(e.end-c.at).toFixed(1),e.node?.id,e.node?.turn])};
  });
- return {samples,over,reverse,redCrossings,posted,vehicles:used.size,metres:Math.round(moved),stops,waitChain,
+ return {samples,over,expectedOver,reverse,redCrossings,posted,vehicles:used.size,metres:Math.round(moved),stops,waitChain,
    reds:red.size,resumed:restarts.size,contacts:contacts.size,close,msPerStep:taken/(seconds*20),worst,
+   passed:[...passed],lastBlock,pending:[...attempts].filter(([id,step])=>!passed.has(id)&&step<seconds*20),
    waiting,stalled,clearance,collided:collided.size,longest,mostDelayed,
-   nearestEntry:Number.isFinite(nearestEntry)?nearestEntry:null};
+   continuations,maxContinuationStep,nearestEntry:Number.isFinite(nearestEntry)?nearestEntry:null};
 }"""
 
 FORK = """()=>{
@@ -424,11 +454,17 @@ def check(page, name, opts):
         assert max(fork["jumps"]) < .015 and fork["step"] < .01, fork
         (opts.out/"fork-profile.json").write_text(json.dumps(fork, indent=2))
     page.wait_for_function("!__RALLY.nations.nz.building")
-    report = page.evaluate(SOAK, opts.seconds)
+    report = page.evaluate(SOAK, dict(seconds=opts.seconds, holdPosition=name == "melling"))
     print(name, {k:v for k,v in report.items() if k not in ("waitChain", "stalled")}, flush=True)
     (opts.out/f"{name}.json").write_text(json.dumps(report, indent=2))
-    assert report["samples"] and not any(report[k] for k in ("over","reverse","redCrossings","contacts","collided"))
+    if name == "melling":
+        assert report["clearance"] == 0 and not report["pending"], report
+        if opts.seconds >= 120:
+            assert report["passed"], report
+    assert report["over"] == report["expectedOver"], report
+    assert report["samples"] and not any(report[k] for k in ("reverse","redCrossings","contacts","collided"))
     assert report["nearestEntry"] is None or report["nearestEntry"] >= 55, report
+    assert report["maxContinuationStep"] < 2, report
     assert not report["stalled"], [(c["id"], c["road"], c["leader"]) for c in report["stalled"]]
     if name == "wellington":
         print("fleet geometry validity checked", page.evaluate(FLEET_VALIDITY), flush=True)

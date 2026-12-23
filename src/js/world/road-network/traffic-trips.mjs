@@ -1,5 +1,6 @@
 import {trafficEdge} from './traffic-route.mjs';
 import {BUS_LINES} from './traffic-schedule.mjs';
+import {cruiseSpeed} from './traffic-speed.mjs';
 
 // Keep one immutable address catalogue per round. Replay the catalogue
 // through the new spatial index instead of keeping stale sample numbers.
@@ -149,8 +150,9 @@ export function journeyFor(track,trip){
   let distance=0;
   for(const [i,e] of trip.edges.entries()){
     let s=spans.at(-1);
-    if(!s||s.way!==e.road.id||s.dir!==e.dir||s.node||s.layer!==e.road.structure){
-      s={way:e.road.id,dir:e.dir,layer:e.road.structure,limit:e.limit,start:distance,first:i};
+    if(!s||s.way!==e.road.id||s.dir!==e.dir||s.node||s.layer!==e.road.structure||
+      s.limit!==e.limit||s.roundabout!==!!e.road.roundabout){
+      s={way:e.road.id,dir:e.dir,layer:e.road.structure,limit:e.limit,roundabout:!!e.road.roundabout,start:distance,first:i};
       spans.push(s);
     }
     const p=coords(track,e.from);
@@ -172,9 +174,14 @@ export function advanceJourney(c,dt,serviceTravel){
   const {points:p,spans,length}=c.journey;
   const s=spans.find(s=>s.end>c.mileage);
   if(!s)return false;
-  c.speed=Math.min(c.speed+2*dt,s.limit*c.pace/3.6,c.cap??Infinity);
+  c.speed=Math.min(c.speed+2*dt,cruiseSpeed(c,s.limit,s.roundabout));
   c.mileage+=serviceTravel?serviceTravel(c,dt*c.speed):dt*c.speed;
   if(c.mileage>=length)return false;
+  if(c.mileage>=s.end){
+    const next=spans.find(span=>span.end>c.mileage);
+    if(!next)return false;
+    c.speed=Math.min(c.speed,cruiseSpeed(c,next.limit,next.roundabout));
+  }
   let i=c.station??0;
   while(i&&p[4*i+3]>c.mileage)i--;
   while(p[4*i+7]<=c.mileage)i++;

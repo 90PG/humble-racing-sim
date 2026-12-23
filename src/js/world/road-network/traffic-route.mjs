@@ -1,3 +1,4 @@
+import {trafficLimit,SPEEDING_FACTOR} from './traffic-speed.mjs';
 import {trailers,trackTrailer} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {commercialDimensions} from '../../simulation/vehicle-dynamics/commercial-dimensions.mjs';
 import {motorcycles} from '../../simulation/vehicle-dynamics/motorcycles.mjs';
@@ -327,12 +328,14 @@ export function laneGeometry(track,edges,lanePath,random,continuing){
   }
   // A backward pass propagates the next curve, lower limit or dead end. The
   // local cap is still checked at the exact boundary in the simulation.
-  let cap=0;
+  let cap=0,fastCap=0,safetyCap=0;
   for(let i=points.length-1;i>=0;i--){
     const p=points[i],q=points[i+1],e=p.edge;
     const ds=q?q.at-p.at:0;
     const limit=Math.min(e.limit/3.6,e.road.roundabout?6.1:Infinity);
     cap=Math.min(limit,Math.sqrt(cap*cap+5*ds));
+    fastCap=Math.min(e.road.roundabout?limit:limit*SPEEDING_FACTOR,Math.sqrt(fastCap*fastCap+5*ds));
+    safetyCap=Math.min(e.road.roundabout?limit:Infinity,Math.sqrt(safetyCap*safetyCap+5*ds));
     if(i>0&&q&&ds>.02){
       let k=i-1;
       while(k>0&&points[k].at>=p.at-.02)k--;
@@ -340,10 +343,13 @@ export function laneGeometry(track,edges,lanePath,random,continuing){
       if(u>.02){
         const dot=((p.x-a.x)*(q.x-p.x)+(p.z-a.z)*(q.z-p.z))/(ds*u);
         const bend=Math.acos(Math.max(-1,Math.min(1,dot)));
-        if(bend>.01)cap=Math.min(cap,Math.max(2.4,Math.sqrt(2.4*(u+ds)*.5/bend)));
+        if(bend>.01){
+          const curve=Math.max(2.4,Math.sqrt(2.4*(u+ds)*.5/bend));
+          cap=Math.min(cap,curve);fastCap=Math.min(fastCap,curve);safetyCap=Math.min(safetyCap,curve);
+        }
       }
     }
-    p.cap=cap;
+    p.cap=cap;p.fastCap=fastCap;p.safetyCap=safetyCap;
   }
   for(const change of changes){
     change.start=points[change.from].at;
@@ -449,6 +455,17 @@ function trailerAtLevel(truck,other,tolerance){
   return Math.abs(height-other.y)<=tolerance;
 }
 
+// Keep the route station, signs and junctions in the original lane's frame.
+// The lateral curve starts and ends tangent to the lane, including mid-pass
+// window rebuilds. Its slope converts travel along the curve to lane metres.
+export function passingSlope(pass,at){
+  const d=at-pass.start;
+  if(d<=0||d>=pass.end||d>=pass.out&&d<=pass.back)return 0;
+  const span=d<pass.out?pass.out:pass.end-pass.back;
+  const t=(d<pass.out?d:pass.end-d)/span;
+  return (d<pass.out?1:-1)*pass.shift*6*t*(1-t)/span;
+}
+
 export function trafficPose(car){
   const {path,at}=car;
   const i=car.ptr=pathIndex(path,at,car.ptr),a=path.points[i],b=path.points[i+1];
@@ -478,13 +495,26 @@ export function trafficPose(car){
     const side=Math.max(-.25,Math.min(.25,dx*car.fz-dz*car.fx));
     car.x+=side*car.fz;car.z-=side*car.fx;
   }
+  const pass=car.overtake,laneX=car.x,laneZ=car.z;
+  if(pass){
+    const d=at-pass.start;
+    const t=Math.max(0,Math.min(1,d/pass.out,(pass.end-d)/(pass.end-pass.back)));
+    const shift=pass.shift*t*t*(3-2*t);
+    car.x+=car.fz*shift;
+    car.z-=car.fx*shift;
+    car.yaw+=Math.atan(passingSlope(pass,at));
+    car.fx=Math.sin(car.yaw);car.fz=Math.cos(car.yaw);
+  }
   if(car.impact){car.x+=car.impact.x;car.z+=car.impact.z}
   car.edge=a.edge;car.limit=a.edge.limit;
-  car.speed=Math.min(car.speed,car.limit/3.6);
+  car.speed=Math.min(car.speed,trafficLimit(car,car.limit,a.edge.road?.roundabout));
   if(rig)car.trailer=trackTrailer(car.trailer,rig,car.x,car.z,car.yaw);
   if(motorcycles[car.type]){
     const run=Math.max(.1,span(lo,hi));
-    const curve=2*((hi.x+lo.x-2*car.x)*car.fz-(hi.z+lo.z-2*car.z)*car.fx)/(run*run*.5);
+    // A constant offset alongside the other car is still a straight line.
+    // Use the change in heading to bank into and out of the passing lane.
+    let curve=2*((hi.x+lo.x-2*laneX)*car.fz-(hi.z+lo.z-2*laneZ)*car.fx)/(run*run*.5);
+    if(pass)curve+=(Math.atan(passingSlope(pass,at+reach))-Math.atan(passingSlope(pass,at-reach)))/run;
     car.bank=-Math.atan(Math.max(-.8,Math.min(.8,curve*car.speed**2/9.81)));
   }
 }
