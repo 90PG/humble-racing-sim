@@ -6,9 +6,10 @@ const sim=new GameContext().simulation;
 const input={throttle:1,brake:0,steer:0,handbrake:false};
 const assists={manual:true,esc:true,tc:true,abs:true,optimalTyres:true};
 
-function standingRun(spec,hz){
+function standingRun(spec,hz,gripScale=1){
   const car=sim.planCar(spec),wheels=sim.vehicleWheels(spec,()=>'tarmac');
-  let zeroTo100,zeroTo60mph,firstFoot,metres400;
+  if(gripScale!==1)for(const wheel of wheels)wheel.grip*=gripScale;
+  let zeroTo100,zeroTo60mph,zeroTo160,firstFoot,metres400;
   const mph=0.44704,quarterMile=402.336;
   for(let frame=0;frame<16*hz;frame++){
     const speed=car.speed,z=car.position.z;
@@ -19,10 +20,12 @@ function standingRun(spec,hz){
       zeroTo100=(frame+(100/3.6-speed)/(car.speed-speed))/hz;
       assert.equal(car.gear,2);
     }
+    if(zeroTo160==null&&car.speed>=160/3.6)zeroTo160=(frame+(160/3.6-speed)/(car.speed-speed))/hz;
     if(metres400==null&&car.position.z>=400)metres400=(frame+(400-z)/(car.position.z-z))/hz;
     if(car.position.z>=quarterMile){
       const fraction=(quarterMile-z)/(car.position.z-z);
-      return {zeroTo100,metres400,zeroTo60mph,quarterWithRollout:(frame+fraction)/hz-firstFoot,
+      const quarter=(frame+fraction)/hz;
+      return {zeroTo100,metres400,zeroTo60mph,zeroTo160,quarter,quarterWithRollout:quarter-firstFoot,
         finishMph:(speed+(car.speed-speed)*fraction)/mph};
     }
   }
@@ -89,11 +92,30 @@ test('r35 third-gear power matches the stock wheel-power estimate',()=>{
   assert.ok(Math.abs(hp-419)<2,'r35 wheel power '+hp+' hp');
 });
 
-// Edmunds' Japanese test car. The 60 mph time includes the first foot.
-// The original Japanese finish speed was instantaneous, not a 66 ft average.
-test('r35 standing start and quarter mile match the JDM road test',()=>{
+// Nissan quoted 3.6 s to 100 km/h. Edmunds reported 3.3 s to 60 mph and
+// 11.6 s to the quarter with rollout. Subtracting cancels the timing offset.
+test('r35 dry launch meets the JDM 0–100 target and holds pace to the quarter mile',()=>{
+  const sp=sim.CAR_SPECS.r35;
+  assert.equal(sp.launchRpm,4500);
+  const reference=standingRun(sp,60);
+  // Simulation regression for the intervening upshifts, not a published road time.
+  const highSpeed=reference.zeroTo160-reference.zeroTo100;
+  assert.ok(Math.abs(highSpeed-4.46)<.05,'r35 100–160 km/h '+highSpeed);
   for(const hz of [30,60,120]){
-    const result=standingRun(sim.CAR_SPECS.r35,hz);
+    const result=hz===60?reference:standingRun(sp,hz);
+    const remaining=result.quarter-result.zeroTo60mph;
+    assert.ok(Math.abs(result.zeroTo100-3.6)<.05,'r35 0–100 km/h '+result.zeroTo100);
+    assert.ok(Math.abs(remaining-(11.6-3.3))<.1,'r35 60 mph to quarter '+remaining);
+    assert.ok(Math.abs(result.finishMph-120.9)<1,'r35 finish speed '+result.finishMph+' mph');
+    for(const key of Object.keys(reference))assert.ok(Math.abs(result[key]-reference[key])<.002,key+' at '+hz+' Hz');
+  }
+});
+
+// Edmunds reported wheelspin on a slippery airstrip. The grip reduction
+// is a sensitivity check, not a measured surface property or a car setting.
+test('r35 lower-grip launch reproduces the slower JDM airstrip run',()=>{
+  for(const hz of [30,60,120]){
+    const result=standingRun(sim.CAR_SPECS.r35,hz,.85);
     assert.ok(Math.abs(result.zeroTo60mph-3.6)<.1,'r35 0–60 mph '+result.zeroTo60mph);
     assert.ok(Math.abs(result.quarterWithRollout-11.6)<.1,'r35 quarter mile '+result.quarterWithRollout);
     assert.ok(Math.abs(result.finishMph-120.9)<1,'r35 finish speed '+result.finishMph+' mph');
