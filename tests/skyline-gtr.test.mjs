@@ -38,6 +38,24 @@ test('stock GT-R torque follows the road-car charts between rated points',()=>{
   }
 });
 
+// Nissan's running-performance charts plot tractive force in kgf, before road load.
+// Use second and third to avoid ambiguity between first and reverse on the R34 scan.
+for(const [id,second,third] of [['sport95',850,574],['r34',962,686]]){
+  test(id+' stock tractive force at 4400 rpm matches the catalogue',()=>{
+    const sp=sim.CAR_SPECS[id];
+    for(const [gear,target] of [[2,second],[3,third]]){
+      const car=sim.planCar(sp);
+      const speed=4400*Math.PI*sp.wheelR/(30*sim.totalGearRatio(sp,gear));
+      car.gear=gear;
+      car.pedal=car.boost=1;
+      car.wheelOmega.fill(speed/sp.wheelR);
+      const kgf=sim.stepPowertrain(car,input,speed,1/240)*sp.mass/9.80665;
+      assert.equal(car.gear,gear);
+      assert.ok(Math.abs(kgf-target)<10,id+' gear '+gear+' delivered '+kgf+' kgf');
+    }
+  });
+}
+
 // Car Graphic road tests (see each model's README). Measure from rest, without rollout.
 for(const [id,target400] of [['r32',13.2],['r34',13.1]]){
   test(id+' stock acceleration matches both road test intervals',()=>{
