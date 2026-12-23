@@ -1958,14 +1958,16 @@ function carColorGuard() {
   const overrideOK = B.carColorOf('a3rally', 'roof') === '#ff0000';
   delete B.settings.carColor.a3rally;
   const facOK = B.carColorOf('c6z06', 'paint') === '#265d96'
-    && B.carFactoryColor('a3rally', 'roof') === '#d92626' && B.carFactoryColor('broncoraptor', 'roof') === '#2d3136'
+    // A3 的红色边带与白色顶面已分开。用 R1 继续检查未指定顶色时回落到 accent 的路径。
+    && B.CAR_SPECS.a3rally.accentColor === 0xd92626 && B.carFactoryColor('a3rally', 'roof') === '#f2f4f7'
+    && B.carFactoryColor('r1', 'roof') === '#91bdeb' && B.carFactoryColor('broncoraptor', 'roof') === '#2d3136'
     && B.carFactoryColor('ek9', 'roof') === '#f3efe3' && B.carFactoryColor('c6z06', 'rim') === '#d7dadd';
   // ③ spec 原厂色字段不被颜色链路写坏（320 材质只读解析器字符串，不改数字）
   const specOK = B.CAR_SPECS.c6z06.paintColor === 0x265d96;
   B.setStored('null'); // 还原桩：后续检查读到干净档
   return { ok: overlayOK && overrideOK && facOK && specOK,
     label: '车库颜色自定义（carColor 存档）：非法色弃 / 合法色小写收 / 覆盖优先 / 原厂三级回落',
-    note: `覆盖 a3rally roof→#ff0000 · c6z06 非法弃 · e90 rim→#ab12cd · 回落 c6z06 paint ${B.carColorOf('c6z06','paint')} / rim ${B.carFactoryColor('c6z06','rim')} / a3rally roof(accent) ${B.carFactoryColor('a3rally','roof')} / broncoraptor roof(专色) ${B.carFactoryColor('broncoraptor','roof')} / ek9 roof→车漆 ${B.carFactoryColor('ek9','roof')}` };
+    note: `覆盖 a3rally roof→#ff0000 · c6z06 非法弃 · e90 rim→#ab12cd · 回落 c6z06 paint ${B.carColorOf('c6z06','paint')} / rim ${B.carFactoryColor('c6z06','rim')} / R1 accent ${B.carFactoryColor('r1','roof')} / a3rally roof(专色) ${B.carFactoryColor('a3rally','roof')} / broncoraptor roof(专色) ${B.carFactoryColor('broncoraptor','roof')} / ek9 roof→车漆 ${B.carFactoryColor('ek9','roof')}` };
 }
 
 const FRAME_RATES = [60, 120, 144, 240];

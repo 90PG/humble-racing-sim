@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A3 Sportback · 标准版侧窗与车顶对照</title>
+<style>
+:root{--ink:#142536;--old:#ca5031;--new:#008677;--grey:#586978;--border:#dce3e7}
+*{box-sizing:border-box}
+body{background:#edf1f4;margin:0;color:var(--ink);font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+main{max-width:1460px;padding:clamp(16px,3.1vw,42px);margin:auto}
+article{background:white;padding:clamp(16px,2.6vw,36px);box-shadow:0 16px 48px #182b3912}
+header,nav,aside,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(20px,2.6vw,34px);font-weight:740;letter-spacing:-.03em;margin:5px 0 0}
+header small{color:var(--grey);font-size:13px;font-weight:630;letter-spacing:.09em}
+header small:before{content:"";display:inline-block;transform:skew(-23deg);margin:0 9px 0 4px;height:11px;width:20px;background:#c82337}
+a{color:#245168;text-underline-offset:4px}
+nav{margin-bottom:16px}
+#match{border-top:1px solid var(--border);margin-top:24px;padding-top:22px}
+#match>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#match h2{font-size:19px;margin:0 0 13px}
+#match img{width:100%;display:block}
+.capture #match a.switch,.capture:not(.withMatch) #match{display:none}
+#match p{font-size:14px;margin:10px 0 0;color:var(--grey)}
+.legend{justify-content:flex-start;gap:7px 12px}
+button{font:inherit;cursor:pointer;background:white;color:var(--ink);border:1px solid var(--border);padding:7px 13px;border-radius:6px}
+button[aria-pressed=false]{opacity:.48;text-decoration:line-through}
+button:hover{border-color:#94aab8}
+i{display:inline-block;vertical-align:middle;width:30px;margin-right:7px;height:3px;background:var(--ink)}
+i.now{background:var(--new)}
+i.old{background:repeating-linear-gradient(to right,var(--old) 0 7px,transparent 7px 11px)}
+.figure{margin:21px 0 12px;background:#fafbfc;line-height:0;overflow:hidden}
+svg{width:100%;height:auto}
+svg polyline{stroke-linecap:round;stroke-linejoin:round;fill:none}
+#stock{stroke:var(--ink);stroke-width:12}
+#old{stroke:var(--old);stroke-width:8;stroke-dasharray:21 17}
+#now{stroke:#00bea5;stroke-width:7}
+#now polygon{fill:#0ab6a9;opacity:.11}
+svg text{font:600 44px system-ui;fill:#42546a}
+#now circle{stroke:#006657;stroke-width:4;fill:white}
+#measure{stroke:#7e8f9c;stroke-width:3}
+aside{color:var(--grey);font-size:14px}
+aside strong{color:var(--ink);font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);margin:13px 0 16px;border:solid var(--border);border-width:1px 0}
+.stats div{margin:16px 0;padding:0 22px;border-left:1px solid var(--border)}
+.stats div:first-child{padding-left:0;border:none}
+.stats b{font-weight:540;font-size:15px}
+.stats p{display:flex;align-items:baseline;gap:.45em;font:550 clamp(17px,1.6vw,22px) system-ui;color:var(--old);margin:3px 0 0;font-variant-numeric:tabular-nums}
+.stats em{color:#95a3ab;font-size:.87em;font-style:normal}
+.stats strong{font-size:1.45em;font-weight:690;color:var(--new)}
+footer{color:var(--grey);font-size:14px;align-items:flex-start;line-height:1.75}
+footer div{flex:1;min-width:min(100%,390px)}
+footer b{color:var(--ink)}
+.detail{color:var(--grey);line-height:1.8;margin-top:18px}
+.capture main{padding:0}
+.capture nav,.capture .detail{display:none}
+.capture button{border:none;padding-left:0;padding-right:0}
+.capture .legend{gap:22px}
+@media(max-width:860px){
+ .stats{grid-template-columns:repeat(3,1fr)}
+ .stats div{padding:0 10px}
+ .stats div:nth-child(4){padding-left:0;border:none}
+ .figure{overflow:auto}
+ svg{min-width:670px}
+}
+@media(max-width:540px){
+ main{padding:10px}article{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}
+ .stats div:nth-child(4){border-left:1px solid var(--border);padding-left:10px}
+ .stats div:nth-child(odd){padding-left:0;border:none}
+ .stats p{font-size:17px}.legend{gap:5px}button{font-size:13px;padding:6px 8px}i{width:15px;margin-right:4px}
+}
+</style>
+<main>
+<nav><a href="compare.html">← 返回实车对照</a><a href="../docs/a3-pa-2024/source-a3-pa-sportback.pdf">奥迪原厂 PDF ↗</a></nav>
+<article>
+<header>
+<div><small>A3 SPORTBACK　/　03.2024　五门版</small><h1>侧窗与车顶轮廓对照</h1></div>
+<div class="legend">
+<button aria-pressed="true" data-layer="stock"><i></i>原厂侧视</button>
+<button aria-pressed="true" data-layer="old"><i class="old"></i>上版模型</button>
+<button aria-pressed="true" data-layer="now"><i class="now"></i>本次重建</button>
+</div>
+</header>
+<div class="figure">
+<svg viewBox="0 -28 3960 1446" xmlns="http://www.w3.org/2000/svg" aria-label="奥迪标准版侧视、上版模型、本次重建轮廓叠合">
+<image width="3960" height="1392" href="../docs/a3-pa-2024/side.png" opacity=".47"/>
+<g id="stock"></g><g id="old"></g><g id="now"></g>
+<g id="measure">
+<path d="M879 1027v250m2272 -157v157M879 1244H1580M2450 1244H3151"/>
+<path d="M879 1244l43 -10v20zm2272 0l-43 -10v20z" fill="#7e8f9c"/>
+</g><text text-anchor="middle" x="2015" y="1259">原厂轴距　2635 mm</text>
+</svg>
+</div>
+<aside><strong>侧视投影最大偏差</strong><span>上版 → 本次　 ·　单位 mm</span></aside>
+<div class="stats"></div>
+<footer>
+<div><b>侧窗后角向前收回 141 mm。</b> 侧窗比较外沿双向最近距离，后视镜挡住的短段按两端直线补齐。游戏保留每侧一整片玻璃。</div>
+<div><b>上轮廓按相同纵向位置比高度。</b> 车顶进气口和尾翼单独建模，未纳入量产车轮廓。数字反映图纸重合度，无法代表电影车实测公差。</div>
+</footer>
+<section id="match">
+<div><h2>20 号赛车与游戏模型</h2><a class="switch" href="compare.html#9754/overlay">打开半透明叠合 ↗</a></div>
+<a href="compare.html#9754/wipe"><img src="model-right.png" alt="用户的 IMG_9754 右侧实拍和同方向的游戏模型"></a>
+<p>保留原图朝向，按轮心及车顶估计机位。游戏用 15 英寸碎石轮组，省略窗内立柱、车号和文字。</p>
+</section>
+</article>
+<p class="detail">点击图例可开关各层。按图上两轮心间的 2 272 像素折算 2635 mm，后轴与前轴中点为纵向原点，接地线为高度零点。游戏轴距为 2 636 mm。上版 638 个三角面，本次 640 个。两版车壳均从游戏装配结果直接投影，保持原比例。前挡与车顶之间计入遮阳带，后挡从原厂短扰流板下缘开始。侧窗后角的 141 mm 为沿车身纵轴的位移。</p>
+</main>
+<script src="profiles.js"></script>
+<script>
+if(location.search.includes("capture"))document.body.classList.add('capture')
+const $=s=>document.querySelector(s)
+const {origin:[ox,oy],scale:s,stock,old,now,scores}=profiles
+const coords=([z,y])=>[ox-s*z,oy-s*y].map(v=>v.toFixed(2))
+function trace(id,points,extra=''){
+  $(id).insertAdjacentHTML('beforeend','<polyline points="'+points.map(coords).join(' ')+'" '+extra+'/>')
+}
+for(const [k,v] of Object.entries(stock))trace('#stock',v,k==='bridge'?'stroke-dasharray="8 16"':'')
+for(const [id,m] of [['#old',old],['#now',now]]){
+ trace(id,m.upper)
+ trace(id,m.window)
+}
+$('#now').insertAdjacentHTML('afterbegin','<polygon points="'+now.window.map(coords).join(' ')+'"/>')
+for(const [x,y] of now.window.slice(1).map(coords))$('#now').insertAdjacentHTML('beforeend','<circle r="10" cx="'+x+'" cy="'+y+'"/>')
+for(const [k,title] of Object.entries({window:'侧窗外沿',front:'前挡',roof:'车顶',back:'后挡',hood:'机盖'})){
+ $('.stats').insertAdjacentHTML('beforeend','<div><b>'+title+'</b><p>'+scores.old[k].toFixed(1)+'<em>→</em><strong>'+scores.now[k].toFixed(1)+'</strong></p></div>')
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+ const on=b.getAttribute('aria-pressed')==='true'
+ b.setAttribute('aria-pressed',String(!on))
+ $('#'+b.dataset.layer).style.display=on?'none':''
+}
+</script>
+</html>

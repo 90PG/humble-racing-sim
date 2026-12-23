@@ -802,7 +802,7 @@ function applyTrimChart(panel,{size:[width,height],plain,colors,rows,faces}){
         rgba[offset++]=rgb>>16;
         rgba[offset++]=rgb>>8;
         rgba[offset++]=rgb;
-        rgba[offset++]=255;
+        rgba[offset++]=rgb==null?0:255;
       }
     }
     for(let i=y+1;i<end;i++)rgba.copyWithin(i*stride,y*stride,(y+1)*stride);
@@ -823,6 +823,8 @@ function applyTrimChart(panel,{size:[width,height],plain,colors,rows,faces}){
   panel.material=panel.material.clone();
   panel.material.color.setHex(0xffffff);
   panel.material.map=map;
+  // Unprinted areas of a cut-out decal reveal the selected body colour.
+  if(colors.includes(null))panel.material.alphaTest=.45;
 }
 
 export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){

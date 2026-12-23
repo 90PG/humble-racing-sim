@@ -3954,3 +3954,112 @@ test('one driver rig serves the bicycle, motorcycle and roadster and tracks movi
   const after=snapshot();
   assert.ok(after.every((row,i)=>row.every((x,j)=>Math.abs(x-start[i][j])<1e-6)));
 });
+
+test('A3 rally keeps the flared shell, plain red panels and both wing decks within 640 triangles',()=>{
+  const {shell,factoryWing,paint,roof}=models.a3rally;
+  const {mesh}=CAR_SHAPES.a3rally;
+  const bounds=new T.Box3().setFromObject(shell.children[0],true);
+  mm(bounds.max.x-bounds.min.x,1970,'A3 flare width');
+  mm(bounds.max.z-bounds.min.z,4343,'A3 shell length');
+  let triangles=0;
+  shell.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index??o.geometry.attributes.position).count/3});
+  assert.ok(triangles<=640);
+  assert.equal(factoryWing.parent,shell);
+  assert.notEqual(factoryWing.material,paint);
+  const wing=new T.Raycaster(new T.Vector3(.25,2,-2),new T.Vector3(0,-1,0));
+  assert.equal(wing.intersectObject(factoryWing).length,2);
+  // At the back of the stripe the rear door steps out, then dips into the duct.
+  shell.updateMatrixWorld(true);
+  for(const side of [-1,1]){
+    const flank=(y,z)=>new T.Raycaster(new T.Vector3(side*1.2,y,z),new T.Vector3(-side,0,0))
+      .intersectObject(shell.children[0])[0].point.x*side;
+    assert.ok(flank(.6,-.535)<.9 && flank(.6,-.565)>.91);
+    assert.ok(flank(.6,-.635)>.95 && flank(.6,-.873)<.945);
+    assert.ok(flank(.3,-.6)>.97);
+  }
+  // The central intake is one solid colour, including the former badge position.
+  for(const [x,y] of [[0,.647],[.22,.42],[-.22,.42]]){
+    const ray=new T.Raycaster(new T.Vector3(x,y,3),new T.Vector3(0,0,-1));
+    const {material}=ray.intersectObject(shell)[0].object;
+    assert.equal(material.map,null);
+    assert.equal(material.color.getHex(),0x0b1016);
+  }
+  const reds=shell.children.filter(o=>o.material?.color.getHex()===0xe31e32);
+  assert.equal(reds.length,2);
+  for(const part of reds){
+    assert.notEqual(part.material,roof);
+    const key=part.userData.hideInHoodView?'roofRed':'red';
+    assert.equal(part.geometry.attributes.position.count,mesh[key].length);
+  }
+});
+
+test('A3 rally retains the five-door Sportback glass outline and unobstructed lamps',()=>{
+  const {sideGlass,mesh,frontIndicator,rearIndicator,headCenter}=CAR_SHAPES.a3rally;
+  const {shell}=models.a3rally;
+  const {head}=shell.userData.headlamps;
+  const pt=([z,y])=>new T.Vector3(z,y,0);
+  const ring=sideGlass.map(([z,y])=>pt([z*1000,y*1000]));
+  const edges=ring.map((a,i)=>new T.Line3(a,ring[(i+1)%ring.length]));
+  // Outer gasket landmarks on the March 2024 Sportback drawing, in mm.
+  for(const ref of [[830,920],[541,1137],[369,1228],[148,1309],[-366,1348],[-776,1328],
+    [-1097,1285],[-1239,1196],[-1386,1026],[-1118,1008],[-551,995],[-104,978],[319,956]]){
+    const q=pt(ref);
+    assert.ok(edges.some(e=>e.closestPointToPoint(q,true,new T.Vector3()).distanceTo(q)<10),'window '+ref);
+  }
+  // The roof tapers in plan even though the arches widen. Match the side
+  // gasket, base of the rear screen and front corners to the stock top view.
+  const plan=[[826,777],[621,718],[241,635],[-80,599],[-679,584],[-1140,590],
+    [-1358,681],[-1364,708],[-263,779],[-1771,619],[882,738]];
+  shell.updateMatrixWorld(true);
+  for(const s of [-1,1]){
+    for(const [z,x] of plan)assert.ok(mesh.glass.some(i=>
+      Math.abs(mesh.xyz[3*i]*s-x)<10&&Math.abs(mesh.xyz[3*i+2]-z)<35),'plan glass '+[s*x,z]);
+    for(const p of ring)assert.ok(mesh.glass.some(i=>mesh.xyz[3*i]*s>0&&
+      Math.abs(mesh.xyz[3*i+2]-p.x)<.01&&Math.abs(mesh.xyz[3*i+1]-p.y)<.01),'actual side glazing');
+    // The brow, inner lens and downward outer step all use the same white lamp.
+    assert.equal(head.color.getHex(),0xffffff);
+    for(const [x,y] of [[.57,.718],[.645,.648],[.78,.585]]){
+      const ray=new T.Raycaster(new T.Vector3(s*x,y,3),new T.Vector3(0,0,-1));
+      assert.equal(ray.intersectObject(shell)[0].object.material,head,'solid A3 lens');
+    }
+    for(const [x,y,z] of [headCenter,frontIndicator,rearIndicator]){
+      const end=Math.sign(z);
+      const ray=new T.Raycaster(new T.Vector3(s*x,y,3*end),new T.Vector3(0,0,-end));
+      const hit=ray.intersectObject(shell)[0];
+      assert.equal(hit.object.material,end>0?head:player.tail);
+      mm(hit.point.z,z*1000,'A3 lamp on the lens');
+    }
+  }
+});
+
+test('A3 door colours leave the paint exposed in the garage and in traffic',()=>{
+  const {shell,paint}=models.a3rally;
+  const trim=shell.children.find(o=>o.material.map?.isDataTexture);
+  const {map,alphaTest}=trim.material;
+  assert.ok(alphaTest>0&&alphaTest<1);
+  assert.notEqual(trim.material,paint);
+  assert.equal(trim.material.color.getHex(),0xffffff);
+  const {data,width,height}=map.image;
+  assert.deepEqual([...data.slice(0,4)],[255,255,255,255]);
+  shell.updateMatrixWorld(true);
+  for(const s of [-1,1]){
+    const pixel=(z,y)=>{
+      const hit=new T.Raycaster(new T.Vector3(s*2,y,z),new T.Vector3(-s,0,0)).intersectObject(trim)[0];
+      const i=4*(Math.floor(hit.uv.x*width)+width*Math.floor(hit.uv.y*height));
+      return [...data.slice(i,i+4)];
+    };
+    assert.equal(pixel(.57,.45)[3],0,'bare door skin');
+    assert.deepEqual(pixel(-.18,.68),[227,30,50,255],'diagonal red band');
+  }
+  const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
+  try{
+    const car={x:0,y:0,z:0,type:'a3rally',fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
+    fleet.render([car],car,0,0);
+    const batch=fleet.meshes.find(m=>m.name==='Traffic a3rally trim');
+    assert.equal(batch.material.map,map);
+    assert.equal(batch.material.alphaTest,alphaTest);
+    const src=trim.geometry.attributes.uv.array,dst=batch.geometry.attributes.uv.array;
+    assert.deepEqual(dst.subarray(0,src.length),src);
+    assert.ok(dst.subarray(src.length).every(v=>v===0));
+  }finally{fleet.dispose()}
+});

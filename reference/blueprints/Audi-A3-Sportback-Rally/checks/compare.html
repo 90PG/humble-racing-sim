@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飞驰人生 3 · 20 号 A3 实车对照</title>
+<style>
+:root{--ink:#172639;--grey:#556579;--line:#cdd6dd;--red:#bb1a32;--paper:#f4f6f7;--deck:radial-gradient(ellipse at 53% 73%,#e1e6ed,#aab6c4 80%,#a2afbf)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main,#poster{max-width:1540px;margin:auto;padding:clamp(15px,2.8vw,42px)}
+header,.controls,.row,.legend,.foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,2.8vw,38px);line-height:1.23;font-weight:745;letter-spacing:-.035em}
+h2{font-size:clamp(20px,1.9vw,27px);line-height:1.35;letter-spacing:-.02em}
+.eyebrow{color:var(--grey);font-weight:620;letter-spacing:.1em;font-size:13px;display:block;margin-bottom:7px}
+.eyebrow:before{content:"";display:inline-block;transform:skew(-23deg);margin:0 10px 0 4px;height:11px;width:20px;background:#cc1732}
+a{color:#245168;text-underline-offset:4px}
+a:hover{color:var(--red)}
+.row,.legend{justify-content:flex-start;gap:6px}
+header .row{gap:18px}
+button,select{background:white;border:1px solid var(--line);border-radius:5px;padding:7px 13px;font:inherit;color:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#62798b}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#shots button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2887cd;outline-offset:3px}
+select{font-weight:550;max-width:100%}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 25px;border-bottom:1px solid var(--line);margin:23px 0 18px}
+nav button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none;font-weight:580;padding:6px 0 10px}
+nav button[aria-pressed=true]{color:var(--red);border-color:var(--red);background:none}
+.controls{margin-top:12px}
+#shots{margin:12px 0}
+#shots button{padding:6px 12px}
+.muted,.foot,figcaption,.note{color:var(--grey)}
+.foot{font-size:14px;margin-top:20px;padding:15px 0 10px;border-top:1px solid var(--line);gap:10px 22px}
+.note{margin-top:9px;line-height:1.8}
+.compare,.tiles,.smalltiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.smalltiles{grid-template-columns:repeat(3,minmax(0,1fr));margin:13px 0 25px}
+.tiles{margin:10px 0 20px}
+.tiles img,.smalltiles img{display:block;width:100%;background:var(--deck)}
+.smalltiles figcaption,.tiles figcaption{margin:7px 0 4px}
+legend{padding:0}
+figcaption{display:flex;align-items:baseline;gap:8px;justify-content:space-between;font-size:14px;margin-bottom:5px}
+figcaption b{font-weight:630;color:var(--ink);font-size:16px}
+#stage{margin-top:18px}
+.frame{position:relative;overflow:hidden;line-height:0;background:var(--deck);isolation:isolate}
+.frame img{position:absolute;display:block;max-width:none}
+.frame .car{width:100%;height:100%;inset:0}
+.frame .photo{height:auto}
+.overlay,.wipe{display:block;max-width:1080px;margin:auto}
+.wipe .mark{position:absolute;width:2px;background:white;top:0;bottom:0;box-shadow:0 0 2px #19263b;pointer-events:none}
+.wipe .frame{cursor:ew-resize;touch-action:pan-y}
+#range{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:15px}
+input[type=range]{flex:1;max-width:670px;accent-color:var(--red)}
+#caption{margin:14px 0 0;font-weight:560}
+#meta{font-size:14px;color:var(--grey);margin-top:5px}
+.source{margin:22px 0 9px}
+.contact img{aspect-ratio:16/9;object-fit:contain;background:#101823}
+.contact .frame{aspect-ratio:1.7}
+.contact .frame img{height:100%;object-fit:cover;object-position:50% 51%}
+.contact .detail img{object-position:50% 60%}
+.contact a,.tiles a,.smalltiles a{display:block;text-decoration:none}
+.tiles figure,.smalltiles figure{min-width:0}
+#studios img{aspect-ratio:1280/700;object-fit:contain}
+#vehicle img{object-fit:contain;aspect-ratio:2.15;background:var(--deck)}
+#drawings img{background:#fff;object-fit:contain;aspect-ratio:1.75}
+#profiles img{aspect-ratio:1.75;object-fit:contain;background:#fff}
+#blender img{object-fit:contain;aspect-ratio:1600/880}
+#gameplay img{aspect-ratio:1380/940;object-fit:contain}
+@media(min-width:841px){#blender{grid-template-columns:repeat(3,1fr)}}
+#poster{display:none;background:white;padding:30px 34px 23px}
+.isPoster main{display:none}
+.isPoster #poster{display:block}
+#poster header{margin-bottom:20px}
+#poster h1{font-size:32px}
+#poster .foot{margin-top:15px;padding-bottom:0}
+#poster .compare{margin-top:12px;gap:14px}
+#poster .spec{font-size:16px;font-weight:630}
+#poster .spec b{font-size:24px}
+#poster .frame{border-radius:3px}
+#poster .subtitle{font-size:14px}
+#poster .muted{font-size:14px;text-align:right}
+@media(max-width:840px){
+ .compare,.tiles{grid-template-columns:1fr}
+ .smalltiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav{gap:0 20px;font-size:14px;margin-top:14px}
+ #shots{flex-wrap:nowrap;overflow:auto;padding-bottom:6px}
+ #shots button{white-space:nowrap}
+ .foot{display:block}.foot a{display:inline-block;margin:0 15px 8px 0}
+}
+@media(max-width:510px){
+ button,select{padding:7px 9px;font-size:14px}
+ header .row{gap:13px;font-size:14px}
+ .smalltiles{gap:8px}
+ .legend{gap:4px}
+ figcaption{font-size:13px}
+ #range{gap:6px}
+}
+</style>
+<main>
+<header>
+<div><span class="eyebrow">飞驰人生 3　/　20 号赛车</span><h1>Audi A3 Sportback</h1></div>
+<div class="row"><a href="model-cabin.html">标准版侧窗叠图</a><a href="../compare.html">原厂四视图</a><a href="../docs/A3-Rally.blend">Blender 工程</a></div>
+</header>
+<nav aria-label="对照方式"></nav>
+<section id="angles">
+<div class="controls">
+<div class="row"><select id="choice" aria-label="选择参考机位"></select><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div>
+<div class="legend" id="ver"><button value="old">上版模型</button><button value="after" aria-pressed="true">本次重建</button></div>
+<div class="legend" id="mode"><button value="pair" aria-pressed="true">并排</button><button value="overlay">叠合</button><button value="wipe">滑动对比</button></div>
+</div>
+<div class="row" id="shots"></div>
+<div id="stage"></div>
+<label id="range" hidden><span>实拍</span><input type="range" min="0" max="100" value="52" aria-label="模型显示比例"><span>模型</span></label>
+<p id="caption"></p><p id="meta"></p>
+<p class="foot"><span>以轮心、车顶和灯角估算镜头。原图仅等比裁框，边缘裁切保留原构图。</span><a id="raw" target="_blank">查看原图 ↗</a><a id="rendered" target="_blank">打开模型图 ↗</a></p>
+</section>
+<section id="geometry" hidden>
+<h2>标准版定乘员舱，实拍定宽体套件</h2>
+<p class="note">前后挡风玻璃、车顶和侧窗按 2024 年 3 月五门 Sportback 图纸校准。两侧轮拱各外扩约 77 mm，机盖通风口、车顶风斗和双层尾翼按赛车实拍另做。</p>
+<div class="tiles" id="profiles">
+<a href="model-cabin.html"><figure><img class="wide" src="model-cabin.png" alt="新旧轮廓与标准版侧视"><figcaption>查看可开关的轮廓叠图 ↗</figcaption></figure></a>
+<a href="after-side.png"><figure><img class="wide" src="after-side.png" alt="游戏近侧视"><figcaption>右侧游戏模型，略俯视</figcaption></figure></a>
+</div>
+<p class="note">四张线稿中，橙线是奥迪量产图，蓝线为游戏装配网格的正投影。机盖上方进气口、镜壳、宽体轮拱和尾翼单独保留。</p>
+<div class="tiles" id="drawings"></div>
+</section>
+<section id="garage" hidden>
+<h2>从游戏原型到本次重建</h2>
+<p class="note">车壳从上版的 638 个三角面调整到 640 个，含灯组、后视镜和可拆尾翼，轮组另计。按游戏规范保留整片侧窗。涂装省略文字、车号和赞助商名。</p>
+<a href="model-rear-flare.png" target="_blank"><img style="display:block;width:100%;max-width:1164px;margin:16px auto" src="model-rear-flare.png" alt="后轮宽体从贴花后沿开始外扩，实车与两版模型对照"></a>
+<div class="tiles" id="studios"></div>
+<h2>游戏车库</h2>
+<p class="note">两张侧前视图取自同一车库机位。默认的 15 英寸碎石轮组胎壁较厚，可选的 17 英寸轮组更接近展车的轮圈比例。</p>
+<div class="tiles" id="vehicle"></div>
+<h2>Blender 工程</h2>
+<p class="note">从保存的工程直接渲染，车轮仅用作定位。游戏中的轮组可单独换装。</p>
+<div class="tiles" id="blender"></div>
+<h2>选车画面与道路试跑</h2>
+<div class="tiles" id="gameplay"></div>
+</section>
+<section id="sources" hidden>
+<h2>影片与制作记录</h2>
+<p class="note"><a href="https://www.cinema.com.hk/hk/movie/706" target="_blank">百老汇电影中心预告片</a>的林道镜头可核对整车姿态。雨中、受损和缺失机盖的画面仅核对仍完整的部件。<a href="https://www.itheat.com/view/58955.html" target="_blank">制作记录</a>补充前脸和尾翼。</p>
+<div class="smalltiles contact" id="film"></div>
+<h2>实拍与车模细部</h2>
+<p class="note">点击查看未裁切原图。车模用于核对色块和结构，比例优先用实拍与原厂图。</p>
+<div class="smalltiles contact" id="details"></div>
+</section>
+<div class="foot">
+<span>《飞驰人生 3》　·　A3 Sportback　·　无字涂装</span>
+<a href="https://www.audi.cn/zh/audi_brand/news_experience/news20260218.html">一汽奥迪赛道图</a>
+<a href="https://club.m.autohome.com.cn/bbs/thread/60fb0150e758f51c/116850778-1.html">广州车展</a>
+<a href="https://hobbygate.ru/shop/2635/desc/gotovaja-model-audi-a3-rally-car-from-bolt-life-3">拓意车模</a>
+<a href="../README.md">标定说明</a>
+</div>
+</main>
+<section id="poster">
+<header><div><span class="eyebrow">飞驰人生 3　/　20 号赛车</span><h1>Audi A3 Sportback</h1></div>
+<div class="muted"><div class="spec"><b>640</b> 个车身三角面</div>双层尾翼计入车身　·　轮组另计</div></header>
+<div id="rows"></div>
+<div class="foot"><span>按实拍估算相机位置与透视，保留原图构图。模型使用无字涂装和游戏原配碎石胎。</span><span>五门两厢　 /　 2024</span></div>
+</section>
+<script src="views.js"></script>
+<script src="compare.js"></script>
+</html>

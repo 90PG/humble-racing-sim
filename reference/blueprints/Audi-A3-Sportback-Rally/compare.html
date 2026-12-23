@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 号 · A3 Sportback 建模参考</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1440px;padding:clamp(14px,3vw,44px);color:#16232b;background:#f3f4f3;font:15px/1.6 system-ui,sans-serif}
+header,nav,footer,section>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(21px,2.5vw,34px);letter-spacing:-.035em;margin:0}b{background:#c82127;color:white;font:italic 900 26px/1 system-ui;padding:8px 16px;transform:skew(-9deg)}
+header a{margin-left:auto}a{color:#245871;text-underline-offset:4px}
+nav{gap:6px;margin:24px 0 16px}button{font:inherit;color:inherit;cursor:pointer;background:#e6e9e9;border:none;border-radius:4px;padding:8px 18px}
+button[aria-pressed=true]{background:#142932;color:white}button:hover{box-shadow:0 0 0 2px #849295}
+main{display:grid;grid-template-columns:1fr 1fr;gap:20px}section{min-width:0}section>div{justify-content:space-between;min-height:38px}
+h2{margin:0;font-size:16px}small,label,footer{font-size:13px;color:#43515b}label{color:#ba1821;cursor:pointer}input{accent-color:#c82127;vertical-align:middle}
+.stage{position:relative;display:grid;place-items:center;background:white;aspect-ratio:4/3;overflow:hidden}
+.stage img,.stage svg{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#photo{background:#101719}.stage:hover{cursor:zoom-in}
+p{margin:10px 0 12px}.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.strip button{padding:0;overflow:hidden;background:white;aspect-ratio:4/3}
+.strip img{width:100%;height:100%;object-fit:contain;display:block}
+.strip [aria-pressed=true]{outline:3px solid #c82127;outline-offset:0}
+footer{margin-top:24px;border-top:1px solid #cad0d2;padding-top:13px;justify-content:space-between}
+[hidden]{display:none!important}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:6px}header a{margin:0}nav{margin:14px 0 10px}button{padding:6px 11px}.stage#drawing{aspect-ratio:1.98}#drawing.tall{aspect-ratio:1.45}}
+</style>
+<header><b>20</b><h1>A3 Sportback · 飞驰人生 3</h1><a href="checks/model-cabin.html">侧窗与车顶叠图 ↗</a><a href="checks/compare.html">Blender 重建效果 ↗</a><a href="docs/a3-pa-2024/source-a3-pa-sportback.pdf" target="_blank">奥迪原厂尺寸图 ↗</a></header>
+<nav aria-label="建模部位"></nav>
+<main>
+<section>
+<div><h2 id="view"></h2><label><input type="checkbox" checked> 叠加重建前车顶线</label></div>
+<a class="stage" id="drawing" target="_blank" title="查看原始线稿"><img alt="量产车线稿"><svg viewBox="0 0 3960 1392" aria-hidden="true"><polyline fill="none" stroke="#d31b2a" stroke-width="15" stroke-linejoin="round" opacity=".9"/></svg></a>
+<p id="guide"></p>
+<small id="datum"></small>
+</section>
+<section>
+<div><h2 id="origin"></h2><small id="count"></small></div>
+<a class="stage" id="photo" target="_blank" title="查看原图"><img alt=""></a>
+<p id="note"></p><div class="strip" aria-label="切换参考照片"></div>
+</section>
+</main>
+<footer><span>点击大图查看原文件。照片保留原拍摄方向和透视，仅用于造型比对。</span><a href="README.md">来源与标定记录 ↗</a></footer>
+<script>
+const $=s=>document.querySelector(s)
+const photos=[
+ ['展车实拍','exhibit-20-right','右侧全貌。后门拉手、后三角窗和前轮后的竖直开口决定了侧面分区。'],
+ ['一汽奥迪','audi-20-rear-action','赛道上的右后轮廓。检查车顶进气口的高度、尾翼后伸量和两轴之间的侧裙。'],
+ ['展车实拍','exhibit-20-window','观察橙色 20 号、车组名和防滚架与后侧窗的相对位置。'],
+ ['展车实拍','exhibit-20-front','上窄下折的灯角贴近格栅。两侧大开口用红色内壁勾边，底部保留一排小进气口。'],
+ ['展车实拍','exhibit-20-front-quarter','从低角度看前唇的突出量，以及翼子板从大灯外缘向外展开的方式。'],
+ ['展车实拍','exhibit-20-front-arch','前轮拱肩部比较平，前杠与翼子板接缝穿过灯下方。'],
+ ['展车实拍','exhibit-20-rear','上、下翼面之间留有通透的空隙。下方是中置单出排气与竖直扩散器鳍片。'],
+ ['展车实拍','exhibit-20-rear-arch','看三角形翼座怎样落在后窗两侧，后轮拱怎样向窄尾灯下方收回。'],
+ ['一汽奥迪','audi-20-front-high','高位前斜视角能看清两对机盖开口、低矮的黑色车顶进气口和尾翼分隔。'],
+ ['拓意 1∶64','front-quarter','看机盖图案、两侧车顶红块和前轮拱肩线。车模只用于补充视角。'],
+ ['拓意 1∶64','right','看车门红黑斜带的位置及其与侧裙的关系，注意车头朝右。'],
+ ['拓意 1∶64','rear-quarter','俯看尾翼分隔、后侧窗和车顶号码的位置。'],
+ ['拓意 1∶64','cutaway','车模透视示意图，辅助辨认桶椅和防滚架。透明车顶是展示效果。']
+]
+const views=[
+ ['侧面','side',0,'先看前风挡和后窗。红线是重建前的四点折线，黑线是量产车。后半段车顶应逐渐下压，在尾翼下方保留后窗。','侧视按前后轮心对齐。红线只表示车顶和玻璃折线，不含尾翼。'],
+ ['车头','front',3,'以风挡、车顶和灯组内角定位。另建外扩的前轮拱、宽格栅和红色侧进气口。','量产车宽 1816 mm，含镜宽 1984 mm。两者都不能当作赛车宽度。'],
+ ['车尾','rear',6,'保留尾门与窄尾灯的关系。先做双层尾翼的外轮廓和镂空，再补翼座与扩散器。','量产车图只用于后窗、尾门和灯组。尾翼安装角和翼宽仍需实测。'],
+ ['俯视','top',8,'先定窄车顶与车窗开口，再单独外扩四个轮拱。用右侧照片核对机盖通风口和车顶进气口。','右侧为斜拍或车模，不能当作赛车正投影。'],
+ ['车模细节','top',11,'观察两侧红块怎样围住白色车顶，以及后部号码与尾翼之间的距离。','末四张为拓意 X-Pegasus3。不要按车模轮径、离地间隙或翼厚反算实车。']
+]
+const path=i=>i<9?'photos/'+photos[i][1]+'.jpg':'docs/xcartoys/'+photos[i][1]+'.webp'
+function buttons(parent,rows,select){
+ rows.forEach(([title,,note],i)=>{
+  const b=document.createElement('button')
+  if(parent.matches('nav')) b.textContent=title
+  else {const img=new Image();img.src=path(i);img.alt=b.title=title+' · '+note;b.append(img)}
+  b.onclick=()=>select(i);parent.append(b)
+ })
+}
+function mark(parent,n){Array.from(parent.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
+function photo(i){
+ mark($('.strip'),i)
+ $('#photo').href=$('#photo img').src=path(i)
+ $('#origin').textContent=photos[i][0];$('#count').textContent=(i+1)+' / '+photos.length
+ $('#note').textContent=$('#photo img').alt=photos[i][2]
+}
+function choose(i){
+ const [name,angle,index,guide,datum]=views[i]
+ mark($('nav'),i)
+ $('#drawing').href=$('#drawing img').src='docs/a3-pa-2024/'+angle+'.png'
+ $('#drawing').classList.toggle('tall',i===1||i===2)
+ $('#view').textContent='量产车 · '+(i===4?'俯视':name)
+ $('#guide').textContent=guide;$('#datum').textContent=datum
+ $('label').hidden=i!==0;overlay();photo(index)
+}
+function overlay(){$('svg').style.display=$('input').checked&&!$('label').hidden?'block':'none'}
+// 最初的 a3rally.roofline 快照 [z, y]，米。按轴距缩放，以两轴中点和地面为原点。
+const roof=[[1.02,.89],[.22,1.426],[-1.30,1.426],[-1.89,.922]]
+$('polyline').setAttribute('points',roof.map(([z,y])=>[2014.64-z*2272/2.636,1310.24-y*2272/2.636].join(',')).join(' '))
+$('input').onchange=overlay
+buttons($('nav'),views,choose);buttons($('.strip'),photos,photo);choose(0)
+</script>
+</html>

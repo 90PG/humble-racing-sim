@@ -333,10 +333,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       break;
     }
     case 'a3rally':
-      endPanel(grille,[[-.36,.414],[.36,.414],[.49,.665],[-.49,.665]],true);
-      rectLights(.615,.686,.25,.058,true);
-      rectLights(.602,.750,.287,.080,false);
-      break;
     case 'hybrid12':
     case 'nhw20':
     case 'liftback10':
@@ -398,7 +394,12 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       if(mesh.red){
         const red=new T.MeshStandardMaterial({color:0xe31e32,roughness:.52});
         carFacets(parent,carMeshPart(mesh,'red'),red).castShadow=false;
+        if(mesh.roofRed){
+          const stripe=carFacets(parent,carMeshPart(mesh,'roofRed'),red);
+          stripe.userData.hideInHoodView=true;
+        }
       }
+      if(mesh.scoop)carFacets(parent,carMeshPart(mesh,'scoop'),trim).userData.hideInHoodView=true;
       if(mesh.surround){
         const surround=new T.MeshStandardMaterial({color:0xadb6bc,roughness:.38,metalness:.48});
         carFacets(parent,carMeshPart(mesh,'surround'),surround).name='Silver surrounds';
@@ -678,7 +679,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     carFacets(wing,carMeshPart(shape.mesh,'wing'),paint);
     carFacets(wing,carMeshPart(shape.mesh,'blade'),trim);
   }else if(shape.mesh?.wing){
-    wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),paint);
+    wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),shape.blackWing?trim:paint);
     wing.castShadow=wing.receiveShadow=true;
   }else if(shape.wingArch){
     // A80 翼面顺着两端弯入支座，两个开口端都埋在厢盖里。
