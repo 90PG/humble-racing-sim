@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {once} from 'node:events';
 import {localRelay,road} from './fixtures/room-relay.mjs';
 
-async function setup(t,count=3){
-  const open=await localRelay(t,{RELAY_ROAD_CAPACITY:'4',RELAY_RESUME_MS:'120'});
+async function setup(t,count=3,sharedOpen){
+  const open=sharedOpen??await localRelay(t,{RELAY_ROAD_CAPACITY:'4',RELAY_RESUME_MS:'120'});
   const peers=[];
   const host=await open();
   const created=await host.ask({...road,t:'create',handover:1,capacity:4},'created');
@@ -190,4 +191,53 @@ test('late unloaded observer does not displace a reserved loaded driver',async t
   const changed=await back.get('hostChanged');
   assert.equal(changed.hostId,b.id);
   assert.notEqual(changed.hostId,joined.id);
+});
+
+test('simultaneous road rooms isolate identical snapshot sequences and handovers',async t=>{
+  const first=await setup(t,2);
+  const second=await setup(t,2,first.open);
+  const [a,b]=first.peers, [x,y]=second.peers;
+  assert.notEqual(first.code,second.code);
+  assert.equal(first.round,second.round);
+  assert.equal(a.id,x.id);
+  assert.equal(b.id,y.id);
+  const ack={t:'hostSaved',round:first.round,hostTerm:1,seq:7};
+  const save={t:'hostSave',round:first.round,hostTerm:1,to:b.id,data:{seq:7,tick:111}};
+  a.client.send(save);
+  assert.deepEqual(await b.client.get('hostSave'),save);
+  // The same IDs and sequence in the other room have no pending snapshot.
+  y.client.send(ack);
+  assert.equal((await y.client.ask(save,'err')).reason,'host');
+  assert.equal(x.client.messages.some(m=>m.t==='hostSaved'||m.t==='hostSave'),false);
+  b.client.send(ack);
+  assert.deepEqual(await a.client.get('hostSaved'),{...ack,id:b.id});
+
+  a.client.send({t:'leave'});
+  const changed=await b.client.get('hostChanged');
+  assert.equal(changed.hostId,b.id);
+  assert.equal(changed.hostTerm,2);
+  const firstClosed=once(b.client.ws,'close');
+  b.client.send({t:'leave'});
+  await firstClosed;
+  const outsider=await first.open();
+  assert.equal((await outsider.ask({t:'inspect',code:first.code},'err')).reason,'missing');
+  for(const p of [a,b]){
+    const stale=await first.open();
+    await stale.ask({...road,t:'resume',code:first.code,id:p.id,ticket:p.ticket},'resumeDenied');
+  }
+
+  // The surviving room still accepts its own snapshot and retains its host.
+  const otherSave={...save,to:y.id,data:{seq:7,tick:222}};
+  x.client.send(otherSave);
+  assert.deepEqual(await y.client.get('hostSave'),otherSave);
+  y.client.send(ack);
+  assert.deepEqual(await x.client.get('hostSaved'),{...ack,id:y.id});
+  assert.equal(x.client.messages.some(m=>['hostChanged','closed','hostSave'].includes(m.t)),false);
+  assert.equal(y.client.messages.some(m=>['hostChanged','closed'].includes(m.t)),false);
+  x.client.send({t:'leave'});
+  assert.equal((await y.client.get('hostChanged')).hostId,y.id);
+  const secondClosed=once(y.client.ws,'close');
+  y.client.send({t:'leave'});
+  await secondClosed;
+  assert.equal((await outsider.ask({t:'inspect',code:second.code},'err')).reason,'missing');
 });
