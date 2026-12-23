@@ -211,6 +211,8 @@ python3 -m http.server 8791 --bind 127.0.0.1 --directory .local-japan-web
 
 ## 源码分工
 
+[方向盘接入调研与后续计划](reference/方向盘接入.md) 包含 G29、T300 和国产直驱的实测步骤、[独立检测页](tools/wheel-probe.html)及力反馈方案。当前处于实机验证前的调研阶段。
+
 | 目录 | 负责的工作 |
 | --- | --- |
 | [application](src/js/application) | [GameContext](src/js/application/runtime.mjs) 组装服务，[比赛控制器](src/js/application/race/controller.mjs) 协调发车、暂停和结算，[帧循环](src/js/application/frame.mjs) 调度驾驶、回放和渲染 |
