@@ -139,16 +139,19 @@ export function createTuning(context, { CAR_SPECS }){
     const ST=base.heavySusp?HEAVY_TIERS:SUSP_TIERS;
     sp.suspK=base.suspK*ST.K[s]*g.susp; // 弹簧 = 出厂 × 避震硬件档 × 调校粗调（防倾杆基准刚度仍按 suspK 比例联动）
     sp.suspD=base.suspD*ST.D[s]*g.damp; // 阻尼 = 出厂 × 避震硬件档 × 调校粗调
+    // 绞牙套件替换原厂避震器，短簧保留原厂阻尼曲线。
+    if(base.damperKnee)sp.damperKnee=s>=2?0:base.damperKnee;
     sp.travel=(base.travel||.12)*ST.T[s]; // 行程：短簧/赛避震行程更短（缓冲块更早接管）
     // 每轴细调（s2 绞牙解锁，030 合法域；默认 1 时与整轴值逐位一致，490 里 ?? 回退兜住未应用路径）
     sp.suspKF=sp.suspK*g.suspF;sp.suspKR=sp.suspK*g.suspR;
     sp.suspDF=sp.suspD*g.dampF;sp.suspDR=sp.suspD*g.dampR;
-    sp.arbF=ST.A[s]*g.arbF;sp.arbR=ST.A[s]*g.arbR; // 防倾杆倍率：s3 套件杆径 +15%，细调可再调前后平衡
+    sp.arbF=ST.A[s]*g.arbF;sp.arbR=(s>=3?1:base.arbR??1)*ST.A[s]*g.arbR; // 防倾杆倍率：s3 套件杆径 +15%，细调可再调前后平衡
     // 离地：硬件降车身（s 档自带）+ 细调（ride<0 mm），安装位在 490 抬高 → 车身姿态降低 → 重心真实下移
     sp.rideDrop=Math.min(.04,(s>=3?.024:s>=2?.02:s>=1?.01:0)+Math.max(0,-g.ride)/1000);
     sp.aeroDownforce=base.aeroDownforce*g.down;
     // 四轮定位（度）：束角正=内束、外倾负=负外倾；0 = 原厂名义定位（基线零漂移）。GT 同款恒可调，不设门槛
-    sp.toeF=g.toeF;sp.toeR=g.toeR;sp.camF=g.camF;sp.camR=g.camR;
+    sp.toeF=base.toeF+g.toeF;sp.toeR=base.toeR+g.toeR;
+    sp.camF=base.camF+g.camF;sp.camR=base.camR+g.camR;
     if(base.frontDrive!=null)sp.frontDrive=clamp(base.frontDrive+g.drive,.2,.62);
   }
   // 悬挂细调的解锁门（GT 同款：换上避震件才解锁对应调整量）：ride 需 s1 短簧，每轴弹簧/阻尼/防倾杆需 s2 绞牙

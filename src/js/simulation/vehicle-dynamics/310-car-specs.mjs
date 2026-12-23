@@ -50,9 +50,17 @@ export function createPowertrain(context){
     nc1:'马自达 MX-5 NC1（NCEC 2005 前期 日规 RS，LF-VE，170 PS）',
     nc2:'马自达 MX-5 NC2（NCEC 2009 中期 日规 RS，LF-VE，170 PS）',
     nc:'马自达 MX-5 NC3（NCEC 2014 后期 日规 RS，LF-VE，170 PS）',
+    cayman98727:'保时捷 Cayman（987.1，2007 美规，2.7L 水平对置六缸，5MT，245 hp）',
     cayman987:'保时捷 Cayman S（987.1，2006 美规，3.4L 水平对置六缸，6MT）',
     rx8:'马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）',
-    nd:'马自达 MX-5（ND 2026 新西兰 Roadster SP，SKYACTIV-G 2.0，184 PS）',
+    nd115:'马自达 MX-5（ND1 2015 日规 ND5RC S 软顶，SKYACTIV-G 1.5，131 PS）',
+    nd120:'马自达 MX-5（ND1 2016 新西兰 Limited 软顶，SKYACTIV-G 2.0，160 PS）',
+    nd215:'马自达 MX-5（ND2 2019 日规 ND5RC S 软顶，SKYACTIV-G 1.5，132 PS）',
+    nd220:'马自达 MX-5（ND2 2021 新西兰 Limited 软顶，SKYACTIV-G 2.0，184 PS）',
+    nd315:'马自达 MX-5（ND3 2024 日规 ND5RE S 软顶，SKYACTIV-G 1.5，136 PS）',
+    nd320:'马自达 MX-5（ND3 2026 新西兰 Roadster SP 软顶，SKYACTIV-G 2.0，184 PS）',
+    nd:'马自达 MX-5（ND3 2025 日规 NDERE Spirit Racing 软顶，SKYACTIV-G 2.0，184 PS）',
+    nd12r:'马自达 MX-5（ND3 2025 日规 NDERE Spirit Racing 12R 软顶，PE-VP[RS-R] 2.0，200 PS）',
     gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）',
     focusrs:'福特 福克斯 RS（Focus RS Mk3，2016 欧规五门，2.3 EcoBoost，AWD，6MT，350 PS）',
     golf7r:'大众 Golf R（Mk7 2014 欧规五门，EA888 CJXC，4MOTION，6MT，300 PS）',
@@ -130,6 +138,77 @@ export function createPowertrain(context){
   };
   // 两代日规 86 的 6MT 速比相同。每台车各自持有改装前的齿比数组。
   const sixSpeed86=()=>({gears:[3.626,2.188,1.541,1.213,1,.767],final:4.100,reverseRatio:3.437*4.100});
+  // 村上 Motors 日规 ND5RC 65 万号段 Dynapack 原厂红线，2500–7000 rpm 每 250 rpm 估读 PS。
+  // https://ameblo.jp/murakami-motors/entry-12787655753.html
+  // 轮毂功率仅取形状。用曲轴额定扭矩、功率双点归一化，避免再次扣传动损耗。
+  // ND3 缺独立测功图，4500 以上按日规 136 PS 推算。图外沿用原估值。
+  function roadster15Curve(phase){
+    const hubPS=[45.2,51.1,57.4,61.3,67.2,75.4,79.3,84.9,90.8,94,96.8,98.8,101,103.6,104,106.5,107.7,110.7,111.9];
+    const peakPS=phase===3?136:132;
+    const psToNm=735.49875*30/Math.PI;
+    const torqueScale=152*4500/(hubPS[8]*psToNm);
+    const powerScale=peakPS/hubPS[18];
+    const samples=hubPS.map((ps,i)=>{
+      const rpm=2500+250*i;
+      const scale=torqueScale+(powerScale-torqueScale)*Math.max(0,(rpm-4500)/2500);
+      return [rpm,Math.round(ps*psToNm*scale/rpm*100)/100];
+    });
+    return [[750,64],[2000,122],...samples,[7500,phase===3?119:113]];
+  }
+  // SKYACTIV-G 2.0 135 kW：《マツダ技報》2018 No.35 p.79 Fig.2 红色扭矩线。
+  // https://www.mazda.com/content/dam/mazda/corporate/mazda-com/en/pdf/innovation/monozukuri/technology/tech-review/2018/2018_no014.pdf#page=2
+  // 两款软顶共用发动机数据，非两台整车分别测得的轮上曲线。图外保留估值。
+  function roadster20Curve(msr){
+    const rated=135000*30/(Math.PI*7000);
+    // MSR 日规目录 p.10：红线前维持输出。用恒功率曲线在额定点的切线近似，
+    // 不增加峰值。普通版沿原图下降至 7200 rpm。7500 以上沿用模拟断油过渡。
+    const tail=msr?[[7500,rated*(1-500/7000)]]:[[7100,179.8],[7200,175],[7500,165]];
+    return [[750,83],[1000,145],[1250,161.7],[1500,176.3],[1750,183.1],
+      [2000,186],[2250,187.2],[2500,188],[2750,191.3],[3000,194.7],[3250,196.1],
+      [3500,197.5],[3750,201.5],[4000,205],[4250,204.9],[4500,204],[4750,204.2],
+      [5000,204],[5250,202.5],[5500,200.5],[5750,198.8],[6000,197],[6250,195.3],
+      [6500,193],[6750,189.2],[7000,rated],...tail,[7600,151]];
+  }
+  // 12R PE-VP[RS-R]。《マツダ技報》No.42 (2026) p.98 Fig.3 红线读图。
+  // 3500 rpm 低谷来自 4-1 版本的全负荷曲线。峰值按 Table 1，图外沿用模拟过渡。
+  function roadster12RCurve(){
+    return [[750,83],[1000,132],[1500,159],[2000,169],[2500,184],[3000,188],
+      [3500,181],[4000,208],[4500,211],[4700,215],[5000,209],[5500,205],
+      [6000,201.5],[6500,202],[7000,197.5],[7200,147000*30/(Math.PI*7200)],
+      [7500,183],[7600,151]];
+  }
+  // 软顶 6MT。日规 S / MAZDA SPIRIT RACING，新西兰 2.0 用 Roadster Limited / SP。
+  // 原 nd 存档沿用 2.0 后期版。额定点、车重和齿比按各自市场，过渡段和限滑量为游戏标定。
+  function mx5ND(id,phase,litres,year,mass){
+    const small=litres===1.5,early=phase===1,is12R=id==='nd12r',msr=is12R||id==='nd',japan=small||msr;
+    const trim=small?'S':is12R?'Spirit Racing 12R':msr?'Spirit Racing':phase===3?'SP':'Limited';
+    const name='马自达 MX-5 ND'+phase+' '+litres.toFixed(1)+' '+trim+'（'+year+'）';
+    const rideLift=small?.005:msr?.015:0;
+    const torqueCurve=is12R?roadster12RCurve():small?
+      (early?[[750,62],[2000,119],[3200,140],[4800,150],[5850,144],[7000,131.44],[7500,111]]:
+        roadster15Curve(phase)):
+      (early?[[750,81],[2000,164],[3200,185],[4600,200],[5300,196],[6000,187.29],[6800,155],[6900,142]]:
+        roadster20Curve(msr));
+    return {
+      id,name,tag:name,cyl:4,drive:'rwd',paintColor:0xb51528,caliperColor:msr?0xba2429:0x373e45,rideLift,
+      wheelbase:2.31,bodyLength:3.915,mass,cgHeight:.449+rideLift,wheelR:small?.294:.3014,tw:1.5,axleTracks:[1.495,1.505],
+      wdF:small?.505:.515,rollF:.53,bal:.04,maxSteer:.595,brakeForce:small?15100:16100,tire:5,
+      tyreW:small?[195,195]:[205,205],tyreProfile:small?[[50,16],[50,16]]:[[45,17],[45,17]],
+      maxRpm:early&&!small?6900:7600,redline:early&&!small?6800:7500,shiftUp:early&&!small?6600:7350,
+      shiftDn:3250,idleRpm:750,launchRpm:3650,pedalRate:is12R?18:phase===3?15:11,shiftTime:.21,
+      // ND3 MT 驱动力控制、EPS 和 KPC，响应速率与内后轮制动力上限为模拟估值。
+      // 12R 单质量飞轮与节气门响应合并为更快的扭矩跟随，时间常数为估算。
+      ...(phase===3&&{pedalRelease:is12R?35:30,steerRate:29,kpcMaxN:65}),
+      // 日规 ND2/3 S 原厂无后防倾杆。MSR 专用弹簧、Bilstein 和 Brembo 见日规目录 19–20 页。
+      ...(small&&!early&&{arbR:0}),
+      ...(msr&&{damperKnee:.10,brakeFade:{on:535,floor:.74,capJ:12200}}),
+      gears:[5.087,2.991,2.035,1.594,1.286,1],final:2.866,reverseRatio:4.696*2.866,
+      // 1.5 开放式，早期 2.0 限滑，ND3 2.0 减速侧锁止更强。
+      ...(!small&&{diff:{rear:phase===3?{preload:12,lock:.16,coast:.24}:{preload:12,lock:.16,coast:.16}}}),
+      torqueCurve,topSpeed:(japan?180:early?214:219)/3.6,speedLimiterFade:japan?.15:.3,aeroDownforce:0,aeroDrag:.000314,
+      suspK:msr?29500:small?21400:22500,suspD:msr?3150:small?2210:2320,travel:.185
+    };
+  }
   const REF_MASS=1280;
   // 原厂尾翼各档对应的整车 Cd。0° 仅作低阻参考，交车档位未核实，见 reference/gt-r-powertrains.md。
   function skylineDrag(area,cdByAngle,degrees){
@@ -352,17 +431,14 @@ export function createPowertrain(context){
       torqueCurve:ncTorqueCurve(false),
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
     },
-    nd:{
-      id:'nd',name:'马自达 MX-5 Roadster SP（ND，2026）',tag:'马自达 MX-5 Roadster SP（ND，2026）',cyl:4,drive:'rwd',
-      paintColor:0xb51528,caliperColor:0x373e45,rideLift:0,
-      wheelbase:2.31,bodyLength:3.915,mass:1064,cgHeight:.449,wheelR:0.3014,tw:1.5,axleTracks:[1.495,1.505],
-      wdF:.515,rollF:.53,bal:.04,maxSteer:.595,brakeForce:16100,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
-      maxRpm:7600,redline:7500,shiftUp:7350,shiftDn:3250,idleRpm:750,launchRpm:3650,pedalRate:11,shiftTime:.21,
-      gears:[5.087,2.991,2.035,1.594,1.286,1],final:2.866,reverseRatio:4.696*2.866,
-      diff:{rear:{preload:12,lock:.16,coast:.24}},
-      torqueCurve:[[750,83],[2000,171],[3200,193],[4000,205],[5200,199],[6250,195],[7000,184.165],[7500,165],[7600,151]],
-      topSpeed:219/3.6,speedLimiterFade:.3,aeroDownforce:0,aeroDrag:.000314,suspK:22500,suspD:2320,travel:.185
-    },
+    nd115:mx5ND('nd115',1,1.5,2015,990),
+    nd120:mx5ND('nd120',1,2.0,2016,1033),
+    nd215:mx5ND('nd215',2,1.5,2019,990),
+    nd220:mx5ND('nd220',2,2.0,2021,1058),
+    nd315:mx5ND('nd315',3,1.5,2024,1010),
+    nd320:mx5ND('nd320',3,2.0,2026,1064),
+    nd:mx5ND('nd',3,2.0,2025,1070),
+    nd12r:mx5ND('nd12r',3,2.0,2025,1050),
     gti7:{
       id:'gti7',name:'大众 Golf GTI（Mk7，2013）',tag:'大众 Golf GTI（Mk7，2013）',cyl:4,drive:'fwd',
       paintColor:0xe0e3e7,caliperColor:0xd01c24,rideLift:0,
@@ -910,6 +986,18 @@ export function createPowertrain(context){
       tire:5,
       suspK:34000,suspD:3100,travel:.13
     },
+    // 2007 US Cayman 2.7, G87.01 五速手动。245 SAE hp ≈ 248 PS，201 lb-ft ≈ 273 N·m。
+    cayman98727:{
+      id:'cayman98727',name:'保时捷 Cayman 2.7（987，2007）',tag:'保时捷 Cayman 2.7（987，2007）',cyl:6,drive:'rwd',
+      paintColor:0xce2925,caliperColor:0x373e45,rideLift:0,
+      wheelbase:2.415,bodyLength:4.372,mass:1300,brakeForce:21200,cgHeight:.445,wheelR:.3275,maxSteer:.54,
+      wdF:.47,bal:.035,tw:1.512,axleTracks:[1.490,1.534],rollF:.48,
+      tyreW:[205,235],tyreProfile:[[55,17],[50,17]],tire:5,
+      maxRpm:7300,redline:7200,shiftUp:7000,shiftDn:3100,idleRpm:800,launchRpm:3500,pedalRate:12,shiftTime:.17,
+      gears:[3.50,2.12,1.43,1.09,.84],final:3.75,reverseRatio:3.44*3.75,
+      torqueCurve:[[800,96],[1500,175],[2500,215],[3500,252],[4600,272.52],[6000,272.52],[6500,268.4],[7000,242],[7300,215]],
+      topSpeed:257/3.6,aeroDownforce:0,aeroDrag:.00032,suspK:35100,suspD:3170,travel:.13
+    },
     // 2006 US Cayman S, 295 SAE hp (299 PS), 45:55 static load.
     cayman987:{
       id:'cayman987',name:'保时捷 Cayman S（987，2006）',tag:'保时捷 Cayman S（987，2006）',cyl:6,drive:'rwd',
@@ -1382,7 +1470,7 @@ export function createPowertrain(context){
     // 驱动轮空转时发动机跟着飙到限转器、扭矩被切断，轮速因此有界；若只按车速算转速，空转的车轮看不到限转器，会无限飙升
     const engineWheelRpm=Math.max(wheelRpm,drivenWheelRpm(vehicle));
     vehicle.shiftT=Math.max(0,vehicle.shiftT-dt);
-    vehicle.pedal=damp(vehicle.pedal,throttle,throttle>vehicle.pedal?sp.pedalRate:24,dt);
+    vehicle.pedal=damp(vehicle.pedal,throttle,throttle>vehicle.pedal?sp.pedalRate:(sp.pedalRelease??24),dt);
 
     // reverseGear（490 的 reversing）：倒挡已结合时蠕行速度（|speed|<0.4）也保持 R——旧口径落到
     // 空挡判据里，HUD 在刚起步的倒挡上显示 N，转速也按怠速+油门计，与实际结合状态不符
@@ -1496,6 +1584,18 @@ export function createPowertrain(context){
     return accel;
   }
 
+  // 原厂定位按车型 ID 填入 factoryAlignment。缺项用 0 占位，不能视为实测。
+  // toe 为单轮度数（内束正），cam 为外倾度数（轮顶向外正），casterF 为正后倾度数。
+  // camGain 为相对静态车高每压缩 1 m 的外倾变化量（°/m）。
+  const factoryAlignment={
+    // 按车型逐项补录，例如 nd115: {toeF:0, toeR:0, camF:0, camR:0, casterF:0, camGainF:0, camGainR:0},
+  };
+  for(const [id,sp] of Object.entries(CAR_SPECS)){
+    const angles=factoryAlignment[id]??{};
+    for(const key of ['toeF','toeR','camF','camR','casterF','camGainF','camGainR']){
+      sp[key]=angles[key]??sp[key]??0;
+    }
+  }
   applyPaintCatalog(CAR_SPECS);
   return { CAR_PROTO, REF_MASS, CAR_SPECS, TYRE_COMPOUNDS, factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace, engineTorque, drivenWheelRpm, totalGearRatio, stepPowertrain };
 }

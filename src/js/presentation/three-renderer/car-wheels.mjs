@@ -57,8 +57,10 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   const polished=bolts||design.machined?{paint:0}:undefined;
   band(edge,faceY,shelf,faceY,bolts?.46:.92,polished);
   band(shelf,faceY,shoulder,seat-.003,.72,polished);
-  band(shoulder,seat-.003,(shoulder+.99)/2,seat,1.21,polished);
-  band((shoulder+.99)/2,seat,.99,seat,.96,polished);
+  // 12R has a narrow machined line on the outside of the black forged rim.
+  const bevelEnd=design.cutLip?shoulder+.009:(shoulder+.99)/2;
+  band(shoulder,seat-.003,bevelEnd,seat,1.21,design.cutLip?{paint:0}:polished);
+  band(bevelEnd,seat,.99,seat,.96,polished);
   band(.99,seat,1,seat-.003,.64,polished);
 
   // Sweep a bevelled cross section along each blade. Intersect the end rings

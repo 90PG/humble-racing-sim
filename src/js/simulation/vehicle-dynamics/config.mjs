@@ -15,8 +15,8 @@ function assistLevel(v){return typeof v==='number'?(v<0?0:v>3?3:Math.round(v)):v
 // susp/damp：悬挂弹簧刚度 / 避震阻尼的倍率（写回 spec 的 suspK/suspD，防倾杆在 490 里按弹簧刚度比例联动）。
 // 软悬挂颠簸路面接地好、姿态慢；硬悬挂响应快、侧倾小，但颠簸路面接地差——能力标定（440 跑真实物理）自动把这些算进 AI 判断
 // tire：-1=按车型原厂装车配方（310 的 tire 序号，真实轮胎品类），0–12=车库替换配方（TYRE_COMPOUNDS 序号）
-// toeF/toeR/camF/camR：四轮定位（度，GT 同款恒可调）。束角正=内束负=外束，外倾负=负外倾（默认 0=原厂名义定位，
-// 物理上零漂移）；camF 上限留 +1 供实验。ride：离地间隙（mm，0=原厂，负=降车身；s1 起解锁）。
+// toeF/toeR/camF/camR：四轮定位（度，GT 同款恒可调）。束角正=内束负=外束，外倾负=负外倾（车库数值为相对原厂的增量，
+// 默认 0 保留原厂定位）；camF 上限留 +1 供实验。ride：离地间隙（mm，0=原厂，负=降车身；s1 起解锁）。
 // suspF/suspR/dampF/dampR/arbF/arbR：每轴弹簧/阻尼/防倾杆细调倍率（s2 绞牙起解锁），默认 1=与整轴值逐位一致
 const SETUP_FIELDS={bias:[.5,.72,.62],migrate:[0,1,.5],psi:[21,30,25.5],tire:[-1,12,-1],wF:[-3,3,0],wR:[-3,3,0],
   setIdx:[0,999,0],rimStep:[-2,3,0],rimF:[0,13,0],rimR:[0,13,0],rimStyle:[0,rimStyles.length-1,0],susp:[.75,1.3,1],damp:[.6,1.5,1],down:[.7,1.3,1],steer:[.8,1.2,1],drive:[-.08,.08,0],

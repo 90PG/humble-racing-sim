@@ -1,3 +1,4 @@
+import {alignmentSlip,bushPreload,camberSlip,wheelLean} from './suspension-assembly.mjs';
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
 import {stepMountainBike} from './mountain-bike-motion.mjs';
 import {bikeCommand,riderSteer,balanceRider} from './motorcycles.mjs';
@@ -243,7 +244,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const weather=tyreOpt?null:context.weather;
     const windX=weather?.windX||0,windZ=weather?.windZ||0;
     // 路轮角在固定子步内响应。改变路面或车速时，满舵目标可以变，当前轮角仍连续。
-    const steerBlend=1-Math.exp(-(manual?24*(setup.steer??1):24)*FIXED_DT);
+    const steerBlend=1-Math.exp(-(sp.steerRate??24)*(manual?setup.steer??1:1)*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
     const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
     // 估算 75 kg 骑手前后移动 18 cm。前移增大质心到后轴的力臂，缩短到前轴的力臂。
@@ -387,7 +388,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // 每轴弹簧/阻尼（545 细调写 suspKF/KR/DF/DR，未应用路径 ?? 回退整轴值 = 旧口径逐位一致）
         const spr=isFront?sp.suspKF??sp.suspK:sp.suspKR??sp.suspK;
         const dmp=isFront?sp.suspDF??sp.suspD:sp.suspDR??sp.suspD;
-        let f=spr*rb.travel[wi]+dmp*rb.compRate[wi];
+        // 渐消式阻尼，低活塞速度支撑车身，高速过坎后力仍单调增加，斜率减小。
+        const rate=rb.compRate[wi];
+        const damping=sp.damperKnee?dmp*(rate>0?.88:1.12)*
+          (.48*rate+.52*clamp(rate,-sp.damperKnee,sp.damperKnee)):dmp*rate;
+        let f=spr*rb.travel[wi]+damping;
+        if(sp.assembly)f+=bushPreload(sp.assembly,wi,rb.travel[wi]);
         const over=rb.travel[wi]-travel*.78; // 缓冲块：行程末端渐进刚度 [估计]
         if(over>0)f+=spr*5*over*over/(travel*.22);
         const j=wi%2===0?wi+1:wi-1; // 同轴对轮 ARB：抵抗压缩差（纯滚转力矩，不增减总载荷），rollF 分配前后 [估计 ARB=35% 弹簧刚度]
@@ -407,6 +413,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         T[0]+=rs[1]*fnv[2]-rs[2]*fnv[1];T[1]+=rs[2]*fnv[0]-rs[0]*fnv[2];T[2]+=rs[0]*fnv[1]-rs[1]*fnv[0];
       }
       // 轴荷（弹簧涌现，不再借 loadAx 低通）
+      if(sp.assembly)rb.cornerLoads=fzs;
       const frontFz=fzs[0]+fzs[1],allFz=frontFz+fzs[2]+fzs[3];
       // 驱动分配：机械中央差速器按标定分配 frontDrive（差速器壳的固定扭矩比），两轴之间再怎么分配由中央锁止涌现；
       // 双电机（无机械耦合）由控制器按实测轴荷分配
@@ -463,6 +470,14 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       const brkAmb=car.tyreState?car.tyreState.ta:TYRE_AMBIENT;
       // 风和刚体速度都在世界坐标系中。每子步四轮共用来流，倒车、侧滑同样适用。
       const airSpeed=tyreOpt?0:Math.hypot(rb.v[0]-windX,rb.v[1],rb.v[2]-windZ);
+      // KPC：后轮线速度差与横摆同向才轻刹内后轮。抑制单轮空转、反打和离地误触发。
+      let kpcN=0;
+      const inner=car.yawRate>0?3:2;
+      if(sp.kpcMaxN&&speed>4&&!braking&&!controls.handbrake&&steer*car.yawRate>0&&fzs[2]>0&&fzs[3]>0){
+        const dv=(car.wheelOmega[inner^1]-car.wheelOmega[inner])*RR;
+        const turn=Math.abs(car.yawRate)*sp.tw;
+        kpcN=sp.kpcMaxN*smooth((Math.min(dv,turn)*speed/sp.tw-1.5)/5)*(1-smooth((dv-turn-.3)/.8));
+      }
       let tireLong=0,tireLat=0;
       for(let wi=0;wi<4;wi++){
         const wheel=wheels[wi],isFront=wheel.front,rs=mounts[wi],gnd=gnds[wi],Fz=fzs[wi];
@@ -477,7 +492,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // 直线时左右侧向力对消，但轮胎各吃掉一段滑移曲线（生热/摩擦圆预算），弯中外侧轮承载更高 → 偏置在
         // 承载轮上不对称兑现：前外束 → 转向更锐（GT 同款手感），后内束 → 尾部更稳。滑移曲线/组合滑移/生热
         // 全部沿用既有逐轮模型自然涌现，这里只加偏置这一行
-        const toe=sp.bike?0:isFront?sp.toeF||0:sp.toeR||0;
+        const setupToe=isFront?sp.toeF||0:sp.toeR||0;
+        const toe=sp.bike?0:setupToe+(sp.assembly?.toe[wi]??0);
         const angle=(isFront?steer:0)+(wheels[wi].x<0?1:-1)*toe*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle);
         // 胎面系：车体前向绕 up 转 steer，投影到接地平面
         let t=qRot(rb.q,[sin,0,cos]);
@@ -498,7 +514,13 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // per-kg 口径的稳定性制动与迁移上限（与 pedalBrake 同单位，最后统一 ×m·R 成扭矩）
         const stability=isFront?correction:push;
         const stabilityBrake=stability*wheel.x>0?Math.abs(stability)*grip/m:0;
-        const slip=wheelSide/Math.max(3,Math.abs(wheelForward));
+        // 逐轮外倾推力按有符号等效侧偏进入摩擦圆。静态车高为压缩增益的零点。
+        const cam=isFront?sp.camF:sp.camR,gain=isFront?sp.camGainF:sp.camGainR;
+        const caster=isFront?sp.casterF:0;
+        const lean=sp.bike||!(cam||gain||caster)?0:wheelLean(wheel.x<0?-1:1,
+          (cam||0)+(gain||0)*(rb.travel[wi]-(isFront?sagF:sagR)),caster,steer);
+        const slip=wheelSide/Math.max(3,Math.abs(wheelForward))-(lean?camberSlip(lean,wheelForward):0)-
+          (sp.assembly?alignmentSlip(sp.assembly,wi,steer,wheelForward):0);
         // —— 轮胎：侧向与纵向需求各自归一化到峰值 ±1，再一起投到同一个摩擦圆上 ——
         const tyre=wheel.road;
         const latDemand=tireShape(1.4*slip/tyre.slide,tyre.slideGrip);
@@ -522,11 +544,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
           fLong+=(slidingForce*kappa-fLong)*slide;
           fSide+=(-slidingForce*slip-fSide)*slide;
         }
-        // 外倾角（545 写 camF/R，度，负=负外倾）：负外倾把接地面压向外侧承载带，弯中侧向 +|cam|·1.1%/°，
-        // 接地面积缩小付出纵向 −|cam|·0.9%/°（制动/牵引都让）。静态口径直接吃满——侧倾几何带来的动态
-        // 外倾损失（车身滚多少度就亏多少）v1 不建模，标 0 时零漂移
-        const cam=sp.bike?0:isFront?sp.camF||0:sp.camR||0;
-        if(cam){const a=Math.abs(cam);fLong*=1-a*.009;fSide*=1+a*.011}
+        // 纵向接地损失关于倾斜方向对称，二次近似沿用 3° 时 2.7% 的估值。
+        if(lean)fLong*=Math.max(0,1-.003*lean*lean);
         // 滑移峰值与 k0 成正比，分离路面先按各轮路面换算，再按机械连接关系合并。
         let driveTorque=driveRequest*m*sp.wheelR*driveShare*.5;
         // 倒挡扭矩不经过发动机模型（上面的 reverseAccel 是合成请求，stepPowertrain 在倒挡返回 0），
@@ -563,16 +582,22 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
               slip*load*smooth(excess/.35)*smooth((5-Math.abs(speed))/2);
           }
         }
+        const postureBrake=wi===inner?Math.min(kpcN,.08*grip)/m:0;
         const brakeBase=handbrake?grip*R*2.5:
-          ((Math.min(pedalBrake,migrate)+stabilityBrake+tractionBrake)*fadeMul+(isFront?0:regen*.5))*m*R;
+          ((Math.min(pedalBrake,migrate)+stabilityBrake+tractionBrake+postureBrake)*fadeMul+(isFront?0:regen*.5))*m*R;
         // 释放下限必须低于最滑路面的轮胎附着力，否则轮子解锁不了（GT 在冰面上会一直抱死）
         const kNorm=1.4*kappa/k0;
         // ABS 释放量低通（时域平滑）：工作带只有 0.7 个 kNorm 宽，车轮穿越时释放量在 .02↔1 间拍频，
         // 减速度噪声随之翻倍（台架实测场地 CV 9%→4%）。低通后轮子仍绕峰值滑移振荡、刹停距离不变，
         // 制动力矩却连续了。rate=45 即 ~22ms 时间常数，远低于子步频率
-        const absRaw=opts.abs&&!handbrake&&(pedalBrake>0||stabilityBrake>0||tractionBrake>0)?clamp((kNorm+3.0)/.7,.02,1):1;
+        const absRaw=opts.abs&&!handbrake&&(pedalBrake>0||stabilityBrake>0||tractionBrake>0||postureBrake>0)?clamp((kNorm+3.0)/.7,.02,1):1;
         const absRelease=rb.absRelease[wi]=opts.abs?damp(rb.absRelease[wi],absRaw,45,step):1;
         const brakeTorque=brakeBase*absRelease;
+        if(postureBrake>0){
+          // 后悬抗抬升几何的等效侧倾力矩，随实际制动衰减，不增加总下压力。
+          const moment=-wheel.x*.35*postureBrake*m*fadeMul*absRelease;
+          T[0]+=moment*fwd[0];T[1]+=moment*fwd[1];T[2]+=moment*fwd[2];
+        }
         // 轮轴反扭矩与车身共用同一接触力，含组合滑移后的重分配。
         const reaction=fLong*R;
         // 纵滑刚度 g=∂f/∂κ（N per κ，= 旧 per-kg × m），峰值之前为正。显式欧拉低速会正负翻转，

@@ -49,10 +49,13 @@ function insetWing(fit,above,behind){
   }};
 }
 
+const ndDeck={...deck(854,770),setback:.390};
+const caymanDeck={...deck(789,760),setback:.372};
+
 export const rearWingFits={
   gt86:deck(954,790,removable),gr86:deck(990,790),rx8:deck(959,780),
   r32:deck(952,790,removable),r34:deck(1006,790,removable),r35:deck(1015,805,removable),
-  gt93:deck(919,810,removable),tour01:deck(924,780,removable),sport95:deck(1022,795,removable),
+  gt93:{...deck(970,810,removable),setback:.288},tour01:deck(924,780,removable),sport95:deck(1022,795,removable),
   a3rally:hatch,gtir:hatch,
   wrxsti:vaDeck('wrxsti','wrx'),wrx:vaDeck('wrx','wrxsti'),
   evo3:insetWing(deck(981,755,removable),1020,-1799),
@@ -62,9 +65,10 @@ export const rearWingFits={
   e90:deck(1007,805),e90323:deck(1007,805),m3g80:deck(1033,850),saloon03:deck(982,810),
   e46325i:deck(1027,775),e46330i:deck(1027,775),
   e46330ci:deck(993,780),e46330cd:deck(993,780),e82135i:deck(1020,775),e60535d:deck(1059,820),
-  cayman987:{...deck(789,760),setback:.372},
+  cayman98727:caymanDeck,cayman987:caymanDeck,
   f458italia:deck(923,860),f458speciale:deck(929,860),c6z06:deck(934,850),vipervx:deck(916,845),
   cl7:deck(1065,780),s2000:deck(913,775),nb1:deck(871,745),nb8:deck(871,745),
-  nc1:deck(860,760),nc2:deck(860,760),nc:deck(860,760),nd:deck(875,770),
+  nc1:deck(860,760),nc2:deck(860,760),nc:deck(860,760),
+  nd115:ndDeck,nd120:ndDeck,nd215:ndDeck,nd220:ndDeck,nd315:ndDeck,nd320:ndDeck,nd:ndDeck,nd12r:ndDeck,
   sedan05:deck(1077,780),taycan:deck(906,860)
 };

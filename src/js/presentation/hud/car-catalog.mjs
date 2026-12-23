@@ -31,7 +31,14 @@ export const CAR_CATALOG = {
   nc1:         model('street', 'mazda',       'roadster', 'na'),
   nc2:         model('street', 'mazda',       'roadster', 'na'),
   nc:          model('street', 'mazda',       'roadster', 'na'),
+  nd115:       model('street', 'mazda',       'roadster', 'na'),
+  nd120:       model('street', 'mazda',       'roadster', 'na'),
+  nd215:       model('street', 'mazda',       'roadster', 'na'),
+  nd220:       model('street', 'mazda',       'roadster', 'na'),
+  nd315:       model('street', 'mazda',       'roadster', 'na'),
+  nd320:       model('street', 'mazda',       'roadster', 'na'),
   nd:          model('street', 'mazda',       'roadster', 'na'),
+  nd12r:          model('street', 'mazda',       'roadster', 'na'),
   gti7:        model('street', 'volkswagen',  'hatch',    'turbo'),
   golf7r:      model('street', 'volkswagen',  'hatch',    'turbo'),
   focusrs:     model('street', 'ford',        'hatch',    'turbo'),
@@ -54,6 +61,7 @@ export const CAR_CATALOG = {
   m3g80:       model('race',    'bmw',       'sedan',    'turbo'),
   sq7:         model('street',  'audi',      'suv',      'turbo'),
   x6mf96:      model('race',    'bmw',       'suv',      'turbo'),
+  cayman98727: model('street',  'porsche',   'coupe',    'na'),
   cayman987:   model('street',  'porsche',   'coupe',    'na'),
   taycan:      model('ev',      'porsche',   'sedan',    'electric'),
   broncoraptor:model('rally',   'ford',      'suv',      'turbo'),
@@ -114,6 +122,21 @@ export const CAR_CATALOG = {
 // still owns its setup, lap times, network identity and physics. Each family
 // has a preferred thumbnail and an ordered list of [id, badge, year, gearbox, market].
 export const CAR_FAMILIES = {
+  na: {cover:'na6', versions:[
+    ['na6','NA6 1.6',1989,'5MT','jp'], ['na8','NA8 1.8 Spec V',1993,'5MT','jp'],
+  ]},
+  nb: {cover:'nb8', versions:[
+    ['nb1','NB1 RS',1998,'6MT','jp'], ['nb8','NB2 RS',2002,'6MT','jp'],
+  ]},
+  nc: {cover:'nc', versions:[
+    ['nc1','NC1 RS',2005,'6MT','jp'], ['nc2','NC2 RS',2009,'6MT','jp'], ['nc','NC3 RS',2014,'6MT','jp'],
+  ]},
+  nd: {cover:'nd', versions:[
+    ['nd115','ND1 1.5 S',2015,'6MT','jp'], ['nd120','ND1 2.0 Limited',2016,'6MT','nz'],
+    ['nd215','ND2 1.5 S',2019,'6MT','jp'], ['nd220','ND2 2.0 Limited',2021,'6MT','nz'],
+    ['nd315','ND3 1.5 S',2024,'6MT','jp'], ['nd320','ND3 2.0 SP',2026,'6MT','nz'],
+    ['nd','ND3 2.0 MSR',2025,'6MT','jp'], ['nd12r','ND3 2.0 MSR 12R',2025,'6MT','jp'],
+  ]},
   e46: {cover:'e46330ci', versions:[
     ['e46330ci','330Ci',2002,'5MT'], ['e46330cd','330Cd M Sport',2004,'6MT'],
   ]},
@@ -128,6 +151,12 @@ export const CAR_FAMILIES = {
   ]},
   e46Cab: {cover:'e46330cicab', versions:[
     ['e46330cicab','330Ci M Sport',2004,'6MT','eu'], ['e46m3cab','M3',2004,'6MT','eu'],
+  ]},
+  e90: {cover:'e90', versions:[
+    ['e90323','323i M Sport',2007,'6AT','jp'], ['e90','335i M Sport',2007,'6AT','eu'],
+  ]},
+  cayman: {cover:'cayman987', versions:[
+    ['cayman98727','Cayman 2.7',2007,'5MT','us'], ['cayman987','Cayman S 3.4',2006,'6MT','us'],
   ]},
 };
 const variants = new Map();
@@ -274,7 +303,7 @@ function searchIndex(spec, proto = '', meta) {
   return term => {
     // NA 是初代 MX-5 的代号。避免 Naturally aspirated 的前缀命中全部自吸车。
     if (term.includes('.')) return decimals.has(term);
-    if (term === 's') return words.includes(term);
+    if (term === 's' || (term === 'sp' && carFamilyId(spec.id) === 'nd')) return words.includes(term);
     if (term === 'na') return spec.id === 'na6' || spec.id === 'na8';
     if (term === 'ev' || term === 'bev') return meta.engine === 'electric';
     if (term === 'hev') return meta.engine === 'hybrid';

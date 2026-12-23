@@ -1,6 +1,7 @@
-// Mazda MX-5 全系（NA/NB/NC/ND）：共用开篷四视图与同代截面。
+// Mazda MX-5 软顶开篷系列。各代单独标定，改款保留独立车身和轮面。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 import {nc1Mesh,nc2Mesh,nc3Mesh,ncWindscreen} from '../nc-mesh.mjs';
+import {ndMesh,ndEarlyMesh} from '../nd-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
 import {naWindscreen,nbWindscreen} from '../mx5-windscreens.mjs';
 import {roadsterShape} from './shared.mjs';
@@ -75,30 +76,34 @@ function ncRoadster(mesh,rimColor){
   };
 }
 
-// 前期 E90 M Sport 四门。共用玻璃和车顶，日规车宽、后悬和车肩取点见两车 docs/model.py。
-// 局部车顶均为 1.406 m，装配时 335i 抬升 15 mm，323i 抬升 4 mm。
+// 软顶开篷，车身和座舱来自 Mazda-MX-5-ND/docs/model.py。以新西兰版高 1230 mm 为基准，日规 S、MSR 分别高 5、15 mm。
+function ndRoadster(mesh,rimColor,lift=0){
+  return {
+    mesh,rimColor,sill:.151,headIntensity:.47,paintRoughness:.39,archLiners:true,blackMirrors:true,
+    body:[[-2.005,.428,.857],[-1.155,.8675,.918,.2145,.149],[-.803,.8585,.862,.145,.093],
+      [.269,.840,.827,.107,.128],[1.155,.8675,.831,.1605,.152],[1.91,.432,.650]],
+    cockpit:[-.803,.269,.635],seat:-.459,trafficGlassAlpha:true,
+    windscreen:[.827,.733,.269,1.23,.571,-.166],
+    cabin:[[.827,.733,-.803,.269,.714,.862],[1.23,.571,-.683,-.166,.571,.862]],
+    headCenter:[.598,.598+lift,1.622598],frontIndicator:[.681,.599+lift,1.568144],
+    rearIndicator:[.608,.714+lift,-1.71565],indicatorSize:[.066,.032]
+  };
+}
 
 export default {
   na6:naRoadster(false),
   na8:naRoadster(true),
-  // 2020 欧规三门 Circuit Pack。按轴距标定侧视，估算前悬 805 mm、后悬 630 mm。
   nb1:nbRoadster(false),
   nb8:nbRoadster(true),
   nc1:ncRoadster(nc1Mesh,0xbac2cb),
   nc2:ncRoadster(nc2Mesh,0xc6cbd0),
   nc:ncRoadster(nc3Mesh,0x585e65),
-  // 2026 新西兰 Roadster SP 软顶版，按 2.0 车高。https://drawingdatabase.com/mazda-mx-5-2015/
-  nd:roadsterShape({
-    rimColor:0x4d565f,sill:.14,frontSill:.166,sideTaper:.109,headIntensity:.47,
-    halfWidth:.8675,shoulder:.865,
-    sections:[[-1.618,.907,.753],[-1.155,.926,.753],[-1.078,.923,.75],
-      [.286,.823,.666],[1.155,.833,.746],[1.538,.72,.61]],
-    tail:{z:-2.005,bend:.666,curve:[.31,.072],corner:.254,
-      outline:[[.35,.684,.743],[.387,.647,.781],[.449,.646,.783],[.505,.686,.741],[.666,.697,.754],[.778,.737,.754]],
-      rows:[[.854,.092],[.625,.045],[.556,0],[.322,.04],[.197,.093]]},
-    nose:{z:1.91,bend:.61,curve:[.31,.063],corner:.211,
-      outline:[[.389,.552,.565],[.492,.548,.614],[.61,.543,.653],[.681,.584,.657],[.773,.628,.645]],
-      rows:[[.661,.156],[.49,0],[.166,.04]]},
-    opening:.612,windscreenTop:[1.23,.566,-.223],windscreenFrame:.049,seat:-.605,hoop:1.114
-  }),
+  nd115:ndRoadster(ndEarlyMesh,0x2e3238,.005),
+  nd120:ndRoadster(ndEarlyMesh,0xb8bdc4),
+  nd215:ndRoadster(ndEarlyMesh,0x30343a,.005),
+  nd220:ndRoadster(ndEarlyMesh,0xb0b7bf),
+  nd315:ndRoadster(ndMesh,0x2d3239,.005),
+  nd320:ndRoadster(ndMesh,0x272c31),
+  nd:ndRoadster(ndMesh,0x22262b,.015),
+  nd12r:ndRoadster(ndMesh,0x22262b,.015),
 };

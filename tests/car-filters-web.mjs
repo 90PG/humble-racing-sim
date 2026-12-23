@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {CAR_BRAND_ORDER,CAR_CATALOG,CAR_FAMILIES,carFamilyId} from '../src/js/presentation/hud/car-catalog.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({
   ...(process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:'chrome'}),
@@ -25,14 +26,47 @@ async function run(width, height, lang) {
   const sort = root => root.locator('.car-sort select');
   const group = (root, key) => root.locator('[data-car-filter="' + key + '"]');
   const toggle = root => root.locator('.car-toggle');
-  const ids = root => root.locator('[data-home-car],.car-card').evaluateAll(cards => cards.map(c => c.dataset.homeCar || c.dataset.car));
+  const ids = root => root.locator('[data-home-car],.car-card,[data-car-family]').evaluateAll(cards => cards.map(c => c.dataset.carFamily || c.dataset.homeCar || c.dataset.car));
   const shot = name => page.screenshot({path:output + '/' + width + '-' + name + '.png'});
+  const checkSummary = async () => {
+    if (!mobile) return;
+    const gap = await page.evaluate(() => {
+      const bounds = id => document.getElementById(id).getBoundingClientRect();
+      return bounds('home-start').top - bounds('home-car-detail').bottom;
+    });
+    assert.ok(gap >= 0, 'The start button must not obscure the selected vehicle');
+  };
   const click = loc => mobile ? loc.tap() : loc.click();
   const overflow = root => root.evaluate(el => [el, ...el.querySelectorAll('.car-tools,.car-filters,.car-facets,.car-scroll,.car-card,.car-actions, .car-actions button')].filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.className));
   let all;
+  const popup = page.locator('#car-variants');
+  const cover = (root,family) => root.locator('[data-car-family="'+family+'"]');
+  const pick = id => popup.locator('[data-variant="'+id+'"]');
+  const custom = id => popup.locator('[data-variant-custom="'+id+'"]');
+  const open = async (root,family,expected) => {
+    await click(cover(root,family));
+    await popup.waitFor();
+    const variants = popup.locator('[data-variant]');
+    assert.deepEqual(await variants.evaluateAll(rows=>rows.map(row=>row.dataset.variant)),expected);
+    assert.equal(await popup.locator('[data-variant-custom]').count(),expected.length);
+    assert.ok(await variants.evaluateAll(rows=>rows.every(r=>r.querySelector('img')?.naturalWidth>0)));
+    assert.deepEqual(await popup.evaluate(el => [el,...el.querySelectorAll('.variant-list,.variant-row,.variant-select,.variant-stats,.variant-custom')].filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className)),[]);
+  };
+  const focusId = () => page.evaluate(()=>document.activeElement.dataset.variant || document.activeElement.dataset.variantCustom || document.activeElement.dataset.carFamily);
   const result = async (root, expected) => {
-    assert.deepEqual(await ids(root), expected);
-    assert.equal(await root.locator('.car-count').innerText(), expected.length + ' / ' + all.length);
+    // Inputs are individual ids in catalog or sort order. The default
+    // view preserves that order within each brand and collapses siblings.
+    const byMake = CAR_BRAND_ORDER.flatMap(make=>expected.filter(id=>CAR_CATALOG[id].make===make));
+    const shown = [...new Set(byMake.map(id=>{
+      const family=carFamilyId(id);
+      return family && expected.some(x=>x!==id&&carFamilyId(x)===family) ? family : id;
+    }))];
+    assert.deepEqual(await ids(root), shown);
+    const n=expected.length, models=shown.length;
+    const label=await root.locator('.car-count').textContent();
+    const en=await root.locator('[data-car-view="make"]').textContent();
+    assert.equal(label,n===models ? n+' / '+all.length : /[A-Za-z]/.test(en)
+      ? models+' model'+(models===1?'':'s')+' · '+n+' variants' : models+' 款 · '+n+' 版');
     assert.deepEqual(await overflow(root), []);
   };
   const act = async (root, field, value) => {
@@ -55,8 +89,10 @@ async function run(width, height, lang) {
       ctx.drawImage(image,0,0,88,50);
       return ctx.getImageData(0,0,88,50).data.filter((v,i) => i % 4 === 3 && v).length;
     }));
-    assert.equal(portraits.length, all.length);
+    assert.equal(portraits.length, (await ids(home)).length);
+    assert.equal(portraits.length, all.length-Object.values(CAR_FAMILIES).reduce((sum,f)=>sum+f.versions.length-1,0));
     assert.ok(portraits.every(n => n > 400 && n < 4000));
+    await checkSummary();
     await shot('initial');
     await click(group(home,'utility'));
     await result(home, ['pickup15','van20','hiace200','containertruck','bus','fv2653','fp1640','tractor','campervan','logtruck','stocktruck','milktruck']);
@@ -102,19 +138,61 @@ async function run(width, height, lang) {
       assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
     }
     await shot('va');
+    const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
     await input(home).fill('MX5');
-    await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc','nd']);
+    await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc',...ndIds]);
+    await shot('mx5');
+    await open(home,'nc',['nc1','nc2','nc']);
+    await click(popup.locator('.variant-close'));
+    await input(home).fill('NC2');
+    await result(home,['nc2']);
     await input(home).fill('NA');
     await result(home,['na6','na8']);
-    for (const [id,info] of [['na6','120 PS · 940 kg'],['na8','130 PS · 990 kg']]) {
-      assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
+    await open(home,'na',['na6','na8']);
+    for (const [id,ps,kg] of [['na6',120,940],['na8',130,990]]) {
+      const info=await pick(id).textContent();
+      assert.ok(info.includes(ps+' PS')&&info.includes(kg+' kg'));
     }
+    await click(popup.locator('.variant-close'));
     await input(home).fill('MX5');
-    const nd = await home.locator('[data-home-car="nd"]').innerText();
-    assert.match(nd, /ND 2\.0 SP/);
-    assert.match(nd, /184 PS · 1064 kg/);
+    await open(home,'nd',ndIds);
+    assert.equal(await focusId(),'nd115');
+    for (const [i,ps,nm,kg] of [[0,131,150,990],[1,160,200,1033],[2,132,152,990],[3,184,205,1058],[4,136,152,1010],[5,184,205,1064],[6,184,205,1070],[7,200,215,1050]]) {
+      const info=await pick(ndIds[i]).textContent();
+      const jp=i!==1&&i!==3&&i!==5;
+      assert.ok(info.includes(jp?(lang==='zh'?'日规':'Japan'):(lang==='zh'?'新西兰':'NZ')),info);
+      assert.ok(info.includes([2015,2016,2019,2021,2024,2026,2025,2025][i]),info);
+      assert.ok(info.includes(ps+' PS')&&info.includes(nm+' N·m')&&info.includes(kg+' kg'),info);
+    }
+    await shot('nd-variants');
+    await page.keyboard.press('End');
+    assert.equal(await focusId(),'nd12r');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focusId(),'nd115');
+    await page.keyboard.press('ArrowRight');
+    assert.ok(await custom('nd115').evaluate(n=>n===document.activeElement));
+    await page.keyboard.press('Escape');
+    assert.ok(await popup.isHidden());
+    assert.equal(await focusId(),'nd');
+    assert.equal(await page.evaluate(()=>settings.car),initial[0]);
     await input(home).fill('ND 2.0');
-    await result(home,['nd']);
+    await result(home,['nd120','nd220','nd320','nd','nd12r']);
+    await open(home,'nd',['nd120','nd220','nd320','nd','nd12r']);
+    await shot('nd-matched');
+    await page.keyboard.press('Escape');
+    await input(home).fill('ND2 1.5');
+    await result(home,['nd215']);
+    await input(home).fill('987');
+    await result(home,['cayman98727','cayman987']);
+    await open(home,'cayman',['cayman98727','cayman987']);
+    assert.match(await pick('cayman98727').textContent(),/5MT.*248 PS/s);
+    assert.match(await pick('cayman987').textContent(),/6MT.*299 PS/s);
+    await shot('987');
+    await click(popup.locator('.variant-close'));
+    await input(home).fill('Fit');
+    await result(home,['fit08','fit14','fit01','fit20']);
+    await input(home).fill('458');
+    await result(home,['f458italia','f458speciale']);
     await input(home).fill('CF moto 450R');
     await result(home,['cf450sr']);
     await input(home).fill('宝马 335i');
@@ -128,7 +206,14 @@ async function run(width, height, lang) {
     await click(page.locator('.home-lang [data-lang="' + lang + '"]'));
     assert.equal(await page.locator('#home-garage').count(), 0);
     assert.equal(await home.locator('#home-car-title').innerText(), lang === 'zh' ? '车库' : 'Garage');
-    await click(home.locator('[data-home-custom="e90"]'));
+    await click(group(home,'street'));
+    await result(home,['e90323']);
+    await click(group(home,'race'));
+    await result(home,['e90']);
+    await click(group(home,'all'));
+    await open(home,'e90',['e90323','e90']);
+    await shot('e90');
+    await click(custom('e90'));
     assert.ok(await garage.isVisible());
     assert.ok(await garage.locator('#car-detail').isVisible());
     assert.ok(await garage.locator('.car-tools').isHidden());
@@ -142,12 +227,14 @@ async function run(width, height, lang) {
     assert.ok(await garage.isHidden());
     assert.equal(await page.evaluate(() => settings.car), initial[0]);
     await result(home, ['e90','e90323']);
-    await click(home.locator('[data-home-custom="e90323"]'));
+    assert.equal(await focusId(),'e90');
+    await click(custom('e90323'));
     assert.equal(await page.evaluate(() => carDetailType), 'e90323');
     await click(garage.locator('#car-deploy [data-car="e90323"]:not([data-deploy])'));
     assert.ok(await garage.isHidden());
     assert.equal(await page.evaluate(() => settings.car), 'e90323');
-    assert.equal(await home.locator('.home-card.on [data-home-car]').getAttribute('data-home-car'), 'e90323');
+    assert.equal(await cover(home,'e90').getAttribute('aria-current'),'true');
+    assert.match(await cover(home,'e90').textContent(),/323i/);
     await click(home.locator('.car-tools .car-reset'));
     await result(home,all);
     await input(home).fill('WRX');
@@ -158,26 +245,37 @@ async function run(width, height, lang) {
     await click(home.locator('.car-tools .car-reset'));
     await result(home,all);
     await sort(home).selectOption('sprint');
-    const times = await home.locator('.hc-txt span').allInnerTexts();
-    // Vehicles that cannot reach 100 km/h have no time and sort last.
-    const sorted = await ids(home);
-    const seconds = times.map((s,i) => {
-      // A bicycle card shows rider power and bike mass in place of the 0–100 time.
-      if (sorted[i] === 'mtb') {
-        assert.match(s, /W · [0-9.]+ kg$/);
-        return Infinity;
-      }
-      return s.endsWith('—') ? Infinity : Number(s.split(' · ')[1].split(' ')[0]);
-    });
-    assert.ok(Number.isFinite(seconds[0]) && seconds.at(-1) === Infinity);
-    assert.ok(seconds.every((v,i) => v > 0 && (!i || v >= seconds[i-1])));
+    // Sprint order is local to the selected section. A family is
+    // positioned using its quickest visible trim.
+    const times = await home.locator('.car-sec').evaluateAll(sections=>sections.map(section=>
+      [...section.querySelectorAll('.hc-txt span')].map(node=>node.innerText)));
+    for (const section of times) {
+      const seconds=section.map(s=>s.includes('—')||/W · [0-9.]+ kg$/.test(s) ? Infinity : Number(s.match(/· ([0-9.]+) s/)?.[1]));
+      assert.ok(seconds.every((v,i)=>v>0&&(!i||v>=seconds[i-1])),section.join(' / '));
+    }
+    await input(home).fill('ND');
+    const sortedIds = await page.evaluate(()=>CAR_ORDER.filter(id=>id.startsWith('nd'))
+      .sort((a,b)=>benchmarkAcceleration(CAR_SPECS[a],'tarmac').zeroTo100-benchmarkAcceleration(CAR_SPECS[b],'tarmac').zeroTo100));
+    await open(home,'nd',sortedIds);
+    const best = (await pick(sortedIds[0]).textContent()).match(/0–100 ([0-9.]+) s/)[1];
+    assert.ok((await cover(home,'nd').textContent()).includes(best+' s'));
+    await page.keyboard.press('Escape');
     await sort(home).selectOption('default');
     await input(home).fill('Civic');
     await result(home,['eg6','ek9','fd2']);
     await click(home.locator('[data-home-car="eg6"]'));
     assert.equal(await page.evaluate(() => settings.car), 'eg6');
+    await input(home).fill('MX5');
+    await open(home,'nd',ndIds);
+    await click(pick('nd215'));
+    assert.equal(await page.evaluate(()=>settings.car),'nd215');
+    await checkSummary();
+    await open(home,'nd',ndIds);
+    assert.equal(await focusId(),'nd215');
+    await shot('nd-selected');
+    await page.keyboard.press('Escape');
     await click(page.locator('#home-start'));
-    await page.waitForFunction(() => !$('menu').classList.contains('open') && game.car.spec.id === 'eg6', null, {timeout:60000});
+    await page.waitForFunction(() => !$('menu').classList.contains('open') && game.car.spec.id === 'nd215', null, {timeout:60000});
     await page.keyboard.down('ArrowUp');
     await page.waitForFunction(() => game.car.speed > 1, null, {timeout:40000});
     const first = await page.evaluate(() => [game.car.position.x,game.car.position.z]);
@@ -198,6 +296,23 @@ async function run(width, height, lang) {
     await page.keyboard.up('KeyV');
     await page.waitForSelector('#drive-garage[open]', {state:'attached', timeout:10000});
     assert.ok(await garage.locator('#car-choices').isVisible());
+    await open(garage,'nd',ndIds);
+    assert.equal(await focusId(),'nd215');
+    await click(custom('nd220'));
+    await click(garage.locator('#car-back'));
+    assert.equal(await focusId(),'nd220');
+    await page.keyboard.press('Escape');
+    assert.ok(await garage.isVisible());
+    await input(garage).fill('987');
+    await result(garage,['cayman98727','cayman987']);
+    await shot('drive-987');
+    await open(garage,'cayman',['cayman98727','cayman987']);
+    await click(pick('cayman98727'));
+    await page.waitForFunction(()=>game.car.spec.id==='cayman98727'&&game.race.state==='racing');
+    assert.ok(await garage.isHidden());
+    await page.keyboard.press('KeyV');
+    await garage.waitFor();
+    await input(garage).fill('Civic');
     await click(garage.locator('.car-actions [data-car="ek9"]'));
     assert.ok(await garage.isHidden());
     assert.equal(await page.evaluate(() => settings.car), 'ek9');
@@ -212,7 +327,7 @@ async function run(width, height, lang) {
   }
 }
 try {
-  for (const args of [[1440,900,'zh'], [844,390,'en'], [667,375,'zh']]) await run(...args);
+  for (const args of [[1440,900,'zh'], [844,390,'en'], [667,375,'zh'], [568,320,'en']]) await run(...args);
 } finally {
   await browser.close();
 }

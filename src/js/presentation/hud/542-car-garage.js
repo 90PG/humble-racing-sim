@@ -123,7 +123,8 @@ function carDetailParamsHTML(tt){
     row(t('garage.spec.dampCur'),Math.round(sp.suspD)+' N·s/m'),
     sp.bike?'':row(t('garage.spec.arb'),'×'+(sp.arbF??1).toFixed(2)+' / ×'+(sp.arbR??1).toFixed(2)),
     row(t('garage.spec.rideDrop'),(sp.rideDrop||0)>0?t('garage.spec.rideDropVal',{mm:Math.round(sp.rideDrop*1000)}):t('garage.stock')),
-    sp.bike?'':row(t('garage.spec.align'),t('garage.spec.alignVal',{toeF:(sp.toeF||0).toFixed(1),toeR:(sp.toeR||0).toFixed(1),camF:(sp.camF||0).toFixed(1),camR:(sp.camR||0).toFixed(1)})),
+    sp.bike?'':row(t('garage.spec.align'),t('garage.spec.alignVal',{toeF:(sp.toeF||0).toFixed(2),toeR:(sp.toeR||0).toFixed(2),camF:(sp.camF||0).toFixed(2),camR:(sp.camR||0).toFixed(2)})),
+    sp.bike?'':row(t('garage.spec.caster'),(sp.casterF||0).toFixed(2)+'°'),
     ...(sp.dimensions?[
       row(t('carSpec.variant'),sp.dimensions.model),
       row(t('carSpec.chassis'),sp.dimensions.chassis),

@@ -64,7 +64,15 @@ const factory={
   // 日规 RS 的 17 英寸十辐。中期改为立体辐面，后期沿用轮廓，改深枪灰色。
   nc2:spoke(10,[[.28,0,.071],[.48,.012,.05],[.77,.022,.042],[.955,.026,.067]],{hub:.325,lip:.059,ridge:.48,dish:.061}),
   nc:spoke(10,[[.28,0,.071],[.48,.012,.05],[.77,.022,.042],[.955,.026,.067]],{hub:.325,lip:.059,ridge:.48,dish:.064}),
-  nd:blade(8,.067,.042,{lugs:4,dish:.086,lip:.062,ridge:.46}),
+  // S 和 Limited 为八辐。日规 Spirit Racing 标配 17 英寸 RAYS 六辐锻造轮。
+  nd115:blade(8,.066,.050,{lugs:4,hub:.352,dish:.056,lip:.072,ridge:.44}),
+  nd120:blade(8,.068,.042,{lugs:4,hub:.325,dish:.077,lip:.065,ridge:.45}),
+  nd215:blade(8,.065,.048,{lugs:4,hub:.349,dish:.062,lip:.071,ridge:.43}),
+  nd220:blade(8,.066,.042,{lugs:4,hub:.328,dish:.081,lip:.064,ridge:.45}),
+  nd315:blade(8,.062,.046,{lugs:4,hub:.354,dish:.061,lip:.067,ridge:.42}),
+  nd320:blade(8,.064,.039,{lugs:4,hub:.321,dish:.074,lip:.062,ridge:.43}),
+  nd:blade(6,.115,.094,{lugs:4,hub:.34,dish:.091,lip:.096,ridge:.34}),
+  nd12r:blade(6,.115,.094,{lugs:4,hub:.34,dish:.091,lip:.096,ridge:.34,cutLip:true}),
   gti7:spoke(5,[[.28,0,.149],[.49,.028,.096],[.76,.102,.123],[.97,.145,.202]],{hub:.307,lip:.05,dish:.064,ridge:.32}),
   // Golf R Cadiz 18 英寸，五根带黑槽的直辐。见 Volkswagen-Golf-R-Mk7/photos/cadiz-jp-2014.jpg。
   golf7r:spoke(5,[[.27,0,.112],[.47,0,.108],[.86,0,.146],[.977,0,.172]],{lip:.048,hub:.302,dish:.049,channel:true}),
@@ -150,6 +158,7 @@ const factory={
   gryaris:twins(5,[[.25,.047,.043],[.47,.117,.043],[.73,.184,.037],[.96,.276,.057]],{lip:.062,dish:.095,channel:true}),
   // ZN6 GT Limited 17×7J，双五辐切削亮面。见 Toyota-GT86/photos/uk-wheel.jpg。
   gt86:twins(5,[[.254,.065,.046],[.45,.076,.042],[.88,.114,.055],[.982,.122,.063]],{hub:.307,dish:.08,lip:.056,ridge:.34}),
+  cayman98727:twins(5,[[.28,.061,.062],[.54,.086,.044],[.81,.13,.038],[.961,.158,.056]],{hub:.34,lip:.058,dish:.085,ridge:.39}),
   cayman987:spoke(5,[[.27,0,.135],[.43,0,.119],[.78,0,.073],[.965,0,.121]],{hub:.305,lip:.058,dish:.103,ridge:.36}),
   rx8:spoke(5,[[.265,0,.121],[.52,0,.092],[.83,0,.108],[.974,0,.15]],{hub:.307,lip:.059,dish:.092,ridge:.31}),
   gr86:spoke(10,[[.254,0,.066],[.45,0,.048],[.84,0,.042],[.99,0,.066]],{lip:.047,dish:.088}),
@@ -205,6 +214,9 @@ const silver=0xc4c9d0,graphite=0x666e78,black=0x424952,white=0xe1e2df,gold=0xcda
 // 2013 SRT Viper brochure, wheels 4 and 5 share the Venom forging.
 const venom=machined=>twins(6,[[.30,.071,.066],[.44,.086,.049],[.74,.137,.037],[.96,.185,.063]],
   {hub:.322,lip:.058,dish:.112,flangeHeight:.017,color:graphite,machined});
+const ndOptions=(dish,lip)=>[
+  pair(4,.294,.055,{dish,color:silver}),blade(10,.056,.032,{lip,ridge:.3}),blade(6,.092,.056,{dish,lip:.115,color:gold})
+];
 const e46Alternatives=dish=>[
   pair(5,.175+dish,.053,{dish,channel:true}),mesh(9,.238+dish,{dish,lip:.116}),blade(10,.059,.043,{dish,sweep:.025+dish,color:graphite})
 ];
@@ -229,7 +241,10 @@ const factoryOptions={
   nc1:[pair(5,.208,.049,{lip:.086}),blade(6,.098,.073,{color:white}),mesh(8,.27,{lip:.108})],
   nc2:[pair(5,.224,.051,{lip:.082,ridge:.35,dish:.064}),blade(7,.096,.062,{lip:.074,dish:.052}),mesh(8,.284,{lip:.089,dish:.074})],
   nc:[blade(5,.115,.08,{dish:.066}),blade(10,.059,.044,{color:graphite}),pair(6,.18,.046,{channel:true})],
+  nd115:ndOptions(.057,.072),nd120:ndOptions(.078,.065),
+  nd215:ndOptions(.062,.071),nd220:ndOptions(.081,.064),nd315:ndOptions(.061,.067),nd320:ndOptions(.075,.062),
   nd:[pair(4,.294,.055,{color:silver}),blade(10,.056,.032,{ridge:.3}),blade(6,.092,.056,{lip:.115,color:gold})],
+  nd12r:ndOptions(.089,.093),
   gti7:[pair(5,.301,.069,{color:black}),blade(10,.071,.055,{sweep:.128}),blade(5,.141,.093,{channel:true,ridge:.55})],
   focusrs:[pair(5,.247,.042,{lip:.05,dish:.068,color:black}),blade(10,.06,.042,{ridge:.41,color:silver}),mesh(5,.264,{lip:.065,color:graphite})],
   golf7r:[pair(5,.239,.047,{lip:.054,dish:.067,color:graphite}),blade(10,.064,.043,{ridge:.42,dish:.072}),mesh(5,.267,{lip:.083,color:black})],
@@ -463,6 +478,7 @@ const factoryOptions={
     blade(15,.047,.04,{lip:.075,dish:.082}),
     pair(7,.159,.044,{lip:.087,dish:.078,color:graphite})
   ],
+  cayman98727:[spoke(5,[[.31,0,.125],[.55,0,.104],[.94,0,.118]],{color:silver}),mesh(8,.315,{lip:.092,color:graphite}),blade(6,.127,.076,{color:black})],
   cayman987:[pair(5,.16,.052,{color:graphite}),mesh(8,.32,{lip:.08,color:silver}),blade(6,.137,.066,{color:black})],
   grs184:[blade(5,.146,.06,{color:silver}),mesh(8,.33,{lip:.1,color:graphite}),pair(6,.155,.051,{color:black})],
   majesta04:[pair(7,.168,.052,{lip:.078,color:silver}),mesh(8,.33,{lip:.12,dish:.09,color:graphite}),blade(6,.098,.06,{channel:true,color:black})],

@@ -1,7 +1,9 @@
-// Run beside Playwright as for wheels-web.mjs. Capture both garage entry points.
+// Run with Playwright installed as for wheels-web.mjs. Capture both garage entry points.
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {chromium} from 'playwright';
+import {createRequire} from 'node:module';
+import {customizeHomeCar} from './garage-browser.mjs';
 import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
 
 const folder=process.argv[2]??'.map-cache/wing-browser';
 mkdirSync(folder,{recursive:true});
@@ -20,7 +22,7 @@ try{
     const choose=style=>page.locator('#wing-style').selectOption(style);
     const open=async(id,first=false)=>{
       if(!first)await click('#car-back');
-      await click('[data-home-custom="'+id+'"]');
+      await customizeHomeCar(page,id);
       await click('[data-jump-wing]');
     };
     const fronts=new Map();
@@ -82,6 +84,14 @@ try{
       await choose('street');
       await check('gr86','street');
       if(width===1440){
+        for(const id of ['nd115','nd220','nd','cayman98727']){
+          await open(id);
+          const stock=await check(id,'factory');
+          await choose('gt');
+          assert.notEqual(await check(id,'gt'),stock);
+          await click('[data-wing-reset]');
+          assert.ok(await check(id,'factory')===stock);
+        }
         for(const id of ['dc5','ek9','gtir','fd2']){
           await open(id);
           const stock=await check(id,'factory');

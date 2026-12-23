@@ -36,6 +36,19 @@ test('every playable vehicle has valid full and compact scales and all three liv
   }
 });
 
+test('ND soft tops use the local speedometer and the central tach starts vertically',()=>{
+  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  const ids=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
+  assert.equal(new Set(ids.map(id=>faces[id])).size,ids.length);
+  for(const id of ids){
+    assert.equal(faces[id].speed,['nd120','nd220','nd320'].includes(id)?240:200,id);
+    const svg=draw(faces[id],CAR_SPECS[id]);
+    assert.equal(svg.includes('data-peak-rpm="7200"'),id==='nd12r');
+    assert.match(svg,/translate\(180 66\)"><g data-reading="tach" data-start="-180" data-sweep="270"/,id);
+    assert.match(svg,/translate\(305 66\)"><g data-reading="road" data-start="-180"/,id);
+  }
+});
+
 test('shared HUD converts reverse, neutral, electric drive and 5-digit engine speeds consistently',()=>{
   const readings=[],car={},game={car,instruments:{update(...args){readings.push(args);return true}}};
   const draw=vm.runInNewContext(hud('520-hud.js')+'\nupdateHudInstruments',

@@ -71,7 +71,14 @@ const ENGINE_SOUND={
   nc1:roadSound(1.17,1.02,191,462,.239),
   nc2:roadSound(1.18,1.02,192,467,.24),
   nc:roadSound(1.19,1.01,193,470,.24),
+  nd115:roadSound(1.06,.94,212,532,.202),
+  nd120:roadSound(1.14,1.03,190,480,.248),
+  nd215:roadSound(1.06,.94,216,538,.201),
+  nd220:roadSound(1.14,1.03,198,504,.233),
+  nd315:roadSound(1.06,.94,216,538,.201),
+  nd320:roadSound(1.14,1.03,198,504,.233),
   nd:roadSound(1.14,1.03,198,504,.233),
+  nd12r:roadSound(1.18,1.06,210,528,.21),
   gti7:roadSound(1.18,1.08,179,358,.283,{turbo:[1450,3150]}),
   focusrs:roadSound(1.29,1.18,166,331,.32,{turbo:[1750,3650]}),
   golf7r:roadSound(1.23,1.12,177,351,.296,{turbo:[1650,3520]}),
@@ -145,6 +152,17 @@ const ENGINE_SOUND={
     ],
     turbo:{spool:[2200,4800],time:.24,pitch:[530,2380],gain:.105,release:.18},
     gearbox:.048,pop:{rate:12,gain:.27,band:[175,580],tail:.73}
+  },
+  // 987.1 2.7, shared central outlet.
+  cayman98727:{
+    labLevel:.162,bus:.48,drive:3.25,jitter:.48,
+    banks:[[[0,240,480],1,0],[[120,360,600],.97,0]],
+    body:196,bodyGain:[3.7,1.7],resonance:461,resonanceGain:1.5,
+    mechanical:.037,muffleScale:.62,
+    exhaust:{bank:.91,bankB:.93,collector:.64,refl:.46,damp:.47,muffler:[.32,.22,.13],
+      // One path per cylinder bank, meeting at the same central outlet.
+      crossoverMix:.5,tailpipes:[.67,.67],pipeMix:.84},
+    gas:1.32,inertia:.26
   },
   // 987.1 flat six, alternating banks feeding the central twin outlet.
   cayman987:{

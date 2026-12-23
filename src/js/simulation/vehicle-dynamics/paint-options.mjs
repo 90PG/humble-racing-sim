@@ -39,6 +39,29 @@ const fusoPaints=(press='arctic-white')=>[
   paint('fleet-yellow','Fleet Yellow','车队黄','#dfba38'),
 ];
 
+// Soft-top colours in the relevant Japanese and New Zealand order sheets.
+function mx5Paints(source,press,options){
+  const paints=[
+    paint('arctic-white','Arctic White','极地白','#e9eae5'),
+    paint('jet-black','Jet Black Mica','墨黑云母','#24272a'),
+    paint('soul-red','Soul Red Metallic','魂动红','#c5192d'),
+    paint('soul-red-crystal','Soul Red Crystal Metallic','水晶魂动红','#b51528'),
+    paint('meteor-grey','Meteor Grey Mica','陨石灰云母','#666e74'),
+    paint('machine-grey','Machine Grey Metallic','机械灰','#686f74'),
+    paint('deep-crystal-blue','Deep Crystal Blue Mica','深水晶蓝云母','#466b8c'),
+    paint('aero-grey','Aero Grey Metallic','风道灰','#899597'),
+    paint('zinc-green','Zinc Green Metallic','锌绿金属','#657669'),
+    paint('zircon-sand','Zircon Sand Metallic','锆石沙金','#a89b82'),
+    paint('ceramic','Ceramic Metallic','陶瓷银','#c4c8c9'),
+    paint('blue-reflex','Blue Reflex Mica','流光蓝云母','#46617a'),
+    paint('eternal-blue','Eternal Blue Mica','恒久蓝云母','#365a78'),
+    paint('crystal-white','Crystal White Pearl','水晶白珍珠','#eeeae0'),
+    paint('snowflake-white','Snowflake White Pearl','雪花白珍珠','#efeee4'),
+    paint('polymetal-grey','Polymetal Grey Metallic','铂钢灰','#687781'),
+  ];
+  return model(source,paints.filter(c=>options.includes(c.id)).map(c=>({...c,press:c.id===press})));
+}
+
 export const CAR_PAINTS={
   e90:model(BMW_E90,[
     paint('montego-blue','Montego Blue Metallic','蒙特哥蓝','#34526a',true),
@@ -305,6 +328,13 @@ export const CAR_PAINTS={
   gt86:model('https://toyota.jp/ucar/catalog/brand-TOYOTA/car-86/201204/10074301/',[
     paint('orange-metallic','Orange Metallic','金属橙','#e66e24',true),
   ]),
+  cayman98727:model('https://www.auto-brochures.com/makes/Porsche/Cayman/Porsche_US%20Cayman_2007.pdf',[
+    paint('guards-red','Guards Red','卫红','#ce2925',true),
+    paint('arctic-silver','Arctic Silver Metallic','极地银金属','#bfc3c6'),
+    paint('speed-yellow','Speed Yellow','极速黄','#f3bf17'),
+    paint('carrara-white','Carrara White','卡拉拉白','#f0efe9'),
+    paint('black','Black','黑色','#202124'),
+  ]),
   cayman987:model('https://autocatalogarchive.com/wp-content/uploads/2019/10/Porsche-Cayman-2005-USA.pdf',[
     paint('arctic-silver','Arctic Silver Metallic','极地银金属','#bfc3c6',true),
     paint('speed-yellow','Speed Yellow','极速黄','#f3bf17'),
@@ -455,15 +485,21 @@ export const CAR_PAINTS={
     paint('aluminium','Aluminium Metallic','铝金属','#b7bec2'),
     paint('dolphin-grey','Dolphin Grey Mica','海豚灰云母','#788289'),
   ]),
-  nd:model('https://www.mazda.co.nz/cars/mx-5/',[
-    paint('soul-red-crystal','Soul Red Crystal Metallic','水晶魂动红','#b51528',true),
-    paint('machine-grey','Machine Grey Metallic','机械灰','#686f74'),
-    paint('jet-black','Jet Black Mica','墨黑云母','#24272a'),
-    paint('snowflake-white','Snowflake White Pearl','雪花白珍珠','#efeee4'),
-    paint('deep-crystal-blue','Deep Crystal Blue Mica','深水晶蓝云母','#466b8c'),
-    paint('zircon-sand','Zircon Sand Metallic','锆石沙金','#a89b82'),
-    paint('zinc-green','Zinc Green Metallic','锌绿','#607667'),
-  ]),
+  nd115:mx5Paints('https://car.watch.impress.co.jp/docs/news/photo/693796.html','ceramic',
+    ['arctic-white','jet-black','soul-red','meteor-grey','ceramic','blue-reflex','crystal-white']),
+  nd120:mx5Paints('https://www.blackwellsmazda.co.nz/i/MX_5_RF/Mazda_MX_5_RF_Brochure_2016.pdf#page=16','soul-red',
+    ['jet-black','soul-red','meteor-grey','ceramic','blue-reflex','crystal-white']),
+  nd215:mx5Paints('https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/roadster/common/pdf/roadster_specification_201909.pdf#page=6','eternal-blue',
+    ['arctic-white','jet-black','soul-red-crystal','machine-grey','ceramic','eternal-blue','snowflake-white']),
+  nd220:mx5Paints('https://www.blackwellsmazda.co.nz/i/MX_5_RF/Blackwells_Mazda_MX_5_Brochure_0121.pdf#page=6','machine-grey',
+    ['jet-black','soul-red-crystal','machine-grey','deep-crystal-blue','snowflake-white','polymetal-grey']),
+  nd315:mx5Paints('https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/roadster/common/pdf/roadster_specification_202403.pdf#page=6','zircon-sand',
+    ['jet-black','deep-crystal-blue','aero-grey','zircon-sand','soul-red-crystal','machine-grey','snowflake-white']),
+  nd320:mx5Paints('https://www.mazda.co.nz/beyond-the-drive/news/mazda-mx-5-range-updates-announced','zinc-green',
+    ['jet-black','deep-crystal-blue','aero-grey','zinc-green','soul-red-crystal','machine-grey','snowflake-white']),
+  nd:mx5Paints('https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/mazda-spirit-racing-roadster/common/pdf/mazda-spirit-racing-roadster_specification_202510.pdf#page=6','soul-red-crystal',
+    ['jet-black','polymetal-grey','aero-grey','soul-red-crystal','machine-grey']),
+  nd12r:mx5Paints('https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/mazda-spirit-racing-roadster/common/pdf/mazda-spirit-racing-roadster_specification_202510.pdf#page=6','aero-grey',['aero-grey']),
   zc31s:model('https://www.goo-net-exchange.com/catalog/SUZUKI__SWIFT_SPORT/',[
     paint('champion-yellow','Champion Yellow No.2','冠军黄 2 号','#ffcb16',true),
     paint('supreme-red','Supreme Red Pearl','至尊红珍珠','#b63231'),

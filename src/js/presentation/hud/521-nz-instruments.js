@@ -2,6 +2,8 @@
 // The scale is part of the cluster. The live redline and shift light are part of
 // the powertrain. A tuned car can exceed a factory speedometer's last mark.
 const e90Cluster={layout:'twin',speed:260,tach:8,accent:'#ff9d52',ink:'#ffc086',needle:'#ffac63',flip:true,start:-123};
+// The HUD uses face identity to reload the instrument bindings on a vehicle change.
+const ndCluster=speed=>({layout:'triple',centralRevCounter:true,speed,tach:8,accent:'#f9eeec',needle:'#f9eeec',ring:'steel'});
 const VEHICLE_FACES={
   x7g07:        {layout:'mRoad',speed:260,tach:6,accent:'#ef9149'},
   e60535d:      {layout:'twin',speed:260,tach:6,accent:'#ff964f',ink:'#ffb471',needle:'#ff9255',flip:true,start:-122},
@@ -27,7 +29,8 @@ const VEHICLE_FACES={
   nc1:          {layout:'twin',speed:180,tach:8,accent:'#ff9162',needle:'#ff5845',ring:'steel',start:-122},
   nc2:          {layout:'twin',speed:180,tach:8,accent:'#ff9c64',needle:'#ff5947',ring:'steel',start:-123},
   nc:           {layout:'twin',speed:180,tach:8,accent:'#ffa267',needle:'#ff6049',ring:'steel',start:-123},
-  nd:           {layout:'triple',speed:240,tach:8,accent:'#f9eeec',needle:'#ff463c',ring:'steel'},
+  nd115:ndCluster(200),nd120:ndCluster(240),nd215:ndCluster(200),
+  nd220:ndCluster(240),nd315:ndCluster(200),nd320:ndCluster(240),nd:ndCluster(200),nd12r:{...ndCluster(200),peakMark:7.2},
   gti7:         {layout:'twin',speed:280,tach:8,accent:'#ff4246',needle:'#ff484c',ring:'steel',start:-132},
   focusrs:      {layout:'twin',speed:300,tach:8,accent:'#21aafa',needle:'#57c6ff',ring:'steel',start:-132},
   golf7r:       {layout:'twin',speed:320,tach:8,accent:'#5db0ff',needle:'#428fff',ring:'steel',start:-132},
@@ -62,6 +65,7 @@ const VEHICLE_FACES={
   na8:          {layout:'twin',speed:180,tach:8,accent:'#bee0ba',needle:'#f58450',ink:'#f1f4db',ring:'steel',start:-116},
   gryaris:      {layout:'twin',speed:280,tach:8,accent:'#ff6258',ring:'open',start:-150,italic:true},
   gt86:         {layout:'triple',whiteTach:true,speed:260,tach:9,accent:'#ff7448',needle:'#ff4536',ring:'steel'},
+  cayman98727:  {layout:'triple',speed:300,tach:8,accent:'#ef9a46',needle:'#ff4131',ink:'#e1e6e9',ring:'steel'},
   cayman987:    {layout:'triple',speed:300,tach:8,accent:'#ef9a46',needle:'#ff4131',ink:'#f2f2ee',ring:'steel'},
   rx8:          {layout:'rotary',tach:10,accent:'#ff6243',needle:'#ff432d'},
   gr86:         {layout:'boxer',tach:9,accent:'#ebf2fa'},
@@ -152,6 +156,10 @@ function vehicleInstrumentFace(face,spec,compact=false){
     if(isRpm&&face.band)s+=dialArc(...face.band,spec.id==='bus'?accent:'#8dd492',4,4);
     const warn=base===dark?red:'#b72b1a';
     if(isRpm&&zone<max)s+=dialArc(zone,max,warn,5,4);
+    if(isRpm&&face.peakMark){
+      const a=angle(face.peakMark);
+      s+=`<path data-peak-rpm="${face.peakMark*1000}" d="M${pt(x,y,r-12,a)}L${pt(x,y,r-2,a-3)}L${pt(x,y,r-2,a+3)}Z" fill="${warn}"/>`;
+    }
     const small=r<=50;
     let ticks='',majors='',labels='';
     for(let i=0;i<=max/major*minors+.001;i++){
@@ -198,6 +206,13 @@ function vehicleInstrumentFace(face,spec,compact=false){
   }
 
   function triple(){
+    if(face.centralRevCounter){
+      // ND. Both needles start at six o'clock. Use the left display for the live readings.
+      const angles={start:-180,end:90};
+      return disc(55,66,50,dark,sub,2.2)+velocity(55,54,33,accent)+revs(55,94,sub)+
+        dial('tach',180,66,64,{...angles,units:false})+text(215,76,8,'×1000',sub)+gear(207,97,18)+
+        dial('road',305,66,50,angles);
+    }
     const ivory=layout==='ivory',tachCentre=face.whiteTach||layout==='supra'||layout==='screamer';
     const x=face.flip||ivory?305:55,side=360-x;
     const opts=ivory?{base:paper,fg:dark,pointer:'#b12f20',ring:'steel'}:{};

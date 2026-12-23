@@ -55,9 +55,9 @@ W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右�
 
 **选版本**　同代的不同排量、年份和改款可从同一张车型卡打开。对比年份、市场、变速箱、马力、扭矩和重量，点整行选车，点右侧「自定义」单独改装。键盘用 ↑ ↓ 选版本、← → 切换选用和改装、Enter 确认、Esc 退出。筛选器按具体版本计数，仅剩一个版本时可直接选车。原有存档和成绩仍然分开保存。
 
-搜索 `E90` 可选 323i 和 335i，`E46` 有 11 台车。M3 双门有独立入口，敞篷卡可选 330Ci M Sport 和 M3。其余四张卡均可选择前后期。双门为 330Ci 和 330Cd M Sport，三厢和旅行版为 325i 和 330i M Sport，Compact 为五速 325ti 和六速 325ti M Sport。
+搜索 `E90` 可选 323i 和 335i，`E46` 有 11 台车。M3 双门有独立入口，敞篷卡可选 330Ci M Sport 和 M3。其余四张卡均可选择前后期。双门为 330Ci 和 330Cd M Sport，三厢和旅行版为 325i 和 330i M Sport，Compact 为五速 325ti 和六速 325ti M Sport。四代飞度各有一张卡，458 Italia 与 458 Speciale 也各自保留入口。
 
-搜索 `MX5` 可找到四代七款敞篷车。搜索 `NA` 可在 1.6 标准版（120 PS、940 kg、开放式后差速器）和 1.8 Spec V（130 PS、990 kg、后桥 LSD）之间选择。两车独立保存改装，原 `na8` 存档对应 1.8 Spec V。NB1（1998）和 NB2（2002）、NC1（2005）和 NC3（2014）各自独立选车与改装，可按代号或“前期”“后期”筛选。ND 采用新西兰版 2.0 Roadster SP 六速手动规格。四代 MX-5 和 S2000 均为右舵。也可以直接搜底盘代号或别名，例如 `E60 535d`、`CL7 Euro-R`、`EG6 SiR`、`R53`、`Evo III`、`霸道` 和 `450R`。
+搜索 `MX5` 可找到四代十五款敞篷车。NA 可选 1.6 标准版和 1.8 Spec V。NB1 / NB2 和 NC1 / NC2 / NC3 各按代际合在一张卡内。搜索 `NCEC` 可以比较 [NC1（2005）、NC2（2009）和 NC3（2014）](reference/blueprints/Mazda-MX-5-NC1/checks/model-compare.html)。原 `nc` 存档继续对应 NC3。[ND](reference/blueprints/Mazda-MX-5-ND/README.md) 可选 ND1 / ND2 / ND3 的 1.5 和 2.0 六速手动版。试试 `ND 2.0` 比较三期，或 `ND2 1.5` 直达单车。[三维对照](reference/blueprints/Mazda-MX-5-ND/checks/model-compare.html)可同步查看重建前后和改款差异。ND 只选软顶，优先日规，缺少相应排量时用新西兰规格。输入 `ND 日规` 可看三款 1.5 S 和两款 2.0 Spirit Racing，输入 `ND 新西兰` 可看两款 2.0 Limited 和 ND3 2.0 SP，输入 `ND3 2.0` 可对比 SP、MSR 和 MSR 12R。原 `nd` 存档对应日规 ND3 2.0 Spirit Racing。四代 MX-5 和 S2000 均为右舵。
 
 NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后收回。驾驶时按 **L** 或点工具栏「翻灯」手动切换，手机横屏先展开菜单。再按一次或等到下一次晨昏转换即恢复自动。升降约 0.46 秒，中途可反向。选车卡固定展示升灯外观。
 
@@ -73,7 +73,7 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `SQ7` 可选[奥迪 SQ7 TDI 4M](reference/blueprints/Audi-SQ7-4M/README.md)。2017 年德规七座，4.0 L V8 柴油、435 PS、900 N·m，quattro 四驱配八挡 tiptronic。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=sq7&drive=manual&autostart=1&imagery=0)。
 
-搜索 `987` 或 `卡曼` 可选[保时捷 Cayman S](reference/blueprints/Porsche-Cayman-S-987/README.md)。2006 年美规，3.4 L 水平对置六缸，中置后驱六速手动。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=cayman987&drive=manual&autostart=1&imagery=0)。
+搜索 `987` 或 `卡曼` 可选美规 [Cayman 2.7](reference/blueprints/Porsche-Cayman-987/README.md)（2007，248 PS，5MT）和 [Cayman S 3.4](reference/blueprints/Porsche-Cayman-S-987/README.md)（2006，299 PS，6MT）。两车均为中置后驱水平对置六缸。[试驾 2.7](http://127.0.0.1:8147/?stage=nz-wellington&car=cayman98727&drive=manual&autostart=1&imagery=0) · [试驾 S](http://127.0.0.1:8147/?stage=nz-wellington&car=cayman987&drive=manual&autostart=1&imagery=0)
 
 搜索 `RX8`、`SE3P` 或 `13B-MSP` 可选[马自达 RX-8 Type S](reference/blueprints/Mazda-RX-8-SE3P/README.md)，也可在「街车」中筛选「双转子」。2003 年日规六速手动版，原厂 250 PS。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=rx8&drive=manual&autostart=1&imagery=0)。
 

@@ -1694,14 +1694,20 @@ function upgradePhysicsTest() {
     const g40 = latGTest(B.CAR_SPECS.c6z06, 120).peak, rideGain = (g40 - g20) / g20;
     if (process.env.UPG_DEBUG) console.error('# ride: 20mm', g20.toFixed(4), '40mm', g40.toFixed(4), 'gain', (rideGain * 100).toFixed(2) + '%');
     if (!(g40 > g20 && rideGain < .03)) bad.push(`降车身侧向收益异常（${(rideGain * 100).toFixed(2)}%）`);
-    // ⑩ 四轮定位（GT 同款恒可调）：负外倾 → 定圆侧向 ↑ 且制动距离 ↑（纵/侧两头都兑现，诚实代价）；
-    // 直线 0-100 不得变快（外倾吃牵引）
+    // ⑩ 外倾推力改变前轴转向响应，峰值附着力不再按外倾角绝对值放大。
     setup({ ride: 0, camF: -3, camR: -3 });
-    const lat0 = latGTest({ ...B.CAR_SPECS.c6z06, camF: 0, camR: 0 }, 120).peak; // 对照=当前硬件只抹外倾（s0 基线会混入 s2 硬件差）
-    const lat3 = latGTest(B.CAR_SPECS.c6z06, 120).peak, camGain = (lat3 - lat0) / lat0;
+    const turnYaw = (camF, steer) => {
+      const sp = { ...B.CAR_SPECS.c6z06, camF, camR: 0 }, v = makeVehicle(sp), wheels = wheelsOf(sp);
+      v.speed = 40 / 3.6;
+      v.gear = 2;
+      v.wheelOmega.fill(v.speed / sp.wheelR);
+      for (let i = 0; i < 240; i++) step(v, { throttle: 0, brake: 0, handbrake: false, steer }, wheels, 1 / 240, RAW_ASSIST);
+      return v.yawRate;
+    };
+    const neg = turnYaw(-1, .115), neutral = turnYaw(0, .115), pos = turnYaw(1, .115);
+    if (!(neg > neutral && neutral > pos && Math.abs(neg + turnYaw(-1, -.115)) < 1e-8))
+      bad.push(`前轮外倾响应方向或左右对称性异常（−1°/0°/+1°：${neg}/${neutral}/${pos}）`);
     const b0 = brakeTest({ ...B.CAR_SPECS.c6z06, camF: 0, camR: 0 }).dist, b3 = brakeTest(B.CAR_SPECS.c6z06).dist, brkGain = (b3 - b0) / b0; // brake() 收 id，spec 对象直调 brakeTest
-    if (process.env.UPG_DEBUG) console.error('# camber-3: latG', (camGain * 100).toFixed(2) + '%', 'brake', (brkGain * 100).toFixed(2) + '%');
-    if (!(camGain > .004 && camGain < .05)) bad.push(`负外倾侧向增益 ${(camGain * 100).toFixed(2)}% 超带 [0.4,5]%`);
     if (!(brkGain > .001 && brkGain < .06)) bad.push(`负外倾制动代价 ${(brkGain * 100).toFixed(2)}% 超带 [0.1,6]%`);
     // 0-100 单独在 s0 下 A/B（s2 的降车身会改善起步，混在一起方向就不可判）
     set('c6z06', {});
@@ -1948,11 +1954,15 @@ function carColorGuard() {
   B.setStored(JSON.stringify({ car: 'c6z06', carColor: {
     c6z06: { paint: '#ZZ1122' }, a3rally: { roof: '#FF0000', rim: '红' }, e90: { rim: '#AB12CD' },
     taycan: {}, broncoraptor: { paint: '#4c8967', bogus: '#000000' },
+    nd: { paint: '#512E50' }, nd115: { paint: '#704A11' }, cayman98727: { rim: '#AABBC0' },
   }, setup: { c6z06: { psi: 27 } } }));
   const s = B.loadSettings(), cc = s.carColor;
   const overlayOK = !cc.c6z06 && !cc.taycan && JSON.stringify(cc.a3rally) === '{"roof":"#ff0000"}'
     && cc.e90.rim === '#ab12cd' && JSON.stringify(cc.broncoraptor) === '{"paint":"#4c8967"}'
     && s.setup.c6z06.psi === 27;
+  // 版本选择只影响车库入口。旧存档中的 nd 和同车系的新增版本各自保存颜色。
+  const variantsOK = cc.nd?.paint === '#512e50' && cc.nd115?.paint === '#704a11' && !cc.nd215
+    && cc.cayman98727?.rim === '#aabbc0' && !cc.cayman987;
   // ② 解析器：覆盖优先；缺省三级回落（roof：车顶专色 → accent → 车漆）
   B.settings.carColor.a3rally = { roof: '#ff0000' };
   const overrideOK = B.carColorOf('a3rally', 'roof') === '#ff0000';
@@ -1965,8 +1975,8 @@ function carColorGuard() {
   // ③ spec 原厂色字段不被颜色链路写坏（320 材质只读解析器字符串，不改数字）
   const specOK = B.CAR_SPECS.c6z06.paintColor === 0x265d96;
   B.setStored('null'); // 还原桩：后续检查读到干净档
-  return { ok: overlayOK && overrideOK && facOK && specOK,
-    label: '车库颜色自定义（carColor 存档）：非法色弃 / 合法色小写收 / 覆盖优先 / 原厂三级回落',
+  return { ok: overlayOK && variantsOK && overrideOK && facOK && specOK,
+    label: '车库颜色自定义（carColor 存档）：非法色弃 / 合法色小写收 / 版本独立 / 覆盖优先 / 原厂三级回落',
     note: `覆盖 a3rally roof→#ff0000 · c6z06 非法弃 · e90 rim→#ab12cd · 回落 c6z06 paint ${B.carColorOf('c6z06','paint')} / rim ${B.carFactoryColor('c6z06','rim')} / R1 accent ${B.carFactoryColor('r1','roof')} / a3rally roof(专色) ${B.carFactoryColor('a3rally','roof')} / broncoraptor roof(专色) ${B.carFactoryColor('broncoraptor','roof')} / ek9 roof→车漆 ${B.carFactoryColor('ek9','roof')}` };
 }
 

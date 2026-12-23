@@ -238,12 +238,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       endPanel(grille,rect(0,.677,.34,.155),false);
       doorMirrors(.817,.89,.039,paint,1.08);
       break;
-    case 'nd':
-      bumperStrip(grille,[[0,.244,.476],[.31,.244,.476],[.419,.301,.46],[.489,.398,.438]]);
-      bumperStrip(grille,[[.539,.277,.297],[.61,.28,.381],[.704,.282,.312]]);
-      endPanel(grille,rect(0,.407,.376,.121),false);
-      doorMirrors(.878,.886,.054,trim);
-      break;
     case 'e60535d':
       carMeshPart(shape.bonnetMesh,'head',headlights);
       carMeshPart(shape.bonnetMesh,'accent',grille);
@@ -322,13 +316,24 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'gt86':
     case 'sq7':
     case 'x7g07':
-    case 'c6z06':
+    case 'nd115':
+    case 'nd120':
+    case 'nd215':
+    case 'nd220':
+    case 'nd315':
+    case 'nd320':
+    case 'nd12r':
+    case 'nd':
+    case 'cayman98727':
     case 'cayman987':
     case 'rx8':
     case 'r32':
     case 'r34':
     case 'r35':
     case 'gr86':
+    case 'gt93':
+    case 'vipervx':
+    case 'c6z06':
     case 'nc1':
     case 'nc2':
     case 'nc':
@@ -366,7 +371,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'e90323':
     case 'f60jcw':
     case 'f45tourer':
-    case 'vipervx':
     case 'f458italia':
     case 'f458speciale':
     case 'm3g80':
@@ -536,22 +540,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(parent,housings,paint);
       break;
     }
-    case 'gt93':
-      // 进气口贴合后轮前方的门板。
-      for(const side of [-1,1]){
-        const points=[[-.762,.473],[-.687,.487],[-.65,.454],[-.693,.346],[-.788,.302]]
-          .map(([z,y])=>[side*(carBodySideWidth(body[1][1],body[1][2]-body[1][4],y,shape.sideTaper)+.004),y,z]);
-        panel(grille,side===1?points:points.reverse());
-      }
-      bumperStrip(headlights,[[.31,.55,.568],[.345,.528,.627],[.425,.525,.642],
-        [.567,.532,.657],[.618,.535,.644],[.688,.551,.617],[.714,.56,.574]]);
-      endPanel(grille,[[-.349,.298],[.349,.298],[.403,.336],[.419,.426],
-        [.39,.445],[-.39,.445],[-.419,.426],[-.403,.336]],true);
-      bumperStrip(grille,[[.576,.332,.448],[.618,.318,.466],[.704,.37,.459],[.731,.425,.449]]);
-      for(const x of [.252,.36,.468,.576])lightPair(circle(x,.793,.048,8),false);
-      endPanel(grille,rect(0,.552,.334,.149),false);
-      doorMirrors(.876,.898,.434);
-      break;
     case 'tour01':
       bumperStrip(headlights,[[.331,.553,.561],[.393,.552,.672],[.712,.561,.696],
         [.802,.565,.695],[.844,.587,.679]]);
@@ -677,16 +665,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   }else if(shape.mesh?.wing){
     wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),shape.blackWing?trim:paint);
     wing.castShadow=wing.receiveShadow=true;
-  }else if(shape.wingArch){
-    // A80 翼面顺着两端弯入支座，两个开口端都埋在厢盖里。
-    wing=new T.Group();
-    const {loft,finish}=vehicleParts(wing);
-    const half=side=>shape.wingArch.map(([x,h,w,t,rear,front])=>[
-      [side*(x-w),h-t,rear],[side*(x+w),h+t,rear],
-      [side*(x+w),h+t-.009,front],[side*(x-w),h-t-.009,front]
-    ]);
-    loft(paint,[...half(-1).reverse(),...half(1)],false);
-    finish();
   }else if(shape.spoiler){
     const {z,y,base,span,rise,chord,sweep,thickness=.021}=shape.spoiler;
     wing=new T.Group();

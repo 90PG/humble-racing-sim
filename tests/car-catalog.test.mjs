@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CAR_BRAND_ORDER, CAR_CATALOG, CAR_FACETS, CAR_GROUPS, CAR_SORTS, carFilterLabel, createCarCatalog} from '../src/js/presentation/hud/car-catalog.mjs';
+import {CAR_BRAND_ORDER, CAR_BRAND_REGION, CAR_CATALOG, CAR_FACETS, CAR_FAMILIES, carFamilyId, carModelCards, CAR_GROUPS, CAR_REGION_ORDER, CAR_SORTS, CAR_VIEWS, carFilterLabel, carSections, createCarCatalog} from '../src/js/presentation/hud/car-catalog.mjs';
 import {t, setLang} from '../src/js/infrastructure/i18n/index.mjs';
+
+const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
 
 function ids(view) {
   return view.results.map(item => item.id);
@@ -88,13 +90,13 @@ test('search matches localized names, prototype codes and aliases independent of
     setLang(lang);
     for (const [query, id] of [
       ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
-      ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC3 MX5','nc'], ['ND MX5','nd'], ['ND 2.0','nd'],
+      ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 MX5','nc1'], ['NC2 MX5','nc2'], ['NC3 MX5','nc'], ['ND1 1.5','nd115'], ['ND1 2.0','nd120'], ['ND2 1.5','nd215'], ['ND2 2.0L','nd220'], ['ND3 1.5','nd315'], ['ND 12R','nd12r'], ['MSR 12R','nd12r'], ['ND5RE','nd315'],
       ['X7 30d G07','x7g07'], ['B57','x7g07'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['福克斯RS','focusrs'], ['Ford Focus RS','focusrs'], ['Focus Mk3','focusrs'], ['C346','focusrs'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
-      ['SQ7 TDI','sq7'], ['987 Cayman S','cayman987'], ['卡曼','cayman987'],
+      ['SQ7 TDI','sq7'], ['987 Cayman S','cayman987'], ['卡曼 2.7','cayman98727'], ['Cayman 5MT','cayman98727'],
       ['Mazda RX8','rx8'], ['RX-8 Type S','rx8'], ['SE3P','rx8'], ['13B-MSP','rx8'], ['双转子','rx8'],
       ['GT86 2012','gt86'], ['Toyota 86 GT Limited','gt86'], ['ZN6','gt86'], ['GR86 RZ','gr86'], ['ZN8','gr86'],
       ['NHW20','nhw20'], ['Prius Gen 2','nhw20'], ['二代普锐斯','nhw20'], ['普锐斯二代','nhw20'],
@@ -138,11 +140,27 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'S54B32',body:'convertible'})), ['e46m3cab']);
     assert.deepEqual(ids(browse({query:'E46 三厢'})), ['e46325i','e46330i']);
     assert.deepEqual(ids(browse({query:'NA'})), ['na6','na8']);
-    for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na6','na8','nb1','nb8','nc1','nc2','nc','nd']);
-    assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1']);
-    assert.deepEqual(ids(browse({query:'MX5 后期'})), ['nb8','nc']);
+    for (const query of ['Miata','MX5','MX-5']) assert.deepEqual(ids(browse({query})), ['na6','na8','nb1','nb8','nc1','nc2','nc',...ndIds]);
+    assert.deepEqual(ids(browse({query:'MX5 前期'})), ['nb1','nc1','nd115','nd120']);
+    assert.deepEqual(ids(browse({query:'MX5 后期'})), ['nb8','nc','nd315','nd320','nd','nd12r']);
+    for (const query of ['ND MX5','Miata ND','马自达 ND']) assert.deepEqual(ids(browse({query})),ndIds,query);
+    for (const query of ['ＮＤ ２．０','ND2.0','MX5 ND 2.0L']) assert.deepEqual(ids(browse({query})),['nd120','nd220','nd320','nd','nd12r'],query);
+    assert.deepEqual(ids(browse({query:'ND 1.5'})),['nd115','nd215','nd315']);
+    for (const query of ['ND 日规','ND JDM','ND JP']) assert.deepEqual(ids(browse({query})),['nd115','nd215','nd315','nd','nd12r'],query);
+    for (const query of ['ND 新西兰','ND NZ']) assert.deepEqual(ids(browse({query})),['nd120','nd220','nd320'],query);
+    assert.deepEqual(ids(browse({query:'ND Limited'})),['nd120','nd220']);
+    assert.deepEqual(ids(browse({query:'ND3 2.0'})),['nd320','nd','nd12r']);
+    for (const query of ['ND MSR','ND Spirit Racing','NDERE']) assert.deepEqual(ids(browse({query})),['nd','nd12r'],query);
+    assert.deepEqual(ids(browse({query:'ND3 2.0 SP'})),['nd320']);
+    assert.deepEqual(ids(browse({query:'ND5RC'})),['nd115','nd215']);
+    assert.deepEqual(ids(browse({query:'ND 软顶'})),ndIds);
+    assert.deepEqual(ids(browse({query:'ND RF'})),[]);
+    assert.deepEqual(ids(browse({query:'ND 英规'})),[]);
+    assert.deepEqual(ids(browse({query:'MX5 改款'})),ndIds.slice(2));
+    for (const query of ['987','Cayman','卡曼']) assert.deepEqual(ids(browse({query})),['cayman98727','cayman987'],query);
     assert.deepEqual(ids(browse({query:'NB MX5'})), ['nb1','nb8']);
-    assert.deepEqual(ids(browse({query:'NC MX5'})), ['nc1','nc2','nc']);
+    assert.deepEqual(ids(browse({query:'MX5 中期'})), ['nc2','nd215','nd220']);
+    for (const query of ['NC MX5','NCEC']) assert.deepEqual(ids(browse({query})), ['nc1','nc2','nc']);
     for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','fd2']);
     assert.deepEqual(ids(browse({query:'飞度'})), ['fit08','fit14','fit01','fit20']);
     assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
@@ -214,12 +232,20 @@ test('production road cars deliver their rated output at the crank and retain th
     ['e82135i',1485,'rwd',6,306,5800,400,1300],
     ['nb1',1030,'rwd',6,145,6500,163,5000],
     ['nb8',1080,'rwd',6,160,7000,170,5500],
-    ['nc2',1120,'rwd',6,170,7000,189,5000],
     ['nc1',1100,'rwd',6,170,6700,189,5000],
+    ['nc2',1120,'rwd',6,170,7000,189,5000],
     ['nc',1120,'rwd',6,170,7000,189,5000],
-    ['nd',1064,'rwd',6,184,7000,205,4000],
+    ['nd115',990,'rwd',6,131,7000,150,4800],
+    ['nd120',1033,'rwd',6,160,6000,200,4600],
+    ['nd215',990,'rwd',6,132,7000,152,4500],
+    ['nd220',1058,'rwd',6,184,7000,205,4000],
+    ['nd315',1010,'rwd',6,136,7000,152,4500],
+    ['nd320',1064,'rwd',6,184,7000,205,4000],
+    ['nd',1070,'rwd',6,184,7000,205,4000],
+    ['nd12r',1050,'rwd',6,200,7200,215,4700],
     ['gt86',1230,'rwd',6,200,7000,205,6400],
     ['sq7',2330,'awd',8,435,3750,900,1000],
+    ['cayman98727',1300,'rwd',5,248,6500,273,4600],
     ['cayman987',1340,'rwd',6,299,6250,340,4400],
     ['rx8',1310,'rwd',6,250,8500,216,5500],
     ['gr86',1270,'rwd',6,235,7000,250,3700],
@@ -293,6 +319,40 @@ test('Japanese 86s share manual ratios but keep separate setups and engine curve
   assert.ok(engineTorque(4000,gt86)<engineTorque(5200,gt86));
   assert.equal(engineTorque(6600,gt86),205);
   assert.equal(engineTorque(3700,gr86),250);
+});
+
+test('the NC card keeps all three RS years in order and a single match opens the correct trim', async () => {
+  const {browse} = await garage();
+  const ids=['nc1','nc2','nc'];
+  const cards=(query,current)=>carModelCards(browse({query}).results,current);
+  const [nc]=cards('NCEC');
+  assert.equal(nc.id,'nc');
+  assert.deepEqual(nc.versions.map(v=>[v.id,v.badge,v.year,v.gearbox,v.market]),[
+    ['nc1','NC1 RS',2005,'6MT','jp'], ['nc2','NC2 RS',2009,'6MT','jp'], ['nc','NC3 RS',2014,'6MT','jp']
+  ]);
+  for(const [index,id] of ids.entries()){
+    const [chosen]=cards('NCEC',id);
+    assert.equal(chosen.id,id);
+    assert.deepEqual(chosen.versions.map(v=>v.id),ids);
+    const only=cards('NC'+(index+1),'nc');
+    assert.equal(only.length,1);
+    assert.equal(only[0].id,id);
+    assert.equal(only[0].versions,undefined);
+  }
+});
+
+test('NCEC roadsters keep distinct stock settings and the taller sixth from the 2009 model', async () => {
+  const {game} = await garage();
+  const {CAR_SPECS, totalGearRatio} = game.simulation;
+  for (const id of ['nc1','nc2','nc']) {
+    const sp = CAR_SPECS[id];
+    assert.equal(sp.bodyLength,id==='nc1'?3.995:4.02);
+    assert.deepEqual(sp.axleTracks,[1.49,1.495]);
+    assert.equal(totalGearRatio(sp,6),(id==='nc1'?.832:.787)*4.1);
+    assert.equal(sp.redline,id==='nc1'?7000:7500);
+  }
+  assert.notEqual(CAR_SPECS.nc2.gears,CAR_SPECS.nc.gears);
+  assert.notEqual(CAR_SPECS.nc2.diff.rear,CAR_SPECS.nc.diff.rear);
 });
 
 test('VA gearboxes keep six fixed ratios, reverse and different centre splits', async () => {
@@ -412,5 +472,162 @@ test('NA roadsters have separate factory differentials and restore them after up
     game.settings.upgrades[id].l=0;
     applySpec(id);
     stock();
+  }
+});
+
+test('carSections buckets the browsable list by brand, class or region without losing cars', async () => {
+  for (const lang of ['zh', 'en']) {
+    setLang(lang);
+    for (const region of CAR_REGION_ORDER) {
+      const name = carFilterLabel('region', region, t);
+      assert.ok(name && !/^cars\.|\{/.test(name), [lang, region, name].join(' '));
+    }
+  }
+  const {browse, order} = await garage();
+  // 地区表必须覆盖全部品牌，按地区分节才不会丢桶
+  for (const brand of CAR_BRAND_ORDER) assert.ok(CAR_REGION_ORDER.includes(CAR_BRAND_REGION[brand]), brand);
+  const {results} = browse();
+  const keys = sections => sections.map(s => s.key);
+  for (const view of CAR_VIEWS) {
+    const sections = carSections(results, view);
+    const flat = sections.flatMap(s => s.items.map(i => i.id));
+    assert.deepEqual([...flat].sort(), [...order].sort(), view); // 每辆车恰在一节（不重不漏）
+    for (const {key, items} of sections) {
+      const at = items.map(i => results.findIndex(r => r.id === i.id));
+      assert.deepEqual(at, [...at].sort((a, b) => a - b), view + ' ' + key); // 桶内保持 browse 序
+      for (const item of items) { // 每辆车都落在自己的品牌/类别/地区桶里
+        const own = view === 'make' ? item.make : view === 'region' ? CAR_BRAND_REGION[item.make] : item.group;
+        assert.equal(own, key, view + ' ' + item.id);
+      }
+    }
+    const table = view === 'make' ? CAR_BRAND_ORDER : view === 'region' ? CAR_REGION_ORDER : CAR_GROUPS;
+    const at = keys(sections).map(key => table.indexOf(key));
+    assert.ok(at.every((v, i) => v >= 0 && (i === 0 || v > at[i - 1])), view + ' 节序跟维度表');
+    assert.ok(sections.every(s => s.items.length), view + ' 不出空桶');
+  }
+  // 组合筛选：拉力车按品牌分节只含拉力品牌（节序仍跟 CAR_BRAND_ORDER）
+  const rally = browse({group: 'rally'});
+  assert.deepEqual(keys(carSections(rally.results, 'make')), ['audi', 'toyota', 'nissan', 'subaru', 'mitsubishi', 'ford']);
+  // 地区档位聚合品牌：日本车最多且排最前
+  const regions = carSections(results, 'region');
+  assert.equal(regions[0].key, 'japan');
+  assert.equal(regions[0].items.length, 65);
+  assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
+  // 地区档位与品牌/类别筛选可叠加
+  assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);
+  assert.deepEqual(keys(carSections(browse({group: 'bike'}).results, 'region')), ['japan', 'china']);
+});
+
+test('each garage family has one localized card and retains every distinct trim', async () => {
+  const {browse,order,game} = await garage();
+  const cards = carModelCards(browse().results);
+  const expanded = card => card.versions || [card];
+  for (const view of CAR_VIEWS) {
+    const shown = carSections(cards,view).flatMap(section=>section.items.flatMap(expanded));
+    assert.deepEqual(shown.map(v=>v.id).sort(), [...order].sort(),view);
+  }
+  const registered = new Set();
+  for (const [family,{cover,versions}] of Object.entries(CAR_FAMILIES)) {
+    const group = cards.filter(card=>card.family===family);
+    assert.equal(group.length,1,family);
+    assert.equal(group[0].id,cover);
+    assert.deepEqual(group[0].versions.map(v=>v.id),versions.map(row=>row[0]));
+    for (const lang of ['zh','en']) {
+      setLang(lang);
+      assert.doesNotMatch(t('cars.family.'+family),/^cars\./);
+      for (const [, , , ,market] of versions) if (market) assert.doesNotMatch(t('cars.market.'+market),/^cars\./);
+    }
+    for (const [id,badge,year,gearbox] of versions) {
+      assert.equal(carFamilyId(id),family);
+      assert.ok(!registered.has(id) && badge && year && gearbox,id);
+      registered.add(id);
+      const spec = game.simulation.CAR_SPECS[id];
+      assert.equal(Number.parseInt(gearbox),spec.gears.length,id);
+      assert.equal(CAR_CATALOG[id].make,CAR_CATALOG[cover].make);
+      assert.equal(CAR_CATALOG[id].body,CAR_CATALOG[cover].body);
+    }
+  }
+  assert.equal(cards.length,order.length - registered.size + Object.keys(CAR_FAMILIES).length);
+  const show = query => carModelCards(browse({query}).results).map(c=>c.family||c.id);
+  assert.deepEqual(show('mx5'),['na','nb','nc','nd']);
+  assert.deepEqual(show('飞度'),['fit08','fit14','fit01','fit20']);
+  assert.deepEqual(show('458'),['f458italia','f458speciale']);
+  assert.deepEqual(show('987'),['cayman']);
+  assert.deepEqual(show('E90 日规'),['e90323']);
+  assert.deepEqual(show('E90 欧规'),['e90']);
+});
+
+test('a trim filter runs before grouping and the selected trim does not change the section or sort order', async () => {
+  const {browse,game} = await garage();
+  const cards = (params,current) => carModelCards(browse(params).results,current,params.sort);
+  for (const current of ['e90','e90323']) {
+    assert.equal(cards({query:'E90'},current)[0].id,current);
+    assert.equal(cards({query:'E90'},current)[0].group,'race');
+    for (const [group,id] of [['race','e90'],['street','e90323']]) {
+      const [only] = cards({query:'E90',group},current);
+      assert.equal(only.id,id);
+      assert.equal(only.group,group);
+      assert.equal(only.versions,undefined);
+    }
+  }
+  const [filtered] = cards({query:'ND 1.5'},'nd');
+  assert.deepEqual(filtered.versions.map(v=>v.id),['nd115','nd215','nd315']);
+  assert.equal(filtered.id,'nd115');
+  for (const sort of ['powerAsc','powerDesc','heavy','light','ratio']) {
+    const result = browse({sort}).results;
+    const list = carModelCards(result,'nd215',sort);
+    assert.deepEqual(list.map(v=>v.family||v.id),[...new Set(result.map(v=>carFamilyId(v.id)||v.id))]);
+    const nd = list.find(c=>c.family==='nd');
+    assert.equal(nd.id,'nd215');
+    assert.deepEqual(nd.versions.map(v=>v.id),result.filter(i=>ndIds.includes(i.id)).map(i=>i.id));
+  }
+  game.settings.upgrades.nd115.p=2;
+  game.simulation.applySpec('nd115');
+  const [only] = cards({upgrades:'upgraded'});
+  assert.equal(only.id,'nd115');
+  assert.equal(only.versions,undefined);
+  assert.ok(only.ps>131);
+  assert.deepEqual(cards({query:'ND',upgrades:'stock'})[0].versions.map(v=>v.id),ndIds.slice(1));
+});
+
+test('ND engines and 987.1 gearboxes keep independent setups and factory differentials', async () => {
+  const {game,peaks} = await garage();
+  const {CAR_SPECS,applySpec,totalGearRatio} = game.simulation;
+  const variants = [...ndIds,'cayman98727','cayman987'];
+  for (const dict of [game.settings.setup,game.settings.upgrades,CAR_SPECS]) {
+    assert.equal(new Set(variants.map(id=>dict[id])).size, variants.length);
+  }
+  assert.deepEqual(ndIds.map(id=>CAR_SPECS[id].redline),[7500,6800,7500,7500,7500,7500,7500,7500]);
+  assert.deepEqual(ndIds.map(id=>Math.round(CAR_SPECS[id].topSpeed*3.6)),[180,214,180,219,180,219,180,180]);
+  assert.deepEqual(ndIds.map(id=>CAR_SPECS[id].rideLift*1000),[5,0,5,0,5,0,15,15]);
+  assert.deepEqual(CAR_FAMILIES.nd.versions.map(([, ,year,,market])=>[year,market]),
+    [[2015,'jp'],[2016,'nz'],[2019,'jp'],[2021,'nz'],[2024,'jp'],[2026,'nz'],[2025,'jp'],[2025,'jp']]);
+  assert.equal(CAR_SPECS.nd.caliperColor,0xba2429);
+  assert.deepEqual(ndIds.map(id=>peaks(CAR_SPECS[id]).pR),[7000,6000,7000,7000,7000,7000,7000,7200]);
+  for (const id of ndIds) {
+    const sp = CAR_SPECS[id];
+    assert.equal(sp.final,2.866);
+    assert.equal(totalGearRatio(sp,-1),4.696*sp.final);
+    assert.deepEqual(sp.gears,[5.087,2.991,2.035,1.594,1.286,1]);
+  }
+  const base = CAR_SPECS.cayman98727;
+  assert.deepEqual(base.gears,[3.5,2.12,1.43,1.09,.84]);
+  assert.equal(totalGearRatio(base,-1),3.44*3.75);
+  assert.equal(base.final,3.75);
+  assert.deepEqual(peaks(base),{tQ:273,tR:4600,pKw:183,ps:248,pR:6500});
+  for (const id of ['nd115','nd215','nd315','cayman98727']) {
+    const sp = CAR_SPECS[id];
+    assert.equal(sp.diff?.rear,undefined);
+    game.settings.upgrades[id].l=1;
+    applySpec(id);
+    assert.equal(sp.diff.rear.lock,.35);
+    game.settings.upgrades[id].l=0;
+    applySpec(id);
+    assert.equal(sp.diff?.rear,undefined);
+  }
+  for (const id of ['nd120','nd220','nd320','nd','nd12r']) {
+    const {lock,coast} = CAR_SPECS[id].diff.rear;
+    if (id==='nd'||id==='nd12r'||id==='nd320') assert.ok(coast>lock);
+    else assert.equal(lock,coast);
   }
 });

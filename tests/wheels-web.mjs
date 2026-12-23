@@ -1,7 +1,9 @@
-// Run beside Playwright. SITE overrides the game URL, CHROME points to a local Chrome binary.
+// Run with Playwright installed. SITE overrides the game URL, CHROME points to a local Chrome binary.
 import {mkdirSync} from 'node:fs';
-import {chromium} from 'playwright';
+import {createRequire} from 'node:module';
+import {customizeHomeCar} from './garage-browser.mjs';
 import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
 const browser=await chromium.launch({
   ...(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),
   args:['--use-angle=metal','--enable-gpu']
@@ -24,7 +26,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   await page.goto((process.env.SITE||'http://127.0.0.1:8147')+'/?stage=nz-wellington&imagery=0&lang='+lang+'&fast=1&traffic=off&drive=manual',{waitUntil:'domcontentloaded'});
   async function open(){
     await page.waitForSelector('#boot.hidden',{state:'attached',timeout:65000});
-    await page.locator('[data-home-custom="e90"]').click();
+    await customizeHomeCar(page,'e90');
     await page.waitForFunction(()=>document.querySelector('#wheel-preview img[data-view="wheel"]')?.naturalWidth>0);
     await page.waitForTimeout(200);
   }
@@ -68,7 +70,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   }
   const changeCar=async id=>{
     await page.locator('#car-back').click();
-    await page.locator('[data-home-custom="'+id+'"]').click();
+    await customizeHomeCar(page,id);
     await page.waitForFunction(()=>document.querySelector('[data-view="wheel"]')?.naturalWidth>0);
   };
   if(width>1000){
