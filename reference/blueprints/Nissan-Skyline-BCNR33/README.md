@@ -32,4 +32,4 @@
 
 ## 市售车动力标定
 
-[1995 年日规标准版](https://www.goo-net.com/catalog/NISSAN/SKYLINE/1501496/)整备质量 1530 kg，五速手动。峰值为 280 PS / 6800 rpm 和 367.7 N·m / 4400 rpm，曲线形状参考[同代 1998 年手册](../../gt-r-powertrains.md)。[游戏物理基线](../../physics-baseline.json)中 0–100 km/h 为 5.18 秒，80–120 km/h 连续加速为 3.46 秒。
+[1995 年日规标准版](https://www.goo-net.com/catalog/NISSAN/SKYLINE/1501496/)整备质量 1530 kg，五速手动。峰值为 280 PS / 6800 rpm 和 367.7 N·m / 4400 rpm，曲线形状参考[同代 1998 年手册](../../gt-r-powertrains.md)。[游戏物理基线](../../physics-baseline.json)中 0–100 km/h 为 5.06 秒，80–120 km/h 连续加速为 3.39 秒。

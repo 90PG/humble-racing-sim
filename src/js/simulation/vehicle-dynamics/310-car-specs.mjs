@@ -1030,7 +1030,8 @@ export function createPowertrain(context){
       diff:{centre:{preload:72,lock:.42,coast:.12},rear:{preload:57,lock:.35,coast:.14}},
       maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3200,idleRpm:850,launchRpm:4400,pedalRate:14,shiftTime:.15,boostRate:6.2,
       gears:[3.827,2.36,1.685,1.312,1,.793],final:3.545,reverseRatio:3.28*3.545,
-      wheelInertia:1.45,engineInertia:.2,driveEfficiency:.94,
+      // 按日规手册的分挡驱动力与游戏滚动半径拟合。与 R33 的换算和惯量估值见 reference/gt-r-powertrains.md。
+      wheelInertia:1.45,engineInertia:.135,driveEfficiency:.920,
       torqueCurve:[[850,140],[1600,206],[2000,236],[2400,267],[2800,300],[3200,333],[3600,365],[4000,387],[4400,392.3],[4800,380],[5200,361],[5600,342],[6000,324],[6400,305],[6800,289.3],[7200,271],[7600,257],[8000,238],[8200,209]],
       topSpeed:258/3.6,aeroDownforce:.00021,aeroDrag:.000305,suspK:59600,suspD:4530,travel:.115
     },
@@ -1056,7 +1057,7 @@ export function createPowertrain(context){
       diff:{centre:{preload:65,lock:.38,coast:.1},rear:{preload:46,lock:.3,coast:.13}},
       maxRpm:8200,redline:8000,shiftUp:7700,shiftDn:3250,idleRpm:850,launchRpm:4400,pedalRate:13,shiftTime:.19,boostRate:4.9,
       gears:[3.214,1.925,1.302,1,.752],final:4.111,reverseRatio:3.369*4.111,
-      wheelInertia:1.38,engineInertia:.2,driveEfficiency:.91,
+      wheelInertia:1.38,engineInertia:.15,driveEfficiency:.914,
       torqueCurve:[[850,134],[1600,208],[2000,235],[2400,264],[2800,293],[3200,319],[3600,340],[4000,357],[4400,367.7],[4800,359],[5200,347],[5600,335],[6000,321],[6400,306],[6800,289.3],[7200,270],[7600,249],[8200,205]],
       topSpeed:255/3.6,aeroDownforce:.00016,aeroDrag:.00031,suspK:53800,suspD:4290,travel:.12
     },
