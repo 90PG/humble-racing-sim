@@ -796,16 +796,23 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     }
     // 接任降级的区域车不得穿过停驻玩家：行程前方近处被占时停住保持受阻计数，
     // 继续等窗口绑定回到详细层；90 秒仍绑不上才放行走完（兜底不永久卡死）。
-    // 判定半径 2.5 m 只吃同车道（对向车道 3.5 m 不算），远端 16 m 内看前方。
+    // 判定按行程走廊：采样点行进方向前方 1 m、横向 2.2 m 内算占道——停放玩家
+    // 允许偏离车道中心，对向车道 3.5 m 横向天然排除。
     function heldBehindPlayer(c,dt){
       const pts=c.journey.points,end=Math.min(c.journey.length,c.mileage+16);
       let ahead=false;
-      for(let s=Math.ceil(c.mileage)+2;s<=end&&!ahead;s+=3){
-        const k=s*4,x=pts[k],z=pts[k+2];
-        if(!Number.isFinite(x))break;
+      for(let s=Math.ceil(c.mileage)+1;s<=end&&!ahead;s+=2){
+        const k=s*4,x=pts[k],z=pts[k+2],k2=(s+2)*4,nx=pts[k2],nz=pts[k2+2];
+        if(!Number.isFinite(nx))break;
+        // 行程点密度随路网而异：只看车头 16 m 内 physically 邻近的采样点
+        if(Math.hypot(x-c.x,z-c.z)>16)break;
+        const hx=nx-x,hz=nz-z,h=Math.hypot(hx,hz)||1;
         for(const p of players){
           if(Math.abs(p.speed)>.5)continue;
-          if((x-p.x)**2+(z-p.z)**2<2.5**2){ahead=true;break}
+          const dx=p.x-x,dz=p.z-z;
+          // 玩家必须就在该采样点上（前 2.5 m、横 2.2 m），远处同线不算
+          const alongP=(dx*hx+dz*hz)/h,latP=Math.abs(dx*hz-dz*hx)/h;
+          if(alongP>-1&&alongP<2.5&&latP<2.2){ahead=true;break}
         }
       }
       if(!ahead){c.holdSince=null;return false}
