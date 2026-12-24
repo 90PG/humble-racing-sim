@@ -59,7 +59,7 @@ node --test tests/nz-stream-window.test.mjs tests/nz-stream-coverage.test.mjs te
 node harness/net.js --quick
 ```
 
-按 [README](../README.md) 启动本地新西兰站后，使用 `python3 tests/nz-traffic-web.py --url http://127.0.0.1:8147 --drive --seconds 300` 检查单机。没有浏览器依赖时记录缺项。保存版本、加载时间、帧时、NPC 数、测试输出。短测不能替代完整一圈。
+按 [README](../README.md) 启动本地新西兰站后，使用 `python3 tests/nz-traffic-web.py --url http://127.0.0.1:8137 --drive --seconds 300` 检查单机。 下文历史测试记录保留当时实际使用的端口，当前复测统一使用 8137。没有浏览器依赖时记录缺项。保存版本、加载时间、帧时、NPC 数、测试输出。短测不能替代完整一圈。
 
 ### W01　固定道路样本并判断边界 · 依赖 W00
 

@@ -59,10 +59,10 @@ node harness/wellington-seams.js
 .map-cache/venv/bin/python tests/nz-survey.py
 WEB_SITE=japan node build.js --web .local-japan-web
 python3 tests/web-maps.py .local-japan-web .zcode-site/stage-wellington
-python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-wellington
+npm run preview
 ```
 
-[本地 Hutt Road](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 会加载指定位置附近的路网和在线影像。`npm run build` 使用当前工作目录和本机完整地图。`npm run build:zcode` 默认读取 Git HEAD，单独生成 `.zcode-site/stage-wellington-zcode/` 和同名 ZIP。在线高程、断网回退及测试见[新西兰地图](./nz-map.md#本地地图和-zcode-部署包)，发布流程见[站点说明](./sites.md)。
+[本地 Hutt Road](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 会加载指定位置附近的路网和在线影像。`npm run build` 使用当前工作目录和本机完整地图。`npm run build:zcode` 默认读取 Git HEAD，单独生成 `.zcode-site/stage-wellington-zcode/` 和同名 ZIP。在线高程、断网回退及测试见[新西兰地图](./nz-map.md#本地地图和-zcode-部署包)，发布流程见[站点说明](./sites.md)。
 
 **道路房与画面**　部署版另有[同源中继和行程分片](./sites.md#nz-road-runtime)。地图细节按本机镜头加载，房主还要为所有玩家附近的车辆准备物理道路和碰撞数据。镜头转开、影像下载失败或离开四城高清范围都不能单独作为删除行程的依据。参见[常驻版接管规则](../reference/惠灵顿大区联机与NPC实施手册.md#resident-results)和[按需版实测](../reference/惠灵顿大区联机与NPC实施手册.md#trip-results)。
 
@@ -121,7 +121,7 @@ key），原生 7.5–10 cm 影像可烘 z20——编码器已按 WebP 兼容（
 - **NZ 跳过土地利用 face 层（061-japan buildSkin）**：包装里的 OSM landuse 面（商业 #a8a49a/
   住宅/林地…单色 draped 面）叠在全量卫星影像上是大片假色平板（Te Aro 商业面实测整坡米色）。
   NZ 跳过 `k==='face'`，水面/铁路面保留；日本世界不受影响。
-- [奥克兰海港大桥](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&fps=0&fast=1&autostart=1&at=-36.830090,174.745852) 的钢桁架随路网窗口重建。中央四车道在两侧桁架之间，外侧各有两车道。水中六个桥墩的位置取自 OSM 的 LINZ 海图记录。杆件断面和梁下结构为近似模型。桥模只读取已拟合的道路高程。
+- [奥克兰海港大桥](http://127.0.0.1:8137/?stage=nz-auckland&drive=manual&fps=0&fast=1&autostart=1&at=-36.830090,174.745852) 的钢桁架随路网窗口重建。中央四车道在两侧桁架之间，外侧各有两车道。水中六个桥墩的位置取自 OSM 的 LINZ 海图记录。杆件断面和梁下结构为近似模型。桥模只读取已拟合的道路高程。
 
 ## 与主站的关系
 

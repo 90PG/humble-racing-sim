@@ -170,3 +170,171 @@
     .nz-home .home-drive { min-width: 140px; }
   }
 }
+
+/* Main menu: one destination, garage or departure screen at a time. */
+#home-view-main.nz-home {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+}
+#home-view-main .home-mode-nav {
+  display: flex; flex-direction: column; gap: 6px; align-self: start;
+  padding: 12px; background: #0b1822e8; border-left: 3px solid var(--amber);
+}
+.home-mode-nav button {
+  min-height: 52px; padding: 10px 14px; border: 1px solid transparent;
+  background: #253946; color: var(--white); text-align: left;
+  font: 800 16px system-ui,sans-serif; cursor: pointer;
+}
+.home-mode-nav button::after { content: ' ›'; float: right; }
+.home-mode-nav button:hover, .home-mode-nav button.on { background: var(--amber); color: var(--ink); }
+.home-mode-nav button:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+#home-view-main.nz-home .home-catalog { display: contents; }
+#home-view-main[data-home-mode="location"] #home-car-browser,
+#home-view-main[data-home-mode="location"] .home-setup,
+#home-view-main[data-home-mode="garage"] #nz-picker,
+#home-view-main[data-home-mode="garage"] .home-setup,
+#home-view-main[data-home-mode="setup"] #nz-picker,
+#home-view-main[data-home-mode="setup"] #home-car-browser { display: none; }
+#home-view-main.nz-home .home-setup { grid-column: auto; grid-row: auto; align-self: start; }
+@media (max-width: 650px) {
+  #home-view-main.nz-home { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
+  #home-view-main .home-mode-nav { flex-direction: row; padding: 6px; }
+  .home-mode-nav button { flex: 1; min-width: 0; min-height: 42px; padding: 6px; font-size: 13px; text-align: center; }
+  .home-mode-nav button::after { content: none; }
+}
+#home-view-main.nz-home.hidden { display: none; }
+
+/* The hub is a full-width game menu with the current choice on the stage. */
+#home-view-main.nz-home { position: relative; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); gap: 0; overflow: hidden; }
+#home-view-main .home-mode-nav { position: relative; z-index: 2; grid-column: 1; grid-row: 1; flex-direction: row; gap: 4px; padding: 0; border: 0; background: #07121ad9; }
+#home-view-main .home-mode-nav button { flex: 1; min-height: 50px; text-align: center; text-transform: uppercase; letter-spacing: .08em; background: #142d3ba8; border-bottom: 3px solid transparent; }
+#home-view-main .home-mode-nav button::after { content: none; }
+#home-view-main .home-mode-nav button.on { background: #e9bf6d; border-color: #fff3c3; color: #10202a; }
+#home-view-main .home-hero { position: relative; grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 70% 40%,#45626f 0%,#142b38 46%,#08141d 100%); }
+.home-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg,#08141df0 0%,#08141d95 32%,transparent 72%),linear-gradient(0deg,#08141de8,transparent 40%); }
+.home-hero .hero-image { position: absolute; inset: 3% 2% 3% 27%; display: grid; place-items: center; }
+.home-hero .hero-image img { width: 100%; height: 100%; object-fit: contain; }
+.home-hero .hero-copy { position: absolute; z-index: 1; left: clamp(20px,4vw,64px); bottom: clamp(28px,8vh,90px); width: min(48%,460px); color: #f9f5e9; }
+.home-hero .hero-kicker { color: #f3c971; font: 800 12px system-ui; letter-spacing: .22em; text-transform: uppercase; }
+.home-hero .hero-name { margin: 8px 0; font: italic 900 clamp(24px,3.4vw,50px)/1.04 system-ui; text-transform: uppercase; }
+.home-hero .hero-detail { margin: 0 0 24px; color: #d3e0e3; font-weight: 700; }
+.home-hero-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.home-hero-actions button { min-height: 44px; padding: 8px 16px; border: 1px solid #d5edf367; background: #0b1e29dd; color: white; font: 800 14px system-ui; cursor: pointer; }
+.home-hero-actions button:nth-child(-n+2) { min-width: 46px; font-size: 24px; line-height: 1; }
+.home-hero-actions button:hover,.home-hero-actions button:focus-visible { outline: 2px solid #eac36f; outline-offset: -2px; background: #dcb45d; color: #10202a; }
+.home-hero-actions button[hidden] { display: none; }
+#home-view-main[data-browsing="false"] #nz-picker,
+#home-view-main[data-browsing="false"] #home-car-browser { display: none; }
+#home-view-main[data-browsing="true"] .home-hero { display: none; }
+#home-view-main[data-browsing="true"] :is(#nz-picker,#home-car-browser) { grid-column: 1; grid-row: 2; min-height: 0; overflow: auto; padding: 14px; background: #10232fea; }
+#home-view-main[data-home-mode="setup"] .home-hero-actions { display: none; }
+#home-view-main.nz-home[data-home-mode="setup"] .home-setup { grid-column: 1; grid-row: 2; align-self: end; z-index: 2; width: 100%; box-sizing: border-box; }
+#home-view-main[data-home-mode="setup"] .hero-copy { bottom: 35%; }
+@media (max-width: 650px), (max-height: 480px) {
+  #home-view-main .home-mode-nav button { min-height: 38px; padding: 5px; font-size: 12px; }
+  .home-hero .hero-copy { left: 16px; bottom: 15px; width: 56%; }
+  .home-hero .hero-image { left: 28%; }
+  .home-hero .hero-name { font-size: clamp(19px,4vw,28px); }
+  .home-hero .hero-detail { margin-bottom: 9px; }
+  .home-hero-actions button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
+  .home-hero-actions button:nth-child(-n+2) { min-width: 34px; font-size: 19px; }
+}
+#home-view-main .home-mode-nav [data-home-back]:not([hidden]) { flex: 0 0 auto; padding-inline: 18px; color: #fff; background: #31505f; }
+@media (pointer: coarse) {
+  #home-view-main .home-mode-nav button, .home-hero-actions button { min-height: 44px; }
+}
+#home-view-main .home-hero { align-self: stretch; }
+
+/* Keep the car above the backdrop and outside the label and controls. */
+.home-hero::after { z-index: 0; }
+.home-hero .hero-image { z-index: 1; }
+.home-hero .hero-copy { z-index: 2; }
+#home-view-main[data-home-mode="garage"] .hero-image { left: 43%; }
+#home-view-main[data-home-mode="garage"] .hero-copy {
+  width: min(34%, 460px); overflow-wrap: anywhere;
+}
+@media (max-width: 650px) and (min-height: 481px) {
+  #home-view-main[data-home-mode="garage"] .hero-image { inset: 2% 4% 45%; }
+  #home-view-main[data-home-mode="garage"] .hero-copy { left: 16px; bottom: 15px; width: calc(100% - 32px); }
+}
+@media (max-height: 480px) {
+  #home-view-main[data-home-mode="garage"] .hero-image { inset: 3% 2% 3% 50%; }
+  #home-view-main[data-home-mode="garage"] .hero-copy { left: 12px; bottom: 10px; width: calc(50% - 24px); }
+}
+@media (max-width: 650px) and (min-height: 481px) {
+  #home-view-main[data-home-mode="garage"] .home-hero { display: flex; flex-direction: column; }
+  #home-view-main[data-home-mode="garage"] .hero-image { position: relative; inset: auto; flex: 1 1 0; min-height: 0; }
+  #home-view-main[data-home-mode="garage"] .hero-copy { position: relative; inset: auto; flex: none; width: auto; padding: 0 16px 15px; }
+}
+.hero-category { display: flex; align-items: stretch; gap: 4px; margin-top: 8px; }
+.hero-category[hidden] { display: none; }
+.hero-category button { min-height: 38px; border: 1px solid #8da7b3; color: #f9f5e9; background: #0b1e29e8; font: 750 13px system-ui; cursor: pointer; }
+.hero-category button:nth-of-type(2) { min-width: 110px; padding: 4px 12px; }
+.hero-category button:first-of-type, .hero-category button:last-of-type { min-width: 38px; font-size: 20px; }
+.hero-category button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.hero-instructions { margin: 12px 0 0; color: #bdcbd0; font-size: 11px; font-weight: 700; }
+@media (max-height: 480px) {
+  .hero-category { margin-top: 3px; }
+  .hero-category button { min-height: 30px; }
+  .hero-instructions { margin-top: 4px; }
+}
+@media (pointer: coarse) { .hero-category button { min-height: 44px; } }
+
+/* Departure is a review of both selections, with settings only where applicable. */
+#home-view-main[data-home-mode="setup"] .home-hero { display: none; }
+#home-view-main.nz-home[data-home-mode="setup"] .home-setup {
+  grid-column: 1; grid-row: 2; align-self: stretch; display: flex; flex-direction: column;
+  align-items: stretch; flex-wrap: nowrap; gap: 16px; width: 100%; max-height: 100%;
+  padding: clamp(16px, 3vw, 40px); overflow-y: auto; background: #10232ff2;
+}
+#home-view-main[data-home-mode="setup"] .home-setup h2 { display: block; margin: 0; font-size: clamp(19px, 2vw, 28px); }
+#home-view-main[data-home-mode="setup"] .home-current {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; overflow: visible;
+}
+#home-view-main[data-home-mode="setup"] .home-current > div {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0;
+  padding: 14px; border: 1px solid #8aa6b444; background: #1b3442; box-sizing: border-box;
+}
+#home-view-main[data-home-mode="setup"] #nz-preview { display: block; }
+#home-view-main[data-home-mode="setup"] #nz-preview-switch { position: absolute; right: 5px; bottom: 5px; }
+#home-view-main[data-home-mode="setup"] .home-current img {
+  display: block; width: 100%; height: clamp(100px, 25vh, 220px); max-height: none;
+  object-fit: contain; margin: 0; background: #203a49;
+}
+#home-view-main[data-home-mode="setup"] .home-current b { font-size: clamp(16px, 1.6vw, 22px); }
+#home-view-main[data-home-mode="setup"] .home-current small { font-size: 13px; }
+#home-view-main[data-home-mode="setup"] .home-drive { flex: none; margin: 0; max-width: 500px; }
+#home-view-main[data-home-mode="setup"] .home-drive:not(.home-racecfg):has(button:disabled) { display: none; }
+#home-view-main[data-home-mode="setup"] #home-start { flex: none; width: 100%; max-width: 500px; min-height: 50px; margin-top: auto; }
+@media (max-width: 650px), (max-height: 480px) {
+  #home-view-main.nz-home[data-home-mode="setup"] .home-setup { gap: 8px; padding: 10px; }
+  #home-view-main[data-home-mode="setup"] .home-current { gap: 8px; }
+  #home-view-main[data-home-mode="setup"] .home-current > div { padding: 6px; }
+  #home-view-main[data-home-mode="setup"] .home-current img { height: clamp(55px, 18vh, 120px); }
+  #home-view-main[data-home-mode="setup"] .home-current b { font-size: 14px; }
+  #home-view-main[data-home-mode="setup"] #home-start { min-height: 44px; }
+}
+.hero-brand { display: flex; align-items: center; gap: 4px; margin-top: 5px; }
+.hero-brand[hidden] { display: none; }
+.hero-brand-label, .hero-category-label { flex: 0 0 54px; color: #bdcbd0; font-size: 11px; font-weight: 700; }
+.hero-category { align-items: center; }
+.hero-brand button { min-height: 38px; border: 1px solid #8da7b3; color: #f9f5e9; background: #0b1e29e8; font: 750 13px system-ui; cursor: pointer; }
+.hero-brand button:nth-of-type(2) { min-width: 110px; padding: 4px 12px; }
+.hero-brand button:first-of-type, .hero-brand button:last-of-type { min-width: 38px; font-size: 20px; }
+.hero-brand button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+@media (max-height: 480px) { .hero-brand { margin-top: 3px; } .hero-brand button { min-height: 30px; } }
+@media (pointer: coarse) { .hero-brand button { min-height: 44px; } }
+@media (max-height: 480px) {
+  #home-view-main[data-home-mode="garage"] .hero-copy { top: 6px; bottom: auto; max-height: calc(100% - 12px); overflow-y: auto; }
+  #home-view-main[data-home-mode="garage"] .hero-kicker,
+  #home-view-main[data-home-mode="garage"] .hero-instructions { display: none; }
+  #home-view-main[data-home-mode="garage"] .hero-name { margin: 3px 0; font-size: 15px; line-height: 1.1; }
+  #home-view-main[data-home-mode="garage"] .hero-detail { margin: 0 0 3px; font-size: 12px; }
+}
+.home-hero .hero-image canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.home-hero .hero-image canvas:active { cursor: grabbing; }
+.home-hero .hero-image canvas[hidden], .home-hero .hero-image img[hidden] { display: none; }
+.home-hero .hero-orbit-hint { margin: 5px 0 0; color: #d3e0e3; font: 700 11px system-ui; }
+.home-hero .hero-orbit-hint:empty { display: none; }

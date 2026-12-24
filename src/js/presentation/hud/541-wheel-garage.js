@@ -87,6 +87,7 @@ function garageSnapshots(){
   }catch(e){console.warn('Garage portraits',e)}
 }
 function refreshGaragePortraits(type){
+  if(typeof homePreviewDirty!=='undefined')homePreviewDirty=true;
   if(!GARAGE_IMAGES.done||!game.car?.models[type])return;
   try{
     const photo=GARAGE_IMAGES[type]=garagePhoto(type,'card');
@@ -128,6 +129,80 @@ function buildSpinScene(type){
   const scene=studioLights(new T.Scene());
   scene.add(inner);
   return {scene,inner,group};
+}
+// The main-menu preview owns its own canvas: opening the tuning dialog never
+// steals the dialog's renderer or its orbit state.
+let homePreviewRenderer=null,homePreviewCanvas=null,homePreviewScene=null,homePreviewInner=null,
+  homePreviewCamera=null,homePreviewCenter=null,homePreviewSize=null,homePreviewType=null,homePreviewRAF=0,
+  homePreviewYaw=.55,homePreviewPitch=.12,homePreviewRadius=10,homePreviewHalf=1,
+  homePreviewWidth=0,homePreviewHeight=0,homePreviewLast=0,homePreviewDirty=false;
+function pauseHomeCarPreview(){
+  if(homePreviewRAF)cancelAnimationFrame(homePreviewRAF);
+  homePreviewRAF=0;homePreviewLast=0;
+}
+function homePreviewFrame(now){
+  homePreviewRAF=0;
+  if(!homePreviewRenderer||!homePreviewCanvas?.isConnected||homeMode!=='garage'||homeBrowsing||
+     homeGarageOpen()||$('home-screen').classList.contains('hidden')||$('home-view-main').classList.contains('hidden')){
+    homePreviewLast=0;return;
+  }
+  const canvas=homePreviewCanvas,w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h){homePreviewLast=0;return}
+  const dt=homePreviewLast?Math.min((now-homePreviewLast)/1000,.05):0;homePreviewLast=now;
+  if(!game.input?.capturing){
+    const pad=game.input?.gamepad,axes=pad?.connected?pad.axes:[];
+    const dead=value=>Math.abs(value||0)>.18?value:0;
+    homePreviewYaw+=dead(axes[2])*1.8*dt;
+    homePreviewPitch=Math.max(-.03,Math.min(.62,homePreviewPitch-dead(axes[3])*1.1*dt));
+  }
+  if(w!==homePreviewWidth||h!==homePreviewHeight){
+    homePreviewWidth=w;homePreviewHeight=h;
+    homePreviewRenderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    homePreviewRenderer.setSize(w,h,false);
+    homePreviewHalf=Math.max(Math.hypot(homePreviewSize.x,homePreviewSize.z)*.58,homePreviewSize.y*(w/h)*.75,1);
+    homePreviewCamera.left=-homePreviewHalf;homePreviewCamera.right=homePreviewHalf;
+    homePreviewCamera.top=homePreviewHalf*h/w;homePreviewCamera.bottom=-homePreviewHalf*h/w;
+    homePreviewCamera.updateProjectionMatrix();
+  }
+  homePreviewInner.rotation.y=homePreviewYaw;
+  const c=homePreviewCenter,d=homePreviewRadius;
+  homePreviewCamera.position.set(c.x,c.y+d*Math.sin(homePreviewPitch),c.z+d*Math.cos(homePreviewPitch));
+  homePreviewCamera.lookAt(c);homePreviewRenderer.render(homePreviewScene,homePreviewCamera);
+  homePreviewRAF=requestAnimationFrame(homePreviewFrame);
+}
+function startHomeCarPreview(type,canvas){
+  if(!canvas||!game.car?.models[type]||typeof T==='undefined')return false;
+  if(!homePreviewRenderer){
+    try{homePreviewRenderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})}
+    catch(e){console.warn('Home car preview unavailable',e);return false}
+    homePreviewCanvas=canvas;canvas.style.touchAction='none';
+    let pointer=null;
+    canvas.onpointerdown=e=>{
+      if(pointer!==null)return;pointer=e.pointerId;
+      try{canvas.setPointerCapture(pointer)}catch{}
+      canvas._orbitLast={x:e.clientX,y:e.clientY};e.preventDefault();
+    };
+    canvas.onpointermove=e=>{
+      if(e.pointerId!==pointer||!canvas._orbitLast)return;
+      homePreviewYaw+=(e.clientX-canvas._orbitLast.x)*.011;
+      homePreviewPitch=Math.max(-.03,Math.min(.62,homePreviewPitch+(e.clientY-canvas._orbitLast.y)*.005));
+      canvas._orbitLast={x:e.clientX,y:e.clientY};e.preventDefault();
+    };
+    canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===pointer){pointer=null;canvas._orbitLast=null}};
+  }
+  if(homePreviewType!==type||homePreviewDirty){
+    const {scene,inner}=buildSpinScene(type),bounds=new T.Box3().setFromObject(inner,true);
+    const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+    const radius=Math.max(10,Math.hypot(size.x,size.z)*1.5,size.y*2);
+    homePreviewScene=scene;homePreviewInner=inner;homePreviewCenter=center;homePreviewSize=size;homePreviewRadius=radius;
+    // Reserve a complete orbit; recompute vertical framing from the actual canvas aspect.
+    const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+    homePreviewHalf=Math.max(Math.hypot(size.x,size.z)*.58,size.y*(w/h)*.75,1);
+    homePreviewCamera=new T.OrthographicCamera(-homePreviewHalf,homePreviewHalf,homePreviewHalf*h/w,-homePreviewHalf*h/w,.1,radius*4+20);
+    homePreviewType=type;homePreviewWidth=0;homePreviewHeight=0;homePreviewDirty=false;
+  }
+  if(!homePreviewRAF)homePreviewRAF=requestAnimationFrame(homePreviewFrame);
+  return true;
 }
 function spinFrame(now){
   const canvas=spinRenderer?.domElement;

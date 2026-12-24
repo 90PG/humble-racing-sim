@@ -74,7 +74,7 @@ async function run(width, height, lang) {
     assert.equal(await facet(root, field).inputValue(), value);
   };
   try {
-    const url = new URL(process.env.SITE || 'http://127.0.0.1:8147/');
+    const url = new URL(process.env.SITE || 'http://127.0.0.1:8137/');
     url.search = new URLSearchParams({stage:'nz-wellington', lang, imagery:0, fast:1, traffic:'off', drive:'manual', car:'c6z06'});
     await page.goto(url.href, {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#boot.hidden', {state:'attached', timeout:80000});

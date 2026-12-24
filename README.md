@@ -6,15 +6,16 @@
 
 ```sh
 npm ci
-npm run build
-python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-wellington
+npm run preview
 ```
 
-打开[全国地图](http://127.0.0.1:8147/)，也可直接试驾 [Hutt Road 分合流](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 或 [Upper Hutt 的 SH2 山路](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.107950,175.211113)。`at` 按纬度、经度指定区域内的起点，会吸附到附近的道路。影像需要联网，`imagery=0` 可单独检查几何。
+`npm run preview` 会先构建，再监听源码变更；重建完成后刷新浏览器即可看到更新。默认端口为 8137，其他站点的端口见[站点说明](tools/sites.md)。
 
-在新西兰地图的惠灵顿大区搜索 `NZPP` 或 `赛斯纳`，也可[从 Kāpiti Coast Airport 西停机坪出发](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-40.9014322,174.9852425&light=day&weather=dry)。车辆面向停放的 Cessna 172。在该停机位附近按 J 切换到这架飞机，C 切换襟翼，再按 J 回到汽车。[查看桨叶旋向与机身叠图](reference/blueprints/Cessna-172S/checks/model-views.html)。机场按本地 OpenStreetMap 数据和 [NZPP 地面活动图](https://www.aip.net.nz/assets/AIP/Aerodrome-Charts/Paraparaumu-NZPP/NZPP_53.1.pdf) 简化，标线和高度仅供游戏。模型采用 [Skyhawk 外形尺寸](https://cessna.txtav.com/en/piston/cessna-skyhawk)。[机模代码](src/js/presentation/three-renderer/322-cessna.js) 中的 `nzCessna172(add,prop)` 可分别输出机身与螺旋桨，局部 +Z 朝机头，Y=0 为轮胎接地面。运行 `node --test tests/nzpp.test.mjs` 检查尺寸与地面接触。
+打开[全国地图](http://127.0.0.1:8137/)，也可直接试驾 [Hutt Road 分合流](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.262632,174.786638) 或 [Upper Hutt 的 SH2 山路](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.107950,175.211113)。`at` 按纬度、经度指定区域内的起点，会吸附到附近的道路。影像需要联网，`imagery=0` 可单独检查几何。
 
-可直接试驾 [Johnsonville Road 下穿](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.227349,174.807841)、[Karori 低净空隧道](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.287542,174.756223) 和 [Helston 环岛](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.220665,174.807793)。[道路生成与数据范围](tools/nz-map.md#道路生成)说明了洞口、建筑避让、环岛、河道和乡道测宽的处理方式。
+在新西兰地图的惠灵顿大区搜索 `NZPP` 或 `赛斯纳`，也可[从 Kāpiti Coast Airport 西停机坪出发](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-40.9014322,174.9852425&light=day&weather=dry)。车辆面向停放的 Cessna 172。在该停机位附近按 J 切换到这架飞机，C 切换襟翼，再按 J 回到汽车。[查看桨叶旋向与机身叠图](reference/blueprints/Cessna-172S/checks/model-views.html)。机场按本地 OpenStreetMap 数据和 [NZPP 地面活动图](https://www.aip.net.nz/assets/AIP/Aerodrome-Charts/Paraparaumu-NZPP/NZPP_53.1.pdf) 简化，标线和高度仅供游戏。模型采用 [Skyhawk 外形尺寸](https://cessna.txtav.com/en/piston/cessna-skyhawk)。[机模代码](src/js/presentation/three-renderer/322-cessna.js) 中的 `nzCessna172(add,prop)` 可分别输出机身与螺旋桨，局部 +Z 朝机头，Y=0 为轮胎接地面。运行 `node --test tests/nzpp.test.mjs` 检查尺寸与地面接触。
+
+可直接试驾 [Johnsonville Road 下穿](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.227349,174.807841)、[Karori 低净空隧道](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.287542,174.756223) 和 [Helston 环岛](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.220665,174.807793)。[道路生成与数据范围](tools/nz-map.md#道路生成)说明了洞口、建筑避让、环岛、河道和乡道测宽的处理方式。
 
 **200 MB 上限只适用于 ZCode 部署包。** 两种版本都从本机已生成的 `maps/` 读取地图。
 
@@ -33,7 +34,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory .zcode-site/stage-welli
 
 在新西兰地图选择惠灵顿的 **Mākara Peak 山地车公园**。汽车从 South Karori Road 入口出发，在车库选择“自行车 → 软尾山地车”则从 Koru 出发。也可在暂停地图搜索 `Makara` 或“马卡拉”，点击“骑软尾出发”。线路名、吊桥和山顶可单独搜索和传送。
 
-[从 Koru 骑行](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2975075,174.72184981) · [Peak Flow 下坡](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28868186,174.70720691) · [Wild at Heart 吊桥](http://127.0.0.1:8147/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29253475,174.70774295)
+[从 Koru 骑行](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2975075,174.72184981) · [Peak Flow 下坡](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28868186,174.70720691) · [Wild at Heart 吊桥](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29253475,174.70774295)
 
 W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右移重，C 切换车把视角，R 在附近线路复位。手动骑行时由玩家控制转向和移重。
 
@@ -43,7 +44,7 @@ W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右�
 
 以下是单机设置。进入[惠灵顿多人道路房](#wellington-road-room)后，以房主选择的时段、天气和车流为准。
 
-在「设置 → 驾驶环境」里，可以分别把「时段」和「天气」设为「实况」。[试驾惠灵顿实况](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&light=live&weather=live)。时段按车辆所在位置、设备时钟和地图当地时区计算日出日落、太阳和月亮的方位与月相。天体计算可离线运行，日出日落按无遮挡的地平线估算，山脊和建筑可能挡住日月。
+在「设置 → 驾驶环境」里，可以分别把「时段」和「天气」设为「实况」。[试驾惠灵顿实况](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&light=live&weather=live)。时段按车辆所在位置、设备时钟和地图当地时区计算日出日落、太阳和月亮的方位与月相。天体计算可离线运行，日出日落按无遮挡的地平线估算，山脊和建筑可能挡住日月。
 
 天气取自 [Open-Meteo](https://open-meteo.com/)，使用游戏内坐标。附近数据每 10 分钟刷新，离采样点超过约 3 公里时重新取样。短时断网会沿用 15 公里内最近获取的有效数据，最多保留 20 分钟，之后平滑切回赛段模拟。面板显示数据来源，风、雾、云量、降水和路面状况逐步变化。没有地理坐标的虚构赛段采用惠灵顿天空和赛段模拟天气。
 
@@ -61,21 +62,21 @@ W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右�
 
 NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后收回。驾驶时按 **L** 或点工具栏「翻灯」手动切换，手机横屏先展开菜单。再按一次或等到下一次晨昏转换即恢复自动。升降约 0.46 秒，中途可反向。选车卡固定展示升灯外观。
 
-搜索 `福克斯RS` 或 `Focus RS` 可选[福特福克斯 RS Mk3](reference/blueprints/Ford-Focus-RS-Mk3/README.md)。2016 年欧规五门版，2.3 EcoBoost、350 PS、四驱六速手动。手动驾驶时按 **K** 或点击工具栏「漂移」切换原厂漂移模式。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=focusrs&drive=manual&autostart=1&imagery=0)。
+搜索 `福克斯RS` 或 `Focus RS` 可选[福特福克斯 RS Mk3](reference/blueprints/Ford-Focus-RS-Mk3/README.md)。2016 年欧规五门版，2.3 EcoBoost、350 PS、四驱六速手动。手动驾驶时按 **K** 或点击工具栏「漂移」切换原厂漂移模式。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=focusrs&drive=manual&autostart=1&imagery=0)。
 
-搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
+搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 
-搜索 `GRS184` 或 `184皇冠` 可选[丰田 Crown Athlete G Package](reference/blueprints/Toyota-Crown-Athlete-GRS184/README.md)。2005 年日规，3.5 L V6、315 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=grs184&drive=manual&autostart=1&imagery=0)。
+搜索 `GRS184` 或 `184皇冠` 可选[丰田 Crown Athlete G Package](reference/blueprints/Toyota-Crown-Athlete-GRS184/README.md)。2005 年日规，3.5 L V6、315 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=grs184&drive=manual&autostart=1&imagery=0)。
 
-搜索 `Majesta 186`、`UZS186` 或 `皇冠` 可选[丰田 Crown Majesta C-type](reference/blueprints/Toyota-Crown-Majesta-S180/README.md)。2004 年日规，4.3 L V8、280 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=majesta04&drive=manual&autostart=1&imagery=0)。
+搜索 `Majesta 186`、`UZS186` 或 `皇冠` 可选[丰田 Crown Majesta C-type](reference/blueprints/Toyota-Crown-Majesta-S180/README.md)。2004 年日规，4.3 L V8、280 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=majesta04&drive=manual&autostart=1&imagery=0)。
 
-搜索 `X7 30d`、`G07` 或 `B57` 可选[宝马 X7 xDrive30d](reference/blueprints/BMW-X7-G07/README.md)。2019 年欧规七座，3.0 L 直六柴油、八速自动、四驱。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=x7g07)
+搜索 `X7 30d`、`G07` 或 `B57` 可选[宝马 X7 xDrive30d](reference/blueprints/BMW-X7-G07/README.md)。2019 年欧规七座，3.0 L 直六柴油、八速自动、四驱。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=x7g07)
 
-搜索 `SQ7` 可选[奥迪 SQ7 TDI 4M](reference/blueprints/Audi-SQ7-4M/README.md)。2017 年德规七座，4.0 L V8 柴油、435 PS、900 N·m，quattro 四驱配八挡 tiptronic。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=sq7&drive=manual&autostart=1&imagery=0)。
+搜索 `SQ7` 可选[奥迪 SQ7 TDI 4M](reference/blueprints/Audi-SQ7-4M/README.md)。2017 年德规七座，4.0 L V8 柴油、435 PS、900 N·m，quattro 四驱配八挡 tiptronic。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=sq7&drive=manual&autostart=1&imagery=0)。
 
-搜索 `987` 或 `卡曼` 可选美规 [Cayman 2.7](reference/blueprints/Porsche-Cayman-987/README.md)（2007，248 PS，5MT）和 [Cayman S 3.4](reference/blueprints/Porsche-Cayman-S-987/README.md)（2006，299 PS，6MT）。两车均为中置后驱水平对置六缸。[试驾 2.7](http://127.0.0.1:8147/?stage=nz-wellington&car=cayman98727&drive=manual&autostart=1&imagery=0) · [试驾 S](http://127.0.0.1:8147/?stage=nz-wellington&car=cayman987&drive=manual&autostart=1&imagery=0)
+搜索 `987` 或 `卡曼` 可选美规 [Cayman 2.7](reference/blueprints/Porsche-Cayman-987/README.md)（2007，248 PS，5MT）和 [Cayman S 3.4](reference/blueprints/Porsche-Cayman-S-987/README.md)（2006，299 PS，6MT）。两车均为中置后驱水平对置六缸。[试驾 2.7](http://127.0.0.1:8137/?stage=nz-wellington&car=cayman98727&drive=manual&autostart=1&imagery=0) · [试驾 S](http://127.0.0.1:8137/?stage=nz-wellington&car=cayman987&drive=manual&autostart=1&imagery=0)
 
-搜索 `RX8`、`SE3P` 或 `13B-MSP` 可选[马自达 RX-8 Type S](reference/blueprints/Mazda-RX-8-SE3P/README.md)，也可在「街车」中筛选「双转子」。2003 年日规六速手动版，原厂 250 PS。[本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=rx8&drive=manual&autostart=1&imagery=0)。
+搜索 `RX8`、`SE3P` 或 `13B-MSP` 可选[马自达 RX-8 Type S](reference/blueprints/Mazda-RX-8-SE3P/README.md)，也可在「街车」中筛选「双转子」。2003 年日规六速手动版，原厂 250 PS。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=rx8&drive=manual&autostart=1&imagery=0)。
 
 搜索 `GT86 2012` 或 `ZN6` 可选[日规 86 GT Limited](reference/blueprints/Toyota-GT86/README.md)，搜索 `GR86` 或 `ZN8` 可选[日规 GR86 RZ](reference/blueprints/Toyota-GR86/README.md)。两代均为六速手动后驱，轮组、车漆和改装分别保存。
 
@@ -105,7 +106,7 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 ### 漫游交通
 
-[试驾惠灵顿车流](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.286,174.776)。单机全国漫游的「交通流量」默认自动，出发频率随时段、降雨和周边道路密度变化。可用网址参数 `traffic=live`、`auto`、`off`、`light`、`normal`、`busy` 复测。封闭赛道和联机比赛沿用独立对手设置。
+[试驾惠灵顿车流](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.286,174.776)。单机全国漫游的「交通流量」默认自动，出发频率随时段、降雨和周边道路密度变化。可用网址参数 `traffic=live`、`auto`、`off`、`light`、`normal`、`busy` 复测。封闭赛道和联机比赛沿用独立对手设置。
 
 单机「实况」读取 [NZTA 的历史年平均日交通量和当前道路事件](src/js/infrastructure/live-environment.mjs)，用于估算路段繁忙程度、延误和封路。画面里的车辆与行程由游戏生成，不能据此推断现实中某辆车的位置或当前道路的准确车数。
 
@@ -123,7 +124,7 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 NPC 从车库的已登记原型中抽取，与玩家共用车身和车轮。新增车辆时应同步更新 `CAR_ORDER`、`CAR_PROTO`、`CAR_SPECS`、`CAR_SHAPES` 和 `trafficValues`。车价只影响出现概率。单机全图独立行程的目标数量在关闭、稀疏、正常、繁忙时分别为 0、1024、4096、8192，受路网规模限制。单机附近最多 64 辆按详细车道轨迹行驶，手机模式最多 32 辆。[碰撞候选](src/js/application/player-motion.js)按附近车辆筛选，转动镜头不会让背后的车失去碰撞。
 
-本地构建后，可用 Playwright 运行 `SITE=http://127.0.0.1:8147 node tests/nz-highways-web.mjs` 复测 SH1、SH2 路段。脚本在关闭车流的环境下检查实际到达、越界、碰撞、侧滑、离地和复位。可指定路段名，例如 `napier transmission`，用 `FLEET=mt03,monkey125,mc22` 选车，用 `MODES=dry,wet,rain,snow` 选择干地、湿地、旧胎途中遇雨或积雪，用 `LEVELS=0,1,2,3` 对比手动辅助档位。
+本地构建后，可用 Playwright 运行 `SITE=http://127.0.0.1:8137 node tests/nz-highways-web.mjs` 复测 SH1、SH2 路段。脚本在关闭车流的环境下检查实际到达、越界、碰撞、侧滑、离地和复位。可指定路段名，例如 `napier transmission`，用 `FLEET=mt03,monkey125,mc22` 选车，用 `MODES=dry,wet,rain,snow` 选择干地、湿地、旧胎途中遇雨或积雪，用 `LEVELS=0,1,2,3` 对比手动辅助档位。
 
 附近 NPC 靠左行驶，按地图中的车道、限速、转向限制、信号灯和停让标志行驶，限速缺失时按道路等级估算。各车还受游戏车型速度上限约束（原木车 89、奶罐车 85、运畜车、厢式货车和房车 90、中巴 80、农场拖拉机 25 km/h）。[车辆设计规范](reference/车辆设计规范.md)列出底盘、尺寸、配胎和资料来源。车流根据路线和时段分配车型，原木车与运畜车走乡村，厢式货车集中在城市干道，奶罐车在清晨乡村班次出没，房车偏爱旅游公路，拖拉机只从乡村支路出发。巴士按[游戏模拟班表](src/js/world/road-network/traffic-schedule.mjs) 在两端站点间定时发班（高峰约 10 分钟、平峰 20 分钟、晚间 30 分钟），沿走向约每 480 m 设站。班距参考当地线路，游戏没有接入运营商逐班到站数据。远处行程只做简化推进。安装新版游戏时需同步更新 `maps/nz-streets.gz`，可只运行 `streets --offline`。使用 `node --test tests/nz-pilot.test.mjs tests/nz-passing.test.mjs tests/nz-traffic.test.mjs tests/nz-streets.test.mjs tests/vehicle-windows.test.mjs` 检查驾驶与车型。启动本地站后，安装了 Playwright 和 Chrome 的机器可运行 `python3 tests/nz-traffic-web.py --drive --seconds 300` 检查九个地点、车流开关和移动端布局。
 
@@ -155,7 +156,7 @@ REPLAY=1 node .map-cache/bench/nz-drive-bench.mjs .zcode-site/stage-wellington .
 tools/nz-build-all.sh --strict
 ```
 
-要继续测量新路段，在命令末尾加 `--expand 8`，每次最多新增 8 个符合条件的图块。生成器只从航拍中提取最上层可见路面的宽度和标线，遮挡或证据不足时保留原值。可试驾 [Transmission Gully 双向道路](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.001504,174.963414) 和 [Tauranga 的 Takitimu Drive 桥面](http://127.0.0.1:8147/?stage=nz-bay-of-plenty&drive=manual&autostart=1&at=-37.675214,176.166763)。
+要继续测量新路段，在命令末尾加 `--expand 8`，每次最多新增 8 个符合条件的图块。生成器只从航拍中提取最上层可见路面的宽度和标线，遮挡或证据不足时保留原值。可试驾 [Transmission Gully 双向道路](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.001504,174.963414) 和 [Tauranga 的 Takitimu Drive 桥面](http://127.0.0.1:8137/?stage=nz-bay-of-plenty&drive=manual&autostart=1&at=-37.675214,176.166763)。
 
 在已完成全国更新的工作区，可离线查看测绘进度、查询指定坐标的高程来源并校验派生包。需要分发时再运行 `$PY tools/nz_map.py release` 导出地图 ZIP。
 
@@ -166,13 +167,13 @@ $PY tools/nz_map.py inspect --around -41.001504 174.963414
 $PY tools/nz_map.py verify
 ```
 
-[NZ Map Builder 使用说明](tools/nz-map-builder.md)包含独立 Mac 工具、按坐标测量、缓存清理、分区续建和地图包校验。它从 OSM、LINZ 航拍与 LiDAR 离线提取道路和建筑信息，游戏只需要生成的地图包。准备好本地包后可试驾 [Lower Hutt](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.210789,174.911159)、[Wellington 山坡](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.298619,174.784293)、[Auckland 郊区](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.882192,174.753035) 和 [Christchurch](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.528509,172.6599)。
+[NZ Map Builder 使用说明](tools/nz-map-builder.md)包含独立 Mac 工具、按坐标测量、缓存清理、分区续建和地图包校验。它从 OSM、LINZ 航拍与 LiDAR 离线提取道路和建筑信息，游戏只需要生成的地图包。准备好本地包后可试驾 [Lower Hutt](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.210789,174.911159)、[Wellington 山坡](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.298619,174.784293)、[Auckland 郊区](http://127.0.0.1:8137/?stage=nz-auckland&drive=manual&autostart=1&at=-36.882192,174.753035) 和 [Christchurch](http://127.0.0.1:8137/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.528509,172.6599)。
 
 ### 新西兰沿路高程与远景
 
 全国卫星版按车辆位置获取 [Toitū Te Whenua LINZ](https://www.linz.govt.nz/data/linz-data-service) 的 NZ DEM 1m 八米概览，缺测像素用 NZ Contour DEM 8m 补充。原始高程依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可重投影、插值并量化。各等级公路和支路共用索引，首次读取后缓存在浏览器。网络不可用时保留本地测绘和区域底图。远景根据周边建筑、道路密度、地形遮挡与画质调整，雨雾仍限制能见度。
 
-全国和单区基础路网重建时，生成器沿隧道两端的道路自动测量引道，从 LINZ 1 米数据生成 2.5 米地表网格。洞内坡度根据两端外推标高估算。可复测 [Homer 西口](http://127.0.0.1:8147/?stage=nz-southland&drive=manual&autostart=1&at=-44.763317,167.973160) 与 [Mount Cook Road](http://127.0.0.1:8147/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.970033,170.130112)。[Huka 停车场](http://127.0.0.1:8147/?stage=nz-waikato&drive=manual&autostart=1&at=-38.650322,176.087898) 的手绘车道、景观与路侧规则单独保存在游戏源码中，详见[地图生成说明](tools/nz-map.md)。
+全国和单区基础路网重建时，生成器沿隧道两端的道路自动测量引道，从 LINZ 1 米数据生成 2.5 米地表网格。洞内坡度根据两端外推标高估算。可复测 [Homer 西口](http://127.0.0.1:8137/?stage=nz-southland&drive=manual&autostart=1&at=-44.763317,167.973160) 与 [Mount Cook Road](http://127.0.0.1:8137/?stage=nz-canterbury&drive=manual&autostart=1&at=-43.970033,170.130112)。[Huka 停车场](http://127.0.0.1:8137/?stage=nz-waikato&drive=manual&autostart=1&at=-38.650322,176.087898) 的手绘车道、景观与路侧规则单独保存在游戏源码中，详见[地图生成说明](tools/nz-map.md)。
 
 在完成全国更新且保留生成缓存的工作区运行以下检查。索引审计检查图块是否存在，像素审计读取每个采样点的实际来源。坡度检查再按游戏使用的路面复核疑点。详见[报告字段和复查方法](tools/nz-map-builder.md#如何读报告)。
 

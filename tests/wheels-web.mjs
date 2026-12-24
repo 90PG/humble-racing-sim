@@ -23,7 +23,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
  });
  const shot=async suffix=>page.screenshot({path:folder+'/garage-'+width+suffix+'.png'});
  try{
-  await page.goto((process.env.SITE||'http://127.0.0.1:8147')+'/?stage=nz-wellington&imagery=0&lang='+lang+'&fast=1&traffic=off&drive=manual',{waitUntil:'domcontentloaded'});
+  await page.goto((process.env.SITE||'http://127.0.0.1:8137')+'/?stage=nz-wellington&imagery=0&lang='+lang+'&fast=1&traffic=off&drive=manual',{waitUntil:'domcontentloaded'});
   async function open(){
     await page.waitForSelector('#boot.hidden',{state:'attached',timeout:65000});
     await customizeHomeCar(page,'e90');

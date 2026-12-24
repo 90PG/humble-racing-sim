@@ -5,7 +5,7 @@ const browser=await chromium.launch({
   ...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),
   args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist']
 });
-const url=new URL(process.env.SITE||'http://127.0.0.1:8147/');
+const url=new URL(process.env.SITE||'http://127.0.0.1:8137/');
 url.search=new URLSearchParams({car:'c6z06',drive:'manual',traffic:'off',weather:'dry',light:'day',imagery:0,fast:1,q:'medium'});
 const page=await browser.newPage({viewport:{width:1440,height:920},locale:'zh-CN'});
 const errors=[];

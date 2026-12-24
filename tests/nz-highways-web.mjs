@@ -1,5 +1,5 @@
 // Use a local NZ build and Playwright. Optional arguments select individual sections.
-// SITE=http://127.0.0.1:8147 node tests/nz-highways-web.mjs taupo remutaka
+// SITE=http://127.0.0.1:8137 node tests/nz-highways-web.mjs taupo remutaka
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
@@ -148,7 +148,7 @@ function driveSection({route,id,mode,level,trace,fps}){
   for(const k of Object.keys(result))if(typeof result[k]==='number')result[k]=+result[k].toFixed(3);
   return {result,frames};
 }
-const site=process.env.SITE||'http://127.0.0.1:8147/';
+const site=process.env.SITE||'http://127.0.0.1:8137/';
 const browser=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:process.env.CHANNEL||'chromium'}),
   args:['--enable-gpu','--use-angle=metal']});
 const ids=(process.env.FLEET||'c6z06,mt03').split(',');

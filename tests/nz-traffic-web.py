@@ -559,7 +559,7 @@ if __name__ == "__main__":
     parser.add_argument("--executable-path", help="Use an existing local browser executable")
     parser.add_argument("--timeout-ms", type=int, default=90000)
     parser.add_argument("--quality", choices=["low", "medium", "high"], default="high")
-    parser.add_argument("--url", default="http://127.0.0.1:8147")
+    parser.add_argument("--url", default="http://127.0.0.1:8137")
     parser.add_argument("--out", type=Path, default=Path(".map-cache/traffic-test"))
     parser.add_argument("--cases", nargs="+", choices=CASES)
     parser.add_argument("--seconds", type=int, default=120)

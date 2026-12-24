@@ -31,7 +31,7 @@ function menuShow(which){
   if(open){
     const screen=$(`${which}-screen`);
     const preferred=which==='home'&&homeTab==='school'?screen.querySelector('.home-tabs .on'):
-      which==='home'?$('home-start'):screen.querySelector('.btn.primary');
+      which==='home'?screen.querySelector('.home-mode-nav button[aria-pressed="true"]'):screen.querySelector('.btn.primary');
     const target=preferred?.getClientRects().length?preferred:overlayFocusables(screen)[0];
     target?.focus({preventScroll:true});
   }
@@ -171,7 +171,8 @@ function closeHomeGarage(reveal=true){
   if(driveGarage){closeDriveGarage();return}
   if($('menu').classList.contains('open')&&!$('home-screen').classList.contains('hidden')){
     renderHome(reveal);
-    const target=(previous&&carBrowserButton($('home-cars'),previous,'home-custom'))||$('home-cars').querySelector('.home-card.on .hc-pick');
+    const target=homeBrowsing?((previous&&carBrowserButton($('home-cars'),previous,'home-custom'))||$('home-cars').querySelector('.home-card.on .hc-pick')):
+      $('home-view-main').querySelector('[data-hero="customize"]');
     target?.focus({preventScroll:true});
   }
 }
@@ -452,20 +453,30 @@ function stageThumb(i,mark=null){
       const [x0,z0,x1,z1]=bounds;
       const scale=Math.min(216/(x1-x0),112/(z1-z0)),ox=120-(x0+x1)*scale*.5,oz=67.5-(z0+z1)*scale*.5;
       ctx.lineJoin='round';ctx.lineCap='round';
-      if(nz && rings.length){
-        ctx.fillStyle='#25495c';ctx.fillRect(0,0,240,135);
-      }
+      // Region maps are cutouts: preserve alpha outside their land outlines.
+      // Circuit and city thumbnails without an outline retain their backdrop.
+      const transparentLand=!!s.nation&&rings.length>0;
+      if(transparentLand)ctx.clearRect(0,0,240,135);
       for(const o of rings){
           ctx.beginPath();
           ctx.moveTo(o[0]*scale+ox,o[1]*scale+oz);
           for(let k=2;k<o.length;k+=2)ctx.lineTo(o[k]*scale+ox,o[k+1]*scale+oz);
           ctx.closePath();
-          if(nz){ctx.fillStyle='#537260';ctx.fill()}
+          if(transparentLand){ctx.fillStyle=nz?'#537260':thumbShade(s.fog[0],.72);ctx.fill()}
           // 暗描边托住浅色区界，避免复杂拐点在卡片尺寸下发虚或出现尖刺。
           ctx.strokeStyle='rgba(8,18,23,.72)';ctx.lineWidth=nz ? (trail ? .9 : 1.9) : 2.8;ctx.stroke();
           ctx.strokeStyle=nz?'#b9dacc':'#91a79e';ctx.lineWidth=nz ? (trail ? .42 : .9) : 1.05;ctx.stroke();
       }
       ctx.lineCap='round';
+      if(transparentLand){
+        ctx.save();ctx.beginPath();
+        for(const o of rings){
+          ctx.moveTo(o[0]*scale+ox,o[1]*scale+oz);
+          for(let k=2;k<o.length;k+=2)ctx.lineTo(o[k]*scale+ox,o[k+1]*scale+oz);
+          ctx.closePath();
+        }
+        ctx.clip();
+      }
       const previews=js.length?js.flatMap(j=>j.preview||[]):api.preview;
       // 预览包保留 rank 3–5 的支路；按层级先细后粗绘制，补足大区缩略图的路网密度，
       // 同时让支路退到区界和主路后面，不把浅色底图压成一团。
@@ -480,6 +491,7 @@ function stageThumb(i,mark=null){
         else{ctx.strokeStyle=rank===2?'#d6d2bd':'#f4edda';ctx.lineWidth=rank===2 ? .8 : 1.05}
         ctx.stroke();
       }
+      if(transparentLand)ctx.restore();
       if(mark&&nz){
         const px=mark.x*scale+ox,pz=mark.z*scale+oz;
         ctx.beginPath();ctx.arc(px,pz,5,0,Math.PI*2);
@@ -673,7 +685,127 @@ function syncHomePreview(){
   button.hidden=!!CAR_SPECS[settings.car]?.bicycle;
   button.disabled=button.hidden||params.has('noaudio');
 }
+// A small, controller-friendly hub keeps the existing location and garage tools intact.
+let homeMode='location',homeBrowsing=false;
+function setHomeMode(mode, focusContent=false){
+  homeMode=mode;homeBrowsing=false;
+  const main=$('home-view-main');
+  main.dataset.homeMode=mode;main.dataset.browsing='false';
+  const back=main.querySelector('[data-home-back]');if(back)back.hidden=true;
+  main.querySelectorAll('.home-mode-nav [data-home-mode]').forEach(button=>{
+    const active=button.dataset.homeMode===mode;
+    button.classList.toggle('on',active);button.setAttribute('aria-pressed',String(active));
+  });
+  syncHomeHero();
+  if(focusContent){
+    const panel=mode==='setup'?main.querySelector('.home-setup'):main.querySelector('.home-hero-actions');
+    overlayFocusables(panel)[0]?.focus({preventScroll:true});
+  }
+}
+function syncHomeHero(){
+  const hero=document.querySelector('.home-hero');if(!hero)return;
+  const isCar=homeMode==='garage',image=hero.querySelector('img');
+  const source=$(isCar?'home-start-car':'home-start-track');
+  const canvas=hero.querySelector('.hero-car-spin');
+  if(isCar){
+    image.src=source?.src||'';canvas.hidden=false;
+    const live=startHomeCarPreview(settings.car,canvas);
+    image.hidden=live;canvas.hidden=!live;
+  }else{
+    pauseHomeCarPreview();canvas.hidden=true;image.hidden=false;image.src=source?.src||'';
+  }
+  hero.querySelector('.hero-kicker').textContent=t(isCar?'garage.title':'home.section.track');
+  hero.querySelector('.hero-name').textContent=$(isCar?'home-car-name':'home-stage-name')?.textContent||'';
+  hero.querySelector('.hero-detail').textContent=$(isCar?'home-car-detail':'home-stage-detail')?.textContent||'';
+  hero.querySelector('[data-hero="browse"]').textContent=t(isCar?'garage.selectCar':'home.browseLocations');
+  hero.querySelector('[data-hero="customize"]').textContent=t('garage.customize');
+  hero.querySelector('[data-hero="customize"]').hidden=!isCar;
+  hero.querySelector('.hero-category').hidden=!isCar;
+  hero.querySelector('.hero-brand').hidden=!isCar;
+  hero.querySelector('.hero-brand-label').textContent=t('cars.view.make');
+  hero.querySelector('.hero-category-label').textContent=t('cars.body');
+  hero.querySelector('[data-hero="brand"]').textContent=carCriteria.make&&carCriteria.make!=='all'?t('cars.make.'+carCriteria.make):t('menu.carfilter.all');
+  hero.querySelector('[data-hero="category"]').textContent=carCriteria.body&&carCriteria.body!=='all'?t('cars.body.'+carCriteria.body):t('menu.carfilter.all');
+  hero.querySelector('.hero-instructions').textContent=t(isCar?'home.carNavHint':'home.placeNavHint');
+  hero.querySelector('.hero-orbit-hint').textContent=isCar?t('home.orbitHint'):'';
+  hero.querySelector('[data-hero="previous"]').setAttribute('aria-label',t('home.previous'));
+  hero.querySelector('[data-hero="next"]').setAttribute('aria-label',t('home.next'));
+}
+function cycleHomeCar(delta){
+  const cars=carMatches().results.map(car=>car.id);if(!cars.length)return;
+  const index=cars.indexOf(settings.car);
+  const next=index<0?(delta>0?0:cars.length-1):(index+delta+cars.length)%cars.length;
+  chooseHomeCar(cars[next],null,false);
+}
+function cycleHomeBrand(delta){
+  const counts=carMatches().counts.make;
+  const makes=['all',...new Set(CAR_ORDER.map(id=>RallyRuntime.CAR_CATALOG[id]?.make).filter(make=>make&&counts[make]>0))];
+  const index=Math.max(0,makes.indexOf(carCriteria.make||'all'));
+  carCriteria.make=makes[(index+delta+makes.length)%makes.length];
+  const cars=carMatches().results;
+  if(cars.length&&!cars.some(car=>car.id===settings.car))chooseHomeCar(cars[0].id,null,false);
+  else renderHome();
+}
+function cycleHomeCategory(delta){
+  const counts=carMatches().counts.body;
+  const bodies=['all',...new Set(CAR_ORDER.map(id=>RallyRuntime.CAR_CATALOG[id]?.body).filter(body=>body&&counts[body]>0))];
+  const index=Math.max(0,bodies.indexOf(carCriteria.body||'all'));
+  carCriteria.body=bodies[(index+delta+bodies.length)%bodies.length];
+  const cars=carMatches().results;
+  if(cars.length&&!cars.some(car=>car.id===settings.car))chooseHomeCar(cars[0].id,null,false);
+  else renderHome();
+}
+function leaveHomeBrowser(){
+  homeBrowsing=false;const main=$('home-view-main');main.dataset.browsing='false';
+  main.querySelector('[data-home-back]').hidden=true;
+  syncHomeHero();
+  main.querySelector('[data-hero="browse"]')?.focus({preventScroll:true});
+}
+function setupHomeModes(){
+  const main=$('home-view-main');
+  if(main.querySelector('.home-mode-nav'))return;
+  const nav=document.createElement('nav');nav.className='home-mode-nav';nav.setAttribute('aria-label',t('home.aria'));
+  nav.innerHTML='<button type="button" data-home-mode="location"></button><button type="button" data-home-mode="garage"></button><button type="button" data-home-mode="setup"></button><button type="button" data-home-back hidden></button>';
+  nav.querySelector('[data-home-back]').addEventListener('click',e=>{e.stopPropagation();leaveHomeBrowser()});
+  nav.addEventListener('focusin',e=>{const b=e.target.closest('[data-home-mode]');if(b&&b.dataset.homeMode!==homeMode)setHomeMode(b.dataset.homeMode)});
+  nav.addEventListener('click',e=>{const b=e.target.closest('[data-home-mode]');if(b)setHomeMode(b.dataset.homeMode,true)});
+  const hero=document.createElement('section');hero.className='home-hero';
+  hero.innerHTML='<div class="hero-image"><img alt=""><canvas class="hero-car-spin" aria-hidden="true" hidden></canvas></div><div class="hero-copy"><small class="hero-kicker"></small><div class="hero-brand" hidden><span class="hero-brand-label"></span><button type="button" data-hero="brand-prev" aria-label="‹">‹</button><button type="button" data-hero="brand"></button><button type="button" data-hero="brand-next" aria-label="›">›</button></div><div class="hero-category" hidden><span class="hero-category-label"></span><button type="button" data-hero="category-prev" aria-label="‹">‹</button><button type="button" data-hero="category"></button><button type="button" data-hero="category-next" aria-label="›">›</button></div><h2 class="hero-name"></h2><p class="hero-detail"></p><div class="home-hero-actions"><button type="button" data-hero="previous">‹</button><button type="button" data-hero="next">›</button><button type="button" data-hero="browse"></button><button type="button" data-hero="customize"></button></div><p class="hero-instructions"></p><p class="hero-orbit-hint"></p></div>';
+  hero.addEventListener('click',e=>{
+    const action=e.target.closest('[data-hero]')?.dataset.hero;if(!action)return;
+    e.stopPropagation();
+    if(action==='browse'){
+      homeBrowsing=true;main.dataset.browsing='true';main.querySelector('[data-home-back]').hidden=false;
+      const panel=$(homeMode==='garage'?'home-car-browser':'nz-picker');
+      const items=overlayFocusables(panel);(items.find(b=>b.classList.contains('on'))||items[0])?.focus({preventScroll:true});return;
+    }
+    if(action==='customize'){openHomeGarage(settings.car);return}
+    if(action.startsWith('brand')){cycleHomeBrand(action==='brand-prev'?-1:1);hero.querySelector('[data-hero="brand"]')?.focus({preventScroll:true});return}
+    if(action.startsWith('category')){cycleHomeCategory(action==='category-prev'?-1:1);hero.querySelector('[data-hero="category"]')?.focus({preventScroll:true});return}
+    const delta=action==='next'?1:-1;
+    if(homeMode==='garage'){
+      cycleHomeCar(delta);
+    }else{
+      const buttons=[...$('home-stages').querySelectorAll('[data-nz-region]')];
+      const i=buttons.findIndex(b=>b.classList.contains('on'));
+      buttons[(i+delta+buttons.length)%buttons.length]?.click();
+    }
+    hero.querySelector(`[data-hero="${action}"]`)?.focus({preventScroll:true});
+  });
+  $('home-start-track').addEventListener('load',()=>{if(homeMode!=='garage')syncHomeHero()});
+  main.prepend(hero);main.prepend(nav);
+}
 function renderHome(revealSelection=false, previousButton=null, restoreFocus=false){
+  setupHomeModes();
+  const modeNav=$('home-view-main').querySelector('.home-mode-nav');
+  modeNav.querySelector('[data-home-mode=location]').textContent=t('home.section.track');
+  modeNav.querySelector('[data-home-mode=garage]').textContent=t('garage.title');
+  modeNav.querySelector('[data-home-mode=setup]').textContent=t('home.departure');
+  $('home-setup-title').textContent=t('home.departureReview');
+  modeNav.querySelector('[data-home-back]').textContent=t('home.back');
+  const wasBrowsing=homeBrowsing;
+  setHomeMode(homeMode);
+  if(wasBrowsing){homeBrowsing=true;$('home-view-main').dataset.browsing='true';modeNav.querySelector('[data-home-back]').hidden=false}
   const raceOn=homeTab==='race';
   $('home-view-main').classList.toggle('hidden',!raceOn);
   $('home-view-lessons').classList.toggle('hidden',raceOn);
@@ -730,6 +862,7 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
 
   // 车流/车辆区不变；赛道选择完全交给出发地选择器（532），旧页签与横向卡片行已退役
   renderHomeCars(revealSelection);
+  syncHomeHero();
   if(restoreFocus&&(previousButton?.dataset.homeCar||previousButton?.dataset.carFamily)){
     carBrowserButton($('home-cars'),settings.car,'home-car')?.focus({preventScroll:true});
   }

@@ -113,7 +113,7 @@ ZCode 包复用 16 个地区包里的道路。构建时按原有空间分片规�
 
 ```sh
 SITE=http://127.0.0.1:8148/ node tests/nz-dem-web.mjs
-SITE=http://127.0.0.1:8147/ node tests/nz-dem-web.mjs --local
+SITE=http://127.0.0.1:8137/ node tests/nz-dem-web.mjs --local
 ```
 
 [新西兰站](https://nz-satellite-59uw.zai.site)的发车卡按「索引注册+包在场」入册（061-japan.js 尾部）。
@@ -182,7 +182,7 @@ node build.js
 
 ### Remutaka 和 Piha 的路面高程
 
-[SH2 翻山段](http://127.0.0.1:8147/?stage=nz-wellington&drive=manual&autostart=1&at=-41.10916,175.26912) 从 Main Road North 接到 Featherston 的 Ludlam Street，主线约 22.3 公里，另含分向桥另一幅的 229 米。[Piha Road 和 Seaview Road](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96050,174.47733) 从 Scenic Drive 至 Marine Parade North，约 15.2 公里。
+[SH2 翻山段](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.10916,175.26912) 从 Main Road North 接到 Featherston 的 Ludlam Street，主线约 22.3 公里，另含分向桥另一幅的 229 米。[Piha Road 和 Seaview Road](http://127.0.0.1:8137/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96050,174.47733) 从 Scenic Drive 至 Marine Parade North，约 15.2 公里。
 
 生成器沿 OpenStreetMap 中心线每米读取 [LINZ NZ DEM 1 m](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/new-zealand/new-zealand/dem_1m/2193/collection.json)（CC BY 4.0）。在路堑里，中心线可能偏到山坡上，横向最多搜索 12 米，选取靠近中心且横坡合理的 4 米宽断面。按连续里程拟合纵坡，跨越道路编号和惠灵顿城区边界。桥下裸地和两处经 NZ DSM 1 m 确认的沟槽由两侧引道推算。结果是路面纵剖面的估计，无法分辨单个坑洼或补丁。
 
@@ -201,7 +201,7 @@ node harness/wellington-seams.js --hills
 | SH2 Remutaka | 31.0 | 11.6 | 4.8 |
 | Piha Road 和 Seaview Road | 30.1 | 9.7 | 7.9 |
 
-Piha 在 `-36.96050,174.47733` 原有约 80 厘米的局部隆起，1 米数据表明此处持续下坡。在 [另一处弯道](http://127.0.0.1:8147/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96783,174.49328)，中线及左右各 1 米处的断面都支持约 18 至 19 厘米的凸起，拟合后保留约 19 厘米。
+Piha 在 `-36.96050,174.47733` 原有约 80 厘米的局部隆起，1 米数据表明此处持续下坡。在 [另一处弯道](http://127.0.0.1:8137/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96783,174.49328)，中线及左右各 1 米处的断面都支持约 18 至 19 厘米的凸起，拟合后保留约 19 厘米。
 
 ### 独立地标地形
 

@@ -140,6 +140,45 @@ function moveOverlayFocus(direction){
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement,index=items.indexOf(active);
   if(index<0){focusOverlayElement(items[0]);return true}
+  const nav=active.closest('.home-mode-nav');
+  if(nav&&active.matches('[data-home-mode]')){
+    const buttons=[...nav.querySelectorAll('[data-home-mode]')],i=buttons.indexOf(active);
+    if(direction==='left'||direction==='right'){
+      focusOverlayElement(buttons[(i+(direction==='left'?-1:1)+buttons.length)%buttons.length]);return true;
+    }
+    if(direction==='down'){setHomeMode(homeMode,true);return true}
+  }
+  if(homeMode==='garage'&&!homeBrowsing&&active.closest('.home-hero')){
+    const action=active.dataset.hero;
+    if(action==='previous'||action==='next'){
+      if(direction==='left'||direction==='right'){cycleHomeCar(direction==='left'?-1:1);return true}
+      if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="category"]'));return true}
+      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="browse"]'));return true}
+    }
+    if(action==='browse'||action==='customize'){
+      if(direction==='left'||direction==='right'){
+        focusOverlayElement(root.querySelector(direction==='left'?'[data-hero="browse"]':'[data-hero="customize"]'));return true;
+      }
+      if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="previous"]'));return true}
+    }
+    if(action?.startsWith('brand')){
+      if(direction==='left'||direction==='right'){cycleHomeBrand(direction==='left'?-1:1);return true}
+      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="category"]'));return true}
+      if(direction==='up'){focusOverlayElement(root.querySelector('[data-home-mode="garage"]'));return true}
+    }
+    if(action?.startsWith('category')){
+      if(direction==='left'||direction==='right'){cycleHomeCategory(direction==='left'?-1:1);return true}
+      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="previous"]'));return true}
+      if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="brand"]'));return true}
+    }
+  }
+  // Keep left/right within departure controls instead of jumping to the header.
+  const setup=active.closest('#home-view-main .home-setup');
+  if(setup&&(direction==='left'||direction==='right')){
+    const controls=overlayFocusables(setup),i=controls.indexOf(active);
+    const next=controls[i+(direction==='left'?-1:1)];
+    if(next){focusOverlayElement(next);return true}
+  }
   const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
   const horizontal=direction==='left'||direction==='right',sign=direction==='left'||direction==='up'?-1:1;
   let best=null,bestScore=Infinity;
@@ -426,6 +465,12 @@ function backFromUI(){
   if(netPanelOpen()){closeNetPanel();return true}
   if($('panel').classList.contains('open')){closePanel();return true}
   if(game.race.state==='title'){
+    const main=$('home-view-main');
+    if(homeBrowsing){leaveHomeBrowser();return true}
+    if(!main.classList.contains('hidden')&&main.contains(document.activeElement)&&!document.activeElement.closest('.home-mode-nav')){
+      main.querySelector('.home-mode-nav button[aria-pressed="true"]')?.focus({preventScroll:true});
+      return true;
+    }
     if(game.audio.isPreviewing())game.audio.stopPreview();
     return true;
   }
@@ -466,7 +511,8 @@ function handleShortcuts(){
     if(game.input.consume('KeyM'))toggleMute();
     if(game.input.consume('KeyH')){$('panel').classList.contains('open')?closePanel():openPanel();return}
     if($('panel').classList.contains('open'))return;
-    if(homeTab==='race'&&(game.input.consume('Enter')||game.input.consume('NumpadEnter')))startHomeRace();
+    // Confirm belongs to the focused control; starting is an explicit menu action.
+    game.input.consume('Enter');game.input.consume('NumpadEnter');
     return;
   }
   if(overlaySurface()){

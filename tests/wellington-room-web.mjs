@@ -25,7 +25,7 @@ try{
   for(const point of points){
     if(selected.size&&!selected.has(point.id)&&!(selected.has('I')&&point.id.startsWith('I-')))continue;
     const [longitude,latitude]=toGeo(point.position.x,-point.position.z,WELLINGTON_ROOM.projection);
-    const url=new URL(process.env.SITE||'http://127.0.0.1:8147');
+    const url=new URL(process.env.SITE||'http://127.0.0.1:8137');
     url.search=new URLSearchParams({stage:'nz-wellington',drive:'manual',autostart:'1',fast:'1',
       at:latitude+','+longitude,imagery:'0',traffic:'off',q:'low',light:'day',weather:'dry'});
     const drive=point.id==='I-turn'&&process.env.BOUNDARY_DRIVE==='1';

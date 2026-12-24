@@ -71,7 +71,7 @@ try{
       return result.fp;
     };
     try{
-      await page.goto((process.env.SITE??'http://127.0.0.1:8147')+'/?stage=nz-wellington&imagery=0&car=gt86&lang='+lang+
+      await page.goto((process.env.SITE??'http://127.0.0.1:8137')+'/?stage=nz-wellington&imagery=0&car=gt86&lang='+lang+
         '&fast=1&traffic=off&drive=manual',{waitUntil:'domcontentloaded'});
       await boot();
       const baseline=()=>page.evaluate(()=>JSON.stringify([settings.setup,settings.upgrades,settings.carColor]));

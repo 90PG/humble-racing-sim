@@ -2,7 +2,7 @@
 
 游戏编号 `fd2`，ABA-FD2 前期四门三厢、冠军白、带空调、前驱 6MT。使用独立的 [Blender 工程](docs/FD2.blend)和[游戏网格](../../../src/js/simulation/vehicle-dynamics/fd2-mesh.mjs)。本地调研目录记录过旧版撤回，本次从四视线稿重建。没有可用的旧版装配网格。
 
-[四视叠图](checks/model-overlay.png) · [转动光源](checks/model-light.png) · [取点脚本](docs/model.py) · [本地试驾](http://127.0.0.1:8147/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)
+[四视叠图](checks/model-overlay.png) · [转动光源](checks/model-light.png) · [取点脚本](docs/model.py) · [本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)
 
 ![游戏装配网格的前后斜视图](checks/model-quarters.png)
 

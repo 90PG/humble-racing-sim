@@ -1,5 +1,5 @@
-// Build .map-cache/browser-smoke.html and serve it on SITE, then run with Playwright.
-// SITE=http://127.0.0.1:8147/browser-smoke.html node tests/controls-web.mjs
+// Run against the local preview; SITE can override the URL.
+// SITE=http://127.0.0.1:8137/ node tests/controls-web.mjs
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -19,7 +19,7 @@ async function run(width,height){
     window.__padButton=(index,value=1)=>{pad.buttons[index].value=value;pad.buttons[index].pressed=value>.5};
     window.__padAxis=(index,value)=>{pad.axes[index]=value};
   });
-  const url=new URL(process.env.SITE||'http://127.0.0.1:8147/browser-smoke.html');
+  const url=new URL(process.env.SITE||'http://127.0.0.1:8137/');
   url.searchParams.set('lang','zh');url.searchParams.set('traffic','off');url.searchParams.set('imagery','0');
   const boot=async()=>{
     await page.waitForSelector('#boot.hidden',{state:'attached',timeout:80000});
@@ -31,7 +31,7 @@ async function run(width,height){
   };
   try{
     await page.goto(url.href,{waitUntil:'domcontentloaded'});await boot();
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'home-start');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.homeMode),'location');
     assert.equal(await page.locator('.home-controls').count(),1);
     await page.keyboard.press('h');await page.waitForSelector('#panel.open');
     if(width===1280){
@@ -62,7 +62,11 @@ async function run(width,height){
       await page.waitForSelector('.pad-figure-generic');
     }
     await tap(1);assert.equal(await page.locator('#panel.open').count(),0);
-    await tap(0); // 主菜单 A 确认；真实赛道可能需要先完成预热。
+    await page.locator('button[data-home-mode="setup"]').focus();
+    await tap(0); // 进入出发准备
+    if(await page.evaluate(()=>document.activeElement.id)!=='home-start')await tap(15); // 移到出发按钮
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'home-start');
+    await tap(0); // 确认出发；地图可能需要先加载。
     await page.waitForFunction(()=>['countdown','racing'].includes(window.__RALLY.race.state),null,{timeout:80000});
     await page.keyboard.press('h');await page.waitForSelector('#panel.open');
     assert.equal(await page.locator('[data-pad-remap]').count(),22);
@@ -94,6 +98,7 @@ async function run(width,height){
     await tap(1);assert.equal(await page.locator('#panel.open').count(),0);
     const before=await page.evaluate(()=>cameraMode);await tap(2);
     assert.notEqual(await page.evaluate(()=>cameraMode),before);
+    if(!await page.locator('[data-flyout-toggle="view"]').isVisible())await page.locator('#hud-more').click();
     await page.locator('[data-flyout-toggle="view"]').click();await page.waitForSelector('#quick-view:not(.hidden)');
     await page.evaluate(()=>{window.__padButton(7,1);window.__padButton(13,1)});
     await page.waitForTimeout(180);
