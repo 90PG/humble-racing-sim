@@ -836,8 +836,28 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
       const normal=shell.geometry.attributes.normal;
       for(let i=0;i<corners.length;i+=4)normal.setXYZ(corners[i],corners[i+1],corners[i+2],corners[i+3]);
     }
-    const detail=carFacets(parent,carMeshPart(shape.mesh,'trim'),trim);
-    if(shape.trimChart)applyTrimChart(detail,shape.trimChart);
+    const part=carMeshPart(shape.mesh,'trim'),chart=shape.trimChart;
+    if(chart?.decal){
+      // 可摘除的贴花拉花（A3 电影涂装）：贴图三角按图表 faces 拆成独立组打 userData.stripe，
+      // 车库拉花开关整体显隐，摘除后露出底下车漆；其余钣金件留在素组 trim 材质上
+      // （图表素点与 trim 同色，拆分前后无视觉差）。C6 的细节图不拆，整面板照旧贴图。
+      const faces=new Set(chart.faces.map(f=>f[0])),plain=[],mapped=new Map();
+      for(let i=0;i<part.length;i+=9){
+        const tri=part.slice(i,i+9);
+        if(faces.has(i/9))mapped.set(i/9,tri);
+        else plain.push(...tri);
+      }
+      const decal=[];
+      for(const f of chart.faces)decal.push(...mapped.get(f[0])); // 与 faces 同序：重排 UV 面序号
+      // 贴花组先入 shell：车流烘焙的 trim 批次从贴图面板起头（uv 拷贝以 start=0 对齐）
+      const panel=carFacets(parent,decal,trim);
+      applyTrimChart(panel,{...chart,faces:chart.faces.map((f,i)=>[i,...f.slice(1)])});
+      panel.userData.stripe=true;
+      carFacets(parent,plain,trim);
+    }else{
+      const detail=carFacets(parent,part,trim);
+      if(chart)applyTrimChart(detail,chart);
+    }
     return;
   }
   const {body,sill,sideTaper,bumperInset=0,frontSill=sill,frontInset=bumperInset}=shape;

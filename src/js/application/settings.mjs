@@ -155,9 +155,11 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
     // 公交手选运营涂装：白名单外的值与 'auto' 一律回落"按地区自动"（不写键）
     const livery=s.appearance[id]?.livery;
     if(id==='bus'&&(BUS_LIVERY_CHOICES.includes(livery)||livery===BUS_LIVERY_CUSTOM))(d.appearance[id]??={}).livery=livery;
-    // 车身拉花开关：仅条纹车（458 Speciale 蓝白 / Viper 双白）可存"关闭"态；缺省/true 原厂拉花不写键
+    // 车身拉花开关：仅条纹车（458 Speciale 蓝白 / Viper 双白）与贴花涂装车（A3 电影涂装）
+    // 可存"关闭"态；缺省/true 原厂拉花不写键
     const stripes=s.appearance[id]?.stripes;
-    if(stripes===false&&(CAR_SHAPES[id]?.mesh?.white||CAR_SHAPES[id]?.mesh?.blue))(d.appearance[id]??={}).stripes=false;
+    if(stripes===false&&(CAR_SHAPES[id]?.mesh?.white||CAR_SHAPES[id]?.mesh?.blue||
+      CAR_SHAPES[id]?.trimChart?.decal))(d.appearance[id]??={}).stripes=false;
     for(const part of CAR_COLOR_PARTS){
       const hex=s.carColor[id]?.[part];
       if(typeof hex==='string' && CAR_COLOR_RE.test(hex)) (d.carColor[id]??={})[part]=hex.toLowerCase();

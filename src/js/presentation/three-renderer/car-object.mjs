@@ -69,7 +69,7 @@ function makeCar(initialType,lite=false){
   });
 
   const models={};
-  // 车身拉花（458 蓝白条纹 / Viper 双白条纹，userData.stripe 打标的分面组）：
+  // 车身拉花（458 蓝白条纹 / Viper 双白条纹 / A3 电影涂装贴花，userData.stripe 打标的分面组）：
   // 开关存 settings.appearance[type].stripes（false=纯色车身，缺省=原厂拉花）。
   // buildCarDetails 的组挂 shell 下，车库预览/画像克隆天然跟随；引擎盖视角由 exteriorMeshes 循环一并处理。
   const applyStripes=(m,type)=>{

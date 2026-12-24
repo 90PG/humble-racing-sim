@@ -333,9 +333,11 @@ function changeWing(type,style){
   refreshGaragePortraits(type);
 }
 
-// —— 车身拉花开关（458 Speciale 蓝白条纹 / Viper 双白条纹）：外观改装块同款碎片组。
+// —— 车身拉花开关（458 Speciale 蓝白条纹 / Viper 双白条纹 / A3 电影涂装贴花）：外观改装块同款碎片组。
 // 存档只记"关闭"态（settings.appearance[type].stripes=false），开回原厂拉花即删键 ——
-function hasStripes(type){return !!(CAR_SHAPES[type].mesh?.white||CAR_SHAPES[type].mesh?.blue)}
+function hasStripes(type){
+  return !!(CAR_SHAPES[type].mesh?.white||CAR_SHAPES[type].mesh?.blue||CAR_SHAPES[type].trimChart?.decal);
+}
 function stripesControls(type){
   if(!hasStripes(type))return '';
   const off=settings.appearance[type]?.stripes===false;
