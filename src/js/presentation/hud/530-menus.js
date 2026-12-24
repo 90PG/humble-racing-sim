@@ -38,6 +38,7 @@ function menuShow(which){
       const target=preferred?.getClientRects().length?preferred:overlayFocusables(screen)[0];
       target?.focus({preventScroll:true});
     }
+    refreshMenuHints(); // 完赛/主页提示行随当前设备换名
   }
 }
 // 所有入口由 race.pause 保存原状态，地图只负责展示和交互。
@@ -60,6 +61,7 @@ function pauseShow(){
   syncPauseControl();
   syncNzCircuitReturn();
   $('pause-screen').querySelector('.btn')?.focus({preventScroll:true});
+  refreshMenuHints(); // 暂停提示行随当前设备换名
 }
 let panelOpener=null;
 function openPanel(opener=document.activeElement){
@@ -160,6 +162,7 @@ function openHomeGarage(detailType=null,fromVersions=false){
   $('quick-car').querySelector('.car-scroll').scrollTop=garageListScroll;
   if(detailType)showCarDetail(detailType,fromVersions);
   else $('quick-car').focus({preventScroll:true});
+  refreshMenuHints(); // 车库卡片提示行随当前设备换名（开卡时主页被 inert，走不到主页刷新）
 }
 function homeGarageOpen(){return!$('quick-car').classList.contains('hidden')}
 function closeHomeGarage(reveal=true){
@@ -755,19 +758,29 @@ function menuHintText(key){
   return t(key,{confirm:keys.confirm,back:keys.back});
 }
 function refreshMenuHints(){
-  if($('home-screen').classList.contains('hidden'))return;
-  syncHomeHero();
+  // 主页可见才刷新 hero/预览（暂停/完赛时主页隐藏，别惊动车库预览）；键帽与提示行始终同步，
+  // 因为暂停/完赛/车库卡片这些浮层开着时插拔手柄，提示也要即时换名。
+  const homeOpen=!$('home-screen').classList.contains('hidden');
+  if(homeOpen)syncHomeHero();
   syncNavKeyCaps();
   const show=!!homeNavKeys(); // 触屏为主且无手柄：底部按键提示整行收起（屏幕上没有这些键）
-  const hint=$('nz-picker-hint');if(hint){hint.textContent=menuHintText('home.pickerNavHint');hint.hidden=!show}
-  // 车库目录提示：手柄多一条「Y 自定义」（卡片角徽章的直达键），键盘只有选择/返回
-  const carHint=$('car-browser-hint');
-  if(carHint){
+  if(homeOpen){
+    const hint=$('nz-picker-hint');if(hint){hint.textContent=menuHintText('home.pickerNavHint');hint.hidden=!show}
+    // 车库目录提示：手柄多一条「Y 自定义」（卡片角徽章的直达键），键盘只有选择/返回
+    const carHint=$('car-browser-hint');
+    if(carHint){
+      const keys=homeConfirmKeys();
+      carHint.textContent=keys.custom
+        ?t('home.browserNavHintPad',{confirm:keys.confirm,custom:keys.custom,back:keys.back})
+        :t('home.pickerNavHint',{confirm:keys.confirm,back:keys.back});
+      carHint.hidden=!show;
+    }
+  }
+  for(const [id,key] of [['finish-hint','finish.hint'],['pause-hint','pause.hint'],['garage-hint','garage.hint']]){
+    const el=$(id);if(!el)continue;
     const keys=homeConfirmKeys();
-    carHint.textContent=keys.custom
-      ?t('home.browserNavHintPad',{confirm:keys.confirm,custom:keys.custom,back:keys.back})
-      :t('home.pickerNavHint',{confirm:keys.confirm,back:keys.back});
-    carHint.hidden=!show;
+    el.textContent=t(key,{confirm:keys.confirm,back:keys.back});
+    el.hidden=!show;
   }
 }
 // 手柄插拔（含 readPads 为测试桩/提前接管补发的事件）→ hero 与选择器提示跟随家族换名。

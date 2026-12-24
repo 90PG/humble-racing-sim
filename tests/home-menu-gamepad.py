@@ -186,6 +186,8 @@ with sync_playwright() as pw:
     # 轻点 Y（<0.28s）仍直接开自定义
     pad(3)
     assert page.locator('#quick-car:not(.hidden)').count(), 'tap-Y did not open customize'
+    assert page.locator('#garage-hint').is_visible(), 'garage hint missing'
+    assert 'B0' in page.locator('#garage-hint').inner_text()
     pad(1)  # B 收自定义 → 焦点回目录卡片
     assert page.evaluate("!!document.activeElement.closest('#home-cars')"), active()
     pad(4); expect('[data-hero="browse"]')  # LB → 地区页，焦点落 Select region（地区页动作行只剩它）
@@ -258,6 +260,26 @@ with sync_playwright() as pw:
     pad(0)  # 确认即出发
     page.wait_for_function("!document.querySelector('#menu').classList.contains('open')", timeout=60000)
     print('Simulated gamepad: previews, location picker, garage and departure passed')
+    # 暂停页：焦点落「继续比赛」、提示行随设备换名，B=继续比赛
+    page.evaluate('toggleRacePause()')
+    page.wait_for_timeout(300)
+    expect('[data-action="resume"]')
+    phint = page.locator('#pause-hint')
+    assert phint.is_visible() and 'B0' in phint.inner_text(), phint.inner_text()
+    pad(1)
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.getElementById('bigmap').classList.contains('hidden')"), 'B did not resume from pause'
+    # 完赛页：焦点落「再次挑战」、提示行随设备换名，B=返回主菜单（不是开暂停）
+    page.evaluate("game.race.state='finished'")
+    page.evaluate("menuShow('finish')")
+    page.wait_for_timeout(150)
+    expect('#finish-screen [data-action="restart"]')
+    fhint = page.locator('#finish-hint')
+    assert fhint.is_visible() and 'B0' in fhint.inner_text(), fhint.inner_text()
+    pad(1)
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.getElementById('finish-screen').classList.contains('hidden')"), 'B on finish did not leave results'
+    assert page.locator('#home-screen').is_visible(), 'B on finish did not return to menu'
     mobile = browser.new_page(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
     mobile.goto('http://127.0.0.1:8137/?fast=1&noaudio=1', wait_until='domcontentloaded')
     mobile.wait_for_selector('#boot.hidden', state='attached', timeout=90000)

@@ -44,7 +44,7 @@
 #nz-destinations p { grid-column: 1 / -1; font-size: 13px; color: var(--dim); }
 /* 地区信息卡只在主机式宽栏展开（nz-home 媒体块）；提示行显示真实确认/返回键（532 填充） */
 #nz-region-card { display: none; }
-#nz-picker-hint, #car-browser-hint { margin: 8px 2px 0; color: #bdcbd0; font: 700 11px system-ui; }
+#nz-picker-hint, #car-browser-hint, .pad-hint { margin: 8px 2px 0; color: #bdcbd0; font: 700 11px system-ui; }
 @container (max-width: 760px) {
   #nz-picker #home-stages img { display: none; }
   #nz-picker #home-stages button { padding-left: 7px; }

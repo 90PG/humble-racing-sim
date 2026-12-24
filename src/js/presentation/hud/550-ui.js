@@ -519,6 +519,11 @@ function backFromUI(){
     if(dialog.dispatchEvent(event)&&dialog.open)dialog.close();
     return true;
   }
+  if(game.race.state==='finished'&&!$('finish-screen').classList.contains('hidden')){
+    // 完赛页没有上一级：B/Esc=返回主菜单（落到 toggleRacePause 会在成绩页上开暂停）
+    document.querySelector('#finish-screen [data-action="home"]')?.click();
+    return true;
+  }
   if(bigMap?.tpOpen()){bigMap.cancelTeleport();return true}
   if(assistMenuVisible()){closeAssistMenu(true);return true}
   if(tyreMenuVisible()){closeTireMenu(true);return true}
