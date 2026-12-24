@@ -381,7 +381,12 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
         const mark=group[livery.mark];
         mark.setMatrixAt(mark.count++,dummy.matrix);
       }
-      if(livery?.ring)group.marker.setMatrixAt(group.marker.count++,dummy.matrix); // 圆环标仅 Metlink 涂装占位渲染
+      if(livery?.ring){ // 圆环标仅 Metlink 涂装占位渲染，实例色取环的橙色
+        const marker=group.marker;
+        marker.setMatrixAt(marker.count,dummy.matrix);
+        marker.setColorAt(marker.count,paint.set(livery.ring));
+        marker.count++;
+      }
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));
       tail.setColorAt(tail.count,paint.setScalar(c.braking?1:lamps>.12?.4:.22));
       for(const mesh of group.fixed)mesh.setMatrixAt(mesh.count++,dummy.matrix);
