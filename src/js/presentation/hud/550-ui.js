@@ -145,7 +145,9 @@ function focusOverlayElement(el){
 }
 function stepHomeTab(delta){
   const root=overlaySurface(),nav=root?.querySelector('.home-mode-nav');
-  if(!nav||homeBrowsing)return false;
+  if(!nav)return false;
+  // 目录/车库目录开着时 Q/E·LB/RB 照常切页（页签标题全程承诺这两个键）：换页即收起该页目录。
+  if(homeBrowsing)leaveHomeBrowser();
   const tabs=[...nav.querySelectorAll('[data-home-mode]')];
   const index=tabs.findIndex(b=>b.dataset.homeMode===homeMode);
   if(index<0||!tabs.length)return false;
@@ -230,10 +232,16 @@ function moveOverlayFocus(direction){
     const score=primary+orthogonal*2.2+Math.hypot(primary,orthogonal)*.08;
     if(score<bestScore){best=el;bestScore=score}
   }
-  // 主机式边界：↑↓ 到顶/到底即停（tab 行已退出焦点图，不再环绕跳到对侧）；←→ 保留环绕。
+  // 主机式边界：↑↓ 到顶/到底即停（tab 行已退出焦点图，不再环绕跳到对侧）；
+  // ←→ 只在本行/本网格容器内环绕（页签、芯片、分区网格、目的地列表），不再全页乱跳。
   if(!best){
     if(!horizontal)return true;
-    best=items[(index+sign+items.length)%items.length];
+    const box=active.closest('#nz-destinations,#home-stages,#home-cars,.car-sec-body,.car-view,.car-groups,.car-tools,.car-applied');
+    if(box){
+      const inside=items.filter(el=>box.contains(el));
+      if(inside.length>1)best=inside[(inside.indexOf(active)+sign+inside.length)%inside.length];
+    }
+    best??=items[(index+sign+items.length)%items.length];
   }
   focusOverlayElement(best);return true;
 }
@@ -255,7 +263,7 @@ function adjustOverlayControl(direction){
 function overlayNav(e){
   if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
     const tabStep={KeyQ:-1,KeyE:1,PageUp:-1,PageDown:1}[e.code];
-    if(tabStep&&(!e.repeat&&stepHomeTab(tabStep)||e.repeat&&overlaySurface()?.querySelector('.home-mode-nav')&&!homeBrowsing)){
+    if(tabStep&&(!e.repeat&&stepHomeTab(tabStep)||e.repeat&&overlaySurface()?.querySelector('.home-mode-nav'))){
       e.preventDefault();return
     }
   }
@@ -567,6 +575,9 @@ function handleGamepadUI(){
     return true;
   }
   if(game.input.consumeUI('confirm')){confirmOverlayFocus();return true}
+  // Y（标准位 3）在选车卡片上=自定义（卡片角上的 hc-custom 徽章手柄点不到，给它一条直达键）
+  const card=document.activeElement?.closest?.('.home-card');
+  if(card?.querySelector('.hc-custom')&&game.input.consumeUI('customize')){card.querySelector('.hc-custom').click();return true}
   if(game.input.consumeUI('back')){backFromUI();return true}
   return false;
 }

@@ -724,7 +724,8 @@ function homeConfirmKeys(){
   const pad=game.input?.gamepad;
   if(pad?.connected&&pad.mapping==='standard'){
     const family=RallyRuntime.detectPadFamily(pad.id),swap=family==='nintendo';
-    return {confirm:RallyRuntime.padButtonName(swap?1:0,family)||'A',back:RallyRuntime.padButtonName(swap?0:1,family)||'B'};
+    return {confirm:RallyRuntime.padButtonName(swap?1:0,family)||'A',back:RallyRuntime.padButtonName(swap?0:1,family)||'B',
+      custom:RallyRuntime.padButtonName(3,family)||'Y'};
   }
   return {confirm:'Enter',back:'Esc'};
 }
@@ -736,6 +737,14 @@ function refreshMenuHints(){
   if($('home-screen').classList.contains('hidden'))return;
   syncHomeHero();
   const hint=$('nz-picker-hint');if(hint)hint.textContent=menuHintText('home.pickerNavHint');
+  // 车库目录提示：手柄多一条「Y 自定义」（卡片角徽章的直达键），键盘只有选择/返回
+  const carHint=$('car-browser-hint');
+  if(carHint){
+    const keys=homeConfirmKeys();
+    carHint.textContent=keys.custom
+      ?t('home.browserNavHintPad',{confirm:keys.confirm,custom:keys.custom,back:keys.back})
+      :t('home.pickerNavHint',{confirm:keys.confirm,back:keys.back});
+  }
 }
 // 手柄插拔（含 readPads 为测试桩/提前接管补发的事件）→ hero 与选择器提示跟随家族换名。
 // 顶层注册：首帧 readPads 可能在首次 renderHome 之前就报告手柄。
@@ -987,6 +996,10 @@ function setupHomeModes(){
   });
   $('home-start-track').addEventListener('load',()=>{if(homeMode!=='garage')syncHomeHero()});
   main.prepend(hero);main.prepend(nav);
+  // 车库目录底部提示行（Enter/× 选车 · Y 自定义 · Esc/○ 返回），随设备换名（refreshMenuHints）
+  const carPanel=$('home-car-browser');
+  if(carPanel&&!$('car-browser-hint')){const p=document.createElement('p');p.id='car-browser-hint';carPanel.append(p)}
+  refreshMenuHints();
 }
 function renderHome(revealSelection=false, previousButton=null, restoreFocus=false){
   setupHomeModes();

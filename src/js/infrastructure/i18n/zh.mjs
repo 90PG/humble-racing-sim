@@ -373,6 +373,7 @@ export default {
   'home.orbitHint':'右摇杆 / 拖动旋转视角',
   'home.carNavHint':'↑ 品牌 / 车身 / 车系  ·  ← → 切换  ·  ↓ 操作  ·  {confirm} 选择',
   'home.pickerNavHint':'{confirm} 选择 · {back} 返回',
+  'home.browserNavHintPad':'{confirm} 选择 · {custom} 自定义 · {back} 返回',
   'home.placeNavHint':'← → 预览地区 · {confirm} 确认',
   'home.familyLabel':'车系',
   'home.selectRegion':'选定此地区',

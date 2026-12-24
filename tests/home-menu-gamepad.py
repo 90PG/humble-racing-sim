@@ -125,6 +125,28 @@ with sync_playwright() as pw:
     assert page.locator('#wheel-style').input_value() != wheel_before, 'wheel style did not change'
     pad(1); pad(1)  # B 收车库卡 → 焦点回 customize；再按 B 退回页根（车库内容区首位=品牌行）
     expect('[data-hero="brand"]')
+    # 车库目录手柄可达性：入口落视图页签、←→ 只在本行环绕、Y=卡片角「自定义」直达、底部提示行
+    for _ in range(10):
+        if page.evaluate("document.activeElement.dataset?.hero==='directory'"): break
+        # 动作行内 ←→ 平移，行间 ↓ 下钻
+        hero = page.evaluate("document.activeElement.dataset?.hero")
+        if hero in ('browse', 'customize'): pad(15)
+        else: pad(13)
+    expect('[data-hero="directory"]')
+    pad(0); page.wait_for_timeout(300)
+    assert page.evaluate("!!document.querySelector('#car-browser-hint')?.textContent"), 'car browser hint missing'
+    assert page.evaluate("!!document.activeElement.closest('.car-view')"), active()  # 入口落视图页签
+    pad(15)
+    assert page.evaluate("!!document.activeElement.closest('.car-view')"), '→ escaped the view tabs'  # 本行环绕
+    for _ in range(10):
+        # 停在带「自定义」角标的普通卡上（多版本车系卡没有角标，Y 应当跳过）
+        if page.evaluate("!!document.activeElement.closest('.home-card')?.querySelector('.hc-custom')"): break
+        pad(13)
+    assert page.evaluate("!!document.activeElement.closest('.home-card')?.querySelector('.hc-custom')"), active()
+    pad(3)  # Y → 该卡角标「自定义」
+    assert page.locator('#quick-car:not(.hidden)').count(), 'Y did not open customize'
+    pad(1)  # B 收自定义 → 焦点回目录卡片
+    assert page.evaluate("!!document.activeElement.closest('#home-cars')"), active()
     pad(4); expect('[data-hero="browse"]')  # LB → 地区页，焦点落 Select region（地区页动作行只剩它）
     selected_stage = page.locator('#home-stage-name').text_content()
     before = page.locator('.hero-name').inner_text()
@@ -148,6 +170,11 @@ with sync_playwright() as pw:
     # 触屏/鼠标 BACK 页签仍是整档退出
     pad(0); assert page.locator('#nz-picker :focus').count(), active()
     page.locator('[data-home-back]').click(); expect('[data-hero="browse"]')
+    pad(0); assert page.locator('#nz-picker :focus').count(), active()
+    # 目录开着 Q/E·LB/RB 照常切页（页签标题全程承诺）：E 切下一页并收起该页目录
+    page.keyboard.press('e'); expect('[data-hero="brand"]')
+    assert not page.locator('[data-home-back]').is_visible(), 'E during browsing should close the directory'
+    pad(4); expect('[data-hero="browse"]')  # LB/Q 切回地区页
     pad(0); assert page.locator('#nz-picker :focus').count(), active()
     # 任天堂家族惯例：东侧 A（标准位1）确认、底部 B（标准位0）返回，提示随家族换名
     page.evaluate("testPad.id='Nintendo Switch Pro Controller'")

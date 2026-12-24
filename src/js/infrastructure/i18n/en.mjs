@@ -372,6 +372,7 @@ export default {
   'home.orbitHint':'Right stick / drag to orbit',
   'home.carNavHint':'↑ brand / body / model line  ·  ← → change  ·  ↓ actions  ·  {confirm} select',
   'home.pickerNavHint':'{confirm} select · {back} back',
+  'home.browserNavHintPad':'{confirm} select · {custom} customize · {back} back',
   'home.placeNavHint':'← → preview regions · {confirm} confirm',
   'home.familyLabel':'Model line',
   'home.selectRegion':'Select region',
