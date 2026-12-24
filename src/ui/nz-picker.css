@@ -387,8 +387,10 @@
 .home-hero .hero-orbit-hint { margin: 5px 0 0; color: #d3e0e3; font: 700 11px system-ui; }
 .home-hero .hero-orbit-hint:empty { display: none; }
 .home-hero [data-hero="browse"][aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+/* 页签键帽内容由 JS 按输入设备填（data-keys：家族肩键名/键盘 Q·E；触屏为主且无手柄时 no-keys 整体收起） */
 #home-view-main .home-mode-nav [data-home-mode="location"]::before,
 #home-view-main .home-mode-nav [data-home-mode="setup"]::after {
+  content: attr(data-keys);
   display: inline-block;
   font: 700 10px system-ui;
   border: 1px solid currentColor;
@@ -396,11 +398,77 @@
   padding: 2px 4px;
   vertical-align: middle;
 }
-#home-view-main .home-mode-nav [data-home-mode="location"]::before { content: "LB / L1 · Q"; margin-right: 8px; }
-#home-view-main .home-mode-nav [data-home-mode="setup"]::after { content: "RB / R1 · E"; margin-left: 8px; }
+#home-view-main .home-mode-nav [data-home-mode="location"]::before { margin-right: 8px; }
+#home-view-main .home-mode-nav [data-home-mode="setup"]::after { margin-left: 8px; }
+#home-view-main .home-mode-nav.no-keys button::before,
+#home-view-main .home-mode-nav.no-keys button::after { display: none; }
+
+/* 主机式手感：菜单控件焦点微抬升、按压回缩，过渡走 transform/边框底色 */
+#nz-picker button, .home-hero-actions button, .hero-brand button, .hero-category button, .hero-family button,
+.home-hero .hero-edge, #home-cars .home-card button, .car-view button, .car-groups button,
+.car-tools button, .car-applied button, .home-sec .car-sec-head {
+  transition: transform .12s ease, background-color .15s ease, border-color .15s ease, box-shadow .12s ease;
+}
+#nz-picker button:focus-visible, .home-hero-actions button:focus-visible,
+.hero-brand button:focus-visible, .hero-category button:focus-visible, .hero-family button:focus-visible,
+.home-hero .hero-edge:focus-visible, #home-cars .home-card button:focus-visible,
+.car-view button:focus-visible, .car-groups button:focus-visible, .car-tools button:focus-visible,
+.home-sec .car-sec-head:focus-visible { transform: translateY(-1px) scale(1.025); }
+#nz-picker button:active, .home-hero-actions button:active, #home-cars .home-card button:active,
+.car-view button:active, .car-groups button:active, .car-tools button:active { transform: scale(.965); }
+
+/* □ 规格浮卡：非模态（不夺焦点），锚在焦点卡旁；frosted 面板 + 紧凑参数表 */
+#car-spec-card {
+  position: fixed; z-index: 60; width: 300px; padding: 12px 14px;
+  border: 1px solid #9ab7c366; background: #10232ff2; color: var(--white);
+  box-shadow: 0 10px 34px #00000080;
+}
+#car-spec-card h4 { margin: 0 0 8px; font: 800 14px/1.3 system-ui; }
+#car-spec-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+#car-spec-card dt { color: #bdcbd0; font: 600 11px/1.5 system-ui; }
+#car-spec-card dd { margin: 0; font: 750 12px/1.5 var(--mono,system-ui); text-align: right; }
+#car-spec-card .csc-hint { margin: 9px 0 0; color: var(--dim); font: 700 10px system-ui; }
+#car-spec-card[hidden] { display: none; }
+
+/* 长按 Y 径向轮盘：pad-only 上下文动作轮（中心提示 + 四瓣），摇杆高亮、松开确认；
+   全屏压暗背板把轮盘从卡片网格里托出来 */
+#pad-radial {
+  position: fixed; z-index: 70; left: 50%; top: 50%; width: 0; height: 0;
+  pointer-events: none;
+}
+#pad-radial::before {
+  content: ""; position: fixed; inset: 0; background: #0a161ecb;
+  animation: pr-dim .16s ease;
+}
+@keyframes pr-dim { from { opacity: 0 } }
+#pad-radial .pr-hub {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  width: 128px; padding: 9px 10px; box-sizing: border-box; text-align: center;
+  border: 1px solid #9ab7c366; border-radius: 50%; background: #10232ff2; color: #bdcbd0;
+  font: 700 10px/1.4 system-ui; display: flex; align-items: center; justify-content: center;
+}
+#pad-radial .pr-petal {
+  position: absolute; padding: 7px 13px; white-space: nowrap;
+  border: 1px solid #9ab7c32b; background: #1b3140e8; color: #d5e3e8;
+  font: 750 12px system-ui; border-radius: 17px; opacity: .82;
+  transition: transform .1s ease, border-color .1s ease, color .1s ease, opacity .1s ease;
+}
+#pad-radial .pr-petal[data-pr="up"] { transform: translate(-50%, -128px); }
+#pad-radial .pr-petal[data-pr="down"] { transform: translate(-50%, 84px); }
+#pad-radial .pr-petal[data-pr="left"] { transform: translate(-158px, -50%); }
+#pad-radial .pr-petal[data-pr="right"] { transform: translate(62px, -50%); }
+#pad-radial .pr-petal.pick {
+  border-color: var(--amber); color: var(--amber); opacity: 1;
+  background: #f6c97618; transform: translate(var(--tx, -50%), var(--ty, -50%)) scale(1.08);
+}
+#pad-radial .pr-petal[data-pr="up"].pick { --ty: -132px; }
+#pad-radial .pr-petal[data-pr="down"].pick { --ty: 88px; }
+#pad-radial .pr-petal[data-pr="left"].pick { --tx: -162px; }
+#pad-radial .pr-petal[data-pr="right"].pick { --tx: 66px; }
+#pad-radial[hidden] { display: none; }
 @media (max-width: 650px) {
-  #home-view-main .home-mode-nav [data-home-mode="location"]::before { content: "L"; }
-  #home-view-main .home-mode-nav [data-home-mode="setup"]::after { content: "R"; }
+  #home-view-main .home-mode-nav [data-home-mode="location"]::before { content: attr(data-keys-short); margin-right: 5px; }
+  #home-view-main .home-mode-nav [data-home-mode="setup"]::after { content: attr(data-keys-short); margin-left: 5px; }
 }
 .home-filter-dialog {
   background: #10232f; color: #f9f5e9; border: 1px solid #8da7b3;

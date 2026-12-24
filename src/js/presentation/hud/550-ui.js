@@ -141,7 +141,8 @@ function overlayFocusables(root){
       &&!(el.closest('.home-tabs')&&homeTab!=='school'));
 }
 function focusOverlayElement(el){
-  el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});
+  el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+  hideSpecCard(); // 焦点移动即收规格卡（非模态浮卡不夺焦点，靠焦点变化关闭）
 }
 function stepHomeTab(delta){
   const root=overlaySurface(),nav=root?.querySelector('.home-mode-nav');
@@ -566,7 +567,123 @@ function backFromUI(){
   if(game.instruments?.hud?.fold())return true;
   toggleRacePause();return true;
 }
+// ---------- 主机式手柄件：规格卡（□/X/Y）与长按 Y 径向轮盘 ----------
+// 车辆卡上 □=规格浮卡（非模态，不夺焦点）；Y 轻点=自定义，长按≈0.28s 弹径向轮盘
+// （摇杆选瓣、松开 Y 确认、B 取消）。键盘用户无需这些——可见按钮本身就是直达路径。
+let specCardType=null,padYHold=null,padRadial=null;
+const PAD_RADIAL_MS=280;
+function carCardType(card){
+  const pick=card.querySelector('[data-home-car],[data-car-family]');
+  return pick?.dataset.homeCar||pick?.dataset.carFamily||card.querySelector('[data-home-custom]')?.dataset.homeCustom||null;
+}
+function showSpecCard(type,anchor){
+  const sp=CAR_SPECS[type];
+  if(!sp)return;
+  let box=$('car-spec-card');
+  if(!box){
+    box=document.createElement('aside');box.id='car-spec-card';box.hidden=true;
+    document.body.append(box);
+  }
+  specCardType=type;
+  const cat=RallyRuntime.CAR_CATALOG[type],peaks=specPeaks(sp);
+  const rows=[[t('carSpec.power'),sp.bicycle?sp.peakWatts+' W':peaks.ps+' PS'],
+    [t('carSpec.drive'),t('carSpec.driveFull.'+sp.drive)],[t('carSpec.mass'),Math.round(sp.mass)+' kg']];
+  if(cat?.body)rows.push([t('cars.body'),t('cars.body.'+cat.body)]);
+  if(cat?.make)rows.push([t('cars.view.make'),t('cars.make.'+cat.make)]);
+  box.innerHTML='<h4></h4><dl></dl><p class="csc-hint"></p>';
+  box.querySelector('h4').textContent=tOr('car.'+type+'.name',sp.name||type);
+  const dl=box.querySelector('dl');
+  for(const [label,value] of rows){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=label;dd.textContent=value;
+    dl.append(dt,dd);
+  }
+  box.querySelector('.csc-hint').textContent=t('carSpec.close',{key:RallyRuntime.padButtonName(2,homeConfirmKeys().padFamily||'xbox')||'□'});
+  // 锚定焦点卡：右侧优先放不下换左侧，垂直夹在视口内
+  const rect=(anchor||document.activeElement?.closest('.home-card'))?.getBoundingClientRect();
+  const w=300,top=rect?Math.max(56,Math.min(rect.top,innerHeight-320)):innerHeight/2-160;
+  box.style.top=top+'px';
+  if(rect&&rect.right+w+16<innerWidth)box.style.left=Math.min(rect.right+12,innerWidth-w-12)+'px';
+  else box.style.left=Math.max(12,(rect?rect.left:innerWidth/2)-w-12)+'px';
+  box.hidden=false;
+}
+function hideSpecCard(){
+  if(!specCardType)return;
+  specCardType=null;
+  const box=$('car-spec-card');if(box)box.hidden=true;
+}
+function padYDown(){
+  const pad=game.input.gamepad; // buttons 快照是数值数组（buttonValue 映射），不是按钮对象
+  return pad.connected&&pad.mapping==='standard'&&pad.buttons[3]>.5;
+}
+function padYHoldTick(){
+  if(padRadial)return true;
+  const card=document.activeElement?.closest?.('.home-card');
+  if(padYHold){
+    const moved=!card||card!==padYHold.card;
+    if(moved||!padYDown()){
+      if(!moved)card.querySelector('.hc-custom')?.click(); // 轻点（<PAD_RADIAL_MS）=原来的自定义直达
+      padYHold=null;
+    }else if(performance.now()-padYHold.at>=PAD_RADIAL_MS)openPadRadial(padYHold);
+    return true; // 长按期间吞掉后续输入（方向/确认不在半按状态下跳）
+  }
+  if(card?.querySelector('.hc-custom')&&padYDown()&&game.input.consumeUI('customize')){
+    padYHold={card,at:performance.now()}; // 按下沿接管：延迟决定轻点还是轮盘
+    return true;
+  }
+  return false;
+}
+function openPadRadial(hold){
+  padYHold=null;
+  padRadial={card:hold.card,type:carCardType(hold.card),pick:null};
+  let box=$('pad-radial');
+  if(!box){
+    box=document.createElement('div');box.id='pad-radial';box.hidden=true;
+    box.innerHTML='<b class="pr-hub"></b><span class="pr-petal" data-pr="up"></span><span class="pr-petal" data-pr="right"></span><span class="pr-petal" data-pr="down"></span><span class="pr-petal" data-pr="left"></span>';
+    document.body.append(box);
+  }
+  const labels={up:t('radial.spec'),right:t('garage.customize'),down:t('garage.selectCar'),left:t('home.browseCars')};
+  for(const petal of box.querySelectorAll('.pr-petal'))petal.textContent=labels[petal.dataset.pr];
+  box.querySelector('.pr-hub').textContent=t('radial.hub');
+  box.hidden=false;
+}
+function closePadRadial(){
+  padRadial=null;
+  const box=$('pad-radial');if(box)box.hidden=true;
+}
+function padRadialFrame(){
+  if(!padRadial)return false;
+  for(const dir of ['up','down','left','right'])if(game.input.consumeUI(dir))padRadial.pick=padRadial.pick===dir?null:dir;
+  const box=$('pad-radial');
+  for(const petal of box.querySelectorAll('.pr-petal'))petal.classList.toggle('pick',petal.dataset.pr===padRadial.pick);
+  if(game.input.consumeUI('back')){closePadRadial();return true}
+  if(!padYDown()){ // 松开确认：无高亮=取消
+    const {card,pick,type}=padRadial;
+    closePadRadial();
+    if(pick==='down')card.querySelector('.hc-pick')?.click();
+    else if(pick==='right')card.querySelector('.hc-custom')?.click();
+    else if(pick==='up'&&type)showSpecCard(type,card);
+    else if(pick==='left')document.querySelector('[data-hero="directory"]')?.click();
+  }
+  return true;
+}
+// 碰撞手柄震动：impactSpeed（合拢速度 m/s）越阈值的上升沿触发 dual-rumble，幅度随撞击强度。
+// 游玩中每帧检查；照片/摆渡模式短路不震。浏览器不支持的执行器静默跳过。
+let padRumbleAt=0;
+function syncPadRumble(){
+  const pad=game.input.gamepad;
+  const raw=pad.connected&&navigator.getGamepads?.()[pad.index];
+  const actuator=raw?.vibrationActuator;
+  if(!actuator?.playEffect)return;
+  const impact=game.car?.impactSpeed||0;
+  if(impact<3.5||performance.now()-padRumbleAt<180)return;
+  padRumbleAt=performance.now();
+  const strong=Math.min(1,impact/18);
+  try{actuator.playEffect('dual-rumble',{duration:120,strongMagnitude:strong,weakMagnitude:Math.min(1,strong*.7+.15)})}catch{}
+}
 function handleGamepadUI(){
+  if(padRadialFrame())return true;
+  if(padYHoldTick())return true;
   for(const [action,delta] of [['previousTab',-1],['nextTab',1]])if(game.input.consumeUI(action)){
     if(stepHomeTab(delta))return true;
   }
@@ -575,14 +692,17 @@ function handleGamepadUI(){
     return true;
   }
   if(game.input.consumeUI('confirm')){confirmOverlayFocus();return true}
-  // Y（标准位 3）在选车卡片上=自定义（卡片角上的 hc-custom 徽章手柄点不到，给它一条直达键）
   const card=document.activeElement?.closest?.('.home-card');
-  if(card?.querySelector('.hc-custom')&&game.input.consumeUI('customize')){card.querySelector('.hc-custom').click();return true}
-  if(game.input.consumeUI('back')){backFromUI();return true}
+  // □（标准位 2）在选车卡片上=规格浮卡：非模态、不夺焦点，再按一次收起
+  const specType=card&&carCardType(card);
+  if(specType&&CAR_SPECS[specType]&&game.input.consumeUI('spec')){specCardType?hideSpecCard():showSpecCard(specType,card);return true}
+  if(game.input.consumeUI('spec'))hideSpecCard(); // 其他位置按 □ 只收浮卡
+  if(game.input.consumeUI('back')){hideSpecCard();backFromUI();return true}
   return false;
 }
 function handleShortcuts(){
   syncControlsPanel();
+  syncPadRumble();
   if(game.photo?.active||game.ferry?.active)return;
   if(game.ferry?.update())return;
   if(game.input.capturing)return;

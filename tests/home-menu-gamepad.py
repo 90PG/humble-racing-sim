@@ -26,6 +26,9 @@ with sync_playwright() as pw:
     # 按键提示显示真实确认键：测试手柄 id 识别不出家族 → generic（确认 B0；选择器内还有返回 B1）
     hint = page.locator('.hero-instructions').inner_text()
     assert 'B0' in hint, hint
+    # 页签键帽同口径：手柄家族肩键名（generic=B4/B5），tooltip 同步
+    assert page.locator('.home-mode-nav [data-home-mode="location"]').get_attribute('data-keys') == 'B4', active()
+    assert page.locator('.home-mode-nav [data-home-mode="setup"]').get_attribute('data-keys') == 'B5', active()
     # 展示图两缘的轮播箭头是纯触屏/鼠标控件，tabindex=-1 不得进方向键焦点图
     assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===-1)'), 'edge arrows must stay out of the focus map'
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页，焦点直接落品牌行
@@ -143,8 +146,29 @@ with sync_playwright() as pw:
         if page.evaluate("!!document.activeElement.closest('.home-card')?.querySelector('.hc-custom')"): break
         pad(13)
     assert page.evaluate("!!document.activeElement.closest('.home-card')?.querySelector('.hc-custom')"), active()
-    pad(3)  # Y → 该卡角标「自定义」
-    assert page.locator('#quick-car:not(.hidden)').count(), 'Y did not open customize'
+    # □（标准位2）规格浮卡：非模态——浮卡开着焦点仍在卡上；再按一次收起
+    pad(2)
+    assert page.locator('#car-spec-card:not([hidden])').count(), 'spec card did not open'
+    assert page.evaluate("!!document.activeElement.closest('.home-card')"), 'spec card stole focus'
+    assert page.evaluate("!!document.querySelector('#car-spec-card dl dd')?.textContent"), 'spec card has no rows'
+    pad(2)
+    assert page.locator('#car-spec-card[hidden]').count(), 'spec card did not close'
+    # 长按 Y（≈0.28s 阈值）：按住不放 → 径向轮盘 → ↑ 选规格瓣 → 松开确认开浮卡
+    page.evaluate("testPad.buttons[3].value=1;testPad.buttons[3].pressed=true")
+    page.wait_for_timeout(430)
+    assert page.locator('#pad-radial:not([hidden])').count(), 'hold-Y radial did not open'
+    assert not page.evaluate("document.querySelector('#pad-radial .pr-petal.pick')"), 'radial should start unpicked'
+    pad(12)  # d-pad ↑（按钮12）：轮盘内高亮「规格卡」瓣（Y 仍按住）
+    assert page.evaluate("document.querySelector('#pad-radial .pr-petal[data-pr=up]').classList.contains('pick')"), 'up petal not picked'
+    page.evaluate("testPad.buttons[3].value=0;testPad.buttons[3].pressed=false")
+    page.wait_for_timeout(200)
+    assert page.locator('#pad-radial[hidden]').count(), 'radial did not close on release'
+    assert page.locator('#car-spec-card:not([hidden])').count(), 'radial release did not open spec card'
+    pad(2)
+    assert page.locator('#car-spec-card[hidden]').count(), 'spec card did not close after radial'
+    # 轻点 Y（<0.28s）仍直接开自定义
+    pad(3)
+    assert page.locator('#quick-car:not(.hidden)').count(), 'tap-Y did not open customize'
     pad(1)  # B 收自定义 → 焦点回目录卡片
     assert page.evaluate("!!document.activeElement.closest('#home-cars')"), active()
     pad(4); expect('[data-hero="browse"]')  # LB → 地区页，焦点落 Select region（地区页动作行只剩它）
@@ -181,6 +205,9 @@ with sync_playwright() as pw:
     page.wait_for_timeout(200)  # readPads 下帧补发 gamepadconnected → 提示换名
     hint = page.locator('#nz-picker-hint').inner_text()
     assert 'A' in hint and 'B' in hint, hint
+    # 页签键帽随家族换名：任天堂 L/R
+    assert page.locator('.home-mode-nav [data-home-mode="location"]').get_attribute('data-keys') == 'L', active()
+    assert page.locator('.home-mode-nav [data-home-mode="setup"]').get_attribute('data-keys') == 'R', active()
     pad(13); pad(13)  # ↓↓ 进具体目的地
     assert page.locator('#nz-destinations :focus').count(), active()
     pad(1); assert page.locator('#nz-destinations :focus').count(), active()  # A(标准位1) 确认，焦点留在目的地
@@ -200,6 +227,10 @@ with sync_playwright() as pw:
     mobile = browser.new_page(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
     mobile.goto('http://127.0.0.1:8137/?fast=1&noaudio=1', wait_until='domcontentloaded')
     mobile.wait_for_selector('#boot.hidden', state='attached', timeout=90000)
+    # 触屏为主且无手柄：页签键帽与方向提示整体收起（该设备上这些键不存在）
+    assert mobile.locator('.home-mode-nav').evaluate('el=>el.classList.contains("no-keys")'), 'touch device should hide key caps'
+    assert mobile.locator('.home-mode-nav [data-home-mode="location"]').get_attribute('data-keys') == ''
+    assert mobile.locator('.hero-instructions').is_hidden(), 'touch device should hide arrow hints'
     mobile.locator('[data-hero="browse"]').tap()
     assert mobile.locator('[data-home-back]').is_visible()
     mobile.locator('[data-home-back]').tap()

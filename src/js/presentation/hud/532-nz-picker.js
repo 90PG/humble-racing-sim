@@ -172,6 +172,7 @@ function renderNzPicker(available){
   let hint=$('nz-picker-hint');
   if(!hint){hint=document.createElement('p');hint.id='nz-picker-hint';$('nz-picker').append(hint)}
   hint.textContent=menuHintText('home.pickerNavHint');
+  hint.hidden=!homeNavKeys(); // 触屏为主且无手柄：整行收起
   // 地区信息卡：选中具体地区（非搜索/全局）时补列表右侧空白——轮廓图、首府、地标数
   let card=$('nz-region-card');
   if(!card){

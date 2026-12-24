@@ -725,9 +725,30 @@ function homeConfirmKeys(){
   if(pad?.connected&&pad.mapping==='standard'){
     const family=RallyRuntime.detectPadFamily(pad.id),swap=family==='nintendo';
     return {confirm:RallyRuntime.padButtonName(swap?1:0,family)||'A',back:RallyRuntime.padButtonName(swap?0:1,family)||'B',
-      custom:RallyRuntime.padButtonName(3,family)||'Y'};
+      custom:RallyRuntime.padButtonName(3,family)||'Y',padFamily:family};
   }
-  return {confirm:'Enter',back:'Esc'};
+  return {confirm:'Enter',back:'Esc',padFamily:null};
+}
+// 页签键帽与方向提示按输入设备自适应：手柄=家族肩键名（Xbox LB/RB、PS L1/R1、任天堂 L/R），
+// 触屏为主（粗指针且无悬停，如裸 iPhone/iPad）=切页键不存在，键帽与方向提示整体隐藏；
+// 桌面键盘=Q/E。
+const touchPrimary=()=>matchMedia('(pointer: coarse)').matches&&matchMedia('(hover: none)').matches;
+function homeNavKeys(){
+  const pad=game.input?.gamepad;
+  if(pad?.connected&&pad.mapping==='standard'){
+    const family=RallyRuntime.detectPadFamily(pad.id);
+    return {prev:RallyRuntime.padButtonName(4,family)||'B4',next:RallyRuntime.padButtonName(5,family)||'B5'};
+  }
+  return touchPrimary()?null:{prev:'Q',next:'E'};
+}
+function syncNavKeyCaps(){
+  const nav=document.querySelector('.home-mode-nav');if(!nav)return;
+  const keys=homeNavKeys();
+  nav.classList.toggle('no-keys',!keys);
+  const short=v=>v.replace('LB','L').replace('RB','R'); // 窄屏单行宽度：LB→L、L1 保持
+  const loc=nav.querySelector('[data-home-mode="location"]'),dep=nav.querySelector('[data-home-mode="setup"]');
+  if(loc){loc.dataset.keys=keys?keys.prev:'';loc.dataset.keysShort=keys?short(keys.prev):'';loc.title=keys?keys.prev+' · Page Up':''}
+  if(dep){dep.dataset.keys=keys?keys.next:'';dep.dataset.keysShort=keys?short(keys.next):'';dep.title=keys?keys.next+' · Page Down':''}
 }
 function menuHintText(key){
   const keys=homeConfirmKeys();
@@ -736,7 +757,9 @@ function menuHintText(key){
 function refreshMenuHints(){
   if($('home-screen').classList.contains('hidden'))return;
   syncHomeHero();
-  const hint=$('nz-picker-hint');if(hint)hint.textContent=menuHintText('home.pickerNavHint');
+  syncNavKeyCaps();
+  const show=!!homeNavKeys(); // 触屏为主且无手柄：底部按键提示整行收起（屏幕上没有这些键）
+  const hint=$('nz-picker-hint');if(hint){hint.textContent=menuHintText('home.pickerNavHint');hint.hidden=!show}
   // 车库目录提示：手柄多一条「Y 自定义」（卡片角徽章的直达键），键盘只有选择/返回
   const carHint=$('car-browser-hint');
   if(carHint){
@@ -744,6 +767,7 @@ function refreshMenuHints(){
     carHint.textContent=keys.custom
       ?t('home.browserNavHintPad',{confirm:keys.confirm,custom:keys.custom,back:keys.back})
       :t('home.pickerNavHint',{confirm:keys.confirm,back:keys.back});
+    carHint.hidden=!show;
   }
 }
 // 手柄插拔（含 readPads 为测试桩/提前接管补发的事件）→ hero 与选择器提示跟随家族换名。
@@ -790,6 +814,7 @@ function syncHomeHero(){
   hero.querySelector('.hero-family').hidden=!isCar
     ||hero.querySelector('[data-hero="family"]').textContent===hero.querySelector('.hero-name').textContent;
   hero.querySelector('.hero-instructions').textContent=menuHintText(isCar?'home.carNavHint':'home.placeNavHint');
+  hero.querySelector('.hero-instructions').hidden=!homeNavKeys(); // 触屏为主且无手柄：方向提示整行隐藏
   hero.querySelector('.hero-orbit-hint').textContent=isCar?t('home.orbitHint'):'';
   // 两缘大箭头是唯一的循环预览控件：车库页进焦点图（键盘/手柄的换车循环挂在这里），
   // 地区页保持纯触屏/鼠标（←→ 循环在 Select region 上）。
@@ -953,8 +978,7 @@ function setupHomeModes(){
   const nav=document.createElement('nav');nav.className='home-mode-nav';nav.setAttribute('aria-label',t('home.aria'));
   // 主机式页签：只由 LB/RB·Q/E 切换，方向键焦点图不进入页签行；鼠标/触屏点击照常。
   nav.innerHTML='<button type="button" tabindex="-1" data-home-mode="location"></button><button type="button" tabindex="-1" data-home-mode="garage"></button><button type="button" tabindex="-1" data-home-mode="setup"></button><button type="button" data-home-back hidden></button>';
-  nav.querySelector('[data-home-mode="location"]').title='LB / L1 · Q · Page Up';
-  nav.querySelector('[data-home-mode="setup"]').title='RB / R1 · E · Page Down';
+  syncNavKeyCaps(); // 键帽内容与 tooltip 归 syncNavKeyCaps（随设备换名/触屏隐藏）
   nav.querySelector('[data-home-back]').addEventListener('click',e=>{e.stopPropagation();leaveHomeBrowser()});
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-home-mode]');if(b)setHomeMode(b.dataset.homeMode,true)});
   const hero=document.createElement('section');hero.className='home-hero';
@@ -1009,6 +1033,7 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   modeNav.querySelector('[data-home-mode=setup]').textContent=t('home.departure');
   $('home-setup-title').textContent=t('home.departureReview');
   modeNav.querySelector('[data-home-back]').textContent=t('home.back');
+  syncNavKeyCaps();
   const wasBrowsing=homeBrowsing;
   setHomeMode(homeMode);
   if(wasBrowsing){homeBrowsing=true;$('home-view-main').dataset.browsing='true';modeNav.querySelector('[data-home-back]').hidden=false}

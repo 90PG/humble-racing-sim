@@ -165,7 +165,7 @@ function makeInput(){
       }
       menuHeld[direction]=down;
     }
-    for(const [action,index] of [['confirm',swap?1:0],['back',swap?0:1],['back',9],['previousTab',4],['nextTab',5],['customize',3]]){
+    for(const [action,index] of [['confirm',swap?1:0],['back',swap?0:1],['back',9],['previousTab',4],['nextTab',5],['customize',3],['spec',2]]){
       const down=buttonValue(pad.buttons?.[index])>.5,key=action+index;
       if(down&&!menuHeld[key])uiPressed.add(action);
       menuHeld[key]=down;
