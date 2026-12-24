@@ -1693,6 +1693,7 @@ export default {
   'carSpec.tyreWindow':'胎温工作窗口',
   'carSpec.tyreWindowVal':'{lo} – {hi} ℃（本表按窗口内标定）',
   'garage.stock':'原厂',
+  'garage.valueHint':'左右拖动调节 · 双击输入数值',
   'garage.rideDropFmt':'{v} mm 降',
   'garage.detail.psi':'胎压（冷充口径 · 场地热后 ≈×1.2 → 目标热压 ~30.6 psi，偏离直接掉抓地；低=窗口宽而热，高=窄而冷）',
   'garage.group.align':'四轮定位调整量（0 = 原厂）',

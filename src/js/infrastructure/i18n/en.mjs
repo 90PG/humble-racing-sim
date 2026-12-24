@@ -1691,6 +1691,7 @@ export default {
   'carSpec.tyreWindow':'Tyre temp window',
   'carSpec.tyreWindowVal':'{lo} – {hi} °C (rated within window)',
   'garage.stock':'Stock',
+  'garage.valueHint':'Drag to adjust · double-click to type',
   'garage.rideDropFmt':'{v} mm drop',
   'garage.detail.psi':'Tyre pressure (cold · warms ~×1.2 on track → target ~30.6 psi hot, off-target loses grip; low = wide/hot window, high = narrow/cold)',
   'garage.group.align':'Alignment offsets (0 = stock)',
