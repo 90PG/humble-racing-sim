@@ -188,7 +188,9 @@
   font: 800 16px system-ui,sans-serif; cursor: pointer;
 }
 .home-mode-nav button::after { content: ' ›'; float: right; }
-.home-mode-nav button:hover, .home-mode-nav button.on { background: var(--amber); color: var(--ink); }
+/* 高亮语义三分：琥珀=选中(.on) · hover=中性增亮 · 焦点=冰色环 */
+.home-mode-nav button:hover { background: #345160; color: var(--white); }
+.home-mode-nav button.on { background: var(--amber); color: var(--ink); }
 .home-mode-nav button:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
 #home-view-main.nz-home .home-catalog { display: contents; }
 #home-view-main[data-home-mode="location"] #home-car-browser,
@@ -223,8 +225,19 @@
 .home-hero-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .home-hero-actions button { min-height: 44px; padding: 8px 16px; border: 1px solid #d5edf367; background: #0b1e29dd; color: white; font: 800 14px system-ui; cursor: pointer; }
 .home-hero-actions button:nth-child(-n+2) { min-width: 46px; font-size: 24px; line-height: 1; }
-.home-hero-actions button:hover,.home-hero-actions button:focus-visible { outline: 2px solid #eac36f; outline-offset: -2px; background: #dcb45d; color: #10202a; }
+.home-hero-actions button:hover { background: #345160; }
+.home-hero-actions button:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
 .home-hero-actions button[hidden] { display: none; }
+/* 展示图两缘的轮播箭头：触屏/鼠标直点换预览；tabindex=-1 不进方向键焦点图 */
+.hero-edge {
+  position: absolute; z-index: 2; top: 50%; transform: translateY(-50%);
+  width: 38px; min-height: 58px; border: 1px solid #d5edf367; background: #0b1e29cc;
+  color: #fff; font: 800 22px/1 system-ui; cursor: pointer;
+}
+.hero-edge[data-hero="edge-prev"] { left: 6px; }
+.hero-edge[data-hero="edge-next"] { right: 6px; }
+.hero-edge:hover { background: #345160; }
+@media (pointer: coarse) { .hero-edge { width: 46px; min-height: 72px; font-size: 26px; } }
 #home-view-main[data-browsing="false"] #nz-picker,
 #home-view-main[data-browsing="false"] #home-car-browser { display: none; }
 #home-view-main[data-browsing="true"] .home-hero { display: none; }
@@ -273,7 +286,7 @@
 .hero-category button { min-height: 38px; border: 1px solid #8da7b3; color: #f9f5e9; background: #0b1e29e8; font: 750 13px system-ui; cursor: pointer; }
 .hero-category button:nth-of-type(2) { min-width: 110px; padding: 4px 12px; }
 .hero-category button:first-of-type, .hero-category button:last-of-type { min-width: 38px; font-size: 20px; }
-.hero-category button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.hero-category button:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
 .hero-instructions { margin: 12px 0 0; color: #bdcbd0; font-size: 11px; font-weight: 700; }
 @media (max-height: 480px) {
   .hero-category { margin-top: 3px; }
@@ -316,16 +329,16 @@
   #home-view-main[data-home-mode="setup"] .home-current b { font-size: 14px; }
   #home-view-main[data-home-mode="setup"] #home-start { min-height: 44px; }
 }
-.hero-brand { display: flex; align-items: center; gap: 4px; margin-top: 5px; }
-.hero-brand[hidden] { display: none; }
-.hero-brand-label, .hero-category-label { flex: 0 0 54px; color: #bdcbd0; font-size: 11px; font-weight: 700; }
+.hero-brand, .hero-family { display: flex; align-items: center; gap: 4px; margin-top: 5px; }
+.hero-brand[hidden], .hero-family[hidden] { display: none; }
+.hero-brand-label, .hero-category-label, .hero-family-label { flex: 0 0 54px; color: #bdcbd0; font-size: 11px; font-weight: 700; }
 .hero-category { align-items: center; }
-.hero-brand button { min-height: 38px; border: 1px solid #8da7b3; color: #f9f5e9; background: #0b1e29e8; font: 750 13px system-ui; cursor: pointer; }
-.hero-brand button:nth-of-type(2) { min-width: 110px; padding: 4px 12px; }
-.hero-brand button:first-of-type, .hero-brand button:last-of-type { min-width: 38px; font-size: 20px; }
-.hero-brand button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
-@media (max-height: 480px) { .hero-brand { margin-top: 3px; } .hero-brand button { min-height: 30px; } }
-@media (pointer: coarse) { .hero-brand button { min-height: 44px; } }
+.hero-brand button, .hero-family button { min-height: 38px; border: 1px solid #8da7b3; color: #f9f5e9; background: #0b1e29e8; font: 750 13px system-ui; cursor: pointer; }
+.hero-brand button:nth-of-type(2), .hero-family button:nth-of-type(2) { min-width: 110px; padding: 4px 12px; }
+.hero-brand button:first-of-type, .hero-brand button:last-of-type, .hero-family button:first-of-type, .hero-family button:last-of-type { min-width: 38px; font-size: 20px; }
+.hero-brand button:focus-visible, .hero-family button:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
+@media (max-height: 480px) { .hero-brand, .hero-family { margin-top: 3px; } .hero-brand button, .hero-family button { min-height: 30px; } }
+@media (pointer: coarse) { .hero-brand button, .hero-family button { min-height: 44px; } }
 @media (max-height: 480px) {
   #home-view-main[data-home-mode="garage"] .hero-copy { top: 6px; bottom: auto; max-height: calc(100% - 12px); overflow-y: auto; }
   #home-view-main[data-home-mode="garage"] .hero-kicker,
@@ -338,3 +351,29 @@
 .home-hero .hero-image canvas[hidden], .home-hero .hero-image img[hidden] { display: none; }
 .home-hero .hero-orbit-hint { margin: 5px 0 0; color: #d3e0e3; font: 700 11px system-ui; }
 .home-hero .hero-orbit-hint:empty { display: none; }
+.home-hero [data-hero="browse"][aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+#home-view-main .home-mode-nav [data-home-mode="location"]::before,
+#home-view-main .home-mode-nav [data-home-mode="setup"]::after {
+  display: inline-block;
+  font: 700 10px system-ui;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 2px 4px;
+  vertical-align: middle;
+}
+#home-view-main .home-mode-nav [data-home-mode="location"]::before { content: "LB / L1 · Q"; margin-right: 8px; }
+#home-view-main .home-mode-nav [data-home-mode="setup"]::after { content: "RB / R1 · E"; margin-left: 8px; }
+@media (max-width: 650px) {
+  #home-view-main .home-mode-nav [data-home-mode="location"]::before { content: "L"; }
+  #home-view-main .home-mode-nav [data-home-mode="setup"]::after { content: "R"; }
+}
+.home-filter-dialog {
+  background: #10232f; color: #f9f5e9; border: 1px solid #8da7b3;
+  width: min(440px, 90vw); max-height: 75vh; padding: 18px;
+}
+.home-filter-dialog::backdrop { background: #07121aa8; }
+.home-filter-options { display: flex; flex-direction: column; gap: 5px; max-height: 48vh; overflow-y: auto; margin: 12px 0; }
+.home-filter-dialog button { min-height: 40px; padding: 6px 12px; background: #203644; color: inherit; border: 1px solid #66828f; text-align: left; cursor: pointer; }
+.home-filter-dialog button:hover { background: #345160; }
+.home-filter-dialog button.on { outline: 2px solid var(--amber); outline-offset: -2px; }
+.home-filter-dialog button:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }

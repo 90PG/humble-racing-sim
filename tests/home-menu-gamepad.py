@@ -21,8 +21,15 @@ with sync_playwright() as pw:
         return page.evaluate('document.activeElement.outerHTML.slice(0,400)')
     def expect(selector):
         assert page.locator(selector).evaluate('(el)=>el===document.activeElement'), active()
-    expect('button[data-home-mode="location"]')
-    pad(15); expect('button[data-home-mode="garage"]')
+    # 主机式焦点模型：页签行不进方向键焦点图，打开菜单直接落内容区（地区页=操作行首位）
+    expect('[data-hero="previous"]')
+    # 展示图两缘的轮播箭头是纯触屏/鼠标控件，tabindex=-1 不得进方向键焦点图
+    assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===-1)'), 'edge arrows must stay out of the focus map'
+    pad(5); expect('[data-hero="brand"]')  # RB → 车库页，焦点直接落品牌行
+    pad(4); expect('[data-hero="previous"]')  # LB → 回地区页
+    page.keyboard.press('e'); expect('[data-hero="brand"]')
+    page.keyboard.press('q'); expect('[data-hero="previous"]')
+    pad(5); expect('[data-hero="brand"]')  # RB 进车库，跑下面的车库流程
     canvas = page.locator('.hero-car-spin')
     assert canvas.is_visible(), 'live car preview is missing'
     page.wait_for_timeout(200)
@@ -38,27 +45,55 @@ with sync_playwright() as pw:
     page.mouse.down(); page.mouse.move(rect['x']+rect['width']*.65,rect['y']+rect['height']*.55,steps=5); page.mouse.up()
     page.wait_for_timeout(100)
     assert canvas.screenshot() != after_orbit, 'mouse drag did not rotate car preview'
+    pad(13); expect('[data-hero="category"]')
+    pad(13); expect('[data-hero="family"]')  # body ↓ → 车系行（层级第三级）
     pad(13); expect('[data-hero="previous"]')
     before = page.locator('.hero-name').inner_text()
+    selected_before = page.locator('#home-car-name').text_content()
     pad(15); expect('[data-hero="previous"]')
     assert page.locator('.hero-name').inner_text() != before, 'right did not change car'
+    assert page.locator('#home-car-name').text_content() == selected_before, 'browsing changed the selected car'
     pad(14)
     assert page.locator('.hero-name').inner_text() == before, 'left did not restore car'
+    pad(12); expect('[data-hero="family"]')  # previous ↑ → 车系行
     pad(12); expect('[data-hero="category"]')
     pad(12); expect('[data-hero="brand"]')
+    pad(0)
+    assert page.locator('.home-filter-dialog[open]').count(), 'brand picker did not open'
+    pad(1)
+    expect('[data-hero="brand"]')
     for _ in range(30):
         if page.locator('[data-hero="brand"]').inner_text() == 'BMW': break
         pad(15)
     assert page.locator('[data-hero="brand"]').inner_text() == 'BMW', 'BMW brand unavailable'
     assert 'BMW' in page.locator('.hero-name').inner_text()
     pad(13); expect('[data-hero="category"]')
+    pad(13); expect('[data-hero="family"]')
     pad(13); expect('[data-hero="previous"]')
     pad(15)
     assert 'BMW' in page.locator('.hero-name').inner_text(), 'car switch escaped selected brand'
+    # 层级钻取：车系行换车系 → 版本级只在系内循环（有车系卡的系至少两个版本，循环应回绕）
+    pad(12); expect('[data-hero="family"]')
+    for _ in range(10):
+        if page.evaluate('!!homePreviewFamily'): break  # 单版本聚合不出车系卡，跳过
+        pad(15)
+    assert page.evaluate('!!homePreviewFamily'), 'no multi-version family found under BMW'
+    family_now = page.locator('[data-hero="family"]').inner_text()
+    assert family_now != 'All', 'no multi-version family found under BMW'
+    assert 'BMW' in page.locator('.hero-name').inner_text(), 'family switch escaped brand'
+    pad(13); expect('[data-hero="previous"]')  # ↓ 到版本级
+    ver_before = page.locator('.hero-name').inner_text()
+    pad(15); expect('[data-hero="previous"]')
+    assert page.locator('.hero-name').inner_text() != ver_before, 'version did not change'
+    pad(15)  # 系内两版本，再 → 应回绕到原版本
+    assert page.locator('.hero-name').inner_text() == ver_before, 'version cycle escaped family'
+    assert page.locator('[data-hero="family"]').inner_text() == family_now, 'version cycle escaped family row'
+    pad(12); expect('[data-hero="family"]')
     pad(12); expect('[data-hero="category"]')
     group = page.locator('[data-hero="category"]').inner_text()
     pad(15)
     assert page.locator('[data-hero="category"]').inner_text() != group, 'category did not change'
+    pad(13); expect('[data-hero="family"]')
     pad(13); expect('[data-hero="previous"]')
     pad(13); expect('[data-hero="browse"]')
     pad(15); expect('[data-hero="customize"]')
@@ -70,27 +105,30 @@ with sync_playwright() as pw:
     pad(0)
     assert page.locator('#quick-car:not(.hidden)').count(), 'confirm unexpectedly left garage'
     assert page.locator('#wheel-style').input_value() != wheel_before, 'wheel style did not change'
-    pad(1); pad(1)
-    expect('button[data-home-mode="garage"]')
-    pad(14); expect('button[data-home-mode="location"]')
-    pad(13); pad(15); expect('[data-hero="next"]')
+    pad(1); pad(1)  # B 收车库卡 → 焦点回 customize；再按 B 退回页根（车库内容区首位=品牌行）
+    expect('[data-hero="brand"]')
+    pad(4); expect('[data-hero="previous"]')  # LB → 地区页，焦点落操作行
+    selected_stage = page.locator('#home-stage-name').text_content()
     before = page.locator('.hero-name').inner_text()
-    pad(0)
+    pad(15)  # d-pad →：预览下一个地区（焦点留在 ‹，不提交，与车库换车同构）
     assert page.locator('.hero-name').inner_text() != before, 'location preview did not change'
-    pad(15); expect('[data-hero="browse"]'); pad(0)
+    assert page.locator('#home-stage-name').text_content() == selected_stage, 'preview committed the region'
+    previewed = page.locator('.hero-name').inner_text()
+    pad(13); expect('[data-hero="browse"]')  # ↓ 到 browse
+    pad(0)  # A 确认：提交预览地区并进选择器
+    # .hero-name 有 text-transform: uppercase，inner_text 返回渲染后大写，与原始文本比较需归一
+    assert page.locator('#home-stage-name').text_content().lower() == previewed.lower(), 'browse did not commit the previewed region'
     assert page.locator('#nz-picker :focus').count(), active()
     assert page.locator('[data-home-back]').is_visible(), 'missing touch/mouse back button'
     page.locator('[data-home-back]').click(); expect('[data-hero="browse"]')
     pad(0); assert page.locator('#nz-picker :focus').count(), active()
     pad(1); expect('[data-hero="browse"]')
-    pad(1); expect('button[data-home-mode="location"]')
-    pad(15); pad(15); expect('button[data-home-mode="setup"]')
+    pad(1); expect('[data-hero="previous"]')  # B 退回页根：地区页内容区首位
+    pad(5); expect('[data-hero="brand"]')  # RB → 车库页
+    pad(5); expect('#home-start')  # 再按 RB → 出发准备页，焦点直接落「开始比赛」
     assert page.locator('.home-current-track').is_visible() and page.locator('.home-current-car').is_visible()
     assert page.locator('#home-stage-name').inner_text() and page.locator('#home-car-name').inner_text()
-    pad(0)
-    if not page.locator('#home-start:focus').count(): pad(15)
-    expect('#home-start')
-    pad(0)
+    pad(0)  # 确认即出发
     page.wait_for_function("!document.querySelector('#menu').classList.contains('open')", timeout=60000)
     print('Simulated gamepad: previews, location picker, garage and departure passed')
     mobile = browser.new_page(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
@@ -101,12 +139,22 @@ with sync_playwright() as pw:
     mobile.locator('[data-home-back]').tap()
     assert mobile.locator('.home-hero').is_visible()
     mobile.locator('[data-home-mode="garage"]').tap()
+    # 展示图两缘的轮播箭头：触屏直点换预览车，不提交选中
+    edge_before = mobile.locator('.hero-name').text_content()
+    mobile.locator('[data-hero="edge-next"]').tap()
+    mobile.wait_for_timeout(120)
+    assert mobile.locator('.hero-name').text_content() != edge_before, 'edge arrow did not cycle preview'
     for selector in ['[data-hero="brand"]','[data-hero="category"]','[data-hero="customize"]']:
         box = mobile.locator(selector).bounding_box()
         assert box and box['y'] >= 0 and box['y'] + box['height'] <= 390, (selector, box)
     mobile.locator('[data-hero="brand-next"]').tap()
     assert mobile.locator('[data-hero="brand"]').inner_text() != 'All'
     mobile.locator('[data-hero="category-next"]').tap()
+    mobile.locator('[data-hero="browse"]').tap()
+    assert mobile.locator('#home-car-name').text_content() == mobile.locator('.hero-name').text_content(), 'selection did not commit'
+    mobile.locator('[data-hero="directory"]').tap()
+    assert mobile.locator('[data-home-back]').is_visible(), 'car directory did not open'
+    mobile.locator('[data-home-back]').tap()
     touch_canvas = mobile.locator('.hero-car-spin')
     mobile.wait_for_timeout(150)
     before_touch = touch_canvas.screenshot()

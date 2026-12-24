@@ -47,10 +47,12 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--white); font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
 button, input { font: inherit; }
 button { color: inherit; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: -3px; }
+/* 焦点环=冰色（琥珀只归选中态，见 nz-picker.css 高亮语义注释） */
+button:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outline-offset: -3px; }
 #app, #view, #ui { position: fixed; inset: 0; width: 100%; height: 100%; }
 #view { display: block; outline: 0; touch-action: none; }
 #ui { pointer-events: none; overflow: hidden; }
+#ui dialog[open] { pointer-events: auto; } /* 弹窗挂 #ui 层：不豁免会被 none 连坐，鼠标点不了选项 */
 .hidden { display: none !important; }
 
 /* 驾驶 HUD */
@@ -631,7 +633,8 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
 .home-card .hc-txt span { margin-top: 3px; color: var(--dim); font-size: 11px; font-weight: 650; }
 .home-card em { position: absolute; z-index: 2; top: 6px; left: 6px; color: var(--white); background: #0e1d29e8; font: 800 10px/1 var(--mono); font-style: normal; padding: 4px 6px; pointer-events: none; }
 .home-card.on em { background: var(--amber); color: var(--ink); }
-.home-card:is(.on, :has(:focus-visible))::before { content: ""; position: absolute; inset: 0; z-index: 3; box-shadow: inset 0 0 0 2px var(--amber); pointer-events: none; }
+.home-card.on::before { content: ""; position: absolute; inset: 0; z-index: 3; box-shadow: inset 0 0 0 2px var(--amber); pointer-events: none; }
+.home-card:has(:focus-visible)::before { content: ""; position: absolute; inset: 0; z-index: 3; box-shadow: inset 0 0 0 2px var(--ice); pointer-events: none; }
 .home-card:has(.hc-pick:focus-visible)::before { box-shadow: inset 0 0 0 3px var(--ice); }
 .hc-custom { position: absolute; z-index: 4; top: 15px; right: 0; min-height: 26px; padding: 3px 8px; border: 0; border-left: 2px solid #f6c97666; background: #0e1d29e8; color: var(--white); font: 750 11px/1.2 system-ui, sans-serif; cursor: pointer; }
 .hc-custom:hover, .hc-custom:focus-visible { color: var(--amber); background: #142632; box-shadow: inset 0 0 0 1px var(--amber); }

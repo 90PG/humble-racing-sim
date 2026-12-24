@@ -149,6 +149,10 @@ function nzDepartureStage(stage,mark,car){
 }
 
 let nzAllSites=false,nzListKey='';
+// 530 主菜单 hero 预览取行：按 data-nz-region id（region.id 或 plain 行的 stage.id）解析模块级缓存
+function nzPickerRowById(id){
+  return nzPickerRows?.rows?.find(r=>(r.region?.id||r.stage.id)===id)||null;
+}
 function renderNzPicker(available){
   const input=$('nz-query'),list=$('nz-destinations'),all=$('nz-all'),random=$('nz-random');
   const {rows,groups,allKey,titleKey}=nzPickerBuild(available);

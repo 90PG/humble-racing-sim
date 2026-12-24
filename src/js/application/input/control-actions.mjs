@@ -38,6 +38,7 @@ export const DEFAULT_PAD_BINDINGS=Object.fromEntries(BINDABLE_ACTIONS.map(action
 
 const KEY_NAMES={
   Space:'Space',Escape:'Esc',Tab:'Tab',Enter:'Enter',NumpadEnter:'Enter',
+  PageUp:'PgUp',PageDown:'PgDn',
   ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',
   ShiftLeft:'Shift',ShiftRight:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl',
 };

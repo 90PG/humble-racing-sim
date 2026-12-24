@@ -257,9 +257,10 @@ function renderControlsPanel(){
   feedback.classList.toggle('error',!!controlsFeedback?.error);
 
   const menu=$('menu-bindings');menu.replaceChildren();
-  const menuPadIndex={F13:12,F14:13,F15:14,F16:15,F17:0,F18:1,F19:9};
+  const menuPadIndex={F13:12,F14:13,F15:14,F16:15,F17:0,F18:1,F19:9,F20:4,F21:5};
   for(const [label,padKeys,keyboardKeys] of [
     ['controls.menuMove',['F13','F14','F15','F16'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']],
+    ['controls.menuTabs',['F20','F21'],['KeyQ','KeyE','PageUp','PageDown']],
     ['controls.menuConfirm',['F17'],['Enter','NumpadEnter']],
     ['controls.menuBack',['F18','F19'],['Escape']],
   ]){

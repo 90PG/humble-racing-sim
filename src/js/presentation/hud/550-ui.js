@@ -105,8 +105,11 @@ function setTireCompound(v){
   game.audio.beep(520,.1);
 }
 function chooseHomeCar(type,button,keyboard){
+  const fromBrowser=homeBrowsing;
+  homePreviewCar=type;
   if(type!==settings.car){game.audio.stopPreview();selectCar(type)}
   renderHome(false,button,keyboard);
+  if(fromBrowser)leaveHomeBrowser();
 }
 function chooseGarageCar(type,deploy=false){
   if(flying)planeToggle();
@@ -129,46 +132,68 @@ function overlaySurface(){
   return null;
 }
 function overlayFocusables(root){
+  // 头部工具区（操作与按键/预载地形/语言/姊妹站）是菜单外的 chrome：不进方向键焦点图；
+  // 比赛页的 比赛/课程 页签同理（页签行不进焦点图），课程页仍走旧页签体系、保留可达。
+  // home-head-tools 里的弹窗（预载地形 dialog）打开时仍要可导航，closest('dialog') 豁免。
   return [...root.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex]:not([tabindex="-1"])')]
-    .filter((el,index,all)=>all.indexOf(el)===index&&!el.disabled&&el.tabIndex>=0&&el.getClientRects().length>0&&!el.closest('[inert]'));
+    .filter((el,index,all)=>all.indexOf(el)===index&&!el.disabled&&el.tabIndex>=0&&el.getClientRects().length>0&&!el.closest('[inert]')
+      &&!(el.closest('.home-head-tools')&&!el.closest('dialog'))
+      &&!(el.closest('.home-tabs')&&homeTab!=='school'));
 }
 function focusOverlayElement(el){
   el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function stepHomeTab(delta){
+  const root=overlaySurface(),nav=root?.querySelector('.home-mode-nav');
+  if(!nav||homeBrowsing)return false;
+  const tabs=[...nav.querySelectorAll('[data-home-mode]')];
+  const index=tabs.findIndex(b=>b.dataset.homeMode===homeMode);
+  if(index<0||!tabs.length)return false;
+  // 主机式切换：肩键/QE 直接换页并把焦点落进内容区，tab 本身不进方向键焦点图。
+  setHomeMode(tabs[(index+delta+tabs.length)%tabs.length].dataset.homeMode,true);
+  return true;
 }
 function moveOverlayFocus(direction){
   const root=overlaySurface();if(!root)return false;
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement,index=items.indexOf(active);
   if(index<0){focusOverlayElement(items[0]);return true}
-  const nav=active.closest('.home-mode-nav');
-  if(nav&&active.matches('[data-home-mode]')){
-    const buttons=[...nav.querySelectorAll('[data-home-mode]')],i=buttons.indexOf(active);
-    if(direction==='left'||direction==='right'){
-      focusOverlayElement(buttons[(i+(direction==='left'?-1:1)+buttons.length)%buttons.length]);return true;
-    }
-    if(direction==='down'){setHomeMode(homeMode,true);return true}
-  }
-  if(homeMode==='garage'&&!homeBrowsing&&active.closest('.home-hero')){
+  if(!homeBrowsing&&active.closest('.home-hero')){
     const action=active.dataset.hero;
     if(action==='previous'||action==='next'){
-      if(direction==='left'||direction==='right'){cycleHomeCar(direction==='left'?-1:1);return true}
-      if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="category"]'));return true}
-      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="browse"]'));return true}
-    }
-    if(action==='browse'||action==='customize'){
+      // ←→ 都是预览循环（车库=版本级：选了车系在系内换版本；地区=换区），不提交；提交在 browse/确认。
       if(direction==='left'||direction==='right'){
-        focusOverlayElement(root.querySelector(direction==='left'?'[data-hero="browse"]':'[data-hero="customize"]'));return true;
+        if(homeMode==='garage')cycleHomeCar(direction==='left'?-1:1);
+        else cycleHomeStage(direction==='left'?-1:1);
+        return true;
+      }
+      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="browse"]'));return true}
+      if(direction==='up'){
+        if(homeMode==='garage'){focusOverlayElement(root.querySelector('[data-hero="family"]'));return true}
+        return true; // 地区页上方没有行，到顶即停
+      }
+    }
+    if(action?.startsWith('family')){
+      if(direction==='left'||direction==='right'){cycleHomeFamily(direction==='left'?-1:1);return true}
+      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="previous"]'));return true}
+      if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="category"]'));return true}
+    }
+    if(action==='browse'||action==='customize'||action==='directory'){
+      if(direction==='left'||direction==='right'){
+        const actions=['browse','customize','directory'];
+        const i=actions.indexOf(action)+(direction==='left'?-1:1);
+        if(i>=0&&i<actions.length)focusOverlayElement(root.querySelector('[data-hero="'+actions[i]+'"]'));
+        return true;
       }
       if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="previous"]'));return true}
     }
     if(action?.startsWith('brand')){
       if(direction==='left'||direction==='right'){cycleHomeBrand(direction==='left'?-1:1);return true}
       if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="category"]'));return true}
-      if(direction==='up'){focusOverlayElement(root.querySelector('[data-home-mode="garage"]'));return true}
     }
     if(action?.startsWith('category')){
       if(direction==='left'||direction==='right'){cycleHomeCategory(direction==='left'?-1:1);return true}
-      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="previous"]'));return true}
+      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="family"]'));return true}
       if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="brand"]'));return true}
     }
   }
@@ -190,7 +215,11 @@ function moveOverlayFocus(direction){
     const score=primary+orthogonal*2.2+Math.hypot(primary,orthogonal)*.08;
     if(score<bestScore){best=el;bestScore=score}
   }
-  if(!best)best=items[(index+sign+items.length)%items.length];
+  // 主机式边界：↑↓ 到顶/到底即停（tab 行已退出焦点图，不再环绕跳到对侧）；←→ 保留环绕。
+  if(!best){
+    if(!horizontal)return true;
+    best=items[(index+sign+items.length)%items.length];
+  }
   focusOverlayElement(best);return true;
 }
 function adjustOverlayControl(direction){
@@ -209,6 +238,12 @@ function adjustOverlayControl(direction){
   return false;
 }
 function overlayNav(e){
+  if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
+    const tabStep={KeyQ:-1,KeyE:1,PageUp:-1,PageDown:1}[e.code];
+    if(tabStep&&(!e.repeat&&stepHomeTab(tabStep)||e.repeat&&overlaySurface()?.querySelector('.home-mode-nav')&&!homeBrowsing)){
+      e.preventDefault();return
+    }
+  }
   const direction={ArrowDown:'down',ArrowRight:'right',ArrowUp:'up',ArrowLeft:'left'}[e.key];
   if(!direction&&e.key!=='Home'&&e.key!=='End')return;
   const root=overlaySurface();if(!root)return;
@@ -467,8 +502,9 @@ function backFromUI(){
   if(game.race.state==='title'){
     const main=$('home-view-main');
     if(homeBrowsing){leaveHomeBrowser();return true}
-    if(!main.classList.contains('hidden')&&main.contains(document.activeElement)&&!document.activeElement.closest('.home-mode-nav')){
-      main.querySelector('.home-mode-nav button[aria-pressed="true"]')?.focus({preventScroll:true});
+    if(!main.classList.contains('hidden')&&main.contains(document.activeElement)){
+      // B 的「退回页根」：tab 行不可聚焦，落回当前模式的内容区首位。
+      setHomeMode(homeMode,true);
       return true;
     }
     if(game.audio.isPreviewing())game.audio.stopPreview();
@@ -478,6 +514,9 @@ function backFromUI(){
   toggleRacePause();return true;
 }
 function handleGamepadUI(){
+  for(const [action,delta] of [['previousTab',-1],['nextTab',1]])if(game.input.consumeUI(action)){
+    if(stepHomeTab(delta))return true;
+  }
   for(const direction of ['up','down','left','right'])if(game.input.consumeUI(direction)){
     if(!adjustOverlayControl(direction))moveOverlayFocus(direction);
     return true;
