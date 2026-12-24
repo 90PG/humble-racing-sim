@@ -69,12 +69,13 @@ test('player, local traffic and reordered replica rows retain matching panel col
           assert.equal(instances.count,applied?1:0);
           if(applied)assert.equal(new T.Color().fromBufferAttribute(instances.geometry.attributes.color,0).getHex(),mark.material.color.getHex());
         }
-        // 车队圆环标（Metlink 专属）：玩家车显隐 + 车流批按 livery.ring 占位，且环面三角一个不少
-        assert.equal(model.shell.busMarker.visible,!!palette.ring,palette.id+' player ring');
-        const ringBatch=fleet.meshes.find(m=>m.name==='Traffic bus marker');
-        assert.equal(ringBatch.count,palette.ring?1:0);
+        // marker 组（示宽灯、尾部琥珀标记、目的地 LED）是标准设备：任何涂装全程可见，两台车都有实例
+        assert.equal(model.shell.busMarker.visible,true,palette.id+' player marker lamps');
+        const markerBatch=fleet.meshes.find(m=>m.name==='Traffic bus marker');
+        assert.equal(markerBatch.count,2,palette.id+' marker instances');
+        assert.equal(new T.Color().fromBufferAttribute(markerBatch.geometry.attributes.color,0).getHex(),0xe5a02a);
         const tri=g=>(g.index?g.index.count:g.attributes.position.count)/3; // 玩家分面网格不索引，车流批带索引
-        assert.equal(tri(ringBatch.geometry),tri(model.shell.busMarker.geometry),'ring batch keeps every stripe triangle');
+        assert.equal(tri(markerBatch.geometry),tri(model.shell.busMarker.geometry),'marker batch keeps every lamp triangle');
         for(const [key,material] of Object.entries(materials)){
           assert.equal(material.color.getHex(),palette[key],palette.id+' '+key);
           const batch=fleet.meshes.find(m=>m.name==='Traffic bus '+(key==='body'?'paint':key));
@@ -161,13 +162,13 @@ test('custom paint mode frees the bus from operator livery everywhere',()=>{
   const car=makeCar('bus',true);
   const model=car.models.bus;
   try{
-    // 惠灵顿区内 custom 模式不吃 Metlink 配色：全车按车库车漆，车队标识全部卸下
+    // 惠灵顿区内 custom 模式不吃 Metlink 配色：全车按车库车漆，车队花标卸下；示宽灯等标准设备保留
     const [x,z]=start('wellington');
     car.position.set(x,0,z);
     car.applyBusLivery();
     assert.equal(model.paint.color.getHex(),0xd92626);
     assert.equal(model.shell.busPaint.roof.color.getHex(),0x1d2126);
-    assert.equal(model.shell.busMarker.visible,false);
+    assert.equal(model.shell.busMarker.visible,true);
     assert.equal(model.shell.busMarks.orbus.visible,false);
     assert.equal(model.shell.busMarks.busit.visible,false);
     // 切回手选涂装即恢复覆盖（车漆覆盖键保留、被涂装盖过）
@@ -175,7 +176,7 @@ test('custom paint mode frees the bus from operator livery everywhere',()=>{
     car.applyBusLivery();
     const metlink=BUS_LIVERY_SCHEMES.metlink;
     assert.equal(model.paint.color.getHex(),metlink.body);
-    assert.equal(model.shell.busMarker.visible,true);
+    assert.equal(metlink.mark,null,'metlink carries no fleet mark');
   }finally{
     car.root.traverse(mesh=>{mesh.geometry?.dispose();mesh.material?.dispose()});
   }
@@ -194,7 +195,10 @@ test('resolveSettings only persists whitelisted bus liveries',()=>{
   assert.equal(resolveSettings({appearance:{gt86:{livery:'orbus'}}}).appearance.gt86,undefined);
 });
 
-test('the fleet ring mark is Metlink-only',()=>{
+test('marker lamps are standard equipment and only Orbus carries the ring mark',()=>{
+  // marker 组是巴士标准设备（示宽灯/尾部标记/目的地 LED），不进涂装表键控
   for(const [id,scheme] of Object.entries(BUS_LIVERY_SCHEMES))
-    assert.equal(!!scheme.ring,id==='metlink',id+' ring slot');
+    assert.ok(!('ring' in scheme),id+' has no ring slot');
+  assert.equal(BUS_LIVERY_SCHEMES.metlink.mark,null,'metlink has no fleet mark');
+  assert.equal(BUS_LIVERY_SCHEMES.orbus.mark,'orbus','the big orange ring belongs to Orbus');
 });

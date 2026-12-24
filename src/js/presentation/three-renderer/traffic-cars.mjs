@@ -28,7 +28,7 @@ function bakeModel(T,model,shape){
       const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         glass?'glass':'trim';
-      const marker=model.shell.busMarker===node; // Metlink 车队圆环标：自成一批，按涂装占位
+      const marker=model.shell.busMarker===node; // 示宽灯/尾部标记/目的地 LED：标准设备自成一批，全程渲染
       const name=batchKey??busMarks.get(node)??busPaint.get(m)??(marker?'marker':
         (node.userData.popup&&key!=='head'?'popup-'+key:trailer?'semi-'+key:key));
       // 保留原厂车漆和弧面玻璃的法线，避免车流模型反光沿三角面分裂。
@@ -381,10 +381,10 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
         const mark=group[livery.mark];
         mark.setMatrixAt(mark.count++,dummy.matrix);
       }
-      if(livery?.ring){ // 圆环标仅 Metlink 涂装占位渲染，实例色取环的橙色
-        const marker=group.marker;
+      const marker=group.marker; // 公交都带示宽灯/目的地 LED 批，与玩家侧 marker 材质同色
+      if(marker){
         marker.setMatrixAt(marker.count,dummy.matrix);
-        marker.setColorAt(marker.count,paint.set(livery.ring));
+        marker.setColorAt(marker.count,paint.set(0xe5a02a));
         marker.count++;
       }
       head.setColorAt(head.count,paint.setScalar(lamps>.12?1:.64));

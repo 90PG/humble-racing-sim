@@ -3,14 +3,16 @@
 // 不能反向依赖渲染层。取值出处见 reference/nz-commercial/liveries（车队实拍照片）。
 // Slots are separate Blender panels. The same palette colours the stock
 // player mesh and its instanced traffic batches, including remote poses.
-// ring：车身侧面的车队圆环标（橙环+圆点，Blender marker 组）——Metlink 威灵顿车队专属，
-// 其他运营方/纯色玩家车一律不披（车流侧同键控显隐，见 traffic-cars 的 marker 批）。
-const scheme=(id,body,nose=body,roof=body,skirt=body,mark=null,ring=null)=>
-  Object.freeze({id,body,nose,roof,skirt,mark,ring});
+// mark：车身侧面的车队花标（Blender 导出组）——橙黄大圆环是 Orbus（奥塔哥）专属，
+// BUSIT 用青色点缀，其余运营方按实车没有花标（车流侧同键控显隐，见 traffic-cars 批）。
+// marker 组（侧示宽灯、尾部琥珀标记、车头目的地 LED）是巴士标准设备，全程可见，
+// 不随涂装显隐，见 traffic-cars 的 marker 批与 car-object 的 applyBusLivery。
+const scheme=(id,body,nose=body,roof=body,skirt=body,mark=null)=>
+  Object.freeze({id,body,nose,roof,skirt,mark});
 
 const fleets={
   auckland:scheme('at-metro',0xc6cdd1,0x192a47,0x192a47),
-  wellington:scheme('metlink',0xb9ce36,0xffcc16,0xb9ce36,0x10334c,null,0xe5a02a),
+  wellington:scheme('metlink',0xb9ce36,0xffcc16,0xb9ce36,0x10334c),
   canterbury:scheme('metro',0x00b7bf),
   waikato:scheme('busit',0xb7c2c7,0x1466ae,0x1466ae,0x1466ae,'busit'),
   otago:scheme('orbus',0xf1f2ef,0xf1f2ef,0xf1f2ef,0xf1f2ef,'orbus')

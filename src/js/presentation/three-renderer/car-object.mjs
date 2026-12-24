@@ -188,8 +188,6 @@ function makeCar(initialType,lite=false){
       if(!force&&model.livery===palette)return;
       model.livery=palette;
       for(const [id,mark] of Object.entries(model.shell.busMarks))mark.visible=palette?.mark===id;
-      // 车队圆环标（橙环+圆点）是 Metlink 威灵顿专属：仅 metlink 涂装配环
-      if(model.shell.busMarker)model.shell.busMarker.visible=!!palette?.ring;
       const base=palette?.body??this.rivalPaint?.paint??deps.carColorOf('bus','paint');
       model.paint.color.set(base);
       for(const [key,material] of Object.entries(model.shell.busPaint)){

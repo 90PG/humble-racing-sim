@@ -102,14 +102,6 @@ for s in (-1,1):
         h=840-i*57
         rect('busit',u,u+392,h,h+91,1245)
         rect('busit',u+193,u+585,h+131,h+222,1245)
-    # Metlink roundel for the Wellington fleet: an orange ring with a centre
-    # dot, floated off the paint band between the doors.
-    def mlink(j,r):
-        a=math.pi*j/8
-        return (4600+round(r*math.cos(a)),775+round(r*math.sin(a)))
-    for i in range(16):
-        side('marker',mlink(i,250),mlink(i+1,250),mlink(i+1,165),mlink(i,165),x=1250)
-    side('marker',*[mlink(i,80) for i in range(16)],x=1250)
     # Fixed window bays with a continuous dark header.
     bays = [(1740,3180),(3230,4610),(4660,5970),(7410,8790),(8840,10180)]
     if s<0:
