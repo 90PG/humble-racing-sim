@@ -281,6 +281,16 @@
   #home-view-main[data-home-mode="garage"] .hero-image { position: relative; inset: auto; flex: 1 1 0; min-height: 0; }
   #home-view-main[data-home-mode="garage"] .hero-copy { position: relative; inset: auto; flex: none; width: auto; padding: 0 16px 15px; }
 }
+/* 车库桌面版恒定骨架：车名恒占 3 行（超长截断，全名见车型浏览与车系行）、
+   Select/Selected 按钮等宽，底部锚定整列的高度不再随车名换行数或文案宽度变化，
+   品牌行/车身行/车系行与动作行因此纹丝不动。矮窗口仍按原流式布局压缩。 */
+@media (min-width: 651px) and (min-height: 700px) {
+  #home-view-main[data-home-mode="garage"] .hero-name {
+    min-height: calc(3 * 1.04em);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  }
+  #home-view-main[data-home-mode="garage"] [data-hero="browse"] { min-width: 96px; }
+}
 .hero-category { display: flex; align-items: stretch; gap: 4px; margin-top: 8px; }
 .hero-category[hidden] { display: none; }
 .hero-category button { min-height: 38px; border: 1px solid #8da7b3; color: #f9f5e9; background: #0b1e29e8; font: 750 13px system-ui; cursor: pointer; }
