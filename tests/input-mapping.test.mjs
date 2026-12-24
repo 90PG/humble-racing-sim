@@ -110,6 +110,7 @@ test('pad family detection recognizes Xbox, PlayStation, Nintendo and generic id
   assert.equal(detectPadFamily('DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'),'playstation');
   assert.equal(detectPadFamily('Sony Computer Entertainment Wireless Controller'),'playstation');
   assert.equal(detectPadFamily('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 05c4)'),'playstation');
+  assert.equal(detectPadFamily('Wireless Controller'),'playstation'); // DS4 蓝牙裸名（部分 Chrome 不带 Vendor 后缀）
   assert.equal(detectPadFamily('PLAYSTATION(R)3 Controller'),'playstation');
   assert.equal(detectPadFamily('Nintendo Switch Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)'),'nintendo');
   assert.equal(detectPadFamily('Joy-Con (L) (Vendor: 057e Product: 2006)'),'nintendo');

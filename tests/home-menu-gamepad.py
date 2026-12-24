@@ -214,6 +214,23 @@ with sync_playwright() as pw:
     pad(0); assert page.locator('#home-stages :focus').count(), active()  # B(标准位0) 退回大区芯片
     pad(0); expect('[data-hero="browse"]')  # B 芯片层 → 关目录
     assert 'A' in page.locator('.hero-instructions').inner_text()
+    # Xbox（Series/One/045e）与 PS（DualSense/DS4 蓝牙裸名）家族：hero 提示给确认键、
+    # 页签键帽给家族肩键名；确认键（标准位 0，这两家不对调）开选择器后底部提示同屏给全确认/返回。
+    for pid, confirm, back, prev_key, next_key in [
+            ('Xbox Series X|S Controller', 'A', 'B', 'LB', 'RB'),
+            ('DualSense Wireless Controller', '×', '○', 'L1', 'R1'),
+            ('Wireless Controller', '×', '○', 'L1', 'R1')]:
+        page.evaluate(f"testPad.id={pid!r}")
+        page.wait_for_timeout(200)  # readPads 下帧补发 gamepadconnected → 提示随家族换名
+        hint = page.locator('.hero-instructions').inner_text()
+        assert confirm in hint, (pid, hint)
+        assert page.locator('.home-mode-nav [data-home-mode="location"]').get_attribute('data-keys') == prev_key, active()
+        assert page.locator('.home-mode-nav [data-home-mode="setup"]').get_attribute('data-keys') == next_key, active()
+        pad(0)
+        assert page.locator('#nz-picker :focus').count(), active()
+        phint = page.locator('#nz-picker-hint').inner_text()
+        assert confirm in phint and back in phint, (pid, phint)
+        page.locator('[data-home-back]').click(); expect('[data-hero="browse"]')
     page.evaluate("testPad.id='Test standard gamepad'")
     pad(1); expect('[data-hero="browse"]')  # 页根 B 原地踏步
     pad(1); expect('[data-hero="browse"]')

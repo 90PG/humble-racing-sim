@@ -62,8 +62,9 @@ const FAMILY_BUTTON_NAMES={
 // 从 Gamepad.id 识别手柄家族；Vendor 十六进制是 DriverKit/部分 Linux 下的主要线索。
 const FAMILY_PATTERNS=[
   ['nintendo',/(nintendo|switch|joy[-_ ]?con|pro controller|057e|gamecube|wii)/i],
-  ['playstation',/(dualsense|dualshock|playstation|sony|\bps[345]\b|054c)/i],
   ['xbox',/(xbox|xinput|microsoft|045e)/i],
+  // DS4 蓝牙常见裸名（部分 Chrome 版本不带 Vendor 后缀）：放在最后兜底，避免吞掉 Xbox Wireless Controller
+  ['playstation',/(dualsense|dualshock|playstation|sony|\bps[345]\b|054c|wireless controller)/i],
 ];
 export function detectPadFamily(id=''){
   const text=String(id||'');
