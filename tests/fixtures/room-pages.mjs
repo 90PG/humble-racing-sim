@@ -75,6 +75,9 @@ export async function roomPages(run,{env={},road=false,relayUrl=null,solo=false}
 }
 export async function lobby(page){
   if(await page.locator('#quick-net').isVisible())return;
+  // 5abd7b1 主机式菜单把联机按钮挪进 setup 页签，location 页签下它是零尺寸不可见
+  const setup=page.locator('#home-view-main .home-mode-nav [data-home-mode="setup"]');
+  if(!await page.locator('#home-net').isVisible()&&await setup.isVisible())await setup.click({timeout:15000});
   const button=page.locator('#home-net');
   assert.ok(await button.isVisible(),'Multiplayer is available before picking a circuit');
   await button.click({timeout:15000});
