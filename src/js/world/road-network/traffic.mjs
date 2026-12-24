@@ -947,12 +947,13 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         const age=elapsed-c.updated;
         if(!c.busLine&&age<.4&&!within(c,45)){population[live++]=c;continue}
         if(c.basePace!=null)c.pace=c.basePace*(1-.17*caution);
-        if(heldBehindPlayer(c,dt)){population[live++]=c;continue}
-        if(!advanceJourney(c,age,c.serviceStops?serviceTravel:null)){
+        // 停滞只跳过推进：窗口绑定重试照常执行，绑回详细层即恢复绕行排队
+        const held=heldBehindPlayer(c,dt);
+        if(!held&&!advanceJourney(c,age,c.serviceStops?serviceTravel:null)){
           if(continueTrip(c,budget)){population[live++]=c;continue}
           onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue;
         }
-        if(c.serviceStops)reportStop(c);
+        if(c.serviceStops&&!held)reportStop(c);
         c.updated=elapsed;
         if(!within(c,40)||!bindJourney(c,graph,nearby)){
           population[live++]=c;continue;
