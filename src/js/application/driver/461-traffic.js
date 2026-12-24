@@ -192,6 +192,13 @@ function updateTraffic(dt){
   }
   const region=soloTripRegion(game.traffic),scheduled=!!region?.inside;
   if(game.traffic?.track!==game.track||scheduled!==!!game.traffic?.scheduled){
+    // 同一行程区内的窗口重建：原地重绑在途车辆（含受阻计数与绕行进度），
+    // 不再全场清空——这正是玩家看到的"所有 NPC 突然消失再刷新"。
+    // 行程区翻转（进出高清区）或不可重绑的流程才走完整重建。
+    if(game.traffic&&scheduled===!!game.traffic.scheduled&&game.traffic.rebind?.(game.track)){
+      game.traffic.tripRegion=region;
+      trafficReplaySnapshot('window');
+    }else{
     const rebuilding=!!game.traffic;
     clearTraffic();
     if(game.worldReplay?.enabled){
@@ -211,6 +218,7 @@ function updateTraffic(dt){
     flow.view=trafficView();
     game.traffic=flow;
     trafficReplaySnapshot(rebuilding?'window':'world-create');
+    }
   }
   const flow=game.traffic,time=game.race.signalTime;
   if(game.worldReplay?.enabled)game.worldReplayEvents=[];

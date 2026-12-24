@@ -634,7 +634,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     c.mileage=Math.max(c.mileage,e.meter+along*e.length*(e.scale||1));
   }
   function rebind(next){
-    if(!shared||track===next)return;
+    if(!shared||track===next)return false;
     reestimate.clear();
     track=next;graph=graphForTrips(track);size=track.samples.length;
     origins.length=originStreets.length=0;
@@ -661,6 +661,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         cars.push(c);
       }
     }
+    return true;
   }
 
   // A replacement host has a different set of local sample indices. Bind
