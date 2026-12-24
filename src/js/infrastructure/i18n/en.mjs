@@ -264,6 +264,7 @@ export default {
   'dem.area':'Coverage',
   'dem.near':'Around start',
   'dem.all':'All New Zealand',
+  'dem.region':'Region',
   'dem.network':'Estimated maximum download left',
   'dem.space':'Additional storage',
   'dem.free':'Available browser storage',

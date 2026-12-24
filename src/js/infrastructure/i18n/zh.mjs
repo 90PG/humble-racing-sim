@@ -265,6 +265,7 @@ export default {
   'dem.area':'预载范围',
   'dem.near':'出发点周围',
   'dem.all':'新西兰全国',
+  'dem.region':'地区',
   'dem.network':'剩余下载量估算上限',
   'dem.space':'预计新增缓存',
   'dem.free':'浏览器可用空间估算',

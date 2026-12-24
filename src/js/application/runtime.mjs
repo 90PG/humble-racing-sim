@@ -22,7 +22,7 @@ export {nativeTerrain} from '../world/terrain/nz-native-dem.mjs';
 export {localTerrain} from '../world/terrain/nz-fine-terrain.mjs';
 export {nzLandmarkTerrain} from '../world/terrain/nz-landmark-terrain.mjs';
 export {demPlan} from '../world/terrain/nz-dem-plan.mjs';
-export {demRevision} from '../world/terrain/nz-dem-grid.mjs';
+export {demRevision,gridPoint} from '../world/terrain/nz-dem-grid.mjs';
 export {tunnelEnvelope,clipTunnelFace} from '../world/road-network/tunnel-clearance.mjs';
 export {fitRoadStation,roadSections,pavementWidth,ROAD_CURVE_MARGIN} from '../world/road-network/road-alignment.mjs';
 export {closeNzJunctions} from '../world/road-network/nz-junctions.mjs';

@@ -5,7 +5,7 @@
   const label=id=>t('dem.'+id);
   const size=n=>!Number.isFinite(n)?'—':n>=1e9?(n/1e9).toFixed(2)+' GB':n?Math.ceil(n/1e5)/10+' MB':'0 MB';
   const tileBytes=512*512*2;
-  let index,center,state,reader,epoch=0;
+  let index,center,state,reader,epoch=0,rects={};
 
   function render(){
     const {total,missing,network,free,status}=state;
@@ -37,7 +37,9 @@
     try{
       index??=JSON.parse(await window.gzCachedText(config.index));
       if(token!==epoch)return;
-      const rows=RallyRuntime.demPlan(index,area.value==='all'?null:center,Number(area.value));
+      const region=area.value.startsWith('r');
+      const rows=RallyRuntime.demPlan(index,area.value==='all'||region?null:center,
+        region?0:Number(area.value),rects[area.value]);
       const remote=rows.filter(row=>!config.local[row.block.key]);
       const [keys,estimate]=await Promise.all([
         remote.length?nzDemKeys(index):new Set(),
@@ -104,11 +106,31 @@
     const stage=STAGES[homeStage],mark=stage.nation==='nz'&&homeMark;
     const start=mark?[mark.driveX??mark.x,mark.driveZ??mark.z]:stage.nation==='nz'&&stage.nat?.start;
     area.replaceChildren();
+    rects={};
     if(start){
       const [lon,lat]=nationAeqdToGeo(start[0],-start[1],NZ_AEQ);
       const [east,north]=nationGeoToUtm(lon,lat,0,true,173);
       center=[east+1100000,north];
       for(const km of [5,20,80])area.add(new Option(label('near')+' · '+km+' km',String(km*1000)));
+    }
+    // 地区覆盖：全国卡自带 nat.bounds，四角转网格像素取外包矩形（AEQD→UTM 非线性，角点足够）
+    const regionIdx=STAGE_DISPLAY.filter(i=>{const s=STAGES[i];
+      return s.nation==='nz'&&!s.circuitTrack&&s.nat?.outline?.length&&s.nat?.bounds&&stageAvailable(s)});
+    if(regionIdx.length){
+      const group=document.createElement('optgroup');
+      group.label=label('region');
+      for(const i of regionIdx){
+        const [a,b,c,d]=STAGES[i].nat.bounds;
+        const pts=[[a,b],[c,b],[a,d],[c,d]].map(([x,z])=>{
+          const [lon,lat]=nationAeqdToGeo(x,-z,NZ_AEQ);
+          const [east,north]=nationGeoToUtm(lon,lat,0,true,173);
+          return RallyRuntime.gridPoint(east+1100000,north);
+        });
+        const u=pts.map(p=>p[0]),v=pts.map(p=>p[1]);
+        rects['r'+i]=[Math.min(...u),Math.min(...v),Math.max(...u),Math.max(...v)];
+        group.append(new Option(t('nz.'+STAGES[i].nat.id),'r'+i));
+      }
+      area.add(group);
     }
     area.add(new Option(label('all'),'all'));
     dialog.showModal();
