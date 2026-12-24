@@ -1,7 +1,9 @@
 import {footprintContact} from '../../simulation/collision-system/car-pair.mjs';
 import {trafficPose,trafficSameLevel,trafficStation} from './traffic-route.mjs';
 
-export const queueSeconds=10;
+// 解堵起步阈值：持续被堵（<0.15 m/s）满 5 秒开始找机会绕行。现实驾驶里
+// 几秒就会有人借道，10 秒偏保守；无空位时仍按 0.5 秒节奏重试，安全检查不减。
+export const queueSeconds=5;
 const exitCurve={out:5.5,back:6.5,end:13,exit:true};
 
 // Keep progress relative to the current pose. A replacement host can bind
@@ -197,7 +199,8 @@ function followExit(c,leader,others,track){
 function plan(c,leader,others,track){
   if(!leader||Math.abs(leader.speed)>.05||leader.turning||leader.impact||leader.trailer||
     leader.overtake||leader.busLine||leader.reason==='signal'||leader.reason==='closure'||
-    leader.reason==='stop'||leader.reason==='bus-stop'||!trafficSameLevel(c,leader,1.65))return;
+    leader.reason==='stop'||leader.reason==='bus-stop'||leader.reason==='yield'||
+    !trafficSameLevel(c,leader,1.65))return;
   if(c.edge.road.roundabout||c.reason==='yield'&&c.path.nodes.find(n=>n.at>=c.at)?.entering)
     return followExit(c,leader,others,track);
   const dx=leader.x-c.x,dz=leader.z-c.z,d=dx*c.fx+dz*c.fz;

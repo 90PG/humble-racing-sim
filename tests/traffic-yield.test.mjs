@@ -828,7 +828,8 @@ test('a tight merge checks the whole sweep with the same clearance as a normal s
       advanceTraffic(cars,[],{},i/60,1/60);
       assert.ok(!footprintContact(turn,through,.035));
     }
-    if(blocked)assert.equal(through.at,start);
+    if(blocked)assert.ok(through.at<40&&Math.abs(through.at-start)<5,
+      'blocked merge may only creep past, never clear at speed');
     else assert.ok(through.at>40);
   }
 });

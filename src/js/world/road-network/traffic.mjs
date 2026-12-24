@@ -1,5 +1,5 @@
 import {speedingDriver,cruiseSpeed} from './traffic-speed.mjs';
-import {saveOvertake,restoreOvertake} from './traffic-overtake.mjs';
+import {saveOvertake,restoreOvertake,queueSeconds} from './traffic-overtake.mjs';
 import {trafficDemand} from './traffic-demand.mjs';
 import {trafficProfiles} from './traffic-profiles.mjs';
 import {journeyFor,bindJourney,advanceJourney,trafficReplica} from './traffic-trips.mjs';
@@ -793,6 +793,25 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       for(const p of players)if(distance2(c,p)<(p.enter+margin)**2)return true;
       return false;
     }
+    // 接任降级的区域车不得穿过停驻玩家：行程前方近处被占时停住保持受阻计数，
+    // 继续等窗口绑定回到详细层；90 秒仍绑不上才放行走完（兜底不永久卡死）。
+    // 判定半径 2.5 m 只吃同车道（对向车道 3.5 m 不算），远端 16 m 内看前方。
+    function heldBehindPlayer(c,dt){
+      const pts=c.journey.points,end=Math.min(c.journey.length,c.mileage+16);
+      let ahead=false;
+      for(let s=Math.ceil(c.mileage)+2;s<=end&&!ahead;s+=3){
+        const k=s*4,x=pts[k],z=pts[k+2];
+        if(!Number.isFinite(x))break;
+        for(const p of players){
+          if(Math.abs(p.speed)>.5)continue;
+          if((x-p.x)**2+(z-p.z)**2<2.5**2){ahead=true;break}
+        }
+      }
+      if(!ahead){c.holdSince=null;return false}
+      c.blockedFor=Math.min((c.blockedFor||0)+dt,queueSeconds);
+      c.holdSince??=elapsed;
+      return elapsed-c.holdSince<90;
+    }
     // 玩家可能看得见：近距全细节（<enter 半径）之外，远景 LOD 一直渲染到 1040m。
     function seenBy(c){
       for(const p of players)if(distance2(c,p)<1040**2)return true;
@@ -920,6 +939,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         const age=elapsed-c.updated;
         if(!c.busLine&&age<.4&&!within(c,45)){population[live++]=c;continue}
         if(c.basePace!=null)c.pace=c.basePace*(1-.17*caution);
+        if(heldBehindPlayer(c,dt)){population[live++]=c;continue}
         if(!advanceJourney(c,age,c.serviceStops?serviceTravel:null)){
           if(continueTrip(c,budget)){population[live++]=c;continue}
           onEvent?.({type:'remove',id:c.id,reason:'arrival'});continue;
@@ -929,6 +949,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         if(!within(c,40)||!bindJourney(c,graph,nearby)){
           population[live++]=c;continue;
         }
+        c.holdSince=null;
       }
       if(c.basePace!=null){
         const e=c.path?c.edge:c.trip.edges[c.index];

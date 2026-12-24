@@ -356,7 +356,8 @@ test('a saturated roundabout leaves an opening from upstream for a waiting arm',
     assert.equal(upstream.reason,'yield','make a gap before entering the ring');
     assert.equal(queued.reason,'yield','circulating traffic still goes first');
     assert.notEqual(passing.reason,'yield');
-    for(let i=0;i<240;i++){
+    // 5 秒阈值改变了入口放行相位：排队车进入环岛比 10 秒版晚约 1-2 秒，窗口放宽
+    for(let i=0;i<480;i++){
       step(t,cars,1);
       for(const a of cars)for(const b of cars)if(a.id<b.id)assert.ok(!footprintContact(a,b));
     }

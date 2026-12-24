@@ -67,7 +67,7 @@ test('Melling entries and converging exits clear in either update order without 
       for(const [j,c] of cars.entries()){
         assert.ok(!c.overtake);
         retreat[j]+=Math.max(0,at[j]-c.at);
-        if(i<600)assert.equal(retreat[j],0);
+        if(i<299)assert.equal(retreat[j],0);
       }
       if(cars.every((c,j)=>c.at>pair[j][3]+12))break;
     }
@@ -107,7 +107,7 @@ test('a parked car beside the Melling exit permits a small correction within the
   let adjusted=false;
   for(let i=0;i<1200;i++){
     advanceTraffic(cars,players,track,i/60,1/60,e=>events.push(e.node));
-    if(i<600)assert.ok(!c.overtake);
+    if(i<299)assert.ok(!c.overtake);
     if(c.overtake){
       adjusted=true;
       assert.ok(c.overtake.exit&&Math.abs(c.overtake.shift)<=.5);
@@ -189,11 +189,13 @@ test('a driver assigned to the parked player’s lane passes on the right and me
   trafficPose(c);
   const along=()=>(c.x-p.x)*p.fx+(c.z-p.z)*p.fz;
   const lateral=()=>(c.x-p.x)*p.fz-(c.z-p.z)*p.fx;
-  let alongside=false;
+  let alongside=false,commitAt=null;
   for(let i=0;i<650;i++){
     advanceTraffic(cars,players,track,i*.05,.05);
-    if(i<200)assert.ok(!c.overtake);
-    if(i===200)assert.equal(c.overtake.shift,-3.4);
+    if(commitAt==null){
+      if(c.overtake){commitAt=i;assert.equal(c.overtake.shift,-3.4)}
+      else if(i<90)assert.ok(!c.overtake);
+    }
     if(Math.abs(along())<.12&&lateral() < -2.5)alongside=true;
     assert.ok(!footprintContact(c,p,.1));
     if(along()>18&&!c.overtake)break;
