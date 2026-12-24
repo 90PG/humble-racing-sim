@@ -370,7 +370,7 @@ export default {
   'home.back':'Back',
   'home.orbitHint':'Right stick / drag to orbit',
   'home.carNavHint':'↑ brand / body / model line  ·  ← → change  ·  ↓ actions',
-  'home.placeNavHint':'← → preview regions · ↓/confirm to choose',
+  'home.placeNavHint':'← → preview regions · confirm to choose',
   'home.familyLabel':'Model line',
   'home.selectRegion':'Select region',
   'home.browseLocations':'Choose location',

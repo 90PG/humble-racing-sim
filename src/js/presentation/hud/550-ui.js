@@ -160,8 +160,8 @@ function moveOverlayFocus(direction){
   if(index<0){focusOverlayElement(items[0]);return true}
   if(!homeBrowsing&&active.closest('.home-hero')){
     const action=active.dataset.hero;
-    if(action==='previous'||action==='next'){
-      // ←→ 都是预览循环（车库=版本级：选了车系在系内换版本；地区=换区），不提交；提交在 browse/确认。
+    if(action==='edge-prev'||action==='edge-next'){
+      // 大箭头=车库页的换车循环锚点（进焦点图）：←→ 循环预览不提交，提交在 browse/确认。
       if(direction==='left'||direction==='right'){
         if(homeMode==='garage')cycleHomeCar(direction==='left'?-1:1);
         else cycleHomeStage(direction==='left'?-1:1);
@@ -175,17 +175,22 @@ function moveOverlayFocus(direction){
     }
     if(action?.startsWith('family')){
       if(direction==='left'||direction==='right'){cycleHomeFamily(direction==='left'?-1:1);return true}
-      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="previous"]'));return true}
+      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="edge-prev"]'));return true}
       if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="category"]'));return true}
     }
     if(action==='browse'||action==='customize'||action==='directory'){
+      if(homeMode!=='garage'){
+        // 地区页动作行只剩确认键：←→ 接管预览循环（大箭头在该页不进焦点图），提交在确认
+        if(direction==='left'||direction==='right'){cycleHomeStage(direction==='left'?-1:1);return true}
+        return true; // ↑ 到顶即停
+      }
       if(direction==='left'||direction==='right'){
         const actions=['browse','customize','directory'];
         const i=actions.indexOf(action)+(direction==='left'?-1:1);
         if(i>=0&&i<actions.length)focusOverlayElement(root.querySelector('[data-hero="'+actions[i]+'"]'));
         return true;
       }
-      if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="previous"]'));return true}
+      if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="edge-prev"]'));return true}
     }
     if(action?.startsWith('brand')){
       if(direction==='left'||direction==='right'){cycleHomeBrand(direction==='left'?-1:1);return true}

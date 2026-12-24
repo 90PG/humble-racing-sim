@@ -371,7 +371,7 @@ export default {
   'home.back':'返回',
   'home.orbitHint':'右摇杆 / 拖动旋转视角',
   'home.carNavHint':'↑ 品牌 / 车身 / 车系  ·  ← → 切换  ·  ↓ 操作',
-  'home.placeNavHint':'← → 预览地区 · ↓/确认 选择',
+  'home.placeNavHint':'← → 预览地区 · 确认选择',
   'home.familyLabel':'车系',
   'home.selectRegion':'选定此地区',
   'home.browseLocations':'选择地点',

@@ -224,7 +224,6 @@
 .home-hero .hero-detail { margin: 0 0 24px; color: #d3e0e3; font-weight: 700; }
 .home-hero-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .home-hero-actions button { min-height: 44px; padding: 8px 16px; border: 1px solid #d5edf367; background: #0b1e29dd; color: white; font: 800 14px system-ui; cursor: pointer; }
-.home-hero-actions button:nth-child(-n+2) { min-width: 46px; font-size: 24px; line-height: 1; }
 .home-hero-actions button:hover { background: #345160; }
 .home-hero-actions button:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
 .home-hero-actions button[hidden] { display: none; }
@@ -237,6 +236,7 @@
 .hero-edge[data-hero="edge-prev"] { left: 6px; }
 .hero-edge[data-hero="edge-next"] { right: 6px; }
 .hero-edge:hover { background: #345160; }
+.hero-edge:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
 @media (pointer: coarse) { .hero-edge { width: 46px; min-height: 72px; font-size: 26px; } }
 #home-view-main[data-browsing="false"] #nz-picker,
 #home-view-main[data-browsing="false"] #home-car-browser { display: none; }
@@ -252,7 +252,6 @@
   .home-hero .hero-name { font-size: clamp(19px,4vw,28px); }
   .home-hero .hero-detail { margin-bottom: 9px; }
   .home-hero-actions button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
-  .home-hero-actions button:nth-child(-n+2) { min-width: 34px; font-size: 19px; }
 }
 #home-view-main .home-mode-nav [data-home-back]:not([hidden]) { flex: 0 0 auto; padding-inline: 18px; color: #fff; background: #31505f; }
 @media (pointer: coarse) {

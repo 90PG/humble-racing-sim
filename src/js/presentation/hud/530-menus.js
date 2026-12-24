@@ -757,8 +757,9 @@ function syncHomeHero(){
     :(isCar&&(RallyRuntime.carFamilyId(preview)||preview)!==preview?t('menu.carfilter.all'):t('car.'+preview+'.tag')); // 未选车系时行上显示当前车（无车系概念的单车即车名）
   hero.querySelector('.hero-instructions').textContent=t(isCar?'home.carNavHint':'home.placeNavHint');
   hero.querySelector('.hero-orbit-hint').textContent=isCar?t('home.orbitHint'):'';
-  hero.querySelector('[data-hero="previous"]').setAttribute('aria-label',t('home.previous'));
-  hero.querySelector('[data-hero="next"]').setAttribute('aria-label',t('home.next'));
+  // 两缘大箭头是唯一的循环预览控件：车库页进焦点图（键盘/手柄的换车循环挂在这里），
+  // 地区页保持纯触屏/鼠标（←→ 循环在 Select region 上）。
+  hero.querySelectorAll('.hero-edge').forEach(b=>b.tabIndex=isCar?0:-1);
   hero.querySelector('[data-hero="edge-prev"]')?.setAttribute('aria-label',t('home.previous'));
   hero.querySelector('[data-hero="edge-next"]')?.setAttribute('aria-label',t('home.next'));
 }
@@ -923,7 +924,7 @@ function setupHomeModes(){
   nav.querySelector('[data-home-back]').addEventListener('click',e=>{e.stopPropagation();leaveHomeBrowser()});
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-home-mode]');if(b)setHomeMode(b.dataset.homeMode,true)});
   const hero=document.createElement('section');hero.className='home-hero';
-  hero.innerHTML='<div class="hero-image"><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-prev" aria-label="‹">‹</button><img alt=""><canvas class="hero-car-spin" aria-hidden="true" hidden></canvas><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-next" aria-label="›">›</button></div><div class="hero-copy"><small class="hero-kicker"></small><div class="hero-brand" hidden><span class="hero-brand-label"></span><button type="button" data-hero="brand-prev" aria-label="‹">‹</button><button type="button" data-hero="brand"></button><button type="button" data-hero="brand-next" aria-label="›">›</button></div><div class="hero-category" hidden><span class="hero-category-label"></span><button type="button" data-hero="category-prev" aria-label="‹">‹</button><button type="button" data-hero="category"></button><button type="button" data-hero="category-next" aria-label="›">›</button></div><div class="hero-family" hidden><span class="hero-family-label"></span><button type="button" data-hero="family-prev" aria-label="‹">‹</button><button type="button" data-hero="family"></button><button type="button" data-hero="family-next" aria-label="›">›</button></div><h2 class="hero-name"></h2><p class="hero-detail"></p><div class="home-hero-actions"><button type="button" data-hero="previous">‹</button><button type="button" data-hero="next">›</button><button type="button" data-hero="browse"></button><button type="button" data-hero="customize"></button><button type="button" data-hero="directory" hidden></button></div><p class="hero-instructions"></p><p class="hero-orbit-hint"></p></div>';
+  hero.innerHTML='<div class="hero-image"><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-prev" aria-label="‹">‹</button><img alt=""><canvas class="hero-car-spin" aria-hidden="true" hidden></canvas><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-next" aria-label="›">›</button></div><div class="hero-copy"><small class="hero-kicker"></small><div class="hero-brand" hidden><span class="hero-brand-label"></span><button type="button" data-hero="brand-prev" aria-label="‹">‹</button><button type="button" data-hero="brand"></button><button type="button" data-hero="brand-next" aria-label="›">›</button></div><div class="hero-category" hidden><span class="hero-category-label"></span><button type="button" data-hero="category-prev" aria-label="‹">‹</button><button type="button" data-hero="category"></button><button type="button" data-hero="category-next" aria-label="›">›</button></div><div class="hero-family" hidden><span class="hero-family-label"></span><button type="button" data-hero="family-prev" aria-label="‹">‹</button><button type="button" data-hero="family"></button><button type="button" data-hero="family-next" aria-label="›">›</button></div><h2 class="hero-name"></h2><p class="hero-detail"></p><div class="home-hero-actions"><button type="button" data-hero="browse"></button><button type="button" data-hero="customize"></button><button type="button" data-hero="directory" hidden></button></div><p class="hero-instructions"></p><p class="hero-orbit-hint"></p></div>';
   hero.addEventListener('click',e=>{
     const action=e.target.closest('[data-hero]')?.dataset.hero;if(!action)return;
     e.stopPropagation();
@@ -952,19 +953,12 @@ function setupHomeModes(){
     if(action.startsWith('category')){cycleHomeCategory(action==='category-prev'?-1:1);hero.querySelector('[data-hero="category"]')?.focus({preventScroll:true});return}
     if(action.startsWith('family')){cycleHomeFamily(action==='family-prev'?-1:1);hero.querySelector('[data-hero="family"]')?.focus({preventScroll:true});return}
     if(action==='edge-prev'||action==='edge-next'){
-      // 展示图两缘的轮播箭头（触屏/鼠标直点）：同一个预览循环，tabindex=-1 不进焦点图，
-      // 点击后焦点也不跳（键盘锚点仍是操作行 ‹ ›）。
+      // 展示图两缘的轮播箭头：车库页是键盘/手柄的换车循环锚点（进焦点图），也兼触屏/鼠标直点；
+      // 地区页 tabindex=-1 纯触屏/鼠标（←→ 循环在 Select region 上）。点击后焦点不跳。
       const delta=action==='edge-next'?1:-1;
       if(homeMode==='garage')cycleHomeCar(delta);else cycleHomeStage(delta);
       return;
     }
-    const delta=action==='next'?1:-1;
-    if(homeMode==='garage'){
-      cycleHomeCar(delta);
-    }else{
-      cycleHomeStage(delta); // 预览不提交：hero 换预览地区，选中出发地不动，browse 确认才落选
-    }
-    hero.querySelector(`[data-hero="${action}"]`)?.focus({preventScroll:true});
   });
   $('home-start-track').addEventListener('load',()=>{if(homeMode!=='garage')syncHomeHero()});
   main.prepend(hero);main.prepend(nav);

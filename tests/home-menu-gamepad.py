@@ -21,14 +21,16 @@ with sync_playwright() as pw:
         return page.evaluate('document.activeElement.outerHTML.slice(0,400)')
     def expect(selector):
         assert page.locator(selector).evaluate('(el)=>el===document.activeElement'), active()
-    # 主机式焦点模型：页签行不进方向键焦点图，打开菜单直接落内容区（地区页=操作行首位）
-    expect('[data-hero="previous"]')
+    # 主机式焦点模型：页签行不进方向键焦点图，打开菜单直接落内容区（地区页=操作行 Select region）
+    expect('[data-hero="browse"]')
     # 展示图两缘的轮播箭头是纯触屏/鼠标控件，tabindex=-1 不得进方向键焦点图
     assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===-1)'), 'edge arrows must stay out of the focus map'
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页，焦点直接落品牌行
-    pad(4); expect('[data-hero="previous"]')  # LB → 回地区页
+    # 车库页两缘大箭头进焦点图（键盘/手柄的换车循环锚点）；地区页仍是纯触屏（见上方 -1 断言）
+    assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===0)'), 'garage edge arrows must join the focus map'
+    pad(4); expect('[data-hero="browse"]')  # LB → 回地区页
     page.keyboard.press('e'); expect('[data-hero="brand"]')
-    page.keyboard.press('q'); expect('[data-hero="previous"]')
+    page.keyboard.press('q'); expect('[data-hero="browse"]')
     pad(5); expect('[data-hero="brand"]')  # RB 进车库，跑下面的车库流程
     canvas = page.locator('.hero-car-spin')
     assert canvas.is_visible(), 'live car preview is missing'
@@ -47,15 +49,15 @@ with sync_playwright() as pw:
     assert canvas.screenshot() != after_orbit, 'mouse drag did not rotate car preview'
     pad(13); expect('[data-hero="category"]')
     pad(13); expect('[data-hero="family"]')  # body ↓ → 车系行（层级第三级）
-    pad(13); expect('[data-hero="previous"]')
+    pad(13); expect('[data-hero="edge-prev"]')  # 车系行 ↓ → 大箭头（换车循环锚点）
     before = page.locator('.hero-name').inner_text()
     selected_before = page.locator('#home-car-name').text_content()
-    pad(15); expect('[data-hero="previous"]')
+    pad(15); expect('[data-hero="edge-prev"]')
     assert page.locator('.hero-name').inner_text() != before, 'right did not change car'
     assert page.locator('#home-car-name').text_content() == selected_before, 'browsing changed the selected car'
     pad(14)
     assert page.locator('.hero-name').inner_text() == before, 'left did not restore car'
-    pad(12); expect('[data-hero="family"]')  # previous ↑ → 车系行
+    pad(12); expect('[data-hero="family"]')  # 大箭头 ↑ → 车系行
     pad(12); expect('[data-hero="category"]')
     pad(12); expect('[data-hero="brand"]')
     pad(0)
@@ -69,7 +71,7 @@ with sync_playwright() as pw:
     assert 'BMW' in page.locator('.hero-name').inner_text()
     pad(13); expect('[data-hero="category"]')
     pad(13); expect('[data-hero="family"]')
-    pad(13); expect('[data-hero="previous"]')
+    pad(13); expect('[data-hero="edge-prev"]')
     pad(15)
     assert 'BMW' in page.locator('.hero-name').inner_text(), 'car switch escaped selected brand'
     # 层级钻取：车系行换车系 → 版本级只在系内循环（有车系卡的系至少两个版本，循环应回绕）
@@ -81,9 +83,9 @@ with sync_playwright() as pw:
     family_now = page.locator('[data-hero="family"]').inner_text()
     assert family_now != 'All', 'no multi-version family found under BMW'
     assert 'BMW' in page.locator('.hero-name').inner_text(), 'family switch escaped brand'
-    pad(13); expect('[data-hero="previous"]')  # ↓ 到版本级
+    pad(13); expect('[data-hero="edge-prev"]')  # ↓ 到版本级
     ver_before = page.locator('.hero-name').inner_text()
-    pad(15); expect('[data-hero="previous"]')
+    pad(15); expect('[data-hero="edge-prev"]')
     assert page.locator('.hero-name').inner_text() != ver_before, 'version did not change'
     pad(15)  # 系内两版本，再 → 应回绕到原版本
     assert page.locator('.hero-name').inner_text() == ver_before, 'version cycle escaped family'
@@ -94,7 +96,7 @@ with sync_playwright() as pw:
     pad(15)
     assert page.locator('[data-hero="category"]').inner_text() != group, 'category did not change'
     pad(13); expect('[data-hero="family"]')
-    pad(13); expect('[data-hero="previous"]')
+    pad(13); expect('[data-hero="edge-prev"]')
     pad(13); expect('[data-hero="browse"]')
     pad(15); expect('[data-hero="customize"]')
     pad(0)
@@ -107,14 +109,14 @@ with sync_playwright() as pw:
     assert page.locator('#wheel-style').input_value() != wheel_before, 'wheel style did not change'
     pad(1); pad(1)  # B 收车库卡 → 焦点回 customize；再按 B 退回页根（车库内容区首位=品牌行）
     expect('[data-hero="brand"]')
-    pad(4); expect('[data-hero="previous"]')  # LB → 地区页，焦点落操作行
+    pad(4); expect('[data-hero="browse"]')  # LB → 地区页，焦点落 Select region（地区页动作行只剩它）
     selected_stage = page.locator('#home-stage-name').text_content()
     before = page.locator('.hero-name').inner_text()
-    pad(15)  # d-pad →：预览下一个地区（焦点留在 ‹，不提交，与车库换车同构）
+    pad(15)  # d-pad →：在 Select region 上预览下一个地区（←→ 已接管原 ‹› 的循环，不提交）
     assert page.locator('.hero-name').inner_text() != before, 'location preview did not change'
     assert page.locator('#home-stage-name').text_content() == selected_stage, 'preview committed the region'
     previewed = page.locator('.hero-name').inner_text()
-    pad(13); expect('[data-hero="browse"]')  # ↓ 到 browse
+    pad(13); expect('[data-hero="browse"]')  # ↓ 在页根（唯一动作键）原地停
     pad(0)  # A 确认：提交预览地区并进选择器
     # .hero-name 有 text-transform: uppercase，inner_text 返回渲染后大写，与原始文本比较需归一
     assert page.locator('#home-stage-name').text_content().lower() == previewed.lower(), 'browse did not commit the previewed region'
@@ -123,7 +125,7 @@ with sync_playwright() as pw:
     page.locator('[data-home-back]').click(); expect('[data-hero="browse"]')
     pad(0); assert page.locator('#nz-picker :focus').count(), active()
     pad(1); expect('[data-hero="browse"]')
-    pad(1); expect('[data-hero="previous"]')  # B 退回页根：地区页内容区首位
+    pad(1); expect('[data-hero="browse"]')  # B 退回页根：地区页内容区首位（Select region）
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页
     pad(5); expect('#home-start')  # 再按 RB → 出发准备页，焦点直接落「开始比赛」
     assert page.locator('.home-current-track').is_visible() and page.locator('.home-current-car').is_visible()
