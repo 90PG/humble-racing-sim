@@ -426,6 +426,8 @@ export default {
   'controls.pad':'Gamepad mapping',
   'controls.connected':'Connected · {name} · slot {index}',
   'controls.disconnected':'No gamepad detected · connect one and press any button',
+  'controls.rumble':'Controller rumble',
+  'controls.rumbleHint':'Impacts, landings, shifts, rough terrain, hard-braking trigger rumble, menu ticks',
   'controls.family.xbox':'Xbox-compatible',
   'controls.family.playstation':'PlayStation',
   'controls.family.nintendo':'Nintendo',

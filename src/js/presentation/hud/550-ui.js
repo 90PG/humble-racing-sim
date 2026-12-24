@@ -157,6 +157,7 @@ function stepHomeTab(delta){
   return true;
 }
 function moveOverlayFocus(direction){
+  haptics.tick('move'); // 菜单轻点（键盘/手柄焦点移动共用漏斗；手柄 d-pad 见 handleGamepadUI）
   const root=overlaySurface();if(!root)return false;
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement,index=items.indexOf(active);
@@ -282,6 +283,7 @@ function overlayNav(e){
   moveOverlayFocus(direction);
 }
 function confirmOverlayFocus(){
+  haptics.tick('confirm'); // 确认键轻点（键盘 Enter/手柄 A 共用）
   const root=overlaySurface();if(!root)return false;
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement;
@@ -510,6 +512,7 @@ function toggleHudMap(){
   return !hidden;
 }
 function backFromUI(){
+  haptics.tick('back'); // 返回键轻点（键盘 Esc/手柄 B 共用）
   const dialog=[...document.querySelectorAll('dialog[open]')].filter(el=>!['nz-photo','ferry-film'].includes(el.id)).at(-1);
   if(dialog){
     const event=new Event('cancel',{cancelable:true});
@@ -646,6 +649,7 @@ function openPadRadial(hold){
   for(const petal of box.querySelectorAll('.pr-petal'))petal.textContent=labels[petal.dataset.pr];
   box.querySelector('.pr-hub').textContent=t('radial.hub');
   box.hidden=false;
+  haptics.tick('confirm');
 }
 function closePadRadial(){
   padRadial=null;
@@ -653,34 +657,25 @@ function closePadRadial(){
 }
 function padRadialFrame(){
   if(!padRadial)return false;
-  for(const dir of ['up','down','left','right'])if(game.input.consumeUI(dir))padRadial.pick=padRadial.pick===dir?null:dir;
+  for(const dir of ['up','down','left','right'])if(game.input.consumeUI(dir)){padRadial.pick=padRadial.pick===dir?null:dir;haptics.tick('move')}
   const box=$('pad-radial');
   for(const petal of box.querySelectorAll('.pr-petal'))petal.classList.toggle('pick',petal.dataset.pr===padRadial.pick);
   if(game.input.consumeUI('back')){closePadRadial();return true}
   if(!padYDown()){ // 松开确认：无高亮=取消
     const {card,pick,type}=padRadial;
     closePadRadial();
-    if(pick==='down')card.querySelector('.hc-pick')?.click();
-    else if(pick==='right')card.querySelector('.hc-custom')?.click();
-    else if(pick==='up'&&type)showSpecCard(type,card);
-    else if(pick==='left')document.querySelector('[data-hero="directory"]')?.click();
+    if(pick){haptics.tick('confirm');
+      if(pick==='down')card.querySelector('.hc-pick')?.click();
+      else if(pick==='right')card.querySelector('.hc-custom')?.click();
+      else if(pick==='up'&&type)showSpecCard(type,card);
+      else if(pick==='left')document.querySelector('[data-hero="directory"]')?.click();
+    }
   }
   return true;
 }
-// 碰撞手柄震动：impactSpeed（合拢速度 m/s）越阈值的上升沿触发 dual-rumble，幅度随撞击强度。
-// 游玩中每帧检查；照片/摆渡模式短路不震。浏览器不支持的执行器静默跳过。
-let padRumbleAt=0;
-function syncPadRumble(){
-  const pad=game.input.gamepad;
-  const raw=pad.connected&&navigator.getGamepads?.()[pad.index];
-  const actuator=raw?.vibrationActuator;
-  if(!actuator?.playEffect)return;
-  const impact=game.car?.impactSpeed||0;
-  if(impact<3.5||performance.now()-padRumbleAt<180)return;
-  padRumbleAt=performance.now();
-  const strong=Math.min(1,impact/18);
-  try{actuator.playEffect('dual-rumble',{duration:120,strongMagnitude:strong,weakMagnitude:Math.min(1,strong*.7+.15)})}catch{}
-}
+// 分层手柄触觉（碰撞/落地/换挡/路面滚动/重刹扳机 + 菜单轻点）：通道与仲裁见
+// application/haptics.mjs。游玩通道每帧采样；照片/摆渡模式下 handleShortcuts 短路不震。
+const haptics=RallyRuntime.createHaptics(()=>game,()=>settings);
 function handleGamepadUI(){
   if(padRadialFrame())return true;
   if(padYHoldTick())return true;
@@ -688,22 +683,28 @@ function handleGamepadUI(){
     if(stepHomeTab(delta))return true;
   }
   for(const direction of ['up','down','left','right'])if(game.input.consumeUI(direction)){
-    if(!adjustOverlayControl(direction))moveOverlayFocus(direction);
+    if(adjustOverlayControl(direction))haptics.tick('move'); // 选择行 ←→ 调值（焦点不动，单独轻点）
+    else moveOverlayFocus(direction); // 焦点移动的轻点在 moveOverlayFocus 内
     return true;
   }
   if(game.input.consumeUI('confirm')){confirmOverlayFocus();return true}
   const card=document.activeElement?.closest?.('.home-card');
   // □（标准位 2）在选车卡片上=规格浮卡：非模态、不夺焦点，再按一次收起
   const specType=card&&carCardType(card);
-  if(specType&&CAR_SPECS[specType]&&game.input.consumeUI('spec')){specCardType?hideSpecCard():showSpecCard(specType,card);return true}
+  if(specType&&CAR_SPECS[specType]&&game.input.consumeUI('spec')){
+    const closing=!!specCardType;
+    closing?hideSpecCard():showSpecCard(specType,card);
+    haptics.tick(closing?'back':'confirm');
+    return true;
+  }
   if(game.input.consumeUI('spec'))hideSpecCard(); // 其他位置按 □ 只收浮卡
   if(game.input.consumeUI('back')){hideSpecCard();backFromUI();return true}
   return false;
 }
 function handleShortcuts(){
   syncControlsPanel();
-  syncPadRumble();
   if(game.photo?.active||game.ferry?.active)return;
+  haptics.update(); // 游玩触觉采样：照片/摆渡短路不震
   if(game.ferry?.update())return;
   if(game.input.capturing)return;
   if(handleGamepadUI())return;

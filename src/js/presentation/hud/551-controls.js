@@ -221,6 +221,8 @@ function syncControlsPanel(){
   syncPadBindingLabels(padBindingFamily(pad,model));
   syncPadDiagramBox(pad,model);
   syncPadDiagramLive(pad);
+  const rumble=$('pad-rumble');
+  if(rumble&&rumble.checked!==(settings.rumble!==false))rumble.checked=settings.rumble!==false;
 }
 function renderControlsPanel(){
   const padRoot=$('pad-bindings');if(!padRoot)return;
@@ -345,5 +347,6 @@ function bindControlsPanel(){
     }
   });
   for(const name of ['gamepadconnected','gamepaddisconnected'])addEventListener(name,()=>{syncControlsPanel()});
+  $('pad-rumble')?.addEventListener('change',event=>{settings.rumble=event.target.checked;saveSettings()});
   syncControlShortcuts();
 }

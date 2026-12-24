@@ -7,6 +7,10 @@ with sync_playwright() as pw:
     page.add_init_script('''
       window.testPad = {index:0,id:'Test standard gamepad',mapping:'standard',connected:true,
         axes:[0,0,0,0],buttons:Array.from({length:16},()=>({value:0,pressed:false}))};
+      window.rumbleLog = [];
+      window.testPad.vibrationActuator = {playEffect:(type,opts)=>{
+        window.rumbleLog.push({type,d:opts.duration,s:opts.strongMagnitude,w:opts.weakMagnitude});
+        return Promise.resolve('complete')}};
       Object.defineProperty(navigator,'getGamepads',{value:()=>[window.testPad]});
     ''')
     page.goto('http://127.0.0.1:8137/?fast=1&noaudio=1', wait_until='domcontentloaded')
@@ -31,6 +35,19 @@ with sync_playwright() as pw:
     assert page.locator('.home-mode-nav [data-home-mode="setup"]').get_attribute('data-keys') == 'B5', active()
     # 展示图两缘的轮播箭头是纯触屏/鼠标控件，tabindex=-1 不得进方向键焦点图
     assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===-1)'), 'edge arrows must stay out of the focus map'
+    # 菜单轻点触觉：d-pad 焦点移动 → 35ms 弱马达轻点；控制面板「手柄震动」开关可静音
+    page.wait_for_timeout(100)
+    pad(13)
+    page.wait_for_timeout(80)
+    log = page.evaluate('window.rumbleLog')
+    assert any(e['type'] == 'dual-rumble' and e['d'] == 35 for e in log), log
+    page.evaluate("document.getElementById('pad-rumble').click()")  # 关闭震动
+    page.wait_for_timeout(80)
+    before = page.evaluate('window.rumbleLog.length')
+    pad(13)
+    assert page.evaluate('window.rumbleLog.length') == before, 'rumble toggle did not mute menu ticks'
+    page.evaluate("document.getElementById('pad-rumble').click()")  # 恢复开启
+    page.wait_for_timeout(80)
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页，焦点直接落品牌行
     # 车库页两缘大箭头进焦点图（键盘/手柄的换车循环锚点）；地区页仍是纯触屏（见上方 -1 断言）
     assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===0)'), 'garage edge arrows must join the focus map'

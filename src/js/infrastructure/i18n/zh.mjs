@@ -427,6 +427,8 @@ export default {
   'controls.pad':'手柄映射',
   'controls.connected':'已连接 · {name} · 槽位 {index}',
   'controls.disconnected':'未检测到手柄 · 请连接后按任意按钮',
+  'controls.rumble':'手柄震动',
+  'controls.rumbleHint':'碰撞、落地、换挡、颠簸路面与重刹扳机震动，菜单按键轻点',
   'controls.family.xbox':'Xbox 兼容',
   'controls.family.playstation':'PlayStation',
   'controls.family.nintendo':'Nintendo',
