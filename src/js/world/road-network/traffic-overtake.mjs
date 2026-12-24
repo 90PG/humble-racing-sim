@@ -43,6 +43,16 @@ function usable(edge,lane){
   return lane>=0&&lane<n&&lane<count&&(!edge.lanes||(edge.lanes[lane]&2)!==0);
 }
 
+// 借道超车允许占用对向直行车道：双向路上被静止障碍堵死的司机会借对向车道
+// 越过障碍（现实驾驶），这是街上司空见惯的动作。对向来车的保护不在这里——
+// available 的接近窗口、sweep 的全程身位采样与途中刹车负责；公交道（&2 位）
+// 与封闭车道照旧排除。常规定位与让行间距仍用上面的 usable。
+function usablePass(edge,lane){
+  const n=edge.road.lanes;
+  const count=edge.lanes?.length??n;
+  return lane>=0&&lane<count&&(!edge.lanes||(edge.lanes[lane]&2)!==0);
+}
+
 // Leave steering room when approaching a stationary obstruction. A normal
 // stop-line queue retains its usual headway.
 export function passingRoom(c,b,dot){
@@ -67,7 +77,7 @@ function corridor(c,track,lane,end,leaving){
     if(leaving){
       const ref=i>leaving.edge.index?path.edges[leaving.edge.index+1]:edge;
       if(e.road!==ref.road||e.dir!==ref.dir||e.lane!==ref.lane)return false;
-    }else if(e.road!==edge.road||e.dir!==edge.dir||e.lane!==edge.lane||!usable(e,lane)||
+    }else if(e.road!==edge.road||e.dir!==edge.dir||e.lane!==edge.lane||!usablePass(e,lane)||
       e.fx*c.fx+e.fz*c.fz<.94)return false;
     for(const h of track.signalStops?.get(e.road.id)||[]){
       if(h.walk||e.fx*h.fx+e.fz*h.fz<.7)continue;
@@ -199,7 +209,7 @@ function plan(c,leader,others,track){
   if(end-back<6)return;
   for(const side of [-1,1]){
     const lane=e.lane-side;
-    if(!usable(e,lane)||!corridor(c,track,lane,c.at+end))continue;
+    if(!usablePass(e,lane)||!corridor(c,track,lane,c.at+end))continue;
     const pass={start:c.at,shift:side*width,out:0,back,end};
     if(!available(c,leader,others,pass))continue;
     for(const out of [9,7,6,5.25,5]){

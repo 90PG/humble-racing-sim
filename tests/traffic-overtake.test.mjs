@@ -104,9 +104,8 @@ test('no passing against the traffic, through controls, a closure, a lane taper 
     const q=queue();check(q);tick(q,250);
     assert.ok(!q.c.overtake&&q.c.at<53,String(check));
   }
-  const twoWay=queue(0,false);
-  tick(twoWay,300);
-  assert.ok(!twoWay.c.overtake&&twoWay.c.at<53);
+  // 双向路对向车道借道已按现实驾驶放开：空闲则超（见两车道借道用例），被占则
+  // 继续等待（见对向占用用例）；此处其余禁止情形不因放开而失效。
 });
 
 test('an obstacle entering the return lane stops a pass, then the same manoeuvre finishes',()=>{
@@ -152,4 +151,35 @@ test('a window rebind and replacement host preserve a pass, including its direct
     bad.restoreHandover({...state,cars:[{...row,overtake:{...row.overtake,...invalid}}]},850/60);
     assert.ok(!bad.cars[0]?.overtake);
   }
+});
+
+test('a two-way single carriageway borrows the clear opposing lane to pass',()=>{
+  const q=queue(0,false),{c,blocker}=q;
+  for(let i=0;i<700&&!c.overtake;i++)tick(q);
+  assert.ok(c.overtake,'two-way pass must commit on a clear opposing lane');
+  const indicators=new Set();
+  let alongside=false;
+  for(let i=0;i<240&&c.overtake;i++){
+    indicators.add(c.indicator);
+    const before={x:c.x,z:c.z};
+    tick(q);
+    assert.ok(Math.hypot(c.x-before.x,c.z-before.z)<.19);
+    if(Math.abs(c.z-blocker.z)<.1)alongside=Math.abs(c.x-blocker.x)>3;
+  }
+  assert.ok(alongside);
+  assert.ok(indicators.has(-1)&&indicators.has(1));
+  assert.ok(!c.overtake&&c.at>blocker.z+10);
+  assert.equal(c.edge.lane,0);
+  assert.equal(c.blockedFor,0);
+});
+
+test('an occupied opposing lane holds the two-way pass',()=>{
+  const q=queue(0,false),{c,blocker}=q;
+  q.players.push(parked(blocker.x+3.5,blocker.z));
+  q.players.push(parked(blocker.x-3.5,blocker.z));
+  for(let i=0;i<700;i++){
+    tick(q);
+    assert.ok(!c.overtake,'occupied opposing lane must not release the pass');
+  }
+  assert.ok(c.at<53,'the follower stays behind the obstruction');
 });
