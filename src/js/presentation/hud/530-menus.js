@@ -718,6 +718,28 @@ function setHomeMode(mode, focusContent=false){
     (target||overlayFocusables(main)[0])?.focus({preventScroll:true});
   }
 }
+// 菜单按键提示显示真实确认/返回键：键盘 Enter/Esc；手柄按家族命名（PS ×/○、Xbox A/B、
+// 任天堂 A/B——输入层已按任天堂惯例对调，东侧 A 确认、底部 B 返回）。
+function homeConfirmKeys(){
+  const pad=game.input?.gamepad;
+  if(pad?.connected&&pad.mapping==='standard'){
+    const family=RallyRuntime.detectPadFamily(pad.id),swap=family==='nintendo';
+    return {confirm:RallyRuntime.padButtonName(swap?1:0,family)||'A',back:RallyRuntime.padButtonName(swap?0:1,family)||'B'};
+  }
+  return {confirm:'Enter',back:'Esc'};
+}
+function menuHintText(key){
+  const keys=homeConfirmKeys();
+  return t(key,{confirm:keys.confirm,back:keys.back});
+}
+function refreshMenuHints(){
+  if($('home-screen').classList.contains('hidden'))return;
+  syncHomeHero();
+  const hint=$('nz-picker-hint');if(hint)hint.textContent=menuHintText('home.pickerNavHint');
+}
+// 手柄插拔（含 readPads 为测试桩/提前接管补发的事件）→ hero 与选择器提示跟随家族换名。
+// 顶层注册：首帧 readPads 可能在首次 renderHome 之前就报告手柄。
+for(const name of ['gamepadconnected','gamepaddisconnected'])addEventListener(name,refreshMenuHints);
 function syncHomeHero(){
   const hero=document.querySelector('.home-hero');if(!hero)return;
   const isCar=homeMode==='garage',image=hero.querySelector('img');
@@ -746,7 +768,6 @@ function syncHomeHero(){
   hero.querySelector('[data-hero="customize"]').hidden=!isCar;
   hero.querySelector('.hero-category').hidden=!isCar;
   hero.querySelector('.hero-brand').hidden=!isCar;
-  hero.querySelector('.hero-family').hidden=!isCar;
   hero.querySelector('.hero-brand-label').textContent=t('cars.view.make');
   hero.querySelector('.hero-category-label').textContent=t('cars.body');
   hero.querySelector('.hero-family-label').textContent=t('home.familyLabel');
@@ -755,7 +776,11 @@ function syncHomeHero(){
   hero.querySelector('[data-hero="family"]').textContent=homePreviewFamily
     ?t('cars.family.'+homePreviewFamily)
     :(isCar&&(RallyRuntime.carFamilyId(preview)||preview)!==preview?t('menu.carfilter.all'):t('car.'+preview+'.tag')); // 未选车系时行上显示当前车（无车系概念的单车即车名）
-  hero.querySelector('.hero-instructions').textContent=t(isCar?'home.carNavHint':'home.placeNavHint');
+  // 行上文字与大名字重复（无车系概念的车）时整行多余：小字标签与 ‹› 连同按钮一起藏，
+  // 循环交给展示图两缘大箭头（cycleHomeCar 与该行 ←→ 同一批车）。焦点阶梯与 B 回退同步跳过（550）。
+  hero.querySelector('.hero-family').hidden=!isCar
+    ||hero.querySelector('[data-hero="family"]').textContent===hero.querySelector('.hero-name').textContent;
+  hero.querySelector('.hero-instructions').textContent=menuHintText(isCar?'home.carNavHint':'home.placeNavHint');
   hero.querySelector('.hero-orbit-hint').textContent=isCar?t('home.orbitHint'):'';
   // 两缘大箭头是唯一的循环预览控件：车库页进焦点图（键盘/手柄的换车循环挂在这里），
   // 地区页保持纯触屏/鼠标（←→ 循环在 Select region 上）。

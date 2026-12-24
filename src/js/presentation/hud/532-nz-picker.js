@@ -153,10 +153,33 @@ let nzAllSites=false,nzListKey='';
 function nzPickerRowById(id){
   return nzPickerRows?.rows?.find(r=>(r.region?.id||r.stage.id)===id)||null;
 }
+// 地标画像逐帧建像（nzPortrait 按名字缓存）：列表重建时排班，每帧渲染一张避免同帧卡顿
+let nzPortraitJobs=[],nzPortraitPumping=false;
+function nzPumpPortraits(){
+  const job=nzPortraitJobs.shift();
+  if(!job){nzPortraitPumping=false;return}
+  if(job.img.isConnected){
+    const image=nzPortrait(job.mark);
+    if(image)job.img.src=image;
+  }
+  requestAnimationFrame(nzPumpPortraits);
+}
 function renderNzPicker(available){
   const input=$('nz-query'),list=$('nz-destinations'),all=$('nz-all'),random=$('nz-random');
   const {rows,groups,allKey,titleKey}=nzPickerBuild(available);
   if(!rows.length)return;
+  // 底部按键提示行：确认/返回键随设备显示真名（键盘 Enter/Esc；手柄 PS ×/○、任天堂 A/B…）
+  let hint=$('nz-picker-hint');
+  if(!hint){hint=document.createElement('p');hint.id='nz-picker-hint';$('nz-picker').append(hint)}
+  hint.textContent=menuHintText('home.pickerNavHint');
+  // 地区信息卡：选中具体地区（非搜索/全局）时补列表右侧空白——轮廓图、首府、地标数
+  let card=$('nz-region-card');
+  if(!card){
+    card=document.createElement('aside');card.id='nz-region-card';card.hidden=true;
+    const img=document.createElement('img');img.alt='';img.draggable=false;
+    card.append(img,document.createElement('strong'),document.createElement('span'));
+    $('nz-sites').append(card);
+  }
   const title=$('home-track-title');
   if(title)title.textContent=t(titleKey);
   // 当前选中解析：大区行 / 全国赛道条目（homeStage=入口卡索引）/ 兜底首行（联机、?stage= 直入等不在行内时）
@@ -229,6 +252,7 @@ function renderNzPicker(available){
   function refresh(){
     const words=navNormalizeWords(input.value).split(' ').filter(Boolean),search=!!words.length;
     const global=search||nzAllSites;
+    nzPortraitJobs.length=0; // 列表整列重建，旧建像班次作废（按钮 isConnected 兜底）
     const key=[getLang(),input.value,nzAllSites,homeStage].join('|');
     const y=key===nzListKey?list.scrollTop:0;
     nzListKey=key;
@@ -268,6 +292,13 @@ function renderNzPicker(available){
         const button=document.createElement('button'),title=document.createElement('span');
         button.type='button';
         title.textContent=m?homeMarkName(m):t('nz.random');
+        // HD 目的地卡片带地标画像缩略图（已缓存的直接上，未缓存的排班逐帧建像）
+        if(m&&window.WELLINGTON_HD&&!m.trail&&!m.stage){
+          const img=document.createElement('img');img.alt='';img.draggable=false;
+          const cached=nzPortraits.get(m.n);
+          if(cached)img.src=cached;else nzPortraitJobs.push({img,mark:m});
+          button.prepend(img);
+        }
         button.append(title);
         if(global){
           const place=document.createElement('small');
@@ -282,6 +313,15 @@ function renderNzPicker(available){
     }
     $('nz-region').textContent=search?t('nz.results'):nzAllSites?t('nz.all'):regionName(current);
     $('nz-count').textContent=search||!current.plain?t('nz.count',{n:items.length}):'';
+    const showCard=!global&&!current.plain&&!current.city;
+    $('nz-sites').classList.toggle('has-card',showCard);
+    card.hidden=!showCard;
+    if(showCard){
+      const [img,name,meta]=card.children;
+      img.src=stageThumb(current.i);
+      name.textContent=regionName(current);
+      meta.textContent=[current.region.capital?trName(current.region.capital):'',t('nz.count',{n:current.marks.length})].filter(Boolean).join(' · ');
+    }
     all.textContent=global?t('nz.local'):t(allKey);
     pressed(all,global);
     if(current.plain&&!search){
@@ -297,6 +337,7 @@ function renderNzPicker(available){
       }
     }
     list.scrollTop=y;
+    if(nzPortraitJobs.length&&!nzPortraitPumping){nzPortraitPumping=true;requestAnimationFrame(nzPumpPortraits)}
   }
   input.disabled=homeStarting;
   input.oninput=refresh;

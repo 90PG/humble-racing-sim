@@ -169,7 +169,12 @@ function moveOverlayFocus(direction){
       }
       if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="browse"]'));return true}
       if(direction==='up'){
-        if(homeMode==='garage'){focusOverlayElement(root.querySelector('[data-hero="family"]'));return true}
+        if(homeMode==='garage'){
+          // 车系行与大名字重复时整行隐藏（530），↑ 直达车身行
+          const family=root.querySelector('.hero-family');
+          focusOverlayElement(family?.hidden?root.querySelector('[data-hero="category"]'):root.querySelector('[data-hero="family"]'));
+          return true;
+        }
         return true; // 地区页上方没有行，到顶即停
       }
     }
@@ -198,7 +203,12 @@ function moveOverlayFocus(direction){
     }
     if(action?.startsWith('category')){
       if(direction==='left'||direction==='right'){cycleHomeCategory(direction==='left'?-1:1);return true}
-      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="family"]'));return true}
+      if(direction==='down'){
+        // 车系行与大名字重复时隐藏，↓ 直达大箭头
+        const family=root.querySelector('.hero-family');
+        focusOverlayElement(family?.hidden?root.querySelector('[data-hero="edge-prev"]'):root.querySelector('[data-hero="family"]'));
+        return true;
+      }
       if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="brand"]'));return true}
     }
   }
@@ -506,9 +516,39 @@ function backFromUI(){
   if($('panel').classList.contains('open')){closePanel();return true}
   if(game.race.state==='title'){
     const main=$('home-view-main');
-    if(homeBrowsing){leaveHomeBrowser();return true}
+    if(homeBrowsing){
+      // B=返回上一级：目的地/车辆网格先退到面板头（地区=大区芯片），搜索/全国清单先回地区视图，
+      // 到头才关目录回 hero。BACK 页签按钮仍是触屏/鼠标的整档退出。
+      const active=document.activeElement;
+      if(homeMode==='location'){
+        const input=$('nz-query'),sites=$('nz-sites');
+        if(input?.value){input.value='';input.dispatchEvent(new Event('input'));return true}
+        if(nzAllSites){$('nz-all').click();return true}
+        if(active&&sites?.contains(active)){ // 目的地区（含 Random start 头部）整体算一级
+          const chips=overlayFocusables($('home-stages'));
+          if(chips.length){focusOverlayElement(chips.find(b=>b.classList.contains('on'))||chips[0]);return true}
+        }
+      }else if(homeMode==='garage'){
+        const grid=$('home-cars');
+        if(active&&grid?.contains(active)){
+          const head=overlayFocusables(document.querySelector('#home-car-browser .home-sec-head'));
+          if(head.length){focusOverlayElement(head[0]);return true}
+        }
+      }
+      leaveHomeBrowser();return true;
+    }
     if(!main.classList.contains('hidden')&&main.contains(document.activeElement)){
-      // B 的「退回页根」：tab 行不可聚焦，落回当前模式的内容区首位。
+      // 车库页钻取行也逐级回退：版本箭头→车系→车身→品牌（车系行隐藏时跳过一级）；
+      // 动作行与其余位置退回页根（内容区首位）。
+      const active=document.activeElement,action=active?.dataset?.hero;
+      if(homeMode==='garage'&&active.closest('.home-hero')){
+        const familyUp=action==='edge-prev'||action==='edge-next'
+          ?(main.querySelector('.hero-family')?.hidden?'category':'family')
+          :action?.startsWith('family')?'category'
+          :action?.startsWith('category')?'brand':null;
+        if(familyUp){focusOverlayElement(main.querySelector('[data-hero="'+familyUp+'"]'));return true}
+      }
+      // tab 行不可聚焦，页根=当前模式的内容区首位。
       setHomeMode(homeMode,true);
       return true;
     }

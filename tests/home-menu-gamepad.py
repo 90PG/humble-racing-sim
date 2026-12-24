@@ -23,6 +23,9 @@ with sync_playwright() as pw:
         assert page.locator(selector).evaluate('(el)=>el===document.activeElement'), active()
     # 主机式焦点模型：页签行不进方向键焦点图，打开菜单直接落内容区（地区页=操作行 Select region）
     expect('[data-hero="browse"]')
+    # 按键提示显示真实确认键：测试手柄 id 识别不出家族 → generic（确认 B0；选择器内还有返回 B1）
+    hint = page.locator('.hero-instructions').inner_text()
+    assert 'B0' in hint, hint
     # 展示图两缘的轮播箭头是纯触屏/鼠标控件，tabindex=-1 不得进方向键焦点图
     assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===-1)'), 'edge arrows must stay out of the focus map'
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页，焦点直接落品牌行
@@ -48,8 +51,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(100)
     assert canvas.screenshot() != after_orbit, 'mouse drag did not rotate car preview'
     pad(13); expect('[data-hero="category"]')
-    pad(13); expect('[data-hero="family"]')  # body ↓ → 车系行（层级第三级）
-    pad(13); expect('[data-hero="edge-prev"]')  # 车系行 ↓ → 大箭头（换车循环锚点）
+    # 默认车无车系概念：车系行与大名字重复被隐藏（530），body ↓ 直达大箭头
+    pad(13); expect('[data-hero="edge-prev"]')  # body ↓ → 大箭头（换车循环锚点）
     before = page.locator('.hero-name').inner_text()
     selected_before = page.locator('#home-car-name').text_content()
     pad(15); expect('[data-hero="edge-prev"]')
@@ -57,8 +60,7 @@ with sync_playwright() as pw:
     assert page.locator('#home-car-name').text_content() == selected_before, 'browsing changed the selected car'
     pad(14)
     assert page.locator('.hero-name').inner_text() == before, 'left did not restore car'
-    pad(12); expect('[data-hero="family"]')  # 大箭头 ↑ → 车系行
-    pad(12); expect('[data-hero="category"]')
+    pad(12); expect('[data-hero="category"]')  # 大箭头 ↑ → 车身行（车系行隐藏时跳过）
     pad(12); expect('[data-hero="brand"]')
     pad(0)
     assert page.locator('.home-filter-dialog[open]').count(), 'brand picker did not open'
@@ -70,14 +72,24 @@ with sync_playwright() as pw:
     assert page.locator('[data-hero="brand"]').inner_text() == 'BMW', 'BMW brand unavailable'
     assert 'BMW' in page.locator('.hero-name').inner_text()
     pad(13); expect('[data-hero="category"]')
-    pad(13); expect('[data-hero="family"]')
-    pad(13); expect('[data-hero="edge-prev"]')
+    pad(13); expect('[data-hero="edge-prev"]')  # 停在无车系概念的车上：车系行隐藏，↓ 直达大箭头
     pad(15)
     assert 'BMW' in page.locator('.hero-name').inner_text(), 'car switch escaped selected brand'
-    # 层级钻取：车系行换车系 → 版本级只在系内循环（有车系卡的系至少两个版本，循环应回绕）
-    pad(12); expect('[data-hero="family"]')
-    for _ in range(10):
-        if page.evaluate('!!homePreviewFamily'): break  # 单版本聚合不出车系卡，跳过
+    # 层级钻取：循环到带车系概念的车（车系行随之出现）→ 车系行换车系 → 版本级只在系内循环（循环应回绕）
+    def focus_family_or_edge():
+        page.evaluate('''(() => {
+          const fam = document.querySelector('.hero-family');
+          (fam.hidden ? document.querySelector('[data-hero="edge-prev"]')
+                     : document.querySelector('[data-hero="family"]')).focus();
+        })()''')
+    for _ in range(15):
+        if not page.evaluate("document.querySelector('.hero-family').hidden"): break
+        pad(15)  # 车系行隐藏时 ←→ 由大箭头循环车辆，直到出现车系概念
+    assert not page.evaluate("document.querySelector('.hero-family').hidden"), 'no family-concept car under BMW'
+    focus_family_or_edge(); expect('[data-hero="family"]')
+    for _ in range(12):
+        if page.evaluate('!!homePreviewFamily'): break  # 单版本聚合不出车系卡，继续换
+        focus_family_or_edge()
         pad(15)
     assert page.evaluate('!!homePreviewFamily'), 'no multi-version family found under BMW'
     family_now = page.locator('[data-hero="family"]').inner_text()
@@ -95,7 +107,11 @@ with sync_playwright() as pw:
     group = page.locator('[data-hero="category"]').inner_text()
     pad(15)
     assert page.locator('[data-hero="category"]').inner_text() != group, 'category did not change'
-    pad(13); expect('[data-hero="family"]')
+    # 换车身后预览车重置，车系行可能再次隐藏：同样先循环到可见再下行
+    for _ in range(15):
+        if not page.evaluate("document.querySelector('.hero-family').hidden"): break
+        focus_family_or_edge(); pad(15)
+    focus_family_or_edge(); expect('[data-hero="family"]')
     pad(13); expect('[data-hero="edge-prev"]')
     pad(13); expect('[data-hero="browse"]')
     pad(15); expect('[data-hero="customize"]')
@@ -124,8 +140,29 @@ with sync_playwright() as pw:
     assert page.locator('[data-home-back]').is_visible(), 'missing touch/mouse back button'
     page.locator('[data-home-back]').click(); expect('[data-hero="browse"]')
     pad(0); assert page.locator('#nz-picker :focus').count(), active()
+    # B=返回上一级：目的地区（↓ 先落 Random start，再 ↓ 落具体地标）→ 大区芯片 → 关目录
+    pad(13); assert page.locator('#nz-sites :focus').count(), active()
+    pad(13); assert page.locator('#nz-destinations :focus').count(), active()
+    pad(1); assert page.locator('#home-stages :focus').count(), active()
     pad(1); expect('[data-hero="browse"]')
-    pad(1); expect('[data-hero="browse"]')  # B 退回页根：地区页内容区首位（Select region）
+    # 触屏/鼠标 BACK 页签仍是整档退出
+    pad(0); assert page.locator('#nz-picker :focus').count(), active()
+    page.locator('[data-home-back]').click(); expect('[data-hero="browse"]')
+    pad(0); assert page.locator('#nz-picker :focus').count(), active()
+    # 任天堂家族惯例：东侧 A（标准位1）确认、底部 B（标准位0）返回，提示随家族换名
+    page.evaluate("testPad.id='Nintendo Switch Pro Controller'")
+    page.wait_for_timeout(200)  # readPads 下帧补发 gamepadconnected → 提示换名
+    hint = page.locator('#nz-picker-hint').inner_text()
+    assert 'A' in hint and 'B' in hint, hint
+    pad(13); pad(13)  # ↓↓ 进具体目的地
+    assert page.locator('#nz-destinations :focus').count(), active()
+    pad(1); assert page.locator('#nz-destinations :focus').count(), active()  # A(标准位1) 确认，焦点留在目的地
+    pad(0); assert page.locator('#home-stages :focus').count(), active()  # B(标准位0) 退回大区芯片
+    pad(0); expect('[data-hero="browse"]')  # B 芯片层 → 关目录
+    assert 'A' in page.locator('.hero-instructions').inner_text()
+    page.evaluate("testPad.id='Test standard gamepad'")
+    pad(1); expect('[data-hero="browse"]')  # 页根 B 原地踏步
+    pad(1); expect('[data-hero="browse"]')
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页
     pad(5); expect('#home-start')  # 再按 RB → 出发准备页，焦点直接落「开始比赛」
     assert page.locator('.home-current-track').is_visible() and page.locator('.home-current-car').is_visible()

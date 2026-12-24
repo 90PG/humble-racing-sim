@@ -1,7 +1,7 @@
 // 键盘/触屏/手柄输入装配（自 472-input.js 迁移）。
 // 动作目录同时供设置 UI 和运行输入使用；DOM/页面态经 env 注入，便于沙箱测试。
 import {clamp,stepDigitalDriving} from "../../simulation/math.mjs";
-import {BINDABLE_ACTIONS,CONTROL_ACTION,DEFAULT_PAD_BINDINGS} from "./control-actions.mjs";
+import {BINDABLE_ACTIONS,CONTROL_ACTION,DEFAULT_PAD_BINDINGS,detectPadFamily} from "./control-actions.mjs";
 
 const DEADZONE=.14;
 const DRIVING_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
@@ -26,7 +26,7 @@ function makeInput(){
   const touchButtons=env.document.querySelectorAll('[data-control]');
   let capture=null,activeIndex=-1,seenPad=false,currentPad=null,currentPadIndex=-1,requirePadNeutral=false;
   let padActionHeld=Object.create(null),menuHeld=Object.create(null),menuRepeat=Object.create(null);
-  let connectedPads=[];
+  let connectedPads=[],seenPadKey='';
   const activity=new Map();
 
   function clearDriving(clearKeys=true){
@@ -105,9 +105,18 @@ function makeInput(){
     let selected=connected.find(item=>item.index===activeIndex);
     if(!selected){selected=connected[0]||null;activeIndex=selected?.index??-1}
     if(selected&&!seenPad){seenPad=true;requirePadNeutral=false;padActionHeld=Object.create(null)}
-    if(!selected){currentPad=null;currentPadIndex=-1;padActionHeld=Object.create(null);menuHeld=Object.create(null);return}
+    // 测试桩/提前接管的手柄不会走浏览器 gamepadconnected 事件：集合或 id 变了就补发一条，
+    // 让按键提示（确认/返回键随家族换名）与控件面板同步。须在 currentPad 落定后补发。
+    const padKey=connected.map(item=>item.index+':'+item.pad.id).join('|');
+    const emitPadEvents=()=>{
+      if(padKey===seenPadKey)return;
+      seenPadKey=padKey;
+      try{env.dispatchEvent?.(new Event(padKey?'gamepadconnected':'gamepaddisconnected'))}catch{}
+    };
+    if(!selected){currentPad=null;currentPadIndex=-1;padActionHeld=Object.create(null);menuHeld=Object.create(null);emitPadEvents();return}
     if(currentPadIndex!==activeIndex){padActionHeld=Object.create(null);menuHeld=Object.create(null)}
     currentPad=selected.pad;currentPadIndex=activeIndex;
+    emitPadEvents();
   }
   function rawBinding(pad,binding){
     if(!pad||!binding)return 0;
@@ -144,6 +153,9 @@ function makeInput(){
   }
   function menuInput(pad,dt){
     if(!pad)return;
+    // 任天堂惯例：东侧 A（标准位 1）确认、底部 B（标准位 0）返回；其余家族 0 确认 1 返回。
+    // 只影响菜单导航（uiActive 时才走这里），驾驶键位照走 settings.padBindings。
+    const swap=detectPadFamily(pad.id)==='nintendo';
     for(const [direction,[button,axis,sign]] of Object.entries(UI_DIRECTIONS)){
       const down=buttonValue(pad.buttons?.[button])>.5||axisValue(pad,axis)*sign>.55;
       if(down&&!menuHeld[direction]){uiPressed.add(direction);menuRepeat[direction]=.34}
@@ -153,7 +165,7 @@ function makeInput(){
       }
       menuHeld[direction]=down;
     }
-    for(const [action,index] of [['confirm',0],['back',1],['back',9],['previousTab',4],['nextTab',5]]){
+    for(const [action,index] of [['confirm',swap?1:0],['back',swap?0:1],['back',9],['previousTab',4],['nextTab',5]]){
       const down=buttonValue(pad.buttons?.[index])>.5,key=action+index;
       if(down&&!menuHeld[key])uiPressed.add(action);
       menuHeld[key]=down;
