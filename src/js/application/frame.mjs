@@ -30,7 +30,7 @@ export function createRoadFrameTime(){
   };
 }
 
-export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,pausedByHost,roadHostClock,
+export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,pausedByHost,roadHostClock,sceneIdle,
   schedule=scheduleFrame,now=performance.now(),onError}){
   let last=now;
   const time=meter.time;
@@ -66,6 +66,9 @@ export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,
     }
     // A paused driver can teleport. Prepare the new map before resuming.
     stream.update(time,race.state==='racing'?6:14);
+    // 主菜单盖着时场景完全不可见：输入、物理与瓦片流照跑（出发零等待、联机世界不冻结），
+    // 视觉管线整段跳过——与暂停同款的省电姿态，也免得菜单底下白白渲染一座城。
+    if(sceneIdle?.())return;
     if(paused)return;
     time('particles',()=>scene.particles(dt));
     time('audio',()=>scene.audio(input.state,race.state==='racing'||race.state==='countdown'));

@@ -562,7 +562,8 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
   position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr);
   gap: clamp(10px, 2.6vh, 26px); color: var(--white); pointer-events: auto;
   padding: calc(clamp(10px, 2.7vh, 28px) + var(--sat)) var(--right) calc(12px + var(--sab)) var(--left);
-  background: linear-gradient(125deg, #0c1720f5, #12212bdd 65%, #0b151dd9);
+  /* 全不透明：底下的场景在主菜单期间不再渲染（frame.mjs sceneIdle），半透明会透出未渲染的旧帧 */
+  background: linear-gradient(125deg, #0c1720, #12212b 65%, #0b151d);
 }
 .home-head, .home-body { width: min(100%, 1450px); margin-inline: auto; }
 .home-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px clamp(18px, 3vw, 48px); border-bottom: 1px solid #a9c8d533; }

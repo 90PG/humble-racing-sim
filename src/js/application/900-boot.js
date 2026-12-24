@@ -10,6 +10,8 @@ function startFrames(meter){
     input:game.input,race:game.race,replay:game.replay,meter,
     shortcuts:handleShortcuts,
     pausedByHost:()=>net.on&&net.hostPaused,
+    // 主菜单打开且未联机时冻结场景视觉管线（frame.mjs 用）；物理与瓦片流不受影响
+    sceneIdle:()=>!$('home-screen').classList.contains('hidden')&&!net.on,
     roadHostClock:()=>game.roadWorld?.host&&net.fleetReady&&!net.recovering&&!net.hostAway?
       game.roadWorld.clock:null,
     scene:{
