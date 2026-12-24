@@ -6,11 +6,14 @@ import {nzBusLiveryAt} from './nz-bus-livery.mjs';
 // paint or live material intensities into the civilian fleet.
 function bakeModel(T,model,shape){
   const parts=new Map(),white=new T.Color(0xffffff);
+  // 胎面材质的深色在贴图里（材质 color 是默认白），烘焙不采样贴图——轮胎橡胶按共享胎色取平色，
+  // 否则 e250a26 之后的无顶点色胎面几何会把车流轮胎烘成纯白。
+  const tyreBake=new T.Color(0x20242a);
   const cargo=model.shell.livestock;
   const busPaint=new Map(Object.entries(model.shell.busPaint??{}).map(([key,mat])=>[mat,key]));
   const busMarks=new Map(Object.entries(model.shell.busMarks??{}).map(([key,mesh])=>[mesh,key]));
   let trailer=false;
-  function collect(node,parent,geometry=node.geometry,batchKey){
+  function collect(node,parent,geometry=node.geometry,batchKey,forceColor){
     if(node===model.shell.softTop?.group)return; // Keep traffic open even after the player closes the roof.
     if(cargo&&cargo.loads[node.name]===node&&!batchKey)return;
     const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
@@ -36,9 +39,9 @@ function bakeModel(T,model,shape){
       if(!parts.has(name))parts.set(name,{positions:[],colors:[],indices:[],normals:keepNormals?[]:null,
         alpha:shape.trafficGlassAlpha&&name==='glass'});
       const part=parts.get(name),start=part.positions.length/3;
-      const color=busPaint.has(m)?white:m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
+      const color=forceColor??(busPaint.has(m)?white:m===model.driver?.helmet?new T.Color(0xf6f4ee):m===model.driver?.suit?new T.Color(0x21447d):
         m===model.rim?new T.Color(shape.rimColor):m===model.roof&&shape.roofColor!=null?
-        new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white;
+        new T.Color(shape.roofColor):key==='trim'||key==='glass'?m.color:white);
       const geo=geometry,p=geo.attributes.position,v=new T.Vector3();
       // One trim chart can share the opaque batch. Unmapped pieces
       // keep their vertex colour through the neutral texel at (0,0).
@@ -79,10 +82,10 @@ function bakeModel(T,model,shape){
   for(const {pivot,rubber,alloy,innerTyre,innerRim,brake,rotor,stock,z,fork,swingarm} of model.wheels.slice(0,4)){
     const offset=new T.Matrix4().makeTranslation(pivot.position.x,stock.radius,z);
     const wheels=z>0?'frontWheels':'rearWheels';
-    collect(rubber,offset,stock.tyre,wheels);
+    collect(rubber,offset,stock.tyre,wheels,tyreBake);
     collect(alloy,offset,stock.rim,wheels);
     if(innerTyre){
-      collect(innerTyre,offset,stock.tyre,wheels);
+      collect(innerTyre,offset,stock.tyre,wheels,tyreBake);
       collect(innerRim,offset,stock.rim,wheels);
     }
     if(rotor){
