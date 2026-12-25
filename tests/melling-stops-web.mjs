@@ -94,9 +94,20 @@ const replay=({seed,seconds,extra,verbose})=>{
   }
   for(let step=0;step<seconds*20;step++)one(step,'rolling',parked);
   for(let i=0;i<extra*20;i++)one(seconds*20+i,'parked',parked);
+  // 终局依赖图：still≥verbose 的车仍在场时，导出它们的让行/跟车链，用于定位
+  // 车队的最终阻塞者（链尽头指向堵死集合之外的那辆车或那条约束线）。
+  const byId=new Map(flow.cars.map(c=>[c.id,c]));
+  const deps=flow.cars.filter(c=>c.still>=verbose).map(c=>{
+    const b=byId.get(c.leaderId??NaN);
+    return {id:c.id,road:c.edge.road.label,lane:c.edge.lane,at:+c.at.toFixed(1),still:+c.still.toFixed(1),
+      reason:c.reason,gap:c.gap!=null&&Number.isFinite(c.gap)?+c.gap.toFixed(1):null,
+      speed:+(c.speed||0).toFixed(2),target:c.target!=null?+c.target.toFixed(2):null,limit:c.limit,
+      leaderId:c.leaderId??null,leader:b&&{id:b.id,reason:b.reason??null,speed:+(b.speed||0).toFixed(2),
+        still:b.still!=null?+b.still.toFixed(1):null,road:b.edge?.road.label,at:b.at!=null?+b.at.toFixed(1):null}};
+  });
   return {seed,loaded:loaded.filter(Boolean).length,packs:NATIONS.nz.resident.length,clearance:+clearance.toFixed(1),
     samples,vehicles:used.size,over,expectedOver,reverse,redCrossings,longest:+longest.toFixed(2),mostDelayed,
-    stops,collided:collided.size,playerContacts,long,ended:flow.cars.filter(c=>c.still>=verbose).map(c=>[c.id,+c.still.toFixed(1)])};
+    stops,collided:collided.size,playerContacts,long,ended:flow.cars.filter(c=>c.still>=verbose).map(c=>[c.id,+c.still.toFixed(1)]),deps};
     });
 };
 
