@@ -22,7 +22,8 @@ const replay=({seed,seconds,extra,verbose})=>{
   // 地址包到齐后再建流：包的到达顺序不再决定哪条街先登记。
   for(let i=0;i<5;i++)await new Promise(done=>setTimeout(done,0));
   const flow=RallyRuntime.createTraffic({track,lanePath:roamLanePath,nearby:citySamplesNear,
-    addresses:trafficAddresses(NATIONS.nz),random:mulberry32(seed),ready:(x,z)=>tileHeightAt(x,z)!=null});
+    addresses:trafficAddresses(NATIONS.nz),random:mulberry32(seed),ready:(x,z)=>tileHeightAt(x,z)!=null,
+    massOf:type=>SPEC_BASE[type].mass});
   const used=new Set(),collided=new Set(),stops={},long=[],seen=new Set(),prev=new Map(),red=new Set(),restarts=new Set();
   let samples=0,over=0,expectedOver=0,reverse=0,redCrossings=0,longest=0,mostDelayed=null,playerContacts=0,moved=0;
   // 与 SOAK 相同：路外净空点，不挡任何路口的出口。
@@ -54,7 +55,8 @@ const replay=({seed,seconds,extra,verbose})=>{
         speed:+(b.speed||0).toFixed(1),reason:b.reason??null,overtake:!!b.overtake}))});
   }
   function one(step,phase,row){
-    flow.tick(.05,step*.05,row,'busy');
+    // 与 461-traffic 的规范调用同口径：车型质量表 + 早晨环境（驾驶档案按 hour 选）。
+    flow.tick(.05,step*.05,row,'busy',null,{hour:8,rain:0,wet:0});
     const list=flow.cars;
     for(let i=0;i<list.length;i++){
       const c=list[i];
