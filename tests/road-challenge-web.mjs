@@ -91,10 +91,29 @@ await roomPages(async({open,pages})=>{
 
   const challengeTick=await host.evaluate(()=>game.roadWorld.clock.tick);
   const busId=(scheduled?before.buses.find(b=>b.serviceId===lambtonBus):before.buses[0])?.id;
-  await host.waitForFunction(({id,afterTick})=>{
-    const w=game.roadWorld,bus=game.traffic.population.find(p=>p.id===id);
-    return !!bus?.atStop||w.events.some(e=>e.type==='bus-stop'&&e.id===id&&e.tick>=afterTick);
-  },{id:busId,afterTick:challengeTick},{timeout:180000});
+  try{
+    await host.waitForFunction(({id,afterTick})=>{
+      const w=game.roadWorld,bus=game.traffic.population.find(p=>p.id===id);
+      return !!bus?.atStop||w.events.some(e=>e.type==='bus-stop'&&e.id===id&&e.tick>=afterTick);
+    },{id:busId,afterTick:challengeTick},{timeout:180000});
+  }catch(error){
+    // 超时时留下证据：这班车的停站表、里程、已停/已离站事件，以及其他在线巴士的状态。
+    const seen=await host.evaluate(id=>{
+      const flow=game.traffic,w=game.roadWorld,bus=flow.population.find(p=>p.id===id);
+      const row=p=>({id:p.id,serviceId:p.serviceId,atStop:!!p.atStop,nextStop:p.nextStop,haltUntil:p.haltUntil??null,
+        mileage:Math.round(p.mileage),speed:+p.speed.toFixed(1),path:!!p.path,reason:p.reason??null,
+        stops:p.serviceStops?.slice(0,12).map(s=>Math.round(s.meter))});
+      return {tick:w.clock.tick,seconds:Math.round(w.clock.seconds),challenge:{phase:w.challenge?.phase,started:w.challenge?.startedClock},
+        bus:bus&&row(bus),inPopulation:!!bus,
+        buses:flow.population.filter(p=>p.busLine).map(row),
+        stopEvents:w.events.filter(e=>e.type==='bus-stop'||e.type==='bus-leave').map(e=>[e.tick,e.type,e.id,e.serviceId??null,e.stop??null]),
+        removed:w.removed.get(id)??null,population:flow.population.length,cars:flow.cars.length,
+        players:w.players.map(p=>[p.id,Math.round(p.car.position.x),Math.round(p.car.position.z),!!p.challengeAi])};
+    },busId).catch(diagError=>({diagError:String(diagError)}));
+    console.log('BUS-STOP-WAIT',JSON.stringify(seen));
+    error.busStopWait=seen;
+    throw error;
+  }
   const social=await host.evaluate(busId=>{
     const flow=game.traffic,w=game.roadWorld;
     const bus=flow.population.find(p=>p.id===busId&&p.busLine&&p.serviceId);

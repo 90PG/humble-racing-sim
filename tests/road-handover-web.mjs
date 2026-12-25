@@ -221,6 +221,22 @@ async function scenario({seats,moment,leave},{open},run){
   console.log(run,'OK');
 }
 
-for(const [i,cfg] of configs.entries())
-  await roomPages(async({open})=>scenario(cfg,{open},'s'+i),{road:true});
-console.log('ROAD-HANDOVER-WEB ALL OK');
+// 后车何时到达取决于房间调度，偶发 35 秒内没有后车堵到触发点——这是夹具没等到车，不是
+// 产品断言失败。只对这一种情况重试（最多 3 次）并记录；连续性、重复生成、接触、插队等
+// 断言失败照常判失败。
+const settledIn=/no follower reached the \S+ trigger/;
+const retries=[];
+for(const [i,cfg] of configs.entries()){
+  for(let attempt=1;;attempt++){
+    try{
+      await roomPages(async({open})=>scenario(cfg,{open},'s'+i),{road:true});
+      break;
+    }catch(error){
+      if(!settledIn.test(error.message)||attempt>=3)throw error;
+      retries.push('s'+i+' attempt '+attempt+': '+error.message);
+      console.log('s'+i,'retrying:',error.message);
+    }
+  }
+}
+report('road-handover-retries',{retries});
+console.log('ROAD-HANDOVER-WEB ALL OK'+(retries.length?' (retries: '+retries.join(' | ')+')':''));

@@ -196,31 +196,67 @@ function followExit(c,leader,others,track){
   }
 }
 
-function plan(c,leader,others,track){
-  if(!leader||Math.abs(leader.speed)>.05||leader.turning||leader.impact||leader.trailer||
-    leader.overtake||leader.busLine||leader.reason==='signal'||leader.reason==='closure'||
-    leader.reason==='stop'||leader.reason==='bus-stop'||leader.reason==='yield'||
-    !trafficSameLevel(c,leader,1.65))return;
-  if(c.edge.road.roundabout||c.reason==='yield'&&c.path.nodes.find(n=>n.at>=c.at)?.entering)
-    return followExit(c,leader,others,track);
+// tell receives the reason a request is refused. Only the diagnostic
+// overtakeRefusal passes it; the simulation runs unchanged.
+function plan(c,leader,others,track,tell){
+  const refuse=why=>{tell?.(why)};
+  if(!leader)return refuse('no-leader');
+  if(Math.abs(leader.speed)>.05)return refuse('leader-moving');
+  if(leader.turning)return refuse('leader-turning');
+  if(leader.impact)return refuse('leader-impact');
+  if(leader.trailer)return refuse('leader-trailer');
+  if(leader.overtake)return refuse('leader-overtaking');
+  if(leader.busLine)return refuse('leader-bus');
+  if(['signal','closure','stop','bus-stop','yield'].includes(leader.reason))return refuse('leader-'+leader.reason);
+  if(!trafficSameLevel(c,leader,1.65))return refuse('leader-level');
+  if(c.edge.road.roundabout||c.reason==='yield'&&c.path.nodes.find(n=>n.at>=c.at)?.entering){
+    const exit=followExit(c,leader,others,track);
+    if(!exit)refuse('exit-turn');
+    return exit;
+  }
   const dx=leader.x-c.x,dz=leader.z-c.z,d=dx*c.fx+dz*c.fz;
-  if(d<=0||d>15||Math.abs(dx*c.fz-dz*c.fx)>1.6||leader.fx*c.fx+leader.fz*c.fz<.85)return;
+  if(d<=0||d>15)return refuse('leader-not-ahead');
+  if(Math.abs(dx*c.fz-dz*c.fx)>1.6)return refuse('leader-aside');
+  if(leader.fx*c.fx+leader.fz*c.fz<.85)return refuse('leader-heading');
   const e=c.edge,width=e.road.w/e.road.lanes;
-  if(!(width>=2.75&&width<=4.5))return;
+  if(!(width>=2.75&&width<=4.5))return refuse('lane-width');
   const back=d+(leader.halfLength||2.25)+c.halfLength+1;
   const end=Math.min(back+10,c.path.length-c.at-3);
-  if(end-back<6)return;
+  if(end-back<6)return refuse('no-room-ahead');
   for(const side of [-1,1]){
     const lane=e.lane-side;
-    if(!usablePass(e,lane)||!corridor(c,track,lane,c.at+end))continue;
+    if(!usablePass(e,lane)){refuse('lane-unusable');continue}
+    if(!corridor(c,track,lane,c.at+end)){refuse('corridor');continue}
     const pass={start:c.at,shift:side*width,out:0,back,end};
-    if(!available(c,leader,others,pass))continue;
+    if(!available(c,leader,others,pass)){refuse('gap-occupied');continue}
     for(const out of [9,7,6,5.25,5]){
       if(out>=back)continue;
       pass.out=out;
       if(sweep(c,others,track,pass))return pass;
     }
+    refuse('body-sweep');
   }
+}
+
+// Diagnostics only: why a blocked driver is not overtaking at this moment.
+// Used to attribute long stops in acceptance runs; the simulation never calls it.
+export function overtakeRefusal(c,cars,track){
+  if(c.overtake)return 'overtaking';
+  if(c.blockedFor<queueSeconds-1e-8)return 'blocked-under-'+queueSeconds+'s';
+  if(c.speed)return 'moving';
+  if(c.impact)return 'impact';
+  if(c.trailer)return 'trailer';
+  if(c.busLine)return 'bus';
+  if(c.halfLength>3)return 'too-long';
+  if(c.nodeSpace||c.turnSpace)return 'junction-space';
+  if(c.tailPass)return 'tail-pass';
+  if(c.backTo!=null)return 'reversing';
+  if(c.mergePass&&c.clearUntil>c.at)return 'merge-pass';
+  if(c.blockedFor<c.retryPassAt)return 'retry-wait';
+  if(c.leaderId==null)return 'no-leader';
+  let why='no-pass';
+  plan(c,cars.find(b=>b!==c&&(b.id??-1)===c.leaderId),cars,track,code=>{why=code});
+  return why;
 }
 
 // Resolve simultaneous requests in a stable order, independent of the
