@@ -50,13 +50,24 @@ function trafficAddresses(nation){
       busSeeds.push({x:entry[entry.length-2],z:entry[entry.length-1],street:entry[0]});
     }
   }
-  let row=0,points=[],index=0,street;
-  for(const id of nation.resident){
-    const cached=nation.addrPacks.get(id);
-    if(cached){seedBusTermini(cached);pending.push(cached)}
-    else nation.loadAddrPack(id).then(pack=>{if(pack){seedBusTermini(pack);pending.push(pack)}});
+  let row=0,points=[],index=0,street,pass=0;
+  // 地址点只认离它 30 m 内已加载的路网样点：上一窗口登记的站，到新窗口就是
+  // 无效的采样号。窗口重建后从头再遍历一遍地址包（与房主的地址目录 rewind 同义），
+  // 否则一次性消费完的地址流让重建后的图永远没有发车站。
+  function load(){
+    const token=++pass;
+    pending.length=busSeeds.length=0;row=0;points=[];index=0;
+    for(const id of nation.resident){
+      const cached=nation.addrPacks.get(id);
+      if(cached){seedBusTermini(cached);pending.push(cached)}
+      else nation.loadAddrPack(id).then(pack=>{
+        if(token!==pass||!pack||pending.includes(pack))return;
+        seedBusTermini(pack);pending.push(pack);
+      });
+    }
   }
-  return (budget,add)=>{
+  load();
+  const consume=(budget,add)=>{
     // 未加载的公交终点每帧只重试一次，至少留一半预算给普通地址。
     // 同帧把失败项重新吃掉会让整张图只剩下少数公交终点能发车。
     const batch=busSeeds.splice(0,Math.min(busSeeds.length,budget>>1));
@@ -79,6 +90,8 @@ function trafficAddresses(nation){
       add({x,z,street});
     }
   };
+  consume.rewind=load;
+  return consume;
 }
 function trafficView(ground=contactHeight){
   const view=RallyRuntime.trafficMeshes({T,scene:game.scene,models:game.car.models,shapes:CAR_SHAPES,
@@ -190,16 +203,24 @@ function updateTraffic(dt){
     if(game.traffic)clearTraffic();
     return;
   }
-  const region=soloTripRegion(game.traffic),scheduled=!!region?.inside;
-  if(game.traffic?.track!==game.track||scheduled!==!!game.traffic?.scheduled){
-    // 同一行程区内的窗口重建：原地重绑在途车辆（含受阻计数与绕行进度），
-    // 不再全场清空——这正是玩家看到的"所有 NPC 突然消失再刷新"。
-    // 行程区翻转（进出高清区）或不可重绑的流程才走完整重建。
-    if(game.traffic&&scheduled===!!game.traffic.scheduled&&game.traffic.rebind?.(game.track)){
-      game.traffic.tripRegion=region;
+  const current=game.traffic,region=soloTripRegion(current),scheduled=!!region?.inside;
+  const flip=!!current&&scheduled!==!!current.scheduled;
+  if(!current||current.track!==game.track||flip){
+    // 窗口重建与行程区翻转都原地续车——这正是玩家看到的"所有 NPC 突然消失再刷新"。
+    // 同区内重绑路网：在途车辆保留受阻计数与绕行进度。跨过惠灵顿大区边界时只换
+    // 新行程的来源（时刻表数据 ↔ 本地生成器），路上的车照旧开完自己的行程。
+    // 只有流程拒绝（不应发生）才整层重建。
+    if(current&&(flip?current.switchRegion?.(game.track,scheduled):current.rebind?.(game.track))){
+      if(flip){
+        current.tripFeed?.close();
+        current.tripFeed=scheduled?RallyRuntime.createTripFeed(globalThis.NZ_TRIPS):null;
+        current.nextTrip=0;
+        current.scheduled=scheduled;
+      }
+      current.tripRegion=region;
       trafficReplaySnapshot('window');
     }else{
-    const rebuilding=!!game.traffic;
+    const rebuilding=!!current;
     clearTraffic();
     if(game.worldReplay?.enabled){
       if(!rebuilding)game.worldReplayRound++;

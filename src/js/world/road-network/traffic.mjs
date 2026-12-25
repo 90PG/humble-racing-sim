@@ -163,7 +163,9 @@ function graphForTrips(track){
     const i=+key,k=i*4,road=roadOf[i];
     return {road,w:roads[road].w,p:{x:p[k],y:p[k+1],z:p[k+2]}};
   }});
-  return {samples,roads,positions:p,roadOf,samplesNear:track.samplesNear,streets:track.streets,junctionBySample:track.junctionBySample,get reports(){return track.reports}};
+  // spatial rides along: a solo flow answers "nearby" with citySamplesNear,
+  // which indexes the packed samples through it (rebinding after a window rebuild).
+  return {samples,roads,positions:p,roadOf,samplesNear:track.samplesNear,streets:track.streets,junctionBySample:track.junctionBySample,spatial:track.spatial,get reports(){return track.reports}};
 }
 
 export function createTraffic({track,lanePath,random,ready,massOf,nearby,addresses,onEvent:emit,role='solo',round=0,occluded,profileCapacity,detailLimit=trafficCapacity,resident=false}){
@@ -172,11 +174,16 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
   const detailCapacity=role==='solo'?Math.min(trafficCapacity,Math.max(1,detailLimit|0)):trafficCapacity;
   // A solo live driver uses the same scheduled journeys and handoff rules.
   // Its graphics budget remains independent of the shared-room capacity.
-  const shared=role==='host'||resident,population=[],cars=[],rendered=[];
-  const demand=shared?trafficDemand():null;
+  // Both flags change in place when a solo driver crosses the boundary of the
+  // trip region (switchRegion): the cars on the road stay, only the source of
+  // new journeys changes. Rooms never leave the region.
+  const population=[],cars=[],rendered=[];
+  let shared=role==='host'||resident;
+  let demand=shared?trafficDemand():null;
   demand?.bind(track);
-  const profiles=shared?trafficProfiles(profileCapacity):null;
-  const onEvent=shared?event=>{
+  let profiles=shared?trafficProfiles(profileCapacity):null;
+  const onEvent=event=>{
+    if(!shared)return emit?.(event);
     if(event.type==='remove'&&event.id>=0x40000000){
       const id=event.id-0x40000000,car=activeResidents.get(id);
       if(car){
@@ -190,14 +197,15 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     profiles.record(trip,{...event,tick:Math.round(serviceTime*60)});
     if(event.type==='remove')profiles.finish(trip);
     emit?.(event);
-  }:emit;
+  };
   let regional=shared&&resident;
   const activeResidents=new Map(),pendingResidents=new Map(),completedResidents=new Map();
-  const residentGeneration=regional?new Uint16Array(8192):null;
+  let residentGeneration=regional?new Uint16Array(8192):null;
   let residentTime=-1;
   function fallbackToAddresses(){
     // Never replace a running world or manufacture a second copy of a trip.
-    if(!regional||residentTime>=0||population.length)return false;
+    // Local cars admitted before the region was entered are no resident trip.
+    if(!regional||residentTime>=0||activeResidents.size)return false;
     regional=false;
     return true;
   }
@@ -233,7 +241,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     }
   }
   let graph=graphForTrips(track);
-  let nextId=0,cursor=random(),elapsed=0,previousPlayers=new Map(),movedSeats=[];
+  let nextId=0,cursor=random(),elapsed=0,previousPlayers=new Map(),movedSeats=[],retrackAt=-Infinity;
   let size=track.samples.length;
   const buffer=[],origins=[],originStreets=[],stops=new Set(),departed=new Map();
   let serviceTime=0;
@@ -298,7 +306,10 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     }
     let distance=0;
     for(const [i,e] of c.trip.edges.entries()){e.index=i;e.meter=distance;distance+=e.length}
-    if(shared)c.journey=journeyFor(graph,c.trip);
+    // Every driver keeps the saved centreline of its trip. A window rebuild
+    // or a change of trip source then continues the same car on the new sample
+    // numbers instead of clearing the road.
+    c.journey=journeyFor(graph,c.trip);
     coarse(c,0);
     population.push(c);
     return true;
@@ -633,8 +644,8 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const along=Math.max(0,Math.min(1,(c.at-e.start)/(e.end-e.start||1)));
     c.mileage=Math.max(c.mileage,e.meter+along*e.length*(e.scale||1));
   }
-  function rebind(next){
-    if(!shared||track===next)return false;
+  function retrack(next){
+    retrackAt=elapsed;
     reestimate.clear();
     track=next;graph=graphForTrips(track);size=track.samples.length;
     origins.length=originStreets.length=0;
@@ -661,6 +672,45 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
         cars.push(c);
       }
     }
+  }
+  // A window rebuild replaced the track: continue every car on the new sample
+  // numbers. Distant trips keep their saved centreline; a car under a player
+  // keeps its pose, block timer and an overtake in progress.
+  function rebind(next){
+    if(track===next)return false;
+    retrack(next);
+    return true;
+  }
+  // A solo driver crossed the boundary of the trip region. The same cars keep
+  // driving; only the source of new journeys changes, so the road never empties
+  // at the boundary. Entering the region adopts the shared rulebook in place:
+  // existing local trips are registered as profiles so their later events and
+  // removal are attributed like any other scheduled car.
+  function switchRegion(next,resident){
+    if(role==='host'||typeof resident!=='boolean')return false;
+    if(resident&&!shared){
+      demand=trafficDemand();demand.bind(track);
+      profiles=trafficProfiles(profileCapacity);
+      residentGeneration??=new Uint16Array(8192);
+      shared=true;
+      for(const c of population)if(c.tripId!=null){
+        const profile=profiles.start(c.tripId,c,
+          c.serviceId?'scheduled':TRUCK_TYPES.has(c.type)?'freight':'private');
+        if(profile){c.profileId=profile.id;c.plate=profile.plate}
+      }
+      // Origins registered under the local generator carry no demand zone yet.
+      if(origins.length)for(const o of origins){
+        const s=graph.samples[o];
+        demand.origin(o,s,track.roads[s.road]);
+      }
+    }
+    regional=resident;
+    pendingResidents.clear();
+    if(resident)residentTime=-1;
+    // No baseline owns the residents any more: none may be handed back to it
+    // as "aligned" in the seconds after the last update.
+    else for(const car of activeResidents.values())if(car.latestSource)car.latestSource.received=-Infinity;
+    retrack(next);
     return true;
   }
 
@@ -765,7 +815,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const goal=shared&&(mode==='auto'||mode==='live')?
       Math.min(conditions.goal,demand.goal(capacity,environment?.hour??12,conditions.caution)):
       Math.min(conditions.goal,capacity);
-    if(!goal&&!shared){
+    // A rebuilt window re-registers its address stops over the next seconds. An
+    // empty catalogue right then does not mean the map has no addresses.
+    if(!goal&&!shared&&(mode==='off'||elapsed-retrackAt>=3)){
       for(const c of population)onEvent?.({type:'remove',id:c.id,reason:mode==='off'?'traffic-off':'no-capacity'});
       rendered.length=cars.length=population.length=0;previousPlayers.clear();movedSeats=[];return;
     }
@@ -834,7 +886,9 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       // Window eviction can leave only the saved centreline at trip end.
       const edge=c.trip?.edges.at(-1);
       if(!Number.isInteger(edge?.to))return false;
-      if(c.residentId!=null&&!c.fixedRoute&&
+      // Outside the trip region no baseline feeds a resident. Its car carries
+      // on like any other driver instead of stopping dead at the boundary.
+      if(regional&&c.residentId!=null&&!c.fixedRoute&&
         (c.latestSource?.tripId!==c.sourceTrip||elapsed-c.latestSource.received>6))return false;
       let trip,segment;
       if(c.fixedRoute){
@@ -851,7 +905,7 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
       for(const [i,e] of trip.edges.entries()){e.index=i;e.meter=distance;distance+=e.length}
       c.trip=trip;
       c.destination=trip.edges.at(-1).to;
-      c.journey=shared?journeyFor(graph,trip):null;
+      c.journey=journeyFor(graph,trip);
       // Only an already detailed driver has an occupied lane to preserve.
       // Post-impact displacement is applied independently by trafficPose.
       c.laneStart=c.path?{x:c.x-(c.impact?.x||0),y:c.y,z:c.z-(c.impact?.z||0),fx:c.fx,fz:c.fz}:null;
@@ -1075,5 +1129,5 @@ export function createTraffic({track,lanePath,random,ready,massOf,nearby,address
     const rows=trafficLodRows(rendered,player,{coarseStart});
     rendered.length=0;rendered.push(...rows.slice(0,trafficCapacity));
   }
-  return {role,round,receiveResidents,residentRequests,fallbackToAddresses,saveHandover,restoreHandover,profiles,demand,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
+  return {role,round,receiveResidents,residentRequests,fallbackToAddresses,saveHandover,restoreHandover,reestimate,get track(){return track},get elapsed(){return elapsed},get movedSeats(){return movedSeats},lines,rebind,switchRegion,get profiles(){return profiles},get demand(){return demand},population,cars,rendered,tripCapacity,selectVisible,tick,tickPlayers,leader:(nav,player)=>trafficLeader(cars,nav,player)};
 }
