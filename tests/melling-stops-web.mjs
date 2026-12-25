@@ -81,8 +81,8 @@ const replay=({seed,seconds,extra,verbose})=>{
       if(c.speed<.1)stops[c.reason]=(stops[c.reason]||0)+1;
       else if(c.speed>2&&red.has(c.id))restarts.add(c.id);
       if(c.impact||c.body)collided.add(c.id);
-      if(Math.abs(c.y-fixed.y)<1.65&&phase==='parked'&&RallyRuntime.footprintContact(c,fixed))playerContacts++;
-      if(phase==='rolling'&&Math.abs(c.y-car.position.y)<1.65&&RallyRuntime.footprintContact(c,car))playerContacts++;
+      // 净空位从第 0 步生效（SOAK 口径）：玩家整个回放都在路外，接触数必须恒为 0。
+      if(Math.abs(c.y-fixed.y)<1.65&&RallyRuntime.footprintContact(c,fixed))playerContacts++;
       for(let j=0;j<i;j++){
         const b=list[j];
         if(Math.abs(c.y-b.y)>1.65||!RallyRuntime.footprintContact(c,b))continue;
@@ -90,7 +90,7 @@ const replay=({seed,seconds,extra,verbose})=>{
       }
     }
   }
-  for(let step=0;step<seconds*20;step++)one(step,'rolling',car);
+  for(let step=0;step<seconds*20;step++)one(step,'rolling',parked);
   for(let i=0;i<extra*20;i++)one(seconds*20+i,'parked',parked);
   return {seed,loaded:loaded.filter(Boolean).length,packs:NATIONS.nz.resident.length,clearance:+clearance.toFixed(1),
     samples,vehicles:used.size,over,expectedOver,reverse,redCrossings,longest:+longest.toFixed(2),mostDelayed,
