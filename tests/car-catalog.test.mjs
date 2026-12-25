@@ -47,7 +47,7 @@ test('each selectable model is classified and every control has a localized labe
   // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
   assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
-  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','fit01','fit20','monkey125','mc22']);
+  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
   assert.equal(counts.make.bike, undefined);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
   assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
@@ -56,7 +56,7 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({query:'650 Adventure'})), ['vstrom650']);
   assert.deepEqual(ids(browse({engine:'hybrid'})), ['hybrid12', 'nhw20', 'liftback10']);
   assert.deepEqual(ids(browse({engine:'electric'})), ['taycan']);
-  assert.deepEqual(ids(browse({body:'suv'})), ['sq7', 'x6mf96', 'prado14', 'broncoraptor', 'x7g07', 'f60jcw', 'utility16']);
+  assert.deepEqual(ids(browse({body:'suv'})), ['sq7', 'x6mf96', 'prado14', 'broncoraptor', 'x7g07', 'f60jcw', 'utility16', 'crv']);
 });
 
 test('JDM GT-R road cars have their showroom output and transmissions', async () => {
@@ -113,6 +113,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['Dodge Viper VX I','vipervx'], ['蝰蛇','vipervx'], ['SRT Viper','vipervx'],
       ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'], ['FD2R', 'fd2'],
       ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['Crown Athlete','grs184'], ['GRS184','grs184'], ['184皇冠','grs184'],
+      ['CRV','crv'], ['CR-V','crv'], ['本田CRV','crv'], ['思威','crv'], ['RM4','crv'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
     assert.deepEqual(ids(browse({query:'gtR'})), ['r32','sport95','r34','r35']);
@@ -253,6 +254,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['focusrs',1524,'awd',6,350,6000,440,2000],
     ['golf7r',1431,'awd',6,300,5550,380,1800],
     ['prado14',2170,'awd',5,276,5600,380,4400],
+    ['crv',1540,'awd',5,190,7000,222,4400],
     ['tour01',1480,'rwd',5,280,6200,378,2400],
     ['grs184',1640,'rwd',6,315,6400,377,4800],
     ['majesta04',1690,'rwd',6,280,5600,430,3400],
@@ -511,7 +513,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 65);
+  assert.equal(regions[0].items.length, 66);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);

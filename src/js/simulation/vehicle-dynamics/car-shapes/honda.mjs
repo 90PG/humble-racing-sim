@@ -4,6 +4,8 @@ import {dc5Mesh,dc5Roofline,dc5SideGlass} from '../dc5-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
 import {ek9Mesh,ek9Roofline,ek9SideGlass} from '../ek9-mesh.mjs';
 import {fd2Mesh,fd2Roofline,fd2SideGlass} from '../fd2-mesh.mjs';
+import {crvMesh,crvRoofline,crvSideGlass} from '../crv-mesh.mjs';
+import {crvLowMesh} from '../crv-low-mesh.mjs';
 import {notchbackPlan} from './shared.mjs';
 
 export default {
@@ -13,6 +15,14 @@ export default {
     cabin:[[.88905,.773316,-1.54,.859,.74875,1.009],[1.39,.567348,-.492,-.159,.57431,1.385]],
     windscreen:[.952,.706,1.158,1.39,.546,.27],
     roofline:dc5Roofline,sideGlass:dc5SideGlass
+  },
+  // 2012 日规 CR-V 24G 4WD（DBA-RM4 前期，K24A 190 PS 5AT）。四视图与 Blender 取点见 reference/blueprints/Honda-CR-V-RM4。
+  crv:{
+    mesh:crvMesh,lowMesh:crvLowMesh,rimColor:0xb8c0c6,sill:.232,frontSill:.286,archLiners:true,paintRoughness:.45,
+    body:[[-2.313,.72,.60],[-2.10,.88,1.02],[-1.55,.9103,1.16],[1.55,.90,1.06],[2.05,.86,.98],[2.222,.72,.53]],
+    cabin:[[1.12,.85,-2.05,.98,.83,1.12],[1.665,.56,-1.42,.14,.60,1.64]],
+    windscreen:[1.221,.668,.966,1.68565],roofline:crvRoofline,sideGlass:crvSideGlass,
+    headCenter:[.69,.90,2.02],rearIndicator:[.73,1.36,-2.13]
   },
   // 日规三门 SiR。四视图和取点见 reference/blueprints/Honda-Civic-EG6。
   eg6:{

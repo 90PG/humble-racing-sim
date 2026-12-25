@@ -105,6 +105,7 @@ export const CAR_CATALOG = {
   city13:      model('daily',   'suzuki',    'hatch',    'na'),
   zc31s:       model('street',   'suzuki',    'hatch',    'na'),
   utility16:   model('daily',   'toyota',    'suv',      'na'),
+  crv:         model('daily',   'honda',     'suv',      'na'),
   gt93:        model('race',    'toyota',    'coupe',    'turbo'),
   tour01:      model('race',    'toyota',    'sedan',    'turbo'),
   r32:         model('race',    'nissan',    'coupe',    'turbo'),

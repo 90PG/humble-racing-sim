@@ -117,6 +117,7 @@ export function createPowertrain(context){
     city13:'铃木 Swift ZC21S（2004 日规 1.5 XS，4AT）',
     zc31s:'铃木 Swift Sport ZC31S（2005 日规 1.6，5MT）',
     utility16:'丰田 RAV4 GX（2016 新西兰版 2.5 AWD，6AT）',
+    crv:'本田 CR-V 24G（DBA-RM4 2012 前期日规 2.4 4WD，5AT）',
     gt93:'丰田 Supra RZ（1993 日规 JZA80，6MT）',
     tour01:'丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）',
     r32:'日产 Skyline GT-R（BNR32 1989 日规，RB26DETT，5MT）',
@@ -1136,6 +1137,19 @@ export function createPowertrain(context){
       gears:[3.3,1.9,1.42,1,.713,.608],final:4.071,reverseRatio:13,
       torqueCurve:[[780,118],[1800,185],[3200,222],[4100,233],[5000,222],[6000,210],[6500,172]],
       topSpeed:190/3.6,aeroDownforce:0,aeroDrag:.00034,suspK:35700,suspD:3480,travel:.19
+    },
+    // 本田 CR-V 24G 4WD（DBA-RM4 前期，2011.12 日规）：K24A 2.354L i-VTEC 190PS/7000、222N·m/4400，
+    // 5AT 速比与倒挡、前终传 4.437、车重 1540kg、225/65R17、前后轮距 1565 均取自本田原厂规格表（见 README）。
+    // frontDrive 0.75 为 REAL TIME AWD 平时偏前驱分配的仿真标定；中段扭矩、悬架和质心为仿真估值。
+    crv:{
+      id:'crv',name:'本田 CR-V 24G（RM4，2012）',tag:'本田 CR-V 24G 4WD（RM4，2012）',cyl:4,drive:'awd',frontDrive:.75,
+      paintColor:0xeeeae0,caliperColor:0x73787a,rideLift:0,
+      wheelbase:2.62,bodyLength:4.535,mass:1540,brakeForce:20200,cgHeight:.56,wheelR:.36215,maxSteer:.55,wdF:.58,bal:.045,tw:1.82,axleTracks:[1.565,1.565],rollF:.54,
+      tyreW:[225,225],tyreProfile:[[65,17],[65,17]],tire:6,
+      maxRpm:7400,redline:7000,shiftUp:6950,shiftDn:2600,idleRpm:780,launchRpm:2400,pedalRate:11,shiftTime:.2,
+      gears:[2.785,1.613,1.081,.772,.566],final:4.437,reverseRatio:2*4.437,
+      torqueCurve:[[780,128],[1400,168],[2200,196],[3000,211],[3800,219],[4400,222],[5000,220],[5600,215],[6200,206],[6600,199.8],[6800,195.6],[7000,190.61],[7250,174],[7400,158]],
+      topSpeed:185/3.6,speedLimiterFade:.2,aeroDownforce:0,aeroDrag:.00036,suspK:38000,suspD:3600,travel:.18
     },
     // Toyota Supra A80 RZ
     gt93:{

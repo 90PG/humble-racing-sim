@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共收录 100 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。91 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 101 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。92 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -112,3 +112,4 @@
 [Honda Fit GK5 RS 后期 6MT 2017](Honda-Fit-GK5/) | `fit14` | [正视](Honda-Fit-GK5/front.png) | [侧视](Honda-Fit-GK5/side.png) | [后视](Honda-Fit-GK5/rear.png) | [俯视](Honda-Fit-GK5/top.png) | [模型与叠图](Honda-Fit-GK5/README.md)
 [Honda Fit GS4 1.5 HOME CVT 2022](Honda-Fit-GS4/) | `fit20` | [正视](Honda-Fit-GS4/front.png) | [侧视](Honda-Fit-GS4/side.png) | [后视](Honda-Fit-GS4/rear.png) | [俯视](Honda-Fit-GS4/top.png) | [模型与叠图](Honda-Fit-GS4/README.md)
 [BMW E90 323i M Sport](BMW-E90-323i/) | `e90323` | [正视](BMW-E90-323i/front.png) | [侧视](BMW-E90-323i/side.png) | [后视](BMW-E90-323i/rear.png) | [俯视](BMW-E90-323i/top.png) | [前期 M Sport · 8 张实车照及 1 张 320i 对照](BMW-E90-323i/README.md)
+[Honda CR-V 24G 4WD（RM4 前期）](Honda-CR-V-RM4/) | `crv` | [正视](Honda-CR-V-RM4/front.png) | [侧视](Honda-CR-V-RM4/side.png) | [后视](Honda-CR-V-RM4/rear.png) | [俯视（同代官方 2016 尺寸图）](Honda-CR-V-RM4/top.png) | [14 张官方新闻照、高低两档模型与实车叠图](Honda-CR-V-RM4/README.md)

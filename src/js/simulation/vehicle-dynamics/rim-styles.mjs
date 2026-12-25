@@ -176,6 +176,7 @@ const factory={
   city13:spoke(6,[[.29,0,.143],[.51,.024,.083],[.78,.06,.091],[.95,.079,.143]],{hub:.36,lip:.098,lugs:4}),
   zc31s:blade(10,.098,.067,{hub:.32,lip:.078,lugs:5}),
   utility16:twins(5,[[.29,.076,.075],[.52,.125,.098],[.8,.21,.104],[.93,.246,.13]],{hub:.39,lip:.101,dish:.048}),
+  crv:twins(5,[[.28,.06,.058],[.55,.095,.052],[.93,.145,.064]],{hub:.35,lip:.088,dish:.056,oemName:'24G · 17″'}),
   gt93:spoke(5,[[.28,0,.17],[.48,0,.11],[.74,0,.115],[.925,0,.156]],{hub:.355,lip:.112,dish:.079}),
   tour01:spoke(5,[[.27,0,.165],[.52,0,.118],[.82,0,.082],[.965,0,.126]],{lip:.074,step:.03,ridge:.3}),
   r32:spoke(5,[[.26,0,.134],[.44,0,.108],[.72,0,.084],[.908,0,.12]],{lip:.122,dish:.093,step:.043}),
@@ -454,6 +455,11 @@ const factoryOptions={
     blade(5,.136,.12,{sweep:.045,hub:.365,lip:.092,color:silver}),
     blade(10,.081,.056,{ridge:.33,lip:.085,color:graphite}),
     pair(5,.152,.071,{channel:true,hub:.387,lip:.119,color:black})
+  ],
+  crv:[
+    blade(10,.076,.056,{hub:.345,lip:.082,color:silver}),
+    twins(5,[[.27,.052,.056],[.58,.08,.048],[.94,.12,.062]],{hub:.35,lip:.082,color:graphite}),
+    pair(5,.158,.064,{channel:true,hub:.36,lip:.096,color:0xb2b8be})
   ],
   gt93:[
     blade(5,.092,.083,{lip:.094,channel:true,dish:.109,color:graphite}),

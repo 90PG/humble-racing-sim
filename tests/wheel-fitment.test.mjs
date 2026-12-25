@@ -1,6 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {GameContext,CAR_SHAPES,defaultSetup} from '../src/js/application/runtime.mjs';
+import {readFileSync} from 'node:fs';
+import {GameContext,CAR_SHAPES,CAR_ORDER,defaultSetup} from '../src/js/application/runtime.mjs';
+import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
+import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
+import {factoryWheel} from '../src/js/simulation/vehicle-dynamics/wheel-fitment.mjs';
 import {resolveSettings,settingsForSave} from '../src/js/application/settings.mjs';
 import zh from '../src/js/infrastructure/i18n/zh.mjs';
 import en from '../src/js/infrastructure/i18n/en.mjs';
@@ -255,5 +259,67 @@ test('2017 SQ7 TDI defaults to the 46R set and retains both smaller factory size
     assert.equal(setup.setIdx,newIndex);
     assert.equal(setup.rimStep,sets[newIndex].rimStep);
     assert.equal(setup.rimStyle,25);
+  }
+});
+
+test('CR-V RM4 24G keeps official 2620 wheelbase, 1565 track and 225/65R17 6.5J wheels in spec and assembled meshes',()=>{
+  const three=readFileSync(new URL('../src/vendor/three.js',import.meta.url),'utf8');
+  const T=new Function('window',three+';return window.THREE')({});
+  bindThree(T);
+  const game=new GameContext();
+  game.scene=new T.Scene();
+  const {CAR_SPECS,resetPowertrain,applySpec}=game.simulation;
+  applySpec('crv');
+  const sp=CAR_SPECS.crv;
+  close(sp.wheelbase*1000,2620,'CR-V official wheelbase mm');
+  close(sp.axleTracks[0]*1000,1565,'CR-V front track mm');
+  close(sp.axleTracks[1]*1000,1565,'CR-V rear track mm');
+  assert.equal(sp.wheelR,0.36215);
+  for(const i of [0,1]){
+    const w=factoryWheel(sp,i);
+    assert.equal(w.size,'225/65 R17');
+    close(w.mm,225,'CR-V tyre section width mm');
+    close(w.width,0.225,'CR-V tyre width m');
+    assert.equal(w.aspect,65);
+    assert.equal(w.inches,17);
+    assert.equal(w.j,6.5);
+    close(w.rimWidth,6.5*25.4/1000,'CR-V 6.5J rim width m');
+    close(w.rimRadius*2000,17*25.4,'CR-V 17-inch rim diameter mm');
+    close(w.radius*2000,431.8+2*225*0.65,'CR-V 225/65R17 overall tyre diameter mm');
+    close(w.halfTrack*1000,782.5,'CR-V wheel centre-plane half track mm');
+  }
+
+  const {makeCar}=createCarObject({
+    game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+    carColorOf:(id,part)=>part==='rim'?CAR_SHAPES[id].rimColor:CAR_SPECS[id].paintColor,
+    contactShadow:()=>new T.Texture(),
+  });
+  const model=makeCar('crv',true).models.crv;
+  model.wheelsGroup.updateMatrixWorld(true,true);
+  const xs=model.wheels.map(w=>w.pivot.position.x),zs=model.wheels.map(w=>w.pivot.position.z);
+  close((Math.max(...xs)-Math.min(...xs))*1000,1565,'CR-V assembled wheel pivot track mm',1e-6);
+  close((Math.max(...zs)-Math.min(...zs))*1000,2620,'CR-V assembled wheel pivot wheelbase mm',1e-6);
+  for(const w of model.wheels){
+    close(w.pivot.position.y*1000,362.15,'CR-V wheel centre height above ground mm',1e-6);
+    w.pivot.updateWorldMatrix(true,true);
+    const inv=new T.Matrix4().copy(w.pivot.matrixWorld).invert();
+    let tyre=null,rim=null;
+    w.pivot.traverse(n=>{
+      if(!n.isMesh)return;
+      const col=n.material?.color?.getHex();
+      if(col===CAR_SHAPES.crv.rimColor)rim=n;
+      else if(col===0x20242a)tyre=n;
+    });
+    assert.ok(tyre&&rim,'CR-V wheel has tyre and rim meshes');
+    for(const [mesh,expW,expD,label] of [[tyre,225,724.3,'tyre'],[rim,165.1,431.8,'rim']]){
+      const g=mesh.geometry.clone();
+      g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,mesh.matrixWorld));
+      g.computeBoundingBox();
+      const size=g.boundingBox.getSize(new T.Vector3());
+      close(size.x*1000,expW,`CR-V ${label} width mm`,0.02);
+      close(size.y*1000,expD,`CR-V ${label} diameter Y mm`,0.02);
+      close(size.z*1000,expD,`CR-V ${label} diameter Z mm`,0.02);
+      g.dispose();
+    }
   }
 });

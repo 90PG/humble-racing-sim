@@ -97,6 +97,7 @@ const VEHICLE_FACES={
   city13:       {layout:'twin',speed:180,tach:8,accent:'#ff9d63',ring:'steel',start:-140},
   zc31s:       {layout:'twin',speed:180,tach:9,accent:'#ff9d63',ring:'steel',start:-140},
   utility16:    {layout:'triple',speed:220,tach:8,accent:'#80c6ff',ring:'band'},
+  crv:          {layout:'triple',speed:220,tach:8,accent:'#80c6ff',ring:'band'},
   gt93:         {layout:'supra',speed:180,tach:8,accent:'#e9af77',ink:'#fff6df',needle:'#ff8957'},
   tour01:       {layout:'triple',speed:180,tach:8,accent:'#e1c996',ring:'steel',flip:true},
   r32:          {layout:'twin',speed:180,tach:10,ink:'#d6e5dc',accent:'#cbe2d1',needle:'#ff7646',flip:true,start:-135},

@@ -342,6 +342,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'focusrs':
     case 'golf7r':
     case 'utility16':
+    case 'crv':
     case 'prado14':
     case 'eg6':
     case 'fd2':

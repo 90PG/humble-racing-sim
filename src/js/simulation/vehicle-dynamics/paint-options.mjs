@@ -649,6 +649,13 @@ export const CAR_PAINTS={
     paint('red-mica','Red Mica','红云母','#a83a38'),
     paint('deep-bronze','Deep Bronze','深古铜','#776557'),
   ]),
+  crv:model('https://global.honda/jp/news/2011/4111128-cr-v.html',[
+    paint('white-orchid','White Orchid Pearl','兰花白珍珠','#eeeae0',true),
+    paint('polished-metal','Polished Metal Metallic','抛光金属灰','#8e969c'),
+    paint('crystal-black','Crystal Black Pearl','水晶黑珍珠','#1e2229'),
+    paint('alabaster-silver','Alabaster Silver Metallic','雪花银','#c3c8cc'),
+    paint('twilight-blue','Twilight Blue Metallic','暮光蓝金属','#3c5d7d'),
+  ]),
   city13:model('https://www.goo-net-exchange.com/catalog/SUZUKI__SWIFT/',[
     paint('cats-eye-yellow',"Cat's Eye Yellow",'猫眼黄','#e9b230',true),
     paint('supreme-red','Supreme Red Pearl','至尊红珍珠','#b63231'),
