@@ -48,7 +48,7 @@
 | B · 浏览器功能 | solo-trips、room-trips、early-handover、standby、handover、recovery、climate、traffic、early-no-state、trip-worker-scan、day-short（ROOM_STAGE=1）、pressure-short 十二项通过；road-challenge 超时待查（busy 车流+挑战流程等待 180 秒未就绪，日志留档） |
 | C · 压力（各组 1,200 秒独占） | 弱网自动（即 Waterloo Quay/Bowen Street 旧失败场景复测）、四人同街、分散雨夜、反复会合四组通过；弱网稀疏、双人弱网×2、四人复位四组未排入本窗口 |
 | D · 全天 | Worker 全天回放通过（86,400 模拟秒、145 项检查全匹配、零迟到零空窗、p95 查询 3 ms、墙钟 72 秒）；双端 86,400 秒接任超出本窗口，7200 秒截断版与完整版均待下个窗口 |
-| release-local | 首轮 REV 与 stage 构建号不一致（构建时序），已按最新 HEAD 重建重跑 |
+| release-local | 通过（`7bfe1a4` 干净包：行程 14 组、错误 0）。首轮失败为 REV 传参与构建时序竞争，与产品无关 |
 
 **已知限制**：跨高清区边界仍整体重建（原地换源待专项）；staged 测试与主机式菜单的联机入口适配待专项；接任夹具后车到达依赖房间调度状态（固定种子注入待做）。
 
