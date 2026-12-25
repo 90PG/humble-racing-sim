@@ -8,7 +8,6 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {roomPages,report} from './fixtures/room-pages.mjs';
-import {roadQuery} from './fixtures/road-page.mjs';
 
 const seeds=(process.env.SEEDS||'193,1,23,71').split(',').map(Number);
 const seconds=Number(process.env.SECONDS||300),extra=Number(process.env.EXTRA||90),verbose=Number(process.env.VERBOSE||55);
@@ -100,7 +99,9 @@ const replay=({seed,seconds,extra,verbose})=>{
 };
 
 await roomPages(async({open})=>{
-  const page=await open(roadQuery('melling',{car:'c6z06',traffic:'off'}));
+  // Melling Link 出口净空点，坐标与 road-handover 的停放锚一致（点位表里没有这个名字）。
+  const page=await open({stage:'nz-wellington',drive:'manual',autostart:'1',fast:'1',
+    at:'-41.205474,174.908423',car:'c6z06',imagery:'0',traffic:'off',q:'low',light:'day',weather:'dry'});
   await page.waitForFunction(()=>game.race.state==='racing'&&!NATIONS.nz.building&&
     tileHeightAt(game.car.position.x,game.car.position.z)!=null,null,{timeout:120000});
   // 周边地形瓦片到齐：ready() 靠它放行详细车。
