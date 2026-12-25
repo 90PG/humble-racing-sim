@@ -44,6 +44,12 @@ await roomPages(async({open,pages})=>{
     assert.ok(before.buses.some(bus=>bus.serviceId===lambtonBus&&bus.stops>0));
   }else assert.ok(before.traffic>=40,'the shared social-traffic system should be running before the challenge');
 
+  // 停站基线在挑战开始之前采样：班车随时可能停站，晚于它的基线会把唯一一次
+  // 停站当旧事排除——取证两次记录在案（首次在加入流程之后，二次在 AI 出场+8 秒
+  // 等待的尾巴上，都恰好错过 tick 1428 的停站）。
+  const challengeTick=await host.evaluate(()=>game.roadWorld.clock.tick);
+  const busId=(scheduled?before.buses.find(b=>b.serviceId===lambtonBus):before.buses[0])?.id;
+
   await host.locator('#hud-pause').click({timeout:15000});
   await host.locator('[data-net="challengeStart"]').waitFor({state:'visible',timeout:15000});
   await action(host,'challengeStart');
@@ -76,11 +82,6 @@ await roomPages(async({open,pages})=>{
   assert.ok(aiMove.displacement>2||Math.abs(aiMove.speed)>.5,'the racing AI should be following its real road route');
   await guest.waitForFunction(id=>game.roadWorld?.players.some(p=>p.id===id),aiReady.id,{timeout:20000});
 
-  // 停站基线必须在加入流程之前采样：加入的一串 UI 往返期间模拟继续跑，班车的下一次
-  // 停站可能恰好落在其中——那也算挑战窗口内到站（取证记录：迟采样把唯一一次停站当旧
-  // 事排除，之后班车被堵 50 米等了 79 秒而超时）。
-  const challengeTick=await host.evaluate(()=>game.roadWorld.clock.tick);
-  const busId=(scheduled?before.buses.find(b=>b.serviceId===lambtonBus):before.buses[0])?.id;
   await joinRoom(late,code);
   await late.waitForFunction(()=>game.roadWorld&&net.fleetReady,null,{timeout:180000});
   await late.waitForFunction(()=>net.members.find(p=>p.id===net.id)?.loaded,null,{timeout:60000});
