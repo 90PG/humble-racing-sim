@@ -164,7 +164,9 @@ await roomPages(async({open,pages})=>{
   await host.locator('#hud-pause').click();
   await action(host,'challengeStart');
   await host.locator('[data-action="resume"]').click();
-  await host.waitForFunction(()=>net.challenge.phase==='active'&&game.roadWorld.players.some(p=>p.challengeAi));
+  // 第二轮开赛要重新 spawn 挑战 AI：无头软渲染下 30 墙钟秒（≈15 模拟秒）不够。
+  await host.waitForFunction(()=>net.challenge.phase==='active'&&game.roadWorld.players.some(p=>p.challengeAi),
+    null,{timeout:90000});
   const next=await host.evaluate(()=>({participants:net.challenge.participants.map(p=>p.id),
     ai:game.roadWorld.players.filter(p=>p.challengeAi).length,waiting:net.challenge.waiting}));
   assert.ok(next.participants.includes(waiting.id));
