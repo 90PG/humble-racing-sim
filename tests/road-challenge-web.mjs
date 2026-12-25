@@ -76,6 +76,11 @@ await roomPages(async({open,pages})=>{
   assert.ok(aiMove.displacement>2||Math.abs(aiMove.speed)>.5,'the racing AI should be following its real road route');
   await guest.waitForFunction(id=>game.roadWorld?.players.some(p=>p.id===id),aiReady.id,{timeout:20000});
 
+  // 停站基线必须在加入流程之前采样：加入的一串 UI 往返期间模拟继续跑，班车的下一次
+  // 停站可能恰好落在其中——那也算挑战窗口内到站（取证记录：迟采样把唯一一次停站当旧
+  // 事排除，之后班车被堵 50 米等了 79 秒而超时）。
+  const challengeTick=await host.evaluate(()=>game.roadWorld.clock.tick);
+  const busId=(scheduled?before.buses.find(b=>b.serviceId===lambtonBus):before.buses[0])?.id;
   await joinRoom(late,code);
   await late.waitForFunction(()=>game.roadWorld&&net.fleetReady,null,{timeout:180000});
   await late.waitForFunction(()=>net.members.find(p=>p.id===net.id)?.loaded,null,{timeout:60000});
@@ -89,13 +94,12 @@ await roomPages(async({open,pages})=>{
   evidence.steps.push({step:'late-driver-waits',waiting});
   assert.ok(!waiting.participants.includes(waiting.id));
 
-  const challengeTick=await host.evaluate(()=>game.roadWorld.clock.tick);
-  const busId=(scheduled?before.buses.find(b=>b.serviceId===lambtonBus):before.buses[0])?.id;
   try{
+    // 无头软件渲染下模拟只跑到真实时间的 ~0.6 倍，180 墙钟秒不够走完一段真实路途。
     await host.waitForFunction(({id,afterTick})=>{
       const w=game.roadWorld,bus=game.traffic.population.find(p=>p.id===id);
       return !!bus?.atStop||w.events.some(e=>e.type==='bus-stop'&&e.id===id&&e.tick>=afterTick);
-    },{id:busId,afterTick:challengeTick},{timeout:180000});
+    },{id:busId,afterTick:challengeTick},{timeout:300000});
   }catch(error){
     // 超时时留下证据：这班车的停站表、里程、已停/已离站事件，以及其他在线巴士的状态。
     const seen=await host.evaluate(id=>{
