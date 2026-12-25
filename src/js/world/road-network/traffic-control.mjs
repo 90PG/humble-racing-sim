@@ -1169,7 +1169,7 @@ function prepareNodeSpaces(cars,others,track,dt){
     const c=space.car;
     space.elapsed+=dt;
     if(space.path!==driver.path||space.lane!==c.path||!cars.includes(c)||driver.impact||c.impact||
-      space.elapsed>30||driver.at>=space.until||c.trailer||c.busLine||
+      space.elapsed>(space.segment?75:30)||driver.at>=space.until||c.trailer||c.busLine||
       space.phase!=='pass'&&(driver.at!==space.start||driver.speed!==0)||
       space.phase==='pass'&&(c.speed!==0||Math.abs(c.at-space.stop)>.001)){
       clearNodeSpace(driver);
@@ -1192,6 +1192,45 @@ function prepareNodeSpaces(cars,others,track,dt){
   return clearing;
 }
 
+// Two opposing cars can meet mid-segment or at an unsignalled junction
+// mouth and stand off staggered: each body projects onto the other's lane
+// as a gap-zero leader (互为 leader、双方静止——63.60 秒一类长停车与整片路网
+// 连环堵死的根因之一), yet the junction resolvers require a shared next
+// node and never see them. Back one of them up just enough for the
+// staggered pass — the same reverse-and-hold envelope as the junction
+// resolvers — hold it there, and wave the other through its own corridor.
+// Both rears are validated by canBackTo, so a queue right behind either
+// car keeps this resolver out and the standoff waits.
+function reserveSegmentStandoff(driver,c,others,track){
+  if(driver.trailer||driver.busLine||c.trailer||c.busLine||
+    driver.halfLength>3||c.halfLength>3||driver.waited<4||c.waited<4)return false;
+  const span=Math.hypot(driver.x-c.x,driver.z-c.z);
+  if(span>12)return false;
+  // controlGap 在这里恒为 0——双方的投影正是僵局本身，通行性交给 nodeSweep 验证。
+  // 单车道正对会车时让车方要倒出一个全车身+余量（~10–12 m），环数按它给。
+  const until=Math.min(driver.at+span+(driver.halfLength||halfLength)+(c.halfLength||halfLength)+2.5,
+    driver.path.length-.5);
+  if(until<=driver.at+1)return false;
+  const head=(c.halfLength||halfLength);
+  for(let distance=0;distance<=14;distance+=.5){
+    const stop=c.at-distance;
+    // 允许倒到路径起点为止：真实路网里路径起点接着它驶入的路口，车身悬过去
+    // 与悬进路口同义；夹具的尽头路由同样安全（nodeSweep/canBackTo 全程把关）。
+    if(stop<c.path.points[0].at)break;
+    if(distance&&!canBackTo(c,stop,driver,others,track))break;
+    const waiting={...c,at:stop,original:c};
+    trafficPose(waiting);
+    if(!nodeSweep(driver,waiting,until,others))continue;
+    driver.nodeSpace={car:c,path:driver.path,lane:c.path,start:driver.at,stop,until,
+      phase:distance?'reverse':'pass',elapsed:0,x:c.x,z:c.z,segment:true};
+    return true;
+  }
+  return false;
+}
+
+// Two drivers can project onto each other's lanes. Prefer a verified
+// forward exit. Only offer a fixed retreat if it clears the whole path,
+// and reuse the per-step controls and cancellation of other node passes.
 // Two drivers can project onto each other's lanes. Prefer a verified
 // forward exit. Only offer a fixed retreat if it clears the whole path,
 // and reuse the per-step controls and cancellation of other node passes.
@@ -1319,12 +1358,27 @@ function sharedNodeSpace(cars,others,track,time){
     const rigidOncomingQueue=mutualQueue&&!!opposingTurn&&!c.trailer&&!c.busLine;
     const rigidTurnQueue=mutualQueue&&!!rigidTurn&&c.halfLength<=3&&!c.trailer&&!c.busLine;
     const rigidSweepQueue=rigidOncomingQueue||rigidTurnQueue;
+    // 段中/路口嘴的深僵局：互为 gap-0 前车、双停超过逃跑阈值（60 秒，远超一切
+    // 路口解算器的窗口，彼此的窗口早已错过）、车身间隙够不到贴身解算器——
+    // 它们越过了 reserveStoppedPair 的节点窗口，此前无人接管（63.60 秒一类
+    // 长停车与整片路网连环堵死的根因之一）。放在贴身卫兵之前单独接管，
+    // 其余路径一字不动。
+    const standoffEscape=mutualQueue&&!rigidSweepQueue&&!busy.has(c)&&c.backTo==null&&
+      driver.still>=60&&c.still>=60&&
+      !touching(driver,c,.2)&&!touching(driver,c,stepClearance);
     if(busy.has(c)||c.turnSpace||c.tailPass||c.backTo!=null||c.speed||c.still<1.5||c.impact||c.trailer||c.busLine||
       (c.halfLength>3&&!rigidSweepQueue)||
-      c.leaderId!==driver.id||touching(driver,c,stepClearance))continue;
+      c.leaderId!==driver.id||touching(driver,c,stepClearance)&&!standoffEscape)continue;
     if(mutualQueue&&!rigidSweepQueue&&touching(driver,c,.2)){
       driver.nodeCheckAt=time+.5;
       if(reserveStoppedPair(driver,c,others,track)){
+        busy.add(driver);busy.add(c);
+        continue;
+      }
+    }
+    if(standoffEscape){
+      driver.nodeCheckAt=time+.5;
+      if(reserveSegmentStandoff(driver,c,others,track)){
         busy.add(driver);busy.add(c);
         continue;
       }
@@ -1376,8 +1430,9 @@ function sharedNodeSpace(cars,others,track,time){
     }
     const remaining=space.stop-c.at;
     if(space.phase==='reverse'){
-      // An exit can close while the other car is backing up.
-      if(driver.controlGap<space.until-driver.at||driver.controlSpeed<=0||
+      // 段中僵局的通过方本来就被对方投影钉死（controlGap=0 是解算的前提而非障碍），
+      // 前向净空只对路口解算器有意义；倒车安全性由 canBackTo 逐步把关。
+      if(!space.segment&&(driver.controlGap<space.until-driver.at||driver.controlSpeed<=0)||
         !canBackTo(c,space.stop,driver,others,track,space.straddled,space.giveWay)){clearNodeSpace(driver);continue}
       c.backTo=space.stop;
     }else{
