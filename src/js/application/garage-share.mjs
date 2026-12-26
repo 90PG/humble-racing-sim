@@ -90,7 +90,10 @@ export function previewGarage(text,settings,sim){
     }else if(k==='tire'||k==='rimStyle'){
       const index=(k==='tire'?garageCompounds:sim.rimStyles).indexOf(v);
       if(index<0&&!(k==='tire'&&v==='oem'))return false;
-      g[k]=index;
+      if(k==='rimStyle'&&index>0&&sim.wheelFace(base,index)===sim.wheelFace(base,0)){
+        warnings.push('setup.rimStyle');
+        g.rimStyle=0;
+      }else g[k]=index;
     }else{
       const [min,max]=SETUP_FIELDS[k];
       if(!Number.isFinite(v)||v<min||v>max||(['wF','wR'].includes(k)&&!Number.isInteger(v)))return false;

@@ -150,6 +150,8 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       if((key==='rimF'||key==='rimR')&&!Number.isInteger(value*2))continue;
       setup[key]=clamp(value,min,max);
     }
+    // Former EK9 factory B/C/D choices. Preserve every shared aftermarket index.
+    if(id.startsWith('ek9')&&[25,26,27].includes(setup.rimStyle))setup.rimStyle=0;
     // SQ7 used to start at 20". Positive steps identify old 21"/22" selections.
     if(id==='sq7'&&(setup.rimStep===1||setup.rimStep===2)){
       setup.rimStep-=2;

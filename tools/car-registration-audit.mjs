@@ -31,7 +31,7 @@ const checks = [
   ['车型轮组（胎规、轮辋与轮面）', id => {
     const wheels=CAR_SPECS[id]?.wheels;
     return wheels?.id===id && [wheels.front,wheels.rear].every(a=>a.widthMm>0 && a.rimWidthIn>0) &&
-      Array.isArray(wheels.replacements) && [...'ABCD'].every(letter=>wheels.faces[letter]?.count>0);
+      Array.isArray(wheels.replacements) && (id.startsWith('ek9')?['A']:[...'ABCD']).every(letter=>wheels.faces[letter]?.count>0);
   }],
   ['paint-options（车漆目录）', id => keys(paintSrc, 'palettes').includes(id) || keys(paintSrc, 'factoryPalettes').includes(id) || new RegExp('\\b'+id+'\\b').test(paintSrc)],
   ['CAR_CATALOG（车型目录）', id => keys(catalogSrc, 'CAR_CATALOG').includes(id)],

@@ -93,18 +93,9 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
     const e90D=await wheelKeys();
     await changeCar('ek9');
     assert.equal(await page.locator('#wheel-style').inputValue(),'0');
-    const renders=new Set([await wheelKeys()]);
-    for(const letter of ['B','C','D']){
-      const before=await wheelKeys();
-      await cycle('next');
-      await page.waitForFunction(prev=>JSON.stringify(game.car.models[carDetailType].wheels.map(w=>w.wheelKey))!==prev,before);
-      assert.equal(await page.locator('#wheel-style option:checked').textContent(),groups[0]+' '+letter);
-      const keys=await page.evaluate(()=>game.car.models.ek9.wheels.map(w=>w.wheelKey));
-      assert.ok(keys.every(k=>k.includes('/oem-ek9-'+letter+'/')));
-      renders.add(await wheelKeys());
-    }
-    assert.equal(renders.size,4);
-    assert.ok(!renders.has(e90D));
+    assert.deepEqual(await page.locator('#wheel-style optgroup').first().locator('option').allTextContents(),[groups[0]+' A']);
+    assert.equal(await page.locator('#wheel-style option:is([value="25"],[value="26"],[value="27"])').count(),0);
+    assert.match(await wheelKeys(),/oem-ek9-A/);
     await changeCar('e90');
     assert.equal(await wheelKeys(),e90D);
     assert.equal((await state()).labels.rimStyle,groups[0]+' D');
@@ -196,7 +187,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   assert.deepEqual((await state()).keys,after.keys);
   if(width>1000){
     await changeCar('ek9');
-    assert.equal(await page.locator('#wheel-style option:checked').textContent(),groups[0]+' D');
+    assert.equal(await page.locator('#wheel-style option:checked').textContent(),groups[0]+' A');
     await changeCar('e90');
     assert.deepEqual((await state()).keys,after.keys);
   }

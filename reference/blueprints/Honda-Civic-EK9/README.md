@@ -32,7 +32,7 @@
 
 - 前后期公路版及 Type R・X 共用 A 款白色七辐。按[本田发布照片](photos/honda-1997-ek9-front.jpg)调整辐根、外肩、白色中心盖和无外框的红色 H。参考[原厂轮实测](https://lightweightwheels.jp/?p=8246)和[原装轮规格](https://jspecauto.com/product/set-of-4-used-15x650-jdm-97-00-honda-civic-ek9-type-r-oem-wheels-in-white-finish-for-sale/)，轮辋 15×6J，五孔节圆直径 114.3 mm。
 - 两款比赛底车的 A 款按[本田手册的轮胎与轮辋表](https://www.honda.co.jp/ownersmanual/pdf/auto/civictyper/30S03900_web.pdf#page=167)采用 15×5.5J 钢圈。冲压盘面、16 个通风孔与翻边为外观近似，孔数未经实物确认。
-- 各版沿用 195/55 R15 轮胎。B 白色五辐、C 深边八辐、D 弧形十辐为游戏改装选项，沿用五孔节圆。更换轮面不改变轮胎尺寸。
+- 各版沿用 195/55 R15 轮胎。每个版本仅提供对应的原厂轮面，仍可选用通用改装轮毂。更换轮面不改变轮胎尺寸。
 
 ## 前期原厂尺寸与版本
 

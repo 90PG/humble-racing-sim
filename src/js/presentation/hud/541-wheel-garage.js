@@ -458,6 +458,7 @@ function wheelStylePicker(sp,selected){
   const stock=[],classic=[],groups=new Map([[t('wheel.factory'),stock]]);
   for(let i=0;i<rimStyles.length;i++){
     const id=wheelFace(sp,i),{brand,letter,oemName}=rimDesigns[id];
+    if(i&&letter==='A')continue;
     if(letter){stock.push(option(i,t('wheel.factory')+' '+letter+(oemName?' · '+oemName:'')));continue}
     if(!brand){classic.push(option(i,t('wheel.'+id)));continue}
     const label=t('wheel.brand.'+brand);
@@ -602,7 +603,7 @@ function syncWheelPanel(type,focus){
 function changeWheelControl(type,field,value){
   const sim=game.simulation,sp=CAR_SPECS[type],setup=setupOf(type);
   if(field==='rimStyle'){
-    if(!sim.rimStyles[value])return;
+    if(!sim.rimStyles[value]||(value&&sim.wheelFace(sp,value)===sim.wheelFace(sp,0)))return;
     setup.rimStyle=value;
     saveSettings();
   }else if(field==='rimF'||field==='rimR'){

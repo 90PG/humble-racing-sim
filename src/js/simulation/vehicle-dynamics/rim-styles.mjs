@@ -12,7 +12,8 @@ const factoryLetters={factory:'A',factoryB:'B',factoryC:'C',factoryD:'D'};
 export function wheelFace(sp,style){
   const key=Number.isInteger(style)&&rimStyles[style]||'factory';
   const letter=factoryLetters[key];
-  return letter?'oem-'+sp.id+'-'+letter:key;
+  if(!letter)return key;
+  return 'oem-'+sp.id+'-'+(sp.wheels?.faces?.[letter]?letter:'A');
 }
 
 // A section is [distance from centre, tangential offset, half width], in rim radii.
@@ -67,7 +68,7 @@ const aftermarket={
 export const rimDesigns={...classic,...aftermarket};
 export function registerWheelFaces({id,faces}){
   if(rimDesigns['oem-'+id+'-A'])return;
-  for(const letter of Object.values(factoryLetters)){
+  for(const letter of Object.keys(faces)){
     rimDesigns['oem-'+id+'-'+letter]={...faces[letter],letter,lugs:faces.A.lugs};
   }
 }

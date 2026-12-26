@@ -696,7 +696,7 @@ test('the vehicle reference table lists one matching reference and wheel package
   for(const [i,id] of CAR_ORDER.entries()){
     const [,source,...data]=rows[i],sp=CAR_SPECS[id],shape=CAR_SHAPES[id];
     const names=data.pop().split(' · ');
-    assert.equal(new Set(names).size,4,id+' four original faces in the reference table');
+    assert.equal(new Set(names).size,Object.keys(sp.wheels.faces).length,id+' factory faces in the reference table');
     for(const [i,label] of names.entries())assert.ok(label.startsWith('ABCD'[i]+' '),label);
     // Measure the built panels. Lamps, decals, spoilers and mirrors may extend beyond them.
     const {shell,roof}=models[id];
@@ -757,8 +757,8 @@ test('all rim profiles are distinct at the same size and clear the brake on a na
     }
     assert.ok(bare&&painted&&bare+painted===p.count,id+' paint mask');
     const key=createHash('sha256').update(p.array).digest('hex');
-    // The five EK9 trims use the same optional wheels and two stock faces.
-    const variant=/^oem-(ek9race|ek9fl|ek9flrace|ek9rx)-([A-D])$/.exec(id);
+    // The five EK9 trims share two stock faces.
+    const variant=/^oem-(ek9race|ek9fl|ek9flrace|ek9rx)-(A)$/.exec(id);
     if(variant){
       const [,trim,letter]=variant;
       const base=letter==='A'&&trim.endsWith('race')?'ek9race':'ek9';

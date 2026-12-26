@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {GameContext} from '../src/js/application/runtime.mjs';
+import {GameContext,resolveSettings,exportGarage,previewGarage} from '../src/js/application/runtime.mjs';
 import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
 import {wheelGeometry} from '../src/js/presentation/three-renderer/car-wheels.mjs';
 
@@ -30,21 +30,36 @@ test('EK9 road wheels have a red H and seven spokes, base cars have punched stee
       assert.equal(w.size,'195/55 R15');
     }
     const front=sp.wheelFit.axles[0];
-    for(const [index,count] of [[0,steel?16:7],[25,5],[26,8],[27,10]]){
-      const key=sim.wheelFace(sp,index),design=sim.rimDesigns[key];
-      assert.equal(design.pcd,.1143);
-      assert.equal(design.lugs,5);
-      const {rim}=wheelGeometry(front,key,sp,0);
-      const mesh=new T.Mesh(rim),r=front.rimRadius+design.flangeHeight;
-      assert.equal(openings(mesh,r*.686),count,key);
-      if(!index){
-        if(steel)assert.equal(openings(mesh,r*.53),0);
-        const colors=rim.attributes.color;
-        const red=Array.from({length:colors.count},(_,i)=>i).filter(i=>
-          colors.getW(i)===0&&colors.getX(i)>.4&&colors.getY(i)<.04&&colors.getZ(i)<.04);
-        assert.equal(red.length,steel?0:12,key+' centre emblem');
-      }
-      rim.dispose();
+    const key=sim.wheelFace(sp,0),design=sim.rimDesigns[key];
+    assert.equal(design.pcd,.1143);
+    assert.equal(design.lugs,5);
+    const {rim}=wheelGeometry(front,key,sp,0);
+    const mesh=new T.Mesh(rim),r=front.rimRadius+design.flangeHeight;
+    assert.equal(openings(mesh,r*.686),steel?16:7,key);
+    if(steel)assert.equal(openings(mesh,r*.53),0);
+    const colors=rim.attributes.color;
+    const red=Array.from({length:colors.count},(_,i)=>i).filter(i=>
+      colors.getW(i)===0&&colors.getX(i)>.4&&colors.getY(i)<.04&&colors.getZ(i)<.04);
+    assert.equal(red.length,steel?0:12,key+' centre emblem');
+    rim.dispose();
+  }
+});
+
+test('removed EK9 rims fall back to stock without changing shared aftermarket choices',()=>{
+  const {simulation:sim,settings}=new GameContext();
+  for(const id of ['ek9','ek9race','ek9fl','ek9flrace','ek9rx']){
+    sim.applySpec(id);
+    const sp=sim.CAR_SPECS[id];
+    for(const index of [25,26,27]){
+      assert.equal(sim.wheelFace(sp,index),'oem-'+id+'-A');
+      assert.equal(resolveSettings({setup:{[id]:{rimStyle:index}}}).setup[id].rimStyle,0);
+      const file=exportGarage(settings,sim,id);
+      file.setup.rimStyle=sim.rimStyles[index];
+      const preview=previewGarage(JSON.stringify(file),settings,sim);
+      assert.equal(preview.candidate.setup[id].rimStyle,0);
+      assert.ok(preview.warnings.includes('setup.rimStyle'));
     }
+    assert.equal(resolveSettings({setup:{[id]:{rimStyle:6}}}).setup[id].rimStyle,6);
+    assert.equal(sim.wheelFace(sp,6),'rally');
   }
 });

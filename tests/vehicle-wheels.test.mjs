@@ -29,7 +29,9 @@ test('each model loads its own wheel record next to the matching brake record',(
       if(a.marking)assert.equal(w.size,a.marking,id);
       if(a.diameterM)assert.equal(w.radius*2,a.diameterM,id);
     }
-    for(const [i,letter] of [...'ABCD'].entries()){
+    const letters=id.startsWith('ek9')?['A']:[...'ABCD'];
+    assert.deepEqual(Object.keys(wheels.faces),letters,id);
+    for(const [i,letter] of letters.entries()){
       const face=sim.rimDesigns[sim.wheelFace(sp,i===0?0:i+24)];
       assert.deepEqual(face,{...wheels.faces[letter],letter,lugs:wheels.faces.A.lugs},id);
     }

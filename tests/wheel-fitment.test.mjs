@@ -145,7 +145,7 @@ test('Viper factory rims retain the Rattler, both Venom finishes and the late Si
   assert.ok(track.sections.at(-1)[1]>painted.sections.at(-1)[1]);
 });
 
-test('each car has its own four original faces and all saved style IDs stay stable',()=>{
+test('each car registers its available original faces and all saved style IDs stay stable',()=>{
   const game=new GameContext(),sim=game.simulation;
   const {rimStyles,rimDesigns,wheelFace,CAR_SPECS}=sim;
   assert.deepEqual(rimStyles.slice(0,7),['factory','five','six','seven','split','multi','rally']);
@@ -157,12 +157,16 @@ test('each car has its own four original faces and all saved style IDs stay stab
     assert.equal(wheelFace(sp,999),face);
     for(const [grade,index] of [0,25,26,27].entries()){
       const key=wheelFace(sp,index);
+      if(!sp.wheels.faces['ABCD'[grade]]){
+        assert.equal(key,face,sp.id);
+        continue;
+      }
       assert.equal(rimDesigns[key].letter,'ABCD'[grade],sp.id);
       assert.equal(rimDesigns[key].lugs,rimDesigns[face].lugs);
       originals.add(key);
     }
   }
-  assert.equal(originals.size,Object.keys(CAR_SPECS).length*4);
+  assert.equal(originals.size,Object.values(CAR_SPECS).reduce((n,sp)=>n+Object.keys(sp.wheels.faces).length,0));
   assert.equal(rimStyles.length+originals.size-4,Object.keys(rimDesigns).length);
   const brands=new Set();
   const options={stageCount:1},id='e90',setup=game.settings.setup[id];
@@ -208,7 +212,7 @@ test('original B to D selections stay with their own cars across a lesson and sa
   const restored=resolveSettings(JSON.parse(JSON.stringify(saved)),{stageCount:1});
   for(const [i,id] of ids.entries()){
     const key=sim.wheelFace(sim.CAR_SPECS[id],restored.setup[id].rimStyle);
-    assert.equal(key,'oem-'+id+'-'+'BCD'[i%3]);
+    assert.equal(key,'oem-'+id+'-'+(id.startsWith('ek9')?'A':'BCD'[i%3]));
     assert.equal(restored.carColor[id]?.rim,settings.carColor[id]?.rim);
   }
 });
