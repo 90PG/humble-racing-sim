@@ -16,7 +16,7 @@ belt_sweep = .012
 posts = 1345,None
 # The grille is more upright than either flank of the headlamp.
 nose = (603,[(0,0),(390,44),(745,263),(814,344)],[-.903,-1.195,-1.29],(756,965),None)
-bonnet = (278,911,1642)
+bonnet = (338,911,1642)
 head = ([[(417,660)],708,[(794,731)]],
         [[(522,785)],938,[(717,921),(768,850)]])
 chin = 239,-.29
