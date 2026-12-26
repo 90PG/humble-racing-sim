@@ -1401,6 +1401,18 @@ export function createPowertrain(context){
     }
   };
 
+  // Japanese RS RHT 6MT curb weights. Approximate the extra hardware
+  // at the rear of the cabin, averaged over both roof positions.
+  for(const [base,series,year,mass] of [['nc1',1,2006,1140],['nc2',2,2009,1150],['nc',3,2014,1160]]){
+    const sp=structuredClone(CAR_SPECS[base]),id='nc'+series+'rht';
+    const name='马自达 MX-5 NC'+series+' RS RHT（NCEC，'+year+'）';
+    const fraction=(mass-sp.mass)/mass;
+    CAR_PROTO[id]=name+' 日规电动硬顶 6MT，LF-VE，170 PS';
+    CAR_SPECS[id]={...sp,id,name,tag:name,mass,
+      cgHeight:sp.cgHeight+fraction*(.91-sp.cgHeight),
+      wdF:sp.wdF+fraction*(.5-.85/sp.wheelbase-sp.wdF)};
+  }
+
   // —— 轮胎配方（通用物理的一部分：抓地只按"路面 μ × 配方因子"算，不存在每车一张的抓地表）——
   // 0–4 是车库可装的替换配方；5–12 是原厂装车胎的品类（真实轮胎类型，多台车共享同一张表）。
   // 车规格只写 tire: 序号（原厂装什么胎）；-1/缺省 = 按车型原厂配胎。mul：未列出路面的抓地倍率；

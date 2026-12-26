@@ -102,7 +102,7 @@ function makeCar(initialType,lite=false){
     else{
       if(type==='x6mf96')buildX6Shell(shell,shape,spec,paint,trim);
       else buildSimpleCarShell(shell,shape,spec,paint,trim);
-      if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass,paint);
+      if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass,paint,roof);
       else buildCarCabin(shell,shape,roof,glass,paint);
     }
     const driver=shape.cockpit?buildDriver(shell,shape,spec,trim,cycle):null;
@@ -195,6 +195,12 @@ function makeCar(initialType,lite=false){
         material.color.set(palette?.[key]??fallback);
       }
     },
+    syncHardtop(type){
+      const shell=models[type]?.shell;
+      if(lite||!shell?.fitHardtop)return;
+      shell.fitHardtop(deps.settings.appearance?.[type]?.dht===true);
+      if(this.type===type)this.softTop=shell.softTop;
+    },
     syncWing(type){
       const model=models[type],shape=CAR_SHAPES[type];
       if(lite||!model||!shape.wingFit)return;
@@ -277,6 +283,7 @@ function makeCar(initialType,lite=false){
       for(const patch of wheelShadows)patch.visible=false;
       this.syncWheels(t);
       this.syncWing(t);
+      this.syncHardtop(t);
       this.headlamps=models[t].shell.userData.headlamps;
       this.hoodCamera=models[t].hoodCamera;
       this.setColor(t); // 车漆/车顶/轮毂按存档着色（makeCar 收尾的首次 setType 也在这里上色）
@@ -419,7 +426,10 @@ function makeCar(initialType,lite=false){
           model.driver.update(this,plant,groundY);
         }
       }else if(model.driver?.group.visible)model.driver.update?.(this);
-      const brakeGlow=lerp(deps.cityLight?.42+.93*deps.cityLight.lamps:1.35,4.6,smooth((inputState.brake-.035)/.35));
+      const braking=smooth((inputState.brake-.035)/.35);
+      const stop=this.models[this.type].shell.stopLamp;
+      if(stop)stop.emissiveIntensity=damp(stop.emissiveIntensity,4.6*braking,24,step);
+      const brakeGlow=lerp(deps.cityLight?.42+.93*deps.cityLight.lamps:1.35,4.6,braking);
       this.tail.emissiveIntensity=damp(this.tail.emissiveIntensity,brakeGlow,24,step);
       // FOV 只归玩家车管：对手车也调 updateVisual（行驶姿态/轮转/刹车灯），不能抢相机的动态视场
       if(this===deps.game.car){
@@ -429,7 +439,10 @@ function makeCar(initialType,lite=false){
       }
     }
   };
-  for(const type of Object.keys(deps.settings.appearance??{}))carObj.syncWing(type);
+  for(const type of Object.keys(deps.settings.appearance??{})){
+    carObj.syncWing(type);
+    carObj.syncHardtop(type);
+  }
   carObj.setType(initialType||deps.settings.car||'c6z06');
   return carObj;
 }

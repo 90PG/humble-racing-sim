@@ -31,6 +31,9 @@ export const CAR_CATALOG = {
   nc1:         model('street', 'mazda',       'roadster', 'na'),
   nc2:         model('street', 'mazda',       'roadster', 'na'),
   nc:          model('street', 'mazda',       'roadster', 'na'),
+  nc1rht:      model('street', 'mazda',       'roadster', 'na'),
+  nc2rht:      model('street', 'mazda',       'roadster', 'na'),
+  nc3rht:      model('street', 'mazda',       'roadster', 'na'),
   nd115:       model('street', 'mazda',       'roadster', 'na'),
   nd120:       model('street', 'mazda',       'roadster', 'na'),
   nd215:       model('street', 'mazda',       'roadster', 'na'),
@@ -130,6 +133,7 @@ export const CAR_FAMILIES = {
   ]},
   nc: {cover:'nc', versions:[
     ['nc1','NC1 RS',2005,'6MT','jp'], ['nc2','NC2 RS',2009,'6MT','jp'], ['nc','NC3 RS',2014,'6MT','jp'],
+    ['nc1rht','NC1 RS RHT',2006,'6MT','jp'], ['nc2rht','NC2 RS RHT',2009,'6MT','jp'], ['nc3rht','NC3 RS RHT',2014,'6MT','jp'],
   ]},
   nd: {cover:'nd', versions:[
     ['nd115','ND1 1.5 S',2015,'6MT','jp'], ['nd120','ND1 2.0 Limited',2016,'6MT','nz'],

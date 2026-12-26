@@ -2,8 +2,13 @@
 // landing 80 mm behind the rear axle. NC2's open elevation shows the lid.
 export const ncLanding=[610.13,934,-1245];
 
-export function ncDeck(source){
-  const xyz=source.xyz.slice(),paint=[],paintNormals=[];
+export const rhtLanding=[592,951,-1430];
+
+// Shared outer edge of the moveable tonneau and the fixed shoulders.
+export const rhtShoulder=[[647.77,925,-888],[620,951,-1220]];
+
+export function ncDeck(source,rht=false){
+  const xyz=source.xyz.slice(),paint=[];
   // Resolve the boundaries from the shared Blender export, independent of
   // triangle ordering. Keep both lamp corners and arch crests in place.
   function pair(x,y,z){
@@ -22,7 +27,7 @@ export function ncDeck(source){
   }
   // Landing stays on the original door-to-arch plane. Three transverse
   // cuts give the lid a gradual roll without changing the bumper seam.
-  const [x,y,z]=ncLanding;
+  const [x,y,z]=rht?rhtLanding:ncLanding;
   front.forEach((v,i)=>xyz.splice(3*v,3,i?-x:x,y,z));
   // Half-widths intersect the plane through arch, outer lamp and landing.
   const rows=[front];
@@ -32,25 +37,60 @@ export function ncDeck(source){
     rows.push([i,i+1]);
   }
   rows.push(outer);
-  // Interpolate the longitudinal tangent only within the lid. The two
-  // outer strips have their own normals to keep the shoulder crease.
-  const slope=new Map();
-  const tangents=[.012,.07,.134,.255,.30,.30];
-  for(const [i,row] of [...rows,end].entries()){
-    for(const v of row)slope.set(v,tangents[i]);
-  }
-  function lid(...face){
-    for(const v of face){
-      const s=slope.get(v),n=1/Math.hypot(1,s);
-      paintNormals.push(paint.length,0,n,-s*n);
-      paint.push(v);
-    }
-  }
+  // Each transverse strip is one planar facet, including the rear lip.
   for(let i=1;i<rows.length;i++){
     const [a,b]=rows[i-1],[c,d]=rows[i];
-    lid(a,c,b,b,c,d);
+    paint.push(a,c,b,b,c,d);
     paint.push(arch[0],c,a,arch[1],b,d);
   }
-  lid(outer[0],end[0],outer[1],outer[1],end[0],end[1]);
-  return {mesh:{...source,xyz,paint},paintNormals};
+  paint.push(outer[0],end[0],outer[1],outer[1],end[0],end[1]);
+  const mesh={...source,xyz,paint};
+  if(rht){
+    // Replace the two triangles spanning the fabric shelf with a recessed
+    // well. Keep the fixed strip behind the hoops and the two side fillets.
+    const sides=pair(654,875,-785),rim=new Set([...front,...sides]);
+    const trim=mesh.trim=[];
+    for(let i=0;i<source.trim.length;i+=3){
+      const tri=source.trim.slice(i,i+3);
+      if(!tri.every(v=>rim.has(v)))trim.push(...tri);
+    }
+    const door=pair(727,865,-645),crest=pair(800.87,834,-1080);
+    // Retessellate the shoulder up to the exact tonneau perimeter.
+    // Do not overlap the export's diagonal or leave trim visible below it.
+    const patch=new Set([...door,...crest,...front]);
+    for(let i=paint.length-3;i>=0;i-=3){
+      if(paint.slice(i,i+3).every(v=>patch.has(v)))paint.splice(i,3);
+    }
+    const lip=rhtShoulder.map(([x,y,z])=>{
+      const i=xyz.length/3;
+      xyz.push(x,y,z,-x,y,z);
+      return [i,i+1];
+    });
+    for(const i of [0,1]){
+      const face=[door[i],lip[0][i],lip[1][i],front[i]];
+      if(!i)face.reverse();
+      for(let j=1;j<face.length;j++)paint.push(crest[i],face[j-1],face[j]);
+    }
+    const at=xyz.length/3;
+    xyz.push(643,894,-888,-643,894,-888, 605,395,-888,-605,395,-888,
+      576,395,z,-576,395,z);
+    const quad=(a,b,c,d)=>trim.push(a,b,c,a,c,d);
+    quad(sides[1],sides[0],at,at+1);
+    quad(at+1,at,at+2,at+3);
+    quad(at+3,at+2,at+4,at+5);
+    quad(at+5,at+4,front[0],front[1]);
+    quad(at,front[0],at+4,at+2);
+    quad(at+1,at+3,at+5,front[1]);
+  }
+  // The export's solid wedge hoops are replaced by open cabin hoops.
+  // Identify their three depth stations without reindexing body vertices.
+  const hoop=i=>[796,810,881].includes(-xyz[3*i+2])&&xyz[3*i+1]>=873&&Math.abs(xyz[3*i])<=469;
+  const trim=[];
+  for(let i=0;i<mesh.trim.length;i+=3){
+    const face=mesh.trim.slice(i,i+3);
+    if(!face.every(hoop))trim.push(...face);
+  }
+  mesh.trim=trim;
+  delete mesh.metal; // Only the two hoop fronts in the NC export.
+  return {mesh};
 }

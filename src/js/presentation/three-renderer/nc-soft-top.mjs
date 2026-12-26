@@ -2,143 +2,74 @@
 // measured from mid-wheelbase on Mazda-MX-5-NC1/side.png.
 import {ncLanding} from '../../simulation/vehicle-dynamics/car-shapes/nc-deck.mjs';
 import {T} from './three-context.mjs';
-import {carMesh} from './car-mesh-kit.mjs';
+import {ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
+import {softTopController,topSurfaces} from './soft-top.mjs';
 
 export function ncSoftTop(cabin,glass){
-  let top,elapsed=0,duration=0,closed=false,done;
-  function finish(){
-    closed=!closed;
-    duration=0;
-    top.group.visible=closed;
-    if(closed)top.pose(0,0);
-    else cabin.remove(top.group);
-    const callback=done;
-    done=undefined;
-    callback?.(closed);
-  }
-  return {
-    get group(){return top?.group},
-    get closed(){return closed},
-    get moving(){return duration>0},
-    toggle(onComplete){
-      if(duration)return;
-      top??=buildTop(glass);
-      if(!closed)cabin.add(top.group);
-      done=onComplete;
-      duration=closed?2.4:2.8;
-      elapsed=0;
-      top.group.visible=true;
-      top.pose(closed?0:1,closed?0:1);
-      return !closed;
-    },
-    update(dt){
-      if(!duration)return;
-      elapsed+=dt;
-      if(elapsed>=duration-1e-9)return finish();
-      // The game bundles the driver's separate window operation with the roof.
-      const t=closed?elapsed/duration:1-elapsed/duration;
-      top.pose(ease((t-.18)/.82),ease(t/.18));
-    },
-    settle(){
-      if(!duration)return;
-      done=undefined;
-      finish();
-    }
-  };
-}
-
-function ease(t){
-  t=Math.min(1,Math.max(0,t));
-  return t*t*(3-2*t);
+  return softTopController(cabin,()=>buildTop(glass));
 }
 
 function buildTop(glass){
-  const group=new T.Group();
-  group.name='NC soft top';
-  // One half per surface. Weld the crown across the centreline and keep
-  // the rolled edge, window seals and panes on their own normals.
-  const parts=[],tracks=new Map();
-  function surface(name,material,faces){
-    const points=[];
-    const xyz=[],indices=[],vertices=new Map();
-    function index(point,side){
-      const [x,y,z]=point;
-      const key=[side*x,y,z].join();
-      if(!vertices.has(key)){
-        vertices.set(key,xyz.length/3);
-        points.push({point,side});
-        xyz.push(side*x/1000,y/1000,z/1000);
-      }
-      return vertices.get(key);
-    }
-    for(const face of faces)for(const side of [1,-1]){
-      const ids=face.map(p=>index(p,side));
-      for(let i=2;i<ids.length;i++){
-        if(side<0)indices.push(ids[0],ids[i],ids[i-1]);
-        else indices.push(ids[0],ids[i-1],ids[i]);
-      }
-    }
-    const geo=new T.BufferGeometry();
-    geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    const part=carMesh(group,geo,material);
-    parts.push({part,points});
-    part.name=name;
-    part.castShadow=!material.transparent;
-  }
-  function strip(a,b){
-    return a.slice(1).map((p,i)=>[a[i],p,b[i+1],b[i]]);
-  }
   const cloth=new T.MeshStandardMaterial({color:0x272a30,roughness:.96,side:T.DoubleSide});
-  const rubber=new T.MeshStandardMaterial({color:0x111419,roughness:.76,side:T.DoubleSide});
-  const pane=glass.clone();
-  Object.assign(pane,{side:T.DoubleSide,transparent:true,opacity:.38,depthWrite:false});
-
-  // The leading hem overlaps the frame. The window meets the trailing rail
+  const {surface,strip,rubber,pane,tracks,group,pose}=topSurfaces(glass,'NC',cloth,z=>846-.03*z,340,linkage);
+  // The leading hem follows the frame. The window meets the trailing rail
   // of ncWindscreen. Last bow clears the two roll hoops at z = -881.
+  // The crown and rolled edge have fixed transverse slopes. Their
+  // intersection keeps the cloth between any two bows in one plane.
+  const firstLip=[590,1161,-242],railSlope=ncRailSlope(firstLip);
+  function section(z,h,x,y){
+    const w=(x-railSlope*(h-y))/(1-railSlope*.032);
+    return [[0,h,z],[w,h-.032*w,z],[x,y,z]];
+  }
+  // A single plane from the trailing door edge to the boot shoulder.
+  const skirt=ncLanding;
+  const taper=(727-skirt[0]-.47*(skirt[1]-865))/(-skirt[2]-645);
+  const quarter=(y,d)=>727-.47*(y-865)-taper*(d-645);
   const rows=[
-    [[0,1241,-81],[515,1225,-89],[591.928,1147.611,-90]],
-    [[0,1239,-242],[515,1222,-242],[586,1169,-242]],
-    [[0,1245,-475],[507,1228,-475],[581,1177,-475]],
-    [[0,1236,-656],[499,1218,-656],[578,1161,-656]],
-    [[0,1215,-805],[480,1197,-805],[563,1126,-805]],
-    [[0,1161,-895],[459,1150,-895],[550,1084,-895]]
+    ncHeader(),
+    section(firstLip[2],1246,firstLip[0],firstLip[1]),
+    section(-475,1245,586,1164),
+    section(-656,1239,quarter(1161,656),1161),
+    section(-805,1210,quarter(1126,805),1126),
+    section(-895,1161.5,quarter(1084,1014),1084)
   ];
+  // Cut the last bow with the rear plane. All cloth around the
+  // glass now shares that plane all the way out to the boot corners.
+  const pitch=.65;
+  for(const p of rows.at(-1))p[2]=skirt[2]+(p[1]-skirt[1])/pitch;
+  const seam=ncHeaderSeal(rows[0],rows[1]);
+  surface('NC header seal',rubber,strip(rows[0],seam));
   const crown=[],edge=[];
   for(let i=1;i<rows.length;i++){
-    const [a,b,c]=rows[i-1],[d,e,f]=rows[i];
+    const [a,b,c]=i===1?seam:rows[i-1],[d,e,f]=rows[i];
     crown.push([a,b,e,d]);
     edge.push([b,c,f,e]);
   }
-  const rail=[[0,1220.626,-116.077],[524.316,1201.829,-128]];
-  const [front,shoulder,pillar]=rows[0];
-  surface('NC front header',rubber,[[front,rail[0],rail[1],shoulder],[shoulder,rail[1],pillar]]);
   surface('NC canvas crown',cloth,crown);
   const lip=rows.map(r=>r[2]);
-  const opening=[lip[0],[590,1156,-242],[586,1164,-475],[595,1152,-555],
-    [612,1118,-611],[634,1065,-633],[727,865,-645]];
+  const opening=[...lip.slice(0,3),[595,1156,-555],
+    [quarter(1125,611),1125,-611],[quarter(1065,633),1065,-633],[727,865,-645]];
   const foot=[724.209,844.768,68],divider=[659.572,988.578,103];
-  const window=[lip[0],[592,1145,-242],[589,1152,-475],[597,1140,-552],
-    [614,1107,-601],[637,1059,-620],[727,864.6,-632]];
-  const skirt=ncLanding,waist=[654,875,-785];
+  const window=ncSideGlass(opening);
   const [mid,bow,corner]=rows.at(-1);
   const base=[0,skirt[1],skirt[2]];
   // A rigid, planar pane pitched at the side drawing's 0.65 rise/run.
-  const onGlass=(x,d)=>[x,1158-(d-895)*.65,-d];
-  const frame=[[0,926],[382,926],[419,950],[447,1159],[425,1185],[0,1185]].map(p=>onGlass(...p));
-  const rear=[[0,937],[378,937],[406,956],[434,1153],[419,1174],[0,1174]].map(p=>onGlass(...p));
-  const [a,b,c,d,e,f]=frame;
-  edge.push([lip[0],opening[1],lip[1]],[lip[1],opening[1],opening[2],lip[2]],
-    [lip[2],opening[2],opening[3]],[lip[2],opening[3],lip[3]],
+  const onGlass=(x,d)=>[x,skirt[1]+(-skirt[2]-d)*pitch,-d];
+  // Mazda Japan spec p.7, 1720 mm body width. The clear opening is
+  // about 826 x 170 mm in rear projection, with rounded lower corners.
+  const frame=[[0,900],[218,909],[321,922],[370,946],[398,989],
+    [416,1065],[421,1136],[410,1165],[381,1180],[310,1185],[0,1185]].map(p=>onGlass(...p));
+  const rear=[[0,911],[217,920],[318,934],[364,957],[390,999],
+    [408,1070],[413,1132],[403,1155],[378,1168],[309,1174],[0,1174]].map(p=>onGlass(...p));
+  const [a,b,c,d,e,f,g,h,i,j,k]=frame;
+  edge.push([lip[2],opening[3],lip[3]],
     [lip[3],opening[3],opening[4]],[lip[3],opening[4],opening[5]],
     [lip[3],opening[5],lip[4]],[lip[4],opening[5],corner],
-    [corner,opening[5],opening[6],waist],[corner,waist,skirt],
-    [mid,bow,b,a],[bow,c,b],[bow,corner,c],[corner,skirt,d,c],
-    [skirt,e,d],[skirt,base,f,e]);
+    [corner,opening[5],opening[6],skirt],
+    [mid,bow,b,a],[bow,c,b],[bow,d,c],[bow,corner,e,d],
+    [corner,f,e],[corner,skirt,g,f],[skirt,h,g],[skirt,i,h],[skirt,j,i],[skirt,base,k,j]);
   surface('NC canvas quarters',cloth,edge);
-  surface('NC window seals',rubber,[[lip[0],window[1],opening[1]],
-    ...strip(window.slice(1),opening.slice(1)),...strip(frame,rear)]);
+  surface('NC window seals',rubber,[...strip(window,opening),...strip(frame,rear)]);
   surface('NC rear glass',pane,[rear]);
   surface('NC door glass',pane,[[divider,...window,foot]]);
   // Z-fold: the header stays on top, the middle bow doubles back, and
@@ -169,10 +100,9 @@ function buildTop(glass){
     });
   }
   rows.forEach((row,i)=>row.forEach(p=>follow(p,i)));
-  rail.forEach(p=>follow(p,0));
+  seam.forEach(p=>follow(p,0));
+  follow(window[0],0);
   // Rear edge of the side aperture folds towards the fixed belt anchor.
-  follow(opening[1],1);
-  follow(opening[2],2);
   const sidePaths=[
     [[659,1210],[884,1240],[1094,1112],[1170,893]],
     [[705,1160],[906,1150],[1036,1042],[1090,884]],
@@ -192,12 +122,12 @@ function buildTop(glass){
     });
   }
   // Rotate the complete pane and gasket together around the bottom bow.
-  const pitch=Math.atan(.65);
+  const angle0=Math.atan(pitch);
   for(const point of [...frame,...rear]){
-    const length=(1185+point[2])/Math.cos(pitch);
+    const length=(1185+point[2])/Math.cos(angle0);
     tracks.set(point,(t,out)=>{
-      const angle=pitch*(1-t);
-      return out.set(point[0],969.5-116*t+length*Math.sin(angle),-1185-43*t+length*Math.cos(angle));
+      const angle=angle0*(1-t);
+      return out.set(point[0],frame.at(-1)[1]-119.5*t+length*Math.sin(angle),-1185-43*t+length*Math.cos(angle));
     });
   }
   // Paired 170 mm links share an elbow. Solve it in the side plane so
@@ -223,31 +153,5 @@ function buildTop(glass){
   }
   linkage(0);
   surface('NC folding rails',rubber,strip(arms[0],arms[1]).concat(strip(arms[1],arms[2])));
-  const v=new T.Vector3();
-  function pose(t,down){
-    linkage(t);
-    for(const {part,points} of parts){
-      const door=part.name==='NC door glass';
-      part.visible=door?down<1:t<1;
-      if(!part.visible)continue;
-      const g=part.geometry,p=g.attributes.position;
-      points.forEach(({point,side},i)=>{
-        const path=tracks.get(point);
-        if(door){
-          v.fromArray(point);
-          const sill=846-0.03*v.z;
-          const drop=Math.min(340*down,Math.max(0,v.y-sill));
-          v.y-=drop;
-          v.x+=drop*.44;
-        }else if(t&&path)path(t,v);
-        else v.fromArray(point);
-        p.setXYZ(i,side*v.x/1000,v.y/1000,v.z/1000);
-      });
-      p.needsUpdate=true;
-      g.computeVertexNormals();
-      g.computeBoundingSphere();
-      if(g.boundingBox)g.computeBoundingBox();
-    }
-  }
   return {group,pose};
 }

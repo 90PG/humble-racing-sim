@@ -20,6 +20,17 @@ export function carQuad(vertices,a,b,c,d){
   vertices.push(...a,...b,...c,...a,...c,...d);
 }
 
+// Keep the motion controls shared, but give every opaque roof triangle
+// its own corners so recomputing normals during a fold never rounds a seam.
+export function roofGeometry(xyz,indices,glass){
+  const geo=new T.BufferGeometry();
+  const coords=glass?xyz:indices.flatMap(i=>xyz.slice(i*3,i*3+3));
+  geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));
+  geo.setIndex(glass?indices:indices.map((_,i)=>i));
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function carFacetGeometry(vertices){
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));

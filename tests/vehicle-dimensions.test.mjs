@@ -2545,7 +2545,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['city13',745,620],['zc31s',755,620],
     // The NA fascia side rows add folds while staying below 850 shell triangles.
     ['s2000',800,935],['na6',819,886,816],['na8',819,871,816],['nb1',800,890,650],['nb8',800,890,650],
-    ['nc1',780,885],['nc2',805,885],['nc',805,885],...ndModels.map(id=>[id,755,850]),
+    ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
     const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;
@@ -2570,9 +2570,11 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       });
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
+    // NC includes two hollow hoops and the separate stop light housing.
+    if(ncModels.includes(id))assert.equal(faces,target,id+' open body triangles');
     // Only the Supra has a 24-triangle allowance for the flares and their lower returns.
     if(id==='gt93')assert.ok(faces<=target,id+' body triangles '+faces);
-    else if(['r32','r34','r35'].includes(id)||id==='focusrs'||id==='gtir'||id==='x7g07'||id==='c6z06'||id==='vipervx'||id==='cayman987'||id==='cayman98727'||ncModels.includes(id)||ndModels.includes(id)||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
+    else if(['r32','r34','r35'].includes(id)||id==='focusrs'||id==='gtir'||id==='x7g07'||id==='c6z06'||id==='vipervx'||id==='cayman987'||id==='cayman98727'||fitModels.includes(id)||toyota86.includes(id))assert.ok(faces<=500,id+' body triangles '+faces);
   }
 });
 
@@ -4737,4 +4739,282 @@ test('A3 door colours leave the paint exposed in the garage and in traffic',()=>
     assert.deepEqual(dst.subarray(0,src.length),src);
     assert.ok(dst.subarray(src.length).every(v=>v===0));
   }finally{fleet.dispose()}
+});
+
+test('NC RS RHT clears the occupants through a reversible 12-second cycle',()=>{
+  for(const [i,id] of ['nc1rht','nc2rht','nc3rht'].entries()){
+    const base=ncModels[i],stock=CAR_SPECS[base],sp=CAR_SPECS[id];
+    assert.equal(sp.mass,[1140,1150,1160][i]);
+    assert.ok(sp.cgHeight>stock.cgHeight&&sp.wdF<stock.wdF);
+    assert.deepEqual(sp.gears,stock.gears);
+    assert.notEqual(sp.gears,stock.gears);
+    assert.deepEqual(sp.torqueCurve,stock.torqueCurve);
+    assert.deepEqual(CAR_SHAPES[id].mesh.tail,CAR_SHAPES[base].mesh.tail);
+    const car=makeCar(id,true),{shell,driver,roof:paint}=car.models[id];
+    const top=car.softTop,{group,deck}=top,events=[];
+    const panels=['front','middle','rear window'].map(n=>group.getObjectByName('RHT '+n));
+    assert.equal(panels[0].children[0].material,paint);
+    assert.ok(top.closed);
+    assert.equal(top.toggle(v=>events.push(v)),false);
+    assert.equal(top.toggle(),undefined);
+    shell.updateMatrixWorld(true);
+    // Bound the real hoop segments, including the outward flare of
+    // the feet. The old solid headrest boxes missed the outer legs.
+    const keepOut=[];
+    const hoops=shell.getObjectByName('NC roll hoops');
+    const pos=hoops.geometry.attributes.position;
+    for(let k=0;k<pos.count;k+=3){
+      const box=new T.Box3();
+      for(let i=k;i<k+3;i++)box.expandByPoint(new T.Vector3().fromBufferAttribute(pos,i).applyMatrix4(hoops.matrixWorld));
+      keepOut.push(box.expandByScalar(.005));
+    }
+    driver.group.traverse(node=>{
+      if(node.material===driver.helmet)keepOut.push(new T.Box3().setFromObject(node,true));
+    });
+    const tri=new T.Triangle(),trace=[];
+    for(let frame=1;frame<=720;frame++){
+      top.update(1/60);
+      group.updateMatrixWorld(true);
+      assert.equal(top.moving,frame<720);
+      if(frame<=180)assert.equal(panels[0].position.length(),0);
+      if(frame>=180&&frame<=540)assert.ok(deck.position.y>.44);
+      if(frame>=540)assert.ok(panels.every(node=>!node.visible));
+      trace.push(panels.map(node=>node.matrixWorld.clone()));
+      for(const panel of panels)panel.traverseVisible(node=>{
+        if(!node.isMesh)return;
+        const {index,attributes:{position}}=node.geometry;
+        for(let k=0;k<index.count;k+=3){
+          tri.setFromAttributeAndIndices(position,index.getX(k),index.getX(k+1),index.getX(k+2));
+          for(const v of [tri.a,tri.b,tri.c])v.applyMatrix4(node.matrixWorld);
+          assert.ok(!keepOut.some(box=>box.intersectsTriangle(tri)),id+' '+panel.name+' '+frame);
+        }
+      });
+    }
+    assert.deepEqual(events,[false]);
+    assert.equal(deck.position.length(),0);
+    top.toggle(v=>events.push(v));
+    for(let frame=1;frame<720;frame++){
+      top.update(1/60);
+      group.updateMatrixWorld(true);
+      for(const [j,node] of panels.entries()){
+        const expected=trace[719-frame][j].elements;
+        assert.ok(node.matrixWorld.elements.every((v,k)=>Math.abs(v-expected[k])<1e-7));
+      }
+    }
+    top.update(1/60);
+    assert.deepEqual(events,[false,true]);
+    assert.ok(top.closed&&!top.moving);
+  }
+});
+
+test('NC fabric, hard panels, seals and deck keep flat normals throughout folding',()=>{
+  for(const id of [...ncModels,'nc1rht','nc2rht','nc3rht']){
+    const top=makeCar(id,true).softTop;
+    if(!top.closed){top.toggle();top.update(3)}
+    const duration=top.deck?12:2.4;
+    top.toggle();
+    for(let frame=0;frame<=24;frame++){
+      if(frame)top.update(duration/24);
+      top.group.traverseVisible(node=>{
+        if(!node.isMesh||node.material.transparent)return;
+        const {index,attributes:{normal}}=node.geometry;
+        const a=new T.Vector3(),b=new T.Vector3();
+        for(let k=0;k<index.count;k+=3){
+          a.fromBufferAttribute(normal,index.getX(k));
+          for(let j=1;j<3;j++){
+            b.fromBufferAttribute(normal,index.getX(k+j));
+            assert.ok(a.equals(b),id+' '+node.name+' softened at frame '+frame);
+          }
+        }
+      });
+    }
+  }
+});
+
+test('NC detachable shell stows the soft top and leaves PRHT models alone',()=>{
+  game.settings.appearance??={};
+  const previous=player.type;
+  for(const [i,id] of ncModels.entries()){
+    player.setType(id);
+    const {shell,roof}=models[id],fabric=player.softTop;
+    const saved=game.settings.appearance[id];
+    try{
+      if(i===1){fabric.toggle();fabric.update(3)}
+      if(i===2){fabric.toggle(()=>assert.fail('stale folding notification'));fabric.update(1)}
+      game.settings.appearance[id]={dht:true};
+      player.syncHardtop(id);
+      const dht=shell.dht;
+      assert.ok(dht.parent&&!player.softTop&&!fabric.closed&&!fabric.moving);
+      assert.equal(dht.getObjectByName('DHT shell').material,roof);
+      assert.ok(dht.getObjectByName('DHT rear glass').material.transparent);
+      player.setType('nc'+(i+1)+'rht');
+      assert.ok(player.softTop.deck);
+      player.setType(id);
+      assert.equal(player.softTop,undefined);
+      assert.equal(shell.dht,dht);
+      delete game.settings.appearance[id];
+      player.syncHardtop(id);
+      assert.equal(dht.parent,null);
+      assert.equal(player.softTop,fabric);
+      assert.equal(fabric.toggle(),true);
+      fabric.update(3);
+      assert.ok(fabric.closed);
+      fabric.toggle();
+      fabric.update(3);
+    }finally{
+      if(saved)game.settings.appearance[id]=saved;
+      else delete game.settings.appearance[id];
+      player.syncHardtop(id);
+      player.setType(previous);
+    }
+  }
+});
+
+test('NC closed roofs match Mazda rear projections and share the painted deck edge',()=>{
+  // 2013 Japan spec pp.6–7. Visible opening in rear elevation, not glass blank size.
+  for(const id of [...ncModels,'nc1rht','nc2rht','nc3rht']){
+    const car=makeCar(id,true),top=car.softTop,{shell}=car.models[id];
+    const hard=!!top.deck;
+    if(!hard){top.toggle();top.update(3)}
+    shell.updateMatrixWorld(true);
+    const pane=top.group.getObjectByName(hard?'RHT rear glass':'NC rear glass');
+    const size=new T.Box3().setFromObject(pane,true).getSize(new T.Vector3());
+    assert.ok(Math.abs(size.x-(hard?1.07:.826))<.01,id+' rear width');
+    assert.ok(Math.abs(size.y-(hard?.25:.17))<.01,id+' projected height');
+    if(hard){
+      // A single highest point would reintroduce a peak at the mirror seam.
+      const p=pane.geometry.attributes.position;
+      const topY=Math.max(...Array.from({length:p.count},(_,i)=>p.getY(i)));
+      const band=new T.Box3();
+      for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-topY)<1e-5)
+        band.expandByPoint(new T.Vector3().fromBufferAttribute(p,i));
+      assert.ok(band.min.x<=-.12&&band.max.x>=.12&&band.max.z-band.min.z<.001,id+' level rear header');
+      // In plan the clear opening runs almost straight to the outer
+      // shoulder before turning towards the rear of the car.
+      assert.ok(band.max.z>-.76&&band.max.z<-.71,id+' RHT top view');
+      const shoulders=new T.Box3();
+      for(let i=0;i<p.count;i++)if(p.getY(i)>1.18&&p.getZ(i)>-.78)
+        shoulders.expandByPoint(new T.Vector3().fromBufferAttribute(p,i));
+      assert.ok(shoulders.min.x<-.37&&shoulders.max.x>.37,id+' RHT upper corners');
+    }
+    // Every edge along the tonneau / wing join must occur twice. A
+    // projected overlap could otherwise mask a slit at oblique angles.
+    const edges=new Map(),v=new T.Vector3();
+    function collect(node){
+      if(!node.isMesh||node.material.transparent)return;
+      // Ignore the vertical rubber return below the painted RHT lid.
+      if(hard&&node.material!==car.models[id].paint&&node.material!==car.models[id].roof)return;
+      const {index,attributes:{position}}=node.geometry;
+      const key=i=>v.fromBufferAttribute(position,index?index.getX(i):i)
+        .applyMatrix4(node.matrixWorld).toArray().map(x=>Math.round(x*100000)).join();
+      for(let i=0;i<(index?.count??position.count);i+=3){
+        for(let j=0;j<3;j++){
+          const pair=[key(i+j),key(i+(j+1)%3)].sort().join('|');
+          edges.set(pair,(edges.get(pair)??0)+1);
+        }
+      }
+    }
+    collect(shell.children[0]);
+    top.group.traverseVisible(collect);
+    for(const sign of [1,-1]){
+      const path=hard?[[727,865,-645],[647.77,925,-888],[620,951,-1220],[592,951,-1430]]:
+        [[727,865,-645],[610.13,934,-1245]];
+      const keys=path.map(([x,y,z])=>[Math.round(sign*x*100),y*100,z*100].join());
+      for(let i=1;i<keys.length;i++){
+        const edge=[keys[i-1],keys[i]].sort().join('|');
+        assert.equal(edges.get(edge),2,id+' '+edge);
+      }
+    }
+  }
+});
+
+test('NC hoop openings, hardtop catches and independent high brake lights',()=>{
+  const {makeCar}=createCarObject({
+    game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+    carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture(),contactHeight:()=>0
+  });
+  for(const id of [...ncModels,'nc1rht','nc2rht','nc3rht']){
+    const car=makeCar(id,true),{shell}=car.models[id],deck=car.softTop.deck;
+    const backs=shell.getObjectByName('NC hoop backs');
+    const lamp=shell.getObjectByName(deck?'RHT high stop lamp':'NC high stop lamp');
+    assert.equal(lamp.material,shell.stopLamp);
+    if(deck)assert.equal(lamp.parent,deck);
+    else{
+      shell.fitHardtop(true);
+      assert.ok(shell.dht.getObjectByName('DHT rear catches'));
+      const box=new T.Box3().setFromObject(shell.dht.getObjectByName('DHT rear glass'),true);
+      // The wraparound pane reaches forward of the boot, almost down
+      // to the belt, while the middle stays over the boot edge.
+      assert.ok(box.max.x>.61&&box.max.z>-.89&&box.min.y<.945);
+      const pos=shell.dht.getObjectByName('DHT rear glass').geometry.attributes.position;
+      for(const side of [-1,1]){
+        const corner=Array.from({length:pos.count},(_,i)=>new T.Vector3().fromBufferAttribute(pos,i))
+          .find(p=>side*p.x>.61&&p.y<.945);
+        assert.ok(corner&&corner.z>-1.10,id+' DHT lower corner');
+      }
+      assert.ok(shell.getObjectByName('NC high stop lamp')===lamp);
+    }
+    shell.updateMatrixWorld(true);
+    for(const x of [-.344,.344]){
+      const ray=new T.Raycaster(new T.Vector3(x,1,-2),new T.Vector3(0,0,1));
+      assert.equal(ray.intersectObject(backs).length,0);
+      ray.ray.origin.y=1.09;
+      assert.ok(ray.intersectObject(backs).length);
+    }
+    assert.equal(shell.stopLamp.emissiveIntensity,0);
+    car.updateVisual(.04,{brake:1});
+    assert.ok(shell.stopLamp.emissiveIntensity>2);
+    for(let i=0;i<10;i++)car.updateVisual(.04,{brake:0});
+    assert.ok(shell.stopLamp.emissiveIntensity<.001);
+  }
+});
+
+test('NC roof leading edges meet the windscreen crease and keep a narrow side seal',()=>{
+  for(const id of [...ncModels,'nc1rht','nc2rht','nc3rht']){
+    const car=makeCar(id,true),{shell}=car.models[id],top=car.softTop;
+    if(!top.closed){top.toggle();top.settle()}
+    const check=(roof,label)=>{
+      shell.updateMatrixWorld(true);
+      const frame=shell.getObjectByName('Roadster windscreen frame');
+      const glass=roof.getObjectByName(label+' door glass');
+      const point=new T.Vector3(),tri=new T.Triangle();
+      function distance(mesh){
+        let nearest=Infinity;
+        mesh.traverseVisible(node=>{
+          if(!node.isMesh||node.material.transparent)return;
+          const {index,attributes:{position:p}}=node.geometry;
+          const at=i=>index?index.getX(i):i;
+          for(let i=0;i<(index??p).count;i+=3){
+            tri.setFromAttributeAndIndices(p,at(i),at(i+1),at(i+2));
+            nearest=Math.min(nearest,tri.closestPointToPoint(point,new T.Vector3()).distanceTo(point));
+          }
+        });
+        return nearest;
+      }
+      for(const side of [-1,1]){
+        const crease=[[0,1245,-42],[506,1229,-47],[591.928,1147.611,-90]]
+          .map(([x,y,z])=>new T.Vector3(side*x,y,z).multiplyScalar(.001));
+        for(let i=1;i<crease.length;i++)for(const t of [0,.25,.5,.75,1]){
+          point.lerpVectors(crease[i-1],crease[i],t);
+          assert.ok(distance(frame)<1e-6&&distance(roof)<1e-6,id+' '+label+' windscreen join');
+        }
+        for(const depth of [.2,.35,.5]){
+          const ray=new T.Raycaster(new T.Vector3(side*2,1.1,-depth),new T.Vector3(-side,0,0));
+          function materialAt(y){
+            ray.ray.origin.y=y;
+            return ray.intersectObject(roof,true)[0]?.object;
+          }
+          let y=1.1;
+          while(y<1.2&&materialAt(y)===glass)y+=.001;
+          const seal=materialAt(y);
+          assert.ok(seal&&y>1.13&&y<1.17,id+' '+label+' glass edge');
+          let width=0;
+          while(width<30&&materialAt(y+width*.001)===seal)width++;
+          assert.ok(width>=6&&width<=10,id+' '+label+' seal '+width+' mm');
+        }
+      }
+    };
+    check(top.group,top.deck?'RHT':'NC');
+    if(!top.deck){shell.fitHardtop(true);check(shell.dht,'DHT')}
+  }
 });

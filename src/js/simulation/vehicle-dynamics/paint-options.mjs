@@ -800,6 +800,11 @@ export const CAR_PAINTS={
   ]),
 };
 
+// Share the corresponding NC paint palettes.
+CAR_PAINTS.nc1rht=CAR_PAINTS.nc1;
+CAR_PAINTS.nc2rht=CAR_PAINTS.nc2;
+CAR_PAINTS.nc3rht=CAR_PAINTS.nc;
+
 export function applyPaintCatalog(specs){
   for(const [id,spec] of Object.entries(specs)){
     const entry=CAR_PAINTS[id];

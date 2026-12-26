@@ -15,7 +15,7 @@ export const CAR_ORDER=[
   // 街车：德国 → 英国 → 日本 → 美国
   'e46330ci','e46330cd','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
   'e46m3','e46330cicab','e46m3cab',
-  'e82135i','e90323','cayman98727','cayman987','r53','gti7','golf7r','grs184','gt86','gryaris','gr86','cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc2','nc','nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','rx8','zc31s','focusrs',
+  'e82135i','e90323','cayman98727','cayman987','r53','gti7','golf7r','grs184','gt86','gryaris','gr86','cl7','dc5','eg6','ek9','fd2','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht','nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','rx8','zc31s','focusrs',
   // 拉力：德国 → 日本 → 美国
   'a3rally','prado14','gtir','wrxsti','wrx','evo3','broncoraptor',
   // 日常：德国 → 日本
@@ -150,6 +150,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       if(Number.isFinite(value)) upgrades[key]=clamp(Math.round(value),0,max);
     }
     if(s.driverVisible?.[id]===false)d.driverVisible[id]=false;
+    if(s.appearance[id]?.dht===true&&CAR_SHAPES[id]?.softTop)(d.appearance[id]??={}).dht=true;
     const wing=s.appearance[id]?.wing;
     if(wing!=='factory'&&rearWingFits[id]?.styles.includes(wing))(d.appearance[id]??={}).wing=wing;
     // 公交手选运营涂装：白名单外的值与 'auto' 一律回落"按地区自动"（不写键）

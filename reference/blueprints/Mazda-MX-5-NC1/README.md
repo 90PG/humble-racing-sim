@@ -43,6 +43,6 @@ PDF 页面按[统一比例裁切](../Mazda-MX-5-NC1/docs/drawings.py)，保留�
 
 - [建模叠图](checks/model-blender-overlay.png)与游戏实装的[正面](checks/model-front.png)、[侧面](checks/model-side.png)、[后面](checks/model-rear.png)、[俯视](checks/model-top.png)使用相同标定。[两侧半宽](docs/sections.csv)共 36 个截面，两侧最大半宽差约 20.5 mm，位于后轴前方 265 mm。
 - [实车与半透明叠图](checks/model-photos.png)共 4 组机位。闭篷后斜只比较腰线以下，开篷照未覆盖另一侧的后上方。另见[灯角与包围放大图](checks/model-detail.png)、[高低机位](checks/model-angles.png)及[移动主光](checks/model-light.png)。
-- 实装 485 个车身三角面。旧车身 546 面。修前修后使用同车漆、机位和光照，橙线为旧轮廓。原厂车高下，按可选轮组最大宽度、半径和转向范围检查，前轮最小余量约 23.7 mm，后轮约 33.1 mm。降低 40 mm 后前后轮各约 13.8 mm。
+- 软顶收起时实装 595 个车身三角面，含镂空防滚架和独立高位刹车灯。旧车身 546 面。修前修后使用同车漆、机位和光照，橙线为旧轮廓。原厂车高下，按可选轮组最大宽度、半径和转向范围检查，前轮最小余量约 23.7 mm，后轮约 33.1 mm。降低 40 mm 后前后轮各约 13.8 mm。
 
 [共用建模脚本与复核步骤](../Mazda-MX-5-NC1/docs/README.md) · [车型索引](../README.md) · [设计规范](../../车辆设计规范.md)

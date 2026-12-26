@@ -578,6 +578,14 @@ const aftermarket={
   roundEight:series('jpRW',0x666b70,spoke(8,[[.25,0,.102],[.43,0,.084],[.7,0,.069],[.87,0,.092]],{lip:.173,step:.146,dish:.044,hub:.344,ridge:.53})),
 };
 
+// The RHT shares the RS spoke patterns. Model the polished lip and
+// recessed face as separate finishes, with the same barrel and offset.
+for(const [id,base] of [['nc1rht','nc1'],['nc2rht','nc2'],['nc3rht','nc']]){
+  const finish=face=>({...face,lip:(face.lip??.08)+.009,dish:(face.dish??.05)+.008});
+  factory[id]=finish(factory[base]);
+  factoryOptions[id]=factoryOptions[base].map(finish);
+}
+
 export const rimDesigns={...classic,...aftermarket};
 for(const [id,stock] of Object.entries(factory)){
   const options=[stock,...factoryOptions[id]];

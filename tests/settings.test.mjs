@@ -123,3 +123,11 @@ test('bad car and fractional tire selections cannot break startup',()=>{
   assert.equal(d.car,CAR_ORDER[0]); // 非法车型回落默认首车（顺序即车库品牌序，与字面 id 解耦）
   assert.equal(d.setup.c6z06.tire,-1);
 });
+
+test('detachable hardtop is a per-car option on soft-top NC roadsters',()=>{
+  const input={appearance:{nc1:{dht:true,wing:'street'},nc2:{dht:false},nc:{dht:true},
+    na6:{dht:true},nb8:{dht:true},nc1rht:{dht:true},nc2rht:{dht:true},nc3rht:{dht:true},nd:{dht:true}}};
+  const saved=settingsForSave(resolveSettings(input,options));
+  const restored=resolveSettings(saved,options);
+  assert.deepEqual(restored.appearance,{nc1:{dht:true,wing:'street'},nc:{dht:true}});
+});

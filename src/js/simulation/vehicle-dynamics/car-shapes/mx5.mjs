@@ -55,13 +55,13 @@ function nbRoadster(facelift){
   });
 }
 
-// 日规软顶 RS。三套 Blender 网格保留同一套开篷风挡、固定三角窗和右舵坐姿。
+// 日规 RS 和 RS RHT。三套 Blender 网格保留同一套开篷风挡、固定三角窗和右舵坐姿。
 // 车壳包含轮舱、内衬、座椅及收折的软顶。下列截面仅供碰撞与车流取样。
 // 标定、折面和导出见 reference/blueprints/Mazda-MX-5-NC1/docs/model.py。
-function ncRoadster(mesh,rimColor){
+function ncRoadster(mesh,rimColor,rht=false){
   const early=mesh===nc1Mesh;
   return {
-    ...ncDeck(mesh),rimColor,softTop:true,archLiners:true,paintRoughness:.51,headIntensity:.49,
+    ...ncDeck(mesh,rht),rimColor,softTop:!rht,rht,archLiners:true,paintRoughness:.51,headIntensity:.49,
     sill:.166,frontSill:early?.175:mesh===nc2Mesh?.185:.178,
     body:[
       [-2.05,early?.418:.38,.539],[-1.165,.86,.932,.26,.099],
@@ -69,7 +69,7 @@ function ncRoadster(mesh,rimColor){
       [1.165,.86,.831,.18,.157],[early?1.945:1.97,early?.218:.295,.535]
     ],
     cockpit:[-.785,.241,.628],seat:-.463,
-    trafficGlassAlpha:true,windscreenMesh:ncWindscreen,windscreen:[.836,.723,.377,1.245,.506,-.047],
+    trafficGlassAlpha:true,windscreenMesh:ncWindscreen,windscreen:[.836,.723,.377,rht?1.255:1.245,.506,-.047],
     cabin:[[.836,.723,-.785,.377,.654,.875],[1.245,.506,-.665,-.047,.506,.875]],
     headCenter:[.514,.648,early?1.74103:1.738791],
     frontIndicator:[.637,.669,early?1.648082:1.61684],
@@ -99,6 +99,9 @@ export default {
   nc1:ncRoadster(nc1Mesh,0xbac2cb),
   nc2:ncRoadster(nc2Mesh,0xc6cbd0),
   nc:ncRoadster(nc3Mesh,0x585e65),
+  nc1rht:ncRoadster(nc1Mesh,0xbac2cb,true),
+  nc2rht:ncRoadster(nc2Mesh,0xc6cbd0,true),
+  nc3rht:ncRoadster(nc3Mesh,0x585e65,true),
   nd115:ndRoadster(ndEarlyMesh,0x2e3238,.005),
   nd120:ndRoadster(ndEarlyMesh,0xb8bdc4),
   nd215:ndRoadster(ndEarlyMesh,0x30343a,.005),
