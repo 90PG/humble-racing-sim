@@ -207,13 +207,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   if(shape.noseProfile)lampStrip(headlights,carEndLamps(shape,true),true);
   if(shape.cockpit&&!shape.mesh)lampStrip(taillights,carEndLamps(shape,false),false);
   switch(type){
-    case 's2000':
-      // AP1 前期的下进气口两肩较高，尾灯内角贴着行李厢盖收窄。
-      bumperStrip(grille,[[0,.248,.446],[.302,.248,.446],[.366,.263,.441],[.419,.353,.413]]);
-      bumperStrip(grille,[[.505,.266,.285],[.548,.26,.361],[.596,.257,.362],[.674,.252,.364],[.708,.285,.353]]);
-      endPanel(grille,rect(0,.506,.354,.156),false);
-      doorMirrors(.853,.942,.061);
-      break;
     case 'na6':
     case 'na8':
       carMeshPart(shape.bonnetMesh,'head',headlights);
@@ -375,6 +368,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'f458italia':
     case 'f458speciale':
     case 'm3g80':
+    case 's2000':
     case 'taycan': {
       const mesh=shape.mesh;
       carMeshPart(mesh,'head',headlights);

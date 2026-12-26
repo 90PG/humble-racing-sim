@@ -2544,7 +2544,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gti7',870,767],['golf7r',875,771],['focusrs',940,803],
     ['city13',745,620],['zc31s',755,620],
     // The NA fascia side rows add folds while staying below 850 shell triangles.
-    ['s2000',800,935],['na6',819,886,816],['na8',819,871,816],['nb1',800,890,650],['nb8',800,890,650],
+    ['s2000',800,935,null],['na6',819,886,816],['na8',819,871,816],['nb1',800,890,650],['nb8',800,890,650],
     ['nc1',780,885],['nc2',805,885],['nc',805,885],...ndModels.map(id=>[id,755,850]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -2568,6 +2568,12 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
           assert.ok(triangle.getArea()>0,id+' degenerate body triangle '+i/3);
         }
       });
+    }
+    // Check the assembled AP1 against the exported mesh.
+    if(target===null){
+      const {xyz,glassNormals,...parts}=CAR_SHAPES[id].mesh;
+      assert.equal(faces,Object.values(parts).reduce((n,indices)=>n+indices.length/3,0),id+' assembled triangles');
+      continue;
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
     // Only the Supra has a 24-triangle allowance for the flares and their lower returns.

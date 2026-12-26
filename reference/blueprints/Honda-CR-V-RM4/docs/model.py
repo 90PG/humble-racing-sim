@@ -13,9 +13,6 @@ import json
 import math
 from pathlib import Path
 import sys
-if str(Path(__file__).resolve().parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-import sys
 from collections import defaultdict
 
 try:
@@ -1180,14 +1177,14 @@ def mesh_from_arrays(name, xyz_rows, groups_dict, palette):
         poly.use_smooth = (g == "glass")
     return mesh
 
-def high_arrays(m):
+def body_arrays(m):
     groups_dict = {}
     for g, t in m.tris:
         groups_dict.setdefault(g, []).extend(t)
     xyz_rows = [tuple(round(c, 3) for c in p) for p in m.xyz]
     return xyz_rows, groups_dict
 
-def run_blender(high_xyz, high_groups, low_xyz, low_groups, out_dir):
+def run_blender(xyz, groups, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -1218,23 +1215,12 @@ def run_blender(high_xyz, high_groups, low_xyz, low_groups, out_dir):
         ref.empty_image_side = "FRONT"
         ref.show_empty_image_perspective = False
 
-    hi_col = bpy.data.collections.new("High · smooth angular")
-    lo_col = bpy.data.collections.new("Low · under 50 tris")
-    scene.collection.children.link(hi_col)
-    scene.collection.children.link(lo_col)
-    hi_obj = bpy.data.objects.new("Honda CR-V 24G High (smooth angular)", mesh_from_arrays("CR-V High body", high_xyz, high_groups, PALETTE))
-    lo_obj = bpy.data.objects.new("Honda CR-V 24G Low (<50 body tris)", mesh_from_arrays("CR-V Low body", low_xyz, low_groups, PALETTE))
-    hi_col.objects.link(hi_obj)
-    lo_col.objects.link(lo_obj)
-    for obj, tier, tris in ((hi_obj, "high", sum(len(v) for v in high_groups.values()) // 3),
-                            (lo_obj, "low", sum(len(v) for v in low_groups.values()) // 3)):
-        obj["tier"] = tier
-        obj["body_triangles"] = tris
-        obj["wheelbase_mm"] = 2620
-        obj["axle_track_mm"] = 1565
-        obj["prototype"] = "Honda CR-V 24G (DBA-RM4) 2012 JDM pre-facelift, K24A 190PS 5AT AWD"
-    lo_col.hide_viewport = True
-    lo_obj.hide_render = True
+    obj = bpy.data.objects.new("Honda CR-V 24G", mesh_from_arrays("CR-V body", xyz, groups, PALETTE))
+    scene.collection.objects.link(obj)
+    obj["body_triangles"] = len(obj.data.polygons)
+    obj["wheelbase_mm"] = 2620
+    obj["axle_track_mm"] = 1565
+    obj["prototype"] = "Honda CR-V 24G (DBA-RM4) 2012 JDM pre-facelift, K24A 190PS 5AT AWD"
     for area in bpy.context.screen.areas if bpy.context.screen else []:
         if area.type == "VIEW_3D":
             view = area.spaces.active
@@ -1247,31 +1233,25 @@ def run_blender(high_xyz, high_groups, low_xyz, low_groups, out_dir):
         photo.data.filepath = "//../" + photo.name + ".png"
     bpy.ops.wm.save_as_mainfile(filepath=str(out_dir / "CR-V.blend"), compress=True)
 
-def export_all(out_dir, m, low_xyz, low_groups, roofline, sideglass):
-    import low_poly
+def export_all(out_dir, m, roofline, sideglass):
     out_dir.mkdir(parents=True, exist_ok=True)
-    hi_xyz, hi_groups = high_arrays(m)
-    write_mjs(out_dir / "crv-mesh.mjs", hi_xyz, hi_groups, roofline, sideglass, "crvMesh", "高档 smooth-angular")
-    write_mjs(out_dir / "crv-low-mesh.mjs", low_xyz, low_groups, None, None, "crvLowMesh", "低档 under-50-tris")
-    hi_tris = sum(len(v) for v in hi_groups.values()) // 3
-    lo_tris = sum(len(v) for v in low_groups.values()) // 3
-    print(f"high body triangles: {hi_tris}, groups:", {g: len(v) // 3 for g, v in hi_groups.items()})
-    print(f"low body triangles: {lo_tris} (<50)")
-    assert 300 <= hi_tris <= 1200, f"high budget {hi_tris}"
-    assert lo_tris < 50, f"low budget {lo_tris}"
+    xyz, groups = body_arrays(m)
+    write_mjs(out_dir / "crv-mesh.mjs", xyz, groups, roofline, sideglass, "crvMesh", "CR-V 24G")
+    tris = sum(len(v) for v in groups.values()) // 3
+    print(f"body triangles: {tris}, groups:", {g: len(v) // 3 for g, v in groups.items()})
+    assert 300 <= tris <= 1200, f"body budget {tris}"
     # Paint-group envelope checks (matches tests/vehicle-dimensions.mjs shell.children[0])
-    pidx = hi_groups["paint"]
-    px = [hi_xyz[i][0] for i in set(pidx)]
-    py = [hi_xyz[i][1] for i in set(pidx)]
-    pz = [hi_xyz[i][2] for i in set(pidx)]
-    ridx = hi_groups["roof"]
-    ry = [hi_xyz[i][1] for i in set(ridx)]
-    print("high paint bbox mm: length", round(max(pz) - min(pz), 2), "width", round(max(px) - min(px), 2), "roof max y", round(max(ry), 2))
+    pidx = groups["paint"]
+    px = [xyz[i][0] for i in set(pidx)]
+    py = [xyz[i][1] for i in set(pidx)]
+    pz = [xyz[i][2] for i in set(pidx)]
+    ridx = groups["roof"]
+    ry = [xyz[i][1] for i in set(ridx)]
+    print("paint bbox mm: length", round(max(pz) - min(pz), 2), "width", round(max(px) - min(px), 2), "roof max y", round(max(ry), 2))
     if bpy is not None:
-        run_blender(hi_xyz, hi_groups, low_xyz, low_groups, out_dir)
+        run_blender(xyz, groups, out_dir)
 
 def main():
-    import low_poly
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out_dir = Path(args[0]).resolve() if args else Path("/tmp/crv-out")
     m, F3, W3, F_uv, W_uv = build_shell_and_details()
@@ -1283,8 +1263,7 @@ def main():
     roofline = [[round(p[2] / 1000.0, 6), round(p[1] / 1000.0, 6)] for p in F3s]
     sideglass = [[round(p[2] / 1000.0, 6), round(p[1] / 1000.0, 6)] for p in W3s]
     window_test_replica(m, roofline, sideglass)
-    low_xyz, low_groups, _ = low_poly.build_low()
-    export_all(out_dir, m, low_xyz, low_groups, roofline, sideglass)
+    export_all(out_dir, m, roofline, sideglass)
 
 if __name__ == "__main__":
     main()

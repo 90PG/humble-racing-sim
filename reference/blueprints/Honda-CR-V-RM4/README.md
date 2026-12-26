@@ -1,6 +1,6 @@
 # Honda CR-V 24G 4WD（RM4 前期）
 
-游戏编号 **`crv`**。本车是项目**「两级车身建模（高档 / 低档）」规则的首个完整实例**（规则全文见 [《车辆设计规范》两级建模章节](../../车辆设计规范.md)）：**高档**为顺滑而有棱角的连续截面壳（车壳 516 三角面，默认用于驾驶与车库），**低档**为真低模（除车轮外全部车身部件合计 **46 三角面**，严格 `< 50`，整体 CR-V 轮廓可辨认）；两档共用同一套官方真实尺寸轮系。两档对照大图见 [checks/model-quarters.png](checks/model-quarters.png)。
+游戏编号 **`crv`**。按[车辆设计规范](../../车辆设计规范.md)保留一套 516 面车身。
 
 原型为 2012 年日规第四代 CR-V 前期 **24G 4WD（DBA-RM4）**：K24A 2.354 L 直四 i-VTEC（190 PS / 7000 rpm、222 N·m / 4400 rpm），5 速自动，REAL TIME AWD 适时四驱，整备质量 1540 kg。五门车身，17 英寸五组双辐轮面，兰花白珍珠为默认车漆，黑色轮眉与侧裙，D 柱竖向红尾灯。
 
@@ -48,7 +48,7 @@
 
 ### 叠图制作方法（不拉伸模型）
 
-高档归档叠图 [checks/model-overlay.png](checks/model-overlay.png)（单图 [侧](checks/model-overlay-side.png) / [正](checks/model-overlay-front.png) / [后](checks/model-overlay-rear.png) / [俯](checks/model-overlay-top.png)）使用**游戏内装配好的 CR-V**（`game.car.models.crv`）的真实 WebGL 正交渲染，按 12 个材质分组与 `crvMesh` 顶点流逐点比对上色（蓝：车漆/车架/车顶，青：玻璃，橙：前灯，红：尾灯，深灰：下包围/格栅，浅灰：轮胎），与线稿做 `multiply` 混合保留黑线。所有视图**只做等比缩放和平移，不拉伸模型、不旋转剪切**：
+归档叠图 [checks/model-overlay.png](checks/model-overlay.png)（单图 [侧](checks/model-overlay-side.png) / [正](checks/model-overlay-front.png) / [后](checks/model-overlay-rear.png) / [俯](checks/model-overlay-top.png)）使用**游戏内装配好的 CR-V**（`game.car.models.crv`）的真实 WebGL 正交渲染，按 12 个材质分组与 `crvMesh` 顶点流逐点比对上色（蓝：车漆/车架/车顶，青：玻璃，橙：前灯，红：尾灯，深灰：下包围/格栅，浅灰：轮胎），与线稿做 `multiply` 混合保留黑线。所有视图**只做等比缩放和平移，不拉伸模型、不旋转剪切**：
 
 - 侧视：390.0 px/m，模型原点对齐线稿 `(u₀, v₀) = (868.64, 665.5)`。车轮落在轮心附近（约 12 px 内）；模型前后保险杠遵循官方 912 / 1003 mm 悬长，因此两端比偏短的 56149 线稿各超出约 30 px（线稿本身悬长画短，不强行压缩模型去迁就线稿错误比例）。
 - 正视 / 后视：各向同性比例 388.0 / 390.0 px/m，地面线对齐、车顶线精确重合（y≈23 / 27），车宽因此比横向拉宽的线稿窄约 6–12%。
@@ -81,27 +81,11 @@
 | [front-quarter-sunroof.jpg](photos/front-quarter-sunroof.jpg) | 064 | https://global.honda/content/dam/site/global-jp/news-new/cq_img/2011/4111128-cr-v/web/am_rv1111064L.jpg | 带天窗车顶参考（模型按无天窗低配置简化） |
 | [interior-dimensions.jpg](photos/interior-dimensions.jpg) | 026 | https://global.honda/content/dam/site/global-jp/news-new/cq_img/2011/4111128-cr-v/web/am_rv1111026L.jpg | 车室内寸图，核对五座布局与车内宽 1540 mm |
 
-## 建模、导出与游戏接入（两级架构）
+## 建模、导出与游戏接入
 
-- **高档脚本与低档模块分离但同场导出**：
-  - [docs/model.py](docs/model.py)：负责高挡车身截面、窗框/玻璃、灯组与中网格架与共面/流形自检，并调用低档模块，一次输出两份网格 `crv-mesh.mjs`（高档 `crvMesh`）和 `crv-low-mesh.mjs`（低档 `crvLowMesh`）。高挡**不做大角度共面溶解**，直接按结构化截面 quad 条带导出，保持折面法线连贯、无压面拉出的扭曲长面。
-  - [docs/low_poly.py](docs/low_poly.py)：独立的低档真低模生成器。全部用 4 点截面四边形条带搭出下部车身与溜背座舱，再在平面前后保险杠面上按 bilinear `(u, v)` 插值加外法线外推放置中网、镀铬条、前灯、牌照和竖向尾灯面片（分层 lift 固定 6 / 11 / 8 / 10 mm，保证贴面不陷进壳体也不互相穿插），导出前硬断言总面数 `< 50`。
-  - 可编辑场景：[docs/CR-V.blend](docs/CR-V.blend)（本地保留，已打包内嵌四张线稿引用图；包含两个独立集合：`High · smooth angular` 高挡车壳与 `Low · under 50 tris` 低挡车壳，以及 `CR-V RM4 references` 参考图集合；米制、Blender +Z 向上、车头朝 Blender −Y）。
-  - 游戏网格：高挡 [src/js/simulation/vehicle-dynamics/crv-mesh.mjs](../../../src/js/simulation/vehicle-dynamics/crv-mesh.mjs)，低挡 [src/js/simulation/vehicle-dynamics/crv-low-mesh.mjs](../../../src/js/simulation/vehicle-dynamics/crv-low-mesh.mjs)。
-- 重跑导出命令（按仓库 AGENTS.md 规定，新车型未在独立导出器白名单内，走包装脚本，不直接调 `blender -b`）：
-  ```bash
-  python3 tools/blender-bg.py --factory-startup --disable-autoexec --python-exit-code 1 \
-      -P reference/blueprints/Honda-CR-V-RM4/docs/model.py -- /tmp/crv-export
-  cp /tmp/crv-export/crv-mesh.mjs src/js/simulation/vehicle-dynamics/crv-mesh.mjs
-  cp /tmp/crv-export/crv-low-mesh.mjs src/js/simulation/vehicle-dynamics/crv-low-mesh.mjs
-  cp /tmp/crv-export/CR-V.blend reference/blueprints/Honda-CR-V-RM4/docs/CR-V.blend
-  ```
-- 纯 Python 快速预检（不启动 Blender，同样直接产出两份 mjs）：`python3 reference/blueprints/Honda-CR-V-RM4/docs/model.py -- /tmp/crv-precheck`。
-- 高挡纯 Python 拓扑断言：闭合壳无边界环、无 2 以上共用边、绕向一致、无 T 形节点、正体积，车窗面积复刻 `window_test_replica` 通过；高挡脚本内预算断言放宽为 300–1200 面（按顺滑造型需要分配，规范参考 450–900），包络实测车长 4535.0 mm、车宽 1820.6 mm、`roof` 组最高 1685.65 mm。低档脚本硬断言总面数 `< 50`。
+[建模脚本](docs/model.py) 从车身截面生成窗框、玻璃、灯组和中网，检查拓扑后输出[单车身场景](docs/CR-V.blend)和[游戏网格](../../../src/js/simulation/vehicle-dynamics/crv-mesh.mjs)。使用项目后台流程导出到独立目录，核对后同步。运行 `node reference/blueprints/Honda-CR-V-RM4/docs/assembly.mjs` 验证游戏装配坐标和材质分组。
 
-### 两档分组面数（均不含车轮）
-
-**高档 `crv-mesh.mjs`（合计 516 三角面，`model.shell`）**：
+### 实装面数（不含车轮）
 
 | 分组 | 面数 | 分组 | 面数 |
 | --- | ---: | --- | ---: |
@@ -110,24 +94,6 @@
 | `housing`（后视镜壳底座） | 20 | `roof`（车顶） | 20 |
 | `grille`（中网/牌照） | 12 | `head` / `tail` | 8 / 8 |
 | `chrome` / `fog` / `mirror` | 4 / 4 / 4 | **合计** | **516** |
-
-**低档 `crv-low-mesh.mjs`（合计 46 三角面，`model.lowShell`，严格 `< 50`）**：
-
-| 分组 | 面数 | 分组 | 面数 |
-| --- | ---: | --- | ---: |
-| `paint`（侧板/机盖/前后围/尾门上部） | 20 | `glass`（前挡/后窗/左右侧窗） | 8 |
-| `grille`（U 形中网 + 前牌照） | 4 | `head` / `tail` | 4 / 4 |
-| `trim`（底板） | 2 | `roof`（车顶） | 2 |
-| `chrome`（镀铬横条） | 2 | `frame` / `mirror`（空数组占位） | 0 / 0 |
-| **合计（含全部非轮车身部件）** | **46** | 计数口径 | 与规范一致，不拆分子壳藏面 |
-
-### 游戏内两档挂载与切换
-
-- `car-shapes/honda.mjs` 的 `crv` 条目：`mesh: crvMesh`（高档）与 `lowMesh: crvLowMesh`（低档）。既有装配管线（`buildSimpleCarShell`、`buildCarCabin`、`buildCarDetails`）对两个壳分别复用同一套材质实例（车漆、车顶、玻璃、灯材质全部共享），因此车库改色对两档同时生效。
-- `car-object.mjs`：带 `lowMesh` 的车型同时生成 `model.shell`（高档）与 `model.lowShell`（低档）并共享 `model.wheelsGroup`（轮组独立，不随车壳切换重建）。游戏内可用：
-  - `car.setBodyTier('crv', 'low' | 'high')` 即时切换；`car.activeShell(model)` 返回当前生效壳。
-  - 初始档位参数：URL 加 `?bodyTier=low`（或 `?bodyTier=high`），或设置 `settings.appearance.crv.bodyTier = 'low'`。默认 `high`，跨车型 `setType` 切换时保留本车档位并正确隐藏非当前车壳。
-  - 适用口径：玩家驾驶、车库与画像默认高挡；低挡供低负载模式、远距展示或可切换低模场景使用。现有车流 `traffic-cars.mjs` 烘焙与远景 impostor 未改动（规范中已注明不混称为本车低档）。
 
 ### 轴距、轮距与轮毂/轮胎真实尺寸核对（官方规格 vs 游戏实装网格实测）
 
@@ -149,35 +115,14 @@
 - 轮组 4 套（`rim-styles.mjs`、`wheel-fitment.mjs`）：A 五组双辐（原厂 24G 17″ `twins`）、B 细十辐、C 枪灰双五辐、D 开槽双五辐；默认 6.5J，改装轮面选款 235/65R17、235/55R18、225/60R18、235/50R19；制动盘径 293 / 305 mm。
 - 目录/多语言/声浪/仪表/交通流：`settings.mjs`（`CAR_ORDER` 日常组 `'utility16'` 后）、`car-catalog.mjs`（honda · suv · na · daily）、`zh.mjs` / `en.mjs`（含 `CRV`、`CR-V`、`本田CRV`、`思威`、`RM4` 搜索别名）、`bake-engine-lab.js`（排量 2.354 L、缸径行程 `[87, 99, 10, .34]`）、`474-audio.js`（K24A 声浪曲线，VTEC 凸轮切换点 5400 rpm 为估值）、`521-nz-instruments.js`、`traffic.mjs`（车流权重 18）。
 
-## 验收记录与结果（高 / 低两级最终状态）
+## 实车同机位复核
 
-1. **两档游戏装配核对**：`node reference/blueprints/Honda-CR-V-RM4/docs/assembly.mjs /tmp/crv-assembly` 一次核对两套壳：
-   - 高档 `model.shell`：与 `crvMesh` 分组**逐顶点最大误差 0 mm**，实装车身面数 **516**（`bodyTris: 516`）。
-   - 低档 `model.lowShell`：与 `crvLowMesh` 分组**逐顶点最大误差 0 mm**，实装全部车身网格三角面合计 **46**（`lowBodyTris: 46`，严格 `< 50`，断言 `lowUnder50: true`），没有隐藏在子节点里的额外三角面；两档共用同一 `wheelsGroup`，四轮最低点接地误差 `< 1e-8 m`。脚本内同时跑 `setBodyTier` 双向切换断言。
-2. **自动化两级规则测试**：新增 [tests/car-body-tiers.test.mjs](../../../tests/car-body-tiers.test.mjs)（4 项，已随 `npm test` 自动执行），覆盖：
-   - **左右镜像对称**：低挡外表面在自身覆盖与左右镜像距离上误差均 `< 0.1 mm`（防共面四边形交叉序导致的重叠/漏面），前灯与尾灯导出三角面逐面精确镜像对称（`head`、`tail` 组左右顶点集完全镜像）。
-   - 规范含两级章节、左右镜像对称条款与硬约束；游戏实装 `lowShell` 三角计数 `< 50` 且等于导出分组面数和；两档共用轮组、实测轮距 1565 mm、轴距 2620 mm、轮心离地 362.15 mm。
-   - `setBodyTier` 切换可见性 / `activeShell` / `headlamps`、`setType('fit20')` 离开再返回时低挡选择与可见性保持、无 `lowMesh` 车型拒绝低档、无头测试里 `settings.appearance.crv.bodyTier = 'low'` 初始低挡直接生效。
-   - 既有高挡测试继续通过：车窗面积与玻璃反射连续性（`vehicle-windows.test.mjs`）、灯面 0°/35° 与尺寸表（`vehicle-dimensions.test.mjs`）、官方轮系尺寸锁定（`wheel-fitment.test.mjs`）。
-3. **两档同机位真实材质对照图**：[checks/model-quarters.png](checks/model-quarters.png)，三行六机位（前 3/4、正侧、后 3/4、正视、后视、正俯视）：第 1 行高挡雪花银（516 面）、第 2 行低挡雪花银（46 面）、第 3 行低挡兰花白珍珠（46 面）。低档保留了宽 U 形中网 + 镀铬横条、左右上挑前灯、前牌照、SUV 高顶溜背座舱与竖向红尾灯，侧面轮心与车轮完整可见，一眼可认出 CR-V 风格的 SUV。
-4. **高档四视与俯视核对**：[checks/model-overlay.png](checks/model-overlay.png)（单图 [侧](checks/model-overlay-side.png) / [正](checks/model-overlay-front.png) / [后](checks/model-overlay-rear.png) / [俯](checks/model-overlay-top.png)），游戏内 WebGL 高挡正交渲染按分组填色与线稿 `multiply`，等比缩放无拉伸；高档俯视与官方尺寸图外轮廓的剪影 IoU 为 **0.9744**。线稿本身悬长偏短（等效约 4299 mm vs 官方 4535 mm）与正后视横向偏宽均已在标定表量化记录。
-5. **实车同机位叠图（两档共用同一组物理相机，无后处理缩放/平移配准）**：
-   - 机位仅由照片上实测的 2 个近侧轮心 + 2 个轮胎接地点拟合刚针孔相机（不以外轮廓 IoU 凑位）。高挡见 [checks/model-photos.png](checks/model-photos.png)，低挡见 [checks/model-low-photos.png](checks/model-low-photos.png)；每图三栏为「官方原图｜游戏真实材质 WebGL 模型｜50% alpha 叠图」。
-   - 前斜机位（yaw 54.693°、pitch −0.330°、dist 16.0 m、f 1895.5 px、offset `(43.57, 36.72)`、相机离地 0.758 m、近侧轮心误差平均 2.09 px）：高挡轮廓 IoU **0.815**，低挡（46 面）轮廓 IoU **0.805**。
-   - 后斜机位（yaw 126.226°、pitch −0.551°、dist 25.0 m、f 2691.6 px、offset `(−36.32, 11.72)`、相机离地 0.609 m、近侧轮心误差平均 0.84 px）：高挡轮廓 IoU **0.860**，低挡（46 面）轮廓 IoU **0.828**。
-   - 46 面低挡与 516 面高挡在同机位下的轮廓 IoU 只差约 **1–3 个百分点**（轮系共用因此轮位完全重合，差距主要来自低挡省略前后保折面与小饰件），说明低挡在 `<50` 面下仍保住了整体形状；图中可见的低挡方正保险杠与溜背角块简化均如实呈现，未用图像变形凑齐。
-6. **全量测试、构建与浏览器实机验证**：
-   - `node tools/car-registration-audit.mjs`：「全部 108 台车登记完整 ✓」。
-   - `npm test`：全量通过（`node --test` 汇总 **`pass 1281`、`fail 0`**，含新增两级测试与全部门车型既有测试；`architecture.js`、harness 检查及 `verify.js` 物理基线全部通过，`verify.js` 输出「全部通过（与基线一致）」，其余 107 台车指标零漂移）。
-   - 构建：`npm run build` 成功，`node build.js --check` 通过。
-   - 真实 Chrome（Metal WebGL）最终构建实测：
-     - 默认高挡 URL（`?car=crv&autostart=1`）：`bodyTier === 'high'`，高档壳可见、低挡壳隐藏，高/低实装面数 516 / 46；按住加速 3.5 s 车速 **40.0 km/h**、位移 17.9 m；页面内调用 `setBodyTier('crv', 'low')` 后可见壳与 `activeShell` 正确切到低挡，0 报错。
-     - 低挡 URL（`?car=crv&bodyTier=low&autostart=1`）：启动即 `bodyTier === 'low'`、`lowShell.visible === true`、高挡壳隐藏，页面内实测低挡壳 **46 面**；按住加速 3.5 s 车速 **39.9 km/h**、位移 17.9 m；调用 `setBodyTier('crv', 'high')` 切回高挡正常，0 页面 / 0 控制台错误。
-     - 目录搜索 `CRV`、`CR-V`、`思威` 均只返回 `['crv']` 一张卡片（沿用最终页面流程验证）。
-     - 旧脚本说明（与两档无关）：`tests/car-filters-web.mjs` 与 `tests/wheels-web.mjs` 因未适配新版首页「赛道/车库/出发」页签默认隐藏 `#home-car-browser`，在当前 HEAD 上仍会超时；CR-V 已按新页签流程单独实测通过。
+[实车与游戏车身叠图](checks/model-photos.png)使用两个近侧轮心和两个轮胎接地点拟合针孔相机。未对图像另做缩放或平移。
+
+- 前斜机位（yaw 54.693°、pitch −0.330°、dist 16.0 m、f 1895.5 px、offset `(43.57, 36.72)`、相机离地 0.758 m、近侧轮心误差平均 2.09 px）：轮廓 IoU **0.815**。
+- 后斜机位（yaw 126.226°、pitch −0.551°、dist 25.0 m、f 2691.6 px、offset `(−36.32, 11.72)`、相机离地 0.609 m、近侧轮心误差平均 0.84 px）：轮廓 IoU **0.860**。
 
 ## 估值与仿真标定项汇总
 
 - 官方目录直接值：长宽高 4535×1820×1685 mm、轴距 2620、轮距 1565/1565、胎规 225/65R17、轮辋 6.5J、质量 1540 kg、功率 140 kW/7000 rpm、扭矩 222 N·m/4400 rpm、5AT 速比与 4.437 终传、最小离地 170 mm。
 - 仿真/估算值：`frontDrive: 0.75`（Real Time AWD 动态分配简化）、非峰值点扭矩曲线插值（仅 190 PS/7000 与 222 N·m/4400 为目录点）、悬架刚度/阻尼/行程与质心高（`cgHeight: 0.56`）、风阻系数（`aeroDrag: 0.00036`）、制动盘径 293/305 mm（参考件号交叉）、声浪 VTEC 切换转速 5400 rpm（估值）、极速 185 km/h 标定值。以上不作为厂商实测声明。
-- 文件跟踪说明：按 `reference/.gitignore` 约定，图纸原图、照片、PDF 和 `.blend` 仅保留在本地目录（README 内链接指向本地文件），git 跟踪 README、`docs/model.py`、`docs/assembly.mjs` 等文字与脚本文件。

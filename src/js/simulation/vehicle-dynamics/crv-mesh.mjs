@@ -1,4 +1,4 @@
-// Blender · reference/blueprints/Honda-CR-V-RM4/docs/model.py 高档 smooth-angular
+// Blender · reference/blueprints/Honda-CR-V-RM4/docs/model.py CR-V 24G
 // 单位 mm，车头朝 +Z，Y 向上，前后轮心位于 ±1310 mm。
 export const crvMesh={
   xyz:[

@@ -112,19 +112,6 @@ function makeCar(initialType,lite=false){
         'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
     };
     const factoryWing=!commercial&&!spec.bike?buildCarDetails(shell,type,shape,paint,trim,head,tail,roof):null;
-    let lowShell=null;
-    const queryTier=typeof location!=='undefined'?(new URLSearchParams(location.search).get('bodyTier')||''):'';
-    const bodyTier=queryTier==='low'||queryTier==='high'?queryTier:deps.settings.appearance?.[type]?.bodyTier==='low'?'low':'high';
-    if(shape.lowMesh){
-      lowShell=new T.Group();
-      lowShell.position.y=shell.position.y;
-      lowShell.visible=false;
-      body.add(lowShell);
-      const lowShape={...shape,mesh:shape.lowMesh};
-      buildSimpleCarShell(lowShell,lowShape,spec,paint,trim);
-      buildCarCabin(lowShell,lowShape,roof,glass,paint);
-      buildCarDetails(lowShell,type,lowShape,paint,trim,head,tail,roof);
-    }
     const wheels=cycle?.wheels??buildCarWheels(wheelsGroup,spec,tire,rim);
     if(shape.spareDepth){
       // 固定在尾门上的原厂后轮。共享几何，不增加悬挂、滚动或制动通道。
@@ -151,7 +138,7 @@ function makeCar(initialType,lite=false){
     if(spec.bike)hoodCamera.set(0,spec.bike.seat+(spec.bike.sport?.55:.708),type==='monkey125'?.119:.302);
     if(cycle)hoodCamera.set(0,1.42,-.165);
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
-    models[type]={shell,lowShell,bodyTier:lowShell?bodyTier:'high',wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle,
+    models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle,
       factoryWing,wing:factoryWing,wingStyle:'factory'};
     const stripes=[];
     shell.traverse(o=>{if(o.userData.stripe)stripes.push(o)});
@@ -269,20 +256,6 @@ function makeCar(initialType,lite=false){
         wheelShadows[i].scale.set((w.width*2+.12)/.82,1,w.radius*2*1.28/1.03);
       }
     },
-    activeShell(model){
-      return model.lowShell&&model.bodyTier==='low'?model.lowShell:model.shell;
-    },
-    setBodyTier(type,tier){
-      const model=models[type];
-      if(!model?.lowShell)return false;
-      model.bodyTier=tier==='low'?'low':'high';
-      if(this.type===type){
-        model.shell.visible=model.bodyTier!=='low';
-        model.lowShell.visible=model.bodyTier==='low';
-        this.headlamps=this.activeShell(model).userData.headlamps;
-      }
-      return true;
-    },
     setType(type){
       const t=deps.CAR_ORDER.includes(type)?type:'c6z06',sp=deps.CAR_SPECS[t];
       const popups=models[t].shell.popups;
@@ -295,9 +268,8 @@ function makeCar(initialType,lite=false){
       this.spec=sp;
       this.steerAngle=clamp(this.steerAngle,-sp.maxSteer,sp.maxSteer);
       for(const [id,model] of Object.entries(models)){
-        const active=id===t,useLow=active&&model.lowShell&&model.bodyTier==='low';
-        model.shell.visible=active&&!useLow;
-        if(model.lowShell)model.lowShell.visible=useLow;
+        const active=id===t;
+        model.shell.visible=active;
         model.wheelsGroup.visible=active;
         if(model.trailer)model.trailer.pivot.visible=active;
       }
@@ -307,7 +279,7 @@ function makeCar(initialType,lite=false){
       for(const patch of wheelShadows)patch.visible=false;
       this.syncWheels(t);
       this.syncWing(t);
-      this.headlamps=this.activeShell(models[t]).userData.headlamps;
+      this.headlamps=models[t].shell.userData.headlamps;
       this.hoodCamera=models[t].hoodCamera;
       this.setColor(t); // 车漆/车顶/轮毂按存档着色（makeCar 收尾的首次 setType 也在这里上色）
       // 阴影贴片对齐车型脚印：长=车长×1.08、宽=车宽×1.18（接触暗角略溢出车身），车中偏移对齐

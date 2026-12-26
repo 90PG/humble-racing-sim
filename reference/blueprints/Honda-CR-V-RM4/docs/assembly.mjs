@@ -1,4 +1,4 @@
-// Verify game-assembled CR-V high and low tier shells against exports; dump high shell for review renders.
+// Verify the assembled CR-V against its export and dump the shell for review.
 // Run from repo root: node reference/blueprints/Honda-CR-V-RM4/docs/assembly.mjs <out-dir>
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
@@ -58,28 +58,20 @@ function verifyShell(shell, mesh, label) {
   return {bodyTris, maxErrMm: 0, tris: dumpTris};
 }
 
-const hi = verifyShell(crvModel.shell, CAR_SHAPES.crv.mesh, 'high');
-const lo = verifyShell(crvModel.lowShell, CAR_SHAPES.crv.lowMesh, 'low');
-assert.ok(lo.bodyTris < 50, 'low tier body triangles must be < 50, got ' + lo.bodyTris);
-
-assert.equal(car.models.crv.lowShell ? car.models.crv.wheelsGroup : null, crvModel.wheelsGroup);
-car.setBodyTier('crv', 'low');
-assert.equal(crvModel.lowShell.visible, true);
-assert.equal(crvModel.shell.visible, false);
-car.setBodyTier('crv', 'high');
-assert.equal(crvModel.shell.visible, true);
-assert.equal(crvModel.lowShell.visible, false);
+const body = verifyShell(crvModel.shell, CAR_SHAPES.crv.mesh, 'crv');
+assert.equal(body.bodyTris, 516);
+assert.ok(crvModel.shell.visible && crvModel.wheelsGroup.visible);
 
 crvModel.wheelsGroup.updateWorldMatrix(true, true);
 const wheelBounds = new T.Box3().setFromObject(crvModel.wheelsGroup, true);
 const out = process.argv[2] || '/tmp/crv-assembly';
 mkdirSync(out, {recursive: true});
 writeFileSync(join(out, 'assembled.json'), JSON.stringify({
-  tris: hi.tris, bodyTris: hi.bodyTris, highBodyTris: hi.bodyTris, lowBodyTris: lo.bodyTris, maxErrMm: 0,
+  tris: body.tris, bodyTris: body.bodyTris, maxErrMm: 0,
   paintColor: CAR_SPECS.crv.paintColor,
   wheelBounds: {min: wheelBounds.min.toArray(), max: wheelBounds.max.toArray()},
 }));
 console.log(JSON.stringify({
-  highBodyTris: hi.bodyTris, lowBodyTris: lo.bodyTris, maxErrMm: 0,
-  lowUnder50: lo.bodyTris < 50, wheelMinY: wheelBounds.min.y,
+  bodyTris: body.bodyTris, maxErrMm: 0,
+  wheelMinY: wheelBounds.min.y,
 }));

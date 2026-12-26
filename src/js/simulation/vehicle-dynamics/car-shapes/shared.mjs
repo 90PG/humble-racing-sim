@@ -1,4 +1,4 @@
-// 跨车族共享的车身生成器：roadsterShape（MX-5 NA、NB 和 S2000 开篷截面）、notchbackPlan（E46/CL7 尾杠规划）。
+// 跨车族共享的车身生成器：roadsterShape（MX-5 NA、NB 开篷截面）、notchbackPlan（E46/CL7 尾杠规划）。
 // 自 body-shapes.mjs 迁出；纯函数，供 car-shapes/ 各车族文件 import。
 // 自 body-shapes.mjs 按车族拆分。
 
