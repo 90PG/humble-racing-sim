@@ -1,0 +1,32 @@
+{
+  "id": "vipervx",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 355,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": [
+      44,
+      40
+    ]
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 355,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": [
+      42,
+      38
+    ]
+  },
+  "note": "按游戏首发套件 355 mm，标准规格 355.6 mm；活塞直径按单侧列出",
+  "references": [
+    "docs/2013_SRT_Viper_ViperGTS_SP.pdf#page=3",
+    "https://www.fcapresskit.ca/2013/contents/Press-Releases/05_SRT/Viper/CN_2013_SRT_Viper_OV.pdf#page=4"
+  ]
+}

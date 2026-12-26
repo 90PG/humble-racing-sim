@@ -1,0 +1,27 @@
+{
+  "id": "r35",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 380,
+    "thickness": 34,
+    "surface": "vented",
+    "pistons": 6,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 380,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "note": "初期 380 mm，参考美规 2009，非后期 390 mm",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/nissan-gt-r-r35-v6/000133830-1",
+    "https://usa.nissannews.com/en-US/releases/nissan-introduces-all-new-nissan-gt-r-supercar-and-2009-murano-crossover-at-los-angeles-auto-show?downloadUrl=%2Fen-US%2Freleases%2Frelease-df2885b58c9445cf8ec23b051b2f9b42%2Fdownload&la=1",
+    "https://paragonbrakes.com/nissan/gt-r/gt-r-r35.html"
+  ]
+}

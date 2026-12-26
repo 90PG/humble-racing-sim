@@ -1,0 +1,25 @@
+{
+  "id": "ep3",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 260,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "欧规 EP3 适配目录，日规按同尺寸",
+  "references": [
+    "https://www.bremboparts.com/asiapacific/en/catalogue/honda-civic-vii-hatchback-eu-ep-ev-2-0-type-r-ep3/000016287-1"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "stocktruck",
+  "front": {
+    "sources": "S",
+    "diameter": 410,
+    "thickness": 38,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "S",
+    "diameter": 410,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "note": "FV2440T 全气压鼓刹，壳体尺寸仍为估算",
+  "references": [
+    "https://www.fuso.co.nz/sites/default/files/2025-12/FUSO25_Shogun_FV2440T_FV84HT2FBA_6x4_6380mm_Spec%20Sheet_1.0.pdf"
+  ]
+}

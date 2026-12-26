@@ -1,0 +1,25 @@
+{
+  "id": "hybrid12",
+  "front": {
+    "sources": "DTS",
+    "diameter": 255,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 200,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "note": "后鼓外壳尺寸仍为估算",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/toyota-aqua-nhp1-1-5-hybrid-nhp10/000015967-1"
+  ]
+}

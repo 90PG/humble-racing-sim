@@ -1,0 +1,25 @@
+{
+  "id": "vstrom650",
+  "front": {
+    "sources": "P",
+    "diameter": 310,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 2,
+    "brand": "Tokico",
+    "bores": null
+  },
+  "rear": {
+    "sources": "P",
+    "diameter": 260,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 1,
+    "brand": "Nissin",
+    "bores": null
+  },
+  "note": "卡钳有依据，盘径待核",
+  "references": [
+    "https://suzukicycles.com/-/media/project/cycles/files/product-brochures/2025/adventure/2025adventurevstrom650xtosr11.pdf#page=5"
+  ]
+}

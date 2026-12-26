@@ -1,0 +1,25 @@
+{
+  "id": "dc5s",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 260,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "浮动钳外形简化",
+  "references": [
+    "README.md#L26"
+  ]
+}

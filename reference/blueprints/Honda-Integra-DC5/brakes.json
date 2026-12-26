@@ -1,0 +1,28 @@
+{
+  "id": "dc5",
+  "front": {
+    "sources": "DTP",
+    "diameter": 300,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 260,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规 Type R 前 Brembo，非澳规",
+  "references": [
+    "https://www.chicaneaustralia.com.au/products/dixcel-front-brake-rotors-honda-integra-type-r-dc5-jdm-brembo-300x25mm",
+    "https://www.chicaneaustralia.com.au/products/dixcel-rear-brake-rotors-honda-integra-type-r-dc5-jdm-brembo-260x9mm",
+    "README.md#L24",
+    "../Honda-Integra-DC5-2004/README.md#L21"
+  ]
+}

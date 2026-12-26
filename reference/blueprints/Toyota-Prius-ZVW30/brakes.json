@@ -1,0 +1,25 @@
+{
+  "id": "liftback10",
+  "front": {
+    "sources": "DTS",
+    "diameter": 255,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 259,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/toyota-prius-w3-1-8-hybrid-zvw3/000115456-1"
+  ]
+}

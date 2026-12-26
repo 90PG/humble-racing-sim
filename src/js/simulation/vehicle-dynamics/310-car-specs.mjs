@@ -1,3 +1,125 @@
+import e90Brakes from '../../../../reference/blueprints/BMW-E90-335i/brakes.json' with {type:'json'};
+import m3g80Brakes from '../../../../reference/blueprints/BMW-G80-M3/brakes.json' with {type:'json'};
+import sq7Brakes from '../../../../reference/blueprints/Audi-SQ7-4M/brakes.json' with {type:'json'};
+import x6mf96Brakes from '../../../../reference/blueprints/BMW-F96-X6-M/brakes.json' with {type:'json'};
+import saloon03Brakes from '../../../../reference/blueprints/Mercedes-Benz-W211-E55-AMG/brakes.json' with {type:'json'};
+import f458italiaBrakes from '../../../../reference/blueprints/Ferrari-458-Italia/brakes.json' with {type:'json'};
+import f458specialeBrakes from '../../../../reference/blueprints/Ferrari-458-Speciale/brakes.json' with {type:'json'};
+import c6z06Brakes from '../../../../reference/blueprints/Chevrolet-Corvette-C6-Z06/brakes.json' with {type:'json'};
+import vipervxBrakes from '../../../../reference/blueprints/Dodge-Viper-VX-I/brakes.json' with {type:'json'};
+import gt93Brakes from '../../../../reference/blueprints/Toyota-Supra-JZA80/brakes.json' with {type:'json'};
+import tour01Brakes from '../../../../reference/blueprints/Toyota-Chaser-JZX100/brakes.json' with {type:'json'};
+import r32Brakes from '../../../../reference/blueprints/Nissan-Skyline-BNR32/brakes.json' with {type:'json'};
+import sport95Brakes from '../../../../reference/blueprints/Nissan-Skyline-BCNR33/brakes.json' with {type:'json'};
+import r34Brakes from '../../../../reference/blueprints/Nissan-Skyline-BNR34/brakes.json' with {type:'json'};
+import r35Brakes from '../../../../reference/blueprints/Nissan-GT-R-R35/brakes.json' with {type:'json'};
+import e46330ciBrakes from '../../../../reference/blueprints/BMW-E46-330Ci/brakes.json' with {type:'json'};
+import e46330cdBrakes from '../../../../reference/blueprints/BMW-E46-330Cd/brakes.json' with {type:'json'};
+import e46325iBrakes from '../../../../reference/blueprints/BMW-E46-325i-Sedan/brakes.json' with {type:'json'};
+import e46330iBrakes from '../../../../reference/blueprints/BMW-E46-330i-Sedan/brakes.json' with {type:'json'};
+import e46325itBrakes from '../../../../reference/blueprints/BMW-E46-325i-Touring/brakes.json' with {type:'json'};
+import e46330itBrakes from '../../../../reference/blueprints/BMW-E46-330i-Touring/brakes.json' with {type:'json'};
+import e46325tiBrakes from '../../../../reference/blueprints/BMW-E46-325ti-Compact/brakes.json' with {type:'json'};
+import e46325tilciBrakes from '../../../../reference/blueprints/BMW-E46-325tiLCI-Compact/brakes.json' with {type:'json'};
+import e46m3Brakes from '../../../../reference/blueprints/BMW-E46-M3/brakes.json' with {type:'json'};
+import e46330cicabBrakes from '../../../../reference/blueprints/BMW-E46-330Ci-Cabriolet/brakes.json' with {type:'json'};
+import e46m3cabBrakes from '../../../../reference/blueprints/BMW-E46-M3-Cabriolet/brakes.json' with {type:'json'};
+import e82135iBrakes from '../../../../reference/blueprints/BMW-E82-135i/brakes.json' with {type:'json'};
+import e90323Brakes from '../../../../reference/blueprints/BMW-E90-323i/brakes.json' with {type:'json'};
+import cayman98727Brakes from '../../../../reference/blueprints/Porsche-Cayman-987/brakes.json' with {type:'json'};
+import cayman987Brakes from '../../../../reference/blueprints/Porsche-Cayman-S-987/brakes.json' with {type:'json'};
+import r53Brakes from '../../../../reference/blueprints/MINI-R53-Cooper-S/brakes.json' with {type:'json'};
+import gti7Brakes from '../../../../reference/blueprints/Volkswagen-Golf-GTI-Mk7/brakes.json' with {type:'json'};
+import golf7rBrakes from '../../../../reference/blueprints/Volkswagen-Golf-R-Mk7/brakes.json' with {type:'json'};
+import grs184Brakes from '../../../../reference/blueprints/Toyota-Crown-Athlete-GRS184/brakes.json' with {type:'json'};
+import gt86Brakes from '../../../../reference/blueprints/Toyota-GT86/brakes.json' with {type:'json'};
+import gryarisBrakes from '../../../../reference/blueprints/Toyota-GR-Yaris/brakes.json' with {type:'json'};
+import gr86Brakes from '../../../../reference/blueprints/Toyota-GR86/brakes.json' with {type:'json'};
+import cl7Brakes from '../../../../reference/blueprints/Honda-Accord-CL7-Euro-R/brakes.json' with {type:'json'};
+import dc5Brakes from '../../../../reference/blueprints/Honda-Integra-DC5/brakes.json' with {type:'json'};
+import dc5flBrakes from '../../../../reference/blueprints/Honda-Integra-DC5-2004/brakes.json' with {type:'json'};
+import dc5sBrakes from '../../../../reference/blueprints/Honda-Integra-DC5-Type-S/brakes.json' with {type:'json'};
+import eg6Brakes from '../../../../reference/blueprints/Honda-Civic-EG6/brakes.json' with {type:'json'};
+import ek9Brakes from '../../../../reference/blueprints/Honda-Civic-EK9/brakes-ek9.json' with {type:'json'};
+import ek9raceBrakes from '../../../../reference/blueprints/Honda-Civic-EK9/brakes-ek9race.json' with {type:'json'};
+import ek9flBrakes from '../../../../reference/blueprints/Honda-Civic-EK9/brakes-ek9fl.json' with {type:'json'};
+import ek9flraceBrakes from '../../../../reference/blueprints/Honda-Civic-EK9/brakes-ek9flrace.json' with {type:'json'};
+import ek9rxBrakes from '../../../../reference/blueprints/Honda-Civic-EK9/brakes-ek9rx.json' with {type:'json'};
+import ep3Brakes from '../../../../reference/blueprints/Honda-Civic-EP3-2001/brakes.json' with {type:'json'};
+import ep3flBrakes from '../../../../reference/blueprints/Honda-Civic-EP3-2004/brakes.json' with {type:'json'};
+import fd2Brakes from '../../../../reference/blueprints/Honda-Civic-FD2/brakes.json' with {type:'json'};
+import s2000Brakes from '../../../../reference/blueprints/Honda-S2000-AP1/brakes.json' with {type:'json'};
+import fit08Brakes from '../../../../reference/blueprints/Honda-Fit-GE8/brakes.json' with {type:'json'};
+import fit14Brakes from '../../../../reference/blueprints/Honda-Fit-GK5/brakes.json' with {type:'json'};
+import na6Brakes from '../../../../reference/blueprints/Mazda-MX-5-NA6CE/brakes.json' with {type:'json'};
+import na8Brakes from '../../../../reference/blueprints/Mazda-MX-5-NA8C/brakes.json' with {type:'json'};
+import nb1Brakes from '../../../../reference/blueprints/Mazda-MX-5-NB1/brakes.json' with {type:'json'};
+import nb8Brakes from '../../../../reference/blueprints/Mazda-MX-5-NB2/brakes.json' with {type:'json'};
+import nc1Brakes from '../../../../reference/blueprints/Mazda-MX-5-NC1/brakes-nc1.json' with {type:'json'};
+import nc2Brakes from '../../../../reference/blueprints/Mazda-MX-5-NC2/brakes-nc2.json' with {type:'json'};
+import ncBrakes from '../../../../reference/blueprints/Mazda-MX-5-NC3/brakes-nc.json' with {type:'json'};
+import nc1rhtBrakes from '../../../../reference/blueprints/Mazda-MX-5-NC1/brakes-nc1rht.json' with {type:'json'};
+import nc2rhtBrakes from '../../../../reference/blueprints/Mazda-MX-5-NC2/brakes-nc2rht.json' with {type:'json'};
+import nc3rhtBrakes from '../../../../reference/blueprints/Mazda-MX-5-NC3/brakes-nc3rht.json' with {type:'json'};
+import nd115Brakes from '../../../../reference/blueprints/Mazda-MX-5-ND1-1.5/brakes.json' with {type:'json'};
+import nd120Brakes from '../../../../reference/blueprints/Mazda-MX-5-ND1-2.0/brakes.json' with {type:'json'};
+import nd215Brakes from '../../../../reference/blueprints/Mazda-MX-5-ND2-1.5/brakes.json' with {type:'json'};
+import nd220Brakes from '../../../../reference/blueprints/Mazda-MX-5-ND2-2.0/brakes.json' with {type:'json'};
+import nd315Brakes from '../../../../reference/blueprints/Mazda-MX-5-ND3-1.5/brakes.json' with {type:'json'};
+import nd320Brakes from '../../../../reference/blueprints/Mazda-MX-5-ND3-2.0/brakes.json' with {type:'json'};
+import ndBrakes from '../../../../reference/blueprints/Mazda-MX-5-ND/brakes.json' with {type:'json'};
+import nd12rBrakes from '../../../../reference/blueprints/Mazda-MX-5-ND3-12R/brakes.json' with {type:'json'};
+import nd1rfBrakes from '../../../../reference/blueprints/Mazda-MX-5-ND1-RF/brakes.json' with {type:'json'};
+import nd2rfBrakes from '../../../../reference/blueprints/Mazda-MX-5-ND2-RF/brakes.json' with {type:'json'};
+import nd3rfBrakes from '../../../../reference/blueprints/Mazda-MX-5-ND3-RF/brakes.json' with {type:'json'};
+import rx8Brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P/brakes.json' with {type:'json'};
+import zc31sBrakes from '../../../../reference/blueprints/Suzuki-Swift-ZC31S/brakes.json' with {type:'json'};
+import focusrsBrakes from '../../../../reference/blueprints/Ford-Focus-RS-Mk3/brakes.json' with {type:'json'};
+import a3rallyBrakes from '../../../../reference/blueprints/Audi-A3-Sportback-Rally/brakes.json' with {type:'json'};
+import prado14Brakes from '../../../../reference/blueprints/Toyota-Prado-150/brakes.json' with {type:'json'};
+import gtirBrakes from '../../../../reference/blueprints/Nissan-Pulsar-GTI-R/brakes.json' with {type:'json'};
+import wrxstiBrakes from '../../../../reference/blueprints/Subaru-WRX-STI-VA/brakes.json' with {type:'json'};
+import wrxBrakes from '../../../../reference/blueprints/Subaru-WRX-VA/brakes.json' with {type:'json'};
+import evo3Brakes from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-III/brakes.json' with {type:'json'};
+import broncoraptorBrakes from '../../../../reference/blueprints/Ford-Bronco-Raptor/brakes.json' with {type:'json'};
+import x7g07Brakes from '../../../../reference/blueprints/BMW-X7-G07/brakes.json' with {type:'json'};
+import e60535dBrakes from '../../../../reference/blueprints/BMW-E60-535d/brakes.json' with {type:'json'};
+import e87120iBrakes from '../../../../reference/blueprints/BMW-E87-120i/brakes.json' with {type:'json'};
+import f45tourerBrakes from '../../../../reference/blueprints/BMW-F45-218i/brakes.json' with {type:'json'};
+import f60jcwBrakes from '../../../../reference/blueprints/MINI-F60-JCW/brakes.json' with {type:'json'};
+import majesta04Brakes from '../../../../reference/blueprints/Toyota-Crown-Majesta-S180/brakes.json' with {type:'json'};
+import fit01Brakes from '../../../../reference/blueprints/Honda-Fit-GD3/brakes.json' with {type:'json'};
+import fit20Brakes from '../../../../reference/blueprints/Honda-Fit-GS4/brakes.json' with {type:'json'};
+import sedan05Brakes from '../../../../reference/blueprints/Toyota-Corolla-ZRE152R/brakes.json' with {type:'json'};
+import utility16Brakes from '../../../../reference/blueprints/Toyota-RAV4-2016/brakes.json' with {type:'json'};
+import crvBrakes from '../../../../reference/blueprints/Honda-CR-V-RM4/brakes.json' with {type:'json'};
+import city13Brakes from '../../../../reference/blueprints/Suzuki-Swift-ZC21S/brakes.json' with {type:'json'};
+import taycanBrakes from '../../../../reference/blueprints/Porsche-Taycan-Y1A/brakes.json' with {type:'json'};
+import hybrid12Brakes from '../../../../reference/blueprints/Toyota-Aqua/brakes.json' with {type:'json'};
+import nhw20Brakes from '../../../../reference/blueprints/Toyota-Prius-NHW20/brakes.json' with {type:'json'};
+import liftback10Brakes from '../../../../reference/blueprints/Toyota-Prius-ZVW30/brakes.json' with {type:'json'};
+import pickup15Brakes from '../../../../reference/blueprints/Toyota-Hilux-GUN126R/brakes.json' with {type:'json'};
+import van20Brakes from '../../../../reference/blueprints/Toyota-HiAce-H300/brakes.json' with {type:'json'};
+import hiace200Brakes from '../../../../reference/blueprints/Toyota-HiAce-H200/brakes.json' with {type:'json'};
+import containertruckBrakes from '../../../../reference/blueprints/Isuzu-NNR-45-150-Vanpack/brakes.json' with {type:'json'};
+import busBrakes from '../../../../reference/blueprints/Alexander-Dennis-Enviro200-11.5m/brakes.json' with {type:'json'};
+import fv2653Brakes from '../../../../reference/blueprints/FUSO-Shogun-FV2653J/brakes.json' with {type:'json'};
+import fp1640Brakes from '../../../../reference/blueprints/FUSO-Shogun-FP1640G/brakes.json' with {type:'json'};
+import tractorBrakes from '../../../../reference/blueprints/BCS-Strike-35-HY/brakes.json' with {type:'json'};
+import campervanBrakes from '../../../../reference/blueprints/Mercedes-Benz-Sprinter-W906/brakes.json' with {type:'json'};
+import logtruckBrakes from '../../../../reference/blueprints/FUSO-Shogun-FV2440T-6x4/brakes-logtruck.json' with {type:'json'};
+import stocktruckBrakes from '../../../../reference/blueprints/FUSO-Shogun-FV2440T-6x4/brakes-stocktruck.json' with {type:'json'};
+import milktruckBrakes from '../../../../reference/blueprints/FUSO-Shogun-FV2440T-6x4/brakes-milktruck.json' with {type:'json'};
+import monkey125Brakes from '../../../../reference/blueprints/Honda-Monkey-125/brakes.json' with {type:'json'};
+import mc22Brakes from '../../../../reference/blueprints/Honda-CBR250RR-MC22/brakes.json' with {type:'json'};
+import r1Brakes from '../../../../reference/blueprints/Yamaha-YZF-R1/brakes.json' with {type:'json'};
+import mt03Brakes from '../../../../reference/blueprints/Yamaha-MT-03/brakes.json' with {type:'json'};
+import sv650Brakes from '../../../../reference/blueprints/Suzuki-SV650/brakes.json' with {type:'json'};
+import gsxr750Brakes from '../../../../reference/blueprints/Suzuki-GSX-R750/brakes.json' with {type:'json'};
+import vstrom650Brakes from '../../../../reference/blueprints/Suzuki-V-Strom-650XT/brakes.json' with {type:'json'};
+import cf450srBrakes from '../../../../reference/blueprints/CFMOTO-450SR/brakes.json' with {type:'json'};
+import zx820rrBrakes from '../../../../reference/blueprints/ZXMOTO-820RR/brakes.json' with {type:'json'};
+import mtbBrakes from '../../../../reference/blueprints/Makara-29/brakes.json' with {type:'json'};
 import { lerp, clamp, damp, smooth } from '../math.mjs';
 import {factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace} from './wheel-fitment.mjs';
 
@@ -340,8 +462,9 @@ export function createPowertrain(context){
   }
 
   const CAR_SPECS={
-    mtb:mtbSpec(),
+    mtb:{...mtbSpec(),brakes:mtbBrakes},
     fv2653:{
+      brakes:fv2653Brakes,
       id:'fv2653',name:'三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）',tag:'三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）',cyl:6,drive:'rwd',
       ...commercialSpec('fv2653'),rig:trailers.fv2653,paintColor:0x2e577f,caliperColor:0x626878,rideLift:0,
       mass:26765,brakeForce:306000,cgHeight:1.32,maxSteer:.65,wdF:.32,bal:.05,rollF:.46,tire:1,heavySusp:true,
@@ -351,6 +474,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00265,suspK:648000,suspD:47800,travel:.24
     },
     fp1640:{
+      brakes:fp1640Brakes,
       id:'fp1640',name:'三菱扶桑 Shogun FP1640G（TMC 骨架半挂）',tag:'三菱扶桑 Shogun FP1640G（TMC 骨架半挂）',cyl:6,drive:'rwd',
       ...commercialSpec('fp1640'),rig:trailers.fp1640,paintColor:0xefe7ce,caliperColor:0x626878,rideLift:0,
       mass:21175,brakeForce:242000,cgHeight:1.24,maxSteer:.65,wdF:.34,bal:.05,rollF:.46,tire:1,heavySusp:true,
@@ -361,6 +485,7 @@ export function createPowertrain(context){
     },
     // 原型与市场见 CAR_PROTO。额定功率点换算为扭矩，中间点、滚动半径和底盘为仿真估值。
     x7g07:{
+      brakes:x7g07Brakes,
       id:'x7g07',name:'宝马 X7 xDrive30d（G07，2019）',tag:'宝马 X7 xDrive30d（G07，2019）',cyl:6,drive:'awd',
       // BMW 10/2018 pp. 5–6, DIN。扭矩平台外、底盘及 xDrive 分配为游戏标定。
       paintColor:0x47637a,caliperColor:0x636c74,rideLift:0,
@@ -373,6 +498,7 @@ export function createPowertrain(context){
       topSpeed:227/3.6,speedLimiterFade:.22,aeroDownforce:0,aeroDrag:.000495,suspK:62000,suspD:5580,travel:.19
     },
     e60535d:{
+      brakes:e60535dBrakes,
       id:'e60535d',name:'宝马 535d（E60 LCI，2007）',tag:'宝马 535d（E60 LCI，2007）',cyl:6,drive:'rwd',
       paintColor:0x34526a,caliperColor:0x636c74,rideLift:0,
       wheelbase:2.888,bodyLength:4.841,mass:1660,cgHeight:.54,wheelR:0.3212,tw:1.5695,axleTracks:[1.558,1.581],
@@ -384,6 +510,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000304,suspK:43400,suspD:4260,travel:.156
     },
     cl7:{
+      brakes:cl7Brakes,
       id:'cl7',name:'本田 Accord Euro-R（CL7，2006）',tag:'本田 Accord Euro-R（CL7，2006）',cyl:4,drive:'fwd',
       paintColor:0x386888,caliperColor:0x566067,rideLift:0,
       wheelbase:2.67,bodyLength:4.67,mass:1390,cgHeight:.50,wheelR:0.3058,tw:1.52,axleTracks:[1.52,1.52],
@@ -395,6 +522,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000302,suspK:46800,suspD:3900,travel:.14
     },
     r53:{
+      brakes:r53Brakes,
       id:'r53',name:'MINI Cooper S（R53，2004）',tag:'MINI Cooper S（R53，2004）',cyl:4,drive:'fwd',
       paintColor:0xb71c28,caliperColor:0x464d58,rideLift:0,
       wheelbase:2.467,bodyLength:3.655,mass:1140,cgHeight:.485,wheelR:0.3036,tw:1.4565,axleTracks:[1.453,1.46],
@@ -405,6 +533,7 @@ export function createPowertrain(context){
       topSpeed:222/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000301,suspK:41900,suspD:3500,travel:.125
     },
     e46330ci:{
+      brakes:e46330ciBrakes,
       id:'e46330ci',name:'宝马 330Ci（E46，2002）',tag:'宝马 330Ci（E46，2002）',cyl:6,drive:'rwd',
       paintColor:0x477699,caliperColor:0x5e6873,rideLift:0,
       wheelbase:2.725,bodyLength:4.488,mass:1400,cgHeight:.492,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
@@ -415,6 +544,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.00029,suspK:38600,suspD:3760,travel:.145
     },
     e46330cd:{
+      brakes:e46330cdBrakes,
       id:'e46330cd',name:'宝马 330Cd M Sport（E46，2004）',tag:'宝马 330Cd M Sport（E46，2004）',cyl:6,drive:'rwd',
       paintColor:0xa9b4b8,caliperColor:0x5e6873,rideLift:0,
       wheelbase:2.725,bodyLength:4.488,mass:1540,cgHeight:.509,wheelR:0.3102,tw:1.477,axleTracks:[1.471,1.483],
@@ -425,20 +555,22 @@ export function createPowertrain(context){
       torqueCurve:[[750,144],[1100,275],[1500,410],[3000,410],[3500,396],[4000,358.198],[4350,316],[4750,259],[4950,210]],
       topSpeed:242/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000275,suspK:40900,suspD:3960,travel:.145
     },
-    e46325i:e46Manual('e46325i','宝马 325i 三厢（E46，2001）','sedan',false,1410,240),
-    e46330i:e46Manual('e46330i','宝马 330i 三厢 M Sport（E46，2004）','sedan',true,1430,250),
-    e46325it:e46Manual('e46325it','宝马 325i 旅行版（E46，2001）','touring',false,1460,237),
-    e46330it:e46Manual('e46330it','宝马 330i 旅行版 M Sport（E46，2004）','touring',true,1500,250),
-    e46325ti:e46Manual('e46325ti','宝马 325ti Compact（E46，2001）','compact',false,1405,235),
-    e46325tilci:e46Manual('e46325tilci','宝马 325ti Compact M Sport（E46，2004）','compact',true,1405,235),
-    e46m3:e46M3('e46m3','宝马 M3 双门（E46，2004）',false),
+    e46325i:{...e46Manual('e46325i','宝马 325i 三厢（E46，2001）','sedan',false,1410,240),brakes:e46325iBrakes},
+    e46330i:{...e46Manual('e46330i','宝马 330i 三厢 M Sport（E46，2004）','sedan',true,1430,250),brakes:e46330iBrakes},
+    e46325it:{...e46Manual('e46325it','宝马 325i 旅行版（E46，2001）','touring',false,1460,237),brakes:e46325itBrakes},
+    e46330it:{...e46Manual('e46330it','宝马 330i 旅行版 M Sport（E46，2004）','touring',true,1500,250),brakes:e46330itBrakes},
+    e46325ti:{...e46Manual('e46325ti','宝马 325ti Compact（E46，2001）','compact',false,1405,235),brakes:e46325tiBrakes},
+    e46325tilci:{...e46Manual('e46325tilci','宝马 325ti Compact M Sport（E46，2004）','compact',true,1405,235),brakes:e46325tilciBrakes},
+    e46m3:{...e46M3('e46m3','宝马 M3 双门（E46，2004）',false),brakes:e46m3Brakes},
     e46330cicab:{
+      brakes:e46330cicabBrakes,
       ...e46Manual('e46330cicab','宝马 330Ci 敞篷 M Sport（E46，2004）','cabriolet',true,1600,247),
       wheelbase:2.725,bodyLength:4.488,final:3.07,reverseRatio:4.04*3.07,wdF:.495,rollF:.507,
       suspK:40100,suspD:4020,aeroDrag:.000329
     },
-    e46m3cab:e46M3('e46m3cab','宝马 M3 敞篷（E46，2004）',true),
+    e46m3cab:{...e46M3('e46m3cab','宝马 M3 敞篷（E46，2004）',true),brakes:e46m3cabBrakes},
     e82135i:{
+      brakes:e82135iBrakes,
       id:'e82135i',name:'宝马 135i（E82，2007）',tag:'宝马 135i（E82，2007）',cyl:6,drive:'rwd',
       paintColor:0xb63829,caliperColor:0x404b5d,rideLift:0,
       wheelbase:2.66,bodyLength:4.36,mass:1485,cgHeight:.50,wheelR:0.3074,tw:1.4835,axleTracks:[1.47,1.497],
@@ -450,6 +582,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000319,suspK:53600,suspD:4400,travel:.13
     },
     nb1:{
+      brakes:nb1Brakes,
       id:'nb1',name:'马自达 MX-5 RS（NB8C，1998）',tag:'马自达 MX-5 RS（NB8C，1998）',cyl:4,drive:'rwd',
       paintColor:0xc16232,caliperColor:0x626975,rideLift:0,
       wheelbase:2.27,bodyLength:3.96,mass:1030,cgHeight:.462,wheelR:0.282,tw:1.43,axleTracks:[1.42,1.44],
@@ -461,6 +594,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:24900,suspD:2400,travel:.17
     },
     nb8:{
+      brakes:nb8Brakes,
       id:'nb8',name:'马自达 MX-5 RS（NB8C，2002）',tag:'马自达 MX-5 RS（NB8C，2002）',cyl:4,drive:'rwd',
       paintColor:0x286359,caliperColor:0x626975,rideLift:0,
       wheelbase:2.27,bodyLength:3.96,mass:1080,cgHeight:.462,wheelR:0.289,tw:1.43,axleTracks:[1.42,1.44],
@@ -472,6 +606,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000346,suspK:26400,suspD:2530,travel:.17
     },
     nc1:{
+      brakes:nc1Brakes,
       id:'nc1',name:'马自达 MX-5 NC1 RS（NCEC，2005）',tag:'马自达 MX-5 NC1 RS（NCEC，2005）',cyl:4,drive:'rwd',
       paintColor:0xa5acb4,caliperColor:0x484f5a,rideLift:0,
       wheelbase:2.33,bodyLength:3.995,mass:1100,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
@@ -483,6 +618,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:28500,suspD:2700,travel:.173
     },
     nc2:{
+      brakes:nc2Brakes,
       id:'nc2',name:'马自达 MX-5 NC2 RS（NCEC，2009）',tag:'马自达 MX-5 NC2 RS（NCEC，2009）',cyl:4,drive:'rwd',
       paintColor:0xeab325,caliperColor:0x484f5a,rideLift:0,
       wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
@@ -494,6 +630,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
     },
     nc:{
+      brakes:ncBrakes,
       id:'nc',name:'马自达 MX-5 NC3 RS（NCEC，2014）',tag:'马自达 MX-5 NC3 RS（NCEC，2014）',cyl:4,drive:'rwd',
       paintColor:0x638bb3,caliperColor:0x484f5a,rideLift:0,
       wheelbase:2.33,bodyLength:4.02,mass:1120,cgHeight:.463,wheelR:0.3014,tw:1.4925,axleTracks:[1.49,1.495],
@@ -504,18 +641,19 @@ export function createPowertrain(context){
       torqueCurve:ncTorqueCurve(false),
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000338,suspK:29300,suspD:2760,travel:.173
     },
-    nd115:mx5ND('nd115',1,1.5,2015,990),
-    nd120:mx5ND('nd120',1,2.0,2016,1033),
-    nd215:mx5ND('nd215',2,1.5,2019,990),
-    nd220:mx5ND('nd220',2,2.0,2021,1058),
-    nd315:mx5ND('nd315',3,1.5,2024,1010),
-    nd320:mx5ND('nd320',3,2.0,2026,1064),
-    nd:mx5ND('nd',3,2.0,2025,1070),
-    nd12r:mx5ND('nd12r',3,2.0,2025,1050),
-    nd1rf:mx5ND('nd1rf',1,2.0,2016,1100,true),
-    nd2rf:mx5ND('nd2rf',2,2.0,2018,1100,true),
-    nd3rf:mx5ND('nd3rf',3,2.0,2024,1110,true),
+    nd115:{...mx5ND('nd115',1,1.5,2015,990),brakes:nd115Brakes},
+    nd120:{...mx5ND('nd120',1,2.0,2016,1033),brakes:nd120Brakes},
+    nd215:{...mx5ND('nd215',2,1.5,2019,990),brakes:nd215Brakes},
+    nd220:{...mx5ND('nd220',2,2.0,2021,1058),brakes:nd220Brakes},
+    nd315:{...mx5ND('nd315',3,1.5,2024,1010),brakes:nd315Brakes},
+    nd320:{...mx5ND('nd320',3,2.0,2026,1064),brakes:nd320Brakes},
+    nd:{...mx5ND('nd',3,2.0,2025,1070),brakes:ndBrakes},
+    nd12r:{...mx5ND('nd12r',3,2.0,2025,1050),brakes:nd12rBrakes},
+    nd1rf:{...mx5ND('nd1rf',1,2.0,2016,1100,true),brakes:nd1rfBrakes},
+    nd2rf:{...mx5ND('nd2rf',2,2.0,2018,1100,true),brakes:nd2rfBrakes},
+    nd3rf:{...mx5ND('nd3rf',3,2.0,2024,1110,true),brakes:nd3rfBrakes},
     gti7:{
+      brakes:gti7Brakes,
       id:'gti7',name:'大众 Golf GTI（Mk7，2013）',tag:'大众 Golf GTI（Mk7，2013）',cyl:4,drive:'fwd',
       paintColor:0xe0e3e7,caliperColor:0xd01c24,rideLift:0,
       wheelbase:2.631,bodyLength:4.268,mass:1306,cgHeight:.50,wheelR:0.3102,tw:1.527,axleTracks:[1.538,1.516],
@@ -528,6 +666,7 @@ export function createPowertrain(context){
     },
     // 2014 欧规五门 6MT。前偏分配与中央耦合器近似第五代 4MOTION 的带载状态。
     golf7r:{
+      brakes:golf7rBrakes,
       id:'golf7r',name:'大众 Golf R（Mk7，2014）',tag:'大众 Golf R（Mk7，2014）',cyl:4,drive:'awd',
       paintColor:0x2353ae,caliperColor:0x262a30,rideLift:0,
       wheelbase:2.63,bodyLength:4.276,mass:1431,cgHeight:.497,wheelR:.3116,tw:1.528,axleTracks:[1.541,1.515],
@@ -542,6 +681,7 @@ export function createPowertrain(context){
     },
     // 欧规 2016 Focus RS。按持续扭矩标定，中央耦合与后桥限滑近似带载四驱。
     focusrs:{
+      brakes:focusrsBrakes,
       id:'focusrs',name:'福特 福克斯 RS（Mk3，2016）',tag:'福特 福克斯 RS（Mk3，2016）',cyl:4,drive:'awd',
       paintColor:0x129de2,caliperColor:0x188ace,rideLift:0,
       wheelbase:2.647,bodyLength:4.39,mass:1524,cgHeight:.51,wheelR:.317,tw:1.5515,axleTracks:[1.564,1.539],
@@ -553,6 +693,7 @@ export function createPowertrain(context){
       topSpeed:266/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:.000319,suspK:55100,suspD:4380,travel:.125
     },
     prado14:{
+      brakes:prado14Brakes,
       id:'prado14',name:'丰田 Land Cruiser Prado TZ（J150，2014）',tag:'丰田 Land Cruiser Prado TZ（J150，2014）',cyl:6,drive:'awd',
       paintColor:0xddd2b8,caliperColor:0x525761,rideLift:0,
       wheelbase:2.79,bodyLength:4.76,mass:2170,cgHeight:.74,wheelR:0.3796,tw:1.59,axleTracks:[1.59,1.59],
@@ -563,11 +704,12 @@ export function createPowertrain(context){
       torqueCurve:[[700,137],[1600,266],[2750,337],[3850,364],[4400,380],[5100,360],[5600,346.158],[6000,300],[6200,264]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000543,suspK:43200,suspD:4950,travel:.214
     },
-    dc5:integraTypeR('dc5',false),
-    dc5fl:integraTypeR('dc5fl',true),
+    dc5:{...integraTypeR('dc5',false),brakes:dc5Brakes},
+    dc5fl:{...integraTypeR('dc5fl',true),brakes:dc5flBrakes},
     // 日规 ABA-DC5 Type S，带空调、无天窗，普通开式前差速器。
     // https://www.honda.co.jp/auto-archive/integra/3door/2006/grade-data/
     dc5s:{
+      brakes:dc5sBrakes,
       id:'dc5s',name:'本田 Integra Type S（DC5，2004）',tag:'本田 Integra Type S（DC5，2004）',cyl:4,drive:'fwd',
       paintColor:0xcc6936,caliperColor:0x8c9397,rideLift:0,
       wheelbase:2.57,bodyLength:4.385,mass:1200,cgHeight:.495,wheelR:.3058,tw:1.485,axleTracks:[1.485,1.485],
@@ -584,6 +726,7 @@ export function createPowertrain(context){
       travel:.129,rearTravel:.137,steerRate:23
     },
     eg6:{
+      brakes:eg6Brakes,
       id:'eg6',name:'本田 Civic SiR（EG6，1993）',tag:'本田 Civic SiR（EG6，1993）',cyl:4,drive:'fwd',
       paintColor:0x168b94,caliperColor:0x595c62,rideLift:0,
       wheelbase:2.57,bodyLength:4.07,mass:1040,cgHeight:.477,wheelR:0.2912,tw:1.47,axleTracks:[1.475,1.465],
@@ -595,6 +738,7 @@ export function createPowertrain(context){
     },
     // RNN14 RA 5MT. Intermediate torque samples, chassis and differential settings are estimates.
     gtir:{
+      brakes:gtirBrakes,
       id:'gtir',name:'日产 Pulsar GTI-R（RNN14，1991）',tag:'日产 Pulsar GTI-R（RNN14，1991）',cyl:4,drive:'awd',
       paintColor:0x485361,caliperColor:0x545762,rideLift:0,
       wheelbase:2.43,bodyLength:3.975,mass:1220,cgHeight:.51,wheelR:.2948,tw:1.4275,axleTracks:[1.44,1.415],
@@ -606,6 +750,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00041,suspK:43000,suspD:3450,travel:.156
     },
     evo3:{
+      brakes:evo3Brakes,
       id:'evo3',name:'三菱 Lancer Evolution III GSR（CE9A，1995）',tag:'三菱 Lancer Evolution III GSR（CE9A，1995）',cyl:4,drive:'awd',
       paintColor:0xe4c734,caliperColor:0x545762,rideLift:0,
       wheelbase:2.51,bodyLength:4.31,mass:1260,cgHeight:.503,wheelR:0.3066,tw:1.47,axleTracks:[1.47,1.47],
@@ -617,6 +762,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000377,suspK:51800,suspD:3940,travel:.148
     },
     e87120i:{
+      brakes:e87120iBrakes,
       id:'e87120i',name:'宝马 120i（E87 LCI，2007）',tag:'宝马 120i（E87 LCI，2007）',cyl:4,drive:'rwd',
       paintColor:0x778692,caliperColor:0x63696d,rideLift:0,
       wheelbase:2.66,bodyLength:4.239,mass:1300,cgHeight:.507,wheelR:0.309,tw:1.4905,axleTracks:[1.484,1.497],
@@ -627,6 +773,7 @@ export function createPowertrain(context){
       topSpeed:224/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.000279,suspK:33900,suspD:3380,travel:.15
     },
     r1:{
+      brakes:r1Brakes,
       ...motorcycleSpec('r1'),name:'雅马哈 YZF-R1（2026）',tag:'雅马哈 YZF-R1（2026）',
       paintColor:0x1842bd,accentColor:0x91bdeb,caliperColor:0x343844,wdF:.535,cgHeight:.59,
       gears:[2.600,2.176,1.842,1.578,1.380,1.250],final:1.634*2.562,
@@ -635,6 +782,7 @@ export function createPowertrain(context){
       topSpeed:299/3.6,speedLimiter:true,speedLimiterFade:.25,aeroDrag:.00015
     },
     cf450sr:{
+      brakes:cf450srBrakes,
       ...motorcycleSpec('cf450sr'),name:'春风 450SR（2022）',tag:'春风 450SR（2022）',cyl:2,
       paintColor:0xe5ebef,accentColor:0x00abb7,caliperColor:0x3c4147,wdF:.515,cgHeight:.56,tire:5,
       suspK:16800,suspD:1020,travel:.12,gears:[2.929,2.056,1.619,1.333,1.154,1.037],final:2.029*41/14,
@@ -643,6 +791,7 @@ export function createPowertrain(context){
       topSpeed:190/3.6,aeroDrag:.000155
     },
     zx820rr:{
+      brakes:zx820rrBrakes,
       ...motorcycleSpec('zx820rr'),name:'张雪机车 820RR',tag:'张雪机车 820RR',cyl:3,
       paintColor:0xc92d23,accentColor:0xf6efe1,caliperColor:0x393c44,wdF:.525,cgHeight:.575,
       gears:[2.375,1.889,1.571,1.348,1.174,1.040],final:1.878*2.8,
@@ -651,6 +800,7 @@ export function createPowertrain(context){
       topSpeed:280/3.6,aeroDrag:.000129
     },
     mt03:{
+      brakes:mt03Brakes,
       // MT-03 ABS
       ...motorcycleSpec('mt03'),name:'雅马哈 MT-03 ABS',tag:'雅马哈 MT-03 ABS',
       paintColor:0x162b58,accentColor:0x3887f2,cgHeight:.60,wdF:.50,
@@ -660,6 +810,7 @@ export function createPowertrain(context){
       topSpeed:177/3.6,aeroDrag:.000194
     },
     monkey125:{
+      brakes:monkey125Brakes,
       // Monkey 125
       ...motorcycleSpec('monkey125'),name:'本田 Monkey 125',tag:'本田 Monkey 125',
       paintColor:0xffbf18,accentColor:0xb42e24,cyl:1,tire:4,cgHeight:.59,wdF:.45,maxSteer:.66,
@@ -669,6 +820,7 @@ export function createPowertrain(context){
       topSpeed:98/3.6,aeroDrag:.000237
     },
     mc22:{
+      brakes:mc22Brakes,
       // CBR250RR MC22
       ...motorcycleSpec('mc22'),name:'本田 CBR250RR（MC22）',tag:'本田 CBR250RR（MC22）',
       paintColor:0xf1efe5,accentColor:0xbc2826,cgHeight:.55,wdF:.52,tire:5,
@@ -679,6 +831,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,aeroDrag:.000146
     },
     sv650:{
+      brakes:sv650Brakes,
       // SV650 ABS
       ...motorcycleSpec('sv650'),name:'铃木 SV650 ABS（2025）',tag:'铃木 SV650 ABS（2025）',
       maxRpm:10700,redline:10200,shiftUp:9650,shiftDn:4000,launchRpm:3900,
@@ -686,6 +839,7 @@ export function createPowertrain(context){
       topSpeed:205/3.6,aeroDrag:.000223
     },
     gsxr750:{
+      brakes:gsxr750Brakes,
       // GSX-R750
       ...motorcycleSpec('gsxr750'),name:'铃木 GSX-R750（2025）',tag:'铃木 GSX-R750（2025）',
       maxRpm:14800,redline:14300,shiftUp:13900,shiftDn:5600,launchRpm:6200,
@@ -693,6 +847,7 @@ export function createPowertrain(context){
       topSpeed:280/3.6,aeroDrag:.000139
     },
     vstrom650:{
+      brakes:vstrom650Brakes,
       // V-Strom 650XT
       ...motorcycleSpec('vstrom650'),name:'铃木 V-Strom 650XT（2025）',tag:'铃木 V-Strom 650XT（2025）',
       maxRpm:10500,redline:10000,shiftUp:9250,shiftDn:3800,launchRpm:3700,
@@ -700,6 +855,7 @@ export function createPowertrain(context){
       topSpeed:190/3.6,aeroDrag:.000263
     },
     vipervx:{
+      brakes:vipervxBrakes,
       id:'vipervx',name:'道奇 Viper GTS（VX I，2013）',tag:'道奇 Viper GTS（VX I，2013）',cyl:10,drive:'rwd',
       caliperColor:0xc72220,rideLift:0,caliperArc:[[Math.PI/2,.50],[-Math.PI/2,.42]],
       wheelbase:2.51,bodyLength:4.463,mass:1556,brakeForce:29200,cgHeight:.46,wheelR:.348,maxSteer:.51,
@@ -714,6 +870,7 @@ export function createPowertrain(context){
       suspK:119000,suspD:6300,travel:.105
     },
     c6z06:{
+      brakes:c6z06Brakes,
       id:'c6z06',name:'雪佛兰 Corvette C6 Z06（2006）',tag:'雪佛兰 Corvette C6 Z06（2006）',cyl:8,drive:'rwd',
       // 原型：Chevrolet Corvette C6 Z06（LS7 7.0L V8，505 hp/637 N·m，1421 kg，6MT，275/325）
       paintColor:0x265d96,caliperColor:0xe5392e,rideLift:0,
@@ -734,6 +891,7 @@ export function createPowertrain(context){
       suspK:130000,suspD:6400,travel:.10
     },
     f458italia:{
+      brakes:f458italiaBrakes,
       id:'f458italia',name:'法拉利 458 Italia（2009）',tag:'法拉利 458 Italia（2009）',cyl:8,drive:'rwd',
       paintColor:0xc8201d,caliperColor:0xf5c542,rideLift:0,
       wheelbase:2.65,bodyLength:4.527,mass:1485,brakeForce:30000,cgHeight:.45,wheelR:.335,maxSteer:.55,wdF:.42,bal:.03,tw:1.639,axleTracks:[1.672,1.606],rollF:.5,
@@ -750,6 +908,7 @@ export function createPowertrain(context){
       suspK:95000,suspD:5900,travel:.11
     },
     f458speciale:{
+      brakes:f458specialeBrakes,
       id:'f458speciale',name:'法拉利 458 Speciale（2013）',tag:'法拉利 458 Speciale（2013）',cyl:8,drive:'rwd',
       // F136 4.5L V8，605 PS/445 kW @9000，540 N·m @6000，1395 kg，7DCT。
       paintColor:0xd9231f,caliperColor:0xf5c542,rideLift:0,
@@ -767,6 +926,7 @@ export function createPowertrain(context){
       suspK:120000,suspD:6200,travel:.10
     },
     a3rally:{
+      brakes:a3rallyBrakes,
       id:'a3rally',name:'奥迪 A3 Sportback 拉力版（2024）',tag:'奥迪 A3 Sportback 拉力版（2024）',cyl:4,drive:'awd',
       paintColor:0xf2f4f7,accentColor:0xd92626,caliperColor:0xe5392e,rideLift:0,
       // 原型：Audi A3 Sportback 拉力版（《飞驰人生3》电影车，懂车帝/新浪实车拆解口径）：
@@ -790,6 +950,7 @@ export function createPowertrain(context){
     },
     // 日规 ABA-VB23，前期 M Sport。尺寸、齿比、峰值及估值见 reference/blueprints/BMW-E90-323i。
     e90323:{
+      brakes:e90323Brakes,
       id:'e90323',name:'宝马 323i M Sport（E90，2007）',tag:'宝马 323i M Sport（E90，2007）',cyl:6,drive:'rwd',
       paintColor:0xe9eae7,caliperColor:0x686f76,rideLift:.004,
       wheelbase:2.76,bodyLength:4.525,mass:1510,cgHeight:.48,wheelR:.313,tw:1.5075,axleTracks:[1.5,1.515],
@@ -800,6 +961,7 @@ export function createPowertrain(context){
       topSpeed:180/3.6,aeroDownforce:0,speedLimiterFade:.25,aeroDrag:.0003,suspK:46700,suspD:3950,travel:.127
     },
     e90:{
+      brakes:e90Brakes,
       id:'e90',name:'宝马 335i M Sport（E90，2007）',tag:'宝马 335i M Sport（E90，2007）',cyl:6,drive:'rwd',
       paintColor:0x70828f,caliperColor:0xd8a63c,rideLift:.015,
       // 原型：2007–2008 BMW E90 335i M Sport 四门前期型（N54B30 3.0L 双涡轮直六，225 kW/306 PS @5800，400 N·m @1300–5000，欧规整备 1610 kg / 自排约 1615 kg）。
@@ -821,6 +983,7 @@ export function createPowertrain(context){
       suspK:68000,suspD:4900,travel:.11
     },
     m3g80:{
+      brakes:m3g80Brakes,
       id:'m3g80',name:'宝马 M3 Competition（G80，2021）',tag:'宝马 M3 Competition（G80，2021）',cyl:6,drive:'rwd',
       // 原型：BMW M3 Competition（G80，S58B30T0 3.0T 双涡轮，375 kW/510 PS @6250，650 N·m @2750–5500，8AT，1730 kg）
       paintColor:0x2f6b4f,caliperColor:0xe5392e,rideLift:.01,
@@ -842,6 +1005,7 @@ export function createPowertrain(context){
       suspK:78000,suspD:5600,travel:.10
     },
     sq7:{
+      brakes:sq7Brakes,
       id:'sq7',name:'奥迪 SQ7 TDI（4M，2017）',tag:'奥迪 SQ7 TDI（4M，2017）',cyl:8,drive:'awd',
       // 德规七座 EU 2405 kg 减去驾驶员及行李 75 kg。电动压气机助力计入低转扭矩和增压响应。
       paintColor:0x2148aa,caliperColor:0x343639,rideLift:0,
@@ -856,6 +1020,7 @@ export function createPowertrain(context){
       suspK:73000,suspD:5400,travel:.15
     },
     x6mf96:{
+      brakes:x6mf96Brakes,
       id:'x6mf96',name:'宝马 X6 M Competition（F96 LCI，2023）',tag:'宝马 X6 M Competition（F96 LCI，2023）',cyl:8,drive:'awd',
       // BMW F96 LCI 欧规：DIN 整备质量 2370 kg（EU 含 75 kg 驾驶员为 2445 kg）；原厂限速 250 km/h。
       // 4.395 L V8：460 kW @6000 rpm，750 N·m @1800–5800 rpm。48V 助力并入动力响应。
@@ -872,6 +1037,7 @@ export function createPowertrain(context){
       suspK:79000,suspD:5700,travel:.135
     },
     taycan:{
+      brakes:taycanBrakes,
       id:'taycan',name:'保时捷 Taycan（2020）',tag:'保时捷 Taycan（2020）',cyl:0,electric:true,drive:'awd',
       // 原型：Porsche Taycan（双电机四驱，按 Turbo GT 原厂输出标定，见下扭矩曲线注释）
       paintColor:0xeef4f8,caliperColor:0x22d3ee,rideLift:0,
@@ -892,6 +1058,7 @@ export function createPowertrain(context){
       suspK:94000,suspD:6800,travel:.10
     },
     broncoraptor:{
+      brakes:broncoraptorBrakes,
       id:'broncoraptor',name:'福特 Bronco Raptor（2022）',tag:'福特 Bronco Raptor（2022）',cyl:6,drive:'awd',
       paintColor:0xc9963b,accentColor:0x22262b,caliperColor:0xf59e0b,rideLift:.075,
       bodyCenterZ:-.1337, // 平面碰撞盒中心取前杠 +2.292 m 与备胎外缘 −2.5594 m 的中点。
@@ -914,6 +1081,7 @@ export function createPowertrain(context){
     // 2014.08 日规 VA，尺寸与传动出处见 reference/blueprints/Subaru-WRX*-VA。
     // 厂方峰值之间按曲线估算。底盘、滚动半径、差速锁止和增压响应为模拟值。
     wrxsti:{
+      brakes:wrxstiBrakes,
       id:'wrxsti',name:'斯巴鲁 WRX STI Type S（VAB，2014）',tag:'斯巴鲁 WRX STI Type S（VAB，2014）',cyl:4,drive:'awd',
       paintColor:0x255fb8,rideLift:0,
       wheelbase:2.650,bodyLength:4.595,mass:1490,brakeForce:23700,cgHeight:.49,wheelR:.318,maxSteer:.60,
@@ -928,6 +1096,7 @@ export function createPowertrain(context){
       suspK:51300,suspD:4150,travel:.135
     },
     wrx:{
+      brakes:wrxBrakes,
       id:'wrx',name:'斯巴鲁 WRX S4 2.0GT-S（VAG，2014）',tag:'斯巴鲁 WRX S4 2.0GT-S（VAG，2014）',cyl:4,drive:'awd',
       paintColor:0x96acbb,rideLift:0,
       wheelbase:2.650,bodyLength:4.595,mass:1540,brakeForce:22900,cgHeight:.50,wheelR:.321,maxSteer:.60,
@@ -942,9 +1111,10 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00033,
       suspK:42700,suspD:3960,travel:.15
     },
-    ep3:civicEP3('ep3','本田思域 Type R（EP3 前期，2001）'),
-    ep3fl:civicEP3('ep3fl','本田思域 Type R（EP3 后期，2004）'),
+    ep3:{...civicEP3('ep3','本田思域 Type R（EP3 前期，2001）'),brakes:ep3Brakes},
+    ep3fl:{...civicEP3('ep3fl','本田思域 Type R（EP3 后期，2004）'),brakes:ep3flBrakes},
     fd2:{
+      brakes:fd2Brakes,
       id:'fd2',name:'本田思域 Type R（FD2，2007）',tag:'本田思域 Type R（FD2，2007）',cyl:4,drive:'fwd',
       // ABA-FD2 6MT, air-conditioned. See reference/blueprints/Honda-Civic-FD2.
       paintColor:0xf3efe3,caliperColor:0xc62a27,rideLift:0,
@@ -956,12 +1126,13 @@ export function createPowertrain(context){
       torqueCurve:[[900,90],[2400,153],[4000,179],[5400,186],[5800,205],[6100,215],[7100,210],[8000,197.54],[8400,177],[8600,155]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000309,suspK:56500,suspD:3980,travel:.11
     },
-    ek9:civicEK9('ek9','本田思域 Type R（EK9 前期，1997）',4.18,1070),
-    ek9race:civicEK9('ek9race','本田思域 Type R（EK9 前期 轻量版，1997）',4.18,1040),
-    ek9fl:civicEK9('ek9fl','本田思域 Type R（EK9 后期，1998）',4.185,1070),
-    ek9flrace:civicEK9('ek9flrace','本田思域 Type R（EK9 后期 轻量版，1998）',4.185,1040),
-    ek9rx:civicEK9('ek9rx','本田思域 Type R・X（EK9 后期，1999）',4.185,1070),
+    ek9:{...civicEK9('ek9','本田思域 Type R（EK9 前期，1997）',4.18,1070),brakes:ek9Brakes},
+    ek9race:{...civicEK9('ek9race','本田思域 Type R（EK9 前期 轻量版，1997）',4.18,1040),brakes:ek9raceBrakes},
+    ek9fl:{...civicEK9('ek9fl','本田思域 Type R（EK9 后期，1998）',4.185,1070),brakes:ek9flBrakes},
+    ek9flrace:{...civicEK9('ek9flrace','本田思域 Type R（EK9 后期 轻量版，1998）',4.185,1040),brakes:ek9flraceBrakes},
+    ek9rx:{...civicEK9('ek9rx','本田思域 Type R・X（EK9 后期，1999）',4.185,1070),brakes:ek9rxBrakes},
     s2000:{
+      brakes:s2000Brakes,
       id:'s2000',name:'本田 S2000（AP1，1999）',tag:'本田 S2000（AP1，1999）',cyl:4,drive:'rwd',
       paintColor:0xe8b735,caliperColor:0x818890,
       // 原型：Honda S2000（AP1，日规 1999，F20C 2.0L 自吸，250 PS/22.2 kgf·m）
@@ -981,6 +1152,7 @@ export function createPowertrain(context){
       suspK:30500,suspD:2850,travel:.185
     },
     na6:{
+      brakes:na6Brakes,
       id:'na6',name:'马自达 MX-5 Roadster 1.6（NA6CE，1989）',tag:'马自达 MX-5 Roadster 1.6（NA6CE，1989）',cyl:4,drive:'rwd',
       paintColor:0xd33f34,caliperColor:0x818890,
       // 1989 NA6CE 5MT。按游戏配置保留开放式后桥（不设 diff），与日规目录的限滑配置有别。
@@ -995,6 +1167,7 @@ export function createPowertrain(context){
       suspK:17500,suspD:1940,travel:.235
     },
     na8:{
+      brakes:na8Brakes,
       id:'na8',name:'马自达 MX-5 Roadster Spec V（NA8C，1993）',tag:'马自达 MX-5 Roadster Spec V（NA8C，1993）',cyl:4,drive:'rwd',
       paintColor:0x285345,caliperColor:0x818890,
       // 1993.09 日规 E-NA8C V Special 五速，BP-ZE (RS)，原厂后桥 LSD，锁止比例为仿真估计。
@@ -1013,6 +1186,7 @@ export function createPowertrain(context){
       suspK:18500,suspD:2050,travel:.235
     },
     gryaris:{
+      brakes:gryarisBrakes,
       id:'gryaris',name:'丰田 GR Yaris Circuit Pack（2020）',tag:'丰田 GR Yaris Circuit Pack（2020）',cyl:3,drive:'awd',
       // 原型：Toyota GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T 三缸涡轮，6MT）
       paintColor:0xf2eee6,caliperColor:0xcd2725,rideLift:0,
@@ -1032,6 +1206,7 @@ export function createPowertrain(context){
     },
     // 2012.04 日规 86 GT Limited，DBA-ZN6。详见 reference/blueprints/Toyota-GT86。
     gt86:{
+      brakes:gt86Brakes,
       id:'gt86',name:'丰田 86 GT Limited（ZN6，2012）',tag:'丰田 86 GT Limited（ZN6，2012）',cyl:4,drive:'rwd',
       paintColor:0xe66e24,caliperColor:0x94999f,rideLift:0,
       wheelbase:2.570,bodyLength:4.240,mass:1230,brakeForce:19800,cgHeight:.46,wheelR:.31265,maxSteer:.56,wdF:.53,bal:.04,tw:1.530,axleTracks:[1.520,1.540],rollF:.54,
@@ -1046,6 +1221,7 @@ export function createPowertrain(context){
     },
     // 2021.10 日规 GR86 RZ，3BA-ZN8。详见 reference/blueprints/Toyota-GR86。
     gr86:{
+      brakes:gr86Brakes,
       id:'gr86',name:'丰田 GR86 RZ（ZN8，2021）',tag:'丰田 GR86 RZ（ZN8，2021）',cyl:4,drive:'rwd',
       paintColor:0xca242b,caliperColor:0x9b9fa4,rideLift:0,
       wheelbase:2.575,bodyLength:4.265,mass:1270,brakeForce:20800,cgHeight:.46,wheelR:.3146,maxSteer:.56,wdF:.53,bal:.04,tw:1.535,axleTracks:[1.520,1.550],rollF:.54,
@@ -1062,6 +1238,7 @@ export function createPowertrain(context){
     },
     // 2007 US Cayman 2.7, G87.01 五速手动。245 SAE hp ≈ 248 PS，201 lb-ft ≈ 273 N·m。
     cayman98727:{
+      brakes:cayman98727Brakes,
       id:'cayman98727',name:'保时捷 Cayman 2.7（987，2007）',tag:'保时捷 Cayman 2.7（987，2007）',cyl:6,drive:'rwd',
       paintColor:0xce2925,caliperColor:0x373e45,rideLift:0,
       wheelbase:2.415,bodyLength:4.372,mass:1300,brakeForce:21200,cgHeight:.445,wheelR:.3275,maxSteer:.54,
@@ -1074,6 +1251,7 @@ export function createPowertrain(context){
     },
     // 2006 US Cayman S, 295 SAE hp (299 PS), 45:55 static load.
     cayman987:{
+      brakes:cayman987Brakes,
       id:'cayman987',name:'保时捷 Cayman S（987，2006）',tag:'保时捷 Cayman S（987，2006）',cyl:6,drive:'rwd',
       paintColor:0xbfc3c6,caliperColor:0xce2226,rideLift:0,
       wheelbase:2.415,bodyLength:4.372,mass:1340,brakeForce:22500,cgHeight:.445,wheelR:.3346,maxSteer:.54,wdF:.45,bal:.035,tw:1.507,axleTracks:[1.486,1.528],rollF:.47,
@@ -1086,6 +1264,7 @@ export function createPowertrain(context){
     },
     // 2003.04 日规 LA-SE3P。13B-MSP 的两只转子每轴转合计点火两次。
     rx8:{
+      brakes:rx8Brakes,
       id:'rx8',name:'马自达 RX-8 Type S（SE3P，2003）',tag:'马自达 RX-8 Type S（SE3P，2003）',rotors:2,drive:'rwd',
       paintColor:0xbd202b,caliperColor:0x8c9096,rideLift:0,
       wheelbase:2.700,bodyLength:4.435,mass:1310,brakeForce:21100,cgHeight:.465,wheelR:.32985,maxSteer:.56,wdF:.50,bal:.04,tw:1.5025,axleTracks:[1.500,1.505],rollF:.52,
@@ -1101,6 +1280,7 @@ export function createPowertrain(context){
     // Hybrids use combined torque curves and close virtual ratios for the power split.
     // 原型参考：Toyota Aqua 2012
     hybrid12:{
+      brakes:hybrid12Brakes,
       id:'hybrid12',name:'丰田 Aqua S（NHP10，2012）',tag:'丰田 Aqua S（NHP10，2012）',cyl:4,drive:'fwd',
       paintColor:0x42bed0,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.55,bodyLength:3.995,mass:1080,brakeForce:13700,cgHeight:.48,wheelR:.302,maxSteer:.58,wdF:.6,bal:.04,tw:1.4775,axleTracks:[1.480,1.475],rollF:.61,
@@ -1112,6 +1292,7 @@ export function createPowertrain(context){
     },
     // 日规 2003 Prius S。82 kW 为系统功率，以下是混动等效曲线和模拟速比。
     nhw20:{
+      brakes:nhw20Brakes,
       id:'nhw20',name:'丰田 Prius S 二代（NHW20，2003）',tag:'丰田 Prius S 二代（NHW20，2003）',cyl:4,drive:'fwd',
       paintColor:0x91b6c9,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.7,bodyLength:4.445,mass:1250,brakeForce:15500,cgHeight:.5,wheelR:.304,maxSteer:.56,wdF:.6,bal:.04,tw:1.4925,axleTracks:[1.505,1.480],rollF:.61,
@@ -1123,6 +1304,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Toyota Prius 2010
     liftback10:{
+      brakes:liftback10Brakes,
       id:'liftback10',name:'丰田 Prius S 三代（ZVW30，2010）',tag:'丰田 Prius S 三代（ZVW30，2010）',cyl:4,drive:'fwd',
       paintColor:0xe5e9ed,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.7,bodyLength:4.46,mass:1380,brakeForce:17000,cgHeight:.5,wheelR:.311,maxSteer:.55,wdF:.6,bal:.04,tw:1.5225,axleTracks:[1.525,1.520],rollF:.6,
@@ -1134,6 +1316,7 @@ export function createPowertrain(context){
     },
     // 原型参考：日规 Swift ZC21S 及 Swift Sport ZC31S
     city13:{
+      brakes:city13Brakes,
       id:'city13',name:'铃木 Swift 1.5 XS（ZC21S，2004）',tag:'铃木 Swift 1.5 XS（ZC21S，2004）',cyl:4,drive:'fwd',
       paintColor:0xe9b230,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.39,bodyLength:3.755,mass:1020,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.465,axleTracks:[1.47,1.46],rollF:.62,
@@ -1144,6 +1327,7 @@ export function createPowertrain(context){
       topSpeed:170/3.6,aeroDownforce:0,aeroDrag:.00039,suspK:24400,suspD:2510,travel:.15
     },
     zc31s:{
+      brakes:zc31sBrakes,
       id:'zc31s',name:'铃木 Swift Sport（ZC31S，2005）',tag:'铃木 Swift Sport（ZC31S，2005）',cyl:4,drive:'fwd',
       paintColor:0xffcb16,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.39,bodyLength:3.765,mass:1060,brakeForce:12900,cgHeight:.51,wheelR:.293,maxSteer:.58,wdF:.62,bal:.04,tw:1.455,axleTracks:[1.46,1.45],rollF:.62,
@@ -1156,6 +1340,7 @@ export function createPowertrain(context){
     // 本田 Fit 四代日规 1496 cm³ FF。原厂规格、外形与取点见 reference/blueprints/Honda-Fit-GD3/docs/。
     // 原型参考：Honda Fit 1.5W（CBA-GD3，2004）
     fit01:{
+      brakes:fit01Brakes,
       id:'fit01',name:'本田 Fit 1.5W（GD3，2004）',tag:'本田 Fit 1.5W（GD3，2004）',cyl:4,drive:'fwd',
       paintColor:0x7fa08e,caliperColor:0x73787a,rideLift:0,
       // 1.5W 和 1.5S 共用的 15 英寸选装轮组，按该列的轮距定位。
@@ -1168,6 +1353,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Honda Fit 1.5 RS（DBA-GE8，2007）
     fit08:{
+      brakes:fit08Brakes,
       id:'fit08',name:'本田 Fit 1.5 RS（GE8，2007）',tag:'本田 Fit 1.5 RS（GE8，2007）',cyl:4,drive:'fwd',
       paintColor:0xc23a30,caliperColor:0x6f747c,rideLift:0,
       wheelbase:2.5,bodyLength:3.92,mass:1050,brakeForce:16000,cgHeight:.505,wheelR:.305,maxSteer:.6,wdF:.62,bal:.05,tw:1.4675,axleTracks:[1.475,1.46],rollF:.59,
@@ -1179,6 +1365,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Honda Fit 1.5 RS（DBA-GK5 后期型，2017）
     fit14:{
+      brakes:fit14Brakes,
       id:'fit14',name:'本田 Fit 1.5 RS（GK5，2017）',tag:'本田 Fit 1.5 RS（GK5，2017）',cyl:4,drive:'fwd',
       paintColor:0x4a6b8a,caliperColor:0x6f747c,rideLift:0,
       wheelbase:2.53,bodyLength:4.045,mass:1070,brakeForce:17000,cgHeight:.505,wheelR:.305,maxSteer:.59,wdF:.62,bal:.05,tw:1.47,axleTracks:[1.475,1.465],rollF:.58,
@@ -1190,6 +1377,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Honda Fit 1.5 HOME（5BA-GS4，2022）。单一 D 位，变速范围按汽油 FF 列。
     fit20:{
+      brakes:fit20Brakes,
       id:'fit20',name:'本田 Fit 1.5 HOME（GS4，2022）',tag:'本田 Fit 1.5 HOME（GS4，2022）',cyl:4,drive:'fwd',
       paintColor:0x4a7d99,caliperColor:0x73787a,rideLift:0,
       // HOME 车身搭配同代日规汽油 RS 的 16 英寸轮组和轮胎。
@@ -1202,6 +1390,7 @@ export function createPowertrain(context){
     },
     // 原型参考：Toyota RAV4 2016
     utility16:{
+      brakes:utility16Brakes,
       id:'utility16',name:'丰田 RAV4 GX（XA40，2016）',tag:'丰田 RAV4 GX（XA40，2016）',cyl:4,drive:'awd',frontDrive:.6,
       paintColor:0x436797,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.660,bodyLength:4.605,mass:1590,brakeForce:20200,cgHeight:.61,wheelR:.35,maxSteer:.56,wdF:.57,bal:.04,tw:1.57,axleTracks:[1.57,1.57],rollF:.61,
@@ -1215,6 +1404,7 @@ export function createPowertrain(context){
     // 5AT 速比与倒挡、前终传 4.437、车重 1540kg、225/65R17、前后轮距 1565 均取自本田原厂规格表（见 README）。
     // frontDrive 0.75 为 REAL TIME AWD 平时偏前驱分配的仿真标定；中段扭矩、悬架和质心为仿真估值。
     crv:{
+      brakes:crvBrakes,
       id:'crv',name:'本田 CR-V 24G（RM4，2012）',tag:'本田 CR-V 24G 4WD（RM4，2012）',cyl:4,drive:'awd',frontDrive:.75,
       paintColor:0xeeeae0,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.62,bodyLength:4.535,mass:1540,brakeForce:20200,cgHeight:.56,wheelR:.36215,maxSteer:.55,wdF:.58,bal:.045,tw:1.82,axleTracks:[1.565,1.565],rollF:.54,
@@ -1226,6 +1416,7 @@ export function createPowertrain(context){
     },
     // Toyota Supra A80 RZ
     gt93:{
+      brakes:gt93Brakes,
       id:'gt93',name:'丰田 Supra RZ（JZA80，1993）',tag:'丰田 Supra RZ（JZA80，1993）',cyl:6,drive:'rwd',
       paintColor:0xda3725,caliperColor:0x928877,rideLift:0,
       wheelbase:2.55,bodyLength:4.52,mass:1510,brakeForce:25400,cgHeight:.46,wheelR:.317,maxSteer:.57,wdF:.53,bal:.04,tw:1.5225,axleTracks:[1.520,1.525],rollF:.55,
@@ -1237,6 +1428,7 @@ export function createPowertrain(context){
     },
     // Toyota Chaser Tourer V（1998 年 8 月 GF-JZX100，5MT）。沿用 tour01 以兼容存档。
     tour01:{
+      brakes:tour01Brakes,
       id:'tour01',name:'丰田 Chaser Tourer V（JZX100，1998）',tag:'丰田 Chaser Tourer V（JZX100，1998）',cyl:6,drive:'rwd',
       paintColor:0xeae6da,caliperColor:0x928877,rideLift:0,
       wheelbase:2.73,bodyLength:4.715,mass:1480,brakeForce:23600,cgHeight:.49,wheelR:.3157,maxSteer:.62,wdF:.54,bal:.045,tw:1.4875,axleTracks:[1.485,1.49],rollF:.56,
@@ -1251,6 +1443,7 @@ export function createPowertrain(context){
     // 图外转速、惯量和传动效率为估值。各版曲线来源与测量误差见 reference/gt-r-powertrains.md。
     // shiftUpByGear 从一挡开始，取相邻挡同车速轮上驱动力的首个交点，未相交则取红线。
     r32:{
+      brakes:r32Brakes,
       id:'r32',name:'日产 Skyline GT-R（R32，1989）',tag:'日产 Skyline GT-R（R32，1989）',cyl:6,drive:'awd',
       paintColor:0x545860,caliperColor:0x45464b,rideLift:0,
       wheelbase:2.615,bodyLength:4.545,mass:1430,brakeForce:23300,cgHeight:.469,wheelR:.309,maxSteer:.57,
@@ -1265,6 +1458,7 @@ export function createPowertrain(context){
       topSpeed:250/3.6,aeroDownforce:.000105,aeroDrag:.000370,suspK:46900,suspD:3890,travel:.127
     },
     r34:{
+      brakes:r34Brakes,
       id:'r34',name:'日产 Skyline GT-R V·spec（R34，1999）',tag:'日产 Skyline GT-R V·spec（R34，1999）',cyl:6,drive:'awd',
       paintColor:0x2455ac,caliperColor:0xb5944e,rideLift:0,
       wheelbase:2.665,bodyLength:4.6,mass:1560,brakeForce:27400,cgHeight:.467,wheelR:.32,maxSteer:.56,
@@ -1282,6 +1476,7 @@ export function createPowertrain(context){
       suspK:59600,suspD:4530,travel:.115
     },
     r35:{
+      brakes:r35Brakes,
       id:'r35',name:'日产 GT-R（R35，2007）',tag:'日产 GT-R（R35，2007）',cyl:6,drive:'awd',
       paintColor:0xb6bdc3,caliperColor:0xc98036,rideLift:0,
       wheelbase:2.78,bodyLength:4.655,mass:1740,brakeForce:33500,cgHeight:.48,wheelR:.347,maxSteer:.54,
@@ -1298,6 +1493,7 @@ export function createPowertrain(context){
     },
     // Nissan Skyline GT-R R33
     sport95:{
+      brakes:sport95Brakes,
       id:'sport95',name:'日产 Skyline GT-R（R33，1995）',tag:'日产 Skyline GT-R（R33，1995）',cyl:6,drive:'awd',
       paintColor:0x493869,caliperColor:0x928877,rideLift:0,
       wheelbase:2.72,bodyLength:4.675,mass:1530,brakeForce:26200,cgHeight:.47,wheelR:.319,maxSteer:.56,wdF:.56,bal:.045,tw:1.485,axleTracks:[1.48,1.49],rollF:.57,
@@ -1314,6 +1510,7 @@ export function createPowertrain(context){
     },
     // Mercedes-Benz E55 AMG (W211), M113K. Mechanical boost is included in crank torque.
     saloon03:{
+      brakes:saloon03Brakes,
       id:'saloon03',name:'奔驰 E55 AMG（W211，2005）',tag:'奔驰 E55 AMG（W211，2005）',cyl:8,drive:'rwd',
       paintColor:0xb8c0c8,caliperColor:0x90959a,rideLift:0,
       wheelbase:2.854,bodyLength:4.818,mass:1812,brakeForce:31100,cgHeight:.5,wheelR:.323,maxSteer:.605,
@@ -1326,6 +1523,7 @@ export function createPowertrain(context){
     },
     // 日规 2005 年 10 月，峰值间扭矩、悬架和极速为游戏估值。
     grs184:{
+      brakes:grs184Brakes,
       id:'grs184',name:'丰田 Crown Athlete G Package（GRS184，2005）',tag:'丰田 Crown Athlete G Package（GRS184，2005）',cyl:6,drive:'rwd',
       paintColor:0xeceae4,caliperColor:0x858b91,rideLift:0,
       wheelbase:2.850,bodyLength:4.840,mass:1640,brakeForce:28300,cgHeight:.51,wheelR:.330,maxSteer:.57,
@@ -1338,6 +1536,7 @@ export function createPowertrain(context){
     },
     // 2004 日规 UZS186 C-type 后驱。尺寸与动力按 Toyota 目录，胎规按普利司通，悬架为估值。
     majesta04:{
+      brakes:majesta04Brakes,
       id:'majesta04',name:'丰田 Crown Majesta C-type（UZS186，2004）',tag:'丰田 Crown Majesta C-type（UZS186，2004）',cyl:8,drive:'rwd',
       paintColor:0xbfc3c4,caliperColor:0x858b91,rideLift:0,
       wheelbase:2.850,bodyLength:4.950,mass:1690,brakeForce:27900,cgHeight:.52,wheelR:.332,maxSteer:.57,
@@ -1350,6 +1549,7 @@ export function createPowertrain(context){
     },
     // 2008 Corolla Ascent 三厢版。车身、轮距和轮组取澳规 ZRE152R，动力、质量与有效滚动半径沿用游戏标定。
     sedan05:{
+      brakes:sedan05Brakes,
       id:'sedan05',name:'丰田 Corolla Ascent（ZRE152R，2008）',tag:'丰田 Corolla Ascent（ZRE152R，2008）',cyl:4,drive:'fwd',
       paintColor:0xbfc6cb,caliperColor:0x73787a,rideLift:0,
       wheelbase:2.6,bodyLength:4.54,mass:1150,brakeForce:14300,cgHeight:.51,wheelR:.307,maxSteer:.56,wdF:.61,bal:.04,tw:1.535,axleTracks:[1.535,1.535],rollF:.61,
@@ -1361,6 +1561,7 @@ export function createPowertrain(context){
     },
     // 原型参考：丰田 Hilux（2015，双排座 2.8T）
     pickup15:{
+      brakes:pickup15Brakes,
       id:'pickup15',name:'丰田 Hilux SR5（GUN126R，2015）',tag:'丰田 Hilux SR5（GUN126R，2015）',cyl:4,drive:'awd',
       paintColor:0xae4234,caliperColor:0x74797c,rideLift:0,
       wheelbase:3.085,bodyLength:5.33,mass:2075,brakeForce:25300,cgHeight:.76,wheelR:.382,maxSteer:.56,wdF:.55,bal:.03,tw:1.5425,axleTracks:[1.535,1.550],rollF:.54,
@@ -1371,6 +1572,7 @@ export function createPowertrain(context){
       topSpeed:175/3.6,aeroDownforce:0,aeroDrag:.00036,suspK:43000,suspD:4400,travel:.25
     },
     hiace200:{
+      brakes:hiace200Brakes,
       id:'hiace200',name:'丰田 HiAce Super GL（H200，2021）',tag:'丰田 HiAce Super GL（H200，2021）',cyl:4,drive:'rwd',
       paintColor:0xb4c1cb,caliperColor:0x777e83,rideLift:0,
       // GDH201V 标准地板。丰田手册第 53、54 页，质心按空载估计。
@@ -1383,6 +1585,7 @@ export function createPowertrain(context){
     },
     // 原型参考：丰田 HiAce（2020，2.8T）
     van20:{
+      brakes:van20Brakes,
       id:'van20',name:'丰田 HiAce 短轴（H300，2020）',tag:'丰田 HiAce 短轴（H300，2020）',cyl:4,drive:'rwd',
       paintColor:0xebece6,caliperColor:0x777e83,rideLift:0,
       wheelbase:3.21,bodyLength:5.265,mass:2220,brakeForce:26800,cgHeight:.68,wheelR:.337,maxSteer:.58,wdF:.56,bal:.04,tw:1.67,axleTracks:[1.67,1.67],rollF:.62,
@@ -1393,6 +1596,7 @@ export function createPowertrain(context){
       topSpeed:160/3.6,aeroDownforce:0,aeroDrag:.00044,suspK:48000,suspD:4550,travel:.21
     },
     f45tourer:{
+      brakes:f45tourerBrakes,
       id:'f45tourer',name:'宝马 218i Active Tourer（F45，2014）',tag:'宝马 218i Active Tourer（F45，2014）',cyl:3,drive:'fwd',
       paintColor:0x849eaa,caliperColor:0x858b90,rideLift:0,
       // 2016 年款欧规六速自动版：1445 kg，205/60 R16，前桥开式差速器。
@@ -1407,6 +1611,7 @@ export function createPowertrain(context){
       suspK:33000,suspD:3200,travel:.16
     },
     f60jcw:{
+      brakes:f60jcwBrakes,
       id:'f60jcw',name:'MINI Countryman JCW ALL4（F60，2019）',tag:'MINI Countryman JCW ALL4（F60，2019）',cyl:4,drive:'awd',frontDrive:.6,
       paintColor:0x263642,caliperColor:0xc52a32,rideLift:0,
       // 2019 JCW ALL4：231 PS、350 N·m、8 速 Steptronic，ALL4 电控多片离合四驱以前轴为主（稳态约 60:40），18 英寸轮圈与 225/50 R18。
@@ -1420,6 +1625,7 @@ export function createPowertrain(context){
     // Commercial chassis dimensions and tyres follow the cited specification.
     // Conversion mass, chassis tuning and intermediate torque points are estimates.
     campervan:{
+      brakes:campervanBrakes,
       id:'campervan',name:'奔驰 Sprinter 313 CDI 房车（W906，2014）',tag:'奔驰 Sprinter 313 CDI 房车（W906，2014）',cyl:4,drive:'rwd',
       ...commercialSpec('campervan'),paintColor:0xeae9df,caliperColor:0x616976,rideLift:0,
       mass:3050,brakeForce:36600,cgHeight:1.02,maxSteer:.58,wdF:.47,bal:.05,rollF:.52,tire:1,
@@ -1429,6 +1635,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00050,suspK:88000,suspD:6200,travel:.2
     },
     bus:{
+      brakes:busBrakes,
       id:'bus',name:'亚历山大·丹尼斯 Enviro200 巴士',tag:'亚历山大·丹尼斯 Enviro200 巴士',cyl:4,drive:'rwd',
       ...commercialSpec('bus'),paintColor:0x4d9caa,caliperColor:0x616976,rideLift:0,
       mass:8400,brakeForce:100800,cgHeight:1.12,maxSteer:.63,wdF:.38,bal:.05,rollF:.49,tire:0,heavySusp:true,
@@ -1441,6 +1648,7 @@ export function createPowertrain(context){
     // Shared NZ FV2440T chassis. Empty completed-vehicle masses, suspension,
     // brakes and axle load split include estimated bodybuilder equipment.
     logtruck:{
+      brakes:logtruckBrakes,
       id:'logtruck',name:'三菱扶桑 Shogun FV2440T 原木车',tag:'三菱扶桑 Shogun FV2440T 原木车',cyl:6,drive:'rwd',
       ...commercialSpec('logtruck'),paintColor:0x4884aa,caliperColor:0x616976,rideLift:0,
       mass:10200,brakeForce:122400,cgHeight:1.17,maxSteer:.58,wdF:.43,bal:.05,rollF:.49,tire:10,heavySusp:true,
@@ -1450,6 +1658,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00072,suspK:245000,suspD:17300,travel:.24
     },
     stocktruck:{
+      brakes:stocktruckBrakes,
       id:'stocktruck',name:'三菱扶桑 Shogun FV2440T 运畜车',tag:'三菱扶桑 Shogun FV2440T 运畜车',cyl:6,drive:'rwd',
       ...commercialSpec('stocktruck'),paintColor:0xe1e0d9,caliperColor:0x616976,rideLift:0,
       mass:11000,brakeForce:132000,cgHeight:1.32,maxSteer:.58,wdF:.42,bal:.05,rollF:.49,tire:1,heavySusp:true,
@@ -1459,6 +1668,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00081,suspK:264000,suspD:18500,travel:.24
     },
     milktruck:{
+      brakes:milktruckBrakes,
       id:'milktruck',name:'三菱扶桑 Shogun FV2440T 奶罐车',tag:'三菱扶桑 Shogun FV2440T 奶罐车',cyl:6,drive:'rwd',
       ...commercialSpec('milktruck'),paintColor:0xe6e8e5,caliperColor:0x616976,rideLift:0,
       mass:10800,brakeForce:129600,cgHeight:1.24,maxSteer:.58,wdF:.43,bal:.05,rollF:.49,tire:0,heavySusp:true,
@@ -1468,6 +1678,7 @@ export function createPowertrain(context){
       topSpeed:100/3.6,aeroDownforce:0,aeroDrag:.00076,suspK:259000,suspD:18100,travel:.24
     },
     containertruck:{
+      brakes:containertruckBrakes,
       id:'containertruck',name:'五十铃 NNR 45-150 厢式货车',tag:'五十铃 NNR 45-150 厢式货车',cyl:4,drive:'rwd',
       ...commercialSpec('containertruck'),paintColor:0x355575,caliperColor:0x616976,rideLift:0,
       mass:3500,brakeForce:42000,cgHeight:1.08,maxSteer:.55,wdF:1893/3500,bal:.05,rollF:.52,tire:0,heavySusp:true,
@@ -1478,6 +1689,7 @@ export function createPowertrain(context){
     },
     // Three hydrostatic ranges approximated by the game's automatic gearbox.
     tractor:{
+      brakes:tractorBrakes,
       id:'tractor',name:'BCS Strike 35 HY 拖拉机',tag:'BCS Strike 35 HY 拖拉机',cyl:3,drive:'awd',
       ...commercialSpec('tractor'),paintColor:0x387db3,accentColor:0xe9a329,caliperColor:0x6e747c,rideLift:0,
       mass:1100,brakeForce:8250,cgHeight:.57,maxSteer:.55,wdF:.42,bal:.06,rollF:.45,tire:1,frontDrive:.4,
@@ -1490,12 +1702,12 @@ export function createPowertrain(context){
 
   // Japanese RS RHT 6MT curb weights. Approximate the extra hardware
   // at the rear of the cabin, averaged over both roof positions.
-  for(const [base,series,year,mass] of [['nc1',1,2006,1140],['nc2',2,2009,1150],['nc',3,2014,1160]]){
+  for(const [base,series,year,mass,brakes] of [['nc1',1,2006,1140,nc1rhtBrakes],['nc2',2,2009,1150,nc2rhtBrakes],['nc',3,2014,1160,nc3rhtBrakes]]){
     const sp=structuredClone(CAR_SPECS[base]),id='nc'+series+'rht';
     const name='马自达 MX-5 NC'+series+' RS RHT（NCEC，'+year+'）';
     const fraction=(mass-sp.mass)/mass;
     CAR_PROTO[id]=name+' 日规电动硬顶 6MT，LF-VE，170 PS';
-    CAR_SPECS[id]={...sp,id,name,tag:name,mass,
+    CAR_SPECS[id]={...sp,id,name,tag:name,mass,brakes,
       cgHeight:sp.cgHeight+fraction*(.91-sp.cgHeight),
       wdF:sp.wdF+fraction*(.5-.85/sp.wheelbase-sp.wdF)};
   }

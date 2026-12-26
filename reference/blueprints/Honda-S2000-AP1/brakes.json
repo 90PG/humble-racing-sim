@@ -1,0 +1,26 @@
+{
+  "id": "s2000",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 282,
+    "thickness": 12,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "取新盘厚度，不使用修磨极限",
+  "references": [
+    "https://www.bremboparts.com/america/en/catalogue/honda-s2000-ap-2-0-ap1/000010469-1",
+    "docs/service-ap1.pdf#page=634"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "fit20",
+  "front": {
+    "sources": "S",
+    "diameter": 262,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DS",
+    "diameter": 239,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规前通风后碟，后径为 Seiken 图示约值，盘厚待核",
+  "references": [
+    "docs/fit-spec-gs4.pdf#page=1",
+    "https://www.seiken.com/library/5cbff9c3ba04e6c440c57807/665d5ac8d0556f10aff20a90.pdf#page=1"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "fit08",
+  "front": {
+    "sources": "DTS",
+    "diameter": 262,
+    "thickness": 21,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 239,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "GE8 1.5 前 262 mm、后盘刹配置，非后鼓版",
+  "references": [
+    "https://www.bremboparts.com/america/en/catalogue/honda-jazz-iii-ge-gg-gp-za-1-5-i-vtec-ge8/000033211-1"
+  ]
+}

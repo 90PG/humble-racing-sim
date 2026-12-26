@@ -1,0 +1,26 @@
+{
+  "id": "cayman987",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 318,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 299,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "note": "3.4 S 标准铁盘，不含 PCCB",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/porsche-cayman-987-s-3-4/000018917-1",
+    "../Porsche-Cayman-987/docs/us-2007.pdf#page=46"
+  ]
+}

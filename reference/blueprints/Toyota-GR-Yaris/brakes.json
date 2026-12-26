@@ -1,0 +1,26 @@
+{
+  "id": "gryaris",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 356,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 297,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "note": "英规 Circuit Pack，对向铝钳",
+  "references": [
+    "https://media.toyota.co.uk/wp-content/uploads/sites/5/2021/03/1605890857201029MGRYarisTechSpec.pdf#page=2",
+    "docs/GR-Yaris-spec.pdf#page=2"
+  ]
+}

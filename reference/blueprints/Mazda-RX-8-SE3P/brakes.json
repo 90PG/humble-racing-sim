@@ -1,0 +1,25 @@
+{
+  "id": "rx8",
+  "front": {
+    "sources": "DT",
+    "diameter": 323,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 302,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "运动悬架 323 前盘组合",
+  "references": [
+    "https://rx8-blog-passion.fr/document/Pdf/RX-8/Service%20Highlight/Mazda%20RX-8%20Service%20Highlight%202004.pdf#page=215"
+  ]
+}

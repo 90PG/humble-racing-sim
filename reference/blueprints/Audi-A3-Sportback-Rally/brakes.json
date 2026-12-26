@@ -1,0 +1,23 @@
+{
+  "id": "a3rally",
+  "front": {
+    "sources": "",
+    "diameter": 300,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 300,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "note": "游戏设定，未锁定唯一量产配置",
+  "references": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "f458italia",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 398,
+    "thickness": 36,
+    "surface": "ceramic",
+    "pistons": 6,
+    "brand": null,
+    "bores": [
+      28,
+      32,
+      36
+    ]
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 360,
+    "thickness": 32,
+    "surface": "ceramic",
+    "pistons": 4,
+    "brand": null,
+    "bores": [
+      34,
+      38
+    ]
+  },
+  "note": "CCM；活塞直径按单侧列出",
+  "references": [
+    "https://xr793.com/wp-content/uploads/2021/01/2014-Ferrari-458-Italia.pdf#page=24",
+    "https://asset.moto.it/pricelist/auto/a4b74a3ff227460874ffe8fd45c4acb0/catalogo_458_italia.pdf#page=46"
+  ]
+}

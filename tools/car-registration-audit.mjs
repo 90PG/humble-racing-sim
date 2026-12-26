@@ -5,7 +5,6 @@
 import {CAR_ORDER} from '../src/js/application/settings.mjs';
 import {CAR_SHAPES} from '../src/js/simulation/vehicle-dynamics/body-shapes.mjs';
 import {createPowertrain} from '../src/js/simulation/vehicle-dynamics/310-car-specs.mjs';
-import {brakeCatalog} from '../src/js/simulation/vehicle-dynamics/brake-catalog.mjs';
 import fs from 'node:fs';
 
 const {CAR_SPECS} = createPowertrain({});
@@ -27,7 +26,10 @@ const enSrc = read('src/js/infrastructure/i18n/en.mjs');
 const checks = [
   ['CAR_SHAPES（车身截面）', id => !!CAR_SHAPES[id]],
   ['CAR_SPECS（动力规格）', id => !!CAR_SPECS[id]],
-  ['brakeCatalog（前后制动器）', id => brakeCatalog[id]?.length===2],
+  ['车型制动器（前后轴）', id => {
+    const brakes=CAR_SPECS[id]?.brakes;
+    return brakes?.id===id && brakes.front?.diameter>0 && brakes.rear?.diameter>0;
+  }],
   ['fitments（轮距/轮辋）', id => keys(fitmentSrc, 'fitments').includes(id)],
   ['factory（原厂轮）', id => keys(rimSrc, 'factory').includes(id)],
   ['factoryOptions（原厂轮可选风格）', id => keys(rimSrc, 'factoryOptions').includes(id)],

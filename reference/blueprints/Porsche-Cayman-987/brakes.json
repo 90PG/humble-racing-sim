@@ -1,0 +1,26 @@
+{
+  "id": "cayman98727",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 298,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 299,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "note": "2.7 标准铁盘，不含 PCCB",
+  "references": [
+    "https://www.bremboparts.com/america/en/catalogue/porsche-cayman-987-2-7/000019546-1",
+    "docs/us-2007.pdf#page=46"
+  ]
+}

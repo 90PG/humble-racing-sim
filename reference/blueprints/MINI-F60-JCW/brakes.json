@@ -1,0 +1,26 @@
+{
+  "id": "f60jcw",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 335,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按 231 PS 版本，非后期 306 PS",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/mini-mini-countryman-f60-john-cooper-works-all4/000125348-1",
+    "source-jcw.pdf#page=3"
+  ]
+}

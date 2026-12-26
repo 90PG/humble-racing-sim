@@ -1,0 +1,26 @@
+{
+  "id": "van20",
+  "front": {
+    "sources": "DTS",
+    "diameter": 296,
+    "thickness": 38,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 320,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按澳洲 GDH300 配件组合；后盘厚度目录与晚期认证有差异，按 22 mm 建模",
+  "references": [
+    "https://www.superspares.com.au/dba-f-r-en-brake-rotors-for-toyota-granvia-hiace-g",
+    "https://www.rover.infrastructure.gov.au/PublishedApprovals/VTADetails/RVDServiceBrakes/?apprversionid=bfb27db9-9084-f111-ab0e-7ced8d3295cf&id=50b852e8-2053-ec11-a317-0050569ede77"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "e46m3",
+  "front": {
+    "sources": "DT",
+    "diameter": 325,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 328,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "E46 M3 标准盘，不含 CSL",
+  "references": [
+    "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST041%20E46%20M%20Complete%20Vehicle.pdf#page=154",
+    "https://diagnostdata.com/bmw/m3/e46-1999-2006/remont/brakes-repair-e46/disc-brake-specifications/disc-brake-specifications/"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "nhw20",
+  "front": {
+    "sources": "DTS",
+    "diameter": 255,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 200,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "note": "前盘参考同代海外版，不沿用海外版后碟配置",
+  "references": [
+    "https://www.bremboparts.com/america/en/catalogue/toyota-faw-prius-w2-1-5-hybrid-nhw20/000024052-1"
+  ]
+}

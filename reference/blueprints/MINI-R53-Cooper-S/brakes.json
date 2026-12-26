@@ -1,0 +1,25 @@
+{
+  "id": "r53",
+  "front": {
+    "sources": "DTS",
+    "diameter": 276,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 259,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "标准 Cooper S，非 JCW",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/mini-mini-r50-r53-cooper-s/000018307-1"
+  ]
+}

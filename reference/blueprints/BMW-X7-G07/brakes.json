@@ -1,0 +1,25 @@
+{
+  "id": "x7g07",
+  "front": {
+    "sources": "DTS",
+    "diameter": 374,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 6,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 345,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "原车游戏选用 374 / 345 组合，目录有多种装配",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/bmw-x7-g07-xdrive-30-d/000133485-1"
+  ]
+}

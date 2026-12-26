@@ -1,0 +1,25 @@
+{
+  "id": "gsxr750",
+  "front": {
+    "sources": "DP",
+    "diameter": 310,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "P",
+    "diameter": 220,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 1,
+    "brand": "Nissin",
+    "bores": null
+  },
+  "note": "双前盘，后盘外径仍为估算",
+  "references": [
+    "https://suzukicycles.com/sportbike/2025/gsx-r750"
+  ]
+}

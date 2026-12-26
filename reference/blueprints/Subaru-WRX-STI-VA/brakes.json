@@ -1,0 +1,26 @@
+{
+  "id": "wrxsti",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 326,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 316,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "note": "参考美规早期 STI 326 / 316 套件",
+  "references": [
+    "https://www.bremboparts.com/africa/en/catalogue/subaru-wrx-saloon-gj-sti-2-5-awd/000100922-1",
+    "../Subaru-WRX-VA/docs/2015-US-WRX-STI-brochure.pdf#page=9"
+  ]
+}

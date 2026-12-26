@@ -1,0 +1,26 @@
+{
+  "id": "sedan05",
+  "front": {
+    "sources": "DTS",
+    "diameter": 275,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 259,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "参考澳规 ZRE152R 2009 年起双盘版，2008 年实车是否一致待核",
+  "references": [
+    "https://www.bendix.com.au/catalogue/toyota/corolla/corolla-e15/18-zre152?id=24667&tab=Passenger",
+    "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=226"
+  ]
+}

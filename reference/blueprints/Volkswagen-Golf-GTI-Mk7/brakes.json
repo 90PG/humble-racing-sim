@@ -1,0 +1,26 @@
+{
+  "id": "gti7",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 312,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 300,
+    "thickness": 12,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按项目 312 / 300 组合；钳型参考基础版，后盘有地区差异",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/vw-golf-vii-5g1-bq1-be1-be2-2-0-gti/000059115-1",
+    "https://www.fcpeuro.com/blog/the-definitive-guide-to-mk7-volkswagen-gti-brakes"
+  ]
+}

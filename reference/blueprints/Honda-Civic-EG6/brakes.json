@@ -1,0 +1,25 @@
+{
+  "id": "eg6",
+  "front": {
+    "sources": "DTS",
+    "diameter": 262,
+    "thickness": 21,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 239,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "EG6 VTi 同底盘适配件",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/honda-civic-v-hatchback-eg-eh-1-6-vti-16v-eg6/000004267-1"
+  ]
+}

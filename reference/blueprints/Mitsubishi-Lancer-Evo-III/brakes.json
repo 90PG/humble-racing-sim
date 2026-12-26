@@ -1,0 +1,25 @@
+{
+  "id": "evo3",
+  "front": {
+    "sources": "DTS",
+    "diameter": 276,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 260,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按 DBA 四孔版，非后 284 mm 五孔版",
+  "references": [
+    "https://d347awuzx0kdse.cloudfront.net/autoline/content-file/DBA_CATALOGUE_2013-.compressed.pdf?v=dc07cab8a76710c984d4fa452062478bfa83df35#page=58"
+  ]
+}

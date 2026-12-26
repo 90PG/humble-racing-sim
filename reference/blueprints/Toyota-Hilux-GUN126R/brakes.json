@@ -1,0 +1,25 @@
+{
+  "id": "pickup15",
+  "front": {
+    "sources": "DTS",
+    "diameter": 319,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 295,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "note": "后鼓尺寸待核",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/toyota-hilux-viii-pickup-n1-2-8-d-4d-4wd-gun126-gun126r/000115124-1"
+  ]
+}

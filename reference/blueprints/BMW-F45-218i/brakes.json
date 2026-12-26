@@ -1,0 +1,25 @@
+{
+  "id": "f45tourer",
+  "front": {
+    "sources": "DTS",
+    "diameter": 307,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 280,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "307 / 280 组合",
+  "references": [
+    "https://www.bremboparts.com/america/en/catalogue/bmw-2-active-tourer-f45-218-i/000105893-1"
+  ]
+}

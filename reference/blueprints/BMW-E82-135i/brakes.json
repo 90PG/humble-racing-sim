@@ -1,0 +1,26 @@
+{
+  "id": "e82135i",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 338,
+    "thickness": 26,
+    "surface": "vented",
+    "pistons": 6,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 324,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "note": "135i 前六后双活塞",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/bmw-1-coupe-e82-135-i/000023429-1",
+    "docs/BMW-1-Coupe-2008.pdf#page=15"
+  ]
+}

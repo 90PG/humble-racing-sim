@@ -1,0 +1,25 @@
+{
+  "id": "monkey125",
+  "front": {
+    "sources": "DP",
+    "diameter": 220,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DP",
+    "diameter": 190,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.honda.co.uk/motorcycles/range/125cc/monkey/Specifications.html"
+  ]
+}

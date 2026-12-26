@@ -1,0 +1,26 @@
+{
+  "id": "m3g80",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 380,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 6,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DSP",
+    "diameter": 370,
+    "thickness": 26,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "标准 M Compound，后盘厚暂估",
+  "references": [
+    "https://www.press.bmwgroup.com/united-kingdom/article/attachment/T0327319EN_GB/507390#page=5",
+    "https://www.realoem.com/bmw/en/showparts?diagId=02_0461&id=53AY-USA---G80-BMW-M3"
+  ]
+}

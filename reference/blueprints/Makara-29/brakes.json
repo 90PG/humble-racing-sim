@@ -1,0 +1,23 @@
+{
+  "id": "mtb",
+  "front": {
+    "sources": "",
+    "diameter": 200,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 180,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "note": "游戏设定，未锁定唯一量产配置",
+  "references": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "campervan",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 298,
+    "thickness": 16,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "313 CDI W906 底盘，不含房车加装件",
+  "references": [
+    "https://www.bremboparts.com/africa/en/catalogue/mercedes-benz-sprinter-3-5-t-platform-chassis-b906-313-cdi-906-131-906-133-906-135-906-231-906-233/000026018-1"
+  ]
+}

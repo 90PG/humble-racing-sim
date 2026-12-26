@@ -1,0 +1,25 @@
+{
+  "id": "e46330i",
+  "front": {
+    "sources": "DT",
+    "diameter": 325,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 320,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "330i / Ci 原规格，敞篷按同组",
+  "references": [
+    "https://www.5021.tips/ujanja/sozi/BMW/BMW%203%20Series%20E46%20.pdf#page=699"
+  ]
+}

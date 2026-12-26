@@ -1,0 +1,25 @@
+{
+  "id": "na6",
+  "front": {
+    "sources": "DTS",
+    "diameter": 235,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 231,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.bremboparts.com/europe/sv/catalogue/mazda-mx-5-i-na-1-6-na6c/000003712-1"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "containertruck",
+  "front": {
+    "sources": "D",
+    "diameter": 293,
+    "thickness": 38,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "D",
+    "diameter": 275,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "note": "参考同代 NNR 45-150；驻车鼓独立，不计入行车盘",
+  "references": [
+    "https://www.isuzu.com.au/media/3rbbp0hp/nnr-45-150_nnr-45-150-crew_4-cyl.pdf#page=2",
+    "https://www.isuzu.com.au/media/Isuzu_Files/Spec_Sheets/Current_spec_sheets/NNR%2045-150.pdf#page=2"
+  ]
+}

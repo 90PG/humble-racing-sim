@@ -1,0 +1,25 @@
+{
+  "id": "nb8",
+  "front": {
+    "sources": "DTS",
+    "diameter": 270,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 276,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "NB 大盘组合",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/mazda-mx-5-ii-nb-1-8-16v-nb8c/000015798-1"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "e46330it",
+  "front": {
+    "sources": "DTS",
+    "diameter": 325,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 320,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/bmw-3-touring-e46-330-i/000014923-1"
+  ]
+}

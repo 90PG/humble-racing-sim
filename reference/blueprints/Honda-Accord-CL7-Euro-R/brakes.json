@@ -1,0 +1,26 @@
+{
+  "id": "cl7",
+  "front": {
+    "sources": "D",
+    "diameter": 300,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 260,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "CL7 Euro R 前 300 mm 版",
+  "references": [
+    "https://rzcrewgarage.com/products/dixcel-rear-slotted-rotors-type-hs-honda-cl7-3355028hs",
+    "https://torque-gt.co.uk/collections/brake-discs/products/dixcel-sd-slotted-brake-discs-rear-sd-335-5028"
+  ]
+}

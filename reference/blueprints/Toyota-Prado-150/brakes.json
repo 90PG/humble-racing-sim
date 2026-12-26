@@ -1,0 +1,26 @@
+{
+  "id": "prado14",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 338,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 312,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "J150 适配件，前四活塞，后钳待核",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/toyota-land-cruiser-prado-j15-3-0-d-4d-kdj150-kdj150-kdj155/000033574-1",
+    "https://bestbrakes.com.au/p/toyota-prado-150-series-front-brake-pad-pins-caliper-hardware-kit/"
+  ]
+}

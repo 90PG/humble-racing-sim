@@ -1,0 +1,29 @@
+{
+  "id": "fl5",
+  "front": {
+    "sources": "DTP",
+    "diameter": 350,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 305,
+    "thickness": 11,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "前盘按 DIXCEL 替换件，后盘 305 × 11",
+  "references": [
+    "https://direct-green.hondacertified.com.b2cdns.honda.com/-/media/honda-certified/PDF/model-library/civic-type-r/2023-Civic-Type-R-Features-by-Trim.pdf#page=1",
+    "https://www.torquelegend.com/showproducts/productid/6922442/cid/693123/dixcel-pd-honda-civic-type-r-fk8-fl5-brake-disc-r-pd-3355126s/",
+    "https://store.shopping.yahoo.co.jp/slashshop2/fsbs34.html",
+    "https://www.chicaneaustralia.com.au/products/dixcel-rear-brake-rotors-honda-civic-type-r-fk8-fl5-305x11mm",
+    "README.md#L69"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "saloon03",
+  "front": {
+    "sources": "DTS",
+    "diameter": 360,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 8,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 330,
+    "thickness": 26,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/mercedes-benz-e-class-w211-e-55-amg-kompressor-211-076/000017000-1"
+  ]
+}

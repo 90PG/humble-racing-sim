@@ -1,0 +1,26 @@
+{
+  "id": "ek9flrace",
+  "front": {
+    "sources": "DT",
+    "diameter": 282,
+    "thickness": 23,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 260,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "五孔版",
+  "references": [
+    "https://www.torquelegend.com/bm/showproducts/productid/6920724/dixcel-sd-honda-civic-type-r-ek9-integra-type-r-dc2-db8-98-spec-brake-disc-f-sd-3313061s/",
+    "https://torque-gt.co.uk/collections/1997-to-2000-honda-civic-type-r-ek9-parts/products/dixcel-sd-slotted-brake-discs-rear-sd-335-5060"
+  ]
+}

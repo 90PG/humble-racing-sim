@@ -1,0 +1,26 @@
+{
+  "id": "na8",
+  "front": {
+    "sources": "DTS",
+    "diameter": 255,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 251,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "后盘按项目与 Moss 标称 251，Brembo 标称 250",
+  "references": [
+    "https://www.bremboparts.com/europe/sv/catalogue/mazda-mx-5-i-na-1-8-na8c/000021356-1",
+    "https://www.moss-europe.co.uk/en-gb/product/attachment/909-886/909-885_909-886%20Brake%20Information.pdf.pdf#page=1"
+  ]
+}

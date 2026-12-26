@@ -1,0 +1,26 @@
+{
+  "id": "c6z06",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 355,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 6,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 340,
+    "thickness": 26,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "note": "Z06，美规 2006",
+  "references": [
+    "https://www.corvsport.com/wp-content/uploads/2023/01/2006-Corvette-Sales-Brochure.pdf#page=13",
+    "https://corvetteactioncenter.com/specs/c6/2006/z06/2006z06press.html"
+  ]
+}

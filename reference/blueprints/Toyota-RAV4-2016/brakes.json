@@ -1,0 +1,25 @@
+{
+  "id": "utility16",
+  "front": {
+    "sources": "DTS",
+    "diameter": 296,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 281,
+    "thickness": 12,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "参考 XA40 2.0 适配目录",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/toyota-faw-rav4-a4-2-0-4x4-zsa44/000109059-1"
+  ]
+}

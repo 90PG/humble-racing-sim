@@ -1,0 +1,25 @@
+{
+  "id": "e46325tilci",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 294,
+    "thickness": 19,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.bremboparts.com/asiapacific/en/catalogue/bmw-3-compact-e46-325-ti/000015925-1"
+  ]
+}

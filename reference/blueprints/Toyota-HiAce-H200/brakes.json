@@ -1,0 +1,25 @@
+{
+  "id": "hiace200",
+  "front": {
+    "sources": "DT",
+    "diameter": 285,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 254,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "note": "前盘参考 H200 同系 KDH202",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/toyota-hiace-commuter-v-bus-trh2-kdh2-lh2-gdh2-2-5-d-4d-kdh202/000011805-1"
+  ]
+}

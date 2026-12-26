@@ -1,4 +1,3 @@
-import {brakeCatalog} from './brake-catalog.mjs';
 import {CAR_SHAPES} from './body-shapes.mjs';
 export {rimStyles, rimDesigns, wheelFace} from './rim-styles.mjs';
 
@@ -127,13 +126,13 @@ const fitments={
 
 // Wheel choice cannot change the factory brake specification. The kit is
 // fictional and never inherits original manufacturers or piston bore sizes.
-function carBrakeSpec(sp,i,big){
-  const {surface,thickness:mm,pistons:model,brand,bores,sources}=brakeCatalog[sp.id][i];
+function carBrakeSpec(sp,i,big,original){
+  const {surface,thickness:mm,pistons:model,brand,bores,sources}=original;
   const pistons=big?Math.max(model,i?4:6):model;
   const [angle,span]=sp.caliperArc?.[i]??[i?-Math.PI/2:Math.PI/2,0];
   return {
     surface:big&&surface!=='ceramic'?'vented':surface,thickness:(big?Math.max(model?mm:0,i?26:32):mm)/1000,
-    sliding:!big&&(model===1||!!brakeCatalog[sp.id][i].sliding),
+    sliding:!big&&(model===1||!!original.sliding),
     sources:big?'':sources,brand:big?null:brand,bores:big?null:bores,
     pistons,angle,span:Math.max(span,.26+.042*pistons)+(big?.035:0),
     color:big?0xd53924:sp.caliperColor??0x36444f
@@ -141,12 +140,13 @@ function carBrakeSpec(sp,i,big){
 }
 const barrel=.010,caliper=.023,clearance=.003;
 function brakeFit(sp,i,rimRadius,big){
-  const original=brakeCatalog[sp.id][i],base=original.diameter/2000;
+  const original=i?sp.brakes.rear:sp.brakes.front;
+  const base=original.diameter/2000;
   // The larger kit is sized once for the original rim. It never shrinks for a smaller wheel.
   const maxRadius=sp.tyreProfile[i][1]*.0127-barrel-caliper-clearance;
   const discRadius=big?Math.min(base+.015,maxRadius):base;
   const innerRadius=rimRadius-barrel;
-  const brake=sp.bike||sp.bicycle?null:carBrakeSpec(sp,i,big);
+  const brake=sp.bike||sp.bicycle?null:carBrakeSpec(sp,i,big,original);
   const overhang=brake?.surface==='drum'?0:caliper;
   return {discRadius,innerRadius,brakeSpec:brake,brakeKit:big,
     brakeInfo:big?null:original,brakeGap:innerRadius-discRadius-overhang};

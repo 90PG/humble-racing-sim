@@ -1,0 +1,25 @@
+{
+  "id": "mt03",
+  "front": {
+    "sources": "D",
+    "diameter": 298,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "D",
+    "diameter": 220,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://cdn2.yamaha-motor.eu/prod/product-assets/2023/MT320/Factsheets/2023-MT320_en.pdf#page=4"
+  ]
+}

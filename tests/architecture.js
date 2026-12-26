@@ -32,7 +32,10 @@ const {metafile}=esbuild.buildSync({
 for(const [file,source] of Object.entries(metafile.inputs)){
   for(const dep of source.imports){
     if(file.startsWith('src/js/simulation/')){
-      assert.ok(dep.path.startsWith('src/js/simulation/'),file+' imports '+dep.path);
+      // Vehicle specs also consume static, per-model brake records stored with the blueprints.
+      const brakeData=file==='src/js/simulation/vehicle-dynamics/310-car-specs.mjs' &&
+        /^reference\/blueprints\/[^/]+\/brakes(?:-[a-z0-9]+)?\.json$/.test(dep.path);
+      assert.ok(brakeData||dep.path.startsWith('src/js/simulation/'),file+' imports '+dep.path);
     }else if(file.startsWith('src/js/infrastructure/')||file.startsWith('src/js/presentation/')){
       assert.ok(!dep.path.startsWith('src/js/application/'),file+' imports '+dep.path);
     }else if(file.startsWith('src/js/world/')){

@@ -1,0 +1,25 @@
+{
+  "id": "tour01",
+  "front": {
+    "sources": "DTS",
+    "diameter": 296,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 291,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "后轴待核",
+  "references": [
+    "https://www.mtecbrakes.com/brake-discs/toyota/chaser-jzx100-96-01/chaser-2-5-jzx100-96-01"
+  ]
+}

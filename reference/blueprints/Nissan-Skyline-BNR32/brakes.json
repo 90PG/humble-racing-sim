@@ -1,0 +1,25 @@
+{
+  "id": "r32",
+  "front": {
+    "sources": "DT",
+    "diameter": 296,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 297,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "note": "非 V·spec",
+  "references": [
+    "https://www.gtrusablog.com/2014/05/r32-nissan-skyline-gt-r-buyers-guide.html"
+  ]
+}

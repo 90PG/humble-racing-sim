@@ -1,0 +1,27 @@
+{
+  "id": "tractor",
+  "front": {
+    "sources": "S",
+    "diameter": 210,
+    "thickness": 38,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null,
+    "system": "none"
+  },
+  "rear": {
+    "sources": "S",
+    "diameter": 280,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null,
+    "system": "wet"
+  },
+  "note": "后轴湿式多片制动；外观使用封闭轮端代理，外径为游戏占位",
+  "references": [
+    "https://bcsagri.com/en-001/product/strike-35-hy/"
+  ]
+}

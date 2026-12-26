@@ -1,0 +1,25 @@
+{
+  "id": "bus",
+  "front": {
+    "sources": "",
+    "diameter": 350,
+    "thickness": 38,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 350,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "note": "旧款同名车系资料不能确认 MMC 版，保留估算",
+  "references": [
+    "https://wikibus.blob.core.windows.net/sources3047/Alexander%20Dennis%20Enviro%20200%20Specification.pdf#page=2"
+  ]
+}

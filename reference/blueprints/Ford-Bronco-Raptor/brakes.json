@@ -1,0 +1,26 @@
+{
+  "id": "broncoraptor",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 350,
+    "thickness": 34,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null,
+    "sliding": true
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 336,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "前双活塞浮动钳，后单活塞浮动钳",
+  "references": [
+    "https://www.ford.com/cmslibs/content/dam/brand_ford/en_us/brand/suvs/bronco/2021/pdf/2022-Ford-Bronco-Raptor-Tech-Specs.pdf#page=3"
+  ]
+}

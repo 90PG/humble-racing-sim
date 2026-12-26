@@ -1,0 +1,27 @@
+{
+  "id": "wrx",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 316,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null,
+    "sliding": true
+  },
+  "rear": {
+    "sources": "DSP",
+    "diameter": 286,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "VA 前盘配件，卡钳和后盘参考美规 WRX 英寸规格",
+  "references": [
+    "https://www.scuderia-autoart.com/product/dix-0025101-dixcel-type-sd-brake-rotors-subaru-wrx-va-15-21liberty-gt-04-14forester-xt-14-18levorg-vm-front-316-x-30mm",
+    "docs/2015-US-WRX-STI-brochure.pdf#page=9"
+  ]
+}

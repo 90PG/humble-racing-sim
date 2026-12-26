@@ -1,0 +1,26 @@
+{
+  "id": "zc31s",
+  "front": {
+    "sources": "DT",
+    "diameter": 276,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 278,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.fensport.co.uk/products/front-brake-discs-276mm-swift-sport-zc31s",
+    "https://cuztoms.co.uk/products/rear-brake-discs-suzuki-swift-sport-zc31s-278mm-trw"
+  ]
+}

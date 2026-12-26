@@ -1,0 +1,27 @@
+{
+  "id": "fit14",
+  "front": {
+    "sources": "DTS",
+    "diameter": 262,
+    "thickness": 21,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 239,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规 RS 后碟，前 262，后盘按同代 Jazz 1.5 适配件参考",
+  "references": [
+    "source-fit-spec-2017.pdf#page=1",
+    "https://www.mugen-power.com/common/english/products/fit17m/parts/image/FIT_201706.pdf#page=6",
+    "https://www.bremboparts.com/america/en/catalogue/honda-jazz-iv-gk-1-5/000126827-1"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "e87120i",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "300 / 300 通风盘组合，目录另有后实心盘",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/bmw-1-e87-120-i/000058221-1"
+  ]
+}

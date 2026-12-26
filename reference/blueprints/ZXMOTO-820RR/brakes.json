@@ -1,0 +1,26 @@
+{
+  "id": "zx820rr",
+  "front": {
+    "sources": "DP",
+    "diameter": 320,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 4,
+    "brand": "TAISKO",
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 240,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "note": "前钳参考英规；英规后盘 220，国内配置待核，保留原值",
+  "references": [
+    "https://www.zxmoto.co.uk/models/820RR",
+    "README.md#L13"
+  ]
+}

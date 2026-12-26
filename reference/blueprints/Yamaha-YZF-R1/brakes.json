@@ -1,0 +1,27 @@
+{
+  "id": "r1",
+  "front": {
+    "sources": "DP",
+    "diameter": 320,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 4,
+    "brand": "Brembo Stylema",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DP",
+    "diameter": 220,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "参考 2025 美规 R1",
+  "references": [
+    "https://www.yamahamotorsports.com/models/25-yzf-r1/specs",
+    "https://octane-cycleworld-prod.web.arc-cdn.net/bikes/yamaha-yzf-r1-and-r1m-first-look/",
+    "README.md#L13"
+  ]
+}

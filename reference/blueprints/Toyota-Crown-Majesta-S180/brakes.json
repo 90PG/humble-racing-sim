@@ -1,0 +1,23 @@
+{
+  "id": "majesta04",
+  "front": {
+    "sources": "",
+    "diameter": 325,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 315,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "UZS186 C-type 盘径与卡钳均待核",
+  "references": []
+}

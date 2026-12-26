@@ -1,0 +1,26 @@
+{
+  "id": "fp1640",
+  "front": {
+    "sources": "S",
+    "diameter": 440,
+    "thickness": 38,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "S",
+    "diameter": 440,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "note": "全气压鼓刹，410 为名义鼓径，保留外壳估值；160/200 为蹄宽",
+  "references": [
+    "https://www.fuso.co.nz/sites/default/files/2025-12/FUSO25_Shogun_FP1640G_FP84HGR2FBA_4x2_3800mm_Spec%20Sheet_1.0.pdf",
+    "https://www.keithandrews.co.nz/sites/default/files/2022-10/FUSO22_Shogun_FP1640_Tractor_Spec_Sheet_4.1_LR.pdf#page=2"
+  ]
+}

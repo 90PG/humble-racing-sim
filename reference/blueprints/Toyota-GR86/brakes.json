@@ -1,0 +1,26 @@
+{
+  "id": "gr86",
+  "front": {
+    "sources": "S",
+    "diameter": 294,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "S",
+    "diameter": 290,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规 RZ，前后通风，尺寸沿用同规格 86 组合，待核",
+  "references": [
+    "https://toyota.jp/pages/contents/carlineup/archive/gr86/2021-10/pdf/gr86_main_s_202110.pdf#page=2",
+    "https://d347awuzx0kdse.cloudfront.net/autoline/content-file/DBA_CATALOGUE_2013-.compressed.pdf#page=71"
+  ]
+}

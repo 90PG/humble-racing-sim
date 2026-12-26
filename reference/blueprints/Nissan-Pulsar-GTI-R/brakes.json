@@ -1,0 +1,29 @@
+{
+  "id": "gtir",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 257,
+    "thickness": 26,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": [
+      54
+    ]
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 258,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": [
+      33.96
+    ]
+  },
+  "note": "FIA A5427 第 8–9 页，原始认证最大盘厚，非扩展赛件",
+  "references": [
+    "docs/fia-A5427.pdf#page=8"
+  ]
+}

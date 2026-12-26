@@ -1,0 +1,25 @@
+{
+  "id": "golf7r",
+  "front": {
+    "sources": "DTS",
+    "diameter": 340,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 310,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "340 / 310 mm 组合",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/vw-golf-vii-5g1-bq1-be1-be2-2-0-r-4motion/000100074-1"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "f458speciale",
+  "front": {
+    "sources": "DT",
+    "diameter": 398,
+    "thickness": 36,
+    "surface": "ceramic",
+    "pistons": 6,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 360,
+    "thickness": 32,
+    "surface": "ceramic",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "note": "Speciale 规格表，钳体参考同系列",
+  "references": [
+    "https://autocatalogarchive.com/wp-content/uploads/2016/05/Ferrari-458-Speciale-2014.pdf#page=41"
+  ]
+}

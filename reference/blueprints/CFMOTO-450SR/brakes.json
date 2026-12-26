@@ -1,0 +1,25 @@
+{
+  "id": "cf450sr",
+  "front": {
+    "sources": "D",
+    "diameter": 320,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": "Brembo M40",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DP",
+    "diameter": 220,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 1,
+    "brand": "HANGTE",
+    "bores": null
+  },
+  "note": "标准版，非 450SR S",
+  "references": [
+    "https://www.cfmoto.hr/en/product-technical-sheet/135761#page=1"
+  ]
+}

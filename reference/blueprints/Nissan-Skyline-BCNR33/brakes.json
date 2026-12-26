@@ -1,0 +1,25 @@
+{
+  "id": "sport95",
+  "front": {
+    "sources": "DT",
+    "diameter": 324,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 300,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "note": "标准 Brembo 规格，非 N1",
+  "references": [
+    "https://www.gtrusablog.com/2018/06/r33-nissan-skyline-gt-r-buyers-guide.html"
+  ]
+}

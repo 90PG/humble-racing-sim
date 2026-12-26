@@ -1,0 +1,25 @@
+{
+  "id": "grs184",
+  "front": {
+    "sources": "DT",
+    "diameter": 334,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 310,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "GRS184 前盘；后轴待核",
+  "references": [
+    "https://www.chicaneaustralia.com.au/products/dixcel-front-brake-rotors-toyota-crown-athlete-grs184-334x30mm"
+  ]
+}

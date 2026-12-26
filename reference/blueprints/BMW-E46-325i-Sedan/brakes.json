@@ -1,0 +1,25 @@
+{
+  "id": "e46325i",
+  "front": {
+    "sources": "DT",
+    "diameter": 300,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 294,
+    "thickness": 19,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "325i，后通风结构参照同系旅行版",
+  "references": [
+    "https://www.5021.tips/ujanja/sozi/BMW/BMW%203%20Series%20E46%20.pdf#page=699"
+  ]
+}

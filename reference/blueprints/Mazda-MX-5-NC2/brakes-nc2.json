@@ -1,0 +1,26 @@
+{
+  "id": "nc2",
+  "front": {
+    "sources": "DTS",
+    "diameter": 290,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 280,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "NC 2.0，软顶与 RHT 按同规格",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/mazda-mx-5-iii-nc-2-0-nc18/000018887-1",
+    "../Mazda-MX-5-NC1/source-mx5-uk-2009.pdf#page=18"
+  ]
+}

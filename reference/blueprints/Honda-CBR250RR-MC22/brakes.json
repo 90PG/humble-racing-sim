@@ -1,0 +1,25 @@
+{
+  "id": "mc22",
+  "front": {
+    "sources": "DP",
+    "diameter": 275,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DP",
+    "diameter": 220,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "双前盘，每钳 2 活塞",
+  "references": [
+    "https://www.oldbikemag.com.au/revvin-heaven-honda-cbr250rr/"
+  ]
+}

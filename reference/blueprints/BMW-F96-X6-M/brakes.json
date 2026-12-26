@@ -1,0 +1,25 @@
+{
+  "id": "x6mf96",
+  "front": {
+    "sources": "DP",
+    "diameter": 395,
+    "thickness": 34,
+    "surface": "vented",
+    "pistons": 6,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DP",
+    "diameter": 380,
+    "thickness": 26,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "M Compound；前固定、后浮动",
+  "references": [
+    "https://www.press.bmwgroup.com/greece/article/attachment/T0409451EL/575049#page=9"
+  ]
+}

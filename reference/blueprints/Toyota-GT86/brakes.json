@@ -1,0 +1,26 @@
+{
+  "id": "gt86",
+  "front": {
+    "sources": "DTS",
+    "diameter": 294,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 290,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按 DBA 650 / 2663，大盘组合，Brembo 前盘标为 293 mm",
+  "references": [
+    "https://d347awuzx0kdse.cloudfront.net/autoline/content-file/DBA_CATALOGUE_2013-.compressed.pdf#page=71",
+    "https://www.bremboparts.com/asiapacific/en/catalogue/toyota-gt-86-coupe-zn6-2-0-zn6ac-zn6bc-zn6k/000015977-1"
+  ]
+}

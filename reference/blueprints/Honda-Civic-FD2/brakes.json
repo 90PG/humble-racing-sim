@@ -1,0 +1,26 @@
+{
+  "id": "fd2",
+  "front": {
+    "sources": "DT",
+    "diameter": 320,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 282,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "FD2 Type R",
+  "references": [
+    "https://www.bremboparts.com/asiapacific/en/catalogue/honda-civic-viii-saloon-fd-fa-2-0-i-vtec-type-r-fd2/000055317-1",
+    "README.md#L15"
+  ]
+}

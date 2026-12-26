@@ -1,0 +1,26 @@
+{
+  "id": "crv",
+  "front": {
+    "sources": "DTS",
+    "diameter": 293,
+    "thickness": 28,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 305,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "同平台 RM 2.4 适配件，后盘选 305 组合",
+  "references": [
+    "https://www.bremboparts.com/america/en/catalogue/honda-dongfeng-cr-v-rm-2-4/000121164-1",
+    "README.md#L194"
+  ]
+}

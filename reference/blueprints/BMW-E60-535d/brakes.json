@@ -1,0 +1,25 @@
+{
+  "id": "e60535d",
+  "front": {
+    "sources": "DTS",
+    "diameter": 348,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 345,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按对应规格组合",
+  "references": [
+    "https://www.bremboparts.com/europe/en/catalogue/bmw-5-e60-535-d/000022656-1"
+  ]
+}

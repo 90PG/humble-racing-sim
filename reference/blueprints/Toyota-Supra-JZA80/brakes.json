@@ -1,0 +1,26 @@
+{
+  "id": "gt93",
+  "front": {
+    "sources": "DTP",
+    "diameter": 296,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTP",
+    "diameter": 307,
+    "thickness": 16,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规早期 16 英寸小刹车",
+  "references": [
+    "https://jza80.de/specifications",
+    "https://jza80.de/j-spec-ausstattungen-bremsen"
+  ]
+}

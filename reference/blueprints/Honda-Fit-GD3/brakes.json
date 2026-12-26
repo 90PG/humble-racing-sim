@@ -1,0 +1,25 @@
+{
+  "id": "fit01",
+  "front": {
+    "sources": "",
+    "diameter": 240,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "S",
+    "diameter": 239,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按项目 15 英寸选装车取后盘，尺寸待核",
+  "references": [
+    "docs/README.md#L38"
+  ]
+}

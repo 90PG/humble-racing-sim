@@ -1,0 +1,25 @@
+{
+  "id": "e90",
+  "front": {
+    "sources": "DTS",
+    "diameter": 348,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 336,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按 348 / 336 mm 组合",
+  "references": [
+    "https://www.bremboparts.com/america/en/catalogue/bmw-3-e90-335-i/000121918-1"
+  ]
+}

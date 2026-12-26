@@ -1,0 +1,25 @@
+{
+  "id": "e90323",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "300 mm 前后通风盘组合",
+  "references": [
+    "https://www.bremboparts.com/america/es/catalogue/bmw-3-e90-323-i/000028018-1"
+  ]
+}

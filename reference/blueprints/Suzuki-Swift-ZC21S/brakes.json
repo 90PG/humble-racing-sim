@@ -1,0 +1,25 @@
+{
+  "id": "city13",
+  "front": {
+    "sources": "DT",
+    "diameter": 252,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 200,
+    "thickness": 36,
+    "surface": "drum",
+    "pistons": 0,
+    "brand": null,
+    "bores": null
+  },
+  "note": "参考同底盘 ZC21S 前盘配件，后轴待核",
+  "references": [
+    "https://alliedautoonline.com.au/products/bdr10044"
+  ]
+}

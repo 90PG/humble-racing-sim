@@ -1,0 +1,25 @@
+{
+  "id": "taycan",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 420,
+    "thickness": 40,
+    "surface": "ceramic",
+    "pistons": 10,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 410,
+    "thickness": 32,
+    "surface": "ceramic",
+    "pistons": 4,
+    "brand": null,
+    "bores": null
+  },
+  "note": "游戏通用化车型，按 Turbo S PCCB 套件建模，非全系标配",
+  "references": [
+    "https://newsroom.porsche.com/dam/jcr%3A9ca8d085-14c8-4016-a865-ad0d8d29edc1/PAG_TaycanTurboS_EN.pdf.PDF#page=2"
+  ]
+}
