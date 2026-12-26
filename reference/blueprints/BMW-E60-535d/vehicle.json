@@ -24,6 +24,7 @@
     "wdF": 0.526,
     "rollF": 0.54,
     "bal": 0.04,
+    "steering": {"turnInRate": 22, "returnHalfMs": 200, "peakSlipRatio": 0.95},
     "maxSteer": 0.61,
     "brakeForce": 24400,
     "maxRpm": 5100,

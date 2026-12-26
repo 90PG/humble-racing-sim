@@ -18,6 +18,7 @@
     "brakeForce": 21500,
     "brakeFade": {"on": 620, "floor": 0.93, "capJ": 18500},
     "cgHeight": 0.5,
+    "steering": {"turnInRate": 31, "returnHalfMs": 145, "peakSlipRatio": 0.98},
     "maxSteer": 0.78,
     "wdF": 0.5,
     "bal": 0.06,

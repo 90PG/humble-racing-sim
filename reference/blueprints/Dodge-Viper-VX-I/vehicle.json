@@ -25,6 +25,7 @@
     "mass": 1556,
     "brakeForce": 29200,
     "cgHeight": 0.46,
+    "steering": {"turnInRate": 27, "returnHalfMs": 168, "peakSlipRatio": 0.97},
     "maxSteer": 0.51,
     "wdF": 0.496,
     "bal": 0.03,

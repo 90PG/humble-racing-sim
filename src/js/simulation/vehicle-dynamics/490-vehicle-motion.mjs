@@ -144,9 +144,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   // 移植 github.com/librecorsa/librecorsa 的 src/lib/sim/steering-assist.ts（源自 AC-Advanced-Gamepad-Assist）。
   // 按键"按住=满锁请求"在高速等于把前轴锚进深滑移（满舵几何 demanded ~9g，轮胎只给得出 ~1g → 推头出去）。
   // 助理把满键重映射到一个动态上限 limit=允许舵角/满锁，锚点闭环取自车况（LibreCorsa 手法全套移植）：
-  //   ① 峰值滑移锚：允许的前轴滑移 = 轮胎曲线峰值（road.slide×TIRE_PEAK/1.4）×目标系数——满键=贴着
-  //      峰值的舵角，任何速度下都是最大前抓地（LibreCorsa 用 0.95=永不越过峰值，修他们的 #64 满键搓胎；
-  //      我们取 1.1，保留一点突破余量）；
+  //   ① 轮胎曲线使用侧向/纵向速度比，先取 atan 换成侧偏角。持续满舵在峰前留出修正余量。
   //   ② frontAway：前轴行进角里"背离转向方向"的部分从目标里扣掉——车越往外滑允许的舵角越小；内侧滑
   //      （甩尾发展中）为负、放开到接近满锁，此时兜底交给 ⑥⑦（LibreCorsa 同构）；
   //   ③ yaw guard：横摆率超过抓地允许（×1.1）时按超出对应的舵角收上限——防钟摆/tank-slapper；
@@ -159,7 +157,6 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   //      转向（键盘/触屏）生效——摇杆按度数修，玩家自己接（LibreCorsa 同门槛），>10 m/s 才介入。
   // 上限/反打/接管/自回正都低通，舵角连续收放。符号约定：lateral 左正、yawRate 左正、steerAngle 左正；
   // 后轴行进角与 ESC 的 rearSlip 同式（lateral−yawRate·wb·wdF，wb·wdF=CG→后轴力臂）。
-  const KB_STEER_TARGET_SLIP=1.1; // 目标前轴滑移 = 峰值×此系数
   const KB_STEER_YAW_GUARD=1.1;   // yaw guard：横摆率超过抓地允许的 1.1 倍开始收上限
   const KB_SELF_EXP=1.26;  // 自回正曲线指数（LibreCorsa selfSteerResponse≈0.5 的换算：2−log10(10(.9s+.1))）
   const KB_SELF_DAMP=.6;   // 自回正横摆阻尼强度（LibreCorsa dampingStrength 中档）
@@ -173,11 +170,13 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const fadeIn=clamp((frontSpd-2)/4,0,1);
     const wb=sp.wheelbase,lockDeg=sp.maxSteer*KB_RAD2DEG;
     const inputSign=Math.sign(raw);
-    const peakSlipDeg=(TIRE_PEAK/1.4)*road.slide*KB_RAD2DEG;
+    const peakSlip=TIRE_PEAK*road.slide/1.4;
+    const peakSlipDeg=Math.atan(peakSlip)*KB_RAD2DEG;
+    const workingSlipDeg=Math.atan(peakSlip*sp.steering.peakSlipRatio)*KB_RAD2DEG;
     const maxYawRate=KB_STEER_YAW_GUARD*tireGrip(sp,surface)*9.81*downMul/Math.max(5,spd);
     // 冰雪的轮胎峰值侧偏虽大，可用横摆却小。数字满舵预留约半秒的横摆能力和回正余量。
     const slipLimit=digital?2.5+.5*KB_RAD2DEG*maxYawRate:Infinity;
-    const targetSlipDeg=Math.min(KB_STEER_TARGET_SLIP*peakSlipDeg,slipLimit);
+    const targetSlipDeg=Math.min(workingSlipDeg,slipLimit);
     const denom=Math.max(1,spd);
     // 前轴行进角（体轴系）：弯中行进方向在转向方向外侧 → frontAway>0，从目标滑移里扣掉；
     // 内侧滑（甩尾发展中）为负、放开到接近满锁——深滑移时 ⑦ slide catch 已把按键移交自回正力，
@@ -193,12 +192,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const counter=car.kbCounter=damp(car.kbCounter||0,rawCounter,rawCounter>(car.kbCounter||0)?14:5,step);
     const rearToward=Math.max(0,inputSign*rearAngle);
     const counterMult=lerp(clamp(rearToward/30,0,1)/3+2/3,1,.2);
-    const targetCounter=Math.min(KB_STEER_TARGET_SLIP*peakSlipDeg*(.2*counterMult*.7+.1)+rearToward,digital?lockDeg:targetInward);
+    const targetCounter=Math.min(workingSlipDeg*(.2*counterMult*.7+.1)+rearToward,digital?lockDeg:targetInward);
     // 横着走放开上限（sin^16：travel ~90° 才明显，正常弯为零）
     const travelDeg=Math.abs(Math.atan2(lateral,denom))*KB_RAD2DEG;
     const notForward=Math.pow(Math.sin(Math.min(Math.PI/2,travelDeg*2/3*Math.PI/180)),16);
     const aim=lerp(targetInward,targetCounter,counter)/lockDeg;
-    const limit=car.kbLimit=damp(car.kbLimit??(digital?aim:1),aim,14,step);
+    const limit=car.kbLimit=damp(car.kbLimit??aim,aim,14,step);
     // ⑦ 滑移接管：键往弯里打（与后轴行进反向）、后轴行进角越过峰值滑移 → 接管量渐入；后轴回 grip
     // 后按半速缓释，交接给 ④（玩家反打）或直接回正。midFade：>10 m/s 才介入，泊车/发卡不管
     const slidingOut=inputSign!==0&&inputSign*rearAngle<-1;
@@ -208,7 +207,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // 与 LibreCorsa 同式：raw·limit·(1−slide) + selfSteer·(1−|raw|·(1−slide))——正常按住=衰减为 0，
     // 松手=全量（顺车尾收轮），滑移接管=按键贡献被 (1−slide) 换成自回正（=自动反打）
     const selfDeg=clamp(Math.sign(rearAngle)*Math.pow(Math.min(Math.abs(rearAngle),72)/72,KB_SELF_EXP)*72,-Math.min(lockDeg,KB_SELF_CAP),Math.min(lockDeg,KB_SELF_CAP));
-    const rawSelf=selfDeg/lockDeg-car.yawRate*KB_SELF_DAMP*.15*(30/lockDeg);
+    // Ordinary cornering produces rear slip too. Only steer past centre when
+    // the tail is actually escaping, not every time the driver lets go.
+    const overYaw=smooth((Math.abs(car.yawRate)/maxYawRate-1)/.35);
+    const catchWeight=Math.max(overYaw,smooth((Math.abs(rearAngle)/peakSlipDeg-.8)/.35));
+    const align=selfDeg-car.yawRate*KB_SELF_DAMP*.15*30;
+    const rawSelf=lerp(clamp(align,-.35,.35),align,catchWeight)/lockDeg;
     const returnRate=digital?lerp(11,7,smooth(Math.abs(rearAngle)/4)):7;
     const selfState=car.kbSelf=damp(car.kbSelf||0,clamp(rawSelf,-2,2),returnRate,step);
     if(digital){
@@ -245,7 +249,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const weather=tyreOpt?null:context.weather;
     const windX=weather?.windX||0,windZ=weather?.windZ||0;
     // 路轮角在固定子步内响应。改变路面或车速时，满舵目标可以变，当前轮角仍连续。
-    const steerBlend=1-Math.exp(-(sp.steerRate??24)*(manual?setup.steer??1:1)*FIXED_DT);
+    const rack=manual&&!sp.bike?sp.steering:null;
+    const tune=manual?setup.steer??1:1;
+    const steerBlend=1-Math.exp(-(rack?.turnInRate??sp.steerRate??24)*tune*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
     const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
     const brakeDemand=controls.brake*sp.brakeForce/sp.mass,brakeBias=sp.brakeBias||.62;
@@ -295,17 +301,17 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       const inertiaF=sp.drive==='rwd'?baseF:baseF+reflected;
       const inertiaR=sp.drive==='fwd'?baseR:baseR+reflected;
       const escEnabled=!sp.bike&&escT&&!controls.handbrake&&speed>5;
-      const liftRegen=sp.electric&&controls.throttle===0&&!reversing?sp.regenBrake*smooth((speed-1.5)/3):0;
-      const regen=braking?Math.min(liftRegen,brake*.35):liftRegen;
       // 下压力倍数（ESC/静摩擦口径沿用）：aeroDownforce·REF_MASS·v² 即气动 N（与旧 per-kg 口径逐 N 等价）
       const downMul=1+sp.aeroDownforce/massRatio*speed*speed/gravity;
-      // 转向机（AI/键盘/手柄同一条链）：转向机本身线性、轮角永不钳制——轮胎模型是物理上限，过峰
-      // 推头是物理不是 assist。手感全在速率里：打入低速快高速钝（高速需要的轮角只有几度，15ms 就到
-      // 位，钝化只作用于冲向满舵的无用行程，不拖入弯）；回正/反向恒快；接近目标减速（ease-out），
-      // 消除匀速扫舵的到顶死停。救车反打（后轴侧偏 >5° 且输入打向滑动方向）独立于两档：真实车手
-      // 救车是抽方向盘，不吃高速精细档也不吃 ease-out——反打基率 5.8×2，键盘/手柄/AI 同权。
-      // 数字转向（键盘/触屏）与手柄摇杆都过 kbSteerCommand（闭环上限=前轴抓地锚，防高速搓磨
-      // wind-up；slide catch 只对数字档生效）；AI 直通，与助理零耦合。
+      let liftRegen=sp.electric&&controls.throttle===0&&!reversing?sp.regenBrake*smooth((speed-1.5)/3):0;
+      // Rear-only regeneration must leave the tyres room to corner on lift.
+      // Reduce it with lateral demand, keeping straight-line deceleration.
+      if(manual&&liftRegen>0&&!braking){
+        const lateralUse=Math.abs(car.yawRate*speed)/(gravity*Math.max(.1,tireGrip(sp,surface))*downMul);
+        liftRegen*=Math.sqrt(Math.max(0,1-lateralUse*lateralUse));
+      }
+      const regen=braking?Math.min(liftRegen,brake*.35):liftRegen;
+      // 手动汽车先按前轴抓地换算目标，再由各车的转向机响应。AI 保持原有计划参数。
       const steerCommand=manual&&!sp.bike?kbSteerCommand(car,sp,road,surface,speed,lateral,downMul,controls.steer,step,reversing,controls.digitalSteer!==false):controls.steer;
       const reqGap=steerCommand-(car.steerReq||0);
       if(manual&&sp.bike){
@@ -326,9 +332,22 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       if(sp.bike)rb.bank=rbAttitude(rb.q).roll;
       // The rider balances against available tyre force, including cold or worn rubber.
       const previousSteer=car.steerAngle;
+      let response=steerBlend;
+      if(rack&&controls.steer*previousSteer>=0&&Math.abs(controls.steer)<1&&
+          (controls.steer===0||Math.abs(steerCommand*sp.maxSteer)<Math.abs(previousSteer))){
+        // Free return follows a separate half-life. A tiny motorway trim
+        // settles quickly. An explicit reversal always uses active response.
+        const travel=smooth((Math.abs(previousSteer)-.032)/.036);
+        const rolling=smooth(Math.abs(speed)/28);
+        const halfLife=rack.returnHalfMs*.001*lerp(1.45,.72,rolling);
+        const passive=1-Math.exp(-Math.LN2*tune*step/halfLife);
+        const catchSlide=smooth((Math.abs(car.kbSelf||0)-.025)/.14);
+        const released=1-smooth((Math.abs(controls.steer)-.72)/.28);
+        response=lerp(steerBlend,passive,travel*released*(1-catchSlide));
+      }
       const steer=sp.bike?riderSteer(car,car.steerReq||0,speed,lateral,
         tireGrip(sp,surface)*(tyreOpt?1:tyreAvgFac(car)),manual,step,braking?brake:0):
-        car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,steerBlend);
+        car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,response);
       let push=0;
       if(escEnabled){
         const maxYaw=tireGrip(sp,surface)*gravity*downMul/speed*(tyreOpt?1:tyreAvgFac(car));

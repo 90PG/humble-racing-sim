@@ -243,3 +243,68 @@ test('driving taps between frames survive once, without a stale reverse request 
   tap('Space');events.blur();
   assert.equal(input.update(.05).handbrake,false);
 });
+
+test('each car has a steering profile and unwinds smoothly on dry and wet roads',()=>{
+  const sim=new GameContext().simulation,dt=1/60;
+  const assists={manual:true,abs:true,tc:2,esc:2};
+  for(const sp of Object.values(sim.CAR_SPECS)){
+    if(sp.bike)continue;
+    const rack=sp.steering;
+    assert.ok(rack?.turnInRate>0&&rack.returnHalfMs>0&&rack.peakSlipRatio>0&&rack.peakSlipRatio<=1,sp.id);
+    for(const digitalSteer of [true,false])for(const surface of ['tarmac','wet']){
+      const label=[sp.id,surface,digitalSteer?'keys':'stick'].join(' ');
+      const car=sim.planCar(sp),wheels=sim.vehicleWheels(sp,()=>surface);
+      car.speed=Math.min(sp.topSpeed,80/3.6);
+      car.wheelOmega.fill(car.speed/sp.wheelR);
+      const controls={steer:0,throttle:0,brake:0,digitalSteer};
+      function frame(raw){
+        if(digitalSteer)stepDigitalDriving(controls,raw,0,dt,true);
+        else controls.steer=raw;
+        sim.stepVehicleMotion(car,controls,wheels,surface,dt,assists);
+      }
+      for(let i=0;i<48;i++)frame(1);
+      const angle=car.steerAngle;
+      assert.ok(angle>0,label);
+      let half=Infinity;
+      for(let i=1;i<=90;i++){
+        frame(0);
+        if(car.steerAngle<angle/2)half=Math.min(half,i*dt);
+        assert.ok(car.steerAngle>-.22*angle,label+' excessive countersteer');
+      }
+      assert.ok(half>.09&&half<.6,label+' half time '+half);
+      assert.ok(Math.abs(car.steerAngle)<.02&&Number.isFinite(car.yawRate),label);
+    }
+  }
+});
+
+test('release varies by model while a deliberate reversal crosses centre promptly',()=>{
+  function elapsed(id,reverse=false){
+    const {key,frame,car}=driver({id,kmh:80,hz:120,surface:'tarmac'});
+    key('KeyA');
+    for(let i=0;i<96;i++)frame();
+    key('KeyA',false);
+    if(reverse)key('KeyD');
+    const threshold=reverse?0:car.steerAngle/2;
+    for(let i=1;i<=60;i++)if(frame().steerAngle<threshold)return i/120;
+    assert.fail(id+' did not unwind');
+  }
+  const sedan=elapsed('e90');
+  assert.ok(elapsed('nd')<sedan&&sedan<elapsed('prado14'));
+  assert.ok(elapsed('e90',true)<.18);
+});
+
+test('holding full steering avoids scrubbing the front tyres while retaining yaw response',()=>{
+  for(const id of ['gti7','dc5','e90']){
+    const {key,frame,car}=driver({id,kmh:80,hz:120,surface:'tarmac'});
+    const frontArm=car.spec.wheelbase*(1-car.spec.wdF);
+    key('KeyA');
+    for(let i=0;i<60;i++)frame();
+    let slip=0,yaw=0;
+    for(let i=0;i<60;i++){
+      frame();
+      slip+=car.steerAngle-Math.atan2(car.lateral+frontArm*car.yawRate,car.speed);
+      yaw+=car.yawRate;
+    }
+    assert.ok(slip/60*180/Math.PI<12.7&&yaw/60>.44,id);
+  }
+});
