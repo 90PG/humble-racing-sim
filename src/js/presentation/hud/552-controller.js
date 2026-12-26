@@ -397,6 +397,7 @@ function padHint(root){
       parts.push(key(9,'出发','Start')+(selected?' · '+t('car.'+settings.car+'.tag'):''));
     }
   }else if(root.id==='bigmap'){
+    if(bigMap.transferLabel)return bigMap.transferLabel+'     '+k.back+' '+t('common.cancel');
     parts=padMap?[padText('左杆平移 · 右杆微调','LS pan · RS fine'),padName(6)+' / '+key(7,'缩放','Zoom'),
       k.confirm+padText(' 选点',' Pick'),key(2,'导航','Route'),key(3,'回车位','Recenter'),key(8,'菜单','Menu'),back]:
       [ok,back,key(8,'地图','Map'),key(2,'搜索','Search')];
@@ -480,6 +481,11 @@ function updatePadFeedback(){
 }
 function padMapActions(){
   const input=game.input,pad=input.gamepad;
+  // 传送异步加载时确认框已隐藏，不能让连按确认重新选点并撤销目的地。
+  if(bigMap.transferLabel){
+    if(input.consumeUI('back')){bigMap.cancelTeleport();haptics.tick('back')}
+    return true;
+  }
   if(input.consumeUI('view')){
     padMap=!padMap;
     if(padMap)$('bigmap-home').click();

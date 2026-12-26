@@ -656,7 +656,7 @@ function buildBigMap(){
       if(!hit)return coordFail(t('bigmap.err.stale'));
       pick={...pick,...pickMakara(hit)};
     }
-    tpHide();
+    tpHide(true);
     if(!pick)return coordFail(t('bigmap.err.stale'));
     if(!game.race.canTeleport())return coordFail(t('bigmap.err.disabled'));
     const id=++request,round=game.race.round;
@@ -1187,9 +1187,10 @@ function buildBigMap(){
       drawnTrack=drawnRoute=projectedRoute=null;
       if(raf){cancelAnimationFrame(raf);raf=0}
     },
-    status(message){coordFail(message);syncNavCancel()},
+    status(message){if(!transferProgress)coordFail(message);syncNavCancel()},
+    get transferLabel(){return transferProgress?.[0]||''},
     tpOpen(){return !tpEl.classList.contains('hidden')},
-    cancelTeleport(){tpHide(true)},
+    cancelTeleport(){cancelTransfer();tpHide(true)},
     isOpen(){return !wrap.classList.contains('hidden')}
   };
   // 开发态卫星底图开关（状态进 localStorage；非城市赛段只是不画，其余逻辑不受影响）
