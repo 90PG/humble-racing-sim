@@ -2,7 +2,7 @@
 // measured from mid-wheelbase on Mazda-MX-5-NC1/side.png.
 import {ncLanding} from '../../simulation/vehicle-dynamics/car-shapes/nc-deck.mjs';
 import {T} from './three-context.mjs';
-import {ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
+import {ncFrontBow,ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
 import {softTopController,topSurfaces} from './soft-top.mjs';
 
 export function ncSoftTop(cabin,glass){
@@ -27,7 +27,7 @@ function buildTop(glass){
   const quarter=(y,d)=>727-.47*(y-865)-taper*(d-645);
   const rows=[
     ncHeader(),
-    section(firstLip[2],1246,firstLip[0],firstLip[1]),
+    section(firstLip[2],1245,firstLip[0],firstLip[1]),
     section(-475,1245,586,1164),
     section(-656,1239,quarter(1161,656),1161),
     section(-805,1210,quarter(1126,805),1126),
@@ -37,11 +37,12 @@ function buildTop(glass){
   // glass now shares that plane all the way out to the boot corners.
   const pitch=.65;
   for(const p of rows.at(-1))p[2]=skirt[2]+(p[1]-skirt[1])/pitch;
-  const seam=ncHeaderSeal(rows[0],rows[1]);
+  const bowFront=ncFrontBow(firstLip,section,1242);
+  const seam=ncHeaderSeal(rows[0],bowFront);
   surface('NC header seal',rubber,strip(rows[0],seam));
-  const crown=[],edge=[];
+  const crown=strip(seam,bowFront),edge=[];
   for(let i=1;i<rows.length;i++){
-    const [a,b,c]=i===1?seam:rows[i-1],[d,e,f]=rows[i];
+    const [a,b,c]=i===1?bowFront:rows[i-1],[d,e,f]=rows[i];
     crown.push([a,b,e,d]);
     edge.push([b,c,f,e]);
   }
@@ -101,6 +102,7 @@ function buildTop(glass){
   }
   rows.forEach((row,i)=>row.forEach(p=>follow(p,i)));
   seam.forEach(p=>follow(p,0));
+  bowFront.forEach(p=>follow(p,0));
   follow(window[0],0);
   // Rear edge of the side aperture folds towards the fixed belt anchor.
   const sidePaths=[

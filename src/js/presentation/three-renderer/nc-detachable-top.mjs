@@ -1,7 +1,7 @@
 // Mazda NCEC accessory NFY0 G8 000B. One shell over the folded soft top.
 // The wraparound glass terminates on the original RS deck, not a PRHT lid.
 import {T} from './three-context.mjs';
-import {ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
+import {ncFrontBow,ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
 import {topSurfaces} from './soft-top.mjs';
 import {ncLanding} from '../../simulation/vehicle-dynamics/car-shapes/nc-deck.mjs';
 
@@ -27,12 +27,13 @@ export function ncDetachableTop(glass,roof){
   const between=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
   const [a,b,c,d]=rows.at(-1),lip=rows.map(row=>row[3]);
   const top=[a,between(a,b,.66),between(a,b,.9),b,between(c,d,.38),d];
-  const seam=ncHeaderSeal(rows[0],rows[1]);
+  const bowFront=ncFrontBow(firstLip,section,1243);
+  const seam=ncHeaderSeal(rows[0],bowFront);
   surface('DHT header seal',rubber,[[start,turn,seam[1],seam[0]],
     [turn,seam[2],seam[1]],[turn,pillar,seam[3],seam[2]]]);
-  const crown=[],rails=[],gutters=[];
+  const crown=strip(seam,bowFront),rails=[],gutters=[];
   for(let i=1;i<rows.length;i++){
-    const [a,b,c,d]=i===1?seam:rows[i-1],[e,f,g,h]=rows[i];
+    const [a,b,c,d]=i===1?bowFront:rows[i-1],[e,f,g,h]=rows[i];
     const last=i===rows.length-1;
     crown.push(last?[a,b,f,top[2],top[1],e]:[a,b,f,e]);
     gutters.push([b,c,g,f]);

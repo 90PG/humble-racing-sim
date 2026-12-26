@@ -1,7 +1,8 @@
 // Mazda MX-5 软顶开篷系列。各代单独标定，改款保留独立车身和轮面。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
+import {ncFramedWindscreen} from './nc-header.mjs';
 import {ncDeck} from './nc-deck.mjs';
-import {nc1Mesh,nc2Mesh,nc3Mesh,ncWindscreen} from '../nc-mesh.mjs';
+import {nc1Mesh,nc2Mesh,nc3Mesh} from '../nc-mesh.mjs';
 import {ndMesh,ndEarlyMesh} from '../nd-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
 import {naWindscreen,nbWindscreen} from '../mx5-windscreens.mjs';
@@ -69,7 +70,7 @@ function ncRoadster(mesh,rimColor,rht=false){
       [1.165,.86,.831,.18,.157],[early?1.945:1.97,early?.218:.295,.535]
     ],
     cockpit:[-.785,.241,.628],seat:-.463,
-    trafficGlassAlpha:true,windscreenMesh:ncWindscreen,windscreen:[.836,.723,.377,rht?1.255:1.245,.506,-.047],
+    trafficGlassAlpha:true,windscreenMesh:ncFramedWindscreen,windscreen:[.836,.723,.377,rht?1.255:1.245,.506,-.047],
     cabin:[[.836,.723,-.785,.377,.654,.875],[1.245,.506,-.665,-.047,.506,.875]],
     headCenter:[.514,.648,early?1.74103:1.738791],
     frontIndicator:[.637,.669,early?1.648082:1.61684],

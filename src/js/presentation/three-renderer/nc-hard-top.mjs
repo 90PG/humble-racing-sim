@@ -1,7 +1,7 @@
 // NCEC power retractable hardtop. Mazda Technical Review 26, figs 5–11.
 // Body coordinates in mm. Each painted panel has its own rigid transform.
 import {T} from './three-context.mjs';
-import {ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
+import {ncFrontBow,ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
 import {skin,strip} from './nc-cabin-parts.mjs';
 import {carBox} from './car-mesh-kit.mjs';
 import {rhtLanding,rhtShoulder} from '../../simulation/vehicle-dynamics/car-shapes/nc-deck.mjs';
@@ -51,12 +51,14 @@ export function ncHardTop(cabin,glass,paint,roof){
     section(-645,1238,446,quarter(1145,645),1145),
     section(-700,1228,410,quarter(1130,700),1130)
   ];
-  const seam=ncHeaderSeal(rows[0],rows[1]);
+  const bowFront=ncFrontBow(firstLip,(z,h,x,y)=>section(z,h,470,x,y),1243);
+  const seam=ncHeaderSeal(rows[0],bowFront);
   const lip=rows.map(r=>r[4]);
   function panel(node,start,end){
     const crown=[],edge=[];
+    if(start===0)crown.push(...strip(seam,bowFront));
     for(let i=start;i<end;i++){
-      const [u,a,b,c,d]=i===0?seam:rows[i],[v,e,f,g,h]=rows[i+1];
+      const [u,a,b,c,d]=i===0?bowFront:rows[i],[v,e,f,g,h]=rows[i+1];
       crown.push([u,a,e,v],[a,b,f,e],[b,c,g,f]);
       edge.push([c,d,h,g]);
     }

@@ -700,7 +700,15 @@ test('the design standard lists one matching reference and wheel package per veh
     const length=sp.bicycle?models[id].wheels.reduce((n,w)=>n+Math.abs(w.z)+w.radius,0)
       :sp.bike?models[id].wheels[0].z+factoryWheel(sp,0).radius-full.min.z:body.max.z-body.min.z;
     const width=sp.bike?full.max.x-full.min.x:body.max.x-body.min.x;
-    const height=sp.bike?sp.bike.height:shape.commercial?full.max.y:bounds(top).max.y;
+    // NCEC dimensions are quoted with the fabric roof latched. The
+    // exposed windscreen header sits below the highest transverse bow.
+    let height=sp.bike?sp.bike.height:shape.commercial?full.max.y:bounds(top).max.y;
+    if(ncModels.includes(id)){
+      const fabric=makeCar(id,true).softTop;
+      fabric.toggle();
+      fabric.settle();
+      height=Math.max(height,bounds(fabric.group).max.y);
+    }
     assert.equal(mm(length),mm(sp.bodyLength),id+' rendered length');
     assert.equal(mm(width),mm(2*Math.max(...shape.body.map(a=>a[1]))),id+' rendered width');
     const profile=shape.commercial?sp.dimensions.height/1000:shape.windscreen?.[3]??Math.max(...shape.roofline.map(p=>p[1]));
@@ -4991,8 +4999,14 @@ test('NC roof leading edges meet the windscreen crease and keep a narrow side se
         });
         return nearest;
       }
+      // Check the longitudinal planes just off centre on a closed car.
+      const sample=d=>new T.Raycaster(new T.Vector3(.025,2,-d/1000),new T.Vector3(0,-1,0))
+        .intersectObjects([frame,roof],true)[0].point.y*1000;
+      const angle=(a,b)=>Math.atan2(sample(b)-sample(a),b-a)*180/Math.PI;
+      const header=angle(0,40),lead=angle(50,120),crown=angle(135,230);
+      assert.ok(header>20&&header<24&&lead>7&&lead<10&&crown>=0&&crown<5,id+' '+label+' front slopes');
       for(const side of [-1,1]){
-        const crease=[[0,1245,-42],[506,1229,-47],[591.928,1147.611,-90]]
+        const crease=[[0,1230,-42],[506,1214,-47],[591.928,1147.611,-90]]
           .map(([x,y,z])=>new T.Vector3(side*x,y,z).multiplyScalar(.001));
         for(let i=1;i<crease.length;i++)for(const t of [0,.25,.5,.75,1]){
           point.lerpVectors(crease[i-1],crease[i],t);
