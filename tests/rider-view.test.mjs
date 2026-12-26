@@ -97,7 +97,7 @@ function manualBikeKeys(sim,car,wheels,surface){
   const {spec:sp}=car;
   const events={},input=createKeyboardInput({game:{car,race:{state:'racing'}},navigator:{},
     document:{querySelectorAll:()=>[]},$:()=>null,addEventListener:(name,fn)=>events[name]=fn});
-  const press=code=>events.keydown({code,target:{}});
+  const press=code=>events.keydown({code,target:{},preventDefault(){}});
   const ride=frames=>{
     for(let i=0;i<frames;i++){
       const state=input.update(1/60);
@@ -150,4 +150,44 @@ test('manual A/S to D correction under braking stays controllable without rider 
       assert.ok(Math.abs(car.roll)<.025,sp.id+' '+surface+' settles');
     }
   }
+});
+
+import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
+import {buildDriver} from '../src/js/presentation/three-renderer/car-driver.mjs';
+
+test('first person camera follows the simulated helmet and not the raw stick',()=>{
+  bindThree(T);
+  const spec=new GameContext().simulation.CAR_SPECS.r1;
+  const driver=buildDriver(new T.Group(),{},spec,new T.MeshStandardMaterial());
+  const car={spec,position:new T.Vector3(),yaw:0,roll:0,pitch:0,yawRate:0,speed:20,
+    rb:{travel:[.04,.04],bodyX:0,bodyY:0},riderLean:{x:-1,y:-1},
+    hoodCamera:new T.Vector3(0,1.4,.3),root:new T.Object3D()};
+  const camera=new T.PerspectiveCamera(65,1.6,.1,1000);
+  const game={car,camera,race:{state:'racing',cameraMode:1},track:{gates:[]},sun:new T.DirectionalLight()};
+  const {updateCamera}=mount(T,game,clamp,lerp);
+  const frame=()=>{driver.update(car);updateCamera(1/60)};
+  frame();
+  const start=camera.position.clone(),head=driver.joints.head.clone();
+  car.rb.bodyX=.75;car.rb.bodyY=.8;
+  frame();
+  const delta=camera.position.clone().sub(start);
+  assert.ok(delta.x>.1&&delta.y<-.05&&delta.z>.05);
+  assert.ok(driver.joints.head.clone().sub(head).distanceTo(delta)<1e-6);
+  car.rb.bodyX=car.rb.bodyY=0;
+  frame();
+  assert.ok(driver.joints.head.distanceTo(head)<1e-6);
+});
+
+test('Space requests progressive rear braking without reverse or a front brake request',()=>{
+  const sim=new GameContext().simulation,sp=sim.CAR_SPECS.sv650,car=sim.planCar(sp);
+  const wheels=sim.vehicleWheels(sp,()=>'tarmac');
+  car.speed=12;car.wheelOmega.fill(12/sp.wheelR);
+  const {press,ride,release}=manualBikeKeys(sim,car,wheels,'tarmac');
+  press('Space');ride(4);
+  assert.ok(car.rb.rearPedal>.3&&car.rb.rearPedal<.6);
+  ride(24);
+  assert.equal(car.brakePedal,0);
+  assert.equal(car.reverseGear,false);
+  release('Space');ride(30);
+  assert.equal(car.rb.rearPedal,0);
 });

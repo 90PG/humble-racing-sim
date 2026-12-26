@@ -425,3 +425,48 @@ test('manual wet brake release and reversal avoid a spin across road speeds',()=
     }
   }
 });
+
+test('the motorcycle rear pedal builds pressure, keeps rolling with ABS and releases independently',()=>{
+  for(const id of bikes)for(const surface of ['tarmac','wet']){
+    const {car,step}=drive(id,22,surface);
+    const steer=.48,braking={steer,handbrake:true};
+    step(240,{steer,throttle:.24});
+    const start=car.speed,bank=car.roll;
+    step(12,braking);
+    assert.ok(car.rb.rearPedal>.25&&car.rb.rearPedal<.5,id);
+    for(let i=0;i<200;i++){
+      step(1,braking);
+      assert.ok(car.wheelOmega[2]*car.spec.wheelR>car.speed*.55,id+' rolling');
+    }
+    assert.ok(car.rb.rearPedal>.98&&car.speed<start-1,id+' rear braking');
+    assert.ok(Math.abs(car.roll-bank)<.06&&car.yawRate>0,id+' holds line');
+    assert.equal(car.rb.forkOffset,0);
+    step(96,{steer});
+    assert.equal(car.rb.rearPedal,0);
+  }
+});
+
+test('rider motion has inertia, follows aid and affects drag when tucked',()=>{
+  const {car,step}=drive('sv650',20);
+  step(12,{lean:{x:1,y:1}});
+  assert.ok(car.rb.bodyX>0&&car.rb.bodyX<.6&&car.rb.bodyY>0&&car.rb.bodyY<.6);
+  step(1,{lean:{x:-1,y:-1}});
+  assert.ok(car.rb.bodyX>0&&car.rb.bodyY>0);
+  step(300,{});
+  assert.equal(car.rb.bodyX,0);
+  assert.equal(car.rb.bodyY,0);
+  step(240,{steer:.6,motoAid:true});
+  assert.ok(Math.abs(car.rb.bodyX-.27)<.001);
+  const coast=y=>drive('r1',45).step(360,{lean:{x:0,y}}).speed;
+  assert.ok(coast(1)>coast(-1)+.2);
+});
+
+test('walking turns lean into the bend and analogue trim retains full travel',()=>{
+  for(const id of bikes){
+    const c=drive(id,3).step(72,{steer:.65,throttle:.12});
+    assert.ok(c.steerAngle>0&&c.yawRate>0&&c.roll<0&&c.roll>-.26,id);
+    const lean=(steer,digitalSteer)=>drive(id,20).step(300,{steer,digitalSteer,throttle:.2}).rb.targetRoll;
+    assert.ok(Math.abs(lean(.3,false))<.9*Math.abs(lean(.3,true)),id);
+    assert.ok(Math.abs(lean(1,false)-lean(1,true))<.001,id);
+  }
+});

@@ -1,7 +1,7 @@
 import {alignmentSlip,bushPreload,camberSlip,wheelLean} from './suspension-assembly.mjs';
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
 import {stepMountainBike} from './mountain-bike-motion.mjs';
-import {bikeCommand,riderSteer,balanceRider,brakeSteer} from './motorcycles.mjs';
+import {bikeCommand,riderSteer,balanceRider,brakeSteer,riderPosture,camberThrust} from './motorcycles.mjs';
 import {trackTrailer} from './articulation.mjs';
 import { CAR_SHAPES } from './body-shapes.mjs';
 import { qMul, qYawA, qRot, v3Dot, v3Norm, v3Cross, v3Add, qRotInv, qInteg, v3Len, v3Scale, rbAttitude } from '../physics-world/rigid-body.mjs';
@@ -231,7 +231,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const drift=sp.id==='focusrs'&&opts.manual&&opts.rsDrift===true;
     const escT=drift?DRIFT_ESC:ESC_TUNE[typeof opts.esc==='number'?clamp(Math.round(opts.esc),0,3):opts.esc?2:0];
     // Preserve low-speed brake-based traction on an unloaded wheel in Drift.
-    const tcT=!controls.handbrake&&(drift?TC_TUNE[1]:TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0]);
+    const riding=!!opts.manual&&!!sp.bike;
+    const tcT=(!controls.handbrake||riding)&&(drift?TC_TUNE[1]:TC_TUNE[typeof opts.tc==='number'?clamp(Math.round(opts.tc),0,3):opts.tc?2:0]);
     const setup=settings.setup[sp.id]||{},tyreOpt=!!opts.optimalTyres;
     if(sp.bike){
       car.motoAid=!!opts.manual&&controls.motoAid===true;
@@ -247,16 +248,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const steerBlend=1-Math.exp(-(sp.steerRate??24)*(manual?setup.steer??1:1)*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
     const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
-    // 估算 75 kg 骑手前后移动 18 cm。前移增大质心到后轴的力臂，缩短到前轴的力臂。
-    const leanY=sp.bike?clamp(car.riderLean?.y||0,-1,1):0;
-    const shiftZ=leanY*.18*75/sp.mass;
-    const stopLimit=sp.bike?.84*gravity*(wb*(1-sp.wdF)-shiftZ)/(sp.cgHeight-(sp.rideDrop||0)):Infinity;
-    const brake=Math.min(stopLimit,controls.brake*sp.brakeForce/sp.mass),brakeBias=sp.brakeBias||.62;
+    const brakeDemand=controls.brake*sp.brakeForce/sp.mass,brakeBias=sp.brakeBias||.62;
     const reverseRequest=controls.reverseRequest??(controls.brake>0&&controls.throttle===0);
     const wantsReverse=(manual||car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
     car.reverseHold=wantsReverse?car.reverseHold+dt:0;
     const reversing=wantsReverse&&(speed<-.05||car.reverseHold>=.30);
-    const braking=!reversing&&brake>0;
+    const braking=!reversing&&brakeDemand>0;
     // 倒挡结合有一段短促的渐进（类似液力变矩器充油），不会从静止瞬间以全力矩后窜
     car.reversePedal=damp(car.reversePedal||0,reversing?controls.brake:0,8,dt);
     // 倒挡口令给 stepPowertrain（310）：蠕行带 |speed|<0.4 不再落进空挡判据，挡位/转速都按 R 挡计
@@ -285,6 +282,14 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const rearDisconnected=sp.handbrakeDecouplesRear&&controls.handbrake;
     const mechF=!!(dcfg.front&&sp.drive!=='rwd'),mechR=!!(dcfg.rear&&sp.drive!=='fwd'),mechC=!!(dcfg.centre&&awd&&!motors&&!rearDisconnected),hasDiff=mechF||mechR||mechC;
     for(let i=0;i<steps;i++){
+      // Body position affects both pitch moment and wheel lift limits.
+      const shiftZ=riding?riderPosture(rb,car.riderLean,step)*.18*75/m:0;
+      const stopLimit=sp.bike?.84*gravity*(wb*(1-sp.wdF)-shiftZ)/(sp.cgHeight-(sp.rideDrop||0)):Infinity;
+      const brake=Math.min(stopLimit,brakeDemand);
+      if(riding){
+        rb.rearPedal=damp(rb.rearPedal||0,controls.handbrake?1:0,controls.handbrake?9:22,step);
+        if(rb.rearPedal<.001)rb.rearPedal=0;
+      }else if(sp.bike)rb.rearPedal=rb.bodyY=0;
       const drive=stepPowertrain(car,controls,speed,step);
       const reflected=sp.engineInertia?car.reflectedInertia:0;
       const inertiaF=sp.drive==='rwd'?baseF:baseF+reflected;
@@ -356,7 +361,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       F[0]-=up[0]*fDown;F[1]-=up[1]*fDown;F[2]-=up[2]*fDown;
       const vh=Math.hypot(rb.v[0],rb.v[2]);
       if(vh>1e-6){
-        const fDrag=Math.min(m*road.rollDrag+sp.aeroDrag*REF_MASS*speed*speed,vh*m/step);
+        // Estimated change in exposed area relative to the stock riding pose.
+        const dragScale=riding?1-.09*rb.bodyY+.04*Math.abs(rb.bodyX):1;
+        const fDrag=Math.min(m*road.rollDrag+dragScale*sp.aeroDrag*REF_MASS*speed*speed,vh*m/step);
         F[0]-=rb.v[0]/vh*fDrag;F[2]-=rb.v[2]/vh*fDrag;
       }
       // —— 第一遍：逐轮悬挂（竖直射线；载荷涌现，旧的规定式载荷转移退役）——
@@ -512,13 +519,16 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         const rC=[rs[0],gnd.h-rb.p[1],rs[2]];
         const vC=v3Add(rb.v,v3Cross(wW,rC));
         const wheelForward=v3Dot(vC,t),wheelSide=v3Dot(vC,lt);
-        const handbrake=controls.handbrake&&!isFront;
+        const handbrake=!riding&&controls.handbrake&&!isFront;
         // Combined braking follows the dynamic axle load as the fork dives.
         const bias=sp.bike?clamp(frontFz/Math.max(1,allFz)+brakeBias-.60,.38,.99):brakeBias;
         const brakeShare=isFront?bias:1-bias;
         // The outside wheel is opposite the steering sign. Keep total axle torque constant.
         const driveShare=isFront?fdMix:vectoring?rearShare*(1-Math.sign(wheel.x)*rearBias):1-fdMix;
-        const pedalBrake=braking?Math.max(0,brake-regen)*brakeShare*.5:0;
+        // Space is a separate motorcycle rear pedal, never a rear-wheel
+        // lock command. Blend with linked braking without adding it twice.
+        const linked=braking?Math.max(0,brake-regen)*brakeShare*.5:0;
+        let pedalBrake=linked;
         // per-kg 口径的稳定性制动与迁移上限（与 pedalBrake 同单位，最后统一 ×m·R 成扭矩）
         const stability=isFront?correction:push;
         const stabilityBrake=stability*wheel.x>0?Math.abs(stability)*grip/m:0;
@@ -527,7 +537,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         const caster=isFront?sp.casterF:0;
         const lean=sp.bike||!(cam||gain||caster)?0:wheelLean(wheel.x<0?-1:1,
           (cam||0)+(gain||0)*(rb.travel[wi]-(isFront?sagF:sagR)),caster,steer);
-        const slip=wheelSide/Math.max(3,Math.abs(wheelForward))-(lean?camberSlip(lean,wheelForward):0)-
+        const thrust=riding?camberThrust(v3Dot(up,lt),wheelForward):0;
+        const slip=wheelSide/Math.max(3,Math.abs(wheelForward))-(lean?camberSlip(lean,wheelForward):thrust)-
           (sp.assembly?alignmentSlip(sp.assembly,wi,steer,wheelForward):0);
         // —— 轮胎：侧向与纵向需求各自归一化到峰值 ±1，再一起投到同一个摩擦圆上 ——
         const tyre=wheel.road;
@@ -567,6 +578,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         wheelKappa[wi]=kappa*(TC_REFERENCE_K0/k0);
         wheelCap[wi]=tcT?grip*R*(Math.sqrt(Math.max(0,1-latDemand*latDemand))+tcT.capM):Infinity;
         wheelUnit[wi]=wheelDrive[wi]=driveTorque;
+        if(riding&&!isFront&&rb.rearPedal>0){
+          // Share rear grip with engine braking without reducing linked pressure.
+          const available=grip*R*Math.sqrt(Math.max(0,1-latDemand*latDemand));
+          const budget=opts.abs&&speed>2?Math.max(0,.92*available+Math.min(0,driveTorque))/(m*R):Infinity;
+          pedalBrake=Math.max(linked,Math.min(rb.rearPedal*gravity*.13,budget));
+        }
       // 制动迁移（真实 GT3 的 brake migration，仅手动驾驶）：侧偏需求高时制动压力按剩余摩擦圆预算缩——
       // 与 TC 对驱动扭矩的 √(1−latDemand²) 上限互为镜像。拖刹的黄金区间在 15-30% 刹车深度（前轴增载反而
       // 转得更锐，实测比不刹多 6%）；键盘满键没有行程，只会吃满圆的纵向、前轮侧向饿死（湿面满刹转向保持

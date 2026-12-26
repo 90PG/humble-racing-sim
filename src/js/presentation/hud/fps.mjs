@@ -74,11 +74,11 @@ export function makeFpsMeter({game,params,applyQuality,toggleRoads,getStream,isS
       const weather=game.weather;
       const st=game.input.state,ts=game.car.tyreState,wear=ts?Math.round(Math.max(...ts.wear)*100):0,tF=ts?Math.round((ts.t[0]+ts.t[1])/2):0,tR=ts?Math.round((ts.t[2]+ts.t[3])/2):0,bT=game.car.brakeT;
       const sp=game.car.spec||{},kmh=Math.abs(game.car.speed)*3.6,gear=game.car.gear===-1?'R':game.car.gear===0?'N':sp.electric?'D':String(game.car.gear),rpm=Math.round(game.car.rpmVal||0);
-      tele.textContent=t('fps.tele.car',{kmh:kmh.toFixed(0),gear,rpm,thr:st.throttle.toFixed(1),brk:st.brake.toFixed(1),str:st.steer.toFixed(2),hb:st.handbrake?t('fps.tele.hb'):''})
+      tele.textContent=t('fps.tele.car',{kmh:kmh.toFixed(0),gear,rpm,thr:st.throttle.toFixed(1),brk:st.brake.toFixed(1),str:st.steer.toFixed(2),hb:st.handbrake?(sp.bike&&!sp.bicycle?' '+t('touch.rearBrake'):t('fps.tele.hb')):''})
         +'\n'+t('fps.tele.tyres',{slip:(+game.car.slip).toFixed(1),surf:game.car.surface||'',tF,tR,wear,disc:bT?t('fps.tele.disc',{f:Math.round(bT[0]),r:Math.round(bT[1])}):'',wx:weather?t('fps.tele.wx',{temp:Math.round(weather.temp),wet:(weather.wet||0).toFixed(1)}):''})
         +(sp.bike?'\n'+t('fps.tele.bike',{bank:(-(game.car.rb?.bank||0)*57.29578).toFixed(1),tgt:(-(game.car.rb?.targetRoll||0)*57.29578).toFixed(1),
           slip:((game.car.rearSlip||0)*57.29578).toFixed(1),
-          rider:(game.car.rb?.riderLeanX||0).toFixed(2),leanY:(game.car.riderLean?.y||0).toFixed(1)}):'')
+          rider:(game.car.rb?.bodyX??game.car.rb?.riderLeanX??0).toFixed(2),leanY:(game.car.rb?.bodyY??game.car.riderLean?.y??0).toFixed(1)}):'')
         +'\n'+t('fps.tele.pos',{x:game.car.position.x.toFixed(0),z:game.car.position.z.toFixed(0),idx:game.track?` · idx ${game.car.trackIndex|0}`:''});
     }else tele.textContent='';
     // 渲染/内存：draw call、三角形、几何/纹理/程序数、缓冲尺寸与像素比、JS 堆（Chromium 才有）

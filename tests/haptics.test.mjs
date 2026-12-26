@@ -137,3 +137,19 @@ test('rumble intensity scales both motors without changing duration',()=>{
   assert.equal(calls[0].weak,.21);
   assert.equal(calls[0].duration,60);
 });
+
+test('motorcycle fork pressure and rear slip drive distinct motors',()=>{
+  const {game,h,advance,calls}=rig();
+  rally(game);game.car.spec={bike:{}};
+  game.car.rb.forkOffset=-.035;
+  h.update();
+  assert.ok(calls.at(-1).strong>.35);
+  advance(300);
+  game.car.rb.forkOffset=0;game.car.rearSlip=-.28;
+  h.update();
+  assert.ok(calls.at(-1).weak>.5&&calls.at(-1).strong<.1);
+  advance(300);
+  game.car.spec.bicycle=true;
+  h.update();
+  assert.ok(calls.at(-1).weak<.1);
+});

@@ -384,7 +384,8 @@ function syncSettings(){
   for(const [key,label] of [['gas','pedal'],['hand','hop']]){
     const button=document.querySelector(`#touch [data-control="${key}"]`);
     if(button){
-      button.dataset.i18n='touch.'+(cycling?label:key);
+      const rearBrake=key==='hand'&&CAR_SPECS[settings.car]?.bike&&!cycling;
+      button.dataset.i18n='touch.'+(cycling?label:rearBrake?'rearBrake':key);
       button.textContent=t(button.dataset.i18n);
     }
   }

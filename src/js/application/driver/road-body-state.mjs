@@ -18,6 +18,7 @@ const rbVectors={
   tcRelease:[4,2],contactNormal:[3,1.01]
 };
 const rbLimits={
+  bodyX:1,bodyY:1,rearPedal:1,
   forkOffset:.035,forkRate:20,escCorrection:100,escPush:100,bank:10,prevRear:10,slipRate:100,riderLeanX:10,targetRoll:10,frontLoad:1e7,rearLoad:1e7};
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function record(o){

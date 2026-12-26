@@ -274,6 +274,7 @@ export default {
   'sound.volume':'Master volume <output id="volume-out">70%</output>',
   'touch.brake':'BRK',
   'touch.gas':'GAS',
+  'touch.rearBrake':'Rear',
   'touch.hand':'HBK',
   'touch.cam':'CAM',
   'touch.reset':'RST',
@@ -534,7 +535,7 @@ export default {
   'help.k.steer':'Steering',
   'help.d.steer':'Letter and arrow keys are equivalent',
   'help.k.hand':'Handbrake',
-  'help.d.hand':'This key jumps to the next stage during autopilot',
+  'help.d.hand':'Rear brake on motorcycles, hop on bicycles. Skip stage on autopilot.',
   'help.k.drive':'Switch drive mode',
   'help.d.drive':'Autopilot / manual',
   'help.k.car':'Switch car',
@@ -1695,7 +1696,7 @@ export default {
 
   'nat.freeRoam':'Free roam',
 
-  'motion.motoKeys':'A turns left · D turns right · Hold to lean, release to straighten · Q/E optional',
+  'motion.motoKeys':'Hold A/D to lean, release to straighten · S linked brakes · Space rear brake',
   'motion.motoTurn':'Slow before the bend · Steer into it and release to straighten · Weight shift optional',
   'motion.flipped':'Flipped · it auto-recovers shortly — press R to reset now',
   'screen.status':'Last lap {lap}   ·   top {speed} km/h',

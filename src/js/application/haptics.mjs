@@ -80,8 +80,11 @@ export function createHaptics(getGame,getSettings,env=globalThis){
     if(racing&&airT<=.18&&speed>1.5&&t>continuousUntil){
       const level=SURFACE_LEVELS[car.surface]||.06;
       const slip=car?.slip||0,rpm=clamp01(car?.rpm||0);
-      const strong=Math.max(level*(.45+.55*Math.min(1,speed/26)),rpm*.1);
-      const weak=Math.max(strong*.45,rpm*.28,slip>SLIP_AT?Math.min(SLIP_MAX,(slip-SLIP_AT)*SLIP_GAIN):0);
+      const moto=car.spec?.bike&&!car.spec.bicycle;
+      const fork=moto?clamp01(Math.abs(car.rb?.forkOffset||0)/.035):0;
+      const rear=moto?clamp01((Math.abs(car.rearSlip||0)-.06)/.18):0;
+      const strong=Math.max(.38*fork,level*(.45+.55*Math.min(1,speed/26)),rpm*.1);
+      const weak=Math.max(.55*rear,strong*.45,rpm*.28,slip>SLIP_AT?Math.min(SLIP_MAX,(slip-SLIP_AT)*SLIP_GAIN):0);
       dual(act,CONTINUOUS_MS,strong,weak);
       continuousUntil=t+CONTINUOUS_MS-30;
     }

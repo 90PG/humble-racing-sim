@@ -275,6 +275,7 @@ export default {
   'sound.volume':'主音量 <output id="volume-out">70%</output>',
   'touch.brake':'刹',
   'touch.gas':'油',
+  'touch.rearBrake':'后刹',
   'touch.hand':'手刹',
   'touch.cam':'视角',
   'touch.reset':'复位',
@@ -535,7 +536,7 @@ export default {
   'help.k.steer':'左右转向',
   'help.d.steer':'字母键与方向键等效',
   'help.k.hand':'手刹',
-  'help.d.hand':'自动驾驶演示中该键为跳转赛段',
+  'help.d.hand':'摩托车用后刹，自行车跳跃。自动驾驶演示中跳转赛段',
   'help.k.drive':'切换驾驶模式',
   'help.d.drive':'自动驾驶 / 用户驾驶',
   'help.k.car':'切换车辆',
@@ -1697,7 +1698,7 @@ export default {
 
   'nat.freeRoam':'自由漫游',
 
-  'motion.motoKeys':'A 左转 · D 右转 · 按住压弯，松开回正 · 无需按 Q/E',
+  'motion.motoKeys':'A / D 压弯，松开回正 · S 联动刹车 · 空格后刹',
   'motion.motoTurn':'入弯前减速 · 向弯内转向，松开回正 · 无需手动移重',
   'motion.flipped':'翻车了 · 稍候自动回正，按 R 立即复位',
   'screen.status':'上一圈 {lap}   最高 {speed} km/h',

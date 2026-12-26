@@ -55,8 +55,8 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
     const hand=v(x+s*grip,barY,barZ);
     joints.limbs.push({s,shoulder,elbow,hand,hip,knee,foot,thigh:hip.clone().lerp(knee,.38),shin:foot.clone().lerp(knee,.49)});
   }
-  function pose(car,plant=0,groundY=0){
-    const lean=car.riderLean||{},side=(lean.x||0)*.103,reach=(lean.y||0)*.048;
+  function pose(car,plant=0,groundY=0,lateral=0,longitudinal=0){
+    const side=lateral*(cycle?.103:.158),reach=longitudinal*(cycle?.048:.085);
     const squat=cycle?clamp((cycle.wheels[0].pivot.position.y+cycle.wheels[1].pivot.position.y-2*spec.wheelR)*.4,0,.075):0;
     const bob=cycle ? .012*Math.sin(2*(car.crank||0))-squat:0;
     hips.set(x+side*.38,y+bob,z+reach);
@@ -86,7 +86,9 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
         bend(elbow,shoulder,hand,.323,v(s*.34,-.45,-1));
       }else{
         elbow.x=x+s*(tuck?.249:.272)+side*.63;
-        knee.x=x+s*.199+side*.24;
+        elbow.y=shoulder.y-(tuck?.216:.243)+reach*.45;
+        elbow.z=shoulder.z+(tuck?.023:.084)-reach*.6;
+        knee.x=x+s*.199+side*.38+(s*lateral>0?side*.28:0);
       }
       limb.thigh.lerpVectors(hip,knee,.38);
       limb.shin.lerpVectors(foot,knee,.49);
@@ -272,10 +274,12 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
   }
   let prevX=0,prevY=0;
   function update(car,plant=0,groundY=0){
-    const {x=0,y=0}=car.riderLean||{};
+    // Use the simulated shift, including rider aid and the delay of the torso.
+    const x=(!cycle?car.rb?.bodyX:null)??car.riderLean?.x??0;
+    const y=(!cycle?car.rb?.bodyY:null)??car.riderLean?.y??0;
     if(!cycle&&x===prevX&&y===prevY)return;
     prevX=x;prevY=y;
-    pose(car,plant,groundY);
+    pose(car,plant,groundY,x,y);
     for(const {corners,joint,edge,axis,turn} of sections){
       turn.setFromUnitVectors(axis,edge().normalize());
       for(const {corner,local} of corners)corner.copy(local).applyQuaternion(turn).add(joint);

@@ -185,7 +185,10 @@ function updateRiderView(car,hood,fresh,dt){
   const moving=clamp((speed-1)/5,0,1);
   const slip=Math.atan2(car.lateral||0,Math.max(speed,3));
   // 以约四分之一秒后的弯道为视线目标。低速、腾空和手动环视时退回中线。
-  const turn=.24*(car.yawRate||0)-.13*(rb?.targetRoll||0)+.65*slip;
+  // Look through the bend, following actual pickup under braking. Keep a
+  // sliding rear from swinging the camera away from the intended line.
+  const turn=car.spec.bicycle?.24*(car.yawRate||0)-.13*(rb?.targetRoll||0)+.65*slip:
+    .24*(car.yawRate||0)-.08*(rb?.targetRoll||0)-.05*(car.roll||0)+.65*clamp(slip,-.15,.15);
   v.lead=follow(v.lead,grounded?moving*clamp(turn,-.31,.31):0,12);
   v.bank=follow(v.bank,grounded?moving*clamp(car.roll||0,-.85,.85):0,9);
   v.pitch=follow(v.pitch,grounded?clamp(car.pitch||0,-.55,.55):0,8);
@@ -235,6 +238,11 @@ function updateCamera(dt,focusCar=game.car){
     cameraSnap=true;
     const p=focusCar.hoodCamera.clone().applyQuaternion(focusCar.root.quaternion).add(focusCar.position);
     p.y+=lift*.55;
+    if(ride&&!focusCar.spec.bicycle){
+      const side=(focusCar.rb?.bodyX||0)*.158*(1-orbitBlend);
+      const reach=(focusCar.rb?.bodyY||0)*.085*(1-orbitBlend);
+      p.add(new T.Vector3(side,-reach,reach).applyQuaternion(focusCar.root.quaternion));
+    }
     const ground=contactHeight(p.x,p.z,focusCar.trackIndex,focusCar.refY??focusCar.position.y);
     p.y=Math.max(p.y,ground+.24);
     const bodyForward=new T.Vector3(0,0,1).applyQuaternion(focusCar.root.quaternion);
