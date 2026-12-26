@@ -125,7 +125,7 @@ def fascia(skin, front):
         rim.insert(skin,'grille',[(0,480),(418,480),(495,449),(621,270),
                                   (810,282),(843,279),(849,292),(818,503),
                                   (820,520),(825,526),(832,510),(875,278),
-                                  (872,261),(855,246),(830,236),(598,230),(0,230)],1.25)
+                                  (872,261),(855,246),(830,236),(645,230),(0,230)],1.25)
     else:
         # Carry the level diffuser lip beyond the outer fin before the
         # shoulder rolls down. Both colours share the same cut in the shell.
@@ -163,8 +163,15 @@ def bumper_vent(skin,upper,lower):
     skin.fan('paint',e,f,t,u,d)
     skin.fan('paint',d,u,v,w,a)
     skin.paint(a,w,p)
-    inner = [(x-9,h,z+6) for x,h,z in lip]
-    strip(skin,'vent',lip+[lip[0]],inner+[inner[0]])
+    # Keep the eight corners at the mouth. Opposite bevels converge on
+    # the four corners of a smaller inset rectangle at the back.
+    inner = []
+    for i in (1,3,5,7):
+        x,h,z = (np.array(lip[i])+lip[(i+1)%8])/2
+        inner.append((x-9,h,z+6))
+    for i,p in enumerate(inner):
+        a,b,c = lip[2*i:2*i+2]+[lip[(2*i+2)%8]]
+        skin.fan('vent',p,inner[i-1],a,b,c)
     skin.fan('vent',inner[0],*inner[1:])
 
 
@@ -188,13 +195,13 @@ def exhaust(skin,base,foot):
     crown = surround(0,roof)
     skin.face('trim',foot[0],foot[1],base[1],corner,shoulder,crown)
     skin.face('trim',corner,shoulder,mount(width,roof),mount(width,198))
-    skin.face('trim',crown,shoulder,mount(width,roof),mount(64,roof),mount(0,roof))
-    floor = [mount(0,198),mount(64,198),mount(width,198),corner,*base[1:]]
+    skin.face('trim',crown,shoulder,mount(width,roof),mount(0,roof))
+    floor = [mount(0,198),mount(width,198),corner,*base[1:]]
 
     # Honda 012 and 067. Centre-to-side outer diameter ratio about 1.28.
     # Weld the barrels into the back plate. A turned-in lip narrows into
     # a dark bore, with the blind end well behind the visible rim.
-    def outlet(x,radius,inner,z,left,right):
+    def outlet(x,radius,inner,z):
         def ring(r,t):
             return [(x+r*math.sin(i*math.pi/6),257+r*math.cos(i*math.pi/6),t)
                     for i in range(13 if x else 7)]
@@ -202,22 +209,27 @@ def exhaust(skin,base,foot):
         mouth = ring(radius,z)
         lip = ring(radius-3,z)
         throat = ring(inner,z+14)
-        end = ring(inner,back+18)
+        end = ring(inner,back+18)[::3]
         strip(skin,'metal',root,mouth)
         strip(skin,'chrome',mouth,lip)
         strip(skin,'metal',lip,throat)
-        strip(skin,'bore',throat,end)
+        # Only the blind end tapers. Keep the twelve-sided throat and
+        # full depth along the horizontal and vertical diameters.
+        for i,(a,b) in enumerate(zip(end,end[1:])):
+            p,q,r,t = throat[3*i:3*i+4]
+            skin.fan('bore',a,p,q,r,b)
+            skin.face('bore',b,r,t)
         skin.face('bore',*end)
-        # Fill the planar intervals outside the tube at the mounting plane.
-        a,b = mount(right,roof),mount(right,198)
-        c,d = mount(left,roof),mount(left,198)
-        skin.face('trim',*root[:7],b,a)
-        skin.face('trim',root[0],a,c)
-        skin.face('trim',root[6],d,b)
-        if x:
-            skin.face('trim',*root[6:],c,d)
-    outlet(0,58,42,-2245,0,64)
-    outlet(125,45.5,31,-2238,64,width)
+        return root
+    centre = outlet(0,58,42,-2245)
+    side = outlet(125,45.5,31,-2238)
+    # Bridge the two tube roots directly on the flat mounting plate.
+    # Continue the top and bottom edges to the corners without dividers.
+    strip(skin,'trim',centre,side[12:5:-1])
+    a,b = mount(width,roof),mount(width,198)
+    skin.face('trim',*side[:7],b,a)
+    skin.face('trim',centre[0],side[0],a,mount(0,roof))
+    skin.face('trim',centre[6],side[6],b,mount(0,198))
 
     # Bright leading edges with dark side faces returning to the panel.
     for x in [222,366]:
@@ -267,10 +279,18 @@ def arch(skin, sign, top, foot, door):
             lip[i] = (x,*lip[i][1:])
     else:
         rim[1] = (899.054,*rim[1][1:])
-        rim[3] = (936,*rim[3][1:])
+        rim[3] = (941,724,-1540)
     shoulder = shoulders(skin,sign,top,foot,door,rim)
     skin.fan('paint',lip[1],lip[0],rim[0],rim[1],lip[2])
-    strip(skin,'paint',rim[1:-1],lip[2:-2])
+    if sign>0:
+        strip(skin,'paint',rim[1:-1],lip[2:-2])
+    else:
+        # Continue the panel below the lamp to the opening, with the
+        # diagonal following the crease instead of cutting across it.
+        strip(skin,'paint',rim[1:3],lip[2:4])
+        skin.paint(rim[2],rim[3],lip[3])
+        skin.paint(rim[3],lip[4],lip[3])
+        strip(skin,'paint',rim[3:-1],lip[4:-2])
     skin.fan('paint',lip[-2],lip[-3],rim[-2],rim[-1],lip[-1])
     # Taper outward from the rectangular inner wall to the shaped outer lip.
     liner = [(420 if sign>0 else 465,y,z+sign*d) for d,y in
@@ -293,21 +313,26 @@ def shoulders(skin,sign,top,foot,door,rim):
         paint(top,corner,edge)
         x,z = 921,1085.5
     else:
-        corner = (860,852,-1630)
+        # Run the entire return below the lamp into the wheel lip. A
+        # separate apex here makes a pyramid visible from the rear quarter.
+        edge = rim[3]
+        h,z = 852,-1630
+        corner = (solve(lambda w:plane_height(foot,rim[2],edge,w,z)-h,860),h,z)
         paint(top,door,corner)
         paint(top,corner,foot)
-        edge = (939,731,-1640)
-        paint(foot,corner,edge)
-        paint(foot,edge,rim[2])
-        paint(rim[2],edge,rim[3])
+        paint(foot,corner,edge,rim[2])
         x,z = 911,-1085.5
-    # Keep the diagonal inside each broad panel coplanar.
     lead = (x,plane_height(corner,door,edge,x,z),z)
-    x,h,t = rim[4]
-    rim[4] = (solve(lambda w:plane_height(edge,rim[3],lead,w,t)-h,x),h,t)
     paint(corner,door,lead,edge)
-    paint(edge,rim[3],rim[4],lead)
-    paint(lead,rim[4],rim[5])
+    # Keep the wheel's crown in the same plane as the adjacent arch.
+    x,h,t = rim[4]
+    other = rim[3] if sign>0 else rim[5]
+    rim[4] = (solve(lambda w:plane_height(edge,other,lead,w,t)-h,x),h,t)
+    if sign>0:
+        paint(edge,rim[3],rim[4],lead)
+        paint(lead,rim[4],rim[5])
+    else:
+        paint(lead,*rim[3:6])
     paint(lead,rim[5],rim[6])
     paint(lead,rim[6],door)
     return corner if sign>0 else top
@@ -398,8 +423,8 @@ def cabin(skin):
     # The black garnish continues the roof arc past the actual quarter
     # glass. Its lower edge is almost level before the C-pillar turns down.
     tip = pillar(-1676,1048)
-    face('frame',w[9],tip,w[10])
-    face('accent',*((x+2,h,z) for x,h,z in (w[9],tip,w[10])))
+    # The dark insert is the skin itself, welded to the glass and pillar.
+    face('trim',w[9],tip,w[10])
     face('frame',d,w[10],tip)
     face('frame',tip,*w[9:5:-1],*rail[3:])
     # The centre of each side pane bows just outside the plane of the rail.
@@ -467,8 +492,10 @@ def upper(skin,front,rear,f,r):
     paint(shoulder,a,cowl[2])
     def scoop(x,z):
         return x,bonnet(x,z)[1]+5,z
-    face('grille',scoop(0,1940),scoop(276,1928),scoop(324,1896),scoop(332,1836),scoop(0,1836))
-    face('accent',scoop(0,1836),scoop(332,1836),scoop(336,1810),scoop(0,1810))
+    # Both panels are planar across the centreline, including their shared edge.
+    face('grille',scoop(0,1940),scoop(276,1928),scoop(324,1896),scoop(332,1836),
+         scoop(-332,1836),scoop(-324,1896),scoop(-276,1928),full=True)
+    face('accent',scoop(-332,1836),scoop(332,1836),scoop(336,1810),scoop(-336,1810),full=True)
 
     # The liftback has a short upward flick above the transverse lamp strip.
     # Leave it complete under the removable wing.

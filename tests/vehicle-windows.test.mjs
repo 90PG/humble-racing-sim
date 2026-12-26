@@ -32,6 +32,15 @@ function windscreenVertices(p,n){
   return i=>connected.has(key(i));
 }
 
+// On the FL5 the dark quarter panel belongs to the shell trim batch.
+// Include its actual signed area in the cabin seam check, once per side.
+function fl5Garnish({xyz,trim},side){
+  const tip=trim.findIndex(i=>side*xyz[3*i]>600&&xyz[3*i+1]===1048&&xyz[3*i+2]===-1676);
+  assert.ok(tip>=0,'FL5 rear pillar tip');
+  const start=tip-tip%3;
+  return trim.slice(start,start+3);
+}
+
 test('each closed cabin has a single glass panel covering each full side window',()=>{
   const roof=new T.MeshBasicMaterial(),glass=new T.MeshBasicMaterial(),paint=new T.MeshBasicMaterial();
   for(const [type,shape] of Object.entries(CAR_SHAPES)){
@@ -68,6 +77,11 @@ test('each closed cabin has a single glass panel covering each full side window'
           if(mesh.material===glass)covered+=Math.abs(T.ShapeUtils.area(yz));
           else{const signed=T.ShapeUtils.area(yz);frame+=Math.abs(signed);frameSigned+=signed;}
         }
+      }
+      if(type==='fl5'){
+        const {xyz}=shape.mesh;
+        const insert=fl5Garnish(shape.mesh,side);
+        frameSigned+=T.ShapeUtils.area(insert.map(i=>new T.Vector2(xyz[3*i+2]/1000,xyz[3*i+1]/1000)));
       }
       assert.ok(area>0&&Math.abs(covered-area)<1e-5,type+' side '+side);
       const total=Math.abs(T.ShapeUtils.area(shape.roofline.map(([z,y,,,drop=0])=>new T.Vector2(z,shape.tailgate?y-drop:y))));
@@ -142,8 +156,13 @@ test('FL5 side glass rises over the rear door and stops before the black C-pilla
       assert.ok(glazed(z,high-6)&&!glazed(z,high+6),'FL5 arch '+[side,z]);
     }
     assert.ok(glazed(-1460,1060)&&!glazed(-1560,1060));
-    const {xyz,accent}=fl5.mesh;
-    assert.ok(accent.some(i=>side*xyz[3*i]>600&&xyz[3*i+1]===1048&&xyz[3*i+2]===-1676));
+    // The garnish shares the two rear glass vertices and the pillar tip.
+    // A second painted triangle under it would recreate the old overlap.
+    const {xyz,frame,glass,accent}=fl5.mesh;
+    const insert=fl5Garnish(fl5.mesh,side);
+    assert.equal(insert.filter(i=>glass.includes(i)).length,2);
+    assert.ok(!accent.some(i=>xyz[3*i+1]===1048&&xyz[3*i+2]===-1676));
+    for(let i=0;i<frame.length;i+=3)assert.ok(!frame.slice(i,i+3).every(j=>insert.includes(j)));
   }
 });
 
