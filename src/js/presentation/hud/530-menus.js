@@ -279,15 +279,19 @@ function assistAvailable(key){
 function toggleSoftTop(){
   const roof=game.car?.softTop;
   if(!roof||flying)return;
-  const closed=roof.toggle();
+  roof.toggle(closed=>{
+    syncRoofButton();
+    game.race.message(t(closed?'toast.roof.closed':'toast.roof.open'),1.3);
+  });
   syncRoofButton();
-  game.race.message(t(closed?'toast.roof.closed':'toast.roof.open'),1.3);
 }
 function syncRoofButton(){
   const button=$('hud-roof'),roof=game.car?.softTop;
   const visible=!!roof&&!flying;
   if(button.classList.contains('hidden')===visible)button.classList.toggle('hidden',!visible);
-  if(!visible||button.classList.contains('on')===roof.closed)return;
+  if(!visible)return;
+  if(button.disabled!==roof.moving)button.disabled=roof.moving;
+  if(button.classList.contains('on')===roof.closed)return;
   button.classList.toggle('on',roof.closed);
   button.setAttribute('aria-pressed',String(roof.closed));
 }

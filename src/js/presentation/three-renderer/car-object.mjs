@@ -262,6 +262,7 @@ function makeCar(initialType,lite=false){
       if(popups&&this.type!==t)popups.up=popups.autoUp;
       if(this.type!==t)this.rsDrift=false;
       this.popups=popups;
+      if(this.type!==t)this.softTop?.settle();
       this.softTop=models[t].shell.softTop;
       this.type=t;
       this.spec=sp;
@@ -334,6 +335,7 @@ function makeCar(initialType,lite=false){
     },
     updateVisual(dt,inputState){
       const step=Math.min(dt,.04),spd=Math.abs(this.speed),sp=this.spec,fp=deps.cameraMode===1&&this===deps.game.car;
+      this.softTop?.update(dt);
       if(this.popups)this.popups.update(dt,!!deps.cityLight&&deps.cityLight.popupOn);
       if(this.type==='bus')this.applyBusLivery();
       if(hoodView!==fp){
