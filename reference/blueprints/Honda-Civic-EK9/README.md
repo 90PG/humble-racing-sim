@@ -28,9 +28,15 @@
 
 [后期车身](../../../src/js/simulation/vehicle-dynamics/ek9-variants.mjs)复用前期轴距、车顶和玻璃，在装配时调整前灯内角与灯眉、机盖前缘、中网、保险杠侧开口和前唇。加长的 5 mm 分配给前悬，局部尺寸按外观估计。两期尾灯转向区分别用橙色和透明浅色表现，参见[前后期外观对照](https://minkara.carview.co.jp/userid/3144821/blog/44177180/)。比赛底车的钢圈孔型为近似表现。Type R・X 与后期公路版共用车身和动力，未单独建模音响等座舱配置。比赛底车保留 185 PS 和相同齿比，由整备质量差异影响加速与制动。
 
+## 轮毂
+
+- 前后期公路版及 Type R・X 共用 A 款白色七辐。按[本田发布照片](photos/honda-1997-ek9-front.jpg)调整辐根、外肩、白色中心盖和无外框的红色 H。参考[原厂轮实测](https://lightweightwheels.jp/?p=8246)和[原装轮规格](https://jspecauto.com/product/set-of-4-used-15x650-jdm-97-00-honda-civic-ek9-type-r-oem-wheels-in-white-finish-for-sale/)，轮辋 15×6J，五孔节圆直径 114.3 mm。
+- 两款比赛底车的 A 款按[本田手册的轮胎与轮辋表](https://www.honda.co.jp/ownersmanual/pdf/auto/civictyper/30S03900_web.pdf#page=167)采用 15×5.5J 钢圈。冲压盘面、16 个通风孔与翻边为外观近似，孔数未经实物确认。
+- 各版沿用 195/55 R15 轮胎。B 白色五辐、C 深边八辐、D 弧形十辐为游戏改装选项，沿用五孔节圆。更换轮面不改变轮胎尺寸。
+
 ## 前期原厂尺寸与版本
 
-依据[本田 1997 年发布资料](https://global.honda/jp/news/1997/4970822.html)和 [Civic Type R Fact Book 第 13 页](https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html)的 E-EK9 主要诸元。选用整备质量 1070 kg 的版本。[Carsensor 目录](https://www.carsensor.net/catalog/honda/civic_type_r/F001/M001G001/)的车宽取整为 1.70 m，游戏用原厂毫米值。轮辋按[游戏轮组表](../../../src/js/simulation/vehicle-dynamics/wheel-fitment.mjs)取 6J。
+依据[本田 1997 年发布资料](https://global.honda/jp/news/1997/4970822.html)和 [Civic Type R Fact Book 第 13 页](https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html)的 E-EK9 主要诸元。选用整备质量 1070 kg 的版本。[Carsensor 目录](https://www.carsensor.net/catalog/honda/civic_type_r/F001/M001G001/)的车宽取整为 1.70 m，游戏用原厂毫米值。公路版[轮组](wheels-ek9.json)取 6J。
 
 长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 前 / 后悬估值
 --- | --- | --- | --- | ---

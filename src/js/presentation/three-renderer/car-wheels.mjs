@@ -119,8 +119,34 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   const span=rows=>rows[0].length>3?rows:
     rows.map(([r,o,w],i)=>[i===0?hub-.022:i===rows.length-1?edge+.016:r,o,w]);
   const centreArm=design.centreArm&&span(design.centreArm);
-  const path=span(sections),intermediate=design.intermediate&&span(design.intermediate);
-  for(let i=0;i<count;i++){
+  // A pressed disc has continuous metal between the bolt pad and vent row.
+  // One sector wraps a punched opening. The bevel and return form its inner wall.
+  function stampedDisc(){
+    const pitch=turn/count,crest=faceY+.006,shoulder=faceY+.009;
+    band(hub,hubY+.001,.452,hubY+.003,.74);
+    band(.452,hubY+.003,.508,crest,1.04);
+    band(.508,crest,.55,shoulder,1.32);
+    const sector=[[.55,-1],[.67,-1],[edge,-1],[edge,0],[edge,1],[.67,1],[.55,1],[.55,0]];
+    for(let i=0;i<count;i++){
+      const add=(r,u,depth,tint)=>vertex(r,(i+u/2)*pitch,
+        lerp(shoulder,faceY,(r-.55)/(edge-.55))+depth,tint);
+      const outer=sector.map(([r,u])=>add(r,u,0,.98));
+      const hole=(scale,depth,tint)=>sector.map((_,j)=>{
+        const angle=(j-3)*turn/8;
+        return add(.686+.092*scale*Math.cos(angle),.62*scale*Math.sin(angle),depth,tint);
+      });
+      const bevel=hole(1,0,1.25),cut=hole(.86,-.003,.54),back=hole(.85,-.009,.17);
+      for(let j=0;j<8;j++){
+        const k=(j+1)%8;
+        quad(outer[j],outer[k],bevel[k],bevel[j]);
+        quad(bevel[j],bevel[k],cut[k],cut[j]);
+        quad(cut[j],cut[k],back[k],back[j]);
+      }
+    }
+  }
+  if(design.stamped)stampedDisc();
+  const path=design.stamped?null:span(sections),intermediate=design.intermediate&&span(design.intermediate);
+  for(let i=0;path&&i<count;i++){
     const angle=turn*i/count+(design.phase??0);
     if(centreArm)blade(angle,1,centreArm,bevel);
     if(intermediate)blade(angle+Math.PI/count,1,intermediate,bevel);
@@ -160,10 +186,12 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   if(design.emblem==='H'){
     // Flat inlay on the rotating cap. Vertex colours keep the bright and
     // dark finishes legible at garage size without adding a decal material.
-    const tint=design.capColor!=null||design.capTint<.2?1.85:.12,scale=cap-.035;
-    const mark=(u,v)=>vertex(0,0,hubY+.0034,tint,-v*scale,-u*scale,0);
+    const tint=design.emblemColor!=null?new T.Color(design.emblemColor):design.capColor!=null||design.capTint<.2?1.85:.12;
+    const scale=cap-.035;
+    const size=design.bareH?1.28*scale:scale;
+    const mark=(u,v)=>vertex(0,0,hubY+.0034,tint,-v*size,-u*size,0);
     const outline=[[-.61,-.64],[.61,-.64],[.78,-.49],[.85,.45],[.7,.63],[-.7,.63],[-.85,.45],[-.78,-.49]];
-    const ring=outline.map(([u,v])=>[mark(u,v),mark(u*.9,v*.88)]);
+    const ring=design.bareH?[]:outline.map(([u,v])=>[mark(u,v),mark(u*.9,v*.88)]);
     for(let i=0;i<ring.length;i++){
       const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length];
       quad(a,c,d,b);
