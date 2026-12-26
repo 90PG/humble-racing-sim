@@ -1,7 +1,7 @@
 // 键盘/触屏/手柄输入装配（自 472-input.js 迁移）。
 // 动作目录同时供设置 UI 和运行输入使用；DOM/页面态经 env 注入，便于沙箱测试。
 import {clamp,stepDigitalDriving} from "../../simulation/math.mjs";
-import {BINDABLE_ACTIONS,CONTROL_ACTION,DEFAULT_PAD_BINDINGS,detectPadFamily} from "./control-actions.mjs";
+import {BINDABLE_ACTIONS,CONTROL_ACTION,DEFAULT_PAD_BINDINGS,menuPadButtons,detectPadFamily} from "./control-actions.mjs";
 
 const DEADZONE=.14;
 const DRIVING_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
@@ -29,11 +29,11 @@ function makeInput(){
   const touchButtons=env.document.querySelectorAll('[data-control]');
   let capture=null,activeIndex=-1,seenPad=false,currentPad=null,currentPadIndex=-1,requirePadNeutral=false;
   let padActionHeld=Object.create(null),menuHeld=Object.create(null),menuRepeat=Object.create(null);
-  let connectedPads=[],seenPadKey='';
+  let connectedPads=[],seenPadKey='',currentId='';
   const activity=new Map();
   let resetTime=0,wasUI=null,wasNeutral=true,lastDt=0,activeDevice=false;
-  function usePad(on){
-    if(on===activeDevice)return;
+  function usePad(on,changed=false){
+    if(!changed&&on===activeDevice)return;
     activeDevice=on;env.deviceChanged?.(on);
   }
   env.addEventListener('pointerdown',()=>usePad(false));
@@ -129,9 +129,14 @@ function makeInput(){
       requirePadNeutral=true;cancelCapture('disconnect');usePad(false);env.disconnected?.();
     }
     if(!selected){resetTime=0;currentPad=null;currentPadIndex=-1;padActionHeld=Object.create(null);menuHeld=Object.create(null);emitPadEvents();return}
-    if(currentPadIndex!==activeIndex){padActionHeld=Object.create(null);menuHeld=Object.create(null)}
-    currentPad=selected.pad;currentPadIndex=activeIndex;
-    if(activity.get(activeIndex)||seenPadKey!==padKey)usePad(true);
+    // 设备列表不变也可能换人操作，同一插槽也可能换手柄。
+    const changed=currentPad&&(currentPadIndex!==activeIndex||currentId!==selected.pad.id);
+    if(changed){
+      requirePadNeutral=true;cancelCapture('disconnect');resetTime=0;uiPressed.clear();
+      padActionHeld=Object.create(null);menuHeld=Object.create(null);menuRepeat=Object.create(null);
+    }
+    currentPad=selected.pad;currentPadIndex=activeIndex;currentId=currentPad.id;
+    if(changed||activity.get(activeIndex)||seenPadKey!==padKey)usePad(true,changed);
     emitPadEvents();
   }
   function rawBinding(pad,binding){
@@ -149,7 +154,7 @@ function makeInput(){
     if(!capture||!pad)return;
     const action=CONTROL_ACTION[capture.action];
     if(!capture.ready){if(neutralPad(pad))capture.ready=true;return}
-    const back=detectPadFamily(pad.id)==='nintendo'?0:1;
+    const {back}=menuPadButtons(detectPadFamily(pad.id));
     if(buttonValue(pad.buttons?.[back])>.5){
       capture.hold=(capture.hold||0)+dt;
       if(capture.hold>=.55)cancelCapture('gamepad');
@@ -176,7 +181,7 @@ function makeInput(){
     if(!pad)return;
     // 任天堂惯例：东侧 A（标准位 1）确认、底部 B（标准位 0）返回；其余家族 0 确认 1 返回。
     // 只影响菜单导航（uiActive 时才走这里），驾驶键位照走 settings.padBindings。
-    const swap=detectPadFamily(pad.id)==='nintendo';
+    const {confirm,back}=menuPadButtons(detectPadFamily(pad.id));
     const dominant=Math.abs(axisValue(pad,0))>=Math.abs(axisValue(pad,1))?0:1;
     for(const [direction,[button,axis,sign]] of Object.entries(UI_DIRECTIONS)){
       const down=buttonValue(pad.buttons?.[button])>.5||(axis===dominant&&axisValue(pad,axis)*sign>(menuHeld[direction] ? .4 : .55));
@@ -187,7 +192,7 @@ function makeInput(){
       }
       menuHeld[direction]=down;
     }
-    for(const [action,index] of [['confirm',swap?1:0],['back',swap?0:1],['menu',9],['back',9],['view',8],['ls',10],['rs',11],['lt',6],['rt',7],['previousTab',4],['nextTab',5],['customize',3],['spec',2]]){
+    for(const [action,index] of [['confirm',confirm],['back',back],['menu',9],['back',9],['view',8],['ls',10],['rs',11],['lt',6],['rt',7],['previousTab',4],['nextTab',5],['customize',3],['spec',2]]){
       const down=buttonValue(pad.buttons?.[index])>.5,key=action+index;
       if(down&&!menuHeld[key])uiPressed.add(action);
       menuHeld[key]=down;

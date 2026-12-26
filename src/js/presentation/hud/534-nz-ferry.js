@@ -46,12 +46,18 @@ function nzFerryService(){
     game.race.message(landed?t('ferry.arrive',{to:label(job.to)}):t('ferry.fail'),3);
     game.audio.beep(landed?480:195,.25);
   }
+  function syncSkipLabel(){
+    if(!voyage)return;
+    const {confirm,back,padFamily}=homeConfirmKeys();
+    const keys=padFamily?confirm+' / '+back+' · ':'';
+    skip.textContent=keys+t(voyage.skip?'ferry.cancel':'ferry.skip');
+  }
   function skipFilm(){
     if(!voyage)return;
     if(voyage.landed){finish(voyage,true);return}
     if(voyage.skip){finish(voyage,false);return}
     voyage.skip=true;
-    skip.textContent=t('ferry.cancel');
+    syncSkipLabel();
   }
   function boardShip(){
     const from=dock();
@@ -66,7 +72,7 @@ function nzFerryService(){
       if(nav.active||nav.expanding)navClear();
       document.body.classList.add('sailing');
       $('ferry-journey').textContent=label(from)+' → '+label(to);
-      skip.textContent=t('ferry.skip');
+      syncSkipLabel();
       timeline.setAttribute('aria-label',t('ferry.crossing'));
       film.showModal();
       job.movie=nzFerryFilm(from,to);
@@ -112,5 +118,5 @@ function nzFerryService(){
       if(!e.repeat)skipFilm();
     }
   };
-  return {update,get active(){return !!voyage}};
+  return {update,syncSkipLabel,get active(){return !!voyage}};
 }

@@ -127,7 +127,7 @@ function panelPadActions(input,active){
   if(padTab<2&&input.consumeUI('view')){changePadDiagram();return true}
   if(padTab===3){
     if(input.consumeUI('back'))padTestBack=0;
-    if(input.gamepad.buttons[homeConfirmKeys().padFamily==='nintendo'?0:1]>.5){
+    if(input.gamepad.buttons[RallyRuntime.menuPadButtons(homeConfirmKeys().padFamily).back]>.5){
       padTestBack+=input.dt;if(padTestBack>=.55){padTestBack=0;backFromUI()}
     }else padTestBack=0;
     return true;
@@ -160,9 +160,12 @@ function panelPadActions(input,active){
   return false;
 }
 let padTestBack=0;
+function padSheetBackLabel(){
+  return homeConfirmKeys().back+' · '+padText('返回','Back');
+}
 function padSheet(title){
   const d=controlsNode('dialog','pad-sheet'),head=controlsNode('h2','',title);
-  const close=controlsNode('button','',homeConfirmKeys().back+' · '+padText('返回','Back'));
+  const close=controlsNode('button','pad-sheet-back',padSheetBackLabel());
   close.onclick=()=>d.close();head.append(close);d.append(head);
   const grid=controlsNode('div','pad-grid');d.append(grid);
   d.addEventListener('click',e=>e.stopPropagation());
@@ -268,7 +271,10 @@ function padQuick(){
   // Tap for the full grid, hold for the first four actions. Read raw axes
   // while the menu waits for the opening button to return to neutral.
   const button=vehiclePadBindings().quick?.index;
-  if(button!=null)quickWheel={d,grid,button,at:performance.now(),pick:null};
+  if(button!=null){
+    const {back}=RallyRuntime.menuPadButtons(homeConfirmKeys().padFamily);
+    quickWheel={d,grid,button,back,backDown:game.input.gamepad.buttons[back]>.5,at:performance.now(),pick:null};
+  }
   function restore(){if(resume&&game.race.state==='paused')game.race.resume()}
   d.addEventListener('close',restore,{once:true});
   function item(text,fn){add(text,()=>{d.removeEventListener('close',restore);restore();fn()})}
@@ -302,6 +308,12 @@ function driveWheelFrame(){
     quickWheel=null;
     return false;
   }
+  // 打开轮盘时肩键仍按着，常规菜单事件会等手柄回中。只响应新按下的返回键。
+  const backDown=pad.buttons[quickWheel.back]>.5;
+  if(backDown&&!quickWheel.backDown){
+    quickWheel=null;d.close();return true;
+  }
+  quickWheel.backDown=backDown;
   if(pad.buttons[button]<.5){
     const {pick}=quickWheel;
     quickWheel=null;
@@ -358,14 +370,18 @@ function padPhotoHint(){
   return padText('左杆移动 / 按下对焦 · 右杆环视 · 十字键调参','LS move / click to focus · RS look · D-pad edit')+
     '   '+padName(4)+' / '+padName(5)+padText(' 镜头',' mode')+'   '+k.confirm+padText(' 保存',' save')+'   '+k.back+padText(' 退出',' exit');
 }
+const padHoldSelector='#pause-screen [data-action="restart"],#pause-screen [data-action="home"],[data-pad-reset],[data-net="kick"]';
 function padHint(root){
   if(!root)return '';
   const k=homeConfirmKeys(),zh=getLang()==='zh';
   const key=(i,a,b)=>padName(i)+' '+(zh?a:b);
-  const ok=k.confirm+padText(' 确认',' Select'),back=k.back+padText(' 返回',' Back');
+  const ok=k.confirm+(document.activeElement.matches(padHoldSelector)?padText(' 长按确认',' Hold to confirm'):padText(' 确认',' Select')),back=k.back+padText(' 返回',' Back');
   let parts=[ok,back];
-  if(game.input.capturing)return padText('轻按绑定，长按返回键取消','Tap to bind, hold Back to cancel');
-  if(root.classList.contains('pad-wheel'))return padText('摇杆选择 · 松开执行 · 回中取消','Choose with stick · release to apply · center to cancel');
+  if(game.input.capturing)return padText('轻按绑定，长按 '+k.back+' 取消','Tap to bind, hold '+k.back+' to cancel');
+  if(root.classList.contains('pad-wheel')){
+    const hint=padText('摇杆选择 · 松开执行 · 回中取消','Choose with stick · release to apply · center to cancel');
+    return quickWheel?.button===quickWheel?.back?hint:hint+' · '+back;
+  }
   if(root.classList.contains('pad-editor'))parts=[ok,back,...(root.querySelector('[data-erase]')?[key(2,'退格','Erase')]:[]),key(9,'完成','Done')];
   if(root.id==='home-screen'){
     const id=padCarTarget();
@@ -405,7 +421,7 @@ function padHint(root){
     const label=root.querySelector('summary').textContent;
     parts=[k.confirm+' '+label,back,padText('↑ ↓ 滚动','↑ ↓ Scroll')];
   }else if(root.classList.contains('pad-compare'))parts=[back,padText('↑ ↓ 滚动','↑ ↓ Scroll')];
-  else if(document.activeElement.matches('input[type=range],.stepper .st-btn'))parts.push(padText('← → 调整','← → Adjust'));
+  else if(root.id!=='panel'&&document.activeElement.matches('input[type=range],.stepper .st-btn'))parts.push(padText('← → 调整','← → Adjust'));
   if(document.activeElement.matches('select[data-menu-choice]'))parts=[k.confirm+padText(' 列表',' List'),back,padText('← → 调整','← → Adjust')];
   return parts.join('     ');
 }
@@ -413,6 +429,11 @@ function padCarTarget(){
   if(homeMode!=='garage'||homeTab==='school')return null;
   const card=document.activeElement?.closest('.home-card');
   return homeBrowsing?(card&&carCardType(card)):(homePreviewCar||settings.car);
+}
+function clearPadHolds(){
+  padHold=null;padYHold=null;padTestBack=0;
+  if(padRadial)closePadRadial();
+  if(quickWheel){quickWheel.d.close();quickWheel=null}
 }
 function updatePadFeedback(){
   const input=game.input;
@@ -437,8 +458,8 @@ function updatePadFeedback(){
   if(padLine.parentNode!==parent)parent.append(padLine);
   let hint=game.photo?.active?'':padHint(root);
   if(input.resetProgress>0&&input.resetProgress<1)hint=padText('长按复位 ','Hold to reset ')+Math.round(input.resetProgress*100)+'%';
-  if(root?.id==='panel'&&padTab===3&&padTestBack>0)hint=padText('按住退出 ','Hold to exit ')+Math.round(padTestBack/.55*100)+'%';
-  if(padHold)hint=(padHold.reset?padText('恢复默认 ','Reset '):padText('按住确认 ','Hold to confirm '))+Math.round(padHold.time/.65*100)+'%';
+  if(root?.id==='panel'&&padTab===3&&padTestBack>0)hint=homeConfirmKeys().back+' '+padText('按住退出 ','Hold to exit ')+Math.round(padTestBack/.55*100)+'%';
+  if(padHold)hint=(padHold.reset?padName(3):homeConfirmKeys().confirm)+' '+(padHold.reset?padText('恢复默认 ','Reset '):padText('按住确认 ','Hold to confirm '))+Math.round(padHold.time/.65*100)+'%';
   const slot={bigmap:'pause-hint','drive-garage':'garage-hint','quick-car':'garage-hint','finish-screen':'finish-hint'}[root?.id];
   const inline=slot&&$(slot);
   if(inline&&inline.getClientRects().length&&!padMap){
@@ -488,7 +509,7 @@ function padOverlayActions(){
   const root=overlaySurface();
   if(!root){padHold=null;return false}
   const active=document.activeElement,pad=input.gamepad;
-  const confirm=homeConfirmKeys().padFamily==='nintendo'?1:0;
+  const {confirm}=RallyRuntime.menuPadButtons(homeConfirmKeys().padFamily);
   if(padHold){
     const h=padHold;
     if(active!==h.el||!root.contains(active)||!(pad.buttons[h.button??confirm]>.5)){padHold=null;return true}
@@ -496,7 +517,7 @@ function padOverlayActions(){
     if(h.time>=.65){padHold=null;(h.reset?$('pad-reset'):h.el).click();haptics.tick('confirm')}
     return true;
   }
-  if(active.matches('#pause-screen [data-action="restart"],#pause-screen [data-action="home"],[data-pad-reset],[data-net="kick"]')&&input.consumeUI('confirm')){
+  if(active.matches(padHoldSelector)&&input.consumeUI('confirm')){
     padHold={el:active,time:0};return true;
   }
   if(root.id==='panel')return panelPadActions(input,active);

@@ -45,6 +45,9 @@ async function run(width,height){
         await page.evaluate(id=>window.__padId(id),id);
         const figure=page.locator('.pad-figure-'+model);
         await figure.waitFor();
+        const confirm=model==='switch-pro'?1:0;
+        assert.equal(await page.locator('.menu-pad-keys').nth(2).textContent(),labels[confirm]);
+        assert.equal(await page.locator('.menu-pad-keys').nth(3).textContent(),labels[1-confirm]);
         outlines.add(await figure.locator('.pad-shell').getAttribute('d'));
         for(const [index,label] of labels.entries()){
           assert.equal(await figure.locator(`[data-pad-spot="${index}"]`).getAttribute('data-pad-label'),label);

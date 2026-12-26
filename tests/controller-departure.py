@@ -1,5 +1,6 @@
 """Compact NZ departure and optional room dialog, using only the simulated pad."""
 import os
+from menu_pad import install_pad, confirm, back, labels
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
@@ -7,11 +8,7 @@ with sync_playwright() as pw:
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script("""
-        const pad={id:'Xbox',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],
-          buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
-        Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});
-    """)
+    install_pad(page)
     site = os.environ.get("SITE", "http://127.0.0.1:8137/")
     page.goto(site+"?fast=1&noaudio=1&lang=zh&roomV2=1&roadRoom=1",wait_until="domcontentloaded")
     page.wait_for_selector("#boot.hidden",state="attached",timeout=90000)
@@ -39,14 +36,15 @@ with sync_playwright() as pw:
             press(4)
     press(14)
     assert page.locator('#home-net:focus').count()
-    press(0)
+    press(confirm)
     assert page.locator('#net-name:focus').count()
     press(7)
-    press(0)
+    press(confirm)
     assert page.locator('.pad-editor[open]').count()
-    press(1)
+    assert page.locator('.pad-editor h2 button').text_content().startswith(labels[back])
+    press(back)
     assert page.locator('#net-code:focus').count()
-    press(1)
+    press(back)
     assert page.locator('#home-net:focus').count()
     assert not errors, errors
     print("Room input and return OK")

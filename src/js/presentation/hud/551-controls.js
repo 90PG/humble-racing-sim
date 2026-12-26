@@ -208,7 +208,9 @@ function syncPadDiagramLive(pad){
 }
 let controlsBindingFamily='';
 function padBindingFamily(pad,model){
-  return pad?.mapping==='standard'?PAD_LAYOUTS[model].family:'generic';
+  if(pad?.mapping!=='standard')return 'generic';
+  const family=RallyRuntime.detectPadFamily(pad.id);
+  return family==='generic'?PAD_LAYOUTS[model].family:family;
 }
 function padLegend(binding,family){
   if(!binding)return t('controls.unbound');
@@ -237,17 +239,18 @@ function syncPadMeters(pad,family){
     if(i<4)out.parentNode.style.setProperty('--level',100*v+'%');
   });
 }
-function syncPadBindingLabels(family){
-  if(controlsBindingFamily===family)return;
-  controlsBindingFamily=family;
+function syncPadBindingLabels(family,menuFamily){
+  const key=family+':'+menuFamily;
+  if(controlsBindingFamily===key)return;
+  controlsBindingFamily=key;
   for(const bind of $('pad-bindings').querySelectorAll('[data-pad-remap]')){
     if(bind.getAttribute('aria-pressed')==='true')continue;
     bind.textContent=padLegend(settings[editPadProfile][bind.dataset.padRemap],family);
     bind.setAttribute('aria-label',t('controls.remap',{action:bind.previousElementSibling.textContent})+' · '+bind.textContent);
   }
-  for(const label of $('menu-bindings').querySelectorAll('[data-pad-index]')){
-    const index=Number(label.dataset.padIndex);
-    label.textContent=RallyRuntime.padButtonName(index,family);
+  for(const label of $('menu-bindings').querySelectorAll('[data-pad-index],[data-pad-role]')){
+    if(label.dataset.padRole)label.dataset.padIndex=RallyRuntime.menuPadButtons(menuFamily)[label.dataset.padRole];
+    label.textContent=RallyRuntime.padButtonName(Number(label.dataset.padIndex),menuFamily);
   }
 }
 function syncControlsPanel(){
@@ -274,7 +277,7 @@ function syncControlsPanel(){
     const line=previewPad&&previewPad!=='generic'?padText('手动预览 · 仅切换示意图，实际键位保持不变。','Preview only · assignments are unchanged.'):t(key);
     if(note.textContent!==line)note.textContent=line;
   }
-  syncPadBindingLabels(padBindingFamily(pad,model));
+  syncPadBindingLabels(padBindingFamily(pad,model),RallyRuntime.detectPadFamily(pad.id));
   syncPadDiagramBox(pad,model);
   syncPadDiagramLive(pad);
   if(padTab===3)syncPadMeters(pad,padBindingFamily(pad,model));
@@ -318,20 +321,21 @@ function renderControlsPanel(){
   feedback.classList.toggle('error',!!controlsFeedback?.error);
 
   const menu=$('menu-bindings');menu.replaceChildren();
-  const menuPadIndex={F13:12,F14:13,F15:14,F16:15,F17:family==='nintendo'?1:0,F18:family==='nintendo'?0:1,F19:9,F20:4,F21:5};
   for(const [label,padKeys,keyboardKeys] of [
-    ['controls.menuMove',['F13','F14','F15','F16'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']],
-    ['controls.menuTabs',['F20','F21'],['KeyQ','KeyE','PageUp','PageDown']],
-    ['controls.menuConfirm',['F17'],['Enter','NumpadEnter']],
-    ['controls.menuBack',['F18','F19'],['Escape']],
+    ['controls.menuMove',[12,13,14,15],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']],
+    ['controls.menuTabs',[4,5],['KeyQ','KeyE','PageUp','PageDown']],
+    ['controls.menuConfirm',['confirm'],['Enter','NumpadEnter']],
+    // Options / + 在首页出发、在输入框提交，不能标成通用返回键。
+    ['controls.menuBack',['back'],['Escape']],
   ]){
     menu.append(controlsNode('span','',t(label)));
     const detail=controlsNode('span');
     const pad=document.createElement('span');pad.className='menu-pad-keys';
     padKeys.forEach((key,index)=>{if(index)pad.append(document.createTextNode(' / '));
-      const idx=menuPadIndex[key],nm=RallyRuntime.padButtonName(idx,family)||('B'+idx);
-      const label=controlsNode('kbd','',nm);
-      label.dataset.padIndex=idx;pad.append(label)});
+      const cap=controlsNode('kbd');
+      if(typeof key==='string')cap.dataset.padRole=key;
+      else cap.dataset.padIndex=key;
+      pad.append(cap)});
     const keyboard=document.createElement('span');controlsKeys(keyboard,keyboardKeys);
     detail.append(pad,document.createTextNode(' · '),keyboard);menu.append(detail);
   }

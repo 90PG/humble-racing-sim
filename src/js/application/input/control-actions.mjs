@@ -65,8 +65,8 @@ export function keyboardBindingLabel(action){
 const PAD_BUTTON_NAMES=['A','B','X','Y','LB','RB','LT','RT','View','Menu','LS','RS','D-pad ↑','D-pad ↓','D-pad ←','D-pad →','Home'];
 // 按手柄型号显示按键名：任天堂的 A/B 位置与 Xbox 相反，PlayStation 用符号键。
 const FAMILY_BUTTON_NAMES={
-  playstation:['×','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','D-pad ↑','D-pad ↓','D-pad ←','D-pad →','PS'],
-  nintendo:['B','A','Y','X','L','R','ZL','ZR','−','+','L Stick','R Stick','D-pad ↑','D-pad ↓','D-pad ←','D-pad →','Home'],
+  playstation:['×','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','D-pad ↑','D-pad ↓','D-pad ←','D-pad →','PS','Touch pad'],
+  nintendo:['B','A','Y','X','L','R','ZL','ZR','−','+','L Stick','R Stick','D-pad ↑','D-pad ↓','D-pad ←','D-pad →','Home','▣'],
   generic:['B0','B1','B2','B3','B4','B5','B6','B7','B8','B9','B10','B11','D-pad ↑','D-pad ↓','D-pad ←','D-pad →','B16'],
 };
 // 从 Gamepad.id 识别手柄家族；Vendor 十六进制是 DriverKit/部分 Linux 下的主要线索。
@@ -95,11 +95,16 @@ export function detectPadModel(id=''){
   if(usb)return PAD_MODELS_BY_ID[usb[1]+':'+usb[2]]||'generic';
 
   const name=text.replace(/\s*\(.*$/, '');
-  if(/^(?:sony )?dualsense(?: wireless controller)?$/.test(name))return 'dualsense';
+  if(/^(?:sony |ps5 )?dualsense(?: wireless controller)?$/.test(name))return 'dualsense';
   if(/^(?:nintendo )?(?:switch )?pro controller$/.test(name))return 'switch-pro';
   if(/^(?:microsoft )?xbox one(?: s)? (?:wireless )?controller$/.test(name))return 'xbox-one';
   if(/^(?:microsoft )?xbox (?:series x\|s |series x |series s )?(?:wireless )?controller$/.test(name))return 'xbox';
   return 'generic';
+}
+const STANDARD_MENU=Object.freeze({confirm:0,back:1});
+const NINTENDO_MENU=Object.freeze({confirm:1,back:0});
+export function menuPadButtons(family){
+  return family==='nintendo'?NINTENDO_MENU:STANDARD_MENU;
 }
 export function padButtonName(index,family='xbox'){
   if(index<0)return null;

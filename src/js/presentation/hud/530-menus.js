@@ -741,8 +741,8 @@ function setHomeMode(mode, focusContent=false){
 function homeConfirmKeys(){
   const pad=game.input?.gamepad;
   if(game.input?.usingPad!==false&&pad?.connected&&pad.mapping==='standard'){
-    const family=RallyRuntime.detectPadFamily(pad.id),swap=family==='nintendo';
-    return {confirm:RallyRuntime.padButtonName(swap?1:0,family)||'A',back:RallyRuntime.padButtonName(swap?0:1,family)||'B',
+    const family=RallyRuntime.detectPadFamily(pad.id),{confirm,back}=RallyRuntime.menuPadButtons(family);
+    return {confirm:RallyRuntime.padButtonName(confirm,family)||'A',back:RallyRuntime.padButtonName(back,family)||'B',
       custom:RallyRuntime.padButtonName(3,family)||'Y',padFamily:family};
   }
   return {confirm:'Enter',back:'Esc',padFamily:null};
@@ -773,6 +773,10 @@ function menuHintText(key){
   return t(key,{confirm:keys.confirm,back:keys.back});
 }
 function refreshMenuHints(){
+  game.ferry?.syncSkipLabel();
+  for(const close of document.querySelectorAll('.pad-sheet-back'))close.textContent=padSheetBackLabel();
+  const specHint=document.querySelector('#car-spec-card:not([hidden]) .csc-hint');
+  if(specHint)specHint.textContent=t('carSpec.close',{key:padName(2)});
   // 主页可见才刷新 hero/预览（暂停/完赛时主页隐藏，别惊动车库预览）；键帽与提示行始终同步，
   // 因为暂停/完赛/车库卡片这些浮层开着时插拔手柄，提示也要即时换名。
   const homeOpen=!$('home-screen').classList.contains('hidden');

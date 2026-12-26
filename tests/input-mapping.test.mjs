@@ -133,6 +133,7 @@ test('exact pad diagrams distinguish models with similar browser names',()=>{
   assert.equal(detectPadModel('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'),'dualsense');
   assert.equal(detectPadModel('054c-0ce6-Wireless Controller'),'dualsense');
   assert.equal(detectPadModel('DualSense Wireless Controller'),'dualsense');
+  assert.equal(detectPadModel('PS5 DualSense Wireless Controller'),'dualsense');
   assert.equal(detectPadModel('057e-2009-Pro Controller'),'switch-pro');
   assert.equal(detectPadModel('Nintendo Switch Pro Controller'),'switch-pro');
   for(const id of [
@@ -217,4 +218,27 @@ test('native dialog handles Escape once without closing the menu underneath',()=
   events.keyup({code:'Escape'});
   events.keydown({code:'Escape',target:{}});
   assert.equal(input.consume('Escape'),true);
+});
+
+test('takeover cancels capture and waits for release before accepting the new layout',()=>{
+  const a=makePad(0),b=makePad(1);
+  a.id='DualSense';b.id='Nintendo Switch Pro Controller';
+  const {input}=rig({pads:[a,b],ui:true});
+  input.update(.02);
+  let result;
+  input.captureBinding('horn',v=>result=v);input.update(.02);
+  press(a,1);input.update(.25);
+  press(b,1);input.update(.1);
+  assert.equal(result.cancelled,true);
+  assert.equal(input.ready,false);
+  assert.equal(input.consumeUI('confirm'),false);
+  press(a,1,0);press(b,1,0);input.update(.02);
+  press(b,1);input.update(.02);
+  assert.equal(input.consumeUI('confirm'),true);
+  assert.equal(input.consumeUI('back'),false);
+  b.id='DualSense';input.update(.02);
+  assert.equal(input.ready,false);
+  press(b,1,0);input.update(.02);
+  press(b,1);input.update(.02);
+  assert.equal(input.consumeUI('back'),true);
 });

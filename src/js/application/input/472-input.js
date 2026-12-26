@@ -8,6 +8,7 @@ function makeInput(){
     deviceChanged:on=>{
       if(typeof refreshMenuHints==='function'&&game.input){
         document.body.classList.toggle('using-pad',on);
+        if(typeof clearPadHolds==='function')clearPadHolds();
         if(game.race)refreshMenuHints();
       }
     },
