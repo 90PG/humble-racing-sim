@@ -3,14 +3,14 @@
   "prototype": "本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）",
   "catalog": {"group": "street", "make": "honda", "body": "roadster", "engine": "na"},
   "zh": {
-    "aliases": "本田 Honda S2000 AP1 1999 软顶 敞篷 可拆硬顶 DHT",
     "name": "本田 S2000（AP1，1999）",
-    "tag": "本田 S2000（AP1，1999）"
+    "tag": "本田 S2000（AP1，1999）",
+    "aliases": "本田 Honda S2000 AP1 1999 软顶 敞篷 可拆硬顶 DHT"
   },
   "en": {
-    "aliases": "Honda S2000 AP1 1999 roadster soft top detachable hardtop DHT",
     "name": "Honda S2000 (AP1, 1999)",
-    "tag": "Honda S2000 (AP1, 1999)"
+    "tag": "Honda S2000 (AP1, 1999)",
+    "aliases": "Honda S2000 AP1 1999 roadster soft top detachable hardtop DHT"
   },
   "spec": {
     "name": "本田 S2000（AP1，1999）",
