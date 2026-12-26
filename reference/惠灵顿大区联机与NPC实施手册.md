@@ -12,7 +12,7 @@
 
 ### 1. 固定输入和环境
 
-本手册对应本地开发基线 `ceba0b5`。仅同步文档的分支可能缺少测试和实现。先确认 `tests/road-handover-web.mjs` 和 `tests/traffic-standoff.test.mjs` 存在，缺失时切换到含该基线的开发工作区。
+本手册的 M1、M2 使用 `4daa0cc` 本地开发包与工作区测试脚本。仅同步文档的分支可能缺少测试和实现。先确认 `tests/road-melling-supply-web.mjs`、`tests/road-handover-web.mjs` 和 `tests/traffic-standoff.test.mjs` 存在，缺失时切换到含该基线的开发工作区。
 
 从仓库根目录在同一 Bash 终端依次执行。需要 Node ≥22.13、项目依赖、完整本机 `maps/`、Playwright 和 Chromium。若项目没有安装 Playwright，可把 `PLAYWRIGHT_MODULE` 设为已有模块的绝对路径，`CHROME` 指向浏览器可执行文件。不要把两台机器上的路径写进仓库。
 
@@ -45,29 +45,19 @@ ls "$BASE"/trips/*/list.json | tee "$D/manifest.txt"
 
 [打包工具](../tools/build-wellington-stage.js)从 Git 提交导出源码，替换本地预览目录。避免其他任务同时改写该目录。构建不发布。复现上次记录可在开头指定 `REV=ceba0b5`，该提交是文档检查点，不能冒充原夜测包。测试脚本从工作区读取。修改产品代码后需用包含改动的快照重新构建，检查 BUILD 和行程目录，避免拿旧包测试新代码。
 
-### 2. 保存原始失败
+### 2. 保留原场景并核对查询结果
 
 ```bash
-if OUT="$D/melling-original" node tests/road-handover-web.mjs 2>&1 | tee "$D/melling-original.log"; then
-  echo PASS > "$D/melling-result.txt"
-else
-  echo FAIL > "$D/melling-result.txt"
-fi
-cat "$D/melling-result.txt"
+OUT="$D/melling-original" node tests/road-melling-supply-web.mjs 2>&1 | tee "$D/melling-original.log"
 ```
 
-以 `melling-result.txt` 为本轮结果。保留日志，在同一环境中检查 `roles`、`probe`、`diag`、`following`、`trigger` 和 `retrying`。只对没有后车达到触发条件的情况最多尝试三次。若 s0 抛错终止，后续场景标为未运行。
+[供给诊断](../tests/road-melling-supply-web.mjs)保留旧测试的单边摆位和工作日 07:57:30 开局，种子 23，房间选择早晨、繁忙。它刻意只推进房主页。旧脚本虽然传入 D 和 Melling 的网页坐标，建房时仍采用默认 Lambton 集合点。仅在房主页面移动第二席后，客机本地可能短暂滞后。对照开始、6 秒、35 秒三次偏差，避免把暂时未同步当作长期缺车的原因。
 
-| 输入 | 当前夹具设置 |
-|---|---|
-| 地点 | [D 点](../tests/fixtures/wellington-room.mjs)为 Lower Hutt 的 Bloomfield Terrace，坐标 `-41.2136,174.9066`。客机请求 `-41.205474,174.908423`，开局后房主页再用 [停车样本](../tests/fixtures/melling-parked-entry.json.gz)放置第二席 |
-| 时间与密度 | [时刻钩子](../tests/fixtures/road-room.mjs)固定 2026-12-16 07:57:30 UTC+13，种子 23。房间 `morning`、`busy`。单机查询参数 `traffic=off` 与房间密度分开记录 |
-| 采样 | [专项脚本](../tests/road-handover-web.mjs)在房主页按玩家 id 2 的实际位置筛选 `game.traffic.cars`。每轮推进 15 个 60 Hz 步，最多 140 轮。`near` 只统计平面距离严格小于 70 米的详细车辆 |
-| 触发 | 从跟车、让行或正在绕行的车辆中选候选。受阻满 4 秒时锁定 id。等待场景在 4.5 秒且未借道时触发，借道场景要求绕行进度超过 3 米 |
+查看 `melling-supply.json` 的 `before`、`centres`、`local` 和 `drift`。原位停车样本来自 [Melling Link 出口](../tests/fixtures/melling-parked-entry.json.gz)，坐标 `-41.205474,174.908423`。对照组调用真实行程查询，以首次成功查询的服务时刻为基准，比较前后各 5 分钟和种子 1、23、71。逐组核对两席单独查询的并集，以及合并、逆序查询的身份列表。
 
-### 3. 新增诊断并定位第一处差异
+`samples` 每 15 个模拟步记录一次，共 140 次。各层分别记录 70、150、350、750 米内的行程。每批查询在首次观测成功时记录 `replay`，按行程号关联理论位置与两层车队的实际状态。原供给对照只观察是否缺车，不能把“始终缺车”写成通过条件。若地图、班次或入场算法发生变化，按下表进一步追溯。
 
-以下是下一次研发任务。当前 `probe` 没有完整分层统计。优先在专项脚本扩充只读采样，把诊断放在独立日志中，保持原条件可重复运行。
+### 3. 分层排查
 
 | 顺序 | 入口 | 要采集的数据与判断 |
 |---|---|---|
@@ -77,31 +67,28 @@ cat "$D/melling-result.txt"
 | ④ 入场 | [traffic.mjs](../src/js/world/road-network/traffic.mjs) 的 `receiveResidents`、`admitResident` | 分别统计收到、已完成、已激活、待处理、密度筛除、超距离、预算不足、道路未就绪、匹配失败和入场成功。只取前 192 行，每步最多尝试 4 行。`within(row,70)` 使用玩家进入半径再加 70 米，与专项的固定半径不同 |
 | ⑤ 详细模拟 | `population` → [bindJourney](../src/js/world/road-network/traffic-trips.mjs) → `cars` → `rendered` | 分别统计区域层、详细层和可见层。核对车道、行进方向、层高、前后位置和 `reason`。房主页 `cars` 为空时先查模拟层。只有画面缺车才查镜头裁剪 |
 
-建议每次查询保存一行 JSON，字段包括 `run, attempt, tick, serviceUtc, seat, x, z, radius, stage, count, residentId, sourceTrip, tripId, reason`。记下首次丢失前后两帧。按 70、150、350、750 米分别累计，并单列同层同向、位于玩家后方的车辆。区分每次查询的候选数与跨时段去重车数。
-
-**对照组每次只改变一个变量。**
-
-1. 固定两席实测坐标、服务时刻和种子，分别查询 D、Melling、两点合并、两点逆序。对比每个中心保留下来的 id，先扣除重叠。可沿用 [Worker 扫描测试](../tests/trip-worker-scan.mjs)的全图比对方法。
-2. 保持停车点和时刻不变，交换房主与客机所在位置。若缺车随玩家角色变化，检查查询中心和分配。若总在同一路段出现，检查覆盖、道路绑定与路线方向。
-3. 固定原位置，前后各移 5 分钟，再单独更换种子 1、71。若原时刻确实无相关班次，区分自然空窗和可重复的覆盖缺口。若有邻车却无后车，检查停车朝向、探测半径和锁定对象。
-
-**M1 完成条件**　交付原始失败、对照表、首个差异步骤和至少一个可重复的反例。产品问题先补失败测试再修复。若是夹具问题，应保留原供给观测，另设可稳定触发的接任测试。不得靠强制刷车、增加重试次数、跳过断言或单纯扩大半径宣称通过。
+记录第一处差异的行程身份及前后采样。尤其注意 [safeTrafficArrival](../src/js/world/road-network/traffic.mjs) 在玩家 100 米内拒绝首次转入详细层。一辆车在 70 米内出现在行程查询结果中，既不能证明它已入场，也不能证明它是能从后方通过的车。对照时先检查道路层、方向和预计出口，保留原供给观测，不强制刷车。
 
 ## M2　验收接任后绕行
 
-保持原配置运行同一个脚本。先完成触发，再判断交接。下表只覆盖脚本已有的四种组合。
+```bash
+OUT="$D/melling-handover" node tests/road-handover-web.mjs 2>&1 | tee "$D/melling-handover.log"
+```
 
-| 场景 | 席位与锚点 | 触发时刻 | 房主离开方式 |
+[接任专项](../tests/road-handover-web.mjs)固定新西兰当地时间 2026-12-16，选择可自然驶入的班次。房主在 D 点，第二席位于 Melling Link 停车点，四人房另设 High Street 近场观察席及 E 点远场车手。近场观察席位于 600 米常规同步范围内。原始供给与接任用例分别运行并报告。
+
+| 场景 | 人数与开局时刻 | 触发条件 | 房主离开方式 |
 |---|---|---|---|
-| s0 | 2 人 DD | 等待中 | 主动退出 |
-| s1 | 2 人 DD | 借道中 | 断开并阻止重连 16 秒 |
-| s2 | 4 人 DDCE | 等待中 | 主动退出 |
-| s3 | 4 人 DDCE | 借道中 | 断开并阻止重连 16 秒 |
+| s0 | 2 人 07:54:56 | 受阻至少 4.5 秒、尚未借道 | 主动退出 |
+| s1 | 2 人 07:54:56 | 借道进度超过 3 米 | 阻止自动重连超过保座期 |
+| s2 | 4 人 07:59:28 | 受阻至少 4.5 秒、尚未借道 | 主动退出 |
+| s3 | 4 人 07:59:28 | 借道进度超过 3 米 | 阻止自动重连超过保座期 |
 
+- 确认目标车的前车确实是停着的第二席。受阻满 4 秒后锁定车辆，绕行后持续跟踪同一行程。不能把侧路让行的车辆误当成后车。
 - 确认新房主接任且无网络错误。目标行程在 `population` 恰好一份。允许暂时落入区域层，重新绑定后 id 必须一致。
-- 等待计时回退不超过 0.2 秒。借道路段、方向、车道保持一致。断线接任允许借道进度回退至多 5 米。
+- 等待计时回退不超过 0.2 秒。借道路段、方向、车道保持一致。断线接任允许借道进度回退至多 5 米。候补按墙钟约每秒更新，锁定后车后每 15 个模拟步等待 250 毫秒。比较 `*-checkpoint.json` 的快照时刻与触发时刻，检查实际道路、方向、车道及跨路段顺序。
 - 通过期间每次采样位移小于 6 米，目标车无接触、碰撞或重复，后车没有抢先通过。目标车越过停车点并结束借道。有其他客机时检查位置偏差小于 5 米。
-- 检查断线页恢复，保存各场景触发、通过、重试记录。最终须正常退出并输出 `ROAD-HANDOVER-WEB ALL OK`。一次单机通过无法覆盖该专项。
+- 原房主断线超时后旧票失效，应在原页面以客机身份重新加入，检查新房主权限和行程唯一性。保存各场景触发、通过、重试记录。最终须正常退出并输出 `ROAD-HANDOVER-WEB ALL OK`。一次单机通过无法覆盖该专项。
 
 <a id="traffic-driving"></a>
 
