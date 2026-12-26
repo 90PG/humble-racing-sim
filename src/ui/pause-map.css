@@ -24,16 +24,15 @@ body.paused .panel { z-index: 45; }
 /* 按钮分组：比赛（继续/重开/回放）‖ 车辆与操作（调校/课程/按键）‖ 退出（主菜单） */
 #pause-screen .pz-sep { height: 1px; margin: 5px 2px; background: #8296a04d; }
 #bigmap .btn {
-  display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 36px; padding: 6px 12px;
-  color: var(--white); background: #293c46; border: 1px solid #8296a044; border-radius: 0; clip-path: var(--small-cut);
+  display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: var(--menu-small); padding: 6px 12px;
+  border: 1px solid #8296a044; border-radius: 0; clip-path: var(--small-cut);
   font-size: 13px; white-space: nowrap;
 }
-#bigmap .btn:hover { background: #344b56; border-color: #9cb1bb88; }
-#bigmap .btn.primary { color: var(--ink); background: var(--amber); border-color: var(--amber); }
-#bigmap .btn.primary:hover { background: #ffda91; }
+#bigmap .btn:not(.primary):enabled:hover { background: var(--menu-hover); border-color: #9cb1bb88; }
+#bigmap .btn.primary { border-color: var(--menu-selected); }
 #bigmap .btn:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; }
 #bigmap .btn svg { flex: none; width: 17px; height: 17px; }
-#bigmap #pause-screen .btn { justify-content: flex-start; min-height: 44px; gap: 12px; font-size: 14px; }
+#bigmap #pause-screen .btn { justify-content: flex-start; min-height: var(--menu-control); gap: 12px; font-size: var(--menu-font); }
 #bigmap .btn.on { color: var(--amber); border-color: #f6c97699; }
 #bigmap-stage { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
 .bigmap-head, .bigmap-zoom, .bigmap-tools, .bigmap-actions, #bigmap-coordinate, .bigmap-attribution { display: flex; align-items: center; gap: 6px; }
@@ -97,7 +96,7 @@ a.bigmap-hint:hover { color: var(--amber); }
   #pause-title { margin: 0; font-size: 20px; }
   #pause-stage { font-size: 12px; margin-top: 3px; }
   #pause-screen .stack { margin-top: 10px; gap: 4px; }
-  #bigmap #pause-screen .btn, #bigmap .btn { padding: 4px 8px; font-size: 12px; min-height: 32px; gap: 6px; }
+  #bigmap #pause-screen .btn, #bigmap .btn { padding: 4px 8px; font-size: 12px; min-height: var(--menu-control); gap: 6px; }
   #bigmap .btn svg { width: 15px; height: 15px; }
   #bigmap-stage { gap: 7px; }
   .bigmap-head { font-size: 15px; }
@@ -138,5 +137,7 @@ a.bigmap-hint:hover { color: var(--amber); }
   .hud .center-msg { max-width: max(140px, calc(100vw - 374px)); font-size: 11px; padding: 4px 6px; overflow-wrap: anywhere; }
   #pause-screen .stack { margin-top: 6px; gap: 3px; }
   #pause-stage { line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #bigmap #pause-screen .btn { min-height: 30px; }
 }
+#pause-screen { scroll-padding-bottom:5em; }
+#pause-hint { position:sticky; bottom:0; background:#17272f; padding:6px 0; }
+body.using-pad #bigmap { padding-bottom:max(var(--bottom),var(--menu-hint-height,0px)); }

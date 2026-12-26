@@ -8,32 +8,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="简陋赛车模拟器" data-i18n-content="doc.appTitle">
+{{#base}}<meta name="apple-mobile-web-app-title" content="简陋赛车模拟器" data-i18n-content="doc.appTitle">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <title data-i18n="doc.title">简陋赛车模拟器 · 3D 公路风光</title>
-<!-- 单文件版本：Three.js r180 与全部应用代码/样式已内嵌，无需服务器，双击即可离线运行 -->
+{{/base}}
+{{#nz}}<meta name="apple-mobile-web-app-title" content="新西兰卫星版" data-i18n-content="doc.appTitleNz">
+<title data-i18n="doc.titleNz">新西兰 · 卫星实景版 · 简陋赛车模拟器</title>
+{{/nz}}<!-- 单文件版本：Three.js r180 与全部应用代码/样式已内嵌，无需服务器，双击即可离线运行 -->
 <style>
+@@menu-css@@
 :root {
   color-scheme: dark;
-  --ink: #18252e;
-  --panel: #233540;
-  --facet: #304653;
-  --line: #4f6570;
-  --white: #fff8e9;
-  --dim: #c2cdd0;
-  --paper: #f4edda;
-  --paper-line: #c9c2ae;
-  --paper-dim: #46565a;
-  --red: #fa775c;
-  --rust: #a63623;
-  --amber: #f6c976;
-  --mint: #93c8a6;
-  --ice: #8ed0dc;
-  --cut: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-  --small-cut: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
-  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
@@ -73,7 +60,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outli
 .stage, .race-clock { top: var(--hud-top); }
 .race-clock { right: var(--right); display: flex; flex-direction: column; align-items: flex-end; gap: 5px; max-width: calc(100% - var(--left) - var(--right)); }
 .stage { left: var(--left); width: max-content; max-width: calc(100% - 230px); padding: 10px 18px 12px 13px; border-left: 4px solid var(--red); }
-.stage-name { font-size: 17px; font-weight: 800; margin-top: 2px; line-height: 1.3; }
+{{#nz}}.stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+.stage > * { grid-column: 1 / -1; }
+.stage > #stage-label { grid-area: 1 / 1; }
+.stage > #stage-coord { grid-area: 1 / 2; }
+{{/nz}}.stage-name { font-size: 17px; font-weight: 800; margin-top: 2px; line-height: 1.3; }
 .stage-district { color: var(--dim); font-size: 12px; font-weight: 750; margin-top: 5px; }
 .stage-district.arrived { color: var(--amber); }
 /* 地理读数（渲染 debug）：车位经纬度 + 世界坐标，等宽数字不跳动，可直接选中复制去地图比对 */
@@ -144,7 +135,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outli
 .rpm-scale span { position: absolute; transform: translateX(-50%); }
 .rpm-scale span:first-child { transform: none; }
 .rpm-scale .rz { color: var(--red); }
-.drive-state { display: flex; align-items: center; margin-top: 8px; color: var(--dim); font-size: 10px; font-weight: 700; }
+{{#base}}.drive-state { display: flex; align-items: center; margin-top: 8px; color: var(--dim); font-size: 10px; font-weight: 700; }
 .drive-state span + span { margin-left: 6px; border-left: 1px solid var(--line); }
 /* 状态行五个读数各占“最宽文案”的定宽槽位、文字居中（em 随断点字号缩放）：草地↔场地柏油、晴↔路面渐干、
    抓地↔手刹/漂移、第三人称↔引擎盖视角、0.1g↔10.2g 换字时分隔线与整行宽度纹丝不动（ABS 黄牌 .tlt 同思路，
@@ -155,7 +146,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outli
 .drive-state #drift { min-width: 2em; }
 .drive-state #camera-mode { min-width: 5em; }
 .drive-state :is(#surface-center,#gforce,#weather-hud,#drift,#camera-mode) { text-align: center; }
-.drive-state .hot { color: var(--amber); }
+{{/base}}.drive-state .hot { color: var(--amber); }
 /* 仪表盘 telltale：ABS/ESC/TC 介入时像真车一样闪黄牌（step-end 硬闪烁）。单一固定槽位常驻占位（visibility 隐形），
    定宽定高（空槽与亮灯同尺寸），亮/灭/换字（ABS/ESC/TC/E+T…）只发生在这个盒子里，同一行的其他读数纹丝不动 */
 .drive-state .tlt { visibility: hidden; min-width: 40px; height: 16px; line-height: 12px; text-align: center; color: var(--amber); border: 1px solid currentColor; border-radius: 3px; padding: 1px 3px; }
@@ -215,7 +206,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outli
 .pedal b.cut { color: var(--amber); }
 .sbar u { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-1px); background: var(--panel); }
 .sbar i { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; background: var(--amber); transform: scaleX(0); transform-origin: left; }
-/* 竖屏锁：仅横屏游玩，竖屏视口直接遮罩（不做竖屏布局） */
+{{#base}}/* 竖屏锁：仅横屏游玩，竖屏视口直接遮罩（不做竖屏布局） */
 #portrait { position: absolute; inset: 0; z-index: 60; display: none; place-content: center; justify-items: center; row-gap: 14px; background: var(--ink); color: var(--white); text-align: center; pointer-events: auto; }
 #portrait i { width: 44px; height: 74px; border: 4px solid var(--amber); border-radius: 8px; animation: portrait-tilt 1.6s ease-in-out infinite; }
 #portrait b { font-size: clamp(20px, 5.4vw, 30px); font-weight: 900; letter-spacing: .08em; }
@@ -225,7 +216,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outli
   #portrait { display: grid; }
   body:has(.menu.open #home-net:not(.hidden)[data-online]) #portrait { display: none; }
 }
-.mapbox { width: 168px; aspect-ratio: 1; isolation: isolate; }
+{{/base}}.mapbox { width: 168px; aspect-ratio: 1; isolation: isolate; }
 /* 两块小地图可点 = 打开大地图（511） */
 .mapbox { pointer-events: auto; cursor: pointer; }
 #next-cp .nav-dest { color: var(--amber); font-weight: 800; }
@@ -263,7 +254,7 @@ body.map-off .mapbox { display: none; }
 /* 功能组分隔线：行程 | 车辆 | 系统；网格化紧凑断点下隐藏（max-width:500px） */
 .tb-sep { flex: 0 0 1px; width: 1px; align-self: stretch; margin: 4px 5px; background: rgba(255, 249, 235, .25); }
 .assist-controls { margin-inline: 3px; }
-.tctl, .btn, .quick-close, .seg button, .stage-btn, .car-choices .car-card, .car-actions button {
+.tctl, .stage-btn, .car-choices .car-card, .car-actions button {
   cursor: pointer;
   pointer-events: auto;
   border: 0;
@@ -317,26 +308,20 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .quick-flyout:focus { outline: none; }
 .quick-flyout header, .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--paper-line); padding-bottom: 10px; margin-bottom: 8px; }
 .quick-flyout h2, .panel h2 { margin: 0; font-size: 19px; font-weight: 850; }
-.quick-close { width: 36px; min-height: 34px; font-size: 21px; background: #ded4bd; }
-.quick-close:hover { background: #cec1a7; }
 .quick-flyout button:focus-visible, .panel button:focus-visible, .card button:focus-visible, .quick-flyout input:focus-visible { outline-color: var(--rust); }
 .quick-flyout .row { padding: 11px 0; }
 .environment-head { display:flex; align-items:center; justify-content:space-between; }
 /* flyout 分组小标题（与 .paint-group-title 同视觉） */
 .fly-group { margin-top: 10px; color: var(--paper-dim); font-size: 11px; font-weight: 700; }
-.environment-head .btn { min-height:34px; padding:3px 10px; font-size:12px; }
+.environment-head .btn { min-height:var(--menu-small); padding:3px 10px; font-size:12px; }
 #environment-live { display:block; font-size:13px; font-variant-numeric:tabular-nums; color:var(--paper-dim); }
 #quick-view .seg:has([data-daylight]) button { flex-basis:42px; padding-inline:3px; }
 @media (max-height: 460px) {
   #quick-view .row { padding: 5px 0; }
   #quick-view .row label { margin-bottom: 3px; }
   #quick-view header { padding-bottom: 4px; margin-bottom: 2px; }
-  #quick-view .seg button { min-height: 32px; }
+  #quick-view .seg button { min-height: var(--menu-small); }
 }
-.row { padding: 15px 0; border-bottom: 1px solid var(--paper-line); }
-.row:last-child { border-bottom: 0; padding-bottom: 0; }
-.row label { display: block; font-size: 13px; font-weight: 750; margin-bottom: 8px; }
-.row p { color: var(--paper-dim); font-size: 13px; line-height: 1.65; margin: 8px 0 0; }
 .nav-road-query { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--paper-line); background: #fff9eb; color: var(--ink); font: inherit; }
 #nav-road-status:empty { display: none; }
 .nav-road-results { display: grid; gap: 5px; }
@@ -369,7 +354,7 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 /* 卡片动作行：每台车两颗钮——「选车」上车（点卡片任意处同理），「自定义」进详情改参数/调校/外观；
    当前车的选车钮亮琥珀，与整卡的暗底选中态呼应 */
 .car-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-.car-actions button { min-height: 32px; padding: 5px 8px; font-size: 12px; text-align: center; color: var(--ink); background: #ded4bd; }
+.car-actions button { min-height: var(--menu-control); padding: 5px 8px; font-size: 12px; text-align: center; color: var(--ink); background: #ded4bd; }
 .car-actions button:hover { background: #cec1a7; }
 .car-actions button.on { background: var(--amber); }
 /* 车库卡片（主菜单）：card 居中定位上改用 quick-flyout 的内边距（#car-deploy 负边距按 16px 对齐），放宽到车卡网格宽度 */
@@ -405,14 +390,12 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 #wheel-preview img:not([hidden]), #wheel-preview canvas { width: 100%; display: block; object-fit: contain; }
 #car-spin { cursor: grab; touch-action: none; }
 #wheel-preview [data-view="side"] { aspect-ratio: 864 / 344; }
-.wheel-style-picker svg { width: 18px; height: 18px; }
 /* 行内滑块（调校/改装/驱动）：滑块占主宽，步进器收窄靠右 */
 #car-detail .row-tune { display: flex; align-items: center; gap: 10px; }
 .row-tune .stepper { flex: 1 1 auto; }
-.row-tune .stepper .st-btn { width: 44px; }
 /* 读数框通栏：−/＋ 分列两端，中间整块都是拖调区（原滑块的占位） */
 .row-tune .stepper output { flex: 1 1 auto; min-width: 64px; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#wheel-controls { padding: 8px 0 14px; margin-bottom: 12px; border-bottom: 1px solid var(--paper-line); }
+#wheel-controls { container-type:inline-size; padding: 8px 0 14px; margin-bottom: 12px; border-bottom: 1px solid var(--paper-line); }
 .wheel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
 .wheel-title button { color: var(--ink); background: transparent; border: 1px solid var(--paper-line); padding: 6px 9px; font-size: 12px; min-height: 32px; }
 .wheel-title button:hover:enabled, .wheel-title [aria-pressed="true"] { background: var(--amber); }
@@ -421,15 +404,12 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .wheel-title svg { width: 16px; height: 16px; }
 .wheel-warning { margin: 5px 0 0; font-size: 12px; line-height: 1.4; color: var(--rust); }
 #car-detail [data-dpack]:disabled { opacity: .46; cursor: default; }
-.wheel-title button:disabled, .stepper button:disabled { opacity: .5; cursor: default; }
+.wheel-title button:disabled { opacity: .5; cursor: default; }
 .wheel-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px; margin-top: 8px; }
 .wheel-grid > * { min-width: 0; }
-.wheel-grid span, .axle-stats, .wheel-look > span { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
+#wheel-controls label, .axle-stats, .wheel-look > span { color: var(--paper-dim); font: 600 12px/1.5 var(--sans, system-ui); }
 #wheel-controls select { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--ink); background: #fffdf7; border: 1px solid #a79f90; border-radius: 3px; pointer-events: auto; }
-.wheel-grid select { margin-top: 3px; }
-.wheel-style-picker { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px; margin: 8px 0; }
-.wheel-style-picker button { display: grid; place-items: center; padding: 0; border: 1px solid #a79f90; color: var(--ink); background: transparent; border-radius: 3px; }
-.wheel-style-picker button:hover, .wheel-style-picker button:active { background: var(--amber); }
+#wheel-controls > .menu-choice { margin:var(--menu-gap) 0; }
 #wheel-controls #wheel-style { font-size: 14px; text-align: center; text-overflow: ellipsis; }
 .wing-editor { margin: 8px 0 0; border-bottom: 1px solid var(--paper-line); }
 .wing-controls { padding: 6px 0; }
@@ -445,11 +425,7 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .axle-stats b { color: var(--ink); }
 #wheel-controls .wheel-paint { margin-top: 5px; }
 @media (max-width: 510px) {
-  .wheel-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 10px; }
-  .wheel-grid label:has([data-wheel="tyres"]) { grid-column: 1 / -1; }
-  .wheel-grid label:has([data-wheel="rimStep"]) { grid-column: 1 / -1; }
   #wheel-controls select { font-size: 14px; }
-  .wheel-style-picker { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 4px; }
 }
 /* 调校小节标题（定位 / 悬挂细调分组）与未解锁行（需避震件）的置灰态 */
 #car-detail .tune-group { padding: 12px 0 4px; font-size: 12px; font-weight: 750; color: var(--paper-dim); letter-spacing: .04em; }
@@ -480,11 +456,16 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
   #wheel-preview img:not([hidden]), #wheel-preview canvas { max-height: min(112px, calc(50dvh - 82px)); margin-inline: auto; }
   #wheel-controls { padding-top: 0; }
   .wheel-grid { gap: 3px 8px; margin-top: 4px; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  #wheel-controls select, #wheel-controls #wheel-style { font-size: 12px; padding: 2px; min-height: 34px; }
-  .wheel-style-picker { grid-template-columns: 36px minmax(0, 1fr) 36px; margin: 4px 0; }
+  #wheel-controls select, #wheel-controls #wheel-style { font-size: 12px; padding: 2px; }
   .axle-stats { font-size: 11px; }
   #wheel-controls .wheel-paint { gap: 4px; }
   #wheel-controls .paint-sw { width: 24px; height: 24px; }
+}
+@container (max-width:440px) {
+  #wheel-controls .wheel-grid { grid-template-columns:minmax(0,1fr); gap:var(--menu-gap); }
+}
+@container (max-width:320px) {
+  #wheel-controls .wheel-axles { grid-template-columns:minmax(0,1fr); }
 }
 /* 颜色自定义（车库详情「外观」行）：色块 + 原生选色器。
    clip-path 会把 outline/外描边一起裁掉，选中态只能用 inset 阴影内环画 */
@@ -501,7 +482,6 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 .paint-custom input[type="color"] { width: 26px; height: 26px; padding: 0; border: 1px solid #958b74; background: #fff9eb; cursor: pointer; }
 .paint-custom.on { color: var(--ink); }
 .paint-custom.on input[type="color"] { border: 2px solid var(--amber); }
-.stepper output { flex: 1; min-width: 0; text-align: center; font: 800 13px/36px var(--mono); }
 [data-stage="0"] { --tile-color: #92803d; }
 [data-stage="1"], [data-car="e90"] { --tile-color: #4c8967; }
 [data-stage="2"], [data-car="a3rally"] { --tile-color: #ce6348; }
@@ -523,19 +503,6 @@ kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; m
 [data-car="rx8"] { --tile-color: #bd202b; }
 [data-car="gr86"] { --tile-color: #c6353d; }
 [data-car="f45tourer"] { --tile-color: #849eaa; }
-.seg { display: flex; gap: 3px; flex-wrap: wrap; }
-.seg button { flex: 1 0 52px; min-height: 36px; padding: 3px 7px; font-size: 12px; background: #e8dfca; }
-.seg button:hover { background: #ded2bb; }
-.seg button.on { background: var(--panel); color: var(--white); }
-/* 调校步进行：−/＋ 各走一格（长按连发）——滑块在手机上很难按准，按钮 + 具体量纲才是可用的调校 */
-.stepper { display: flex; align-items: stretch; gap: 6px; }
-.stepper .st-btn { flex: none; width: 52px; min-height: 36px; border: 0; clip-path: var(--small-cut); background: #e8dfca; color: var(--ink); font: 800 16px/1 var(--mono); cursor: pointer; pointer-events: auto; }
-.stepper .st-btn:hover { background: #ded2bb; }
-.stepper .st-btn:active { background: var(--panel); color: var(--white); }
-.stepper output { flex: 1; display: grid; place-content: center; min-height: 36px; border: 1px solid #958b74; background: #fff9eb; color: var(--ink); font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; text-align: center; cursor: ew-resize; touch-action: none; user-select: none; }
-.stepper output.editing { cursor: text; }
-.stepper .value-input { width: 100%; height: 34px; border: 0; background: transparent; color: var(--ink); font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; text-align: center; outline: none; }
-input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(--rust); }
 .seedrow { display: flex; flex-wrap: wrap; gap: 7px; }
 #seed-input { flex: 1; min-width: 8ch; min-height: 38px; padding: 0 9px; color: var(--ink); border: 1px solid #958b74; background: #fff9eb; font-family: var(--mono); border-radius: 0; }
 #quick-info { display: flex; flex-direction: column; width: min(454px, 100%); padding: 0; overflow: hidden; }
@@ -570,10 +537,6 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
 .card .label { color: var(--paper-dim); }
 .card h2 { font-size: clamp(26px, 5vw, 38px); font-weight: 900; line-height: 1.12; margin: 5px 0 14px; overflow-wrap: anywhere; }
 .card p { color: var(--paper-dim); font-size: 13px; line-height: 1.65; }
-.btn { min-height: 39px; padding: 5px 12px; font-size: 13px; color: var(--ink); background: #ded4bd; }
-.btn:hover { background: #cec1a7; }
-.btn.primary { background: var(--panel); color: var(--white); font-size: 15px; min-height: 46px; }
-.btn.primary:hover { background: var(--facet); }
 .stack { display: grid; gap: 6px; margin-top: 16px; }
 .stack .btn { text-align: left; padding-inline: 14px; }
 /* 主菜单：赛道与车辆各自浏览，出发区始终可见。 */
@@ -596,7 +559,8 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
 .home-tabs button small { font: 700 11px var(--mono); }
 .home-tabs button:hover, .home-tabs button.on { color: var(--white); background: #a9c8d514; }
 .home-tabs button.on { border-bottom-color: var(--amber); }
-.home-head-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-left: auto; }
+{{#nz}}@@nz-terrain-css@@
+{{/nz}}.home-head-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-left: auto; }
 .home-lang { display: flex; align-items: center; gap: 4px; }
 .home-lang span { color: var(--paper-dim); font-size: 11px; font-weight: 700; margin-right: 3px; }
 .home-lang button { min-height: 30px; padding: 3px 9px; border: 1px solid #9ab7c32b; color: var(--dim); background: #263945; font-size: 11px; font-weight: 750; cursor: pointer; }
@@ -637,7 +601,7 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
 .home-card.on::before { content: ""; position: absolute; inset: 0; z-index: 3; box-shadow: inset 0 0 0 2px var(--amber); pointer-events: none; }
 .home-card:has(:focus-visible)::before { content: ""; position: absolute; inset: 0; z-index: 3; box-shadow: inset 0 0 0 2px var(--ice); pointer-events: none; }
 .home-card:has(.hc-pick:focus-visible)::before { box-shadow: inset 0 0 0 3px var(--ice); }
-.hc-custom { position: absolute; z-index: 4; top: 15px; right: 0; min-height: 26px; padding: 3px 8px; border: 0; border-left: 2px solid #f6c97666; background: #0e1d29e8; color: var(--white); font: 750 11px/1.2 system-ui, sans-serif; cursor: pointer; }
+.hc-custom { display: block; width: 100%; min-height: var(--menu-control); padding: 3px 8px; border: 0; border-top: 1px solid #9ab7c666; background: #0e1d29e8; color: var(--white); font: 750 13px/1.2 system-ui, sans-serif; cursor: pointer; }
 .hc-custom:hover, .hc-custom:focus-visible { color: var(--amber); background: #142632; box-shadow: inset 0 0 0 1px var(--amber); }
 /* 出发准备面板比左列更容易超高（横屏平板视口矮）：不裁不滚的话「进入自由漫游」会被 #ui overflow:hidden 裁掉，
    点不到。与 .home-catalog 同款：锁行高内滚，任何视口高度都保证出发键可达。 */
@@ -660,7 +624,7 @@ input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(
 @media (max-width: 480px) { .home-audio { grid-column: 1 / -1; } }
 .home-drive { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .home-drive .label { grid-column: 1 / -1; text-transform: none; letter-spacing: 0; }
-.home-drive button { min-height: 34px; padding: 3px 4px; border: 1px solid #9ab7c350; background: #223642; font-size: 12px; font-weight: 800; cursor: pointer; }
+.home-drive button { min-height: var(--menu-small); padding: 3px 4px; border: 1px solid #9ab7c350; background: var(--menu-dark-btn); font-size: 13px; font-weight: 800; cursor: pointer; }
 .home-drive button:hover { background: var(--facet); }
 .home-drive button.on { color: var(--amber); background: #f6c97618; border-color: var(--amber); }
 .home-drive button:disabled { opacity: .4; cursor: default; }
@@ -780,8 +744,11 @@ body.demo .wrong, body.demo .touch { display: none !important; }
 #boot-msg { margin-top: 13px; font-size: 12px; color: var(--white); }
 #fatal { position: absolute; z-index: 100; left: var(--left); right: var(--right); bottom: var(--bottom); padding: 14px; color: var(--white); background: #682d24; clip-path: var(--cut); white-space: pre-wrap; font: 12px/1.5 var(--mono); pointer-events: auto; }
 
-@media (max-width: 1050px) {
+@media (max-width: 1200px) {
   .toolbar .tctl kbd { display: none; }
+}
+@media (min-width: 981px) and (max-width: 1200px) {
+  .road-hud { max-width: calc(100vw - 660px); }
 }
 @media (max-width: 760px) {
   :root { --left: max(12px, var(--sal)); --right: max(12px, var(--sar)); --bottom: calc(12px + var(--sab)); --hud-top: calc(83px + var(--sat)); }
@@ -842,69 +809,8 @@ body.demo .wrong, body.demo .touch { display: none !important; }
   .tyrebox { width: min(21vw, 104px); }
   .pedalbox .label { display: none; }
 }
-@media (max-height: 480px) and (min-width: 501px) {
-  :root { --bottom: calc(8px + var(--sab)); }
-  .toolbar { top: calc(6px + var(--sat)); }
-  .toolbar .tctl { min-height: 29px; }
-  .mapbox { width: 76px; }
-  #tyre-grid { grid-template-columns: repeat(4, 1fr); gap: 2px; }
-  .tyrebox { width: 176px; padding: 4px 6px 5px; }
-  .tyrebox .label, .tyrebox .t-legend { display: none; }
-  .tyrebox .tcell span { display: none; }
-  .speedo { width: 198px; padding: 7px 10px 6px; }
-  .speed { font-size: 38px; }
-  .tyrebox .label, .pedalbox .label { margin-bottom: 0; }
-  .tcell { padding: 2px 0 1px; }
-  .is-touch { --touch-size: 44px; --pedal-w: 52px; --pedal-h: 76px; }
-  /* 触屏速度表贴底 + 紧凑化：矮屏上原尺寸的仪表正好吊在路中央挡视野，压到 ~105px 高——
-     速度/档位/RPM 条保留，刻度行和次要状态项（g、视角）舍去；转向带相应收窄让出底部通道 */
-  .is-touch .speedo { width: 150px; padding: 6px 10px 7px; }
-  .is-touch .speed { font-size: 34px; }
-  .is-touch .unit { font-size: 9px; padding-bottom: 2px; }
-  .is-touch .gear { width: 30px; height: 26px; font-size: 16px; }
-  .is-touch .shift-leds { gap: 4px; margin: 0 0 5px; }
-  .is-touch .shift-leds i { height: 3px; }
-  .is-touch .rpm-head { margin: 5px 0 3px; font-size: 8px; }
-  .is-touch .rpm-head b { font-size: 10px; }
-  .is-touch .rpm { height: 4px; }
-  .is-touch .rpm-scale { display: none; }
-  .t-steer { --steer-w: 62px; --steer-h: 52px; font-size: 15px; }
-  .map-pair { flex-direction: row; gap: 6px; }
-  .col-left { gap: 5px; }
-  .is-touch .col-left { bottom: calc(var(--bottom) + 61px); }
-  .t-reset, .t-cam { top: auto; bottom: var(--bottom); right: auto; height: 52px; width: 38px; }
-  .t-reset { left: calc(var(--left) + 140px); }
-  .t-cam { left: calc(var(--left) + 184px); }
-  :root { --hud-top: calc(44px + var(--sat)); }
-  .toolbar { flex-direction: row; gap: 6px; }
-  .toolbar-drive { flex-shrink: 0; }
-  .toolbar-nav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  .toolbar .tctl { padding-inline: 6px; font-size: 11px; }
-  .stage { padding: 6px 10px; }
-  .stage-name { font-size: 14px; margin: 0; }
-  .stage-district { font-size: 11px; margin-top: 2px; }
-  .stage-geo { margin-top: 3px; font-size: 10px; }
-  .tyrebox { width: 158px; }
-  .col-right { gap: 5px; }
-  .progress { padding: 6px 8px; }
-  .progress-num { font-size: 19px; }
-  .pedalbox { padding: 6px 8px; }
-  .pedalbox .label { display: none; }
-}
-@media (max-width: 620px) and (max-height: 480px) and (min-width: 501px) {
-  .t-steer { --steer-w: 48px; }
-  .t-reset { left: calc(var(--left) + 110px); }
-  .t-cam { left: calc(var(--left) + 149px); }
-  .t-cam, .t-reset { width: 34px; }
-  .is-touch .speedo { width: 126px; padding-inline: 6px; }
-  .mapbox { width: 70px; }
-  .stage-district:not(.arrived) { display: none; }
-}
-/* 500~540 的窄短横屏：轮胎盒收成 150px，给居中速度表留出通道 */
-@media (max-height: 480px) and (min-width: 501px) and (max-width: 540px) {
-  .tyrebox { width: 150px; }
-}
-/* 窄仪表保留电控、路面、天气和抓地状态，避免状态文字被切边裁掉。 */
+@@hud-layout-css@@
+{{#base}}/* 窄仪表保留电控、路面、天气和抓地状态，避免状态文字被切边裁掉。 */
 .speedo { container-type: inline-size; }
 @container (max-width: 229px) {
   .drive-state { margin-top: 5px; font-size: 8px; justify-content: space-between; white-space: nowrap; }
@@ -912,10 +818,10 @@ body.demo .wrong, body.demo .touch { display: none !important; }
   .drive-state .tlt { min-width: 34px; height: 14px; line-height: 10px; }
   .drive-state :is(#gforce, #camera-mode) { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
+{{/base}}@media (prefers-reduced-motion: reduce) {
   .hud, .center-msg, .split, #boot, .boot-track i { transition: none; }
-  #portrait i { animation: none; transform: rotate(-90deg); }
-}
+{{#base}}  #portrait i { animation: none; transform: rotate(-90deg); }
+{{/base}}}
 body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !important; }
 [data-replay]:not([hidden]) { display:flex; align-items:center; gap:9px; }
 [data-replay][hidden], #replay-bar[hidden] { display:none !important; }
@@ -941,11 +847,21 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
   #replay-bar { width:calc(100% - 16px); gap:6px; padding:8px; grid-template-columns:36px 36px 1fr auto 36px; font-size:11px; }
   #replay-kmh {display:none}
 }
+#replay-hint { grid-column:1/-1; margin:0; color:var(--dim); }
+#replay-bar .menu-choice { grid-template-columns:var(--menu-small) auto var(--menu-small); }
+#replay-bar button,#replay-bar select { height:var(--menu-control); }
+@media(max-width:430px){
+  #replay-bar { grid-template-columns:var(--menu-control) var(--menu-control) 1fr var(--menu-control); }
+  #replay-bar .menu-choice { grid-area:3 / 1 / 4 / -1; }
+}
 @@controls-css@@
 @@pause-css@@
 @@car-filters-css@@
 @@nz-picker-css@@
-@media (orientation: landscape) and (max-height: 340px) {
+{{#nz}}@@nz-photo-css@@
+@@nz-ferry-css@@
+@@nz-instruments-css@@
+{{/nz}}@media (orientation: landscape) and (max-height: 340px) {
   .stage { transform-origin: top left; scale: .78; }
 }
 </style>
@@ -972,12 +888,19 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
     </div>
     <div class="wrong" id="wrong" data-i18n="hud.wrong">逆行</div>
     <div class="col-left" id="col-left"><div class="map-pair"><div class="mapbox overviewbox"><canvas id="overview" width="240" height="240" data-i18n-aria="hud.aria.overview" aria-label="赛段全局地图"></canvas></div><div class="mapbox"><canvas id="map" width="340" height="340" data-i18n-aria="hud.aria.minimap" aria-label="赛段小地图，滚轮缩放"></canvas><div id="map-compass" class="map-compass hidden" role="img" data-i18n-aria="hud.aria.compass" aria-label="东南西北，随车头转向"><span aria-hidden="true"><b data-i18n="hud.n">北</b></span><span aria-hidden="true"><b data-i18n="hud.e">东</b></span><span aria-hidden="true"><b data-i18n="hud.s">南</b></span><span aria-hidden="true"><b data-i18n="hud.w">西</b></span></div><div class="map-zoom" role="group" data-i18n-aria="hud.aria.zoom" aria-label="小地图缩放"><button id="map-zoom-out" type="button" data-i18n-aria="hud.aria.zoomOut" aria-label="缩小小地图">−</button><button id="map-zoom-in" type="button" data-i18n-aria="hud.aria.zoomIn" aria-label="放大小地图">+</button></div></div></div><div class="tyrebox" id="tyrebox"><div class="label" data-i18n="hud.tyres">轮胎 · 胎温°C/胎压psi</div><div class="tyre-grid" id="tyre-grid"><div class="tcell" data-pos="前左"><u>FL</u><b>--°</b><span>--.-</span></div><div class="tcell" data-pos="前右"><u>FR</u><b>--°</b><span>--.-</span></div><div class="tcell" data-pos="后左"><u>RL</u><b>--°</b><span>--.-</span></div><div class="tcell" data-pos="后右"><u>RR</u><b>--°</b><span>--.-</span></div></div><div class="t-legend"><i class="cold"></i><span data-i18n="hud.tyreCold">冷</span><i class="opt"></i><span data-i18n="hud.tyreOpt">最佳</span><i class="hot"></i><span data-i18n="hud.tyreHot">过热</span></div></div><div class="tyrebox tyrecomp" id="tyrecomp"><button type="button" class="tyrecomp-btn" id="tyrecomp-btn" data-tire-open aria-haspopup="menu" aria-controls="tire-menu" aria-expanded="false"><span class="label" data-i18n="hud.compound">配方</span><b id="tyrecomp-name">—</b><i id="tyrecomp-tag">原厂</i></button></div><div class="assist-menu tyre-menu hidden" id="tire-menu" role="menu" data-i18n-aria="hud.aria.tireMenu" aria-label="轮胎配方选择"></div></div>
-    <div class="speedo"><div class="shift-leds" id="shift-leds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="speed-row"><div class="speed" id="speed">000</div><div class="unit">KM/H</div><div class="gear" id="gear">N</div></div><div class="rpm-head"><span>RPM</span><b id="rpm-num">0950</b></div><div class="rpm"><i id="rpm"></i><div class="rpm-redzone"></div></div><div class="rpm-scale" id="rpm-scale" aria-hidden="true"></div><div class="drive-state"><span id="lt-hud" class="tlt" data-i18n-title="hud.aria.telltale" title="ABS/ESC/TC 电控介入指示灯">ABS</span><span id="surface-center">碎石</span><span id="gforce" data-i18n-title="hud.aria.gforce" title="横向/纵向合成加速度">0.0g</span><span id="weather-hud">晴</span><span id="drift">抓地</span><span id="camera-mode">第三人称</span></div></div>
-    <div class="col-right" id="col-right"><div class="progress" id="progress"><div class="label" id="progress-label">赛段进度</div><div class="progress-num" id="progress-num">0%</div><div class="progress-road"><i id="progress-bar"></i></div><div class="surface" id="next-cp">下一检查点 -- 米</div></div><div class="pedalbox" id="pedalbox"><div class="label" data-i18n="hud.pedals">踏板与转向</div><div class="tele"><div class="pedal" data-i18n-title="hud.aria.throttle" title="油门开度"><span data-i18n="hud.throttle">油门</span><div class="pbar"><i id="pedal-th"></i><u id="pedal-cut"></u></div><b id="th-num">0%</b></div><div class="pedal" data-i18n-title="hud.aria.brake" title="刹车开度"><span data-i18n="hud.brake">刹车</span><div class="pbar"><i id="pedal-br"></i></div><b id="br-num">0%</b></div><div class="pedal wide" data-i18n-title="hud.aria.steer" title="横条显示转向输入，数字显示实际前轮转角"><span data-i18n="hud.steer">转向</span><div class="sbar"><u></u><i id="steer-mark"></i></div><b id="steer-num">0.0°</b></div></div></div></div>
+    <div class="speedo"><div class="shift-leds" id="shift-leds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>{{#nz}}<div id="vehicle-instruments" hidden></div>{{/nz}}<div class="speed-row"><div class="speed" id="speed">000</div><div class="unit">KM/H</div><div class="gear" id="gear">N</div></div><div class="rpm-head"><span>RPM</span><b id="rpm-num">0950</b></div><div class="rpm"><i id="rpm"></i><div class="rpm-redzone"></div></div><div class="rpm-scale" id="rpm-scale" aria-hidden="true"></div><div class="drive-state"><span id="lt-hud" class="tlt" data-i18n-title="hud.aria.telltale" title="ABS/ESC/TC 电控介入指示灯">ABS</span><span id="surface-center">碎石</span><span id="gforce" data-i18n-title="hud.aria.gforce" title="横向/纵向合成加速度">0.0g</span><span id="weather-hud">晴</span><span id="drift">抓地</span><span id="camera-mode">第三人称</span></div></div>
+    <div class="col-right" id="col-right"><div class="progress" id="progress"><div class="label" id="progress-label">赛段进度</div><div class="progress-num" id="progress-num">0%</div><div class="progress-road"><i id="progress-bar"></i></div><div class="surface" id="next-cp">下一检查点 -- 米</div></div>
+{{#nz}}@@nz-g-meter-html@@
+{{/nz}}      <div class="pedalbox" id="pedalbox"><div class="label" data-i18n="hud.pedals">踏板与转向</div><div class="tele"><div class="pedal" data-i18n-title="hud.aria.throttle" title="油门开度"><span data-i18n="hud.throttle">油门</span><div class="pbar"><i id="pedal-th"></i><u id="pedal-cut"></u></div><b id="th-num">0%</b></div><div class="pedal" data-i18n-title="hud.aria.brake" title="刹车开度"><span data-i18n="hud.brake">刹车</span><div class="pbar"><i id="pedal-br"></i></div><b id="br-num">0%</b></div><div class="pedal wide" data-i18n-title="hud.aria.steer" title="横条显示转向输入，数字显示实际前轮转角"><span data-i18n="hud.steer">转向</span><div class="sbar"><u></u><i id="steer-mark"></i></div><b id="steer-num">0.0°</b></div></div></div></div>
     <div class="toolbar" id="toolbar" data-i18n-aria="tb.aria" aria-label="驾驶控制">
       <div class="toolbar-drive">
-        <button class="tctl" id="hud-drive" data-action="toggle-drive" data-i18n-title="tb.drive.title" title="切换驾驶模式 (T)"><span>自动驾驶</span><kbd>T</kbd></button>
-        <div class="assist-controls" role="group" data-i18n-aria="tb.assist.aria" aria-label="驾驶辅助，自动驾驶同样生效">
+{{#nz}}        <button type="button" class="tctl" id="hud-more" aria-controls="hud-drive hud-assists hud-tools col-left col-right" aria-expanded="false">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+          <span data-i18n="tb.menu">菜单</span><span data-i18n="tb.fold">收起</span>
+        </button>
+        <button type="button" class="tctl" id="hud-map" aria-controls="map" aria-pressed="true" data-i18n="tb.map">小地图</button>
+{{/nz}}        <button class="tctl" id="hud-drive" data-action="toggle-drive" data-i18n-title="tb.drive.title" title="切换驾驶模式 (T)"><span>自动驾驶</span><kbd>T</kbd></button>
+        <div class="assist-controls" id="hud-assists" role="group" data-i18n-aria="tb.assist.aria" aria-label="驾驶辅助，自动驾驶同样生效">
           <button type="button" class="tctl hidden" id="hud-rs-drift" data-action="rs-drift" aria-pressed="false" aria-keyshortcuts="K" data-i18n-title="tb.rsDrift.title"><span data-i18n="tb.rsDrift">漂移</span><kbd>K</kbd></button>
           <button class="tctl assist" data-assist="esc" data-i18n-aria="tb.esc.aria" aria-label="ESC 车身稳定" aria-haspopup="menu" aria-controls="assist-menu" aria-expanded="false" aria-pressed="false" data-i18n-title="tb.esc.title" title="ESC 车身稳定：甩尾/推头时制动并收油。点按展开档位菜单（关/低/标准/全）。档位越高介入越强；自动驾驶同口径吃这份削弱，行车计划自动按档重标">ESC <small>关</small></button>
           <button class="tctl assist" data-assist="tc" data-i18n-aria="tb.tc.aria" aria-label="TC 牵引力控制" aria-haspopup="menu" aria-controls="assist-menu" aria-expanded="false" aria-pressed="false" data-i18n-title="tb.tc.title" title="TC 牵引力控制：驱动轮空转时削减油门。点按展开档位菜单（关/低/标准/全）。关=纯右脚（出弯全油得自己控滑移），全=最黏；自动驾驶同步生效">TC <small>关</small></button>
@@ -987,10 +910,11 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
         <i class="tb-sep" aria-hidden="true"></i>
         <button class="tctl hud-pause" id="hud-pause" data-action="pause-toggle" aria-controls="bigmap" aria-expanded="false" data-i18n-title="tb.pause.title" title="暂停与地图 (Esc / P / Tab)"><span>暂停</span><kbd>Esc</kbd></button>
       </div>
-      <div class="toolbar-nav">
+      <div class="toolbar-nav" id="hud-tools">
         <button type="button" id="hud-popups" class="tctl hidden" data-action="toggle-popups" aria-keyshortcuts="L" aria-pressed="false" data-i18n-title="tb.popups.title" title="开关翻灯 (L)，再按恢复自动"><span data-i18n="tb.popups">翻灯</span><kbd>L</kbd></button>
         <button type="button" id="hud-roof" class="tctl hidden" data-action="toggle-roof" aria-keyshortcuts="O" aria-pressed="false" data-i18n-title="tb.roof.title" title="开关软顶 (O)"><span data-i18n="tb.roof">软顶</span><kbd>O</kbd></button>
-        <button class="tctl" data-action="regen-stage" title="当前主题随机生成新赛道 (G)" data-i18n-title="tb.regen.title"><span data-i18n="tb.regen">新赛道</span><kbd>G</kbd></button>
+{{#nz}}        <button type="button" class="tctl" id="photo-open" aria-haspopup="dialog" aria-controls="nz-photo" aria-keyshortcuts="F" data-i18n-title="photo.title"><span data-i18n="photo.short">摄影</span><kbd>F</kbd></button>
+{{/nz}}        <button class="tctl" data-action="regen-stage" title="当前主题随机生成新赛道 (G)" data-i18n-title="tb.regen.title"><span data-i18n="tb.regen">新赛道</span><kbd>G</kbd></button>
         <button class="tctl" data-flyout-toggle="seed" aria-controls="quick-seed" aria-expanded="false" data-i18n="tb.seed" data-i18n-title="tb.seed.title" title="查看当前赛道种子 / 输入数字种子进入指定赛道">种子</button>
         <button class="tctl" data-action="next-stage" data-i18n-title="tb.next.title" title="下一赛段 (N)"><span data-i18n="tb.next">下一段</span><kbd>N</kbd></button>
         <button class="tctl" data-flyout-toggle="nav" aria-controls="quick-nav" aria-expanded="false" data-i18n-title="tb.nav.title" title="导航：选择目的地并在小地图显示路线"><span data-i18n="tb.nav">导航</span></button>
@@ -1080,8 +1004,15 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
           <button data-traffic="busy" data-i18n="view.traffic.busy">繁忙</button>
         </div></div>
         <div class="row"><label data-i18n="view.quality">画面质量</label><div class="seg"><button data-quality="low" data-i18n="view.q.low">低</button><button data-quality="medium" data-i18n="view.q.med">中</button><button data-quality="high" data-i18n="view.q.high">高</button></div></div>
-        <div class="row"><label for="fov" data-i18n-html="view.fov">追逐视角视野 <output id="fov-out">68°</output></label><input id="fov" type="range" min="58" max="100" value="68"></div>
-        <div class="fly-group" data-i18n="view.group.controls">操作与辅助</div>
+        <div class="row menu-range"><label for="fov" data-i18n-html="view.fov">追逐视角视野 <output id="fov-out">68°</output></label><input id="fov" type="range" min="58" max="100" value="68"></div>
+{{#nz}}        <div class="row" id="dashboard-row">
+          <label id="dashboard-label" data-i18n="view.dashboard">仪表盘</label>
+          <div class="seg" role="group" aria-labelledby="dashboard-label">
+            <button data-dashboard="universal" data-i18n="view.dashboard.universal">通用</button>
+            <button data-dashboard="personal" data-i18n="view.dashboard.personal" data-i18n-title="view.dashboard.hint" title="随当前车辆切换仪表样式">个性</button>
+          </div>
+        </div>
+{{/nz}}        <div class="fly-group" data-i18n="view.group.controls">操作与辅助</div>
         <div class="row"><label data-i18n="view.camera">驾驶视角</label><div class="seg"><button data-camera="0" data-i18n="view.cam.chase" data-i18n-title="view.cam.title" title="切换视角 (C)">第三人称</button><button data-camera="1" data-i18n="view.cam.hood">引擎盖视角</button></div></div>
         <div class="row"><label data-i18n="view.tour">自动巡游（自动驾驶）</label><div class="seg"><button data-tour="0" data-i18n="common.off" data-i18n-title="view.tour.off.title" title="完赛停在本赛段，弹出结果面板；N/空格或「下一段」前往下一赛段">关</button><button data-tour="1" data-i18n="common.on" data-i18n-title="view.tour.on.title" title="完赛 5 秒后自动前往下一个赛段">开</button></div></div>
         <div class="row"><label data-i18n="view.steerRow">转向</label><p data-i18n="view.steerHelp">触屏转向为左右按钮：按住即向该侧满舵，松手回正，与键盘 A/D 同一套数字斜坡手感。</p></div>
@@ -1092,13 +1023,13 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
       <section class="quick-flyout hidden" id="quick-sound" aria-labelledby="quick-sound-title" tabindex="-1">
         <header><h2 id="quick-sound-title" data-i18n="sound.title">声音</h2><button class="quick-close" data-action="close-flyout" data-i18n-aria="sound.close" aria-label="关闭声音">×</button></header>
         <div class="row"><label data-i18n="sound.game">游戏声音</label><div class="seg"><button data-mute="0" data-i18n="sound.on">开启</button><button data-mute="1" data-i18n="sound.mute">静音</button></div></div>
-        <div class="row"><label for="volume" data-i18n-html="sound.volume">主音量 <output id="volume-out">70%</output></label><input id="volume" type="range" min="0" max="100" value="70"></div>
+        <div class="row menu-range"><label for="volume" data-i18n-html="sound.volume">主音量 <output id="volume-out">70%</output></label><input id="volume" type="range" min="0" max="100" value="70"></div>
       </section>
     </div>
   </div>
   <div class="touch" id="touch"><button class="tbtn t-steer t-left" data-control="left">◀</button><button class="tbtn t-steer t-right" data-control="right">▶</button><button class="tbtn pedal t-brake" data-control="brake" data-i18n="touch.brake">刹</button><button class="tbtn pedal t-gas" data-control="gas" data-i18n="touch.gas">油</button><button class="tbtn t-hand" data-control="hand" data-i18n="touch.hand">手刹</button><button class="tbtn t-cam" data-action="cycle-camera" data-i18n="touch.cam">视角</button><button class="tbtn t-reset" data-action="reset" data-i18n="touch.reset">复位</button></div>
   <div class="menu" id="menu"><div class="menu-shade"></div>
-    <section class="card hidden" id="finish-screen"><div class="label" id="finish-label">SS01 · 赛段完成</div><div class="rating" id="rating">A</div><h2 id="finish-title">征服高原</h2><dl class="stats"><div><dt data-i18n="finish.time">赛段成绩</dt><dd id="final-time">00:00.000</dd></div><div><dt data-i18n="finish.best">历史最佳</dt><dd id="final-best">00:00.000</dd></div><div><dt data-i18n="finish.speed">最高速度</dt><dd id="final-speed">0 km/h</dd></div><div><dt data-i18n="finish.penalty">复位 / 罚时</dt><dd id="final-penalty">0 / +0s</dd></div></dl><div class="label" style="margin-top:16px" data-i18n="finish.splits">分段</div><div class="stats" id="split-rows"></div><div class="stack"><button class="btn primary" data-action="restart" data-i18n="finish.retry">再次挑战</button><button type="button" class="btn" data-replay hidden data-i18n="finish.replay">比赛回放</button><button class="btn" data-action="next-lesson" id="next-lesson-btn" hidden data-i18n="finish.nextLesson">下一课</button><button class="btn" data-action="pick-stage" data-i18n="finish.pickStage">切换赛段</button><button class="btn" data-action="home" data-i18n="finish.home">返回主菜单</button></div><p class="pad-hint" id="finish-hint" hidden></p></section>
+    <section class="card hidden" id="finish-screen"><div class="label" id="finish-label">SS01 · 赛段完成</div><div class="rating" id="rating">A</div><h2 id="finish-title">征服高原</h2><dl class="stats"><div><dt data-i18n="finish.time">赛段成绩</dt><dd id="final-time">00:00.000</dd></div><div><dt data-i18n="finish.best">历史最佳</dt><dd id="final-best">00:00.000</dd></div><div><dt data-i18n="finish.speed">最高速度</dt><dd id="final-speed">0 km/h</dd></div><div><dt data-i18n="finish.penalty">复位 / 罚时</dt><dd id="final-penalty">0 / +0s</dd></div></dl><div class="label" style="margin-top:16px" data-i18n="finish.splits">分段</div><div class="stats" id="split-rows"></div><div class="stack"><button class="btn primary" data-action="restart" data-i18n="finish.retry">再次挑战</button><button type="button" class="btn" data-replay hidden data-i18n="finish.replay">比赛回放</button><button class="btn" data-action="next-lesson" id="next-lesson-btn" hidden data-i18n="finish.nextLesson">下一课</button><button class="btn" data-action="pick-stage" data-i18n="finish.pickStage">切换赛段</button>{{#nz}}<button class="btn hidden" data-action="nz-circuit-return" data-i18n="finish.returnNation">返回全国地图</button>{{/nz}}<button class="btn" data-action="home" data-i18n="finish.home">返回主菜单</button></div><p class="pad-hint" id="finish-hint" hidden></p></section>
     <!-- 车库卡片（原 #toolbar 车库飞出层，选择类统一回主菜单）：quick-flyout 双类保头部样式，card 居中定位；ID 不动，542 的渲染与绑定零改动 -->
     <section class="quick-flyout card hidden" id="quick-car" aria-labelledby="quick-car-title" tabindex="-1">
       <header><button class="quick-close hidden" id="car-back" data-action="car-back" data-i18n-aria="car.back" aria-label="返回车库列表">‹</button><h2 id="quick-car-title" data-i18n="garage.title">车库</h2>
@@ -1123,13 +1054,14 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
       <header class="home-head">
         <div class="home-logo" data-i18n-html="home.logo">简陋<em>赛车模拟器</em></div>
         <span class="home-build" id="home-build"></span>
-        <nav class="home-tabs" data-i18n-aria="home.tabs.aria" aria-label="主菜单分区">
+        <nav class="home-tabs{{#nz}} hidden{{/nz}}" data-i18n-aria="home.tabs.aria" aria-label="主菜单分区">
           <button type="button" data-home-tab="race" aria-controls="home-view-main" data-i18n="home.tab.race">比赛</button>
           <button type="button" data-home-tab="school" aria-controls="home-view-lessons"><span data-i18n="home.tab.school">驾驶课程</span><small id="home-tab-school-sub"></small></button>
         </nav>
         <div class="home-head-tools">
           <button type="button" class="btn home-controls" data-action="controls" data-i18n="controls.title">操作与按键</button>
-          <div class="home-lang" role="group" data-i18n-aria="settings.lang.label" aria-label="语言">
+{{#nz}}@@nz-terrain-html@@
+{{/nz}}          <div class="home-lang" role="group" data-i18n-aria="settings.lang.label" aria-label="语言">
             <span data-i18n="settings.lang.label">语言</span>
             <button type="button" data-lang="auto" data-i18n="settings.lang.auto" data-i18n-title="settings.lang.auto.title" title="跟随浏览器语言">自动</button>
             <button type="button" data-lang="zh" data-i18n="settings.lang.zh">中文</button>
@@ -1141,7 +1073,8 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
       <div id="home-view-main" class="home-body nz-home">
         <div class="home-catalog">
           <section class="home-sec" id="nz-picker" aria-labelledby="home-track-title">
-            <div class="home-sec-head"><div style="display:flex;align-items:center;gap:8px;min-width:0;grid-area:1/1"><h2 style="flex:none" id="home-track-title" data-i18n="home.section.track">赛道</h2></div>
+            <div class="home-sec-head">
+              <h2 id="home-track-title" {{#nz}}data-i18n="home.section.trackNz">新西兰全国{{/nz}}{{#base}}data-i18n="home.section.track">赛道{{/base}}</h2>
               <label class="nz-search">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
                 <input type="search" id="nz-query" autocomplete="off" spellcheck="false" data-i18n-placeholder="nz.find" data-i18n-aria="nz.find" aria-controls="nz-destinations">
@@ -1159,6 +1092,9 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
           <section class="home-sec" id="home-car-browser" aria-labelledby="home-car-title">
             <div class="home-sec-head"><h2 id="home-car-title" data-i18n="garage.title">车库</h2>
               <output class="car-count"></output><div class="car-tools"></div>
+              <div class="home-audio" role="group" data-i18n-aria="home.audio.group" aria-label="车辆声音">
+                <button type="button" id="home-audio-preview" data-i18n="home.audio.btn" data-i18n-title="home.audio.title" data-i18n-aria="home.audio.aria" title="按住试听，松开收油" aria-label="按住油门试听，松开收油" aria-pressed="false">油门</button>
+              </div>
               <div class="home-arrows"><button type="button" data-home-scroll="-1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsL.aria" aria-label="向左浏览车辆">‹</button><button type="button" data-home-scroll="1" aria-controls="home-cars" data-i18n-aria="home.scrollCarsR.aria" aria-label="向右浏览车辆">›</button></div>
             </div>
             <div class="car-filters"><div class="car-groups" id="home-car-chips" role="group" data-i18n-aria="home.carChips.aria" aria-label="车辆分类"></div></div>
@@ -1168,12 +1104,8 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
         <section class="home-setup" aria-labelledby="home-setup-title">
           <h2 id="home-setup-title" data-i18n="home.setup">出发准备</h2>
           <div class="home-current" aria-live="polite" aria-atomic="true">
-            <div class="home-current-track"><img id="home-start-track" alt=""><b id="home-stage-name"></b><small id="home-stage-detail"></small></div>
+            <div class="home-current-track">{{#nz}}<div id="nz-preview">{{/nz}}<img id="home-start-track" alt="">{{#nz}}<button id="nz-preview-switch" type="button" hidden></button></div>{{/nz}}<b id="home-stage-name"></b><small id="home-stage-detail"></small></div>
             <div class="home-current-car"><img id="home-start-car" alt=""><div><b id="home-car-name"></b><small id="home-car-detail"></small></div></div>
-          </div>
-          <div class="home-audio" role="group" data-i18n-aria="home.audio.group" aria-label="车辆声音">
-            <!-- 声源唯一：内燃车固定参数合成烘焙波 + 效果链（旧「现有声浪/参数合成」开关已删），这里只剩油门试听 -->
-            <button type="button" id="home-audio-preview" data-i18n="home.audio.btn" data-i18n-title="home.audio.title" data-i18n-aria="home.audio.aria" title="按住试听，松开收油" aria-label="按住油门试听，松开收油" aria-pressed="false">油门</button>
           </div>
           <div class="home-drive" id="home-drive" role="group" data-i18n-aria="home.drive.aria" aria-label="驾驶方式">
             <span class="label" id="home-drive-label" data-i18n="home.drive.label">驾驶方式</span>
@@ -1201,7 +1133,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
           <!-- 联机入口（466），新版可以在选择地图前按码查房 -->
           <button class="btn hidden" id="home-net" data-action="home-net" data-i18n="home.net" data-i18n-title="home.net.title" title="联机 · 房间赛：真人同场（最多 8 台），房主权威模拟，中继在主站">联机 · 房间赛</button>
           <p id="home-map-status" role="status"></p>
-          <button class="btn primary" id="home-start" data-action="home-start"><span data-i18n="home.start">开始比赛</span><span aria-hidden="true">→</span></button>
+          <button class="btn primary" id="home-start" data-action="home-start"><span {{#nz}}data-i18n="home.startNz">进入全国地图{{/nz}}{{#base}}data-i18n="home.start">开始比赛{{/base}}</span><span aria-hidden="true">→</span></button>
         </section>
       </div>
       <div id="home-view-lessons" class="home-body hidden">
@@ -1212,12 +1144,14 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
   </div>
   @@controls-html@@
 @@pause-html@@
-  <div id="portrait"><i></i><b data-i18n="portrait.title">请横屏游玩</b><span data-i18n="portrait.sub">简陋赛车模拟器仅支持横屏 · 请旋转设备或加宽窗口</span></div>
-  <div id="boot"><div class="boot-logo" data-i18n-html="boot.logo">简陋<em>赛车模拟器</em></div><div class="boot-track"><i id="boot-fill"></i></div><div id="boot-msg" data-i18n="boot.initial">正在准备赛段</div></div>
+{{#base}}  <div id="portrait"><i></i><b data-i18n="portrait.title">请横屏游玩</b><span data-i18n="portrait.sub">简陋赛车模拟器仅支持横屏 · 请旋转设备或加宽窗口</span></div>
+{{/base}}  <div id="boot"><div class="boot-logo" {{#nz}}data-i18n-html="boot.logoNz">新西兰<em>卫星实景版</em>{{/nz}}{{#base}}data-i18n-html="boot.logo">简陋<em>赛车模拟器</em>{{/base}}</div><div class="boot-track"><i id="boot-fill"></i></div><div id="boot-msg" data-i18n="boot.initial">正在准备赛段</div></div>
   <div id="fatal" class="hidden"></div>
 </div>
 </div>
-<section id="replay-bar" aria-label="比赛回放" data-i18n-aria="replay.aria" hidden>
+{{#nz}}@@nz-photo-html@@
+@@nz-ferry-html@@
+{{/nz}}<section id="replay-bar" data-menu-theme="dark" aria-label="比赛回放" data-i18n-aria="replay.aria" hidden>
   <input id="replay-range" type="range" min="0" max="1" step="0.001" value="0" data-i18n-aria="replay.range" aria-label="回放进度">
   <button id="replay-toggle" type="button"></button>
   <button id="replay-rewind" type="button"></button>
@@ -1225,6 +1159,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
   <span id="replay-kmh"></span>
   <select id="replay-rate" data-i18n-aria="replay.rate" aria-label="回放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
   <button id="replay-close" type="button"></button>
+  <p id="replay-hint" class="menu-hint"></p>
 </section>
 <!-- Three.js r180 内核 -->
 <script id="three-source">

@@ -134,6 +134,7 @@ const BLOCKS = [
     'src/js/presentation/hud/530-menus.js',
     'src/js/presentation/hud/532-nz-picker.js', // 出发地选择器（原 NZ 专用，全部口味共用；HD 经 HD_INSERT 的兄弟模块仍随后拼接）
     'src/js/presentation/hud/531-room.js',
+    'src/js/presentation/hud/539-menu-controls.js',
     'src/js/presentation/hud/540-car-ui.js',
     'src/js/presentation/hud/541-wheel-garage.js',
     'src/js/presentation/hud/542-car-garage.js', // 车库：3D 画像卡片 + 车辆详情（参数 / 调校就地编辑任意车）
@@ -274,26 +275,37 @@ function buildTagJson() {
   } catch { return 'null'; }
 }
 
-// 只拼接、不检查；injects：{ data?: string } —— 网页版在数据块头注入 window.CITY_WEB_PACKS
-function assemble(blocks, injects = {}, template = TEMPLATE) {
-  let html = fs.readFileSync(path.join(ROOT, template), 'utf8');
+// 页面由所有构建共用。站点标记仅用于独占功能，不做嵌套。
+function pageShell({nz=false}={}) {
+  // Only feature-specific fragments vary. Do this before inserting scripts and data.
+  let html = fs.readFileSync(path.join(ROOT, TEMPLATE), 'utf8').replace(
+    /\{\{#(nz|base)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_, site, body) => (site === 'nz') === nz ? body : '');
+  if (/\{\{[#\/]/.test(html)) throw new Error('页面功能区块标记不匹配');
   for (const [token, file] of [
+    ['@@hud-layout-css@@', 'hud-layout.css'],
+    ['@@menu-css@@', 'menu.css'],
     ['@@pause-css@@', 'pause-map.css'], ['@@pause-html@@', 'pause-map.html'],
     ['@@controls-css@@', 'controls.css'], ['@@controls-html@@', 'controls.html'],
     ['@@car-filters-css@@', 'car-filters.css'],
-    ['@@nz-picker-css@@', 'nz-picker.css'], // 出发地选择器两模板共用（全部站点口味都走 picker 主菜单）
-    ...(template==='src/page-wellington-hd.html'?[
+    ['@@nz-picker-css@@', 'nz-picker.css'], // 出发地选择器全站共用（全部站点口味都走 picker 主菜单）
+    ...(nz?[
+      ['@@nz-terrain-css@@','nz-terrain.css'],['@@nz-terrain-html@@','nz-terrain.html'],
+      ['@@nz-g-meter-html@@','nz-g-meter.html'],['@@nz-ferry-html@@','nz-ferry.html'],
       ['@@nz-photo-css@@','nz-photo.css'],
       ['@@nz-photo-html@@','nz-photo.html'],['@@nz-ferry-css@@','nz-ferry.css'],
       ['@@nz-instruments-css@@','nz-instruments.css'],
     ]:[]),
   ]) {
-    if (html.split(token).length !== 2) throw new Error(template + ' 需要一个 ' + token);
+    if (html.split(token).length !== 2) throw new Error(TEMPLATE + ' 需要一个 ' + token);
     html = html.replace(token, () => fs.readFileSync(path.join(ROOT, 'src/ui', file), 'utf8'));
   }
   for (const id of ['bigmap','pause-screen','bigmap-cv','bigmap-coord','bigmap-status']) {
-    if (html.split('id="' + id + '"').length !== 2) throw new Error(template + ' 需要唯一的 #' + id);
+    if (html.split('id="' + id + '"').length !== 2) throw new Error(TEMPLATE + ' 需要唯一的 #' + id);
   }
+  return html;
+}
+function assemble(blocks, injects = {}) {
+  let html = pageShell(injects);
   const mapSource = blocks.flatMap(b => b.files).find(f => f.file.endsWith('/511-bigmap.js'));
   if (!mapSource || !/function\s+buildBigMap\s*\(/.test(mapSource.text)) throw new Error('缺少地图入口 buildBigMap');
   for (const b of blocks) {
@@ -533,7 +545,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     + 'window.NZ_DEM8=' + JSON.stringify(demConfig) + ';\n'
     + 'window.WELLINGTON_IMAGERY_LIVE=' + JSON.stringify(IMAGERY_LIVE_NZ) + ';\n'
     + 'window.WELLINGTON_HD=true;\n';
-  const html = assemble(blocks, { data: inject }, 'src/page-wellington-hd.html');
+  const html = assemble(blocks, { data: inject, nz: true });
   check(blocks, html);
   if (Buffer.byteLength(html) > HD_WEB_LIMIT) throw new Error(`HD 网页版页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB 超过 25MB`);
   for (const b of blocks) for (const f of b.files) {
@@ -753,4 +765,4 @@ if (require.main === module) {
 }
 
 const legacyFiles = [...FILES,...Object.values(HD_INSERT).flat()];
-module.exports = { legacyFiles, build, buildWellingtonHdWeb, writeNationPack, offlineSource, assemble: () => assemble(readSources(offlineSource)), OUT, FILES };
+module.exports = { pageShell, legacyFiles, build, buildWellingtonHdWeb, writeNationPack, offlineSource, assemble: () => assemble(readSources(offlineSource)), OUT, FILES };

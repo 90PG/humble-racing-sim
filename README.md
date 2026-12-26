@@ -194,6 +194,10 @@ node tools/nz-dem-bake.mjs 1202176,5031037,5300 1369790,5127451,4500
 npm run build
 ```
 
+## 菜单开发
+
+新增菜单或设置项时，先查[菜单控件规范](reference/菜单控件规范.md)。用浏览器打开[交互样例](reference/菜单控件样例.html)，可以对照纸色和深色两种主题。所有站点由[同一个页面模板](src/page.html)构建，与样例共用[菜单样式](src/ui/menu.css)。
+
 ## 全程使用手柄
 
 打开游戏页面后，按一下手柄按键唤醒设备。以下以 Xbox 标准布局为例。PlayStation 和 Switch 按屏幕提示操作，Switch 使用 A 确认、B 返回。

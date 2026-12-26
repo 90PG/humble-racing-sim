@@ -462,10 +462,7 @@ function wheelStylePicker(sp,selected){
   }
   groups.set(t('wheel.classic'),classic);
   const choices=[...groups].map(([label,items])=>'<optgroup label="'+label+'">'+items.join('')+'</optgroup>').join('');
-  const arrow=name=>'<button type="button" data-wheel-cycle="'+name+'" aria-label="'+t('wheel.'+name)+'" title="'+t('wheel.'+name)+'"></button>';
-  return '<div class="wheel-style-picker">'+arrow('previous')+
-    '<select id="wheel-style" data-wheel="rimStyle" aria-label="'+t('wheel.face')+'">'+choices+'</select>'+
-    arrow('next')+'</div>';
+  return '<select id="wheel-style" data-wheel="rimStyle" aria-label="'+t('wheel.face')+'">'+choices+'</select>';
 }
 
 function wheelControls(type){
@@ -528,15 +525,15 @@ function syncWheelPanel(type,focus){
   if(carDetailType!==type)return;
   const box=$('wheel-controls');
   box.innerHTML=wheelControls(type);
+  enhanceMenuChoices(box);
   box.querySelector('[data-wheel-reset]').append(RallyRuntime.wheelIcon('reset'));
-  for(const b of box.querySelectorAll('[data-wheel-cycle]'))b.append(RallyRuntime.wheelIcon(b.dataset.wheelCycle));
   syncBrakeCompatibility(type);
   paintSwatches(type,box.querySelector('.wheel-paint'),'rim');
   syncPaintSwatches(type);
-  if(focus)box.querySelector('[data-wheel="'+focus+'"],[data-wheel-cycle="'+focus+'"]')?.focus({preventScroll:true});
+  if(focus)box.querySelector('[data-wheel="'+focus+'"]')?.focus({preventScroll:true});
   updateWheelPreview(type);
 }
-function changeWheelControl(type,field,value,focus=field){
+function changeWheelControl(type,field,value){
   const sim=game.simulation,sp=CAR_SPECS[type],setup=setupOf(type);
   if(field==='rimStyle'){
     if(!sim.rimStyles[value])return;
@@ -561,7 +558,7 @@ function changeWheelControl(type,field,value,focus=field){
     for(const car of [game.car,game.ghost])car?.syncWheels?.(type);
     if(carPaintPart==='rim')renderPaintPalette(type);
   }
-  syncWheelPanel(type,focus);
+  syncWheelPanel(type,field);
   if(field==='rimStyle'){
     refreshGaragePortraits(type);
     return;

@@ -1,0 +1,14 @@
+          <button type="button" id="dem-open" aria-haspopup="dialog" data-i18n="dem.title">预载地形</button>
+          <dialog id="dem-dialog" aria-labelledby="dem-title">
+            <header><h2 id="dem-title" data-i18n="dem.title">预载地形</h2><button id="dem-close" type="button" data-i18n="dem.close">关闭</button></header>
+            <p data-i18n="dem.note"></p>
+            <label for="dem-area" data-i18n="dem.area"></label>
+            <select id="dem-area"></select>
+            <div class="dem-row"><strong role="status" id="dem-status"></strong><span id="dem-count"></span></div>
+            <progress id="dem-progress" aria-labelledby="dem-status" value="0"></progress>
+            <div class="dem-row"><small data-i18n="dem.network"></small><b id="dem-network"></b></div>
+            <div class="dem-row"><small data-i18n="dem.space"></small><b id="dem-space"></b></div>
+            <div class="dem-row"><small data-i18n="dem.free"></small><b id="dem-free"></b></div>
+            <button id="dem-clear" type="button" data-i18n="dem.clear"></button>
+            <button id="dem-start" type="button" disabled></button>
+          </dialog>

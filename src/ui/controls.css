@@ -1,6 +1,6 @@
 .home-head-tools .home-controls { min-height:32px; padding:4px 9px; font-size:11px; white-space:nowrap }
 #panel.controls-panel {
-  --accent:#a9391b; --row:clamp(41px,6.3dvh,52px);
+  --accent:var(--menu-accent); --row:clamp(var(--menu-control),6.3dvh,52px);
   width:min(984px,calc(100vw - var(--left) - var(--right)));
   height:min(675px,calc(100dvh - 78px - env(safe-area-inset-bottom)));
   max-height:none; top:max(8px,calc(50dvh - 359px)); right:50%; transform:translateX(50%);
@@ -11,10 +11,8 @@
 #panel .panel-head { padding:0;margin:0;border:0 }
 #panel .panel-head h2 { margin-right:auto;font-size:21px }
 #panel .panel-head .btn {font-size:14px;min-height:40px}
-#controls-tabs {display:grid;grid-template-columns:repeat(4,1fr);background:#e4dac1}
-#controls-tabs button,#pad-profile-row button,.pad-clear {color:inherit;border:0;background:transparent;cursor:pointer;font:700 15px system-ui;min-height:44px}
-#controls-tabs button:hover,#pad-profile-row button:hover,.pad-clear:hover {background:#d6c9ac}
-#controls-tabs button[aria-selected=true] {color:#fff6de;background:#192c36;box-shadow:inset 0 -4px #fa8058}
+#pad-profile-row button,.pad-clear {color:inherit;border:0;background:transparent;cursor:pointer;font:700 15px system-ui;min-height:var(--menu-control)}
+#pad-profile-row button:hover,.pad-clear:hover {background:var(--menu-hover)}
 #controls-pane { display:grid;grid-template-columns:0.94fr 1.06fr;gap:20px;min-height:0;grid-template-rows:minmax(0,1fr) }
 #controls-pane.keys-only {grid-template-columns:1fr}
 .pad-diagram-box {display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;min-width:0;margin:0;padding:15px;background:#eae1cb;border:1px solid var(--paper-line)}
@@ -29,17 +27,9 @@
 #pad-scroll {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;flex:1;padding:3px 4px}
 #pad-profile-row,.pad-option,.pad-meter,.pad-row {display:grid;align-items:center;gap:10px;min-height:var(--row);font:650 15px/1.25 system-ui;border-bottom:1px solid var(--paper-line);padding:0 9px;scroll-margin:6px}
 #pad-profile-row {grid-template-columns:1fr var(--row) minmax(74px,25%) var(--row);gap:3px;padding:0 4px 7px 13px}
-#pad-profile-row button {background:#e6dcc4;min-height:var(--row)}
+#pad-profile-row button {background:var(--menu-btn);min-height:var(--row)}
 #pad-profile-row button:not(#pad-profile){font-size:24px}
-.pad-option {grid-template-columns:25% 1fr 4em;cursor:pointer}
-.pad-option output {text-align:right;font:750 15px var(--mono)}
-.pad-option input {margin:0;cursor:pointer;appearance:none}
-.pad-option input[type=checkbox] {grid-column:3;justify-self:end;width:48px;height:26px;border-radius:16px;background:#746d61;padding:3px}
-.pad-option input[type=checkbox]:checked {background:#22634d}
-.pad-option input[type=checkbox]:before {content:'';display:block;width:20px;height:20px;background:#fff9ec;border-radius:50%}
-.pad-option input[type=checkbox]:checked:before {transform:translateX(22px)}
-.pad-option input[type=range] {width:100%;min-width:0;height:32px;background:linear-gradient(to right,var(--accent) var(--level),#958c7c var(--level)) center / 100% 5px no-repeat;accent-color:var(--accent)}
-.pad-option input::-webkit-slider-thumb {appearance:none;width:17px;height:17px;border-radius:50%;background:var(--accent);border:2px solid #fff5dc;box-shadow:0 0 0 1px var(--accent)}
+.pad-option output {font-size:15px}
 .pad-curve {display:flex;align-items:center;gap:14px;padding:10px;font-size:13px;line-height:1.55;color:var(--paper-dim)}
 .pad-curve svg {width:100px;flex:none}
 .pad-meter {grid-template-columns:auto 1fr;min-height:64px;background:linear-gradient(90deg,#b74b22 var(--level),transparent var(--level)) left bottom / 100% 4px no-repeat}
@@ -50,7 +40,7 @@
 .pad-clear {color:var(--accent)}
 .pad-clear:disabled {opacity:.5}
 .pad-group h4,.keyboard-group h4,#pad-keyboard h3 {margin:12px 0 0;padding:6px 10px;font-size:14px;background:#e5dbc3}
-#panel :is(.pad-option,.pad-row,#pad-profile-row):focus-within {background:#ffdf9d;box-shadow:inset 4px 0 var(--accent)}
+#panel :is(.pad-option,.pad-row,#pad-profile-row):focus-within {background:var(--menu-highlight);box-shadow:inset 4px 0 var(--accent)}
 body.using-pad #panel :is(.pad-option input,.pad-bind,#pad-profile,#pad-test,#pad-keyboard):focus {outline:none!important;box-shadow:none!important;scale:1;scroll-margin:10px}
 #panel .pad-row.capturing,.pad-row.capturing .btn {background:#17323b;color:#fff2ce}
 #controls-feedback {color:#206043;font-weight:700;font-size:14px}
@@ -151,12 +141,6 @@ body.using-pad #panel :is(.pad-option input,.pad-bind,#pad-profile,#pad-test,#pa
   #pad-note,#pad-others {display:none}
 }
 /* Gamepad focus and contextual controls */
-body.using-pad :is(button,input,select,textarea,a,summary,[tabindex]):focus {
-  outline: 3px solid #ffa926 !important; outline-offset: 2px;
-  box-shadow: 0 0 0 5px #152332 !important; scroll-margin: 12px 10px 48px;
-}
-body.using-pad :is(.btn,.hc-pick,.pad-grid button):focus { scale: 1.035; position:relative; z-index:2 }
-@media(prefers-reduced-motion:reduce){body.using-pad :is(.btn,.hc-pick,.pad-grid button):focus{scale:1}}
 .pad-editor label {display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px}
 .pad-editor input {flex:1;min-width:60px;accent-color:#b86813}
 .controller-hints {
@@ -165,12 +149,12 @@ body.using-pad :is(.btn,.hc-pick,.pad-grid button):focus { scale: 1.035; positio
   font:600 clamp(11px,1.08vw,16px)/1.3 system-ui; white-space:pre-wrap;pointer-events:none;
 }
 .pad-sheet { margin:auto; width:min(610px,92vw); max-height:82dvh; padding:22px;
-  color:#152332;background:#fff8e7;border:0;border-top:5px solid #e98a20;overflow:auto }
+  color:var(--ink);background:var(--paper);border:0;border-top:4px solid var(--red);overflow:auto }
 .pad-sheet::backdrop{background:#081422a8}
 .pad-sheet h2 {display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:20px;margin:0 0 18px}
 .pad-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pad-sheet button {background:#ede5d4;color:#192835;font:600 14px/1.35 system-ui;border:1px solid #ccc2af;min-height:42px;padding:4px 6px;cursor:pointer}
-.pad-sheet button:focus {background:#192835;color:#fff5d7}
+.pad-sheet button {background:var(--menu-btn);color:var(--ink);font:700 var(--menu-font)/1.35 system-ui;border:1px solid var(--paper-line);min-height:var(--menu-control);padding:4px 6px;cursor:pointer}
+.pad-sheet button:hover {background:var(--menu-hover)}
 .pad-letters {grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
 .pad-letters button:not([data-char]){grid-column:span 2}
 .pad-editor output {display:block;overflow-wrap:anywhere;font-size:22px;margin-bottom:18px;padding:8px;background:white}
@@ -201,3 +185,9 @@ body.using-pad #panel .pad-row {grid-template-columns:minmax(0,1fr) minmax(110px
   #pad-family:enabled {min-height:24px}
   #panel .pad-curve {padding:4px}
 }
+body.using-pad #home-screen { bottom:var(--menu-hint-height,0px); }
+body.using-pad :is(.hero-instructions,#car-browser-hint,#nz-picker-hint),body.replaying .controller-hints { display:none; }
+body.using-pad #panel.controls-panel { max-height:calc(100dvh - var(--menu-hint-height,0px) - 16px); }
+body.using-pad .pad-sheet { max-height:min(82dvh,calc(100dvh - 2 * var(--menu-hint-height,0px) - 12px)); }
+body.using-pad #quick-net { max-height:calc(100dvh - var(--sat) - var(--sab) - 2 * var(--menu-hint-height,0px) - 24px); }
+#quick-car #garage-hint { color:var(--paper-dim); flex:none; }

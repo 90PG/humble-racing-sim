@@ -1,0 +1,144 @@
+/* Short landscape windows need room for both maps below the coordinates. */
+@media (max-height: 680px) and (min-width: 501px) and (orientation: landscape) {
+  :root { --left: max(10px, var(--sal)); --right: max(10px, var(--sar)); --bottom: calc(8px + var(--sab)); }
+  .toolbar { top: calc(6px + var(--sat)); }
+  .toolbar .tctl { min-height: 32px; }
+  .mapbox { width: clamp(76px, 18vh, 104px); }
+  #tyre-grid { grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .tyrebox { width: 176px; padding: 4px 6px 5px; }
+  .tyrebox .label, .tyrebox .t-legend { display: none; }
+  .tyrebox .tcell span { display: none; }
+  .speedo { width: clamp(170px, 29vw, 246px); padding: 7px 10px 6px; }
+  .speed { font-size: 38px; }
+  .shift-leds { margin-bottom: 5px; }
+  .rpm-head { margin-top: 5px; }
+  .tyrebox .label, .pedalbox .label { margin-bottom: 0; }
+  .tcell { padding: 2px 0 1px; }
+  .is-touch { --touch-size: 44px; --pedal-w: 52px; --pedal-h: 76px; }
+  /* 矮屏收紧转向键和转速刻度，保留完整的行车状态。 */
+  .is-touch .speedo { width: 150px; padding: 6px 10px 7px; }
+  .is-touch .speed { font-size: 34px; }
+  .is-touch .unit { font-size: 9px; padding-bottom: 2px; }
+  .is-touch .gear { width: 30px; height: 26px; font-size: 16px; }
+  .is-touch .shift-leds { gap: 4px; margin: 0 0 5px; }
+  .is-touch .shift-leds i { height: 3px; }
+  .is-touch .rpm-head { margin: 5px 0 3px; font-size: 8px; }
+  .is-touch .rpm-head b { font-size: 10px; }
+  .is-touch .rpm { height: 4px; }
+  .is-touch .rpm-scale { display: none; }
+  .t-steer { --steer-w: 62px; --steer-h: 52px; font-size: 15px; }
+  .map-pair { flex-direction: row; gap: 6px; }
+  .col-left { gap: 5px; }
+  .is-touch .col-left { bottom: calc(var(--bottom) + 61px); }
+  .t-reset, .t-cam { top: auto; bottom: var(--bottom); right: auto; height: 52px; width: 38px; }
+  .t-reset { left: calc(var(--left) + 140px); }
+  .t-cam { left: calc(var(--left) + 184px); }
+  :root { --hud-top: calc(44px + var(--sat)); }
+  .toolbar { flex-direction: row; gap: 6px; }
+  .toolbar-nav { justify-content: flex-start; }
+  .toolbar .tctl { padding-inline: 6px; font-size: 11px; }
+  .stage { padding: 6px 10px; }
+  .stage-name { font-size: 14px; margin: 0; }
+  .stage-district { font-size: 11px; margin-top: 2px; }
+  .stage-geo { margin-top: 3px; font-size: 10px; }
+  .tyrebox { width: calc(2 * clamp(76px, 18vh, 104px) + 6px); }
+  .col-right { gap: 5px; }
+  .progress { padding: 6px 8px; }
+  .progress-num { font-size: 19px; }
+  .pedalbox { padding: 6px 8px; }
+  .pedalbox .label { display: none; }
+}
+@media (max-width: 980px) and (min-width: 501px) and (orientation: landscape) {
+  .toolbar-drive, .assist-controls, .toolbar .tctl { flex-shrink: 0; }
+  .toolbar .tctl { padding-inline: 5px; font-size: 11px; }
+  .toolbar .assist { flex-direction: column; gap: 0; min-width: 38px; }
+  .toolbar-nav { overflow-x: auto; justify-content: flex-start; pointer-events: auto; scrollbar-width: none; }
+  .road-hud { min-width: 0; max-width: calc(100vw - 548px); padding: 5px 9px; }
+  .road-hud-name { font-size: 14px; }
+}
+@media (max-width: 720px) and (min-width: 501px) and (orientation: landscape) {
+  .road-hud { left: auto; right: var(--right); transform: none; max-width: calc(100% - var(--left) - var(--right) - 254px); }
+  .toolbar { flex-direction: column; gap: 3px; }
+  .toolbar-nav .tctl { flex-grow: 1; }
+  .pbar, .sbar { min-width: 40px; }
+}
+@media (max-width: 620px) and (max-height: 620px) and (min-width: 501px) and (orientation: landscape) {
+  .t-steer { --steer-w: 48px; }
+  .map-zoom button { width: 30px; height: 30px; }
+  .is-touch #tyrecomp .tyrecomp-btn { min-width: 68px; min-height: 30px; }
+  .t-reset { left: calc(var(--left) + 110px); }
+  .t-cam { left: calc(var(--left) + 149px); }
+  .t-cam, .t-reset { width: 40px; height: 42px; }
+  .is-touch .speedo { width: clamp(108px, calc(100vw - 394px), 126px); padding-inline: 4px; }
+  .is-touch .speed-row { gap: 2px; }
+  .is-touch .speed { font-size: clamp(25px, calc(50vw - 226px), 33px); }
+  .is-touch .gear { width: 26px; }
+  .mapbox { width: 70px; }
+  .stage-district:not(.arrived) { display: none; }
+}
+/* 500~540 的窄短横屏：轮胎盒收成 150px，给居中速度表留出通道 */
+@media (max-height: 540px) and (min-width: 501px) and (max-width: 540px) {
+  .tyrebox { width: 150px; }
+}
+@media (min-width: 501px) and (max-height: 390px) and (orientation: landscape) {
+  .is-touch .col-left {
+    display: grid; grid-template-columns: 104px minmax(0, 1fr);
+    width: min(200px, 50vw - var(--left) - 100px); align-items: stretch;
+  }
+  .is-touch .map-pair { grid-column: 1 / -1; }
+  .is-touch .tyrebox { width: 100%; padding: 2px 3px; }
+  .is-touch .tyrebox .tcell u, .is-touch .tyrecomp-btn i { display: none; }
+  .is-touch .tyrecomp-btn { justify-content: center; align-items: center; font-size: 11px; }
+  .is-touch .t-cam, .is-touch .t-reset { font-size: 13px; padding: 0; }
+  .stage-district:not(.arrived) { display: none; }
+  .stage { padding-block: 3px; }
+  .stage-geo { margin-top: 1px; line-height: 1.2; }
+  .center-msg { padding: 5px 8px; font-size: 11px; }
+}
+@media (max-height: 380px) and (min-width: 501px) and (max-width: 720px) {
+  .road-hud { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; padding: 4px 6px; }
+  .road-hud-name { font-size: 11px; }
+  .road-hud-nav { display: contents; font-size: 10px; }
+  .road-hud-nav span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .road-hud:has(.road-hud-nav.hidden) { display: block; width: max-content; }
+}
+@media (min-height: 681px) and (max-height: 830px) and (orientation: landscape) {
+  .is-touch .map-pair { flex-direction: row; }
+  .is-touch .mapbox { width: min(15vh, 14vw); }
+}
+/* 竖屏排布（不再上锁）。顶部一行：赛段信息靠左、路名条靠右——两者只在漫游同屏
+   （赛段模式路名条隐藏、计时面板在右），赛段/漫游两种模式互不重叠。 */
+@media (orientation: portrait) {
+  .stage { max-width: calc(50% - 18px); }
+  .road-hud { left: auto; right: var(--right); transform: none; min-width: 0; max-width: min(46vw, 320px); }
+  .stage-geo { white-space: pre-line; }
+}
+@media (orientation: portrait) and (min-width: 501px) and (max-width: 620px) {
+  .hud .speedo { width: 205px; }
+  .hud .tyrebox, .hud .pedalbox { max-width: calc(50vw - 124px); }
+  .hud .pbar, .hud .sbar { min-width: 26px; }
+  .hud .pedal span { white-space: nowrap; }
+}
+@media (orientation: portrait) and (max-width: 500px) {
+  /* 经纬度读数两行宽过半屏，手机竖屏放不下：藏掉（桌面竖窗、平板竖屏保留） */
+  .stage-geo { display: none; }
+  /* 速度表原按左转向键高度抬高；竖屏里右侧踏板列（手刹+刹+油）更高，改按踏板高度抬高让开 */
+  .is-touch .speedo { bottom: calc(var(--bottom) + var(--pedal-h, 96px) + 14px); }
+  /* G 力表非触屏下占 ~127px 宽（15vh 钳到 132），把右栏撑到和速度表重叠：
+     竖屏手机收成 96px（触屏版 nz-instruments.css 已有 72px 专用规则，不动） */
+  body:not(.is-touch) .hud #g-meter { width: 96px; }
+  /* 收起仪表的极简模式按矮横屏调的左右距（left+136/right+182），390 竖屏里路名条只剩 ~48px：右侧改贴边
+     （#hud 提一级优先级，否则被 nz-instruments.css 里同优先级的后置规则压住） */
+  #hud.folded .road-hud { right: var(--right); }
+}
+@media (orientation: portrait) and (max-width: 349px) {
+  /* 320 级窄竖屏：底部三列（小地图 | 速度表 | 踏板读数）收窄才并得下 */
+  .hud .speedo { width: 124px; padding-inline: 6px; }
+  .hud .speed { font-size: 30px; }
+  /* 速度表靠左（小地图列旁），给右侧踏板读数栏让出并排宽度 */
+  .hud .speedo { left: 84px; transform: none; }
+  .hud .mapbox, .hud .tyrebox { width: 64px; }
+  .hud .progress { width: 64px; }
+  /* 触屏速度表再抬一档，让开手刹键（手刹在刹车上方，整列比 390 档更高） */
+  .is-touch .speedo { bottom: calc(var(--bottom) + var(--pedal-h, 96px) + 56px); }
+}

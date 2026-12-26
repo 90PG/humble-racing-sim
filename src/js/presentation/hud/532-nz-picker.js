@@ -232,7 +232,7 @@ function renderNzPicker(available){
     b.onclick=e=>choose(row,null,!e.detail);
     return b;
   };
-  // 分组列：JS 渲染组标题与列容器（两模板共用同一挂载，组随在场内容自动增减）
+  // 分组列：JS 渲染组标题与列容器（各站共用同一挂载，组随在场内容自动增减）
   $('home-stages').replaceChildren(...groups.map(g=>{
     const col=document.createElement('div'),h=document.createElement('h3'),box=document.createElement('div');
     h.textContent=t(NZ_PICKER_LABELS[g]);

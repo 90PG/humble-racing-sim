@@ -1635,7 +1635,6 @@ export default {
   'carSpec.drive.fwd':'FWD',
   'carSpec.drive':'Drivetrain',
   'carSpec.power':'Power',
-  'carSpec.mass':'Curb mass',
   'carSpec.close':'Press {key} again to close',
   'radial.spec':'Spec card',
   'radial.hub':'Stick to pick · release to confirm',

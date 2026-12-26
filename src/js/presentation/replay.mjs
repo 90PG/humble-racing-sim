@@ -29,7 +29,7 @@ function icon(button,glyph,label){
   button.setAttribute('aria-label',label);
 }
 
-export function installReplay(game,{format,onSeek,online}){
+export function installReplay(game,{format,onSeek,online,hint=()=>''}){
   const $=id=>document.getElementById(id);
   const bar=$('replay-bar'),range=$('replay-range'),toggle=$('replay-toggle'),speed=$('replay-rate');
   const buttons=[...document.querySelectorAll('[data-replay]')];
@@ -147,7 +147,7 @@ export function installReplay(game,{format,onSeek,online}){
       setPlaying(false);
       seek(time+(e.code==='ArrowLeft'?-2:2));
     }else if(e.code==='Tab'){
-      const order=[...bar.querySelectorAll('button,input,select')];
+      const order=[...bar.querySelectorAll('button,input,select')].filter(el=>el.tabIndex>=0);
       if(e.shiftKey&&e.target===order[0])order.at(-1).focus();
       else if(!e.shiftKey&&e.target===order.at(-1))order[0].focus();
       else {e.stopImmediatePropagation();return}
@@ -158,6 +158,8 @@ export function installReplay(game,{format,onSeek,online}){
   return {
     reset,close,
     controller(input){
+      const line=$('replay-hint'),text=hint();
+      if(line&&line.textContent!==text)line.textContent=text;
       if(input.consumeUI('back'))return close();
       if(input.consumeUI('confirm'))playPause();
       if(input.consumeUI('customize'))$('replay-rewind').click();

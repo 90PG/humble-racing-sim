@@ -208,3 +208,13 @@ test('manual transmission shifts once per request and rejects a downshift past r
   car.shiftRequest=-1;tick(70);assert.equal(car.gear,2);
   car.shiftRequest=-1;tick(10);assert.equal(car.gear,1);
 });
+
+test('native dialog handles Escape once without closing the menu underneath',()=>{
+  const {input,events}=rig({ui:true});
+  events.keydown({code:'Escape',target:{closest:selector=>selector==='dialog[open]'}});
+  input.update(1/60);
+  assert.equal(input.consume('Escape'),false);
+  events.keyup({code:'Escape'});
+  events.keydown({code:'Escape',target:{}});
+  assert.equal(input.consume('Escape'),true);
+});

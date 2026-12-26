@@ -47,15 +47,32 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   const star=lang==='zh'?'原厂 A':'Stock A';
   assert.equal(initial.labels.rimStyle,star);
   assert.ok(initial.overflow<=1);
+  for(const [field,min] of [['rimStep',60],['tyres',166],['rimF',56],['rimR',56]]){
+    const rect=await page.locator('[data-wheel="'+field+'"]').boundingBox();
+    assert.ok(rect.width>=min,field+' too narrow: '+rect.width);
+  }
   await shot('-stock');
   const choose=(field,value)=>page.locator('[data-wheel="'+field+'"]').selectOption(String(value));
   const styleId=name=>page.evaluate(name=>game.simulation.rimStyles.indexOf(name),name);
-  const cycle=async dir=>page.locator('[data-wheel-cycle="'+dir+'"]').click();
+  const cycle=async dir=>page.locator('#wheel-controls > .menu-choice [data-choice-step="'+(dir==='next'?1:-1)+'"]').click();
   const groups=await page.locator('#wheel-style optgroup').evaluateAll(groups=>groups.map(g=>g.label));
   assert.deepEqual(groups,lang==='zh'?['原厂','德国B','日本R','日本E','意大利O','日本W','日本A','日本RW','通用款']:
     ['Stock','Germany B','Japan R','Japan E','Italy O','Japan W','Japan A','Japan RW','Classic']);
   assert.deepEqual(await page.locator('#wheel-style optgroup').first().locator('option').allTextContents(),
     ['A','B','C','D'].map(letter=>groups[0]+' '+letter));
+  // Opening the grouped controller list must not apply the first option.
+  await page.locator('#wheel-style').focus();
+  await page.evaluate(()=>confirmOverlayFocus());
+  assert.deepEqual(await page.locator('.pad-grid h3').allTextContents(),groups);
+  assert.equal(await page.locator('.pad-grid :focus').textContent(),star);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pad-sheet',{state:'detached'});
+  await page.waitForSelector('#wheel-style:focus');
+  await page.evaluate(()=>confirmOverlayFocus());
+  await page.locator('.pad-grid button').nth(1).click();
+  await page.waitForSelector('#wheel-style:focus');
+  assert.equal(await page.locator('#wheel-style option:checked').textContent(),groups[0]+' B');
+  await cycle('previous');
   for(const letter of ['B','C','D']){
     await cycle('next');
     const picked=await state();
@@ -70,8 +87,8 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
       return typeof spinType!=='undefined'&&spinType===id&&!spinDirty&&c&&!c.hidden&&c.clientWidth>0;
     },id);
   };
+  const wheelKeys=()=>page.evaluate(()=>JSON.stringify(game.car.models[carDetailType].wheels.map(w=>w.wheelKey)));
   if(width>1000){
-    const wheelKeys=()=>page.evaluate(()=>JSON.stringify(game.car.models[carDetailType].wheels.map(w=>w.wheelKey)));
     await page.waitForFunction(()=>document.querySelector('#wheel-style option:checked')?.textContent.endsWith(' D'));
     const e90D=await wheelKeys();
     await changeCar('ek9');

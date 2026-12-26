@@ -345,6 +345,8 @@ function nzPhotoMode(){
   addEventListener('blur',()=>{keys.clear();pointers.clear()});
   function controller(){
     const input=game.input,pad=input.gamepad,dt=input.dt;
+    const hint=input.usingPad?padPhotoHint():t(isTouch?'photo.touch':'photo.help');
+    if(el('hint').textContent!==hint)el('hint').textContent=hint;
     if(!pad.connected||!input.ready)return;
     if(input.consumeUI('back'))return close();
     if(input.consumeUI('confirm'))save();
@@ -387,7 +389,6 @@ function nzPhotoMode(){
       options[(idx+(index===0?-1:index===1?1:0)+options.length)%options.length].focus();
       if(index>=2)adjustOverlayControl(dir);
     }
-    const hint=padPhotoHint();if(el('hint').textContent!==hint)el('hint').textContent=hint;
   }
   return {open,controller,get active(){return !!active}};
 }

@@ -15,7 +15,7 @@
 主菜单统一为「出发地选择器」（原新西兰站 16 区 picker，2026-12-23 推广到全部口味）：
 大区/城市/赛道按组渲染成芯片列 + 搜索 + 目的地列表，车库竖排网格 + 底部通栏出发准备。
 分组随口味自动增减：HD=北/南岛；japan=东/西日本；base=拉力/赛道/北京；main=以上并集。
-实现见 `src/js/presentation/hud/532-nz-picker.js`（全口味打包），CSS `src/ui/nz-picker.css` 两模板共用。
+实现见 `src/js/presentation/hud/532-nz-picker.js`（全口味打包），CSS `src/ui/nz-picker.css` 各站共用。
 
 ## 日本站构建
 
@@ -146,7 +146,7 @@ RELAY_HOST=127.0.0.1 PORT=8148 RELAY_RESIDENT_STATE="$D/traffic.json" \
 - 分站构建把对应清单注入 `window.WORLD_SITES`（数据块头，先于 061/530 消费）；
   530-menus.js 模块作用域读它填充 `#home-sites` nav；缺席时导航保持 `hidden`——单文件产物与
   全量 main 构建不注入、不渲染。
-- 模板两侧（page.html / page-wellington-hd.html）各有一份 nav 元素 + `.home-sites` CSS；
+- 所有站点共用 `src/page.html` 的 nav 元素和 `.home-sites` CSS。独占功能用 `{{#nz}}…{{/nz}}` 或 `{{#base}}…{{/base}}` 标记，不能嵌套。base 包含主站、日本站和离线版。
   `[hidden]{display:none}` 必须显式写——`.home-sites{display:flex}` 会盖掉 UA 的 hidden 规则。
 - 源码注释里不要出现 `@@xx@@` 字样：assemble 的占位符残留检查会对拼好的 HTML 全文正则，
   注释带这个形态会被误报「没登记的占位符」。

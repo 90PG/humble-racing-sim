@@ -10,6 +10,11 @@ export async function customizeHomeCar(page,id) {
     if (await custom.isVisible()) return custom.click();
     await modal.locator('.variant-close').click();
   }
+  // The title opens on the region hero. Cards only become interactive in the directory.
+  if (!await page.locator('#home-cars').isVisible()) {
+    await page.locator('.home-mode-nav [data-home-mode="garage"]').click();
+    await page.locator('[data-hero="directory"]').click();
+  }
   if (!family) return page.locator('[data-home-custom="'+id+'"]').click();
   await page.locator('#home-cars [data-car-family="'+family+'"]').click();
   await modal.locator('[data-variant-custom="'+id+'"]').click();

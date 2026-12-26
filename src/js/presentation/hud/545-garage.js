@@ -177,6 +177,13 @@ const GARAGE_ROWS=[
   {k:'steer',label:'garage.short.steer',fmt:v=>Math.round(v*100)+'%'},
   {k:'drive',label:'garage.short.drive',fmt:v=>(v>=0?'+':'')+Math.round(v*100)+'%'},
 ];
+function syncGarageStepper(row,k,type,value){
+  const [min,max]=k==='wF'||k==='wR'?[-3,3]:SETUP_FIELDS[k];
+  const locked=!fineUnlocked(type,k);
+  for(const b of row.querySelectorAll('.st-btn')){
+    b.disabled=locked||(+b.dataset.dir<0?value<=min:value>=max);
+  }
+}
 function renderGarage(){
   const panel=$('quick-garage');
   if(!panel)return;
@@ -195,10 +202,7 @@ function renderGarage(){
   panel.querySelectorAll('[data-setup]').forEach(el=>{
     const k=el.dataset.setup,f=GARAGE_ROWS.find(r=>r.k===k);
     const out=panel.querySelector('[data-setup-out="'+k+'"]');if(out)out.textContent=f.fmt(+g[k]);
-    if(k==='wF'||k==='wR'){
-      const v=+g[k]||0;
-      for(const b of el.querySelectorAll('.st-btn'))b.disabled=+b.dataset.dir<0?v<=-3:v>=3;
-    }
+    syncGarageStepper(el,k,type,+g[k]);
   });
   const drv=panel.querySelector('.stepper[data-setup="drive"]');
   if(drv){const row=drv.closest('.row');if(row)row.classList.toggle('hidden',sp.frontDrive==null)}
@@ -233,20 +237,10 @@ function bindGarage(){
     const f=GARAGE_ROWS.find(r=>r.k===k),out=panel.querySelector('[data-setup-out="'+k+'"]');
     if(out)out.textContent=f.fmt(v);
   };
-  panel.querySelectorAll('.stepper').forEach(stp=>{
-    const k=stp.dataset.setup;
-    for(const b of stp.querySelectorAll('.st-btn')){
-      const dir=+b.dataset.dir;
-      let t1=null,t2=null;
-      const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null};
-      b.addEventListener('pointerdown',e=>{
-        if(e.button!=null&&e.button!==0)return;
-        applyDelta(k,dir);
-        t1=setTimeout(()=>{t2=setInterval(()=>applyDelta(k,dir),110)},430);
-        e.preventDefault();
-      });
-      for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,stop);
-    }
+  bindMenuSteppers(panel,(row,dir)=>{
+    const k=row.dataset.setup;
+    applyDelta(k,dir);
+    syncGarageStepper(row,k,settings.car,setupOf(settings.car)[k]);
   });
   const drv=panel.querySelector('.stepper[data-setup="drive"]');
   if(drv){const row=drv.closest('.row');if(row)row.classList.toggle('hidden',CAR_SPECS[settings.car].frontDrive==null)}

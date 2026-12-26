@@ -31,6 +31,13 @@ with sync_playwright() as pw:
         assert not errors, errors
         assert not read("window.__frameErrs?.length"),read("window.__frameErrs")
 
+    def seek(selector):
+        for _ in range(24):
+            if read("selector=>document.activeElement.matches(selector)",selector):
+                return
+            press(7)
+        raise AssertionError((selector,read("document.activeElement.outerHTML.slice(0,180)")))
+
     state("title")
     press(8)
     press(0)
@@ -71,10 +78,42 @@ with sync_playwright() as pw:
     wait("document.querySelector('.controller-hints').textContent.includes('★')")
     press(3)
     wait("document.querySelector('#quick-car:not(.hidden)')")
+    seek('#wheel-style')
+    before = page.locator('#wheel-style').input_value()
+    press(0)
+    wait("document.querySelector('.pad-sheet .pad-grid [aria-pressed=true]:focus')")
+    press(15)
+    press(1)
+    wait("document.querySelector('#wheel-style:focus')")
+    assert page.locator('#wheel-style').input_value() == before
+    press(0)
+    press(15)
+    press(0)
+    wait("document.querySelector('#wheel-style:focus')")
+    assert page.locator('#wheel-style').input_value() != before
+    press(14)
+    assert page.locator('#wheel-style').input_value() == before
+    print("Wheel list, cancel, apply and restore OK")
     press(1)
     press(9)
     state("racing")
     print("Home, settings, favourite, garage, quick start OK")
+    # Navigate through the pause menu and the quick garage without assigning focus in JS.
+    press(9)
+    state("paused")
+    seek('#pause-screen [data-flyout-toggle="garage"]')
+    press(0)
+    wait("openFlyout==='garage'")
+    seek('#quick-garage [data-setup="bias"] .st-btn')
+    bias=read("setupOf(settings.car).bias")
+    for key,change in [(15,.01),(0,.02),(14,.01),(0,0)]:
+        press(key)
+        assert abs(read("setupOf(settings.car).bias")-bias-change)<.0001
+    press(1)
+    wait("!openFlyout")
+    press(1)
+    state("racing")
+    print("Quick garage stepper and return OK")
     camera=read("cameraMode")
     press(1)
     assert read("cameraMode")!=camera

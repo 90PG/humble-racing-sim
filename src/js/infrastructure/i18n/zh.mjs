@@ -1637,7 +1637,6 @@ export default {
   'carSpec.drive.fwd':'前驱',
   'carSpec.drive':'驱动形式',
   'carSpec.power':'最大功率',
-  'carSpec.mass':'整备质量',
   'carSpec.close':'再按一次 {key} 收起',
   'radial.spec':'规格卡',
   'radial.hub':'摇杆选瓣 · 松开确认',

@@ -66,6 +66,8 @@ function makeInput(){
       if(e.code==='Escape'){e.preventDefault();cancelCapture('keyboard')}
       return;
     }
+    // 原生模态弹窗已由浏览器处理 Esc，不能在下一帧再次退出父菜单。
+    if(e.code==='Escape'&&e.target.closest?.('dialog[open]'))return;
     const editor=e.target.closest?.('input,textarea,select,[contenteditable="true"]');
     if(editor&&!['Escape','Enter','NumpadEnter'].includes(e.code))return;
     if(e.target.closest?.('button,a[href],summary,[role="button"]')&&['Enter','NumpadEnter','Space'].includes(e.code))return;

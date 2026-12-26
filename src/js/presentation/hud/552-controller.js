@@ -76,7 +76,7 @@ function renderPadOptions(){
   }
   const box=$('pad-options');box.replaceChildren();
   function toggle(key,name,hint){
-    const row=controlsNode('label','pad-option'),control=controlsNode('input');
+    const row=controlsNode('label','menu-option pad-option'),control=controlsNode('input');
     control.type='checkbox';control.setAttribute('role','switch');control.checked=!!settings[key];
     control.id=key==='rumble'?'pad-rumble':'pad-manual';
     control.onchange=()=>{settings[key]=control.checked;saveSettings()};
@@ -87,13 +87,12 @@ function renderPadOptions(){
     ['padStrength','震动强度','Strength',0,1],['padDeadzone','摇杆死区','Dead zone',0,.4],
     ['padCurve','转向曲线','Steering',.5,2],['padTrigger','扳机曲线','Triggers',.5,2]
   ]){
-    const row=controlsNode('label','pad-option'),slider=controlsNode('input'),out=controlsNode('output');
+    const row=controlsNode('label','menu-option pad-option menu-range'),slider=controlsNode('input'),out=controlsNode('output');
     Object.assign(slider,{id:key,type:'range',min,max,step:key==='padDeadzone'?.01:.05,value:settings[key]});
     slider.setAttribute('aria-label',padText(zh,en));
     const draw=()=>{
       out.textContent=min===0?Math.round(slider.value*100)+'%':(+slider.value).toFixed(2);
       slider.setAttribute('aria-valuetext',out.textContent);
-      slider.style.setProperty('--level',100*(slider.value-min)/(max-min)+'%');
     };
     slider.oninput=()=>{settings[key]=+slider.value;draw();drawPadCurve();saveSettings()};
     draw();row.append(controlsNode('span','',padText(zh,en)),slider,out);box.append(row);
@@ -346,6 +345,12 @@ function drivePadActions(){
 }
 
 let padMap=false,padRear=false,padPreview='',padHold=null,padLine=null;
+function replayHint(){
+  if(!game.input.usingPad)return isTouch?'':padText('空格 播放 / 暂停 · ← → 跳转 · Esc 退出','Space Play / pause · ← → Seek · Esc Exit');
+  const k=homeConfirmKeys();
+  return k.confirm+padText(' 播放 / 暂停 · ',' Play / pause · ')+k.back+padText(' 退出 · ← → 跳转 · ',' Exit · ← → Seek · ')+
+    padName(4)+' / '+padName(5)+padText(' 倍速 · ',' Speed · ')+padName(3)+padText(' 从头播放',' Restart');
+}
 function padPhotoHint(){
   const k=homeConfirmKeys();
   return padText('左杆移动 / 按下对焦 · 右杆环视 · 十字键调参','LS move / click to focus · RS look · D-pad edit')+
@@ -394,6 +399,7 @@ function padHint(root){
     }
     parts.push(padTab===3?k.back+padText(' 长按退出',' Hold to exit'):back);
   }
+  if(document.activeElement.matches('select[data-menu-choice]'))parts=[k.confirm+padText(' 列表',' List'),back,padText('← → 调整','← → Adjust')];
   return parts.join('     ');
 }
 function padCarTarget(){
@@ -416,13 +422,22 @@ function updatePadFeedback(){
   if(!bigMap?.isOpen())padMap=false;
   const mapActive=padMap&&root?.id==='bigmap'&&!game.photo?.active;
   $('bigmap-stage')?.classList.toggle('pad-map',mapActive);
-  if(!padLine){padLine=controlsNode('div','controller-hints');document.body.append(padLine)}
+  if(!padLine){
+    padLine=controlsNode('div','controller-hints menu-hint');
+    new ResizeObserver(()=>document.body.style.setProperty('--menu-hint-height',padLine.offsetHeight+'px')).observe(padLine);
+  }
   const parent=root?.tagName==='DIALOG'?root:document.body;
   if(padLine.parentNode!==parent)parent.append(padLine);
   let hint=game.photo?.active?'':padHint(root);
   if(input.resetProgress>0&&input.resetProgress<1)hint=padText('长按复位 ','Hold to reset ')+Math.round(input.resetProgress*100)+'%';
   if(root?.id==='panel'&&padTab===3&&padTestBack>0)hint=padText('按住退出 ','Hold to exit ')+Math.round(padTestBack/.55*100)+'%';
   if(padHold)hint=(padHold.reset?padText('恢复默认 ','Reset '):padText('按住确认 ','Hold to confirm '))+Math.round(padHold.time/.65*100)+'%';
+  const slot={bigmap:'pause-hint','drive-garage':'garage-hint','quick-car':'garage-hint','finish-screen':'finish-hint'}[root?.id];
+  const inline=slot&&$(slot);
+  if(inline&&inline.getClientRects().length&&!padMap){
+    if(inline.textContent!==hint)inline.textContent=hint;
+    hint='';
+  }
   if(padLine.textContent!==hint)padLine.textContent=hint;
   padLine.hidden=!hint;
   if(!root&&!padPreview)return;

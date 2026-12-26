@@ -1,0 +1,166 @@
+/* 各站页面与控件样例共享，见 reference/菜单控件规范.md */
+:root {
+  --ink: #18252e;
+  --panel: #233540;
+  --facet: #304653;
+  --line: #4f6570;
+  --white: #fff8e9;
+  --dim: #c2cdd0;
+  --paper: #f4edda;
+  --paper-line: #c9c2ae;
+  --paper-dim: #46565a;
+  --red: #fa775c;
+  --rust: #a63623;
+  --amber: #f6c976;
+  --mint: #93c8a6;
+  --ice: #8ed0dc;
+  --cut: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  --small-cut: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --menu-small: 36px;
+  --menu-control: 44px;
+  --menu-primary: 48px;
+  --menu-font: 14px;
+  --menu-gap: 8px;
+  --menu-paper-btn: #e8dfca;
+  --menu-paper-hover: #ded2bb;
+  --menu-dark-btn: #263945;
+  --menu-dark-hover: #345160;
+}
+@media (max-height: 480px), (max-width: 600px) {
+  :root { --menu-control: 38px; --menu-primary: 44px; --menu-small: 34px; --menu-font: 13px; --menu-gap: 6px; }
+}
+@media (pointer: coarse) and (min-height: 481px) {
+  :root { --menu-control: 44px; }
+}
+
+/* 主题只改变颜色。页面负责布局，控件负责自己的状态。 */
+:root, [data-menu-theme="paper"] {
+  --menu-text: var(--ink);
+  --menu-muted: var(--paper-dim);
+  --menu-line: var(--paper-line);
+  --menu-btn: var(--menu-paper-btn);
+  --menu-hover: var(--menu-paper-hover);
+  --menu-selected: var(--panel);
+  --menu-selected-text: var(--white);
+  --menu-accent: var(--rust);
+  --menu-field: #fff9eb;
+  --menu-highlight: #ffdf9d;
+}
+[data-menu-theme="dark"] {
+  --menu-text: var(--white);
+  --menu-muted: var(--dim);
+  --menu-line: var(--line);
+  --menu-btn: var(--menu-dark-btn);
+  --menu-hover: var(--menu-dark-hover);
+  --menu-selected: var(--amber);
+  --menu-selected-text: var(--ink);
+  --menu-accent: var(--amber);
+  --menu-field: #142632;
+  --menu-highlight: var(--facet);
+}
+.btn, .quick-close, .seg button, .stepper .st-btn, .menu-tabs button {
+  min-height: var(--menu-control);
+  font: inherit;
+  font-size: var(--menu-font);
+  font-weight: 700;
+  color: var(--menu-text);
+  background: var(--menu-btn);
+  border: 0;
+  clip-path: var(--small-cut);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.btn { padding: 5px 12px; }
+.quick-close { width: var(--menu-control); font-size: 21px; }
+:is(.btn,.quick-close,.st-btn):where(:enabled):hover,
+:is(.seg,.menu-tabs) button:where(:enabled):hover { background-color: var(--menu-hover); }
+.btn.primary, .seg button:is(.on,[aria-pressed="true"]), .menu-tabs button[aria-selected="true"],
+.stepper .st-btn:enabled:active { background: var(--menu-selected); color: var(--menu-selected-text); }
+.btn.primary { font-size: 15px; min-height: var(--menu-primary); }
+.btn.primary:enabled:hover { filter: brightness(1.12); }
+:where(.btn,.quick-close,.seg button,.st-btn,.menu-tabs button):disabled { opacity: .5; cursor: default; }
+.menu-tabs { display: flex; background: var(--menu-btn); }
+.menu-tabs button { flex: 1; min-width: 0; clip-path: none; }
+.menu-tabs button[aria-selected="true"] { border-bottom: 3px solid var(--red); padding-top: 4px; }
+.row { padding: 12px 0; border-bottom: 1px solid var(--menu-line); }
+.row:last-child { border-bottom: 0; padding-bottom: 0; }
+.row label { display: block; font-size: var(--menu-font); font-weight: 750; margin-bottom: var(--menu-gap); }
+.row p { color: var(--menu-muted); font-size: 13px; line-height: 1.6; margin: var(--menu-gap) 0 0; }
+.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg button { flex: 1 0 52px; padding: 3px 7px; }
+.stepper { display: flex; align-items: stretch; gap: 6px; }
+.stepper .st-btn { flex: none; width: var(--menu-control); font: 800 18px/1 var(--mono); }
+.stepper output, .stepper .value-input {
+  min-width: 0; text-align: center; color: var(--menu-text); font: 700 var(--menu-font)/1.25 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.stepper output {
+  flex: 1; display: grid; place-content: center; min-height: var(--menu-control);
+  border: 1px solid #958b74; background: var(--menu-field); user-select: none;
+}
+.stepper:is([data-dsetup],[data-dupg]) output { cursor: ew-resize; touch-action: none; }
+.stepper output.editing { cursor: text; }
+.stepper .value-input { width: 100%; height: var(--menu-small); border: 0; background: transparent; }
+input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(--menu-accent); }
+.row > input[type="range"] { min-height: var(--menu-small); }
+.menu-option {
+  display: grid; grid-template-columns: minmax(6em,30%) 1fr 4em; align-items: center;
+  min-height: var(--menu-control); gap: var(--menu-gap); padding: 0;
+  font-size: var(--menu-font); font-weight: 650; border-bottom: 1px solid var(--menu-line); cursor: pointer;
+}
+.menu-option output { text-align: right; font: 750 var(--menu-font) var(--mono); }
+.menu-option input { margin: 0; cursor: pointer; min-width: 0; }
+.menu-option > span:has(+ input[type=checkbox]) { grid-column: 1 / 3; }
+.menu-option input[type=checkbox] {
+  appearance: none; grid-column: 3; justify-self: end; width: 48px; height: 26px;
+  border-radius: 16px; background: #746d61; padding: 3px; border: 0;
+}
+.menu-option input[type=checkbox]:checked { background: #22634d; }
+.menu-option input[type=checkbox]::before { content: ''; display: block; width: 20px; height: 20px; background: var(--white); border-radius: 50%; }
+.menu-option input[type=checkbox]:checked::before { transform: translateX(22px); }
+.menu-option input[type=range] { height: 32px; }
+.menu-option:focus-within { background: var(--menu-highlight); box-shadow: inset 4px 0 var(--menu-accent); }
+
+/* 切角与滚动容器会裁掉外环。焦点用独立的双色内环，保留当前选项底色。 */
+:is(.btn,.quick-close,.seg button,.st-btn,.menu-tabs button):focus-visible,
+body.using-pad :is(button,input,select,textarea,a,summary,[tabindex]):focus {
+  outline: 3px solid var(--ice) !important;
+  outline-offset: -5px !important;
+  box-shadow: inset 0 0 0 6px var(--ink) !important;
+  scroll-margin: 12px 10px 48px;
+}
+
+/* 选择行保留原生选择器的键盘、读屏及系统弹出列表。 */
+.menu-choice {
+  display:grid; grid-template-columns:var(--menu-small) minmax(0,1fr) var(--menu-small);
+  align-items:stretch; gap:4px; min-width:0;
+}
+.menu-choice button {
+  color:var(--menu-text); background:var(--menu-btn); border:1px solid var(--menu-line);
+  padding:0; font:700 21px/1 system-ui; min-height:var(--menu-control); cursor:pointer;
+}
+.menu-choice button:hover { background:var(--menu-hover); }
+.menu-choice select { color:var(--menu-text); background:var(--menu-field); border:1px solid var(--menu-line); font:650 var(--menu-font) system-ui; min-width:0; text-align:center; text-overflow:ellipsis; cursor:pointer; }
+:is(#quick-net,#wheel-controls,#road-room-controls) .menu-choice select { margin:0; min-height:var(--menu-control); }
+.choice-field { min-width:0; }
+.choice-field label { display:block; margin-bottom:3px; }
+.pad-grid h3 { grid-column:1/-1; margin:8px 0 0; font-size:var(--menu-font); }
+.pad-grid button[aria-pressed=true] { color:var(--menu-selected-text); background:var(--menu-selected); }
+.pad-grid button { overflow-wrap:anywhere; }
+
+#quick-view,#quick-sound,#pad-options,.photo-dock { container-type:inline-size; }
+.menu-range {
+  display:grid; align-items:center; gap:var(--menu-gap); min-width:0;
+  grid-template-columns:minmax(0,32%) minmax(0,1fr) 4.5em; font:650 var(--menu-font)/1.3 system-ui;
+}
+.row.menu-range label { display:contents; }
+.menu-range input[type=range] { grid-column:2; grid-row:1; min-width:0; height:32px; }
+.menu-range output { grid-column:3; grid-row:1; text-align:right; font:700 var(--menu-font) var(--mono); font-variant-numeric:tabular-nums; }
+@container (max-width:360px) {
+  .menu-range.menu-option,.row.menu-range { grid-template-columns:1fr auto; row-gap:0; padding-block:5px; }
+  .menu-range output { grid-column:2; }
+  .menu-range input[type=range] { grid-column:1/-1; grid-row:2; }
+}
+.menu-hint,.pad-hint { font:600 clamp(11px,1.08vw,16px)/1.35 system-ui; text-align:center; overflow-wrap:anywhere; }
+.menu-hint:empty { display:none; }

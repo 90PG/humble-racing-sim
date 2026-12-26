@@ -410,44 +410,17 @@ function bindCarDetail(){
   const panel=$('quick-car');
   if(!panel||panel.dataset.detailBound)return;
   panel.dataset.detailBound='1';
-  // 步进按钮：按下立即执行，540 ms 后开始每 110 ms 连发。
-  panel.addEventListener('pointerdown',e=>{
-    const b=e.target.closest('.st-btn[data-ddir]');
-    if(!b||b.disabled||(e.button!=null&&e.button!==0))return;
-    e.preventDefault();
-    const stp=b.closest('[data-dsetup],[data-dupg]'),t=stp.dataset.dcar,dir=+b.dataset.ddir;
-    const apply=stp.dataset.dsetup!=null?()=>applyDeltaD(t,stp.dataset.dsetup,dir):()=>upgradeDeltaD(t,stp.dataset.dupg,dir);
-    // 修改制动会增删轮毂提示，按钮可能在松手前移位或禁用。
-    b.setPointerCapture(e.pointerId);
-    const hold=new AbortController(),options={capture:true,signal:hold.signal};
-    let timer;
-    function stop(ev){
-      if(ev?.pointerId!=null&&ev.pointerId!==e.pointerId)return;
-      clearTimeout(timer);
-      hold.abort();
-    }
-    for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,stop,options);
-    window.addEventListener('blur',stop,{signal:hold.signal});
-    function step(delay){
-      if(b.disabled||!b.isConnected||carDetailType!==t)return stop();
-      apply();
-      if(b.disabled||hold.signal.aborted)return stop();
-      timer=setTimeout(()=>step(110),delay);
-    }
-    step(540);
+  bindMenuSteppers(panel,(row,dir)=>{
+    const {dcar,dsetup,dupg}=row.dataset;
+    if(dcar!==carDetailType)return false;
+    if(dsetup)applyDeltaD(dcar,dsetup,dir);
+    else if(dupg)upgradeDeltaD(dcar,dupg,dir);
   });
   panel.addEventListener('change',e=>{
     const field=e.target.dataset.wheel;
     if(field&&carDetailType)changeWheelControl(carDetailType,field,Number(e.target.value));
   });
   panel.addEventListener('click',e=>{
-    const step=e.target.closest('.st-btn[data-ddir]');
-    if(step&&e.detail===0){
-      const {dcar,dsetup,dupg}=step.closest('.stepper').dataset;
-      if(dsetup)applyDeltaD(dcar,dsetup,+step.dataset.ddir);
-      else upgradeDeltaD(dcar,dupg,+step.dataset.ddir);
-      return;
-    }
     if(e.target.closest('[data-jump-wing]')){
       const chip=document.querySelector('#wing-styles [data-wing-style].on');
       chip?.closest('.wing-editor').previousElementSibling.scrollIntoView({block:'start'});
@@ -465,13 +438,6 @@ function bindCarDetail(){
       const {wingStyle,wingRemove}=wingButton.dataset;
       const bare=CAR_SHAPES[carDetailType].wingFit.styles.includes('none')?'none':'factory';
       changeWing(carDetailType,wingStyle??(wingRemove!=null?bare:'factory'));
-      return;
-    }
-    const cycle=e.target.closest('[data-wheel-cycle]')?.dataset.wheelCycle;
-    if(cycle){
-      const select=$('wheel-style'),n=select.options.length;
-      const index=(select.selectedIndex+(cycle==='next'?1:-1)+n)%n;
-      changeWheelControl(carDetailType,'rimStyle',Number(select.options[index].value),cycle);
       return;
     }
     if(e.target.closest('[data-wheel-reset]')){

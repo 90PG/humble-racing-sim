@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>菜单控件样例 · 简陋赛车模拟器</title>
+<link rel="stylesheet" href="../src/ui/menu.css">
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#0b151d; color:var(--white); font:15px/1.45 system-ui,sans-serif }
+main { margin:auto; padding:clamp(16px,4vw,56px); max-width:1152px }
+header { border-top:4px solid var(--amber); padding:20px 0; display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px }
+small { font:800 12px var(--mono); letter-spacing:.16em; color:var(--amber) }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(24px,3.2vw,38px); letter-spacing:.04em; margin-top:4px }
+header p,footer { color:var(--dim); font-size:14px }
+#examples { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+section { container-type:inline-size; background:var(--paper); color:var(--menu-text); border-top:4px solid var(--red); clip-path:var(--cut); padding:clamp(14px,2vw,24px) }
+section[data-menu-theme=dark] { background:#17272f; border-color:var(--amber) }
+h2 { font-size:20px; display:flex; gap:10px; align-items:center }
+h2 b { color:var(--menu-accent); font:800 16px var(--mono) }
+section p { color:var(--menu-muted); font-size:13px; margin:6px 0 16px }
+.actions { display:grid; grid-template-columns:1fr 1.6fr; gap:var(--menu-gap); margin:18px 0 10px }
+.status { font:600 13px/1.6 var(--mono); color:var(--menu-muted); display:block }
+footer { display:flex; flex-wrap:wrap; gap:10px 24px; padding:20px 0 }
+footer b {color:var(--white); padding-right:8px}
+@media(max-width:790px){#examples{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div><small>RALLY &nbsp; / &nbsp; UI &nbsp; 01</small><h1>菜单控件样例</h1></div><p>两侧使用同一份游戏样式。点按或使用键盘试调，不会写入存档。</p></header>
+<div id="examples"></div>
+<footer><span><b>Tab</b>切换焦点</span><span><b>← →</b>调整数值</span><span><b>空格 / Enter</b>按下按钮</span><span><b>按住 − / ＋</b>连续调整</span></footer>
+</main>
+<template>
+<section>
+  <h2></h2><p></p>
+  <div class="row"><label>驾驶辅助</label>
+    <div role="group" aria-label="驾驶辅助" class="seg"><button aria-pressed="false">关闭</button><button aria-pressed="true">标准</button><button aria-pressed="false">增强</button><button disabled>赛事锁定</button></div>
+  </div>
+  <div class="row"><label>前轴制动比例</label>
+    <div class="stepper" role="group" aria-label="前轴制动比例"><button class="st-btn" data-dir="-1" aria-label="减小">−</button><output>62%</output><button class="st-btn" data-dir="1" aria-label="增大">＋</button></div>
+  </div>
+  <div class="row"><label>回放速度</label>
+    <select aria-label="回放速度"><option>0.5×</option><option selected>1×</option><option disabled>1.5×</option><option>2×</option></select>
+  </div>
+  <label class="menu-option"><span>手柄震动</span><input type="checkbox" role="switch" checked></label>
+  <label class="menu-option menu-range"><span>震动强度</span><input type="range" min="0" max="100" value="75" step="5" aria-label="震动强度"><output>75%</output></label>
+  <div class="actions"><button class="btn">撤销修改</button><button class="btn primary">应用设置</button></div>
+  <output class="status"></output>
+</section>
+</template>
+<script src="../src/js/presentation/hud/539-menu-controls.js"></script>
+<script>
+for(const [theme,title,description] of [
+  ['paper','01  纸色面板','设置、调校、车库详情与结算'],
+  ['dark','02  深色面板','主页、暂停、地图与摄影工具']
+]){
+  const section=document.querySelector('template').content.firstElementChild.cloneNode(true);
+  section.dataset.menuTheme=theme;
+  const get=q=>section.querySelector(q);
+  get('h2').innerHTML='<b>'+title.slice(0,2)+'</b>'+title.slice(4);
+  get('p').textContent=description;
+  const modes=[...section.querySelectorAll('.seg button')],toggle=get('[role=switch]'),range=get('input[type=range]');
+  enhanceMenuChoices(section,zh=>zh);
+  const speed=get('select');
+  speed.onchange=()=>{draft.speed=speed.selectedIndex;render()};
+  const status=get('.status');
+  let saved={speed:1,mode:1,bias:62,on:true,level:75},draft={...saved};
+  function render(message){
+    modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(draft.mode===i)));
+    get('.stepper output').value=draft.bias+'%';
+    get('[data-dir="-1"]').disabled=draft.bias===50;
+    get('[data-dir="1"]').disabled=draft.bias===70;
+    speed.selectedIndex=draft.speed;
+    toggle.checked=draft.on;range.value=draft.level;range.nextElementSibling.value=draft.level+'%';
+    get('.actions .btn').disabled=Object.keys(saved).every(key=>draft[key]===saved[key]);
+    status.value=message||'预览中 · 未应用';
+  }
+  modes.forEach((b,i)=>b.onclick=()=>{draft.mode=i;render()});
+  toggle.onchange=()=>{draft.on=toggle.checked;render()};
+  range.oninput=()=>{draft.level=Number(range.value);render()};
+  get('.primary').onclick=()=>{saved={...draft};render('已应用到样例')};
+  get('.actions .btn').onclick=()=>{draft={...saved};render('已撤销')};
+  bindMenuSteppers(section,(_,dir)=>{draft.bias+=dir;render()});
+  render('示例参数 · 调整后可撤销');
+  document.getElementById('examples').append(section);
+}
+</script>
+</html>

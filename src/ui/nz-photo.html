@@ -30,12 +30,12 @@
       <button id="photo-expand" data-i18n="photo.settings" aria-controls="photo-sliders" aria-expanded="false"></button>
     </div>
     <div id="photo-sliders">
-      <label><span data-i18n="photo.focal"></span><output id="photo-focal-out"></output><input id="photo-focal" type="range" min="12" max="150" step="1"></label>
-      <label><span data-i18n="photo.ev"></span><output id="photo-ev-out"></output><input id="photo-ev" type="range" min="-3" max="3" step=".1"></label>
-      <label><span data-i18n="photo.roll"></span><output id="photo-roll-out"></output><input id="photo-roll" type="range" min="-45" max="45" step="1"></label>
-      <label><span data-i18n="photo.blur"></span><output id="photo-blur-out"></output><input id="photo-blur" type="range" min="0" max="100" step="1"></label>
+      <label class="menu-range"><span data-i18n="photo.focal"></span><output id="photo-focal-out"></output><input id="photo-focal" type="range" min="12" max="150" step="1"></label>
+      <label class="menu-range"><span data-i18n="photo.ev"></span><output id="photo-ev-out"></output><input id="photo-ev" type="range" min="-3" max="3" step=".1"></label>
+      <label class="menu-range"><span data-i18n="photo.roll"></span><output id="photo-roll-out"></output><input id="photo-roll" type="range" min="-45" max="45" step="1"></label>
+      <label class="menu-range"><span data-i18n="photo.blur"></span><output id="photo-blur-out"></output><input id="photo-blur" type="range" min="0" max="100" step="1"></label>
     </div>
-    <p id="photo-hint"></p>
+    <p id="photo-hint" class="menu-hint"></p>
   </div>
   <div class="photo-pad">
     <button data-move="KeyA" data-i18n-aria="photo.left">←</button>

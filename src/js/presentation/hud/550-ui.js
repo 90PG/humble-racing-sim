@@ -164,6 +164,12 @@ function moveOverlayFocus(direction){
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement,index=items.indexOf(active);
   if(index<0){focusOverlayElement(items[0]);return true}
+  // 左右已用于改值，多列的选择器用上下按阅读顺序逐项访问。
+  if(active.matches('select[data-menu-choice]')&&(direction==='up'||direction==='down')){
+    const next=items[index+(direction==='up'?-1:1)];
+    if(next)focusOverlayElement(next);
+    return true;
+  }
   if(!homeBrowsing&&active.closest('.home-hero')){
     const action=active.dataset.hero;
     if(action==='edge-prev'||action==='edge-next'){
@@ -252,9 +258,8 @@ function moveOverlayFocus(direction){
 function adjustOverlayControl(direction){
   if(direction!=='left'&&direction!=='right')return false;
   const active=document.activeElement,sign=direction==='left'?-1:1;
-  if(active?.matches('.stepper .st-btn[data-ddir]')){
-    const b=active.closest('.stepper').querySelector('[data-ddir="'+sign+'"]');
-    if(b&&!b.disabled){b.focus({preventScroll:true});b.click()}
+  if(active?.matches('.stepper .st-btn')){
+    adjustMenuStepper(active,sign);
     return true;
   }
   if(active?.tagName==='INPUT'&&active.type==='range'){
@@ -262,10 +267,7 @@ function adjustOverlayControl(direction){
     active.dispatchEvent(new Event('input',{bubbles:true}));return true;
   }
   if(active?.tagName==='SELECT'){
-    const options=[...active.options];if(!options.length)return true;
-    let index=active.selectedIndex;
-    do{index=(index+sign+options.length)%options.length}while(options[index].disabled&&index!==active.selectedIndex);
-    active.selectedIndex=index;active.dispatchEvent(new Event('change',{bubbles:true}));return true;
+    stepMenuChoice(active,sign);return true;
   }
   return false;
 }
@@ -295,6 +297,7 @@ function confirmOverlayFocus(){
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement;
   if(!items.includes(active)){focusOverlayElement(items[0]);return true}
+  if(active.matches('select[data-menu-choice]')){openMenuChoice(active);return true}
   if(active.matches('textarea,input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="color"],input[type="password"]')){
     padEditor(active);return true;
   }
@@ -347,6 +350,7 @@ function bindHomePreviewPedal(){
   syncHomePreview();
 }
 function bindUI(){
+  enhanceMenuChoices($('replay-bar'));
   bindControlsPanel();
   bindHomePreviewPedal();
   if(typeof createVehicleInstruments==='function')game.instruments=createVehicleInstruments($('vehicle-instruments'));

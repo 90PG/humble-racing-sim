@@ -1,8 +1,8 @@
 /* Shared vehicle browser. The two surfaces use the existing menu palettes. */
 #home-car-browser, #quick-car {
   container-type: inline-size;
-  --cf-bg: #263945;
-  --cf-hover: var(--facet);
+  --cf-bg: var(--menu-dark-btn);
+  --cf-hover: var(--menu-dark-hover);
   --cf-border: #9ab7c345;
   --cf-text: var(--white);
   --cf-muted: var(--dim);
@@ -23,8 +23,8 @@
 #home-car-browser .home-audio button[aria-pressed="true"] { color: var(--cf-active); background: var(--cf-highlight); border-color: var(--cf-active); }
 #quick-car {
   color-scheme: light;
-  --cf-bg: #e8dfca;
-  --cf-hover: #ded2bb;
+  --cf-bg: var(--menu-paper-btn);
+  --cf-hover: var(--menu-paper-hover);
   --cf-border: #b9b098;
   --cf-text: var(--ink);
   --cf-muted: var(--paper-dim);
@@ -215,7 +215,6 @@
   #home-cars .home-card b { white-space: normal; font-size: 12px; line-height: 1.12; }
   #home-cars .home-card .hc-txt span { font-size: 10px; }
   #home-cars .family-card .hc-txt span { white-space: normal; text-wrap: balance; }
-  #home-cars .home-card .hc-custom { position: static; display: block; width: 100%; min-height: 23px; padding: 2px 6px; border-left: 0; border-top: 1px solid #9ab7c32e; background: #1b2f3b; font-size: 10px; text-align: center; }
   .car-groups, .car-view { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
   .car-groups button, .car-view button { flex: none; height: 30px; }
   @container (max-width: 610px) {
@@ -288,7 +287,6 @@
     align-items: stretch;
   }
   .nz-home #home-car-browser #home-cars .home-card img { padding-top: 10px; object-fit: contain; }
-  .nz-home #home-car-browser #home-cars .home-card .hc-custom { top: 4px; min-height: 21px; }
   .nz-home .home-card .variant-chip { top: 4px; right: 2px; }
 
   .nz-home #home-car-browser #home-cars .home-card { min-width: 0; width: auto; }
@@ -434,3 +432,6 @@
   .nz-home .home-setup .home-current-car img { width: 88px; margin-bottom: 0; }
   .nz-home .home-setup .home-current-car b { font-size: 14px; }
 }
+
+#home-cars .home-card:has(.hc-custom) { display:flex; flex-direction:column; }
+#home-cars .hc-pick { flex:1; }

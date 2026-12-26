@@ -87,8 +87,11 @@ function renderRoomLobby(box){
     const canTransfer=road&&net.roomV2.handover===1&&net.members.length>1;
     body+=roomButton('leave',host&&!canTransfer?'net.dissolve':'net.leave')+'</div>';
   }
+  const focused=box.contains(document.activeElement)&&document.activeElement.id;
   box.innerHTML=(net.err?'<p role="alert" class="net-err">'+netEsc(net.err)+'</p>':'')+
     (net.status?'<p class="net-hint">'+netEsc(net.status)+'</p>':'')+body;
+  enhanceMenuChoices(box);
+  if(focused)$(focused)?.focus({preventScroll:true});
 }
 function roomLobbyChange(target){
   if(target.id==='net-stage'){net.stageChoice=target.value;return}
@@ -131,10 +134,13 @@ function roadMenuState(paused){
   const challengeButton=host?roomButton('challengeStart',challenge?.phase==='active'
     ?'net.roadChallenge.running':'net.roadChallenge.start',paused||net.recovering||challenge?.phase==='active'):
     challenge?.phase==='active'&&!self?roomButton('challengeJoin','net.roadChallenge.join',paused||net.recovering):'';
+  const focused=box.contains(document.activeElement)&&document.activeElement.id;
   box.innerHTML='<strong>'+t('net.code')+' '+netEsc(net.code)+'</strong>'+
     roadClimatePanel(host)+roomButton('roadMeet',w.observing?'net.retrySpace':'net.returnMeeting',paused||net.recovering)+
     challengeStatus+challengeButton+
     (host?roomButton('hostPause',paused?'net.playAll':'net.pauseAll')+roomButton('finish','net.endDrive'):'');
+  enhanceMenuChoices(box);
+  if(focused)$(focused)?.focus({preventScroll:true});
   box.onchange=e=>{
     const k=e.target.dataset.roadField;
     if(!host||!k)return;

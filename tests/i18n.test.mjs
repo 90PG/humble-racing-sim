@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import build from '../build.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import esbuild from 'esbuild';
@@ -36,37 +37,54 @@ test('zh and en catalogs stay key-identical (add keys to both, always)',()=>{
   for(const [k,v] of Object.entries(EN))assert.notEqual(v,k,`en.mjs 占位漏译：${k}`);
 });
 
-// 模板 data-i18n 标记：键必须都在目录里；两份 page 模板近乎复制，键集必须一致（防漂移）
+// 模板 data-i18n 标记：键必须都在目录里；同一模板构建出的各站只允许专属功能存在键集差异
 const I18N_ATTR=/data-i18n(?:-html|-title|-aria|-placeholder|-content)?="([^"]+)"/g;
-function keysOf(file){
-  const keys=new Set();
-  let m;
-  while((m=I18N_ATTR.exec(read(file))))keys.add(m[1]);
-  return keys;
+function keysOf(html){
+  return new Set(Array.from(html.matchAll(I18N_ATTR),m=>m[1]));
 }
-test('every data-i18n key used by templates exists in the catalogs',()=>{
-  for(const file of ['src/page.html','src/page-wellington-hd.html','src/ui/pause-map.html','src/ui/nz-photo.html','src/ui/controls.html']){
-    for(const key of keysOf(file))assert.ok(ZH[key]!==undefined,`${file} 引用了缺目录键 ${key}`);
+function pageIds(html){
+  return [...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+}
+const standard=build.pageShell(),satellite=build.pageShell({nz:true});
+test('all page variants use translated, unique controls',()=>{
+  for(const html of [standard,satellite]){
+    for(const key of keysOf(html))assert.ok(ZH[key]!==undefined,'Missing translation '+key);
+    const ids=pageIds(html);
+    assert.equal(ids.length,new Set(ids).size,'duplicate id');
+    for(const id of ['home-screen','home-audio-preview','bigmap','panel','replay-bar','quick-garage','pedalbox'])assert.ok(ids.includes(id),id);
+    assert.doesNotMatch(html,/\{\{[#/]|@@[\w-]+-(html|css)@@/);
+    for(const id of ['dem-dialog','vehicle-instruments','g-meter','nz-photo','ferry-film','hud-more','nz-preview']){
+      assert.equal(ids.includes(id),html===satellite,id);
+    }
   }
 });
-test('shared template keys match and only NZ exposes terrain downloads',()=>{
-  const a=keysOf('src/page.html'),b=keysOf('src/page-wellington-hd.html');
+test('shared controls appear in the same order on every site',()=>{
+  const exclusive=new Set(['vehicle-instruments','hud-more','hud-map','photo-open','dashboard-row',
+    'dashboard-label','nz-preview','nz-preview-switch']);
+  for(const part of ['nz-ferry','nz-g-meter','nz-photo','nz-terrain']){
+    for(const id of pageIds(read('src/ui/'+part+'.html')))exclusive.add(id);
+  }
+  assert.deepEqual(pageIds(standard).filter(id=>id!=='portrait'),
+    pageIds(satellite).filter(id=>!exclusive.has(id)));
+});
+test('only the satellite build exposes terrain downloads and NZ tools',()=>{
+  const a=keysOf(standard),b=keysOf(satellite);
   // The terrain dialog is exclusive to the NZ build.
   for(const key of ['area','clear','close','free','network','note','space','title']){
     assert.ok(b.delete('dem.'+key),key);
   }
-  // 站点专属文案：两版模板有意不同（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移。
-  // 出发地选择器（532）两模板共用同一挂载：nz.find/nz.all/nz.random 两侧都有；组标题（nz.north/nz.south
+  // 站点专属文案：构建时按站点区分（标题/启动 logo/出发区文案/返回全国地图），其余键集必须完全一致防漂移。
+  // 出发地选择器（532）各站共用同一挂载：nz.find/nz.all/nz.random 两侧都有；组标题（nz.north/nz.south
   // 与 home.picker.*）改由 JS 渲染，不再是模板 data-i18n。
   const BASE_ONLY=new Set(['doc.appTitle','doc.title','home.section.track','home.start','boot.logo',
-    // NZ 版支持竖屏不再有横屏锁遮罩（portrait.* 仅 page.html 使用）
+    // NZ 版支持竖屏不再有横屏锁遮罩（portrait.* 仅普通构建使用）
     'portrait.title','portrait.sub']);
-  const HD_ONLY=new Set(['doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.startNz','boot.logoNz',
+  const HD_ONLY=new Set([...keysOf(read('src/ui/nz-photo.html')),'doc.appTitleNz','doc.titleNz','finish.returnNation','home.section.trackNz','home.startNz','boot.logoNz',
     'hud.g.front','hud.g.back','hud.g.left','hud.g.right','hud.g.description',
     'view.dashboard','view.dashboard.universal','view.dashboard.personal','view.dashboard.hint',
     'photo.title','photo.short','tb.menu','tb.fold','tb.map']);
   const diff=[...a].filter(k=>!b.has(k)&&!BASE_ONLY.has(k)).concat([...b].filter(k=>!a.has(k)&&!HD_ONLY.has(k)));
-  assert.deepEqual(diff.sort(),[],'两模板出现预期外的键集漂移');
+  assert.deepEqual(diff.sort(),[],'各站出现预期外的键集漂移');
   assert.deepEqual([...a].filter(k=>!b.has(k)).sort(),[...BASE_ONLY].sort());
   assert.deepEqual([...b].filter(k=>!a.has(k)).sort(),[...HD_ONLY].sort());
 });

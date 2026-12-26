@@ -149,6 +149,7 @@ function assembleGame(){
   game.audio=makeAudio();
   game.race=makeRace();
   game.replay=RallyRuntime.installReplay(game,{
+    hint:replayHint,
     format:fmt,online:()=>net.on,onSeek:()=>{cameraSnap=true}
   });
   drawMap=buildMap();

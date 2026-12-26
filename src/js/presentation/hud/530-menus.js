@@ -1080,7 +1080,7 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   syncHomePreview();
   $('home-start-track').src=stageThumb(homeStage);
   $('home-stage-name').textContent=stage.id?tOr('stage.'+stage.id+'.name',stage.name):stage.name;
-  // 出发地选择器（532）：两模板都有 #nz-picker 挂载，全部站点口味走 picker 模式
+  // 出发地选择器（532）：各站共用 #nz-picker 挂载
   if(typeof renderNzPicker==='function'&&$('nz-picker'))renderNzPicker(available);
   $('home-car-name').textContent=t('car.'+settings.car+'.tag');
   $('home-car-detail').textContent=sp.bicycle?t('mtb.drive')+' · '+sp.peakWatts+' W':t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
