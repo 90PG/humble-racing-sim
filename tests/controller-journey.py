@@ -10,7 +10,10 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda error: errors.append(str(error)))
     install_pad(page)
     site = os.environ.get("SITE", "http://127.0.0.1:8137/")
-    page.goto(site+"?fast=1&noaudio=1&lang=zh&traffic=off",wait_until="domcontentloaded")
+    # A random regional start rarely puts the map crosshair on a POI. Start on
+    # the road beside Petone Settlers Museum so this branch runs every time.
+    page.goto(site+"?fast=1&noaudio=1&lang=zh&traffic=off"
+              +"&stage=nz-wellington&at=-41.229189046809914,174.88027054718503",wait_until="domcontentloaded")
     page.wait_for_selector("#boot.hidden",state="attached",timeout=90000)
     wait = page.wait_for_function
     read = page.evaluate
@@ -185,9 +188,13 @@ with sync_playwright() as pw:
     wait("document.querySelector('.pad-map')")
     press(7)
     press(3)
+    route = read("[nav.active,nav.poi]")
     press(confirm)
-    wait("bigMap.tpOpen()")
+    assert read("bigMap.tpOpen() && document.activeElement.id==='bigmap-tp-no'"), read(
+        "[game.car.position,overlaySurface()?.id,game.input.ready,nav.active,nav.poi]")
+    assert 'Petone' in page.locator('#bigmap-tp .tp-t').text_content()
     press(back)
+    assert read("padMap && !bigMap.tpOpen() && [nav.active,nav.poi]") == route
     press(back)
     state("racing")
     press(5)

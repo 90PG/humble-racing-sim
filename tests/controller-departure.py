@@ -15,7 +15,7 @@ with sync_playwright() as pw:
 
     def press(key):
         for value in (1,0):
-            page.evaluate("([k,v])=>navigator.getGamepads()[0].buttons[k]={pressed:!!v,value:v}",[key,value])
+            page.evaluate("([k,v])=>pad.buttons[k]={pressed:!!v,value:v}",[key,value])
             page.wait_for_function("([k,v])=>game.input.gamepad.buttons[k]===v && (v||game.input.ready)",arg=[key,value])
             page.wait_for_timeout(100)
 

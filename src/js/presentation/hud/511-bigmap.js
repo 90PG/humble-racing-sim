@@ -996,7 +996,7 @@ function buildBigMap(){
       selectPoint(evPt(e));
     }
   };
-  function selectPoint(p){
+  function selectPoint(p,action){
       cancelTransfer();
       coordFail('');
       if(cityOverview()){
@@ -1014,8 +1014,11 @@ function buildBigMap(){
       const pi=cityOverview()?-1:hitPoi(p.x,p.y);
       if(pi>=0&&game.track.roam){
         const poi=ROAM.pois[pi];
-        if(poi.model==='makarapeak'&&game.track.park&&!(nav.active&&nav.poi===pi)){
-          tpShow({point:poi,target:{x:poi.driveX,z:poi.driveZ},label:poi.n,poiIndex:pi,region:poi.region});
+        // 手柄确认只选点。地标的快捷导航留给导航键和鼠标点击。
+        if(action==='pick'||(poi.model==='makarapeak'&&game.track.park&&!(nav.active&&nav.poi===pi))){
+          const target={x:poi.driveX??poi.x,z:poi.driveZ??poi.z};
+          const index=game.track.nation?-1:game.track.nearest(target.x,target.z,-1).index;
+          tpShow({point:poi,target,index,label:poi.n,poiIndex:pi,region:poi.region});
           return;
         }
         if(nav.active&&nav.poi===pi){navClear();navCancelMsg()} // 再点已选中的目的地=取消导航
@@ -1090,7 +1093,7 @@ function buildBigMap(){
       if(scale)setZoom(Math.exp(scale),W/2,H/2,false);
       if(action==='home'){padRegion=-1;$('bigmap-home').click()}
       if(action==='pick'||action==='nav'){
-        selectPoint({x:W/2,y:H/2});
+        selectPoint({x:W/2,y:H/2},action);
         if(action==='nav'&&this.tpOpen()&&!tpNav.disabled&&!tpNav.classList.contains('hidden'))tpNav.click();
       }
       if(typeof action==='number'&&regions.length){

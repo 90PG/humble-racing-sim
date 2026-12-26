@@ -14,6 +14,7 @@ def install_pad(page):
     page.add_init_script("""
         window.pad={id:%r,index:0,connected:true,mapping:'standard',axes:[0,0,0,0],
           buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
-        Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});
+        // A press is observable through game.input only after the next input poll.
+        Object.defineProperty(navigator,'getGamepads',{value:()=>[structuredClone(pad)]});
     """ % device)
     print("Testing", device)
