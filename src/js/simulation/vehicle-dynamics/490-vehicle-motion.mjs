@@ -1,7 +1,7 @@
 import {alignmentSlip,bushPreload,camberSlip,wheelLean} from './suspension-assembly.mjs';
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
 import {stepMountainBike} from './mountain-bike-motion.mjs';
-import {bikeCommand,riderSteer,balanceRider} from './motorcycles.mjs';
+import {bikeCommand,riderSteer,balanceRider,brakeSteer} from './motorcycles.mjs';
 import {trackTrailer} from './articulation.mjs';
 import { CAR_SHAPES } from './body-shapes.mjs';
 import { qMul, qYawA, qRot, v3Dot, v3Norm, v3Cross, v3Add, qRotInv, qInteg, v3Len, v3Scale, rbAttitude } from '../physics-world/rigid-body.mjs';
@@ -318,6 +318,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       }
       if(sp.bike)rb.bank=rbAttitude(rb.q).roll;
       // The rider balances against available tyre force, including cold or worn rubber.
+      const previousSteer=car.steerAngle;
       const steer=sp.bike?riderSteer(car,car.steerReq||0,speed,lateral,
         tireGrip(sp,surface)*(tyreOpt?1:tyreAvgFac(car)),manual,step,braking?brake:0):
         car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,steerBlend);
@@ -480,7 +481,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         const turn=Math.abs(car.yawRate)*sp.tw;
         kpcN=sp.kpcMaxN*smooth((Math.min(dv,turn)*speed/sp.tw-1.5)/5)*(1-smooth((dv-turn-.3)/.8));
       }
-      let tireLong=0,tireLat=0;
+      let tireLong=0,tireLat=0,frontBrakeForce=0;
       for(let wi=0;wi<4;wi++){
         const wheel=wheels[wi],isFront=wheel.front,rs=mounts[wi],gnd=gnds[wi],Fz=fzs[wi];
         const R=isFront?RF:RR,wheelInertia=isFront?inertiaF:inertiaR;
@@ -601,6 +602,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
           T[0]+=moment*fwd[0];T[1]+=moment*fwd[1];T[2]+=moment*fwd[2];
         }
         // 轮轴反扭矩与车身共用同一接触力，含组合滑移后的重分配。
+        if(sp.bike&&manual&&isFront&&brakeTorque>0)frontBrakeForce+=Math.max(0,-fLong);
         const reaction=fLong*R;
         // 纵滑刚度 g=∂f/∂κ（N per κ，= 旧 per-kg × m），峰值之前为正。显式欧拉低速会正负翻转，
         // 与车身速度增量联立做隐式（backward Euler，A-稳定），推导与旧模型逐项等价（见循环后的联立）
@@ -744,8 +746,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       if(shiftZ)Tb[0]+=shiftZ*(fzs[0]+fzs[1]+fzs[2]+fzs[3]);
       const gyro=[w[1]*I[2]*w[2]-w[2]*I[1]*w[1],w[2]*I[0]*w[0]-w[0]*I[2]*w[2],w[0]*I[1]*w[1]-w[1]*I[0]*w[0]];
       w[0]+=(Tb[0]-gyro[0])/I[0]*step;w[1]+=(Tb[1]-gyro[1])/I[1]*step;
-      if(sp.bike)balanceRider(rb,sp,tireLat,fzs,step,manual);
-      else w[2]+=(Tb[2]-gyro[2])/I[2]*step;
+      if(sp.bike){
+        const gyroMoment=manual?brakeSteer(car,frontBrakeForce,speed,previousSteer,RF,step):0;
+        balanceRider(rb,sp,tireLat,fzs,step,manual,gyroMoment);
+      }else w[2]+=(Tb[2]-gyro[2])/I[2]*step;
       qInteg(rb.q,rb.w,step);
       // 车底触地保护（防穿地弹射）：质心脚下地面 + 底盘离地间隙 [估计 .16m]，穿地即托住并只留 15% 回弹，
       // 水平速度轻微刮擦衰减。不能用"四轮脚下最高地面"——一个轮压上路肩高地会把整车瞬移托起半米

@@ -343,3 +343,46 @@ test('full-throttle motorcycle reversals keep tyre contact and follow both turns
     assert.ok(Math.abs(car.roll)<.02,id+' settles upright');
   }
 });
+
+test('front braking stands a manual bike up progressively and the same input restores the lean',()=>{
+  function bend(id,steer,brake){
+    const {car,step}=drive(id,22);
+    step(480,{steer,throttle:.24});
+    const initial=car.roll;
+    const heading=()=>Math.atan2(car.rb.v[0],car.rb.v[2]);
+    step(60,{steer,brake});
+    const start=heading();
+    let distance=0;
+    for(let i=0;i<60;i++){
+      step(1,{steer,brake});
+      distance+=Math.hypot(car.rb.v[0],car.rb.v[2])*sim.FIXED_DT;
+    }
+    const radius=distance/Math.abs(heading()-start);
+    const bank=car.roll,offset=car.rb.forkOffset;
+    assert.ok(car.yawRate*steer>0,id+' remains in the bend');
+    step(360,{steer});
+    assert.ok(Math.abs(car.rb.forkOffset)<1e-5,id+' fork settles');
+    assert.ok(Math.abs(car.roll-initial)<.025,id+' resumes lean');
+    return {bank,radius,offset};
+  }
+  for(const id of bikes){
+    const light=bend(id,.65,.15),firm=bend(id,.65,.6),mirror=bend(id,-.65,.6);
+    assert.ok(firm.bank>light.bank+.045&&firm.bank<-.2,id+' partial stand-up');
+    assert.ok(firm.offset>light.offset&&mirror.offset<0,id+' bars turn inward');
+    assert.ok(Math.abs(mirror.bank+firm.bank)<.002,id+' symmetric roll');
+    assert.ok(Math.abs(mirror.radius-firm.radius)<.05,id+' symmetric path');
+  }
+  const coast=bend('sv650',.65,0),medium=bend('sv650',.65,.3),hard=bend('sv650',.65,1);
+  assert.ok(coast.bank<medium.bank&&medium.bank<hard.bank);
+  assert.ok(hard.radius>coast.radius*1.08,'hard braking widens the actual path despite slowing');
+});
+
+test('straight braking and rear-only braking do not excite front brake steer',()=>{
+  for(const controls of [{brake:1,steer:0},{handbrake:true,steer:.55}]){
+    const {car,step}=drive('sv650',18);
+    step(300,{steer:controls.steer,throttle:.2});
+    step(60,controls);
+    assert.equal(car.rb.forkOffset,0);
+    if(!controls.steer)assert.equal(car.roll,0);
+  }
+});

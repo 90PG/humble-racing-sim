@@ -24,7 +24,7 @@ test('newer driver motion corrects the checkpoint yaw and speed without losing s
 test('road body round trip excludes references and restores physical state',()=>{
   const source={spec:{cgHeight:1},position:{x:4,y:2,z:8},gear:4,reverseGear:false,
     wheelOmega:[4,5,6,7],rb:{p:[4,3,8],q:[0,0,0,1],v:[2,0,3],w:[0,1,0],
-      travel:[.1,.2,.3,.4],I:[8,9,10]},tyreState:{t:[20,21,22,23],wear:[0,0,0,0],ta:20},
+      travel:[.1,.2,.3,.4],forkOffset:.012,forkRate:-.22,I:[8,9,10]},tyreState:{t:[20,21,22,23],wear:[0,0,0,0],ta:20},
     trailer:{x:9},fn(){},surface:{secret:true}};
   const state=JSON.parse(JSON.stringify(saveRoadBody(source)));
   assert.equal(state.spec,undefined);
@@ -34,6 +34,8 @@ test('road body round trip excludes references and restores physical state',()=>
   assert.equal(restoreRoadBody(target,state,sim),true);
   assert.deepEqual(target.rb.v,[2,0,3]);
   assert.deepEqual(target.rb.I,[1,2,3]);
+  assert.equal(target.rb.forkOffset,.012);
+  assert.equal(target.rb.forkRate,-.22);
   assert.deepEqual(target.position,{x:4,y:2,z:8});
   assert.deepEqual(target.wheelOmega,[4,5,6,7]);
   assert.equal(target.gear,4);

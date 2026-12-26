@@ -49,6 +49,7 @@ export function bikeCommand(car,input,speed,dt,digital=true){
   return current+clamp(gap,-delta,delta);
 }
 
+const COUNTER_GAIN=.023;
 export function riderSteer(car,request,speed,lateral,mu,manual,dt,brakeAccel=0){
   const {spec:sp,rb}=car,v=Math.abs(speed),blend=smooth((v-2)/6);
   // Keep a line under light trail braking. As the brake consumes more of the
@@ -84,7 +85,7 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt,brakeAccel=0){
   car.rearSlip=slip;
   const guard=aided?.28*smooth((Math.abs(slip)-.122)/.105)*blend:0;
   const target=desired*(1-guard);
-  const counter=clamp((target-bank)*.023+rb.w[2]*.001,-.014,.014);
+  const counter=clamp((target-bank)*COUNTER_GAIN+rb.w[2]*.001,-.014,.014);
   const correction=clamp(.8*slip-.104*yawError,-.32,.32);
   // During roll-in the contact patch sweeps sideways under the rider. If
   // treated purely as a rear slide it prolongs the initial countersteer.
@@ -95,13 +96,47 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt,brakeAccel=0){
   const lead=manual?clamp(-rb.w[2]*sp.cgHeight/Math.max(4,v),-.08,.08)*leadGain:0;
   const angle=lerp(direct,lock-counter+correction+lead,blend);
   rb.targetRoll=-blend*target+rb.riderLeanX*hang;
-  return car.steerAngle=lerp(car.steerAngle,angle,1-Math.exp(-dt*28));
+  // Keep the rider's bar command separate from the fork's elastic deflection.
+  const offset=rb.forkOffset||0;
+  const command=lerp(car.steerAngle-offset,angle,1-Math.exp(-dt*28));
+  if(!manual)rb.forkRate=rb.forkOffset=0;
+  return car.steerAngle=command+(manual?offset:0);
+}
+
+// Reduced steering-axis model about the rider's commanded angle. Both front
+// half contacts contribute to one physical tyre. Geometry and inertia are
+// estimates from the stock tyre dimensions, not measured chassis data.
+export function brakeSteer(car,frontForce,speed,previousSteer,radius,dt){
+  const {rb,spec:sp,wheelOmega}=car;
+  const width=sp.bike.front[0];
+  const rake=(sp.bike.sport?24:26)*Math.PI/180;
+  const projection=Math.cos(rake);
+  // Rounded tread displaces the contact patch towards the inside of the bend.
+  const crown=width*.00055;
+  const scrub=-crown*Math.sin(rb.bank)*projection;
+  const torque=frontForce*scrub*smooth((speed-2)/6);
+  // The rider can counter small disturbances. Beyond that, the tyre's
+  // self-aligning stiffness and the rider's arms resist the remaining torque.
+  const residual=torque-clamp(torque,-10,10);
+  const inertia=.12+4*radius*radius;
+  const stiffness=900+5*speed*speed;
+  const damping=2*Math.sqrt(inertia*stiffness);
+  // Backward Euler for the damped fork, SI units (Nm, rad, seconds).
+  const offset=rb.forkOffset||0;
+  const rate=(inertia*(rb.forkRate||0)+dt*(residual-stiffness*offset))/
+    (inertia+dt*damping+dt*dt*stiffness);
+  rb.forkOffset=clamp(offset+dt*rate,-.035,.035);
+  rb.forkRate=(rb.forkOffset-offset)/dt;
+  car.steerAngle+=rb.forkOffset-offset;
+  // Reaction to precession of the spinning front wheel about the steering axis.
+  const spin=8*radius*radius*wheelOmega[0];
+  return spin*projection*(car.steerAngle-previousSteer)/dt;
 }
 
 // Effective rider/bike roll inertia about the tyre contact line. The rider
 // shifts weight and balances with steering. Unbalanced cornering and gravity
 // act through the resultant tyre load. No balance authority while airborne.
-export function balanceRider(rb,sp,force,normal,dt,manual=false){
+export function balanceRider(rb,sp,force,normal,dt,manual=false,gyroMoment=0){
   const g=9.81,weight=sp.mass*g;
   rb.frontLoad=normal[0]+normal[1];
   rb.rearLoad=normal[2]+normal[3];
@@ -112,8 +147,12 @@ export function balanceRider(rb,sp,force,normal,dt,manual=false){
   const leanBias=(rb.riderLeanX||0)*RIDER_HANG_MASS/(sp.mass*h);
   const rollMoment=h*(force*Math.cos(rb.bank-leanBias)+weight*Math.sin(rb.bank-leanBias));
   const rate=riderRate(sp);
-  const rider=rate*rate*(rb.targetRoll-rb.bank)-2*rate*rb.w[2];
-  let demand=clamp(rider+rollMoment/inertia,-23,23);
+  // Brake-induced steer opposes the rider's countersteer. The rider can
+  // compensate most of it, but loses some roll authority under heavy braking.
+  const lostCounter=manual?(rb.forkOffset||0)*.28:0;
+  const yieldAngle=clamp(lostCounter/COUNTER_GAIN,-.28,.28);
+  const rider=rate*rate*(rb.targetRoll-rb.bank+yieldAngle)-2*rate*rb.w[2];
+  let demand=clamp(rider+(rollMoment+gyroMoment)/inertia,-23,23);
   if(manual){
     // CG height ≈ h cos(bank). A fast reversal can launch the bike as it
     // crosses upright. Reserve tyre load for steering and suspension travel.

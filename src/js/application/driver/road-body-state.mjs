@@ -17,7 +17,8 @@ const rbVectors={
   travel:[4,10],compRate:[4,1000],gap:[4,10],absRelease:[4,2],
   tcRelease:[4,2],contactNormal:[3,1.01]
 };
-const rbLimits={escCorrection:100,escPush:100,bank:10,prevRear:10,slipRate:100,riderLeanX:10,targetRoll:10,frontLoad:1e7,rearLoad:1e7};
+const rbLimits={
+  forkOffset:.035,forkRate:20,escCorrection:100,escPush:100,bank:10,prevRear:10,slipRate:100,riderLeanX:10,targetRoll:10,frontLoad:1e7,rearLoad:1e7};
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function record(o){
   if(!o||typeof o!=='object'||Array.isArray(o))return false;
