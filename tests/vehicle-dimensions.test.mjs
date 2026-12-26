@@ -2668,7 +2668,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['wrxsti',950,995,1068],['wrx',950,995,1028],['evo3',845,955,738],['gtir',815,730],
     ['utility16',930,1015],['prado14',895,1075],
     ['ep3',825,740,null],['ep3fl',825,740,null],
-    ['fd2',890,950,626],['ek9',860,700],['eg6',800,700],['dc5',925,890,null],['dc5fl',915,900,null],['dc5s',915,900,null],['e90',755,1005,774],['e90323',755,1010,762],['f45tourer',850,822,400],
+    ['fd2',890,950,626],['ek9',860,700,566],['eg6',800,700],['dc5',925,890,null],['dc5fl',915,900,null],['dc5s',915,900,null],['e90',755,1005,774],['e90323',755,1010,762],['f45tourer',850,822,400],
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
@@ -2714,6 +2714,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       if(ep3Models.includes(id))assert.ok(faces<=600,id+' body triangles '+faces);
       continue;
     }
+    if(id==='ek9')assert.equal(faces,target,'550 shell triangles plus two 8-triangle badges');
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
     // NC includes two hollow hoops and the separate stop light housing.
     if(ncModels.includes(id))assert.equal(faces,target,id+' open body triangles');
@@ -4314,6 +4315,12 @@ test('1997 EK9 has a slim upper grille, a full lower opening and an elevated hat
     ray.set(new T.Vector3(x,y,sign*3),new T.Vector3(0,0,-sign));
     return ray.intersectObjects(shell.children)[0];
   };
+  for(const [sign,y] of [[1,.5625],[-1,.895]]){
+    const enamel=see(.003,y+.012,sign).object.material;
+    assert.equal(enamel.color.getHex(),0xe31e32);
+    assert.notEqual(enamel,player.tail);
+    assert.equal(see(.002,y,sign).object.material.color.getHex(),0xedf1f5);
+  }
   const inlet=see(.13,.31,1).object.material;
   assert.equal(inlet.color.getHex(),0x0b1016);
   for(const side of [-1,1]){
