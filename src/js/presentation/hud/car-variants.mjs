@@ -11,40 +11,37 @@ function icon(glyph) {
 function title(card) {
   return t('cars.make.' + card.make) + ' ' + t('cars.family.' + card.family);
 }
-function range(numbers) {
-  const min = Math.min(...numbers), max = Math.max(...numbers);
-  return min === max ? String(min) : min + '–' + max;
-}
-
-// Only a concrete trim has a select/customize action. The cover simply
-// opens the choices, even when the currently driven car is in this family.
+// The photo opens the version list. Customize targets the displayed trim.
 export function carFamilyCard(card, current, photos, garage, sort) {
-  const {family, versions, id, badge, ps} = card;
-  const active = id === current, model = title(card);
+  const {family, versions, id, ps, mass} = card;
+  const active = id === current, model = t('car.'+id+'.tag');
   const count = t('cars.versions', {n:versions.length});
-  const stats = active ? badge + ' · ' + ps + ' PS' : range(versions.map(v => v.ps)) + ' PS';
-  const years = range(versions.map(v => v.year));
-  const summary = sort === 'sprint' && versions[0].seconds != null ? '0–100 · ' + versions[0].seconds.toFixed(2) + ' s'
-    : sort === 'light' || sort === 'heavy' ? range(versions.map(v=>v.mass)) + ' kg'
-    : sort === 'ratio' ? range(versions.map(v=>Math.round(v.ps*1000/v.mass))) + ' PS/t'
-    : active ? stats : years + ' · ' + stats;
-  const label = t('cars.versionsOpen', {model, count}) + (active ? ' · ' + t('cars.selected') + ' ' + badge : '');
+  // Sprint ranks families by their quickest matching version.
+  const summary = sort === 'sprint' && versions[0].seconds != null ? t('cars.bestSprint')+' · '+versions[0].seconds.toFixed(2)+' s'
+    : sort === 'ratio' ? Math.round(ps*1000/mass)+' PS/t · '+ps+' PS'
+    : ps+' PS · '+mass+' kg';
+  const label = t('cars.versionsOpen', {model, count}) + (active ? ' · ' + t('cars.selected') : '');
   const props = `data-car-family="${family}" aria-haspopup="dialog" aria-label="${label}"${active?' aria-current="true"':''}`;
   const photo = photos[id] ? `<img data-car-img="${id}" src="${photos[id]}" alt="" draggable="false">` : '';
   const chip = `<span class="variant-chip">${count}${icon(ChevronRight)}</span>`;
+  const customLabel = t('garage.customizeAria',{tag:model});
   if (!garage) return `<div class="home-card family-card${active?' on':''}">
     <button type="button" class="hc-pick" ${props}>
       <em>${card.drive.toUpperCase()}</em>${photo}${chip}
       <span class="hc-txt"><b>${model}</b><span>${summary}</span></span>
     </button>
+    <button type="button" class="hc-custom" data-home-custom="${id}" aria-label="${customLabel}">${t('garage.customize')}</button>
   </div>`;
-  return `<button type="button" class="car-card family-card${active?' on':''}" ${props}>
+  return `<div class="car-card family-card${active?' on':''}">
+    <button type="button" class="family-pick${active?' on':''}" ${props}>
     <span class="car-photo">${photo}<small>${card.drive.toUpperCase()}</small>${chip}</span>
     <strong>${model}</strong>
     <span>${versions.map(v=>v.badge).join(' · ')}</span>
     <em>${summary}</em>
     <span class="family-action">${t('cars.chooseVariant')}${icon(ChevronRight)}</span>
-  </button>`;
+    </button>
+    <div class="car-actions"><button type="button" data-garage="${id}" aria-label="${customLabel}">${t('garage.customize')}</button></div>
+  </div>`;
 }
 
 function variantRow(v, current, photos) {
@@ -80,7 +77,7 @@ export function openCarVariants({root, card, trigger, focusId, current, photos, 
     <button type="button" class="variant-close" aria-label="${t('cars.versionsClose')}">${icon(X)}</button>
   </header><div class="variant-list">${card.versions.map(v=>variantRow(v,current,photos)).join('')}</div>`;
   const rows = [...dialog.querySelectorAll('.variant-row')];
-  const target = dialog.querySelector(`[data-variant="${focusId || current}"]`) || rows[0].firstElementChild;
+  const target = dialog.querySelector(`[data-variant="${focusId || card.id}"]`) || rows[0].firstElementChild;
   target.autofocus = true;
   function close() {
     dialog.close();

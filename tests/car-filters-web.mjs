@@ -26,7 +26,7 @@ async function run(width, height, lang) {
   const sort = root => root.locator('.car-sort select');
   const group = (root, key) => root.locator('[data-car-filter="' + key + '"]');
   const toggle = root => root.locator('.car-toggle');
-  const ids = root => root.locator('[data-home-car],.car-card,[data-car-family]').evaluateAll(cards => cards.map(c => c.dataset.carFamily || c.dataset.homeCar || c.dataset.car));
+  const ids = root => root.locator('[data-home-car],.car-card:not(.family-card),[data-car-family]').evaluateAll(cards => cards.map(c => c.dataset.carFamily || c.dataset.homeCar || c.dataset.car));
   const shot = name => page.screenshot({path:output + '/' + width + '-' + name + '.png'});
   const checkSummary = async () => {
     if (!mobile) return;
@@ -163,6 +163,8 @@ async function run(width, height, lang) {
     const rfIds = ['nd1rf','nd2rf','nd3rf'];
     await input(home).fill('MX5');
     await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht',...ndIds,...rfIds]);
+    assert.ok(await home.locator('.family-card').evaluateAll(cards=>cards.every(card=>
+      card.querySelector('.hc-custom')?.dataset.homeCustom===card.querySelector('img').dataset.carImg)));
     await shot('mx5');
     await open(home,'ndrf',rfIds);
     for (const [id,year,ps,kg] of [['nd1rf',2016,158,1100],['nd2rf',2018,184,1100],['nd3rf',2024,184,1110]]) {
@@ -171,7 +173,9 @@ async function run(width, height, lang) {
     }
     await shot('nd-rf');
     await click(popup.locator('.variant-close'));
-    await open(home,'nc',['nc1','nc2','nc','nc1rht','nc2rht','nc3rht']);
+    await open(home,'nc',['nc1','nc2','nc']);
+    await click(popup.locator('.variant-close'));
+    await open(home,'ncrht',['nc1rht','nc2rht','nc3rht']);
     await click(popup.locator('.variant-close'));
     await input(home).fill('NC2');
     await result(home,['nc2','nc2rht']);
@@ -185,7 +189,7 @@ async function run(width, height, lang) {
     await click(popup.locator('.variant-close'));
     await input(home).fill('MX5');
     await open(home,'nd',ndIds);
-    assert.equal(await focusId(),'nd115');
+    assert.equal(await focusId(),'nd');
     for (const [i,ps,nm,kg] of [[0,131,150,990],[1,160,200,1033],[2,132,152,990],[3,184,205,1058],[4,136,152,1010],[5,184,205,1064],[6,184,205,1070],[7,200,215,1050]]) {
       const info=await pick(ndIds[i]).textContent();
       const jp=i!==1&&i!==3&&i!==5;

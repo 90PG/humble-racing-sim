@@ -8,6 +8,8 @@ function selectCar(type,toast=false){
   if(net.roomV2&&net.state!=='lobby'){game.race?.message(t('net.error.state'),1.6);return}
   const tt=CAR_ORDER.includes(type)?type:'c6z06',sp=CAR_SPECS[tt];
   if(tt!==settings.car)game.race?.markCarChanged();
+  if(RallyRuntime.carFamilyId(settings.car)!==RallyRuntime.carFamilyId(tt))rememberCarCover(settings.car);
+  rememberCarCover(tt);
   settings.car=tt;
   if(game.car&&game.car.setType)game.car.setType(tt);
   if(typeof demo!=='undefined')demo.plan=null;

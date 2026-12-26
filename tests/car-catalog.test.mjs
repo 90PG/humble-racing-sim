@@ -361,22 +361,23 @@ test('Japanese 86s share manual ratios but keep separate setups and engine curve
   assert.equal(engineTorque(3700,gr86),250);
 });
 
-test('the NC card keeps all three RS years in order and a single match opens the correct trim', async () => {
+test('NC and NC RHT cards each keep three RS years in order and a single match opens the correct trim', async () => {
   const {browse} = await garage();
   const ids=['nc1','nc2','nc','nc1rht','nc2rht','nc3rht'];
   const cards=(query,current)=>carModelCards(browse({query}).results,current);
-  const [nc]=cards('NCEC');
+  const [nc,rht]=cards('NCEC');
+  assert.equal(rht.id,'nc3rht');
   assert.equal(nc.id,'nc');
-  assert.deepEqual(nc.versions.map(v=>[v.id,v.badge,v.year,v.gearbox,v.market]),[
+  assert.deepEqual([...nc.versions,...rht.versions].map(v=>[v.id,v.badge,v.year,v.gearbox,v.market]),[
     ['nc1','NC1 RS',2005,'6MT','jp'], ['nc2','NC2 RS',2009,'6MT','jp'], ['nc','NC3 RS',2014,'6MT','jp'],
     ['nc1rht','NC1 RS RHT',2006,'6MT','jp'], ['nc2rht','NC2 RS RHT',2009,'6MT','jp'], ['nc3rht','NC3 RS RHT',2014,'6MT','jp']
   ]);
   for(const [index,id] of ids.entries()){
-    const [chosen]=cards('NCEC',id);
+    const chosen=cards('NCEC',id)[index<3?0:1];
     assert.equal(chosen.id,id);
-    assert.deepEqual(chosen.versions.map(v=>v.id),ids);
+    assert.deepEqual(chosen.versions.map(v=>v.id),index<3?ids.slice(0,3):ids.slice(3));
     const series='NC'+(index%3+1);
-    assert.deepEqual(cards(series,id)[0].versions.map(v=>v.id),[ids[index%3],ids[index%3+3]]);
+    assert.deepEqual(cards(series,id).map(v=>v.id),[ids[index%3],ids[index%3+3]]);
     const only=cards(series+' '+(index<3?'软顶':'RHT'),'nc');
     assert.equal(only.length,1);
     assert.equal(only[0].id,id);
@@ -592,12 +593,26 @@ test('each garage family has one localized card and retains every distinct trim'
   }
   assert.equal(cards.length,order.length - registered.size + Object.keys(CAR_FAMILIES).length);
   const show = query => carModelCards(browse({query}).results).map(c=>c.family||c.id);
-  assert.deepEqual(show('mx5'),['na','nb','nc','nd','ndrf']);
+  assert.deepEqual(show('mx5'),['na','nb','nc','ncrht','nd','ndrf']);
   assert.deepEqual(show('飞度'),['fit08','fit14','fit01','fit20']);
   assert.deepEqual(show('458'),['f458italia','f458speciale']);
   assert.deepEqual(show('987'),['cayman']);
   assert.deepEqual(show('E90 日规'),['e90323']);
   assert.deepEqual(show('E90 欧规'),['e90']);
+});
+
+test('family covers survive switching cars, sorting and temporary filters', async () => {
+  const {browse} = await garage();
+  const covers = new Map([['nc','nc1'],['ncrht','nc2rht']]);
+  const cards = (query,sort,current='c6z06') => carModelCards(browse({query,sort}).results,current,sort,covers);
+  for (const sort of ['default','heavy','powerDesc']) {
+    const list = cards('NCEC',sort);
+    assert.equal(list.find(c=>c.family==='nc').id,'nc1');
+    assert.equal(list.find(c=>c.family==='ncrht').id,'nc2rht');
+  }
+  assert.equal(cards('NC3 RHT')[0].id,'nc3rht');
+  assert.equal(cards('RHT')[0].id,'nc2rht');
+  assert.equal(cards('RHT','default','nc1rht')[0].id,'nc1rht');
 });
 
 test('a trim filter runs before grouping and the selected trim does not change the section or sort order', async () => {

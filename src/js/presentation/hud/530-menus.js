@@ -579,12 +579,23 @@ window.SITE_STAGE_OK=siteStageOk; // 400-ai-mode nextStage 巡游同口径跳过
 const CAR_VIEW_KEY='carBrowserView';
 const carCriteria={view:(()=>{try{const v=localStorage.getItem(CAR_VIEW_KEY);
   return RallyRuntime.CAR_VIEWS.includes(v)?v:'make'}catch(e){return 'make'}})()};
+// Each family keeps its last selected trim even after switching cars.
+const CAR_COVERS_KEY='carFamilyCovers';
+const carCovers=(()=>{
+  try{return new Map(JSON.parse(localStorage.getItem(CAR_COVERS_KEY)))}catch{return new Map()}
+})();
+function rememberCarCover(id){
+  const family=RallyRuntime.carFamilyId(id);
+  if(!family||carCovers.get(family)===id)return;
+  carCovers.set(family,id);
+  try{localStorage.setItem(CAR_COVERS_KEY,JSON.stringify([...carCovers]))}catch{/* Session only. */}
+}
 let browseCars,homeCarControls,garageCarControls;
 function carMatches(){
   browseCars??=RallyRuntime.createCarCatalog({order:CAR_ORDER,specs:CAR_SPECS,prototypes:CAR_PROTO,
     peaks:specPeaks,upgradeSig,acceleration:benchmarkAcceleration});
   const view=browseCars(carCriteria);
-  view.cards=RallyRuntime.carModelCards(view.results,settings.car,carCriteria.sort);
+  view.cards=RallyRuntime.carModelCards(view.results,settings.car,carCriteria.sort,carCovers);
   return view;
 }
 function carBrowserButton(root,id,action){

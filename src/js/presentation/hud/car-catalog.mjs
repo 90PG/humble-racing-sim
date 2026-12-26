@@ -148,6 +148,8 @@ export const CAR_FAMILIES = {
   ]},
   nc: {cover:'nc', versions:[
     ['nc1','NC1 RS',2005,'6MT','jp'], ['nc2','NC2 RS',2009,'6MT','jp'], ['nc','NC3 RS',2014,'6MT','jp'],
+  ]},
+  ncrht: {cover:'nc3rht', versions:[
     ['nc1rht','NC1 RS RHT',2006,'6MT','jp'], ['nc2rht','NC2 RS RHT',2009,'6MT','jp'], ['nc3rht','NC3 RS RHT',2014,'6MT','jp'],
   ]},
   nd: {cover:'nd', versions:[
@@ -195,7 +197,7 @@ export function carFamilyId(id) {
 
 // Filter individual cars first. A single remaining match is directly
 // selectable. A sorted family occupies the position of its first result.
-export function carModelCards(results, current, sort = 'default') {
+export function carModelCards(results, current, sort = 'default', covers) {
   const cards = [], grouped = new Map();
   for (const item of results) {
     const version = variants.get(item.id);
@@ -217,7 +219,9 @@ export function carModelCards(results, current, sort = 'default') {
     if (versions.length === 1) return card.first;
     const preferred = versions.find(v => v.id === CAR_FAMILIES[family].cover) || versions[0];
     if (sort === 'default') versions.sort((a,b) => a.rank - b.rank);
-    const cover = versions.find(v => v.id === current) || (sort === 'default' ? preferred : versions[0]);
+    // A filter may temporarily hide the saved trim. Never overwrite it here.
+    const saved = covers?.get(family);
+    const cover = versions.find(v => v.id === current) || versions.find(v => v.id === saved) || preferred;
     // Keep the E90 in a stable section when switching between the two
     // trims. Filtering by class still returns the corresponding car alone.
     return {...cover, group:preferred.group, versions};

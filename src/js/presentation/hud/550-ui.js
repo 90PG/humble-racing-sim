@@ -600,8 +600,7 @@ function backFromUI(){
 let specCardType=null,padYHold=null,padRadial=null;
 const PAD_RADIAL_MS=280;
 function carCardType(card){
-  const pick=card.querySelector('[data-home-car],[data-car-family]');
-  return pick?.dataset.homeCar||pick?.dataset.carFamily||card.querySelector('[data-home-custom]')?.dataset.homeCustom||null;
+  return card.querySelector('[data-home-custom]')?.dataset.homeCustom||card.querySelector('[data-home-car]')?.dataset.homeCar||null;
 }
 function showSpecCard(type,anchor){
   const sp=CAR_SPECS[type];
