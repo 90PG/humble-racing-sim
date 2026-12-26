@@ -44,7 +44,7 @@ const choices = {
 function defaults(touch){
   return {
     quality:touch?'low':'high', lang:'auto', volume:.7, fov:68, muted:true, stage:0, car:CAR_ORDER[0],
-    drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, motoAid:false, wear:false, rumble:true,
+    drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, motoAid:false, speedLimiter:false, wear:false, rumble:true,
     autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
@@ -114,7 +114,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
   for(const [key,allowed] of Object.entries(choices)){
     if(allowed.includes(s[key])) d[key]=s[key];
   }
-  for(const key of ['muted','wear','autoTour','aiKeys','motoAid','rumble']){
+  for(const key of ['muted','wear','autoTour','aiKeys','motoAid','speedLimiter','rumble']){
     if(typeof s[key]==='boolean') d[key]=s[key];
   }
   for(const key of ASSIST_KEYS){

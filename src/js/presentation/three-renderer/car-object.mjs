@@ -304,7 +304,7 @@ function makeCar(initialType,lite=false){
       shadow.position.z=(zMin+zMax)/2;
       deps.resetPowertrain(this);
       // 行驶中热切换车型：轮速继承当前车速，避免短暂抱死顿挫
-      const speed=clamp(this.speed||0,-14,sp.topSpeed);
+      const speed=Math.max(-14,this.speed||0);
       this.wheelOmega=Array.from({length:4},(_,i)=>speed/this.wheels[sp.bike?i>>1:i].rolling);
       this.wheelOmegaVis=this.wheelOmega.slice();
     },

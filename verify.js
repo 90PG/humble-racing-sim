@@ -215,6 +215,8 @@ function loadPhysics() {
   // 桥接：脚本顶层的 const/let 不挂在沙箱对象上，用一段非严格桥脚本导出所需全局。
   vm.runInContext(`
     demo.on=false;
+    settings.speedLimiter=true;
+    for(const sp of Object.values(CAR_SPECS))sp.speedLimiter=true;
     this.B={CAR_SPECS,CAR_ORDER,SURFACE_PARAMS,REF_MASS,TERRAIN_SIZE,TERRAIN_DIVISIONS,circuitFootprintHeights,vehicleWheels,stepVehicleMotion,resetPowertrain,stepPowertrain,totalGearRatio,engineTorque,benchmarkAcceleration,specPeaks,tireGrip,tireGripBase,rbAttitude,vehicleTipped,ensureRb,recoverVehicleNaN,planMeasure,planSteady,planTightU,planFastU,planLong,planVGuard,PLAN_SAT_U,PLAN_VGUARD,tyreHotPsi,PLAN_TIGHT_MARG,PLAN_TIGHT_MIN,PLAN_MINI_R,steeringRange,resolveVehicleContacts,stepDigitalDriving,stepBrakePressure,makeInput,manualBrakeGuide,qRot,LESSONS,lessonById,lessonMedal,CAR_SHAPES,
       settings,TYRE_COMPOUNDS,tyreComp,tyreGripFac,tyreDriveFac,tyreWindow,tyreTempFactor,tyreWidthMm,tyreWidthFac,tyreStep,tyreSuspFac,tyreTargetPsi,tyrePressureFac,tyreFac,PLAN_MID_R,ROAM_ROADS,loadSettings,carColorOf,carFactoryColor,
       applyUpgrades,applySpec,applySetup,applyPack,upgradeSig,defaultUpgrades,UPGRADE_CATALOG,UPGRADE_PACKS,UPGRADE_MAXES,fineUnlocked,setupStep,SUSP_TIERS,SPEC_BASE,clearPerfCaches,pbKey,pruneStageStorage,

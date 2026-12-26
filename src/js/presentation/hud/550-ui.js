@@ -26,13 +26,15 @@ function closeAssistMenu(restoreFocus=false){
 }
 function setAssist(key,value){
   if(!assistAvailable(key))return;
-  if(key==='abs')settings.abs=!!value;else settings[key]=clamp(Math.round(value),0,3);
+  if(key==='abs')settings.abs=!!value;
+  else if(key==='speedLimiter')settings.speedLimiter=!!value;
+  else settings[key]=clamp(Math.round(value),0,3);
   saveSettings();syncSettings();
   // 辅助档位改变真实能力（490 执行侧 + 440 标定同口径）：清能力表缓存、按新口径重算计划
   if(planCaps.cache)planCaps.cache.clear();
   if(game.track){demo.plan=null;demoPlanWarm()}
-  const name=t({esc:'tb.esc.aria',tc:'tb.tc.aria',abs:'tb.abs.aria'}[key]);
-  const now=key==='abs'?(settings.abs?t('common.on'):t('common.off')):t(ASSIST_LABEL[assistLevel(settings[key])]);
+  const name=t(key==='speedLimiter'?'tb.speedLimiter.aria':{esc:'tb.esc.aria',tc:'tb.tc.aria',abs:'tb.abs.aria'}[key]);
+  const now=key==='abs'?(settings.abs?t('common.on'):t('common.off')):key==='speedLimiter'?(settings.speedLimiter?t('tb.speedLimiter.on'):t('tb.speedLimiter.off')):t(ASSIST_LABEL[assistLevel(settings[key])]);
   if(game.race)game.race.message(t('toast.assistSet',{name,now}),2);
 }
 function openAssistMenu(btn,key){
@@ -427,6 +429,7 @@ function bindUI(){
       saveSettings();syncSettings();
       return;
     }
+    if(assist==='speedLimiter'){setAssist('speedLimiter',!(settings.speedLimiter===true));return}
     if(ASSIST_KEYS.includes(assist)){
       if(assist==='abs')setAssist('abs',!settings.abs); // ABS 是真实的双态开关
       else openAssistMenu(b,assist); // ESC/TC：展开档位菜单选，不再点按循环

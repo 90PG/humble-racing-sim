@@ -291,6 +291,9 @@ function assistAvailable(key){
   const spec=CAR_SPECS[settings.car];
   return !spec?.bicycle&&(key!=='motoAid'||!!spec?.bike);
 }
+function syncSpeedLimiterSpecs(){
+  for(const sp of Object.values(CAR_SPECS))sp.speedLimiter=settings.speedLimiter===true;
+}
 function toggleSoftTop(){
   const roof=game.car?.softTop;
   if(!roof||flying)return;
@@ -345,8 +348,9 @@ function syncSettings(){
   driftButton.classList.toggle('on',drift);
   driftButton.setAttribute('aria-pressed',String(drift));
   if(assistMenuFor&&!assistAvailable(assistMenuFor))closeAssistMenu();
+  syncSpeedLimiterSpecs();
   document.querySelectorAll('[data-assist]').forEach(b=>{
-    const key=b.dataset.assist,lvl=assistLevel(settings[key]),on=!!lvl;
+    const key=b.dataset.assist,lvl=assistLevel(settings[key]),on=key==='speedLimiter'?settings.speedLimiter===true:!!lvl;
     if(drift&&(key==='esc'||key==='tc')){
       b.disabled=true;
       b.classList.remove('hidden');
@@ -360,7 +364,7 @@ function syncSettings(){
     b.classList.toggle('on',on);
     b.setAttribute('aria-pressed',String(on));
     // ESC/TC 显示档位字（全/标准/低/关），ABS 仍是开/关
-    b.querySelector('small').textContent=(key==='abs'||key==='motoAid')?(on?t('common.on'):t('common.off')):t(ASSIST_LABEL[lvl]);
+    b.querySelector('small').textContent=key==='speedLimiter'?(on?t('tb.speedLimiter.on'):t('tb.speedLimiter.off')):(key==='abs'||key==='motoAid')?(on?t('common.on'):t('common.off')):t(ASSIST_LABEL[lvl]);
   });
   syncChoice('quality',settings.quality);
   syncChoice('lang',settings.lang);

@@ -79,7 +79,7 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
   const rolling=surface==='grass'?.057:loose?.02:.011;
   const lean=input.lean||{};
   car.riderLean=lean;
-  let speed=clamp(car.speed||0,0,sp.topSpeed),yaw=car.yaw;
+  let speed=Math.max(0,car.speed||0),yaw=car.yaw;
   for(let n=0;n<Math.min(count,maxSteps);n++){
     const fx=Math.sin(yaw),fz=Math.cos(yaw),half=wb*.5*Math.cos(car.pitch||0);
     const front=ground(rb.p[0]+fx*half,rb.p[2]+fz*half);
@@ -117,7 +117,7 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
     const reserve=manual?.78*desired*speed*speed:0;
     const braking=Math.min(sp.brakeForce*brake,m*Math.sqrt(Math.max(0,grip*grip-reserve*reserve)));
     const prev=speed;
-    speed=clamp(speed+((traction-resistance-braking)/m-grade)*step,0,sp.topSpeed);
+    speed=Math.max(0,speed+((traction-resistance-braking)/m-grade)*step);
     // At rest a rider can put a foot down instead of rolling backwards.
     if(!effort&&speed<.025&&prev<.025&&car.hopTime===0)speed=0;
     const ax=(speed-prev)/step;
@@ -153,7 +153,7 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
     if(contacts){
       car.position.x=rb.p[0];car.position.y=rb.p[1]-sp.cgHeight;car.position.z=rb.p[2];
       contacts(car,sx,sz);
-      speed=clamp((rb.v[0]*sx+rb.v[2]*sz)/Math.cos(car.pitch),0,sp.topSpeed);
+      speed=Math.max(0,(rb.v[0]*sx+rb.v[2]*sz)/Math.cos(car.pitch));
       car.lateral=rb.v[0]*sz-rb.v[2]*sx;
     }
     car.wheelOmega.fill(speed/sp.wheelR);
