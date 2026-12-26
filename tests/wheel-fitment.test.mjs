@@ -271,6 +271,14 @@ test('CR-V RM4 24G keeps official 2620 wheelbase, 1565 track and 225/65R17 6.5J 
   const {CAR_SPECS,resetPowertrain,applySpec}=game.simulation;
   applySpec('crv');
   const sp=CAR_SPECS.crv;
+  const {wheelFace,rimDesigns}=game.simulation;
+  const stock=rimDesigns[wheelFace(sp,0)];
+  assert.equal(stock.count,5);
+  assert.equal(stock.paired,true);
+  assert.equal(stock.lugPhase,0,'RM4 mounting holes align with the narrow slots');
+  const [,middle,tip]=stock.sections;
+  assert.ok(tip[2]>middle[2]*1.8,'RM4 blades flare toward the lip');
+  assert.ok(stock.sections.every(([,offset,halfWidth])=>offset>halfWidth),'RM4 pairs stay separated');
   close(sp.wheelbase*1000,2620,'CR-V official wheelbase mm');
   close(sp.axleTracks[0]*1000,1565,'CR-V front track mm');
   close(sp.axleTracks[1]*1000,1565,'CR-V rear track mm');

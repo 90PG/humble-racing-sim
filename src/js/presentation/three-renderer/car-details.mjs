@@ -395,6 +395,22 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         fog.name='Fog lamps';
         fog.castShadow=false;
       }
+      if(mesh.grilleSide){
+        const graphite=new T.MeshStandardMaterial({color:0x3c3c42,roughness:.8});
+        carFacets(parent,carMeshPart(mesh,'grilleSide'),graphite).castShadow=false;
+      }
+      if(mesh.tailgateTrim){
+        const plastic=new T.MeshLambertMaterial({color:0x111316});
+        const garnish=carFacets(parent,carMeshPart(mesh,'tailgateTrim'),plastic);
+        garnish.name='Tailgate trim';
+        garnish.castShadow=false;
+      }
+      if(mesh.tailClear){
+        // 保留原厂浅色区的独立网格，当前与上段共用红色制动灯材质。
+        const lens=carFacets(parent,carMeshPart(mesh,'tailClear'),tail);
+        lens.name='Lower rear lenses';
+        lens.castShadow=false;
+      }
       if(mesh.surround){
         const surround=new T.MeshStandardMaterial({color:0xadb6bc,roughness:.38,metalness:.48});
         carFacets(parent,carMeshPart(mesh,'surround'),surround).name='Silver surrounds';

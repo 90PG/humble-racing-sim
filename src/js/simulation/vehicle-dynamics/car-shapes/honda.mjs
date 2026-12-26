@@ -19,11 +19,12 @@ export default {
   },
   // 2012 日规 CR-V 24G 4WD（DBA-RM4 前期，K24A 190 PS 5AT）。四视图与 Blender 取点见 reference/blueprints/Honda-CR-V-RM4。
   crv:{
-    mesh:crvMesh,rimColor:0xb8c0c6,sill:.232,frontSill:.286,archLiners:true,paintRoughness:.45,
-    body:[[-2.313,.72,.60],[-2.10,.88,1.02],[-1.55,.9103,1.16],[1.55,.90,1.06],[2.05,.86,.98],[2.222,.72,.53]],
-    cabin:[[1.12,.85,-2.05,.98,.83,1.12],[1.665,.56,-1.42,.14,.60,1.64]],
-    windscreen:[1.221,.668,.966,1.68565],roofline:crvRoofline,sideGlass:crvSideGlass,
-    headCenter:[.69,.90,2.02],rearIndicator:[.73,1.36,-2.13]
+    mesh:crvMesh,rimColor:0xdddcd8,sill:.232,frontSill:.267,archLiners:true,paintRoughness:.45,headIntensity:.28,
+    body:[[-2.313,.664,.597],[-2.16785,.8299,.7984],[-1.8709,.83095,1.05165],[-1.28,.91,1.098],
+      [.12,.91,1.022],[1.24,.91,.9503],[1.72625,.873,.744],[2.04755,.66,.8203],[2.222,.30,.56]],
+    cabin:[[1.1,.855,-2.216,1.04,.82695,1.09055],[1.645,.638,-1.752,.15,.58535,1.59105]],
+    windscreen:[1.157,.741,1.146,1.685],roofline:crvRoofline,sideGlass:crvSideGlass,
+    headCenter:[.68,.91,1.901521],rearIndicator:[.701,1.116,-2.16532]
   },
   // 日规三门 SiR。四视图和取点见 reference/blueprints/Honda-Civic-EG6。
   eg6:{

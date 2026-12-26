@@ -185,7 +185,11 @@ const factory={
   city13:spoke(6,[[.29,0,.143],[.51,.024,.083],[.78,.06,.091],[.95,.079,.143]],{hub:.36,lip:.098,lugs:4}),
   zc31s:blade(10,.098,.067,{hub:.32,lip:.078,lugs:5}),
   utility16:twins(5,[[.29,.076,.075],[.52,.125,.098],[.8,.21,.104],[.93,.246,.13]],{hub:.39,lip:.101,dish:.048}),
-  crv:twins(5,[[.28,.06,.058],[.55,.095,.052],[.93,.145,.064]],{hub:.35,lip:.088,dish:.056,oemName:'24G · 17″'}),
+  // RM4 24G (2012). Five narrow slots line up with the lugs. The polished
+  // faces widen towards the rim. See Honda-CR-V-RM4/photos/wheel-detail.jpg.
+  crv:twins(5,[[.29,.101,.08,.04,-.5],[.54,.128,.094,.065,2.7,-.014],[.962,.259,.204,.151,.9,.04]],{
+    hub:.316,lip:.052,step:.018,dish:.097,phase:Math.PI,lugPhase:0,cap:.16,capTint:.72,oemName:'24G · 17″'
+  }),
   gt93:spoke(5,[[.28,0,.17],[.48,0,.11],[.74,0,.115],[.925,0,.156]],{hub:.355,lip:.112,dish:.079}),
   tour01:spoke(5,[[.27,0,.165],[.52,0,.118],[.82,0,.082],[.965,0,.126]],{lip:.074,step:.03,ridge:.3}),
   r32:spoke(5,[[.26,0,.134],[.44,0,.108],[.72,0,.084],[.908,0,.12]],{lip:.122,dish:.093,step:.043}),
