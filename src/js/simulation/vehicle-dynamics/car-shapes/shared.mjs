@@ -4,7 +4,7 @@
 
 function roadsterShape({opening,tail,nose,sections,shoulder,halfWidth,cockpitStations,...shape}){
   // 截面依次给出纵向位置、上沿高度、腰线高度和可选的收腰量。肩面按相同斜率内收，
-  // 让每段的两个三角形共面。后轴到灯角的腰线等高，肩面不中断。
+  // 让每段的两个三角形共面。腰线和上沿可同时收低，肩面不中断。
   const waist=Math.max(...sections.map(row=>row[2]));
   const side=sections.map(([z,y,h,inset=0])=>[
     z,halfWidth-(waist-h)*shape.sideTaper-inset,y,(y-h)*shoulder,y-h

@@ -48,27 +48,40 @@ test('open NA and NB distribute the extra body faces across the nose, sides and 
   }
 });
 
-test('NA body side stations follow the axle-centred elevation',()=>{
-  const shape=CAR_SHAPES.na8,scale=321/2.265,midX=281.5,groundY=172;
-  const pixelX=z=>midX-z*scale,pixelY=y=>groundY-y*scale;
-  const front=shape.body.find(([z])=>Math.abs(z-1.1325)<1e-6);
-  const rear=shape.body.find(([z])=>Math.abs(z+1.1325)<1e-6);
-  const door=shape.body.find(([z])=>Math.abs(z+.13)<1e-6);
-  assert.ok(front&&rear&&door,'wheel-arch and door stations');
-  assert.ok(Math.abs(pixelX(front[0])-121)<.5,'front axle position');
-  assert.ok(Math.abs(pixelX(rear[0])-442)<.5,'rear axle position');
-  // Measured from side.png, keeping the wheelbase fixed at the reference scale.
-  assert.ok(Math.abs(pixelY(front[2])-60)<1.5,'front arch crown height');
-  // In elevation the raised centre of the deck is visible above the
-  // outer shoulder. Sample both on the actual painted shell.
-  const p=models.na8.shell.children[0].geometry.attributes.position;
-  const atAxle=Array.from({length:p.count},(_,i)=>vector(p,i)).filter(v=>Math.abs(v.z-rear[0])<1e-6);
-  const peak=Math.max(...atAxle.map(v=>v.y));
-  assert.ok(Math.abs(pixelY(peak)-51)<1.5,'rear arch crown height');
-  assert.ok(atAxle.some(v=>v.x>.65&&Math.abs(v.y-rear[2])<1e-6)&&peak>rear[2]+.015,'crowned rear deck');
-  assert.ok(Math.abs(pixelY(door[2])-64)<1.2,'door shoulder follows its shallow dip');
-  assert.ok(Math.abs(pixelY(shape.frontSill)-141)<1,'front bumper lower edge height');
-  assert.ok(Math.abs(pixelY(shape.sill)-152)<2,'rocker lower edge');
+// Photograph coordinates in native pixels. A single pinhole camera
+// per image, fitted to the wheels before the body and roof were revised.
+// The optical axis turns about the axle midpoint at 0.6 m above ground.
+function photoView(yaw,pitch,pixels,distance,cx,cy,roll){
+  const [a,b,c]=[yaw,pitch,roll].map(v=>v*Math.PI/180);
+  return ({x,y,z})=>{
+    const d=z*Math.cos(a)+x*Math.sin(a),u=x*Math.cos(a)-z*Math.sin(a);
+    const v=d*Math.sin(b)-(y-.6)*Math.cos(b);
+    const k=pixels*distance/(distance-d*Math.cos(b)-(y-.6)*Math.sin(b));
+    return [cx+k*(u*Math.cos(c)-v*Math.sin(c)),cy+k*(v*Math.cos(c)+u*Math.sin(c))];
+  };
+}
+
+test('NA bodies fit their own catalogue elevations at wheelbase scale',()=>{
+  // NA6CE-catalog-17.png and NA8C-catalog-14.png, in native pixels.
+  // Use the tyre contact line, never the annotated overall height.
+  for(const [id,front,rear,ground,wing,deck,door,apron,rocker] of [
+    ['na6',175.5,409.5,269,185,180,188,247,252],
+    ['na8',1244,1415,812,750,747,753,796,799]
+  ]){
+    const shape=CAR_SHAPES[id],scale=(rear-front)/2.265;
+    const station=z=>shape.body.find(row=>Math.abs(row[0]-z)<1e-6);
+    const check=(y,reference,label)=>assert.ok(Math.abs(ground-y*scale-reference)<1.6,id+' '+label);
+    check(station(1.1325)[2],wing,'front wing');
+    check(station(-.13)[2],door,'door shoulder');
+    check(shape.frontSill,apron,'front bumper');
+    check(shape.sill,rocker,'rocker');
+    const p=models[id].shell.children[0].geometry.attributes.position;
+    const atAxle=Array.from({length:p.count},(_,i)=>vector(p,i)).filter(v=>Math.abs(v.z+1.1325)<1e-6);
+    const peak=Math.max(...atAxle.map(v=>v.y));
+    check(peak,deck,'rear crown');
+    const shoulder=station(-1.1325)[2];
+    assert.ok(atAxle.some(v=>v.x>.65&&Math.abs(v.y-shoulder)<1e-6)&&peak>shoulder+.015,id+' crowned rear deck');
+  }
 });
 
 test('stock NA apron draws in continuously from the bumper crease to the floor',()=>{
@@ -86,26 +99,37 @@ test('stock NA apron draws in continuously from the bumper crease to the floor',
     // The middle section crosses the intake, so probe the paint beside it.
     const [[upper,a],[middle,b],[base,c]]=shape.noseSideProfile;
     assert.ok(a<b&&b<c,id+' no forward turn below the grille');
-    assert.ok(Math.abs(169-base*236/1.675-141)<1,id+' lower edge in front view');
+    assert.ok(Math.abs(169-base*236/1.675-139.5)<1,id+' lower edge in front view');
     assert.ok(Math.abs(281.5-(tip-a)*321/2.265-9)<1.5,id+' draw-in in side view');
     for(const side of [-1,1]){
       close(depth(side*.12,upper),tip-a,id+' above grille');
       close(depth(side*.12,base),tip-c,id+' below grille');
       assert.ok(Math.abs(depth(side*.39,middle)-1.83)<.01,id+' beside intake');
-      for(const x of [.39,.49,.58,.67,.74]){
+      for(const x of [.39,.49,.58,.67,.70]){
         let previous=depth(side*x,.45);
-        for(let mm=445;mm>=220;mm-=5){
+        for(let mm=445;mm>=230;mm-=5){
           const z=depth(side*x,mm/1000);
           assert.ok(z<previous,id+' protruding lip at '+[side*x,mm]);
           previous=z;
         }
       }
+      // The lower corners draw in laterally as well as in depth.
+      let previous=Infinity;
+      for(const y of [.405,.36,.31,.26,.23]){
+        ray.set(new T.Vector3(side,y,1.5),new T.Vector3(-side,0,0));
+        const width=side*ray.intersectObject(shell.children[0])[0].point.x;
+        assert.ok(width<previous&&width>.69,id+' bumper cheek at '+y);
+        previous=width;
+      }
+      assert.ok(previous<.72,id+' lower corner tucks in');
     }
   }
 });
 
 test('NA front and rear plan outlines follow the drawing through the corner stations',()=>{
-  const scale=556/3.955,expected=[[.6,28,553],[.65,31,548],[.7,43,536],[.75,55,516],[.8,73,491],[.837,101,451]];
+  // Average the two ink outlines at rows 133 ± [84,91,98,105,112].
+  // At row 224 the continuous nose arc starts at 34, past the stray dot at 31.
+  const scale=556/3.955,expected=[[.6,29.5,553.5],[.65,35,548.5],[.7,44.5,538],[.75,57,518.5],[.8,75.5,493.5]];
   for(const [id,{shell}] of Object.entries(models)){
     shell.updateMatrixWorld(true);
     const vertices=[];
@@ -115,8 +139,14 @@ test('NA front and rear plan outlines follow the drawing through the corner stat
     }
     for(const [x,front,rear] of expected){
       const [a,b]=section(vertices,({x,z})=>[x*scale,284.35-z*scale],x*scale);
-      assert.ok(Math.abs(a-front)<3.5,id+' front plan at '+x+': '+a+' / '+front);
-      assert.ok(Math.abs(b-rear)<12,id+' rear plan at '+x+': '+b+' / '+rear);
+      assert.ok(Math.abs(a-front)<2.5,id+' front plan at '+x+': '+a+' / '+front);
+      assert.ok(Math.abs(b-rear)<10,id+' rear plan at '+x+': '+b+' / '+rear);
+    }
+    // At maximum width the longitudinal cut is tangent to the shoulder.
+    // Check both wheel shoulders across the car instead.
+    for(const x of [101,451]){
+      const [a,b]=section(vertices,({x,z})=>[284.35-z*scale,133-x*scale],x);
+      assert.ok(Math.abs(a-16.5)<2&&Math.abs(b-250)<2,id+' outer plan '+[x,a,b]);
     }
   }
 });
@@ -169,7 +199,7 @@ test('MX-5 door cups sit in the shoulder and the side lamps follow the painted r
       return ray.intersectObjects(parts)[0];
     };
     for(const s of [-1,1]){
-      const y=na?.66:.713,z=na?-.486:-.42;
+      const y=na?.683:.713,z=na?-.472:-.42;
       const cup=side(s,y,z,[body,inserts]);
       assert.ok(cup.object===inserts,id+' finger pocket');
       close(s*(side(s,y,z+.09,[body]).point.x-cup.point.x),.013,id+' door pull depth');
@@ -283,9 +313,10 @@ test('open MX-5 windscreen outlines follow the independently scaled NA and NB dr
   for(const [id,{shell}] of Object.entries(mx5)){
     const nb=id.startsWith('nb'),{frame,glass,channel}=screenParts(shell);
     const all=[...frame,...glass];
-    // side.png uses the two axle centres and ground line. top.png uses the
-    // nose datum and length. No rescaling of height or per-part offsets.
-    const side=({y,z})=>nb?[321-z*366/2.27,213-y*366/2.27]:[281.5-z*321/2.265,172-y*321/2.265];
+    // Side: 1993 Japanese NA8 drawing (also for NA6) and NB side.png.
+    // The 1995 NA line art is shorter above the belt. Use its plan and
+    // widths independently without scaling the height to force agreement.
+    const side=({y,z})=>nb?[321-z*366/2.27,213-y*366/2.27]:[1329.5-z*171/2.265,812-y*171/2.265];
     const top=({x,z})=>nb?[161-x*638/3.96,15+(1.935-z)*638/3.96]:[133-x*556/3.955,284.35-z*556/3.955];
     const front=({x,y})=>nb?[215-y*271/1.68,156+x*271/1.68]:[169-y*236/1.675,131+x*236/1.675];
     const check=(vertices,project,samples,tolerance=2.5)=>{
@@ -298,8 +329,8 @@ test('open MX-5 windscreen outlines follow the independently scaled NA and NB dr
     };
     check(all,side,nb?
       [[226,69.7],[250,54.3],[270,41.6,78.9],[290,29.6,58.5],[310,18,42.5],[322,13,34.4],[330,19.9,30.5]]:
-      [[198,54],[222,39.5],[242,28,58.4],[250,23.6,49.6],[266,15.5,36],[278,9.4,28],[286,15.7,23.4]]);
-    check(glass,side,nb?[[258,48.6,73.9],[282,34.4,52.9],[302,22.6,36.8]]:[[226,37,56],[242,28,42],[258,19,32]]);
+      [[1286,745],[1298,738],[1309,731,747],[1313,728,744],[1321,724,736],[1328,721,732],[1332,725,730]]);
+    check(glass,side,nb?[[258,48.6,73.9],[282,34.4,52.9],[302,22.6,36.8]]:[[1298,738,749],[1309,731,739],[1313,728,736],[1321,724,730]]);
     check(glass,top,nb?
       [[161,231,318],[121,235,319],[101,240.5,321],[81,248.4,323.6]]:
       [[133,193,267],[93,196,270],[77,200,272],[60,209,276]]);
@@ -308,15 +339,18 @@ test('open MX-5 windscreen outlines follow the independently scaled NA and NB dr
     // pane must fit both within 5 px in front view, including the seal.
     check(all,front,nb?[[31,66.7,244.6],[55,54.7,257],[73,47.3,264.4]]:[[19,48.5,214.5],[37,40,222.6],[49,35.4,226.5]],3.2);
     check(glass,front,nb?[[31,73.5,238],[55,61,250.9],[73,53.4,258]]:[[19,54,208.3],[37,44.3,218.6],[49,40,223.6]],5);
-    // Front and rear use body width without mirrors. The rear deck hides
-    // the base in rear.png, so only the peak is measured there.
     const high=Math.max(...frame.map(v=>v.y));
-    const px=high*(nb?271/1.68:236/1.675);
-    assert.ok(Math.abs(px-(nb?200:164))<2,id+' front header');
-    assert.ok(Math.abs(px-(nb?200:166))<3,id+' rear header');
+    if(nb){
+      assert.ok(Math.abs(high*271/1.68-200)<2,id+' header');
+    }else{
+      // The factory frontal views are independently scaled by body width.
+      for(const [width,pixels] of [[176,126],[127,91]]){
+        assert.ok(Math.abs(high*width/1.675-pixels)<2,id+' catalogue header');
+      }
+    }
     close(high,CAR_SHAPES[id].windscreen[3],id+' actual windscreen height');
     const channelX=v=>side(v).reverse();
-    check(channel,channelX,nb?[[32,331,334],[55,325,328]]:[[26,285,289],[46,278,281]],3);
+    check(channel,channelX,nb?[[32,331,334],[55,325,328]]:[[732,1332,1335],[746,1328,1330]],3);
   }
 });
 
@@ -341,6 +375,203 @@ function roofTriangles(top,name){
   const {index,attributes:{position}}=mesh.geometry;
   return Array.from({length:index.count},(_,j)=>vector(position,index.getX(j)).applyMatrix4(mesh.matrixWorld));
 }
+
+// US 1990 p. 2, Motor Magazine V Special, and JP 1993 p. 13.
+const naPhoto={
+  side:[90.384532,-1.230569,474.468559,12.151296,1012.109264,639.901873,.026078],
+  front:[47.631271,-.434866,338.215964,36.275918,644.346622,547.159093,-.067021],
+  rear:[-132.565155,-.447527,330.723802,35.727956,669.450829,520.828828,-.047069],
+  green:[-146.636767,9.578929,266.903747,15.914988,2598.279281,603.542162,.223002],
+  rear93:[-149.574756,13.564120,380.051466,19.065918,839.886394,454.235047,-.668559],
+  silver:[-147.404632,6.4109,399.928231,12.806819,1289.417979,624.870672,.3479]
+};
+
+test('NA fenders and bumper corners follow the five fixed photo crops',()=>{
+  // Native photo pixels. Use vertical cuts on the bonnet/deck and horizontal
+  // cuts through the end panels. Lock the original wheel cameras and body
+  // offsets throughout, including both ends of the same 1993 Type II.
+  for(const [id,view,lift,front,limit,upper,side] of [
+    ['na6','front',0,true,10,
+      [[340,462],[255,474],[173,485],[116,504],[77,526]],
+      [[54,569],[47,603],[61,629],[80,652],[90,668]]],
+    ['na8','silver',-.00434,false,15,
+      [[801,557],[771,565],[716,581],[691,591],[678,597]],
+      [[652,633],[643,662],[643,692],[620,723],[615,747],[625,785],[649,807]]],
+    ['na8','rear93',-.00845,false,9,
+      [[378,429],[330,448],[307,460],[281,481],[271,494]],
+      [[260,522],[253,557],[254,595],[235,617],[231,641],[246,680]]],
+    ['na8','rear93',-.00845,true,11,
+      [[1094,291],[1201,310],[1287,318],[1322,326],[1347,342]],
+      [[1353,353],[1357,366],[1361,382],[1360,409]]],
+    ['na6','rear',.02294,false,10,
+      [[223,419],[157,427],[125,433],[98,445],[92,455]],
+      [[86,466],[79,490],[78,518],[53,539],[55,566],[64,586]]]
+  ]){
+    const {shell,paint}=models[id],project=photoView(...naPhoto[view]);
+    shell.updateMatrixWorld(true);
+    const points=[];
+    for(const mesh of shell.children){
+      if(!mesh.isMesh||(mesh.material!==paint&&mesh.material.emissive?.getHex()!==0xe32032))continue;
+      const p=mesh.geometry.attributes.position;
+      for(let i=0;i<p.count;i+=3){
+        const tri=[0,1,2].map(j=>vector(p,i+j).applyMatrix4(mesh.matrixWorld));
+        if(tri.every(v=>front?v.z>.3:v.z<-.535)){
+          for(const v of tri)points.push(project({x:v.x,y:v.y+lift,z:v.z}));
+        }
+      }
+    }
+    for(const [x,y] of upper){
+      const [edge]=section(points,p=>p,x);
+      assert.ok(Math.abs(edge-y)<limit,view+' upper '+[x,edge]+' expected '+y);
+    }
+    for(const [x,y] of side){
+      const edge=section(points,([u,v])=>[v,u],y)[front&&view==='rear93'?1:0];
+      assert.ok(Math.abs(edge-x)<limit,view+' end '+[edge,y]+' expected '+x);
+    }
+  }
+});
+
+test('NA body landmarks predict windscreen height without using the roof to set the stance',()=>{
+  // Wheel-based cameras. Use only the handle, side lights and exhaust
+  // to estimate a common vertical displacement of the sprung body.
+  // The silver NA8 is a useful counterexample to fitting on the peak.
+  for(const [id,view,yTop,tolerance,marks] of [
+    ['na6','side',344,10,{handle:[1247,584],amber:[202,721],red:[1824,710]}],
+    ['na6','front',333,4,{handle:[948,502],lamp:[673,545],amber:[395,601],red:[1205,583]}],
+    ['na6','rear',311,4,{handle:[736,478],lamp:[1017,520],amber:[1211,572],red:[436,561],tip:[305,620]}],
+    ['na8','green',441,6,{handle:[2717,613],lamp:[2884,607],red:[2517,735],tip:[2403,789]}],
+    ['na8','silver',392,12,{handle:[1468,628],lamp:[1708,633],red:[1176,788],tip:[1005,876]}]
+  ]){
+    const {shell}=models[id],{frame}=screenParts(shell);
+    const camera=naPhoto[view],project=photoView(...camera);
+    const names={handle:'NA chrome handles',lamp:'Side markers',amber:'Side markers',red:'Rear reflectors',tip:'Exhaust tip'};
+    const offsets=Object.entries(marks).map(([part,[x,y]])=>{
+      const mesh=shell.getObjectByName(names[part]),p=mesh.geometry.attributes.position;
+      const box=new T.Box3();
+      for(let i=0;i<p.count;i++){
+        const v=vector(p,i).applyMatrix4(mesh.matrixWorld);
+        if(part!=='tip'&&v.x*camera[0]<=0)continue;
+        if((part==='lamp'&&v.z>1.2)||(part==='amber'&&v.z<1.3))continue;
+        box.expandByPoint(v);
+      }
+      assert.ok(!box.isEmpty(),view+' '+part);
+      const center=box.getCenter(new T.Vector3());
+      if(part==='tip')center.z=box.min.z;
+      const [u,v]=project(center);
+      assert.ok(Math.abs(u-x)<14,view+' '+part+' column '+u);
+      // Use the local scale at this point's depth, not the axle midpoint.
+      center.y+=.01;
+      return .01*(v-y)/(v-project(center)[1]);
+    }).sort((a,b)=>a-b);
+    const mid=offsets.length>>1;
+    const lift=(offsets[mid]+offsets[(offsets.length-1)>>1])/2;
+    assert.ok(Math.abs(lift)<.035,view+' body offset '+lift);
+    const peak=Math.min(...frame.map(({x,y,z})=>project({x,y:y+lift,z})[1]));
+    assert.ok(Math.abs(peak-yTop)<tolerance,view+' windscreen after body alignment '+peak);
+  }
+});
+
+test('NA assembled windscreen and roof peaks match fixed wheel-based photo cameras',()=>{
+  // Native pixels in the 1990 US side photo, the V Special pair and
+  // the 1993 Japanese catalogue (pp. 13, 5, 10 and 4 respectively).
+  // The green NA6 sits higher at both ends. Compare the rise on that
+  // same car as well as the absolute readings from the other cars.
+  function check(points,camera,observed,tolerance,label){
+    const project=photoView(...camera);
+    const y=Math.min(...points.map(p=>project(p)[1]));
+    assert.ok(Math.abs(y-observed)<tolerance,label+' at row '+y);
+    return y-observed;
+  }
+  for(const [id,{shell}] of Object.entries(models)){
+    const {frame}=screenParts(shell),fabric=shell.softTop;
+    const na6=id==='na6';
+    close(Math.max(...frame.map(p=>p.y)),1.207,id+' open');
+    if(na6)check(frame,naPhoto.side,344,6,'NA6 side');
+    else check(frame,naPhoto.green,441,4,'NA8 open');
+    fabric.toggle();fabric.settle();
+    try{
+      const crown=roofTriangles(fabric.group,'NA canvas crown');
+      close(Math.max(...crown.map(p=>p.y)),1.227,id+' soft top');
+      if(na6){
+        for(const [view,open,raised,y0,y1] of [
+          ['front',naPhoto.front,
+            [47.654511,-.43693,338.492877,36.350457,650.402206,541.237846,-.06237],333,320],
+          ['rear',naPhoto.rear,
+            [-132.560985,-.440049,327.578729,35.647538,671.897938,520.379236,-.047637],311,304]
+        ]){
+          const low=check(frame,open,y0,12,view+' windscreen');
+          const high=check(crown,raised,y1,12,view+' canvas');
+          assert.ok(Math.abs(low-high*open[2]/raised[2])<3,view+' roof rise');
+        }
+      }else{
+        check(crown,[-41.260296,-1.512709,881.618087,19.78218,1767.564816,1091.684127,-.26032],547.5,5,'Type II front');
+        check(crown,[-149.574756,13.56412,380.051466,19.065918,839.886394,454.235047,-.668559],222,4,'Type II rear');
+      }
+      shell.fitHardtop(true);
+      const hard=roofTriangles(shell.dht,'DHT shell');
+      close(Math.max(...hard.map(p=>p.y)),1.230,id+' DHT');
+      if(!na6)check(hard,[151.085947,-.678207,365.278746,21.340148,776.096847,344.674218,.331198],109,4,'NA8 DHT');
+    }finally{
+      shell.fitHardtop(false);
+      if(fabric.closed){fabric.toggle();fabric.settle()}
+    }
+  }
+});
+
+test('NA stows the inverted header and unzipped window under the folded cloth before the last frame',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  for(const [id,{shell}] of Object.entries(models)){
+    const fabric=shell.softTop;
+    const stack=shell.getObjectByName('NA folded canvas');
+    fabric.toggle();fabric.settle();
+    fabric.toggle();
+    try{
+      fabric.update(4.832-1/30);
+      assert.ok(fabric.moving,id+' last moving frame');
+      shell.updateMatrixWorld(true);
+      const crown=roofTriangles(fabric.group,'NA canvas crown');
+      const glass=roofTriangles(fabric.group,'NA rear glass');
+      assert.ok(Math.max(...glass.map(v=>v.y))<Math.min(...crown.map(v=>v.y)),id+' window below bows');
+      // Check the live copy of the stack. The rigid front corners used to
+      // disappear abruptly when the parked mesh took over.
+      const bed=fabric.group.getObjectByName('NA folded canvas');
+      assert.ok(bed.parent.visible&&!stack.parent.visible,id+' handoff');
+      for(const v of crown){
+        ray.set(new T.Vector3(v.x,2,v.z),down);
+        const [hit]=ray.intersectObject(bed);
+        assert.ok(hit&&hit.point.y>v.y,id+' exposed header at '+key(v));
+      }
+    }finally{fabric.settle()}
+  }
+});
+
+test('the folded NA and NB tops clear the rigid DHT, seals and catches on both sides',()=>{
+  const ray=new T.Raycaster(),a=new T.Vector3(),b=new T.Vector3(),direction=new T.Vector3();
+  function clear(group,other,id){
+    group.traverseVisible(part=>{
+      if(!part.isMesh)return;
+      const {index,attributes:{position}}=part.geometry;
+      const point=(v,i)=>v.fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(part.matrixWorld);
+      for(let i=0;i<(index??position).count;i++){
+        point(a,i);point(b,i%3===2?i-2:i+1);
+        ray.far=a.distanceTo(b);
+        ray.set(a,direction.subVectors(b,a).normalize());
+        const [hit]=ray.intersectObject(other);
+        assert.ok(!hit,id+' '+part.name+' crossed '+hit?.object.name+' near '+key(a));
+      }
+    });
+  }
+  for(const [id,{shell}] of Object.entries(mx5)){
+    const canvas=shell.getObjectByName(CAR_SHAPES[id].fabricTop.series+' folded canvas');
+    shell.fitHardtop(true);
+    try{
+      shell.updateMatrixWorld(true);
+      assert.ok(canvas.parent.visible&&shell.dht.parent,id+' stowed stack and installed DHT');
+      clear(canvas.parent,shell.dht,id);
+      clear(shell.dht,canvas.parent,id);
+    }finally{shell.fitHardtop(false)}
+  }
+});
 
 test('NA and NB lower seals rise gradually from the door and turn smoothly around the deck',()=>{
   const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
@@ -396,9 +627,9 @@ test('NA and NB lower seals rise gradually from the door and turn smoothly aroun
 test('the folded NA and NB canvas covers the rail without an exposed plate or daylight',()=>{
   const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
   for(const [id,{shell}] of Object.entries(mx5)){
-    const {series,folds}=CAR_SHAPES[id].fabricTop;
+    const {series,folds,foldBow}=CAR_SHAPES[id].fabricTop;
     const canvas=shell.getObjectByName(series+' folded canvas'),stack=canvas.parent;
-    const [z0,,y0]=folds[3],[z1,,y1]=folds[4];
+    const [z0,,y0]=foldBow?folds[0]:folds[3],[z1,,y1]=foldBow??folds[4];
     shell.updateMatrixWorld(true);
     for(const z of [-1.02,-.995,-.97]){
       const height=lerp(y0,y1,(z*1000-z0)/(z1-z0))/1000;
@@ -433,8 +664,8 @@ test('the centre of the rear deck stays beneath the folded fabric',()=>{
 test('MX-5 canvas sides have two broad planes and the stays fold inside them',()=>{
   const ray=new T.Raycaster(),direction=new T.Vector3();
   for(const [id,{shell}] of Object.entries(mx5)){
-    const {series,folds}=CAR_SHAPES[id].fabricTop;
-    const [z,,y]=folds[2],top=shell.softTop;
+    const {series,hem}=CAR_SHAPES[id].fabricTop;
+    const [z,,y]=hem[0],top=shell.softTop;
     top.toggle();top.settle();
     const part=suffix=>top.group.getObjectByName(series+' '+suffix);
     const side=part('canvas quarters'),seal=part('lower seal');
@@ -475,7 +706,7 @@ test('NA and NB soft rear windows follow the vinyl and heated-glass photo outlin
   for(const [id,{shell}] of Object.entries(mx5)){
     const {series}=CAR_SHAPES[id].fabricTop,na=series==='NA';
     const [u,v,k,height,depth,distance,angle]=na?
-      [319,145,316,.851,1.235,7.04,.075]:[291,175,225,.901,1.205,3.45,.223];
+      [319,145,316,.863,1.235,7.04,.075]:[291,175,225,.901,1.205,3.45,.223];
     function project({x,y,z}){
       const h=y-height,d=z+depth,c=Math.cos(angle),s=Math.sin(angle);
       const scale=k*distance/(distance+d*c-h*s);
@@ -527,7 +758,8 @@ test('NA and NB use the same door pane with either roof and a wrapping DHT backl
       const hard=shell.dht;
       assert.deepEqual(roofTriangles(hard,'DHT door glass'),door);
       // Raised door outline in the 1990 US catalogue and NB closed side view.
-      const side=({y,z})=>na?[790-z*849/2.265,816-y*849/2.265]:[153-z*140/2.27,174-y*140/2.27];
+      const side=na?photoView(90.09726,-1.09695,356.35451,17.1739,790.43328,598.98215,.29247):
+        ({y,z})=>[153-z*140/2.27,174-y*140/2.27];
       for(const [at,expected] of na?[[846,411],[930,413],[975,415],[994,418]]:[[162,103],[175,103],[183,104]]){
         const [high]=section(door,side,at);
         assert.ok(Math.abs(high-expected)<2,id+' upper rail at '+at);
@@ -549,10 +781,10 @@ test('NA and NB use the same door pane with either roof and a wrapping DHT backl
       assert.ok(wrap[0]-centre[0]>.26&&centre[1]-centre[0]>.39,id+' DHT side return');
       // The near side of the NA catalogue photo is enlarged relative
       // to the centreline. The NB drawing uses the quarterlight datum.
+      const catalogue=photoView(90.2703,-1.09077,356.15315,15.03445,790.43411,1214.08234,.50823);
       function profile({x,y,z}){
         if(!na)return [306+(post[1]-1000*y)*.222,509+(post[2]-1000*z)*.222];
-        const k=1418/3.955,m=k*16.45/(16.45-Math.abs(x));
-        return [1428-k*.25-(y-.25)*m,790-z*m];
+        return catalogue({x:Math.abs(x),y,z}).reverse();
       }
       const pillar=na?[[1050,1013,1074,1091],[1060,1014,1077,1095],[1080,1012,1083,1102]]:
         [[320,627,669,678],[330,630,671,684],[340,628,674,687]];
@@ -745,7 +977,23 @@ test('NA and NB arch crowns stay centred on the wheels where the wing crease mee
       const peak=Math.max(...rim.map(p=>p.y));
       const ends=rim.filter(p=>p.y===peak).map(p=>p.z);
       const lo=Math.min(...ends),hi=Math.max(...ends);
-      assert.ok(lo<z&&hi>z,id+' arch crown spans axle '+axle);
+      if(id.startsWith('na')){
+        close(lo,hi,id+' no flat across the crown');
+        close(peak,.6356,id+' aperture height');
+        // Trace the exposed halves away from the peak. A straight strip
+        // across the centre, a kink or a second peak fails this check.
+        for(const sign of [-1,1]){
+          const arc=[...new Map(rim.filter(p=>(p.z-z)*sign>1e-6&&p.y>.5).map(p=>[p.z,p])).values()]
+            .sort((a,b)=>sign*(a.z-b.z));
+          assert.ok(arc.length>=3,id+' curved return');
+          let x=0,h=peak,slope=0;
+          for(const p of arc){
+            const next=Math.abs(p.z-z),m=(h-p.y)/(next-x);
+            assert.ok(m>slope,id+' convex wheel opening at '+key(p));
+            slope=m;x=next;h=p.y;
+          }
+        }
+      }else assert.ok(lo<z&&hi>z,id+' arch crown spans axle '+axle);
       close((lo+hi)/2,z,id+' arch crown centre '+[side,axle]);
     }
   }
@@ -798,6 +1046,29 @@ test('NA pop-up headlight covers have a continuous dark panel reveal',()=>{
     assert.ok(seam,id+' panel gap');
     assert.equal(seam.geometry.attributes.position.count/3,16,id+' eight reveal quads');
     assert.ok(seam.material.color.getHex()<0x202830,id+' dark edge');
+    // Four outer and four inner corners per lid. Strips meet at the
+    // same two mitres on each joint and stay 5 mm apart in the lid plane.
+    const p=seam.geometry.attributes.position;
+    const vertices=Array.from({length:p.count},(_,i)=>vector(p,i));
+    const sides=edges(vertices);
+    assert.equal(new Set(vertices.map(key)).size,16,id+' joined reveals');
+    assert.equal([...sides.values()].filter(s=>s.length===1).length,16,id+' four continuous loops');
+    for(let i=0;i<vertices.length;i+=6){
+      const [a,b,c]=vertices.slice(i,i+3);
+      const width=b.clone().sub(a).normalize().cross(c.clone().sub(a)).length();
+      close(width,.005,id+' uniform lid reveal');
+    }
+    // With the lids down, the painted opening must exactly meet the four
+    // transformed corners of each cover. A gap here lets the white lens show.
+    const nose=CAR_SHAPES[id].bonnetMesh;
+    const clip=shell.getObjectByName('NA painted front clip');
+    shell.updateMatrixWorld(true);
+    const rim=clip.geometry.attributes.position;
+    const opening=Array.from({length:rim.count},(_,i)=>vector(rim,i).applyMatrix4(clip.matrixWorld));
+    for(const i of new Set(nose.cover)){
+      const edge=new T.Vector3().fromArray(nose.xyz,3*i).multiplyScalar(.001).applyMatrix4(seam.matrixWorld);
+      assert.ok(opening.some(point=>point.distanceTo(edge)<.000002),id+' open lid corner '+key(edge));
+    }
     const closed=new T.Box3().setFromObject(seam,true);
     shell.popups.setTravel(1);
     shell.updateMatrixWorld(true);
@@ -864,7 +1135,7 @@ test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
       const points=Array.from({length:position.count},(_,i)=>vector(position,i).applyMatrix4(lamp.matrixWorld))
         .filter(point=>Math.sign(point.x)===side);
       const xs=points.map(point=>Math.abs(point.x)),ys=points.map(point=>point.y);
-      close((Math.min(...ys)+Math.max(...ys))/2,.535,id+' marker centre height');
+      close((Math.min(...ys)+Math.max(...ys))/2,.55,id+' marker centre height');
       assert.ok(Math.min(...ys)>.5&&Math.max(...ys)-Math.min(...ys)>.05,id+' full lens above bumper');
       const width=Math.max(...xs)-Math.min(...xs);
       assert.ok(Math.abs(width-.305)<.01,id+' marker width '+width);
@@ -876,18 +1147,45 @@ test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
   }
 });
 
+test('NA boot lid keeps the same cross slope through the rear clip joint',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  for(const [id,{shell}] of Object.entries(models)){
+    const joint=CAR_SHAPES[id].body[1][0],body=shell.children[0];
+    shell.updateMatrixWorld(true);
+    for(const sign of [-1,1]){
+      let previous;
+      for(const z of [-1.29,-1.47,joint+.002,joint-.002,-1.61,-1.65]){
+        const cut=x=>{
+          ray.set(new T.Vector3(sign*x,2,z),down);
+          const [hit]=ray.intersectObject(body);
+          assert.ok(hit,id+' lid at '+[x,z]);
+          return hit;
+        };
+        const left=cut(.42),right=cut(.50);
+        const slope=(left.point.y-right.point.y)/.08;
+        assert.ok(slope>.12&&slope<.15,id+' lid cross slope at '+z);
+        if(previous)assert.ok(previous.angleTo(left.face.normal)<.001,id+' lid break at '+z);
+        previous=right.face.normal;
+        assert.ok(cut(.12).point.y>left.point.y,id+' centre higher than wing');
+      }
+    }
+  }
+});
+
 test('NA and NB carry all three shoulder strips around the rear corners in convex planar quads',()=>{
   for(const [id,{shell}] of Object.entries(mx5)){
-    const {body}=CAR_SHAPES[id],belt=body[1][2]-body[1][4];
+    const {body,roadsterFlank:{deckEnd}}=CAR_SHAPES[id],belt=body[1][2]-body[1][4];
+    const [,wide,high,inset]=body[1];
+    const slope=deckEnd?(deckEnd[1]-high)/(wide-inset-deckEnd[0]):0;
     const {position,normal}=shell.children[0].geometry.attributes;
     const z=body[1][0],eps=1e-6;
     for(const side of [-1,1]){
       const planes=[],vertices=new Map();
       for(let i=0;i<position.count;i+=3){
         const n=vector(normal,i);
-        // The boot lid itself has no lateral slope. The lamp seats have
-        // less than ten degrees of rake. Neither is part of the corner grid.
-        if(side*n.x<.001||n.y<=.18)continue;
+        // Exclude the deck on its measured transverse grade and the
+        // nearly upright lamp seats. Count all three shoulder bevels.
+        if(side*n.x<.001||n.y<=.18||Math.abs(side*n.x/n.y-slope)<1e-4)continue;
         const tri=[0,1,2].map(j=>vector(position,i+j));
         if(tri.some(v=>v.z>z+eps||v.y<belt-eps||side*v.x<.215))continue;
         for(const p of tri)vertices.set(key(p),p);
@@ -946,7 +1244,7 @@ test('NA and NB have a 330 × 165 mm plate inside different rear recesses and a 
   const ray=new T.Raycaster(),forward=new T.Vector3(0,0,1);
   for(const [id,{shell}] of Object.entries(mx5)){
     shell.updateMatrixWorld(true);
-    const na=id.startsWith('na'),centre=na?.619:.663;
+    const na=id.startsWith('na'),centre=na?.635:.663;
     const paint=shell.children[0],inserts=shell.getObjectByName('Roadster inserts');
     const tail=shell.children.find(o=>o.material?.emissive?.getHex()===0xe32032);
     const hit=(x,y)=>{
@@ -963,7 +1261,7 @@ test('NA and NB have a 330 × 165 mm plate inside different rear recesses and a 
       const depth=plate-hit(sign*(na?.23:.313),centre).point.z;
       assert.ok(Math.abs(depth-(na?.051:.071))<.001,id+' plate setback');
     }
-    const stop=na?.76:.818;
+    const stop=na?.775:.818;
     assert.ok(hit(0,stop).object===tail&&hit(.09,stop).object===paint,id+' third brake lamp');
   }
 });
@@ -1037,9 +1335,9 @@ test('NA rear bumper retains its painted roll without a dark trim strip',()=>{
   const ray=new T.Raycaster();
   for(const [id,{shell}] of Object.entries(models)){
     const shape=CAR_SHAPES[id],rows=shape.rearProfile.rows;
-    const upper=rows.find(([y])=>Math.abs(y-.464)<1e-6);
-    const roll=rows.find(([y])=>Math.abs(y-.395)<1e-6);
-    const lower=rows.find(([y])=>Math.abs(y-.319)<1e-6);
+    const upper=rows.find(([y])=>Math.abs(y-.478)<1e-6);
+    const roll=rows.find(([y])=>Math.abs(y-.405)<1e-6);
+    const lower=rows.find(([y])=>Math.abs(y-.338)<1e-6);
     assert.ok(upper&&roll&&lower,id+' bumper section stations');
     assert.ok(roll[1]>=upper[1]&&roll[1]<.01,id+' lower fascia stays full length');
     assert.ok(lower[1]>roll[1],id+' bumper rolls back under the upper seam');
@@ -1055,23 +1353,23 @@ test('NA8 rear bumper lower edge returns to the side-drawing corner',()=>{
   const shape=CAR_SHAPES.na8,profile=shape.rearProfile,scale=321/2.265;
   const pixelX=z=>281.5-z*scale,pixelY=y=>172-y*scale;
   const at=height=>profile.rows.find(([y])=>Math.abs(y-height)<1e-6);
-  const lower=at(.247),corner=at(.319),back=at(.464);
+  const lower=at(.265),corner=at(.338),back=at(.478);
   assert.ok(lower&&corner&&back,'measured rear fascia stations');
   assert.ok(Math.abs(pixelX(profile.z+lower[1])-550)<1.5,'lower bumper returns to the drawn corner');
-  assert.ok(Math.abs(pixelY(lower[0])-137)<1,'lower bumper height');
+  assert.ok(Math.abs(pixelY(lower[0])-134.5)<1,'lower bumper height');
   assert.ok(Math.abs(pixelX(profile.z+corner[1])-559)<1.5,'rounded corner begins at the drawn contour');
-  assert.ok(Math.abs(pixelY(back[0])-106)<1,'rear bumper vertical face height');
-  assert.ok(Math.abs(shape.rearSill-.247)<1e-6,'rear side closes at the bumper bottom instead of door-sill height');
+  assert.ok(Math.abs(pixelY(back[0])-104)<1,'rear bumper vertical face height');
+  assert.ok(Math.abs(shape.rearSill-.248)<1e-6,'rear side closes at the bumper bottom instead of door-sill height');
 });
 
 test('NA rear wheel arch and bumper join at the raised rear sill',()=>{
   for(const id of ['na6','na8']){
     const {shell}=models[id],body=shell.children.find(object=>object.geometry?.attributes?.position);
     const p=body.geometry.attributes.position,has=(y,z)=>Array.from({length:p.count},(_,i)=>i).some(i=>
-      Math.abs(p.getY(i)-y)<1e-6&&Math.abs(p.getZ(i)-z)<1e-6&&Math.abs(p.getX(i))>.7);
+      Math.abs(p.getY(i)-y)<1e-6&&Math.abs(p.getZ(i)-z)<1e-6&&Math.abs(p.getX(i))>.69);
     const z=id==='na6'?-1.559:-1.544;
-    assert.ok(has(.247,z),id+' rear bumper meets the outer side at blueprint height');
-    assert.ok(!has(.138,z),id+' no door-sill-height drop remains at the rear corner');
+    assert.ok(has(.248,z),id+' rear bumper meets the outer side at blueprint height');
+    assert.ok(!has(.154,z),id+' no door-sill-height drop remains at the rear corner');
   }
 });
 
@@ -1108,15 +1406,16 @@ test('NA front bumper crease runs level beneath the markers and around both corn
       const p=mesh.geometry.attributes.position;
       const vertices=Array.from({length:p.count},(_,i)=>vector(p,i));
       for(const side of [-1,1])for(const [x,z] of CAR_SHAPES[id].noseEdge.slice(1)){
-        const point=new T.Vector3(side*x,.453,z);
+        const point=new T.Vector3(side*x,.467,z);
         assert.ok(vertices.some(v=>v.distanceTo(point)<2e-6),id+' bumper seam at '+side*x);
       }
     }
     // Stay inside each facet while crossing the diagonal between its triangles.
     const strips=[
-      [clip,.46,.565,[.36,.53,.62,.678,.73]],
-      [body,.40,.45,[.36,.55,.66,.74]],
-      [body,.29,.39,[.40,.56,.688,.754]]
+      [clip,.47,.56,[.314,.493,.597,.651,.74]],
+      [body,.41,.465,[.36,.47,.585,.655,.72]],
+      [body,.30,.40,[.393,.435,.57,.652,.71]],
+      [body,.242,.29,[.36,.413,.56,.655,.696]]
     ];
     for(const [mesh,low,high,samples] of strips){
       for(const side of [-1,1])for(const x of samples){

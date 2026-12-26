@@ -45,15 +45,15 @@ def band(a,b):
 # The game builds the side panels up to the axle. Export these same
 # sections and shoulder breaks so the three strips share one boundary.
 # Each row gives Z, crown height, belt height and lateral inset (mm).
-stations = [(419,780,650,18), (775.75,813,670,9), (1132.5,794,690,0),
-            (1303,755,650,-2.8), (1525,699,612,39)]
+stations = [(419,803,670,18), (775.75,828,688,9), (1132.5,804,706,0),
+            (1296,765,666,-2.8), (1525,701,602,38.5)]
 breaks = [(.40,.08),(.84,.52)]
 
 
 def section(z,h,belt,inset):
     # Half-widths at the axle and next bend are 837.5 and 837.1 mm.
     # Drop the belt with the crown, keeping the shoulder nearly as wide.
-    x = 837.5 - (690-belt)*.08 - inset
+    x = 837.5 - (706-belt)*.08 - inset
     return np.array([(x-(h-belt)*1.04*(1-u),h-(h-belt)*v,z)
                      for u,v in [(0,0),*breaks,(1,1)]])
 
@@ -61,28 +61,28 @@ def section(z,h,belt,inset):
 cowl,crest,axle,mid,nose = [section(*row) for row in stations]
 cowl,crest = cowl[0],crest[0]
 arch,tip,edge = axle[0],nose[0],nose[-1]
-low = (edge[0]-(edge[1]-220)*.08,220,1525)
+low = (edge[0]-(edge[1]-226)*.08-56,226,1525)
 for p,q in [(axle,mid),(mid,nose)]:
     for j in range(1,4):
         panel((1,1,0),p[j-1],q[j-1],q[j],p[j])
 
-# The centre rib rises from a shallow valley. Keep both sides of that
-# valley parallel to the transverse slope next to the lid hinge.
-inner,outer = (392,710,1450),(648,710,1450)
-p = mid[0]+(tip-mid[0])*((outer[2]-mid[0,2])/(tip[2]-mid[0,2]))
-run = (p[0]-outer[0])/(p[1]-outer[1])
+# The bonnet is slightly crowned between the two wings. A constant
+# cross slope up to the last section keeps the highlights continuous.
+inner,outer = (388,722,1430),(648,722,1430)
 
-def trough(at,h):
+
+def crown(at,h):
     x,y,z = at
-    return x-(y-h)*run,h,z
+    return x-(h-y)/.053,h,z
 
-v0,v1,v2 = trough(crest,801),trough(arch,784),trough(mid[0],744)
+v0,v1,v2 = crown(crest,841),crown(arch,817),crown(mid[0],777)
 panel(up,cowl,crest,v0)
 panel(up,v0,crest,arch,v1)
 panel(up,v1,arch,mid[0],v2)
-panel(up,v2,mid[0],tip,outer)
+panel(up,v2,mid[0],outer)
+panel(up,mid[0],tip,outer)
 def deck(z):
-    return 780+21*(z-419)/(775.75-419)
+    return cowl[1]+(v0[1]-cowl[1])*(z-cowl[2])/(v0[2]-cowl[2])
 
 # The plan shows a broad pressed oval (about 350 mm across). Let it
 # disappear into the bonnet before the hinge, without a step at either end.
@@ -111,25 +111,32 @@ panel(up,v2,outer,inner,end,a3)
 # front edge follows the wing in plan. A 5 mm dark reveal surrounds the lid.
 hinge_y,hinge_z = inner[1:]
 lid_slope = .34
-angle_down = math.atan(.5625)+math.atan(lid_slope)
+raised_slope = .625
+angle_down = math.atan(raised_slope)+math.atan(lid_slope)
+
 def closed(p):
     x,y,z = p
     dz = math.hypot(y-hinge_y,z-hinge_z)/math.hypot(1,lid_slope)
     return x,hinge_y-lid_slope*dz,hinge_z+dz
 
-g,h = (395,872,1738),(645,851,hinge_z+141/.5625)
-a0,b0 = closed(g),closed(h)
-a,b = (392,a0[1]-3*lid_slope,a0[2]+3),(648,b0[1]-3*lid_slope,b0[2]+3)
+# Keep both front corners on the cover plane as it narrows towards the nose.
+def raised(x,z):
+    return x,hinge_y+raised_slope*(z-hinge_z),z
+
+g,h = raised(388,1698),raised(622,1656)
+# Match the pressed opening to the actual shut edge. The reveal on the
+# moving panel supplies the visible gap, which keeps the lens out of sight.
+a,b = closed(g),closed(h)
 band(inner,a)
 panel(up, outer,b,tip)
 # Shallow black returns cover the gap between the moving pod and the shell.
-floor_a,floor_b = (401,560,1683),(643,560,1683)
+floor_a,floor_b = (397,572,1638),(616,572,1638)
 panel(up,inner,outer,floor_b,floor_a,group='well')
 panel(up,inner,floor_a,a,group='well')
 panel(up,outer,b,floor_b,group='well')
 panel(up,a,floor_a,floor_b,b,group='well')
-left,right = (401,644,1704),(643,644,1704)
-d,e = (405,841,1695),(639,839,1695)
+left,right = (397,656,1659),(616,656,1659)
+d,e = (404,853,1650),(616,851,1650)
 panel(forward,left,right,e,d,group='pod')
 panel((-1,0,0),inner,left,d,group='pod')
 panel((1,0,0),outer,right,e,group='pod')
@@ -140,17 +147,22 @@ panel((1,0,0),outer,e,h,group='lid')
 circle = []
 for i in range(12):
     angle = i*math.pi/6
-    y = 744 + 88*math.sin(angle)
-    circle.append((522+88*math.cos(angle),y,1709-(y-644)*9/205))
+    y = 756 + 88*math.sin(angle)
+    circle.append((522+88*math.cos(angle),y,1664-(y-656)*9/205))
 panel(forward,*circle,group='head')
 
 # At the horizontal crease below the position lamps, trace the bumper
 # independently of the rising wing. Each pair of folds bounds one plane.
-belt = 453
-plan = [(0,1951.5),(142,1951.5),(398.3,1896.7),(560.6,1845.2),(639,1796.4),(687.1,1730.5),(757.1,1608.4)]
-fascia = End(1,belt,plan,[-.8837,-.5563,-.4491,-.3237,-.1199,.018])
+belt = 467
+plan = [(0,1951.5),(142,1951.5),(398.3,1896.7),(531,1848),(640,1774),(669,1746),(750,1613)]
+fascia = End(1,belt,plan,[-.8837,-.5563,-.455,-.33,-.333,-.065])
 def flank(z,y):
-    return edge[0]+.08*(y-edge[1])-.20*(z-edge[2])
+    return edge[0]+.08*(y-edge[1])-.153*(z-edge[2])
+
+# The lamp carrier ends on the flat side of the wing. Below the
+# reflector, a second plane tucks the painted corner in towards the tyre.
+def return_side(z,y):
+    return flank(z,y)+56*(y-406)/(406-226)
 
 def join_at_height(fn,plane):
     def error(y):
@@ -178,9 +190,13 @@ assert lip[-1][0] < corner[0] < b[0] and corner[2] > b[2]
 panels = [plane(fascia.point(i,0,0),fascia.point(i,0,10),fascia.point(i,10,0)) for i in (3,4,5)]
 slope = plane(b,tip,nose[1])
 lip.append(meet(slope,*panels[:2]))
-u = meet(slope,panels[1],[1,0,0,-696])
-# Project the last side break onto the outer bumper in elevation.
-last = join_at_height(lambda y: fascia.corner(flank,y), (mid[-1],edge,(0,*edge[1:])))
+u = meet(slope,panels[1],[1,0,0,-673])
+# The last side break steepens beyond the arch. Intersect its side
+# elevation with the lamp carrier where it turns onto the flank.
+def terminal_break(y):
+    _,_,z = fascia.corner(flank,y)
+    return y-edge[1]+.725*(z-edge[2])
+last = fascia.corner(flank,solve(terminal_break,600))
 crease = plane(nose[1],nose[2],u)
 lip.append(meet(crease,*panels[1:]))
 v = meet(crease,plane(nose[2],edge,last),panels[-1])
@@ -198,24 +214,29 @@ panel(forward,(-x,y,z),waist[0],lip[0],(-p,q,r),full=True)
 for i,extra in enumerate([[],[],[corner],[u],[v]],1):
     panel(forward,waist[i-1],waist[i],lip[i],*extra,lip[i-1])
 
-# The stock apron turns in progressively from the belt to the floor.
-# In front elevation its centre sits 20 mm lower than the two corners.
+# The stock lower edge forms a shallow arc beneath the mouth. From the
+# crease to the floor the outer corners wrap under in front elevation.
 rows = [waist]
 apron = []
-for height,rakes in [(395,(22/58,.34,.30,.24,.19,.16)),
-                     (282,(57/113,.42,.38,.31,.26,.194)),
-                     (220,(68/82,.731,.641,.49,.413,.358))]:
+for height,rakes in [(406,(22/61,.34,.274,.285,.29,.2)),
+                     (296,(57/110,.464,.496,.724,.765,.738)),
+                     (226,(68/86,.764,.763,.858,.8,.791))]:
     previous = rows[-1]
     outline = [(0,previous[0][2])]+[(x,z) for x,y,z in previous]
     course = End(1,previous[0][1],outline,rakes)
-    lower = course.row(height,flank)[1:]
-    if height == 220:
-        lower[0] = course.joint(1,200)
+    lower = course.row(height,return_side)[1:]
+    if height == 226:
+        # The stock apron sweeps up at the corners, then meets the arch at 226 mm.
+        for i,y in enumerate((210,232,237,240,235)):
+            lower[i] = course.joint(i+1,y)
     assert all(p[0]<q[0] for p,q in zip(lower,lower[1:]))
     apron.extend(strip(lower,previous))
     rows.append(lower)
 
-throat = [(180,254),(295,265),(342,282),(379,322),(355,362),(296,376)]
+# The mouth starts on the first crease. Reuse its exact vertex.
+p,q = rows[2][0],rows[3][0]
+toe = p[0]+(q[0]-p[0])*(266-p[1])/(q[1]-p[1])
+throat = [(toe,266),(293,279),(346,296),(382,337),(353,375),(293,392)]
 loop = throat+[(-x,y) for x,y in reversed(throat)]
 well = Skin()
 mouth(well,apron,loop,1650,'bumper')
@@ -227,21 +248,22 @@ for tri in cut.loop_triangles:
     skin.face(well.groups[tri.polygon_index],*pts,full=True)
 bpy.data.meshes.remove(cut)
 
-# The side meets the arch at 220 mm. Turn the floor down only under the intake.
-panel((1,0,0),rows[2][-1],low,edge,lip[-1],rows[0][-1],rows[1][-1],group='bumper')
-panel((1,0,0),rows[2][-1],rows[3][-1],low,group='bumper')
+# Both sides continue the arch return to the break under the side lens.
+bend = (flank(1525,406),406,1525)
+panel((1,0,0),bend,edge,lip[-1],rows[0][-1],rows[1][-1],group='bumper')
+panel((1,0,0),bend,rows[1][-1],rows[2][-1],rows[3][-1],low,group='bumper')
 base = rows[-1]
 down = (0,-1,0)
 panel(down,(-low[0],*low[1:]),low,base[0],(-base[0][0],*base[0][1:]),full=True,group='bumper')
 panel(down,low,*base,group='bumper')
 
-for patch in side_marker(rows[0],rows[1],flank,418,1539,1650):
+for patch in side_marker(rows[0],rows[1],flank,430,1550,1680):
     panel((1,0,0),*patch,group='amber')
 
 # The complete lens outline sits above the crease. Clip only at actual
 # changes of plane so there are no diagonal cuts across the light.
-marker = [(320,531),(328,513),(355,506),(584,508),(615,516),
-          (625,533),(618,550),(593,561),(359,564),(333,555)]
+marker = [(320,545),(328,528),(355,522),(584,523),(615,532),
+          (625,548),(608,569),(569,578),(356,563)]
 lens = Skin()
 fascia.insert(lens,'marker',marker)
 points = list(lens.vertices)
@@ -282,6 +304,7 @@ def table(key,values):
 
 table('sections',[[v/1000 for v in row] for row in stations])
 table('shoulder',breaks)
+table('returnSide',[.406,.056])
 table('profile',[[row[0][1]/1000,round((plan[0][1]-row[0][2])/1000,6)] for row in rows[1:]])
 lines.append('  edge:'+json.dumps([[0,plan[0][1]/1000]]+[[round(x/1000,6),round(z/1000,6)] for x,y,z in waist],separators=(',',':'))+'\n};\n')
 (folder.parents[2]/'src/js/simulation/vehicle-dynamics/na-nose.mjs').write_text('\n'.join(lines))

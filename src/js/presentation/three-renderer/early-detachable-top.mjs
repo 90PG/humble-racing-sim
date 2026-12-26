@@ -5,18 +5,15 @@ import {earlyRoofEdge} from './early-roof-edge.mjs';
 
 export function earlyDetachableTop(glass,paint,{windscreenMesh,fabricTop}){
   const nb=fabricTop.series==='NB';
-  const {point,mount,pitch,rim,bow,corner,crown,door,foot}=earlyRoofEdge(windscreenMesh,nb);
+  const {point,rim,bow,corner,crown,door,foot}=earlyRoofEdge(windscreenMesh,nb,true);
   const {surface,strip,pane,rubber,group:rigid}=topSurfaces(glass,'MX-5 DHT',paint);
   const {surface:fit,group,pane:doorPane}=topSurfaces(glass,'MX-5',paint);
   group.name='NA/NB detachable hardtop';
   rigid.name='DHT';
   group.add(rigid);
-  const pivot=new T.Vector3(...windscreenMesh.header[0]).multiplyScalar(.001);
-  rigid.rotation.x=-pitch;
-  rigid.position.copy(pivot).sub(pivot.clone().applyQuaternion(rigid.quaternion));
   paint.side=T.DoubleSide;
 
-  const rows=[...crown(true),bow(754,6,-96.75)];
+  const rows=[...crown(),bow(754,0,-90.72561)];
   // Continue the outer facet back to the sloping edge of the glass.
   rows.at(-1)[4]=rim(-99.125,792);
   const lip=rows.map(row=>row.at(-1));
@@ -48,8 +45,8 @@ export function earlyDetachableTop(glass,paint,{windscreenMesh,fabricTop}){
     [lower[1],sill[1],sill[0],lower[0]],[lower[1],sill[2],sill[1]],
     ...[1,2,3,4].map(i=>[lower[i+1],sill[i+2],sill[i+1],lower[i]])
   ]);
-  const base=[rim(-372,608),...line([705.589,-352.105,885.033],[690.222,-337.851,1030.143],
-    [648.933,-326.057,1128.696],[559.048,-313.652,1217.665],[442.424,-304.442,1265.348],
+  const base=[rim(-362.97,598),...line([704.82,-350.42,884.997],[690.567,-338.067,1030.016],
+    [649.358,-326.493,1128.754],[559.048,-313.652,1217.665],[442.424,-304.442,1265.348],
     [257.459,-299.12,1288.68],[0,-298.427,1294.064])];
   const jamb=[lip[4],...corner,base[0]];
   const [a,b,c,d,e,f]=jamb;
@@ -61,21 +58,17 @@ export function earlyDetachableTop(glass,paint,{windscreenMesh,fabricTop}){
   ]);
 
   // Only the seals below the rigid part bridge to body-specific points.
-  const opening=[...lip.slice(0,4),...jamb].map(mount);
+  const opening=[...lip.slice(0,4),...jamb];
   fit('DHT door seals',rubber,strip(door,opening));
   fit('DHT door glass',doorPane,[[foot,...door.slice().reverse()]]);
-  if(nb){
-    const front=rows[0].slice(1),seated=front.map(mount);
-    fit('DHT header seal',rubber,[[rows[0][0],front[0],seated[0]],...strip(front,seated)]);
-  }
-  const hem=base.map(mount),skirt=hem.map(([x,y,z])=>[x*.998,y-24,z+2]);
-  fit('DHT base seal',rubber,[[door.at(-1),skirt[0],hem[0]],...strip(skirt,hem)]);
+  const skirt=base.map(([x,y,z])=>[x*.998,y-24,z+2]);
+  fit('DHT base seal',rubber,[[door.at(-1),skirt[0],base[0]],...strip(skirt,base)]);
   const chrome=new T.MeshStandardMaterial({color:0xbac1c8,metalness:.46,roughness:.32,side:T.DoubleSide});
   // The chrome cap folds over the sides of the catch all the way down
   // to the boot lid. Keep the front edge tucked into the painted flange.
-  const catchRow=(d,y)=>[point(422,y,d),point(470,y,d)].map(mount);
+  const catchRow=(d,y)=>[point(422,y,d),point(470,y,d)];
   const cap=[catchRow(1228,-295),catchRow(1282,-286),catchRow(1323,-296)];
-  const pad=cap.map(row=>row.map(([x,,z],i)=>[x+(i?5:-5),nb?883:836,z-3]));
+  const pad=cap.map(row=>row.map(([x,,z],i)=>[x+(i?5:-5),nb?883:851,z-3]));
   fit('DHT rear catches',chrome,[
     ...strip(cap[0],cap[1]),...strip(cap[1],cap[2]),
     ...strip(cap.map(r=>r[0]),pad.map(r=>r[0])),...strip(pad.map(r=>r[1]),cap.map(r=>r[1])),

@@ -426,21 +426,25 @@ export function buildPopups(parent,nose,paint,trim,lens){
     const edge=edgeCounts.get(key)??{a,b,count:0};edge.count++;edgeCounts.set(key,edge);
   }
   const boundary=[...edgeCounts.values()].filter(edge=>edge.count===1);
-  const centre=[0,0,0];
-  for(const i of new Set(boundary.flatMap(({a,b})=>[a,b])))
-    for(let axis=0;axis<3;axis++)centre[axis]+=vertices[i*3+axis];
-  const unique=new Set(boundary.flatMap(({a,b})=>[a,b])).size;
-  for(let axis=0;axis<3;axis++)centre[axis]/=unique;
-  const reveal=[];
+  // Offset in the actual cover plane. Each of the two lids has its own
+  // closed loop. Intersect adjacent offsets to keep a 5 mm reveal at the
+  // slanting front edge as well as the hinge, without gaps at the corners.
+  const point=i=>new T.Vector3().fromArray(vertices,3*i).multiplyScalar(.001);
+  const [a,b,c]=nose.cover.slice(0,3).map(point);
+  const normal=b.sub(a).cross(c.sub(a)).normalize();
+  const offsets=new Map(),reveal=[];
   for(const {a,b} of boundary){
-    const p=[0,1,2].map(axis=>vertices[a*3+axis]/1000);
-    const q=[0,1,2].map(axis=>vertices[b*3+axis]/1000);
-    const dx=(p[0]+q[0])/2-centre[0]/1000,dz=(p[2]+q[2])/2-centre[2]/1000;
-    const length=Math.hypot(dx,dz)||1,nx=dx/length,nz=dz/length;
-    const half=.0025,raise=.002;
-    const strip=(v,sign)=>[v[0]+nx*half*sign,v[1]+raise,v[2]+nz*half*sign];
-    carQuad(reveal,strip(p,1),strip(q,1),strip(q,-1),strip(p,-1));
+    const out=point(b).sub(point(a)).cross(normal).normalize();
+    for(const i of [a,b]){
+      const prev=offsets.get(i);
+      if(prev){
+        const scale=.0025/(1+prev.dot(out));
+        prev.add(out).multiplyScalar(scale);
+      }else offsets.set(i,out.clone());
+    }
   }
+  const rim=(i,sign)=>point(i).addScaledVector(normal,.001).addScaledVector(offsets.get(i),sign).toArray();
+  for(const {a,b} of boundary)carQuad(reveal,rim(a,1),rim(b,1),rim(b,-1),rim(a,-1));
   const seam=carFacets(parent,reveal,new T.MeshStandardMaterial({color:0x111820,roughness:.82}));
   seam.name='NA popup lid reveal';
   seam.castShadow=seam.receiveShadow=false;

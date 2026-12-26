@@ -14,18 +14,39 @@ export function earlySoftTop(cabin,glass,config,cloth,screen){
   // The two flaps run forward beside the seats, leaving the centre open.
   // Triangulate them separately so no triangle crosses the front notch.
   const [front,inside,outside,shoulder]=rows;
-  carQuad(lining,...front,shoulder[1],shoulder[0]);
+
   for(const side of [0,1]){
     const flap=[front[side],inside[side],outside[side],shoulder[side]];
     carQuad(points,...(side?flap:flap.reverse()));
   }
-  for(let i=4;i<rows.length;i++)carQuad(points,...rows[i-1],rows[i][1],rows[i][0]);
-  // Return the edge to the shelf so the folded cloth has a closed side.
+  // On the NA the folded bow stands proud of the flaps at either end.
+  // Keep the side returns down on the body, under the hardtop pillars.
+  if(config.foldBow){
+    const [z,x,y]=config.foldBow;
+    const bow=[[-x,y,z],[x,y,z]];
+    carQuad(points,...front,bow[1],bow[0]);
+    for(const i of [0,1]){
+      const rim=[front[i],shoulder[i],rows[4][i],rows[5][i]];
+      if(!i)rim.reverse();
+      for(let j=1;j<rim.length;j++)points.push(...rim[j-1],...rim[j],...bow[i]);
+    }
+    carQuad(points,...bow,rows[5][1],rows[5][0]);
+  }else{
+    carQuad(lining,...front,shoulder[1],shoulder[0]);
+    carQuad(points,...shoulder,rows[4][1],rows[4][0]);
+    carQuad(points,...rows[4],rows[5][1],rows[5][0]);
+  }
+  carQuad(points,...rows[5],rows[6][1],rows[6][0]);
+  // The dark lining folds inwards onto the shelf. On the NA it passes
+  // under the two bends instead of following the raised bow.
   const edge=[...rows.slice(2).map(row=>row[0]),...rows.slice(2).reverse().map(row=>row[1])];
-  const lower=([x,y,z])=>[x*.994,y-36,z+3];
-  for(let i=1;i<edge.length;i++){
-    const a=edge[i-1],b=edge[i];
-    carQuad(lining,a,b,lower(b),lower(a));
+  const lower=([x,y,z])=>[x*.994,y-(config.foldBow?45:36),z+3];
+  const ends=config.foldBow?[0,2,3,6,7,9]:edge.map((_,i)=>i);
+  for(let i=1;i<ends.length;i++){
+    const a=ends[i-1],b=ends[i],m=Math.floor((a+b)/2);
+    const left=lower(edge[a]),right=lower(edge[b]);
+    for(let j=a;j<b;j++)lining.push(...edge[j],...edge[j+1],...(j<m?left:right));
+    lining.push(...edge[m],...right,...left);
   }
   const folded=carFacets(stack,points.map(n=>n/1000),cloth);
   folded.name=config.series+' folded canvas';
@@ -36,17 +57,17 @@ export function earlySoftTop(cabin,glass,config,cloth,screen){
 
 function build(glass,{series,folds,hem:binding,landing},cloth,stack,screen){
   const na=series==='NA';
-  const belt=z=>na?768-.018*z:839-.022*z;
+  const belt=z=>na?786-.018*z:839-.022*z;
   const skinParts=topSurfaces(glass,series,cloth,belt,420,linkage);
   const {surface,strip,pane,rubber,tracks,group,pose}=skinParts;
   const name=s=>series+' '+s;
-  const {crown:sections,door,foot,corner,mount}=earlyRoofEdge(screen,!na);
-  const [header,front,...bows]=sections(false);
+  const {crown:sections,door,foot,corner}=earlyRoofEdge(screen,!na);
+  const [header,front,...bows]=sections();
   const rows=[header,...bows];
   // 1994 M Edition, 34.6–38.2 s. The front rail pauses after lifting,
   // passes through vertical and finishes with its inside facing up.
   // The oblique shot constrains timing, not absolute depths (mm).
-  const lift=na?0:65;
+  const lift=na?18:65;
   const path=new T.CatmullRomCurve3([
     [header[0][2],header[0][1],0],[-66,1371+lift,23],[-103,1380+lift,26],
     [-231,1465+lift,40],[-458,1550+lift,61],[-687,1505+lift,86],
@@ -108,8 +129,10 @@ function build(glass,{series,folds,hem:binding,landing},cloth,stack,screen){
   lining.name=name('canvas backing');
   group.add(lining);
   const lip=rows.map(r=>r.at(-1));
-  const [pivotZ,pivotX,pivotY]=folds[2];
-  const pivot=[pivotX,pivotY,pivotZ];
+  // The hinge stays on the deck. The folded flap tucks inside the DHT
+  // pillar and clears the lower seal.
+  const hem=binding.map(([z,x,y])=>[x,y,z]);
+  const [pivot,side,hip,heel,turn,outer,base]=hem;
   // The weatherstrip stays on the frame as the glass rolls down.
   function follow(p,anchor){
     const track=tracks.get(anchor);
@@ -124,12 +147,12 @@ function build(glass,{series,folds,hem:binding,landing},cloth,stack,screen){
     }
     return p;
   }
-  const bend=corner.map(p=>follow(mount(p),lip[3]));
+  const bend=corner.map(p=>follow(p,lip[3]));
   const opening=[lip[0],front.at(-1),...lip.slice(1,4),...bend,pivot];
   const seal=door.map((p,i)=>follow(p.slice(),opening[i]));
   // The stays pivot just behind the door and meet the foot of the
   // rounded jamb. The elbow folds down inside the sail, clear of the glass.
-  const anchor=[618,pivotY-48,pivotZ-36],elbow=[510,0,0],tip=[510,0,0];
+  const anchor=[618,pivot[1]-48,pivot[2]-36],elbow=[510,0,0],tip=[510,0,0];
   const reach=na?190:170;
   const moveTip=tracks.get(bend.at(-1));
   const rails=[anchor,elbow,tip].map(([x,y,z])=>[[x,y,z-10],[x,y,z+10]]);
@@ -162,8 +185,6 @@ function build(glass,{series,folds,hem:binding,landing},cloth,stack,screen){
   const rear=fabricWindow(skinParts,series,landing,end,deck);
   const [top,topMid,topEdge,sillEdge,sillMid,bottom]=rear.perimeter;
   const [mid,inner,bow,cornerBow,edge]=rows[4];
-  const hem=[pivot,...binding.map(([z,x,y])=>[x,y,z])];
-  const [,side,hip,heel,turn,outer,base]=hem;
   const jamb=[lip[3],...bend,pivot];
   // Two planes span the side. Turn the remaining panels around the
   // rear window instead of running each fold up to the door corner.
@@ -180,8 +201,16 @@ function build(glass,{series,folds,hem:binding,landing},cloth,stack,screen){
   // Same folded skin as the parked mesh, revealed beneath the last bow.
   const bed=stack.clone();
   group.add(bed);
+  const lastSpan=1/(path.points.length-1);
   function sample(t,down,u){
-    rear.release(u);
+    // Ease the inverted header into the well during the last span.
+    // A linear finish would leave the two ends above the folded cloth
+    // on the last frame before the parked mesh takes over.
+    if(na&&t>1-lastSpan){
+      const phase=1+(t-1)/lastSpan;
+      t+=lastSpan*phase*phase*(1-phase);
+    }
+    rear.release(u,t);
     // Even with the frame at rest the NA rear screen can move on its own.
     pose(t,down,u>0);
     bed.visible=t>.74;

@@ -807,7 +807,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   for(let i=1;i<deckEnd;i++){
     const [rightRear,leftRear]=sections[i-1], [rightFront,leftFront]=sections[i];
     if(shape.rearProfile&&i===1)continue;
-    if(i===rearArch||i===rearArch+1)continue;
+    if(i===rearArch||i===rearArch+1||(i===rearArch-1&&shape.roadsterFlank?.deckEnd))continue;
     if(insetNose&&i===sections.length-3){
       buildCowlPanel(vertices,shape,rightRear,rightFront);
     }else if(shape.cockpit&&rightRear[2]>=shape.cockpit[0]&&rightFront[2]<=shape.cockpit[1]){

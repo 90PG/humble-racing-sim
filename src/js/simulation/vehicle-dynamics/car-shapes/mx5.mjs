@@ -6,7 +6,7 @@ import {nc1Mesh,nc2Mesh,nc3Mesh} from '../nc-mesh.mjs';
 import {assembleND,ndUnderbody,spiritExhausts} from '../nd-parts.mjs';
 import {ndEarlyMesh} from '../nd-mesh.mjs';
 import {ndRFMesh,ndRFEarlyMesh} from '../nd-rf-mesh.mjs';
-import {naRear,naPull,naMirror,nbRear,nbPull,nbMirror,nbNose,nb1Apron,nb2Apron} from '../early-roadster-mesh.mjs';
+import {naRear,naRearFit,naPull,naMirror,nbRear,nbPull,nbMirror,nbNose,nb1Apron,nb2Apron} from '../early-roadster-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
 import {roadsterShape} from './shared.mjs';
 import {earlyRoadsterGlass} from './early-roadster-glass.mjs';
@@ -17,38 +17,38 @@ const naWindscreen=earlyRoadsterGlass(false),nbWindscreen=earlyRoadsterGlass(tru
 const na6Rear={...naRear,xyz:naRear.xyz.map((v,i)=>i%3===2?v-15:v)};
 
 function naRoadster(specV){
-  // 从后轴量到轮眉后脚 358.8 mm。灯口的斜率在轮眉后脚接到侧板。
-  const overhang=specV?1.544:1.559;
-  const run=overhang-1.4913;
-  const height=.84+run*(.84-.803)/(1.906692-1.544);
+  // 后围与侧板共用生成器导出的接缝截面，轮眉后脚距后轴 335 mm。
+  const {sections,deckCrown}=specV?naRearFit.na8:naRearFit.na6;
   return roadsterShape({
-    rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,headIntensity:.51,archGap:.07,
-    sill:.138,frontSill:.22,rearSill:.247,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
+    rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,headIntensity:.51,archGap:.058,
+    sill:.154,frontSill:.226,rearSill:.248,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
     // NA8 采用 Type II 的浅棕篷。各截面为 [纵向位置、半宽、离地高度]（mm）。
     roofColor:specV?0xbd9061:0x272a30,fabricTop:{series:'NA',
       // 俯视图基准 (284.35,133)，556 px / 3955 mm。从座椅后方沿外侧绕到车尾。
-      landing:821,folds:[[-721,619,793],[-573,619,791],[-573,702,783],[-880,696,807],
-        [-1050,650,848],[-1178,533,858],[-1235,280,854]],
-      // 合篷时布边沿钣金固定，收起的篷布厚度不决定密封条的高度。
-      hem:[[-935.02,691.17,811.44],[-1077.78,629.13,828.69],[-1162.09,560.37,841.19],
-        [-1217.25,457.63,849.57],[-1244.05,275.68,856.36],[-1244.05,0,856.36]]},
+      landing:786,folds:[[-721,619,851],[-573,619,811],[-573,696,803],[-895,696,830],
+        [-1051,639,868],[-1157,525,874],[-1235,280,874]],
+      // 收起的横梁把中段篷布顶高，两端向内折进硬顶的后柱下方。
+      foldBow:[-1030,525,906],
+      // 合篷时布边从固定铰点沿钣金延伸。收起的前角向内叠，避开硬顶后柱。
+      hem:[[-573,702.704,803],[-933.82,691.46,829.04],[-1077.3,627.93,845.7],[-1155.16,547.25,856.13],
+        [-1212.43,455.17,866.58],[-1245.21,276.22,871.63],[-1245.21,0,871.63]]},
     // 车肩截面按从内向外量的宽度比例、从上向下量的落差比例取点。
     // 门板中段微微下沉，向后轮拱抬升。门槛高度用米。
-    roadsterFlank:{pull:[-.59,naPull],mirror:naMirror,shoulder:naNose.shoulder,deckCrown:[.225,.85],
-      repeater:[.601,.529,6],door:[[.813,.465],[.815,.456],[.812,.447],[.787,.258],[.776,.238],[.764,.182]]},
+    roadsterFlank:{pull:[-.59,naPull],mirror:naMirror,shoulder:naNose.shoulder,
+      deckCrown,deckEnd:naRearFit.deckEnd,
+      repeater:[.638,.573,6],archSpan:.3525,returns:[naNose.returnSide,naRearFit.returnSide],
+      door:[[.814,.479,.87],[.815,.47,.886],[.812,.461,.90],[.787,.268,1.01],[.771,.24,1.016]]},
     cockpitStations:[-.893,.419],
-    sections:[[-overhang,.84,.69,.0539065],[-1.4913,height,.69,.0539065-.131*run],[-1.1325,.819,.69],[-.893,.803,.65,.018],
-      [-.59,.778,.65,.018],[-.13,.765,.65,.018],...naNose.sections],
+    sections:[...sections,[-1.1325,.834,.706],[-.893,.820,.67,.018],
+      [-.59,.797,.67,.018],[-.13,.785,.67,.018],...naNose.sections],
     rearMesh:specV?naRear:na6Rear,
     // 侧视截面取牌照槽旁的漆面，灯座、凹槽和后杠由同一段网格提供。
-    tail:{z:specV?-2.0035:-2.0185,bend:.605,
-      rows:[[.814793,.212406],[.804196,.165798],[.773313,.122704],[.745474,.105573],
-        [.514,.069],[.514,.031],[.464,0],[.395,.007],[.319,.045],[.247,.107]]},
-    frontIndicator:[.557,.535,1.811516],rearIndicator:[.64,.644,specV?-1.816431:-1.831431],
+    tail:{z:specV?-2.0035:-2.0185,bend:.605,rows:naRearFit.rows},
+    frontIndicator:[.557,.551,1.802238],rearIndicator:[.64,.66,specV?-1.744494:-1.759494],
     indicatorSize:[.082,.041],
-    bonnetMesh:naNose,nose:[1.9515,.142,.453],noseEdge:naNose.edge,
+    bonnetMesh:naNose,nose:[1.9515,.142,.467],noseEdge:naNose.edge,
     noseSideProfile:naNose.profile,
-    // NA6CE 与 NA8C 共用 1995 年开篷图中的风挡和 A 柱。
+    // NA6CE 和 NA8C 共用按原厂侧照、前后斜照校准的风挡和 A 柱。
     opening:.601,windscreenMesh:naWindscreen,seat:-.402,seatHeight:.408
   });
 }
@@ -64,9 +64,9 @@ function nbRoadster(facelift){
     // NB1 / NB2 俯视图：轴间中点 x=327，收篷从 x=445 延伸到 521，最宽处 y≈50…272。
     roofColor:0x272a30,fabricTop:{series:'NB',
       // 中央开口从 x=445 开始，两侧各有一段向前包至车门后缝 x=427。
-      landing:874,folds:[[-731,602,862],[-621,602,856],[-621,699,847],[-932,692,871],
+      landing:874,folds:[[-731,602,862],[-621,602,856],[-621,696,847],[-932,692,871],
         [-1069,634,903],[-1164,487,908],[-1205,235,901]],
-      hem:[[-966.59,678.73,871.08],[-1066.22,630.31,882.26],[-1141.08,546.02,893.2],
+      hem:[[-621,699,847],[-966.59,678.73,871.08],[-1066.22,630.31,882.26],[-1141.08,546.02,893.2],
         [-1184.82,438.53,899.77],[-1210.48,248.3,905.1],[-1210.48,0,905.1]]},
     roadsterFlank:{pull:[-.60,nbPull],mirror:nbMirror,shoulder:[[.445,.061],[.894,.51]],deckCrown:[.225,.901],
       repeater:[.699,.561,8],door:[[.811,.428],[.797,.367],[.777,.318],[.762,.285],[.748,.253]]},

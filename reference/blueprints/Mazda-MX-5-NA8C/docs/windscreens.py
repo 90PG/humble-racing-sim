@@ -1,7 +1,7 @@
 """python3 tools/blender-bg.py -t 2 --python-exit-code 1 -P reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py
 
 Open NA and NB windscreens. Millimetres from the axle midpoint, +Y up, +Z forward.
-The game registers both tracings onto a common pane in early-roadster-glass.mjs.
+One pane and header in local coordinates, two sets of mounting feet and returns.
 """
 import sys
 from pathlib import Path
@@ -28,48 +28,44 @@ def side_plane(foot, corner, sill):
 
 
 def windscreen(nb):
-    # Work from the centre of the cowl up the right post to the centre of
-    # the header. Outer is the paint crease, inner the return to the cabin.
+    # Work in the installed NA6/NA8 position. The two outlines previously
+    # met only after averaging in the renderer. Build the actual shared
+    # glazing here, before fitting the frame or checking for intersections.
+    def seat(points):
+        return [(x,y+33,z-42) for x,y,z in points] if nb else points
+
+    lower = seat([(0,855.0125,640.0605),(108.8475,852.9245,633.3545),(221.5485,850.629,626.5045),
+                  (324.7525,845.513,602.797),(447.45,839.9475,573.7625),(541.022,830.096,512.6085),
+                  (659.102,820.5305,428.6135)])
+    upper = seat([(0,1168.242,106.308),(175.0385,1162.611,102.195),(348.958,1147.415,86.414),
+                  (532.207,1121.989,57.705)])
+    posts = seat([(614.932,934.757,323.4945),(572.347,1031.894,185.1695)])
+    header = seat([(567.1385,1117.073,2.497),(540.189,1162.915,-17.939),(358.816,1187.853,10.879),
+                   (181.669,1201.6,30.082),(0,1207,35.165)])
     if nb:
-        lower = [(0,882.669,593.192),(106.802,880.048,584.548),(218.214,877.067,575.731),
-                 (320.262,871.264,549.727),(439.045,863.984,519.916),(536.276,852.764,466.162),
-                 (652.261,840.221,401.09)]
-        upper = [(0,1208.694,57.173),(170.845,1203.796,53.375),(339.411,1188.628,42.834),
-                 (511.822,1164.352,22.495)]
         outer = [(0,819.947,644.4),(233.52,819.473,621.207),(467.817,821.751,547.922),
                  (609.746,820.078,452.862),(692.402,807.224,385.082),(637.78,963.568,220.302),
-                 (567.413,1101.648,55.012),(549.751,1159.336,-33.884),(523.305,1198.321,-48.858),
-                 (343.438,1223.378,-27.112),(172.065,1235.324,-9.499),(0,1240,-5.162)]
+                 (567.413,1101.648,55.012),*header]
         foot, corner, sill = (663.424,824.46,336.625),(525.919,1149.531,-96.814),(658,838,6)
         side = side_plane(foot,corner,sill)
         inner = [(0,828,433),(612,826,370),foot,
                  side(954.545,186.851),side(1058.756,73.819),side(1137.291,-73.74),corner,
                  (338.772,1175.982,-73.815),(171.929,1192.222,-52.11),(0,1197.246,-47.429)]
         channel = side(838,-14)
-        posts = [(599.718,960.478,293.034),(558.621,1061.357,154.315)]
     else:
-        lower = [(0,813.356,644.929),(110.893,811.801,640.161),(224.883,810.191,635.278),
-                 (329.243,805.762,613.867),(455.855,801.911,585.609),(545.768,793.428,517.055),
-                 (665.943,786.84,414.137)]
-        upper = [(0,1113.666,113.376),(179.232,1107.322,108.957),(358.505,1092.375,88.089),
-                 (552.593,1065.503,50.866)]
-        outer = [(0,779.044,693.311),(238.214,778.983,678.446),(485.967,777.305,614.377),
-                 (625.965,774.076,483.918),(694.901,765.963,379.373),(660.211,912.196,207.44),
-                 (612.386,1001.635,87.007),(584.526,1060.81,-3.122),(557.073,1113.509,-29.02),
-                 (374.194,1138.328,6.87),(191.273,1153.876,27.663),(0,1160,33.492)]
-        foot, corner, sill = (649.17,775.049,329.434),(529.024,1064.112,-55.864),(674,769,65)
+        # NA: the side photos constrain the rake and top, the fitted cowl
+        # and door cap constrain the post and quarter-light feet separately.
+        outer = [(0,810,693),(238,809,678),(486,807,614),(626,801,484),
+                 (693.224,793.835,398.774),(636.079,952.772,242.648),(596.519,1042.723,114.796),*header]
+        foot, corner, sill = (676.539,796,345.097),(554.477,1098.367,-73.586),(676,787,40)
         side = side_plane(foot,corner,sill)
-        # Leave clearance over the rear edge of the sloping bonnet.
-        # These two points belong to the dashboard, not the common glass.
-        inner = [(0,782,404),(601,781,366),foot,
-                 side(877.975,191.902),side(970.887,75.712),side(1048.942,-38.192),corner,
-                 (355.51,1088.181,-21.495),(178.106,1102.945,-1.515),(0,1109.305,4.292)]
-        channel = side(769,44)
-        posts = [(630.146,895.036,311.955),(586.073,988.431,174.024)]
+        inner = [(0,804,418),(601,802,383),foot,
+                 side(924.71,201.735),side(1008.997,92.802),side(1095.465,-41.408),corner,
+                 (355.711,1146.318,-24.417),(178.027,1160.887,-4.49),(0,1167.028,1.212)]
+        channel = side(787,16)
 
-    # Sweep through two intermediate sections. The lower seal has additional
-    # points where it turns more sharply towards the posts in plan.
-    centres = [(1001,422),(1109,242)] if nb else [(912,469),(1015,290)]
+    # Two intermediate cross sections between the cowl and header.
+    centres = [(y,z) for x,y,z in seat([(0,963.5,466.5),(0,1069,287)])]
     rows = []
     for (y,z),(w,h,d) in zip(centres,posts,strict=True):
         rows.append([(w*j/3,y+(h-y)*(j/3)**2,z+(d-z)*(j/3)**2) for j in range(4)])
@@ -107,13 +103,14 @@ def windscreen(nb):
     # Advance the cowl first at the foot of the post. The opposite diagonal
     # pierces the NA inner return once both cars use the same pane.
     join(glass[:7],outer[:5],'a=a=ab=','trim')
-    join(glass[6:],outer[4:],'===b===','paint')
+    # Retain the NB post bevels as triangulated in the installed mesh.
+    join(glass[6:],outer[4:],'abababb===' if nb else '===b===','paint')
     join(outer[:5],inner[:3],'a=a=','trim')
-    join(outer[4:8],inner[2:6],'===','paint')
+    join(outer[4:8],inner[2:6],'==ab' if nb else '===','paint')
     # Two separate bevels where the header turns down into the post.
     skin.face('paint',outer[7],outer[8],inner[6])
     skin.face('paint',outer[7],inner[6],inner[5])
-    join(outer[8:],inner[6:],'===','paint')
+    join(outer[8:],inner[6:],'ababab' if nb else '===','paint')
     join(glass[:7],inner[:3],'aaa=a=','trim')
     join(glass[6:],inner[2:],'===b===','trim')
     skin.face('quarter',sill,foot,inner[3])
@@ -121,7 +118,7 @@ def windscreen(nb):
     skin.face('quarter',sill,inner[4],inner[5])
     skin.face('divider',sill,inner[5],corner)
     skin.face('divider',sill,corner,channel)
-    return skin, [round(n/1000,6) for n in (outer[-1][1],outer[7][0],outer[7][2])]
+    return skin, [round(n/1000,7) for n in (outer[-1][1],outer[7][0],outer[7][2])]
 
 
 def model(code):

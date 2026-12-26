@@ -2,6 +2,7 @@
 Run with tools/blender-bg.py --factory-startup --python-exit-code 1 --python <this file>.
 All dimensions in mm, +X left, +Y up, +Z forward from the axle midpoint.
 """
+import json
 from math import cos, sin, pi
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,21 +29,26 @@ def rear_wing(nb):
                   (626,stop+69,86), (702,stop+137,113)]
         rakes = [.14,.14,.125,.085,.04]
         weights = [1,1,1.009,1.023,1.064]
+        waist = half + slope*(station+axle)
+        joint, fall = -1640, 0
     else:
-        axle, half, belt, taper = 1132.5, 837.5, 690, .08
-        station, high, crown, slope = -1544, 840, 803, .131
+        axle, half, belt, taper = 1132.5, 837.5, 667, .08
+        station, high, crown, slope = -1544, 858, 826, .216
         bevel = [(0,0), (.40,.08), (.84,.52), (1,1)]
-        foot, sill = 514, 247
+        foot, sill = 530, 248
         stop = -2003.5 + 69 + (belt-foot)*.158
-        guides = [(0,stop,58), (256,stop,58), (481,stop+22,62),
-                  (605,stop+66,76), (699,stop+144,102)]
-        rakes = [.158,.158,.14,.08,.01]
-        weights = [1,1,1.011,1.028,1.075]
+        guides = [(0,stop,61), (256,stop,61), (439,stop+30,52),
+                  (553,stop+101,44), (630,stop+157,77)]
+        rakes = [.158,.158,.093,.058,.045]
+        weights = [1,1,1.102,1.094,1.338]
+        # The first 335 mm from the axle taper gently. Tighten the turn
+        # behind the wheel, carrying the lower belt into the lamp panel.
+        waist = half + taper*(belt-706) - 335*.117 + (station+axle+335)*slope
+        joint, fall = -1592, .134
 
     pitch = (high-crown)/(station-stop)
     deck = Y - high*W - pitch*(Z-station*W)
-    waist = half + slope*(station+axle)
-    guides.append((half+slope*(-1640+axle), -1640, high-pitch*(1640+station)-belt))
+    guides.append((waist+slope*(joint-station), joint, high+pitch*(joint-station)-belt))
     side = X - waist*W - slope*(Z-station*W) - taper*(Y-belt*W)
     base = np.array([waist+taper*(sill-belt), sill, station])
     planes = []
@@ -56,35 +62,47 @@ def rear_wing(nb):
     # linear on each panel. Adding a multiple of the joint plane preserves
     # its value on that joint, so every bevel meets the next in a straight
     # line and each four-sided patch is planar, including the last return.
-    depth = [Y - deck - belt*W]
+    cuts = [a-b for a,b in zip(planes,planes[1:])] + [Z-station*W]
+    # On NA the lid falls towards the wings on either side of the
+    # centre panel. Its crease lies on the first cut through the shoulder.
+    outer = deck + fall*cuts[0]/cuts[0][0]
+    decks = [deck] + [outer]*(len(planes)-1)
+    # The side bevels run inward by 1.04 mm per mm of drop. Solve the
+    # sloping lid and the inner edge of the shoulder at the same time.
+    belt_plane = side + taper*(Y-belt*W)
+    depth = [(Y - outer + fall*belt_plane - belt*W)/(1-1.04*fall)]
     for i in reversed(range(len(planes)-1)):
-        joint = planes[i]-planes[i+1]
+        joint = cuts[i]
         u,d,h = guides[i]
         p = (u,belt,d)
         k = (h-distance(depth[0], p))/distance(joint, p)
         depth.insert(0, depth[0]+k*joint)
-    cuts = [a-b for a,b in zip(planes,planes[1:])] + [Z-station*W]
     rows = []
     for u,v in bevel:
         k = (1-u)*1.04 + taper*(1-v)
-        rows.append([meet(face+k*r, deck+v*r, cut)
-                     for face,r,cut in zip(planes,depth,cuts)])
+        rows.append([meet(face+k*r, surface+(v-1.04*fall*u)*r, cut)
+                     for face,r,cut,surface in zip(planes,depth,cuts,decks)])
     bottom = [meet(face,Y-foot*W,cut) for face,cut in zip(planes,cuts)]
-    return rows, bottom, side, base
+    deck_end = meet(deck,cuts[0],cuts[-1]) if not nb else None
+    return rows, bottom, side, base, deck_end
 
 
-def boot(skin, nb, rows):
+def boot(skin, nb, rows, deck_end):
     # The outer two folds turn gradually into the quarter panel. Do not
     # triangulate across the corner from a single point on the inner lid.
     lid = rows[0]
-    skin.face('paint', *lid, *map(mirror,reversed(lid)), full=True)
+    if nb:
+        skin.face('paint', *lid, *map(mirror,reversed(lid)), full=True)
+    else:
+        skin.paint(*lid,deck_end)
+        bridge(skin,lid[0],deck_end)
     for i,(a,b) in enumerate(zip(rows, rows[1:])):
         for j in range(1,len(a)):
             skin.paint(a[j-1], a[j], b[j], b[j-1])
         if i < 2:
             bridge(skin,a[0],b[0])
     # A short separate brake light in the turned edge of the lid.
-    y = 818 if nb else 760
+    y = 818 if nb else 775
     radius = 77 if nb else 81
     a,b = rows[2][0],rows[3][0]
     def point(u,h):
@@ -101,8 +119,8 @@ def number_plate(skin, nb, a, b):
         corners = [(279,757), (290,748), (274,589), (250,569)]
         centre, depth = 663, -1864
     else:
-        corners = [(193,716), (204,708), (201,540), (187,523)]
-        centre, depth = 619, -1867
+        corners = [(193,732), (204,724), (201,556), (187,539)]
+        centre, depth = 635, -1867
     edge = [np.array([u,h,a[2]+(h-a[1])*(b[2]-a[2])/(b[1]-a[1])]) for u,h in corners]
     opening(skin,a,b,edge)
     # Project towards one point so that the rearmost plane can be vertical
@@ -127,8 +145,8 @@ def lights(skin, nb, top, bottom):
         upper = [(383,709),(397,736),(424,752),(457,763),(646,771),(693,760),(727,735),(742,699)]
         lower = [(383,657),(395,631),(425,613),(460,606),(670,604),(711,615),(735,640),(742,671)]
     else:
-        upper = [(348,652),(360,683),(384,705),(419,715),(618,713),(659,701),(685,675),(698,642)]
-        lower = [(348,626),(360,595),(384,574),(419,565),(632,566),(664,577),(686,600),(698,619)]
+        upper = [(348,669),(360,700),(384,722),(419,731),(608,728),(647,711),(674,682),(681,657)]
+        lower = [(348,644),(361,613),(392,586),(607,584),(649,596),(674,616),(681,639)]
     lens(skin,top,bottom,upper,lower,'tail')
 
 
@@ -142,16 +160,20 @@ def bumper(nb, seat, side, base):
         scale = [1,1,.95,.94,1.08]
     else:
         rear = -2003.5
-        stations = [(514,31),(464,0),(395,7),(319,45),(247,107)]
-        plan = [(0,0),(153,0),(398,25),(591,77),(694,175),(753,306)]
-        scale = [1,1,.97,.94,1.08]
+        stations = [(530,31),(478,0),(405,8),(338,49),(265,114)]
+        plan = [(0,0),(153,0),(378,29),(602,104),(674,182),(747,329)]
+        scale = [1,1,1.08,1.28,1.57]
     planes = []
     for (u,d),(v,e) in zip(plan,plan[1:]):
         planes.append((X-u*W)*((e-d)/(v-u)) + (rear+d)*W - Z)
     turn = -distance(planes[-1],seat[-2])/stations[0][1]
     last,depth = stations[-1]
-    slope = (base[1]-last)/(base[2]-rear-depth)
-    floor = Y-base[1]*W-slope*(Z-base[2]*W)
+    # Lift the outer returns above the centre of the apron. The outboard
+    # lower edge remains on a plane through the heel of the wheel arch.
+    inset, rise = (0,0) if nb else (46,.113)
+    base[0] -= inset
+    pitch = (base[1]-last-rise*(base[0]-plan[1][0]))/(base[2]-rear-depth)
+    floor = Y-last*W-rise*(X-plan[1][0]*W)-pitch*(Z-(rear+depth)*W)
     rows = []
     for i,(h,d) in enumerate(stations):
         section = [face+d*k*W for face,k in zip(planes,scale)]
@@ -166,7 +188,10 @@ def bumper(nb, seat, side, base):
             level = floor
         else:
             level = Y-h*W
-        cuts = [a-b for a,b in zip(section,section[1:])]+[side]
+        outside = side
+        if not nb and h < 405:
+            outside = side - (Y-405*W)*(inset/(405-base[1]))
+        cuts = [a-b for a,b in zip(section,section[1:])]+[outside]
         row = [meet(a,b,level) for a,b in zip(section,cuts)]
         assert all(p[0]<q[0] for p,q in zip(row,row[1:]))
         rows.append(row)
@@ -180,7 +205,7 @@ def tailpipe(skin, nb, rear, rows, base):
     if nb:
         x,y,radius,bore,gap,tip,root = -512,257,40,34.5,65,112,270
     else:
-        x,y,radius,bore,gap,tip,root = -505,259,32,27,56,96,211
+        x,y,radius,bore,gap,tip,root = -505,267,32,27,56,96,211
     upper,lower = rows[-2:]
     a,c = upper[1:3]
     b,d = lower[1:3]
@@ -202,8 +227,21 @@ def tailpipe(skin, nb, rear, rows, base):
     # Only the two returns outside the pipe are painted. Even at road
     # level, the sloping floor must read separately from the bumper.
     skin.paint(*lower[2:],base)
-    skin.face('floor',mirror(b),arch[0],reveal[0],back[0],back[5],reveal[5],arch[-1],
-              mirror(lower[2]),mirror(base),base,*reversed(lower[:3]),mirror(start),full=True)
+    if nb:
+        skin.face('floor',mirror(b),arch[0],reveal[0],back[0],back[5],reveal[5],arch[-1],
+                  mirror(d),mirror(base),base,d,b,start,mirror(start),full=True)
+    else:
+        bridge(skin,start,base,'floor')
+        skin.face('floor',start,b,d,base,full=True)
+        # The sloping outer returns meet a flat centre section. Keep the
+        # pipe cut-out on its own side of that crease.
+        inner,near,far,heel = map(mirror,(start,b,d,base))
+        skin.face('floor',inner,near,arch[0],full=True)
+        skin.face('floor',inner,arch[0],reveal[0],full=True)
+        skin.face('floor',inner,reveal[0],heel,full=True)
+        rim = [reveal[0],back[0],back[5],reveal[5],arch[-1],far]
+        for left,right in zip(rim,rim[1:]):
+            skin.face('floor',heel,left,right,full=True)
     for i in range(5):
         skin.face('trim',arch[i],reveal[i],reveal[i+1],arch[i+1],full=True)
         skin.face('trim',reveal[i],back[i],back[i+1],reveal[i+1],full=True)
@@ -217,27 +255,58 @@ def tailpipe(skin, nb, rear, rows, base):
 
 def rear_clip(nb):
     skin = Skin()
-    rows,seat,side,base = rear_wing(nb)
-    boot(skin,nb,rows)
+    rows,seat,side,base,deck_end = rear_wing(nb)
+    boot(skin,nb,rows,deck_end)
     number_plate(skin,nb,rows[-1][0],seat[0])
     lights(skin,nb,rows[-1][:-1],seat[:-1])
     rear,apron = bumper(nb,seat,side,base)
     # One continuous horizontal shelf, ending on each side of the lamp.
     skin.face('paint',*seat[:-1],*reversed(apron[0][:-1]),
               *map(mirror,apron[0][:-1]),*map(mirror,reversed(seat[:-1])),full=True)
-    skin.paint(*rows[-1][-2:],base,*[r[-1] for r in reversed(apron)])
+    if nb:
+        skin.paint(*rows[-1][-2:],base,*[r[-1] for r in reversed(apron)])
+    else:
+        turn = meet(side,Y-405*W,Z-base[2]*W)
+        skin.paint(*rows[-1][-2:],turn,*[r[-1] for r in reversed(apron[:3])])
+        skin.paint(turn,base,*[r[-1] for r in reversed(apron[2:])])
     for i,(a,b) in enumerate(zip(apron,apron[1:])):
         bridge(skin,a[0],b[0])
         for j in range(1,len(a)):
             if i != len(apron)-2 or j != 2:
                 skin.paint(a[j-1],a[j],b[j],b[j-1])
     # The rear reflector is on the return below the bumper seam.
-    z,h = (-1600,479) if nb else (-1609,435)
-    outline = [(-55,0),(-44,16),(44,16),(55,0),(44,-16),(-44,-16)]
+    z,h = (-1600,479) if nb else (-1604,465)
+    w,h2 = (55,16) if nb else (62,20)
+    outline = [(-w,0),(-w+11,h2),(w-11,h2),(w,0),(w-11,-h2),(-w+11,-h2)]
     patch = [meet(side-1.6*W,Y-(h+y)*W,Z-(z+d)*W) for d,y in outline]
     skin.face('reflector',*patch)
     tailpipe(skin,nb,rear,apron,base)
-    return skin
+    fit = None if nb else na_join(rows,seat,apron,base,deck_end,rear)
+    return skin,fit
+
+
+def na_join(rows, seat, apron, base, deck_end, rear):
+    """Continue the actual rear planes to the arch in both wheelbase-centred shells."""
+    prev,edge = rows[0][-2:]
+    x,h,z = edge
+    width,belt,_ = rows[-1][-1]
+    side = (width-rows[-1][-2][0])/(z-rows[-1][-2][2])
+    inset = 837.5 + .08*(belt-706) - width
+    slope = (h-prev[1])/(z-prev[2])
+    fall = (deck_end[1]-h)/(x-deck_end[0])
+    grade = slope+fall*(x-prev[0])/(z-prev[2])
+    def metres(*values):
+        return [round(float(v)/1000,8) for v in values]
+    def fit(shift):
+        # Only the rear clip shifts 15 mm on the NA6. Arch and axle stay put.
+        end = z-shift
+        run = -1467.5-end
+        ridge = deck_end[0]+(grade*(-1132.5-end)-(865-deck_end[1]))/fall
+        return dict(deckCrown=metres(ridge,865),sections=[
+            metres(end,h,belt,inset),metres(-1467.5,h+run*slope,belt,inset-run*side)])
+    return dict(na8=fit(0),na6=fit(15),deckEnd=metres(*deck_end[:2]),
+                returnSide=metres(405,width+.08*(base[1]-belt)-base[0]),
+                rows=[metres(row[0][1],row[0][2]-rear) for row in [*rows,seat,*apron]])
 
 
 def pulls(scene,nb):
@@ -251,9 +320,9 @@ def pulls(scene,nb):
         contour = [(-78,0),(-69,28),(31,26),(67,8),
                    (78,-15),(65,-28),(-60,-28),(-78,-18)]
     else:
-        stations = [(-590,778),(-130,765)]
-        width,level,u,v = 816.3,650,.84,.52
-        centre,height = -486,673
+        stations = [(-590,797),(-130,785)]
+        width,level,u,v = 816.62,670,.84,.52
+        centre,height = -472,696
         contour = [(-64,0),(-50,20),(49,20),(64,0),(50,-20),(-51,-20)]
 
     def point(z,y):
@@ -285,10 +354,10 @@ def mirrors(scene,nb):
                 (88,29),(93,-11),(66,-41),(-51,-44)]
         offset = [-48,-61,16]
     else:
-        centre,level,back = 836,851,53
+        centre,level,back = 826,885,18
         loop = [(-83,-13),(-75,27),(-43,47),(44,49),
                 (79,29),(83,-3),(55,-39),(-49,-42)]
-        offset = [-41,-80,14]
+        offset = [-35,-91,14]
     rear = [np.array([centre+x,level+h,back-.35*x+.08*h]) for x,h in loop]
     focus = np.array([centre-17,level+10,back+273])
     front = [p+.314*(focus-p) for p in rear]
@@ -314,7 +383,10 @@ def build(nb):
                    rear=(139,183,236/1.675),top=(284.35,133,556/3.955)))
     scene,refs = scene_for(SimpleNamespace(code=code,images=images,views='open RS / V Special'),folder)
     name = 'nbRear' if nb else 'naRear'
-    data = export(scene,name,rear_clip(nb),-1516 if nb else -1544)
+    skin,fit = rear_clip(nb)
+    data = export(scene,name,skin,-1516 if nb else -1544)
+    if fit:
+        data += 'export const naRearFit='+json.dumps(fit,separators=(',',':'))+';\n'
     data += pulls(scene,nb)+mirrors(scene,nb)
     if nb:
         sys.path.insert(0,str(folder/"docs"))

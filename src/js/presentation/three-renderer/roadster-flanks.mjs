@@ -5,10 +5,17 @@ import {carBodySideWidth,wheelWell} from './car-profiles.mjs';
 
 // The rear elevation sees the high centre of the deck. The weatherstrip
 // sits on the lower outboard edges, above the rear wheel shoulders.
-export function buildRoadsterDeck(paint,{deckCrown:[x,h]},sections,axle){
+export function buildRoadsterDeck(paint,{deckCrown:[x,h],deckEnd},sections,axle){
   const [tail,arch,seat]=sections.slice(axle-1,axle+2);
   const z=arch[0][2],right=[x,h,z],left=[-x,h,z];
-  carQuad(paint,tail[0],tail[1],left,right);
+  if(deckEnd){
+    // Continue the crease at each side of the NA boot lid to the
+    // generated rear clip. The flanking quads share its cross slope.
+    const end=sections[axle-2],rearRight=[...deckEnd,end[0][2]],rearLeft=[-rearRight[0],rearRight[1],rearRight[2]];
+    carQuad(paint,rearRight,rearLeft,left,right);
+    carQuad(paint,right,tail[0],end[0],rearRight);
+    carQuad(paint,left,rearLeft,end[1],tail[1]);
+  }else carQuad(paint,tail[0],tail[1],left,right);
   carQuad(paint,right,left,seat[1],seat[0]);
   for(const [a,b] of [[tail,arch],[arch,seat]]){
     paint.push(...a[0],...right,...b[0],...a[1],...b[1],...left);
@@ -27,7 +34,7 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
   function lineArch(opening,inside,crown){
     // The fender ends at the wheel opening. The liner shares that edge.
     // A turned tyre needs the full height behind both shoulders of the arch.
-    const a=opening[0],b=opening.at(-1),peak=opening[crown][1];
+    const a=opening[0],b=opening.at(-1),peak=flank.returns?Math.max(...opening.map(p=>p[1]))+.01:opening[crown][1];
     // Turn the feet of the liner into the floor, clear of the tyre.
     const near=[inside,a[1],a[2]-.012],far=[inside,b[1],b[2]+.012];
     const top=[inside,peak,a[2]],back=[inside,peak,b[2]];
@@ -53,11 +60,11 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const {radius,reach,inside}=wheelWell(spec,front?0:1);
     const hub=radius-(spec.rideLift||0),rise=radius+(shape.archGap??.052);
     const span=Math.max(rise,reach+shape.archMargin);
-    const extent=Math.min(Math.abs(tip[2]-z)-.005,span);
-    const kneeZ=z-sign*extent*.975;
-    const rocker=flank.door.map(([x,y])=>[x,y,kneeZ]);
-    rocker.push([carBodySideWidth(width,high,sill,sideTaper)-shape.rockerInset,sill,kneeZ]);
-    const knee=rocker[0];
+    const extent=flank.archSpan??Math.min(Math.abs(tip[2]-z)-.005,span);
+    const at=u=>z-sign*extent*u;
+    const rocker=flank.door.map(([x,y,u=.975])=>[x,y,at(u)]);
+    rocker.push([carBodySideWidth(width,high,sill,sideTaper)-shape.rockerInset,sill,rocker.at(-1)[2]]);
+    const knee=rocker[0],kneeZ=knee[2];
 
     // The inner wing goes through the belt, the door corner and the arch foot.
     // Intersect it with the outer wing at the crown of the wheel opening.
@@ -68,11 +75,19 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const outerSweep=(end[0]-width-sideTaper*(end[1]-high))/(end[2]-z);
     const inner=(y,d)=>[width+rake*(y-high)+sweep*(d-z),y,d];
     if(front){
-      // The side repeater sits behind the crease on NA, ahead of it on NB.
-      // Sample that panel so both generations keep the same 1.6 mm stand-off.
-      const [d,h,n]=flank.repeater;
+      // The NA repeater straddles the fender/door crease. Put two
+      // vertices on its intersection with the circle. The triangle fan
+      // then hinges on this chord, with 1.6 mm clearance on both planes.
+      const [d,h,n]=flank.repeater,r=.024;
+      const slope=(door[2]-kneeZ)/(door[1]-knee[1]);
+      const offset=(kneeZ+slope*(h-knee[1])-d)/Math.hypot(1,slope);
+      const cut=Math.abs(offset)<r?Math.asin(offset/r):null;
       const row=Array.from({length:n},(_,i)=>{
-        const a=i*2*Math.PI/n,y=h+.024*Math.cos(a),s=d+.024*Math.sin(a);
+        let a=i*2*Math.PI/n;
+        // For an even ring, vertices 0 and n/2 lie on the chord.
+        // Space the intervening vertices evenly on each circular arc.
+        if(cut!==null)a+=Math.atan(slope)+cut*(Math.abs(4*i/n-2)-1);
+        const y=h+r*Math.cos(a),s=d+r*Math.sin(a);
         const t=(y-knee[1])/(door[1]-knee[1]);
         const x=s>lerp(kneeZ,door[2],t)?inner(y,s)[0]:lerp(knee[0],door[0],t);
         return [x+.0016,y,s];
@@ -81,7 +96,41 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
         ...mirror(row[0]),...mirror(row[i]),...mirror(row[i-1]));
     }
     const crown=hub+rise;
-    const join=inner(crown,z+(sideTaper-rake)*(crown-high)/(sweep-outerSweep));
+    const tilt=(sideTaper-rake)/(sweep-outerSweep);
+    if(flank.returns){
+      // The crease crosses the wheel opening beside its summit. Intersect
+      // z - zAxle = tilt * (y - high) with the elliptical arch so that
+      // both halves share a vertex without flattening the top.
+      const k=tilt*rise/extent,b=(high-hub)/rise;
+      const h=hub+rise*(k*k*b+Math.sqrt(1+k*k*(1-b*b)))/(1+k*k);
+      const join=inner(h,z+tilt*(h-high));
+      const crest=inner(hub+.862*rise,at(.536)),corner=inner(hub+.698*rise,at(.735));
+      panel([...(front?belt.slice(cowl,index+1):[door,wing]),join,crest,corner,knee]);
+      const [level,inset]=flank.returns[front?0:1];
+      const peak=sidePoint([z,crown]),brow=sidePoint([at(-.25),hub+.975*rise]);
+      const arc=sidePoint([at(-.79),hub+.642*rise]);
+      const lip=sidePoint([front?end[2]:at(-.48),hub+.882*rise]);
+      const turn=sidePoint([z+sign*.335,level]);
+      const bend=sidePoint([tip[2],level]);
+      const foot=sidePoint([at(-1.01),low]);
+      base[0]-=inset;
+      foot[0]-=inset;
+      if(front){
+        panel([wing,end,lip,brow,peak,join]);
+        panel([end,tip,bend,turn,arc,lip]);
+      }else{
+        panel([wing,end,turn,arc,lip,brow,peak,join]);
+        panel([end,tip,bend,turn]);
+      }
+      panel([bend,base,foot,turn]);
+      const opening=[...rocker.slice().reverse(),corner,crest,join,peak,brow,lip,arc,turn,foot];
+      if(front)opening.reverse();
+      lineArch(opening,inside,opening.indexOf(peak));
+      if(front)floor(foot,base);
+      else floor(base,foot);
+      return rocker;
+    }
+    const join=inner(crown,z+tilt*(crown-high));
     // The crease crosses the crown off centre. Preserve that intersection
     // while keeping both ends of the flat centred over the wheel.
     const halfCrown=.27*extent,diagonal=.745;
@@ -96,24 +145,9 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
       sidePoint([z+sign*extent,hub+.30*rise]),
       sidePoint([z+sign*extent,low])
     ];
-    if(front&&end!==tip){
-      // NA bonnet has a second plane forward of the axle.
-      const [a,b]=outer,d=end[2];
-      const split=sidePoint([d,lerp(a[1],b[1],(d-a[2])/(b[2]-a[2]))]);
-      panel([wing,end,split,a,join]);
-      panel([end,tip,base,...outer.slice(1).reverse(),split]);
-      outer.splice(1,0,split);
-    }else if(!front&&Math.abs(end[2]-outer[2][2])<1e-6){
-      // The longer NA6 overhang changes the sweep here. End the two
-      // panels on the same vertical edge above the foot of the wheel arch.
-      const [a,b,c,d]=outer;
-      panel([wing,end,c,b,a,join]);
-      panel([end,tip,base,d,c]);
-    }else{
-      // The extra NB shoulder section ends on the straight rear belt.
-      const rail=front?[wing,tip]:belt.slice(0,index+1).reverse();
-      panel([...rail,base,...outer.slice().reverse(),join]);
-    }
+    // The extra NB shoulder section ends on the straight rear belt.
+    const rail=front?[wing,tip]:belt.slice(0,index+1).reverse();
+    panel([...rail,base,...outer.slice().reverse(),join]);
 
     const opening=[...rocker.slice().reverse(),corner,crest,join,...outer];
     if(front)opening.reverse();

@@ -4,7 +4,7 @@ import {ease} from './soft-top.mjs';
 // Half outlines measured in the inclined plane of the window, from the
 // centre out and back. The NA vinyl has a long straight lower edge. The
 // smaller NB heated glass has a rising sill and much larger lower radii.
-const vinyl=[[0,394],[199,392],[333,386],[370,377],[396,359],[413,336],[423,310],
+const vinyl=[[0,400],[199,398],[333,392],[370,383],[396,365],[413,342],[423,316],
   [471,70],[469,51],[459,33],[443,23],[417,18],[262,15],[0,14]];
 const heated=[[0,336],[156,334],[275,328],[313,322],[347,309],[367,282],[383,235],
   [415,114],[417,92],[412,71],[396,52],[372,39],[332,31],[207,20],[0,14]];
@@ -44,9 +44,9 @@ function demister(surface,strip,point){
 
 export function fabricWindow({tracks,surface,strip,pane,rubber,cloth},series,landing,end,deck){
   const na=series==='NA',outline=na?vinyl:heated;
-  const pitch=na?.64:.62,origin=na?-1190:-1144,sill=na?885:956;
+  const pitch=na?.617:.62,origin=na?-1110:-1144,sill=na?897:956;
   let baseY,baseZ,rise,run;
-  function release(u){
+  function release(u,travel=0){
     // The NB glass lies flat on the shelf while the bows are still up.
     // Lower it into the well only as the header comes down on top of it.
     const tilt=na?u:ease(u/.56),stow=na?u:ease((u-.54)/.46);
@@ -54,6 +54,9 @@ export function fabricWindow({tracks,surface,strip,pane,rubber,cloth},series,lan
     rise=Math.sin(angle);
     run=Math.cos(angle);
     baseY=sill+(deck+17-sill)*tilt-42*stow;
+    // The unzipped vinyl first rests on the shelf. The bows then push
+    // it down into the well, below the inverted header.
+    if(na)baseY+=(landing-90-baseY)*ease((travel-.58)/.42);
     baseZ=origin+(end+34-origin)*tilt-34*stow;
   }
   release(0);
@@ -79,7 +82,7 @@ export function fabricWindow({tracks,surface,strip,pane,rubber,cloth},series,lan
   // The six outer points are shared with the panels on the other side
   // of the seam. Keep these on the cloth when the vinyl is released.
   const seam=na?[
-    [0,438],[210,431.102],[477.26,398.91],[496,45.75],[422,-5.885],[0,-5.885]
+    [0,451.976],[210,441.785],[501.764,389.871],[529.165,-14],[454.336,6],[0,6]
   ]:[
     [0,413],[210,400.612],[507.95,336.17],[475.15,38.52],[373,-11.54],[0,-11.54]
   ];

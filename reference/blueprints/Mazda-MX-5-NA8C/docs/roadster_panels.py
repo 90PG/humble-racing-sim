@@ -195,7 +195,10 @@ def mouth(skin, panels, profile, depth, paint='paint', fog=()):
                     continue
                 t = cross(a-p,b-a)/det
                 u = cross(a-p,q-p)/det
-                if 0 < t < 1 and 0 <= u <= 1:
+                # A crease can end exactly at a vertex of the intake.
+                # Include either endpoint even if u rounds just outside
+                # the segment. Coincident cuts are merged by key() below.
+                if 0 < t < 1 and -1e-9 <= u <= 1+1e-9:
                     splits.append(t)
             points = [p+t*(q-p) for t in sorted(splits)]
             for a,b in zip(points,points[1:]):
