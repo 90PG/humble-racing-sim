@@ -140,12 +140,12 @@ async function run(width, height, lang) {
     await shot('va');
     const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
     await input(home).fill('MX5');
-    await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc',...ndIds]);
+    await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht',...ndIds]);
     await shot('mx5');
-    await open(home,'nc',['nc1','nc2','nc']);
+    await open(home,'nc',['nc1','nc2','nc','nc1rht','nc2rht','nc3rht']);
     await click(popup.locator('.variant-close'));
     await input(home).fill('NC2');
-    await result(home,['nc2']);
+    await result(home,['nc2','nc2rht']);
     await input(home).fill('NA');
     await result(home,['na6','na8']);
     await open(home,'na',['na6','na8']);

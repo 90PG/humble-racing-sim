@@ -230,6 +230,30 @@ function selectDriveSection(key){
   $('wheel-controls').classList.toggle('hidden',key!=='wheels');
   box.closest('.car-scroll').scrollTop=0;
 }
+function hardtopControls(type){
+  if(!CAR_SHAPES[type].softTop)return '';
+  const fitted=settings.appearance[type]?.dht===true;
+  return `<div class="row"><label>${t('dht.title')}</label><div class="seg">${[false,true].map(on=>
+    `<button type="button" data-dht="${Number(on)}" class="${fitted===on?'on':''}" aria-pressed="${fitted===on}">${t(on?'dht.fit':'dht.remove')}</button>`).join('')}</div></div>`;
+}
+function changeHardtop(type,on){
+  if(!CAR_SHAPES[type].softTop||on===(settings.appearance[type]?.dht===true))return;
+  const parts=settings.appearance[type]??={};
+  if(on)parts.dht=true;
+  else delete parts.dht;
+  if(!Object.keys(parts).length)delete settings.appearance[type];
+  for(const car of [game.car,game.ghost])car?.syncHardtop(type);
+  for(const b of document.querySelectorAll('#car-detail [data-dht]')){
+    const active=(b.dataset.dht==='1')===on;
+    b.classList.toggle('on',active);
+    b.setAttribute('aria-pressed',String(active));
+  }
+  saveSettings();
+  syncRoofButton();
+  spinDirty=true;
+  updateWheelPreview(type);
+  refreshGaragePortraits(type);
+}
 function renderCarDetail(tt){
   const sp=CAR_SPECS[tt],tag=tOr('car.'+tt+'.tag',sp.tag),box=$('car-detail'),dec=t('garage.dec'),inc=t('garage.inc'),stock=t('garage.stock'),packSfx=t('garage.packSuffix');
   carDetailType=tt;
@@ -273,7 +297,7 @@ function renderCarDetail(tt){
   // 缩放直接在同一块画布里探索细节，没有单独的"轮毂特写"静态图；WebGL 不可用才露侧视图回退。
   if(sp.bicycle){
     box.innerHTML=`<div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><p>${t(isTouch?'mtb.touchHelp':'mtb.help')}</p></div>`;
-  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><canvas id="car-spin" data-view="side"></canvas><img data-view="side" alt="${tag}" hidden></div><div id="wheel-controls"></div></div><div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${liveryRow}${wingControls(tt)}${stripesControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}</div>`;
+  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><canvas id="car-spin" data-view="side"></canvas><img data-view="side" alt="${tag}" hidden></div><div id="wheel-controls"></div></div><div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${liveryRow}${hardtopControls(tt)}${wingControls(tt)}${stripesControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}</div>`;
   if(driveGarage&&!sp.bicycle){
     const tabs=document.createElement('div');
     tabs.className='seg drive-sections';
@@ -432,6 +456,8 @@ function bindCarDetail(){
     }
     const liveryChip=e.target.closest('#bus-livery [data-livery]');
     if(liveryChip&&carDetailType){setBusLivery(carDetailType,liveryChip.dataset.livery);return}
+    const hardtop=e.target.closest('[data-dht]');
+    if(hardtop&&carDetailType){changeHardtop(carDetailType,hardtop.dataset.dht==='1');return}
     const stripesChip=e.target.closest('[data-stripes]');
     if(stripesChip&&carDetailType){changeStripes(carDetailType,stripesChip.dataset.stripes==='1');return}
     const wingButton=e.target.closest('[data-wing-style],[data-wing-remove],[data-wing-reset]');

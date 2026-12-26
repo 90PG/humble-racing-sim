@@ -134,3 +134,11 @@ test('controller profiles, curves and explicit unbinding survive reload',()=>{
     assert.deepEqual(restored[k],saved[k]);
   assert.equal(restored.padBindings.camera,null);
 });
+
+test('detachable hardtop is a per-car option on soft-top NC roadsters',()=>{
+  const input={appearance:{nc1:{dht:true,wing:'street'},nc2:{dht:false},nc:{dht:true},
+    na6:{dht:true},nb8:{dht:true},nc1rht:{dht:true},nc2rht:{dht:true},nc3rht:{dht:true},nd:{dht:true}}};
+  const saved=settingsForSave(resolveSettings(input,options));
+  const restored=resolveSettings(saved,options);
+  assert.deepEqual(restored.appearance,{nc1:{dht:true,wing:'street'},nc:{dht:true}});
+});
