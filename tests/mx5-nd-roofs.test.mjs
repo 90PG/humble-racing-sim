@@ -98,7 +98,8 @@ test('ND boot lids have a single centre plane and a separate plane on each shoul
     shell.updateMatrixWorld(true);
     function sample(x,d){
       ray.ray.origin.set(x,2,-d);
-      const [hit]=ray.intersectObject(shell,true);
+      // Measure the sheet metal beneath removable vinyl and the ducktail.
+      const [hit]=ray.intersectObjects(shell.children.filter(o=>!o.userData.stripe&&o.name!=='Factory rear wing'),true);
       assert.ok(hit?.object.material.color===paint.color,id+' lid at '+[x,d]);
       return hit.face.normal;
     }
@@ -310,7 +311,7 @@ test('ND clears the hoops and wings, RF panels and links clear the lid and pocke
   }
   // Each roof's mounting geometry is shared by all its years.
   const car=makeCar('nd315');
-  for(const id of ['nd315','nd3rf']){
+  for(const id of ['nd315','nd','nd12r','nd3rf']){
     car.setType(id);
     const model=car.models[id],top=car.softTop;
     const cabin=model.shell.getObjectByName('Roadster curved windscreen').parent;
@@ -321,6 +322,8 @@ test('ND clears the hoops and wings, RF panels and links clear the lid and pocke
     }
     const hoop=cabin.children.find(o=>o.geometry?.attributes.position.count===CAR_SHAPES[id].mesh.bar.length);
     guard(hoop,'hoop');
+    if(CAR_SHAPES[id].ndSlots)guard(cabin.getObjectByName('Roadster seats'),'seats');
+    if(model.factoryWing)guard(model.factoryWing,'factory spoiler');
     const hard=rf.includes(id);
     if(hard){
       const rear=b=>b.max.y>.65&&b.min.z<-.91;
@@ -332,7 +335,7 @@ test('ND clears the hoops and wings, RF panels and links clear the lid and pocke
     game.settings.appearance??={};
     const previous=game.settings.appearance[id];
     try{
-      for(const style of CAR_SHAPES[id].wingFit.styles.filter(s=>s!=='factory')){
+      for(const style of CAR_SHAPES[id].wingFit.styles.filter(s=>s!=='factory'&&s!=='none')){
         game.settings.appearance[id]={wing:style};
         car.syncWing(id);
         model.wing.traverse(o=>{if(o.isMesh)guard(o,style)});
@@ -360,6 +363,60 @@ test('ND clears the hoops and wings, RF panels and links clear the lid and pocke
           if(hard)obstacles.push({tri,bounds,label:m.name,part});
         });
       });
+    }
+  }
+});
+
+test('ND3 garage replaces individual panels and seats, keeps traffic stock and restores the exact buffers',()=>{
+  const car=makeCar('nd320');
+  game.settings.appearance??={};
+  for(const id of ['nd315','nd320','nd','nd12r']){
+    const model=car.models[id],{shell}=model,old=game.settings.appearance[id];
+    const floor=shell.getObjectByName('Roadster floor'),seat=shell.getObjectByName('Roadster seats');
+    const original=[floor.geometry,seat.geometry];
+    const skirts=()=>shell.children.filter(o=>o.userData.ndSkirt);
+    const factory=skirts();
+    const traffic=()=>{
+      const fleet=trafficMeshes({T,models:car.models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
+      try{
+        const actor={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:.86,halfLength:2.05};
+        fleet.render([actor],actor,0,0);
+        return coordinates(fleet.meshes.find(m=>m.name==='Traffic '+id+' trim'));
+      }finally{fleet.dispose()}
+    };
+    const baseline=traffic();
+    try{
+      const fit=ndParts=>{
+        game.settings.appearance[id]={ndParts};
+        car.syncNDParts(id);
+        assert.equal(new Set(skirts().map(o=>o.name)).size,skirts().length,id+' duplicate panel');
+      };
+      const front=factory.length?'stock':'msr';
+      fit({front});
+      assert.notEqual(floor.geometry,original[0]);
+      assert.equal(seat.geometry,original[1]);
+      assert.equal(skirts().length,factory.length?2:1);
+      for(const panel of factory)if(panel.name!=='frontLip')assert.equal(panel.parent,shell);
+      fit({front,sides:'msr',rear:'12r',seats:id==='nd12r'?'semi':'bucket'});
+      assert.notEqual(seat.geometry,original[1]);
+      same(traffic(),baseline);
+      fit({});
+      assert.equal(floor.geometry,original[0]);
+      assert.equal(seat.geometry,original[1]);
+      assert.equal(skirts().length,factory.length);
+      for(const panel of factory)assert.equal(panel.parent,shell);
+      if(id==='nd12r'){
+        assert.equal(model.stripes.length,3);
+        game.settings.appearance[id]={stripes:false};
+        car.syncStripes(id);
+        assert.ok(model.stripes.every(p=>!p.visible));
+        assert.equal(skirts().length,3);
+      }
+    }finally{
+      if(old)game.settings.appearance[id]=old;
+      else delete game.settings.appearance[id];
+      car.syncNDParts(id);
+      car.syncStripes(id);
     }
   }
 });

@@ -845,7 +845,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
     const hasExhaust=start||id==='dc5'||id==='dc5fl'||toyota86.includes(id);
     const exhaust=hasExhaust?shell.children.find(m=>m.material?.color?.getHex()===0x0b1016):null;
     const panels=CAR_SHAPES[id].mesh
-      ?shell.children.filter((m,i)=>i<2||(m.userData.hideInHoodView&&m.name!=='Roof stripe')||
+      ?shell.children.filter((m,i)=>i<2||m.userData.ndSkirt||(m.userData.hideInHoodView&&!m.userData.stripe&&m.name!=='Roof stripe')||
         (id==='vipervx'&&['Body stripe','Roof stripe','Metal trim'].includes(m.name))||
         (hasExhaust&&(m.name==='Metal trim'||m===exhaust))||
         m.name==='Mirror glass'||m.name==='Mirror housings'||m.name==='Silver surrounds')
@@ -2949,6 +2949,20 @@ test('wing replacements seat both feet on the deck and leave one removable assem
         if(style==='none'){assert.equal(wing,null);continue}
         assert.ok(wing.userData.hideInHoodView&&wing.visible&&wing.parent===shell);
         assert.equal(wing.children.length,1);
+        const donor=CAR_SHAPES[id].wingFit.lips?.[style];
+        if(donor){
+          const lip=wing.children[0];
+          assert.deepEqual(lip.geometry.attributes.position.array,models[donor].factoryWing.geometry.attributes.position.array);
+          assert.equal(lip.material.color.getHex(),models[donor].factoryWing.material.color.getHex());
+          shell.updateMatrixWorld(true);
+          for(const x of [-.39,-.2,0,.2,.39]){
+            ray.ray.origin.set(x,2.1,Math.abs(x)>.3?-1.828:-1.89);
+            const [top]=ray.intersectObject(wing),[lid]=ray.intersectObject(shell.children[0]);
+            const rise=top.point.y-lid.point.y;
+            assert.ok(rise>.01&&rise<.045,id+' '+style+' rise '+rise);
+          }
+          continue;
+        }
         const swap=style===CAR_SHAPES[id].wingFit.swap;
         const part=CAR_SHAPES[id].wingFit.universal?.[style];
         assert.equal(wing.children[0].material===m.paint,style!=='gt'&&!part);

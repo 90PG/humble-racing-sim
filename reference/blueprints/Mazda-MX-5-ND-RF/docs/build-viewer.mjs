@@ -36,7 +36,9 @@ for(const id of CAR_ORDER.filter(id=>CAR_SHAPES[id].ndTop)){
       const mat=m===paint?'paint':m===roof?'roof':m.transparent?'glass':m===car.tail?'tail':
         intern({color:color?0xffffff:m.color.getHex(),vertexColors:!!color,side:m.side,
           roughness:m.roughness,metalness:m.metalness});
-      items.push([geometry,mat,quantize(node.matrixWorld.elements),driverPart]);
+      const item=[geometry,mat,quantize(node.matrixWorld.elements),driverPart];
+      if(node.name==='Spirit Racing doorMark')item.push('doorMark');
+      items.push(item);
     }
     for(const child of node.children)visit(child,driverPart);
   }

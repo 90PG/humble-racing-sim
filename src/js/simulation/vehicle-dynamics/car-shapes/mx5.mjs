@@ -3,7 +3,8 @@
 import {ncFramedWindscreen} from './nc-header.mjs';
 import {ncDeck} from './nc-deck.mjs';
 import {nc1Mesh,nc2Mesh,nc3Mesh} from '../nc-mesh.mjs';
-import {ndMesh,ndEarlyMesh} from '../nd-mesh.mjs';
+import {assembleND} from '../nd-parts.mjs';
+import {ndEarlyMesh} from '../nd-mesh.mjs';
 import {ndRFMesh,ndRFEarlyMesh} from '../nd-rf-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
 import {roadsterShape} from './shared.mjs';
@@ -124,6 +125,13 @@ function ndRoadster(mesh,rimColor,lift=0,rf=false){
   };
 }
 
+const skirts=['stock','msr','12r'];
+const ndSlots={front:skirts,sides:skirts,rear:skirts,seats:['stock','semi','bucket']};
+function nd3(name,rim=0x22262b,lift=.015){
+  const {mesh,equipment}=assembleND(name);
+  return {...ndRoadster(mesh,rim,lift),equipment,ndSlots,ndPackage:name};
+}
+
 export default {
   na6:naRoadster(false),
   na8:naRoadster(true),
@@ -139,10 +147,10 @@ export default {
   nd120:ndRoadster(ndEarlyMesh,0xb8bdc4),
   nd215:ndRoadster(ndEarlyMesh,0x30343a,.005),
   nd220:ndRoadster(ndEarlyMesh,0xb0b7bf),
-  nd315:ndRoadster(ndMesh,0x2d3239,.005),
-  nd320:ndRoadster(ndMesh,0x272c31),
-  nd:ndRoadster(ndMesh,0x22262b,.015),
-  nd12r:ndRoadster(ndMesh,0x22262b,.015),
+  nd315:nd3('stock',0x2d3239,.005),
+  nd320:nd3('stock',0x272c31,0),
+  nd:nd3('msr'),
+  nd12r:nd3('12r'),
   nd1rf:ndRoadster(ndRFEarlyMesh,0x696d71,0,true),
   nd2rf:ndRoadster(ndRFEarlyMesh,0x555a5e,0,true),
   nd3rf:ndRoadster(ndRFMesh,0x33383c,0,true),

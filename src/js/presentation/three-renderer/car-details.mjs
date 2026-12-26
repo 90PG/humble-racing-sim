@@ -1,3 +1,4 @@
+import {spiritFinish,fitNDParts} from './nd-equipment.mjs';
 // ========== 车身模块：details ==========
 // 车型细节总装：灯组/格栅/后视镜/车牌/保险杠细节与尾翼（原 buildCarDetails 巨型 switch）。
 import {cutExhaustPanel} from '../../simulation/vehicle-dynamics/exhausts.mjs';
@@ -372,6 +373,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(mesh,'head',headlights);
       carMeshPart(mesh,'tail',taillights);
       if(mesh.accent)carMeshPart(mesh,'accent',grille);
+      if(shape.ndSlots)fitNDParts(parent,shape);
       if(mesh.housing){
         const housing=shape.silverMirrors
           ?new T.MeshStandardMaterial({color:0xbbc5ce,roughness:.36,metalness:.49})
@@ -663,7 +665,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     carFacets(wing,carMeshPart(shape.mesh,'wing'),paint);
     carFacets(wing,carMeshPart(shape.mesh,'blade'),trim);
   }else if(shape.mesh?.wing){
-    wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),shape.blackWing?trim:paint);
+    wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),shape.ndSlots?spiritFinish(shape.equipment.spoiler):shape.blackWing?trim:paint);
     wing.castShadow=wing.receiveShadow=true;
   }else if(shape.spoiler){
     const {z,y,base,span,rise,chord,sweep,thickness=.021}=shape.spoiler;
@@ -747,6 +749,14 @@ function buildUniversalWing(wing,part,style,trim){
 export function buildRearWing(shape,style,paint,trim){
   const wing=new T.Group();
   wing.userData.hideInHoodView=true;
+  const lip=shape.wingFit.lips?.[style];
+  if(lip){
+    const donor=CAR_SHAPES[lip];
+    wing.name=style;
+    const part=carFacets(wing,carMeshPart(donor.mesh,'wing'),spiritFinish(donor.equipment.spoiler));
+    part.geometry.addEventListener('dispose',()=>part.material.dispose());
+    return wing;
+  }
   if(style===shape.wingFit.swap){
     wing.name=style+' OEM rear wing';
     carFacets(wing,carMeshPart(CAR_SHAPES[style].mesh,'wing'),paint);

@@ -35,7 +35,17 @@
 - [ND3 2.0 SP](docs/nz-2026.pdf#page=4) 依据第 3–6 页 Roadster SP 栏。黑色金属八辐、普通避震及普通制动，不使用 Takami 的 BBS、Bilstein 和 Brembo。游戏默认锌绿金属，表速量程 240 km/h、最高车速 219 km/h 为估算。
 - [ND3 2.0 Spirit Racing](docs/jp-2025-msr.pdf#page=2) 取自2025 年 10 月技术资料第 2、5、6 页。按普通 MAZDA SPIRIT RACING ROADSTER 栏读取，12R 的 200 PS 和 1050 kg 不适用于本车。
 
-日规 S 的六速手动版用 1496 cm³ 发动机，采用开放式后桥和黑色 16 英寸轮。2015 年版另参见[上市公告](https://newsroom.mazda.com/ja/publicity/release/2015/201505/150520a.html)和[发动机技术报告](https://www.mazda.com/content/dam/mazda/corporate/mazda-com/ja/pdf/innovation/monozukuri/technology/tech-review/2015/2015_no021.pdf#page=2)的[本地副本](docs/jp-2015-tech.pdf#page=2)。ND1 2.0 的功率按 118 kW 折算约 160 PS。ND2 2.0 为 135 kW，约 184 PS。日规 Spirit Racing 的标称排量为 1997 cm³，采用非对称 LSD、黑色六辐 RAYS 轮与红卡钳，见[日规目录第 25 页](https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/mazda-spirit-racing-roadster/common/pdf/mazda-spirit-racing-roadster_catalog.pdf#page=25)和[第 9 页的限速说明](docs/jp-2025-cat.pdf#page=9)。车身保留用户确认的 ND3 软顶低模，不另绘该特装版的贴花、侧裙与尾部小扰流件。菜单里的 MSR 指普通版，未加入 12R 或 RF。
+日规 S 的六速手动版用 1496 cm³ 发动机，采用开放式后桥和黑色 16 英寸轮。2015 年版另参见[上市公告](https://newsroom.mazda.com/ja/publicity/release/2015/201505/150520a.html)和[发动机技术报告](https://www.mazda.com/content/dam/mazda/corporate/mazda-com/ja/pdf/innovation/monozukuri/technology/tech-review/2015/2015_no021.pdf#page=2)的[本地副本](docs/jp-2015-tech.pdf#page=2)。ND1 2.0 的功率按 118 kW 折算约 160 PS。ND2 2.0 为 135 kW，约 184 PS。日规 Spirit Racing 的标称排量为 1997 cm³，采用非对称 LSD、黑色六辐 RAYS 轮与红卡钳，见[日规目录第 25 页](https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/mazda-spirit-racing-roadster/common/pdf/mazda-spirit-racing-roadster_catalog.pdf#page=25)和[第 9 页的限速说明](docs/jp-2025-cat.pdf#page=9)。菜单里的 MSR 指普通版，12R 单列。两车共用 ND3 软顶基础网格。
+
+## Spirit Racing 分件
+
+[SP、MSR、12R 同色前后对比](checks/nd3-spirit-racing.png)
+
+[原厂目录第 24 页](docs/jp-2025-cat.pdf#page=24)展示两版共用的双层下裙和行李厢尾唇。[第 28 页](docs/jp-2025-cat.pdf#page=28)和[第 45 页](docs/jp-2025-cat.pdf#page=45)分别展示半桶椅和全桶椅。[第 60 页](docs/jp-2025-cat.pdf#page=60)展示 12R 的引擎盖、尾盖、车门、前唇及外后视镜贴花。后下裙颜色在目录第 60 页与第 58 页的标注有出入，游戏采用[规格表第 7 页](docs/jp-2025-msr.pdf#page=7)的 RS 灰。轮廓按照片和基础车壳估算。选装四点式安全带和运动排气未列入出厂装配。
+
+车库的「外观」支持四款 ND3 软顶逐件更换前唇、侧裙、后下裙、尾唇和座椅。12R 的「配色」可以关闭整套拉花。跨车型混装是游戏选项。原厂目录第 54、58 页将这些套件列为专车专用。
+
+[装配定义](../../../src/js/simulation/vehicle-dynamics/nd-parts.mjs)按原始车壳的轮廓顶点切换底板，裙边与原车共享连接边。重新导出基础模型时要核对安装点索引。尾唇使用现有尾翼槽，拆掉后保留完整尾盖。[运行时换件](../../../src/js/presentation/three-renderer/nd-equipment.mjs)保留车流用的原厂几何。可用 `node reference/blueprints/Mazda-MX-5-ND-RF/docs/build-viewer.mjs` 更新开合对照页。
 
 六挡速比依次为 5.087、2.991、2.035、1.594、1.286、1.000，倒挡 4.696，终传 2.866。参考[日规仪表实拍](photos/jp-2015-cluster.jpg)和[原图](https://asset.watch.impress.co.jp/img/car/docs/693/796/22.jpg)，全尺寸仪表采用中置转速表，双针从下方起转。日规按 200 km/h 表速建模，出厂限速均为 180 km/h。新西兰版表速估为 240 km/h，最高车速分别估为 214 和 219 km/h。日规 1.5 红区为 7500 rpm，2.0 按[发动机升级说明](https://newsroom.mazda.com/ja/publicity/release/2018/201806/180607a.html)取前期 6800 rpm、后期 7500 rpm。非额定点的扭矩、断油过渡、悬挂、阻力和限滑系数为游戏估算。
 

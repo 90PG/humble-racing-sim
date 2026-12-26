@@ -160,3 +160,13 @@ test('AP1 detachable roof survives save and removal independently of other roads
   assert.equal(after.appearance.s2000?.dht,undefined);
   assert.equal(after.appearance.nc.dht,true);
 });
+
+test('ND3 part overrides stay on compatible soft tops, only non-factory choices persist',()=>{
+  const parts={front:'12r',sides:'msr',rear:'invalid',seats:'bucket',unknown:'msr'};
+  const entry={ndParts:parts,wing:'r12Lip',stripes:false};
+  const {appearance}=resolveSettings({appearance:{nd320:entry,nd12r:entry,nd3rf:entry,nd120:entry}},options);
+  assert.deepEqual(appearance,{
+    nd320:{wing:'r12Lip',ndParts:{front:'12r',sides:'msr',seats:'bucket'}},
+    nd12r:{stripes:false,ndParts:{sides:'msr'}}
+  });
+});

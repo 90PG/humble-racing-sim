@@ -415,7 +415,7 @@ function changeWing(type,style){
 // —— 车身拉花开关（458 Speciale 蓝白条纹 / Viper 双白条纹 / A3 电影涂装贴花）：外观改装块同款碎片组。
 // 存档只记"关闭"态（settings.appearance[type].stripes=false），开回原厂拉花即删键 ——
 function hasStripes(type){
-  return !!(CAR_SHAPES[type].mesh?.white||CAR_SHAPES[type].mesh?.blue||CAR_SHAPES[type].trimChart?.decal);
+  return !!(CAR_SHAPES[type].mesh?.white||CAR_SHAPES[type].mesh?.blue||CAR_SHAPES[type].mesh?.vinyl||CAR_SHAPES[type].trimChart?.decal);
 }
 function stripesControls(type){
   if(!hasStripes(type))return '';
@@ -467,6 +467,37 @@ function wheelStylePicker(sp,selected){
   groups.set(t('wheel.classic'),classic);
   const choices=[...groups].map(([label,items])=>'<optgroup label="'+label+'">'+items.join('')+'</optgroup>').join('');
   return '<select id="wheel-style" data-wheel="rimStyle" aria-label="'+t('wheel.face')+'">'+choices+'</select>';
+}
+
+function ndPartControls(type){
+  const {ndSlots,equipment}=CAR_SHAPES[type];
+  if(!ndSlots)return '';
+  return Object.entries(ndSlots).map(([slot,options])=>{
+    const selected=settings.appearance[type]?.ndParts?.[slot]??equipment[slot];
+    return `<div class="row"><label>${t('ndPart.'+slot)}</label><div class="seg">${options.map(value=>{
+      const active=value===selected,stock=value===equipment[slot];
+      const name=t('ndPart.'+value)+(stock?' · '+t('wheel.factory'):'');
+      return `<button type="button" data-nd-slot="${slot}" data-nd-part="${value}" class="${active?'on':''}" aria-pressed="${active}">${name}</button>`;
+    }).join('')}</div></div>`;
+  }).join('');
+}
+function changeNDPart(type,button){
+  const {ndSlot:slot,ndPart:value}=button.dataset,shape=CAR_SHAPES[type];
+  if(!shape.ndSlots?.[slot]?.includes(value))return;
+  const entry=settings.appearance[type]??={},parts=entry.ndParts??={};
+  if(value===shape.equipment[slot])delete parts[slot];
+  else parts[slot]=value;
+  if(!Object.keys(parts).length)delete entry.ndParts;
+  if(!Object.keys(entry).length)delete settings.appearance[type];
+  for(const car of [game.car,game.ghost])car?.syncNDParts?.(type);
+  for(const b of button.parentElement.querySelectorAll('[data-nd-part]')){
+    b.classList.toggle('on',b===button);
+    b.setAttribute('aria-pressed',String(b===button));
+  }
+  spinDirty=true;
+  saveSettings();
+  updateWheelPreview(type);
+  refreshGaragePortraits(type);
 }
 
 function wheelControls(type){

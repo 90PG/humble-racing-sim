@@ -348,7 +348,8 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
     const upholstery=trim.clone();
     upholstery.color.setHex(0x333942);
     upholstery.side=T.DoubleSide;
-    carFacets(cabin,carMeshPart(mesh,'seat'),upholstery);
+    const seats=carFacets(cabin,carMeshPart(mesh,'seat'),upholstery);
+    if(shape.ndSlots)seats.name='Roadster seats';
     if(mesh.bar){
       const hoop=trim.clone();
       hoop.side=T.DoubleSide;

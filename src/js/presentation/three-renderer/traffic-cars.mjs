@@ -76,11 +76,14 @@ function bakeModel(T,model,shape){
     }
     // The player may have a different wing or no wing fitted.
     for(const child of node.children){
-      if(child===model.wing)continue;
+      if(child===model.wing||child.userData.omitFromTraffic||child.userData.ndSkirt)continue;
       const stock=model.factorySkin&&child===model.shell.children[0]?model.factorySkin:child.geometry;
-      collect(child,local,stock);
+      collect(child,local,model.ndFactory?.geometry.get(child)??stock);
     }
-    if(node===model.shell&&model.factoryWing)collect(model.factoryWing,local);
+    if(node===model.shell){
+      if(shape.ndSlots)for(const part of model.ndFactory?.skirts??node.children.filter(o=>o.userData.ndSkirt))collect(part,local);
+      if(model.factoryWing)collect(model.factoryWing,local);
+    }
   }
   collect(model.shell,new T.Matrix4());
   if(cargo)for(const [kind,mesh] of Object.entries(cargo.loads))

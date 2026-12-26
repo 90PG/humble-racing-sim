@@ -1,3 +1,4 @@
+import {letterDoors} from '../../../../src/js/presentation/three-renderer/nd-equipment.mjs';
 import {bindThree} from '../../../../src/js/presentation/three-renderer/three-context.mjs';
 import {ndSoftTop} from '../../../../src/js/presentation/three-renderer/nd-soft-top.mjs';
 import {ndRFTop} from '../../../../src/js/presentation/three-renderer/nd-rf-top.mjs';
@@ -68,8 +69,9 @@ async function init(){
       transparent:true,depthWrite:false,opacity:.53,side:T.DoubleSide});
     const tail=new T.MeshStandardMaterial({color:0xe32032,emissive:0xe32032,emissiveIntensity:.25});
     const slot={paint,roof,glass,tail};
-    for(const [g,m,mat,isDriver] of items){
+    for(const [g,m,mat,isDriver,detail] of items){
       const mesh=new T.Mesh(parts[g],slot[m]??parts[m]);
+      if(detail==='doorMark')letterDoors(mesh);
       mesh.matrixAutoUpdate=false;
       mesh.matrix.fromArray(mat);
       (isDriver?driver:root).add(mesh);
@@ -110,7 +112,7 @@ async function init(){
     return model;
   }
   let mode='both',time=0,playing=false,opening=true,last=0,factory=false,wire=false;
-  const views={rear:[126,14,1,0],side:[90,0,1,0],back:[180,3,1.28,0],above:[90,89.99,1,0],
+  const views={front:[38,16,1,0],rear:[126,14,1,0],side:[90,0,1,0],back:[180,3,1.28,0],above:[90,89.99,1,0],
     detail:[114,14,1.72,-.675],deck:[164,27,2.58,-1.32]};
   let [yaw,pitch,zoom,z]=views.rear;
   const readouts=all('article').map(el=>({el,pick:el.querySelector('select'),

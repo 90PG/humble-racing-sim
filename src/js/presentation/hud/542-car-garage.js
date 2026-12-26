@@ -334,7 +334,7 @@ function renderCarDetail(tt){
   // 缩放直接在同一块画布里探索细节，没有单独的"轮毂特写"静态图；WebGL 不可用才露侧视图回退。
   if(sp.bicycle){
     box.innerHTML=`<div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><p>${t(isTouch?'mtb.touchHelp':'mtb.help')}</p></div>`;
-  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><canvas id="car-spin" data-view="side"></canvas><img data-view="side" alt="${tag}" hidden></div><div id="wheel-controls"></div></div><div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${liveryRow}${hardtopControls(tt)}${wingControls(tt)}${stripesControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}</div>`;
+  }else box.innerHTML=`<div class="wheel-editor"><div id="wheel-preview"><canvas id="car-spin" data-view="side"></canvas><img data-view="side" alt="${tag}" hidden></div><div id="wheel-controls"></div></div><div class="detail-body"><h3>${t('garage.sec.looks')}</h3>${liveryRow}${hardtopControls(tt)}${ndPartControls(tt)}${wingControls(tt)}${stripesControls(tt)}${paintTabs}<h3 style="margin-top:13px">${t('garage.sec.specs')}</h3><dl>${carDetailParamsHTML(tt)}</dl><h3 style="margin-top:13px">${t('garage.sec.upgrades')}</h3>${packRow}<p class="wheel-warning" hidden></p>${upgRows}${tireSeg}<h3 style="margin-top:13px">${t('garage.sec.setup')}</h3>${tuneRows}${driveRow}</div>`;
   if(driveGarage&&!sp.bicycle){
     const tabs=document.createElement('div');
     tabs.className='seg drive-sections';
@@ -470,6 +470,8 @@ function bindCarDetail(){
     if(hardtop&&carDetailType){changeHardtop(carDetailType,hardtop.dataset.dht==='1');return}
     const stripesChip=e.target.closest('[data-stripes]');
     if(stripesChip&&carDetailType){changeStripes(carDetailType,stripesChip.dataset.stripes==='1');return}
+    const ndPart=e.target.closest('[data-nd-part]');
+    if(ndPart&&carDetailType){changeNDPart(carDetailType,ndPart);return}
     const wingButton=e.target.closest('[data-wing-style],[data-wing-remove],[data-wing-reset]');
     if(wingButton&&carDetailType){
       const {wingStyle,wingRemove}=wingButton.dataset;

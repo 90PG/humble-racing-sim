@@ -2,6 +2,7 @@
 // 页面态经 deps 注入：game/settings/着色与规格直传；晚定义或可变的全局（demo、trafficAvailable、
 // cameraMode、cameraSnap）由 320-car-object.js 薄壳以惰性 getter 提供，测试直接传桩。
 // T 经 three-context 注入；壳体/车轮/细节构建来自 car-body 与 mountain-bike-mesh。
+import {refitND} from './nd-equipment.mjs';
 import {T} from "./three-context.mjs";
 import {lerp,clamp,damp,smooth} from "../../simulation/math.mjs";
 import {CAR_SHAPES} from "../../simulation/vehicle-dynamics/body-shapes.mjs";
@@ -201,6 +202,11 @@ function makeCar(initialType,lite=false){
       if(lite||!shell?.fitHardtop)return;
       shell.fitHardtop(deps.settings.appearance?.[type]?.dht===true);
       if(this.type===type)this.softTop=shell.softTop;
+    },
+    syncNDParts(type){
+      const model=models[type],shape=CAR_SHAPES[type];
+      if(lite||!model||!shape.ndSlots)return;
+      refitND(model,shape,deps.settings.appearance?.[type]?.ndParts);
     },
     syncWing(type){
       const model=models[type],shape=CAR_SHAPES[type];
@@ -443,6 +449,7 @@ function makeCar(initialType,lite=false){
     }
   };
   for(const type of Object.keys(deps.settings.appearance??{})){
+    carObj.syncNDParts(type);
     carObj.syncWing(type);
     carObj.syncHardtop(type);
   }

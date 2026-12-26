@@ -892,6 +892,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
       carFacets(parent,plain,trim);
     }else{
       const detail=carFacets(parent,part,trim);
+      if(shape.ndSlots)detail.name='Roadster floor';
       if(chart)applyTrimChart(detail,chart);
     }
     return;
