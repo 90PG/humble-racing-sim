@@ -259,25 +259,37 @@
 [data-car-family], #car-variants button { -webkit-tap-highlight-color: transparent; }
 [data-car-family]:active, #car-variants button:active { filter: brightness(1.24); }
 .family-card .variant-chip, #quick-car .family-card .variant-chip {
-  position: absolute; top: 6px; right: 6px; margin: 0; padding: 3px 4px 3px 7px;
+  position: absolute; top: 6px; right: 6px; margin: 0; padding: 3px 6px 3px 8px;
   display: inline-flex; gap: 2px; align-items: center; font: 750 11px/1.25 system-ui,sans-serif;
-  background: var(--amber); color: var(--ink); clip-path: var(--small-cut);
+  background: #0e1d29e0; color: var(--white); clip-path: var(--small-cut);
 }
 .family-card svg { width: 14px; height: 14px; stroke-width: 2.5; }
 #quick-car .family-card { justify-content: flex-start; align-items: stretch; align-self: stretch; }
 #quick-car .family-pick {
-  display: flex; flex: 1; flex-direction: column; padding: 0; border: 0;
+  display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 0; border: 0;
   background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 #quick-car .family-card .car-actions { grid-template-columns: 1fr; }
 #quick-car .family-card .car-photo { margin-top: 0; }
+#quick-car .family-card strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  min-height: 2.5em; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;
+}
+#quick-car .family-card .family-cover {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  min-height: 2.7em; overflow: hidden; overflow-wrap: anywhere; font-size: 12px; font-weight: 600;
+}
 #quick-car .family-card .family-action {
   display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: auto; padding: 8px;
   color: var(--white); background: var(--panel); font-size: 12px; font-weight: 700;
 }
-#quick-car .family-card:is(.on,:hover) .family-action { color: var(--ink); background: var(--amber); }
+#quick-car .car-card .car-actions button[data-car] { color: var(--white); background: var(--panel); }
+#quick-car .family-card .family-action:hover,
+#quick-car .car-card .car-actions button[data-car]:hover { background: #2f4858; }
+#quick-car .family-card.on .family-action,
+#quick-car .car-card .car-actions button[data-car].on { color: var(--ink); background: var(--amber); }
 #quick-car .family-card em { margin-bottom: 8px; }
-#quick-car .family-pick:focus-visible { outline-color: var(--rust); }
+#quick-car .family-pick:focus-visible { outline-color: var(--rust); outline-offset: 2px; }
 @media (min-width: 901px) and (min-height: 481px), (min-width: 720px) and (min-height: 700px) {
   /* Short brand lists can share a row. Wide groups span the full grid. */
   .nz-home #home-car-browser #home-cars {

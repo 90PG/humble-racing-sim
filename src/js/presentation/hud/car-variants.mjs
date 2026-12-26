@@ -34,9 +34,9 @@ export function carFamilyCard(card, current, photos, garage, sort) {
   </div>`;
   return `<div class="car-card family-card${active?' on':''}">
     <button type="button" class="family-pick${active?' on':''}" ${props}>
-    <span class="car-photo">${photo}<small>${card.drive.toUpperCase()}</small>${chip}</span>
-    <strong>${model}</strong>
-    <span>${versions.map(v=>v.badge).join(' · ')}</span>
+    <span class="car-photo">${photo}<small>${card.group?t('menu.carfilter.'+card.group):card.drive.toUpperCase()}</small>${chip}</span>
+    <strong>${title(card)}</strong>
+    <span class="family-cover" title="${model}">${model}</span>
     <em>${summary}</em>
     <span class="family-action">${t('cars.chooseVariant')}${icon(ChevronRight)}</span>
     </button>
