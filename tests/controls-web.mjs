@@ -31,7 +31,7 @@ async function run(width,height){
   };
   try{
     await page.goto(url.href,{waitUntil:'domcontentloaded'});await boot();
-    assert.equal(await page.evaluate(()=>document.activeElement.dataset.homeMode),'location');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.hero),'browse');
     assert.equal(await page.locator('.home-controls').count(),1);
     await page.keyboard.press('h');await page.waitForSelector('#panel.open');
     if(width===1280){
@@ -48,7 +48,7 @@ async function run(width,height){
         for(const [index,label] of labels.entries()){
           assert.equal(await figure.locator(`[data-pad-spot="${index}"]`).getAttribute('data-pad-label'),label);
         }
-        assert.match(await page.locator('[data-pad-remap="reset"]').textContent(),new RegExp('^'+labels[3]));
+        assert.match(await page.locator('[data-pad-remap="upshift"]').textContent(),new RegExp('^'+labels[3]));
         await page.evaluate(()=>{window.__padButton(2,1);window.__padButton(17,1);window.__padAxis(0,.8)});
         await figure.locator('[data-pad-spot="2"].on').waitFor();
         await figure.locator('[data-pad-spot="17"].on').waitFor();
@@ -62,14 +62,13 @@ async function run(width,height){
       await page.waitForSelector('.pad-figure-generic');
     }
     await tap(1);assert.equal(await page.locator('#panel.open').count(),0);
-    await page.locator('button[data-home-mode="setup"]').focus();
-    await tap(0); // 进入出发准备
+    await tap(5);await tap(5); // 进入出发准备
     if(await page.evaluate(()=>document.activeElement.id)!=='home-start')await tap(15); // 移到出发按钮
     assert.equal(await page.evaluate(()=>document.activeElement.id),'home-start');
     await tap(0); // 确认出发；地图可能需要先加载。
     await page.waitForFunction(()=>['countdown','racing'].includes(window.__RALLY.race.state),null,{timeout:80000});
     await page.keyboard.press('h');await page.waitForSelector('#panel.open');
-    assert.equal(await page.locator('[data-pad-remap]').count(),22);
+    assert.equal(await page.locator('[data-pad-remap]').count(),32);
     assert.equal(await page.locator('#pad-family').textContent(),'通用手柄');
     await page.evaluate(()=>window.__padButton(12,1));
     await page.waitForSelector('[data-pad-spot="12"].on');

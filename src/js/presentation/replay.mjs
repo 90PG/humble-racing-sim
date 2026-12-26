@@ -157,6 +157,15 @@ export function installReplay(game,{format,onSeek,online}){
   },true);
   return {
     reset,close,
+    controller(input){
+      if(input.consumeUI('back'))return close();
+      if(input.consumeUI('confirm'))playPause();
+      if(input.consumeUI('customize'))$('replay-rewind').click();
+      const step=+input.consumeUI('right')-input.consumeUI('left');
+      if(step){setPlaying(false);seek(time+2*step)}
+      const rate=+input.consumeUI('nextTab')-input.consumeUI('previousTab');
+      if(rate)speed.selectedIndex=Math.max(0,Math.min(speed.length-1,speed.selectedIndex+rate));
+    },
     get active(){return active},
     get bytes(){return tape?.bytes||0},
     sync(){for(const button of buttons)button.hidden=!available()},

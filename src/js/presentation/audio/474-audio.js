@@ -885,17 +885,17 @@ function makeAudio(){
     else retireEngine(stopped.voice);
     stopped.onEnd();
   }
-  function pressPreview(type,onEnd){
+  function pressPreview(type,onEnd,amount=1){
     if(CAR_SPECS[type]?.bicycle){stopPreview();onEnd?.();return}
     if(preview?.type===type){
-      preview.held=true;
+      preview.amount=amount;preview.held=true;
       preview.releasedAt=null;
       preview.overrunUntil=0;
       return;
     }
     stopPreview();
     init();
-    const clip={type,lab:engineAudioMode(type)==='lab',onEnd,voice:null,held:true,releasedAt:null,
+    const clip={type,amount,lab:engineAudioMode(type)==='lab',onEnd,voice:null,held:true,releasedAt:null,
       previousTime:0,rpm:CAR_SPECS[type].idleRpm,load:0,boost:0,bark:0,overrunUntil:0,lastPop:-Infinity};
     preview=clip;
     ctx.resume().then(()=>{
@@ -938,7 +938,7 @@ function makeAudio(){
     const dt=clamp(at-clip.previousTime,0,.1);
     clip.previousTime=at;
     const previousLoad=clip.load;
-    const load=clip.load=damp(previousLoad,held?1:0,held?17:25,dt);
+    const load=clip.load=damp(previousLoad,held?clip.amount:0,held?17:25,dt);
     const target=held?lerp(spec.idleRpm,spec.redline*(def.previewRedline??.95),load):spec.idleRpm;
     const rise=clamp(.85/(def.inertia??.42),1.4,4.0);
     const rpm=clip.rpm=damp(clip.rpm,target,held?rise:3.4,dt);
@@ -1235,6 +1235,16 @@ function makeAudio(){
   }
   return{resume(){init();ctx.resume();master.gain.setTargetAtTime(eff(),ctx.currentTime,.05)},update,
     pressPreview,releasePreview,stopPreview,isPreviewing:()=>!!preview,previewThrottleHeld:()=>!!preview?.held,
+    horn(){
+      init();
+      for(const hz of [392,494]){
+        const tone=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+        tone.type='sawtooth';tone.frequency.value=hz;
+        gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.032,now+.015);
+        gain.gain.setTargetAtTime(0,now+.24,.025);
+        tone.connect(gain).connect(master);tone.start(now);tone.stop(now+.4);
+      }
+    },
     beep(freq=700,duration=.12){
       init();
       const o=ctx.createOscillator(),g=ctx.createGain(),at=ctx.currentTime;

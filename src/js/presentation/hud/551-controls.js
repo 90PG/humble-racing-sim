@@ -188,7 +188,7 @@ function syncPadBindingLabels(family){
   controlsBindingFamily=family;
   for(const bind of $('pad-bindings').querySelectorAll('[data-pad-remap]')){
     if(bind.getAttribute('aria-pressed')==='true')continue;
-    bind.textContent=RallyRuntime.gamepadBindingLabel(settings.padBindings[bind.dataset.padRemap],t,family);
+    bind.textContent=RallyRuntime.gamepadBindingLabel(settings[editPadProfile][bind.dataset.padRemap],t,family);
   }
   for(const label of $('menu-bindings').querySelectorAll('[data-pad-index]')){
     const index=Number(label.dataset.padIndex);
@@ -230,6 +230,7 @@ function renderControlsPanel(){
   const pad=game.input?.gamepad;
   const model=RallyRuntime.detectPadModel(pad?.id);
   const family=padBindingFamily(pad,model);
+  renderPadOptions(padRoot);
   padRoot.replaceChildren();
   for(const group of RallyRuntime.CONTROL_GROUPS){
     const actions=RallyRuntime.BINDABLE_ACTIONS.filter(action=>action.group===group);
@@ -239,9 +240,10 @@ function renderControlsPanel(){
     for(const action of actions){
       const row=controlsNode('div','pad-row'+(capturing===action.id?' capturing':''));
       row.dataset.padRow=action.id;
-      const name=t(action.label),label=controlsNode('span','pad-action',name);
+      const name=editPadProfile==='padBindings'&&['leanX','leanY'].includes(action.id)?
+        padText('环视','Look')+' '+action.id.slice(-1):t(action.label),label=controlsNode('span','pad-action',name);
       label.append(controlsNode('small','',RallyRuntime.keyboardBindingLabel(action)));
-      const binding=settings.padBindings[action.id];
+      const binding=settings[editPadProfile][action.id];
       const bind=controlsNode('button','btn pad-bind',capturing===action.id?t('controls.listening'):RallyRuntime.gamepadBindingLabel(binding,t,family));
       bind.type='button';bind.dataset.padRemap=action.id;
       bind.setAttribute('aria-label',t('controls.remap',{action:name}));
@@ -259,7 +261,7 @@ function renderControlsPanel(){
   feedback.classList.toggle('error',!!controlsFeedback?.error);
 
   const menu=$('menu-bindings');menu.replaceChildren();
-  const menuPadIndex={F13:12,F14:13,F15:14,F16:15,F17:0,F18:1,F19:9,F20:4,F21:5};
+  const menuPadIndex={F13:12,F14:13,F15:14,F16:15,F17:family==='nintendo'?1:0,F18:family==='nintendo'?0:1,F19:9,F20:4,F21:5};
   for(const [label,padKeys,keyboardKeys] of [
     ['controls.menuMove',['F13','F14','F15','F16'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']],
     ['controls.menuTabs',['F20','F21'],['KeyQ','KeyE','PageUp','PageDown']],
@@ -317,12 +319,12 @@ function startPadCapture(id){
   controlsFeedback=null;
   game.input.captureBinding(id,result=>{
     if(result.cancelled){controlsMessage('controls.cancelled');renderControlsPanel();if($('panel').classList.contains('open'))focusPadAction(id);return}
-    const assigned=RallyRuntime.reassignPadBinding(settings.padBindings,id,result.binding);
+    const assigned=RallyRuntime.reassignPadBinding(settings[editPadProfile],id,result.binding);
     if(!assigned.ok){
       controlsMessage('controls.conflict',{action:t(RallyRuntime.CONTROL_ACTION[assigned.conflict]?.label||'')},true);
       renderControlsPanel();focusPadAction(id);return;
     }
-    settings.padBindings=assigned.bindings;
+    settings[editPadProfile]=assigned.bindings;
     const name=t(RallyRuntime.CONTROL_ACTION[id].label);
     if(assigned.swapped)controlsMessage('controls.swapped',{action:name,other:t(RallyRuntime.CONTROL_ACTION[assigned.swapped].label)});
     else controlsMessage('controls.saved',{action:name});
@@ -337,12 +339,14 @@ function bindControlsPanel(){
     const clear=event.target.closest('[data-pad-clear]');
     if(clear){
       event.preventDefault();const id=clear.dataset.padClear;
-      const assigned=RallyRuntime.reassignPadBinding(settings.padBindings,id,null);
-      if(assigned.ok){settings.padBindings=assigned.bindings;game.input.release();controlsMessage('controls.cleared',{action:t(RallyRuntime.CONTROL_ACTION[id].label)});savePadBindings(id)}
+      const assigned=RallyRuntime.reassignPadBinding(settings[editPadProfile],id,null);
+      if(assigned.ok){settings[editPadProfile]=assigned.bindings;game.input.release();controlsMessage('controls.cleared',{action:t(RallyRuntime.CONTROL_ACTION[id].label)});savePadBindings(id)}
       return;
     }
     if(event.target.closest('[data-pad-reset]')){
-      event.preventDefault();settings.padBindings=RallyRuntime.normalizePadBindings();game.input.release();
+      event.preventDefault();settings[editPadProfile]=profileDefaults(editPadProfile);
+      Object.assign(settings,{padDeadzone:.14,padCurve:1,padTrigger:1,padStrength:1,padManual:false,rumble:true});
+      game.input.release();
       controlsMessage('controls.resetDone');savePadBindings();
     }
   });

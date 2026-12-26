@@ -6,10 +6,13 @@ import {BINDABLE_ACTIONS,CONTROL_ACTION,DEFAULT_PAD_BINDINGS,detectPadFamily} fr
 const DEADZONE=.14;
 const DRIVING_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
   'Space','KeyQ','KeyE','ShiftLeft','ShiftRight','ControlLeft','ControlRight']);
-const UI_DIRECTIONS={up:[12,0,-1],down:[13,0,1],left:[14,-1,0],right:[15,1,0]};
+const UI_DIRECTIONS={up:[12,1,-1],down:[13,1,1],left:[14,0,-1],right:[15,0,1]};
 const buttonValue=button=>button?(Number.isFinite(button.value)?button.value:button.pressed?1:0):0;
 const axisValue=(pad,index)=>Number.isFinite(pad?.axes?.[index])?pad.axes[index]:0;
-const shaped=value=>Math.sign(value)*clamp((Math.abs(value)-DEADZONE)/(1-DEADZONE),0,1);
+function shaped(value,settings){
+  const dz=settings?.padDeadzone??DEADZONE;
+  return Math.sign(value)*clamp((Math.abs(value)-dz)/(1-dz),0,1)**(settings?.padCurve??1);
+}
 
 export function createKeyboardInput(env){
 function makeInput(){
@@ -28,12 +31,18 @@ function makeInput(){
   let padActionHeld=Object.create(null),menuHeld=Object.create(null),menuRepeat=Object.create(null);
   let connectedPads=[],seenPadKey='';
   const activity=new Map();
+  let resetTime=0,wasUI=null,wasNeutral=true,lastDt=0,activeDevice=false;
+  function usePad(on){
+    if(on===activeDevice)return;
+    activeDevice=on;env.deviceChanged?.(on);
+  }
+  env.addEventListener('pointerdown',()=>usePad(false));
 
   function clearDriving(clearKeys=true){
     Object.assign(state,{steer:0,throttle:0,throttleTarget:0,brake:0,reverseRequest:false,
       digitalSteer:false,digitalThrottle:false,handbrake:false});
     taps.clear();digital.steer=digital.throttle=0;
-    lean.x=lean.y=0;fly.pitch=fly.yaw=fly.throttle=0;
+    lean.x=lean.y=0;fly.pitch=fly.yaw=0;if(!env.flying)fly.throttle=0;
     if(clearKeys)keys.clear();
     for(const b of touchButtons){touch[b.dataset.control]=false;b.classList.remove('active')}
   }
@@ -46,12 +55,13 @@ function makeInput(){
     if(capture)finishCapture({action:capture.action,cancelled:true,reason});
   }
   function release(){
-    clearDriving();pressed.clear();uiPressed.clear();
+    resetTime=0;clearDriving();pressed.clear();uiPressed.clear();
     padActionHeld=Object.create(null);menuHeld=Object.create(null);menuRepeat=Object.create(null);
     requirePadNeutral=true;
     cancelCapture('blur');
   }
   env.addEventListener('keydown',e=>{
+    usePad(false);
     if(capture){
       if(e.code==='Escape'){e.preventDefault();cancelCapture('keyboard')}
       return;
@@ -113,9 +123,13 @@ function makeInput(){
       seenPadKey=padKey;
       try{env.dispatchEvent?.(new Event(padKey?'gamepadconnected':'gamepaddisconnected'))}catch{}
     };
-    if(!selected){currentPad=null;currentPadIndex=-1;padActionHeld=Object.create(null);menuHeld=Object.create(null);emitPadEvents();return}
+    if(currentPad&&!connected.some(item=>item.index===currentPadIndex)){
+      requirePadNeutral=true;cancelCapture('disconnect');usePad(false);env.disconnected?.();
+    }
+    if(!selected){resetTime=0;currentPad=null;currentPadIndex=-1;padActionHeld=Object.create(null);menuHeld=Object.create(null);emitPadEvents();return}
     if(currentPadIndex!==activeIndex){padActionHeld=Object.create(null);menuHeld=Object.create(null)}
     currentPad=selected.pad;currentPadIndex=activeIndex;
+    if(activity.get(activeIndex)||seenPadKey!==padKey)usePad(true);
     emitPadEvents();
   }
   function rawBinding(pad,binding){
@@ -126,19 +140,24 @@ function makeInput(){
   function neutralPad(pad){
     if(!pad)return true;
     for(let i=0;i<(pad.buttons?.length||0);i++)if(buttonValue(pad.buttons[i])>.2)return false;
-    for(let i=0;i<(pad.axes?.length||0);i++)if(Math.abs(axisValue(pad,i))>.2)return false;
+    for(let i=0;i<(pad.axes?.length||0);i++)if(Math.abs(axisValue(pad,i))>Math.max(.2,env.settings?.padDeadzone||0))return false;
     return true;
   }
-  function captureInput(pad){
-    if(!capture)return;
-    if(pad&&buttonValue(pad.buttons?.[1])>.65&&!menuHeld.captureCancel){
-      menuHeld.captureCancel=true;cancelCapture('gamepad');return;
-    }
-    if(!pad||buttonValue(pad.buttons?.[1])<=.2)menuHeld.captureCancel=false;
+  function captureInput(pad,dt){
     if(!capture||!pad)return;
     const action=CONTROL_ACTION[capture.action];
     if(!capture.ready){if(neutralPad(pad))capture.ready=true;return}
-    if(!capture.ready)return;
+    const back=detectPadFamily(pad.id)==='nintendo'?0:1;
+    if(buttonValue(pad.buttons?.[back])>.5){
+      capture.hold=(capture.hold||0)+dt;
+      if(capture.hold>=.55)cancelCapture('gamepad');
+      return;
+    }
+    if(capture.hold){
+      capture.hold=0;
+      if(action.kind!=='axis')finishCapture({action:action.id,binding:{type:'button',index:back}});
+      return;
+    }
     let binding=null;
     if(action.kind!=='axis'){
       for(let i=0;i<(pad.buttons?.length||0);i++)if(buttonValue(pad.buttons[i])>.65){binding={type:'button',index:i};break}
@@ -156,34 +175,38 @@ function makeInput(){
     // 任天堂惯例：东侧 A（标准位 1）确认、底部 B（标准位 0）返回；其余家族 0 确认 1 返回。
     // 只影响菜单导航（uiActive 时才走这里），驾驶键位照走 settings.padBindings。
     const swap=detectPadFamily(pad.id)==='nintendo';
+    const dominant=Math.abs(axisValue(pad,0))>=Math.abs(axisValue(pad,1))?0:1;
     for(const [direction,[button,axis,sign]] of Object.entries(UI_DIRECTIONS)){
-      const down=buttonValue(pad.buttons?.[button])>.5||axisValue(pad,axis)*sign>.55;
-      if(down&&!menuHeld[direction]){uiPressed.add(direction);menuRepeat[direction]=.34}
+      const down=buttonValue(pad.buttons?.[button])>.5||(axis===dominant&&axisValue(pad,axis)*sign>(menuHeld[direction] ? .4 : .55));
+      if(down&&!menuHeld[direction]){uiPressed.add(direction);menuRepeat[direction]=.34;menuHeld[direction+'Time']=0}
       else if(down){
-        menuRepeat[direction]-=dt;
-        if(menuRepeat[direction]<=0){uiPressed.add(direction);menuRepeat[direction]+=.11}
+        menuHeld[direction+'Time']+=dt;menuRepeat[direction]-=dt;
+        if(menuRepeat[direction]<=0){uiPressed.add(direction);menuRepeat[direction]+=menuHeld[direction+'Time']>1?.065:.11}
       }
       menuHeld[direction]=down;
     }
-    for(const [action,index] of [['confirm',swap?1:0],['back',swap?0:1],['back',9],['previousTab',4],['nextTab',5],['customize',3],['spec',2]]){
+    for(const [action,index] of [['confirm',swap?1:0],['back',swap?0:1],['menu',9],['back',9],['view',8],['ls',10],['rs',11],['lt',6],['rt',7],['previousTab',4],['nextTab',5],['customize',3],['spec',2]]){
       const down=buttonValue(pad.buttons?.[index])>.5,key=action+index;
       if(down&&!menuHeld[key])uiPressed.add(action);
       menuHeld[key]=down;
     }
   }
-  function actionInputs(pad){
+  function actionInputs(pad,dt){
     const analog={gas:0,brake:0,steer:0,leanX:0,leanY:0,handbrake:0};
     if(!pad)return analog;
+    const settings=env.settings,bindings=env.bindings?.()||settings?.padBindings||DEFAULT_PAD_BINDINGS;
     for(const action of BINDABLE_ACTIONS){
-      const raw=rawBinding(pad,env.settings?.padBindings?.[action.id]??DEFAULT_PAD_BINDINGS[action.id]);
-      if(action.id==='throttle')analog.gas=clamp(raw,0,1);
-      else if(action.id==='brake')analog.brake=clamp(raw,0,1);
-      else if(action.id==='steer')analog.steer=shaped(raw);
-      else if(action.id==='leanX')analog.leanX=shaped(raw);
-      else if(action.id==='leanY')analog.leanY=shaped(raw);
+      const raw=rawBinding(pad,Object.hasOwn(bindings,action.id)?bindings[action.id]:DEFAULT_PAD_BINDINGS[action.id]);
+      if(action.id==='throttle')analog.gas=clamp(raw,0,1)**(settings?.padTrigger??1);
+      else if(action.id==='brake')analog.brake=clamp(raw,0,1)**(settings?.padTrigger??1);
+      else if(action.kind==='axis')analog[action.id]=shaped(raw,settings);
       else if(action.id==='handbrake')analog.handbrake=raw>.5?1:0;
       else{
-        const down=raw>.5;
+        let down=raw>.5;
+        if(action.id==='reset'){
+          resetTime=down?resetTime+dt:0;
+          down=resetTime>=.55;
+        }
         if(down&&!padActionHeld[action.id])pressed.add(action.code);
         padActionHeld[action.id]=down;
       }
@@ -192,6 +215,11 @@ function makeInput(){
   }
 
   return {state,release,
+    get usingPad(){return activeDevice},
+    get dt(){return lastDt},
+    get resetProgress(){return resetTime/.55},
+    heldAction:id=>!!padActionHeld[id],
+    get ready(){return !requirePadNeutral&&!capture},
     get capturing(){return capture?.action||null},
     get pads(){return connectedPads.map(pad=>({...pad,active:pad.index===activeIndex}))},
     get gamepad(){return currentPad?{connected:true,id:currentPad.id||'Gamepad',index:activeIndex,mapping:currentPad.mapping||'',
@@ -206,18 +234,27 @@ function makeInput(){
     cancelCapture,
     consumeUI(action){return uiPressed.delete(action)},
     update(dt){
-      readPads();
-      if(capture){captureInput(currentPad);clearDriving();return state}
-      if(requirePadNeutral){
+      lastDt=dt;readPads();
+      if(capture){captureInput(currentPad,dt);clearDriving();return state}
+      if(requirePadNeutral&&currentPad){
         clearDriving(false);
         if(neutralPad(currentPad)){requirePadNeutral=false;padActionHeld=Object.create(null);menuHeld=Object.create(null)}
         else return state;
       }
-      if(env.uiActive?.()){
+      const ui=!!env.uiActive?.(),heldAcrossTransition=!wasNeutral;
+      wasNeutral=neutralPad(currentPad);
+      if(wasUI===null)wasUI=ui;
+      if(wasUI!==ui){
+        resetTime=0;wasUI=ui;padActionHeld=Object.create(null);
+        if(heldAcrossTransition&&!wasNeutral){
+          requirePadNeutral=true;clearDriving();return state;
+        }
+      }
+      if(ui){
         menuInput(currentPad,dt);clearDriving();return state;
       }
       menuHeld=Object.create(null);menuRepeat=Object.create(null);
-      const analog=actionInputs(currentPad);
+      const analog=actionInputs(currentPad,dt);
       const steer=Number(held('KeyD')||held('ArrowRight')||touch.right||taps.has('right'))
         -Number(held('KeyA')||held('ArrowLeft')||touch.left||taps.has('left'));
       const gas=held('KeyW')||held('ArrowUp')||touch.gas||taps.has('gas');
@@ -231,14 +268,15 @@ function makeInput(){
       lean.x+=clamp(leanTarget-lean.x,-(leanTarget?3.5:6)*dt,(leanTarget?3.5:6)*dt);
       lean.y=-analog.leanY;
       // 飞行轴与汽车共用方向/油刹绑定。
-      const pitchKey=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);
+      const pitchKey=analog.pitch||(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);
       fly.pitch+=clamp(pitchKey-fly.pitch,-(pitchKey?2.2:3.2)*dt,(pitchKey?2.2:3.2)*dt);
-      const yawKey=Number(keys.has('KeyE'))-Number(keys.has('KeyQ'));
+      const yawKey=analog.yaw||Number(keys.has('KeyE'))-Number(keys.has('KeyQ'));
       fly.yaw+=clamp(yawKey-fly.yaw,-(yawKey?2.5:4)*dt,(yawKey?2.5:4)*dt);
       const thrKey=Number(keys.has('ShiftLeft')||keys.has('ShiftRight'))-Number(keys.has('ControlLeft')||keys.has('ControlRight'));
-      if(thrKey)fly.throttle=clamp(fly.throttle+thrKey*.55*dt,0,1);
-      if(analog.gas>.05)fly.throttle=clamp(fly.throttle+analog.gas*.6*dt,0,1);
-      if(analog.brake>.05)fly.throttle=clamp(fly.throttle-analog.brake*.6*dt,0,1);
+      if(!env.flying)fly.throttle=0;
+      else if(thrKey)fly.throttle=clamp(fly.throttle+thrKey*.55*dt,0,1);
+      if(env.flying&&analog.gas>.05)fly.throttle=clamp(fly.throttle+analog.gas*.6*dt,0,1);
+      if(env.flying&&analog.brake>.05)fly.throttle=clamp(fly.throttle-analog.brake*.6*dt,0,1);
       const gasTarget=Number(gas&&!brake);
       stepDigitalDriving(digital,steer,gasTarget,dt,true);
       if(brake)digital.throttle=0;

@@ -47,7 +47,8 @@ function defaults(touch){
     autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
-    padBindings:normalizePadBindings(),
+    padBindings:normalizePadBindings(),padVersion:2,padBike:null,padPlane:null,
+    padDeadzone:.14,padCurve:1,padTrigger:1,padStrength:1,padManual:false,
     stageV2:true, assistV2:true, tireOemV2:true, fitWheelsV2:true,
   };
 }
@@ -124,7 +125,19 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
   if(Number.isFinite(s.touchSteer)) d.touchSteer=clamp(s.touchSteer,.8,1.2);
   if(Number.isInteger(s.stage) && s.stage>=0 && s.stage<stageCount) d.stage=s.stage;
   if(typeof s.netName==='string') d.netName=s.netName.replace(/\s+/g,' ').trim().slice(0,12)||d.netName;
-  d.padBindings=normalizePadBindings(s.padBindings);
+  // Upgrade old saves without taking a button already assigned by the player.
+  const savedBindings={...s.padBindings};
+  if(!s.padVersion&&savedBindings.reset?.index===3&&savedBindings.reset.type==='button'){
+    const unused=index=>!Object.values(savedBindings).some(v=>v?.type==='button'&&v.index===index);
+    if(unused(13))delete savedBindings.reset;
+    for(const id of ['camera','map','photo'])if(savedBindings[id]===null)delete savedBindings[id];
+    for(const [id,b] of Object.entries(d.padBindings))if(!(id in savedBindings)&&b?.type==='button'&&!unused(b.index))savedBindings[id]=null;
+  }
+  d.padBindings=normalizePadBindings(savedBindings);
+  for(const k of ['padBike','padPlane'])if(s[k])d[k]=normalizePadBindings(s[k]);
+  for(const [k,min,max] of [['padDeadzone',0,.4],['padCurve',.5,2],['padTrigger',.5,2],['padStrength',0,1]])
+    if(Number.isFinite(s[k]))d[k]=clamp(s[k],min,max);
+  d.padManual=s.padManual===true;
 
   for(const id of CAR_ORDER){
     const setup = d.setup[id]=defaultSetup();

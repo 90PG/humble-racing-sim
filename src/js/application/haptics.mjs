@@ -25,11 +25,12 @@ export function createHaptics(getGame,getSettings,env=globalThis){
     return raw?.vibrationActuator?.playEffect?raw.vibrationActuator:null;
   }
   function dual(act,ms,strong,weak){
-    try{act.playEffect('dual-rumble',{duration:ms,strongMagnitude:clamp01(strong),weakMagnitude:clamp01(weak)})}catch{}
+    try{act.playEffect('dual-rumble',{duration:ms,strongMagnitude:clamp01(strong*(getSettings().padStrength??1)),weakMagnitude:clamp01(weak*(getSettings().padStrength??1))})}catch{}
   }
   // 扳机马达：新旧实现的参数名不一致，两套键一起给（未识别的成员按规范忽略）。
   function trigger(act,ms,level){
     if(triggerOk===false)return;
+    level*=getSettings().padStrength??1;
     try{
       const p=act.playEffect('trigger-rumble',
         {duration:ms,startDelay:0,strongMagnitude:level,weakMagnitude:level,leftTrigger:level,rightTrigger:level});

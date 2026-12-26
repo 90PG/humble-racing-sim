@@ -328,6 +328,9 @@ function nzPhotoMode(){
     if(dialog.classList.contains('clean')){clean();return}
     const {x,y,w,h}=nzPhotoCrop(innerWidth,innerHeight,read('ratio'));
     if(p.x<x||p.y<y||p.x>x+w||p.y>y+h)return;
+    focusAt(p);
+  };
+  function focusAt(p){
     point.set(p.x/innerWidth,1-p.y/innerHeight);
     const reticle=el('reticle');
     reticle.style.left=p.x+'px';reticle.style.top=p.y+'px';
@@ -340,5 +343,51 @@ function nzPhotoMode(){
   view.onlostpointercapture=e=>pointers.delete(e.pointerId);
   addEventListener('resize',layout);
   addEventListener('blur',()=>{keys.clear();pointers.clear()});
-  return {open,get active(){return !!active}};
+  function controller(){
+    const input=game.input,pad=input.gamepad,dt=input.dt;
+    if(!pad.connected||!input.ready)return;
+    if(input.consumeUI('back'))return close();
+    if(input.consumeUI('confirm'))save();
+    if(input.consumeUI('spec'))toggleGrid();
+    if(input.consumeUI('customize'))clean();
+    if(input.consumeUI('rs'))reset();
+    if(input.consumeUI('ls'))focusAt({x:innerWidth/2,y:innerHeight/2});
+    const step=+input.consumeUI('nextTab')-input.consumeUI('previousTab');
+    if(step){
+      const list=[...buttons].filter(b=>!b.hidden&&!b.disabled);
+      list[(list.findIndex(b=>b.dataset.shot===mode)+step+list.length)%list.length]?.click();
+    }
+    const axis=i=>padAxis(pad,i);
+    const x=axis(0),y=axis(1),rx=axis(2),ry=axis(3),lift=pad.buttons[7]-pad.buttons[6];
+    if(pad.buttons[10]>.5){
+      const crop=nzPhotoCrop(innerWidth,innerHeight,read('ratio'));
+      focusAt({x:clamp(point.x*innerWidth+x*dt*600,crop.x,crop.x+crop.w),
+        y:clamp((1-point.y)*innerHeight+y*dt*600,crop.y,crop.y+crop.h)});
+      return;
+    }
+    if(x||y||rx||ry||lift){
+      yaw-=rx*dt*1.8;pitch=clamp(pitch+ry*dt*(mode==='free'?-1:1),-1.5,1.5);
+      if(mode==='free'){
+        const c=lens.camera;
+        c.translateZ(y*dt*10);c.translateX(x*dt*10);c.position.y+=lift*dt*8;
+        const anchor=flying?plane.position:game.car.position;
+        offset.copy(c.position).sub(anchor).clampLength(0,340);c.position.copy(anchor).add(offset);
+      }else{
+        yaw+=x*dt;pitch=clamp(pitch+lift*dt,-1.5,1.5);
+        distance=clamp(distance*Math.exp(y*dt),mode==='car'?2:3,mode==='car'?150:600);
+      }
+      redraw();
+    }
+    const options=['ratio','grade',...Object.keys(ranges)].map(el);
+    const button=i=>pad.buttons[i]>.5;
+    for(const [index,dir] of ['up','down','left','right'].entries()){
+      if(!input.consumeUI(dir)||!button(12+index))continue;
+      dialog.classList.add('expanded');el('expand').setAttribute('aria-expanded','true');
+      const idx=Math.max(0,options.indexOf(document.activeElement));
+      options[(idx+(index===0?-1:index===1?1:0)+options.length)%options.length].focus();
+      if(index>=2)adjustOverlayControl(dir);
+    }
+    const hint=padPhotoHint();if(el('hint').textContent!==hint)el('hint').textContent=hint;
+  }
+  return {open,controller,get active(){return !!active}};
 }

@@ -66,6 +66,7 @@ function pauseShow(){
 let panelOpener=null;
 function openPanel(opener=document.activeElement){
   panelOpener=opener;
+  editPadProfile=currentPadProfile();
   closeFlyout();
   renderControlsPanel();
   $('panel').classList.add('open');
@@ -729,7 +730,7 @@ function setHomeMode(mode, focusContent=false){
 // 任天堂 A/B——输入层已按任天堂惯例对调，东侧 A 确认、底部 B 返回）。
 function homeConfirmKeys(){
   const pad=game.input?.gamepad;
-  if(pad?.connected&&pad.mapping==='standard'){
+  if(game.input?.usingPad!==false&&pad?.connected&&pad.mapping==='standard'){
     const family=RallyRuntime.detectPadFamily(pad.id),swap=family==='nintendo';
     return {confirm:RallyRuntime.padButtonName(swap?1:0,family)||'A',back:RallyRuntime.padButtonName(swap?0:1,family)||'B',
       custom:RallyRuntime.padButtonName(3,family)||'Y',padFamily:family};
@@ -742,7 +743,7 @@ function homeConfirmKeys(){
 const touchPrimary=()=>matchMedia('(pointer: coarse)').matches&&matchMedia('(hover: none)').matches;
 function homeNavKeys(){
   const pad=game.input?.gamepad;
-  if(pad?.connected&&pad.mapping==='standard'){
+  if(game.input?.usingPad!==false&&pad?.connected&&pad.mapping==='standard'){
     const family=RallyRuntime.detectPadFamily(pad.id);
     return {prev:RallyRuntime.padButtonName(4,family)||'B4',next:RallyRuntime.padButtonName(5,family)||'B5'};
   }
@@ -823,13 +824,18 @@ function syncHomeHero(){
   hero.querySelector('.hero-family-label').textContent=t('home.familyLabel');
   hero.querySelector('[data-hero="brand"]').textContent=carCriteria.make&&carCriteria.make!=='all'?t('cars.make.'+carCriteria.make):t('menu.carfilter.all');
   hero.querySelector('[data-hero="category"]').textContent=carCriteria.body&&carCriteria.body!=='all'?t('cars.body.'+carCriteria.body):t('menu.carfilter.all');
-  hero.querySelector('[data-hero="family"]').textContent=homePreviewFamily
-    ?t('cars.family.'+homePreviewFamily)
-    :(isCar&&(RallyRuntime.carFamilyId(preview)||preview)!==preview?t('menu.carfilter.all'):t('car.'+preview+'.tag')); // 未选车系时行上显示当前车（无车系概念的单车即车名）
-  // 行上文字与大名字重复（无车系概念的车）时整行多余：小字标签与 ‹› 连同按钮一起藏，
-  // 循环交给展示图两缘大箭头（cycleHomeCar 与该行 ←→ 同一批车）。焦点阶梯与 B 回退同步跳过（550）。
-  hero.querySelector('.hero-family').hidden=!isCar
-    ||hero.querySelector('[data-hero="family"]').textContent===hero.querySelector('.hero-name').textContent;
+  // 车型是固定的一行。多版本车用车系名，单车用短名，只有一个选项时保留只读值。
+  const cards=isCar?carMatches().cards:[];
+  const model=cards.find(card=>homeModelContains(card,preview));
+  homePreviewFamily=model?.family||null;
+  const row=hero.querySelector('.hero-family'),button=row.querySelector('[data-hero="family"]');
+  row.hidden=!isCar;
+  for(const control of row.querySelectorAll('button'))control.disabled=cards.length<2;
+  button.textContent=button.title=isCar?homeModelName(model||{id:preview,make:CAR_CATALOG[preview].make}):'';
+  if(model?.versions){
+    const index=model.versions.findIndex(v=>v.id===preview);
+    hero.querySelector('.hero-detail').textContent+=' · '+(index+1)+' / '+model.versions.length;
+  }
   hero.querySelector('.hero-instructions').textContent=menuHintText(isCar?'home.carNavHint':'home.placeNavHint');
   hero.querySelector('.hero-instructions').hidden=!homeNavKeys(); // 触屏为主且无手柄：方向提示整行隐藏
   hero.querySelector('.hero-orbit-hint').textContent=isCar?t('home.orbitHint'):'';
@@ -855,26 +861,35 @@ function animateHeroSwap(delta=1){
   }
 }
 function cycleHomeCar(delta){
-  // 层级浏览最底层（版本级）：选定车系时在系内循环版本，否则在过滤结果内循环全部车
-  const cars=homePreviewFamily
-    ?carMatches().cards.find(card=>card.family===homePreviewFamily)?.versions.map(v=>v.id)
-    :carMatches().results.map(car=>car.id);
-  if(!cars||!cars.length)return;
+  const view=carMatches();
+  // 全品牌模式仍允许用大箭头连续浏览整个车库。
+  const byMake=carCriteria.make&&carCriteria.make!=='all';
+  const model=byMake&&homePreviewFamily&&view.cards.find(card=>card.family===homePreviewFamily);
+  const cars=(model?.versions||view.results).map(car=>car.id);
+  if(!cars.length)return;
   const index=cars.indexOf(homePreviewCar||settings.car);
   const next=index<0?(delta>0?0:cars.length-1):(index+delta+cars.length)%cars.length;
   homePreviewCar=cars[next];syncHomeHero();animateHeroSwap(delta);
 }
 // 车系级（品牌/车身之下）：循环当前过滤聚合出的车系卡（carModelCards：多版本聚卡，单车直出）
+function homeModelContains(card,id){
+  return card.id===id||!!card.versions?.some(v=>v.id===id);
+}
+function homeModelName(card){
+  const family=card.family||RallyRuntime.carFamilyId(card.id);
+  if(family)return t('cars.family.'+family);
+  const tag=t('car.'+card.id+'.tag'),make=t('cars.make.'+card.make);
+  const name=tag.startsWith(make+' ')?tag.slice(make.length+1):tag;
+  // 保留底盘代号，让同名车型（如 R32、R33）在选择器里也能区分。
+  return name.replace(/\s*[(（](?:([^,，()（）]+)[,，]\s*)?\d{4}[)）]$/u,
+    (_,code)=>code?' '+code:'')||tag;
+}
 function cycleHomeFamily(delta){
-  const cards=carMatches().cards;if(!cards.length)return;
-  const keys=['all',...cards.map(card=>card.family||card.id)];
-  const currentId=homePreviewFamily||(homePreviewCar&&(RallyRuntime.carFamilyId(homePreviewCar||settings.car)||(homePreviewCar||settings.car)))||'all';
-  const index=Math.max(0,keys.indexOf(currentId));
-  const key=keys[(index+delta+keys.length)%keys.length];
-  if(key==='all'){homePreviewFamily=null;syncHomeHero();animateHeroSwap(delta);return}
-  const card=cards.find(item=>(item.family||item.id)===key);
-  if(card.family){homePreviewFamily=card.family;homePreviewCar=card.id} // card.id=系内当前车或封面版
-  else{homePreviewFamily=null;homePreviewCar=card.id} // 无车系概念的单车：行上直接显示该车
+  const cards=carMatches().cards;
+  const index=cards.findIndex(card=>homeModelContains(card,homePreviewCar||settings.car));
+  if(cards.length<2)return;
+  const next=index<0?(delta<0?cards.length-1:0):(index+delta+cards.length)%cards.length;
+  homePreviewCar=cards[next].id;
   syncHomeHero();animateHeroSwap(delta);
 }
 // 地区页 hero 预览（与车库 cycleHomeCar 同构：只改暂态，确认才提交）
@@ -938,7 +953,7 @@ function openHomeFilter(key,trigger){
   $('ui').append(dialog);dialog.showModal();
   (list.querySelector('.on')||list.querySelector('button')).focus();
 }
-// 车系选择弹窗：层级浏览的车系级值列表（All + 当前过滤聚合出的车系卡/单车）
+// 车系按钮与弹窗共用同一组可选车型；点当前车系保留正在看的版本。
 function openHomeFamilyPicker(trigger){
   const cards=carMatches().cards;
   const dialog=document.createElement('dialog');
@@ -946,24 +961,14 @@ function openHomeFamilyPicker(trigger){
   const title=document.createElement('h2');title.textContent=t('home.familyLabel');
   dialog.append(title);
   const list=document.createElement('div');list.className='home-filter-options';dialog.append(list);
-  const options=[{key:'all',label:t('menu.carfilter.all')},...cards.map(card=>({
-    key:card.family||card.id,
-    label:card.family?t('cars.family.'+card.family):t('car.'+card.id+'.tag'),
-  }))];
-  const currentId=homePreviewFamily||(homePreviewCar&&(RallyRuntime.carFamilyId(homePreviewCar||settings.car)||(homePreviewCar||settings.car)))||'all';
-  for(const option of options){
+  for(const card of cards){
     const button=document.createElement('button');button.type='button';
-    button.textContent=option.label;
-    button.classList.toggle('on',option.key===currentId);
+    button.textContent=homeModelName(card);
+    const current=homeModelContains(card,homePreviewCar||settings.car);
+    button.classList.toggle('on',current);
     button.addEventListener('click',()=>{
-      if(option.key==='all'){homePreviewFamily=null}
-      else{
-        const card=cards.find(item=>(item.family||item.id)===option.key);
-        if(card.family)homePreviewFamily=card.family;
-        else homePreviewFamily=null;
-        homePreviewCar=card.id; // card.id=系内当前车或封面版
-      }
-      syncHomeHero();dialog.close();
+      if(!current){homePreviewCar=card.id;syncHomeHero()}
+      dialog.close();
     });
     list.append(button);
   }
@@ -1026,7 +1031,7 @@ function setupHomeModes(){
     if(action==='family'){openHomeFamilyPicker(e.target.closest('button'));return}
     if(action.startsWith('brand')){cycleHomeBrand(action==='brand-prev'?-1:1);hero.querySelector('[data-hero="brand"]')?.focus({preventScroll:true});return}
     if(action.startsWith('category')){cycleHomeCategory(action==='category-prev'?-1:1);hero.querySelector('[data-hero="category"]')?.focus({preventScroll:true});return}
-    if(action.startsWith('family')){cycleHomeFamily(action==='family-prev'?-1:1);hero.querySelector('[data-hero="family"]')?.focus({preventScroll:true});return}
+    if(action.startsWith('family')){cycleHomeFamily(action==='family-prev'?-1:1);hero.querySelector('[data-hero="family"]').focus({preventScroll:true});return}
     if(action==='edge-prev'||action==='edge-next'){
       // 展示图两缘的轮播箭头：车库页是键盘/手柄的换车循环锚点（进焦点图），也兼触屏/鼠标直点；
       // 地区页 tabindex=-1 纯触屏/鼠标（←→ 循环在 Select region 上）。点击后焦点不跳。

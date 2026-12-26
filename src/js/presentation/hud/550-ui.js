@@ -105,6 +105,7 @@ function setTireCompound(v){
   game.audio.beep(520,.1);
 }
 function chooseHomeCar(type,button,keyboard){
+  savePadCar(type);
   const fromBrowser=homeBrowsing;
   homePreviewCar=type;
   if(type!==settings.car){game.audio.stopPreview();selectCar(type)}
@@ -112,6 +113,7 @@ function chooseHomeCar(type,button,keyboard){
   if(fromBrowser)leaveHomeBrowser();
 }
 function chooseGarageCar(type,deploy=false){
+  savePadCar(type);
   if(flying)planeToggle();
   if(!driveGarage||type!==settings.car)selectCar(type,true);
   closeHomeGarage();
@@ -121,7 +123,7 @@ function overlaySurface(){
   const dialogs=[...document.querySelectorAll('dialog[open]')].filter(dialog=>!['nz-photo','ferry-film'].includes(dialog.id));
   if(dialogs.length)return dialogs.at(-1);
   if(bigMap?.tpOpen())return $('bigmap-tp');
-  if(driveGarage)return $('quick-car');
+  if(homeGarageOpen())return $('quick-car');
   if(tyreMenuVisible())return $('tire-menu');
   if(assistMenuVisible())return $('assist-menu');
   if(openFlyout)return $('quick-'+openFlyout);
@@ -174,9 +176,9 @@ function moveOverlayFocus(direction){
       if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="browse"]'));return true}
       if(direction==='up'){
         if(homeMode==='garage'){
-          // 车系行与大名字重复时整行隐藏（530），↑ 直达车身行
-          const family=root.querySelector('.hero-family');
-          focusOverlayElement(family?.hidden?root.querySelector('[data-hero="category"]'):root.querySelector('[data-hero="family"]'));
+          // 只有一个车型时跳过只读行，↑ 直达车身行
+          const family=root.querySelector('[data-hero="family"]:enabled');
+          focusOverlayElement(family||root.querySelector('[data-hero="category"]'));
           return true;
         }
         return true; // 地区页上方没有行，到顶即停
@@ -208,9 +210,9 @@ function moveOverlayFocus(direction){
     if(action?.startsWith('category')){
       if(direction==='left'||direction==='right'){cycleHomeCategory(direction==='left'?-1:1);return true}
       if(direction==='down'){
-        // 车系行与大名字重复时隐藏，↓ 直达大箭头
-        const family=root.querySelector('.hero-family');
-        focusOverlayElement(family?.hidden?root.querySelector('[data-hero="edge-prev"]'):root.querySelector('[data-hero="family"]'));
+        // 只有一个车型时跳过只读行，↓ 直达大箭头
+        const family=root.querySelector('[data-hero="family"]:enabled');
+        focusOverlayElement(family||root.querySelector('[data-hero="edge-prev"]'));
         return true;
       }
       if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="brand"]'));return true}
@@ -250,6 +252,11 @@ function moveOverlayFocus(direction){
 function adjustOverlayControl(direction){
   if(direction!=='left'&&direction!=='right')return false;
   const active=document.activeElement,sign=direction==='left'?-1:1;
+  if(active?.matches('.stepper .st-btn[data-ddir]')){
+    const b=active.closest('.stepper').querySelector('[data-ddir="'+sign+'"]');
+    if(b&&!b.disabled){b.focus({preventScroll:true});b.click()}
+    return true;
+  }
   if(active?.tagName==='INPUT'&&active.type==='range'){
     try{sign<0?active.stepDown():active.stepUp()}catch{return true}
     active.dispatchEvent(new Event('input',{bubbles:true}));return true;
@@ -288,6 +295,9 @@ function confirmOverlayFocus(){
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement;
   if(!items.includes(active)){focusOverlayElement(items[0]);return true}
+  if(active.matches('textarea,input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="color"],input[type="password"]')){
+    padEditor(active);return true;
+  }
   if(active.matches('button,a[href],summary,input[type="button"],input[type="checkbox"],input[type="color"]'))active.click();
   return true;
 }
@@ -519,6 +529,9 @@ function backFromUI(){
     if(dialog.dispatchEvent(event)&&dialog.open)dialog.close();
     return true;
   }
+  if(openFlyout){closeFlyout(true);return true}
+  if($('panel').classList.contains('open')){closePanel();return true}
+  if(netPanelOpen()){closeNetPanel();return true}
   if(game.race.state==='finished'&&!$('finish-screen').classList.contains('hidden')){
     // 完赛页没有上一级：B/Esc=返回主菜单（落到 toggleRacePause 会在成绩页上开暂停）
     document.querySelector('#finish-screen [data-action="home"]')?.click();
@@ -527,12 +540,10 @@ function backFromUI(){
   if(bigMap?.tpOpen()){bigMap.cancelTeleport();return true}
   if(assistMenuVisible()){closeAssistMenu(true);return true}
   if(tyreMenuVisible()){closeTireMenu(true);return true}
-  if(openFlyout){closeFlyout(document.activeElement!==document.body);return true}
   if(homeGarageOpen()){closeHomeGarage();return true}
-  if(netPanelOpen()){closeNetPanel();return true}
-  if($('panel').classList.contains('open')){closePanel();return true}
   if(game.race.state==='title'){
     const main=$('home-view-main');
+    if(homeTab==='school'){document.querySelector('[data-home-tab="race"]').click();setHomeMode(homeMode,true);return true}
     if(homeBrowsing){
       // B=返回上一级：目的地/车辆网格先退到面板头（地区=大区芯片），搜索/全国清单先回地区视图，
       // 到头才关目录回 hero。BACK 页签按钮仍是触屏/鼠标的整档退出。
@@ -555,12 +566,12 @@ function backFromUI(){
       leaveHomeBrowser();return true;
     }
     if(!main.classList.contains('hidden')&&main.contains(document.activeElement)){
-      // 车库页钻取行也逐级回退：版本箭头→车系→车身→品牌（车系行隐藏时跳过一级）；
+      // 车库页钻取行也逐级回退：版本箭头→车型→车身→品牌（只读行跳过一级）；
       // 动作行与其余位置退回页根（内容区首位）。
       const active=document.activeElement,action=active?.dataset?.hero;
       if(homeMode==='garage'&&active.closest('.home-hero')){
         const familyUp=action==='edge-prev'||action==='edge-next'
-          ?(main.querySelector('.hero-family')?.hidden?'category':'family')
+          ?(main.querySelector('[data-hero="family"]:enabled')?'family':'category')
           :action?.startsWith('family')?'category'
           :action?.startsWith('category')?'brand':null;
         if(familyUp){focusOverlayElement(main.querySelector('[data-hero="'+familyUp+'"]'));return true}
@@ -662,7 +673,7 @@ function closePadRadial(){
 }
 function padRadialFrame(){
   if(!padRadial)return false;
-  for(const dir of ['up','down','left','right'])if(game.input.consumeUI(dir)){padRadial.pick=padRadial.pick===dir?null:dir;haptics.tick('move')}
+  for(const dir of ['up','down','left','right'])if(game.input.consumeUI(dir)){if(padRadial.pick!==dir){padRadial.pick=dir;haptics.tick('move')}}
   const box=$('pad-radial');
   for(const petal of box.querySelectorAll('.pr-petal'))petal.classList.toggle('pick',petal.dataset.pr===padRadial.pick);
   if(game.input.consumeUI('back')){closePadRadial();return true}
@@ -683,6 +694,7 @@ function padRadialFrame(){
 const haptics=RallyRuntime.createHaptics(()=>game,()=>settings);
 function handleGamepadUI(){
   if(padRadialFrame())return true;
+  if(padOverlayActions())return true;
   if(padYHoldTick())return true;
   for(const [action,delta] of [['previousTab',-1],['nextTab',1]])if(game.input.consumeUI(action)){
     if(stepHomeTab(delta))return true;
@@ -703,16 +715,22 @@ function handleGamepadUI(){
     return true;
   }
   if(game.input.consumeUI('spec'))hideSpecCard(); // 其他位置按 □ 只收浮卡
-  if(game.input.consumeUI('back')){hideSpecCard();backFromUI();return true}
+  if(game.input.consumeUI('back')){if(specCardType)hideSpecCard();else backFromUI();return true}
   return false;
 }
 function handleShortcuts(){
   syncControlsPanel();
-  if(game.photo?.active||game.ferry?.active)return;
+  updatePadFeedback();
+  if(game.photo?.active){game.photo.controller();return}
+  if(game.ferry?.active){
+    if(game.input.consumeUI('confirm')||game.input.consumeUI('back'))$('ferry-skip').click();
+    return;
+  }
   haptics.update(); // 游玩触觉采样：照片/摆渡短路不震
   if(game.ferry?.update())return;
   if(game.input.capturing)return;
   if(handleGamepadUI())return;
+  if(['racing','countdown'].includes(game.race.state)&&!overlaySurface()&&drivePadActions())return;
   if(driveGarage){
     if(game.input.consume('Escape')||game.input.consume('KeyV'))closeHomeGarage();
     return;

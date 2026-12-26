@@ -101,7 +101,7 @@ test('gamepad bindings survive saves and malformed actions fall back independent
   assert.equal(first.padBindings.steer,null);
   assert.deepEqual(first.padBindings.camera,{type:'button',index:2});
   assert.deepEqual(first.padBindings.throttle,{type:'axis',index:4,sign:-1});
-  assert.deepEqual(first.padBindings.reset,{type:'button',index:3});
+  assert.deepEqual(first.padBindings.reset,{type:'button',index:13});
   assert.equal('unknown' in first.padBindings,false);
   assert.ok(writeSettings(store,first));
   const restored=resolveSettings(readSettings(store),options);
@@ -122,4 +122,15 @@ test('bad car and fractional tire selections cannot break startup',()=>{
   const d=resolveSettings(invalid,options);
   assert.equal(d.car,CAR_ORDER[0]); // 非法车型回落默认首车（顺序即车库品牌序，与字面 id 解耦）
   assert.equal(d.setup.c6z06.tire,-1);
+});
+
+test('controller profiles, curves and explicit unbinding survive reload',()=>{
+  const saved=resolveSettings({padVersion:2,padBindings:{camera:null},padBike:{camera:{type:'button',index:4}},
+    padPlane:{pitch:{type:'axis',index:1,sign:1}},padDeadzone:.22,padCurve:1.2,padTrigger:1.5,padStrength:.7,padManual:true},options);
+  const store=new Store();
+  assert.ok(writeSettings(store,saved));
+  const restored=resolveSettings(readSettings(store),options);
+  for(const k of ['padBindings','padBike','padPlane','padDeadzone','padCurve','padTrigger','padStrength','padManual'])
+    assert.deepEqual(restored[k],saved[k]);
+  assert.equal(restored.padBindings.camera,null);
 });

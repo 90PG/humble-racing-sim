@@ -43,6 +43,11 @@ export function createFrameLoop({input,race,replay,meter,scene,stream,shortcuts,
     last=Math.max(last,now);
     if(replay.active){
       hostTime(null,0);
+      if(replay.controller){
+        input.update(dt);
+        replay.controller(input);
+        if(!replay.active)return;
+      }
       const focus=replay.tick(dt);
       scene.camera(dt,focus);
       stream.preview(focus);

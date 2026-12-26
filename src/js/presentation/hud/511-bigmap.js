@@ -993,9 +993,12 @@ function buildBigMap(){
     const gesture=drag;
     drag=null;cv.classList.remove('is-dragging');
     if(gesture?.moved===false&&pinch.size===0&&e.type==='pointerup'){ // 单击：地标导航（漫游）/ 赛道传送（弹确认）
+      selectPoint(evPt(e));
+    }
+  };
+  function selectPoint(p){
       cancelTransfer();
       coordFail('');
-      const p=evPt(e);
       if(cityOverview()){
         const label=labels.find(l=>l.region&&p.x>=l.x&&p.x<=l.x+l.width&&p.y>=l.y&&p.y<=l.y+l.height);
         let region=label?.region;
@@ -1037,8 +1040,7 @@ function buildBigMap(){
         const hitR=Math.max(game.track.width*1.2,20/(fitS*zoom)); // 容差 ≥ 路宽，缩小时给到 ~20px 的点击范围
         if(hit.distance<=hitR)tpShow({point:hit.p,index:hit.index});else tpHide();
       }
-    }
-  };
+  }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(event,up);
   const setZoom=(k,px,py,absolute)=>{
     const before=c2w(px,py);
@@ -1081,7 +1083,21 @@ function buildBigMap(){
     }
     raf=requestAnimationFrame(frame);
   };
+  let padRegion=-1;
   bigMap={
+    controller(dx,dy,scale,action){
+      if(dx||dy){offx-=dx;offy-=dy;clampView()}
+      if(scale)setZoom(Math.exp(scale),W/2,H/2,false);
+      if(action==='home'){padRegion=-1;$('bigmap-home').click()}
+      if(action==='pick'||action==='nav'){
+        selectPoint({x:W/2,y:H/2});
+        if(action==='nav'&&this.tpOpen()&&!tpNav.disabled&&!tpNav.classList.contains('hidden'))tpNav.click();
+      }
+      if(typeof action==='number'&&regions.length){
+        padRegion=padRegion<0?(action>0?0:regions.length-1):(padRegion+regions.length+action)%regions.length;
+        focusRegion(regions[padRegion]);
+      }
+    },
     open(){
       game.race?.pause();
       return this.isOpen();

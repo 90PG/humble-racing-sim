@@ -138,7 +138,8 @@ const BLOCKS = [
     'src/js/presentation/hud/541-wheel-garage.js',
     'src/js/presentation/hud/542-car-garage.js', // 车库：3D 画像卡片 + 车辆详情（参数 / 调校就地编辑任意车）
     'src/js/presentation/hud/545-garage.js',    // Garage 调校：setup 持久化/应用、调校浮层与赛中 MFD
-    'src/js/presentation/hud/550-ui.js', 'src/js/presentation/hud/551-controls.js']],
+    'src/js/presentation/hud/550-ui.js', 'src/js/presentation/hud/551-controls.js',
+    'src/js/presentation/hud/552-controller.js']],
   ['@@boot@@', '启动与主循环', [
     'src/js/application/900-boot.js']],
 ];

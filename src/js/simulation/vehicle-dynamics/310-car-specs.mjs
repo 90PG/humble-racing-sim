@@ -1497,7 +1497,15 @@ export function createPowertrain(context){
     }else{
       vehicle.gear=clamp(vehicle.gear,1,sp.gears.length);
       const ratioNow=totalGearRatio(sp,vehicle.gear),coupled=wheelRpm*ratioNow,engineCoupled=engineWheelRpm*ratioNow;
-      if(!vehicle.shiftT){
+      if(vehicle.manualTransmission){
+        const delta=vehicle.shiftRequest||0;
+        vehicle.shiftRequest=0;
+        const gear=vehicle.gear+delta;
+        if(delta&&!vehicle.shiftT&&gear>=1&&gear<=sp.gears.length&&
+            (delta>0||engineWheelRpm*totalGearRatio(sp,gear)<sp.redline)){
+          vehicle.gear=gear;vehicle.shiftT=sp.shiftTime;vehicle.shiftDir=delta;
+        }
+      }else if(!vehicle.shiftT){
         // 升挡看发动机转速（含驱动轮滑移，略早于车速对应的换挡点，滑移才不会把发动机顶到限转器）；
         // 但车速须达到本挡升挡转速的 70%：驱动轮严重空转时不再连升多挡，发动机留在本挡的限转器上来回跳
         const shiftUp=upshiftRpm(sp,vehicle.gear);

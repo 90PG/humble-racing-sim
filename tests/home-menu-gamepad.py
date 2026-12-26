@@ -71,7 +71,9 @@ with sync_playwright() as pw:
     page.wait_for_timeout(100)
     assert canvas.screenshot() != after_orbit, 'mouse drag did not rotate car preview'
     pad(13); expect('[data-hero="category"]')
-    # 默认车无车系概念：车系行与大名字重复被隐藏（530），body ↓ 直达大箭头
+    # 全品牌模式也有车型行，大箭头仍可浏览全部车辆。
+    pad(13); expect('[data-hero="family"]')
+    assert page.locator('[data-hero="family"]').inner_text() not in ('', 'All')
     pad(13); expect('[data-hero="edge-prev"]')  # body ↓ → 大箭头（换车循环锚点）
     before = page.locator('.hero-name').inner_text()
     selected_before = page.locator('#home-car-name').text_content()
@@ -80,37 +82,53 @@ with sync_playwright() as pw:
     assert page.locator('#home-car-name').text_content() == selected_before, 'browsing changed the selected car'
     pad(14)
     assert page.locator('.hero-name').inner_text() == before, 'left did not restore car'
-    pad(12); expect('[data-hero="category"]')  # 大箭头 ↑ → 车身行（车系行隐藏时跳过）
+    pad(12); expect('[data-hero="family"]')
+    pad(12); expect('[data-hero="category"]')
     pad(12); expect('[data-hero="brand"]')
     pad(0)
     assert page.locator('.home-filter-dialog[open]').count(), 'brand picker did not open'
     pad(1)
     expect('[data-hero="brand"]')
-    for _ in range(30):
+    # Porsche Coupé 只有 Cayman 一个车系，车型行只读且手柄跳过，保留两个独立版本。
+    page.evaluate("pickHomeFilter('make','porsche');pickHomeFilter('body','coupe')")
+    assert page.locator('.hero-family').is_visible()
+    assert page.locator('.hero-family button:disabled').count()==3
+    assert page.locator('[data-hero="family"]').inner_text()=='Cayman 987'
+    model_y=page.locator('.hero-family').bounding_box()['y']
+    pad(13); expect('[data-hero="category"]')
+    pad(13); expect('[data-hero="edge-prev"]')
+    first=page.locator('.hero-name').inner_text()
+    pad(15)
+    second=page.locator('.hero-name').inner_text()
+    assert first!=second and 'CAYMAN' in first and 'CAYMAN' in second
+    pad(1); expect('[data-hero="category"]')
+    page.evaluate("pickHomeFilter('body','all')")
+    pad(13); expect('[data-hero="family"]')
+    assert page.locator('.hero-family-label').inner_text()=='Model'
+    assert page.locator('[data-hero="family"]').inner_text()=='Cayman 987'
+    pad(0)
+    assert page.locator('.home-filter-dialog .on').inner_text()=='Cayman 987'
+    pad(0); expect('[data-hero="family"]')
+    assert page.locator('.hero-name').inner_text()==second
+    pad(15); expect('[data-hero="family"]')
+    assert 'TAYCAN' in page.locator('.hero-name').inner_text()
+    assert page.locator('[data-hero="family"]').inner_text()=='Taycan'
+    assert abs(page.locator('.hero-family').bounding_box()['y']-model_y)<1
+    pad(14); expect('[data-hero="family"]')
+    pad(12); pad(12); expect('[data-hero="brand"]')
+    for _ in range(40):
         if page.locator('[data-hero="brand"]').inner_text() == 'BMW': break
         pad(15)
     assert page.locator('[data-hero="brand"]').inner_text() == 'BMW', 'BMW brand unavailable'
     assert 'BMW' in page.locator('.hero-name').inner_text()
     pad(13); expect('[data-hero="category"]')
-    pad(13); expect('[data-hero="edge-prev"]')  # 停在无车系概念的车上：车系行隐藏，↓ 直达大箭头
-    pad(15)
+    pad(13); expect('[data-hero="family"]')
+    pad(15); expect('[data-hero="family"]')
     assert 'BMW' in page.locator('.hero-name').inner_text(), 'car switch escaped selected brand'
-    # 层级钻取：循环到带车系概念的车（车系行随之出现）→ 车系行换车系 → 版本级只在系内循环（循环应回绕）
-    def focus_family_or_edge():
-        page.evaluate('''(() => {
-          const fam = document.querySelector('.hero-family');
-          (fam.hidden ? document.querySelector('[data-hero="edge-prev"]')
-                     : document.querySelector('[data-hero="family"]')).focus();
-        })()''')
-    for _ in range(15):
-        if not page.evaluate("document.querySelector('.hero-family').hidden"): break
-        pad(15)  # 车系行隐藏时 ←→ 由大箭头循环车辆，直到出现车系概念
-    assert not page.evaluate("document.querySelector('.hero-family').hidden"), 'no family-concept car under BMW'
-    focus_family_or_edge(); expect('[data-hero="family"]')
+    # 切换单车和多版本车型时手柄始终停在同一行。
     for _ in range(12):
         if page.evaluate('!!homePreviewFamily'): break  # 单版本聚合不出车系卡，继续换
-        focus_family_or_edge()
-        pad(15)
+        pad(15); expect('[data-hero="family"]')
     assert page.evaluate('!!homePreviewFamily'), 'no multi-version family found under BMW'
     family_now = page.locator('[data-hero="family"]').inner_text()
     assert family_now != 'All', 'no multi-version family found under BMW'
@@ -127,11 +145,8 @@ with sync_playwright() as pw:
     group = page.locator('[data-hero="category"]').inner_text()
     pad(15)
     assert page.locator('[data-hero="category"]').inner_text() != group, 'category did not change'
-    # 换车身后预览车重置，车系行可能再次隐藏：同样先循环到可见再下行
-    for _ in range(15):
-        if not page.evaluate("document.querySelector('.hero-family').hidden"): break
-        focus_family_or_edge(); pad(15)
-    focus_family_or_edge(); expect('[data-hero="family"]')
+    if page.locator('[data-hero="family"]').is_enabled():
+        pad(13); expect('[data-hero="family"]')
     pad(13); expect('[data-hero="edge-prev"]')
     pad(13); expect('[data-hero="browse"]')
     pad(15); expect('[data-hero="customize"]')

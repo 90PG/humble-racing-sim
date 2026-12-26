@@ -4,7 +4,18 @@
 function makeInput(){
   return RallyRuntime.createKeyboardInput({settings,demo,navigator,document,$,game,
     get flying(){return typeof flying!=='undefined'&&flying},
-    uiActive:()=>typeof overlaySurface==='function'&&!!overlaySurface(),
+    bindings:()=>typeof vehiclePadBindings==='function'?vehiclePadBindings():settings.padBindings,
+    deviceChanged:on=>{
+      if(typeof refreshMenuHints==='function'&&game.input){
+        document.body.classList.toggle('using-pad',on);
+        if(game.race)refreshMenuHints();
+      }
+    },
+    disconnected:()=>{
+      if(game.race&&!net.on&&['countdown','racing'].includes(game.race.state))game.race.pause();
+    },
+    uiActive:()=>game.photo?.active||game.ferry?.active||game.replay?.active||
+      (typeof overlaySurface==='function'&&!!overlaySurface()),
     addEventListener:(...args)=>addEventListener(...args),
     dispatchEvent:(...args)=>dispatchEvent(...args)});
 }

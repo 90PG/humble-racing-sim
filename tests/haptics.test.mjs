@@ -128,3 +128,12 @@ test('non-racing states only allow menu ticks',()=>{
   advance(1000);h.update();advance(1000);h.update();
   assert.equal(calls.length,0);
 });
+
+test('rumble intensity scales both motors without changing duration',()=>{
+  const {settings,h,calls}=rig();
+  settings.padStrength=.5;
+  h.tick('confirm');
+  assert.equal(calls[0].strong,.15);
+  assert.equal(calls[0].weak,.21);
+  assert.equal(calls[0].duration,60);
+});

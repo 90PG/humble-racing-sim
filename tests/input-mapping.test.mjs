@@ -20,10 +20,12 @@ function rig({ui=false,pads=[makePad()]}={}){
 
 test('default gamepad mapping preserves analog driving and one-shot shortcuts',()=>{
   const {input,pad}=rig();
-  pad.axes[0]=.57;press(pad,7,.5);press(pad,6,.25);press(pad,0);press(pad,3);
+  pad.axes[0]=.57;press(pad,7,.5);press(pad,6,.25);press(pad,0);press(pad,13);
   const state=input.update(1/60);
   assert.ok(Math.abs(state.steer+.5)<1e-6);
   assert.equal(state.throttle,.5);assert.equal(state.brake,.25);assert.equal(state.handbrake,true);
+  assert.equal(input.consume('KeyR'),false);
+  input.end();input.update(.5);assert.equal(input.consume('KeyR'),false);input.update(.05)
   assert.equal(input.consume('KeyR'),true);assert.equal(input.consume('KeyR'),false);
   input.end();input.update(1/60);assert.equal(input.consume('KeyR'),false);
 });
@@ -42,7 +44,7 @@ test('binding conflicts swap compatible actions and reject incompatible axis swa
   const swapped=reassignPadBinding(defaults,'reset',{type:'button',index:0});
   assert.equal(swapped.ok,true);assert.equal(swapped.swapped,'handbrake');
   assert.deepEqual(swapped.bindings.reset,{type:'button',index:0});
-  assert.deepEqual(swapped.bindings.handbrake,{type:'button',index:3});
+  assert.deepEqual(swapped.bindings.handbrake,{type:'button',index:13});
   const rejected=reassignPadBinding(defaults,'throttle',{type:'axis',index:2,sign:1});
   assert.equal(rejected.ok,false);assert.equal(rejected.conflict,'leanX');
   assert.deepEqual(defaults.throttle,DEFAULT_PAD_BINDINGS.throttle);
@@ -71,11 +73,11 @@ test('capture waits for neutral, reports one binding and cannot drive while list
   assert.equal(input.consume('KeyC'),true);
 });
 
-test('B and Escape cancel capture without emitting a menu action',()=>{
+test('Holding B and pressing Escape cancel capture without emitting a menu action',()=>{
   for(const cancel of ['button','key']){
     const {input,pad,events}=rig();const results=[];
     input.captureBinding('camera',result=>results.push(result));input.update(1/60);
-    if(cancel==='button')press(pad,1);
+    if(cancel==='button'){press(pad,1);for(let n=0;n<34;n++)input.update(1/60)}
     else events.keydown({code:'Escape',target:{},preventDefault(){}});
     input.update(1/60);
     assert.equal(results.length,1);assert.equal(results[0].cancelled,true);
@@ -152,4 +154,57 @@ test('connected pads expose live values for the diagram and list inactive ones',
   press(b,7,0);press(a,0);input.update(1/60);
   assert.equal(input.gamepad.index,0);
   assert.deepEqual(input.pads.map(p=>p.active),[true,false]);
+});
+
+test('left stick follows screen axes, suppresses diagonal repeats and releases on center',()=>{
+  const {input,pad}=rig({ui:true});
+  for(const [x,y,dir] of [[1,0,'right'],[-1,0,'left'],[0,-1,'up'],[.7,.95,'down']]){
+    pad.axes=[x,y];input.update(.016);
+    assert.deepEqual(['up','down','left','right'].filter(d=>input.consumeUI(d)),[dir]);
+    pad.axes=[0,0];input.end();input.update(.016);
+  }
+});
+
+test('unassigned defaults stay cleared, Back is bindable and capture cannot leak to menus',()=>{
+  const {input,pad,settings}=rig();
+  settings.padBindings.handbrake=null;
+  press(pad,0);assert.equal(input.update(.01).handbrake,false);press(pad,0,0);
+  let result;
+  input.captureBinding('horn',v=>result=v);input.update(.02);
+  press(pad,1);input.update(.1);press(pad,1,0);input.update(.02);
+  assert.deepEqual(result.binding,{type:'button',index:1});
+  assert.equal(input.consumeUI('back'),false);
+});
+
+test('opening pause cannot immediately close it and resuming does not engage the handbrake',()=>{
+  const {input,pad,setUI}=rig();
+  press(pad,9);input.update(.016);assert.ok(input.consume('Escape'));
+  setUI(true);input.update(.016);assert.equal(input.consumeUI('back'),false);
+  press(pad,9,0);input.update(.016);press(pad,0);input.update(.016);assert.ok(input.consumeUI('confirm'));
+  setUI(false);assert.equal(input.update(.016).handbrake,false);
+  press(pad,0,0);input.update(.016);press(pad,0);assert.ok(input.update(.016).handbrake);
+});
+
+test('flight pitch, yaw and analogue curves use current bindings',()=>{
+  const {input,pad,settings}=rig();
+  settings.padBindings.pitch={type:'axis',index:1,sign:1};
+  settings.padBindings.yaw={type:'axis',index:2,sign:1};
+  settings.padDeadzone=.2;settings.padCurve=2;settings.padTrigger=2;
+  pad.axes=[.6,1,-1,0];press(pad,7,.5);
+  const state=input.update(.05);
+  assert.ok(state.fly.pitch>0&&state.fly.yaw<0);
+  assert.ok(Math.abs(state.steer+.25)<1e-6);assert.equal(state.throttle,.25);
+});
+
+test('manual transmission shifts once per request and rejects a downshift past redline',async()=>{
+  const {GameContext}=await import('../src/js/application/runtime.mjs');
+  const {CAR_SPECS,resetPowertrain,stepPowertrain}=new GameContext().simulation;
+  const car={spec:CAR_SPECS.e90,manualTransmission:true};
+  resetPowertrain(car);car.gear=1;car.shiftRequest=1;
+  const tick=speed=>stepPowertrain(car,{throttle:.4,brake:0},speed,1/120);
+  tick(10);assert.equal(car.gear,2);
+  for(let i=0;i<120;i++)tick(10);
+  assert.equal(car.gear,2);
+  car.shiftRequest=-1;tick(70);assert.equal(car.gear,2);
+  car.shiftRequest=-1;tick(10);assert.equal(car.gear,1);
 });
