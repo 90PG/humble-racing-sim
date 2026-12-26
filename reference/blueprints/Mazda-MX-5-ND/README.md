@@ -37,7 +37,13 @@
 
 日规 S 的六速手动版用 1496 cm³ 发动机，采用开放式后桥和黑色 16 英寸轮。2015 年版另参见[上市公告](https://newsroom.mazda.com/ja/publicity/release/2015/201505/150520a.html)和[发动机技术报告](https://www.mazda.com/content/dam/mazda/corporate/mazda-com/ja/pdf/innovation/monozukuri/technology/tech-review/2015/2015_no021.pdf#page=2)的[本地副本](docs/jp-2015-tech.pdf#page=2)。ND1 2.0 的功率按 118 kW 折算约 160 PS。ND2 2.0 为 135 kW，约 184 PS。日规 Spirit Racing 的标称排量为 1997 cm³，采用非对称 LSD、黑色六辐 RAYS 轮与红卡钳，见[日规目录第 25 页](https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/mazda-spirit-racing-roadster/common/pdf/mazda-spirit-racing-roadster_catalog.pdf#page=25)和[第 9 页的限速说明](docs/jp-2025-cat.pdf#page=9)。菜单里的 MSR 指普通版，12R 单列。两车共用 ND3 软顶基础网格。
 
+## 右侧双出尾管
+
+八款软顶和三款 RF 共用右侧并排双圆口。参照[软顶后视图](rear.png)、[RF 后视图](../Mazda-MX-5-ND-RF/rear.png)和[实车正后照片](photos/rear/nd1-straight.jpg)，模型取外径 66 mm、中心距 80 mm、管心高 220 mm（车壳局部坐标）。尺寸为线稿估值。普通后杠和两种运动后裙分别在下沿做拱形让位，连接同一对十边形金属管及深色管腔。换裙保留尾管位置。[目录第 71–72 页](docs/jp-2025-cat.pdf#page=71)的单出钛合金运动排气为另购件。MSR 和 12R 可在「车库 → 外观 → 排气尾管」切换双出或[钛合金大单出](checks/nd12r-single.png)。单出按照片估算外径约 102 mm，位置比双出低 15 mm，向后多伸出 48 mm。更换时同步替换管座、外壁与内腔，保留后裙选择。两款车分别保存设置，车流保持双出。仅改变外观。打开[整车对照](../Mazda-MX-5-ND-RF/checks/model-compare.html)选择「尾管特写」查看。
+
 ## Spirit Racing 分件
+
+[空力件修改前后同机位对比](checks/nd3-lip-comparison.png)。从上至下依次为前唇、侧裙、后下裙与尾唇。参照[第 6 页](docs/jp-2025-cat.pdf#page=6)和[第 12 页](docs/jp-2025-cat.pdf#page=12)保留尾唇的低中央段与两侧高段。底座沿后盖原有顶点折转。按[第 60 页](docs/jp-2025-cat.pdf#page=60)处理前唇中心收口、侧裙末端和后轮后的薄下沿。比例取自照片，离地间隙按[规格表四面图](docs/jp-2025-msr.pdf#page=8)核对，145 mm 为整车标注值。原厂未逐项标注套件截面尺寸。
 
 [SP、MSR、12R 同色前后对比](checks/nd3-spirit-racing.png)
 

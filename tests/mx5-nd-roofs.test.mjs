@@ -420,3 +420,135 @@ test('ND3 garage replaces individual panels and seats, keeps traffic stock and r
     }
   }
 });
+
+test('ND right-hand twin outlets remain clear under every rear skirt',()=>{
+  const car=makeCar('nd320'),ray=new T.Raycaster();
+  game.settings.appearance??={};
+  for(const id of [...soft,...rf]){
+    const {shell}=car.models[id],saved=game.settings.appearance[id];
+    const metal=shell.getObjectByName('Metal trim');
+    const barrels=metal.geometry;
+    try{
+      for(const rear of CAR_SHAPES[id].ndSlots?.rear??['stock']){
+        game.settings.appearance[id]={...saved,ndParts:{rear}};
+        car.syncNDParts(id);
+        shell.updateMatrixWorld(true);
+        assert.equal(metal.geometry,barrels);
+        const surround=shell.children.filter(o=>o.userData.ndSkirt||o===shell.children[1]||o===shell.children[0]);
+        for(const x of [-.246,-.326]){
+          // A 3 mm annulus beyond the metal must stay open to the socket.
+          for(let i=0;i<40;i++){
+            const angle=i*Math.PI/20;
+            const origin=new T.Vector3(x+.036*Math.cos(angle),.220+.036*Math.sin(angle),-2);
+            ray.set(shell.localToWorld(origin),new T.Vector3(0,0,1));
+            const [hit]=ray.intersectObjects(surround);
+            near(hit?.distance,.230,[id,rear,x,i].join(' '));
+          }
+        }
+      }
+    }finally{
+      if(saved)game.settings.appearance[id]=saved;
+      else delete game.settings.appearance[id];
+      car.syncNDParts(id);
+    }
+  }
+});
+
+test('MSR titanium single replaces both barrels and the divider and clears all three skirts',()=>{
+  game.settings.appearance??={};
+  const car=makeCar('nd'),ray=new T.Raycaster();
+  for(const id of [...soft,...rf]){
+    const shape=CAR_SHAPES[id];
+    if(id!=='nd'&&id!=='nd12r'){
+      assert.equal(shape.ndSlots?.exhaust,undefined,id);
+      continue;
+    }
+    const {shell}=car.models[id],saved=game.settings.appearance[id];
+    const parts=['Roadster floor','Metal trim','Roadster grille and bores'].map(name=>shell.getObjectByName(name));
+    const original=parts.map(p=>p.geometry);
+    const hit=(x,y)=>{
+      ray.set(shell.localToWorld(new T.Vector3(x,y,-2.2)),new T.Vector3(0,0,1));
+      return ray.intersectObject(shell)[0];
+    };
+    try{
+      for(const rear of shape.ndSlots.rear){
+        game.settings.appearance[id]={ndParts:{rear,exhaust:'titanium'}};
+        car.syncNDParts(id);
+        shell.updateMatrixWorld(true);
+        assert.equal(parts[1].geometry.attributes.position.count,original[1].attributes.position.count/2);
+        // Both edges of the wide socket must share the floor's midpoints.
+        const edges=new Map();
+        for(const part of parts){
+          const p=part.geometry.attributes.position;
+          for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
+            const a=point(part,i+j),b=point(part,i+(j+1)%3);
+            if(![a,b].some(v=>Math.abs(v.z+1.77)<1e-5&&v.y<.27&&v.x<-.2&&v.x>-.37))continue;
+            const u=a.toArray().join(),v=b.toArray().join(),key=u<v?u+' '+v:v+' '+u;
+            const uses=edges.get(key)??[];
+            uses.push(u<v?1:-1);
+            edges.set(key,uses);
+          }
+        }
+        assert.ok(edges.size>20);
+        for(const [key,uses] of edges)assert.ok(uses.length===2&&uses[0]===-uses[1],id+' '+rear+' '+key);
+        for(const x of [-.326,-.286,-.246]){
+          const bore=hit(x,.205);
+          assert.equal(bore.object,parts[2]);
+          near(bore.distance,.412,id+' undivided bore');
+        }
+        assert.equal(hit(-.236,.205).object,parts[1]);
+        for(let i=0;i<40;i++){
+          const a=i*Math.PI/20;
+          near(hit(-.286+.054*Math.cos(a),.205+.054*Math.sin(a)).distance,.43,id+' '+rear+' clearance '+i);
+        }
+      }
+      game.settings.appearance[id]={};
+      car.syncNDParts(id);
+      parts.forEach((part,i)=>assert.equal(part.geometry,original[i]));
+    }finally{
+      if(saved)game.settings.appearance[id]=saved;
+      else delete game.settings.appearance[id];
+      car.syncNDParts(id);
+    }
+  }
+});
+
+test('Spirit Racing lips follow the bumper opening, wheel wells and boot shoulders',()=>{
+  for(const id of ['nd','nd12r']){
+    const {shell,factoryWing}=makeCar(id,true).models[id];
+    const front=shell.getObjectByName('frontLip'),sill=shell.getObjectByName('sideSkirts');
+    const vertices=o=>Array.from({length:o.geometry.attributes.position.count},(_,i)=>point(o,i));
+    const nose=vertices(front),side=vertices(sill);
+    const lowest=pts=>Math.min(...pts.map(p=>p.y));
+    assert.ok(lowest(nose.filter(p=>Math.abs(p.x)<.03))>lowest(nose)+.015,id+' raised centre');
+    for(const p of [...nose,...side])assert.ok(p.y+shell.position.y>=.145-1e-6,id+' blade ground clearance');
+    for(const sign of [-1,1]){
+      const width=z=>Math.max(...side.filter(p=>Math.abs(p.z-z)<1e-5).map(p=>p.x*sign));
+      assert.ok(width(-.524)>width(-.795)&&width(.655)>width(.795),id+' tapered sill');
+    }
+    assert.ok(side.every(p=>Math.abs(p.z)<.796),id+' sill ends clear of wheel openings');
+    shell.updateMatrixWorld(true);
+    const ray=new T.Raycaster(),skin=shell.children[0];
+    const underside=factoryWing.clone();
+    underside.material=factoryWing.material.clone();
+    underside.material.side=T.BackSide;
+    const heights=[];
+    for(let x=-.45;x<=.451;x+=.025){
+      let samples=0,rise=0;
+      for(let z=-1.92;z< -1.74;z+=.005){
+        ray.set(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
+        const [top]=ray.intersectObject(factoryWing);
+        if(!top)continue;
+        const [lid]=ray.intersectObject(skin),[base]=ray.intersectObject(underside);
+        assert.ok(base&&lid&&base.point.y<=lid.point.y+.0001,id+' floating lip at '+[x,z]);
+        rise=Math.max(rise,top.point.y-lid.point.y);
+        samples++;
+      }
+      assert.ok(samples>6,id+' lip coverage '+x);
+      heights.push(rise);
+    }
+    underside.material.dispose();
+    const mid=heights[18];
+    assert.ok(mid>.015&&heights[6]>mid+.012&&heights[30]>mid+.012,id+' low centre');
+  }
+});

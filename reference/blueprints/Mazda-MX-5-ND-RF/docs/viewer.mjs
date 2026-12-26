@@ -113,8 +113,8 @@ async function init(){
   }
   let mode='both',time=0,playing=false,opening=true,last=0,factory=false,wire=false;
   const views={front:[38,16,1,0],rear:[126,14,1,0],side:[90,0,1,0],back:[180,3,1.28,0],above:[90,89.99,1,0],
-    detail:[114,14,1.72,-.675],deck:[164,27,2.58,-1.32]};
-  let [yaw,pitch,zoom,z]=views.rear;
+    detail:[114,14,1.72,-.675],deck:[164,27,2.58,-1.32],pipes:[197,3,4,-1.91,-.286,.285]};
+  let [yaw,pitch,zoom,z,x,y]=views.rear;
   const readouts=all('article').map(el=>({el,pick:el.querySelector('select'),
     desc:el.querySelector('.reading span'),clock:el.querySelector('.reading b')}));
   const duration=rf=>rf?13:opening?2.4:2.8;
@@ -156,7 +156,7 @@ async function init(){
       camera.top=wide/(2*ar);camera.bottom=-camera.top;
       camera.updateProjectionMatrix();
       const a=yaw*Math.PI/180,b=pitch*Math.PI/180;
-      const target=new T.Vector3(0,z?1.02:.66,z||-.045);
+      const target=new T.Vector3(x??0,y??(z?1.02:.66),z||-.045);
       camera.position.set(9*Math.sin(a)*Math.cos(b),9*Math.sin(b),9*Math.cos(a)*Math.cos(b)).add(target);
       camera.lookAt(target);
       renderer.render(scene,camera);
@@ -198,7 +198,7 @@ async function init(){
     draw();
   };
   for(const btn of all('[data-view]'))btn.onclick=()=>{
-    [yaw,pitch,zoom,z]=views[btn.dataset.view];
+    [yaw,pitch,zoom,z,x,y]=views[btn.dataset.view];
     select('[data-view]',btn);
     draw();
   };

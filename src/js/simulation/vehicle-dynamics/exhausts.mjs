@@ -9,12 +9,17 @@ function outlet(x,y,depth,rx,ry=rx,style='round'){
 function pair(x,...args){
   return [outlet(x,...args),outlet(-x,...args)];
 }
-export const nativeExhausts=new Set();
+// The ND's right-hand pair hangs under a shared scallop, not two punched
+// holes. Its sockets are built together with the interchangeable valance.
+export const ndTips=[outlet(-246,220,1932,33),outlet(-326,220,1932,33)];
+const ndIds=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf'];
+export const nativeExhausts=new Set(ndIds);
 const ep3=[outlet(-573,254,1990,39),outlet(-488,254,1990,39)];
 const m3=[...pair(233,269,2345,43),...pair(329,269,2345,43)];
 const wrx=[...pair(497,333,2291,39),...pair(590,333,2270,39)];
 const cayman=pair(65,335,2148,57,46);
 export const exhaustLayouts={
+  ...Object.fromEntries(ndIds.map(id=>[id,ndTips])),
   rx8:pair(625,323,2156,65,60),
   grs184:pair(641,284,2573,86,51,'box'),
   majesta04:pair(561,335,2605,70,42),
@@ -68,11 +73,11 @@ function stripDiscs(id,mesh,key,tips){
 
 const circle=Array.from({length:10},(_,i)=>[Math.cos(i*Math.PI/5),Math.sin(i*Math.PI/5)]);
 const box=[[1,.65],[.84,1],[-.84,1],[-1,.65],[-1,-.65],[-.84,-1],[.84,-1],[1,-.65]];
-function addTip(mesh,{x,y,depth,rx,ry,style},[length,rim],index){
+export function buildTailpipe(mesh,{x,y,depth,rx,ry,style,wallThickness},length){
   const {xyz,metal,grille}=mesh;
   const side=Math.sign(x),wide=style==='trapezoid';
   const contour=wide||style==='box'?box:circle;
-  const wall=wide?19:Math.max(5,Math.round(Math.min(rx*.17,ry*.25)));
+  const wall=wallThickness??(wide?19:Math.max(5,Math.round(Math.min(rx*.17,ry*.25))));
   function ring(inset,offset){
     return contour.map(([u,v])=>{
       const dy=v*(ry-inset);
@@ -89,16 +94,24 @@ function addTip(mesh,{x,y,depth,rx,ry,style},[length,rim],index){
   const root=ring(0,length),lip=ring(0,0),bore=ring(wall,5),end=ring(wall,length-18);
   for(let i=0;i<lip.length;i++){
     const j=(i+1)%lip.length;
-    // Keep the extra stations where a bumper crease crosses the opening.
-    // Bridge these back to a single straight barrel facet.
-    const edge=rim[i].map(k=>index[k]);
-    for(let k=1;k<edge.length;k++)mesh.trim.push(edge[k],edge[k-1],root[i]);
-    mesh.trim.push(root[i],root[j],edge.at(-1));
     metal.push(lip[i],lip[j],root[j],lip[i],root[j],root[i],
       lip[i],bore[i],bore[j],lip[i],bore[j],lip[j]);
     grille.push(bore[j],bore[i],end[i],bore[j],end[i],end[j]);
   }
   for(let i=2;i<lip.length;i++)grille.push(end[0],end[i],end[i-1]);
+  return root;
+}
+
+function addTip(mesh,tip,[length,rim],index){
+  const root=buildTailpipe(mesh,tip,length);
+  for(let i=0;i<root.length;i++){
+    const j=(i+1)%root.length;
+    // Keep the extra stations where a bumper crease crosses the opening.
+    // Bridge these back to a single straight barrel facet.
+    const edge=rim[i].map(k=>index[k]);
+    for(let k=1;k<edge.length;k++)mesh.trim.push(edge[k],edge[k-1],root[i]);
+    mesh.trim.push(root[i],root[j],edge.at(-1));
+  }
 }
 
 // Replace each cut triangle in its original slot. This preserves corner

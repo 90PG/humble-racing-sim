@@ -3,7 +3,7 @@
 import {ncFramedWindscreen} from './nc-header.mjs';
 import {ncDeck} from './nc-deck.mjs';
 import {nc1Mesh,nc2Mesh,nc3Mesh} from '../nc-mesh.mjs';
-import {assembleND} from '../nd-parts.mjs';
+import {assembleND,ndUnderbody,spiritExhausts} from '../nd-parts.mjs';
 import {ndEarlyMesh} from '../nd-mesh.mjs';
 import {ndRFMesh,ndRFEarlyMesh} from '../nd-rf-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
@@ -111,10 +111,12 @@ function ncRoadster(mesh,rimColor,rht=false){
 }
 
 // 软顶与 RF 各有自己的后舱和车顶机构。风挡高 1210 mm，标注车高取闭篷时的最高点。
-function ndRoadster(mesh,rimColor,lift=0,rf=false){
+const ndEarly=ndUnderbody(ndEarlyMesh);
+const rfEarly=ndUnderbody(ndRFEarlyMesh,true);
+function ndRoadster({mesh,exhaustStart},rimColor,lift=0,rf=false){
   return {
     ndTop:rf?'rf':'canvas',...(!rf&&{roofColor:0x272a30}),
-    mesh,rimColor,sill:.151,headIntensity:.47,paintRoughness:.39,archLiners:true,blackMirrors:true,
+    mesh,exhaustStart,rimColor,sill:.151,headIntensity:.47,paintRoughness:.39,archLiners:true,blackMirrors:true,
     body:[[-2.005,.428,.857],[-1.155,.8675,.918,.2145,.149],[-.803,.8585,.862,.145,.093],
       [.269,.840,.827,.107,.128],[1.155,.8675,.831,.1605,.152],[1.91,.432,.650]],
     cockpit:[-.803,.269,.635],seat:-.459,seatHeight:.402,trafficGlassAlpha:true,
@@ -126,10 +128,11 @@ function ndRoadster(mesh,rimColor,lift=0,rf=false){
 }
 
 const skirts=['stock','msr','12r'];
-const ndSlots={front:skirts,sides:skirts,rear:skirts,seats:['stock','semi','bucket']};
+const standardSlots={front:skirts,sides:skirts,rear:skirts,seats:['stock','semi','bucket']};
 function nd3(name,rim=0x22262b,lift=.015){
-  const {mesh,equipment}=assembleND(name);
-  return {...ndRoadster(mesh,rim,lift),equipment,ndSlots,ndPackage:name};
+  const parts=assembleND(name);
+  const ndSlots=parts.equipment.exhaust?{...standardSlots,exhaust:spiritExhausts}:standardSlots;
+  return {...ndRoadster(parts,rim,lift),equipment:parts.equipment,ndSlots,ndPackage:name};
 }
 
 export default {
@@ -143,15 +146,15 @@ export default {
   nc1rht:ncRoadster(nc1Mesh,0xbac2cb,true),
   nc2rht:ncRoadster(nc2Mesh,0xc6cbd0,true),
   nc3rht:ncRoadster(nc3Mesh,0x585e65,true),
-  nd115:ndRoadster(ndEarlyMesh,0x2e3238,.005),
-  nd120:ndRoadster(ndEarlyMesh,0xb8bdc4),
-  nd215:ndRoadster(ndEarlyMesh,0x30343a,.005),
-  nd220:ndRoadster(ndEarlyMesh,0xb0b7bf),
+  nd115:ndRoadster(ndEarly,0x2e3238,.005),
+  nd120:ndRoadster(ndEarly,0xb8bdc4),
+  nd215:ndRoadster(ndEarly,0x30343a,.005),
+  nd220:ndRoadster(ndEarly,0xb0b7bf),
   nd315:nd3('stock',0x2d3239,.005),
   nd320:nd3('stock',0x272c31,0),
   nd:nd3('msr'),
   nd12r:nd3('12r'),
-  nd1rf:ndRoadster(ndRFEarlyMesh,0x696d71,0,true),
-  nd2rf:ndRoadster(ndRFEarlyMesh,0x555a5e,0,true),
-  nd3rf:ndRoadster(ndRFMesh,0x33383c,0,true),
+  nd1rf:ndRoadster(rfEarly,0x696d71,0,true),
+  nd2rf:ndRoadster(rfEarly,0x555a5e,0,true),
+  nd3rf:ndRoadster(ndUnderbody(ndRFMesh,true),0x33383c,0,true),
 };

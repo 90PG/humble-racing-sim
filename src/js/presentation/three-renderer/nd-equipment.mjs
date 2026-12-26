@@ -30,6 +30,7 @@ function fitSkirt(shell,mesh,equipment,slot){
   const key=panels[slot];
   if(!mesh[key])return;
   const part=carFacets(shell,carMeshPart(mesh,key),spiritFinish(equipment[slot]));
+  if(slot==='rear')part.material.roughness=.58;
   part.name=key;
   part.userData.ndSkirt=true;
 }
@@ -72,7 +73,13 @@ export function refitND(model,shape,overrides){
   };
   const stock=k=>equipment[k]===shape.equipment[k];
   if(changed.includes('seats'))replace(shell.getObjectByName('Roadster seats'),'seat',stock('seats'));
-  if(changed.some(k=>panels[k]))replace(shell.getObjectByName('Roadster floor'),'trim',Object.keys(panels).every(stock));
+  if(changed.some(k=>panels[k]||k==='exhaust')){
+    replace(shell.getObjectByName('Roadster floor'),'trim',stock('exhaust')&&Object.keys(panels).every(stock));
+  }
+  if(changed.includes('exhaust')){
+    replace(shell.getObjectByName('Metal trim'),'metal',stock('exhaust'));
+    replace(shell.getObjectByName('Roadster grille and bores'),'grille',stock('exhaust'));
+  }
   for(const slot of changed){
     if(!panels[slot])continue;
     const part=shell.getObjectByName(panels[slot]);

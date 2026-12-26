@@ -652,7 +652,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       inlay.name='Metal trim';
       inlay.castShadow=false;
     }
-    carFacets(parent,carMeshPart(mesh,'grille'),new T.MeshStandardMaterial({color:0x0b1016,roughness:.78})).castShadow=false;
+    const grillePart=carFacets(parent,carMeshPart(mesh,'grille'),new T.MeshStandardMaterial({color:0x0b1016,roughness:.78}));
+    grillePart.castShadow=false;
+    if(shape.ndSlots?.exhaust)grillePart.name='Roadster grille and bores';
   }
 
   // VA 前灯的 Blender 网格已经给出鹰眼灯罩外轮廓。统一提高自发光占比，

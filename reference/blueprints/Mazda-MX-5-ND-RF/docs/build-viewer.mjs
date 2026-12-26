@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {buildSync} from 'esbuild';
+import {refitND} from '../../../../src/js/presentation/three-renderer/nd-equipment.mjs';
 import {T,makeCar,CAR_SHAPES,CAR_ORDER,vendor} from './assembly.mjs';
 
 const file=name=>new URL(name,import.meta.url);
@@ -15,7 +16,12 @@ function intern(data){
 }
 const quantize=arr=>Array.from(arr,n=>Math.round(n*1e5)/1e5);
 for(const id of CAR_ORDER.filter(id=>CAR_SHAPES[id].ndTop)){
+  exportCar(id);
+  if(CAR_SHAPES[id].ndSlots?.exhaust)exportCar(id,true);
+}
+function exportCar(id,single=false){
   const car=makeCar(id,true);
+  if(single)refitND(car.models[id],CAR_SHAPES[id],{exhaust:'titanium'});
   const {shell,wheelsGroup,rim,paint,roof,driver}=car.models[id];
   const exclude=[car.softTop.group,shell.getObjectByName('ND folded canvas')?.parent];
   const items=[];
@@ -44,7 +50,7 @@ for(const id of CAR_ORDER.filter(id=>CAR_SHAPES[id].ndTop)){
   }
   visit(shell);
   visit(wheelsGroup);
-  cars[id]={items,rf:CAR_SHAPES[id].ndTop==='rf',lift:shell.position.y,
+  cars[single?id+'-single':id]={items,rf:CAR_SHAPES[id].ndTop==='rf',lift:shell.position.y,
     color:paint.color.getHex(),cloth:roof.color.getHex()};
 }
 const data=JSON.stringify({library:[...library.keys()].map(s=>JSON.parse(s)),cars});

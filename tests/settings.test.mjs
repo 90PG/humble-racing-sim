@@ -170,3 +170,11 @@ test('ND3 part overrides stay on compatible soft tops, only non-factory choices 
     nd12r:{stripes:false,ndParts:{sides:'msr'}}
   });
 });
+
+test('only MSR and 12R save an optional single exhaust',()=>{
+  const single={ndParts:{exhaust:'titanium'}};
+  const appearance={nd:single,nd12r:single,nd315:single,nd320:single,nd3rf:single};
+  assert.deepEqual(resolveSettings({appearance},options).appearance,{nd:single,nd12r:single});
+  const invalid={nd:{ndParts:{exhaust:'twin'}},nd12r:{ndParts:{exhaust:'other'}}};
+  assert.deepEqual(resolveSettings({appearance:invalid},options).appearance,{});
+});
