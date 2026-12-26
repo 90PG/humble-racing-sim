@@ -37,8 +37,10 @@ test('Japanese EP3 revisions default to Championship White with C-package silver
   const {ep3,ep3fl}=CAR_SPECS;
   assert.deepEqual(ep3.paintOptions.map(p=>p.id),['championship-white','milano-red','nighthawk-black']);
   assert.deepEqual(ep3fl.paintOptions.map(p=>p.id),['championship-white','satin-silver']);
-  assert.equal(ep3fl.paintOptions[1].rimColor,'#c3c8cb');
   for(const car of [ep3,ep3fl]){
+    for(const option of car.paintOptions){
+      assert.equal(option.rimColor,option.press?undefined:'#c3c8cb',option.id);
+    }
     assert.equal(car.paintOptions.find(p=>p.press).id,'championship-white');
   }
 });

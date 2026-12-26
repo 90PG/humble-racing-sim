@@ -403,8 +403,8 @@ export const CAR_PAINTS={
   ]),
   ep3:model('https://global.honda/jp/news/2001/4011018c-civic.html',[
     paint('championship-white','Championship White','冠军白','#f3efe3',true),
-    paint('milano-red','Milano Red','米兰红','#b63132'),
-    paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),
+    {...paint('milano-red','Milano Red','米兰红','#b63132'),rimColor:'#c3c8cb'},
+    {...paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),rimColor:'#c3c8cb'},
   ]),
   // C package pairs Satin Silver bodywork with Sparkle Silver wheels.
   ep3fl:model('https://www.honda.co.jp/auto-archive/civic/type-r/2005/color/',[
