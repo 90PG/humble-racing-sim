@@ -47,6 +47,9 @@ def reference_planes(scene):
     refs = bpy.data.collections.new('ZN6 • Outlines 29192 + 31840 (plan without wing)' if gt else 'ZN8 • The-Blueprints 23272 • RZ')
     scene.collection.children.link(refs)
     for name,u,v,scale,angles,location in views:
+        if not (folder/(name+".png")).is_file():
+            print("Missing reference plane:",name)
+            continue
         pic = bpy.data.images.load(str(folder/(name+'.png')))
         w,h = pic.size
         ref = bpy.data.objects.new(name, None)
@@ -286,6 +289,8 @@ def build():
         low = list(map(base,rim[:-1]))
         z0 = 1700 if rim[0][2]>0 else -1900
         low.append(intersect(*rim[-2:],low[-1],lambda t:side(z0+t,floor(z0+t))))
+        if rim is rear_rim:
+            return low  # Split the rear panels around the exhausts below.
         for i in range(len(rim)-1):
             paint(rim[i],rim[i+1],low[i+1],low[i])
         return low
@@ -534,16 +539,51 @@ def build():
     # Lower valance and two outboard exhausts.
     knee = rear_rim[1][0]
     centre,base = (496,241) if gt else (394,244)
-    inset('accent',aft,[(-knee,base),(knee,base),(knee,centre),(-knee,centre)],-4,one)
-    valance = [(641,base),(499,492)] if gt else [(632,base),(539,464),(457,465)]
-    inset('accent',aft,[(knee,base),*valance,(knee,centre)],-4)
-    for group,r,offset in [('metal',54,-9),('grille',42,-14)]:
-        inset(group,aft,[((445 if gt else 457)+r*math.cos(i*math.pi/3),(295 if gt else 294)+r*math.sin(i*math.pi/3))
-                          for i in range(6)],offset)
+    def panel_point(x,h):
+        return x,h,aft(x,h)
+
+    # Share the crease and bottom edge with the painted bumper. Drop the
+    # outer corners slightly to leave trim below both circular openings.
+    inner = panel_point(knee,233)
+    outer = panel_point(641 if gt else 632,233)
+    top = panel_point(knee,centre)
+    valance_top = [panel_point(499,492)] if gt else [panel_point(539,464),panel_point(457,465)]
+    paint(*rear_rim[:2],top,panel_point(0,centre))
+    paint(*heel[:2],inner,panel_point(0,base))
+    face('trim',panel_point(0,base),inner,top,panel_point(0,centre))
+    paint(*rear_rim[2:],*heel[:1:-1])
+    paint(*rear_rim[1:3],heel[2],outer,*valance_top,top)
+    paint(*heel[1:3],outer,inner)
+
+    cx,cy = (458,300) if gt else (457,300)
+    def ring(radius,depth):
+        points = []
+        for i in range(10):
+            angle = i*math.pi/5
+            x,h = cx+radius*math.cos(angle),cy+radius*math.sin(angle)
+            points.append((x,h,depth(x,h)))
+        return points
+
+    opening = ring(65,aft)
+    face('trim',inner,*opening[5:],opening[0],outer)
+    face('trim',inner,top,*reversed(valance_top),outer,*opening[:6])
+    # The socket narrows into the sleeve. Keep the lip perpendicular to
+    # the car axis even where the bumper sweeps forward around the corner.
+    pipe_root = ring(54,lambda x,h:-1980)
+    lip = ring(54,lambda x,h:-rear)
+    bore = ring(47,lambda x,h:-rear+4)
+    for i in range(10):
+        j = (i+1)%10
+        fan('trim',opening[i],opening[j],pipe_root[j],pipe_root[i])
+        face('sleeve',pipe_root[i],pipe_root[j],lip[j],lip[i])
+        face('sleeve',lip[i],lip[j],bore[j],bore[i])
+    face('bore',*bore)
     finish = 'e66e24' if gt else 'ca242b'
     colors = dict(paint=finish, frame=finish, roof=finish, housing=finish if gt else '222931',
                   glass='34495b', trim='212832', head='ffffff', tail='e32032',
                   mirror='667785', grille='0b1016', accent='212832', metal='939ea5')
+    exhaust_materials = dict(sleeve="metal",bore="grille")
+    colors.update({tag:colors[group] for tag,group in exhaust_materials.items()})
     if gt:
         colors['wing'] = finish
     mesh = bpy.data.meshes.new(code+' • '+label)
@@ -623,7 +663,7 @@ def build():
             if (f.normal.x*c.x if side_vent else f.normal.y*c.y)<0:
                 f.normal_flip()
         tri = [game(v) for v in f.verts]
-        triangles.setdefault(group,[]).append(tri)
+        triangles.setdefault(exhaust_materials.get(group,group),[]).append(tri)
         assert f.calc_area()>1e-7, ('degenerate face',group,tri)
         if group in ('head','tail','mirror'):
             assert f.normal.y*(-1 if group=='head' else 1)>0, ('inverted',group,tri)
@@ -650,7 +690,7 @@ def build():
             contacts.add(base.calc_center_median().x>0)
     assert len(contacts)==2, 'detached mirror'
     print('triangles',len(bm.faces),{k:len(v) for k,v in triangles.items()})
-    assert len(bm.faces)<=500, code
+    assert len(bm.faces)<=(656 if gt else 658), code
     assert max(abs(x) for tri in triangles['paint'] for x,y,z in tri)==887.5
     bm.to_mesh(mesh)
     bm.free()

@@ -1,6 +1,8 @@
 # Toyota 86 GT Limited · 2012 年 4 月 · DBA-ZN6
 
-游戏编号 `gt86`，日本市场首发前期型，双门四座、前置后驱、6MT。日本车名为 86，车库也支持搜索 `GT86 2012`、`ZN6` 和 `FA20`。原厂车身 **500 个三角面**，包括独立的 24 面低翼。拆下尾翼后为 **476 面**，行李厢盖保持封闭。车轮另计。
+游戏编号 `gt86`，日本市场首发前期型，双门四座、前置后驱、6MT。日本车名为 86，车库也支持搜索 `GT86 2012`、`ZN6` 和 `FA20`。原厂车身 **656 个三角面**，包括独立的 24 面低翼。拆下尾翼后为 **632 面**，行李厢盖保持封闭。车轮另计。
+
+左右尾管各有十边形金属管身，外径 108 mm，口沿向内收至 94 mm，深色管口内退 4 mm。后杠开孔与管身根部共边。
 
 [六角度调整前后](checks/photo-adjustment.png) · [两代同机位对照](checks/model-generations.png) · [门板、后轮拱与尾灯](checks/model-shoulders.png) · [车头车尾实车同透视](checks/photo-perspective-comparison.png) · [四视叠图](checks/model-overlay.png) · [Blender 场景](docs/ZN6.blend) · [车型索引](../README.md)
 

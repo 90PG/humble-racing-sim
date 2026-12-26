@@ -1,5 +1,6 @@
 // ========== 车身模块：shells ==========
 // 整车壳装配：四族壳体（simple/utility/X6/commercial 前端）与车头车尾封口、车头盖，分派入口 buildShellFor。
+import {cutExhaustPanel} from '../../simulation/vehicle-dynamics/exhausts.mjs';
 import {T} from "./three-context.mjs";
 import {rollRoadsterDeck,roadsterExhaust} from './roadster-tail.mjs';
 import {buildRoadsterDeck,buildRoadsterFlanks,shoulderOffsets} from './roadster-flanks.mjs';
@@ -816,6 +817,8 @@ export function buildX6Shell(parent,shape,spec,paint,trim){
   const base=right.concat(right.slice().reverse().map(mirror));
   const plan=base.map(([x,,z])=>new T.Vector2(x,z));
   for(const [i,j,k] of T.ShapeUtils.triangulateShape(plan,[]))liners.push(...base[i],...base[j],...base[k]);
+  cutExhaustPanel(shape,'paint',panels);
+  if(shape.exhaustMesh)carMeshPart(shape.exhaustMesh,'trim',liners);
   carFacets(parent,panels,paint);
   carFacets(parent,liners,trim);
 }
@@ -1157,6 +1160,10 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   function finish(){
     shapeCarFlanks(vertices,shape);
     shapeCarFlanks(liners,shape);
+    if(shape.exhaustMesh){
+      cutExhaustPanel(shape,'paint',vertices);
+      carMeshPart(shape.exhaustMesh,'trim',liners);
+    }
     const shell=carFacets(parent,vertices,paint);
     if(importedNose.length){
       const nose=carFacets(parent,importedNose,paint);

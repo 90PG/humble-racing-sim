@@ -1,0 +1,56 @@
+# 外露尾管与后围开孔
+
+[36 个车型版本的 90 个管口](exhausts.png)按游戏装配网格投影。每格左侧隐藏管身和管腔，显示车身开孔，右侧为装配后的斜视。Viper 在两侧门槛开孔，其他车型在车尾开孔。为了方便比较，车漆统一显示为橙色。
+
+## 结构与尺寸
+
+[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。对照图含独立开发的 FL5 原生三出。当前登记的 35 个版本沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+
+R53 尾管中心高度从 212 mm 调到 239 mm，GRS184 从 277 mm 调到 284 mm，Golf GTI 从 294 mm 调到 300 mm，保留开孔下沿。C6 的后围不再采样旧的排气纹理，A3 的尾管与拉花开关相互独立。
+
+## 更新开孔
+
+修改车壳三角面、尾管位置或尺寸后，在项目根目录执行 `python3 reference/blueprints/exhausts/cut.py`。需要 Node 22.15 以上、Shapely 2.1 以上和 GEOS 3.10 以上。[源面提取脚本](exhausts/source.mjs)跳过已有开孔数据，读取原始面。[切割脚本](exhausts/cut.py)对每个受影响的三角面做差集和约束三角剖分，将折线交点和切割后的索引写入 [exhaust-cuts.mjs](../../src/js/simulation/vehicle-dynamics/exhaust-cuts.mjs)。游戏装配时复用已有顶点，保留其余面的位置与材质。执行 `node --test tests/vehicle-dimensions.test.mjs` 检查接缝、口沿和管腔深度。
+
+## 原厂装配面数
+
+含原厂尾翼，不含车轮和驾驶员。车型文档中的历史导出面数可能早于这次开孔。
+
+车型 | 游戏编号 | 布局 | 车身三角面
+---|---|---|---:
+马自达 RX-8 Type S（SE3P，2003） | `rx8` | 双边双出 | 752
+丰田 Crown Athlete G Package（GRS184，2005） | `grs184` | 双边双出 | 735
+丰田 Crown Majesta C-type（UZS186，2004） | `majesta04` | 双边双出 | 703
+丰田 GR Yaris Circuit Pack（2020） | `gryaris` | 双边双出 | 744
+本田思域 Type R（EP3 前期，2001） | `ep3` | 右侧双出 | 974
+本田思域 Type R（EP3 后期，2004） | `ep3fl` | 右侧双出 | 980
+本田思域 Type R（FD2，2007） | `fd2` | 右侧单出 | 626
+本田思域 Type R（FL5，2022） | `fl5` | 中置三出（独立车型） | 1376
+宝马 M3 双门（E46，2004） | `e46m3` | 双边四出 | 1148
+宝马 M3 敞篷（E46，2004） | `e46m3cab` | 双边四出 | 1200
+宝马 120i（E87 LCI，2007） | `e87120i` | 左侧单出 | 604
+宝马 335i M Sport（E90，2007） | `e90` | 双边双出 | 774
+宝马 323i M Sport（E90，2007） | `e90323` | 左侧双出 | 762
+宝马 M3 Competition（G80，2021） | `m3g80` | 双边四出 | 928
+宝马 X7 xDrive30d（G07，2019） | `x7g07` | 双边双出 | 660
+日产 Skyline GT-R（R32，1989） | `r32` | 左侧双出 | 658
+日产 Skyline GT-R V·spec（R34，1999） | `r34` | 左侧双出 | 678
+日产 GT-R（R35，2007） | `r35` | 双边四出 | 934
+三菱 Lancer Evolution III GSR（CE9A，1995） | `evo3` | 左侧双出 | 738
+道奇 Viper GTS（VX I，2013） | `vipervx` | 左右侧出 | 696
+法拉利 458 Italia（2009） | `f458italia` | 中置三出 | 816
+法拉利 458 Speciale（2013） | `f458speciale` | 双边双出 | 752
+保时捷 Cayman S（987，2006） | `cayman987` | 中置双出 | 718
+保时捷 Cayman 2.7（987，2007） | `cayman98727` | 中置单出 | 590
+福特 福克斯 RS（Mk3，2016） | `focusrs` | 双边双出 | 708
+MINI Countryman JCW ALL4（F60，2019） | `f60jcw` | 双边双出 | 750
+雪佛兰 Corvette C6 Z06（2006） | `c6z06` | 中置四出 | 916
+奥迪 SQ7 TDI（4M，2017） | `sq7` | 双边四出 | 868
+奥迪 A3 Sportback 拉力版（2024） | `a3rally` | 中置单出 | 742
+大众 Golf GTI（Mk7，2013） | `gti7` | 双边双出 | 754
+大众 Golf R（Mk7，2014） | `golf7r` | 双边四出 | 984
+斯巴鲁 WRX STI Type S（VAB，2014） | `wrxsti` | 双边四出 | 1068
+斯巴鲁 WRX S4 2.0GT-S（VAG，2014） | `wrx` | 双边四出 | 1028
+本田 Accord Euro-R（CL7，2006） | `cl7` | 双边双出 | 740
+MINI Cooper S（R53，2004） | `r53` | 中置双出 | 709
+宝马 X6 M Competition（F96 LCI，2023） | `x6mf96` | 双边四出 | 1004

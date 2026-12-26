@@ -1,5 +1,6 @@
 // ========== 车身模块：details ==========
 // 车型细节总装：灯组/格栅/后视镜/车牌/保险杠细节与尾翼（原 buildCarDetails 巨型 switch）。
+import {cutExhaustPanel} from '../../simulation/vehicle-dynamics/exhausts.mjs';
 import {T} from "./three-context.mjs";
 import {lerp} from "../../simulation/math.mjs";
 import {CAR_SHAPES} from "../../simulation/vehicle-dynamics/body-shapes.mjs";
@@ -262,7 +263,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       rearPlate(.829,.335,.132);
       // Euro-R 后裙在排气口上方有一道折边，中央下沿向车底收起。
       bumperStrip(grille,[[0,.223,.266],[bumper.flat,.223,.266],[.45,.223,.25]],false);
-      endPair(grille,circle(.562,.255,.038,6),false,.013);
       doorMirrors(.914,1.032,.624);
       break;
     case 'r53': {
@@ -283,17 +283,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         [.636,.59,.833],[.672,.59,.833],[.695,.591,.799],[.706,.61,.632]],false);
       endPanel(grille,rect(0,.723,.466,.133),false);
       bumperStrip(grille,[[.132,.234,.329],[.318,.234,.329],[.547,.234,.329],[.619,.274,.324]],false);
-      // 排气管插入后杠，保留两根独立的六边形尾口。
-      for(const side of [-1,1]){
-        const tube=circle(side*.057,.212,.047,6);
-        const tip=tube.map(([x,y])=>[x,y,rear-.008]);
-        const root=tube.map(([x,y])=>[x,y,rear+.095]);
-        for(let i=0;i<tube.length;i++){
-          const j=(i+1)%tube.length;
-          carQuad(grille,tip[i],tip[j],root[j],root[i]);
-        }
-        panel(grille,tip.reverse());
-      }
       carBox(parent,roof,1.054,.034,.225,0,1.371,-1.296).rotation.x=.062;
       doorMirrors(.879,.981,.427,roof);
       break;
@@ -409,12 +398,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         const chrome=new T.MeshStandardMaterial({color:0xedf1f5,roughness:.35,metalness:.38});
         carFacets(parent,carMeshPart(mesh,'chrome'),chrome).castShadow=false;
       }
-      if(mesh.metal){
-        const metal=new T.MeshStandardMaterial({color:0x939ea5,roughness:.4,metalness:.58});
-        const inlay=carFacets(parent,carMeshPart(mesh,'metal'),metal);
-        inlay.name='Metal trim';
-        inlay.castShadow=false;
-      }
       // Speciale 蓝白条纹和 Viper 双白条纹共用材质分组。车顶条纹随顶板隐藏。
       // userData.stripe：车身拉花开关（car-object 收集、车库可切"纯色车身"）
       if(mesh.white)for(const [part,roofPart,color] of [['blue','roofBlue',0x244178],['white','roofWhite',0xf1eee4]]){
@@ -430,7 +413,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         stripe.userData.stripe=true;
         stripe.name='Roof stripe';
       }
-      carFacets(parent,carMeshPart(mesh,'grille'),new T.MeshStandardMaterial({color:0x0b1016,roughness:.78})).castShadow=false;
+      finishers(mesh);
       const mirrorFace=new T.MeshStandardMaterial({color:0x667785,metalness:.5,roughness:.26});
       carFacets(parent,carMeshPart(mesh,'mirror'),mirrorFace).name='Mirror glass';
       break;
@@ -462,10 +445,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       inset([[.218,.319],[.795,.319],[.795,.46],[.439,.504],[.218,.504]],false);
       inset([[.84,.812],[.908,.812],[.894,.605],[.848,.664]],false);
       inset([[.84,.812],[.908,.812],[.84,.907]],false);
-      const pipes=[];
-      for(const x of [.583,.716])carLampPanel(pipes,circle(x,.389,.053,6)
-        .map(([u,y])=>utilityEnd(shape,false,u,y,.009)),false);
-      carFacets(parent,pipes,new T.MeshStandardMaterial({color:0x05070b,roughness:.82})).castShadow=false;
       // 前翼子板通风口落在轮眉与车门之间。
       for(const side of [-1,1]){
         const vent=[[.943,.775],[.809,.57],[.721,.557],[.871,.775]].map(([z,y])=>[side*(shape.flank+.003),y,z]);
@@ -638,6 +617,20 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       utilityStrip(grille,[[0,.818,1.046],[.42,.818,1.046]],false);
       doorMirrors(1.06,1.31,1.294,trim,1.55);
       break;
+  }
+
+  if(shape.exhaustMesh){
+    cutExhaustPanel(shape,'accent',grille);
+    finishers(shape.exhaustMesh);
+  }
+  function finishers(mesh){
+    if(mesh.metal){
+      const metal=new T.MeshStandardMaterial({color:0x939ea5,roughness:.4,metalness:.58});
+      const inlay=carFacets(parent,carMeshPart(mesh,'metal'),metal);
+      inlay.name='Metal trim';
+      inlay.castShadow=false;
+    }
+    carFacets(parent,carMeshPart(mesh,'grille'),new T.MeshStandardMaterial({color:0x0b1016,roughness:.78})).castShadow=false;
   }
 
   // VA 前灯的 Blender 网格已经给出鹰眼灯罩外轮廓。统一提高自发光占比，

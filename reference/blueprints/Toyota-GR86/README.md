@@ -1,6 +1,8 @@
 # Toyota GR86 RZ · 2021 年 10 月 · 3BA-ZN8
 
-游戏编号 `gr86`，日本市场首发 RZ，双门四座、前置后驱、6MT。车库可搜索 `GR86`、`ZN8` 或 `FA24`。车身从 122 个三角面重建为 **500 个三角面**，含底板、内衬、车窗、后视镜、灯组、一体式鸭尾和外饰。车轮另计。
+游戏编号 `gr86`，日本市场首发 RZ，双门四座、前置后驱、6MT。车库可搜索 `GR86`、`ZN8` 或 `FA24`。车身从 122 个三角面重建为 **658 个三角面**，含底板、内衬、车窗、后视镜、灯组、一体式鸭尾和外饰。车轮另计。
+
+左右尾管各有十边形金属管身，外径 108 mm，口沿向内收至 94 mm，深色管口内退 4 mm。后杠开孔与管身根部共边。
 
 [重建前后](checks/model-comparison.png) · [两代同机位对照](checks/model-generations.png) · [门板、后轮拱与尾灯](checks/model-shoulders.png) · [车头车尾实车同透视](checks/photo-perspective-comparison.png) · [四视叠图](checks/model-overlay.png) · [Blender 场景](docs/ZN8.blend) · [车型索引](../README.md)
 
