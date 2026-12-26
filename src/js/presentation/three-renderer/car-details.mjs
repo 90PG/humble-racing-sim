@@ -340,6 +340,10 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'grs184':
     case 'majesta04':
     case 'ek9':
+    case 'ek9race':
+    case 'ek9fl':
+    case 'ek9flrace':
+    case 'ek9rx':
     case 'e82135i':
     case 'e87120i':
     case 'fit01':
@@ -405,6 +409,12 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         const garnish=carFacets(parent,carMeshPart(mesh,'tailgateTrim'),plastic);
         garnish.name='Tailgate trim';
         garnish.castShadow=false;
+      }
+      if(shape.indicatorColor){
+        const lens=new T.MeshStandardMaterial({color:shape.indicatorColor,roughness:.28});
+        const indicators=carFacets(parent,carMeshPart(mesh,'indicator'),lens);
+        indicators.name='Rear indicator lenses';
+        indicators.castShadow=false;
       }
       if(mesh.tailClear){
         // 保留原厂浅色区的独立网格，当前与上段共用红色制动灯材质。

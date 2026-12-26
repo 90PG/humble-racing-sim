@@ -62,6 +62,7 @@ const engineDimensions={
   saloon03:[97,92,9,.35]
 };
 function profileOf(id,spec,sound){
+  if(['ek9race','ek9fl','ek9flrace','ek9rx'].includes(id))id='ek9';
   // Rotary approximation: one 654 cc chamber per pulse, twice per shaft revolution.
   const litres=displacement[id]/(spec.rotors||spec.cyl);
   if(!Number.isFinite(litres))throw Error('Engine lab displacement missing: '+id);

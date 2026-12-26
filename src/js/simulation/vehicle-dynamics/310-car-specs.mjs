@@ -107,7 +107,11 @@ export function createPowertrain(context){
     ep3:'本田思域 Type R（EP3 前期 2001 日规，K20A 2.0L 自吸，215 PS）',
     ep3fl:'本田思域 Type R（EP3 后期 2004 日规，K20A 2.0L 自吸，215 PS）',
     fd2:'本田思域 Type R（FD2 2007 日规，K20A 2.0L 自吸，225 PS）',
-    ek9:'本田思域 Type R（EK9 1997，B16B 1.6L 自吸，185 PS）',
+    ek9:'本田思域 Type R（EK9 前期，1997） B16B 1.6L 自吸，185 PS',
+    ek9race:'本田思域 Type R（EK9 前期 轻量版，1997） B16B 1.6L 自吸，185 PS',
+    ek9fl:'本田思域 Type R（EK9 后期，1998） B16B 1.6L 自吸，185 PS',
+    ek9flrace:'本田思域 Type R（EK9 后期 轻量版，1998） B16B 1.6L 自吸，185 PS',
+    ek9rx:'本田思域 Type R・X（EK9 后期，1999） B16B 1.6L 自吸，185 PS',
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
     na6:'马自达 MX-5 Roadster（NA6CE 1989 标准版，B6-ZE 1.6L，120 PS，5MT，开放式后差速器）',
     na8:'马自达 MX-5 Roadster（NA8C 1993 日规 Spec V，BP-ZE 1.8L，130 PS，5MT，LSD）',
@@ -274,6 +278,27 @@ export function createPowertrain(context){
       torqueCurve:[[860,143],[1800,255],[3000,310],[4000,349],[4900,365],[5800,349],[6700,336],[7400,318],[7900,304.936],[8100,278]],
       topSpeed:250/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:open?.000331:.000297,
       suspK:open?43500:45700,suspD:open?4130:4040,travel:.14
+    };
+  }
+
+  function civicEK9(id,name,bodyLength,mass){
+    return {
+      id,name,tag:name,cyl:4,drive:'fwd',
+      // 原型：Honda Civic Type R（EK9，B16B 1.6L 自吸，185 PS/160 N·m）
+      // 厂方口径：185 PS (136 kW) @8200、16.0 kgf·m (157~160 N·m) @7500、断油 8600（红线 8400）。
+      // 8200 处扭矩=136000×9.549/8200=158.4；旧曲线峰扭 164 与断油顶到 9250 都超出真实机（+2.5%/+7.5% 越限），勘误回厂方曲线。
+      paintColor:0xf3efe3,rideLift:0,
+      wheelbase:2.62,bodyLength,mass,brakeForce:16500,cgHeight:.46,wheelR:.293,maxSteer:.65,wdF:.63,bal:.06,tw:1.48,axleTracks:[1.480,1.480],rollF:.57,
+      maxRpm:8700,redline:8600,shiftUp:8400,shiftDn:4200,idleRpm:900,launchRpm:4900,pedalRate:13,shiftTime:.17,
+      gears:[3.23,2.105,1.458,1.107,.848],final:4.4,
+      // 前驱掀背：前桥螺旋齿轮式 LSD（Type R 标配，扭矩偏比 ≈2.6）
+      diff:{front:{preload:40,lock:.22,coast:.22}},
+      tyreW:[195,195],tyreProfile:[[55,15],[55,15]],
+      torqueCurve:[[900,72],[2500,107],[4200,130],[5800,140],[6900,152],[7500,160],[8200,158.4],[8600,146],[8700,138]],
+      topSpeed:63,aeroDownforce:.00010,aeroDrag:.00030,
+      // 原厂装车：全天候旅行胎
+      tire:6,
+      suspK:50500,suspD:3250,travel:.115
     };
   }
 
@@ -931,24 +956,11 @@ export function createPowertrain(context){
       torqueCurve:[[900,90],[2400,153],[4000,179],[5400,186],[5800,205],[6100,215],[7100,210],[8000,197.54],[8400,177],[8600,155]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000309,suspK:56500,suspD:3980,travel:.11
     },
-    ek9:{
-      id:'ek9',name:'本田思域 Type R（EK9，1997）',tag:'本田思域 Type R（EK9，1997）',cyl:4,drive:'fwd',
-      // 原型：Honda Civic Type R（EK9，B16B 1.6L 自吸，185 PS/160 N·m）
-      // 厂方口径：185 PS (136 kW) @8200、16.0 kgf·m (157~160 N·m) @7500、断油 8600（红线 8400）。
-      // 8200 处扭矩=136000×9.549/8200=158.4；旧曲线峰扭 164 与断油顶到 9250 都超出真实机（+2.5%/+7.5% 越限），勘误回厂方曲线。
-      paintColor:0xf3efe3,rideLift:0,
-      wheelbase:2.62,bodyLength:4.180,mass:1070,brakeForce:16500,cgHeight:.46,wheelR:.293,maxSteer:.65,wdF:.63,bal:.06,tw:1.48,axleTracks:[1.480,1.480],rollF:.57,
-      maxRpm:8700,redline:8600,shiftUp:8400,shiftDn:4200,idleRpm:900,launchRpm:4900,pedalRate:13,shiftTime:.17,
-      gears:[3.23,2.105,1.458,1.107,.848],final:4.4,
-      // 前驱掀背：前桥螺旋齿轮式 LSD（Type R 标配，扭矩偏比 ≈2.6）
-      diff:{front:{preload:40,lock:.22,coast:.22}},
-      tyreW:[195,195],tyreProfile:[[55,15],[55,15]],
-      torqueCurve:[[900,72],[2500,107],[4200,130],[5800,140],[6900,152],[7500,160],[8200,158.4],[8600,146],[8700,138]],
-      topSpeed:63,aeroDownforce:.00010,aeroDrag:.00030,
-      // 原厂装车：全天候旅行胎
-      tire:6,
-      suspK:50500,suspD:3250,travel:.115
-    },
+    ek9:civicEK9('ek9','本田思域 Type R（EK9 前期，1997）',4.18,1070),
+    ek9race:civicEK9('ek9race','本田思域 Type R（EK9 前期 轻量版，1997）',4.18,1040),
+    ek9fl:civicEK9('ek9fl','本田思域 Type R（EK9 后期，1998）',4.185,1070),
+    ek9flrace:civicEK9('ek9flrace','本田思域 Type R（EK9 后期 轻量版，1998）',4.185,1040),
+    ek9rx:civicEK9('ek9rx','本田思域 Type R・X（EK9 后期，1999）',4.185,1070),
     s2000:{
       id:'s2000',name:'本田 S2000（AP1，1999）',tag:'本田 S2000（AP1，1999）',cyl:4,drive:'rwd',
       paintColor:0xe8b735,caliperColor:0x818890,

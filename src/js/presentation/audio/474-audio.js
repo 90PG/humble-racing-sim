@@ -588,6 +588,7 @@ const ENGINE_SOUND={
   }
 };
 // 以 100 km/h 匀速的滤波后电平配平。低通泥草声需要比宽带胎噪更大的输入增益。
+for(const id of ['ek9race','ek9fl','ek9flrace','ek9rx'])ENGINE_SOUND[id]=ENGINE_SOUND.ek9;
 const ROAD_SOUND={
   tarmac: {hz:780, q:.8, roll:.034,skid:.055},
   circuit:{hz:860, q:.8, roll:.034,skid:.055},

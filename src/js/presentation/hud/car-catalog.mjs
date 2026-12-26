@@ -79,6 +79,10 @@ export const CAR_CATALOG = {
   ep3fl:       model('street', 'honda',       'hatch',    'na'),
   fd2:         model('street', 'honda',       'sedan',    'na'),
   ek9:         model('street',  'honda',     'hatch',    'na'),
+  ek9race:         model('street',  'honda',     'hatch',    'na'),
+  ek9fl:         model('street',  'honda',     'hatch',    'na'),
+  ek9flrace:         model('street',  'honda',     'hatch',    'na'),
+  ek9rx:         model('street',  'honda',     'hatch',    'na'),
   s2000:       model('street',  'honda',     'roadster', 'na'),
   na6:         model('street',  'mazda',     'roadster', 'na'),
   na8:         model('street',  'mazda',     'roadster', 'na'),
@@ -133,6 +137,11 @@ export const CAR_CATALOG = {
 // still owns its setup, lap times, network identity and physics. Each family
 // has a preferred thumbnail and an ordered list of [id, badge, year, gearbox, market].
 export const CAR_FAMILIES = {
+  ek9: {cover:'ek9', versions:[
+    ['ek9','E-EK9',1997,'5MT','jp'], ['ek9race','E-EK9 Race Base',1997,'5MT','jp'],
+    ['ek9fl','GF-EK9',1998,'5MT','jp'], ['ek9flrace','GF-EK9 Motorsport Base',1998,'5MT','jp'],
+    ['ek9rx','GF-EK9 Type RX',1999,'5MT','jp'],
+  ]},
   ep3: {cover:'ep3', versions:[
     ['ep3','EP3',2001,'6MT','jp'], ['ep3fl','EP3 FL',2004,'6MT','jp'],
   ]},

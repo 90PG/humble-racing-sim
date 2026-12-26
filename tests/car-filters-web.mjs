@@ -298,7 +298,7 @@ async function run(width, height, lang) {
     }
     await sort(home).selectOption('default');
     await input(home).fill('Civic');
-    await result(home,['eg6','ek9','ep3','ep3fl','fd2']);
+    await result(home,['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2']);
     await open(home,'ep3',['ep3','ep3fl']);
     await page.keyboard.press('Escape');
     await click(home.locator('[data-home-car="eg6"]'));
@@ -354,7 +354,8 @@ async function run(width, height, lang) {
     await page.keyboard.press('KeyV');
     await garage.waitFor();
     await input(garage).fill('Civic');
-    await click(garage.locator('.car-actions [data-car="ek9"]'));
+    await open(garage,'ek9',['ek9','ek9race','ek9fl','ek9flrace','ek9rx']);
+    await click(pick('ek9'));
     assert.ok(await garage.isHidden());
     assert.equal(await page.evaluate(() => settings.car), 'ek9');
     assert.deepEqual(errors,[]);

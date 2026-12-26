@@ -1,5 +1,5 @@
 // Keep the Blender export intact. Both badges share the renderer's red and chrome groups.
-export function withEk9Badges(body){
+export function withEk9Badges(body,late){
   const xyz=body.xyz.slice(),red=[],chrome=[];
   function badge(y,z,slope,width,height,side){
     // Coordinates in mm. Reverse the local X axis on the hatch for outward winding.
@@ -14,7 +14,8 @@ export function withEk9Badges(body){
     quad(h(-.37,-.18),h(.37,-.18),h(.40,.10),h(-.40,.10));
   }
   // Centreline planes of the upper grille and the hatch above the plate.
-  badge(562.5,2096,-.57,68,50,1);
+  if(late)badge(561.5,2099,-.55,81,64,1);
+  else badge(562.5,2096,-.57,68,50,1);
   badge(895,-1929,.07,78,62,-1);
   return {...body,xyz,red,chrome};
 }

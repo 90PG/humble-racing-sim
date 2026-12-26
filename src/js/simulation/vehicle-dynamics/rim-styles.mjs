@@ -42,6 +42,10 @@ const mDouble68=(dish,spread=.136)=>twins(5,[[.29,.068,.062],[.53,.089,.047],[.8
 const mDouble67=spread=>twins(10,[[.26,.034,.039],[.58,.065,.025],[.96,spread,.033]],{
   oemName:'67M · 18″',hub:.298,dish:.110,lip:.063,step:.033
 });
+// Stamped disc with narrow ventilation slots on both competition base cars.
+const ek9Steel=spoke(16,[[.34,0,.071],[.56,0,.111],[.73,0,.101],[.815,0,.155]],
+  {hub:.43,lip:.185,step:.042,dish:.085,ridge:.12});
+const ek9Alloy=spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042});
 const factory={
   e60535d:pair(5,.278,.067,{hub:.354,dish:.064,ridge:.37}),
   cl7:spoke(9,[[.275,0,.093],[.54,0,.066],[.79,0,.051],[.972,0,.077]],{hub:.343,lip:.064,dish:.072}),
@@ -141,7 +145,7 @@ const factory={
   ep3:spoke(7,[[.25,0,.11],[.46,0,.085],[.82,0,.066],[.954,0,.096]],{hub:.332,lip:.074,dish:.054,ridge:.36}),
   ep3fl:spoke(7,[[.25,0,.11],[.46,0,.085],[.82,0,.066],[.954,0,.096]],{hub:.332,lip:.074,dish:.058,ridge:.36}),
   fd2:spoke(7,[[.25,0,.108],[.43,0,.083],[.79,0,.055],[.962,0,.084]],{hub:.314,lip:.067,step:.028,dish:.061,ridge:.39}),
-  ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
+  ek9:ek9Alloy,ek9race:ek9Steel,ek9fl:ek9Alloy,ek9flrace:ek9Steel,ek9rx:ek9Alloy,
   // 日规运动轮组，照片及配置见 Honda-Fit-GD3/docs/README.md。
   // GD3 1.5S / 1.5W 15×6JJ. Parallel cutouts and a recess on each tip.
   fit01:fitRim([
@@ -237,6 +241,11 @@ const ndOptions=(dish,lip)=>[
 const e46Alternatives=dish=>[
   pair(5,.175+dish,.053,{dish,channel:true}),mesh(9,.238+dish,{dish,lip:.116}),blade(10,.059,.043,{dish,sweep:.025+dish,color:graphite})
 ];
+const ek9Options=[
+    blade(5,.109,.085,{ridge:.46,hub:.349,lip:.129,color:white}),
+    blade(8,.068,.059,{lip:.133,step:.045,color:silver}),
+    blade(10,.058,.05,{sweep:.042,lip:.082,color:graphite})
+  ];
 const factoryOptions={
   e60535d:[blade(10,.067,.04,{ridge:.36}),mesh(10,.318,{lip:.101}),pair(5,.193,.056,{channel:true,color:graphite})],
   cl7:[blade(5,.105,.073,{color:white}),pair(7,.148,.039,{lip:.086}),blade(10,.068,.05,{sweep:.083,color:graphite})],
@@ -354,11 +363,7 @@ const factoryOptions={
   ep3:[blade(6,.103,.069,{color:white,ridge:.39}),pair(5,.172,.055,{lip:.076}),blade(10,.067,.042,{dish:.081,color:graphite})],
   ep3fl:[blade(6,.103,.069,{color:white,ridge:.39,dish:.06}),pair(5,.172,.055,{lip:.079}),blade(10,.067,.042,{dish:.087,color:graphite})],
   fd2:[blade(6,.104,.071,{color:white,ridge:.38}),pair(5,.191,.052,{lip:.073}),blade(10,.068,.046,{dish:.083,color:graphite})],
-  ek9:[
-    blade(5,.109,.085,{ridge:.46,hub:.349,lip:.129,color:white}),
-    blade(8,.068,.059,{lip:.133,step:.045,color:silver}),
-    blade(10,.058,.05,{sweep:.042,lip:.082,color:graphite})
-  ],
+  ek9:ek9Options,ek9race:ek9Options,ek9fl:ek9Options,ek9flrace:ek9Options,ek9rx:ek9Options,
   fit01:[
     // 2004 1.5W press car. A teardrop facet on each of the five broad spokes.
     fitRim([

@@ -1,4 +1,4 @@
-# Honda Civic Type R EK9 1997 5MT
+# Honda Civic Type R EK9 1997–2000 5MT
 
 `ek9` · 1997 年 8 月日规前期型 E-EK9 · 三门掀背 · B16B、前驱、五速手动 · 冠军白
 
@@ -8,13 +8,27 @@
 
 ## 日规版本辨识
 
-- **1997 年 8 月前期型 E-EK9**。游戏采用 1070 kg 的公路版。同期还有 1040 kg 的比赛底车（レースベース車），这是按用途划分的配置。[本田主要诸元](https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html)
+- **1997 年 8 月前期型 E-EK9**。公路版重 1070 kg。同期还有 1040 kg 的比赛底车（レースベース車），这是按用途划分的配置。[本田主要诸元](https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html)
 - **1998 年 9 月后期型**。本田于 9 月 4 日发售小改款，全系调整车头和车尾外观。辨认时可对照前期车的细中网和灯罩轮廓。[本田改款公告](https://global.honda/jp/news/1998/4980903.html)
 - **1999 年 12 月 16 日增设 Type R・X**。在后期 Type R 上增加 CD 音响、遥控解锁、车身同色电折叠后视镜、铝面踏板和专色碳纤维纹饰板等。动力仍为 B16B 1595 cc、185 PS、160 N·m，配 5MT。[本田配置公告](https://global.honda/jp/news/1999/4991216a.html) · [GF-EK9 Type R・X 目录](https://gazoo.com/catalog/maker/HONDA/CIVIC/199509/2002613/)
 
 “2000”通常指年份。2000 年的 EK9 属后期，单凭年份不能确定是 Type R・X。
 
-## 原厂尺寸与版本
+## 游戏版本与建模
+
+车库在 EK9 卡片下列出五个版本，分别保存调校和改装。原有 `ek9` 存档沿用前期公路版。
+
+版本 | 车身 | 全长 | 整备质量 | 原厂轮面
+--- | --- | ---: | ---: | ---
+`ek9` 1997 前期 | E-EK9 | 4180 mm | 1070 kg | 白色七辐
+`ek9race` 1997 比赛底车 | E-EK9 | 4180 mm | 1040 kg | 深色钢圈
+`ek9fl` [1998 后期](https://gazoo.com/catalog/maker/HONDA/CIVIC/199509/2001465/) | GF-EK9 | 4185 mm | 1070 kg | 白色七辐
+`ek9flrace` [1998 运动赛事底车](https://gazoo.com/catalog/maker/HONDA/CIVIC/199509/2001466/) | GF-EK9 | 4185 mm | 1040 kg | 深色钢圈
+`ek9rx` [1999 Type R・X](https://gazoo.com/catalog/maker/HONDA/CIVIC/199509/2002613/) | GF-EK9 | 4185 mm | 1070 kg | 白色七辐
+
+[后期车身](../../../src/js/simulation/vehicle-dynamics/ek9-variants.mjs)复用前期轴距、车顶和玻璃，在装配时调整前灯内角与灯眉、机盖前缘、中网、保险杠侧开口和前唇。加长的 5 mm 分配给前悬，局部尺寸按外观估计。两期尾灯转向区分别用橙色和透明浅色表现，参见[前后期外观对照](https://minkara.carview.co.jp/userid/3144821/blog/44177180/)。比赛底车的钢圈孔型为近似表现。Type R・X 与后期公路版共用车身和动力，未单独建模音响等座舱配置。比赛底车保留 185 PS 和相同齿比，由整备质量差异影响加速与制动。
+
+## 前期原厂尺寸与版本
 
 依据[本田 1997 年发布资料](https://global.honda/jp/news/1997/4970822.html)和 [Civic Type R Fact Book 第 13 页](https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html)的 E-EK9 主要诸元。选用整备质量 1070 kg 的版本。[Carsensor 目录](https://www.carsensor.net/catalog/honda/civic_type_r/F001/M001G001/)的车宽取整为 1.70 m，游戏用原厂毫米值。轮辋按[游戏轮组表](../../../src/js/simulation/vehicle-dynamics/wheel-fitment.mjs)取 6J。
 
@@ -54,7 +68,7 @@
 
 重建前 522 个三角面，重建后基础网格 **550 个**。其中车壳含尾翼 288，底板、轮拱内衬及镜座 86，车顶 18，窗框 46，玻璃 44，前灯 18，尾灯 12，镜壳 8，镜面 6，进气口与中网 18，后牌照 6。车轮另计。
 
-游戏装配时在上中网和尾门牌照上方各加一枚[红底银色 H 徽标](../../../src/js/simulation/vehicle-dynamics/ek9-badges.mjs)。每枚红底 2 面、银色 H 6 面，保留车壳轮廓和灯具，实装合计 **566 面**。徽标独立于车漆、制动灯和 Blender 导出文件。
+游戏装配时在上中网和尾门牌照上方各加一枚[红底银色 H 徽标](../../../src/js/simulation/vehicle-dynamics/ek9-badges.mjs)。每枚红底 2 面、银色 H 6 面，保留车壳轮廓和灯具，加上转向灯罩 24 面，前期实装 **590 面**，后期两侧开口另加 4 面，共 **594 面**。徽标独立于车漆、制动灯和 Blender 导出文件。
 
 实测游戏网格的 11 个材质组与 Blender 导出逐组三角形绕序一致，各坐标误差小于 0.001 mm。
 

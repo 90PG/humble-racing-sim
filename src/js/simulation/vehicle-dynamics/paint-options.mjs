@@ -841,6 +841,8 @@ export const CAR_PAINTS={
   ]),
 };
 
+for(const id of ['ek9race','ek9fl','ek9flrace','ek9rx'])CAR_PAINTS[id]=CAR_PAINTS.ek9;
+
 // Share the corresponding NC paint palettes.
 CAR_PAINTS.nc1rht=CAR_PAINTS.nc1;
 CAR_PAINTS.nc2rht=CAR_PAINTS.nc2;

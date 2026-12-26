@@ -4,8 +4,7 @@ import {dc5Shape} from '../dc5-mesh.mjs';
 import {dc5flShape} from '../dc5fl-mesh.mjs';
 import {dc5sShape} from '../dc5s-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
-import {withEk9Badges} from '../ek9-badges.mjs';
-import {ek9Mesh,ek9Roofline,ek9SideGlass} from '../ek9-mesh.mjs';
+import {civicEk9Shape} from '../ek9-variants.mjs';
 import {ep3Shape,ep3flShape} from '../ep3-mesh.mjs';
 import {fd2Mesh,fd2Roofline,fd2SideGlass} from '../fd2-mesh.mjs';
 import {crvMesh,crvRoofline,crvSideGlass} from '../crv-mesh.mjs';
@@ -39,17 +38,11 @@ export default {
     windscreen:[.881,.718,.996,1.35,.512,.182],
     roofline:eg6Roofline,sideGlass:eg6SideGlass
   },
-  // R53 Cooper S 三门，按 2467 mm 轴距和 1688 mm 车宽等比描出轮廓。
-  // https://carblueprints.info/eng/prints/mini/mini-cooper-s-2003-2
-  // https://carblueprints.info/eng/prints/mini/mini-cooper-s-2003a
-  ek9:{
-    mesh:withEk9Badges(ek9Mesh),rimColor:0xf1eee3,sill:.158,archLiners:true,paintRoughness:.48,
-    body:[[-2.01,0,.588],[-1.5,.8475,.849],[1.48884,.8475,.71151],[2.17,0,.4995]],
-    cabin:[[.846656,.78501,-1.48,.778,.78225,.95504],[1.36,.59199,-.861,-.186,.6082,1.355]],
-    windscreen:[.894,.711,1.04,1.36,.535,.245],
-    roofline:ek9Roofline,sideGlass:ek9SideGlass,
-    headCenter:[.56,.591,1.938],rearIndicator:[.706,.772,-1.819]
-  },
+  ek9:civicEk9Shape(false,false),
+  ek9race:civicEk9Shape(false,true),
+  ek9fl:civicEk9Shape(true,false),
+  ek9flrace:civicEk9Shape(true,true),
+  ek9rx:civicEk9Shape(true,false),
   ep3:ep3Shape,
   ep3fl:ep3flShape,
   // 2007 日规四门 Type R。四视图与 Blender 取点见 reference/blueprints/Honda-Civic-FD2。

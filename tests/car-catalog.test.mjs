@@ -48,7 +48,7 @@ test('each selectable model is classified and every control has a localized labe
   // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
   assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
-  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','dc5fl','dc5s','eg6','ek9','ep3','ep3fl','fd2','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
+  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','dc5fl','dc5s','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
   assert.equal(counts.make.bike, undefined);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
   assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
@@ -112,7 +112,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['GTR34','r34'], ['Vspec','r34'], ['日产 GT-R R35','r35'], ['VR38DETT','r35'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['Dodge Viper VX I','vipervx'], ['蝰蛇','vipervx'], ['SRT Viper','vipervx'],
-      ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9', 'ek9'], ['FD2R', 'fd2'],
+      ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9 RX', 'ek9rx'], ['FD2R', 'fd2'],
       ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['Crown Athlete','grs184'], ['GRS184','grs184'], ['184皇冠','grs184'],
       ['CRV','crv'], ['CR-V','crv'], ['本田CRV','crv'], ['思威','crv'], ['RM4','crv'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
@@ -170,7 +170,7 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'EP3'})),['ep3','ep3fl']);
     assert.deepEqual(ids(browse({query:'EP3 2001'})),['ep3']);
     assert.deepEqual(ids(browse({query:'EP3 2004'})),['ep3fl']);
-    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','ep3','ep3fl','fd2']);
+    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2']);
     assert.deepEqual(ids(browse({query:'飞度'})), ['fit08','fit14','fit01','fit20']);
     assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
     assert.deepEqual(ids(browse({query:'Fit 1.5L',engine:'na'})), ['fit08','fit14','fit01','fit20']);
@@ -185,6 +185,29 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'  '})), order);
     assert.deepEqual(ids(browse({query:'not-a-car'})), []);
   }
+});
+
+test('EK9 keeps five independent trims on one card with two body lengths',async()=>{
+  const {game,peaks,browse}=await garage();
+  const order=['ek9','ek9race','ek9fl','ek9flrace','ek9rx'];
+  const rows=browse({query:'EK9'}).results;
+  assert.deepEqual(rows.map(row=>row.id),order);
+  const cards=carModelCards(rows,'ek9rx');
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].id,'ek9rx');
+  assert.deepEqual(cards[0].versions.map(v=>v.year),[1997,1997,1998,1998,1999]);
+  const cars=order.map(id=>game.simulation.CAR_SPECS[id]);
+  assert.deepEqual(cars.map(sp=>sp.mass),[1070,1040,1070,1040,1070]);
+  assert.deepEqual(cars.map(sp=>sp.bodyLength),[4.18,4.18,4.185,4.185,4.185]);
+  for(const sp of cars){
+    assert.equal(peaks(sp).ps,185);
+    assert.equal(peaks(sp).tQ,160);
+    assert.deepEqual(sp.gears,cars[0].gears);
+  }
+  assert.equal(new Set(cars.map(sp=>sp.torqueCurve)).size,5);
+  assert.equal(new Set(order.map(id=>game.settings.setup[id])).size,5);
+  assert.equal(new Set(order.map(id=>game.settings.upgrades[id])).size,5);
+  assert.deepEqual(ids(browse({query:'EK9 轻量版'})),['ek9race','ek9flrace']);
 });
 
 test('EP3 revisions share stock ratings but keep independent garage settings',async()=>{
@@ -555,7 +578,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 76);
+  assert.equal(regions[0].items.length, 80);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);
