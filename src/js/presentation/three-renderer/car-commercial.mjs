@@ -161,6 +161,43 @@ export function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,hea
     if(d.box){
       block(cap,width,h,l,0,deck+h/2,mid);
       block(dark,.033,h,.012,0,deck+h/2,loadRear-.001);
+      if(type==='containertruck'){
+        const alloy=[];
+        // NNR Vanpack aluminium rails, corner posts and rear door hardware.
+        for(const side of [-1,1]){
+          const x=side*width/2;
+          for(const z of [loadRear+.032,loadFront-.032])
+            block(alloy,.026,h-.15,.064,x,deck+h/2+.025,z);
+          for(const t of [.08,.5,.92])
+            block(stops,.018,.044,.115,x+side*.013,deck+.05,loadRear+t*l);
+          block(alloy,.032,h-.24,.036,side*.32,deck+h/2,loadRear-.018);
+          block(dark,.22,.044,.04,side*.41,deck+.54,loadRear-.042);
+          for(const t of [.18,.5,.82])
+            block(alloy,.17,.055,.032,x-side*.095,deck+h*t,loadRear-.017);
+
+          // Mirror arm, housing and rear-facing glass.
+          block(dark,.245,.038,.05,side*(half+.082),belt+.14,wind-.21);
+          block(dark,.155,.31,.086,side*(half+.19),belt+.25,wind-.21);
+          block(alloy,.125,.273,.012,side*(half+.19),belt+.25,wind-.257);
+          block(dark,.026,.052,.185,side*half,belt-.076,back+.45);
+          block(alloy,.022,.024,.14,side*(half+.014),belt-.073,back+.45);
+          block(alloy,.014,belt-shape.sill,.015,side*half,(belt+shape.sill)/2,back+.24);
+          block(dark,.064,.065,.38,side*(half-.011),shape.sill+.055,wind-.255);
+          block(dark,.34,.215,.024,side*half*.72,.74,front-.009);
+        }
+        block(alloy,width+.03,.1,l+.018,0,deck+.05,mid);
+        block(alloy,width+.03,.05,l+.018,0,height-.025,mid);
+        // Split grille and bumper insert.
+        block(dark,1.08,.136,.025,0,1.045,front);
+        for(const y of [.78,.865,1.047])
+          block(alloy,1.024,.024,.019,0,y,front+.018);
+        block(cap,.32,.088,.025,0,shape.sill+.11,front+.012);
+        const fittings=carFacets(parent,alloy,new T.MeshStandardMaterial({
+          color:0x99a5ad,roughness:.48,metalness:.38
+        }));
+        fittings.name='NNR Vanpack fittings';
+        fittings.userData.hideInHoodView=true;
+      }
     }else{
       buildLivestock(parent,shape.commercial,width,h);
       // Aluminium crate panels and ventilation rails follow the separate
