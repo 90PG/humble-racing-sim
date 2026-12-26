@@ -16,7 +16,11 @@ const game=new GameContext();
 function windscreenVertices(p,n){
   const key=i=>[p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)].join(',');
   const connected=new Set();
-  for(let i=0;i<p.count;i++)if(p.getX(i)===0)connected.add(key(i));
+  // A broad centre section can span x=0 without a vertex on the centreline.
+  for(let i=0;i<p.count;i+=3){
+    const x=[p.getX(i),p.getX(i+1),p.getX(i+2)];
+    if(Math.min(...x)<=0&&Math.max(...x)>=0)connected.add(key(i));
+  }
   let size;
   do{
     size=connected.size;
@@ -122,6 +126,27 @@ function glassProbe(id){
     return hit.point;
   };
 }
+
+test('EP3 windscreen spans the centre and sweeps back towards both A-pillars',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  for(const id of ['ep3','ep3fl']){
+    const pane=glazing(CAR_SHAPES[id]);
+    const glassAt=(x,z)=>{
+      ray.set(new T.Vector3(x,2,z),down);
+      return ray.intersectObject(pane).length>0;
+    };
+    // Bracket the glass edges in plan, clear of the wiper outlines in
+    // the three-door drawing. Both edges have a broad central section.
+    for(const side of [-1,1]){
+      for(const [x,z] of [[0,1.091],[.145,1.091],[.32,1.078],[.48,1.064],[.62,1.021]]){
+        assert.ok(glassAt(side*x,z-.005)&&!glassAt(side*x,z+.005),id+' cowl '+side*x);
+      }
+      for(const [x,z] of [[0,.292],[.18,.292],[.40,.267],[.50,.254]]){
+        assert.ok(glassAt(side*x,z+.005)&&!glassAt(side*x,z-.005),id+' header '+side*x);
+      }
+    }
+  }
+});
 
 test('SQ7 glazing bows outward across both seats and along each side',()=>{
   const seen=glassProbe('sq7');

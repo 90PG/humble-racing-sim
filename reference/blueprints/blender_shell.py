@@ -55,8 +55,9 @@ def scene_for(c, folder):
 
 class Skin:
     """A half shell. Both sides share the same centreline and exact seam vertices."""
-    def __init__(self):
+    def __init__(self, finishes=None):
         self.vertices, self.faces, self.groups = {}, [], []
+        self.finishes = finishes or {}
 
     def face(self, group, *points, full=False):
         for side in ((1,) if full else (1,-1)):
@@ -149,8 +150,13 @@ def build(c, folder, out, body, name, limit=550):
                   trim='212832',glass='34495b',head='ffffff',tail='e32032',grille='0b1016',accent='212832',metal='939ea5')
     if 'wing' in skin.groups:
         colors['wing'] = c.color
+    if 'wingStop' in skin.groups:
+        colors['wingStop'] = colors['tail']
     if 'red' in skin.groups:
         colors['red'] = 'e31e32'
+    # Closed parts such as exhaust sleeves need surface normals and seam
+    # checks even when they share an in-game finish with a flat decal.
+    colors.update({part:colors[tag] for part,tag in skin.finishes.items()})
     mesh = bpy.data.meshes.new(c.code+' shell')
     mesh.from_pydata([(x/1000,-z/1000,h/1000) for x,h,z in skin.vertices],[],skin.faces)
     mesh.update()
@@ -191,7 +197,7 @@ def build(c, folder, out, body, name, limit=550):
         if not surface(f) and f.normal.y*f.calc_center_median().y<0:
             f.normal_flip()
         tri = [game(v) for v in f.verts]
-        groups.setdefault(tag,[]).append(tri)
+        groups.setdefault(skin.finishes.get(tag,tag),[]).append(tri)
         assert f.calc_area()>=1e-7, (c.code,'degenerate',tag,tri)
         if tag in ('head','tail','mirror'):
             assert f.normal.y*(-1 if tag=='head' else 1)>0, (c.code,'reversed',tag,tri)

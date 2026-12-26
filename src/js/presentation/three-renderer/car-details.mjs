@@ -678,11 +678,16 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   carFacets(parent,taillights,tail).castShadow=false;
   if(grille.length)carFacets(parent,grille,trim).castShadow=false;
 
-  // FD2 的黑色翼面与同色翼座随同一组件拆装。
-  if(shape.mesh?.blade){
+  // The FD2 blade and the EP3 high stop lamp leave with their factory wing.
+  if(shape.mesh?.blade||shape.mesh?.wingStop){
     wing=new T.Group();
     carFacets(wing,carMeshPart(shape.mesh,'wing'),paint);
-    carFacets(wing,carMeshPart(shape.mesh,'blade'),trim);
+    if(shape.mesh.blade)carFacets(wing,carMeshPart(shape.mesh,'blade'),trim);
+    if(shape.mesh.wingStop){
+      parent.stopLamp=tail.clone();
+      parent.stopLamp.emissiveIntensity=0;
+      carFacets(wing,carMeshPart(shape.mesh,'wingStop'),parent.stopLamp).castShadow=false;
+    }
   }else if(shape.mesh?.wing){
     wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),shape.ndSlots?spiritFinish(shape.equipment.spoiler):shape.blackWing?trim:paint);
     wing.castShadow=wing.receiveShadow=true;

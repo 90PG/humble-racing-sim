@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {GameContext,CAR_SHAPES,CAR_ORDER,clamp,lerp,trafficMeshes} from '../src/js/application/runtime.mjs';
-import {exhaustLayouts} from '../src/js/simulation/vehicle-dynamics/exhausts.mjs';
+import {exhaustLayouts,nativeExhausts} from '../src/js/simulation/vehicle-dynamics/exhausts.mjs';
 import {nc1Mesh,nc2Mesh,nc3Mesh} from '../src/js/simulation/vehicle-dynamics/nc-mesh.mjs';
 import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
 import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
@@ -59,6 +59,7 @@ const ndCloth=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
 const ndRF=['nd1rf','nd2rf','nd3rf'];
 const ndModels=[...ndCloth,...ndRF];
 const dc5Models=['dc5','dc5fl','dc5s'];
+const ep3Models=['ep3','ep3fl'];
 const fitModels=['fit01','fit08','fit14','fit20'];
 const mm=(metres,value,label)=>assert.ok(Math.abs(metres*1000-value)<.01,
   label+' expected '+value+' mm, got '+metres*1000+' mm');
@@ -618,7 +619,7 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
           }
           // A thin frame may lie entirely outside the turned tyre strip.
           // At straight ahead both axles must still have a measured gap.
-          const margin=ncModels.includes(id)?.010:.001;
+          const margin=ep3Models.includes(id)?.020:ncModels.includes(id)?.010:.001;
           assert.ok((Number.isFinite(gap)||spec.bicycle&&n!==0)&&gap>margin,id+' axle '+axle+' drop '+drop+' steer '+n+' gap '+gap);
         }
       }
@@ -843,7 +844,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
     const {shell}=models[id];
     // Include the welded tubes and dark bores, leaving out unrelated grilles and trim.
     const start=CAR_SHAPES[id].exhaustStart;
-    const hasExhaust=start||dc5Models.includes(id)||toyota86.includes(id);
+    const hasExhaust=start||nativeExhausts.has(id)||dc5Models.includes(id)||toyota86.includes(id);
     const exhaust=hasExhaust?shell.children.find(m=>m.material?.color?.getHex()===0x0b1016):null;
     const panels=CAR_SHAPES[id].mesh
       ?shell.children.filter((m,i)=>i<2||m.userData.ndSkirt||(m.userData.hideInHoodView&&!m.userData.stripe&&m.name!=='Roof stripe')||
@@ -867,6 +868,8 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
         if(mesh===exhaust&&(start?i<start.grille:p.getZ(i)>0))continue;
         if(start&&mesh.name==='Metal trim'&&id!=='vipervx'&&i<start.metal)continue;
+        // The EP3 door handles share the finish of the two closed sleeves.
+        if(ep3Models.includes(id)&&mesh.name==='Metal trim'&&p.getZ(i)>-1.8)continue;
         // The ZN6 also uses metal for the front indicators and reverse light.
         if(id==='gt86'&&mesh.name==='Metal trim'&&(p.getZ(i)>0||Math.abs(p.getX(i))<.3))continue;
         const a=key(i+j),b=key(i+(j+1)%3),edge=a<b?a+' '+b:b+' '+a;
@@ -2708,6 +2711,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       // ND adds its folded canvas or a complete RF mechanism to the base shell.
       if(ndModels.includes(id))assert.ok(topFaces>0,id+' assembled roof');
       assert.equal(faces,shellFaces+topFaces,id+' assembled triangles');
+      if(ep3Models.includes(id))assert.ok(faces<=600,id+' body triangles '+faces);
       continue;
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
@@ -4098,9 +4102,142 @@ test('FD2 has swept lenses, three lower intakes and a removable two-tone spoiler
   }
 });
 
+test('EP3 has an upright hatch, a shallow valance crease and no point behind the wheel',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ep3Models){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      // Sample the flat strip between the plate recess and the lamps.
+      const depth=y=>{
+        ray.set(new T.Vector3(side*.31,y,-3),new T.Vector3(0,0,1));
+        const [hit]=ray.intersectObject(shell);
+        assert.equal(hit.object.material,paint,id+' hatch at '+y);
+        return -hit.point.z;
+      };
+      const belt=depth(.55),fold=depth(.386),base=depth(.294);
+      assert.ok(depth(.94)>1.93&&Math.abs(depth(.94)-depth(.715))<.025,id+' tailgate rake');
+      assert.ok(belt>2.02&&belt-fold>.025&&belt-fold<.055&&base>fold,id+' lower return');
+      // The lip behind the rear wheel belongs to the higher valance.
+      // It must not drop to the height of the sill in front of the wheel.
+      for(const z of [-1.645,-1.70,-1.77]){
+        const edge=y=>{
+          ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+          return ray.intersectObject(shell)[0];
+        };
+        assert.equal(edge(.218),undefined,id+' low spike at '+z);
+        const lip=edge(.255);
+        assert.ok(lip&&lip.object.material===paint&&side*lip.point.x>.76,id+' missing lip at '+z);
+      }
+    }
+  }
+});
+
+test('EP3 keeps the two hollow right-hand finishers and compact wheel wells',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ep3Models){
+    const {shell,paint}=models[id],{xyz,trim}=CAR_SHAPES[id].mesh;
+    shell.updateMatrixWorld(true);
+    assert.ok(nativeExhausts.has(id),id+' built-in exhausts');
+    const tips=exhaustLayouts[id];
+    assert.equal(tips.length,2);
+    assert.ok(tips.every(t=>t.x<0)&&Math.abs(tips[0].x-tips[1].x)>tips[0].rx+tips[1].rx);
+    assert.ok(Math.abs(tips[0].x+395)<10&&Math.abs(tips[1].x+477)<10,id+' factory outlet locations');
+    // Above the rims the apron turns in at both corners. The matching
+    // area on the left of the car is uninterrupted bodywork.
+    const apronAt=x=>{
+      ray.set(new T.Vector3(x,.313,-3),new T.Vector3(0,0,1));
+      return ray.intersectObject(shell)[0].object.material;
+    };
+    for(const x of [-.369,-.514,.438])assert.equal(apronAt(x),paint,id+' apron '+x);
+    assert.notEqual(apronAt(-.438),paint,id+' exhaust cut-out');
+    for(const {x,y,depth} of tips){
+      // A rear ray reaches the back of the recess. Oblique rays through
+      // the same point on the lip must hit the inside of that pipe first.
+      const mouth=new T.Vector3(x,y,-depth).multiplyScalar(.001);
+      for(const angle of [-35,0,35]){
+        const dir=new T.Vector3(Math.tan(angle*Math.PI/180),0,1).normalize();
+        ray.set(mouth.clone().addScaledVector(dir,-1),dir);
+        const [hit]=ray.intersectObject(shell);
+        assert.equal(hit.object.material.color.getHex(),0x0b1016,id+' exhaust '+x);
+        if(angle===0)mm(hit.point.z,-1884,id+' exhaust back');
+        else assert.ok(hit.distance>1.03&&hit.distance<1.08,id+' bore wall '+x);
+      }
+    }
+    // Every liner triangle reaches above the floor and below the mirror.
+    for(const side of [-1,1])for(const axle of [-1,1]){
+      let faces=0;
+      for(let i=0;i<trim.length;i+=3){
+        if(trim.slice(i,i+3).some(j=>side*xyz[3*j]>0&&axle*xyz[3*j+2]>900&&
+          xyz[3*j+1]>350&&xyz[3*j+1]<900))faces++;
+      }
+      assert.ok(faces>0&&faces<=11,id+' liner '+[side,axle,faces]);
+    }
+  }
+});
+
+test('EP3 spoiler spans the centre without a peak and carries its own brake lamp',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ep3Models){
+    const {shell,factoryWing}=models[id];
+    shell.updateMatrixWorld(true);
+    const height=x=>{
+      ray.set(new T.Vector3(x,2,-1.665),new T.Vector3(0,-1,0));
+      return ray.intersectObject(factoryWing)[0].point.y;
+    };
+    const centre=height(0);
+    for(const side of [-1,1]){
+      assert.ok(Math.abs(height(side*.13)-centre)<.0001,id+' centre');
+      const shoulder=height(side*.45);
+      assert.ok(centre-shoulder<.02&&shoulder-height(side*.55)>.02,id+' turned end');
+    }
+    ray.set(new T.Vector3(0,1.36,-3),new T.Vector3(0,0,1));
+    const [stop]=ray.intersectObject(shell);
+    assert.equal(stop.object.parent,factoryWing);
+    assert.equal(stop.object.material,shell.stopLamp);
+    assert.equal(shell.stopLamp.color.getHex(),player.tail.color.getHex());
+    assert.notEqual(shell.stopLamp,player.tail);
+  }
+});
+
+test('EP3 roof folds follow the three-door plan and narrow towards the hatch',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  for(const id of ep3Models){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    // Follow the wide, flat centre strip from the glass into the roof.
+    for(const z of [.14,-.37]){
+      const height=x=>{
+        ray.set(new T.Vector3(x,2,z),down);
+        return ray.intersectObject(shell)[0].point.y;
+      };
+      for(const x of [-.15,.15])assert.ok(Math.abs(height(x)-height(0))<.0001,id+' roof centre '+z);
+    }
+    for(const side of [-1,1]){
+      // Probe either side of each roof fold, clear of the separate spoiler.
+      // The side glass edge stays further out than the fold in plan view.
+      for(const [z,x] of [[-.138,.514],[-.702,.502],[-1.282,.476]]){
+        const above=width=>{
+          ray.set(new T.Vector3(side*width,2,z),down);
+          return ray.intersectObject(shell)[0];
+        };
+        const crown=above(x-.012),edge=above(x+.012);
+        assert.ok(crown.point.y>1.36&&crown.face.normal.y>.98,id+' roof crown at '+z);
+        assert.ok(edge.point.y>1.34&&edge.face.normal.x*side>.4,id+' roof fold at '+z);
+      }
+      const rear=x=>{
+        ray.set(new T.Vector3(side*x,1.27,-3),new T.Vector3(0,0,1));
+        return ray.intersectObject(shell)[0].object.material;
+      };
+      assert.equal(rear(.49),rear(.30),id+' rear glass');
+      assert.notEqual(rear(.545),rear(.30),id+' rear pillar');
+    }
+  }
+});
+
 test('EP3 Type R keeps both revisions visible from the front, rear and 35 degrees',()=>{
   const ray=new T.Raycaster();
-  for(const id of ['ep3','ep3fl']){
+  for(const id of ep3Models){
     const {shell,paint,factoryWing}=models[id],late=id==='ep3fl';
     shell.updateMatrixWorld(true);
     const {center,head}=shell.userData.headlamps;
@@ -4117,9 +4254,45 @@ test('EP3 Type R keeps both revisions visible from the front, rear and 35 degree
     for(const side of [-1,1]){
       assert.equal(see(side*.46,.31,1).object.material,late?paint:inlet);
       assert.equal(see(side*.58,.31,1).object.material,late?inlet:paint);
-      // One uninterrupted red lens, including the former reflector and backing.
-      for(const x of [.66,.68,.75])for(let y=690;y<=900;y+=10){
-        assert.equal(see(side*x,y/1000,-1).object.material,player.tail,id+' tail '+[side,x,y]);
+      // The three-door drawing puts the lower edges at ~575 and ~695 mm.
+      // Check the paint below each aperture as well as the continuous lens.
+      for(const [sign,material,xs,low,high] of [
+        [1,head,[.56,.65,.74],590,740],
+        [-1,player.tail,[.66,.68,.75],710,920]
+      ]){
+        for(const x of xs){
+          assert.equal(see(side*x,(low-30)/1000,sign).object.material,paint,id+' below lens');
+          for(let y=low;y<=high;y+=10){
+            assert.equal(see(side*x,y/1000,sign).object.material,material,id+' lens '+[sign,side,x,y]);
+          }
+        }
+      }
+      // Inside and outside the sloping edges at two heights per lamp.
+      for(const [sign,material,h,inner,outer] of [
+        [1,head,637,435,769],[1,head,761,575,744],
+        [-1,player.tail,764,563,776],[-1,player.tail,900,643,763]
+      ]){
+        for(const x of [inner+10,outer-10]){
+          assert.equal(see(side*x/1000,h/1000,sign).object.material,material,id+' inside lamp');
+        }
+        for(const x of [inner-10,outer+10]){
+          assert.equal(see(side*x/1000,h/1000,sign).object.material,paint,id+' outside lamp');
+        }
+      }
+      // Rays from the side straddle the old diagonal creases. Each pair
+      // lands on one flat panel, with a separate normal for each fold.
+      const flank=(z,y)=>{
+        ray.set(new T.Vector3(side*3,y,z),new T.Vector3(-side,0,0));
+        const [hit]=ray.intersectObject(shell);
+        assert.ok(hit&&hit.face.normal.x*side>.8,id+' outer quarter '+[side,z,y]);
+        return hit.face.normal;
+      };
+      for(const [area,a,b] of [
+        ['C-pillar',[-1.47,1.05],[-1.42,1.19]],
+        ['lamp return',[-1.62,.73],[-1.57,.83]],
+        ['bumper',[-1.71,.565],[-1.668,.605]]
+      ]){
+        assert.ok(flank(...a).dot(flank(...b))>.9999,id+' diagonal across '+area);
       }
       for(const [p,sign,material] of [[center,1,head],[new T.Vector3(...rearIndicator),-1,player.tail]]){
         const hit=see(side*p.x,p.y,sign);

@@ -13,8 +13,8 @@ function pair(x,...args){
 // holes. Its sockets are built together with the interchangeable valance.
 export const ndTips=[outlet(-246,220,1932,33),outlet(-326,220,1932,33)];
 const ndIds=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf'];
-export const nativeExhausts=new Set(ndIds);
-const ep3=[outlet(-573,254,1990,39),outlet(-488,254,1990,39)];
+export const nativeExhausts=new Set(['ep3','ep3fl',...ndIds]);
+const ep3=[outlet(-396,268,1992,37),outlet(-480,268,1980,37)];
 const m3=[...pair(233,269,2345,43),...pair(329,269,2345,43)];
 const wrx=[...pair(497,333,2291,39),...pair(590,333,2270,39)];
 const cayman=pair(65,335,2148,57,46);
