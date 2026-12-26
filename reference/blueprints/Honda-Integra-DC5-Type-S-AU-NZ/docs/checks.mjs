@@ -1,7 +1,7 @@
 import {checkDC5} from '../../dc5-checks.mjs';
 
 await checkDC5('dc5saunz',new URL('../',import.meta.url),{
-  compare:{preR:'dc5',postR:'dc5fl',preIS:'dc5is',japan:'dc5s'},
+  compare:{preR:'dc5',preAU:'dc5raunz',postR:'dc5fl',preIS:'dc5is',japan:'dc5s'},
   launch:0x23569a,blue:0x666a6c,
   photos:['photos/front-au.jpg','photos/rear-au.jpg','photos/type-s-roof.jpg'],
   studio:[

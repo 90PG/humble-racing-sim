@@ -318,10 +318,22 @@ export async function checkIntegra(id,base,config){
         labels:['iS    /    2001    ·    1170 kg    ·    195/65 R15','TYPE S    /    2004    ·    1200 kg    ·    215/45 R17'],
         views:[...overview,...overview.map(v=>({...v,model:'successor'}))]});
     }
+    if(comparisons.jdmR){
+      const caption='HONDA    /    INTEGRA TYPE R    ·    DC5    /    2001';
+      const labels=['JDM    /    K20A     ·     162 kW     ·     215/45 R17','AU/NZ    /    K20A2     ·     147 kW     ·     205/55 R16'];
+      await save('markets',{w:724,h:348,labels,caption,views:pair('jdmR',overview)});
+      await save('equipment',{w:644,h:315,labels,caption,views:pair('jdmR',[
+        {yaw:79,pitch:4,aim:[.8,.34,1.285],scale:419,sun:49,color:blue},
+        {yaw:158,pitch:4,aim:[0,.557,-2.014],scale:348,sun:107,color:blue}
+      ])});
+      await save('successor',{w:724,h:348,caption:'HONDA    /    INTEGRA DC5    ·    AU/NZ    /    6MT',
+        labels:['TYPE R    /    2001    ·    K20A2    ·    147 kW    ·    LSD','TYPE S    /    2005    ·    K20Z1    ·    154 kW'],
+        views:['current','aunzS'].flatMap(model=>[-37,144].map(yaw=>({model,yaw,pitch:19,scale:146,sun:yaw-50,color:launch})))});
+    }
     if(comparisons.japan){
       // Align whites, blues and metallics by family. The label carries the exact factory code.
       const colours=[['NH0','NH624P'],['R81'],['B92P'],['B507P','B520P','B96P'],['NH623M'],['NH675M','YR534M'],['YR552M'],['G523M']];
-      const views=['preR','postR','preIS','japan','current'].flatMap(model=>{
+      const views=['preR','preAU','postR','preIS','japan','current'].flatMap(model=>{
         const row=colours.map(codes=>{
           const paint=paints[model].find(p=>codes.includes(p.code));
           return {model,paint,yaw:-38,pitch:15,scale:56,aim:[0,.34,0],sun:-66,color:paint?.hex};
@@ -331,7 +343,8 @@ export async function checkIntegra(id,base,config){
       });
       await save('paints',{kind:'paints',w:268,h:196,n:colours.length,views,
         caption:'HONDA    /    INTEGRA DC5     ·     原厂车色与漆号     /     游戏效果',
-        labels:['TYPE R    /    日规前期    ·    2001    ·    6MT','TYPE R    /    日规后期    ·    2004    ·    6MT',
+        labels:['TYPE R    /    日规前期    ·    2001    ·    6MT','TYPE R    /    澳新前期    ·    2001    ·    6MT',
+          'TYPE R    /    日规后期    ·    2004    ·    6MT',
           'iS    /    日规前期    ·    2001    ·    5MT','TYPE S    /    日规后期    ·    2004    ·    5MT',
          'TYPE S    /    AU/NZ    ·    2005    ·    6MT    /    澳洲色表']});
       const labels=['JDM    /    5MT     ·     118 kW     ·     1200 kg','AU/NZ    /    6MT     ·     154 kW     ·     1230 kg'];

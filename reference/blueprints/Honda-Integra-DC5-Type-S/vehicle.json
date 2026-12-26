@@ -4,7 +4,7 @@
   "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
   "family": {
     "key": "dc5",
-    "rank": 3,
+    "rank": 4,
     "badge": "Type S JDM",
     "year": 2004,
     "gearbox": "5MT",

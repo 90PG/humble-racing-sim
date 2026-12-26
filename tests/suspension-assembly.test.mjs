@@ -157,6 +157,7 @@ test('facelift DC5s have extra rear bump travel, with separate Type S settings',
     return car.rb.travel;
   };
   assert.deepEqual(travel('dc5'),[.117,.117,.117,.117]);
+  assert.deepEqual(travel('dc5raunz'),[.121,.121,.121,.121]);
   assert.deepEqual(travel('dc5fl'),[.117,.117,.125,.125]);
   assert.deepEqual(travel('dc5is'),[.129,.129,.129,.129]);
   assert.deepEqual(travel('dc5s'),[.129,.129,.137,.137]);

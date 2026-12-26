@@ -60,11 +60,11 @@ test('B18C Type R paint codes follow the body style and the 96 / 98 revisions',(
   }
 });
 
-test('DC5 factory paints follow the five market and trim lists',()=>{
+test('DC5 factory paints follow the six market and trim lists',()=>{
   const typeR=['championship-white','milano-red','nighthawk-black','satin-silver'];
   const local=['vivid-blue','premium-white','nighthawk-black','magnesium','milano-red','blaze-orange'];
   const palettes={
-    dc5:[...typeR,'arctic-blue'],dc5fl:[...typeR,'vivid-blue'],
+    dc5:[...typeR,'arctic-blue'],dc5raunz:[...typeR,'arctic-blue'],dc5fl:[...typeR,'vivid-blue'],
     dc5is:['satin-silver','nighthawk-black','milano-red','eternal-blue','desert-silver','premium-white'],
     dc5s:[...local,'jade-green','satin-silver'],dc5saunz:local
   };

@@ -1,7 +1,7 @@
 """Blender body construction for the JDM and AU/NZ DC5.
 
-All versions share the wheelbase and passenger cell. The AU/NZ 6MT uses
-Honda's Type S elevations with the glazed roof from the Australian brochure.
+All versions share the wheelbase and passenger cell. AU/NZ Type R and
+Type S use the corresponding Honda elevations and local market equipment.
 Coordinates in mm about the axle midpoint (+X left, +Y up, +Z forward).
 Run the applicable Honda-Integra-DC5*/docs/model.py with tools/blender-bg.py.
 """
@@ -14,6 +14,13 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from blender_shell import End, Skin, scene_for, solve
+
+
+class EarlyTypeRDrawing:
+    # Origin (u, v) in the original EPS crops, then pixels per metre.
+    images = dict(front=(837,963.5,1214/1.725), rear=(1030,1429.5,1804/1.725),
+                  side=(1640.5,1192,1815/2.570), top=(2+2210*3188/4385,723,3188/4.385))
+    nose = 2210
 
 
 class TypeSDrawing:
@@ -221,8 +228,8 @@ def glazed_roof(skin,brow,a2,a3,a4,peak_f,peak_r,forward):
 
 def body(drawing):
     is_grade = drawing.id=='dc5is'
-    facelift = drawing.id not in ('dc5','dc5is')
     type_s = getattr(drawing,'type_s',False)
+    facelift = type_s or drawing.id=='dc5fl'
     aunz = getattr(drawing,'market','JDM')=='AU/NZ'
     skin = Skin()
     paint, face, fan = skin.paint, skin.face, skin.fan
@@ -604,7 +611,7 @@ def body(drawing):
     fan('glass',t,*w[6:16])
     fan('glass',(0,1137,719),*cowl,*reversed(brow))
     fan('glass',(0,1186,-1353),*back,*reversed(lintel))
-    if aunz:
+    if aunz and type_s:
         glazed_roof(skin,brow,a2,a3,a4,peak_f,peak_r,forward)
     else:
         face('roof',peak_f,*brow,a2,a3)
@@ -628,7 +635,7 @@ def body(drawing):
 
     # Wheel centres follow the tyres at assembly. Move the shell together
     # with the collision and lamp datums to the specified overall height.
-    lift = 15 if is_grade else 10 if type_s else 0
+    lift = getattr(drawing,'lift',15 if is_grade else 10 if type_s else 0)
     if lift:
         skin.vertices = {(x,h+lift,z):i for (x,h,z),i in skin.vertices.items()}
     def mounted(point):
@@ -665,7 +672,7 @@ def blender_mesh(drawing,skin):
                   head='ffffff',tail='e32032',mirror='667785',housing='fbf5df',
                   grille='0b1016',accent='212832',red='ce2333',metal='939ea5')
     type_s = getattr(drawing,'type_s',False)
-    if type_s or drawing.id=='dc5is':
+    if hasattr(drawing,'paint'):
         paint = drawing.paint
         colors.update(paint=paint,frame=paint,roof=paint,housing=paint,chrome='edf1f5',wing=paint)
     if 'chrome' in skin.groups:

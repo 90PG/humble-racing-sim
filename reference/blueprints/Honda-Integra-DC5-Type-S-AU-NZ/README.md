@@ -1,8 +1,8 @@
 # Honda Integra Type S DC5 澳新 6MT · 2005 年款
 
-搜索 `DC5 澳新` 或 `DC5 AU/NZ` 选择 `dc5saunz`。澳洲和新西兰本地新售的高功率 6MT 共用一个条目。新西兰的日规进口车按原销售规格选择[前期 iS](../Honda-Integra-DC5-iS/README.md)或[后期日规 Type S](../Honda-Integra-DC5-Type-S/README.md)。搜 `DC5 Type S` 可并列比较两种动力。
+搜索 `DC5 Type S 澳新` 或 `DC5 Type S AU/NZ` 选择 `dc5saunz`。搜 `DC5 澳新` 可与[2001 澳新前期 Type R](../Honda-Integra-DC5-Type-R-AU-NZ/README.md)并列比较。澳洲和新西兰本地新售的高功率 6MT 共用一个条目。新西兰的日规进口车按原销售规格选择[前期 iS](../Honda-Integra-DC5-iS/README.md)或[后期日规 Type S](../Honda-Integra-DC5-Type-S/README.md)。搜 `DC5 Type S` 可并列比较两种动力。
 
-[车库五款车型](checks/garage-variants.png) · [只看两款 Type S](checks/garage-type-s.png) · [手机横屏选车](checks/garage-type-s-mobile.png)
+[当地前期 R 与后期 S 对照](../Honda-Integra-DC5-Type-R-AU-NZ/checks/model-successor.png) · [六款 DC5 原厂车色](#dc5-原厂车色)
 
 ![日规和澳新 Type S 同色同机位对照](checks/model-markets.png)
 
@@ -39,19 +39,20 @@
 
 ## DC5 原厂车色
 
-以下按游戏所选年款和级别列出，共 12 个漆号、30 个可选组合。车库选色后显示色名与漆号，悬停或读屏也可查看。相同漆号共用同一个近似显示色，表中每行首项是游戏默认色。颜色随光照和屏幕而变，游戏 RGB 值不能作为调漆配方。
+以下按游戏所选年款和级别列出，共 12 个漆号、35 个可选组合。车库选色后显示色名与漆号，悬停或读屏也可查看。相同漆号共用同一个近似显示色，表中每行首项是游戏默认色。颜色随光照和屏幕而变，游戏 RGB 值不能作为调漆配方。
 
 | 车型和色表依据 | 漆号及车色 |
 | --- | --- |
 | [2001 日规 Type R](https://www.carsensor.net/catalog/honda/integra_r/F002/M001G001/) · 5 色 | NH0 冠军白、R81 米兰红、B92P 夜鹰黑珍珠、NH623M 缎面银、B507P 北极蓝珍珠 |
+| [2001 澳新 Type R](../Honda-Integra-DC5-Type-R-AU-NZ/README.md) · 5 色 | R81 米兰红、NH0 冠军白、B92P 夜鹰黑珍珠、NH623M 缎面银、B507P 北极蓝珍珠 |
 | [2004 日规 Type R](https://global.honda/jp/news/2004/4040916-integra.html) · 5 色 | NH0 冠军白、R81 米兰红、B92P 夜鹰黑珍珠、NH623M 缎面银、B520P 鲜蓝珍珠 |
 | [2001 日规 iS](https://www.carsensor.net/catalog/honda/integra/F003/M001G001/) · 6 色 | NH623M 缎面银、B92P 夜鹰黑珍珠、R81 米兰红、B96P 永恒蓝珍珠、YR534M 沙漠银金属色、NH624P 高级珍珠白 |
 | [2004 日规 Type S](https://global.honda/jp/news/2004/4040916-integra.html) · 8 色 | YR552M 烈焰橙金属色、G523M 翡翠绿金属色、NH675M 镁灰金属色、NH624P 高级珍珠白、R81 米兰红、B92P 夜鹰黑珍珠、NH623M 缎面银、B520P 鲜蓝珍珠 |
 | [澳新 Type S，按澳洲手册第 10 页](https://autocatalogarchive.com/wp-content/uploads/2023/07/Honda-Integra-2006-AU.pdf#page=10) · 6 色 | B520P 鲜蓝珍珠、NH624P 高级珍珠白、B92P 夜鹰黑珍珠、NH675M 镁灰金属色、R81 米兰红、YR552M 烈焰橙金属色 |
 
-日规漆号与[DC5 颜色索引](https://powjdm.com/car/g-honda-dc5-k20a-200107/)交叉核对。[2003 年 iS](https://www.carsensor.net/catalog/honda/integra/F003/M002G001/)仍列相同六色。NH624P 在[上市时](https://global.honda/jp/news/2001/4010702-integra.html)为加价 3 万日元的选装色。Type R 的白色使用 NH0。澳新版沿用澳洲的六色，尚未独立核实新西兰完整色表。
+日规漆号与[DC5 颜色索引](https://powjdm.com/car/g-honda-dc5-k20a-200107/)交叉核对。[2003 年 iS](https://www.carsensor.net/catalog/honda/integra/F003/M002G001/)仍列相同六色。NH624P 在[上市时](https://global.honda/jp/news/2001/4010702-integra.html)为加价 3 万日元的选装色。Type R 的白色使用 NH0。澳新前期 Type R 的五色已与两国手册核对。澳新后期 Type S 沿用澳洲手册六色，新西兰后期的完整色表尚未独立核实。
 
-![五款 DC5 的车型、实装车色和漆号](checks/model-paints.png)
+![六款 DC5 的车型、实装车色和漆号](checks/model-paints.png)
 
 ## 导出与复核
 

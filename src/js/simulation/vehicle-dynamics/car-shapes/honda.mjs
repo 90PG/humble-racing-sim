@@ -5,6 +5,7 @@ import {dc2Shape} from '../dc2-mesh.mjs';
 import {db8r96Shape} from '../db8r96-mesh.mjs';
 import {db8Shape} from '../db8-mesh.mjs';
 import {dc5Shape} from '../dc5-mesh.mjs';
+import {dc5raunzShape} from '../dc5raunz-mesh.mjs';
 import {dc5flShape} from '../dc5fl-mesh.mjs';
 import {dc5isShape} from '../dc5is-mesh.mjs';
 import {dc5sShape} from '../dc5s-mesh.mjs';
@@ -30,8 +31,9 @@ export default {
   dc2:integraB18(dc2Shape,0xf1eee3),
   db8r96:integraB18(db8r96Shape,0xc2c6cc,true),
   db8:integraB18(db8Shape,0x76787c),
-  // 前后期 Type R、iS、日规和澳新 Type S 共用 DC5 建模脚本，见 reference/blueprints/integra_dc5.py。
+  // 前期澳新 R 与日规 R 共用钣金和高翼，澳新 R 配卤素灯和深银五辐轮圈。
   dc5:integraDC5(dc5Shape,0xf1eee3,.148),
+  dc5raunz:{...integraDC5(dc5raunzShape,0x989da5,.163),headIntensity:.43},
   dc5fl:integraDC5(dc5flShape,0xf1eee3,.148),
   dc5is:integraDC5(dc5isShape,0xc8cdd1,.160),
   dc5s:integraDC5(dc5sShape,0xc2c7cc,.158),

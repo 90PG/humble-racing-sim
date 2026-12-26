@@ -178,12 +178,14 @@ async function run(width, height, lang) {
     }
     await shot('integra98');
     await input(home).fill('DC5');
-    await result(home,['dc5','dc5fl','dc5is','dc5s','dc5saunz']);
-    await open(home,'dc5',['dc5','dc5fl','dc5is','dc5s','dc5saunz']);
+    await result(home,['dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz']);
+    await open(home,'dc5',['dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz']);
     for(const [id,year,mass,zh,en] of [['dc5',2001,1180,'前期','Pre-facelift'],['dc5fl',2004,1190,'后期','Facelift']]){
       const info=await pick(id).textContent();
       for(const text of [year,lang==='zh'?zh:en,'6MT','220 PS','206 N·m',mass+' kg'])assert.ok(info.includes(text),info);
     }
+    const earlyAU=await pick('dc5raunz').textContent();
+    for(const text of ['2001',lang==='zh'?'澳新':'AU/NZ','Type R','6MT','200 PS','192 N·m','1190 kg'])assert.ok(earlyAU.includes(text),earlyAU);
     const earlyIS=await pick('dc5is').textContent();
     for(const text of ['2001','iS','5MT','160 PS','191 N·m','1170 kg'])assert.ok(earlyIS.includes(text),earlyIS);
     const typeS=await pick('dc5s').textContent();
@@ -191,7 +193,7 @@ async function run(width, height, lang) {
     const auNz=await pick('dc5saunz').textContent();
     for(const text of ['2005',lang==='zh'?'澳新':'AU/NZ','Type S','6MT','209 PS','194 N·m','1230 kg'])assert.ok(auNz.includes(text),auNz);
     await shot('dc5-variants');
-    for(const [id,market,code] of [['dc5is','iS','NH623M'],['dc5s',lang==='zh'?'日规':'JDM','YR552M'],
+    for(const [id,market,code] of [['dc5raunz',lang==='zh'?'澳新':'AU/NZ','R81'],['dc5is','iS','NH623M'],['dc5s',lang==='zh'?'日规':'JDM','YR552M'],
         ['dc5saunz',lang==='zh'?'澳新':'AU/NZ','B520P']]){
       await click(custom(id));
       const title=garage.locator('#quick-car-title');
@@ -214,7 +216,14 @@ async function run(width, height, lang) {
     }
     await click(popup.locator('.variant-close'));
     await input(home).fill(lang==='zh'?'DC5 前期':'DC5 pre-facelift');
-    await result(home,['dc5','dc5is']);
+    await result(home,['dc5','dc5raunz','dc5is']);
+    await input(home).fill('DC5 Type R 2001');
+    await result(home,['dc5','dc5raunz']);
+    await open(home,'dc5',['dc5','dc5raunz']);
+    await shot('dc5-type-r-markets');
+    await click(popup.locator('.variant-close'));
+    await input(home).fill(lang==='zh'?'DC5 Type R 澳新':'DC5 Type R NZ');
+    await result(home,['dc5raunz']);
     await input(home).fill('DC5 iS');
     await result(home,['dc5is']);
     await input(home).fill(lang==='zh'?'DC5 后期':'DC5 facelift');
@@ -229,6 +238,11 @@ async function run(width, height, lang) {
     await input(home).fill('DC5 Type S 5MT');
     await result(home,['dc5s']);
     await input(home).fill(lang==='zh'?'DC5 澳新':'DC5 AU/NZ');
+    await result(home,['dc5raunz','dc5saunz']);
+    await open(home,'dc5',['dc5raunz','dc5saunz']);
+    await shot('dc5-au-nz');
+    await click(popup.locator('.variant-close'));
+    await input(home).fill('DC5 Type S NZ');
     await result(home,['dc5saunz']);
     const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
     const rfIds = ['nd1rf','nd2rf','nd3rf'];

@@ -2,7 +2,7 @@
   "id": "dc5is",
   "prototype": "本田 Integra iS（LA-DC5 2001 日规前期，K20A，160 PS，5MT）",
   "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
-  "family": {"key": "dc5", "rank": 2, "badge": "iS", "year": 2001, "gearbox": "5MT", "market": "jp", "cover": false},
+  "family": {"key": "dc5", "rank": 3, "badge": "iS", "year": 2001, "gearbox": "5MT", "market": "jp", "cover": false},
   "zh": {
     "name": "本田 Integra iS（DC5 日规前期，2001）",
     "tag": "本田 Integra iS（DC5 日规前期，2001）",

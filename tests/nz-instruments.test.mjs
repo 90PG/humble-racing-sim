@@ -53,7 +53,7 @@ test('96 and 98 spec.R clusters use amber needles and 10000 rpm / 180 km/h scale
 test('DC5 clusters keep their market-specific ranges, bottom-zero dials and face colours at both HUD sizes',()=>{
   const {faces,draw}=loadInstruments();
   for(const [id,colour,rpm,speed] of [
-    ['dc5','#d2d4de',9000,180],['dc5fl','#f3ecdc',9000,180],
+    ['dc5','#d2d4de',9000,180],['dc5raunz','#dedde0',9000,260],['dc5fl','#f3ecdc',9000,180],
     ['dc5is','#e1e0de',8000,180],['dc5s','#e7e6e1',8000,180],['dc5saunz','#e7e6e1',9000,260]
   ])for(const compact of [false,true]){
     assert.equal(faces[id].layout,'twin');
@@ -61,7 +61,7 @@ test('DC5 clusters keep their market-specific ranges, bottom-zero dials and face
     assert.match(svg,new RegExp(`data-reading="tach" data-start="-180" data-sweep="270" data-max="${rpm}"`));
     assert.match(svg,new RegExp(`data-reading="road" data-start="-180" data-sweep="270" data-max="${speed}"`));
     assert.ok(svg.includes(`>${speed}</text>`),id);
-    if(id==='dc5saunz'){
+    if(id==='dc5raunz'||id==='dc5saunz'){
       const scales=Array.from(svg.matchAll(/<g class="meter-scale".*?<\/g>/g),m=>m[0]);
       const labels=Array.from(scales[1].matchAll(/>(\d+)<\/text>/g),m=>+m[1]);
       assert.deepEqual(labels,compact?[0,60,120,180,260]:[0,40,80,120,160,200,260]);

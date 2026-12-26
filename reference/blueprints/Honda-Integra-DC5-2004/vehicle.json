@@ -4,7 +4,7 @@
   "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
   "family": {
     "key": "dc5",
-    "rank": 1,
+    "rank": 2,
     "badge": "ABA-DC5",
     "year": 2004,
     "gearbox": "6MT",

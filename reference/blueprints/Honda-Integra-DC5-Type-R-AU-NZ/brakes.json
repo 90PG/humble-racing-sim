@@ -1,0 +1,30 @@
+{
+  "id": "dc5raunz",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 300,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": [
+      54
+    ]
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 260,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "澳洲 3-09-015 第 6 页，前 54 mm 单活塞按 Intima 的当地 DC5 资料。后钳活塞数及钳体外形按游戏估值。",
+  "references": [
+    "https://motorsport.org.au/?pdfs=3-09-015-honda-integra-type-r-dc5",
+    "https://intimabrakes.com.au/the-ultimate-honda-type-r-braking-guide/",
+    "https://intimabrakes.com.au/product/intima-hcs-hcr31305b/",
+    "https://www.goauto.com.au/car-reviews/honda/integra/type-r-3-dr-hatch/2001-11-28/37089.html"
+  ]
+}

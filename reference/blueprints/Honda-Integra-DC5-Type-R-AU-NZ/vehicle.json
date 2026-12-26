@@ -1,0 +1,179 @@
+{
+  "id": "dc5raunz",
+  "prototype": "本田 Integra Type R（DC5 澳新前期，2001，K20A2，147 kW，6MT）",
+  "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "dc5",
+    "rank": 1,
+    "badge": "Type R AU/NZ",
+    "year": 2001,
+    "gearbox": "6MT",
+    "market": "aunz",
+    "cover": false
+  },
+  "zh": {
+    "name": "本田 Integra Type R（DC5 澳新前期，2001）",
+    "tag": "本田 Integra Type R（DC5 澳新前期，2001）",
+    "compact": "DC5 Type R 澳新",
+    "badge": "Type R 澳新",
+    "aliases": "型格 英特格拉 前期 前期型 DC5前期 澳新 澳规 澳洲 澳大利亚 澳版 纽规 新西兰 纽西兰 NZ新车"
+  },
+  "en": {
+    "name": "Honda Integra Type R (DC5, 2001, AU/NZ)",
+    "tag": "Honda Integra Type R (DC5, 2001, AU/NZ)",
+    "compact": "DC5 Type R AU/NZ",
+    "badge": "Type R · AU/NZ",
+    "aliases": "Honda Integra Type R TypeR DC5R early pre-facelift K20A2 147kW AU NZ AU/NZ AUDM NZDM Australia Australian New Zealand NZ-new 2002 2003"
+  },
+  "spec": {
+    "name": "本田 Integra Type R（DC5 澳新前期，2001）",
+    "tag": "本田 Integra Type R（DC5 澳新前期，2001）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 9212823,
+    "rideLift": 0,
+    "wheelbase": 2.57,
+    "bodyLength": 4.385,
+    "mass": 1190,
+    "cgHeight": 0.496,
+    "tw": 1.485,
+    "axleTracks": [1.485, 1.485],
+    "wdF": 0.62,
+    "rollF": 0.556,
+    "bal": 0.06,
+    "maxSteer": 0.567,
+    "brakeForce": 18700,
+    "maxRpm": 8200,
+    "redline": 7900,
+    "shiftUp": 7900,
+    "shiftDn": 3950,
+    "idleRpm": 850,
+    "launchRpm": 5900,
+    "launchInFirstOnly": true,
+    "pedalRate": 12,
+    "shiftTime": 0.19,
+    "gears": [3.266, 2.13, 1.517, 1.212, 0.972, 0.78],
+    "final": 4.764,
+    "reverseRatio": 17.069412000000003,
+    "diff": {"front": {"preload": 24, "lock": 0.23, "coast": 0.14}},
+    "torqueCurve": [
+      [850, 140],
+      [1000, 145],
+      [1500, 154],
+      [2000, 167],
+      [2500, 176],
+      [3000, 179],
+      [3500, 176],
+      [4000, 174],
+      [4500, 175],
+      [5000, 177],
+      [5500, 180],
+      [5750, 179],
+      [6000, 192],
+      [6250, 191],
+      [6500, 190],
+      [7000, 190],
+      [7250, 189.5],
+      [7400, 189.695],
+      [7600, 184],
+      [7800, 177],
+      [7900, 172],
+      [8200, 151]
+    ],
+    "topSpeed": 63.888888888888886,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000315,
+    "suspK": 49500,
+    "suspD": 3730,
+    "travel": 0.121
+  },
+  "paint": {
+    "source": "https://www.integratyper.org/specs/images/brochures/AUDM_DC5_Integra_Brochure_Sep03.pdf#page=10",
+    "options": [
+      {
+        "id": "milano-red",
+        "name": {"en": "Milano Red", "zh": "米兰红"},
+        "hex": "#b63132",
+        "press": true,
+        "code": "R81"
+      },
+      {
+        "id": "championship-white",
+        "name": {"en": "Championship White", "zh": "冠军白"},
+        "hex": "#fbf5df",
+        "press": false,
+        "code": "NH0"
+      },
+      {
+        "id": "nighthawk-black",
+        "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
+        "hex": "#24272b",
+        "press": false,
+        "code": "B92P"
+      },
+      {
+        "id": "satin-silver",
+        "name": {"en": "Satin Silver Metallic", "zh": "缎面银"},
+        "hex": "#b7c0c5",
+        "press": false,
+        "code": "NH623M"
+      },
+      {
+        "id": "arctic-blue",
+        "name": {"en": "Arctic Blue Pearl", "zh": "北极蓝珍珠"},
+        "hex": "#285494",
+        "press": false,
+        "code": "B507P"
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 9,
+    "accent": "#ee5743",
+    "needle": "#da3a24",
+    "ring": "steel",
+    "dialFace": "#dedde0"
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 231,
+    "resonance": 825,
+    "mechanical": 0.034,
+    "gas": 1.19,
+    "inertia": 0.222,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.1, "collector": 0.97, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 6000,
+      "offRpm": 5800,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [86, 86, 11, 0.28]},
+  "wing": {
+    "seat": 0.993,
+    "span": 0.765,
+    "styles": ["factory", "none", "street", "gt"],
+    "universal": true,
+    "insetMm": [1100, -1600]
+  },
+  "traffic": {"value": 174},
+  "notes": {
+    "spec": [
+      "澳新前期 Type R，Honda Australia 03YM 第 9–10 页、Honda NZ 2003 第 5–6 页、Motorsport Australia 3-09-015 第 4–6 页。",
+      "采用新西兰整备质量 1190 kg，澳洲手册的 1160 kg 为 tare。扭矩按澳洲 192 N·m，新西兰标 193 N·m。",
+      "车壳沿用 4385 mm 外廓，按本地手册升至 1400 mm。密齿 6MT 和前桥螺旋齿 LSD 与日规 R 一致。",
+      "未施加日规限速。高凸轮过渡、中间扭矩、极速参考、重心、悬架和制动力等为游戏估值。"
+    ]
+  }
+}

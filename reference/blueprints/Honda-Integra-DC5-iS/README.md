@@ -1,6 +1,6 @@
 # Honda Integra iS DC5 日规 5MT · 2001 年 7 月
 
-搜索 `DC5 iS` 选择 `dc5is`。本车按 LA-DC5 三门四座基础版建模，带空调、无天窗、无尾翼。选装 S Package 的五辐铝轮可在车库选原厂 B。改款后的[日规 Type S 5MT](../Honda-Integra-DC5-Type-S/README.md)与它共用 160 PS 发动机和齿比，各自保存轮圈、车色、尾翼和调校。[五款原厂车色与漆号](../Honda-Integra-DC5-Type-S-AU-NZ/README.md#dc5-原厂车色)
+搜索 `DC5 iS` 选择 `dc5is`。本车按 LA-DC5 三门四座基础版建模，带空调、无天窗、无尾翼。选装 S Package 的五辐铝轮可在车库选原厂 B。改款后的[日规 Type S 5MT](../Honda-Integra-DC5-Type-S/README.md)与它共用 160 PS 发动机和齿比，各自保存轮圈、车色、尾翼和调校。[六款原厂车色与漆号](../Honda-Integra-DC5-Type-S-AU-NZ/README.md#dc5-原厂车色)
 
 ![日规 iS 和 Type S 的同机位前后对照](checks/model-facelift.png)
 

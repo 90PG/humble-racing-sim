@@ -1,6 +1,6 @@
 # Honda Integra Type R DC5 前期 · 2001 年 7 月
 
-车库搜索 `DC5`，选择 `Type R 前期`。这台 `dc5` 对应日规 LA-DC5 三门 Type R，带空调、原厂高尾翼和 6MT。与同卡片的 [2004 后期 Type R](../Honda-Integra-DC5-2004/README.md)、[2001 日规 iS 5MT](../Honda-Integra-DC5-iS/README.md)、[2004 日规 Type S](../Honda-Integra-DC5-Type-S/README.md)、[2005 澳新 Type S](../Honda-Integra-DC5-Type-S-AU-NZ/README.md) 分别保存漆色、轮圈、尾翼、升级和调校。[五款原厂车色与漆号](../Honda-Integra-DC5-Type-S-AU-NZ/README.md#dc5-原厂车色)
+车库搜索 `DC5`，选择 `Type R 前期`。这台 `dc5` 对应日规 LA-DC5 三门 Type R，带空调、原厂高尾翼和 6MT。与同卡片的[2001 澳新前期 Type R](../Honda-Integra-DC5-Type-R-AU-NZ/README.md)、[2004 日规后期 Type R](../Honda-Integra-DC5-2004/README.md)、[2001 日规 iS 5MT](../Honda-Integra-DC5-iS/README.md)、[2004 日规 Type S](../Honda-Integra-DC5-Type-S/README.md)、[2005 澳新 Type S](../Honda-Integra-DC5-Type-S-AU-NZ/README.md) 分别保存漆色、轮圈、尾翼、升级和调校。[六款原厂车色与漆号](../Honda-Integra-DC5-Type-S-AU-NZ/README.md#dc5-原厂车色)
 
 [同机位整车对照](../Honda-Integra-DC5-2004/checks/model-generations.png) · [前后期尾管与后杠](../Honda-Integra-DC5-2004/checks/model-exhaust.png) · [前期重建前后](checks/model-revision.png) · [Blender 工程](docs/DC5.blend)
 
