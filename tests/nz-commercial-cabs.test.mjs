@@ -88,3 +88,25 @@ test('Shogun cab glass, roof deck and intake follow the three NZ chassis drawing
     assert.equal(Math.round((cab.max.x-cab.min.x)*1000),2840,type+' mirror span');
   }
 });
+
+test('Shogun cab roof lid and wheel-arch side panels face outwards',()=>{
+  const {xyz}=CAR_SHAPES.logtruck.commercial.cabMesh,mesh=CAR_SHAPES.logtruck.commercial.cabMesh;
+  const tri=key=>Array.from({length:mesh[key].length/3},(_,t)=>[0,1,2].map(k=>xyz.slice(3*mesh[key][3*t+k],3*mesh[key][3*t+k]+3)));
+  const normal=p=>{
+    const a=p[1].map((v,i)=>v-p[0][i]),b=p[2].map((v,i)=>v-p[0][i]);
+    return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  };
+  const lid=tri('roof').filter(p=>p.every(v=>v[1]===2970));
+  assert.equal(lid.length,8);
+  for(const p of lid)assert.ok(normal(p)[1]>0,'roof lid normal points up');
+  const inside=(pt,[a,b,c])=>{
+    const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+    const d1=cross(a,b,pt),d2=cross(b,c,pt),d3=cross(c,a,pt);
+    return (d1>=-1e-6&&d2>=-1e-6&&d3>=-1e-6)||(d1<=1e-6&&d2<=1e-6&&d3<=1e-6);
+  };
+  for(const s of [-1,1])for(const target of [[1300,600],[1300,1500]]){
+    const hits=tri('paint').filter(p=>p.every(v=>v[0]===s*1215)&&inside(target,p.map(v=>[v[1],-v[2]])));
+    assert.equal(hits.length,1);
+    assert.ok(normal(hits[0])[0]*s>0,'wheel-arch side panel normal points outwards');
+  }
+});

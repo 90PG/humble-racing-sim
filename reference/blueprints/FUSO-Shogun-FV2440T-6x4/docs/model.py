@@ -22,8 +22,13 @@ faces = {key: [] for key in colours}
 front, up, right = (0,-1,0), (0,0,1), (1,0,0)
 
 def face(key, direction, *points):
-    normal = (Vector(points[1])-Vector(points[0])).cross(Vector(points[2])-Vector(points[0]))
-    assert abs(normal.dot(Vector(direction))) > 0, points
+    # Newell normal over the full ring: bevelled corners can make the first
+    # three vertices turn against the winding of a concave outline.
+    normal = Vector((0,0,0))
+    for i,a in enumerate(points):
+        b = points[(i+1)%len(points)]
+        normal += Vector((a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])) * .5
+    assert abs(normal.dot(Vector(direction))) > 1e-6, points
     if normal.dot(Vector(direction)) < 0:
         points = points[::-1]
     faces[key].append(points)
