@@ -4223,6 +4223,7 @@ test('NC rear deck meets the closed top without moving the arches or lamp vertic
     assert.deepEqual(moved,[[582,950,-1350],[-582,950,-1350]],id+' only the soft-top landing moves');
     const car=makeCar(id,true);
     car.softTop.toggle();
+    car.softTop.update(3);
     const roof=car.softTop.group;
     const rear=new T.Box3().setFromObject(roof.getObjectByName('NC rear glass'),true);
     const size=rear.getSize(new T.Vector3());
@@ -4238,12 +4239,21 @@ test('NC rear deck meets the closed top without moving the arches or lamp vertic
   }
 });
 
-test('NC soft top switches instantly with door and rear glass and clears helmet and roll hoops',()=>{
+test('NC soft top folds with door and rear glass and clears helmet and roll hoops',()=>{
   for(const id of ncModels){
     const car=makeCar(id,true),{shell,driver}=car.models[id];
     const roof=car.softTop;
     assert.equal(roof.closed,false);
-    assert.equal(roof.toggle(),true);
+    const events=[];
+    assert.equal(roof.toggle(state=>events.push(state)),true);
+    assert.equal(roof.moving,true);
+    assert.equal(roof.toggle(),undefined);
+    roof.update(1);
+    assert.equal(roof.closed,false);
+    assert.deepEqual(events,[]);
+    roof.update(2);
+    assert.deepEqual(events,[true]);
+    assert.equal(roof.closed,true);
     const top=roof.group;
     assert.equal(top.parent.userData.hideInHoodView,true);
     assert.ok(top.getObjectByName('NC door glass').material.transparent);
@@ -4261,12 +4271,49 @@ test('NC soft top switches instantly with door and rear glass and clears helmet 
       const p=o.geometry.attributes.position;
       for(let i=0;i<p.count;i++)clearance(p.getX(i),p.getY(i),p.getZ(i));
     });
-    assert.equal(roof.toggle(),false);
+    assert.equal(roof.toggle(state=>events.push(state)),false);
+    const pane=top.getObjectByName('NC rear glass').geometry.attributes.position;
+    const point=i=>new T.Vector3().fromBufferAttribute(pane,i);
+    const distances=Array.from({length:pane.count},(_,i)=>point(0).distanceTo(point(i)));
+    const obstacles=[-1,1].map(side=>new T.Box3().setFromCenterAndSize(
+      new T.Vector3(.301*side,1.005,-.8385),new T.Vector3(.234,.264,.085)));
+    driver.group.traverse(o=>{
+      if(o.material===driver.helmet)obstacles.push(new T.Box3().setFromObject(o,true));
+    });
+    const triangle=new T.Triangle();
+    for(let frame=1;frame<144;frame++){
+      roof.update(1/60);
+      assert.equal(roof.moving,true);
+      assert.equal(top.getObjectByName('NC door glass').visible,frame<26);
+      for(let i=0;i<pane.count;i++)assert.ok(Math.abs(point(0).distanceTo(point(i))-distances[i])<1e-6);
+      for(const part of top.children){
+        if(!part.visible)continue;
+        const {index,attributes:{position}}=part.geometry;
+        for(let i=0;i<index.count;i+=3){
+          triangle.setFromAttributeAndIndices(position,index.getX(i),index.getX(i+1),index.getX(i+2));
+          assert.ok(!obstacles.some(box=>box.intersectsTriangle(triangle)),id+' '+frame+' '+part.name);
+        }
+      }
+    }
+    assert.deepEqual(events,[true]);
+    roof.update(1/60);
+    assert.deepEqual(events,[true,false]);
+    assert.equal(roof.closed,false);
     assert.equal(top.visible,false);
     roof.toggle();
     assert.equal(roof.group,top);
     assert.equal(top.visible,true);
   }
+  const original=player.type;
+  player.setType('nc1');
+  const roof=player.softTop;
+  roof.toggle(()=>assert.fail('stale roof notification'));
+  roof.update(.8);
+  player.setType(original);
+  assert.equal(roof.moving,false);
+  assert.equal(roof.closed,true);
+  roof.toggle();
+  roof.update(3);
   assert.equal(models.na6.shell.softTop,undefined);
 });
 
