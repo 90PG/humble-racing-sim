@@ -120,7 +120,8 @@ export function geometry(T,chunk){
   const pos=[],uv=[],style=[],rgb=[],idx=[];
   for(const b of rows){
     const {top,y,seed,wall,tint}=b,h=top-y;
-    const floors=Math.max(1,Math.round(h/3.35));
+    const bayPitch=2.75+seed*1.45,floorPitch=3.0+(seed*13.7%1)*1.15;
+    const floors=Math.max(1,Math.round(h/floorPitch));
     // Zero floors denotes a roof. Keep UVs full precision on long walls.
     const variant=Math.round(seed*65535);
     const vertex=(x,height,z,u,v,roof)=>{
@@ -129,7 +130,7 @@ export function geometry(T,chunk){
       rgb.push(Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255));
     };
     for(const e of b.edges)spans(b,e,(a,c,lo,hi)=>{
-      const n=pos.length/3,bays=Math.max(1,Math.round(e.length/3.35));
+      const n=pos.length/3,bays=Math.max(1,Math.round(e.length/bayPitch));
       const v=(f,H)=>vertex(e.x+e.dx*f,H,e.z+e.dz*f,f*bays,(H-y)*floors/h,0);
       v(a,lo);v(c,lo);v(a,hi);v(c,hi);
       idx.push(n,n+1,n+2,n+2,n+1,n+3);
