@@ -1,0 +1,431 @@
+// node docs/checks.mjs [initial Three.js group JSON] [pre-spoiler-fix group JSON]
+// When omitted, both baselines are read from their frozen projections and CSV.
+// Playwright is only needed to regenerate the pictures, not to open them.
+import {createRequire} from 'node:module';
+import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {GameContext,CAR_SHAPES,CAR_ORDER} from '../../../../src/js/application/runtime.mjs';
+import {bindThree} from '../../../../src/js/presentation/three-renderer/three-context.mjs';
+import {createCarObject} from '../../../../src/js/presentation/three-renderer/car-object.mjs';
+import {measure,measureWing,partsOf,views,wingViews,checkFraming} from './measure.mjs';
+
+const dir=fileURLToPath(new URL('../',import.meta.url));
+const three=join(dir,'../../../src/vendor/three.js');
+const T=new Function('window',read(three,'utf8')+';return window.THREE')({});
+bindThree(T);
+const game=new GameContext();
+game.scene=new T.Scene();
+const {CAR_SPECS,resetPowertrain,applySpec}=game.simulation;
+applySpec('tour01');
+const {makeCar}=createCarObject({game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+  carColorOf:(id,part)=>part==='rim'?CAR_SHAPES[id].rimColor:CAR_SPECS[id].paintColor,
+  contactShadow:()=>new T.Texture()});
+const {shell,wheelsGroup}=makeCar('tour01',false).models.tour01;
+const group=new T.Group();
+group.add(shell,wheelsGroup);
+group.updateMatrixWorld(true);
+const current=group.toJSON();
+const [prev,preWing]=process.argv.slice(2,4).map(file=>JSON.parse(read(file)));
+const oldGroup=prev?new T.ObjectLoader().parse(prev):null;
+const priorWing=preWing?new T.ObjectLoader().parse(preWing):null;
+checkFraming(shell,wheelsGroup);
+if(oldGroup)checkFraming(...oldGroup.children);
+if(priorWing)checkFraming(...priorWing.children);
+const parts=partsOf(shell),counts=Object.fromEntries(Object.entries(parts).map(([name,v])=>[name,v.length/3]));
+for(const key in parts)assert.equal(CAR_SHAPES.tour01.mesh[key].length,parts[key].length,key);
+assert.equal(Object.values(counts).reduce((a,b)=>a+b),800);
+console.log(counts);
+const results=[...measure(shell),...measureWing(shell)];
+const prior=[
+  ...(oldGroup?measure(oldGroup.children[0]):[]),
+  ...(priorWing?measureWing(priorWing.children[0]):[])
+];
+const csv=join(dir,'docs/measurements.csv');
+const header='group,scan_px,edge,source_px,old_px,new_px,old_signed_error,new_signed_error,unit,baseline';
+const frozen=prior.length===results.length?null:read(csv,'utf8').trim().split('\n').slice(1).map(s=>s.split(','));
+const rows=results.map(({group,line,edge,target,value,delta},i)=>{
+  const old=prior[i],key=[group,line,edge,target].join(','),wing=group.startsWith('wing-');
+  const baseline=wing?'pre-wing-fix':'initial';
+  if(!old){
+    assert.equal(frozen[i].slice(0,4).join(','),key,'old measurements use a different calibration');
+    assert.equal(frozen[i][9],baseline);
+  }
+  return [key,old?old.value.toFixed(2):frozen[i][4],value.toFixed(2),old?old.delta.toFixed(2):frozen[i][6],
+    delta.toFixed(2),wing||group.startsWith('photo-')?'px':'mm',baseline].join(',');
+});
+write(csv,[header,...rows,''].join('\n'));
+for(const [label,values] of Object.entries(Object.groupBy(rows.map(s=>s.split(',')),a=>a[0]))){
+  const stats=i=>{
+    const errs=values.map(r=>Math.abs(+r[i]));
+    return [errs.reduce((m,v)=>m+v)/errs.length,Math.max(...errs)].map(x=>x.toFixed(1)).join('/');
+  };
+  console.log(label,values.length,stats(6),'→',stats(7),values[0][8]);
+}
+if(process.env.MEASURE_ONLY)process.exit(0);
+
+const {chromium}=createRequire(import.meta.url)('playwright');
+const checks=join(dir,'checks'),layers=join(checks,'layers');
+mkdirSync(layers,{recursive:true});
+const uri=path=>'data:image/'+(path.endsWith('.jpg')?'jpeg':'png')+';base64,'+read(path).toString('base64');
+const png=(path,url)=>write(path,Buffer.from(url.split(',')[1],'base64'));
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+try{
+  const page=await browser.newPage();
+  page.on('pageerror',e=>console.error(e));
+  await page.addScriptTag({path:three});
+  await page.evaluate(init,{prev,preWing,current});
+  const atlas={};
+  for(const view of [...views,...wingViews]){
+    const {id,box,source,archived,group}=view;
+    const opts={...view,src:uri(join(dir,source))};
+    const cache=join(layers,'model-before-'+id+'.png');
+    const gameCache=join(layers,'model-before-game-'+id+'.png');
+    if(!(view.detail?preWing:prev)){
+      opts.old=uri(cache);
+      opts.oldGame=uri(gameCache);
+    }
+    console.log(id);
+    const result=await page.evaluate(makePanel,opts);
+    if(result.before)png(cache,result.before);
+    if(result.oldGame)png(gameCache,result.oldGame);
+    png(join(layers,'model-now-'+id+'.png'),result.now);
+    png(join(layers,'model-now-game-'+id+'.png'),result.newGame);
+    const readings=archived?[]:rows.map(row=>row.split(',')).filter(row=>row[0]===group);
+    const points=readings.map(([,line,edge,target])=>edge==='left'||edge==='right'?[+target,+line]:[+line,+target]);
+    const mae=i=>readings.length?(readings.reduce((n,row)=>n+Math.abs(+row[i]),0)/readings.length).toFixed(1):null;
+    atlas[id]={box,source,w:result.w,h:result.h,points,errors:[mae(6),mae(7)]};
+  }
+  const entries=Object.entries(atlas).map(([id,view])=>'  '+JSON.stringify(id)+': '+JSON.stringify(view));
+  write(join(layers,'layout.js'),'// Generated by docs/checks.mjs\nwindow.views = {\n'+entries.join(',\n')+'\n};\n');
+  const pages=await page.evaluate(compose,{atlas,sideViews:views.filter(v=>v.key==='side')});
+  for(const [name,data] of Object.entries(pages))png(join(checks,'model-'+name+'.png'),data);
+}finally{await browser.close()}
+
+function init({prev,preWing,current}){
+  const T=THREE,rad=Math.PI/180;
+  const load=json=>{
+    const g=new T.ObjectLoader().parse(json),s=new T.Scene();
+    const [body,wheels]=g.children;
+    g.visible=body.visible=wheels.visible=true;
+    const lamp=new T.DirectionalLight(0xfff7ec,1.7);
+    lamp.position.set(4,8,5);
+    const fill=new T.DirectionalLight(0xb7daff,.66);
+    fill.position.set(-2,3,-6);
+    s.add(g,new T.HemisphereLight(0xffffff,0xc6c8c6,1.55),lamp,fill);
+    const all=[],materials=new Map();
+    const add=(o,i)=>{
+      if(!o.isMesh)return;
+      if(!materials.has(i))materials.set(i,new T.MeshBasicMaterial({color:new T.Color(i/16,0,0)}));
+      all.push([o,o.material,materials.get(i)]);
+    };
+    // Merge only the *labels* of contiguous painted panels. The depth test
+    // on the unmodified game geometry determines every visible edge.
+    body.children.forEach((obj,i)=>{
+      if(obj.isGroup&&obj.name==='Factory rear wing'){
+        add(obj.children[0],6);
+        add(obj.children[1],3);
+      }else add(obj,[1,9,1,1,2,7,4,7,3,3,5,6][i]);
+    });
+    wheels.traverse(o=>add(o,10));
+    return {s,all,lamp,wing:body.getObjectByName('Factory rear wing')};
+  };
+  const r=new T.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});
+  const ctx=(w,h)=>{
+    const c=document.createElement('canvas');
+    c.width=w;c.height=h;
+    const g=c.getContext('2d',{willReadFrequently:true});
+    g.imageSmoothingQuality='high';
+    return g;
+  };
+  function camera({key,axes,box,pose}){
+    const [x,y,w,h]=box;
+    if(pose){
+      const [a,b,d,f,cx,cy,roll]=pose;
+      const c=new T.PerspectiveCamera(2*Math.atan(h/(2*f))/rad,w/h,.1,100);
+      c.position.set(d*Math.sin(a*rad)*Math.cos(b*rad),.7+d*Math.sin(b*rad),d*Math.cos(a*rad)*Math.cos(b*rad)-.175);
+      c.lookAt(0,.7,-.175);
+      c.rotateZ(roll*rad);
+      c.setViewOffset(w,h,x+w/2-cx,y+h/2-cy,w,h);
+      return c;
+    }
+    const [u,v,k]=axes;
+    const c=new T.OrthographicCamera((x-u)/k,(x+w-u)/k,(v-y)/k,(v-y-h)/k,.1,100);
+    c.position.set(...{side:[10,0,0],top:[0,10,0],front:[0,0,10],rear:[0,0,-10]}[key]);
+    if(key==='top')c.up.set(-1,0,0);
+    c.lookAt(0,0,0);
+    return c;
+  }
+  function render(model,cam,w,h,ink,{withWing=true,detail=false}={}){
+    const {all,wing,s}=model;
+    wing.visible=withWing;
+    for(const [mesh,surface,id] of all)mesh.material=ink?id:surface;
+    const W=w*2,H=h*2;
+    r.setSize(W,H);r.setClearColor(0,0);r.render(s,cam);
+    const out=ctx(w,h);
+    if(!ink){
+      out.drawImage(r.domElement,0,0,w,h);
+      return out.canvas;
+    }
+    const z=ctx(W,H);
+    z.drawImage(r.domElement,0,0);
+    const pixels=z.getImageData(0,0,W,H),buf=pixels.data;
+    const id=new Uint8Array(W*H);
+    for(let i=0;i<id.length;i++)id[i]=buf[i*4];
+    buf.fill(0);
+    // A uniform stroke surrounds both sides of material and silhouette edges.
+    // Reject cropped projections, especially the roof in the two end views.
+    const t=w>2000?3:2;
+    for(let i=0;i<id.length;i++){
+      if(!detail&&id[i]&&(i%W<=t||i%W>=W-t||i<W*t||i>=W*(H-t)))throw Error('Projection extends beyond panel '+[i%W,Math.floor(i/W),W,H]);
+      if(i%W<t||i%W>=W-t||i<W*t||i>=W*(H-t))continue;
+      if(id[i]===id[i-t]&&id[i]===id[i+t]&&id[i]===id[i-W*t]&&id[i]===id[i+W*t])continue;
+      buf[4*i]=ink[0];buf[4*i+1]=ink[1];buf[4*i+2]=ink[2];buf[4*i+3]=255;
+    }
+    z.putImageData(pixels,0,0);
+    out.drawImage(z.canvas,0,0,w,h);
+    return out.canvas;
+  }
+  window.state={ctx,camera,render,past:prev?load(prev):null,preWing:preWing?load(preWing):null,car:load(current),imgs:{},rad};
+}
+
+async function makePanel({key,id,box,src,pose,axes,old,oldGame,detail=false}){
+  const {ctx,camera,render,car,imgs}=state;
+  const past=detail?state.preWing:state.past;
+  const decode=async url=>{const pic=new Image();pic.src=url;await pic.decode();return pic};
+  const cam=camera({key,axes,box,pose}),[x,y,width,height]=box;
+  const w=detail?1520:pose?(key==='tour-front'?2430:1800):1560,h=Math.round(w*height/width);
+  const ref=ctx(w,h);
+  ref.fillStyle='#fff';ref.fillRect(0,0,w,h);
+  const image=await decode(src),k=w/width;
+  ref.drawImage(image,-x*k,-y*k,image.width*k,image.height*k);
+  const before=past?render(past,cam,w,h,pose?[45,246,255]:[0,106,203],{detail}).toDataURL():old;
+  const now=render(car,cam,w,h,pose?[255,228,18]:[223,33,67],{detail});
+  const values={w,h,now:now.toDataURL()};
+  if(past)values.before=before;
+  // Use the same PNG decoding and scaling path with or without the old scene.
+  const set=imgs[id]={ref:ref.canvas,before:await decode(before),now:await decode(values.now)};
+  if(past)values.oldGame=render(past,cam,w,h,null).toDataURL();
+  values.newGame=render(car,cam,w,h,null).toDataURL();
+  if(pose){
+    set.oldGame=await decode(values.oldGame??oldGame);
+    set.newGame=await decode(values.newGame);
+  }
+  return values;
+}
+
+function compose({atlas,sideViews}){
+  const {ctx,render,car,imgs,rad}=window.state,pages={};
+  const T=THREE,navy='#15283b',gray='#536779',blue='#006acb',red='#df2143';
+  const label=(g,s,x,y,sz=28,color=navy,weight=540)=>{
+    g.fillStyle=color;
+    g.font=weight+' '+sz+'px system-ui,"PingFang SC",sans-serif';
+    g.fillText(s,x,y);
+  };
+  const rect=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const sheet=(w,h,title,sub)=>{
+    const g=ctx(w,h);
+    rect(g,'#eef2f5',0,0,w,h);
+    rect(g,navy,0,0,w,138);
+    label(g,title,46,65,42,'#fff',650);
+    label(g,sub,47,110,24,'#c7d7e5');
+    return g;
+  };
+  const finish=(id,g)=>{pages[id]=g.canvas.toDataURL();g.canvas.width=0};
+  const fit=(g,im,x,y,w,h)=>{
+    const k=Math.min(w/im.width,h/im.height);
+    g.drawImage(im,x+(w-k*im.width)/2,y+(h-k*im.height)/2,k*im.width,k*im.height);
+  };
+  const ink=(g,set,key,x,y,w,h,photo=false)=>{
+    g.save();
+    if(!photo)g.globalAlpha=.81;
+    fit(g,set.ref,x,y,w,h);
+    g.globalAlpha=.96;
+    if(photo){g.shadowBlur=2;g.shadowColor='#181f24'}
+    fit(g,set[key],x,y,w,h);
+    g.restore();
+  };
+  function ortho(old){
+    const subtitle=old?'深色为无翼旧线稿，按轴距换算车高约 1320 mm，标称 1400 mm。两版模型均装翼，原图等比保留。'
+      :'丰田 1998 型录第 21 页为无翼 Avante G。两版模型均装翼，同一视图使用相同的比例和原点。';
+    const g=sheet(2240,2520,'JZX100   /   '+(old?'1996 线稿复核':'1998 型录四视对照'),subtitle);
+    for(const [i,key] of ['before','now'].entries()){
+      const x=36+i*1094;
+      rect(g,i?red:blue,x,185,48,6);
+      label(g,i?'本次   800 面':'早期   800 面',x+66,199,34,i?red:blue,640);
+      let y=228;
+      for(const [view,h] of [['side',396],['top',476],['front',648],['rear',680]]){
+        const set=imgs[(old?'old_':'')+view];
+        rect(g,'white',x,y,1074,h);
+        ink(g,set,key,x+6,y+4,1062,h-8);
+        y+=h+18;
+      }
+    }
+    finish(old?'overlay-1996':'overlay',g);
+  }
+  ortho(false);
+  ortho(true);
+  // Both scans use the same pixel scale on this sheet. Align only the axle
+  // midpoint and ground. The measured roof is not used for registration.
+  const scale=sheet(1790,1360,'JZX100   /   两张侧视图为什么对不上','两张图都用 2730 mm 轴距定标，轮心横坐标和地面位置一致。红线是同一台带翼模型，蓝色虚线标出 1400 mm。');
+  for(const [i,id] of ['old_side','side'].entries()){
+    const {box:[x,y,w,h],axes:[u,v,k]}=sideViews.find(view=>view.id===id);
+    const ground=650+590*i,origin=728,px=.293,s=px*1000/k;
+    const refY=i?100:104,height=Math.round((v-refY)*1000/k),top=ground-px*1400;
+    label(scale,i?'丰田 1998 型录    /    第 21 页 Avante G':'1996 线稿    /    图上标注 1400 mm',34,ground-452,31,navy,630);
+    rect(scale,'white',30,ground-435,1730,490);
+    scale.save();
+    scale.beginPath();scale.rect(30,ground-435,1462,448);scale.clip();
+    for(const key of ['ref','now']){
+      scale.globalAlpha=key==='ref'?.82:1;
+      scale.drawImage(imgs[id][key],origin+(x-u)*s,ground+(y-v)*s,w*s,h*s);
+    }
+    scale.restore();
+    rect(scale,gray,55,ground,1440,1.7);
+    for(const z of [-1365,1365]){
+      const axle=origin+px*z;
+      rect(scale,blue,axle-1,ground-122,2,159);
+      rect(scale,blue,axle-15,ground-316*px,30,2);
+    }
+    rect(scale,blue,origin-1365*px,ground+27,2730*px,1.7);
+    rect(scale,'white',origin-74,ground+13,148,39);
+    label(scale,'2730 mm',origin-57,ground+36,23,blue,610);
+    scale.save();scale.strokeStyle=blue;scale.lineWidth=2;scale.setLineDash([12,9]);
+    scale.beginPath();scale.moveTo(55,top);scale.lineTo(1496,top);scale.stroke();
+    scale.restore();
+    const roof=ground-(v-refY)*s;
+    rect(scale,navy,920,roof,561,1.8);
+    rect(scale,navy,1479,Math.min(roof,top),2,Math.abs(roof-top)+1);
+    label(scale,'按轴距换算',1518,ground-353,25,gray);
+    label(scale,'约 '+height+' mm',1516,ground-298,33,navy,640);
+    label(scale,'与标称值相差',1518,ground-204,25,gray);
+    label(scale,'约 '+Math.abs(1400-height)+' mm',1516,ground-150,33,navy,640);
+  }
+  label(scale,'车高由原图车顶到地面的距离换算。两张底图都没画尾翼，保险杠和门槛的差异需要另看实车。',34,1337,24,gray);
+  finish('scale',scale);
+  const photos=['tour-front','rear-tourer','frontWhite'];
+  const fg='#ffe412',bg='#2df6ff',slate='#304356';
+  const overlay=sheet(2800,2100,'JZX100   /   Tourer V 实车轮廓','按每张照片估算机位，新旧两版共用。上两排来自丰田 1998 型录，第 3 页跨页装订线保留。下排来自 Car Sensor。');
+  for(const [i,key] of ['before','now'].entries()){
+    const x=32+1380*i;
+    rect(overlay,slate,x,170,1356,74);
+    rect(overlay,i?fg:bg,x+29,205,44,5);
+    label(overlay,i?'本次   800 面':'早期   800 面',x+94,219,32,i?fg:bg,620);
+    let y=249;
+    for(const id of photos){
+      const set=imgs[id],h=1356*set.ref.height/set.ref.width;
+      rect(overlay,'#fff',x,y,1356,h);
+      ink(overlay,set,key,x,y,1356,h,true);
+      y+=h+22;
+    }
+  }
+  finish('photo-overlay',overlay);
+  const materialBg=(g,x,y,w,h)=>{
+    const fill=g.createLinearGradient(0,y,0,y+h);
+    fill.addColorStop(0,'#3c5261');fill.addColorStop(1,'#1e303e');
+    rect(g,fill,x,y,w,h);
+  };
+  const printGame=(g,set,key,x,y,w,h)=>{
+    materialBg(g,x,y,w,h);
+    fit(g,set[key],x,y,w,h);
+  };
+  const wing=sheet(2048,1666,'JZX100   /   Tourer V 原厂尾翼','每列取自同一张整车照，两版共用机位和裁框。黄色为本次模型的可见边界。下方列出翼面上下缘的平均绝对偏差。');
+  const keys=['ref','oldGame','newGame','now'];
+  for(const [j,title] of ['型录原图','修翼前','本次','叠图'].entries()){
+    label(wing,title,32,376+338*j,30,[navy,blue,red,navy][j],650);
+    label(wing,['1998 日规','44 面翼','52 面翼','本次轮廓'][j],32,414+338*j,23,gray);
+  }
+  for(const [i,id] of ['wing-rear-tourer','wing-tour-front'].entries()){
+    const x=192+i*922,set=imgs[id],w=902,h=w*135/380;
+    label(wing,i?'前斜   /   丰田型录第 3 页':'后斜   /   丰田型录第 16 页',x,192,30,navy,640);
+    for(const [j,key] of keys.entries()){
+      const y=214+j*338;
+      if(j===0)fit(wing,set.ref,x,y,w,h);
+      else if(j===3)ink(wing,set,key,x,y,w,h,true);
+      else printGame(wing,set,key,x,y,w,h);
+    }
+    const {points,errors}=atlas[id];
+    label(wing,points.length+' 个点    ·    修翼前 '+errors[0]+' px    →    本次 '+errors[1]+' px',x,1615,27,navy,590);
+  }
+  finish('wing',wing);
+  const frame=sheet(2600,1870,'JZX100   /   前后斜视对照','上排为丰田 1998 型录第 3、16 页。中排为早期车身，下排为本次。两版均装原厂尾翼，同机位、同车漆、同光照。');
+  for(const [i,id] of photos.slice(0,2).entries()){
+    const x=34+1276*i,set=imgs[id];
+    for(const [j,key] of ['ref','oldGame','newGame'].entries()){
+      const y=158+j*565;
+      label(frame,['Tourer V  ·  '+(i?'后斜':'前斜'),'早期   800 面','本次   800 面'][j],x,y+37,30,[navy,blue,red][j],620);
+      if(j)printGame(frame,set,key,x,y+55,1254,490);
+      else fit(frame,set.ref,x,y+55,1254,490);
+    }
+  }
+  finish('frame',frame);
+  const set=imgs['tour-front'];
+  const pair=sheet(1750,1520,'Toyota Chaser   /   JZX100   Tourer V','丰田 1998 型录第 3 页与游戏装配   ·   估算前斜 47°   ·   车身含原厂尾翼 800 三角面');
+  fit(pair,set.ref,24,162,1702,665);
+  printGame(pair,set,'newGame',24,839,1702,665);
+  finish('pair',pair);
+  const zoom=sheet(2360,2210,'JZX100   /   车头与车尾局部','同一组实车对照的局部放大。上排为原图，中排为早期车身投影，下排为本次投影。');
+  for(const [i,id] of photos.slice(0,2).entries()){
+    const x=32+i*1158,src=imgs[id];
+    const [u,v,w,h]=i?[905,85,562,325]:[0,315,1064,615];
+    const k=i?src.ref.width/1480:src.ref.width/2790;
+    for(const [j,key] of ['ref','before','now'].entries()){
+      const y=165+680*j;
+      zoom.drawImage(src.ref,u*k,v*k,w*k,h*k,x,y,1138,1138*h/w);
+      if(j){
+        zoom.save();
+        zoom.shadowBlur=3;zoom.shadowColor='#0c1825';
+        zoom.drawImage(src[key],u*k,v*k,w*k,h*k,x,y,1138,1138*h/w);
+        zoom.restore();
+      }
+    }
+  }
+  finish('zoom',zoom);
+  const games=sheet(2460,2030,'Toyota Chaser   /   JZX100   Tourer V','游戏原厂装配   ·   车壳 748 面   +   可拆尾翼 52 面（含制动灯）   ·   原厂轮组另计');
+  const views=[
+    [28,166,1190,566,56,7,5.33],[1242,166,1190,566,134,8,5.24],
+    [28,756,1190,588,90,0,5.32],[1242,756,1190,588,90,90,5.32],
+    [28,1368,1190,632,0,0,3.13],[1242,1368,1190,632,180,0,3.13]
+  ];
+  for(const [x,y,w,h,a,b,span] of views){
+    const cy=b===90?0:.7;
+    const cam=new T.OrthographicCamera(-span/2,span/2,span*h/(2*w),-span*h/(2*w),.1,100);
+    if(b===90){
+      cam.up.set(-1,0,0);
+      cam.position.set(0,10,-.1375);
+    }else cam.position.set(10*Math.sin(a*rad),cy+10*Math.tan(b*rad),10*Math.cos(a*rad)-.1375);
+    cam.lookAt(0,cy,-.1375);
+    materialBg(games,x,y,w,h);
+    fit(games,render(car,cam,w,h,null),x,y,w,h);
+  }
+  finish('views',games);
+  const mounts=sheet(2100,1392,'JZX100   /   原厂尾翼与拆翼状态','左列为原厂装配。右列在同一车壳上拆下尾翼和制动灯，保留厢盖和两侧尾灯。');
+  for(const [i,withWing] of [true,false].entries()){
+    const x=32+i*1028;
+    label(mounts,withWing?'原厂装翼   ·   800 面':'游戏拆翼   ·   748 面',x,196,30,navy,630);
+    for(const [j,[a,b]] of [[132,10],[93,4],[180,63]].entries()){
+      const w=1008,h=370,y=216+382*j,s=2.61;
+      const cam=new T.OrthographicCamera(-s/2,s/2,s*h/(2*w),-s*h/(2*w),.1,100);
+      cam.position.set(10*Math.sin(a*rad),1+10*Math.tan(b*rad),10*Math.cos(a*rad)-2.19);
+      cam.lookAt(0,1,-2.19);
+      materialBg(mounts,x,y,w,h);
+      fit(mounts,render(car,cam,w,h,null,{withWing}),x,y,w,h);
+    }
+  }
+  finish('mounts',mounts);
+  const light=sheet(2460,1470,'JZX100   /   后翼子板与厢盖','左右后斜视图。上排从车头方向打光，下排从车尾方向打光。');
+  for(const [i,a] of [-130,130].entries()){
+    for(const [j,z] of [5,-5].entries()){
+      const cam=new T.OrthographicCamera(-2.61,2.61,1.365,-1.365,.1,100);
+      cam.position.set(10*Math.sin(a*rad),2.3,10*Math.cos(a*rad)-.1375);
+      cam.lookAt(0,.7,-.1375);
+      car.lamp.position.set(5*Math.sign(a),3,z);
+      const x=28+i*1214,y=166+j*650;
+      materialBg(light,x,y,1190,622);
+      fit(light,render(car,cam,1190,622,null),x,y,1190,622);
+    }
+  }
+  finish('rear-light',light);
+  return pages;
+}

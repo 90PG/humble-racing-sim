@@ -1,0 +1,213 @@
+// Project the actual triangle edges onto fixed scanlines. No fitted scale, no image resampling.
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+export const calibration=JSON.parse(readFileSync(new URL('./calibration.json',import.meta.url),'utf8'));
+const panels={
+  side:[62,66,776,272],top:[16,73,776,340],front:[55,0,350,273],rear:[38,0,350,273],
+  old_side:[-60,-124,4760,1600],old_top:[-56,-60,4644,2075],
+  old_front:[-152,-195,2344,1620],old_rear:[-151,-195,2344,1620],
+  'tour-front':[0,0,2790,1090],'rear-tourer':[35,0,1480,487],frontWhite:[-14,88,668,314]
+};
+export const views=Object.entries(panels).map(([id,box])=>{
+  const archived=id.startsWith('old_'),key=id.replace(/^old_/,'');
+  const photoKey=key==='frontWhite'?'front':key;
+  const axes=(archived?calibration.archive:calibration.drawings)[key];
+  const photo=axes?null:calibration.photos[photoKey];
+  const source=photo?'photos/'+photo.file:(archived?'auxiliary/1996/':'')+key+'.png';
+  const group=photo?'photo-'+photoKey+'-upper':key;
+  return {id,key,box,source,axes,pose:photo?.pose,group,archived};
+});
+// Detail views crop the same original photographs and keep their full-car poses.
+export const wingViews=views.filter(v=>calibration.photos[v.id]?.wingBox).map(v=>({
+  ...v,id:'wing-'+v.id,box:calibration.photos[v.id].wingBox,group:'wing-'+v.id,detail:true
+}));
+
+const roles=['paint','trim','roof','frame','glass','housing','grille','mirror','head','tail','accent','wing'];
+export function partsOf(shell){
+  const parts={};
+  shell.updateMatrixWorld(true);
+  assert.equal(shell.children.length,roles.length);
+  function collect(obj,role){
+    const g=obj.geometry, pos=g.getAttribute('position');
+    if(role==='glass')assert.equal(obj.material.color.getHex(),0x34495b);
+    if(role==='head')assert.equal(obj.material.color.getHex(),0xffffff);
+    if(role==='tail'||role==='wingStop')assert.equal(obj.material.color.getHex(),0xe32032);
+    const pts=parts[role]=[];
+    for(let j=0;j<(g.index?.count??pos.count);j++){
+      const p=obj.position.clone().fromBufferAttribute(pos,g.index?g.index.getX(j):j);
+      pts.push(p.applyMatrix4(obj.matrixWorld).toArray());
+    }
+  }
+  for(const [i,obj] of shell.children.entries()){
+    const role=roles[i];
+    if(role==='wing')assert.equal(obj.name,'Factory rear wing');
+    // The earlier single-mesh wing has no lamp. Both parts of the
+    // installed Tourer V wing contribute to its projected outline.
+    if(role==='wing'&&obj.isGroup){
+      assert.equal(obj.children.length,2);
+      collect(obj.children[0],role);
+      collect(obj.children[1],'wingStop');
+    }else collect(obj,role);
+  }
+  return parts;
+}
+
+function panes(glass){
+  const sets=[],component=new Map();
+  for(let i=0;i<glass.length;i+=3){
+    const tri=glass.slice(i,i+3), keys=tri.map(p=>p.join(','));
+    const neighbours=new Set(keys.map(k=>component.get(k)).filter(Boolean));
+    const part=[];
+    for(const old of neighbours){
+      part.push(...old);
+      sets.splice(sets.indexOf(old),1);
+    }
+    sets.push(part);
+    part.push(...tri);
+    for(const p of part)component.set(p.join(','),part);
+  }
+  assert.equal(sets.length,4,'two separate screens and two unbroken side windows');
+  const side=sets.find(p=>p.every(([x])=>x>0));
+  const front=sets.find(p=>p.every(([,,z])=>z>0));
+  const rear=sets.find(p=>p.every(([,,z])=>z<0));
+  return {side,front,rear};
+}
+
+function range(points,axis,at,out){
+  let lo=Infinity,hi=-Infinity;
+  for(let j=0;j<points.length;j++){
+    const a=points[j],b=points[j%3===2?j-2:j+1];
+    if((a[axis]-at)*(b[axis]-at)>0||a[axis]===b[axis])continue;
+    const value=a[out]+(b[out]-a[out])*(at-a[axis])/(b[axis]-a[axis]);
+    lo=Math.min(lo,value);
+    hi=Math.max(hi,value);
+  }
+  assert.ok(lo<=hi,'No intersection at '+[axis,at]);
+  return [lo,hi];
+}
+
+function photoPoint([x,y,z],[yaw,pitch,d,f,cx,cy,roll]){
+  const [a,b,r]=[yaw,pitch,roll].map(t=>t*Math.PI/180);
+  y-=.7;z+=.175;
+  const u=x*Math.cos(a)-z*Math.sin(a),depth=x*Math.sin(a)+z*Math.cos(a);
+  const v=depth*Math.sin(b)-y*Math.cos(b),k=f/(d-depth*Math.cos(b)-y*Math.sin(b));
+  return [cx+k*(u*Math.cos(r)-v*Math.sin(r)),cy+k*(u*Math.sin(r)+v*Math.cos(r))];
+}
+
+export function measureWing(shell){
+  const {wing,wingStop=[]}=partsOf(shell);
+  const rows=[];
+  for(const {key,pose,group} of wingViews){
+    const points=[...wing,...wingStop].map(p=>photoPoint(p,pose));
+    for(const [line,...targets] of calibration.photos[key].wingEdges){
+      const edges=range(points,0,line,1);
+      for(const [i,target] of targets.entries()){
+        const value=edges[i];
+        rows.push({group,line,edge:i?'underside':'upper',target,value,delta:value-target});
+      }
+    }
+  }
+  return rows;
+}
+
+// Check the physical projection before rasterisation. A clipped roof must
+// fail the test even if the visible part agrees with every scanline.
+export function checkFraming(shell,wheelsGroup){
+  const points=Object.values(partsOf(shell)).flat();
+  wheelsGroup.updateMatrixWorld(true);
+  wheelsGroup.traverse(obj=>{
+    if(!obj.isMesh)return;
+    const pos=obj.geometry.getAttribute('position'),p=obj.position.clone();
+    for(let i=0;i<pos.count;i++)points.push(p.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld).toArray());
+  });
+  for(const {id,key,box,axes,pose} of views){
+    const [left,top,w,h]=box;
+    const [u,v,k]=axes??[];
+    let margin=Infinity;
+    for(const p of points){
+      const [x,y,z]=p;
+      const [a,b]=pose?photoPoint(p,pose):key==='side'?[u-k*z,v-k*y]:
+        key==='top'?[u-k*z,v+k*x]:[u+(key==='front'?x:-x)*k,v-k*y];
+      margin=Math.min(margin,(a-left)/w,(b-top)/h,1-(a-left)/w,1-(b-top)/h);
+    }
+    assert.ok(margin>.01,id+' must leave a clear border around the whole vehicle, margin '+margin);
+  }
+}
+
+export function measure(shell){
+  const parts=partsOf(shell);
+  const body=['paint','frame','glass','head','tail','roof'].flatMap(k=>parts[k]);
+  const glass=panes(parts.glass);
+  const {drawings,samples,photos}=calibration;
+  const rows=[];
+  const record=(group,line,targets,values,k,names)=>{
+    for(let j=0;j<targets.length;j++){
+      const px=values[j]-targets[j];
+      rows.push({group,line,edge:names[j],target:targets[j],value:values[j],delta:k?px*1000/k:px});
+    }
+  };
+  for(const [view,[u,v,k]] of Object.entries(drawings)){
+    for(const [line,...ref] of samples[view]){
+      if(view==='side'){
+        const [,height]=range(body,2,(u-line)/k,1);
+        record(view,line,ref,[v-height*k],k,['upper']);
+      }else if(view==='top'){
+        const xs=range(body,2,(u-line)/k,0);
+        record(view,line,ref,xs.map(x=>v+x*k),k,['upper','lower']);
+      }else{
+        const xs=range(body,1,(v-line)/k,0);
+        const actual=xs.map(x=>u+(view==='front'?x:-x)*k).sort((a,b)=>a-b);
+        record(view,line,ref,actual,k,['left','right']);
+      }
+    }
+    if(view==='front'||view==='rear'){
+      for(const [line,...ref] of samples[view+'Roof']){
+        const [,h]=range(body,0,(line-u)*(view==='front'?1:-1)/k,1);
+        record(view+'Roof',line,ref,[v-h*k],k,['upper']);
+      }
+      const mirrors=[...parts.housing,...parts.mirror].map(p=>u+p[0]*k);
+      record('mirrors',view,samples.mirrors[view==='front'?0:1],[Math.min(...mirrors),Math.max(...mirrors)],k,['left','right']);
+    }
+    if(view==='side'){
+      for(const [line,...ref] of samples.sideGlass){
+        const [low,high]=range(glass.side,2,(u-line)/k,1);
+        record('sideGlass',line,ref,[v-high*k,v-low*k],k,['upper','lower']);
+      }
+      for(const group of ['arches','lower']){
+        for(const [line,...ref] of samples[group]){
+          const [h]=range(parts.paint,2,(u-line)/k,1);
+          record(group,line,ref,[v-h*k],k,[group==='arches'?'apex':'paintBottom']);
+        }
+      }
+    }
+    if(view==='top'){
+      for(const [line,...ref] of samples.screens){
+        const x=(line-v)/k;
+        const z=[...range(glass.front,0,x,2).reverse(),...range(glass.rear,0,x,2).reverse()];
+        record('screens',line,ref,z.map(d=>u-d*k),k,['frontBase','frontTop','rearTop','rearBase']);
+      }
+    }
+  }
+  const near=[];
+  for(let i=0;i<parts.paint.length;i+=3){
+    const tri=parts.paint.slice(i,i+3);
+    if(tri.every(([x])=>x>.60))near.push(...tri);
+  }
+  for(const [name,{pose,lensBounds,upper,rocker}] of Object.entries(photos)){
+    const pts=(pose[0]<90?parts.head:parts.tail).filter(([x])=>x>0).map(p=>photoPoint(p,pose));
+    const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]);
+    record('photo-'+name,'lens',lensBounds,[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)],null,
+      ['left','top','right','bottom']);
+    // Include the factory wing in the photographic outline. Only take the
+    // near-side painted return for the rocker, above the unpainted underside.
+    const outline=[...body,...parts.wing,...(parts.wingStop??[])].map(p=>photoPoint(p,pose));
+    const flank=near.map(p=>photoPoint(p,pose));
+    for(const [u,y] of upper){
+      record('photo-'+name+'-upper',u,[y],[range(outline,0,u,1)[0]],null,['upper']);
+    }
+    for(const [u,y] of rocker){
+      record('photo-'+name+'-rocker',u,[y],[range(flank,0,u,1)[1]],null,['paintBottom']);
+    }
+  }
+  return rows;
+}

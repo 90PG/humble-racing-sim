@@ -864,7 +864,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of [...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of ['tour01',...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -2726,7 +2726,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
-    ['gt93',965,1005,524],['tour01',816,1169],['r32',947.5,982.5,658],['sport95',949,1006],['r34',930,1005,678],['r35',955,920,934],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
+    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,658],['sport95',949,1006],['r34',930,1005,678],['r35',955,920,934],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
     ['cl7',958,1042,740],['r53',642,546,709],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
     ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,656],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['rx8',830,905,752],['gryaris',805,630,744],
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
@@ -2768,6 +2768,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       if(ep3Models.includes(id))assert.ok(faces<=600,id+' body triangles '+faces);
       continue;
     }
+    if(id==='tour01')assert.equal(faces,target,'JZX100 including mirrors and factory wing');
     if(ek9Models.includes(id))assert.equal(faces,target,id+' shell, red badges, lenses and bumper inserts');
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
     // NC includes two hollow hoops and the separate stop light housing.
@@ -3404,12 +3405,123 @@ test('Supra lamp brow, rear shoulder and bumper each stay flat across triangulat
   }
 });
 
+test('JZX100 stock shell follows the calibrated elevations and Tourer V photos',async()=>{
+  const {measure,measureWing,checkFraming}=await import('../reference/blueprints/Toyota-Chaser-JZX100/docs/measure.mjs');
+  const {shell,wheelsGroup}=models.tour01;
+  checkFraming(shell,wheelsGroup);
+  const readings=Object.groupBy([...measure(shell),...measureWing(shell)],p=>p.group);
+  // Count, mean absolute error, worst sample. Drawing units are mm. Allow
+  // for the scan resolution and the shallow tangent at the crown of the roof.
+  const limits={
+    side:[21,18,50],sideGlass:[14,12,25],arches:[2,12,20],lower:[10,19,48],
+    top:[26,18,55],screens:[20,12,30],mirrors:[4,12,20],
+    front:[22,21,65],frontRoof:[7,26,38],rear:[20,18,55],rearRoof:[8,12,20],
+    // Photographs use native pixels and fixed, independently estimated cameras.
+    'photo-tour-front':[4,7,13],'photo-tour-front-upper':[14,15,27],'photo-tour-front-rocker':[5,9,15],
+    'photo-rear-tourer':[4,7,12],'photo-rear-tourer-upper':[13,10,18],'photo-rear-tourer-rocker':[4,6,10],
+    'photo-front':[4,3,5],'photo-front-upper':[14,5,9],'photo-front-rocker':[6,3,5],
+    'wing-tour-front':[18,8,15],'wing-rear-tourer':[22,4.5,11]
+  };
+  for(const [group,[count,meanLimit,maxLimit]] of Object.entries(limits)){
+    const values=readings[group];
+    assert.equal(values.length,count,group);
+    const errors=values.map(p=>Math.abs(p.delta));
+    const mean=errors.reduce((sum,x)=>sum+x,0)/count;
+    assert.ok(mean<=meanLimit,group+' mean '+mean);
+    for(const [i,value] of values.entries()){
+      assert.ok(errors[i]<=maxLimit,group+' at '+value.line+' '+value.edge+' off by '+value.delta);
+    }
+  }
+});
+
+test('JZX100 Tourer V wing arches into the deck with a single working high stop lamp',()=>{
+  const {makeCar}=createCarObject({
+    game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+    carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture(),contactHeight:()=>0
+  });
+  const car=makeCar('tour01',true);
+  const {shell,wing,paint}=car.models.tour01;
+  const [skin,lamp]=wing.children;
+  assert.equal(skin.material,paint);
+  assert.equal(lamp.material,shell.stopLamp);
+  assert.equal(lamp.material.color.getHex(),0xe32032);
+  assert.notEqual(lamp.material,car.tail);
+
+  // A single closed surface including the lens, with no separate boxes for feet.
+  const mesh=CAR_SHAPES.tour01.mesh;
+  const edges=new Set(),vertices=new Set();
+  for(const faces of [mesh.wing,mesh.wingStop]){
+    for(const [i,a] of faces.entries()){
+      const b=faces[i%3===2?i-2:i+1];
+      vertices.add(a);
+      edges.add(a+','+b);
+    }
+  }
+  assert.equal(mesh.wingStop.length,6);
+  assert.equal(edges.size,52*3);
+  for(const edge of edges)assert.ok(edges.has(edge.split(',').reverse().join(',')),edge);
+  assert.equal(vertices.size-edges.size/2+52,2);
+
+  shell.updateWorldMatrix(true,true);
+  const ray=new T.Raycaster();
+  function clearance(x,z){
+    ray.ray.origin.set(x,1.6,z);
+    ray.ray.direction.set(0,-1,0);
+    const [deck]=ray.intersectObject(shell.children[0]);
+    ray.ray.origin.y=.9;
+    ray.ray.direction.set(0,1,0);
+    const [under]=ray.intersectObject(wing,true);
+    return under.point.y-deck.point.y;
+  }
+  for(const x of [-.4,0,.4]){
+    const gap=clearance(x,-2.365);
+    assert.ok(gap>.04&&gap<.08,'opening '+[x,gap]);
+  }
+  for(const side of [-1,1]){
+    for(const x of [.565,.605]){
+      const gap=clearance(x*side,-2.315);
+      assert.ok(gap>=0&&gap<.0005,'wing foot '+[x*side,gap]);
+    }
+  }
+  ray.ray.direction.set(0,0,1);
+  for(const x of [-.16,0,.16]){
+    ray.ray.origin.set(x,1.061,-3);
+    assert.equal(ray.intersectObject(wing,true)[0].object,lamp);
+  }
+  assert.equal(lamp.material.emissiveIntensity,0);
+  car.updateVisual(.04,{brake:1});
+  assert.ok(lamp.material.emissiveIntensity>2);
+  for(let i=0;i<10;i++)car.updateVisual(.04,{brake:0});
+  assert.ok(lamp.material.emissiveIntensity<.001);
+});
+
+test('JZX100 keeps one continuous lens on each corner and uninterrupted side glass',()=>{
+  const {shell}=models.tour01,probe=bumperProbe('tour01');
+  const head=shell.userData.headlamps.head;
+  assert.equal(head.color.getHex(),0xffffff);
+  assert.equal(player.tail.color.getHex(),0xe32032);
+  for(const side of [-1,1]){
+    for(const [sign,y,start,end,mat] of [[1,.617,350,825,head],[-1,.715,422,800,player.tail]]){
+      for(let x=start;x<=end;x+=5){
+        assert.equal(probe(side*x/1000,y,sign).object.material,mat,'lamp at '+[side*x,y,sign]);
+      }
+    }
+    const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(-side,0,0));
+    for(let z=-1.02;z<.47;z+=.01){
+      ray.ray.origin.set(side*2,1.082,z);
+      const [hit]=ray.intersectObjects(shell.children,true);
+      assert.equal(hit.object.material.color.getHex(),0x34495b,'side glass at '+[side,z]);
+    }
+  }
+});
+
 test('rear quarters keep a continuous highlight on each side of the beltline',()=>{
   const ray=new T.Raycaster();
   for(const id of ['gt93','tour01','sport95','saloon03']){
     const body=models[id].shell.children[0];
     body.updateWorldMatrix(true,false);
-    const [z,,top,,drop]=CAR_SHAPES[id].body[1];
+    // Chaser's rear quarter starts behind the new arch-to-flank fold.
+    const [z,,top,,drop]=id==='tour01'?[-1.81,0,.963,0,.152]:CAR_SHAPES[id].body[1];
     // Sweep from the rear wheel towards the lamp. Crossing a diagonal seam
     // here used to change the surface normal by up to 53 degrees.
     for(const side of [-1,1])for(const y of [top-drop*.32,top-drop*.75,top-drop-.045]){
@@ -4986,7 +5098,7 @@ for(const id of ['dc5fl',...typeSModels])test(id+' has straight lower lenses, di
 
 test('lamp edges meet the painted facets and remain clear near every corner',()=>{
   const ray=new T.Raycaster();
-  for(const id of [...vaModels,...fitModels,...golfModels,'focusrs',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,'ek9','fd2','fl5','sq7','grs184','majesta04','f60jcw','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
+  for(const id of ['tour01',...vaModels,...fitModels,...golfModels,'focusrs',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,'ek9','fd2','fl5','sq7','grs184','majesta04','f60jcw','eg6',...roadsters,...f458s,'utility16','prado14','e90','e90323','f45tourer','x6mf96','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7','r53']){
     const {shell}=models[id],body=shell.children[0];
     shell.updateMatrixWorld(true);
     const edges=mesh=>{

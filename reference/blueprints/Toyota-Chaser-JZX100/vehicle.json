@@ -123,7 +123,7 @@
     }
   },
   "engineLab": {"litres": 2.5, "dimensions": [86, 71.5, 9, 0.38]},
-  "wing": {"seat": 0.924, "span": 0.78, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "wing": {"seat": 0.974, "span": 0.78, "styles": ["factory", "none", "street", "gt"], "universal": true},
   "traffic": {"value": 37},
   "notes": {"spec": ["Toyota Chaser Tourer V（1998 年 8 月 GF-JZX100，5MT）。沿用 tour01 以兼容存档。"]}
 }

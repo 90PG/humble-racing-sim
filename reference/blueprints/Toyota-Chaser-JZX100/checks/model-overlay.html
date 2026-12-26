@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JZX100 · 轮廓复核</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f5;color:#172b3c;font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main{max-width:1620px;margin:auto;padding:0 clamp(12px,3vw,45px)}
+header{background:#132b3e;color:white}
+header main,.row,nav,.bar,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header main{min-height:77px;padding-block:13px;justify-content:space-between}
+h1{margin:0;font-size:clamp(19px,2.1vw,27px);font-weight:650}
+small{font-size:14px;color:#c6d6e4;font-variant-numeric:tabular-nums}
+nav{margin:18px 0 12px;gap:6px}
+button,select,input{color:inherit;font:inherit;cursor:pointer;accent-color:#176291}
+button,select{background:white;border:1px solid #c9d5de;border-radius:7px;padding:7px 13px;font-weight:560}
+button:hover,select:hover{border-color:#6393b2}
+button[aria-pressed=true]{background:#173f5b;color:white;border-color:#173f5b}
+button i{display:inline-block;width:19px;height:4px;border-radius:2px;margin:0 7px 3px 0;background:var(--ink);box-shadow:0 0 0 1px #10243928}
+button[aria-pressed=true] i{box-shadow:0 0 0 1px #ffffff70}
+select{padding-right:8px}
+.bar{justify-content:space-between;gap:9px;min-height:46px}
+.row{gap:7px}
+input{margin:0;vertical-align:middle}
+input[type=range]{width:100px}
+label{display:flex;align-items:center;gap:7px;font-size:14px}
+output{min-width:42px;font-variant-numeric:tabular-nums;color:#36556d}
+#scroll{background:#dfe6ec;max-height:max(370px,calc(100vh - 326px));overflow:auto;border-radius:9px;margin-top:12px;overscroll-behavior:contain}
+#image{background:#fff;position:relative;overflow:hidden;margin:0 auto;isolation:isolate}
+#image img,#dots,#splitline{pointer-events:none;position:absolute;top:0;left:0;user-select:none;max-width:none}
+#image img:not(#ref),#dots{width:100%;height:100%}
+.photo:not(.solid) .mask{filter:drop-shadow(0px 0px 1px #0f1c2a)}
+#layers.solid i{visibility:hidden}
+#splitline{height:100%;border-left:2px solid white;box-shadow:1px 0 4px #112639cf}
+#splitline::before{position:absolute;content:'↔';top:50%;color:#fff;background:#132b3e;border:1px solid #eee;border-radius:20px;font-size:18px;line-height:30px;width:30px;text-align:center;transform:translate(-52%,-50%)}
+.split{cursor:ew-resize;touch-action:pan-y}
+#dots i{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);border:1.5px solid white;border-radius:50%;background:#009879;box-shadow:0 0 0 1px #123c42}
+p{margin:0}
+#detail{font-size:14px;margin-top:10px;color:#445b70}
+#metric{font-weight:600;font-variant-numeric:tabular-nums}
+footer{margin-top:17px;padding:13px 0 24px;border-top:1px solid #cedae4;gap:9px 20px}
+a{color:#075e87;text-underline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:750px){header main{gap:4px}button,select{padding:6px 9px;font-size:14px}nav{margin-top:11px}input[type=range]{width:72px}.row{gap:6px}.bar{margin-top:10px}#scroll{max-height:66vh}#detail{font-size:13px}}
+</style>
+<header><main>
+  <h1>Chaser Tourer V　<span style="color:#9bcbeb">JZX100</span></h1>
+  <small>1998 日规　/　车身 748 面，原厂尾翼含制动灯 52 面</small>
+</main></header>
+<main>
+  <nav aria-label="底图">
+    <select id="family" aria-label="参考资料">
+      <option value="wings">Tourer V 尾翼</option>
+      <option value="photos">Tourer V 实车照</option>
+      <option value="plans">1998 原厂尺寸图</option>
+      <option value="old">1996 原线稿</option>
+    </select>
+    <div class="row" id="angles"></div>
+  </nav>
+  <div class="bar">
+    <div class="row" id="layers" role="group" aria-label="显示方式">
+      <button data-layer="ref">原图</button>
+      <button data-layer="before"><i></i><span id="past">修翼前</span></button>
+      <button data-layer="now"><i></i>本次</button>
+      <button data-layer="split">滑动对比</button>
+      <input type="range" aria-label="分界线位置" id="divider" value="50" hidden>
+    </div>
+    <div class="row">
+      <select id="style" aria-label="叠图内容">
+        <option value="line">轮廓线</option>
+        <option value="solid">游戏车身</option>
+      </select>
+      <label>不透明度 <input type="range" id="alpha" min="0" max="100" value="95"><output id="percent"></output></label>
+      <label>放大 <input type="range" id="scale" min="1" max="4" step=".25" value="1"><output id="times"></output></label>
+    </div>
+  </div>
+  <div id="scroll">
+    <div id="image">
+      <img id="ref" alt="实车或原始尺寸图">
+      <img id="before" class="mask" alt="对照车身可见轮廓">
+      <img id="now" class="mask" alt="当前游戏车身可见轮廓">
+      <div id="dots" hidden></div>
+      <div id="splitline" hidden></div>
+    </div>
+  </div>
+  <div class="bar">
+    <div id="metric" aria-live="polite"></div>
+    <label id="showPoints"><input id="mark" type="checkbox"> 标出原图取样点</label>
+  </div>
+  <p id="detail"></p>
+  <footer>
+    <a id="raw" target="_blank">查看完整底图</a>
+    <a href="model-wing.png" target="_blank">尾翼实车对照</a>
+    <a href="model-mounts.png" target="_blank">装翼与拆翼</a>
+    <a href="model-scale.png" target="_blank">两张侧图的车高差异</a>
+    <a href="model-garage.png" target="_blank">车库截图</a>
+    <a href="model-frame.png" target="_blank">实车与模型</a>
+    <a href="model-zoom.png" target="_blank">车头与车尾</a>
+    <a href="model-views.png" target="_blank">六角度装配</a>
+    <a href="../docs/measurements.csv">逐点数据</a>
+    <a href="../source-chaser-1998.pdf#page=21" target="_blank">丰田型录</a>
+  </footer>
+</main>
+<script src="layers/layout.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const plans={side:'侧视',top:'俯视',front:'正视',rear:'后视'};
+const groups={
+  wings:{'wing-rear-tourer':'型录后斜','wing-tour-front':'型录前斜'},
+  photos:{'tour-front':'型录前斜','rear-tourer':'型录后斜',frontWhite:'白底前斜'},
+  plans,old:Object.fromEntries(Object.entries(plans).map(([k,v])=>['old_'+k,v]))
+};
+const notes={
+  'tour-front':'丰田型录第 3 页。跨页装订线保留。前斜约 47°，俯角约 1.6°。',
+  'rear-tourer':'丰田型录第 16 页。后斜约 46.5°，仰角约 0.5°。',
+  frontWhite:'Car Sensor 1998 年改款图，原图 640 × 480。前斜约 46.4°，俯角约 4°。'
+};
+const measurements={side:'车壳上缘（不计翼）',top:'俯视两侧',front:'正视两侧',rear:'后视两侧'};
+let key,mode='now';
+function setView(id){
+  key=id;
+  const v=views[id],detail=id.startsWith('wing-'),base=id.replace(/^wing-/,''),photo=Boolean(notes[base]),archive=id.startsWith('old_');
+  const past=detail?'修翼前':'早期';
+  $('past').textContent=past;
+  const [x,y,w,h]=v.box;
+  $('angles').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  $('raw').href='../'+v.source;
+  $('ref').onload=()=>{
+    if(id!==key)return;
+    Object.assign($('ref').style,{left:-100*x/w+'%',top:-100*y/h+'%',
+      width:100*$('ref').naturalWidth/w+'%',height:100*$('ref').naturalHeight/h+'%'});
+  };
+  $('ref').src=$('raw').href;
+  for(const name of ['before','now']){
+    const colors=photo?['#2df6ff','#ffe412']:['#006acb','#df2143'];
+    document.querySelector('[data-layer="'+name+'"]').style.setProperty('--ink',colors[Number(name==='now')]);
+  }
+  $('image').classList.toggle('photo',photo);
+  $('image').style.aspectRatio=w+'/'+h;
+  $('scale').value=1;
+  $('scroll').scrollTo(0,0);
+  $('showPoints').hidden=archive;
+  $('dots').replaceChildren();
+  for(const [u,r] of v.points){
+    const p=document.createElement('i');
+    p.style.left=(u-x)/w*100+'%';
+    p.style.top=(r-y)/h*100+'%';
+    $('dots').appendChild(p);
+  }
+  $('metric').textContent=archive?'深色是旧线稿。两版模型均装翼，保留与线稿的偏差。':
+    (detail?'尾翼上缘和开口上沿':measurements[id]||'车身上缘')+' · '+v.points.length+' 点平均绝对偏差　'+past+' '+v.errors[0]+' → 本次 '+v.errors[1]+(photo?' px':' mm');
+  $('detail').textContent=photo?notes[base]+(detail?' 同一整车机位的局部。修翼前为平板加两座，本次为两端向下弯折的一体翼。读数按原图像素计算。':
+    ' 两版共用同一估算机位，均装原厂尾翼。整车对照使用早期 800 面车身。'):
+    (archive?'原线稿按轴距、车宽或车长等比换算。侧图车高折合约 1320 mm，原厂标称 1400 mm。':
+    '丰田型录第 21 页画的是 Avante G。车壳读数不计入尾翼。')+' 底图无翼，模型均装翼。两版使用相同的比例和原点。';
+  size();material();
+}
+function material(){
+  const solid=$('style').value==='solid';
+  $('image').classList.toggle('solid',solid);
+  $('layers').classList.toggle('solid',solid);
+  for(const name of ['before','now']){
+    $(name).src='layers/model-'+name+'-'+(solid?'game-':'')+key+'.png';
+  }
+  layers();
+}
+function family(id){
+  const options=groups[$('family').value];
+  $('angles').replaceChildren();
+  for(const [k,v] of Object.entries(options)){
+    const b=document.createElement('button');
+    b.textContent=v;b.dataset.id=k;
+    b.onclick=()=>setView(k);
+    $('angles').appendChild(b);
+  }
+  setView(id in options?id:Object.keys(options)[0]);
+}
+function layers(){
+  const split=mode==='split',p=$('divider').value;
+  $('layers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.layer));
+  $('image').classList.toggle('split',split);
+  $('divider').hidden=$('splitline').hidden=!split;
+  $('splitline').style.left=p+'%';
+  $('before').style.clipPath=split?'inset(0 '+(100-p)+'% 0 0)':'none';
+  $('now').style.clipPath=split?'inset(0 0 0 '+p+'%)':'none';
+  for(const name of ['before','now']){
+    $(name).hidden=!split&&mode!==name;
+    $(name).style.opacity=$('alpha').value/100;
+  }
+  $('percent').value=$('alpha').value+'%';
+  $('dots').hidden=!$('mark').checked||key.startsWith('old_');
+}
+function size(){
+  const s=$('scroll'),v=views[key],zoom=+$('scale').value;
+  const fit=Math.min(s.clientWidth,parseFloat(getComputedStyle(s).maxHeight)*v.box[2]/v.box[3]);
+  $('image').style.width=Math.floor(fit*zoom)+'px';
+  $('times').value=zoom+'×';
+}
+$('image').onpointerdown=e=>{
+  if(mode!=='split')return;
+  $('image').setPointerCapture(e.pointerId);
+  drag(e);
+};
+function drag(e){
+  if(!$('image').hasPointerCapture(e.pointerId))return;
+  const rect=$('image').getBoundingClientRect();
+  $('divider').value=100*(e.clientX-rect.left)/rect.width;
+  layers();
+}
+$('image').onpointermove=drag;
+$('family').onchange=()=>family();
+$('style').onchange=()=>{
+  $('alpha').value=$('style').value==='solid'?60:95;
+  if(mode==='ref')mode='now';
+  material();
+};
+$('scale').oninput=size;
+$('divider').oninput=$('mark').oninput=$('alpha').oninput=layers;
+$('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.layer;layers()});
+window.addEventListener('resize',size);
+const start=location.hash.slice(1);
+$('family').value=Object.keys(groups).find(k=>Object.hasOwn(groups[k],start))||'wings';
+family(start);
+</script>
+</html>

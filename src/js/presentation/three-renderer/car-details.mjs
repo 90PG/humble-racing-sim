@@ -316,6 +316,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'db8r96':
     case 'dc2':
     case 'db8':
+    case 'tour01':
     case 'dc5':
     case 'dc5fl':
     case 'dc5is':
@@ -523,20 +524,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(parent,housings,paint);
       break;
     }
-    case 'tour01':
-      bumperStrip(headlights,[[.331,.553,.561],[.393,.552,.672],[.712,.561,.696],
-        [.802,.565,.695],[.844,.587,.679]]);
-      endPanel(grille,[[-.261,.535],[.261,.535],[.348,.664],[.328,.678],
-        [-.328,.678],[-.348,.664]],true);
-      // 1998 年改款前杠的两层开口，横梁保留车身色。
-      bumperStrip(grille,[[0,.225,.269],[.37,.225,.269],[.53,.229,.269],[.581,.255,.269]]);
-      bumperStrip(grille,[[0,.286,.339],[.37,.286,.339],[.597,.286,.339],[.625,.325,.339]]);
-      bumperStrip(grille,[[.665,.26,.29],[.712,.249,.339],[.782,.25,.34],[.808,.315,.335]]);
-      bumperStrip(taillights,[[.359,.638,.661],[.462,.638,.819],[.49,.64,.84],
-        [.689,.644,.835],[.759,.659,.815],[.813,.683,.761]],false);
-      endPanel(grille,rect(0,.731,.376,.154),false);
-      doorMirrors(.883,.975,.611);
-      break;
     case 'sport95':
       bumperStrip(headlights,[[.303,.537,.546],[.349,.537,.64],[.399,.536,.651],
         [.624,.543,.65],[.693,.55,.64],[.775,.566,.618],[.819,.58,.598]]);
