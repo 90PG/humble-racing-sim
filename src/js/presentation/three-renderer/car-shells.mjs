@@ -2,7 +2,7 @@
 // 整车壳装配：四族壳体（simple/utility/X6/commercial 前端）与车头车尾封口、车头盖，分派入口 buildShellFor。
 import {cutExhaustPanel} from '../../simulation/vehicle-dynamics/exhausts.mjs';
 import {T} from "./three-context.mjs";
-import {buildRoadsterDeck,buildRoadsterFlanks,shoulderOffsets} from './roadster-flanks.mjs';
+import {buildRoadsterDeck,buildRoadsterFlanks} from './roadster-flanks.mjs';
 import {lerp} from "../../simulation/math.mjs";
 import {carQuad,carMeshPart,carFacets} from "./car-mesh-kit.mjs";
 import {swiftChinHeight,carNoseZ,carHoodHeight,carBodySideWidth,carCowl,carLampSurround,carEndPoint,carEndLamps,carBumperPoint,carProfileAtHeight,carTailPoint,wheelWell,shapeCarFlanks} from "./car-profiles.mjs";
@@ -859,7 +859,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   // 横坡相同的纵向折面保持共面，前轴截面与导入的机盖共边。
   const shoulderRows=shape.roadsterFlank&&shoulders.map((edge,i)=>{
     const top=sections[i+1][0];
-    const bands=shoulderOffsets(shape.roadsterFlank,top[2]/axleZ).map(([u,v])=>{
+    const bands=shape.roadsterFlank.shoulder.map(([u,v])=>{
       if(u===0)return top;
       if(u===1)return edge;
       return [lerp(top[0],edge[0],u),lerp(top[1],edge[1],v),top[2]];

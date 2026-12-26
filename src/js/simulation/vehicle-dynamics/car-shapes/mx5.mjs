@@ -34,13 +34,11 @@ function naRoadster(specV){
         [-1217.25,457.63,849.57],[-1244.05,275.68,856.36],[-1244.05,0,856.36]]},
     // 车肩截面按从内向外量的宽度比例、从上向下量的落差比例取点。
     // 门板中段微微下沉，向后轮拱抬升。门槛高度用米。
-    roadsterFlank:{pull:[-.59,naPull],mirror:naMirror,shoulder:[[.40,.08],[.84,.52]],noseRoll:.8,deckCrown:[.225,.85],
+    roadsterFlank:{pull:[-.59,naPull],mirror:naMirror,shoulder:naNose.shoulder,deckCrown:[.225,.85],
       repeater:[.601,.529,6],door:[[.813,.465],[.815,.456],[.812,.447],[.787,.258],[.776,.238],[.764,.182]]},
     cockpitStations:[-.893,.419],
     sections:[[-overhang,.84,.69,.0539065],[-1.4913,height,.69,.0539065-.131*run],[-1.1325,.819,.69],[-.893,.803,.65,.018],
-      [-.59,.778,.65,.018],
-      [-.13,.765,.65,.018],[.419,.78,.65,.018],[.77575,.814,.67,.009],[1.1325,.79,.69],
-      [1.303,.755,.69],[1.525,.701,.612,.03776]],
+      [-.59,.778,.65,.018],[-.13,.765,.65,.018],...naNose.sections],
     rearMesh:specV?naRear:na6Rear,
     // 侧视截面取牌照槽旁的漆面，灯座、凹槽和后杠由同一段网格提供。
     tail:{z:specV?-2.0035:-2.0185,bend:.605,
@@ -49,7 +47,7 @@ function naRoadster(specV){
     frontIndicator:[.557,.535,1.811516],rearIndicator:[.64,.644,specV?-1.816431:-1.831431],
     indicatorSize:[.082,.041],
     bonnetMesh:naNose,nose:[1.9515,.142,.453],noseEdge:naNose.edge,
-    noseSideProfile:[[.395,.022],[.282,.18],[.22,.16]],
+    noseSideProfile:naNose.profile,
     // NA6CE 与 NA8C 共用 1995 年开篷图中的风挡和 A 柱。
     opening:.601,windscreenMesh:naWindscreen,seat:-.402,seatHeight:.408
   });
@@ -70,7 +68,7 @@ function nbRoadster(facelift){
         [-1069,634,903],[-1164,487,908],[-1205,235,901]],
       hem:[[-966.59,678.73,871.08],[-1066.22,630.31,882.26],[-1141.08,546.02,893.2],
         [-1184.82,438.53,899.77],[-1210.48,248.3,905.1],[-1210.48,0,905.1]]},
-    roadsterFlank:{pull:[-.60,nbPull],mirror:nbMirror,shoulder:[[.445,.061],[.894,.51]],noseRoll:1,deckCrown:[.225,.901],
+    roadsterFlank:{pull:[-.60,nbPull],mirror:nbMirror,shoulder:[[.445,.061],[.894,.51]],deckCrown:[.225,.901],
       repeater:[.699,.561,8],door:[[.811,.428],[.797,.367],[.777,.318],[.762,.285],[.748,.253]]},
     cockpitStations:[-.913,.451],
     // 后轮心到尾灯的两站按每米内收 110 mm 共面，厢盖在锁扣后升回原坡度。

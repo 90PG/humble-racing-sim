@@ -71,26 +71,34 @@ test('NA body side stations follow the axle-centred elevation',()=>{
   assert.ok(Math.abs(pixelY(shape.sill)-152)<2,'rocker lower edge');
 });
 
-test('NA front bumper follows the nose draw-in and lower return',()=>{
-  const shape=CAR_SHAPES.na8,scale=321/2.265,tip=shape.body.at(-1)[0];
-  const pixelX=z=>281.5-z*scale,pixelY=y=>172-y*scale;
-  const expected=[[.395,.022,9,116],[.282,.18,30,132],[.22,.16,27,141]];
-  for(const [height,setback,x,y] of expected){
-    assert.ok(Math.abs(pixelX(tip-setback)-x)<1.5,'front outline x at height '+height);
-    assert.ok(Math.abs(pixelY(height)-y)<1,'front outline y at height '+height);
-  }
-  // The middle row is interrupted by the intake. Its outer returns remain painted.
-  const ray=new T.Raycaster();
+test('stock NA apron draws in continuously from the bumper crease to the floor',()=>{
+  const ray=new T.Raycaster(),back=new T.Vector3(0,0,-1);
   for(const [id,{shell}] of Object.entries(models)){
     shell.updateMatrixWorld(true);
-    for(const [height,setback] of shape.noseSideProfile){
-      for(const x of height===.282?[-.39,.39]:[-.12,0,.12]){
-        ray.set(new T.Vector3(x,Math.fround(height),3),new T.Vector3(0,0,-1));
-        const [hit]=ray.intersectObject(shell.children[0]);
-        assert.ok(hit,id+' missing bumper at '+[x,height]);
-        if(height===.282){
-          assert.ok(hit.point.z>1.72&&hit.point.z<1.76,id+' cheek below intake');
-        }else close(hit.point.z,tip-setback,id+' front mesh row '+height);
+    const shape=CAR_SHAPES[id],tip=shape.body.at(-1)[0];
+    const depth=(x,y)=>{
+      ray.set(new T.Vector3(x,Math.fround(y),3),back);
+      const [hit]=ray.intersectObject(shell.children[0]);
+      assert.ok(hit&&hit.point.z>1.5,id+' missing apron at '+[x,y]);
+      return hit.point.z;
+    };
+    // The centre of the lower edge is below the corners in front.png.
+    // The middle section crosses the intake, so probe the paint beside it.
+    const [[upper,a],[middle,b],[base,c]]=shape.noseSideProfile;
+    assert.ok(a<b&&b<c,id+' no forward turn below the grille');
+    assert.ok(Math.abs(169-base*236/1.675-141)<1,id+' lower edge in front view');
+    assert.ok(Math.abs(281.5-(tip-a)*321/2.265-9)<1.5,id+' draw-in in side view');
+    for(const side of [-1,1]){
+      close(depth(side*.12,upper),tip-a,id+' above grille');
+      close(depth(side*.12,base),tip-c,id+' below grille');
+      assert.ok(Math.abs(depth(side*.39,middle)-1.83)<.01,id+' beside intake');
+      for(const x of [.39,.49,.58,.67,.74]){
+        let previous=depth(side*x,.45);
+        for(let mm=445;mm>=220;mm-=5){
+          const z=depth(side*x,mm/1000);
+          assert.ok(z<previous,id+' protruding lip at '+[side*x,mm]);
+          previous=z;
+        }
       }
     }
   }
@@ -676,6 +684,32 @@ test('NA bonnet has one painted surface from the cowl across the front axle',()=
         // A ray along a triangle boundary can hit both adjacent faces.
         assert.ok(hits.every(h=>Math.abs(h.distance-hits[0].distance)<1e-6),id+' double skin at '+[x,z]);
         if(x<.67)assert.equal(hits[0].object,clip,id+' bonnet covered by shell at '+[x,z]);
+      }
+    }
+  }
+});
+
+test('NA shoulder strips taper smoothly from the front axle to the popup corners',()=>{
+  for(const [id,{shell}] of Object.entries(models)){
+    const p=shell.getObjectByName('NA painted front clip').geometry.attributes.position;
+    const points=Array.from({length:p.count},(_,i)=>vector(p,i));
+    const stations=CAR_SHAPES[id].body.slice(-4,-1);
+    for(const side of [-1,1]){
+      const rows=stations.map(([z,w,h,inset,drop])=>{
+        const band=points.filter(v=>Math.abs(v.z-z)<1e-6&&side*v.x>=w-inset-1e-6&&v.y>=h-drop-1e-6);
+        const row=[...new Map(band.map(v=>[key(v),v])).values()].sort((a,b)=>b.y-a.y);
+        assert.equal(row.length,4,id+' three shoulder facets at '+z);
+        return row;
+      });
+      // A level belt under a falling crown used to pinch the strips and
+      // send the inner edge outwards before it turned back into the lamp.
+      const [axle,bend,nose]=rows;
+      const width=row=>row[0].distanceTo(row[3]);
+      assert.ok(width(bend)>.9*width(axle),id+' pinched front shoulder');
+      for(let i=0;i<axle.length;i++){
+        const a=bend[i].clone().sub(axle[i]),b=nose[i].clone().sub(bend[i]);
+        assert.ok(side*a.x<=0&&side*b.x<=0,id+' wing flares out at '+i);
+        assert.ok(a.angleTo(b)<Math.PI/12,id+' sharp turn towards lamp at '+i);
       }
     }
   }

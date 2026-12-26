@@ -16,6 +16,8 @@
 
 原厂开篷 **1498 面**，其中折叠软顶 30 面。移除顶篷组件后为 1468 面，单独统计主车壳为 752 面。全表按三角形计，轮组和驾驶员另计。
 
+[前翼子板和前杠修正](checks/model-na-front.png) · [原厂车照片对照](checks/model-na-factory.png) · [同机位转光对照](checks/model-na-wing.mp4)
+
 [机盖初稿与修正](../Mazda-MX-5-NB1/checks/model-fine-bonnet.png) · [整车前后对比](../Mazda-MX-5-NB1/checks/model-fine-body.png) · [尾灯转角](../Mazda-MX-5-NB1/checks/model-fine-corners.png) · [后杠与牌照槽](../Mazda-MX-5-NB1/checks/model-fine-rear.png)
 
 [1989 年日规目录第 17 页](https://atelier-nii.com/cars/rs_catalog/jp/1989_09jp_Roadster_brochure.pdf#page=17)（[本地尺寸图](docs/NA6CE-catalog-17.png)）用于核对前后悬、收灯车头及后围。两款 NA 共用 2265 mm 轴距和前舱，NA6CE 的后围、尾灯、牌照及排气整体后移 15 mm。叠图保留 NA8C 线稿原长，尾端可见这段差异。

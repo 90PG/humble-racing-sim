@@ -1,14 +1,7 @@
 // NA/NB pressed panels. X is half-width, Y height and Z points forward.
-import {lerp,clamp} from '../../simulation/math.mjs';
+import {lerp} from '../../simulation/math.mjs';
 import {carQuad} from './car-mesh-kit.mjs';
 import {carBodySideWidth,wheelWell} from './car-profiles.mjs';
-
-// Both breaks have the same u - v. Moving the upper one towards the
-// deck and the lower one towards the belt leaves the centre slope intact.
-export function shoulderOffsets({shoulder,noseRoll},station){
-  const k=lerp(1,noseRoll,clamp(station,0,1));
-  return shoulder.map(([u,v],i)=>[lerp(i,u,k),lerp(i,v,k)]);
-}
 
 // The rear elevation sees the high centre of the deck. The weatherstrip
 // sits on the lower outboard edges, above the rear wheel shoulders.

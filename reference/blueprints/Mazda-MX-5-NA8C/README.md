@@ -17,11 +17,13 @@
 
 原厂开篷 **1498 面**，其中折叠软顶 30 面。移除顶篷组件后为 1468 面，单独统计主车壳为 752 面。全表按三角形计，轮组和驾驶员另计。
 
+[前翼子板和前杠修正](checks/model-na-front.png) · [原厂车照片对照](checks/model-na-factory.png) · [同机位转光对照](checks/model-na-wing.mp4)
+
 [机盖初稿与修正](../Mazda-MX-5-NB1/checks/model-fine-bonnet.png) · [整车前后对比](../Mazda-MX-5-NB1/checks/model-fine-body.png) · [尾灯转角](../Mazda-MX-5-NB1/checks/model-fine-corners.png) · [后杠与牌照槽](../Mazda-MX-5-NB1/checks/model-fine-rear.png)
 
 [1993 年日规目录第 14 页](https://atelier-nii.com/cars/rs_catalog/jp/1993_08jp_Roadster_brochure.pdf#page=14)（[本地尺寸图](docs/NA8C-catalog-14.png)）用于核对车宽、轴距和后围相对位置。对照[马自达机盖生产记录](https://www.mazda.co.jp/owner_support/classicmazda/story/2/2/)的[漆面反光](photos/bonnet-na-mazda.jpg)和[冲压件](photos/bonnet-press-na-mazda.jpg)，机盖中央保留宽浅的椭圆压型。轴间中点向前 670 mm 处起，在 1359 mm 处收平。前轴处中心比横向 220 mm 处高 5.5 mm，两侧横坡为 1∶24。这些是参照照片和游戏光照确定的建模值。
 
-[1993 年 NA8C V Special Type II](https://www.jdmbuysell.com/ad/garage-r-1993-mazda-roadster-309536/)的[前](photos/front-1993-v-special-ii.jpg)、[侧](photos/side-1993-v-special-ii.jpg)、[后](photos/rear-1993-v-special-ii.jpg)视角用于核对翻灯盖、示宽灯和灯座曲线。该车轮圈及排气不作原厂依据。用 [Motor Magazine 的 NA6 V Special](https://web.motormagazine.co.jp/_ct/17135208) 核对[门把手、镜座](photos/front-left-na6-v-special.jpg)与[后翼子板](photos/rear-right-na6-v-special.jpg)的衔接。两代照片与游戏机位对照见[正面和前斜](../Mazda-MX-5-NB1/checks/model-fine-photo-front.png)、[侧面](../Mazda-MX-5-NB1/checks/model-fine-photo-side.png)、[背面和后斜](../Mazda-MX-5-NB1/checks/model-fine-photo-back.png)。
+[1993 年 NA8C V Special Type II](https://www.jdmbuysell.com/ad/garage-r-1993-mazda-roadster-309536/)的[前](photos/front-1993-v-special-ii.jpg)、[侧](photos/side-1993-v-special-ii.jpg)、[后](photos/rear-1993-v-special-ii.jpg)视角用于核对翻灯盖、示宽灯和灯座曲线。该车的前唇、轮圈和排气均不作原厂造型依据。用 [Motor Magazine 的 NA6 V Special](https://web.motormagazine.co.jp/_ct/17135208) 核对[门把手、镜座](photos/front-left-na6-v-special.jpg)与[后翼子板](photos/rear-right-na6-v-special.jpg)的衔接。两代照片与游戏机位对照见[正面和前斜](../Mazda-MX-5-NB1/checks/model-fine-photo-front.png)、[侧面](../Mazda-MX-5-NB1/checks/model-fine-photo-side.png)、[背面和后斜](../Mazda-MX-5-NB1/checks/model-fine-photo-back.png)。
 
 [后围与车门配件场景](docs/NA8C-body.blend)由[共用脚本](docs/roadster.py)和[折面求交工具](docs/roadster_panels.py)生成。牌照槽上缘约 386 mm 宽，牌照中心高 619 mm，槽底比旁边的灯座内收约 51 mm。灯座和后杠各自沿俯视轮廓绕回同一侧板。
 
@@ -75,15 +77,17 @@ NA6 和 NA8 的软顶用拉链式透明软窗。按[原厂目录同页侧照](ht
 
 [旧版侧面对照](../Mazda-MX-5-NB1/checks/model-flanks.png) · [转动光源与视角](../Mazda-MX-5-NB1/checks/model-flanks.mp4) · [四视图叠合](../Mazda-MX-5-NB1/checks/model-flanks-views.png)
 
-NA 车门横向饰线中心离地约 456 mm。车肩由门板向前收至前轴处，与独立机盖的折面共边，向后沿翼子板接至尾灯。轮拱顶边以轮心为中点。
+### 前翼子板与原厂前杠
 
-[车头修复前后与升降灯对照](checks/model-front-repair.png)。NA6CE 与 NA8C 共用车头。Blender 网格覆盖从风挡脚到车鼻的机盖，以及从前轴到灯角的肩面。前翼子板在距轴间中点向前 1303 mm 处开始收窄，折线下端与轮拱内衬共用顶点，到 1525 mm 处额外内收约 38 mm。轮胎间隙检查包含独立车头、车身和轮拱内衬。
+NA6CE 与 NA8C 共用前舱。车门横向饰线中心离地约 456 mm，轮拱顶边以轮心为中点。前轴、轮拱前段和翻灯旁的截面距轴间中点分别为 1132.5、1303、1525 mm。翼子板上沿半宽依次约 729、728、702 mm，肩面上下缘高差分别为 104、105、87 mm。三条肩面随车头一起收窄，最外侧的折线沿侧视坡度接到灯角。
 
-[保险杠修改前后对照](checks/model-bumpers.png)。依据上方两张 1990 年原车升灯斜照，前杠横折线在示宽灯下方接向轮拱。按侧视线稿取离地约 453 mm，向外保持等高。翻灯外角由机盖、翼子板和前杠三个平面相交确定。示宽灯采用 305 × 58 mm 的扁长轮廓，中心高 535 mm，在相邻平板的折线上切分，向前偏移 2 mm。收灯时保留盖板边界。后杠保留车漆折面，取消横贯中部和外角的黑色饰条。
+用马自达[初代 Roadster 展示车](https://www2.mazda.com/en/100th/cars/detail_013_eunosrs.html)、[1989 年修复车 NA6-008](https://www.mazda.co.jp/owner_support/classicmazda/na/restore/record/8/)和[1992 年 V Special 修复车 NA6-001](https://www.mazda.co.jp/owner_support/classicmazda/na/restore/record/1/)核对翼子板反光与前杠下沿。比对图按轮心、侧灯和车门估计机位。侧视小图底部的回钩容易被误读成横贯整车的前唇。原厂照片上，进气口的下边缘只在开口内侧转折，外侧从示宽灯下方向车底逐渐收进。按正视与斜前方照片，模型下沿取两侧离地 220 mm、中央 200 mm。进气口从各片前杠上裁开，内壁接到轴间中点前 1650 mm 的格栅。以上截面为游戏建模值。
 
-下包围中央按侧视图取点，向两侧逐段减小回缩量，各板延伸至与相邻面相交。进气口按每片前杠折面裁开，沿开口内翻，接至轴间中点前 1650 mm 的深色格栅。顶视前角在轴间中点前 1303 mm 处接全宽腰线，前翼用独立硬折点收至灯角；后轮拱后脚内收约 47 mm，后围中央与外角分别用硬折线接回线稿。轮拱包络间隙取 70 mm，完整转向与最低悬挂测试不得穿胎。`tests/na-body.test.mjs` 检查正侧视截面、前后顶视轮廓、窗框接合、玻璃法线、车身与示宽灯平面法线、示宽灯贴合、翻灯状态下灯位固定、前杠接缝和进气口连续性。
+[旧版车头与升灯对照](checks/model-front-repair.png) · [旧版保险杠对照](checks/model-bumpers.png)。依据上方两张 1990 年原车升灯斜照，前杠横折线在示宽灯下方接向轮拱。按侧视线稿取离地约 453 mm，向外保持等高。翻灯外角由机盖、翼子板和前杠三个平面相交确定。示宽灯采用 305 × 58 mm 的扁长轮廓，中心高 535 mm，在相邻平板的折线上切分，向前偏移 2 mm。收灯时保留盖板边界。后杠保留车漆折面，取消横贯中部和外角的黑色饰条。
 
-[车头 Blender 场景](docs/NA.blend)和[建模脚本](docs/model.py)包含前翼、机盖、升灯、示宽灯和下包围。项目根目录执行 `python3 tools/blender-bg.py --factory-startup --python-exit-code 1 --python reference/blueprints/Mazda-MX-5-NA8C/docs/model.py` 可重新生成车头场景和 `na-nose.mjs`。两代的后围及门把手、后视镜和 NB 前舱从 `roadster.py` 导出到 `early-roadster-mesh.mjs`，命令见[复现说明](../../../tools/na-nb-soft-top.md#验证)。侧后方截面由 `car-shapes/mx5.mjs` 中的 `naRoadster` 定义，侧板与轮眉由 `roadster-flanks.mjs` 生成，敞篷车装配在 `car-object.mjs` 与 `car-shells.mjs` 完成。调整机盖、前轮拱或前杠接缝时须同步脚本截面。
+后轮拱后脚内收约 47 mm，后围中央与外角分别接回线稿。轮拱包络间隙取 70 mm，轮胎在最低悬挂和完整转向行程内须留出间隙。`tests/na-body.test.mjs` 检查车肩各条折线的走向、进气口两侧逐段内收、前后俯视轮廓、顶篷和灯位。
+
+[车头 Blender 场景](docs/NA.blend)和[建模脚本](docs/model.py)包含前翼、机盖、升灯、示宽灯和下包围。项目根目录执行 `python3 tools/blender-bg.py --factory-startup --python-exit-code 1 --python reference/blueprints/Mazda-MX-5-NA8C/docs/model.py` 可重新生成车头场景和 `na-nose.mjs`。两代的后围及门把手、后视镜和 NB 前舱从 `roadster.py` 导出到 `early-roadster-mesh.mjs`，命令见[复现说明](../../../tools/na-nb-soft-top.md#验证)。侧后方截面由 `car-shapes/mx5.mjs` 中的 `naRoadster` 定义，侧板与轮眉由 `roadster-flanks.mjs` 生成，敞篷车装配在 `car-object.mjs` 与 `car-shells.mjs` 完成。前舱从风挡脚到灯角的截面、肩面分点和前杠纵剖面均由车头脚本导出，车身装配直接读取同一组数据。
 
 [风挡四视图](checks/model-windscreen.png) · [两代风挡修改前后](checks/model-comparison.png) · [返回车型索引](../README.md)
 
