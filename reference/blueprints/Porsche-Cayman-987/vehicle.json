@@ -62,6 +62,7 @@
       [7300, 215]
     ],
     "topSpeed": 71.38888888888889,
+    "speedLimiter": false,
     "aeroDownforce": 0,
     "aeroDrag": 0.00032,
     "suspK": 35100,

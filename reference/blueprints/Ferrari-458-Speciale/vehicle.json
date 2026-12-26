@@ -45,6 +45,7 @@
       [9100, 440]
     ],
     "topSpeed": 90.27777777777777,
+    "speedLimiter": false,
     "aeroDownforce": 0.00055,
     "aeroDrag": 0.00028,
     "suspK": 120000,

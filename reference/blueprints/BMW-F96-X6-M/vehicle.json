@@ -51,6 +51,7 @@
       [7200, 550]
     ],
     "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
     "speedLimiterFade": 0.16,
     "aeroDownforce": 0,
     "aeroDrag": 0.00039,

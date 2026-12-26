@@ -50,6 +50,7 @@
       [7000, 450]
     ],
     "topSpeed": 88.33333333333333,
+    "speedLimiter": false,
     "aeroDownforce": 5e-05,
     "aeroDrag": 0.00031,
     "suspK": 130000,

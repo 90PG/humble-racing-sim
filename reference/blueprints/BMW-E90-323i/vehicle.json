@@ -63,6 +63,7 @@
       [7100, 141]
     ],
     "topSpeed": 50,
+    "speedLimiter": false,
     "aeroDownforce": 0,
     "speedLimiterFade": 0.25,
     "aeroDrag": 0.0003,

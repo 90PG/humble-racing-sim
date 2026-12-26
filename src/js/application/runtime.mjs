@@ -105,7 +105,6 @@ export function simulationEnvironment(world){
       get esc(){return settings.esc},
       get tc(){return settings.tc},
       get abs(){return settings.abs},
-      get speedLimiter(){return settings.speedLimiter},
       get wear(){return settings.wear},
       get aiKeys(){return settings.aiKeys},
     },

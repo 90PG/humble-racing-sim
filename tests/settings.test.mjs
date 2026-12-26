@@ -179,22 +179,21 @@ test('only MSR and 12R save an optional single exhaust',()=>{
   assert.deepEqual(resolveSettings({appearance:invalid},options).appearance,{});
 });
 
-test('speed limiter defaults to disengaged, persists when enabled and only limits when enabled',async()=>{
-  assert.equal(resolveSettings(null,options).speedLimiter,false);
-  assert.equal(resolveSettings({speedLimiter:true},options).speedLimiter,true);
+test('per-car speedLimiter defaults to false in blueprints, persists per car and drives only that spec',async()=>{
+  assert.deepEqual(resolveSettings(null,options).speedLimiter,{});
+  assert.deepEqual(resolveSettings({speedLimiter:{s2000:true,bogus:true,cl7:false,ek9:'yes'}},options).speedLimiter,{s2000:true,cl7:false});
   const store=new Store();
-  assert.ok(writeSettings(store,resolveSettings({speedLimiter:true},options)));
-  assert.equal(resolveSettings(readSettings(store),options).speedLimiter,true);
+  assert.ok(writeSettings(store,resolveSettings({speedLimiter:{s2000:true}},options)));
+  assert.deepEqual(resolveSettings(readSettings(store),options).speedLimiter,{s2000:true});
 
   const {GameContext}=await import('../src/js/application/runtime.mjs');
-  const worldSettings={setup:{},upgrades:{},drive:'manual',speedLimiter:false};
-  const sim=new GameContext({settings:worldSettings}).simulation;
+  const sim=new GameContext().simulation;
   for(const sp of Object.values(sim.CAR_SPECS))assert.equal(sp.speedLimiter,false);
-  const sp=sim.CAR_SPECS.s2000,car={spec:sp};
+  const sp=sim.CAR_SPECS.s2000,other=sim.CAR_SPECS.cl7,car={spec:sp};
   sim.resetPowertrain(car);
   for(let i=0;i<120;i++)sim.stepPowertrain(car,{throttle:1,brake:0},sp.topSpeed,1/120);
-  const disengaged=sim.stepPowertrain(car,{throttle:1,brake:0},sp.topSpeed,1/120);
-  assert.ok(disengaged>1,'limiter disengaged keeps pulling at factory topSpeed');
-  worldSettings.speedLimiter=true;
-  assert.ok(sim.stepPowertrain(car,{throttle:1,brake:0},sp.topSpeed+.1,1/120)<.05,'enabling speedLimiter applies governor at topSpeed');
+  assert.ok(sim.stepPowertrain(car,{throttle:1,brake:0},sp.topSpeed,1/120)>1,'disengaged spec keeps pulling at topSpeed');
+  sp.speedLimiter=true;
+  assert.ok(sim.stepPowertrain(car,{throttle:1,brake:0},sp.topSpeed+.1,1/120)<.05,'sp.speedLimiter=true applies governor at topSpeed');
+  assert.equal(other.speedLimiter,false,'other cars keep their own speedLimiter');
 });

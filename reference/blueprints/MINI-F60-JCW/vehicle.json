@@ -47,6 +47,7 @@
       [6500, 205]
     ],
     "topSpeed": 65,
+    "speedLimiter": false,
     "aeroDownforce": 0,
     "aeroDrag": 0.00034,
     "suspK": 37000,

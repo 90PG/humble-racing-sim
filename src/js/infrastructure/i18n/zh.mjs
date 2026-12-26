@@ -99,7 +99,7 @@ export default {
   'tb.motoAid':'骑手辅助',
   'tb.speedLimiter':'限速器',
   'tb.speedLimiter.aria':'电子限速',
-  'tb.speedLimiter.title':'电子限速：默认解除，车辆没有极速限制。点按开启原厂车速限制（按车型标定车速上限削减动力），再点按解除。',
+  'tb.speedLimiter.title':'电子限速（按当前车型独立保存）：默认解除，车辆没有极速限制。点按为当前车开启标定车速限制（按 topSpeed 削减动力），再点按解除。',
   'tb.speedLimiter.on':'开启',
   'tb.speedLimiter.off':'解除',
   'tb.motoAid.title':'限制倾角、后轮侧滑时减小倾角，并在转弯时自动移重。Q/E 或右摇杆可手动接管。',

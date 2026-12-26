@@ -62,6 +62,7 @@
       [6650, 221]
     ],
     "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
     "aeroDownforce": 0,
     "speedLimiterFade": 0.25,
     "aeroDrag": 0.000296,

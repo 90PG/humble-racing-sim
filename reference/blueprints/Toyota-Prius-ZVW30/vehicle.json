@@ -43,6 +43,7 @@
     "reverseRatio": 10,
     "torqueCurve": [[800, 160], [1850, 208], [3150, 214], [4100, 212], [4900, 195], [5200, 183], [5700, 139]],
     "topSpeed": 50,
+    "speedLimiter": false,
     "aeroDownforce": 0,
     "aeroDrag": 0.000245,
     "suspK": 30400,

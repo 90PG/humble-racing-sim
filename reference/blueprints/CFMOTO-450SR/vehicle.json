@@ -36,7 +36,6 @@
     "caliperColor": 3948871,
     "rideLift": 0,
     "aeroDownforce": 0,
-    "speedLimiter": false,
     "suspK": 16800,
     "suspD": 1020,
     "travel": 0.12,
@@ -65,6 +64,7 @@
       [11500, 24]
     ],
     "topSpeed": 52.77777777777778,
+    "speedLimiter": false,
     "aeroDrag": 0.000155
   },
   "paint": {

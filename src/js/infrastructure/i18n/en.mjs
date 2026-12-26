@@ -98,7 +98,7 @@ export default {
   'tb.motoAid':'Rider aid',
   'tb.speedLimiter':'Limiter',
   'tb.speedLimiter.aria':'Speed limiter',
-  'tb.speedLimiter.title':'Speed limiter: disengaged by default with no top-speed cap. Click to enable the calibrated speed limit (cuts power at the car top-speed threshold), or click again to disengage.',
+  'tb.speedLimiter.title':'Speed limiter (saved per car): disengaged by default with no top-speed cap. Click to enable the selected car\'s calibrated speed limit (cuts power at its topSpeed), or click again to disengage.',
   'tb.speedLimiter.on':'On',
   'tb.speedLimiter.off':'Off',
   'tb.motoAid.title':'Limit lean, ease it during rear slides and shift weight automatically. Override with Q/E or the right stick.',

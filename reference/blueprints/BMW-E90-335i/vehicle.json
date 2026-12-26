@@ -52,6 +52,7 @@
     "final": 3.46,
     "torqueCurve": [[850, 200], [1300, 400], [5000, 400], [5800, 370], [6200, 345], [6600, 320], [7000, 295]],
     "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
     "aeroDownforce": 8e-05,
     "aeroDrag": 0.00031,
     "suspK": 68000,

@@ -51,6 +51,7 @@
       [8100, 278]
     ],
     "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
     "speedLimiterFade": 0.25,
     "aeroDownforce": 0,
     "aeroDrag": 0.000297,

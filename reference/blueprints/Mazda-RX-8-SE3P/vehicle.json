@@ -57,6 +57,7 @@
       [9100, 180]
     ],
     "topSpeed": 50,
+    "speedLimiter": false,
     "speedLimiterFade": 0.15,
     "aeroDownforce": 0,
     "aeroDrag": 0.000377,

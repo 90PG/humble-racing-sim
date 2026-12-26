@@ -63,6 +63,7 @@
       [8700, 138]
     ],
     "topSpeed": 63,
+    "speedLimiter": false,
     "aeroDownforce": 0.0001,
     "aeroDrag": 0.0003,
     "suspK": 50500,

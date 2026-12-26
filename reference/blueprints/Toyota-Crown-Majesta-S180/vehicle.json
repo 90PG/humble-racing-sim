@@ -53,6 +53,7 @@
       [6200, 300]
     ],
     "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
     "aeroDownforce": 3.5e-05,
     "aeroDrag": 0.00027,
     "suspK": 42000,

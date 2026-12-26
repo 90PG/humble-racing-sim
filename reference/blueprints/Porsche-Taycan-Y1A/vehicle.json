@@ -47,6 +47,7 @@
       [18500, 310]
     ],
     "topSpeed": 84,
+    "speedLimiter": false,
     "aeroDownforce": 0.00036,
     "aeroDrag": 0.00024,
     "suspK": 94000,

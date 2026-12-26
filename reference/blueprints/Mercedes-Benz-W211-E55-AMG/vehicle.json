@@ -45,6 +45,7 @@
       [6400, 483]
     ],
     "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
     "aeroDownforce": 4.5e-05,
     "aeroDrag": 0.000246,
     "suspK": 49200,

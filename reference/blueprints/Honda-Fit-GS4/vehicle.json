@@ -40,6 +40,7 @@
     "cvt": {"min": 0.408, "reverseMax": 2.706, "reverseMin": 1.466, "cruiseRpm": 1250, "powerRpm": 6600},
     "torqueCurve": [[800, 110], [1800, 125], [3200, 136], [4300, 142], [5400, 138], [6600, 125.6], [7100, 105]],
     "topSpeed": 50,
+    "speedLimiter": false,
     "speedLimiterFade": 0.15,
     "aeroDownforce": 0,
     "aeroDrag": 0.00029,

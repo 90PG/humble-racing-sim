@@ -292,7 +292,10 @@ function assistAvailable(key){
   return !spec?.bicycle&&(key!=='motoAid'||!!spec?.bike);
 }
 function syncSpeedLimiterSpecs(){
-  for(const sp of Object.values(CAR_SPECS))sp.speedLimiter=settings.speedLimiter===true;
+  for(const [id,sp] of Object.entries(CAR_SPECS)){
+    const override=settings.speedLimiter?.[id];
+    if(typeof override==='boolean')sp.speedLimiter=override;
+  }
 }
 function toggleSoftTop(){
   const roof=game.car?.softTop;
@@ -350,7 +353,7 @@ function syncSettings(){
   if(assistMenuFor&&!assistAvailable(assistMenuFor))closeAssistMenu();
   syncSpeedLimiterSpecs();
   document.querySelectorAll('[data-assist]').forEach(b=>{
-    const key=b.dataset.assist,lvl=assistLevel(settings[key]),on=key==='speedLimiter'?settings.speedLimiter===true:!!lvl;
+    const key=b.dataset.assist,lvl=assistLevel(settings[key]),on=key==='speedLimiter'?CAR_SPECS[settings.car]?.speedLimiter===true:!!lvl;
     if(drift&&(key==='esc'||key==='tc')){
       b.disabled=true;
       b.classList.remove('hidden');

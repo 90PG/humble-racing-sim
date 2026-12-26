@@ -30,7 +30,6 @@
     "caliperColor": 11635796,
     "rideLift": 0,
     "aeroDownforce": 0,
-    "speedLimiter": false,
     "suspK": 11500,
     "suspD": 780,
     "travel": 0.101,
@@ -49,6 +48,7 @@
     "launchRpm": 3150,
     "torqueCurve": [[1400, 5], [2800, 8.7], [4000, 10], [5500, 11], [6750, 9.762], [7600, 8.1], [8950, 5.4]],
     "topSpeed": 27.22222222222222,
+    "speedLimiter": false,
     "aeroDrag": 0.000237
   },
   "paint": {

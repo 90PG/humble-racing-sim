@@ -73,6 +73,7 @@
       [8200, 204]
     ],
     "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
     "aeroDownforce": 0.000105,
     "aeroDrag": 0.00037,
     "suspK": 46900,

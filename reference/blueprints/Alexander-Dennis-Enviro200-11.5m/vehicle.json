@@ -63,6 +63,7 @@
       [2700, 430]
     ],
     "topSpeed": 25,
+    "speedLimiter": false,
     "aeroDownforce": 0,
     "aeroDrag": 0.00092,
     "suspK": 218000,

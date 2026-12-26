@@ -7,14 +7,14 @@ import {trailers} from './articulation.mjs';
 import {commercialSpec} from './commercial-dimensions.mjs';
 import {applyPaintCatalog} from './paint-options.mjs';
 
-export function createPowertrain(context={}){
+export function createPowertrain(context){
   const REF_MASS=1280;
   const CAR_PROTO=vehicleField('prototype');
   const CAR_SPECS={};
   for(const v of Object.values(vehicles)){
     const {id,wheels,brakes}=v;
     // Tuning and simulation mutate specs. Keep each game's working copy isolated.
-    const sp=CAR_SPECS[id]={id,...structuredClone(v.spec),brakes,wheels,speedLimiter:context.settings?.speedLimiter===true};
+    const sp=CAR_SPECS[id]={id,...structuredClone(v.spec),brakes,wheels};
     if(v.dimensions)Object.assign(sp,commercialSpec(id));
     if(v.trailer)sp.rig=trailers[id];
     if(v.bike){
@@ -199,7 +199,7 @@ export function createPowertrain(context={}){
     }
     const revLimiter=1-smooth((engineRpm-sp.redline)/(sp.maxRpm-sp.redline));
     const limiterFade=sp.speedLimiterFade??1.5;
-    const speedLimiter=context.settings?.speedLimiter===true?1-smooth((speed-sp.topSpeed+limiterFade)/limiterFade):1;
+    const speedLimiter=sp.speedLimiter===false?1:1-smooth((speed-sp.topSpeed+limiterFade)/limiterFade);
     let torque=engineTorque(engineRpm,sp)*vehicle.pedal*boostFactor*shiftFactor*revLimiter*speedLimiter;
     if(sp.burstCapacity&&engineRpm>0){
       const omega=engineRpm*Math.PI/30;
