@@ -13,5 +13,6 @@ export default {
   sv650:motorcycleShape('sv650'),
   gsxr750:motorcycleShape('gsxr750'),
   vstrom650:motorcycleShape('vstrom650'),
-  mtb:mtbShape(),
+  mtb:mtbShape('mtb'),
+  xtrada7:mtbShape('xtrada7'),
 };

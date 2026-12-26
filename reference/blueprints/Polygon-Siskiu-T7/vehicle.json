@@ -1,0 +1,137 @@
+{
+  "id": "mtb",
+  "prototype": "Polygon Siskiu T7 · 软尾山地车",
+  "catalog": {
+    "group": "bicycle",
+    "make": "polygon",
+    "body": "bicycle",
+    "engine": "pedal"
+  },
+  "zh": {
+    "name": "Polygon Siskiu T7 · 软尾山地车",
+    "tag": "软尾山地车",
+    "aliases": "MTB mountain bike bicycle 单车 自行车 山地车 M trail full suspension 全避震 软尾 27.5"
+  },
+  "en": {
+    "name": "Polygon Siskiu T7 · Full-suspension MTB",
+    "tag": "Full-suspension MTB",
+    "aliases": "MTB mountain bike bicycle 单车 自行车 山地车 M trail full suspension 全避震 软尾 27.5"
+  },
+  "bike": {
+    "length": 1.9151,
+    "width": 0.78,
+    "height": 1.055,
+    "base": 1.1991,
+    "seat": 0.992,
+    "clearance": 0.151,
+    "kerb": 15,
+    "lean": 42,
+    "rim": 3029313,
+    "rate": 11,
+    "singleFrontDisc": true,
+    "barY": 1.035,
+    "frameSize": "M",
+    "bbHeightMm": 334,
+    "reachMm": 460,
+    "stackMm": 607.1,
+    "headTubeMm": 120,
+    "headAngle": 65,
+    "seatTubeMm": 400,
+    "seatAngle": 76.5,
+    "chainstayMm": 425,
+    "bbDropMm": 20
+  },
+  "spec": {
+    "name": "Polygon Siskiu T7 · 软尾山地车",
+    "tag": "软尾山地车",
+    "bicycle": true,
+    "drive": "rwd",
+    "mass": 90,
+    "brakeForce": 790,
+    "cgHeight": 0.91,
+    "maxSteer": 0.82,
+    "wdF": 0.5,
+    "bal": 0,
+    "rollF": 0.5,
+    "accentColor": 1264720,
+    "caliperColor": 14917681,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.0034,
+    "topSpeed": 24,
+    "speedLimiter": false,
+    "suspK": 5300,
+    "suspD": 480,
+    "travel": 0.15,
+    "rearTravel": 0.14,
+    "peakWatts": 400,
+    "gears": [
+      1.59375,
+      1.40625,
+      1.21875,
+      1.03125,
+      0.875,
+      0.75,
+      0.65625,
+      0.5625,
+      0.5,
+      0.4375,
+      0.375,
+      0.3125
+    ],
+    "final": 1,
+    "pedalRate": 6,
+    "shiftTime": 0.13,
+    "idleRpm": 0,
+    "reverseRatio": 0,
+    "maxRpm": 145,
+    "redline": 125,
+    "shiftUp": 101,
+    "shiftDn": 70,
+    "launchRpm": 0,
+    "torqueCurve": [
+      [
+        0,
+        79
+      ],
+      [
+        40,
+        72
+      ],
+      [
+        75,
+        50.93
+      ],
+      [
+        100,
+        38.19
+      ],
+      [
+        125,
+        23
+      ],
+      [
+        145,
+        0
+      ]
+    ]
+  },
+  "paint": {
+    "source": "https://www.polygonbikes.com/eu/siskiu-t7/",
+    "options": [
+      {
+        "id": "blue-green",
+        "name": {
+          "zh": "蓝绿",
+          "en": "Blue Green"
+        },
+        "hex": "#149a96",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "cycle",
+    "accent": "#b6edcf"
+  }
+}

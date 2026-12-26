@@ -1,0 +1,137 @@
+{
+  "id": "xtrada7",
+  "prototype": "Polygon Xtrada 7 · 硬尾山地车",
+  "catalog": {
+    "group": "bicycle",
+    "make": "polygon",
+    "body": "bicycle",
+    "engine": "pedal"
+  },
+  "zh": {
+    "name": "Polygon Xtrada 7 · 硬尾山地车",
+    "tag": "硬尾山地车",
+    "aliases": "MTB mountain bike bicycle 单车 自行车 山地车 M XC hardtail 硬尾 29er 29"
+  },
+  "en": {
+    "name": "Polygon Xtrada 7 · Hardtail MTB",
+    "tag": "Hardtail MTB",
+    "aliases": "MTB mountain bike bicycle 单车 自行车 山地车 M XC hardtail 硬尾 29er 29"
+  },
+  "bike": {
+    "length": 1.883,
+    "width": 0.76,
+    "height": 1.055,
+    "base": 1.147,
+    "seat": 0.992,
+    "clearance": 0.126,
+    "kerb": 14,
+    "lean": 42,
+    "rim": 3029313,
+    "rate": 11,
+    "singleFrontDisc": true,
+    "barY": 1.035,
+    "frameSize": "M",
+    "bbHeightMm": 309,
+    "reachMm": 430,
+    "stackMm": 629.3,
+    "headTubeMm": 95,
+    "headAngle": 67,
+    "seatTubeMm": 425,
+    "seatAngle": 75,
+    "chainstayMm": 435,
+    "bbDropMm": 65
+  },
+  "spec": {
+    "name": "Polygon Xtrada 7 · 硬尾山地车",
+    "tag": "硬尾山地车",
+    "bicycle": true,
+    "drive": "rwd",
+    "mass": 89,
+    "brakeForce": 790,
+    "cgHeight": 0.91,
+    "maxSteer": 0.82,
+    "wdF": 0.5,
+    "bal": 0,
+    "rollF": 0.5,
+    "accentColor": 1264720,
+    "caliperColor": 14917681,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.0034,
+    "topSpeed": 24,
+    "speedLimiter": false,
+    "suspK": 5300,
+    "suspD": 480,
+    "travel": 0.12,
+    "rearTravel": 0,
+    "peakWatts": 400,
+    "gears": [
+      1.59375,
+      1.40625,
+      1.21875,
+      1.03125,
+      0.875,
+      0.75,
+      0.65625,
+      0.5625,
+      0.5,
+      0.4375,
+      0.375,
+      0.34375
+    ],
+    "final": 1,
+    "pedalRate": 6,
+    "shiftTime": 0.13,
+    "idleRpm": 0,
+    "reverseRatio": 0,
+    "maxRpm": 145,
+    "redline": 125,
+    "shiftUp": 101,
+    "shiftDn": 70,
+    "launchRpm": 0,
+    "torqueCurve": [
+      [
+        0,
+        79
+      ],
+      [
+        40,
+        72
+      ],
+      [
+        75,
+        50.93
+      ],
+      [
+        100,
+        38.19
+      ],
+      [
+        125,
+        23
+      ],
+      [
+        145,
+        0
+      ]
+    ]
+  },
+  "paint": {
+    "source": "https://www.polygonbikes.com/fr/produit/xtrada-7/",
+    "options": [
+      {
+        "id": "grey-black",
+        "name": {
+          "zh": "灰黑",
+          "en": "Grey Black"
+        },
+        "hex": "#757981",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "cycle",
+    "accent": "#b6edcf"
+  }
+}

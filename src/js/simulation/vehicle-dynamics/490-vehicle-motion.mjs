@@ -89,7 +89,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const sp=car.spec,wdF=sp.wdF;
     // 每轴弹簧刚度（545 细调 suspF/R 写入；未应用路径 ?? 回退到整轴值，与旧口径逐位一致）
     const kA=i=>i<2?sp.suspKF??sp.suspK:sp.suspKR??sp.suspK;
-    const sag=i=>sp.mass*9.81*((i<2?wdF:1-wdF)/2)/kA(i); // 静态沉陷量（每轮弹簧预压缩）
+    const sag=i=>i>=2&&sp.bicycle&&sp.rearTravel===0?0:sp.mass*9.81*((i<2?wdF:1-wdF)/2)/kA(i); // 静态沉陷量（每轮弹簧预压缩）
     const yaw=car.yaw||0,s=car.speed||0,l=car.lateral||0;
     // 复位时沿用四轮采样得到的坡面姿态，避免第一步把车身摆平再由弹簧弹回。
     const df=sp.wheelFit?.axles[0].delta??0,dr=sp.wheelFit?.axles[1].delta??0;

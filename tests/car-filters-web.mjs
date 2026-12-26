@@ -103,7 +103,7 @@ async function run(width, height, lang) {
     await click(group(home,'bike'));
     await result(home, ['monkey125','mc22','r1','mt03','sv650','gsxr750','vstrom650','cf450sr','zx820rr']);
     await click(group(home,'bicycle'));
-    await result(home, ['mtb']);
+    await result(home, ['mtb','xtrada7']);
     await click(group(home,'all'));
     await click(toggle(home));
     await act(home,'drive','awd');

@@ -66,7 +66,7 @@ export const CAR_BRAND_ORDER = [
   'toyota', 'honda', 'mazda', 'nissan', 'subaru', 'suzuki', 'mitsubishi', 'yamaha', 'isuzu', 'fuso', 'adl',
   'ferrari', 'bcs', 'chevrolet', 'dodge', 'ford',
   'cfmoto', 'zxmoto',
-  'makara',
+  'polygon',
 ];
 // 品牌地区口径：目录「按地区」档位与搜索索引用，key 对应 i18n cars.region.*（真实血统，上装改编不改变归属）。
 export const CAR_BRAND_REGION = {
@@ -77,9 +77,9 @@ export const CAR_BRAND_REGION = {
   ferrari:'italy', bcs:'italy',
   chevrolet:'america', dodge:'america', ford:'america',
   cfmoto:'china', zxmoto:'china',
-  makara:'nz',
+  polygon:'indonesia',
 };
-export const CAR_REGION_ORDER = ['japan', 'germany', 'america', 'britain', 'italy', 'china', 'nz'];
+export const CAR_REGION_ORDER = ['japan', 'germany', 'america', 'britain', 'italy', 'china', 'indonesia'];
 export const CAR_GROUPS = ['race', 'street', 'rally', 'daily', 'ev', 'utility', 'bike', 'bicycle'];
 // 目录浏览档位（530 renderCarSections / car-filters 三档切换共用）：车多以后按不同维度分节找车。
 export const CAR_VIEWS = ['make', 'group', 'region'];

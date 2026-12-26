@@ -7,7 +7,7 @@ import {GameContext} from '../src/js/application/runtime.mjs';
 
 const sim=new GameContext().simulation,sp=sim.CAR_SPECS.mtb;
 const still={throttle:0,brake:0,steer:0},pedal={throttle:1};
-function ride(surface='gravel',groundAt=null,hz=60){
+function ride(surface='gravel',groundAt=null,hz=60,sp=sim.CAR_SPECS.mtb){
   const car=sim.planCar(sp),wheels=sim.vehicleWheels(sp,()=>surface);
   function run(seconds,input=still,observe){
     for(let n=0;n<Math.round(seconds*hz);n++){
@@ -171,4 +171,17 @@ test('the Wellington attraction has a surveyed trailhead, a road arrival and a K
   const route=park.nearest(x,z,1,null,bike.trailEntry);
   assert.equal(route.name,'Koru');
   assert.ok(Math.hypot(x-site.driveX,z-site.driveZ)<20);
+});
+
+test('Polygon M frames use distinct wheel sizes and a rigid Xtrada rear end',()=>{
+  const hardtail=sim.CAR_SPECS.xtrada7;
+  assert.deepEqual([sp.wheelbase,sp.wheelR,sp.travel,sp.rearTravel],[1.1991,.358,.15,.14]);
+  assert.deepEqual([hardtail.wheelbase,hardtail.wheelR,hardtail.travel,hardtail.rearTravel],[1.147,.368,.12,0]);
+  const {run}=ride('gravel',null,60,hardtail);
+  const car=run(6,pedal);
+  assert.ok(car.speed>4&&car.rb.travel[0]>0&&car.rb.travel[2]===0);
+  run(.1,{handbrake:true});
+  assert.ok(car.position.y>.1);
+  run(1);
+  assert.ok(Math.abs(car.position.y)<.01&&car.rb.rearLoad>0&&car.rb.travel[2]===0);
 });

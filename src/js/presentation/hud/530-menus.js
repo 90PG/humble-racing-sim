@@ -1,3 +1,7 @@
+function bikeSizeLabel(sp){
+  return sp.bike.frameSize+' · '+sp.wheels.front.marking;
+}
+
 function menuShow(which){
   scheduleHomeUrl();
   game.instruments?.hud?.fold();
@@ -698,7 +702,7 @@ function renderHomeCars(reveal=false,resetScroll=false){
   homeCarControls(view);
   row.innerHTML=renderCarSections(view,({id,drive,ps,mass,seconds})=>{
     const sel=id===settings.car,img=GARAGE_IMAGES[id],tag=t('car.'+id+'.tag');
-    const stats=CAR_SPECS[id].bicycle?CAR_SPECS[id].peakWatts+' W · '+CAR_SPECS[id].bike.kerb+' kg':carCriteria.sort==='sprint'?'0–100 · '+(seconds==null?'—':seconds.toFixed(2)+' s')
+    const stats=CAR_SPECS[id].bicycle?bikeSizeLabel(CAR_SPECS[id]):carCriteria.sort==='sprint'?'0–100 · '+(seconds==null?'—':seconds.toFixed(2)+' s')
       :carCriteria.sort==='ratio'?Math.round(ps*1000/mass)+' PS/t · '+ps+' PS':ps+' PS · '+mass+' kg';
     return `<div class="home-card${sel?' on':''}"><button type="button" class="hc-pick" data-home-car="${id}" aria-pressed="${sel}"><em>${DRIVE_LABELS[drive][1]}</em>${img?`<img src="${img}" alt="" draggable="false">`:''}<span class="hc-txt"><b>${tag}</b><span>${stats}</span></span></button><button type="button" class="hc-custom" data-home-custom="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>`;
   });
@@ -848,7 +852,7 @@ function syncHomeHero(){
   hero.querySelector('.hero-kicker').textContent=t(isCar?'garage.title':'home.section.track');
   hero.querySelector('.hero-name').textContent=isCar?t('car.'+preview+'.tag'):(stageRow?nzRowName(stageRow):($('home-stage-name')?.textContent||''));
   const spec=CAR_SPECS[preview];
-  hero.querySelector('.hero-detail').textContent=isCar?(spec.bicycle?t('mtb.drive')+' · '+spec.peakWatts+' W':t(DRIVE_LABELS[spec.drive][0])+' · '+specPeaks(spec).ps+' PS'):(stageRow?nzRowDetail(stageRow):($('home-stage-detail')?.textContent||''));
+  hero.querySelector('.hero-detail').textContent=isCar?(spec.bicycle?bikeSizeLabel(spec)+' · '+t('mtb.drive'):t(DRIVE_LABELS[spec.drive][0])+' · '+specPeaks(spec).ps+' PS'):(stageRow?nzRowDetail(stageRow):($('home-stage-detail')?.textContent||''));
   hero.querySelector('[data-hero="browse"]').textContent=t(isCar?(preview===settings.car?'cars.selected':'garage.selectCar'):(stageRow?'home.selectRegion':'home.browseLocations'));
   hero.querySelector('[data-hero="directory"]').hidden=!isCar;
   hero.querySelector('[data-hero="directory"]').textContent=t('home.browseCars');
@@ -1127,7 +1131,7 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   // 出发地选择器（532）：各站共用 #nz-picker 挂载
   if(typeof renderNzPicker==='function'&&$('nz-picker'))renderNzPicker(available);
   $('home-car-name').textContent=t('car.'+settings.car+'.tag');
-  $('home-car-detail').textContent=sp.bicycle?t('mtb.drive')+' · '+sp.peakWatts+' W':t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
+  $('home-car-detail').textContent=sp.bicycle?bikeSizeLabel(sp)+' · '+t('mtb.drive'):t(DRIVE_LABELS[sp.drive][0])+' · '+specPeaks(sp).ps+' PS';
   carImg.classList.toggle('hidden',!GARAGE_IMAGES[settings.car]);
   if(GARAGE_IMAGES[settings.car])carImg.src=GARAGE_IMAGES[settings.car];
   $('home-drive-label').textContent=stage.roam?t('menu.driveManualOnly'):t('home.drive.label');

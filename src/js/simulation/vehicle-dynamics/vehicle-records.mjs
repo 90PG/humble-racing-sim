@@ -1,7 +1,10 @@
 // Import links only. All per-model values live in the adjacent blueprint files.
-import mtb_vehicle from '../../../../reference/blueprints/Makara-29/vehicle.json' with {type:'json'};
-import mtb_brakes from '../../../../reference/blueprints/Makara-29/brakes.json' with {type:'json'};
-import mtb_wheels from '../../../../reference/blueprints/Makara-29/wheels.json' with {type:'json'};
+import mtb_vehicle from '../../../../reference/blueprints/Polygon-Siskiu-T7/vehicle.json' with {type:'json'};
+import mtb_brakes from '../../../../reference/blueprints/Polygon-Siskiu-T7/brakes.json' with {type:'json'};
+import mtb_wheels from '../../../../reference/blueprints/Polygon-Siskiu-T7/wheels.json' with {type:'json'};
+import xtrada7_vehicle from '../../../../reference/blueprints/Polygon-Xtrada-7/vehicle.json' with {type:'json'};
+import xtrada7_brakes from '../../../../reference/blueprints/Polygon-Xtrada-7/brakes.json' with {type:'json'};
+import xtrada7_wheels from '../../../../reference/blueprints/Polygon-Xtrada-7/wheels.json' with {type:'json'};
 import fv2653_vehicle from '../../../../reference/blueprints/FUSO-Shogun-FV2653J/vehicle.json' with {type:'json'};
 import fv2653_brakes from '../../../../reference/blueprints/FUSO-Shogun-FV2653J/brakes.json' with {type:'json'};
 import fv2653_wheels from '../../../../reference/blueprints/FUSO-Shogun-FV2653J/wheels.json' with {type:'json'};
@@ -393,6 +396,7 @@ import nc3rht_wheels from '../../../../reference/blueprints/Mazda-MX-5-NC3/wheel
 export const vehicles=Object.create(null);
 for(const [record,brakes,wheels] of [
   [mtb_vehicle,mtb_brakes,mtb_wheels],
+  [xtrada7_vehicle,xtrada7_brakes,xtrada7_wheels],
   [fv2653_vehicle,fv2653_brakes,fv2653_wheels],
   [fp1640_vehicle,fp1640_brakes,fp1640_wheels],
   [x7g07_vehicle,x7g07_brakes,x7g07_wheels],

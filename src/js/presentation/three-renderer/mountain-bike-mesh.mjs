@@ -1,11 +1,7 @@
-// Mākara 29 山地车网格（自 311-mountain-bike.js 迁移）。
 import {T} from "./three-context.mjs";
 import {factoryWheel} from "../../simulation/vehicle-dynamics/wheel-fitment.mjs";
 
-// Mākara 29 geometry follows the Specialized Stumpjumper EVO Comp (S3).
-// Original mesh and simplified linkage. See reference/makara-peak/bike/README.md.
-// Local +Z forward, +X rider's left, Y up. Frame stations
-// are baked in Blender. Moving parts use the two contact patches directly.
+// M-size frame stations in metres. Local +Z forward, +X left, Y up.
 export function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim){
   const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),up=v(0,1,0);
   const metal=(color,metalness=.58,roughness=.39)=>new T.MeshStandardMaterial({color,metalness,roughness});
@@ -48,31 +44,36 @@ export function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim)
     }
     parent.add(m);return m;
   }
-  const frame=new T.BufferGeometry();
-  frame.setAttribute('position',new T.Float32BufferAttribute(shape.framePositions.map(n=>n/10000),3));
-  frame.computeVertexNormals();
-  mesh(shell,frame,paint).name='Mākara 29 · front triangle';
+  const b=shape.bike,hardtail=spec.rearTravel===0,deg=Math.PI/180;
+  const bb=v(0,b.bbHeightMm/1000,Math.sqrt(b.chainstayMm**2-b.bbDropMm**2)/1000-spec.wheelbase/2);
+  const rake=1/Math.tan(b.headAngle*deg),steerer=v(0,1,-rake).normalize();
+  const head=bb.clone().add(v(0,b.stackMm/1000,b.reachMm/1000));
+  const bottom=head.clone().addScaledVector(steerer,-b.headTubeMm/1000);
+  const stem=head.clone().addScaledVector(steerer,.03),crown=bottom.clone().addScaledVector(steerer,-.015);
+  const seatAxis=v(0,Math.sin(b.seatAngle*deg),-Math.cos(b.seatAngle*deg));
+  const seat=bb.clone().addScaledVector(seatAxis,b.seatTubeMm/1000);
+  const saddle=bb.clone().addScaledVector(seatAxis,(b.seat-.048-bb.y)/seatAxis.y);
+  const pivot=hardtail?bb:bb.clone().add(v(0,.081,-.012));
+  const link=bb.clone().lerp(seat,.66),upper=bb.clone().lerp(bottom,.49);
+  rod(shell,paint,.033,bottom,head,.027,20);
+  rod(shell,paint,hardtail?.024:.032,bb,bottom,.038,20);
+  rod(shell,paint,.018,bb,seat,.021,16);
+  rod(shell,paint,.016,seat,head,.026,16);
+  rod(shell,accent,.021,seat,seat.clone().addScaledVector(seatAxis,.02));
+  rod(shell,dark,.015,seat,saddle);
+  if(!hardtail)rod(shell,silver,.013,seat.clone().lerp(saddle,.53),saddle);
+  axis(shell,dark,bb,.038,.113);
+  if(!hardtail)for(const p of [pivot,link,upper])axis(shell,silver,p,.017,.064);
+  for(let i=0;i<3;i++){
+    const at=bb.clone().lerp(bottom,.69+i*.036);
+    rod(shell,i===2?accent:chalk,.036,at,at.clone().lerp(bottom,.046));
+  }
+  oval(shell,rubber,0,saddle.y+.024,saddle.z,.0715,.024,.103);
+  oval(shell,rubber,0,saddle.y+.025,saddle.z+.096,.028,.017,.082);
+  rod(shell,dark,.006,saddle.clone().add(v(0,0,-.03)),saddle.clone().add(v(0,.01,.09)));
   const tail=metal(0x8a2822,.15);
   tail.emissive.setHex(0xd52d16);tail.emissiveIntensity=.65;
-  box(shell,tail,[.041,.029,.015],v(0,.811,-.301));
-  // Under-tube guard follows the belly of the frame.
-  mesh(shell,new T.BoxGeometry(.057,.014,.233).rotateX(-.837).translate(0,.524,.104),accent);
-  const bb=v(0,.34,-.172),pivot=v(0,.421,-.184),link=v(0,.589,-.235),upper=v(0,.595,.021);
-  axis(shell,dark,bb,.038,.113);
-  for(const p of [pivot,link,upper])axis(shell,silver,p,.017,.064);
-  for(const s of sides){
-    for(let i=0;i<3;i++)box(shell,i===2?accent:chalk,[.004,.066,.013],v(s*.035,.706-i*.019,.219-i*.018)).rotation.x=-.34;
-  }
-  rod(shell,dark,.021,v(0,.698,-.254),v(0,.845,-.285));
-  rod(shell,silver,.015,v(0,.845,-.285),v(0,.951,-.31));
-  oval(shell,rubber,0,.968,-.318,.0715,.024,.103);
-  oval(shell,rubber,0,.969,-.222,.028,.017,.082);
-  rod(shell,dark,.006,v(0,.942,-.34),v(0,.955,-.224));
-  // The crown, fork and grips turn about a single 64.5° head tube.
-  // Keep the axle offset at the dropouts so both telescopic legs stay
-  // parallel to the steerer throughout the suspension travel.
-  const rake=Math.tan(25.5*Math.PI/180),steerer=v(0,1,-rake).normalize();
-  const stem=v(0,.968,.276),crown=stem.clone().addScaledVector(steerer,-.11/steerer.y);
+  box(shell,tail,[.041,.029,.015],seat.clone().lerp(saddle,.34).add(v(0,0,-.02)));
   const forkOffset=spec.wheelbase/2-crown.z-(crown.y-spec.wheelR)*rake;
   const leg=(s,h)=>v(.062*s,h,-forkOffset-h*rake);
   const wheels=[true,false].map((front,i)=>{
@@ -81,22 +82,23 @@ export function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim)
     const pivot=group(wheelsGroup),spin=group(pivot),fork=group(pivot);
     pivot.position.set(0,radius,z);
     const tyre=ring(spin,rubber,v(),radius-width/2,width/2,64);
-    const alloy=ring(spin,rim,v(),.296,.015,64);
-    const count=front?32:28;
+    const rimRadius=stock.rimRadius-stock.rimWidth/2;
+    const alloy=ring(spin,rim,v(),rimRadius,stock.rimWidth/2,64);
+    const count=32;
     batch(spin,dark,new T.CylinderGeometry(.0012,.0012,1,5),count,(o,i,t)=>{
       const q=t+(i%4<2?1:-1)*.63;
-      aim(o,v(i%2?.031:-.031,Math.cos(q)*.022,Math.sin(q)*.022),v(0,Math.cos(t)*.294,Math.sin(t)*.294));
+      aim(o,v(i%2?.031:-.031,Math.cos(q)*.022,Math.sin(q)*.022),v(0,Math.cos(t)*rimRadius,Math.sin(t)*rimRadius));
     });
     // Stagger the shoulder and centre knobs, leaving the tyres' measured
     // outer envelope as the collision diameter.
     batch(spin,rubber,new T.BoxGeometry(.019,.008,.018),144,(o,i,t)=>{
       const shoulder=i%2?0:i%4===0?1:-1;
-      const r=shoulder?.362:.370;
+      const r=radius-(shoulder?.010:.004);
       o.position.set(shoulder*.019,r*Math.cos(t),r*Math.sin(t));o.rotation.set(t,0,-shoulder*.46);
     });
     axis(spin,dark,v(),.022,front?.112:.148);
     for(const s of sides){
-      ring(spin,gold,v(s*.026,0,0),.319,.002);
+      ring(spin,gold,v(s*.026,0,0),rimRadius+.023,.002);
       axis(spin,accent,v(.028*s,0,0),.031,.009);
     }
     const x=front?.046:.058,r=stock.discRadius;
@@ -121,18 +123,18 @@ export function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim)
   lamp.emissive.setHex(0xffefcc);lamp.emissiveIntensity=.4;
   box(bars,dark,[.057,.041,.065],v(0,.033,.082));
   box(bars,lamp,[.049,.033,.008],v(0,.033,.116));
-  shell.userData.headlamps={center:v(0,1.001,.392),head:lamp,day:.4};
+  shell.userData.headlamps={center:stem.clone().add(v(0,.033,.116)),head:lamp,day:.4};
   bars.position.copy(stem);
   rod(bars,dark,.022,v(),v(0,.026,.05));
   axis(bars,accent,v(0,.026,.05),.019,.17);
   const grips=[],stanchions=[],stays=[];
   for(const s of sides){
     rod(bars,dark,.016,v(.06*s,.026,.05),v(.158*s,.067,.043));
-    rod(bars,dark,.014,v(.158*s,.067,.043),v(.381*s,.067,.01));
-    axis(bars,rubber,v(s*.327,.067,.019),.017,.126);
+    rod(bars,dark,.014,v(.158*s,.067,.043),v((b.width/2-.009)*s,.067,.01));
+    axis(bars,rubber,v(s*(b.width/2-.063),.067,.019),.017,.126);
     axis(bars,gold,v(s*.267,.067,.025),.018,.008);
     rod(bars,silver,.005,v(s*.225,.058,.042),v(s*.313,.043,.078));
-    grips.push(v(s*.327,.067,.019));
+    grips.push(v(s*(b.width/2-.063),.067,.019));
     stanchions.push(rod(shell,gold,.017));
     stays.push({lower:rod(shell,accent,.017),upper:rod(shell,paint,.013),rocker:rod(shell,dark,.021)});
     const hose=new T.CatmullRomCurve3([v(s*.22,.055,.04),v(s*.12,-.027,.15),v(-s*.01,-.145,.126),v(-s*.033,-.119,.021)]);
@@ -140,6 +142,9 @@ export function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim)
   }
   axis(bars,dark,crown.clone().sub(stem),.024,.16);
   const shock=rod(shell,silver,.014),canister=rod(shell,dark,.026),seal=rod(shell,gold,.027);
+  if(hardtail){
+    for(const part of [shock,canister,seal,...stays.map(pair=>pair.rocker)])shell.remove(part);
+  }
   const crank=group(shell);crank.position.copy(bb);
   axis(crank,dark,v(-.054,0,0),.065,.007);
   ring(crank,silver,v(-.054,0,0),.064,.003);
@@ -168,13 +173,13 @@ export function buildMountainBike(shell,wheelsGroup,spec,shape,paint,accent,rim)
     aim(seal,upper.clone().lerp(eye,.56),upper.clone().lerp(eye,.61));
     crank.rotation.x=phase;
     for(const [i,s] of sides.entries()){
-      const axle=v(.073*s,ry,rear.z),hinge=rocker.clone();hinge.x=.046*s;
+      const axle=v(.073*s,ry,rear.z),hinge=(hardtail?seat:rocker).clone();hinge.x=(hardtail?.014:.046)*s;
       aim(stays[i].lower,v(.043*s,pivot.y,pivot.z),axle);
       aim(stays[i].upper,hinge,axle);
       aim(stays[i].rocker,hinge,v(.023*s,eye.y,eye.z));
       const socket=leg(s,.237).applyQuaternion(turn).add(front.pivot.position);
       aim(stanchions[i],socket,v(s*.062).applyQuaternion(turn).add(crown));
-      const a=v(-.056,.34+s*.064,bb.z);
+      const a=v(-.056,bb.y+s*.064,bb.z);
       aim(chain[i],a,v(-.05,ry+(s>0?.088:-.144),rear.z+(s>0?0:.044)));
       pedals[i].position.copy(v(s*.125,0,s*.17).applyAxisAngle(v(1),phase).add(bb));
     }

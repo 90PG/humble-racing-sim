@@ -1,0 +1,25 @@
+{
+  "id": "xtrada7",
+  "front": {
+    "sources": "https://www.polygonbikes.com/fr/produit/xtrada-7/",
+    "diameter": 160,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "https://www.polygonbikes.com/fr/produit/xtrada-7/",
+    "diameter": 160,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "note": "Shimano SM-RT10",
+  "references": [
+    "https://www.polygonbikes.com/fr/produit/xtrada-7/"
+  ]
+}

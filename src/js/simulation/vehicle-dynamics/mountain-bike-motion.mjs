@@ -6,7 +6,7 @@ const hard=new Set(['tarmac','wet','concrete']);
 const slippery=new Set(['wet','snow','ice']);
 const flat=()=>({h:0,nx:0,ny:1,nz:0});
 
-// Mākara 29 uses Specialized Stumpjumper EVO Comp (S3) geometry and travel.
+// Polygon M frames use separate fork and rear travel limits.
 // Spring rates, damping and rider power are simulation tuning values.
 // See reference/makara-peak/bike/README.md for the geometry source.
 // Unilateral front/rear spring-dampers. Each end supports half the sprung
@@ -15,6 +15,20 @@ const flat=()=>({h:0,nx:0,ny:1,nz:0});
 // two channels per axle.
 function spring(rb,i,ground,sag,maxTravel,transfer,dt,sp){
   const end=rb.ends[i/2],mass=sp.mass/2;
+  // A rigid rear triangle transmits ground reaction directly, with no sag.
+  if(maxTravel===0){
+    rb.travel[i]=rb.travel[i+1]=0;
+    rb.compRate[i]=rb.compRate[i+1]=0;
+    end.v-=dt*(g+transfer);
+    end.y+=dt*end.v;
+    const groundSpeed=clamp((ground-end.h)/dt,-5,5);
+    end.h=ground;
+    if(end.y>ground)return 0;
+    const load=mass*Math.max(0,groundSpeed-end.v)/dt;
+    end.y=ground;
+    end.v=Math.max(end.v,groundSpeed);
+    return load;
+  }
   const stroke=ground+sag-end.y;
   const compression=clamp(stroke,0,maxTravel);
   const relative=clamp((ground-end.h)/dt,-5,5)-end.v;
@@ -91,7 +105,7 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
     }
     const [a,b]=rb.ends;
     car.hopTime=Math.max(0,(car.hopTime||0)-step);
-    if(input.handbrake&&!car.hopHeld&&car.hopTime===0&&rb.travel[0]>0&&rb.travel[2]>0){
+    if(input.handbrake&&!car.hopHeld&&car.hopTime===0&&rb.travel[0]>0&&rb.rearLoad>0){
       a.v+=2.38;b.v+=2.12;
       car.hopTime=.68;
     }

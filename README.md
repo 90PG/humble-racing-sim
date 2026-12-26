@@ -30,7 +30,7 @@ npm run preview
 
 [山地车开发进度与后续计划](reference/makara-peak/bike/README.md#开发进度与后续计划) · [公园路面与测绘精度](reference/makara-peak/README.md#路面横断面)
 
-游戏中的 Mākara 29 以 **Specialized Stumpjumper EVO Comp（S3）** 为几何原型。实车尺寸、游戏选配和调校依据见[山地车原型与参数](reference/makara-peak/bike/README.md)。
+山地车可选 **Polygon Siskiu T7（M，27.5 英寸软尾）** 和 **Polygon Xtrada 7（M，29 英寸硬尾）**。详见[厂家数据和游戏设定](reference/makara-peak/bike/README.md)。
 
 在新西兰地图选择惠灵顿的 **Mākara Peak 山地车公园**。汽车从 South Karori Road 入口出发，在车库选择“自行车 → 软尾山地车”则从 Koru 出发。也可在暂停地图搜索 `Makara` 或“马卡拉”，点击“骑软尾出发”。线路名、吊桥和山顶可单独搜索和传送。
 

@@ -26,7 +26,7 @@ import {footprintContact,resolveTrafficContacts} from '../src/js/simulation/coll
 import {tailReach,trailers} from '../src/js/simulation/vehicle-dynamics/articulation.mjs';
 
 test('street traffic includes every motor vehicle, excludes bicycles and scales inversely with value',()=>{
-  const motors=CAR_ORDER.filter(id=>id!=='mtb');
+  const motors=CAR_ORDER.filter(id=>!['mtb','xtrada7'].includes(id));
   assert.deepEqual(Object.keys(trafficValues).sort(),motors.sort());
   assert.equal(trafficValues.mtb,undefined);
   const counts=new Map(),samples=100000;

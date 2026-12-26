@@ -28,7 +28,7 @@ export const CAR_ORDER=[
   // 摩托：日本 → 中国
   'monkey125','mc22','r1','mt03','sv650','gsxr750','vstrom650','cf450sr','zx820rr',
   // 山地车：新西兰
-  'mtb'];
+  'mtb','xtrada7'];
 export const ASSIST_KEYS=['esc','tc','abs'];
 export const CAR_COLOR_PARTS=['paint','roof','hardtop','rim','helmet','suit'];
 export const CAR_COLOR_RE=/^#[0-9a-f]{6}$/i;

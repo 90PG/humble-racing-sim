@@ -74,7 +74,7 @@ function renderGarageCars(){
       <div class="car-photo"><img data-car-img="${id}" alt=""><small>${t('menu.carfilter.'+group)}</small></div>
       <strong>${tag}</strong>
       <span>${t('cars.make.'+make)} · ${t('cars.body.'+body)} · ${t('cars.engine.'+engine)} · ${t(DRIVE_LABELS[drive][0])}</span>
-      ${sp.bicycle?`<em>${sp.peakWatts} W · ${sp.bike.kerb} kg</em><em>${t('mtb.drive')}</em><em>${t('mtb.travel')} · 160 / 150 mm</em>`:`<em>${ps} PS · ${mass} kg · ${Math.round(ps*1000/mass)} PS/t</em>
+      ${sp.bicycle?`<em>${sp.peakWatts} W · ≈${sp.bike.kerb} kg</em><em>${t('mtb.drive')}</em><em>${t('mtb.travel')} · ${sp.travel*1000} / ${sp.rearTravel*1000} mm · ${bikeSizeLabel(sp)}</em>`:`<em>${ps} PS · ${mass} kg · ${Math.round(ps*1000/mass)} PS/t</em>
       <em>0–100 km/h · ${seconds==null?'—':seconds.toFixed(2)+' s'}</em>
       <em data-tune="${id}">${tune}</em>`}
       <div class="car-actions"><button data-car="${id}" aria-pressed="false" aria-label="${t('garage.selectCar')} · ${tag}">${t('garage.selectCar')}</button><button data-garage="${id}" aria-label="${t('garage.customizeAria',{tag})}">${t('garage.customize')}</button></div>
@@ -93,7 +93,9 @@ let carPaintPart='paint'; // 外观子菜单当前页签：跨车保持（连看
 function mountainBikeStats(sp,row){
   return [
     row(t('cars.make'),t('cars.make.'+CAR_CATALOG[sp.id].make)),
-    row(t('carSpec.rider'),sp.bike.kerb+' + 75 kg'),
+    row(t('mtb.frame'),sp.bike.frameSize),
+    row(t('mtb.geometry'),sp.bike.reachMm+' / '+sp.bike.stackMm+' mm'),
+    row(t('carSpec.rider'),'≈'+sp.bike.kerb+' + 75 kg'),
     row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
     row(t('mtb.travel'),Math.round(sp.travel*1000)+' / '+Math.round(sp.rearTravel*1000)+' mm'),
     row(t('carSpec.gearbox'),t('mtb.drive')),

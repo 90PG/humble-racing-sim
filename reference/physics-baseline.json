@@ -1408,12 +1408,22 @@
   "mtb": {
    "zeroTo100": null,
    "rolling": null,
-   "speed3s": 4.535076501056923,
+   "speed3s": 4.539879482866297,
    "brakeFromKmh": 25,
-   "brakeDist": 2.592433533400559,
-   "brakeMeanG": 0.9481310782536223,
-   "brakePitchDeg": 2.7985040926499525,
-   "latG25": 0.9477543760429916
+   "brakeDist": 2.5925476185333594,
+   "brakeMeanG": 0.9480893557181511,
+   "brakePitchDeg": 2.8379864497874228,
+   "latG25": 0.9478086240864086
+  },
+  "xtrada7": {
+   "zeroTo100": null,
+   "rolling": null,
+   "speed3s": 4.560335163520916,
+   "brakeFromKmh": 25,
+   "brakeDist": 2.5750188000645338,
+   "brakeMeanG": 0.9545432449900247,
+   "brakePitchDeg": 1.466586335970943,
+   "latG25": 0.9486389553688317
   }
  },
  "frame": {

@@ -391,7 +391,7 @@ function makeCar(initialType,lite=false){
       for(let i=0;i<this.wheels.length;i++){
         const w=this.wheels[i],wheelShadow=wheelShadows[i];
         const x=w.pivot.position.x;
-        const sag=w.front?sagF:sagR;
+        const sag=w.front?sagF:sp.bicycle&&sp.rearTravel===0?0:sagR;
         const travel=clamp((this.rb?this.rb.travel[w.channel]:sag)-sag,-suspensionLimit,suspensionLimit);
         const offset=this.rb?(sp.rideDrop||0)+w.stock.radius-w.radius:0;
         w.pivot.position.y=w.radius+travel+offset;

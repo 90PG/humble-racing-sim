@@ -1,16 +1,7 @@
 {
   "id": "mtb",
   "front": {
-    "sources": "",
-    "diameter": 200,
-    "thickness": null,
-    "surface": "disc",
-    "pistons": null,
-    "brand": null,
-    "bores": null
-  },
-  "rear": {
-    "sources": "",
+    "sources": "https://www.polygonbikes.com/eu/siskiu-t7/",
     "diameter": 180,
     "thickness": null,
     "surface": "disc",
@@ -18,6 +9,17 @@
     "brand": null,
     "bores": null
   },
-  "note": "游戏设定，未锁定唯一量产配置",
-  "references": []
+  "rear": {
+    "sources": "https://www.polygonbikes.com/eu/siskiu-t7/",
+    "diameter": 180,
+    "thickness": null,
+    "surface": "disc",
+    "pistons": null,
+    "brand": null,
+    "bores": null
+  },
+  "note": "Shimano SM-RT54",
+  "references": [
+    "https://www.polygonbikes.com/eu/siskiu-t7/"
+  ]
 }
