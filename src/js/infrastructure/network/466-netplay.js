@@ -748,7 +748,9 @@ function openNetPanel(opener=document.activeElement){
   const el=$('quick-net');
   el.classList.remove('hidden');
   for(const id of ['home-screen','finish-screen'])$(id).inert=true;
-  el.focus({preventScroll:true});
+  const entry=game.input?.usingPad&&el.querySelector('#net-body :is(input,select,button):enabled');
+  (entry||el).focus({preventScroll:true});
+  el.scrollTop=0;
 }
 function closeNetPanel(){
   const el=$('quick-net');

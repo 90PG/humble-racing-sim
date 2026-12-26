@@ -164,6 +164,10 @@ function moveOverlayFocus(direction){
   const items=overlayFocusables(root);if(!items.length)return false;
   const active=document.activeElement,index=items.indexOf(active);
   if(index<0){focusOverlayElement(items[0]);return true}
+  // 详情页首行横跨两列，几何距离会让左上角的返回键直接跳过轮毂款式。
+  if(active.id==='car-back'&&direction==='down'&&items.includes($('wheel-style'))){
+    focusOverlayElement($('wheel-style'));return true;
+  }
   // 左右已用于改值，多列的选择器用上下按阅读顺序逐项访问。
   if(active.matches('select[data-menu-choice]')&&(direction==='up'||direction==='down')){
     const next=items[index+(direction==='up'?-1:1)];
@@ -498,7 +502,7 @@ function bindUI(){
       case 'pick-stage':toggleFlyout('stage',keyboard,b);break;
       case 'close-flyout':closeFlyout(keyboard);break;
       case 'controls':$('panel').classList.contains('open')?closePanel():openPanel(b);break;
-      case 'close-panel':closePanel();break;
+      case 'close-panel':closePanel(true);break;
       case 'nav-clear':navClear();closeFlyout();game.race.message(t('toast.navCleared'),1.4);break;
     }
   });
@@ -534,7 +538,7 @@ function backFromUI(){
     return true;
   }
   if(openFlyout){closeFlyout(true);return true}
-  if($('panel').classList.contains('open')){closePanel();return true}
+  if($('panel').classList.contains('open')){closePanel(true);return true}
   if(netPanelOpen()){closeNetPanel();return true}
   if(game.race.state==='finished'&&!$('finish-screen').classList.contains('hidden')){
     // 完赛页没有上一级：B/Esc=返回主菜单（落到 toggleRacePause 会在成绩页上开暂停）

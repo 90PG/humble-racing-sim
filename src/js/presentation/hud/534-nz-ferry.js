@@ -3,6 +3,7 @@
 function nzFerryService(){
   const board=$('ferry-board'),film=$('ferry-film'),skip=$('ferry-skip');
   const timeline=$('ferry-timeline'),leg=$('ferry-leg');
+  const keycap=board.querySelector('kbd');
   let voyage=null,lastPrompt='';
   const label=port=>t('ferry.'+port.port);
   const other=port=>NZ_FERRY_PORTS.find(p=>p!==port);
@@ -24,6 +25,9 @@ function nzFerryService(){
       board.firstElementChild.textContent=prompt;
       lastPrompt=prompt;
     }
+    const pad=game.input.usingPad;
+    const shortcut=pad?padLegend(vehiclePadBindings().quick,homeConfirmKeys().padFamily||'generic'):'E';
+    if(keycap.textContent!==shortcut)keycap.textContent=shortcut;
     board.disabled=!ready;
     board.hidden=false;
     if(ready&&game.input.consume('KeyE')){boardShip();return true}

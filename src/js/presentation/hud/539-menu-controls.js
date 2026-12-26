@@ -99,6 +99,7 @@ function openMenuChoice(select){
   const {grid,add,show}=padSheet(title);
   let group,selected;
   for(const option of select.options){
+    if(option.disabled&&!option.value)continue;
     if(option.parentElement!==group){
       group=option.parentElement;
       if(group.tagName==='OPTGROUP')grid.append(controlsNode('h3','',group.label));
@@ -108,5 +109,6 @@ function openMenuChoice(select){
     b.setAttribute('aria-pressed',String(option.selected));
     if(option.selected)selected=b;
   }
-  show();selected?.focus();
+  show();
+  (selected&&!selected.disabled?selected:grid.querySelector('button:enabled'))?.focus();
 }

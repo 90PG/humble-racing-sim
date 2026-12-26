@@ -272,7 +272,7 @@ function padQuick(){
   function restore(){if(resume&&game.race.state==='paused')game.race.resume()}
   d.addEventListener('close',restore,{once:true});
   function item(text,fn){add(text,()=>{d.removeEventListener('close',restore);restore();fn()})}
-  if(dock)item(board.textContent,()=>board.click());
+  if(dock)item(board.firstElementChild.textContent,()=>board.click());
   if(nzDriveGarageAvailable())item(t('garage.title'),()=>openDriveGarage());
   if(game.photo&&nzDriveGarageAvailable())item(t('photo.title'),()=>game.photo.open());
   item(t('controls.title'),()=>openPanel());
@@ -283,7 +283,9 @@ function padQuick(){
   }
   for(const el of document.querySelectorAll('#toolbar [data-assist],#toolbar [data-action],#toolbar [data-tire-menu],#toolbar [data-tyre]')){
     if(el.disabled||el.closest('.hidden,[hidden]')||['controls','pause-toggle','regen-stage','next-stage'].includes(el.dataset.action))continue;
-    item(el.title||el.textContent.trim(),()=>el.click());
+    const title=el.dataset.action==='toggle-drive'?t('help.k.drive'):
+      el.getAttribute('aria-label')||el.textContent.trim()||el.title;
+    item(title,()=>el.click());
   }
   const tire=document.querySelector('[data-tire-open]');
   if(tire&&!flying)item(t('garage.tyreSection'),()=>openTireMenu(tire));
@@ -399,6 +401,11 @@ function padHint(root){
     }
     parts.push(padTab===3?k.back+padText(' 长按退出',' Hold to exit'):back);
   }
+  if(root.id==='quick-info'){
+    const label=root.querySelector('summary').textContent;
+    parts=[k.confirm+' '+label,back,padText('↑ ↓ 滚动','↑ ↓ Scroll')];
+  }else if(root.classList.contains('pad-compare'))parts=[back,padText('↑ ↓ 滚动','↑ ↓ Scroll')];
+  else if(document.activeElement.matches('input[type=range],.stepper .st-btn'))parts.push(padText('← → 调整','← → Adjust'));
   if(document.activeElement.matches('select[data-menu-choice]'))parts=[k.confirm+padText(' 列表',' List'),back,padText('← → 调整','← → Adjust')];
   return parts.join('     ');
 }
@@ -493,6 +500,21 @@ function padOverlayActions(){
     padHold={el:active,time:0};return true;
   }
   if(root.id==='panel')return panelPadActions(input,active);
+  if(root.id==='quick-info'||root.classList.contains('pad-compare')){
+    const scroll=root.querySelector('.spec-scroll')||root;
+    const dy=+input.consumeUI('down')-input.consumeUI('up');
+    const page=+input.consumeUI('rt')-input.consumeUI('lt');
+    if(dy||page){
+      scroll.scrollBy({top:(dy*.45+page*.85)*scroll.clientHeight});
+      return true;
+    }
+    if(root.id==='quick-info'&&input.consumeUI('confirm')){
+      const summary=root.querySelector('summary');
+      summary.click();
+      scroll.scrollTop+=summary.getBoundingClientRect().top-scroll.getBoundingClientRect().top;
+      return true;
+    }
+  }
   if(root.classList.contains('pad-editor')){
     if(input.consumeUI('menu')){root.querySelector('[data-done]').click();return true}
     if(input.consumeUI('spec')){root.querySelector('[data-erase]')?.click();return true}
@@ -551,7 +573,8 @@ function padOverlayActions(){
     const delta=+input.consumeUI('nextTab')-input.consumeUI('previousTab');
     if(delta)return padPage(root,delta);
     if(carDetailType&&carDetailType!==settings.car&&input.consumeUI('customize')){
-      const {grid,show}=padSheet(padText('车辆对比','Compare cars'));
+      const {d,grid,show}=padSheet(padText('车辆对比','Compare cars'));
+      d.classList.add('pad-compare');
       for(const id of [settings.car,carDetailType]){
         const col=controlsNode('section'),dl=controlsNode('dl');
         dl.innerHTML=carDetailParamsHTML(id);

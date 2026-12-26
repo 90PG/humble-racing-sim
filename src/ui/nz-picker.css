@@ -75,7 +75,6 @@
   #nz-count { display: none; }
   #home-view-main .home-drive:not(.home-racecfg) { display: none; }
   #home-view-main .home-setup { padding: 8px; gap: 6px; }
-  .home-setup #home-start { position: sticky; bottom: 0; }
 }
 
 #nz-preview { position: relative; }
@@ -328,7 +327,7 @@
 }
 #home-view-main[data-home-mode="setup"] .home-setup h2 { display: block; margin: 0; font-size: clamp(19px, 2vw, 28px); }
 #home-view-main[data-home-mode="setup"] .home-current {
-  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; overflow: visible;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; flex: none;
 }
 #home-view-main[data-home-mode="setup"] .home-current > div {
   display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0;
@@ -352,6 +351,19 @@
   #home-view-main[data-home-mode="setup"] .home-current img { height: clamp(55px, 18vh, 120px); }
   #home-view-main[data-home-mode="setup"] .home-current b { font-size: 14px; }
   #home-view-main[data-home-mode="setup"] #home-start { min-height: 44px; }
+}
+/* 矮屏把缩略图放到名称旁边，给车辆、地区和出发操作各自留出空间。 */
+@media (orientation:landscape) and (max-height:480px) {
+  #home-view-main[data-home-mode="setup"] .home-setup h2 { display:none; }
+  #home-view-main[data-home-mode="setup"] .home-current > div {
+    display:grid; grid-template-columns:clamp(64px,13vw,110px) minmax(0,1fr);
+    grid-template-rows:auto auto; align-content:center; align-items:center; gap:2px 8px;
+  }
+  #home-view-main[data-home-mode="setup"] :is(#nz-preview,.home-current > div > img) { grid-row:1/3; }
+  #home-view-main[data-home-mode="setup"] .home-current-car > div { grid-row:1/3; }
+  #home-view-main[data-home-mode="setup"] .home-current img { height:clamp(42px,14vh,70px); }
+  #home-view-main[data-home-mode="setup"] .home-current small { font-size:11px; }
+  #home-view-main[data-home-mode="setup"] #home-start { max-width:none; }
 }
 /* 车库三个选择器共享列宽，箭头位置不随品牌、车身和车系名称变化。 */
 .home-hero :is(.hero-brand,.hero-category,.hero-family):not([hidden]) {
@@ -488,3 +500,14 @@
 .home-filter-dialog button:hover { background: var(--menu-dark-hover); }
 .home-filter-dialog button.on { outline: 2px solid var(--amber); outline-offset: -2px; }
 .home-filter-dialog button:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
+
+/* 极矮屏联机入口与出发并排，避免焦点滚动时把赛道名顶出可视区。 */
+@media (orientation:landscape) and (max-height:380px) {
+  #home-view-main.nz-home[data-home-mode="setup"] .home-setup:has(#home-net:not(.hidden)) {
+    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+    align-content:space-between; padding:6px 10px;
+  }
+  #home-view-main[data-home-mode="setup"] .home-setup > :not(#home-net,#home-start) { grid-column:1/-1; }
+  #home-view-main[data-home-mode="setup"] #home-map-status { grid-column:1/-1; grid-row:2; }
+  #home-view-main[data-home-mode="setup"] #home-start { scroll-margin:0; }
+}

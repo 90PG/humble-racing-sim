@@ -159,9 +159,13 @@ with sync_playwright() as pw:
     pad(0)
     assert page.locator('#quick-car:not(.hidden)').count()
     pad(13)
-    assert 'wheel' in active().lower(), active()
+    expect('#wheel-style')
     wheel_before = page.locator('#wheel-style').input_value()
     pad(0)
+    assert page.locator('.pad-sheet .pad-grid [aria-pressed=true]:focus').count(),active()
+    assert page.locator('#wheel-style').input_value() == wheel_before
+    pad(15); pad(0)
+    expect('#wheel-style')
     assert page.locator('#quick-car:not(.hidden)').count(), 'confirm unexpectedly left garage'
     assert page.locator('#wheel-style').input_value() != wheel_before, 'wheel style did not change'
     pad(1); pad(1)  # B 收车库卡 → 焦点回 customize；再按 B 退回页根（车库内容区首位=品牌行）

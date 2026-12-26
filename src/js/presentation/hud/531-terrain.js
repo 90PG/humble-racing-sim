@@ -30,6 +30,7 @@
     reader=null;
   }
   async function scan(message){
+    const restore=document.activeElement===area;
     stop();
     const token=epoch,config=window.NZ_DEM8;
     state={status:'scan',total:0,missing:0,network:0};
@@ -64,6 +65,7 @@
       state.status=index?'db':'index';
     }
     render();
+    if(restore&&dialog.open&&[document.body,dialog].includes(document.activeElement))area.focus({preventScroll:true});
   }
   async function download(){
     const token=epoch,task=state;
@@ -133,19 +135,28 @@
       area.add(group);
     }
     area.add(new Option(label('all'),'all'));
+    enhanceMenuChoices(dialog);
     dialog.showModal();
     scan();
   };
   area.onchange=()=>scan();
   action.onclick=()=>reader?scan('paused'):['db','index'].includes(state.status)?scan():download();
   dialog.onkeydown=e=>e.stopPropagation();
-  el('clear').onclick=async()=>{
-    if(reader||!confirm(label('confirm')))return;
+  el('clear').onclick=()=>{
+    if(reader)return;
+    const {d,grid,add,show}=padSheet(label('clear'));
+    grid.before(controlsNode('p','',label('confirm')));
+    add(t('common.cancel'),()=>{});
+    add(label('clear'),clearCache).classList.add('danger');
+    show();
+  };
+  async function clearCache(){
+    if(reader||!dialog.open)return;
     stop();
     state.status='scan';
     render();
     try{await jidb.edit(store=>store.clear());scan()}
     catch{state.status='db';render()}
-  };
+  }
   el('close').onclick=()=>dialog.close();
 })();

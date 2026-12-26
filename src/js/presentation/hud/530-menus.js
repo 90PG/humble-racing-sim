@@ -73,14 +73,17 @@ function openPanel(opener=document.activeElement){
   document.querySelectorAll('[data-action="controls"]').forEach(b=>b.setAttribute('aria-expanded','true'));
   $('pad-scroll').scrollTop=0;$('pad-profile').focus({preventScroll:true});
 }
-function closePanel(){
+function closePanel(returnToFlyout=false){
   const panel=$('panel'),wasOpen=panel.classList.contains('open');
   if(game.input?.capturing)game.input.cancelCapture('close');
   if(panel.contains(document.activeElement))document.activeElement.blur();
   panel.classList.remove('open');
   document.querySelectorAll('[data-action="controls"]').forEach(b=>b.setAttribute('aria-expanded','false'));
   const opener=panelOpener;panelOpener=null;
-  if(wasOpen&&opener?.isConnected&&opener.getClientRects().length)opener.focus({preventScroll:true});
+  if(wasOpen&&opener?.isConnected){
+    if(returnToFlyout&&opener.closest('#quick-view.hidden')&&game.input.usingPad)toggleFlyout('view');
+    if(opener.getClientRects().length)opener.focus();
+  }
 }
 let openFlyout=null,flyoutOpener=null;
 function flyoutButton(key){
@@ -147,7 +150,7 @@ function closeDriveGarage(){
   card.querySelector('.spec-note').textContent=t('car.note');
   carDetailType=null;
   if(resume)game.race.resume();
-  else $('pause-resume')?.focus({preventScroll:true});
+  else $('pause-resume')?.parentElement.focus({preventScroll:true});
 }
 // —— 主菜单车库详情浮层：主页右侧 #home-car-browser 即车库列表，卡片「自定义」传 detailType 直达该车详情 ——
 function openHomeGarage(detailType=null,fromVersions=false){
@@ -262,7 +265,13 @@ function toggleFlyout(key,focus=false,opener=null){
   // 才能打字——点偏一下焦点就回游戏层，键入丢失，Esc 一按面板又被自己关掉（实测「没法输入种子」的根因）
   if(key==='seed'){$('seed-input').focus();$('seed-input').select()}
   else if(key==='nav'){renderNavPanel();renderNavRoadSearch();if(focus)$('nav-road-query').focus()}
-  else if(focus)panel.focus();
+  else if(focus&&game.input.usingPad){
+    const items=overlayFocusables(panel);
+    const target=items.find(el=>!el.classList.contains('quick-close'));
+    if(key==='info')panel.querySelector('.spec-scroll').scrollTop=0;
+    (key==='info'?panel.querySelector('.spec-scroll'):target||items[0])?.focus({preventScroll:true});
+    panel.scrollTop=0;
+  }else if(focus)panel.focus();
 }
 function syncPauseControl(){
   const paused=game.race?.state==='paused';
@@ -724,6 +733,7 @@ function setHomeMode(mode, focusContent=false){
       :mode==='setup'?panel?.querySelector('#home-start')
       :overlayFocusables(panel||main)[0];
     (target||overlayFocusables(main)[0])?.focus({preventScroll:true});
+    if(mode==='setup')target?.scrollIntoView({block:'nearest'});
   }
 }
 // 菜单按键提示显示真实确认/返回键：键盘 Enter/Esc；手柄按家族命名（PS ×/○、Xbox A/B、

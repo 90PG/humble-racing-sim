@@ -191,3 +191,20 @@ body.using-pad #panel.controls-panel { max-height:calc(100dvh - var(--menu-hint-
 body.using-pad .pad-sheet { max-height:min(82dvh,calc(100dvh - 2 * var(--menu-hint-height,0px) - 12px)); }
 body.using-pad #quick-net { max-height:calc(100dvh - var(--sat) - var(--sab) - 2 * var(--menu-hint-height,0px) - 24px); }
 #quick-car #garage-hint { color:var(--paper-dim); flex:none; }
+/* 折叠仪表时轮胎和辅助按钮没有锚点。手柄独立定位，避免菜单被挤出视口。 */
+body.using-pad .assist-menu {
+  position:fixed; inset:50% auto auto 50% !important; transform:translate(-50%,-50%);
+  width:min(370px,92vw); max-height:calc(100dvh - 2 * var(--menu-hint-height,32px) - 16px);
+  overflow:auto; padding:12px; gap:var(--menu-gap); box-shadow:0 0 0 100vmax #07162166;
+}
+body.using-pad .assist-menu button { flex-shrink:0; }
+body.using-pad .tyre-menu button { flex:1 0 44%; }
+body.using-pad .assist-menu .am-head { padding:4px; }
+.pad-sheet button.danger { background:var(--rust); color:var(--white); }
+body.using-pad .quick-flyout:not(.card) { scroll-padding-block:8px; }
+body.using-pad .spec-scroll:focus { outline-offset:-4px !important; }
+@media (max-height:480px) {
+  .pad-sheet:not(.pad-wheel) { padding:12px; }
+  .pad-sheet h2 { margin-bottom:10px; font-size:17px; }
+  .pad-grid { gap:6px; }
+}

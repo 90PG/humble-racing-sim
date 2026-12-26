@@ -40,6 +40,25 @@ with sync_playwright() as pw:
 
     state("title")
     press(8)
+    press(15)
+    press(0)
+    wait("document.querySelector('#dem-dialog[open] #dem-area:enabled')")
+    press(13)
+    press(0)
+    wait("document.querySelector('.pad-sheet .pad-grid button:focus')")
+    press(15)
+    press(0)
+    wait("document.querySelector('#dem-area:focus')?.selectedIndex===1")
+    press(7)
+    assert read("document.activeElement.id==='dem-clear'")
+    press(0)
+    wait("document.querySelector('.pad-sheet .pad-grid button:first-child:focus')")
+    press(1)
+    wait("document.querySelector('#dem-clear:focus')")
+    press(1)
+    wait("document.querySelector('#home-screen :focus')")
+    print("Terrain selection and safe cancellation OK")
+    press(8)
     press(0)
     wait("document.querySelector('#panel.open')")
     press(15)
@@ -114,6 +133,16 @@ with sync_playwright() as pw:
     press(1)
     state("racing")
     print("Quick garage stepper and return OK")
+    press(9)
+    state("paused")
+    assert page.locator('[data-flyout-toggle="school"]').is_hidden()
+    seek('#bigmap-region')
+    press(0)
+    wait("document.querySelector('.pad-sheet .pad-grid button:focus')")
+    press(0)
+    wait("document.querySelector('#bigmap-region:focus')?.value==='*'")
+    press(1)
+    state("racing")
     camera=read("cameraMode")
     press(1)
     assert read("cameraMode")!=camera
@@ -144,6 +173,8 @@ with sync_playwright() as pw:
     print("Map, zoom, select, return, in-drive garage OK")
     press(8)
     wait("game.photo.active")
+    wait("document.querySelector('#photo-save kbd').textContent==='A'")
+    assert page.locator('#photo-exit kbd').text_content() == 'B'
     press(5)
     press(12)
     press(15)
@@ -167,6 +198,31 @@ with sync_playwright() as pw:
                 return
             press(7)
         raise AssertionError(title)
+    page.set_viewport_size({"width":667,"height":375})
+    for title,selector in [
+            ("画面与操作","#quick-view [data-action=environment-auto]"),
+            ("声音","#quick-sound [data-mute]"),
+            ("导航","#nav-road-query"),
+            ("切换赛段","#quick-stage [data-stage]"),
+            ("ESC 车身稳定","#assist-menu .on"),
+            ("TC 牵引力控制","#assist-menu .on"),
+            (read("t('garage.tyreSection')"),"#tire-menu .on")]:
+        quick_action(title)
+        page.wait_for_timeout(350)
+        assert read("s=>document.activeElement.matches(s)",selector), (title,read("document.activeElement.outerHTML.slice(0,140)"))
+        assert read("""()=>{const e=document.activeElement,b=e.getBoundingClientRect();
+            return b.top>=0 && b.bottom<=innerHeight && e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}"""), title
+        press(1)
+        state("racing")
+    quick_action("技术参数")
+    press(13)
+    assert read("document.querySelector('.spec-scroll').scrollTop>0")
+    press(0)
+    assert read("document.querySelector('.spec-surfaces').open")
+    press(1)
+    state("racing")
+    page.set_viewport_size({"width":1280,"height":720})
+    print("Compact settings, navigation, stages, assists, tyres and specs OK")
     quick_action("飞机")
     wait("flying")
     read("pad.axes=[.6,.65,-.8,0];pad.buttons[7].value=.75")

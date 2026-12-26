@@ -3,6 +3,9 @@
 function nzPhotoMode(){
   const el=id=>$('photo-'+id),dialog=$('nz-photo'),view=el('view'),frame=el('frame');
   const buttons=dialog.querySelectorAll('[data-shot]'),keys=new Set(),pointers=new Map();
+  const captions=['grid','hide','save','exit','reset'].map(id=>el(id).querySelector('kbd'));
+  const keyboard=captions.map(k=>k.textContent);
+  let captionDevice=null;
   const ranges={focal:' mm',ev:' EV',roll:'°',blur:'%'};
   const rad=Math.PI/180,point=new T.Vector2(.5,.5),pivot=new T.Vector3(),offset=new T.Vector3();
   let active=null,lens,mode,yaw,pitch,distance,site,request=0,last=0,alertTimer,focusTimer;
@@ -345,6 +348,13 @@ function nzPhotoMode(){
   addEventListener('blur',()=>{keys.clear();pointers.clear()});
   function controller(){
     const input=game.input,pad=input.gamepad,dt=input.dt;
+    const device=input.usingPad?pad.id:'keyboard';
+    if(device!==captionDevice){
+      const k=homeConfirmKeys();
+      const names=input.usingPad?[padName(2),padName(3),k.confirm,k.back,padName(11)]:keyboard;
+      captions.forEach((key,i)=>key.textContent=names[i]);
+      captionDevice=device;
+    }
     const hint=input.usingPad?padPhotoHint():t(isTouch?'photo.touch':'photo.help');
     if(el('hint').textContent!==hint)el('hint').textContent=hint;
     if(!pad.connected||!input.ready)return;

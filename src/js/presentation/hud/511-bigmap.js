@@ -944,7 +944,7 @@ function buildBigMap(){
   };
   regionMenu.onchange=()=>{
     focusRegion(regions.find(r=>r.id===regionMenu.value));
-    regionMenu.blur();regionMenu.value='';
+    if(!game.input.usingPad){regionMenu.blur();regionMenu.value=''}
   };
   coordGo.addEventListener('click',coordJump);
   coordInput.addEventListener('keydown',e=>{
@@ -1108,9 +1108,8 @@ function buildBigMap(){
         const online=net.on&&net.state==='racing',guest=online&&net.role==='guest';
         $('pause-stage').textContent=(game.stageDef.id?tOr('stage.'+game.stageDef.id+'.name',game.stageDef.name):game.stageDef.name)+(online?(guest?t('bigmap.net.guest'):t('bigmap.net.host')):'');
         if(guest)coordFail(net.hostPaused?t('bigmap.net.hostPaused'):t('bigmap.net.running'));
-        for(const selector of ['[data-action="restart"]','[data-flyout-toggle="school"]']){
-          wrap.querySelector(selector).classList.toggle('hidden',online);
-        }
+        wrap.querySelector('[data-action="restart"]').classList.toggle('hidden',online);
+        wrap.querySelector('[data-flyout-toggle="school"]').classList.toggle('hidden',online||!LESSONS.length);
         $('pause-exit').textContent=online?(guest?t('bigmap.exit.room'):t('bigmap.exit.dissolve')):t('bigmap.exit.menu');
         $('pause-title').textContent=game.track.roam?t('bigmap.pause.roam'):t('bigmap.pause.race');
         $('pause-resume').textContent=game.track.roam?t('bigmap.resume.roam'):t('bigmap.resume.race');

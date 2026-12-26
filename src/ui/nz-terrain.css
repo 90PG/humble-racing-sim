@@ -14,3 +14,9 @@
 #dem-dialog #dem-start:disabled { background:#324955; color:#bdcfd7; border-color:transparent; cursor:default; }
 #dem-dialog #dem-status { color:var(--amber); }
 @media(max-height:480px){ #dem-dialog { padding:10px 16px; } #dem-dialog p { margin:5px 0; } #dem-dialog select, #dem-dialog progress { margin:3px 0; } }
+#dem-dialog button { min-height:var(--menu-control); }
+#dem-dialog .menu-choice { margin:5px 0 12px; }
+#dem-dialog .menu-choice select { margin:0; min-height:var(--menu-control); }
+#dem-dialog .menu-choice button { padding:0; font-size:20px; }
+#dem-dialog .menu-choice:has(select:disabled) button { pointer-events:none; opacity:.45; }
+body.using-pad #dem-dialog { max-height:calc(100dvh - 2 * var(--menu-hint-height,32px) - 16px); scroll-padding-block:8px; }

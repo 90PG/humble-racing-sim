@@ -281,17 +281,17 @@ body.map-off .mapbox { display: none; }
 .tctl kbd { color: inherit; background: transparent; border-color: currentColor; opacity: .75; padding: 1px 3px; min-width: 15px; font-size: 9px; }
 /* 辅助档位菜单：点按 ESC/TC 展开，选档后收起（不再点按循环） */
 .assist-menu { position: absolute; z-index: 22; pointer-events: auto; min-width: 158px; padding: 6px; color: var(--ink); background: var(--paper); border-top: 3px solid var(--red); clip-path: var(--cut); box-shadow: 0 12px 30px rgba(0,0,0,.3); display: flex; flex-direction: column; gap: 2px; }
-.assist-menu .am-head { padding: 3px 9px 6px; font: 800 10px var(--mono); letter-spacing: .08em; color: var(--dim); }
-.assist-menu button { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 34px; padding: 0 9px; border: 0; background: #e8dfca; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; clip-path: var(--small-cut); }
-.assist-menu button:hover { background: #ded2bb; }
+.assist-menu .am-head { padding: 3px 9px 6px; font: 800 13px system-ui; letter-spacing: .08em; color: var(--paper-dim); }
+.assist-menu button { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: var(--menu-control); padding: 0 9px; border: 0; background: var(--menu-paper-btn); color: var(--ink); font-size: var(--menu-font); font-weight: 700; cursor: pointer; clip-path: var(--small-cut); }
+.assist-menu button:hover { background: var(--menu-paper-hover); }
 .assist-menu button.on { background: var(--amber); color: var(--ink); }
-.assist-menu button small { font: 700 10px var(--mono); color: var(--dim); }
+.assist-menu button small { font: 650 12px system-ui; color: var(--paper-dim); }
 .assist-menu button.on small { color: var(--ink); }
 /* 配方菜单：左下角向上展开（fixed 定位不依赖祖先锚点），两列 14 格 */
 .tyre-menu { position: fixed; flex-direction: row; flex-wrap: wrap; width: 252px; gap: 3px; }
 .tyre-menu .am-head { width: 100%; }
-.tyre-menu button { flex: 1 0 45%; justify-content: flex-start; min-height: 30px; }
-.assist-menu .am-foot { width: 100%; padding: 3px 9px 1px; font: 600 9px var(--mono); color: var(--dim); letter-spacing: .04em; }
+.tyre-menu button { flex: 1 0 45%; justify-content: flex-start; }
+.assist-menu .am-foot { width: 100%; padding: 3px 9px 1px; font: 600 9px var(--mono); color: var(--paper-dim); letter-spacing: .04em; }
 kbd { display: inline-block; border: 1px solid currentColor; padding: 2px 5px; min-width: 21px; text-align: center; font: 700 10px/1.35 var(--mono); }
 .quick-flyout, .panel, .card {
   color-scheme: light;
@@ -955,7 +955,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
       </section>
       <section class="quick-flyout hidden" id="quick-info" aria-labelledby="quick-info-title" tabindex="-1">
         <header><h2 id="quick-info-title" data-i18n="fly.spec">技术参数</h2><button class="quick-close" data-action="close-flyout" data-i18n-aria="fly.spec.close" aria-label="关闭技术参数">×</button></header>
-        <div class="spec-scroll">
+        <div class="spec-scroll" tabindex="-1" aria-labelledby="spec-name" role="region">
           <h3 id="spec-name"></h3>
           <dl class="spec-overview" id="spec-overview"></dl>
           <p class="spec-note" data-i18n="spec.accelNote">加速测试条件为平路、全油门、驾驶辅助开启。</p>

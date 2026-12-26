@@ -24,3 +24,5 @@ body.sailing #ui { opacity: 0; }
   #ferry-board { bottom: auto; top: 37%; font-size: 13px; padding: 8px 10px; }
 }
 @media (pointer: coarse) { #ferry-board kbd { display: none; } }
+#ferry-board, #ferry-skip { min-height:var(--menu-control); max-width:90vw; }
+body.using-pad #ferry-board { width:max-content; }
