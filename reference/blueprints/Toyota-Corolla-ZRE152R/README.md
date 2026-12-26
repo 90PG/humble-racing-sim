@@ -8,6 +8,14 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · 未收录俯视图
 
+## 车尾与悬长
+
+侧视按轴距 2600 mm、正后视按车宽 1760 mm 等比缩放，前后悬估为 920 / 1020 mm。灯眉与腰线相接，后窗下沿接平整的行李厢盖，后杠在灯下单独收折。该次复核的车身为 460 面，轮组另计。
+
+家用轿车沿用存档键 `sedan05`。外形、轮距和轮组采用 2008 年澳规 Corolla Ascent 1.8 4AT 的尺寸，轮罩造型简化。游戏保留 129 PS、1150 kg 和 0.307 m 有效滚动半径。澳规目录的实车功率为 100 kW，整备质量为 1270 kg。
+
+[车尾局部](checks/corolla-tail.png) · [三视叠图](checks/corolla-orthographic.png)
+
 ## 图源
 
 - [source-corolla-2007.gif](source-corolla-2007.gif) · 462 × 79 px · [出处](https://www.the-blueprints.com/blueprints/cars/toyota/23309/view/toyota_corolla_sedan_2007/) · 正视 · 侧视 · 后视

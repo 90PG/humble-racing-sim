@@ -66,6 +66,14 @@ DHT 作为[本田原厂铝制附件](https://hondanews.com/en-US/releases/releas
 
 硬顶延续风挡和侧窗接缝，后窗向前包住两侧。立柱后脚在两轴中点后方约 1024 mm，比软顶排水槽外端靠前约 137 mm。这个落点按实车斜照与装配图估计。立柱外板保持共面，内侧有独立深色包边，座舱后搁板内衬一直连到后窗下缘。以 78°、126° 和银漆侧光 115° 检查透色、尖角及反光。
 
+## 开篷联合复核
+
+旧版合图的橙线为线稿，蓝线为游戏网格。侧视按轴距等比缩放，对齐两轴中点和接地线。正、后视按裸车宽缩放。
+
+旧版合图中，侧视前后轮心横坐标约为 135.5 / 518 px，正、后视不含镜车宽约为 287 / 286 px。
+
+[前灯与前杠同色对比](checks/s2000-mx5-lamps.png) · [后轮至尾灯改前改后](checks/s2000-mx5-tail.png) · [线稿叠图](checks/s2000-mx5-overlay.png)
+
 ## 复核与导出
 
 [Blender 脚本](docs/model.py) · [本地场景](docs/AP1.blend) · [车身网格](../../../src/js/simulation/vehicle-dynamics/s2000-mesh.mjs) · [车顶机构](../../../src/js/presentation/three-renderer/s2000-top.mjs) · [回归测试](../../../tests/s2000-body.test.mjs)

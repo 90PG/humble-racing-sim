@@ -158,3 +158,11 @@ MSR 压缩与回弹阻尼分别取基准的 0.88 和 1.12 倍。避震器运动�
 [建模脚本](docs/model.py)在独立的 [ND1 / ND2](docs/nd12.blend) 和 [ND3](docs/nd.blend) 场景中按米对齐底图。导出为游戏坐标 (X,Z,−Y)，[索引网格](../../../src/js/simulation/vehicle-dynamics/nd-mesh.mjs)按毫米记录。对照页按装配网格统计车身三角面，包含内衬、底板、座椅、风挡、镜壳、镜面与防滚架，不含驾驶员、车轮。提交 `e3fa2a2` 时的车身为 704 个三角面。加入收纳槽并简化行李厢盖后，车身为 716 面，装配顶篷后开篷 906 面、闭篷 920 面。厢盖中间为一块平面，两侧各沿一道纵向折边收向尾灯。见[软顶与 RF 同机位对照](../Mazda-MX-5-ND-RF/checks/model-lid.png)。
 
 先用[软顶动作采样脚本](docs/roof-motion.mjs)将游戏机构写入输出目录的 `nd-cloth.json`。工作区建模按项目 Blender 审批流程执行，[形态键导入脚本](docs/cloth_animation.py)读取该文件。先检查独立输出下的 `nd/`，再同步工程与网格。仅复核固定车身时，用[装配脚本](../Toyota-GR86/docs/assembly.mjs) 向同一工作目录的 `game/` 导出八款车，运行 [检查脚本](docs/checks.py) 复测。脚本接受工作目录和 `draft` 或 `game`，工作目录下的 `out/nd/` 存放 Blender 导出。可另传改动前保存的旧版装配 JSON 来更新新旧对比。检查脚本依赖 NumPy、Pillow 和 PyMuPDF。[对照页打包脚本](docs/compare.py)从同一工作目录读取装配数据，默认保留旧车身快照。
+
+## 开篷联合复核
+
+这组开篷对照中，软顶车身 716 面，固定密封边 2 面，收纳后保留 188 面，合篷增加 14 面侧窗。开篷和闭篷分别为 906 和 920 面。新旧叠图裁切不同，另裁侧视图的轮心横坐标为 249 / 872 px。
+
+旧版合图中，侧视前后轮心横坐标约为 1166.5 / 1789.5 px，正、后视不含镜车宽约为 468 / 468 px。
+
+[前灯与前杠同色对比](../Honda-S2000-AP1/checks/s2000-mx5-lamps.png) · [后轮至尾灯改前改后](../Honda-S2000-AP1/checks/s2000-mx5-tail.png) · [线稿叠图](../Honda-S2000-AP1/checks/s2000-mx5-overlay.png)

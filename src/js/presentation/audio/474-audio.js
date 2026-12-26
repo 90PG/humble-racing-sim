@@ -62,6 +62,7 @@ const ENGINE_SOUND={
   ep3:roadSound(1.07,.94,232,846,.218,{cam:6000}),
   ep3fl:roadSound(1.07,.94,232,846,.218,{cam:6000}),
   fd2:roadSound(1.1,.97,238,858,.214,{cam:5800}),
+  fl5:roadSound(1.13,1.02,186,506,.235,{turbo:[1500,2600]}),
   dc5:roadSound(1.08,.93,234,842,.219,{cam:6000}),
   dc5fl:roadSound(1.08,.93,234,842,.219,{cam:6000}),
   dc5s:roadSound(1.14,1.02,218,768,.232),

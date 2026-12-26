@@ -8,6 +8,14 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · 未收录俯视图
 
+## 三视图复核
+
+用 2019 年 L1H1 客版图定位 2020 年货版共用的短车头、轮拱和车顶。短机盖沿灯眉接入 A 柱，货版封闭后侧窗，保留尾门玻璃。
+
+前悬 / 后悬为 950 / 1105 mm。该次复核的车身为 518 面，轮组另计。叠图中蓝线为车壳，青线为玻璃，橙、红分别为前灯和尾灯。
+
+[侧面修改前后](../Toyota-Hilux-GUN126R/checks/toyota-utility-profiles.png) · [Hilux 和 H300 三视叠图](../Toyota-Hilux-GUN126R/checks/hilux-hiace-overlay.png)
+
 ## 图源
 
 - [source-h300-2019.png](source-h300-2019.png) · 448 × 448 px · [出处](https://getoutlines.com/vector-drawings/28751/2019-toyota-hiace-drawings) · 正视 · 侧视 · 后视

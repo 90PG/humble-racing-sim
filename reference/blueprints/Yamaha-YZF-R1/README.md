@@ -8,6 +8,10 @@
 
 标有「模型」的图由游戏当前网格正交投影生成，仅用于查看现状。对应视角尚缺外部图纸，不能据此校准实车。
 
+## 动力与标定
+
+YZF-R1 为 2026 日规标准版，按[雅马哈规格数据库](https://www.yamaha-motor.co.jp/mc/spec-data/spec_compare_db_20260115.json)中括注取 201 kg、855 mm 座高和 190 后胎。997 cc 十字曲轴四缸，147 kW / 13500 rpm，113 N·m / 11500 rpm，初级、末级和六挡齿比按原表，游戏限速 299 km/h。前轮使用 320 mm 双盘，卡钳固定在前叉下端，盘随轮转动。
+
 ## 图源
 
 [车型资料](https://www.yamaha-motor.co.jp/mc/lineup/yzf-r1/spec.html) · [返回索引](../README.md)

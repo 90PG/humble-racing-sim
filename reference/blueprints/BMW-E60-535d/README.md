@@ -6,6 +6,10 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 灯罩轮廓
+
+[同代车型照片](https://www.carsensor.net/catalog/bmw/5_series/F003/)用于核对灯罩边界。欧规改款版每侧一片前灯，从保险杠转到翼子板，外角向上挑起。
+
 ## 图源
 
 - [source-6705.gif](source-6705.gif) · [来源](https://getoutlines.com/blueprints/6705/2007-bmw-5-series-e60-sedan-blueprints)

@@ -46,3 +46,9 @@ node --test tests/nz-commercial-passengers.test.mjs tests/vehicle-dimensions.tes
 ```
 
 [返回车型索引](../README.md)
+
+## 动力与质量
+
+Sprinter 原厂 2.143 L OM651 规格为 95 kW / 305 N·m，使用 7 挡自动变速箱。游戏房车空车质量 3050 kg 包括改装设备估计。
+
+[新西兰实车照片与配置说明](../../nz-commercial/README.md#房车)

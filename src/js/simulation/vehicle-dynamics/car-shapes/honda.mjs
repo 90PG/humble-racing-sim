@@ -7,6 +7,7 @@ import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
 import {civicEk9Shape} from '../ek9-variants.mjs';
 import {ep3Shape,ep3flShape} from '../ep3-mesh.mjs';
 import {fd2Mesh,fd2Roofline,fd2SideGlass} from '../fd2-mesh.mjs';
+import {fl5Mesh,fl5Roofline,fl5SideGlass} from '../fl5-mesh.mjs';
 import {crvMesh,crvRoofline,crvSideGlass} from '../crv-mesh.mjs';
 import {notchbackPlan} from './shared.mjs';
 
@@ -53,6 +54,16 @@ export default {
     cabin:[[.88568,.811306,-1.66,1.08,.824129,1.03364],[1.381016,.611606,-.575,-.079,.61727,1.400747]],
     windscreen:[.907,.704,1.33,1.43,.635,.37],
     headCenter:[.59,.61,2.00025],rearIndicator:[.724,.786,-2.09032]
+  },
+  // 2022 日规五门 Type R。两侧轮拱外扩，黑色原厂翼与两支座整体拆装。
+  fl5:{
+    mesh:fl5Mesh,roofline:fl5Roofline,sideGlass:fl5SideGlass,
+    blackWing:true,blackMirrors:true,rimColor:0x262b32,archLiners:true,sill:.125,frontSill:.178,
+    paintRoughness:.46,headIntensity:.45,
+    body:[[-2.2875,0,.574],[-1.3675,.945,.889615],[1.3675,.945,.840385],[2.3075,0,.497]],
+    cabin:[[.90534,.787424,-1.66,.87,.69671,.95088],[1.405,.544,-.68,-.09,.542,1.382]],
+    windscreen:[.933,.738,1.19,1.405,.65,.37],
+    headCenter:[.6,.655,2.07394],rearIndicator:[.721,.855,-2.07032]
   },
   // 1999 日规 AP1，开篷四视图 https://www.the-blueprints.com/blueprints/cars/honda/395/view/honda_s2000/
   cl7:{

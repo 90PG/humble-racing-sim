@@ -63,6 +63,7 @@ const VEHICLE_FACES={
   ep3:          {layout:'triple',speed:180,tach:9,whiteTach:true,accent:'#fa5346',needle:'#d62822',ring:'steel'},
   ep3fl:        {layout:'triple',speed:180,tach:9,whiteTach:true,accent:'#fa5346',needle:'#d62822',ring:'steel'},
   fd2:          {layout:'multiplex',tach:9,accent:'#ff4142',needle:'#ff3539',italic:true},
+  fl5:          {layout:'typeR',speed:320,tach:8,accent:'#ff344b',ink:'#f4f7ff'},
   ek9:          {layout:'twin',speed:180,tach:10,accent:'#ffc76c',ink:'#ffd19b',needle:'#ffd140',start:-132,italic:true},
   ek9race:          {layout:'twin',speed:180,tach:10,accent:'#ffc76c',ink:'#ffd19b',needle:'#ffd140',start:-132,italic:true},
   ek9fl:          {layout:'twin',speed:180,tach:10,accent:'#ffc76c',ink:'#ffd19b',needle:'#ffd140',start:-132,italic:true},
@@ -378,9 +379,33 @@ function vehicleInstrumentFace(face,spec,compact=false){
     return s+velocity(180,60,57)+gear(143,104,28)+revs(201,106);
   }
 
+  // FL5 +R. Keep the gear in the centre and use the same sloped rev bar
+  // on the narrow display. Tick positions follow the length of the stroke.
+  function typeR(){
+    const w=compact?210:360,h=compact?80:132;
+    const scale=w/360,at=graduatedCurve(t=>[scale*(12+t*336),scale*(17+29*Math.max(0,1-5*t)**2)]);
+    const bar=Array.from({length:41},(_,i)=>(i?'L':'M')+at(i/40)).join('');
+    let s=rect(0,0,w,h,'#0b1321',6)+path(bar,track,scale*12)+progress('rpmArc',bar,ink,scale*12,tach*1000);
+    s+=path(bar,accent,scale*12,`stroke-dasharray="0 ${100*zone/tach} 100 0" pathLength="100" opacity=".72"`);
+    for(let i=0;i<=tach*5;i++){
+      const t=i/(tach*5),major=i%5===0;
+      s+=path('M'+at(t,scale*(major?-6:2))+'L'+at(t,scale*6),dark,major?1.4:.8);
+      if(major&&!compact){
+        const [x,y]=at(t,21);
+        s+=text(x,y,13,i/5,i/5>=zone?accent:ink);
+      }
+    }
+    s+='<g transform="scale('+scale+')">'+path('M12 110H119L142 125H218L241 110H348',accent,2)+
+      '<g class="meter-gear">'+rect(146,50,68,70,'#1b1d30',6)+number('gear',180,108,65)+'</g>'+
+      number('rpm',66,87,compact?32:27)+text(66,103,compact?15:11,'RPM',sub)+
+      number('speed',290,86,compact?53:46)+text(290,103,compact?15:12,'km/h',sub)+'</g>';
+    return s;
+  }
+
   // Compact instruments use one numeric readout per value. Keep the dial
   // or bar characteristic of the model, with fewer minor markings.
   function smallFace(){
+    if(layout==='typeR')return typeR();
     const digital=['arc','lcd','inverse','aqua','prius'].includes(layout);
     const light=layout==='lcd'||layout==='roundLcd';
     const fg=light?dark:digital?accent:ink;
@@ -440,6 +465,7 @@ function vehicleInstrumentFace(face,spec,compact=false){
   if(compact)return `<svg viewBox="0 0 210 80" text-anchor="middle" aria-hidden="true">${smallFace()}</svg>`;
   let art;
   switch(layout){
+    case 'typeR':art=typeR();break;
     case 'multiplex':
       art=path('M84 36L112 7H248L276 36',track,4)+number('speed',180,32,38,accent)+text(235,31,11,'km/h')+
         dial('tach',180,96,55,{start:-100,end:100,ring:'open',units:false})+

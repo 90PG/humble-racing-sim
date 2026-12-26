@@ -416,6 +416,13 @@ export const CAR_PAINTS={
     paint('vivid-blue','Vivid Blue Pearl','鲜蓝珍珠','#23569a'),
     paint('super-platinum','Super Platinum Metallic','超级铂金银','#c2c5c8'),
   ]),
+  fl5:model('https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/202209/220901_CIVIC_TYPE_R.pdf#page=8',[
+    paint('championship-white','Championship White','冠军白','#f3efe3',true),
+    paint('sonic-gray','Sonic Gray Pearl','音速灰珍珠','#929da6'),
+    paint('crystal-black','Crystal Black Pearl','水晶黑珍珠','#202329'),
+    paint('flame-red','Flame Red','烈焰红','#ce2031'),
+    paint('racing-blue','Racing Blue Pearl','竞速蓝珍珠','#1673c9'),
+  ]),
   ek9:model('https://www.goo-net-exchange.com/catalog/HONDA__CIVIC_TYPE_R/',[
     paint('championship-white','Championship White','冠军白','#f3efe3',true),
     paint('vogue-silver','Vogue Silver Metallic','时尚银','#b8c0c5'),
@@ -550,7 +557,7 @@ export const CAR_PAINTS={
     paint('midnight-black','Midnight Black','曜黑','#0e0f12'),
   ]),
 
-  a3rally:model('reference/车辆设计规范.md',[
+  a3rally:model('reference/blueprints/Audi-A3-Sportback-Rally/README.md',[
     paint('film-rally-white','Film Rally White','电影拉力白','#f2f4f7',true),
     paint('glacier-white','Glacier White Metallic','冰川白','#e9eceb'),
     paint('tango-red','Tango Red Metallic','探戈红','#ad3331'),

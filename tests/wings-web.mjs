@@ -66,7 +66,7 @@ try{
       assert.equal(result.saved,style);
       assert.ok(result.live,id+' '+style+' live preview off');
       assert.ok(result.panelVisible,id+' '+style+' panel in live preview');
-      const factoryPart=id==='gt86'||id==='dc5s'||id==='gtir'||id==='fd2';
+      const factoryPart=id==='nd'||id==='gt86'||id==='dc5s'||id==='gtir'||id==='fd2'||id==='fl5';
       const moulded=id==='dc5'||id==='dc5fl'||id==='ek9';
       assert.equal(result.attached,style!=='none'&&(style!=='factory'||factoryPart));
       assert.equal(result.shown>0,result.attached,id+' '+style+' wing in live preview');
@@ -122,7 +122,7 @@ try{
           await click('[data-wing-reset]');
           assert.ok(await check(id,'factory')===stock);
         }
-        for(const id of ['dc5','dc5fl','dc5s','ek9','gtir','fd2']){
+        for(const id of ['dc5','dc5fl','dc5s','ek9','gtir','fd2','fl5']){
           await open(id);
           const stock=await check(id,'factory');
           await click('[data-wing-remove]');

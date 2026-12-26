@@ -48,6 +48,16 @@ test('JDM DC5 clusters keep their bottom-zero dials and face colours at both HUD
   }
 });
 
+test('FL5 +R keeps its 8000 rpm bar and 7000 rpm red zone at both HUD sizes',()=>{
+  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  for(const compact of [false,true]){
+    const svg=draw(faces.fl5,CAR_SPECS.fl5,compact);
+    assert.match(svg,/data-reading="rpmArc" data-max="8000"/);
+    assert.match(svg,/stroke-dasharray="0 87\.5 100 0" pathLength="100"/);
+    assert.match(svg,/<g class="meter-gear">.*data-reading="gear"/);
+  }
+});
+
 test('ND fabric and RF models use the local speedometer and the central tach starts vertically',()=>{
   const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
   const ids=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf'];

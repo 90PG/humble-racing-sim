@@ -58,3 +58,7 @@ blender -b --python-exit-code 1 -P reference/blueprints/BMW-G80-M3/docs/model.py
 输出包括内嵌四视图的 `G80.blend`、按材质分组的 `draft.json` 和 [游戏网格模块](../../../src/js/simulation/vehicle-dynamics/g80-mesh.mjs) 的同名文件。游戏组装时加回 10 mm 静态抬升。核对坐标、绕序、材质和投影后再同步模块。
 
 按游戏最终车身网格统计，重建前的占位车为 220 个三角面，重建过程的细分稿为 560 个，当前为 **464 个三角面**，含玻璃、灯组、后视镜、内衬、底板和外饰，不计车轮。独立贴饰之外的主体网格和镜壳闭合。核对 Blender 与游戏输出时，各顶点坐标差小于 0.001 mm。按可选轮组中的最大半径和最大宽度组合检查，车身降低 40 mm 并扫过转向范围时，前后轮最小间隙约为 12.3、13.0 mm。另在车库和昼夜追车视角检查车身折线、玻璃反光及制动灯。
+
+## 原厂轮组依据
+
+BMW M 的[轮胎访谈](https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-tyres.html)用于确认 19/20 英寸轮辋宽度，也列有 18/19 英寸组合。

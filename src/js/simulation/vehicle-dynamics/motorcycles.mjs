@@ -1,7 +1,7 @@
 import {clamp,lerp,smooth} from '../math.mjs';
 
 // Stock specifications for each model. SI units, mass includes a 75 kg rider when
-// moving. See reference/车辆设计规范.md for source dimensions and estimates.
+// moving. See reference/blueprints/车型基准.md and each model's notes for estimates.
 export const motorcycles={
   r1:{length:2.055,width:.690,height:1.165,base:1.405,seat:.855,clearance:.13,kerb:201,
     front:[120,70,17],rear:[190,55,17],lean:56,rim:0x234bba,rate:12,sport:true,barY:.929},

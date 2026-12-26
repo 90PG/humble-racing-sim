@@ -79,6 +79,8 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 
+搜索 `FL5` 或 `K20C` 可选[本田思域 Type R 五门版](reference/blueprints/Honda-Civic-FL5/README.md)。2022 年日规，前驱六挡手动，330 PS、420 N·m。默认冠军白，可拆原厂高翼。在「仪表盘」选择「个性」可用 +R 式横向转速条。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=fl5&drive=manual&autostart=1&imagery=0)。
+
 搜索 `GRS184` 或 `184皇冠` 可选[丰田 Crown Athlete G Package](reference/blueprints/Toyota-Crown-Athlete-GRS184/README.md)。2005 年日规，3.5 L V6、315 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=grs184&drive=manual&autostart=1&imagery=0)。
 
 搜索 `Majesta 186`、`UZS186` 或 `皇冠` 可选[丰田 Crown Majesta C-type](reference/blueprints/Toyota-Crown-Majesta-S180/README.md)。2004 年日规，4.3 L V8、280 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=majesta04&drive=manual&autostart=1&imagery=0)。
@@ -103,7 +105,7 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 
-[车辆设计规范](reference/车辆设计规范.md)列出已登记原型的尺寸与资料、整片侧窗规则、前后轮组以及改装限制。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
+[车辆设计规范](reference/车辆设计规范.md)说明建模分档、车窗画法、装配和改装限制。[车型基准表](reference/blueprints/车型基准.md)列出各版本的尺寸、资料和前后轮组。进入「车库 · 自定义」可调整轮毂直径、前后胎规、轮辋宽度、轮面和颜色。每台车可选专属原厂 A 至 D 四款、7 个品牌代称下的 18 款改装轮毂和 6 款通用轮毂。点车轮可放大，左右箭头可切换款式。BMW E90 335i M-sport 的原厂 A 采用 18 英寸星形十五辐。轮组按车型保存，改装不影响道路上的同款 NPC。
 
 <a id="wellington-road-room"></a>
 
@@ -139,7 +141,7 @@ NPC 从车库的已登记原型中抽取，与玩家共用车身和车轮。新�
 
 本地构建后，可用 Playwright 运行 `SITE=http://127.0.0.1:8137 node tests/nz-highways-web.mjs` 复测 SH1、SH2 路段。脚本在关闭车流的环境下检查实际到达、越界、碰撞、侧滑、离地和复位。可指定路段名，例如 `napier transmission`，用 `FLEET=mt03,monkey125,mc22` 选车，用 `MODES=dry,wet,rain,snow` 选择干地、湿地、旧胎途中遇雨或积雪，用 `LEVELS=0,1,2,3` 对比手动辅助档位。
 
-附近 NPC 靠左行驶，按地图中的车道、限速、转向限制、信号灯和停让标志行驶，限速缺失时按道路等级估算。各车还受游戏车型速度上限约束（原木车 89、奶罐车 85、运畜车、厢式货车和房车 90、中巴 80、农场拖拉机 25 km/h）。[车辆设计规范](reference/车辆设计规范.md)列出底盘、尺寸、配胎和资料来源。车流根据路线和时段分配车型，原木车与运畜车走乡村，厢式货车集中在城市干道，奶罐车在清晨乡村班次出没，房车偏爱旅游公路，拖拉机只从乡村支路出发。巴士按[游戏模拟班表](src/js/world/road-network/traffic-schedule.mjs) 在两端站点间定时发班（高峰约 10 分钟、平峰 20 分钟、晚间 30 分钟），沿走向约每 480 m 设站。班距参考当地线路，游戏没有接入运营商逐班到站数据。远处行程只做简化推进。安装新版游戏时需同步更新 `maps/nz-streets.gz`，可只运行 `streets --offline`。使用 `node --test tests/nz-pilot.test.mjs tests/nz-passing.test.mjs tests/nz-traffic.test.mjs tests/nz-streets.test.mjs tests/vehicle-windows.test.mjs` 检查驾驶与车型。启动本地站后，安装了 Playwright 和 Chrome 的机器可运行 `python3 tests/nz-traffic-web.py --drive --seconds 300` 检查九个地点、车流开关和移动端布局。
+附近 NPC 靠左行驶，按地图中的车道、限速、转向限制、信号灯和停让标志行驶，限速缺失时按道路等级估算。各车还受游戏车型速度上限约束（原木车 89、奶罐车 85、运畜车、厢式货车和房车 90、中巴 80、农场拖拉机 25 km/h）。[车型基准表](reference/blueprints/车型基准.md)列出底盘、尺寸、配胎和资料来源。车流根据路线和时段分配车型，原木车与运畜车走乡村，厢式货车集中在城市干道，奶罐车在清晨乡村班次出没，房车偏爱旅游公路，拖拉机只从乡村支路出发。巴士按[游戏模拟班表](src/js/world/road-network/traffic-schedule.mjs) 在两端站点间定时发班（高峰约 10 分钟、平峰 20 分钟、晚间 30 分钟），沿走向约每 480 m 设站。班距参考当地线路，游戏没有接入运营商逐班到站数据。远处行程只做简化推进。安装新版游戏时需同步更新 `maps/nz-streets.gz`，可只运行 `streets --offline`。使用 `node --test tests/nz-pilot.test.mjs tests/nz-passing.test.mjs tests/nz-traffic.test.mjs tests/nz-streets.test.mjs tests/vehicle-windows.test.mjs` 检查驾驶与车型。启动本地站后，安装了 Playwright 和 Chrome 的机器可运行 `python3 tests/nz-traffic-web.py --drive --seconds 300` 检查九个地点、车流开关和移动端布局。
 
 实机测试使用 [驾驶基准脚本](tests/nz-drive-bench.mjs)。在临时目录安装 Playwright 和完整版 Chromium，脚本单独运行并只监听本机。下面的命令从项目根目录运行，每组行驶 60 秒，输出帧时间、车辆数量、碰撞、地图加载耗时、渲染调用和截图。设置 `IMAGERY=1` 会访问游戏使用的卫星图服务，省略它可在离线条件下复测。基准脚本默认固定画质。添加 `ADAPTIVE=1` 可以测试游戏默认的自动画质，连续出现慢帧时会先降低 3D 渲染分辨率，HUD 和车流数量不受影响。远景卫星图使用循环纹理，连续行驶中只更新变化的图幅，每帧最多上传一块 256 × 256 的远景贴图。可用 `PROFILE=1` 记录耗时超过 3 毫秒的 WebGL 调用。
 

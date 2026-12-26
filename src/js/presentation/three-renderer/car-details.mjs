@@ -337,6 +337,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'ep3':
     case 'ep3fl':
     case 'fd2':
+    case 'fl5':
     case 'grs184':
     case 'majesta04':
     case 'ek9':

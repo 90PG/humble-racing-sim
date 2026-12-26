@@ -10,7 +10,7 @@ export default {
     windscreen:[1.11,.72,1.165,1.685],roofline:rav4Roofline,sideGlass:rav4SideGlass,
     headCenter:[.62,.83,2.0844],rearIndicator:[.717,1.09,-2.166945]
   },
-  // 三视图坐标和实车尺寸见 reference/车辆设计规范.md。轮轴中点为纵向原点。
+  // 三视图坐标和实车尺寸见 reference/blueprints/Toyota-RAV4-2016/README.md。轮轴中点为纵向原点。
   // 1993 年 5 月日规 JZA80 RZ，原厂选装尾翼。https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SUPRA/199305/1000910/
   // https://drawingdatabase.com/wp-content/uploads/2015/07/Supra_MkIV.jpg
 };

@@ -16,6 +16,16 @@
 - 侧视分图轮心 x 约为 492、1891 px，前后端约为 67、2239 px。按 2390 mm 轴距折算全长约 3711 mm，比本车目录值 3765 mm 短约 54 mm。前后轮外径相近，未见明显近大远小。需另核两端悬长，不能把差异直接归因于透视。
 - 俯视分图取自另一文件。车长约 1075 px，不含镜的车身宽约 493 px。按本车车长折算约 1727 mm，与目录车宽 1695 mm 有差异。待同版本尺寸图复核，不据此判定毫米级截面偏差。
 
+## 旧图复核记录
+
+**投影待核。** 旧图对照仅用于追溯，不能据此验收。重做前需先核实对应版本的正投影。
+
+日规版本使用 1.6 L M16A、五速手动和 16 英寸轮组。按运动版实车调整前后杠、侧裙和车顶尾翼，前悬比普通版长 10 mm。原图按轴距 2390 mm、车宽 1695 mm 缩放，前悬 / 后悬取 755 / 620 mm。该次复核的车身为 492 面，轮组另计。前、中、后三段最大半宽偏差分别为 12.9、10.0、14.4 mm。
+
+与普通版共用五门座舱、灯组与玻璃边界，详见[普通版旧图记录](../Suzuki-Swift-ZC21S/README.md#旧图复核记录)。
+
+[两款 Swift 三视叠图](../Suzuki-Swift-ZC21S/checks/swift-orthographic.png) · [整车俯视对比](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [机盖](../Suzuki-Swift-ZC21S/checks/swift-front-profile.png) · [正面轮廓](../Suzuki-Swift-ZC21S/checks/swift-front-comparison.png) · [门板](../Suzuki-Swift-ZC21S/checks/swift-door-comparison.png) · [前灯](../Suzuki-Swift-ZC21S/checks/swift-front-orthographic.png)
+
 ## 图源
 
 - [source-swift-2007.png](source-swift-2007.png) · 2465 × 2346 px · [出处](https://drawingdatabase.com/suzuki-swift-2007/) · 正视 · 侧视 · 后视

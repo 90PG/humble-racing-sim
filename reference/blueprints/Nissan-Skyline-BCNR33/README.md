@@ -6,6 +6,14 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 三视图联合复核
+
+取第二套高分辨率线稿，与 1995 年双门图交叉核对。保留窄前灯、深色前唇、近等大的双圆尾灯和平直高翼。灯面内收，牌照移到下方保险杠。 用 `rearProfile.followShoulder` 将腰线上下两块侧板分别接到后围。
+
+侧视图前后轮心横坐标约 282 / 1025 px，正、后视车宽约 508 / 508 px。前悬 / 后悬为 949 / 1006 mm。该次复核的车身为 496 面，轮组另计。
+
+[正、侧、后线稿叠图](../Toyota-Supra-JZA80/checks/a80-jzx100-r33-w211-overlay.png) · [车尾修正前后对比](../Toyota-Supra-JZA80/checks/a80-jzx100-r33-w211-tail.png)
+
 ## 图源
 
 - [source-r33-1996.gif](source-r33-1996.gif) · 1316 × 1340 px · [出处](https://getoutlines.com/blueprints/7196/1996-nissan-skyline-r33-gt-r-coupe-blueprints) · 正视 · 侧视 · 后视 · 俯视

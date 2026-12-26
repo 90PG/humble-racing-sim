@@ -115,3 +115,9 @@ Blender 场景以米为单位，地面为 Z=0，车头朝 −Y。含后视镜的
     node --test tests/wheel-fitment.test.mjs tests/traffic-body.test.mjs
 
 [Playwright 轮组测试](../../../tests/wheels-web.mjs) 覆盖车库改装、存档重载、还原和上路。另在白天和夜间追车视角检查尾灯，确认制动时左右灯面亮度一起提高。
+
+## 装配基准
+
+车顶局部高度 1406 mm，装配时车壳抬升 15 mm。车身纵向范围为 −2385 至 +2135 mm，最大半宽 908.5 mm。[同期日规 335i M-sport](https://www.carsensor.net/catalog/bmw/3_series/F003/M002G031/)标为 4.53 × 1.82 × 1.43 m，与欧规口径不同。
+
+[BMW 3 系四门版手册第 28、30 页](https://www.auto-brochures.com/makes/BMW/3%20Series/BMW_US%203SeriesSedan_2011.pdf#page=28)用于核对 M Sport 套装和 18 英寸 星形十五辐轮组，前 8J 配 225/40 R18，后 8.5J 配 255/35 R18。轮面由五组双辐和组间五根细辐组成。该手册对应改款后车型，仅作轮组参考。原厂前后轮外径为 637.2 / 635.7 mm。改用 225/35 R19 和 255/30 R19 后为 640.1 / 635.6 mm。

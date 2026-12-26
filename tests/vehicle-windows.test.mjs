@@ -105,7 +105,7 @@ test('E46 coupe side glass follows the low sill and carries past the rear hub',(
   }
 });
 
-for(const id of ['hybrid12','nhw20','liftback10','city13','zc31s','fit01','fit08','fit14','fit20','dc5','dc5fl','dc5s','ek9','ep3','ep3fl','fd2','sq7','x7g07','e46330ci','e46330cd','cayman98727','cayman987','grs184','majesta04','taycan','f60jcw','eg6','broncoraptor','utility16','crv','prado14','x6mf96','m3g80','e82135i','e87120i','gt86','gr86','gt93','r32','r34','r35','c6z06','a3rally','vipervx','rx8','gryaris','gtir','evo3','gti7','golf7r','focusrs','wrxsti','wrx','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['hybrid12','nhw20','liftback10','city13','zc31s','fit01','fit08','fit14','fit20','dc5','dc5fl','dc5s','ek9','ep3','ep3fl','fd2','fl5','sq7','x7g07','e46330ci','e46330cd','cayman98727','cayman987','grs184','majesta04','taycan','f60jcw','eg6','broncoraptor','utility16','crv','prado14','x6mf96','m3g80','e82135i','e87120i','gt86','gr86','gt93','r32','r34','r35','c6z06','a3rally','vipervx','rx8','gryaris','gtir','evo3','gti7','golf7r','focusrs','wrxsti','wrx','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const screen=windscreenVertices(p,n);
   const normals=new Map();
@@ -126,6 +126,26 @@ function glassProbe(id){
     return hit.point;
   };
 }
+
+test('FL5 side glass rises over the rear door and stops before the black C-pillar garnish',()=>{
+  const {fl5}=CAR_SHAPES;
+  const pane=glazing(fl5),ray=new T.Raycaster();
+  // Intersections with the upper and lower outlines in the side elevation (mm).
+  const cuts=[[0,952,1327],[-680,960,1317],[-960,963,1273],[-1240,975,1198],[-1400,1022,1143]];
+  for(const side of [-1,1]){
+    const glazed=(z,h)=>{
+      ray.set(new T.Vector3(side*2,h/1000,z/1000),new T.Vector3(-side,0,0));
+      return ray.intersectObject(pane).length>0;
+    };
+    for(const [z,low,high] of cuts){
+      assert.ok(!glazed(z,low-6)&&glazed(z,low+6),'FL5 sill '+[side,z]);
+      assert.ok(glazed(z,high-6)&&!glazed(z,high+6),'FL5 arch '+[side,z]);
+    }
+    assert.ok(glazed(-1460,1060)&&!glazed(-1560,1060));
+    const {xyz,accent}=fl5.mesh;
+    assert.ok(accent.some(i=>side*xyz[3*i]>600&&xyz[3*i+1]===1048&&xyz[3*i+2]===-1676));
+  }
+});
 
 test('EP3 windscreen spans the centre and sweeps back towards both A-pillars',()=>{
   const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);

@@ -48,7 +48,7 @@ test('each selectable model is classified and every control has a localized labe
   // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
   assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
-  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','dc5fl','dc5s','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
+  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','dc5fl','dc5s','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
   assert.equal(counts.make.bike, undefined);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
   assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
@@ -113,6 +113,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['Dodge Viper VX I','vipervx'], ['蝰蛇','vipervx'], ['SRT Viper','vipervx'],
       ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9 RX', 'ek9rx'], ['FD2R', 'fd2'],
+      ['FL5', 'fl5'], ['6BA-FL5', 'fl5'], ['K20C', 'fl5'], ['FL5 Type R', 'fl5'],
       ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['Crown Athlete','grs184'], ['GRS184','grs184'], ['184皇冠','grs184'],
       ['CRV','crv'], ['CR-V','crv'], ['本田CRV','crv'], ['思威','crv'], ['RM4','crv'],
       ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
@@ -170,7 +171,7 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'EP3'})),['ep3','ep3fl']);
     assert.deepEqual(ids(browse({query:'EP3 2001'})),['ep3']);
     assert.deepEqual(ids(browse({query:'EP3 2004'})),['ep3fl']);
-    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2']);
+    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5']);
     assert.deepEqual(ids(browse({query:'飞度'})), ['fit08','fit14','fit01','fit20']);
     assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
     assert.deepEqual(ids(browse({query:'Fit 1.5L',engine:'na'})), ['fit08','fit14','fit01','fit20']);
@@ -261,7 +262,7 @@ test('stock SQ7 reaches its diesel torque and power plateaus at the rated speeds
 test('production road cars deliver their rated output at the crank and retain their stock driveline', async () => {
   const {game} = await garage();
   const {CAR_SPECS, engineTorque, totalGearRatio} = game.simulation;
-  // Market and trim references in 车辆设计规范.md. PS is metric horsepower.
+  // Market and trim references in reference/blueprints/车型基准.md. PS is metric horsepower.
   for (const [id, kg, drive, gears, ps, peakRpm, nm, torqueRpm] of [
     ['vipervx',1556,'rwd',6,649,6200,814,5000],
     ['fit01',1000,'fwd',5,110,5800,143,4800],
@@ -318,6 +319,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['ep3',1190,'fwd',6,215,8000,202,7000],
     ['ep3fl',1190,'fwd',6,215,8000,202,7000],
     ['fd2',1270,'fwd',6,225,8000,215,6100],
+    ['fl5',1430,'fwd',6,330,6500,420,2600],
     ['dc5',1180,'fwd',6,220,8000,206,7000],
     ['dc5fl',1190,'fwd',6,220,8000,206,7000],
     ['dc5s',1200,'fwd',5,160,6500,191,4000],
@@ -340,6 +342,20 @@ test('production road cars deliver their rated output at the crank and retain th
       assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
     }
   }
+});
+
+test('2022 FL5 uses the JDM K20C plateau, close-ratio manual and front LSD', async () => {
+  const {game,browse,peaks}=await garage();
+  const {CAR_SPECS:{fl5:sp},engineTorque,totalGearRatio}=game.simulation;
+  assert.deepEqual(ids(browse({make:'honda',body:'hatch',drive:'fwd',engine:'turbo',query:'FL5'})),['fl5']);
+  assert.deepEqual(peaks(sp),{tQ:420,tR:2600,pKw:243,ps:330,pR:6500});
+  for(const rpm of [2600,3250,4000])assert.equal(engineTorque(rpm,sp),420);
+  for(const [i,ratio] of [3.625,2.115,1.529,1.125,.911,.734].entries()){
+    assert.equal(totalGearRatio(sp,i+1),ratio*3.842);
+  }
+  assert.equal(totalGearRatio(sp,-1),3.757*3.842);
+  assert.equal(sp.topSpeed*3.6,180);
+  assert.ok(sp.diff.front.lock>0&&!sp.diff.rear);
 });
 
 test('Focus RS Mk3 uses both MMT6 final drives and the sustained EcoBoost curve', async () => {
@@ -578,7 +594,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 80);
+  assert.equal(regions[0].items.length, 81);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);

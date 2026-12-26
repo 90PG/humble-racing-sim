@@ -96,3 +96,7 @@ node "$va_docs/assembly.mjs" "$va_work/game"
 python3 "$va_docs/checks.py" "$va_work" game
 python3 "$va_docs/lamp-review.py"
 ```
+
+## 尾翼互换
+
+两款 VA 共用完整厢盖。Type S 高翼为 60 面，可换装 S4 的 20 面低尾唇。拆下翼面和支座后保留厢盖漆面。

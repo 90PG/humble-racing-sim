@@ -30,3 +30,9 @@ blender --background --factory-startup --python-exit-code 1 --python reference/b
 ```
 
 [返回车型索引](../README.md)
+
+## 动力与质量
+
+Enviro200 采用规格表中的 4.5 L 四缸 210 PS 选项，空车质量按表列范围上端 8400 kg，四挡 DIWA 速比和扭矩采样点为游戏近似。未有出处的质心、制动、悬架及中间扭矩点均为仿真标定。
+
+[新西兰实车照片与配置说明](../../nz-commercial/README.md#公交车)

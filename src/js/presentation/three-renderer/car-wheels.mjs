@@ -23,7 +23,8 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   function vertex(r,a,y,tint,x=0,z=0,paint=1){
     vertices.push(radius*(x+r*Math.cos(a)),y,radius*(z-r*Math.sin(a)));
     // Alpha masks paint so polished lips and hardware can share the draw call.
-    colors.push(tint,tint,tint,paint);
+    if(typeof tint==='number')colors.push(tint,tint,tint,paint);
+    else colors.push(tint.r,tint.g,tint.b,paint);
     return vertices.length/3-1;
   }
   function quad(a,b,c,d){
@@ -153,12 +154,13 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   band(cap-.016,hubY,cap,hubY+.001,.18);
   const cover={n:design.hex?6:20,paint:0};
   if(design.hex)band(0,hubY-.001,cap,hubY-.001,.22);
-  band(0,hubY+.003,cap-.035,hubY+.003,design.capTint??(design.hex?.66:.074),cover);
+  const capTint=design.capColor!=null?new T.Color(design.capColor):design.capTint??(design.hex?.66:.074);
+  band(0,hubY+.003,cap-.035,hubY+.003,capTint,cover);
   band(cap-.035,hubY+.003,cap-.016,hubY,.8,cover);
   if(design.emblem==='H'){
     // Flat inlay on the rotating cap. Vertex colours keep the bright and
     // dark finishes legible at garage size without adding a decal material.
-    const tint=design.capTint<.2?1.85:.12,scale=cap-.035;
+    const tint=design.capColor!=null||design.capTint<.2?1.85:.12,scale=cap-.035;
     const mark=(u,v)=>vertex(0,0,hubY+.0034,tint,-v*scale,-u*scale,0);
     const outline=[[-.61,-.64],[.61,-.64],[.78,-.49],[.85,.45],[.7,.63],[-.7,.63],[-.85,.45],[-.78,-.49]];
     const ring=outline.map(([u,v])=>[mark(u,v),mark(u*.9,v*.88)]);

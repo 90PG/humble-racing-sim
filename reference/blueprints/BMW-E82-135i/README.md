@@ -54,6 +54,14 @@
 
 最大胎宽与半径组合按前轮 27 个转向位置扫掠，降低 0 / 20 / 40 mm 时，前轮最小间隙依次为 28.9 / 20.8 / 12.7 mm，后轮为 48.1 / 37.1 / 23.7 mm。另查车库缩略图、移动光源、左右后斜视、玻璃反光和灯面遮挡。见[车身测试](../../../tests/vehicle-dimensions.test.mjs)和[车窗测试](../../../tests/vehicle-windows.test.mjs)。
 
+## 整车联合复核
+
+[同代双门照片](https://www.carsensor.net/catalog/bmw/1_series_coupe/F001/)用于核对平直灯眉。手册第 21 页标出前后悬与轴距，俯视半图沿中线镜像。后斜视核对短厢盖和内收下沿。下列合图保留整车复核时的版本，后续灯角调整见本页单车对照。
+
+前悬 / 后悬为 751 / 949 mm。该次复核的车身为 498 面，轮组另计。前、中、后三段的最大半宽偏差为 9.4 / 7.4 / 13.4 mm。单侧容差为 20 mm。
+
+[23 个截面与风挡取点](../Honda-Accord-CL7-Euro-R/README.md#联合复核取点) · [俯视对照](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [三视叠图](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-overlay.png) · [灯组正侧视放大](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-lamps.png) · [车尾局部](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-tail.png) · [三厢车尾俯视对比](../BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+
 ## 重建
 
 Blender 场景内嵌四张分图。脚本与 E87 共用，按调用路径选车型。从项目根目录用 Blender 5.0.1 执行以下命令，比较生成的[游戏网格](../../../src/js/simulation/vehicle-dynamics/e82-mesh.mjs)。

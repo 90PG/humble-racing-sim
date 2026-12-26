@@ -297,8 +297,16 @@ async function run(width, height, lang) {
       await page.keyboard.press('Escape');
     }
     await sort(home).selectOption('default');
+    await input(home).fill('FL5 Type R');
+    await result(home,['fl5']);
+    const typeR = home.locator('[data-home-car="fl5"]');
+    assert.match(await typeR.innerText(),/330 PS · 1430 kg/);
+    await click(typeR);
+    assert.equal(await page.evaluate(() => settings.car), 'fl5');
+    await shot('fl5');
+    await click(page.locator('[data-hero="directory"]'));
     await input(home).fill('Civic');
-    await result(home,['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2']);
+    await result(home,['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5']);
     await open(home,'ep3',['ep3','ep3fl']);
     await page.keyboard.press('Escape');
     await click(home.locator('[data-home-car="eg6"]'));

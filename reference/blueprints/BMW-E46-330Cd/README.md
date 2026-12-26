@@ -40,6 +40,14 @@ M Sport 对照图从上到下为正面、后面和侧面。使用下方 330Cd �
 
 横截面参考 [Merc_TV 的 BMW 3 Series Cabriolet MK2 (E46/2C) 2004–2006](https://sketchfab.com/3d-models/bmw-3-series-cabriolet-mk2-e462c-2004-2006-a3a297798c784c289b4c4a6b7a32e8e2)（原署名 szymonpasterczyk734，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。测量使用 [litedash 第 26 号议题](https://github.com/IrvingGuerra/litedash/issues/26)中公开的修改版，按 2725 mm 轴距定标。该版改动过车顶、车轮和前杠外饰，只比较机盖和翼子板的相对高度。双门车身尺寸、灯罩及前杠另按手册和实拍取形。游戏及 Blender 场景均未导入第三方网格或贴图。
 
+## 整车联合复核
+
+[改款后双门照片](https://www.carsensor.net/catalog/bmw/3_series_coupe/F002/)用于核对上扬灯角。[330Cd 斜后方](https://www.kleinanzeigen.de/s-anzeige/bmw-e46-330cd/3600184059-216-9038)和[正后方](https://www.kleinanzeigen.de/s-anzeige/bmw-e46-330cd-m57-coupe/3599652847-216-2090)用于核对 M II 包围、后窗和灯座。选装代码 326 对应取消原厂尾翼。
+
+前悬 / 后悬为 768 / 995 mm。该次复核的车身为 550 面，轮组另计。前、中、后三段的最大半宽偏差为 15.9 / 6.3 / 14.4 mm。单侧容差为 20 mm。
+
+[23 个截面与风挡取点](../Honda-Accord-CL7-Euro-R/README.md#联合复核取点) · [俯视对照](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [三视叠图](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-overlay.png) · [灯组正侧视放大](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-lamps.png) · [车尾局部](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-tail.png) · [三厢车尾俯视对比](../BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+
 ## 图源
 
 - [source-2004-p155.png](source-2004-p155.png) · 1788 × 1263 px · [出处](https://www.bmwsections.com/docs/d.php?file=2004_manual_3_series_coupe) · 正视 · 侧视 · 后视

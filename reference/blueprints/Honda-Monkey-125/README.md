@@ -10,6 +10,10 @@
 
 标有「模型」的图由游戏当前网格正交投影生成，仅用于查看现状。对应视角尚缺外部图纸，不能据此校准实车。
 
+## 动力与标定
+
+本田 Monkey 125 采用日本 8BJ-JB05 规格，123 cc 单缸，整备质量 104 kg，座高 776 mm。最大功率 6.9 kW / 6750 rpm，峰值扭矩 11 N·m / 5500 rpm，五挡。
+
 ## 图源
 
 - [source-mon.gif](source-mon.gif) · [来源](https://drawingdatabase.com/wp-content/uploads/2019/08/Honda_Monkey_125_2018.gif)

@@ -46,3 +46,9 @@ blender -b -t 1 --python-exit-code 1 -P docs/model.py -- /tmp/rav4-export
 前后轮距（mm） | 轮胎 | 轮辋
 --- | --- | ---
 1570 / 1570 | 225/65 R17 · 225/65 R17 | 6.5J / 6.5J
+
+## 版本与轮廓补充
+
+RAV4 GX 按新西兰右舵版本建模。[RAV4 试驾照片](https://www.drivencarguide.co.nz/reviews/review-toyota-rav4-road-tested/)为同年 GXL，GX 用黑色后杠下饰板和 17 英寸轮罩。尺寸、轮距、轮辋宽度和整备质量参考澳洲同代同动力的 RAV4 GX ASA44R。
+
+前后悬为 930 / 1015 mm。后侧窗下缘向后抬高，腰线延续至尾灯前上角。横向尾灯包过转角，前灯外侧与轮拱前缘共面。该次复核的车身为 524 面，轮组另计。

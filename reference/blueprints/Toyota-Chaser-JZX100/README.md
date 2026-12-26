@@ -6,6 +6,14 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 三视图联合复核
+
+[Chaser Tourer V](https://www.carsensor.net/catalog/toyota/chaser/F003/M003G002/) 对应日规五速手动版本，存档键为 `tour01`。轮圈为五辐，前灯平直。改款实车用来校正低尾翼与双层下进气口。尾部中央留宽平面，牌照和尾灯在同一层。 用 `rearProfile.followShoulder` 将腰线上下两块侧板分别接到后围。
+
+按宽 7000 px 的原图取点。侧视图前后轮心横坐标约 917 / 3405 px，正、后视车宽约 1602 / 1594 px。前悬 / 后悬为 816 / 1169 mm。该次复核的车身为 478 面，轮组另计。
+
+[正、侧、后线稿叠图](../Toyota-Supra-JZA80/checks/a80-jzx100-r33-w211-overlay.png) · [车尾修正前后对比](../Toyota-Supra-JZA80/checks/a80-jzx100-r33-w211-tail.png)
+
 ## 图源
 
 - [source-chaser-1996.gif](source-chaser-1996.gif) · 7000 × 3680 px · [出处](https://drawingdatabase.com/toyota-chaser-1996/) · 正视 · 侧视 · 后视 · 俯视

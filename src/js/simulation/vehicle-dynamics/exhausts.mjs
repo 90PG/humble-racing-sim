@@ -13,7 +13,7 @@ function pair(x,...args){
 // holes. Its sockets are built together with the interchangeable valance.
 export const ndTips=[outlet(-246,220,1932,33),outlet(-326,220,1932,33)];
 const ndIds=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf'];
-export const nativeExhausts=new Set(['ep3','ep3fl',...ndIds]);
+export const nativeExhausts=new Set(['fl5','ep3','ep3fl',...ndIds]);
 const ep3=[outlet(-396,268,1992,37),outlet(-480,268,1980,37)];
 const m3=[...pair(233,269,2345,43),...pair(329,269,2345,43)];
 const wrx=[...pair(497,333,2291,39),...pair(590,333,2270,39)];
@@ -25,6 +25,8 @@ export const exhaustLayouts={
   majesta04:pair(561,335,2605,70,42),
   gryaris:pair(557,281,1908,61),
   ep3,ep3fl:ep3,fd2:[outlet(-531,367,2300,62)],
+  // These three tips are welded into the FL5 diffuser in the Blender mesh.
+  fl5:[outlet(0,257,2245,58),...pair(125,257,2238,45.5)],
   e46m3:m3,e46m3cab:m3,
   e87120i:[outlet(501,311,2099,54,32)],
   e90:pair(503,289,2353,54),

@@ -212,3 +212,11 @@ python3 reference/blueprints/Toyota-Supra-JZA80/docs/measure.py "$out/gt93.json"
 底图、实车照、Blender 场景及检查图按项目规则保存在本地，随游戏构建只交付车辆数据。旧四车合图保留作历史记录。
 
 [返回车型索引](../README.md)
+
+## 三视图联合复核
+
+本次对照沿用当时的投影。现用的独立 Blender 车身见本页四视图重建记录。
+
+侧视图前后轮心横坐标约 284.5 / 993.5 px，正、后视车宽约 517 / 517 px。前悬 / 后悬为 965 / 1005 mm。该次复核的车身为 [524](README.md#轮拱与车门) 面，轮组另计。
+
+[正、侧、后线稿叠图](checks/a80-jzx100-r33-w211-overlay.png) · [车尾修正前后对比](checks/a80-jzx100-r33-w211-tail.png)

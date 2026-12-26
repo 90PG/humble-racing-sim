@@ -72,3 +72,11 @@ NA 车门横向饰线中心离地约 456 mm。车肩由门板向前收至前轴�
 [车头 Blender 场景](docs/NA.blend)和[建模脚本](docs/model.py)包含前翼、机盖、升灯、示宽灯和下包围。项目根目录执行 `blender -b -t 2 -P reference/blueprints/Mazda-MX-5-NA8C/docs/model.py` 可重新生成车头场景和 `na-nose.mjs`。侧后方截面由 `car-shapes/mx5.mjs` 中的 `naRoadster` 定义，侧板与轮眉由 `roadster-flanks.mjs` 生成，敞篷车装配在 `car-object.mjs` 与 `car-shells.mjs` 完成。调整机盖、前轮拱或前杠接缝时须同步脚本截面。
 
 [风挡四视图](checks/model-windscreen.png) · [两代风挡修改前后](checks/model-comparison.png) · [返回车型索引](../README.md)
+
+## 开篷联合复核
+
+[同代 NA 外观](https://www.carsensor.net/catalog/mazda/roadster/F001/)用于核对胶囊形尾灯。车高按开篷风挡框上沿 1160 mm 登记，目录整车高约 1240 mm。前后悬按 819 / 871 mm 记录。该轮开篷装配为 1121 面。
+
+旧版合图中，侧视前后轮心横坐标约为 121 / 441 px，正、后视不含镜车宽约为 235 / 235 px。
+
+[前灯与前杠同色对比](../Honda-S2000-AP1/checks/s2000-mx5-lamps.png) · [后轮至尾灯改前改后](../Honda-S2000-AP1/checks/s2000-mx5-tail.png) · [线稿叠图](../Honda-S2000-AP1/checks/s2000-mx5-overlay.png)

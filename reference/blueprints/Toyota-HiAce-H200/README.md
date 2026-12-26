@@ -8,6 +8,14 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · 未收录俯视图
 
+## 三视图复核
+
+前后悬从丰田同代尺寸图估读。前围从灯顶连续收至风挡，保留前侧窗下沿的转折。H200 的前后轮距取自[标准车身 2WD 参数表](https://toyota.jp/pages/contents/request/webcatalog/hiacevan/hiace_main.pdf#page=53)。柴油标准地板车型主减速比为 4.100，1000 至 3400 rpm 的最大扭矩为 300 N·m。游戏中空车质心高度估为 0.65 m。
+
+前悬 / 后悬为 1050 / 1075 mm。该次复核的车身为 546 面，轮组另计。叠图中蓝线为车壳，青线为玻璃，橙、红分别为前灯和尾灯。
+
+[H200 原厂三视叠图](checks/hiace200-overlay.png)
+
 ## 图源
 
 - [source-super-gl-p39.png](source-super-gl-p39.png) · 1176 × 1760 px · [出处](https://toyota.jp/pages/contents/request/webcatalog/hiacevan/hiace_main.pdf#page=39) · 正视

@@ -17,7 +17,7 @@ export function wheelFace(sp,style){
 
 // A section is [distance from centre, tangential offset, half width], in rim radii.
 // Mirrored sections form pairs, forks or latticework. Lip width, step and dish
-// are also fractions of radius. See 车辆设计规范.md for model/trim choices.
+// are also fractions of radius. See reference/blueprints/车型基准.md for model/trim choices.
 const spoke=(count,sections,details)=>({count,sections,...details});
 const twins=(count,sections,details)=>spoke(count,sections,{paired:true,...details});
 // Fit castings. Extra section values give the half-width of the front land,
@@ -145,6 +145,10 @@ const factory={
   ep3:spoke(7,[[.25,0,.11],[.46,0,.085],[.82,0,.066],[.954,0,.096]],{hub:.332,lip:.074,dish:.054,ridge:.36}),
   ep3fl:spoke(7,[[.25,0,.11],[.46,0,.085],[.82,0,.066],[.954,0,.096]],{hub:.332,lip:.074,dish:.058,ridge:.36}),
   fd2:spoke(7,[[.25,0,.108],[.43,0,.083],[.79,0,.055],[.962,0,.084]],{hub:.314,lip:.067,step:.028,dish:.061,ridge:.39}),
+  // FL5 reverse rim, Honda 2022 press photograph 007. Five pairs of straight, tapering spokes.
+  fl5:twins(5,[[.293,.108,.055],[.367,.126,.052],[.55,.191,.034],[.884,.312,.023],[.957,.354,.035]],{
+    lugs:5,pcd:.120,lugPhase:.5,phase:Math.PI,hub:.315,lip:.043,step:.017,dish:.084,cap:.139,capColor:0xca1229,emblem:'H'
+  }),
   ek9:ek9Alloy,ek9race:ek9Steel,ek9fl:ek9Alloy,ek9flrace:ek9Steel,ek9rx:ek9Alloy,
   // 日规运动轮组，照片及配置见 Honda-Fit-GD3/docs/README.md。
   // GD3 1.5S / 1.5W 15×6JJ. Parallel cutouts and a recess on each tip.
@@ -363,6 +367,11 @@ const factoryOptions={
   ep3:[blade(6,.103,.069,{color:white,ridge:.39}),pair(5,.172,.055,{lip:.076}),blade(10,.067,.042,{dish:.081,color:graphite})],
   ep3fl:[blade(6,.103,.069,{color:white,ridge:.39,dish:.06}),pair(5,.172,.055,{lip:.079}),blade(10,.067,.042,{dish:.087,color:graphite})],
   fd2:[blade(6,.104,.071,{color:white,ridge:.38}),pair(5,.191,.052,{lip:.073}),blade(10,.068,.046,{dish:.083,color:graphite})],
+  fl5:[
+    blade(6,.091,.063,{ridge:.43,dish:.106,color:white}),
+    pair(5,.209,.046,{step:.037,lip:.062,color:graphite}),
+    blade(10,.062,.039,{sweep:.054,dish:.093,color:silver})
+  ],
   ek9:ek9Options,ek9race:ek9Options,ek9fl:ek9Options,ek9flrace:ek9Options,ek9rx:ek9Options,
   fit01:[
     // 2004 1.5W press car. A teardrop facet on each of the five broad spokes.

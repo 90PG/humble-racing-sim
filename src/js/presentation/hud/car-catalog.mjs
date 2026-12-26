@@ -78,6 +78,7 @@ export const CAR_CATALOG = {
   ep3:         model('street', 'honda',       'hatch',    'na'),
   ep3fl:       model('street', 'honda',       'hatch',    'na'),
   fd2:         model('street', 'honda',       'sedan',    'na'),
+  fl5:         model('street', 'honda',       'hatch',    'turbo'),
   ek9:         model('street',  'honda',     'hatch',    'na'),
   ek9race:         model('street',  'honda',     'hatch',    'na'),
   ek9fl:         model('street',  'honda',     'hatch',    'na'),

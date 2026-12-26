@@ -40,7 +40,7 @@
 
 [独立 Blender 场景](docs/4M.blend)以米为单位，内嵌四张正交底图。[建模脚本](docs/model.py)以毫米取点，导出时将 Blender 的 X、Z、−Y 对应到游戏的 X、Y、Z。轮拱内壁封闭，机盖增加中段折线，尾门收进后杠，灯面与周围车漆共用两段平面，玻璃逐片计算法线。车侧玻璃依规范省略中柱。车顶纵轨和灯内细节省略。
 
-游戏装配共 **548 个车身三角面**，含镜、灯和一体式顶翼，不计车轮。逐组回读顶点相对导出误差小于 0.001 mm。[四视叠图](checks/model-overlay.png)中橙色为目录，蓝色为装配边线。[灯角](checks/model-lamps.png) · [前后斜视](checks/model-quarters.png) · [左右后斜视](checks/model-rear-quarters.png) · [转动光源](checks/model-light.png)。检查图使用蓝色便于辨认折面。
+这轮复核按专项预算 550 面验收。游戏装配共 **548 个车身三角面**，含镜、灯和一体式顶翼，不计车轮。逐组回读顶点相对导出误差小于 0.001 mm。[四视叠图](checks/model-overlay.png)中橙色为目录，蓝色为装配边线。[灯角](checks/model-lamps.png) · [前后斜视](checks/model-quarters.png) · [左右后斜视](checks/model-rear-quarters.png) · [转动光源](checks/model-light.png)。检查图使用蓝色便于辨认折面。
 
 ### 半透明叠图复核
 

@@ -1,7 +1,7 @@
 // Dimensions in mm. The longitudinal origin in the simulator is midway between axles.
 // The rear track of a dual assembly is measured at the centre of each pair.
 // underrun: section height, depth and ground clearance of the rear guard.
-// See reference/车辆设计规范.md for body options, source links and tyre data.
+// See reference/blueprints/车型基准.md for source links, model notes and tyre data.
 export const commercialDimensions={
   fv2653:{
     model:'Shogun FV2653J Hi Top 6×4',chassis:'FV84VJR9FBB',length:6740,width:2490,height:3605,

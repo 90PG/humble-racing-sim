@@ -83,6 +83,7 @@ export const rearWingFits={
   dc5fl:insetWing(deck(994,765,removable),1100,-1600),
   dc5s:deck(997,765,removable),
   fd2:deck(1027,787,removable),
+  fl5:hatch,
   ek9:insetWing(hatch,1290,-1170),
   ek9race:insetWing(hatch,1290,-1170),
   ek9fl:insetWing(hatch,1290,-1170),

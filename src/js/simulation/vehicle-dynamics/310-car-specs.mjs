@@ -48,6 +48,7 @@ import ek9rxBrakes from '../../../../reference/blueprints/Honda-Civic-EK9/brakes
 import ep3Brakes from '../../../../reference/blueprints/Honda-Civic-EP3-2001/brakes.json' with {type:'json'};
 import ep3flBrakes from '../../../../reference/blueprints/Honda-Civic-EP3-2004/brakes.json' with {type:'json'};
 import fd2Brakes from '../../../../reference/blueprints/Honda-Civic-FD2/brakes.json' with {type:'json'};
+import fl5Brakes from '../../../../reference/blueprints/Honda-Civic-FL5/brakes.json' with {type:'json'};
 import s2000Brakes from '../../../../reference/blueprints/Honda-S2000-AP1/brakes.json' with {type:'json'};
 import fit08Brakes from '../../../../reference/blueprints/Honda-Fit-GE8/brakes.json' with {type:'json'};
 import fit14Brakes from '../../../../reference/blueprints/Honda-Fit-GK5/brakes.json' with {type:'json'};
@@ -229,6 +230,7 @@ export function createPowertrain(context){
     ep3:'本田思域 Type R（EP3 前期 2001 日规，K20A 2.0L 自吸，215 PS）',
     ep3fl:'本田思域 Type R（EP3 后期 2004 日规，K20A 2.0L 自吸，215 PS）',
     fd2:'本田思域 Type R（FD2 2007 日规，K20A 2.0L 自吸，225 PS）',
+    fl5:'本田思域 Type R（FL5 2022 日规，K20C 2.0T VTEC TURBO，6MT，330 PS）',
     ek9:'本田思域 Type R（EK9 前期，1997） B16B 1.6L 自吸，185 PS',
     ek9race:'本田思域 Type R（EK9 前期 轻量版，1997） B16B 1.6L 自吸，185 PS',
     ek9fl:'本田思域 Type R（EK9 后期，1998） B16B 1.6L 自吸，185 PS',
@@ -1125,6 +1127,22 @@ export function createPowertrain(context){
       diff:{front:{preload:26,lock:.24,coast:.14}},
       torqueCurve:[[900,90],[2400,153],[4000,179],[5400,186],[5800,205],[6100,215],[7100,210],[8000,197.54],[8400,177],[8600,155]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000309,suspK:56500,suspD:3980,travel:.11
+    },
+    // 2022.09 6BA-FL5. Honda Fact Book pp. 19, 42, 46–47 and engine plot 059.
+    fl5:{
+      brakes:fl5Brakes,
+      id:'fl5',name:'本田思域 Type R（FL5，2022）',tag:'本田思域 Type R（FL5，2022）',cyl:4,drive:'fwd',
+      paintColor:0xf3efe3,caliperColor:0xce2229,rideLift:0,
+      caliperArc:[[-Math.PI/2,.55],[Math.PI/2,.36]],
+      wheelbase:2.735,bodyLength:4.595,bodyCenterZ:.01,mass:1430,cgHeight:.49,wheelR:.314,tw:1.62,axleTracks:[1.625,1.615],
+      wdF:890/1430,rollF:.56,bal:.055,maxSteer:.555,brakeForce:23800,tire:5,tyreW:[265,265],tyreProfile:[[30,19],[30,19]],
+      maxRpm:7200,redline:7000,shiftUp:6870,shiftDn:3000,idleRpm:800,launchRpm:3500,pedalRate:11,shiftTime:.155,
+      gears:[3.625,2.115,1.529,1.125,.911,.734],final:3.842,reverseRatio:3.757*3.842,
+      boostRate:8,diff:{front:{preload:20,lock:.26,coast:.11}},
+      // Retain the full torque plateau and the 330 PS peak at 6500 rpm.
+      torqueCurve:[[800,139],[1000,194],[1500,240],[2000,283],[2600,420],[4000,420],[4500,404],[5000,393],
+        [5500,381],[6000,372],[6500,356.577],[7000,310],[7200,276]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:.000105,aeroDrag:.000325,suspK:56200,suspD:4150,travel:.115
     },
     ek9:{...civicEK9('ek9','本田思域 Type R（EK9 前期，1997）',4.18,1070),brakes:ek9Brakes},
     ek9race:{...civicEK9('ek9race','本田思域 Type R（EK9 前期 轻量版，1997）',4.18,1040),brakes:ek9raceBrakes},

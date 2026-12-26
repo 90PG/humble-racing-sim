@@ -38,3 +38,7 @@
 | 装配模型 | [正](checks/model-front.png) | [侧](checks/model-side.png) | [后](checks/model-rear.png) | [俯](checks/model-top.png) |
 
 [前后斜照与模型](checks/model-comparison.png) · [左右后斜](checks/model-rear-quarters.png) · [旋转照明](checks/model-light.png)。上次四视图验收检查了灯下肩线、镜脚、后杠收口与尾唇。正向和 35° 检查左右灯面遮挡。前后轮按最大选装包络检查原高、降低 20 / 40 mm 及前轮 105 个转向角，最小余量约 2.9 mm。
+
+## 尾翼互换
+
+两款 VA 共用完整厢盖。S4 低尾唇为 20 面，可换装 STI Type S 的 60 面高翼。拆下翼面和支座后保留厢盖漆面。

@@ -6,6 +6,14 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 整车联合复核
+
+线稿为 2003 年三门版，长宽高与轮距按 2004 年改款 170 PS 车型。圆灯沿机盖斜面布置，侧视沿灯罩边界取点。用[同代 Cooper S 斜后方](https://bringatrailer.com/listing/2006-mini-cooper-s-156/)核对短翼、尾灯和下饰条。
+
+前悬 / 后悬为 642 / 546 mm。该次复核的车身为 541 面，轮组另计。前、中、后三段的最大半宽偏差为 17.9 / 0.0 / 16.4 mm。俯视图约 13 mm/px，单侧容差为 25 mm。
+
+[23 个截面与风挡取点](../Honda-Accord-CL7-Euro-R/README.md#联合复核取点) · [俯视对照](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [三视叠图](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-overlay.png) · [灯组正侧视放大](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-lamps.png) · [车尾局部](../Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-tail.png)
+
 ## 图源
 
 - [source-cooper-s-2003.gif](source-cooper-s-2003.gif) · 409 × 251 px · [出处](https://carblueprints.info/eng/prints/mini/mini-cooper-s-2003-2) · 正视 · 侧视 · 后视

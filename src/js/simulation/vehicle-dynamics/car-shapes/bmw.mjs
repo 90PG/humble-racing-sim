@@ -143,7 +143,7 @@ export default {
     windscreen:[.9725,.71,.909,1.421],
     roofline:e87Roofline,sideGlass:e87SideGlass
   },
-  // CL7，Honda Accord Fact Book 第 35 页下半部 Euro-R。后期款尺寸和灯组见车辆设计规范。
+  // CL7，Honda Accord Fact Book 第 35 页下半部 Euro-R。后期款尺寸和灯组见 reference/blueprints/Honda-Accord-CL7-Euro-R/README.md。
   // https://www.honda.co.jp/factbook/auto/ACCORD/200210/ACCORD2002.pdf#page=35
   e90:e90Sport(e90Mesh),
   e90323:e90Sport(e90323Mesh),

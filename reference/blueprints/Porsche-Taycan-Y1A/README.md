@@ -6,6 +6,10 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 数据范围
+
+几何按 Y1A Turbo S，整备质量和动力沿用游戏标定。
+
 ## 图源
 
 - [source-porsche-taycan-turbo-s-2019.gif](source-porsche-taycan-turbo-s-2019.gif) · [来源](https://drawingdatabase.com/wp-content/uploads/2026/08/taycan.gif)

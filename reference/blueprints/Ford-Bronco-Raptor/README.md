@@ -8,6 +8,10 @@
 
 标有「模型」的图由游戏当前网格正交投影生成，仅用于查看现状。对应视角尚缺外部图纸，不能据此校准实车。
 
+## 轮胎与尾部边界
+
+37×12.50 为英制标称规格，胎宽 317.5 mm，游戏按 36.5 英寸外径建模。车长和尾部碰撞范围都包含外挂备胎。
+
 ## 图源
 
 [车型资料](https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2022/bronco-raptor/2022-Bronco-Raptor-Tech-Specs.pdf) · [返回索引](../README.md)

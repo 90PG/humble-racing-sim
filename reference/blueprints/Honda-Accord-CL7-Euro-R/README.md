@@ -6,6 +6,18 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 整车联合复核
+
+用[同代 Accord 照片](https://www.carsensor.net/catalog/honda/accord/F004/)核对灯窗。手册第 35 页下半部提供 Euro-R 的正、侧、俯视图。按图示车长 4665 mm 缩放后对齐后杠，改款版车长和轮距取 4670、1520 mm。发布图集第 17、22、23、29、31、33 张用来复核前脸和独立后裙折线。前灯取亮饰条外侧内下角，排除饰条内缝和前杠分缝。
+
+前悬 / 后悬为 958 / 1042 mm。该次复核的车身为 532 面，轮组另计。前、中、后三段的最大半宽偏差为 17.0 / 4.6 / 13.8 mm。单侧容差为 20 mm。
+
+[俯视对照](checks/cl7-r53-e46-e82-swift-plan.png) · [三视叠图](checks/cl7-r53-e46-e82-overlay.png) · [灯组正侧视放大](checks/cl7-r53-e46-e82-lamps.png) · [车尾局部](checks/cl7-r53-e46-e82-tail.png) · [三厢车尾俯视对比](../BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+
+## 联合复核取点
+
+[车身网格测试](../../../tests/vehicle-dimensions.test.mjs)沿车长检查 23 个截面。前段从前杠向后量 50、100、150、200、250、300、400、500、600、750 mm，中段从两轴中点量 +1000、+500、0、−500、−1000 mm，后段从后杠向前量 100、180、250、300、400、500、650、800 mm。逐处比较左右半宽。前后风挡的上下缘在中线及左右各 400 mm 处核对，纵向容差 25 mm。三厢车另从后向前量取两侧距中线 410、670、780 mm 处的后杠阶差。
+
 ## 图源
 
 - [source-euro-r-p35.png](source-euro-r-p35.png) · 3680 × 1770 px · [出处](https://www.honda.co.jp/factbook/auto/ACCORD/200210/ACCORD2002.pdf#page=35) · 正视 · 侧视 · 俯视
