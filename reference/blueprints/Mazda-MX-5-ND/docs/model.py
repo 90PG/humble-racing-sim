@@ -351,11 +351,24 @@ def build(facelift,rf=None):
     # The hood of the folded top drops between the two fenders. Leave a
     # broad, planar mounting patch for both optional wings.
     haunch = (653,918,-1150)
-    root_belt = d2
     upper = meeting(panel_depth(t3,corner,t4),bend,770)
-    fan('paint',haunch,c,d2,belt,hip)
-    fan('paint',belt,t2,r[5],r[4],root_belt)
-    fan('paint',root_belt,r[4],r[3],r[2],r[1])
+    # Extend the crown past both ends of the flat wheel opening. The
+    # shoulder rises from the door, then falls gently towards the lamp.
+    # Keep the flank on one plane with a 1:8 inward rake.
+    def crest(edge,z,a,b):
+        x,y,_ = edge
+        # Intersect the raked flank with the upper panel, so neither
+        # panel picks up a diagonal crease when triangulated.
+        h = plane_height(haunch,a,b,x,z)
+        slope = plane_height(haunch,a,b,x+1,z)-h
+        inset = (h-y)/(8+slope)
+        return x-inset,y+8*inset,z
+    lead = crest(r[3],-980,c,d2)
+    trail = crest(r[4],-1300,lead,belt)
+    fan('paint',haunch,c,d2,lead,trail,belt,hip)
+    fan('paint',belt,t2,r[5],r[4],trail)
+    paint(trail,r[4],r[3],lead)
+    fan('paint',d2,lead,r[3],r[2],r[1])
     paint(t3,tip,brow,upper_lens,upper)
     paint(upper,upper_lens,rim[0],t4)
     paint(t3,t2,belt)

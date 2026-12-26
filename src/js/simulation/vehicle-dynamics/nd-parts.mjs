@@ -79,7 +79,7 @@ function front(m){
   // The two inner blades rise and tuck back either side of the centre
   // mark. Only the outer corners carry the projecting lower step (p. 60).
   const points=[52,26,0,-26,-52].map(x=>[x,...point(m,86).slice(1)]);
-  skirt(m,'frontLip',[166,97,93,91,88,86,92,94,164,165],[260,265],(x,y,z)=>{
+  skirt(m,'frontLip',[166,97,93,91,88,86,92,94,164,165],[264,269],(x,y,z)=>{
     const centre=Math.abs(x)<=26;
     const t=Math.max(0,(Math.abs(x)-432)/374);
     const lip=(height,reach)=>[x+Math.sign(x)*t*reach*.58,height,z+reach*(1-t)];
@@ -90,7 +90,7 @@ function front(m){
 function sides(m){
   // The sill blade narrows ahead of the rear tyre. Keep both returns
   // inside the original wheel openings, including at full steering lock.
-  for(const [a,b,c,d] of [[213,220,258,268],[215,221,261,271]]){
+  for(const [a,b,c,d] of [[213,220,262,272],[215,221,265,275]]){
     const sign=Math.sign(point(m,a)[0]);
     const [start,end]=sign>0?[b,a]:[a,b];
     const points=[-645,-524,655].map(z=>[797*sign,151,z]);
@@ -105,11 +105,11 @@ function sides(m){
 function rear(m,notch){
   // The factory twin-exit view (catalogue p. 60) shows one dark
   // opening under the plate. Leave it in the insert and edge it once.
-  for(const i of [253,254,256,257]){
-    m.xyz[3*i+1]=i>=256?203:221;
+  for(const i of [257,258,260,261]){
+    m.xyz[3*i+1]=i>=260?203:221;
     m.xyz[3*i+2]-=18;
   }
-  const rings=skirt(m,'rearSkirt',[174,59,55,49,48,257,...notch.slice().reverse(),253,254,256,45,47,54,58,172],[266,270],(x,y,z)=>{
+  const rings=skirt(m,'rearSkirt',[174,59,55,49,48,261,...notch.slice().reverse(),257,258,260,45,47,54,58,172],[270,274],(x,y,z)=>{
     const t=Math.max(0,Math.min(1,(Math.abs(x)-316)/335));
     const reach=1-Math.max(0,(Math.abs(x)-420)/386);
     const arch=y===284;
@@ -126,12 +126,12 @@ function rear(m,notch){
   for(const cx of [-44,44]){
     // Seat each ramp on the actual bottom edge and upper insert. The
     // exhaust notch shortens the right-hand span, so the slopes differ.
-    const side=cx<0?notch[0]:254;
-    const centre=point(m,253),top=point(m,84);
+    const side=cx<0?notch[0]:258;
+    const centre=point(m,257),top=point(m,84);
     const gradient=(a,b)=>(b[2]-a[2])/(b[0]-a[0]);
     const lower=gradient(centre,point(m,side));
     const upper=cx<0?lower:gradient(top,point(m,73));
-    const base=point(m,rings.get(253).at(-1));
+    const base=point(m,rings.get(257).at(-1));
     const section=x=>{
       const foot=base[2]+x*lower;
       const contact=centre[2]+(256-centre[1])*(top[2]-centre[2])/(top[1]-centre[1])+x*upper;
@@ -141,7 +141,7 @@ function rear(m,notch){
     m.rearSkirt.push(...a.slice().reverse(),...b);
     for(let i=0;i<3;i++)quad(m.rearSkirt,a[i],a[(i+1)%3],b[(i+1)%3],b[i]);
   }
-  return [253,...notch].map(i=>rings.get(i).at(-1));
+  return [257,...notch].map(i=>rings.get(i).at(-1));
 }
 
 // ND rear elevations: 80 mm pitch, 66 mm outlets, vehicle right (-X).
@@ -149,7 +149,7 @@ function rear(m,notch){
 // export has ten extra vertices before this otherwise identical floor fan.
 export function ndUnderbody(base,rf=false,sport=false,single=false){
   const m={...base,xyz:base.xyz.slice(),trim:[],metal:[],grille:base.grille.slice()};
-  const [centre,old,corner,apex]=[253,255,257,270].map(i=>rf?i+10:i);
+  const [centre,old,corner,apex]=[257,259,261,274].map(i=>rf?i+10:i);
   for(let i=0;i<base.trim.length;i+=3){
     const face=base.trim.slice(i,i+3);
     if(face.includes(old)||face.includes(centre)&&face.includes(74)&&face.includes(84))continue;
@@ -215,7 +215,7 @@ function spoiler(m){
   // Catalogue pp. 6, 12 and 24: low centre between raised outer ends.
   // Trace the actual trailing vertices, including the turnover at the lamp.
   const out=m.wing=[];
-  const path=[108,113,101,241].map(i=>point(m,i));
+  const path=[108,113,101,245].map(i=>point(m,i));
   function station(x,h,chord){
     const i=path.findIndex((p,k)=>k>0&&p[0]>=Math.abs(x));
     const a=path[i-1],b=path[i],t=(Math.abs(x)-a[0])/(b[0]-a[0]);
@@ -325,7 +325,6 @@ function graphics(m){
   for(const s of [-1,1]){
     stripe(s<0?-104:6,s<0?-6:104,-1844,-1450);
     decal(m,'vinylRed',m.housing,[[0,s<0?-980:838,s<0?-838:980],[1,856,876],[2,0,142]],[s,0,1.5]);
-    decal(m,'doorMark',m.paint,[[0,s<0?-890:800,s<0?-800:890],[1,373,624],[2,238,492]],[s*2,0,0]);
   }
   decal(m,'vinylRed',m.paint,[[0,-23,23],[1,172,235],[2,1800,1950]],[0,0,2]);
   if(m.frontLip)decal(m,'vinylRed',m.frontLip,[[0,-23,23],[1,165,174]],[0,1,1]);

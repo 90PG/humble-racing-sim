@@ -42,9 +42,7 @@ function exportCar(id,single=false){
       const mat=m===paint?'paint':m===roof?'roof':m.transparent?'glass':m===car.tail?'tail':
         intern({color:color?0xffffff:m.color.getHex(),vertexColors:!!color,side:m.side,
           roughness:m.roughness,metalness:m.metalness});
-      const item=[geometry,mat,quantize(node.matrixWorld.elements),driverPart];
-      if(node.name==='Spirit Racing doorMark')item.push('doorMark');
-      items.push(item);
+      items.push([geometry,mat,quantize(node.matrixWorld.elements),driverPart]);
     }
     for(const child of node.children)visit(child,driverPart);
   }

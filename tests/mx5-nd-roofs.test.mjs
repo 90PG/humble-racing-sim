@@ -406,7 +406,7 @@ test('ND3 garage replaces individual panels and seats, keeps traffic stock and r
       assert.equal(skirts().length,factory.length);
       for(const panel of factory)assert.equal(panel.parent,shell);
       if(id==='nd12r'){
-        assert.equal(model.stripes.length,3);
+        assert.deepEqual(model.stripes.map(p=>p.name),['Spirit Racing vinyl','Spirit Racing vinylRed']);
         game.settings.appearance[id]={stripes:false};
         car.syncStripes(id);
         assert.ok(model.stripes.every(p=>!p.visible));
@@ -550,5 +550,28 @@ test('Spirit Racing lips follow the bumper opening, wheel wells and boot shoulde
     underside.material.dispose();
     const mid=heights[18];
     assert.ok(mid>.015&&heights[6]>mid+.012&&heights[30]>mid+.012,id+' low centre');
+  }
+});
+
+test('ND rear quarters have one continuous flank and shoulder over each wheel crown',()=>{
+  const ray=new T.Raycaster();
+  for(const id of [...soft,...rf]){
+    const body=makeCar(id).models[id].shell.children[0];
+    body.updateWorldMatrix(true,false);
+    for(const side of [-1,1]){
+      const panel=(y,stations)=>{
+        const normals=stations.map(z=>{
+          ray.set(new T.Vector3(2*side,y,z),new T.Vector3(-side,0,0));
+          const [hit]=ray.intersectObject(body);
+          assert.ok(hit&&side*hit.point.x>.7,id+' missing rear quarter at '+[side,y,z]);
+          return hit.face.normal;
+        });
+        for(const n of normals)assert.ok(n.angleTo(normals[0])<.001,id+' diagonal crease at '+[side,y]);
+        return normals[0];
+      };
+      const flank=panel(.715,[-1.26,-1.18,-1.11,-1.05]);
+      const shoulder=panel(.805,[-1.25,-1.18,-1.11,-1.055]);
+      assert.ok(flank.x*side>.97&&shoulder.y>.7,id+' shoulder profile');
+    }
   }
 });

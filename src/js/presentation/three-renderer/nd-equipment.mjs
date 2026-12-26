@@ -6,25 +6,6 @@ export function spiritFinish(style){
   return new T.MeshStandardMaterial({color:style==='12r'?0x484b50:0x141619,roughness:.32,metalness:.35});
 }
 
-// UV projection in side elevation. Keep the type readable on both doors,
-// without cutting letter outlines into the door skin.
-export function letterDoors(part){
-  const p=part.geometry.attributes.position,uv=[];
-  for(let i=0;i<p.count;i++)uv.push(.5-Math.sign(p.getX(i))*(p.getZ(i)-.365)/.254,(p.getY(i)-.373)/.251);
-  part.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  if(typeof document==='undefined')return;
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=256;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle='white';
-  ctx.textAlign='center';
-  ctx.scale(.77,1);
-  ctx.font='bold 55px sans-serif';
-  for(const [i,line] of ['MAZDA','SPIRIT','RACING'].entries())ctx.fillText(line,166,71+i*77);
-  part.material.map=new T.CanvasTexture(canvas);
-  part.material.alphaTest=.35;
-}
-
 const panels={front:'frontLip',sides:'sideSkirts',rear:'rearSkirt'};
 function fitSkirt(shell,mesh,equipment,slot){
   const key=panels[slot];
@@ -37,7 +18,7 @@ function fitSkirt(shell,mesh,equipment,slot){
 
 export function fitNDParts(shell,{mesh,equipment}){
   for(const slot in panels)fitSkirt(shell,mesh,equipment,slot);
-  for(const [key,color] of [['vinyl',0x383a3e],['vinylRed',0xd91a2b],['doorMark',0x414349]]){
+  for(const [key,color] of [['vinyl',0x383a3e],['vinylRed',0xd91a2b]]){
     if(!mesh[key])continue;
     const material=new T.MeshStandardMaterial({color,roughness:.57,polygonOffset:true,polygonOffsetFactor:-1});
     const part=carFacets(shell,carMeshPart(mesh,key),material);
@@ -45,10 +26,6 @@ export function fitNDParts(shell,{mesh,equipment}){
     part.name='Spirit Racing '+key;
     part.userData.stripe=true;
     if(key==='vinyl')part.userData.hideInHoodView=true;
-    if(key==='doorMark'){
-      part.userData.omitFromTraffic=true;
-      letterDoors(part);
-    }
   }
 }
 
