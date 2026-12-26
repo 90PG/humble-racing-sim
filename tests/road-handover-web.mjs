@@ -1,6 +1,7 @@
 import {roomPages,report,joinRoom} from './fixtures/room-pages.mjs';
 import {openDriver,roadStart} from './fixtures/road-room.mjs';
 import {point} from './fixtures/road-page.mjs';
+import {queueSeconds} from '../src/js/world/road-network/traffic-overtake.mjs';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
@@ -47,6 +48,40 @@ async function stepPages(pages,n=15){
   }
 }
 
+// Drop the first actual checkpoint containing the target car's pass.
+async function interruptFirstPass(page,id){
+  return page.evaluate(id=>{
+    const ws=net.ws,send=ws.send.bind(ws);
+    ws.send=data=>{
+      const c=game.traffic.cars.find(c=>c.id===id);
+      let msg;
+      if(typeof data==='string')try{msg=JSON.parse(data)}catch{}
+      if(msg?.t==='hostSave'&&c?.overtake&&c.at>c.overtake.start){
+        // Inspect the actual outgoing checkpoint, including compressed frames.
+        // A save computed before the pass may still be in flight.
+        const decode=msg.data?.v===2?RallyRuntime.decompressCheckpoint(msg.data):Promise.resolve(msg.data);
+        decode.then(packet=>{
+          const row=packet?.traffic?.cars?.find(r=>r.residentId===id-0x40000000);
+          if(!row?.overtake){if(ws.readyState===1)send(data);return}
+          window.boundaryDrop={tick:game.roadWorld.clock.tick,id:c.id,trip:c.tripId,
+            packetTick:packet.tick,packetPass:row.overtake,
+            x:c.x,z:c.z,at:c.at,blocked:c.blockedFor||0,waited:c.waited,
+            ov:{way:c.edge?.road?.id,dir:c.edge?.dir,lane:c.edge?.lane,
+              progress:c.at-c.overtake.start}};
+          window.ticketBefore=net.ticket;
+          const connect=netConnect;
+          window.reconnectAt=Date.now()+16000;
+          netConnect=(fn,reconnect)=>reconnect&&Date.now()<window.reconnectAt?netRetry():connect(fn,reconnect);
+          ws.close(4001);
+        }).catch(()=>{if(ws.readyState===1)send(data)});
+        return;
+      }
+      return send(data);
+    };
+  },id);
+}
+
+const boundary=process.env.BOUNDARY==='1';
 const configs=[
   {seats:2,moment:'wait',leave:'exit'},
   {seats:2,moment:'overtake',leave:'drop'},
@@ -114,7 +149,7 @@ async function scenario({seats,moment,leave},{open},run){
 
   // 探测循环：锁定一辆受阻满 4 秒的后车持续跟随——绕行一启动 blockedFor 即清零，
   // 按"堵得最久"采样会永远切走，抓不到借道中途。
-  let before=null,follow=null;
+  let before=null,follow=null,armed=false;
   for(let i=0;i<140&&!before;i++){
     await stepPages(pages);
     const probe=await h.evaluate(follow=>{
@@ -123,7 +158,7 @@ async function scenario({seats,moment,leave},{open},run){
       const f=follow?near.find(c=>c.id===follow)
         :near.filter(c=>c.leaderId===-3&&(c.reason==='yield'||c.reason==='follow'))
           .sort((a,b)=>(b.blockedFor||0)-(a.blockedFor||0))[0];
-      return {tick:w.clock.tick,near:near.length,
+      return {tick:w.clock.tick,drop:window.boundaryDrop??null,near:near.length,
         hour:net.environment?.hour,pop:game.traffic?.population?.length,
         feed:!!game.traffic?.tripFeed,sched:game.traffic?.scheduled,
         f:f&&{id:f.id,trip:f.tripId,blocked:f.blockedFor||0,waited:f.waited,x:f.x,z:f.z,speed:f.speed,at:f.at,
@@ -131,15 +166,27 @@ async function scenario({seats,moment,leave},{open},run){
             progress:f.overtake.start!=null?f.at-f.overtake.start:undefined}}};
     },follow);
     const f=probe.f;
-    if(!follow&&f&&f.blocked>=4&&!f.ov){follow=f.id;console.log(run,'following',f.id,'blocked',f.blocked?.toFixed(1))}
-    if(f&&f.id===follow&&moment==='wait'&&f.blocked>=4.5&&!f.ov)before={...f};
-    if(f&&f.id===follow&&moment==='overtake'&&f.ov&&f.ov.progress>3)before={...f};
+    if(boundary){
+      if(!follow&&f&&f.blocked>=4&&!f.ov){
+        follow=f.id;console.log(run,'following',f.id,'blocked',f.blocked.toFixed(1));
+        // Suppress the first real hostSave sent while this car is overtaking.
+        // All earlier saves travel normally through the relay.
+        await interruptFirstPass(h,follow);
+        armed=true;
+      }
+      if(probe.drop)before=probe.drop;
+    }else{
+      if(!follow&&f&&f.blocked>=4&&!f.ov){follow=f.id;console.log(run,'following',f.id,'blocked',f.blocked?.toFixed(1))}
+      if(f&&f.id===follow&&moment==='wait'&&f.blocked>=4.5&&!f.ov)before={...f};
+      if(f&&f.id===follow&&moment==='overtake'&&f.ov&&f.ov.progress>3)before={...f};
+    }
     if(i%20===0)console.log(run,'probe',probe.tick,probe.near,'hour',probe.hour?.toFixed?.(2),'pop',probe.pop,'feed',probe.feed,
       f&&[f.id,f.blocked?.toFixed(1),f.reason,f.ov?.progress?.toFixed(1)]);
     await delay(follow?250:70);
     if(i===119)console.log(run,'diag',JSON.stringify(probe));
   }
-  assert.ok(before,run+': no follower reached the '+moment+' trigger');
+  if(boundary)assert.ok(armed&&before?.ov,run+': first overtaking checkpoint was not interrupted');
+  else assert.ok(before,run+': no follower reached the '+moment+' trigger');
   console.log(run,'trigger',before.id,before.trip,'blocked',before.blocked?.toFixed(1),before.ov?.progress?.toFixed(1));
 
   const checkpoint=await pages[1].evaluate(id=>{
@@ -148,21 +195,29 @@ async function scenario({seats,moment,leave},{open},run){
   },before.id);
   report(run+'-checkpoint',checkpoint);
   console.log(run,'checkpoint',JSON.stringify(checkpoint));
-  // 触发接任。exit=pagehide 移交；drop=断线且 16 秒内禁止重连（默认保座 15 秒过期）。
+  if(boundary){
+    assert.ok(Number.isSafeInteger(checkpoint.tick)&&checkpoint.blocked>0&&!checkpoint.pass,
+      run+': expected a delivered waiting checkpoint '+JSON.stringify(checkpoint));
+    assert.ok(checkpoint.tick<before.packetTick&&before.packetTick<=before.tick&&before.packetPass,
+      run+': waiting checkpoint must predate the withheld overtaking checkpoint');
+    console.log(run,'disconnect',JSON.stringify(before));
+  }else{
+    // 触发接任。exit=pagehide 移交；drop=断线且 16 秒内禁止重连（默认保座 15 秒过期）。
+    if(leave==='exit')
+      await h.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
+    else
+      await h.evaluate(()=>{
+        window.ticketBefore=net.ticket;
+        const connect=netConnect;
+        window.reconnectAt=Date.now()+16000;
+        netConnect=(fn,reconnect)=>{
+          if(reconnect&&Date.now()<window.reconnectAt)return netRetry();
+          return connect(fn,reconnect);
+        };
+        net.ws.close(4001);
+      });
+  }
   const rest=pages.slice(1);
-  if(leave==='exit')
-    await h.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
-  else
-    await h.evaluate(()=>{
-      window.ticketBefore=net.ticket;
-      const connect=netConnect;
-      window.reconnectAt=Date.now()+16000;
-      netConnect=(fn,reconnect)=>{
-        if(reconnect&&Date.now()<window.reconnectAt)return netRetry();
-        return connect(fn,reconnect);
-      };
-      net.ws.close(4001);
-    });
   await Promise.any(rest.map(p=>p.waitForFunction(()=>net.role==='host'&&game.roadWorld?.host&&
     game.traffic?.role==='host',null,{timeout:60000})));
   await delay(800); // 快照恢复与首个 tick 落定
@@ -197,7 +252,14 @@ async function scenario({seats,moment,leave},{open},run){
   }
   assert.ok(reentry&&reentry.c,run+': car never re-entered the detailed fleet');
   assert.equal(reentry.c.id,before.id,run+': car identity changed across handover');
-  if(moment==='wait')
+  if(boundary){
+    assert.ok(before.tick-checkpoint.tick<=180,run+': stale waiting checkpoint');
+    if(!reentry.c.ov)assert.ok(reentry.c.blocked>=checkpoint.blocked-0.2,
+      run+': waiting timer lost after takeover '+JSON.stringify({checkpoint,reentry:reentry.c}));
+    report(run+'-takeover',{disconnect:before,checkpoint,afterTick:after.tick,
+      after:after.c,reentryTick:reentry.tick,reentry:reentry.c});
+    console.log(run,'restored waiting',reentry.c.blocked,'from',checkpoint.blocked);
+  }else if(moment==='wait')
     assert.ok(reentry.c.blocked>=before.blocked-0.2,
       run+': blocked timer reset at handover ('+reentry.c.blocked+' < '+before.blocked+')');
   else{
@@ -223,11 +285,12 @@ async function scenario({seats,moment,leave},{open},run){
   // 完成观察：后车继续原动作直到越过客机并并回。全程盯重复/瞬移/接触/插队。
   const passLine=guest=>guest.half+2.2+2.5;
   const aheadAtStart=new Set(reentry.order.filter(r=>r.along>passLine(reentry.guest)).map(r=>r.id));
-  const samples=[];let done=null;
+  const samples=[];let done=null,sawRestart=!!reentry.c.ov,restartTick=sawRestart?reentry.tick:null;
   for(let i=0;i<240&&!done;i++){
     await stepPages([nh,...rest.filter(p=>p!==nh)]);
     const s=await nh.evaluate(sample,{id:before.id,trip:before.trip});
     samples.push(s);
+    if(s.c?.ov&&!sawRestart){sawRestart=true;restartTick=s.tick;}
     const prev=samples[samples.length-2];
     assert.equal(s.dup,1,run+': duplicated trip mid-pass');
     assert.ok(s.c,run+': tracked car lost mid-pass');
@@ -245,7 +308,13 @@ async function scenario({seats,moment,leave},{open},run){
     if(s.c&&!s.c.ov&&s.c.along>passLine(reentry.guest))done=s.c;
     if(i%20===0||!s.c)console.log(run,'pass',s.tick,JSON.stringify(s.c));
   }
-  assert.ok(done,run+': tracked pass did not complete in time');
+  assert.ok(done&&(!boundary||sawRestart),run+': tracked pass did not restart and complete');
+  if(boundary){
+    const elapsedFromReentry=(restartTick-reentry.tick)/60;
+    if(!reentry.c.ov)assert.ok(elapsedFromReentry<=Math.max(0,queueSeconds-reentry.c.blocked)+1,
+      run+': pass waited an extra full queue interval');
+    report(run+'-restart',{restartTick,elapsedFromTakeover:(restartTick-after.tick)/60,elapsedFromReentry,done});
+  }
   console.log(run,'passed',JSON.stringify(done));
 
   // 等待场景不变量：接任后直到起步绕行，受阻计时不下降（不许重置 5 秒）。
@@ -308,7 +377,7 @@ async function scenario({seats,moment,leave},{open},run){
 // 断言失败照常判失败。
 const settledIn=/no follower reached the \S+ trigger/;
 const retries=[];
-for(const [i,cfg] of configs.entries()){
+for(const [i,cfg] of (boundary?configs.filter(c=>c.leave==='drop'):configs).entries()){
   for(let attempt=1;;attempt++){
     try{
       await roomPages(async({open})=>scenario(cfg,{open},'s'+i),{road:true});
@@ -321,4 +390,4 @@ for(const [i,cfg] of configs.entries()){
   }
 }
 report('road-handover-retries',{retries});
-console.log('ROAD-HANDOVER-WEB ALL OK'+(retries.length?' (retries: '+retries.join(' | ')+')':''));
+console.log((boundary?'ROAD-BOUNDARY-WEB ALL OK':'ROAD-HANDOVER-WEB ALL OK')+(retries.length?' (retries: '+retries.join(' | ')+')':''));

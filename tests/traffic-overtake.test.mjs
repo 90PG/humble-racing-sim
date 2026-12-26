@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {lanePath,nearby,player,roadFixture} from './fixtures/traffic-world.mjs';
 import {createTraffic} from '../src/js/world/road-network/traffic.mjs';
+import {queueSeconds} from '../src/js/world/road-network/traffic-overtake.mjs';
 import {advanceTraffic} from '../src/js/world/road-network/traffic-control.mjs';
 import {trafficRoute,trafficPose} from '../src/js/world/road-network/traffic-route.mjs';
 import {footprintContact} from '../src/js/simulation/collision-system/car-pair.mjs';
@@ -151,5 +152,53 @@ test('a window rebind and replacement host preserve a pass, including its direct
     const bad=host(30),row=state.cars[0];
     bad.restoreHandover({...state,cars:[{...row,overtake:{...row.overtake,...invalid}}]},850/60);
     assert.ok(!bad.cars[0]?.overtake);
+  }
+});
+
+test('a takeover before the first pass checkpoint resumes the saved wait and rechecks the gap',()=>{
+  const host=prefix=>createTraffic({role:'host',resident:true,track:roadFixture({oneway:true,prefix}),
+    random:()=>.5,nearby,lanePath,ready:()=>true,massOf:()=>1250});
+  const tick=(flow,i,players)=>flow.tickPlayers(1/60,i/60,players,'busy',{hour:8,serviceHour:8,serviceEpoch:1});
+  const original=host(0);
+  original.receiveResidents([{id:2,tripId:52,type:'fit08',x:0,z:302,way:1,layer:0,yaw:0,speed:0}],.1);
+  tick(original,0,[player(1,0,0)]);
+  const c=original.cars[0],lane=c.x;
+  const parked=player(1,lane,c.z+c.halfLength+2.3+3.6);
+  // Capture actual pre-pass states at different phases of the 1 Hz save cadence.
+  const thresholds=[.9,.5,.05].map(lead=>queueSeconds-lead),snapshots=[];
+  let frame=0;
+  for(;frame<850&&!c.overtake;){
+    tick(original,++frame,[parked]);
+    if(snapshots.length<thresholds.length&&c.blockedFor>=thresholds[snapshots.length])
+      snapshots.push(JSON.parse(JSON.stringify(original.saveHandover())));
+  }
+  assert.ok(c.overtake);
+  assert.equal(snapshots.length,thresholds.length);
+  for(const saved of snapshots)for(const occupied of [false,true]){
+    const replacement=host(30),row=saved.cars[0];
+    assert.equal(row.overtake,undefined);
+    assert.equal(replacement.restoreHandover(saved,frame/60),1);
+    const restored=replacement.cars[0];
+    assert.equal(restored.tripId,c.tripId);
+    assert.equal(restored.blockedFor,row.blockedFor);
+    assert.ok(!restored.overtake);
+    const other=player(2,-lane,parked.position.z);
+    const remaining=Math.ceil((queueSeconds-row.blockedFor)*60-1e-6);
+    let started=0;
+    for(let step=1;step<=900;step++){
+      const obstructed=occupied&&step<=90;
+      const before={x:restored.x,z:restored.z};
+      tick(replacement,frame+step,obstructed?[parked,other]:[parked]);
+      assert.ok(Math.hypot(restored.x-before.x,restored.z-before.z)<.4);
+      assert.ok(!footprintContact(restored,{...parked.position,fx:0,fz:1,halfLength:2.3,halfWidth:.95},.035));
+      if(obstructed||step<remaining)assert.ok(!restored.overtake);
+      if(!started&&restored.overtake)started=step;
+      if(started&&!restored.overtake)break;
+    }
+    assert.ok(started>0&&started<=(occupied?122:remaining+2),'no extra queue interval');
+    assert.equal(replacement.population.length,1);
+    assert.equal(replacement.cars[0],restored);
+    assert.ok(!restored.overtake&&restored.z>parked.position.z+5);
+    assert.equal(restored.x,lane);
   }
 });
