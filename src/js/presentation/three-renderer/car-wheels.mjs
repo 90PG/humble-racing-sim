@@ -258,14 +258,17 @@ export function joinWheelParts(parts){
 // nominal tyre dimensions use the bead-seat diameter from wheel-fitment.
 export function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,axle,big=false){
   const half=width/2,seat=rimWidth/2;
-  const design=rimDesigns[style],lipRadius=rimRadius+(design.flangeHeight??0);
+  const stock=rimDesigns[wheelFace(spec,0)],face=rimDesigns[style];
+  // An exposed replacement centre still mounts to the car's original studs.
+  const design=stock.fixedPcd&&!face.pcd?{...face,pcd:stock.pcd}:face;
+  const lipRadius=rimRadius+(design.flangeHeight??0);
   // 汽车胎：参数化截面（肩部圆角+沟槽/块纹按配方品类）；摩托车保持圆截面旋切
   const tyre=spec.bike?wheelLathe([[rimRadius,-seat],[rimRadius+.01,-half],
     ...Array.from({length:13},(_,i)=>{
       const a=i*Math.PI/12;
       return [radius-half*.76*(1-Math.sin(a)),-half*Math.cos(a)];
     }),[rimRadius+.01,half],[rimRadius,seat]]):tyreTreadGeometry({width,radius,rimRadius,rimWidth,lipRadius,styleKey:treadStyleKey(spec)});
-  const rim=buildSpokeRim(lipRadius,innerRadius,rimWidth,design,rimDesigns[wheelFace(spec,0)].lugs??5,!!spec.bike,rimRadius);
+  const rim=buildSpokeRim(lipRadius,innerRadius,rimWidth,design,stock.lugs??5,!!spec.bike,rimRadius);
   if(spec.bike)return {tyre,rim,radius,width,style,
     ...motorcycleBrake(spec,axle===0,radius,discRadius,innerRadius-brakeGap,big)};
   const disc=new T.CylinderGeometry(discRadius,discRadius,.021,DRIVING_WHEEL_SEGMENTS);

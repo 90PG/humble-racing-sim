@@ -1,0 +1,156 @@
+{
+  "id": "db8",
+  "prototype": "本田 Integra Type R（E-DB8 1998 日规四门，98 spec.R，B18C 1.8，200 PS，5MT）",
+  "catalog": {"group": "street", "make": "honda", "body": "sedan", "engine": "na"},
+  "family": {
+    "key": "db8",
+    "rank": 1,
+    "badge": "98 spec.R",
+    "year": 1998,
+    "gearbox": "5MT",
+    "market": "jp",
+    "cover": true
+  },
+  "zh": {
+    "name": "本田 Integra Type R（DB8 四门，98 spec.R）",
+    "tag": "本田 Integra Type R DB8 · 98",
+    "badge": "98 spec.R · 五孔",
+    "aliases": "型格 英特格拉 四门 四门版 DB8型 后期 後期 五孔 5孔 改款"
+  },
+  "en": {
+    "name": "Honda Integra Type R (DB8, 4-door Hardtop, 98 spec.R)",
+    "tag": "Honda Integra Type R DB8 · 98",
+    "badge": "98 spec.R · 5-stud",
+    "aliases": "Honda Integra Type R TypeR DB8R JDM 98spec R 98 spec.R B18C 5MT 4dr sedan hardtop 5stud 5-lug 1998 facelift"
+  },
+  "spec": {
+    "name": "本田 Integra Type R（DB8 四门，98 spec.R）",
+    "tag": "本田 Integra Type R（DB8 四门，98 spec.R）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 6448232,
+    "rideLift": 0,
+    "wheelbase": 2.62,
+    "bodyLength": 4.525,
+    "mass": 1140,
+    "cgHeight": 0.477,
+    "tw": 1.4825,
+    "axleTracks": [1.48, 1.485],
+    "wdF": 0.615,
+    "rollF": 0.568,
+    "bal": 0.06,
+    "maxSteer": 0.548,
+    "brakeForce": 18300,
+    "maxRpm": 8600,
+    "redline": 8400,
+    "shiftUp": 8320,
+    "shiftDn": 4150,
+    "idleRpm": 900,
+    "launchRpm": 6200,
+    "pedalRate": 13,
+    "shiftTime": 0.19,
+    "gears": [3.23, 2.105, 1.458, 1.034, 0.787],
+    "final": 4.785,
+    "reverseRatio": 14.355,
+    "diff": {"front": {"preload": 22, "lock": 0.22, "coast": 0.13}},
+    "torqueCurve": [
+      [900, 123],
+      [1000, 128],
+      [1500, 139],
+      [2000, 146],
+      [2500, 154],
+      [3000, 166],
+      [3500, 164],
+      [4000, 160],
+      [4500, 158],
+      [5000, 161],
+      [5500, 166],
+      [5800, 173],
+      [6000, 182],
+      [6200, 186],
+      [6700, 184],
+      [7200, 182],
+      [7700, 179],
+      [8000, 175.468],
+      [8250, 166],
+      [8400, 158],
+      [8600, 139]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000321,
+    "suspK": 47500,
+    "suspD": 3550,
+    "travel": 0.115
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/honda/integra_r_sedan/F001/M003G001/",
+    "options": [
+      {
+        "id": "championship-white",
+        "name": {"en": "Championship White", "zh": "冠军白"},
+        "hex": "#fbf5df",
+        "press": false,
+        "code": "NH0",
+        "rimColor": "#f1eee3"
+      },
+      {
+        "id": "starlight-black",
+        "name": {"en": "Starlight Black Pearl", "zh": "星光黑珍珠"},
+        "hex": "#24272b",
+        "press": false,
+        "code": "NH592P"
+      },
+      {
+        "id": "vogue-silver",
+        "name": {"en": "Vogue Silver Metallic", "zh": "时尚银"},
+        "hex": "#b8c0c5",
+        "press": true,
+        "code": "NH583M"
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 10,
+    "accent": "#ff6754",
+    "ink": "#ffccbd",
+    "needle": "#ffce52",
+    "ring": "steel",
+    "dialFace": "#211d26",
+    "start": -119
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 246,
+    "resonance": 884,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.211,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.04, "collector": 1.04, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 5800,
+      "offRpm": 5600,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 1.797, "dimensions": [81, 87.2, 11.1, 0.27]},
+  "wing": {
+    "seat": 0.989,
+    "span": 0.76,
+    "styles": ["factory", "none", "street", "gt"],
+    "universal": true,
+    "insetMm": [1070, -1780]
+  },
+  "traffic": {"value": 43}
+}

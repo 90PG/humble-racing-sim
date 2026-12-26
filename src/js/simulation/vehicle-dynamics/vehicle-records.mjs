@@ -116,6 +116,18 @@ import focusrs_wheels from '../../../../reference/blueprints/Ford-Focus-RS-Mk3/w
 import prado14_vehicle from '../../../../reference/blueprints/Toyota-Prado-150/vehicle.json' with {type:'json'};
 import prado14_brakes from '../../../../reference/blueprints/Toyota-Prado-150/brakes.json' with {type:'json'};
 import prado14_wheels from '../../../../reference/blueprints/Toyota-Prado-150/wheels.json' with {type:'json'};
+import dc2r96_vehicle from '../../../../reference/blueprints/Honda-Integra-DC2-1995/vehicle.json' with {type:'json'};
+import dc2r96_brakes from '../../../../reference/blueprints/Honda-Integra-DC2-1995/brakes.json' with {type:'json'};
+import dc2r96_wheels from '../../../../reference/blueprints/Honda-Integra-DC2-1995/wheels.json' with {type:'json'};
+import dc2_vehicle from '../../../../reference/blueprints/Honda-Integra-DC2/vehicle.json' with {type:'json'};
+import dc2_brakes from '../../../../reference/blueprints/Honda-Integra-DC2/brakes.json' with {type:'json'};
+import dc2_wheels from '../../../../reference/blueprints/Honda-Integra-DC2/wheels.json' with {type:'json'};
+import db8r96_vehicle from '../../../../reference/blueprints/Honda-Integra-DB8-1995/vehicle.json' with {type:'json'};
+import db8r96_brakes from '../../../../reference/blueprints/Honda-Integra-DB8-1995/brakes.json' with {type:'json'};
+import db8r96_wheels from '../../../../reference/blueprints/Honda-Integra-DB8-1995/wheels.json' with {type:'json'};
+import db8_vehicle from '../../../../reference/blueprints/Honda-Integra-DB8/vehicle.json' with {type:'json'};
+import db8_brakes from '../../../../reference/blueprints/Honda-Integra-DB8/brakes.json' with {type:'json'};
+import db8_wheels from '../../../../reference/blueprints/Honda-Integra-DB8/wheels.json' with {type:'json'};
 import dc5_vehicle from '../../../../reference/blueprints/Honda-Integra-DC5/vehicle.json' with {type:'json'};
 import dc5_brakes from '../../../../reference/blueprints/Honda-Integra-DC5/brakes.json' with {type:'json'};
 import dc5_wheels from '../../../../reference/blueprints/Honda-Integra-DC5/wheels.json' with {type:'json'};
@@ -416,6 +428,10 @@ for(const [record,brakes,wheels] of [
   [golf7r_vehicle,golf7r_brakes,golf7r_wheels],
   [focusrs_vehicle,focusrs_brakes,focusrs_wheels],
   [prado14_vehicle,prado14_brakes,prado14_wheels],
+  [dc2r96_vehicle,dc2r96_brakes,dc2r96_wheels],
+  [dc2_vehicle,dc2_brakes,dc2_wheels],
+  [db8r96_vehicle,db8r96_brakes,db8r96_wheels],
+  [db8_vehicle,db8_brakes,db8_wheels],
   [dc5_vehicle,dc5_brakes,dc5_wheels],
   [dc5fl_vehicle,dc5fl_brakes,dc5fl_wheels],
   [dc5is_vehicle,dc5is_brakes,dc5is_wheels],

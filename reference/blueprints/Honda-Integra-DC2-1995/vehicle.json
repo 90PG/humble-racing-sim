@@ -1,0 +1,154 @@
+{
+  "id": "dc2r96",
+  "prototype": "本田 Integra Type R（E-DC2 1995 日规三门，96 spec.R，B18C 1.8，200 PS，5MT）",
+  "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "dc2",
+    "rank": 0,
+    "badge": "96 spec.R",
+    "year": 1995,
+    "gearbox": "5MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "本田 Integra Type R（DC2 三门，96 spec.R）",
+    "tag": "本田 Integra Type R DC2 · 96",
+    "badge": "96 spec.R · 四孔",
+    "aliases": "型格 英特格拉 三门 三门版 DC2型 前期 四孔 4孔"
+  },
+  "en": {
+    "name": "Honda Integra Type R (DC2, 3-door Coupe, 96 spec.R)",
+    "tag": "Honda Integra Type R DC2 · 96",
+    "badge": "96 spec.R · 4-stud",
+    "aliases": "Honda Integra Type R TypeR DC2R JDM 96spec R 96 spec.R B18C 5MT 3dr coupe 4stud 4-lug 1995 1996 1997 pre-facelift"
+  },
+  "spec": {
+    "name": "本田 Integra Type R（DC2 三门，96 spec.R）",
+    "tag": "本田 Integra Type R（DC2 三门，96 spec.R）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 6448232,
+    "rideLift": 0,
+    "wheelbase": 2.57,
+    "bodyLength": 4.38,
+    "mass": 1060,
+    "cgHeight": 0.451,
+    "tw": 1.475,
+    "axleTracks": [1.48, 1.47],
+    "wdF": 0.628,
+    "rollF": 0.568,
+    "bal": 0.06,
+    "maxSteer": 0.5830000000000001,
+    "brakeForce": 16900,
+    "maxRpm": 8600,
+    "redline": 8400,
+    "shiftUp": 8320,
+    "shiftDn": 4150,
+    "idleRpm": 900,
+    "launchRpm": 6200,
+    "pedalRate": 13,
+    "shiftTime": 0.19,
+    "gears": [3.23, 2.105, 1.458, 1.107, 0.848],
+    "final": 4.4,
+    "reverseRatio": 13.200000000000001,
+    "diff": {"front": {"preload": 22, "lock": 0.22, "coast": 0.13}},
+    "torqueCurve": [
+      [900, 123],
+      [1000, 128],
+      [1500, 139],
+      [2000, 146],
+      [2500, 154],
+      [3000, 166],
+      [3500, 164],
+      [4000, 160],
+      [4500, 157],
+      [5000, 159],
+      [5500, 162],
+      [5800, 166],
+      [6000, 170],
+      [6500, 176],
+      [7000, 180],
+      [7500, 181],
+      [8000, 175.468],
+      [8250, 169],
+      [8400, 161],
+      [8600, 139]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000308,
+    "suspK": 43150,
+    "suspD": 3180,
+    "travel": 0.115
+  },
+  "paint": {
+    "source": "https://www.honda.co.jp/factbook/auto/INTEGRA/19950824/in95-012.html",
+    "options": [
+      {
+        "id": "championship-white",
+        "name": {"en": "Championship White", "zh": "冠军白"},
+        "hex": "#fbf5df",
+        "press": true,
+        "code": "NH0"
+      },
+      {
+        "id": "granada-black",
+        "name": {"en": "Granada Black Pearl", "zh": "格拉纳达黑珍珠"},
+        "hex": "#1d2027",
+        "press": false,
+        "code": "NH503P"
+      },
+      {
+        "id": "milano-red",
+        "name": {"en": "Milano Red", "zh": "米兰红"},
+        "hex": "#b63132",
+        "press": false,
+        "code": "R81"
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 10,
+    "accent": "#ff6754",
+    "ink": "#ffccbd",
+    "needle": "#ffce52",
+    "ring": "steel",
+    "dialFace": "#211d26",
+    "start": -119
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 270,
+    "resonance": 935,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.204,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.04, "collector": 0.91, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 5800,
+      "offRpm": 5600,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 1.797, "dimensions": [81, 87.2, 11.1, 0.27]},
+  "wing": {
+    "seat": 0.963,
+    "span": 0.76,
+    "styles": ["factory", "none", "street", "gt"],
+    "universal": true,
+    "insetMm": [1030, -1660]
+  },
+  "traffic": {"value": 43}
+}

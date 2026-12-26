@@ -75,16 +75,21 @@ function vehicleInstrumentFace(face,spec,compact=false){
     return s+disc(x,y,6,base,pointer,2);
   }
 
+  // Both Integra generations have two main dials flanked by smaller pods.
+  // The B18C cluster starts below the horizontal on the left, the DC5 at bottom.
+  const dialInk=face.start==null?dark:ink;
+  const integraDial={start:face.start??-180,end:face.start==null?90:-face.start,
+    base:face.dialFace,fg:dialInk,units:false};
   function paired(){
     if(face.dialFace){
-      // JDM LA/ABA-DC5. The two auxiliary pods carry our live readouts
+      // The two auxiliary pods carry our live readouts
       // in place of the factory coolant temperature and fuel needles.
-      const opts={start:-180,end:90,base:face.dialFace,fg:dark,units:false};
+      const opts=integraDial;
       return dial('tach',118,60,56,opts)+dial('road',242,60,56,opts)+
-        text(118,45,8,'×1000 r/min',dark)+text(242,45,9,'km/h',dark)+
+        text(118,45,8,'×1000 r/min',dialInk)+text(242,45,9,'km/h',dialInk)+
         disc(32,97,29,face.dialFace,sub,2)+disc(328,97,29,face.dialFace,sub,2)+
-        number('rpm',32,98,18,dark)+text(32,111,10,'RPM',dark)+
-        velocity(328,98,24,dark)+gear(180,108,25,face.dialFace);
+        number('rpm',32,98,18,dialInk)+text(32,111,10,'RPM',dialInk)+
+        velocity(328,98,24,dialInk)+gear(180,108,25,face.start==null?face.dialFace:needle);
     }
     const diesel=layout==='diesel'||layout==='shogun';
     const c6=layout==='corvette';
@@ -315,9 +320,9 @@ function vehicleInstrumentFace(face,spec,compact=false){
       return s+gear(34,40,23,gColor)+kmh(105,45,32)+shortRev(174,40,fg);
     }
     if(face.dialFace){
-      const opts={start:-180,end:90,base:face.dialFace,fg:dark,units:false};
+      const opts=integraDial;
       return s+dial('tach',37,40,34,opts)+dial('road',173,40,34,opts)+
-        kmh(105,27,30)+gear(85,56,16,face.dialFace)+shortRev(119,57,ink);
+        kmh(105,27,30)+gear(85,56,16,face.start==null?face.dialFace:needle)+shortRev(119,57,ink);
     }
     const instrument=(x,kind,r)=>{
       const rpm=kind==='tach',limit=rpm?tach:speed;

@@ -104,6 +104,7 @@ function mountainBikeStats(sp,row){
 }
 function carDetailParamsHTML(tt){
   const sp=CAR_SPECS[tt],pk=specPeaks(sp),win=tyreWindow(setupOf(tt).psi,tt);
+  const rim=game.simulation.rimDesigns[game.simulation.wheelFace(sp,0)];
   const acc=benchmarkAcceleration(sp,'tarmac'),accG=benchmarkAcceleration(sp,'gravel');
   const row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
   if(sp.bicycle)return mountainBikeStats(sp,row);
@@ -137,6 +138,7 @@ function carDetailParamsHTML(tt){
     ]:[]),
     row(t('carSpec.wheelbase'),Math.round(sp.wheelbase*1000)+' mm'),
     sp.bike?'':row(t('carSpec.track'),sp.axleTracks.map(m=>Math.round(m*1000)).join(' / ')+' mm'),
+    rim.pcd?row(t('wheel.boltPattern'),rim.lugs+' × '+Math.round(rim.pcd*10000)/10+' mm'):'',
     row(t('wheel.stockTyres'),[0,1].map(i=>factoryWheel(sp,i).size).join(' · ')),
     row(t('carSpec.tyreWidth'),tyreWidthMm(tt,'F')+' / '+tyreWidthMm(tt,'R')+' mm'),
     row(t('garage.spec.tyreWindowCur'),(win.C-win.W/2).toFixed(0)+' – '+(win.C+win.W/2).toFixed(0)+' ℃'),

@@ -40,6 +40,16 @@ test('every playable vehicle has valid full and compact scales and all three liv
   }
 });
 
+test('96 and 98 spec.R clusters use amber needles and 10000 rpm / 180 km/h scales',()=>{
+  const {faces,draw}=loadInstruments();
+  for(const id of ['dc2r96','dc2','db8r96','db8'])for(const compact of [false,true]){
+    const svg=draw(faces[id],CAR_SPECS[id],compact);
+    assert.match(svg,/data-reading="tach" data-start="-119" data-sweep="238" data-max="10000"/);
+    assert.match(svg,/data-reading="road" data-start="-119" data-sweep="238" data-max="180"/);
+    assert.ok(svg.includes('#ffce52')&&svg.includes('#211d26'));
+  }
+});
+
 test('DC5 clusters keep their market-specific ranges, bottom-zero dials and face colours at both HUD sizes',()=>{
   const {faces,draw}=loadInstruments();
   for(const [id,colour,rpm,speed] of [

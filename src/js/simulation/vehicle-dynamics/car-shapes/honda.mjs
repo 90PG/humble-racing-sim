@@ -1,5 +1,9 @@
 // Honda Integra/Civic 系与 A6 CL7 Accord（含 notchbackPlan 共用尾杠规划）。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
+import {dc2r96Shape} from '../dc2r96-mesh.mjs';
+import {dc2Shape} from '../dc2-mesh.mjs';
+import {db8r96Shape} from '../db8r96-mesh.mjs';
+import {db8Shape} from '../db8-mesh.mjs';
 import {dc5Shape} from '../dc5-mesh.mjs';
 import {dc5flShape} from '../dc5fl-mesh.mjs';
 import {dc5isShape} from '../dc5is-mesh.mjs';
@@ -13,9 +17,19 @@ import {fl5Mesh,fl5Roofline,fl5SideGlass} from '../fl5-mesh.mjs';
 import {crvMesh,crvRoofline,crvSideGlass} from '../crv-mesh.mjs';
 import {notchbackPlan} from './shared.mjs';
 
+// 1995 年 Honda Fact Book 008-001 至 008-008。98 改为放电式前灯，保留单色灯罩。
+const integraB18=(shape,rimColor,early=false)=>({
+  ...shape,rimColor,sill:early?.155:.165,headIntensity:early?.43:.85,
+  archLiners:true,roofMatchesPaint:true,paintRoughness:.48
+});
+
 const integraDC5=(shape,rimColor,sill)=>({...shape,rimColor,sill,archLiners:true,roofMatchesPaint:true,paintRoughness:.48});
 
 export default {
+  dc2r96:integraB18(dc2r96Shape,0xf1eee3,true),
+  dc2:integraB18(dc2Shape,0xf1eee3),
+  db8r96:integraB18(db8r96Shape,0xc2c6cc,true),
+  db8:integraB18(db8Shape,0x76787c),
   // 前后期 Type R、iS、日规和澳新 Type S 共用 DC5 建模脚本，见 reference/blueprints/integra_dc5.py。
   dc5:integraDC5(dc5Shape,0xf1eee3,.148),
   dc5fl:integraDC5(dc5flShape,0xf1eee3,.148),

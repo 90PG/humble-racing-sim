@@ -142,6 +142,41 @@ async function run(width, height, lang) {
       assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
     }
     await shot('va');
+    await input(home).fill('B18C');
+    await result(home,['dc2r96','dc2','db8r96','db8']);
+    await shot('integra');
+    for(const [family,base] of [['dc2',1060],['db8',1100]]){
+      await open(home,family,[family+'r96',family]);
+      for(const [id,year,badge,stud,torque,mass] of [
+        [family+'r96',1995,'96 spec.R',lang==='zh'?'四孔':'4-stud',181,base],
+        [family,1998,'98 spec.R',lang==='zh'?'五孔':'5-stud',186,base+40]
+      ]){
+        const label=await pick(id).textContent();
+        for(const text of [year,badge,stud,'5MT','200 PS',torque+' N·m',mass+' kg'])assert.ok(label.includes(text),label);
+      }
+      await shot(family+'-variants');
+      if(width===1440){
+        for(const [id,pattern] of [[family+'r96','4 × 114.3 mm'],[family,'5 × 114.3 mm']]){
+          await click(custom(id));
+          assert.equal(await page.evaluate(()=>carDetailType),id);
+          await click(garage.locator('[data-drive-section="specs"]'));
+          const specs=await garage.locator('[data-drive-pane="specs"]').innerText();
+          assert.ok(specs.includes(pattern),id+' '+specs);
+          await click(garage.locator('#car-back'));
+          assert.equal(await focusId(),id);
+        }
+      }
+      await click(popup.locator('.variant-close'));
+    }
+    await input(home).fill('Integra 4stud');
+    await result(home,['dc2r96','db8r96']);
+    await input(home).fill('Integra 1998');
+    await result(home,['dc2','db8']);
+    for(const [id,mass] of [['dc2',1100],['db8',1140]]){
+      const info=await home.locator('[data-home-car="'+id+'"]').innerText();
+      for(const text of [id.toUpperCase(),'200 PS',mass+' kg'])assert.ok(info.includes(text),info);
+    }
+    await shot('integra98');
     await input(home).fill('DC5');
     await result(home,['dc5','dc5fl','dc5is','dc5s','dc5saunz']);
     await open(home,'dc5',['dc5','dc5fl','dc5is','dc5s','dc5saunz']);

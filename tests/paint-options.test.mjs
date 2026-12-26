@@ -45,6 +45,21 @@ test('Japanese EP3 revisions default to Championship White with C-package silver
   }
 });
 
+test('B18C Type R paint codes follow the body style and the 96 / 98 revisions',()=>{
+  for(const [id,codes] of [
+    ['dc2r96',['NH0','NH503P','R81']],['dc2',['NH0','NH592P','NH583M','R81']],
+    ['db8r96',['NH0','NH503P','NH583M']],['db8',['NH0','NH592P','NH583M']]
+  ]){
+    const options=CAR_SPECS[id].paintOptions;
+    assert.deepEqual(options.map(o=>o.code),codes,id);
+    assert.equal(options.find(o=>o.press).code,id.startsWith('db8')?'NH583M':'NH0',id);
+    if(id.startsWith('db8'))assert.equal(options.find(o=>o.code==='NH0').rimColor,'#f1eee3');
+  }
+  for(const code of ['NH592P','NH583M']){
+    assert.equal(CAR_SPECS.dc2.paintOptions.find(o=>o.code===code).rimColor,'#76787c');
+  }
+});
+
 test('DC5 factory paints follow the five market and trim lists',()=>{
   const typeR=['championship-white','milano-red','nighthawk-black','satin-silver'];
   const local=['vivid-blue','premium-white','nighthawk-black','magnesium','milano-red','blaze-orange'];

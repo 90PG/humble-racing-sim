@@ -7,8 +7,9 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const {chromium}=createRequire(import.meta.url)('playwright');
-export async function checkDC5(id,base,config){
-  const [out,mode,priorPath]=process.argv.slice(2),raw=mode==='--raw';
+export {checkIntegra as checkDC5};
+export async function checkIntegra(id,base,config){
+  const [out,mode,priorPath,option,roofPath]=process.argv.slice(2),raw=mode==='--raw';
   const here=fileURLToPath(base),src=join(here,'../../../src');
   const three=join(src,'vendor/three.js');
   const T=new Function('window',readFileSync(three,'utf8')+';return window.THREE')({});
@@ -76,7 +77,7 @@ export async function checkDC5(id,base,config){
     assert.equal(remaining.size,0,'missing groups '+[...remaining]);
     assert.equal(wheelsGroup.children.length,4);
     for(const {position:{x,y,z}} of wheelsGroup.children){
-      assert.ok(Math.abs(Math.abs(z)-1.285)<1e-5);
+      assert.ok(Math.abs(Math.abs(z)-CAR_SPECS[id].wheelbase/2)<1e-5);
       assert.ok(Math.abs(Math.abs(x)-CAR_SPECS[id].axleTracks[z>0?0:1]/2)<1e-5);
       assert.ok(Math.abs(y-CAR_SPECS[id].wheelFit.axles[z>0?0:1].radius)<1e-5);
     }
@@ -85,15 +86,16 @@ export async function checkDC5(id,base,config){
     const others=config.compare??({dc5fl:{early:'dc5'},dc5s:{typeR:'dc5fl'}})[id]??{};
     for(const [label,other] of Object.entries(others)){
       applySpec(other);
-      const early=makeCar(other,true).models[other],first=new T.Group();
-      first.add(early.shell.clone(),early.wheelsGroup.clone());
+      const ref=makeCar(other,true).models[other],first=new T.Group();
+      first.add(ref.shell.clone(),ref.wheelsGroup.clone());
       first.updateMatrixWorld(true);
-      comparisons[label]={model:first.toJSON(),ids:{rim:early.rim.uuid,paint:early.paint.uuid,roof:early.roof.uuid}};
+      comparisons[label]={model:first.toJSON(),ids:{rim:ref.rim.uuid,paint:ref.paint.uuid,roof:ref.roof.uuid}};
       paints[label]=CAR_SPECS[other].paintOptions;
     }
     if(mode==='--before'){
       const read=key=>JSON.parse(readFileSync(join(priorPath,key+'-reference.json')));
       comparisons.before=read(id);
+      if(option==='--roof-before')comparisons.priorRoof=JSON.parse(readFileSync(join(roofPath,id+'-reference.json')));
       if(comparisons.early&&existsSync(join(priorPath,'dc5-reference.json')))comparisons.oldEarly=read('dc5');
     }
   }
@@ -127,14 +129,22 @@ export async function checkDC5(id,base,config){
           };
         });
       }
-      const mask=cars.current.clone();
-      const tags=new Map();
-      mask.traverse(node=>{
-        if(!node.isMesh)return;
-        const key=node.material.color.getHex();
-        if(!tags.has(key))tags.set(key,new T.MeshBasicMaterial({color:new T.Color((tags.size+1)/64,0,0)}));
-        node.material=tags.get(key);
-      });
+      // Keep the material boundaries and silhouettes of each revision
+      // independent. Both use the very same camera and untouched drawing.
+      const outlines=new Map();
+      function outline(model){
+        if(outlines.has(model))return outlines.get(model);
+        const mask=cars[model].clone(),tags=new Map();
+        mask.visible=true;
+        mask.traverse(node=>{
+          if(!node.isMesh)return;
+          const key=node.material.color.getHex();
+          if(!tags.has(key))tags.set(key,new T.MeshBasicMaterial({color:new T.Color((tags.size+1)/64,0,0)}));
+          node.material=tags.get(key);
+        });
+        outlines.set(model,mask);
+        return mask;
+      }
       const render=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
       const masks=new T.WebGLRenderer({preserveDrawingBuffer:true,alpha:true});
       masks.outputColorSpace=T.LinearSRGBColorSpace;
@@ -156,9 +166,9 @@ export async function checkDC5(id,base,config){
       }
       scene.add(shadow);
 
-      const trace=(cam,w,h)=>{
+      const trace=(cam,w,h,model='current')=>{
         masks.setSize(w,h);
-        masks.render(mask,cam);
+        masks.render(outline(model),cam);
         const c=canvas(w,h);
         c.drawImage(masks.domElement,0,0);
         const data=c.getImageData(0,0,w,h),edges=c.createImageData(w,h);
@@ -210,7 +220,7 @@ export async function checkDC5(id,base,config){
           const centre=aim?new T.Vector3(...aim):ref<4?new T.Vector3():new T.Vector3(0,.69,0);
           let cam;
           if(d){
-            cam=new T.PerspectiveCamera(2*Math.atan(height/2/scale/d)*180/Math.PI,width/height,.01,60);
+            cam=new T.PerspectiveCamera(2*Math.atan(height/2/scale/d)*180/Math.PI,width/height,Math.max(.1,d-4),d+4);
             cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);
           }else cam=new T.OrthographicCamera(-cx/ppm,(W-cx)/ppm,cy/ppm,-(H-cy)/ppm,.01,40);
           cam.position.copy(centre).addScaledVector(dir(yaw,pitch),d??10);
@@ -219,7 +229,7 @@ export async function checkDC5(id,base,config){
           cam.rotateZ(roll*Math.PI/180);
           if(kind==='trace'||kind==='photo'&&i%n===0){
             c.drawImage(refs[ref],left,top,width,height,X,Y,W,H);
-            if(kind==='trace')c.drawImage(trace(cam,2*W,2*H),X,Y,W,H);
+            if(kind==='trace'&&!views[i].sourceOnly)c.drawImage(trace(cam,2*W,2*H,views[i].model),X,Y,W,H);
           }else{
             const selected=views[i].model??'current';
             for(const [key,assembly] of Object.entries(cars))assembly.visible=key===selected;
@@ -243,6 +253,11 @@ export async function checkDC5(id,base,config){
       ({yaw,pitch:i<2?8:16,scale:161,sun:yaw-41,color:i<2?launch:blue}))});
     await save('alignment',{kind:'trace',n:1,w:1080,h:580,views:studio});
     await save('photo',{kind:'photo',w:860,h:462,views:studio.flatMap(view=>[view,view])});
+    if(config.headOn){
+      const direct=config.headOn.map(v=>({...v,crop:[0,0,1280,853]}));
+      await save('head-on',{kind:'trace',w:960,h:640,labels:['正后方','正前方'],
+        columns:['HMR   /   96 spec.R','实装轮廓'],views:direct.flatMap(v=>[{...v,sourceOnly:true},v])});
+    }
     if(config.roof){
       const {roof}=config;
       await save('sunroof',{w:730,h:284,kind:'photo',views:[roof,roof]});
@@ -262,6 +277,42 @@ export async function checkDC5(id,base,config){
       {yaw:123,pitch:1,aim:[-.09,.42,-1.958],scale:382,sun:87,color:0xb63132}
     ];
     const pair=(model,views)=>[...views.map(v=>({...v,model})),...views];
+    if(comparisons.coupe){
+      const views=[{yaw:48,pitch:7,scale:152,sun:10},{yaw:134,pitch:9,scale:152,sun:94}];
+      await save('bodies',{w:735,h:324,caption:'HONDA    /    INTEGRA TYPE R     ·     '+config.spec+' spec.R     ·     5MT',
+        labels:['DC2    /    3-DOOR COUPE','DB8    /    4-DOOR HARDTOP'],
+        views:[...views.map(v=>({...v,model:'coupe'})),...views.map(v=>({...v,color:launch}))]});
+    }
+    if(config.spec){
+      await save('bumper',{w:720,h:305,views:[{yaw:19,pitch:4,aim:[0,.49,1.99],scale:350,sun:55,color:blue},
+        {yaw:159,pitch:3,aim:[0,.635,-2.02],scale:348,sun:107,color:launch}]});
+    }
+    if(config.catalog){
+      await save('catalog',{kind:'photo',w:760,h:410,views:config.catalog.flatMap(view=>[view,view])});
+    }
+    if(comparisons.spec96){
+      const labels=['96 spec.R    /    15 × 6J    ·    4 × 114.3','98 spec.R    /    16 × 7J    ·    5 × 114.3'];
+      const caption='HONDA    /    INTEGRA TYPE R     ·     '+id.toUpperCase();
+      const rear=id==='dc2'?2.18:2.3;
+      await save('rear-detail',{w:700,h:289,labels,caption,views:pair('spec96',[
+        {yaw:79,pitch:3,scale:384,aim:[.805,.341,id==='dc2'?1.285:1.31],sun:66,color:launch},
+        {yaw:161,pitch:3,scale:448,aim:[-.08,.493,.05-rear],sun:124,color:launch}
+      ])});
+    }
+    if(comparisons.coupe96){
+      const variants=[['coupe96','coupe'],['spec96','current']];
+      const views=variants.flatMap(([first,last],i)=>[
+        {model:first,yaw:46,pitch:7,sun:18,scale:158,color:i?launch:0xfbf5df},
+        {model:last,yaw:-136,pitch:7,sun:-92,scale:158,color:i?launch:0xfbf5df}
+      ]);
+      await save('variants',{w:750,h:338,views,columns:['96 spec.R    ·    15″    ·    4-STUD','98 spec.R    ·    16″    ·    5-STUD'],
+        labels:['DC2    /    3-DOOR COUPE','DB8    /    4-DOOR HARDTOP']});
+      await save('wheels',{w:510,h:404,labels:['DC2','DB8'],
+        columns:['96 spec.R    ·    15 × 6J    ·    4 × 114.3','98 spec.R    ·    16 × 7J    ·    5 × 114.3'],
+        views:variants.flatMap((pair,i)=>pair.map(model=>({
+          model,yaw:90,pitch:0,sun:68,scale:590,aim:[.8,.323,i?1.31:1.285],color:i?launch:0xfbf5df
+        })))});
+    }
     if(comparisons.successor){
       await save('facelift',{w:780,h:351,caption:'HONDA    /    INTEGRA DC5     ·     JDM    /    5MT',
         labels:['iS    /    2001    ·    1170 kg    ·    195/65 R15','TYPE S    /    2004    ·    1200 kg    ·    215/45 R17'],
@@ -305,7 +356,57 @@ export async function checkDC5(id,base,config){
       await save('rear-detail',{w:720,h:256,labels:['2001    /    LA-DC5','2004    /    ABA-DC5'],
         views:pair('early',details)});
     }
-    if(comparisons.before){
+    if(comparisons.before&&config.spec){
+      const caption=id.slice(0,3).toUpperCase()+'    /    TYPE R    ·    '+config.spec+' spec.R';
+      const labels=['调整前','调整后'];
+      await save('ends-revision',{kind:'trace',w:760,h:560,labels,caption,views:pair('before',ends)});
+      await save('profiles-revision',{kind:'trace',w:1080,h:517,columns:labels,
+        labels:[caption+'   ·   侧视',caption+'   ·   俯视'],
+        views:profiles.flatMap(v=>[{...v,model:'before'},v])});
+      await save('revision',{w:698,h:332,labels,caption,
+        views:pair('before',overview.map(v=>({...v,color:launch})))});
+      if(comparisons.priorRoof){
+        const atBothDates=views=>views.flatMap(v=>[{...v,model:'priorRoof'},v]);
+        const height=new T.Box3().setFromObject(group,true).max.y;
+        const name=id.slice(0,3).toUpperCase()+'  ·  '+config.spec+' spec.R';
+        const columns=['修前','修后'];
+        // Keep the original tyres-on-ground view first. A second, explicitly
+        // labelled row isolates crown curvature and header depth. Only the
+        // origin changes, never the width scale or the underlying image.
+        const top=id.startsWith('dc2')?[12.23,20.04]:[15.86,16.11];
+        const rows=[],views=[];
+        for(const view of [ends[1],ends[0]]){
+          const y=top[view.ref],v=y+height*view.scale;
+          const title=name+(view.ref===1?'   ·   后视':'   ·   正视');
+          const detail={...view,crop:[view.u-81,y-5,162,32]};
+          rows.push(title+'   /   地面对齐',title+'   /   顶点对齐，模型上移 '+(view.v-v).toFixed(2)+' px');
+          views.push(detail,{...detail,v});
+        }
+        await save('roof-trace',{kind:'trace',w:891,h:176,columns,labels:rows,views:atBothDates(views)});
+        const cabin=(yaw,pitch,scale,z)=>({yaw,pitch,scale,aim:[0,height-.166,z],sun:107,color:0x90a5b2});
+        await save('roof-revision',{w:780,h:250,columns,
+          labels:['后视','正视','后斜视'].map(label=>name+'    /    '+label),
+          views:atBothDates([cabin(180,0,495,0),cabin(0,0,495,0),cabin(138,9,321,-.42)])});
+        // The existing whole-car photo registration is kept for both
+        // revisions. Select a smaller rectangle in original photo pixels.
+        const roofPhotos=[
+          {...studio[1],crop:[290,103,752,201]},
+          {...studio[0],crop:id==='dc2'?[325,196,1270,340]:[335,103,752,201]}
+        ];
+        const sources=roofPhotos.map(v=>config.photos[v.ref-4].endsWith('-96.jpg')?'96':'98');
+        await save('roof-photo',{kind:'trace',n:3,w:640,h:172,
+          labels:['后斜视','前斜视'].map((label,i)=>name+'    /    '+label+'    ·    '+sources[i]+' 实车'),
+          columns:['本田原照','修前','修后'],
+          views:roofPhotos.flatMap(v=>[{...v,sourceOnly:true},...atBothDates([v])])});
+        if(config.headOn){
+          const detail=config.headOn.map((v,i)=>({...v,crop:i?[262,70,780,219]:[270,44,780,219]}));
+          await save('roof-direct',{kind:'photo',n:3,w:690,h:194,
+            labels:[name+'    /    正后方',name+'    /    正前方'],
+            columns:['HMR 实车','修前','修后'],
+            views:detail.flatMap(v=>[v,...atBothDates([v])])});
+        }
+      }
+    }else if(comparisons.before){
       const year=id==='dc5'?'2001    LA-DC5':'2004    ABA-DC5';
       const name=id==='dc5s'?'TYPE S':'TYPE R';
       const labels=[year+'    /    '+name+'    /    BEFORE',year+'    /    '+name+'    /    AFTER'];

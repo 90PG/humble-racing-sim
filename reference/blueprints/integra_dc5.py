@@ -38,7 +38,8 @@ def plane(p,a,b,axis):
     return ordinate
 
 
-def rear_valance(skin,skirt,heel,floor,facelift=False,type_s=False,*,outlet=None,is_grade=False):
+def rear_valance(skin,skirt,heel,floor,facelift=False,type_s=False,*,outlet=None,is_grade=False,
+                 lower_material='paint',landing=None):
     """Full-width lower valance, with a real exhaust relief on the right.
 
     The upper part of the sleeve passes through the arched opening. Its
@@ -50,8 +51,9 @@ def rear_valance(skin,skirt,heel,floor,facelift=False,type_s=False,*,outlet=None
 
     # Only this facet is pierced by the exhaust. Its opposite stays intact.
     for i,(a,b,c,d) in enumerate(zip(skirt,skirt[1:],heel,heel[1:])):
-        skin.face('paint',a,b,d,c,full=i==1)
-    skin.face('trim',floor,*reversed(heel),full=True)
+        skin.face(lower_material,a,b,d,c,full=i==1)
+    corners = [landing] if landing else []
+    skin.face('trim',floor,*corners,*reversed(heel),full=True)
 
     cx = -442 if type_s else -439 if facelift else -436
     end = -2150 if type_s else -2148 if facelift else -2142
@@ -76,14 +78,14 @@ def rear_valance(skin,skirt,heel,floor,facelift=False,type_s=False,*,outlet=None
     reveal = ring(clearance,root)[:6]
     plane_z = plane(skirt[1],skirt[2],heel[1],2)
     arch = [(x,h,plane_z(-x,h,None)) for x,h,z in reveal]
-    skin.face('paint',right(skirt[1]),right(heel[1]),*arch,
+    skin.face(lower_material,right(skirt[1]),right(heel[1]),*arch,
               right(heel[2]),right(skirt[2]),full=True)
     for i,(a,b) in enumerate(zip(arch,arch[1:])):
         skin.face('trim',a,b,reveal[i+1],reveal[i],full=True)
         skin.face('trim',reveal[i],reveal[i+1],back[i+1],back[i],full=True)
     base = [*map(right,heel[:2]),arch[0],reveal[0],back[0],back[5],
             reveal[5],arch[5],*map(right,heel[2:])]
-    skin.face('trim',floor,*base,full=True)
+    skin.face('trim',floor,*base,*map(right,corners),full=True)
     skin.face('metal',*back[5:],back[0],full=True)
     for i,v in enumerate(outer):
         j=(i+1)%len(outer)

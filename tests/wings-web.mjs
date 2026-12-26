@@ -67,7 +67,7 @@ try{
       assert.ok(result.live,id+' '+style+' live preview off');
       assert.ok(result.panelVisible,id+' '+style+' panel in live preview');
       const factoryPart=id==='nd'||id==='gt86'||id==='dc5s'||id==='dc5saunz'||id==='gtir'||id==='fd2'||id==='fl5';
-      const moulded=id==='dc5'||id==='dc5fl'||id==='ek9';
+      const moulded=['dc2r96','dc2','db8r96','db8'].includes(id)||id==='dc5'||id==='dc5fl'||id==='ek9';
       assert.equal(result.attached,style!=='none'&&(style!=='factory'||factoryPart));
       assert.equal(result.shown>0,result.attached,id+' '+style+' wing in live preview');
       assert.equal(result.remove,result.attached||(style==='factory'&&moulded));
@@ -122,12 +122,12 @@ try{
           await click('[data-wing-reset]');
           assert.ok(await check(id,'factory')===stock);
         }
-        for(const id of ['dc5','dc5fl','dc5s','dc5saunz','ek9','gtir','fd2','fl5']){
+        for(const id of ['dc2r96','dc2','db8r96','db8','dc5','dc5fl','dc5s','dc5saunz','ek9','gtir','fd2','fl5']){
           await open(id);
           const stock=await check(id,'factory');
           await click('[data-wing-remove]');
           assert.ok(await check(id,'none')!==stock);
-          if(id==='dc5'||id==='dc5fl'||id==='dc5s'||id==='dc5saunz'||id==='fd2'){
+          if(['dc2r96','dc2','db8r96','db8'].includes(id)||id==='dc5'||id==='dc5fl'||id==='dc5s'||id==='dc5saunz'||id==='fd2'){
             await choose('gt');
             await check(id,'gt');
           }else assert.equal(await page.locator('#wing-styles [data-wing-style]').count(),2);

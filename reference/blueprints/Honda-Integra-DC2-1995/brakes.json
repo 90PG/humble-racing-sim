@@ -1,0 +1,26 @@
+{
+  "id": "dc2r96",
+  "front": {
+    "sources": "DT",
+    "diameter": 262,
+    "thickness": 21,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "D",
+    "diameter": 239,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "96 spec.R 四孔，前盘按 KS-SPEED，后盘据 Spoon 升级说明取原厂直径，厚度及钳体为估计。",
+  "references": [
+    "https://ks-speed-dr.com/honda.teki/honda1.html",
+    "https://www.tegiwa.com/products/spoon-sports-rear-brake-disc-single-honda-civic-eg-ek4-integra-type-r-dc2-92-00"
+  ]
+}

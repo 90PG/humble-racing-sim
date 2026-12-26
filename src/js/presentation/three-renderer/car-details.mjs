@@ -312,6 +312,10 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'fit08':
     case 'fit14':
     case 'fit20':
+    case 'dc2r96':
+    case 'db8r96':
+    case 'dc2':
+    case 'db8':
     case 'dc5':
     case 'dc5fl':
     case 'dc5is':
