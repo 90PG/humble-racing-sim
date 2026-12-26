@@ -38,6 +38,9 @@ function nbRoadster(facelift){
   return roadsterShape({
     rimColor:0xc2c7cf,sill:.157,frontSill:facelift?.181:.185,sideTaper:.093,headIntensity:.53,
     halfWidth:.84,shoulder:1.04,hoodRise:.098,rockerInset:.058,
+    // NB1 / NB2 俯视图：轴间中点 x=327，收篷从 x=445 延伸到 521，最宽处 y=46…276。
+    // 从前向后的 [纵向位置、半宽、高度]，侧视图在后轴前方隆起。
+    foldedTopSections:[[-.75,.71,.875],[-.963,.693,.946],[-1.144,.54,.924],[-1.206,.29,.91]],
     sections:[[-1.516,.887,.702],[-1.135,.901,.702],[-.913,.86,.69,.024],
       [.451,.83,.69,.024],[1.135,.85,.701],[1.49,.777,.613]],
     tail:{z:-2.025,bend:.598,curve:[.224,.048],corner:.324,

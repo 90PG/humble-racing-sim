@@ -340,7 +340,22 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint){
   if(shape.mesh)return;
   const [back,,w]=shape.cockpit,rearY=shape.cabin[0][5];
   const {loft,panel,finish}=vehicleParts(cabin);
-  if(shape.softTopCover){
+  if(shape.foldedTopSections){
+    const rows=shape.foldedTopSections.map(([z,x,y])=>[[-x,y,z],[x,y,z]]);
+    const front=rows[0],rear=rows.at(-1);
+    const lower=([x,,z])=>[x,rearY-.04,z];
+    for(let i=1;i<rows.length;i++){
+      panel(trim,[...rows[i-1],rows[i][1],rows[i][0]]);
+    }
+    // 下缘埋入后台面，两侧共用隆起处的顶点。
+    panel(trim,[lower(front[0]),lower(front[1]),front[1],front[0]]);
+    panel(trim,[rear[0],rear[1],lower(rear[1]),lower(rear[0])]);
+    for(const side of [0,1]){
+      const edge=rows.map(row=>row[side]);
+      const rim=[edge[0],lower(edge[0]),lower(edge.at(-1)),...edge.slice(2).reverse()];
+      panel(trim,[edge[1],...(side?rim:rim.reverse())]);
+    }
+  }else if(shape.softTopCover){
     // 收折软顶贴在两座后方的台面上，后缘顺着行李厢盖收窄。
     const cover=(y,half)=>[[-half,y,back+.107],[half,y,back+.107],[half,y,back-.093],
       [half-.099,y,back-.235],[-half+.099,y,back-.235],[-half,y,back-.093]];

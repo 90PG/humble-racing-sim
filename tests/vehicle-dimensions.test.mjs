@@ -4129,6 +4129,27 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
   }
 });
 
+test('NB1 and NB2 folded tops taper into the painted deck in plan view',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['nb1','nb8']){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    const surface=(x,z)=>{
+      ray.set(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
+      return ray.intersectObjects(shell.children,true)[0];
+    };
+    const crest=surface(0,-.963);
+    mm(crest.point.y,946,id+' folded top crest');
+    assert.notEqual(crest.object.material,paint);
+    for(const side of [-1,1]){
+      for(const [x,z] of [[.67,-.96],[.5,-1.14],[.25,-1.19]])
+        assert.equal(surface(side*x,z).object.material,crest.object.material,id+' folded top');
+      for(const [x,z] of [[.61,-1.14],[.25,-1.23]])
+        assert.equal(surface(side*x,z).object.material,paint,id+' exposed deck');
+    }
+  }
+});
+
 test('NB headlight cutouts leave the inner bumper return and lower lip painted',()=>{
   const ray=new T.Raycaster();
   for(const id of ['nb1','nb8']){
