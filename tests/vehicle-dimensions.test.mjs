@@ -829,7 +829,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of [...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','dc5','ek9','fd2','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of [...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris','dc5','ek9','ep3','ep3fl','fd2','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -867,7 +867,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of [...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,'gt93',...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14','dc5','ek9','fd2','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,'gt93',...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14','dc5','ek9','ep3','ep3fl','fd2','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -2630,6 +2630,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
     ['wrxsti',950,995,566],['wrx',950,995,518],['evo3',845,955],['gtir',815,730],
     ['utility16',930,1015],['prado14',895,1075],
+    ['ep3',825,740,null],['ep3fl',825,740,null],
     ['fd2',890,950],['ek9',860,700],['eg6',800,700],['dc5',925,895],['e90',755,1005],['e90323',755,1010],['f45tourer',850,822,400],
     ['m3g80',860,1077],['sq7',978,1095],['x6mf96',890,1086],['x7g07',874,1172],
     ['f458italia',1094,783],['f458speciale',1127,794],
@@ -2665,7 +2666,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
         }
       });
     }
-    // Compare the AP1 and ND assemblies with their exported meshes.
+    // Compare the AP1, EP3 and ND assemblies with their exported meshes.
     if(target===null){
       const {xyz,glassNormals,...parts}=CAR_SHAPES[id].mesh;
       assert.equal(faces,Object.values(parts).reduce((n,indices)=>n+indices.length/3,0),id+' assembled triangles');
@@ -3961,6 +3962,41 @@ test('FD2 has swept lenses, three lower intakes and a removable two-tone spoiler
     assert.notEqual(blade.object.material,paint);
     assert.equal(deck.object.material,paint);
     assert.ok(blade.point.y-deck.point.y>.18);
+  }
+});
+
+test('EP3 Type R keeps both revisions visible from the front, rear and 35 degrees',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['ep3','ep3fl']){
+    const {shell,paint,factoryWing}=models[id],late=id==='ep3fl';
+    shell.updateMatrixWorld(true);
+    const {center,head}=shell.userData.headlamps;
+    const {rearIndicator}=CAR_SHAPES[id];
+    const see=(x,y,sign)=>{
+      ray.set(new T.Vector3(x,y,3*sign),new T.Vector3(0,0,-sign));
+      return ray.intersectObject(shell)[0];
+    };
+    const inlet=see(.28,.31,1).object.material;
+    assert.equal(inlet.color.getHex(),0x0b1016);
+    assert.ok(factoryWing&&factoryWing.parent===shell);
+    assert.deepEqual(CAR_SPECS[id].axleTracks,[1.47,1.47]);
+    assert.equal(game.simulation.rimDesigns[game.simulation.wheelFace(CAR_SPECS[id],0)].count,7);
+    for(const side of [-1,1]){
+      assert.equal(see(side*.46,.31,1).object.material,late?paint:inlet);
+      assert.equal(see(side*.58,.31,1).object.material,late?inlet:paint);
+      // One uninterrupted red lens, including the former reflector and backing.
+      for(const x of [.66,.68,.75])for(let y=690;y<=900;y+=10){
+        assert.equal(see(side*x,y/1000,-1).object.material,player.tail,id+' tail '+[side,x,y]);
+      }
+      for(const [p,sign,material] of [[center,1,head],[new T.Vector3(...rearIndicator),-1,player.tail]]){
+        const hit=see(side*p.x,p.y,sign);
+        assert.equal(hit.object.material,material);
+        mm((p.z-hit.point.z)*sign,2,id+' light clearance');
+        const direction=new T.Vector3(-side*Math.tan(35*Math.PI/180),0,-sign).normalize();
+        ray.set(hit.point.clone().addScaledVector(direction,-3),direction);
+        assert.equal(ray.intersectObject(shell)[0].object.material,material,id+' oblique lens');
+      }
+    }
   }
 });
 

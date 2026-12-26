@@ -57,6 +57,8 @@ const VEHICLE_FACES={
   broncoraptor: {layout:'baja',tach:7,accent:'#ff9b52'},
   wrx:          {layout:'twin',speed:180,tach:8,accent:'#f57864',ink:'#fff4ef',ring:'band',needle:'#ff5544',start:-146,italic:true},
   wrxsti:       {layout:'twin',speed:280,tach:9,accent:'#ff776c',ink:'#ff9785',ring:'band',needle:'#fff5e3',start:-146,italic:true},
+  ep3:          {layout:'triple',speed:180,tach:9,whiteTach:true,accent:'#fa5346',needle:'#d62822',ring:'steel'},
+  ep3fl:        {layout:'triple',speed:180,tach:9,whiteTach:true,accent:'#fa5346',needle:'#d62822',ring:'steel'},
   fd2:          {layout:'multiplex',tach:9,accent:'#ff4142',needle:'#ff3539',italic:true},
   ek9:          {layout:'twin',speed:180,tach:10,accent:'#ffc76c',ink:'#ffd19b',needle:'#ffd140',start:-132,italic:true},
   fit01:        {layout:'twin',speed:180,tach:8,accent:'#9fd8f0',ink:'#f2f7fa',needle:'#2f9fd0',start:-130},

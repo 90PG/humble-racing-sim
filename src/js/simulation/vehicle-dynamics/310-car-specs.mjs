@@ -99,6 +99,8 @@ export function createPowertrain(context){
     broncoraptor:'福特 Bronco Raptor（2022 美规四门硬顶，3.0L EcoBoost V6 双涡轮，424 PS，质量/轮胎配方为越野化标定）',
     wrxsti:'斯巴鲁 WRX STI Type S（VA 日规 2014 VAB，EJ207 2.0T，6MT，308 PS）',
     wrx:'斯巴鲁 WRX S4 2.0GT-S（VA 日规 2014 VAG，FA20 DIT 2.0T，300 PS，海外 WRX 6MT 移植）',
+    ep3:'本田思域 Type R（EP3 前期 2001 日规，K20A 2.0L 自吸，215 PS）',
+    ep3fl:'本田思域 Type R（EP3 后期 2004 日规，K20A 2.0L 自吸，215 PS）',
     fd2:'本田思域 Type R（FD2 2007 日规，K20A 2.0L 自吸，225 PS）',
     ek9:'本田思域 Type R（EK9 1997，B16B 1.6L 自吸，185 PS）',
     s2000:'本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）',
@@ -264,6 +266,20 @@ export function createPowertrain(context){
       torqueCurve:[[860,143],[1800,255],[3000,310],[4000,349],[4900,365],[5800,349],[6700,336],[7400,318],[7900,304.936],[8100,278]],
       topSpeed:250/3.6,speedLimiterFade:.25,aeroDownforce:0,aeroDrag:open?.000331:.000297,
       suspK:open?43500:45700,suspD:open?4130:4040,travel:.14
+    };
+  }
+
+  // 日规标准版，前后期共用 K20A 和密齿 6MT。每台车单独生成可调参数。
+  function civicEP3(id,name){
+    return {
+      id,name,tag:name,cyl:4,drive:'fwd',paintColor:0xf3efe3,caliperColor:0x737373,rideLift:0,
+      wheelbase:2.57,bodyLength:4.135,mass:1190,cgHeight:.503,wheelR:.30815,tw:1.47,axleTracks:[1.47,1.47],
+      wdF:.625,rollF:.56,bal:.06,maxSteer:.55,brakeForce:19600,tire:5,tyreW:[205,205],tyreProfile:[[45,17],[45,17]],
+      maxRpm:8600,redline:8400,shiftUp:8300,shiftDn:4150,idleRpm:900,launchRpm:6100,pedalRate:13,shiftTime:.185,
+      gears:[3.266,2.130,1.517,1.212,.972,.780],final:4.764,reverseRatio:3.583*4.764,
+      diff:{front:{preload:24,lock:.23,coast:.14}},
+      torqueCurve:[[900,85],[2400,147],[4000,171],[5500,177],[6100,194],[7000,202],[8000,188.76],[8400,171],[8600,151]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000332,suspK:49500,suspD:3730,travel:.12
     };
   }
 
@@ -858,6 +874,8 @@ export function createPowertrain(context){
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.00033,
       suspK:42700,suspD:3960,travel:.15
     },
+    ep3:civicEP3('ep3','本田思域 Type R（EP3 前期，2001）'),
+    ep3fl:civicEP3('ep3fl','本田思域 Type R（EP3 后期，2004）'),
     fd2:{
       id:'fd2',name:'本田思域 Type R（FD2，2007）',tag:'本田思域 Type R（FD2，2007）',cyl:4,drive:'fwd',
       // ABA-FD2 6MT, air-conditioned. See reference/blueprints/Honda-Civic-FD2.

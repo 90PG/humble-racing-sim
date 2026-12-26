@@ -262,7 +262,9 @@ async function run(width, height, lang) {
     await page.keyboard.press('Escape');
     await sort(home).selectOption('default');
     await input(home).fill('Civic');
-    await result(home,['eg6','ek9','fd2']);
+    await result(home,['eg6','ek9','ep3','ep3fl','fd2']);
+    await open(home,'ep3',['ep3','ep3fl']);
+    await page.keyboard.press('Escape');
     await click(home.locator('[data-home-car="eg6"]'));
     assert.equal(await page.evaluate(() => settings.car), 'eg6');
     await input(home).fill('MX5');

@@ -64,6 +64,8 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `福克斯RS` 或 `Focus RS` 可选[福特福克斯 RS Mk3](reference/blueprints/Ford-Focus-RS-Mk3/README.md)。2016 年欧规五门版，2.3 EcoBoost、350 PS、四驱六速手动。手动驾驶时按 **K** 或点击工具栏「漂移」切换原厂漂移模式。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=focusrs&drive=manual&autostart=1&imagery=0)。
 
+搜索 `EP3` 可在同一张本田思域 Type R 车系卡里选择[2001 前期](reference/blueprints/Honda-Civic-EP3-2001/README.md)和[2004 后期](reference/blueprints/Honda-Civic-EP3-2004/README.md)。两款均为日规三门版，K20A、215 PS、前驱六速手动，分别保存调校和圈速。后期采用分体下进气口，两期均保留单色灯罩轮廓。
+
 搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 
 搜索 `GRS184` 或 `184皇冠` 可选[丰田 Crown Athlete G Package](reference/blueprints/Toyota-Crown-Athlete-GRS184/README.md)。2005 年日规，3.5 L V6、315 PS、后驱六挡自动。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=grs184&drive=manual&autostart=1&imagery=0)。

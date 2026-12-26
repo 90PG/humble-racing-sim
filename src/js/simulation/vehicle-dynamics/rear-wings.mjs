@@ -60,6 +60,7 @@ export const rearWingFits={
   wrxsti:vaDeck('wrxsti','wrx'),wrx:vaDeck('wrx','wrxsti'),
   evo3:insetWing(deck(981,755,removable),1020,-1799),
   dc5:insetWing(deck(994,765,removable),1100,-1750),
+  ep3:hatch,ep3fl:hatch,
   fd2:deck(1027,787,removable),
   ek9:insetWing(hatch,1290,-1170),
   e90:deck(1007,805),e90323:deck(1007,805),m3g80:deck(1033,850),saloon03:deck(982,810),

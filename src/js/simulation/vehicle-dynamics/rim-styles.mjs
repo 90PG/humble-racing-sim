@@ -128,6 +128,8 @@ const factory={
   // 2014 日规 VA Type S 的 BBS 锻造双五辐与 GT-S 的宽双五辐。
   wrxsti:twins(5,[[.26,.06,.043],[.47,.095,.038],[.71,.146,.032],[.97,.192,.047]],{hub:.31,lip:.061,dish:.088,ridge:.39}),
   wrx:twins(5,[[.27,.075,.064],[.48,.098,.057],[.78,.122,.067],[.97,.162,.097]],{hub:.335,lip:.056,dish:.063,ridge:.31}),
+  ep3:spoke(7,[[.25,0,.11],[.46,0,.085],[.82,0,.066],[.954,0,.096]],{hub:.332,lip:.074,dish:.054,ridge:.36}),
+  ep3fl:spoke(7,[[.25,0,.11],[.46,0,.085],[.82,0,.066],[.954,0,.096]],{hub:.332,lip:.074,dish:.058,ridge:.36}),
   fd2:spoke(7,[[.25,0,.108],[.43,0,.083],[.79,0,.055],[.962,0,.084]],{hub:.314,lip:.067,step:.028,dish:.061,ridge:.39}),
   ek9:spoke(7,[[.26,0,.118],[.44,0,.091],[.81,0,.077],[.93,0,.108]],{hub:.345,lip:.11,step:.039,dish:.042}),
   // 日规运动轮组，照片及配置见 Honda-Fit-GD3/docs/README.md。
@@ -330,6 +332,8 @@ const factoryOptions={
     blade(10,.058,.051,{channel:true,step:.04,color:black}),
     pair(6,.181,.038,{lip:.074,dish:.081,color:silver})
   ],
+  ep3:[blade(6,.103,.069,{color:white,ridge:.39}),pair(5,.172,.055,{lip:.076}),blade(10,.067,.042,{dish:.081,color:graphite})],
+  ep3fl:[blade(6,.103,.069,{color:white,ridge:.39,dish:.06}),pair(5,.172,.055,{lip:.079}),blade(10,.067,.042,{dish:.087,color:graphite})],
   fd2:[blade(6,.104,.071,{color:white,ridge:.38}),pair(5,.191,.052,{lip:.073}),blade(10,.068,.046,{dish:.083,color:graphite})],
   ek9:[
     blade(5,.109,.085,{ridge:.46,hub:.349,lip:.129,color:white}),

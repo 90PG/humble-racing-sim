@@ -1,6 +1,6 @@
 import ZH from '../../infrastructure/i18n/zh.mjs';
 import EN from '../../infrastructure/i18n/en.mjs';
-import {foldSearchChars} from '../../infrastructure/i18n/index.mjs';
+import {foldSearchChars,tOr} from '../../infrastructure/i18n/index.mjs';
 
 // Browsing categories describe the car in the game. Drive, cylinders and
 // performance come from the live spec, never from the prototype description.
@@ -70,6 +70,8 @@ export const CAR_CATALOG = {
   broncoraptor:model('rally',   'ford',      'suv',      'turbo'),
   wrx:         model('rally',   'subaru',    'sedan',    'turbo'),
   wrxsti:      model('rally',   'subaru',    'sedan',    'turbo'),
+  ep3:         model('street', 'honda',       'hatch',    'na'),
+  ep3fl:       model('street', 'honda',       'hatch',    'na'),
   fd2:         model('street', 'honda',       'sedan',    'na'),
   ek9:         model('street',  'honda',     'hatch',    'na'),
   s2000:       model('street',  'honda',     'roadster', 'na'),
@@ -126,6 +128,9 @@ export const CAR_CATALOG = {
 // still owns its setup, lap times, network identity and physics. Each family
 // has a preferred thumbnail and an ordered list of [id, badge, year, gearbox, market].
 export const CAR_FAMILIES = {
+  ep3: {cover:'ep3', versions:[
+    ['ep3','EP3',2001,'6MT','jp'], ['ep3fl','EP3 FL',2004,'6MT','jp'],
+  ]},
   na: {cover:'na6', versions:[
     ['na6','NA6 1.6',1989,'5MT','jp'], ['na8','NA8 1.8 Spec V',1993,'5MT','jp'],
   ]},
@@ -191,7 +196,7 @@ export function carModelCards(results, current, sort = 'default') {
       grouped.set(family, card);
       cards.push(card);
     }
-    grouped.get(family).versions.push({...item, ...version});
+    grouped.get(family).versions.push({...item, ...version, badge:tOr('car.'+item.id+'.badge',version.badge)});
   }
   return cards.map(card => {
     if (!card.versions) return card;

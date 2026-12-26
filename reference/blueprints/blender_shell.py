@@ -147,6 +147,10 @@ def build(c, folder, out, body, name, limit=550):
     skin = body(c)
     colors = dict(paint=c.color,roof=c.color,frame=c.color,housing=c.color,mirror='667785',
                   trim='212832',glass='34495b',head='ffffff',tail='e32032',grille='0b1016',accent='212832',metal='939ea5')
+    if 'wing' in skin.groups:
+        colors['wing'] = c.color
+    if 'red' in skin.groups:
+        colors['red'] = 'e31e32'
     mesh = bpy.data.meshes.new(c.code+' shell')
     mesh.from_pydata([(x/1000,-z/1000,h/1000) for x,h,z in skin.vertices],[],skin.faces)
     mesh.update()
@@ -167,7 +171,7 @@ def build(c, folder, out, body, name, limit=550):
     def kind(f):
         return mesh.materials[f.material_index].name
     def surface(f):
-        return kind(f) not in ('accent','grille','metal')
+        return kind(f) not in ('accent','grille','metal','red')
     def game(v):
         return tuple(round(x*1000,3) for x in (v.co.x,v.co.z,-v.co.y))
     bmesh.ops.recalc_face_normals(bm,faces=[f for f in bm.faces if surface(f)])

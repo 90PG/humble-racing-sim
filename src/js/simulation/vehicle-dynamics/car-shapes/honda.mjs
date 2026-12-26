@@ -3,6 +3,7 @@
 import {dc5Mesh,dc5Roofline,dc5SideGlass} from '../dc5-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
 import {ek9Mesh,ek9Roofline,ek9SideGlass} from '../ek9-mesh.mjs';
+import {ep3Shape,ep3flShape} from '../ep3-mesh.mjs';
 import {fd2Mesh,fd2Roofline,fd2SideGlass} from '../fd2-mesh.mjs';
 import {crvMesh,crvRoofline,crvSideGlass} from '../crv-mesh.mjs';
 import {notchbackPlan} from './shared.mjs';
@@ -42,6 +43,8 @@ export default {
     roofline:ek9Roofline,sideGlass:ek9SideGlass,
     headCenter:[.56,.591,1.938],rearIndicator:[.706,.772,-1.819]
   },
+  ep3:ep3Shape,
+  ep3fl:ep3flShape,
   // 2007 日规四门 Type R。四视图与 Blender 取点见 reference/blueprints/Honda-Civic-FD2。
   fd2:{
     mesh:fd2Mesh,roofline:fd2Roofline,sideGlass:fd2SideGlass,

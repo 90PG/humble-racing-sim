@@ -382,6 +382,14 @@ export const CAR_PAINTS={
     paint('phantom-gray','Phantom Gray Pearl','幻影灰','#6f777c'),
     paint('tahitian-green','Tahitian Green Pearl','塔希提绿珍珠','#376557'),
   ]),
+  ep3:model('https://www.carsensor.net/catalog/honda/civic_type_r/F002/M001G001/',[
+    paint('championship-white','Championship White','冠军白','#f3efe3',true),
+    paint('milano-red','Milano Red','米兰红','#b63132'),
+    paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),
+  ]),
+  ep3fl:model('https://www.carsensor.net/catalog/honda/civic_type_r/F002/M002G001/',[
+    paint('championship-white','Championship White','冠军白','#f3efe3',true),
+  ]),
   fd2:model('https://www.carsensor.net/catalog/honda/civic_type_r/F003/M001G001/',[
     paint('championship-white','Championship White','冠军白','#f3efe3',true),
     paint('vivid-blue','Vivid Blue Pearl','鲜蓝珍珠','#23569a'),
