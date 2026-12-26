@@ -3,31 +3,51 @@ import {T} from './three-context.mjs';
 import {lerp} from '../../simulation/math.mjs';
 import {carQuad} from './car-mesh-kit.mjs';
 
-// 从厢盖与灯座的理论交线向两侧退让。盖面沿原纵坡延伸，
-// 灯座一端落在灯罩平面内。圆角到翼子板第一条肩线为止。
-export function rollRoadsterDeck([run,drop],edge,shoulder,point,cap,pair){
-  const [centre,bend,corner,outer]=edge;
-  const pitch=(shoulder[1]-centre[1])/(shoulder[2]-centre[2]);
-  const advance=([x,y,z])=>[x,y+run*pitch,z+run];
-  // 外角同时沿车肩向内收。沿折线平移到肩线上，保证每道折面的
-  // 两条横边平行，不在灯角上方多出一条对角高光。
-  const sweep=(corner[2]-bend[2])/(corner[0]-bend[0]);
-  const fraction=run/(shoulder[2]-corner[2]-sweep*(shoulder[0]-corner[0]));
-  const deck=[advance(centre),advance(bend),corner.map((v,i)=>lerp(v,shoulder[i],fraction))];
-  const seat=edge.slice(0,3).map(([x,y])=>point(x,y-drop));
-  let a=deck;
-  for(const t of [1/3,2/3,1]){
-    const b=t===1?seat:deck.map((p,j)=>p.map((v,i)=>
-      (1-t)**2*v+2*t*(1-t)*edge[j][i]+t*t*seat[j][i]));
+// 后缘的每道截线都要同时穿过灯座和三道肩面。
+// 用平面方程 ax+by+cz+d=0 求共用顶点，保持每块折面的两半共面。
+function plane(a,b,c){
+  const {normal:n,constant:d}=new T.Plane().setFromCoplanarPoints(
+    new T.Vector3(...a),new T.Vector3(...b),new T.Vector3(...c));
+  return new T.Vector4(n.x,n.y,n.z,d);
+}
+
+function corner(a,b,c){
+  const axes=new T.Matrix3().set(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);
+  return new T.Vector3(-a.w,-b.w,-c.w).applyMatrix3(axes.invert()).toArray();
+}
+
+export function rollRoadsterDeck([run,drop,pivot],{centre,middle,rail,rim,flank},cap,pair){
+  const [top]=centre,[bend,base]=middle;
+  const pitch=(rail[0][1]-top[1])/(rail[0][2]-top[2]);
+  const rake=(bend[2]-base[2])/(bend[1]-base[1]);
+  const offset=([x,y,z],forward,down)=>[x,y+pitch*forward-down,z+forward-rake*down];
+  const lamp=plane(bend,base,rim[1]);
+  const side=plane(rail.at(-1),rim.at(-1),flank[1]);
+  const inner=plane(rail[0],rail[1],offset(bend,run,0));
+  const shoulder=plane(rail[1],rail[2],rim[1]);
+  const outer=plane(rail[2],rail[3],rim[2]);
+
+  // 以同一高度为轴收窄各道切面，越靠近腰线退让越少。
+  // 厢盖折线接入第一道肩面，最外一段绕到侧板上，不在灯角收成一个尖点。
+  const axis=new T.Vector4(0,1,0,-pivot);
+  function section(forward,down){
+    const lip=offset(bend,forward,down);
+    const p=new T.Vector4(...lip,1);
+    const tilt=(face,d)=>face.clone().addScaledVector(axis,d/(lip[1]-pivot));
+    const cut=tilt(lamp,-lamp.dot(p)),a=tilt(inner,-inner.dot(p));
+    const b=tilt(shoulder,shoulder.y*down),c=tilt(outer,outer.y*down*1.5);
+    return [offset(top,forward,down),lip,corner(cut,a,b),corner(cut,b,c),corner(cut,c,side)];
+  }
+  const rows=[section(run,0),section(run/3,drop/3),section(0,drop)];
+  for(let j=1;j<rows.length;j++){
+    const a=rows[j-1],b=rows[j];
     cap(a[0],b[0]);
     for(let i=1;i<a.length;i++){
       pair(a[i-1],a[i],b[i]);
       pair(a[i-1],b[i],b[i-1]);
     }
-    pair(a[2],outer,b[2]);
-    a=b;
   }
-  return [deck.concat(edge.slice(3)),seat.concat(edge.slice(3))];
+  return rows;
 }
 
 // DC5 同粒度的十边形薄壁尾管。右下围板挖出圆弧，内衬接到管根和底板。

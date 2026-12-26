@@ -2675,7 +2675,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
     ['city13',745,620],['zc31s',755,620],
     // These assembly counts include trim, glazing, seats and the stowed roof.
-    ['s2000',800,935,null],['na6',819,886,1121],['na8',819,871,1121],['nb1',800,890,1052],['nb8',800,890,1062],
+    ['s2000',800,935,null],['na6',819,886,1103],['na8',819,871,1103],['nb1',800,890,1034],['nb8',800,890,1044],
     ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850,null]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -4530,7 +4530,9 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
       if(front&&!shape.noseProfile)continue;
       const [z,,h,,drop]=shape.body.at(front?-2:1);
       const offsets=front?[-.03,-.005,.005,.012]:[.07,.03,-.01,-.032];
-      const groups=!front&&id.startsWith('na')?[[.07,.03],[-.01,-.032]]:[offsets];
+      // The NA8 return starts 10 mm behind this station. Stay on the
+      // straight panel here. na-body checks all nine quads through the turn.
+      const groups=!front&&id.startsWith('na')?[[.07,.03],[-.002,-.008]]:[offsets];
       for(const side of [-1,1])for(const y of [h-drop*.45,h-drop*.8,h-drop-.028]){
         for(const offsets of groups){
           let previous;
@@ -4680,7 +4682,7 @@ test('NB1 and NB2 folded tops taper into the painted deck in plan view',()=>{
       return ray.intersectObjects(shell.children,true)[0];
     };
     const crest=surface(0,-.963);
-    assert.ok(crest.point.y>.87&&crest.point.y<.925,id+' exposed header');
+    assert.ok(crest.point.y>.87&&crest.point.y<.925,id+' folded canvas crest');
     assert.notEqual(crest.object.material,paint);
     for(const side of [-1,1]){
       for(const [x,z] of [[.65,-.96],[.5,-1.14],[.25,-1.19]])

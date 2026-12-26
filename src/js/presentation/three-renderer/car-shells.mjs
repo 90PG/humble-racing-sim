@@ -240,15 +240,16 @@ export function buildCarEnd(vertices,shape,shoulder,lower,belt,front,wing){
   }
   rail.push(belt);
   rim.push(waist);
-  const edge=[centre[0],middle[0],...rim];
-  const [lid,seat]=deckRoll?rollRoadsterDeck(deckRoll,edge,shoulder,point,cap,pair):[edge,edge];
+  const arc=deckRoll?rollRoadsterDeck(deckRoll,{centre,middle,rail,rim,flank},cap,pair)
+    :[[centre[0],middle[0],...rim]];
+  const lid=arc[0],seat=arc.at(-1);
   cap(inner,lid[0]);
   if(cross)pair(lid[0],inner,shoulder);
-  pair(lid[0],shoulder,lid[1]);
-  pair(lid[1],shoulder,lid[2]);
+  const start=lid.length-rail.length;
+  for(let i=0;i<start;i++)pair(lid[i],shoulder,lid[i+1]);
   for(let i=1;i<rail.length;i++){
-    pair(rail[i-1],rail[i],lid[i+2]);
-    pair(rail[i-1],lid[i+2],lid[i+1]);
+    pair(rail[i-1],rail[i],lid[i+start]);
+    pair(rail[i-1],lid[i+start],lid[i+start-1]);
   }
   cap(seat[0],centre[1]);
   carLampSurround(vertices,carEndLamps(shape,front),outline.findIndex(([x])=>x===bend),
@@ -297,7 +298,7 @@ export function buildCarEnd(vertices,shape,shoulder,lower,belt,front,wing){
   }
   // NB 的前唇在两侧向内收，外角由一片斜面过渡到轮拱前脚。
   if(lipWidth)pair(flank[end-1],lower,flank[end]);
-  const side=[belt,waist,...new Set(flank.slice(1,lipWidth?end:rows.length)),lower];
+  const side=[belt,...arc.map(row=>row.at(-1)),...new Set(flank.slice(1,lipWidth?end:rows.length)),lower];
   const yz=side.map(([,y,z])=>new T.Vector2(z,y));
   for(const [a,b,c] of T.ShapeUtils.triangulateShape(yz,[])){
     if(front)pair(side[a],side[b],side[c]);

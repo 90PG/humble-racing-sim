@@ -21,7 +21,9 @@
 
 [后杠和轮拱对照](../Mazda-MX-5-NB1/checks/model-tail.png) · [排气口近照](../Mazda-MX-5-NB1/checks/model-exhaust.png) · [篷脚接缝](../Mazda-MX-5-NB1/checks/model-sill.png) · [分项计数和图源](../../../tools/na-nb-soft-top.md#车尾与排气)
 
-NA6CE、NA8C 共用右侧单出尾管。按[后视图](rear.png)估计外径 64 mm，中心在车身中线右侧 505 mm、离地 259 mm。厢盖后缘转入倾斜的灯座，后杠下端在尾管上方留弧形开口。管口内缩 3 mm，金属件共 44 个三角面。
+NA6CE、NA8C 共用右侧单出尾管。按[后视图](rear.png)估计外径 64 mm，中心在车身中线右侧 505 mm、离地 259 mm。厢盖后缘以两道折面接入三条肩面，转过灯角接到侧板。后杠下端在尾管上方留弧形开口。管口内缩 3 mm，金属件共 44 个三角面。
+
+[尾角对照](../Mazda-MX-5-NB1/checks/model-corners.png) · [收篷对照](../Mazda-MX-5-NB1/checks/model-fold.png) · [各顶篷状态的实装面数](../../../tools/na-nb-soft-top.md#车壳和可拆硬顶)
 
 ## 闭篷玻璃
 
@@ -37,7 +39,7 @@ NA6 和 NA8 的软顶用拉链式透明软窗。按[原厂目录同页侧照](ht
 
 以侧视轮心中点 x=281.5、地面 y=172 定位。前风挡上框最高处距地约 163 px，折合 1150 mm。正、后视分别约为 1164 和 1178 mm，三个投影因原图线宽和视图差异不能精确重合。NA6CE、NA8C 的开篷外框共取 1160 mm。俯视轴间中点为 (284.35, 133)，车身中线上玻璃前后边界约在 x=193 和 x=267。玻璃下沿比顶沿更向前弯。A 柱有独立后缘，柱后保留固定三角窗和通向车门的细框。
 
-模型用车漆和深色内衬封闭窗框截面，只有玻璃使用连续法线。车门内沿经过中间截面，座舱一直敞开至仪表台。机盖和前翼子板在前轴截面共用离地 790 mm 的接点。两款主车壳各 514 个三角面，含座舱、灯具和收篷组件的开篷装配各 1121 面，排除车轮与驾驶员。
+模型用车漆和深色内衬封闭窗框截面，只有玻璃使用连续法线。车门内沿经过中间截面，座舱一直敞开至仪表台。机盖和前翼子板在前轴截面共用离地 790 mm 的接点。两款主车壳各 514 个三角面，含座舱、灯具和收篷组件的开篷装配各 1103 面，排除车轮与驾驶员。
 
 在项目根目录运行 `python3 tools/blender-bg.py -t 2 --python-exit-code 1 -P reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py`。脚本使用本地 NA8C 和 NB1 的四视图分别保存场景，检查窗框闭合、法线和相交情况后生成 `src/js/simulation/vehicle-dynamics/mx5-windscreens.mjs`。游戏装配时，[共用风挡](../../../src/js/simulation/vehicle-dynamics/car-shapes/early-roadster-glass.mjs)对齐两套底图，统一主玻璃和顶框的局部坐标，同时保留各代的前围和三角窗。A 柱下角的封边沿前围先转折，避开内侧回边。运行 `node --test tests/na-body.test.mjs` 可复核两代轮廓、接缝和窗框自相交。
 

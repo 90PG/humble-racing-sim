@@ -7,8 +7,7 @@ import {fabricWindow} from './early-rear-window.mjs';
 
 export function earlySoftTop(cabin,glass,config,cloth,screen){
   Object.assign(cloth,{roughness:.96,metalness:0,side:T.DoubleSide});
-  // The uncovered stack shows the underside of the header. The separate
-  // snap-on boot in the catalogue is not part of the moving mechanism.
+  // The folded cloth and its dark lining form a single continuous stack.
   const stack=new T.Group();
   cabin.add(stack);
   const points=[],lining=[],rows=config.folds.map(([z,x,y])=>[[-x,y,z],[x,y,z]]);
@@ -21,8 +20,7 @@ export function earlySoftTop(cabin,glass,config,cloth,screen){
     carQuad(points,...(side?flap:flap.reverse()));
   }
   for(let i=4;i<rows.length;i++)carQuad(points,...rows[i-1],rows[i][1],rows[i][0]);
-  // Turn the perimeter down into the painted shelf. The header and
-  // folded fabric sit above it, so a single sheet leaves a visible gap.
+  // Return the edge to the shelf so the folded cloth has a closed side.
   const edge=[...rows.slice(2).map(row=>row[0]),...rows.slice(2).reverse().map(row=>row[1])];
   const lower=([x,y,z])=>[x*.994,y-36,z+3];
   for(let i=1;i<edge.length;i++){
@@ -31,48 +29,12 @@ export function earlySoftTop(cabin,glass,config,cloth,screen){
   }
   const folded=carFacets(stack,points.map(n=>n/1000),cloth);
   folded.name=config.series+' folded canvas';
-  const rail=new T.MeshStandardMaterial({color:0x45484b,metalness:.34,roughness:.5,side:T.DoubleSide});
-  const black=new T.MeshStandardMaterial({color:0x121418,roughness:.75,side:T.DoubleSide});
-  // The grip and latches sit in the rail, with no second sheet floating
-  // above the backing. Keep the same part rigid throughout the motion.
-  const cross=[],hardware=[],header=new T.Group();
-  const half=config.series==='NA'?540:510;
-  const spans=[-half,61-half,-56,56,half-61,half].map(x=>[[x,-48,-70],[x,-36,-146]]);
-  for(let i=1;i<spans.length;i++){
-    const [a,b]=spans[i-1],[c,d]=spans[i];
-    carQuad(i%2?hardware:cross,a,c,d,b);
-  }
-  carFacets(header,cross.map(n=>n/1000),rail);
-  carFacets(header,hardware.map(n=>n/1000),black);
-  header.position.set(0,config.landing/1000,-1.105);
-  header.rotation.x=-endAngle;
-  header.updateMatrix();
-  // Return the folded lining to the underside of the parked rail. Its
-  // footprint falls on the sloping canvas between the two rear folds.
-  const [z0,,h0]=config.folds[3],[z1,,h1]=config.folds[4];
-  const rim=[...spans[0],spans.at(-1)[1],spans.at(-1)[0]].map(p=>
-    new T.Vector3(...p).multiplyScalar(.001).applyMatrix4(header.matrix).multiplyScalar(1000).toArray());
-  const midZ=(rim[0][2]+rim[1][2])/2;
-  const foot=([x,,z])=>{
-    const d=z+(z<midZ?-18:18);
-    return [x*1.036,h0+(d-z0)*(h1-h0)/(z1-z0),d];
-  };
-  for(let i=0;i<rim.length;i++){
-    const a=rim[i],b=rim[(i+1)%rim.length];
-    carQuad(lining,a,b,foot(b),foot(a));
-  }
-  const inner=carFacets(stack,lining.map(n=>n/1000),black);
-  // Traffic bakes mesh transforms only, so flatten the two parked parts.
-  for(const part of header.children){
-    const parked=part.clone();
-    parked.geometry=part.geometry.clone().applyMatrix4(header.matrix);
-    stack.add(parked);
-  }
-  return softTopController(cabin,()=>build(glass,config,cloth,header,[folded,inner],screen),stack);
+  const black=new T.MeshStandardMaterial({color:0x121418,roughness:.92,side:T.DoubleSide});
+  carFacets(stack,lining.map(n=>n/1000),black);
+  return softTopController(cabin,()=>build(glass,config,cloth,stack,screen),stack);
 }
 
-const endAngle=Math.PI*.965;
-function build(glass,{series,folds,hem:binding,landing},cloth,movingHeader,bedParts,screen){
+function build(glass,{series,folds,hem:binding,landing},cloth,stack,screen){
   const na=series==='NA';
   const belt=z=>na?768-.018*z:839-.022*z;
   const skinParts=topSurfaces(glass,series,cloth,belt,420,linkage);
@@ -90,13 +52,16 @@ function build(glass,{series,folds,hem:binding,landing},cloth,movingHeader,bedPa
     [-231,1465+lift,40],[-458,1550+lift,61],[-687,1505+lift,86],
     [-900,1370+lift,112],[-1088,1150+lift,142],[-1105,landing,173.7]
   ].map(([z,y,angle])=>new T.Vector3(z,y,angle*Math.PI/180)),false,'catmullrom');
-  const key=new T.Vector3(),rotation=new T.Matrix4();
+  const key=new T.Vector3();
+  // The first two strips rotate with the front bow. Use its transform
+  // directly, keeping the inverted lining flush with the cloth.
+  const movingHeader=new T.Object3D();
   movingHeader.name=name('header');
   group.add(movingHeader);
   const skin=[...strip(header,front),...strip(front,rows[1])];
   for(const p of [...header,...front,...rows[1]]){
-    const offset=new T.Vector3(p[0],p[1]-header[0][1],p[2]-header[0][2]);
-    tracks.set(p,(_,v)=>v.copy(offset).applyMatrix4(rotation));
+    const offset=new T.Vector3(p[0],p[1]-header[0][1],p[2]-header[0][2]).multiplyScalar(.001);
+    tracks.set(p,(_,v)=>v.copy(offset).applyMatrix4(movingHeader.matrix).multiplyScalar(1000));
   }
   const guides=[
     [[-523,1235],[-695,1220],[-948,1010],[-1054,landing-50]],
@@ -171,9 +136,9 @@ function build(glass,{series,folds,hem:binding,landing},cloth,movingHeader,bedPa
   const v=new T.Vector3();
   function linkage(t){
     path.getPoint(t,key);
-    rotation.makeRotationX(-key.z).setPosition(0,key.y,key.x);
     movingHeader.position.set(0,key.y/1000,key.x/1000);
     movingHeader.rotation.x=-key.z;
+    movingHeader.updateMatrix();
     moveTip(t,v);
     const dy=v.y-anchor[1],dz=v.z-anchor[2];
     const offset=Math.sqrt(Math.max(0,reach**2/(dy*dy+dz*dz)-.25));
@@ -213,8 +178,7 @@ function build(glass,{series,folds,hem:binding,landing},cloth,movingHeader,bedPa
   const windowTime=.432,unzip=na?.8:0,travel=3.6;
   const duration=windowTime+unzip+travel;
   // Same folded skin as the parked mesh, revealed beneath the last bow.
-  const bed=new T.Group();
-  for(const part of bedParts)bed.add(part.clone());
+  const bed=stack.clone();
   group.add(bed);
   function sample(t,down,u){
     rear.release(u);

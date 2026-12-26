@@ -296,20 +296,24 @@ test('NA and NB lower seals rise gradually from the door and turn smoothly aroun
   }
 });
 
-test('NA and NB parked headers rest on the folded lining in side elevation',()=>{
-  const ray=new T.Raycaster();
+test('the folded NA and NB canvas covers the rail without an exposed plate or daylight',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
   for(const [id,{shell}] of Object.entries(mx5)){
-    const {series}=CAR_SHAPES[id].fabricTop;
+    const {series,folds}=CAR_SHAPES[id].fabricTop;
     const canvas=shell.getObjectByName(series+' folded canvas'),stack=canvas.parent;
+    const [z0,,y0]=folds[3],[z1,,y1]=folds[4];
     shell.updateMatrixWorld(true);
     for(const z of [-1.02,-.995,-.97]){
-      ray.set(new T.Vector3(.111,2,z),new T.Vector3(0,-1,0));
-      const hits=ray.intersectObjects(stack.children);
-      const top=hits[0].point.y,bed=hits.find(hit=>hit.object===canvas).point.y;
-      assert.ok(top-bed>.008&&top-bed<.026,id+' header thickness');
+      const height=lerp(y0,y1,(z*1000-z0)/(z1-z0))/1000;
+      for(const x of [-.52,-.32,0,.32,.52]){
+        ray.set(new T.Vector3(x,2,z),down);
+        const [hit]=ray.intersectObjects(stack.children);
+        assert.ok(hit?.object===canvas,id+' exposed rail at '+[x,z]);
+        close(hit.point.y,height,id+' folded profile');
+      }
       for(const side of [-1,1]){
-        ray.set(new T.Vector3(side,lerp(bed,top,.55),z),new T.Vector3(-side,0,0));
-        assert.ok(ray.intersectObjects(stack.children).length,id+' daylight under header');
+        ray.set(new T.Vector3(side,height-.01,z),new T.Vector3(-side,0,0));
+        assert.ok(ray.intersectObjects(stack.children).length,id+' daylight under canvas');
       }
     }
   }
@@ -707,6 +711,39 @@ test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
       ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
       const [hit]=ray.intersectObject(lamp);
       assert.ok(hit&&Math.abs(hit.point.z-z)<.003,id+' signal on marker');
+    }
+  }
+});
+
+test('NA and NB carry all three shoulder strips around the rear corners in convex planar quads',()=>{
+  for(const [id,{shell}] of Object.entries(mx5)){
+    const {body,rearProfile:{bend,rows}}=CAR_SHAPES[id];
+    const [[h,d],[base,lip]]=rows,rake=(d-lip)/(h-base);
+    const {position,normal}=shell.children[0].geometry.attributes;
+    const z=body[1][0],eps=1e-6;
+    for(const side of [-1,1]){
+      const planes=[],vertices=new Map();
+      for(let i=0;i<position.count;i+=3){
+        const n=vector(normal,i);
+        // Isolate the shoulder above the inclined lamp panel, outboard of its bend.
+        if(n.y+rake*n.z<.001)continue;
+        const tri=[0,1,2].map(j=>vector(position,i+j));
+        if(tri.some(v=>v.z>z+eps||v.y<=base+eps||side*v.x<bend-eps))continue;
+        for(const p of tri)vertices.set(key(p),p);
+        planes.push(new T.Plane().setFromNormalAndCoplanarPoint(n,tri[0]));
+        if(tri.every(v=>v.z<z-eps))for(const p of tri)for(const q of tri){
+          if(p!==q)assert.ok(p.distanceTo(q)>.02,id+' pinched return at '+key(p));
+        }
+      }
+      // One straight section and two turns. A fan ending at a single
+      // point loses a corner, a twisted quad loses its fourth planar point.
+      assert.equal(planes.length,3*3*2,id+' corner triangles');
+      assert.equal(vertices.size,4*4,id+' corner grid');
+      for(const plane of planes){
+        const distances=[...vertices.values()].map(v=>plane.distanceToPoint(v));
+        assert.ok(Math.max(...distances)<eps,id+' inward fold above tail lamp');
+        assert.equal(distances.filter(d=>Math.abs(d)<eps).length,4,id+' split highlight');
+      }
     }
   }
 });
