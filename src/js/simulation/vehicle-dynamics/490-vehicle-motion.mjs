@@ -744,7 +744,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       if(shiftZ)Tb[0]+=shiftZ*(fzs[0]+fzs[1]+fzs[2]+fzs[3]);
       const gyro=[w[1]*I[2]*w[2]-w[2]*I[1]*w[1],w[2]*I[0]*w[0]-w[0]*I[2]*w[2],w[0]*I[1]*w[1]-w[1]*I[0]*w[0]];
       w[0]+=(Tb[0]-gyro[0])/I[0]*step;w[1]+=(Tb[1]-gyro[1])/I[1]*step;
-      if(sp.bike)balanceRider(rb,sp,tireLat,fzs,step);
+      if(sp.bike)balanceRider(rb,sp,tireLat,fzs,step,manual);
       else w[2]+=(Tb[2]-gyro[2])/I[2]*step;
       qInteg(rb.q,rb.w,step);
       // 车底触地保护（防穿地弹射）：质心脚下地面 + 底盘离地间隙 [估计 .16m]，穿地即托住并只留 15% 回弹，

@@ -43,7 +43,7 @@ export function bikeCommand(car,input,speed,dt,digital=true){
   // authority with speed, and steering into a slide gets priority over inertia.
   const highSpeedAttack=lerp(3.4,1.68,smooth(Math.abs(current)/.26));
   const attack=lerp(5.3,highSpeedAttack,fast)*(1-.16*bank)*(digital?1:1.35);
-  const unwind=crossing?lerp(9,2.85,fast)*(1-.15*bank):lerp(4.7,10,fast);
+  const unwind=crossing?lerp(9,2.85,fast)*(1-.15*bank):lerp(4,11,fast);
   const rate=lerp(digital?5.5:9,(gap*current<0?unwind:attack)*agility,moving);
   const delta=lerp(rate,Math.max(rate,10),catchSlide*moving)*dt;
   return current+clamp(gap,-delta,delta);
@@ -101,7 +101,7 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt,brakeAccel=0){
 // Effective rider/bike roll inertia about the tyre contact line. The rider
 // shifts weight and balances with steering. Unbalanced cornering and gravity
 // act through the resultant tyre load. No balance authority while airborne.
-export function balanceRider(rb,sp,force,normal,dt){
+export function balanceRider(rb,sp,force,normal,dt,manual=false){
   const g=9.81,weight=sp.mass*g;
   rb.frontLoad=normal[0]+normal[1];
   rb.rearLoad=normal[2]+normal[3];
@@ -113,6 +113,15 @@ export function balanceRider(rb,sp,force,normal,dt){
   const rollMoment=h*(force*Math.cos(rb.bank-leanBias)+weight*Math.sin(rb.bank-leanBias));
   const rate=riderRate(sp);
   const rider=rate*rate*(rb.targetRoll-rb.bank)-2*rate*rb.w[2];
-  const acceleration=support*clamp(rider+rollMoment/inertia,-23,23);
+  let demand=clamp(rider+rollMoment/inertia,-23,23);
+  if(manual){
+    // CG height ≈ h cos(bank). A fast reversal can launch the bike as it
+    // crosses upright. Reserve tyre load for steering and suspension travel.
+    const maxRate=Math.sqrt(.32*g/h);
+    const limit=clamp((.65*g/h-rb.w[2]**2*Math.cos(rb.bank))/Math.max(.1,Math.abs(Math.sin(rb.bank))),0,23);
+    if(demand*rb.bank>0)demand=clamp(demand,-limit,limit);
+    demand=clamp(demand,Math.min(0,(-maxRate-rb.w[2])/dt),Math.max(0,(maxRate-rb.w[2])/dt));
+  }
+  const acceleration=support*demand;
   rb.w[2]+=acceleration*dt;
 }

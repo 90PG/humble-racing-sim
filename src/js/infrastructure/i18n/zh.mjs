@@ -1694,6 +1694,8 @@ export default {
 
   'nat.freeRoam':'自由漫游',
 
+  'motion.motoKeys':'A 左转 · D 右转 · 按住压弯，松开回正 · 无需按 Q/E',
+  'motion.motoTurn':'入弯前减速 · 向弯内转向，松开回正 · 无需手动移重',
   'motion.flipped':'翻车了 · 稍候自动回正，按 R 立即复位',
   'screen.status':'上一圈 {lap}   最高 {speed} km/h',
   'upgrade.pack.street.name':'街道套餐',

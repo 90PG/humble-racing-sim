@@ -1692,6 +1692,8 @@ export default {
 
   'nat.freeRoam':'Free roam',
 
+  'motion.motoKeys':'A turns left · D turns right · Hold to lean, release to straighten · Q/E optional',
+  'motion.motoTurn':'Slow before the bend · Steer into it and release to straighten · Weight shift optional',
   'motion.flipped':'Flipped · it auto-recovers shortly — press R to reset now',
   'screen.status':'Last lap {lap}   ·   top {speed} km/h',
   'upgrade.pack.street.name':'Street pack',

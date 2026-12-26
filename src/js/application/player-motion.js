@@ -75,11 +75,17 @@ function preparePlayerMotion(dt){
   return {car:game.car,wind:net.environment||(!net.on&&game.track.nation==='nz'?weather:null),controls:bounded,wheels,surface,assists:vehicleAssists,power:Math.min(1,game.stageDef.power),groundAt,refY,manual};
 }
 
+let shownMotoTurnHint=false;
 function finishPlayerMotion({refY,manual},dt){
   // 手动模式的翻车自愈（6-DOF 新增）：倒坐/侧翻（姿态超 55°）且挪不动 2.5 秒 → 自动走 R 复位流程（罚时 +3s）。
   // 平面物理时代车永远贴地不存在翻车；先提示一次，再自动回正——R 随时可手动触发
   if(manual&&game.race&&game.race.state==='racing'){
     const tipped=vehicleTipped(game.car.rb);
+    if(!shownMotoTurnHint&&!tipped&&game.car.spec.bike&&!game.car.spec.bicycle&&game.race.messageT<=0){
+      const keys=!game.input.usingPad&&!isTouch;
+      game.race.message(t(keys?'motion.motoKeys':'motion.motoTurn'),4.5);
+      shownMotoTurnHint=true;
+    }
     game.car.tipT=tipped&&Math.abs(game.car.speed)<4?(game.car.tipT||0)+dt:0;
     if(!tipped){game.car.tipT=0;game.car.tipHinted=false}
     else if(game.car.tipT>.8&&Math.abs(game.car.speed)<4&&!game.car.tipHinted){game.car.tipHinted=true;game.race.message(t('motion.flipped'),2)}

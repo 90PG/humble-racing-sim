@@ -92,3 +92,33 @@ test('real keyboard and chase camera follow consecutive opposite bends across th
     }
   }
 });
+
+test('manual W + alternating A/D keeps all motorcycles upright without rider aid',()=>{
+  const sim=new GameContext().simulation;
+  for(const sp of Object.values(sim.CAR_SPECS).filter(s=>s.bike&&!s.bicycle)){
+    for(const surface of ['tarmac','wet']){
+      const car=sim.planCar(sp),wheels=sim.vehicleWheels(sp,()=>surface);
+      const events={},input=createKeyboardInput({game:{car,race:{state:'racing'}},navigator:{},
+        document:{querySelectorAll:()=>[]},$:()=>null,addEventListener:(name,fn)=>events[name]=fn});
+      const press=code=>events.keydown({code,target:{}});
+      const ride=frames=>{
+        for(let i=0;i<frames;i++){
+          const controls={...input.update(1/60),motoAid:false};
+          sim.stepVehicleMotion(car,controls,wheels,surface,1/60,{manual:true,abs:true,tc:2});
+          assert.equal(car.motoAid,false);
+          assert.ok(Math.abs(car.roll)<Math.PI/3,sp.id+' '+surface+' excessive bank');
+        }
+      };
+      press('KeyW');
+      ride(120);
+      for(const code of ['KeyA','KeyD','KeyA','KeyD']){
+        press(code);
+        ride(45);
+        assert.ok(car.yawRate*(code==='KeyA'?1:-1)>0,sp.id+' '+surface+' '+code);
+        events.keyup({code});
+      }
+      ride(90);
+      assert.ok(Math.abs(car.roll)<.02,sp.id+' returns upright');
+    }
+  }
+});

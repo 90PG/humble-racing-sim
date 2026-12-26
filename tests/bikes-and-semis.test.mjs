@@ -327,3 +327,19 @@ test('manual bikes build lean progressively at speed, reverse with inertia and s
     assert.ok(left.transition>replay(id,40,true,1).transition+.04,id);
   }
 });
+
+test('full-throttle motorcycle reversals keep tyre contact and follow both turns',()=>{
+  for(const id of bikes)for(const motoAid of [false,true]){
+    const {car,step}=drive(id,12);
+    for(const steer of [1,-1,1,-1]){
+      for(let i=0;i<180;i++){
+        step(1,{throttle:1,steer,motoAid,digitalSteer:true,digitalThrottle:true});
+        assert.ok(car.rb.frontLoad+car.rb.rearLoad>0,id+' airborne');
+        assert.ok(Math.abs(car.roll)<Math.PI/3,id+' excessive bank');
+      }
+      assert.ok(car.yawRate*steer>0&&car.roll*steer<0,id+' follows steering');
+    }
+    step(300,{});
+    assert.ok(Math.abs(car.roll)<.02,id+' settles upright');
+  }
+});
