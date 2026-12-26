@@ -360,6 +360,9 @@ function renderCarDetail(tt){
     selectDriveSection(driveGarage.section);
   }
   if(!sp.bicycle){
+    const readout=document.createElement('div');
+    readout.id='brake-readout';
+    box.querySelector('[data-dupg="b"]').closest('.row').append(readout);
     if($('wing-styles')){
       box.querySelector('[data-wing-reset]').append(RallyRuntime.wheelIcon('reset'));
       syncWingPanel(tt);

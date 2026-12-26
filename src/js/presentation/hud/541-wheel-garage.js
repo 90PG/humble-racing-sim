@@ -536,6 +536,36 @@ function wheelControls(type){
     <p class="wheel-warning" role="status" hidden></p>
     <div class="wheel-look"><span>${t('wheel.colour')}</span><div class="paint-swatches wheel-paint" data-dpart="rim"></div></div>`;
 }
+function brakeReadout(axles){
+  let estimated=false;
+  const rows=axles.map(({brakeInfo,brakeSpec,brakeKit,discRadius},i)=>{
+    const brake=brakeSpec||brakeInfo||(brakeKit?{surface:'disc'}:null);
+    if(!brake)return '';
+    const {surface,pistons,sources}=brake;
+    const field=(key,value)=>{
+      if(brakeKit||sources.includes(key))return value;
+      estimated=true;
+      return '≈'+value;
+    };
+    const parts=[];
+    if(brakeInfo?.system)parts.push(t('wheel.brake.'+brakeInfo.system));
+    else{
+      const type=t('wheel.brake.'+surface);
+      const diameter=field('D','Ø'+Math.round(discRadius*2000));
+      const thickness=surface!=='drum'&&brakeSpec?' × '+field('T',Math.round(brakeSpec.thickness*10000)/10):'';
+      parts.push((surface==='disc'?type:field('S',type))+' '+diameter+thickness+' mm');
+      if(brake.brand)parts.push(brake.brand);
+      if(pistons){
+        const sliding=pistons===1||brakeInfo?.sliding;
+        parts.push(field('P',t('wheel.brake.pistons',{n:pistons})+(sliding?' '+t('wheel.brake.sliding'):'')));
+      }
+      if(brake.bores)parts.push(t('wheel.brake.bores')+' Ø'+brake.bores.join(' / ')+' mm');
+    }
+    return `<div><b>${t(i?'wheel.axleR':'wheel.axleF')}</b><p class="axle-stats brake-stats">${parts.join(' · ')}</p></div>`;
+  });
+  if(estimated||axles[0].brakeKit)rows.push('<small style="grid-column:1/-1">'+t(estimated?'wheel.brake.estimate':'wheel.brake.kit')+'</small>');
+  return rows.join('');
+}
 function syncBrakeCompatibility(type){
   const sim=game.simulation,sp=CAR_SPECS[type];
   const large=sim.wheelSets(sp,true),standard=sim.wheelSets(sp,false);
@@ -563,6 +593,7 @@ function syncWheelPanel(type,focus){
   enhanceMenuChoices(box);
   box.querySelector('[data-wheel-reset]').append(RallyRuntime.wheelIcon('reset'));
   syncBrakeCompatibility(type);
+  $('brake-readout').innerHTML=brakeReadout(CAR_SPECS[type].wheelFit.axles);
   paintSwatches(type,box.querySelector('.wheel-paint'),'rim');
   syncPaintSwatches(type);
   if(focus)box.querySelector('[data-wheel="'+focus+'"]')?.focus({preventScroll:true});

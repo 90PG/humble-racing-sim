@@ -1,3 +1,4 @@
+import {brakeCatalog} from './brake-catalog.mjs';
 import {CAR_SHAPES} from './body-shapes.mjs';
 export {rimStyles, rimDesigns, wheelFace} from './rim-styles.mjs';
 
@@ -120,46 +121,31 @@ const fitments={
   tractor:     [7,12],
 };
 
-// Estimated brake envelopes in mm, front/rear. Rear drums use their housing diameter.
-const brakeDiameters={
-  e60535d:[348,345],cl7:[300,260],r53:[276,259],e46330ci:[325,320],e46330cd:[325,320],
-  e46325i:[300,294],e46330i:[325,320],e46325it:[300,294],e46330it:[325,320],e46325ti:[300,294],e46325tilci:[300,294],
-  e46m3:[325,328],e46330cicab:[325,320],e46m3cab:[325,328],
-  e82135i:[338,324],nb1:[255,251],nb8:[270,276],nc1:[290,280],nc2:[290,280],nc:[290,280],
-  nc1rht:[290,280],nc2rht:[290,280],nc3rht:[290,280],
-  nd115:[258,255],nd120:[280,280],nd215:[258,255],nd220:[280,280],nd315:[258,255],nd320:[280,280],nd:[280,280],nd12r:[280,280],
-  nd1rf:[280,280],nd2rf:[280,280],nd3rf:[280,280],
-  gti7:[312,300],golf7r:[340,310],focusrs:[350,302],prado14:[338,312],dc5:[300,260],dc5fl:[300,260],dc5s:[300,260],eg6:[262,239],
-  gtir:[257,258],evo3:[276,284],e87120i:[300,300],r1:[320,220],cf450sr:[320,220],
-  fit01:[240,239],fit08:[282,240],fit14:[282,203],fit20:[262,225],
-  zx820rr:[320,240],
-  cayman98727:[298,299],  cayman987:[318,299],
-  vipervx:[355,355],c6z06:[355,340],f458italia:[398,360],f458speciale:[398,360],a3rally:[300,300],
-  e90:[348,336],e90323:[300,300],m3g80:[380,370],sq7:[400,370],x7g07:[374,345],x6mf96:[395,380],taycan:[420,410],
-  broncoraptor:[350,336],wrxsti:[326,316],wrx:[316,286],ep3:[300,260],ep3fl:[300,260],fd2:[320,282],ek9:[282,260],s2000:[300,282],
-  na6:[235,231],na8:[255,251],gryaris:[356,297],gt86:[294,290],gr86:[294,290],rx8:[323,302],f45tourer:[307,280],f60jcw:[335,330],
-  sedan05:[255,228],pickup15:[319,295],hiace200:[285,254],van20:[321,295],hybrid12:[255,200],
-  nhw20:[255,200],liftback10:[255,259],city13:[258,200],zc31s:[276,278],utility16:[296,281],crv:[293,305],gt93:[296,307],
-  r32:[296,297],r34:[324,300],r35:[380,380],
-  tour01:[296,291],sport95:[324,300],saloon03:[360,330],
-  grs184:[334,310],
-  majesta04:[325,315],
-  campervan:[300,298],bus:[350,350],
-  fv2653:[440,440],fp1640:[440,440],
-  mtb:[200,180],
-  mt03:[298,220],monkey125:[220,190],mc22:[275,220],
-  sv650:[290,240],gsxr750:[310,220],vstrom650:[310,260],
-  logtruck:[410,410],stocktruck:[410,410],milktruck:[410,410],containertruck:[310,300],
-  tractor:[210,280]
-};
+// Wheel choice cannot change the factory brake specification. The kit is
+// fictional and never inherits original manufacturers or piston bore sizes.
+function carBrakeSpec(sp,i,big){
+  const {surface,thickness:mm,pistons:model,brand,bores,sources}=brakeCatalog[sp.id][i];
+  const pistons=big?Math.max(model,i?4:6):model;
+  const [angle,span]=sp.caliperArc?.[i]??[i?-Math.PI/2:Math.PI/2,0];
+  return {
+    surface:big&&surface!=='ceramic'?'vented':surface,thickness:(big?Math.max(model?mm:0,i?26:32):mm)/1000,
+    sliding:!big&&(model===1||!!brakeCatalog[sp.id][i].sliding),
+    sources:big?'':sources,brand:big?null:brand,bores:big?null:bores,
+    pistons,angle,span:Math.max(span,.26+.042*pistons)+(big?.035:0),
+    color:big?0xd53924:sp.caliperColor??0x36444f
+  };
+}
 const barrel=.010,caliper=.023,clearance=.003;
 function brakeFit(sp,i,rimRadius,big){
-  const base=brakeDiameters[sp.id][i]/2000;
+  const original=brakeCatalog[sp.id][i],base=original.diameter/2000;
   // The larger kit is sized once for the original rim. It never shrinks for a smaller wheel.
   const maxRadius=sp.tyreProfile[i][1]*.0127-barrel-caliper-clearance;
   const discRadius=big?Math.min(base+.015,maxRadius):base;
   const innerRadius=rimRadius-barrel;
-  return {discRadius,innerRadius,brakeGap:innerRadius-discRadius-caliper};
+  const brake=sp.bike||sp.bicycle?null:carBrakeSpec(sp,i,big);
+  const overhang=brake?.surface==='drum'?0:caliper;
+  return {discRadius,innerRadius,brakeSpec:brake,brakeKit:big,
+    brakeInfo:big?null:original,brakeGap:innerRadius-discRadius-overhang};
 }
 
 function wheel(sp,i,mm,aspect,inches,j,diameter){
