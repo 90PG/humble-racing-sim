@@ -17,31 +17,150 @@ function profileDefaults(key){
 function vehiclePadBindings(key=currentPadProfile()){
   return settings[key]??=profileDefaults(key);
 }
-function renderPadOptions(root){
-  vehiclePadBindings(editPadProfile);
-  const box=$('pad-options')||controlsNode('div');
-  box.id='pad-options';box.replaceChildren();root.before(box);
-  const select=controlsNode('select');
-  for(const [key,zh,en] of [['padBindings','汽车','Car'],['padBike','摩托车','Bike'],['padPlane','飞机','Aircraft']])
-    select.add(new Option(padText(zh,en),key));
-  select.id='pad-profile';select.value=editPadProfile;select.disabled=!!game.input?.capturing;
-  select.onchange=()=>{editPadProfile=select.value;renderControlsPanel();$('pad-profile').focus()};
-  const label=controlsNode('label','',padText('载具键位','Bindings'));label.append(select);box.append(label);
-  for(const [key,zh,en,min,max] of [
-    ['padDeadzone','摇杆死区','Stick dead zone',0,.4],['padCurve','转向曲线','Stick exponent',.5,2],
-    ['padTrigger','扳机曲线','Trigger exponent',.5,2],['padStrength','震动强度','Rumble',0,1]
-  ]){
-    const row=controlsNode('label','',padText(zh,en)),slider=controlsNode('input'),out=controlsNode('output');
-    Object.assign(slider,{type:'range',min,max,step:key==='padDeadzone'?.01:.05,value:settings[key]});
-    out.textContent=(+slider.value).toFixed(2);
-    slider.oninput=()=>{settings[key]=+slider.value;out.textContent=(+slider.value).toFixed(2);saveSettings()};
-    row.append(slider,out);box.append(row);
-  }
-  const manual=controlsNode('input'),row=controlsNode('label','',padText('手动换挡（分挡变速箱）','Manual gears (stepped gearbox)'));
-  manual.type='checkbox';manual.checked=settings.padManual;
-  manual.onchange=()=>{settings.padManual=manual.checked;saveSettings()};
-  row.append(manual);box.append(row);
+let padTab=0;
+const padPages=['pad-options','pad-mapping','pad-keyboard','pad-test'];
+function padTabNames(){
+  return [padText('手柄设置','Controller'),padText('按键映射','Bindings'),padText('键盘与触屏','Keys & touch'),padText('输入测试','Input test')];
 }
+function selectPadTab(index,focus=true){
+  if(game.input?.capturing&&index!==padTab)return;
+  padTab=(index+padPages.length)%padPages.length;padTestBack=0;
+  const tabs=$('controls-tabs');
+  padPages.forEach((id,i)=>{
+    const page=$(id),tab=tabs.children[i];
+    page.hidden=i!==padTab;
+    tab.tabIndex=i===padTab?0:-1;
+    tab.setAttribute('aria-selected',String(!page.hidden));
+  });
+  $('pad-profile-row').hidden=padTab>1;
+  $('pad-reset').hidden=padTab>1;
+  $('pad-diagram-box').hidden=padTab===2;
+  $('controls-pane').classList.toggle('keys-only',padTab===2);
+  if(focus){
+    controlsFeedback=null;$('controls-feedback').textContent='';
+    $('pad-scroll').scrollTop=0;
+    (padTab<2?$('pad-profile'):$(padPages[padTab])).focus({preventScroll:true});
+    haptics.tick('move');
+  }
+  highlightPadBinding();
+}
+function stepPadProfile(delta){
+  const keys=['padBindings','padBike','padPlane'];
+  editPadProfile=keys[(keys.indexOf(editPadProfile)+delta+keys.length)%keys.length];
+  controlsFeedback=null;renderControlsPanel();$('pad-profile').focus();$('pad-scroll').scrollTop=0;
+}
+function renderPadOptions(){
+  vehiclePadBindings(editPadProfile);
+  const lock=!!game.input?.capturing,tabs=$('controls-tabs');
+  tabs.replaceChildren();
+  padTabNames().forEach((name,i)=>{
+    const tab=controlsNode('button','',name),page=$(padPages[i]);
+    tab.id=page.id+'-tab';tab.disabled=lock;tab.setAttribute('role','tab');
+    tab.setAttribute('aria-controls',page.id);page.setAttribute('role','tabpanel');
+    page.setAttribute('aria-labelledby',tab.id);page.tabIndex=i>=2?0:-1;
+    tab.onclick=()=>selectPadTab(i);
+    tab.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();e.stopPropagation();selectPadTab(i+(e.key==='ArrowLeft'?-1:1));tabs.children[padTab].focus();
+    };
+    tabs.append(tab);
+  });
+  const profile=$('pad-profile-row'),title=padText('载具键位','Bindings for');
+  profile.replaceChildren(controlsNode('strong','',title));
+  const car={padBindings:padText('汽车','Car'),padBike:padText('摩托车','Bike'),padPlane:padText('飞机','Aircraft')}[editPadProfile];
+  for(const [value,step] of [['‹',-1],[car,1],['›',1]]){
+    const b=controlsNode('button','',value);b.disabled=lock;
+    if(value===car)b.id='pad-profile';
+    b.setAttribute('aria-label',value===car?title+' · '+car:step<0?padText('上一载具','Previous vehicle'):padText('下一载具','Next vehicle'));
+    b.onclick=()=>stepPadProfile(step);profile.append(b);
+  }
+  const box=$('pad-options');box.replaceChildren();
+  function toggle(key,name,hint){
+    const row=controlsNode('label','pad-option'),control=controlsNode('input');
+    control.type='checkbox';control.setAttribute('role','switch');control.checked=!!settings[key];
+    control.id=key==='rumble'?'pad-rumble':'pad-manual';
+    control.onchange=()=>{settings[key]=control.checked;saveSettings()};
+    row.append(controlsNode('span','',name),control);row.title=hint;box.append(row);
+  }
+  toggle('rumble',t('controls.rumble'),t('controls.rumbleHint'));
+  for(const [key,zh,en,min,max] of [
+    ['padStrength','震动强度','Strength',0,1],['padDeadzone','摇杆死区','Dead zone',0,.4],
+    ['padCurve','转向曲线','Steering',.5,2],['padTrigger','扳机曲线','Triggers',.5,2]
+  ]){
+    const row=controlsNode('label','pad-option'),slider=controlsNode('input'),out=controlsNode('output');
+    Object.assign(slider,{id:key,type:'range',min,max,step:key==='padDeadzone'?.01:.05,value:settings[key]});
+    slider.setAttribute('aria-label',padText(zh,en));
+    const draw=()=>{
+      out.textContent=min===0?Math.round(slider.value*100)+'%':(+slider.value).toFixed(2);
+      slider.setAttribute('aria-valuetext',out.textContent);
+      slider.style.setProperty('--level',100*(slider.value-min)/(max-min)+'%');
+    };
+    slider.oninput=()=>{settings[key]=+slider.value;draw();drawPadCurve();saveSettings()};
+    draw();row.append(controlsNode('span','',padText(zh,en)),slider,out);box.append(row);
+  }
+  toggle('padManual',padText('手动换挡','Manual shifting'),padText('限单机分挡变速箱','Single-player stepped transmissions'));
+  const preview=controlsNode('div','pad-curve');preview.id='pad-curve';box.append(preview);
+  drawPadCurve();
+  const test=$('pad-test');test.replaceChildren();
+  for(const name of [padText('左摇杆','Left stick'),padText('右摇杆','Right stick'),padText('左扳机','Left trigger'),padText('右扳机','Right trigger'),padText('按下的键','Pressed')]){
+    const row=controlsNode('div','pad-meter');row.append(controlsNode('span','',name),controlsNode('output'));test.append(row);
+  }
+  test.append(controlsNode('p','controls-help',padText('显示原始输入。按住返回键退出测试，肩键切换分页。','Raw input. Hold Back to exit or use bumpers to change tabs.')));
+  selectPadTab(padTab,false);
+}
+function drawPadCurve(){
+  const box=$('pad-curve');if(!box)return;
+  const trigger=document.activeElement?.id==='padTrigger',power=trigger?settings.padTrigger:settings.padCurve;
+  const dz=trigger?0:settings.padDeadzone;
+  const graph=svgNode('svg',{viewBox:'0 0 104 54','aria-hidden':true});
+  graph.append(svgNode('path',{d:'M2 2 V52 H102 M2 52 L102 2',fill:'none',stroke:'#978f7b','stroke-dasharray':'3 2'}));
+  const points=Array.from({length:51},(_,i)=>[2+i*2,52-50*Math.max(0,(i/50-dz)/(1-dz))**power]);
+  graph.append(svgNode('polyline',{points:points.join(' '),fill:'none',stroke:'#ba4924','stroke-width':3}));
+  const active=document.activeElement?.id;
+  const hint=active==='pad-manual'?padText('仅适用于单机分挡变速箱。','Single-player stepped transmissions only.'):
+    ['pad-rumble','padStrength'].includes(active)?t('controls.rumbleHint'):
+    (trigger?padText('扳机','Triggers'):padText('转向','Steering'))+padText(' · 输入 → 输出。指数越高，初段越柔和。',' · Input → output. Higher values soften initial response.');
+  box.replaceChildren(...(['pad-manual','pad-rumble','padStrength'].includes(active)?[]:[graph]),controlsNode('span','',hint));
+}
+function panelPadActions(input,active){
+  const delta=+input.consumeUI('nextTab')-input.consumeUI('previousTab');
+  if(delta){selectPadTab(padTab+delta);return true}
+  if(padTab<2&&input.consumeUI('view')){changePadDiagram();return true}
+  if(padTab===3){
+    if(input.consumeUI('back'))padTestBack=0;
+    if(input.gamepad.buttons[homeConfirmKeys().padFamily==='nintendo'?0:1]>.5){
+      padTestBack+=input.dt;if(padTestBack>=.55){padTestBack=0;backFromUI()}
+    }else padTestBack=0;
+    return true;
+  }
+  const step=+input.consumeUI('down')-input.consumeUI('up')+ +input.consumeUI('rt')-input.consumeUI('lt');
+  if(padTab===2){
+    if(step)$('pad-scroll').scrollBy({top:step*110});
+    if(input.consumeUI('back'))backFromUI();
+    return true;
+  }
+  if(input.consumeUI('customize')){
+    padHold={el:active,time:0,button:3,reset:true};return true;
+  }
+  if(input.consumeUI('spec')){
+    if(active.dataset.padRemap)active.closest('.pad-row').querySelector('.pad-clear').click();
+    return true;
+  }
+  if(step){
+    const items=[$('pad-profile'),...$(padPages[padTab]).querySelectorAll('input,.pad-bind')];
+    const next=items[clamp(items.indexOf(active)+Math.sign(step),0,items.length-1)];
+    next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});haptics.tick('move');return true;
+  }
+  const adjust=+input.consumeUI('right')-input.consumeUI('left');
+  if(adjust){
+    if(active.closest('#pad-profile-row'))stepPadProfile(adjust);
+    else if(active.type==='checkbox'){if(active.checked!==(adjust>0))active.click()}
+    else adjustOverlayControl(adjust>0?'right':'left');
+    haptics.tick('move');return true;
+  }
+  return false;
+}
+let padTestBack=0;
 function padSheet(title){
   const d=controlsNode('dialog','pad-sheet'),head=controlsNode('h2','',title);
   const close=controlsNode('button','',homeConfirmKeys().back+' · '+padText('返回','Back'));
@@ -264,7 +383,17 @@ function padHint(root){
     if(document.activeElement.closest('.stepper'))parts.push(key(2,'恢复当前项','Reset row'));
     if(carDetailType!==settings.car)parts.push(key(3,'对比','Compare'));
   }
-  else if(root.id==='panel')parts.push(padName(6)+' / '+key(7,'逐项','Step'),padName(4)+' / '+key(5,'翻页','Page'));
+  else if(root.id==='panel'){
+    parts=[padName(4)+' / '+key(5,'分页','Tabs')];
+    if(padTab===2)parts.push(padText('↑ ↓ 滚动','↑ ↓ Scroll'));
+    if(padTab<2){
+      parts.push(padText('← → 调整','← → Adjust'),ok);
+      if(!padTab&&!$('pad-family').disabled)parts.push(key(8,'示意图','Diagram'));
+      if(padTab===1)parts.push(key(2,'清除','Clear'));
+      parts.push(key(3,'长按恢复默认','Hold to reset'));
+    }
+    parts.push(padTab===3?k.back+padText(' 长按退出',' Hold to exit'):back);
+  }
   return parts.join('     ');
 }
 function padCarTarget(){
@@ -292,7 +421,8 @@ function updatePadFeedback(){
   if(padLine.parentNode!==parent)parent.append(padLine);
   let hint=game.photo?.active?'':padHint(root);
   if(input.resetProgress>0&&input.resetProgress<1)hint=padText('长按复位 ','Hold to reset ')+Math.round(input.resetProgress*100)+'%';
-  if(padHold)hint=padText('按住确认 ','Hold to confirm ')+Math.round(padHold.time/.65*100)+'%';
+  if(root?.id==='panel'&&padTab===3&&padTestBack>0)hint=padText('按住退出 ','Hold to exit ')+Math.round(padTestBack/.55*100)+'%';
+  if(padHold)hint=(padHold.reset?padText('恢复默认 ','Reset '):padText('按住确认 ','Hold to confirm '))+Math.round(padHold.time/.65*100)+'%';
   if(padLine.textContent!==hint)padLine.textContent=hint;
   padLine.hidden=!hint;
   if(!root&&!padPreview)return;
@@ -339,14 +469,15 @@ function padOverlayActions(){
   const confirm=homeConfirmKeys().padFamily==='nintendo'?1:0;
   if(padHold){
     const h=padHold;
-    if(active!==h.el||!root.contains(active)||!(pad.buttons[confirm]>.5)){padHold=null;return true}
+    if(active!==h.el||!root.contains(active)||!(pad.buttons[h.button??confirm]>.5)){padHold=null;return true}
     h.time+=input.dt;
-    if(h.time>=.65){padHold=null;h.el.click();haptics.tick('confirm')}
+    if(h.time>=.65){padHold=null;(h.reset?$('pad-reset'):h.el).click();haptics.tick('confirm')}
     return true;
   }
   if(active.matches('#pause-screen [data-action="restart"],#pause-screen [data-action="home"],[data-pad-reset],[data-net="kick"]')&&input.consumeUI('confirm')){
     padHold={el:active,time:0};return true;
   }
+  if(root.id==='panel')return panelPadActions(input,active);
   if(root.classList.contains('pad-editor')){
     if(input.consumeUI('menu')){root.querySelector('[data-done]').click();return true}
     if(input.consumeUI('spec')){root.querySelector('[data-erase]')?.click();return true}
@@ -401,7 +532,7 @@ function padOverlayActions(){
     const step=+input.consumeUI('rt')-input.consumeUI('lt');
     if(step)return padPage(root,step,1);
   }
-  if(root.id==='panel'||root.id==='quick-car'||root.id==='drive-garage'||root.classList.contains('quick-flyout')){
+  if(root.id==='quick-car'||root.id==='drive-garage'||root.classList.contains('quick-flyout')){
     const delta=+input.consumeUI('nextTab')-input.consumeUI('previousTab');
     if(delta)return padPage(root,delta);
     if(carDetailType&&carDetailType!==settings.car&&input.consumeUI('customize')){

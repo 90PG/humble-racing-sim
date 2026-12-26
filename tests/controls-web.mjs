@@ -38,6 +38,7 @@ async function run(width,height){
       const outlines=new Set();
       for(const [id,model,labels] of [
         ['Xbox Wireless Controller','xbox',['A','B','X','Y']],
+        ['Xbox One Controller','xbox-one',['A','B','X','Y']],
         ['Wireless Controller (Vendor: 054c Product: 0ce6)','dualsense',['×','○','□','△']],
         ['Nintendo Switch Pro Controller','switch-pro',['B','A','Y','X']],
       ]){
@@ -51,14 +52,19 @@ async function run(width,height){
         assert.match(await page.locator('[data-pad-remap="upshift"]').textContent(),new RegExp('^'+labels[3]));
         await page.evaluate(()=>{window.__padButton(2,1);window.__padButton(17,1);window.__padAxis(0,.8)});
         await figure.locator('[data-pad-spot="2"].on').waitFor();
-        await figure.locator('[data-pad-spot="17"].on').waitFor();
+        if(model!=='xbox-one')await figure.locator('[data-pad-spot="17"].on').waitFor();
         await figure.locator('[data-pad-spot="10"].tilted').waitFor();
         await page.locator('#pad-diagram-box').screenshot({path:`${output}/${model}.png`});
         await page.evaluate(()=>{window.__padButton(2,0);window.__padButton(17,0);window.__padAxis(0,0)});
       }
-      assert.equal(outlines.size,3);
+      assert.equal(outlines.size,4);
       assert.equal(await page.locator('[data-pad-clear="reset"]').textContent(),'清除');
       await page.evaluate(()=>window.__padId('Automated mapping test pad'));
+      await page.waitForSelector('.pad-figure-generic');
+      await tap(8);
+      await page.waitForSelector('.pad-figure-xbox');
+      assert.equal(await page.locator('[data-pad-remap="throttle"]').textContent(),'RT');
+      for(let i=0;i<4;i++)await tap(8);
       await page.waitForSelector('.pad-figure-generic');
     }
     await tap(1);assert.equal(await page.locator('#panel.open').count(),0);
@@ -70,6 +76,8 @@ async function run(width,height){
     await page.keyboard.press('h');await page.waitForSelector('#panel.open');
     assert.equal(await page.locator('[data-pad-remap]').count(),32);
     assert.equal(await page.locator('#pad-family').textContent(),'通用手柄');
+    await tap(4);
+    assert.equal(await page.locator('#pad-test').isVisible(),true);
     await page.evaluate(()=>window.__padButton(12,1));
     await page.waitForSelector('[data-pad-spot="12"].on');
     assert.equal(await page.locator('[data-pad-spot="13"].on').count(),0);
@@ -84,6 +92,11 @@ async function run(width,height){
     await page.evaluate(()=>window.__padAxis(0,0));
     await page.waitForSelector('[data-pad-spot="10"].tilted',{state:'detached'});
 
+    await tap(5);
+    assert.equal(await page.locator('#pad-profile').textContent(),'汽车');
+    await page.locator('#panel').screenshot({path:`${output}/${width}-settings.png`});
+    await tap(5);
+    assert.equal(await page.locator('#pad-mapping').isVisible(),true);
     await page.locator('[data-pad-remap="camera"]').click();
     assert.equal(await page.evaluate(()=>window.__RALLY.input.capturing),'camera');
     assert.equal(await page.locator('[data-pad-remap="camera"]').textContent(),'等待输入…');
@@ -92,7 +105,7 @@ async function run(width,height){
     await page.waitForFunction(()=>window.__RALLY.settings.padBindings.camera?.index===2);
     await page.evaluate(()=>window.__padButton(2,0));
     assert.deepEqual(await page.evaluate(()=>window.__RALLY.settings.padBindings.camera),{type:'button',index:2});
-    assert.equal(await page.locator('[data-pad-remap="camera"]').textContent(),'B2 (按钮 2)');
+    assert.equal(await page.locator('[data-pad-remap="camera"]').textContent(),'B2');
     await page.screenshot({path:`${output}/${width}-mapping.png`});
     await tap(1);assert.equal(await page.locator('#panel.open').count(),0);
     const before=await page.evaluate(()=>cameraMode);await tap(2);

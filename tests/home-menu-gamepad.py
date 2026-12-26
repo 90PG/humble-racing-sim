@@ -41,12 +41,18 @@ with sync_playwright() as pw:
     page.wait_for_timeout(80)
     log = page.evaluate('window.rumbleLog')
     assert any(e['type'] == 'dual-rumble' and e['d'] == 35 for e in log), log
-    page.evaluate("document.getElementById('pad-rumble').click()")  # 关闭震动
+    page.keyboard.press('h')
+    page.locator('#pad-rumble').click()
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#panel.open',state='hidden')  # 关闭震动
     page.wait_for_timeout(80)
     before = page.evaluate('window.rumbleLog.length')
     pad(13)
     assert page.evaluate('window.rumbleLog.length') == before, 'rumble toggle did not mute menu ticks'
-    page.evaluate("document.getElementById('pad-rumble').click()")  # 恢复开启
+    page.keyboard.press('h')
+    page.locator('#pad-rumble').click()
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#panel.open',state='hidden')  # 恢复开启
     page.wait_for_timeout(80)
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页，焦点直接落品牌行
     # 车库页两缘大箭头进焦点图（键盘/手柄的换车循环锚点）；地区页仍是纯触屏（见上方 -1 断言）

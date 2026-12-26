@@ -66,12 +66,12 @@ function pauseShow(){
 let panelOpener=null;
 function openPanel(opener=document.activeElement){
   panelOpener=opener;
-  editPadProfile=currentPadProfile();
+  padTab=0;controlsFeedback=null;editPadProfile=currentPadProfile();
   closeFlyout();
-  renderControlsPanel();
   $('panel').classList.add('open');
+  renderControlsPanel();
   document.querySelectorAll('[data-action="controls"]').forEach(b=>b.setAttribute('aria-expanded','true'));
-  $('panel').querySelector('.panel-head .btn')?.focus({preventScroll:true});
+  $('pad-scroll').scrollTop=0;$('pad-profile').focus({preventScroll:true});
 }
 function closePanel(){
   const panel=$('panel'),wasOpen=panel.classList.contains('open');

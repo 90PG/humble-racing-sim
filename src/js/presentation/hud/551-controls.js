@@ -14,25 +14,20 @@ function controlsKeys(parent,keys){
 }
 // 正视图的轮廓与控制件位置分别按实物绘制。输入编号使用 Gamepad 标准映射。
 const SVG_NS='http://www.w3.org/2000/svg';
-// 剪影按实物比例勾勒：顶边近平直、肩键区微凸，两侧握把外张下垂、内缘收腰，底心在握把之间下凹。
+// Player's perspective in both views: the left trigger stays on the left.
 const PAD_OUTLINES={
-  xbox:'M64 46 C90 36 122 32 180 32 C238 32 270 36 296 46 C308 51 316 66 321 86 C327 108 335 132 339 150 C342 166 333 180 318 180 C303 180 294 162 284 142 C274 122 262 114 246 112 C234 110 226 116 216 122 C205 128 192 132 180 132 C168 132 155 128 144 122 C134 116 126 110 114 112 C98 114 86 122 76 142 C66 162 57 180 42 180 C27 180 18 166 21 150 C25 132 33 108 39 86 C44 66 52 51 64 46 Z',
-  dualsense:'M62 46 C88 34 122 30 180 30 C238 30 272 34 298 46 C310 52 318 72 324 94 C330 118 338 140 342 158 C345 174 335 186 319 186 C303 186 294 168 284 148 C273 127 261 117 243 114 C231 112 221 118 211 124 C200 130 190 134 180 134 C170 134 160 130 149 124 C139 118 129 112 117 114 C99 117 87 127 76 148 C66 168 57 186 41 186 C25 186 15 174 18 158 C22 140 30 118 36 94 C42 72 50 52 62 46 Z',
-  'switch-pro':'M70 42 C98 33 130 30 180 30 C230 30 262 33 290 42 C304 46 312 62 318 84 C324 106 332 128 336 146 C339 162 329 176 314 176 C299 176 290 158 280 140 C270 122 258 116 242 114 C230 112 222 118 212 124 C201 130 190 134 180 134 C170 134 159 130 148 124 C138 118 130 112 118 114 C102 116 90 122 80 140 C70 158 61 176 46 176 C31 176 21 162 24 146 C28 128 36 106 42 84 C48 62 56 46 70 42 Z',
-  generic:'M88 38 C116 32 146 30 180 30 C214 30 244 32 272 38 C294 43 306 58 314 82 C322 106 332 132 336 150 C339 166 328 179 312 179 C296 179 288 160 278 141 C268 122 256 115 240 113 C228 111 220 117 210 123 C200 129 190 133 180 133 C170 133 160 129 150 123 C140 117 132 111 120 113 C104 115 92 122 82 141 C72 160 64 179 48 179 C32 179 21 166 24 150 C28 132 38 106 46 82 C54 58 66 43 88 38 Z',
-};
-// 握把分模线：贴着握把内缘的细弧，把握把和机身主体分开。
-const PAD_GRIPS={
-  xbox:'M66 90 C56 112 44 138 38 156 Q34 170 46 166 Q62 160 84 130 M294 90 C304 112 316 138 322 156 Q326 170 314 166 Q298 160 276 130',
-  'switch-pro':'M64 84 C72 108 88 126 104 140 M296 84 C288 108 272 126 256 140',
-  generic:'M66 92 C56 116 46 142 42 156 Q39 168 50 164 Q64 158 86 132 M294 92 C304 116 314 142 318 156 Q321 168 310 164 Q296 158 274 132',
+  xbox:'M180 94 H123 Q84 80 61 112 C38 145 13 228 20 273 Q23 297 48 303 C62 303 94 246 116 242 H244 C266 246 298 303 312 303 Q337 297 340 273 C347 228 322 145 299 112 Q276 80 237 94 Z',
+  'xbox-one':'M180 98 H137 Q124 86 101 91 Q70 97 58 121 C35 171 11 244 24 276 Q30 295 54 300 L104 253 Q115 244 130 244 H230 Q245 244 256 253 L306 300 Q330 295 336 276 C349 244 325 171 302 121 Q290 97 259 91 Q236 86 223 98 Z',
+  dualsense:'M180 91 Q113 91 62 104 C41 137 13 229 31 284 Q35 300 72 303 Q97 229 118 232 H242 Q263 229 288 303 Q325 300 329 284 C347 229 319 137 298 104 Q247 91 180 91 Z',
+  'switch-pro':'M180 97 H119 Q84 87 60 115 C39 147 12 235 20 272 Q28 302 58 299 C81 296 95 238 122 235 H238 C265 238 279 296 302 299 Q332 302 340 272 C348 235 321 147 300 115 Q276 87 241 97 Z',
+  generic:'M180 98 H110 Q63 91 48 149 C25 219 6 285 43 298 C77 310 90 233 120 233 H240 C270 233 283 310 317 298 C354 285 335 219 312 149 Q297 91 250 98 Z'
 };
 const PAD_LAYOUTS={
-  xbox:{family:'xbox',shoulder:[58,8,58],bumper:[48,28,78],face:[266,72,20,9.5],dpad:[120,116],sticks:[[96,74],[238,110]],dpadScale:1.05},
-  'xbox-one':{family:'xbox',shoulder:[58,8,58],bumper:[48,28,78],face:[266,72,20,9.5],dpad:[120,116],sticks:[[96,74],[238,110]],dpadScale:1.05},
-  dualsense:{family:'playstation',shoulder:[58,8,54],bumper:[50,27,68],face:[260,78,20,9.5],dpad:[96,80],sticks:[[132,104],[228,104]],dpadScale:1.15},
-  'switch-pro':{family:'nintendo',shoulder:[60,10,62],bumper:[52,29,80],face:[268,78,20,10],dpad:[96,112],sticks:[[94,74],[232,108]],dpadScale:1.2},
-  generic:{family:'generic',shoulder:[60,10,56],bumper:[52,28,72],face:[266,76,20,10],dpad:[94,78],sticks:[[132,102],[228,102]],dpadScale:1.1},
+  xbox:{family:'xbox',face:[264,149,23,11],dpad:[137,200],sticks:[[96,149],[222,199]],dpadScale:1.13},
+  'xbox-one':{family:'xbox',face:[261,152,23,11],dpad:[138,201],sticks:[[99,152],[221,200]],dpadScale:1.14},
+  dualsense:{family:'playstation',face:[274,153,23,11],dpad:[86,153],sticks:[[131,199],[229,199]],dpadScale:1.34},
+  'switch-pro':{family:'nintendo',face:[264,145,23,11],dpad:[135,193],sticks:[[95,145],[225,193]],dpadScale:1.25},
+  generic:{family:'generic',face:[265,151,25,12],dpad:[95,151],sticks:[[131,199],[229,199]],dpadScale:1.25}
 };
 const PAD_DPAD_CAPS={
   disc:'M-6 -17 L-13 -17 L-8 -22 Q0 -26 8 -22 L13 -17 H6 V-8 L0 -3 L-6 -8 Z',
@@ -41,7 +36,7 @@ const PAD_DPAD_CAPS={
 };
 const PAD_PS_SYMBOLS=['M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5','M4 0 A4 4 0 1 0 -4 0 A4 4 0 1 0 4 0',
   'M-3.6 -3.6 H3.6 V3.6 H-3.6 Z','M0 -4.5 L4.4 3.5 H-4.4 Z'];
-let padDiagramKey='',padDiagramSpots=[],padDiagramNubs=[];
+let previewPad='',previewDevice='',padDiagramKey='',padDiagramSpots=[],padDiagramNubs=[];
 function svgNode(tag,attrs,text){
   const node=document.createElementNS(SVG_NS,tag);
   for(const [name,value] of Object.entries(attrs))node.setAttribute(name,value);
@@ -51,9 +46,9 @@ function svgNode(tag,attrs,text){
 function buildPadDiagram(model){
   const root=$('pad-diagram');if(!root)return;
   padDiagramSpots=[];padDiagramNubs=[];
-  const svg=svgNode('svg',{viewBox:'0 0 360 194','aria-hidden':'true',class:'pad-figure pad-figure-'+model});
-  const {family,shoulder,bumper,face,dpad,sticks,dpadScale=1}=PAD_LAYOUTS[model];
-  const outline=PAD_OUTLINES[model==='xbox-one'?'xbox':model];
+  const svg=svgNode('svg',{viewBox:'0 0 360 312','aria-hidden':'true',class:'pad-figure pad-figure-'+model});
+  const {family,face,dpad,sticks,dpadScale=1}=PAD_LAYOUTS[model];
+  const outline=PAD_OUTLINES[model];
   const name=index=>RallyRuntime.padButtonName(index,family)||('B'+index);
   const label=(parent,x,y,value,cls='spot-label')=>parent.append(svgNode('text',{x,y,class:cls},value));
   const spot=(index,tag,attrs,legend=name(index))=>{
@@ -73,31 +68,47 @@ function buildPadDiagram(model){
     cap.classList.add('pad-center-button');
     label(cap,cx,cy+2.8,value,'spot-label spot-label-small');
   };
-  const pair=([x,y,width],left,height,cls)=>{
-    for(const [index,edge] of [[left,x],[left+1,360-x-width]]){
-      const cap=spot(index,'rect',{x:edge,y,width,height,rx:8});
-      cap.classList.add(cls);
-      label(cap,edge+width/2,y+height/2+3,name(index));
-    }
-  };
-
-  svg.append(svgNode('path',{d:outline,class:'pad-shell-edge',transform:'translate(0 3)'}));
-  pair(shoulder,6,24,'pad-shoulder');
-  svg.append(svgNode('path',{d:outline,class:'pad-shell'}));
-  if(model==='dualsense'){
-    // 黑色中框：包住十字键、触摸板和动作键，下端收成底尖、嵌在两只摇杆之间。
-    svg.append(svgNode('path',{d:'M104 44 C126 38 152 36 180 36 C208 36 234 38 256 44 C266 52 278 58 288 64 C296 72 298 84 292 94 C286 104 272 110 258 116 C244 121 234 126 231 134 C229 143 224 150 214 155 C205 159 192 156 180 156 C168 156 155 159 146 155 C136 150 131 143 129 134 C126 126 116 121 102 116 C88 110 74 104 68 94 C62 84 64 72 72 64 C82 58 94 52 104 44 Z',class:'pad-center-panel'}));
-  }else if(model==='switch-pro'){
-    // 中轴亮面：−/+、截图/Home 和玩家指示灯都排在这条饰带上。
-    svg.append(svgNode('path',{d:'M158 46 H202 C202 68 200 86 196 98 Q180 106 164 98 C160 86 158 68 158 46 Z',class:'pad-center-panel'}));
-  }else{
-    const grip=PAD_GRIPS[model==='xbox-one'?'xbox':model];
-    svg.append(svgNode('path',{d:grip,class:'pad-grip'}));
+  const ps=model==='dualsense',sw=model==='switch-pro',one=model==='xbox-one';
+  const path=(d,cls,transform='')=>svg.append(svgNode('path',{d,class:cls,transform}));
+  const gradient=svgNode('linearGradient',{id:'pad-finish',x2:'0%',y2:'100%'});
+  for(const [offset,color] of [['0%','#fff5'],['35%','#ffffff08'],['100%','#0003']])
+    gradient.append(svgNode('stop',{offset,'stop-color':color}));
+  svg.append(gradient);
+  const top=ps?'M85 8 Q44 8 41 41 Q42 78 94 78 H266 Q318 78 319 41 Q316 8 275 8 L238 23 H122 Z':
+    sw?'M40 56 Q52 4 111 12 L125 22 H235 L249 12 Q308 4 320 56 L288 73 H72 Z':
+    'M30 49 Q40 9 76 6 L116 25 H244 L284 6 Q320 9 330 49 Q300 75 256 75 H104 Q60 75 30 49Z';
+  path(top,'pad-shell-top');path(top,'pad-finish');
+  if(ps){
+    path('M118 69 L121 54 H239 L242 69 Q180 81 118 69Z','pad-light-bar');
+    path('M120 70 L124 56 H236 L240 70 Q180 81 120 70Z','pad-shell-top');
   }
-  pair(bumper,4,17,'pad-bumper');
-
+  if(!ps)svg.append(svgNode('circle',{cx:sw?151:150,cy:42,r:5,class:'pad-well'}));
+  svg.append(svgNode('rect',{x:168,y:37,width:24,height:10,rx:one?1:5,class:'pad-port'}));
+  path('M174 42 H186','pad-arrow');
+  const trigger=ps?'M63 39 Q64 5 83 5 Q106 5 107 39 Z':sw?'M49 41 Q54 11 109 11 L122 38 Z':
+    'M51 40 Q52 5 74 5 Q96 3 104 39 Z';
+  const bumper=ps?'M63 42 H107 V61 Q105 72 83 72 Q63 72 63 58Z':sw?
+    'M44 45 L122 42 L130 66 Q77 71 44 56 Z':'M44 44 L107 42 Q124 44 126 69 Q69 72 44 54 Z';
+  for(const side of [0,1]){
+    const mirror=side?'translate(360 0) scale(-1 1)':'';
+    for(const [index,d,x,y,cls] of [[6,trigger,sw?89:81,29,'pad-shoulder'],[4,bumper,87,60,'pad-bumper']]){
+      const cap=spot(index+side,'path',{d,transform:mirror});
+      cap.classList.add(cls);
+      label(cap,side?360-x:x,y,name(index+side));
+      if(index===6)cap.append(svgNode('rect',{x:side?260:65,y:33,rx:1.5,width:0,height:3,class:'pad-travel'}));
+    }
+    path('M63 111 Q64 85 117 88 L119 105 Z','pad-shell-edge',mirror);
+  }
+  path(outline,'pad-shell-edge','translate(0 3)');path(outline,'pad-shell');path(outline,'pad-finish');
+  if(ps){
+    path('M116 103 L244 103 Q240 179 287 184 Q259 191 251 211 L306 301 L288 303 Q262 231 242 232 H118 Q98 231 72 303 L54 301 L109 211 Q101 191 73 184 Q120 179 116 103Z','pad-center-panel');
+    path('M113 101 H247 L236 158 Q235 171 221 171 H139 Q125 171 124 158Z','pad-light-bar');
+  }else if(sw){
+    for(const mirror of ['','translate(360 0) scale(-1 1)'])
+      path('M42 169 L109 239 C94 246 80 297 58 299 Q28 302 20 272 Q15 240 42 169Z','pad-center-panel',mirror);
+  }else if(one)path('M76 105 Q107 90 126 100 L136 103 H224 L234 100 Q253 90 284 105 L250 102 L218 136 H142 L110 102Z','pad-center-panel');
   const [dpadX,dpadY]=dpad;
-  const dpadShape=model==='xbox'||model==='xbox-one'?'disc':model==='switch-pro'?'cross':'split';
+  const dpadShape=model==='xbox'?'disc':sw||one?'cross':'split';
   if(dpadShape==='disc')svg.append(svgNode('circle',{cx:dpadX,cy:dpadY,r:24,class:'pad-disc'}));
   if(dpadShape==='cross'){
     svg.append(svgNode('path',{d:'M-7 -20 H7 V-7 H20 V7 H7 V20 H-7 V7 H-20 V-7 H-7 Z',transform:`translate(${dpadX} ${dpadY})`,class:'pad-dpad-cross'}));
@@ -120,32 +131,30 @@ function buildPadDiagram(model){
     }
   }
 
-  if(model==='dualsense'){
-    const touch=spot(17,'rect',{x:132,y:44,width:96,height:44,rx:9},'Touch pad');
+  if(ps){
+    const touch=spot(17,'path',{d:'M115 99 Q180 89 245 99 L232 155 Q231 166 219 166 H141 Q129 166 128 155Z'},'Touch pad');
     touch.classList.add('pad-touch-surface');
-    svg.append(svgNode('rect',{x:124,y:62,width:4,height:14,rx:2,class:'pad-light-bar'}));
-    svg.append(svgNode('rect',{x:232,y:62,width:4,height:14,rx:2,class:'pad-light-bar'}));
-    for(const [px,py] of [[172,98],[178,98],[184,98],[188,98],[175,103],[181,103],[187,103]])
-      svg.append(svgNode('circle',{cx:px,cy:py,r:.7,class:'pad-speaker-dot'}));
-    pill(8,109,52,22,11);
-    pill(9,229,52,22,11,'···');
-    round(16,180,122,7.5);
-    svg.append(svgNode('rect',{x:174,y:134,width:12,height:4,rx:2,class:'pad-mute'}));
+    for(let i=-2;i<=2;i++)for(const y of [175,179])
+      svg.append(svgNode('circle',{cx:180+5*i,cy:y,r:1.2,class:'pad-speaker-dot'}));
+    pill(8,101,110,10,17,'');pill(9,249,110,10,17,'');
+    path('M102 105 l-2 -4 M106 105 v-5 M110 105 l2 -4 M250 100 h8 M250 103 h8 M250 106 h8','pad-grip');
+    round(16,180,198,10,'PS');
+    svg.append(svgNode('rect',{x:170,y:216,width:20,height:5,rx:2,class:'pad-mute'}));
   }else if(family==='xbox'){
-    round(16,180,64,10,'Xbox');
-    pill(8,140,80,26,12);
-    pill(9,194,80,26,12);
-    if(model==='xbox')pill(17,167,98,26,11,'Share');
-  }else if(model==='switch-pro'){
-    round(8,150,56,7);
-    round(9,210,56,7);
-    round(16,210,76,8,'⌂');
-    pill(17,140,72,16,14,'▣');
-    for(const x of [168,176,184,192])svg.append(svgNode('rect',{x,y:96,width:5,height:3,rx:1,class:'pad-indicator'}));
+    round(16,180,116,12,'');
+    svg.lastChild.append(svgNode('path',{d:'M173 110 Q180 112 187 123 M187 110 Q180 112 173 123',fill:'none',stroke:'#fff7ea','stroke-width':2}));
+    round(8,156,150,9,'');
+    svg.lastChild.append(svgNode('path',{d:'M155 149 h6 v5 h-6 Z M153 151 h-2 v-5 h6 v2',class:'pad-arrow'}));
+    round(9,204,150,9,'≡');
+    if(!one){
+      pill(17,166,167,28,15,'');
+      svg.lastChild.append(svgNode('path',{d:'M175 174 v4 h10 v-4 M180 176 v-6 m-3 3 3-3 3 3',class:'pad-arrow'}));
+    }
+  }else if(sw){
+    round(8,140,123,9);round(9,220,123,9);
+    round(16,204,148,10,'⌂');pill(17,148,140,16,16,'▣');
   }else{
-    pill(8,123,64,24,13);
-    pill(9,213,64,24,13);
-    pill(16,166,80,28,13);
+    pill(8,128,131,28,18);pill(9,204,131,28,18);pill(16,164,151,32,18);
   }
   sticks.forEach(([cx,cy],index)=>{
     const axisX=index*2,axisY=axisX+1;
@@ -154,26 +163,44 @@ function buildPadDiagram(model){
     stick.classList.add('pad-stick');
     stick.append(svgNode('circle',{cx,cy,r:11,class:'pad-stick-ring'}));
     padDiagramNubs.push({el:stick,axisX,axisY});
-    label(svg,index===0?132:228,model==='dualsense'?172:150,`${index===0?'L':'R'} · ${t('controls.axis')} ${axisX} / ${axisY}`,'axis-label');
   });
   root.replaceChildren(svg);
 }
+function diagramModel(pad){
+  if(previewDevice!==pad?.id){previewDevice=pad?.id;previewPad=''}
+  return previewPad||RallyRuntime.detectPadModel(pad?.id);
+}
+function changePadDiagram(){
+  if(game.input.capturing)return;
+  const pad=game.input.gamepad,model=diagramModel(pad);
+  if(RallyRuntime.detectPadModel(pad.id)!=='generic')return;
+  const models=['generic','xbox','xbox-one','dualsense','switch-pro'];
+  previewPad=models[(models.indexOf(model)+1)%models.length];
+  syncControlsPanel();haptics.tick('move');
+}
 function syncPadDiagramBox(pad,model){
   const box=$('pad-diagram-box');if(!box)return;
-  const key=pad.connected?model:'offline';
+  const key=model+'-'+pad.id;
   if(key===padDiagramKey)return;
   padDiagramKey=key;
-  box.hidden=false;
-  $('pad-family').textContent=t('controls.model.'+model);
-  buildPadDiagram(model);
+  box.hidden=padTab===2;
+  const title=$('pad-family');
+  title.textContent=t('controls.model.'+model);
+  title.disabled=RallyRuntime.detectPadModel(pad.id)!=='generic';
+  title.title=title.disabled?pad.id:padText('切换示意图，不更改实际键位','Cycle diagram without changing assignments');
+  buildPadDiagram(model);highlightPadBinding();
 }
 function syncPadDiagramLive(pad){
   for(const {el,index} of padDiagramSpots){
-    el.classList.toggle('on',(pad.buttons[index]||0)>.4);
+    const value=pad.buttons[index]||0;
+    const trigger=index===6||index===7;
+    el.classList.toggle('on',value>(trigger ? .03 : .4));
+    if(trigger&&el.lastChild.getAttribute('width')!==String(35*value))el.lastChild.setAttribute('width',String(35*value));
   }
   for(const {el,axisX,axisY} of padDiagramNubs){
     const rawX=pad.axes[axisX]||0,rawY=pad.axes[axisY]||0;
-    const dx=Math.abs(rawX)>.12?rawX:0,dy=Math.abs(rawY)>.12?rawY:0;
+    const dead=padTab===3?0:settings.padDeadzone;
+    const dx=Math.abs(rawX)>dead?rawX:0,dy=Math.abs(rawY)>dead?rawY:0;
     el.classList.toggle('tilted',dx!==0||dy!==0);
     const transform=`translate(${(dx*6).toFixed(2)} ${(dy*6).toFixed(2)})`;
     if(el.getAttribute('transform')!==transform)el.setAttribute('transform',transform);
@@ -183,23 +210,52 @@ let controlsBindingFamily='';
 function padBindingFamily(pad,model){
   return pad?.mapping==='standard'?PAD_LAYOUTS[model].family:'generic';
 }
+function padLegend(binding,family){
+  if(!binding)return t('controls.unbound');
+  const {type,index,sign}=binding;
+  if(type==='button')return RallyRuntime.padButtonName(index,family)||'B'+index;
+  if(index>3||game.input?.gamepad?.mapping!=='standard')return RallyRuntime.gamepadBindingLabel(binding,t,family);
+  const stick=index<2?padText('左杆','LS'):padText('右杆','RS');
+  return stick+' '+(index%2?'↕':'↔')+(sign<0?padText(' 反向',' Inverted'):'');
+}
+function highlightPadBinding(){
+  const id=document.activeElement?.closest('.pad-row')?.dataset.padRow;
+  const binding=padTab===1&&id&&settings[editPadProfile]?.[id];
+  const target=binding&&binding.type==='axis'?(binding.index<4?10+Math.floor(binding.index/2):null):binding?.index;
+  for(const {el,index} of padDiagramSpots)el.classList.toggle('linked',index===target);
+}
+function syncPadMeters(pad,family){
+  const rows=$('pad-test').querySelectorAll('output');
+  const keys=[];
+  pad.buttons.forEach((v,i)=>{if(v>.1)keys.push(RallyRuntime.padButtonName(i,family)||'B'+i)});
+  rows.forEach((out,i)=>{
+    const x=pad.axes[2*i]||0,y=pad.axes[2*i+1]||0;
+    const v=i<2?Math.min(1,Math.hypot(x,y)):pad.buttons[4+i]||0;
+    const text=!pad.connected?'—':i===4?keys.join('  ·  ')||'—':i<2?
+      'X '+x.toFixed(2)+'   Y '+y.toFixed(2):Math.round(v*100)+'%';
+    if(text!==out.textContent)out.textContent=text;
+    if(i<4)out.parentNode.style.setProperty('--level',100*v+'%');
+  });
+}
 function syncPadBindingLabels(family){
   if(controlsBindingFamily===family)return;
   controlsBindingFamily=family;
   for(const bind of $('pad-bindings').querySelectorAll('[data-pad-remap]')){
     if(bind.getAttribute('aria-pressed')==='true')continue;
-    bind.textContent=RallyRuntime.gamepadBindingLabel(settings[editPadProfile][bind.dataset.padRemap],t,family);
+    bind.textContent=padLegend(settings[editPadProfile][bind.dataset.padRemap],family);
+    bind.setAttribute('aria-label',t('controls.remap',{action:bind.previousElementSibling.textContent})+' · '+bind.textContent);
   }
   for(const label of $('menu-bindings').querySelectorAll('[data-pad-index]')){
     const index=Number(label.dataset.padIndex);
-    label.textContent=RallyRuntime.padButtonName(index,family)+' ('+index+')';
+    label.textContent=RallyRuntime.padButtonName(index,family);
   }
 }
 function syncControlsPanel(){
   const status=$('pad-status');if(!status||!game.input)return;
+  if(!$('panel').classList.contains('open'))return;
   const pad=game.input.gamepad,pads=game.input.pads;
-  const model=RallyRuntime.detectPadModel(pad.id);
-  const text=pad.connected?t('controls.connected',{name:pad.id,index:pad.index}):t('controls.disconnected');
+  const model=diagramModel(pad);
+  const text=pad.connected?padText('已连接','Connected'):t('controls.disconnected');
   if(status.textContent!==text)status.textContent=text;
   status.classList.toggle('connected',pad.connected);
   status.title=pad.connected?pad.id:'';
@@ -215,12 +271,13 @@ function syncControlsPanel(){
   if(note){
     const key=pad.connected&&pad.mapping!=='standard'?'controls.note.nonstandard'
       :pad.connected&&model==='switch-pro'?'controls.note.nintendoTriggers':'controls.diagram.note';
-    const line=t(key);
+    const line=previewPad&&previewPad!=='generic'?padText('手动预览 · 仅切换示意图，实际键位保持不变。','Preview only · assignments are unchanged.'):t(key);
     if(note.textContent!==line)note.textContent=line;
   }
   syncPadBindingLabels(padBindingFamily(pad,model));
   syncPadDiagramBox(pad,model);
   syncPadDiagramLive(pad);
+  if(padTab===3)syncPadMeters(pad,padBindingFamily(pad,model));
   const rumble=$('pad-rumble');
   if(rumble&&rumble.checked!==(settings.rumble!==false))rumble.checked=settings.rumble!==false;
 }
@@ -228,9 +285,9 @@ function renderControlsPanel(){
   const padRoot=$('pad-bindings');if(!padRoot)return;
   const capturing=game.input?.capturing||null;
   const pad=game.input?.gamepad;
-  const model=RallyRuntime.detectPadModel(pad?.id);
+  const model=diagramModel(pad);
   const family=padBindingFamily(pad,model);
-  renderPadOptions(padRoot);
+  renderPadOptions();
   padRoot.replaceChildren();
   for(const group of RallyRuntime.CONTROL_GROUPS){
     const actions=RallyRuntime.BINDABLE_ACTIONS.filter(action=>action.group===group);
@@ -242,11 +299,11 @@ function renderControlsPanel(){
       row.dataset.padRow=action.id;
       const name=editPadProfile==='padBindings'&&['leanX','leanY'].includes(action.id)?
         padText('环视','Look')+' '+action.id.slice(-1):t(action.label),label=controlsNode('span','pad-action',name);
-      label.append(controlsNode('small','',RallyRuntime.keyboardBindingLabel(action)));
+
       const binding=settings[editPadProfile][action.id];
-      const bind=controlsNode('button','btn pad-bind',capturing===action.id?t('controls.listening'):RallyRuntime.gamepadBindingLabel(binding,t,family));
-      bind.type='button';bind.dataset.padRemap=action.id;
-      bind.setAttribute('aria-label',t('controls.remap',{action:name}));
+      const bind=controlsNode('button','btn pad-bind',capturing===action.id?t('controls.listening'):padLegend(binding,family));
+      bind.type='button';bind.disabled=!!capturing&&capturing!==action.id;bind.dataset.padRemap=action.id;
+      bind.setAttribute('aria-label',t('controls.remap',{action:name})+' · '+bind.textContent);
       if(capturing===action.id)bind.setAttribute('aria-pressed','true');
       const clear=controlsNode('button','pad-clear',t('controls.clearLabel'));clear.type='button';clear.dataset.padClear=action.id;
       clear.disabled=!binding||!!capturing;clear.title=t('controls.clear',{action:name});
@@ -273,7 +330,7 @@ function renderControlsPanel(){
     const pad=document.createElement('span');pad.className='menu-pad-keys';
     padKeys.forEach((key,index)=>{if(index)pad.append(document.createTextNode(' / '));
       const idx=menuPadIndex[key],nm=RallyRuntime.padButtonName(idx,family)||('B'+idx);
-      const label=controlsNode('kbd','',`${nm} (${idx})`);
+      const label=controlsNode('kbd','',nm);
       label.dataset.padIndex=idx;pad.append(label)});
     const keyboard=document.createElement('span');controlsKeys(keyboard,keyboardKeys);
     detail.append(pad,document.createTextNode(' · '),keyboard);menu.append(detail);
@@ -293,7 +350,7 @@ function renderControlsPanel(){
     keyboard.append(section);
   }
   padDiagramKey=''; // 语言切换后强制重建示意图与标签
-  syncControlsPanel();syncControlShortcuts();
+  controlsBindingFamily='';syncControlsPanel();syncControlShortcuts();
 }
 function syncControlShortcuts(){
   const actions={'cycle-camera':'camera',reset:'reset','rs-drift':'rsDrift','toggle-roof':'roof',
@@ -333,7 +390,20 @@ function startPadCapture(id){
   renderControlsPanel();focusPadAction(id);
 }
 function bindControlsPanel(){
+  $('pad-family').onclick=changePadDiagram;
+  $('panel').addEventListener('focusin',()=>{highlightPadBinding();if(!padTab)drawPadCurve()});
+  $('panel').addEventListener('keydown',e=>{
+    if(e.key==='Tab'){
+      e.preventDefault();e.stopPropagation();
+      const items=overlayFocusables($('panel')),i=items.indexOf(document.activeElement);
+      if(items.length)items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+    }
+    if(padTab===2&&['ArrowDown','ArrowUp'].includes(e.key)){
+      e.preventDefault();e.stopPropagation();$('pad-scroll').scrollBy({top:e.key==='ArrowDown'?100:-100});
+    }
+  });
   document.addEventListener('click',event=>{
+    if(game.input?.capturing)return;
     const remap=event.target.closest('[data-pad-remap]');
     if(remap){event.preventDefault();startPadCapture(remap.dataset.padRemap);return}
     const clear=event.target.closest('[data-pad-clear]');
@@ -347,10 +417,10 @@ function bindControlsPanel(){
       event.preventDefault();settings[editPadProfile]=profileDefaults(editPadProfile);
       Object.assign(settings,{padDeadzone:.14,padCurve:1,padTrigger:1,padStrength:1,padManual:false,rumble:true});
       game.input.release();
-      controlsMessage('controls.resetDone');savePadBindings();
+      controlsMessage('controls.resetDone');savePadBindings();$('pad-scroll').scrollTop=0;$('pad-profile').focus();
     }
   });
   for(const name of ['gamepadconnected','gamepaddisconnected'])addEventListener(name,()=>{syncControlsPanel()});
-  $('pad-rumble')?.addEventListener('change',event=>{settings.rumble=event.target.checked;saveSettings()});
+
   syncControlShortcuts();
 }
