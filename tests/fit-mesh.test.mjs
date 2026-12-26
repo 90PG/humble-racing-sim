@@ -61,6 +61,24 @@ for(const [id,[nose,heights]] of Object.entries(profiles)){
   });
 }
 
+test('GE8 bonnet shading follows the crown without smoothing across the two ridges',()=>{
+  const {mesh:{paint,xyz},paintNormals:n}=CAR_SHAPES.fit08;
+  const corners=new Set(),atCrown=new Map();
+  for(let i=0;i<n.length;i+=4){
+    const corner=n[i],v=paint[corner],normal=n.slice(i+1,i+4);
+    assert.ok(!corners.has(corner)&&xyz[3*v+1]>=756&&xyz[3*v+2]>=1202);
+    corners.add(corner);
+    assert.ok(Math.abs(Math.hypot(...normal)-1)<1e-6);
+    if(Math.abs(xyz[3*v])===278){
+      const key=[v,Math.abs(normal[0])>.01].join();
+      if(atCrown.has(key))assert.deepEqual(normal,atCrown.get(key));
+      atCrown.set(key,normal);
+    }
+  }
+  assert.equal(corners.size,17*3);
+  assert.equal(atCrown.size,4);
+});
+
 test('GD3 headlamp follows both strokes to the pointed end of the bonnet seam',()=>{
   // Side elevation, Z=1820..1420 every 20 mm. The top edge follows
   // the lower of the two parallel strokes where the bonnet seam opens.
