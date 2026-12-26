@@ -36,7 +36,7 @@ test('preview does not mutate the garage and approved changes survive save migra
   data.paint.paint='#EE2244';data.appearance.driver=false;
   data.parts.exhaust='titanium';data.appearance.wing='gt';
   data.setup.wheels=sim.wheelSets(sim.SPEC_BASE.nd)[1].axles.map(w=>w.size).join(' | ');
-  Object.assign(data.setup,{rimStyle:'multi',wF:1,tire:'wet',psi:28.5,ride:-10,arbF:1.2,camF:-1.2});
+  Object.assign(data.setup,{rimStyle:'twinSix',wF:1,tire:'wet',psi:28.5,ride:-10,arbF:1.2,camF:-1.2});
   Object.assign(data.upgrades,{s:2,p:3});
   const {candidate,warnings}=receive(data);
   assert.deepEqual(settings,before);
@@ -49,6 +49,21 @@ test('preview does not mutate the garage and approved changes survive save migra
   assert.deepEqual(restored.setup.e90,settings.setup.e90);
   data.paint.paint='#ee2244';
   assert.deepEqual(exportGarage(restored,game.simulation,'nd'),data);
+});
+
+test('retired generic wheel faces never enter saved or shared setups',()=>{
+  const {settings,sim,send,receive}=garage();
+  for(const id of ['ek9','ek9race','e90']){
+    for(const index of [1,2,3,4,5,6]){
+      settings.setup[id].rimStyle=index;
+      const file=send(id);
+      assert.equal(file.setup.rimStyle,'factory');
+      file.setup.rimStyle=sim.rimStyles[index];
+      const {candidate,warnings}=receive(file);
+      assert.equal(candidate.setup[id].rimStyle,0);
+      assert.deepEqual(warnings,['setup.rimStyle']);
+    }
+  }
 });
 
 test('future additions, missing keys, renamed cars and invalid fields retain local values',()=>{

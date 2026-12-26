@@ -1,4 +1,5 @@
 import {assistLevel, SETUP_FIELDS, defaultSetup, UPGRADE_MAXES, defaultUpgrades} from '../simulation/vehicle-dynamics/config.mjs';
+import {registeredRimStyle} from '../simulation/vehicle-dynamics/rim-styles.mjs';
 import {clamp} from '../simulation/math.mjs';
 import {rearWingFits} from '../simulation/vehicle-dynamics/rear-wings.mjs';
 import {CAR_SHAPES} from '../simulation/vehicle-dynamics/body-shapes.mjs';
@@ -146,7 +147,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       const value=s.setup[id]?.[key];
       if(!Number.isFinite(value))continue;
       if(['tire','wF','wR','rimStep','rimStyle'].includes(key)&&!Number.isInteger(value))continue;
-      if(key==='rimStyle'&&(value<min||value>max))continue;
+      if(key==='rimStyle'&&registeredRimStyle(value)!==value)continue;
       if((key==='rimF'||key==='rimR')&&!Number.isInteger(value*2))continue;
       setup[key]=clamp(value,min,max);
     }

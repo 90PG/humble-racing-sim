@@ -56,8 +56,8 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   const styleId=name=>page.evaluate(name=>game.simulation.rimStyles.indexOf(name),name);
   const cycle=async dir=>page.locator('#wheel-controls > .menu-choice [data-choice-step="'+(dir==='next'?1:-1)+'"]').click();
   const groups=await page.locator('#wheel-style optgroup').evaluateAll(groups=>groups.map(g=>g.label));
-  assert.deepEqual(groups,lang==='zh'?['原厂','德国B','日本R','日本E','意大利O','日本W','日本A','日本RW','通用款']:
-    ['Stock','Germany B','Japan R','Japan E','Italy O','Japan W','Japan A','Japan RW','Classic']);
+  assert.deepEqual(groups,[lang==='zh'?'原厂':'Stock','BBS','RAYS','ENKEI','OZ Racing','WORK','YOKOHAMA','RS Watanabe']);
+  assert.equal(await page.locator('#wheel-style option').count(),22);
   assert.deepEqual(await page.locator('#wheel-style optgroup').first().locator('option').allTextContents(),
     ['A','B','C','D'].map(letter=>groups[0]+' '+letter));
   // Opening the grouped controller list must not apply the first option.
@@ -101,7 +101,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
     assert.equal((await state()).labels.rimStyle,groups[0]+' D');
   }
   await cycle('next');
-  const name=lang==='zh'?'德国B · 深唇网辐':'Germany B · Deep mesh';
+  const name='BBS · LM';
   await page.waitForFunction(label=>document.querySelector('#wheel-style option:checked')?.textContent.includes(label),name);
   const mesh=await state();
   assert.equal(mesh.labels.rimStyle,name);
@@ -149,9 +149,10 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
     // The brake warning shifts the button under the pointer. Release must still stop auto-repeat.
     await page.waitForTimeout(750);
     assert.equal(await brakeLevel(),0);
-    const count=await page.locator('#wheel-style option').count();
+    const indices=await page.locator('#wheel-style option').evaluateAll(opts=>opts.map(o=>Number(o.value)));
+    assert.deepEqual(indices,[0,25,26,27,...Array.from({length:18},(_,i)=>i+7)]);
     const renders=new Set();
-    for(let i=1;i<count;i++){
+    for(const i of indices.slice(1)){
       const before=await wheelKeys();
       await choose('rimStyle',i);
       await page.waitForFunction(prev=>JSON.stringify(game.car.models.e90.wheels.map(w=>w.wheelKey))!==prev,before);
@@ -163,7 +164,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
       assert.deepEqual(swatches,['#'+picked.rim,'#'+picked.rim]);
       assert.equal(picked.overflow,0);
     }
-    assert.equal(renders.size,count-1);
+    assert.equal(renders.size,indices.length-1);
   }
   await choose('rimStep',1);
   await choose('rimF',8.5);
@@ -192,7 +193,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
     assert.deepEqual((await state()).keys,after.keys);
   }
   assert.deepEqual([after.labels.rimF,after.labels.rimR],['8.5J','9J']);
-  assert.equal((await state()).labels.rimStyle,lang==='zh'?'日本R · 宽六辐':'Japan R · Broad six');
+  assert.equal((await state()).labels.rimStyle,'RAYS · VOLK RACING TE37 SAGA S-plus');
   await page.locator('[data-wheel-reset]').click();
   await page.waitForTimeout(250);
   assert.ok(await page.locator('#quick-car').isVisible());

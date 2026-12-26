@@ -240,7 +240,6 @@ export function carModelCards(results, current, sort = 'default', covers) {
 
 // 品牌口径：车辆与车库一律显示真实品牌（zh/en 词典 cars.make.*），key 指向真车血统。
 // 商用车按底盘厂归属：房车=奔驰 Sprinter、三款货车=扶桑 Shogun、公交=Alexander Dennis（上装为改编建模）。
-// 轮毂 wheel.brand.* 仍沿用「国别+字母」代称，与车辆口径无关。
 // 默认浏览顺序 = 分组（CAR_GROUPS）→ 本表品牌序 → 车系年代（CAR_ORDER 落实）。
 export const CAR_BRAND_ORDER = [
   'bmw', 'mercedes', 'audi', 'porsche', 'volkswagen', 'mini',

@@ -455,17 +455,15 @@ function changeStripes(type,on){
 function wheelStylePicker(sp,selected){
   const {rimStyles,rimDesigns,wheelFace}=game.simulation;
   const option=(i,label)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+label+'</option>';
-  const stock=[],classic=[],groups=new Map([[t('wheel.factory'),stock]]);
+  const stock=[],groups=new Map([[t('wheel.factory'),stock]]);
   for(let i=0;i<rimStyles.length;i++){
-    const id=wheelFace(sp,i),{brand,letter,oemName}=rimDesigns[id];
+    const id=wheelFace(sp,i),{brand,model,letter,oemName}=rimDesigns[id];
     if(i&&letter==='A')continue;
     if(letter){stock.push(option(i,t('wheel.factory')+' '+letter+(oemName?' · '+oemName:'')));continue}
-    if(!brand){classic.push(option(i,t('wheel.'+id)));continue}
-    const label=t('wheel.brand.'+brand);
-    if(!groups.has(label))groups.set(label,[]);
-    groups.get(label).push(option(i,label+' · '+t('wheel.'+id)));
+    if(!brand||!model)continue;
+    if(!groups.has(brand))groups.set(brand,[]);
+    groups.get(brand).push(option(i,brand+' · '+model));
   }
-  groups.set(t('wheel.classic'),classic);
   const choices=[...groups].map(([label,items])=>'<optgroup label="'+label+'">'+items.join('')+'</optgroup>').join('');
   return '<select id="wheel-style" data-wheel="rimStyle" aria-label="'+t('wheel.face')+'">'+choices+'</select>';
 }

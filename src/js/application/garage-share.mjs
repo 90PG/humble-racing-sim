@@ -28,7 +28,7 @@ export function exportGarage(settings,sim,car){
   if(!sp.bicycle){
     const sets=sim.wheelSets(sp);
     data.setup={...pick(g,numeric),wheels:wheelId(sets[g.setIdx]??sets[0]),
-      tire:g.tire===-1?'oem':garageCompounds[g.tire],rimStyle:sim.rimStyles[g.rimStyle]};
+      tire:g.tire===-1?'oem':garageCompounds[g.tire],rimStyle:sim.wheelFace(sp,g.rimStyle)===sim.wheelFace(sp,0)?'factory':sim.rimStyles[g.rimStyle]};
     data.upgrades=pick(settings.upgrades[car],tiers);
     if(sp.bike){
       delete data.upgrades.l;

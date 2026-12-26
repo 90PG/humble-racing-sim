@@ -59,7 +59,7 @@ test('removed EK9 rims fall back to stock without changing shared aftermarket ch
       assert.equal(preview.candidate.setup[id].rimStyle,0);
       assert.ok(preview.warnings.includes('setup.rimStyle'));
     }
-    assert.equal(resolveSettings({setup:{[id]:{rimStyle:6}}}).setup[id].rimStyle,6);
-    assert.equal(sim.wheelFace(sp,6),'rally');
+    assert.equal(resolveSettings({setup:{[id]:{rimStyle:17}}}).setup[id].rimStyle,17);
+    assert.equal(sim.wheelFace(sp,17),'twinSix');
   }
 });

@@ -49,7 +49,11 @@ function shareRow({group,key,from,to},id){
     if(typeof value==='boolean')return t(value?'common.on':'common.off');
     if(cat)return value?upgTierName(cat,value,id):t('garage.stock');
     if(key==='wing')return tOr('wing.'+value,value);
-    if(key==='rimStyle')return tOr('wheel.'+value,value);
+    if(key==='rimStyle'){
+      const {rimDesigns,rimStyles,wheelFace}=game.simulation;
+      const {letter,brand,model}=rimDesigns[wheelFace(CAR_SPECS[id],rimStyles.indexOf(value))];
+      return letter?t('wheel.factory')+' '+letter:brand+' · '+model;
+    }
     if(key==='tire')return value==='oem'?t('tyre.oem'):t('tyre.compound.'+RallyRuntime.garageCompounds.indexOf(value)+'.name');
     if(group==='parts')return t('ndPart.'+value);
     if(group==='setup'&&GARAGE_TUNE_FMT[key])return GARAGE_TUNE_FMT[key](value,id);

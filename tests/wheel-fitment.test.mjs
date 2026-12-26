@@ -6,8 +6,6 @@ import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs
 import {createCarObject} from '../src/js/presentation/three-renderer/car-object.mjs';
 import {factoryWheel} from '../src/js/simulation/vehicle-dynamics/wheel-fitment.mjs';
 import {resolveSettings,settingsForSave} from '../src/js/application/settings.mjs';
-import zh from '../src/js/infrastructure/i18n/zh.mjs';
-import en from '../src/js/infrastructure/i18n/en.mjs';
 
 const close=(a,b,label,tolerance=1e-9)=>assert.ok(Math.abs(a-b)<tolerance,label+' '+a+' vs '+b);
 
@@ -82,7 +80,7 @@ test('tyre changes update gearing, steering clearance and per-axle contacts, sty
   s.setIdx=sim.wheelSets(spec,false).indexOf(set);
   sim.applySpec(id);
   const sig=sim.setupSig(id),before=structuredClone(spec);
-  s.rimStyle=5;
+  s.rimStyle=7;
   sim.applySpec(id);
   assert.equal(sim.setupSig(id),sig);
   assert.deepEqual(spec,before);
@@ -107,7 +105,7 @@ test('tyre changes update gearing, steering clearance and per-axle contacts, sty
 
 test('saved wheel selections and paint survive loading and lessons, invalid combinations fall back',()=>{
   const options={stageCount:1},d=resolveSettings({},options);
-  Object.assign(d.setup.e90,{setIdx:5,rimStep:1,rimF:8.5,rimR:9.5,rimStyle:4});
+  Object.assign(d.setup.e90,{setIdx:5,rimStep:1,rimF:8.5,rimR:9.5,rimStyle:7});
   d.carColor.e90={rim:'#345678'};
   const saved=settingsForSave({...d,setup:{...d.setup,e90:defaultSetup()}},'e90',
     {type:'e90',setup:d.setup.e90,upg:d.upgrades.e90});
@@ -167,7 +165,7 @@ test('each car registers its available original faces and all saved style IDs st
     }
   }
   assert.equal(originals.size,Object.values(CAR_SPECS).reduce((n,sp)=>n+Object.keys(sp.wheels.faces).length,0));
-  assert.equal(rimStyles.length+originals.size-4,Object.keys(rimDesigns).length);
+  assert.equal(originals.size+18,Object.keys(rimDesigns).length);
   const brands=new Set();
   const options={stageCount:1},id='e90',setup=game.settings.setup[id];
   sim.applySpec(id);
@@ -179,6 +177,12 @@ test('each car registers its available original faces and all saved style IDs st
     assert.deepEqual(CAR_SPECS[id],stock,name);
     const saved=JSON.parse(JSON.stringify(settingsForSave(game.settings)));
     const restored=resolveSettings(saved,options).setup[id];
+    if(index>=1&&index<=6){
+      assert.equal(restored.rimStyle,0,name);
+      assert.equal(wheelFace(stock,index),wheelFace(stock,0));
+      assert.equal(rimDesigns[name],undefined);
+      continue;
+    }
     assert.equal(restored.rimStyle,index,name);
     if(!originals.has(wheelFace(stock,index)))assert.equal(wheelFace(stock,index),name);
     if(index>6&&index<25){
@@ -186,13 +190,12 @@ test('each car registers its available original faces and all saved style IDs st
       brands.add(rimDesigns[name].brand);
     }
   }
-  assert.deepEqual([...brands],['deB','jpR','jpE','itO','jpW','jpA','jpRW']);
-  for(const dictionary of [zh,en]){
-    const names=[...brands].map(brand=>dictionary['wheel.brand.'+brand]);
-    assert.ok(names.every(Boolean));
-    assert.equal(new Set(names).size,brands.size);
-    for(const id of rimStyles.slice(0,25))assert.ok(dictionary['wheel.'+id],id);
-  }
+  assert.deepEqual([...brands],['BBS','RAYS','ENKEI','OZ Racing','WORK','YOKOHAMA','RS Watanabe']);
+  assert.deepEqual(rimStyles.slice(7,25).map(key=>rimDesigns[key].model),[
+    'LM','SUPER-RS','RI-A','RG-R','FI-R','VOLK RACING TE37 SAGA S-plus','VOLK RACING CE28N',
+    'VOLK RACING ZE40','VOLK RACING G025','gramLIGHTS 57DR','RPF1','NT03+M','PF01','TS-10',
+    'Superturismo GT','MEISTER S1 3P','SUPER ADVAN Racing SA3R','Eight Spoke R'
+  ]);
   for(const rimStyle of [-1,.5,rimStyles.length,999,'7']){
     assert.equal(resolveSettings({setup:{e90:{rimStyle}}},options).setup.e90.rimStyle,0);
   }

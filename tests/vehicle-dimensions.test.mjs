@@ -642,7 +642,7 @@ test('changing wheels keeps rolling speed, disposes old parts, and leaves traffi
   const stock=baked();
   try{
     player.wheelOmega.fill(20/.318);
-    Object.assign(g,{rimStep:1,wF:1,wR:1,rimStyle:4});
+    Object.assign(g,{rimStep:1,wF:1,wR:1,rimStyle:7});
     sim.applySetup(id);
     player.syncWheels(id);
     for(const [i,w] of model.wheels.entries()){
@@ -661,7 +661,7 @@ test('changing wheels keeps rolling speed, disposes old parts, and leaves traffi
     const wheel=model.wheels[0];
     let freed=0;
     for(const mesh of [wheel.rubber,wheel.alloy])mesh.geometry.addEventListener('dispose',()=>freed++);
-    g.rimStyle=1;
+    g.rimStyle=12;
     sim.applySetup(id);
     player.syncWheels(id);
     assert.equal(freed,2);
