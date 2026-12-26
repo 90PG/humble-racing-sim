@@ -1,7 +1,12 @@
-// NCEC windscreen upper crease (mm), shared by the three closed roofs.
-// Keep the outer corner on the end of the A-pillar as the top moves.
-export function ncHeader(){
-  return [[0,1245,-42],[506,1229,-47],[591.928,1147.611,-90]];
+import {ncHeader} from '../../simulation/vehicle-dynamics/car-shapes/nc-header.mjs';
+export {ncHeader};
+
+// The intermediate bow sits on the same flat side rail and seal line.
+export function ncFrontBow(firstLip,section,height){
+  const pillar=ncHeader().at(-1);
+  const t=(-126-pillar[2])/(firstLip[2]-pillar[2]);
+  const [x,y]=pillar.map((v,i)=>v+t*(firstLip[i]-v));
+  return section(-126,height,x,y);
 }
 
 // Approximate 8 mm visible seal in side elevation. The offset turns
