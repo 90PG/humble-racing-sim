@@ -27,6 +27,6 @@ SP 采用普通弹簧与避震、前通风后实心 280 mm 制动盘。保留 ND
 
 ## 装配
 
-[Blender 工程](docs/nd.blend)使用[共用脚本](../Mazda-MX-5-ND/docs/model.py)绘制机盖、轮拱、双座舱、风挡和尾灯。改款保险杠收窄下方开口，保留格栅单侧雷达盖。SP 使用原车高和黑色八辐轮。按米建模，以毫米导出到[游戏网格](../../../src/js/simulation/vehicle-dynamics/nd-mesh.mjs)，游戏实装 **500 面**，不含驾驶员和车轮。仅风挡平滑，其余为平面折角。
+[Blender 工程](docs/nd.blend)使用[共用脚本](../Mazda-MX-5-ND/docs/model.py)绘制机盖、轮拱、双座舱、风挡和尾灯。改款保险杠收窄下方开口，保留格栅单侧雷达盖。SP 使用原车高和黑色八辐轮。按米建模，以毫米导出到[游戏网格](../../../src/js/simulation/vehicle-dynamics/nd-mesh.mjs)，车身面数取自实际网格，不含驾驶员和车轮。仅风挡平滑，其余为平面折角。
 
 [本车实装四视叠图](checks/model-overlay.png) · [轮廓截面](docs/sections.csv) · [灯角](checks/model-lamps.png) · [左右前后斜视](checks/model-quarters.png) · [同版车壳旋光](checks/model-light.png) · [实车对照](checks/model-photos.png) · [同机位局部](checks/model-photo-details.png)

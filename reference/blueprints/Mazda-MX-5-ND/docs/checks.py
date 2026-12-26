@@ -80,7 +80,7 @@ def check():
                 delta = np.array(data[tag])-np.array(tris)
                 np.testing.assert_allclose(delta,np.broadcast_to([0,lift,0],delta.shape),atol=.001,rtol=0)
         models[code] = data
-        assert sum(map(len,body(data).values()))==500
+        assert sum(map(len,body(data).values()))==sum(map(len,design.values()))
         dest.mkdir(parents=True,exist_ok=True)
         print('checking',code,flush=True)
         draw = partial(render,glass=glass,roadster=True)

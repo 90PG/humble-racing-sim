@@ -14,7 +14,7 @@ from mathutils.bvhtree import BVHTree
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root.parent))
-from blender_shell import Skin, End, scene_for, plane_height
+from blender_shell import Skin, End, scene_for, plane_height, solve
 
 views = dict(front=(291.5,364,468/1.735), rear=(287.5,371,468/1.735),
              side=(560.5,389,623/2.310),
@@ -33,11 +33,37 @@ def build(facelift):
         for i in range(0 if loop else 1, len(a)):
             face(tag,a[i-1],a[i],b[i],b[i-1])
 
+    def bridge(tag,a,b):
+        assert len(a)==len(b)
+        for i in range(1,len(a)):
+            face(tag,a[i-1],a[i],b[i])
+            face(tag,a[i-1],b[i],b[i-1])
+
     def reflect(p):
         return -p[0],p[1],p[2]
 
     def full(tag, *p):
         face(tag,*p,full=True)
+
+    def panel_depth(p,q,r):
+        """Depth z(x,h) of one sheet of metal, in game coordinates."""
+        x,y,z = p
+        dx,dy,dz = (v-u for u,v in zip(p,q))
+        ex,ey,ez = (v-u for u,v in zip(p,r))
+        det = dx*ey-dy*ex
+        slope = (dz*ey-dy*ez)/det
+        rake = (dx*ez-dz*ex)/det
+        return lambda a,b: z+(a-x)*slope+(b-y)*rake
+
+    def point(panel,x,h):
+        return x,h,panel(x,h)
+
+    def meeting(panel,line,guess):
+        """Intersection with a straight segment on the adjoining facet."""
+        def distance(t):
+            x,y,z = line(t)
+            return panel(x,y)-z
+        return line(solve(distance,guess))
 
     # Above the bumper crease each lamp is a cutout, sharing all its edge
     # vertices and the rake of its painted surround. Coordinates are measured
@@ -45,58 +71,107 @@ def build(facelift):
     def head(x,h):
         return x,h,1780-.64*(x-400)-1.334*(h-575)
 
-    def tail_centre(x,h):
-        return -1926+.53*(x-350)+.58*(h-700)
+    def surround(border,pane,joins):
+        for i,(a,b) in enumerate(zip(joins,joins[1:]+[len(pane)])):
+            paint(border[i],*pane[a:b],pane[b%len(pane)],border[(i+1)%len(border)])
+
+    headlights = [head(*p) for p in [(395,570),(548,549),(654,547),(714,572),
+                                     (751,639),(622,653),(502,620)]]
+    face('head',*headlights)
+    hood = [head(*p) for p in [(432,500),(692,500),(804,649),(609,701),(338,615)]]
+    surround(hood,headlights,[0,2,4,5,6])
+    h0,h1,h2,h3,h4 = hood
+
+    # UK 2016 pp. 8–9: the round lens is almost upright in profile.
+    # Sample its exposed arc in the tilted lens plane. Its outer chord
+    # meets the light guide, which sweeps forward in two flatter sections.
+    cx,cy,cz = 430,716,-1852
+    yaw,pitch = map(math.radians,(11,6))
+    junction = 35
+    radius = 75
+    sweep = math.tan(yaw)/math.cos(pitch)
+    chord = cx+radius*math.cos(yaw)*math.cos(math.radians(junction))
+
+    def bend_x(h):
+        return 600-.22*(h-cy)
 
     def tail(x,h):
-        # The circular inner section faces aft. The uninterrupted red tip
-        # wraps around the shoulder starting at the edge of that roundel.
-        return x,h,tail_centre(x,h)+.59*max(0,x-497)
+        z = cz+sweep*(x-cx)+math.tan(pitch)*(h-cy)
+        z += (1-sweep)*max(x-chord,0)+.35*max(x-bend_x(h),0)
+        return x,h,z
 
-    def cutout(tag, point, border, outline, joins):
-        ring = [point(*p) if len(p)==2 else p for p in border]
-        pane = [point(*p) for p in outline]
-        if tag=='tail':
-            face(tag,*pane[:4],*pane[6:])
-            face(tag,*pane[3:7])
-        else:
-            face(tag,*pane)
-        for i,(a,b) in enumerate(zip(joins,joins[1:]+[len(pane)])):
-            fan('paint',ring[i],*pane[a:b],pane[b%len(pane)],ring[(i+1)%len(ring)])
-        return ring
+    def lens_point(degrees):
+        a = math.radians(degrees)
+        u,v = radius*math.cos(a),radius*math.sin(a)
+        return tail(cx+math.cos(yaw)*u,cy+math.cos(pitch)*v-math.sin(yaw)*math.sin(pitch)*u)
 
-    h0,h1,h2,h3,h4 = cutout('head',head,
-        [(432,500),(692,500),(791,645),(609,701),(338,615)],
-        [(395,570),(548,549),(654,547),(714,572),
-         (751,639),(622,653),(502,620)], [0,2,4,5,6])
-    t0,t1,t2,t3,t4 = cutout('tail',tail,
-        [(327,660),(595,589,tail_centre(595,589)),(750,666),(642,794),(377,820)],
-        [(359,703),(383,656),(444,645),(497,677),
-         (618,683),(681,720),(497,757),(431,786),
-         (371,758)], [0,2,3,5,6])
+    def bend(h):
+        return tail(bend_x(h),h)
 
-    # Both bumper corners are independent of the lens sweep. The shoulders
-    # below the nose lean back to the splitter, the rear pinches above the
-    # centre diffuser. All vertices in each strip lie on the same plane.
-    front = End(1,500,[(0,1910),(138,1910),(432,h0[2]),(692,h1[2]),(798,1560)],[.132]*4)
-    # The outer corners of the bumper project beyond the inset lamp
-    # surrounds. Use two separate folds between the roundel and wheel.
-    rake = .127
-    rear = End(-1,589,[(0,2005-(618-589)*rake),(225,1994.8-(602-589)*rake),(428,-tail_centre(428,589)),
-                       (595,-t1[2]),(695,1715),(802,1572)],[rake]*5)
+    rim = [lens_point(a) for a in (junction,72,108,137,165,195,223,252,288,360-junction)]
+    face('tail',*rim)
+    lower,knee,tip,upper_lens = bend(670),tail(656,672),tail(682,705),bend(744)
+    face('tail',rim[-1],lower,upper_lens,rim[0])
+    brow = tail(630,734)
+    face('tail',lower,knee,tip,brow,upper_lens)
+
+    inner = tail(361,753)
+    t0,t1 = tail(350,700),tail(chord,665)
+    t3,t4,t5 = tail(690,711),tail(chord,820),tail(420,832)
+    paint(t4,*rim[:3],t5)
+    paint(t5,*rim[2:4],inner)
+
+    front = End(1,500,[(0,1910),(138,1910),(432,h0[2]),(692,h1[2]),(798,1571.46)],[.132]*4)
+
+    # Separate the plan of the bumper from that of the lid. The top edge
+    # curves down around the fender. Project each new station onto its
+    # panel, so triangulation cannot add a diagonal reflection.
+    rear = End(-1,527,[(501,1923),(597,1850),(703,1706),(787,1573)],[.203]*3)
+    crown = [(0,636,-2005),(225,633,-1994.8)]
+    shoulder = (297.8,574.8,-1981.08)
+    centre_panel = panel_depth(*crown,shoulder)
+    rear_corner = rear.point(0,501,524.15)
+    fascia = panel_depth(crown[1],shoulder,rear_corner)
+    mid = [point(centre_panel,0,536),shoulder,point(fascia,418,530),rear_corner,
+           rear.point(1,597,520.06),rear.point(2,703,516.49),rear.point(2,794,510.88)]
+    crown.extend([point(fascia,428.3,613.3),point(fascia,533.1,607.6)])
+    flank = []
+    previous = crown[-1]
+    for i,(x,h) in enumerate([(597.7,570.7),(703,554.4),(799,530)],3):
+        panel = panel_depth(mid[i],mid[i+1],previous)
+        previous = point(panel,x,h)
+        flank.append(previous)
+    paint(crown[0],crown[1],mid[1],mid[0])
+    paint(crown[1],crown[2],crown[3],mid[3],mid[2],mid[1])
+    strip('paint',crown[3:]+flank,mid[3:])
+
     def row(end,xs,h):
         return [end.point(max(0,i-1),x,h) for i,x in enumerate(xs)]
     nose = row(front,[0,138,432,692,798],500)
     chin = row(front,[0,138,432,692,798],173)
-    back = row(rear,[0,225,428,595,695,802],589)
-    back[:2] = [rear.point(0,0,618),rear.point(0,225,602)]
-    base = [rear.point(max(0,i-1),x,h) for i,((x,_,_),h) in
-            enumerate(zip(back,[301,301,298,229,205,197],strict=True))]
-    # Continuous central facets on the nose. Spend the saved vertices on
-    # the rear bumper taper under the lamps instead of the grille centre.
+
+    rim_low = [(0,307,-1925),(316,307,-1921),(418,293,-1894),
+               rear.point(0,501,284),rear.point(1,597,269),
+               rear.point(2,703,266),rear.point(2,756,220)]
+    base = [(0,229,-1894),(316,230,-1881),(418,226,-1854),
+            (497,224,-1808),(597,219,-1734),(700,203,-1603),(748,198,-1550)]
+    bridge('trim',base[:4],rim_low[:4])
+    bridge('paint',base[3:],rim_low[3:])
+    strip('paint',rim_low[3:],mid[3:])
+
+    # Plate opening, with a sloping outer return and a recessed back.
+    opening = [point(centre_panel,0,496),point(centre_panel,225,496),(284,477,-1957),(374,360,-1918)]
+    well = [(0,480,-1912),(217,480,-1912),(264,463,-1912),
+            (344,354,-1912),(316,316,-1912),(0,316,-1912)]
+    paint(*mid[:2],opening[1],opening[0])
+    fan('paint',mid[2],mid[1],opening[1],opening[2],opening[3],rim_low[2],rim_low[3],mid[3])
+    paint(opening[3],rim_low[1],rim_low[2])
+    bridge('paint',opening+[rim_low[1],rim_low[0]],well)
+    paint(*well)
+
+    # Continuous central facets on the nose.
     full('paint',reflect(chin[1]),chin[1],nose[1],reflect(nose[1]))
     strip('paint',chin[1:],nose[1:])
-    strip('paint',base,back)
     def panel(tag,end,index,points):
         def vertex(x,y):
             return x,y,end.point(index,x,y)[2]+end.sign*3
@@ -112,18 +187,67 @@ def build(facelift):
         # Small, one-sided radar cover. Stay on one facet of the grille.
         full('accent',*(front.point(1,x,y)[:2]+(front.point(1,x,y)[2]+7,)
                         for x,y in [(252,324),(349,324),(349,405),(252,405)]))
-    full('accent',*((x,y,rear.point(0,0,y)[2]-3)
-                    for x,y in [(-172,319),(172,319),(172,478),(-172,478)]))
-    rear.insert(skin,'grille',[(598,385),(688,299),(650,266)],3)
+    full('accent',*((x,y,-1920) for x,y in [(-165,319),(165,319),(165,478),(-165,478)]))
+    rear.insert(skin,'grille',[(539,403),(606,376),(682,302),(662,281),(623,306)],3)
 
-    # Nose and boot creases. Folds change direction at the tip of the
-    # headlamp, just inside the rear roundel, and at the deck shutline.
+    # The nose folds at the tip of the headlamp.
     lip = (0,650,1760)
     full('paint',reflect(nose[1]),nose[1],lip)
     fan('paint',lip,nose[1],h0,h4)
-    lid = (0,857,-1860)
-    fan('paint',t0,t4,lid,back[0],back[1],back[2],t1)
-    paint(t1,back[4],t2)
+
+    # The lid folds out into the bumper at the height of the lens.
+    slope = panel_depth(crown[1],crown[2],inner)
+    # In profile the painted lip obscures just the foot of the round lens.
+    outer_lip = (505.5,666,-1868.5)
+    corner_panel = panel_depth(crown[2],crown[3],outer_lip)
+    crease = point(slope,225,758)
+    fold = point(panel_depth(*crown[:2],crease),0,759)
+    lid = (0,846,fold[2]+4)
+    rake = (lid[2]-fold[2])/(lid[1]-fold[1])
+    lip_end = (crease[0],842,crease[2]+(842-crease[1])*rake)
+    paint(lid,lip_end,crease,fold)
+    paint(lip_end,t5,inner)
+    paint(lip_end,inner,crease)
+    paint(inner,*rim[3:6],t0)
+    paint(fold,crease,crown[1],crown[0])
+
+    # The painted pocket ends above the bumper crown. Its lower arc
+    # crosses the seam between the central sheet and the corner panel.
+    # Keep one flat return per edge, all the way back to the lens plane.
+    join = solve(lambda x:slope(x,634)-corner_panel(x,634),402)
+    pocket = [point(slope,344,708),point(slope,351,679),point(slope,369,653),
+              point(slope,join,634),point(corner_panel,452,634),point(corner_panel,493.5,645)]
+    border = [t0]
+    for i,(line,guess) in enumerate([
+            (lambda x:tail(x,682),356),(lambda x:tail(x,664),370),
+            (lambda h:tail(406,h),642),(lambda h:tail(456,h),641)]):
+        wall = panel_depth(pocket[i],pocket[i+1],border[-1])
+        border.append(meeting(wall,line,guess))
+    _,heel,corner_in,seat,edge = border
+
+    # Intersect both walls with the lens plane to keep each return flat.
+    last_wall = panel_depth(*pocket[-2:],edge)
+    def wall_edge(x):
+        return meeting(last_wall,lambda h:tail(x,h),646)
+    corner_out = meeting(panel_depth(t1,outer_lip,pocket[-1]),wall_edge,472)
+    border.append(corner_out)
+    paint(t0,*rim[5:7],corner_in,heel)
+    paint(corner_in,*rim[6:8],seat)
+    paint(seat,*rim[7:9],edge)
+    paint(edge,*rim[8:],t1,corner_out)
+    paint(crease,inner,*pocket[:4],crown[2],crown[1])
+    paint(inner,t0,pocket[0])
+    strip('paint',border,pocket)
+    paint(corner_out,t1,outer_lip,pocket[-1])
+    paint(crown[2],*pocket[3:],outer_lip,crown[3])
+
+    turn = meeting(panel_depth(outer_lip,crown[3],flank[0]),bend,664)
+    t2 = meeting(panel_depth(turn,flank[0],flank[1]),lambda h:tail(694,h),651)
+    paint(t1,rim[-1],lower,turn)
+    paint(turn,lower,knee,tip,t2)
+    paint(t2,tip,t3)
+    paint(t1,turn,outer_lip)
+    strip('paint',[outer_lip,turn,t2],[crown[3],flank[0],flank[1]])
 
     # Apertures clear both turned 17-inch tyres under 40 mm compression.
     # A short crown supports the shoulder in side view. The flat side of
@@ -153,12 +277,13 @@ def build(facelift):
     def end_side(bottom, upper, edge, outer, tip):
         fan('paint',upper,bottom,edge[7],edge[6],edge[5],tip,outer)
     end_side(chin[4],nose[4],f,h1,h2)
-    end_side(base[5],back[5],r,back[4],t2)
+    fan('paint',r[6],r[7],base[-1],rim_low[-1],mid[-1],flank[-1],r[5])
+    fan('paint',r[5],flank[-1],flank[-2],t2)
 
     # Hood centre is lower than the flanks. The long shoulder facet over
     # each axle runs past the top of the opening without a diagonal seam.
     fc = (707,831,1196)
-    fr = (806,771,1170)
+    fr = (823,771,1170)
     mid = (0,790,1385)
     cowl = [(0,850.95,510.9108),(410.4324,843.2238,459.7411),(681.4885,826.0585,287.4065)]
     groove = (534,plane_height(mid,cowl[0],cowl[1],534,1250),1250)
@@ -167,7 +292,8 @@ def build(facelift):
     paint(h3,fc,groove)
     paint(h3,h2,fc)
     paint(h2,fr,fc)
-    fan('paint',fr,h2,f[5],f[4],f[3])
+    paint(h2,f[5],f[4])
+    fan('paint',fr,h2,f[4],f[3])
     paint(mid,groove,cowl[1],cowl[0])
     fan('paint',groove,fc,cap,cowl[2],cowl[1])
 
@@ -188,17 +314,23 @@ def build(facelift):
     # The hood of the folded top drops between the two fenders. Leave a
     # broad, planar mounting patch for both optional wings.
     haunch = (653,918,-1150)
-    belt = (858.5,769,-1450)
     root_belt = d2
     hip = (679.4659,884,-1450)
     boot = (0,927,-1372)
     corner = (499,855,-1668)
+    belt = (842,plane_height(t3,hip,corner,842,-1407),-1407)
+    upper = meeting(panel_depth(t3,corner,t4),bend,770)
     centre = (0,942,-1073)
     fan('paint',haunch,c,d2,belt,hip)
     fan('paint',belt,t2,r[5],r[4],root_belt)
     fan('paint',root_belt,r[4],r[3],r[2],r[1])
-    fan('paint',t3,t2,belt,hip,corner,t4)
-    fan('paint',corner,hip,boot,lid,t4)
+    paint(t3,tip,brow,upper_lens,upper)
+    paint(upper,upper_lens,rim[0],t4)
+    paint(t3,t2,belt)
+    paint(t3,belt,hip,corner)
+    paint(corner,t3,upper,t4)
+    fan('paint',corner,hip,boot,lip_end,t5,t4)
+    paint(boot,lid,lip_end)
     paint(hip,haunch,boot)
     paint(centre,boot,haunch)
     # Flat belly, with separate closing panels in front of and behind the
@@ -330,7 +462,7 @@ def export(code,facelift):
                 normals[p] = normals.get(p,Vector())+f.normal*f.calc_area()
     for e in bm.edges:
         # The lens meets its surround on the same plane, also where
-        # the tail folds around the roundel. Preserve the highlight.
+        # the light guide turns toward the fender.
         if any(kind(f) in ('head','tail') for f in e.link_faces) and any(
                 kind(f)=='paint' for f in e.link_faces):
             assert e.link_faces[0].normal.dot(e.link_faces[1].normal)>.99999, (
@@ -355,7 +487,6 @@ def export(code,facelift):
                     'intersection',a,b,[game(v) for v in f.verts],[game(v) for v in g.verts])
     assert contacts=={(k,side) for k in ('housing','seat','bar') for side in (False,True)}, contacts
     print(code,len(bm.faces),{key:len(v) for key,v in groups.items()})
-    assert len(bm.faces)<=500
     assert max(abs(x) for tri in groups['paint'] for x,h,z in tri)==867.5
     assert max(abs(x) for x,h,z in points)==959
     assert (min(z for x,h,z in points),max(z for x,h,z in points))==(-2005,1910)

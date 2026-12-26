@@ -2111,6 +2111,91 @@ test('ND bumper inserts change for MY24 and the light anchors sit on the lenses 
   }
 });
 
+test('ND has solid round red lamps and a painted fold between them',()=>{
+  for(const id of ndModels){
+    const {shell}=models[id],probe=bumperProbe(id);
+    const {position}=shell.children.find(m=>m.material===player.tail).geometry.attributes;
+    for(const side of [-1,1]){
+      const at=(x,h)=>probe(side*x/1000,h/1000+shell.position.y,-1);
+      for(let x=375;x<=655;x+=5)assert.ok(at(x,716).object.material===player.tail,id+' solid red '+x);
+      // Measure the exposed arc in the actual lens plane
+      // before projection, independently of the wing wrapping around the car.
+      const centre=new T.Vector3(side*.430,.716,-1.852);
+      const plane=at(430,716).face.normal,arc=new Set();
+      for(let i=0;i<position.count;i++){
+        const p=new T.Vector3().fromBufferAttribute(position,i);
+        if(side*p.x<0||side*p.x>.5)continue;
+        arc.add(p.toArray().join());
+        const offset=p.sub(centre);
+        assert.ok(Math.abs(offset.length()-.075)<.00001,id+' rear lens radius');
+        assert.ok(Math.abs(plane.dot(offset))<.00001,id+' rear lens plane');
+      }
+      assert.equal(arc.size,10,id+' outer arc and wing junctions');
+      for(let i=3;i<=21;i++){
+        const a=i*Math.PI/12;
+        const lit=r=>at(430+r*Math.cos(a),716+r*Math.sin(a)).object.material===player.tail;
+        assert.ok(lit(68)&&!lit(76),id+' round rear lens '+i);
+      }
+      for(const x of [10,210]){
+        const above=at(x,780),below=at(x,740);
+        for(let h=740;h<=780;h++)assert.ok(at(x,h).object===shell.children[0],id+' continuous paint');
+        assert.ok(below.face.normal.y-above.face.normal.y>.25,id+' boot fold '+x);
+      }
+    }
+  }
+});
+
+test('ND lamp pocket ends above the continuous bumper crease on both sides',()=>{
+  for(const id of ndModels){
+    const {shell}=models[id],probe=bumperProbe(id);
+    for(const side of [-1,1]){
+      const at=(x,h)=>probe(side*x/1000,h/1000+shell.position.y,-1);
+      // Trace the small return from its painted floor to the lens.
+      // Below the opening the same plane continues across to the wing.
+      const panel=at(490,628).face.normal;
+      // In profile the lower curve behind the lamp is painted metal.
+      // Check where the lip releases the lens, also from the rear quarter.
+      for(const [angle,h,visible] of [[35,647,true],[50,647,true],[65,655,false],
+                                      [65,660,true],[80,667,true],[90,665,false],[90,667,true]]){
+        const point=at(453,h).point,theta=angle*Math.PI/180;
+        const view=new T.Vector3(side*Math.sin(theta),0,-Math.cos(theta));
+        const ray=new T.Raycaster(point.clone().add(view),view.negate());
+        const [hit]=ray.intersectObjects(shell.children,true);
+        assert.ok(visible?hit.object.material===player.tail:hit.object===shell.children[0],
+          id+' lamp recess outline at '+[side,angle,h]);
+      }
+      for(const x of [425,440,450]){
+        const lip=at(x,635),seat=at(x,644);
+        assert.ok(lip.object===shell.children[0]&&lip.face.normal.y>.9,id+' recessed return '+x);
+        assert.ok(seat.point.z-lip.point.z>.035&&seat.point.z-lip.point.z<.06,id+' pocket depth '+x);
+        assert.ok(at(x,650).object.material===player.tail,id+' lens above return '+x);
+        for(const h of [624,628,632]){
+          const hit=at(x,h);
+          assert.ok(hit.object===shell.children[0]&&hit.face.normal.dot(panel)>.99999,id+' seam below lens '+[x,h]);
+        }
+        assert.ok(panel.y-at(x,605).face.normal.y>.3,id+' separate bumper crease '+x);
+      }
+      let previous=Infinity;
+      for(const x of [10,200,325,420,490,585,660,720,770]){
+        let peak=-Infinity,height;
+        const top=x===420?632:640; // The pocket starts at 634 mm here.
+        for(let h=510;h<=top;h+=2){
+          const hit=at(x,h);
+          assert.ok(hit.face.normal.y<.65,id+' upward ledge at '+[side*x,h]);
+          if(-hit.point.z>peak){
+            peak=-hit.point.z;
+            height=h;
+          }
+        }
+        // Beyond the crease tip the rear fender carries the maximum depth.
+        if(x>735)continue;
+        assert.ok(height<previous&&height>510&&height<640,id+' bumper crest '+[x,height]);
+        previous=height;
+      }
+    }
+  }
+});
+
 test('ND has a single transparent windscreen with continuous curved reflections',()=>{
   for(const id of ndModels){
     const panes=[];
@@ -2144,7 +2229,10 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
   const bmwTail=[[730,355,750,2040,2280],[810,380,725,2075,2268],[870,540,695,2140,2230]];
   const ndLamps=lift=>[
     [[560+lift,468,685,1618,1756],[600+lift,460,729,1536,1708],[630+lift,539,746,1486,1618]],
-    [[675+lift,374,493,1865,1928],[707+lift,360,658,1663,1916],[725+lift,364,656,1656,1904],[751+lift,370,526,1786,1886]]
+    // The side view ends at the upright lens. The line sweeping down
+    // behind it is the painted recess (2019 UK brochure, page 10).
+    [[680+lift,365,655,1660,1870],[695+lift,358,672,1640,1870],
+     [715+lift,355,665,1642,1868],[745+lift,363,587,1735,1866],[755+lift,370,503,1825,1865]]
   ];
   const swiftLamps=[[[650,497,725,1648,1754],[720,516,725,1584,1700],[780,541,725,1496,1628]],
     [830,550,770,1520,1705]];
@@ -2553,7 +2641,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['city13',745,620],['zc31s',755,620],
     // The NA fascia side rows add folds while staying below 850 shell triangles.
     ['s2000',800,935,null],['na6',819,886,816],['na8',819,871,816],['nb1',800,890,650],['nb8',800,890,650],
-    ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850]),
+    ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850,null]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
     const {shell}=models[id],half=CAR_SPECS[id].wheelbase/2;
@@ -2577,7 +2665,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
         }
       });
     }
-    // Check the assembled AP1 against the exported mesh.
+    // Compare the AP1 and ND assemblies with their exported meshes.
     if(target===null){
       const {xyz,glassNormals,...parts}=CAR_SHAPES[id].mesh;
       assert.equal(faces,Object.values(parts).reduce((n,indices)=>n+indices.length/3,0),id+' assembled triangles');
@@ -4006,12 +4094,18 @@ test('lamp edges meet the painted facets and remain clear near every corner',()=
         const inside=points.reduce((sum,p)=>sum.add(p),new T.Vector3()).divideScalar(3);
         for(const p of [a,b]){
           const near=p.clone().lerp(inside,.05).applyMatrix4(lamp.matrixWorld);
+          const lowerArc=sign<0&&ndModels.includes(id)&&near.y-shell.position.y<.66;
           for(const angle of (ndModels.includes(id)||ncModels.includes(id)||id==='sq7'?[0,15,35,50,65,80,90]:[0,35,90])){
             const theta=angle*Math.PI/180;
             const view=new T.Vector3(Math.sign(p.x)*Math.sin(theta),0,sign*Math.cos(theta));
             ray.set(near.clone().add(view),view.negate());
             const [hit]=ray.intersectObjects(shell.children,true);
-            assert.ok(hit?.object===lamp&&Math.abs(hit.distance-1)<1e-5,label+' obscured at '+angle);
+            // Only the two lowest corners enter the ND recess in profile.
+            // The outboard one disappears first as the camera turns.
+            const covered=lowerArc&&(angle>=80||(angle===65&&Math.abs(near.x)>.43));
+            if(covered){
+              assert.ok(hit?.object===body&&hit.distance<1&&hit.distance>.85,label+' lens pocket at '+angle);
+            }else assert.ok(hit?.object===lamp&&Math.abs(hit.distance-1)<1e-5,label+' obscured at '+angle);
           }
         }
       }

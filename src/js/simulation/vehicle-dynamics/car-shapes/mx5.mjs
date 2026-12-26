@@ -91,7 +91,7 @@ function ndRoadster(mesh,rimColor,lift=0){
     windscreen:[.827,.733,.269,1.23,.571,-.166],
     cabin:[[.827,.733,-.803,.269,.714,.862],[1.23,.571,-.683,-.166,.571,.862]],
     headCenter:[.598,.598+lift,1.622598],frontIndicator:[.681,.599+lift,1.568144],
-    rearIndicator:[.608,.714+lift,-1.71565],indicatorSize:[.066,.032]
+    rearIndicator:[.608,.714+lift,-1.720084],indicatorSize:[.066,.032]
   };
 }
 
