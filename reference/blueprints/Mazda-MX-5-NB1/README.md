@@ -6,6 +6,26 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 车肩与轮拱
+
+[NA、NB 侧面对照](checks/model-flanks.png) · [转动光源与视角](checks/model-flanks.mp4) · [游戏网格叠合四视图](checks/model-flanks-views.png)
+
+按[后斜照](photos/rear-three-quarter.jpg)核对车肩从后轮上方向尾灯转折的位置。后轮上方的三条折面延续到灯座，门板下部沿门槛向内收。轮眉顶边以轮心为中点，翼子板的折线在顶边上单独取交点。轮眉内缘与轮舱内衬共边。前后期各有 514 个车壳三角面，单独统计车壳时排除车轮、车顶、驾驶员、玻璃、座舱、独立底板、灯具和尾管。
+
+## 车尾和排气
+
+[后杠和轮拱对照](checks/model-tail.png) · [排气口近照](checks/model-exhaust.png) · [篷脚接缝](checks/model-sill.png) · [分项计数和图源](../../../tools/na-nb-soft-top.md#车尾与排气)
+
+NB1、NB2 共用右侧单出尾管。按[后视图](rear.png)估计外径 80 mm，中心在车身中线右侧 512 mm、离地 257 mm。对齐[侧视图](side.png)后，管口比后杠最后端靠前约 112 mm。NB1、NB2 开篷时分别为 1052 和 1062 个三角面，排除车轮与驾驶员。厢盖后缘转入倾斜的灯座，后杠下端在尾管上方留弧形开口。管口内缩 3 mm，金属件共 44 个三角面。
+
+## 闭篷玻璃
+
+[NB1 玻璃校准场景](docs/NB1-glazing.blend)含软顶与硬顶各自的侧视、后视参考相机。
+
+[后窗正视](checks/model-glazing-rear.png) · [两代车顶](checks/model-glazing.png) · [实车和线稿叠图](checks/model-glazing-traces.png) · [开合动画](checks/model-glazing-motion.mp4) · [测量方法与图源](../../../tools/na-nb-soft-top.md#闭篷玻璃)
+
+NB1 和 NB2 软顶采用[日规目录中的加热后窗](https://atelier-nii.com/cars/rs_catalog/jp/1998jp_Roadster_brochure.pdf#page=10)。下缘两侧上扬，玻璃和加热线随篷架一起放平。换上与 NA 共用的可拆硬顶后，门玻璃保持原位，后窗向两侧包至后柱。硬顶默认随当前车漆变化，车库可单独改色。
+
 ## 风挡与固定三角窗
 
 [风挡四视图](checks/model-windscreen.png) · [整车侧视叠图](checks/model-overlay.png) · [NB 风挡场景](../Mazda-MX-5-NB1/docs/NB-windscreen.blend) · [建模脚本与生成方法](../Mazda-MX-5-NA8C/README.md#风挡与固定三角窗)

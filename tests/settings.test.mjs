@@ -140,10 +140,12 @@ test('controller profiles, curves and explicit unbinding survive reload',()=>{
   assert.equal(restored.padBindings.camera,null);
 });
 
-test('detachable hardtop is a per-car option on soft-top NC roadsters',()=>{
-  const input={appearance:{nc1:{dht:true,wing:'street'},nc2:{dht:false},nc:{dht:true},
+test('detachable hardtop is a per-car option on NA, NB and soft-top NC roadsters',()=>{
+  const input={carColor:{na8:{roof:'#272a30',hardtop:'#eeeedd'},nd:{hardtop:'#123456'}},appearance:{nc1:{dht:true,wing:'street'},nc2:{dht:false},nc:{dht:true},
     na6:{dht:true},nb8:{dht:true},nc1rht:{dht:true},nc2rht:{dht:true},nc3rht:{dht:true},nd:{dht:true}}};
   const saved=settingsForSave(resolveSettings(input,options));
   const restored=resolveSettings(saved,options);
-  assert.deepEqual(restored.appearance,{nc1:{dht:true,wing:'street'},nc:{dht:true}});
+  assert.deepEqual(restored.appearance,{na6:{dht:true},nb8:{dht:true},nc1:{dht:true,wing:'street'},nc:{dht:true}});
+  assert.deepEqual(restored.carColor.na8,input.carColor.na8);
+  assert.equal(restored.carColor.nd?.hardtop,undefined);
 });

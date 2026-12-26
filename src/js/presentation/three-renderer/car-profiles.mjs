@@ -184,20 +184,6 @@ export function wheelWell(spec,axle){
     reach:axle?r:Math.hypot(r,half)};
 }
 
-// 每一端从保险杠下缘向上铺面，中央、折角、翼子板共用高度截面。
-// NB 车门比轮拱窄。沿拱脚到轮轴上方的直线分面，拱顶和中间折点
-// 各落在对应的翼子板平面内，避免侧板出现对角折痕。
-export function shapeRoadsterArch(outer,[width,peak,axle],door,taper,front){
-  const [,base,foot]=outer[front?6:1];
-  const top=outer[front?4:3],corner=outer[front?5:2];
-  const line=y=>lerp(foot,axle,(y-base)/(peak-base));
-  const edge=y=>carBodySideWidth(width,peak,y,taper);
-  const [x,h,z]=door;
-  const slope=(edge(h)-x)/(line(h)-z);
-  top[2]=line(top[1]);
-  corner[0]=edge(corner[1])-slope*(line(corner[1])-corner[2]);
-}
-
 // 前挡下沿从 A 柱脚向中央前伸。三点都在同一机盖平面上，玻璃和车漆共边。
 export function carCowl(shape){
   const [y,width,,z]=shape.cabin[0];

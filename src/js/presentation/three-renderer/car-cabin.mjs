@@ -5,6 +5,8 @@ import {lerp,clamp} from "../../simulation/math.mjs";
 import {carQuad,carFacets,carMeshPart,vehicleParts} from "./car-mesh-kit.mjs";
 import {ncCabinParts} from './nc-cabin-parts.mjs';
 import {ncHardTop} from './nc-hard-top.mjs';
+import {earlyDetachableTop} from './early-detachable-top.mjs';
+import {earlySoftTop} from './early-soft-top.mjs';
 import {ncDetachableTop} from './nc-detachable-top.mjs';
 import {ncSoftTop} from './nc-soft-top.mjs';
 import {carCowl} from "./car-profiles.mjs";
@@ -308,6 +310,26 @@ function buildCockpitTub(parent,shape,trim){
   carFacets(parent,tub,trim);
 }
 
+function installDetachableTop(parent,cabin,fabric,build){
+  parent.softTop=fabric;
+  parent.fitHardtop=on=>{
+    if(on===!!parent.dht?.parent)return;
+    if(on){
+      fabric.settle();
+      if(fabric.closed){
+        fabric.toggle();
+        fabric.settle();
+      }
+      parent.softTop=undefined;
+      parent.dht??=build();
+      cabin.add(parent.dht);
+    }else{
+      cabin.remove(parent.dht);
+      parent.softTop=fabric;
+    }
+  };
+}
+
 export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
   // NC 和 ND 的门内衬、脚坑与车壳一同导出。
   if(!shape.mesh)buildCockpitTub(parent,shape,trim);
@@ -341,51 +363,14 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
   buildFramedWindscreen(cabin,shape,trim,glass,paint);
   if(shape.rht)parent.softTop=ncHardTop(cabin,glass,paint,roof);
   if(shape.rht||shape.softTop)parent.stopLamp=ncCabinParts(cabin,parent.softTop?.deck,paint);
-  if(shape.softTop){
-    const fabric=ncSoftTop(cabin,glass);
-    parent.softTop=fabric;
-    parent.fitHardtop=on=>{
-      if(on===!!parent.dht?.parent)return;
-      if(on){
-        fabric.settle();
-        if(fabric.closed){
-          fabric.toggle();
-          fabric.settle();
-        }
-        parent.softTop=undefined;
-        parent.dht??=ncDetachableTop(glass,roof);
-        cabin.add(parent.dht);
-      }else{
-        cabin.remove(parent.dht);
-        parent.softTop=fabric;
-      }
-    };
+  if(shape.softTop||shape.fabricTop){
+    const fabric=shape.fabricTop?earlySoftTop(cabin,glass,shape.fabricTop,roof,shape.windscreenMesh):ncSoftTop(cabin,glass);
+    if(shape.fabricTop)parent.hardtopPaint=paint.clone();
+    installDetachableTop(parent,cabin,fabric,()=>shape.fabricTop?earlyDetachableTop(glass,parent.hardtopPaint,shape):ncDetachableTop(glass,roof));
   }
   if(shape.mesh)return;
-  const [back,,w]=shape.cockpit,rearY=shape.cabin[0][5];
+  const [back]=shape.cockpit,rearY=shape.cabin[0][5];
   const {loft,panel,finish}=vehicleParts(cabin);
-  if(shape.foldedTopSections){
-    const rows=shape.foldedTopSections.map(([z,x,y])=>[[-x,y,z],[x,y,z]]);
-    const front=rows[0],rear=rows.at(-1);
-    const lower=([x,,z])=>[x,rearY-.04,z];
-    for(let i=1;i<rows.length;i++){
-      panel(trim,[...rows[i-1],rows[i][1],rows[i][0]]);
-    }
-    // 下缘埋入后台面，两侧共用隆起处的顶点。
-    panel(trim,[lower(front[0]),lower(front[1]),front[1],front[0]]);
-    panel(trim,[rear[0],rear[1],lower(rear[1]),lower(rear[0])]);
-    for(const side of [0,1]){
-      const edge=rows.map(row=>row[side]);
-      const rim=[edge[0],lower(edge[0]),lower(edge.at(-1)),...edge.slice(2).reverse()];
-      panel(trim,[edge[1],...(side?rim:rim.reverse())]);
-    }
-  }else if(shape.softTopCover){
-    // 收折软顶贴在两座后方的台面上，后缘顺着行李厢盖收窄。
-    const cover=(y,half)=>[[-half,y,back+.107],[half,y,back+.107],[half,y,back-.093],
-      [half-.099,y,back-.235],[-half+.099,y,back-.235],[-half,y,back-.093]];
-    loft(trim,[cover(rearY-.02,w),cover(rearY+.062,w-.033)],false);
-    panel(trim,cover(rearY+.062,w-.033));
-  }
   const upholstery=shape.seatColor==null?trim:new T.MeshStandardMaterial({color:shape.seatColor,roughness:.84});
   for(const side of [-1,1]){
     const x=side*.30;

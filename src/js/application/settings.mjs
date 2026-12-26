@@ -29,7 +29,7 @@ export const CAR_ORDER=[
   // 山地车：新西兰
   'mtb'];
 export const ASSIST_KEYS=['esc','tc','abs'];
-export const CAR_COLOR_PARTS=['paint','roof','rim','helmet','suit'];
+export const CAR_COLOR_PARTS=['paint','roof','hardtop','rim','helmet','suit'];
 export const CAR_COLOR_RE=/^#[0-9a-f]{6}$/i;
 export const CAR_RENAME={'gt':'c6z06','f458':'f458speciale','rally':'a3rally','i6':'e90','m3':'m3g80','ev':'taycan','offroad':'broncoraptor','sti':'wrxsti','compactTourer':'f45tourer'};
 const choices = {
@@ -163,7 +163,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
       if(Number.isFinite(value)) upgrades[key]=clamp(Math.round(value),0,max);
     }
     if(s.driverVisible?.[id]===false)d.driverVisible[id]=false;
-    if(s.appearance[id]?.dht===true&&CAR_SHAPES[id]?.softTop)(d.appearance[id]??={}).dht=true;
+    if(s.appearance[id]?.dht===true&&(CAR_SHAPES[id]?.softTop||CAR_SHAPES[id]?.fabricTop))(d.appearance[id]??={}).dht=true;
     const wing=s.appearance[id]?.wing;
     if(wing!=='factory'&&rearWingFits[id]?.styles.includes(wing))(d.appearance[id]??={}).wing=wing;
     // 公交手选运营涂装：白名单外的值与 'auto' 一律回落"按地区自动"（不写键）
@@ -175,6 +175,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
     if(stripes===false&&(CAR_SHAPES[id]?.mesh?.white||CAR_SHAPES[id]?.mesh?.blue||
       CAR_SHAPES[id]?.trimChart?.decal))(d.appearance[id]??={}).stripes=false;
     for(const part of CAR_COLOR_PARTS){
+      if(part==='hardtop'&&!CAR_SHAPES[id]?.fabricTop)continue;
       const hex=s.carColor[id]?.[part];
       if(typeof hex==='string' && CAR_COLOR_RE.test(hex)) (d.carColor[id]??={})[part]=hex.toLowerCase();
     }

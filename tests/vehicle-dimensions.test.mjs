@@ -2653,8 +2653,8 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['c6z06',920,855],['vipervx',910,1043],['gt86',845,825],['gr86',865,825],['cayman98727',1014.5,942.5],['cayman987',1014.5,942.5],['rx8',830,905],['gryaris',805,630],
     ['gti7',870,767],['golf7r',875,771],['focusrs',940,803],
     ['city13',745,620],['zc31s',755,620],
-    // The NA fascia side rows add folds while staying below 850 shell triangles.
-    ['s2000',800,935,null],['na6',819,886,816],['na8',819,871,816],['nb1',800,890,650],['nb8',800,890,650],
+    // These assembly counts include trim, glazing, seats and the stowed roof.
+    ['s2000',800,935,null],['na6',819,886,1121],['na8',819,871,1121],['nb1',800,890,1052],['nb8',800,890,1062],
     ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850,null]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -4357,6 +4357,129 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
   }
 });
 
+test('NA and NB keep the selected canvas through the full folding cycle',()=>{
+  for(const id of ['na6','na8','nb1','nb8']){
+    const {shell,roof,paint,driver}=models[id],top=shell.softTop;
+    const series=CAR_SHAPES[id].fabricTop.series;
+    const folded=shell.getObjectByName(series+' folded canvas');
+    assert.equal(folded.material,roof);
+    assert.notEqual(roof,paint);
+    const original=roof.color.clone(),body=paint.color.clone();
+    roof.color.setHex(0xbd9061);
+    // Sample the closing operation in reverse so each frame can be
+    // compared at the same elapsed time even with fractional durations.
+    const duration=series==='NA'?4.832:4.032;
+    top.toggle();
+    const header=top.group.getObjectByName(series+' header');
+    const positions=[];
+    let previous=duration;
+    for(let i=Math.floor(duration*60);i>=0;i--){
+      top.update(previous-i/60);
+      previous=i/60;
+      positions[i]=header.position.clone();
+    }
+    assert.ok(top.closed&&!folded.parent.visible);
+    const crown=top.group.getObjectByName(series+' canvas crown');
+    assert.equal(crown.material,roof);
+    const glass=top.group.getObjectByName(series+' rear glass').geometry.attributes.position;
+    const door=top.group.getObjectByName(series+' door glass');
+    const point=i=>new T.Vector3().fromBufferAttribute(glass,i);
+    const distances=Array.from({length:glass.count},(_,i)=>point(0).distanceTo(point(i)));
+    const boxes=[];
+    driver.group.traverse(o=>{
+      if(o.material===driver.helmet)boxes.push(new T.Box3().setFromObject(o,true));
+    });
+    const triangle=new T.Triangle();
+    top.toggle();
+    const start=header.position.clone(),screenTop=point(0).y;
+    let maxHeight=0,vertical=false;
+    for(let frame=0;top.moving;frame++){
+      assert.ok(header.position.distanceTo(positions[frame])<1e-6,id+' reversed at '+frame);
+      assert.equal(door.visible,frame<26);
+      if(frame===65){
+        if(series==='NA'){
+          assert.ok(header.position.distanceTo(start)<1e-6);
+          assert.ok(point(0).y<screenTop-.2);
+        }else{
+          assert.ok(header.position.y>start.y+.08);
+          assert.ok(point(0).y<screenTop);
+        }
+      }
+      if(series==='NB'&&frame===150){
+        // The paired bows are still raised when the glass lies flat.
+        // See the separate checks of the NB owner's photos 6 and 7.
+        const centre=new Map(),p=crown.geometry.attributes.position;
+        for(let i=0;i<p.count;i++)if(!p.getX(i))centre.set(p.getZ(i),new T.Vector3().fromBufferAttribute(p,i));
+        const [last,previous]=[...centre.values()].sort((a,b)=>a.z-b.z);
+        assert.ok(last.distanceTo(previous)<.045&&last.y>1.08,id+' rear bows slide together');
+        const flat=new T.Box3().setFromBufferAttribute(glass);
+        assert.ok(flat.max.y-flat.min.y<.005&&flat.min.y>.9,id+' backlight flat above shelf');
+        const wire=top.group.getObjectByName('NB demister').geometry.attributes.position;
+        for(let i=0;i<wire.count;i++)assert.ok(Math.abs(wire.getY(i)-flat.max.y)<1e-5);
+      }
+      maxHeight=Math.max(maxHeight,header.position.y);
+      if(Math.abs(header.rotation.x+Math.PI/2)<.04)vertical=true;
+      for(let i=0;i<glass.count;i++)assert.ok(Math.abs(point(0).distanceTo(point(i))-distances[i])<1e-6);
+      top.group.updateMatrixWorld(true);
+      top.group.traverseVisible(part=>{
+        if(!part.isMesh)return;
+        const {index,attributes:{position}}=part.geometry;
+        for(let i=0;i<(index??position).count;i+=3){
+          for(const [j,v] of [triangle.a,triangle.b,triangle.c].entries())
+            v.fromBufferAttribute(position,index?index.getX(i+j):i+j).applyMatrix4(part.matrixWorld);
+          assert.ok(!boxes.some(box=>box.intersectsTriangle(triangle)),id+' '+frame+' '+part.name);
+        }
+      });
+      top.update(1/60);
+    }
+    assert.ok(vertical&&maxHeight>1.5&&header.rotation.x<-2.99);
+    assert.ok(header.position.z<-1.09);
+    assert.ok(!top.closed&&folded.parent.visible);
+    assert.equal(folded.material.color.getHex(),0xbd9061);
+    assert.ok(paint.color.equals(body));
+    roof.color.copy(original);
+  }
+});
+
+test('NA and NB folded tops follow the front notch and rear arc in the top drawings',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  for(const id of ['na6','na8','nb1','nb8']){
+    const na=id.startsWith('na'),{shell}=models[id];
+    const stack=shell.getObjectByName((na?'NA':'NB')+' folded canvas').parent;
+    const scale=na?556/3.955:638/3.96,origin=na?284.35:15+1.935*scale;
+    // Source pixel columns at increasing offsets from the vehicle centreline.
+    const scans=na?[[0,386,458],[70,386,451],[90,365,434],[97,365,414]]:
+      [[0,445,521],[80,445,513],[102,427,498],[110,427,482]];
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1])for(const [dy,start,end] of scans){
+      const covered=u=>{
+        ray.set(new T.Vector3(side*dy/scale,2,(origin-u)/scale),down);
+        return ray.intersectObjects(shell.children,true)[0]?.object.parent===stack;
+      };
+      assert.ok(!covered(start-3)&&covered(start+3),id+' front edge at '+dy);
+      assert.ok(covered(end-3)&&!covered(end+3),id+' rear edge at '+dy);
+    }
+  }
+});
+
+test('NA and NB leave a painted lip outside the folded canvas before the shoulder drops',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  for(const id of ['na6','na8','nb1','nb8']){
+    const {shell,paint}=models[id],{folds}=CAR_SHAPES[id].fabricTop;
+    shell.updateMatrixWorld(true);
+    // Trace the forward flap and both bends on the way back to the rear deck.
+    for(const side of [-1,1])for(let i=2;i<5;i++){
+      const [z,x]=folds[i],[endZ,endX]=folds[i+1];
+      for(let j=0;j<=16;j++){
+        const width=x+(endX-x)*j/16,depth=z+(endZ-z)*j/16;
+        ray.set(new T.Vector3(side*(width+8)/1000,2,depth/1000),down);
+        const [hit]=ray.intersectObjects(shell.children,true);
+        assert.ok(hit?.object.material===paint&&hit.face.normal.y>.94,id+' shoulder at '+depth);
+      }
+    }
+  }
+});
+
 test('NB1 and NB2 folded tops taper into the painted deck in plan view',()=>{
   const ray=new T.Raycaster();
   for(const id of ['nb1','nb8']){
@@ -4367,11 +4490,11 @@ test('NB1 and NB2 folded tops taper into the painted deck in plan view',()=>{
       return ray.intersectObjects(shell.children,true)[0];
     };
     const crest=surface(0,-.963);
-    mm(crest.point.y,946,id+' folded top crest');
+    assert.ok(crest.point.y>.87&&crest.point.y<.925,id+' exposed header');
     assert.notEqual(crest.object.material,paint);
     for(const side of [-1,1]){
-      for(const [x,z] of [[.67,-.96],[.5,-1.14],[.25,-1.19]])
-        assert.equal(surface(side*x,z).object.material,crest.object.material,id+' folded top');
+      for(const [x,z] of [[.65,-.96],[.5,-1.14],[.25,-1.19]])
+        assert.equal(surface(side*x,z).object.material,models[id].roof,id+' folded top');
       for(const [x,z] of [[.61,-1.14],[.25,-1.23]])
         assert.equal(surface(side*x,z).object.material,paint,id+' exposed deck');
     }
@@ -4563,7 +4686,7 @@ test('NC soft top folds with door and rear glass and clears helmet and roll hoop
   assert.equal(roof.closed,true);
   roof.toggle();
   roof.update(3);
-  assert.equal(models.na6.shell.softTop,undefined);
+  assert.equal(models.na6.shell.softTop.closed,false);
 });
 
 test('NC windscreen follows the side elevation and meets both sides of the cowl',()=>{
@@ -5074,6 +5197,54 @@ test('NC fabric, hard panels, seals and deck keep flat normals throughout foldin
           }
         }
       });
+    }
+  }
+});
+
+test('NA and NB share rigid DHT panels, park moving fabric and restore the original controller',()=>{
+  game.settings.appearance??={};
+  const previous=player.type,rigid=new Map();
+  for(const [i,id] of ['na6','na8','nb1','nb8'].entries()){
+    player.setType(id);
+    const {shell,roof,paint}=models[id],fabric=player.softTop;
+    const saved=game.settings.appearance[id];
+    try{
+      if(i){
+        fabric.toggle(i===1?undefined:()=>assert.fail('obsolete roof callback'));
+        fabric.update(i===1?6:1);
+      }
+      game.settings.appearance[id]={dht:true};
+      player.syncHardtop(id);
+      assert.ok(!player.softTop&&!fabric.closed&&!fabric.moving);
+      const hard=shell.dht,coat=hard.getObjectByName('DHT shell').material;
+      assert.equal(coat,shell.hardtopPaint);
+      assert.notEqual(coat,roof);
+      assert.notEqual(coat,paint);
+      assert.equal(hard.getObjectByName('DHT pillars').material,coat);
+      assert.ok(hard.getObjectByName('DHT rear glass').material.transparent);
+      const origin=new T.Vector3(...CAR_SHAPES[id].windscreenMesh.header[0]).multiplyScalar(.001);
+      for(const name of ['DHT shell','DHT pillars','DHT rear glass']){
+        const p=hard.getObjectByName(name).geometry.attributes.position;
+        const points=Array.from({length:p.count},(_,j)=>new T.Vector3().fromBufferAttribute(p,j).sub(origin));
+        if(!i)rigid.set(name,points);
+        else points.forEach((v,j)=>assert.ok(v.distanceTo(rigid.get(name)[j])<1e-6,name));
+      }
+      player.setType('e90');
+      player.setType(id);
+      assert.ok(shell.dht===hard&&hard.parent&&!player.softTop);
+      delete game.settings.appearance[id];
+      player.syncHardtop(id);
+      assert.ok(!hard.parent&&player.softTop===fabric);
+      for(const closed of [true,false]){
+        fabric.toggle();
+        fabric.update(6);
+        assert.equal(fabric.closed,closed);
+      }
+    }finally{
+      if(saved)game.settings.appearance[id]=saved;
+      else delete game.settings.appearance[id];
+      player.syncHardtop(id);
+      player.setType(previous);
     }
   }
 });

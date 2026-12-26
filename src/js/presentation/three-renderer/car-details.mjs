@@ -229,7 +229,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         bumperStrip(grille,[[.483,.309,.334],[.561,.272,.393],[.63,.284,.395],[.672,.323,.368]]);
       }
       endPanel(grille,rect(0,.677,.34,.155),false);
-      doorMirrors(.817,.89,.039,paint,1.08);
+      doorMirrors(.817,.89,-.008,paint,1.08);
       break;
     case 'e60535d':
       carMeshPart(shape.bonnetMesh,'head',headlights);

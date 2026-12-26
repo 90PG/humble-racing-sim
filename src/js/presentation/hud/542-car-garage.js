@@ -146,14 +146,28 @@ function carDetailParamsHTML(tt){
 function renderPaintPalette(tt){
   paintSwatches(tt,document.querySelector('#car-detail .paint-swatches:not(.wheel-paint)'),carPaintPart);
 }
+const fabricColors={'#272a30':'paint.canvas.black','#bd9061':'paint.canvas.tan'};
+function isFabricColor(tt,p){
+  return p==='roof'&&!!CAR_SHAPES[tt].fabricTop;
+}
 function paintSwatches(tt,box,p){
   if(!box||!tt)return;
   box.dataset.dpart=p;
   const generic=PAINT_SWATCHES.map((c,i)=>{const nm=t(PAINT_SWATCH_NAMES[i]);return `<button class="paint-sw" data-dpaint="${c}" data-dcar="${tt}" style="background:${c}" title="${nm}" aria-label="${nm}"></button>`}).join('');
   const custom=`<label class="paint-custom">${t('paint.custom')}<input type="color" data-dpick="${p}" data-dcar="${tt}" value="${carColorOf(tt,p)}"></label><span class="paint-current" data-paint-current></span>`;
+  if(isFabricColor(tt,p)){
+    const factory=carFactoryColor(tt,p);
+    box.innerHTML=Object.entries(fabricColors).map(([hex,key])=>{
+      const label=(hex===factory?t('paint.factory')+' · ':'')+t(key);
+      return `<button class="paint-sw" data-dpaint="${hex===factory?'factory':hex}" data-dcar="${tt}" style="background:${hex}" title="${label}" aria-label="${label}"></button>`;
+    }).join('')+custom;
+    return;
+  }
   if(p!=='paint'){
-    const fac=t('paint.factory');
-    box.innerHTML=`<button class="paint-sw" data-dpaint="factory" data-dcar="${tt}" style="background:${carFactoryColor(tt,p)}" title="${fac}" aria-label="${fac}"></button>${generic}${custom}`;
+    const link=topMatchesBody(tt,p);
+    const fac=t(link?'paint.matchBody':'paint.factory');
+    const color=link?carColorOf(tt,'paint'):carFactoryColor(tt,p);
+    box.innerHTML=`<button class="paint-sw" data-dpaint="factory" data-dcar="${tt}" style="background:${color}" title="${fac}" aria-label="${fac}"></button>${generic}${custom}`;
     return;
   }
   const options=CAR_SPECS[tt].paintOptions||[],lang=getLang()==='zh'?'zh':'en';
@@ -165,6 +179,8 @@ function paintSwatches(tt,box,p){
 }
 function paintColorName(tt,p){
   const hex=carColorOf(tt,p).toLowerCase();
+  if(topMatchesBody(tt,p)&&!settings.carColor[tt]?.[p])return t('paint.matchBody');
+  if(isFabricColor(tt,p))return t(fabricColors[hex]??'paint.custom');
   if(p==='paint'){
     const option=(CAR_SPECS[tt].paintOptions||[]).find(o=>o.hex.toLowerCase()===hex);
     if(option)return `${option.press?t('paint.press')+' · ':''}${option.name[getLang()==='zh'?'zh':'en']}`;
@@ -176,11 +192,15 @@ function paintColorName(tt,p){
 // 原厂发布色与同名手写值都按该色块选中；当前车全部原厂色都参与自定义色判定。
 function syncPaintSwatches(t){
   document.querySelectorAll('#car-detail .paint-swatches').forEach(box=>{
-    const p=box.dataset.dpart,c=settings.carColor[t],ov=c&&c[p],known=[...PAINT_SWATCHES];
+    const p=box.dataset.dpart,c=settings.carColor[t],ov=c&&c[p],known=isFabricColor(t,p)?Object.keys(fabricColors):[...PAINT_SWATCHES];
     if(p==='paint')for(const option of CAR_SPECS[t].paintOptions||[])known.push(option.hex);
     box.querySelectorAll('.paint-sw').forEach(b=>{
       const factory=b.dataset.dpaint==='factory',v=factory?carFactoryColor(t,p):b.dataset.dpaint.toLowerCase();
-      b.classList.toggle('on',factory?(!ov||v===ov.toLowerCase()):!!ov&&v===ov.toLowerCase());
+      // 单独选了同色也要记为独立颜色。点回首格才重新跟随车身。
+      if(factory&&topMatchesBody(t,p)){
+        b.style.background=carColorOf(t,'paint');
+        b.classList.toggle('on',!ov);
+      }else b.classList.toggle('on',factory?(!ov||v===ov.toLowerCase()):!!ov&&v===ov.toLowerCase());
     });
     const custom=box.querySelector('input[data-dpick]');
     if(custom)custom.value=carColorOf(t,p);
@@ -231,18 +251,30 @@ function selectDriveSection(key){
   box.closest('.car-scroll').scrollTop=0;
 }
 function hardtopControls(type){
-  if(!CAR_SHAPES[type].softTop)return '';
+  if(!CAR_SHAPES[type].softTop&&!CAR_SHAPES[type].fabricTop)return '';
   const fitted=settings.appearance[type]?.dht===true;
   return `<div class="row"><label>${t('dht.title')}</label><div class="seg">${[false,true].map(on=>
     `<button type="button" data-dht="${Number(on)}" class="${fitted===on?'on':''}" aria-pressed="${fitted===on}">${t(on?'dht.fit':'dht.remove')}</button>`).join('')}</div></div>`;
 }
 function changeHardtop(type,on){
-  if(!CAR_SHAPES[type].softTop||on===(settings.appearance[type]?.dht===true))return;
+  if(!(CAR_SHAPES[type].softTop||CAR_SHAPES[type].fabricTop)||on===(settings.appearance[type]?.dht===true))return;
   const parts=settings.appearance[type]??={};
   if(on)parts.dht=true;
   else delete parts.dht;
   if(!Object.keys(parts).length)delete settings.appearance[type];
   for(const car of [game.car,game.ghost])car?.syncHardtop(type);
+  if(CAR_SHAPES[type].fabricTop){
+    const tab=document.querySelector('#car-paint-tabs [data-dpart-tab="roof"],#car-paint-tabs [data-dpart-tab="hardtop"]');
+    if(tab){
+      tab.dataset.dpartTab=on?'hardtop':'roof';
+      tab.textContent=t(on?'paint.part.hardtop':'paint.part.canvas');
+      if(carPaintPart==='roof'||carPaintPart==='hardtop'){
+        carPaintPart=tab.dataset.dpartTab;
+        renderPaintPalette(type);
+        syncPaintSwatches(type);
+      }
+    }
+  }
   for(const b of document.querySelectorAll('#car-detail [data-dht]')){
     const active=(b.dataset.dht==='1')===on;
     b.classList.toggle('on',active);
@@ -280,7 +312,12 @@ function renderCarDetail(tt){
   // 外观子菜单（颜色自定义，545 setCarColor 落档）：部位页签共用一条色板——三套色板摊开太占屏，
   // 页签切部位（车漆/车顶/轮毂），色板 = 原厂块 + 预设 + 原生选色器；选中态由 syncPaintSwatches 统一刷
   const hasDriver=!!game.car.models[tt].driver;
-  const parts=CAR_COLOR_PARTS.filter(p=>sp.bicycle?p!=='roof':hasDriver||!['helmet','suit'].includes(p));
+  const hardtop=CAR_SHAPES[tt].fabricTop&&settings.appearance[tt]?.dht;
+  const parts=CAR_COLOR_PARTS.filter(p=>{
+    if(p==='hardtop')return hardtop;
+    if(p==='roof')return !sp.bicycle&&!hardtop;
+    return hasDriver||!['helmet','suit'].includes(p);
+  });
   if(!parts.includes(carPaintPart))carPaintPart='paint';
   const driverRow=hasDriver?`<div class="row"><label>${t('paint.driver')}</label><div class="seg">${[true,false].map(on=>
     `<button type="button" data-driver-show="${Number(on)}" aria-pressed="${(settings.driverVisible[tt]!==false)===on}" class="${(settings.driverVisible[tt]!==false)===on?'on':''}">${t(on?'paint.show':'paint.hide')}</button>`).join('')}</div></div>`:'';
@@ -291,7 +328,7 @@ function renderCarDetail(tt){
   const liveryIds=['auto',...RallyRuntime.BUS_LIVERY_CHOICES,RallyRuntime.BUS_LIVERY_CUSTOM];
   const liveryRow=tt==='bus'?`<div class="row"><label>${t('livery.title')}</label><div class="seg" id="bus-livery">${liveryIds.map(id=>
     `<button type="button" data-livery="${id}" aria-pressed="${liveryNow===id}" class="${liveryNow===id?'on':''}">${t('livery.'+id)}</button>`).join('')}</div></div>`:'';
-  const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
+  const paintTabs=`${driverRow}<div class="row"><div class="seg" id="car-paint-tabs">${parts.map(p=>`<button data-dpart-tab="${p}">${t(isFabricColor(tt,p)?'paint.part.canvas':PAINT_LABEL[p])}</button>`).join('')}</div><div class="paint-swatches" data-dpart="${carPaintPart}"></div></div>`;
   // 详情分区顺序 = 外观（紧跟顶部实时预览，改色即所见）→ 参数 → 改装 → 调校；
   // 内容收进 .detail-body 便于宽屏双栏里做两列行排版。预览槽位只放整车：拖转+捏合/滚轮
   // 缩放直接在同一块画布里探索细节，没有单独的"轮毂特写"静态图；WebGL 不可用才露侧视图回退。

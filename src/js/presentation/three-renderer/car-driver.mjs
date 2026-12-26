@@ -26,7 +26,7 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
   const b=spec.bike,controls=b&&!cycle?motorcycleControls(spec):null;
   const mini=controls?.mini,tuck=controls?.sport,upright=mini||controls?.adv;
   const v=(x,y,z)=>new T.Vector3(x,y,z);
-  const x=b?0:-.30,y=cycle?b.seat+.045:b?b.seat:.44;
+  const x=b?0:-.30,y=cycle?b.seat+.045:b?b.seat:shape.seatHeight??.44;
   const z=cycle?-.285:b?(mini?-.212:-.17):shape.seat;
   const sy=y+(cycle?.334:tuck?.373:upright?.535:b?.477:.472);
   // Seat front at 0.9 m and its rearward slope, in local shell coordinates.
