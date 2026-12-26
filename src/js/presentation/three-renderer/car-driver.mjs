@@ -29,8 +29,12 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
   const x=b?0:-.30,y=cycle?b.seat+.045:b?b.seat:.44;
   const z=cycle?-.285:b?(mini?-.212:-.17):shape.seat;
   const sy=y+(cycle?.334:tuck?.373:upright?.535:b?.477:.472);
-  const sz=z+(cycle?.359:tuck?.342:upright?.065:b?.18:-.046);
-  const hy=sy+(cycle?.167:tuck?.161:.181),hz=sz+(cycle?.098:tuck?.148:b?.072:.05);
+  // Seat front at 0.9 m and its rearward slope, in local shell coordinates.
+  // ND/E46 and NC use different moulded seats. Other cars share the lofted seat.
+  const [recess,slope]=shape?.mesh?.seat?[.215,.27]:shape?.softTop||shape?.rht?[.144,.23]:[.168,.22];
+  const backAt=h=>z-recess-(h-.9)*slope;
+  const sz=b?z+(cycle?.359:tuck?.342:upright?.065:.18):backAt(sy+.012)+.126;
+  const hy=sy+(cycle?.167:tuck?.161:.181),hz=sz+(cycle?.098:tuck?.148:b?.072:.016);
   const {barY,barZ,grip}=controls||{barY:y+.355,barZ:z+.37,grip:.137};
   const hips=v(x,y,z),shoulders=v(x,sy,sz),head=v(x,hy,hz);
   const joints={hips,shoulders,head,limbs:[]};
@@ -101,16 +105,17 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
     [.70*w,-back],[-.70*w,-back],[-w,-back*.58],[-w,front*.52]
   ].map(([dx,dz])=>[x+dx,cy,cz+dz]),joint);
   const waist=z+(sz-z)*.28;
-  const jacket=section(sy-.053,sz-.018,.191,tuck?.174:.137,.116);
+  const jacket=b?section(sy-.053,sz-.018,.191,tuck?.174:.137,.116)
+    :section(sy-.053,backAt(sy-.053)+.126,.191,.126,.116);
   const shoulder=section(sy+.012,sz,.198,tuck?.153:.126,.10);
   loft(i=>[suit,black,suit,white,suit][i],[
     section(y-.014,z,.145,.123,.113,hips),
-    section(y+.105,waist-.026,.151,.142,.111,hips),
-    section(y+.143,waist,.14,.136,.115,hips),jacket,shoulder,
-    section(sy+.056,sz+.026,.099,.099,.067)
+    section(y+.105,b?waist-.026:backAt(y+.105)+.115,.151,b?.142:.115,.111,hips),
+    section(y+.143,b?waist:backAt(y+.143)+.115,.14,b?.136:.115,.115,hips),jacket,shoulder,
+    section(sy+(b?.056:.041),sz+(b?.026:.008),.099,.099,.067)
   ]);
-  loft(black,[section(sy+.025,sz+.027,.098,.096,.086),
-    section(hy-.052,hz-.025,.081,.077,.071,head)]);
+  loft(black,[section(sy+.025,sz+(b?.027:.008),.098,.096,.086),
+    section(hy-.052,hz-(b?.025:.008),.081,.077,.071,head)]);
 
   // Six-sided cuffs share joint centres, including the inside of each bend.
   function limb(mat,rows){
