@@ -1380,19 +1380,17 @@ function cityStripHitsBox(a,b,x,z,c,s,w,d,pavedOnly=false){
     cityTriangleHitsBox(ax+u,az+v,bx-m,bz-n,bx+m,bz+n,w,d);
 }
 
-// 每栋楼沿用地图包的旋转包围盒。按实际边长估算开间和楼层，远景按像素覆盖率淡出窗格。
-function cityBlockMaterial(outline=false,nz=false){
+// 非 NZ 盒体与轮廓立面：按实际边长估算开间和楼层，远景按像素覆盖率淡出窗格。
+// NZ 公共建筑使用 RallyRuntime.nzBlockMaterial 的多层纹理立面。
+function cityBlockMaterial(outline=false){
   const mat=new T.MeshStandardMaterial({roughness:.79,vertexColors:outline,flatShading:outline});
-  if(nz)mat.defines.NZ_BUILDING=1;
-  mat.customProgramCacheKey=()=>nz?'nz-block':outline?'osm-outline':'city-box';
+  mat.customProgramCacheKey=()=>outline?'osm-outline':'city-box';
   mat.onBeforeCompile=shader=>{
     const vary='uniform float night; varying vec2 vStyle; varying vec3 vBlockTint; varying vec3 vBays;\n';
     shader.uniforms.night=cityLight.night;
     if(outline){
-      const decode=nz?'vBays=vec3(uv,1.-step(.5,facade.y)); vStyle=vec2(facade.x/65535.,facade.y);'
-        :'vBays=vec3(uv,facade.z); vStyle=facade.xy;';
-      shader.vertexShader=vary+(nz?'attribute vec2 facade;\n':'attribute vec3 facade;\n')+shader.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n '+decode+' vBlockTint=color.rgb;');
+      shader.vertexShader=vary+'attribute vec3 facade;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n vBays=vec3(uv,facade.z); vStyle=facade.xy; vBlockTint=color.rgb;');
     }else shader.vertexShader=vary+'attribute vec3 roofTint; attribute float wallHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vec3 sizeM=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -1430,44 +1428,7 @@ function cityBlockMaterial(outline=false,nz=false){
         float mixGlass=mix(office*.57+.21,glass,detail);
         vec3 facade=mix(wall,glassColor,mixGlass);
         facade=mix(facade,vBlockTint*.63,cap);
-        #ifdef NZ_BUILDING
-        // Small unclassified footprints include sheds, service buildings
-        // and garages. Don't repeat a glazed shopfront on every wall.
-        float util=1.-step(1.5,vStyle.y);
-        float shade=fract(7.23*style);
-        vec3 render=mix(vec3(.70,.68,.61),vec3(.38,.415,.41),shade);
-        vec3 brick=vec3(.36,.19,.125);
-        vec3 surface=mix(render,brick,step(.74,style)*(1.-office));
-        float fine=1.-smoothstep(.035,.115,max(footprint.x,footprint.y));
-        vec3 glassNZ=mix(vec3(.034,.055,.063),vec3(.11,.162,.196),.47*style+.45*mix(.5,local.y,detail));
-        vec3 mullionNZ=mix(vec3(.12,.13,.13),vec3(.59,.61,.57),step(.6,shade));
-        vec2 opening=mix(vec2(.305,.255),vec2(.476,.36),office);
-        opening=mix(opening,vec2(.416,.365),lobby*(1.-util));
-        opening=mix(opening,vec2(.215,.125),util);
-        // Below a few pixels per bay, use its average glazed area.
-        mixGlass=4.*opening.x*opening.y;
-        facade=surface*(1.-.36*mix(.04,beam,detail)-.14*lobby);
-        if(detail>0.){
-          vec2 norm=abs(local-vec2(.5,.56+util*.125))-opening;
-          vec2 inner=1.-smoothstep(-aa,aa,norm);
-          float paneNZ=inner.x*inner.y;
-          if(fine>0.){
-            float vertical=1.-smoothstep(.016,.048+aa.x,pane.x);
-            float joint=1.-smoothstep(.02,.046+aa.y,pane.y);
-            paneNZ*=(1.-.975*vertical*fine)*(1.-step(.46,shade)*joint*fine);
-            float ribs=1.-smoothstep(.03,.055+aa.x*7.,abs(fract(local.x*7.)-.5));
-            facade*=1.-.21*util*ribs*fine;
-            vec2 outer=1.-smoothstep(-aa,aa,norm-.037);
-            facade=mix(facade,mullionNZ,outer.x*outer.y*fine);
-          }
-          mixGlass=mix(mixGlass,paneNZ,detail);
-        }
-        facade=mix(facade,glassNZ,mixGlass);
-        facade=mix(facade,mullionNZ*.72,cap);
-        mullion*=fine;
-        #else
         facade=mix(facade,mix(vec3(.08,.14,.18),vec3(.54,.20,.07),step(.66,style)),strip*detail);
-        #endif
         if(vBays.y<0.)facade=mix(vec3(.2,.18,.15),wall,.3);
         diffuseColor.rgb=facade*(.47+.53*smoothstep(0.,.7,vBays.y));
         if(night>0.){
@@ -1631,7 +1592,7 @@ function* buildCityBlocks(tile,grid,beds){
     let mesh;
     tile.detachBuildings=world.attach(tile.x0,tile.z0,houses.outlines,geometry=>{
       if(!mesh){
-        mesh=new T.Mesh(geometry,asset('mat:nz-outline',()=>cityBlockMaterial(true,true)));
+        mesh=new T.Mesh(geometry,asset('mat:nz-outline',()=>RallyRuntime.nzBlockMaterial(T,cityLight.night)));
         mesh.name='NZ buildings';
         mesh.position.set(tile.x0,0,tile.z0);
         mesh.castShadow=mesh.receiveShadow=true;
