@@ -13,7 +13,9 @@ const disconnect=process.argv[4]==='--disconnect';
 assert.ok(process.env.ROOM_STAGE==='1'&&process.env.OUT&&Number.isInteger(seconds)&&seconds>=60&&seconds<=86400&&
   Number.isInteger(cadence)&&cadence>=200&&cadence<=1000&&process.argv.length===(disconnect?5:4),
   'Set BASE, ROOM_STAGE=1 and OUT, then run node tests/room-day-web.mjs <60..86400 seconds> <200..1000 wall ms per simulated second> [--disconnect]');
-const epoch=Date.parse('2026-12-16T00:00:00+13:00'),seed=23;
+// 开局时刻可传参（EPOCH env）：默认 NZ 午夜；设 22:00 开局跑 3 小时即覆盖
+// 班次表翻日与 feed UTC 日切换——常规验收不需要连续 24 小时（无人会玩这么长）。
+const epoch=Date.parse(process.env.EPOCH||'2026-12-16T00:00:00+13:00'),seed=23;
 mkdirSync(output,{recursive:true});
 const log=join(output,'room-day.ndjson');
 writeFileSync(log,'',{flag:'wx'});
