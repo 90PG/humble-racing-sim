@@ -284,6 +284,10 @@ function lookAhead(c,others,players,track,time,dt,requests,clearing){
   }
 }
 
+function stoppableForTurn(row){
+  return row.car.still>.6||row.line>row.car.speed*row.car.speed/(2*2.6)+1.5;
+}
+
 // Only the front driver in each incoming lane can claim the intersection.
 // A following vehicle can still be inside the preceding node of a short link.
 function sameApproach(a,b){
@@ -312,6 +316,10 @@ function hasPriority(a,b){
     if(queued(a)&&queued(b))return a.car.waited===b.car.waited?a.car.id<b.car.id:a.car.waited>b.car.waited;
     if(queued(a)&&clear(b,a))return true;
     if(queued(b)&&clear(a,b))return false;
+    // Starved approaches stopped at their line for a long time get a turn over
+    // rivals that can still brake gently to their own line before entering.
+    if(a.starved&&!b.inside&&(clear(b,a)||stoppableForTurn(b)))return true;
+    if(b.starved&&!a.inside&&(clear(a,b)||stoppableForTurn(a)))return false;
   }
   const yieldA=A.entering||!!A.sign,yieldB=B.entering||!!B.sign;
   if(yieldA!==yieldB)return !yieldA;
@@ -389,9 +397,10 @@ function canBackTo(c,stop,truck,others,track,straddled,giveWay){
   if(c.speed||c.trailer||c.busLine||c.impact||c.controlGap<.001||stop<c.path.points[0].at||
     c.path.nodes.some(n=>n.at>=stop-c.halfLength&&n.at<=c.at&&(n!==straddled||stop<=n.at))||
     // At a signed merge the rear may already straddle the give-way
-    // marking. Neither the centre nor the rear may cross it in reverse.
+    // marking. The centre never crosses a line in reverse; an explicit
+    // giveWay also lets only the rear overhang that marking again.
     c.path.signs.some(s=>s.at>=stop-c.halfLength&&s.at<=c.at&&
-      !(s===giveWay&&s.h.stop===0&&s.at>=c.at-c.halfLength&&s.at<stop))||
+      !(s===giveWay&&s.h.stop===0&&s.at<stop))||
     c.path.changes?.some(m=>m.end>=stop&&m.start<=c.at))return false;
   for(const edge of c.path.edges){
     if(edge.end<stop-c.halfLength||edge.start>c.at)continue;
@@ -454,7 +463,7 @@ function reserveShortArrival(turn,cars,others,track){
     if(across&&!turn.inside&&!passing&&room<=.01){
       if(turn.line<driver.gap)driver.leaderId=c.id;
       constrain(driver,turn.line,'yield');
-      turn.blocked=true;
+      turn.blocked=true;turn.pairBlocked=true;
       continue;
     }
     // At the exact setback the arrival is already giving way. Its centre
@@ -506,11 +515,11 @@ function reserveWideTurn(turn,rows){
       if(room>0&&(gap<-.1||b.previousYield!==car.id&&gap<b.speed*b.speed/(2*BRAKE))){
         if(room<=car.gap)car.leaderId=b.id;
         constrain(car,room,'yield');
-        turn.blocked=true;
+        turn.blocked=true;turn.pairBlocked=true;
       }else{
         if(gap<=b.gap)b.leaderId=car.id;
         constrain(b,gap,'yield');
-        other.blocked=true;
+        other.blocked=true;other.pairBlocked=true;
       }
       continue;
     }
@@ -544,11 +553,11 @@ function reserveWideTurn(turn,rows){
     if(!turn.inside&&(space<-.1||other.car.previousYield!==car.id&&space<other.car.speed**2/(2*BRAKE))){
       if(turn.line<=car.gap)car.leaderId=other.car.id;
       constrain(car,turn.line,'yield');
-      turn.blocked=true;
+      turn.blocked=true;turn.pairBlocked=true;
     }else if(turn.inside||!turn.blocked&&hasPriority(turn,other)){
       if(space<=other.car.gap)other.car.leaderId=car.id;
       constrain(other.car,space,'yield');
-      other.blocked=true;
+      other.blocked=true;other.pairBlocked=true;
     }
   }
 }
@@ -571,7 +580,7 @@ function meterEntries(entries){
         n.circulating&&n.id===next.node.id))continue;
       if(line<=car.gap)car.leaderId=next.car.id;
       constrain(car,line,'yield');
-      row.blocked=true;
+      row.blocked=true;row.pairBlocked=true;
       break;
     }
   }
@@ -603,7 +612,7 @@ function reserveParallelTurn(a,b){
   if(first.car.leaderId===second.car.id&&first.car.reason==='follow')return;
   if(second.line<=second.car.gap)second.car.leaderId=first.car.id;
   constrain(second.car,second.line,'yield');
-  second.blocked=true;
+  second.blocked=true;second.pairBlocked=true;
 }
 
 // Two queued turns can be beyond their stop lines together when the
@@ -621,7 +630,7 @@ function reserveTurnExit(a,b){
   const gap=room(second);
   if(gap<=second.car.gap)second.car.leaderId=first.car.id;
   constrain(second.car,gap,'yield');
-  second.blocked=true;
+  second.blocked=true;second.pairBlocked=true;
 }
 
 // Two approaches can overlap well upstream of their shared exit. Even a
@@ -650,7 +659,7 @@ function reserveMerge(a,b,taper){
   const gap=Math.max(0,second.distance-taper);
   if(gap<second.car.gap)second.car.leaderId=first.car.id;
   constrain(second.car,gap,'yield');
-  second.blocked=true;
+  second.blocked=true;second.pairBlocked=true;
   return true;
 }
 
@@ -672,7 +681,7 @@ function reserveOffsetCrossing(turn,rows){
     if(gap< -1.5&&approach.inside)continue;
     if(gap<=b.gap)b.leaderId=car.id;
     constrain(b,gap,'yield');
-    approach.blocked=true;
+    approach.blocked=true;approach.pairBlocked=true;
   }
 }
 
@@ -755,7 +764,11 @@ function junctions(cars,players,track,others){
         if(room>=-.1)constrain(car,room,'yield');
       }
       const blocked=car.gap<distance-.1||car.reason==='follow'&&car.gap<distance+node.width+3;
-      const row={node,car,distance,line,inside,blocked,entry:approaching,wideTurn,
+      // A driver held at its own stop line for a long time by cross traffic,
+      // never by a red light, a mandatory stop or a roundabout entry.
+      const starved=!inside&&line<.4&&car.waited>25&&!node.entering&&!node.circulating&&
+        car.reason!=='signal'&&car.reason!=='stop';
+      const row={node,car,distance,line,inside,blocked,entry:approaching,wideTurn,starved,pairBlocked:false,
         offsetTurn,tailOnly:past||departed&&!wideTurn};
       if(!approaching&&distance>0)approaching=row;
       groups.get(node.id).push(row);
@@ -770,7 +783,7 @@ function junctions(cars,players,track,others){
   for(const row of entries){
     const {car,node}=row;
     if(!row.inside&&node.exit!=null&&car.gap<node.exit-car.at+(car.halfLength||halfLength)+1.5){
-      row.blocked=true;
+      row.blocked=true;row.pairBlocked=true;
       constrain(car,row.line,'yield');
     }
     if(row.blocked&&!row.inside)continue;
@@ -786,7 +799,7 @@ function junctions(cars,players,track,others){
         c.path.nodes.some(n=>n.id===row.node.id&&n.at>=c.at&&n.at-c.at<18);
     });
     if(!row.inside&&busy){
-      row.blocked=true;
+      row.blocked=true;row.pairBlocked=true;
       if(row.line<=car.gap)car.leaderId=busy.id;
       constrain(row.car,row.line,'yield');
     }else if(row.line<5)ring.push(row.car);
@@ -807,7 +820,7 @@ function junctions(cars,players,track,others){
     if(!occupant)continue;
     for(const {car,entry} of rows){
       if(!entry||entry.inside||occupant.car===car)continue;
-      entry.blocked=true;
+      entry.blocked=true;entry.pairBlocked=true;
     }
   }
   for(const rows of groups.values()){
@@ -839,7 +852,7 @@ function junctions(cars,players,track,others){
         if(first.distance< -5||first.blocked&&!first.inside||second.inside)continue;
         if(first.distance>second.distance+12)continue;
         constrain(second.car,Math.max(0,second.distance-taper),'yield');
-        second.blocked=true;
+        second.blocked=true;second.pairBlocked=true;
       }
     }
     const {point,width}=rows[0].node;
@@ -855,13 +868,14 @@ function junctions(cars,players,track,others){
     });
     let first;
     for(const row of rows){
-      if(!row.inside&&(row.blocked||row.entry?.blocked))continue;
+      if(!row.inside&&((row.blocked&&!(row.starved&&!row.pairBlocked))||row.entry?.blocked))continue;
       if(!first||hasPriority(row,first))first=row;
     }
     for(const row of rows){
       const {car,node,inside,line,distance}=row;
       if(inside||node.circulating)continue;
-      const blockedExit=car.reason==='follow'&&car.gap>line&&car.gap<distance+node.width+3;
+      const starvedLead=row.starved&&first===row;
+      const blockedExit=!starvedLead&&car.reason==='follow'&&car.gap>line&&car.gap<distance+node.width+3;
       const opposing=first&&node.fx*first.node.fx+node.fz*first.node.fz<-.85;
       let conflict=first&&first!==row&&!sameApproach(row,first)&&!(opposing&&node.turn>=0&&first.node.turn>=0);
       // A vehicle stuck on a different arm can reserve a large junction
@@ -1180,7 +1194,8 @@ function prepareNodeSpaces(cars,others,track,dt){
       space.x=c.x;space.z=c.z;
     }
     if(space.phase==='pass'){
-      if(c.x!==space.x||c.z!==space.z){clearNodeSpace(driver);continue}
+      space.passStill=driver.speed<.05?(space.passStill||0)+dt:0;
+      if(c.x!==space.x||c.z!==space.z||space.cycle&&space.passStill>4){clearNodeSpace(driver);continue}
       clearing.set(driver,c);
     }else if(space.phase==='forward'){
       if(c.speed>crawlSpeed+.001||!canAdvanceTo(c,space.stop,others)){
@@ -1326,6 +1341,93 @@ function reserveRingSpace(cars,others,track,busy){
   }
 }
 
+// Multi-car stationary wait cycles (A waits on B, B waits on C, C waits on A)
+// often span two close junctions, so no pairwise leader pair exists. Once the
+// ordinary pair resolvers have had their window, find strongly connected
+// components in the live hold graph and try one coordinated move: a stopped
+// partner reverses along its own lane to a verified station while a driver
+// advances along a swept corridor clear of every body. Execution reuses the
+// nodeSpace state machine; signals, stop lines, closures and the per-step
+// footprint guard stay in force throughout.
+function reserveWaitCycles(cars,others,track,busy,time){
+  const stopped=c=>c.still>=15&&!c.body&&!c.impact&&!c.speed;
+  const byId=new Map(cars.map(c=>[c.id,c])),adj=new Map();
+  for(const c of cars){
+    if(!stopped(c))continue;
+    const next=new Set();
+    for(const id of [c.leaderId,c.reason==='yield'?c.previousYield:null]){
+      if(id==null||id<0)continue;
+      const b=byId.get(id);
+      if(b&&b!==c&&b.still>=2&&!b.body&&!b.impact)next.add(id);
+    }
+    adj.set(c.id,next);
+  }
+  let index=0;const indices=new Map(),low=new Map(),stack=[],onStack=new Set(),sccs=[];
+  function strong(v){
+    indices.set(v,index);low.set(v,index);index++;stack.push(v);onStack.add(v);
+    for(const w of adj.get(v)||[]){
+      if(!adj.has(w))continue;
+      if(!indices.has(w)){strong(w);low.set(v,Math.min(low.get(v),low.get(w)));}
+      else if(onStack.has(w))low.set(v,Math.min(low.get(v),indices.get(w)));
+    }
+    if(low.get(v)===indices.get(v)){
+      const comp=[];let w;
+      do{w=stack.pop();onStack.delete(w);comp.push(w);}while(w!==v);
+      if(comp.length>=2)sccs.push(comp);
+    }
+  }
+  for(const id of [...adj.keys()].sort((a,b)=>a-b))if(!indices.has(id))strong(id);
+  sccs.forEach(comp=>comp.sort((a,b)=>a-b));
+  sccs.sort((a,b)=>a[0]-b[0]);
+  const carOk=c=>c&&!c.trailer&&!c.busLine&&!c.impact&&!c.body&&!c.overtake&&c.halfLength<=4;
+  let sweeps=0;
+  for(const comp of sccs){
+    const inComp=new Set(comp);
+    let done=false;
+    for(const id of comp){
+      if(done||sweeps>=60)break;
+      const driver=byId.get(id);
+      if(!driver||busy.has(driver)||driver.trailer||driver.busLine||driver.overtake||driver.halfLength>4||
+        (driver.reason!=='yield'&&driver.reason!=='follow')||time<(driver.cycleDriverCheckAt||0))continue;
+      const targets=[...adj.get(id)||[]].filter(tid=>inComp.has(tid)).sort((a,b)=>a-b);
+      driver.cycleDriverCheckAt=time+1;
+      for(const tid of targets){
+        if(done)break;
+        const c=byId.get(tid);
+        if(!carOk(c)||c.speed!==0||c.still<4||busy.has(c))continue;
+        if(Math.hypot(driver.x-c.x,driver.z-c.z)>20)continue;
+        // Only the rear may overhang an already-passed give-way marking; the
+        // centre stays upstream of it so lookAhead never re-arms that line.
+        // Stop signs and signals keep the full guard.
+        const giveWay=c.path.signs.filter(s=>s.h.stop===0&&s.at<c.at).sort((a,b)=>b.at-a.at)[0]||null;
+        const proj=project(driver.path.points,pathIndex(driver.path,driver.at),driver.at,c,35,4);
+        const base=(Number.isFinite(proj)?proj:0)+(c.halfLength||halfLength)+(driver.halfLength||halfLength)+1.5;
+        const untils=[];
+        for(const u0 of [driver.at+3.5,driver.at+5.5,driver.at+base,driver.at+base+6]){
+          const u=Math.min(driver.path.length-.5,u0);
+          if(u>driver.at+2.5&&!untils.includes(u))untils.push(u);
+        }
+        for(let retreat=0;retreat<=10&&!done;retreat+=.5){
+          const stop=c.at-retreat;
+          if(retreat&&!canBackTo(c,stop,driver,others,track,null,giveWay))break;
+          const waiting={...c,at:stop,original:c};
+          trafficPose(waiting);
+          for(const until of untils){
+            if(sweeps>=60)break;
+            sweeps++;
+            if(!nodeSweep(driver,waiting,until,others,.1))continue;
+            driver.nodeSpace={car:c,path:driver.path,lane:c.path,start:driver.at,stop,until,giveWay,
+              phase:retreat?'reverse':'pass',elapsed:0,x:c.x,z:c.z,straddled:null,segment:true,cycle:true};
+            busy.add(driver);busy.add(c);
+            done=true;
+            break;
+          }
+        }
+      }
+    }
+  }
+}
+
 function sharedNodeSpace(cars,others,track,time){
   const busy=new Set(cars.flatMap(c=>c.nodeSpace?[c,c.nodeSpace.car]:[]));
   reserveRingSpace(cars,others,track,busy);
@@ -1418,6 +1520,7 @@ function sharedNodeSpace(cars,others,track,time){
       break;
     }
   }
+  reserveWaitCycles(cars,others,track,busy,time);
   for(const driver of cars){
     const space=driver.nodeSpace;
     if(!space)continue;
@@ -1426,6 +1529,15 @@ function sharedNodeSpace(cars,others,track,time){
       c.leaderId=driver.id;
       constrain(c,0,'yield');
       driver.target=Math.min(driver.target,1.5);
+      if(space.cycle){
+        // nodeSweep already verified this corridor; junction priority may
+        // still reference the retreating partner as an occupant. Restore only
+        // the gap left by hard controls and clamp to the verified corridor.
+        const room=Math.max(0,space.until-driver.at);
+        const gap=Math.min(room,driver.controlGap??Infinity);
+        if(gap>driver.gap){driver.gap=gap;if(gap>0)driver.leaderId=null;}
+        driver.target=driver.gap>.05?Math.min(1.5,Math.max(.8,driver.controlSpeed||0)):0;
+      }
       continue;
     }
     const remaining=space.stop-c.at;
