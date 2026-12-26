@@ -57,12 +57,8 @@ function garagePhoto(type,view){
     part.position.set(w.pivot.position.x,w.radius,w.z);
     group.add(part);
   }
-  // 克隆口径：非司机件一律显示；例外是条纹组——拉花关掉保持隐藏（引擎盖视角临时藏起的车顶条纹也不烘进画像）
   const stripesVisible=settings.appearance?.[type]?.stripes!==false;
-  group.traverse(o=>{
-    if(o.userData.stripe)o.visible=stripesVisible; // 拉花开关
-    else if(!o.userData.busLiveryMark)o.visible=!o.userData.driver||settings.driverVisible[type]!==false; // 公交标识组保持已应用涂装的显隐
-  });
+  RallyRuntime.syncPortraitVisibility(group,stripesVisible,settings.driverVisible[type]!==false);
   group.rotation.set(0,detail?.36:model.trailer?.64:.93,0);
   group.rotateOnWorldAxis(new T.Vector3(0,0,1),-.16);
   const bounds=new T.Box3().setFromObject(group,true);
@@ -118,12 +114,8 @@ function buildSpinScene(type){
     part.position.set(w.pivot.position.x,w.radius,w.z);
     group.add(part);
   }
-  // 克隆口径：非司机件一律显示；例外是条纹组——拉花关掉保持隐藏（引擎盖视角临时藏起的车顶条纹也不烘进画像）
   const stripesVisible=settings.appearance?.[type]?.stripes!==false;
-  group.traverse(o=>{
-    if(o.userData.stripe)o.visible=stripesVisible; // 拉花开关
-    else if(!o.userData.busLiveryMark)o.visible=!o.userData.driver||settings.driverVisible[type]!==false; // 公交标识组保持已应用涂装的显隐
-  });
+  RallyRuntime.syncPortraitVisibility(group,stripesVisible,settings.driverVisible[type]!==false);
   const inner=new T.Group();
   inner.add(group);
   const scene=studioLights(new T.Scene());

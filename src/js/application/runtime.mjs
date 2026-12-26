@@ -81,6 +81,7 @@ export {showGhost} from '../presentation/ghost.mjs';
 export {raceDisplay} from '../presentation/hud/race-results.mjs';
 export {createCarCatalog,CAR_CATALOG,CAR_BRAND_REGION,CAR_REGION_ORDER,CAR_FACETS,CAR_SORTS,CAR_GROUPS,CAR_VIEWS,carSections,carFamilyId,carModelCards} from '../presentation/hud/car-catalog.mjs';
 export {carFamilyCard,openCarVariants} from '../presentation/hud/car-variants.mjs';
+export {syncPortraitVisibility} from '../presentation/three-renderer/portrait-visibility.mjs';
 export {installCarFilters} from '../presentation/hud/car-filters.mjs';
 
 export * from './driver/road-world.mjs';
