@@ -132,6 +132,7 @@ const BLOCKS = [
     'src/js/presentation/hud/511-bigmap.js', // Forza 式可打开大地图：缩放平移、地标、点选导航（Tab 或点小地图打开）
     'src/js/presentation/hud/520-hud.js',
     'src/js/presentation/hud/530-menus.js',
+    'src/js/presentation/hud/530-home-url.js',
     'src/js/presentation/hud/532-nz-picker.js', // 出发地选择器（原 NZ 专用，全部口味共用；HD 经 HD_INSERT 的兄弟模块仍随后拼接）
     'src/js/presentation/hud/531-room.js',
     'src/js/presentation/hud/539-menu-controls.js',

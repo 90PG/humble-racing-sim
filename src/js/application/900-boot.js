@@ -214,11 +214,13 @@ async function boot(){
     await nextFrame();
     bootStatus(70,t('boot.assembling'));
     assembleGame();
-    const autoStart=params.has('autostart')&&!homeMapError&&!game.stageDef.menuFallback;
+    const menuLink=homeUrlPage();
+    const autoStart=!menuLink&&params.has('autostart')&&!homeMapError&&!game.stageDef.menuFallback;
     const startNow=autoStart&&game.track?.nation==='nz'&&game.track.roam&&game.race.state==='title';
     // Direct NZ links open the driving HUD immediately. Generate the
     // garage portraits when the home menu is actually opened.
     if(!startNow)menuShow('home');
+    bindHomeUrl();
     if(stream?.parkStartPending){
       bootStatus(74,t('boot.layingStage'));
       await streamPrepareParkStart();
@@ -268,7 +270,7 @@ async function boot(){
     setTimeout(()=>$('boot').classList.add('done'),250);
     setTimeout(()=>$('boot').classList.add('hidden'),850);
     exposeRuntime(meter);
-    if(!autoStart&&netV2Enabled()&&params.has('room'))openNetPanel();
+    if(!autoStart&&!menuLink&&netV2Enabled()&&params.has('room'))openNetPanel();
     if(autoStart&&!startNow){
       const round=game.race.round;
       setTimeout(()=>{

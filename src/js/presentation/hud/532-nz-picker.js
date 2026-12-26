@@ -251,6 +251,7 @@ function renderNzPicker(available){
   if(window.WELLINGTON_HD)nzDeparturePreview(homeStage,selMark);
   else $('home-start-track').src=stageThumb(homeStage,selMark);
   function refresh(){
+    scheduleHomeUrl();
     const words=navNormalizeWords(input.value).split(' ').filter(Boolean),search=!!words.length;
     const global=search||nzAllSites;
     nzPortraitJobs.length=0; // 列表整列重建，旧建像班次作废（按钮 isConnected 兜底）

@@ -1,4 +1,5 @@
 function menuShow(which){
+  scheduleHomeUrl();
   game.instruments?.hud?.fold();
   game.replay?.sync();
   const open=which!==null;
@@ -164,6 +165,7 @@ function openHomeGarage(detailType=null,fromVersions=false){
   renderGarageCars();
   // 选车收卡后再开车库回到上次的列表位置，不拍回顶（首开 garageListScroll=0 即顶部）
   $('quick-car').querySelector('.car-scroll').scrollTop=garageListScroll;
+  scheduleHomeUrl();
   if(detailType)showCarDetail(detailType,fromVersions);
   else $('quick-car').focus({preventScroll:true});
   refreshMenuHints(); // 车库卡片提示行随当前设备换名（开卡时主页被 inert，走不到主页刷新）
@@ -594,8 +596,10 @@ function showCarVersions(trigger,focusId){
   const card=carMatches().cards.find(item=>item.family===trigger.dataset.carFamily);
   if(!card)return;
   const garage=!!trigger.closest('#quick-car');
+  scheduleHomeUrl();
   RallyRuntime.openCarVariants({
     root:$('ui'),card,trigger,focusId,current:settings.car,photos:GARAGE_IMAGES,
+    onClose:scheduleHomeUrl,
     choose(id,keyboard){
       if(garage)return chooseGarageCar(id);
       chooseHomeCar(id,trigger,keyboard);
@@ -608,6 +612,7 @@ function showCarVersions(trigger,focusId){
   });
 }
 function changeCarFilter(key,value){
+  scheduleHomeUrl();
   if(key==='reset'){
     for(const k of Object.keys(carCriteria))if(k!=='view')delete carCriteria[k];
   }else{
@@ -806,6 +811,7 @@ function refreshMenuHints(){
 // 顶层注册：首帧 readPads 可能在首次 renderHome 之前就报告手柄。
 for(const name of ['gamepadconnected','gamepaddisconnected'])addEventListener(name,refreshMenuHints);
 function syncHomeHero(){
+  scheduleHomeUrl();
   const hero=document.querySelector('.home-hero');if(!hero)return;
   const isCar=homeMode==='garage',image=hero.querySelector('img');
   const preview=homePreviewCar||settings.car;
@@ -963,7 +969,7 @@ function openHomeFilter(key,trigger){
   }
   const close=document.createElement('button');close.type='button';close.textContent=t('home.back');
   close.addEventListener('click',()=>dialog.close());dialog.append(close);
-  dialog.addEventListener('close',()=>{dialog.remove();trigger.focus({preventScroll:true})},{once:true});
+  trackHomePicker(dialog,trigger);
   $('ui').append(dialog);dialog.showModal();
   (list.querySelector('.on')||list.querySelector('button')).focus();
 }
@@ -988,7 +994,7 @@ function openHomeFamilyPicker(trigger){
   }
   const close=document.createElement('button');close.type='button';close.textContent=t('home.back');
   close.addEventListener('click',()=>dialog.close());dialog.append(close);
-  dialog.addEventListener('close',()=>{dialog.remove();trigger.focus({preventScroll:true})},{once:true});
+  trackHomePicker(dialog,trigger);
   $('ui').append(dialog);dialog.showModal();
   (list.querySelector('.on')||list.querySelector('button')).focus();
 }
@@ -1001,6 +1007,14 @@ function cycleHomeCategory(delta){
   const cars=carMatches().results;
   if(cars.length&&!cars.some(car=>car.id===homePreviewCar))homePreviewCar=cars[0].id;
   syncHomeHero();animateHeroSwap(delta);
+}
+function enterHomeBrowser(){
+  const main=$('home-view-main');
+  homeBrowsing=true;main.dataset.browsing='true';main.querySelector('[data-home-back]').hidden=false;
+  const panel=$(homeMode==='garage'?'home-car-browser':'nz-picker');
+  const items=overlayFocusables(panel);
+  (items.find(b=>b.classList.contains('on'))||items[0])?.focus({preventScroll:true});
+  scheduleHomeUrl();
 }
 function leaveHomeBrowser(){
   homeBrowsing=false;const main=$('home-view-main');main.dataset.browsing='false';
@@ -1033,9 +1047,7 @@ function setupHomeModes(){
         homePreviewStage=null;
         if(target)target.click();
       }
-      homeBrowsing=true;main.dataset.browsing='true';main.querySelector('[data-home-back]').hidden=false;
-      const panel=$(homeMode==='garage'?'home-car-browser':'nz-picker');
-      const items=overlayFocusables(panel);(items.find(b=>b.classList.contains('on'))||items[0])?.focus({preventScroll:true});return;
+      enterHomeBrowser();return;
     }
     if(action==='customize'){
       if(homePreviewCar&&homePreviewCar!==settings.car)chooseHomeCar(homePreviewCar,null,false);

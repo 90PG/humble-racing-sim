@@ -239,6 +239,7 @@ function syncFineLock(tt){
   });
 }
 function selectDriveSection(key){
+  scheduleHomeUrl();
   driveGarage.section=key;
   const box=$('car-detail');
   for(const button of box.querySelectorAll('[data-drive-section]')){
@@ -505,6 +506,7 @@ function bindCarDetail(){
     }
     const pt=e.target.closest('[data-dpart-tab]');
     if(pt){
+      scheduleHomeUrl();
       carPaintPart=CAR_COLOR_PARTS.includes(pt.dataset.dpartTab)?pt.dataset.dpartTab:'paint';
       renderPaintPalette(carDetailType);
       syncPaintSwatches(carDetailType);

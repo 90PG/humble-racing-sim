@@ -69,7 +69,7 @@ function variantRow(v, current, photos) {
 
 // Use a separate native modal so the underlying menu and the driving
 // garage retain their scroll positions and keyboard focus while comparing.
-export function openCarVariants({root, card, trigger, focusId, current, photos, choose, customize}) {
+export function openCarVariants({root, card, trigger, focusId, current, photos, choose, customize, onClose}) {
   const dialog = document.createElement('dialog');
   dialog.id = 'car-variants';
   dialog.setAttribute('aria-labelledby','variant-title');
@@ -85,6 +85,7 @@ export function openCarVariants({root, card, trigger, focusId, current, photos, 
   function close() {
     dialog.close();
     dialog.remove();
+    onClose?.();
     trigger.focus({preventScroll:true});
   }
   dialog.oncancel = e => {e.preventDefault();close()};
