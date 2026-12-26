@@ -11,6 +11,11 @@ class Store extends Map {
   removeItem(k){ this.delete(k) }
 }
 const options={stageCount:30};
+test('universal wings keep their original width and require a deck',()=>{
+  const appearance={e90:{wing:'originSnake'},gt86:{wing:'originEagle'},nc:{wing:'aprGtc200'},nb1:{wing:'originM6'}};
+  const saved=resolveSettings({appearance:{...appearance,ep3:{wing:'originM6'},nb8:{wing:'aprGtc200'},gr86:{wing:'originSnake'}}},options);
+  assert.deepEqual(saved.appearance,appearance);
+});
 test('rear wings are per-car cosmetics with a sparse, model-checked save',()=>{
   const store=new Store(),stock=resolveSettings({},options);
   assert.deepEqual(stock.appearance,{});

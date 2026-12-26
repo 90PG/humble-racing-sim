@@ -84,7 +84,17 @@ try{
       const low=await check('gt86','street');
       await choose('gt');
       const high=await check('gt86','gt');
-      assert.equal(new Set([factory,clean,low,high]).size,4);
+      const designs=new Set([factory,clean,low,high]);
+      for(const style of ['originM6','aprGtc200','originEagle']){
+        await choose(style);
+        designs.add(await check('gt86',style));
+      }
+      assert.equal(designs.size,7);
+      assert.equal(await page.locator('[data-wing-style="originSnake"]').count(),0);
+      await open('e90');
+      await choose('originSnake');
+      const snake=await check('e90','originSnake');
+      await open('gt86');
       await click('[data-wing-reset]');
       assert.ok(await check('gt86','factory')===factory);
       await choose('none');
@@ -122,7 +132,9 @@ try{
       assert.equal(await baseline(),original);
       await page.reload({waitUntil:'domcontentloaded'});
       await boot();
-      await open('gr86',true);
+      await open('e90',true);
+      assert.equal(await check('e90','originSnake'),snake);
+      await open('gr86');
       await check('gr86','street');
       await open('gt86');
       assert.ok(await check('gt86','none')===clean);

@@ -704,6 +704,48 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   return wing;
 }
 
+// Low-poly interpretations. Each blade station specifies half chord, rise and sweep.
+function buildUniversalWing(wing,part,style,trim){
+  const {loft,finish}=vehicleParts(wing);
+  const half=part.width/2000,snake=style==='originSnake',eagle=style==='originEagle';
+  const h=snake?.310:eagle?.220:style==='originM6'?.250:.208;
+  const z=-.072;
+  const stations={
+    originM6:[[0,.085,0,0],[.46,.098,0,0],[half,.09,.043,.027]],
+    aprGtc200:[[0,.095,.017,.02],[.485,.120,0,0],[half,.104,.023,-.016]],
+    originEagle:[[0,.092,.012,0],[.485,.10,0,0],[.67,.082,-.016,.02],[half,.052,-.084,.056]],
+    originSnake:[[0,.115,-.014,.014],[.485,.11,0,0],[half,.103,.036,-.018]]
+  }[style];
+  const section=([x,c,rise,sweep])=>{
+    const y=h+rise,b=z+sweep;
+    return [[x,y+.006,b-c],[x,y+.021,b-c],[x,y+.008,b+c],[x,y-.009,b+c],[x,y-.022,b+.02]];
+  };
+  const mirror=stations.slice(1).reverse().map(([x,...rest])=>[-x,...rest]);
+  loft(trim,[...mirror,...stations].map(section));
+  for(const side of [-1,1]){
+    const foot=(y,center,depth,w=.009,x=side*.485)=>[
+      [x-w,y,center+depth],[x+w,y,center+depth],[x+w,y,center-depth],[x-w,y,center-depth]
+    ];
+    const base=foot(0,0,.044,.020);
+    if(snake){
+      // Sweep forward of the leading edge, then hook onto the upper surface.
+      loft(trim,[base,foot(h-.075,.078,.028),foot(h+.049,.079,.017),
+        foot(h+.070,.046,.036),foot(h+.055,-.025,.042),foot(h,-.035,.025)]);
+    }else if(eagle){
+      loft(trim,[base,foot(.100,-.026,.042,.031,side*.543),foot(h-.008,-.054,.074,.059,side*.604)]);
+    }else loft(trim,[base,foot(h*.62,-.026,.026),foot(h,z,.047)],false);
+    if(!eagle){
+      const [,c,rise,sweep]=stations.at(-1);
+      const plate=x=>[[x,h+rise-.063,z+sweep-c*.60],[x,h+rise+.059,z+sweep-c-.012],
+        [x,h+rise+.037,z+sweep+c*.65],[x,h+rise-.034,z+sweep+c+.01]];
+      loft(trim,[plate(side*half-.005),plate(side*half+.005)]);
+    }
+  }
+  wing.name=part.name;
+  finish();
+  return wing;
+}
+
 // OEM swaps use shell coordinates. Street and GT share a deck footprint.
 export function buildRearWing(shape,style,paint,trim){
   const wing=new T.Group();
@@ -714,11 +756,13 @@ export function buildRearWing(shape,style,paint,trim){
     return wing;
   }
   const {seat,span,setback=.264}=shape.wingFit,gt=style==='gt',material=gt?trim:paint;
+  wing.position.set(0,seat,shape.body[0][0]+setback);
+  const part=shape.wingFit.universal?.[style];
+  if(part)return buildUniversalWing(wing,part,style,trim);
   const {loft,finish}=vehicleParts(wing);
   const half=gt?span:span-.08,h=gt?.258:.108,chord=gt?.103:.068;
   const z=gt?-.072:-.033;
   wing.name=gt?'GT rear wing':'Street rear wing';
-  wing.position.set(0,seat,shape.body[0][0]+setback);
   for(const side of [-1,1]){
     const foot=(x,y,w,back,front)=>[
       [x-w,y,front],[x+w,y,front],[x+w,y,back],[x-w,y,back]

@@ -1814,6 +1814,7 @@ export default {
   'wing.bare':'原厂 · 无外置尾翼',
   'wing.none':'无尾翼',
   'wing.street':'街道低翼 · 车身同色',
+  'wing.universal':'品牌通用翼',
   'wing.gt':'GT 高翼 · 哑光黑',
   'wing.remove':'拆除',
   'wing.reset':'恢复原厂尾翼设置',

@@ -1812,6 +1812,7 @@ export default {
   'wing.bare':'Stock · No wing',
   'wing.none':'No wing',
   'wing.street':'Street · Body colour',
+  'wing.universal':'Universal wings',
   'wing.gt':'GT · Matte black',
   'wing.remove':'Remove',
   'wing.reset':'Restore factory wing setting',

@@ -5,7 +5,17 @@ const removable=['factory','none','street','gt'];
 const hatch={styles:['factory','none']};
 // Millimetres in shell space. Seat the entire 40 × 88 mm foot just inside
 // the deck at ±485 mm, by default 264 mm forward of the rear bumper. Span is half-width.
-const deck=(seat,span,styles=bare)=>({seat:seat/1000,span:span/1000,styles});
+// Published blade widths in mm. Fit the full-size blade or omit it.
+const universalWings={
+  originM6:{name:'ORIGIN Labo. 3D',width:1340},
+  aprGtc200:{name:'APR GTC-200',width:1520},
+  originEagle:{name:'ORIGIN Labo. Eagle',width:1570},
+  originSnake:{name:'ORIGIN Labo. Snake',width:1600}
+};
+function deck(seat,span,styles=bare){
+  const universal=Object.fromEntries(Object.entries(universalWings).filter(([,part])=>part.width<=2*span));
+  return {seat:seat/1000,span:span/1000,universal,styles:[...styles,...Object.keys(universal)]};
+}
 
 // The VA sedans share a lid and can fit each other's factory part.
 const vaDeck=(factoryLabel,swap)=>({

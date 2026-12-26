@@ -366,8 +366,12 @@ function wingControls(type){
   if(!fit)return '';
   const style=settings.appearance[type]?.wing??'factory';
   const chips=fit.styles.map(id=>{
+    const part=fit.universal?.[id];
+    const heading=id===Object.keys(fit.universal??{})[0]?`<span class="wing-heading">${t('wing.universal')}</span>`:'';
+
     const key=id==='factory'?(fit.factoryLabel??(fit.styles.includes('none')?'factory':'bare')):id;
-    return `<button type="button" data-wing-style="${id}" aria-pressed="${style===id}" class="${style===id?'on':''}">${t('wing.'+key)}</button>`;
+    const label=part?`${part.name}<small>${part.width} mm</small>`:t('wing.'+key);
+    return `${heading}<button type="button" data-wing-style="${id}" aria-pressed="${style===id}" class="${style===id?'on':''}">${label}</button>`;
   }).join('');
   return `<div class="wing-editor">
     <div class="wing-controls">

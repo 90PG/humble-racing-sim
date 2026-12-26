@@ -435,3 +435,8 @@
 
 #home-cars .home-card:has(.hc-custom) { display:flex; flex-direction:column; }
 #home-cars .hc-pick { flex:1; }
+
+#quick-car #wing-styles { flex-wrap:wrap; }
+#wing-styles .wing-heading { flex:0 0 100%; margin:6px 0 2px; font-size:12px; font-weight:700; }
+#quick-car #wing-styles .wing-heading ~ button { flex:1 1 45%; min-width:0; padding:6px 2px; }
+#wing-styles small { display:block; opacity:.8; font-size:11px; }

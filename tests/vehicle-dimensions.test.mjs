@@ -2840,12 +2840,14 @@ test('wing replacements seat both feet on the deck and leave one removable assem
         assert.ok(wing.userData.hideInHoodView&&wing.visible&&wing.parent===shell);
         assert.equal(wing.children.length,1);
         const swap=style===CAR_SHAPES[id].wingFit.swap;
-        assert.equal(wing.children[0].material===m.paint,style!=='gt');
+        const part=CAR_SHAPES[id].wingFit.universal?.[style];
+        assert.equal(wing.children[0].material===m.paint,style!=='gt'&&!part);
         const vertexCount=wing.children[0].geometry.attributes.position.count;
         if(swap)assert.equal(vertexCount,CAR_SHAPES[style].mesh.wing.length);
-        else assert.ok(vertexCount/3<=52);
+        else assert.ok(vertexCount/3<=(part?160:52));
         shell.updateMatrixWorld(true);
         const bounds=new T.Box3().setFromObject(wing,true);
+        if(part)assert.ok(Math.abs(bounds.max.x*2-part.width/1000-(style==='originEagle'?0:.010))<.001,id+' '+style);
         assert.ok(bounds.max.x<=Math.max(...CAR_SHAPES[id].body.map(b=>b[1])),id+' span');
         assert.ok(bounds.min.z>=CAR_SHAPES[id].body[0][0],id+' overhang');
         const body=shell.children.filter(child=>child!==wing);
@@ -2859,9 +2861,9 @@ test('wing replacements seat both feet on the deck and leave one removable assem
           assert.ok(hit.object.material===m.paint&&depth>0&&depth<.032,id+' foot '+[side*x,dz,depth]);
         }
         for(const x of [-.5,0,.5]){
-          ray.ray.origin.set(x,2.1,seatZ-(style==='gt'||style==='wrxsti'?.072:.033));
+          ray.ray.origin.set(x,2.1,seatZ-(part||style==='gt'||style==='wrxsti'?.072:.033));
           const [blade]=ray.intersectObject(wing),[lid]=ray.intersectObjects(body,true);
-          const clearance=style==='wrx'?.018:style==='street'?.055:.19;
+          const clearance=style==='wrx'?.018:style==='street'?.055:part?.15:.19;
           assert.ok(blade.point.y-lid.point.y>clearance,id+' wing clearance');
         }
       }
