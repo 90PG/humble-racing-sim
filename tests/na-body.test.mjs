@@ -468,6 +468,28 @@ test('NA and NB use the same door pane with either roof and a wrapping DHT backl
   }
 });
 
+test('shared MX-5 glass leaves the lower frame free of crossing triangles',()=>{
+  const ray=new T.Ray(),hit=new T.Vector3();
+  for(const [id,{shell}] of Object.entries(mx5)){
+    const {frame}=screenParts(shell);
+    // A closed edge loop can still fold through its own lining at the cowl.
+    for(let i=0;i<frame.length;i+=3){
+      const face=frame.slice(i,i+3);
+      for(let j=0;j<frame.length;j+=3){
+        const other=frame.slice(j,j+3);
+        if(face.some(p=>other.some(q=>q.equals(p))))continue;
+        for(let k=0;k<3;k++){
+          const a=other[k],b=other[(k+1)%3];
+          ray.origin.copy(a);
+          ray.direction.subVectors(b,a).normalize();
+          if(!ray.intersectTriangle(...face,false,hit))continue;
+          assert.ok(hit.distanceTo(a)>=a.distanceTo(b)-1e-6,id+' frame crossing '+i/3+' and '+j/3);
+        }
+      }
+    }
+  }
+});
+
 test('MX-5 frames close around the pane, with mirrored posts and attached quarter lights',()=>{
   const samples={};
   for(const [id,{shell,paint}] of Object.entries(mx5)){

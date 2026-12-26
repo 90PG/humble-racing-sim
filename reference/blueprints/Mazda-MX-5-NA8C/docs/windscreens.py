@@ -1,7 +1,7 @@
-"""blender -b -t 2 --python-exit-code 1 -P reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py
+"""python3 tools/blender-bg.py -t 2 --python-exit-code 1 -P reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py
 
 Open NA and NB windscreens. Millimetres from the axle midpoint, +Y up, +Z forward.
-Each generation has its own calibrated scene. Only the face indexing is shared.
+The game registers both tracings onto a common pane in early-roadster-glass.mjs.
 """
 import sys
 from pathlib import Path
@@ -102,7 +102,9 @@ def windscreen(nb):
 
     # Close the triangular cross-section around the whole opening, including
     # the two feet of the posts. The pane shares every edge of the inner seam.
-    join(glass[:7],outer[:5],'a=a=a=b','trim')
+    # Advance the cowl first at the foot of the post. The opposite diagonal
+    # pierces the NA inner return once both cars use the same pane.
+    join(glass[:7],outer[:5],'a=a=ab=','trim')
     join(glass[6:],outer[4:],'===b===','paint')
     join(outer[:5],inner[:3],'a=a=','trim')
     join(outer[4:8],inner[2:6],'===','paint')

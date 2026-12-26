@@ -39,7 +39,7 @@ NA6 和 NA8 的软顶用拉链式透明软窗。按[原厂目录同页侧照](ht
 
 模型用车漆和深色内衬封闭窗框截面，只有玻璃使用连续法线。车门内沿经过中间截面，座舱一直敞开至仪表台。机盖和前翼子板在前轴截面共用离地 790 mm 的接点。两款主车壳各 514 个三角面，含座舱、灯具和收篷组件的开篷装配各 1121 面，排除车轮与驾驶员。
 
-在项目根目录运行 `blender -b -t 2 --python-exit-code 1 -P reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py`。脚本使用本地 NA8C 和 NB1 的四视图分别保存场景，检查窗框闭合、法线和相交情况后生成 `src/js/simulation/vehicle-dynamics/mx5-windscreens.mjs`。运行 `node --test tests/na-body.test.mjs` 可在游戏装配后复核两代轮廓和接缝。
+在项目根目录运行 `python3 tools/blender-bg.py -t 2 --python-exit-code 1 -P reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py`。脚本使用本地 NA8C 和 NB1 的四视图分别保存场景，检查窗框闭合、法线和相交情况后生成 `src/js/simulation/vehicle-dynamics/mx5-windscreens.mjs`。游戏装配时，[共用风挡](../../../src/js/simulation/vehicle-dynamics/car-shapes/early-roadster-glass.mjs)对齐两套底图，统一主玻璃和顶框的局部坐标，同时保留各代的前围和三角窗。A 柱下角的封边沿前围先转折，避开内侧回边。运行 `node --test tests/na-body.test.mjs` 可复核两代轮廓、接缝和窗框自相交。
 
 ## 升灯造型
 
