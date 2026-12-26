@@ -34,7 +34,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     const inset=isFront?frontInset:bumperInset;
     const direction=isFront?1:-1;
     const points=outline.map(([x,y])=>{
-      if(!isFront&&shape.cockpit)return carEndPoint(shape,false,x,y,offset);
       if(!isFront&&shape.rearProfile)return carTailPoint(shape,x,y,offset);
       return [x,y,(isFront?carNoseZ(shape,z,y):z)+direction*(offset-inset*(top-y)/(top-lower))];
     });
@@ -70,10 +69,10 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   function doorMirrors(x,y,z,material=paint,height=1){
     const housing=[];
     for(const side of [-1,1]){
-      const base=shape.cabin[0][1]-(shape.cockpit?0:.045);
+      const base=shape.cabin[0][1]-.045;
       const p=(u,v,w)=>[side*u,y+v*height,z+w];
       const face=(out,points)=>panel(out,side>0?points:points.reverse());
-      const root=shape.cockpit?shape.cabin[0][0]-y-.034:-.05;
+      const root=-.05;
       const mount=[p(base,root,-.023),p(base,root,.075),p(base,root+.075,.052)];
       const stem=p(x-.035,-.016,.013);
       for(let i=0;i<3;i++)face(grille,[stem,mount[i],mount[(i+1)%3]]);
@@ -117,7 +116,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     const inset=front?frontInset:bumperInset,lower=front?frontSill:sill;
     const side=([x,low,high])=>{
       if(front&&shape.noseProfile)return [low,high].map(y=>shape.noseProfile.bumper&&y<shape.noseProfile.rows[1][0]?
-        carBumperPoint(shape,x,y,offset):carEndPoint(shape,true,x,y,offset));
+        carBumperPoint(shape,x,y,offset):carEndPoint(shape,x,y,offset));
       if(!front&&shape.rearProfile)return [low,high].map(y=>carTailPoint(shape,x,y,offset));
       let z=z0,h=h0,k=0;
       if(edge){
@@ -159,55 +158,27 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     }
   }
 
-  // NA 下进气口按前杠各三角面的投影裁切，沿同一折面外移 5 mm。
-  // 跨过俯视转角的大面会穿进保险杠，形成原车没有的竖向分隔。
-  function noseIntake(outline){
-    const surfaces=[parent.children[0],parent.getObjectByName('NA painted front clip')].filter(Boolean);
-    const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
-    for(const surface of surfaces){
-      const {position}=surface.geometry.attributes;
-      for(let i=0;i<position.count;i+=3){
-        const triangle=Array.from({length:3},(_,j)=>[
-          position.getX(i+j),position.getY(i+j),position.getZ(i+j)]);
-        const [a,b,c]=triangle,area=cross(a,b,c);
-        if(area<=1e-9||Math.min(a[2],b[2],c[2])<1.5)continue;
-        let polygon=outline;
-        for(let j=0;j<3&&polygon.length;j++){
-          const edge=triangle[j],next=triangle[(j+1)%3],clipped=[];
-          for(let k=0;k<polygon.length;k++){
-            const p=polygon[k],q=polygon[(k+1)%polygon.length];
-            const dp=cross(edge,next,p),dq=cross(edge,next,q);
-            if(dp>=0)clipped.push(p);
-            if((dp>=0)!==(dq>=0)){
-              const t=dp/(dp-dq);
-              clipped.push([lerp(p[0],q[0],t),lerp(p[1],q[1],t)]);
-            }
-          }
-          polygon=clipped;
-        }
-        const points=polygon.map(p=>{
-          const u=cross(b,c,p)/area,v=cross(c,a,p)/area;
-          return [...p,u*a[2]+v*b[2]+(1-u-v)*c[2]+.005];
-        });
-        for(let j=1;j<points.length-1;j++){
-          if(cross(points[0],points[j],points[j+1])>1e-10)
-            grille.push(...points[0],...points[j],...points[j+1]);
-        }
-      }
-    }
-  }
-  // 前后灯和漆面共用三维边沿，左右两侧沿同一条对角线剖分。
-  const lampStrip=(out,rows,front)=>{
-    const mirror=([x,y,z])=>[-x,y,z];
+  // 前灯和漆面共边，左右沿同一条对角线剖分。
+  if(shape.noseProfile){
+    const rows=carEndLamps(shape),mirror=([x,y,z])=>[-x,y,z];
     for(let i=1;i<rows.length;i++){
       const [a,b]=rows[i-1],[c,d]=rows[i];
-      const q=front?[a,c,d,b]:[a,b,d,c];
-      carQuad(out,...q);
-      carQuad(out,mirror(q[0]),mirror(q[3]),mirror(q[2]),mirror(q[1]));
+      carQuad(headlights,a,c,d,b);
+      carQuad(headlights,mirror(a),mirror(b),mirror(d),mirror(c));
     }
-  };
-  if(shape.noseProfile)lampStrip(headlights,carEndLamps(shape,true),true);
-  if(shape.cockpit&&!shape.mesh)lampStrip(taillights,carEndLamps(shape,false),false);
+  }
+  if(shape.rearMesh){
+    carMeshPart(shape.rearMesh,'tail',taillights);
+    carMeshPart(shape.rearMesh,'grille',grille);
+    const {pull:[,handle],mirror}=shape.roadsterFlank;
+    carMeshPart(handle,'trim',grille);
+    if(handle.metal){
+      const chrome=new T.MeshStandardMaterial({color:0xcfd5d6,metalness:.45,roughness:.32});
+      carFacets(parent,carMeshPart(handle,'metal'),chrome).name='NA chrome handles';
+    }
+    carMeshPart(mirror,'trim',grille);
+    carFacets(parent,carMeshPart(mirror,'paint'),paint).name='Roadster door mirrors';
+  }
   switch(type){
     case 'na6':
     case 'na8':
@@ -216,22 +187,12 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       // 示宽灯独立于翻灯，夜间光束中心取圆灯本身。
       carFacets(parent,carMeshPart(shape.bonnetMesh,'marker'),
         new T.MeshStandardMaterial({color:0xd4dadd,roughness:.38})).castShadow=false;
-      noseIntake([[-.367,.301],[-.315,.268],[-.232,.25],[0,.244],
-        [.232,.25],[.315,.268],[.367,.301],[.367,.341],[.315,.366],
-        [.232,.369],[-.232,.369],[-.315,.366],[-.367,.341]]);
-      endPanel(grille,rect(0,.621,.334,.148),false);
-      doorMirrors(.826,.849,.103,paint,1.08);
+      carMeshPart(shape.bonnetMesh,'grille',grille);
       break;
     case 'nb1':
     case 'nb8':
-      if(type==='nb1'){
-        bumperStrip(grille,[[0,.245,.387],[.213,.259,.387],[.362,.29,.387],[.418,.312,.384],[.441,.332,.367]]);
-      }else{
-        bumperStrip(grille,[[0,.252,.431],[.213,.252,.431],[.321,.267,.43],[.392,.35,.42],[.414,.381,.404]]);
-        bumperStrip(grille,[[.483,.309,.334],[.561,.272,.393],[.63,.284,.395],[.672,.323,.368]]);
-      }
-      endPanel(grille,rect(0,.677,.34,.155),false);
-      doorMirrors(.817,.89,-.008,paint,1.08);
+      carMeshPart(shape.noseMesh,'head',headlights);
+      carMeshPart(shape.apronMesh,'grille',grille);
       break;
     case 'e60535d':
       carMeshPart(shape.bonnetMesh,'head',headlights);
@@ -687,7 +648,12 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   parent.userData.headlamps={center,head:lamp,day:lamp.emissiveIntensity};
   shapeCarFlanks(taillights,shape);
   carFacets(parent,taillights,tail).castShadow=false;
-  if(grille.length)carFacets(parent,grille,trim).castShadow=false;
+  if(grille.length){
+    const dark=shape.rearMesh?new T.MeshStandardMaterial({color:0x10161d,roughness:.88}):trim;
+    const inserts=carFacets(parent,grille,dark);
+    if(shape.rearMesh)inserts.name='Roadster inserts';
+    inserts.castShadow=false;
+  }
 
   // The FD2 blade and the EP3 high stop lamp leave with their factory wing.
   if(shape.mesh?.blade||shape.mesh?.wingStop){

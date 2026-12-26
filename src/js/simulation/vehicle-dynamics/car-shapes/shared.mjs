@@ -2,30 +2,25 @@
 // 自 body-shapes.mjs 迁出；纯函数，供 car-shapes/ 各车族文件 import。
 // 自 body-shapes.mjs 按车族拆分。
 
-function roadsterShape({opening,windscreenTop,tail,nose,sections,shoulder,halfWidth,cockpitStations,...shape}){
+function roadsterShape({opening,tail,nose,sections,shoulder,halfWidth,cockpitStations,...shape}){
   // 截面依次给出纵向位置、上沿高度、腰线高度和可选的收腰量。肩面按相同斜率内收，
   // 让每段的两个三角形共面。后轴到灯角的腰线等高，肩面不中断。
   const waist=Math.max(...sections.map(row=>row[2]));
   const side=sections.map(([z,y,h,inset=0])=>[
     z,halfWidth-(waist-h)*shape.sideTaper-inset,y,(y-h)*shoulder,y-h
   ]);
-  const [[back,rw,ry,ri],[cowl,fw,fy,fi]]=cockpitStations?
-    cockpitStations.map(z=>side.find(row=>Math.abs(row[0]-z)<1e-6)):
-    [side[2],side[3]];
-  const [height,wide,top]=shape.windscreenMesh?.top??windscreenTop;
-  const end=profile=>[profile.z,profile.bend,profile.rows[0][0]];
+  const [[back,rw,ry,ri],[cowl,fw,fy,fi]]=cockpitStations.map(z=>side.find(row=>row[0]===z));
+  const [height,wide,top]=shape.windscreenMesh.top;
   return {
     archMargin:.024,paintRoughness:.51,...shape,
-    body:[end(tail),...side,Array.isArray(nose)?nose:end(nose)],
-    rearProfile:tail,noseProfile:Array.isArray(nose)?null:nose,
+    body:[[tail.z,tail.bend,tail.rows[0][0]],...side,nose],
+    rearProfile:tail,
     cockpit:[back,cowl,opening],
     windscreen:[fy,fw-fi,cowl,height,wide,top],
     cabin:[[fy,fw-fi,back,cowl,rw-ri,ry],[height,wide,back+.12,top,wide,ry]]
   };
 }
 
-// 共用同代开篷四视图。前翼、机盖隆起、升起的翻灯和示宽灯由 Blender 共边建模。
-// 截面与前杠接缝见 reference/blueprints/Mazda-MX-5-NA8C/docs/model.py。
 function notchbackPlan(lamp,[flat,bend,corner,lipBend,sweep]){
   const [a,b,c,d]=lamp;
   const slope=(p,q)=>(q[1]-p[1])/(q[0]-p[0]);

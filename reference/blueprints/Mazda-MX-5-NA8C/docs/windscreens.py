@@ -59,7 +59,9 @@ def windscreen(nb):
                  (374.194,1138.328,6.87),(191.273,1153.876,27.663),(0,1160,33.492)]
         foot, corner, sill = (649.17,775.049,329.434),(529.024,1064.112,-55.864),(674,769,65)
         side = side_plane(foot,corner,sill)
-        inner = [(0,778,404),(601,777,366),foot,
+        # Leave clearance over the rear edge of the sloping bonnet.
+        # These two points belong to the dashboard, not the common glass.
+        inner = [(0,782,404),(601,781,366),foot,
                  side(877.975,191.902),side(970.887,75.712),side(1048.942,-38.192),corner,
                  (355.51,1088.181,-21.495),(178.106,1102.945,-1.515),(0,1109.305,4.292)]
         channel = side(769,44)
@@ -127,12 +129,12 @@ def model(code):
     folder = refs / ('Mazda-MX-5-NB1' if nb else 'Mazda-MX-5-NA8C')
     scale = 271/1.68 if nb else 236/1.675
     if nb:
-        images = dict(side=(321,213,366/2.27), front=(156,215,scale), rear=(161,220,scale),
+        images = dict(side=(321,213,366/2.27), front=(156,215,scale), rear=(161,219,scale),
                       top=(15+1.935*638/3.96,161,638/3.96))
     else:
         images = dict(side=(281.5,172,321/2.265), front=(131,169,scale), rear=(139,183,scale),
                       top=(284.35,133,556/3.955))
-    scene, _ = scene_for(SimpleNamespace(code=code, views='Open roadster', images=images), folder)
+    scene, image_refs = scene_for(SimpleNamespace(code=code, views='Open roadster', images=images), folder)
     skin, top = windscreen(nb)
     mesh = bpy.data.meshes.new(code+' windscreen')
     mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in skin.vertices],[],skin.faces)
@@ -177,6 +179,8 @@ def model(code):
     scene.collection.objects.link(bpy.data.objects.new(mesh.name,mesh))
     bpy.context.preferences.filepaths.save_version = 0
     (folder/'docs').mkdir(exist_ok=True)
+    for ref in image_refs.objects:
+        ref.data.pack()
     bpy.ops.wm.save_as_mainfile(filepath=str(folder/'docs'/(code+'-windscreen.blend')))
     indices = {tag:[i for p in mesh.polygons if p.material_index==mesh.materials.find(tag) for i in p.vertices]
                for tag in materials}

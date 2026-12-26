@@ -6,19 +6,33 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 1500 面档
+
+[原厂配色四视图](checks/model-fine-nb1-views.png) · [修改前后叠图](checks/model-fine-nb1-overlay.png) · [四车转光检查](checks/model-fine-orbit.mp4) · [装配分项](../../../tools/na-nb-soft-top.md#车壳和可拆硬顶)
+
+原厂开篷 **1490 面**，其中折叠软顶 30 面。移除顶篷组件后为 1460 面，单独统计主车壳为 810 面。全表按三角形计，轮组和驾驶员另计。
+
+[机盖初稿与修正](checks/model-fine-bonnet.png) · [整车前后对比](checks/model-fine-body.png) · [尾灯转角](checks/model-fine-corners.png) · [后杠与牌照槽](checks/model-fine-rear.png)
+
+[1998 年日规目录第 18 页](https://atelier-nii.com/cars/rs_catalog/jp/1998jp_Roadster_brochure.pdf#page=18)（[本地尺寸图](docs/NB1-catalog-18.png)）用于核对车身尺寸及前后围。对照 [JAF Mate 的前期 RS](https://jafmate.jp/car/oldcardrive_20230528_2.html) 的[正面](photos/front-rs-jaf.jpg)、[前斜](photos/front-three-quarter-rs-jaf.jpg)、[侧面](photos/side-rs-jaf.jpg)、[后斜](photos/rear-three-quarter-rs-jaf.jpg)和[背面](photos/rear-rs-jaf.jpg)，另核对[轮眉](photos/front-arch-rs-jaf.jpg)和[牌照槽外角](photos/plate-edge-rs-jaf.jpg)。[Motor Magazine](https://web.motormagazine.co.jp/_ct/17135791) 的[前斜](photos/front-left-nb1-rs.jpg)、[后斜](photos/rear-right-nb1-rs.jpg)用来检查腰线与灯座。[前后期对照](https://www.n-style.cc/cars/roadster-nb-guide.html)的[前脸](photos/front-1998-special-package.webp)和[车尾](photos/rear-1998-special-package.webp)为 1998 年 Special Package，仅比对同代外形。
+
+[照片对照 · 前](checks/model-fine-photo-front.png) · [侧](checks/model-fine-photo-side.png) · [后](checks/model-fine-photo-back.png) · [NB 后期](../Mazda-MX-5-NB2/checks/model-fine-photo-late.png) · [前脸修前修后](checks/model-fine-nose.png) · [门肩修前修后](checks/model-fine-sides.png)
+
+[NB 场景](docs/NB1-body.blend)含两套互斥的前杠，单独查看时隐藏 `nb1Apron` 或 `nb2Apron`。两者沿 504 mm 高的横折线接到[共用前舱](docs/nb_front.py)。前期保留灯下窄折面和弧形下唇。后围由[两代共用生成器](../Mazda-MX-5-NA8C/docs/roadster.py)生成。牌照槽上缘约 558 mm 宽，底角收窄，牌照中心高 663 mm，槽底比外侧灯座内收约 71 mm。改装尾翼座按新厢盖落点取 861 mm。
+
 ## 车肩与轮拱
 
-[NA、NB 侧面对照](checks/model-flanks.png) · [转动光源与视角](checks/model-flanks.mp4) · [游戏网格叠合四视图](checks/model-flanks-views.png)
+[旧版侧面对照](checks/model-flanks.png) · [转动光源与视角](checks/model-flanks.mp4) · [游戏网格叠合四视图](checks/model-flanks-views.png)
 
-按[后斜照](photos/rear-three-quarter.jpg)核对车肩从后轮上方向尾灯转折的位置。后轮上方的三条折面延续到灯座，门板下部沿门槛向内收。轮眉顶边以轮心为中点，翼子板的折线在顶边上单独取交点。轮眉内缘与轮舱内衬共边。前后期各有 514 个车壳三角面，单独统计车壳时排除车轮、车顶、驾驶员、玻璃、座舱、独立底板、灯具和尾管。
+按[后斜照](photos/rear-three-quarter.jpg)核对车肩从后轮上方向尾灯转折的位置。后轮上方的三条折面延续到灯座，门板下部沿门槛向内收。轮眉顶边以轮心为中点，翼子板的折线在顶边上单独取交点。轮眉内缘与轮舱内衬共边。
 
 ## 车尾和排气
 
-[后杠和轮拱对照](checks/model-tail.png) · [排气口近照](checks/model-exhaust.png) · [篷脚接缝](checks/model-sill.png) · [分项计数和图源](../../../tools/na-nb-soft-top.md#车尾与排气)
+[旧版后杠和轮拱对照](checks/model-tail.png) · [排气口近照](checks/model-exhaust.png) · [篷脚接缝](checks/model-sill.png) · [分项计数和图源](../../../tools/na-nb-soft-top.md#车尾与排气)
 
-NB1、NB2 共用右侧单出尾管。按[后视图](rear.png)估计外径 80 mm，中心在车身中线右侧 512 mm、离地 257 mm。对齐[侧视图](side.png)后，管口比后杠最后端靠前约 112 mm。NB1、NB2 开篷时分别为 1034 和 1044 个三角面，排除车轮与驾驶员。厢盖后缘以两道折面接入三条肩面，转过灯角接到侧板。后杠下端在尾管上方留弧形开口。管口内缩 3 mm，金属件共 44 个三角面。
+NB1、NB2 共用右侧单出尾管。按[后视图](rear.png)估计外径 80 mm，中心在车身中线右侧 512 mm、离地 257 mm。对齐[侧视图](side.png)后，管口比后杠最后端靠前约 112 mm。厢盖后缘沿三条肩面转过灯角，每条分五段接到侧板。后杠下端在尾管上方留弧形开口。管口内缩 3 mm，金属件共 44 个三角面。
 
-[尾角对照](checks/model-corners.png) · [收篷对照](checks/model-fold.png) · [各顶篷状态的实装面数](../../../tools/na-nb-soft-top.md#车壳和可拆硬顶)
+[旧版尾角对照](checks/model-corners.png) · [收篷对照](checks/model-fold.png) · [各顶篷状态的实装面数](../../../tools/na-nb-soft-top.md#车壳和可拆硬顶)
 
 ## 闭篷玻璃
 
@@ -36,9 +50,9 @@ NB1 和 NB2 软顶采用[日规目录中的加热后窗](https://atelier-nii.com
 
 ## 灯位与开篷叠图
 
-[同代 NB 外观](https://www.carsensor.net/catalog/mazda/roadster/F002/)用于确认前灯平下沿、圆外角和胶囊形尾灯。前后期共用机盖、翼子板、灯座和灯罩边界，前杠、进气口、雾灯窝和轮面各按对应年款核对。[1999 年开篷图](https://getoutlines.com/blueprints/3206/1999-mazda-mx-5-cabriolet-blueprints)用于[1998 年 RS（GF-NB8C）](https://www.carsensor.net/catalog/mazda/roadster/F002/M001G008/)。[前灯](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F002_M001_1_L.jpg)沿翼子板向后包，中央进气口上沿较平、下沿中间下探。[后斜照](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F002_M001_2_L.jpg)用于定位后轮上方的肩线。前后悬 800 / 890 mm。该轮开篷装配为 1052 面。
+[同代 NB 外观](https://www.carsensor.net/catalog/mazda/roadster/F002/)用于确认前灯平下沿、圆外角和胶囊形尾灯。前后期共用机盖、翼子板、灯座和灯罩边界，前杠、进气口、雾灯窝和轮面各按对应年款核对。[1999 年开篷图](https://getoutlines.com/blueprints/3206/1999-mazda-mx-5-cabriolet-blueprints)用于[1998 年 RS（GF-NB8C）](https://www.carsensor.net/catalog/mazda/roadster/F002/M001G008/)。[前灯](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F002_M001_1_L.jpg)沿翼子板向后包，中央进气口上沿较平、下沿中间下探。[后斜照](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F002_M001_2_L.jpg)用于定位后轮上方的肩线。前后悬 800 / 890 mm。
 
-叠图采用四孔轮毂的 NB 开篷线稿。橙色前杠属于前期车，后期前杠按实车照取形。俯视图用于定位前翼子板、机盖中央隆起和车门收腰。隆起从前轴后约 285 mm 延伸至前轴前约 275 mm，前轴处高出两侧低点 22 mm。门肩每侧内收 24 mm。
+叠图采用四孔轮毂的 NB 开篷线稿。橙色前杠属于前期车，后期前杠按实车照取形。俯视图用于定位前翼子板、机盖中央隆起和车门收腰。机盖中部的浅压型从前轴后 400 mm 延伸至前轴前 253 mm。前轴处中心比横向 220 mm 处高 5.5 mm，横坡取 1∶23，前缘以两段短折线收平。高度和折点为模型估计值。门肩每侧内收 24 mm。
 
 NB 前灯靠车标一端沿小灯内缘收口，灯底约离地 550 mm。向车标方向多绕一圈、延伸到灯下约 527 mm 高度的线是前杠接缝，两线间保留车漆。前灯在离地 610 mm 处从正面量取，单侧距中线约 410 至 750 mm。侧视范围按同一高度核对，尾灯取 710 mm。前后期逐点比对前后灯罩，并检查灯内角和下沿的车漆。
 
@@ -54,7 +68,7 @@ NB 前灯靠车标一端沿小灯内缘收口，灯底约离地 550 mm。向车�
 
 ## 相关资料
 
-- [实车照片](photos/)（2 份）
+- [实车照片](photos/)（13 份）
 - [模型与验收对照](checks/)
 
 - [前灯](photos/front-three-quarter.jpg)（[出处](https://ccsrpcma.carsensor.net/CSphoto/cat/MA/S017/MA_S017_F002_M001_1_L.jpg)）

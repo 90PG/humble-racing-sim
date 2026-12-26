@@ -133,12 +133,10 @@ export function carLampSurround(vertices,lamps,i,inner,outer,front){
   carLampPanel(vertices,[...outer,...outside.map(p=>p[0]),...outside.map(p=>p[1]).reverse()],front);
 }
 
-// 灯面、车壳、进气口与牌照取自同一组折板。沿宽度分中央、灯座和外角，
-// 灯面、车壳、进气口与牌照取自同一组折板。沿宽度分中央、灯座和外角，
-// 纵深从前后杠最外点向车内量。灯角在第一排大面内绕向车侧。
-export function carEndPoint(shape,front,x,y,offset=0){
-  const {z,bend,curve:[flat,step],corner,rows,lean=0}=front?shape.noseProfile:shape.rearProfile;
-  const width=shape.body.at(front?-2:1)[1];
+// 灯座纵深从前杠最外点向内量，灯角在第一排大面内绕向车侧。
+export function carEndPoint(shape,x,y,offset=0){
+  const {z,bend,curve:[flat,step],corner,rows,lean=0}=shape.noseProfile;
+  const width=shape.body.at(-2)[1];
   const u=Math.abs(x);
   const inner=step/(bend-flat),outer=(corner-step)/(width-bend);
   // 灯座折线的倾斜方向由 lean 决定，两侧的横坡各自保持恒定。
@@ -147,19 +145,14 @@ export function carEndPoint(shape,front,x,y,offset=0){
   // 机盖两角高于中间截面，延长灯座平面到交点。
   const [[top,d],[h,next]]=rows;
   const depth=y>top?d+(y-top)*(d-next)/(top-h):carProfileAtHeight(rows,y);
-  return [x,y,z+(front?-1:1)*(depth+turn-offset)];
+  return [x,y,z-(depth+turn-offset)];
 }
-export function carEndLamps(shape,front){
-  const {outline,lean=0,bend,rows}=front?shape.noseProfile:shape.rearProfile;
-  const point=(x,y)=>carEndPoint(shape,front,x===bend?x-lean*(y-rows[1][0]):x,y);
+export function carEndLamps(shape){
+  const {outline,lean=0,bend,rows}=shape.noseProfile;
+  const point=(x,y)=>carEndPoint(shape,x===bend?x-lean*(y-rows[1][0]):x,y);
   return outline.map(([x,low,high,topX=x])=>[point(x,low),point(topX,high)]);
 }
-export function roadsterHoodEdge(shape,[x,y,z]){
-  const [width]=shape.noseProfile.curve;
-  return [width,y-(x-width)*shape.hoodRise,z];
-}
 
-// NB 的机盖在两道翼子板之间形成浅谷。中央隆起从前轴后 285 mm
 // 俯视图上保险杠转角独立于灯角。进气口与漆面共用这条折线和向内收的下沿。
 export function carBumperPoint(shape,x,y,offset=0){
   const {z,bumper,inset,rows}=shape.noseProfile;

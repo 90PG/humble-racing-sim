@@ -10,9 +10,21 @@
 
 [共用风挡 Blender 场景](docs/NA-windscreen.blend) · [风挡四视图](checks/model-windscreen.png) · [整车侧视叠图](checks/model-overlay.png) · [返回车型索引](../README.md)
 
+## 1500 面档
+
+[原厂配色四视图](checks/model-fine-na6ce-views.png) · [修改前后叠图](checks/model-fine-na6ce-overlay.png) · [四车转光检查](../Mazda-MX-5-NB1/checks/model-fine-orbit.mp4) · [装配分项](../../../tools/na-nb-soft-top.md#车壳和可拆硬顶)
+
+原厂开篷 **1498 面**，其中折叠软顶 30 面。移除顶篷组件后为 1468 面，单独统计主车壳为 752 面。全表按三角形计，轮组和驾驶员另计。
+
+[机盖初稿与修正](../Mazda-MX-5-NB1/checks/model-fine-bonnet.png) · [整车前后对比](../Mazda-MX-5-NB1/checks/model-fine-body.png) · [尾灯转角](../Mazda-MX-5-NB1/checks/model-fine-corners.png) · [后杠与牌照槽](../Mazda-MX-5-NB1/checks/model-fine-rear.png)
+
+[1989 年日规目录第 17 页](https://atelier-nii.com/cars/rs_catalog/jp/1989_09jp_Roadster_brochure.pdf#page=17)（[本地尺寸图](docs/NA6CE-catalog-17.png)）用于核对前后悬、收灯车头及后围。两款 NA 共用 2265 mm 轴距和前舱，NA6CE 的后围、尾灯、牌照及排气整体后移 15 mm。叠图保留 NA8C 线稿原长，尾端可见这段差异。
+
+[1990 年 V Special 实车](https://www.carsensor.net/contents/market/category_1491/_68345.html)的[前斜](photos/front-three-quarter-1990-v-special.jpg)、[升灯](photos/popups-1990-v-special.jpg)、[侧视](photos/side-1990-v-special.jpg)及[后斜](photos/rear-three-quarter-1990-v-special.jpg)用于检查机盖、灯口与翼子板。照片中的棕色内饰和车轮不作为 1989 年标准版依据。[机盖冲压与车尾取点](../Mazda-MX-5-NA8C/README.md#1500-面档)由两款 NA 共用。
+
 ## 开篷联合复核
 
-[同代 NA 外观](https://www.carsensor.net/catalog/mazda/roadster/F001/)用于核对胶囊形尾灯。车高按开篷风挡框上沿 1160 mm 登记，目录整车高约 1240 mm。前后悬按 819 / 886 mm 记录。该轮开篷装配为 1121 面。
+[同代 NA 外观](https://www.carsensor.net/catalog/mazda/roadster/F001/)用于核对胶囊形尾灯。车高按开篷风挡框上沿 1160 mm 登记，目录整车高约 1240 mm。前后悬按 819 / 886 mm 记录。
 
 旧版合图中，侧视前后轮心横坐标约为 121 / 441 px，正、后视不含镜车宽约为 235 / 235 px。
 

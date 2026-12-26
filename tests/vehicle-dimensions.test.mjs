@@ -2708,7 +2708,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
     ['city13',745,620],['zc31s',755,620],
     // These assembly counts include trim, glazing, seats and the stowed roof.
-    ['s2000',800,935,null],['na6',819,886,1103],['na8',819,871,1103],['nb1',800,890,1034],['nb8',800,890,1044],
+    ['s2000',800,935,null],['na6',819,886,1498],['na8',819,871,1498],['nb1',800,890,1490],['nb8',800,890,1498],
     ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850,null]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -2747,7 +2747,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     if(ek9Models.includes(id))assert.equal(faces,target,id+' shell, red badges, lenses and bumper inserts');
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
     // NC includes two hollow hoops and the separate stop light housing.
-    if(ncModels.includes(id))assert.equal(faces,target,id+' open body triangles');
+    if(ncModels.includes(id)||CAR_SHAPES[id].rearMesh)assert.equal(faces,target,id+' open body triangles');
     if(toyota86.includes(id)||exhaustLayouts[id])assert.equal(faces,target,id+' with exhausts');
     // Only the Supra has a 24-triangle allowance for the flares and their lower returns.
     if(id==='gt93')assert.ok(faces<=target,id+' body triangles '+faces);
@@ -4868,7 +4868,14 @@ test('lamp edges meet the painted facets and remain clear near every corner',()=
         for(const p of [a,b]){
           const near=p.clone().lerp(inside,.05).applyMatrix4(lamp.matrixWorld);
           const lowerArc=sign<0&&ndModels.includes(id)&&near.y-shell.position.y<.66;
-          for(const angle of (ndModels.includes(id)||ncModels.includes(id)||id==='sq7'||id==='s2000'?[0,15,35,50,65,80,90]:[0,35,90])){
+          const mx5=CAR_SHAPES[id].rearMesh;
+          // The short high-mounted brake light in the flat centre panel
+          // projects to a line at exactly 90 degrees. Test it up to 80.
+          const stop=mx5&&sign<0&&Math.max(Math.abs(a.x),Math.abs(b.x))<.09;
+          if(stop)assert.ok(Math.abs(normal.x)<1e-6,label+' flat stop lamp');
+          const sweep=mx5||ndModels.includes(id)||ncModels.includes(id)||id==='sq7'||id==='s2000';
+          for(const angle of (sweep?[0,15,35,50,65,80,90]:[0,35,90])){
+            if(stop&&angle===90)continue;
             const theta=angle*Math.PI/180;
             // At the AP1 centre brake lamp a vertex may lie on x=0.
             // Aim from the side containing the sampled interior point.
@@ -4902,7 +4909,7 @@ test('NA lids close flush, reverse in flight and follow the next daylight transi
         const [hit]=ray.intersectObject(shell);
         assert.equal(hit.object.material,paint);
         assert.ok(hit.object.userData.popup);
-        mm(hit.point.y,710-(z-1.45)*250,id+' flush lid');
+        mm(hit.point.y,710-(z-1.45)*340,id+' flush lid');
       }
     }
     p.up=true;
@@ -4994,22 +5001,20 @@ test('roadster shoulders stay planar from the arches to the lamp corners',()=>{
     }
     const shape=CAR_SHAPES[id];
     for(const front of [false,true]){
-      if(front&&!shape.noseProfile)continue;
+      if(front&&!shape.noseProfile&&!shape.noseMesh)continue;
       const [z,,h,,drop]=shape.body.at(front?-2:1);
-      const offsets=front?[-.03,-.005,.005,.012]:[.07,.03,-.01,-.032];
-      // The NA8 return starts 10 mm behind this station. Stay on the
-      // straight panel here. na-body checks all nine quads through the turn.
-      const groups=!front&&id.startsWith('na')?[[.07,.03],[-.002,-.008]]:[offsets];
+      // NA's rear shoulder now turns above the arch foot. Probe both
+      // sides of the join to the lamp carrier, inside that last section.
+      const span=shape.body[2][0]-z;
+      const offsets=front?[-.03,-.005,.005,.012]:[Math.min(.07,.8*span),.03,-.01,-.032];
       for(const side of [-1,1])for(const y of [h-drop*.45,h-drop*.8,h-drop-.028]){
-        for(const offsets of groups){
-          let previous;
-          for(const offset of offsets){
-            ray.set(new T.Vector3(2*side,y,z+offset),new T.Vector3(-side,0,0));
-            const [hit]=ray.intersectObject(body);
-            assert.ok(hit,id+' open fender');
-            if(previous)assert.ok(previous.angleTo(hit.face.normal)<.001,id+' pinched fender at '+[y,z+offset]);
-            previous=hit.face.normal;
-          }
+        let previous;
+        for(const offset of offsets){
+          ray.set(new T.Vector3(2*side,y,z+offset),new T.Vector3(-side,0,0));
+          const [hit]=ray.intersectObject(body);
+          assert.ok(hit,id+' open fender');
+          if(previous)assert.ok(previous.angleTo(hit.face.normal)<.001,id+' pinched fender at '+[y,z+offset]);
+          previous=hit.face.normal;
         }
       }
     }
@@ -5207,8 +5212,8 @@ test('NB front wings flank a shallow bonnet bulge and the doors tuck in between 
         return ray.intersectObject(body)[0].point.y;
       };
       const valley=height(.22);
-      assert.ok(height(0)-valley>.02&&height(0)-valley<.05,id+' bonnet centre');
-      assert.ok(height(.64)>valley+.04,id+' raised front wing');
+      assert.ok(height(0)-valley>.004&&height(0)-valley<.008,id+' bonnet centre');
+      assert.ok(height(.64)>valley+.03&&height(.64)<valley+.04,id+' raised front wing');
       const width=(y,z)=>{
         ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
         return Math.abs(ray.intersectObject(body)[0].point.x);

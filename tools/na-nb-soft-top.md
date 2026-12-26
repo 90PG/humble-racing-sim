@@ -65,13 +65,9 @@
 
 ## 车尾与排气
 
-[车尾和轮拱前后对照](../reference/blueprints/Mazda-MX-5-NB1/checks/model-tail.png) · [四款车的排气细节](../reference/blueprints/Mazda-MX-5-NB1/checks/model-exhaust.png) · [尾管投影和实车](../reference/blueprints/Mazda-MX-5-NB1/checks/model-exhaust-reference.png) · [四视图叠合](../reference/blueprints/Mazda-MX-5-NB1/checks/model-flanks-views.png)
+[现版转光检查](../reference/blueprints/Mazda-MX-5-NB1/checks/model-fine-orbit.mp4) · [后翼子板转角](../reference/blueprints/Mazda-MX-5-NB1/checks/model-fine-corners.png) · [牌照槽与尾灯](../reference/blueprints/Mazda-MX-5-NB1/checks/model-fine-rear.png) · [排气实车参照](../reference/blueprints/Mazda-MX-5-NB1/checks/model-exhaust-reference.png)
 
-轮拱开口直接接内衬，保留轮心上方的拱顶和转向空间。取消四圈 12 mm 轮眉封边，NA 省下 100 个三角面，NB 省下 88 个。后翼子板沿轮心后的截面收窄。厢盖后缘以两道折面接入灯座，沿车肩的三条面带一直转到侧板。灯角以下的后杠向后伸出，再绕向侧板。
-
-[尾灯上沿与车肩](../reference/blueprints/Mazda-MX-5-NB1/checks/model-corners.png) · [转角动态对比](../reference/blueprints/Mazda-MX-5-NB1/checks/model-corners.mp4) · [两道和三道折面](../reference/blueprints/Mazda-MX-5-NB1/checks/model-corner-budget.png)
-
-每侧尾角有三条肩面，每条包含一个直段和两道转折。每段用两个共面的三角形拼成一个四边形。NA、NB 的收边纵深分别为 63、46 mm，落差为 61、59 mm。侧面收窄的基准高度分别取 590、470 mm，用于控制折面在腰线附近的宽度。试做第三道折面时主车壳从 514 增到 534 面，尾部外轮廓的变化约 4 mm。保留两道以配合后翼子板的分面。
+后翼子板沿三条肩面绕过灯角。每条沿车长方向分五段，折线和灯座在各自平面上求交，避免三角扇集中到一个亮点。厢盖、灯座、后杠分别在俯视图上取轮廓。尾灯及中央刹车灯与漆面共边，牌照为宽 330、高 165 mm 的内嵌面，四周为有纵深的漆面。灯罩按游戏惯例保留整块红色。NB 的槽口更宽，底角收得更多。后杠下沿绕到轮眉后脚，保持原有十边形尾管和右侧开口。
 
 [NA 后视图](../reference/blueprints/Mazda-MX-5-NA8C/rear.png)和 [NB 后视图](../reference/blueprints/Mazda-MX-5-NB1/rear.png)均为车身右侧单出。以车身中线为横向零点，+X 指向车身左侧，Y 从地面向上量。位置和管径取自后视图比例、[NA 后斜照](../reference/blueprints/Mazda-MX-5-NA8C/photos/rear-three-quarter.jpg)和 [NB 后斜照](../reference/blueprints/Mazda-MX-5-NB1/photos/rear-three-quarter.jpg)，均为游戏近似值。
 
@@ -85,6 +81,14 @@
 按 [DC5 排气](../reference/blueprints/Honda-Integra-DC5/README.md#造型与验收)的十边形管身分面。金属管壁、薄边和管根占 44 个三角面，内口退后 3 mm。后杠右下角切出弧形让位，槽内壁、管根和底板共边。左侧围板完整。管槽内衬和深色内口另计 28 面。
 
 ## 验证
+
+工作区脚本由项目根目录的后台启动器依次执行，使用各车型的四张分图。`roadster.py` 负责两代后围、门把手、后视镜和 NB 前舱，会调用 NB1 目录的 `nb_front.py`。`model.py` 负责 NA 前舱与翻灯。`windscreens.py` 负责两代风挡。生成的网格分别为 `early-roadster-mesh.mjs`、`na-nose.mjs` 和 `mx5-windscreens.mjs`。
+
+```sh
+python3 tools/blender-bg.py --factory-startup --python-exit-code 1 --python reference/blueprints/Mazda-MX-5-NA8C/docs/roadster.py
+python3 tools/blender-bg.py --factory-startup --python-exit-code 1 --python reference/blueprints/Mazda-MX-5-NA8C/docs/model.py
+python3 tools/blender-bg.py --factory-startup --python-exit-code 1 --python reference/blueprints/Mazda-MX-5-NA8C/docs/windscreens.py
+```
 
 运行 `node --test tests/vehicle-dimensions.test.mjs tests/na-body.test.mjs`。以 60 Hz 检查开闭方向的横梁位置、后窗距离、头盔间隙、收纳高度和车身面数。另查灯座后倾、后杠轮廓、管口凹进深度和尾部每一条共边的朝向。测试保证几何和时序的一致性，不能验证被遮挡的机械结构。
 
@@ -103,13 +107,27 @@
 
 [NA8C 四视图及照片](../reference/blueprints/Mazda-MX-5-NA8C/README.md)与 [NB1 四视图及照片](../reference/blueprints/Mazda-MX-5-NB1/README.md) 分别定标。NA 保留较直的门板横线，NB 的腰部内收，后轮上方的肩面更圆。两个车身的肩面都从座舱边缘向外分段下落，收篷轮廓不参与车身截面的计算。NA 侧视轮心距 321 px，NB 侧视轮心距 366 px。NB 后轮后方下沿约在 y=178，距地约 217 mm。
 
-| 车型 | 主车壳含独立前舱 | 加内饰、风挡、灯具等 | 开篷 | 软顶闭合 | 装硬顶 |
+| 车型 | 主车壳含前舱 | 整车去掉顶篷组件 | 开篷 | 软顶闭合 | 装硬顶 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| NA6、NA8 | 514 | 1073 | 1103 | 1475 | 1475 |
-| NB1 | 514 | 1004 | 1034 | 1474 | 1420 |
-| NB2 | 514 | 1014 | 1044 | 1484 | 1430 |
+| NA6、NA8 | 752 | 1468 | 1498 | 1870 | 1870 |
+| NB1 | 810 | 1460 | 1490 | 1930 | 1876 |
+| NB2 | 810 | 1468 | 1498 | 1938 | 1884 |
 
-均按三角形计数，排除车轮和驾驶员。主车壳只统计外板和 NA 独立前舱，排除车顶、轮舱内衬、独立底板、玻璃、座舱、灯具、尾管和管槽内衬。车身同色的后杠下翻边计入主车壳。末三列分别统计各状态下的可见网格。按[车辆设计规范](../reference/车辆设计规范.md#造型与面数)对照预算时使用整套装配数，主车壳一列用于单独复核钣金。开篷有 30 面收篷组件，软顶闭合时篷布和黑色内衬各绘制一次，装硬顶时下方仍保留收篷组件。
+各列独立计数，排除轮组和驾驶员。主车壳统计 `shell` 第一块车漆网格和 NA 的独立前舱，含门把手凹位，不含活动翻灯、后视镜、车顶、轮舱内衬、独立底板、玻璃、座舱、灯具、尾管和管槽内衬。车身同色的后杠下翻边计入主车壳。末三列分别统计各状态下的可见网格。按[车辆设计规范](../reference/车辆设计规范.md#造型与面数)对照预算时使用整套装配数，主车壳一列用于单独复核钣金。开篷有 30 面收篷组件，软顶闭合时篷布和黑色内衬各绘制一次，装硬顶时下方仍保留收篷组件。
+
+### 全车新增面数
+
+以修改前的原厂开篷车为基线。前部含机盖、灯具和前杠，后部含灯座、凹槽、后杠和排气。中段为总增量扣除两端，包括后视镜、门把手、侧向灯、门槛及翼子板接缝。轮眉未增加密集封边。车顶、车轮和驾驶员没有参与增量分配。
+
+| 车型 | 修改前 | 前部增加 | 中段增加 | 后部增加 | 当前开篷 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NA6、NA8 | 1103 | 125 | 136 | 134 | 1498 |
+| NB1 | 1034 | 170 | 136 | 150 | 1490 |
+| NB2 | 1044 | 168 | 136 | 150 | 1498 |
+
+每代后围 432 面，含车漆 296、尾灯 42、牌照 2、侧反光片 8、底板 12、管槽内衬 28 和尾管 44。NA 前舱 372 面，含翻灯与示宽灯。NB 共用机盖和前灯 172 面，前期下围 170 面，后期下围 178 面。门把手替换原肩面，独立零件面数不能重复加到车身上。
+
+[机盖修正图](../reference/blueprints/Mazda-MX-5-NB1/checks/model-fine-bonnet.png)的左栏是本轮试做时过高的机盖。其余修前修后图以原先的游戏模型为左栏。四视图分别按轴距、车长、车宽等比叠合。照片按轮心、接地点、车宽、风挡及车牌估计透视机位，灯口和机盖线条留作独立对照。前斜约 46°、后斜约 47°，NA8 的正、后视有约 6° 俯角。后期 NB 的 SP 前后斜照各偏约 27°。照片中的车牌、改装轮组、软顶状态和曝光并不完全相同。
 
 [马自达换代发布资料](https://newsroom.mazda.com/en/publicity/release/1997/9710/971015.html)给出的新车轴距为 2265 mm，车宽增加 5 mm。[日规 NB1 RS 量产目录](https://www.carsensor.net/catalog/mazda/roadster/F002/M001G008/)按米列出 2.27 m。游戏沿用各自底图的轴距基准，不改物理参数。
 

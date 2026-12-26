@@ -49,9 +49,11 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     floor(near,a);
   }
 
+  const marker=[];
+  const cowl=belt.findIndex(p=>p[2]===shape.cockpit[1]);
   function arch(front){
     const sign=front?1:-1,index=front?frontAxle:rearAxle;
-    const wing=belt[index],door=belt[index-sign],end=belt[index+sign];
+    const wing=belt[index],door=belt[front?cowl:index+1],end=belt[index+sign];
     const [width,high,z]=wing;
     const tip=front?belt.at(-1):belt[0],low=front?frontSill:rearSill;
     const base=sidePoint([tip[2],low]);
@@ -72,6 +74,19 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const rake=(x0*z1-x1*z0)/det,sweep=(y0*x1-y1*x0)/det;
     const outerSweep=(end[0]-width-sideTaper*(end[1]-high))/(end[2]-z);
     const inner=(y,d)=>[width+rake*(y-high)+sweep*(d-z),y,d];
+    if(front){
+      // The side repeater sits behind the crease on NA, ahead of it on NB.
+      // Sample that panel so both generations keep the same 1.6 mm stand-off.
+      const [d,h,n]=flank.repeater;
+      const row=Array.from({length:n},(_,i)=>{
+        const a=i*2*Math.PI/n,y=h+.024*Math.cos(a),s=d+.024*Math.sin(a);
+        const t=(y-knee[1])/(door[1]-knee[1]);
+        const x=s>lerp(kneeZ,door[2],t)?inner(y,s)[0]:lerp(knee[0],door[0],t);
+        return [x+.0016,y,s];
+      });
+      for(let i=2;i<row.length;i++)marker.push(...row[0],...row[i-1],...row[i],
+        ...mirror(row[0]),...mirror(row[i]),...mirror(row[i-1]));
+    }
     const crown=hub+rise;
     const join=inner(crown,z+(sideTaper-rake)*(crown-high)/(sweep-outerSweep));
     // The crease crosses the crown off centre. Preserve that intersection
@@ -79,7 +94,8 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const halfCrown=.27*extent,diagonal=.745;
     const crest=inner(crown,z-sign*halfCrown);
     const corner=inner(hub+diagonal*rise,z-sign*diagonal*extent);
-    panel([door,wing,join,crest,corner,knee]);
+    const fender=front?belt.slice(cowl,index+1):[door,wing];
+    panel([...fender,join,crest,corner,knee]);
 
     const outer=[
       sidePoint([z+sign*halfCrown,crown]),
@@ -94,6 +110,12 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
       panel([wing,end,split,a,join]);
       panel([end,tip,base,...outer.slice(1).reverse(),split]);
       outer.splice(1,0,split);
+    }else if(!front&&Math.abs(end[2]-outer[2][2])<1e-6){
+      // The longer NA6 overhang changes the sweep here. End the two
+      // panels on the same vertical edge above the foot of the wheel arch.
+      const [a,b,c,d]=outer;
+      panel([wing,end,c,b,a,join]);
+      panel([end,tip,base,d,c]);
     }else{
       // The extra NB shoulder section ends on the straight rear belt.
       const rail=front?[wing,tip]:belt.slice(0,index+1).reverse();
@@ -109,7 +131,8 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
   }
 
   const back=arch(false),front=arch(true);
-  panel([...belt.slice(rearAxle+1,frontAxle),front[0],back[0]]);
+  panel([...belt.slice(rearAxle+1,cowl+1),front[0],back[0]]);
   for(let i=1;i<back.length;i++)pair(paint,back[i-1],front[i-1],front[i],back[i]);
   floor(back.at(-1),front.at(-1));
+  return marker;
 }

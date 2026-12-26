@@ -114,6 +114,6 @@
     "exhaust": {"bank": 1.15, "collector": 1.09, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
   },
   "engineLab": {"litres": 1.839, "dimensions": [83, 85, 10.5, 0.32]},
-  "wing": {"seat": 0.871, "span": 0.745, "styles": ["factory", "street", "gt"], "universal": true},
+  "wing": {"seat": 0.861, "span": 0.745, "styles": ["factory", "street", "gt"], "universal": true},
   "traffic": {"value": 24}
 }
