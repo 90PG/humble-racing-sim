@@ -149,3 +149,14 @@ test('detachable hardtop is a per-car option on NA, NB and soft-top NC roadsters
   assert.deepEqual(restored.carColor.na8,input.carColor.na8);
   assert.equal(restored.carColor.nd?.hardtop,undefined);
 });
+
+test('AP1 detachable roof survives save and removal independently of other roadsters',()=>{
+  const state=resolveSettings({appearance:{s2000:{dht:true},nc:{dht:true}}},options);
+  const reload=state=>resolveSettings(settingsForSave(state),options);
+  const restored=reload(state);
+  assert.deepEqual(restored.appearance.s2000,{dht:true});
+  delete restored.appearance.s2000.dht;
+  const after=reload(restored);
+  assert.equal(after.appearance.s2000?.dht,undefined);
+  assert.equal(after.appearance.nc.dht,true);
+});

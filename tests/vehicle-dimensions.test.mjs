@@ -700,18 +700,19 @@ test('the design standard lists one matching reference and wheel package per veh
     const length=sp.bicycle?models[id].wheels.reduce((n,w)=>n+Math.abs(w.z)+w.radius,0)
       :sp.bike?models[id].wheels[0].z+factoryWheel(sp,0).radius-full.min.z:body.max.z-body.min.z;
     const width=sp.bike?full.max.x-full.min.x:body.max.x-body.min.x;
-    // NCEC dimensions are quoted with the fabric roof latched. The
+    // AP1, NCEC and ND heights are specified with the fabric roof latched. The
     // exposed windscreen header sits below the highest transverse bow.
     let height=sp.bike?sp.bike.height:shape.commercial?full.max.y:bounds(top).max.y;
-    if(ncModels.includes(id)){
+    if(shape.softTop||shape.ndTop==='canvas'){
       const fabric=makeCar(id,true).softTop;
       fabric.toggle();
       fabric.settle();
+      fabric.group.updateWorldMatrix(true,true); // Include the market-specific shell lift.
       height=Math.max(height,bounds(fabric.group).max.y);
     }
     assert.equal(mm(length),mm(sp.bodyLength),id+' rendered length');
     assert.equal(mm(width),mm(2*Math.max(...shape.body.map(a=>a[1]))),id+' rendered width');
-    const profile=shape.commercial?sp.dimensions.height/1000:shape.windscreen?.[3]??Math.max(...shape.roofline.map(p=>p[1]));
+    const profile=shape.commercial?sp.dimensions.height/1000:shape.softTopHeight??shape.windscreen?.[3]??Math.max(...shape.roofline.map(p=>p[1]));
     assert.equal(mm(height),mm(profile+(sp.rideLift||0)),id+' rendered height');
     const wheels=[factoryWheel(sp,0),factoryWheel(sp,1)];
     assert.match(source,/\]\(https:\/\//,id);
@@ -2337,7 +2338,9 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     golf7r:  [[[624,427,790,1782,2084],[674,453,799,1725,2051],[709,520,799,1692,2003]],
               [[839,488,791,1661,1950],[874,361,775,1684,1977],[904,357,757,1703,1966]]],
     city13:swiftLamps,zc31s:swiftLamps,
-    s2000:   [[620,440,745,1720,1840],[765,380,805,1870,2055]],
+    // AP1 exterior lens edges from matched elevations, excluding the bumper seam.
+    s2000:   [[[575,410,705,1615,1860],[620,440,735,1570,1820],[650,480,735,1530,1775]],
+              [[710,350,735,1840,2025],[765,380,745,1800,2025],[815,425,740,1780,2010]]],
     nb1:     nbLamps,
     nb8:     nbLamps,
     nc1:     [[[600,307,587,1746,1853],[640,304,679,1625,1822],
@@ -4213,9 +4216,11 @@ test('lamp edges meet the painted facets and remain clear near every corner',()=
         for(const p of [a,b]){
           const near=p.clone().lerp(inside,.05).applyMatrix4(lamp.matrixWorld);
           const lowerArc=sign<0&&ndModels.includes(id)&&near.y-shell.position.y<.66;
-          for(const angle of (ndModels.includes(id)||ncModels.includes(id)||id==='sq7'?[0,15,35,50,65,80,90]:[0,35,90])){
+          for(const angle of (ndModels.includes(id)||ncModels.includes(id)||id==='sq7'||id==='s2000'?[0,15,35,50,65,80,90]:[0,35,90])){
             const theta=angle*Math.PI/180;
-            const view=new T.Vector3(Math.sign(p.x)*Math.sin(theta),0,sign*Math.cos(theta));
+            // At the AP1 centre brake lamp a vertex may lie on x=0.
+            // Aim from the side containing the sampled interior point.
+            const view=new T.Vector3(Math.sign(p.x||near.x)*Math.sin(theta),0,sign*Math.cos(theta));
             ray.set(near.clone().add(view),view.negate());
             const [hit]=ray.intersectObjects(shell.children,true);
             // Only the two lowest corners enter the ND recess in profile.

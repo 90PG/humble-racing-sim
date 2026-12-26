@@ -8,6 +8,7 @@ import {ncHardTop} from './nc-hard-top.mjs';
 import {earlyDetachableTop} from './early-detachable-top.mjs';
 import {earlySoftTop} from './early-soft-top.mjs';
 import {ncDetachableTop} from './nc-detachable-top.mjs';
+import {s2000SoftTop,s2000DetachableTop} from './s2000-top.mjs';
 import {ncSoftTop} from './nc-soft-top.mjs';
 import {carCowl} from "./car-profiles.mjs";
 
@@ -310,7 +311,7 @@ function buildCockpitTub(parent,shape,trim){
   carFacets(parent,tub,trim);
 }
 
-function installDetachableTop(parent,cabin,fabric,build){
+function installDetachableTop(parent,cabin,fabric,build,folded){
   parent.softTop=fabric;
   parent.fitHardtop=on=>{
     if(on===!!parent.dht?.parent)return;
@@ -320,11 +321,13 @@ function installDetachableTop(parent,cabin,fabric,build){
         fabric.toggle();
         fabric.settle();
       }
+      if(folded)folded.visible=false;
       parent.softTop=undefined;
       parent.dht??=build();
       cabin.add(parent.dht);
     }else{
       cabin.remove(parent.dht);
+      if(folded)folded.visible=true;
       parent.softTop=fabric;
     }
   };
@@ -337,7 +340,7 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
   cabin.userData.hideInHoodView=true;
   parent.add(cabin);
   if(shape.mesh?.seat){
-    // ND 和 E46 敞篷的座椅与风挡随车身导出。ND 另有防滚架。
+    // AP1、ND 和 E46 敞篷的座椅与风挡随车身导出。
     const {mesh}=shape;
     carFacets(cabin,carMeshPart(mesh,'frame'),trim);
     const upholstery=trim.clone();
@@ -358,6 +361,12 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
     pane.name='Roadster curved windscreen';
     pane.castShadow=false;
     carSurfaceNormals(pane.geometry,0,mesh.glass,mesh.glassNormals);
+    if(shape.softTop&&mesh.folded){
+      const folded=carFacets(cabin,carMeshPart(mesh,'folded'),trim);
+      folded.name='AP1 folded hood';
+      installDetachableTop(parent,cabin,s2000SoftTop(cabin,glass,folded),
+        ()=>s2000DetachableTop(glass,roof),folded);
+    }
     return;
   }
   buildFramedWindscreen(cabin,shape,trim,glass,paint);

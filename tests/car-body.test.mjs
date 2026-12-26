@@ -43,7 +43,7 @@ test('CR-V and AP1 retain the complete body and factory wheel centres',()=>{
   const car=buildCar();
   for(const [id,faces,halfBase,frontTrack,rearTrack,frontRadius,rearRadius] of [
     ['crv',516,1.31,1.565,1.565,.36215,.36215],
-    ['s2000',898,1.2,1.47,1.51,.31595,.3157]
+    ['s2000',666,1.2,1.47,1.51,.31595,.3157]
   ]){
     const {shell,driver,wheels}=car.models[id];
     let tris=0;
