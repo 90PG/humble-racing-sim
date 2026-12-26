@@ -4,6 +4,11 @@ const bucket=(i,j)=>i*131072+j;
 const node=(x,z)=>x+','+z;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const mix=(a,b,t)=>a+(b-a)*t;
+// Measured LINZ 1 m DSM track-deck heights for rail bridges outside survey blocks
+// whose chords would otherwise drop to coarse water/ground endpoints. 904075303 is
+// the Wellington Interislander wharf rail bridge; values fit the clean main span
+// before the ferry linkspan/gantry returns (rail surface ~8.6 m, deck underside ~7.8 m).
+const NZ_RAIL_BRIDGE_DECKS={904075303:[8.65,8.35,90]};
 const smooth=t=>t*t*(3-2*t);
 
 // Retain only original OSM nodes nationwide. Expand curves and sample
@@ -67,7 +72,7 @@ function subdivide(source){
 
 function deck(road,environment){
   const {elevation,terrain,crossing}=environment;
-  const measured=elevation?.(road.id);
+  const measured=elevation?.(road.id)||NZ_RAIL_BRIDGE_DECKS[road.id];
   const a=road.points[0],b=road.points.at(-1);
   let low=terrain(a.x,a.z)+.12,high=terrain(b.x,b.z)+.12;
   const fit=measured?.[2]>=74&&Math.abs(measured[0]-low)<30&&Math.abs(measured[1]-high)<30;

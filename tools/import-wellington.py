@@ -13,6 +13,8 @@ from shapely.geometry import LineString, Point, Polygon, shape
 from shapely import transform
 from shapely.ops import polygonize, unary_union
 
+from rail_road_filter import drop_rail_road_feeders, rail_only_tags
+
 
 ROAD_LANES = {
     "motorway": 4, "trunk": 3, "primary": 3, "secondary": 2, "tertiary": 2,
@@ -179,6 +181,7 @@ class Extract(osmium.SimpleHandler):
         self.road_boundary = boundary.buffer(28)
         self.ramp_boundary = boundary.buffer(220)
         self.roads = []
+        self.rail_nodes = set()
         self.buildings = {}
         # 「建筑下穿」型隧道：只有这些段的 dip 可能是孤儿沟。山岭隧道头上是山体不是
         # 建筑，绝不能进孤儿判定，否则京蔚/南峪等上千条山隧道会被抹平贴进山坡。
@@ -202,7 +205,10 @@ class Extract(osmium.SimpleHandler):
             return
         if building:
             self.add_building(points, tags)
-        if kind not in ROAD_LANES or (tags.get("motorcar") or tags.get("motor_vehicle") or tags.get("vehicle") or tags.get("access")) in ("no", "private"):
+        rail_only = rail_only_tags(tags)
+        if rail_only:
+            self.rail_nodes.update(n.ref for n in way.nodes)
+        if rail_only or kind not in ROAD_LANES or (tags.get("motorcar") or tags.get("motor_vehicle") or tags.get("vehicle") or tags.get("access")) in ("no", "private"):
             return
         if any(tags.get(key) for key in ("construction", "proposed")) or tags.get("service") in ("driveway", "parking_aisle", "drive-through", "emergency_access"):
             return
@@ -429,6 +435,10 @@ def main():
                     break
         if not keep:
             entry[3] = 0
+    extract.roads, rail_dropped = drop_rail_road_feeders(
+        extract.roads, extract.rail_nodes, list(ROAD_LANES).index("service"))
+    if rail_dropped:
+        print(f"剔除铁路支路/孤岛引桥 {len(rail_dropped)} 段：{rail_dropped[:5]}")
     rows = connect_roads(extract.roads)
     if not rows:
         parser.error("选定区域没有可驾驶道路")

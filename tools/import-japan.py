@@ -34,6 +34,7 @@ from shapely.prepared import prep
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import pack_codec  # noqa: E402  RCPK 二进制容器（与 061-japan.js nationDecodePack 对齐）
+from rail_road_filter import drop_rail_road_feeders, rail_only_tags  # noqa: E402
 REGISTRY = None
 PROJ_STR = PROJECT = INVERSE = None
 EAST = NORTH = 0.0
@@ -269,6 +270,7 @@ class JapanExtract(osmium.SimpleHandler):
         self.skin_way_refs = skin_way_refs or set()  # SKPV multipolygon 关系成员线（pass A 收集）
         self.building_full = building_full           # 全量模式：建筑不做 19m 格去重
         self.roads = []
+        self.rail_nodes = set()
         self.buildings = {}
         self.buildings_all = []                      # 全量模式建筑（无格去重）
         self.skin_face_ways = []                     # (palette, points) 闭合面要素
@@ -288,10 +290,14 @@ class JapanExtract(osmium.SimpleHandler):
             self.collect_skin(way, tags, closed)
         building = closed and tags.get("building") not in (None, "no") and self.mode == "pref"
         kind = tags.get("highway", "").removesuffix("_link")
+        rail_only = rail_only_tags(tags)
+        if rail_only:
+            self.collect_rail_nodes(way)
         if self.mode == "trunk":
             wanted_road = kind in ROAD_LANES and list(ROAD_LANES).index(kind) in TRUNK_RANKS
         else:
             wanted_road = kind in ROAD_LANES
+        wanted_road = wanted_road and not rail_only
         poi_way = (closed and self.mode == "pref" and tags.get("name")
                    and (building or tags.get("leisure") or tags.get("amenity")
                         or tags.get("historic") or tags.get("man_made") or tags.get("railway") == "station"))
@@ -350,6 +356,16 @@ class JapanExtract(osmium.SimpleHandler):
             points = points[::-1]
             node_ids = node_ids[::-1]
         self.roads.append((way.id, label, width, height, rank, one_way, lanes, list(zip(node_ids, points))))
+
+    def collect_rail_nodes(self, way):
+        if len(way.nodes) < 2 or not all(n.location.valid() for n in way.nodes):
+            return
+        points = world_points(way.nodes)
+        x0, z0, x1, z1 = self.win_box.bounds
+        xs, zs = zip(*points)
+        if max(xs) < x0 or min(xs) > x1 or max(zs) < z0 or min(zs) > z1:
+            return
+        self.rail_nodes.update(n.ref for n in way.nodes)
 
     def add_building(self, points, tags):
         if self.building_full:
@@ -1082,6 +1098,10 @@ def run_trunk(args):
             continue
         districts.append([name, [round(v) for v in unary_union(keep).bounds],
                           [[round(v) for point in ring.exterior.coords for v in point] for ring in keep]])
+    service_rank = list(ROAD_LANES).index("service")
+    extractor.roads, rail_dropped = drop_rail_road_feeders(extractor.roads, extractor.rail_nodes, service_rank)
+    if rail_dropped:
+        print(f"  剔除铁路支路/孤岛引桥 {len(rail_dropped)} 段（如 {rail_dropped[:5]}）")
     rows = connect_roads(extractor.roads)
     sort_spatial(rows)
     names, flat = serialize_rows(rows)
@@ -1221,6 +1241,10 @@ def run_pref(args):
         print(f"  警告 区划覆盖与県界差 {drift*100:.1f}%（{len(districts)} 个市区町村）")
 
     print(f"  进度 区划 union 完成，connect_roads 中", flush=True)
+    service_rank = list(ROAD_LANES).index("service")
+    extractor.roads, rail_dropped = drop_rail_road_feeders(extractor.roads, extractor.rail_nodes, service_rank)
+    if rail_dropped:
+        print(f"  剔除铁路支路/孤岛引桥 {len(rail_dropped)} 段（如 {rail_dropped[:5]}）")
     rows = connect_roads(extractor.roads)
     if not rows:
         raise ValueError(f"{pref['name']} 没有可驾驶道路")
