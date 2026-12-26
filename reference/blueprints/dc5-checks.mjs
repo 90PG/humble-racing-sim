@@ -1,0 +1,253 @@
+// Run with <export directory> --raw to inspect Blender before integration,
+// then again without --raw to measure the assembled player model and wheels.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const {chromium}=createRequire(import.meta.url)('playwright');
+export async function checkDC5(id,base,config){
+  const [out,mode,priorPath]=process.argv.slice(2),raw=mode==='--raw';
+  const here=fileURLToPath(base),src=join(here,'../../../src');
+  const three=join(src,'vendor/three.js');
+  const T=new Function('window',readFileSync(three,'utf8')+';return window.THREE')({});
+  const group=new T.Group();
+  const ids={};
+  const comparisons={};
+  const triangles=mode==='--snapshot'?null:JSON.parse(readFileSync(join(out,id+'-mesh.json')));
+  const folder=join(out,'checks');
+  mkdirSync(folder,{recursive:true});
+  if(raw){
+    const colors={paint:0xfbf5df,frame:0xfbf5df,roof:0xfbf5df,housing:0xfbf5df,glass:0x34495b,
+      trim:0x212832,head:0xffffff,tail:0xe32032,mirror:0x667785,grille:0x0b1016,accent:0x212832,red:0xce2333,metal:0x939ea5};
+    const shell=new T.Group();
+    for(const [key,faces] of Object.entries(triangles)){
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2).map(n=>n/1000),3));
+      geo.computeVertexNormals();
+      const mat=new T.MeshStandardMaterial({color:colors[key],roughness:.55});
+      ids[key]=mat.uuid;
+      shell.add(new T.Mesh(geo,mat));
+    }
+    group.add(shell);
+  }else{
+    const {GameContext,CAR_SHAPES,CAR_ORDER}=await import('../../src/js/application/runtime.mjs');
+    const {bindThree}=await import('../../src/js/presentation/three-renderer/three-context.mjs');
+    const {createCarObject}=await import('../../src/js/presentation/three-renderer/car-object.mjs');
+    bindThree(T);
+    const game=new GameContext();
+    game.scene=new T.Scene();
+    const {CAR_SPECS,resetPowertrain,rimDesigns,wheelFace,applySpec}=game.simulation;
+    const {makeCar}=createCarObject({
+      game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+      carColorOf:(key,part)=>part==='rim'?(rimDesigns[wheelFace(CAR_SPECS[key],0)].color??CAR_SHAPES[key].rimColor):CAR_SPECS[key].paintColor,
+      contactShadow:()=>new T.Texture()
+    });
+    applySpec(id);
+    const {shell,wheelsGroup,paint,roof,rim}=makeCar(id,true).models[id];
+    Object.assign(ids,{paint:paint.uuid,roof:roof.uuid,rim:rim.uuid});
+    group.add(shell.clone(),wheelsGroup.clone());
+    group.updateMatrixWorld(true);
+    if(mode==='--snapshot'){
+      // Archive the old *assembled* geometry outside the game before a revision.
+      writeFileSync(join(out,id+'-reference.json'),JSON.stringify({model:group.toJSON(),ids}));
+      return;
+    }
+    const remaining=new Set(Object.keys(triangles));
+    let delta=0,count=0;
+    group.children[0].traverseVisible(node=>{
+      if(!node.isMesh)return;
+      const p=node.geometry.getAttribute('position');
+      const positions=[];
+      for(let i=0;i<p.count;i++)positions.push(...new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(node.matrixWorld).multiplyScalar(1000).toArray());
+      const matches=[];
+      for(const key of remaining){
+        const ref=triangles[key].flat(2);
+        if(ref.length!==positions.length)continue;
+        const diff=Math.max(...ref.map((v,i)=>Math.abs(v-positions[i])));
+        if(diff<.001)matches.push({key,diff});
+      }
+      assert.equal(matches.length,1,'unmatched part '+node.name);
+      remaining.delete(matches[0].key);
+      count+=p.count/3;
+      delta=Math.max(delta,matches[0].diff);
+    });
+    assert.equal(remaining.size,0,'missing groups '+[...remaining]);
+    assert.equal(wheelsGroup.children.length,4);
+    for(const {position:{x,y,z}} of wheelsGroup.children){
+      assert.ok(Math.abs(Math.abs(z)-1.285)<1e-5);
+      assert.ok(Math.abs(Math.abs(x)-.745)<1e-5);
+      assert.ok(Math.abs(y-CAR_SPECS[id].wheelFit.axles[z>0?0:1].radius)<1e-5);
+    }
+    console.log({count,deltaMm:delta});
+    if(id==='dc5fl'){
+      applySpec('dc5');
+      const early=makeCar('dc5',true).models.dc5,first=new T.Group();
+      first.add(early.shell.clone(),early.wheelsGroup.clone());
+      first.updateMatrixWorld(true);
+      comparisons.early={model:first.toJSON(),ids:{rim:early.rim.uuid,paint:early.paint.uuid,roof:early.roof.uuid}};
+    }
+    if(mode==='--before'){
+      const read=key=>JSON.parse(readFileSync(join(priorPath,key+'-reference.json')));
+      comparisons.before=read(id);
+      if(comparisons.early&&existsSync(join(priorPath,'dc5-reference.json')))comparisons.oldEarly=read('dc5');
+    }
+  }
+
+  const references=['front.png','rear.png','side.png','top.png','photos/front-white.jpg','photos/rear-white.jpg'];
+  const images=references.map(file=>'data:image/'+(file.endsWith('jpg')?'jpeg':'png')+';base64,'+
+    readFileSync(join(here,file),'base64'));
+  group.updateMatrixWorld(true);
+  const browser=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+  try{
+    const page=await browser.newPage();
+    await page.addScriptTag({path:three});
+    await page.evaluate(async({images,models})=>{
+      const T=window.THREE;
+      const refs=await Promise.all(images.map(async src=>{
+        const im=new Image();im.src=src;await im.decode();return im;
+      }));
+      const canvas=(w,h)=>{
+        const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
+      };
+      const cars={},coats=new Set();
+      for(const [key,{model,ids}] of Object.entries(models)){
+        const assembly=cars[key]=new T.ObjectLoader().parse(model);
+        assembly.traverse(({material:m})=>{
+          if(!m)return;
+          if([ids.paint,ids.roof,ids.frame,ids.housing].includes(m.uuid))coats.add(m);
+          if(ids.rim===m.uuid)m.onBeforeCompile=shader=>{
+            shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
+              'diffuseColor.rgb=vColor.rgb*mix(vec3(1.0),diffuseColor.rgb,vColor.a);');
+          };
+        });
+      }
+      const mask=cars.current.clone();
+      const tags=new Map();
+      mask.traverse(node=>{
+        if(!node.isMesh)return;
+        const key=node.material.color.getHex();
+        if(!tags.has(key))tags.set(key,new T.MeshBasicMaterial({color:new T.Color((tags.size+1)/64,0,0)}));
+        node.material=tags.get(key);
+      });
+      const render=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+      const masks=new T.WebGLRenderer({preserveDrawingBuffer:true,alpha:true});
+      masks.outputColorSpace=T.LinearSRGBColorSpace;
+      const dir=(yaw,pitch)=>new T.Vector3().setFromSphericalCoords(1,(90-pitch)*Math.PI/180,yaw*Math.PI/180);
+      const scene=new T.Scene(),key=new T.DirectionalLight(0xfff7ed,2.04);
+      scene.add(...Object.values(cars),new T.HemisphereLight(0xf0f7ff,0xe8dfd1,1.36),key);
+      const fill=new T.DirectionalLight(0xe3efff,1.25);
+      fill.position.set(-3,3,-4);
+      scene.add(fill);
+      const shade=canvas(256,256),radial=shade.createRadialGradient(128,128,0,128,128,128);
+      radial.addColorStop(0,'#111823aa');radial.addColorStop(.60,'#11182364');radial.addColorStop(1,'#11182300');
+      shade.fillStyle=radial;shade.fillRect(0,0,256,256);
+      const material=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade.canvas),transparent:true,depthWrite:false});
+      const shadow=new T.Group();
+      const patches=cars.current.children[1]?.children.map(({position:p})=>[p.x,p.z,.58,.91])??[];
+      for(const [x,z,w,h] of [[0,0,2.7,5.45],...patches]){
+        const patch=new T.Mesh(new T.PlaneGeometry(w,h),material);
+        patch.rotation.x=-Math.PI/2;patch.position.set(x,-.001,z);shadow.add(patch);
+      }
+      scene.add(shadow);
+
+      const trace=(cam,w,h)=>{
+        masks.setSize(w,h);
+        masks.render(mask,cam);
+        const c=canvas(w,h);
+        c.drawImage(masks.domElement,0,0);
+        const data=c.getImageData(0,0,w,h),edges=c.createImageData(w,h);
+        for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+          const i=4*(y*w+x);
+          if([4,-4,w*4,-w*4].some(j=>data.data[i]!==data.data[i+j]))edges.data.set([230,42,46,220],i);
+        }
+        c.putImageData(edges,0,0);
+        return c.canvas;
+      };
+      window.draw=({views,w,h,n=2,kind,labels,columns})=>{
+        const header=labels?53:0;
+        const c=canvas(n*w,Math.ceil(views.length/n)*(h+header));
+        c.fillStyle='#e7ebef';c.fillRect(0,0,c.canvas.width,c.canvas.height);
+        for(const [i,{yaw,pitch,scale,u,v,d,roll=0,crop,ref,aim,sun=34,color=0xfbf5df}] of views.entries()){
+          const row=Math.floor(i/n),x=i%n*w,y=row*(h+header)+header;
+          if(labels&&x===0){
+            c.fillStyle='#132332';c.fillRect(0,y-header,n*w,header);
+            c.fillStyle='#fc4a42';c.fillRect(0,y-header,9,header);
+            c.fillStyle='#fff';c.font='700 24px system-ui';c.fillText(labels[row],33,y-18);
+            c.fillStyle='#c7d1d9';c.font='600 17px system-ui';c.textAlign='right';
+            if(columns){
+              c.font='600 20px system-ui';
+              columns.forEach((label,col)=>c.fillText(label,(col+1)*w-28,y-19));
+            }else c.fillText('HONDA    /    INTEGRA TYPE R     ·     6MT',n*w-28,y-20);
+            c.textAlign='left';
+          }
+          const [left,top,width,height]=crop??[0,0,w,h];
+          const ratio=Math.min(w/width,h/height),W=Math.round(width*ratio),H=Math.round(height*ratio);
+          const X=x+(w-W)/2,Y=y+(h-H)/2;
+          const cx=((u??w/2)-left)*ratio,cy=((v??h/2)-top)*ratio,ppm=scale*ratio;
+          const centre=aim?new T.Vector3(...aim):ref<4?new T.Vector3():new T.Vector3(0,.69,0);
+          let cam;
+          if(d){
+            cam=new T.PerspectiveCamera(2*Math.atan(height/2/scale/d)*180/Math.PI,width/height,.01,60);
+            cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);
+          }else cam=new T.OrthographicCamera(-cx/ppm,(W-cx)/ppm,cy/ppm,-(H-cy)/ppm,.01,40);
+          cam.position.copy(centre).addScaledVector(dir(yaw,pitch),d??10);
+          if(pitch===90)cam.up.set(-1,0,0);
+          cam.lookAt(centre);
+          cam.rotateZ(roll*Math.PI/180);
+          if(kind==='trace'||kind==='photo'&&i%2===0){
+            c.drawImage(refs[ref],left,top,width,height,X,Y,W,H);
+            if(kind==='trace')c.drawImage(trace(cam,2*W,2*H),X,Y,W,H);
+          }else{
+            const selected=views[i].model??'current';
+            for(const [key,assembly] of Object.entries(cars))assembly.visible=key===selected;
+            shadow.visible=pitch>0&&pitch<60;
+            coats.forEach(m=>m.color.set(color));
+            key.position.copy(dir(sun,48));
+            render.setSize(2*W,2*H);
+            render.render(scene,cam);
+            c.drawImage(render.domElement,X,Y,W,H);
+          }
+        }
+        return c.canvas.toDataURL().split(',')[1];
+      };
+    },{images,models:{current:{model:group.toJSON(),ids},...comparisons}});
+    const save=async(name,opts)=>writeFileSync(join(folder,'model-'+name+'.png'),
+      Buffer.from(await page.evaluate(config=>window.draw(config),opts),'base64'));
+    const {studio,ends,profiles,blue}=config;
+    await save('ends',{kind:'trace',w:760,h:560,views:ends});
+    await save('profiles',{kind:'trace',n:1,w:1410,h:670,views:profiles});
+    await save('views',{w:745,h:375,views:[35,145,-35,-145].map((yaw,i)=>
+      ({yaw,pitch:i<2?8:16,scale:161,sun:yaw-41,color:i<2?0xfbf5df:blue}))});
+    await save('alignment',{kind:'trace',n:1,w:1080,h:580,views:studio});
+    await save('photo',{kind:'photo',w:860,h:462,views:studio.flatMap(view=>[view,view])});
+    // One camera and paint per column. Rows vary only by the assembled model.
+    const overview=[31,148].map(yaw=>({yaw,pitch:7,scale:160,sun:64,color:0xb63132}));
+    const details=[
+      {yaw:155,pitch:4,aim:[0,.485,-2.01],scale:362,sun:108,color:0xb63132},
+      {yaw:123,pitch:1,aim:[-.09,.42,-1.958],scale:382,sun:87,color:0xb63132}
+    ];
+    const pair=(model,views)=>[...views.map(v=>({...v,model})),...views];
+    if(comparisons.early){
+      await save('generations',{w:698,h:332,labels:['2001   /   LA-DC5     ·     1180 kg','2004   /   ABA-DC5     ·     1190 kg'],
+        views:pair('early',overview)});
+      await save('rear-detail',{w:720,h:256,labels:['2001    /    LA-DC5','2004    /    ABA-DC5'],
+        views:pair('early',details)});
+    }
+    if(comparisons.before){
+      const year=id==='dc5'?'2001    LA-DC5':'2004    ABA-DC5';
+      const labels=[year+'    /    BEFORE',year+'    /    AFTER'];
+      await save('revision',{w:698,h:332,labels,views:pair('before',overview)});
+      await save('rear-comparison',{w:720,h:256,labels,views:pair('before',details)});
+    }
+    if(comparisons.oldEarly){
+      await save('exhaust',{w:698,h:245,labels:['调整前','调整后'],columns:['2001    /    LA-DC5    前期','2004    /    ABA-DC5    后期'],
+        views:['oldEarly','before','early','current'].map(model=>({...details[0],model}))});
+    }
+    await save('lighting',{w:700,h:290,views:[51,127].flatMap(yaw=>[-60,42,165].map(sun=>
+      ({yaw,pitch:11,scale:143,sun,color:0x6993bf}))),n:3});
+  }finally{
+    await browser.close();
+  }
+}

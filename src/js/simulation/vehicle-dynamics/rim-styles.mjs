@@ -79,7 +79,11 @@ const factory={
   // Focus RS 19 英寸铸造轮，十组细双辐。
   focusrs:twins(10,[[.28,.043,.028],[.56,.062,.024],[.96,.091,.032]],{lip:.055,hub:.315,dish:.061}),
   prado14:pair(6,.197,.078,{lugs:6,hub:.418,lip:.12,dish:.103}),
-  dc5:blade(6,.094,.071,{lip:.082,hub:.333,ridge:.42,dish:.065}),
+  // Honda am_it0107040（前期制动剖面）、am_it0409007/008（后期整车）。17×7JJ，五组双辐。
+  dc5:twins(5,[[.26,.078,.084],[.42,.092,.061],[.70,.155,.043],[.946,.19,.048]],
+    {pcd:.1143,hub:.35,lip:.057,dish:.074,step:.024,cap:.146,emblem:'H'}),
+  dc5fl:twins(5,[[.27,.066,.075],[.43,.082,.057],[.69,.131,.046],[.944,.152,.066]],
+    {pcd:.1143,hub:.321,lip:.061,dish:.074,step:.026,cap:.112,emblem:'H'}),
   eg6:blade(6,.118,.086,{lugs:4,hub:.365,lip:.132,step:.041}),
   // RNN14 14×6J，四孔宽五辐。日产 Heritage 420 号量产车。
   gtir:spoke(5,[[.31,0,.229],[.51,0,.187],[.76,0,.158],[.92,0,.204]],
@@ -253,6 +257,8 @@ const factoryOptions={
   golf7r:[pair(5,.239,.047,{lip:.054,dish:.067,color:graphite}),blade(10,.064,.043,{ridge:.42,dish:.072}),mesh(5,.267,{lip:.083,color:black})],
   prado14:[blade(6,.152,.092,{lip:.142}),vents(12,.525,.143),pair(6,.17,.066,{bolts:24,lip:.155})],
   dc5:[blade(7,.098,.058,{color:white}),pair(5,.181,.044,{lip:.09}),blade(10,.064,.038,{color:graphite})],
+  dc5fl:[blade(7,.092,.061,{lip:.073,dish:.08,color:white}),blade(6,.106,.068,{ridge:.35,dish:.086,color:silver}),
+    blade(10,.059,.041,{lip:.079,dish:.063,color:graphite})],
   eg6:[blade(5,.125,.09,{lip:.13}),mesh(9,.324,{step:.063}),blade(8,.079,.067,{color:white})],
   gtir:[blade(5,.11,.08,{color:white}),blade(10,.066,.045),blade(6,.11,.072,{color:gold})],
   evo3:[blade(6,.106,.074,{color:white}),blade(12,.057,.038,{brace:.595}),blade(5,.115,.077,{lip:.138,color:gold})],

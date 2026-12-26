@@ -36,6 +36,18 @@ test('every playable vehicle has valid full and compact scales and all three liv
   }
 });
 
+test('both JDM DC5 clusters keep their bottom-zero dials and face colours at both HUD sizes',()=>{
+  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  for(const [id,colour] of [['dc5','#d2d4de'],['dc5fl','#f3ecdc']])for(const compact of [false,true]){
+    assert.equal(faces[id].layout,'twin');
+    const svg=draw(faces[id],CAR_SPECS[id],compact);
+    assert.match(svg,/data-reading="tach" data-start="-180" data-sweep="270" data-max="9000"/);
+    assert.match(svg,/data-reading="road" data-start="-180" data-sweep="270" data-max="180"/);
+    const discs=svg.match(new RegExp(`<circle [^>]*fill="${colour}" stroke="#bdd0da"`,'g'));
+    assert.equal(discs?.length,compact?2:4,id);
+  }
+});
+
 test('ND soft tops use the local speedometer and the central tach starts vertically',()=>{
   const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
   const ids=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];

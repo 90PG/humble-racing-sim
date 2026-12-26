@@ -78,6 +78,11 @@ async function run(width, height, lang) {
     url.search = new URLSearchParams({stage:'nz-wellington', lang, imagery:0, fast:1, traffic:'off', drive:'manual', car:'c6z06'});
     await page.goto(url.href, {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#boot.hidden', {state:'attached', timeout:80000});
+    const tab=mode=>page.locator('.home-mode-nav [data-home-mode="'+mode+'"]');
+    await click(tab('setup'));
+    await checkSummary();
+    await click(tab('garage'));
+    await click(page.locator('[data-hero="directory"]'));
     all = await page.evaluate(() => [...CAR_ORDER]);
     assert.ok(all.length > 0 && new Set(all).size === all.length);
     await result(home, all);
@@ -92,7 +97,6 @@ async function run(width, height, lang) {
     assert.equal(portraits.length, (await ids(home)).length);
     assert.equal(portraits.length, all.length-Object.values(CAR_FAMILIES).reduce((sum,f)=>sum+f.versions.length-1,0));
     assert.ok(portraits.every(n => n > 400 && n < 4000));
-    await checkSummary();
     await shot('initial');
     await click(group(home,'utility'));
     await result(home, ['pickup15','van20','hiace200','containertruck','bus','fv2653','fp1640','tractor','campervan','logtruck','stocktruck','milktruck']);
@@ -104,9 +108,9 @@ async function run(width, height, lang) {
     await click(toggle(home));
     await act(home,'drive','awd');
     await act(home,'body','suv');
-    await result(home,['sq7','x6mf96','prado14','broncoraptor','x7g07','f60jcw','utility16']);
+    await result(home,['sq7','x6mf96','prado14','broncoraptor','x7g07','f60jcw','utility16','crv']);
     await sort(home).selectOption('light');
-    await result(home,['f60jcw','utility16','prado14','broncoraptor','sq7','x6mf96','x7g07']);
+    await result(home,['crv','f60jcw','utility16','prado14','broncoraptor','sq7','x6mf96','x7g07']);
     await shot('filters');
     await click(toggle(home));
     await click(home.locator('[data-remove="body"]'));
@@ -138,6 +142,17 @@ async function run(width, height, lang) {
       assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
     }
     await shot('va');
+    await input(home).fill('DC5');
+    await result(home,['dc5','dc5fl']);
+    await open(home,'dc5',['dc5','dc5fl']);
+    for(const [id,year,mass,zh,en] of [['dc5',2001,1180,'前期','Pre-facelift'],['dc5fl',2004,1190,'后期','Facelift']]){
+      const info=await pick(id).textContent();
+      for(const text of [year,lang==='zh'?zh:en,'6MT','220 PS','206 N·m',mass+' kg'])assert.ok(info.includes(text),info);
+    }
+    await shot('dc5-variants');
+    await click(popup.locator('.variant-close'));
+    await input(home).fill(lang==='zh'?'DC5 后期':'DC5 facelift');
+    await result(home,['dc5fl']);
     const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
     await input(home).fill('MX5');
     await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht',...ndIds]);
@@ -267,15 +282,18 @@ async function run(width, height, lang) {
     await page.keyboard.press('Escape');
     await click(home.locator('[data-home-car="eg6"]'));
     assert.equal(await page.evaluate(() => settings.car), 'eg6');
+    await click(page.locator('[data-hero="directory"]'));
     await input(home).fill('MX5');
     await open(home,'nd',ndIds);
     await click(pick('nd215'));
     assert.equal(await page.evaluate(()=>settings.car),'nd215');
-    await checkSummary();
+    await click(page.locator('[data-hero="directory"]'));
     await open(home,'nd',ndIds);
     assert.equal(await focusId(),'nd215');
     await shot('nd-selected');
     await page.keyboard.press('Escape');
+    await click(tab('setup'));
+    await checkSummary();
     await click(page.locator('#home-start'));
     await page.waitForFunction(() => !$('menu').classList.contains('open') && game.car.spec.id === 'nd215', null, {timeout:60000});
     await page.keyboard.down('ArrowUp');

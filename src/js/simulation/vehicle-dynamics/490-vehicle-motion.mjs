@@ -270,7 +270,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // rideDrop（545：避震硬件档 + 细调离地）把安装位抬高 → 弹簧平衡把车身压低同样一段 → 质心真实下移
     //（静平衡 rb.p[1] = cgHeight − rideDrop，ensureRb 的出生高度同口径，复位无瞬态）
     const mountRadius=sp.bike?0:sp.wheelFit?.baseRadius??sp.wheelR;
-    const mountY=mountRadius-sp.cgHeight+(sp.rideDrop||0),travel=sp.travel||.12;
+    const mountY=mountRadius-sp.cgHeight+(sp.rideDrop||0),frontTravel=sp.travel||.12,rearTravel=sp.rearTravel??frontTravel;
     // 有独立惯量标定时，先按轮圈与轮胎修正轮端惯量，再逐步加入折算到轮端的发动机惯量。
     // 其余车沿用按整备质量缩放的单轮等效惯量（车轮、制动盘、半轴与传动反射合计）。
     const wheelI=sp.wheelInertia??5*massRatio;
@@ -366,6 +366,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         gnds.push(gnd);
         const gap=(wheels[wi].front?sagF:sagR)+mountRadius+delta-(rb.p[1]+rs[1])+gnd.h; // 带符号几何穿透（<0 = 离地）
         // 车轮朝上时，向世界下方的射线不能代表悬挂接地。
+        const travel=wheels[wi].front?frontTravel:rearTravel;
         const comp=up[1]>0?clamp(gap,0,travel):0;
         rb.travel[wi]=comp;
         // 阻尼用真实压缩速率 d(comp)/dt（含穿过全伸展前的接近过程），不是安装点的世界竖直速度：
@@ -394,6 +395,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
           (.48*rate+.52*clamp(rate,-sp.damperKnee,sp.damperKnee)):dmp*rate;
         let f=spr*rb.travel[wi]+damping;
         if(sp.assembly)f+=bushPreload(sp.assembly,wi,rb.travel[wi]);
+        const travel=isFront?frontTravel:rearTravel;
         const over=rb.travel[wi]-travel*.78; // 缓冲块：行程末端渐进刚度 [估计]
         if(over>0)f+=spr*5*over*over/(travel*.22);
         const j=wi%2===0?wi+1:wi-1; // 同轴对轮 ARB：抵抗压缩差（纯滚转力矩，不增减总载荷），rollF 分配前后 [估计 ARB=35% 弹簧刚度]

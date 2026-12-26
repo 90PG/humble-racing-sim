@@ -21,7 +21,8 @@ const VEHICLE_FACES={
   e82135i:      {layout:'twin',speed:280,tach:8,accent:'#ff9150',ink:'#ffb16b',ring:'steel',flip:true,start:-125},
   e87120i:      {layout:'twin',speed:260,tach:8,accent:'#ff9852',ink:'#ffab69',needle:'#ffa26d',flip:true,start:-125},
   cl7:          {layout:'triple',speed:180,tach:9,accent:'#ff6065',needle:'#ff4a48',ring:'steel'},
-  dc5:          {layout:'triple',speed:180,tach:9,accent:'#ff6757',needle:'#ffe6c5',ink:'#ff9774',italic:true},
+  dc5:          {layout:'twin',speed:180,tach:9,accent:'#ee5743',needle:'#da3a24',ring:'steel',dialFace:'#d2d4de'},
+  dc5fl:        {layout:'twin',speed:180,tach:9,accent:'#e64d44',needle:'#d31f2b',ring:'steel',dialFace:'#f3ecdc'},
   eg6:          {layout:'twin',speed:180,tach:9,accent:'#ffb068',needle:'#f47743',ink:'#ffdbac',start:-119},
   r53:          {layout:'ivory',speed:250,tach:8,accent:'#f88048',needle:'#ff5c35',flip:true},
   nb1:          {layout:'twin',speed:180,tach:8,accent:'#abdda7',needle:'#f36245',ink:'#f5f7e5'},
@@ -185,6 +186,16 @@ function vehicleInstrumentFace(face,spec,compact=false){
   }
 
   function paired(){
+    if(face.dialFace){
+      // JDM LA/ABA-DC5. The two auxiliary pods carry our live readouts
+      // in place of the factory coolant temperature and fuel needles.
+      const opts={start:-180,end:90,base:face.dialFace,fg:dark,units:false};
+      return dial('tach',118,60,56,opts)+dial('road',242,60,56,opts)+
+        text(118,45,8,'×1000 r/min',dark)+text(242,45,9,'km/h',dark)+
+        disc(32,97,29,face.dialFace,sub,2)+disc(328,97,29,face.dialFace,sub,2)+
+        number('rpm',32,98,18,dark)+text(32,111,10,'RPM',dark)+
+        velocity(328,98,24,dark)+gear(180,108,25,face.dialFace);
+    }
     const diesel=layout==='diesel'||layout==='shogun';
     const c6=layout==='corvette';
     const opts=c6?{start:-139,end:104}:diesel?{start:-123,ring:'steel'}:{};
@@ -388,6 +399,11 @@ function vehicleInstrumentFace(face,spec,compact=false){
       s+=disc(105,40,38,light?accent:dark,light?dark:track,2);
       if(!light)s+=progress('power',d,accent,4,1)+progress('charge',regen,'#80e3ae',4,1);
       return s+gear(34,40,23,gColor)+kmh(105,45,32)+shortRev(174,40,fg);
+    }
+    if(face.dialFace){
+      const opts={start:-180,end:90,base:face.dialFace,fg:dark,units:false};
+      return s+dial('tach',37,40,34,opts)+dial('road',173,40,34,opts)+
+        kmh(105,27,30)+gear(85,56,16,face.dialFace)+shortRev(119,57,ink);
     }
     const instrument=(x,kind,r)=>{
       const rpm=kind==='tach',limit=rpm?tach:speed;

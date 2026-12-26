@@ -49,10 +49,15 @@ try{
             fp.push(desc(o)+' g '+[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].map(r).join(','));
           });
         }
+        // On an integrated spoiler the factory and bare versions both
+        // have no separate wing object. Compare the actual painted shell.
+        const skin=CAR_SHAPES[id].wingFit?.barePanel&&m.shell.children[0].geometry;
+        if(skin)fp.push('panel '+skin.attributes.position.count);
         fp.sort();
         let shown=0;
         if(spinInner)spinInner.traverse(o=>{if(o.geometry&&uuids.has(o.geometry.uuid))shown++});
-        return {fp:fp.join(';'),shown,over:panel.scrollWidth-panel.clientWidth,
+        return {fp:fp.join(';'),shown,panelVisible:!skin||!!spinInner?.getObjectByProperty('geometry',skin),
+          over:panel.scrollWidth-panel.clientWidth,
           attached:!!m.wing&&m.wing.parent===m.shell,remove:!document.querySelector('[data-wing-remove]').disabled,
           reset:!document.querySelector('[data-wing-reset]').disabled,saved:settings.appearance[id]?.wing??'factory',
           live:!!spinRenderer&&!canvas.hidden&&!spinDirty};
@@ -60,8 +65,9 @@ try{
       assert.ok(result.over<=1,[width,id,style,result.over].join(' '));
       assert.equal(result.saved,style);
       assert.ok(result.live,id+' '+style+' live preview off');
+      assert.ok(result.panelVisible,id+' '+style+' panel in live preview');
       const factoryPart=id==='gt86'||id==='gtir'||id==='fd2';
-      const moulded=id==='dc5'||id==='ek9';
+      const moulded=id==='dc5'||id==='dc5fl'||id==='ek9';
       assert.equal(result.attached,style!=='none'&&(style!=='factory'||factoryPart));
       assert.equal(result.shown>0,result.attached,id+' '+style+' wing in live preview');
       assert.equal(result.remove,result.attached||(style==='factory'&&moulded));
@@ -116,12 +122,12 @@ try{
           await click('[data-wing-reset]');
           assert.ok(await check(id,'factory')===stock);
         }
-        for(const id of ['dc5','ek9','gtir','fd2']){
+        for(const id of ['dc5','dc5fl','ek9','gtir','fd2']){
           await open(id);
           const stock=await check(id,'factory');
           await click('[data-wing-remove]');
           assert.ok(await check(id,'none')!==stock);
-          if(id==='dc5'||id==='fd2'){
+          if(id==='dc5'||id==='dc5fl'||id==='fd2'){
             await choose('gt');
             await check(id,'gt');
           }else assert.equal(await page.locator('#wing-styles [data-wing-style]').count(),2);

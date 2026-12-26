@@ -47,6 +47,7 @@ export const CAR_CATALOG = {
   focusrs:     model('street', 'ford',        'hatch',    'turbo'),
   prado14:     model('rally',  'toyota',      'suv',      'na'),
   dc5:         model('street', 'honda',       'coupe',    'na'),
+  dc5fl:       model('street', 'honda',       'coupe',    'na'),
   eg6:         model('street', 'honda',       'hatch',    'na'),
   gtir:        model('rally',  'nissan',  'hatch',    'turbo'),
   evo3:        model('rally',  'mitsubishi',  'sedan',    'turbo'),
@@ -130,6 +131,9 @@ export const CAR_CATALOG = {
 export const CAR_FAMILIES = {
   ep3: {cover:'ep3', versions:[
     ['ep3','EP3',2001,'6MT','jp'], ['ep3fl','EP3 FL',2004,'6MT','jp'],
+  ]},
+  dc5: {cover:'dc5', versions:[
+    ['dc5','LA-DC5',2001,'6MT','jp'], ['dc5fl','ABA-DC5',2004,'6MT','jp'],
   ]},
   na: {cover:'na6', versions:[
     ['na6','NA6 1.6',1989,'5MT','jp'], ['na8','NA8 1.8 Spec V',1993,'5MT','jp'],

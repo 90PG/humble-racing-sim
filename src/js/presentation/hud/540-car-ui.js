@@ -26,6 +26,10 @@ function selectCamera(mode){
   syncChoice('camera',mode);
   game.race.message(t(mode===0?'view.cam.chase':game.car.spec.bicycle?'mtb.handlebar':'view.cam.hood'),1.1);
 }
+function suspensionTravelMm(sp){
+  const front=Math.round((sp.travel||.12)*1000);
+  return sp.rearTravel?front+' / '+Math.round(sp.rearTravel*1000):front;
+}
 function renderSpecSheets(){
   if(!$('car-spec'))return;
   const sp=game.car?.spec||CAR_SPECS[settings.car],pk=specPeaks(sp);
@@ -69,7 +73,7 @@ function renderSpecSheets(){
     row(t('carSpec.weightDist'),frontWeight+' : '+(100-frontWeight)),
     row(t('carSpec.suspK'),Math.round(sp.suspK/1000)+' kN/m'),
     row(t('carSpec.suspD'),(sp.suspD/1000).toFixed(1)+' kN·s/m'),
-    row(t('carSpec.travel'),Math.round((sp.travel||.12)*1000)+' mm'),
+    row(t(sp.rearTravel?'carSpec.axleTravel':'carSpec.travel'),suspensionTravelMm(sp)+' mm'),
     row(t('carSpec.peakTorque'),pk.tQ+' N·m @ '+pk.tR+' rpm'+(sp.electric?t('carSpec.dualMotorNote'):'')),
     row(t('carSpec.peakPower'),pk.pKw+' kW · '+pk.ps+' PS @ '+pk.pR+' rpm'+(sp.burstCapacity?t('carSpec.burstNote'):'')),
     ...(sp.burstCapacity?[row(t('carSpec.cruisePower'),sp.cruisePower/1000+' kW')]:[]),

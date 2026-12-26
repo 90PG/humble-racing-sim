@@ -142,6 +142,7 @@ export function createTuning(context, { CAR_SPECS }){
     // 绞牙套件替换原厂避震器，短簧保留原厂阻尼曲线。
     if(base.damperKnee)sp.damperKnee=s>=2?0:base.damperKnee;
     sp.travel=(base.travel||.12)*ST.T[s]; // 行程：短簧/赛避震行程更短（缓冲块更早接管）
+    if(base.rearTravel!=null)sp.rearTravel=base.rearTravel*ST.T[s];
     // 每轴细调（s2 绞牙解锁，030 合法域；默认 1 时与整轴值逐位一致，490 里 ?? 回退兜住未应用路径）
     sp.suspKF=sp.suspK*g.suspF;sp.suspKR=sp.suspK*g.suspR;
     sp.suspDF=sp.suspD*g.dampF;sp.suspDR=sp.suspD*g.dampR;

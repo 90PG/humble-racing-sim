@@ -3,6 +3,12 @@
 // Hex values are display-space approximations, not manufacturer-supplied digital paint values.
 const paint=(id,en,zh,hex,press=false)=>({id,name:{en,zh},hex,press});
 const model=(source,options)=>({source,options});
+const dc5Paints=()=>[
+  paint('championship-white','Championship White','冠军白','#fbf5df',true),
+  paint('milano-red','Milano Red','米兰红','#b63132'),
+  paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),
+  paint('satin-silver','Satin Silver Metallic','缎面银','#b7c0c5'),
+];
 const BMW_E46='https://www.edmunds.com/bmw/3-series/2002/st-100003669/features-specs/';
 const e46Paints=(main,sport)=>model(BMW_E46,[
   paint('alpine-white','Alpine White III','阿尔卑斯白','#e9eae7'),
@@ -368,10 +374,12 @@ export const CAR_PAINTS={
     paint('arctic-blue','Arctic Blue Pearl','北极蓝珍珠','#386888',true),
   ]),
   dc5:model('https://www.carsensor.net/catalog/honda/integra_r/F002/M001G001/',[
-    paint('championship-white','Championship White','冠军白','#fbf5df',true),
-    paint('milano-red','Milano Red','米兰红','#b63132'),
-    paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),
-    paint('satin-silver','Satin Silver Metallic','缎面银','#b7c0c5'),
+    ...dc5Paints(),
+    paint('arctic-blue','Arctic Blue Pearl','北极蓝珍珠','#285494'),
+  ]),
+  dc5fl:model('https://global.honda/jp/news/2004/4040916-integra.html',[
+    ...dc5Paints(),
+    paint('vivid-blue','Vivid Blue Pearl','鲜蓝珍珠','#23569a'),
   ]),
   eg6:model('https://www.goo-net-exchange.com/catalog/HONDA__CIVIC/',[
     paint('captiva-blue','Captiva Blue Pearl','卡普蒂瓦蓝珍珠','#168b94',true),

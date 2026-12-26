@@ -1,43 +1,73 @@
-# Honda Integra Type R DC5 2001 6MT
+# Honda Integra Type R DC5 前期 · 2001 年 7 月
 
-`dc5` · 2001 年 7 月日本市场前期 LA-DC5 · 双侧门、掀背尾门 · K20A、前驱、六速手动
+车库搜索 `DC5`，选择 `2001 前期`。这台 `dc5` 对应日规 LA-DC5 三门 Type R，带空调、原厂高尾翼和 6MT。与同卡片的 [2004 后期 ABA-DC5](../Honda-Integra-DC5-2004/README.md) 分别保存漆色、轮圈、尾翼、升级和调校。
 
-[四角视图](checks/model-oblique.png) · [实车与重建前后对照](checks/model-comparison.png) · [Blender 工程](docs/DC5.blend) · [建模与导出脚本](docs/model.py) · [车型索引](../README.md)
+[同机位整车对照](../Honda-Integra-DC5-2004/checks/model-generations.png) · [前后期尾管与后杠](../Honda-Integra-DC5-2004/checks/model-exhaust.png) · [前期重建前后](checks/model-revision.png) · [Blender 工程](docs/DC5.blend)
 
-![2001 年日规 DC5 的游戏装配网格，原厂漆色](checks/model-oblique.png)
+![前期白车和北极蓝车的四角视图](checks/model-views.png)
 
-## 版本和尺寸
+## 原厂数据与游戏取值
 
-年款、尺寸和轮组取自 [Carsensor 日规 Type R 目录](https://www.carsensor.net/catalog/honda/integra_r/F002/M001G001/)，前期外形按目录照片和 2001 年实车核对。[车辆设计规范](../../车辆设计规范.md)另列本田发布资料。游戏沿用原有动力、轮组选择与车漆。
+以本田 [2001 年 7 月 2 日发布资料](https://global.honda/jp/news/2001/4010702-integra.html)、[日规规格表](https://www.honda.co.jp/factbook/auto/INTEGRA/200107/13.html)、[装备表](https://www.honda.co.jp/factbook/auto/INTEGRA/200107/12.html) 和 [Type R 发动机资料](https://www.honda.co.jp/factbook/auto/INTEGRA/200107/06.html) 为准。下表采用 Type R 栏，避开同页的 iS 车型。
 
-长 × 宽 × 高 | 轴距 | 前 / 后轮距 | 前后轮胎 | 轮辋
---- | --- | --- | --- | ---
-4390 × 1730 × 1390 mm | 2570 mm | 1490 / 1490 mm | 215/45 R17 | 7J
+| 项目 | LA-DC5 Type R |
+| --- | --- |
+| 长 × 宽 × 高 | 4385 × 1725 × 1385 mm，宽度不含后视镜 |
+| 轴距、前 / 后轮距 | 2570 mm，1490 / 1490 mm |
+| 整备质量 | 1180 kg，未装空调的版本为 1170 kg |
+| 最低离地间隙、最小转弯半径 | 130 mm、5.7 m |
+| 发动机 | K20A 自然吸气直列四缸，1998 cm³，缸径 × 行程 86 × 86 mm，压缩比 11.5∶1 |
+| 峰值输出 | 162 kW（220 PS）/ 8000 rpm，206 N·m / 7000 rpm |
+| 传动 | 前驱、螺旋齿限滑差速器、6MT，终传 4.764 |
+| 一至六挡、倒挡 | 3.266 / 2.130 / 1.517 / 1.212 / 0.972 / 0.780，倒挡 3.583 |
+| 轮胎、轮圈 | 四轮 215/45 ZR17，17 × 7JJ，白色双五辐 |
+| 底盘 | 前麦弗逊、后双叉臂，前轮 Brembo 红色四活塞卡钳 |
 
-车宽不含外后视镜。游戏以地面上的两轴中点为原点，车头朝 +Z，+Y 向上，+X 为车辆左侧。四轮中心横向在 ±745 mm，前后轴纵向在 ±1285 mm。按侧视图的轮心和两端最凸点估计前悬 925 mm、后悬 895 mm，按目录车长闭合。前后杠最外点分别在 +2210、−2180 mm。前后悬为近似取点，目录未单列。
+前后期的车长、车宽和车高一致。早期目录以厘米取整，曾使前期三项尺寸各多出 5 mm。两款均按带空调的规格计算，前期比后期轻 10 kg。
 
-## 共用线稿与标定
+- **发动机。** 对照本田的[性能曲线 054](docs/engine-am_it0107054.eps)和[六挡车速及扭矩图 063](docs/engine-am_it0107063.eps)，对 1000 至 8400 rpm 的输出取样。2000、4000、6000 rpm 处约为 175、185、200 N·m。7000 rpm 按公布的扭矩峰值定标，8000 rpm 按 162 kW 反推约 193.15 N·m。两款车在游戏里共用这组读图值。900 rpm 怠速点和 8400 rpm 红线以外的曲线为模拟延伸，按游戏通用逻辑在 8400 至 8600 rpm 间逐步断油。
+- **操控。** 180 km/h 限速、前后悬架各 117 mm 的压缩行程、差速器锁止参数和转向响应采用游戏设定。改款的后悬行程和转向响应单独设置。130 mm 为整车最低离地间隙，外侧裙边按图取 148 mm。
+- **仪表和漆色。** [金属色四连表](photos/cluster.jpg)左转速、右车速，表底起针，量程分别为 9000 rpm、180 km/h。两侧小表改示实时转速和车速，窄屏保留双主表。[日规配色](https://www.carsensor.net/catalog/honda/integra_r/F002/M001G001/)有冠军白、米兰红、夜鹰黑珍珠、缎面银和北极蓝珍珠。游戏按照片估色，后期的蓝色为鲜蓝珍珠。
 
-使用 [The-Blueprints 7590](https://www.the-blueprints.com/vectordrawings/show/7590/honda_integra_dc5/) 的 [2002 DC5 三门车原图](source-7590.jpg)（[图片来源](https://www.the-blueprints.com/modules/vectordrawings/preview-wm/honda_integra_dc5_2002.jpg)）。侧视每侧一只长门把手，门缝止于 B 柱，后侧窗下没有独立的后门开口。俯视两侧各一个门把手。正、后视来自同张整车图，车顶与车肩同宽度基准，左右镜位与侧视一致。
+## 四视图与定标
 
-共用图标注 4374 × 1725 × 1394 mm、轴距 2570 mm。侧视轮心间约 448 px，整车约 754 px，两者之比约 0.594，图注比例约 0.588。轮心和笔画有数像素误差。按轴距等比标定后保留车长差，采用日规尺寸。前后视按车宽分别对齐后反向比较，车顶离地均约 240 px，镜间约 340 px，两侧轮胎接地齐平，外缘约在中线左右 147 px 处。俯视车身宽约 298 px，左右外缘和轮拱收分对称。四图无明显平行线汇聚，适用于车身比例、窗沿、灯角和车肩的取点。
+本田 [2001 年 Integra 新闻图片库](https://global.honda/jp/news/2001/4010702-integra/image_download.html) 的 Type R 四面图编号为 `am_it0107074` 至 `077`。用 Ghostscript 的 `-dEPSCrop -sDEVICE=pnggray -r432 -dGraphicsAlphaBits=4 -dTextAlphaBits=4` 生成底图。图像左上角为原点，u 向右、v 向下。侧视和俯视的车头均朝左。
 
-共用图有小尾翼、天窗、五辐轮面和不同的下包围。Type R 的高尾翼、前唇、进气口、侧裙、后杠下缘、牌照和单侧排气位置另按下方日规实车校正。游戏保留原厂 A 六辐轮面，前格栅与尾门中央采用无字红标，省略天窗、门把手与灯内分色。侧窗按[设计规范](../../车辆设计规范.md)连成整片。
+| 原图 | 底图 | 标定位置（像素） | 像素 / mm |
+| --- | --- | --- | --- |
+| [074](source-am_it0107074.eps) | [正视](front.png) | 车身中线 u = 837，地面 v = 963.5 | 1214 / 1725 |
+| [075](source-am_it0107075.eps) | [俯视](top.png) | 车头 u = 2，车身中线 v = 723 | 3188 / 4385 |
+| [076](source-am_it0107076.eps) | [侧视](side.png) | 前后轮心 u = 733、2548，地面 v = 1192 | 1815 / 2570 |
+| [077](source-am_it0107077.eps) | [后视](rear.png) | 车身中线 u = 1030，地面 v = 1429.5 | 1804 / 1725 |
 
-原图为 1280 × 905 px。下表裁框为原图左、上、右、下边界，右和下不含在内。基准为分图处理后的像素坐标，左上为原点，向右、向下为正。只做裁切、镜像或整图旋转，各视角独立等比缩放。
+建模使用毫米。地面上两轴中点为原点，X 向车左，Y 向上，Z 向前，轮心横向 ±745、纵向 ±1285。侧视图的胎底略低于地面标线，按地面线确定车高。以轴距定标的侧视轮廓比标注全长多约 37 mm，长向轮廓以标注的 4385 mm 和俯视图为准。前、后悬估为 925 / 890 mm，车头 Z = 2210，车尾 Z = −2175。车身最宽处半宽 862.5 mm，镜壳外缘约 984 mm。
 
-视图 | 裁框 | 处理 | 基准 (u, v) | 标定
---- | --- | --- | --- | ---
-[正](front.png) | 862, 58, 1252, 369 | 原向 | 194.5, 273 | 车宽 300 px / 1730 mm
-[侧](side.png) | 44, 57, 844, 395 | 水平镜像 | 402, 274 | 轴距 448 px / 2570 mm
-[后](rear.png) | 860, 474, 1250, 785 | 原向 | 194.5, 275 | 车宽 300 px / 1730 mm
-[俯](top.png) | 44, 430, 844, 830 | 旋转 180° | 403.573, 200 | 全长 753 px / 4390 mm
+[俯视与侧视叠线](checks/model-profiles.png)排除轮胎和镜壳后，在距前端 50 至 750 mm 的 10 个截面、轴间 5 个截面和距后端 100 至 800 mm 的 8 个截面比较车漆外沿。最大半宽差约 14 mm，位于 Z = −1675 mm。[前后投影](checks/model-ends.png)按两张图各自的车宽标定，用侧面图检查灯角延伸的深度。前后风挡在中线和距中线 400 mm 处分别取样。
 
-侧视原图后、前轮心横坐标约 218、666 px，地面纵坐标 331 px。镜像后前轮在左。俯视无轴心标注，按前杠起点 24.5 px 加上 2210 × 753 / 4390 px 定两轴中点。俯视和侧视均朝左，图内尺寸字样随图一起翻转。
+## 造型与验收
 
-原有 [2002 GT 改装图](source-7512.gif)（[GetOutlines](https://getoutlines.com/blueprints/7512/2002-honda-integra-iv-dc5-type-r-gt-coupe-blueprints)）和 [Acura RSX Type-S 改装图](source-acura-rsx-type-s.gif)（[Drawing Database](https://drawingdatabase.com/wp-content/uploads/2015/11/acura-rsx-type-s.gif)）只作版本辨识。两份的空力套件、轮拱和轮面有改动，未用于标定或叠图。
+- **前脸和车尾。** 前后灯保留早期双弧下沿，每侧灯罩连成一片。前脸保留浅 V 形中网和圆角侧进气口。后杠采用同色漆，牌照下方无横饰条。尾翼两只支座与尾门共边，改翼时封回支座处的开口。两侧各有一扇长门，后侧窗按[项目规范](../../车辆设计规范.md)与门窗连成一片。
+- **排气。** 根据[后视图](rear.png)、[消声器图](photos/exhaust.jpg)和[后侧照片](photos/rear-white.jpg)，右侧单出尾管取外径 92 mm，内径 81 mm，内口后退 3 mm。薄边和弧形让位与后期共用，中心横向距车身中线 436 mm、离地 260 mm。这些局部尺寸是建模近似值。[调整前后](checks/model-rear-comparison.png)和[前后期近照](../Honda-Integra-DC5-2004/checks/model-rear-detail.png)采用相同的米兰红车漆。
+- **模型。** [Blender 文件](docs/DC5.blend)内嵌四张底图。[三角面数据](docs/dc5-mesh.json)与[游戏网格](../../../src/js/simulation/vehicle-dynamics/dc5-mesh.mjs)同源。共 1026 个三角面，不含四轮。扣除贴面的格栅、牌照和红标后，含尾管的车壳为 976 个三角面，1464 条边各连接两个面。脚本检查闭合、表面朝向和面片相交。装车后逐组对比，顶点坐标最大差异小于 0.001 mm。
+- **核对图。** [实车与模型](checks/model-photo.png) · [实车叠线](checks/model-alignment.png) · [多角度光照](checks/model-lighting.png)。实车机位按轮心、灯角和轮廓拟合，目标位于轴距中点上方 0.69 m。车身尺寸以图纸与规格表为准。
+
+| 实装材质 | 三角面数 |
+| --- | --- |
+| 车漆（含原厂翼）、车顶 | 508、20 |
+| 前灯、尾灯 | 50、42 |
+| 暗色内衬及底板、窗框、玻璃 | 158、60、60 |
+| 镜面、镜壳 | 12、14 |
+| 中网、进气口和尾管内口 | 48 |
+| 牌照、红标、金属排气 | 6、4、44 |
+
+| 照片 | 水平角 | 俯仰 | 滚转 | 距目标 | 目标像素 (u, v) | 目标平面比例 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 白车前侧 001 | 38.19° | 3.25° | −0.87° | 11.693 m | 946.20, 599.72 | 412.01 px/m |
+| 白车后侧 002 | 131.53° | 2.60° | −0.43° | 11.010 m | 803.62, 680.15 | 377.52 px/m |
 
 ## 日规照片
+
+[白车前侧 001](photos/front-white.jpg)、[白车后侧 002](photos/rear-white.jpg)、[仪表 004](photos/cluster.jpg)、[北极蓝 018](photos/arctic-blue.jpg)、[消声器 039](photos/exhaust.jpg)、[前轮与制动剖面 040](photos/front-wheel.jpg)、[头灯与制动细节 042](photos/headlamp.jpg) 均出自本田图片库，编号为 `am_it0107` 后的三位数。
 
 目录照用于核对原厂包围、尾翼与灯组。环车照取自 [Carsensor 2001 年白色 Type R 实车 AU7582997319](https://www.carsensor.net/usedcar/detail/AU7582997319/index.html)，左右侧均只见一扇长门和固定后侧窗。实车照片有透视，展示牌、车贴及可能更换的附件不作为尺寸依据。照片和线稿仅供本地建模。
 
@@ -54,35 +84,23 @@
 左后 | [rear-left-2001-jp](photos/rear-left-2001-jp.jpg) | [Carsensor 原图](https://ccsrpcml.carsensor.net/CSphoto/ml/097/000/U00055097000/U00055097000_6_002.jpg)
 右侧 | [side-right-2001-jp](photos/side-right-2001-jp.jpg) | [Carsensor 原图](https://ccsrpcml.carsensor.net/CSphoto/ml/097/000/U00055097000/U00055097000_7_002.jpg)
 
-## 造型和游戏复核
+原有 [The-Blueprints 7590](https://www.the-blueprints.com/vectordrawings/show/7590/honda_integra_dc5/) 的 [2002 年公用图](source-7590.jpg)、[2002 GT 改装图](source-7512.gif)和 [Acura RSX Type-S 改装图](source-acura-rsx-type-s.gif)仅留作版本辨识。现行的四视图、标定和叠图均使用本田 2001 年 Type R 原图。
 
-前灯下沿的两道弧、浅 V 形中网与前唇各有独立折线。车肩从前轮拱延伸到后灯眉，侧窗后端逐折收圆。尾灯与后翼子板共用边线，尾门斜面直接接入两侧尾翼支座，牌照贴在后杠中央。每侧前后灯各一块色面。玻璃只在同一窗面内平均法线，其余各面独立着色。
+## 本地复核
 
-[同机位对照图](checks/model-comparison.png)中，左列为实车，中、右列为重建前后游戏装配网格。灰蓝色方便检查折面，原厂色见[游戏网格斜视](checks/model-oblique.png)。下表叠图以棕色表示共用线稿、蓝色表示游戏外轮廓、主要折边和材质边界。每组使用相同机位、标尺和基准点，包括游戏实际装配的轮胎。
+实际车库截图使用米兰红、原厂轮圈和原厂高尾翼。见[正后方](checks/garage-straight.png)与[斜后方](checks/garage-rear.png)。
 
-角度 | 重建前 | 重建后 | 游戏正投影
---- | --- | --- | ---
-正视 | [原叠图](checks/overlay-before-front.png) | [新叠图](checks/overlay-after-front.png) | [模型](checks/model-front.png)
-侧视 | [原叠图](checks/overlay-before-side.png) | [新叠图](checks/overlay-after-side.png) | [模型](checks/model-side.png)
-后视 | [原叠图](checks/overlay-before-rear.png) | [新叠图](checks/overlay-after-rear.png) | [模型](checks/model-rear.png)
-俯视 | [原叠图](checks/overlay-before-top.png) | [新叠图](checks/overlay-after-top.png) | [模型](checks/model-top.png)
-
-- 俯视在前部 10 处、中部 5 处和后部 8 处取左右车壳半宽，排除后视镜及车轮。相对线稿近似读数的最大偏差约 11 mm。前风挡下、上沿和后窗上、下沿在中线取 +1158、+270、−837、−1862 mm，在两侧距中线 400 mm 处取约 +1124、+235、−850、−1809 mm。
-- 正、侧视在前灯离地 640、700、755 mm 和尾灯 790、840、885 mm 处核对灯罩边界。左右分别从正对、斜向 35° 和正侧 90° 检查灯边遮挡与相邻漆面。转动光源检查车顶、侧板、机盖、后杠和两侧尾翼支座。车库检查选车卡、轮组侧视图和原厂漆色。
-- 实际装配车身从 519 个三角面变为 **550 个**。车壳含尾翼 286，内衬、底板及镜座 86，窗框 40，玻璃 40，车顶 16，前灯 20，尾灯 18，镜壳 8，镜面 6，格栅、进气口及排气口 24，后牌照 2，前后红标共 4。车轮另计。前后红标和牌照已同步到 Blender 工程、三角面数据与游戏网格。
-- 取可用胎组的最大宽度和半径，前轮从左满锁至右满锁取 27 个角度。按车身降低 0 / 20 / 40 mm 的顺序，前轮最小静态间隙为 32.4 / 32.2 / 20.0 mm，后轮为 40.7 / 37.8 / 18.7 mm。玩家与街车玻璃位置、法线一致。
-
-## 复现
-
-在仓库根目录用 Blender 5.2.0 LTS 运行下列命令。脚本按上述四张分图创建独立场景，在 Blender 中以米建模，Z 向上，车头朝 −Y。场景已打包四张底图，切换正、右、后、顶正交视图即可查看对应基准。脚本检查共面、法线、封闭边、相交和尺寸，再按游戏坐标 (X, Z, −Y) 导出毫米值和材质索引。
+从项目根目录按 [Blender 后台任务说明](../../../AGENTS.md) 执行。已核准的快照使用专用启动器。当前工作区脚本经单独审核后可用以下命令导出到新目录。装车核对需能加载 Playwright，并已安装 Chrome。
 
 ```sh
-dc5dir=reference/blueprints/Honda-Integra-DC5
-dc5out=$(mktemp -d)
-python3 tools/blender-bg.py --factory-startup --python-exit-code 1 -P "$dc5dir/docs/model.py" -- "$dc5out"
-cmp "$dc5out/dc5-mesh.json" "$dc5dir/docs/dc5-mesh.json"
-cmp "$dc5out/dc5-mesh.mjs" src/js/simulation/vehicle-dynamics/dc5-mesh.mjs
-node --test tests/vehicle-windows.test.mjs tests/vehicle-dimensions.test.mjs tests/wheel-fitment.test.mjs tests/traffic-body.test.mjs
+dir=reference/blueprints/Honda-Integra-DC5
+out=$(mktemp -d)
+python3 tools/blender-bg.py --factory-startup --disable-autoexec --python-exit-code 1 -P "$dir/docs/model.py" -- "$out"
+node "$dir/docs/checks.mjs" "$out"
+cmp "$out/dc5-mesh.mjs" src/js/simulation/vehicle-dynamics/dc5-mesh.mjs
+cmp "$out/dc5-mesh.json" "$dir/docs/dc5-mesh.json"
 ```
 
-[原始三角面](docs/dc5-mesh.json)用于复核。[游戏网格](../../../src/js/simulation/vehicle-dynamics/dc5-mesh.mjs)含车顶和侧窗投影点，由[车身定义](../../../src/js/simulation/vehicle-dynamics/body-shapes.mjs)和[车辆装配](../../../src/js/presentation/three-renderer/car-object.mjs)与[车身网格](../../../src/js/presentation/three-renderer/car-body.mjs)完成。后续修改请同步保存工程、三角面和游戏网格，重新核对四视图。
+前后期[共用车身建模函数](../integra_dc5.py)与[装车核对程序](../dc5-checks.mjs)。首次接入前可给 [核对脚本](docs/checks.mjs) 追加 `--raw` 单看 [建模脚本](docs/model.py) 直接导出的外壳。装车后去掉该选项生成包含轮组的最终对照图。核对后仅同步需要的文件，原厂底图和复核图片不随游戏发布。
+
+如需比较两个版本，可在改动前给各车的核对脚本传入同一临时目录和 `--snapshot`，分别保存装车状态。改动后以新导出目录运行核对脚本，追加 `--before 旧状态目录`。后期脚本读到两份旧状态时会同时生成[前后期后杠对照图](../Honda-Integra-DC5-2004/checks/model-exhaust.png)。

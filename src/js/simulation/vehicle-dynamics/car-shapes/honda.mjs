@@ -1,6 +1,7 @@
 // Honda Integra/Civic 系与 A6 CL7 Accord（含 notchbackPlan 共用尾杠规划）。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
-import {dc5Mesh,dc5Roofline,dc5SideGlass} from '../dc5-mesh.mjs';
+import {dc5Shape} from '../dc5-mesh.mjs';
+import {dc5flShape} from '../dc5fl-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
 import {ek9Mesh,ek9Roofline,ek9SideGlass} from '../ek9-mesh.mjs';
 import {ep3Shape,ep3flShape} from '../ep3-mesh.mjs';
@@ -9,12 +10,12 @@ import {crvMesh,crvRoofline,crvSideGlass} from '../crv-mesh.mjs';
 import {notchbackPlan} from './shared.mjs';
 
 export default {
+  // 前后期各从本田 Type R 四视图导出车壳、碰撞截面及灯位，见 reference/blueprints/integra_dc5.py。
   dc5:{
-    mesh:dc5Mesh,rimColor:0xe8e5d8,sill:.147,archLiners:true,paintRoughness:.48,
-    body:[[-2.18,0,.633],[-1.52,.865,.82668],[1.516431,.865,.723441],[2.21,0,.489]],
-    cabin:[[.88905,.773316,-1.54,.859,.74875,1.009],[1.39,.567348,-.492,-.159,.57431,1.385]],
-    windscreen:[.952,.706,1.158,1.39,.546,.27],
-    roofline:dc5Roofline,sideGlass:dc5SideGlass
+    ...dc5Shape,rimColor:0xf1eee3,sill:.148,archLiners:true,paintRoughness:.48
+  },
+  dc5fl:{
+    ...dc5flShape,rimColor:0xf1eee3,sill:.148,archLiners:true,paintRoughness:.48
   },
   // 2012 日规 CR-V 24G 4WD（DBA-RM4 前期，K24A 190 PS 5AT）。四视图与 Blender 取点见 reference/blueprints/Honda-CR-V-RM4。
   crv:{
@@ -80,5 +81,4 @@ export default {
     sideGlass:[[.798,.995],[.281,1.276],[.075,1.345],[-.215,1.377],
       [-.527,1.378],[-.821,1.357],[-1.043,1.303],[-1.332,1.125],[-1.305,1.06]]
   },
-  // 前期日规 Type R。灯座、轮拱和尾翼与车壳共边，见 reference/blueprints/Honda-Integra-DC5。
 };

@@ -65,7 +65,8 @@ export function createPowertrain(context){
     focusrs:'福特 福克斯 RS（Focus RS Mk3，2016 欧规五门，2.3 EcoBoost，AWD，6MT，350 PS）',
     golf7r:'大众 Golf R（Mk7 2014 欧规五门，EA888 CJXC，4MOTION，6MT，300 PS）',
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
-    dc5:'本田 Integra Type-R（DC5 2001 日规，K20A，220 PS）',
+    dc5:'本田 Integra Type-R（LA-DC5 2001 日规前期，K20A，220 PS）',
+    dc5fl:'本田 Integra Type-R（ABA-DC5 2004 日规后期，K20A，220 PS）',
     eg6:'本田 Civic SiR（EG6 1993 日规，B16A，170 PS）',
     gtir:'日产 Pulsar GTI-R（RNN14 1991 日规，SR20DET，230 PS）',
     fit01:'本田 Fit 1.5W（CBA-GD3 2004 日规，L15A 1.5L 自吸，5MT，110 PS）',
@@ -280,6 +281,29 @@ export function createPowertrain(context){
       diff:{front:{preload:24,lock:.23,coast:.14}},
       torqueCurve:[[900,85],[2400,147],[4000,171],[5500,177],[6100,194],[7000,202],[8000,188.76],[8400,171],[8600,151]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000332,suspK:49500,suspD:3730,travel:.12
+    };
+  }
+
+  // 日规 DC5，带空调。两期的 K20A、螺旋齿 LSD 和 6MT 速比不变。
+  // https://www.honda.co.jp/factbook/auto/INTEGRA/200107/13.html
+  // https://www.honda.co.jp/auto-archive/integra/3door/2006/grade-data/
+  function integraTypeR(id,facelift){
+    const name=facelift?'本田 Integra Type R（DC5 后期，2004）':'本田 Integra Type R（DC5 前期，2001）';
+    return {
+      id,name,tag:name,cyl:4,drive:'fwd',
+      paintColor:0xfbf5df,caliperColor:0xc02a27,rideLift:0,
+      wheelbase:2.57,bodyLength:4.385,mass:facelift?1190:1180,cgHeight:.483,wheelR:0.3058,tw:1.49,axleTracks:[1.49,1.49],
+      wdF:.622,rollF:.556,bal:.06,maxSteer:.576,brakeForce:19600,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
+      maxRpm:8600,redline:8400,shiftUp:8300,shiftDn:4150,idleRpm:900,launchRpm:6300,pedalRate:13,shiftTime:.185,
+      gears:[3.266,2.130,1.517,1.212,.972,.780],final:4.764,reverseRatio:3.583*4.764,
+      diff:{front:{preload:24,lock:.23,coast:.14}},
+      // 本田 am_it0107054 / 063 曲线读数，峰值按 206 N·m、162 kW 锚定。怠速和红线外为模拟延伸。
+      torqueCurve:[[900,147],[1000,150],[1500,160],[2000,175],[2500,188],[2900,191],[3250,189],
+        [3500,186],[4000,185],[4500,186],[5000,188],[5500,192],[6000,200],[6500,204],
+        [7000,206],[7500,201],[7750,198],[8000,193.146],[8250,184],[8400,178],[8600,156]],
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000313,suspK:51300,suspD:3810,travel:.117,
+      // 2004 年本田确认后悬压缩行程增加、转向柱刚性提高。增量与响应速度是游戏估值。
+      ...(facelift&&{rearTravel:.125,steerRate:26})
     };
   }
 
@@ -504,17 +528,8 @@ export function createPowertrain(context){
       torqueCurve:[[700,137],[1600,266],[2750,337],[3850,364],[4400,380],[5100,360],[5600,346.158],[6000,300],[6200,264]],
       topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000543,suspK:43200,suspD:4950,travel:.214
     },
-    dc5:{
-      id:'dc5',name:'本田 Integra Type R（DC5，2001）',tag:'本田 Integra Type R（DC5，2001）',cyl:4,drive:'fwd',
-      paintColor:0xfbf5df,caliperColor:0xc02a27,rideLift:0,
-      wheelbase:2.57,bodyLength:4.39,mass:1180,cgHeight:.483,wheelR:0.3058,tw:1.49,axleTracks:[1.49,1.49],
-      wdF:.622,rollF:.556,bal:.06,maxSteer:.576,brakeForce:19600,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
-      maxRpm:8600,redline:8400,shiftUp:8300,shiftDn:4150,idleRpm:900,launchRpm:6300,pedalRate:13,shiftTime:.185,
-      gears:[3.266,2.130,1.517,1.212,.972,.780],final:4.764,reverseRatio:3.583*4.764,
-      diff:{front:{preload:24,lock:.23,coast:.14}},
-      torqueCurve:[[900,86],[2400,149],[4000,173],[5500,180],[6100,198],[7000,206],[8000,193.146],[8400,175],[8600,156]],
-      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000313,suspK:51300,suspD:3810,travel:.117
-    },
+    dc5:integraTypeR('dc5',false),
+    dc5fl:integraTypeR('dc5fl',true),
     eg6:{
       id:'eg6',name:'本田 Civic SiR（EG6，1993）',tag:'本田 Civic SiR（EG6，1993）',cyl:4,drive:'fwd',
       paintColor:0x168b94,caliperColor:0x595c62,rideLift:0,
