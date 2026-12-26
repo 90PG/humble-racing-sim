@@ -386,3 +386,42 @@ test('straight braking and rear-only braking do not excite front brake steer',()
     if(!controls.steer)assert.equal(car.roll,0);
   }
 });
+
+test('stock rake, trail and rotating assemblies differentiate manual turn-in at 72 km/h',()=>{
+  const entry={};
+  for(const [id,rake,trail] of [
+    ['sv650',25,106],['gsxr750',23.5,97],['vstrom650',26,110],
+    ['mt03',25,95],['monkey125',25,82],['mc22',24,89],
+    ['r1',24,102],['cf450sr',24.5,95],['zx820rr',24.6,104.2]
+  ]){
+    const {car,step}=drive(id,20);
+    const s=car.spec.bike.steering;
+    assert.equal(s.rakeDeg,rake);
+    assert.equal(s.trailMm,trail);
+    assert.ok(Math.abs(s.normalTrail-trail*.001*Math.cos(rake*Math.PI/180))<1e-8);
+    assert.ok(s.frontSpin>.2&&s.frontSpin<.8&&s.rearSpin>s.frontSpin,id+' wheel inertias');
+    assert.ok(s.steerInertia>.2&&s.steerInertia<.6,id+' steering inertia');
+    step(48,{});
+    for(let i=1;i<=240;i++){
+      step(1,{steer:1,digitalSteer:true,motoAid:false});
+      if(-car.roll>Math.PI/9){entry[id]=i*sim.FIXED_DT;break}
+    }
+    assert.ok(entry[id]>0&&entry[id]<.45,id+' reaches 20 degrees');
+  }
+  const steering=id=>sim.CAR_SPECS[id].bike.steering;
+  assert.ok(steering('r1').frontSpin<steering('zx820rr').frontSpin,'lighter rim at equal tyre size');
+  assert.ok(steering('monkey125').steerInertia<steering('mt03').steerInertia);
+  assert.ok(entry.mc22<entry.mt03&&entry.gsxr750<entry.sv650&&entry.sv650<entry.vstrom650);
+});
+
+test('manual wet brake release and reversal avoid a spin across road speeds',()=>{
+  for(const id of bikes)for(const speed of [10,18,32,50]){
+    const {car,step}=drive(id,speed,'wet');
+    let pedal=0;
+    for(let i=0;i<240;i++){
+      pedal=sim.stepBrakePressure(pedal,i>=60&&i<96?1:0,1/60);
+      step(4,{steer:i<60?1:-1,brake:pedal,throttle:i<60?.2:0,motoAid:false});
+      assert.ok(Math.abs(car.roll)<1.05&&Math.abs(car.pitch)<.75&&car.speed>=-1,id+' '+speed);
+    }
+  }
+});

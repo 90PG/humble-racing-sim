@@ -9,6 +9,7 @@
     "aliases": "CFMOTO CF Moto 450R 450SR sportbike motorcycle"
   },
   "bike": {
+    "steering": {"rakeDeg": 24.5, "trailMm": 95, "frontDiscs": 1, "rimMassFactor": 1},
     "length": 1.99,
     "width": 0.715,
     "height": 1.165,

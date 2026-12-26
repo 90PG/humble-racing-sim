@@ -9,6 +9,7 @@
     "aliases": "Yamaha YZF-R1 R1 YZFR1 sportbike motorcycle"
   },
   "bike": {
+    "steering": {"rakeDeg": 24, "trailMm": 102, "frontDiscs": 2, "rimMassFactor": 0.8},
     "length": 2.055,
     "width": 0.69,
     "height": 1.165,

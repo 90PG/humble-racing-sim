@@ -13,6 +13,7 @@
     "aliases": "ADV 拉力摩托 探险 adventure 摩托车 motorcycle"
   },
   "bike": {
+    "steering": {"rakeDeg": 26, "trailMm": 110, "frontDiscs": 2, "rimMassFactor": 1.08},
     "length": 2.275,
     "width": 0.91,
     "height": 1.405,

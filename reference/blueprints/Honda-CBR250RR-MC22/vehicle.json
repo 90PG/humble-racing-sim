@@ -9,6 +9,7 @@
     "aliases": "仿赛 直四 supersport 摩托车 motorcycle"
   },
   "bike": {
+    "steering": {"rakeDeg": 24, "trailMm": 89, "frontDiscs": 2, "rimMassFactor": 1},
     "length": 1.975,
     "width": 0.675,
     "height": 1.08,

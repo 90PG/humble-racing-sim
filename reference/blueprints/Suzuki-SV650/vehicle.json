@@ -9,6 +9,7 @@
     "aliases": "街车 双缸 naked 摩托车 motorcycle"
   },
   "bike": {
+    "steering": {"rakeDeg": 25, "trailMm": 106, "frontDiscs": 2, "rimMassFactor": 1},
     "length": 2.14,
     "width": 0.76,
     "height": 1.09,

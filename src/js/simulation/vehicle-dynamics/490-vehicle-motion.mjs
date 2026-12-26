@@ -274,7 +274,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     // 有独立惯量标定时，先按轮圈与轮胎修正轮端惯量，再逐步加入折算到轮端的发动机惯量。
     // 其余车沿用按整备质量缩放的单轮等效惯量（车轮、制动盘、半轴与传动反射合计）。
     const wheelI=sp.wheelInertia??5*massRatio;
-    const baseF=wheelI*(fit?.[0].inertia??1),baseR=wheelI*(fit?.[1].inertia??1);
+    // The two half contacts on each motorcycle axle share one spinning wheel.
+    const baseF=sp.bike?sp.bike.steering.frontSpin/2:wheelI*(fit?.[0].inertia??1);
+    const baseR=sp.bike?sp.bike.steering.rearSpin/2:wheelI*(fit?.[1].inertia??1);
     // 键盘不做任何隐藏补偿：弯中满油门是权利，摩擦圆与轮胎峰值自己裁决——滑了就是真滑，ESC/TC 是玩家
     // 在设置里显式打开的选项。输入手感统一在下方转向机一处，AI/键盘/手柄同一条链。
     let wheelspin=0,kDrvSum=0,kDrvN=0;
@@ -338,7 +340,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       if(sp.bike&&!reversing){
         // A rider eases the clutch under braking and rolls off as the front
         // unloads. Leave a small margin for transient pitch and road grade.
-        const liftLimit=.9*gravity*(wb*sp.wdF+shiftZ)/(sp.cgHeight-(sp.rideDrop||0));
+        // In a rapid transition the rising CG unloads both wheels. Roll off
+        // progressively as front support fades so the bars retain authority.
+        const reserve=manual?smooth(Math.abs(rb.w[2])/2)*smooth(1-(rb.frontLoad??m*gravity)/(.24*m*gravity)):0;
+        const liftLimit=(.9-.36*reserve)*gravity*(wb*sp.wdF+shiftZ)/(sp.cgHeight-(sp.rideDrop||0));
         driveRequest=clamp(driveRequest,brake-stopLimit,liftLimit);
       }
       // 世界系基与角速度
@@ -747,7 +752,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
       const gyro=[w[1]*I[2]*w[2]-w[2]*I[1]*w[1],w[2]*I[0]*w[0]-w[0]*I[2]*w[2],w[0]*I[1]*w[1]-w[1]*I[0]*w[0]];
       w[0]+=(Tb[0]-gyro[0])/I[0]*step;w[1]+=(Tb[1]-gyro[1])/I[1]*step;
       if(sp.bike){
-        const gyroMoment=manual?brakeSteer(car,frontBrakeForce,speed,previousSteer,RF,step):0;
+        const gyroMoment=manual?brakeSteer(car,frontBrakeForce,speed,previousSteer,step):0;
         balanceRider(rb,sp,tireLat,fzs,step,manual,gyroMoment);
       }else w[2]+=(Tb[2]-gyro[2])/I[2]*step;
       qInteg(rb.q,rb.w,step);

@@ -5,6 +5,7 @@
   "zh": {"name": "雅马哈 MT-03 ABS", "tag": "雅马哈 MT-03 ABS", "aliases": "轻型 街车 naked 摩托车 motorcycle"},
   "en": {"name": "Yamaha MT-03 ABS", "tag": "Yamaha MT-03 ABS", "aliases": "轻型 街车 naked 摩托车 motorcycle"},
   "bike": {
+    "steering": {"rakeDeg": 25, "trailMm": 95, "frontDiscs": 1, "rimMassFactor": 1},
     "length": 2.09,
     "width": 0.755,
     "height": 1.075,

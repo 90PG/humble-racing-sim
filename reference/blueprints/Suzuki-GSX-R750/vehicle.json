@@ -9,6 +9,7 @@
     "aliases": "跑摩 仿赛 sportbike 摩托车 motorcycle"
   },
   "bike": {
+    "steering": {"rakeDeg": 23.5, "trailMm": 97, "frontDiscs": 2, "rimMassFactor": 1},
     "length": 2.03,
     "width": 0.71,
     "height": 1.135,

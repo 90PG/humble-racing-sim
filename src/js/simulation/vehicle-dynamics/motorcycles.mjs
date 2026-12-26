@@ -5,10 +5,35 @@ function bikeWheels(wheels){
 }
 import {clamp,lerp,smooth} from '../math.mjs';
 
+// Stock wheel and steering estimates, in SI. Component masses and effective
+// radii are documented in reference/blueprints/摩托车转向标定.md.
+function steeringModel({bike,wheels,brakes}){
+  const {rakeDeg,trailMm,frontDiscs,rimMassFactor}=bike.steering;
+  function wheel(axle,discs){
+    const {rimIn,rimWidthIn,widthMm,aspect}=wheels[axle];
+    const bead=rimIn*.0127,radius=bead+widthMm*aspect/100000;
+    const rotor=brakes[axle].diameter/2000;
+    const tyreMass=4.4*(widthMm/120)**.8*radius/.30;
+    const rimMass=4.3*(rimIn/17)*(.55+.45*rimWidthIn/3.5)*rimMassFactor;
+    const discMass=discs*1.35*(rotor/.16)**2;
+    const mass=tyreMass+rimMass+discMass;
+    const spin=tyreMass*(.93*radius)**2+rimMass*(.82*bead)**2+discMass*(.8*rotor)**2;
+    return {mass,spin,radius};
+  }
+  const front=wheel('front',frontDiscs),rear=wheel('rear',1);
+  const rake=rakeDeg*Math.PI/180,projection=Math.cos(rake);
+  const normalTrail=trailMm*.001*projection;
+  const offset=front.radius*Math.sin(rake)-normalTrail;
+  // Parallel-axis term for the wheel, plus fork legs and bars about the stem.
+  const grip=bike.width/2-.073;
+  const steerInertia=front.spin/2+front.mass*offset**2+8*.10**2+2*grip**2/3;
+  return {...bike.steering,projection,normalTrail,steerInertia,frontRadius:front.radius,frontSpin:front.spin,rearSpin:rear.spin};
+}
+
 // Stock specifications for each model. SI units, mass includes a 75 kg rider when
 // moving. See reference/blueprints/车型基准.md and each model's notes for estimates.
 export const motorcycles=Object.fromEntries(Object.values(vehicles)
-  .filter(v=>v.bike&&!v.spec.bicycle).map(v=>[v.id,{...v.bike,...bikeWheels(v.wheels)}]));
+  .filter(v=>v.bike&&!v.spec.bicycle).map(v=>[v.id,{...v.bike,...bikeWheels(v.wheels),steering:steeringModel(v)}]));
 
 export function motorcycleShape(id){
   const b=motorcycles[id],x=b.width/2,z=b.base/2;
@@ -35,7 +60,12 @@ function riderRate(sp){
 export function bikeCommand(car,input,speed,dt,digital=true){
   const current=car.steerReq||0, gap=input-current;
   const v=Math.abs(speed), moving=smooth((v-2)/6), fast=smooth((v-7)/31);
-  const agility=clamp(riderRate(car.spec)/11,.78,1.2);
+  const {steerInertia,normalTrail,frontSpin,frontRadius}=car.spec.bike.steering;
+  // Equal rider effort takes longer to build lock with more steering inertia,
+  // mechanical trail and wheel angular momentum at road speed.
+  const effort=Math.sqrt(steerInertia/.42)*lerp(1,normalTrail/.091,moving)*
+    lerp(1,(frontSpin/frontRadius)/(.52/.30),fast);
+  const agility=clamp(riderRate(car.spec)/11/Math.sqrt(effort),.72,1.25);
   const bank=clamp(Math.abs(car.rb.bank||0)/(car.spec.bike.lean*Math.PI/180),0,1);
   const crossing=input*current<0;
   const catchSlide=input*car.rearSlip>0?smooth((Math.abs(car.rearSlip)-.09)/.12):0;
@@ -98,19 +128,19 @@ export function riderSteer(car,request,speed,lateral,mu,manual,dt,brakeAccel=0){
   rb.targetRoll=-blend*target+rb.riderLeanX*hang;
   // Keep the rider's bar command separate from the fork's elastic deflection.
   const offset=rb.forkOffset||0;
-  const command=lerp(car.steerAngle-offset,angle,1-Math.exp(-dt*28));
+  const response=manual&&sp.bike.steering?28*Math.sqrt(.42/sp.bike.steering.steerInertia):28;
+  const command=lerp(car.steerAngle-offset,angle,1-Math.exp(-dt*response));
   if(!manual)rb.forkRate=rb.forkOffset=0;
   return car.steerAngle=command+(manual?offset:0);
 }
 
 // Reduced steering-axis model about the rider's commanded angle. Both front
-// half contacts contribute to one physical tyre. Geometry and inertia are
-// estimates from the stock tyre dimensions, not measured chassis data.
-export function brakeSteer(car,frontForce,speed,previousSteer,radius,dt){
+// half contacts contribute to one physical tyre. Use the stock rake and
+// normal trail, with estimated wheel and steering inertias.
+export function brakeSteer(car,frontForce,speed,previousSteer,dt){
   const {rb,spec:sp,wheelOmega}=car;
   const width=sp.bike.front[0];
-  const rake=(sp.bike.sport?24:26)*Math.PI/180;
-  const projection=Math.cos(rake);
+  const {projection,normalTrail,steerInertia:inertia,frontSpin}=sp.bike.steering;
   // Rounded tread displaces the contact patch towards the inside of the bend.
   const crown=width*.00055;
   const scrub=-crown*Math.sin(rb.bank)*projection;
@@ -118,8 +148,7 @@ export function brakeSteer(car,frontForce,speed,previousSteer,radius,dt){
   // The rider can counter small disturbances. Beyond that, the tyre's
   // self-aligning stiffness and the rider's arms resist the remaining torque.
   const residual=torque-clamp(torque,-10,10);
-  const inertia=.12+4*radius*radius;
-  const stiffness=900+5*speed*speed;
+  const stiffness=900+5*speed*speed*(normalTrail/.091);
   const damping=2*Math.sqrt(inertia*stiffness);
   // Backward Euler for the damped fork, SI units (Nm, rad, seconds).
   const offset=rb.forkOffset||0;
@@ -129,7 +158,7 @@ export function brakeSteer(car,frontForce,speed,previousSteer,radius,dt){
   rb.forkRate=(rb.forkOffset-offset)/dt;
   car.steerAngle+=rb.forkOffset-offset;
   // Reaction to precession of the spinning front wheel about the steering axis.
-  const spin=8*radius*radius*wheelOmega[0];
+  const spin=frontSpin*wheelOmega[0];
   return spin*projection*(car.steerAngle-previousSteer)/dt;
 }
 

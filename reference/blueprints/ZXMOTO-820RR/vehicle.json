@@ -5,6 +5,7 @@
   "zh": {"name": "张雪机车 820RR", "tag": "张雪机车 820RR", "aliases": "张雪 820RR 仿赛 摩托车"},
   "en": {"name": "ZXMOTO 820RR", "tag": "ZXMOTO 820RR", "aliases": "ZXMOTO ZX Moto 820RR sportbike motorcycle"},
   "bike": {
+    "steering": {"rakeDeg": 24.6, "trailMm": 104.2, "frontDiscs": 2, "rimMassFactor": 1},
     "length": 2.05,
     "width": 0.745,
     "height": 1.16,

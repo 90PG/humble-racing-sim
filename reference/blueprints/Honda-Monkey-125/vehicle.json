@@ -5,6 +5,7 @@
   "zh": {"name": "本田 Monkey 125", "tag": "本田 Monkey 125", "aliases": "迷你 minibike 摩托车 motorcycle"},
   "en": {"name": "Honda Monkey 125", "tag": "Honda Monkey 125", "aliases": "迷你 minibike 摩托车 motorcycle"},
   "bike": {
+    "steering": {"rakeDeg": 25, "trailMm": 82, "frontDiscs": 1, "rimMassFactor": 1},
     "length": 1.71,
     "width": 0.755,
     "height": 1.03,

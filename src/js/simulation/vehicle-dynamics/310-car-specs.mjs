@@ -19,6 +19,8 @@ export function createPowertrain(context){
     if(v.trailer)sp.rig=trailers[id];
     if(v.bike){
       const {wheels:unused,...bike}=motorcycles[id]??v.bike;
+      // Crank-equivalent estimate (kg m²/L), reflected only with clutch engaged.
+      if(!sp.bicycle)sp.engineInertia??=.012*v.engineLab.litres;
       Object.assign(sp,{bike,bodyLength:bike.length,wheelbase:bike.base,axleTracks:[0,0],tw:sp.bicycle?.48:bike.width-.30});
     }
     applyFactoryWheels(sp);
