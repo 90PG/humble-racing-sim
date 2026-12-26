@@ -72,7 +72,10 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `EP3` 可在同一张本田思域 Type R 车系卡里选择[2001 前期](reference/blueprints/Honda-Civic-EP3-2001/README.md)和[2004 后期](reference/blueprints/Honda-Civic-EP3-2004/README.md)。两款均为日规三门版，K20A、215 PS、前驱六速手动，分别保存调校和圈速。后期采用分体下进气口，两期均保留单色灯罩轮廓。
 
-搜索 `DC5` 可在同一卡片切换 [2001 年前期 LA-DC5](reference/blueprints/Honda-Integra-DC5/README.md) 与 [2004 年后期 ABA-DC5](reference/blueprints/Honda-Integra-DC5-2004/README.md)。两款均为日规带空调的 220 PS 前驱六挡手动版。前期 1180 kg，双弧灯沿、金属色仪表，后期 1190 kg，平直灯沿、白底仪表。车漆、轮圈、尾翼和调校分别保存。[整车对照](reference/blueprints/Honda-Integra-DC5-2004/checks/model-generations.png) · [后杠对照](reference/blueprints/Honda-Integra-DC5-2004/checks/model-rear-detail.png) · [本地试驾前期](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5&drive=manual&autostart=1&imagery=0) · [本地试驾后期](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5fl&drive=manual&autostart=1&imagery=0)。
+搜索 `DC5` 可在同一卡片切换三款日规 Integra，车漆、轮圈、尾翼和调校分别保存。
+
+- Type R 6MT 均为 220 PS。[2001 年前期 LA-DC5](reference/blueprints/Honda-Integra-DC5/README.md) 重 1180 kg，双弧灯沿、金属色仪表。[2004 年后期 ABA-DC5](reference/blueprints/Honda-Integra-DC5-2004/README.md) 重 1190 kg，平直灯沿、白底仪表。[整车对照](reference/blueprints/Honda-Integra-DC5-2004/checks/model-generations.png) · [后杠对照](reference/blueprints/Honda-Integra-DC5-2004/checks/model-rear-detail.png) · [本地试驾前期](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5&drive=manual&autostart=1&imagery=0) · [本地试驾后期](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5fl&drive=manual&autostart=1&imagery=0)。
+- [2004 年 Type S 5MT](reference/blueprints/Honda-Integra-DC5-Type-S/README.md) 同为 ABA-DC5，160 PS、1200 kg，低尾翼、银色五辐轮圈和 8000 转白底仪表。搜 `DC5 Type S` 可直接选中。[Type R 与 Type S 对照](reference/blueprints/Honda-Integra-DC5-Type-S/checks/model-trims.png) · [本地试驾 Type S](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5s&drive=manual&autostart=1&imagery=0)。
 
 搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 

@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共收录 107 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。98 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 108 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。99 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -106,6 +106,7 @@
 [Toyota Land Cruiser Prado 4.0 TZ 2014 5AT](Toyota-Prado-150/) | `prado14` | [正视](Toyota-Prado-150/front.png) | [侧视](Toyota-Prado-150/side.png) | [后视](Toyota-Prado-150/rear.png) | [俯视](Toyota-Prado-150/top.png) | [3 张实车照与叠图](Toyota-Prado-150/README.md)
 [Honda Integra Type R DC5 2001 6MT](Honda-Integra-DC5/) | `dc5` | [正视](Honda-Integra-DC5/front.png) | [侧视](Honda-Integra-DC5/side.png) | [后视](Honda-Integra-DC5/rear.png) | [俯视](Honda-Integra-DC5/top.png) | [前期原厂四视图、7 张原厂照片与 10 张目录和实车照](Honda-Integra-DC5/README.md)
 [Honda Integra Type R DC5 2004 6MT](Honda-Integra-DC5-2004/) | `dc5fl` | [正视](Honda-Integra-DC5-2004/front.png) | [侧视](Honda-Integra-DC5-2004/side.png) | [后视](Honda-Integra-DC5-2004/rear.png) | [俯视](Honda-Integra-DC5-2004/top.png) | [后期三门版、原厂 5 张照片与叠图](Honda-Integra-DC5-2004/README.md)
+[Honda Integra Type S DC5 2004 5MT](Honda-Integra-DC5-Type-S/) | `dc5s` | [正视](Honda-Integra-DC5-Type-S/front.png) | [侧视](Honda-Integra-DC5-Type-S/side.png) | [后视](Honda-Integra-DC5-Type-S/rear.png) | [俯视](Honda-Integra-DC5-Type-S/top.png) | [日规低翼版、10 张原厂照片和同色对照](Honda-Integra-DC5-Type-S/README.md)
 [Honda Civic SiR EG6 1993 5MT](Honda-Civic-EG6/) | `eg6` | [正视](Honda-Civic-EG6/front.png) | [侧视](Honda-Civic-EG6/side.png) | [后视](Honda-Civic-EG6/rear.png) | [俯视](Honda-Civic-EG6/top.png) | [原厂四视图、8 张实车照与叠图](Honda-Civic-EG6/README.md)
 [Mitsubishi Lancer Evolution III GSR 1995 5MT](Mitsubishi-Lancer-Evo-III/) | `evo3` | [正视](Mitsubishi-Lancer-Evo-III/front.png) | [侧视](Mitsubishi-Lancer-Evo-III/side.png) | [后视](Mitsubishi-Lancer-Evo-III/rear.png) | [俯视](Mitsubishi-Lancer-Evo-III/top.png) | [同代拉力版四视图、5 张实车照与 GSR 重建对照](Mitsubishi-Lancer-Evo-III/README.md)
 [BMW 120i E87 LCI 2007 6MT](BMW-E87-120i/) | `e87120i` | [正视](BMW-E87-120i/front.png) | [侧视](BMW-E87-120i/side.png) | [后视](BMW-E87-120i/rear.png) | [俯视](BMW-E87-120i/top.png) | [五门 LCI 原厂四视图、10 张实车照与 500 面车头和 C 柱对照](BMW-E87-120i/README.md)

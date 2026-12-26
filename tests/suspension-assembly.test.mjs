@@ -147,7 +147,7 @@ test('signed camber, caster and bump gain affect mirrored turns with assembly of
   assert.ok(yaw({casterF:6})>neutral);
 });
 
-test('the facelift DC5 has more bump travel on the rear axle alone',()=>{
+test('facelift DC5s have extra rear bump travel, with separate Type S settings',()=>{
   const travel=id=>{
     const sp=sim.CAR_SPECS[id],car=sim.planCar(sp);
     const inputs={steer:0,throttle:0,brake:0,handbrake:false};
@@ -158,4 +158,5 @@ test('the facelift DC5 has more bump travel on the rear axle alone',()=>{
   };
   assert.deepEqual(travel('dc5'),[.117,.117,.117,.117]);
   assert.deepEqual(travel('dc5fl'),[.117,.117,.125,.125]);
+  assert.deepEqual(travel('dc5s'),[.129,.129,.137,.137]);
 });

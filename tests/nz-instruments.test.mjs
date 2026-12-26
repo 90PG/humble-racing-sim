@@ -36,12 +36,12 @@ test('every playable vehicle has valid full and compact scales and all three liv
   }
 });
 
-test('both JDM DC5 clusters keep their bottom-zero dials and face colours at both HUD sizes',()=>{
+test('JDM DC5 clusters keep their bottom-zero dials and face colours at both HUD sizes',()=>{
   const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
-  for(const [id,colour] of [['dc5','#d2d4de'],['dc5fl','#f3ecdc']])for(const compact of [false,true]){
+  for(const [id,colour,rpm] of [['dc5','#d2d4de',9000],['dc5fl','#f3ecdc',9000],['dc5s','#e7e6e1',8000]])for(const compact of [false,true]){
     assert.equal(faces[id].layout,'twin');
     const svg=draw(faces[id],CAR_SPECS[id],compact);
-    assert.match(svg,/data-reading="tach" data-start="-180" data-sweep="270" data-max="9000"/);
+    assert.match(svg,new RegExp(`data-reading="tach" data-start="-180" data-sweep="270" data-max="${rpm}"`));
     assert.match(svg,/data-reading="road" data-start="-180" data-sweep="270" data-max="180"/);
     const discs=svg.match(new RegExp(`<circle [^>]*fill="${colour}" stroke="#bdd0da"`,'g'));
     assert.equal(discs?.length,compact?2:4,id);

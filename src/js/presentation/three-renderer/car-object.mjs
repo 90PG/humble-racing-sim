@@ -169,7 +169,7 @@ function makeCar(initialType,lite=false){
       const id=deps.CAR_ORDER.includes(type)?type:'c6z06',m=models[id],rp=this.rivalPaint;
       // rivalPaint：比赛对手的强制涂装（互异色，车手识别）；普通车走车库存档口径
       m.paint.color.set(rp?.paint||deps.carColorOf(id,'paint'));
-      m.roof.color.set(rp?.roof||((id==='majesta04'||id==='grs184'||id==='dc5'||id==='dc5fl'||CAR_SHAPES[id].ndTop==='rf')&&rp?.paint)||deps.carColorOf(id,'roof'));
+      m.roof.color.set(rp?.roof||((id==='majesta04'||id==='grs184'||id==='dc5'||id==='dc5fl'||id==='dc5s'||CAR_SHAPES[id].ndTop==='rf')&&rp?.paint)||deps.carColorOf(id,'roof'));
       m.shell.hardtopPaint?.color.set(rp?.hardtop??rp?.paint??deps.carColorOf(id,'hardtop'));
       m.rim.color.set(rp?.rim||deps.carColorOf(id,'rim'));
       if(m.driver){

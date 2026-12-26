@@ -1,6 +1,6 @@
 """Blender body construction for the 2001 LA-DC5 and 2004 ABA-DC5.
 
-The two releases share a passenger cell and running gear. Each end is traced
+The three versions share the passenger cell and wheelbase. Each end is traced
 from its own Honda orthographic drawings. Coordinates below use mm about
 the midpoint of the axles at ground level (+X left, +Y up, +Z forward).
 Run the applicable Honda-Integra-DC5*/docs/model.py with tools/blender-bg.py.
@@ -26,7 +26,7 @@ def plane(p,a,b,axis):
     return ordinate
 
 
-def rear_valance(skin,skirt,heel,floor,facelift):
+def rear_valance(skin,skirt,heel,floor,facelift,type_s):
     """Full-width lower valance, with a real exhaust relief on the right.
 
     The upper part of the sleeve passes through the arched opening. Its
@@ -41,16 +41,18 @@ def rear_valance(skin,skirt,heel,floor,facelift):
         skin.face('paint',a,b,d,c,full=i==1)
     skin.face('trim',floor,*reversed(heel),full=True)
 
-    cx = -439 if facelift else -436
-    end = -2148 if facelift else -2142
+    cx = -442 if type_s else -439 if facelift else -436
+    end = -2150 if type_s else -2148 if facelift else -2142
     def ring(radius,z):
-        return [(cx+radius*math.cos(k*math.pi/5),260+radius*math.sin(k*math.pi/5),z)
+        return [(cx+radius*math.cos(k*math.pi/5),heel[0][1]+radius*math.sin(k*math.pi/5),z)
                 for k in range(10)]
 
     # Return the cut to the undertray rather than tapering the pipe itself.
-    throat = ring(40.5,end+3)
-    outer,back = ring(46,end),ring(46,-2042)
-    reveal = ring(61,-2042)[:6]
+    # The S finisher has a smaller bore and a broad rolled lip (photo 028).
+    radius = 45 if type_s else 46
+    throat = ring(30,end+6) if type_s else ring(40.5,end+3)
+    outer,back = ring(radius,end),ring(radius,-2042)
+    reveal = ring(74 if type_s else 61,-2042)[:6]
     plane_z = plane(skirt[1],skirt[2],heel[1],2)
     arch = [(x,h,plane_z(-x,h,None)) for x,h,z in reveal]
     skin.face('paint',right(skirt[1]),right(heel[1]),*arch,
@@ -69,10 +71,10 @@ def rear_valance(skin,skirt,heel,floor,facelift):
     skin.face('grille',*throat,full=True)
 
 
-def inserts(skin,facelift,nose,tail,intake,bumper):
+def inserts(skin,facelift,type_s,nose,tail,intake,bumper):
     """The grille, ducts and rear moulding follow each fold of the shell."""
     def badge(end,outline,offset):
-        skin.face('red',*((x,h,end.point(0,0,h)[2]+offset) for x,h in outline),full=True)
+        skin.face('chrome' if type_s else 'red',*((x,h,end.point(0,0,h)[2]+offset) for x,h in outline),full=True)
     if facelift:
         nose.insert(skin,'grille',[(0,657),(327,660),(269,620),(173,579),(76,557),(0,553)])
         intake.insert(skin,'grille',[(0,293),(345,293),(393,414),(0,410)])
@@ -95,7 +97,67 @@ def inserts(skin,facelift,nose,tail,intake,bumper):
     bumper.insert(skin,'accent',[(0,back),(161,back),(161,back+162),(0,back+162)],inset=3)
 
 
-def body(facelift):
+def low_spoiler(skin,deck,lip):
+    """Type S lip from Honda 051–053. Fit a solid removable part to the
+    unbroken hatch, with a 0.45 mm bedding gap to avoid coincident faces.
+    Values are local to the common shell before the 10 mm ride-height offset.
+    """
+    last=None
+    for x,front,rear,top in [(0,-2008,-2082,1029),(210,-2003,-2079,1030),
+                             (400,-1985,-2066,1029),(575,-1935,-2030,1023),
+                             (620,-1918,-1986,1011)]:
+        p,q = next((p,q) for p,q in zip(lip,lip[1:]) if x<=q[0])
+        edge = p[2]+(x-p[0])*(q[2]-p[2])/(q[0]-p[0])
+        seat = max(edge+4,rear+16)
+        a,b = deck(x,None,front)+.45,deck(x,None,seat)+.45
+        section = [(x,a,front),(x,top-4,front+.61*(rear-front)),(x,top,rear),
+                   (x,max(top-19,b+2),rear+5),(x,b,seat)]
+        if last:
+            for i,v in enumerate(section):
+                j=(i+1)%len(section)
+                skin.face('wing',last[i],last[j],section[j])
+                skin.face('wing',last[i],section[j],v)
+        last=section
+    skin.face('wing',*last)
+
+
+def high_spoiler(skin,deck,rm,r2,D,back):
+    paint = skin.paint
+    # Wing uprights start inside the actual lid panel. Their four-edge cutouts
+    # are also the exact perimeters capped when a player removes the wing.
+    def wing_corner(leading,outside,h):
+        z = -1855-.79*(h-1221) if leading else -2010-.34*(h-1245)
+        x = 592-.28*(h-1221) if outside else 536-.168*(h-1221)
+        return x,h,z
+
+    def support(leading,outside):
+        def gap(h):
+            x,_,z = wing_corner(leading,outside,h)
+            return h-deck(x,None,z)
+        return wing_corner(leading,outside,solve(gap,1000))
+
+    foot = [support(True,False),support(True,True),support(False,True),support(False,False)]
+    paint(rm,r2,foot[3],foot[0],*reversed(back))
+    paint(r2,foot[3],foot[2])
+    paint(r2,foot[2],foot[1],D)
+    paint(D,foot[1],foot[0],back[-1])
+    waist = [wing_corner(True,False,1190),wing_corner(False,False,1200)]
+    blade = [wing_corner(True,False,1221),wing_corner(True,True,1221),
+             wing_corner(False,True,1235),wing_corner(False,False,1235)]
+    paint(foot[0],foot[1],blade[1],blade[0],waist[0])
+    paint(foot[3],foot[2],blade[2],blade[3],waist[1])
+    paint(foot[1],foot[2],blade[2],blade[1])
+    paint(foot[0],foot[3],waist[1],waist[0])
+    paint(*blade)
+    spine = [waist[0],blade[0],blade[-1],waist[-1]]
+    # A shallow sweep across the span, seen most clearly in the plan drawing.
+    centre = [(0,1205,-1871),(0,1236,-1900),(0,1255,-2081),(0,1220,-2069)]
+    for i,a in enumerate(spine):
+        j = (i+1)%4
+        paint(a,spine[j],centre[j])
+        paint(a,centre[j],centre[i])
+
+def body(facelift,type_s):
     skin = Skin()
     paint, face, fan = skin.paint, skin.face, skin.fan
 
@@ -106,10 +168,10 @@ def body(facelift):
 
     if facelift:
         nose = End(1,650, [(0,2053),(345,2026),(619,1924),(776,1690)], [-.94,-.94,-1.11])
-        tail = End(-1,810, [(0,2088),(210,2075),(666,2014),(748,1804)], [-.07,-.07,.39])
+        tail = End(-1,810, [(0,2075),(210,2075),(666,2014),(748,1804)], [-.07,-.07,.39])
     else:
         nose = End(1,650, [(0,2056),(345,2006.3),(597,1929.25),(780,1679)], [-.91,-.91,-1.06])
-        tail = End(-1,810, [(0,2078),(210,2066),(662,2000),(758,1796)], [-.08,-.08,.24])
+        tail = End(-1,810, [(0,2066),(210,2066),(662,2000),(758,1796)], [-.08,-.08,.24])
 
     fz = solve(lambda z: nose.point(2,862.5,crease(z))[2]-z)
     F = (862.5,crease(fz),fz)
@@ -133,20 +195,36 @@ def body(facelift):
 
     A,D = belt(896),belt(-1535)
     K = (flank(-1515,crease(-1515)),crease(-1515),-1515)
-    deck = plane((0,1024,-2060),(0,1048,-1828),D,1)
+    # The centre of the hatch is almost level across its width. Give the
+    # glass and trailing edge the same three planar sections, so neither
+    # has a crease at the mirror seam. Heights exclude the Type S lift.
+    if facelift:
+        lip,glass,drop = (1006,1029,9) if type_s else (1019,1038,14)
+        rear_base = (-1828,-1753,-1656)
+    else:
+        lip,glass,drop = 1006,1033,19
+        rear_base = (-1851,-1789,-1680)
+    r0,r1 = tail.point(0,0,lip),tail.joint(1,lip)
+    flat,_,lip_z = r1
+    rise = (glass-lip)/(rear_base[0]-lip_z)
+    deck_side = plane((400,lip-drop,lip_z),(400,glass-drop,rear_base[0]),D,1)
+
+    def deck(x,h,z):
+        if x>=400:
+            return deck_side(x,h,z)
+        return lip+rise*(z-lip_z)-drop*max(0,x-flat)/(400-flat)
 
     def hatch(x,z):
         return x,deck(x,None,z),z
 
-    def deck_edge(i):
-        def at(h):
-            return tail.joint(i,h) if i else tail.point(0,0,h)
+    def deck_edge(at):
         def gap(h):
             x,_,z = at(h)
             return h-deck(x,None,z)
         return at(solve(gap,1000))
 
-    r0,r1,r2 = [deck_edge(i) for i in range(3)]
+    rm = deck_edge(lambda h:tail.point(1,400,h))
+    r2 = deck_edge(lambda h:tail.joint(2,h))
     quarter = plane(K,D,r2,1)
     def corner_gap(h):
         x,_,z = tail.corner(rear_side,h)
@@ -157,35 +235,64 @@ def body(facelift):
         nose_low = [nose.point(0,0,497.75),nose.joint(1,545),nose.point(1,445,534.5),nose.point(1,570,547),
                     nose.joint(2,580),nose.corner(front_side,592)]
         nose_high = [nose.point(0,0,661),nose.joint(1,667),nose.joint(2,770),F]
-        tail_low = [tail.point(0,0,719),tail.joint(1,719.55),tail.point(1,587,711.8),tail.joint(2,704),
-                    tail.point(2,712.7,730),tail.point(2,813,712.7),tail.corner(rear_side,696.9)]
+        # Retain the entire 2004 bumper, including its upper shoulder.
+        shoulder_top = [(0,719,-2094.37),tail.joint(1,719.55),tail.point(1,587,711.8),tail.joint(2,704),
+                        tail.point(2,712.7,730),tail.point(2,813,712.7),tail.corner(rear_side,696.9)]
+        bumper_tip = (0,664,-2185)
+        slope = plane(shoulder_top[0],shoulder_top[1],bumper_tip,2)
+        h = solve(lambda h:slope(0,h,None)-tail.point(0,0,h)[2],725)
+        tail_low = [tail.point(0,0,h),*shoulder_top[1:]]
+        paint(shoulder_top[0],shoulder_top[1],tail_low[0])
     else:
         nose_low = [nose.point(0,0,528.48),nose.joint(1,510.42),nose.point(1,440,502.88),nose.point(1,545,519.54),
                     nose.joint(2,534.65),nose.corner(front_side,558.2)]
         nose_high = [nose.point(0,0,654),nose.joint(1,659),nose.joint(2,750),F]
 
-        tail_low = [tail.point(0,0,678.5),tail.joint(1,674.8),tail.point(1,572,676.3),tail.joint(2,675.85),
-                    tail.point(2,707,702.7),tail.point(2,806,689.3),tail.corner(rear_side,678.5)]
+        # The 2001 shoulder meets the two arches just under the 743 mm
+        # lens line. The narrow folds at the outer lens fan out in plan.
+        seam = 740
+        tail_low = [tail.point(0,0,seam),tail.joint(1,seam),tail.joint(2,seam),
+                    tail.point(2,652.8,742.5),tail.point(2,655.9,745),tail.point(2,779,738),
+                    tail.corner(rear_side,706)]
     tail_high = [r0,r1,r2,R]
     ridge = nose.point(2,686,780)
     cowl_edge = (706,plane(A,F,ridge,1)(706,None,972),972)
 
-    def lamps(tag,low,high,joint,lo,hi,outer_lo,outer_hi,brow=()):
+    def lamps(tag,low,high,joint,lo,hi,outer_lo,outer_hi,brow=(),cut=False):
         # Replace the paint in both planes. The lens and the metal continue
         # through exactly the same fold, including their common boundary.
         paint(low[0],low[1],high[1],high[0])
         paint(low[1],lo[0],hi[0],high[1])
         face(tag,*lo,*reversed(hi))
         face(tag,*outer_lo,*reversed(outer_hi))
-        paint(*low[1:joint+1],*reversed(lo))
         corner = len(low)-(2 if tag=='tail' else 1)
+        if not cut:
+            paint(*low[1:joint+1],*reversed(lo))
         paint(*low[joint:corner+1],*reversed(outer_lo))
-        paint(high[1],*hi,high[2])
+        crown = (rm,) if tag=='tail' else ()
+        paint(high[1],*hi,high[2],*crown)
         paint(high[2],*outer_hi,high[3],*brow)
         paint(*low[corner:],high[3],outer_hi[-1],outer_lo[-1])
 
     f0,f1,f2,_ = nose_high
-    if facelift:
+    if type_s:
+        # Trace 050–052 separately. The covers on the S sit a little lower
+        # relative to the hatch and the front fender than those in 054–056.
+        a,b = nose.joint(2,586),nose.joint(2,750)
+        lamps('head',nose_low,nose_high,4,
+              [nose.point(1,374,577),nose.point(1,382,570),nose.point(1,510,571),a],
+              [nose.point(1,405,630),nose.point(1,445,672),nose.point(1,490,700),
+               nose.point(1,545,730),nose.point(1,588,740),b],
+              [a,nose.point(2,775,605)],
+              [b,nose.point(2,651,758),nose.point(2,688,760),nose.point(2,729,750),
+               nose.point(2,756,710),nose.point(2,769,670)],[ridge])
+
+        a,b = tail.joint(2,731),tail.joint(2,871)
+        lamps('tail',tail_low,tail_high,3,
+              [tail.point(1,244,742),tail.point(1,252,732),a],
+              [tail.point(1,294,811),tail.point(1,336,843),tail.point(1,370,861),tail.point(1,436,868),b],
+              [a,tail.point(2,755,736)],[b,tail.point(2,721,867),tail.point(2,735,859)])
+    elif facelift:
         a,b = nose.joint(2,590),nose.joint(2,754)
         lamps('head',nose_low,nose_high,4,
               [nose.point(1,374,582),nose.point(1,382,570),nose.point(1,510,581),a],
@@ -214,17 +321,6 @@ def body(facelift):
                nose.point(2,695,563),nose.point(2,718,584),nose.point(2,731,613),nose.point(2,778,617)],
               [b,nose.point(2,655,756),nose.point(2,702,750),nose.point(2,735,733),
                nose.point(2,751,710),nose.point(2,766,666)],[ridge])
-
-        a,b = tail.joint(2,739),tail.joint(2,870)
-        lamps('tail',tail_low,tail_high,3,
-              [tail.point(1,238,744),tail.point(1,372,743),tail.point(1,395,723),
-               tail.point(1,423,713),tail.point(1,452,713),tail.point(1,482,724),
-               tail.point(1,505,742),tail.point(1,537,742),tail.point(1,563,723),
-               tail.point(1,590,714),tail.point(1,619,714),tail.point(1,643,724),a],
-              [tail.point(1,279,807),tail.point(1,318,844),tail.point(1,351,860),
-               tail.point(1,402,868),b],
-              [a,tail.point(2,675,748),tail.point(2,777,742)],
-              [b,tail.point(2,729,865),tail.point(2,750,850),tail.point(2,765,820)])
 
     # Bumpers have their own plan sweeps, independent of the more raked glass.
     # Chamfers roll in under the rear rub strip and out again at the front lip.
@@ -264,7 +360,6 @@ def body(facelift):
                 z = solve(lambda z:height(side(z,h),h,None)-z,1770*sign)
                 x = side(z,h)
             row.append((x,h,z))
-        strip(top,row)
         band = tapered(sign,h,[(x,sign*z) for x,y,z in row],rake,side)
         return band,row
 
@@ -273,18 +368,53 @@ def body(facelift):
     else:
         intake,shoulder = shoulder_band(1,nose_low,[214,460.5,549,683.4],(0,492,2210),front_side,.075)
 
+    strip(nose_low,shoulder)
     chin = intake.row(278,front_side)
     strip(shoulder,chin)
     chin_fold = valance(chin,front_side,.32,220)
     toe = valance(chin_fold,front_side,-.155,182)
     if facelift:
-        bumper,rim = shoulder_band(-1,tail_low,[316,577,676,734,762],(0,664,-2185),rear_side,.09)
+        bumper,rim = shoulder_band(-1,shoulder_top,[316,577,676,734,762],bumper_tip,rear_side,.09)
+        strip(shoulder_top,rim)
     else:
-        bumper,rim = shoulder_band(-1,tail_low,[278,548,664,727,753],(0,638,-2175),rear_side,.105)
+        # At the centre, pass through the turn at Y=678, Z=-2152 in 075/076.
+        bumper,rim = shoulder_band(-1,tail_low,[194,615,680,722,751],(0,661,-2175),rear_side,.105)
+        paint(tail_low[0],tail_low[1],rim[1],rim[0])
+        strip(tail_low[4:],rim[4:])
+
+        # Turn the slope up under the lenses. Both rounded drops replace
+        # paint on this facet and remain visible even in profile.
+        def bevel(x):
+            return x,710,tail.point(1,x,seam)[2]-.96*(seam-710)
+        join,edge = bevel(395),bevel(658)
+        fan('paint',edge,*tail_low[2:5],*rim[4:1:-1])
+        paint(join,edge,rim[2],rim[1])
+        slope = plane(join,edge,tail_low[1],2)
+
+        def scallop(arc):
+            lens = [(x,h,slope(x,h,None)) for x,h in arc]
+            face('tail',*lens)
+            return lens
+
+        inner = scallop([(381,seam),(396,725),(417,715),(440,712),(463,715),(484,725),(499,seam)])
+        outer = scallop([(542,seam),(557,727),(578,717),(602,712),(624,715),(641,723),(649,seam)])
+        paint(rim[1],tail_low[1],join)
+        paint(join,tail_low[1],*inner,*outer,tail_low[2],edge)
+        a,b = tail.joint(2,745),tail.joint(2,870)
+        tip = [tail.point(1,238,744),tail.point(1,372,743),inner[0]]
+        bridge = [inner[-1],tail.point(1,505,743),tail.point(1,537,743),outer[0]]
+        lamps('tail',tail_low,tail_high,2,[*tip,*bridge,outer[-1],a],
+              [tail.point(1,279,807),tail.point(1,318,844),tail.point(1,351,860),
+               tail.point(1,402,868),b],[a,tail.point(2,675,749),tail.point(2,777,742)],
+              [b,tail.point(2,729,865),tail.point(2,750,850),tail.point(2,765,820)],cut=True)
+        paint(tail_low[1],*tip)
+        paint(*bridge)
+        paint(tail_low[2],outer[-1],a)
     break_line = bumper.row(399,rear_side)
     strip(rim,break_line)
     skirt = valance(break_line,rear_side,.195,338)
-    heel = valance(skirt,rear_side,.08,260,cutout=True)
+    outlet_h = 250 if type_s else 260
+    heel = valance(skirt,rear_side,.08,outlet_h,cutout=True)
 
     # The middle panel is planar all the way between the arches, and the
     # corners turn in along F and K. Keep the arch tops short and level.
@@ -308,19 +438,19 @@ def body(facelift):
         return lip,[lip[0],a,b,lip[-1]]
 
     front,front_floor = arch(1285,428,369,F,182)
-    rear,rear_floor = arch(-1285,582,363,K,260)
+    rear,rear_floor = arch(-1285,582,363,K,outlet_h)
     paint(F,nose_low[-1],shoulder[-1],chin[-1],chin_fold[-1],toe[-1],*front[:5])
     paint(F,K,*rear[4:15],*front[14:3:-1])
     paint(K,R,tail_low[-1],rim[-1],break_line[-1],skirt[-1],heel[-1],*rear[:5])
     paint(front[14],rear[14],rear[15],front[15])
     # The floor clears the tyre at both full lock and the lowest ride height.
-    p,q,r,s = (0,182,1654),(0,148,920),(0,148,-920),(0,260,-1648)
+    p,q,r,s = (0,182,1654),(0,148,920),(0,148,-920),(0,outlet_h,-1648)
     face('trim',*toe,*front_floor[:2],p)
     face('trim',p,front_floor[1],front_floor[2],q)
     face('trim',q,*front_floor[2:],*rear_floor[3:1:-1],r)
     face('trim',r,rear_floor[2],rear_floor[1],s)
     face('trim',s,rear_floor[1],rear_floor[0],heel[-1])
-    rear_valance(skin,skirt,heel,s,facelift)
+    rear_valance(skin,skirt,heel,s,facelift,type_s)
 
     paint(K,R,r2,D)
     mount = [belt(862),pillar(807,936),belt(807)]
@@ -328,10 +458,10 @@ def body(facelift):
     # Read the centre and 400 mm sections on each edition's plan view.
     if facelift:
         front_base,front_top = (1139,1102),(270,229)
-        rear_top,rear_base = (-846,-835),(-1828,-1753,-1656)
+        rear_top = (-846,-835)
     else:
         front_base,front_top = (1132,1094),(275,238)
-        rear_top,rear_base = (-837,-823),(-1851,-1789,-1680)
+        rear_top = (-837,-823)
     cowl = [(0,946,front_base[0]),(400,939,front_base[1]),cowl_edge]
 
     def roof_edge(z,panel):
@@ -350,7 +480,8 @@ def body(facelift):
     rail = [A,a2,a3,a4,a5,D]
     brow = [screen_top,(400,forward(400,None,front_top[1]),front_top[1]),(550,forward(550,None,195),195)]
     lintel = [glass_top,(400,aft(400,None,rear_top[1]),rear_top[1]),(518,aft(518,None,-800),-800)]
-    back = [hatch(0,rear_base[0]),hatch(400,rear_base[1]),hatch(543,rear_base[2]),hatch(585,-1555)]
+    back = [hatch(0,rear_base[0]),hatch(flat,rear_base[0]),hatch(400,rear_base[1]),
+            hatch(543,rear_base[2]),hatch(585,-1555)]
 
     peak = (0,836,1688)
     h1 = plane(f0,f1,peak,1)
@@ -362,39 +493,13 @@ def body(facelift):
     fan('paint',bend,f1,f2,ridge,cowl[2],cowl[1])
     paint(A,F,ridge,cowl[2])
 
-    # Wing uprights start inside the actual lid panel. Their four-edge cutouts
-    # are also the exact perimeters capped when a player removes the wing.
-    def wing_corner(leading,outside,h):
-        z = -1855-.79*(h-1221) if leading else -2010-.34*(h-1245)
-        x = 592-.28*(h-1221) if outside else 536-.168*(h-1221)
-        return x,h,z
-
-    def support(leading,outside):
-        def gap(h):
-            x,_,z = wing_corner(leading,outside,h)
-            return h-deck(x,None,z)
-        return wing_corner(leading,outside,solve(gap,1000))
-
-    foot = [support(True,False),support(True,True),support(False,True),support(False,False)]
-    paint(r0,r1,r2,foot[3],foot[0],*reversed(back))
-    paint(r2,foot[3],foot[2])
-    paint(r2,foot[2],foot[1],D)
-    paint(D,foot[1],foot[0],back[-1])
-    waist = [wing_corner(True,False,1190),wing_corner(False,False,1200)]
-    blade = [wing_corner(True,False,1221),wing_corner(True,True,1221),
-             wing_corner(False,True,1235),wing_corner(False,False,1235)]
-    paint(foot[0],foot[1],blade[1],blade[0],waist[0])
-    paint(foot[3],foot[2],blade[2],blade[3],waist[1])
-    paint(foot[1],foot[2],blade[2],blade[1])
-    paint(foot[0],foot[3],waist[1],waist[0])
-    paint(*blade)
-    spine = [waist[0],blade[0],blade[-1],waist[-1]]
-    # A shallow sweep across the span, seen most clearly in the plan drawing.
-    centre = [(0,1205,-1871),(0,1236,-1900),(0,1255,-2081),(0,1220,-2069)]
-    for i,a in enumerate(spine):
-        j = (i+1)%4
-        paint(a,spine[j],centre[j])
-        paint(a,centre[j],centre[i])
+    paint(r0,r1,back[1],back[0])
+    paint(r1,rm,back[2],back[1])
+    if type_s:
+        paint(rm,r2,D,*reversed(back[2:]))
+        low_spoiler(skin,deck,[r0,r1,rm,r2])
+    else:
+        high_spoiler(skin,deck,rm,r2,D,back[2:])
 
     # Continuous glass, with only the perimeter frame and the C-pillar painted.
     w = [pillar(z,h) for z,h in [
@@ -434,7 +539,16 @@ def body(facelift):
         face('trim',v,paint_mount[j],mount[j])
         face('trim',v,mount[j],mount[i])
 
-    inserts(skin,facelift,nose,tail,intake,bumper)
+    inserts(skin,facelift,type_s,nose,tail,intake,bumper)
+
+    # The tyres on all three cars have the same nominal OD. Move the
+    # shell, including lamp and collision datums, without moving the axles.
+    lift = 10 if type_s else 0
+    if lift:
+        skin.vertices = {(x,h+lift,z):i for (x,h,z),i in skin.vertices.items()}
+    def mounted(point):
+        x,h,z = point
+        return list(map(metres,(x,h+lift,z)))
 
     # The collision envelope and projected cabin polygons use the very same
     # stations as the model. Only the frame's outer edge enters the side area.
@@ -442,22 +556,22 @@ def body(facelift):
         return round(v/1000,6)
 
     def outline(points):
-        return [[metres(z),metres(h)] for x,h,z in points]
+        return [[metres(z),metres(h+lift)] for x,h,z in points]
 
     perimeter = [A,cowl[-1],brow[-1],*rail[1:-1],lintel[-1],back[-1],D,*reversed(mount)]
     def station(p):
         x,h,z = p
-        return list(map(metres,(z,x,h)))
+        return list(map(metres,(z,x,h+lift)))
 
     shape = dict(
         body=[station(p) for p in [rim[0],rim[2],rim[-1],K,F,shoulder[-1],shoulder[3],shoulder[0]]],
-        cabin=[list(map(metres,row)) for row in [(A[1],A[0],D[2],A[2],D[0],D[1]),
-               (peak_f[1],a3[0],a4[2],a3[2],a4[0],a4[1])]],
-        windscreen=list(map(metres,[cowl[0][1],cowl[-1][0],cowl[0][2],peak_f[1],brow[-1][0],screen_top[2]])),
+        cabin=[list(map(metres,row)) for row in [(A[1]+lift,A[0],D[2],A[2],D[0],D[1]+lift),
+               (peak_f[1]+lift,a3[0],a4[2],a3[2],a4[0],a4[1]+lift)]],
+        windscreen=list(map(metres,[cowl[0][1]+lift,cowl[-1][0],cowl[0][2],peak_f[1]+lift,brow[-1][0],screen_top[2]])),
         roofline=outline(perimeter),sideGlass=outline(w),
-        headCenter=list(map(metres,nose.point(2,660,669))),
-        frontIndicator=list(map(metres,nose.point(2,730,650))),
-        rearIndicator=list(map(metres,tail.point(2,712,810))))
+        headCenter=mounted(nose.point(2,660,669)),
+        frontIndicator=mounted(nose.point(2,730,650)),
+        rearIndicator=mounted(tail.point(2,712,810)))
     return skin,shape
 
 
@@ -465,6 +579,10 @@ def blender_mesh(drawing,skin):
     colors = dict(paint='fbf5df',frame='fbf5df',roof='fbf5df',glass='34495b',trim='212832',
                   head='ffffff',tail='e32032',mirror='667785',housing='fbf5df',
                   grille='0b1016',accent='212832',red='ce2333',metal='939ea5')
+    type_s = drawing.id=='dc5s'
+    if type_s:
+        colors.update(paint='cc6936',frame='cc6936',roof='cc6936',housing='cc6936',
+                      chrome='edf1f5',wing='cc6936')
     mesh = bpy.data.meshes.new(drawing.code+' body')
     mesh.from_pydata([(x/1000,-z/1000,h/1000) for x,h,z in skin.vertices],[],skin.faces)
     mesh.update()
@@ -485,7 +603,7 @@ def blender_mesh(drawing,skin):
         return mesh.materials[f.material_index].name
     def surface(f):
         # The rear exhaust and its bore share the bumper's edges.
-        return kind(f) not in ('accent','grille','red') or (
+        return kind(f) not in ('accent','grille','red','chrome') or (
             kind(f)=='grille' and f.calc_center_median().y>0)
     def game(v):
         return tuple(round(x*1000,3) for x in (v.co.x,v.co.z,-v.co.y))
@@ -514,7 +632,7 @@ def blender_mesh(drawing,skin):
             assert f.normal.y*(-1 if group=='head' else 1)>0, ('inverted',group,tri)
         if group=='metal' and abs(f.normal.y)<.01:
             centre = f.calc_center_median()
-            assert (centre.x+(.439 if drawing.id=='dc5fl' else .436))*f.normal.x+(centre.z-.26)*f.normal.z>0, ('inverted outlet',tri)
+            assert (centre.x+(.442 if type_s else .439 if drawing.id=='dc5fl' else .436))*f.normal.x+(centre.z-.26)*f.normal.z>0, ('inverted outlet',tri)
         if group=='roof':
             assert f.normal.z>.75, ('folded roof',tri)
     for e in bm.edges:
@@ -535,17 +653,19 @@ def blender_mesh(drawing,skin):
     mesh.update()
 
     bounds = [(min(v.co[i] for v in mesh.vertices),max(v.co[i] for v in mesh.vertices)) for i in range(3)]
-    for (lo,hi),(target_min,target_max) in zip(bounds,[(-.984,.984),(-drawing.nose/1000,(4385-drawing.nose)/1000),(.148,1.385)]):
+    heights = (.158,1.395) if type_s else (.148,1.385)
+    for (lo,hi),(target_min,target_max) in zip(bounds,[(-.984,.984),(-drawing.nose/1000,(4385-drawing.nose)/1000),heights]):
         assert max(abs(lo-target_min),abs(hi-target_max))<1e-6, ('envelope',bounds)
     assert max(abs(x) for tri in triangles['paint'] for x,h,z in tri)==862.5
     return mesh,triangles
 
 
 def save_blend(drawing,mesh,scene,refs,out):
-    obj = bpy.data.objects.new('Integra Type R • '+drawing.code+' • JDM',mesh)
+    label = 'Integra • ' if drawing.id=='dc5s' else 'Integra Type R • '
+    obj = bpy.data.objects.new(label+drawing.code+' • JDM',mesh)
     scene.collection.objects.link(obj)
     obj['wheelbase_mm'] = 2570
-    obj['axle_track_mm'] = 1490
+    obj['axle_track_mm'] = 1485 if drawing.id=='dc5s' else 1490
     obj['triangles'] = len(mesh.polygons)
     obj['reference'] = drawing.drawings
     bpy.context.view_layer.objects.active = obj
@@ -594,7 +714,7 @@ def write_export(drawing,folder,out,triangles,shape):
 def build(drawing,folder,out):
     out.mkdir(parents=True,exist_ok=True)
     scene,refs = scene_for(drawing,folder)
-    skin,shape = body(drawing.id=='dc5fl')
+    skin,shape = body(drawing.id!='dc5',drawing.id=='dc5s')
     mesh,triangles = blender_mesh(drawing,skin)
     save_blend(drawing,mesh,scene,refs,out)
     write_export(drawing,folder,out,triangles,shape)

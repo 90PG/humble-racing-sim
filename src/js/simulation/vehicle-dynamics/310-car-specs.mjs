@@ -70,6 +70,7 @@ export function createPowertrain(context){
     prado14:'丰田 Land Cruiser Prado（J150 2014 日规 TZ，1GR-FE，276 PS）',
     dc5:'本田 Integra Type-R（LA-DC5 2001 日规前期，K20A，220 PS）',
     dc5fl:'本田 Integra Type-R（ABA-DC5 2004 日规后期，K20A，220 PS）',
+    dc5s:'本田 Integra Type S（ABA-DC5 2004 日规，K20A，160 PS，5MT）',
     eg6:'本田 Civic SiR（EG6 1993 日规，B16A，170 PS）',
     gtir:'日产 Pulsar GTI-R（RNN14 1991 日规，SR20DET，230 PS）',
     fit01:'本田 Fit 1.5W（CBA-GD3 2004 日规，L15A 1.5L 自吸，5MT，110 PS）',
@@ -539,6 +540,24 @@ export function createPowertrain(context){
     },
     dc5:integraTypeR('dc5',false),
     dc5fl:integraTypeR('dc5fl',true),
+    // 日规 ABA-DC5 Type S，带空调、无天窗，普通开式前差速器。
+    // https://www.honda.co.jp/auto-archive/integra/3door/2006/grade-data/
+    dc5s:{
+      id:'dc5s',name:'本田 Integra Type S（DC5，2004）',tag:'本田 Integra Type S（DC5，2004）',cyl:4,drive:'fwd',
+      paintColor:0xcc6936,caliperColor:0x8c9397,rideLift:0,
+      wheelbase:2.57,bodyLength:4.385,mass:1200,cgHeight:.495,wheelR:.3058,tw:1.485,axleTracks:[1.485,1.485],
+      wdF:.62,rollF:.56,bal:.07,maxSteer:.576,brakeForce:17900,tire:5,tyreW:[215,215],tyreProfile:[[45,17],[45,17]],
+      // 手册 30S6M621 第 77 页。起步滑磨仅用于一挡，升二挡后约 3857 rpm。
+      maxRpm:7000,redline:6800,shiftUp:6700,shiftDn:3150,idleRpm:750,launchRpm:4200,launchInFirstOnly:true,
+      pedalRate:11,shiftTime:.22,
+      gears:[3.266,1.880,1.212,.921,.738],final:4.388,reverseRatio:3.583*4.388,
+      // 峰值取自 Type S 规格表。中段按相同额定参数的 iS 曲线 am_it0107055 估算。
+      torqueCurve:[[750,128],[1000,138],[1500,148],[2000,162],[2400,168],[2800,179],[3200,185],[3600,189],
+        [4000,191],[4500,189],[5000,186],[5500,183],[6000,180],[6250,177],[6500,173.359],[6800,161],[7000,140]],
+      // Type S 专用底盘，保留后悬较长的压缩行程。弹簧、阻尼、重心、转向及风阻为模拟值。
+      topSpeed:180/3.6,speedLimiterFade:.15,aeroDownforce:0,aeroDrag:.000304,suspK:42100,suspD:3350,
+      travel:.129,rearTravel:.137,steerRate:23
+    },
     eg6:{
       id:'eg6',name:'本田 Civic SiR（EG6，1993）',tag:'本田 Civic SiR（EG6，1993）',cyl:4,drive:'fwd',
       paintColor:0x168b94,caliperColor:0x595c62,rideLift:0,

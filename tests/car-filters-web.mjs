@@ -143,16 +143,22 @@ async function run(width, height, lang) {
     }
     await shot('va');
     await input(home).fill('DC5');
-    await result(home,['dc5','dc5fl']);
-    await open(home,'dc5',['dc5','dc5fl']);
+    await result(home,['dc5','dc5fl','dc5s']);
+    await open(home,'dc5',['dc5','dc5fl','dc5s']);
     for(const [id,year,mass,zh,en] of [['dc5',2001,1180,'前期','Pre-facelift'],['dc5fl',2004,1190,'后期','Facelift']]){
       const info=await pick(id).textContent();
       for(const text of [year,lang==='zh'?zh:en,'6MT','220 PS','206 N·m',mass+' kg'])assert.ok(info.includes(text),info);
     }
+    const typeS=await pick('dc5s').textContent();
+    for(const text of ['2004','Type S','5MT','160 PS','191 N·m','1200 kg'])assert.ok(typeS.includes(text),typeS);
     await shot('dc5-variants');
     await click(popup.locator('.variant-close'));
     await input(home).fill(lang==='zh'?'DC5 后期':'DC5 facelift');
+    await result(home,['dc5fl','dc5s']);
+    await input(home).fill('DC5 Type-R 2004');
     await result(home,['dc5fl']);
+    await input(home).fill('DC5 Type S');
+    await result(home,['dc5s']);
     const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
     const rfIds = ['nd1rf','nd2rf','nd3rf'];
     await input(home).fill('MX5');

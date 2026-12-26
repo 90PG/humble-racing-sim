@@ -48,7 +48,7 @@ test('each selectable model is classified and every control has a localized labe
   // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
   assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
-  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','dc5fl','eg6','ek9','ep3','ep3fl','fd2','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
+  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc5','dc5fl','dc5s','eg6','ek9','ep3','ep3fl','fd2','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
   assert.equal(counts.make.bike, undefined);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
   assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
@@ -105,7 +105,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['Toyota Aqua','hybrid12'], ['NHP10','hybrid12'], ['Toyota Prius c','hybrid12'],
       ['prius-c','hybrid12'], ['PriusC','hybrid12'], ['普锐斯 C','hybrid12'],
       ['toyota prado 2014','prado14'], ['霸道','prado14'],
-      ['DC5 integra type-r 2001','dc5'], ['ABA-DC5','dc5fl'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
+      ['DC5 integra type-r 2001','dc5'], ['ABA-DC5 Type-R','dc5fl'], ['DC5 Type-S','dc5s'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R32','r32'], ['BNR32','r32'], ['GT-R R33','sport95'], ['BNR34','r34'],
@@ -297,6 +297,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['fd2',1270,'fwd',6,225,8000,215,6100],
     ['dc5',1180,'fwd',6,220,8000,206,7000],
     ['dc5fl',1190,'fwd',6,220,8000,206,7000],
+    ['dc5s',1200,'fwd',5,160,6500,191,4000],
     ['eg6',1040,'fwd',5,170,7800,157,7300],
     ['wrxsti',1490,'awd',6,308,6400,422,4400],
     ['wrx',1540,'awd',6,300,5600,400,2000],
@@ -553,7 +554,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 75);
+  assert.equal(regions[0].items.length, 76);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);
@@ -632,16 +633,70 @@ test('a trim filter runs before grouping and the selected trim does not change t
   assert.deepEqual(cards({query:'ND',upgrades:'stock'})[0].versions.map(v=>v.id),ndIds.slice(1));
 });
 
-test('DC5 versions share a garage card and the stock K20A, with independent equipment and settings',async()=>{
+test('JDM DC5 Type S shares the Integra card, with its own 5MT, K20A tune and open differential',async()=>{
+  const {browse,game,peaks}=await garage();
+  const {CAR_SPECS:{dc5s,dc5fl},applySpec,wheelFace,rimDesigns}=game.simulation;
+  const {results}=browse({query:'DC5'});
+  assert.deepEqual(results.map(v=>v.id),['dc5','dc5fl','dc5s']);
+  for(const lang of ['zh','en']){
+    setLang(lang);
+    const [card]=carModelCards(results,'dc5s');
+    assert.equal(card.id,'dc5s');
+    assert.deepEqual(card.versions.map(v=>[v.id,v.gearbox,v.year]),[
+      ['dc5','6MT',2001],['dc5fl','6MT',2004],['dc5s','5MT',2004]]);
+    assert.equal(card.versions[2].badge,'Type S');
+    for(const query of ['DC5 TYPE S','dc5s','Integra Type-S','ABA-DC5 5MT','型格 Type S']){
+      assert.deepEqual(ids(browse({query})),['dc5s'],query);
+    }
+    for(const query of ['ABA-DC5','DC5 后期','DC5 後期','DC5 facelift','Integra 2005']){
+      assert.deepEqual(ids(browse({query})),['dc5fl','dc5s'],query);
+    }
+  }
+  applySpec('dc5s');
+  assert.deepEqual(peaks(dc5s),{tQ:191,tR:4000,pKw:118,ps:160,pR:6500});
+  assert.deepEqual(dc5s.gears,[3.266,1.88,1.212,.921,.738]);
+  assert.deepEqual([dc5s.final,dc5s.reverseRatio,dc5s.redline],[4.388,3.583*4.388,6800]);
+  assert.equal(dc5s.diff?.front,undefined);
+  assert.ok(dc5fl.diff.front.lock>0);
+  assert.deepEqual([dc5s.mass,dc5s.bodyLength,dc5s.wheelbase,dc5s.axleTracks],[1200,4.385,2.57,[1.485,1.485]]);
+  assert.deepEqual([dc5s.tyreW,dc5s.tyreProfile],[[215,215],[[45,17],[45,17]]]);
+  const rim=rimDesigns[wheelFace(dc5s,0)];
+  assert.deepEqual([rim.count,!!rim.paired,rim.pcd],[5,false,.1143]);
+  assert.deepEqual(dc5s.paintOptions.map(p=>p.id),['blaze-orange','jade-green','magnesium','premium-white',
+    'milano-red','nighthawk-black','satin-silver','vivid-blue']);
+  for(const obj of [game.settings.setup,game.settings.upgrades])assert.notEqual(obj.dc5s,obj.dc5fl);
+  game.settings.upgrades.dc5s.s=2;
+  applySpec('dc5s');
+  assert.deepEqual([dc5s.travel,dc5s.rearTravel],[.129*.90,.137*.90]);
+  assert.deepEqual([dc5fl.travel,dc5fl.rearTravel],[.117,.125]);
+});
+
+test('DC5 Type S drops below the launch revs after the 5MT first-to-second shift',async()=>{
+  const {game}=await garage();
+  const {CAR_SPECS,resetPowertrain,stepPowertrain,totalGearRatio}=game.simulation;
+  const spec=CAR_SPECS.dc5s,car={spec};
+  resetPowertrain(car);
+  car.manualTransmission=true;
+  const speed=6700*Math.PI*spec.wheelR/(30*totalGearRatio(spec,1));
+  const run=()=>{
+    for(let i=0;i<240;i++)stepPowertrain(car,{throttle:1,brake:0},speed,1/240);
+    return [car.gear,Math.round(car.rpmVal)];
+  };
+  assert.deepEqual(run(),[1,6700]);
+  car.shiftRequest=1;
+  assert.deepEqual(run(),[2,Math.round(6700*1.88/3.266)]);
+});
+
+test('DC5 Type R versions share the stock K20A, with independent equipment and settings',async()=>{
   const {browse,game,peaks}=await garage();
   const {CAR_SPECS:{dc5,dc5fl},applySpec,wheelFace,rimDesigns}=game.simulation;
   const {results}=browse({query:'DC5 Integra Type-R'});
   assert.deepEqual(results.map(v=>v.id),['dc5','dc5fl']);
-  for(const [query,id] of [['LA-DC5','dc5'],['DC5 前期','dc5'],['DC5 后期','dc5fl'],
-    ['DC5 facelift','dc5fl'],['DC5 後期','dc5fl'],['Integra 2005','dc5fl']]){
+  for(const [query,id] of [['LA-DC5','dc5'],['DC5 前期','dc5'],['DC5 Type R 后期','dc5fl'],
+    ['DC5 facelift 6MT','dc5fl'],['DC5 Type-R 後期','dc5fl'],['Integra 2005 6MT','dc5fl']]){
     assert.deepEqual(ids(browse({query})),[id],query);
   }
-  for(const [lang,labels] of [['zh',['前期 LA-DC5','后期 ABA-DC5']],['en',['Pre-facelift','Facelift']]]){
+  for(const [lang,labels] of [['zh',['Type R 前期','Type R 后期']],['en',['Type R · Pre-facelift','Type R · Facelift']]]){
     setLang(lang);
     const [card]=carModelCards(results,'dc5fl');
     assert.equal(card.id,'dc5fl');

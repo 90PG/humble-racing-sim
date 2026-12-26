@@ -57,7 +57,7 @@ function topMatchesBody(t,part){
 function carColorOf(t,part){
   const c=settings.carColor[t];
   if(topMatchesBody(t,part)&&!c?.[part])part='paint';
-  if((t==='majesta04'||t==='grs184'||t==='dc5'||t==='dc5fl')&&part==='roof'&&!c?.roof)part='paint';
+  if((t==='majesta04'||t==='grs184'||t==='dc5'||t==='dc5fl'||t==='dc5s')&&part==='roof'&&!c?.roof)part='paint';
   return c?.[part]||carFactoryColor(t,part);
 }
 

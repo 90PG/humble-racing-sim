@@ -4,10 +4,13 @@
 const paint=(id,en,zh,hex,press=false)=>({id,name:{en,zh},hex,press});
 const model=(source,options)=>({source,options});
 const dc5Paints=()=>[
-  paint('championship-white','Championship White','冠军白','#fbf5df',true),
   paint('milano-red','Milano Red','米兰红','#b63132'),
   paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),
   paint('satin-silver','Satin Silver Metallic','缎面银','#b7c0c5'),
+];
+const dc5TypeRPaints=()=>[
+  paint('championship-white','Championship White','冠军白','#fbf5df',true),
+  ...dc5Paints(),
 ];
 const BMW_E46='https://www.edmunds.com/bmw/3-series/2002/st-100003669/features-specs/';
 const e46Paints=(main,sport)=>model(BMW_E46,[
@@ -374,10 +377,18 @@ export const CAR_PAINTS={
     paint('arctic-blue','Arctic Blue Pearl','北极蓝珍珠','#386888',true),
   ]),
   dc5:model('https://www.carsensor.net/catalog/honda/integra_r/F002/M001G001/',[
-    ...dc5Paints(),
+    ...dc5TypeRPaints(),
     paint('arctic-blue','Arctic Blue Pearl','北极蓝珍珠','#285494'),
   ]),
   dc5fl:model('https://global.honda/jp/news/2004/4040916-integra.html',[
+    ...dc5TypeRPaints(),
+    paint('vivid-blue','Vivid Blue Pearl','鲜蓝珍珠','#23569a'),
+  ]),
+  dc5s:model('https://global.honda/jp/news/2004/4040916-integra.html',[
+    paint('blaze-orange','Blaze Orange Metallic','烈焰橙金属色','#cc6936',true),
+    paint('jade-green','Jade Green Metallic','翡翠绿金属色','#567472'),
+    paint('magnesium','Magnesium Metallic','镁灰金属色','#666a6c'),
+    paint('premium-white','Premium White Pearl','高级珍珠白','#f4f2eb'),
     ...dc5Paints(),
     paint('vivid-blue','Vivid Blue Pearl','鲜蓝珍珠','#23569a'),
   ]),

@@ -23,6 +23,7 @@ const VEHICLE_FACES={
   cl7:          {layout:'triple',speed:180,tach:9,accent:'#ff6065',needle:'#ff4a48',ring:'steel'},
   dc5:          {layout:'twin',speed:180,tach:9,accent:'#ee5743',needle:'#da3a24',ring:'steel',dialFace:'#d2d4de'},
   dc5fl:        {layout:'twin',speed:180,tach:9,accent:'#e64d44',needle:'#d31f2b',ring:'steel',dialFace:'#f3ecdc'},
+  dc5s:         {layout:'twin',speed:180,tach:8,accent:'#e85136',needle:'#ce3036',ring:'steel',dialFace:'#e7e6e1'},
   eg6:          {layout:'twin',speed:180,tach:9,accent:'#ffb068',needle:'#f47743',ink:'#ffdbac',start:-119},
   r53:          {layout:'ivory',speed:250,tach:8,accent:'#f88048',needle:'#ff5c35',flip:true},
   nb1:          {layout:'twin',speed:180,tach:8,accent:'#abdda7',needle:'#f36245',ink:'#f5f7e5'},

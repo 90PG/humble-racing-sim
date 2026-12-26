@@ -87,6 +87,9 @@ const factory={
     {pcd:.1143,hub:.35,lip:.057,dish:.074,step:.024,cap:.146,emblem:'H'}),
   dc5fl:twins(5,[[.27,.066,.075],[.43,.082,.057],[.69,.131,.046],[.944,.152,.066]],
     {pcd:.1143,hub:.321,lip:.061,dish:.074,step:.026,cap:.112,emblem:'H'}),
+  // Honda am_it0409027，17×7JJ 五辐，辐条沿外缘收窄。
+  dc5s:spoke(5,[[.26,0,.142],[.40,0,.119],[.72,0,.084],[.949,0,.078]],
+    {pcd:.1143,hub:.342,lip:.056,dish:.063,step:.022,cap:.135,emblem:'H',ridge:.42}),
   eg6:blade(6,.118,.086,{lugs:4,hub:.365,lip:.132,step:.041}),
   // RNN14 14×6J，四孔宽五辐。日产 Heritage 420 号量产车。
   gtir:spoke(5,[[.31,0,.229],[.51,0,.187],[.76,0,.158],[.92,0,.204]],
@@ -267,6 +270,8 @@ const factoryOptions={
   dc5:[blade(7,.098,.058,{color:white}),pair(5,.181,.044,{lip:.09}),blade(10,.064,.038,{color:graphite})],
   dc5fl:[blade(7,.092,.061,{lip:.073,dish:.08,color:white}),blade(6,.106,.068,{ridge:.35,dish:.086,color:silver}),
     blade(10,.059,.041,{lip:.079,dish:.063,color:graphite})],
+  dc5s:[blade(6,.104,.069,{lip:.078,dish:.075,color:silver}),pair(5,.19,.052,{lip:.064,dish:.076}),
+    blade(9,.075,.048,{ridge:.36,dish:.07,color:graphite})],
   eg6:[blade(5,.125,.09,{lip:.13}),mesh(9,.324,{step:.063}),blade(8,.079,.067,{color:white})],
   gtir:[blade(5,.11,.08,{color:white}),blade(10,.066,.045),blade(6,.11,.072,{color:gold})],
   evo3:[blade(6,.106,.074,{color:white}),blade(12,.057,.038,{brace:.595}),blade(5,.115,.077,{lip:.138,color:gold})],
