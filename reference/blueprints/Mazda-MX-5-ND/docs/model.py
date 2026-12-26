@@ -1,4 +1,5 @@
-"""Open Mazda MX-5 ND. Run via tools/blender-bg.py with -- <export directory>.
+"""Mazda MX-5 ND. For animation, run roof-motion.mjs in the same output directory first.
+Run via tools/blender-bg.py with -- <export directory>.
 All control points use game axes in millimetres. Only the windscreen is smooth.
 """
 import json
@@ -19,11 +20,33 @@ from blender_shell import Skin, End, scene_for, plane_height, solve
 views = dict(front=(291.5,364,468/1.735), rear=(287.5,371,468/1.735),
              side=(560.5,389,623/2.310),
              top=(42.376+1910*1719.236/3915,449.096,1719.236/3.915))
-out = Path(sys.argv[sys.argv.index('--')+1]).resolve()/'nd'
-out.mkdir(parents=True,exist_ok=True)
 
 
-def build(facelift):
+# Each roof sits below a different deck opening. The deeper RF pocket
+# only extends between the wheelhouses to clear both rear tyres.
+def roof_bay(skin,shelf,c,arch,front,rear,floor,back=()):
+    def other(p):
+        return -p[0],p[1],p[2]
+    def span(a,b):
+        skin.face('trim',a,b,other(b),other(a),full=True)
+    span(shelf,front)
+    skin.face('trim',shelf,c,front)
+    skin.face('paint',front,c,arch)
+    skin.face('paint',front,arch,rear)
+    a = [(x,h,front[2]) for x,h in floor]
+    b = [(x,h,rear[2]) for x,h in floor]
+    for u,v,w,y in zip([front]+a,a,[rear]+b,b):
+        skin.face('trim',u,v,y,w)
+    for lip,row in [(front,a),(rear,b)]:
+        centre = [*map(other,reversed(back)),*back] if lip==rear else []
+        row_edge = row[:2]
+        skin.face('trim',other(lip),*centre,lip,*row_edge,*[other(p) for p in reversed(row_edge)],full=True)
+        if len(row)>2:
+            span(row[1],row[2])
+    span(a[-1],b[-1])
+
+
+def build(facelift,rf=None):
     """Draw the sheet metal once, with separate bumper inserts for MY24."""
     skin = Skin()
     face, paint, fan = skin.face, skin.paint, skin.fan
@@ -117,9 +140,7 @@ def build(facelift):
 
     inner = tail(361,753)
     t0,t1 = tail(350,700),tail(chord,665)
-    t3,t4,t5 = tail(690,711),tail(chord,820),tail(420,832)
-    paint(t4,*rim[:3],t5)
-    paint(t5,*rim[2:4],inner)
+    t3 = tail(690,711)
 
     front = End(1,500,[(0,1910),(138,1910),(432,h0[2]),(692,h1[2]),(798,1571.46)],[.132]*4)
 
@@ -204,7 +225,23 @@ def build(facelift):
     fold = point(panel_depth(*crown[:2],crease),0,759)
     lid = (0,846,fold[2]+4)
     rake = (lid[2]-fold[2])/(lid[1]-fold[1])
-    lip_end = (crease[0],842,crease[2]+(842-crease[1])*rake)
+    # One uninterrupted lid between two longitudinal folds. Intersect
+    # the three top planes with the upright lip and the lens surround
+    # so the trailing edge follows the body without bending the lamps.
+    shoulder = rf.shoulder if rf else (616,922,-1317)
+    hip = rf.hip if rf else (679.4659,884,-1450)
+    belt = (842,754.971,-1407)
+    centre = panel_depth(reflect(shoulder),shoulder,lid)
+    lip_end = meeting(centre,lambda h:(crease[0],h,crease[2]+(h-crease[1])*rake),847)
+    lid_edge = rf.lid_edge(lip_end) if rf else [shoulder]
+    aft = lid_edge[-1]
+    side = panel_depth(shoulder,hip,lip_end)
+    flank_panel = panel_depth(t3,belt,hip)
+    corner = meeting(side,lambda h:point(flank_panel,524,h),866)
+    t4 = meeting(side,lambda h:tail(chord,h),820)
+    t5 = meeting(side,lambda h:tail(420,h),832)
+    paint(t4,*rim[:3],t5)
+    paint(t5,*rim[2:4],inner)
     paint(lid,lip_end,crease,fold)
     paint(lip_end,t5,inner)
     paint(lip_end,inner,crease)
@@ -315,12 +352,7 @@ def build(facelift):
     # broad, planar mounting patch for both optional wings.
     haunch = (653,918,-1150)
     root_belt = d2
-    hip = (679.4659,884,-1450)
-    boot = (0,927,-1372)
-    corner = (499,855,-1668)
-    belt = (842,plane_height(t3,hip,corner,842,-1407),-1407)
     upper = meeting(panel_depth(t3,corner,t4),bend,770)
-    centre = (0,942,-1073)
     fan('paint',haunch,c,d2,belt,hip)
     fan('paint',belt,t2,r[5],r[4],root_belt)
     fan('paint',root_belt,r[4],r[3],r[2],r[1])
@@ -329,10 +361,10 @@ def build(facelift):
     paint(t3,t2,belt)
     paint(t3,belt,hip,corner)
     paint(corner,t3,upper,t4)
-    fan('paint',corner,hip,boot,lip_end,t5,t4)
-    paint(boot,lid,lip_end)
-    paint(hip,haunch,boot)
-    paint(centre,boot,haunch)
+    full('paint',reflect(shoulder),shoulder,lip_end,lid,reflect(lip_end))
+    # The RF lid wraps around the two buttresses, all on one side plane.
+    paint(*lid_edge,hip,corner,t4,t5,lip_end)
+    paint(hip,haunch,aft)
     # Flat belly, with separate closing panels in front of and behind the
     # wheel wells. The central strip does not rise into the tyre envelope.
     for edge,inner,end in ((f,fw,chin),(r,rw,base)):
@@ -349,8 +381,10 @@ def build(facelift):
     dash = (606,798,142)
     shelf = (584,870,-773)
     floor_f, floor_r = (572,347,116),(572,347,-792)
-    fan('trim',shelf,c,haunch,centre)
-    full('trim',reflect(shelf),shelf,centre)
+    if rf:
+        rf.well(skin,shelf,c,haunch,lid_edge)
+    else:
+        roof_bay(skin,shelf,c,haunch,(616,891,-974),aft,[(616,788)])
     fan('trim',b,a,dash,floor_f,floor_r,shelf,c)
     for u,v in ((dash,floor_f),(floor_f,floor_r),(floor_r,shelf)):
         full('trim',u,v,reflect(v),reflect(u))
@@ -365,9 +399,9 @@ def build(facelift):
     face('seat',*rest)
 
     def hoop(x,h,w):
-        z = -836 - .19*(h-842)
+        z = -836 - .16*(h-842)
         drop = 53 if h>1000 else 0
-        return [(x,h,z-72),(x,h,z),(x+w,h-drop,z+.19*drop)]
+        return [(x,h,z-54),(x,h,z),(x+w,h-drop,z+.16*drop)]
     bars = [hoop(149,840,58),hoop(202,1128,43),hoop(433,1128,-43),hoop(493,840,-58)]
     for a1,a2 in zip(bars,bars[1:]):
         strip('bar',a1,a2)
@@ -375,10 +409,10 @@ def build(facelift):
     # The single transparent pane has a curved centre and two flat angular
     # pillars. Sweep the header at both edges to match the plan and profile.
     bot = [(0,858.9489,492.9469),(396.892,850.3333,446.0353),(655.2976,835.4852,276.3323)]
-    top = [(0,1185.9306,-80.3753),(413.5889,1165.2065,-100.301),(520.2443,1134.7463,-127.3964)]
-    outer = [(0,1230,-122.8676),(433.3904,1205.466,-141.0304),(572.6918,1153.6891,-167.0947),a]
+    top = [(0,1169.7236,-79.7049),(415.1007,1154.6129,-99.9316),(520.2443,1134.7463,-127.3964)]
+    outer = [(0,1210,-122.8676),(433.3904,1191.466,-141.0304),(572.6918,1153.6891,-167.0947),a]
     inner = [*top,bot[2]]
-    trailing = [(0,1203.0934,-186.854),(439.1687,1179.9756,-201.1132),(563.9285,1139.1242,-210.5028),(708.3928,839.1265,178.8699)]
+    trailing = [(0,1184.0127,-188.9775),(439.4132,1167.0251,-202.8036),(563.9285,1139.1242,-210.5028),(708.3928,839.1265,178.8699)]
     strip('frame',cowl,bot)
     strip('frame',outer,inner)
     strip('frame',outer,trailing)
@@ -398,12 +432,14 @@ def build(facelift):
     fan('housing',shell[1],shell[0],mirror[1],mirror[2],shell[2],shell[0])
     face('housing',shell[0],shell[2],mirror[3])
     face('housing',mirror[3],shell[2],mirror[2])
-    return skin
+    return skin,lid_edge
 
 
-def export(code,facelift):
-    scene,refs = scene_for(SimpleNamespace(code=code, views='Mazda ND • Soft top', images=views),root)
-    skin = build(facelift)
+def export(code,facelift,out,rf):
+    title = 'Mazda ND • RF' if rf else 'Mazda ND • Soft top'
+    scene,refs = scene_for(SimpleNamespace(code=code,views=title,images=rf.views if rf else views),
+                           rf.root if rf else root)
+    skin,lid_edge = build(facelift,rf)
     colors = dict(paint='ca2433',frame='22272b',trim='212832',glass='34495b',seat='333942',
                   bar='1b2329',head='ffffff',tail='e32032',grille='0b1016',accent='212832',
                   housing='1c2126',mirror='667785')
@@ -490,7 +526,8 @@ def export(code,facelift):
     assert max(abs(x) for tri in groups['paint'] for x,h,z in tri)==867.5
     assert max(abs(x) for x,h,z in points)==959
     assert (min(z for x,h,z in points),max(z for x,h,z in points))==(-2005,1910)
-    assert max(h for x,h,z in points)==1230
+    # Height is measured to the raised top. The bare windscreen sits lower.
+    assert max(h for x,h,z in points)==1210
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
@@ -507,6 +544,13 @@ def export(code,facelift):
     obj['wheelbase_mm'] = 2310
     obj['track_mm'] = [1495,1505]
     obj['triangles'] = len(mesh.polygons)
+    if rf:
+        obj.name += ' RF'
+        rf.assemble(scene,out,lid_edge)
+    elif (out.parent/'nd-cloth.json').is_file():
+        sys.path.insert(0,str(root/'docs'))
+        import cloth_animation
+        cloth_animation.assemble(scene,out.parent/'nd-cloth.json')
     bpy.context.view_layer.objects.active = obj
     for area in bpy.context.screen.areas:
         if area.type=='VIEW_3D':
@@ -528,9 +572,12 @@ def export(code,facelift):
     return groups,{p:[round(t,6) for t in (n.x,n.z,-n.y)] for p,n in normals.items()}
 
 
-def module():
-    late,normals = export('nd',True)
-    early,other = export('nd12',False)
+def module(rf=None):
+    code = 'ndrf' if rf else 'nd'
+    out = Path(sys.argv[sys.argv.index('--')+1]).resolve()/code
+    out.mkdir(parents=True,exist_ok=True)
+    late,normals = export(code,True,out,rf)
+    early,other = export(code+'12',False,out,rf)
     assert normals==other
     def array(values,stride):
         items = [str(int(v)) if int(v)==v else str(v) for v in values]
@@ -547,13 +594,16 @@ def module():
     full.insert(0,'  xyz:'+array([v for p in coords for v in p],15))
     rows = [f'{coords[p]}:'+json.dumps(n,separators=(',',':')) for p,n in normals.items()]
     full.append('  glassNormals:{\n    '+',\n    '.join(rows)+'\n  }')
-    (out/'nd-mesh.mjs').write_text(
-        '// Mazda MX-5 软顶。由 reference/blueprints/Mazda-MX-5-ND/docs/model.py 导出。\n'
+    model = 'Mazda-MX-5-ND-RF' if rf else 'Mazda-MX-5-ND'
+    name = 'ndRF' if rf else 'nd'
+    (out/('nd-rf-mesh.mjs' if rf else 'nd-mesh.mjs')).write_text(
+        f'// Mazda MX-5 {"RF" if rf else "软顶"}。由 reference/blueprints/{model}/docs/model.py 导出。\n'
         '// 单位 mm，车头 +Z，两轴 Z = ±1155。ND1/ND2 与 ND3 共用主体、风挡及座舱。\n'
-        'export const ndMesh={\n'+',\n'.join(full)+'\n};\n\n'
-        'export const ndEarlyMesh={\n  ...ndMesh,\n'+',\n'.join(changes)+'\n};\n')
-    (out/'views.json').write_text(json.dumps(views))
+        'export const '+name+'Mesh={\n'+',\n'.join(full)+'\n};\n\n'
+        'export const '+name+'EarlyMesh={\n  ...'+name+'Mesh,\n'+',\n'.join(changes)+'\n};\n')
+    (out/'views.json').write_text(json.dumps(rf.views if rf else views))
     (out/'glass-normals.json').write_text(json.dumps([[normals[p] for p in tri] for tri in late['glass']]))
 
 
-module()
+if __name__=='__main__':
+    module()

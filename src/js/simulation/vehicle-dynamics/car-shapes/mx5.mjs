@@ -1,9 +1,10 @@
-// Mazda MX-5 软顶开篷系列。各代单独标定，改款保留独立车身和轮面。
+// Mazda MX-5 软顶及电动硬顶系列。各代单独标定，改款保留独立车身和轮面。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 import {ncFramedWindscreen} from './nc-header.mjs';
 import {ncDeck} from './nc-deck.mjs';
 import {nc1Mesh,nc2Mesh,nc3Mesh} from '../nc-mesh.mjs';
 import {ndMesh,ndEarlyMesh} from '../nd-mesh.mjs';
+import {ndRFMesh,ndRFEarlyMesh} from '../nd-rf-mesh.mjs';
 import {naNose} from '../na-nose.mjs';
 import {roadsterShape} from './shared.mjs';
 import {earlyRoadsterGlass} from './early-roadster-glass.mjs';
@@ -108,14 +109,15 @@ function ncRoadster(mesh,rimColor,rht=false){
   };
 }
 
-// 软顶开篷，车身和座舱来自 Mazda-MX-5-ND/docs/model.py。以新西兰版高 1230 mm 为基准，日规 S、MSR 分别高 5、15 mm。
-function ndRoadster(mesh,rimColor,lift=0){
+// 软顶与 RF 各有自己的后舱和车顶机构。风挡高 1210 mm，标注车高取闭篷时的最高点。
+function ndRoadster(mesh,rimColor,lift=0,rf=false){
   return {
+    ndTop:rf?'rf':'canvas',...(!rf&&{roofColor:0x272a30}),
     mesh,rimColor,sill:.151,headIntensity:.47,paintRoughness:.39,archLiners:true,blackMirrors:true,
     body:[[-2.005,.428,.857],[-1.155,.8675,.918,.2145,.149],[-.803,.8585,.862,.145,.093],
       [.269,.840,.827,.107,.128],[1.155,.8675,.831,.1605,.152],[1.91,.432,.650]],
-    cockpit:[-.803,.269,.635],seat:-.459,trafficGlassAlpha:true,
-    windscreen:[.827,.733,.269,1.23,.571,-.166],
+    cockpit:[-.803,.269,.635],seat:-.459,seatHeight:.402,trafficGlassAlpha:true,
+    windscreen:[.827,.733,.269,1.21,.571,-.166],softTopHeight:rf?1.245:1.23,
     cabin:[[.827,.733,-.803,.269,.714,.862],[1.23,.571,-.683,-.166,.571,.862]],
     headCenter:[.598,.598+lift,1.622598],frontIndicator:[.681,.599+lift,1.568144],
     rearIndicator:[.608,.714+lift,-1.720084],indicatorSize:[.066,.032]
@@ -141,4 +143,7 @@ export default {
   nd320:ndRoadster(ndMesh,0x272c31),
   nd:ndRoadster(ndMesh,0x22262b,.015),
   nd12r:ndRoadster(ndMesh,0x22262b,.015),
+  nd1rf:ndRoadster(ndRFEarlyMesh,0x696d71,0,true),
+  nd2rf:ndRoadster(ndRFEarlyMesh,0x555a5e,0,true),
+  nd3rf:ndRoadster(ndRFMesh,0x33383c,0,true),
 };

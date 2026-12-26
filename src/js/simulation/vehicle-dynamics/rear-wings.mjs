@@ -59,7 +59,9 @@ function insetWing(fit,above,behind){
   }};
 }
 
-const ndDeck={...deck(854,770),setback:.390};
+const ndDeck={...deck(860,770),setback:.390};
+// The RF's shorter lid leaves clearance for the moving rear buttresses.
+const rfDeck={...deck(841,770),setback:.305};
 const caymanDeck={...deck(789,760),setback:.372};
 
 export const rearWingFits={
@@ -83,5 +85,6 @@ export const rearWingFits={
   nc1:deck(873,760),nc2:deck(873,760),nc:deck(873,760),
   nc1rht:deck(873,760),nc2rht:deck(873,760),nc3rht:deck(873,760),
   nd115:ndDeck,nd120:ndDeck,nd215:ndDeck,nd220:ndDeck,nd315:ndDeck,nd320:ndDeck,nd:ndDeck,nd12r:ndDeck,
+  nd1rf:rfDeck,nd2rf:rfDeck,nd3rf:rfDeck,
   sedan05:deck(1077,780),taycan:deck(906,860)
 };

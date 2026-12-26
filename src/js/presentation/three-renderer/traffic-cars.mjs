@@ -36,7 +36,7 @@ function bakeModel(T,model,shape){
       const m=node.material;
       // 敞篷车的透明风挡需要单独识别。低粗糙度的头盔面罩仍随内饰先绘制。
       const glass=shape.trafficGlassAlpha?m.transparent:m.roughness<.25;
-      const key=m===model.paint||m===model.roof&&shape.roofColor==null?'paint':
+      const key=m===model.paint||m===top?.deckPaint||m===model.roof&&shape.roofColor==null?'paint':
         m===model.shell.userData.headlamps.head?'head':m.emissive?.getHex()?'tail':
         glass?'glass':'trim';
       const marker=model.shell.busMarker===node; // 示宽灯/尾部标记/目的地 LED：标准设备自成一批，全程渲染

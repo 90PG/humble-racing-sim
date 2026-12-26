@@ -42,6 +42,9 @@ export const CAR_CATALOG = {
   nd320:       model('street', 'mazda',       'roadster', 'na'),
   nd:          model('street', 'mazda',       'roadster', 'na'),
   nd12r:          model('street', 'mazda',       'roadster', 'na'),
+  nd1rf:       model('street', 'mazda',       'roadster', 'na'),
+  nd2rf:       model('street', 'mazda',       'roadster', 'na'),
+  nd3rf:       model('street', 'mazda',       'roadster', 'na'),
   gti7:        model('street', 'volkswagen',  'hatch',    'turbo'),
   golf7r:      model('street', 'volkswagen',  'hatch',    'turbo'),
   focusrs:     model('street', 'ford',        'hatch',    'turbo'),
@@ -150,6 +153,10 @@ export const CAR_FAMILIES = {
     ['nd215','ND2 1.5 S',2019,'6MT','jp'], ['nd220','ND2 2.0 Limited',2021,'6MT','nz'],
     ['nd315','ND3 1.5 S',2024,'6MT','jp'], ['nd320','ND3 2.0 SP',2026,'6MT','nz'],
     ['nd','ND3 2.0 MSR',2025,'6MT','jp'], ['nd12r','ND3 2.0 MSR 12R',2025,'6MT','jp'],
+  ]},
+  ndrf: {cover:'nd3rf', versions:[
+    ['nd1rf','ND1 2.0 RF RS',2016,'6MT','jp'], ['nd2rf','ND2 2.0 RF RS',2018,'6MT','jp'],
+    ['nd3rf','ND3 2.0 RF RS',2024,'6MT','jp'],
   ]},
   e46: {cover:'e46330ci', versions:[
     ['e46330ci','330Ci',2002,'5MT'], ['e46330cd','330Cd M Sport',2004,'6MT'],
@@ -317,7 +324,7 @@ function searchIndex(spec, proto = '', meta) {
   return term => {
     // NA 是初代 MX-5 的代号。避免 Naturally aspirated 的前缀命中全部自吸车。
     if (term.includes('.')) return decimals.has(term);
-    if (term === 's' || (term === 'sp' && carFamilyId(spec.id) === 'nd')) return words.includes(term);
+    if (term === 's' || (term === 'sp' && ['nd','ndrf'].includes(carFamilyId(spec.id)))) return words.includes(term);
     if (term === 'na') return spec.id === 'na6' || spec.id === 'na8';
     if (term === 'ev' || term === 'bev') return meta.engine === 'electric';
     if (term === 'hev') return meta.engine === 'hybrid';

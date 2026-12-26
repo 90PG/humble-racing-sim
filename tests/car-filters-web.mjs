@@ -154,9 +154,17 @@ async function run(width, height, lang) {
     await input(home).fill(lang==='zh'?'DC5 后期':'DC5 facelift');
     await result(home,['dc5fl']);
     const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
+    const rfIds = ['nd1rf','nd2rf','nd3rf'];
     await input(home).fill('MX5');
-    await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht',...ndIds]);
+    await result(home,['na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht',...ndIds,...rfIds]);
     await shot('mx5');
+    await open(home,'ndrf',rfIds);
+    for (const [id,year,ps,kg] of [['nd1rf',2016,158,1100],['nd2rf',2018,184,1100],['nd3rf',2024,184,1110]]) {
+      const info=await pick(id).textContent();
+      assert.ok(info.includes('RF RS')&&info.includes(year)&&info.includes(ps+' PS')&&info.includes(kg+' kg'),info);
+    }
+    await shot('nd-rf');
+    await click(popup.locator('.variant-close'));
     await open(home,'nc',['nc1','nc2','nc','nc1rht','nc2rht','nc3rht']);
     await click(popup.locator('.variant-close'));
     await input(home).fill('NC2');
@@ -191,7 +199,7 @@ async function run(width, height, lang) {
     assert.equal(await focusId(),'nd');
     assert.equal(await page.evaluate(()=>settings.car),initial[0]);
     await input(home).fill('ND 2.0');
-    await result(home,['nd120','nd220','nd320','nd','nd12r']);
+    await result(home,['nd120','nd220','nd320','nd','nd12r',...rfIds]);
     await open(home,'nd',['nd120','nd220','nd320','nd','nd12r']);
     await shot('nd-matched');
     await page.keyboard.press('Escape');
@@ -271,10 +279,13 @@ async function run(width, height, lang) {
     await input(home).fill('ND');
     const sortedIds = await page.evaluate(()=>CAR_ORDER.filter(id=>id.startsWith('nd'))
       .sort((a,b)=>benchmarkAcceleration(CAR_SPECS[a],'tarmac').zeroTo100-benchmarkAcceleration(CAR_SPECS[b],'tarmac').zeroTo100));
-    await open(home,'nd',sortedIds);
-    const best = (await pick(sortedIds[0]).textContent()).match(/0–100 ([0-9.]+) s/)[1];
-    assert.ok((await cover(home,'nd').textContent()).includes(best+' s'));
-    await page.keyboard.press('Escape');
+    for(const family of ['nd','ndrf']){
+      const variants=sortedIds.filter(id=>carFamilyId(id)===family);
+      await open(home,family,variants);
+      const best=(await pick(variants[0]).textContent()).match(/0–100 ([0-9.]+) s/)[1];
+      assert.ok((await cover(home,family).textContent()).includes(best+' s'));
+      await page.keyboard.press('Escape');
+    }
     await sort(home).selectOption('default');
     await input(home).fill('Civic');
     await result(home,['eg6','ek9','ep3','ep3fl','fd2']);

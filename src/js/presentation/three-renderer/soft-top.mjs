@@ -47,12 +47,58 @@ export function softTopController(cabin,build,folded){
   };
 }
 
+// A power roof starts latched and follows the same stroke in reverse.
+export function powerTopController(parts,duration,pose){
+  let closed=true,elapsed=0,active=false,done;
+  function finish(){
+    active=false;
+    closed=!closed;
+    pose(closed?0:duration);
+    const callback=done;
+    done=undefined;
+    callback?.(closed);
+  }
+  pose(0);
+  return {
+    ...parts,
+    get closed(){return closed},
+    get moving(){return active},
+    toggle(callback){
+      if(active)return;
+      done=callback;
+      elapsed=0;
+      active=true;
+      return !closed;
+    },
+    update(dt){
+      if(!active)return;
+      elapsed+=dt;
+      if(elapsed>=duration-1e-9)return finish();
+      pose(closed?elapsed:duration-elapsed);
+    },
+    settle(){
+      if(!active)return;
+      done=undefined;
+      finish();
+    }
+  };
+}
+
 export function ease(t){
   t=Math.min(1,Math.max(0,t));
   return t*t*(3-2*t);
 }
 
-export function topSurfaces(glass,prefix,cloth,belt,windowTravel,linkage){
+// Side elevation in millimetres, positive aft. The two possible elbows
+// of a pair of links are the two intersections of their pivot circles.
+export function roofJoint([d,h],[e,k],left,right,side){
+  const x=e-d,y=k-h,r=Math.hypot(x,y);
+  const a=(r*r+left*left-right*right)/(2*r);
+  const b=side*Math.sqrt(Math.max(0,left*left-a*a));
+  return [d+(x*a-y*b)/r,h+(y*a+x*b)/r];
+}
+
+export function topSurfaces(glass,prefix,cloth,belt,windowTravel,linkage,slideGlass){
   const group=new T.Group();
   group.name=prefix+' soft top';
   // Mirror each control point once. Only glazing shares shading normals.
@@ -101,7 +147,8 @@ export function topSurfaces(glass,prefix,cloth,belt,windowTravel,linkage){
       const g=part.geometry,p=g.attributes.position;
       points.forEach(({point,side},i)=>{
         const path=tracks.get(point);
-        if(door){
+        if(door&&slideGlass)slideGlass(point,down,v);
+        else if(door){
           v.fromArray(point);
           const sill=belt(v.z);
           const drop=Math.min(windowTravel*down,Math.max(0,v.y-sill));

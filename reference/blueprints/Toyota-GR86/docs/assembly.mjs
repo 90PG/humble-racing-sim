@@ -30,6 +30,9 @@ function collect(group,isWheel){
   group.updateWorldMatrix(true,true);
   group.traverseVisible(node=>{
     if(!node.isMesh)return;
+    // ND roof controllers have a separate, animated source. Their complete
+    // assemblies are compared in Mazda-MX-5-ND-RF/docs/checks.mjs.
+    if(CAR_SHAPES[id].ndTop&&/^(ND|RF) /.test(node.name))return;
     const mat=node.material,geo=node.geometry;
     let name=isWheel?(mat===rim?'rim':'wheel'+mat.color.getHexString()):
       mat===paint?'paint':mat===roof?'roof':mat===car.tail?'tail':

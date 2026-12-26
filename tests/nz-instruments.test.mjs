@@ -48,9 +48,9 @@ test('both JDM DC5 clusters keep their bottom-zero dials and face colours at bot
   }
 });
 
-test('ND soft tops use the local speedometer and the central tach starts vertically',()=>{
+test('ND fabric and RF models use the local speedometer and the central tach starts vertically',()=>{
   const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
-  const ids=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
+  const ids=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf'];
   assert.equal(new Set(ids.map(id=>faces[id])).size,ids.length);
   for(const id of ids){
     assert.equal(faces[id].speed,['nd120','nd220','nd320'].includes(id)?240:200,id);

@@ -58,7 +58,11 @@ W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右�
 
 搜索 `E90` 可选 323i 和 335i，`E46` 有 11 台车。M3 双门有独立入口，敞篷卡可选 330Ci M Sport 和 M3。其余四张卡均可选择前后期。双门为 330Ci 和 330Cd M Sport，三厢和旅行版为 325i 和 330i M Sport，Compact 为五速 325ti 和六速 325ti M Sport。四代飞度各有一张卡，458 Italia 与 458 Speciale 也各自保留入口。
 
-搜索 `MX5` 可找到四代十五款敞篷车。NA 可选 1.6 标准版和 1.8 Spec V。NB1 / NB2 和 NC1 / NC2 / NC3 各按代际合在一张卡内。搜索 `NCEC` 可以比较 [NC1（2005）、NC2（2009）和 NC3（2014）](reference/blueprints/Mazda-MX-5-NC1/checks/model-compare.html)。原 `nc` 存档继续对应 NC3。[ND](reference/blueprints/Mazda-MX-5-ND/README.md) 可选 ND1 / ND2 / ND3 的 1.5 和 2.0 六速手动版。试试 `ND 2.0` 比较三期，或 `ND2 1.5` 直达单车。[三维对照](reference/blueprints/Mazda-MX-5-ND/checks/model-compare.html)可同步查看重建前后和改款差异。ND 只选软顶，优先日规，缺少相应排量时用新西兰规格。输入 `ND 日规` 可看三款 1.5 S 和两款 2.0 Spirit Racing，输入 `ND 新西兰` 可看两款 2.0 Limited 和 ND3 2.0 SP，输入 `ND3 2.0` 可对比 SP、MSR 和 MSR 12R。原 `nd` 存档对应日规 ND3 2.0 Spirit Racing。四代 MX-5 和 S2000 均为右舵。
+搜索 `MX5` 可找到四代二十一款敞篷车。NA 可选 1.6 标准版和 1.8 Spec V。NB1 / NB2 和 NC1 / NC2 / NC3 各按代际合在一张卡内。搜索 `NCEC` 可以比较 [NC1（2005）、NC2（2009）和 NC3（2014）](reference/blueprints/Mazda-MX-5-NC1/checks/model-compare.html)。原 `nc` 存档继续对应 NC3。四代 MX-5 和 S2000 均为右舵。
+
+[ND 软顶](reference/blueprints/Mazda-MX-5-ND/README.md)和 [ND RF 电动硬顶](reference/blueprints/Mazda-MX-5-ND-RF/README.md)各有一张选车卡。输入 `ND 软顶` 可比较八款，`ND RF` 可看三期日规 2.0 RS，`ND3 2.0` 可比较 SP、MSR、MSR 12R 和 RF RS。原 `nd` 存档仍对应日规 ND3 2.0 Spirit Racing。软顶优先采用日规，缺少对应排量时采用新西兰规格。
+
+驾驶时按 **O** 或点 **车顶** 开合。ND 软顶默认开篷，开篷 2.4 秒、关篷 2.8 秒。RF 默认闭篷，开关各 13 秒，打开后保留两侧后拱。[开合动画与线框对照](reference/blueprints/Mazda-MX-5-ND-RF/checks/model-compare.html) · [ND 车身重建前后对照](reference/blueprints/Mazda-MX-5-ND/checks/model-compare.html)
 
 [本田 S2000 AP1](reference/blueprints/Honda-S2000-AP1/README.md) 默认开篷。驾驶时按 **O** 或点 **车顶** 开合电动软顶，单程约 6 秒。车库的 **自定义 → 外观 → 车顶类型** 可换装 **可拆硬顶 DHT**。装上硬顶后隐藏开合按钮，切回软顶即可恢复。
 

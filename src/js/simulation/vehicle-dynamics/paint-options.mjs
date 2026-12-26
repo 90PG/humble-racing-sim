@@ -45,7 +45,7 @@ const fusoPaints=(press='arctic-white')=>[
   paint('fleet-yellow','Fleet Yellow','车队黄','#dfba38'),
 ];
 
-// Soft-top colours in the relevant Japanese and New Zealand order sheets.
+// MX-5 colours in the relevant Japanese and New Zealand order sheets.
 function mx5Paints(source,press,options){
   const paints=[
     paint('arctic-white','Arctic White','极地白','#e9eae5'),
@@ -516,6 +516,12 @@ export const CAR_PAINTS={
   nd:mx5Paints('https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/mazda-spirit-racing-roadster/common/pdf/mazda-spirit-racing-roadster_specification_202510.pdf#page=6','soul-red-crystal',
     ['jet-black','polymetal-grey','aero-grey','soul-red-crystal','machine-grey']),
   nd12r:mx5Paints('https://www.mazda.co.jp/content/dam/mazda/official/mazda-co-jp/cars/mazda-spirit-racing-roadster/common/pdf/mazda-spirit-racing-roadster_specification_202510.pdf#page=6','aero-grey',['aero-grey']),
+  nd1rf:mx5Paints('https://www.carsensor.net/catalog/mazda/roadster_rf/F001/M001G005/','machine-grey',
+    ['blue-reflex','ceramic','jet-black','soul-red','machine-grey','crystal-white']),
+  nd2rf:mx5Paints('https://www.carsensor.net/catalog/mazda/roadster_rf/F001/M003G005/','eternal-blue',
+    ['ceramic','jet-black','eternal-blue','machine-grey','soul-red-crystal','snowflake-white']),
+  nd3rf:mx5Paints('https://www.carsensor.net/catalog/mazda/roadster_rf/F001/M009G005/','soul-red-crystal',
+    ['jet-black','deep-crystal-blue','zircon-sand','aero-grey','machine-grey','soul-red-crystal','snowflake-white']),
   zc31s:model('https://www.goo-net-exchange.com/catalog/SUZUKI__SWIFT_SPORT/',[
     paint('champion-yellow','Champion Yellow No.2','冠军黄 2 号','#ffcb16',true),
     paint('supreme-red','Supreme Red Pearl','至尊红珍珠','#b63231'),

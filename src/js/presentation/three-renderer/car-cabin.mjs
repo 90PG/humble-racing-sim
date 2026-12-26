@@ -5,6 +5,8 @@ import {lerp,clamp} from "../../simulation/math.mjs";
 import {carQuad,carFacets,carMeshPart,vehicleParts} from "./car-mesh-kit.mjs";
 import {ncCabinParts} from './nc-cabin-parts.mjs';
 import {ncHardTop} from './nc-hard-top.mjs';
+import {ndRFTop} from './nd-rf-top.mjs';
+import {ndSoftTop} from './nd-soft-top.mjs';
 import {earlyDetachableTop} from './early-detachable-top.mjs';
 import {earlySoftTop} from './early-soft-top.mjs';
 import {ncDetachableTop} from './nc-detachable-top.mjs';
@@ -361,7 +363,12 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
     pane.name='Roadster curved windscreen';
     pane.castShadow=false;
     carSurfaceNormals(pane.geometry,0,mesh.glass,mesh.glassNormals);
-    if(shape.softTop&&mesh.folded){
+    if(shape.ndTop==='rf'){
+      parent.softTop=ndRFTop(cabin,glass,paint,roof);
+      parent.stopLamp=parent.softTop.stop;
+    }else if(shape.ndTop==='canvas'){
+      parent.softTop=ndSoftTop(cabin,glass,roof);
+    }else if(shape.softTop&&mesh.folded){
       const folded=carFacets(cabin,carMeshPart(mesh,'folded'),trim);
       folded.name='AP1 folded hood';
       installDetachableTop(parent,cabin,s2000SoftTop(cabin,glass,folded),

@@ -61,6 +61,9 @@ export function createPowertrain(context){
     nd320:'马自达 MX-5（ND3 2026 新西兰 Roadster SP 软顶，SKYACTIV-G 2.0，184 PS）',
     nd:'马自达 MX-5（ND3 2025 日规 NDERE Spirit Racing 软顶，SKYACTIV-G 2.0，184 PS）',
     nd12r:'马自达 MX-5（ND3 2025 日规 NDERE Spirit Racing 12R 软顶，PE-VP[RS-R] 2.0，200 PS）',
+    nd1rf:'马自达 MX-5（ND1 2016 日规 NDERC RF RS 电动硬顶，SKYACTIV-G 2.0，158 PS）',
+    nd2rf:'马自达 MX-5（ND2 2018 日规 NDERC RF RS 电动硬顶，SKYACTIV-G 2.0，184 PS）',
+    nd3rf:'马自达 MX-5（ND3 2024 日规 NDERE RF RS 电动硬顶，SKYACTIV-G 2.0，184 PS）',
     gti7:'大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）',
     focusrs:'福特 福克斯 RS（Focus RS Mk3，2016 欧规五门，2.3 EcoBoost，AWD，6MT，350 PS）',
     golf7r:'大众 Golf R（Mk7 2014 欧规五门，EA888 CJXC，4MOTION，6MT，300 PS）',
@@ -183,20 +186,22 @@ export function createPowertrain(context){
   }
   // 软顶 6MT。日规 S / MAZDA SPIRIT RACING，新西兰 2.0 用 Roadster Limited / SP。
   // 原 nd 存档沿用 2.0 后期版。额定点、车重和齿比按各自市场，过渡段和限滑量为游戏标定。
-  function mx5ND(id,phase,litres,year,mass){
-    const small=litres===1.5,early=phase===1,is12R=id==='nd12r',msr=is12R||id==='nd',japan=small||msr;
-    const trim=small?'S':is12R?'Spirit Racing 12R':msr?'Spirit Racing':phase===3?'SP':'Limited';
+  function mx5ND(id,phase,litres,year,mass,rf=false){
+    const small=litres===1.5,early=phase===1,is12R=id==='nd12r',msr=is12R||id==='nd',japan=small||msr||rf;
+    const trim=rf?'RF RS':small?'S':is12R?'Spirit Racing 12R':msr?'Spirit Racing':phase===3?'SP':'Limited';
     const name='马自达 MX-5 ND'+phase+' '+litres.toFixed(1)+' '+trim+'（'+year+'）';
     const rideLift=small?.005:msr?.015:0;
+    // RF RS 比当期 2.0 软顶多的质量近似集中在座椅后方。两种篷位共用平均轴荷。
+    const extra=rf?mass-[0,1033,1058,1064][phase]:0;
     const torqueCurve=is12R?roadster12RCurve():small?
       (early?[[750,62],[2000,119],[3200,140],[4800,150],[5850,144],[7000,131.44],[7500,111]]:
         roadster15Curve(phase)):
-      (early?[[750,81],[2000,164],[3200,185],[4600,200],[5300,196],[6000,187.29],[6800,155],[6900,142]]:
+      (early?[[750,81],[2000,164],[3200,185],[4600,200],[5300,196],[6000,rf?184.62:187.29],[6800,155],[6900,142]]:
         roadster20Curve(msr));
     return {
       id,name,tag:name,cyl:4,drive:'rwd',paintColor:0xb51528,caliperColor:msr?0xba2429:0x373e45,rideLift,
-      wheelbase:2.31,bodyLength:3.915,mass,cgHeight:.449+rideLift,wheelR:small?.294:.3014,tw:1.5,axleTracks:[1.495,1.505],
-      wdF:small?.505:.515,rollF:.53,bal:.04,maxSteer:.595,brakeForce:small?15100:16100,tire:5,
+      wheelbase:2.31,bodyLength:3.915,mass,cgHeight:.449+rideLift+extra/mass*(.91-.449),wheelR:small?.294:.3014,tw:1.5,axleTracks:[1.495,1.505],
+      wdF:small?.505:.515-extra/mass*(.015+.85/2.31),rollF:.53,bal:.04,maxSteer:.595,brakeForce:small?15100:16100,tire:5,
       tyreW:small?[195,195]:[205,205],tyreProfile:small?[[50,16],[50,16]]:[[45,17],[45,17]],
       maxRpm:early&&!small?6900:7600,redline:early&&!small?6800:7500,shiftUp:early&&!small?6600:7350,
       shiftDn:3250,idleRpm:750,launchRpm:3650,pedalRate:is12R?18:phase===3?15:11,shiftTime:.21,
@@ -205,12 +210,13 @@ export function createPowertrain(context){
       ...(phase===3&&{pedalRelease:is12R?35:30,steerRate:29,kpcMaxN:65}),
       // 日规 ND2/3 S 原厂无后防倾杆。MSR 专用弹簧、Bilstein 和 Brembo 见日规目录 19–20 页。
       ...(small&&!early&&{arbR:0}),
+      ...(rf&&{damperKnee:.12}),
       ...(msr&&{damperKnee:.10,brakeFade:{on:535,floor:.74,capJ:12200}}),
       gears:[5.087,2.991,2.035,1.594,1.286,1],final:2.866,reverseRatio:4.696*2.866,
       // 1.5 开放式，早期 2.0 限滑，ND3 2.0 减速侧锁止更强。
       ...(!small&&{diff:{rear:phase===3?{preload:12,lock:.16,coast:.24}:{preload:12,lock:.16,coast:.16}}}),
       torqueCurve,topSpeed:(japan?180:early?214:219)/3.6,speedLimiterFade:japan?.15:.3,aeroDownforce:0,aeroDrag:.000314,
-      suspK:msr?29500:small?21400:22500,suspD:msr?3150:small?2210:2320,travel:.185
+      suspK:msr?29500:rf?24800:small?21400:22500,suspD:msr?3150:rf?2590:small?2210:2320,travel:.185
     };
   }
   const REF_MASS=1280;
@@ -480,6 +486,9 @@ export function createPowertrain(context){
     nd320:mx5ND('nd320',3,2.0,2026,1064),
     nd:mx5ND('nd',3,2.0,2025,1070),
     nd12r:mx5ND('nd12r',3,2.0,2025,1050),
+    nd1rf:mx5ND('nd1rf',1,2.0,2016,1100,true),
+    nd2rf:mx5ND('nd2rf',2,2.0,2018,1100,true),
+    nd3rf:mx5ND('nd3rf',3,2.0,2024,1110,true),
     gti7:{
       id:'gti7',name:'大众 Golf GTI（Mk7，2013）',tag:'大众 Golf GTI（Mk7，2013）',cyl:4,drive:'fwd',
       paintColor:0xe0e3e7,caliperColor:0xd01c24,rideLift:0,

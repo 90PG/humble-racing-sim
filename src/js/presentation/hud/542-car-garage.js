@@ -148,7 +148,7 @@ function renderPaintPalette(tt){
 }
 const fabricColors={'#272a30':'paint.canvas.black','#bd9061':'paint.canvas.tan'};
 function isFabricColor(tt,p){
-  return p==='roof'&&!!CAR_SHAPES[tt].fabricTop;
+  return p==='roof'&&(!!CAR_SHAPES[tt].fabricTop||CAR_SHAPES[tt].ndTop==='canvas');
 }
 function paintSwatches(tt,box,p){
   if(!box||!tt)return;

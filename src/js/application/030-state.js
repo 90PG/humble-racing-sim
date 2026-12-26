@@ -50,9 +50,9 @@ function carFactoryColor(t,part){
     :game.simulation.rimDesigns[game.simulation.wheelFace(CAR_SPECS[t],settings.setup[t]?.rimStyle)].color??CAR_SHAPES[t].rimColor;
   return '#'+hex.toString(16).padStart(6,'0');
 }
-// 可拆硬顶允许独立配色，清除自定义后跟随车身。
+// 可拆硬顶和 RF 的两块顶板允许独立配色，清除自定义后跟随车身。
 function topMatchesBody(t,part){
-  return part==='hardtop';
+  return part==='hardtop'||part==='roof'&&CAR_SHAPES[t]?.ndTop==='rf';
 }
 function carColorOf(t,part){
   const c=settings.carColor[t];

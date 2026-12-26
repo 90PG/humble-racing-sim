@@ -1,6 +1,7 @@
 // NCEC power retractable hardtop. Mazda Technical Review 26, figs 5–11.
 // Body coordinates in mm. Each painted panel has its own rigid transform.
 import {T} from './three-context.mjs';
+import {powerTopController} from './soft-top.mjs';
 import {ncFrontBow,ncHeader,ncHeaderSeal,ncRailSlope,ncSideGlass} from './nc-roof-edge.mjs';
 import {skin,strip} from './nc-cabin-parts.mjs';
 import {carBox} from './car-mesh-kit.mjs';
@@ -244,37 +245,5 @@ export function ncHardTop(cabin,glass,paint,roof){
     doors.geometry.computeBoundingSphere();
     if(doors.geometry.boundingBox)doors.geometry.computeBoundingBox();
   }
-  let closed=true,elapsed=0,active=false,done;
-  function finish(){
-    active=false;
-    closed=!closed;
-    pose(closed?0:12);
-    const callback=done;
-    done=undefined;
-    callback?.(closed);
-  }
-  pose(0);
-  return {
-    group,deck,insert,
-    get closed(){return closed},
-    get moving(){return active},
-    toggle(callback){
-      if(active)return;
-      done=callback;
-      elapsed=0;
-      active=true;
-      return !closed;
-    },
-    update(dt){
-      if(!active)return;
-      elapsed+=dt;
-      if(elapsed>=12-1e-9)return finish();
-      pose(closed?elapsed:12-elapsed);
-    },
-    settle(){
-      if(!active)return;
-      done=undefined;
-      finish();
-    }
-  };
+  return powerTopController({group,deck,insert},12,pose);
 }

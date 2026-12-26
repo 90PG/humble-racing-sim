@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MX-5 ND · 软顶与 RF 开合对照</title>
+<style>
+:root{color-scheme:light;--ink:#1e272b;--sub:#546167;--line:#cbd1d2;--red:#ae2432}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f7;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+main{max-width:1780px;margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header,footer,.run,.views,.modes,.tools,.tag{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between}
+header{padding:25px 3.6%;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:22px;font-weight:550;letter-spacing:.02em}
+h1 b{font-size:28px;font-weight:800;font-style:italic;letter-spacing:-.055em;margin-right:16px}
+button,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;padding:8px 15px;white-space:nowrap}
+button:hover,select:hover{background:#e5e8e9}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c1445180;outline-offset:3px}
+.modes{gap:0}
+.modes button{border-radius:0;margin-left:-1px;min-width:78px}
+.modes button:first-child{border-radius:7px 0 0 7px}
+.modes button:last-child{border-radius:0 7px 7px 0}
+#stage{position:relative;display:flex;flex:1;min-height:410px;background:linear-gradient(#f7f8f7 0%,#edf0f0 46%,#e7eaea 69%,#f0f2f1 100%);isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+article{position:relative;flex:1;z-index:1;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:28px 3.6% 21px}
+article+article:before{content:"";position:absolute;inset:26px auto 26px 0;border-left:1px solid var(--line)}
+article[hidden],article[hidden]+article:before{display:none}
+.tag{gap:10px;flex-wrap:wrap}
+.tag strong{font-size:20px;font-weight:650}
+small{color:var(--sub);font-size:13px}
+.tag select{pointer-events:auto;background:#ffffff90;padding:5px 8px;font-size:13px}
+.reading{display:flex;align-items:center;justify-content:space-between;font-weight:600;color:var(--sub)}
+.reading b{font-size:13px;min-width:90px;font-variant-numeric:tabular-nums;text-align:right;font-weight:500}
+.closeup .tag,.closeup .reading>*{background:#f7f8f7e6;color:var(--ink);border-radius:5px;padding:3px 7px}
+.closeup .tag{align-self:flex-start;margin:-3px -7px}
+#bar{padding:22px 3.6% 17px;border-top:1px solid var(--line)}
+.run{gap:18px}
+#play{background:var(--red);color:#fff;font-weight:600;min-width:118px;border-color:transparent}
+#play:hover{background:#95202a}
+#progress{accent-color:var(--red);flex:1;min-width:50px;cursor:pointer}
+#progress::-webkit-slider-thumb{cursor:ew-resize}
+.end{border:0;padding:8px 3px}
+footer{margin-top:20px;flex-wrap:wrap}
+.tools,.views{gap:6px;flex-wrap:wrap}
+.tools button,.views button{padding:6px 12px;font-size:13px}
+.tools label{display:flex;align-items:center;gap:4px;padding:3px 4px;font-size:13px}
+input[type=checkbox]{accent-color:var(--ink)}
+#hint{margin-left:auto;text-align:right;font-size:12px}
+#issue{position:absolute;inset:45% auto auto 4%;font-weight:600;color:var(--red)}
+@media(max-width:850px){
+ header{padding:14px 4%}h1{font-size:16px}h1 b{font-size:20px;margin-right:7px}
+ .modes button{min-width:54px;padding:6px 10px}
+ #stage{flex-direction:column;min-height:620px}#stage.single{min-height:380px}
+ article{padding:14px 4% 10px}article+article:before{inset:0 4% auto;border-top:1px solid var(--line)}
+ .tag strong{font-size:16px}.tag select{padding:4px 6px;font-size:12px}
+ #bar{padding:12px 4%}.run{gap:8px}#play{min-width:92px;padding:8px 9px}
+ footer{margin-top:10px;gap:8px}#hint{margin:0;text-align:left}
+ .tools button,.views button,.tools label{font-size:12px;padding:6px 9px}
+}
+@media(max-width:550px){h1 span{display:none}#stage{min-height:max(548px,68svh)}.reading,.reading b{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><b>MX-5 ND</b><span>车顶开合对照</span></h1>
+    <nav class="modes" aria-label="显示车型">
+      <button data-mode="both" aria-pressed="true">同屏</button>
+      <button data-mode="soft" aria-pressed="false">软顶</button>
+      <button data-mode="rf" aria-pressed="false">RF</button>
+    </nav>
+  </header>
+  <section id="stage">
+    <canvas aria-label="拖动旋转模型，滚轮缩放"></canvas>
+    <article id="soft">
+      <div class="tag"><strong>手动软顶</strong>
+        <select aria-label="软顶版本">
+          <option value="nd115">ND1 1.5 S · 2015</option><option value="nd120">ND1 2.0 Limited · 2016</option>
+          <option value="nd215">ND2 1.5 S · 2019</option><option value="nd220">ND2 2.0 Limited · 2021</option>
+          <option value="nd315">ND3 1.5 S · 2024</option><option value="nd320" selected>ND3 2.0 SP · 2026</option>
+          <option value="nd">ND3 Spirit Racing · 2025</option><option value="nd12r">ND3 MSR 12R · 2025</option>
+        </select>
+      </div>
+      <div class="reading"><span>闭篷</span><b></b></div>
+    </article>
+    <article id="rf">
+      <div class="tag"><strong>RF 电动硬顶</strong>
+        <select aria-label="RF 版本">
+          <option value="nd1rf">ND1 2.0 RS · 2016</option><option value="nd2rf">ND2 2.0 RS · 2018</option>
+          <option value="nd3rf" selected>ND3 2.0 RS · 2024</option>
+        </select>
+      </div>
+      <div class="reading"><span>闭篷</span><b></b></div>
+    </article>
+    <div role="status" id="issue">正在载入模型…</div>
+  </section>
+  <div id="bar">
+    <div class="run">
+      <button id="play">▶ 开篷</button>
+      <button class="end" data-time="0">闭篷</button>
+      <input type="range" aria-label="开篷进度" id="progress" min="0" max="1000" value="0">
+      <button class="end" data-time="1">全开</button>
+    </div>
+    <footer>
+      <nav class="views" aria-label="相机视角">
+        <button data-view="rear" aria-pressed="true">后斜</button><button data-view="side">正侧</button>
+        <button data-view="back">正后</button><button data-view="above">俯视</button><button data-view="detail">顶篷特写</button>
+        <button data-view="deck">后盖特写</button>
+      </nav>
+      <div class="tools">
+        <button id="colors">原厂色</button><button id="lines">线框</button>
+        <label><input type="checkbox" id="driver">驾驶员</label>
+      </div>
+      <small id="hint">同屏按开合比例同步 · 单车按游戏原速播放<br>拖动旋转 · 滚轮缩放 · 空格播放或暂停</small>
+    </footer>
+  </div>
+</main>
+<script id="data" type="application/octet-stream"><!-- assets --></script>
+<script>/* three */</script>
+<script>/* viewer */</script>
+</body>
+</html>

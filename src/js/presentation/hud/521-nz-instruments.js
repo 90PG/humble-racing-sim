@@ -35,6 +35,7 @@ const VEHICLE_FACES={
   nc3rht:       {layout:'twin',speed:180,tach:8,accent:'#ffa267',needle:'#ff6049',ring:'steel',start:-123},
   nd115:ndCluster(200),nd120:ndCluster(240),nd215:ndCluster(200),
   nd220:ndCluster(240),nd315:ndCluster(200),nd320:ndCluster(240),nd:ndCluster(200),nd12r:{...ndCluster(200),peakMark:7.2},
+  nd1rf:ndCluster(200),nd2rf:ndCluster(200),nd3rf:ndCluster(200),
   gti7:         {layout:'twin',speed:280,tach:8,accent:'#ff4246',needle:'#ff484c',ring:'steel',start:-132},
   focusrs:      {layout:'twin',speed:300,tach:8,accent:'#21aafa',needle:'#57c6ff',ring:'steel',start:-132},
   golf7r:       {layout:'twin',speed:320,tach:8,accent:'#5db0ff',needle:'#428fff',ring:'steel',start:-132},

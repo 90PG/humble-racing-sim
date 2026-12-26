@@ -73,6 +73,9 @@ const factory={
   nd320:blade(8,.064,.039,{lugs:4,hub:.321,dish:.074,lip:.062,ridge:.43}),
   nd:blade(6,.115,.094,{lugs:4,hub:.34,dish:.091,lip:.096,ridge:.34}),
   nd12r:blade(6,.115,.094,{lugs:4,hub:.34,dish:.091,lip:.096,ridge:.34,cutLip:true}),
+  nd1rf:blade(8,.068,.042,{lugs:4,hub:.325,dish:.079,lip:.064,ridge:.46}),
+  nd2rf:blade(8,.066,.042,{lugs:4,hub:.328,dish:.083,lip:.063,ridge:.46}),
+  nd3rf:blade(8,.064,.039,{lugs:4,hub:.321,dish:.076,lip:.061,ridge:.44}),
   gti7:spoke(5,[[.28,0,.149],[.49,.028,.096],[.76,.102,.123],[.97,.145,.202]],{hub:.307,lip:.05,dish:.064,ridge:.32}),
   // Golf R Cadiz 18 英寸，五根带黑槽的直辐。见 Volkswagen-Golf-R-Mk7/photos/cadiz-jp-2014.jpg。
   golf7r:spoke(5,[[.27,0,.112],[.47,0,.108],[.86,0,.146],[.977,0,.172]],{lip:.048,hub:.302,dish:.049,channel:true}),
@@ -252,6 +255,7 @@ const factoryOptions={
   nd215:ndOptions(.062,.071),nd220:ndOptions(.081,.064),nd315:ndOptions(.061,.067),nd320:ndOptions(.075,.062),
   nd:[pair(4,.294,.055,{color:silver}),blade(10,.056,.032,{ridge:.3}),blade(6,.092,.056,{lip:.115,color:gold})],
   nd12r:ndOptions(.089,.093),
+  nd1rf:ndOptions(.083,.068),nd2rf:ndOptions(.080,.066),nd3rf:ndOptions(.082,.063),
   gti7:[pair(5,.301,.069,{color:black}),blade(10,.071,.055,{sweep:.128}),blade(5,.141,.093,{channel:true,ridge:.55})],
   focusrs:[pair(5,.247,.042,{lip:.05,dish:.068,color:black}),blade(10,.06,.042,{ridge:.41,color:silver}),mesh(5,.264,{lip:.065,color:graphite})],
   golf7r:[pair(5,.239,.047,{lip:.054,dish:.067,color:graphite}),blade(10,.064,.043,{ridge:.42,dish:.072}),mesh(5,.267,{lip:.083,color:black})],

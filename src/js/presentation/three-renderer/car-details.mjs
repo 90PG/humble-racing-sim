@@ -305,6 +305,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'nd315':
     case 'nd320':
     case 'nd12r':
+    case 'nd1rf':
+    case 'nd2rf':
+    case 'nd3rf':
     case 'nd':
     case 'cayman98727':
     case 'cayman987':

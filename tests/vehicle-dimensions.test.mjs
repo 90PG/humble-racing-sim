@@ -55,7 +55,9 @@ const toyota86=['gt86','gr86'];
 const toyotaHybrids=['hybrid12','nhw20','liftback10'];
 const golfModels=['gti7','golf7r'];
 const ncModels=['nc1','nc2','nc'];
-const ndModels=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
+const ndCloth=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
+const ndRF=['nd1rf','nd2rf','nd3rf'];
+const ndModels=[...ndCloth,...ndRF];
 const fitModels=['fit01','fit08','fit14','fit20'];
 const mm=(metres,value,label)=>assert.ok(Math.abs(metres*1000-value)<.01,
   label+' expected '+value+' mm, got '+metres*1000+' mm');
@@ -2113,7 +2115,7 @@ test('ND bumper inserts change for MY24 and the light anchors sit on the lenses 
   for(const id of ndModels){
     const shell=models[id].shell,probe=bumperProbe(id);
     const front=(x,y)=>probe(x,y+shell.position.y,1).object.material;
-    const facelift=id==='nd'||id==='nd12r'||id==='nd315'||id==='nd320';
+    const facelift=id==='nd'||id==='nd12r'||id==='nd315'||id==='nd320'||id==='nd3rf';
     assert.equal(front(-.30,.361).color.getHex(),0x0b1016);
     assert.equal(front(.30,.361).color.getHex(),facelift?0x212832:0x0b1016);
     for(const side of [-1,1]){
@@ -2217,7 +2219,9 @@ test('ND has a single transparent windscreen with continuous curved reflections'
   for(const id of ndModels){
     const panes=[];
     models[id].shell.traverse(m=>{if(m.isMesh&&m.material.transparent&&m.material.opacity<1)panes.push(m)});
-    assert.equal(panes.length,1,id);
+    assert.equal(panes.length,ndRF.includes(id)?3:2,id);
+    if(ndCloth.includes(id))assert.equal(panes[1].name,'ND folded glass');
+    assert.equal(panes[0].name,'Roadster curved windscreen');
     const {position,normal}=panes[0].geometry.attributes,seen=new Map();
     for(let i=0;i<position.count;i++){
       const key=new T.Vector3().fromBufferAttribute(position,i).toArray().join();
@@ -2672,15 +2676,16 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     const bounds=new T.Box3().setFromObject(shell.children[0],true);
     mm(bounds.max.z-half,front,id+' front overhang');
     mm(-bounds.min.z-half,rear,id+' rear overhang');
-    let faces=0;
+    let faces=0,topFaces=0;
     const triangle=new T.Triangle();
     const driver=models[id].driver?.group;
     for(const part of shell.children){
       if(part===driver)continue;
-      part.traverse(({geometry:g})=>{
+      part.traverse(({geometry:g,name})=>{
         if(!g)return;
         const p=g.attributes.position,n=(g.index??p).count;
         faces+=n/3;
+        if(ndModels.includes(id)&&/^(ND|RF) /.test(name))topFaces+=n/3;
         for(let i=0;i<n;i+=3){
           triangle.a.fromBufferAttribute(p,g.index?g.index.getX(i):i);
           triangle.b.fromBufferAttribute(p,g.index?g.index.getX(i+1):i+1);
@@ -2692,7 +2697,10 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     // Compare the AP1, EP3 and ND assemblies with their exported meshes.
     if(target===null){
       const {xyz,glassNormals,...parts}=CAR_SHAPES[id].mesh;
-      assert.equal(faces,Object.values(parts).reduce((n,indices)=>n+indices.length/3,0),id+' assembled triangles');
+      const shellFaces=Object.values(parts).reduce((n,indices)=>n+indices.length/3,0);
+      // ND adds its folded canvas or a complete RF mechanism to the base shell.
+      if(ndModels.includes(id))assert.ok(topFaces>0,id+' assembled roof');
+      assert.equal(faces,shellFaces+topFaces,id+' assembled triangles');
       continue;
     }
     assert.ok(Math.abs(faces-target)<=50,id+' body triangles '+faces);
@@ -4819,6 +4827,7 @@ test('NC and ND traffic keep the windscreen and any quarterlights in one double-
     let start=0;
     const {shell}=models[id],panes=['Roadster curved windscreen'];
     if(ncModels.includes(id))panes.push('Roadster fixed quarter windows');
+    if(ndCloth.includes(id))panes.push('ND folded glass');
     for(const name of panes){
       const pane=shell.getObjectByName(name),source=pane.geometry.attributes;
       for(let i=0;i<source.position.count;i++){
@@ -4922,7 +4931,13 @@ test('NB and NC MX-5 front bumpers have different intakes on both sides',()=>{
 test('open roadsters have a clear cockpit, two seats, a glazed windscreen and outboard mirrors',()=>{
   const ray=new T.Raycaster();
   for(const id of roadsters){
-    const {shell,driver}=models[id],shape=CAR_SHAPES[id];
+    const model=ndRF.includes(id)?makeCar(id,true).models[id]:models[id];
+    const {shell,driver}=model,shape=CAR_SHAPES[id];
+    if(ndRF.includes(id)){
+      assert.equal(shell.softTop.closed,true);
+      shell.softTop.toggle();
+      shell.softTop.settle();
+    }
     shell.updateMatrixWorld(true);
     const body=shell.children.filter(node=>node!==driver.group);
     const hit=(x,y,z,dx,dy,dz)=>{
