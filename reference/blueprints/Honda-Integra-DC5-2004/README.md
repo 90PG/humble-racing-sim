@@ -1,6 +1,6 @@
 # Honda Integra Type R DC5 后期 · 2004 年 9 月
 
-车库搜索 `DC5`，在同一张车型卡内选 `Type R 后期`。日规 ABA-DC5 三门版使用 `dc5fl`，带空调和原厂高尾翼。[2001 年前期 LA-DC5](../Honda-Integra-DC5/README.md) 继续用 `dc5`。这两车与 [2004 Type S 5MT](../Honda-Integra-DC5-Type-S/README.md) 分别保存车漆、轮圈、尾翼、升级和调校。
+车库搜索 `DC5`，在同一张车型卡内选 `Type R 后期`。日规 ABA-DC5 三门版使用 `dc5fl`，带空调和原厂高尾翼。[2001 年前期 LA-DC5](../Honda-Integra-DC5/README.md) 继续用 `dc5`。这两车与 [2001 日规 iS 5MT](../Honda-Integra-DC5-iS/README.md)、[2004 日规 Type S 5MT](../Honda-Integra-DC5-Type-S/README.md)、[2005 澳新 Type S 6MT](../Honda-Integra-DC5-Type-S-AU-NZ/README.md) 分别保存车漆、轮圈、尾翼、升级和调校。[五款原厂车色与漆号](../Honda-Integra-DC5-Type-S-AU-NZ/README.md#dc5-原厂车色)
 
 ![前期与后期在相同机位的车头和车尾](checks/model-generations.png)
 

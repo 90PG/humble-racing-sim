@@ -72,10 +72,17 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `EP3` 可在同一张本田思域 Type R 车系卡里选择[2001 前期](reference/blueprints/Honda-Civic-EP3-2001/README.md)和[2004 后期](reference/blueprints/Honda-Civic-EP3-2004/README.md)。两款均为日规三门版，K20A、215 PS、前驱六速手动，分别保存调校和圈速。后期采用分体下进气口，两期均保留单色灯罩轮廓。
 
-搜索 `DC5` 可在同一卡片切换三款日规 Integra，车漆、轮圈、尾翼和调校分别保存。
+搜索 `B18C` 可找到日规 Integra Type R 三门 DC2 和四门 DB8。每张卡片都能切换前后期，独立保存漆色、轮圈、尾翼和调校。四款均为 200 PS、前驱限滑、5MT。同年款 DB8 比 DC2 长 145 mm，轴距多 50 mm，重 40 kg。[四款整车对照](reference/blueprints/Honda-Integra-DB8/checks/model-variants.png) · [轮毂近照](reference/blueprints/Honda-Integra-DB8/checks/model-wheels.png)
+
+- **96 spec.R 前期**（1995 年首发）采用 15 × 6J 八辐四孔轮圈、195/55 R15 轮胎和 4.400 终传。搜 `4stud` 可选 [DC2 1060 kg](reference/blueprints/Honda-Integra-DC2-1995/README.md) 或 [DB8 1100 kg](reference/blueprints/Honda-Integra-DB8-1995/README.md)。
+- **98 spec.R 后期**采用 16 × 7J 十辐五孔轮圈、215/45 R16 轮胎和 4.785 终传，前后制动盘加大，后杠牌照槽向两侧延伸。搜 `5stud` 可选 [DC2 1100 kg](reference/blueprints/Honda-Integra-DC2/README.md) 或 [DB8 1140 kg](reference/blueprints/Honda-Integra-DB8/README.md)。
+
+搜索 `DC5` 可在同一卡片切换五款 Integra，车漆、轮圈、尾翼和调校分别保存。搜 `DC5 Type S` 可比较日规 5MT 和澳新 6MT。澳洲和新西兰本地新售车合并显示，日规进口车按日本原版选择。[五款原厂车色与漆号](reference/blueprints/Honda-Integra-DC5-Type-S-AU-NZ/README.md#dc5-原厂车色)
 
 - Type R 6MT 均为 220 PS。[2001 年前期 LA-DC5](reference/blueprints/Honda-Integra-DC5/README.md) 重 1180 kg，双弧灯沿、金属色仪表。[2004 年后期 ABA-DC5](reference/blueprints/Honda-Integra-DC5-2004/README.md) 重 1190 kg，平直灯沿、白底仪表。[整车对照](reference/blueprints/Honda-Integra-DC5-2004/checks/model-generations.png) · [后杠对照](reference/blueprints/Honda-Integra-DC5-2004/checks/model-rear-detail.png) · [本地试驾前期](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5&drive=manual&autostart=1&imagery=0) · [本地试驾后期](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5fl&drive=manual&autostart=1&imagery=0)。
-- [2004 年 Type S 5MT](reference/blueprints/Honda-Integra-DC5-Type-S/README.md) 同为 ABA-DC5，160 PS、1200 kg，低尾翼、银色五辐轮圈和 8000 转白底仪表。搜 `DC5 Type S` 可直接选中。[Type R 与 Type S 对照](reference/blueprints/Honda-Integra-DC5-Type-S/checks/model-trims.png) · [本地试驾 Type S](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5s&drive=manual&autostart=1&imagery=0)。
+- [2001 年日规 iS 5MT](reference/blueprints/Honda-Integra-DC5-iS/README.md) 是日规 Type S 的前身，160 PS、1170 kg，15 英寸轮盖、原厂无尾翼。搜 `DC5 iS` 可直接选中。[改款前后对照](reference/blueprints/Honda-Integra-DC5-iS/checks/model-facelift.png) · [本地试驾 iS](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5is&drive=manual&autostart=1&imagery=0)。
+- [2004 年日规 Type S 5MT](reference/blueprints/Honda-Integra-DC5-Type-S/README.md) 为 ABA-DC5，160 PS、1200 kg，低尾翼、银色五辐轮圈和 8000 转白底仪表。搜 `DC5 Type S 5MT` 可直接选中。[Type R 与 Type S 对照](reference/blueprints/Honda-Integra-DC5-Type-S/checks/model-trims.png) · [本地试驾日规版](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5s&drive=manual&autostart=1&imagery=0)。
+- [2005 年澳新 Type S 6MT](reference/blueprints/Honda-Integra-DC5-Type-S-AU-NZ/README.md) 采用 K20Z1，154 kW、194 N·m、1230 kg，带玻璃天窗、低尾翼和 260 km/h 白底仪表。搜 `DC5 澳新` 或 `K20Z1` 可直接选中。[两款 Type S 对照](reference/blueprints/Honda-Integra-DC5-Type-S-AU-NZ/checks/model-markets.png) · [本地试驾澳新版](http://127.0.0.1:8137/?stage=nz-wellington&car=dc5saunz&drive=manual&autostart=1&imagery=0)。
 
 搜索 `FD2` 或 `FD2R` 可选[本田思域 Type R 四门版](reference/blueprints/Honda-Civic-FD2/README.md)。2007 年日规，K20A、225 PS、前驱六挡手动。车库「外观」支持拆除原厂翼、换街道翼或 GT 翼。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=fd2&drive=manual&autostart=1&imagery=0)。
 

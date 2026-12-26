@@ -1,6 +1,6 @@
 # Honda Integra Type S DC5 日规 5MT · 2004 年 9 月
 
-搜索 `DC5 Type S` 可直接选择 `dc5s`。搜索 `DC5` 可在同一张车卡切换 [2001 前期 Type R](../Honda-Integra-DC5/README.md)、[2004 后期 Type R](../Honda-Integra-DC5-2004/README.md) 和本车。每辆车独立保存外观、升级和调校。
+搜索 `DC5 Type S 5MT` 可直接选择 `dc5s`。搜索 `DC5` 可在同一张车卡切换 [2001 前期 Type R](../Honda-Integra-DC5/README.md)、[2004 后期 Type R](../Honda-Integra-DC5-2004/README.md)、[2001 日规 iS 5MT](../Honda-Integra-DC5-iS/README.md)、本车和 [2005 澳新 Type S 6MT](../Honda-Integra-DC5-Type-S-AU-NZ/README.md)。每辆车独立保存外观、升级和调校。[五款原厂车色与漆号](../Honda-Integra-DC5-Type-S-AU-NZ/README.md#dc5-原厂车色)
 
 ![2004 年日规两款 Integra 同机位、同色车漆对照](checks/model-trims.png)
 
