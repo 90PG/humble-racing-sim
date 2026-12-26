@@ -5,7 +5,7 @@ export const ncLanding=[610.13,934,-1245];
 export const rhtLanding=[592,951,-1430];
 
 // Shared outer edge of the moveable tonneau and the fixed shoulders.
-export const rhtShoulder=[[647.77,925,-888],[620,951,-1220]];
+export const rhtShoulder=[[656.23,907,-888],[584.63,951,-1220]];
 
 export function ncDeck(source,rht=false){
   const xyz=source.xyz.slice(),paint=[];
@@ -31,7 +31,10 @@ export function ncDeck(source,rht=false){
   front.forEach((v,i)=>xyz.splice(3*v,3,i?-x:x,y,z));
   // Half-widths intersect the plane through arch, outer lamp and landing.
   const rows=[front];
-  for(const [w,h,d] of [[541.092,921,-1510],[507.760,898,-1740],[513.063,876,-1860]]){
+  const cuts=rht
+    ?[[583.560,935,-1510],[543.325,900,-1740],[530.665,876,-1860]]
+    :[[541.092,921,-1510],[507.760,898,-1740],[513.063,876,-1860]];
+  for(const [w,h,d] of cuts){
     const i=xyz.length/3;
     xyz.push(w,h,d,-w,h,d);
     rows.push([i,i+1]);

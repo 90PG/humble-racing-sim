@@ -35,8 +35,8 @@ export function ncHardTop(cabin,glass,paint,roof){
   const firstLip=[591,1161,-235],railSlope=ncRailSlope(firstLip);
   function section(z,h,w,x,y){
     const b=h-slope*(w-half);
-    const k=z>=-585?railSlope:.92;
-    const c=(x-k*(b-y+.32*w))/(1-k*.32);
+    // Carry the same rail angle across the moving seam.
+    const c=(x-railSlope*(b-y+.32*w))/(1-railSlope*.32);
     return [[0,h,z],[half,h,z],[w,b,z],[c,b-.32*(c-w),z],[x,y,z]];
   }
   // Keep the sail panel planar from the door seal to the deck.
@@ -47,7 +47,7 @@ export function ncHardTop(cabin,glass,paint,roof){
     [start,along(half),along(470),turn,pillar],
     section(firstLip[2],1251,470,firstLip[0],firstLip[1]),
     section(-420,1255,470,589,1165),
-    section(-578,1250,470,599,1148),
+    section(-583,1249.3,470,quarter(1156,583),1156),
     section(-585,1249,470,quarter(1156,585),1156),
     section(-645,1238,446,quarter(1145,645),1145),
     section(-700,1228,410,quarter(1130,700),1130)
@@ -107,9 +107,9 @@ export function ncHardTop(cabin,glass,paint,roof){
   const corner=[quarter(951,cornerDepth),951,-cornerDepth];
   const bend=onPillar(501,1112);
   const rim=[crown(half,718),crown(300,727),crown(edgeX,edgeDepth),arc,
-    bend,sill,[425,968,-1062],[260,978,-1111],[0,983,-1130]];
+    bend,sill,[425,966.11,-1062],[260,984.555,-1111],[0,983,-1130]];
   const inner=[[half,1206,-736],[298,1196,-745],[379,1188,-762],[436,1156,-779],
-    [484,1105,bend[2]-13],[536,957,-977],[421,973,-1056],[258,983,-1105],[0,988,-1124]];
+    [484,1105,bend[2]-13],[536,957,-977],[421,971,-1056],[258,990,-1105],[0,988,-1124]];
   const [back,shoulder,edge]=rim;
   const apex=crown(0,718),glassCentre=[0,1206,-736];
   skin(middle,roof,[
@@ -127,7 +127,9 @@ export function ncHardTop(cabin,glass,paint,roof){
     [w,x,y,mid[2]],...strip(mid,[n,m,l,z])];
   // Triangulate before mirroring so the pane bows equally on both sides.
   skin(rear,pane,glazing.flatMap(face=>face.slice(2).map((p,i)=>[face[0],face[i+1],p]))).name='RHT rear glass';
-  const end=[0,951,-1430],ridge=[0,965,-1350],flank=[552,960,-1350];
+  // The lower seal follows two planes. The centre falls to the transverse
+  // ridge and the outer strip passes through the sill, side and flank.
+  const end=[0,951,-1430],ridge=[0,965,-1350],flank=[470.849,965,-1350];
   const seat=[outer,corner,...rim.slice(5)];
   skin(deck,paint,[[outer,side,corner],[corner,side,sill],[sill,side,flank],
     [side,rhtLanding,flank],[sill,flank,rim[6]],[rim[6],flank,rim[7]],

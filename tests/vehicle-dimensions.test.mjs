@@ -5376,6 +5376,29 @@ test('NC RS RHT clears the occupants through a reversible 12-second cycle',()=>{
   }
 });
 
+test('NC RHT keeps broad flat facets across the rear wing and tonneau',()=>{
+  for(const id of ['nc1rht','nc2rht','nc3rht']){
+    const car=makeCar(id,true),{shell}=car.models[id],{deck}=car.softTop;
+    shell.updateMatrixWorld(true);
+    for(const sign of [-1,1]){
+      function check(mesh,samples){
+        const normals=samples.map(([x,d])=>{
+          const ray=new T.Raycaster(new T.Vector3(sign*x,2,-d),new T.Vector3(0,-1,0));
+          const [hit]=ray.intersectObject(mesh);
+          assert.ok(hit,id+' missing panel at '+[x,d]);
+          return hit.face.normal;
+        });
+        for(const n of normals)assert.ok(n.angleTo(normals[0])<.001,id+' diagonal crease at '+samples[0]);
+      }
+      check(shell.children[0],[[.717,.84],[.7,1.06],[.66,1.26]]);
+      check(shell.children[0],[[.643,1.45],[.61,1.57],[.57,1.74],[.55,1.85]]);
+      check(deck,[[.05,1.18],[.18,1.27],[.32,1.31]]);
+      check(deck,[[.38,1.16],[.49,1.15],[.54,1.22]]);
+      check(deck,[[.03,1.39],[.45,1.39],[.53,1.41]]);
+    }
+  }
+});
+
 test('NC fabric, hard panels, seals and deck keep flat normals throughout folding',()=>{
   for(const id of [...ncModels,'nc1rht','nc2rht','nc3rht']){
     const top=makeCar(id,true).softTop;
@@ -5534,7 +5557,7 @@ test('NC closed roofs match Mazda rear projections and share the painted deck ed
     collect(shell.children[0]);
     top.group.traverseVisible(collect);
     for(const sign of [1,-1]){
-      const path=hard?[[727,865,-645],[647.77,925,-888],[620,951,-1220],[592,951,-1430]]:
+      const path=hard?[[727,865,-645],[656.23,907,-888],[584.63,951,-1220],[592,951,-1430]]:
         [[727,865,-645],[610.13,934,-1245]];
       const keys=path.map(([x,y,z])=>[Math.round(sign*x*100),y*100,z*100].join());
       for(let i=1;i<keys.length;i++){
