@@ -239,7 +239,7 @@ def flank(z,h):
     return w+.043*(h-865+.018*z), h, z
 
 
-def arch(skin, sign):
+def arch(skin, sign, top, foot, door):
     z = sign*1367.5
     sill = 178 if sign==1 else 198
     # Inner and outer edges of the painted lip. The central three stations
@@ -268,6 +268,7 @@ def arch(skin, sign):
     else:
         rim[1] = (899.054,*rim[1][1:])
         rim[3] = (936,*rim[3][1:])
+    shoulder = shoulders(skin,sign,top,foot,door,rim)
     skin.fan('paint',lip[1],lip[0],rim[0],rim[1],lip[2])
     strip(skin,'paint',rim[1:-1],lip[2:-2])
     skin.fan('paint',lip[-2],lip[-3],rim[-2],rim[-1],lip[-1])
@@ -278,56 +279,38 @@ def arch(skin, sign):
     skin.face('trim',liner[1],lip[5],liner[2])
     skin.fan('trim',liner[2],*lip[5:],liner[3])
     skin.face('trim',*liner)
-    return rim,[rim[0],lip[0],liner[0],liner[-1],lip[-1],rim[8]]
+    return shoulder,rim,[rim[0],lip[0],liner[0],liner[-1],lip[-1],rim[8]]
 
 
-def front_shoulder(skin,top,foot,door,rim):
-    """Roll the front shoulders in too: both arches overlap in rear elevation."""
+def shoulders(skin,sign,top,foot,door,rim):
+    """Run one uninterrupted fold from the lamp surround towards the door."""
     paint = skin.paint
-    # The headlamp surround remains one plane all the way to the wheel.
-    edge = front_fender(783,1520)
-    paint(foot,top,edge,rim[3],rim[2])
-    a,b = (897,839.5,1418.5),(893,845.5,1085.5)
-    crown,end = (924,786,1367.5),(920,794,1085.5)
-    paint(top,a,edge)
-    strip(skin,'paint',[a,b,door],[edge,crown,end])
-    paint(end,door,rim[6])
-    paint(edge,crown,rim[3])
-    paint(crown,rim[3],rim[4])
-    paint(crown,end,rim[5])
-    paint(rim[4],crown,rim[5])
-    paint(rim[5],end,rim[6])
-    return a,b
-
-
-def rear_shoulder(skin, top, foot, door, rim):
-    """Honda 046/047. Roll the belt line outwards *below* the lamp tip."""
-    paint = skin.paint
-    # Sweep in from the rear door towards the lamp. Carry the flare on
-    # two lower strips so the widest point stays on the wheel arch.
-    a,b = (858.8,888.9,-1367.5),(875.8,884.5,-1085.5)
-    roll = [(856.4,864.7,-1629.4),(876.5,846.4,-1367.5),(894.9,838.2,-1085.5)]
-    end,crown,lead = (914.1,796.8,-1632.9),(921,791.5,-1367.5),(916,788.4,-1085.5)
-    strip(skin,'paint',[top,a,b,door],[foot,*roll])
-    strip(skin,'paint',[*roll,door],[foot,end,crown,lead])
-
-    # Wrap the outer corner down into the lip, without moving the lens
-    # or changing the tyre clearance and the 1890 mm overall width.
-    crest = (927.9,750.2,-1653.9)
-    lower = (941.6,699.3,-1616.5)
-    paint(foot,end,crest)
-    paint(foot,crest,rim[2])
-    paint(rim[2],crest,lower)
-    paint(crest,end,lower)
-    paint(lower,end,rim[3])
-    paint(rim[3],lower,rim[2])
-    paint(end,crown,rim[3])
-    paint(rim[3],crown,rim[4])
-    paint(crown,lead,rim[5])
-    paint(rim[4],crown,rim[5])
-    paint(rim[5],lead,rim[6])
-    paint(lead,door,rim[6])
-    return a,b
+    if sign>0:
+        # The foremost panel shares the plane of the headlamp.
+        corner = (897,839.5,1418.5)
+        edge = front_fender(783,1520)
+        paint(foot,top,edge,rim[3],rim[2])
+        paint(top,corner,edge)
+        x,z = 921,1085.5
+    else:
+        corner = (860,852,-1630)
+        paint(top,door,corner)
+        paint(top,corner,foot)
+        edge = (939,731,-1640)
+        paint(foot,corner,edge)
+        paint(foot,edge,rim[2])
+        paint(rim[2],edge,rim[3])
+        x,z = 911,-1085.5
+    # Keep the diagonal inside each broad panel coplanar.
+    lead = (x,plane_height(corner,door,edge,x,z),z)
+    x,h,t = rim[4]
+    rim[4] = (solve(lambda w:plane_height(edge,rim[3],lead,w,t)-h,x),h,t)
+    paint(corner,door,lead,edge)
+    paint(edge,rim[3],rim[4],lead)
+    paint(lead,rim[4],rim[5])
+    paint(lead,rim[5],rim[6])
+    paint(lead,rim[6],door)
+    return corner if sign>0 else top
 
 
 def flanks(skin, nose, tail):
@@ -337,7 +320,8 @@ def flanks(skin, nose, tail):
     for sign,cap in [(1,nose),(-1,tail)]:
         high,q,m,k,base = cap
         p = high[-1]
-        rim,well = arch(skin,sign)
+        c = flank(sign*790,865-.018*sign*790)
+        shoulder,rim,well = arch(skin,sign,p,q,c)
         # Wrap the bumper into the arch below the last lamp station.
         paint(base[-1],k,rim[0])
         paint(k,rim[1],rim[0])
@@ -348,11 +332,6 @@ def flanks(skin, nose, tail):
         else:
             paint(k,m,rim[2],rim[1])
             paint(m,q,rim[2])
-        c = flank(sign*790,865-.018*sign*790)
-        if sign>0:
-            a,b = front_shoulder(skin,p,q,c,rim)
-        else:
-            a,b = rear_shoulder(skin,p,q,c,rim)
         # Tuck the door bottoms in at the rocker. The projecting black
         # lower strip carries straight through to the back of the opening.
         knee = flank(sign*790,308-.035*sign*790)
@@ -365,10 +344,10 @@ def flanks(skin, nose, tail):
         paint(fold,toe,rim[8])
         face('trim',rim[8],toe,bottom)
         floor.append((base,well,bottom))
-        ends.append([a,b,c,knee,fold,toe,bottom])
+        ends.append([shoulder,c,knee,fold,toe,bottom])
     f,r = ends
-    strip(skin,'paint',f[2:6],r[2:6])
-    face('trim',f[5],r[5],r[6],f[6])
+    strip(skin,'paint',f[1:5],r[1:5])
+    face('trim',f[4],r[4],r[5],f[5])
     # Black fender outlet behind the front arch.
     def duct(t,h):
         x,y,z = flank(t,h)
@@ -382,7 +361,7 @@ def flanks(skin, nose, tail):
     i,j = (well[3] for base,well,bottom in floor)
     face('trim',i,f[-1],r[-1],j)
     fan('trim',i,j,(0,125,j[2]),(0,125,i[2]))
-    return f[:3],r[:3]
+    return f[:2],r[:2]
 
 
 def pillar(z,h):
@@ -453,9 +432,9 @@ def upper(skin,front,rear,f,r):
     paint,fan,face = skin.paint,skin.fan,skin.face
     # Keep the angular highlights over the wheel openings separate from
     # the long crease at the top of the doors.
-    strip(skin,'paint',[f[2],r[2]],[b,c])
-    fan('paint',a,f[0],f[1],f[2],b)
-    fan('paint',d,r[0],r[1],r[2],c)
+    strip(skin,'paint',[f[1],r[1]],[b,c])
+    fan('paint',a,*f,b)
+    fan('paint',d,*r,c)
 
     # The high central hood runs into a shallow, reverse-facing cooling vent.
     # Its centre section is one plane across the full width.
@@ -498,7 +477,7 @@ def upper(skin,front,rear,f,r):
     strip(skin,'paint',edge,rear[:3])
     shelf = (666,1023,-1874)
     fan('paint',shelf,d,hatch[2],edge[2],rear[2],rear[3],rear[4],d)
-    paint(d,r[0],rear[4])
+
 
 
 def mirrors(skin):
