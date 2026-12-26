@@ -406,9 +406,10 @@ export const CAR_PAINTS={
     paint('milano-red','Milano Red','米兰红','#b63132'),
     paint('nighthawk-black','Nighthawk Black Pearl','夜鹰黑珍珠','#24272b'),
   ]),
-  // Satin Silver Metallic required the optional C package in Japan.
-  ep3fl:model('https://global.honda/jp/news/2004/4040122-civic.html',[
+  // C package pairs Satin Silver bodywork with Sparkle Silver wheels.
+  ep3fl:model('https://www.honda.co.jp/auto-archive/civic/type-r/2005/color/',[
     paint('championship-white','Championship White','冠军白','#f3efe3',true),
+    {...paint('satin-silver','Satin Silver Metallic','缎面银','#b7c0c5'),rimColor:'#c3c8cb'},
   ]),
   fd2:model('https://www.carsensor.net/catalog/honda/civic_type_r/F003/M001G001/',[
     paint('championship-white','Championship White','冠军白','#f3efe3',true),

@@ -33,10 +33,11 @@ test('vehicle specs expose the same palette and derive their default from its la
   }
 });
 
-test('Japanese EP3 standard trims default to Championship White and exclude C-package silver',()=>{
+test('Japanese EP3 revisions default to Championship White with C-package silver on the facelift',()=>{
   const {ep3,ep3fl}=CAR_SPECS;
   assert.deepEqual(ep3.paintOptions.map(p=>p.id),['championship-white','milano-red','nighthawk-black']);
-  assert.deepEqual(ep3fl.paintOptions.map(p=>p.id),['championship-white']);
+  assert.deepEqual(ep3fl.paintOptions.map(p=>p.id),['championship-white','satin-silver']);
+  assert.equal(ep3fl.paintOptions[1].rimColor,'#c3c8cb');
   for(const car of [ep3,ep3fl]){
     assert.equal(car.paintOptions.find(p=>p.press).id,'championship-white');
   }
