@@ -113,7 +113,11 @@ export function nzRailTile(index,tile,environment){
       y=mix(a,b,p.d/road.length);
       profiles.set(road.id,[a,b,fit]);
     }else{
-      y=environment.terrain(p.x,p.z)+.12;
+      // Ballast rides the rendered surface, not raw terrain. Road grading
+      // (cuts, verge blending) reshapes the ground beside corridors, and
+      // sampling raw terrain left mid-run track floating beside level
+      // crossings. Bridged spans keep their own endpoint chords above it.
+      y=(environment.ground||environment.terrain)(p.x,p.z)+.12;
       for(const [tip,gap] of [[first,p.d],[last,road.length-p.d]]){
         if(gap>=52)continue;
         const h=joint(tip,null);
