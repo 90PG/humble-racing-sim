@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {nzSurveyIndex,nzSurveyWindow} from '../src/js/world/streaming/nz-survey.mjs';
 import {nzParcelSpace,nzHouseBeds,nzHouseDatum} from '../src/js/world/nz-parcels.mjs';
 import {nzGroundMask} from '../src/js/presentation/three-renderer/nz-ground.mjs';
-import {nzHouseBatch,nzHouseDetail} from '../src/js/world/nz-houses.mjs';
+import {nzHouseBatch,nzHouseDetail,roofPlanes} from '../src/js/world/nz-houses.mjs';
 import {nzBuildings} from '../src/js/world/nz-buildings.mjs';
 import {nzRoadPaint} from '../src/js/world/road-network/nz-road-paint.mjs';
 import {nzRailIndex,nzRailTile} from '../src/js/world/streaming/nz-rail.mjs';
@@ -367,4 +367,102 @@ test('a sloping T junction cannot pull up the main road or overlap shoulders wit
     const x=(v[i]+v[i+3]+v[i+6])/3,z=(v[i+2]+v[i+5]+v[i+8])/3;
     for(let k=0;k<values.length;k+=9)assert.equal(h(x,z,...values.slice(k,k+9)),-Infinity);
   }
+});
+
+
+test('gambrel roof planes form a steeper eave slope and shallower ridge slope',()=>{
+  const edges=[[[-5,-4],[5,-4]],[[5,-4],[5,4]],[[5,4],[-5,4]],[[-5,4],[-5,-4]]].map(([a,b])=>{
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),along={x:dx/len,y:dy/len};
+    return {p:{x:a[0],y:a[1]},q:{x:b[0],y:b[1]},length:len,along,out:{x:-along.y,y:along.x}};
+  });
+  const {planes,pitch,width}=roofPlanes(edges,false,{shape:'gambrel'});
+  assert.equal(planes.length,4);
+  assert.ok(Math.abs(width-8)<1e-6);
+  const rise=s=>pitch*Math.min(...planes.map(pl=>pl.dist({x:pl.n.x*s,y:pl.n.y*s})));
+  // Sample along the cross-slope normal from one eave to the opposite eave.
+  const n=planes[0].n,half=width/2;
+  const hAt=d=>{const p={x:-n.x*half+n.x*d,y:-n.y*half+n.y*d};return pitch*Math.min(...planes.map(pl=>pl.dist(p)))};
+  assert.ok(Math.abs(hAt(.05))<.06,'eave near zero rise');
+  assert.ok(hAt(half/2)>hAt(.25),'rises toward ridge');
+  const lowerSlope=(hAt(1.2)-hAt(.2))/1.0,upperSlope=(hAt(half)-hAt(half-1.0))/1.0;
+  assert.ok(lowerSlope>upperSlope*1.8,`gambrel bend ${lowerSlope} vs ${upperSlope}`);
+  assert.ok(Number.isFinite(rise(0)));
+});
+
+test('diverse house components and joinery respect measured envelopes and far LOD bounds',()=>{
+  const kinds=new Set(),styles=new Set();
+  let surveyedBuilt=0,bboxChecks=0,dormerHouses=0,bayWindowHouses=0;
+  const shapes=['gabled','hipped','gabled','hipped'];
+  for(let i=0;i<140;i++){
+    const w=9+(i%5)*1.7,d=8+((i*3)%5)*1.2,hShape=shapes[i%shapes.length];
+    const x=(i%14)*34,z=Math.floor(i/14)*34,eaveH=2.7+(i%3)*1.3,rise=hShape==='flat'?0:1.8+(i%4)*.35;
+    const ring=[[-w/2,-d/2],[-w/2,d/2],[w/2,d/2],[w/2,-d/2]].map(([px,py])=>new T.Vector2(px,py));
+    const flat=i%19===0,surveyRise=flat?0:rise,surveyShape=flat?'flat':hShape;
+    const survey={...home,id:`div-${i}`,x,z,eave:eaveH,ridge:eaveH+surveyRise,shape:surveyShape,levels:1,
+      wall:i%2?'weatherboard':'brick',roof:i%3?'corrugated_metal':'tiles',joinery:['casement','sash','picture','aluminium'][i%4],
+      porch:'canopy',axis:[1,0],setback:10,drive:i%2?[0,2,0,18]:null};
+    const batch=nzHouseBatch(T,0,0,(a,b,s)=>{
+      let h=Math.imul(a,374761393)^Math.imul(b,668265263)^Math.imul(s,1442695041);
+      h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;
+    });
+    const ground=()=>10.1;
+    const ok=batch.add({x,z,points:ring,area:w*d,h:eaveH+rise,y:10,bottom:9.2,road:{x:0,y:1},
+      sample:()=>null,room:()=>true,ground,clear:()=>true,survey});
+    assert.ok(ok);
+    surveyedBuilt++;
+    const g=batch.geometry();
+    assert.ok(g.attributes.position.array.every(Number.isFinite));
+    assert.equal(g.attributes.house.count,g.attributes.position.count);
+    const hAttr=g.attributes.house,idx=g.index.array,posAttr=g.attributes.position;
+    let dormerGlass=0,bayGlass=0;
+    const wallEaveY=10+eaveH-.16;
+    for(let k=0;k<g.attributes.position.count;k++){
+      const kind=hAttr.getX(k);
+      if(kind>=1)kinds.add(kind);
+      if(kind===14){
+        if(posAttr.getY(k)>wallEaveY) dormerGlass++; else bayGlass++;
+      }
+      if(kind===3||kind===4||kind===5){
+        assert.ok(hAttr.getY(k)>1024,`wall vertex ${k} has invalid bay width ${hAttr.getY(k)}`);
+        styles.add(Math.floor((hAttr.getW(k)+.5)/2048));
+      }
+    }
+    if(dormerGlass>=4)dormerHouses++;
+    if(bayGlass>=8)bayWindowHouses++;
+    for(let j=0;j<idx.length;j++)assert.ok(idx[j]>=0&&idx[j]<g.attributes.position.count);
+    g.computeBoundingBox();
+    const bb=g.boundingBox,cx=x,cz=z,ridgeTop=10+eaveH+surveyRise;
+    assert.ok(bb.max.y<=ridgeTop+.0001,`house ${i} exceeds roof envelope: ${bb.max.y} vs ${ridgeTop}`);
+    assert.ok(bb.min.y>=9.2-1e-4,`house ${i} below base datum: ${bb.min.y}`);
+    // With ground room permitted, porches/bay windows may project; the far LOD shell never does.
+    const tight=new nzHouseBatch(T,0,0,()=>.37);
+    const ring2=ring.map(p=>new T.Vector2(p.x,p.y));
+    assert.ok(tight.add({x,z,points:ring2,area:w*d,h:eaveH+rise,y:10,bottom:9.2,road:{x:0,y:1},
+      sample:()=>null,room:()=>false,ground,clear:()=>false,survey}));
+    const g2=tight.geometry();g2.computeBoundingBox();
+    const b2=g2.boundingBox;
+    assert.ok(b2.max.x<=cx+w/2+.001&&b2.min.x>=cx-w/2-.001&&b2.max.z<=cz+d/2+.001&&b2.min.z>=cz-d/2-.001,`house ${i} outside footprint bounds`);
+    assert.ok(b2.max.y<=ridgeTop+.0001);
+    // Far LOD draw range keeps only shell and caps.
+    const farStart=g.userData.farStart,p=g.attributes.position;
+    let farMaxY=-Infinity;
+    for(let j=farStart;j<g.index.count;j++){
+      const vi=g.index.getX(j);
+      farMaxY=Math.max(farMaxY,p.getY(vi));
+      assert.ok(p.getX(vi)>=cx-w/2-.001&&p.getX(vi)<=cx+w/2+.001&&p.getZ(vi)>=cz-d/2-.001&&p.getZ(vi)<=cz+d/2+.001);
+    }
+    assert.ok(Math.abs(farMaxY-ridgeTop)<.001,`far LOD ridge ${farMaxY}`);
+    bboxChecks++;
+
+    // Non-survey fallback houses exercise extra roof profiles too.
+    const bFree=nzHouseBatch(T,0,0,()=>((i*7919)%997+1)/1000);
+    bFree.add({x:x+4,z:z+2,points:ring,area:w*d,h:4.8,y:10,bottom:9.6,road:{x:0,y:1},
+      sample:()=>null,room:()=>false,ground,clear:()=>false,survey:null,land:13});
+  }
+  assert.equal(surveyedBuilt,140);
+  assert.equal(bboxChecks,140);
+  assert.ok(dormerHouses>=8,`expected shed dormers in sample, got ${dormerHouses}`);
+  assert.ok(bayWindowHouses>=8,`expected bay windows in sample, got ${bayWindowHouses}`);
+  for(const kind of [9,10,11,12,14])assert.ok(kinds.has(kind),`missing surface kind ${kind}; have ${[...kinds].sort((a,b)=>a-b)}`);
+  for(const style of [0,1,2,3,4,5,6])assert.ok(styles.has(style),`missing joinery style ${style}; have ${[...styles]}`);
 });

@@ -1,12 +1,22 @@
 // Local x/y in an OSM ring correspond to world x/z. Clockwise rings face up.
-const paint = [0xeee8d8,0xdddcd2,0xd0cec0,0xd7dedd,0xb3c0bf,0xb1bcab,0xd7c9ae,0x96a4ac];
-const brick = [0xa36b50,0x925b49,0xc19a73,0x83766c,0xd0baa1];
-const timber = [0x495355,0x565856,0x656e72,0x726654];
-const steel = [0x555a61,0x414850,0x829097,0xadb2af,0x606866,0x373e43,0x82473e,0x465e54,0x68737d];
-const tile = [0x984e3d,0xa95f44,0x614d46,0x686868,0x464749];
+const paint = [0xeee8d8,0xdddcd2,0xd0cec0,0xd7dedd,0xb3c0bf,0xb1bcab,0xd7c9ae,0x96a4ac,
+  0xf0ede4,0x9fb6c2,0x6e8796,0x879b80,0xc8a27e,0xc5846d,0x4b5864,0x343a3e];
+const brick = [0xa36b50,0x925b49,0xc19a73,0x83766c,0xd0baa1,0x8d4336,0xb67f5b,0x6f4438];
+const timber = [0x495355,0x565856,0x656e72,0x726654,0x5d4a3c,0x39464b,0x8b8373,0x2e3538];
+const steel = [0x555a61,0x414850,0x829097,0xadb2af,0x606866,0x373e43,0x82473e,0x465e54,
+  0x68737d,0x2d3136,0x8f3f34,0x4f6b7d,0xa7a59b,0x355443];
+const tile = [0x984e3d,0xa95f44,0x614d46,0x686868,0x464749,0xb86d50,0x5b6068,0x754539];
 const pick=(palette,t)=>palette[Math.floor(t*palette.length)];
 const dot=(p,n)=>p.x*n.x+p.y*n.y;
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+function insidePoly(x,z,poly){
+  let odd=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];
+    if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y||1e-12)+a.x)odd=!odd;
+  }
+  return odd;
+}
 
 function houseEdges(points){
   return points.map((p,i)=>{
@@ -31,8 +41,17 @@ export function roofPlanes(edges,hip,survey){
     }
     return {n,lo,hi,span:hi-lo};
   });
-  if(!axis||hip)axes.sort((a,b)=>a.span-b.span);
+  const gambrel=survey?.shape==='gambrel';
+  if(!axis||hip||gambrel)axes.sort((a,b)=>a.span-b.span);
   const planes=[];
+  if(gambrel){
+    // Concave piecewise profile: steeper eave slope meeting a shallower ridge slope.
+    // dist is normalised by k1 so the shared pitch maps every plane to metres of rise.
+    const {n,lo,hi}=axes[0],H=(hi-lo)/2,k1=1.02,k2=.34,tb=.36*H;
+    const runA=p=>dot(p,n)-lo,runB=p=>hi-dot(p,n),upper=s=>(k2*s+(k1-k2)*tb)/k1;
+    planes.push({n,dist:runA},{n,dist:p=>upper(runA(p))},{n,dist:runB},{n,dist:p=>upper(runB(p))});
+    return {planes,width:axes[0].span,length:axes[1].span,pitch:k1};
+  }
   for(const {n,lo,hi} of hip?axes:axes.slice(0,1)){
     if(survey?.shape==='flat')planes.push({n,dist:()=>0});
     else if(survey?.shape==='skillion')planes.push({n,dist:p=>hi-dot(p,n)});
@@ -94,6 +113,7 @@ export function nzHouseBatch(T,x0,z0,hash){
   const wall=new T.Color(),roof=new T.Color(),gable=new T.Color();
   const upright=(p,q,a,b,c,d,tint)=>face([[p,a],[q,b],[q,d],[p,c]],tint);
   const concrete=new T.Color(0x92918a),hedge=new T.Color(),fence=new T.Color();
+  const chimneyBrick=new T.Color(0x965846),terracotta=new T.Color(0xb86b4f),solarBlue=new T.Color(0x142c48),darkFrame=new T.Color(0x343a3e);
 
   function driveway(path,ground,clear){
     for(let i=0;i<path.length-2;i+=2){
@@ -237,6 +257,200 @@ export function nzHouseBatch(T,x0,z0,hash){
     return null;
   }
 
+  function quad(verts,hint,tint,kind=0,bay=0,floors=0,code=0,ground=0){
+    const a=verts[0],b=verts[1],c=verts[2];
+    const ux=b[0].x-a[0].x,uy=b[1]-a[1],uz=b[0].y-a[0].y;
+    const vx=c[0].x-a[0].x,vy=c[1]-a[1],vz=c[0].y-a[0].y;
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const order=(nx*hint.x+ny*(hint.y||0)+nz*hint.z)<0?verts.slice().reverse():verts;
+    face(order,tint,kind,bay,floors,code,ground);
+  }
+
+  function boxParts(center,along,out,hw,hd,y0,y1,sideTint,sideKind=0,topTint=sideTint){
+    const at=(u,v)=>({x:center.x+along.x*u+out.x*v,y:center.y+along.y*u+out.y*v});
+    const cs=[at(-hw,-hd),at(hw,-hd),at(hw,hd),at(-hw,hd)];
+    for(let i=0;i<4;i++){
+      const a=cs[i],b=cs[(i+1)%4],len=Math.hypot(b.x-a.x,b.y-a.y);
+      const mx=(a.x+b.x)*.5-center.x,mz=(a.y+b.y)*.5-center.y;
+      quad([[a,y0,0,0],[b,y0,len,0],[b,y1,len,y1-y0],[a,y1,0,y1-y0]],{x:mx,y:0,z:mz},sideTint,sideKind);
+    }
+    quad(cs.map((p,i)=>[p,y1,i===1||i===2?hw*2:0,i>=2?hd*2:0]),{x:0,y:1,z:0},topTint);
+  }
+
+  const zoneFree=(zones,cx,cz,r)=>zones.every(z=>Math.hypot(cx-z.x,cz-z.z)>z.r+r);
+
+  function chimneyParts(c){
+    if(c.shapeName==='flat'||c.pitch<.12||c.random(664)>(c.survey?.24:.34))return;
+    const brickStack=c.kind===4||c.random(670)<.38,stackTint=brickStack?chimneyBrick:c.wall;
+    const offset=Math.floor(c.random(665)*c.edges.length);
+    for(let attempt=0;attempt<c.edges.length*3;attempt++){
+      const edge=c.edges[(offset+attempt)%c.edges.length];
+      if(!edge||edge.length<4.5)continue;
+      const round=Math.floor(attempt/c.edges.length),u=edge.length*[.28,.72,.48][round],inset=[1.15,1.55,1.95][round];
+      const hw=.38+c.random(666)*.12,hd=.33+c.random(667)*.10;
+      const at=(du,dv)=>({x:edge.p.x+edge.along.x*(u+du)+edge.out.x*(dv-inset),y:edge.p.y+edge.along.y*(u+du)+edge.out.y*(dv-inset)});
+      const corners=[at(-hw,-hd),at(hw,-hd),at(hw,hd),at(-hw,hd)];
+      if(![at(-hw-.09,-hd-.09),at(hw+.09,-hd-.09),at(hw+.09,hd+.09),at(-hw-.09,hd+.09)].every(p=>insidePoly(p.x,p.y,c.points)))continue;
+      const roofY=corners.map(p=>c.roofY(p.x,p.y)),lo=Math.min(...roofY),hi=Math.max(...roofY);
+      const potTop=Math.min(c.envCapY,hi+1.05+c.random(668)*.5);
+      if(potTop-hi<.42)continue;
+      const shaftTop=potTop-.36,base=Math.max(c.bottom+.02,lo-.55);
+      if(shaftTop<=base+.4)continue;
+      const center=at(0,0),shift=d=>({x:center.x+edge.along.x*d,y:center.y+edge.along.y*d});
+      boxParts(center,edge.along,edge.out,hw,hd,base,shaftTop,stackTint,brickStack?11:0);
+      boxParts(center,edge.along,edge.out,hw+.07,hd+.07,shaftTop,shaftTop+.10,concrete);
+      const pots=c.random(669)<.5?[-hw*.42,hw*.42]:[0];
+      for(const d of pots)boxParts(shift(d),edge.along,edge.out,.13,.13,shaftTop+.10,potTop,terracotta);
+      c.zones.push({x:center.x,z:center.y,r:Math.hypot(hw,hd)+.4});
+      return;
+    }
+  }
+
+  function solarParts(c){
+    if(c.shapeName==='flat'||c.pitch<.16||c.pitch>.62||!c.patches.length||c.random(671)>.26)return;
+    const start=Math.floor(c.random(672)*c.patches.length);
+    for(let attempt=0;attempt<Math.min(10,c.patches.length*2);attempt++){
+      const {plane,patch}=c.patches[(start+attempt)%c.patches.length],n=plane.n,t={x:-n.y,y:n.x};
+      const cx=patch.reduce((s,p)=>s+p.x,0)/patch.length,cz=patch.reduce((s,p)=>s+p.y,0)/patch.length;
+      const pw=2.2+c.random(673)*1.3,pd=1.45+c.random(674)*.55,shift=(c.random(675)-.5)*.7;
+      const groups=[0];
+      if(c.random(676)<.38)groups.push(pw*1.08);
+      const centers=groups.map(g=>[cx+t.x*(shift+g),cz+t.y*(shift+g)]);
+      const rad=Math.hypot(pw*.5,pd*.5)+.15;
+      if(!centers.every(([ox,oz])=>zoneFree(c.zones,ox,oz,rad)))continue;
+      if(centers.length>1&&Math.hypot(centers[0][0]-centers[1][0],centers[0][1]-centers[1][1])<rad*2)continue;
+      let placed=0;
+      for(const [ox,oz] of centers){
+        const at=(du,dv)=>({x:ox+t.x*du+n.x*dv,y:oz+t.y*du+n.y*dv});
+        const pts=[at(-pw/2,-pd/2),at(pw/2,-pd/2),at(pw/2,pd/2),at(-pw/2,pd/2)];
+        if(!pts.every(p=>insidePoly(p.x,p.y,patch)))continue;
+        const heights=pts.map(p=>c.roofY(p.x,p.y)+.06);
+        if(Math.max(...heights)>c.envCapY)continue;
+        quad(pts.map((p,i)=>[p,heights[i],i===1||i===2?pw:0,i>=2?pd:0]),{x:0,y:1,z:0},solarBlue,12,pw,pd);
+        c.zones.push({x:ox,z:oz,r:rad});
+        if(++placed===2)return;
+      }
+    }
+  }
+
+  function dormerParts(c){
+    if(c.shapeName==='flat'||c.shapeName==='skillion'||c.width<7.2||c.pitch<.2||c.random(677)>(c.survey?.34:.46))return;
+    const cheekKind=c.kind===4?11:c.kind===5?0:6;
+    const walls=[...(c.front?[c.front]:[]),...c.edges.filter(e=>e!==c.front).sort((a,b)=>b.length-a.length)]
+      .filter(e=>e&&c.points.every(q=>dot(q,e.out)-dot(e.p,e.out)<.12));
+    let built=0;
+    for(const edge of walls){
+      const uFrac=c.random(681),uCenter=edge.length*(.44+uFrac*.12);
+      const two=edge.length>10.5&&uFrac<.55,positions=two?[uCenter-edge.length*.17,uCenter+edge.length*.17]:[uCenter];
+      for(const u0 of positions){
+        const dw=2.1+c.random(680)*.7,frontIn=.85+c.random(678)*.4,frontWallH=1.06+(dw-2.1)*.25;
+        const vFront=-frontIn,vRoofFront=vFront+.16,uL=u0-dw/2,uR=u0+dw/2;
+        const at=(u,v)=>({x:edge.p.x+edge.along.x*u+edge.out.x*v,y:edge.p.y+edge.along.y*u+edge.out.y*v});
+        const frontCenter=at(u0,vFront),host=c.patches.find(({patch})=>insidePoly(frontCenter.x,frontCenter.y,patch));
+        if(!host)continue;
+        const {plane,patch}=host,H=(u,v)=>c.eave+.16+c.pitch*plane.dist(at(u,v));
+        const H00=H(u0,vFront),cu=H(u0+1,vFront)-H00,cv=H(u0,vFront-1)-H00;
+        if(cv<.22)continue;
+        const hL=H(uL,vFront),hR=H(uR,vFront),Hf=Math.max(hL,hR),zEave=Hf+frontWallH,gableH=dw*.23,zRidge=zEave+gableH;
+        const dRidge=(zRidge-H00)/cv,vBackR=vFront-dRidge;
+        const vBL=vFront-(zEave-H00-cu*(uL-u0))/cv,vBR=vFront-(zEave-H00-cu*(uR-u0))/cv;
+        if(dRidge<1.8||dRidge>5.5||vFront-vBL<.8||vFront-vBR<.8||zRidge>(c.survey?c.y+c.survey.ridge-.03:c.roofPeakY+.2))continue;
+        const zoneC=at(u0,(vFront+vBackR)*.5),zoneR=Math.hypot(dw*.5,dRidge*.5)+.2;
+        if(!zoneFree(c.zones,zoneC.x,zoneC.y,zoneR))continue;
+        const pL=at(uL,vFront),pR=at(uR,vFront),rBL=at(uL,vBL),rBR=at(uR,vBR),rBC=at(u0,vBackR);
+        const overL=at(uL,vRoofFront),overR=at(uR,vRoofFront),overC=at(u0,vRoofFront);
+        if(![overL,overR,overC,rBL,rBR,rBC].every(p=>insidePoly(p.x,p.y,patch))||![pL,pR].every(p=>insidePoly(p.x,p.y,c.points)))continue;
+        const hint={x:edge.out.x,y:0,z:edge.out.y},base=Math.max(c.bottom+.02,Math.min(hL,hR)-.06);
+        quad([[pL,base,0,0],[pR,base,dw,0],[pR,zEave,dw,zEave-base],[pL,zEave,0,zEave-base]],hint,c.wall,cheekKind);
+        const winW=dw*.64,winH=(zEave-Hf)*.64,winBottom=Hf+(zEave-Hf)*.17,wOff=vFront+.025;
+        const wL=at(u0-winW*.5,wOff),wR=at(u0+winW*.5,wOff);
+        quad([[wL,winBottom,0,0],[wR,winBottom,winW,0],[wR,winBottom+winH,winW,winH],[wL,winBottom+winH,0,winH]],
+          hint,c.joinery>=3?darkFrame:c.trim,14,winW,winH,c.joinery===1?1:0);
+        quad([[pL,zEave,0,0],[pR,zEave,dw,0],[at(u0,vFront),zRidge,dw*.5,gableH]],hint,c.gable,6);
+        const slopeU=dw*.5,depthL=vRoofFront-vBL,depthR=vRoofFront-vBR;
+        quad([[overL,zEave,0,0],[overC,zRidge,0,slopeU],[rBC,zRidge,dRidge+.16,slopeU],[rBL,zEave,depthL,0]],
+          {x:0,y:1,z:0},c.roof,c.roofKind);
+        quad([[overC,zRidge,0,slopeU],[overR,zEave,0,0],[rBR,zEave,depthR,0],[rBC,zRidge,dRidge+.16,slopeU]],
+          {x:0,y:1,z:0},c.roof,c.roofKind);
+        const blBase=at(uL,vFront),brBase=at(uR,vFront);
+        quad([[blBase,H(uL,vFront)-.03,0,0],[pL,zEave,0,zEave-H(uL,vFront)],[rBL,zEave,(vFront-vBL)*1,H(uL,vBL)]],
+          {x:-edge.along.x,y:0,z:-edge.along.y},c.wall,cheekKind);
+        quad([[rBR,zEave,0,zEave-H(uR,vBR)],[pR,zEave,0,0],[brBase,H(uR,vFront)-.03,(vFront-vBR)*.5,0]],
+          {x:edge.along.x,y:0,z:edge.along.y},c.wall,cheekKind);
+        quad([[overL,zEave-.09,0,0],[overC,zRidge-.09,slopeU,0],[overC,zRidge,slopeU,.09],[overL,zEave,0,.09]],hint,c.trim);
+        quad([[overC,zRidge-.09,0,0],[overR,zEave-.09,slopeU,0],[overR,zEave,slopeU,.09],[overC,zRidge,0,.09]],hint,c.trim);
+        c.zones.push({x:zoneC.x,z:zoneC.y,r:zoneR});
+        if(++built>=2)return;
+      }
+      if(built)break;
+    }
+  }
+
+  function bayWindowPart(c){
+    const fi=c.frontInfo;
+    if(!fi||!fi.outside||(c.kind!==3&&c.kind!==4)||c.random(684)>(c.kind===3?.32:.22))return;
+    const start=Math.floor(c.random(685)*fi.bays),mStyle=c.random(687);
+    const pattern=mStyle<.4?0:mStyle<.75?1:2,frameTint=c.joinery>=3?darkFrame:c.trim;
+    for(let k=0;k<fi.bays;k++){
+      const slot=(start+k)%fi.bays;
+      if(slot===fi.entry||slot===fi.garage)continue;
+      const uC=(slot+.5)*fi.bay,bw=Math.min(fi.bay*.78,3.3),hw=bw*.5,fw=bw*.68,pd=.78+c.random(686)*.2;
+      if(uC-hw<.35||uC+hw>fi.span-.35||fi.bay<2.35)continue;
+      const at=(u,v)=>({x:fi.edge.p.x+fi.edge.along.x*u+fi.edge.out.x*v,y:fi.edge.p.y+fi.edge.along.y*u+fi.edge.out.y*v});
+      const level=c.floor,baseY=Math.max(c.bottom+.02,level-.36),sillY=level+.68,topY=Math.min(c.eave-.12,level+2.42),glassTop=topY-.12;
+      if(glassTop-sillY<1.05||!c.room(fi.edge,uC,bw+.24,pd+.22,level))continue;
+      const A=at(uC-hw,-.03),B=at(uC+hw,-.03),C=at(uC+fw*.5,pd),D=at(uC-fw*.5,pd),gh=glassTop-sillY;
+      const faces=[
+        [D,C,fi.edge.out,2],[A,D,{x:-fi.edge.along.x,y:-fi.edge.along.y},-1],[C,B,fi.edge.along,-1],
+      ];
+      for(const [p,q,dir,pat] of faces){
+        const len=Math.hypot(q.x-p.x,q.y-p.y),hint={x:dir.x,y:0,z:dir.y};
+        quad([[p,baseY,0,0],[q,baseY,len,0],[q,sillY,len,sillY-baseY],[p,sillY,0,sillY-baseY]],hint,c.wall,c.kind===4?11:6);
+        quad([[p,sillY,0,0],[q,sillY,len,0],[q,glassTop,len,gh],[p,glassTop,0,gh]],hint,frameTint,14,len,gh,pat<0?-1:pat);
+      }
+      const rA=at(uC-hw-.07,-.04),rB=at(uC+hw+.07,-.04),rC=at(uC+fw*.5+.07,pd+.08),rD=at(uC-fw*.5-.07,pd+.08);
+      quad([[rA,topY+.1,0,0],[rB,topY+.1,bw+.14,0],[rC,topY,bw+.14,pd+.12],[rD,topY,0,pd+.12]],{x:0,y:1,z:0},c.roof,c.roofKind);
+      quad([[rD,topY-.08,0,0],[rC,topY-.08,fw+.14,0],[rC,topY,fw+.14,.08],[rD,topY,0,.08]],{x:fi.edge.out.x,y:0,z:fi.edge.out.y},c.trim);
+      return;
+    }
+  }
+
+  function carportPart(c){
+    if((c.survey&&!c.survey.drive)||c.random(688)>(c.survey?.15:.16))return;
+    const offset=Math.floor(c.random(689)*c.edges.length);
+    for(let attempt=0;attempt<Math.min(5,c.edges.length);attempt++){
+      const edge=c.edges[(offset+attempt)%c.edges.length];
+      if(!edge||edge.length<4.2||!c.points.every(q=>dot(q,edge.out)-dot(edge.p,edge.out)<.12))continue;
+      const width=2.7+c.random(691)*.35,depth=4.2+c.random(690)*.6,uC=edge.length*(.36+c.random(689)*.28);
+      if(uC-width*.5<.25||uC+width*.5>edge.length-.25)continue;
+      if(edge===c.front&&c.frontInfo&&c.frontInfo.entry>=0&&Math.abs(uC-(c.frontInfo.entry+.5)*c.frontInfo.bay)<width*.5+1.3)continue;
+      const at=(u,v)=>({x:edge.p.x+edge.along.x*u+edge.out.x*v,y:edge.p.y+edge.along.y*u+edge.out.y*v});
+      const g0=c.ground(at(uC,0)),gc=c.ground(at(uC,depth*.5));
+      if(Math.abs(g0-gc)>.8)continue;
+      const baseG=Math.min(g0,gc),low=baseG+2.24,high=Math.min(c.eave-.05,low+.28);
+      if(high-low<.18||!c.room(edge,uC,width+.3,depth+.3,baseG))continue;
+      const uL=uC-width*.5,uR=uC+width*.5;
+      const a=at(uL,-.03),b=at(uR,-.03),d=at(uR,depth),e=at(uL,depth);
+      quad([[a,high,0,0],[b,high,width,0],[d,low,width,depth],[e,low,0,depth]],{x:0,y:1,z:0},c.roof,c.roofKind===2?2:1);
+      quad([[e,low-.13,0,0],[d,low-.13,width,0],[d,low,width,.13],[e,low,0,.13]],{x:edge.out.x,y:0,z:edge.out.y},c.trim);
+      quad([[a,high-.12,0,0],[e,low-.12,depth,0],[e,low,depth,.12],[a,high,0,.12]],{x:-edge.along.x,y:0,z:-edge.along.y},c.trim);
+      quad([[d,low-.12,0,0],[b,high-.12,depth,0],[b,high,depth,.12],[d,low,0,.12]],{x:edge.along.x,y:0,z:edge.along.y},c.trim);
+      for(const [u,v,top] of [[uL+.2,.24,high],[uR-.2,.24,high],[uL+.2,depth-.24,low],[uR-.2,depth-.24,low]]){
+        const p=at(u,v),py=Math.max(c.bottom+.02,c.ground(p)-.2);
+        if(top-py>.4)boxParts(p,edge.along,edge.out,.072,.072,py,top-.04,c.trim);
+      }
+      return;
+    }
+  }
+
+  function houseExtras(c){
+    chimneyParts(c);
+    dormerParts(c);
+    bayWindowPart(c);
+    carportPart(c);
+    solarParts(c);
+  }
+
   function add({x,z,points,area,h,y,bottom,road,room,sample,land,survey,clear,ground}){
     // Map packs have lost most building tags. Exclude utility sheds, large
     // spans, non-residential land and multi-storey commercial blocks.
@@ -245,8 +459,11 @@ export function nzHouseBatch(T,x0,z0,hash){
     const edges=houseEdges(points);
     if(edges.some(e=>e.length<.02))return false;
     const random=s=>hash(Math.round(x),Math.round(z),s);
-    const hip=survey?survey.shape==='hipped':random(627)<.57;
-    const {planes,width,length}=roofPlanes(edges,hip,survey);
+    const shapeRoll=random(627);
+    const fallbackShape=shapeRoll<.42?'gabled':shapeRoll<.83?'hipped':shapeRoll<.90?'gambrel':shapeRoll<.96?'skillion':'flat';
+    const shapeName=survey?.shape||fallbackShape,hip=shapeName==='hipped';
+    const roofSpec=survey||(shapeName==='gabled'||shapeName==='hipped'?null:{shape:shapeName});
+    const {planes,width,length,pitch:fixedPitch}=roofPlanes(edges,hip,roofSpec);
     const wings=residential||area<.8*width*length&&area<=335&&h<=6.4;
     if(!survey&&(width<4.6||width>(wings?22:18.5)||length>(wings?29:26)||length>width*3.5||area<width*length*.46))return false;
     const convex=edges.every(({p,out})=>points.every(q=>dot(q,out)-dot(p,out)<1e-6));
@@ -258,8 +475,10 @@ export function nzHouseBatch(T,x0,z0,hash){
     const kind=material?(/brick|stone|masonry/.test(material)?4:/metal|vertical/.test(material)?5:3):
       style<(survey?.slope ? .75 : .63)?3:style<.89?4:5;
     const tiled=survey?.roof?/tile|clay|slate|concrete/.test(survey.roof):kind!==5&&random(630)<(kind===4?.32:.11);
-    const joinery=({casement:0,sash:1,picture:2,aluminium:3})[survey?.joinery]??
+    const roofKind=tiled?(random(661)<.28?10:2):(kind===5?1:random(661)<.3?9:1);
+    const baseJoinery=({casement:0,sash:1,picture:2,aluminium:3})[survey?.joinery]??
       (kind===5?3:kind===4?2:Math.floor(random(644)*3));
+    const joinery=random(662)<.34?4+Math.floor(random(663)*3):baseJoinery;
     wall.set(survey?.wallColour??pick(kind===3?paint:kind===4?brick:timber,random(631)));
     if(survey?.wallColour==null)wall.multiplyScalar(.9+random(632)*.13);
     roof.set(survey?.colour??pick(tiled?tile:steel,random(633)));
@@ -282,8 +501,8 @@ export function nzHouseBatch(T,x0,z0,hash){
       patches.push({plane,patch});
       if(survey)for(const p of patch)runMax=Math.max(runMax,plane.dist(p));
     }
-    const pitch=survey?(runMax>1e-6?(survey.ridge-survey.eave)/runMax:0):
-      Math.min(.33+.18*random(635)+(tiled?.055:0),5.5/width);
+    const pitch=fixedPitch??(survey?(runMax>1e-6?(survey.ridge-survey.eave)/runMax:0):
+      shapeName==='flat'?0:Math.min(.33+.18*random(635)+(tiled?.055:0),5.5/width));
     let front=null,best=0;
     for(const edge of edges){
       if(!road||edge.length<2.3)continue;
@@ -293,10 +512,11 @@ export function nzHouseBatch(T,x0,z0,hash){
       const score=facing*Math.min(9,edge.length)*(outside?1.32:1);
       if(score>best){best=score;front=edge}
     }
+    let frontInfo=null;
     const record=survey?{id:survey.id,start:pos.length/3,base:y,bottom,storey}:null;
     for(const edge of edges){
       const {p,q,length:span,along,out}=edge;
-      const bays=Math.max(1,Math.round(span/[3.28,2.68,3.92,3.65][joinery]));
+      const bays=Math.max(1,Math.round(span/([3.28,2.68,3.92,3.65,3.15,4.15,3.55][joinery]||3.28)));
       const bay=span/bays;
       const at=u=>({x:p.x+along.x*u,y:p.y+along.y*u});
       const preferred=Math.round((bays-1)*(.34+.32*random(637)));
@@ -341,8 +561,9 @@ export function nzHouseBatch(T,x0,z0,hash){
           }
         }
       }
-      // Four joinery styles share the existing attribute. Pack in integer
-      // bits above the door/garage pair, including the no-door sentinel.
+      if(edge===front)frontInfo={edge,span,bays,bay,entry,garage,outside};
+      // Joinery styles share the existing attribute. Pack in integer bits
+      // above the door/garage pair, including the no-door sentinel.
       const code=(entry+entryFloor*16+1)*32+garage+1+joinery*2048;
       // Split a sloping retaining wall into bays. Hide each buried opening
       // as a whole, while keeping the storey heights and roof horizontal.
@@ -402,13 +623,19 @@ export function nzHouseBatch(T,x0,z0,hash){
         garden(edge,bay*(entry+.5),survey,random,ground,clear,level);
       indices=shell;
     }
+    const roofPeakY=Math.max(eave+.16,...patches.flatMap(({plane,patch})=>patch.map(p=>eave+.16+pitch*plane.dist(p))));
+    indices=details;
+    houseExtras({y,z,bottom,floor,eave,pitch,points,edges,width,planes,patches,roof,wall,gable,trim,kind,joinery,roofKind,zones:[],
+      shapeName,survey,random,ground,room,front,frontInfo,roofPeakY,envCapY:survey?y+survey.ridge-.02:roofPeakY+.45,
+      roofY:(px,pz)=>eave+.16+pitch*Math.min(...planes.map(pl=>pl.dist({x:px,y:pz})))});
+    indices=shell;
     if(record)record.roofStart=pos.length/3;
     for(const {plane,patch} of patches){
       const {n}=plane;
       face(patch.map(p=>{
         const run=plane.dist(p);
         return [p,eave+.16+pitch*run,p.x*n.y-p.y*n.x,run];
-      }),roof,tiled?2:1);
+      }),roof,roofKind);
     }
     if(record){
       record.end=pos.length/3;
