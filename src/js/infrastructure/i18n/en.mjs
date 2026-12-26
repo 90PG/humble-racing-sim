@@ -1266,6 +1266,7 @@ export default {
   'bigmap.err.stale':'Map updated, re-position',
   'bigmap.err.loading':'Loading target roads…',
   'bigmap.err.noRoad':'No road near target',
+  'bigmap.tp.disconnected':'Controller disconnected. Teleport cancelled.',
   'bigmap.err.timeout':'Teleport timed out. Please retry.',
   'bigmap.err.teleport':'Teleport failed · {msg}',
   'bigmap.nav.cancel':'Cancel nav',

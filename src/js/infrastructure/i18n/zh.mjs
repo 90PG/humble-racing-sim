@@ -1268,6 +1268,7 @@ export default {
   'bigmap.err.stale':'地图已更新，请重新定位',
   'bigmap.err.loading':'正在加载目标路段…',
   'bigmap.err.noRoad':'目标附近没有可用道路',
+  'bigmap.tp.disconnected':'手柄已断开，本次传送已取消。',
   'bigmap.err.timeout':'传送超时，请重试',
   'bigmap.err.teleport':'传送失败 · {msg}',
   'bigmap.nav.cancel':'取消导航',

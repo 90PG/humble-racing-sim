@@ -604,7 +604,7 @@ function buildBigMap(){
     tpEl.style.left=clamp(cx-width/2,bounds.left+4,bounds.right-width-4)+'px';
     tpEl.style.top=clamp(y,bounds.top+4,bounds.bottom-height-4)+'px';
   };
-  let request=0,previewProgress=null,transferProgress=null;
+  let request=0,previewProgress=null,transferProgress=null,padTransfer=false;
   const progress=$('bigmap-progress'),bar=$('bigmap-bar');
   function showProgress(){
     const state=transferProgress||previewProgress;
@@ -674,6 +674,7 @@ function buildBigMap(){
         [t('pause.'+step),step==='build'?2:3,3];
       showProgress();
     };
+    padTransfer=game.input.usingPad;
     onStep(0);
     // Invalidate a hung transfer before reporting failure so a late pack
     // cannot move the car after the player retries.
@@ -1188,6 +1189,11 @@ function buildBigMap(){
       if(raf){cancelAnimationFrame(raf);raf=0}
     },
     status(message){if(!transferProgress)coordFail(message);syncNavCancel()},
+    padDisconnected(){
+      if(!padTransfer||!transferProgress)return;
+      cancelTransfer();
+      coordFail(t('bigmap.tp.disconnected'));
+    },
     get transferLabel(){return transferProgress?.[0]||''},
     tpOpen(){return !tpEl.classList.contains('hidden')},
     cancelTeleport(){cancelTransfer();tpHide(true)},

@@ -13,6 +13,7 @@ function makeInput(){
       }
     },
     disconnected:()=>{
+      bigMap?.padDisconnected();
       if(game.race&&!net.on&&['countdown','racing'].includes(game.race.state))game.race.pause();
     },
     uiActive:()=>game.photo?.active||game.ferry?.active||game.replay?.active||

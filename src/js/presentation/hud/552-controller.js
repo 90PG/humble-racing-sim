@@ -443,7 +443,9 @@ function updatePadFeedback(){
     padYHold=null;
     if(padLine)padLine.hidden=true;
     if(padPreview){game.audio.releasePreview();padPreview=''}
-    padMap=false;padHold=null;
+    // 断连时保留当前地图操作模式，关闭地图或切换键鼠时再退出。
+    if(input.gamepad.connected||!bigMap?.isOpen())padMap=false;
+    padHold=null;
     $('bigmap-stage')?.classList.remove('pad-map');
     return;
   }
@@ -526,6 +528,8 @@ function padOverlayActions(){
   if(active.matches(padHoldSelector)&&input.consumeUI('confirm')){
     padHold={el:active,time:0};return true;
   }
+  // 同帧按下返回与确认时，优先取消，避免误传送。
+  if(root.id==='bigmap-tp'&&input.consumeUI('back')){backFromUI();return true}
   if(root.id==='panel')return panelPadActions(input,active);
   if(root.id==='quick-info'||root.classList.contains('pad-compare')){
     const scroll=root.querySelector('.spec-scroll')||root;
