@@ -4,6 +4,12 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
+## 车身复核
+
+灯眉带缺口，中网有两处开口，上下两块后窗玻璃之间是黑色尾翼。车身共 508 个三角面，轮组另计。
+
+[真车尾部照片](https://commons.wikimedia.org/wiki/File:Toyota_Prius_ZVW30_rear_20100725.jpg)（M 93，2010 年 7 月） · [2010 款尾翼零件目录](https://parts.americantoyota.com/v/2010/toyota/prius/body--spoiler)
+
 ## 图源
 
 - [source-13382.png](source-13382.png) · [来源](https://getoutlines.com/blueprints/13382/2010-toyota-prius-hatchback-blueprints)
