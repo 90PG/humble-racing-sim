@@ -193,6 +193,7 @@ def aqua_rear_bumper(shell, c, below, gate_corner, shoulder, flank, rear):
 
 def body(c):
     aqua = c.code=='NHP10'
+    zvw30 = c.code=='ZVW30'
     shell = Skin()
     paint, face, fan = shell.paint, shell.face, shell.fan
     length, width, height, wb, front_overhang = c.size
@@ -205,8 +206,14 @@ def body(c):
     def crease(z):
         return shoulder-slope*z
 
+    nose = lamp_planes(1,c.nose)
+    front_crease = arch_end
+    if zvw30:
+        # Start the fender taper where the lamp plane meets the shoulder.
+        front_crease = solve(lambda z: nose.point(2,width/2,crease(z))[2]-z)
+
     def flank(z,h):
-        return width/2+lean*(h-crease(z))-front_cut*max(z-arch_end,0)-rear_cut*max(-arch_end-z,0)
+        return width/2+lean*(h-crease(z))-front_cut*max(z-front_crease,0)-rear_cut*max(-arch_end-z,0)
 
     def side(z,h):
         return flank(z,h),h,z
@@ -227,6 +234,8 @@ def body(c):
     r3 = rail(peak,after,after[2])
     w = [pillar(*p) for p in c.window]
     A = pillar(c.posts[0],belt(c.posts[0]))
+    rear_crease = c.rear_crease if aqua else -arch_end
+    F,R = [side(z,crease(z)) for z in (front_crease,rear_crease)]
     if aqua:
         # The window interrupts the crease. Carry the upper edge to
         # the spoiler and the lower one into the shoulder of the lamp.
@@ -242,10 +251,17 @@ def body(c):
         D = w[6]
     else:
         r4 = rail(after,root,root[2])
-        B = pillar(c.posts[1],belt(c.posts[1]))
-        D = pillar(*c.quarter)
-    rear_crease = c.rear_crease if aqua else -arch_end
-    F,R = [side(z,crease(z)) for z in (arch_end,rear_crease)]
+        hatch = lamp_planes(-1,c.hatch)
+        y0,y1,y2,last = c.deck
+        tip = hatch.joint(2,y2)
+        if zvw30:
+            # The roof rail, shoulder and lamp tip define one C-pillar panel.
+            post = across(r4,R,tip)
+            bz = solve(lambda z: post(z,belt(z))[0]-waist)
+            B = D = pillar(bz,belt(bz))
+        else:
+            B = pillar(c.posts[1],belt(c.posts[1]))
+            D = pillar(*c.quarter)
     haunch = side(-arch_end,spring) if aqua else R
     # Mirror mounting pad cut into the sloped shoulder. This shares edges
     # with the side frame and the door and cannot drift with a paint change.
@@ -257,13 +273,13 @@ def body(c):
 
     # Intersect the bonnet and bumper separately with the lamps. Both
     # sides of every lens perimeter lie on the same plane as its neighbour.
-    nose = lamp_planes(1,c.nose)
     h0,h1,h2,h3 = c.chin
     lo = [nose.point(0,0,h0),nose.joint(1,h1),nose.joint(2,h2),nose.corner(flank,h3)]
     y,fold,head_tip = c.brow
     p0,p2 = nose.point(0,0,y),nose.joint(2,fold)
     c0,(cx,_,cz),c2 = c.cowl
-    p3 = wing_corner(nose,head_tip,F,A,c2) if aqua else nose.point(2,*head_tip)
+    flat_wing = aqua or zvw30
+    p3 = wing_corner(nose,head_tip,F,A,c2) if flat_wing else nose.point(2,*head_tip)
     crest = (0,plane_height(c0,c2,p2,0,p2[2]),p2[2])
     c1 = (cx,plane_height(c0,c2,p2,cx,cz),cz)
     # A single large hood panel across the grille. Keep its triangulation
@@ -278,7 +294,7 @@ def body(c):
     paint(crest,p2,c2,c1,c0)
     paint(p2,c2,p3)
     paint(lo[3],p3,F)
-    if aqua:
+    if flat_wing:
         paint(F,p3,c2,A)
     else:
         paint(F,p3,A)
@@ -291,14 +307,17 @@ def body(c):
         below = [*c.gate,heel_edge,haunch]
         deck = [*back,c.lens[0]]
     else:
-        hatch = lamp_planes(-1,c.hatch)
         below = hatch.row(c.tail_base,flank)
-        y0,y1,y2,last = c.deck
         jamb = hatch.joint(1,c.strip)
-        deck = [hatch.point(0,0,y0),hatch.joint(1,y1),hatch.joint(2,y2),hatch.point(2,*last)]
+        if zvw30:
+            # Continue the rear pillar onto the outer fold of the tail lamp.
+            h = solve(lambda y: post(hatch.point(2,last,y)[2],y)[0]-last)
+            last = last,h
+        deck = [hatch.point(0,0,y0),hatch.joint(1,y1),tip,hatch.point(2,*last)]
         hatch.surround(shell,'tail',below,deck,c.tail,centre=False,border=[jamb])
         paint(R,below[3],deck[3])
-        paint(R,deck[3],B)
+        if not zvw30:
+            paint(R,deck[3],B)
 
     def bumper(sign, depth, config, above):
         # A less swept plan at the widest part of each bumper. The final
@@ -333,6 +352,11 @@ def body(c):
 
     # Both wheel wells are open at the bottom. Keep clearance for the full
     # steering sweep and 40 mm shortening of the springs on optional tyres.
+    # Split the arch edge at the taper so both adjacent panels stay flat.
+    split = []
+    if front_crease != arch_end:
+        t = (arch_end-front_crease)/(knee-92)
+        split = [side(front_crease,spring+t*(crown-spring))]
     def arch(z,inner,sill_end=None):
         h0,h1 = (lip[-1][1],c.sill) if z>0 else (c.sill,heel[-1][1])
         offsets = [radius,radius-8,knee,92,-92,-knee,8-radius,-radius]
@@ -342,7 +366,7 @@ def body(c):
             ring[0] = sill_end
         a,b = (inner,h0,z+radius),(inner,h1,z-radius)
         u,v = (inner,750,z+radius),(inner,750,z-radius)
-        fan('trim',u,a,*ring[:4],v)
+        fan('trim',u,a,*ring[:3],*(split if z>0 else []),ring[3],v)
         fan('trim',v,b,*ring[:2:-1])
         face('trim',a,b,v,u)
         return ring,[ring[0],a,b,ring[-1]]
@@ -361,7 +385,7 @@ def body(c):
         v = along_sill(a,b,f[7],b[2])
         sill_end = along_sill(b,d,v,radius-axle)
     r,pr = arch(-axle,565,sill_end)
-    paint(F,lo[-1],nose_rim[-1],lip[-1],*f[:3])
+    paint(F,lo[-1],nose_rim[-1],lip[-1],*f[:3],*split)
     if aqua:
         paint(F,R,*r[5:1:-1],u,t,s,*f[6:1:-1])
         paint(s,a,b,t)
@@ -375,7 +399,7 @@ def body(c):
         paint(r[1],d,r[0])
         paint(tail_rim[-1],heel[-1],*r[:4:-1])
     else:
-        paint(F,R,haunch,*r[5::-1],*f[:1:-1])
+        paint(F,R,haunch,*r[5::-1],*f[:2:-1],*(split or [f[2]]))
         paint(haunch,below[-1],tail_rim[-1],heel[-1],*r[:4:-1])
 
     def floor(*row):
@@ -384,8 +408,8 @@ def body(c):
     floor(pr[1],pr[2])
     floor(*heel,pr[3],pr[2])
 
-    front_top = [brow,r1 if aqua else roof(brow,peak,*c.rail[1])]
-    front_posts = [r1] if aqua else [front_top[-1],r1]
+    front_top = [brow,r1 if flat_wing else roof(brow,peak,*c.rail[1])]
+    front_posts = [r1] if flat_wing else [front_top[-1],r1]
     face('roof',peak,brow,*front_posts,r2)
     face('roof',peak,r2,r3,after)
     if aqua:
@@ -406,7 +430,8 @@ def body(c):
         fan('trim',lintel[0],*under,lintel[-1])
         face('roof',under[-1],lintel[-1],c.lens[0])
     else:
-        paint(B,D,deck[3])
+        if not zvw30:
+            paint(B,D,deck[3])
         # Prius: upper backlight, projecting divider and an independently
         # glazed vertical strip. The blade is part of the watertight hatch.
         back = c.back
@@ -416,14 +441,32 @@ def body(c):
         paint(*below[:2],*reversed(lower))
         face('glass',*lower,deck[1],deck[0])
         wing,lip_top,depth = c.wing
+        if zvw30:
+            # The upper face of the divider runs through the lamp tip.
+            # Intersect it with both painted panels beside the rear glass.
+            def blade(x,z):
+                return x,plane_height(c.back[0],c.wing[1][0],tip,x,z),z
+            back = [blade(x,z) for x,_,z in back]
+            lip_top = [blade(x,z) for x,_,z in lip_top]
+            def edge(z):
+                x = solve(lambda x: post(z,blade(x,z)[1])[0]-x)
+                return blade(x,z)
+            def offset(z):
+                x,h,_ = edge(z)
+                return h-plane_height(r4,lintel[-1],back[-1],x,z)
+            corner = edge(solve(offset))
+            paint(r4,lintel[-1],back[-1],corner)
+            paint(r4,corner,tip,deck[3],R,B)
+            face(wing,back[-1],corner,tip,lip_top[1])
         under = [(x,h-depth,z+5) for x,h,z in lip_top]
         fan(wing,lip_top[0],*back,lip_top[1])
         face(wing,lip_top[0],lip_top[1],under[1],under[0])
         fan('trim',deck[0],*under,deck[1])
         face(wing,lip_top[1],under[1],deck[2])
-        face('paint',deck[1],under[1],deck[2])
-        face('paint',back[-1],lip_top[1],deck[2])
-        fan('paint',back[-1],lintel[-1],r4,D,deck[3],deck[2])
+        face(wing,deck[1],under[1],deck[2])
+        if not zvw30:
+            paint(back[-1],lip_top[1],deck[2])
+            fan('paint',back[-1],lintel[-1],r4,D,deck[3],deck[2])
 
     # Two interior points on each side window allow continuous reflection
     # across the two doors. No B-pillar or quarter-light divider is drawn.
@@ -433,10 +476,12 @@ def body(c):
         for bottom,top,mid,outer in ((cowl,front_top,c.front_mid,c.front_outer),
                                      (back,lintel,c.rear_mid,c.rear_outer)):
             fan('glass',outer,mid,*bottom,*reversed(top),mid)
-        face('frame',cowl[-1],A,r1)
     else:
         fan('glass',c.front_mid,*cowl,*reversed(front_top))
         fan('glass',c.rear_mid,*back,*reversed(lintel))
+    if flat_wing:
+        face('frame',cowl[-1],A,r1)
+    else:
         fan('frame',cowl[-1],A,r1,front_top[-1])
     face('frame',A,r1,r2,*w[3::-1])
     if aqua:
@@ -446,7 +491,7 @@ def body(c):
         face('frame',B,sr,sf,A,w[0],w[-1],w[-2])
         rear_posts = [r4,tip,B]
     else:
-        rear_posts = [r4,D,B]
+        rear_posts = [r4,B] if zvw30 else [r4,D,B]
         face('frame',r2,r3,r4,*w[5:2:-1])
         face('frame',*rear_posts,*w[9:4:-1])
         face('frame',B,sr,sf,A,w[0],w[-1])
