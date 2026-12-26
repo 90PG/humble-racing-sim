@@ -11,7 +11,7 @@ function bundle(entry, globalName) {
     platform:'browser', target:'es2021', charset:'utf8', write:false,
     legalComments:'eof', metafile:true, supported:{'inline-script':true},
   });
-  const notices=Object.keys(result.metafile.inputs).some(file=>file.includes('node_modules/lerc/'))
+  const notices=Object.keys(result.metafile.inputs).some(file=>/node_modules\/(lerc|jsqr|qrcode-generator)\//.test(file))
     ? '/*!\n'+require('node:fs').readFileSync(path.join(__dirname,'../THIRD_PARTY_NOTICES.txt'),'utf8')+'\n*/\n':'';
   return notices+result.outputFiles[0].text;
 }

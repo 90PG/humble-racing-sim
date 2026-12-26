@@ -87,6 +87,7 @@ function restoreHomeUrl(){
   const car=key=>CAR_ORDER.includes(q.get(key))?q.get(key):null;
   homeUrlRestoring=true;
   try{
+    $('garage-share')?.close();
     document.querySelector('.home-filter-dialog[open]')?.close();
     $('car-variants')?.querySelector('.variant-close')?.click();
     closeHomeGarage(false);

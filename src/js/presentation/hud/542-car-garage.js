@@ -294,6 +294,7 @@ function renderCarDetail(tt){
   box.classList.remove('hidden');
   $('car-back').classList.remove('hidden');
   $('quick-car-title').textContent=tag;
+  bindGarageShare(tt);
   // 数值行不再渲染 range 滑块：output 读数本身就是调节手柄——左右拖动按同网格步进，
   // 双击变行内输入框直输数值（bindCarDetail 里的拖调/双击处理）。步长取 SETUP_STEP，
   // wF/wR 为 ±3 整数档；b 档的大制动件守卫在 545 upgradeAssign 里。

@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CAR_ORDER, GameContext, resolveSettings, exportGarage, previewGarage, garageCompounds} from '../src/js/application/runtime.mjs';
+
+function garage(){
+  const settings=resolveSettings(null,{stageCount:1});
+  const {simulation:sim}=new GameContext({settings});
+  for(const id of CAR_ORDER)sim.applySpec(id);
+  const send=id=>exportGarage(settings,sim,id);
+  const receive=record=>previewGarage(JSON.stringify(record),settings,sim);
+  return {settings,sim,send,receive};
+}
+
+test('every model round-trips by stable wheel sizes, without unrelated player data',()=>{
+  const {send,receive,sim}=garage();
+  assert.equal(garageCompounds.length,sim.TYRE_COMPOUNDS.length);
+  for(const id of CAR_ORDER){
+    const file=send(id);
+    assert.equal(file.format,'feichi.garage');
+    assert.equal(file.version,1);
+    assert.ok(!('netName' in file||'settings' in file));
+    if(file.setup){
+      assert.ok(!('setIdx' in file.setup||'rimStep' in file.setup));
+      const sizes=sim.wheelSets(sim.SPEC_BASE[id]).map(s=>s.axles.map(a=>a.size).join(' | '));
+      assert.equal(new Set(sizes).size,sizes.length,id);
+    }
+    const result=receive(file);
+    assert.deepEqual(result.changes,[],id);
+    assert.deepEqual(result.warnings,[],id);
+  }
+});
+
+test('preview does not mutate the garage and approved changes survive save migration',()=>{
+  const {send,receive,settings,sim}=garage();
+  const before=structuredClone(settings),data=send('nd');
+  data.paint.paint='#EE2244';data.appearance.driver=false;
+  data.parts.exhaust='titanium';data.appearance.wing='gt';
+  data.setup.wheels=sim.wheelSets(sim.SPEC_BASE.nd)[1].axles.map(w=>w.size).join(' | ');
+  Object.assign(data.setup,{rimStyle:'multi',wF:1,tire:'wet',psi:28.5,ride:-10,arbF:1.2,camF:-1.2});
+  Object.assign(data.upgrades,{s:2,p:3});
+  const {candidate,warnings}=receive(data);
+  assert.deepEqual(settings,before);
+  assert.deepEqual(warnings,[]);
+  const restored=resolveSettings(JSON.parse(JSON.stringify(candidate)),{stageCount:1});
+  const game=new GameContext({settings:restored});
+  game.simulation.applySpec('nd');
+  assert.equal(restored.setup.nd.setIdx,1);
+  assert.equal(restored.car,settings.car);
+  assert.deepEqual(restored.setup.e90,settings.setup.e90);
+  data.paint.paint='#ee2244';
+  assert.deepEqual(exportGarage(restored,game.simulation,'nd'),data);
+});
+
+test('future additions, missing keys, renamed cars and invalid fields retain local values',()=>{
+  const {settings,receive}=garage();
+  settings.carColor.e90={paint:'#abcdef',rim:'#123456'};
+  settings.setup.e90.psi=27;
+  const result=receive({format:'feichi.garage',version:1,revision:99,car:'i6',futureGroup:{x:1},
+    setup:{bias:0.6,tire:'unknown',futureSpring:3,ride:-12,psi:300,setIdx:2},
+    paint:{rim:null},appearance:{wing:'missing'},upgrades:{s:1.2}});
+  assert.equal(result.id,'e90');
+  assert.deepEqual(result.candidate.carColor.e90,{paint:'#abcdef'});
+  assert.equal(result.candidate.setup.e90.psi,27);
+  assert.equal(result.candidate.setup.e90.bias,0.6);
+  assert.equal(result.candidate.setup.e90.ride,0);
+  assert.equal(result.changes.length,2);
+  assert.equal(result.warnings.length,8);
+});
+
+test('refuses unsupported formats, malformed input, impossible brakes and private keys',()=>{
+  const {settings,sim,send,receive}=garage();
+  const file=send('e90');
+  for(const data of [null,[],{},settings,{...file,version:2},{...file,car:'constructor'},{...file,format:'other'}]){
+    assert.throws(()=>receive(data));
+  }
+  for(const text of ['{',' '.repeat(33000), '{"format":"feichi.garage","version":1,"car":"e90","setup":{"__proto__":{"x":1}}}']){
+    assert.throws(()=>previewGarage(text,settings,sim));
+  }
+  const base=sim.SPEC_BASE.e90;
+  const small=sim.wheelSets(base).find(s=>!sim.wheelSets(base,true).includes(s));
+  file.setup.wheels=small.axles.map(w=>w.size).join(' | ');
+  file.upgrades.b=2;
+  assert.throws(()=>receive(file),/brakes/);
+});
