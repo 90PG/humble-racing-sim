@@ -2388,11 +2388,16 @@ function makeNationWorld(cfg){
   // 分区包补齐：同一包可能被「入口 eager 批」「后台补包批」「tick 换驻批」并发请求——
   // _inflightP 登记在途 Promise，后到的批次直接 await 同一 Promise，绝不双下载。
   // 进入地图时显示进度。邻区预取（包括读本地缓存）不代表车辆已经跨区。
-  function ensurePacks(ids,onProgress){
-    const list=ids.filter(id=>!N.packs.has(id)&&!(N.failed.get(id)>Date.now()));
+  const transferOwners=new WeakMap();
+  function ensurePacks(ids,onProgress,manualCurrent=null){
+    // 后台预取失败后退避，手动传送在网络恢复后可以立即重试。
+    const list=ids.filter(id=>!N.packs.has(id)&&(manualCurrent||!(N.failed.get(id)>Date.now())));
     const jobs=[];
     for(const id of list){
       let job=N._inflightP.get(id);
+      // 重选同一地区时，不再等待上一笔已取消传送的请求。
+      const owner=transferOwners.get(job);
+      if(manualCurrent&&owner&&!owner())job=null;
       if(!job){
         const pref=cfg.index.find(p=>p.id===id);
         if(onProgress)onProgress(t('jpn.packLoading',{name:trName(pref?.name||id)}));
@@ -2424,6 +2429,8 @@ function makeNationWorld(cfg){
               try{pack.detail=await readNationGzip(URL(detailId),'survey')}
               catch(e){console.warn('无法加载城市轮廓，沿用区域建筑',id,e)}
             }
+            if(N._inflightP.get(id)!==job)return;
+            N.failed.delete(id);
             N.packs.set(id,pack);
             // SKPV 着色层随分区包一起拉：旧県无 skin 包 → 404 静默缺席（不阻塞路网包）
             if(!window.CITY_WEB_PACKS||window.CITY_WEB_PACKS[cfg.prefix+'-skin-'+id]){
@@ -2431,11 +2438,14 @@ function makeNationWorld(cfg){
               catch(e){N.skins.delete(id)}
             }
           }catch(error){
+            if(N._inflightP.get(id)!==job||manualCurrent&&!manualCurrent())return;
             N.failed.set(id,Date.now()+60000);
             console.warn('分区包拉取失败',id,error);
             if(game.race&&pref)game.race.message(t('jpn.packFail',{name:trName(pref.name)}),2.5);
-          }finally{N._inflightP.delete(id)}
+            return error;
+          }finally{if(N._inflightP.get(id)===job)N._inflightP.delete(id)}
         })();
+        if(manualCurrent)transferOwners.set(job,manualCurrent);
         N._inflightP.set(id,job);
       }
       jobs.push(job);
@@ -2556,10 +2566,23 @@ function makeNationWorld(cfg){
       if(opts?.onStep){
         let ready=0;
         opts.onStep(0,nearIds.length);
-        await Promise.all(nearIds.map(async region=>{
-          await ensurePacks([region],onProgress);
+        const failures=await Promise.all(nearIds.map(async region=>{
+          const [error]=await ensurePacks([region],onProgress,current);
           if(current()&&N.packs.has(region))opts.onStep(++ready,nearIds.length);
+          return error;
         }));
+        if(!current())return;
+        // 缺少目的地路网时保留原驻留窗，邻区预取失败不阻塞可用的落点。
+        const missing=nearIds.findIndex(id=>{
+          if(N.packs.has(id))return false;
+          const pref=cfg.index.find(p=>p.id===id);
+          return pref&&prefDistance(pref,x,z)===0;
+        });
+        if(missing>=0){
+          if(failures[missing]?.name==='AbortError')throw new Error(t('bigmap.err.timeout'));
+          const pref=cfg.index.find(p=>p.id===nearIds[missing]);
+          throw new Error(t('jpn.packFail',{name:trName(pref.name)}));
+        }
       }else await ensurePacks(nearIds,onProgress);
       if(!current())return;
       const have=nearIds.filter(id=>N.packs.has(id)).sort();
@@ -3053,7 +3076,10 @@ function makeNationWorld(cfg){
     return pack;
   }
   N.previewPack=async(id,current)=>{
-    if(N._inflightP.has(id))await N._inflightP.get(id);
+    if(N._inflightP.has(id)){
+      const error=await N._inflightP.get(id);
+      if(error)throw error; // 共享请求已重试过，预览不能再启动同一轮下载。
+    }
     if(!current())return null;
     if(N.packs.has(id))return N.packs.get(id);
     if(recentTiles.has(id))return recentTiles.get(id);
