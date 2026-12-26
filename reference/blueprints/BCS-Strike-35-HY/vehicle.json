@@ -1,0 +1,108 @@
+{
+  "id": "tractor",
+  "prototype": "BCS Strike 35 HY（Compact DT，Garden，三菱 1318 cm³ 三缸柴油）",
+  "catalog": {"group": "utility", "make": "bcs", "body": "tractor", "engine": "na"},
+  "zh": {
+    "aliases": "BCS Strike 35 HY Compact DT Garden 拖拉机",
+    "name": "BCS Strike 35 HY 拖拉机",
+    "tag": "BCS Strike 35 HY 拖拉机"
+  },
+  "en": {
+    "aliases": "BCS Strike 35 HY Compact DT Garden 拖拉机",
+    "name": "BCS Strike 35 HY tractor",
+    "tag": "BCS Strike 35 HY tractor"
+  },
+  "dimensions": {
+    "model": "BCS Strike 35 HY",
+    "chassis": "Compact DT · Garden",
+    "length": 2860,
+    "width": 1510,
+    "height": 2530,
+    "front": 575,
+    "base": 1542,
+    "rear": 743,
+    "tracks": [910, 1090],
+    "clearance": 280,
+    "dual": false
+  },
+  "spec": {
+    "name": "BCS Strike 35 HY 拖拉机",
+    "tag": "BCS Strike 35 HY 拖拉机",
+    "cyl": 3,
+    "drive": "awd",
+    "accentColor": 15311657,
+    "caliperColor": 7238780,
+    "rideLift": 0,
+    "mass": 1100,
+    "brakeForce": 8250,
+    "cgHeight": 0.57,
+    "maxSteer": 0.55,
+    "wdF": 0.42,
+    "bal": 0.06,
+    "rollF": 0.45,
+    "frontDrive": 0.4,
+    "maxRpm": 2750,
+    "redline": 2500,
+    "shiftUp": 2400,
+    "shiftDn": 1100,
+    "idleRpm": 850,
+    "launchRpm": 1400,
+    "pedalRate": 7,
+    "shiftTime": 0.23,
+    "gears": [3.6, 1.87, 1],
+    "final": 15.8,
+    "reverseRatio": 44,
+    "torqueCurve": [[850, 45], [1450, 68], [2000, 76.3], [2500, 69.5], [2750, 55]],
+    "topSpeed": 6.944444444444445,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00075,
+    "suspK": 40500,
+    "suspD": 2900,
+    "travel": 0.1
+  },
+  "paint": {
+    "source": "https://bcsagri.com/en-001/product/strike-35-hy/",
+    "options": [{"id": "bcs-blue", "name": {"en": "BCS Blue", "zh": "BCS 蓝"}, "hex": "#387db3", "press": true}]
+  },
+  "instruments": {"layout": "tractor", "tach": 3, "accent": "#aedf75", "band": [2.3, 2.5]},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.146,
+    "bus": 0.44,
+    "drive": 2.8,
+    "jitter": 1.8,
+    "banks": [[[0, 240, 480], 1, 0]],
+    "body": 104,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 170,
+    "resonanceGain": 2.6,
+    "mechanical": 0.09,
+    "muffleScale": 0.5,
+    "exhaust": {
+      "bank": 1.34,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.56,
+      "muffler": [0.3, 0.18, 0.1],
+      "tailpipes": [2.6],
+      "pipeMix": 0.66
+    },
+    "turbo": {
+      "spool": [900, 1700],
+      "time": 0.28,
+      "pitch": [320, 1000],
+      "gain": 0.014,
+      "airGain": 0.034,
+      "release": 0.013
+    },
+    "gas": 1.19,
+    "inertia": 0.5,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.318},
+  "traffic": {"value": 260, "speedCap": 25, "rankBands": [[3, 0], [null, [1.6, 0, 0]]]},
+  "notes": {
+    "spec": ["Three hydrostatic ranges approximated by the game's automatic gearbox."],
+    "sound": ["以 100 km/h 匀速的滤波后电平配平。低通泥草声需要比宽带胎噪更大的输入增益。"]
+  }
+}

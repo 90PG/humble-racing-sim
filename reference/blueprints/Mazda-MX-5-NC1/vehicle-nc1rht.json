@@ -1,0 +1,129 @@
+{
+  "id": "nc1rht",
+  "prototype": "马自达 MX-5 NC1 RS RHT（NCEC，2006） 日规电动硬顶 6MT，LF-VE，170 PS",
+  "catalog": {"group": "street", "make": "mazda", "body": "roadster", "engine": "na"},
+  "family": {
+    "key": "ncrht",
+    "rank": 0,
+    "badge": "NC1 RS RHT",
+    "year": 2006,
+    "gearbox": "6MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "马自达 MX-5 NC1 RS RHT（NCEC，2006）",
+    "tag": "马自达 MX-5 NC1 RS RHT（NCEC，2006）",
+    "aliases": "马自达 MX5 NC NCEC 电动硬顶 敞篷 PRHT 前期"
+  },
+  "en": {
+    "name": "Mazda MX-5 NC1 RS RHT (NCEC, 2006)",
+    "tag": "Mazda MX-5 NC1 RS RHT (NCEC, 2006)",
+    "aliases": "Mazda Roadster MX5 Miata NC NCEC PRHT power retractable hardtop"
+  },
+  "spec": {
+    "name": "马自达 MX-5 NC1 RS RHT（NCEC，2006）",
+    "tag": "马自达 MX-5 NC1 RS RHT（NCEC，2006）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 4738906,
+    "rideLift": 0,
+    "wheelbase": 2.33,
+    "bodyLength": 3.995,
+    "mass": 1140,
+    "cgHeight": 0.4786842105263158,
+    "tw": 1.4925,
+    "axleTracks": [1.49, 1.495],
+    "wdF": 0.49202432045779687,
+    "rollF": 0.52,
+    "bal": 0.04,
+    "maxSteer": 0.59,
+    "brakeForce": 17100,
+    "maxRpm": 7300,
+    "redline": 7000,
+    "shiftUp": 6920,
+    "shiftDn": 3300,
+    "idleRpm": 800,
+    "launchRpm": 3750,
+    "pedalRate": 10,
+    "shiftTime": 0.22,
+    "gears": [3.815, 2.26, 1.64, 1.177, 1, 0.832],
+    "final": 4.1,
+    "reverseRatio": 14.7723,
+    "diff": {"rear": {"preload": 12, "lock": 0.2, "coast": 0.12}},
+    "torqueCurve": [
+      [800, 79],
+      [1000, 130],
+      [1500, 155],
+      [2000, 165],
+      [2500, 173],
+      [3000, 174],
+      [3500, 180],
+      [4000, 185],
+      [4500, 187],
+      [5000, 189],
+      [5500, 188],
+      [6000, 183],
+      [6500, 180],
+      [6700, 178.209],
+      [7000, 165],
+      [7300, 147]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000338,
+    "suspK": 28500,
+    "suspD": 2700,
+    "travel": 0.173
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/MAZDA__ROADSTER/",
+    "options": [
+      {"id": "winning-blue", "name": {"en": "Winning Blue", "zh": "胜利蓝"}, "hex": "#3b6f92", "press": true},
+      {
+        "id": "sunlight-silver",
+        "name": {"en": "Sunlight Silver Metallic", "zh": "日光银"},
+        "hex": "#a5acb4",
+        "press": false
+      },
+      {"id": "true-red", "name": {"en": "True Red", "zh": "真红"}, "hex": "#bd3631", "press": false},
+      {"id": "crystal-white", "name": {"en": "Crystal White", "zh": "水晶白"}, "hex": "#eeeae0", "press": false},
+      {
+        "id": "brilliant-black",
+        "name": {"en": "Brilliant Black", "zh": "亮黑"},
+        "hex": "#24272a",
+        "press": false
+      },
+      {"id": "highland-green", "name": {"en": "Highland Green", "zh": "高地绿"}, "hex": "#286359", "press": false},
+      {"id": "copper-red", "name": {"en": "Copper Red", "zh": "铜红"}, "hex": "#a34b3e", "press": false},
+      {"id": "galaxy-gray", "name": {"en": "Galaxy Gray", "zh": "银河灰"}, "hex": "#666f75", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#ff9162",
+    "needle": "#ff5845",
+    "ring": "steel",
+    "start": -122
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 191,
+    "resonance": 462,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.239,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.17, "collector": 1.02, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [87.5, 83.1, 10.8, 0.34]},
+  "wing": {"seat": 0.873, "span": 0.76, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 50}
+}

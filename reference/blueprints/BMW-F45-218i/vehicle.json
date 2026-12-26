@@ -1,0 +1,172 @@
+{
+  "id": "f45tourer",
+  "prototype": "宝马 218i Active Tourer（F45 2014，B38 1.5T 三缸前驱自动版，136 PS / 1445 kg）",
+  "catalog": {"group": "daily", "make": "bmw", "body": "mpv", "engine": "turbo"},
+  "zh": {"name": "宝马 218i Active Tourer（F45，2014）", "tag": "宝马 218i Active Tourer（F45，2014）"},
+  "en": {"name": "BMW 218i Active Tourer (F45, 2014)", "tag": "BMW 218i Active Tourer (F45, 2014)"},
+  "spec": {
+    "name": "宝马 218i Active Tourer（F45，2014）",
+    "tag": "宝马 218i Active Tourer（F45，2014）",
+    "cyl": 3,
+    "drive": "fwd",
+    "caliperColor": 8752016,
+    "rideLift": 0,
+    "wheelbase": 2.67,
+    "bodyLength": 4.342,
+    "mass": 1445,
+    "brakeForce": 19000,
+    "cgHeight": 0.57,
+    "maxSteer": 0.56,
+    "wdF": 0.61,
+    "bal": 0.05,
+    "tw": 1.5615,
+    "axleTracks": [1.561, 1.562],
+    "rollF": 0.6,
+    "maxRpm": 6500,
+    "redline": 6300,
+    "shiftUp": 6200,
+    "shiftDn": 2150,
+    "idleRpm": 800,
+    "launchRpm": 2200,
+    "pedalRate": 11,
+    "shiftTime": 0.16,
+    "boostRate": 7,
+    "gears": [4.459, 2.508, 1.556, 1.142, 0.851, 0.672],
+    "final": 3.944,
+    "reverseRatio": 12.56164,
+    "torqueCurve": [
+      [800, 96],
+      [1100, 174],
+      [1250, 220],
+      [4300, 220],
+      [4400, 217],
+      [4900, 194],
+      [5400, 176],
+      [5900, 161],
+      [6000, 159.15],
+      [6300, 136],
+      [6500, 121]
+    ],
+    "topSpeed": 56.94444444444444,
+    "speedLimiterFade": 0.2,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.0003,
+    "suspK": 33000,
+    "suspD": 3200,
+    "travel": 0.16
+  },
+  "paint": {
+    "source": "https://www.press.bmwgroup.com/global/article/detail/T0018986EN/the-new-bmw-2-series-active-tourer",
+    "options": [
+      {
+        "id": "estoril-blue",
+        "name": {"en": "Estoril Blue Metallic", "zh": "埃斯托里尔蓝"},
+        "hex": "#849eaa",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {
+        "id": "black-sapphire",
+        "name": {"en": "Black Sapphire Metallic", "zh": "蓝宝石黑"},
+        "hex": "#20242a",
+        "press": false
+      },
+      {
+        "id": "mineral-white",
+        "name": {"en": "Mineral White Metallic", "zh": "矿石白"},
+        "hex": "#e4e5e2",
+        "press": false
+      },
+      {
+        "id": "glacier-silver",
+        "name": {"en": "Glacier Silver Metallic", "zh": "冰川银"},
+        "hex": "#bec5c9",
+        "press": false
+      },
+      {
+        "id": "platinum-silver",
+        "name": {"en": "Platinum Silver Metallic", "zh": "铂金"},
+        "hex": "#9fa8ae",
+        "press": false
+      },
+      {
+        "id": "sparkling-brown",
+        "name": {"en": "Sparkling Brown Metallic", "zh": "闪亮棕"},
+        "hex": "#78685d",
+        "press": false
+      },
+      {
+        "id": "melbourne-red",
+        "name": {"en": "Melbourne Red Metallic", "zh": "墨尔本红"},
+        "hex": "#9f3b38",
+        "press": false
+      },
+      {
+        "id": "mediterranean-blue",
+        "name": {"en": "Mediterranean Blue Metallic", "zh": "地中海蓝"},
+        "hex": "#315b78",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#ffac65",
+    "ring": "open",
+    "flip": true,
+    "start": -132,
+    "needle": "#fff7dc"
+  },
+  "sound": {
+    "bus": 0.43,
+    "drive": 2.65,
+    "jitter": 0.72,
+    "labLevel": 0.114,
+    "labGainDb": [3.6, 0],
+    "banks": [[[0, 240, 480], 1, 0]],
+    "body": 139,
+    "bodyGain": [3.4, 0.8],
+    "resonance": 254,
+    "resonanceGain": 2.6,
+    "mechanical": 0.018,
+    "muffleScale": 0.54,
+    "exhaust": {
+      "bank": 1.12,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.64,
+      "muffler": [0.32, 0.18, 0.1],
+      "turbineCutoff": 1420,
+      "tailpipes": [0.42],
+      "pipeMix": 0.68
+    },
+    "gas": 1.19,
+    "inertia": 0.3,
+    "turbo": {
+      "spool": [1100, 2300],
+      "time": 0.2,
+      "pitch": [350, 1300],
+      "gain": 0.013,
+      "airGain": 0.032,
+      "release": 0.011
+    },
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.5},
+  "traffic": {"value": 18},
+  "notes": {
+    "spec": [
+      "2016 年款欧规六速自动版：1445 kg，205/60 R16，前桥开式差速器。",
+      "重心、前轴荷、制动、气动和悬挂为街道仿真估计。",
+      "220 N·m 低转扭矩平台，4400–6000 rpm 约 100 kW；其余采样点为拟合。"
+    ],
+    "sound": ["三缸等间隔点火。街车单尾管保留低转脉动，压低进气和涡轮高频声。", "满负载重锚：删除前经典声道实测 −18 dBFS（家用通勤，车队最静内燃档）"]
+  }
+}

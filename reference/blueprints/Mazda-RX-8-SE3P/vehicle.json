@@ -1,0 +1,155 @@
+{
+  "id": "rx8",
+  "prototype": "马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）",
+  "catalog": {"group": "street", "make": "mazda", "body": "coupe", "engine": "na"},
+  "zh": {
+    "name": "马自达 RX-8 Type S（SE3P，2003）",
+    "tag": "马自达 RX-8 Type S（SE3P，2003）",
+    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP 双转子 转子引擎 6MT 对开门"
+  },
+  "en": {
+    "name": "Mazda RX-8 Type S (SE3P, 2003)",
+    "tag": "Mazda RX-8 Type S (SE3P, 2003)",
+    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP twin rotor rotary Wankel 6MT"
+  },
+  "spec": {
+    "name": "马自达 RX-8 Type S（SE3P，2003）",
+    "tag": "马自达 RX-8 Type S（SE3P，2003）",
+    "rotors": 2,
+    "drive": "rwd",
+    "caliperColor": 9212054,
+    "rideLift": 0,
+    "wheelbase": 2.7,
+    "bodyLength": 4.435,
+    "mass": 1310,
+    "brakeForce": 21100,
+    "cgHeight": 0.465,
+    "maxSteer": 0.56,
+    "wdF": 0.5,
+    "bal": 0.04,
+    "tw": 1.5025,
+    "axleTracks": [1.5, 1.505],
+    "rollF": 0.52,
+    "diff": {"rear": {"preload": 0, "lock": 0.23, "coast": 0.08}},
+    "maxRpm": 9100,
+    "redline": 9000,
+    "shiftUp": 8930,
+    "shiftDn": 3900,
+    "idleRpm": 850,
+    "launchRpm": 4600,
+    "pedalRate": 13,
+    "shiftTime": 0.14,
+    "gears": [3.76, 2.269, 1.539, 1.187, 1, 0.843],
+    "final": 4.444,
+    "reverseRatio": 15.838416,
+    "torqueCurve": [
+      [850, 75],
+      [1600, 129],
+      [2600, 162],
+      [3700, 187],
+      [4600, 203],
+      [5500, 216],
+      [6400, 211],
+      [7300, 214],
+      [8000, 212],
+      [8500, 206.65],
+      [8800, 197],
+      [9100, 180]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000377,
+    "suspK": 34300,
+    "suspD": 3090,
+    "travel": 0.135
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/mazda/rx-8/F001/M001G004/",
+    "options": [
+      {
+        "id": "velocity-red",
+        "name": {"en": "Velocity Red Mica", "zh": "速度红云母"},
+        "hex": "#bd202b",
+        "press": true
+      },
+      {
+        "id": "winning-blue",
+        "name": {"en": "Winning Blue Metallic", "zh": "胜利蓝金属"},
+        "hex": "#296aab",
+        "press": false
+      },
+      {
+        "id": "lightning-yellow",
+        "name": {"en": "Lightning Yellow", "zh": "闪电黄"},
+        "hex": "#f1c22e",
+        "press": false
+      },
+      {
+        "id": "nordic-green",
+        "name": {"en": "Nordic Green Mica", "zh": "北欧绿云母"},
+        "hex": "#254945",
+        "press": false
+      },
+      {
+        "id": "sunlight-silver",
+        "name": {"en": "Sunlight Silver Metallic", "zh": "日光银金属"},
+        "hex": "#b9c1ca",
+        "press": false
+      },
+      {
+        "id": "titanium-gray",
+        "name": {"en": "Titanium Gray Metallic II", "zh": "钛灰金属 II"},
+        "hex": "#63676c",
+        "press": false
+      },
+      {
+        "id": "brilliant-black",
+        "name": {"en": "Brilliant Black", "zh": "亮黑"},
+        "hex": "#222326",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "rotary", "tach": 10, "accent": "#ff6243", "needle": "#ff432d"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.65,
+    "jitter": 0.34,
+    "banks": [[[0, 360], 1, 0], [[180, 540], 1, 0]],
+    "body": 226,
+    "bodyGain": [2.6, 0.85],
+    "resonance": 745,
+    "resonanceGain": 2.9,
+    "mechanical": 0.014,
+    "muffleScale": 0.71,
+    "exhaust": {
+      "bank": 0.93,
+      "bankB": 0.93,
+      "collector": 1.12,
+      "refl": 0.39,
+      "damp": 0.53,
+      "muffler": [0.35, 0.18, 0.12],
+      "tailpipes": [0.91, 0.94],
+      "crossoverMix": 0.72,
+      "pipeMix": 0.63
+    },
+    "gas": 1.23,
+    "inertia": 0.18,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 1.308},
+  "wing": {"seat": 0.959, "span": 0.78, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 625, "y": 323, "depth": 2156, "rx": 65, "ry": 60, "style": "round"},
+      {"x": -625, "y": 323, "depth": 2156, "rx": 65, "ry": 60, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 46},
+  "notes": {
+    "spec": ["2003.04 日规 LA-SE3P。13B-MSP 的两只转子每轴转合计点火两次。"],
+    "sound": ["13B-MSP. One exhaust pulse per rotor per shaft revolution."]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": "r34",
+  "prototype": "日产 Skyline GT-R V·spec（BNR34 1999 日规，RB26DETT，6MT）",
+  "catalog": {"group": "race", "make": "nissan", "body": "coupe", "engine": "turbo"},
+  "zh": {
+    "name": "日产 Skyline GT-R V·spec（R34，1999）",
+    "tag": "日产 Skyline GT-R V·spec（R34，1999）",
+    "aliases": "尼桑 天际线 GTR34 GTRR34 Vspec"
+  },
+  "en": {
+    "name": "Nissan Skyline GT-R V·spec (R34, 1999)",
+    "tag": "Nissan Skyline GT-R V·spec (R34, 1999)",
+    "aliases": "Nissan GTR34 GTRR34 Vspec"
+  },
+  "spec": {
+    "name": "日产 Skyline GT-R V·spec（R34，1999）",
+    "tag": "日产 Skyline GT-R V·spec（R34，1999）",
+    "cyl": 6,
+    "drive": "awd",
+    "caliperColor": 11899982,
+    "rideLift": 0,
+    "wheelbase": 2.665,
+    "bodyLength": 4.6,
+    "mass": 1560,
+    "brakeForce": 27400,
+    "cgHeight": 0.467,
+    "maxSteer": 0.56,
+    "wdF": 0.56,
+    "bal": 0.045,
+    "tw": 1.485,
+    "axleTracks": [1.48, 1.49],
+    "rollF": 0.565,
+    "frontDrive": 0.3,
+    "diff": {
+      "centre": {"preload": 72, "lock": 0.42, "coast": 0.12},
+      "rear": {"preload": 57, "lock": 0.35, "coast": 0.14}
+    },
+    "maxRpm": 8200,
+    "redline": 8000,
+    "shiftUp": 7700,
+    "shiftDn": 3200,
+    "idleRpm": 850,
+    "launchRpm": 4400,
+    "pedalRate": 14,
+    "shiftTime": 0.15,
+    "boostRate": 6.2,
+    "shiftUpByGear": [8000, 7895, 7691, 7738, 7662],
+    "gears": [3.827, 2.36, 1.685, 1.312, 1, 0.793],
+    "final": 3.545,
+    "reverseRatio": 11.6276,
+    "wheelInertia": 1.45,
+    "engineInertia": 0.135,
+    "driveEfficiency": 0.927,
+    "torqueCurve": [
+      [850, 140],
+      [1600, 206],
+      [2000, 236],
+      [2400, 267],
+      [2800, 300],
+      [3200, 333],
+      [3600, 365],
+      [4000, 387],
+      [4400, 392.3],
+      [4800, 380],
+      [5200, 361],
+      [5600, 342],
+      [6000, 324],
+      [6400, 305],
+      [6800, 289.3],
+      [7200, 271],
+      [7600, 257],
+      [8000, 238],
+      [8200, 209]
+    ],
+    "topSpeed": 71.66666666666667,
+    "aeroDownforce": 0.00021,
+    "aeroDrag": 0.000358,
+    "suspK": 59600,
+    "suspD": 4530,
+    "travel": 0.115
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/nissan/skyline_gt-r/F003/M001G002/",
+    "options": [
+      {"id": "bayside-blue", "name": {"en": "Bayside Blue", "zh": "海湾蓝"}, "hex": "#2455ac", "press": true},
+      {"id": "active-red", "name": {"en": "Active Red", "zh": "活力红"}, "hex": "#ba3434", "press": false},
+      {"id": "sonic-silver", "name": {"en": "Sonic Silver", "zh": "音速银"}, "hex": "#a6adb4", "press": false},
+      {"id": "black-pearl", "name": {"en": "Black Pearl", "zh": "珍珠黑"}, "hex": "#202328", "press": false},
+      {"id": "white", "name": {"en": "White", "zh": "白色"}, "hex": "#ecece6", "press": false},
+      {
+        "id": "lightning-yellow",
+        "name": {"en": "Lightning Yellow", "zh": "闪电黄"},
+        "hex": "#f5c933",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 10,
+    "ink": "#f1f2f2",
+    "accent": "#ddeaff",
+    "needle": "#ff5339",
+    "flip": true,
+    "italic": true,
+    "start": -136
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 192,
+    "resonance": 453,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.26,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.14,
+      "collector": 1.02,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710,
+      "bankB": 1.1849999999999998,
+      "crossoverMix": 0.5
+    },
+    "turbo": {
+      "spool": [2050, 4010],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 2.568, "dimensions": [86, 73.7, 8.5, 0.265]},
+  "wing": {"seat": 1.006, "span": 0.79, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 500, "y": 208, "depth": 2277, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 590, "y": 208, "depth": 2277, "rx": 40, "ry": 40, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 220},
+  "notes": {"spec": ["按日规手册的分挡驱动力与游戏滚动半径拟合。与 R33 的换算和惯量估值见 reference/gt-r-powertrains.md。"]}
+}

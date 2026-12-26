@@ -1,0 +1,173 @@
+{
+  "id": "m3g80",
+  "prototype": "宝马 M3 Competition（G80 2021，S58B30T0，510 PS / 1730 kg）",
+  "catalog": {"group": "race", "make": "bmw", "body": "sedan", "engine": "turbo"},
+  "zh": {"name": "宝马 M3 Competition（G80，2021）", "tag": "宝马 M3 Competition（G80，2021）"},
+  "en": {"name": "BMW M3 Competition (G80, 2021)", "tag": "BMW M3 Competition (G80, 2021)"},
+  "spec": {
+    "name": "宝马 M3 Competition（G80，2021）",
+    "tag": "宝马 M3 Competition（G80，2021）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 15022382,
+    "rideLift": 0.01,
+    "wheelbase": 2.857,
+    "bodyLength": 4.794,
+    "mass": 1730,
+    "brakeForce": 33000,
+    "cgHeight": 0.47,
+    "maxSteer": 0.62,
+    "wdF": 0.52,
+    "bal": 0.04,
+    "tw": 1.611,
+    "axleTracks": [1.617, 1.605],
+    "rollF": 0.55,
+    "diff": {"rear": {"preload": 150, "lock": 0.5, "coast": 0.2}},
+    "maxRpm": 7200,
+    "redline": 7000,
+    "shiftUp": 7000,
+    "shiftDn": 3100,
+    "idleRpm": 850,
+    "launchRpm": 3000,
+    "pedalRate": 12,
+    "shiftTime": 0.12,
+    "boostRate": 8.5,
+    "gears": [5, 3.2, 2.143, 1.72, 1.313, 1, 0.823, 0.64],
+    "final": 3.154,
+    "torqueCurve": [[850, 260], [1500, 480], [2750, 650], [5500, 650], [6250, 573], [6800, 520], [7200, 470]],
+    "topSpeed": 80.55555555555556,
+    "aeroDownforce": 0.00015,
+    "aeroDrag": 0.00033,
+    "suspK": 78000,
+    "suspD": 5600,
+    "travel": 0.1
+  },
+  "paint": {
+    "source": "https://www.bmw-sg.com/bmw-models/bmw-m-series/bmw-m3/the-2021-bmw-m3-g80-wears-the-classic-alpine-white/2021/03/29/",
+    "options": [
+      {
+        "id": "isle-of-man-green",
+        "name": {"en": "Isle of Man Green Metallic", "zh": "曼岛绿"},
+        "hex": "#2f6b4f",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {
+        "id": "sao-paulo-yellow",
+        "name": {"en": "São Paulo Yellow", "zh": "圣保罗黄"},
+        "hex": "#e6c735",
+        "press": false
+      },
+      {
+        "id": "sapphire-black",
+        "name": {"en": "Sapphire Black Metallic", "zh": "宝石黑"},
+        "hex": "#20252a",
+        "press": false
+      },
+      {
+        "id": "portimao-blue",
+        "name": {"en": "Portimao Blue Metallic", "zh": "波尔蒂芒蓝"},
+        "hex": "#255fb8",
+        "press": false
+      },
+      {
+        "id": "skyscraper-grey",
+        "name": {"en": "Skyscraper Grey Metallic", "zh": "摩天楼灰"},
+        "hex": "#858d93",
+        "press": false
+      },
+      {
+        "id": "brooklyn-grey",
+        "name": {"en": "Brooklyn Grey Metallic", "zh": "布鲁克林灰"},
+        "hex": "#777d80",
+        "press": false
+      },
+      {
+        "id": "toronto-red",
+        "name": {"en": "Toronto Red Metallic", "zh": "多伦多红"},
+        "hex": "#a93432",
+        "press": false
+      },
+      {
+        "id": "mineral-white",
+        "name": {"en": "Mineral White Metallic", "zh": "矿石白"},
+        "hex": "#e4e5e2",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "mSport", "tach": 8, "accent": "#75cfff"},
+  "sound": {
+    "bus": 0.52,
+    "drive": 4.2,
+    "jitter": 0.8,
+    "labLevel": 0.332,
+    "labGainDb": [-5.6, 0],
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "pitchRpm": [700, 7100, 7200],
+    "body": 185,
+    "bodyGain": [5.2, 2.2],
+    "resonance": 400,
+    "resonanceGain": 1.9,
+    "mechanical": 0.032,
+    "muffleScale": 0.63,
+    "exhaust": {
+      "bank": 1.3,
+      "bankB": 1.36,
+      "collector": 1.08,
+      "refl": 0.4,
+      "damp": 0.46,
+      "muffler": [0.28, 0.18, 0.12],
+      "turbineCutoff": 1750,
+      "crossoverMix": 0.52,
+      "tailpipes": [1.18, 1.26],
+      "pipeMix": 0.84
+    },
+    "gas": 1.26,
+    "inertia": 0.38,
+    "turbo": {
+      "spool": [1350, 3300],
+      "time": 0.19,
+      "pitch": [360, 1420],
+      "gain": 0.03,
+      "airGain": 0.055,
+      "release": 0.015
+    }
+  },
+  "engineLab": {"litres": 3},
+  "wing": {"seat": 1.033, "span": 0.85, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 312, "y": 311, "depth": 2500, "rx": 51, "ry": 51, "style": "round"},
+      {"x": -312, "y": 311, "depth": 2500, "rx": 51, "ry": 51, "style": "round"},
+      {"x": 427, "y": 311, "depth": 2485, "rx": 51, "ry": 51, "style": "round"},
+      {"x": -427, "y": 311, "depth": 2485, "rx": 51, "ry": 51, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 110},
+  "notes": {
+    "spec": [
+      "原型：BMW M3 Competition（G80，S58B30T0 3.0T 双涡轮，375 kW/510 PS @6250，650 N·m @2750–5500，8AT，1730 kg）",
+      "275/35R19 前 · 285/30R20 后（M3 Competition 原厂）；起步牵引由 285/275 胎宽比经 tyreDriveFac 给出，",
+      "M 差速器把扭矩送到有附着一侧的等效增益并入 diff.lock [估计]",
+      "电控 M 差速器（多片离合式，锁止率可变；重载出弯接近全锁——M3 出弯牵引的真正来源，真实件量级）",
+      "8 速 M Steptronic（ZF 8HP）：5.00/3.20/2.143/1.72/1.313/1.00/.823/.640，主减速 3.154",
+      "S58：650 N·m @2750–5500，510 PS @6250（573 N·m），7200 rpm 红线",
+      "M Driver's Package 290 km/h；标准电子限速 250",
+      "原厂装车：夏季性能胎",
+      "悬挂 [估计]：M 自适应阻尼，偏频约 2.1 Hz，ζ=.5（≈5.6 kN·s/m）；行程 .10 m"
+    ],
+    "sound": [
+      "满负载重锚：删除前经典声道实测 −9.2 dBFS（S58 声浪比 GR Yaris 档高 6.5dB）。labLevel 只扛满载",
+      "（b=0，按 raw 网格解出），低负载端 a=−5.6 把怠速拉回车队常态 −43——否则烘焙波的通用怠速",
+      "包络叠上 labLevel 会假响成全车队最响怠速。",
+      "S58B30：1-5-3-6-2-4，双涡轮，点火间隔 120°"
+    ]
+  }
+}

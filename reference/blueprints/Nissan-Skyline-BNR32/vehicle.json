@@ -1,0 +1,162 @@
+{
+  "id": "r32",
+  "prototype": "日产 Skyline GT-R（BNR32 1989 日规，RB26DETT，5MT）",
+  "catalog": {"group": "race", "make": "nissan", "body": "coupe", "engine": "turbo"},
+  "zh": {
+    "name": "日产 Skyline GT-R（R32，1989）",
+    "tag": "日产 Skyline GT-R（R32，1989）",
+    "aliases": "尼桑 天际线 GTR32 GTRR32"
+  },
+  "en": {
+    "name": "Nissan Skyline GT-R (R32, 1989)",
+    "tag": "Nissan Skyline GT-R (R32, 1989)",
+    "aliases": "Nissan GTR32 GTRR32"
+  },
+  "spec": {
+    "name": "日产 Skyline GT-R（R32，1989）",
+    "tag": "日产 Skyline GT-R（R32，1989）",
+    "cyl": 6,
+    "drive": "awd",
+    "caliperColor": 4539979,
+    "rideLift": 0,
+    "wheelbase": 2.615,
+    "bodyLength": 4.545,
+    "mass": 1430,
+    "brakeForce": 23300,
+    "cgHeight": 0.469,
+    "maxSteer": 0.57,
+    "wdF": 0.59,
+    "bal": 0.043,
+    "tw": 1.48,
+    "axleTracks": [1.48, 1.48],
+    "rollF": 0.59,
+    "frontDrive": 0.24,
+    "diff": {
+      "centre": {"preload": 48, "lock": 0.33, "coast": 0.08},
+      "rear": {"preload": 42, "lock": 0.29, "coast": 0.12}
+    },
+    "maxRpm": 8200,
+    "redline": 8000,
+    "shiftUp": 7700,
+    "shiftDn": 3400,
+    "idleRpm": 850,
+    "launchRpm": 4400,
+    "pedalRate": 13,
+    "shiftTime": 0.21,
+    "boostRate": 4.4,
+    "shiftUpByGear": [8000, 8000, 7695, 7751],
+    "gears": [3.214, 1.925, 1.302, 1, 0.752],
+    "final": 4.111,
+    "reverseRatio": 13.849959,
+    "wheelInertia": 1.3,
+    "engineInertia": 0.15,
+    "driveEfficiency": 0.9,
+    "torqueCurve": [
+      [850, 126],
+      [1600, 201],
+      [2000, 225],
+      [2400, 254],
+      [2800, 283],
+      [3200, 314],
+      [3600, 336],
+      [4000, 349],
+      [4400, 353],
+      [4800, 351],
+      [5200, 345],
+      [5600, 335],
+      [6000, 322],
+      [6400, 306],
+      [6800, 289.3],
+      [7200, 272],
+      [7600, 255],
+      [8000, 232],
+      [8200, 204]
+    ],
+    "topSpeed": 69.44444444444444,
+    "aeroDownforce": 0.000105,
+    "aeroDrag": 0.00037,
+    "suspK": 46900,
+    "suspD": 3890,
+    "travel": 0.127
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/nissan/skyline_gt-r/F001/M001G001/",
+    "options": [
+      {"id": "gun-grey", "name": {"en": "Gun Grey Metallic", "zh": "枪灰金属"}, "hex": "#545860", "press": true},
+      {
+        "id": "black-pearl",
+        "name": {"en": "Black Pearl Metallic", "zh": "珍珠黑"},
+        "hex": "#25272b",
+        "press": false
+      },
+      {
+        "id": "jet-silver",
+        "name": {"en": "Jet Silver Metallic", "zh": "金属银"},
+        "hex": "#b8bcc0",
+        "press": false
+      },
+      {"id": "red-pearl", "name": {"en": "Red Pearl Metallic", "zh": "珍珠红"}, "hex": "#9e3037", "press": false},
+      {"id": "dark-blue", "name": {"en": "Dark Blue Pearl", "zh": "深蓝珍珠"}, "hex": "#243653", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 10,
+    "ink": "#d6e5dc",
+    "accent": "#cbe2d1",
+    "needle": "#ff7646",
+    "flip": true,
+    "start": -135
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 181,
+    "resonance": 434,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.28,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.23,
+      "collector": 1.09,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710,
+      "bankB": 1.275,
+      "crossoverMix": 0.5
+    },
+    "turbo": {
+      "spool": [2450, 4550],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 2.568, "dimensions": [86, 73.7, 8.5, 0.29]},
+  "wing": {"seat": 0.952, "span": 0.79, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 500, "y": 208, "depth": 2230, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 590, "y": 208, "depth": 2230, "rx": 40, "ry": 40, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 98},
+  "notes": {
+    "spec": [
+      "Japanese road cars. Nominal engine peaks, estimated boost, chassis and differential response.",
+      "RB26DETT：按日产日规手册的扭矩图每 400 rpm 读数（1600–7200 rpm），额定点优先。",
+      "图外转速、惯量和传动效率为估值。各版曲线来源与测量误差见 reference/gt-r-powertrains.md。",
+      "shiftUpByGear 从一挡开始，取相邻挡同车速轮上驱动力的首个交点，未相交则取红线。",
+      "按 0° 低阻尾翼档标定，交车档位未核实，见 reference/gt-r-powertrains.md。"
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "id": "gt86",
+  "prototype": "丰田 86 GT Limited（2012 日规 ZN6，FA20 2.0L 水平对置，200 PS）",
+  "catalog": {"group": "street", "make": "toyota", "body": "coupe", "engine": "na"},
+  "zh": {
+    "name": "丰田 86 GT Limited（ZN6，2012）",
+    "tag": "丰田 86 GT Limited（ZN6，2012）",
+    "aliases": "GT86 GT-86 ToyotaGT86 ZN6 FA20 2012 水平对置轿跑"
+  },
+  "en": {
+    "name": "Toyota 86 GT Limited (ZN6, 2012)",
+    "tag": "Toyota 86 GT Limited (ZN6, 2012)",
+    "aliases": "GT86 GT-86 ToyotaGT86 ZN6 FA20 2012 Flat-four coupé"
+  },
+  "spec": {
+    "name": "丰田 86 GT Limited（ZN6，2012）",
+    "tag": "丰田 86 GT Limited（ZN6，2012）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 9738655,
+    "rideLift": 0,
+    "wheelbase": 2.57,
+    "bodyLength": 4.24,
+    "mass": 1230,
+    "brakeForce": 19800,
+    "cgHeight": 0.46,
+    "maxSteer": 0.56,
+    "wdF": 0.53,
+    "bal": 0.04,
+    "tw": 1.53,
+    "axleTracks": [1.52, 1.54],
+    "rollF": 0.54,
+    "diff": {"rear": {"preload": 0, "lock": 0.22, "coast": 0.07}},
+    "maxRpm": 7500,
+    "redline": 7400,
+    "shiftUp": 7350,
+    "shiftDn": 3500,
+    "idleRpm": 750,
+    "launchRpm": 3800,
+    "pedalRate": 12,
+    "shiftTime": 0.18,
+    "gears": [3.626, 2.188, 1.541, 1.213, 1, 0.767],
+    "final": 4.1,
+    "reverseRatio": 14.091699999999998,
+    "torqueCurve": [
+      [750, 65],
+      [1500, 125],
+      [2400, 171],
+      [3200, 188],
+      [4000, 161],
+      [4500, 168],
+      [5200, 192],
+      [6000, 200],
+      [6400, 205],
+      [6600, 205],
+      [7000, 200.57],
+      [7350, 183],
+      [7500, 169]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000342,
+    "suspK": 31200,
+    "suspD": 2910,
+    "travel": 0.13
+  },
+  "paint": {
+    "source": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-86/201204/10074301/",
+    "options": [
+      {
+        "id": "orange-metallic",
+        "name": {"en": "Orange Metallic", "zh": "金属橙"},
+        "hex": "#e66e24",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "triple",
+    "whiteTach": true,
+    "speed": 260,
+    "tach": 9,
+    "accent": "#ff7448",
+    "needle": "#ff4536",
+    "ring": "steel"
+  },
+  "sound": {
+    "bus": 0.49,
+    "drive": 2.75,
+    "jitter": 0.66,
+    "banks": [[[0, 180], 1, 0], [[360, 540], 1, 0]],
+    "body": 198,
+    "bodyGain": [3, 1.1],
+    "resonance": 515,
+    "resonanceGain": 2.7,
+    "mechanical": 0.026,
+    "muffleScale": 0.74,
+    "exhaust": {
+      "bank": 1.04,
+      "bankB": 1.06,
+      "collector": 1.09,
+      "refl": 0.42,
+      "damp": 0.57,
+      "muffler": [0.37, 0.22, 0.15],
+      "tailpipes": [1.02, 1.05],
+      "crossoverMix": 0.65,
+      "pipeMix": 0.61
+    },
+    "gas": 1.21,
+    "inertia": 0.22,
+    "limiterBand": 85
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [86, 86, 12.5, 0.34]},
+  "wing": {"seat": 0.954, "span": 0.79, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "traffic": {"value": 30},
+  "notes": {
+    "spec": [
+      "2012.04 日规 86 GT Limited，DBA-ZN6。详见 reference/blueprints/Toyota-GT86。",
+      "FA20 147 kW @7000，205 N·m @6400–6600。中段扭矩低谷与其余非额定点为估计。"
+    ],
+    "sound": ["日规 FA20，等长排气，两列气缸和左右双尾管。进气共鸣与负载增益为估计。"]
+  }
+}

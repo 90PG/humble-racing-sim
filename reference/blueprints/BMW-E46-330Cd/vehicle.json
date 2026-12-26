@@ -1,0 +1,152 @@
+{
+  "id": "e46330cd",
+  "prototype": "宝马 330Cd M Sport（E46 2004 后期，M57D30TU 涡轮柴油直六，204 PS，6MT）",
+  "catalog": {"group": "street", "make": "bmw", "body": "coupe", "engine": "turbo"},
+  "family": {
+    "key": "e46",
+    "rank": 1,
+    "badge": "330Cd M Sport",
+    "year": 2004,
+    "gearbox": "6MT",
+    "market": null,
+    "cover": false
+  },
+  "zh": {
+    "name": "宝马 330Cd M Sport（E46，2004）",
+    "tag": "宝马 330Cd M Sport（E46，2004）",
+    "aliases": "宝马3系 直六 涡轮 M57D30TU 6MT M-Sport M Tech II M-Technik II"
+  },
+  "en": {
+    "name": "BMW 330Cd M Sport (E46, 2004)",
+    "tag": "BMW 330Cd M Sport (E46, 2004)",
+    "aliases": "BMW330Cd E46 3 Series turbo diesel M57D30TU 6MT M-Sport M Tech II M-Technik II"
+  },
+  "spec": {
+    "name": "宝马 330Cd M Sport（E46，2004）",
+    "tag": "宝马 330Cd M Sport（E46，2004）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6187123,
+    "rideLift": 0,
+    "wheelbase": 2.725,
+    "bodyLength": 4.488,
+    "mass": 1540,
+    "cgHeight": 0.509,
+    "tw": 1.477,
+    "axleTracks": [1.471, 1.483],
+    "wdF": 0.527,
+    "rollF": 0.53,
+    "bal": 0.05,
+    "maxSteer": 0.61,
+    "brakeForce": 22500,
+    "maxRpm": 4950,
+    "redline": 4750,
+    "shiftUp": 4430,
+    "shiftDn": 1880,
+    "idleRpm": 750,
+    "launchRpm": 1950,
+    "pedalRate": 7,
+    "shiftTime": 0.24,
+    "gears": [5.08, 2.804, 1.783, 1.26, 1, 0.835],
+    "final": 2.35,
+    "reverseRatio": 10.826450000000001,
+    "boostRate": 5.6,
+    "torqueCurve": [
+      [750, 144],
+      [1100, 275],
+      [1500, 410],
+      [3000, 410],
+      [3500, 396],
+      [4000, 358.198],
+      [4350, 316],
+      [4750, 259],
+      [4950, 210]
+    ],
+    "topSpeed": 67.22222222222221,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000275,
+    "suspK": 40900,
+    "suspD": 3960,
+    "travel": 0.145
+  },
+  "paint": {
+    "source": "https://www.edmunds.com/bmw/3-series/2002/st-100003669/features-specs/",
+    "options": [
+      {
+        "id": "silver-grey",
+        "name": {"en": "Silver Grey Metallic", "zh": "银灰"},
+        "hex": "#a9b4b8",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {"id": "steel-grey", "name": {"en": "Steel Grey Metallic", "zh": "钢灰"}, "hex": "#656d73", "press": false},
+      {
+        "id": "topaz-blue",
+        "name": {"en": "Topaz Blue Metallic", "zh": "托帕石蓝"},
+        "hex": "#477699",
+        "press": false
+      },
+      {
+        "id": "mystic-blue",
+        "name": {"en": "Mystic Blue Metallic", "zh": "神秘蓝"},
+        "hex": "#293c50",
+        "press": false
+      },
+      {
+        "id": "oxford-green",
+        "name": {"en": "Oxford Green Metallic", "zh": "牛津绿"},
+        "hex": "#355c4c",
+        "press": false
+      },
+      {"id": "imola-red", "name": {"en": "Imola Red", "zh": "伊莫拉红"}, "hex": "#a83b37", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 250,
+    "tach": 6,
+    "accent": "#ffa760",
+    "ink": "#ffaf70",
+    "needle": "#ff9f5e",
+    "flip": true,
+    "start": -120
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 1.35,
+    "banks": [[[0, 120, 240, 360, 480, 600], 1, 0]],
+    "body": 119,
+    "resonance": 203,
+    "mechanical": 0.064,
+    "gas": 1.21,
+    "inertia": 0.408,
+    "diesel": true,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.34,
+      "collector": 1.2,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1140
+    },
+    "turbo": {"spool": [1250, 2330], "time": 0.34, "pitch": [290, 860], "gain": 0.024, "airGain": 0.042, "release": 0}
+  },
+  "engineLab": {"litres": 2.993, "dimensions": [84, 90, 17, 0.39]},
+  "wing": {"seat": 0.993, "span": 0.78, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 42}
+}

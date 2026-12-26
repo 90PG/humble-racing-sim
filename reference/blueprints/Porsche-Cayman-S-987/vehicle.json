@@ -1,0 +1,135 @@
+{
+  "id": "cayman987",
+  "prototype": "保时捷 Cayman S（987.1，2006 美规，3.4L 水平对置六缸，6MT）",
+  "catalog": {"group": "street", "make": "porsche", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "cayman",
+    "rank": 1,
+    "badge": "Cayman S 3.4",
+    "year": 2006,
+    "gearbox": "6MT",
+    "market": "us",
+    "cover": true
+  },
+  "zh": {
+    "name": "保时捷 Cayman S（987，2006）",
+    "tag": "保时捷 Cayman S（987，2006）",
+    "aliases": "保时捷 卡曼 987卡曼 987.1 中置 水平对置六缸"
+  },
+  "en": {
+    "name": "Porsche Cayman S (987, 2006)",
+    "tag": "Porsche Cayman S (987, 2006)",
+    "aliases": "Porsche 987 Cayman S CaymanS 987.1 M97.21 flat six boxer 3.4 6MT"
+  },
+  "spec": {
+    "name": "保时捷 Cayman S（987，2006）",
+    "tag": "保时捷 Cayman S（987，2006）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 13509158,
+    "rideLift": 0,
+    "wheelbase": 2.415,
+    "bodyLength": 4.372,
+    "mass": 1340,
+    "brakeForce": 22500,
+    "cgHeight": 0.445,
+    "maxSteer": 0.54,
+    "wdF": 0.45,
+    "bal": 0.035,
+    "tw": 1.507,
+    "axleTracks": [1.486, 1.528],
+    "rollF": 0.47,
+    "maxRpm": 7300,
+    "redline": 7200,
+    "shiftUp": 7100,
+    "shiftDn": 3100,
+    "idleRpm": 800,
+    "launchRpm": 3500,
+    "pedalRate": 12,
+    "shiftTime": 0.15,
+    "gears": [3.31, 1.95, 1.41, 1.13, 0.97, 0.82],
+    "final": 3.875,
+    "reverseRatio": 11.625,
+    "torqueCurve": [
+      [800, 123],
+      [1500, 228],
+      [2500, 282],
+      [3500, 313],
+      [4400, 340],
+      [6000, 340],
+      [6250, 336.1],
+      [6700, 311],
+      [7300, 266]
+    ],
+    "topSpeed": 76.38888888888889,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00032,
+    "suspK": 36400,
+    "suspD": 3260,
+    "travel": 0.13
+  },
+  "paint": {
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2019/10/Porsche-Cayman-2005-USA.pdf",
+    "options": [
+      {
+        "id": "arctic-silver",
+        "name": {"en": "Arctic Silver Metallic", "zh": "极地银金属"},
+        "hex": "#bfc3c6",
+        "press": true
+      },
+      {"id": "speed-yellow", "name": {"en": "Speed Yellow", "zh": "极速黄"}, "hex": "#f3bf17", "press": false},
+      {"id": "guards-red", "name": {"en": "Guards Red", "zh": "卫红"}, "hex": "#ce2925", "press": false},
+      {"id": "carrara-white", "name": {"en": "Carrara White", "zh": "卡拉拉白"}, "hex": "#f0efe9", "press": false},
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#202124", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "triple",
+    "speed": 300,
+    "tach": 8,
+    "accent": "#ef9a46",
+    "needle": "#ff4131",
+    "ink": "#f2f2ee",
+    "ring": "steel"
+  },
+  "sound": {
+    "labLevel": 0.167,
+    "bus": 0.5,
+    "drive": 3.45,
+    "jitter": 0.48,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 0.97, 0]],
+    "body": 182,
+    "bodyGain": [3.8, 1.8],
+    "resonance": 435,
+    "resonanceGain": 1.52,
+    "mechanical": 0.038,
+    "muffleScale": 0.6,
+    "exhaust": {
+      "bank": 0.91,
+      "bankB": 0.93,
+      "collector": 0.64,
+      "refl": 0.48,
+      "damp": 0.45,
+      "muffler": [0.32, 0.22, 0.13],
+      "crossoverMix": 0.5,
+      "tailpipes": [0.65, 0.68],
+      "pipeMix": 0.84
+    },
+    "gas": 1.34,
+    "inertia": 0.28
+  },
+  "engineLab": {"litres": 3.387, "dimensions": [96, 78, 11.1, 0.31]},
+  "wing": {"seat": 0.789, "span": 0.76, "styles": ["factory", "street", "gt"], "setback": 0.372, "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 65, "y": 335, "depth": 2148, "rx": 57, "ry": 46, "style": "round"},
+      {"x": -65, "y": 335, "depth": 2148, "rx": 57, "ry": 46, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 32},
+  "notes": {
+    "spec": ["2006 US Cayman S, 295 SAE hp (299 PS), 45:55 static load."],
+    "sound": ["987.1 flat six, alternating banks feeding the central twin outlet."]
+  }
+}

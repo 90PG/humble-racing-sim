@@ -1,0 +1,129 @@
+{
+  "id": "tour01",
+  "prototype": "丰田 Chaser Tourer V（1998 日规 JZX100，1JZ-GTE，5MT）",
+  "catalog": {"group": "race", "make": "toyota", "body": "sedan", "engine": "turbo"},
+  "zh": {
+    "name": "丰田 Chaser Tourer V（JZX100，1998）",
+    "tag": "丰田 Chaser Tourer V（JZX100，1998）",
+    "aliases": "丰田 追逐者 チェイサー JZX100"
+  },
+  "en": {
+    "name": "Toyota Chaser Tourer V (JZX100, 1998)",
+    "tag": "Toyota Chaser Tourer V (JZX100, 1998)",
+    "aliases": "Toyota JZX100 1JZ-GTE"
+  },
+  "spec": {
+    "name": "丰田 Chaser Tourer V（JZX100，1998）",
+    "tag": "丰田 Chaser Tourer V（JZX100，1998）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 9603191,
+    "rideLift": 0,
+    "wheelbase": 2.73,
+    "bodyLength": 4.715,
+    "mass": 1480,
+    "brakeForce": 23600,
+    "cgHeight": 0.49,
+    "maxSteer": 0.62,
+    "wdF": 0.54,
+    "bal": 0.045,
+    "tw": 1.4875,
+    "axleTracks": [1.485, 1.49],
+    "rollF": 0.56,
+    "diff": {"rear": {"preload": 32, "lock": 0.22, "coast": 0.09}},
+    "maxRpm": 7100,
+    "redline": 6900,
+    "shiftUp": 6550,
+    "shiftDn": 2460,
+    "idleRpm": 780,
+    "launchRpm": 2600,
+    "pedalRate": 11,
+    "shiftTime": 0.23,
+    "boostRate": 6.6,
+    "gears": [3.251, 1.955, 1.31, 1, 0.753],
+    "final": 3.727,
+    "reverseRatio": 11.85186,
+    "torqueCurve": [[780, 141], [1600, 265], [2400, 377.6], [3800, 375], [4800, 366], [5600, 344], [6200, 317], [7100, 236]],
+    "topSpeed": 50,
+    "aeroDownforce": 4e-05,
+    "aeroDrag": 0.0003,
+    "suspK": 39700,
+    "suspD": 3750,
+    "travel": 0.15
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/TOYOTA__CHASER/",
+    "options": [
+      {
+        "id": "super-white-ii",
+        "name": {"en": "Super White II", "zh": "超级白 II"},
+        "hex": "#eae6da",
+        "press": true
+      },
+      {
+        "id": "white-pearl",
+        "name": {"en": "White Pearl Crystal Shine", "zh": "白珍珠云母"},
+        "hex": "#e8e6dc",
+        "press": false
+      },
+      {
+        "id": "silver-metallic",
+        "name": {"en": "Silver Metallic Graphite", "zh": "金属银石墨"},
+        "hex": "#aeb3b7",
+        "press": false
+      },
+      {
+        "id": "dark-grey-metallic",
+        "name": {"en": "Dark Grey Metallic", "zh": "深灰金属"},
+        "hex": "#555c62",
+        "press": false
+      },
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#252729", "press": false},
+      {"id": "super-red-ii", "name": {"en": "Super Red II", "zh": "超级红 II"}, "hex": "#b73532", "press": false},
+      {
+        "id": "dark-blue-mica",
+        "name": {"en": "Dark Blue Mica", "zh": "深蓝云母"},
+        "hex": "#354b64",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "triple", "speed": 180, "tach": 8, "accent": "#e1c996", "ring": "steel", "flip": true},
+  "sound": {
+    "labLevel": 0.137,
+    "bus": 0.49,
+    "drive": 3,
+    "jitter": 0.68,
+    "banks": [[[0, 120, 240, 360, 480, 600], 1, 0]],
+    "body": 162,
+    "bodyGain": [3.4, 1],
+    "resonance": 388,
+    "resonanceGain": 1.8,
+    "mechanical": 0.026,
+    "muffleScale": 0.65,
+    "exhaust": {
+      "bank": 1.28,
+      "collector": 1.04,
+      "refl": 0.42,
+      "damp": 0.55,
+      "muffler": [0.35, 0.22, 0.14],
+      "turbineCutoff": 1720,
+      "tailpipes": [1.47],
+      "pipeMix": 0.8
+    },
+    "gas": 1.21,
+    "inertia": 0.3,
+    "turbo": {
+      "spool": [1500, 2700],
+      "time": 0.23,
+      "pitch": [400, 1480],
+      "gain": 0.027,
+      "airGain": 0.049,
+      "release": 0.019
+    }
+  },
+  "engineLab": {"litres": 2.5, "dimensions": [86, 71.5, 9, 0.38]},
+  "wing": {"seat": 0.924, "span": 0.78, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "traffic": {"value": 37},
+  "notes": {"spec": ["Toyota Chaser Tourer V（1998 年 8 月 GF-JZX100，5MT）。沿用 tour01 以兼容存档。"]}
+}

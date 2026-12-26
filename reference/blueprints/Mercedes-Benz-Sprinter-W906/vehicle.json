@@ -1,0 +1,145 @@
+{
+  "id": "campervan",
+  "prototype": "Mercedes-Benz Sprinter W906 313 CDI 长轴高顶（NCV3 MY14，OM651，新西兰租赁房车布局参考）",
+  "catalog": {"group": "utility", "make": "mercedes", "body": "motorhome", "engine": "turbo"},
+  "zh": {
+    "aliases": "Mercedes-Benz Sprinter W906 NCV3 313 CDI OM651 长轴高顶房车 LWB high-roof camper",
+    "name": "奔驰 Sprinter 313 CDI 房车（W906，2014）",
+    "tag": "奔驰 Sprinter 313 CDI 房车（W906，2014）"
+  },
+  "en": {
+    "aliases": "Mercedes-Benz Sprinter W906 NCV3 313 CDI OM651 长轴高顶房车 LWB high-roof camper",
+    "name": "Mercedes-Benz Sprinter 313 CDI camper (W906, 2014)",
+    "tag": "Mercedes-Benz Sprinter 313 CDI camper (W906, 2014)"
+  },
+  "dimensions": {
+    "model": "Sprinter W906 313 CDI LWB high-roof camper",
+    "chassis": "NCV3 MY14 313 CDI",
+    "length": 6961,
+    "width": 1993,
+    "height": 2815,
+    "front": 1021,
+    "base": 4325,
+    "rear": 1615,
+    "tracks": [1710, 1716],
+    "dual": false,
+    "kerb": 2245,
+    "bodyEstimated": true
+  },
+  "spec": {
+    "name": "奔驰 Sprinter 313 CDI 房车（W906，2014）",
+    "tag": "奔驰 Sprinter 313 CDI 房车（W906，2014）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 6383990,
+    "rideLift": 0,
+    "mass": 3050,
+    "brakeForce": 36600,
+    "cgHeight": 1.02,
+    "maxSteer": 0.58,
+    "wdF": 0.47,
+    "bal": 0.05,
+    "rollF": 0.52,
+    "maxRpm": 4400,
+    "redline": 4200,
+    "shiftUp": 3800,
+    "shiftDn": 1250,
+    "idleRpm": 740,
+    "launchRpm": 1350,
+    "pedalRate": 6,
+    "shiftTime": 0.25,
+    "gears": [4.377, 2.859, 1.921, 1.368, 1, 0.82, 0.728],
+    "final": 3.923,
+    "reverseRatio": 13.400968,
+    "torqueCurve": [
+      [750, 130],
+      [1000, 240],
+      [1200, 305],
+      [2400, 305],
+      [3000, 275],
+      [3800, 238.73],
+      [4200, 190],
+      [4400, 150]
+    ],
+    "topSpeed": 27.77777777777778,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.0005,
+    "suspK": 88000,
+    "suspD": 6200,
+    "travel": 0.2
+  },
+  "paint": {
+    "source": "https://www.carsales.com.au/research/mercedes-benz/sprinter/2015/313cdi/b75887c9-259a-4f95-aeb9-3fde6a8f719b/",
+    "options": [
+      {"id": "arctic-white", "name": {"en": "Arctic White", "zh": "极地白"}, "hex": "#eae9df", "press": true},
+      {
+        "id": "brilliant-silver",
+        "name": {"en": "Brilliant Silver Metallic", "zh": "亮银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "obsidian-black",
+        "name": {"en": "Obsidian Black Metallic", "zh": "曜石黑"},
+        "hex": "#22262b",
+        "press": false
+      },
+      {
+        "id": "tenorite-grey",
+        "name": {"en": "Tenorite Grey Metallic", "zh": "黑铜灰"},
+        "hex": "#656d72",
+        "press": false
+      },
+      {
+        "id": "brilliant-blue",
+        "name": {"en": "Brilliant Blue Metallic", "zh": "亮蓝"},
+        "hex": "#3e637d",
+        "press": false
+      },
+      {"id": "jungle-green", "name": {"en": "Jungle Green", "zh": "丛林绿"}, "hex": "#466253", "press": false}
+    ]
+  },
+  "instruments": {"layout": "twin", "speed": 200, "tach": 6, "accent": "#85ddca", "needle": "#ed8153", "start": -115},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.121,
+    "bus": 0.43,
+    "drive": 2.65,
+    "jitter": 1.16,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 114,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 196,
+    "resonanceGain": 2.4,
+    "mechanical": 0.052,
+    "muffleScale": 0.6,
+    "exhaust": {
+      "bank": 1.26,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.62,
+      "muffler": [0.34, 0.2, 0.11],
+      "tailpipes": [2.1],
+      "pipeMix": 0.68
+    },
+    "turbo": {
+      "spool": [950, 1750],
+      "time": 0.26,
+      "pitch": [330, 1050],
+      "gain": 0.014,
+      "airGain": 0.033,
+      "release": 0.012
+    },
+    "gas": 1.19,
+    "inertia": 0.42,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 2.2},
+  "traffic": {"value": 150, "speedCap": 90, "rankBands": [[null, [2.6, 1, 0.15]]], "hours": [9, 17, 1.4, 1]},
+  "notes": {
+    "spec": [
+      "Commercial chassis dimensions and tyres follow the cited specification.",
+      "Conversion mass, chassis tuning and intermediate torque points are estimates."
+    ]
+  }
+}

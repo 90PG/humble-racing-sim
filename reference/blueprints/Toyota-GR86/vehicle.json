@@ -1,0 +1,127 @@
+{
+  "id": "gr86",
+  "prototype": "丰田 GR86 RZ（2021 日规 ZN8，FA24 2.4L 水平对置，235 PS）",
+  "catalog": {"group": "street", "make": "toyota", "body": "coupe", "engine": "na"},
+  "zh": {"name": "丰田 GR86 RZ（ZN8，2021）", "tag": "丰田 GR86 RZ（ZN8，2021）", "aliases": "GR 86 ZN8 FA24 2021 水平对置轿跑"},
+  "en": {
+    "name": "Toyota GR86 RZ (ZN8, 2021)",
+    "tag": "Toyota GR86 RZ (ZN8, 2021)",
+    "aliases": "GR 86 ZN8 FA24 2021 Flat-four coupé"
+  },
+  "spec": {
+    "name": "丰田 GR86 RZ（ZN8，2021）",
+    "tag": "丰田 GR86 RZ（ZN8，2021）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 10198948,
+    "rideLift": 0,
+    "wheelbase": 2.575,
+    "bodyLength": 4.265,
+    "mass": 1270,
+    "brakeForce": 20800,
+    "cgHeight": 0.46,
+    "maxSteer": 0.56,
+    "wdF": 0.53,
+    "bal": 0.04,
+    "tw": 1.535,
+    "axleTracks": [1.52, 1.55],
+    "rollF": 0.54,
+    "diff": {"rear": {"preload": 0, "lock": 0.24, "coast": 0.08}},
+    "maxRpm": 7550,
+    "redline": 7500,
+    "shiftUp": 7460,
+    "shiftDn": 3250,
+    "idleRpm": 750,
+    "launchRpm": 3700,
+    "pedalRate": 12,
+    "shiftTime": 0.13,
+    "gears": [3.626, 2.188, 1.541, 1.213, 1, 0.767],
+    "final": 4.1,
+    "reverseRatio": 14.091699999999998,
+    "torqueCurve": [
+      [750, 77],
+      [1500, 164],
+      [2200, 205],
+      [3000, 237],
+      [3700, 250],
+      [4600, 237],
+      [5400, 240],
+      [6400, 244],
+      [7000, 235.92],
+      [7300, 220],
+      [7500, 199],
+      [7550, 192]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000363,
+    "suspK": 34000,
+    "suspD": 3100,
+    "travel": 0.13
+  },
+  "paint": {
+    "source": "https://www.toyota.co.uk/new-cars/gr86",
+    "options": [
+      {"id": "track-red", "name": {"en": "Track bRED", "zh": "赛道红"}, "hex": "#ca242b", "press": true},
+      {
+        "id": "crystal-white",
+        "name": {"en": "Crystal White Pearl", "zh": "水晶白珍珠"},
+        "hex": "#eeeae2",
+        "press": false
+      },
+      {"id": "ice-silver", "name": {"en": "Ice Silver Metallic", "zh": "冰银"}, "hex": "#b9c2c8", "press": false},
+      {
+        "id": "magnetite-grey",
+        "name": {"en": "Magnetite Grey Metallic", "zh": "磁石灰"},
+        "hex": "#5d656b",
+        "press": false
+      },
+      {
+        "id": "crystal-black",
+        "name": {"en": "Crystal Black Silica", "zh": "水晶黑硅"},
+        "hex": "#24272a",
+        "press": false
+      },
+      {"id": "sapphire-blue", "name": {"en": "Sapphire Blue", "zh": "蓝宝石蓝"}, "hex": "#2a557e", "press": false}
+    ]
+  },
+  "instruments": {"layout": "boxer", "tach": 9, "accent": "#ebf2fa"},
+  "sound": {
+    "bus": 0.49,
+    "drive": 2.8,
+    "jitter": 0.64,
+    "banks": [[[0, 180], 1, 0], [[360, 540], 1, 0]],
+    "body": 183,
+    "bodyGain": [3.1, 1.1],
+    "resonance": 475,
+    "resonanceGain": 2.2,
+    "mechanical": 0.025,
+    "muffleScale": 0.76,
+    "exhaust": {
+      "bank": 1.07,
+      "bankB": 1.09,
+      "collector": 1.12,
+      "refl": 0.43,
+      "damp": 0.58,
+      "muffler": [0.38, 0.23, 0.15],
+      "tailpipes": [1.02, 1.05],
+      "crossoverMix": 0.65,
+      "pipeMix": 0.62
+    },
+    "gas": 1.22,
+    "inertia": 0.24,
+    "limiterBand": 85
+  },
+  "engineLab": {"litres": 2.387, "dimensions": [94, 86, 12.5, 0.32]},
+  "wing": {"seat": 0.99, "span": 0.79, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 42},
+  "notes": {
+    "spec": [
+      "2021.10 日规 GR86 RZ，3BA-ZN8。详见 reference/blueprints/Toyota-GR86。",
+      "FA24 173 kW @7000，250 N·m @3700。其余曲线采样点为拟合。",
+      "原厂装车：夏季性能胎"
+    ],
+    "sound": ["FA24：水平对置四缸的两个缸列汇入原厂双尾管。负载升高时加重座舱内的进气与发动机声。"]
+  }
+}

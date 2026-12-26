@@ -1,0 +1,128 @@
+{
+  "id": "logtruck",
+  "prototype": "FUSO Shogun FV2440T 6×4 原木车（FV84HT2FBA / OM470，现款世代，新西兰上装参考）",
+  "catalog": {"group": "utility", "make": "fuso", "body": "truck", "engine": "turbo"},
+  "zh": {
+    "aliases": "FUSO Shogun FV2440T FV84HT2FBA OM470 6x4 原木车 Log carrier",
+    "name": "三菱扶桑 Shogun FV2440T 原木车",
+    "tag": "三菱扶桑 Shogun FV2440T 原木车"
+  },
+  "en": {
+    "aliases": "FUSO Shogun FV2440T FV84HT2FBA OM470 6x4 原木车 Log carrier",
+    "name": "FUSO Shogun FV2440T log truck",
+    "tag": "FUSO Shogun FV2440T log truck"
+  },
+  "dimensions": {
+    "model": "Shogun FV2440T 6×4 logging body",
+    "chassis": "FV84HT2FBA",
+    "cabFamily": "shogun",
+    "length": 11320,
+    "width": 2490,
+    "height": 3200,
+    "front": 1370,
+    "base": 6380,
+    "rear": 3570,
+    "tracks": [2075, 1865],
+    "dual": true,
+    "rearWidth": 2485,
+    "tandem": 1320,
+    "cabHeight": 3175,
+    "kerb": 7720,
+    "bodyEstimated": true,
+    "stake": 2000,
+    "underrun": [120, 80, 530]
+  },
+  "spec": {
+    "name": "三菱扶桑 Shogun FV2440T 原木车",
+    "tag": "三菱扶桑 Shogun FV2440T 原木车",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6383990,
+    "rideLift": 0,
+    "mass": 10200,
+    "brakeForce": 122400,
+    "cgHeight": 1.17,
+    "maxSteer": 0.58,
+    "wdF": 0.43,
+    "bal": 0.05,
+    "rollF": 0.49,
+    "heavySusp": true,
+    "maxRpm": 2250,
+    "redline": 2100,
+    "shiftUp": 1840,
+    "shiftDn": 940,
+    "idleRpm": 600,
+    "launchRpm": 1000,
+    "pedalRate": 5,
+    "shiftTime": 0.28,
+    "gears": [11.672, 9.101, 7.055, 5.501, 4.4, 3.43, 2.652, 2.068, 1.603, 1.25, 1, 0.779],
+    "final": 4.222,
+    "reverseRatio": 49.28340600000001,
+    "torqueCurve": [[600, 910], [900, 1710], [1100, 2011], [1350, 1980], [1600, 1749], [1900, 1390], [2250, 870]],
+    "topSpeed": 27.77777777777778,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00072,
+    "suspK": 245000,
+    "suspD": 17300,
+    "travel": 0.24
+  },
+  "paint": {
+    "source": "https://www.fuso.co.nz/range/shogun",
+    "options": [
+      {"id": "arctic-white", "name": {"en": "Arctic White", "zh": "极地白"}, "hex": "#e9eae5", "press": false},
+      {"id": "shogun-blue", "name": {"en": "Shogun Blue", "zh": "Shogun 蓝"}, "hex": "#2e577f", "press": true},
+      {"id": "graphite-grey", "name": {"en": "Graphite Grey", "zh": "石墨灰"}, "hex": "#626a70", "press": false},
+      {"id": "forest-green", "name": {"en": "Forest Green", "zh": "森林绿"}, "hex": "#3e6654", "press": false},
+      {"id": "fleet-red", "name": {"en": "Fleet Red", "zh": "车队红"}, "hex": "#a83a35", "press": false},
+      {"id": "fleet-yellow", "name": {"en": "Fleet Yellow", "zh": "车队黄"}, "hex": "#dfba38", "press": false}
+    ]
+  },
+  "instruments": {"layout": "diesel", "speed": 120, "tach": 3, "accent": "#afd8a4", "band": [1, 1.8], "flip": true},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.165,
+    "bus": 0.45,
+    "drive": 2.75,
+    "jitter": 1.42,
+    "banks": [[[0, 120, 240, 360, 480, 600], 1, 0]],
+    "body": 80,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 118,
+    "resonanceGain": 3,
+    "mechanical": 0.085,
+    "muffleScale": 0.7,
+    "exhaust": {
+      "bank": 1.62,
+      "collector": 1,
+      "refl": 0.38,
+      "damp": 0.58,
+      "muffler": [0.28, 0.17, 0.1],
+      "tailpipes": [3.8],
+      "pipeMix": 0.72
+    },
+    "turbo": {
+      "spool": [800, 1600],
+      "time": 0.34,
+      "pitch": [280, 900],
+      "gain": 0.018,
+      "airGain": 0.04,
+      "release": 0.016
+    },
+    "gas": 1.19,
+    "inertia": 0.56,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 6.6},
+  "traffic": {
+    "value": 185,
+    "speedCap": 89,
+    "truck": true,
+    "rankBands": [[5, [2.8600000000000003, 2.2, 0.77]], [null, [1.3, 1, 0.35]]]
+  },
+  "notes": {
+    "spec": [
+      "Shared NZ FV2440T chassis. Empty completed-vehicle masses, suspension,",
+      "brakes and axle load split include estimated bodybuilder equipment."
+    ]
+  }
+}

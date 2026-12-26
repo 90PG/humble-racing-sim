@@ -1,0 +1,140 @@
+{
+  "id": "saloon03",
+  "prototype": "梅赛德斯-奔驰 E55 AMG（W211，2005 右舵四门版）",
+  "catalog": {"group": "race", "make": "mercedes", "body": "sedan", "engine": "supercharged"},
+  "zh": {"name": "奔驰 E55 AMG（W211，2005）", "tag": "奔驰 E55 AMG（W211，2005）"},
+  "en": {"name": "Mercedes-Benz E55 AMG (W211, 2005)", "tag": "Mercedes-Benz E55 AMG (W211, 2005)"},
+  "spec": {
+    "name": "奔驰 E55 AMG（W211，2005）",
+    "tag": "奔驰 E55 AMG（W211，2005）",
+    "cyl": 8,
+    "drive": "rwd",
+    "caliperColor": 9475482,
+    "rideLift": 0,
+    "wheelbase": 2.854,
+    "bodyLength": 4.818,
+    "mass": 1812,
+    "brakeForce": 31100,
+    "cgHeight": 0.5,
+    "maxSteer": 0.605,
+    "wdF": 0.54,
+    "bal": 0.042,
+    "tw": 1.5635,
+    "axleTracks": [1.567, 1.56],
+    "rollF": 0.57,
+    "maxRpm": 6400,
+    "redline": 6200,
+    "shiftUp": 6050,
+    "shiftDn": 2200,
+    "idleRpm": 720,
+    "launchRpm": 2100,
+    "pedalRate": 13,
+    "shiftTime": 0.16,
+    "gears": [3.595, 2.186, 1.405, 1, 0.831],
+    "final": 2.82,
+    "reverseRatio": 8.93094,
+    "torqueCurve": [
+      [720, 252],
+      [1300, 466],
+      [1900, 605],
+      [2650, 700],
+      [4000, 700],
+      [5000, 650],
+      [5600, 590],
+      [6100, 548],
+      [6400, 483]
+    ],
+    "topSpeed": 69.44444444444444,
+    "aeroDownforce": 4.5e-05,
+    "aeroDrag": 0.000246,
+    "suspK": 49200,
+    "suspD": 4480,
+    "travel": 0.14
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/Mercedes-Benz/E-Class/Mercedes-Benz_E-Class_2005.pdf",
+    "options": [
+      {
+        "id": "brilliant-silver",
+        "name": {"en": "Brilliant Silver Metallic", "zh": "亮银"},
+        "hex": "#b8c0c8",
+        "press": true
+      },
+      {"id": "polar-white", "name": {"en": "Polar White", "zh": "极地白"}, "hex": "#ecebe5", "press": false},
+      {
+        "id": "obsidian-black",
+        "name": {"en": "Obsidian Black Metallic", "zh": "曜石黑"},
+        "hex": "#22262b",
+        "press": false
+      },
+      {
+        "id": "iridium-silver",
+        "name": {"en": "Iridium Silver Metallic", "zh": "铱银"},
+        "hex": "#aeb4b8",
+        "press": false
+      },
+      {
+        "id": "palladium-silver",
+        "name": {"en": "Palladium Silver Metallic", "zh": "钯银"},
+        "hex": "#8e969d",
+        "press": false
+      },
+      {
+        "id": "cubanite-silver",
+        "name": {"en": "Cubanite Silver Metallic", "zh": "古巴银"},
+        "hex": "#99958c",
+        "press": false
+      },
+      {
+        "id": "tanzanite-blue",
+        "name": {"en": "Tanzanite Blue Metallic", "zh": "坦桑蓝"},
+        "hex": "#344c66",
+        "press": false
+      },
+      {
+        "id": "barolo-red",
+        "name": {"en": "Barolo Red Metallic", "zh": "巴罗洛红"},
+        "hex": "#71313b",
+        "press": false
+      },
+      {
+        "id": "capri-blue",
+        "name": {"en": "Capri Blue Metallic", "zh": "卡普里蓝"},
+        "hex": "#315f78",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "ivory", "speed": 320, "tach": 8, "accent": "#e9e3cd"},
+  "sound": {
+    "blower": true,
+    "labLevel": 0.165,
+    "bus": 0.51,
+    "drive": 3.4,
+    "jitter": 0.86,
+    "banks": [[[0, 180, 450, 630], 1, 0], [[90, 270, 360, 540], 0.74, 0]],
+    "body": 145,
+    "bodyGain": [4.6, 1.9],
+    "resonance": 332,
+    "resonanceGain": 1.55,
+    "mechanical": 0.032,
+    "muffleScale": 0.65,
+    "exhaust": {
+      "bank": 1.48,
+      "bankB": 1.53,
+      "collector": 1.26,
+      "refl": 0.45,
+      "damp": 0.59,
+      "muffler": [0.47, 0.32, 0.19],
+      "crossoverMix": 0.49,
+      "tailpipes": [1.35, 1.43],
+      "pipeMix": 0.78
+    },
+    "gas": 1.22,
+    "inertia": 0.45
+  },
+  "engineLab": {"litres": 5.439, "dimensions": [97, 92, 9, 0.35]},
+  "wing": {"seat": 0.982, "span": 0.81, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 49},
+  "notes": {"spec": ["Mercedes-Benz E55 AMG (W211), M113K. Mechanical boost is included in crank torque."]}
+}

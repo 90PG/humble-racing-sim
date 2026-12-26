@@ -1,0 +1,100 @@
+{
+  "id": "monkey125",
+  "prototype": "本田 Monkey 125（8BJ-JB05，123 cc 单缸）",
+  "catalog": {"group": "bike", "make": "honda", "body": "bike", "engine": "na"},
+  "zh": {"name": "本田 Monkey 125", "tag": "本田 Monkey 125", "aliases": "迷你 minibike 摩托车 motorcycle"},
+  "en": {"name": "Honda Monkey 125", "tag": "Honda Monkey 125", "aliases": "迷你 minibike 摩托车 motorcycle"},
+  "bike": {
+    "length": 1.71,
+    "width": 0.755,
+    "height": 1.03,
+    "base": 1.145,
+    "seat": 0.776,
+    "clearance": 0.175,
+    "kerb": 104,
+    "lean": 39,
+    "rate": 9.5,
+    "singleFrontDisc": true
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 1,
+    "mass": 179,
+    "brakeForce": 2417,
+    "cgHeight": 0.59,
+    "maxSteer": 0.66,
+    "wdF": 0.45,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 11808292,
+    "caliperColor": 11635796,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": false,
+    "suspK": 11500,
+    "suspD": 780,
+    "travel": 0.101,
+    "pedalRate": 9,
+    "shiftTime": 0.17,
+    "idleRpm": 1400,
+    "reverseRatio": 0,
+    "gears": [2.846, 1.777, 1.315, 1.034, 0.843],
+    "final": 8.03168,
+    "name": "本田 Monkey 125",
+    "tag": "本田 Monkey 125",
+    "maxRpm": 8950,
+    "redline": 8500,
+    "shiftUp": 7650,
+    "shiftDn": 3250,
+    "launchRpm": 3150,
+    "torqueCurve": [[1400, 5], [2800, 8.7], [4000, 10], [5500, 11], [6750, 9.762], [7600, 8.1], [8950, 5.4]],
+    "topSpeed": 27.22222222222222,
+    "aeroDrag": 0.000237
+  },
+  "paint": {
+    "source": "https://www.honda.co.jp/Monkey125/",
+    "options": [
+      {"id": "banana-yellow", "name": {"en": "Banana Yellow", "zh": "香蕉黄"}, "hex": "#ffbf18", "press": true},
+      {
+        "id": "millennium-red-2",
+        "name": {"en": "Millennium Red 2", "zh": "千禧红 2"},
+        "hex": "#b63832",
+        "press": false
+      },
+      {
+        "id": "pearl-cadet-gray",
+        "name": {"en": "Pearl Cadet Gray", "zh": "学员灰珍珠"},
+        "hex": "#aeb9bc",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "roundLcd", "accent": "#d6dfc6"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0], 1, 0]],
+    "body": 176,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 282,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.68,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.46]
+    },
+    "gas": 1.22,
+    "inertia": 0.19,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.123, "dimensions": [50, 63.1, 10, 0.22]},
+  "traffic": {"value": 51, "rankBands": [[1, 0], [null, [0.4, 0.4, 1.4]]]},
+  "notes": {"spec": ["Monkey 125"]}
+}

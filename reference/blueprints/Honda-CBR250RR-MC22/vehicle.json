@@ -1,0 +1,116 @@
+{
+  "id": "mc22",
+  "prototype": "本田 CBR250RR（MC22，249 cc 直列四缸）",
+  "catalog": {"group": "bike", "make": "honda", "body": "bike", "engine": "na"},
+  "zh": {"name": "本田 CBR250RR（MC22）", "tag": "本田 CBR250RR（MC22）", "aliases": "仿赛 直四 supersport 摩托车 motorcycle"},
+  "en": {
+    "name": "Honda CBR250RR (MC22)",
+    "tag": "Honda CBR250RR (MC22)",
+    "aliases": "仿赛 直四 supersport 摩托车 motorcycle"
+  },
+  "bike": {
+    "length": 1.975,
+    "width": 0.675,
+    "height": 1.08,
+    "base": 1.345,
+    "seat": 0.735,
+    "clearance": 0.13,
+    "kerb": 157,
+    "lean": 50,
+    "rate": 12,
+    "sport": true,
+    "barY": 0.852
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 4,
+    "mass": 232,
+    "brakeForce": 3480,
+    "cgHeight": 0.55,
+    "maxSteer": 0.49,
+    "wdF": 0.52,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 12331046,
+    "caliperColor": 11635796,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": false,
+    "suspK": 18100,
+    "suspD": 1100,
+    "travel": 0.12,
+    "pedalRate": 9,
+    "shiftTime": 0.085,
+    "idleRpm": 1550,
+    "reverseRatio": 0,
+    "gears": [2.733, 2, 1.59, 1.333, 1.153, 1.035],
+    "final": 9.595882352941178,
+    "name": "本田 CBR250RR（MC22）",
+    "tag": "本田 CBR250RR（MC22）",
+    "maxRpm": 19000,
+    "redline": 18500,
+    "shiftUp": 16600,
+    "shiftDn": 7400,
+    "launchRpm": 8400,
+    "torqueCurve": [
+      [1550, 5],
+      [4500, 10.8],
+      [8000, 17.7],
+      [10500, 21.3],
+      [11500, 23.5],
+      [13500, 22.5],
+      [14500, 21.601],
+      [16000, 18.6],
+      [17500, 15.4],
+      [19000, 10.7]
+    ],
+    "topSpeed": 50,
+    "aeroDrag": 0.000146
+  },
+  "paint": {
+    "source": "https://www.motorcyclespecs.co.za/model/Honda/honda_cbr250rr_90.html",
+    "options": [
+      {
+        "id": "pearl-crystal-white",
+        "name": {"en": "Pearl Crystal White", "zh": "水晶珍珠白"},
+        "hex": "#f1efe5",
+        "press": true
+      },
+      {"id": "fighting-red", "name": {"en": "Fighting Red", "zh": "战斗红"}, "hex": "#b83232", "press": false},
+      {
+        "id": "seed-silver",
+        "name": {"en": "Seed Silver Metallic", "zh": "种子银"},
+        "hex": "#aeb8bd",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "screamer", "speed": 180, "tach": 20, "accent": "#ffd991", "needle": "#ff8359"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 295,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 490,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.56,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.51]
+    },
+    "gas": 1.22,
+    "inertia": 0.13,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.249, "dimensions": [48.5, 33.8, 11.5, 0.14]},
+  "traffic": {"value": 91, "rankBands": [[null, [1, 1, 0.8]]]},
+  "notes": {"spec": ["CBR250RR MC22"]}
+}

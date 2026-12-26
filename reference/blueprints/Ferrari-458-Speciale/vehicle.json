@@ -1,0 +1,135 @@
+{
+  "id": "f458speciale",
+  "prototype": "法拉利 458 Speciale（2013，605 PS / 1395 kg 赛道版）",
+  "catalog": {"group": "race", "make": "ferrari", "body": "coupe", "engine": "na"},
+  "zh": {"name": "法拉利 458 Speciale（2013）", "tag": "法拉利 458 Speciale（2013）"},
+  "en": {"name": "Ferrari 458 Speciale (2013)", "tag": "Ferrari 458 Speciale (2013)"},
+  "spec": {
+    "name": "法拉利 458 Speciale（2013）",
+    "tag": "法拉利 458 Speciale（2013）",
+    "cyl": 8,
+    "drive": "rwd",
+    "caliperColor": 16106818,
+    "rideLift": 0,
+    "wheelbase": 2.65,
+    "bodyLength": 4.571,
+    "mass": 1395,
+    "brakeForce": 30000,
+    "cgHeight": 0.43,
+    "maxSteer": 0.55,
+    "wdF": 0.42,
+    "bal": 0.03,
+    "tw": 1.6555,
+    "axleTracks": [1.679, 1.632],
+    "rollF": 0.5,
+    "diff": {"rear": {"preload": 100, "lock": 0.25, "coast": 0.12}},
+    "maxRpm": 9000,
+    "redline": 9000,
+    "shiftUp": 8900,
+    "shiftDn": 3500,
+    "idleRpm": 900,
+    "launchRpm": 3500,
+    "pedalRate": 20,
+    "shiftTime": 0.04,
+    "gears": [3.08, 2.19, 1.63, 1.29, 1.03, 0.84, 0.69],
+    "final": 5.14,
+    "torqueCurve": [
+      [900, 165],
+      [2000, 310],
+      [3000, 395],
+      [4500, 485],
+      [6000, 540],
+      [7500, 525],
+      [8500, 495],
+      [9000, 472],
+      [9100, 440]
+    ],
+    "topSpeed": 90.27777777777777,
+    "aeroDownforce": 0.00055,
+    "aeroDrag": 0.00028,
+    "suspK": 120000,
+    "suspD": 6200,
+    "travel": 0.1
+  },
+  "paint": {
+    "source": "https://www.ferrari.com/en-EN/auto/458-speciale",
+    "options": [
+      {"id": "rosso-corsa", "name": {"en": "Rosso Corsa", "zh": "赛车红"}, "hex": "#d9231f", "press": true},
+      {"id": "giallo-modena", "name": {"en": "Giallo Modena", "zh": "摩德纳黄"}, "hex": "#edc51b", "press": false},
+      {"id": "bianco-avus", "name": {"en": "Bianco Avus", "zh": "阿武斯白"}, "hex": "#f0f0e9", "press": false},
+      {"id": "nero-daytona", "name": {"en": "Nero Daytona", "zh": "代托纳黑"}, "hex": "#25282b", "press": false},
+      {
+        "id": "argento-nurburgring",
+        "name": {"en": "Argento Nürburgring", "zh": "纽博格林银"},
+        "hex": "#bec3c6",
+        "press": false
+      },
+      {"id": "grigio-alloy", "name": {"en": "Grigio Alloy", "zh": "合金灰"}, "hex": "#727a82", "press": false},
+      {
+        "id": "blu-tour-de-france",
+        "name": {"en": "Blu Tour de France", "zh": "环法蓝"},
+        "hex": "#284e78",
+        "press": false
+      },
+      {"id": "rosso-mugello", "name": {"en": "Rosso Mugello", "zh": "穆杰罗红"}, "hex": "#8f2830", "press": false}
+    ]
+  },
+  "instruments": {"layout": "speciale", "speed": 360, "tach": 10, "accent": "#ffe43b"},
+  "sound": {
+    "bus": 0.54,
+    "drive": 2.58,
+    "jitter": 0.43,
+    "banks": [[[0, 180, 360, 540], 1, 0], [[90, 270, 450, 630], 0.96, 0]],
+    "previewRedline": 0.995,
+    "body": 240,
+    "bodyGain": [3.9, 1.8],
+    "resonance": 1380,
+    "resonanceType": "highshelf",
+    "resonanceGain": 2,
+    "mechanical": 0.016,
+    "muffleScale": 0.91,
+    "exhaust": {
+      "bank": 0.82,
+      "collector": 0.71,
+      "refl": 0.29,
+      "damp": 0.7,
+      "muffler": [0.33, 0.21, 0.12],
+      "pipeMix": 0.91,
+      "bypass": {"rpm": 3600, "fade": 1400, "cutoff": 5700, "tails": [0.31, 0.34]}
+    },
+    "lab": {
+      "compression": 14,
+      "intakeLength": 0.31,
+      "intakeLift": 1.05,
+      "intakeMix": 0.63,
+      "closedChamber": 0.33,
+      "openChamber": 0.11,
+      "level": 0.171
+    },
+    "gas": 1.22,
+    "inertia": 0.31,
+    "pop": {"rate": 1.65, "gain": 0.053, "band": [300, 810], "tail": 0.17},
+    "shiftCut": 0.007,
+    "limiterBand": 115
+  },
+  "engineLab": {"litres": 4.5},
+  "wing": {"seat": 0.929, "span": 0.86, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 337, "y": 390, "depth": 2143, "rx": 68, "ry": 68, "style": "round"},
+      {"x": -337, "y": 390, "depth": 2143, "rx": 68, "ry": 68, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 620},
+  "notes": {
+    "spec": [
+      "F136 4.5L V8，605 PS/445 kW @9000，540 N·m @6000，1395 kg，7DCT。",
+      "E-Diff 电控限滑；起步牵引由 305/245 胎宽比经 tyreDriveFac 给出",
+      "4.5L 平面曲轴 V8：445 kW @9000，540 N·m @6000。",
+      "原厂装车：半热熔赛道胎（Corsa 量级，干地抓地明显高于街胎）",
+      "悬挂 [估计]：赛道化偏频 3.0 Hz（k≈320·355≈114 N/mm），ζ=.5；行程 .10 m"
+    ],
+    "sound": ["独立双出口与更短的进气道，保留低中频厚度，并在大油门时突出进气。"]
+  }
+}

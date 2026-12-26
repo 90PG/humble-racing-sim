@@ -1,53 +1,31 @@
 #!/usr/bin/env node
-// 加车登记完整性审计：每台 CAR_ORDER 里的车必须在各登记映射里都有条目。
-// 新增车型后运行 `node tools/car-registration-audit.mjs`——缺哪项补哪项，
-// 否则 makeCar/换轮/车漆/车流会在运行期直接崩。
+// Validate resolved vehicle files rather than looking for ID strings in source code.
 import {CAR_ORDER} from '../src/js/application/settings.mjs';
+import {vehicles} from '../src/js/simulation/vehicle-dynamics/vehicle-records.mjs';
 import {CAR_SHAPES} from '../src/js/simulation/vehicle-dynamics/body-shapes.mjs';
 import {createPowertrain} from '../src/js/simulation/vehicle-dynamics/310-car-specs.mjs';
-import fs from 'node:fs';
+import {trafficValues} from '../src/js/world/road-network/traffic.mjs';
 
-const {CAR_SPECS} = createPowertrain({});
-const read = f => fs.readFileSync(new URL('../'+f, import.meta.url), 'utf8');
-const keys = (src, name) => {
-  const m = src.match(new RegExp('\\b'+name+'\\s*=\\s*\\{([\\s\\S]*?)\\n};'));
-  // 条目逗号密集排布（一行多条），按 body 内全部 `键:` 提取
-  return m ? [...m[1].matchAll(/([A-Za-z0-9]+[0-9]*):/g)].map(x=>x[1]) : [];
-};
-
-const paintSrc = read('src/js/simulation/vehicle-dynamics/paint-options.mjs');
-const catalogSrc = read('src/js/presentation/hud/car-catalog.mjs');
-const trafficSrc = read('src/js/world/road-network/traffic.mjs');
-const zhSrc = read('src/js/infrastructure/i18n/zh.mjs');
-const enSrc = read('src/js/infrastructure/i18n/en.mjs');
-
-const checks = [
-  ['CAR_SHAPES（车身截面）', id => !!CAR_SHAPES[id]],
-  ['CAR_SPECS（动力规格）', id => !!CAR_SPECS[id]],
-  ['车型制动器（前后轴）', id => {
-    const brakes=CAR_SPECS[id]?.brakes;
-    return brakes?.id===id && brakes.front?.diameter>0 && brakes.rear?.diameter>0;
-  }],
-  ['车型轮组（胎规、轮辋与轮面）', id => {
-    const wheels=CAR_SPECS[id]?.wheels;
-    return wheels?.id===id && [wheels.front,wheels.rear].every(a=>a.widthMm>0 && a.rimWidthIn>0) &&
-      Array.isArray(wheels.replacements) && (id.startsWith('ek9')?['A']:[...'ABCD']).every(letter=>wheels.faces[letter]?.count>0);
-  }],
-  ['paint-options（车漆目录）', id => keys(paintSrc, 'palettes').includes(id) || keys(paintSrc, 'factoryPalettes').includes(id) || new RegExp('\\b'+id+'\\b').test(paintSrc)],
-  ['CAR_CATALOG（车型目录）', id => keys(catalogSrc, 'CAR_CATALOG').includes(id)],
-  ['trafficValues（车流价值）', id => id === 'mtb' || keys(trafficSrc, 'trafficValues').includes(id)],
-  ['zh 车名', id => new RegExp("car\\."+id+"\\.name").test(zhSrc) || new RegExp("'car\\."+id+".name'").test(zhSrc)],
-  ['en 车名', id => new RegExp("car\\."+id+"\\.name").test(enSrc) || new RegExp("'car\\."+id+".name'").test(enSrc)],
+const {CAR_SPECS}=createPowertrain({});
+const checks=[
+  ['车身截面',v=>CAR_SHAPES[v.id]],
+  ['动力及原型',v=>v.prototype&&CAR_SPECS[v.id]?.mass>0],
+  ['制动器',v=>[v.brakes.front,v.brakes.rear].every(a=>a?.diameter>0)],
+  ['轮组',v=>[v.wheels.front,v.wheels.rear].every(a=>a?.widthMm>0&&a.rimWidthIn>0)&&
+    Array.isArray(v.wheels.replacements)&&v.wheels.faces.A?.count>0],
+  ['原厂色',v=>v.paint?.options?.length],
+  ['车型分类',v=>v.catalog?.make&&v.catalog.body&&v.catalog.group&&v.catalog.engine],
+  ['仪表',v=>v.instruments?.layout],
+  ['声浪及排量',v=>v.spec.bicycle||v.sound&&(v.spec.electric||v.engineLab?.litres>0)],
+  ['街车权重',v=>v.spec.bicycle||trafficValues[v.id]>0],
+  ['中英文车名',v=>v.en?.name&&v.zh?.name]
 ];
-
-let bad = 0;
-for (const id of CAR_ORDER) {
-  const missing = checks.filter(check => !check[1](id)).map(check => check[0]);
-  if (missing.length) {
-    console.log(id.padEnd(12), '缺:', missing.join('、'));
-    bad++;
-  }
+const order=new Set(CAR_ORDER);
+let bad=0;
+for(const id of new Set([...order,...Object.keys(vehicles)])){
+  const v=vehicles[id];
+  const missing=!v?['车型资料']:!order.has(id)?['车库顺序']:checks.filter(([,test])=>!test(v)).map(([name])=>name);
+  if(missing.length){console.error(id,'缺少',missing.join('、'));bad++}
 }
-if (!bad) console.log('全部', CAR_ORDER.length, '台车登记完整 ✓');
-else console.log('\n', bad, '台车有缺项——按上面清单补齐后再构建。');
-process.exit(bad ? 1 : 0);
+if(bad||order.size!==CAR_ORDER.length)process.exitCode=1;
+else console.log('全部',order.size,'台车登记完整 ✓');

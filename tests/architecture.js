@@ -33,9 +33,11 @@ for(const [file,source] of Object.entries(metafile.inputs)){
   for(const dep of source.imports){
     if(file.startsWith('src/js/simulation/')){
       // Vehicle specs also consume static, per-model component records stored with the blueprints.
-      const vehicleData=/^src\/js\/simulation\/vehicle-dynamics\/(310-car-specs|motorcycles)\.mjs$/.test(file) &&
-        /^reference\/blueprints\/[^/]+\/(?:brakes|wheels)(?:-[a-z0-9]+)?\.json$/.test(dep.path);
-      assert.ok(vehicleData||dep.path.startsWith('src/js/simulation/'),file+' imports '+dep.path);
+      const vehicleData=/^src\/js\/simulation\/vehicle-dynamics\/vehicle-records\.mjs$/.test(file) &&
+        /^reference\/blueprints\/[^/]+\/(?:brakes|wheels|vehicle)(?:-[a-z0-9]+)?\.json$/.test(dep.path);
+      const generatedCuts=file==='src/js/simulation/vehicle-dynamics/exhaust-cuts.mjs' &&
+        /^reference\/blueprints\/[^/]+\/exhaust-cuts(?:-[a-z0-9]+)?\.json$/.test(dep.path);
+      assert.ok(vehicleData||generatedCuts||dep.path.startsWith('src/js/simulation/'),file+' imports '+dep.path);
     }else if(file.startsWith('src/js/infrastructure/')||file.startsWith('src/js/presentation/')){
       assert.ok(!dep.path.startsWith('src/js/application/'),file+' imports '+dep.path);
     }else if(file.startsWith('src/js/world/')){

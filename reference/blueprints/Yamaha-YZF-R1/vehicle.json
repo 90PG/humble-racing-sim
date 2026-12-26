@@ -1,0 +1,109 @@
+{
+  "id": "r1",
+  "prototype": "雅马哈 YZF-R1（2026 日规，997 cc，147 kW）",
+  "catalog": {"group": "bike", "make": "yamaha", "body": "bike", "engine": "na"},
+  "zh": {"name": "雅马哈 YZF-R1（2026）", "tag": "雅马哈 YZF-R1（2026）", "aliases": "雅马哈 R1 仿赛 摩托车"},
+  "en": {
+    "name": "Yamaha YZF-R1 (2026)",
+    "tag": "Yamaha YZF-R1 (2026)",
+    "aliases": "Yamaha YZF-R1 R1 YZFR1 sportbike motorcycle"
+  },
+  "bike": {
+    "length": 2.055,
+    "width": 0.69,
+    "height": 1.165,
+    "base": 1.405,
+    "seat": 0.855,
+    "clearance": 0.13,
+    "kerb": 201,
+    "lean": 56,
+    "rate": 12,
+    "sport": true,
+    "barY": 0.929
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 4,
+    "mass": 276,
+    "brakeForce": 4140,
+    "cgHeight": 0.59,
+    "maxSteer": 0.49,
+    "wdF": 0.535,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 9551339,
+    "caliperColor": 3422276,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": true,
+    "suspK": 21000,
+    "suspD": 1230,
+    "travel": 0.13,
+    "pedalRate": 9,
+    "shiftTime": 0.065,
+    "idleRpm": 1300,
+    "reverseRatio": 0,
+    "gears": [2.6, 2.176, 1.842, 1.578, 1.38, 1.25],
+    "final": 4.1863079999999995,
+    "name": "雅马哈 YZF-R1（2026）",
+    "tag": "雅马哈 YZF-R1（2026）",
+    "maxRpm": 14500,
+    "redline": 14200,
+    "shiftUp": 14100,
+    "shiftDn": 5700,
+    "launchRpm": 8900,
+    "torqueCurve": [
+      [1300, 31],
+      [3500, 63],
+      [6000, 86],
+      [8500, 99],
+      [10500, 110],
+      [11500, 113],
+      [12800, 109],
+      [13500, 103.981],
+      [14200, 94],
+      [14500, 84]
+    ],
+    "topSpeed": 83.05555555555556,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.00015
+  },
+  "paint": {
+    "source": "https://www.yamaha-motor.co.jp/mc/lineup/yzf-r1/color.html",
+    "options": [
+      {
+        "id": "deep-purplish-blue",
+        "name": {"en": "Deep Purplish Blue Metallic C", "zh": "深紫蓝金属 C"},
+        "hex": "#1842bd",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {"layout": "arc", "tach": 15, "accent": "#87c9ff"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0, 270, 450, 540], 1, 0]],
+    "body": 295,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 490,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.56,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.423]
+    },
+    "gas": 1.22,
+    "inertia": 0.13,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.997, "dimensions": [79, 50.9, 13, 0.175]},
+  "traffic": {"value": 149, "rankBands": [[null, [1.2, 1.2, 0.65]]]}
+}

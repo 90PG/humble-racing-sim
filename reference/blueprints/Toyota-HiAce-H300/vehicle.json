@@ -1,0 +1,103 @@
+{
+  "id": "van20",
+  "prototype": "丰田 HiAce（2020，2.8T）",
+  "catalog": {"group": "utility", "make": "toyota", "body": "van", "engine": "turbo"},
+  "zh": {"aliases": "海狮", "name": "丰田 HiAce 短轴（H300，2020）", "tag": "丰田 HiAce 短轴（H300，2020）"},
+  "en": {
+    "aliases": "Toyota HiAce",
+    "name": "Toyota HiAce SWB (H300, 2020)",
+    "tag": "Toyota HiAce SWB (H300, 2020)"
+  },
+  "spec": {
+    "name": "丰田 HiAce 短轴（H300，2020）",
+    "tag": "丰田 HiAce 短轴（H300，2020）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 7831171,
+    "rideLift": 0,
+    "wheelbase": 3.21,
+    "bodyLength": 5.265,
+    "mass": 2220,
+    "brakeForce": 26800,
+    "cgHeight": 0.68,
+    "maxSteer": 0.58,
+    "wdF": 0.56,
+    "bal": 0.04,
+    "tw": 1.67,
+    "axleTracks": [1.67, 1.67],
+    "rollF": 0.62,
+    "maxRpm": 4500,
+    "redline": 4300,
+    "shiftUp": 3900,
+    "shiftDn": 1450,
+    "idleRpm": 750,
+    "launchRpm": 1550,
+    "pedalRate": 7,
+    "shiftTime": 0.26,
+    "boostRate": 5,
+    "gears": [3.6, 2.09, 1.488, 1, 0.687, 0.58],
+    "final": 3.727,
+    "reverseRatio": 13.909164,
+    "torqueCurve": [[750, 175], [1200, 315], [1600, 420], [2600, 420], [3000, 390], [3400, 365], [3900, 300], [4500, 180]],
+    "topSpeed": 44.44444444444444,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00044,
+    "suspK": 48000,
+    "suspD": 4550,
+    "travel": 0.21
+  },
+  "paint": {
+    "source": "https://www.toyota.co.nz/hiace",
+    "options": [
+      {
+        "id": "french-vanilla",
+        "name": {"en": "French Vanilla", "zh": "法式香草白"},
+        "hex": "#ebece6",
+        "press": true
+      },
+      {"id": "silver-pearl", "name": {"en": "Silver Pearl", "zh": "银珍珠"}, "hex": "#b8c1c6", "press": false},
+      {"id": "graphite", "name": {"en": "Graphite", "zh": "石墨"}, "hex": "#656e74", "press": false},
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#25282b", "press": false},
+      {"id": "deep-blue", "name": {"en": "Deep Blue", "zh": "深蓝"}, "hex": "#355674", "press": false},
+      {"id": "red-mica", "name": {"en": "Red Mica", "zh": "红云母"}, "hex": "#a83a38", "press": false}
+    ]
+  },
+  "instruments": {"layout": "twin", "speed": 180, "tach": 6, "accent": "#9bd9ed", "ring": "steel", "start": -128},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.125,
+    "bus": 0.43,
+    "drive": 2.65,
+    "jitter": 1.22,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 110,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 208,
+    "resonanceGain": 2.4,
+    "mechanical": 0.056,
+    "muffleScale": 0.58,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.64,
+      "muffler": [0.32, 0.18, 0.1],
+      "tailpipes": [1.96],
+      "pipeMix": 0.68
+    },
+    "turbo": {
+      "spool": [1000, 1850],
+      "time": 0.23,
+      "pitch": [350, 1150],
+      "gain": 0.015,
+      "airGain": 0.035,
+      "release": 0.012
+    },
+    "gas": 1.19,
+    "inertia": 0.42,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 2.8, "dimensions": [92, 103.6, 15.6, 0.53]},
+  "traffic": {"value": 14},
+  "notes": {"spec": ["原型参考：丰田 HiAce（2020，2.8T）"]}
+}

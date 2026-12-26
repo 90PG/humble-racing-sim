@@ -1,57 +1,13 @@
+import {vehicleField} from './vehicle-records.mjs';
 import cuts from './exhaust-cuts.mjs';
 
 // Exhaust finishers in body coordinates (mm). X is positive on vehicle left.
 // Depth is measured aft of the axle midpoint. Keep adjacent tips on the same
 // station unless the bumper steps forward between them.
-function outlet(x,y,depth,rx,ry=rx,style='round'){
-  return {x,y,depth,rx,ry,style};
-}
-function pair(x,...args){
-  return [outlet(x,...args),outlet(-x,...args)];
-}
-// The ND's right-hand pair hangs under a shared scallop, not two punched
-// holes. Its sockets are built together with the interchangeable valance.
-export const ndTips=[outlet(-246,220,1932,33),outlet(-326,220,1932,33)];
-const ndIds=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf'];
-export const nativeExhausts=new Set(['fl5','ep3','ep3fl',...ndIds]);
-const ep3=[outlet(-396,268,1992,37),outlet(-480,268,1980,37)];
-const m3=[...pair(233,269,2345,43),...pair(329,269,2345,43)];
-const wrx=[...pair(497,333,2291,39),...pair(590,333,2270,39)];
-const cayman=pair(65,335,2148,57,46);
-export const exhaustLayouts={
-  ...Object.fromEntries(ndIds.map(id=>[id,ndTips])),
-  rx8:pair(625,323,2156,65,60),
-  grs184:pair(641,284,2573,86,51,'box'),
-  majesta04:pair(561,335,2605,70,42),
-  gryaris:pair(557,281,1908,61),
-  ep3,ep3fl:ep3,fd2:[outlet(-531,367,2300,62)],
-  // These three tips are welded into the FL5 diffuser in the Blender mesh.
-  fl5:[outlet(0,257,2245,58),...pair(125,257,2238,45.5)],
-  e46m3:m3,e46m3cab:m3,
-  e87120i:[outlet(501,311,2099,54,32)],
-  e90:pair(503,289,2353,54),
-  e90323:[outlet(502,275,2345,41),outlet(592,275,2345,41)],
-  m3g80:[...pair(312,311,2500,51),...pair(427,311,2485,51)],
-  x7g07:pair(682,472,2635,141,55,'trapezoid'),
-  r32:[outlet(500,208,2230,40),outlet(590,208,2230,40)],
-  r34:[outlet(500,208,2277,40),outlet(590,208,2277,40)],
-  r35:[...pair(531,248,2275,56),...pair(671,248,2262,56)],
-  evo3:[outlet(482,349,2210,38),outlet(565,349,2210,38)],
-  vipervx:pair(960,203,706,94,36,'side'),
-  f458italia:[outlet(0,365,2132,53),...pair(112,365,2132,54)],
-  f458speciale:pair(337,390,2143,68),
-  cayman987:cayman,cayman98727:[outlet(0,335,2148,91,45,'box')],
-  focusrs:pair(450,305,2116,65),
-  f60jcw:pair(580,314,2127,57),
-  c6z06:[...pair(107,256,2176,47.5),...pair(210,256,2176,47.5)],
-  sq7:[...pair(593,381,2563,63,46,'box'),...pair(725,381,2546,63,46,'box')],
-  a3rally:[outlet(0,320,2163,55)],
-  gti7:pair(492,300,2035,47),
-  golf7r:[...pair(400,296,2065,47),...pair(502,296,2042,47)],
-  wrxsti:wrx,wrx,
-  cl7:pair(562,255,2350,41),r53:pair(57,239,1792,47),
-  x6mf96:[...pair(583,389,2508,53),...pair(716,389,2482,53)]
-};
+const exhausts=Object.entries(vehicleField('exhaust'));
+export const nativeExhausts=new Set(exhausts.filter(([,e])=>e.native).map(([id])=>id));
+export const exhaustLayouts=Object.fromEntries(exhausts.filter(([,e])=>e.tips).map(([id,e])=>[id,e.tips]));
+export const ndTips=exhaustLayouts.nd;
 
 // Remove only the old discs. Some models share the same material with
 // diffuser blades, indicator lenses, grille surrounds and hood vents.

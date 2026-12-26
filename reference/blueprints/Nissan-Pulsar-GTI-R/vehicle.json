@@ -1,0 +1,123 @@
+{
+  "id": "gtir",
+  "prototype": "日产 Pulsar GTI-R（RNN14 1991 日规，SR20DET，230 PS）",
+  "catalog": {"group": "rally", "make": "nissan", "body": "hatch", "engine": "turbo"},
+  "zh": {
+    "name": "日产 Pulsar GTI-R（RNN14，1991）",
+    "tag": "日产 Pulsar GTI-R（RNN14，1991）",
+    "aliases": "日产 尼桑 Nissan Pulsar GTI-R GTIR RNN14 SR20DET"
+  },
+  "en": {
+    "name": "Nissan Pulsar GTI-R (RNN14, 1991)",
+    "tag": "Nissan Pulsar GTI-R (RNN14, 1991)",
+    "aliases": "Nissan Pulsar GTI-R GTIR RNN14 SR20DET"
+  },
+  "spec": {
+    "name": "日产 Pulsar GTI-R（RNN14，1991）",
+    "tag": "日产 Pulsar GTI-R（RNN14，1991）",
+    "cyl": 4,
+    "drive": "awd",
+    "caliperColor": 5527394,
+    "rideLift": 0,
+    "wheelbase": 2.43,
+    "bodyLength": 3.975,
+    "mass": 1220,
+    "cgHeight": 0.51,
+    "tw": 1.4275,
+    "axleTracks": [1.44, 1.415],
+    "wdF": 0.61,
+    "rollF": 0.56,
+    "bal": 0.04,
+    "maxSteer": 0.6,
+    "brakeForce": 18500,
+    "maxRpm": 7700,
+    "redline": 7500,
+    "shiftUp": 6980,
+    "shiftDn": 3200,
+    "idleRpm": 850,
+    "launchRpm": 4000,
+    "pedalRate": 11,
+    "shiftTime": 0.225,
+    "gears": [3.285, 1.85, 1.272, 0.954, 0.74],
+    "final": 4.125,
+    "reverseRatio": 14.1405,
+    "boostRate": 4,
+    "frontDrive": 0.5,
+    "diff": {
+      "centre": {"preload": 20, "lock": 0.25, "coast": 0.14},
+      "rear": {"preload": 32, "lock": 0.21, "coast": 0.13}
+    },
+    "torqueCurve": [
+      [850, 98],
+      [1800, 156],
+      [2500, 206],
+      [3300, 269],
+      [4800, 284],
+      [5600, 278],
+      [6400, 252.41],
+      [7000, 220],
+      [7700, 174]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00041,
+    "suspK": 43000,
+    "suspD": 3450,
+    "travel": 0.156
+  },
+  "paint": {
+    "source": "https://www2.nissan.co.jp/HERITAGE/DETAIL/420.html",
+    "options": [
+      {"id": "dark-grey", "name": {"en": "Dark Grey", "zh": "深灰"}, "hex": "#485361", "press": true},
+      {"id": "white", "name": {"en": "White", "zh": "白色"}, "hex": "#eceae1", "press": false},
+      {"id": "ivory-white", "name": {"en": "Ivory White", "zh": "象牙白"}, "hex": "#e5dfce", "press": false},
+      {"id": "super-black", "name": {"en": "Super Black", "zh": "超级黑"}, "hex": "#24272a", "press": false},
+      {"id": "active-red", "name": {"en": "Active Red", "zh": "活力红"}, "hex": "#b63132", "press": false},
+      {"id": "winter-green", "name": {"en": "Winter Green", "zh": "冬青绿"}, "hex": "#3d5d52", "press": false},
+      {"id": "sonic-silver", "name": {"en": "Sonic Silver", "zh": "音速银"}, "hex": "#b5bdc2", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 9,
+    "accent": "#ff9357",
+    "ink": "#fafafa",
+    "needle": "#ff5228",
+    "start": -126
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 169,
+    "resonance": 398,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.24,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.08,
+      "collector": 0.98,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [2400, 4400],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 1.998},
+  "wing": {"styles": ["factory", "none"]},
+  "traffic": {"value": 75},
+  "notes": {"spec": ["RNN14 RA 5MT. Intermediate torque samples, chassis and differential settings are estimates."]}
+}

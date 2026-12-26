@@ -1,0 +1,122 @@
+{
+  "id": "fp1640",
+  "prototype": "三菱扶桑 Shogun FP1640G 4×2（现款世代，OM470）＋ TMC 12 Lock Quad 四轴骨架半挂",
+  "catalog": {"group": "utility", "make": "fuso", "body": "semi", "engine": "turbo"},
+  "zh": {
+    "name": "三菱扶桑 Shogun FP1640G（TMC 骨架半挂）",
+    "tag": "三菱扶桑 Shogun FP1640G（TMC 骨架半挂）",
+    "aliases": "FP1640G FP84HGR2FBA Shogun 400 TMC 4×2 40ft 牵引车 挂车 集装箱 大卡车 重卡 货车 tractor unit semi trailer truck skeletal container"
+  },
+  "en": {
+    "name": "FUSO Shogun FP1640G (TMC skeletal)",
+    "tag": "FUSO Shogun FP1640G (TMC skeletal)",
+    "aliases": "FP1640G FP84HGR2FBA Shogun 400 TMC 4×2 40ft 牵引车 挂车 集装箱 大卡车 重卡 货车 tractor unit semi trailer truck skeletal container"
+  },
+  "dimensions": {
+    "model": "Shogun FP1640G 4×2",
+    "chassis": "FP84HGR2FBA",
+    "length": 6115,
+    "width": 2490,
+    "height": 3155,
+    "front": 1370,
+    "base": 3800,
+    "rear": 945,
+    "tracks": [2075, 1865],
+    "dual": true,
+    "rearWidth": 2475,
+    "kerb": 6175
+  },
+  "trailer": {
+    "kind": "skeletal",
+    "hitch": -1.64,
+    "height": 1.16,
+    "front": 1.04,
+    "length": 12.32,
+    "width": 2.48,
+    "roof": 3.885,
+    "bogie": 8.59,
+    "axles": [6.64, 7.94, 9.24, 10.54]
+  },
+  "spec": {
+    "name": "三菱扶桑 Shogun FP1640G（TMC 骨架半挂）",
+    "tag": "三菱扶桑 Shogun FP1640G（TMC 骨架半挂）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6449272,
+    "rideLift": 0,
+    "mass": 21175,
+    "brakeForce": 242000,
+    "cgHeight": 1.24,
+    "maxSteer": 0.65,
+    "wdF": 0.34,
+    "bal": 0.05,
+    "rollF": 0.46,
+    "heavySusp": true,
+    "maxRpm": 2250,
+    "redline": 2100,
+    "shiftUp": 1840,
+    "shiftDn": 940,
+    "idleRpm": 600,
+    "launchRpm": 1000,
+    "pedalRate": 5,
+    "shiftTime": 0.28,
+    "gears": [11.672, 9.101, 7.055, 5.501, 4.4, 3.43, 2.652, 2.068, 1.603, 1.25, 1, 0.779],
+    "final": 3.909,
+    "reverseRatio": 45.629757,
+    "torqueCurve": [[600, 910], [900, 1710], [1100, 2011], [1350, 1980], [1600, 1749], [1900, 1390], [2250, 870]],
+    "topSpeed": 27.77777777777778,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00238,
+    "suspK": 529000,
+    "suspD": 38900,
+    "travel": 0.23
+  },
+  "paint": {
+    "source": "https://www.fuso.co.nz/range/shogun",
+    "options": [
+      {"id": "arctic-white", "name": {"en": "Arctic White", "zh": "极地白"}, "hex": "#e9eae5", "press": true},
+      {"id": "shogun-blue", "name": {"en": "Shogun Blue", "zh": "Shogun 蓝"}, "hex": "#2e577f", "press": false},
+      {"id": "graphite-grey", "name": {"en": "Graphite Grey", "zh": "石墨灰"}, "hex": "#626a70", "press": false},
+      {"id": "forest-green", "name": {"en": "Forest Green", "zh": "森林绿"}, "hex": "#3e6654", "press": false},
+      {"id": "fleet-red", "name": {"en": "Fleet Red", "zh": "车队红"}, "hex": "#a83a35", "press": false},
+      {"id": "fleet-yellow", "name": {"en": "Fleet Yellow", "zh": "车队黄"}, "hex": "#dfba38", "press": false}
+    ]
+  },
+  "instruments": {"layout": "shogun", "speed": 120, "tach": 3, "accent": "#98cbff", "band": [1, 1.6], "flip": true},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.17,
+    "bus": 0.45,
+    "drive": 2.7,
+    "jitter": 1.4,
+    "banks": [[[0, 120, 240, 360, 480, 600], 1, 0]],
+    "body": 72,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 105,
+    "resonanceGain": 3.1,
+    "mechanical": 0.09,
+    "muffleScale": 0.71,
+    "exhaust": {
+      "bank": 1.64,
+      "collector": 1.1,
+      "refl": 0.36,
+      "damp": 0.6,
+      "muffler": [0.31, 0.21, 0.13],
+      "tailpipes": [3.7],
+      "pipeMix": 0.7
+    },
+    "turbo": {
+      "spool": [700, 1320],
+      "time": 0.36,
+      "pitch": [250, 880],
+      "gain": 0.02,
+      "airGain": 0.04,
+      "release": 0.011
+    },
+    "gas": 1.19,
+    "inertia": 0.66,
+    "limiterBand": 75
+  },
+  "engineLab": {"litres": 10.671},
+  "traffic": {"value": 170, "speedCap": 90, "truck": true, "rankBands": [[3, 4.5], [5, [1, 1, 2]], [null, 0]]}
+}

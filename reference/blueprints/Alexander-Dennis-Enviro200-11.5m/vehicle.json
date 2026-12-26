@@ -1,0 +1,125 @@
+{
+  "id": "bus",
+  "prototype": "Alexander Dennis Enviro200 11.5 m 柴油公交（Cummins B4.5，现款世代，新西兰车队外形参考）",
+  "catalog": {"group": "utility", "make": "adl", "body": "bus", "engine": "turbo"},
+  "zh": {
+    "aliases": "Alexander Dennis ADL Enviro200 Cummins B4.5 公交 城市巴士 city bus",
+    "name": "亚历山大·丹尼斯 Enviro200 巴士",
+    "tag": "亚历山大·丹尼斯 Enviro200 巴士"
+  },
+  "en": {
+    "aliases": "Alexander Dennis ADL Enviro200 Cummins B4.5 公交 城市巴士 city bus",
+    "name": "Alexander Dennis Enviro200 bus",
+    "tag": "Alexander Dennis Enviro200 bus"
+  },
+  "dimensions": {
+    "model": "Alexander Dennis Enviro200 11.5 m",
+    "chassis": "Enviro200 diesel",
+    "length": 11500,
+    "width": 2470,
+    "height": 2860,
+    "front": 2500,
+    "base": 6500,
+    "rear": 2500,
+    "tracks": [2090, 1800],
+    "dual": true,
+    "bodyEstimated": true
+  },
+  "spec": {
+    "name": "亚历山大·丹尼斯 Enviro200 巴士",
+    "tag": "亚历山大·丹尼斯 Enviro200 巴士",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 6383990,
+    "rideLift": 0,
+    "mass": 8400,
+    "brakeForce": 100800,
+    "cgHeight": 1.12,
+    "maxSteer": 0.63,
+    "wdF": 0.38,
+    "bal": 0.05,
+    "rollF": 0.49,
+    "heavySusp": true,
+    "maxRpm": 2700,
+    "redline": 2500,
+    "shiftUp": 2200,
+    "shiftDn": 1000,
+    "idleRpm": 650,
+    "launchRpm": 1000,
+    "pedalRate": 6,
+    "shiftTime": 0.3,
+    "gears": [3.8, 1.45, 1, 0.73],
+    "final": 5.13,
+    "reverseRatio": 20.52,
+    "torqueCurve": [
+      [650, 260],
+      [1000, 580],
+      [1200, 760],
+      [1600, 760],
+      [1900, 690],
+      [2200, 650],
+      [2300, 641.2],
+      [2500, 550],
+      [2700, 430]
+    ],
+    "topSpeed": 25,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00092,
+    "suspK": 218000,
+    "suspD": 16400,
+    "travel": 0.22
+  },
+  "paint": {
+    "source": "https://www.alexander-dennis.com/buses-coaches/enviro200/",
+    "options": [
+      {
+        "id": "demonstrator-aqua",
+        "name": {"en": "ADL Demonstrator Aqua", "zh": "ADL 示范车青蓝"},
+        "hex": "#4d9caa",
+        "press": true
+      },
+      {"id": "arctic-white", "name": {"en": "Arctic White", "zh": "极地白"}, "hex": "#e6e9e7", "press": false},
+      {"id": "operator-red", "name": {"en": "Operator Red", "zh": "运营红"}, "hex": "#a83a35", "press": false},
+      {"id": "operator-green", "name": {"en": "Operator Green", "zh": "运营绿"}, "hex": "#32645c", "press": false},
+      {"id": "operator-blue", "name": {"en": "Operator Blue", "zh": "运营蓝"}, "hex": "#192a47", "press": false}
+    ]
+  },
+  "instruments": {"layout": "diesel", "speed": 140, "tach": 5, "accent": "#ffcd69", "band": [2, 3.5], "flip": true},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.152,
+    "bus": 0.44,
+    "drive": 2.7,
+    "jitter": 1.3,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 88,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 132,
+    "resonanceGain": 2.8,
+    "mechanical": 0.07,
+    "muffleScale": 0.66,
+    "exhaust": {
+      "bank": 1.5,
+      "collector": 0.98,
+      "refl": 0.36,
+      "damp": 0.6,
+      "muffler": [0.3, 0.18, 0.1],
+      "tailpipes": [3.2],
+      "pipeMix": 0.7
+    },
+    "turbo": {
+      "spool": [850, 1650],
+      "time": 0.3,
+      "pitch": [300, 950],
+      "gain": 0.016,
+      "airGain": 0.036,
+      "release": 0.014
+    },
+    "gas": 1.19,
+    "inertia": 0.5,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 3},
+  "traffic": {"value": 160, "speedCap": 80, "rankBands": [[null, [0.25, 0.8, 1.6]]]},
+  "notes": {"spec": ["Four-speed DIWA approximation. Gear ratios and torque samples are tuning."]}
+}

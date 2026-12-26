@@ -1,0 +1,124 @@
+{
+  "id": "taycan",
+  "prototype": "保时捷 Taycan（2020 首发世代，双电机四驱；760 kW / 1960 kg 为通用化标定，不对应单一版本）",
+  "catalog": {"group": "ev", "make": "porsche", "body": "sedan", "engine": "electric"},
+  "zh": {"name": "保时捷 Taycan（2020）", "tag": "保时捷 Taycan（2020）"},
+  "en": {"name": "Porsche Taycan (2020)", "tag": "Porsche Taycan (2020)"},
+  "spec": {
+    "name": "保时捷 Taycan（2020）",
+    "tag": "保时捷 Taycan（2020）",
+    "cyl": 0,
+    "electric": true,
+    "drive": "awd",
+    "caliperColor": 2282478,
+    "rideLift": 0,
+    "wheelbase": 2.9,
+    "bodyLength": 4.963,
+    "mass": 1960,
+    "brakeForce": 34000,
+    "cgHeight": 0.42,
+    "maxSteer": 0.62,
+    "wdF": 0.49,
+    "bal": 0.04,
+    "tw": 1.6725,
+    "axleTracks": [1.69, 1.655],
+    "rollF": 0.52,
+    "maxRpm": 18500,
+    "redline": 18000,
+    "idleRpm": 0,
+    "pedalRate": 25,
+    "regenBrake": 2.8,
+    "frontDrive": 0.45,
+    "powerLimit": 760000,
+    "cruisePower": 580000,
+    "burstCapacity": 900000,
+    "gears": [1],
+    "final": 7.56,
+    "diff": {"rear": {"preload": 100, "lock": 0.25, "coast": 0.12}, "centre": "motors"},
+    "torqueCurve": [
+      [500, 1340],
+      [5400, 1340],
+      [6500, 1116],
+      [8500, 854],
+      [11000, 660],
+      [13500, 537],
+      [15500, 450],
+      [18000, 340],
+      [18500, 310]
+    ],
+    "topSpeed": 84,
+    "aeroDownforce": 0.00036,
+    "aeroDrag": 0.00024,
+    "suspK": 94000,
+    "suspD": 6800,
+    "travel": 0.1
+  },
+  "paint": {
+    "source": "https://newsroom.porsche.com/en/2019/products/porsche-taycan-world-premiere-2019-18359.html",
+    "options": [
+      {
+        "id": "frozen-blue",
+        "name": {"en": "Frozen Blue Metallic", "zh": "冰晶蓝"},
+        "hex": "#a9c7d2",
+        "press": true
+      },
+      {"id": "white", "name": {"en": "White", "zh": "白色"}, "hex": "#eef4f8", "press": false},
+      {
+        "id": "carrara-white",
+        "name": {"en": "Carrara White Metallic", "zh": "卡拉拉白"},
+        "hex": "#e4e7e7",
+        "press": false
+      },
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#24272a", "press": false},
+      {"id": "jet-black", "name": {"en": "Jet Black Metallic", "zh": "墨黑金属"}, "hex": "#22272c", "press": false},
+      {
+        "id": "dolomite-silver",
+        "name": {"en": "Dolomite Silver Metallic", "zh": "白云石银"},
+        "hex": "#b4bec4",
+        "press": false
+      },
+      {
+        "id": "gentian-blue",
+        "name": {"en": "Gentian Blue Metallic", "zh": "龙胆蓝"},
+        "hex": "#315b87",
+        "press": false
+      },
+      {"id": "neptune-blue", "name": {"en": "Neptune Blue", "zh": "海王蓝"}, "hex": "#315366", "press": false},
+      {"id": "carmine-red", "name": {"en": "Carmine Red", "zh": "胭脂红"}, "hex": "#a93238", "press": false},
+      {
+        "id": "volcano-grey",
+        "name": {"en": "Volcano Grey Metallic", "zh": "火山灰"},
+        "hex": "#696f72",
+        "press": false
+      },
+      {
+        "id": "frozen-berry",
+        "name": {"en": "Frozen Berry Metallic", "zh": "冰莓粉"},
+        "hex": "#b99aa5",
+        "press": false
+      },
+      {
+        "id": "coffee-beige",
+        "name": {"en": "Coffee Beige Metallic", "zh": "咖啡米色"},
+        "hex": "#a39787",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "power", "accent": "#7cdeff"},
+  "sound": {"bus": 0.39, "electric": true, "motorOrders": [4, 12, 24]},
+  "wing": {"seat": 0.906, "span": 0.86, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 160},
+  "notes": {
+    "spec": [
+      "原型：Porsche Taycan（双电机四驱，按 Turbo GT 原厂输出标定，见下扭矩曲线注释）",
+      "满舵 35.5°：街跑 33-37° [规格]",
+      "双电机各驱一轴，无机械中央耦合：扭矩分配随轴荷（centre:'motors'）；后桥多片离合式 LSD，前桥开式（电子限滑）",
+      "原型：Porsche Taycan（双电机四驱）；按 Turbo GT 原厂输出标定：760 kW 攻击模式 /",
+      "580 kW 持续（powerLimit/cruisePower 即这两档）、1340 N·m 峰值扭矩。曲线按电动车真实形态：",
+      "低转恒扭矩 1340 N·m，5400 rpm 触及 760 kW 后沿恒功率双曲线走，11000 rpm 以后再降额",
+      "原厂装车：半热熔赛道胎（对照原型实测：Taycan Turbo GT 滑胎台 ~1.2 g，Cup 2 口径）",
+      "悬挂 [估计]：电动车重簧载，偏频 2.2 Hz（k=490·191≈94 N/mm），ζ=.5（≈6.8 kN·s/m）；行程 .10 m"
+    ]
+  }
+}

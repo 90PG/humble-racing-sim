@@ -1,0 +1,126 @@
+{
+  "id": "f60jcw",
+  "prototype": "MINI Countryman JCW ALL4（F60 2019，B48 2.0T，231 PS / 1550 kg）",
+  "catalog": {"group": "daily", "make": "mini", "body": "suv", "engine": "turbo"},
+  "zh": {"name": "MINI Countryman JCW ALL4（F60，2019）", "tag": "MINI Countryman JCW ALL4（F60，2019）"},
+  "en": {"name": "MINI Countryman JCW ALL4 (F60, 2019)", "tag": "MINI Countryman JCW ALL4 (F60, 2019)"},
+  "spec": {
+    "name": "MINI Countryman JCW ALL4（F60，2019）",
+    "tag": "MINI Countryman JCW ALL4（F60，2019）",
+    "cyl": 4,
+    "drive": "awd",
+    "frontDrive": 0.6,
+    "caliperColor": 12921394,
+    "rideLift": 0,
+    "wheelbase": 2.67,
+    "bodyLength": 4.299,
+    "mass": 1550,
+    "brakeForce": 22500,
+    "cgHeight": 0.59,
+    "maxSteer": 0.55,
+    "wdF": 0.58,
+    "bal": 0.045,
+    "tw": 1.562,
+    "axleTracks": [1.562, 1.562],
+    "rollF": 0.59,
+    "maxRpm": 6500,
+    "redline": 6200,
+    "shiftUp": 6000,
+    "shiftDn": 2200,
+    "idleRpm": 750,
+    "launchRpm": 2400,
+    "pedalRate": 10,
+    "shiftTime": 0.16,
+    "boostRate": 7,
+    "gears": [5.25, 3.36, 2.172, 1.72, 1.316, 1, 0.822, 0.64],
+    "final": 3.2,
+    "reverseRatio": 11.878400000000001,
+    "torqueCurve": [
+      [750, 145],
+      [1200, 260],
+      [1450, 350],
+      [4500, 350],
+      [5000, 325],
+      [5500, 286],
+      [6000, 258],
+      [6200, 238],
+      [6500, 205]
+    ],
+    "topSpeed": 65,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00034,
+    "suspK": 37000,
+    "suspD": 3550,
+    "travel": 0.16
+  },
+  "paint": {
+    "source": "https://www.mini.com/",
+    "options": [
+      {
+        "id": "island-blue",
+        "name": {"en": "Island Blue Metallic", "zh": "岛屿蓝"},
+        "hex": "#263642",
+        "press": true
+      },
+      {"id": "pepper-white", "name": {"en": "Pepper White", "zh": "胡椒白"}, "hex": "#e8e6df", "press": false},
+      {"id": "midnight-black", "name": {"en": "Midnight Black", "zh": "曜黑"}, "hex": "#0e0f12", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#e62938",
+    "needle": "#ff392e",
+    "ring": "open",
+    "flip": true
+  },
+  "sound": {
+    "bus": 0.5,
+    "drive": 3.1,
+    "jitter": 0.8,
+    "labLevel": 0.15,
+    "labGainDb": [1.4, 0],
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 150,
+    "bodyGain": [3.5, 0.95],
+    "resonance": 290,
+    "resonanceGain": 3.6,
+    "mechanical": 0.03,
+    "muffleScale": 0.72,
+    "exhaust": {
+      "bank": 1.12,
+      "collector": 0.95,
+      "refl": 0.42,
+      "damp": 0.6,
+      "muffler": [0.38, 0.25, 0.15],
+      "turbineCutoff": 1750,
+      "tailpipes": [0.35, 0.35],
+      "pipeMix": 0.76
+    },
+    "gas": 1.2,
+    "inertia": 0.35,
+    "turbo": {
+      "spool": [1900, 3300],
+      "time": 0.24,
+      "pitch": [400, 1600],
+      "gain": 0.05,
+      "airGain": 0.07,
+      "release": 0.06
+    },
+    "gearbox": 0.04
+  },
+  "engineLab": {"litres": 1.998},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round"},
+      {"x": -580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 32},
+  "notes": {
+    "spec": ["2019 JCW ALL4：231 PS、350 N·m、8 速 Steptronic，ALL4 电控多片离合四驱以前轴为主（稳态约 60:40），18 英寸轮圈与 225/50 R18。"],
+    "sound": ["f60jcw：B48 2.0T 四缸涡轮占位声浪（以 gryaris 涡轮层为骨架、行政化静音档），MINI 会话按实车调优"]
+  }
+}

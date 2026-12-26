@@ -1,0 +1,149 @@
+{
+  "id": "e46330i",
+  "prototype": "宝马 330i 三厢 M Sport（E46，2004 欧规，M54B30 直六，231 PS，6MT）",
+  "catalog": {"group": "street", "make": "bmw", "body": "sedan", "engine": "na"},
+  "family": {
+    "key": "e46Sedan",
+    "rank": 1,
+    "badge": "330i M Sport",
+    "year": 2004,
+    "gearbox": "6MT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {
+    "name": "宝马 330i 三厢 M Sport（E46，2004）",
+    "tag": "宝马 330i 三厢 M Sport（E46，2004）",
+    "aliases": "宝马3系 四门 三厢 轿车 后期 M54B30 6MT 六缸轿车"
+  },
+  "en": {
+    "name": "BMW 330i Sedan M Sport (E46, 2004)",
+    "tag": "BMW 330i Sedan M Sport (E46, 2004)",
+    "aliases": "BMW330i E46/4 Saloon LCI M-Sport M Tech II M-Technik II M54B30 6MT I6"
+  },
+  "spec": {
+    "name": "宝马 330i 三厢 M Sport（E46，2004）",
+    "tag": "宝马 330i 三厢 M Sport（E46，2004）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6187123,
+    "rideLift": 0,
+    "wheelbase": 2.725,
+    "bodyLength": 4.471,
+    "mass": 1430,
+    "cgHeight": 0.505,
+    "tw": 1.477,
+    "axleTracks": [1.471, 1.483],
+    "wdF": 0.506,
+    "rollF": 0.51,
+    "bal": 0.04,
+    "maxSteer": 0.61,
+    "brakeForce": 21800,
+    "maxRpm": 6650,
+    "redline": 6500,
+    "shiftUp": 6330,
+    "shiftDn": 2850,
+    "idleRpm": 750,
+    "launchRpm": 3350,
+    "pedalRate": 10,
+    "shiftTime": 0.235,
+    "gears": [4.35, 2.5, 1.66, 1.23, 1, 0.85],
+    "final": 2.93,
+    "reverseRatio": 11.837200000000001,
+    "torqueCurve": [
+      [750, 136],
+      [1650, 243],
+      [2500, 282],
+      [3500, 300],
+      [4750, 292],
+      [5500, 283],
+      [5900, 274.988],
+      [6400, 248],
+      [6650, 221]
+    ],
+    "topSpeed": 69.44444444444444,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000296,
+    "suspK": 39600,
+    "suspD": 3820,
+    "travel": 0.145
+  },
+  "paint": {
+    "source": "https://www.edmunds.com/bmw/3-series/2002/st-100003669/features-specs/",
+    "options": [
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "oxford-green",
+        "name": {"en": "Oxford Green Metallic", "zh": "牛津绿"},
+        "hex": "#355c4c",
+        "press": false
+      },
+      {"id": "imola-red", "name": {"en": "Imola Red", "zh": "伊莫拉红"}, "hex": "#a83b37", "press": true},
+      {
+        "id": "mystic-blue",
+        "name": {"en": "Mystic Blue Metallic", "zh": "神秘蓝"},
+        "hex": "#293c50",
+        "press": false
+      },
+      {
+        "id": "silver-grey",
+        "name": {"en": "Silver Grey Metallic", "zh": "银灰"},
+        "hex": "#a9b4b8",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 250,
+    "tach": 7,
+    "accent": "#ffa760",
+    "ink": "#ffaf70",
+    "needle": "#ff9f5e",
+    "flip": true,
+    "start": -120
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 181,
+    "resonance": 437,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.31,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.24,
+      "collector": 1.11,
+      "refl": 0.49,
+      "damp": 0.51,
+      "muffler": [0.34, 0.23, 0.14],
+      "bankB": 1.285,
+      "crossoverMix": 0.5
+    }
+  },
+  "engineLab": {"litres": 2.979, "dimensions": [84, 89.6, 10.2, 0.36]},
+  "wing": {"seat": 1.027, "span": 0.775, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 41},
+  "notes": {
+    "spec": [
+      "DIN mass excludes the 75 kg EU driver allowance. Shock rates, drag, brake force and intermediate torque points are game estimates."
+    ]
+  }
+}

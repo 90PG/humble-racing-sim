@@ -1,0 +1,139 @@
+{
+  "id": "f458italia",
+  "prototype": "法拉利 458 Italia（2009，F136 4.5L V8，570 PS）",
+  "catalog": {"group": "race", "make": "ferrari", "body": "coupe", "engine": "na"},
+  "zh": {"name": "法拉利 458 Italia（2009）", "tag": "法拉利 458 Italia（2009）"},
+  "en": {"name": "Ferrari 458 Italia (2009)", "tag": "Ferrari 458 Italia (2009)"},
+  "spec": {
+    "name": "法拉利 458 Italia（2009）",
+    "tag": "法拉利 458 Italia（2009）",
+    "cyl": 8,
+    "drive": "rwd",
+    "caliperColor": 16106818,
+    "rideLift": 0,
+    "wheelbase": 2.65,
+    "bodyLength": 4.527,
+    "mass": 1485,
+    "brakeForce": 30000,
+    "cgHeight": 0.45,
+    "maxSteer": 0.55,
+    "wdF": 0.42,
+    "bal": 0.03,
+    "tw": 1.639,
+    "axleTracks": [1.672, 1.606],
+    "rollF": 0.5,
+    "diff": {"rear": {"preload": 100, "lock": 0.25, "coast": 0.12}},
+    "maxRpm": 9000,
+    "redline": 9000,
+    "shiftUp": 8900,
+    "shiftDn": 3500,
+    "idleRpm": 900,
+    "launchRpm": 3500,
+    "pedalRate": 20,
+    "shiftTime": 0.05,
+    "gears": [3.08, 2.19, 1.63, 1.29, 1.03, 0.84, 0.69],
+    "final": 5.14,
+    "torqueCurve": [
+      [900, 165],
+      [2000, 315],
+      [3250, 432],
+      [4500, 485],
+      [6000, 540],
+      [7500, 509],
+      [8500, 465],
+      [9000, 445],
+      [9100, 415]
+    ],
+    "topSpeed": 90.27777777777777,
+    "aeroDownforce": 0.00039,
+    "aeroDrag": 0.00028,
+    "suspK": 95000,
+    "suspD": 5900,
+    "travel": 0.11
+  },
+  "paint": {
+    "source": "https://www.ferrari.com/en-EN/auto/458-italia",
+    "options": [
+      {"id": "rosso-corsa", "name": {"en": "Rosso Corsa", "zh": "赛车红"}, "hex": "#c8201d", "press": true},
+      {"id": "giallo-modena", "name": {"en": "Giallo Modena", "zh": "摩德纳黄"}, "hex": "#edc51b", "press": false},
+      {"id": "bianco-avus", "name": {"en": "Bianco Avus", "zh": "阿武斯白"}, "hex": "#f0f0e9", "press": false},
+      {"id": "nero-daytona", "name": {"en": "Nero Daytona", "zh": "代托纳黑"}, "hex": "#25282b", "press": false},
+      {
+        "id": "argento-nurburgring",
+        "name": {"en": "Argento Nürburgring", "zh": "纽博格林银"},
+        "hex": "#bec3c6",
+        "press": false
+      },
+      {
+        "id": "grigio-silverstone",
+        "name": {"en": "Grigio Silverstone", "zh": "银石灰"},
+        "hex": "#777e83",
+        "press": false
+      },
+      {
+        "id": "blu-tour-de-france",
+        "name": {"en": "Blu Tour de France", "zh": "环法蓝"},
+        "hex": "#284e78",
+        "press": false
+      },
+      {"id": "rosso-mugello", "name": {"en": "Rosso Mugello", "zh": "穆杰罗红"}, "hex": "#8f2830", "press": false}
+    ]
+  },
+  "instruments": {"layout": "italia", "speed": 360, "tach": 10, "accent": "#f9bb40"},
+  "sound": {
+    "bus": 0.52,
+    "drive": 2.55,
+    "jitter": 0.42,
+    "banks": [[[0, 180, 360, 540], 1, 0], [[90, 270, 450, 630], 0.96, 0]],
+    "previewRedline": 0.995,
+    "body": 215,
+    "bodyGain": [3.7, 0.6],
+    "resonance": 1700,
+    "resonanceType": "highshelf",
+    "resonanceGain": 1.6,
+    "mechanical": 0.013,
+    "muffleScale": 0.83,
+    "exhaust": {
+      "bank": 0.94,
+      "collector": 0.86,
+      "refl": 0.29,
+      "damp": 0.67,
+      "muffler": [0.43, 0.27, 0.16],
+      "pipeMix": 0.94,
+      "bypass": {"rpm": 3400, "fade": 1900, "cutoff": 5050, "tails": [0.39, 0.41]}
+    },
+    "lab": {
+      "compression": 12.5,
+      "intakeLength": 0.32,
+      "intakeMix": 0.33,
+      "closedChamber": 0.43,
+      "openChamber": 0.15,
+      "centralOutlet": true,
+      "level": 0.155
+    },
+    "gas": 1.22,
+    "inertia": 0.34,
+    "pop": {"rate": 0.55, "gain": 0.032, "band": [235, 560], "tail": 0.12},
+    "shiftCut": 0.012,
+    "limiterBand": 115
+  },
+  "engineLab": {"litres": 4.5},
+  "wing": {"seat": 0.923, "span": 0.86, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 0, "y": 365, "depth": 2132, "rx": 53, "ry": 53, "style": "round"},
+      {"x": 112, "y": 365, "depth": 2132, "rx": 54, "ry": 54, "style": "round"},
+      {"x": -112, "y": 365, "depth": 2132, "rx": 54, "ry": 54, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 360},
+  "notes": {
+    "spec": [
+      "原厂 570 PS @9000、540 N·m @6000，3250 rpm 已有约八成峰值扭矩。其余节点为拟合。",
+      "原厂装车：夏季性能胎",
+      "固定等效阻尼，和 458 Speciale 拉开街道悬挂与赛道调校的差异。"
+    ],
+    "sound": ["三尾管。低负荷经中央消声出口，外侧两路旁通分别保留各列的排气脉冲。", "波导管长度、阻尼和阀门开启曲线为声学估计。"]
+  }
+}

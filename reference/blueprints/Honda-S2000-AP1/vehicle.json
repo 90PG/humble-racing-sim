@@ -1,0 +1,154 @@
+{
+  "id": "s2000",
+  "prototype": "本田 S2000（AP1 1999，F20C 2.0L 自吸，250 PS）",
+  "catalog": {"group": "street", "make": "honda", "body": "roadster", "engine": "na"},
+  "zh": {
+    "aliases": "本田 Honda S2000 AP1 1999 软顶 敞篷 可拆硬顶 DHT",
+    "name": "本田 S2000（AP1，1999）",
+    "tag": "本田 S2000（AP1，1999）"
+  },
+  "en": {
+    "aliases": "Honda S2000 AP1 1999 roadster soft top detachable hardtop DHT",
+    "name": "Honda S2000 (AP1, 1999)",
+    "tag": "Honda S2000 (AP1, 1999)"
+  },
+  "spec": {
+    "name": "本田 S2000（AP1，1999）",
+    "tag": "本田 S2000（AP1，1999）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 8489104,
+    "wheelbase": 2.4,
+    "bodyLength": 4.135,
+    "mass": 1240,
+    "cgHeight": 0.46,
+    "wdF": 0.5,
+    "tw": 1.49,
+    "axleTracks": [1.47, 1.51],
+    "brakeForce": 17500,
+    "brakeBias": 0.62,
+    "maxSteer": 0.49,
+    "rollF": 0.48,
+    "bal": 0.04,
+    "diff": {"rear": {"preload": 0, "lock": 0.25, "coast": 0.12}},
+    "maxRpm": 9000,
+    "redline": 8800,
+    "shiftUp": 8750,
+    "shiftDn": 4950,
+    "idleRpm": 900,
+    "launchRpm": 4300,
+    "pedalRate": 10,
+    "shiftTime": 0.25,
+    "gears": [3.133, 2.045, 1.481, 1.161, 0.97, 0.81],
+    "final": 4.755999999999999,
+    "torqueCurve": [
+      [900, 78],
+      [2000, 136],
+      [3500, 161],
+      [5000, 177],
+      [5850, 184],
+      [6200, 199],
+      [7500, 217.7],
+      [8300, 211.55],
+      [8800, 195.3],
+      [9000, 186]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00038,
+    "suspK": 30500,
+    "suspD": 2850,
+    "travel": 0.185
+  },
+  "paint": {
+    "source": "https://www.hagerty.com/media/buying-and-selling/your-handy-honda-s2000-2000-09-buyers-guide/",
+    "options": [
+      {
+        "id": "new-formula-red",
+        "name": {"en": "New Formula Red", "zh": "新方程式红"},
+        "hex": "#bd302d",
+        "press": true
+      },
+      {
+        "id": "grand-prix-white",
+        "name": {"en": "Grand Prix White", "zh": "大奖赛白"},
+        "hex": "#eeeae0",
+        "press": false
+      },
+      {
+        "id": "silverstone",
+        "name": {"en": "Silverstone Metallic", "zh": "银石金属"},
+        "hex": "#b6bec3",
+        "press": false
+      },
+      {"id": "berlina-black", "name": {"en": "Berlina Black", "zh": "贝尔利纳黑"}, "hex": "#24272a", "press": false},
+      {"id": "spa-yellow", "name": {"en": "Spa Yellow Pearl", "zh": "斯帕黄珍珠"}, "hex": "#e8b735", "press": false},
+      {
+        "id": "suzuka-blue",
+        "name": {"en": "Suzuka Blue Metallic", "zh": "铃鹿蓝金属"},
+        "hex": "#426f9b",
+        "press": false
+      },
+      {
+        "id": "sebring-silver",
+        "name": {"en": "Sebring Silver Metallic", "zh": "赛百灵银"},
+        "hex": "#c1c8cc",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "arc", "tach": 10, "accent": "#ff9847"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.6,
+    "jitter": 1.3,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 215,
+    "resonance": 820,
+    "mechanical": 0.026,
+    "highCam": {
+      "onRpm": 5850,
+      "offRpm": 5650,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [334.5, 581.5, 0.0122],
+      "exhaust": [138.5, 381.5, 0.0111]
+    },
+    "muffleScale": 0.76,
+    "exhaust": {
+      "bank": 1.13,
+      "collector": 1.1,
+      "refl": 0.51,
+      "damp": 0.52,
+      "muffler": [0.32, 0.2, 0.13],
+      "pipeMix": 0.3
+    },
+    "gas": 1.22,
+    "inertia": 0.22
+  },
+  "engineLab": {
+    "litres": 2,
+    "bore": 0.087,
+    "stroke": 0.084,
+    "geometry": {"compression": 11.7, "intakeValve": 0.036, "exhaustValve": 0.031}
+  },
+  "wing": {"seat": 0.913, "span": 0.775, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 53},
+  "notes": {
+    "spec": [
+      "原型：Honda S2000（AP1，日规 1999，F20C 2.0L 自吸，250 PS/22.2 kgf·m）",
+      "Honda 1999.04 Fact Book：GH-AP1 无导航版，前后 50:50，205/55R16 · 225/50R16。",
+      "齿轮式限滑；扭矩偏比为仿真估计",
+      "主减速 4.10 × 二级传动 1.160",
+      "日规 F20C：22.2 kgf·m / 7500 rpm，250 PS / 8300 rpm，红线 8800（断油约 9000）；其余扭矩点按 VTEC 特性拟合。",
+      "日规原厂 ECU 断油",
+      "原厂装车：90 年代运动街胎（窄胎、旧配方：干地抓地平庸）",
+      "每角等效轮上刚度、阻尼、悬挂总压缩行程，以及重心、制动和气动等为仿真估计。"
+    ],
+    "sound": [
+      "Honda 1999 Fact Book 013：日规高凸轮区 5850–9000 rpm。回差与负荷为估计。",
+      "AP1 高凸轮参考测量：1 mm 升程处持续角 247°/243°，中心线进气 ATDC98°、排气 BTDC100°。"
+    ]
+  }
+}

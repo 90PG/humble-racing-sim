@@ -1,3 +1,4 @@
+export {vehicleField} from '../simulation/vehicle-dynamics/vehicle-records.mjs';
 export {exportGarage,previewGarage,shareLimit,garageCompounds} from './garage-share.mjs';
 export {garageQr,readGarageFile} from '../presentation/hud/garage-qr.mjs';
 export * from '../infrastructure/live-environment.mjs';

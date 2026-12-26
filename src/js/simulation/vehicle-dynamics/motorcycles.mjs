@@ -1,13 +1,4 @@
-import monkey125Wheels from '../../../../reference/blueprints/Honda-Monkey-125/wheels.json' with {type:'json'};
-import mc22Wheels from '../../../../reference/blueprints/Honda-CBR250RR-MC22/wheels.json' with {type:'json'};
-import r1Wheels from '../../../../reference/blueprints/Yamaha-YZF-R1/wheels.json' with {type:'json'};
-import mt03Wheels from '../../../../reference/blueprints/Yamaha-MT-03/wheels.json' with {type:'json'};
-import sv650Wheels from '../../../../reference/blueprints/Suzuki-SV650/wheels.json' with {type:'json'};
-import gsxr750Wheels from '../../../../reference/blueprints/Suzuki-GSX-R750/wheels.json' with {type:'json'};
-import vstrom650Wheels from '../../../../reference/blueprints/Suzuki-V-Strom-650XT/wheels.json' with {type:'json'};
-import cf450srWheels from '../../../../reference/blueprints/CFMOTO-450SR/wheels.json' with {type:'json'};
-import zx820rrWheels from '../../../../reference/blueprints/ZXMOTO-820RR/wheels.json' with {type:'json'};
-
+import {vehicles} from './vehicle-records.mjs';
 function bikeWheels(wheels){
   const tyre=a=>[a.widthMm,a.aspect,a.rimIn];
   return {wheels,front:tyre(wheels.front),rear:tyre(wheels.rear),rim:wheels.rimColor};
@@ -16,42 +7,8 @@ import {clamp,lerp,smooth} from '../math.mjs';
 
 // Stock specifications for each model. SI units, mass includes a 75 kg rider when
 // moving. See reference/blueprints/车型基准.md and each model's notes for estimates.
-export const motorcycles={
-  r1:{length:2.055,width:.690,height:1.165,base:1.405,seat:.855,clearance:.13,kerb:201,
-    ...bikeWheels(r1Wheels),lean:56,rate:12,sport:true,barY:.929},
-  cf450sr:{length:1.990,width:.715,height:1.165,base:1.365,seat:.795,clearance:.14,kerb:170,
-    ...bikeWheels(cf450srWheels),lean:51,rate:11.7,sport:true,barY:.91,singleFrontDisc:true},
-  zx820rr:{length:2.05,width:.745,height:1.16,base:1.42,seat:.825,clearance:.135,kerb:193,
-    ...bikeWheels(zx820rrWheels),lean:55,rate:12,sport:true,barY:.918},
-  mt03:{length:2.09,width:.755,height:1.075,base:1.38,seat:.78,clearance:.16,kerb:166,
-    ...bikeWheels(mt03Wheels),lean:46,rate:10.5,singleFrontDisc:true},
-  monkey125:{length:1.71,width:.755,height:1.03,base:1.145,seat:.776,clearance:.175,kerb:104,
-    ...bikeWheels(monkey125Wheels),lean:39,rate:9.5,singleFrontDisc:true},
-  mc22:{length:1.975,width:.675,height:1.08,base:1.345,seat:.735,clearance:.13,kerb:157,
-    ...bikeWheels(mc22Wheels),lean:50,rate:12,sport:true,barY:.852},
-  sv650:{length:2.14,width:.76,height:1.09,base:1.445,seat:.785,clearance:.135,kerb:198,
-    ...bikeWheels(sv650Wheels),lean:48},
-  gsxr750:{length:2.03,width:.71,height:1.135,base:1.39,seat:.81,clearance:.13,kerb:190,
-    ...bikeWheels(gsxr750Wheels),lean:55,sport:true,barY:.90},
-  vstrom650:{length:2.275,width:.91,height:1.405,base:1.56,seat:.835,clearance:.17,kerb:216,
-    ...bikeWheels(vstrom650Wheels),lean:43}
-};
-
-export function motorcycleSpec(id){
-  const {wheels,...bike}=motorcycles[id],sport=bike.sport,adv=id==='vstrom650';
-  const mass=bike.kerb+75;
-  return {id,bike,wheels,drive:'rwd',cyl:sport?4:2,bodyLength:bike.length,wheelbase:bike.base,
-    axleTracks:[0,0],tw:bike.width-.30,
-    mass,brakeForce:Math.round(mass*(sport?15:13.5)),cgHeight:sport?.57:adv?.68:.625,
-    maxSteer:sport?.49:.59,wdF:sport?.53:adv?.47:.49,bal:.01,rollF:.5,
-    paintColor:sport?0x2458bd:adv?0xe7ad22:0x467168,accentColor:sport?0xf3f5f6:0x242b32,
-    caliperColor:0xb18c54,rideLift:0,aeroDownforce:0,speedLimiter:false,
-    suspK:sport?21000:adv?13200:16500,suspD:sport?1230:adv?950:1070,travel:adv?.17:.13,
-    pedalRate:9,shiftTime:sport?.085:.14,idleRpm:1300,reverseRatio:0,
-    // Gearbox ratios. Primary reduction and final chain ratio are both included.
-    gears:sport?[2.785,2.052,1.714,1.5,1.347,1.208]:[2.461,1.777,1.38,1.125,.961,.851],
-    final:sport?1.761*45/17:2.088*(adv?47:46)/15};
-}
+export const motorcycles=Object.fromEntries(Object.values(vehicles)
+  .filter(v=>v.bike&&!v.spec.bicycle).map(v=>[v.id,{...v.bike,...bikeWheels(v.wheels)}]));
 
 export function motorcycleShape(id){
   const b=motorcycles[id],x=b.width/2,z=b.base/2;

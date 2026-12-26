@@ -1,0 +1,171 @@
+{
+  "id": "ek9rx",
+  "prototype": "本田思域 Type R・X（EK9 后期，1999） B16B 1.6L 自吸，185 PS",
+  "catalog": {"group": "street", "make": "honda", "body": "hatch", "engine": "na"},
+  "family": {
+    "key": "ek9",
+    "rank": 4,
+    "badge": "GF-EK9 Type RX",
+    "year": 1999,
+    "gearbox": "5MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "本田思域 Type R・X（EK9 后期，1999）",
+    "tag": "本田思域 Type R・X（EK9 后期，1999）",
+    "badge": "后期 Type R・X",
+    "aliases": "本田思域 六代思域  RX Type RX 2000"
+  },
+  "en": {
+    "name": "Honda Civic Type R・X (EK9 Facelift, 1999)",
+    "tag": "Honda Civic Type R・X (EK9 Facelift, 1999)",
+    "badge": "Type R・X",
+    "aliases": "Honda Civic Type R B16B  RX Type RX 2000"
+  },
+  "spec": {
+    "name": "本田思域 Type R・X（EK9 后期，1999）",
+    "tag": "本田思域 Type R・X（EK9 后期，1999）",
+    "cyl": 4,
+    "drive": "fwd",
+    "rideLift": 0,
+    "wheelbase": 2.62,
+    "bodyLength": 4.185,
+    "mass": 1070,
+    "brakeForce": 16500,
+    "cgHeight": 0.46,
+    "maxSteer": 0.65,
+    "wdF": 0.63,
+    "bal": 0.06,
+    "tw": 1.48,
+    "axleTracks": [1.48, 1.48],
+    "rollF": 0.57,
+    "maxRpm": 8700,
+    "redline": 8600,
+    "shiftUp": 8400,
+    "shiftDn": 4200,
+    "idleRpm": 900,
+    "launchRpm": 4900,
+    "pedalRate": 13,
+    "shiftTime": 0.17,
+    "gears": [3.23, 2.105, 1.458, 1.107, 0.848],
+    "final": 4.4,
+    "diff": {"front": {"preload": 40, "lock": 0.22, "coast": 0.22}},
+    "torqueCurve": [
+      [900, 72],
+      [2500, 107],
+      [4200, 130],
+      [5800, 140],
+      [6900, 152],
+      [7500, 160],
+      [8200, 158.4],
+      [8600, 146],
+      [8700, 138]
+    ],
+    "topSpeed": 63,
+    "aeroDownforce": 0.0001,
+    "aeroDrag": 0.0003,
+    "suspK": 50500,
+    "suspD": 3250,
+    "travel": 0.115
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/HONDA__CIVIC_TYPE_R/",
+    "options": [
+      {
+        "id": "championship-white",
+        "name": {"en": "Championship White", "zh": "冠军白"},
+        "hex": "#f3efe3",
+        "press": true
+      },
+      {
+        "id": "vogue-silver",
+        "name": {"en": "Vogue Silver Metallic", "zh": "时尚银"},
+        "hex": "#b8c0c5",
+        "press": false
+      },
+      {
+        "id": "starlight-black",
+        "name": {"en": "Starlight Black Pearl", "zh": "星光黑珍珠"},
+        "hex": "#24272a",
+        "press": false
+      },
+      {"id": "milano-red", "name": {"en": "Milano Red", "zh": "米兰红"}, "hex": "#b63132", "press": false},
+      {
+        "id": "sunlight-yellow",
+        "name": {"en": "Sunlight Yellow", "zh": "日光黄"},
+        "hex": "#e5c833",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 10,
+    "accent": "#ffc76c",
+    "ink": "#ffd19b",
+    "needle": "#ffd140",
+    "start": -132,
+    "italic": true
+  },
+  "sound": {
+    "bus": 0.47,
+    "drive": 2.8,
+    "jitter": 1.4,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 265,
+    "resonance": 920,
+    "mechanical": 0.056,
+    "highCam": {
+      "onRpm": 6200,
+      "offRpm": 6000,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0115],
+      "exhaust": [135, 370, 0.0105]
+    },
+    "exhaust": {"bank": 1.03, "collector": 0.93, "refl": 0.54, "damp": 0.47, "muffler": [0.27, 0.19, 0.1]},
+    "gas": 1.22,
+    "inertia": 0.21,
+    "pop": {"rate": 2, "gain": 0.063, "band": [180, 435], "tail": 0.23}
+  },
+  "engineLab": {
+    "litres": 1.595,
+    "bore": 0.081,
+    "stroke": 0.0774,
+    "geometry": {
+      "rod": 0.1424,
+      "compression": 10.8,
+      "intakeValve": 0.033,
+      "exhaustValve": 0.028,
+      "throttle": 0.06,
+      "runner": 0.041,
+      "plenum": 0.0021,
+      "intakeLength": 0.31,
+      "intake": [350, 570, 0.0086],
+      "exhaust": [145, 362, 0.0078]
+    },
+    "mergeTail": true,
+    "paths": [
+      {
+        "angles": [0, 360],
+        "primary": 0.33,
+        "secondary": 0.36,
+        "collector": 0.66,
+        "tail": 0.58,
+        "diameter": 0.034
+      },
+      {
+        "angles": [180, 540],
+        "primary": 0.33,
+        "secondary": 0.36,
+        "collector": 0.66,
+        "tail": 0.58,
+        "diameter": 0.034
+      }
+    ]
+  },
+  "wing": {"styles": ["factory", "none"], "insetMm": [1290, -1170]},
+  "traffic": {"value": 35}
+}

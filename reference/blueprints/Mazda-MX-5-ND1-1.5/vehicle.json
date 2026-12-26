@@ -1,0 +1,122 @@
+{
+  "id": "nd115",
+  "prototype": "马自达 MX-5（ND1 2015 日规 ND5RC S 软顶，SKYACTIV-G 1.5，131 PS）",
+  "catalog": {"group": "street", "make": "mazda", "body": "roadster", "engine": "na"},
+  "family": {
+    "key": "nd",
+    "rank": 0,
+    "badge": "ND1 1.5 S",
+    "year": 2015,
+    "gearbox": "6MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "马自达 MX-5 ND1 1.5 S（2015）",
+    "tag": "马自达 MX-5 ND1 1.5 S（2015）",
+    "aliases": "马自达 MX-5 软顶 敞篷 前期 日规 日本 ND5RC"
+  },
+  "en": {
+    "name": "Mazda MX-5 ND1 1.5 S (2015)",
+    "tag": "Mazda MX-5 ND1 1.5 S (2015)",
+    "aliases": "Mazda Roadster MX5 Miata soft top soft-top SKYACTIV-G 6MT JDM JP Japan ND5RC"
+  },
+  "spec": {
+    "name": "马自达 MX-5 ND1 1.5 S（2015）",
+    "tag": "马自达 MX-5 ND1 1.5 S（2015）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 3620421,
+    "rideLift": 0.005,
+    "wheelbase": 2.31,
+    "bodyLength": 3.915,
+    "mass": 990,
+    "cgHeight": 0.454,
+    "tw": 1.5,
+    "axleTracks": [1.495, 1.505],
+    "wdF": 0.505,
+    "rollF": 0.53,
+    "bal": 0.04,
+    "maxSteer": 0.595,
+    "brakeForce": 15100,
+    "maxRpm": 7600,
+    "redline": 7500,
+    "shiftUp": 7350,
+    "shiftDn": 3250,
+    "idleRpm": 750,
+    "launchRpm": 3650,
+    "pedalRate": 11,
+    "shiftTime": 0.21,
+    "gears": [5.087, 2.991, 2.035, 1.594, 1.286, 1],
+    "final": 2.866,
+    "reverseRatio": 13.458736,
+    "torqueCurve": [[750, 62], [2000, 119], [3200, 140], [4800, 150], [5850, 144], [7000, 131.44], [7500, 111]],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000314,
+    "suspK": 21400,
+    "suspD": 2210,
+    "travel": 0.185
+  },
+  "paint": {
+    "source": "https://car.watch.impress.co.jp/docs/news/photo/693796.html",
+    "options": [
+      {"id": "arctic-white", "name": {"en": "Arctic White", "zh": "极地白"}, "hex": "#e9eae5", "press": false},
+      {"id": "jet-black", "name": {"en": "Jet Black Mica", "zh": "墨黑云母"}, "hex": "#24272a", "press": false},
+      {"id": "soul-red", "name": {"en": "Soul Red Metallic", "zh": "魂动红"}, "hex": "#c5192d", "press": false},
+      {
+        "id": "meteor-grey",
+        "name": {"en": "Meteor Grey Mica", "zh": "陨石灰云母"},
+        "hex": "#666e74",
+        "press": false
+      },
+      {"id": "ceramic", "name": {"en": "Ceramic Metallic", "zh": "陶瓷银"}, "hex": "#c4c8c9", "press": true},
+      {
+        "id": "blue-reflex",
+        "name": {"en": "Blue Reflex Mica", "zh": "流光蓝云母"},
+        "hex": "#46617a",
+        "press": false
+      },
+      {
+        "id": "crystal-white",
+        "name": {"en": "Crystal White Pearl", "zh": "水晶白珍珠"},
+        "hex": "#eeeae0",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "triple",
+    "centralRevCounter": true,
+    "speed": 200,
+    "tach": 8,
+    "accent": "#f9eeec",
+    "needle": "#f9eeec",
+    "ring": "steel"
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 212,
+    "resonance": 532,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.202,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.06, "collector": 0.94, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.496, "dimensions": [74.5, 85.8, 13, 0.31]},
+  "wing": {"seat": 0.86, "span": 0.77, "styles": ["factory", "street", "gt"], "setback": 0.39, "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": -246, "y": 220, "depth": 1932, "rx": 33, "ry": 33, "style": "round"},
+      {"x": -326, "y": 220, "depth": 1932, "rx": 33, "ry": 33, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 272}
+}

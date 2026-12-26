@@ -1,0 +1,107 @@
+{
+  "id": "fd2",
+  "prototype": "本田思域 Type R（FD2 2007 日规，K20A 2.0L 自吸，225 PS）",
+  "catalog": {"group": "street", "make": "honda", "body": "sedan", "engine": "na"},
+  "zh": {"name": "本田思域 Type R（FD2，2007）", "tag": "本田思域 Type R（FD2，2007）", "aliases": "思域 八代思域 本田 K20A"},
+  "en": {
+    "name": "Honda Civic Type R (FD2, 2007)",
+    "tag": "Honda Civic Type R (FD2, 2007)",
+    "aliases": "Honda Civic TypeR FD2R K20A"
+  },
+  "spec": {
+    "name": "本田思域 Type R（FD2，2007）",
+    "tag": "本田思域 Type R（FD2，2007）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 12986919,
+    "rideLift": 0,
+    "wheelbase": 2.7,
+    "bodyLength": 4.54,
+    "mass": 1270,
+    "cgHeight": 0.493,
+    "tw": 1.51,
+    "axleTracks": [1.505, 1.515],
+    "wdF": 0.618,
+    "rollF": 0.56,
+    "bal": 0.06,
+    "maxSteer": 0.555,
+    "brakeForce": 21200,
+    "maxRpm": 8600,
+    "redline": 8400,
+    "shiftUp": 8300,
+    "shiftDn": 4150,
+    "idleRpm": 900,
+    "launchRpm": 6200,
+    "pedalRate": 13,
+    "shiftTime": 0.18,
+    "gears": [3.266, 2.13, 1.517, 1.147, 0.921, 0.738],
+    "final": 5.062,
+    "reverseRatio": 18.137146,
+    "diff": {"front": {"preload": 26, "lock": 0.24, "coast": 0.14}},
+    "torqueCurve": [
+      [900, 90],
+      [2400, 153],
+      [4000, 179],
+      [5400, 186],
+      [5800, 205],
+      [6100, 215],
+      [7100, 210],
+      [8000, 197.54],
+      [8400, 177],
+      [8600, 155]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000309,
+    "suspK": 56500,
+    "suspD": 3980,
+    "travel": 0.11
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/honda/civic_type_r/F003/M001G001/",
+    "options": [
+      {
+        "id": "championship-white",
+        "name": {"en": "Championship White", "zh": "冠军白"},
+        "hex": "#f3efe3",
+        "press": true
+      },
+      {"id": "vivid-blue", "name": {"en": "Vivid Blue Pearl", "zh": "鲜蓝珍珠"}, "hex": "#23569a", "press": false},
+      {
+        "id": "super-platinum",
+        "name": {"en": "Super Platinum Metallic", "zh": "超级铂金银"},
+        "hex": "#c2c5c8",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "multiplex", "tach": 9, "accent": "#ff4142", "needle": "#ff3539", "italic": true},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 238,
+    "resonance": 858,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.214,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.1, "collector": 0.97, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 5800,
+      "offRpm": 5600,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [86, 86, 11.7, 0.265]},
+  "wing": {"seat": 1.027, "span": 0.787, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {"native": false, "tips": [{"x": -531, "y": 367, "depth": 2300, "rx": 62, "ry": 62, "style": "round"}]},
+  "traffic": {"value": 48},
+  "notes": {"spec": ["ABA-FD2 6MT, air-conditioned. See reference/blueprints/Honda-Civic-FD2."]}
+}

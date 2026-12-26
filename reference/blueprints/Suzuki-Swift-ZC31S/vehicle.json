@@ -1,0 +1,113 @@
+{
+  "id": "zc31s",
+  "prototype": "铃木 Swift Sport ZC31S（2005 日规 1.6，5MT）",
+  "catalog": {"group": "street", "make": "suzuki", "body": "hatch", "engine": "na"},
+  "zh": {"aliases": "铃木 雨燕 ZC31", "name": "铃木 Swift Sport（ZC31S，2005）", "tag": "铃木 Swift Sport（ZC31S，2005）"},
+  "en": {
+    "aliases": "Suzuki Swift Sport ZC31",
+    "name": "Suzuki Swift Sport (ZC31S, 2005)",
+    "tag": "Suzuki Swift Sport (ZC31S, 2005)"
+  },
+  "spec": {
+    "name": "铃木 Swift Sport（ZC31S，2005）",
+    "tag": "铃木 Swift Sport（ZC31S，2005）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.39,
+    "bodyLength": 3.765,
+    "mass": 1060,
+    "brakeForce": 12900,
+    "cgHeight": 0.51,
+    "maxSteer": 0.58,
+    "wdF": 0.62,
+    "bal": 0.04,
+    "tw": 1.455,
+    "axleTracks": [1.46, 1.45],
+    "rollF": 0.62,
+    "maxRpm": 7200,
+    "redline": 7000,
+    "shiftUp": 6800,
+    "shiftDn": 2150,
+    "idleRpm": 800,
+    "launchRpm": 2350,
+    "pedalRate": 12,
+    "shiftTime": 0.21,
+    "gears": [3.545, 1.904, 1.407, 1.064, 0.885],
+    "final": 4.235,
+    "reverseRatio": 13,
+    "torqueCurve": [[800, 74], [1800, 102], [3200, 137], [4800, 148], [6000, 146], [6800, 129], [7200, 109]],
+    "topSpeed": 55.55555555555556,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00039,
+    "suspK": 31700,
+    "suspD": 2930,
+    "travel": 0.15
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/SUZUKI__SWIFT_SPORT/",
+    "options": [
+      {
+        "id": "champion-yellow",
+        "name": {"en": "Champion Yellow No.2", "zh": "冠军黄 2 号"},
+        "hex": "#ffcb16",
+        "press": true
+      },
+      {
+        "id": "supreme-red",
+        "name": {"en": "Supreme Red Pearl", "zh": "至尊红珍珠"},
+        "hex": "#b63231",
+        "press": false
+      },
+      {"id": "boost-blue", "name": {"en": "Boost Blue Pearl", "zh": "加速蓝珍珠"}, "hex": "#32678c", "press": false},
+      {
+        "id": "silky-silver",
+        "name": {"en": "Silky Silver Metallic", "zh": "丝缎银"},
+        "hex": "#bcc3c7",
+        "press": false
+      },
+      {"id": "pearl-white", "name": {"en": "Pearl White", "zh": "珍珠白"}, "hex": "#eeeae0", "press": false},
+      {
+        "id": "bluish-black",
+        "name": {"en": "Bluish Black Pearl", "zh": "蓝黑珍珠"},
+        "hex": "#24282d",
+        "press": false
+      },
+      {
+        "id": "azure-grey",
+        "name": {"en": "Azure Grey Metallic", "zh": "天青灰"},
+        "hex": "#73818a",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "twin", "speed": 180, "tach": 9, "accent": "#ff9d63", "ring": "steel", "start": -140},
+  "sound": {
+    "labLevel": 0.117,
+    "bus": 0.43,
+    "drive": 3.1,
+    "jitter": 0.72,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 196,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 390,
+    "resonanceGain": 2.4,
+    "mechanical": 0.019,
+    "muffleScale": 0.58,
+    "exhaust": {
+      "bank": 0.85,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.64,
+      "muffler": [0.32, 0.18, 0.1],
+      "tailpipes": [0.46, 0.46],
+      "pipeMix": 0.68
+    },
+    "gas": 1.19,
+    "inertia": 0.21,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.6, "dimensions": [78, 83, 11.1, 0.33]},
+  "traffic": {"value": 1}
+}

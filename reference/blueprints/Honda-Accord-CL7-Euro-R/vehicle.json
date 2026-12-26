@@ -1,0 +1,129 @@
+{
+  "id": "cl7",
+  "prototype": "本田 Accord Euro-R（CL7 2006 日规，K20A，220 PS）",
+  "catalog": {"group": "street", "make": "honda", "body": "sedan", "engine": "na"},
+  "zh": {"name": "本田 Accord Euro-R（CL7，2006）", "tag": "本田 Accord Euro-R（CL7，2006）", "aliases": "雅阁 欧版R"},
+  "en": {
+    "name": "Honda Accord Euro-R (CL7, 2006)",
+    "tag": "Honda Accord Euro-R (CL7, 2006)",
+    "aliases": "Honda Accord EuroR Euro-R"
+  },
+  "spec": {
+    "name": "本田 Accord Euro-R（CL7，2006）",
+    "tag": "本田 Accord Euro-R（CL7，2006）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 5660775,
+    "rideLift": 0,
+    "wheelbase": 2.67,
+    "bodyLength": 4.67,
+    "mass": 1390,
+    "cgHeight": 0.5,
+    "tw": 1.52,
+    "axleTracks": [1.52, 1.52],
+    "wdF": 0.607,
+    "rollF": 0.56,
+    "bal": 0.06,
+    "maxSteer": 0.59,
+    "brakeForce": 21500,
+    "maxRpm": 8600,
+    "redline": 8400,
+    "shiftUp": 8290,
+    "shiftDn": 3900,
+    "idleRpm": 850,
+    "launchRpm": 5900,
+    "pedalRate": 12,
+    "shiftTime": 0.205,
+    "gears": [3.266, 2.13, 1.517, 1.147, 0.921, 0.738],
+    "final": 4.764,
+    "reverseRatio": 17.069412000000003,
+    "diff": {"front": {"preload": 18, "lock": 0.21, "coast": 0.12}},
+    "torqueCurve": [
+      [850, 89],
+      [2200, 155],
+      [4200, 177],
+      [5500, 184],
+      [6000, 206],
+      [7300, 202],
+      [8000, 193.146],
+      [8400, 176],
+      [8600, 154]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000302,
+    "suspK": 46800,
+    "suspD": 3900,
+    "travel": 0.14
+  },
+  "paint": {
+    "source": "https://cars.japanesecartrade.com/detail/honda/accord/euro-r/158708",
+    "options": [
+      {
+        "id": "premium-white",
+        "name": {"en": "Premium White Pearl", "zh": "高级白珍珠"},
+        "hex": "#efeee4",
+        "press": false
+      },
+      {
+        "id": "nighthawk-black",
+        "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
+        "hex": "#24272b",
+        "press": false
+      },
+      {
+        "id": "graphite-pearl",
+        "name": {"en": "Graphite Pearl", "zh": "石墨珍珠"},
+        "hex": "#555c62",
+        "press": false
+      },
+      {
+        "id": "alabaster-silver",
+        "name": {"en": "Alabaster Silver Metallic", "zh": "雪花石膏银"},
+        "hex": "#c4ced5",
+        "press": false
+      },
+      {"id": "milano-red", "name": {"en": "Milano Red", "zh": "米兰红"}, "hex": "#b63132", "press": false},
+      {
+        "id": "arctic-blue",
+        "name": {"en": "Arctic Blue Pearl", "zh": "北极蓝珍珠"},
+        "hex": "#386888",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {"layout": "triple", "speed": 180, "tach": 9, "accent": "#ff6065", "needle": "#ff4a48", "ring": "steel"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 217,
+    "resonance": 785,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.243,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.16, "collector": 1.07, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 5800,
+      "offRpm": 5600,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [86, 86, 11.5, 0.29]},
+  "wing": {"seat": 1.065, "span": 0.78, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 562, "y": 255, "depth": 2350, "rx": 41, "ry": 41, "style": "round"},
+      {"x": -562, "y": 255, "depth": 2350, "rx": 41, "ry": 41, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 39}
+}

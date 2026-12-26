@@ -1,0 +1,103 @@
+{
+  "id": "gsxr750",
+  "prototype": "铃木 GSX-R750（2025，750 cc 直列四缸）",
+  "catalog": {"group": "bike", "make": "suzuki", "body": "bike", "engine": "na"},
+  "zh": {"name": "铃木 GSX-R750（2025）", "tag": "铃木 GSX-R750（2025）", "aliases": "跑摩 仿赛 sportbike 摩托车 motorcycle"},
+  "en": {
+    "name": "Suzuki GSX-R750 (2025)",
+    "tag": "Suzuki GSX-R750 (2025)",
+    "aliases": "跑摩 仿赛 sportbike 摩托车 motorcycle"
+  },
+  "bike": {
+    "length": 2.03,
+    "width": 0.71,
+    "height": 1.135,
+    "base": 1.39,
+    "seat": 0.81,
+    "clearance": 0.13,
+    "kerb": 190,
+    "lean": 55,
+    "sport": true,
+    "barY": 0.9
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 4,
+    "mass": 265,
+    "brakeForce": 3975,
+    "cgHeight": 0.57,
+    "maxSteer": 0.49,
+    "wdF": 0.53,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 15988214,
+    "caliperColor": 11635796,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": false,
+    "suspK": 21000,
+    "suspD": 1230,
+    "travel": 0.13,
+    "pedalRate": 9,
+    "shiftTime": 0.085,
+    "idleRpm": 1300,
+    "reverseRatio": 0,
+    "gears": [2.785, 2.052, 1.714, 1.5, 1.347, 1.208],
+    "final": 4.661470588235294,
+    "name": "铃木 GSX-R750（2025）",
+    "tag": "铃木 GSX-R750（2025）",
+    "maxRpm": 14800,
+    "redline": 14300,
+    "shiftUp": 13900,
+    "shiftDn": 5600,
+    "launchRpm": 6200,
+    "torqueCurve": [[1300, 24], [4000, 46], [7000, 60], [9500, 76], [11200, 86], [13200, 80], [14800, 60]],
+    "topSpeed": 77.77777777777777,
+    "aeroDrag": 0.000139
+  },
+  "paint": {
+    "source": "https://suzukicycles.com/sportbike/2025/gsx-r750",
+    "options": [
+      {
+        "id": "solid-iron-grey",
+        "name": {"en": "Solid Iron Gray / Glass Sparkle Black", "zh": "铁灰 / 闪亮黑"},
+        "hex": "#5f6b72",
+        "press": true
+      },
+      {
+        "id": "pearl-brilliant-white",
+        "name": {"en": "Pearl Brilliant White / Metallic Matte Stellar Blue", "zh": "珍珠亮白 / 哑光星蓝"},
+        "hex": "#e8edf0",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "sportbike", "tach": 16, "accent": "#ffd086"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 295,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 490,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.56,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.49]
+    },
+    "gas": 1.22,
+    "inertia": 0.13,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.75, "dimensions": [70, 48.7, 12.5, 0.17]},
+  "traffic": {"value": 138, "rankBands": [[5, 1.2], [null, 0.65]]},
+  "notes": {"spec": ["GSX-R750"]}
+}

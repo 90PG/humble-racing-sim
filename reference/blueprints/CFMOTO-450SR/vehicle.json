@@ -1,0 +1,109 @@
+{
+  "id": "cf450sr",
+  "prototype": "春风 450SR（中国版，449.5 cc，38 kW）",
+  "catalog": {"group": "bike", "make": "cfmoto", "body": "bike", "engine": "na"},
+  "zh": {"name": "春风 450SR（2022）", "tag": "春风 450SR（2022）", "aliases": "春风 450R 仿赛 摩托车"},
+  "en": {
+    "name": "CFMOTO 450SR (2022)",
+    "tag": "CFMOTO 450SR (2022)",
+    "aliases": "CFMOTO CF Moto 450R 450SR sportbike motorcycle"
+  },
+  "bike": {
+    "length": 1.99,
+    "width": 0.715,
+    "height": 1.165,
+    "base": 1.365,
+    "seat": 0.795,
+    "clearance": 0.14,
+    "kerb": 170,
+    "lean": 51,
+    "rate": 11.7,
+    "sport": true,
+    "barY": 0.91,
+    "singleFrontDisc": true
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 2,
+    "mass": 245,
+    "brakeForce": 3675,
+    "cgHeight": 0.56,
+    "maxSteer": 0.49,
+    "wdF": 0.515,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 43959,
+    "caliperColor": 3948871,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": false,
+    "suspK": 16800,
+    "suspD": 1020,
+    "travel": 0.12,
+    "pedalRate": 9,
+    "shiftTime": 0.14,
+    "idleRpm": 1300,
+    "reverseRatio": 0,
+    "gears": [2.929, 2.056, 1.619, 1.333, 1.154, 1.037],
+    "final": 5.9420714285714284,
+    "name": "春风 450SR（2022）",
+    "tag": "春风 450SR（2022）",
+    "maxRpm": 11500,
+    "redline": 11000,
+    "shiftUp": 10400,
+    "shiftDn": 4200,
+    "launchRpm": 7250,
+    "torqueCurve": [
+      [1300, 13],
+      [3200, 28],
+      [5200, 35],
+      [6800, 38],
+      [7750, 40],
+      [9000, 39.1],
+      [9500, 38.197],
+      [10500, 33.2],
+      [11500, 24]
+    ],
+    "topSpeed": 52.77777777777778,
+    "aeroDrag": 0.000155
+  },
+  "paint": {
+    "source": "https://cn.cfmoto.com/motorcycles/450SR",
+    "options": [
+      {
+        "id": "starlight-white",
+        "name": {"en": "Starlight White", "zh": "星光白"},
+        "hex": "#e5ebef",
+        "press": true
+      },
+      {"id": "zircon-black", "name": {"en": "Zircon Black", "zh": "锆石黑"}, "hex": "#25292e", "press": false}
+    ]
+  },
+  "instruments": {"layout": "inverse", "tach": 12, "accent": "#65f0eb"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0, 270], 1, 0]],
+    "body": 176,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 282,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.68,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.385]
+    },
+    "gas": 1.22,
+    "inertia": 0.19,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.4495, "dimensions": [72, 55.2, 11.5, 0.205]},
+  "traffic": {"value": 66, "rankBands": [[null, [1, 1, 1.45]]]}
+}

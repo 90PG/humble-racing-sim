@@ -1,0 +1,115 @@
+{
+  "id": "fit20",
+  "prototype": "本田 Fit 1.5 HOME（5BA-GS4 2022 日规，L15Z 1.5L 自吸，CVT，118 PS）",
+  "catalog": {"group": "daily", "make": "honda", "body": "hatch", "engine": "na"},
+  "zh": {
+    "aliases": "本田 Honda Fit 飞度 四代 GS GS4 HOME L15Z 1.5L 自吸 掀背 无级变速 CVT",
+    "name": "本田 Fit 1.5 HOME（GS4，2022）",
+    "tag": "本田 Fit 1.5 HOME（GS4，2022）"
+  },
+  "en": {
+    "aliases": "Honda Fit Jazz 4th fourth GS GS4 HOME L15Z 1.5L NA hatch automatic CVT",
+    "name": "Honda Fit 1.5 HOME (GS4, 2022)",
+    "tag": "Honda Fit 1.5 HOME (GS4, 2022)"
+  },
+  "spec": {
+    "name": "本田 Fit 1.5 HOME（GS4，2022）",
+    "tag": "本田 Fit 1.5 HOME（GS4，2022）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.53,
+    "bodyLength": 3.995,
+    "mass": 1090,
+    "brakeForce": 17200,
+    "cgHeight": 0.49,
+    "maxSteer": 0.58,
+    "wdF": 0.615,
+    "bal": 0.05,
+    "tw": 1.48,
+    "axleTracks": [1.485, 1.475],
+    "rollF": 0.585,
+    "maxRpm": 7100,
+    "redline": 6850,
+    "idleRpm": 800,
+    "launchRpm": 2500,
+    "pedalRate": 10,
+    "gears": [2.526],
+    "final": 4.992,
+    "cvt": {"min": 0.408, "reverseMax": 2.706, "reverseMin": 1.466, "cruiseRpm": 1250, "powerRpm": 6600},
+    "torqueCurve": [[800, 110], [1800, 125], [3200, 136], [4300, 142], [5400, 138], [6600, 125.6], [7100, 105]],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00029,
+    "suspK": 30200,
+    "suspD": 2980,
+    "travel": 0.142
+  },
+  "paint": {
+    "source": "https://www.honda.co.jp/FIT/",
+    "options": [
+      {"id": "fjord-mist", "name": {"en": "Fjord Mist", "zh": "峡湾雾蓝"}, "hex": "#4a7d99", "press": true},
+      {
+        "id": "platinum-white",
+        "name": {"en": "Platinum White Pearl", "zh": "铂金白珍珠"},
+        "hex": "#eeeae2",
+        "press": false
+      },
+      {
+        "id": "crystal-black",
+        "name": {"en": "Crystal Black Pearl", "zh": "水晶黑珍珠"},
+        "hex": "#24272b",
+        "press": false
+      },
+      {
+        "id": "luna-silver",
+        "name": {"en": "Luna Silver Metallic", "zh": "月亮银"},
+        "hex": "#b9c1c6",
+        "press": false
+      },
+      {
+        "id": "meteoroid-gray",
+        "name": {"en": "Meteoroid Gray Metallic", "zh": "流星灰"},
+        "hex": "#697278",
+        "press": false
+      },
+      {
+        "id": "premium-crystal-red",
+        "name": {"en": "Premium Crystal Red Metallic", "zh": "高级水晶红"},
+        "hex": "#a83c3c",
+        "press": false
+      },
+      {"id": "seaside-blue", "name": {"en": "Seaside Blue", "zh": "海滨蓝"}, "hex": "#548aa1", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#a7d8c8",
+    "ink": "#f4faf8",
+    "needle": "#1f8f74",
+    "start": -126
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 263,
+    "resonance": 868,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.21,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.03, "collector": 1.01, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.496, "dimensions": [73, 89.4, 10.6, 0.28]},
+  "traffic": {"value": 30},
+  "notes": {
+    "spec": ["原型参考：Honda Fit 1.5 HOME（5BA-GS4，2022）。单一 D 位，变速范围按汽油 FF 列。", "HOME 车身搭配同代日规汽油 RS 的 16 英寸轮组和轮胎。"]
+  }
+}

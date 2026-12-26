@@ -1,0 +1,155 @@
+{
+  "id": "e60535d",
+  "prototype": "宝马 535d（E60 LCI 2007，M57 双涡轮柴油，286 PS）",
+  "catalog": {"group": "daily", "make": "bmw", "body": "sedan", "engine": "turbo"},
+  "zh": {"name": "宝马 535d（E60 LCI，2007）", "tag": "宝马 535d（E60 LCI，2007）", "aliases": "宝马5系 柴油"},
+  "en": {
+    "name": "BMW 535d (E60 LCI, 2007)",
+    "tag": "BMW 535d (E60 LCI, 2007)",
+    "aliases": "BMW535d 5 Series M57D30"
+  },
+  "spec": {
+    "name": "宝马 535d（E60 LCI，2007）",
+    "tag": "宝马 535d（E60 LCI，2007）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6515828,
+    "rideLift": 0,
+    "wheelbase": 2.888,
+    "bodyLength": 4.841,
+    "mass": 1660,
+    "cgHeight": 0.54,
+    "tw": 1.5695,
+    "axleTracks": [1.558, 1.581],
+    "wdF": 0.526,
+    "rollF": 0.54,
+    "bal": 0.04,
+    "maxSteer": 0.61,
+    "brakeForce": 24400,
+    "maxRpm": 5100,
+    "redline": 4900,
+    "shiftUp": 4640,
+    "shiftDn": 2100,
+    "idleRpm": 750,
+    "launchRpm": 1960,
+    "pedalRate": 7,
+    "shiftTime": 0.21,
+    "gears": [4.171, 2.34, 1.521, 1.143, 0.867, 0.691],
+    "final": 2.65,
+    "boostRate": 5,
+    "torqueCurve": [
+      [750, 196],
+      [1200, 407],
+      [1750, 580],
+      [2250, 580],
+      [3000, 554],
+      [3800, 505],
+      [4400, 456.527],
+      [4650, 418],
+      [4900, 358],
+      [5100, 290]
+    ],
+    "topSpeed": 69.44444444444444,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000304,
+    "suspK": 43400,
+    "suspD": 4260,
+    "travel": 0.156
+  },
+  "paint": {
+    "source": "https://www.press.bmwgroup.com/global/article/detail/T0017664EN/the-new-bmw-5-series",
+    "options": [
+      {
+        "id": "deep-sea-blue",
+        "name": {"en": "Deep Sea Blue Metallic", "zh": "深海蓝"},
+        "hex": "#34526a",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "silver-grey",
+        "name": {"en": "Silver Grey Metallic", "zh": "银灰"},
+        "hex": "#a9b4b8",
+        "press": false
+      },
+      {
+        "id": "platinum-grey",
+        "name": {"en": "Platinum Grey Metallic", "zh": "铂金灰"},
+        "hex": "#747d83",
+        "press": false
+      },
+      {
+        "id": "space-grey",
+        "name": {"en": "Space Grey Metallic", "zh": "太空灰"},
+        "hex": "#778692",
+        "press": false
+      },
+      {
+        "id": "mystic-blue",
+        "name": {"en": "Mystic Blue Metallic", "zh": "神秘蓝"},
+        "hex": "#293c50",
+        "press": false
+      },
+      {
+        "id": "monaco-blue",
+        "name": {"en": "Monaco Blue Metallic", "zh": "摩纳哥蓝"},
+        "hex": "#315779",
+        "press": false
+      },
+      {
+        "id": "chiaretto-red",
+        "name": {"en": "Chiaretto Red Metallic", "zh": "浅红酒红"},
+        "hex": "#823943",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 6,
+    "accent": "#ff964f",
+    "ink": "#ffb471",
+    "needle": "#ff9255",
+    "flip": true,
+    "start": -122
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 1.35,
+    "banks": [[[0, 120, 240, 360, 480, 600], 1, 0]],
+    "body": 108,
+    "resonance": 184,
+    "mechanical": 0.064,
+    "gas": 1.21,
+    "inertia": 0.435,
+    "diesel": true,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.42,
+      "collector": 1.26,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1140
+    },
+    "turbo": {"spool": [1150, 2250], "time": 0.34, "pitch": [290, 860], "gain": 0.024, "airGain": 0.042, "release": 0}
+  },
+  "engineLab": {"litres": 2.993, "dimensions": [84, 90, 16.5, 0.41]},
+  "wing": {"seat": 1.059, "span": 0.82, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 31}
+}

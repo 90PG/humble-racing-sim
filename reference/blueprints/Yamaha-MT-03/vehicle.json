@@ -1,0 +1,100 @@
+{
+  "id": "mt03",
+  "prototype": "雅马哈 MT-03 ABS（8BL-RH25J，321 cc 直列双缸）",
+  "catalog": {"group": "bike", "make": "yamaha", "body": "bike", "engine": "na"},
+  "zh": {"name": "雅马哈 MT-03 ABS", "tag": "雅马哈 MT-03 ABS", "aliases": "轻型 街车 naked 摩托车 motorcycle"},
+  "en": {"name": "Yamaha MT-03 ABS", "tag": "Yamaha MT-03 ABS", "aliases": "轻型 街车 naked 摩托车 motorcycle"},
+  "bike": {
+    "length": 2.09,
+    "width": 0.755,
+    "height": 1.075,
+    "base": 1.38,
+    "seat": 0.78,
+    "clearance": 0.16,
+    "kerb": 166,
+    "lean": 46,
+    "rate": 10.5,
+    "singleFrontDisc": true
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 2,
+    "mass": 241,
+    "brakeForce": 3254,
+    "cgHeight": 0.6,
+    "maxSteer": 0.59,
+    "wdF": 0.5,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 3704818,
+    "caliperColor": 11635796,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": false,
+    "suspK": 14900,
+    "suspD": 985,
+    "travel": 0.13,
+    "pedalRate": 9,
+    "shiftTime": 0.14,
+    "idleRpm": 1300,
+    "reverseRatio": 0,
+    "gears": [2.5, 1.823, 1.347, 1.086, 0.92, 0.8],
+    "final": 9.347826086956522,
+    "name": "雅马哈 MT-03 ABS",
+    "tag": "雅马哈 MT-03 ABS",
+    "maxRpm": 12700,
+    "redline": 12200,
+    "shiftUp": 11700,
+    "shiftDn": 4700,
+    "launchRpm": 5000,
+    "torqueCurve": [[1300, 10], [3500, 19], [5500, 23], [7500, 26], [9000, 30], [10750, 27.537], [11600, 24.6], [12700, 17]],
+    "topSpeed": 49.166666666666664,
+    "aeroDrag": 0.000194
+  },
+  "paint": {
+    "source": "https://www.yamaha-motor.co.jp/mc/lineup/mt-25/color.html",
+    "options": [
+      {"id": "red-solid-h", "name": {"en": "Red Solid H", "zh": "纯红 H"}, "hex": "#c92d32", "press": true},
+      {
+        "id": "matte-light-grey",
+        "name": {"en": "Matte Light Grey Metallic 4", "zh": "哑光浅灰金属 4"},
+        "hex": "#a5afb4",
+        "press": false
+      },
+      {
+        "id": "matte-dark-grey",
+        "name": {"en": "Matte Dark Grey Metallic 8", "zh": "哑光深灰金属 8"},
+        "hex": "#162b58",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "inverse", "tach": 14, "accent": "#c6f4ff"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0, 180], 1, 0]],
+    "body": 176,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 282,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.68,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.59]
+    },
+    "gas": 1.22,
+    "inertia": 0.19,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.32, "dimensions": [68, 44.1, 11.2, 0.2]},
+  "traffic": {"value": 57, "rankBands": [[null, [1, 1, 1.6]]]},
+  "notes": {"spec": ["MT-03 ABS"]}
+}

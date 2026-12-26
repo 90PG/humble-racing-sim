@@ -1,0 +1,95 @@
+{
+  "id": "sv650",
+  "prototype": "铃木 SV650 ABS（2025，645 cc V 型双缸）",
+  "catalog": {"group": "bike", "make": "suzuki", "body": "bike", "engine": "na"},
+  "zh": {"name": "铃木 SV650 ABS（2025）", "tag": "铃木 SV650 ABS（2025）", "aliases": "街车 双缸 naked 摩托车 motorcycle"},
+  "en": {
+    "name": "Suzuki SV650 ABS (2025)",
+    "tag": "Suzuki SV650 ABS (2025)",
+    "aliases": "街车 双缸 naked 摩托车 motorcycle"
+  },
+  "bike": {
+    "length": 2.14,
+    "width": 0.76,
+    "height": 1.09,
+    "base": 1.445,
+    "seat": 0.785,
+    "clearance": 0.135,
+    "kerb": 198,
+    "lean": 48
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 2,
+    "mass": 273,
+    "brakeForce": 3686,
+    "cgHeight": 0.625,
+    "maxSteer": 0.59,
+    "wdF": 0.49,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 2370354,
+    "caliperColor": 11635796,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": false,
+    "suspK": 16500,
+    "suspD": 1070,
+    "travel": 0.13,
+    "pedalRate": 9,
+    "shiftTime": 0.14,
+    "idleRpm": 1300,
+    "reverseRatio": 0,
+    "gears": [2.461, 1.777, 1.38, 1.125, 0.961, 0.851],
+    "final": 6.4032,
+    "name": "铃木 SV650 ABS（2025）",
+    "tag": "铃木 SV650 ABS（2025）",
+    "maxRpm": 10700,
+    "redline": 10200,
+    "shiftUp": 9650,
+    "shiftDn": 4000,
+    "launchRpm": 3900,
+    "torqueCurve": [[1300, 28], [3000, 48], [5000, 56], [8100, 64], [8500, 62], [9750, 51], [10700, 38]],
+    "topSpeed": 56.94444444444444,
+    "aeroDrag": 0.000223
+  },
+  "paint": {
+    "source": "https://suzukicycles.com/street/2025/sv650-abs",
+    "options": [
+      {
+        "id": "pearl-matte-shadow-green",
+        "name": {"en": "Pearl Matte Shadow Green / Metallic Matte Black No.2", "zh": "珍珠哑光暗影绿 / 哑光黑 2 号"},
+        "hex": "#467168",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {"layout": "lcd", "tach": 12, "accent": "#c9d8bc"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0, 270], 1, 0]],
+    "body": 176,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 282,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.68,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.72]
+    },
+    "gas": 1.22,
+    "inertia": 0.19,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.645, "dimensions": [81, 62.6, 11.2, 0.21]},
+  "traffic": {"value": 74, "rankBands": [[null, [0.95, 0.95, 1.55]]]},
+  "notes": {"spec": ["SV650 ABS"]}
+}

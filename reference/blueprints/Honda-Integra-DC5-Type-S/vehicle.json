@@ -1,0 +1,163 @@
+{
+  "id": "dc5s",
+  "prototype": "本田 Integra Type S（ABA-DC5 2004 日规，K20A，160 PS，5MT）",
+  "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "dc5",
+    "rank": 2,
+    "badge": "Type S",
+    "year": 2004,
+    "gearbox": "5MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "本田 Integra Type S（DC5，2004）",
+    "tag": "本田 Integra Type S（DC5，2004）",
+    "badge": "Type S",
+    "aliases": "型格 英特格拉 日规 后期 後期 改款"
+  },
+  "en": {
+    "name": "Honda Integra Type S (DC5, 2004)",
+    "tag": "Honda Integra Type S (DC5, 2004)",
+    "badge": "Type S",
+    "aliases": "Honda Integra Type S TypeS DC5S JDM facelift 2005 2006"
+  },
+  "spec": {
+    "name": "本田 Integra Type S（DC5，2004）",
+    "tag": "本田 Integra Type S（DC5，2004）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 9212823,
+    "rideLift": 0,
+    "wheelbase": 2.57,
+    "bodyLength": 4.385,
+    "mass": 1200,
+    "cgHeight": 0.495,
+    "tw": 1.485,
+    "axleTracks": [1.485, 1.485],
+    "wdF": 0.62,
+    "rollF": 0.56,
+    "bal": 0.07,
+    "maxSteer": 0.576,
+    "brakeForce": 17900,
+    "maxRpm": 7000,
+    "redline": 6800,
+    "shiftUp": 6700,
+    "shiftDn": 3150,
+    "idleRpm": 750,
+    "launchRpm": 4200,
+    "launchInFirstOnly": true,
+    "pedalRate": 11,
+    "shiftTime": 0.22,
+    "gears": [3.266, 1.88, 1.212, 0.921, 0.738],
+    "final": 4.388,
+    "reverseRatio": 15.722204,
+    "torqueCurve": [
+      [750, 128],
+      [1000, 138],
+      [1500, 148],
+      [2000, 162],
+      [2400, 168],
+      [2800, 179],
+      [3200, 185],
+      [3600, 189],
+      [4000, 191],
+      [4500, 189],
+      [5000, 186],
+      [5500, 183],
+      [6000, 180],
+      [6250, 177],
+      [6500, 173.359],
+      [6800, 161],
+      [7000, 140]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000304,
+    "suspK": 42100,
+    "suspD": 3350,
+    "travel": 0.129,
+    "rearTravel": 0.137,
+    "steerRate": 23
+  },
+  "paint": {
+    "source": "https://global.honda/jp/news/2004/4040916-integra.html",
+    "options": [
+      {
+        "id": "blaze-orange",
+        "name": {"en": "Blaze Orange Metallic", "zh": "烈焰橙金属色"},
+        "hex": "#cc6936",
+        "press": true
+      },
+      {
+        "id": "jade-green",
+        "name": {"en": "Jade Green Metallic", "zh": "翡翠绿金属色"},
+        "hex": "#567472",
+        "press": false
+      },
+      {
+        "id": "magnesium",
+        "name": {"en": "Magnesium Metallic", "zh": "镁灰金属色"},
+        "hex": "#666a6c",
+        "press": false
+      },
+      {
+        "id": "premium-white",
+        "name": {"en": "Premium White Pearl", "zh": "高级珍珠白"},
+        "hex": "#f4f2eb",
+        "press": false
+      },
+      {"id": "milano-red", "name": {"en": "Milano Red", "zh": "米兰红"}, "hex": "#b63132", "press": false},
+      {
+        "id": "nighthawk-black",
+        "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
+        "hex": "#24272b",
+        "press": false
+      },
+      {
+        "id": "satin-silver",
+        "name": {"en": "Satin Silver Metallic", "zh": "缎面银"},
+        "hex": "#b7c0c5",
+        "press": false
+      },
+      {"id": "vivid-blue", "name": {"en": "Vivid Blue Pearl", "zh": "鲜蓝珍珠"}, "hex": "#23569a", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#e85136",
+    "needle": "#ce3036",
+    "ring": "steel",
+    "dialFace": "#e7e6e1"
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 218,
+    "resonance": 768,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.232,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.14, "collector": 1.02, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [86, 86, 9.8, 0.3]},
+  "wing": {"seat": 0.997, "span": 0.765, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "traffic": {"value": 174},
+  "notes": {
+    "spec": [
+      "日规 ABA-DC5 Type S，带空调、无天窗，普通开式前差速器。",
+      "https://www.honda.co.jp/auto-archive/integra/3door/2006/grade-data/",
+      "手册 30S6M621 第 77 页。起步滑磨仅用于一挡，升二挡后约 3857 rpm。",
+      "峰值取自 Type S 规格表。中段按相同额定参数的 iS 曲线 am_it0107055 估算。",
+      "Type S 专用底盘，保留后悬较长的压缩行程。弹簧、阻尼、重心、转向及风阻为模拟值。"
+    ]
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "id": "e82135i",
+  "prototype": "宝马 135i（E82 2007，N54 双涡轮直六，306 PS）",
+  "catalog": {"group": "race", "make": "bmw", "body": "coupe", "engine": "turbo"},
+  "zh": {"name": "宝马 135i（E82，2007）", "tag": "宝马 135i（E82，2007）", "aliases": "宝马1系 双门"},
+  "en": {"name": "BMW 135i (E82, 2007)", "tag": "BMW 135i (E82, 2007)", "aliases": "BMW135i 1 Series N54B30"},
+  "spec": {
+    "name": "宝马 135i（E82，2007）",
+    "tag": "宝马 135i（E82，2007）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 4213597,
+    "rideLift": 0,
+    "wheelbase": 2.66,
+    "bodyLength": 4.36,
+    "mass": 1485,
+    "cgHeight": 0.5,
+    "tw": 1.4835,
+    "axleTracks": [1.47, 1.497],
+    "wdF": 0.521,
+    "rollF": 0.52,
+    "bal": 0.04,
+    "maxSteer": 0.6,
+    "brakeForce": 23500,
+    "maxRpm": 7100,
+    "redline": 6950,
+    "shiftUp": 6600,
+    "shiftDn": 2900,
+    "idleRpm": 750,
+    "launchRpm": 2700,
+    "pedalRate": 10,
+    "shiftTime": 0.205,
+    "gears": [4.055, 2.396, 1.582, 1.192, 1, 0.872],
+    "final": 3.08,
+    "reverseRatio": 11.32516,
+    "boostRate": 8,
+    "torqueCurve": [
+      [750, 202],
+      [1100, 334],
+      [1300, 400],
+      [5000, 400],
+      [5500, 384],
+      [5800, 370.55],
+      [6350, 333],
+      [6950, 281],
+      [7100, 246]
+    ],
+    "topSpeed": 69.44444444444444,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000319,
+    "suspK": 53600,
+    "suspD": 4400,
+    "travel": 0.13
+  },
+  "paint": {
+    "source": "https://www.press.bmwgroup.com/global/article/detail/T0017974EN/the-new-bmw-1-series-coupe",
+    "options": [
+      {
+        "id": "sedona-red",
+        "name": {"en": "Sedona Red Metallic", "zh": "塞多纳红"},
+        "hex": "#b63829",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "black-sapphire",
+        "name": {"en": "Black Sapphire Metallic", "zh": "蓝宝石黑"},
+        "hex": "#20242a",
+        "press": false
+      },
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "space-grey",
+        "name": {"en": "Space Grey Metallic", "zh": "太空灰"},
+        "hex": "#778692",
+        "press": false
+      },
+      {
+        "id": "montego-blue",
+        "name": {"en": "Montego Blue Metallic", "zh": "蒙特哥蓝"},
+        "hex": "#34526a",
+        "press": false
+      },
+      {
+        "id": "monaco-blue",
+        "name": {"en": "Monaco Blue Metallic", "zh": "摩纳哥蓝"},
+        "hex": "#315779",
+        "press": false
+      },
+      {
+        "id": "vermilion-red",
+        "name": {"en": "Vermilion Red Metallic", "zh": "朱砂红"},
+        "hex": "#a83b37",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 280,
+    "tach": 8,
+    "accent": "#ff9150",
+    "ink": "#ffb16b",
+    "ring": "steel",
+    "flip": true,
+    "start": -125
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 172,
+    "resonance": 392,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.335,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.32,
+      "collector": 1.02,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710,
+      "bankB": 1.365,
+      "crossoverMix": 0.5
+    },
+    "turbo": {
+      "spool": [1300, 2990],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 2.979, "dimensions": [84, 89.6, 10.2, 0.33]},
+  "wing": {"seat": 1.02, "span": 0.775, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 43}
+}

@@ -2,11 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {CAR_ORDER,GameContext,resolveSettings,settingsForSave} from '../src/js/application/runtime.mjs';
+import {vehicleField,CAR_ORDER,GameContext,resolveSettings,settingsForSave} from '../src/js/application/runtime.mjs';
 
 const {CAR_SPECS}=new GameContext().simulation;
 const hud=file=>readFileSync(new URL('../src/js/presentation/hud/'+file,import.meta.url),'utf8');
 const instruments=hud('521-nz-instruments.js');
+function loadInstruments(){
+  return vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})',
+    {RallyRuntime:{vehicleField}});
+}
 
 test('dashboard choice survives a lesson save and falls back for old or invalid preferences',()=>{
   for(const value of [undefined,true,'custom','constructor']){
@@ -21,7 +25,7 @@ test('dashboard choice survives a lesson save and falls back for old or invalid 
 });
 
 test('every playable vehicle has valid full and compact scales and all three live readings',()=>{
-  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  const {faces,draw}=loadInstruments();
   for(const id of CAR_ORDER){
     const face=faces[id],spec=CAR_SPECS[id];
     assert.ok(face,id);
@@ -37,7 +41,7 @@ test('every playable vehicle has valid full and compact scales and all three liv
 });
 
 test('JDM DC5 clusters keep their bottom-zero dials and face colours at both HUD sizes',()=>{
-  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  const {faces,draw}=loadInstruments();
   for(const [id,colour,rpm] of [['dc5','#d2d4de',9000],['dc5fl','#f3ecdc',9000],['dc5s','#e7e6e1',8000]])for(const compact of [false,true]){
     assert.equal(faces[id].layout,'twin');
     const svg=draw(faces[id],CAR_SPECS[id],compact);
@@ -49,7 +53,7 @@ test('JDM DC5 clusters keep their bottom-zero dials and face colours at both HUD
 });
 
 test('FL5 +R keeps its 8000 rpm bar and 7000 rpm red zone at both HUD sizes',()=>{
-  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  const {faces,draw}=loadInstruments();
   for(const compact of [false,true]){
     const svg=draw(faces.fl5,CAR_SPECS.fl5,compact);
     assert.match(svg,/data-reading="rpmArc" data-max="8000"/);
@@ -59,7 +63,7 @@ test('FL5 +R keeps its 8000 rpm bar and 7000 rpm red zone at both HUD sizes',()=
 });
 
 test('ND fabric and RF models use the local speedometer and the central tach starts vertically',()=>{
-  const {faces,draw}=vm.runInNewContext(instruments+'\n;({faces:VEHICLE_FACES,draw:vehicleInstrumentFace})');
+  const {faces,draw}=loadInstruments();
   const ids=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf'];
   assert.equal(new Set(ids.map(id=>faces[id])).size,ids.length);
   for(const id of ids){
@@ -87,7 +91,7 @@ test('shared HUD converts reverse, neutral, electric drive and 5-digit engine sp
 });
 
 test('G ball shows felt load, braking moves it forward and cornering moves it outwards',()=>{
-  const create=vm.runInNewContext(instruments+'\ncreateGForceDial',{hudCls(){}});
+  const create=vm.runInNewContext(instruments+'\ncreateGForceDial',{RallyRuntime:{vehicleField},hudCls(){}});
   let position;
   const dial=create({querySelector:id=>({
     setAttribute(_,value){if(id==='#g-dot')position=value.match(/-?[\d.]+/g).map(Number)},

@@ -1,0 +1,144 @@
+{
+  "id": "majesta04",
+  "prototype": "丰田 Crown Majesta C-type（UZS186，2004 日规前期，3UZ-FE 4.3L V8，6AT）",
+  "catalog": {"group": "daily", "make": "toyota", "body": "sedan", "engine": "na"},
+  "zh": {
+    "aliases": "丰田皇冠 皇冠 马杰斯塔 186皇冠",
+    "name": "丰田 Crown Majesta C-type（UZS186，2004）",
+    "tag": "丰田 Crown Majesta C-type（UZS186，2004）"
+  },
+  "en": {
+    "aliases": "Toyota Crown Majesta 186 Majesta186 UZS186 S180 3UZ-FE",
+    "name": "Toyota Crown Majesta C-type (UZS186, 2004)",
+    "tag": "Toyota Crown Majesta C-type (UZS186, 2004)"
+  },
+  "spec": {
+    "name": "丰田 Crown Majesta C-type（UZS186，2004）",
+    "tag": "丰田 Crown Majesta C-type（UZS186，2004）",
+    "cyl": 8,
+    "drive": "rwd",
+    "caliperColor": 8752017,
+    "rideLift": 0,
+    "wheelbase": 2.85,
+    "bodyLength": 4.95,
+    "mass": 1690,
+    "brakeForce": 27900,
+    "cgHeight": 0.52,
+    "maxSteer": 0.57,
+    "wdF": 0.54,
+    "bal": 0.04,
+    "tw": 1.535,
+    "axleTracks": [1.535, 1.535],
+    "rollF": 0.56,
+    "maxRpm": 6200,
+    "redline": 6000,
+    "shiftUp": 5800,
+    "shiftDn": 1900,
+    "idleRpm": 650,
+    "launchRpm": 1700,
+    "pedalRate": 10,
+    "shiftTime": 0.2,
+    "gears": [3.538, 2.06, 1.404, 1, 0.713, 0.582],
+    "final": 3.615,
+    "reverseRatio": 10.667865,
+    "torqueCurve": [
+      [650, 220],
+      [1200, 330],
+      [2000, 410],
+      [3400, 430],
+      [4400, 413],
+      [5200, 375],
+      [5600, 351.18],
+      [5800, 336],
+      [6200, 300]
+    ],
+    "topSpeed": 69.44444444444444,
+    "aeroDownforce": 3.5e-05,
+    "aeroDrag": 0.00027,
+    "suspK": 42000,
+    "suspD": 3950,
+    "travel": 0.15
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/toyota/crown_majesta/F004/M001G001/",
+    "options": [
+      {
+        "id": "silver-metallic",
+        "name": {"en": "Silver Metallic", "zh": "金属银"},
+        "hex": "#bfc3c4",
+        "press": true
+      },
+      {
+        "id": "crown-pearl",
+        "name": {"en": "White Pearl Crystal Shine", "zh": "珍珠白"},
+        "hex": "#eceae4",
+        "press": false
+      },
+      {"id": "precious-black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#101114", "press": false},
+      {"id": "deep-red", "name": {"en": "Blackish Red Mica", "zh": "黑红云母"}, "hex": "#491d2c", "press": false},
+      {"id": "dark-blue", "name": {"en": "Dark Blue Mica", "zh": "深蓝云母"}, "hex": "#25334b", "press": false},
+      {
+        "id": "olive",
+        "name": {"en": "Olive Mica Metallic", "zh": "橄榄绿云母金属漆"},
+        "hex": "#676b5b",
+        "press": false
+      },
+      {
+        "id": "premium-silver",
+        "name": {"en": "Premium Silver Pearl", "zh": "高级珍珠银"},
+        "hex": "#d4d2cb",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#9edbff",
+    "needle": "#f4fcff",
+    "ink": "#d1f1ff",
+    "flip": true,
+    "start": -120,
+    "ring": "steel"
+  },
+  "sound": {
+    "labLevel": 0.145,
+    "bus": 0.45,
+    "drive": 2.85,
+    "jitter": 0.54,
+    "banks": [[[0, 180, 450, 630], 1, 0], [[90, 270, 360, 540], 0.72, 0]],
+    "body": 128,
+    "bodyGain": [4.1, 1.65],
+    "resonance": 292,
+    "resonanceGain": 1.24,
+    "mechanical": 0.021,
+    "muffleScale": 0.82,
+    "exhaust": {
+      "bank": 1.46,
+      "bankB": 1.5,
+      "collector": 1.22,
+      "refl": 0.44,
+      "damp": 0.58,
+      "muffler": [0.46, 0.31, 0.18],
+      "crossoverMix": 0.5,
+      "tailpipes": [1.32, 1.4],
+      "pipeMix": 0.78
+    },
+    "gas": 1.2,
+    "inertia": 0.46
+  },
+  "engineLab": {"litres": 4.292},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 561, "y": 335, "depth": 2605, "rx": 70, "ry": 42, "style": "round"},
+      {"x": -561, "y": 335, "depth": 2605, "rx": 70, "ry": 42, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 45},
+  "notes": {
+    "spec": ["2004 日规 UZS186 C-type 后驱。尺寸与动力按 Toyota 目录，胎规按普利司通，悬架为估值。"],
+    "sound": ["UZS186 3UZ-FE，双排气、低机械噪声的自然吸气 V8 合成标定。"]
+  }
+}

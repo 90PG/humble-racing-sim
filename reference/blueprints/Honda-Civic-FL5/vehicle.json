@@ -1,0 +1,143 @@
+{
+  "id": "fl5",
+  "prototype": "本田思域 Type R（FL5 2022 日规，K20C 2.0T VTEC TURBO，6MT，330 PS）",
+  "catalog": {"group": "street", "make": "honda", "body": "hatch", "engine": "turbo"},
+  "zh": {
+    "name": "本田思域 Type R（FL5，2022）",
+    "tag": "本田思域 Type R（FL5，2022）",
+    "aliases": "本田 思域 十一代思域 FL5R 6BA-FL5 K20C 五门掀背 日规"
+  },
+  "en": {
+    "name": "Honda Civic Type R (FL5, 2022)",
+    "tag": "Honda Civic Type R (FL5, 2022)",
+    "aliases": "Honda Civic TypeR FL5R FL5TypeR CivicTypeR 11th Gen K20C K20C1 VTEC Turbo JDM 6MT"
+  },
+  "spec": {
+    "name": "本田思域 Type R（FL5，2022）",
+    "tag": "本田思域 Type R（FL5，2022）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 13509161,
+    "rideLift": 0,
+    "caliperArc": [[-1.5707963267948966, 0.55], [1.5707963267948966, 0.36]],
+    "wheelbase": 2.735,
+    "bodyLength": 4.595,
+    "bodyCenterZ": 0.01,
+    "mass": 1430,
+    "cgHeight": 0.49,
+    "tw": 1.62,
+    "axleTracks": [1.625, 1.615],
+    "wdF": 0.6223776223776224,
+    "rollF": 0.56,
+    "bal": 0.055,
+    "maxSteer": 0.555,
+    "brakeForce": 23800,
+    "maxRpm": 7200,
+    "redline": 7000,
+    "shiftUp": 6870,
+    "shiftDn": 3000,
+    "idleRpm": 800,
+    "launchRpm": 3500,
+    "pedalRate": 11,
+    "shiftTime": 0.155,
+    "gears": [3.625, 2.115, 1.529, 1.125, 0.911, 0.734],
+    "final": 3.842,
+    "reverseRatio": 14.434394000000001,
+    "boostRate": 8,
+    "diff": {"front": {"preload": 20, "lock": 0.26, "coast": 0.11}},
+    "torqueCurve": [
+      [800, 139],
+      [1000, 194],
+      [1500, 240],
+      [2000, 283],
+      [2600, 420],
+      [4000, 420],
+      [4500, 404],
+      [5000, 393],
+      [5500, 381],
+      [6000, 372],
+      [6500, 356.577],
+      [7000, 310],
+      [7200, 276]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0.000105,
+    "aeroDrag": 0.000325,
+    "suspK": 56200,
+    "suspD": 4150,
+    "travel": 0.115
+  },
+  "paint": {
+    "source": "https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/202209/220901_CIVIC_TYPE_R.pdf#page=8",
+    "options": [
+      {
+        "id": "championship-white",
+        "name": {"en": "Championship White", "zh": "冠军白"},
+        "hex": "#f3efe3",
+        "press": true
+      },
+      {"id": "sonic-gray", "name": {"en": "Sonic Gray Pearl", "zh": "音速灰珍珠"}, "hex": "#929da6", "press": false},
+      {
+        "id": "crystal-black",
+        "name": {"en": "Crystal Black Pearl", "zh": "水晶黑珍珠"},
+        "hex": "#202329",
+        "press": false
+      },
+      {"id": "flame-red", "name": {"en": "Flame Red", "zh": "烈焰红"}, "hex": "#ce2031", "press": false},
+      {
+        "id": "racing-blue",
+        "name": {"en": "Racing Blue Pearl", "zh": "竞速蓝珍珠"},
+        "hex": "#1673c9",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "typeR", "speed": 320, "tach": 8, "accent": "#ff344b", "ink": "#f4f7ff"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 186,
+    "resonance": 506,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.235,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.13,
+      "collector": 1.02,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [1500, 2600],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 1.995, "dimensions": [86, 85.9, 9.8, 0.3]},
+  "wing": {"styles": ["factory", "none"]},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 0, "y": 257, "depth": 2245, "rx": 58, "ry": 58, "style": "round"},
+      {"x": 125, "y": 257, "depth": 2238, "rx": 45.5, "ry": 45.5, "style": "round"},
+      {"x": -125, "y": 257, "depth": 2238, "rx": 45.5, "ry": 45.5, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 68},
+  "notes": {
+    "spec": [
+      "2022.09 6BA-FL5. Honda Fact Book pp. 19, 42, 46–47 and engine plot 059.",
+      "Retain the full torque plateau and the 330 PS peak at 6500 rpm."
+    ]
+  }
+}

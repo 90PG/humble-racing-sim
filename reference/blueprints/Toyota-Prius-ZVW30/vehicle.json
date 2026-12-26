@@ -1,0 +1,115 @@
+{
+  "id": "liftback10",
+  "prototype": "丰田 Prius S（ZVW30 三代，日规 2010 前期型，2ZR-FXE 1.8L 混动）",
+  "catalog": {"group": "ev", "make": "toyota", "body": "hatch", "engine": "hybrid"},
+  "zh": {
+    "aliases": "丰田普锐斯三代 三代普锐斯 第三代普锐斯 混动掀背车",
+    "name": "丰田 Prius S 三代（ZVW30，2010）",
+    "tag": "丰田 Prius S 三代（ZVW30，2010）"
+  },
+  "en": {
+    "aliases": "Toyota Prius Gen3 3rd XW30 ZVW30 hybrid liftback",
+    "name": "Toyota Prius S Gen 3 (ZVW30, 2010)",
+    "tag": "Toyota Prius S Gen 3 (ZVW30, 2010)"
+  },
+  "spec": {
+    "name": "丰田 Prius S 三代（ZVW30，2010）",
+    "tag": "丰田 Prius S 三代（ZVW30，2010）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.7,
+    "bodyLength": 4.46,
+    "mass": 1380,
+    "brakeForce": 17000,
+    "cgHeight": 0.5,
+    "maxSteer": 0.55,
+    "wdF": 0.6,
+    "bal": 0.04,
+    "tw": 1.5225,
+    "axleTracks": [1.525, 1.52],
+    "rollF": 0.6,
+    "maxRpm": 5700,
+    "redline": 5500,
+    "shiftUp": 5200,
+    "shiftDn": 1850,
+    "idleRpm": 800,
+    "launchRpm": 1850,
+    "pedalRate": 12,
+    "shiftTime": 0.04,
+    "gears": [3.6, 2.4, 1.76, 1.36, 1.08, 0.86],
+    "final": 3.267,
+    "reverseRatio": 10,
+    "torqueCurve": [[800, 160], [1850, 208], [3150, 214], [4100, 212], [4900, 195], [5200, 183], [5700, 139]],
+    "topSpeed": 50,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000245,
+    "suspK": 30400,
+    "suspD": 3080,
+    "travel": 0.16
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/TOYOTA__PRIUS/",
+    "options": [
+      {
+        "id": "super-white-ii",
+        "name": {"en": "Super White II", "zh": "超级白 II"},
+        "hex": "#e5e9ed",
+        "press": true
+      },
+      {
+        "id": "white-pearl",
+        "name": {"en": "White Pearl Crystal Shine", "zh": "白珍珠云母"},
+        "hex": "#e9e7dd",
+        "press": false
+      },
+      {
+        "id": "silver-metallic",
+        "name": {"en": "Silver Metallic", "zh": "金属银"},
+        "hex": "#b8c0c5",
+        "press": false
+      },
+      {"id": "grey-metallic", "name": {"en": "Grey Metallic", "zh": "灰色金属"}, "hex": "#6b7378", "press": false},
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#24272a", "press": false},
+      {"id": "red-mica", "name": {"en": "Red Mica Metallic", "zh": "红云母"}, "hex": "#a83a38", "press": false},
+      {"id": "blue-metallic", "name": {"en": "Blue Metallic", "zh": "金属蓝"}, "hex": "#6089a1", "press": false},
+      {
+        "id": "dark-green-mica",
+        "name": {"en": "Dark Green Mica", "zh": "深绿云母"},
+        "hex": "#3d5b50",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "prius", "accent": "#94e9c7"},
+  "sound": {
+    "hybrid": true,
+    "labLevel": 0.088,
+    "bus": 0.43,
+    "drive": 2.65,
+    "jitter": 0.72,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 152,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 285,
+    "resonanceGain": 2.4,
+    "mechanical": 0.019,
+    "muffleScale": 0.58,
+    "exhaust": {
+      "bank": 1.05,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.64,
+      "muffler": [0.32, 0.18, 0.1],
+      "tailpipes": [0.88],
+      "pipeMix": 0.68
+    },
+    "gas": 1.19,
+    "inertia": 0.25,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.8, "dimensions": [80.5, 88.3, 13, 0.44]},
+  "traffic": {"value": 22},
+  "notes": {"spec": ["原型参考：Toyota Prius 2010"]}
+}

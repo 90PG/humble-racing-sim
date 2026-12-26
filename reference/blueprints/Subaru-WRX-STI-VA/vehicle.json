@@ -1,0 +1,157 @@
+{
+  "id": "wrxsti",
+  "prototype": "斯巴鲁 WRX STI Type S（VA 日规 2014 VAB，EJ207 2.0T，6MT，308 PS）",
+  "catalog": {"group": "rally", "make": "subaru", "body": "sedan", "engine": "turbo"},
+  "zh": {
+    "name": "斯巴鲁 WRX STI Type S（VAB，2014）",
+    "tag": "斯巴鲁 WRX STI Type S（VAB，2014）",
+    "aliases": "翼豹 斯巴鲁 日规 拉力轿车"
+  },
+  "en": {
+    "name": "Subaru WRX STI Type S (VAB, 2014)",
+    "tag": "Subaru WRX STI Type S (VAB, 2014)",
+    "aliases": "JDM TypeS STi EJ20"
+  },
+  "spec": {
+    "name": "斯巴鲁 WRX STI Type S（VAB，2014）",
+    "tag": "斯巴鲁 WRX STI Type S（VAB，2014）",
+    "cyl": 4,
+    "drive": "awd",
+    "rideLift": 0,
+    "wheelbase": 2.65,
+    "bodyLength": 4.595,
+    "mass": 1490,
+    "brakeForce": 23700,
+    "cgHeight": 0.49,
+    "maxSteer": 0.6,
+    "wdF": 0.59,
+    "bal": 0.05,
+    "tw": 1.535,
+    "axleTracks": [1.53, 1.54],
+    "rollF": 0.53,
+    "maxRpm": 8100,
+    "redline": 8000,
+    "shiftUp": 7400,
+    "shiftDn": 3900,
+    "idleRpm": 850,
+    "launchRpm": 4300,
+    "pedalRate": 11,
+    "shiftTime": 0.14,
+    "boostRate": 6,
+    "frontDrive": 0.41,
+    "gears": [3.636, 2.375, 1.761, 1.346, 1.062, 0.842],
+    "final": 3.9,
+    "reverseRatio": 13.8255,
+    "diff": {
+      "front": {"preload": 40, "lock": 0.2, "coast": 0.2},
+      "rear": {"preload": 50, "lock": 0.25, "coast": 0.25},
+      "centre": {"preload": 40, "lock": 0.35, "coast": 0.1}
+    },
+    "torqueCurve": [
+      [850, 113],
+      [1800, 176],
+      [2500, 231],
+      [3200, 324],
+      [3800, 401],
+      [4400, 422],
+      [5000, 403],
+      [5600, 379],
+      [6000, 357],
+      [6400, 338.006],
+      [6900, 306],
+      [7400, 271],
+      [8000, 231],
+      [8100, 218]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0.00012,
+    "aeroDrag": 0.000353,
+    "suspK": 51300,
+    "suspD": 4150,
+    "travel": 0.135
+  },
+  "paint": {
+    "source": "https://www.subaru.jp/wrx/sti/",
+    "options": [
+      {"id": "wr-blue", "name": {"en": "WR Blue Pearl", "zh": "WR 蓝珍珠"}, "hex": "#255fb8", "press": true},
+      {
+        "id": "crystal-white",
+        "name": {"en": "Crystal White Pearl", "zh": "水晶白珍珠"},
+        "hex": "#eeeae2",
+        "press": false
+      },
+      {"id": "ice-silver", "name": {"en": "Ice Silver Metallic", "zh": "冰银"}, "hex": "#96acbb", "press": false},
+      {"id": "dark-grey", "name": {"en": "Dark Grey Metallic", "zh": "深灰金属"}, "hex": "#5e676d", "press": false},
+      {
+        "id": "crystal-black",
+        "name": {"en": "Crystal Black Silica", "zh": "水晶黑硅"},
+        "hex": "#24272a",
+        "press": false
+      },
+      {"id": "pure-red", "name": {"en": "Pure Red", "zh": "纯红"}, "hex": "#b63030", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 280,
+    "tach": 9,
+    "accent": "#ff776c",
+    "ink": "#ff9785",
+    "ring": "band",
+    "needle": "#fff5e3",
+    "start": -146,
+    "italic": true
+  },
+  "sound": {
+    "bus": 0.53,
+    "drive": 3,
+    "jitter": 2.3,
+    "labLevel": 0.418,
+    "labGainDb": [-8, 0],
+    "banks": [[[0, 540], 1, 0], [[180, 360], 0.97, 1]],
+    "body": 156,
+    "resonance": 610,
+    "mechanical": 0.055,
+    "exhaust": {
+      "bank": 1.23,
+      "bankB": 1.23,
+      "collector": 1.2,
+      "refl": 0.62,
+      "damp": 0.41,
+      "muffler": [0.36, 0.21, 0.13]
+    },
+    "gas": 1.25,
+    "inertia": 0.23,
+    "turbo": {"spool": [2400, 4500], "time": 0.24, "pitch": [420, 2040], "gain": 0.093, "release": 0.13},
+    "gearbox": 0.04,
+    "pop": {"rate": 8, "gain": 0.16, "band": [105, 340], "tail": 0.51}
+  },
+  "engineLab": {"litres": 1.994, "dimensions": [92, 75, 8, 0.32]},
+  "wing": {
+    "seat": 1.077,
+    "span": 0.8,
+    "styles": ["factory", "none", "wrx", "street", "gt"],
+    "factoryLabel": "wrxsti",
+    "swap": "wrx",
+    "universal": true
+  },
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 497, "y": 333, "depth": 2291, "rx": 39, "ry": 39, "style": "round"},
+      {"x": -497, "y": 333, "depth": 2291, "rx": 39, "ry": 39, "style": "round"},
+      {"x": 590, "y": 333, "depth": 2270, "rx": 39, "ry": 39, "style": "round"},
+      {"x": -590, "y": 333, "depth": 2270, "rx": 39, "ry": 39, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 38},
+  "notes": {
+    "spec": [
+      "2014.08 日规 VA，尺寸与传动出处见 reference/blueprints/Subaru-WRX*-VA。",
+      "厂方峰值之间按曲线估算。底盘、滚动半径、差速锁止和增压响应为模拟值。",
+      "EJ20、DCCD 基本分配 41:59，前后桥限滑。"
+    ],
+    "sound": ["日规 EJ207 双涡管、等长头段。增压建立和换挡泄压按高转发力模拟。"]
+  }
+}

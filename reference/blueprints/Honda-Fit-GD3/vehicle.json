@@ -1,0 +1,128 @@
+{
+  "id": "fit01",
+  "prototype": "本田 Fit 1.5W（CBA-GD3 2004 日规，L15A 1.5L 自吸，5MT，110 PS）",
+  "catalog": {"group": "daily", "make": "honda", "body": "hatch", "engine": "na"},
+  "zh": {
+    "aliases": "本田 Honda Fit 飞度 一代 GD GD3 1.5W L15A 1.5L 自吸 掀背 手动 5MT",
+    "name": "本田 Fit 1.5W（GD3，2004）",
+    "tag": "本田 Fit 1.5W（GD3，2004）"
+  },
+  "en": {
+    "aliases": "Honda Fit Jazz 1st first GD GD3 1.5W L15A 1.5L NA hatch manual 5MT",
+    "name": "Honda Fit 1.5W (GD3, 2004)",
+    "tag": "Honda Fit 1.5W (GD3, 2004)"
+  },
+  "spec": {
+    "name": "本田 Fit 1.5W（GD3，2004）",
+    "tag": "本田 Fit 1.5W（GD3，2004）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.45,
+    "bodyLength": 3.845,
+    "mass": 1000,
+    "brakeForce": 14200,
+    "cgHeight": 0.515,
+    "maxSteer": 0.6,
+    "wdF": 0.63,
+    "bal": 0.04,
+    "tw": 1.435,
+    "axleTracks": [1.44, 1.43],
+    "rollF": 0.62,
+    "maxRpm": 6800,
+    "redline": 6600,
+    "shiftUp": 6300,
+    "shiftDn": 2600,
+    "idleRpm": 800,
+    "launchRpm": 2900,
+    "pedalRate": 12,
+    "shiftTime": 0.22,
+    "gears": [3.142, 1.75, 1.241, 0.969, 0.756],
+    "final": 4.111,
+    "reverseRatio": 13.27853,
+    "torqueCurve": [[800, 116], [1800, 128], [3200, 137], [4800, 143], [5800, 133.2], [6400, 118], [6800, 100]],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00035,
+    "suspK": 25600,
+    "suspD": 2520,
+    "travel": 0.16
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/HONDA__FIT/",
+    "options": [
+      {
+        "id": "green-opal",
+        "name": {"en": "Green Opal Metallic", "zh": "绿蛋白石"},
+        "hex": "#7fa08e",
+        "press": true
+      },
+      {"id": "taffeta-white", "name": {"en": "Taffeta White", "zh": "塔夫绸白"}, "hex": "#ecebe3", "press": false},
+      {
+        "id": "premium-white",
+        "name": {"en": "Premium White Pearl", "zh": "高级白珍珠"},
+        "hex": "#efeee4",
+        "press": false
+      },
+      {
+        "id": "alabaster-silver",
+        "name": {"en": "Alabaster Silver Metallic", "zh": "雪花石膏银"},
+        "hex": "#bcc5ca",
+        "press": false
+      },
+      {
+        "id": "nighthawk-black",
+        "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
+        "hex": "#24272b",
+        "press": false
+      },
+      {"id": "milano-red", "name": {"en": "Milano Red", "zh": "米兰红"}, "hex": "#b63132", "press": false},
+      {
+        "id": "vivid-sky-blue",
+        "name": {"en": "Vivid Sky Blue", "zh": "鲜亮天蓝"},
+        "hex": "#4b88a5",
+        "press": false
+      },
+      {
+        "id": "bluish-silver",
+        "name": {"en": "Bluish Silver Metallic", "zh": "浅蓝银"},
+        "hex": "#a9bdc5",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#9fd8f0",
+    "ink": "#f2f7fa",
+    "needle": "#2f9fd0",
+    "start": -130
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 262,
+    "resonance": 875,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.215,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.03, "collector": 1, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.496, "dimensions": [73, 89.4, 10.4, 0.28]},
+  "traffic": {"value": 24},
+  "notes": {
+    "spec": [
+      "本田 Fit 四代日规 1496 cm³ FF。原厂规格、外形与取点见 reference/blueprints/Honda-Fit-GD3/docs/。",
+      "原型参考：Honda Fit 1.5W（CBA-GD3，2004）",
+      "1.5W 和 1.5S 共用的 15 英寸选装轮组，按该列的轮距定位。"
+    ]
+  }
+}

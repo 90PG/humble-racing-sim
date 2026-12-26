@@ -1,0 +1,104 @@
+{
+  "id": "nhw20",
+  "prototype": "丰田 Prius S（NHW20 二代，日规 2003，1NZ-FXE 1.5L 混动，THS II）",
+  "catalog": {"group": "ev", "make": "toyota", "body": "hatch", "engine": "hybrid"},
+  "zh": {
+    "aliases": "丰田普锐斯二代 二代普锐斯 第二代普锐斯 混动掀背车",
+    "name": "丰田 Prius S 二代（NHW20，2003）",
+    "tag": "丰田 Prius S 二代（NHW20，2003）"
+  },
+  "en": {
+    "aliases": "Toyota Prius Gen2 2nd XW20 NHW20 hybrid liftback",
+    "name": "Toyota Prius S Gen 2 (NHW20, 2003)",
+    "tag": "Toyota Prius S Gen 2 (NHW20, 2003)"
+  },
+  "spec": {
+    "name": "丰田 Prius S 二代（NHW20，2003）",
+    "tag": "丰田 Prius S 二代（NHW20，2003）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.7,
+    "bodyLength": 4.445,
+    "mass": 1250,
+    "brakeForce": 15500,
+    "cgHeight": 0.5,
+    "maxSteer": 0.56,
+    "wdF": 0.6,
+    "bal": 0.04,
+    "tw": 1.4925,
+    "axleTracks": [1.505, 1.48],
+    "rollF": 0.61,
+    "maxRpm": 5350,
+    "redline": 5150,
+    "shiftUp": 5000,
+    "shiftDn": 1850,
+    "idleRpm": 800,
+    "launchRpm": 1800,
+    "pedalRate": 12,
+    "shiftTime": 0.04,
+    "gears": [3.35, 2.24, 1.65, 1.26, 1, 0.8],
+    "final": 3.48,
+    "reverseRatio": 10,
+    "torqueCurve": [[800, 154], [1800, 190], [3000, 195], [4000, 187], [4600, 169], [5000, 156.6], [5350, 123]],
+    "topSpeed": 50,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000255,
+    "suspK": 27400,
+    "suspD": 2810,
+    "travel": 0.155
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/TOYOTA__PRIUS/",
+    "options": [
+      {"id": "blue-metallic", "name": {"en": "Blue Metallic", "zh": "金属蓝"}, "hex": "#91b6c9", "press": true},
+      {
+        "id": "super-white-ii",
+        "name": {"en": "Super White II", "zh": "超级白 II"},
+        "hex": "#ecebe2",
+        "press": false
+      },
+      {
+        "id": "silver-metallic",
+        "name": {"en": "Silver Metallic", "zh": "金属银"},
+        "hex": "#b8c0c5",
+        "press": false
+      },
+      {"id": "grey-metallic", "name": {"en": "Grey Metallic", "zh": "灰色金属"}, "hex": "#6b7378", "press": false},
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#24272a", "press": false},
+      {"id": "red-mica", "name": {"en": "Red Mica Metallic", "zh": "红云母"}, "hex": "#a83a38", "press": false},
+      {"id": "beige-mica", "name": {"en": "Beige Mica", "zh": "米色云母"}, "hex": "#c0b296", "press": false}
+    ]
+  },
+  "instruments": {"layout": "prius", "accent": "#94edbd"},
+  "sound": {
+    "hybrid": true,
+    "labLevel": 0.085,
+    "bus": 0.43,
+    "drive": 2.65,
+    "jitter": 0.72,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 164,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 298,
+    "resonanceGain": 2.4,
+    "mechanical": 0.019,
+    "muffleScale": 0.58,
+    "exhaust": {
+      "bank": 1,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.64,
+      "muffler": [0.32, 0.18, 0.1],
+      "tailpipes": [0.81],
+      "pipeMix": 0.68
+    },
+    "gas": 1.19,
+    "inertia": 0.25,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.5, "dimensions": [75, 84.7, 13, 0.42]},
+  "traffic": {"value": 22},
+  "notes": {"spec": ["日规 2003 Prius S。82 kW 为系统功率，以下是混动等效曲线和模拟速比。"]}
+}

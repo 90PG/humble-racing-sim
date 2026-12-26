@@ -1,0 +1,155 @@
+{
+  "id": "a3rally",
+  "prototype": "奥迪 A3 Sportback 拉力版（《飞驰人生3》2024 电影车，EA888 2.0T 强化 · R5 量级）",
+  "catalog": {"group": "rally", "make": "audi", "body": "hatch", "engine": "turbo"},
+  "zh": {"name": "奥迪 A3 Sportback 拉力版（2024）", "tag": "奥迪 A3 Sportback 拉力版（2024）"},
+  "en": {"name": "Audi A3 Sportback Rally (2024)", "tag": "Audi A3 Sportback Rally (2024)"},
+  "spec": {
+    "name": "奥迪 A3 Sportback 拉力版（2024）",
+    "tag": "奥迪 A3 Sportback 拉力版（2024）",
+    "cyl": 4,
+    "drive": "awd",
+    "accentColor": 14231078,
+    "caliperColor": 15022382,
+    "rideLift": 0,
+    "wheelbase": 2.636,
+    "bodyLength": 4.343,
+    "mass": 1230,
+    "brakeForce": 21500,
+    "brakeFade": {"on": 620, "floor": 0.93, "capJ": 18500},
+    "cgHeight": 0.5,
+    "maxSteer": 0.78,
+    "wdF": 0.5,
+    "bal": 0.06,
+    "tw": 1.74,
+    "axleTracks": [1.74, 1.74],
+    "rollF": 0.46,
+    "maxRpm": 7600,
+    "redline": 7400,
+    "shiftUp": 7200,
+    "shiftDn": 3850,
+    "idleRpm": 950,
+    "launchRpm": 3800,
+    "pedalRate": 13,
+    "shiftTime": 0.05,
+    "boostRate": 9,
+    "frontDrive": 0.5,
+    "gears": [3, 2.2, 1.7, 1.35, 1.1, 0.9],
+    "final": 4.5,
+    "diff": {
+      "front": {"preload": 60, "lock": 0.25, "coast": 0.25},
+      "rear": {"preload": 100, "lock": 0.3, "coast": 0.3},
+      "centre": {"preload": 60, "lock": 0.35, "coast": 0.15}
+    },
+    "torqueCurve": [[950, 100], [2200, 220], [3500, 400], [4500, 500], [5500, 475], [6500, 405], [7400, 330], [7600, 310]],
+    "topSpeed": 55,
+    "aeroDownforce": 0.00018,
+    "aeroDrag": 0.00048,
+    "suspK": 39000,
+    "suspD": 3100,
+    "travel": 0.16
+  },
+  "paint": {
+    "source": "reference/blueprints/Audi-A3-Sportback-Rally/README.md",
+    "options": [
+      {
+        "id": "film-rally-white",
+        "name": {"en": "Film Rally White", "zh": "电影拉力白"},
+        "hex": "#f2f4f7",
+        "press": true
+      },
+      {
+        "id": "glacier-white",
+        "name": {"en": "Glacier White Metallic", "zh": "冰川白"},
+        "hex": "#e9eceb",
+        "press": false
+      },
+      {"id": "tango-red", "name": {"en": "Tango Red Metallic", "zh": "探戈红"}, "hex": "#ad3331", "press": false},
+      {
+        "id": "mythos-black",
+        "name": {"en": "Mythos Black Metallic", "zh": "神话黑"},
+        "hex": "#25282c",
+        "press": false
+      },
+      {
+        "id": "navarra-blue",
+        "name": {"en": "Navarra Blue Metallic", "zh": "纳瓦拉蓝"},
+        "hex": "#294e70",
+        "press": false
+      },
+      {
+        "id": "daytona-grey",
+        "name": {"en": "Daytona Grey Pearl", "zh": "代托纳灰"},
+        "hex": "#737c82",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "twin", "speed": 280, "tach": 8, "accent": "#e6f1f4", "ring": "steel", "start": -135},
+  "sound": {
+    "bus": 0.51,
+    "drive": 2.6,
+    "jitter": 2,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 240,
+    "resonance": 1040,
+    "mechanical": 0.075,
+    "exhaust": {"bank": 1.05, "collector": 0.85, "refl": 0.5, "damp": 0.48, "muffler": [0.22, 0.15, 0.1]},
+    "gas": 1.3,
+    "inertia": 0.15,
+    "labReference": [
+      [
+        [562, 583, 178, 171, 140, 135, 25, 8],
+        [865, 1085, 330, 335, 295, 363, 68, 28],
+        [1015, 1583, 467, 512, 507, 819, 183, 88]
+      ],
+      [
+        [584, 383, 120, 97, 32, 8, 2, 3],
+        [1095, 732, 289, 171, 75, 37, 8, 9],
+        [1923, 1269, 678, 304, 152, 247, 18, 46]
+      ],
+      [[481, 106, 57, 4, 4, 6, 2, 6], [882, 263, 139, 9, 14, 20, 8, 14], [1566, 685, 374, 6, 51, 91, 58, 73]],
+      [
+        [974, 116, 11, 5, 1, 5, 5, 4],
+        [1725, 296, 26, 14, 13, 22, 19, 12],
+        [2950, 808, 7, 154, 102, 98, 28, 41]
+      ],
+      [
+        [465, 86, 6, 3, 5, 4, 1, 4],
+        [1050, 371, 35, 20, 25, 22, 48, 22],
+        [2383, 819, 162, 170, 170, 133, 96, 126]
+      ],
+      [
+        [229, 12, 16, 17, 10, 3, 10, 6],
+        [505, 36, 55, 43, 41, 15, 15, 38],
+        [1207, 63, 256, 110, 224, 119, 78, 133]
+      ]
+    ],
+    "turbo": {"spool": [2200, 4800], "time": 0.24, "pitch": [530, 2380], "gain": 0.105, "release": 0.18},
+    "gearbox": 0.048,
+    "pop": {"rate": 12, "gain": 0.27, "band": [175, 580], "tail": 0.73}
+  },
+  "engineLab": {"litres": 2},
+  "wing": {"styles": ["factory", "none"]},
+  "exhaust": {"native": false, "tips": [{"x": 0, "y": 320, "depth": 2163, "rx": 55, "ry": 55, "style": "round"}]},
+  "traffic": {"value": 185},
+  "notes": {
+    "spec": [
+      "原型：Audi A3 Sportback 拉力版（《飞驰人生3》电影车，懂车帝/新浪实车拆解口径）：",
+      "EA888 2.0T 深度强化（锻造活塞 + 赛用大涡轮）、500+ N·m / 300–380 匹（取 375 PS 档）、",
+      "6 速序列式（换挡 0.05 s）、Ohlins WRC 级避震（行程 200+ mm）、AP Racing 六活塞 + 碳陶、",
+      "报道宽度 1820→1970 mm（接近量产车外宽，比赛车轮心距未公布）；车重官方未公布（拆空内饰 + 聚碳酸酯车窗 + 碳纤维宽体），按 R5 量级取 1230 kg",
+      "满舵 44.7°：WRC 发卡刚需 40-45° [规格]",
+      "制动热口径：AP Racing 六活塞 + 碳陶盘原厂即赛用级（拉力车无街道配方参照，规格按拉力赛口径浮动）",
+      "拉力：前/后桥多片离合式 LSD + 中央离合式（给油时接近锁止的 50:50）",
+      "量产 A3 轴距 2636 mm。电影车轮胎和轮距为估计，1970 mm 宽体每侧留约 12 mm。",
+      "EA888 2.0T 赛用大涡轮：起压晚、中段扭矩墙。4500 达 500 N·m，6500 达 375 PS",
+      "原厂装车：拉力碎石/雪胎（松散面咬合、柏油吃块状花纹的亏）",
+      "悬挂 [估计]：拉力长行程软弹簧，偏频 1.8 Hz（k=307.5·128≈39 N/mm），ζ=.45（≈3.1 kN·s/m）；行程 .16 m"
+    ],
+    "sound": [
+      "稳态频谱测量：950/2220/3700/5180/6438/7600 rpm、负载 0/.4/1，每格为 2–16 偶数阶",
+      "的峰值振幅 ×10000。仅作为烘焙声浪的逐阶振幅标定（bake-engine-lab 的 calibrateHarmonics）。"
+    ]
+  }
+}

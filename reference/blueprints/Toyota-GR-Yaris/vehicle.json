@@ -1,0 +1,160 @@
+{
+  "id": "gryaris",
+  "prototype": "丰田 GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T 三缸）",
+  "catalog": {"group": "street", "make": "toyota", "body": "hatch", "engine": "turbo"},
+  "zh": {"aliases": "雅力士", "name": "丰田 GR Yaris Circuit Pack（2020）", "tag": "丰田 GR Yaris Circuit Pack（2020）"},
+  "en": {
+    "aliases": "Toyota GR Yaris",
+    "name": "Toyota GR Yaris Circuit Pack (2020)",
+    "tag": "Toyota GR Yaris Circuit Pack (2020)"
+  },
+  "spec": {
+    "name": "丰田 GR Yaris Circuit Pack（2020）",
+    "tag": "丰田 GR Yaris Circuit Pack（2020）",
+    "cyl": 3,
+    "drive": "awd",
+    "caliperColor": 13444901,
+    "rideLift": 0,
+    "wheelbase": 2.56,
+    "bodyLength": 3.995,
+    "mass": 1280,
+    "brakeForce": 22500,
+    "cgHeight": 0.51,
+    "maxSteer": 0.57,
+    "wdF": 0.6,
+    "bal": 0.05,
+    "tw": 1.554,
+    "axleTracks": [1.536, 1.572],
+    "rollF": 0.57,
+    "frontDrive": 0.6,
+    "diff": {
+      "front": {"preload": 0, "lock": 0.23, "coast": 0.06},
+      "rear": {"preload": 0, "lock": 0.27, "coast": 0.08},
+      "centre": {"preload": 20, "lock": 0.22, "coast": 0.08}
+    },
+    "handbrakeDecouplesRear": true,
+    "maxRpm": 7200,
+    "redline": 7100,
+    "shiftUp": 7075,
+    "shiftDn": 2950,
+    "idleRpm": 850,
+    "launchRpm": 3000,
+    "pedalRate": 10,
+    "shiftTime": 0.47,
+    "boostRate": 5,
+    "gears": [3.538, 2.238, 1.535, 1.162, 1.081, 0.902],
+    "final": 3.941,
+    "highFinal": {"from": 5, "ratio": 3.35},
+    "reverseRatio": 12.83385,
+    "torqueCurve": [
+      [850, 90],
+      [1500, 155],
+      [2000, 232],
+      [2500, 307],
+      [3000, 360],
+      [4600, 360],
+      [5200, 337],
+      [5800, 310],
+      [6500, 282.07],
+      [6900, 252],
+      [7200, 225]
+    ],
+    "topSpeed": 63.888888888888886,
+    "speedLimiterFade": 0.12,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000349,
+    "suspK": 39000,
+    "suspD": 3400,
+    "travel": 0.14
+  },
+  "paint": {
+    "source": "https://www.drive.com.au/news/2021-toyota-gr-yaris-priced-from-39-950-drive-away-track-version-coming-soon/",
+    "options": [
+      {
+        "id": "platinum-white",
+        "name": {"en": "Platinum White Pearl", "zh": "铂金白珍珠"},
+        "hex": "#f2eee6",
+        "press": true
+      },
+      {
+        "id": "emotional-red-2",
+        "name": {"en": "Emotional Red 2", "zh": "情感红 2"},
+        "hex": "#ba302f",
+        "press": false
+      },
+      {"id": "precious-black", "name": {"en": "Precious Black", "zh": "珍贵黑"}, "hex": "#25272a", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 280,
+    "tach": 8,
+    "accent": "#ff6258",
+    "ring": "open",
+    "start": -150,
+    "italic": true
+  },
+  "sound": {
+    "bus": 0.49,
+    "drive": 3.05,
+    "jitter": 0.85,
+    "labLevel": 0.145,
+    "labGainDb": [1.6, 0],
+    "banks": [[[0, 240, 480], 1, 0]],
+    "body": 153,
+    "bodyGain": [3.8, 0.9],
+    "resonance": 315,
+    "resonanceGain": 4.6,
+    "mechanical": 0.022,
+    "muffleScale": 0.67,
+    "exhaust": {
+      "bank": 1.1,
+      "collector": 0.91,
+      "refl": 0.4,
+      "damp": 0.57,
+      "muffler": [0.39, 0.26, 0.16],
+      "turbineCutoff": 1720,
+      "tailpipes": [0.335, 0.335],
+      "pipeMix": 0.78
+    },
+    "gas": 1.23,
+    "inertia": 0.27,
+    "turbo": {
+      "spool": [1650, 3100],
+      "time": 0.23,
+      "pitch": [430, 1680],
+      "gain": 0.065,
+      "airGain": 0.09,
+      "release": 0.075
+    },
+    "gearbox": 0.04,
+    "revWarning": {"from": 6600, "to": 7200, "hz": 27},
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.6},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 557, "y": 281, "depth": 1908, "rx": 61, "ry": 61, "style": "round"},
+      {"x": -557, "y": 281, "depth": 1908, "rx": 61, "ry": 61, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 48},
+  "notes": {
+    "spec": [
+      "原型：Toyota GR Yaris（2020 欧规 Circuit Pack，G16E-GTS 1.6T 三缸涡轮，6MT）",
+      "Circuit Pack 的双 Torsen 与 GR-FOUR 多片离合器。默认 Normal 60:40，锁止参数为仿真标定。",
+      "丰田欧规 192 kW @6500，360 N·m @3000–4600；其余曲线采样点为拟合。",
+      "原厂装车：夏季性能胎"
+    ],
+    "sound": [
+      "G16E-GTS：三缸等间隔点火，单涡轮。丰田技术报告给出的尾管共振在 315 Hz。",
+      "满负载重锚：删除前经典声道实测 −15.7 dBFS；labGainDb[+1.6,0] 微抬怠速到车队常态",
+      "真车口径（2020 欧规 Circuit Pack）：单涡轮啸叫是 G16E-GTS 的招牌，媒体原话 \"raucous turbo",
+      "whistle\"（evo 长测），不能按行政车静音档标定——旧值 .025 与 e90/m3g80 同档，实测涡轮层",
+      "比拉力车低 5.6dB。原厂泄压走内循环（生态盒旁通阀），收油/升挡的 whoosh 清晰可闻但不是",
+      "外泄压阀式的爆响（STI .13），取 bronco 与 e90 之间。挡位啸叫同样出名（\"touring car-esque",
+      "gear whine\"，同 evo 评测），旧版漏配按拉力车 .048 的街车档补上。"
+    ]
+  }
+}

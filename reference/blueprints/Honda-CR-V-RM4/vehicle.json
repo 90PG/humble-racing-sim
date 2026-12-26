@@ -1,0 +1,136 @@
+{
+  "id": "crv",
+  "prototype": "本田 CR-V 24G（DBA-RM4 2012 前期日规 2.4 4WD，5AT）",
+  "catalog": {"group": "daily", "make": "honda", "body": "suv", "engine": "na"},
+  "zh": {
+    "name": "本田 CR-V 24G（RM4，2012）",
+    "tag": "本田 CR-V 24G 4WD（RM4，2012）",
+    "aliases": "CRV 本田CR-V 本田CRV 思威 Honda CRV RM4 K24A"
+  },
+  "en": {
+    "name": "Honda CR-V 24G (RM4, 2012)",
+    "tag": "Honda CR-V 24G 4WD (RM4, 2012)",
+    "aliases": "CRV Honda CR-V RM4 K24A"
+  },
+  "spec": {
+    "name": "本田 CR-V 24G（RM4，2012）",
+    "tag": "本田 CR-V 24G 4WD（RM4，2012）",
+    "cyl": 4,
+    "drive": "awd",
+    "frontDrive": 0.75,
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.62,
+    "bodyLength": 4.535,
+    "mass": 1540,
+    "brakeForce": 20200,
+    "cgHeight": 0.56,
+    "maxSteer": 0.55,
+    "wdF": 0.58,
+    "bal": 0.045,
+    "tw": 1.82,
+    "axleTracks": [1.565, 1.565],
+    "rollF": 0.54,
+    "maxRpm": 7400,
+    "redline": 7000,
+    "shiftUp": 6950,
+    "shiftDn": 2600,
+    "idleRpm": 780,
+    "launchRpm": 2400,
+    "pedalRate": 11,
+    "shiftTime": 0.2,
+    "gears": [2.785, 1.613, 1.081, 0.772, 0.566],
+    "final": 4.437,
+    "reverseRatio": 8.874,
+    "torqueCurve": [
+      [780, 128],
+      [1400, 168],
+      [2200, 196],
+      [3000, 211],
+      [3800, 219],
+      [4400, 222],
+      [5000, 220],
+      [5600, 215],
+      [6200, 206],
+      [6600, 199.8],
+      [6800, 195.6],
+      [7000, 190.61],
+      [7250, 174],
+      [7400, 158]
+    ],
+    "topSpeed": 51.388888888888886,
+    "speedLimiterFade": 0.2,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00036,
+    "suspK": 38000,
+    "suspD": 3600,
+    "travel": 0.18
+  },
+  "paint": {
+    "source": "https://global.honda/jp/news/2011/4111128-cr-v.html",
+    "options": [
+      {
+        "id": "white-orchid",
+        "name": {"en": "White Orchid Pearl", "zh": "兰花白珍珠"},
+        "hex": "#eeeae0",
+        "press": true
+      },
+      {
+        "id": "polished-metal",
+        "name": {"en": "Polished Metal Metallic", "zh": "抛光金属灰"},
+        "hex": "#8e969c",
+        "press": false
+      },
+      {
+        "id": "crystal-black",
+        "name": {"en": "Crystal Black Pearl", "zh": "水晶黑珍珠"},
+        "hex": "#1e2229",
+        "press": false
+      },
+      {
+        "id": "alabaster-silver",
+        "name": {"en": "Alabaster Silver Metallic", "zh": "雪花银"},
+        "hex": "#c3c8cc",
+        "press": false
+      },
+      {
+        "id": "twilight-blue",
+        "name": {"en": "Twilight Blue Metallic", "zh": "暮光蓝金属"},
+        "hex": "#3c5d7d",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "triple", "speed": 220, "tach": 8, "accent": "#80c6ff", "ring": "band"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 206,
+    "resonance": 735,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.242,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.14, "collector": 1.05, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 5400,
+      "offRpm": 5200,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 2.354, "dimensions": [87, 99, 10, 0.34]},
+  "traffic": {"value": 18},
+  "notes": {
+    "spec": [
+      "本田 CR-V 24G 4WD（DBA-RM4 前期，2011.12 日规）：K24A 2.354L i-VTEC 190PS/7000、222N·m/4400，",
+      "5AT 速比与倒挡、前终传 4.437、车重 1540kg、225/65R17、前后轮距 1565 均取自本田原厂规格表（见 README）。",
+      "frontDrive 0.75 为 REAL TIME AWD 平时偏前驱分配的仿真标定；中段扭矩、悬架和质心为仿真估值。"
+    ]
+  }
+}

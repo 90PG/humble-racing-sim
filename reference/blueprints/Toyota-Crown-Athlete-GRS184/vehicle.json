@@ -1,0 +1,121 @@
+{
+  "id": "grs184",
+  "prototype": "丰田 Crown Athlete G Package（GRS184，2005 日规后期，2GR-FSE 3.5L V6，6AT）",
+  "catalog": {"group": "street", "make": "toyota", "body": "sedan", "engine": "na"},
+  "zh": {
+    "aliases": "丰田皇冠 皇冠运动版 184皇冠 零皇冠",
+    "name": "丰田 Crown Athlete G Package（GRS184，2005）",
+    "tag": "丰田 Crown Athlete G Package（GRS184，2005）"
+  },
+  "en": {
+    "aliases": "Toyota Crown Athlete 184 Athlete184 GRS184 S180 2GR-FSE V6",
+    "name": "Toyota Crown Athlete G Package (GRS184, 2005)",
+    "tag": "Toyota Crown Athlete G Package (GRS184, 2005)"
+  },
+  "spec": {
+    "name": "丰田 Crown Athlete G Package（GRS184，2005）",
+    "tag": "丰田 Crown Athlete G Package（GRS184，2005）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 8752017,
+    "rideLift": 0,
+    "wheelbase": 2.85,
+    "bodyLength": 4.84,
+    "mass": 1640,
+    "brakeForce": 28300,
+    "cgHeight": 0.51,
+    "maxSteer": 0.57,
+    "wdF": 0.53,
+    "bal": 0.03,
+    "tw": 1.525,
+    "axleTracks": [1.525, 1.525],
+    "rollF": 0.55,
+    "maxRpm": 6800,
+    "redline": 6600,
+    "shiftUp": 6550,
+    "shiftDn": 2100,
+    "idleRpm": 650,
+    "launchRpm": 2050,
+    "pedalRate": 12,
+    "shiftTime": 0.17,
+    "gears": [3.52, 2.042, 1.4, 1, 0.716, 0.586],
+    "final": 3.769,
+    "reverseRatio": 12.151256000000002,
+    "torqueCurve": [[650, 162], [1200, 245], [2400, 316], [3600, 351], [4800, 377], [5600, 367], [6400, 345.7], [6800, 316]],
+    "topSpeed": 72.22222222222221,
+    "aeroDownforce": 4e-05,
+    "aeroDrag": 0.00027,
+    "suspK": 48500,
+    "suspD": 4150,
+    "travel": 0.14
+  },
+  "paint": {
+    "source": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CROWN/200510/10030046/",
+    "options": [
+      {
+        "id": "crown-pearl",
+        "name": {"en": "White Pearl Crystal Shine", "zh": "珍珠白"},
+        "hex": "#eceae4",
+        "press": true
+      },
+      {
+        "id": "silver-metallic",
+        "name": {"en": "Silver Metallic", "zh": "金属银"},
+        "hex": "#bfc3c4",
+        "press": false
+      },
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#101114", "press": false},
+      {"id": "dark-blue", "name": {"en": "Dark Blue Mica", "zh": "深蓝云母"}, "hex": "#25334b", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#e5eeff",
+    "needle": "#ff4939",
+    "ink": "#f2f6ff",
+    "flip": true,
+    "start": -120,
+    "ring": "steel"
+  },
+  "sound": {
+    "labLevel": 0.157,
+    "bus": 0.48,
+    "drive": 3.1,
+    "jitter": 0.62,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 0.86, 0]],
+    "body": 156,
+    "bodyGain": [3.9, 1.7],
+    "resonance": 354,
+    "resonanceGain": 1.35,
+    "mechanical": 0.029,
+    "muffleScale": 0.72,
+    "exhaust": {
+      "bank": 1.34,
+      "bankB": 1.39,
+      "collector": 1.08,
+      "refl": 0.45,
+      "damp": 0.53,
+      "muffler": [0.41, 0.28, 0.17],
+      "crossoverMix": 0.38,
+      "tailpipes": [1.24, 1.3],
+      "pipeMix": 0.72
+    },
+    "gas": 1.28,
+    "inertia": 0.36
+  },
+  "engineLab": {"litres": 3.456, "dimensions": [94, 83, 11.8, 0.34]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 641, "y": 284, "depth": 2573, "rx": 86, "ry": 51, "style": "box"},
+      {"x": -641, "y": 284, "depth": 2573, "rx": 86, "ry": 51, "style": "box"}
+    ]
+  },
+  "traffic": {"value": 56},
+  "notes": {
+    "spec": ["日规 2005 年 10 月，峰值间扭矩、悬架和极速为游戏估值。"],
+    "sound": ["2GR-FSE V6, alternating banks at 120° intervals."]
+  }
+}

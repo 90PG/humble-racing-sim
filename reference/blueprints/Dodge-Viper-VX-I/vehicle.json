@@ -1,0 +1,114 @@
+{
+  "id": "vipervx",
+  "prototype": "道奇 Viper（VX I，2013 美规 SRT Viper GTS Launch Edition，8.4L V10，640 hp / 1556 kg）",
+  "catalog": {"group": "race", "make": "dodge", "body": "coupe", "engine": "na"},
+  "zh": {
+    "name": "道奇 Viper GTS（VX I，2013）",
+    "tag": "道奇 Viper GTS（VX I，2013）",
+    "aliases": "蝰蛇 毒蛇 SRT Viper GTS Launch Edition VX1 V10"
+  },
+  "en": {
+    "name": "Dodge Viper GTS (VX I, 2013)",
+    "tag": "Dodge Viper GTS (VX I, 2013)",
+    "aliases": "SRT Viper GTS Launch Edition VX1 Gen V V10"
+  },
+  "spec": {
+    "name": "道奇 Viper GTS（VX I，2013）",
+    "tag": "道奇 Viper GTS（VX I，2013）",
+    "cyl": 10,
+    "drive": "rwd",
+    "caliperColor": 13050400,
+    "rideLift": 0,
+    "caliperArc": [[1.5707963267948966, 0.5], [-1.5707963267948966, 0.42]],
+    "wheelbase": 2.51,
+    "bodyLength": 4.463,
+    "mass": 1556,
+    "brakeForce": 29200,
+    "cgHeight": 0.46,
+    "maxSteer": 0.51,
+    "wdF": 0.496,
+    "bal": 0.03,
+    "tw": 1.574,
+    "axleTracks": [1.598, 1.55],
+    "rollF": 0.5,
+    "diff": {"rear": {"preload": 85, "lock": 0.24, "coast": 0.11}},
+    "maxRpm": 6400,
+    "redline": 6400,
+    "shiftUp": 6300,
+    "shiftDn": 2850,
+    "idleRpm": 750,
+    "launchRpm": 2350,
+    "pedalRate": 9,
+    "shiftTime": 0.16,
+    "gears": [2.26, 1.58, 1.19, 1, 0.77, 0.63],
+    "final": 3.55,
+    "torqueCurve": [
+      [750, 475],
+      [1500, 615],
+      [2500, 700],
+      [3500, 759],
+      [4500, 798],
+      [5000, 814],
+      [5700, 781],
+      [6200, 734.7],
+      [6400, 690]
+    ],
+    "topSpeed": 91.94444444444444,
+    "aeroDownforce": 5.5e-05,
+    "aeroDrag": 0.00029,
+    "suspK": 119000,
+    "suspD": 6300,
+    "travel": 0.105
+  },
+  "paint": {
+    "source": "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2013_SRT_Viper_ViperGTS_FA.pdf#page=6",
+    "options": [
+      {
+        "id": "gts-blue",
+        "name": {"en": "GTS Blue / Bright White stripes", "zh": "GTS 蓝 · 亮白双条纹"},
+        "hex": "#104eb7",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {"layout": "viper", "speed": 360, "tach": 7, "accent": "#609bff", "needle": "#ff5047", "italic": true},
+  "sound": {
+    "bus": 0.54,
+    "drive": 3.45,
+    "jitter": 0.8,
+    "banks": [[[0, 144, 288, 432, 576], 1, 0], [[90, 234, 378, 522, 666], 0.78, 0]],
+    "pitchRpm": [650, 6400, 6450],
+    "body": 205,
+    "bodyGain": [5.3, 2.4],
+    "resonance": 440,
+    "resonanceGain": 1.25,
+    "mechanical": 0.026,
+    "muffleScale": 0.7,
+    "exhaust": {
+      "bank": 1.35,
+      "bankB": 1.38,
+      "collector": 0.89,
+      "refl": 0.46,
+      "damp": 0.56,
+      "muffler": [0.4, 0.28, 0.18],
+      "crossoverMix": 0,
+      "tailpipes": [0.63, 0.65]
+    },
+    "gas": 1.17,
+    "inertia": 0.5
+  },
+  "engineLab": {"litres": 8.4},
+  "wing": {"seat": 0.916, "span": 0.845, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 960, "y": 203, "depth": 706, "rx": 94, "ry": 36, "style": "side"},
+      {"x": -960, "y": 203, "depth": 706, "rx": 94, "ry": 36, "style": "side"}
+    ]
+  },
+  "traffic": {"value": 285},
+  "notes": {
+    "spec": ["SRT 2013 spec pp. 1–4. Intermediate torque and suspension are simulation estimates."],
+    "sound": ["Odd-fire 90° V10 with independent side pipes."]
+  }
+}

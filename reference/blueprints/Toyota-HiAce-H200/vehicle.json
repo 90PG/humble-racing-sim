@@ -1,0 +1,117 @@
+{
+  "id": "hiace200",
+  "prototype": "丰田 HiAce H200（2021 日规 Super GL，2.8T 后驱）",
+  "catalog": {"group": "utility", "make": "toyota", "body": "van", "engine": "turbo"},
+  "zh": {
+    "aliases": "丰田 海狮 平头 H200",
+    "name": "丰田 HiAce Super GL（H200，2021）",
+    "tag": "丰田 HiAce Super GL（H200，2021）"
+  },
+  "en": {
+    "aliases": "Toyota HiAce H200 Super GL",
+    "name": "Toyota HiAce Super GL (H200, 2021)",
+    "tag": "Toyota HiAce Super GL (H200, 2021)"
+  },
+  "spec": {
+    "name": "丰田 HiAce Super GL（H200，2021）",
+    "tag": "丰田 HiAce Super GL（H200，2021）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 7831171,
+    "rideLift": 0,
+    "wheelbase": 2.57,
+    "bodyLength": 4.695,
+    "mass": 1930,
+    "brakeForce": 23200,
+    "cgHeight": 0.65,
+    "maxSteer": 0.56,
+    "wdF": 0.55,
+    "bal": 0.04,
+    "tw": 1.4675,
+    "axleTracks": [1.47, 1.465],
+    "rollF": 0.6,
+    "maxRpm": 4500,
+    "redline": 4300,
+    "shiftUp": 3750,
+    "shiftDn": 1400,
+    "idleRpm": 750,
+    "launchRpm": 1500,
+    "pedalRate": 7,
+    "shiftTime": 0.26,
+    "boostRate": 5,
+    "gears": [3.6, 2.09, 1.488, 1, 0.687, 0.58],
+    "final": 4.1,
+    "reverseRatio": 15.3012,
+    "torqueCurve": [[750, 145], [1000, 300], [3400, 300], [3600, 295], [4000, 243], [4500, 154]],
+    "topSpeed": 43.05555555555556,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00043,
+    "suspK": 42300,
+    "suspD": 4100,
+    "travel": 0.19
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/TOYOTA__HIACE_VAN/",
+    "options": [
+      {
+        "id": "silver-mica",
+        "name": {"en": "Silver Mica Metallic", "zh": "银云母"},
+        "hex": "#b4c1cb",
+        "press": true
+      },
+      {"id": "white", "name": {"en": "White", "zh": "白色"}, "hex": "#ebece6", "press": false},
+      {
+        "id": "white-pearl",
+        "name": {"en": "White Pearl Crystal Shine", "zh": "白珍珠云母"},
+        "hex": "#e9e7dd",
+        "press": false
+      },
+      {"id": "black-mica", "name": {"en": "Black Mica", "zh": "黑云母"}, "hex": "#25282b", "press": false},
+      {
+        "id": "dark-blue-mica",
+        "name": {"en": "Dark Blue Mica", "zh": "深蓝云母"},
+        "hex": "#354f68",
+        "press": false
+      },
+      {"id": "beige", "name": {"en": "Beige", "zh": "米色"}, "hex": "#c5b99f", "press": false}
+    ]
+  },
+  "instruments": {"layout": "twin", "speed": 180, "tach": 6, "accent": "#efbf85", "ring": "steel", "start": -125},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.125,
+    "bus": 0.43,
+    "drive": 2.65,
+    "jitter": 1.22,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 118,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 208,
+    "resonanceGain": 2.4,
+    "mechanical": 0.056,
+    "muffleScale": 0.58,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.64,
+      "muffler": [0.32, 0.18, 0.1],
+      "tailpipes": [1.72],
+      "pipeMix": 0.68
+    },
+    "turbo": {
+      "spool": [1000, 1850],
+      "time": 0.23,
+      "pitch": [350, 1150],
+      "gain": 0.015,
+      "airGain": 0.035,
+      "release": 0.012
+    },
+    "gas": 1.19,
+    "inertia": 0.42,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 2.8, "dimensions": [92, 103.6, 15.6, 0.51]},
+  "traffic": {"value": 7},
+  "notes": {"spec": ["GDH201V 标准地板。丰田手册第 53、54 页，质心按空载估计。"]}
+}

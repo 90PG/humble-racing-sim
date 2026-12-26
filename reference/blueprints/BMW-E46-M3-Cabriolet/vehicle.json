@@ -1,0 +1,149 @@
+{
+  "id": "e46m3cab",
+  "prototype": "宝马 M3 敞篷（E46，2004 欧规，S54B32 直六，343 PS，6MT）",
+  "catalog": {"group": "race", "make": "bmw", "body": "convertible", "engine": "na"},
+  "family": {
+    "key": "e46Cab",
+    "rank": 1,
+    "badge": "M3",
+    "year": 2004,
+    "gearbox": "6MT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {"name": "宝马 M3 敞篷（E46，2004）", "tag": "宝马 M3 敞篷（E46，2004）", "aliases": "宝马 M3 敞篷 宽体 直六"},
+  "en": {
+    "name": "BMW M3 Cabriolet (E46, 2004)",
+    "tag": "BMW M3 Cabriolet (E46, 2004)",
+    "aliases": "M3 Convertible Cabrio E46/2CS S54B32 6MT I6"
+  },
+  "spec": {
+    "name": "宝马 M3 敞篷（E46，2004）",
+    "tag": "宝马 M3 敞篷（E46，2004）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 5331040,
+    "rideLift": 0,
+    "wheelbase": 2.731,
+    "bodyLength": 4.492,
+    "mass": 1580,
+    "cgHeight": 0.484,
+    "tw": 1.5165,
+    "axleTracks": [1.508, 1.525],
+    "wdF": 0.511,
+    "rollF": 0.515,
+    "bal": 0.04,
+    "maxSteer": 0.59,
+    "brakeForce": 24900,
+    "maxRpm": 8100,
+    "redline": 8000,
+    "shiftUp": 7860,
+    "shiftDn": 3750,
+    "idleRpm": 860,
+    "launchRpm": 4550,
+    "pedalRate": 12,
+    "shiftTime": 0.205,
+    "gears": [4.227, 2.528, 1.669, 1.226, 1, 0.828],
+    "final": 3.62,
+    "reverseRatio": 13.56052,
+    "diff": {"rear": {"preload": 32, "lock": 0.33, "coast": 0.16}},
+    "torqueCurve": [
+      [860, 143],
+      [1800, 255],
+      [3000, 310],
+      [4000, 349],
+      [4900, 365],
+      [5800, 349],
+      [6700, 336],
+      [7400, 318],
+      [7900, 304.936],
+      [8100, 278]
+    ],
+    "topSpeed": 69.44444444444444,
+    "speedLimiterFade": 0.25,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000331,
+    "suspK": 43500,
+    "suspD": 4130,
+    "travel": 0.14
+  },
+  "paint": {
+    "source": "https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-e46-portraet.html",
+    "options": [
+      {
+        "id": "phoenix-yellow",
+        "name": {"en": "Phoenix Yellow Metallic", "zh": "凤凰黄"},
+        "hex": "#beac4b",
+        "press": false
+      },
+      {
+        "id": "laguna-seca-blue",
+        "name": {"en": "Laguna Seca Blue", "zh": "拉古纳蓝"},
+        "hex": "#207795",
+        "press": true
+      },
+      {"id": "imola-red", "name": {"en": "Imola Red", "zh": "伊莫拉红"}, "hex": "#a83b37", "press": false},
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {
+        "id": "carbon-black",
+        "name": {"en": "Carbon Black Metallic", "zh": "碳黑"},
+        "hex": "#1d2332",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 300,
+    "tach": 9,
+    "accent": "#ff9f52",
+    "ink": "#ffaf70",
+    "needle": "#ee493c",
+    "flip": true,
+    "start": -120
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 201,
+    "resonance": 533,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.34,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.42,
+      "collector": 1.19,
+      "refl": 0.49,
+      "damp": 0.51,
+      "muffler": [0.34, 0.23, 0.14],
+      "bankB": 1.4649999999999999,
+      "crossoverMix": 0.5
+    }
+  },
+  "engineLab": {"litres": 3.246, "dimensions": [87, 91, 11.5, 0.4]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 233, "y": 269, "depth": 2345, "rx": 43, "ry": 43, "style": "round"},
+      {"x": -233, "y": 269, "depth": 2345, "rx": 43, "ry": 43, "style": "round"},
+      {"x": 329, "y": 269, "depth": 2345, "rx": 43, "ry": 43, "style": "round"},
+      {"x": -329, "y": 269, "depth": 2345, "rx": 43, "ry": 43, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 77}
+}

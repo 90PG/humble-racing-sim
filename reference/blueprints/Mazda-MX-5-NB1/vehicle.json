@@ -1,0 +1,118 @@
+{
+  "id": "nb1",
+  "prototype": "马自达 MX-5（NB8C 1998 前期 日规 RS，BP-ZE，145 PS）",
+  "catalog": {"group": "street", "make": "mazda", "body": "roadster", "engine": "na"},
+  "family": {
+    "key": "nb",
+    "rank": 0,
+    "badge": "NB1 RS",
+    "year": 1998,
+    "gearbox": "6MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "马自达 MX-5 RS（NB8C，1998）",
+    "tag": "马自达 MX-5 RS（NB8C，1998）",
+    "aliases": "马自达 MX-5 NB8C NB 1998 NB1"
+  },
+  "en": {
+    "name": "Mazda MX-5 RS (NB8C, 1998)",
+    "tag": "Mazda MX-5 RS (NB8C, 1998)",
+    "aliases": "Mazda Roadster MX5 Miata NB8C NB 1998 NB1"
+  },
+  "spec": {
+    "name": "马自达 MX-5 RS（NB8C，1998）",
+    "tag": "马自达 MX-5 RS（NB8C，1998）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 6449525,
+    "rideLift": 0,
+    "wheelbase": 2.27,
+    "bodyLength": 3.96,
+    "mass": 1030,
+    "cgHeight": 0.462,
+    "tw": 1.43,
+    "axleTracks": [1.42, 1.44],
+    "wdF": 0.512,
+    "rollF": 0.54,
+    "bal": 0.04,
+    "maxSteer": 0.58,
+    "brakeForce": 15200,
+    "maxRpm": 7500,
+    "redline": 7200,
+    "shiftUp": 6910,
+    "shiftDn": 3250,
+    "idleRpm": 850,
+    "launchRpm": 3900,
+    "pedalRate": 10,
+    "shiftTime": 0.235,
+    "gears": [3.76, 2.269, 1.645, 1.257, 1, 0.843],
+    "final": 3.909,
+    "reverseRatio": 13.931676,
+    "diff": {"rear": {"preload": 0, "lock": 0.21, "coast": 0.1}},
+    "torqueCurve": [
+      [850, 75],
+      [2150, 122],
+      [3500, 148],
+      [5000, 162.8],
+      [5850, 160],
+      [6500, 156.676],
+      [7000, 141],
+      [7200, 132],
+      [7500, 115]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000346,
+    "suspK": 24900,
+    "suspD": 2400,
+    "travel": 0.17
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/MAZDA__ROADSTER/",
+    "options": [
+      {"id": "classic-red", "name": {"en": "Classic Red", "zh": "经典红"}, "hex": "#c83a32", "press": true},
+      {"id": "crystal-white", "name": {"en": "Crystal White", "zh": "水晶白"}, "hex": "#eeeae0", "press": false},
+      {
+        "id": "highlight-silver",
+        "name": {"en": "Highlight Silver Metallic", "zh": "高光银"},
+        "hex": "#bcc3c7",
+        "press": false
+      },
+      {
+        "id": "brilliant-black",
+        "name": {"en": "Brilliant Black", "zh": "亮黑"},
+        "hex": "#24272a",
+        "press": false
+      },
+      {
+        "id": "twilight-blue",
+        "name": {"en": "Twilight Blue Mica", "zh": "暮光蓝云母"},
+        "hex": "#38536d",
+        "press": false
+      },
+      {"id": "emerald-mica", "name": {"en": "Emerald Mica", "zh": "祖母绿云母"}, "hex": "#2c5b4b", "press": false},
+      {"id": "splash-green", "name": {"en": "Splash Green", "zh": "飞溅绿"}, "hex": "#3d7565", "press": false}
+    ]
+  },
+  "instruments": {"layout": "twin", "speed": 180, "tach": 8, "accent": "#abdda7", "needle": "#f36245", "ink": "#f5f7e5"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 196,
+    "resonance": 408,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.231,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.12, "collector": 1.07, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.839, "dimensions": [83, 85, 9.5, 0.31]},
+  "wing": {"seat": 0.871, "span": 0.745, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 23}
+}

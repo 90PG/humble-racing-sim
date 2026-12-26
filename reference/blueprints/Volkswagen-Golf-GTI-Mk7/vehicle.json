@@ -1,0 +1,146 @@
+{
+  "id": "gti7",
+  "prototype": "大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）",
+  "catalog": {"group": "street", "make": "volkswagen", "body": "hatch", "engine": "turbo"},
+  "zh": {"name": "大众 Golf GTI（Mk7，2013）", "tag": "大众 Golf GTI（Mk7，2013）", "aliases": "高尔夫 高尔夫GTI 7代 大众"},
+  "en": {
+    "name": "Volkswagen Golf GTI (Mk7, 2013)",
+    "tag": "Volkswagen Golf GTI (Mk7, 2013)",
+    "aliases": "Volkswagen Golf GTI Mk7 VW Golf7 VII MKVII"
+  },
+  "spec": {
+    "name": "大众 Golf GTI（Mk7，2013）",
+    "tag": "大众 Golf GTI（Mk7，2013）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 13638692,
+    "rideLift": 0,
+    "wheelbase": 2.631,
+    "bodyLength": 4.268,
+    "mass": 1306,
+    "cgHeight": 0.5,
+    "tw": 1.527,
+    "axleTracks": [1.538, 1.516],
+    "wdF": 0.609,
+    "rollF": 0.565,
+    "bal": 0.06,
+    "maxSteer": 0.615,
+    "brakeForce": 20900,
+    "maxRpm": 6800,
+    "redline": 6600,
+    "shiftUp": 6230,
+    "shiftDn": 2650,
+    "idleRpm": 800,
+    "launchRpm": 2800,
+    "pedalRate": 10,
+    "shiftTime": 0.195,
+    "gears": [3.36, 2.09, 1.481, 1.088, 1.097, 0.912],
+    "final": 3.944,
+    "reverseRatio": 13.088880000000001,
+    "boostRate": 8,
+    "highFinal": {"from": 5, "ratio": 3.087},
+    "torqueCurve": [
+      [800, 139],
+      [1200, 257],
+      [1500, 350],
+      [4400, 350],
+      [4500, 343.371],
+      [4750, 324.39],
+      [5000, 308.17],
+      [5250, 293.49],
+      [5500, 280.15],
+      [5750, 267.96],
+      [6000, 256.81],
+      [6200, 249],
+      [6600, 213],
+      [6800, 183]
+    ],
+    "topSpeed": 68.33333333333333,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000294,
+    "suspK": 46500,
+    "suspD": 3890,
+    "travel": 0.135
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/Volkswagen/Golf/Volkswagen_Golf_GTI_2014.pdf",
+    "options": [
+      {"id": "pure-white", "name": {"en": "Pure White", "zh": "纯白"}, "hex": "#e0e3e7", "press": true},
+      {"id": "tornado-red", "name": {"en": "Tornado Red", "zh": "龙卷风红"}, "hex": "#ba302d", "press": false},
+      {"id": "deep-black", "name": {"en": "Deep Black Pearl", "zh": "深黑珍珠"}, "hex": "#24272a", "press": false},
+      {
+        "id": "carbon-steel-grey",
+        "name": {"en": "Carbon Steel Grey Metallic", "zh": "碳钢灰"},
+        "hex": "#5d6468",
+        "press": false
+      },
+      {
+        "id": "reflex-silver",
+        "name": {"en": "Reflex Silver Metallic", "zh": "反射银"},
+        "hex": "#bbc1c5",
+        "press": false
+      },
+      {
+        "id": "tungsten-silver",
+        "name": {"en": "Tungsten Silver Metallic", "zh": "钨银"},
+        "hex": "#90999f",
+        "press": false
+      },
+      {
+        "id": "night-blue",
+        "name": {"en": "Night Blue Metallic", "zh": "夜色蓝"},
+        "hex": "#2d435b",
+        "press": false
+      },
+      {"id": "pacific-blue", "name": {"en": "Pacific Blue", "zh": "太平洋蓝"}, "hex": "#315c85", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 280,
+    "tach": 8,
+    "accent": "#ff4246",
+    "needle": "#ff484c",
+    "ring": "steel",
+    "start": -132
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 179,
+    "resonance": 358,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.283,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [1450, 3150],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 1.984, "dimensions": [82.5, 92.8, 9.6, 0.32]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 492, "y": 300, "depth": 2035, "rx": 47, "ry": 47, "style": "round"},
+      {"x": -492, "y": 300, "depth": 2035, "rx": 47, "ry": 47, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 22, "rankBands": [[null, [1, 1, 1.4]]]}
+}

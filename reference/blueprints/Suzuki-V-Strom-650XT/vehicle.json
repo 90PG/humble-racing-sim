@@ -1,0 +1,99 @@
+{
+  "id": "vstrom650",
+  "prototype": "铃木 V-Strom 650XT（2025，645 cc V 型双缸）",
+  "catalog": {"group": "bike", "make": "suzuki", "body": "bike", "engine": "na"},
+  "zh": {
+    "name": "铃木 V-Strom 650XT（2025）",
+    "tag": "铃木 V-Strom 650XT（2025）",
+    "aliases": "ADV 拉力摩托 探险 adventure 摩托车 motorcycle"
+  },
+  "en": {
+    "name": "Suzuki V-Strom 650XT (2025)",
+    "tag": "Suzuki V-Strom 650XT (2025)",
+    "aliases": "ADV 拉力摩托 探险 adventure 摩托车 motorcycle"
+  },
+  "bike": {
+    "length": 2.275,
+    "width": 0.91,
+    "height": 1.405,
+    "base": 1.56,
+    "seat": 0.835,
+    "clearance": 0.17,
+    "kerb": 216,
+    "lean": 43
+  },
+  "spec": {
+    "drive": "rwd",
+    "cyl": 2,
+    "mass": 291,
+    "brakeForce": 3929,
+    "cgHeight": 0.68,
+    "maxSteer": 0.59,
+    "wdF": 0.47,
+    "bal": 0.01,
+    "rollF": 0.5,
+    "accentColor": 2370354,
+    "caliperColor": 11635796,
+    "rideLift": 0,
+    "aeroDownforce": 0,
+    "speedLimiter": false,
+    "suspK": 13200,
+    "suspD": 950,
+    "travel": 0.17,
+    "pedalRate": 9,
+    "shiftTime": 0.14,
+    "idleRpm": 1300,
+    "reverseRatio": 0,
+    "gears": [2.461, 1.777, 1.38, 1.125, 0.961, 0.851],
+    "final": 6.542400000000001,
+    "name": "铃木 V-Strom 650XT（2025）",
+    "tag": "铃木 V-Strom 650XT（2025）",
+    "maxRpm": 10500,
+    "redline": 10000,
+    "shiftUp": 9250,
+    "shiftDn": 3800,
+    "launchRpm": 3700,
+    "torqueCurve": [[1300, 31], [3000, 50], [5000, 59], [6500, 62], [8100, 61], [8800, 56], [10500, 35]],
+    "topSpeed": 52.77777777777778,
+    "aeroDrag": 0.000263
+  },
+  "paint": {
+    "source": "https://suzukicycles.com/adventure/2025/v-strom-650xt",
+    "options": [
+      {
+        "id": "glass-sparkle-black",
+        "name": {"en": "Glass Sparkle Black", "zh": "玻璃闪亮黑"},
+        "hex": "#252a2e",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {"layout": "adventure", "tach": 12, "accent": "#ccdbbe"},
+  "sound": {
+    "labLevel": 0.12,
+    "bus": 0.48,
+    "drive": 3.2,
+    "jitter": 0.76,
+    "banks": [[[0, 270], 1, 0]],
+    "body": 176,
+    "bodyGain": [3.8, 1.6],
+    "resonance": 282,
+    "resonanceGain": 1.8,
+    "mechanical": 0.043,
+    "muffleScale": 0.42,
+    "exhaust": {
+      "bank": 0.68,
+      "collector": 0.39,
+      "refl": 0.43,
+      "damp": 0.48,
+      "muffler": [0.2, 0.13, 0.068],
+      "tailpipes": [0.9]
+    },
+    "gas": 1.22,
+    "inertia": 0.19,
+    "limiterBand": 230
+  },
+  "engineLab": {"litres": 0.645, "dimensions": [81, 62.6, 11.2, 0.26]},
+  "traffic": {"value": 93, "rankBands": [[null, [1.9, 0.85, 0.85]]]},
+  "notes": {"spec": ["V-Strom 650XT"]}
+}

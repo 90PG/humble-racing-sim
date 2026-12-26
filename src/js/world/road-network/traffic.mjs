@@ -1,3 +1,4 @@
+import {vehicleField} from '../../simulation/vehicle-dynamics/vehicle-records.mjs';
 import {speedingDriver,cruiseSpeed} from './traffic-speed.mjs';
 import {saveOvertake,restoreOvertake,queueSeconds} from './traffic-overtake.mjs';
 import {trafficDemand} from './traffic-demand.mjs';
@@ -15,24 +16,24 @@ import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 // Relative in-game values, independent of paint, tuning and player selection.
 // 商用车与拖拉机按新西兰路面占比取稀有值：房车与巴士高于跑车、低于私家车；
 // 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
-export const trafficValues={
-  e60535d:31,cl7:39,r53:26,e46330ci:35,e46330cd:42,e82135i:43,nb1:23,nb8:24,
-  nc1:50,nc1rht:50,nc2:108,nc2rht:108,nc:108,nc3rht:108,
-  e46325i:31,e46330i:41,e46325it:32,e46330it:43,e46325ti:28,e46325tilci:34,
-  e46m3:73,e46330cicab:44,e46m3cab:77,
-  // 同车款的各配置平分原车流权重，扩展菜单不增加整车系的出现频率。
-  nd115:272,nd120:272,nd215:272,nd220:272,nd315:272,nd320:272,nd:272,nd12r:272,nd1rf:272,nd2rf:272,nd3rf:272,gti7:22,golf7r:38,focusrs:49,prado14:30,dc5:174,dc5fl:174,dc5s:174,eg6:32,gtir:75,evo3:88,e87120i:20,
-  r1:149,cf450sr:66,zx820rr:122,
-  gt93:105,tour01:37,r32:98,r34:220,r35:145,sport95:115,saloon03:49,majesta04:45,grs184:56,
-  // 两代各占原普锐斯车流权重的一半。
-  hybrid12:9,nhw20:22,liftback10:22,city13:7,zc31s:1,utility16:19,crv:18,
-  sedan05:7,pickup15:17,van20:14,hiace200:7,f45tourer:18,f60jcw:32,e90:20,e90323:16,na6:48,na8:48,
-  fv2653:155,fp1640:170,sv650:74,gsxr750:138,vstrom650:93,mt03:57,monkey125:51,mc22:91,
-  campervan:150,bus:160,logtruck:185,stocktruck:195,milktruck:215,containertruck:175,tractor:260,
-  ek9:35,ek9race:35,ek9fl:35,ek9flrace:35,ek9rx:35,ep3:39,ep3fl:42,fd2:48,fl5:68,wrxsti:38,wrx:40,cayman98727:32,cayman987:32,gt86:30,gr86:42,rx8:46,gryaris:48,s2000:53,broncoraptor:92,
-  fit01:24,fit08:26,fit14:28,fit20:30,
-  c6z06:95,vipervx:285,m3g80:110,sq7:97,x7g07:82,x6mf96:142,taycan:160,a3rally:185,f458italia:360,f458speciale:620
-};
+// Order is part of seeded traffic sampling. Values and driving rules live with each model.
+const trafficOrder=[
+  'e60535d','cl7','r53','e46330ci','e46330cd','e82135i','nb1','nb8','nc1','nc1rht',
+  'nc2','nc2rht','nc','nc3rht','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
+  'e46m3','e46330cicab','e46m3cab','nd115','nd120','nd215','nd220','nd315','nd320','nd',
+  'nd12r','nd1rf','nd2rf','nd3rf','gti7','golf7r','focusrs','prado14','dc5','dc5fl',
+  'dc5s','eg6','gtir','evo3','e87120i','r1','cf450sr','zx820rr','gt93','tour01',
+  'r32','r34','r35','sport95','saloon03','majesta04','grs184','hybrid12','nhw20','liftback10',
+  'city13','zc31s','utility16','crv','sedan05','pickup15','van20','hiace200','f45tourer','f60jcw',
+  'e90','e90323','na6','na8','fv2653','fp1640','sv650','gsxr750','vstrom650','mt03',
+  'monkey125','mc22','campervan','bus','logtruck','stocktruck','milktruck','containertruck','tractor','ek9',
+  'ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5','wrxsti','wrx',
+  'cayman98727','cayman987','gt86','gr86','rx8','gryaris','s2000','broncoraptor','fit01','fit08',
+  'fit14','fit20','c6z06','vipervx','m3g80','sq7','x7g07','x6mf96','taycan','a3rally',
+  'f458italia','f458speciale',
+];
+const traffic=vehicleField('traffic');
+export const trafficValues=Object.fromEntries(trafficOrder.map(id=>[id,traffic[id].value]));
 let totalWeight=0;
 const fleet=Object.entries(trafficValues).map(([type,value])=>{
   const {body,spareDepth=0}=CAR_SHAPES[type];
@@ -46,30 +47,23 @@ export function trafficModel(sample){
   return fleet.find(m=>target<m.threshold)??fleet.at(-1);
 }
 // 游戏车流的速度上限（km/h），兼顾车辆最高车速和道路用途。
-export const npcSpeedCaps={fv2653:90,fp1640:90,campervan:90,bus:80,logtruck:89,stocktruck:90,milktruck:85,containertruck:90,tractor:25};
-const TRUCK_TYPES=new Set(['logtruck','stocktruck','milktruck','containertruck','fv2653','fp1640']);
-// 情境抽取权重（相对基础 1/value 的乘子，按新西兰路面实况标定）：
-// 原木/运畜车走乡村与林区干线；厢式货车集中在城市与港口周边的干道；
-// 奶罐车是清晨收奶班次；房车是乡村旅游公路（城市 CBD 里很罕见）；
-// 巴士只在城区线路；拖拉机只在乡村支路，慢速驶过城镇纯属顺路。
+export const npcSpeedCaps=Object.fromEntries(trafficOrder.filter(id=>traffic[id].speedCap!=null)
+  .map(id=>[id,traffic[id].speedCap]));
+const TRUCK_TYPES=new Set(trafficOrder.filter(id=>traffic[id].truck));
+const weighted=Object.entries(traffic).filter(([,v])=>v.rankBands||v.hours);
 function contextWeights(road,streets,hour){
-  const rank=road.rank,rural=streets<6,urban=streets>10;
-  const ruralArterial=rank<=5?2.2:1;
-  return {
-    fv2653:rank<=3?5:rank<=5?1.6:0,
-    fp1640:rank<=3?4.5:rank<=5?(urban?2:1):0,
-    r1:urban?.65:1.2,cf450sr:urban?1.45:1,zx820rr:urban?.8:1.1,
-    prado14:rural?1.6:1,r53:urban?1.3:.7,gti7:urban?1.4:1,golf7r:urban?1.2:1,
-    mt03:urban?1.6:1,monkey125:rank<=1?0:urban?1.4:.4,mc22:urban?.8:1,
-    sv650:urban?1.55:.95,gsxr750:rank<=5?1.2:.65,vstrom650:rural?1.9:.85,
-    logtruck:(rural?1.3:urban?.35:1)*ruralArterial,
-    stocktruck:rural?2.2:urban?.3:1,
-    milktruck:(hour>=5&&hour<9?3.2:.25)*(rural?1.6:urban?.4:1),
-    containertruck:urban?3:rank<=5?1.6:.3,
-    campervan:(rural?2.6:urban?.15:1)*(hour>=9&&hour<17?1.4:1),
-    bus:urban?1.6:rural?.25:.8,
-    tractor:rural&&rank>=4?1.6:0,
-  };
+  const zone=streets<6?0:streets>10?2:1;
+  const weights={};
+  for(const [id,{rankBands,hours}] of weighted){
+    const band=rankBands?.find(([max])=>max==null||road.rank<=max)?.[1]??1;
+    let multiplier=Array.isArray(band)?band[zone]:band;
+    if(hours){
+      const [start,end,peak,other]=hours;
+      multiplier*=hour>=start&&hour<end?peak:other;
+    }
+    weights[id]=multiplier;
+  }
+  return weights;
 }
 export function trafficModelFor(sample,road,streets,hour=12){
   const weights=contextWeights(road,streets,hour);

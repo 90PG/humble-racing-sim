@@ -1,0 +1,144 @@
+{
+  "id": "x7g07",
+  "prototype": "宝马 X7 xDrive30d（G07，2019 欧规，B57 3.0 柴油直六，8AT）",
+  "catalog": {"group": "daily", "make": "bmw", "body": "suv", "engine": "turbo"},
+  "zh": {
+    "name": "宝马 X7 xDrive30d（G07，2019）",
+    "tag": "宝马 X7 xDrive30d（G07，2019）",
+    "aliases": "BMW X7 30d G07 xDrive30d B57 3.0 diesel 8AT 宝马 X7 柴油 七座"
+  },
+  "en": {
+    "name": "BMW X7 xDrive30d (G07, 2019)",
+    "tag": "BMW X7 xDrive30d (G07, 2019)",
+    "aliases": "BMW X7 30d G07 xDrive30d B57 3.0 diesel 8AT 宝马 X7 柴油 七座"
+  },
+  "spec": {
+    "name": "宝马 X7 xDrive30d（G07，2019）",
+    "tag": "宝马 X7 xDrive30d（G07，2019）",
+    "cyl": 6,
+    "drive": "awd",
+    "caliperColor": 6515828,
+    "rideLift": 0,
+    "wheelbase": 3.105,
+    "bodyLength": 5.151,
+    "mass": 2370,
+    "cgHeight": 0.72,
+    "tw": 1.6945,
+    "axleTracks": [1.684, 1.705],
+    "wdF": 0.518,
+    "rollF": 0.54,
+    "bal": 0.05,
+    "maxSteer": 0.58,
+    "brakeForce": 35000,
+    "frontDrive": 0.4,
+    "diff": {"centre": {"preload": 85, "lock": 0.34, "coast": 0.1}},
+    "maxRpm": 5100,
+    "redline": 4800,
+    "shiftUp": 4410,
+    "shiftDn": 1780,
+    "idleRpm": 730,
+    "launchRpm": 1850,
+    "pedalRate": 7,
+    "shiftTime": 0.17,
+    "boostRate": 6,
+    "gears": [5.5, 3.52, 2.2, 1.72, 1.317, 1, 0.823, 0.64],
+    "final": 3.077,
+    "reverseRatio": 12.286461,
+    "torqueCurve": [
+      [730, 196],
+      [1200, 398],
+      [1650, 561],
+      [2000, 620],
+      [2500, 620],
+      [3100, 568],
+      [3600, 510],
+      [4000, 465.528],
+      [4450, 391],
+      [4800, 310],
+      [5100, 228]
+    ],
+    "topSpeed": 63.05555555555556,
+    "speedLimiterFade": 0.22,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000495,
+    "suspK": 62000,
+    "suspD": 5580,
+    "travel": 0.19
+  },
+  "paint": {
+    "source": "https://www.press.bmwgroup.com/mexico/article/attachment/T0285988ES/416591",
+    "options": [
+      {
+        "id": "arctic-grey",
+        "name": {"en": "Arctic Grey Brilliant Effect", "zh": "极地灰"},
+        "hex": "#47637a",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {
+        "id": "mineral-white",
+        "name": {"en": "Mineral White Metallic", "zh": "矿石白"},
+        "hex": "#e4e5e2",
+        "press": false
+      },
+      {
+        "id": "black-sapphire",
+        "name": {"en": "Black Sapphire Metallic", "zh": "蓝宝石黑"},
+        "hex": "#20242a",
+        "press": false
+      },
+      {
+        "id": "carbon-black",
+        "name": {"en": "Carbon Black Metallic", "zh": "碳黑"},
+        "hex": "#24282d",
+        "press": false
+      },
+      {
+        "id": "phytonic-blue",
+        "name": {"en": "Phytonic Blue Metallic", "zh": "量子蓝"},
+        "hex": "#26496c",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "mRoad", "speed": 260, "tach": 6, "accent": "#ef9149"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 1.35,
+    "banks": [[[0, 120, 240, 360, 480, 600], 1, 0]],
+    "body": 103,
+    "resonance": 180,
+    "mechanical": 0.064,
+    "gas": 1.21,
+    "inertia": 0.41,
+    "diesel": true,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.35,
+      "collector": 1.18,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1140
+    },
+    "turbo": {"spool": [1200, 2450], "time": 0.34, "pitch": [290, 860], "gain": 0.024, "airGain": 0.042, "release": 0}
+  },
+  "engineLab": {"litres": 2.993, "dimensions": [84, 90, 16.5, 0.41]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 682, "y": 472, "depth": 2635, "rx": 141, "ry": 55, "style": "trapezoid"},
+      {"x": -682, "y": 472, "depth": 2635, "rx": 141, "ry": 55, "style": "trapezoid"}
+    ]
+  },
+  "traffic": {"value": 82},
+  "notes": {
+    "spec": ["原型与市场见 CAR_PROTO。额定功率点换算为扭矩，中间点、滚动半径和底盘为仿真估值。", "BMW 10/2018 pp. 5–6, DIN。扭矩平台外、底盘及 xDrive 分配为游戏标定。"]
+  }
+}

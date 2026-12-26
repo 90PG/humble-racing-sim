@@ -1,0 +1,129 @@
+{
+  "id": "cayman98727",
+  "prototype": "保时捷 Cayman（987.1，2007 美规，2.7L 水平对置六缸，5MT，245 hp）",
+  "catalog": {"group": "street", "make": "porsche", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "cayman",
+    "rank": 0,
+    "badge": "Cayman 2.7",
+    "year": 2007,
+    "gearbox": "5MT",
+    "market": "us",
+    "cover": false
+  },
+  "zh": {
+    "name": "保时捷 Cayman 2.7（987，2007）",
+    "tag": "保时捷 Cayman 2.7（987，2007）",
+    "aliases": "保时捷 卡曼 987卡曼 987.1 中置 水平对置六缸 标准版"
+  },
+  "en": {
+    "name": "Porsche Cayman 2.7 (987, 2007)",
+    "tag": "Porsche Cayman 2.7 (987, 2007)",
+    "aliases": "Porsche 987 Cayman 987.1 M97.20 flat six boxer 2.7 5MT base"
+  },
+  "spec": {
+    "name": "保时捷 Cayman 2.7（987，2007）",
+    "tag": "保时捷 Cayman 2.7（987，2007）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 3620421,
+    "rideLift": 0,
+    "wheelbase": 2.415,
+    "bodyLength": 4.372,
+    "mass": 1300,
+    "brakeForce": 21200,
+    "cgHeight": 0.445,
+    "maxSteer": 0.54,
+    "wdF": 0.47,
+    "bal": 0.035,
+    "tw": 1.512,
+    "axleTracks": [1.49, 1.534],
+    "rollF": 0.48,
+    "maxRpm": 7300,
+    "redline": 7200,
+    "shiftUp": 7000,
+    "shiftDn": 3100,
+    "idleRpm": 800,
+    "launchRpm": 3500,
+    "pedalRate": 12,
+    "shiftTime": 0.17,
+    "gears": [3.5, 2.12, 1.43, 1.09, 0.84],
+    "final": 3.75,
+    "reverseRatio": 12.9,
+    "torqueCurve": [
+      [800, 96],
+      [1500, 175],
+      [2500, 215],
+      [3500, 252],
+      [4600, 272.52],
+      [6000, 272.52],
+      [6500, 268.4],
+      [7000, 242],
+      [7300, 215]
+    ],
+    "topSpeed": 71.38888888888889,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00032,
+    "suspK": 35100,
+    "suspD": 3170,
+    "travel": 0.13
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/Porsche/Cayman/Porsche_US%20Cayman_2007.pdf",
+    "options": [
+      {"id": "guards-red", "name": {"en": "Guards Red", "zh": "卫红"}, "hex": "#ce2925", "press": true},
+      {
+        "id": "arctic-silver",
+        "name": {"en": "Arctic Silver Metallic", "zh": "极地银金属"},
+        "hex": "#bfc3c6",
+        "press": false
+      },
+      {"id": "speed-yellow", "name": {"en": "Speed Yellow", "zh": "极速黄"}, "hex": "#f3bf17", "press": false},
+      {"id": "carrara-white", "name": {"en": "Carrara White", "zh": "卡拉拉白"}, "hex": "#f0efe9", "press": false},
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#202124", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "triple",
+    "speed": 300,
+    "tach": 8,
+    "accent": "#ef9a46",
+    "needle": "#ff4131",
+    "ink": "#e1e6e9",
+    "ring": "steel"
+  },
+  "sound": {
+    "labLevel": 0.162,
+    "bus": 0.48,
+    "drive": 3.25,
+    "jitter": 0.48,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 0.97, 0]],
+    "body": 196,
+    "bodyGain": [3.7, 1.7],
+    "resonance": 461,
+    "resonanceGain": 1.5,
+    "mechanical": 0.037,
+    "muffleScale": 0.62,
+    "exhaust": {
+      "bank": 0.91,
+      "bankB": 0.93,
+      "collector": 0.64,
+      "refl": 0.46,
+      "damp": 0.47,
+      "muffler": [0.32, 0.22, 0.13],
+      "crossoverMix": 0.5,
+      "tailpipes": [0.67, 0.67],
+      "pipeMix": 0.84
+    },
+    "gas": 1.32,
+    "inertia": 0.26
+  },
+  "engineLab": {"litres": 2.687, "dimensions": [85.5, 78, 11.3, 0.29]},
+  "wing": {"seat": 0.789, "span": 0.76, "styles": ["factory", "street", "gt"], "setback": 0.372, "universal": true},
+  "exhaust": {"native": false, "tips": [{"x": 0, "y": 335, "depth": 2148, "rx": 91, "ry": 45, "style": "box"}]},
+  "traffic": {"value": 32},
+  "notes": {
+    "spec": ["2007 US Cayman 2.7, G87.01 五速手动。245 SAE hp ≈ 248 PS，201 lb-ft ≈ 273 N·m。"],
+    "sound": ["987.1 2.7, shared central outlet.", "One path per cylinder bank, meeting at the same central outlet."]
+  }
+}

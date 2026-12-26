@@ -1,13 +1,9 @@
+import {vehicleField} from './vehicle-records.mjs';
 import {clamp,wrapA} from '../math.mjs';
 
 // Metres. Tractor origin halfway between front axle and rear bogie. Trailer
 // origin at its kingpin. The bogie acts as one no-side-slip rolling constraint.
-export const trailers={
-  fv2653:{kind:'curtain',hitch:-1.62,height:1.19,front:1.28,length:13.6,width:2.5,roof:4.23,
-    bogie:9.36,axles:[8.06,9.36,10.66]},
-  fp1640:{kind:'skeletal',hitch:-1.64,height:1.16,front:1.04,length:12.32,width:2.48,roof:3.885,
-    bogie:8.59,axles:[6.64,7.94,9.24,10.54]}
-};
+export const trailers=vehicleField('trailer');
 
 export const tailReach=rig=>rig.length-rig.front-rig.hitch;
 

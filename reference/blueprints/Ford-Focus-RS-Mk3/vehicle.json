@@ -1,0 +1,130 @@
+{
+  "id": "focusrs",
+  "prototype": "福特 福克斯 RS（Focus RS Mk3，2016 欧规五门，2.3 EcoBoost，AWD，6MT，350 PS）",
+  "catalog": {"group": "street", "make": "ford", "body": "hatch", "engine": "turbo"},
+  "zh": {
+    "name": "福特 福克斯 RS（Mk3，2016）",
+    "tag": "福特 福克斯 RS（Mk3，2016）",
+    "aliases": "福特福克斯RS 福克斯三代 第三代福克斯RS 福克斯RS最后一代"
+  },
+  "en": {
+    "name": "Ford Focus RS (Mk3, 2016)",
+    "tag": "Ford Focus RS (Mk3, 2016)",
+    "aliases": "Ford Focus RS Mk III Mk3 C346 2.3 EcoBoost 6MT AWD"
+  },
+  "spec": {
+    "name": "福特 福克斯 RS（Mk3，2016）",
+    "tag": "福特 福克斯 RS（Mk3，2016）",
+    "cyl": 4,
+    "drive": "awd",
+    "caliperColor": 1608398,
+    "rideLift": 0,
+    "wheelbase": 2.647,
+    "bodyLength": 4.39,
+    "mass": 1524,
+    "cgHeight": 0.51,
+    "tw": 1.5515,
+    "axleTracks": [1.564, 1.539],
+    "wdF": 0.595,
+    "rollF": 0.54,
+    "bal": 0.04,
+    "maxSteer": 0.55,
+    "brakeForce": 24700,
+    "maxRpm": 6800,
+    "redline": 6500,
+    "shiftUp": 6410,
+    "shiftDn": 2800,
+    "idleRpm": 850,
+    "launchRpm": 4500,
+    "pedalRate": 11,
+    "shiftTime": 0.145,
+    "gears": [3.231, 1.952, 1.321, 1.029, 1.129, 0.943],
+    "final": 4.063,
+    "highFinal": {"from": 5, "ratio": 2.955},
+    "reverseRatio": 13.586241914999999,
+    "boostRate": 7,
+    "frontDrive": 0.48,
+    "diff": {
+      "centre": {"preload": 36, "lock": 0.31, "coast": 0.09},
+      "rear": {"preload": 32, "lock": 0.28, "coast": 0.1}
+    },
+    "torqueCurve": [
+      [850, 148],
+      [1200, 223],
+      [1600, 340],
+      [2000, 440],
+      [4500, 440],
+      [5200, 433],
+      [5600, 426],
+      [6000, 409.704],
+      [6250, 386],
+      [6500, 355],
+      [6800, 297]
+    ],
+    "topSpeed": 73.88888888888889,
+    "speedLimiterFade": 0.25,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000319,
+    "suspK": 55100,
+    "suspD": 4380,
+    "travel": 0.125
+  },
+  "paint": {
+    "source": "https://www.fordpresse.be/content/old/2016_pdf_2016-01-25_focus_rs_overview_fr.pdf#page=6",
+    "options": [
+      {"id": "nitrous-blue", "name": {"en": "Nitrous Blue", "zh": "氮光蓝"}, "hex": "#129de2", "press": true},
+      {"id": "stealth-grey", "name": {"en": "Stealth Grey", "zh": "隐形灰"}, "hex": "#7d858d", "press": false},
+      {"id": "magnetic", "name": {"en": "Magnetic", "zh": "磁力灰"}, "hex": "#4b5057", "press": false},
+      {"id": "shadow-black", "name": {"en": "Shadow Black", "zh": "暗影黑"}, "hex": "#191c20", "press": false},
+      {"id": "frozen-white", "name": {"en": "Frozen White", "zh": "冰川白"}, "hex": "#eff0ec", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 300,
+    "tach": 8,
+    "accent": "#21aafa",
+    "needle": "#57c6ff",
+    "ring": "steel",
+    "start": -132
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 166,
+    "resonance": 331,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.32,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.29,
+      "collector": 1.18,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [1750, 3650],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 2.261, "dimensions": [87.6, 94, 9.4, 0.32]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 450, "y": 305, "depth": 2116, "rx": 65, "ry": 65, "style": "round"},
+      {"x": -450, "y": 305, "depth": 2116, "rx": 65, "ry": 65, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 49},
+  "notes": {"spec": ["欧规 2016 Focus RS。按持续扭矩标定，中央耦合与后桥限滑近似带载四驱。"]}
+}

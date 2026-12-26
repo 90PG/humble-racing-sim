@@ -1,0 +1,150 @@
+{
+  "id": "evo3",
+  "prototype": "三菱 Lancer Evolution III（CE9A 1995 日规 GSR，4G63，270 PS）",
+  "catalog": {"group": "rally", "make": "mitsubishi", "body": "sedan", "engine": "turbo"},
+  "zh": {
+    "name": "三菱 Lancer Evolution III GSR（CE9A，1995）",
+    "tag": "三菱 Lancer Evolution III GSR（CE9A，1995）",
+    "aliases": "蓝瑟 兰瑟 三菱 进化三代"
+  },
+  "en": {
+    "name": "Mitsubishi Lancer Evolution III GSR (CE9A, 1995)",
+    "tag": "Mitsubishi Lancer Evolution III GSR (CE9A, 1995)",
+    "aliases": "Mitsubishi Lancer Evolution III Lan Evo3 Evo III Mk3 CE9A"
+  },
+  "spec": {
+    "name": "三菱 Lancer Evolution III GSR（CE9A，1995）",
+    "tag": "三菱 Lancer Evolution III GSR（CE9A，1995）",
+    "cyl": 4,
+    "drive": "awd",
+    "caliperColor": 5527394,
+    "rideLift": 0,
+    "wheelbase": 2.51,
+    "bodyLength": 4.31,
+    "mass": 1260,
+    "cgHeight": 0.503,
+    "tw": 1.47,
+    "axleTracks": [1.47, 1.47],
+    "wdF": 0.594,
+    "rollF": 0.54,
+    "bal": 0.04,
+    "maxSteer": 0.595,
+    "brakeForce": 20100,
+    "maxRpm": 7800,
+    "redline": 7500,
+    "shiftUp": 7140,
+    "shiftDn": 3400,
+    "idleRpm": 900,
+    "launchRpm": 4150,
+    "pedalRate": 11,
+    "shiftTime": 0.215,
+    "gears": [2.75, 1.684, 1.16, 0.862, 0.617],
+    "final": 5.443,
+    "reverseRatio": 17.232537999999998,
+    "boostRate": 4.5,
+    "frontDrive": 0.5,
+    "diff": {
+      "centre": {"preload": 25, "lock": 0.27, "coast": 0.18},
+      "rear": {"preload": 45, "lock": 0.24, "coast": 0.16}
+    },
+    "torqueCurve": [
+      [900, 109],
+      [1800, 179],
+      [2400, 255],
+      [3000, 308.9],
+      [4600, 308],
+      [5600, 306],
+      [6250, 303.415],
+      [6900, 270],
+      [7500, 225],
+      [7800, 190]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000377,
+    "suspK": 51800,
+    "suspD": 3940,
+    "travel": 0.148
+  },
+  "paint": {
+    "source": "https://cars.japanesecartrade.com/detail/mitsubishi/lancer/gsr-evolution-iii/174494",
+    "options": [
+      {
+        "id": "dandelion-yellow",
+        "name": {"en": "Dandelion Yellow", "zh": "蒲公英黄"},
+        "hex": "#e4c734",
+        "press": true
+      },
+      {
+        "id": "pyrenees-black",
+        "name": {"en": "Pyrenees Black Pearl", "zh": "比利牛斯黑珍珠"},
+        "hex": "#24272b",
+        "press": false
+      },
+      {"id": "scotia-white", "name": {"en": "Scotia White", "zh": "斯科舍白"}, "hex": "#eceae0", "press": false},
+      {
+        "id": "queens-silver",
+        "name": {"en": "Queen's Silver Pearl", "zh": "女王银珍珠"},
+        "hex": "#b5bdc2",
+        "press": false
+      },
+      {"id": "monaco-red", "name": {"en": "Monaco Red", "zh": "摩纳哥红"}, "hex": "#b73532", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 9,
+    "accent": "#ffb347",
+    "ink": "#ffdda3",
+    "needle": "#ff6547",
+    "start": -126,
+    "italic": true
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 199,
+    "resonance": 417,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.245,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.15,
+      "collector": 0.967,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [2150, 4100],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 1.997, "dimensions": [85, 88, 9, 0.3]},
+  "wing": {
+    "seat": 0.981,
+    "span": 0.755,
+    "styles": ["factory", "none", "street", "gt"],
+    "universal": true,
+    "insetMm": [1020, -1799]
+  },
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 482, "y": 349, "depth": 2210, "rx": 38, "ry": 38, "style": "round"},
+      {"x": 565, "y": 349, "depth": 2210, "rx": 38, "ry": 38, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 88}
+}

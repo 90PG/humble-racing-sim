@@ -1,0 +1,124 @@
+{
+  "id": "r53",
+  "prototype": "MINI Cooper S（R53 2004，W11 机械增压，170 PS）",
+  "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "supercharged"},
+  "zh": {"name": "MINI Cooper S（R53，2004）", "tag": "MINI Cooper S（R53，2004）", "aliases": "迷你 库珀"},
+  "en": {"name": "MINI Cooper S (R53, 2004)", "tag": "MINI Cooper S (R53, 2004)", "aliases": "MINI CooperS"},
+  "spec": {
+    "name": "MINI Cooper S（R53，2004）",
+    "tag": "MINI Cooper S（R53，2004）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 4607320,
+    "rideLift": 0,
+    "wheelbase": 2.467,
+    "bodyLength": 3.655,
+    "mass": 1140,
+    "cgHeight": 0.485,
+    "tw": 1.4565,
+    "axleTracks": [1.453, 1.46],
+    "wdF": 0.627,
+    "rollF": 0.58,
+    "bal": 0.06,
+    "maxSteer": 0.585,
+    "brakeForce": 17200,
+    "maxRpm": 7100,
+    "redline": 6900,
+    "shiftUp": 6250,
+    "shiftDn": 3100,
+    "idleRpm": 850,
+    "launchRpm": 3400,
+    "pedalRate": 11,
+    "shiftTime": 0.22,
+    "gears": [3.308, 2.13, 1.483, 1.139, 0.949, 0.816],
+    "final": 3.65,
+    "reverseRatio": 11.793149999999999,
+    "torqueCurve": [
+      [850, 85],
+      [2000, 166],
+      [3000, 198],
+      [4000, 220],
+      [5000, 213],
+      [6000, 198.999],
+      [6500, 182],
+      [7100, 148]
+    ],
+    "topSpeed": 61.666666666666664,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000301,
+    "suspK": 41900,
+    "suspD": 3500,
+    "travel": 0.125
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/MINI/MINI_Cooper_2004.pdf",
+    "options": [
+      {"id": "chili-red", "name": {"en": "Chili Red", "zh": "辣椒红"}, "hex": "#b71c28", "press": true},
+      {"id": "pepper-white", "name": {"en": "Pepper White", "zh": "胡椒白"}, "hex": "#ecebe3", "press": false},
+      {"id": "liquid-yellow", "name": {"en": "Liquid Yellow", "zh": "液态黄"}, "hex": "#e4c42d", "press": false},
+      {
+        "id": "british-racing-green",
+        "name": {"en": "British Racing Green", "zh": "英国赛车绿"},
+        "hex": "#285345",
+        "press": false
+      },
+      {
+        "id": "electric-blue",
+        "name": {"en": "Electric Blue Metallic", "zh": "电光蓝"},
+        "hex": "#326b93",
+        "press": false
+      },
+      {
+        "id": "hyper-blue",
+        "name": {"en": "Hyper Blue Metallic", "zh": "极致蓝"},
+        "hex": "#365a80",
+        "press": false
+      },
+      {"id": "cool-blue", "name": {"en": "Cool Blue Metallic", "zh": "酷蓝"}, "hex": "#53758e", "press": false},
+      {
+        "id": "pure-silver",
+        "name": {"en": "Pure Silver Metallic", "zh": "纯银"},
+        "hex": "#bcc1c4",
+        "press": false
+      },
+      {
+        "id": "dark-silver",
+        "name": {"en": "Dark Silver Metallic", "zh": "深银"},
+        "hex": "#737c82",
+        "press": false
+      },
+      {
+        "id": "astro-black",
+        "name": {"en": "Astro Black Metallic", "zh": "星际黑"},
+        "hex": "#24272b",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "ivory", "speed": 250, "tach": 8, "accent": "#f88048", "needle": "#ff5c35", "flip": true},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 225,
+    "resonance": 546,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.24,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 0.99, "collector": 1.03, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "blower": true
+  },
+  "engineLab": {"litres": 1.598, "dimensions": [77, 85.8, 8.3, 0.28]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 57, "y": 239, "depth": 1792, "rx": 47, "ry": 47, "style": "round"},
+      {"x": -57, "y": 239, "depth": 1792, "rx": 47, "ry": 47, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 26, "rankBands": [[null, [0.7, 0.7, 1.3]]]}
+}

@@ -1,0 +1,116 @@
+{
+  "id": "containertruck",
+  "prototype": "五十铃 NNR 45-150 DT D34 Vanpack（NS-NNRFB-HHS / 4JZ1-TCS，澳规现款）",
+  "catalog": {"group": "utility", "make": "isuzu", "body": "truck", "engine": "turbo"},
+  "zh": {
+    "aliases": "NNR 45-150 DT D34 Vanpack NS-NNRFB-HHS 4JZ1-TCS 厢式货车 箱货 Box truck",
+    "name": "五十铃 NNR 45-150 厢式货车",
+    "tag": "五十铃 NNR 45-150 厢式货车"
+  },
+  "en": {
+    "aliases": "NNR 45-150 DT D34 Vanpack NS-NNRFB-HHS 4JZ1-TCS 厢式货车 箱货 Box truck",
+    "name": "Isuzu NNR 45-150 box truck",
+    "tag": "Isuzu NNR 45-150 box truck"
+  },
+  "dimensions": {
+    "model": "NNR 45-150 Vanpack",
+    "chassis": "NS-NNRFB-HHS",
+    "length": 6175,
+    "width": 2215,
+    "height": 2970,
+    "front": 1110,
+    "base": 3395,
+    "rear": 1670,
+    "tracks": [1680, 1485],
+    "dual": true,
+    "cabWidth": 2040,
+    "rearWidth": 1915,
+    "box": {"length": 4300, "height": 2100}
+  },
+  "spec": {
+    "name": "五十铃 NNR 45-150 厢式货车",
+    "tag": "五十铃 NNR 45-150 厢式货车",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 6383990,
+    "rideLift": 0,
+    "mass": 3500,
+    "brakeForce": 42000,
+    "cgHeight": 1.08,
+    "maxSteer": 0.55,
+    "wdF": 0.5408571428571428,
+    "bal": 0.05,
+    "rollF": 0.52,
+    "heavySusp": true,
+    "maxRpm": 3500,
+    "redline": 3250,
+    "shiftUp": 2970,
+    "shiftDn": 1280,
+    "idleRpm": 700,
+    "launchRpm": 1200,
+    "pedalRate": 6,
+    "shiftTime": 0.25,
+    "gears": [5.16, 3.94, 2.86, 2.18, 1.67, 1.3, 1, 0.76, 0.58],
+    "final": 5.125,
+    "reverseRatio": 24.651249999999997,
+    "torqueCurve": [[700, 160], [1000, 295], [1280, 375], [2800, 375], [3200, 290], [3500, 245]],
+    "topSpeed": 25,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00056,
+    "suspK": 107000,
+    "suspD": 7700,
+    "travel": 0.2
+  },
+  "paint": {
+    "source": "https://www.content.isuzu.com.au/news-articles/isuzu-nnr-45-150-vanpack-review/",
+    "options": [
+      {"id": "arc-white", "name": {"en": "Arc White", "zh": "弧光白"}, "hex": "#ebece6", "press": true},
+      {"id": "ceramic-white", "name": {"en": "Ceramic White", "zh": "陶瓷白"}, "hex": "#e2e4df", "press": false},
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver", "zh": "钛银"},
+        "hex": "#aeb8bd",
+        "press": false
+      },
+      {"id": "isuzu-blue", "name": {"en": "Isuzu Blue", "zh": "五十铃蓝"}, "hex": "#355575", "press": false},
+      {"id": "graphite-grey", "name": {"en": "Graphite Grey", "zh": "石墨灰"}, "hex": "#626a70", "press": false}
+    ]
+  },
+  "instruments": {"layout": "diesel", "speed": 160, "tach": 4, "accent": "#c6dae2", "band": [1.2, 2.1], "flip": true},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.16,
+    "bus": 0.45,
+    "drive": 2.75,
+    "jitter": 1.4,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 78,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 112,
+    "resonanceGain": 3,
+    "mechanical": 0.082,
+    "muffleScale": 0.7,
+    "exhaust": {
+      "bank": 1.6,
+      "collector": 1,
+      "refl": 0.38,
+      "damp": 0.58,
+      "muffler": [0.28, 0.17, 0.1],
+      "tailpipes": [3.7],
+      "pipeMix": 0.72
+    },
+    "turbo": {
+      "spool": [800, 1600],
+      "time": 0.34,
+      "pitch": [280, 900],
+      "gain": 0.018,
+      "airGain": 0.04,
+      "release": 0.016
+    },
+    "gas": 1.19,
+    "inertia": 0.55,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 3},
+  "traffic": {"value": 175, "speedCap": 90, "truck": true, "rankBands": [[5, [1.6, 1.6, 3]], [null, [0.3, 0.3, 3]]]}
+}

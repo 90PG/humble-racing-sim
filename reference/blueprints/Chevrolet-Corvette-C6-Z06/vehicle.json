@@ -1,0 +1,141 @@
+{
+  "id": "c6z06",
+  "prototype": "雪佛兰 Corvette C6 Z06（2006，LS7 7.0L V8，505 hp / 1421 kg）",
+  "catalog": {"group": "race", "make": "chevrolet", "body": "coupe", "engine": "na"},
+  "zh": {"aliases": "科尔维特 克尔维特", "name": "雪佛兰 Corvette C6 Z06（2006）", "tag": "雪佛兰 Corvette C6 Z06（2006）"},
+  "en": {
+    "aliases": "Chevy Corvette",
+    "name": "Chevrolet Corvette C6 Z06 (2006)",
+    "tag": "Chevrolet Corvette C6 Z06 (2006)"
+  },
+  "spec": {
+    "name": "雪佛兰 Corvette C6 Z06（2006）",
+    "tag": "雪佛兰 Corvette C6 Z06（2006）",
+    "cyl": 8,
+    "drive": "rwd",
+    "caliperColor": 15022382,
+    "rideLift": 0,
+    "caliperArc": [[1.5707963267948966, 0.55], [-1.5707963267948966, 0.46]],
+    "wheelbase": 2.685,
+    "bodyLength": 4.46,
+    "mass": 1421,
+    "brakeForce": 27000,
+    "cgHeight": 0.44,
+    "maxSteer": 0.55,
+    "wdF": 0.51,
+    "bal": 0.03,
+    "tw": 1.6005,
+    "axleTracks": [1.613, 1.588],
+    "rollF": 0.5,
+    "diff": {"rear": {"preload": 60, "lock": 0.18, "coast": 0.08}},
+    "maxRpm": 7000,
+    "redline": 7000,
+    "shiftUp": 6900,
+    "shiftDn": 3000,
+    "idleRpm": 800,
+    "launchRpm": 2500,
+    "pedalRate": 9,
+    "shiftTime": 0.12,
+    "gears": [2.66, 1.78, 1.3, 1, 0.74, 0.5],
+    "final": 3.42,
+    "torqueCurve": [
+      [800, 420],
+      [1500, 540],
+      [2500, 610],
+      [3500, 630],
+      [4800, 637],
+      [5800, 610],
+      [6300, 570],
+      [6800, 500],
+      [7000, 450]
+    ],
+    "topSpeed": 88.33333333333333,
+    "aeroDownforce": 5e-05,
+    "aeroDrag": 0.00031,
+    "suspK": 130000,
+    "suspD": 6400,
+    "travel": 0.1
+  },
+  "paint": {
+    "source": "https://www.corvsport.com/corvette-models/corvette-generations/c6-corvette-hub/2006-corvette-research/",
+    "options": [
+      {
+        "id": "le-mans-blue",
+        "name": {"en": "Le Mans Blue Metallic", "zh": "勒芒蓝"},
+        "hex": "#265d96",
+        "press": true
+      },
+      {
+        "id": "machine-silver",
+        "name": {"en": "Machine Silver Metallic", "zh": "机械银"},
+        "hex": "#b9c0c5",
+        "press": false
+      },
+      {"id": "victory-red", "name": {"en": "Victory Red", "zh": "胜利红"}, "hex": "#bd302b", "press": false},
+      {
+        "id": "daytona-sunset-orange",
+        "name": {"en": "Daytona Sunset Orange Metallic", "zh": "代托纳落日橙"},
+        "hex": "#b95b32",
+        "press": false
+      },
+      {
+        "id": "velocity-yellow",
+        "name": {"en": "Velocity Yellow Tintcoat", "zh": "极速黄"},
+        "hex": "#ebc72c",
+        "press": false
+      },
+      {"id": "black", "name": {"en": "Black", "zh": "黑色"}, "hex": "#202326", "press": false}
+    ]
+  },
+  "instruments": {"layout": "corvette", "speed": 340, "tach": 8, "accent": "#9be4ff", "italic": true},
+  "sound": {
+    "bus": 0.56,
+    "drive": 3.7,
+    "jitter": 1,
+    "banks": [[[0, 180, 450, 630], 1, 0], [[90, 270, 360, 540], 0.6, 0]],
+    "pitchRpm": [650, 7000, 7050],
+    "body": 225,
+    "bodyGain": [5.8, 2.8],
+    "resonance": 370,
+    "resonanceGain": 1.4,
+    "mechanical": 0.027,
+    "muffleScale": 0.67,
+    "exhaust": {
+      "bank": 1.58,
+      "bankB": 1.71,
+      "collector": 1.17,
+      "refl": 0.5,
+      "damp": 0.55,
+      "muffler": [0.46, 0.31, 0.21],
+      "crossoverMix": 0.44,
+      "tailpipes": [1.27, 1.59]
+    },
+    "gas": 1.22,
+    "inertia": 0.49
+  },
+  "engineLab": {"litres": 7},
+  "wing": {"seat": 0.934, "span": 0.85, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 107, "y": 256, "depth": 2176, "rx": 47.5, "ry": 47.5, "style": "round"},
+      {"x": -107, "y": 256, "depth": 2176, "rx": 47.5, "ry": 47.5, "style": "round"},
+      {"x": 210, "y": 256, "depth": 2176, "rx": 47.5, "ry": 47.5, "style": "round"},
+      {"x": -210, "y": 256, "depth": 2176, "rx": 47.5, "ry": 47.5, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 95},
+  "notes": {
+    "spec": [
+      "原型：Chevrolet Corvette C6 Z06（LS7 7.0L V8，505 hp/637 N·m，1421 kg，6MT，275/325）",
+      "卡钳中心角与半张角（弧度），前卡钳在轮心后方，后卡钳在轮心前方。",
+      "满舵 31.5°：GT3 量级 30-33° [规格]",
+      "后驱跑车后轮更宽（325 对 275）：起步牵引力收益由通用公式 tyreDriveFac（胎宽比 ^0.8）给出",
+      "C6 Z06：后桥限滑差速器（Torsen 量级偏置）",
+      "7.0L LS7 小缸体 V8：505 hp @6300，470 lb-ft @4800。",
+      "原厂装车：夏季性能胎（抓地口径对应 Z06 原厂 1.05–1.10g 的稳态峰值）",
+      "悬挂 [估计]：Z06 赛道级偏频 3.05 Hz（按 1421 kg 每角 355 kg：k≈355·(2π·3.05)²≈130 N/mm），ζ=.5；行程 .10 m"
+    ],
+    "sound": ["循环间燃烧抖动指数（旧 pulse.j 口径，下同）", "C6 Z06 7.0L LS7：1-8-7-2-6-5-4-3，十字轴曲柄、奇数缸在左、偶数缸在右。"]
+  }
+}

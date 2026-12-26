@@ -1,0 +1,183 @@
+{
+  "id": "x6mf96",
+  "prototype": "宝马 X6 M Competition（F96 LCI 2023，S68 4.4T V8，625 PS / 750 N·m）",
+  "catalog": {"group": "race", "make": "bmw", "body": "suv", "engine": "turbo"},
+  "zh": {"name": "宝马 X6 M Competition（F96 LCI，2023）", "tag": "宝马 X6 M Competition（F96 LCI，2023）"},
+  "en": {"name": "BMW X6 M Competition (F96 LCI, 2023)", "tag": "BMW X6 M Competition (F96 LCI, 2023)"},
+  "spec": {
+    "name": "宝马 X6 M Competition（F96 LCI，2023）",
+    "tag": "宝马 X6 M Competition（F96 LCI，2023）",
+    "cyl": 8,
+    "drive": "awd",
+    "caliperColor": 12002605,
+    "rideLift": 0,
+    "wheelbase": 2.972,
+    "bodyLength": 4.948,
+    "mass": 2370,
+    "brakeForce": 48000,
+    "cgHeight": 0.66,
+    "maxSteer": 0.55,
+    "wdF": 0.53,
+    "bal": 0.04,
+    "tw": 1.6935,
+    "axleTracks": [1.699, 1.688],
+    "rollF": 0.54,
+    "frontDrive": 0.38,
+    "diff": {
+      "centre": {"preload": 100, "lock": 0.38, "coast": 0.1},
+      "rear": {"preload": 145, "lock": 0.45, "coast": 0.16}
+    },
+    "maxRpm": 7200,
+    "redline": 7000,
+    "shiftUp": 6750,
+    "shiftDn": 2850,
+    "idleRpm": 680,
+    "launchRpm": 2900,
+    "pedalRate": 10,
+    "shiftTime": 0.13,
+    "boostRate": 8,
+    "gears": [5.501, 3.52, 2.2, 1.72, 1.301, 1, 0.833, 0.64],
+    "final": 3.154,
+    "reverseRatio": 14.328622,
+    "torqueCurve": [
+      [680, 235],
+      [1200, 465],
+      [1550, 635],
+      [1800, 750],
+      [5800, 750],
+      [6000, 732],
+      [6500, 668],
+      [7000, 600],
+      [7200, 550]
+    ],
+    "topSpeed": 69.44444444444444,
+    "speedLimiterFade": 0.16,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00039,
+    "suspK": 79000,
+    "suspD": 5700,
+    "travel": 0.135
+  },
+  "paint": {
+    "source": "https://www.bimmerfile.com/2023/02/21/world-premier-2024-bmw-x5-m-competition-and-x6-m-competition/",
+    "options": [
+      {
+        "id": "frozen-pure-grey",
+        "name": {"en": "BMW Individual Frozen Pure Grey", "zh": "磨砂纯灰"},
+        "hex": "#a1a7aa",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {
+        "id": "carbon-black",
+        "name": {"en": "Carbon Black Metallic", "zh": "碳黑"},
+        "hex": "#24282d",
+        "press": false
+      },
+      {
+        "id": "black-sapphire",
+        "name": {"en": "Black Sapphire Metallic", "zh": "蓝宝石黑"},
+        "hex": "#20242a",
+        "press": false
+      },
+      {
+        "id": "mineral-white",
+        "name": {"en": "Mineral White Metallic", "zh": "矿石白"},
+        "hex": "#e4e5e2",
+        "press": false
+      },
+      {
+        "id": "brooklyn-grey",
+        "name": {"en": "Brooklyn Grey Metallic", "zh": "布鲁克林灰"},
+        "hex": "#777d80",
+        "press": false
+      },
+      {
+        "id": "skyscraper-grey",
+        "name": {"en": "Skyscraper Grey Metallic", "zh": "摩天楼灰"},
+        "hex": "#858d93",
+        "press": false
+      },
+      {
+        "id": "isle-of-man-green",
+        "name": {"en": "Isle of Man Green Metallic", "zh": "曼岛绿"},
+        "hex": "#2f6b4f",
+        "press": false
+      },
+      {
+        "id": "marina-bay-blue",
+        "name": {"en": "Marina Bay Blue Metallic", "zh": "滨海湾蓝"},
+        "hex": "#287b9d",
+        "press": false
+      },
+      {
+        "id": "toronto-red",
+        "name": {"en": "Toronto Red Metallic", "zh": "多伦多红"},
+        "hex": "#a93432",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "mRoad", "speed": 330, "tach": 8, "accent": "#92b6ff"},
+  "sound": {
+    "bus": 0.4,
+    "drive": 2.75,
+    "jitter": 0.82,
+    "banks": [[[0, 180, 360, 540], 1, 0], [[90, 270, 450, 630], 0.89, 2]],
+    "body": 148,
+    "bodyGain": [2.8, 1.1],
+    "resonance": 240,
+    "resonanceGain": 2.4,
+    "mechanical": 0.02,
+    "muffleScale": 0.52,
+    "exhaust": {
+      "bank": 1.42,
+      "bankB": 1.48,
+      "collector": 1.16,
+      "refl": 0.29,
+      "damp": 0.62,
+      "muffler": [0.41, 0.27, 0.16],
+      "turbineCutoff": 1480,
+      "crossoverMix": 0.59,
+      "tailpipes": [1.18, 1.24],
+      "pipeMix": 0.75,
+      "bypass": {"rpm": 2600, "fade": 2650, "cutoff": 2050, "maxOpen": 0.5}
+    },
+    "gas": 1.23,
+    "inertia": 0.46,
+    "turbo": {
+      "spool": [1400, 3000],
+      "time": 0.23,
+      "pitch": [340, 1280],
+      "gain": 0.004,
+      "airGain": 0.027,
+      "release": 0.003
+    },
+    "limiterBand": 95
+  },
+  "engineLab": {"litres": 4.395, "bore": 0.089, "stroke": 0.0883},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 583, "y": 389, "depth": 2508, "rx": 53, "ry": 53, "style": "round"},
+      {"x": -583, "y": 389, "depth": 2508, "rx": 53, "ry": 53, "style": "round"},
+      {"x": 716, "y": 389, "depth": 2482, "rx": 53, "ry": 53, "style": "round"},
+      {"x": -716, "y": 389, "depth": 2482, "rx": 53, "ry": 53, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 142},
+  "notes": {
+    "spec": [
+      "BMW F96 LCI 欧规：DIN 整备质量 2370 kg（EU 含 75 kg 驾驶员为 2445 kg）；原厂限速 250 km/h。",
+      "4.395 L V8：460 kW @6000 rpm，750 N·m @1800–5800 rpm。48V 助力并入动力响应。",
+      "扭矩平台之外的曲线、重心、扭矩分配、制动和悬挂为游戏标定。",
+      "原厂前 295/35ZR21、后 315/30ZR22；名义外径 739.9 / 747.8 mm，用于绘制车轮与轮拱。"
+    ],
+    "sound": ["S68 的跨缸列集排按双涡轮支路分组。参考 S63 双涡轮每支路等间隔收四缸，点火相差 180°。", "两支路交错 90°；传播时差、消声器和阀门开启量为合成估计。"]
+  }
+}

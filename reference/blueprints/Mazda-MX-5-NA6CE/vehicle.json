@@ -1,0 +1,125 @@
+{
+  "id": "na6",
+  "prototype": "马自达 MX-5 Roadster（NA6CE 1989 标准版，B6-ZE 1.6L，120 PS，5MT，开放式后差速器）",
+  "catalog": {"group": "street", "make": "mazda", "body": "roadster", "engine": "na"},
+  "family": {
+    "key": "na",
+    "rank": 0,
+    "badge": "NA6 1.6",
+    "year": 1989,
+    "gearbox": "5MT",
+    "market": "jp",
+    "cover": true
+  },
+  "zh": {
+    "aliases": "马自达 MX-5 翻灯轻型敞篷 NA6CE NA6 1989",
+    "name": "马自达 MX-5 Roadster 1.6（NA6CE，1989）",
+    "tag": "马自达 MX-5 Roadster 1.6（NA6CE，1989）"
+  },
+  "en": {
+    "aliases": "Mazda MX-5 Miata Eunos Roadster NA6CE NA6 1989",
+    "name": "Mazda MX-5 Roadster 1.6 (NA6CE, 1989)",
+    "tag": "Mazda MX-5 Roadster 1.6 (NA6CE, 1989)"
+  },
+  "spec": {
+    "name": "马自达 MX-5 Roadster 1.6（NA6CE，1989）",
+    "tag": "马自达 MX-5 Roadster 1.6（NA6CE，1989）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 8489104,
+    "wheelbase": 2.265,
+    "bodyLength": 3.97,
+    "mass": 940,
+    "cgHeight": 0.47,
+    "wdF": 0.515,
+    "tw": 1.4125,
+    "axleTracks": [1.405, 1.42],
+    "brakeForce": 13600,
+    "brakeBias": 0.62,
+    "maxSteer": 0.59,
+    "rollF": 0.66,
+    "bal": 0.05,
+    "maxRpm": 7200,
+    "redline": 7000,
+    "shiftUp": 6990,
+    "shiftDn": 3750,
+    "idleRpm": 850,
+    "launchRpm": 4400,
+    "pedalRate": 9,
+    "shiftTime": 0.29,
+    "gears": [3.136, 1.888, 1.33, 1, 0.814],
+    "final": 4.3,
+    "reverseRatio": 16.159399999999998,
+    "torqueCurve": [
+      [850, 56],
+      [1800, 91],
+      [2700, 109],
+      [3700, 122],
+      [4500, 130],
+      [5500, 137.3],
+      [6100, 134],
+      [6500, 129.67],
+      [7000, 112],
+      [7200, 99]
+    ],
+    "topSpeed": 51.388888888888886,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000372,
+    "suspK": 17500,
+    "suspD": 1940,
+    "travel": 0.235
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/MAZDA__ROADSTER/",
+    "options": [
+      {"id": "classic-red", "name": {"en": "Classic Red", "zh": "经典红"}, "hex": "#d33f34", "press": true},
+      {"id": "crystal-white", "name": {"en": "Crystal White", "zh": "水晶白"}, "hex": "#eeeae0", "press": false},
+      {"id": "mariner-blue", "name": {"en": "Mariner Blue", "zh": "水手蓝"}, "hex": "#31567b", "press": false},
+      {
+        "id": "silver-stone",
+        "name": {"en": "Silver Stone Metallic", "zh": "银石金属"},
+        "hex": "#b6bec3",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#bee0ba",
+    "needle": "#f58450",
+    "ink": "#f1f4db",
+    "ring": "steel",
+    "start": -116
+  },
+  "sound": {
+    "bus": 0.43,
+    "drive": 2.32,
+    "jitter": 1.65,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 205,
+    "resonance": 410,
+    "mechanical": 0.031,
+    "muffleScale": 0.52,
+    "exhaust": {
+      "bank": 1.15,
+      "collector": 1.13,
+      "refl": 0.48,
+      "damp": 0.61,
+      "muffler": [0.37, 0.22, 0.16],
+      "pipeMix": 0.23
+    },
+    "gas": 1.2,
+    "inertia": 0.22
+  },
+  "engineLab": {"litres": 1.597, "dimensions": [78, 83.6, 9.4, 0.3]},
+  "traffic": {"value": 48},
+  "notes": {
+    "spec": [
+      "1989 NA6CE 5MT。按游戏配置保留开放式后桥（不设 diff），与日规目录的限滑配置有别。",
+      "B6-ZE 137.3 N·m / 5500 rpm、120 PS / 6500 rpm。其余扭矩点和底盘参数为仿真估计。"
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": "r35",
+  "prototype": "日产 GT-R（R35 2007 日规，VR38DETT，6DCT）",
+  "catalog": {"group": "race", "make": "nissan", "body": "coupe", "engine": "turbo"},
+  "zh": {"name": "日产 GT-R（R35，2007）", "tag": "日产 GT-R（R35，2007）", "aliases": "尼桑 GTR35 GTRR35"},
+  "en": {"name": "Nissan GT-R (R35, 2007)", "tag": "Nissan GT-R (R35, 2007)", "aliases": "Nissan GTR35 GTRR35"},
+  "spec": {
+    "name": "日产 GT-R（R35，2007）",
+    "tag": "日产 GT-R（R35，2007）",
+    "cyl": 6,
+    "drive": "awd",
+    "caliperColor": 13205558,
+    "rideLift": 0,
+    "wheelbase": 2.78,
+    "bodyLength": 4.655,
+    "mass": 1740,
+    "brakeForce": 33500,
+    "cgHeight": 0.48,
+    "maxSteer": 0.54,
+    "wdF": 0.54,
+    "bal": 0.047,
+    "tw": 1.595,
+    "axleTracks": [1.59, 1.6],
+    "rollF": 0.55,
+    "frontDrive": 0.32,
+    "diff": {
+      "centre": {"preload": 95, "lock": 0.48, "coast": 0.12},
+      "rear": {"preload": 70, "lock": 0.38, "coast": 0.16}
+    },
+    "maxRpm": 7200,
+    "redline": 7000,
+    "shiftUp": 6850,
+    "shiftDn": 2950,
+    "idleRpm": 750,
+    "launchRpm": 4500,
+    "pedalRate": 16,
+    "shiftTime": 0.075,
+    "boostRate": 6.2,
+    "gears": [4.056, 2.301, 1.595, 1.248, 1.001, 0.796],
+    "final": 3.7,
+    "reverseRatio": 12.517100000000001,
+    "wheelInertia": 2.3,
+    "engineInertia": 0.25,
+    "driveEfficiency": 0.885,
+    "torqueCurve": [
+      [750, 197],
+      [1200, 312],
+      [1400, 335],
+      [1600, 365],
+      [1800, 424],
+      [2000, 483],
+      [2200, 513],
+      [2400, 534],
+      [2600, 556],
+      [2800, 574],
+      [3000, 584],
+      [3200, 588],
+      [5200, 588],
+      [5400, 586],
+      [5600, 581],
+      [5800, 571],
+      [6000, 557],
+      [6200, 542],
+      [6400, 526.7],
+      [6600, 509],
+      [6800, 493],
+      [7000, 478],
+      [7200, 425]
+    ],
+    "topSpeed": 86.11111111111111,
+    "aeroDownforce": 0.00029,
+    "aeroDrag": 0.000244,
+    "suspK": 68700,
+    "suspD": 5190,
+    "travel": 0.105
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/nissan/gt_r/F001/M001G001/",
+    "options": [
+      {"id": "super-silver", "name": {"en": "Super Silver", "zh": "超级银"}, "hex": "#b6bdc3", "press": true},
+      {"id": "vibrant-red", "name": {"en": "Vibrant Red", "zh": "鲜红"}, "hex": "#c0272d", "press": false},
+      {"id": "super-black", "name": {"en": "Super Black", "zh": "超级黑"}, "hex": "#1d2024", "press": false},
+      {"id": "titanium-grey", "name": {"en": "Titanium Grey", "zh": "钛灰"}, "hex": "#77716c", "press": false},
+      {
+        "id": "dark-metal-grey",
+        "name": {"en": "Dark Metal Grey", "zh": "深金属灰"},
+        "hex": "#51555b",
+        "press": false
+      },
+      {"id": "white-pearl", "name": {"en": "White Pearl", "zh": "珍珠白"}, "hex": "#e6e6e1", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "triple",
+    "speed": 340,
+    "tach": 8,
+    "accent": "#ff684b",
+    "ink": "#eef1f2",
+    "needle": "#ff472b",
+    "ring": "steel"
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 141,
+    "resonance": 329,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.32,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 0.87,
+      "collector": 1.26,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710,
+      "bankB": 0.915,
+      "crossoverMix": 0.5
+    },
+    "turbo": {
+      "spool": [1550, 3200],
+      "time": 0.21,
+      "pitch": [425, 1480],
+      "gain": 0.024,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {"litres": 3.799, "dimensions": [95.5, 88.4, 9, 0.315]},
+  "wing": {"seat": 1.015, "span": 0.805, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 531, "y": 248, "depth": 2275, "rx": 56, "ry": 56, "style": "round"},
+      {"x": -531, "y": 248, "depth": 2275, "rx": 56, "ry": 56, "style": "round"},
+      {"x": 671, "y": 248, "depth": 2262, "rx": 56, "ry": 56, "style": "round"},
+      {"x": -671, "y": 248, "depth": 2262, "rx": 56, "ry": 56, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 145},
+  "notes": {
+    "spec": [
+      "08MY 日规三挡轮上功率与首发零百拟合，按日规路试的 4500 rpm 起步。见 reference/gt-r-powertrains.md。",
+      "VR38DETT：取 NISMO 对比图中 08MY 纯正曲线的形状，按日规首发版的扭矩平台与峰值校准。"
+    ]
+  }
+}

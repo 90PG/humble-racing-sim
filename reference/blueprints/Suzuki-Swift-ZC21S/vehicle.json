@@ -1,0 +1,109 @@
+{
+  "id": "city13",
+  "prototype": "铃木 Swift ZC21S（2004 日规 1.5 XS，4AT）",
+  "catalog": {"group": "daily", "make": "suzuki", "body": "hatch", "engine": "na"},
+  "zh": {"aliases": "铃木 雨燕 ZC21", "name": "铃木 Swift 1.5 XS（ZC21S，2004）", "tag": "铃木 Swift 1.5 XS（ZC21S，2004）"},
+  "en": {
+    "aliases": "Suzuki Swift ZC21",
+    "name": "Suzuki Swift 1.5 XS (ZC21S, 2004)",
+    "tag": "Suzuki Swift 1.5 XS (ZC21S, 2004)"
+  },
+  "spec": {
+    "name": "铃木 Swift 1.5 XS（ZC21S，2004）",
+    "tag": "铃木 Swift 1.5 XS（ZC21S，2004）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.39,
+    "bodyLength": 3.755,
+    "mass": 1020,
+    "brakeForce": 12900,
+    "cgHeight": 0.51,
+    "maxSteer": 0.58,
+    "wdF": 0.62,
+    "bal": 0.04,
+    "tw": 1.465,
+    "axleTracks": [1.47, 1.46],
+    "rollF": 0.62,
+    "maxRpm": 6600,
+    "redline": 6400,
+    "shiftUp": 6100,
+    "shiftDn": 2150,
+    "idleRpm": 800,
+    "launchRpm": 2350,
+    "pedalRate": 12,
+    "shiftTime": 0.21,
+    "gears": [2.875, 1.568, 1, 0.697],
+    "final": 4.375,
+    "reverseRatio": 13,
+    "torqueCurve": [[800, 74], [1800, 102], [3200, 137], [4000, 143], [5100, 136], [6000, 129], [6600, 90]],
+    "topSpeed": 47.22222222222222,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00039,
+    "suspK": 24400,
+    "suspD": 2510,
+    "travel": 0.15
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/SUZUKI__SWIFT/",
+    "options": [
+      {
+        "id": "cats-eye-yellow",
+        "name": {"en": "Cat's Eye Yellow", "zh": "猫眼黄"},
+        "hex": "#e9b230",
+        "press": true
+      },
+      {
+        "id": "supreme-red",
+        "name": {"en": "Supreme Red Pearl", "zh": "至尊红珍珠"},
+        "hex": "#b63231",
+        "press": false
+      },
+      {"id": "boost-blue", "name": {"en": "Boost Blue Pearl", "zh": "加速蓝珍珠"}, "hex": "#32678c", "press": false},
+      {
+        "id": "silky-silver",
+        "name": {"en": "Silky Silver Metallic", "zh": "丝缎银"},
+        "hex": "#bcc3c7",
+        "press": false
+      },
+      {"id": "pearl-white", "name": {"en": "Pearl White", "zh": "珍珠白"}, "hex": "#eeeae0", "press": false},
+      {
+        "id": "bluish-black",
+        "name": {"en": "Bluish Black Pearl", "zh": "蓝黑珍珠"},
+        "hex": "#24282d",
+        "press": false
+      },
+      {"id": "kashmir-blue", "name": {"en": "Kashmir Blue", "zh": "克什米尔蓝"}, "hex": "#3d6e8b", "press": false}
+    ]
+  },
+  "instruments": {"layout": "twin", "speed": 180, "tach": 8, "accent": "#ff9d63", "ring": "steel", "start": -140},
+  "sound": {
+    "labLevel": 0.117,
+    "bus": 0.43,
+    "drive": 2.65,
+    "jitter": 0.72,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 196,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 390,
+    "resonanceGain": 2.4,
+    "mechanical": 0.019,
+    "muffleScale": 0.58,
+    "exhaust": {
+      "bank": 0.85,
+      "collector": 0.96,
+      "refl": 0.34,
+      "damp": 0.64,
+      "muffler": [0.32, 0.18, 0.1],
+      "tailpipes": [0.58],
+      "pipeMix": 0.68
+    },
+    "gas": 1.19,
+    "inertia": 0.25,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.5, "dimensions": [78, 78, 9.5, 0.29]},
+  "traffic": {"value": 7},
+  "notes": {"spec": ["原型参考：日规 Swift ZC21S 及 Swift Sport ZC31S"]}
+}

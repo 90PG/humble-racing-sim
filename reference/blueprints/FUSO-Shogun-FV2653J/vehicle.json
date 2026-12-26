@@ -1,0 +1,123 @@
+{
+  "id": "fv2653",
+  "prototype": "三菱扶桑 Shogun FV2653J Hi Top 6×4（现款世代，6R30T5）＋ TMC 三轴侧帘半挂",
+  "catalog": {"group": "utility", "make": "fuso", "body": "semi", "engine": "turbo"},
+  "zh": {
+    "name": "三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）",
+    "tag": "三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）",
+    "aliases": "FV2653J FV84VJR9FBB Shogun 530 TMC 6×4 牵引车 挂车 侧帘 大卡车 重卡 货车 tractor unit semi trailer truck curtainsider"
+  },
+  "en": {
+    "name": "FUSO Shogun FV2653J (TMC curtainsider)",
+    "tag": "FUSO Shogun FV2653J (TMC curtainsider)",
+    "aliases": "FV2653J FV84VJR9FBB Shogun 530 TMC 6×4 牵引车 挂车 侧帘 大卡车 重卡 货车 tractor unit semi trailer truck curtainsider"
+  },
+  "dimensions": {
+    "model": "Shogun FV2653J Hi Top 6×4",
+    "chassis": "FV84VJR9FBB",
+    "length": 6740,
+    "width": 2490,
+    "height": 3605,
+    "front": 1370,
+    "base": 3910,
+    "rear": 1460,
+    "tracks": [2075, 1865],
+    "dual": true,
+    "rearWidth": 2485,
+    "tandem": 1320,
+    "kerb": 7765
+  },
+  "trailer": {
+    "kind": "curtain",
+    "hitch": -1.62,
+    "height": 1.19,
+    "front": 1.28,
+    "length": 13.6,
+    "width": 2.5,
+    "roof": 4.23,
+    "bogie": 9.36,
+    "axles": [8.06, 9.36, 10.66]
+  },
+  "spec": {
+    "name": "三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）",
+    "tag": "三菱扶桑 Shogun FV2653J（TMC 侧帘半挂）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6449272,
+    "rideLift": 0,
+    "mass": 26765,
+    "brakeForce": 306000,
+    "cgHeight": 1.32,
+    "maxSteer": 0.65,
+    "wdF": 0.32,
+    "bal": 0.05,
+    "rollF": 0.46,
+    "heavySusp": true,
+    "maxRpm": 2250,
+    "redline": 2100,
+    "shiftUp": 1840,
+    "shiftDn": 940,
+    "idleRpm": 600,
+    "launchRpm": 1000,
+    "pedalRate": 5,
+    "shiftTime": 0.28,
+    "gears": [11.693, 9.02, 7.035, 5.452, 4.4, 3.41, 2.645, 2.05, 1.599, 1.239, 1, 0.775],
+    "final": 4.222,
+    "reverseRatio": 49.139858000000004,
+    "torqueCurve": [[600, 1150], [900, 2180], [1100, 2600], [1400, 2550], [1600, 2328], [1900, 1880], [2250, 1060]],
+    "topSpeed": 27.77777777777778,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00265,
+    "suspK": 648000,
+    "suspD": 47800,
+    "travel": 0.24
+  },
+  "paint": {
+    "source": "https://www.fuso.co.nz/range/shogun",
+    "options": [
+      {"id": "arctic-white", "name": {"en": "Arctic White", "zh": "极地白"}, "hex": "#e9eae5", "press": false},
+      {"id": "shogun-blue", "name": {"en": "Shogun Blue", "zh": "Shogun 蓝"}, "hex": "#2e577f", "press": true},
+      {"id": "graphite-grey", "name": {"en": "Graphite Grey", "zh": "石墨灰"}, "hex": "#626a70", "press": false},
+      {"id": "forest-green", "name": {"en": "Forest Green", "zh": "森林绿"}, "hex": "#3e6654", "press": false},
+      {"id": "fleet-red", "name": {"en": "Fleet Red", "zh": "车队红"}, "hex": "#a83a35", "press": false},
+      {"id": "fleet-yellow", "name": {"en": "Fleet Yellow", "zh": "车队黄"}, "hex": "#dfba38", "press": false}
+    ]
+  },
+  "instruments": {"layout": "shogun", "speed": 120, "tach": 3, "accent": "#98cbff", "band": [0.9, 1.5], "flip": true},
+  "sound": {
+    "diesel": true,
+    "labLevel": 0.17,
+    "bus": 0.45,
+    "drive": 2.7,
+    "jitter": 1.4,
+    "banks": [[[0, 120, 240, 360, 480, 600], 1, 0]],
+    "body": 72,
+    "bodyGain": [3.2, 0.9],
+    "resonance": 105,
+    "resonanceGain": 3.1,
+    "mechanical": 0.09,
+    "muffleScale": 0.71,
+    "exhaust": {
+      "bank": 1.76,
+      "collector": 1.1,
+      "refl": 0.36,
+      "damp": 0.6,
+      "muffler": [0.31, 0.21, 0.13],
+      "tailpipes": [3.7],
+      "pipeMix": 0.7
+    },
+    "turbo": {
+      "spool": [700, 1320],
+      "time": 0.36,
+      "pitch": [250, 880],
+      "gain": 0.02,
+      "airGain": 0.04,
+      "release": 0.011
+    },
+    "gas": 1.19,
+    "inertia": 0.66,
+    "limiterBand": 75
+  },
+  "engineLab": {"litres": 12.809},
+  "traffic": {"value": 155, "speedCap": 90, "truck": true, "rankBands": [[3, 5], [5, 1.6], [null, 0]]}
+}

@@ -1,0 +1,148 @@
+{
+  "id": "e46330ci",
+  "prototype": "宝马 330Ci（E46 2002 前期，M54B30 直六，231 PS，5MT）",
+  "catalog": {"group": "street", "make": "bmw", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "e46",
+    "rank": 0,
+    "badge": "330Ci",
+    "year": 2002,
+    "gearbox": "5MT",
+    "market": null,
+    "cover": true
+  },
+  "zh": {"name": "宝马 330Ci（E46，2002）", "tag": "宝马 330Ci（E46，2002）", "aliases": "宝马3系 双门 汽油 M54B30 5MT"},
+  "en": {
+    "name": "BMW 330Ci (E46, 2002)",
+    "tag": "BMW 330Ci (E46, 2002)",
+    "aliases": "BMW330Ci E46 3 Series petrol M54B30 5MT"
+  },
+  "spec": {
+    "name": "宝马 330Ci（E46，2002）",
+    "tag": "宝马 330Ci（E46，2002）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6187123,
+    "rideLift": 0,
+    "wheelbase": 2.725,
+    "bodyLength": 4.488,
+    "mass": 1400,
+    "cgHeight": 0.492,
+    "tw": 1.477,
+    "axleTracks": [1.471, 1.483],
+    "wdF": 0.504,
+    "rollF": 0.51,
+    "bal": 0.04,
+    "maxSteer": 0.61,
+    "brakeForce": 21200,
+    "maxRpm": 6650,
+    "redline": 6500,
+    "shiftUp": 6330,
+    "shiftDn": 2850,
+    "idleRpm": 750,
+    "launchRpm": 3350,
+    "pedalRate": 10,
+    "shiftTime": 0.235,
+    "gears": [4.21, 2.49, 1.66, 1.24, 1],
+    "final": 2.93,
+    "reverseRatio": 11.280500000000002,
+    "torqueCurve": [
+      [750, 136],
+      [1650, 243],
+      [2500, 282],
+      [3500, 300],
+      [4750, 292],
+      [5500, 283],
+      [5900, 274.988],
+      [6400, 248],
+      [6650, 221]
+    ],
+    "topSpeed": 69.44444444444444,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.00029,
+    "suspK": 38600,
+    "suspD": 3760,
+    "travel": 0.145
+  },
+  "paint": {
+    "source": "https://www.edmunds.com/bmw/3-series/2002/st-100003669/features-specs/",
+    "options": [
+      {
+        "id": "topaz-blue",
+        "name": {"en": "Topaz Blue Metallic", "zh": "托帕石蓝"},
+        "hex": "#477699",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {"id": "steel-grey", "name": {"en": "Steel Grey Metallic", "zh": "钢灰"}, "hex": "#656d73", "press": false},
+      {
+        "id": "silver-grey",
+        "name": {"en": "Silver Grey Metallic", "zh": "银灰"},
+        "hex": "#a9b4b8",
+        "press": false
+      },
+      {
+        "id": "orient-blue",
+        "name": {"en": "Orient Blue Metallic", "zh": "东方蓝"},
+        "hex": "#315779",
+        "press": false
+      },
+      {
+        "id": "oxford-green",
+        "name": {"en": "Oxford Green Metallic", "zh": "牛津绿"},
+        "hex": "#355c4c",
+        "press": false
+      },
+      {"id": "electric-red", "name": {"en": "Electric Red", "zh": "电光红"}, "hex": "#b63838", "press": false},
+      {"id": "steel-blue", "name": {"en": "Steel Blue Metallic", "zh": "钢蓝"}, "hex": "#58778c", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 250,
+    "tach": 7,
+    "accent": "#ffa760",
+    "ink": "#ffaf70",
+    "needle": "#ff9f5e",
+    "flip": true,
+    "start": -120
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 181,
+    "resonance": 437,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.31,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.24,
+      "collector": 1.11,
+      "refl": 0.49,
+      "damp": 0.51,
+      "muffler": [0.34, 0.23, 0.14],
+      "bankB": 1.285,
+      "crossoverMix": 0.5
+    }
+  },
+  "engineLab": {"litres": 2.979, "dimensions": [84, 89.6, 10.2, 0.36]},
+  "wing": {"seat": 0.993, "span": 0.78, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 35}
+}

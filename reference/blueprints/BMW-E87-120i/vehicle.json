@@ -1,0 +1,148 @@
+{
+  "id": "e87120i",
+  "prototype": "宝马 120i（E87 LCI 2007，N43B20，170 PS）",
+  "catalog": {"group": "daily", "make": "bmw", "body": "hatch", "engine": "na"},
+  "zh": {"name": "宝马 120i（E87 LCI，2007）", "tag": "宝马 120i（E87 LCI，2007）", "aliases": "宝马1系 五门"},
+  "en": {"name": "BMW 120i (E87 LCI, 2007)", "tag": "BMW 120i (E87 LCI, 2007)", "aliases": "BMW120i 1 Series"},
+  "spec": {
+    "name": "宝马 120i（E87 LCI，2007）",
+    "tag": "宝马 120i（E87 LCI，2007）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 6515053,
+    "rideLift": 0,
+    "wheelbase": 2.66,
+    "bodyLength": 4.239,
+    "mass": 1300,
+    "cgHeight": 0.507,
+    "tw": 1.4905,
+    "axleTracks": [1.484, 1.497],
+    "wdF": 0.505,
+    "rollF": 0.524,
+    "bal": 0.04,
+    "maxSteer": 0.626,
+    "brakeForce": 19100,
+    "maxRpm": 7100,
+    "redline": 6900,
+    "shiftUp": 6790,
+    "shiftDn": 3100,
+    "idleRpm": 750,
+    "launchRpm": 4080,
+    "pedalRate": 10,
+    "shiftTime": 0.24,
+    "gears": [4.323, 2.456, 1.659, 1.23, 1, 0.848],
+    "final": 3.727,
+    "reverseRatio": 14.676926,
+    "torqueCurve": [
+      [750, 92],
+      [2100, 164],
+      [3250, 193],
+      [4250, 210],
+      [5100, 204],
+      [6000, 190],
+      [6700, 178.208],
+      [6900, 169],
+      [7100, 151]
+    ],
+    "topSpeed": 62.22222222222222,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000279,
+    "suspK": 33900,
+    "suspD": 3380,
+    "travel": 0.15
+  },
+  "paint": {
+    "source": "https://www.press.bmwgroup.com/global/article/detail/T0017980EN/the-new-bmw-1-series",
+    "options": [
+      {
+        "id": "sparkling-graphite",
+        "name": {"en": "Sparkling Graphite Metallic", "zh": "闪亮石墨"},
+        "hex": "#778692",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "titanium-silver",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "silver-grey",
+        "name": {"en": "Silver Grey Metallic", "zh": "银灰"},
+        "hex": "#a9b4b8",
+        "press": false
+      },
+      {
+        "id": "space-grey",
+        "name": {"en": "Space Grey Metallic", "zh": "太空灰"},
+        "hex": "#68737b",
+        "press": false
+      },
+      {
+        "id": "montego-blue",
+        "name": {"en": "Montego Blue Metallic", "zh": "蒙特哥蓝"},
+        "hex": "#34526a",
+        "press": false
+      },
+      {
+        "id": "monaco-blue",
+        "name": {"en": "Monaco Blue Metallic", "zh": "摩纳哥蓝"},
+        "hex": "#315779",
+        "press": false
+      },
+      {
+        "id": "sedona-red",
+        "name": {"en": "Sedona Red Metallic", "zh": "塞多纳红"},
+        "hex": "#b63829",
+        "press": false
+      },
+      {
+        "id": "vermilion-red",
+        "name": {"en": "Vermilion Red Metallic", "zh": "朱砂红"},
+        "hex": "#a83b37",
+        "press": false
+      },
+      {
+        "id": "marrakesh-brown",
+        "name": {"en": "Marrakesh Brown Metallic", "zh": "马拉喀什棕"},
+        "hex": "#745d50",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#ff9852",
+    "ink": "#ffab69",
+    "needle": "#ffa26d",
+    "flip": true,
+    "start": -125
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 202,
+    "resonance": 439,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.278,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.14, "collector": 1.12, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.995, "dimensions": [84, 90, 12, 0.34]},
+  "exhaust": {"native": false, "tips": [{"x": 501, "y": 311, "depth": 2099, "rx": 54, "ry": 32, "style": "round"}]},
+  "traffic": {"value": 20}
+}

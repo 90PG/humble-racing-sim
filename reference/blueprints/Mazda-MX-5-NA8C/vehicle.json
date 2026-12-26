@@ -1,0 +1,142 @@
+{
+  "id": "na8",
+  "prototype": "马自达 MX-5 Roadster（NA8C 1993 日规 Spec V，BP-ZE 1.8L，130 PS，5MT，LSD）",
+  "catalog": {"group": "street", "make": "mazda", "body": "roadster", "engine": "na"},
+  "family": {
+    "key": "na",
+    "rank": 1,
+    "badge": "NA8 1.8 Spec V",
+    "year": 1993,
+    "gearbox": "5MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "aliases": "马自达 MX-5 翻灯轻型敞篷 NA8C NA8 1993 V Special LSD",
+    "name": "马自达 MX-5 Roadster Spec V（NA8C，1993）",
+    "tag": "马自达 MX-5 Roadster Spec V（NA8C，1993）"
+  },
+  "en": {
+    "aliases": "Mazda MX-5 Miata Eunos Roadster NA8C NA8 1993 V Special LSD",
+    "name": "Mazda MX-5 Roadster Spec V (NA8C, 1993)",
+    "tag": "Mazda MX-5 Roadster Spec V (NA8C, 1993)"
+  },
+  "spec": {
+    "name": "马自达 MX-5 Roadster Spec V（NA8C，1993）",
+    "tag": "马自达 MX-5 Roadster Spec V（NA8C，1993）",
+    "cyl": 4,
+    "drive": "rwd",
+    "caliperColor": 8489104,
+    "wheelbase": 2.265,
+    "bodyLength": 3.955,
+    "mass": 990,
+    "cgHeight": 0.47,
+    "wdF": 0.52,
+    "tw": 1.4125,
+    "axleTracks": [1.405, 1.42],
+    "brakeForce": 14500,
+    "brakeBias": 0.62,
+    "maxSteer": 0.59,
+    "rollF": 0.66,
+    "bal": 0.05,
+    "diff": {"rear": {"preload": 0, "lock": 0.21, "coast": 0.1}},
+    "maxRpm": 7200,
+    "redline": 7000,
+    "shiftUp": 6990,
+    "shiftDn": 3600,
+    "idleRpm": 850,
+    "launchRpm": 4200,
+    "pedalRate": 9,
+    "shiftTime": 0.29,
+    "gears": [3.136, 1.888, 1.33, 1, 0.814],
+    "final": 4.1,
+    "reverseRatio": 15.407799999999998,
+    "torqueCurve": [
+      [850, 65],
+      [1800, 101],
+      [2700, 122],
+      [3700, 143],
+      [4500, 156.9],
+      [5000, 155],
+      [5700, 149],
+      [6500, 140.45],
+      [7000, 119],
+      [7200, 108]
+    ],
+    "topSpeed": 52.77777777777778,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000353,
+    "suspK": 18500,
+    "suspD": 2050,
+    "travel": 0.235
+  },
+  "paint": {
+    "source": "https://www.goo-net-exchange.com/catalog/MAZDA__ROADSTER/",
+    "options": [
+      {"id": "classic-red", "name": {"en": "Classic Red", "zh": "经典红"}, "hex": "#d33f34", "press": false},
+      {"id": "crystal-white", "name": {"en": "Crystal White", "zh": "水晶白"}, "hex": "#eeeae0", "press": false},
+      {"id": "mariner-blue", "name": {"en": "Mariner Blue", "zh": "水手蓝"}, "hex": "#31567b", "press": false},
+      {
+        "id": "silver-stone",
+        "name": {"en": "Silver Stone Metallic", "zh": "银石金属"},
+        "hex": "#b6bec3",
+        "press": false
+      },
+      {
+        "id": "brilliant-black",
+        "name": {"en": "Brilliant Black", "zh": "亮黑"},
+        "hex": "#24272a",
+        "press": false
+      },
+      {
+        "id": "british-racing-green",
+        "name": {"en": "British Racing Green", "zh": "英国赛车绿"},
+        "hex": "#285345",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#bee0ba",
+    "needle": "#f58450",
+    "ink": "#f1f4db",
+    "ring": "steel",
+    "start": -116
+  },
+  "sound": {
+    "bus": 0.44,
+    "drive": 2.4,
+    "jitter": 1.7,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 190,
+    "resonance": 380,
+    "mechanical": 0.029,
+    "muffleScale": 0.52,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 1.16,
+      "refl": 0.49,
+      "damp": 0.62,
+      "muffler": [0.39, 0.23, 0.16],
+      "pipeMix": 0.23
+    },
+    "gas": 1.2,
+    "inertia": 0.24
+  },
+  "engineLab": {"litres": 1.839, "dimensions": [83, 85, 9, 0.31]},
+  "traffic": {"value": 48},
+  "notes": {
+    "spec": [
+      "1993.09 日规 E-NA8C V Special 五速，BP-ZE (RS)，原厂后桥 LSD，锁止比例为仿真估计。",
+      "单轨等效舵角参考原厂 4.6 m 转弯半径",
+      "16.0 kgf·m / 4500 rpm，130 PS / 6500 rpm；其余扭矩点为拟合。",
+      "早期 NA8C 的平路极速由可用动力和阻力决定",
+      "185/60R14 82H 原厂经济街胎只有 ~0.88 g 横向（台架实测 latG120 0.884 = 真 NA8 街胎水平）；按现代",
+      "高性能街胎/赛道日口径换胎（车库选配方，允许换胎不改车）：半热熔 → latG120 ~1.03 g，与 Spec Miata 级热熔胎一致"
+    ]
+  }
+}
