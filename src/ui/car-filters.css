@@ -13,6 +13,11 @@
 #home-car-browser { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
 #home-car-browser .home-sec-head { display: flex; }
 #home-car-title, #quick-car:has(#car-choices:not(.hidden)) #quick-car-title { flex: none; white-space: nowrap; }
+#quick-car-title .car-title-compact { display:none; }
+@media (max-width:850px) {
+  #quick-car-title .car-title-full { display:none; }
+  #quick-car-title .car-title-compact { display:inline; }
+}
 #home-car-browser .home-row { grid-area: auto; }
 #home-car-browser .home-audio { flex: none; justify-content: flex-start; }
 #home-car-browser .home-audio button {

@@ -1,0 +1,152 @@
+{
+  "id": "dc5is",
+  "prototype": "本田 Integra iS（LA-DC5 2001 日规前期，K20A，160 PS，5MT）",
+  "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
+  "family": {"key": "dc5", "rank": 2, "badge": "iS", "year": 2001, "gearbox": "5MT", "market": "jp", "cover": false},
+  "zh": {
+    "name": "本田 Integra iS（DC5 日规前期，2001）",
+    "tag": "本田 Integra iS（DC5 日规前期，2001）",
+    "compact": "DC5 iS 前期",
+    "badge": "iS 前期",
+    "aliases": "型格 英特格拉 日规 前期 前期型"
+  },
+  "en": {
+    "name": "Honda Integra iS (DC5, 2001, JDM)",
+    "tag": "Honda Integra iS (DC5, 2001, JDM)",
+    "compact": "DC5 iS 2001",
+    "badge": "iS · Pre-facelift",
+    "aliases": "Honda Integra iS DC5iS early pre-facelift JDM 2002 2003 2004"
+  },
+  "spec": {
+    "name": "本田 Integra iS（DC5 日规前期，2001）",
+    "tag": "本田 Integra iS（DC5 日规前期，2001）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 9212823,
+    "rideLift": 0,
+    "wheelbase": 2.57,
+    "bodyLength": 4.385,
+    "mass": 1170,
+    "cgHeight": 0.5,
+    "tw": 1.485,
+    "axleTracks": [1.485, 1.485],
+    "wdF": 0.62,
+    "rollF": 0.56,
+    "bal": 0.07,
+    "maxSteer": 0.626,
+    "brakeForce": 16500,
+    "maxRpm": 7000,
+    "redline": 6800,
+    "shiftUp": 6700,
+    "shiftDn": 3150,
+    "idleRpm": 750,
+    "launchRpm": 4200,
+    "launchInFirstOnly": true,
+    "pedalRate": 11,
+    "shiftTime": 0.22,
+    "gears": [3.266, 1.88, 1.212, 0.921, 0.738],
+    "final": 4.388,
+    "reverseRatio": 15.722204,
+    "torqueCurve": [
+      [750, 128],
+      [1000, 138],
+      [1500, 148],
+      [2000, 162],
+      [2400, 168],
+      [2800, 179],
+      [3200, 185],
+      [3600, 189],
+      [4000, 191],
+      [4500, 189],
+      [5000, 186],
+      [5500, 183],
+      [6000, 180],
+      [6250, 177],
+      [6500, 173.359],
+      [6800, 161],
+      [7000, 140]
+    ],
+    "topSpeed": 50,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000304,
+    "suspK": 37700,
+    "suspD": 3130,
+    "travel": 0.129,
+    "rearTravel": 0.129,
+    "steerRate": 21
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/honda/integra/F003/M001G001/",
+    "options": [
+      {
+        "id": "satin-silver",
+        "name": {"en": "Satin Silver Metallic", "zh": "缎面银"},
+        "hex": "#b7c0c5",
+        "press": true,
+        "code": "NH623M"
+      },
+      {
+        "id": "nighthawk-black",
+        "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
+        "hex": "#24272b",
+        "press": false,
+        "code": "B92P"
+      },
+      {
+        "id": "milano-red",
+        "name": {"en": "Milano Red", "zh": "米兰红"},
+        "hex": "#b63132",
+        "press": false,
+        "code": "R81"
+      },
+      {
+        "id": "eternal-blue",
+        "name": {"en": "Eternal Blue Pearl", "zh": "永恒蓝珍珠"},
+        "hex": "#304761",
+        "press": false,
+        "code": "B96P"
+      },
+      {
+        "id": "desert-silver",
+        "name": {"en": "Desert Silver Metallic", "zh": "沙漠银金属色"},
+        "hex": "#b8ad9c",
+        "press": false,
+        "code": "YR534M"
+      },
+      {
+        "id": "premium-white",
+        "name": {"en": "Premium White Pearl", "zh": "高级珍珠白"},
+        "hex": "#f4f2eb",
+        "press": false,
+        "code": "NH624P"
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 8,
+    "accent": "#df6736",
+    "needle": "#c34430",
+    "ring": "steel",
+    "dialFace": "#e1e0de"
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 214,
+    "resonance": 751,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.228,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {"bank": 1.15, "collector": 1.03, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]}
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [86, 86, 9.8, 0.31]},
+  "wing": {"seat": 0.993, "span": 0.765, "styles": ["factory", "street", "gt"], "universal": true},
+  "traffic": {"value": 174}
+}

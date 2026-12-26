@@ -1,8 +1,8 @@
-"""Blender body construction for the 2001 LA-DC5 and 2004 ABA-DC5.
+"""Blender body construction for the JDM and AU/NZ DC5.
 
-The three versions share the passenger cell and wheelbase. Each end is traced
-from its own Honda orthographic drawings. Coordinates below use mm about
-the midpoint of the axles at ground level (+X left, +Y up, +Z forward).
+All versions share the wheelbase and passenger cell. The AU/NZ 6MT uses
+Honda's Type S elevations with the glazed roof from the Australian brochure.
+Coordinates in mm about the axle midpoint (+X left, +Y up, +Z forward).
 Run the applicable Honda-Integra-DC5*/docs/model.py with tools/blender-bg.py.
 """
 import math
@@ -16,6 +16,18 @@ from mathutils.bvhtree import BVHTree
 from blender_shell import End, Skin, scene_for, solve
 
 
+class TypeSDrawing:
+    # Honda am_it0409050–053 cover the common facelift Type S body.
+    # Ground line and centreline or axle midpoint in the unscaled EPS crops.
+    images = dict(front=(812,968,1189/1.725), rear=(762.5,947,1181/1.725),
+                  side=(1240.25,1019.5,1418.5/2.570), top=(2.5+2200*2522/4385,568.5,2522/4.385))
+    nose = 2200
+    tracks = 1485
+    type_s = True
+    paint = 'cc6936'
+    market = 'JDM'
+
+
 def plane(p,a,b,axis):
     """Intersect one coordinate axis with the plane through p, a and b."""
     u = tuple(x-y for x,y in zip(a,p))
@@ -26,7 +38,7 @@ def plane(p,a,b,axis):
     return ordinate
 
 
-def rear_valance(skin,skirt,heel,floor,facelift,type_s):
+def rear_valance(skin,skirt,heel,floor,facelift=False,type_s=False,*,outlet=None,is_grade=False):
     """Full-width lower valance, with a real exhaust relief on the right.
 
     The upper part of the sleeve passes through the arched opening. Its
@@ -43,16 +55,25 @@ def rear_valance(skin,skirt,heel,floor,facelift,type_s):
 
     cx = -442 if type_s else -439 if facelift else -436
     end = -2150 if type_s else -2148 if facelift else -2142
+    root = -2042
+    if outlet:
+        cx,end,root = outlet
     def ring(radius,z):
         return [(cx+radius*math.cos(k*math.pi/5),heel[0][1]+radius*math.sin(k*math.pi/5),z)
                 for k in range(10)]
 
     # Return the cut to the undertray rather than tapering the pipe itself.
     # The S finisher has a smaller bore and a broad rolled lip (photo 028).
-    radius = 45 if type_s else 46
-    throat = ring(30,end+6) if type_s else ring(40.5,end+3)
-    outer,back = ring(radius,end),ring(radius,-2042)
-    reveal = ring(74 if type_s else 61,-2042)[:6]
+    if is_grade:
+        # Honda Fact Book 2001.07 p. 07 specifies a 74 mm iS finisher.
+        radius,bore,recess,clearance = 37,30,5,53
+    elif type_s:
+        radius,bore,recess,clearance = 45,30,6,74
+    else:
+        radius,bore,recess,clearance = 46,40.5,3,61
+    throat = ring(bore,end+recess)
+    outer,back = ring(radius,end),ring(radius,root)
+    reveal = ring(clearance,root)[:6]
     plane_z = plane(skirt[1],skirt[2],heel[1],2)
     arch = [(x,h,plane_z(-x,h,None)) for x,h,z in reveal]
     skin.face('paint',right(skirt[1]),right(heel[1]),*arch,
@@ -71,10 +92,10 @@ def rear_valance(skin,skirt,heel,floor,facelift,type_s):
     skin.face('grille',*throat,full=True)
 
 
-def inserts(skin,facelift,type_s,nose,tail,intake,bumper):
+def inserts(skin,facelift,type_s,nose,tail,intake,bumper,aunz,is_grade):
     """The grille, ducts and rear moulding follow each fold of the shell."""
     def badge(end,outline,offset):
-        skin.face('chrome' if type_s else 'red',*((x,h,end.point(0,0,h)[2]+offset) for x,h in outline),full=True)
+        skin.face('chrome' if type_s or is_grade else 'red',*((x,h,end.point(0,0,h)[2]+offset) for x,h in outline),full=True)
     if facelift:
         nose.insert(skin,'grille',[(0,657),(327,660),(269,620),(173,579),(76,557),(0,553)])
         intake.insert(skin,'grille',[(0,293),(345,293),(393,414),(0,410)])
@@ -86,15 +107,25 @@ def inserts(skin,facelift,type_s,nose,tail,intake,bumper):
         front,base,back = 2200,309,465
     else:
         nose.insert(skin,'grille',[(0,645),(251,652),(209,620),(132,598),(0,582)])
-        intake.insert(skin,'grille',[(0,289),(327,291),(348,319),(363,360),(367,402),(0,403)])
-        intake.insert(skin,'grille',[(485,303),(513,300),(556,310),(590,331),
-                                     (605,352),(604,374),(586,390),(554,398),(503,400),(487,384),(480,337)])
+        if is_grade:
+            # Standard lower apron in 078 and photo 008. The outboard
+            # opening is narrower than the 2001 Type R cooling duct.
+            intake.insert(skin,'grille',[(0,288),(333,288),(352,334),(362,390),(0,390)])
+            intake.insert(skin,'grille',[(478,294),(507,292),(559,304),(595,326),
+                                         (605,350),(601,370),(572,381),(510,390),(493,386),(482,342)])
+        else:
+            intake.insert(skin,'grille',[(0,289),(327,291),(348,319),(363,360),(367,402),(0,403)])
+            intake.insert(skin,'grille',[(485,303),(513,300),(556,310),(590,331),
+                                         (605,352),(604,374),(586,390),(554,398),(503,400),(487,384),(480,337)])
         badge(nose,[(-39,638),(39,638),(34,586),(-34,586)],6)
         front,base,back = 2210,322,444
     badge(tail,[(-36,844),(-31,793),(31,793),(36,844)],-4)
-    skin.face('accent',(-156,base,front),(156,base,front),
-              (156,base+162,front),(-156,base+162,front),full=True)
-    bumper.insert(skin,'accent',[(0,back),(161,back),(161,back+162),(0,back+162)],inset=3)
+    # The local plates are wider and shallower. Keep both bumper rails fixed.
+    w,r,h = (182,182,130) if aunz else (156,161,162)
+    base += (162-h)/2
+    back += (162-h)/2
+    skin.face('accent',(-w,base,front),(w,base,front),(w,base+h,front),(-w,base+h,front),full=True)
+    bumper.insert(skin,'accent',[(0,back),(r,back),(r,back+h),(0,back+h)],inset=3)
 
 
 def low_spoiler(skin,deck,lip):
@@ -157,7 +188,40 @@ def high_spoiler(skin,deck,rm,r2,D,back):
         paint(a,spine[j],centre[j])
         paint(a,centre[j],centre[i])
 
-def body(facelift,type_s):
+
+def glazed_roof(skin,brow,a2,a3,a4,peak_f,peak_r,forward):
+    """Closed glass and seal in the existing roof planes. Honda AU 06YM p. 3.
+
+    Split the aperture at each change of slope. The same boundary vertices
+    belong to the paint, seal and glazing, with no solid roof under the pane.
+    """
+    centre = plane(peak_f,peak_r,a3,1)
+    def edge(inset):
+        result = []
+        for x,z in [(0,103-inset),(352-inset,83-inset),(405-inset,40-inset),
+                    (405-inset,-146),(405-inset,-350+inset),
+                    (358-inset,-390+inset),(0,-402+inset)]:
+            height = forward if z>=-146 else centre
+            result.append((x,height(x,None,z),z))
+        return result
+
+    outside,inside = edge(0),edge(10)
+    face = skin.face
+    face('roof',*brow,outside[1],outside[0])
+    face('roof',brow[-1],a2,a3,outside[3],outside[2],outside[1])
+    face('roof',a3,a4,outside[5],outside[4],outside[3])
+    face('roof',a4,peak_r,outside[6],outside[5])
+    for a,b,c,d in zip(outside,outside[1:],inside,inside[1:]):
+        face('trim',a,b,d,c)
+    face('glass',peak_f,*inside[:4])
+    face('glass',peak_f,*inside[3:])
+
+
+def body(drawing):
+    is_grade = drawing.id=='dc5is'
+    facelift = drawing.id not in ('dc5','dc5is')
+    type_s = getattr(drawing,'type_s',False)
+    aunz = getattr(drawing,'market','JDM')=='AU/NZ'
     skin = Skin()
     paint, face, fan = skin.paint, skin.face, skin.fan
 
@@ -180,7 +244,7 @@ def body(facelift,type_s):
         return 862.5+.005*(z-fz)+.043*(h-crease(z))
 
     def front_side(z,h):
-        return flank(z,h)-(.12 if facelift else .118)*(z-F[2])
+        return flank(z,h)-(.144 if is_grade else .12 if facelift else .118)*(z-F[2])
 
     def rear_side(z,h):
         return flank(z,h)+(.157 if facelift else .102)*(z-K[2])
@@ -203,7 +267,7 @@ def body(facelift,type_s):
         rear_base = (-1828,-1753,-1656)
     else:
         lip,glass,drop = 1006,1033,19
-        rear_base = (-1851,-1789,-1680)
+        rear_base = (-1848,-1789,-1702) if is_grade else (-1851,-1789,-1680)
     r0,r1 = tail.point(0,0,lip),tail.joint(1,lip)
     flat,_,lip_z = r1
     rise = (glass-lip)/(rear_base[0]-lip_z)
@@ -254,6 +318,11 @@ def body(facelift,type_s):
         tail_low = [tail.point(0,0,seam),tail.joint(1,seam),tail.joint(2,seam),
                     tail.point(2,652.8,742.5),tail.point(2,655.9,745),tail.point(2,779,738),
                     tail.corner(rear_side,706)]
+    if is_grade:
+        # The iS bumper rounds back earlier at the centre and turns in
+        # under the lights. Keep the same lens surfaces and the two scallops.
+        nose_low = [nose.point(0,0,546),nose.joint(1,518.05),nose.point(1,440,516.49),nose.point(1,545,526.84),
+                    nose.joint(2,536.82),nose.corner(front_side,546.33)]
     tail_high = [r0,r1,r2,R]
     ridge = nose.point(2,686,780)
     cowl_edge = (706,plane(A,F,ridge,1)(706,None,972),972)
@@ -365,14 +434,18 @@ def body(facelift,type_s):
 
     if facelift:
         intake,shoulder = shoulder_band(1,nose_low,[302,465,580,714],(0,484,2200),front_side,.085)
+    elif is_grade:
+        intake,shoulder = shoulder_band(1,nose_low,[80,480.25,552.21,701.81],(0,499,2210),front_side,.05)
     else:
         intake,shoulder = shoulder_band(1,nose_low,[214,460.5,549,683.4],(0,492,2210),front_side,.075)
 
     strip(nose_low,shoulder)
     chin = intake.row(278,front_side)
     strip(shoulder,chin)
-    chin_fold = valance(chin,front_side,.32,220)
-    toe = valance(chin_fold,front_side,-.155,182)
+    # No Type R under-spoiler, side sill extensions or rear underskirt on iS.
+    toe_h,sill_h = (191,145) if is_grade else (182,148)
+    chin_fold = valance(chin,front_side,.68 if is_grade else .32,230 if is_grade else 220)
+    toe = valance(chin_fold,front_side,.19 if is_grade else -.155,toe_h)
     if facelift:
         bumper,rim = shoulder_band(-1,shoulder_top,[316,577,676,734,762],bumper_tip,rear_side,.09)
         strip(shoulder_top,rim)
@@ -412,9 +485,11 @@ def body(facelift,type_s):
         paint(tail_low[2],outer[-1],a)
     break_line = bumper.row(399,rear_side)
     strip(rim,break_line)
-    skirt = valance(break_line,rear_side,.195,338)
-    outlet_h = 250 if type_s else 260
-    heel = valance(skirt,rear_side,.08,outlet_h,cutout=True)
+    # 081 shows a high, tightly rolled bottom below the plate on iS.
+    # Keep the return painted and carry the outlet into the undertray.
+    skirt = valance(break_line,rear_side,.40 if is_grade else .195,292 if is_grade else 338)
+    outlet_h = 236 if is_grade else 250 if type_s else 260
+    heel = valance(skirt,rear_side,.56 if is_grade else .08,outlet_h,cutout=True)
 
     # The middle panel is planar all the way between the arches, and the
     # corners turn in along F and K. Keep the arch tops short and level.
@@ -429,28 +504,29 @@ def body(facelift,type_s):
                point(147,680),point(54,703),point(-54,703),point(-151,677),
                point(-240,627),point(-304,552),point(-349,458),point(-365,356),
                point(-365,239),point(-365,186)]
-        lip.append((lip[-1][0]+15,148,lip[-1][2]))
-        a,b = (inner,end,lip[0][2]),(inner,148,lip[-1][2])
+        lip.append((lip[-1][0]+(-14 if is_grade else 15),sill_h,lip[-1][2]))
+        a,b = (inner,end,lip[0][2]),(inner,sill_h,lip[-1][2])
         u,v = (inner,738,a[2]),(inner,738,b[2])
         fan('trim',u,a,*lip[:7],v)
         fan('trim',v,b,*lip[:5:-1])
         face('trim',a,b,v,u)
         return lip,[lip[0],a,b,lip[-1]]
 
-    front,front_floor = arch(1285,428,369,F,182)
+    front,front_floor = arch(1285,428,369,F,toe_h)
     rear,rear_floor = arch(-1285,582,363,K,outlet_h)
     paint(F,nose_low[-1],shoulder[-1],chin[-1],chin_fold[-1],toe[-1],*front[:5])
     paint(F,K,*rear[4:15],*front[14:3:-1])
     paint(K,R,tail_low[-1],rim[-1],break_line[-1],skirt[-1],heel[-1],*rear[:5])
     paint(front[14],rear[14],rear[15],front[15])
     # The floor clears the tyre at both full lock and the lowest ride height.
-    p,q,r,s = (0,182,1654),(0,148,920),(0,148,-920),(0,outlet_h,-1648)
+    p,q,r,s = (0,toe_h,1654),(0,sill_h,920),(0,sill_h,-920),(0,outlet_h,-1648)
     face('trim',*toe,*front_floor[:2],p)
     face('trim',p,front_floor[1],front_floor[2],q)
     face('trim',q,*front_floor[2:],*rear_floor[3:1:-1],r)
     face('trim',r,rear_floor[2],rear_floor[1],s)
     face('trim',s,rear_floor[1],rear_floor[0],heel[-1])
-    rear_valance(skin,skirt,heel,s,facelift,type_s)
+    rear_valance(skin,skirt,heel,s,facelift,type_s,is_grade=is_grade,
+                 outlet=(-439,-2107,-1984) if is_grade else None)
 
     paint(K,R,r2,D)
     mount = [belt(862),pillar(807,936),belt(807)]
@@ -462,6 +538,9 @@ def body(facelift,type_s):
     else:
         front_base,front_top = (1132,1094),(275,238)
         rear_top = (-837,-823)
+    if is_grade:
+        front_base,front_top = (1124,1087),(261,222)
+        rear_top = (-841,-828)
     cowl = [(0,946,front_base[0]),(400,939,front_base[1]),cowl_edge]
 
     def roof_edge(z,panel):
@@ -495,9 +574,10 @@ def body(facelift,type_s):
 
     paint(r0,r1,back[1],back[0])
     paint(r1,rm,back[2],back[1])
-    if type_s:
+    if type_s or is_grade:
         paint(rm,r2,D,*reversed(back[2:]))
-        low_spoiler(skin,deck,[r0,r1,rm,r2])
+        if type_s:
+            low_spoiler(skin,deck,[r0,r1,rm,r2])
     else:
         high_spoiler(skin,deck,rm,r2,D,back[2:])
 
@@ -522,8 +602,11 @@ def body(facelift,type_s):
     fan('glass',t,*w[6:16])
     fan('glass',(0,1137,719),*cowl,*reversed(brow))
     fan('glass',(0,1186,-1353),*back,*reversed(lintel))
-    face('roof',peak_f,*brow,a2,a3)
-    face('roof',peak_f,a3,a4,peak_r)
+    if aunz:
+        glazed_roof(skin,brow,a2,a3,a4,peak_f,peak_r,forward)
+    else:
+        face('roof',peak_f,*brow,a2,a3)
+        face('roof',peak_f,a3,a4,peak_r)
     face('roof',peak_r,*lintel,a5,a4)
 
     # Body-colour mirror and a separate dark stalk connected to the jamb.
@@ -539,11 +622,11 @@ def body(facelift,type_s):
         face('trim',v,paint_mount[j],mount[j])
         face('trim',v,mount[j],mount[i])
 
-    inserts(skin,facelift,type_s,nose,tail,intake,bumper)
+    inserts(skin,facelift,type_s,nose,tail,intake,bumper,aunz,is_grade)
 
-    # The tyres on all three cars have the same nominal OD. Move the
-    # shell, including lamp and collision datums, without moving the axles.
-    lift = 10 if type_s else 0
+    # Wheel centres follow the tyres at assembly. Move the shell together
+    # with the collision and lamp datums to the specified overall height.
+    lift = 15 if is_grade else 10 if type_s else 0
     if lift:
         skin.vertices = {(x,h+lift,z):i for (x,h,z),i in skin.vertices.items()}
     def mounted(point):
@@ -579,10 +662,12 @@ def blender_mesh(drawing,skin):
     colors = dict(paint='fbf5df',frame='fbf5df',roof='fbf5df',glass='34495b',trim='212832',
                   head='ffffff',tail='e32032',mirror='667785',housing='fbf5df',
                   grille='0b1016',accent='212832',red='ce2333',metal='939ea5')
-    type_s = drawing.id=='dc5s'
-    if type_s:
-        colors.update(paint='cc6936',frame='cc6936',roof='cc6936',housing='cc6936',
-                      chrome='edf1f5',wing='cc6936')
+    type_s = getattr(drawing,'type_s',False)
+    if type_s or drawing.id=='dc5is':
+        paint = drawing.paint
+        colors.update(paint=paint,frame=paint,roof=paint,housing=paint,chrome='edf1f5',wing=paint)
+    if 'chrome' in skin.groups:
+        colors['chrome'] = 'edf1f5'
     mesh = bpy.data.meshes.new(drawing.code+' body')
     mesh.from_pydata([(x/1000,-z/1000,h/1000) for x,h,z in skin.vertices],[],skin.faces)
     mesh.update()
@@ -623,8 +708,12 @@ def blender_mesh(drawing,skin):
     triangles = {}
     for f in bm.faces:
         group = kind(f)
-        if not surface(f) and f.normal.y*f.calc_center_median().y<0:
-            f.normal_flip()
+        if not surface(f):
+            centre = f.calc_center_median()
+            # Door pull insets face sideways. All other decals face an end.
+            axis = 0 if group=='accent' and abs(centre.y)<1.4 else 1
+            if f.normal[axis]*centre[axis]<0:
+                f.normal_flip()
         tri = [game(v) for v in f.verts]
         triangles.setdefault(group,[]).append(tri)
         assert f.calc_area()>1e-7, ('degenerate face',group,tri)
@@ -632,7 +721,8 @@ def blender_mesh(drawing,skin):
             assert f.normal.y*(-1 if group=='head' else 1)>0, ('inverted',group,tri)
         if group=='metal' and abs(f.normal.y)<.01:
             centre = f.calc_center_median()
-            assert (centre.x+(.442 if type_s else .439 if drawing.id=='dc5fl' else .436))*f.normal.x+(centre.z-.26)*f.normal.z>0, ('inverted outlet',tri)
+            x,h = getattr(drawing,'outlet',(-.442 if type_s else -.439 if drawing.id=='dc5fl' else -.436,.26))
+            assert (centre.x-x)*f.normal.x+(centre.z-h)*f.normal.z>0, ('inverted outlet',tri)
         if group=='roof':
             assert f.normal.z>.75, ('folded roof',tri)
     for e in bm.edges:
@@ -654,18 +744,20 @@ def blender_mesh(drawing,skin):
 
     bounds = [(min(v.co[i] for v in mesh.vertices),max(v.co[i] for v in mesh.vertices)) for i in range(3)]
     heights = (.158,1.395) if type_s else (.148,1.385)
-    for (lo,hi),(target_min,target_max) in zip(bounds,[(-.984,.984),(-drawing.nose/1000,(4385-drawing.nose)/1000),heights]):
+    envelope = getattr(drawing,'envelope',[(-.984,.984),(-drawing.nose/1000,(4385-drawing.nose)/1000),heights])
+    for (lo,hi),(target_min,target_max) in zip(bounds,envelope):
         assert max(abs(lo-target_min),abs(hi-target_max))<1e-6, ('envelope',bounds)
-    assert max(abs(x) for tri in triangles['paint'] for x,h,z in tri)==862.5
+    assert max(abs(x) for tri in triangles['paint'] for x,h,z in tri)==getattr(drawing,'half_width',862.5)
     return mesh,triangles
 
 
 def save_blend(drawing,mesh,scene,refs,out):
-    label = 'Integra • ' if drawing.id=='dc5s' else 'Integra Type R • '
-    obj = bpy.data.objects.new(label+drawing.code+' • JDM',mesh)
+    type_s = getattr(drawing,'type_s',False)
+    label = 'Integra • ' if type_s or drawing.id=='dc5is' else 'Integra Type R • '
+    obj = bpy.data.objects.new(label+drawing.code+' • '+getattr(drawing,'market','JDM'),mesh)
     scene.collection.objects.link(obj)
-    obj['wheelbase_mm'] = 2570
-    obj['axle_track_mm'] = 1485 if drawing.id=='dc5s' else 1490
+    obj['wheelbase_mm'] = getattr(drawing,'wheelbase',2570)
+    obj['axle_track_mm'] = getattr(drawing,'tracks',1490)
     obj['triangles'] = len(mesh.polygons)
     obj['reference'] = drawing.drawings
     bpy.context.view_layer.objects.active = obj
@@ -698,7 +790,7 @@ def write_export(drawing,folder,out,triangles,shape):
     for group,tris in triangles.items():
         groups[group] = [coords.setdefault(tuple(p),len(coords)) for tri in tris for p in tri]
     lines = [f'// {drawing.title}。由 reference/blueprints/{folder.name}/docs/model.py 导出。\n'
-             '// 单位 mm，车头朝 +Z，前后轮心位于 ±1285。玻璃按共用顶点计算法线。\n'
+             f"// 单位 mm，车头朝 +Z，前后轮心位于 ±{getattr(drawing,'wheelbase',2570)//2}。玻璃按共用顶点计算法线。\n"
              'export const '+drawing.id+'Mesh={\n  xyz:'+array([v for p in coords for v in p],15)]
 
     for group,indices in groups.items():
@@ -714,7 +806,7 @@ def write_export(drawing,folder,out,triangles,shape):
 def build(drawing,folder,out):
     out.mkdir(parents=True,exist_ok=True)
     scene,refs = scene_for(drawing,folder)
-    skin,shape = body(drawing.id!='dc5',drawing.id=='dc5s')
+    skin,shape = body(drawing)
     mesh,triangles = blender_mesh(drawing,skin)
     save_blend(drawing,mesh,scene,refs,out)
     write_export(drawing,folder,out,triangles,shape)

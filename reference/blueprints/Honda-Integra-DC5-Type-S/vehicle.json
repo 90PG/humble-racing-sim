@@ -4,28 +4,30 @@
   "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
   "family": {
     "key": "dc5",
-    "rank": 2,
-    "badge": "Type S",
+    "rank": 3,
+    "badge": "Type S JDM",
     "year": 2004,
     "gearbox": "5MT",
     "market": "jp",
     "cover": false
   },
   "zh": {
-    "name": "本田 Integra Type S（DC5，2004）",
-    "tag": "本田 Integra Type S（DC5，2004）",
-    "badge": "Type S",
+    "name": "本田 Integra Type S（DC5 日规，2004）",
+    "tag": "本田 Integra Type S（DC5 日规，2004）",
+    "compact": "DC5 Type S 日规",
+    "badge": "Type S 日规",
     "aliases": "型格 英特格拉 日规 后期 後期 改款"
   },
   "en": {
-    "name": "Honda Integra Type S (DC5, 2004)",
-    "tag": "Honda Integra Type S (DC5, 2004)",
-    "badge": "Type S",
+    "name": "Honda Integra Type S (DC5, 2004, JDM)",
+    "tag": "Honda Integra Type S (DC5, 2004, JDM)",
+    "compact": "DC5 Type S JDM",
+    "badge": "Type S · JDM",
     "aliases": "Honda Integra Type S TypeS DC5S JDM facelift 2005 2006"
   },
   "spec": {
-    "name": "本田 Integra Type S（DC5，2004）",
-    "tag": "本田 Integra Type S（DC5，2004）",
+    "name": "本田 Integra Type S（DC5 日规，2004）",
+    "tag": "本田 Integra Type S（DC5 日规，2004）",
     "cyl": 4,
     "drive": "fwd",
     "caliperColor": 9212823,
@@ -89,40 +91,58 @@
         "id": "blaze-orange",
         "name": {"en": "Blaze Orange Metallic", "zh": "烈焰橙金属色"},
         "hex": "#cc6936",
-        "press": true
+        "press": true,
+        "code": "YR552M"
       },
       {
         "id": "jade-green",
         "name": {"en": "Jade Green Metallic", "zh": "翡翠绿金属色"},
         "hex": "#567472",
-        "press": false
+        "press": false,
+        "code": "G523M"
       },
       {
         "id": "magnesium",
         "name": {"en": "Magnesium Metallic", "zh": "镁灰金属色"},
         "hex": "#666a6c",
-        "press": false
+        "press": false,
+        "code": "NH675M"
       },
       {
         "id": "premium-white",
         "name": {"en": "Premium White Pearl", "zh": "高级珍珠白"},
         "hex": "#f4f2eb",
-        "press": false
+        "press": false,
+        "code": "NH624P"
       },
-      {"id": "milano-red", "name": {"en": "Milano Red", "zh": "米兰红"}, "hex": "#b63132", "press": false},
+      {
+        "id": "milano-red",
+        "name": {"en": "Milano Red", "zh": "米兰红"},
+        "hex": "#b63132",
+        "press": false,
+        "code": "R81"
+      },
       {
         "id": "nighthawk-black",
         "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
         "hex": "#24272b",
-        "press": false
+        "press": false,
+        "code": "B92P"
       },
       {
         "id": "satin-silver",
         "name": {"en": "Satin Silver Metallic", "zh": "缎面银"},
         "hex": "#b7c0c5",
-        "press": false
+        "press": false,
+        "code": "NH623M"
       },
-      {"id": "vivid-blue", "name": {"en": "Vivid Blue Pearl", "zh": "鲜蓝珍珠"}, "hex": "#23569a", "press": false}
+      {
+        "id": "vivid-blue",
+        "name": {"en": "Vivid Blue Pearl", "zh": "鲜蓝珍珠"},
+        "hex": "#23569a",
+        "press": false,
+        "code": "B520P"
+      }
     ]
   },
   "instruments": {
@@ -150,14 +170,5 @@
   },
   "engineLab": {"litres": 1.998, "dimensions": [86, 86, 9.8, 0.3]},
   "wing": {"seat": 0.997, "span": 0.765, "styles": ["factory", "none", "street", "gt"], "universal": true},
-  "traffic": {"value": 174},
-  "notes": {
-    "spec": [
-      "日规 ABA-DC5 Type S，带空调、无天窗，普通开式前差速器。",
-      "https://www.honda.co.jp/auto-archive/integra/3door/2006/grade-data/",
-      "手册 30S6M621 第 77 页。起步滑磨仅用于一挡，升二挡后约 3857 rpm。",
-      "峰值取自 Type S 规格表。中段按相同额定参数的 iS 曲线 am_it0107055 估算。",
-      "Type S 专用底盘，保留后悬较长的压缩行程。弹簧、阻尼、重心、转向及风阻为模拟值。"
-    ]
-  }
+  "traffic": {"value": 174}
 }

@@ -662,6 +662,7 @@ export default {
   'cars.market.eu':'欧规',
   'cars.market.uk':'英规',
   'cars.market.nz':'新西兰',
+  'cars.market.aunz':'澳新',
   'cars.market.us':'美规',
   'cars.versions':'{n} 个版本',
   'cars.versionsMatch':'匹配 {n} / {total} 个版本',

@@ -150,6 +150,11 @@ const fabricColors={'#272a30':'paint.canvas.black','#bd9061':'paint.canvas.tan'}
 function isFabricColor(tt,p){
   return p==='roof'&&(!!CAR_SHAPES[tt].fabricTop||CAR_SHAPES[tt].ndTop==='canvas');
 }
+function factoryPaintLabel(option){
+  const name=option.name[getLang()==='zh'?'zh':'en'];
+  const label=option.code?name+' · '+option.code:name;
+  return option.press?t('paint.press')+' · '+label:label;
+}
 function paintSwatches(tt,box,p){
   if(!box||!tt)return;
   box.dataset.dpart=p;
@@ -170,9 +175,9 @@ function paintSwatches(tt,box,p){
     box.innerHTML=`<button class="paint-sw" data-dpaint="factory" data-dcar="${tt}" style="background:${color}" title="${fac}" aria-label="${fac}"></button>${generic}${custom}`;
     return;
   }
-  const options=CAR_SPECS[tt].paintOptions||[],lang=getLang()==='zh'?'zh':'en';
+  const options=CAR_SPECS[tt].paintOptions||[];
   const factory=options.map(option=>{
-    const nm=option.name[lang],label=option.press?`${t('paint.press')} · ${nm}`:nm;
+    const label=factoryPaintLabel(option);
     return `<button class="paint-sw${option.press?' press':''}" data-dpaint="${option.press?'factory':option.hex}" data-dcar="${tt}" style="background:${option.hex}" title="${label}" aria-label="${label}"></button>`;
   }).join('');
   box.innerHTML=`<span class="paint-group-title">${t('paint.factorySet')}</span>${factory}<span class="paint-group-title">${t('paint.more')}</span>${generic}${custom}`;
@@ -183,7 +188,7 @@ function paintColorName(tt,p){
   if(isFabricColor(tt,p))return t(fabricColors[hex]??'paint.custom');
   if(p==='paint'){
     const option=(CAR_SPECS[tt].paintOptions||[]).find(o=>o.hex.toLowerCase()===hex);
-    if(option)return `${option.press?t('paint.press')+' · ':''}${option.name[getLang()==='zh'?'zh':'en']}`;
+    if(option)return factoryPaintLabel(option);
   }
   const i=PAINT_SWATCHES.indexOf(hex);
   if(i>=0)return t(PAINT_SWATCH_NAMES[i]);
@@ -293,7 +298,13 @@ function renderCarDetail(tt){
   $('car-choices').classList.add('hidden');
   box.classList.remove('hidden');
   $('car-back').classList.remove('hidden');
-  $('quick-car-title').textContent=tag;
+  const title=$('quick-car-title'),compact=tOr('car.'+tt+'.compact','');
+  if(compact){
+    const full=document.createElement('span'),short=document.createElement('span');
+    full.className='car-title-full';full.textContent=tag;
+    short.className='car-title-compact';short.textContent=compact;
+    title.replaceChildren(full,short);
+  }else title.textContent=tag;
   bindGarageShare(tt);
   // 数值行不再渲染 range 滑块：output 读数本身就是调节手柄——左右拖动按同网格步进，
   // 双击变行内输入框直输数值（bindCarDetail 里的拖调/双击处理）。步长取 SETUP_STEP，

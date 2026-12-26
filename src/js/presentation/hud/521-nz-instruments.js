@@ -42,7 +42,7 @@ function vehicleInstrumentFace(face,spec,compact=false){
     const isRpm=kind==='tach',max=isRpm?tach:speed;
     const {start=face.start??-130,end=-start,base=dark,fg=ink,pointer=needle,ring=face.ring,units=true}=options;
     const sweep=end-start,angle=v=>start+sweep*v/max;
-    const major=isRpm?(max>10?2:max<=4?.5:1):(max<=180?20:40);
+    const major=isRpm?(max>10?2:max<=4?.5:1):(max<=180||face.dialFace?20:40);
     const minors=isRpm?(max>10?4:5):4;
     const dialArc=(from,to,stroke,w,offset=0)=>path(arc(x,y,r-offset,angle(from),angle(to)),stroke,w);
     let s=disc(x,y,r,base,ring==='steel'?sub:track,ring==='steel'?2.2:1);
@@ -56,14 +56,16 @@ function vehicleInstrumentFace(face,spec,compact=false){
       s+=`<path data-peak-rpm="${face.peakMark*1000}" d="M${pt(x,y,r-12,a)}L${pt(x,y,r-2,a-3)}L${pt(x,y,r-2,a+3)}Z" fill="${warn}"/>`;
     }
     const small=r<=50;
+    // Keep the 260 km/h DC5 scale in 20 km/h divisions, spacing the labels for each display.
+    const stride=!isRpm&&face.dialFace&&max>180?(small?3:2):small&&max/major>7?2:1;
     let ticks='',majors='',labels='';
     for(let i=0;i<=max/major*minors+.001;i++){
       const v=i*major/minors,majorMark=i%minors===0,a=angle(v);
       const mark=`M${pt(x,y,r-3,a)}L${pt(x,y,r-(majorMark?10:6),a)}`;
       if(!majorMark&&v!==max){ticks+=mark;continue}
       majors+=mark;
-      if(small&&i/minors%2&&max/major>7&&v!==max)continue;
-      if(v<max&&max-v<major*.75)continue;
+      if(v!==max&&i/minors%stride)continue;
+      if(v<max&&max-v<major*(face.dialFace&&max>180?1.5:.75))continue;
       const [tx,ty]=pt(x,y,r-(small?16:19),a);
       labels+=text(tx,ty+(small?3:3.8),small?8.6:isRpm?12:10.4,v,isRpm&&v>=zone?warn:fg);
     }

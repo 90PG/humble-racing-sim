@@ -45,6 +45,36 @@ test('Japanese EP3 revisions default to Championship White with C-package silver
   }
 });
 
+test('DC5 factory paints follow the five market and trim lists',()=>{
+  const typeR=['championship-white','milano-red','nighthawk-black','satin-silver'];
+  const local=['vivid-blue','premium-white','nighthawk-black','magnesium','milano-red','blaze-orange'];
+  const palettes={
+    dc5:[...typeR,'arctic-blue'],dc5fl:[...typeR,'vivid-blue'],
+    dc5is:['satin-silver','nighthawk-black','milano-red','eternal-blue','desert-silver','premium-white'],
+    dc5s:[...local,'jade-green','satin-silver'],dc5saunz:local
+  };
+  const codes={
+    'championship-white':'NH0','premium-white':'NH624P','milano-red':'R81','nighthawk-black':'B92P',
+    'satin-silver':'NH623M','arctic-blue':'B507P','vivid-blue':'B520P','jade-green':'G523M',
+    'blaze-orange':'YR552M',magnesium:'NH675M','desert-silver':'YR534M','eternal-blue':'B96P'
+  };
+  const shared=new Map();
+  for(const [id,expected] of Object.entries(palettes)){
+    const paints=CAR_SPECS[id].paintOptions;
+    assert.deepEqual(paints.map(p=>p.id).sort(),expected.slice().sort(),id);
+    for(const {id:key,hex,name,code} of paints){
+      assert.equal(code,codes[key],key);
+      if(shared.has(key))assert.deepEqual({hex,name},shared.get(key),key);
+      shared.set(key,{hex,name});
+    }
+  }
+  assert.equal(shared.size,12);
+  assert.notEqual(shared.get('desert-silver').hex,shared.get('satin-silver').hex);
+  assert.notEqual(shared.get('eternal-blue').hex,shared.get('arctic-blue').hex);
+  assert.notEqual(shared.get('arctic-blue').hex,shared.get('vivid-blue').hex);
+  assert.notEqual(shared.get('championship-white').hex,shared.get('premium-white').hex);
+});
+
 test('launch research keeps model-year colours and corrects known legacy defaults',()=>{
   assert.equal(CAR_SPECS.s2000.paintOptions.find(option=>option.press).id,'new-formula-red');
   assert.equal(CAR_SPECS.s2000.paintOptions.length,7);

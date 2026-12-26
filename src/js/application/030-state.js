@@ -55,14 +55,14 @@ function carFactoryColor(t,part){
     :game.simulation.rimDesigns[game.simulation.wheelFace(CAR_SPECS[t],settings.setup[t]?.rimStyle)].color??CAR_SHAPES[t].rimColor;
   return '#'+hex.toString(16).padStart(6,'0');
 }
-// 可拆硬顶和 RF 的两块顶板允许独立配色，清除自定义后跟随车身。
+// 可拆硬顶、RF 顶板和标明同色的车顶在清除自定义后跟随车身。
 function topMatchesBody(t,part){
-  return part==='hardtop'||part==='roof'&&CAR_SHAPES[t]?.ndTop==='rf';
+  return part==='hardtop'||part==='roof'&&(CAR_SHAPES[t]?.ndTop==='rf'||CAR_SHAPES[t]?.roofMatchesPaint===true);
 }
 function carColorOf(t,part){
   const c=settings.carColor[t];
   if(topMatchesBody(t,part)&&!c?.[part])part='paint';
-  if((t==='majesta04'||t==='grs184'||t==='dc5'||t==='dc5fl'||t==='dc5s')&&part==='roof'&&!c?.roof)part='paint';
+  if((t==='majesta04'||t==='grs184')&&part==='roof'&&!c?.roof)part='paint';
   return c?.[part]||carFactoryColor(t,part);
 }
 

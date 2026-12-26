@@ -2,7 +2,9 @@
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 import {dc5Shape} from '../dc5-mesh.mjs';
 import {dc5flShape} from '../dc5fl-mesh.mjs';
+import {dc5isShape} from '../dc5is-mesh.mjs';
 import {dc5sShape} from '../dc5s-mesh.mjs';
+import {dc5saunzShape} from '../dc5saunz-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
 import {civicEk9Shape} from '../ek9-variants.mjs';
 import {ep3Shape,ep3flShape} from '../ep3-mesh.mjs';
@@ -11,17 +13,15 @@ import {fl5Mesh,fl5Roofline,fl5SideGlass} from '../fl5-mesh.mjs';
 import {crvMesh,crvRoofline,crvSideGlass} from '../crv-mesh.mjs';
 import {notchbackPlan} from './shared.mjs';
 
+const integraDC5=(shape,rimColor,sill)=>({...shape,rimColor,sill,archLiners:true,roofMatchesPaint:true,paintRoughness:.48});
+
 export default {
-  // 前后期 Type R 和日规 Type S 各从本田四视图导出车壳、碰撞截面及灯位，见 reference/blueprints/integra_dc5.py。
-  dc5:{
-    ...dc5Shape,rimColor:0xf1eee3,sill:.148,archLiners:true,paintRoughness:.48
-  },
-  dc5fl:{
-    ...dc5flShape,rimColor:0xf1eee3,sill:.148,archLiners:true,paintRoughness:.48
-  },
-  dc5s:{
-    ...dc5sShape,rimColor:0xc2c7cc,sill:.158,archLiners:true,paintRoughness:.48
-  },
+  // 前后期 Type R、iS、日规和澳新 Type S 共用 DC5 建模脚本，见 reference/blueprints/integra_dc5.py。
+  dc5:integraDC5(dc5Shape,0xf1eee3,.148),
+  dc5fl:integraDC5(dc5flShape,0xf1eee3,.148),
+  dc5is:integraDC5(dc5isShape,0xc8cdd1,.160),
+  dc5s:integraDC5(dc5sShape,0xc2c7cc,.158),
+  dc5saunz:integraDC5(dc5saunzShape,0xc2c7cc,.158),
   // 2012 日规 CR-V 24G 4WD（DBA-RM4 前期，K24A 190 PS 5AT）。四视图与 Blender 取点见 reference/blueprints/Honda-CR-V-RM4。
   crv:{
     mesh:crvMesh,rimColor:0xdddcd8,sill:.232,frontSill:.267,archLiners:true,paintRoughness:.45,headIntensity:.28,

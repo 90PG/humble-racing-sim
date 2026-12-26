@@ -58,7 +58,9 @@ const ncModels=['nc1','nc2','nc'];
 const ndCloth=['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
 const ndRF=['nd1rf','nd2rf','nd3rf'];
 const ndModels=[...ndCloth,...ndRF];
-const dc5Models=['dc5','dc5fl','dc5s'];
+const typeSModels=['dc5s','dc5saunz'];
+const dc5Models=['dc5','dc5fl','dc5is',...typeSModels];
+const typeSDrawings=points=>({dc5s:points,dc5saunz:points});
 const ek9Models=['ek9','ek9race','ek9fl','ek9flrace','ek9rx'];
 const ep3Models=['ep3','ep3fl'];
 const fitModels=['fit01','fit08','fit14','fit20'];
@@ -717,6 +719,8 @@ test('the vehicle reference table lists one matching reference and wheel package
     // AP1, NCEC and ND heights are specified with the fabric roof latched. The
     // exposed windscreen header sits below the highest transverse bow.
     let height=sp.bike?sp.bike.height:shape.commercial?full.max.y:bounds(top).max.y;
+    // The crown of a closed sunroof is in the glass batch, above the painted surround.
+    if(id==='dc5saunz')height=full.max.y;
     if(shape.softTop||shape.ndTop==='canvas'){
       const fabric=makeCar(id,true).softTop;
       fabric.toggle();
@@ -778,7 +782,7 @@ test('representative alloys have the right number of visible spokes, including t
   const {rimDesigns}=game.simulation;
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const [name,expected] of Object.entries({'oem-e90-A':15,'oem-e90323-A':14,'oem-e90323-B':15,'oem-c6z06-A':10,
-    'oem-dc5-A':10,'oem-dc5fl-A':10,'oem-dc5s-A':5,deepMesh:20,broadSix:6,twinSix:12,bracedTwelve:12,sweptThree:3})){
+    'oem-dc5-A':10,'oem-dc5fl-A':10,'oem-dc5is-A':5,'oem-dc5s-A':5,'oem-dc5saunz-A':5,deepMesh:20,broadSix:6,twinSix:12,bracedTwelve:12,sweptThree:3})){
     const radius=18*.0127;
     const mesh=new T.Mesh(buildSpokeRim(radius,radius-.01,8*.0254,rimDesigns[name],5));
     const samples=Array.from({length:720},(_,i)=>{
@@ -1037,7 +1041,7 @@ for(const [id,border,panels] of [
     [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
     [[.76,1.15],[.8,.55],[.84,0],[.88,-.8],[.91,-1.42]]
   ]],
-  ...dc5Models.map(id=>[id,id==='dc5s'?[.972,1.34]:[.962,1.33],[
+  ...dc5Models.map(id=>[id,id==='dc5is'?[.977,1.345]:typeSModels.includes(id)?[.972,1.34]:[.962,1.33],[
     [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
     [[.80,1.15],[.82,.55],[.85,0],[.88,-.8],[.91,-1.42]]
   ]]),
@@ -1555,8 +1559,11 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
     fl5:[[526,599,659,715,772,824,875,905,927,932],[925,891,890,888,923],
       [720,804,814,828,871,907,927,930]],
     // Honda's separate 2001 and 2004 plan drawings, at 4385 mm excluding mirrors.
-    dc5s:[[295,462,576,661,722,761,802,834,860,866],[868,855,848,841,848],
-          [675,737,757,771,796,822,842,848]],
+    // Honda am_it0107079. Measure the body contour without the mirrors.
+    dc5is:[[210,400,538,649,723,759,797,822,856,866],[865,862,868,862,862],
+           [679,741,758,775,799,837,857,858]],
+    ...typeSDrawings([[295,462,576,661,722,761,802,834,860,866],[868,855,848,841,848],
+                     [675,737,757,771,796,822,842,848]]),
     dc5fl:[[295,463,576,659,722,761,802,834,859,864],[866,854,847,841,849],
            [673,736,756,770,796,822,841,848]],
     dc5:[[272,464,598,690,746,776,812,835,856,865],[864,861,867,861,861],
@@ -1673,7 +1680,8 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     evo3:[[1035,1005],[250,195],[-1060,-1000],[-1685,-1655]],
     // The top edge of the rear screen is concealed by the body-colour wing.
     ek9:[[1040,990],[245,190],[-1475,-1460],[-1870,-1825]],
-    dc5s:[[1139,1103],[270,229],[-846,-836],[-1829,-1753]],
+    dc5is:[[1124,1087],[261,222],[-841,-828],[-1848,-1789]],
+    ...typeSDrawings([[1139,1103],[270,229],[-846,-836],[-1829,-1753]]),
     dc5fl:[[1139,1102],[270,229],[-846,-835],[-1828,-1753]],
     fl5:[[1190,1150],[363,312],[-1300,-1268],[-2086,-2045]],
     dc5:[[1132,1094],[275,238],[-837,-823],[-1851,-1789]],
@@ -2329,9 +2337,12 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     // E-EK9 pre-facelift units, including the lens around the fender.
     ek9:[[[542,400,775,1695,2050],[593,415,765,1685,2010],[652,505,720,1730,1930]],
          [[655,565,785,1715,1900],[795,580,775,1710,1885],[918,595,700,1800,1875]]],
+    // iS, Honda am_it0107078, 080 and 081. Exclude the inner reflector lines.
+    dc5is:[[[645,400,773,1707,2018],[675,430,767,1686,1979],[718,503,755,1662,1924]],
+           [[790,251,779,1763,2074],[825,285,762,1785,2064],[858,320,747,1813,2056]]],
     // ABA-DC5 Type S, Honda 050–052. The roof and lamp housings sit 10 mm higher.
-    dc5s:[[[640,405,776,1722,2013],[660,424,773,1705,2007],[700,474,763,1660,1936],[740,545,740,1640,1870]],
-          [[775,261,756,1781,2069],[820,293,747,1811,2064],[855,340,737,1839,2058],[870,371,729,1862,2051]]],
+    ...typeSDrawings([[[640,405,776,1722,2013],[660,424,773,1705,2007],[700,474,763,1660,1936],[740,545,740,1640,1870]],
+                     [[775,261,756,1781,2069],[820,293,747,1811,2064],[855,340,737,1839,2058],[870,371,729,1862,2051]]]),
     dc5fl:[[[630,397,777,1722,2024],[650,415,776,1699,2002],[690,461,767,1667,1942],
              [730,532,748,1640,1878],[750,588,732,1643,1836]],
             [[765,255,756,1776,2071],[810,285,748,1804,2064],[845,325,739,1831,2059],[860,362,741,1846,2056]]],
@@ -2698,7 +2709,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['utility16',930,1015],['prado14',895,1075],
     ['ep3',825,740,null],['ep3fl',825,740,null],
     ['fd2',890,950,626],['fl5',940,920,null],['ek9',860,700,590],['ek9race',860,700,590],
-    ['ek9fl',865,700,594],['ek9flrace',865,700,594],['ek9rx',865,700,594],['eg6',800,700],['dc5',925,890,null],['dc5fl',915,900,null],['dc5s',915,900,null],['e90',755,1005,774],['e90323',755,1010,762],['f45tourer',850,822,400],
+    ['ek9fl',865,700,594],['ek9flrace',865,700,594],['ek9rx',865,700,594],['eg6',800,700],['dc5',925,890,null],['dc5fl',915,900,null],['dc5is',925,890,null],['dc5s',915,900,null],['dc5saunz',915,900,null],['e90',755,1005,774],['e90323',755,1010,762],['f45tourer',850,822,400],
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
@@ -4646,7 +4657,7 @@ test('1997 EK9 has a slim upper grille, a full lower opening and an elevated hat
 });
 
 test('DC5 shells retain the factory envelope and their measured mesh budgets',()=>{
-  for(const [id,front,rear,budget] of [['dc5',2210,2175,1052],['dc5fl',2200,2185,954],['dc5s',2200,2185,988]]){
+  for(const [id,front,rear,budget] of [['dc5',2210,2175,1052],['dc5fl',2200,2185,954],['dc5is',2210,2175,996],['dc5s',2200,2185,988],['dc5saunz',2200,2185,1036]]){
     const {shell}=models[id];
     const body=new T.Box3().setFromObject(shell.children[0],true);
     const assembled=new T.Box3().setFromObject(shell,true);
@@ -4654,30 +4665,77 @@ test('DC5 shells retain the factory envelope and their measured mesh budgets',()
     mm(body.min.z,-rear,id+' rear bumper');
     mm(body.max.x-body.min.x,1725,id+' body width without mirrors');
     mm(assembled.max.x-assembled.min.x,1968,id+' mirror span');
-    mm(assembled.max.y,id==='dc5s'?1395:1385,id+' roof');
+    mm(assembled.max.y,id==='dc5is'?1400:typeSModels.includes(id)?1395:1385,id+' roof');
     let count=0;
-    // All three shells exist even when a different car is active.
+    // All DC5 shells exist even when a different car is active.
     shell.traverse(({geometry:g})=>{if(g)count+=(g.index??g.attributes.position).count/3});
     assert.ok(count>0&&count<=budget,id+' assembled triangles '+count);
   }
 });
 
-test('the Type S wheel package keeps the narrower track and original rotor diameters',()=>{
-  const sp=CAR_SPECS.dc5s;
-  for(const [i,diameter] of [[0,300],[1,260]]){
+test('early iS has a bare lid, smaller front discs and 15-inch road wheels',()=>{
+  const {shell,paint,factoryWing}=models.dc5is;
+  assert.ok(!factoryWing);
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(const x of [-.57,-.23,.01,.36,.51]){
+    down.ray.origin.set(x,1.6,-1.925);
+    const hits=down.intersectObject(shell.children[0]);
+    assert.equal(hits.length,1,'iS lid at '+x);
+    assert.equal(hits[0].object.material,paint);
+    assert.ok(hits[0].point.y>.98&&hits[0].point.y<1.05);
+  }
+  for(const [axle,diameter,thickness] of [[0,262,21],[1,260,9]]){
+    const wheel=factoryWheel(CAR_SPECS.dc5is,axle);
+    mm(wheel.radius*2,634.5,'iS tyre');
+    mm(wheel.halfTrack*2,1485,'iS track');
+    mm(wheel.discRadius*2,diameter,'iS rotor');
+    mm(wheel.brakeSpec.thickness,thickness,'iS rotor thickness');
+    assert.equal(wheel.brakeSpec.pistons,1);
+  }
+});
+
+for(const id of typeSModels)test(id+' uses sliding calipers and the narrower Type S track',()=>{
+  const sp=CAR_SPECS[id];
+  for(const [i,diameter,thickness,surface] of [[0,300,25,'vented'],[1,260,9,'solid']]){
     const wheel=factoryWheel(sp,i);
     mm(wheel.halfTrack*2,1485,'Type S track');
     mm(wheel.discRadius*2,diameter,'Type S brake rotor');
   }
 });
 
+test('the AU/NZ sunroof is a fifth pane with a continuous seal and no painted roof below it',()=>{
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  const probe=(id,x,z)=>{
+    ray.ray.origin.set(x,1.6,z);
+    const {shell}=models[id];
+    const hits=ray.intersectObjects(shell.children,false).filter(hit=>hit.point.y>1.24);
+    assert.equal(hits.length,1,id+' roof overlap or hole at '+[x,z]);
+    return hits[0].object.material;
+  };
+  const {roof,shell}=models.dc5saunz;
+  const glass=probe('dc5saunz',.105,.485),trim=shell.children[1].material;
+  assert.notEqual(glass,roof);
+  assert.notEqual(glass,trim);
+  for(const side of [-1,1]){
+    for(const [x,z] of [[.021,.075],[.322,.043],[.389,-.155],[.237,-.365]]){
+      assert.equal(probe('dc5saunz',side*x,z),glass);
+      for(const id of ['dc5','dc5fl','dc5is','dc5s'])assert.equal(probe(id,side*x,z),models[id].roof);
+    }
+    for(const z of [.008,-.17,-.321]){
+      assert.equal(probe('dc5saunz',side*.4,z),trim);
+      assert.equal(probe('dc5saunz',side*.413,z),roof);
+    }
+    for(const z of [.128,-.422])assert.equal(probe('dc5saunz',side*.12,z),roof);
+  }
+});
+
 test('the DC5 badges and lamp anchors follow each grille and lens',()=>{
   for(const id of dc5Models){
     const {shell}=models[id],shape=CAR_SHAPES[id],probe=bumperProbe(id);
-    const typeS=id==='dc5s';
+    const lift=id==='dc5is'?.015:typeSModels.includes(id)?.01:0;
     for(const side of [-1,1]){
       for(const [y,end] of [[.611,1],[.819,-1]]){
-        assert.equal(probe(side*.03,y+(typeS?.01:0),end).object.material.color.getHex(),typeS?0xedf1f5:0xe31e32);
+        assert.equal(probe(side*.03,y+lift,end).object.material.color.getHex(),lift?0xedf1f5:0xe31e32);
       }
       const head=shell.userData.headlamps.head;
       for(const [anchor,material,end] of [[shape.headCenter,head,1],[shape.frontIndicator,head,1],
@@ -4693,7 +4751,7 @@ test('the DC5 badges and lamp anchors follow each grille and lens',()=>{
 test('DC5 rear glass and hatch have a level centre and fall away at both shoulders',()=>{
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const id of dc5Models){
-    const {shell,paint,factoryWing}=models[id],base=id==='dc5'?-1.851:-1.828;
+    const {shell,paint,factoryWing}=models[id],base=id==='dc5'?-1.851:id==='dc5is'?-1.848:-1.828;
     const parts=shell.children.filter(part=>part!==factoryWing);
     shell.updateWorldMatrix(true,true);
     const below=(x,z)=>{
@@ -4718,9 +4776,9 @@ test('DC5 rear glass and hatch have a level centre and fall away at both shoulde
   }
 });
 
-test('Type S has a low removable lip over a complete deck, Type Rs use two seated supports',()=>{
+for(const id of typeSModels)test(id+' has a low removable lip over a complete deck',()=>{
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
-  const {shell:lid,factoryWing:lip,paint}=models.dc5s;
+  const {shell:lid,factoryWing:lip,paint}=models[id];
   assert.equal(lip.material,paint);
   const box=new T.Box3().setFromObject(lip,true);
   mm(box.max.y,1040,'lip height');
@@ -4732,6 +4790,12 @@ test('Type S has a low removable lip over a complete deck, Type Rs use two seate
       const [wing]=ray.intersectObject(lip),[hatch]=ray.intersectObject(lid.children[0]);
       assert.ok(wing&&hatch&&wing.point.y>hatch.point.y&&wing.point.y-hatch.point.y<.075,'Type S at '+[side*x,z]);
     }
+  }
+});
+
+test('DC5 Type Rs use two seated supports',()=>{
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(const side of [-1,1]){
     for(const id of ['dc5','dc5fl']){
       const {shell}=models[id];
       // Looking down, there is a separate deck below the blade only between the posts.
@@ -4746,26 +4810,30 @@ test('Type S has a low removable lip over a complete deck, Type Rs use two seate
   }
 });
 
-test('all three DC5s have a single hollow metal tip seated in a right-hand bumper relief',()=>{
-  for(const [id,x,z,depth] of [['dc5',-.436,-2142,3],['dc5fl',-.439,-2148,3],['dc5s',-.442,-2150,6]]){
+test('all DC5s have a single hollow metal tip seated in a right-hand bumper relief',()=>{
+  for(const [id,x,z,depth,y,edge,relief,skirt] of [
+    ['dc5',-.436,-2142,3,.26,.0435,.313,.326],['dc5fl',-.439,-2148,3,.26,.0435,.313,.326],
+    ['dc5is',-.439,-2107,5,.251,.034,.295,.315],
+    ...typeSModels.map(id=>[id,-.442,-2150,6,.26,.0435,.313,.34])]){
     const {shell,paint}=models[id],probe=bumperProbe(id);
-    const bore=probe(x,.26,-1),rim=probe(x+.0435,.26,-1);
+    const bore=probe(x,y,-1),rim=probe(x+edge,y,-1);
     assert.equal(bore.object.material.color.getHex(),0x0b1016);
     assert.equal(rim.object.material.color.getHex(),0x939ea5);
     mm(bore.point.z,z+depth,id+' inset exhaust bore');
     assert.ok(rim.point.z<bore.point.z);
     for(const direction of [-1,1]){
-      assert.equal(probe(x+direction*.025,.26,-1).object.material,bore.object.material);
-      assert.equal(probe(x+direction*.0435,.26,-1).object.material,rim.object.material);
+      assert.equal(probe(x+direction*.025,y,-1).object.material,bore.object.material);
+      assert.equal(probe(x+direction*edge,y,-1).object.material,rim.object.material);
     }
-    assert.equal(probe(x,.313,-1).object.material,shell.children[1].material);
-    assert.equal(probe(x,id==='dc5s'?.34:.326,-1).object.material,paint);
+    assert.equal(probe(x,relief,-1).object.material,shell.children[1].material);
+    assert.equal(probe(x,skirt,-1).object.material,paint);
     assert.equal(probe(-x,.30,-1).object.material,paint);
   }
 });
 
-test('early DC5 keeps scalloped lenses and a clean painted bumper around its low plate',()=>{
-  const {shell,paint}=models.dc5,probe=bumperProbe('dc5');
+for(const id of ['dc5','dc5is'])test(id+' keeps scalloped lenses and a clean painted bumper around its low plate',()=>{
+  const {shell,paint}=models[id],cast=bumperProbe(id);
+  const probe=(x,y,end)=>cast(x,y+(id==='dc5is'?.015:0),end);
   const visible=(x,y,end)=>probe(x,y,end).object.material;
   for(const side of [-1,1]){
     // A horizontal cut below the bridge sees two lobes, then continuous glass above it.
@@ -4796,11 +4864,11 @@ test('early DC5 keeps scalloped lenses and a clean painted bumper around its low
   for(const [x,y] of [[.19,.45],[.05,.625],[.05,.32]])assert.equal(visible(x,y,-1),paint);
 });
 
-for(const id of ['dc5fl','dc5s'])test(id+' has straight lower lenses, divided intakes and a narrow moulding below the plate',()=>{
+for(const id of ['dc5fl',...typeSModels])test(id+' has straight lower lenses, divided intakes and a narrow moulding below the plate',()=>{
   const {shell,paint}=models[id],shape=CAR_SHAPES[id];
   assert.notEqual(shape.mesh,CAR_SHAPES.dc5.mesh);
   const probe=bumperProbe(id),head=shell.userData.headlamps.head;
-  const visible=(x,h,end)=>probe(x,h+(id==='dc5s'?.01:0),end).object.material;
+  const visible=(x,h,end)=>probe(x,h+(typeSModels.includes(id)?.01:0),end).object.material;
   const trim=shell.children[1].material,grille=visible(.28,.36,1);
   assert.equal(grille.color.getHex(),0x0b1016);
   for(const side of [-1,1]){
@@ -4815,7 +4883,8 @@ for(const id of ['dc5fl','dc5s'])test(id+' has straight lower lenses, divided in
     }
     assert.equal(visible(side*.12,.59,-1),trim);
     assert.equal(visible(side*.12,.448,-1),paint);
-    assert.equal(visible(side*.18,.52,-1),paint);
+    assert.equal(visible(side*.18,.52,-1),id==='dc5saunz'?trim:paint);
+    assert.equal(visible(side*.20,.52,-1),paint);
     assert.equal(visible(side*.12,.38,-1),paint);
   }
 });

@@ -1,0 +1,28 @@
+{
+  "id": "dc5is",
+  "front": {
+    "sources": "DTS",
+    "diameter": 262,
+    "thickness": 21,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 260,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规前期 iS 15 英寸轮组，浮动卡钳外形和活塞数为游戏估值",
+  "references": [
+    "https://store.shopping.yahoo.co.jp/auto-craft/brembo-03-0223-01-r-x-f.html",
+    "https://www.bremboparts.com/europe/en/view-document/catalogue/disc/09-5457-3X",
+    "https://store.shopping.yahoo.co.jp/car-cpc/fp-3318126-3355060-dixcel-rotor-21714.html",
+    "https://www.all-stars-motorsport.com/en/chassis-brakes/14609-honda-integra-type-r-dc2-dixcel-sd-slotted-rear-brake-discs-sd-3355060-2000000098708.html"
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "dc5saunz",
+  "prototype": "本田 Integra Type S（DC5 2005 澳新，K20Z1，154 kW，6MT）",
+  "catalog": {"group": "street", "make": "honda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "dc5",
+    "rank": 4,
+    "badge": "Type S AU/NZ",
+    "year": 2005,
+    "gearbox": "6MT",
+    "market": "aunz",
+    "cover": false
+  },
+  "zh": {
+    "name": "本田 Integra Type S（DC5 澳新，2005）",
+    "tag": "本田 Integra Type S（DC5 澳新，2005）",
+    "compact": "DC5 Type S 澳新",
+    "badge": "Type S 澳新",
+    "aliases": "型格 英特格拉 后期 後期 改款 澳新 澳规 澳洲 澳大利亚 澳版 纽规 新西兰 纽西兰 NZ新车 天窗"
+  },
+  "en": {
+    "name": "Honda Integra Type S (DC5, 2005, AU/NZ)",
+    "tag": "Honda Integra Type S (DC5, 2005, AU/NZ)",
+    "compact": "DC5 Type S AU/NZ",
+    "badge": "Type S · AU/NZ",
+    "aliases": "Honda Integra Type S TypeS K20Z1 AU NZ AU/NZ AUDM NZDM Australia Australian New Zealand NZ-new facelift 2004 2006 MY05 06YM 154kW sunroof"
+  },
+  "spec": {
+    "name": "本田 Integra Type S（DC5 澳新，2005）",
+    "tag": "本田 Integra Type S（DC5 澳新，2005）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 9212823,
+    "rideLift": 0,
+    "wheelbase": 2.57,
+    "bodyLength": 4.385,
+    "mass": 1230,
+    "cgHeight": 0.498,
+    "tw": 1.485,
+    "axleTracks": [1.485, 1.485],
+    "wdF": 0.62,
+    "rollF": 0.56,
+    "bal": 0.07,
+    "maxSteer": 0.567,
+    "brakeForce": 18700,
+    "maxRpm": 8300,
+    "redline": 8100,
+    "shiftUp": 8100,
+    "shiftDn": 3950,
+    "idleRpm": 800,
+    "launchRpm": 6000,
+    "launchInFirstOnly": true,
+    "pedalRate": 12,
+    "shiftTime": 0.2,
+    "gears": [3.266, 2.13, 1.517, 1.147, 0.921, 0.738],
+    "final": 4.764,
+    "reverseRatio": 17.069412000000003,
+    "torqueCurve": [
+      [800, 137],
+      [1000, 144],
+      [1500, 153],
+      [2000, 165],
+      [2500, 174],
+      [3000, 176],
+      [3500, 173],
+      [4000, 172],
+      [4500, 173],
+      [5000, 176],
+      [5500, 177],
+      [5750, 176],
+      [6000, 186],
+      [6500, 191],
+      [7000, 194],
+      [7400, 193],
+      [7600, 191.5],
+      [7800, 188.537],
+      [8000, 182],
+      [8100, 178],
+      [8300, 155]
+    ],
+    "topSpeed": 65.27777777777777,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.00031,
+    "suspK": 46600,
+    "suspD": 3590,
+    "travel": 0.123,
+    "rearTravel": 0.131,
+    "steerRate": 25
+  },
+  "paint": {
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2023/07/Honda-Integra-2006-AU.pdf#page=10",
+    "options": [
+      {
+        "id": "vivid-blue",
+        "name": {"en": "Vivid Blue Pearl", "zh": "鲜蓝珍珠"},
+        "hex": "#23569a",
+        "press": true,
+        "code": "B520P"
+      },
+      {
+        "id": "premium-white",
+        "name": {"en": "Premium White Pearl", "zh": "高级珍珠白"},
+        "hex": "#f4f2eb",
+        "press": false,
+        "code": "NH624P"
+      },
+      {
+        "id": "nighthawk-black",
+        "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
+        "hex": "#24272b",
+        "press": false,
+        "code": "B92P"
+      },
+      {
+        "id": "magnesium",
+        "name": {"en": "Magnesium Metallic", "zh": "镁灰金属色"},
+        "hex": "#666a6c",
+        "press": false,
+        "code": "NH675M"
+      },
+      {
+        "id": "milano-red",
+        "name": {"en": "Milano Red", "zh": "米兰红"},
+        "hex": "#b63132",
+        "press": false,
+        "code": "R81"
+      },
+      {
+        "id": "blaze-orange",
+        "name": {"en": "Blaze Orange Metallic", "zh": "烈焰橙金属色"},
+        "hex": "#cc6936",
+        "press": false,
+        "code": "YR552M"
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 9,
+    "accent": "#e85136",
+    "needle": "#ce3036",
+    "ring": "steel",
+    "dialFace": "#e7e6e1"
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 229,
+    "resonance": 819,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.225,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.1, "collector": 0.97, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 5800,
+      "offRpm": 5600,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [86, 86, 11, 0.28]},
+  "wing": {"seat": 0.997, "span": 0.765, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "traffic": {"value": 174},
+  "notes": {
+    "spec": [
+      "澳新 Type S。Honda Australia 06YM 第 9–10 页和 Motorsport Australia 3-09-016 第 4 页。",
+      "沿用日规车身和碰撞包络，手册 4400 mm 与共同车壳相差 15 mm。前桥按澳洲量产车开放式差速器。",
+      "高凸轮过渡与中段曲线为估算。194 N·m / 7000 rpm、154 kW / 7800 rpm 按当地手册标定。",
+      "未施加日规限速。极速参考、重心、弹簧、阻尼、制动及行程为游戏估值。"
+    ]
+  }
+}

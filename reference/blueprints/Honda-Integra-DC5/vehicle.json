@@ -14,12 +14,14 @@
   "zh": {
     "name": "本田 Integra Type R（DC5 前期，2001）",
     "tag": "本田 Integra Type R（DC5 前期，2001）",
+    "compact": "DC5 Type R 前期",
     "badge": "Type R 前期",
     "aliases": "型格 英特格拉 DC5前期 前期型"
   },
   "en": {
     "name": "Honda Integra Type R (DC5, 2001, Pre-facelift)",
     "tag": "Honda Integra Type R (DC5, 2001, Pre-facelift)",
+    "compact": "DC5 Type R 2001",
     "badge": "Type R · Pre-facelift",
     "aliases": "Honda Integra Type R TypeR DC5R early JDM"
   },
@@ -91,26 +93,36 @@
         "id": "championship-white",
         "name": {"en": "Championship White", "zh": "冠军白"},
         "hex": "#fbf5df",
-        "press": true
+        "press": true,
+        "code": "NH0"
       },
-      {"id": "milano-red", "name": {"en": "Milano Red", "zh": "米兰红"}, "hex": "#b63132", "press": false},
+      {
+        "id": "milano-red",
+        "name": {"en": "Milano Red", "zh": "米兰红"},
+        "hex": "#b63132",
+        "press": false,
+        "code": "R81"
+      },
       {
         "id": "nighthawk-black",
         "name": {"en": "Nighthawk Black Pearl", "zh": "夜鹰黑珍珠"},
         "hex": "#24272b",
-        "press": false
+        "press": false,
+        "code": "B92P"
       },
       {
         "id": "satin-silver",
         "name": {"en": "Satin Silver Metallic", "zh": "缎面银"},
         "hex": "#b7c0c5",
-        "press": false
+        "press": false,
+        "code": "NH623M"
       },
       {
         "id": "arctic-blue",
         "name": {"en": "Arctic Blue Pearl", "zh": "北极蓝珍珠"},
         "hex": "#285494",
-        "press": false
+        "press": false,
+        "code": "B507P"
       }
     ]
   },

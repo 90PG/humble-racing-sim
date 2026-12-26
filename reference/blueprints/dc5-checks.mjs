@@ -14,7 +14,7 @@ export async function checkDC5(id,base,config){
   const T=new Function('window',readFileSync(three,'utf8')+';return window.THREE')({});
   const group=new T.Group();
   const ids={};
-  const comparisons={};
+  const comparisons={},paints={};
   const triangles=mode==='--snapshot'?null:JSON.parse(readFileSync(join(out,id+'-mesh.json')));
   const folder=join(out,'checks');
   mkdirSync(folder,{recursive:true});
@@ -81,13 +81,15 @@ export async function checkDC5(id,base,config){
       assert.ok(Math.abs(y-CAR_SPECS[id].wheelFit.axles[z>0?0:1].radius)<1e-5);
     }
     console.log({count,deltaMm:delta});
-    if(id==='dc5fl'||id==='dc5s'){
-      const other=id==='dc5s'?'dc5fl':'dc5';
+    paints.current=CAR_SPECS[id].paintOptions;
+    const others=config.compare??({dc5fl:{early:'dc5'},dc5s:{typeR:'dc5fl'}})[id]??{};
+    for(const [label,other] of Object.entries(others)){
       applySpec(other);
       const early=makeCar(other,true).models[other],first=new T.Group();
       first.add(early.shell.clone(),early.wheelsGroup.clone());
       first.updateMatrixWorld(true);
-      comparisons[id==='dc5s'?'typeR':'early']={model:first.toJSON(),ids:{rim:early.rim.uuid,paint:early.paint.uuid,roof:early.roof.uuid}};
+      comparisons[label]={model:first.toJSON(),ids:{rim:early.rim.uuid,paint:early.paint.uuid,roof:early.roof.uuid}};
+      paints[label]=CAR_SPECS[other].paintOptions;
     }
     if(mode==='--before'){
       const read=key=>JSON.parse(readFileSync(join(priorPath,key+'-reference.json')));
@@ -184,6 +186,23 @@ export async function checkDC5(id,base,config){
             }else c.fillText(caption??'HONDA    /    INTEGRA TYPE R     ·     6MT',n*w-28,y-20);
             c.textAlign='left';
           }
+          if(kind==='paints'){
+            const p=views[i].paint;
+            c.fillStyle=i%2?'#eef2f5':'#f5f7fa';
+            c.fillRect(x,y,w,h);
+            c.textAlign='center';
+            if(!p){
+              c.fillStyle='#b5c1ca';c.fillRect(x+w/2-11,y+h/2-1,22,2);
+              c.textAlign='left';
+              continue;
+            }
+            c.fillStyle=p.hex;c.fillRect(x+20,y+h-39,24,24);
+            c.strokeStyle='#26364845';c.strokeRect(x+20.5,y+h-38.5,23,23);
+            c.textAlign='left';c.fillStyle='#1d2c37';c.font='600 19px system-ui';
+            c.fillText(p.name.zh,x+54,y+h-20);
+            c.fillStyle='#435b70';c.font='600 17px monospace';c.textAlign='right';
+            c.fillText(p.code,x+w-16,y+h-21);c.textAlign='left';
+          }
           const [left,top,width,height]=crop??[0,0,w,h];
           const ratio=Math.min(w/width,h/height),W=Math.round(width*ratio),H=Math.round(height*ratio);
           const X=x+(w-W)/2,Y=y+(h-H)/2;
@@ -224,6 +243,11 @@ export async function checkDC5(id,base,config){
       ({yaw,pitch:i<2?8:16,scale:161,sun:yaw-41,color:i<2?launch:blue}))});
     await save('alignment',{kind:'trace',n:1,w:1080,h:580,views:studio});
     await save('photo',{kind:'photo',w:860,h:462,views:studio.flatMap(view=>[view,view])});
+    if(config.roof){
+      const {roof}=config;
+      await save('sunroof',{w:730,h:284,kind:'photo',views:[roof,roof]});
+      await save('sunroof-alignment',{w:1000,h:390,kind:'trace',n:1,views:[roof]});
+    }
     if(id==='dc5'){
       const rear={...studio[1],crop:[1089,435,620,434]};
       const views=comparisons.before?[rear,{...rear,model:'before'},rear]:[rear,rear];
@@ -238,6 +262,34 @@ export async function checkDC5(id,base,config){
       {yaw:123,pitch:1,aim:[-.09,.42,-1.958],scale:382,sun:87,color:0xb63132}
     ];
     const pair=(model,views)=>[...views.map(v=>({...v,model})),...views];
+    if(comparisons.successor){
+      await save('facelift',{w:780,h:351,caption:'HONDA    /    INTEGRA DC5     ·     JDM    /    5MT',
+        labels:['iS    /    2001    ·    1170 kg    ·    195/65 R15','TYPE S    /    2004    ·    1200 kg    ·    215/45 R17'],
+        views:[...overview,...overview.map(v=>({...v,model:'successor'}))]});
+    }
+    if(comparisons.japan){
+      // Align whites, blues and metallics by family. The label carries the exact factory code.
+      const colours=[['NH0','NH624P'],['R81'],['B92P'],['B507P','B520P','B96P'],['NH623M'],['NH675M','YR534M'],['YR552M'],['G523M']];
+      const views=['preR','postR','preIS','japan','current'].flatMap(model=>{
+        const row=colours.map(codes=>{
+          const paint=paints[model].find(p=>codes.includes(p.code));
+          return {model,paint,yaw:-38,pitch:15,scale:56,aim:[0,.34,0],sun:-66,color:paint?.hex};
+        });
+        assert.equal(row.filter(v=>v.paint).length,paints[model].length);
+        return row;
+      });
+      await save('paints',{kind:'paints',w:268,h:196,n:colours.length,views,
+        caption:'HONDA    /    INTEGRA DC5     ·     原厂车色与漆号     /     游戏效果',
+        labels:['TYPE R    /    日规前期    ·    2001    ·    6MT','TYPE R    /    日规后期    ·    2004    ·    6MT',
+          'iS    /    日规前期    ·    2001    ·    5MT','TYPE S    /    日规后期    ·    2004    ·    5MT',
+         'TYPE S    /    AU/NZ    ·    2005    ·    6MT    /    澳洲色表']});
+      const labels=['JDM    /    5MT     ·     118 kW     ·     1200 kg','AU/NZ    /    6MT     ·     154 kW     ·     1230 kg'];
+      const caption='HONDA    /    INTEGRA TYPE S    ·    DC5';
+      await save('markets',{w:790,h:405,labels,caption,views:pair('japan',[
+        {yaw:-38,pitch:24,scale:141,sun:-68,color:launch},
+        {yaw:146,pitch:13,scale:159,sun:99,color:blue}
+      ])});
+    }
     if(comparisons.typeR){
       const labels=['TYPE R    /    6MT     ·     220 PS     ·     1190 kg','TYPE S    /    5MT     ·     160 PS     ·     1200 kg'];
       const caption='HONDA    /    INTEGRA   2004    ·    ABA-DC5';

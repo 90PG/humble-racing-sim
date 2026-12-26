@@ -1,0 +1,27 @@
+{
+  "id": "dc5saunz",
+  "front": {
+    "sources": "DTS",
+    "diameter": 300,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DT",
+    "diameter": 260,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "澳洲 K20Z1 6MT 轮组，浮动卡钳外形和活塞数为游戏估值",
+  "references": [
+    "https://totalengines.com.au/Part/Honda/Integra/DC/Brake-Rotor/dba/1194622/Brake-Rotor-Street-Series.aspx",
+    "https://www.bsrtuning.com.au/product/brake-discs-ebc-standard-218d1118/honda-integra-dc5-type-s-20-2004-2006",
+    "https://www.chicaneaustralia.com.au/products/dixcel-rear-brake-rotors-honda-integra-dc5-accord-v6-cg-ck-accord-euro-r-cl1-260x9mm"
+  ]
+}

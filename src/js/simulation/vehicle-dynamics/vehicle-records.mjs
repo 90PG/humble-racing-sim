@@ -122,9 +122,15 @@ import dc5_wheels from '../../../../reference/blueprints/Honda-Integra-DC5/wheel
 import dc5fl_vehicle from '../../../../reference/blueprints/Honda-Integra-DC5-2004/vehicle.json' with {type:'json'};
 import dc5fl_brakes from '../../../../reference/blueprints/Honda-Integra-DC5-2004/brakes.json' with {type:'json'};
 import dc5fl_wheels from '../../../../reference/blueprints/Honda-Integra-DC5-2004/wheels.json' with {type:'json'};
+import dc5is_vehicle from '../../../../reference/blueprints/Honda-Integra-DC5-iS/vehicle.json' with {type:'json'};
+import dc5is_brakes from '../../../../reference/blueprints/Honda-Integra-DC5-iS/brakes.json' with {type:'json'};
+import dc5is_wheels from '../../../../reference/blueprints/Honda-Integra-DC5-iS/wheels.json' with {type:'json'};
 import dc5s_vehicle from '../../../../reference/blueprints/Honda-Integra-DC5-Type-S/vehicle.json' with {type:'json'};
 import dc5s_brakes from '../../../../reference/blueprints/Honda-Integra-DC5-Type-S/brakes.json' with {type:'json'};
 import dc5s_wheels from '../../../../reference/blueprints/Honda-Integra-DC5-Type-S/wheels.json' with {type:'json'};
+import dc5saunz_vehicle from '../../../../reference/blueprints/Honda-Integra-DC5-Type-S-AU-NZ/vehicle.json' with {type:'json'};
+import dc5saunz_brakes from '../../../../reference/blueprints/Honda-Integra-DC5-Type-S-AU-NZ/brakes.json' with {type:'json'};
+import dc5saunz_wheels from '../../../../reference/blueprints/Honda-Integra-DC5-Type-S-AU-NZ/wheels.json' with {type:'json'};
 import eg6_vehicle from '../../../../reference/blueprints/Honda-Civic-EG6/vehicle.json' with {type:'json'};
 import eg6_brakes from '../../../../reference/blueprints/Honda-Civic-EG6/brakes.json' with {type:'json'};
 import eg6_wheels from '../../../../reference/blueprints/Honda-Civic-EG6/wheels.json' with {type:'json'};
@@ -412,7 +418,9 @@ for(const [record,brakes,wheels] of [
   [prado14_vehicle,prado14_brakes,prado14_wheels],
   [dc5_vehicle,dc5_brakes,dc5_wheels],
   [dc5fl_vehicle,dc5fl_brakes,dc5fl_wheels],
+  [dc5is_vehicle,dc5is_brakes,dc5is_wheels],
   [dc5s_vehicle,dc5s_brakes,dc5s_wheels],
+  [dc5saunz_vehicle,dc5saunz_brakes,dc5saunz_wheels],
   [eg6_vehicle,eg6_brakes,eg6_wheels],
   [gtir_vehicle,gtir_brakes,gtir_wheels],
   [evo3_vehicle,evo3_brakes,evo3_wheels],

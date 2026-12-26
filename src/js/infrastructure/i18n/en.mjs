@@ -661,6 +661,7 @@ export default {
   'cars.market.eu':'EU',
   'cars.market.uk':'UK',
   'cars.market.nz':'NZ',
+  'cars.market.aunz':'AU/NZ',
   'cars.market.us':'US',
   'cars.versions':'{n} variants',
   'cars.versionsMatch':'{n} of {total} variants',
