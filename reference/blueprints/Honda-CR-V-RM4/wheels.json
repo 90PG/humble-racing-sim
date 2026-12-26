@@ -1,0 +1,15 @@
+{
+  "id": "crv",
+  "front": {"widthMm": 225, "aspect": 65, "rimIn": 17, "rimWidthIn": 6.5},
+  "rear": {"widthMm": 225, "aspect": 65, "rimIn": 17, "rimWidthIn": 6.5},
+  "compound": 6,
+  "rollingRadiusM": 0.36215,
+  "replacements": ["235/65R17", "235/55R18", "225/60R18", "235/50R19"],
+  "notes": ["RM4 24G (2012). Five narrow slots line up with the lugs. The polished faces widen towards the rim. See Honda-CR-V-RM4/photos/wheel-detail.jpg."],
+  "faces": {
+    "A": {"count": 5, "sections": [[0.29, 0.101, 0.08, 0.04, -0.5], [0.54, 0.128, 0.094, 0.065, 2.7, -0.014], [0.962, 0.259, 0.204, 0.151, 0.9, 0.04]], "paired": true, "hub": 0.316, "lip": 0.052, "step": 0.018, "dish": 0.097, "phase": 3.141592653589793, "lugPhase": 0, "cap": 0.16, "capTint": 0.72, "oemName": "24G · 17″", "lugs": 5},
+    "B": {"count": 10, "sections": [[0.28, 0, 0.10487999999999999], [0.46, 0, 0.076], [0.76, 0, 0.056], [0.94, 0, 0.07336000000000001]], "hub": 0.345, "lip": 0.082, "color": 12896720},
+    "C": {"count": 5, "sections": [[0.27, 0.052, 0.056], [0.58, 0.08, 0.048], [0.94, 0.12, 0.062]], "paired": true, "hub": 0.35, "lip": 0.082, "color": 6712952},
+    "D": {"count": 5, "sections": [[0.27, 0.064, 0.07488], [0.44, 0.088, 0.064], [0.77, 0.11376, 0.05376], [0.97, 0.158, 0.0704]], "paired": true, "channel": true, "hub": 0.36, "lip": 0.096, "color": 11712702}
+  }
+}

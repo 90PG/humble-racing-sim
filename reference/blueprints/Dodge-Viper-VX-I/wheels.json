@@ -1,0 +1,15 @@
+{
+  "id": "vipervx",
+  "front": {"widthMm": 295, "aspect": 30, "rimIn": 18, "rimWidthIn": 10.5},
+  "rear": {"widthMm": 355, "aspect": 30, "rimIn": 19, "rimWidthIn": 13},
+  "compound": 7,
+  "rollingRadiusM": 0.348,
+  "replacements": ["285/30R18 345/30R19", "295/25R19 355/25R20"],
+  "notes": ["Launch Edition polished Rattler, six fasteners and five broad spokes."],
+  "faces": {
+    "A": {"count": 5, "sections": [[0.27, 0, 0.154], [0.44, 0, 0.097], [0.76, 0, 0.073], [0.96, 0, 0.126]], "hub": 0.327, "lugs": 6, "lip": 0.066, "dish": 0.1, "ridge": 0.38, "flangeHeight": 0.017},
+    "B": {"count": 6, "sections": [[0.3, 0.071, 0.066], [0.44, 0.086, 0.049], [0.74, 0.137, 0.037], [0.96, 0.185, 0.063]], "paired": true, "hub": 0.322, "lip": 0.058, "dish": 0.112, "flangeHeight": 0.017, "color": 6712952, "machined": true},
+    "C": {"count": 6, "sections": [[0.3, 0.071, 0.066], [0.44, 0.086, 0.049], [0.74, 0.137, 0.037], [0.96, 0.185, 0.063]], "paired": true, "hub": 0.322, "lip": 0.058, "dish": 0.112, "flangeHeight": 0.017, "color": 6712952, "machined": false},
+    "D": {"count": 6, "sections": [[0.31, 0.061, 0.043], [0.5, 0.059, 0.032], [0.61, 0.046, 0.045], [0.71, 0.083, 0.032], [0.96, 0.221, 0.041]], "paired": true, "hub": 0.332, "lip": 0.048, "dish": 0.116, "flangeHeight": 0.017, "color": 4344146}
+  }
+}

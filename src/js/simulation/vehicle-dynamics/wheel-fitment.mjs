@@ -1,129 +1,25 @@
+import {registerWheelFaces} from './rim-styles.mjs';
 import {CAR_SHAPES} from './body-shapes.mjs';
 export {rimStyles, rimDesigns, wheelFace} from './rim-styles.mjs';
 
-// Original rim widths in inches, compatible replacement sizes.
-// The optional sizes are game fitments, not claims about manufacturer options.
-// A single tyre code applies to both axles. Staggered tyres are listed F then R.
-const fitments={
-  e60535d:     [7.5,7.5,'235/45R17','245/40R18','225/45R18','245/35R19'],
-  cl7:         [7,7,'205/50R17','225/45R17','215/40R18'],
-  r53:         [6.5,6.5,'205/50R16','205/45R17','195/50R17'],
-  e46330ci:    [8,8,'215/45R17','225/40R18 255/35R18','225/40R18'],
-  e46330cd:    [7.5,8.5,'215/45R17','225/40R18 255/35R18','225/40R18'],
-  e46325i:     [7,7,'205/55R16','225/45R17','225/40R18'],
-  e46330i:     [7.5,8.5,'215/45R17','225/40R18 255/35R18','225/40R18'],
-  e46325it:    [7,7,'205/55R16','225/45R17','225/40R18'],
-  e46330it:    [7.5,8.5,'215/45R17','225/40R18 255/35R18','225/40R18'],
-  e46325ti:    [7,7,'205/55R16','225/45R17','225/40R18'],
-  e46325tilci: [7.5,8.5,'215/45R17','225/40R18 255/35R18','225/40R18'],
-  e46m3:       [8,9,'225/45R18 255/40R18','225/40R19 255/35R19','235/35R19 265/30R19'],
-  e46330cicab: [7.5,8.5,'215/45R17','225/40R18 255/35R18','225/40R18'],
-  e46m3cab:    [8,9,'225/45R18 255/40R18','225/40R19 255/35R19','235/35R19 265/30R19'],
-  e82135i:     [7.5,8.5,'215/45R17 245/40R17','225/40R18 245/35R18','225/35R19 245/30R19'],
-  nb1:         [6,6,'185/55R15','195/45R16','205/40R16'],
-  nb8:         [6.5,6.5,'195/50R16','195/55R15','205/40R17'],
-  nc1:         [7,7,'205/50R16','215/45R17','215/40R18'],
-  nc2:         [7,7,'205/50R16','215/45R17','215/40R18'],
-  nc:          [7,7,'205/50R16','215/45R17','215/40R18'],
-  nc1rht:      [7,7,'205/50R16','215/45R17','215/40R18'],
-  nc2rht:      [7,7,'205/50R16','215/45R17','215/40R18'],
-  nc3rht:      [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd115:       [6.5,6.5,'195/55R15','205/45R17','215/40R17'],
-  nd120:       [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd215:       [6.5,6.5,'195/55R15','205/45R17','215/40R17'],
-  nd220:       [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd315:       [6.5,6.5,'195/55R15','205/45R17','215/40R17'],
-  nd320:       [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd:          [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd12r:          [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd1rf:       [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd2rf:       [7,7,'205/50R16','215/45R17','215/40R18'],
-  nd3rf:       [7,7,'205/50R16','215/45R17','215/40R18'],
-  gti7:        [7.5,7.5,'215/45R17','225/40R18','225/35R19'],
-  golf7r:      [7.5,7.5,'235/40R18','225/35R19','235/35R19'],
-  focusrs:     [8,8,'235/40R18','245/35R19','245/30R20'],
-  prado14:     [7.5,7.5,'275/65R17','265/60R18','265/55R19','265/50R20'],
-  dc5:         [7,7,'205/50R17','225/45R17','215/40R18'],
-  dc5fl:       [7,7,'205/50R17','225/45R17','215/40R18'],
-  dc5s:        [7,7,'205/50R17','225/45R17','215/40R18'],
-  eg6:         [6,6,'185/60R15','205/50R15','195/50R16','205/40R17'],
-  gtir:        [6,6,'195/50R15','205/50R15','205/45R16'],
-  fit01:       [6,6,'175/65R14','185/60R14','195/50R15'],
-  fit08:       [6,6,'195/60R15','205/50R16','215/45R16'],
-  fit14:       [6,6,'195/60R15','205/50R16','215/45R16'],
-  fit20:       [6,6,'185/60R15','175/65R15','195/60R15','195/50R16'],
-  evo3:        [6,6,'215/55R15','205/55R16','215/50R16','215/45R17'],
-  e87120i:     [7,7,'215/50R16','205/50R17','225/45R17','215/40R18'],
-  r1:          [3.5,6],
-  cf450sr:     [3,4.5],
-  zx820rr:     [3.5,6],
-  fv2653:[8.25,8.25],fp1640:[8.25,8.25],
-  mtb:[30/25.4,30/25.4],
-  mt03:[3,4],monkey125:[2.75,3.5],mc22:[3,4],
-  sv650:[3.5,4.5],gsxr750:[3.5,5.5],vstrom650:[2.5,4.25],
-  cayman98727: [6.5,8,'235/40R18 265/40R18','235/35R19 265/35R19'],
-  cayman987:   [8,9,'235/35R19 265/35R19','245/35R19 275/35R19'],
-  vipervx:     [10.5,13,'285/30R18 345/30R19','295/25R19 355/25R20'],
-  c6z06:       [9.5,12,'285/35R18 335/30R19','265/35R18 315/30R19','275/30R19 325/25R20'],
-  f458italia:  [8.5,10.5,'245/35R20 305/35R20','245/30R21 305/30R21'],
-  f458speciale:[9,11,'255/35R20 315/30R20','245/30R21 305/25R21'],
-  a3rally:     [7,7,'215/60R15','205/60R16','215/55R16','215/50R17'],
-  e90323:      [8,8.5,'225/45R17','225/40R18 255/35R18','235/40R18 265/35R18','225/35R19 255/30R19'],
-  e90:         [8,8.5,'225/45R17 255/40R17','225/45R17','235/40R18 265/35R18','225/35R19 255/30R19','235/35R19 265/30R19'],
-  m3g80:       [9.5,10.5,'275/40R18 285/35R19','285/35R19 295/30R20','275/30R20 285/25R21'],
-  sq7:         [10,10,'285/40R21','285/45R20'],
-  x7g07:       [8.5,8.5,'285/45R21','275/40R22'],
-  x6mf96:      [10.5,11.5,'285/35R21 305/30R22','295/30R22 315/25R23'],
-  taycan:      [9.5,11.5,'255/40R20 285/35R20','255/35R21 295/30R21'],
-  broncoraptor:[8.5,8.5,'37x12.50R18','37x12.50R20'],
-  wrxsti:      [8.5,8.5,'235/40R18','245/35R19','235/35R19'],
-  wrx:         [7.5,7.5,'215/50R17','235/40R18','235/35R19','245/35R19'],
-  ep3:         [7,7,'205/50R16','215/45R17','215/40R18'],
-  ep3fl:       [7,7,'205/50R16','215/45R17','215/40R18'],
-  fd2:         [7.5,7.5,'215/45R17','225/45R17','215/40R18','235/40R18','225/35R19','235/35R19'],
-  fl5:         [9.5,9.5,'255/35R18','265/35R18','245/30R19','255/30R19','255/25R20','265/25R20'],
-  ek9:         [6,6,'185/60R15','205/50R15','195/50R16','205/45R16','205/40R17'],
-  ek9race:         [6,6,'185/60R15','205/50R15','195/50R16','205/45R16','205/40R17'],
-  ek9fl:         [6,6,'185/60R15','205/50R15','195/50R16','205/45R16','205/40R17'],
-  ek9flrace:         [6,6,'185/60R15','205/50R15','195/50R16','205/45R16','205/40R17'],
-  ek9rx:         [6,6,'185/60R15','205/50R15','195/50R16','205/45R16','205/40R17'],
-  s2000:       [6.5,7.5,'215/55R16 235/50R16','215/45R17 235/40R17','205/50R17 225/45R17'],
-  na6:         [5.5,5.5,'195/55R14','185/55R15','195/50R15','195/45R16'],
-  na8:         [6,6,'195/55R14','185/55R15','195/50R15','195/45R16'],
-  gryaris:     [8,8,'215/40R18','225/35R19'],
-  gt86:        [7,7,'205/55R16','225/45R17','215/40R18','225/40R18'],
-  rx8:         [8,8,'225/50R17','235/45R18','225/40R19','235/35R19'],
-  gr86:        [7.5,7.5,'215/45R17','225/40R18','225/35R19'],
-  f45tourer:   [7,7,'215/60R16','205/55R17','225/50R17','225/45R18'],
-  f60jcw:      [7.5,7.5,'225/50R18','225/45R19','225/40R20'],
-  sedan05:     [6,6,'205/60R15','195/55R16','205/55R16','205/50R17'],
-  pickup15:    [7.5,7.5,'265/65R17','275/60R18','265/55R19','275/50R20'],
-  hiace200:    [6,6,'215/70R15','205/65R16','215/65R16','215/60R17'],
-  van20:       [6.5,6.5,'225/65R16','215/65R17','225/60R17','225/55R18'],
-  hybrid12:    [5.5,5.5,'185/60R15','185/55R16','195/50R16','195/45R17'],
-  nhw20:       [6,6,'195/60R15','195/55R16','205/50R16','205/45R17'],
-  liftback10:  [6,6,'205/60R15','205/55R16','215/45R17'],
-  city13:      [5,5,'195/55R15','185/55R16','195/50R16'],
-  zc31s:      [6,6,'205/45R16','205/40R17','215/40R17'],
-  utility16:   [6.5,6.5,'235/65R17','235/55R18','225/60R18','235/50R19'],
-  crv:         [6.5,6.5,'235/65R17','235/55R18','225/60R18','235/50R19'],
-  gt93:        [8,9,'235/50R16 255/50R16','235/45R17 255/45R17','225/40R18 255/40R18'],
-  tour01:      [6.5,7.5,'215/45R17 235/40R17','225/45R17 245/40R17','215/40R18 245/35R18','225/40R18 255/35R18'],
-  r32:         [8,8,'225/45R17','235/45R17','235/40R18','245/35R18'],
-  r34:         [9,9,'235/45R17','245/45R17','255/40R18','245/35R19','255/35R19'],
-  r35:         [9.5,10.5,'265/40R20 295/35R20','255/35R21 285/30R21','265/35R21 295/30R21'],
-  sport95:     [9,9,'235/45R17','255/45R17','245/40R18','255/40R18','245/35R19'],
-  saloon03:    [8,9,'235/40R18 255/35R18','245/35R19 265/30R19'],
-  grs184:      [8,8,'215/55R17','225/40R19','235/35R20'],
-  majesta04:   [7,7,'215/60R16','225/45R18','225/40R19'],
-  campervan:   [6.5,6.5],
-  bus:         [7.5,7.5],
-  logtruck:    [8.25,8.25],
-  stocktruck:  [8.25,8.25],
-  milktruck:   [8.25,8.25],
-  containertruck:[5.5,5.5],
-  tractor:     [7,12],
-};
+// Physical and visual consumers share the vehicle's own blueprint record.
+// wheelR is a calibrated rolling radius, not the unloaded tyre radius.
+export function applyFactoryWheels(sp){
+  const {wheels}=sp;
+  if(wheels?.id!==sp.id)throw Error('Missing or mismatched wheels for '+sp.id);
+  const {front,rear,compound,rollingRadiusM}=wheels;
+  const axles=[front,rear];
+  sp.tyreW=axles.map(a=>a.widthMm);
+  sp.tyreProfile=axles.map(a=>[a.aspect,a.rimIn]);
+  sp.tire=compound;
+  sp.wheelR=rollingRadiusM;
+  if(sp.dimensions){
+    sp.dimensions={...sp.dimensions,tyre:front.marking};
+    if(rear.marking!==front.marking)sp.dimensions.rearTyre=rear.marking;
+    sp.tyreDiameters=axles.map(a=>a.diameterM??(a.rimIn*25.4+2*a.widthMm*a.aspect/100)/1000);
+  }else if(front.diameterM!=null)sp.tyreDiameter=front.diameterM;
+  registerWheelFaces(wheels);
+}
 
 // Wheel choice cannot change the factory brake specification. The kit is
 // fictional and never inherits original manufacturers or piston bore sizes.
@@ -156,18 +52,18 @@ function brakeFit(sp,i,rimRadius,big){
 function wheel(sp,i,mm,aspect,inches,j,diameter){
   const width=mm/1000,rimRadius=inches*.0254/2;
   const radius=diameter==null?rimRadius+width*aspect/100:diameter/2;
-  const size=(aspect==null?'37×12.50':mm+'/'+aspect)+' R'+inches;
+  const size=aspect==null?(sp.wheels.flotation?.mark??'')+' R'+inches:mm+'/'+aspect+' R'+inches;
   return {mm,width,aspect,inches,rimRadius,rimWidth:j*.0254,j,radius,size,halfTrack:sp.axleTracks[i]/2,
     ...brakeFit(sp,i,rimRadius,false)};
 }
 
 export function factoryWheel(sp,i){
+  const axle=i?sp.wheels.rear:sp.wheels.front;
   const [aspect,inches]=sp.tyreProfile[i];
-  const w=wheel(sp,i,sp.tyreW[i],aspect,inches,fitments[sp.id][i],sp.tyreDiameters?.[i]??sp.tyreDiameter);
+  const w=wheel(sp,i,sp.tyreW[i],aspect,inches,axle.rimWidthIn,sp.tyreDiameters?.[i]??sp.tyreDiameter);
   if(sp.bike)w.fixedRim=true;
-  if(sp.bicycle)w.size='29 × 2.4';
+  if(axle.marking)w.size=axle.marking;
   if(sp.dimensions){
-    w.size=i===1&&sp.dimensions.rearTyre?sp.dimensions.rearTyre:sp.dimensions.tyre;
     w.fixedRim=true;
     // The NNR drawing includes the width across both duals. Other models
     // use a small visual gap, symmetric about the published rear track.
@@ -213,13 +109,14 @@ function replacement(sp,i,code,base){
   // 24.5 这类半英寸商用车轮辋允许小数直径。
   const [,width,aspect,inches]=/^(\d+)\/(\d+)R(\d+(?:\.\d+)?)$/.exec(code)??[];
   if(!width){
-    if(!/^37x12\.50R(18|20)$/.test(code)||base.aspect!=null)throw Error('Unknown tyre '+code);
-    return wheel(sp,i,317.5,null,Number(code.slice(-2)),9,sp.tyreDiameter);
+    const float=sp.wheels.flotation;
+    const [mark,rim]=code.split('R');
+    if(!float||mark.replace('x','×')!==float.mark||!(+rim>0))throw Error('Unknown tyre '+code);
+    return wheel(sp,i,base.mm,null,+rim,float.rimWidthIn,sp.tyreDiameter);
   }
   const w=wheel(sp,i,+width,+aspect,+inches,base.j);
   const options=widthsFor(w);
-  // SQ7 4M factory widths step from 9J through 9.5J to 10J.
-  const aim=sp.id==='sq7'?({20:9,21:9.5})[inches]:base.j+Math.round((w.mm-base.mm)/10)*.5;
+  const aim=sp.wheels.rimWidthByInch?.[inches]??(base.j+Math.round((w.mm-base.mm)/10)*.5);
   w.j=options.reduce((best,j)=>Math.abs(j-aim)<Math.abs(best-aim)?j:best);
   w.rimWidth=w.j*.0254;
   return w;
@@ -231,7 +128,7 @@ export function wheelSets(sp,big=sp.wheelFit?.bigBrakes??false){
   if(cached)return big?cached.large:cached.standard;
   const stock=[factoryWheel(sp,0),factoryWheel(sp,1)];
   const maxWidth=2*Math.max(...CAR_SHAPES[sp.id].body.map(b=>b[1]));
-  const candidates=[stock,...fitments[sp.id].slice(2).map(pair=>{
+  const candidates=[stock,...sp.wheels.replacements.map(pair=>{
     const codes=pair.split(' ');
     return stock.map((s,i)=>replacement(sp,i,codes[i]??codes[0],s));
   })];
@@ -271,9 +168,7 @@ export function wheelSelection(sp,setup,big=false){
 export function wheelChange(sp,setup,field,target){
   const sets=wheelSets(sp);
   const matches=sets.filter(s=>s[field]===target&&(field==='rimStep'||s.rimStep===setup.rimStep));
-  // The original 1.5W package is 175/65 R14. Matching the sport width would
-  // choose the wider 185/60 replacement when switching back to 14 inches.
-  if(sp.id==='fit01'&&field==='rimStep'&&target===-1)return matches[0];
+  if(field==='rimStep'&&target===sp.wheels.preferFirstStep)return matches[0];
   const distance=s=>Math.abs(s.wF-setup.wF)+Math.abs(s.wR-setup.wR);
   return matches.sort((a,b)=>distance(a)-distance(b))[0];
 }

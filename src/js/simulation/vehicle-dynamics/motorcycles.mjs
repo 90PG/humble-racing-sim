@@ -1,36 +1,49 @@
+import monkey125Wheels from '../../../../reference/blueprints/Honda-Monkey-125/wheels.json' with {type:'json'};
+import mc22Wheels from '../../../../reference/blueprints/Honda-CBR250RR-MC22/wheels.json' with {type:'json'};
+import r1Wheels from '../../../../reference/blueprints/Yamaha-YZF-R1/wheels.json' with {type:'json'};
+import mt03Wheels from '../../../../reference/blueprints/Yamaha-MT-03/wheels.json' with {type:'json'};
+import sv650Wheels from '../../../../reference/blueprints/Suzuki-SV650/wheels.json' with {type:'json'};
+import gsxr750Wheels from '../../../../reference/blueprints/Suzuki-GSX-R750/wheels.json' with {type:'json'};
+import vstrom650Wheels from '../../../../reference/blueprints/Suzuki-V-Strom-650XT/wheels.json' with {type:'json'};
+import cf450srWheels from '../../../../reference/blueprints/CFMOTO-450SR/wheels.json' with {type:'json'};
+import zx820rrWheels from '../../../../reference/blueprints/ZXMOTO-820RR/wheels.json' with {type:'json'};
+
+function bikeWheels(wheels){
+  const tyre=a=>[a.widthMm,a.aspect,a.rimIn];
+  return {wheels,front:tyre(wheels.front),rear:tyre(wheels.rear),rim:wheels.rimColor};
+}
 import {clamp,lerp,smooth} from '../math.mjs';
 
 // Stock specifications for each model. SI units, mass includes a 75 kg rider when
 // moving. See reference/blueprints/车型基准.md and each model's notes for estimates.
 export const motorcycles={
   r1:{length:2.055,width:.690,height:1.165,base:1.405,seat:.855,clearance:.13,kerb:201,
-    front:[120,70,17],rear:[190,55,17],lean:56,rim:0x234bba,rate:12,sport:true,barY:.929},
+    ...bikeWheels(r1Wheels),lean:56,rate:12,sport:true,barY:.929},
   cf450sr:{length:1.990,width:.715,height:1.165,base:1.365,seat:.795,clearance:.14,kerb:170,
-    front:[110,70,17],rear:[150,60,17],lean:51,rim:0x30363d,rate:11.7,sport:true,barY:.91,singleFrontDisc:true},
+    ...bikeWheels(cf450srWheels),lean:51,rate:11.7,sport:true,barY:.91,singleFrontDisc:true},
   zx820rr:{length:2.05,width:.745,height:1.16,base:1.42,seat:.825,clearance:.135,kerb:193,
-    front:[120,70,17],rear:[190,55,17],lean:55,rim:0x30343a,rate:12,sport:true,barY:.918},
+    ...bikeWheels(zx820rrWheels),lean:55,rate:12,sport:true,barY:.918},
   mt03:{length:2.09,width:.755,height:1.075,base:1.38,seat:.78,clearance:.16,kerb:166,
-    front:[110,70,17],rear:[140,70,17],lean:46,rim:0x2652b4,rate:10.5,singleFrontDisc:true},
+    ...bikeWheels(mt03Wheels),lean:46,rate:10.5,singleFrontDisc:true},
   monkey125:{length:1.71,width:.755,height:1.03,base:1.145,seat:.776,clearance:.175,kerb:104,
-    front:[120,80,12],rear:[130,80,12],lean:39,rim:0xb8b6ad,rate:9.5,singleFrontDisc:true},
+    ...bikeWheels(monkey125Wheels),lean:39,rate:9.5,singleFrontDisc:true},
   mc22:{length:1.975,width:.675,height:1.08,base:1.345,seat:.735,clearance:.13,kerb:157,
-    front:[110,70,17],rear:[140,60,17],lean:50,rim:0xeeeae0,rate:12,sport:true,barY:.852},
+    ...bikeWheels(mc22Wheels),lean:50,rate:12,sport:true,barY:.852},
   sv650:{length:2.14,width:.76,height:1.09,base:1.445,seat:.785,clearance:.135,kerb:198,
-    front:[120,70,17],rear:[160,60,17],lean:48,rim:0x967048},
+    ...bikeWheels(sv650Wheels),lean:48},
   gsxr750:{length:2.03,width:.71,height:1.135,base:1.39,seat:.81,clearance:.13,kerb:190,
-    front:[120,70,17],rear:[180,55,17],lean:55,rim:0x315bb0,sport:true,barY:.90},
+    ...bikeWheels(gsxr750Wheels),lean:55,sport:true,barY:.90},
   vstrom650:{length:2.275,width:.91,height:1.405,base:1.56,seat:.835,clearance:.17,kerb:216,
-    front:[110,80,19],rear:[150,70,17],lean:43,rim:0xb78e49}
+    ...bikeWheels(vstrom650Wheels),lean:43}
 };
 
 export function motorcycleSpec(id){
-  const bike=motorcycles[id],tyres=[bike.front,bike.rear],sport=bike.sport,adv=id==='vstrom650';
+  const {wheels,...bike}=motorcycles[id],sport=bike.sport,adv=id==='vstrom650';
   const mass=bike.kerb+75;
-  return {id,bike,drive:'rwd',cyl:sport?4:2,bodyLength:bike.length,wheelbase:bike.base,
-    axleTracks:[0,0],tw:bike.width-.30,tyreW:tyres.map(t=>t[0]),tyreProfile:tyres.map(t=>t.slice(1)),
-    wheelR:bike.rear[2]*.0127+bike.rear[0]*bike.rear[1]/100000,
+  return {id,bike,wheels,drive:'rwd',cyl:sport?4:2,bodyLength:bike.length,wheelbase:bike.base,
+    axleTracks:[0,0],tw:bike.width-.30,
     mass,brakeForce:Math.round(mass*(sport?15:13.5)),cgHeight:sport?.57:adv?.68:.625,
-    maxSteer:sport?.49:.59,wdF:sport?.53:adv?.47:.49,bal:.01,rollF:.5,tire:sport?7:adv?6:5,
+    maxSteer:sport?.49:.59,wdF:sport?.53:adv?.47:.49,bal:.01,rollF:.5,
     paintColor:sport?0x2458bd:adv?0xe7ad22:0x467168,accentColor:sport?0xf3f5f6:0x242b32,
     caliperColor:0xb18c54,rideLift:0,aeroDownforce:0,speedLimiter:false,
     suspK:sport?21000:adv?13200:16500,suspD:sport?1230:adv?950:1070,travel:adv?.17:.13,

@@ -1,0 +1,15 @@
+{
+  "id": "m3g80",
+  "front": {"widthMm": 275, "aspect": 35, "rimIn": 19, "rimWidthIn": 9.5},
+  "rear": {"widthMm": 285, "aspect": 30, "rimIn": 20, "rimWidthIn": 10.5},
+  "compound": 7,
+  "rollingRadiusM": 0.339,
+  "replacements": ["275/40R18 285/35R19", "285/35R19 295/30R20", "275/30R20 285/25R21"],
+  "notes": ["https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-rims-wheels.html"],
+  "faces": {
+    "A": {"count": 5, "sections": [[0.25, 0.051, 0.045], [0.52, 0.146, 0.039], [0.73, 0.252, 0.033], [0.97, 0.315, 0.039]], "paired": true, "fork": 0.55, "lip": 0.046, "dish": 0.125, "lugs": 5},
+    "B": {"count": 5, "sections": [[0.27, 0.057, 0.06669], [0.44, 0.081, 0.057], [0.77, 0.20088, 0.04788], [0.97, 0.279, 0.0627]], "paired": true, "lip": 0.046, "channel": true, "dish": 0.13, "color": 6712952},
+    "C": {"count": 5, "sections": [[0.27, 0.062, 0.07254], [0.44, 0.086, 0.062], [0.77, 0.11664, 0.052079999999999994], [0.97, 0.162, 0.06820000000000001]], "paired": true, "lip": 0.074, "dish": 0.114, "color": 12896720},
+    "D": {"count": 10, "sections": [[0.25, 0.012, 0.034], [0.41, 0.09047999999999999, 0.027], [0.64, 0.25259000000000004, 0.023], [0.91, 0.377, 0.019]], "paired": true, "lip": 0.06, "dish": 0.128, "color": 13476961}
+  }
+}

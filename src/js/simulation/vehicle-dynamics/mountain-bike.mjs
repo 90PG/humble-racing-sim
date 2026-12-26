@@ -9,9 +9,9 @@ const bike={length:1.960,width:.78,height:1.055,base:1.216,seat:.992,clearance:.
 export function mtbSpec(){
   const mass=bike.kerb+75;
   return {id:'mtb',name:'Mākara 29 · 软尾山地车',tag:'软尾山地车',bike,bicycle:true,
-    drive:'rwd',bodyLength:bike.length,wheelbase:bike.base,axleTracks:[0,0],tw:.48,tyreW:[61,61],
-    tyreProfile:[[100,622/25.4],[100,622/25.4]],wheelR:.372,mass,brakeForce:790,
-    cgHeight:.91,maxSteer:.82,wdF:.5,bal:0,rollF:.5,tire:4,
+    drive:'rwd',bodyLength:bike.length,wheelbase:bike.base,axleTracks:[0,0],tw:.48,
+    mass,brakeForce:790,
+    cgHeight:.91,maxSteer:.82,wdF:.5,bal:0,rollF:.5,
     paintColor:0xe85b24,accentColor:0x134c50,caliperColor:0xe3a031,rideLift:0,
     aeroDownforce:0,aeroDrag:.0034,speedLimiter:false,topSpeed:24,
     suspK:5300,suspD:480,travel:.16,rearTravel:.15,peakWatts:400,

@@ -1,0 +1,15 @@
+{
+  "id": "campervan",
+  "front": {"widthMm": 235, "aspect": 65, "rimIn": 16, "rimWidthIn": 6.5, "marking": "235/65R16"},
+  "rear": {"widthMm": 235, "aspect": 65, "rimIn": 16, "rimWidthIn": 6.5, "marking": "235/65R16"},
+  "compound": 1,
+  "rollingRadiusM": 0.35595,
+  "replacements": [],
+  "notes": ["Stylised faces for the commercial models. Tyre and rim sizes live in wheel-fitment."],
+  "faces": {
+    "A": {"count": 6, "sections": [[0.36, 0, 0.19], [0.58, 0, 0.14], [0.8, 0, 0.115], [0.94, 0, 0.145]], "hub": 0.4, "lip": 0.125, "step": 0.05, "dish": 0.085, "lugs": 6},
+    "B": {"count": 10, "sections": [[0.45799999999999996, 0, 0.13203], [0.5529999999999999, 0, 0.081], [0.768, 0, 0.07857], [0.848, 0, 0.13365]], "hub": 0.478, "lip": 0.152, "step": 0.043, "color": 6712952},
+    "C": {"count": 6, "sections": [[0.28, 0, 0.18216], [0.46, 0, 0.132], [0.76, 0, 0.106], [0.94, 0, 0.13886]], "lip": 0.116, "hub": 0.392, "channel": true},
+    "D": {"count": 6, "sections": [[0.27, 0.062, 0.07254], [0.44, 0.086, 0.062], [0.77, 0.108, 0.052079999999999994], [0.97, 0.15, 0.06820000000000001]], "paired": true, "lip": 0.128, "bolts": 18, "hub": 0.396, "color": 12896720}
+  }
+}

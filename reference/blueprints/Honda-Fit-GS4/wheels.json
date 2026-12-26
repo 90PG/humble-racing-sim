@@ -1,0 +1,15 @@
+{
+  "id": "fit20",
+  "front": {"widthMm": 185, "aspect": 55, "rimIn": 16, "rimWidthIn": 6},
+  "rear": {"widthMm": 185, "aspect": 55, "rimIn": 16, "rimWidthIn": 6},
+  "compound": 1,
+  "rollingRadiusM": 0.30495,
+  "replacements": ["185/60R15", "175/65R15", "195/60R15", "195/50R16"],
+  "notes": ["GS4 RS. Black hub with separate, bright V-shaped lands tapering to a point."],
+  "faces": {
+    "A": {"count": 5, "sections": [[0.323, 0.1, 0.099, 0.009, -0.26], [0.414, 0.112, 0.11, 0.027, 1.3], [0.562, 0.128, 0.12, 0.038, 3.3], [0.714, 0.15, 0.107, 0.042, 4.5], [0.875, 0.174, 0.096, 0.051, 3.2], [0.97, 0.183, 0.106, 0.061, 0]], "paired": true, "lugs": 4, "pcd": 0.1, "lugPhase": 0, "phase": 3.141592653589793, "flangeHeight": 0.017, "hub": 0.35, "lip": 0.046, "step": 0.014, "dish": 0.074, "cap": 0.135, "capTint": 0.036, "emblem": "H", "oemName": "RS", "machined": true},
+    "B": {"count": 5, "sections": [[0.195, 0.056, 0.055, 0.042, -0.3], [0.306, 0.088, 0.086, 0.069, 0.8], [0.425, 0.121, 0.103, 0.081, 1.3], [0.625, 0.169, 0.126, 0.095, 3.8], [0.798, 0.167, 0.132, 0.108, 3], [0.96, 0.149, 0.142, 0.113, 0]], "paired": true, "pcd": 0.1, "lugPhase": 0, "phase": 3.141592653589793, "flangeHeight": 0.017, "hub": 0.258, "lip": 0.057, "step": 0.014, "dish": 0.034, "cap": 0.125, "capTint": 1.3, "emblem": "H", "oemName": "HOME", "covered": true, "color": 14080992},
+    "C": {"count": 5, "sections": [[0.34, 0, 0.19], [0.58, 0.02, 0.16], [0.85, 0.1, 0.17], [0.97, 0.15, 0.21]], "hub": 0.42, "lip": 0.065, "channel": true, "color": 6712952},
+    "D": {"count": 10, "sections": [[0.28, 0, 0.07175999999999999], [0.46, 0, 0.052], [0.76, 0, 0.036], [0.94, 0, 0.04716]], "lip": 0.06, "dish": 0.09, "color": 12896720}
+  }
+}

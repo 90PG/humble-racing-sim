@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 加车登记完整性审计：每台 CAR_ORDER 里的车必须在各登记映射里都有条目。
 // 新增车型后运行 `node tools/car-registration-audit.mjs`——缺哪项补哪项，
-// 否则 makeCar/换轮/车漆/车流会在运行期直接崩（factoryOptions[id] is not iterable 这类）。
+// 否则 makeCar/换轮/车漆/车流会在运行期直接崩。
 import {CAR_ORDER} from '../src/js/application/settings.mjs';
 import {CAR_SHAPES} from '../src/js/simulation/vehicle-dynamics/body-shapes.mjs';
 import {createPowertrain} from '../src/js/simulation/vehicle-dynamics/310-car-specs.mjs';
@@ -15,8 +15,6 @@ const keys = (src, name) => {
   return m ? [...m[1].matchAll(/([A-Za-z0-9]+[0-9]*):/g)].map(x=>x[1]) : [];
 };
 
-const fitmentSrc = read('src/js/simulation/vehicle-dynamics/wheel-fitment.mjs');
-const rimSrc = read('src/js/simulation/vehicle-dynamics/rim-styles.mjs');
 const paintSrc = read('src/js/simulation/vehicle-dynamics/paint-options.mjs');
 const catalogSrc = read('src/js/presentation/hud/car-catalog.mjs');
 const trafficSrc = read('src/js/world/road-network/traffic.mjs');
@@ -30,9 +28,11 @@ const checks = [
     const brakes=CAR_SPECS[id]?.brakes;
     return brakes?.id===id && brakes.front?.diameter>0 && brakes.rear?.diameter>0;
   }],
-  ['fitments（轮距/轮辋）', id => keys(fitmentSrc, 'fitments').includes(id)],
-  ['factory（原厂轮）', id => keys(rimSrc, 'factory').includes(id)],
-  ['factoryOptions（原厂轮可选风格）', id => keys(rimSrc, 'factoryOptions').includes(id)],
+  ['车型轮组（胎规、轮辋与轮面）', id => {
+    const wheels=CAR_SPECS[id]?.wheels;
+    return wheels?.id===id && [wheels.front,wheels.rear].every(a=>a.widthMm>0 && a.rimWidthIn>0) &&
+      Array.isArray(wheels.replacements) && [...'ABCD'].every(letter=>wheels.faces[letter]?.count>0);
+  }],
   ['paint-options（车漆目录）', id => keys(paintSrc, 'palettes').includes(id) || keys(paintSrc, 'factoryPalettes').includes(id) || new RegExp('\\b'+id+'\\b').test(paintSrc)],
   ['CAR_CATALOG（车型目录）', id => keys(catalogSrc, 'CAR_CATALOG').includes(id)],
   ['trafficValues（车流价值）', id => id === 'mtb' || keys(trafficSrc, 'trafficValues').includes(id)],

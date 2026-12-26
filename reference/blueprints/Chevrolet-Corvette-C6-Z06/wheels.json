@@ -1,0 +1,15 @@
+{
+  "id": "c6z06",
+  "front": {"widthMm": 275, "aspect": 35, "rimIn": 18, "rimWidthIn": 9.5},
+  "rear": {"widthMm": 325, "aspect": 30, "rimIn": 19, "rimWidthIn": 12},
+  "compound": 7,
+  "rollingRadiusM": 0.332,
+  "replacements": ["285/35R18 335/30R19", "265/35R18 315/30R19", "275/30R19 325/25R20"],
+  "notes": ["2006 Z06. Approximate visible flange above the bead seat in metres. Each paired spoke straddles a lug and converges at the lip."],
+  "faces": {
+    "A": {"count": 5, "sections": [[0.27, 0.126, 0.062], [0.4, 0.119, 0.048], [0.77, 0.103, 0.041], [0.93, 0.092, 0.056]], "paired": true, "hub": 0.295, "lip": 0.096, "dish": 0.093, "ridge": 0.36, "lugPhase": 0, "flangeHeight": 0.02, "capTint": 0.88, "lugs": 5},
+    "B": {"count": 5, "sections": [[0.28, 0, 0.15594], [0.46, 0, 0.113], [0.76, 0, 0.064], [0.94, 0, 0.08384000000000001]], "lip": 0.048, "ridge": 0.34},
+    "C": {"count": 5, "sections": [[0.27, 0.041, 0.04797], [0.44, 0.065, 0.041], [0.77, 0.19440000000000002, 0.03444], [0.97, 0.27, 0.04510000000000001]], "paired": true, "color": 6712952, "channel": true, "dish": 0.119},
+    "D": {"count": 10, "sections": [[0.27, 0.026, 0.030419999999999996], [0.44, 0.05, 0.026], [0.77, 0.08496, 0.02184], [0.97, 0.118, 0.0286]], "paired": true, "color": 4344146, "lip": 0.059, "dish": 0.111}
+  }
+}
