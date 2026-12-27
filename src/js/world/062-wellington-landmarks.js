@@ -2045,7 +2045,9 @@ const WELLINGTON_KELBURN=[
     for(const s of [-1,1]){
       box(0,5.8,s*3.6,30,.44,.42,0x525b5c);
       box(0,7.8,s*4,30,2.95,.12,0x486e7a);
-      box(0,6.7,s*4,30,.8,.31,0xd2d2c9);
+      box(0,6.48,s*4,30,.24,.31,0xd2d2c9);
+      for(let i=0;i<12;i++)add(new T.BoxGeometry(.15,3.83,.19)
+        .rotateZ((i%2?1:-1)*.71),0xd6d6cc,-13.75+i*2.5,7.83,s*4.21);
       for(let i=-7;i<=7;i++)box(i*2,7.8,s*4,.14,3.1,.32,0x273840);
     }
   }},
@@ -2264,6 +2266,117 @@ function pipiteaLawTheatres(place,low){
   }
 }
 
+// Kelburn Parade, north to south. LINZ Wellington City 2025 DSM roof/road
+// pairs (NZVD2016), Esri aerial and the four July 2026 street views.
+// Use the adjacent street as datum on this slope, not the campus interior.
+// https://www.wgtn.ac.nz/students/study/new-students/orientation/find-your-way
+// https://www.wgtn.ac.nz/news/2018/02/prime-minister-opens-new-biological-sciences-building
+function kelburnStreetModel(id,plan,low,ground,add){
+  const brick=0x994f3c,cream=0xdad5c6,steel=0x384342,glass=0x36484c;
+  const wall=(a,b)=>stoutFront(add,Math.atan2(a[1]-b[1],b[0]-a[0]),...a).slab;
+  const layer=(bottom,top,color)=>wellingtonFootprint(add,plan,bottom,top,color);
+  if(id===179080384){ // New Kirk, 124 / 94. Four projecting brown bands.
+    const y=ground(-677,245);
+    layer(Math.min(low,y-1),y+8,brick);
+    layer(y+8,y+28,0x967c68);
+    layer(y+28,y+30,cream);
+    const front=wall([-.4,-32.3],[-22.1,22.6]);
+    const end=wall([-22.1,22.6],[-2.5,30.3]);
+    for(const [box,w,n] of [[front,59,10],[end,21,4]]){
+      for(let j=0;j<4;j++){
+        const h=y+8+j*5;
+        box(w/2,h,.17,w,.36,.48,cream);
+        box(w/2,h+4.55,.03,w,.64,.12,steel);
+        for(let i=0;i<n;i++){
+          const u=(i+.5)*w/n;
+          box(u,h+3,.08,.94,1.48,.13,glass);
+          box(u,h+2.61,.16,.96,.08,.08,cream);
+          if(i%3===1)box(u-1.7,h+4.26,.15,1.6,1.08,.22,cream);
+        }
+      }
+      box(w/2,y+29.35,.05,w-.7,.43,.14,steel);
+      box(w/2,y+30,.13,w,.18,.32,cream);
+    }
+    front(31,y+7,.1,8,3.5,.36,glass);
+    end(10,y+4,1,19,.55,2.2,0x928f83);
+    for(const u of [1,6,11,16])end(u,y+1.5,1.7,.45,5,.45,0xaca69a);
+    end(2,y+1.8,.1,2.6,3.6,.24,steel);
+    end(18,y+2,.17,1.55,3,.22,0x08563c);
+    front(31,y+30.95,-10,14,1.9,9,0x777975);
+  }else if(id===38139366){ // Easterfield, 130 / 99, plant to 133.
+    const y=ground(-692,307);
+    layer(Math.min(low,y-1),y+9,cream);
+    layer(y+9,y+31,brick);
+    const front=wall([1,-30.4],[-19.9,22.5]);
+    const back=wall([-.6,30.5],[20.1,-22.5]);
+    for(const [box,w,n] of [[front,56.8,16],[back,56.8,16],
+      [wall([-19.9,22.5],[-.6,30.5]),20.7,6],[wall([20.1,-22.5],[1,-30.4]),20.5,6]]){
+      const pitch=(w-2)/n;
+      for(let j=0;j<7;j++){
+        const h=y+3.3+j*4.07;
+        box(w/2,h,.08,w-2,2.44,.22,cream);
+        box(w/2,h-1.21,.2,w-1.8,.11,.27,cream);
+        for(let i=0;i<n;i++){
+          const u=1+(i+.5)*pitch;
+          box(u,h,.21,pitch-.66,2.32,.08,glass);
+          box(u,h+.33,.27,pitch-.66,.08,.06,0x263831);
+          box(u,h,.27,.08,2.32,.06,0x263831);
+        }
+      }
+    }
+    for(const u of [13,39])front(u,y+32.5,-10,15,3,9,0xaaa99f);
+    // Raised forecourt and screened canopy above the separate bus shelter.
+    front(23,y+2,3,15,6,5.8,0x747571);
+    front(22,y+6.6,.35,6,3.2,.28,glass);
+    front(22,y+11,4.6,9,.24,9,steel);
+    for(let i=0;i<9;i++)front(18+i,y+8,8.8,.18,6,.24,cream);
+    for(let i=0;i<20;i++){
+      const h=5-i*.22;
+      front(30.7+i*.44,y+h/2-.5,3,.45,h+1,4,0x777773);
+    }
+  }else if(id===116699937){ // Maclaurin twin lecture theatre roofs, 115 / 103.
+    const y=ground(-717,355);
+    layer(Math.min(low,y-1),y+9,brick);
+    layer(y+9,y+9.6,0xb6b4a7);
+    const box=wall([-27.6,-17.8],[-31.7,-8]);
+    box(5,y+4,.14,2,2,.32,steel);
+    for(let i=0;i<6;i++)box(5,y+3.2+i*.3,.36,2,.09,.26,cream);
+    // Chamfered street corner and staggered rear hall leave the link exposed.
+    for(const roof of [
+      [[-25,-24],[-3,-16],[-11,4],[-29,-3],[-31,-8]],
+      [[-5,-8],[14,-1],[18,4],[12,22],[-12,13]]
+    ]){
+      wellingtonFootprint(add,roof,y+9.6,y+11.6,0xc1beb3);
+      wellingtonFootprint(add,roof,y+11.6,y+12,0xe5e3db);
+      const [x,z]=roof.reduce(([u,v],[a,b])=>[u+a/roof.length,v+b/roof.length],[0,0]);
+      stoutFront(add,-.38,x,z).slab(0,y+12.35,0,2,.7,2,steel);
+    }
+  }else{ // Te Toki a Rata, 119–123 / 106. Recess below the glass prow.
+    const y=ground(-728,390);
+    const base=plan.map(([x,z])=>z< -19&&x<0?[x+3,z+2]:[x,z]);
+    wellingtonFootprint(add,base,Math.min(low,y-1),y+6,0x424746);
+    layer(y+6,y+13,0x2c3033);
+    const box=wall([-8.2,-54],[-6.8,-20.7]);
+    box(16.6,y+9.1,.08,33.2,5.9,.21,0x466178);
+    box(16.6,y+9,.22,33.2,.12,.13,steel);
+    for(let i=0;i<43;i++)box(.22+i*.78,y+9.5,.39,.12,7,.83,0x363635);
+    box(6,y+3,-2.91,9,6,.22,glass);
+    box(5,y+2,-2.65,5,.18,.18,0xcbab6d);
+    box(13,y+3,-1.6,6,6,3,0x484d4b);
+    box(13,y+2.2,.01,1.3,1,.26,0x075034);
+    for(let i=0;i<6;i++)box(5,y+.41-i*.16,-2+i*.35,7,.8,.36,0xbcbab0);
+    box(17,y+14.6,-12,31,3.2,8,0x838882);
+    wall([-18.9,-3.5],[-31.7,64.7])(34,y+14.5,-9,60,3,8,0x838882);
+    for(let i=1;i<plan.length;i++){
+      const a=plan[i-1],b=plan[i],w=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      if(w<5||i===3)continue;
+      const side=wall(a,b);
+      for(let j=0;j<3;j++)side(w/2,y+2.5+j*4,.06,w-.3,3,.18,0x385367);
+      for(let u=1;u<w;u+=1.5)side(u,y+7,.2,.12,11,.48,steel);
+    }
+  }
+}
+
 function wellingtonCampusModel(row,ground,add){
   const [id,,x,z,levels,style,,outline]=row;
   const plan=[];
@@ -2277,14 +2390,14 @@ function wellingtonCampusModel(row,ground,add){
   // Sample the downhill side as well as the centre on the Kelburn slopes.
   let low=-1;
   for(const [u,v] of plan)low=Math.min(low,ground(x+u,z+v)-.55);
+  if([179080384,38139366,116699937,580012397].includes(id))return kelburnStreetModel(id,plan,low,ground,add);
   if(id===1159101734||id===25636381)return pipiteaModel(id,add,low);
   wellingtonFootprint(add,plan,low,0,0x787973);
   function wing(points,base,top,count){
     wellingtonFootprint(add,points,base,top,finish);
     wellingtonFootprint(add,points,top,top+.32,house?0x637075:0x808989);
     if(house)wellingtonGable(points,top+.32,add,[0x54636c,0x805048,0x516764][id%3]);
-    const science=id===580012397;
-    const tower=id===916483909||id===918607491||id===179080384;
+    const tower=id===916483909||id===918607491;
     const accents=[];
     const side=T.ShapeUtils.isClockWise(points.map(([u,v])=>new T.Vector2(u,v)))?-1:1;
     const panes=[],frames=[],step=(top-base)/count;
@@ -2303,10 +2416,10 @@ function wellingtonCampusModel(row,ground,add){
       const n=Math.max(1,Math.round(length/(glass?2.1:house?3.6:3.2))),bay=length/n;
 
       // Project sun screens off the curtain wall, leaving gaps between bays.
-      if(science||tower)for(let k=1;k<n;k++){
+      if(tower)for(let k=1;k<n;k++){
         const u=a+k*bay*dx,v=b+k*bay*dz;
-        const depth=side*(science?.58:.35),shift=science?.27:0;
-        const end=[u+dz*depth+dx*shift,v-dx*depth+dz*shift];
+        const depth=side*.35;
+        const end=[u+dz*depth,v-dx*depth];
         const p=[u,base,v],q=[end[0],base,end[1]],r=[u,top,v],t=[end[0],top,end[1]];
         accents.push(...p,...q,...r,...q,...t,...r);
       }
@@ -2334,8 +2447,8 @@ function wellingtonCampusModel(row,ground,add){
         panel(frames,k*bay-.07,k*bay+.07,base,top-base,.12*side);
       panel(frames,0,length,top-.22,.27,.13*side);
     }
-    for(const [pos,tint] of [[panes,science?0x244451:glass?0x487684:0x314653],
-      [frames,style==='brick'?0xe0cfb3:frame],[accents,science?0xb38a53:0xd8d6c9]]){
+    for(const [pos,tint] of [[panes,glass?0x487684:0x314653],
+      [frames,style==='brick'?0xe0cfb3:frame],[accents,0xd8d6c9]]){
       if(!pos.length)continue;
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(pos,3));

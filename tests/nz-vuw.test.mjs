@@ -121,3 +121,17 @@ test('Pipitea bus platforms leave the centre of the loop and the street clear',(
     assert.equal(ray.intersectObject(stop).length,0);
   }
 });
+
+test('Kelburn Parade rooftop plant follows the street datum on a slope',()=>{
+  const root=new T.Group(),terrain=(x,z)=>94+.09*(z-245)-.04*(x+677);
+  build({root,toWorld:(x,z)=>({x,z,yaw:0}),terrain});
+  for(const [name,x,z,peak] of [
+    ['New Kirk Building',-677,245,31.9],
+    ['Easterfield Building',-692,307,34],
+    ['Maclaurin Building',-717,355,12.7],
+    ['Te Toki A Rata Building',-728,390,16.2]
+  ]){
+    const bounds=new T.Box3().setFromObject(root.getObjectByName('VUW · '+name));
+    assert.ok(Math.abs(bounds.max.y-terrain(x,z)-peak)<.03,name);
+  }
+});
