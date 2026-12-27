@@ -5733,6 +5733,78 @@ function wellingtonCentralLibrary(add,box){
   }
 }
 
+// Court of Appeal, 54 Molesworth St. Esri z19 tiles 516682–3 / 328254–5.
+// The west entrance is offset towards Aitken St, between the two pools.
+function wellingtonCourtOfAppeal(add,box){
+  const white=0xf0eee7,stone=0xd7d6cf,slate=0x555961,glass=0x293941,
+    frame=0x23292c,metal=0x949da2,copper=0x976558;
+  box(0,-1.61,0,40,3.22,34,slate);
+  box(0,4.8,0,38,9.6,32,glass);
+  box(0,5.45,0,39.4,2.5,33.4,stone);
+  box(0,10.85,0,41,2.5,35,white);
+  box(0,12.12,0,40.65,.12,34.65,slate);
+  // Deep full-height piers alternate with narrower upper-storey fins.
+  for(const s of [-1,1]){
+    for(const side of [false,true]){
+      const bay=side?4.8:4.9,count=side?7:8;
+      function strip(u,y,w,h,d,offset,color){
+        if(side)box(s*offset,y,u,d,h,w,color);
+        else box(u,y,s*offset,w,h,d,color);
+      }
+      const wall=side?19:16;
+      for(let i=0;i<=count;i++){
+        const u=(i-count/2)*bay;
+        if(side&&s<0&&i===2)strip(u,8.15,.46,2.9,1.52,wall+.64,white);
+        else strip(u,4.8,.46,9.6,1.52,wall+.64,white);
+        if(i===count)continue;
+        strip(u+bay/2,8.16,.25,2.92,1.32,wall+.57,white);
+        for(let j=1;j<4;j++)strip(u+j*bay/4,2.1,.065,4.2,.1,wall,frame);
+      }
+    }
+  }
+  for(const x of [2.45,7.35])box(x,4.8,-16.84,4.45,9.6,.54,stone);
+  for(const x of [-17.15,-12.25,-7.35]){
+    box(x,.51,-17.23,4.1,.16,.54,slate);
+    for(const dx of [-1.62,1.62])box(x+dx,.22,-17.23,.17,.44,.36,metal);
+  }
+  // Raised central roof with battered copper sides and standing seams.
+  const slope=Math.atan2(1.65,3.4);
+  const cap=new T.BoxGeometry(10,3.4,30),vertices=cap.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+    if(vertices.getY(i)>0)continue;
+    vertices.setX(i,vertices.getX(i)*1.33);
+    vertices.setZ(i,vertices.getZ(i)*1.11);
+  }
+  cap.computeVertexNormals();
+  add(cap,copper,4,13.84,0);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(.17,3.8,32).rotateZ(s*slope),copper,4+s*5.82,13.84,0);
+    for(let i=-15;i<=15;i++)add(new T.BoxGeometry(.1,3.8,.06).rotateZ(s*slope),frame,4+s*5.92,13.84,i);
+    add(new T.BoxGeometry(10.2,3.8,.18).rotateX(-s*slope),copper,4,13.84,s*15.82);
+    box(4,13.87,s*15.99,6.4,1.36,.26,glass);
+    for(const y of [13.25,13.87,14.49])box(4,y,s*16.15,6.5,.09,.13,metal);
+  }
+  box(4,15.57,0,10.25,.16,30.3,slate);
+  box(2.2,15.8,-12,4.2,.4,4,metal);
+  const entry=-7.2;
+  box(-19.1,2,entry,.25,4,4.25,0x46616b);
+  box(-19.26,2,entry,.1,4,.11,metal);
+  box(-20.25,-.83,entry,2.5,1.66,8,stone);
+  for(let i=0;i<7;i++)box(-21.73-i*.46,-1.07-i*.08,entry,.46,1.82-i*.16,8,stone);
+  for(const z of [entry-3.85,entry,entry+3.85]){
+    for(let i=0;i<=2;i++)box(-21.5-i*1.61,.46-i*.56,z,.075,.96,.075,metal);
+    add(new T.BoxGeometry(3.42,.095,.095).rotateZ(.335),metal,-23.11,.38,z);
+  }
+  for(const z of [entry-6,entry+6]){
+    box(-23,-1.22,z,7.5,.92,4,stone);
+    box(-23,-.74,z,7,.08,3.5,0x45799a);
+    for(const s of [-1,1]){
+      box(-23,-.63,z+s*1.89,7.5,.29,.22,white);
+      box(-23+s*3.64,-.63,z,.22,.29,3.56,white);
+    }
+  }
+}
+
 // National Library of New Zealand. Esri World Imagery z19, tile 516683/328253:
 // the west terrace is outside the 69 × 61 m roof. Local +Z faces Aitken St.
 // Entrance reference https://natlib.govt.nz/he-tohu/learning/school-visits/visit-he-tohu-wellington
@@ -5809,6 +5881,10 @@ function wellingtonNationalLibrary(add,box){
 
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
+  {n:'Court of Appeal of New Zealand',x:140,z:-1032,yaw:-.39,datumY:14,driveX:103.6,driveZ:-1051,
+    blocks:[[140,-1032]],model:wellingtonCourtOfAppeal,
+    signs:[{text:'COURT OF APPEAL',x:-19.73,y:5.75,z:-7.2,w:4.2,h:.46,yaw:-Math.PI/2,ink:0x343537},
+      {text:'54 MOLESWORTH ST',x:-19.73,y:5.18,z:-7.2,w:3.4,h:.34,yaw:-Math.PI/2,ink:0x343537}]},
   {n:'National Library of New Zealand',x:158,z:-1102,yaw:-.45,datumY:14,driveX:143.47,driveZ:-1062.08,
     blocks:[[158,-1102]],model:wellingtonNationalLibrary,
     signs:[{text:'NATIONAL LIBRARY OF NEW ZEALAND',x:-36.53,y:2.18,z:24,w:10.8,h:.64,yaw:-Math.PI/2},
