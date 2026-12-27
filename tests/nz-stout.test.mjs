@@ -10,7 +10,8 @@ const {marks,shops,build}=new Function('T','asset',read('js/world/170-props-kit.
   ';return {marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
 const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
 const names=['Wellington District Court','The Old Bailey','Public Trust Building','Supreme Court of New Zealand',
-  'Wellington Central Telephone Exchange','Stout Street Shelter'];
+  'Wellington Central Telephone Exchange','Stout Street Shelter',
+  'Wellesley Club','Seabridge House','Featherston · Cortado Cafe','109 Featherston Street'];
 const sites=shops.filter(s=>names.includes(s.n));
 const root=new T.Group();
 build({root,shops:sites,terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
@@ -25,23 +26,23 @@ test('Stout and Ballance buildings have distinct replacements and the surveyed s
     }
     const geometry=root.getObjectByName(site.n).geometry;
     geometry.computeBoundingBox();
-    assert.ok(Math.abs(geometry.boundingBox.max.y-[35.8,54,32.39,16.28,41.57,3.29][names.indexOf(site.n)])<.25);
+    assert.ok(Math.abs(geometry.boundingBox.max.y-[35.8,54,32.39,16.28,41.57,3.29,19.8,44.5,34.7,53][names.indexOf(site.n)])<.25);
     for(const attr of Object.values(geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
   }
 });
 
-test('corner steps, portico and pub awnings clear the mapped carriageways',()=>{
+test('corner steps, kerb parking, portico and pub awnings clear the mapped carriageways',()=>{
   const edges=[];
   for(const road of map.roads){
     const p=road.at(-1);
     for(let i=4;i<p.length;i+=4){
       const x=p[i-4],z=p[i-3],dx=p[i]-x,dz=p[i+1]-z;
-      if(Math.abs(x)>270||Math.abs(z+650)>140||!(dx||dz))continue;
+      if(Math.abs(x)>270||Math.abs(z+650)>200||!(dx||dz))continue;
       edges.push({x,z,dx,dz,r:road[2]/2});
     }
   }
   assert.ok(edges.length>0);
-  for(const name of names){
+  for(const name of [...names,'Ballance kerb parking']){
     const mesh=root.getObjectByName(name),pos=mesh.geometry.attributes.position;
     let clearance=Infinity;
     for(let i=0;i<pos.count;i++){
@@ -99,4 +100,28 @@ test('exchange has an open corner bay and a sloping canopy over the east shop',(
   assert.ok(hit(-26,14,-22,0,1).z<-18.5);
   const inner=hit(21.5,8,-8,-1,0),outer=hit(24,8,-8,-1,0);
   assert.ok(inner.y>5&&outer.y>3&&outer.y<4);
+});
+
+test('Ballance kerb spaces follow the aerial rows and preserve the tree gaps',()=>{
+  const lot=sites.find(site=>site.n==='Wellesley Club').lot;
+  const stock=lot.cars();
+  const positions=()=>lot.cars().map(row=>row.slice(2,5));
+  assert.deepEqual(positions(),stock.map(row=>row.slice(2,5)));
+  const rows=new Set();
+  for(const [x,z,yaw] of positions()){
+    if(yaw===64){
+      assert.equal(x,34);
+      assert.ok(z<=-2||z>=6);
+      rows.add(z<0?'north':'south');
+    }else if(yaw===-24){
+      assert.equal(z,45.2);
+      assert.ok(x<=-9||x>=6);
+      rows.add('Maginnity angled');
+    }else{
+      assert.equal(yaw,90);
+      assert.ok(z===33||z===-36);
+      rows.add(z);
+    }
+  }
+  assert.equal(rows.size,5);
 });

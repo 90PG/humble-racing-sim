@@ -9888,16 +9888,33 @@ function wellingtonDepartmental(add,box){
     box(x,h,z,w+.25,.44,d+.25,0xabaea7);
   }
   wing(0,-5,60,34,32);
-  wing(-22,-26,16,12,27);
-  wing(22,-26,16,12,27);
+  for(const x of [-22,22]){
+    const outline=[[x-8,-22],[x+8,-22]];
+    for(const s of [1,-1]){
+      for(let i=0;i<=5;i++){
+        const a=(i+(s<0?5:0))*Math.PI/10;
+        const p=[x+s*5.6+2.4*Math.cos(a),-29.6-2.4*Math.sin(a)];
+        if(i){
+          const q=outline[outline.length-1],slab=midlandWindows(add,q,p,1,0,0,0);
+          for(let j=0;j<7;j++){
+            const y=j?6.8+(j-1)*3.63:2.7;
+            slab(.375,y,.045,.73,j?2.25:2.86,.14,0x37424a);
+            slab(.375,y+.46,.12,.75,.065,.05,0xb6b7b0);
+          }
+        }
+        outline.push(p);
+      }
+    }
+    wellingtonFootprint(add,outline,-1,5,base);
+    wellingtonFootprint(add,outline,5,27.2,tile);
+  }
   wing(-13,20,34,16,30);
-  wing(17,20,26,16,14);
   for(const [x,z,u,v,n,rows] of [
-    [30,-32,14,-32,5,6],[14,-32,14,-22,3,6],[14,-22,-14,-22,9,7],
-    [-14,-22,-14,-32,3,6],[-14,-32,-30,-32,5,6],
-    [-30,-32,-30,-15,5,6],[-30,-15,-30,28,13,7],
-    [-30,28,4,28,10,7],[4,28,30,28,8,2],[30,28,30,12,5,2],
-    [30,12,30,-20,10,7],[30,-20,30,-32,4,6]]){
+    [27.6,-32,16.4,-32,4,6],[14,-29.6,14,-22,3,6],[14,-22,-14,-22,9,7],
+    [-14,-22,-14,-29.6,3,6],[-16.4,-32,-27.6,-32,4,6],
+    [-30,-29.6,-30,-15,5,6],[-30,-15,-30,28,13,7],
+    [-30,28,4,28,10,7],
+    [30,12,30,-20,10,7],[30,-20,30,-29.6,4,6]]){
     const slab=midlandWindows(add,[x,z],[u,v],n,rows,6.8,3.63);
     const w=Math.hypot(x-u,z-v);
     for(let j=0;j<n;j++)slab((j+.5)*w/n,2.7,.08,w/n*.63,2.86,.19,0x344047);
@@ -9906,10 +9923,10 @@ function wellingtonDepartmental(add,box){
   for(const x of [-22,22]){
     for(let j=0;j<6;j++)slabCourse(x,5.15+j*3.63);
     function slabCourse(x,y){
-      box(x,y,-32.13,16,.19,.32,0xbcbdb5);
-      box(x,y+2.97,-32.12,16,.09,.24,0xc8c7bd);
+      box(x,y,-32.13,11.2,.19,.32,0xbcbdb5);
+      box(x,y+2.97,-32.12,11.2,.09,.24,0xc8c7bd);
     }
-    for(let i=-2;i<=2;i++)box(x+i*3.2,2.7,-32.18,.09,2.86,.12,0x979996);
+    for(let i=-1.5;i<=1.5;i++)box(x+i*2.8,2.7,-32.18,.09,2.86,.12,0x979996);
   }
   box(0,4.2,-23,9,.46,2.3,base);
   box(0,2,-22.25,5,4,.45,0x202834);
@@ -10481,7 +10498,169 @@ function waitangiPark(add,box){
   }
 }
 
+// Ballance / Maginnity. Local X runs along Stout, Z along Ballance.
+// LINZ Wellington City 2025 DSM (BQ31_10000_0204), street datum ~2 m.
+// July 2026 street views and WCC heritage reports 193 and 116.
+function wellingtonWellesley(add,box){
+  const stone=0xc1b7a4,iron=0x282630;
+  box(17,2,20,26,6,16,stone);
+  box(17,11.8,20,26,13.6,16,0x85473e);
+  box(17,19.2,20,24,1.2,14,0x605654);
+  box(17,1.8,28.29,2.36,3.6,.18,iron);
+  for(const x of [16.48,17.52])box(x,1.92,28.4,.92,2.6,.12,0x42535a);
+  for(const [a,b,n] of [[[4,28],[30,28],9],[[30,28],[30,12],5]]){
+    const w=n===9?26:16,slab=midlandWindows(add,a,b,n,0,0,0);
+    for(const [y,h,d] of [[5,.3,.45],[15,.17,.3],[18,.28,.62],[18.6,.23,.8]])
+      slab(w/2,y,0,w+.25,h,d,y>17?iron:stone);
+    for(let i=0;i<n;i++){
+      const x=(i+.5)*w/n;
+      for(const y of [2.2,7.5,12.45,16.6]){
+        const h=y>15?1.7:3.3;
+        slab(x,y,.06,1.55,h+.25,.24,y===2.2?stone:0xb09b84);
+        slab(x,y,.18,1.22,h,.12,0x232e38);
+        slab(x,y,.25,.067,h,.06,iron);
+        slab(x,y+h*.22,.25,1.22,.09,.06,iron);
+        if(y===7.5)slab(x,9.32,.12,1.95,.2,.52,iron);
+      }
+      if(i&&i<n-1){
+        for(let k=-5;k<=5;k++)slab(x+k*.12,3.8,.17,.13,Math.sqrt(1.5-k*k*.05),.12,0x232e38);
+        slab(x,5.12,.39,w/n,.16,.9,iron);
+        slab(x,6,.79,w/n,.08,.08,iron);
+        for(let k=-3;k<=3;k++)slab(x+k*w/n/7,5.55,.79,.045,.88,.05,iron);
+      }
+    }
+  }
+  add(new T.CylinderGeometry(1.55,1.55,3.5,16,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2),iron,17,3.22,29.7);
+  for(const x of [15.5,18.5])box(x,1.6,31.35,.09,3.25,.09,iron);
+}
+
+function wellingtonSeabridge(add,box){
+  const ivory=0xe5e2d6,grey=0x535f69,glass=0x26394b;
+  const plan=[[-12,49],[29,49],[29,73],[25,80],[7,90],[-14,54]];
+  wellingtonFootprint(add,plan,-1,2.3,grey);
+  wellingtonFootprint(add,plan,2.3,30.7,ivory);
+  wellingtonFootprint(add,[[0,51],[27,51],[27,72],[23,78],[8,86],[-10,54]],30.7,32,grey);
+  wellingtonFootprint(add,[[-8,56],[0,52],[17,81],[9,86]],32,36,0x707b85);
+  for(const [a,b,n] of [[[29,49],[-12,49],10],[[29,73],[29,49],5],[[7,90],[25,80],5],[[25,80],[29,73],1]]){
+    const w=Math.hypot(a[0]-b[0],a[1]-b[1]),pitch=w/n;
+    const slab=midlandWindows(add,a,b,n,0,0,0);
+    for(const y of [2.3,7.8,8.2,28.85,30.6])slab(w/2,y,.14,w,.26,.72,0xbabcb8);
+    for(let i=0;i<n;i++){
+      const u=(i+.5)*pitch,v=i%2&&n===5?.48:.07;
+      slab(u,16,v/2,pitch-.12,28,v+.09,ivory);
+      slab(u-pitch/2,16,.22,.38,29,.68,ivory);
+      for(let j=0;j<6;j++){
+        const y=j?6+j*4.14:5.1,h=j?2.8:3.7;
+        slab(u,y,v+.1,pitch*.77,h,.18,glass);
+        slab(u,y+.83,v+.2,pitch*.77,.075,.08,grey);
+        for(let k=-1;k<=1;k++)slab(u+k*pitch*.2,y,v+.2,.07,h,.08,grey);
+        slab(u,y-h/2,v+.14,pitch*.88,.2,.43,ivory);
+      }
+      if(v>.4){
+        for(let k=0;k<9;k++)slab(u,30.8+k*.23,.14,pitch*(1-k/9),.25,.6,ivory);
+      }
+    }
+  }
+  // Chamfered corner lantern, flared cap and entrance hood.
+  add(new T.CylinderGeometry(4,4,4,8),ivory,26,32.5,75);
+  add(new T.CylinderGeometry(2.25,3.65,5,8),ivory,26,37,75);
+  add(new T.CylinderGeometry(2.6,2.6,.35,8),grey,26,39.6,75);
+  add(new T.CylinderGeometry(.05,.09,5,8),grey,26,42,75);
+  const entry=midlandWindows(add,[25,80],[29,73],1,0,0,0);
+  entry(4,3,.46,4,6,.4,glass);
+  for(const side of [-1,1])entry(4+side*2.12,3,.6,.34,6,.46,grey);
+  for(let i=-4;i<=4;i++)entry(4+i*.45,5.55-Math.abs(i)*.25,.72,.46,.35,.22,grey);
+  entry(4,2,.74,.1,4,.14,grey);
+  add(new T.CylinderGeometry(3.45,3.45,.85,24),grey,27,6.5,76.5);
+}
+
+function wellingtonCortado(add,box){
+  const wall=0xb1b4ac,dark=0x233242;
+  wellingtonFootprint(add,[[-33,78],[-12,66],[6.8,90],[-16,104]],-1,7.6,wall);
+  wellingtonFootprint(add,[[-33,78],[-16,69],[-8,99],[-16,104]],7.6,30,wall);
+  wellingtonFootprint(add,[[-28,80],[-17,74],[-11,96],[-16,100]],30,34.7,0x747f86);
+  for(const [a,b] of [[[-16,104],[-8,99]],[[-8,99],[-16,69]]]){
+    const len=Math.hypot(a[0]-b[0],a[1]-b[1]),slab=midlandWindows(add,a,b,1,0,0,0);
+    const n=Math.round(len/1.2);
+    for(let i=0;i<n;i++){
+      const u=(i+.5)*len/n,v=.28+.2*Math.sin(i*1.65);
+      slab(u,18.75,v/2,len/n,22.45,v+.06,wall);
+      for(let j=0;j<6;j++)slab(u,9.25+j*3.7,v+.04,len/n-.07,2.4,.14,dark);
+    }
+  }
+  const shop=midlandWindows(add,[-16,104],[6.8,90],6,1,5.6,4);
+  shop(13.3,1.6,.1,26.4,3.2,.28,0x36474b);
+  shop(13.3,3.45,.88,26.6,.3,1.96,0x6e878c);
+  for(let i=0;i<12;i++)shop(1+i*2.24,1.6,.3,.12,3.2,.14,wall);
+}
+
+function wellingtonBallanceOffice(add,box){
+  const white=0xe2e3de,wall=0x868b85,glass=0x243344;
+  box(61.5,29.8,35,26,36.4,29,0xb4b6af);
+  box(61.5,49,35,24,2,27,white);
+  box(61.5,51.5,35,10,3,12,wall);
+  for(const [x,z,w,d,h] of [[61.5,35,26,29,48],[57,53,17,7,12.5],[87,34,22,8,10]]){
+    if(h===48)box(x,5.4,z,w,12.4,d,wall);
+    else box(x,h/2-.5,z,w,h+1,d,wall);
+    for(const [a,b,len] of [[[x-w/2,z+d/2],[x+w/2,z+d/2],w],[[x-w/2,z-d/2],[x-w/2,z+d/2],d],
+      [[x+w/2,z+d/2],[x+w/2,z-d/2],d],[[x+w/2,z-d/2],[x-w/2,z-d/2],w]]){
+      const slab=midlandWindows(add,a,b,1,0,0,0);
+      slab(len/2,1.75,.04,len-.18,3.5,.15,glass);
+      const panes=Math.ceil(len/2.4);
+      for(let k=0;k<panes;k++){
+        const u=(k+.5)*len/panes;
+        slab(u,1.55,.14,len/panes-.14,2.85,.075,k%3?0x37474c:0x445459);
+        slab(u,2.42,.2,len/panes,.07,.09,glass);
+      }
+      slab(len/2,3.6,.4,len,.78,1.1,white);
+      for(let y=6;y<h;y+=3.67)slab(len/2,y,.07,len,2,.17,glass);
+      const count=Math.round(len/3.6);
+      for(let i=0;i<count;i++){
+        const u=(i+.5)*len/count;
+        for(const s of [-1,1])slab(u+s*.54,2+h/2,.24,.22,h-5,.38,white);
+        if(h===48)for(const y of [13,46.7])slab(u,y,.55,len/count-.1,.85,.37,0x96ac5b);
+      }
+    }
+  }
+  // Continue the low canopy around the return to Featherston.
+  box(57,3.66,57.55,17.2,.68,1.15,white);
+  box(48.15,1.63,23.6,.18,3.2,5.6,0x232c34);
+  for(let j=0;j<16;j++)box(48.02,.45+j*.17,23.6,.12,.148,5.5,0x535963);
+}
+
+// Kerb runs traced from Esri World Imagery z19. Leave gaps at trees and crossings.
+function ballanceParking(){
+  const rows=[[34,-26,9,2.89,64],[34,6,8,2.89,64],[-15,45.2,3,2.8,-24],[6,45.2,8,2.8,-24],
+    [-3,33,5,5.6,90],[-16,33,2,5.6,90],[-5,-36,5,5.6,90]];
+  const cars=[];
+  function paint(strip){
+    for(const [x,z,n,p,yaw] of rows){
+      const parallel=yaw===90,side=yaw===64;
+      const depth=parallel?2.12:4.8;
+      const map=(u,v)=>side?[x-v,z+u-.46*v]:[x+u-(parallel?0:.43*v),z+v];
+      strip(-p/2,(n-.5)*p,-depth/2,depth/2,0x545556,0,map);
+      for(let i=0;i<=n;i++)strip((i-.5)*p,(i-.5)*p+.075,-depth/2,depth/2,0xe2dfcd,.015,map);
+    }
+  }
+  for(const [x,z,n,p,yaw] of rows)for(let i=0;i<n;i++){
+    if(i%7===4)continue;
+    const id=['fit14','gti7','cl7','crv'][Math.floor(Math.random()*4)];
+    cars.push([id,Math.random(),x+(yaw===64?0:i*p),z+(yaw===64?i*p:0),yaw,false]);
+  }
+  return {name:'Ballance kerb parking',paint,cars:()=>cars};
+}
+
 const WELLINGTON_SHOPS=[
+  {n:'Wellesley Club',x:47,z:-574,yaw:36.67,datumY:1.94,blocks:[[73,-565]],model:wellingtonWellesley,lot:ballanceParking(),
+    signs:[{text:'WELLESLEY CLUB',x:17,y:9.8,z:28.22,w:5,h:.46,ink:0xe0c89b,paint:0x85473e}]},
+  {n:'Seabridge House',x:47,z:-574,yaw:36.67,datumY:2,blocks:[[96,-532]],model:wellingtonSeabridge},
+  {n:'Featherston · Cortado Cafe',x:47,z:-574,yaw:36.67,datumY:2,blocks:[[78,-499],[91,-491],[93,-509],[95,-502]],model:wellingtonCortado,
+    signs:[{text:'CORTADO CAFE',x:-2,y:2.8,z:95.95,yaw:.551,w:6,h:.74,paint:0x48524a},
+      {text:'laser clinics',x:-10,y:2.8,z:100.86,yaw:.551,w:6,h:.74,paint:0x20232b}]},
+  {n:'109 Featherston Street',x:47,z:-574,yaw:36.67,datumY:2,blocks:[[120,-582],[129,-567],[142,-596]],model:wellingtonBallanceOffice,
+    signs:[{text:'P   PRIMEPARKING',x:47.48,y:3.6,z:24.7,yaw:-Math.PI/2,w:8,h:.82,ink:0xffe589,paint:0x212431},
+      {text:'COFFIX',x:48.2,y:2.8,z:30,yaw:-Math.PI/2,w:3,h:.64,paint:0x212431},
+      {text:'LA CLOCHE',x:48.2,y:2.8,z:40,yaw:-Math.PI/2,w:5,h:.64,paint:0x212431}]},
   {n:'Clyde Quay Wharf',x:816,z:305,yaw:8.65,datumY:2.3,blocks:[[816,305]],model:clydeWharf,parkingContact:clydeContact,
     bed:mesh=>waterfrontBed(mesh,(x,z)=>Math.abs(x)<28&&z>=-128&&z<118?-3.2:Infinity),
     signs:[{text:'CLYDE QUAY WHARF',x:5,y:3.8,z:118.15,w:10,h:1,paint:0x344354}]},
