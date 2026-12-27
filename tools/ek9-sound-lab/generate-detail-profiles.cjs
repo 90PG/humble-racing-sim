@@ -230,6 +230,12 @@ for(const [id, item] of Object.entries(catalog.engines)){
   const existing = item.evidence.oemResearch?.measured ?? {};
   const newInfo = measured[id] ?? {sources:[], values:{}};
   const d = {...existing,...newInfo.values};
+  if(id==='B48-CooperS'){
+    p.drive='front';
+    p.rimInch=car.wheels.front.rimIn;
+    // Resolve the torque plateau onset and the 220–250 Hz exhaust resonance.
+    item.rpms=[car.spec.idleRpm,1250,1800,2250,2500,3000,3500,4000,4500,5000,5625,car.spec.redline];
+  }
   if(d.compressionRatio)p.compressionRatio=d.compressionRatio;
   // Normalize names used by the previous research ledger.
   d.intakeValveMm ??= d.intakeValveDiameterMm;

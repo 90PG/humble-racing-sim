@@ -91,11 +91,13 @@
     "drive": 2.9,
     "jitter": 0.97,
     "banks": [[[0, 180, 360, 540], 1, 0]],
-    "body": 188,
-    "resonance": 384,
-    "mechanical": 0.034,
+    "body": 175,
+    "resonance": 235,
+    "resonanceGain": 2.5,
+    "mechanical": 0.018,
     "gas": 1.21,
     "inertia": 0.275,
+    "previewFallRpmPerSec": 1500,
     "diesel": false,
     "muffleScale": 0.61,
     "exhaust": {
@@ -110,10 +112,11 @@
       "spool": [1200, 2550],
       "time": 0.17,
       "pitch": [425, 1480],
-      "gain": 0.024,
-      "airGain": 0.042,
-      "release": 0.013
-    }
+      "gain": 0.0045,
+      "airGain": 0.027,
+      "release": 0.021
+    },
+    "pop": {"rate": 6, "gain": 0.16, "band": [105, 235], "tail": 0.44}
   },
   "engineLab": {"litres": 1.998, "dimensions": [82, 94.6, 11, 0.32]},
   "exhaust": {

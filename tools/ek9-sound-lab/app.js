@@ -304,6 +304,10 @@ for(let score=1;score<=5;score++){
   };$('rating').append(b);
 }
 const realRecordings={
+  f56:[
+    {title:'F56 Cooper S 原厂手动挡',source:'Faith on wheels · 2020',detail:'2014 年 192 PS，6MT。10–14 秒加速，31–39 秒收油回落至怠速。',url:'https://www.youtube.com/watch?v=dFrtH5-IwHE'},
+    {title:'F56 Cooper S 原厂排气',source:'RWD PB · 2015',detail:'2015 年 192 PS。8–10 秒及 48–53 秒可对照高负荷拉转声。',url:'https://www.youtube.com/watch?v=Xb55r_SMSNc'}
+  ],
   e46330ci:[
     {title:'330Ci 原厂排气录音',source:'DAMN BOY! · 2024',detail:'车主在视频说明中明确标注原厂排气。',url:'https://www.youtube.com/watch?v=9biHpgHb2sU'},
     {title:'330Ci M54B30 行驶声',source:'HB Drive · 2021',detail:'行驶视角，参考实际转速变化和座舱音色；排气改装情况未注明。',url:'https://www.youtube.com/watch?v=qp6r7Y8UXsc'},
@@ -460,9 +464,11 @@ function bankVoice(bank,dest){
       for(let i=0;i<valveGains.length;i++)valveGains[i].gain.setTargetAtTime(i<2?1-target:target,at,tau);
     }
   }
+  const start=bank.phaseAligned ? ctx.currentTime+.01 : 0;
   const voices=bank.clips.map(c=>{
     const source=ctx.createBufferSource(),gain=ctx.createGain();
     source.buffer=c.buffer;source.loop=true;gain.gain.value=0;
+    if(bank.phaseAligned)source.playbackRate.value=rpms[0]/c.measured;
     source.connect(gain);
     let splitter=null;
     if(groups){
@@ -474,7 +480,7 @@ function bankVoice(bank,dest){
         for(const [channel,index] of [[2,0],[3,1],[5,2],[6,3]])splitter.connect(valveGains[index],channel);
       }else for(let channel=0;channel<groups.length;channel++)splitter.connect(groups[channel],channel);
     }else gain.connect(dest);
-    source.start();
+    source.start(start);
     return {...c,source,gain,splitter};
   });
   return {hasMix:!!groups,hasValve:!!valveGains,getValvePosition:()=>valvePosition,
@@ -495,7 +501,8 @@ function bankVoice(bank,dest){
         const xr=c.rpm===rpms[i]?1-u:c.rpm===rpms[i+1]?u:0;
         const xl=c.load===loads[j]?1-v:c.load===loads[j+1]?v:0;
         const idleCorrection=load<loads[0]?lerp(.65,1,load/loads[0]):1;
-        c.gain.gain.setTargetAtTime(Math.sqrt(xr*xl)*idleCorrection,at,.025);
+        const weight=bank.phaseAligned?xr*xl:Math.sqrt(xr*xl);
+        c.gain.gain.setTargetAtTime(weight*idleCorrection,at,.025);
         c.source.playbackRate.setTargetAtTime(rpm/Math.max(1,c.measured),at,.016);
       }
     },

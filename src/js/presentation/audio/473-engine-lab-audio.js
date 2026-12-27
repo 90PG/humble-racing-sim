@@ -44,7 +44,8 @@ function createRevforgeVoice(ctx,destination,type){
   closedPath.connect(level);
   if(openPath){openPath.gain.value=0;openPath.connect(level)}
   const voices=[];
-  const at=ctx.currentTime;
+  // Give a phase-aligned grid a common future start across render quanta.
+  const at=ctx.currentTime+(model.phaseAligned ? .01 : 0);
   for(const clip of clips){
     for(const [buffer,path] of [[clip.closed,closedPath],[clip.opened,openPath]]){
       if(!buffer)continue;
@@ -81,7 +82,9 @@ function createRevforgeVoice(ctx,destination,type){
       for(const voice of voices){
         const x=voice.rpm===rpms[row]?1-u:voice.rpm===rpms[row+1]?u:0;
         const y=voice.load===loads[col]?1-v:voice.load===loads[col+1]?v:0;
-        const target=Math.sqrt(x*y);
+        // Aligned firing pulses add coherently. Equal-power weights would
+        // double their amplitude at the center of a four-clip blend.
+        const target=model.phaseAligned?x*y:Math.sqrt(x*y);
         if(Math.abs(target-voice.target)>.0001){
           voice.target=target;voice.gain.gain.setTargetAtTime(target,time,.025);
         }

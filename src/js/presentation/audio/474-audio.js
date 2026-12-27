@@ -369,7 +369,10 @@ function makeAudio(){
     const load=clip.load=damp(previousLoad,held?clip.amount:0,held?17:25,dt);
     const target=held?lerp(spec.idleRpm,spec.redline*(def.previewRedline??.95),load):spec.idleRpm;
     const rise=clamp(.85/(def.inertia??.42),1.4,4.0);
-    const rpm=clip.rpm=damp(clip.rpm,target,held?rise:3.4,dt);
+    const nextRpm=damp(clip.rpm,target,held?rise:3.4,dt);
+    // Limit free-rev coast-down without changing driving physics or idle settling.
+    const rpm=clip.rpm=def.previewFallRpmPerSec
+      ?Math.max(nextRpm,clip.rpm-def.previewFallRpmPerSec*dt):nextRpm;
     if(!held&&at-releasedAt>.45&&rpm<=spec.idleRpm+50&&load<.01){stopPreview();return}
     const effects=lab?clip.effects:voice;
     const rev=clamp(rpm/spec.redline,0,1);

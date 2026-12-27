@@ -16,14 +16,15 @@ CAT=json.loads((ROOT/'detail-catalog.json').read_text())
 RATE=24000
 KEYS=['intakePulse','intakeFlow','exhaustPulse','exhaustFlow','mechanical']
 
-def compact(samples,rate,rpm):
+def compact(samples,rate,rpm,aligned=False):
     ratio=gcd(RATE,rate)
     samples=resample_poly(samples,RATE//ratio,rate//ratio)
     period=RATE*120/rpm
     # Retain a whole number of crank cycles (at least 2 at diesel idle).
     n=round(period*max(2,int(.24*RATE/period)))
     fade=min(round(.015*RATE),n//5)
-    if len(samples)>=n+fade:
+    # Preserve the common firing phase and exact integer period of aligned grids.
+    if not aligned and len(samples)>=n+fade:
         view=samples[-(n+fade):];samples=view[:n].copy()
         t=np.linspace(0,1,fade)
         samples[:fade]=view[n:n+fade]*(1-t)+view[:fade]*t
@@ -45,10 +46,11 @@ for engine in CAT['engines']:
         stem=clip['valveStems'] if valve else clip['stems5']
         parts=np.fromfile(base/stem['file'],'<i2').reshape(7 if valve else 5,-1)*stem['scale']/32767
         closed=gains@parts[:5]
-        entry=[clip['rpm'],clip['load'],compact(closed,rate,clip['rpm'])]
+        entry=[clip['rpm'],clip['load'],compact(closed,rate,clip['rpm'],bank.get('phaseAligned'))]
         if valve:entry.append(compact(gains@parts[[0,1,5,6,4]],rate,clip['rpm']))
         clips.append(entry)
     engines[engine]={'clips':clips,**({'valve':valve['control']} if valve else {})}
+    if bank.get('phaseAligned'):engines[engine]['phaseAligned']=True
 out={'version':4,'sampleRate':RATE,'vehicles':{k:v['engine'] for k,v in CAT['vehicles'].items()},'engines':engines}
 dest=HERE.parents[1]/'src/audio/revforge-banks.json'
 dest.write_text(json.dumps(out,separators=(',',':'))+'\n')
