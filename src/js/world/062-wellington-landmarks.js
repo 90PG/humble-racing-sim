@@ -12486,7 +12486,388 @@ function cubaBucketFountain(add,box){
     add(new T.TorusGeometry(r,.016,4,24).rotateX(Math.PI/2),0x8fcac4,0,.315,z);
 }
 
+// Street-facing sides meet at the origin. X and Z point into the lot by sx, sz.
+function vivianCorner(sx,sz,depth,width,cut,height,wall,decorate){
+  return (add,box)=>{
+    const x=sx*depth,z=sz*width,a=sx*cut,b=sz*cut;
+    const edge=[[0,z],[0,b],...(cut?[[a,0]]:[]),[x,0]];
+    wellingtonFootprint(add,[...edge,[x,z]],-2,height,wall);
+    box(x*.55,height+.09,z*.55,depth*.73,.2,width*.72,0x767574);
+    for(let i=1;i<edge.length;i++){
+      const [p,q]=sx*sz<0?[edge[i-1],edge[i]]:[edge[i],edge[i-1]];
+      decorate(add,p,q,i===1?'cuba':i===edge.length-1?'vivian':'corner');
+    }
+  };
+}
+
+function vivianBank(add,p,q,side){
+  const f=mannersFace(add,...p,...q),{slab,part,w}=f;
+  const stone=0x555555,trim=0xeee8d9,glass=0x273340;
+  slab(0,1.54,.04,w,4.32,.15,0x393936);
+  for(const [y,h,d,c] of [[3.68,.26,.55,stone],[12.07,.19,.49,trim],[12.88,.25,.85,trim],[13.12,.14,1,trim]])
+    slab(0,y,d/2-.05,w+.22,h,d,c);
+  if(side==='corner'){
+    slab(0,1.65,.21,1.65,2.98,.22,0x952232);
+    slab(0,1.6,.34,.046,2.8,.08,0x571f21);
+    for(const s of [-1,1]){
+      part(new T.CylinderGeometry(.14,.18,3,12),trim,s*1.13,1.7,.47);
+      part(new T.SphereGeometry(.057,8,6),0xc19d48,s*.18,1.41,.4);
+    }
+    for(let j=0;j<3;j++)slab(0,.05+j*.105,.43,3.04,.12,1.8-j*.37,trim);
+    slab(0,3.39,.42,3,.51,.94,trim);
+    part(new T.RingGeometry(2,2.17,18,1,.78,1.58),trim,0,2.18,.81);
+    for(const y of [5.66,10.03])lowerLights(f,0,y,1.28,2.12,4,trim,glass);
+    for(let j=-4;j<=4;j++)slab(j*.23,13.56,.05,.105,.77,.21,trim);
+    slab(0,13.96,0,w,.17,.4,trim);
+    return;
+  }
+  const cols=Math.floor(w/1.15);
+  for(let j=0;j<7;j++)for(let i=0;i<cols;i++){
+    const t=w*((i+.5)/cols-.5);
+    if(Math.abs(t)<.95||Math.abs(Math.abs(t)-3)<.48&&j>=3&&j<=5)continue;
+    slab(t,.32+j*.49,.16,w/cols-.045,.45,.22,(i+j)%3?stone:0x605e59);
+  }
+  for(const u of [-3,0,3])lowerLights(f,u,1.96,u? .93:1.63,u?1.51:2.58,3,stone,glass);
+  for(const u of [-.407*w,0,.407*w])for(const y of [5.63,10.14]){
+    lowerLights(f,u,y,u?1.03:1.35,u?1.84:2.18,3,trim,glass);
+    for(const dy of [-.49,0])slab(u,y+dy,.32,u?1.04:1.36,.047,.06,stone);
+  }
+  for(const s of [-1,1]){
+    for(const u of [s*2,s*3.36]){
+      part(new T.CylinderGeometry(.42,.5,7.51,20),trim,u,7.79,.57);
+      for(let j=-4;j<=4;j++){
+        const a=j*.35;
+        part(new T.CylinderGeometry(.039,.044,7.34,5),0xd7d0c0,u+.46*Math.sin(a),7.77,.57+.46*Math.cos(a));
+      }
+      for(const [y,r,h] of [[3.94,.62,.31],[4.2,.55,.16],[11.48,.52,.17],[11.78,.65,.43]])
+        part(new T.CylinderGeometry(r,r*.93,h,16),trim,u,y,.57);
+      for(let j=-2;j<=2;j++)part(new T.ConeGeometry(.13,.56,5).rotateX(.34),trim,u+j*.23,11.85,1);
+    }
+    part(new T.BoxGeometry(1.64,.16,.68).rotateZ(-s*.34),trim,s*.76,7.43,.33);
+  }
+  slab(0,12.48,.59,8.7,.83,1.28,0xd5cdbd);
+  slab(0,13.05,.61,9.18,.26,1.53,trim);
+  const t=(side==='cuba'?1:-1)*(w/2-.76);
+  for(const y of [6.68,8.34])slab(t,y,.75,.08,.08,1.54,glass);
+  slab(t,7.57,.95,.12,1.46,1.16,0xb22531);
+  part(new T.CylinderGeometry(.58,.58,.12,16).rotateZ(Math.PI/2),0xb22531,t,6.86,.95);
+}
+
+function vivianWarehouse(add,p,q,side){
+  const navy=0x394452,steel=0x626e7a;
+  const f=mannersFace(add,...p,...q,side==='cuba'?0x493342:null,1.93),{slab,w,arch}=f;
+  const n=side==='cuba'?4:5,step=w/n;
+  for(const y of [4,8.59,12.94,14.17,17.53]){
+    slab(0,y,.15,w+.18,.25,.43,steel);
+    slab(0,y-.19,.19,w+.14,.09,.49,navy);
+  }
+  for(let i=0;i<n;i++){
+    const u=(i+.5)*step-w/2;
+    if(side==='vivian')lowerLights(f,u,1.58,step*.65,2.6,3,navy);
+    for(const j of [-1,0,1]){
+      const t=u+j*step*.296;
+      for(const y of [6.23,10.74])lowerLights(f,t,y,step*.25,3.5,1,navy,0x637684);
+      if(i===0||i===n-1)arch(t,16.33,.16,step*.12,14.55,steel,0x425565);
+      else lowerLights(f,t,15.82,step*.245,2.47,1,navy);
+    }
+    slab(u-step/2,10.85,.23,.39,13.56,.48,steel);
+  }
+  slab(w/2,10.85,.23,.39,13.56,.48,steel);
+}
+
+function cubaSushi(add,box){
+  const black=0x201f25,wood=0x865333,gold=0xffc72e,slate=0x474651;
+  box(7.5,1.26,0,15,6.52,11,slate);
+  const {slab,part}=stoutFront(add,-Math.PI/2,0,0);
+  // The parapet is solid behind both curved mouldings.
+  for(const u of [-2.64,2.64]){
+    const shape=new T.Shape();
+    shape.moveTo(-2.06,4.47);
+    shape.lineTo(-2.06,4.83);
+    shape.bezierCurveTo(-1.23,4.83,-1.02,5.35,0,5.35);
+    shape.bezierCurveTo(1.02,5.35,1.23,4.83,2.06,4.83);
+    shape.lineTo(2.06,4.47);
+    const panel=new T.ExtrudeGeometry(shape,{depth:.26,bevelEnabled:false});
+    part(panel.clone(),black,u,0,-.17);
+    part(panel.scale(.94,.972,1),slate,u,.02,-.14);
+  }
+  for(const y of [4.08,4.49])slab(0,y,.11,11,.12,.31,black);
+  slab(0,1.64,.13,11,3.5,.32,black);
+  for(let i=0;i<12;i++){
+    const u=(i-5.5)*.89,door=i===4||i===7||i===8;
+    slab(u,1.51,.34,.81,2.42,.09,i%2?0x344047:0x263036);
+    slab(u-.43,1.51,.41,.075,2.75,.13,i<7?wood:black);
+    if(!door)slab(u,.54,.42,.86,.85,.13,black);
+    if(i===4)slab(u,.56,.42,.84,.93,.14,wood);
+    if(door)slab(u+.3,1.22,.49,.047,.53,.09,0xc1a98b);
+    if(i===2||i===6||i===9)slab(u,1.92,.49,.55,.79,.05,gold);
+  }
+  slab(0,2.94,.37,10.94,.58,.22,wood);
+  slab(-4.19,2.93,.49,2.3,.44,.08,0xe2d6c1);
+  slab(0,3.46,1.12,11,.16,2.26,black);
+  slab(0,3.49,2.26,11,.4,.17,black);
+  slab(0,3.48,2.36,10.88,.061,.04,gold);
+  for(let i=-3;i<=3;i++){
+    part(new T.BoxGeometry(.047,.052,2.26).rotateX(.28),black,i*1.62,3.89,1.12);
+    if(Math.abs(i)===3)slab(i*1.62,3.49,2.39,.59,.36,.05,gold);
+  }
+  slab(-4.44,3.94,.44,1.07,.74,.58,0xc1bfb5);
+  part(new T.CylinderGeometry(.28,.28,.07,16).rotateX(Math.PI/2),0x767977,-4.6,3.94,.75);
+  for(let i=-2;i<=2;i++)slab(-4.6,3.94+i*.088,.8,.45,.024,.03,0xb8b3a8);
+}
+
+function kisaCubaWindows(f){
+  const {w,slab,part,arch}=f,white=0xf0eee8,mint=0x98b497;
+  for(const u of [-w/2,0,w/2]){
+    slab(u,7.91,.19,.65,8.04,.43,white);
+    for(const s of [-1,1])slab(u+s*.18,7.88,.42,.05,7.66,.06,0xd2d2ce);
+  }
+  for(const u of [-w/4,w/4]){
+    for(const j of [-1,0,1]){
+      const t=u+j*w*.118;
+      for(const y of [6.29,9.75])arch(t,y,.14,.61,y-1.82,white,0x273339);
+    }
+    part(new T.BoxGeometry(1.32,1.32,.18).rotateZ(Math.PI/4).scale(1,.25,1),0xd99a36,u,7.36,.19);
+    for(const y of [4.19,6.98,7.72,11.42])slab(u,y,.16,w/2-.64,.095,.19,white);
+    for(let i=-2;i<=2;i++)for(const s of [-1,1])
+      part(new T.BoxGeometry(.72,.095,.14).rotateZ(s*.32),mint,u+i*1.35+s*.33,10.78,.21);
+  }
+  slab(0,11.53,.15,w,.25,.39,white);
+}
+
+function vivianDeco(add,p,q,side){
+  const corner=side==='corner',mint=0xa2bda0,gold=0xd79b43;
+  const f=mannersFace(add,...p,...q,0xd9dfcd,1.88),{slab,w,part}=f;
+  if(side==='cuba')return kisaCubaWindows(f);
+  const n=corner?3:Math.round(w/2.19);
+  for(let i=0;i<n;i++){
+    const u=((i+.5)/n-.5)*w;
+    for(const y of [5.59,9.02])lowerLights(f,u,y,w/n-.34,2.3,3,0x383e3a);
+    if(corner){
+      for(const y of [6.99,10.36])for(let j=-4;j<=4;j++){
+        const a=j*.34;
+        part(new T.BoxGeometry(.16,.48,.11).rotateZ(a),mint,u-.51*Math.sin(a),y+.51*Math.cos(a),.17);
+        part(new T.BoxGeometry(.09,.39,.12).rotateZ(a),gold,u-.19*Math.sin(a),y+.19*Math.cos(a),.22);
+      }
+    }else part(new T.BoxGeometry(.72,.72,.19).rotateZ(.785).scale(1,.45,1),gold,u,7.31,.16);
+    if(corner||i%3===0)slab(u-w/n/2,7.8,.24,.21,7.56,.41,mint);
+  }
+  slab(0,11.53,.15,w,.25,.39,0xf9f3e8);
+  if(corner){
+    slab(0,11.96,.03,w,1.36,.37,0xf2eee6);
+    for(const s of [-1,1])part(new T.BoxGeometry(w*.52,.39,2.19).rotateZ(-s*.18),mint,s*w*.25,3.88,.98);
+  }
+}
+
+function vivianOmbra(add,p,q,side){
+  const trim=0xdcd8c6,sage=0x949584;
+  const f=mannersFace(add,...p,...q,0x453835,1.77),{w,slab,part}=f;
+  const n=Math.max(1,Math.round(w/4.6));
+  slab(0,.28,.31,w,.57,.14,0x763d31);
+  for(let i=0;i<n;i++){
+    const u=w*((i+.5)/n-.5);
+    for(const y of [5.67,9.46])lowerLights(f,u,y,w/n-.59,2.31,side==='corner'?1:4,0x41413b);
+    slab(u,7.55,.12,w/n-.66,.84,.26,trim);
+    slab(u,7.55,.27,w/n-.89,.58,.1,sage);
+    slab(u-w/n/2,8,.21,.32,8.18,.42,sage);
+    part(new T.CylinderGeometry(.22,.22,.09,12).rotateX(Math.PI/2),sage,u,11.69,.25);
+  }
+  for(const y of [4.19,10.95,12.26])slab(0,y,.17,w,.17,.44,trim);
+  if(side==='corner'){
+    slab(0,12.1,0,w,1.14,.52,sage);
+    slab(1,7.44,.91,.64,4.1,.24,0xb3282e);
+    part(new T.CylinderGeometry(.68,.68,.26,16).rotateX(Math.PI/2),0x253d62,1,9.74,.91);
+  }
+}
+
+// Measured intervals along Cuba, with frontages clipped to the neighbouring verandahs.
+// Each row describes one parcel, not necessarily one retail tenancy.
+function cubaRow(name,x,z,front,start,end,depth,roof,bays,style,paint,awning){
+  const side=Math.sign(front),w=end-start;
+  return lowerCuba(name,[[x,z]],front,(start+end)/2,(add,box)=>{
+    const trim=style==='steel'?0x596264:0xe8dfc9;
+    box(side*depth/2,roof/2-1,0,depth,roof+2,w,paint);
+    box(side*depth/2,roof+.08,0,depth-.64,.18,w-.61,0x807f79);
+    const f=cubaFront(add,-side*Math.PI/2,0,0,w,awning,0x302f2d,1.95);
+    const {part,slab,arch}=f,pitch=w/bays;
+    slab(0,roof,.05,w,.28,.52,trim);
+    if(style==='classical')cubaClassical(f,w,roof,bays,trim);
+    else if(style==='low'){
+      slab(0,4.39,.16,w-.24,.86,.23,0x485456);
+      for(let j=0;j<bays;j++)slab(j*pitch-w/2,4.4,.31,.1,1,.11,trim);
+    }else{
+      const floors=roof>15?Math.round((roof-4)/3.7):roof>11?2:1,step=(roof-4.87)/floors;
+      for(let i=0;i<bays;i++){
+        const t=(i+.5)*pitch-w/2;
+        slab(t-pitch/2,(roof+3.8)/2,.16,.31,roof-3.8,.4,trim);
+        for(let j=0;j<floors;j++){
+          const base=4.34+j*step;
+          if(style==='arch'&&j===floors-1){
+            for(const s of [-1,1])arch(t+s*pitch*.205,base+step*.64,.19,pitch*.16,base+.24,trim,0x384248);
+          }else lowerLights(f,t,base+step*.48,pitch-.65,step*.73,style==='steel'?4:3,trim,0x425057);
+          slab(t,base,.21,pitch,.19,.49,trim);
+          if(style==='deco')slab(t,base+step-.09,.18,pitch*.68,.22,.3,awning);
+        }
+        if(style==='deco')slab(t-pitch/2,roof-.47,.24,.48,1.85,.5,trim);
+        if(style==='arch')for(let j=-2;j<=2;j++)slab(t+j*pitch/5,roof-.33,.22,.22,.4,.42,trim);
+      }
+      slab(w/2,(roof+3.8)/2,.16,.31,roof-3.8,.4,trim);
+    }
+    if(style==='steel'){
+      for(let j=0;j<bays;j++)part(new T.BoxGeometry(pitch-.1,.13,2.91).rotateX(.31),
+        0x758389,(j+.5)*pitch-w/2,roof+.59,-1.57);
+    }
+    if(name==='Cuba Mall East Gallery'){
+      box(18.4,roof+2.63,6,10,5.26,19,0x938b82);
+      for(let i=-2;i<=2;i++)box(13.35,roof+2.61,6+i*3.5,.17,3.22,2.86,0x4d595a);
+    }
+  });
+}
+
+// Locations in the Lower Cuba frame. Long lots are split at the DSM roof steps.
+function upperCubaShops(){
+  const cream=0xe0d7c3,brick=0xa86852,coal=0x35363a,green=0x385950,wine=0x773c39;
+  const result=[];
+  function lot(x,z,front,depth,sections,exposed=0,wing=null){
+    const mid=(sections[0][0]+sections[sections.length-1][1])/2;
+    const pieces=sections.map(([a,b,h,n,style,wall,awning])=>({
+      offset:(a+b)/2-mid,
+      make:cubaRow('',x,z,front,a,b,depth,h,n,style,wall,awning).model
+    }));
+    result.push(lowerCuba('Cuba frontage '+x+','+z,[[x,z]],front,mid,(add,box)=>{
+      for(const {offset,make} of pieces)make(
+        (g,c,u=0,y=0,v=0)=>add(g,c,u,y,v+offset),
+        (u,y,v,...args)=>box(u,y,v+offset,...args));
+      const dir=Math.sign(front);
+      if(exposed){
+        const [a,b,h,,,wall]=sections[exposed<0?0:sections.length-1];
+        const f=stoutFront(add,exposed<0?Math.PI:0,dir*depth/2,(exposed<0?a:b)-mid);
+        const bays=Math.round(depth/3.65),levels=Math.max(1,Math.round(h/3.95));
+        for(let j=0;j<levels;j++){
+          for(let i=0;i<bays;i++)
+            lowerLights(f,depth*((i+.5)/bays-.5),(j+.53)*h/levels,1.84,2.18,2,wall);
+          f.slab(0,(j+1)*h/levels-.24,.12,depth,.16,.35,wall);
+        }
+      }
+      if(wing){
+        const [setback,start,end,base,top]=wing;
+        const width=end-start;
+        box(dir*(setback+depth)/2,(base+top)/2,(start+end)/2-mid,
+          depth-setback,top-base,width,0xa5a19a);
+        const f=stoutFront(add,-dir*Math.PI/2,dir*setback,(start+end)/2-mid);
+        for(let y=base+2;y<top-1;y+=3.63)
+          lowerLights(f,0,y,width-.85,1.85,Math.ceil(width/1.9),coal);
+      }
+    }));
+  }
+  // Wakefield to Manners. Return wing follows the irregular rear boundary.
+  result.push(lowerCuba('Lower Cuba West Return',[[63,455]],-11,88.65,(add,box)=>{
+    wellingtonFootprint(add,[[0,-8.15],[0,8.15],[-20,1.3],[-20,39],[-37,34],[-37,-33],[-20,-33],[-20,-16]],-2,22.3,0xcecdc7);
+    const f=cubaFront(add,Math.PI/2,0,0,16.3,0x344656,coal);
+    for(let j=0;j<5;j++)for(let i=-2;i<=2;i++)
+      lowerLights(f,i*3.12,5.87+j*3.48,2.54,2.29,3,cream);
+    for(let i=-2;i<=2;i++)f.slab(i*3.12-1.52,13,.22,.27,18.6,.43,cream);
+  }));
+  // Ghuznee to Vivian. Garrett and Swan share a crossing near station 461.
+  lot(-45,763,-8,24,[[413.1,421,13.6,2,'arch',cream,wine]]);
+  lot(-11,779,7.6,20,[[413.1,425,12.7,3,'deco',0xdcd6ca,coal]]);
+  lot(-46,773,-8,18,[[421,432,6.3,3,'steel',0xb6b3a6,green]]);
+  lot(-18,786,7.6,13,[[425,430.7,8.7,2,'classical',cream,green]]);
+  lot(-56,779,-8,33,[[432,440,5.4,3,'low',0x958779,coal]]);
+  lot(-53,789,-8,20,[[440,448,9.1,2,'classical',0xc7bbac,wine]]);
+  lot(-56.52,796.6,-8,20,[[448,455,6.8,2,'steel',0x9fafa9,coal]],1);
+  lot(-27,827,7.6,26,[[464.2,476,15.7,3,'arch',0xd1b797,coal]],-1);
+  lot(-69,820,-8,26,[[468.6,488,24.9,6,'deco',0xe2dacf,green]],-1);
+  lot(-36,837,7.6,16,[[476,488,10,3,'classical',0xbab9ab,wine]]);
+  lot(-35,850,7.6,27,[[488,500.4,9.9,3,'steel',0xc7cecc,coal]]);
+  lot(-68,838,-8,12,[[488,501,10.1,3,'steel',0xb0a79d,coal]]);
+  lot(-85,841,-8,41,[[501,507.6,8.2,2,'deco',cream,wine]],0,[5,501.2,507.4,8.2,26.6]);
+  // Vivian to Abel Smith. Hotel wings step down behind the old street walls.
+  lot(-80,947,7,15,[[596.35,605,8.6,2,'classical',cream,coal]]);
+  lot(-82,956,7,19,[[605,615,18.6,3,'arch',cream,wine]]);
+  lot(-111,946,-8.8,12,[[602.7,620,7.1,4,'steel',0xd8d0b9,coal]]);
+  lot(-84,986,7,36,[[615,641,16.4,7,'arch',0xe6dfcf,coal],[641,667,8.3,6,'steel',0xb5b9ae,green]],0,[7.1,643,666.7,8.3,23.8]);
+  lot(-127,971,-8,26,[[620,662,14.2,10,'deco',0xd4c9b6,coal]]);
+  lot(-133,995,-8,17,[[662,668,8.4,2,'classical',cream,green]]);
+  lot(-91,1025,7.6,49,[[667,676,10.6,2,'steel',0x999b99,wine],[676,688,22,4,'steel',0x707c85,coal]],0,[6.6,676.2,687.7,22,26.3]);
+  lot(-138,1009,-8,10,[[675,684,4.58,3,'low',0xbeaa91,green]]);
+  lot(-110,1034,7.6,17,[[688,699,5.3,3,'low',0xd3c29b,wine]]);
+  lot(-118,1042,7.6,14,[[699,708,9.6,3,'classical',cream,coal]]);
+  lot(-122,1054,7.6,11,[[708,723,4.38,4,'low',0x969592,green]]);
+  lot(-156,1052,-8,19,[[722,730,7.9,2,'steel',brick,coal]]);
+  lot(-129,1067,7.6,12,[[723,736,10.92,3,'deco',0xe4ddd0,green]]);
+  lot(-155,1062,-8,10,[[730,740,7.76,3,'classical',0xc4af99,wine]]);
+  lot(-161,1070,-8,14,[[740,748,4.83,2,'low',0xbcaf9a,coal]],1);
+  // Abel Smith to the bypass. Keep open yards and the Tonks Grove entrance.
+  lot(-185,1096,-7.6,41,[[766,790,6.95,6,'steel',0xb4b3a8,coal]],-1);
+  lot(-152,1126,8,10,[[783,806,8.32,5,'deco',cream,green]]);
+  lot(-138,1159,7.5,61,[[806,833.6,11.74,7,'steel',0xc9c7bf,coal]]);
+  lot(-192,1151,-8,14,[[828,833.6,7.8,2,'classical',cream,wine]],1);
+  lot(-195,1166,-7.6,10,[[842,852,8.6,3,'steel',0xb5bcae,coal]],-1);
+  lot(-167,1180,7.6,22,[[844,854.7,7.91,3,'deco',0xd2c6ad,green]],1);
+  // Arthur Street to Webb.
+  lot(-212,1193,-7.6,18,[[872,884,8.72,3,'classical',0xe0d2b3,coal]],-1);
+  lot(-181,1211,7.6,20,[[878,889,9.54,3,'arch',brick,green]]);
+  lot(-212,1203,-7.6,14,[[884,890,7.86,2,'steel',0xc4c7bf,wine]]);
+  lot(-210.71,1210.15,-7.6,6,[[891,896,7.86,2,'classical',cream,coal]]);
+  lot(-187,1221,7.6,12,[[889,900,7.76,3,'classical',0xd2cbbd,wine]]);
+  lot(-223,1215,-8,23,[[897,908,7.72,3,'steel',0xaca499,green]]);
+  lot(-190,1229,7.6,17,[[900,906,11.5,2,'deco',cream,coal]]);
+  lot(-221,1225,-8,12,[[908,914,7.85,2,'classical',0xccb490,green]]);
+  lot(-196,1239,7.6,13,[[906,924,11.34,5,'arch',brick,coal]],1);
+  lot(-223,1234,-7.6,12,[[915,925,8.2,3,'steel',0xcac6b8,wine]],1);
+  return result;
+}
+
+const CUBA_RETAIL_ROWS=[
+  ...upperCubaShops(),
+  cubaRow('Manners West Arcade',34,543,-7.5,174,190.7,39,16.6,4,'arch',0xb5a591,0x483739),
+  cubaRow('Manners West Shops',30,554,-7.5,190.7,198.7,39,7.64,2,'steel',0xbac2c1,0x234859),
+  cubaRow('Dixon North Shops',27,562,-7.5,198.7,208.1,39,7.2,3,'deco',0xebe5d8,0x2d3336),
+  cubaRow('Cuba Mall East North',60,631,5.85,244,266.3,46,9.8,6,'classical',0xd9c59f,0x34494b),
+  cubaRow('Cuba Mall East Fountain',54,646,5.85,266.3,276.3,46,8.22,3,'steel',0xb3ada4,0x843429),
+  cubaRow('Cuba Mall East Gallery',34,671,6.5,276.3,327.5,26,14.46,12,'deco',0xe3d6b5,0x43675a),
+  cubaRow('Cuba Mall East Arcade',24,700,6.5,327.5,338,29,9.14,3,'steel',0x9caaa8,0x484453),
+  cubaRow('Cuba Mall East Chambers',19,716,6.5,338,360.3,31,13.54,6,'arch',0xb8866e,0x412f2c),
+  cubaRow('Cuba Mall East South',12,731,6.5,360.3,371.9,29,8.35,3,'classical',0xccc6b7,0x435583),
+  cubaRow('Cuba Mall West Department Store',-2,619,-8,254,287.3,49,14.42,8,'arch',0xd7c7ad,0x37393b),
+  cubaRow('Cuba Mall West Fountain',-12,647,-8,287.3,306.2,49,13.84,5,'deco',0xd6d3c6,0x914336),
+  cubaRow('Cuba Mall West Arcade',-7,669,-8,306.2,324.3,21,10.21,5,'steel',0x99aca8,0x263636),
+  cubaRow('Cuba Mall West Studios',-27,683,-8,331.6,339.5,48,12.36,2,'arch',0xab8168,0x724932),
+  cubaRow('Cuba Mall West Narrow Shop',-25,691,-8,339.5,344.6,39,7.58,2,'deco',0xe3d7be,0x376758),
+  cubaRow('Cuba Mall West Emporium',-33,700,-8,344.6,363.6,48,7.83,5,'classical',0xe2dbcd,0x643a40),
+  cubaRow('Cuba Mall West Kiosk',-27,716,-8,363.6,369.8,24,5.98,2,'low',0xd4b384,0x564437),
+  cubaRow('Vivian West Chambers',-90,878,-8.4,529.9,549.5,24,12.46,5,'arch',0x9a887d,0x383635),
+  lowerCuba('St Pierres Sushi 189 Cuba',[[-59,894]],7.3,544.1,cubaSushi,[
+    {text:'bentobowl',x:-.55,y:2.93,z:-4.19,w:2.11,h:.34,yaw:-Math.PI/2,ink:0xa23a2a},
+    {text:"st pierre’s  sushi",x:-.51,y:2.94,z:0,w:5.8,h:.52,yaw:-Math.PI/2,ink:0xffdb77},
+    ...[-4.86,4.86].map(z=>({text:'SUSHI',x:-2.43,y:3.49,z,w:.51,h:.17,yaw:-Math.PI/2,ink:0x211e23}))]),
+  cubaRow('Cuba North of Sushi',-51,884,7.2,526.4,538.6,23,4.24,4,'low',0xb6b7b5,0xe8b629),
+  cubaRow('Cuba East Terrace',-41,877,7.2,516.1,526.4,37,9.18,3,'classical',0xd2c0aa,0x493837),
+  cubaRow('Cuba East Upper Arcade',-44,862,7.2,500.4,516.1,20,13.78,4,'arch',0xb3957f,0x3c4a44),
+  cubaRow('Cuba West Terrace',-79,862,-8.4,513,529.9,17,8.19,5,'steel',0x9daba9,0x373639),
+  cubaRow('Cuba West Narrow Studio',-75,852,-8.4,507.6,513,14,7.6,2,'deco',0xd3cfc0,0x345453),
+];
+
 const WELLINGTON_SHOPS=[
+  ...CUBA_RETAIL_ROWS,
+  lowerCuba('Logan Brown National Bank',[[-108,929]],-8.8,586.3,
+    vivianCorner(-1,1,21,16.4,2.45,13.15,0xc7c0b2,vivianBank),[
+      {text:'LOGAN BROWN',x:-.55,y:3.39,z:.55,w:2.13,h:.28,yaw:2.356,ink:0x373334},
+      {text:'THE NATIONAL BANK OF NEW ZEALAND LTD',x:1.25,y:12.49,z:9.425,w:8.2,h:.4,yaw:Math.PI/2,ink:0x534c46}]),
+  lowerCuba('Flying Burrito Brothers Cuba',[[-98,898]],-8.55,571.1,
+    vivianCorner(-1,-1,24,21.6,0,18.62,0x505967,vivianWarehouse),[
+      {text:'THE FLYING BURRITO BROTHERS',x:-7,y:3.38,z:.33,w:11.8,h:.47,ink:0xe8b38c},
+      {text:'THE FLYING BURRITO BROTHERS',x:2.04,y:3.47,z:-6,w:10.8,h:.45,yaw:Math.PI/2,ink:0xf3b991},
+      {text:'WHOLESALE  &  RETAIL',x:.29,y:13.57,z:-10.8,w:13,h:.66,yaw:Math.PI/2,ink:0x364450}]),
+  lowerCuba('Kisa 191 Cuba',[[-62,911]],7.1,571,
+    vivianCorner(1,-1,23.6,21.4,4.94,11.58,0xe4e3db,vivianDeco),
+    [{text:'KISA',x:.98,y:3.46,z:-.98,w:1.52,h:.43,yaw:-.785,ink:0x293a37}]),
+  lowerCuba('Morgans Buildings Ombra',[[-75,938]],7,586,
+    vivianCorner(1,1,18.8,10.35,2.36,12.32,0xb6b6a6,vivianOmbra),[
+      {text:'O M B R A',x:-.17,y:3.47,z:-.17,w:2.66,h:.41,yaw:-2.356,ink:0xe4ba79},
+      {text:'MORGANS BUILDINGS',x:.94,y:12.19,z:.94,w:2.98,h:.32,yaw:-2.356,ink:0x535349},
+      ...Array.from('OMBRA',(text,i)=>({text,x:-.28,y:8.69-i*.66,z:1.13,w:.41,h:.53,yaw:-2.356}))]),
   lowerCuba('Cuba Mall Bucket Fountain',[],-1,276,cubaBucketFountain),
   {...lowerCuba('Dixon Rainbow Crossing',[],0,213.7,dixonMall),datumY:6.01},
   lowerCuba('Dixon Optical Corner',[[60,606]],5,220,dixonOptical,

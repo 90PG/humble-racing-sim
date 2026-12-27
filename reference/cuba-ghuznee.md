@@ -53,3 +53,30 @@ The Dixon node (47.4, 581.3) is at 6.01 m. In the Lower Cuba grid the centreline
 ## Bucket Fountain, Dixon to Ghuznee
 
 [Public Art Aotearoa](https://publicart.nz/artworks/burren-keen-graham-allardice-1969) gives a 7.5 m height and 13.28 × 5 m envelope. Photo references include [Wellington Sculpture Trust](https://www.sculptures.org.nz/tours/courtenay/bucket-fountain/) and [Atlas Obscura](https://www.atlasobscura.com/places/bucket-fountain). The [published location](https://en.wikipedia.org/wiki/Bucket_Fountain) projects to (-1,276) in the Lower Cuba frame. The [13 scoops](https://en.wikipedia.org/wiki/Cuba_Street#Bucket_Fountain) are a static approximation. Individual angles, colours, frame spacing and pool details are illustrative.
+
+## Vivian Street junction and the mall infill
+
+The supplied Cuba and Vivian views (44ff4371, 01e23090, ff611ce5, f4bbc8de, 38194d4d) show four corners. The two National Bank views show the same building. Camera numbers are not parcel addresses.
+
+| Corner | Reference | Approximate roof above the 13.45 m junction |
+| --- | --- | --- |
+| SW | [National Bank, now Logan Brown](https://www.wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/088-192-194-cuba-st-national-bank-te-aro-1917-public-report-2015.ashx) | 12–14 m |
+| NW | [Cuba View above Flying Burrito Brothers](https://hiatlas.com/blog/case-study-cuba-view) | 18–20 m |
+| NE | [191 Cuba restoration](https://www.habitatbyresene.co.nz/specifiers/revitalising-history-a-contemporary-take-on-art-deco-at-191-cuba-street) | 11–12 m |
+| SE | [Morgan’s Buildings](https://www.heritage.org.nz/list-details/5360/Morgan%E2%80%99s-Buildings), [Ombra](https://www.wellingtonnz.com/visit/eat-and-drink/ombra) | 12–13 m |
+
+The LINZ Wellington 2025 DSM was sampled across the junction at 4 m spacing and along the mall at 6 m intervals. Parapets, ornamental reliefs, signs and corner setbacks are approximations. The 18 adjacent and mall parcels use individual street intervals and roof steps. Their shop divisions, finishes, upper window patterns and rear elevations are illustrative pending closer photographs. [100 Cuba redevelopment](https://athfieldarchitects.co.nz/projects/interior-architecture/100-cuba-st-greater-wellington-regional-council) provides context for the west side.
+
+Remaining city footprint candidates after this pass, using the same 13 m frontage filter as the original 70-parcel survey, are 1 north of Manners (possible rear lot at 63,455), 17 between Ghuznee and Vivian, and 30 south of Vivian. These are map parcels, not counts of separate businesses.
+
+## 189 Cuba and adjoining frontages
+
+The October 2024 view 445e924f shows the twin curved parapets, black and yellow awning, timber windows and condenser above St Pierre’s. The adjoining Cuba elevation of 191 has two groups of three windows on each upper level. The five additional parcels north of 189 use 4 m DSM samples along the street and approximate architectural treatments. The remaining candidate counts are 1 north of Manners, 12 between Ghuznee and Vivian and 30 south of Vivian.
+
+## Cuba Street through Webb Street
+
+The remaining 43 city candidates and two extra national footprints are now represented. The national polygons at (-56.52,796.60) and (-210.71,1210.15) have no matching city box. The parcel at (63,455) reaches Lower Cuba between stations 80 and 97, with a long return behind the neighbouring shops.
+
+Frontage intervals come from the national outlines transformed to the Lower Cuba grid. Heights follow the local Wellington 2025 surface raster sampled at 4–5 m spacing, less street elevation. At stations 504, 650 and 679 the higher roof sits behind the street wall. Shop divisions, colours, window spacing and rear returns are simplified. The parcel count measures coverage of the original search and does not establish a survey of every tenancy.
+
+Architectural references include the [Cuba Street Historic Area](https://www.heritage.org.nz/list-details/7209/Listing), [The Vic](https://wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/083-156-cuba-st-building-the-vic-1935-public-report-2015.ashx), [Railton Hotel](https://www.heritage.org.nz/list-details/3626/3626), [251–255 Cuba](https://www.wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/0912255-cuba-stapartment-building-1935public-report2015.ashx) and [Thistle Hall](https://wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/0941293-cuba-stthistle-hall-1907public-report2015.ashx).

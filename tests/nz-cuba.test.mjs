@@ -6,9 +6,9 @@ import {gunzipSync} from 'node:zlib';
 
 const read=path=>readFileSync(new URL('../src/'+path,import.meta.url));
 const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
-const {marks,shops,build}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
+const {marks,shops,build,rows}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
   read('js/world/062-wellington-landmarks.js')+
-  ';return {marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
+  ';return {rows:CUBA_RETAIL_ROWS,marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
 const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
 const roofs=new Map([['Hallenstein Brothers Cuba',12.53],['Scopa Cuba',13.39],
   ['Cuba Mall West Corner',20.56],['Bristol Court Cuba',7.18]]);
@@ -87,25 +87,51 @@ test('Lower Cuba replaces individual lots and keeps the surveyed roof steps',()=
   assert.equal(detailCount,19);
 });
 
-test('Lower Cuba awnings and walls leave Wakefield, Manners and Pringle Avenue clear',()=>{
+const corners=['Logan Brown National Bank','Flying Burrito Brothers Cuba','Kisa 191 Cuba','Morgans Buildings Ombra'].map(n=>shops.find(s=>s.n===n));
+const additions=[...corners,...rows];
+const upperRoot=new T.Group();
+build({root:upperRoot,shops:additions,terrain:()=>0,toWorld:(x,z)=>({x,z,yaw:0})});
+upperRoot.updateMatrixWorld(true);
+
+test('Vivian corners and Cuba shops replace 72 distinct parcels',()=>{
+  assert.equal(additions.length,72);
+  const national=Object.values(JSON.parse(gunzipSync(read('../maps/nz-detail-wellington.gz'))).tiles).flatMap(t=>t[0]);
+  const projection=proj4('+proj=utm +zone=60 +south +datum=WGS84',
+    '+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m');
+  for(const site of additions){
+    const [[x,z]]=site.blocks;
+    const [e,n]=projection.forward([313781.06982+x,5427052.79588-z]);
+    assert.ok(national.some(([a,b])=>Math.hypot(a-e,b+n)<1.6),site.n);
+    if(Number.isInteger(x))assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z),site.n);
+    assert.equal([...marks,...shops].filter(m=>m.blocks?.some(([a,b])=>a===x&&b===z)).length,1);
+    const geo=upperRoot.getObjectByName(site.n).geometry;
+    geo.computeBoundingBox();
+    const h=geo.boundingBox.max.y;
+    assert.ok(h>4&&h<27,site.n);
+    if(corners.includes(site))assert.ok(Math.abs(h-[14,18.8,12.6,12.7][corners.indexOf(site)])<.3,site.n);
+  }
+});
+
+test('Cuba awnings and walls leave cross streets clear',()=>{
   const lines=[];
   for(const road of map.roads){
-    if(!['Cuba Street','Wakefield Street','Pringle Avenue','Opera House Lane','Manners Street','Dixon Street'].includes(map.names[road[1]]))continue;
+    if(!['Cuba Street','Wakefield Street','Pringle Avenue','Opera House Lane','Manners Street','Dixon Street','Vivian Street','Garrett Street','Swan Lane','Abel Smith Street','Karo Drive','Tonks Grove','Arthur Street','Webb Street'].includes(map.names[road[1]]))continue;
     const p=road[7];
     for(let i=4;i<p.length;i+=4){
-      if(Math.hypot(p[i]-126,p[i+1]-383)>230)continue;
+      if(Math.abs((p[i]-126.2)*.93+(p[i+1]-382.6)*.366)>110)continue;
       lines.push([p[i-4],p[i-3],p[i]-p[i-4],p[i+1]-p[i-3],road[2]/2]);
     }
   }
   assert.ok(lines.length>10);
   const point=new T.Vector3();
-  for(const site of lowerSites){
-    const mesh=root.getObjectByName(site.n),pos=mesh.geometry.attributes.position;
+  for(const site of [...lowerSites,...additions]){
+    const mesh=(additions.includes(site)?upperRoot:root).getObjectByName(site.n),pos=mesh.geometry.attributes.position;
+    const nearby=lines.filter(([x,z,dx,dz])=>Math.hypot(x-site.x,z-site.z)<85+Math.hypot(dx,dz));
     let gap=Infinity;
     for(let i=0;i<pos.count;i++){
       if(pos.getY(i)>5)continue;
       point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
-      for(const [x,z,dx,dz,r] of lines){
+      for(const [x,z,dx,dz,r] of nearby){
         const a=point.x-x,b=point.z-z;
         const t=Math.min(1,Math.max(0,(a*dx+b*dz)/(dx*dx+dz*dz)));
         gap=Math.min(gap,Math.hypot(a-t*dx,b-t*dz)-r);
