@@ -7374,6 +7374,140 @@ function wellingtonKateSheppard(add,box){
   box(19,1.4,14.19,7.6,3.3,.4,iron);
 }
 
+// Murphy Street and Pipitea Street. Photo register and limits in reference/thorndon.md.
+function thorndonParking(strip){
+  strip(-43,29,40,93,0x69696c);
+  for(const z of [54,59,71,76,89]){
+    if(z!==59&&z!==76)strip(-30,22,z+2.4,z+2.5,0xe5e3da,.018);
+    for(let i=0;i<=20;i++)strip(-30+i*2.6,-29.9+i*2.6,z-2.5,z+2.5,0xe5e3da,.017);
+  }
+}
+function thorndonCars(){
+  const cars=[];
+  for(const z of [54,59,71,76,89])for(let i=0;i<20;i++){
+    const k=i*7+z;
+    if(k%5>1)cars.push([['fit14','crv','gti7','nhw20'][k%4],k%11/11,-28.7+i*2.6,z,k%2*180]);
+  }
+  return cars;
+}
+function wellingtonThorndonStore(add,box){
+  const ivory=0xe1d6bf,red=0xb21f28,glass=0x344651,roof=0xeeeae1,brick=0xa54c33,trim=0xf3d39c;
+  const outline=[[-42,-18],[22,-20],[39,14],[17,24],[0,37],[-42,37]];
+  wellingtonFootprint(add,outline,-5,8.7,ivory);
+  wellingtonFootprint(add,outline,8.7,9.1,roof);
+  box(-27,3,-31,29,12,27,ivory);
+  for(const [x,z,w,d] of [[-27,-32,26,23],[-14,12,43,28],[12,-12,16,9]])
+    box(x,9.4,z,w,.68,d,roof);
+  for(let i=0;i<8;i++)box(-34+i*2,10,-7,1.6,1.2,2,0xb3b4af);
+  box(-21,2.35,37.1,41,4.7,.2,glass);
+  for(let i=0;i<=20;i++)box(-41+2*i,2.35,37.25,.12,4.7,.2,ivory);
+  add(new T.BoxGeometry(42,.35,4.4).rotateX(.29),0x393738,-21,5.34,39);
+  box(-21,4.74,41.1,42,.37,.23,red);
+  box(-21,7.5,37.35,18,3,.6,0x625b52);
+  for(const z of [-13,1,15,29]){
+    box(-42.14,3,z,.32,6,1,ivory);
+    for(const s of [-1,1])add(new T.BoxGeometry(.24,.45,4.3).rotateX(s*.67),0x725849,-42.1,4,z+7+s*1.65);
+  }
+  for(const x of [-40,-6]){
+    box(x,2.33,41.8,.44,4.66,.44,red);
+    box(x,4.64,39.8,.44,.44,4.4,red);
+  }
+  box(-43,4.6,42,.55,9.2,5,red);
+  for(const z of [40,44])box(-43,1,z,.75,3,.3,0x595354);
+  // Brewery tower follows Murphy Street, independent of the shop grid.
+  const a=.435,c=Math.cos(a),s=Math.sin(a);
+  function part(x,y,z,w,h,d,col,geo=new T.BoxGeometry(w,h,d)){
+    add(geo.rotateY(a),col,13+c*x+s*z,y,29-s*x+c*z);
+  }
+  part(0,7,0,15,21,25,brick);
+  for(const y of [5,9,13.1,17.5,18])part(0,y,0,15.8,.36,25.8,trim);
+  for(const side of [-1,1]){
+    for(let i=-3;i<=3;i++)part(i*2.44,11,side*12.56,.34,13.4,.4,trim);
+    for(let i=-2.5;i<3;i++){
+      for(const y of [7,11,15])part(i*2.44,y,side*12.57,1.34,2,.17,glass);
+      part(i*2.44,16,side*12.58,1,1,1,glass,new T.CylinderGeometry(.67,.67,.18,12).rotateX(Math.PI/2));
+    }
+    for(let i=-1;i<=1;i++){
+      part(i*4.72,14.7,side*12.82,3.55,1.9,.24,glass);
+      part(i*4.72,15.6,side*12.83,1,1,1,glass,new T.CylinderGeometry(1.77,1.77,.25,16).rotateX(Math.PI/2));
+      part(i*4.72,15.6,side*12.99,1,1,1,trim,new T.TorusGeometry(1.8,.14,5,16,Math.PI));
+      for(const dx of [-1.8,0,1.8])part(i*4.72+dx,14.6,side*13,.2,2.2,.2,trim);
+    }
+    for(let i=-5;i<=5;i++){
+      part(side*7.52,11,i*2.44,.38,13.4,.3,trim);
+      if(i<5)for(const y of [7,11,15])part(side*7.54,y,i*2.44+1.22,.18,2,1.35,glass);
+    }
+  }
+  part(0,18.9,5,3,2,3,glass);
+  part(0,20,5,4,.34,4,0x433632);
+  part(0,20.9,5,.2,2,.2,glass);
+  // Curved parking retaining wall, open towards the west aisle.
+  for(let i=-13;i<=13;i++){
+    const t=i*.18;
+    for(const [r,y,h,w,col] of [[11,-1.92,5,.48,ivory],[8,-2.55,5,5.7,0x858280],[5,-2,5,.35,ivory]])
+      add(new T.BoxGeometry(w,h,r*.202+.3).rotateY(-t),col,38.6+r*Math.cos(t),y,45.4+r*Math.sin(t));
+  }
+}
+
+function wellingtonThorndonPool(add,box){
+  const blue=0x1e5066,white=0xeeeae0;
+  box(0,-1.25,0,20,2.5,36,0xbeb9ab);
+  box(0,.035,0,12.2,.07,30,0x4dcad8);
+  for(let i=-2;i<=2;i++)box(i*2,.09,0,.082,.05,30,0x24748c);
+  for(const side of [-1,1]){
+    box(side*6.22,.11,0,.24,.22,30,white);
+    box(0,.11,side*15.16,12.7,.22,.32,white);
+    box(0,1.18,side*17.65,20,2.36,.3,white);
+    box(0,2.4,side*17.65,20,.14,.46,blue);
+  }
+  box(9.65,1,0,.28,5,34,white);
+  box(8.65,3.18,0,3.22,.27,34.6,0x72665a);
+  for(let i=-8;i<=8;i++){
+    box(7.32,1.5,i*2,.18,3,.18,blue);
+    if(i<8){
+      box(7.46,1.43,i*2+1,.18,2.87,1.87,white);
+      box(7.34,.37,i*2+1,.16,.74,1.87,blue);
+    }
+  }
+  for(let i=0;i<3;i++)box(-7.3-i,.24+i*.36,0,1,.48+i*.72,26,0xaaa7a1);
+  for(let i=-8;i<=8;i++)box(-9.8,1,i*2,.13,2,.13,blue);
+  box(-9.8,2,0,.15,.13,33,blue);
+}
+
+function wellingtonIndiaMission(add,box){
+  const stone=0xd1a795,glass=0x293941,bronze=0x785f51,dark=0x353230;
+  box(0,.75,0,41,12.5,42,stone);
+  box(0,11,0,41,8,42,stone);
+  box(0,15.12,0,40,.24,41,0xb8b0a9);
+  // Set-back plant and glazed light well.
+  box(-4,16,-12,32,2,16,stone);
+  box(15,16,2,8,2,29,stone);
+  box(2,15.55,2,12,.72,10,0x567382);
+  for(let i=-5;i<=5;i++)box(2+i,15.96,2,.12,.14,10,bronze);
+  for(const side of [-1,1]){
+    const width=side===1?29:39,offset=side===1?-5:0;
+    box(offset,10.8,side*21.08,width,7.6,.22,glass);
+    for(let i=0;i<width;i++){
+      const x=offset-width/2+i+.5;
+      add(new T.BoxGeometry(.12,7.6,.63).rotateZ(i%2?.078:-.078),bronze,x,10.8,side*21.43);
+    }
+    box(offset,14.88,side*21.35,width+.42,.34,.87,stone);
+    box(0,4.4,side*21.05,39,4.8,.15,glass);
+    for(let x=-19;x<=19;x+=2)box(x,4.4,side*21.2,.11,4.8,.15,bronze);
+    box(side*20.53,4.4,0,.14,4.8,41,glass);
+    for(let z=-20;z<=20;z+=2)box(side*20.66,4.4,z,.15,4.8,.11,bronze);
+  }
+  box(-5,2.55,21.24,29,5.2,.18,glass);
+  box(-5,5.24,22,29,.22,2.6,0x62767b);
+  for(let x=-19;x<=9;x+=2)box(x,5.32,22,.13,.19,2.8,dark);
+  for(let i=0;i<52;i++)box(-19+i*.31,1.32,22.76,.13,2.64,.18,dark);
+  box(14,7.25,21.55,9,14.5,1.04,0xb57361);
+  box(14,4.97,22.2,11,.3,1.45,dark);
+  box(15,16.6,20,.1,7,.1,bronze);
+  box(-7,-.46,-21.14,10,5,.24,dark);
+  for(let i=0;i<12;i++)box(-7,i*.33-2.62,-21.3,9.8,.06,.12,bronze);
+}
+
 // Te Rua, 2–12 Aitken Street. Local +Z is the public elevation.
 // The bronze screens end above the inset entrance; the top three levels
 // are glazed. Keep the facade joints as triangles rather than separate boxes.
@@ -7931,6 +8065,16 @@ const WELLINGTON_SHOPS=[
     model:wellingtonSacredHeartSchool},
   {n:"St Mary's College Wellington",x:-44,z:-1196,datumY:31.9,model:wellingtonStMarysCollege,
     blocks:[[-44,-1196],[-81,-1198],[-42,-1232],[-23,-1212],[-85,-1263],[-102,-1229]]},
+  {n:'New World Thorndon',x:156,z:-1379,datumY:18.35,model:wellingtonThorndonStore,
+    blocks:[[156,-1379],[169,-1350],[166,-1340],[186,-1349],[128,-1419],[118,-1303]],
+    lot:{name:'Thorndon supermarket parking',paint:thorndonParking,cars:thorndonCars,
+      clear:(x,z)=>x>=-43&&x<=29&&z>=40&&z<=93},
+    signs:[{text:'NEW WORLD',x:-21,y:7.5,z:37.69,w:16,h:2.5,ink:0xd72525,paint:0xf7eee2},
+      {text:'NEW WORLD',x:-43.31,y:7.8,z:42,w:4.8,h:1,yaw:-Math.PI/2,paint:0xb51029}]},
+  {n:'Thorndon Pool',x:266,z:-1337,yaw:24.7,datumY:12.2,model:wellingtonThorndonPool,
+    blocks:[[257,-1353],[269,-1358]]},
+  {n:'High Commission of India',x:181,z:-1256,yaw:-.5,datumY:18.3,model:wellingtonIndiaMission,
+    blocks:[[181,-1256]],signs:[{text:'HIGH COMMISSION OF INDIA',x:14,y:3,z:22.1,w:7,h:.65,ink:0xffdc94}]},
   {n:'Te Rua Archives New Zealand',x:239,z:-1090,yaw:-.46,datumY:11.85,
     blocks:[[239,-1090]],model:wellingtonTeRua},
   {n:'The Thistle Inn',x:263,z:-988,yaw:-.66,datumY:7.87,blocks:[[263,-988]],model:wellingtonThistleInn,
