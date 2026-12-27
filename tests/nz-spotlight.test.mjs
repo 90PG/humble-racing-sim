@@ -126,6 +126,37 @@ test('Continental Cars displays stock BMW and MINI models clear of the entrance 
   }
 });
 
+test('Courtenay Place storefronts face the street and keep awnings outside the traffic lanes',()=>{
+  const {buildings,roads,names}=JSON.parse(gunzipSync(read('data/wellington.gz')));
+  const street=roads.filter(r=>names[r[1]]==='Courtenay Place');
+  const fronts=shops.filter(s=>s.courtenay);
+  assert.equal(fronts.length,34);
+  const root=new T.Group();
+  build({root,shops,terrain:()=>0});
+  for(const store of fronts){
+    assert.ok(buildings.some(([x,z])=>x===store.x&&z===store.z));
+    assert.ok(store.x!==350||store.z!==668);
+    const mesh=root.getObjectByName(store.n);
+    assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+    assert.ok(!store.signs);
+    mesh.geometry.computeBoundingBox();
+    const {min,max}=mesh.geometry.boundingBox;
+    for(const x of [min.x,0,max.x]){
+      const p=mesh.localToWorld(new T.Vector3(x,0,max.z));
+      let gap=Infinity,dot;
+      for(const [,,width,,,,,pts] of street)for(let i=4;i<pts.length;i+=4){
+        const a=new T.Vector3(pts[i-4],0,pts[i-3]),b=new T.Vector3(pts[i],0,pts[i+1]);
+        const v=new T.Line3(a,b).closestPointToPoint(p,true,new T.Vector3()).sub(p);
+        if(v.length()-width/2<gap){
+          gap=v.length()-width/2;
+          dot=v.normalize().dot(mesh.getWorldDirection(new T.Vector3()));
+        }
+      }
+      assert.ok(dot>.85&&gap>0,store.n+' gap '+gap+' dot '+dot);
+    }
+  }
+});
+
 test('New World replaces the supermarket and its Chaffers lot follows the street grade',()=>{
   const root=new T.Group(),terrain=(x,z)=>4+.02*x-.01*z;
   build({root,shops,terrain});

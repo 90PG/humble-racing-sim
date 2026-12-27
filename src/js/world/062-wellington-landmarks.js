@@ -995,6 +995,180 @@ function buildWellingtonCampus(options){
   }
 }
 
+// Courtenay Place. Local +Z faces the street. Centres and dimensions follow
+// the Wellington pack, shop order follows OSM venue points viewed from outside.
+// Paramount Theatre, 25–29 Courtenay Place. WCC heritage report 16/63.3.
+// The auditorium sits behind the two-storey street wall.
+function wellingtonParamount(add,box){
+  const stone=0xe6d8bb,shadow=0xbba889,bronze=0x584539,glass=0x284353;
+  box(0,4,-.5,20.8,12,50,stone);
+  box(0,10.6,-4,19.6,2.4,42,0x79554a);
+  for(const side of [-1,1]){
+    add(new T.BoxGeometry(10.2,.32,42).rotateZ(-side*.19),0x655e58,side*4.9,12.69,-4);
+    for(let i=0;i<5;i++)box(side*10.43,6.6,5+i*4, .14,2.6,1.9,glass);
+  }
+  box(0,6.48,24.56,19.9,3.45,.23,shadow);
+  for(let i=-5;i<=5;i++){
+    const x=i*1.76;
+    box(x,6.44,24.72,1.51,2.83,.14,glass);
+    box(x,7.12,24.81,1.52,.09,.09,stone);
+    box(x,6.44,24.81,.07,2.83,.09,stone);
+  }
+  for(let i=0;i<=11;i++){
+    const x=(i-5.5)*1.76;
+    box(x,6.5,24.85,.23,3.57,.44,stone);
+    box(x,8.21,25.04,.33,.81,.58,stone);
+  }
+  for(const [y,w] of [[4.78,21],[8.7,21],[9.16,20.9],[10.6,21],[11.16,15],[11.74,9]]){
+    box(0,y-.31,24.58,w-.2,.61,.65,stone);
+    box(0,y,24.84,w,.16,.91,shadow);
+  }
+  box(0,9.82,24.58,20.8,1.42,.68,stone);
+  for(const side of [-1,1]){
+    const x=side*6.1;
+    box(x,9.9,24.97,2.72,1.52,.15,shadow);
+    for(let i=-4;i<=4;i++){
+      const a=i*.33;
+      add(new T.BoxGeometry(.1,1.16,.12).rotateZ(-a),stone,x+.71*Math.sin(a),9.22+.71*Math.cos(a),25.12);
+    }
+    add(new T.CylinderGeometry(.41,.41,.17,18).rotateX(Math.PI/2),bronze,x,9.4,25.21);
+    for(const u of [3,8.7])add(new T.BoxGeometry(.07,5.03,.07).rotateX(-.59),bronze,side*u,6.37,26.45);
+  }
+  box(0,2,24.65,20.7,4.1,.4,bronze);
+  for(let i=-6;i<=6;i++){
+    box(i*1.55,1.97,24.91,1.4,3.27,.19,Math.abs(i)<2?0x182631:glass);
+    box(i*1.55,2.88,25.03,1.42,.09,.12,0xd4ac6f);
+  }
+  box(0,4.19,26.3,20.9,.3,3.63,bronze);
+  box(0,4.13,28.12,21,.5,.19,stone);
+  box(0,4.34,26.89,6.6,.49,4.9,0x78332b);
+  for(const y of [4.17,4.52])box(0,y,29.36,6.7,.075,.14,0xffdda1);
+}
+
+const WELLINGTON_COURTENAY=[
+  // x, z, width, depth, upper floors, yaw, masonry, fascia, tenants, terrace
+  [385,707,9.8,37,1,-22,0x995542,0x672a22,'Dakota'],
+  [399,712,19.8,37,1,-22,0xe4c798,0x222729,'Dragonfly|Shady Lady|Vinyl'],
+  [478,749,13.8,27,2,-22,0xd9b598,0x193947,'The Catch Sushi Bar'],
+  [486,758,7.6,16,1,-19,0xc57a54,0x982f22,'Winner Winner'],
+  [498,759,17.8,23,2,-22,0xe8dec5,0x8a2828,'Pizza Hut|Habibi Kebab|Downlow'],
+  [540,767,21.8,22,2,-21,0xb67552,0x223739,'Mish Mosh|Rick Rolls|El Horno',true],
+  [563,770,8.8,22,2,-22,0xd6c4a4,0x422438,'Minibar'],
+  [574,770,11.8,27,2,-23,0xe1d8c6,0x183934,'Hummingbird',true],
+  [605,781,10.8,18,1,-22,0x993e36,0x431b1e,'Lucky8'],
+  [618,781,12.8,24,1,-22,0xceb58c,0x172540,'BL3'],
+  [403,769,39.8,22,1,159,0xd1ac83,0x6e2822,'Rajdhani'],
+  [452,793,13.8,25,3,158,0xa05b48,0x412728,'The Little Waffle Shop'],
+  [495,806,30.8,17,1,159,0xdbccaa,0x292630,'Arashi',true],
+  [533,825,8.8,25,1,159,0xd29b73,0x245046,'Kerā-la-Carte',true],
+  [251,681,14.8,7,3,158,0xc5b99c,0x3d3330],
+  [267,641,10.8,24,2,-23,0xa55e46,0x222a2c],
+  [283,651,8.8,24,1,-33,0xdfc496,0x55362b],
+  [302,654,26.8,41,5,-33,0xa7a69e,0x394551],
+  [351,761,11.8,40,2,158,0x944d38,0x243832],
+  [365,762,14.8,32,2,158,0xd9c8ad,0x463531],
+  [375,771,10.8,41,0,158,0x765546,0x6a302c],
+  [421,731,34.8,19,1,-22,0xc3b39b,0x383030],
+  [440,789,11.8,25,2,158,0xb87851,0x173a38],
+  [463,798,9.8,25,3,158,0xd9d5c7,0x354351],
+  [465,733,19.8,48,2,-21,0x975747,0x232624],
+  [475,807,5.8,34,1,158,0xd3b188,0x622c2a],
+  [538,854,20.8,75,2,159,0xc8b499,0x313436],
+  [557,764,7.8,32,2,-22,0x8b4e38,0x43362d],
+  [562,835,9.8,22,5,159,0xb9baba,0x313e46],
+  [572,845,17.8,33,1,159,0xc69270,0x391d23],
+  [597,853,27.8,30,1,158,0xe3d1af,0x25413b],
+  [618,855,12.8,17,2,158,0xb66d50,0x202932]
+].map(([x,z,w,d,floors,yaw,wall,paint,names,terrace])=>{
+  const count=Math.max(names?.split('|').length||1,Math.round(w/8)),span=w/count,front=d/2;
+  const shops=Array.from({length:count},(_,i)=>({x:(i-(count-1)/2)*span,
+    paint:[paint,0x502e31,0x28354a,0x34443c,0x59442e][i]}));
+  const modern=floors>=3&&x!==452,brick=[267,351,440,465,557,618].includes(x);
+  return {n:names?.replaceAll('|',' & ')||'Courtenay Place '+x,x,z,yaw,entranceZ:front,blocks:[[x,z]],
+    courtenay:true,
+    model(add,box){
+      const trim=0xf1dfbe,iron=0x26272a,top=4.5+floors*3.65;
+      box(0,top/2-1,0,w,top+2,d,wall);
+      box(0,top+.12,0,w,.24,d,iron);
+      const bays=Math.round(w/(brick?2.55:3.2)),pitch=w/bays;
+      if(modern){
+        for(let j=0;j<floors;j++){
+          const y=6.15+j*3.65;
+          box(0,y,front+.09,w-.62,2.76,.23,0x344756);
+          box(0,y-1.43,front+.22,w,.25,.51,0x6c726f);
+          for(let k=0;k<=bays*2;k++)box((k-bays)*pitch/2,y,front+.24,k%4?.085:.38,2.82,.33,wall);
+        }
+      }else for(let i=0;i<bays;i++){
+        const u=(i-(bays-1)/2)*pitch;
+        for(let j=0;j<floors;j++){
+          const y=6.15+j*3.65;
+          box(u,y,front+.08,1.93,2.65,.18,trim);
+          box(u,y,front+.19,1.58,2.33,.1,0x294050);
+          if(['Dakota','Minibar','Rajdhani','Arashi','Kerā-la-Carte'].includes(names)){
+            for(const [r,c,offset] of [[.965,trim,.09],[.79,0x294050,.2]])
+              add(new T.CylinderGeometry(r,r,.12,16).rotateX(Math.PI/2),c,u,y+.84,front+offset);
+          }
+          box(u,y,front+.27,.075,2.38,.08,trim);
+          box(u,y+.64,front+.27,1.65,.08,.08,trim);
+          box(u,y-1.33,front+.19,2.18,.16,.45,trim);
+        }
+        if(i%2===0)box(u-pitch/2+.14,top/2+2.1,front+.12,.28,top-4,.28,trim);
+      }
+      for(const y of [4.34,top-.22,top+.68])box(0,y,front+.17,w,.22,.48,trim);
+      box(0,top+.32,front-.08,w,.74,.41,wall);
+      if(!modern&&w<16){
+        box(0,top+.98,front,w*.53,.65,.46,wall);
+        box(0,top+1.37,front,w*.56,.16,.58,trim);
+      }
+      if(brick)for(let k=0;k<2*bays;k++)
+        box((k+.5)*pitch/2-w/2,top-.5,front+.22,.27,.45,.43,trim);
+      for(const side of [-1,1])for(let k=0;k<Math.min(4,Math.floor(d/3));k++)
+        for(let j=0;j<floors;j++)box(side*(w/2+.04),6.15+j*3.65,front-2-k*3,.12,2.18,1.52,0x344553);
+      for(const s of shops){
+        const u=s.x;
+        box(u,1.7,front+.09,span-.15,3.6,.2,s.paint);
+        box(u,1.68,front+.22,span-.65,2.57,.08,0x233642);
+        const panes=Math.ceil(span/1.65);
+        for(let i=1;i<panes;i++)box(u+span*(i/panes-.5),1.59,front+.3,.11,3.18,.12,s.paint);
+        box(u,2.59,front+.31,span-.32,.09,.13,0xc7985b);
+        const door=u+(span*.5-1.34)*(x%2?1:-1);
+        box(door,1.43,front+.36,1.85,2.95,.18,iron);
+        for(const side of [-1,1]){
+          box(door+side*.44,1.38,front+.47,.76,2.46,.07,0x16232a);
+          box(door+side*.13,1.23,front+.54,.045,.58,.07,0xe2b275);
+          box(u+side*(span/2-.14),1.8,front+.32,.25,3.9,.49,s.paint);
+        }
+        box(u,.26,front+.31,span-.22,.52,.21,s.paint);
+        if([385,440,478,533,557,572,618].includes(x)){
+          const stripes=Math.ceil(span/.56);
+          for(let k=0;k<stripes;k++){
+            const shade=k%2?0xd8c5a3:s.paint;
+            const at=u+((k+.5)/stripes-.5)*span;
+            add(new T.BoxGeometry(span/stripes,.08,1.93).rotateX(.34),shade,at,3.66,front+1);
+            box(at,3.21,front+1.91,span/stripes,.29,.09,shade);
+          }
+        }else{
+          box(u,3.77,front+1,span-.03,.22,2,iron);
+          box(u,3.72,front+1.92,span-.03,.36,.2,s.paint);
+          for(const side of [-1,1]){
+            const at=u+side*(span/2-.57);
+            add(new T.BoxGeometry(.055,2.14,.055).rotateX(-.96),iron,at,4.46,front+1.02);
+            box(at,3.61,front+.94,.48,.1,.38,0xffdb99);
+          }
+        }
+        if(terrace)for(const side of [-1,1]){
+          const tx=u+side*Math.min(3,span*.31);
+          add(new T.CylinderGeometry(.46,.46,.08,12),0xad7446,tx,.78,front+1.42);
+          box(tx,.35,front+1.42,.13,.8,.13,iron);
+          for(const dir of [-1,1]){
+            box(tx+dir*.62,.21,front+1.42,.4,.47,.45,s.paint);
+            box(tx+dir*.81,.65,front+1.42,.07,.5,.45,s.paint);
+          }
+        }
+      }
+    }};
+});
+
 // New World Wellington City, 279 Wakefield Street. Simplified OSM way
 // 26509771 in metres, +Z towards the customer car park (way 25517348).
 function wellingtonNewWorld(add,box){
@@ -1091,6 +1265,26 @@ const WELLINGTON_SHOPS=[
       {text:'NEW WORLD',x:-9,y:8.14,z:36.39,w:18,h:2.8,paint:0xb51029},
       {text:'NEW WORLD',x:36.25,y:6.8,z:-5,w:15,h:2.4,yaw:Math.PI/2,paint:0xb51029}
     ]},
+  ...WELLINGTON_COURTENAY,
+  {n:'Paramount Theatre',x:513,z:831,yaw:158.2,blocks:[[513,831]],entranceZ:25,
+    courtenay:true,model:wellingtonParamount},
+  {n:'Hannah Playhouse & The Tasting Room',x:642,z:784,yaw:-21.5,entranceZ:14,
+    blocks:[[642,784]],courtenay:true,
+    model(add,box){
+      const concrete=0xaaa69b,green=0x18362d;
+      box(0,1,0,19,6,27,green);
+      box(0,6.5,0,20,5,28,concrete);
+      box(0,9,0,20,.4,28,0x4e5151);
+      add(new T.BoxGeometry(19.8,.45,26).rotateX(.32),0x686860,0,13,0);
+      for(let i=0;i<13;i++)box(0,11-i*.33,i*2-12,19.6,8.2-i*.66,2,concrete);
+      box(0,3.66,14.75,19,.8,2.54,green);
+      for(let i=-5;i<=5;i++){
+        box(i*1.64,1.83,13.55,1.45,2.38,.16,0x293945);
+        box(i*1.64,2.53,13.67,1.5,.07,.09,0xcba363);
+      }
+      for(const x of [-9,9])box(x,1.9,13.8,.66,4.4,.72,concrete);
+      for(let i=-4;i<=4;i++)box(9.55,1.75,i*2.7, .16,3,2.38,0x263742);
+    }}
 ];
 // Hutt Road, OSM ways 269480146, 397042066, 328246306 and 792147444.
 // Origins follow the mapped outlines. Blocks refer to the older city pack.
