@@ -60,7 +60,7 @@ def body(drawing):
     A,D = belt(843),belt(-1605)
     # The outer lens turns before the lower bumper. Ends are specified at
     # lens centre height, with a separate vertical rake at each end.
-    front = End(1,644,[(0,2158),(290,2145),(642,2075),(715,2016),(831,1877)],
+    front = End(1,644,[(0,2158),(325,2138.04),(642,2075),(715,2016),(831,1877)],
                 [-.215,-.215,-.234,-.142])
     tail = End(-1,770,[(0,2438),(305,2438),(637,2404),(748,2360),(818,2286)],[-.118]*4)
     def lens(end,tag,low,high,lower,upper,lip_edge=()):
@@ -89,39 +89,42 @@ def body(drawing):
     def edge(panel,x,z):
         return x,panel(x,None,z),z
 
-    def meet(slope,at):
-        def gap(h):
-            x,_,z = at(h)
-            return h-slope(x,None,z)
-        return at(solve(gap,724))
-
-    ridge = (590,858,1515)
-    cowl = [(0,964,1008),(413,953,970),edge(plane(A,F,ridge,1),746,845)]
+    # The raised rail starts above the grille corner and fades into the cowl.
+    # A narrow painted slope catches the light along its outer edge.
+    cowl = [(0,964,1008),(557,951,933),(746,922,845)]
     f0,f1 = nose_high[:2]
-    crease_tip = front.point(1,360,796)
-    crest = (0,809,plane(f0,f1,crease_tip,2)(0,809,None))
-    peak = (0,904,1665)
-    h1 = plane(crest,crease_tip,peak,1)
-    h2 = plane(cowl[0],cowl[1],peak,1)
-    z = solve(lambda z:h1(412,None,z)-h2(412,None,z),1600)
-    bend = edge(h1,412,z)
-    # Turn the shoulder down along the marker corner.
-    f3 = front.joint(3,741)
-    f4 = front.corner(front_side,706)
-    bonnet = plane(crease_tip,bend,f3,1)
-    f2 = meet(bonnet,lambda h:front.joint(2,h))
+    f2,f3,f4 = front.joint(2,753),front.joint(3,744),front.corner(front_side,706)
     nose_high[2:] = [f2,f3,f4]
-
-    paint(f0,f1,crease_tip,crest)
-    paint(f1,f2,crease_tip)
-    paint(crest,crease_tip,bend,peak)
-    paint(peak,bend,cowl[1],cowl[0])
-    paint(crease_tip,f2,f3,bend)
-    paint(f3,ridge,bend)
-    fan('paint',ridge,f3,f4,F)
-    paint(ridge,F,A,cowl[2])
-    paint(bend,ridge,cowl[1])
-    paint(ridge,cowl[2],cowl[1])
+    roll = [(0,791.1,2109),(344,796,2096),(373,761,2087)]
+    crown = [(0,825,1996),(375,838,1989),(405,797,1985),(707,775.01,1953.68)]
+    middle = [(0,902.61,1627.35),(477,909,1579),(512,868,1567),(760,842.52,1522.49)]
+    def panels(a,b):
+        for p,q,r,t in zip(a,a[1:],b,b[1:]):
+            paint(p,q,t)
+            paint(p,t,r)
+    panels([f0,f1,f2],roll)
+    panels(roll,crown)
+    paint(roll[2],f2,crown[3])
+    paint(roll[2],crown[3],crown[2])
+    paint(f2,f3,crown[3])
+    arc = [(0,867.66,1824.66),(423,879,1795)]
+    panels(crown,arc)
+    panels(arc,middle)
+    paint(crown[1],crown[2],arc[1])
+    paint(arc[1],crown[2],middle[2])
+    paint(arc[1],middle[2],middle[1])
+    panels(crown[2:],middle[2:])
+    panels(middle[:2],cowl)
+    paint(middle[1],middle[2],cowl[1])
+    paint(middle[2],cowl[2],cowl[1])
+    paint(middle[2],middle[3],cowl[2])
+    def shoulder_point(v):
+        x,h,z = v
+        return x-32,h+64,z
+    sf,sk = shoulder_point(F),shoulder_point(K)
+    fan('paint',crown[3],f3,f4,F,sf,middle[3])
+    paint(sf,middle[3],cowl[2])
+    paint(sf,cowl[2],A)
 
     lens(front,'head',nose_low,nose_high,
          [[(333,581)],[],[(803,576),(825,581)],(583,578)],
@@ -156,9 +159,9 @@ def body(drawing):
     tail_high = [r0,r1,r2,r3,R]
 
     lens(tail,'tail',tail_low,tail_high,
-         [[(386,697)],[],[(779,704),(802,711)],(697,698)],
+         [[(386,697)],[],[(804,709)],(697,698)],
          [[(433,824),(448,861),(467,874)],[],
-          [(772,842),(782,827),(785,756)],(873,858)],(rm,))
+          [(778,838),(785,756)],(873,858)],(rm,))
 
     def strip(top,bottom):
         for a,b,c,d in zip(top,top[1:],bottom,bottom[1:]):
@@ -194,11 +197,10 @@ def body(drawing):
            *(return_edge.joint(i,h) for i,h in enumerate([281,273,262,255],1)),
            return_edge.corner(valance,250)]
     strip(chin,toe)
-    bumper = band(-1,621,[(0,2495),(305,2495),(620,2456),(746,2425),
-                          (806,2375)],.125,rear_side)
+    bumper = band(-1,621,[(0,2495),(620,2469),(746,2425),(806,2375)],.125,rear_side)
     rim = bumper.row(621,rear_side)
-    paint(tail_low[0],tail_low[1],rim[1],rim[0])
-    for a,b,c,d in zip(tail_low[1:],tail_low[2:],rim[1:],rim[2:]):
+    fan('paint',rim[0],*tail_low[:3],rim[1])
+    for a,b,c,d in zip(tail_low[2:],tail_low[3:],rim[1:],rim[2:]):
         fan('paint',a,b,d,c)
     lower = bumper.row(455,rear_side)
     strip(rim,lower)
@@ -210,7 +212,7 @@ def body(drawing):
         return rear_side(z,h)+.16*(h-line)
     return_panel = band(-1,455,[(x,-z) for x,h,z in lower],.37,rear_return)
     heel = [return_panel.point(0,0,330),
-            *(return_panel.joint(i,h) for i,h in enumerate([330,321,312],1)),
+            *(return_panel.joint(i,h) for i,h in enumerate([321,312],1)),
             return_panel.corner(rear_return,306)]
     strip(lower,heel)
 
@@ -228,8 +230,12 @@ def body(drawing):
                point(span-68,545),point(240,599),point(153,649),
                point(54,apex),point(-54,apex),point(-153,647 if z>0 else 649),
                point(-240,596 if z>0 else 601)]
-        trailing = [(-293,533),(-332,449),(-345,320)] if z>0 else [(-305,539),(-347,452),(-361,320)]
+        trailing = [(-293,533),(-316,492),(-345,320)] if z>0 else [(-292,557),(-328,513),(-361,320)]
         lip.extend(point(d,h) for d,h in trailing)
+        # Roll the arch out to full width before it returns to the rocker.
+        for i,x in [(6,877),(7,877),(8,875),(9,871),(10,859),(11,868),(12,825)]:
+            _,h,t = lip[i]
+            lip[i] = x,h,t
         lip.append((lip[-1][0]-30,222,lip[-1][2]))
         a,b = (inner,end,lip[0][2]),(inner,158,lip[-1][2])
         u,v = (inner,715,a[2]),(inner,715,b[2])
@@ -244,8 +250,18 @@ def body(drawing):
     fan('paint',shoulder[-1],nose_low[-1],fw[2],fw[1])
     paint(shoulder[-1],chin[-1],toe[-1],*fw[:2])
 
-    paint(F,K,*rw[4:12],*fw[11:4:-1])
-    paint(*rw[11:13],*fw[12:10:-1])
+    # The flared arches die into a shallow hollow below the shoulder.
+    fore,aft = (870,692,1110),(870,721,-1120)
+    fan('paint',F,K,aft,fore)
+    paint(F,fore,fw[7])
+    fan('paint',F,*fw[5:8])
+    fan('paint',fore,*fw[7:11])
+    paint(K,aft,rw[7])
+    fan('paint',K,*rw[4:8])
+    fan('paint',aft,*rw[7:11])
+    fan('paint',fore,aft,rw[10],fw[10])
+    for i in (10,11):
+        fan('paint',rw[i],rw[i+1],fw[i+1],fw[i])
     paint(K,R,tail_low[-1],rim[-1],lower[-1],*rw[:5])
     paint(lower[-1],heel[-1],rw[0])
     face('trim',fw[12],rw[12],rw[13],fw[13])
@@ -261,8 +277,10 @@ def body(drawing):
 
     # The A- and C-pillars terminate on a narrower, chamfered roof.
     mount = [belt(788),pillar(699,954),belt(699)]
-    paint(K,F,A,mount[0],mount[2],D)
-    paint(K,R,r3,D)
+    paint(K,F,sf,sk)
+    paint(sk,sf,A)
+    fan('paint',sk,A,mount[0],mount[2],D)
+    fan('paint',R,K,sk,D,r3)
     def roof_edge(z,panel):
         h = solve(lambda h:panel(pillar(z,h)[0],None,z)-h,1300)
         return pillar(z,h)
@@ -307,38 +325,31 @@ def body(drawing):
     paint(r2,r3,*reversed(back[2:]))
     paint(r3,D,back[-1])
     window = [(694,928),(623,988),(421,1164),(208,1276),(92,1314),
-              (-125,1324),(-403,1331),(-718,1320),(-847,1295),(-947,1243),
+              (-403,1331),(-718,1320),(-847,1295),(-947,1243),
               (-1100,1120),(-1175,1004),(-1168,982)]
     w = [pillar(z,h) for z,h in window]
     face('frame',A,mount[0],mount[1],w[1],w[2],w[3],a2)
-    face('frame',a2,*w[3:6],a3)
+    face('frame',a2,*w[3:5],a3)
     face('frame',mount[1],mount[2],w[0],w[1])
-    face('frame',a3,a4,haunch,a5,*w[9:4:-1])
-    face('frame',a5,D,*w[12:8:-1])
-    face('frame',D,mount[2],w[0],*w[:11:-1])
+    face('frame',a3,a4,haunch,a5,*w[8:3:-1])
+    face('frame',a5,D,*w[11:7:-1])
+    face('frame',D,mount[2],w[0],*w[:10:-1])
     face('frame',A,cowl[-1],*pillar_front,a2)
     face('frame',a2,pillar_front[-1],brow[-1])
     face('frame',D,back[-1],*pillar_rear,a5)
     face('frame',a5,pillar_rear[-1],lintel[-1])
-    def crown(z,h):
-        return pillar(z,h)[0]+14,h,z
-    p,t = crown(105,1095),crown(-617,1128)
-    fan('glass',p,t,*w[6::-1],*w[:11:-1],t)
-    fan('glass',t,*w[6:])
+    face('glass',*w)
     fan('glass',(0,1196,525),*cowl,*pillar_front,*reversed(brow))
     fan('glass',(0,1181,-1529),*back,*pillar_rear,*reversed(lintel))
     face('roof',peak_f,p3,p4,peak_r)
     face('roof',p3,a3,a4,p4)
 
-    # The painted mirror flows into a low foot. A single pyramid makes
-    # the glass look triangular in profile and exposes the mount head-on.
+    # Keep the low foot and a hexagonal mirror with two shell vertices.
     mirror = [(x,h,525-.19*(x-812)) for x,h in
-              [(798,925),(924,929),(951,941),(962,982),(951,1017),
-               (931,1033),(830,1033),(804,1012)]]
-    cap,outer,top = (811,967,650),(928,982,597),(870,1031,600)
+              [(798,925),(947,937),(962,982),(941,1031),(830,1033),(804,1012)]]
+    cap,outer = (811,967,650),(928,982,597)
     face('mirror',*mirror)
-    fan('housing',outer,cap,*mirror[:6],top,cap)
-    fan('housing',top,*mirror[5:],cap)
+    fan('housing',outer,cap,*mirror,cap)
     stalk = [cap,mirror[-1],mirror[0]]
     for i,v in enumerate(stalk):
         j = (i+1)%3
@@ -347,9 +358,9 @@ def body(drawing):
 
     # Trim follows the folds on the painted panels, clear lenses remain uninterrupted.
     front.insert(skin,'grille',[(0,577),(277,581),(335,713),(328,725),(0,730)])
-    intake.insert(skin,'grille',[(0,313),(547,315),(568,322),(589,355),(0,354)])
+    intake.insert(skin,'grille',[(0,313),(563,315),(589,355),(0,354)])
     intake.insert(skin,'grille',[(0,378),(598,379),(626,422),(0,423)])
-    intake.insert(skin,'grille',[(629,307),(733,309),(765,324),(784,389),(660,386)])
+    intake.insert(skin,'grille',[(629,307),(758,311),(784,389),(660,386)])
     intake.insert(skin,'accent',[(0,331),(165,331),(165,496),(0,496)],inset=2.46)
     tail.insert(skin,'accent',[(0,699),(165,699),(165,864),(0,864)],inset=3)
 
