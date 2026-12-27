@@ -2054,6 +2054,150 @@ function wellingtonGable(points,top,add,tint){
   g.computeVertexNormals();add(g,tint);
 }
 
+// Lambton Interchange shares the pavement with the east wing of Rutherford
+// House. The central refuge and the kerb shelters leave the bus loop open.
+function wellingtonLambtonInterchange(add,box){
+  const glass=0x517988,steel=0x495a60,edge=0xb8c6ca;
+  const plan=[[-24.3,-1],[-21,-4.1],[4.2,15.7],[-15.6,24.4]];
+  wellingtonFootprint(add,plan,-1,.31,steel);
+  wellingtonFootprint(add,plan,.31,5.48,glass);
+  wellingtonFootprint(add,plan,5.48,5.88,edge);
+  wellingtonFootprint(add,[[-23.7,-.6],[-21,-3.5],[3.4,15.5],[-9.1,19.5]],5.88,6.21,0x848d91);
+  for(let i=0;i<plan.length;i++){
+    const [a,b]=plan[i],[c,d]=plan[(i+1)%plan.length];
+    const length=Math.hypot(c-a,d-b),n=Math.ceil(length/2);
+    const {slab}=stoutFront(add,Math.atan2(b-d,c-a)+Math.PI,(a+c)/2,(b+d)/2);
+    for(let j=0;j<=n;j++)slab((j/n-.5)*length,2.86,.07,.105,5.4,.14,edge);
+    for(const y of [3.35,5.32])slab(0,y,.12,length,.15,.24,steel);
+    if(i===1){
+      slab(0,3.49,1.42,length,.18,3.19,0x89a8ae);
+      for(let j=-3;j<=3;j++)slab(j*4.65,1.69,2.65,.14,3.59,.14,steel);
+    }
+  }
+  for(const [x,z,yaw,width] of [[4,-15,-.044,31],[5,5.4,-.28,7.5],[12,5,-.38,6.5]]){
+    const {slab}=stoutFront(add,yaw,x,z);
+    slab(0,3.4,0,width,.17,3.2,0x90aab2);
+    slab(0,3.23,0,width,.3,.33,steel);
+    const n=Math.ceil(width/4);
+    for(let i=0;i<n;i++){
+      const u=width*((i+.5)/n-.5);
+      slab(u,1.52,0,.17,3.65,.17,steel);
+      slab(u,3.29,0,.11,.17,3.27,edge);
+      slab(u,.5,.39,2.49,.14,.53,0x90765a);
+    }
+  }
+}
+
+// Pipitea survey frame: Bunny Street is parallel to local X. The old tower
+// and the teaching extension each have their own axis within that frame.
+const PIPITEA_YAW=.639;
+function pipiteaModel(id,add,low){
+  const place=(g,c,x=0,y=0,z=0)=>add(g.translate(x,y,z).rotateY(PIPITEA_YAW),c);
+  if(id===25636381){
+    pipiteaLawTheatres(place,low);
+    return;
+  }
+  const concrete=0xe1dfd5,steel=0x42545a,green=0x084c3d,glass=0x345467;
+  const {slab}=stoutFront(place,0,0,0);
+  const podium=[[-38,-32],[-16,-32],[-3,-35],[22,-36],[31,-32],[38,-13],[40,-4],[-35,34]];
+  wellingtonFootprint(place,podium,low,.46,0x85847e);
+  wellingtonFootprint(place,podium,.46,8.26,glass);
+  wellingtonFootprint(place,podium,8.26,8.62,0x747d80);
+  // The two low roofs to the west have different plant and parapets.
+  for(const [z,d,h] of [[-17,30,9],[10,18,10.1]]){
+    slab(-25,h-.48,z,20,.96,d,0x989b96);
+    for(const side of [-1,1])slab(-25+side*9.9,h,z,.23,.52,d,concrete);
+  }
+  slab(-25,9.46,-19,16,1.07,13,0x878e8e);
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++)
+    slab(-29+i*3,9.3,-7+j*2.8,2,.73,1.85,steel);
+  for(let k=0;k<podium.length;k++){
+    const [a,b]=podium[k],[c,d]=podium[(k+1)%podium.length];
+    const length=Math.hypot(c-a,d-b),angle=Math.atan2(b-d,c-a)+Math.PI;
+    const {slab:panel}=stoutFront(place,angle,(a+c)/2,(b+d)/2);
+    const count=Math.ceil(length/2.3);
+    for(let i=0;i<=count;i++)panel((i/count-.5)*length,4.38,.08,.104,7.89,.22,steel);
+    for(const y of [.58,4.12,8.32])panel(0,y,.09,length,.26,.34,concrete);
+    if(length<24)continue;
+    panel(0,6.15,.58,length,3.84,1.1,0x527586);
+    panel(0,4.15,.93,length,.27,2.04,steel);
+    panel(0,8.23,.73,length,.18,1.65,concrete);
+    for(let i=0;i<count;i++){
+      const u=((i+.5)/count-.5)*length;
+      panel(u,6.18,1.17,.088,3.95,.14,0xa7b9b9);
+      if(i%3===1)panel(u,2.17,1.52,.33,4,.33,concrete);
+    }
+  }
+  // Five-storey east wing and the long glazed street colonnade.
+  const wing=stoutFront(place,.447,14,4.6);
+  wing.slab(0,11.62,0,49.2,20.8,10.1,glass);
+  wing.slab(0,22.06,0,49.7,.46,10.4,concrete);
+  wing.slab(0,23.53,-.35,40,2.77,7.35,0x858886);
+  for(const side of [-1,1]){
+    for(let i=0;i<=26;i++)
+      wing.slab(-24+i*48/26,12.95,side*5.11,.13,18,.29,0xaabbba);
+    for(let i=1;i<=5;i++)wing.slab(0,i*4.32,side*5.16,49.48,.31,.42,steel);
+    wing.slab(side*24.62,13.13,0,.33,17.88,10.23,concrete);
+    wing.slab(side*24.84,13.13,0,.19,16.7,8.77,glass);
+    for(let i=1;i<=4;i++)wing.slab(side*24.96,i*4.34,0,.19,.24,9,steel);
+  }
+  wing.slab(0,4.26,6.22,48.95,.23,3.03,0x86a6aa);
+  for(let i=-5;i<=5;i++)wing.slab(i*4.6,2.06,7.43,.29,4.43,.29,steel);
+  wing.slab(0,2.06,5.18,8.36,4,.33,0x20343b);
+  for(const u of [-3,-1,1,3])wing.slab(u,1.98,5.38,.135,3.85,.17,concrete);
+
+  // LINZ roof slab at ~52 m ASL, mechanical enclosure rising to 59 m.
+  const tower=stoutFront(place,.3,4.3,-15.8);
+  tower.slab(0,28.42,0,35.8,39.8,25.9,concrete);
+  for(const side of [-1,1]){
+    for(let i=0;i<10;i++){
+      const y=10.62+i*3.66;
+      tower.slab(0,y,side*13,34.42,2.28,.2,glass);
+      tower.slab(side*17.95,y,0,.2,2.28,23.87,glass);
+      tower.slab(0,y-1.22,0,36.32,.2,26.39,0xaaaead);
+    }
+    for(let i=-8;i<=8;i++)tower.slab(i*1.94,27.08,side*13.12,.102,35.32,.11,steel);
+    for(let i=-5;i<=5;i++)tower.slab(side*18.08,27.08,i*2,.11,35.32,.102,steel);
+    tower.slab(0,46.77,side*13.03,27.5,2.49,.27,green);
+  }
+  tower.slab(0,48.14,0,36.32,.36,26.49,0x8a9092);
+  tower.slab(0,50.24,0,17.9,3.84,14.3,0x838788);
+  tower.slab(-.6,53.97,0,10.83,3.62,8.63,0xa1a4a1);
+  for(const x of [-13,13])for(let i=-1;i<=1;i++){
+    tower.slab(x,49.93,i*3.4,4.24,3.22,3.2,0xb2b5af);
+    tower.part(new T.CylinderGeometry(1.12,1.12,.19,10),steel,x,51.62,i*3.4);
+  }
+}
+
+function pipiteaLawTheatres(place,low){
+  const red=0xa85443,cream=0xe7d7ba,glass=0x394d55;
+  // Six roof pitches converge on a raised glazed lantern in the law courtyard.
+  function hex(y,bottom,top,height,tint){
+    place(new T.CylinderGeometry(top,bottom,height,6).rotateY(Math.PI/6),tint,0,y,0);
+  }
+  hex((low+4.7)/2,17.12,17.12,4.7-low,cream);
+  hex(.39,17.3,17.3,.78,0x938371);
+  hex(4.65,17.8,17.8,.35,0xf3e3c8);
+  hex(7.44,17.8,5.01,5.32,red);
+  hex(10.21,5.28,5.28,.32,cream);
+  hex(11.08,4.86,4.86,1.45,glass);
+  hex(11.98,5.09,4.43,.4,0xb6babc);
+  hex(12.22,4.34,4.34,.13,glass);
+  for(let i=0;i<6;i++){
+    const {slab,part}=stoutFront(place,i*Math.PI/3,0,0);
+    slab(0,2.73,14.87,14.95,2.79,.19,glass);
+    for(let k=-4;k<=4;k++)slab(k*1.77,2.64,15,.17,3.56,.28,cream);
+    for(const y of [1.24,3.85])slab(0,y,15,15.88,.19,.36,cream);
+    for(const x of [-2.33,0,2.33])slab(x,11.06,4.23,.15,1.52,.16,cream);
+    part(new T.BoxGeometry(.14,.11,13.92).rotateX(.395).rotateY(Math.PI/6),0xbb6b56,5.7,7.51,9.87);
+    if(i%3===0){
+      slab(0,2.12,15.23,6.31,4.25,.63,0x263d43);
+      slab(0,4.24,16.16,9.13,.23,2.74,0x91a4a0);
+      for(const x of [-4,4])slab(x,2.06,17.26,.16,4.28,.16,cream);
+    }
+  }
+}
+
 function wellingtonCampusModel(row,ground,add){
   const [id,,x,z,levels,style,,outline]=row;
   const plan=[];
@@ -2067,6 +2211,7 @@ function wellingtonCampusModel(row,ground,add){
   // Sample the downhill side as well as the centre on the Kelburn slopes.
   let low=-1;
   for(const [u,v] of plan)low=Math.min(low,ground(x+u,z+v)-.55);
+  if(id===1159101734||id===25636381)return pipiteaModel(id,add,low);
   wellingtonFootprint(add,plan,low,0,0x787973);
   function wing(points,base,top,count){
     wellingtonFootprint(add,points,base,top,finish);
@@ -2132,8 +2277,6 @@ function wellingtonCampusModel(row,ground,add){
     }
   }
   wing(plan,0,height,sport?1:levels);
-  // Approximate the upper slab separately from the street-level teaching wing.
-  if(id===1159101734)wing([[-43,-6],[-9,-31],[4,-14],[-30,11]],height+.32,48,9);
 }
 // 46 Kelburn Parade. The city extract still contains only the wharenui
 // (OSM 767825542). Ngā Mokopuna sits between it and the street. Estimated
@@ -2240,6 +2383,14 @@ function buildWellingtonCampus(options){
     });
     const mesh=new T.Mesh(geo,mat);
     mesh.name='VUW · '+name;
+    if(id===1159101734&&typeof document!=='undefined'){
+      for(const side of [-1,1]){
+        const center=new T.Vector3(0,46.77,side*13.2).applyAxisAngle(new T.Vector3(0,1,0),.3)
+          .add(new T.Vector3(4.3,0,-15.8)).applyAxisAngle(new T.Vector3(0,1,0),PIPITEA_YAW);
+        wellingtonShopSign(mesh,{text:'VICTORIA UNIVERSITY OF WELLINGTON',x:center.x,y:center.y,z:center.z,
+          w:25.9,h:1.73,yaw:PIPITEA_YAW+.3+(side<0?Math.PI:0)});
+      }
+    }
     mesh.position.set(p.x,level,p.z);
     mesh.rotation.y=p.yaw;
     mesh.castShadow=mesh.receiveShadow=true;
@@ -9771,6 +9922,7 @@ const WELLINGTON_SHOPS=[
     signs:[{text:'RYDGES',x:0,y:54.2,z:28.84,w:11,h:1.85,ink:0xffffff},
       {text:'RYDGES',x:-9.3,y:54.2,z:18,w:10,h:1.8,yaw:-Math.PI/2,ink:0xffffff}]},
   {n:'Waterloo Quay Frontage',x:247,z:-639,yaw:-33,blocks:[[247,-639]],model:quayWaterloo},
+  {n:'Lambton Interchange',x:260,z:-910,yaw:36.61,blocks:[[255,-897],[268,-910],[285,-922]],model:wellingtonLambtonInterchange},
   {n:'Bunny Street Corner',x:242,z:-701,blocks:[[242,-701],[292,-688]],model:quayBunny},
   {n:'Bluebridge Ferry Terminal',x:422,z:-724,yaw:38,blocks:[[422,-724]],model:quayBluebridge,
     signs:[{text:'bluebridge',x:0,y:6.35,z:-8.22,w:12,h:1.6,yaw:Math.PI,ink:0xffffff}]},
