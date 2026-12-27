@@ -3529,7 +3529,7 @@ function wellingtonWillisWest(){
   central.label('+',146,-7.68,.75,.6,3,0x92dd59);
 
   const mercer=block('Willis Street · Metro and Press Hall',195,
-    [[-111,128],[-92,175],[-95,183],[-99,194]],2.46,({B,wall,slab,shop,window})=>{
+    [[-111,128],[-92,175],[-95,183],[-99,194],[-128,177]],2.46,({B,wall,slab,shop,window})=>{
     slab([[127,-106],[166,-106],[166,-78],[191.5,-78],[191.5,-8.56],[166,-8.56],[166,-35],[131.6,-35],[131.6,-38],[127,-38]],12.6,dark);
     for(let i=0;i<5;i++){
       const s=168.55+5.1*i;
@@ -3538,34 +3538,61 @@ function wellingtonWillisWest(){
     }
     B(178.75,4.07,-8.28,25.5,1.22,.56,0x858c91);
     shop(166,186.5,-8.25,0x565b60,0xaca38a,10);
-    shop(186.5,191.5,-8.25,dark,0x896552,3);
+    shop(186.5,191.5,-8.25,white,0x896552,3);
     wall(191.5,201.4,-36,-8.26,11.7,0xd7d2b6);
     shop(191.5,201.4,-8.16,white,0x514c43,5);
     for(const s of [194,198.91])for(const y of [5.87,9.38])window(s,y,-8.14,3.35,2.51,white);
     for(const y of [4.1,11.51])B(196.45,y,-8.05,10.13,.2,.61,white);
-    // Press Hall link between the two older street fronts.
-    wall(201.4,209.2,-36,-9,7.3,bronze);
-    shop(201.4,209.2,-8.87,bronze,0xac7b55,4);
-    B(205.3,5.51,-8.79,7.69,3.5,.33,0x486370);
-    for(let i=0;i<6;i++)B(201.61+i*1.46,5.5,-8.51,.1,3.5,.16,metal);
-    wall(209.2,225,-36,-8.22,21.9,0xbab4a7);
-    shop(209.2,221,-8.08,0x342c29,0xac8365,6);
+    // Open lane at the north edge, with the dining terrace bridging it.
+    const brick=0x764b3e;
+    wall(204.8,209.2,-36,-8.96,4.2,brick);
+    shop(204.8,209.2,-8.82,bronze,0x795544,3,.8);
+    B(203.1,.04,-25.4,3.4,.12,33.6,0x796961);
+    B(201.49,1.98,-22,.16,4,27,brick);
+    B(205.3,4.04,-12,7.8,.38,8,bronze);
+    B(205.3,3.83,-8,7.8,.78,.31,0xa48870);
+    for(let i=0;i<=6;i++)B(201.5+i*1.26,4.77,-8.2,.07,1.16,.08,dark);
+    B(205.3,5.34,-8.2,7.8,.08,.1,dark);
+    B(205.3,5.75,-17,7.7,3.1,3.2,brick);
+    B(205.3,5.63,-15.32,6.94,2.29,.14,glass);
+    for(const a of [203.4,207.1]){
+      B(a,5.39,-10,.08,2.4,.08,dark);
+      B(a,6.56,-10,3.34,.15,3.34,dark);
+    }
+    // Rear offices beyond the alley, set back behind Digital Nomad.
+    slab([[192,-42],[224,-42],[224,-39],[232,-39],[232,-71],[215,-71],[192,-68]],19,stone);
+    for(let i=0;i<5;i++)for(let k=0;k<8;k++)
+      window(194+k*4,2.3+i*3.66,-41.91,3.51,2.6,white);
+
+    // Zephyr House has a light well in its southern wall.
+    slab([[209.2,-36],[225,-36],[225,-25],[220,-25],[220,-20],[225,-21],[225,-8.22],[209.2,-8.22]],25.7,0xc6bdab);
+    shop(209.2,213,-8.08,bronze,dark,2);
+    shop(213,221,-8.08,0x342c29,0xac8365,4);
     shop(221,225,-8.08,bronze,dark,2);
-    for(let i=0;i<5;i++){
-      const y=5.65+i*3.53;
-      for(const s of [211.2,215,218.8,223])window(s,y,-8.1,2.82,2.46,dark);
-      B(217.1,y-1.43,-7.9,16,.22,.6,white);
-      for(const s of [209.5,213.13,216.92,220.68]){
-        B(s,y,-7.82,.29,2.93,.43,stone);
-        B(s,y+1.31,-7.77,.64,.24,.56,white);
+    for(let i=0;i<7;i++){
+      const y=4.78+i*3.16;
+      for(let k=0;k<5;k++){
+        const a=210.78+k*3.16;
+        window(a,y,-8.1,2.24,2.23,dark);
+        if(i>0)B(a,y-1.44,-7.99,2.26,.59,.23,stone);
       }
     }
+    for(let k=0;k<=5;k++){
+      const a=209.24+k*3.14;
+      B(a,14.78,-7.85,.44,20.75,.6,white);
+      B(a,24.81,-7.78,.76,.43,.8,white);
+      if(k>0&&k<5)B(a,7.97,-7.48,.34,3.32,.46,bronze);
+    }
+    for(const y of [3.6,21.97,25.45])B(217.1,y,-7.7,16,.33,1.14,white);
+    for(const y of [6.42,9.64])B(217.1,y,-7.39,9.96,.34,.92,bronze);
   });
   mercer.label('METRO',175,-7.96,6,1,4.06,dark,white);
-  mercer.label('French Barber',189,-7.95,3.45,.48);
+  mercer.label('Supplement Solutions',189,-7.91,4.5,.44,3.02,dark,white);
   mercer.label('DIGITAL      NOMAD',196.45,-7.88,8.69,.61,7.6,dark,white);
-  mercer.label('General Pants Co.',215,-7.75,6,.51);
-  mercer.label('Press Hall',223,-7.75,3,.45);
+  mercer.label('General Pants Co.',217,-7.75,6,.51);
+  mercer.label('PRESS HALL',205.3,-7.8,4.7,.51,3.86,0xd93848);
+  mercer.label('ZEPHYR HOUSE',211.1,-7.74,3.1,.31);
+  mercer.label('Capgemini',205,-41.53,8,.64,18.18,0x308bcc,white);
 
   const majestic=block('Majestic Centre · 100 Willis Street',250,[[-123,220]],3.24,
     ({B,slab,shop,window,add})=>{
@@ -3575,7 +3602,18 @@ function wellingtonWillisWest(){
     shop(225,233,-6.48,bronze,0xbc7952,4);
     shop(233,244,-6.48,0xbc2026,0xd5c08c,5);
     shop(263,280,-6.91,dark,0x84533d,8);
-    for(const [a,b,z] of [[225,244,-6.51],[263,280,-6.95]]){
+    // Retained white facade between the red podium and atrium.
+    B(238.5,9.1,-6.49,10.94,10.45,.42,white);
+    for(const a of [235,238.5,242]){
+      for(const y of [6.2,10.52]){
+        window(a,y,-6.16,2.17,3.08,bronze);
+        B(a,y+1.66,-6,2.74,.26,.7,white);
+      }
+      B(a,14.36,-6.14,2.83,.64,.78,white);
+    }
+    for(let k=0;k<4;k++)B(233.28+k*3.47,9,-6.04,.42,9.64,.63,white);
+    for(const y of [8.21,13.67])B(238.5,y,-6.01,11.15,.39,.92,white);
+    for(const [a,b,z] of [[225,233,-6.51],[263,280,-6.95]]){
       B((a+b)/2,3.75,z+1.15,b-a,.33,2.4,metal);
       for(const y of [6.04,9.19,12.34])for(let i=0;i<5;i++)
         window(a+(b-a)*(i+.5)/5,y,z,2.77,2.34,bronze);
