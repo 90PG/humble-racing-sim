@@ -1,0 +1,51 @@
+# Cuba Street at Ghuznee Street
+
+The October 2024 street view supplied by the user (55588de0) looks north into Cuba Mall. Its address label is the camera position. The black balcony is on the left, Scopa on the right. Across Ghuznee the cream parapet fronts a taller block and the low yellow fascia turns into the mall.
+
+- [Wellington City Council, Hallenstein Brothers](https://wellingtoncityheritage.org.nz/buildings/1-150/81-1-hallenstein-brothers-building) and [Heritage NZ](https://www.heritage.org.nz/list-details/5361/Hallenstein%20Brothers%20Building%20%28Former%29) show the stepped parapet, upper steel windows and HB shopfront at 132 Cuba.
+- [Neat Places, Scopa](https://neatplaces.co.nz/places/wellington/eat-drink/scopa-pizzeria) shows the dark shopfront. The supplied image gives the upper windows and crossed parapet panels.
+- [OneRoof corner photographs](https://www.oneroof.co.nz/news/value-add-portfolio-for-sale-in-wellington-43120) show the convenience store and neighbouring Cuba Mall retail frontage.
+
+The map intersection is (-20.5, 752.1). Rotate local street coordinates by 0.375 radians in the XZ plane. Positive Z runs south. The six stock parcels determine the extent of the replacements. The footprint edges, signage, window spacing and obscured rear walls are approximate.
+
+[Wellington City Council / LINZ 2025 DSM, 1 m, BQ31_10000_0304](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0304.tiff), CC BY 4.0. Samples on a 3 by 2 m street grid relative to the road node at 9.67 m give about 11 m and 19 m on the west side of the mall, 3–4 m behind the east fascia with a local peak near 7 m, 10–13 m at Hallenstein and 12–14 m at Scopa. Parapets and plant are simplified.
+
+## Lower Cuba and Wakefield
+
+The October 2024 street views looking both ways from 35 Cuba (c7b55015, de1ba789, 8ac63adc) show the three tiers of arches, the green and white shoemaker frontages and the opposing Edisons storefront. See also the [Kennedy Building photographs](https://wellingtoncityheritage.org.nz/buildings/1-150/71-kennedy-building) and the [40 Cuba listing photographs](https://www.oneroof.co.nz/property/wellington/te-aro/4b-40-cuba-street/xEmk4). The two Wakefield views (361e7f65, aa046c1d) show the four cantilevered balconies, blue street marker and opposite chamfered entrance. The November 2009 views (584732d6, 648eb1fe) supply the shutter and glazing patterns on Anvil House and its glass neighbour. The bridge in the distance is outside this pass.
+
+Use the same LINZ sheet and angle as above, anchored at (126.2, 382.6). Values below are medians of 25 samples at 1 m spacing, relative to a common 2 m street datum. Ground rises towards Manners. These are roof checks, not measurements of the cornices, canopy heights or rooftop equipment.
+
+| Local X, Z in metres | Roof | Metres |
+| --- | --- | ---: |
+| 12, 28 | Gordon's corner | 26.8 |
+| 17, 51 | Kennedy | 18.3 |
+| 17, 62 and 17, 73 | Shoemaker pair | 13.4 and 14.6 |
+| −15, 12 and −30, 10 | Cin Cin and rear wing | 19.2 and 33.0 |
+| −16, 29 and −16, 46 | Low shop and set-back flats | 8.7 and 26.4 |
+| −17, 65 | Edisons | 23.3 |
+| 41, 42 | Anvil House | 29.3 |
+| 60, 42 | Glass tower | 29.4 |
+
+The west shop needs two mask points for one parcel. Its detailed national polygon is centred at (99.50, 408.52) and the simpler city box at (98, 406). The replacement leaves the passage north of the shop open. Rear elevations, storefront interiors and equipment are simplified.
+
+## Manners intersection and the entrance to Cuba Mall
+
+The six supplied views show the October 2024 James Smiths corner and rainbow wing (6c41048d), the bank entrance and street elevations (a379f3dc and fcd62fbc), the dark sloping canopy at Taco Bell (3ed47ce3), and the red fascia and roof lantern of The Oaks (b6bade91 and June 2025 view 0a8c5d1e). Additional photo references are [Heritage New Zealand, James Smith Ltd](https://www.heritage.org.nz/list-details/5379/Listing) and [WCC, BNZ Te Aro branch](https://wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/374-79-85-manners-st-79-cnr-cuba-st-bnz-building-te-aro-branch-1912-13-public-report-2015.ashx).
+
+The Lower Cuba survey frame puts the junction near (0,150.4). The detailed Wellington polygons give the diagonal street edges. The 2025 DSM sampled on a 2 by 3 m grid against the 4.5 m junction datum gives the following approximate roof heights.
+
+| Street frontage | Roof above junction |
+| --- | --- |
+| James Smiths | 20–21 m, rainbow extension 12 m |
+| BNZ | 17–18 m cornice, 22–23 m upper roof |
+| Taco Bell shops | 7–9 m |
+| The Oaks | 8 m, central lantern 12 m |
+
+The stepped parapets, lettering, advertising and rear roofs are simplified. The model preserves the road network supplied by the map. Its westbound Manners bus corridor is incomplete west of Cuba.
+
+## Dixon Street and The Oaks forecourt
+
+The June 2025 views supplied at 73 and 79 Cuba (53cda98a and ddb7759f) give the sequence of shops, divided glass entry, stone beds, telephone kiosk, benches, striped umbrella and crossing. [WellingtonNZ's Rainbow Crossing photo](https://www.wellingtonnz.com/business/why-do-business-in-wellington) provides another view of the canopy. Storefronts follow the supplied images. The upper floors, canopy curvature, plantings and street furniture spacing are approximate.
+
+The Dixon node (47.4, 581.3) is at 6.01 m. In the Lower Cuba grid the centreline is near Z 213.7 m. The same 2025 DSM gives around 6–7 m above the road for the green optical shop and 12–13 m for the upper wall across the mall. The pedestrian surface follows a piecewise profile sampled from the game terrain. Colour strips are visual overlays only and leave the driving surface and road graph unchanged.
