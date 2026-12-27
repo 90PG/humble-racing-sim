@@ -36,7 +36,7 @@ test('two-wheel keys bypass car smoothing while sticks, cars and aircraft retain
 });
 
 for(const bicycle of [true,false])for(const cameraMode of [0,1]){
-  test(`${bicycle?'MTB':'motorcycle'} camera ${cameraMode} looks into turns, stabilizes in air and releases on orbit`,()=>{
+  test(`${bicycle?'MTB':'motorcycle'} camera ${cameraMode} handles lean, landing and orbit`,()=>{
     const camera=new T.PerspectiveCamera(65,1.6,.1,1000);
     const car={spec:{bike:{},bicycle},position:new T.Vector3(),yaw:0,roll:-.7,pitch:0,
       yawRate:.85,speed:10,rb:{travel:[.1,.1],targetRoll:-.65,v:[0,0,10]},
@@ -46,10 +46,20 @@ for(const bicycle of [true,false])for(const cameraMode of [0,1]){
     const view=()=>camera.getWorldDirection(new T.Vector3());
     const advance=n=>{for(let i=0;i<n;i++)updateCamera(1/60)};
     advance(60);
-    assert.ok(view().x>.07&&view().x<.28);
+    assert.ok(bicycle?view().x>.07&&view().x<.28:Math.abs(view().x)<1e-6);
     const level=camera.position.y;
     const bank=()=>new T.Vector3(1,0,0).applyQuaternion(camera.quaternion).y;
-    assert.ok(Math.abs(bank())>.03&&Math.abs(bank())<.16);
+    if(bicycle)assert.ok(Math.abs(bank())>.03&&Math.abs(bank())<.16);
+    else for(let i=0;i<60;i++){
+      const sign=i%2?1:-1;
+      car.roll=car.rb.targetRoll=sign*.7;
+      car.root.rotation.z=car.roll;
+      car.yawRate=-sign;
+      car.lateral=sign*2;
+      car.rb.bodyX=sign;
+      advance(1);
+      assert.ok(Math.abs(bank())<1e-6&&Math.abs(view().x)<1e-6&&Math.abs(camera.position.x)<1e-6);
+    }
     car.rb.travel.fill(0);car.rb.v[1]=-7;
     advance(60);
     assert.ok(Math.abs(view().x)<.003&&Math.abs(bank())<.002);
@@ -87,8 +97,8 @@ test('real keyboard and chase camera follow consecutive opposite bends across th
       if(previous)assert.ok(previous.angleTo(dir)<.09,id+' continuous view');
       previous=dir;
       const look=dir.x*Math.cos(car.yaw)-dir.z*Math.sin(car.yaw);
-      if(i===47)assert.ok(look>0,id+' sees left bend');
-      if(i===95)assert.ok(look<0,id+' sees right bend');
+      if(id==='mtb'&&i===47)assert.ok(look>0,id+' sees left bend');
+      if(id==='mtb'&&i===95)assert.ok(look<0,id+' sees right bend');
     }
   }
 });
@@ -155,7 +165,7 @@ test('manual A/S to D correction under braking stays controllable without rider 
 import {bindThree} from '../src/js/presentation/three-renderer/three-context.mjs';
 import {buildDriver} from '../src/js/presentation/three-renderer/car-driver.mjs';
 
-test('first person camera follows the simulated helmet and not the raw stick',()=>{
+test('motorcycle camera follows rider tuck while staying centered',()=>{
   bindThree(T);
   const spec=new GameContext().simulation.CAR_SPECS.r1;
   const driver=buildDriver(new T.Group(),{},spec,new T.MeshStandardMaterial());
@@ -171,8 +181,10 @@ test('first person camera follows the simulated helmet and not the raw stick',()
   car.rb.bodyX=.75;car.rb.bodyY=.8;
   frame();
   const delta=camera.position.clone().sub(start);
-  assert.ok(delta.x>.1&&delta.y<-.05&&delta.z>.05);
-  assert.ok(driver.joints.head.clone().sub(head).distanceTo(delta)<1e-6);
+  assert.ok(Math.abs(delta.x)<1e-6&&delta.y<-.05&&delta.z>.05);
+  const movement=driver.joints.head.clone().sub(head);
+  assert.ok(movement.x>.1);
+  assert.ok(movement.setX(0).distanceTo(delta)<1e-6);
   car.rb.bodyX=car.rb.bodyY=0;
   frame();
   assert.ok(driver.joints.head.distanceTo(head)<1e-6);
