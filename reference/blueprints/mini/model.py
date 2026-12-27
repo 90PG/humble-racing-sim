@@ -4,6 +4,7 @@ import math
 import sys
 from collections import Counter
 from pathlib import Path
+from runpy import run_path
 
 import bpy
 from mathutils import Vector, geometry
@@ -14,7 +15,7 @@ data = json.loads((out / 'sections.json').read_text())
 calibration = json.loads((root / 'mini/calibration.json').read_text())
 colors = dict(paint='b71c28', trim='212832', roof='fff5ed', hardtop='fff5ed', frame='11151b', glass='34495b',
               head='ffffff', tail='e32032', grille='0b1016', metal='acb4bc', wing='fff5ed',
-              housing='fff5ed', mirror='667785', fog='f1f4ee')
+              housing='fff5ed', mirror='667785', fog='f1f4ee', red='cf1123', surround='adb6bc')
 
 
 def planes(code):
@@ -404,56 +405,39 @@ def build(code, profile, parts):
         band('metal',end,[(350,527,541)],14)
         band('metal',end,[(315,575,590)],14)
         band('grille',end,[(288,238,381),(408,282,374)])
-    elif last:
-        # The F56 grille joins the upper and lower apertures at the ledge.
-        band('metal',end,[(343,557,713),crease_row(557,692),(519,557,599)],7)
-        band('grille',end,[(336,556,695),crease_row(556,674),(498,556,591,493)],15)
-        band('metal',end,[(331,407,552),(414,412,552),(520,475,552)],5)
-        band('grille',end,[(327,425,552),(414,431,552),(498,481,552)],13)
-        # Close the grille across the step between the bonnet and the bumper.
-        def bridge(x):
-            a,_,c = end(x,552,13)
-            return a,.554,c
-        for x0,x1 in ((-414,414),(414,498)):
-            face('grille',end(x0,552,13),end(x1,552,13),bridge(x1),bridge(x0),both=x0>0)
-            face('grille',bridge(x0),bridge(x1),end(x1,556,15),end(x0,556,15),both=x0>0)
-        band('metal',end,[(414,519,546)],19)
-        band('grille',end,[(414,247,371),(496,304,368)])
-    else:
+    elif not last:
         band('metal',end,[(236,557,723),crease_row(557,680),(493,557,593)],7)
         band('grille',end,[(233,571,705),crease_row(571,659),(476,571,586)],15)
         band('metal',end,[(282,257,282),(406,275,297)],4)
         band('grille',end,[(282,267,411),(407,283,411),(457,339,404)],8)
 
-    # Low, forward-facing bonnet intake. Taper both cheeks down to the hood.
-    w,z,rise,run = choose((.215,1.504,.048,.294),(.207,1.664,.044,.293),(.188,1.634,.044,.245))
-    z1,y1 = valley[2],low
-    y2,d = (cross[1],nose['z']-cross[2]) if first else (sy,nose['z']-cowl_tip[2])
-    def hood(z):
-        if z<z1:
-            return centre[1]+(y1-centre[1])*(z-centre[2])/(z1-centre[2])
-        return y1+(y2-y1)*(z-z1)/(nose['z']-d-z1)
-    foot = (w+.036,hood(z)-.006,z)
-    lip = (w,hood(z)+rise,z-.027)
-    root_edge = (w*.72,hood(z-run)-.003,z-run)
-    face('paint',flip(lip),lip,root_edge,flip(root_edge))
-    face('paint',foot,root_edge,lip,both=True)
-    face('trim',flip(foot),foot,lip,flip(lip))
-    face('paint',flip(foot),flip(root_edge),root_edge,foot)
-
-    # Round lower lamps, a separate material so they do not move the main beams.
-    x,y,r = choose((584,354,42),(617,375,51),(645,408,58))
-    face('fog',*[end(x+r*math.cos(i*math.pi/4),y+r*math.sin(i*math.pi/4),9) for i in range(8)],both=True)
-    plate = choose(720,765,773)
-    band('grille',back,[(236,plate-63,plate+63)])
-    band('metal',back,[(268,plate+67,plate+94)],8)
-    if first:
-        band('grille',back,[(130,305,333),(318,239,333),(558,239,333),(619,279,324)])
-    elif last:
-        band('grille',back,[(135,307,401),(337,221,401),(625,228,411),(682,305,388)])
-    else:
-        band('grille',back,[(115,319,454),(336,342,454),(587,342,454),(648,376,436)])
     if not last:
+        # Low, forward-facing bonnet intake. Taper both cheeks down to the hood.
+        w,z,rise,run = choose((.215,1.504,.048,.294),(.207,1.664,.044,.293),(.188,1.634,.044,.245))
+        z1,y1 = valley[2],low
+        y2,d = (cross[1],nose['z']-cross[2]) if first else (sy,nose['z']-cowl_tip[2])
+        def hood(z):
+            if z<z1:
+                return centre[1]+(y1-centre[1])*(z-centre[2])/(z1-centre[2])
+            return y1+(y2-y1)*(z-z1)/(nose['z']-d-z1)
+        foot = (w+.036,hood(z)-.006,z)
+        lip = (w,hood(z)+rise,z-.027)
+        root_edge = (w*.72,hood(z-run)-.003,z-run)
+        face('paint',flip(lip),lip,root_edge,flip(root_edge))
+        face('paint',foot,root_edge,lip,both=True)
+        face('trim',flip(foot),foot,lip,flip(lip))
+        face('paint',flip(foot),flip(root_edge),root_edge,foot)
+
+        # Round lower lamps, a separate material so they do not move the main beams.
+        x,y,r = choose((584,354,42),(617,375,51),(645,408,58))
+        face('fog',*[end(x+r*math.cos(i*math.pi/4),y+r*math.sin(i*math.pi/4),9) for i in range(8)],both=True)
+        plate = 720 if first else 765
+        band('grille',back,[(236,plate-63,plate+63)])
+        band('metal',back,[(268,plate+67,plate+94)],8)
+        if first:
+            band('grille',back,[(130,305,333),(318,239,333),(558,239,333),(619,279,324)])
+        else:
+            band('grille',back,[(115,319,454),(336,342,454),(587,342,454),(648,376,436)])
         low = round(profile['sill']*1000)
         flat_mm = round(profile['rearProfile']['curve'][0]*1000)
         for left,right in ((132,flat_mm),(flat_mm,round(body[0][1]*1000))):
@@ -461,18 +445,18 @@ def build(code, profile, parts):
         # Fine dark lip along the front valance, stepped at each flat.
         h = round(profile['frontSill']*1000)
         band('grille',end,[(round(x*1000),h,h+choose(38,42,38)) for x,_ in nose['bumper'][:3]],4)
-    # The short wing follows the contrasting roof. The root overlaps the
-    # header, leaving the whole roof and backlight intact when removed.
-    za,ya = profile['roofline'][-2]
-    span,chord = choose((.505,.172),(.575,.225),(.616,.237))
-    if first:
-        ya -= .038
-    tip = ya+choose(.041,.061,.07)
-    points = [(span,ya-.023,za+.051),(span,ya+.017,za+.051),
-              (span-.041,tip,za-chord),(span-.041,tip-.025,za-chord)]
-    for p,q in zip(points,points[1:]+points[:1]):
-        face('wing',flip(p),p,q,flip(q))
-    face('wing',*points[::-1],both=True)
+        # The short wing follows the contrasting roof. The root overlaps the
+        # header, leaving the whole roof and backlight intact when removed.
+        za,ya = profile['roofline'][-2]
+        span,chord = (.505,.172) if first else (.575,.225)
+        if first:
+            ya -= .038
+        tip = ya+(.041 if first else .061)
+        points = [(span,ya-.023,za+.051),(span,ya+.017,za+.051),
+                  (span-.041,tip,za-chord),(span-.041,tip-.025,za-chord)]
+        for p,q in zip(points,points[1:]+points[:1]):
+            face('wing',flip(p),p,q,flip(q))
+        face('wing',*points[::-1],both=True)
 
     # Six-sided mirror backs, coloured caps and a closed triangular stalk.
     x,y,z = choose((.881,.955,.395),(.879,.989,.405),(.879,.998,.404))
@@ -488,7 +472,11 @@ def build(code, profile, parts):
         if k!=j:
             face('housing',rim[i],cap[j],cap[k],both=True)
     face('housing',*cap[::-1],both=True)
-    base = [(xf-.04,y-.063,z-.027),(xf-.04,y-.063,z+.085),(xf-.04,y+.021,z+.046)]
+    if last:
+        # Attach to the door reveal below the edge of the single side pane.
+        base = [(.707,.914,z-.027),(.707,.962,z+.046),(.707,.914,z+.085)]
+    else:
+        base = [(xf-.04,y-.063,z-.027),(xf-.04,y-.063,z+.085),(xf-.04,y+.021,z+.046)]
     for i in range(3):
         face('trim',point(-.024,-.016,.008),base[i],base[(i+1)%3],both=True)
     face('trim',*base[::-1],both=True)
@@ -670,9 +658,12 @@ def build(code, profile, parts):
             if hit is not None:
                 depth.append(hit.x)
         return max(depth)+.006,y,z
-    for tag,z,y,w,h in [('metal',choose(-.38,-.395,-.394),choose(.821,.834,.837),.098,.017),
-                        ('grille',choose(.756,.793,.777),choose(.781,.795,.804),.092,.027)]:
-        face(tag,flank(y-h,z+w),flank(y-h,z-w),flank(y+h,z-w+.018),flank(y+h,z+w),both=True)
+    def side_trim():
+        for tag,z,y,w,h in [('metal',choose(-.38,-.395,-.394),choose(.821,.834,.837),.098,.017),
+                            ('grille',choose(.756,.793,.777),choose(.781,.795,.804),.092,.027)]:
+            face(tag,flank(y-h,z+w),flank(y-h,z-w),flank(y+h,z-w+.018),flank(y+h,z+w),both=True)
+    if not last:
+        side_trim()
 
     # The wheel opening and the lamp share the outside panel. Re-cut its
     # interior diagonals in lens coordinates after the shoulder has moved.
@@ -787,8 +778,14 @@ def build(code, profile, parts):
         return x,y,z
     faces = [(g,tuple(lower_return(p) for p in t)) for g,t in faces]
 
+    if last:
+        # Build the F56 from its own roof, lens and bumper sections.
+        f56 = run_path(str(root / 'mini/f56.py'))
+        f56['reshape'](faces,profile,face)
+        side_trim()
+
     # Closed housing, glass, scoop, painted shell, arches, roof and wing.
-    shell = {'paint','trim','roof','hardtop','glass','head','tail','wing','frame','mirror','housing'}
+    shell = {'paint','trim','roof','hardtop','glass','head','tail','wing','frame','mirror','housing','surround'}
     edges = Counter((p,q) for tag,tri in faces if tag in shell for p,q in zip(tri,tri[1:]+tri[:1]))
     open_edges = [e for e in edges if edges[e]!=1 or edges[e[::-1]]!=1]
     assert not open_edges, (code,len(open_edges),open_edges[:4])
@@ -821,11 +818,13 @@ def build(code, profile, parts):
             rgb='21242a'
         mat.diffuse_color = [pow(v/255,2.2) for v in bytes.fromhex(rgb)]+[1]
         mesh.materials.append(mat)
-    result = dict(xyz=[round(t*1000,3) for v in mesh.vertices for t in (v.co.x,v.co.z,-v.co.y)])
     for poly,tag in zip(mesh.polygons,groups):
         poly.material_index = list(colors).index(tag)
         assert poly.area>1e-10,(code,tag,poly.index,faces[poly.index])
-        result.setdefault(tag,[]).extend(poly.vertices)
+    triangles = f56['finish'](mesh,shell) if last else zip(groups,polys)
+    result = dict(xyz=[round(t*1000,3) for v in mesh.vertices for t in (v.co.x,v.co.z,-v.co.y)])
+    for tag,indices in triangles:
+        result.setdefault(tag,[]).extend(indices)
     if first:
         profile["sideGlass"][1:3] = [[.314,1.31],[-1.19,1.316]]
         profile["cabin"][1][1] = .553
@@ -835,7 +834,8 @@ def build(code, profile, parts):
             profile["roofline"][i][1] = round(profile["roofline"][i][1]-drop,3)
     record = {key:profile[key] for key in ('sill','body','cabin','roofline','sideGlass')}
     record['mesh'] = result
-    print(code,len(polys),Counter(groups))
+    counts = {tag:len(idx)//3 for tag,idx in result.items() if tag!="xyz"}
+    print(code,sum(counts.values()),counts)
     export_module(code,record)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/(code+'.blend')),check_existing=False)
 

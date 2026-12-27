@@ -147,7 +147,7 @@ try{
     const {shell,wheelsGroup,factoryWing}=makeCar(id,true).models[id];
     const count=node=>(node.geometry.index??node.geometry.attributes.position).count/3;
     const total=shell.children.reduce((n,o)=>n+count(o),0);
-    assert.equal(total,id==='r56'?800:798);
+    assert.equal(total,{r53:798,r56:800,f56:1214}[id]);
     const scene=new T.Scene();
     scene.add(shell,wheelsGroup);
     shell.visible=wheelsGroup.visible=true;

@@ -70,5 +70,5 @@ MINI Countryman JCW ALL4（F60，2019） | `f60jcw` | 双边双出 | 750
 本田 Accord Euro-R（CL7，2006） | `cl7` | 双边双出 | 740
 MINI Cooper S（R53，2004） | `r53` | 中置双出 | 798
 MINI Cooper S（R56，2010） | `r56` | 中置双出 | 800
-MINI Cooper S（F56，2014） | `f56` | 中置双出 | 798
+MINI Cooper S（F56，2014） | `f56` | 中置双出 | 1214
 宝马 X6 M Competition（F96 LCI，2023） | `x6mf96` | 双边四出 | 1004

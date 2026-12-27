@@ -65,7 +65,12 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
   <nav class="modes" aria-label="检查视角">
     <button data-view="all">四视叠图</button><button data-view="front">正视</button>
     <button data-view="side">侧视</button><button data-view="rear">后视</button><button data-view="top">俯视</button>
-    <button data-view="bonnet">机盖修改前后</button><button data-view="photos">实车对照</button>
+    <button data-view="contours" data-f56 hidden>轮廓对比</button>
+    <button data-view="bonnet" id="bonnet">机盖修改前后</button>
+    <button data-view="camera-comparison" data-f56 hidden>车尾修改前后</button>
+    <button data-view="garage" data-f56 hidden>拆翼</button>
+    <button data-view="cleanup" data-f56 hidden>减面线框</button>
+    <button data-view="photos">实车对照</button>
     <button data-view="views">前后斜视</button><button data-view="generations">三代同看</button>
   </nav>
   <div id="controls" class="bar">
@@ -100,13 +105,20 @@ const el=id=>document.getElementById(id);
 const info={
  r53:[2004,'3655 × 1688 × 1416',2467,798,'#b71c28','原厂手册三门共用示意图用于核对车顶和灯罩，俯视用 BMW R53 Cooper S 图纸。包围和排气请看原 S 版四视图。','侧视、俯视已切回早期低分辨率线稿，细线约合 13–14 毫米。'],
  r56:[2010,'3714 × 1683 × 1407',2467,800,'#1476b7','采用改款前的三门 Cooper S 原厂四视图，车尾按灯罩与漆面的交界取线。'],
- f56:[2014,'3850 × 1727 × 1414',2495,798,'#b56808','正后视用 Cooper S 线稿，侧视和俯视用 BMW 同代三门图。S 版的前后杠伸出量不同。','侧视已切换为 Cooper S。俯视仍用 BMW 三门图，原预览的俯视宽长比有偏差。']
+ f56:[2014,'3850 × 1727 × 1414',2495,1214,'#b56808','正后视用 Cooper S 线稿，侧视和俯视用 BMW 同代三门图。S 版的前后杠伸出量不同。','侧视已切换为 Cooper S。俯视仍用 BMW 三门图，原预览的俯视宽长比有偏差。']
 };
 const notes={
  bonnet:'左为首次反馈时的版本，右为本次返修。对照机盖两侧灯座的高度、中间下沉的折面和进气口。',
  photos:'左为实车，右为游戏装配。按轮心、车顶和灯位估计相机，照片的颜色、轮圈和选装件可能不同。',
  views:'从两侧斜视、正面和车尾检查灯罩与车身的衔接，斜视图使用不同光照方向。',
  generations:'从上到下为 R53、R56、F56。三车使用相同焦距和比例，右列为接近水平的侧视。'
+};
+const f56Notes={
+ bonnet:'左为重建前，右为减面后的原厂装配。上排看机盖和前翼子板的转折，下排看格栅、灯座与下进气口。',
+ 'camera-comparison':'按最初截图估算后方视角。两版使用相同车漆、光照和机位，留意后窗向上收窄的幅度和尾门下缘的台阶。',
+ garage:'车库实装截图。左侧为原厂短翼，右侧拆下短翼，车身减少 28 个三角面。两侧机位相同，可对照车顶与后窗的接缝。',
+ contours:'橙线为重建前，青线为减面后。外轮廓取自游戏装配，窗沿、灯罩和主要开口取自网格边界。前后视按车宽、侧视按轴距对齐。',
+ cleanup:'左为重建初版，右为减面后的游戏网格。车身三角面从 1,496 个减至 1,214 个。包括双尾管及其开孔，轮组与驾驶员另计。'
 };
 const frames={all:[0,0,1220,744],front:[0,0,450,330],rear:[0,372,450,330],side:[450,0,770,330],top:[450,330,770,414]};
 let id='r53',mode='all';
@@ -124,6 +136,12 @@ function opacity(){
 }
 function refresh(){
  const [year,size,wheelbase,faces,color,note,other]=info[id];
+ const f56=id==='f56';
+ for(const b of document.querySelectorAll('[data-f56]')){
+   b.hidden=!f56;
+   if(b.hidden&&mode===b.dataset.view)mode='all';
+ }
+ el('bonnet').textContent=f56?'车头修改前后':'机盖修改前后';
  el('error').hidden=true;
  document.documentElement.style.setProperty('--accent',color);
  el('code').textContent=id.toUpperCase();
@@ -146,9 +164,10 @@ function refresh(){
    el('lamps').src=file('lamps');
    opacity();
  }else{
-   el('single').src=el('open').href=file(mode);
+   const name=f56&&mode==='bonnet'?'front-comparison':f56&&mode==='generations'?'fleet':mode;
+   el('single').src=el('open').href=file(name);
  }
- el('caption').textContent=notes[mode]||(layer==='sport'?'正后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。':layer==='cooper'?other:note);
+ el('caption').textContent=(f56&&f56Notes[mode])||notes[mode]||(layer==='sport'?'正后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。':layer==='cooper'?other:note);
  el('roofDetail').hidden=id!=='r53';
  el('original').href=file('first-review');
  el('compare').href=file(layer==='sport'?'sport-overlay':layer==='cooper'?'cooper-s':'comparison');
