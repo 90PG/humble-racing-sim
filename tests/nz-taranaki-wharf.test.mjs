@@ -293,8 +293,9 @@ test('Queens Wharf replaces five blocks and leaves clearance below the sails',()
   }
 });
 
-test('Northern Queens Wharf and Kumutoto replace twelve footprints without obstructing quay traffic',()=>{
-  const anchors=[[159,-328],[186,-393],[207,-320],[223,-379],[139,-229],[159,-137],[302,-263],
+test('Northern Queens Wharf and Kumutoto replace nineteen footprints without obstructing quay traffic',()=>{
+  const anchors=[[139,-413],[180,-550],[196,-636],[247,-639],[242,-701],[292,-688],[422,-724],
+    [159,-328],[186,-393],[207,-320],[223,-379],[139,-229],[159,-137],[302,-263],
     [215,-466],[226,-435],[284,-574],[340,-664],[276,-522]];
   const scene=new T.Group(),north=anchors.map(([x,z])=>{
     assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
@@ -302,7 +303,7 @@ test('Northern Queens Wharf and Kumutoto replace twelve footprints without obstr
     assert.equal(owners.length,1);
     return owners[0];
   });
-  build({root:scene,shops:north,terrain:()=>1.8,toWorld:(x,z)=>({x,z,yaw:0})});
+  build({root:scene,shops:[...new Set(north)],terrain:()=>1.8,toWorld:(x,z)=>({x,z,yaw:0})});
   scene.updateMatrixWorld(true);
   const v=new T.Vector3(),near=new T.Vector3();
   for(const site of north){
@@ -310,7 +311,7 @@ test('Northern Queens Wharf and Kumutoto replace twelve footprints without obstr
     const pos=mesh.geometry.attributes.position;
     assert.ok(pos.array.every(Number.isFinite),site.n);
     for(const [,name,width,,,,,p] of map.roads){
-      if(!['Customhouse Quay','Lady Elizabeth Lane','Jervois Quay','Waterloo Quay','Whitmore Street'].includes(map.names[name]))continue;
+      if(!['Customhouse Quay','Lady Elizabeth Lane','Jervois Quay','Waterloo Quay','Whitmore Street','Featherston Street','Bunny Street','Ballance Street','Johnston Street','Waring Taylor Street'].includes(map.names[name]))continue;
       for(let i=4;i<p.length;i+=4){
         const lane=new T.Line3(new T.Vector3(p[i-4],0,p[i-3]),new T.Vector3(p[i],0,p[i+1]));
         lane.closestPointToPoint(mesh.position,true,near);

@@ -6674,6 +6674,93 @@ function queensFoxglove(add,box){
   box(21.89,1.06,0,.08,.08,32,steel);
 }
 
+// City side of the quays. Plans run from the left to right of each outward
+// facing elevation. Keep the diagonal street boundaries and the hotel courtyard.
+function quayElevation(add,plan,base,top,levels,glass,trim,pitch,band){
+  wellingtonFootprint(add,plan,base,top,glass);
+  wellingtonFootprint(add,plan,top,top+.32,trim);
+  plan.forEach(([x,z],i)=>{
+    const [a,b]=plan[(i+1)%plan.length],angle=Math.atan2(z-b,a-x);
+    const w=Math.hypot(a-x,b-z),n=Math.ceil(w/pitch);
+    const strip=(u,y,width,h,d,color)=>add(new T.BoxGeometry(width,h,d).rotateY(angle),
+      color,x+u*Math.cos(angle),y,z-u*Math.sin(angle));
+    for(let j=1;j<=levels;j++)strip(w/2,base+j*(top-base)/levels-band/2,w,band,.38,trim);
+    for(let j=0;j<n;j++)strip(j*w/n,(top+base)/2,pitch>4?.58:.14,top-base,.52,trim);
+  });
+}
+
+function quayRydges(add,box){
+  const cream=0xe2dfd3,slate=0x434953;
+  quayElevation(add,[[-11,24],[5,36],[11,36],[11,-34],[-11,-34]],-2,13,4,0x314758,slate,5,1.35);
+  box(-12,4,5,3,.35,18,cream);
+  box(-11.28,2,5,.34,4,11,0x678394);
+  for(const z of [-3,2,8,13])box(-13.22,1,z,.22,6,.22,0xbea477);
+  box(0,33,0,16,40,56,0x435e70);
+  // Angled room windows and projecting precast fins on both long elevations.
+  for(const s of [-1,1]){
+    for(let i=0;i<14;i++){
+      const z=-26+4*i;
+      add(new T.BoxGeometry(.22,39.8,4.06).rotateY(.18*s),i%2?0x587888:0x506f82,s*8.4,33,z);
+      box(s*8.55,33,z+2,1.36,40,.28,cream);
+    }
+    box(0,33,s*28,16.2,40,.4,0xaaa99f);
+    box(0,33,s*28.24,5,40,.15,0x354856);
+  }
+  for(let i=1;i<=13;i++)box(0,12.6+i*40/13,0,17.8,.78,56.7,cream);
+  box(0,54.2,0,18.3,2.4,57,slate);
+  box(0,56,0,12,1.2,29,0x858a89);
+}
+
+function quayDeloitte(add,box){
+  const {beam}=queensKit(add,box);
+  box(0,1,0,25,7,46,0x243643);
+  box(0,4.4,0,29,.38,50,0xb3bdc3);
+  box(0,24,0,28,39,50,0x38668a);
+  for(const s of [-1,1]){
+    for(let i=-24;i<=24;i+=2)box(14*s,24,i,.18,39,.08,0x254563);
+    for(let i=-12;i<=12;i+=2)box(i,24,25*s,.08,39,.18,0x254563);
+    for(let i=-21;i<=21;i+=7)box(13.1*s,1,i,.7,7,.7,0xaebbc2);
+    for(const k of [-1,1]){
+      beam([14.2*s,5,25*k],[14.2*s,43.5,0],.18,0x172f49);
+      beam([14.2*s,43.5,25*k],[14.2*s,5,0],.18,0x172f49);
+      beam([14*k,5,25.2*s],[-14*k,43.5,25.2*s],.18,0x172f49);
+    }
+  }
+  for(let y=8.4;y<44;y+=3.9)box(0,y,0,28.22,.13,50.22,0x2c506a);
+  box(0,43.8,0,28.5,.6,50.5,0x9daab1);
+  box(0,45,0,16,2,27,0x596775);
+}
+
+function quayWaterloo(add,box){
+  const plan=[[-11,39],[11,39],[11,-34],[-11,-34]];
+  quayElevation(add,plan,-2,15,4,0x354855,0xaaa59b,5,1.65);
+  box(0,15.5,2,15,1,64,0x777e82);
+  for(let i=-24;i<=24;i+=12)box(0,16.6,i,6,1.2,7,0xc3c6c1);
+}
+
+function quayBunny(add,box){
+  const plan=[[-35,30],[-19,38],[-6,10],[24,31],[48,1],[1,-35],[-9,-25]];
+  quayElevation(add,plan,-2,22,6,0x405361,0xd1cbbd,4,1.65);
+  quayElevation(add,[[-32,29],[-19,35],[-3,2],[24,22],[40,1],[0,-29]],22.3,46,7,0x526a78,0xc4c2ba,3,.95);
+  box(3,47,-8,16,2,11,0x808988);
+}
+
+function quayWhitmore(add,box){
+  const plan=[[-26,10],[12,26],[17,26],[20,18],[-7,-28],[-12,-28],[-26,6]];
+  quayElevation(add,plan,-2,13,4,0x334556,0x353e49,6,1.6);
+  quayElevation(add,plan,13.3,42,8,0x547181,0xb3bab9,2.8,.93);
+  box(-5,43.5,3,13,2.5,15,0x777e87);
+}
+
+function quayBluebridge(add,box){
+  const navy=0x163d64;
+  quayElevation(add,[[-17,8],[17,8],[17,-8],[-17,-8]],-2,5,1,0x456579,navy,3,1.3);
+  box(0,5.5,0,35,.45,17,0xe6ebea);
+  box(0,3.45,-9,30,.24,3,0x30acbd);
+  for(let x=-14;x<=14;x+=7)box(x,1,-10,.22,5,.22,navy);
+  box(0,6.35,-8,16,2,.35,navy);
+}
+
 // North Kumutoto, the two office frontages and the warehouse at Waterloo Quay.
 function queensSiteNine(add,box){
   const {beam,white,steel}=queensKit(add,box);
@@ -8061,6 +8148,17 @@ const WELLINGTON_SHOPS=[
   {n:'Wellington Town Hall',x:109,z:316,yaw:-21,datumY:1.85,blocks:[[109,316]],model:wellingtonTownHall,
     signs:[{text:'T O W N   H A L L',x:0,y:15.86,z:32.17,w:9.4,h:.92,ink:0x675542}]},
   {n:'Te Ngākau Civic Square',x:100,z:260,datumY:3.45,blocks:[[129,244]],model:wellingtonCivicSquare},
+  {n:'Deloitte Wellington',x:139,z:-413,yaw:-22,blocks:[[139,-413]],model:quayDeloitte,
+    signs:[{text:'Deloitte.',x:0,y:41.6,z:-25.45,w:12,h:2.2,yaw:Math.PI,ink:0xffffff},
+      {text:'Deloitte.',x:14.42,y:41.6,z:16,w:12,h:2.2,yaw:Math.PI/2,ink:0xffffff}]},
+  {n:'Whitmore Street Corner',x:180,z:-550,blocks:[[180,-550]],model:quayWhitmore},
+  {n:'Rydges Wellington',x:196,z:-636,yaw:-22,blocks:[[196,-636]],model:quayRydges,
+    signs:[{text:'RYDGES',x:0,y:54.2,z:28.84,w:11,h:1.85,ink:0xffffff},
+      {text:'RYDGES',x:-9.3,y:54.2,z:18,w:10,h:1.8,yaw:-Math.PI/2,ink:0xffffff}]},
+  {n:'Waterloo Quay Frontage',x:247,z:-639,yaw:-33,blocks:[[247,-639]],model:quayWaterloo},
+  {n:'Bunny Street Corner',x:242,z:-701,blocks:[[242,-701],[292,-688]],model:quayBunny},
+  {n:'Bluebridge Ferry Terminal',x:422,z:-724,yaw:38,blocks:[[422,-724]],model:quayBluebridge,
+    signs:[{text:'bluebridge',x:0,y:6.35,z:-8.22,w:12,h:1.6,yaw:Math.PI,ink:0xffffff}]},
   {n:'North Kumutoto',x:250,z:-430,yaw:0,datumY:1.8,blocks:[[226,-435]],model:queensKumutoto},
   {n:'Kumutoto Site 9',x:215,z:-466,yaw:-22,blocks:[[215,-466]],model:queensSiteNine,
     signs:[{text:'BELL GULLY',x:0,y:17.69,z:29.31,w:8,h:1.04,paint:0x364954}]},

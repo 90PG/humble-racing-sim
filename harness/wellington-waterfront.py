@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 Server = runpy.run_path(str(ROOT / 'tests/nz-streets-web.py'))['Server']
 # Eye and target in Wellington city coordinates, heights above sea level.
 VIEWS = {
+    'queens-rydges': [142,5,-584,194,27,-638],
+    'queens-waterloo': [218,5,-535,243,16,-638],
+    'queens-deloitte': [197,5,-480,139,23,-413],
+    'queens-bluebridge': [394,9,-752,422,5,-724],
+    'queens-cityside': [265,250,-620,265,0,-621],
     'queens-shed21-north': [337,5,-726,347,9,-693],
     'queens-shed21-street': [320,5,-690,319,9,-650],
     'queens-eastbourne-pier': [311,28,-483,277,0,-505],
