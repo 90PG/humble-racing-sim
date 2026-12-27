@@ -32,7 +32,7 @@ function prepare(b){
     const dx=q.x-a.x,dz=q.y-a.y,length=Math.hypot(dx,dz);
     b.x0=Math.min(b.x0,x+a.x);b.x1=Math.max(b.x1,x+a.x);
     b.z0=Math.min(b.z0,z+a.y);b.z1=Math.max(b.z1,z+a.y);
-    if(length>.0001)b.edges.push({x:x+a.x,z:z+a.y,bx:x+q.x,bz:z+q.y,
+    if(length>.0001)b.edges.push({front:b.fronts?.[i],x:x+a.x,z:z+a.y,bx:x+q.x,bz:z+q.y,
       dx,dz,length,u:dx/length,v:dz/length});
   }
   return b;
@@ -115,18 +115,74 @@ function roof(b,T,emit){
   visit(tree);
 }
 
+// Use the solid-colour roof branch for trim, in the same indexed tile mesh.
+// All lengths are measured along the exposed span, not its bounding box.
+function shopTrim(b,e,a,c,lo,hi,depth,kind,pitch,pos,uv,style,rgb,idx,x0,z0){
+  const width=(c-a)*e.length;
+  if(width<1.2)return;
+  const pale=[187,170,138],steel=[36,49,59],stone=[126,117,99];
+  const trim=kind===1?steel:kind===2?pale:stone;
+  const fascia=[[10,29,28],[57,11,13],[12,19,30],[82,42,12],[17,37,51]][Math.floor(b.seed*5)%5];
+  const x=e.x+e.dx*a-x0,z=e.z+e.dz*a-z0;
+  function strip(left,right,base,height,inset,out,color){
+    const n=pos.length/3;
+    for(const d of [out,inset])for(const y of [base,base+height])for(const s of [left,right]){
+      pos.push(x+e.u*s-e.v*d,y,z+e.v*s+e.u*d);
+      uv.push(0,0);style.push(0,0);rgb.push(...color);
+    }
+    idx.push(n,n+1,n+2,n+2,n+1,n+3, n+2,n+3,n+6,n+6,n+3,n+7,
+      n+4,n+5,n,n,n+5,n+1, n+4,n,n+6,n+6,n,n+2, n+1,n+5,n+3,n+3,n+5,n+7);
+  }
+  if(hi===b.top&&hi-lo>.6){
+    strip(0,width,hi-.31,.31,0,.14,trim);
+    if(kind===2)strip(0,width,hi-.54,.09,0,.21,pale);
+  }
+  if(!depth||width<2.8)return;
+  const sill=b.y+Math.min(pitch-.13,(b.top-b.y)*.87);
+  if(lo>b.y+.2||hi<sill+.28||sill-b.y<2.5)return;
+  const bays=Math.max(1,Math.round(width/(kind===1?5.2:3.8)));
+  for(let i=0;i<=bays;i++){
+    const mid=.1+(width-.2)*i/bays;
+    strip(mid-.1,mid+.1,lo,sill-lo,0,.07,steel);
+  }
+  strip(0,width,sill,.26,0,depth,fascia);
+  if(depth>.45)strip(0,width,sill+.19,.06,depth,depth+.03,trim);
+  // Recessed-looking double doors, transom and a pair of brass pulls.
+  if(width>5&&depth>.45){
+    const center=width*(b.seed<.5?.5:bays-.5)/bays;
+    const base=b.y-.06;
+    strip(center-.91,center+.91,base,2.58,0,.09,steel);
+    strip(center-.8,center+.8,base+.12,2.31,.09,.11,[5,12,17]);
+    strip(center-.04,center+.04,base+.12,2.31,.11,.14,steel);
+    strip(center-.22,center+.22,base+1,.075,.14,.19,[166,107,46]);
+  }
+  if(kind===1&&hi-sill>7){
+    for(let i=0;i<=bays;i++){
+      const mid=.12+(width-.24)*i/bays;
+      strip(mid-.09,mid+.09,sill+.26,hi-sill-.57,0,.11,steel);
+    }
+  }else if(kind===2&&hi-sill>3){
+    strip(0,width,sill+.27,.12,0,.16,pale);
+  }
+}
+
 export function geometry(T,chunk){
   const {x0,z0,rows}=chunk;
   const pos=[],uv=[],style=[],rgb=[],idx=[];
   for(const b of rows){
     const {top,y,seed,wall,tint}=b,h=top-y;
-    const bayPitch=2.75+seed*1.45,floorPitch=3.0+(seed*13.7%1)*1.15;
+    const kind=!b.precinct?0:h>=24||b.precinct==='quay'&&h>15?1:
+      b.precinct==='cuba'||b.precinct==='manners'||b.precinct==='courtenay'&&seed<.65?2:3;
+    const bayPitch=kind===1?2.8:kind===2?3.6:2.75+seed*1.45;
+    const floorPitch=kind?3.65:3.0+(seed*13.7%1)*1.15;
     const floors=Math.max(1,Math.round(h/floorPitch));
-    // Zero floors denotes a roof. Keep UVs full precision on long walls.
+    // Upper byte of the floor attribute selects the commercial facade.
+    // Zero remains reserved for solid trim and roof colours.
+
     const variant=Math.round(seed*65535);
     const vertex=(x,height,z,u,v,roof)=>{
       const color=roof?tint:wall;
-      pos.push(x-x0,height,z-z0);uv.push(u,v);style.push(variant,roof?0:floors);
+      pos.push(x-x0,height,z-z0);uv.push(u,v);style.push(variant,roof?0:floors+kind*256);
       rgb.push(Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255));
     };
     for(const e of b.edges)spans(b,e,(a,c,lo,hi)=>{
@@ -134,6 +190,7 @@ export function geometry(T,chunk){
       const v=(f,H)=>vertex(e.x+e.dx*f,H,e.z+e.dz*f,f*bays,(H-y)*floors/h,0);
       v(a,lo);v(c,lo);v(a,hi);v(c,hi);
       idx.push(n,n+1,n+2,n+2,n+1,n+3);
+      if(kind)shopTrim(b,e,a,c,lo,hi,e.front,kind,h/floors,pos,uv,style,rgb,idx,x0,z0);
     });
     roof(b,T,(ring,holes)=>{
       const n=pos.length/3;

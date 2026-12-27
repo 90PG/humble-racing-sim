@@ -398,7 +398,7 @@ function submitBuildings(chunk){
     x:b.x,z:b.z,top:b.top,bottom:b.bottom,points:b.points,edges:b.edges,
     order:b.order,chunk:{x0:b.chunk.x0,z0:b.chunk.z0,seq:b.chunk.seq}
   });
-  const rows=chunk.rows.map(b=>({...snapshot(b),y:b.y,wall:b.wall,tint:b.tint,seed:b.seed,
+  const rows=chunk.rows.map(b=>({...snapshot(b),y:b.y,wall:b.wall,tint:b.tint,seed:b.seed,precinct:b.precinct,fronts:b.fronts,
     neighbours:new Set(Array.from(b.neighbours,snapshot))}));
   return tileWorkerPool().run({buildings:{x0:chunk.x0,z0:chunk.z0,rows}});
 }

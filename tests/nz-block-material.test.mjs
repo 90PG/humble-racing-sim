@@ -94,3 +94,34 @@ test('outline buildings vary bay and storey pitch without moving walls or breaki
   const a=build(.42),b=build(.42);
   assert.deepEqual(Array.from(a.attributes.facade.array),Array.from(b.attributes.facade.array));
 });
+
+import {wellingtonPrecinct,shopFronts} from '../src/js/world/wellington-commercial.mjs';
+
+test('Wellington shopping precincts agree in local and national coordinates',()=>{
+  for(const [x,z,name] of [[0,-300,'quay'],[-150,400,'willis'],[0,700,'cuba'],
+      [55,420,'manners'],[420,700,'courtenay'],[160,340,'wakefield'],[480,420,null],[-700,300,null]]){
+    assert.equal(wellingtonPrecinct(x,z,false),name);
+    assert.equal(wellingtonPrecinct(165290.54+.99735*x-.04841*z,-21880.36+.04845*x+1.00125*z,true),name);
+  }
+});
+
+test('shopfronts follow exposed walls and stop short of the carriageway',()=>{
+  const points=[[-6,-5],[-6,5],[6,5],[6,-5]].map(([x,z])=>new T.Vector2(x,z));
+  const fronts=shopFronts(0,0,points,[{p:{x:0,z:10},w:7}]);
+  assert.deepEqual(fronts,[0,1.05,0,0]);
+  const wall=new T.Color(0xcccccc);
+  const block={points,fronts,x:0,z:0,y:0,bottom:-1,top:11,seed:.4,wall,tint:wall,precinct:'cuba'};
+  let mesh;
+  const world=nzBuildings(T);
+  world.attach(0,0,[block],g=>mesh=g);
+  mesh.computeBoundingBox();
+  assert.ok(mesh.boundingBox.max.z>6&&mesh.boundingBox.max.z<6.5);
+  assert.ok(mesh.boundingBox.min.z> -5.3);
+  assert.ok(mesh.attributes.position.array.every(Number.isFinite));
+  const detach=world.attach(0,10,[{...block,z:10,fronts:[]}],()=>{});
+  mesh.computeBoundingBox();
+  assert.ok(mesh.boundingBox.max.z<5.3);
+  detach();
+  mesh.computeBoundingBox();
+  assert.ok(mesh.boundingBox.max.z>6);
+});

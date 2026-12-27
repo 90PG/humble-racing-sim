@@ -1578,8 +1578,11 @@ const KELBURN_HOMES=[
   [164482.5,-21420], // 292976827
   [164433.7,-21334.5], // 1010943998
 ];
+function cityPrecinct(x,z){
+  return RallyRuntime.wellingtonPrecinct(x,z,game.track.nation==='nz');
+}
 function cityHouse(tile,batch,grid,near,x,z,points,area,h,y,bottom,survey=null){
-  if(!batch)return false;
+  if(!batch||(!survey&&cityPrecinct(x,z)))return false;
   const kelburn=!survey&&game.track.nation==='nz'&&x>164404&&x<164499&&z>-21426&&z<-21332&&
     KELBURN_HOMES.some(([u,v])=>Math.hypot(x-u,z-v)<1.6);
   if(kelburn&&(!h||h===12))h=6.1;
@@ -2264,7 +2267,14 @@ function cityNzOutline(houses,tile,x,z,points,y,bottom,h){
   const tint=new T.Color(NZ_ROOF_PALETTE[Math.floor(seed*NZ_ROOF_PALETTE.length)]);
   const sample=window.IMAGERY?.ok?window.IMAGERY.sample(x,z,tile):null;
   if(sample)tint.setRGB(...sample.slice(0,3),T.SRGBColorSpace);
-  houses.outlines.push({x,z,points,y,bottom,top:y+h,seed,wall,tint});
+  const precinct=cityPrecinct(x,z);
+  let fronts;
+  if(precinct){
+    const reach=points.reduce((r,p)=>Math.max(r,p.length()),0)+26;
+    const roads=samplesNear(x,z,reach,[]).map(i=>game.track.samples[i]).filter(s=>!s.deck&&s.w>0);
+    fronts=RallyRuntime.shopFronts(x,z,points,roads);
+  }
+  houses.outlines.push({x,z,points,y,bottom,top:y+h,seed,wall,tint,precinct,fronts});
 }
 
 function cityOutlineEdges(points){

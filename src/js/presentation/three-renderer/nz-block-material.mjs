@@ -182,7 +182,7 @@ export function nzBlockMaterial(T,night){
     shader.uniforms.nzFacadeTex={value:nzFacadeTexture(T)};
     const vary='varying vec3 vBays; varying vec4 vStyle; varying vec2 vFlags; varying vec3 vWall; varying vec3 vFrame; varying vec3 vGlass;\n';
     shader.vertexShader=vary+STYLE_GLSL+'attribute vec2 facade;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      float floors=facade.y,style=facade.x/65535.;
+      float district=floor(facade.y/256.),floors=mod(facade.y,256.),style=facade.x/65535.;
       float hf=fract(style*13.71),h1=fract(style*27.91),h2=fract(style*43.13),h3=fract(style*71.7);
       vBays=vec3(uv,1.-step(.5,floors));
       float fam=3.,baseLayer=1.,lobbyLayer=0.,mech=0.,capMode=2.;
@@ -199,6 +199,13 @@ export function nzBlockMaterial(T,night){
         else if(fam<3.5){baseLayer=h1<.38?1.:(h1<.70?2.:3.);lobbyLayer=h2<.45?0.:(h2<.78?9.:8.);capMode=2.;}
         else{baseLayer=h1<.5?15.:11.;lobbyLayer=h2<.50?14.:(h2<.86?8.:0.);capMode=1.;}
       }
+      if(district>.5){
+        lobbyLayer=h2<.5?0.:9.;
+        mech=-1.;
+        if(district<1.5){fam=0.;baseLayer=h1<.5?4.:10.;}
+        else if(district<2.5){fam=hf<.45?1.:4.;baseLayer=hf<.45?6.:15.;}
+        else{fam=hf<.5?2.:3.;baseLayer=h1<.5?1.:3.;}
+      }
       vWall=pickWall(fam,h3);
       vFrame=pickFrame(fam,fract(style*91.7),vWall);
       vGlass=pickGlass(fam,fract(style*61.3));
@@ -209,6 +216,7 @@ export function nzBlockMaterial(T,night){
       shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec2 bayPos=vBays.xy,gradX=dFdx(bayPos),gradY=dFdy(bayPos);
       if(vBays.z<.5){
+        if(vFlags.x<0.)bayPos.y=max(0.,bayPos.y);
         float style=vStyle.x;
         float layer=vBays.y<1.?vStyle.w:vStyle.z;
         if(vFlags.x>.5 && vBays.y>2. && mod(floor(vBays.y)+floor(style*11.),5.)<1.)layer=13.;

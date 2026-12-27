@@ -39,6 +39,7 @@ export {channelIndex,waterSurface} from '../world/terrain/water-surface.mjs';
 export {nzHouseBatch,nzHouseDetail} from '../world/nz-houses.mjs';
 export {nzFuelIndex,nzFuelBatch} from '../world/nz-fuel.mjs';
 export {nzBuildings} from '../world/nz-buildings.mjs';
+export {wellingtonPrecinct,shopFronts} from '../world/wellington-commercial.mjs';
 export {nzParcelSpace,nzHouseDatum,nzHouseBeds} from '../world/nz-parcels.mjs';
 export {nzSurveyWindow} from '../world/streaming/nz-survey.mjs';
 export {polygonClearance,insideRotatedBox,landTreeDensity} from '../world/streaming/vegetation-rules.mjs';
