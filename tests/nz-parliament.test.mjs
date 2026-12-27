@@ -68,3 +68,25 @@ test('each precinct landmark has one pin and an approach on its frontage road',(
     assert.ok(distance<.1,m.n+' '+distance);
   }
 });
+
+test('neighbouring buildings preserve the gaps on both sides of Aitken Street',()=>{
+  const names=['Kate Sheppard Apartments and Backbencher','Justice Centre','New Zealand Rugby House','St Paul’s Square'];
+  const neighbours=shops.filter(m=>names.includes(m.n));
+  const precinct=new T.Group();
+  build({root:precinct,shops:neighbours,terrain:()=>0,toWorld:(x,z)=>({x,z,yaw:0})});
+  precinct.updateMatrixWorld(true);
+  const bounds=names.map(name=>{
+    const m=neighbours.find(s=>s.n===name),mesh=precinct.getObjectByName(name);
+    for(const [x,z] of m.blocks){
+      assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
+      assert.equal([...marks,...shops].filter(s=>s.blocks?.some(([u,v])=>u===x&&v===z)).length,1);
+    }
+    for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
+    return new T.Box3().setFromObject(mesh);
+  });
+  const [apartments,justice,rugby,tower]=bounds;
+  const court=new T.Box3().setFromObject(root.getObjectByName('新西兰上诉法院'));
+  assert.ok(apartments.min.z>court.max.z+3&&apartments.max.z< -978);
+  assert.ok(justice.min.x>court.max.x+18&&justice.min.z> -1057&&justice.max.z< -978);
+  for(const block of [rugby,tower])assert.ok(block.max.z< -1144&&block.min.z> -1223);
+});

@@ -14,3 +14,11 @@
 
 - 上诉法院北面依据街景，西面依据[正门全景](https://upload.wikimedia.org/wikipedia/commons/a/ae/Court_of_Appeal_Wellington_New_Zealand_2015.JPG)。东、南侧未找到足够清晰的现状立面照片，仅保留简化墙体和楼层带。
 - 国家图书馆东面依据[新西兰建筑师协会的 Te Puna 连廊照片](https://www.nzia.co.nz/media/x25p2m3s/uz82zijqufi5w91_te_puna_simon_devitt_01.jpg)，北面仅能从上面的历史航拍辨认上部轮廓。北侧底层、东侧连廊以外区域尚未逐窗核实。
+
+## Aitken Street 周边建筑
+
+![上诉法院与图书馆周围的四组楼体，未绘制道路和地形](wellington-aitken.png)
+
+- [上诉法院周边航拍](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/328255/516683)可见东侧空地和南侧窄通道。[Kate Sheppard 公寓](https://www.katesheppardapartments.co.nz/the-building)设有屋顶花园，西南角是[Backbencher 酒馆](https://wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/216-molesworth-street-cnr-kate-sheppard-place-wellington-hotel---the-backbencher-1912-public-report-2015.ashx)。东侧[司法中心](https://www.whakatau.govt.nz/contact-us)的塔楼、低翼和中庭按[屋顶范围](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/328255/516684)分开建模，窗带色彩参考 Aitken Street 街景。
+- 图书馆北侧隔着 Guthrie Street，西侧是[100 Molesworth Street](https://www.studiopacific.co.nz/projects/2013/100-molesworth-street/)，东侧是[St Paul’s Square](https://hawkins.co.nz/projects/st-pauls-square-redevelopment/)。街区模型保留前者的入口广场和后者的北侧裙楼。
+- 以上为外景模型。窗扇数量、背街立面、设备和露台细节按照片和地图尺寸近似，未取得各层施工图。四组楼体替换原有 12 个通用建筑块，不增加导航点。

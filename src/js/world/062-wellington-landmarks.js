@@ -6873,6 +6873,209 @@ function queensOuterShed(add,box){
   beam([-20,1,-9],[-20,5,-9],.06);
 }
 
+// Aitken St neighbours. Dimensions in local metres from Esri z19
+// 516682–516685 / 328251–328255. Keep the lanes between sites open.
+function wellingtonKateSheppard(add,box){
+  const trim=0xe4dece,cream=0xd3c6ac,grey=0x77736e,glass=0x354653,iron=0x46474a;
+  // Backbencher Hotel, clipped public corner at Molesworth / Kate Sheppard.
+  const pub=[[-39,-6],[-17,-6],[-17,14],[-37,14],[-39,12]];
+  wellingtonFootprint(add,pub,-3,8.4,0x555758);
+  for(const y of [3.75,7.45,8.15]){
+    box(-39.1,y,3, .48,.28,18,iron);
+    box(-27,y,14.1,20,.28,.48,iron);
+    add(new T.BoxGeometry(3.1,.28,.48).rotateY(-Math.PI/4),iron,-38,y,13);
+  }
+  for(const west of [false,true]){
+    function face(u,y,w,h,d,offset,c){
+      if(west)box(-39-offset,y,u,d,h,w,c);
+      else box(u,y,14+offset,w,h,d,c);
+    }
+    for(let k=0;k<6;k++){
+      const u=west?-4.6+k*3:-35.5+k*3.35;
+      face(u,5.62,1.68,2.65,.22,.09,grey);
+      face(u,5.6,1.38,2.35,.2,.16,glass);
+      face(u,5.6,.07,2.35,.1,.29,iron);
+      face(u,6.95,1.92,.18,.35,.16,iron);
+      face(u,1.7,1.48,3.35,.16,.1,glass);
+      if(k%2===0)face(u-1.24,4,.32,7.8,.46,.12,iron);
+    }
+  }
+  // Wrap the canopy around the street corner, below the upper sash windows.
+  box(-39.76,3.52,3,1.7,.16,17.95,iron);
+  add(new T.BoxGeometry(3.8,.16,1.6).rotateY(-Math.PI/4),iron,-38.46,3.52,13.46);
+  for(const z of [-2.7,8.4]){
+    box(-39.18,8.54,z,.54,.46,2.6,iron);
+    add(new T.TorusGeometry(.57,.13,5,12,Math.PI).rotateY(-Math.PI/2),iron,-39.16,8.75,z);
+  }
+  box(-27,3.52,14.68,20,.16,1.55,iron);
+  // Recessed lobby and dark stone stair tower facing Molesworth.
+  box(-33,2,-9.9,11,9,7.6,grey);
+  box(-38.55,2,-9.9,.24,4.5,6,glass);
+  box(-39.23,4.13,-9.9,1.8,.28,7.6,iron);
+  box(-22,10,-8,11,25,11.5,grey);
+  box(-22,25,-8,10.7,7.2,11.3,cream);
+  for(const y of [10,17,24.7]){
+    box(-27.59,y,-8,.24,5.2,7.9,iron);
+    box(-27.75,y,-8,.16,4.65,7.4,glass);
+    box(-27.88,y,-8,.12,.16,7.4,trim);
+  }
+  for(const z of [-13,-9.9,-6,-3])box(-27.84,25,z,.46,7.6,.4,trim);
+  for(let i=0;i<7;i++){
+    box(-22,2.25+3.22*i,-13.8,10.3,1.92,.18,glass);
+    for(const x of [-25,-22,-19])box(x,2.25+3.22*i,-13.93,.14,2,.12,grey);
+  }
+  box(-22,28.85,-8,12.8,.52,12.65,trim);
+  // Two residential wings and open roof terrace.
+  box(-11,12,0,11,30,27,cream);
+  box(11,11,0,34,28,28,trim);
+  box(11,25.16,0,32.8,.35,26.8,grey);
+  box(12,25.47,0,25,.3,21,0x768363);
+  box(13,26.65,-3,12,2.5,6,iron);
+  for(let i=0;i<8;i++){
+    const y=2+i*3.12;
+    for(const s of [-1,1]){
+      for(let j=0;j<6;j++){
+        const x=-10+j*6.55;
+        box(x,y,s*14.04,4.95,2.12,.23,glass);
+        box(x,y,s*14.2,.11,2.14,.11,cream);
+      }
+      box(6,y-1.24,s*14.23,43.6,.28,.46,cream);
+    }
+    box(-16.56,y,3,.24,2.28,12,glass);
+    box(-16.65,y,2.85,.21,2.45,.36,cream);
+    box(-16.65,y,7,.21,2.45,.36,cream);
+    if(i>=2){
+      add(new T.CylinderGeometry(3.18,3.18,.84,24),trim,-16.45,y-1,10.9);
+      box(-16.4,y-1,12.4,6.34,.84,3.1,trim);
+    }
+  }
+  for(let i=0;i<3;i++)box(-16.7,11+i*5.2,1,.16,4.8,4.6,glass);
+  box(-11,27.23,0,12.3,.46,29,trim);
+  box(19,1.4,14.19,7.6,3.3,.4,iron);
+}
+
+// Justice Centre, 19 Aitken St. Origin on the high-rise footprint.
+// The lower west wing ends at the paved court, not at the Court of Appeal.
+function wellingtonJusticeCentre(add,box){
+  const light=0xc6c9c7,metal=0x68737c,dark=0x394958,glass=0x476478,roof=0x939799;
+  box(-32,4,0,21,16,33,light);
+  box(-32,12,0,20.6,.25,32.5,metal);
+  for(const y of [2,6.1,10.2]){
+    box(-42.54,y,0,.16,1.82,31.8,glass);
+    for(let i=0;i<7;i++)box(-39.8+i*2.7,y,-16.54,1.63,1.7,.18,dark);
+  }
+  for(let i=0;i<9;i++)box(-42.69,6,i*3.8-15.2,.38,12,.35,light);
+  for(const [x,z] of [[-38,-12],[-32,-12],[-38,-6]]){
+    box(x,12.67,z,4.7,1.25,4.7,roof);
+    add(new T.CylinderGeometry(1.52,1.52,.34,14),dark,x,13.44,z);
+  }
+  // Recessed entrance and striped office tower with solid end piers.
+  box(-1,1,0,39,11,32,dark);
+  box(-1,24,0,39,39,32,glass);
+  for(const s of [-1,1]){
+    for(const x of [-16.2,14.2])box(x,24,s*16.06,8.5,39,.25,dark);
+    for(let i=0;i<11;i++){
+      const y=5.2+i*3.54;
+      box(-1,y,s*16.2,22,1.68,.43,light);
+      for(const x of [-16.2,14.2])box(x,y,s*16.25,8.55,1.68,.36,metal);
+      box(-1+s*19.54,y,0,.23,1.68,32,metal);
+    }
+    for(let i=-3;i<=3;i++)box(-1+i*3.1,24,s*16.12,.09,38,.1,metal);
+  }
+  box(-1,43.6,0,39.6,.85,32.65,light);
+  box(-1,44.13,0,37,.28,30,roof);
+  box(-1,45,0,21,2,13,light);
+  box(-1,4.6,-17,39.5,.43,4.6,light);
+  // Kate Sheppard Place block and the glazed spine visible from above.
+  box(-8,8,35.8,62,24,38,light);
+  box(-8,20.1,35.8,61,.3,37,roof);
+  box(-1,20.52,21.3,40,.8,8,glass);
+  for(let i=-5;i<=5;i++)box(-1+i*3.9,20.97,21.3,.12,.16,8,metal);
+  box(-6,21,39,21,2,11,light);
+  for(let i=0;i<5;i++){
+    box(-8,2+i*3.7,54.86,60,2,.19,glass);
+    box(-39.1,2+i*3.7,35.8,.26,2,35,glass);
+  }
+  for(let i=-5;i<=5;i++)box(-8+i*5.7,10,55,.4,20,.58,light);
+  box(34,8,20,26,24,52,light);
+  box(34,20.2,20,24.8,.54,50.7,roof);
+  box(32,21,10,18,1.5,13,light);
+  for(let i=-4;i<=4;i++)box(-1+i*4,2,-16.2,.22,4,.44,metal);
+  box(34,8,-10,28,24,15,light);
+  for(let i=0;i<5;i++){
+    box(34,2+i*3.7,-17.55,26,2,.2,glass);
+    box(47.1,2+i*3.7,20,.25,2,49,glass);
+  }
+}
+
+// 100 Molesworth. The north entrance is set back across the Pipitea plaza.
+// Exterior references https://www.studiopacific.co.nz/projects/2013/100-molesworth-street/
+function wellingtonRugbyHouse(add,box){
+  const white=0xe0dfda,glazing=0x28333c,core=0x424046,steel=0x86898b;
+  // East notch opens onto the service court. The west setback keeps the plaza clear.
+  const outline=[[-27,34],[-27,9],[-13,9],[-13,-11],[-11,-11],[-11,-34],
+    [14,-34],[14,-19],[28,-19],[28,6],[13,6],[13,34]];
+  wellingtonFootprint(add,outline,-7,16.5,glazing);
+  wellingtonFootprint(add,outline,16.5,17.83,white);
+  // Project the stone spandrels beyond the ribbon glazing.
+  for(const y of [4.9,8.85,12.8,16.75]){
+    box(-7,y,34.33,40.6,2.16,.72,white);
+    box(-27.34,y,21.5,.72,2.16,25.6,white);
+    box(-20,y,8.7,14.5,2.16,.66,white);
+    box(-13.3,y,-1,.63,2.16,20,white);
+    box(-11.32,y,-22.5,.71,2.16,23,white);
+    box(1.5,y,-34.3,26,2.16,.7,white);
+  }
+  for(const y of [4.9,8.85,12.8,16.75]){
+    box(13.28,y,20,.64,2.16,28.6,white);
+    box(20.5,y,6.28,15,2.16,.66,white);
+    box(28.28,y,-6.5,.63,2.16,25.5,white);
+    box(21,y,-19.3,14.6,2.16,.66,white);
+    box(14.3,y,-26.5,.66,2.16,15,white);
+  }
+  for(let i=0;i<16;i++)box(-26+i*2.5,9,34.06,.11,17,.13,steel);
+  for(let i=0;i<10;i++)box(-27.07,9,10+i*2.5,.15,17,.11,steel);
+  box(-13,9,-6,2.8,18.3,7,core);
+  box(-15.1,1.7,1,4.8,5.7,10,glazing);
+  box(-17.63,4.45,1,.32,.87,10.4,core);
+  for(const z of [-4,6])box(-17.5,2,z,.48,5,.48,white);
+  box(-28,3.4,21.5,3.1,.2,24,steel);
+  box(-7,3.4,35,40,.2,2.9,steel);
+  box(-6,17.9,17,29,.22,22,steel);
+  box(-3,19,5,13,2.5,22,0xa6aaab);
+  box(7,19,-9,20,2.5,8,0xa6aaab);
+  for(let k=0;k<4;k++)box(-6+k*2.9,20.61,-2,2.4,.72,4,steel);
+}
+
+function wellingtonStPaulsSquare(add,box){
+  const pale=0xd5d3cb,tan=0xb09887,glass=0x476077,dark=0x44494d;
+  // St Paul's Square, 45–47 Pipitea. Narrow northern podium and 13-storey tower.
+  box(-3,2,-30,19,14,25,pale);
+  box(-3,9.1,-30,18,.3,24,dark);
+  for(const y of [3.8,7.2]){
+    box(-3,y,-42.56,16.8,2,.15,glass);
+    for(const s of [-1,1])box(-3+s*9.55,y,-30,.16,2,22,glass);
+  }
+  box(0,17.5,0,32,45,34,pale);
+  for(const s of [-1,1]){
+    box(0,20,s*17.05,7.2,40,.25,tan);
+    for(let i=0;i<13;i++){
+      const y=1.63+i*3.03;
+      box(0,y,s*17.21,4.7,1,.23,dark);
+      for(const side of [-1,1]){
+        box(side*9.7,y,s*17.08,10.9,1.72,.18,glass);
+        for(let k=-2;k<=2;k++)box(side*9.7+k*1.92,y,s*17.2,.13,1.83,.16,pale);
+      }
+      box(s*16.02,y,0,.14,1.72,31,glass);
+    }
+    for(let i=-4;i<=4;i++)box(s*16.19,20,i*3.6,.4,40,.36,pale);
+  }
+  box(0,40.12,0,32.6,.42,34.6,pale);
+  box(-9.4,40.4,0,11,.34,10,dark);
+  for(const x of [-13,-10,-7])for(const z of [-3,0,3])
+    add(new T.CylinderGeometry(1.05,1.05,.64,10),0x878782,x,40.86,z);
+}
+
 // Court of Appeal, 54 Molesworth St. Esri z19 tiles 516682–3 / 328254–5.
 // The west entrance is offset towards Aitken St, between the two pools.
 function wellingtonCourtOfAppeal(add,box){
@@ -7032,6 +7235,16 @@ function wellingtonNationalLibrary(add,box){
 
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
+  {n:'Kate Sheppard Apartments and Backbencher',x:155,z:-995,yaw:-.38,datumY:10,
+    blocks:[[118,-1004],[124,-991],[137,-995],[167,-995],[186,-995]],model:wellingtonKateSheppard,
+    signs:[{text:'BACKBENCHER',x:-39.36,y:4.18,z:3,w:7.4,h:.56,yaw:-Math.PI/2,paint:0x333938}]},
+  {n:'Justice Centre',x:224,z:-1034,yaw:-.45,datumY:10.7,
+    blocks:[[195,-1034],[224,-1034],[230,-1006]],model:wellingtonJusticeCentre},
+  {n:'New Zealand Rugby House',x:143,z:-1184,yaw:-.34,datumY:18.3,
+    blocks:[[143,-1184]],model:wellingtonRugbyHouse,
+    signs:[{text:'NEW ZEALAND RUGBY HOUSE',x:-17.81,y:4.45,z:1,w:8.7,h:.68,yaw:-Math.PI/2}]},
+  {n:'St Paul’s Square',x:189,z:-1172,yaw:-.55,datumY:14,
+    blocks:[[185,-1202],[189,-1172],[188,-1152]],model:wellingtonStPaulsSquare},
   {n:'Lambton Cable Car Station',x:-81,z:-248.2,yaw:90,entranceZ:11.2,
     blocks:[[-117,-246],[-99,-253],[-98,-247]],model:wellingtonLambtonStation,
     signs:[{text:'WELLINGTON CABLE CAR',x:0,y:5.46,z:1.19,w:7.2,h:1.24,paint:0xab3028}]},
