@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+
+const read=file=>readFileSync(new URL('../src/'+file,import.meta.url));
+const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
+const {marks,shops,build}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
+  read('js/world/062-wellington-landmarks.js')+
+  ';return {marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
+const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
+const hive=marks.find(m=>m.n==='蜂巢大厦');
+const sites=shops.filter(m=>['Court of Appeal of New Zealand','National Library of New Zealand'].includes(m.n));
+const root=new T.Group();
+build({root,shops:sites,terrain:()=>0,toWorld:(x,z)=>({x,z,yaw:0})});
+root.updateMatrixWorld(true);
+
+test('Parliament precinct meshes replace the mapped footprints',()=>{
+  assert.equal(sites.length,2);
+  for(const m of [hive,...sites]){
+    for(const [x,z] of m.blocks)assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
+    const mesh=root.getObjectByName(m.n);
+    for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
+  }
+});
+
+test('Beehive western offices, flagstaff and double-height arcade',()=>{
+  const mesh=root.getObjectByName(hive.n);
+  const bounds=new T.Box3().setFromObject(mesh);
+  assert.ok(hive.blocks.some(([x,z])=>x===-37&&z===-896));
+  assert.equal(bounds.min.x,-43.5);
+  assert.equal(bounds.max.y,72);
+  for(let i=0;i<30;i++){
+    // Shoot inwards under the overhang, alternating piers and open bays.
+    for(const offset of [0,.5]){
+      const a=(i+offset)*Math.PI/15;
+      const p=new T.Vector3(hive.x+28*Math.sin(a),10,hive.z+28*Math.cos(a));
+      const hit=new T.Raycaster(p,new T.Vector3(-Math.sin(a),0,-Math.cos(a))).intersectObject(mesh,false)[0];
+      assert.ok(hit);
+      assert.ok(offset?hit.distance>4:hit.distance<2);
+    }
+  }
+});
+
+test('Te Puna link spans Guthrie Street with overhead clearance',()=>{
+  const mesh=root.getObjectByName('National Library of New Zealand');
+  for(const x of [197,198.7,200.4]){
+    const ray=new T.Raycaster(new T.Vector3(x,12.4,-1096),new T.Vector3(0,1,0));
+    const hit=ray.intersectObject(mesh,false)[0];
+    assert.ok(hit?.distance>7&&hit.distance<9);
+  }
+});

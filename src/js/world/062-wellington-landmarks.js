@@ -1,7 +1,7 @@
 // OSM 轮廓投影到与路网相同的 UTM 世界坐标。x 向东、z 向南，尺寸单位为米。
 // yaw 绕世界 Y 轴旋转。blocks 是由手作模型替代的原地图建筑中心（整数米）。
 const WELLINGTON_LANDMARKS=[
-  {n:'蜂巢大厦',x:13,z:-896,driveX:6,driveZ:-847,blocks:[[5,-896],[13,-896]],model:wellingtonBeehive},
+  {n:'蜂巢大厦',x:13,z:-896,driveX:6,driveZ:-847,blocks:[[5,-896],[13,-896],[-37,-896]],model:wellingtonBeehive},
   {n:'国会大厦',x:-12.5,z:-966,driveX:102,driveZ:-978,blocks:[[-12,-966]],model:wellingtonParliament},
   {n:'蒂帕帕博物馆',x:496,z:409,yaw:0,datumY:2.35,driveX:463,driveZ:509,blocks:[[496,409],[435,443],[441,427]],model:wellingtonTePapa,
     lot:{name:'Te Papa parking',paint:wellingtonTePapaParking,clear:wellingtonTePapaClear,cars:wellingtonTePapaCars,furnish:wellingtonTePapaStops,carOrigin:[95,70]},
@@ -40,36 +40,70 @@ function wellingtonFootprint(add,points,bottom,top,color){
   add(geometry,color,0,bottom,0);
 }
 
-// 蜂巢大厦：约 54 m 直径的基座，圆鼓上方为六圈逐层收分的办公室和顶部两层。
+// WCC heritage report 036, pp. 6–7. See reference/wellington-parliament.md.
+// +X faces the forecourt, +Z Bowen St. Heights include the mast.
 function wellingtonBeehive(add,box){
-  const stone=0xa3917c,glass=0x3c4750,trim=0x8a7a66,roof=0x6d6558,segments=48;
-  add(new T.CylinderGeometry(27,27,9,segments),stone,0,.5,0);
-  add(new T.CylinderGeometry(24.5,24.5,18,segments),glass,0,12,0);
-  for(let i=0;i<32;i++){
-    const angle=i*Math.PI/16;
-    add(new T.CylinderGeometry(.55,.65,16,8),stone,25*Math.cos(angle),13,25*Math.sin(angle));
+  const marble=0xd5d1c8,stone=0xbab2a2,glass=0x29323c,metal=0x575554,
+    copper=0x765850,patina=0x564542,roof=0x797977;
+  const tau=Math.PI*2;
+  function drum(lo,hi,r,colour,top=r){
+    add(new T.CylinderGeometry(top,r,hi-lo,90),colour,0,(lo+hi)/2,0);
   }
-  for(let floor=0;floor<6;floor++){
-    const y=21+6.2*floor,r=26-1.2*floor;
-    add(new T.CylinderGeometry(r-.55,r-.55,5.65,segments),glass,0,y+2.825,0);
-    add(new T.CylinderGeometry(r-.18,r,.55,segments),stone,0,y+5.925,0);
+  function rib(a,r,y,w,h,d,colour,lean=0){
+    add(new T.BoxGeometry(w,h,d).rotateX(lean).translate(0,0,r).rotateY(a),colour,0,y,0);
   }
-  // Thin mullions follow each receding office floor. The copper roof has
-  // two levels of glazing below the flagstaff.
-  for(let i=0;i<32;i++){
-    const a=i*Math.PI/16;
-    for(let floor=0;floor<6;floor++){
-      const r=25.48-1.2*floor;
-      box(r*Math.cos(a),23.82+6.2*floor,r*Math.sin(a),.29,5.64,.29,0xc2b5a3);
-    }
-    add(new T.BoxGeometry(.33,12.7,.33).rotateX(-.39).translate(0,0,16.6).rotateY(a),trim,0,64.2,0);
+  // Rectangular marble podium and raised western office strip.
+  box(-8,.1,0,71,9.2,55,marble);
+  box(-8,4.76,0,71,.16,55,roof);
+  for(let i=-10;i<=10;i++)box(27.51,2.38,i*2.5,.04,4.72,.035,0x9f9e99);
+  box(-50,1.1,0,13,11.2,55,marble);
+  box(-50,7.9,0,12.8,2.4,54.8,glass);
+  box(-50,9.56,0,13,.92,55,marble);
+  box(-50,10.06,0,12.65,.12,54.6,0x8f7365);
+  for(let i=-12;i<=12;i++)box(-56.44,7.9,i*2.2,.12,2.4,.14,stone);
+  for(const s of [-1,1])for(let i=-3;i<=3;i++)box(-50+i*1.8,7.9,s*27.44,.14,2.4,.12,stone);
+  for(let x=-40;x<=-29;x+=5.5)for(let z=-23;z<=23;z+=5.75)box(x,4.99,z,1.8,.3,1.35,metal);
+  // Two enclosed links across the gap to Parliament House.
+  for(const y of [7.2,12.5]){
+    box(0,y,-28,4.2,3.3,12,glass);
+    for(const dy of [-1.64,1.64])box(0,y+dy,-28,4.5,.32,12,stone);
+    for(let i=0;i<7;i++)box(0,y,-24-i*1.5,4.32,3.1,.12,metal);
   }
-  add(new T.CylinderGeometry(14,19,12,segments),0x687b74,0,64.2,0);
-  for(const [y,r] of [[61.2,18.24],[66.2,16.18]])add(new T.CylinderGeometry(r-.93,r,2.25,segments),glass,0,y,0);
-  box(0,3.7,26.4,12,7.4,2.4,glass);
-  box(0,7.3,26.5,15,.56,4.5,0xb1a68d);
-  add(new T.CylinderGeometry(14,14,1.8,segments),trim,0,71.1,0);
-  add(new T.CylinderGeometry(.12,.18,5,8),roof,0,74.5,0);
+  drum(4.84,5.55,27.1,marble);
+  drum(5.55,16.4,23.35,glass);
+  for(const y of [10.45,11.13])drum(y,y+.15,23.48,metal);
+  for(let i=0;i<30;i++){
+    const a=tau*i/30;
+    rib(a,25,10.95,.56,10.9,3.55,marble);
+    rib(a+tau/60,25,15.95,.23,.9,3.55,stone);
+    for(let j=1;j<4;j++)rib(a+j*tau/120,23.43,10.95,.13,10.9,.21,metal);
+  }
+  // Five stepped office bands. Keep the fins radial and clear of the glass.
+  for(let i=0;i<5;i++){
+    const base=16.4+i*4,r=26.9-i*1.96;
+    drum(base,base+.72,r,marble,r-.26);
+    drum(base+.72,base+4,r-1.22,glass);
+    for(let j=0;j<150;j++)rib(j*tau/150,r-.79,base+2.36,.16,3.28,1.07,stone);
+  }
+  drum(36.4,37,18.7,marble);
+  drum(37,40.4,16.35,glass);
+  for(let j=0;j<30;j++)rib(j*tau/30,17.12,38.7,.4,3.48,1.62,stone,-.19);
+  // Six banks of projecting louvres interrupt the standing-seam copper roof.
+  drum(40.4,40.72,18.55,patina);
+  drum(40.72,47,18.55,copper,16.15);
+  for(let i=0;i<120;i++)rib(i*tau/120,17.35,43.86,.066,6.72,.13,patina,-.365);
+  for(let i=0;i<6;i++){
+    const a=Math.PI/2+i*tau/6;
+    const pane=new T.CylinderGeometry(17.15,18.25,4.72,12,1,true,a-.29,.58);
+    add(pane,glass,0,44.22,0);
+    for(let j=-5;j<=5;j++)rib(a+j*.058,17.82,44.2,.16,4.95,2.06,patina);
+  }
+  drum(47,47.32,16.15,copper,9.1);
+  drum(47.32,51.1,9.1,patina);
+  drum(51.1,51.24,9.12,roof);
+  drum(51.24,52.6,1.4,0x849d96,.86);
+  drum(52.6,72,.16,marble,.072);
+  for(let i=0;i<3;i++)rib(i*tau/3,1.72,55.2,.1,8.53,.1,marble,-.414);
 }
 
 function wellingtonParliament(add,box){
@@ -6843,22 +6877,21 @@ function wellingtonCourtOfAppeal(add,box){
   box(0,10.85,0,41,2.5,35,white);
   box(0,12.12,0,40.65,.12,34.65,slate);
   // Deep full-height piers alternate with narrower upper-storey fins.
-  for(const s of [-1,1]){
-    for(const side of [false,true]){
-      const bay=side?4.8:4.9,count=side?7:8;
-      function strip(u,y,w,h,d,offset,color){
-        if(side)box(s*offset,y,u,d,h,w,color);
-        else box(u,y,s*offset,w,h,d,color);
-      }
-      const wall=side?19:16;
-      for(let i=0;i<=count;i++){
-        const u=(i-count/2)*bay;
-        if(side&&s<0&&i===2)strip(u,8.15,.46,2.9,1.52,wall+.64,white);
-        else strip(u,4.8,.46,9.6,1.52,wall+.64,white);
-        if(i===count)continue;
-        strip(u+bay/2,8.16,.25,2.92,1.32,wall+.57,white);
-        for(let j=1;j<4;j++)strip(u+j*bay/4,2.1,.065,4.2,.1,wall,frame);
-      }
+  // Only the west and north elevations are documented at street level.
+  for(const side of [false,true]){
+    const bay=side?4.2:4.9,count=8;
+    function strip(u,y,w,h,d,offset,color){
+      if(side)box(-offset,y,u,d,h,w,color);
+      else box(u,y,-offset,w,h,d,color);
+    }
+    const wall=side?19:16;
+    for(let i=0;i<=count;i++){
+      const u=(i-count/2)*bay;
+      if(side&&i===3)strip(u,8.15,.46,2.9,1.52,wall+.64,white);
+      else strip(u,4.8,.46,9.6,1.52,wall+.64,white);
+      if(i===count)continue;
+      strip(u+bay/2,8.16,.25,2.92,1.32,wall+.57,white);
+      for(let j=1;j<4;j++)strip(u+j*bay/4,2.1,.065,4.2,.1,wall,frame);
     }
   }
   for(const x of [2.45,7.35])box(x,4.8,-16.84,4.45,9.6,.54,stone);
@@ -6885,7 +6918,8 @@ function wellingtonCourtOfAppeal(add,box){
   }
   box(4,15.57,0,10.25,.16,30.3,slate);
   box(2.2,15.8,-12,4.2,.4,4,metal);
-  const entry=-7.2;
+  const entry=-4.2;
+  box(-19.43,3.36,entry,.36,.5,8,white);
   box(-19.1,2,entry,.25,4,4.25,0x46616b);
   box(-19.26,2,entry,.1,4,.11,metal);
   box(-20.25,-.83,entry,2.5,1.66,8,stone);
@@ -6950,6 +6984,17 @@ function wellingtonNationalLibrary(add,box){
   }
   box(0,20.38,0,69,.96,61,stone);
   box(0,20.88,0,68.1,.12,60.1,roof);
+  // Blind panels on Aitken Street, then the two-level Te Puna link
+  // crossing Guthrie Street to Archives NZ (lower glazing, dark upper screen).
+  for(let i=12;i<17;i++)box((i-11)*63/23,13.5,29.56,2.79,12.84,.53,edge);
+  box(34.85,7.7,6,3.2,15.4,9,basalt);
+  box(40.88,9,6,9.1,4.2,8.7,0x658499);
+  box(40.88,6.84,6,9.1,.32,8.9,basalt);
+  box(40.88,13.47,6,9.1,4.74,8.9,0x22282e);
+  for(const s of [-1,1]){
+    for(let i=0;i<10;i++)box(36.6+i*.95,9.03,6+s*4.37,.055,4.08,.08,steel);
+    for(let i=0;i<42;i++)box(33.7+i*.28,13.54,6+s*4.49,.105,4.87,.24,basalt);
+  }
   // Central light well, paired mechanical rooms and the southern louvres.
   box(0,21.5,0,20,1.2,28,basalt);
   box(0,22,-5,19,.4,15,0xe5e3db);
@@ -6982,8 +7027,7 @@ const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Court of Appeal of New Zealand',x:140,z:-1032,yaw:-.39,datumY:14,driveX:103.6,driveZ:-1051,
     blocks:[[140,-1032]],model:wellingtonCourtOfAppeal,
-    signs:[{text:'COURT OF APPEAL',x:-19.73,y:5.75,z:-7.2,w:4.2,h:.46,yaw:-Math.PI/2,ink:0x343537},
-      {text:'54 MOLESWORTH ST',x:-19.73,y:5.18,z:-7.2,w:3.4,h:.34,yaw:-Math.PI/2,ink:0x343537}]},
+    signs:[{text:'COURT OF APPEAL',x:-19.63,y:3.36,z:-4.2,w:4.5,h:.43,yaw:-Math.PI/2,ink:0x343537}]},
   {n:'National Library of New Zealand',x:158,z:-1102,yaw:-.45,datumY:14,driveX:143.47,driveZ:-1062.08,
     blocks:[[158,-1102]],model:wellingtonNationalLibrary,
     signs:[{text:'NATIONAL LIBRARY OF NEW ZEALAND',x:-36.53,y:2.18,z:24,w:10.8,h:.64,yaw:-Math.PI/2},
