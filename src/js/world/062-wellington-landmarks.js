@@ -8633,7 +8633,7 @@ function wellingtonMidlandCorner(add,box){
     return (t,y,out,w,h,d,c)=>add(new T.BoxGeometry(w,h,d).rotateY(angle),c,
       x+((u-x)*t+(z-v)*out)/length,y,z+((v-z)*t+(u-x)*out)/length);
   }
-  const podium=[[0,0],[31,0],[31,-32],[-10,-32]];
+  const podium=[[0,0],[27.5,0],[27.5,-28],[-13,-28]];
   shell(podium,-1,5,0x344048);
   shell(podium,4,10,stone);
   for(const [a,b,count] of [[podium[0],podium[1],15],[podium[3],podium[0],18]]){
@@ -8664,10 +8664,10 @@ function wellingtonMidlandCorner(add,box){
     box(x,.28,.21,1.97,.22,.14,ink);
   }
   // Chamfered dark curtain wall above the three-storey stone base.
-  const plan=[[4,-7],[23,-7],[25,-9],[25,-29],[23,-31],[4,-31],[2,-29],[2,-9]];
+  const plan=[[1.5,-3],[21,-3],[23,-5],[23,-25],[21,-27],[1.5,-27],[-.5,-25],[-.5,-5]];
   shell(plan,14,42,blue);
-  box(12,59.5,-20,13,7,13,0x505763);
-  for(const z of [-26.55,-13.45])for(let i=0;i<7;i++)box(12,57+i*.8,z,12,.22,.18,ink);
+  box(10,59.5,-15.5,13,7,13,0x505763);
+  for(const z of [-22.05,-8.95])for(let i=0;i<7;i++)box(10,57+i*.8,z,12,.22,.18,ink);
   for(let i=0;i<plan.length;i++){
     const a=plan[i],b=plan[(i+1)%plan.length],panel=wall(a,b);
     const length=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(length/2.2);
@@ -8682,7 +8682,9 @@ function wellingtonMidlandCorner(add,box){
   }
 }
 
-function wellingtonPetherick(add,box){
+function wellingtonPetherick(add,place){
+  // 17.3 m frontage measured across the Waring Taylor roof edge.
+  const box=(x,y,z,w,h,d,c)=>place(.8*x,y,z,.8*w,h,d,c);
   const frame=0x646e79,trim=0xc3c9cb;
   box(0,19,-1,21.6,40,26,frame);
   box(0,18.96,12.1,21.6,40,.32,0x344656);
@@ -9233,7 +9235,222 @@ function wellingtonFireplaceStudio(add,box){
   for(const z of [9,15,21])box(7.9,1,z,.18,2.32,.18,rib);
 }
 
+// Midland Park precinct. Both Stout Street buildings have gridded steel
+// windows, but only State Insurance has the projecting stepped corner bays.
+function midlandWindows(add,a,b,n,rows,base,step,corner=false){
+  const dx=b[0]-a[0],dz=b[1]-a[1],width=Math.hypot(dx,dz)/n;
+  const angle=Math.atan2(-dz,dx),s=Math.sin(angle),c=Math.cos(angle);
+  const slab=(u,y,v,w,h,d,color)=>add(new T.BoxGeometry(w,h,d).rotateY(angle),color,
+    a[0]+c*u+s*v,y,a[1]-s*u+c*v);
+  for(let i=0;i<n;i++){
+    const u=(i+.5)*width,w=width*(corner?.79:.69);
+    for(let j=0;j<rows;j++){
+      const y=base+j*step;
+      slab(u,y,.065,w,step*.62,.16,0x37424a);
+      slab(u,y+.46,.16,w,.068,.05,0xa0a39d);
+      for(const k of [-1,1])slab(u+k*w*.22,y,.155,.056,step*.62,.06,0xb6b7b0);
+    }
+  }
+  return slab;
+}
+
+function wellingtonStateInsurance(add,box){
+  const stone=0xebe9df,granite=0x656461,metal=0x404a4d;
+  function solid(points,y,h,color){
+    const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
+    add(new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2),color,0,y,0);
+  }
+  const base=[[-12,-12],[-15,-3],[-14,0],[-14,3],[-13,4],[-13,7],[-11,8],[-11,10],
+    [-8,11],[-3,13],[9,15],[16,-3],[10,-10],[2,-21],[-3,-18],[-4,-16],[-7,-15],[-8,-13]];
+  solid(base,-1,6,granite);
+  solid(base,5,23.2,stone);
+  for(let i=0;i<base.length;i++){
+    const a=base[i],b=base[(i+1)%base.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(length<1.6)continue;
+    const slab=midlandWindows(add,a,b,Math.max(1,Math.round(length/2.8)),6,7,3.78,true);
+    slab(length/2,4.92,.1,length,.28,.37,metal);
+    slab(length/2,2.69,.04,length*.7,3.24,.14,0x303739);
+    for(let j=1;j<length/2;j++)slab(length*.15+j*1.4,2.69,.14,.071,3.25,.08,granite);
+    if(i===0){
+      const u=length/2;
+      for(let j=0;j<4;j++)slab(u,4.1+j*.33,.39,4.6,.16,.65,granite);
+      for(const side of [-1,1]){
+        slab(u+side*1.47,1.65,.6,.09,3.3,.12,0xb59968);
+        slab(u+side*.22,1.38,.7,.06,.8,.12,0xc4ae81);
+        const x=u+side*2.35;
+        for(const y of [.46,2.6,5.9,8.25])slab(x,y,.52,1.04,.14,1.13,0x878781);
+        add(new T.SphereGeometry(.17,8,6),0x56866e,-12-.316*x-1.07,9.64,-12+.949*x-.36);
+      }
+      for(const x of [u-2.35,u+2.35]){
+        slab(x,5,.51,.9,10,.99,granite);
+        slab(x,8.95,1.06,.39,1.16,.37,0x528875);
+      }
+      slab(u,9.8,.67,5.7,1,1.04,granite);
+      slab(u,3.45,.65,4.1,.31,1.25,0xb4a27c);
+      slab(u,1.65,.36,3,3.3,.36,0x19262d);
+      slab(u,1.65,.56,.09,3.3,.08,0xd0b385);
+      slab(u,24.84,.6,length,.69,1.4,stone);
+    }
+  }
+  const cap=[[-8,-14],[-14,3],[-10,8],[8,15],[16,-4],[10,-11]];
+  solid(cap,28.2,11.8,0x365565);
+  for(let i=0;i<cap.length;i++){
+    const a=cap[i],b=cap[(i+1)%cap.length],w=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const angle=Math.atan2(a[1]-b[1],b[0]-a[0]);
+    for(let j=0;j<15;j++)for(const k of [-1,1]){
+      const dx=w*.275*k;
+      add(new T.BoxGeometry(w*.45,.17,1.08).rotateY(angle),metal,
+        (a[0]+b[0])/2+Math.cos(angle)*dx,28.6+j*.79,(a[1]+b[1])/2-Math.sin(angle)*dx);
+    }
+  }
+  box(1,43,-1,9,6,16,0xabaeab);
+  box(9,41.45,-3,3,3,12,0x929796);
+}
+
+function wellingtonDepartmental(add,box){
+  const tile=0xd9d9ce,base=0x807f76;
+  // Street recess between two projecting wings. Rear wing faces the service court.
+  function wing(x,z,w,d,h){
+    box(x,2,z,w,6,d,base);
+    box(x,(h+5)/2,z,w,h-5,d,tile);
+    box(x,h,z,w+.25,.44,d+.25,0xabaea7);
+  }
+  wing(0,-5,60,34,32);
+  wing(-22,-26,16,12,27);
+  wing(22,-26,16,12,27);
+  wing(-13,20,34,16,30);
+  wing(17,20,26,16,14);
+  for(const [x,z,u,v,n,rows] of [
+    [30,-32,14,-32,5,6],[14,-32,14,-22,3,6],[14,-22,-14,-22,9,7],
+    [-14,-22,-14,-32,3,6],[-14,-32,-30,-32,5,6],
+    [-30,-32,-30,-15,5,6],[-30,-15,-30,28,13,7],
+    [-30,28,4,28,10,7],[4,28,30,28,8,2],[30,28,30,12,5,2],
+    [30,12,30,-20,10,7],[30,-20,30,-32,4,6]]){
+    const slab=midlandWindows(add,[x,z],[u,v],n,rows,6.8,3.63);
+    const w=Math.hypot(x-u,z-v);
+    for(let j=0;j<n;j++)slab((j+.5)*w/n,2.7,.08,w/n*.63,2.86,.19,0x344047);
+    for(let j=0;j<rows;j++)slab(w/2,5.2+j*3.63,.05,w,.086,.15,0xb1b0a5);
+  }
+  for(const x of [-22,22]){
+    for(let j=0;j<6;j++)slabCourse(x,5.15+j*3.63);
+    function slabCourse(x,y){
+      box(x,y,-32.13,16,.19,.32,0xbcbdb5);
+      box(x,y+2.97,-32.12,16,.09,.24,0xc8c7bd);
+    }
+    for(let i=-2;i<=2;i++)box(x+i*3.2,2.7,-32.18,.09,2.86,.12,0x979996);
+  }
+  box(0,4.2,-23,9,.46,2.3,base);
+  box(0,2,-22.25,5,4,.45,0x202834);
+  for(const x of [-22,22])add(new T.CylinderGeometry(.065,.09,7,8),tile,x,30.5,-31);
+  box(-2,34,-4,40,4,25,0x979b9a);
+  box(-2,37,-11,36,2,8,0x737a7c);
+  box(-2,36.2,4,26,.45,9,0x455765);
+  for(let i=-12;i<=12;i+=2)box(i-2,36.5,4,.12,.19,9,tile);
+  for(let i=-3;i<=3;i++)box(i*3,38.55,-11,2.53,1.1,3,tile);
+}
+
+function wellingtonNtt(add,box){
+  const stone=0xe2dfd4,glass=0x28475d,blue=0x1c374d;
+  box(0,8,1,46,20,52,stone);
+  box(0,19,0,44,2,48,0xabaeac);
+  for(const side of [-1,1]){
+    for(let j=0;j<3;j++)box(-5,3+j*5,1+side*26.04,32,3.7,.18,glass);
+    for(let i=-20;i<=10;i+=5)box(i,8,1+side*26.23,.42,16,.56,stone);
+  }
+  box(-23.1,8,0,.3,16,32,glass);
+  for(let i=-15;i<=15;i+=5)box(-23.45,8,i,.74,16,.55,stone);
+  for(let j=0;j<3;j++)box(-23.39,5+j*5,0,.54,1,32,stone);
+  box(-24,4.34,0,2.7,.35,33,stone);
+  box(-23.78,8,0,.66,16,6,0x50778a);
+  for(let i=-2;i<=2;i++)box(-24.17,8,i*1.36,.17,16,.115,0xa9bec0);
+  for(const y of [3.1,6.5,9.9,13.3])box(-24.18,y,0,.16,.12,6,0x96a9ae);
+  for(const side of [-1,1]){
+    box(-24.32,1.56,side*1.14,.2,3.12,2.19,0x233943);
+    box(-24.46,1.56,side*.21,.11,.86,.08,stone);
+    for(let i=0;i<3;i++)box(-24.3-i*.34,.36-i*.13,side*7.7,.84,.72,9,0xacaaa3);
+  }
+  // Rounded curtain wall, alternating white spandrels and dark glass.
+  function band(w,d,r,y,h,color){
+    const p=new T.Shape();
+    p.moveTo(-w+r,-d);p.lineTo(w-r,-d);p.absarc(w-r,-d+r,r,-Math.PI/2,0);
+    p.lineTo(w,d-r);p.absarc(w-r,d-r,r,0,Math.PI/2);
+    p.lineTo(-w+r,d);p.absarc(-w+r,d-r,r,Math.PI/2,Math.PI);
+    p.lineTo(-w,-d+r);p.absarc(-w+r,-d+r,r,Math.PI,1.5*Math.PI);
+    add(new T.ExtrudeGeometry(p,{depth:h,bevelEnabled:false,curveSegments:4}).rotateX(-Math.PI/2),color,0,y,0);
+  }
+  band(18,15,5,19,59,glass);
+  for(let i=0;i<16;i++)band(18.24,15.24,5.2,20+i*3.62,1.34,stone);
+  for(const side of [-1,1]){
+    box(0,49,side*15.53,7,60,.75,blue);
+    box(18.55*side,49,0,.76,60,7,blue);
+    for(let j=-6;j<=6;j++){
+      box(j*2,49,side*15.07,.074,58,.1,0x72909d);
+      if(Math.abs(j)<=5)box(side*18.07,49,j*2,.1,58,.074,0x72909d);
+    }
+  }
+  band(16.5,14,10,78,8,0x527688);
+  band(16.65,14.15,10,85.6,.58,stone);
+  add(new T.CylinderGeometry(6.8,6.8,2,32),stone,0,87,0);
+}
+
+// Park origin is 39 m west along the NTT podium axis.
+function midlandGarden(strip){
+  strip(-13,16,-26,27,0xb7a89b);
+  for(const z of [-23,5])strip(-7,5,z,z+16,0x597b42,.025);
+  for(const x of [-11,-8,6])strip(x,x+.34,-26,27,0x82766c,.04);
+  for(const z of [-24,-6,3,22])strip(-13,16,z,z+.35,0x84796f,.045);
+}
+function wellingtonMidlandPark(add,box){
+  const rim=0x9a9489,wood=0x875939,steel=0x455657;
+  for(const z of [-23,5]){
+    for(const x of [-7,5])box(x,.14,z+8,.36,.52,16,rim);
+    for(const end of [z,z+16])box(-1,.14,end,12,.52,.36,rim);
+    for(const x of [-5,0,5]){
+      for(const y of [.39,.52])box(x,y,z===5?4: -6,3,.13,.64,wood);
+      for(const side of [-1,1])box(x+side,.2,z===5?4:-6,.16,.5,.58,steel);
+    }
+  }
+  for(const z of [-21,-14,-7,7,14,21]){
+    for(const x of [-10,7]){
+      add(new T.CylinderGeometry(.12,.21,3.65,8),0x554136,x,1.68,z);
+      add(new T.DodecahedronGeometry(2.45,0),x<0?0x456638:0x648348,x,4.65,z);
+    }
+    box(-8.7,1.68,z,.14,3.6,.14,steel);
+  }
+  for(const z of [-14,14]){
+    box(-9.4,3.52,z,2.92,.14,19,0x7e9394);
+    for(let i=-9;i<=9;i++)box(-9.4,3.64,z+i,3.05,.13,.1,steel);
+  }
+  // Nga Korerorero, twin bronze figures leaning over the pool.
+  box(10.9,.19,-1.92,7.6,.54,5.8,rim);
+  box(10.9,.47,-1.92,7.12,.055,5.33,0x548487);
+  for(const side of [-1,1]){
+    box(10.9,.51,-1.92+side*2.72,7.6,.21,.23,rim);
+    box(10.9+side*3.66,.51,-1.92,.24,.21,5.35,rim);
+    add(new T.CylinderGeometry(.31,.28,.21,12),rim,10+side*.61,.48,-1.92);
+  }
+  for(const sign of [-1,1]){
+    const z=-1.92+sign*1.58;
+    add(new T.CylinderGeometry(1.06,.76,.54,8).scale(1.6,1,1),0x736e66,11,.69,z);
+    const line=new T.CatmullRomCurve3([new T.Vector3(10.5,.97,z),new T.Vector3(10.94,2.2,z),
+      new T.Vector3(11.48,2.86,z-sign*.33),new T.Vector3(11.76,2.8,z-sign*.8)]);
+    add(new T.TubeGeometry(line,10,.105,6,false),0x614735);
+    const leg=new T.LineCurve3(new T.Vector3(11.55,.97,z),line.getPoint(.41));
+    add(new T.TubeGeometry(leg,2,.076,6,false),0x614735);
+    add(new T.SphereGeometry(.23,9,7).scale(.75,1.6,.72),0x795339,11.07,2.23,z);
+    add(new T.SphereGeometry(.22,9,7),0x806046,11.78,2.8,z-sign*.8);
+    add(new T.CylinderGeometry(.026,.036,2.12,6),0xb1d8d5,11.78,1.57,z-sign*.8);
+  }
+}
+
 const WELLINGTON_SHOPS=[
+  {n:'State Insurance Building',x:0,z:-560,yaw:0,datumY:1.94,blocks:[[2,-563]],model:wellingtonStateInsurance},
+  {n:'Departmental Building',x:47,z:-574,yaw:36.67,datumY:1.94,blocks:[[47,-575]],model:wellingtonDepartmental},
+  {n:'NTT Tower',x:35,z:-456,yaw:-21,datumY:2,blocks:[[31,-458]],model:wellingtonNtt,
+    signs:[{text:'NTT',x:-23.28,y:16.9,z:-10,w:4,h:1.8,yaw:-Math.PI/2,ink:0x16588c},
+      {text:'NTT',x:-10,y:16.9,z:-25.35,w:4,h:1.8,yaw:Math.PI,ink:0x16588c}]},
+  {n:'Midland Park',x:-1.41,z:-469.98,yaw:-21,datumY:2,blocks:[],model:wellingtonMidlandPark,
+    pavement:midlandGarden,clearTree:(x,z)=>x>=-13&&x<=16&&z>=-26&&z<=27},
   {n:'Tile Space Kaiwharawhara',x:1030,z:-2980,yaw:-42,datumY:2.62,
     blocks:[[1013,-2958],[1001,-2968],[994,-2975],[979,-2989]],model:wellingtonTileSpace,
     lot:{name:'Tile Space parking',paint:wellingtonTileParking,
@@ -9264,16 +9481,16 @@ const WELLINGTON_SHOPS=[
     signs:[{text:'THE OLD BAILEY',x:8.33,y:3.15,z:10,w:4.5,h:.38,yaw:Math.PI/2},
       {text:'THE OLD BAILEY',x:-12.96,y:3.15,z:3.25,w:4.5,h:.38,yaw:-3*Math.PI/4},
       {text:'THE OLD BAILEY',x:0,y:3.15,z:-7.65,w:3.6,h:.39,yaw:Math.PI}]},
-  {n:'Public Trust Building',x:-14,z:-601,yaw:0,blocks:[[-2,-612]],model:wellingtonPublicTrust,
+  {n:'Public Trust Building',x:-15.7,z:-597.5,yaw:0,blocks:[[-2,-612]],model:wellingtonPublicTrust,
     signs:[{text:'PUBLIC TRUST',x:-3.2,y:3.61,z:5.36,w:2.05,h:.32,yaw:-.54,ink:0x493934}]},
-  {n:'147 Lambton Quay',x:-14,z:-516,yaw:-21,blocks:[[9,-536]],model:wellingtonMidlandCorner,
+  {n:'147 Lambton Quay',x:-10.52,z:-519.48,yaw:-21,blocks:[[9,-536]],model:wellingtonMidlandCorner,
     signs:[{text:'★',x:-.94,y:4.24,z:1.71,w:1.35,h:1.35,yaw:-.54},
       {text:'STARBUCKS',x:14,y:3.66,z:1.79,w:5.5,h:.78},
-      {text:'STARBUCKS',x:-5.68,y:3.66,z:-12.18,w:5.5,h:.78,yaw:-1.268},
-      {text:'147 Lambton Quay',x:-7.96,y:3.65,z:-19.42,w:4,h:.48,yaw:-1.268,ink:0x25242a}]},
-  {n:'Petherick Tower',x:31,z:-517,yaw:-21,blocks:[[31,-517]],model:wellingtonPetherick,
-    signs:[...Array.from('PETHERICK TOWER',(text,i)=>({text,x:-7.8,y:35-i*1.94,z:12.65,w:1.52,h:1.86,ink:0x202531})),
-      {text:'MIDLAND PARK CAFE',x:4,y:4.35,z:13.1,w:9,h:1.45,paint:0x254455}]},
+      {text:'STARBUCKS',x:-7.1,y:3.66,z:-11,w:5.5,h:.78,yaw:-1.136},
+      {text:'147 Lambton Quay',x:-10.35,y:3.65,z:-18,w:4,h:.48,yaw:-1.136,ink:0x25242a}]},
+  {n:'Petherick Tower',x:31.2,z:-517,yaw:-21.8,blocks:[[31,-517]],model:wellingtonPetherick,
+    signs:[...Array.from('PETHERICK TOWER',(text,i)=>({text,x:-6.24,y:35-i*1.94,z:12.65,w:1.22,h:1.86,ink:0x202531})),
+      {text:'MIDLAND PARK CAFE',x:3.2,y:4.35,z:13.1,w:7.2,h:1.45,paint:0x254455}]},
 
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Kate Sheppard Apartments and Backbencher',x:155,z:-995,yaw:-.38,datumY:10,
