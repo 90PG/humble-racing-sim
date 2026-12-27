@@ -1,6 +1,8 @@
 // OSM 轮廓投影到与路网相同的 UTM 世界坐标。x 向东、z 向南，尺寸单位为米。
 // yaw 绕世界 Y 轴旋转。blocks 是由手作模型替代的原地图建筑中心（整数米）。
 const WELLINGTON_LANDMARKS=[
+  {n:'Byrd Memorial',aliases:'Mount Victoria Matairangi Lookout 伯德纪念碑',x:1491.75,z:1131.625,yaw:0,
+    blocks:[],model:byrdMemorial,lot:byrdParking(),driveX:1510,driveZ:1111},
   {n:'惠灵顿区域医院',aliases:'Wellington Regional Hospital Wellington Hospital Newtown 惠灵顿医院 Te Pae Tiaki',
     x:338,z:2478,yaw:14.5,datumY:18,driveX:277,driveZ:2440,previewYaw:-1.35,
     blocks:[[338,2478],[395,2438],[411,2483],[366,2586],[417,2552]],model:wellingtonHospital,
@@ -6738,6 +6740,102 @@ function hospitalKit(add,box){
   }
   return {block,pad,white,glass,green,grey,brick};
 }
+function byrdMemorial(add,box){
+  // The south gable faces Antarctica. Both long faces slope to the north tip.
+  function face(points,color){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));
+    g.computeVertexNormals();
+    add(g,color);
+  }
+  const peak=[0,3.75,0],tip=[0,0,-7.3];
+  face([[-1.55,0,0],[1.55,0,0],peak],0x565251);
+  for(let j=0;j<11;j++)for(let i=-5+j*.5;i<=5-j*.5;i++){
+    const rock=new T.DodecahedronGeometry(.175,0).scale(.91,1.21,.53);
+    add(rock,[0x695d55,0x494344,0x887a71,0x514a48][(2*i+j*3+Math.floor(i))&3],i*.265,.18+j*.31,.026);
+  }
+  box(0,1,.16,1.1,.72,.09,0x322c26);
+  for(let i=0;i<6;i++)box(0,1.22-i*.085,.21,i?.76:.53,.019,.01,0xd5bd8c);
+  // Triangular tessellation follows the ridgeline without projecting past it.
+  for(const side of [-1,1]){
+    const n=32;
+    const at=(i,j)=>[side*1.55*(1-(i+j)/n),peak[1]*j/n,tip[2]*i/n];
+    for(let j=0;j<n;j++)for(let i=0;i<n-j;i++){
+      const u=i/n,v=j/n;
+      const glow=Math.sin(25*u-8*v+1.5*Math.sin(v*7));
+      const edge=Math.min(1,(1-u-v)*7,(u+.04)*8,(v+.03)*9);
+      const color=new T.Color(0x263875).lerp(new T.Color(glow>.4?0xffefb6:0xb7d9df),
+        edge*(.67+.25*glow+.08*Math.cos(i*41+j*73)));
+      face([at(i,j),at(i+1,j),at(i,j+1)],color);
+      if(i+j<n-1)face([at(i+1,j),at(i+1,j+1),at(i,j+1)],color);
+    }
+  }
+}
+
+// Esri imagery, 8 px/m crop starting at Wellington (1475,1080).
+function byrdParking(){
+  const xy=(x,z)=>[(x-134)/8,(z-413)/8];
+  const row=(u,v)=>[(246-134)/8-.426*u+.905*v,(148-413)/8+.905*u+.426*v];
+  const pitch=2.48;
+  function paint(strip){
+    const sections=[[64,221,223],[100,202,305],[128,179,347],[311,105,268],[365,78,258],
+      [410,70,220],[450,74,186],[477,94,161],[488,121,140]];
+    for(let i=1;i<sections.length;i++){
+      const [a,l,r]=sections[i-1],[b,L,R]=sections[i];
+      // Run the plaza boundary parallel to the last bay.
+      const seam=x=>311+.42*(x-170);
+      const left=a===311?seam(l):a,right=a===311?seam(r):a;
+      const endL=b===311?seam(L):b,endR=b===311?seam(R):b;
+      strip(0,1,0,1,a>=311?0x89857e:0x54575b,0,(u,v)=>
+        xy(u?r+(R-r)*v:l+(L-l)*v,u?right+(endR-right)*v:left+(endL-left)*v));
+    }
+    for(let i=0;i<=9;i++)strip(i*pitch-.055,i*pitch+.055,0,5.05,i<=2?0xedbb52:0xeee9df,.016,row);
+    for(let i=0;i<2;i++)for(const v of [1.2,3.7]){
+      strip(i*pitch+.82,i*pitch+1.58,v-.065,v+.065,0xedbb52,.016,row);
+      strip(i*pitch+1.14,i*pitch+1.26,v-.37,v+.37,0xedbb52,.016,row);
+    }
+    for(const [a,b,c,d] of [[85,343,247,342],[76,425,237,381],[136,478,133,340],[140,404,177,326]]){
+      strip(0,1,-.08,.08,0xb6aea0,.016,(u,v)=>xy(a+(c-a)*u+v*(d-b)*.05,b+(d-b)*u-v*(c-a)*.05));
+    }
+  }
+  function furnish(store){
+    const parts=[],grade=store.yardGrade;
+    const box=(x,z,y,w,h,d,color,a=0)=>parts.push([new T.BoxGeometry(w,h,d).rotateY(a),color,xform(x,grade(x,z)+y,z)]);
+    const stone=0xc4bdb0,metal=0x929da1;
+    function rail(a,b){
+      const [x,z]=xy(...a),[X,Z]=xy(...b),len=Math.hypot(X-x,Z-z),n=Math.ceil(len/.32);
+      for(let i=0;i<n;i++){
+        const u=x+(X-x)*i/n,v=z+(Z-z)*i/n;
+        box(u,v,.51,.046,1.12,.046,metal);
+        for(const h of [.16,1.04])box(u,v,h,len/n+.04,.06,.06,metal,Math.atan2(z-Z,X-x));
+      }
+    }
+    const edge=[[174,146],[100,305],[78,388],[76,433],[88,459],[111,477],[140,479],[163,469],[190,445],[230,391],[259,356]];
+    edge.slice(1).forEach((p,i)=>rail(edge[i],p));
+    for(let i=0;i<9;i++){
+      box(...row(i*pitch+pitch/2,-.14),.04,.3,.17,pitch+.02,stone,-.44);
+    }
+    for(let i=0;i<7;i++){
+      const p=i<3?row(16+i*2.15,-.65):row(22.95,(i-3)*2.15);
+      box(...p,.29,.29,.65,.29,stone);
+      box(...p,.47,.3,.055,.3,metal);
+    }
+    for(const [x,z,a] of [[148,279,1.18],[184,360,1.12],[222,345,-.43],[155,232,1.12]]){
+      box(...xy(x,z),.17,3.1,.48,.48,stone,a);
+      box(...xy(x,z),.45,3.2,.09,.55,metal,a);
+    }
+    for(const [x,z] of [[180,360],[152,274]]){
+      box(...xy(x,z),1,.24,2.14,1.15,stone);
+      box(...xy(x,z),1.31,.255,1.27,.98,0x508999);
+    }
+    const furniture=new T.Mesh(mergeGeo(parts),store.material);
+    store.add(furniture);
+    for(const [g] of parts)g.dispose();
+  }
+  return {name:'Alexandra Memorial Road parking',paint,furnish,clear:(x,z)=>x>-8&&x<30&&z>-42&&z<10,
+    carOrigin:row(12,2.5),cars:()=>[3,5,6].map((i,k)=>[['fit14','nhw20','fit08'][k],.27*k,...row((i+.5)*pitch,2.55),64.8])};
+}
+
 function wellingtonHospital(add,box){
   const {block,pad,white,glass,green,grey,brick}=hospitalKit(add,box);
   const {beam}=queensKit(add,box);
