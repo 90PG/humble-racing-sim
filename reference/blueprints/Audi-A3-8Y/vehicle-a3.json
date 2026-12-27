@@ -1,0 +1,250 @@
+{
+  "id": "a3",
+  "prototype": "奥迪 A3 35 TFSI Sportback (2024) · 1.5 TFSI 150 PS",
+  "catalog": {
+    "group": "street",
+    "make": "audi",
+    "body": "hatch",
+    "engine": "turbo"
+  },
+  "family": {
+    "key": "a38y",
+    "rank": 0,
+    "badge": "A3 35 TFSI",
+    "year": 2024,
+    "gearbox": "6MT",
+    "market": "eu",
+    "cover": true
+  },
+  "zh": {
+    "name": "奥迪 A3 35 TFSI Sportback (2024)",
+    "tag": "奥迪 A3 35 TFSI Sportback (2024)"
+  },
+  "en": {
+    "name": "Audi A3 35 TFSI Sportback (2024)",
+    "tag": "Audi A3 35 TFSI Sportback (2024)"
+  },
+  "spec": {
+    "name": "奥迪 A3 35 TFSI Sportback (2024)",
+    "tag": "奥迪 A3 35 TFSI Sportback (2024)",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 5658713,
+    "rideLift": 0.015,
+    "wheelbase": 2.635,
+    "bodyLength": 4.352,
+    "mass": 1360,
+    "cgHeight": 0.515,
+    "tw": 1.5395,
+    "axleTracks": [
+      1.554,
+      1.525
+    ],
+    "wdF": 0.596,
+    "rollF": 0.565,
+    "bal": 0.06,
+    "maxSteer": 0.615,
+    "brakeForce": 19000,
+    "maxRpm": 6500,
+    "redline": 6200,
+    "shiftUp": 5700,
+    "shiftDn": 2100,
+    "idleRpm": 800,
+    "launchRpm": 2300,
+    "pedalRate": 10,
+    "shiftTime": 0.24,
+    "gears": [
+      3.615,
+      1.947,
+      1.281,
+      0.973,
+      0.778,
+      0.646
+    ],
+    "final": 3.647,
+    "reverseRatio": 12.1,
+    "boostRate": 8,
+    "torqueCurve": [
+      [
+        800,
+        95
+      ],
+      [
+        1200,
+        190
+      ],
+      [
+        1500,
+        250
+      ],
+      [
+        3500,
+        250
+      ],
+      [
+        4500,
+        228
+      ],
+      [
+        5000,
+        210
+      ],
+      [
+        5500,
+        191
+      ],
+      [
+        6000,
+        175
+      ],
+      [
+        6500,
+        132
+      ]
+    ],
+    "topSpeed": 62.5,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000303,
+    "suspK": 36000,
+    "suspD": 3400,
+    "travel": 0.155
+  },
+  "paint": {
+    "source": "reference/blueprints/Audi-A3-Sportback-Rally/README.md",
+    "options": [
+      {
+        "id": "glacier-white",
+        "name": {
+          "en": "Glacier White Metallic",
+          "zh": "冰川白"
+        },
+        "hex": "#e9eceb",
+        "press": true
+      },
+      {
+        "id": "tango-red",
+        "name": {
+          "en": "Tango Red Metallic",
+          "zh": "探戈红"
+        },
+        "hex": "#ad3331",
+        "press": false
+      },
+      {
+        "id": "mythos-black",
+        "name": {
+          "en": "Mythos Black Metallic",
+          "zh": "神话黑"
+        },
+        "hex": "#25282c",
+        "press": false
+      },
+      {
+        "id": "navarra-blue",
+        "name": {
+          "en": "Navarra Blue Metallic",
+          "zh": "纳瓦拉蓝"
+        },
+        "hex": "#294e70",
+        "press": false
+      },
+      {
+        "id": "daytona-grey",
+        "name": {
+          "en": "Daytona Grey Pearl",
+          "zh": "代托纳灰"
+        },
+        "hex": "#737c82",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#e6f1f4",
+    "ring": "steel",
+    "start": -135
+  },
+  "sound": {
+    "bus": 0.39,
+    "drive": 2.25,
+    "jitter": 0.97,
+    "banks": [
+      [
+        [
+          0,
+          180,
+          360,
+          540
+        ],
+        1,
+        0
+      ]
+    ],
+    "body": 196,
+    "resonance": 392,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.215,
+    "diesel": false,
+    "muffleScale": 0.75,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [
+        0.34,
+        0.23,
+        0.14
+      ],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [
+        1300,
+        2800
+      ],
+      "time": 0.21,
+      "pitch": [
+        425,
+        1480
+      ],
+      "gain": 0.016,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {
+    "litres": 1.498,
+    "dimensions": [
+      74.5,
+      85.9,
+      12,
+      0.31
+    ]
+  },
+  "exhaust": {
+    "native": true
+  },
+  "traffic": {
+    "value": 19,
+    "rankBands": [
+      [
+        null,
+        [
+          1,
+          1,
+          1.4
+        ]
+      ]
+    ]
+  },
+  "notes": [
+    "8Y Sportback 欧规。底盘、传动、声学与轮组按游戏近似。"
+  ]
+}

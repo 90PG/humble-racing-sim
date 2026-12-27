@@ -1,0 +1,38 @@
+{
+  "id": "a3",
+  "sources": [
+    {
+      "scope": "Golf VII 多连杆运动悬架，不含 DCC",
+      "url": "https://workshop-manuals.com/volkswagen/golf-mk7/running_gear_axles_steering/wheel_alignment/specifications_for_wheel_alignment_multi_link_suspension_gol/",
+      "casterDeg": 7.633,
+      "camberFrontDeg": -0.683,
+      "toeFrontDeg": 0.167,
+      "camberRearDeg": -1.333,
+      "toeRearDeg": 0.167
+    }
+  ],
+  "estimated": {
+    "ratio": 14.05,
+    "lockDeg": 35.237,
+    "mechanicalTrailMm": 35.3,
+    "pneumaticTrailMm": 15.7,
+    "yawKgM2": 1988.3,
+    "frontNPerRad": 95900,
+    "rearNPerRad": 68100,
+    "shaftDampingNms": 0.9538,
+    "turns": 2.75,
+    "variable": false,
+    "assist": "EPS"
+  },
+  "control": {
+    "driverRate": 26,
+    "peakSlipRatio": 0.93
+  },
+  "evidence": {
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related"
+  }
+}

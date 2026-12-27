@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>Audi Sportback · 8Y</title>
+<style>
+body{margin:16px auto;width:1120px;background:#f3f5f7;color:#162739;font:15px system-ui}
+header{display:flex;align-items:center;gap:24px}label{margin-left:auto}article{background:white;display:flex;position:relative;margin:10px 0;height:312px;align-items:center}
+aside{width:150px;text-align:center}strong{font-size:26px}section{position:relative;overflow:hidden;width:970px;height:312px}img,canvas{position:absolute}canvas{opacity:.65}
+</style>
+<header><h2>Audi Sportback · 2024</h2><select><option>侧面叠图</option><option>正面叠图</option><option>背面叠图</option><option>左前方</option><option>右后方</option><option>俯视叠图</option></select><label>模型不透明度 <input type=range value=65 oninput="document.querySelectorAll('canvas').forEach(c=>c.style.opacity=this.value/100)"></label></header>
+<script src="../../../../src/vendor/three.js"></script><script src="geometry.js"></script>
+<script>
+const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setSize(1940,620);
+const views=[];const scene=new T.Scene(),light=new T.DirectionalLight(0xffffff,2);
+light.position.set(-3,6,4);scene.add(light,new T.HemisphereLight(0xffffff,0xc4cbda,1.8));
+for(const [i,id] of ['a3','s3','rs3'].entries()){
+ const group=new T.Group();
+ for(const [hex,pts] of Object.entries(cars[id])){
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.computeVertexNormals();
+   group.add(new T.Mesh(g,new T.MeshStandardMaterial({color:parseInt(hex,16),side:T.DoubleSide})));
+ }
+ const row=document.createElement('article');document.body.append(row);
+ row.innerHTML='<aside><strong>'+id.toUpperCase()+'</strong><p>'+['4352 × 1816','4354 × 1816','4381 × 1851'][i]+' mm</p></aside><section><img src="'+id+'.png" style="width:1140px;left:-92px;top:-621px"></section>';
+ const panel=row.querySelector('section'),c=document.createElement('canvas');panel.append(c);
+ c.width=1940;c.height=620;c.style.width='970px';
+ // Axle midpoint and road plane on the common 596 x 842 pt sheet.
+ views.push(view=>{
+   scene.add(group);
+   const img=panel.querySelector('img'),plan=view===5,angled=view===3||view===4,end=view===1||view===2;
+   const angle=[0,Math.PI/2,-Math.PI/2,.83,-.83][view];
+   const scale=(plan?795:1140)/596;
+   img.style.width=scale*596+'px';
+   const top=plan?155-(i===2?626:629)*scale:end?-234:-618,left=plan?485-312*scale:end?485-(view===1?165:437.6)*scale:-92;
+   img.style.top=top+'px';img.style.left=left+'px';img.hidden=angled;
+   img.style.clipPath=end?'inset(0 '+(view===1?'50% 0 0':'0 0 50%')+')':'none';
+   const s=angled?.147:.108*scale,ox=plan||end||angled?485:312*scale+left;
+   const oy=plan?155:angled?248:top+scale*(end?(i===2?280.5:282):(i===2?479.5:481));
+   const cam=new T.OrthographicCamera(-ox/s,(970-ox)/s,oy/s,(oy-310)/s,1,30000);
+   if(plan){cam.up.set(-1,0,0);cam.position.set(0,10000,0)}
+   else cam.position.set(10000*Math.cos(angle),angled?1800:0,10000*Math.sin(angle));
+   cam.lookAt(0,0,0);
+   const ctx=c.getContext('2d');ctx.clearRect(0,0,1940,620);
+   r.render(scene,cam);ctx.drawImage(r.domElement,0,0);scene.remove(group);
+ });
+}
+const select=document.querySelector('select'),slider=document.querySelector('input');
+select.onchange=()=>{
+ slider.value=[3,4].includes(select.selectedIndex)?100:65;slider.oninput();
+ views.forEach(render=>render(select.selectedIndex));
+};
+select.onchange();
+</script>

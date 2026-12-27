@@ -1,0 +1,23 @@
+{
+  "id": "s3",
+  "front": {
+    "sources": "",
+    "diameter": 357,
+    "thickness": 34,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 310,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "游戏估算，未逐项验证原厂制动器",
+  "references": []
+}

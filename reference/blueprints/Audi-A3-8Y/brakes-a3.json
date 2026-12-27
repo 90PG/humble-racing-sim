@@ -1,0 +1,23 @@
+{
+  "id": "a3",
+  "front": {
+    "sources": "",
+    "diameter": 288,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 272,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "游戏估算，未逐项验证原厂制动器",
+  "references": []
+}

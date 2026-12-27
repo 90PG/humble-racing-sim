@@ -1,5 +1,8 @@
 // Static links only. Variants sharing a directory still have separate records.
 import bus from '../../../../reference/blueprints/Alexander-Dennis-Enviro200-11.5m/steering.json' with {type:'json'};
+import a3 from '../../../../reference/blueprints/Audi-A3-8Y/steering-a3.json' with {type:'json'};
+import s3 from '../../../../reference/blueprints/Audi-A3-8Y/steering-s3.json' with {type:'json'};
+import rs3 from '../../../../reference/blueprints/Audi-A3-8Y/steering-rs3.json' with {type:'json'};
 import a3rally from '../../../../reference/blueprints/Audi-A3-Sportback-Rally/steering.json' with {type:'json'};
 import sq7 from '../../../../reference/blueprints/Audi-SQ7-4M/steering.json' with {type:'json'};
 import tractor from '../../../../reference/blueprints/BCS-Strike-35-HY/steering.json' with {type:'json'};
@@ -127,6 +130,9 @@ import golf7r from '../../../../reference/blueprints/Volkswagen-Golf-R-Mk7/steer
 
 export const steeringRecords={
   bus,
+  a3,
+  s3,
+  rs3,
   a3rally,
   sq7,
   tractor,

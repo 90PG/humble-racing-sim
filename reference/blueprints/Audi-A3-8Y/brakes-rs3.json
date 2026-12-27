@@ -1,0 +1,23 @@
+{
+  "id": "rs3",
+  "front": {
+    "sources": "",
+    "diameter": 375,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 6,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "",
+    "diameter": 310,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "游戏估算，未逐项验证原厂制动器",
+  "references": []
+}

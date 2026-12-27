@@ -205,6 +205,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'r53':
     case 'r56':
     case 'f56':
+    case 'a3':
+    case 's3':
+    case 'rs3':
     case 'a3rally':
     case 'hybrid12':
     case 'nhw20':

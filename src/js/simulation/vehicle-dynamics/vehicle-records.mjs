@@ -212,6 +212,15 @@ import f458italia_wheels from '../../../../reference/blueprints/Ferrari-458-Ital
 import f458speciale_vehicle from '../../../../reference/blueprints/Ferrari-458-Speciale/vehicle.json' with {type:'json'};
 import f458speciale_brakes from '../../../../reference/blueprints/Ferrari-458-Speciale/brakes.json' with {type:'json'};
 import f458speciale_wheels from '../../../../reference/blueprints/Ferrari-458-Speciale/wheels.json' with {type:'json'};
+import a3_vehicle from '../../../../reference/blueprints/Audi-A3-8Y/vehicle-a3.json' with {type:'json'};
+import a3_brakes from '../../../../reference/blueprints/Audi-A3-8Y/brakes-a3.json' with {type:'json'};
+import a3_wheels from '../../../../reference/blueprints/Audi-A3-8Y/wheels-a3.json' with {type:'json'};
+import s3_vehicle from '../../../../reference/blueprints/Audi-A3-8Y/vehicle-s3.json' with {type:'json'};
+import s3_brakes from '../../../../reference/blueprints/Audi-A3-8Y/brakes-s3.json' with {type:'json'};
+import s3_wheels from '../../../../reference/blueprints/Audi-A3-8Y/wheels-s3.json' with {type:'json'};
+import rs3_vehicle from '../../../../reference/blueprints/Audi-A3-8Y/vehicle-rs3.json' with {type:'json'};
+import rs3_brakes from '../../../../reference/blueprints/Audi-A3-8Y/brakes-rs3.json' with {type:'json'};
+import rs3_wheels from '../../../../reference/blueprints/Audi-A3-8Y/wheels-rs3.json' with {type:'json'};
 import a3rally_vehicle from '../../../../reference/blueprints/Audi-A3-Sportback-Rally/vehicle.json' with {type:'json'};
 import a3rally_brakes from '../../../../reference/blueprints/Audi-A3-Sportback-Rally/brakes.json' with {type:'json'};
 import a3rally_wheels from '../../../../reference/blueprints/Audi-A3-Sportback-Rally/wheels.json' with {type:'json'};
@@ -481,6 +490,9 @@ for(const [record,brakes,wheels] of [
   [c6z06_vehicle,c6z06_brakes,c6z06_wheels],
   [f458italia_vehicle,f458italia_brakes,f458italia_wheels],
   [f458speciale_vehicle,f458speciale_brakes,f458speciale_wheels],
+  [a3_vehicle,a3_brakes,a3_wheels],
+  [s3_vehicle,s3_brakes,s3_wheels],
+  [rs3_vehicle,rs3_brakes,rs3_wheels],
   [a3rally_vehicle,a3rally_brakes,a3rally_wheels],
   [e90323_vehicle,e90323_brakes,e90323_wheels],
   [e90_vehicle,e90_brakes,e90_wheels],

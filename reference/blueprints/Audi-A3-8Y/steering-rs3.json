@@ -1,0 +1,46 @@
+{
+  "id": "rs3",
+  "sources": [
+    {
+      "scope": "Golf R 澳版 2014 渐进齿条",
+      "url": "https://www.ausmotive.com/downloads/Volkswagen/Golf-R-AU-press-kit-April2014.pdf#page=17",
+      "turns": 2.1,
+      "variable": true,
+      "assist": "EPS"
+    },
+    {
+      "scope": "Golf VII 多连杆运动悬架，不含 DCC",
+      "url": "https://workshop-manuals.com/volkswagen/golf-mk7/running_gear_axles_steering/wheel_alignment/specifications_for_wheel_alignment_multi_link_suspension_gol/",
+      "casterDeg": 7.633,
+      "camberFrontDeg": -0.683,
+      "toeFrontDeg": 0.167,
+      "camberRearDeg": -1.333,
+      "toeRearDeg": 0.167
+    }
+  ],
+  "estimated": {
+    "ratio": 10.73,
+    "edgeRatio": 8.58,
+    "lockDeg": 35.237,
+    "mechanicalTrailMm": 35.5,
+    "pneumaticTrailMm": 16.7,
+    "yawKgM2": 2308.9,
+    "frontNPerRad": 118408,
+    "rearNPerRad": 85957,
+    "shaftDampingNms": 0.9872
+  },
+  "control": {
+    "driverRate": 27,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "turns": "related",
+    "variable": "related",
+    "assist": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related"
+  }
+}
