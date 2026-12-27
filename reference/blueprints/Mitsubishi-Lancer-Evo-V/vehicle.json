@@ -1,0 +1,141 @@
+{
+  "id": "evo5",
+  "prototype": "三菱 Lancer Evolution V GSR（CP9A，1998 日规，4G63 2.0T，280 PS）",
+  "catalog": {"group": "rally", "make": "mitsubishi", "body": "sedan", "engine": "turbo"},
+  "family": {"key": "cp9a", "rank": 0, "badge": "Evo V GSR", "year": 1998, "gearbox": "5MT", "market": "jp", "cover": true},
+  "zh": {
+    "name": "三菱 Lancer Evolution V GSR（CP9A，1998）",
+    "tag": "三菱 Lancer Evolution V GSR（CP9A，1998）",
+    "aliases": "三菱 蓝瑟 兰瑟 进化五代 进化5代"
+  },
+  "en": {
+    "name": "Mitsubishi Lancer Evolution V GSR (CP9A, 1998)",
+    "tag": "Mitsubishi Lancer Evolution V GSR (CP9A, 1998)",
+    "aliases": "Mitsubishi Lan Evo5 Evo05 EV05 Evo V Mk5 CP9A GF-CP9A 4G63T JDM"
+  },
+  "spec": {
+    "name": "三菱 Lancer Evolution V GSR（CP9A，1998）",
+    "tag": "三菱 Lancer Evolution V GSR（CP9A，1998）",
+    "cyl": 4,
+    "drive": "awd",
+    "caliperColor": 12591640,
+    "rideLift": 0,
+    "wheelbase": 2.51,
+    "bodyLength": 4.35,
+    "mass": 1360,
+    "cgHeight": 0.505,
+    "tw": 1.5075,
+    "axleTracks": [1.51, 1.505],
+    "wdF": 0.6029411764705882,
+    "rollF": 0.55,
+    "bal": 0.04,
+    "maxSteer": 0.5320113,
+    "toeF": 0,
+    "toeR": 0.135494,
+    "camF": -1,
+    "camR": -1,
+    "casterF": 3.9,
+    "brakeForce": 22100,
+    "maxRpm": 7800,
+    "redline": 7000,
+    "shiftUp": 6980,
+    "shiftDn": 3350,
+    "idleRpm": 900,
+    "launchRpm": 4200,
+    "pedalRate": 11,
+    "shiftTime": 0.2,
+    "gears": [2.785, 1.95, 1.407, 1.031, 0.761],
+    "final": 4.529,
+    "reverseRatio": 15.471064,
+    "boostRate": 5.4,
+    "frontDrive": 0.5,
+    "diff": {
+      "front": {"preload": 12, "lock": 0.19, "coast": 0.09},
+      "centre": {"preload": 30, "lock": 0.29, "coast": 0.18},
+      "rear": {"preload": 42, "lock": 0.26, "coast": 0.14}
+    },
+    "torqueCurve": [
+      [900, 124],
+      [1000, 137],
+      [1500, 176],
+      [2000, 213],
+      [2500, 303],
+      [2800, 359],
+      [3000, 372.65],
+      [3800, 372],
+      [4500, 367],
+      [5000, 357],
+      [5500, 341],
+      [6000, 323],
+      [6500, 302.551],
+      [7000, 271],
+      [7500, 229],
+      [7800, 195]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 6.3e-05,
+    "aeroDrag": 0.000365,
+    "suspK": 53100,
+    "suspD": 4050,
+    "travel": 0.137,
+    "rearTravel": 0.143
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/mitsubishi/lancer_evolution/F002/M002G001/",
+    "options": [
+      {"id": "dandelion-yellow", "name": {"en": "Dandelion Yellow", "zh": "蒲公英黄"}, "hex": "#efbe24", "press": true},
+      {"id": "scotia-white", "name": {"en": "Scotia White", "zh": "斯科舍白"}, "hex": "#edece4", "press": false},
+      {
+        "id": "satellite-silver",
+        "name": {"en": "Satellite Silver Metallic", "zh": "卫星银金属"},
+        "hex": "#bcc2c9",
+        "press": false
+      },
+      {
+        "id": "pyrenees-black",
+        "name": {"en": "Pyrenees Black Pearl", "zh": "比利牛斯黑珍珠"},
+        "hex": "#24272b",
+        "press": false
+      },
+      {"id": "palma-red", "name": {"en": "Palma Red", "zh": "帕尔马红"}, "hex": "#bf3436", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 9,
+    "accent": "#f1f2ed",
+    "ink": "#f4f4ec",
+    "needle": "#ff5142",
+    "start": -126,
+    "italic": true
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.96,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 194,
+    "resonance": 408,
+    "mechanical": 0.035,
+    "gas": 1.22,
+    "inertia": 0.237,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.15,
+      "collector": 0.98,
+      "refl": 0.48,
+      "damp": 0.58,
+      "muffler": [0.35, 0.23, 0.14],
+      "turbineCutoff": 1780
+    },
+    "turbo": {"spool": [2050, 3700], "time": 0.185, "pitch": [440, 1580], "gain": 0.036, "airGain": 0.048, "release": 0.022}
+  },
+  "engineLab": {"litres": 1.997, "dimensions": [85, 88, 8.8, 0.3]},
+  "wing": {"seat": 1.001, "span": 0.785, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {"native": true, "tips": [{"x": 500, "y": 282, "depth": 2190, "rx": 49, "ry": 49, "style": "round"}]},
+  "traffic": {"value": 86}
+}

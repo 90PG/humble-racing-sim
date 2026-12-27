@@ -251,6 +251,38 @@ test('EK9 keeps five independent trims on one card with two body lengths',async(
   assert.deepEqual(ids(browse({query:'EK9 轻量版'})),['ek9race','ek9flrace']);
 });
 
+test('CP9A shares the GSR powertrain and keeps searchable versions and separate garage state',async()=>{
+  const {game,browse}=await garage();
+  const {evo5,evo6}=game.simulation.CAR_SPECS;
+  for(const lang of ['zh','en']){
+    setLang(lang);
+    const {results}=browse({make:'mitsubishi',group:'rally',query:'CP9A',drive:'awd'});
+    assert.deepEqual(results.map(v=>v.id),['evo5','evo6']);
+    const [card]=carModelCards(results,'evo6');
+    assert.equal(card.id,'evo6');
+    assert.deepEqual(card.versions.map(v=>[v.id,v.year,v.gearbox,v.market]),
+      [['evo5',1998,'5MT','jp'],['evo6',1999,'5MT','jp']]);
+    for(const [id,queries] of [
+      ['evo3',['Evo III','Evo3']],
+      ['evo5',['三菱 进化五代','EV05','Evo 5','Lancer Evolution V','EVO V','evo5']],
+      ['evo6',['兰瑟 进化六代','Evo VI','EVO6','Evo 6','CP9A 1999']]
+    ])for(const query of queries)assert.deepEqual(ids(browse({query})),[id],lang+' '+query);
+  }
+  for(const sp of [evo5,evo6]){
+    assert.deepEqual(sp.gears,[2.785,1.950,1.407,1.031,.761]);
+    assert.equal(sp.final,4.529);
+    assert.ok(Math.abs(sp.reverseRatio-3.416*4.529)<1e-6);
+    assert.deepEqual(sp.axleTracks,[1.510,1.505]);
+    assert.equal(sp.wdF,820/1360);
+    assert.equal(sp.frontDrive,.5);
+  }
+  assert.ok(evo6.rearTravel>evo5.rearTravel);
+  assert.notEqual(evo5.torqueCurve,evo6.torqueCurve);
+  assert.notEqual(evo5.diff.rear,evo6.diff.rear);
+  assert.notEqual(game.settings.setup.evo5,game.settings.setup.evo6);
+  assert.notEqual(game.settings.upgrades.evo5,game.settings.upgrades.evo6);
+});
+
 test('EP3 revisions share stock ratings but keep independent garage settings',async()=>{
   const {game,peaks,browse}=await garage();
   const {ep3,ep3fl}=game.simulation.CAR_SPECS;
@@ -377,6 +409,8 @@ test('production road cars deliver their rated output at the crank and retain th
     ['wrxsti',1490,'awd',6,308,6400,422,4400],
     ['wrx',1540,'awd',6,300,5600,400,2000],
     ['gtir',1220,'awd',5,230,6400,284,4800],
+    ['evo5',1360,'awd',5,280,6500,373,3000],
+    ['evo6',1360,'awd',5,280,6500,373,3000],
     ['evo3',1260,'awd',5,270,6250,309,3000],
     ['e87120i',1300,'rwd',6,170,6700,210,4250],
   ]) {
@@ -657,7 +691,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 89);
+  assert.equal(regions[0].items.length, 91);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);

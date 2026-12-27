@@ -1,6 +1,8 @@
-// Mitsubishi Lancer Evolution III。
+// Mitsubishi Lancer Evolution III, V, VI。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 import {evo3Mesh,evo3Roofline,evo3SideGlass} from '../evo3-mesh.mjs';
+import {evo5Shape} from '../evo5-mesh.mjs';
+import {evo6Shape} from '../evo6-mesh.mjs';
 
 export default {
   evo3:{
@@ -11,4 +13,6 @@ export default {
     windscreen:[.947,.707,1.038,1.42],
     headCenter:[.592,.662,1.87768],rearIndicator:[.719,.78,-2.02344]
   },
+  evo5:{...evo5Shape,rimColor:0xa7aab0,roofMatchesPaint:true,paintRoughness:.44,headIntensity:.5},
+  evo6:{...evo6Shape,rimColor:0xc5c6ca,roofMatchesPaint:true,paintRoughness:.44,headIntensity:.5},
 };

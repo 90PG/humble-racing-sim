@@ -96,6 +96,8 @@ import mazda787b from '../../../../reference/blueprints/Mazda-787B/steering.json
 import campervan from '../../../../reference/blueprints/Mercedes-Benz-Sprinter-W906/steering.json' with {type:'json'};
 import saloon03 from '../../../../reference/blueprints/Mercedes-Benz-W211-E55-AMG/steering.json' with {type:'json'};
 import evo3 from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-III/steering.json' with {type:'json'};
+import evo5 from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-V/steering.json' with {type:'json'};
+import evo6 from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-VI/steering.json' with {type:'json'};
 import r35 from '../../../../reference/blueprints/Nissan-GT-R-R35/steering.json' with {type:'json'};
 import gtir from '../../../../reference/blueprints/Nissan-Pulsar-GTI-R/steering.json' with {type:'json'};
 import sport95 from '../../../../reference/blueprints/Nissan-Skyline-BCNR33/steering.json' with {type:'json'};
@@ -226,6 +228,8 @@ export const steeringRecords={
   campervan,
   saloon03,
   evo3,
+  evo5,
+  evo6,
   r35,
   gtir,
   sport95,

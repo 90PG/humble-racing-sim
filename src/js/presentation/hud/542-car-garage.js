@@ -430,7 +430,7 @@ function backFromCarDetail(){
   const previous=detailFromVersions&&carDetailType;
   closeHomeGarage(false);
   if(previous){
-    const button=carBrowserButton($('home-cars'),previous,'home-custom');
+    const button=carBrowserButton($('home-cars'),previous,'home-car');
     if(button?.dataset.carFamily)showCarVersions(button,previous);
   }
 }

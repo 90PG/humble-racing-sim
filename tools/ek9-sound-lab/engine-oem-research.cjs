@@ -77,6 +77,15 @@ extra('SR20DET','https://www.nengun.com/oem/nissan/pulsar-gtir-rnn14/pulsar-gti-
 extra('SR20DET','https://lamspeedracing.com/products/kelford-cams-camshaft-set-sr20det-gti-r-rnn14-solid-lifter',SUPPLIER,'GTI-R-specific original induction and turbo identification');
 record('4G63T-Evo3','https://historicdb.fia.com/sites/default/files/car_attachment/1601050201/homologation_form_number_5469_group_n.pdf#page=12',FIA,'CE9A homologation extension; cam figure earlier normal evolution rather than competition option','DOHC 16 valves; homologation family 9.5 mm maximum valve lifts','Charge-air intake','Single turbine exhaust; no verified full pipe length','MHI TD05H-16G6-7 identified by Mitsubishi evolution comparison',{intakeValveLiftMm:9.5,exhaustValveLiftMm:9.5},{camLiftMm:9.5});
 extra('4G63T-Evo3','https://manuals.plus/m/fd420546434f4c65ad35acca95a0fcd2dad6b25ba0dc736ec70e1e65bd47fc18.pdf#page=8',MANUAL,'Mitsubishi evolution I–VII comparison with Evo III turbo model');
+record('4G63T-CP9A','https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=157',FIA,
+  'CP9A N-5585 base car, cam and valve lift. Use as GSR family geometry.',
+  'Fixed DOHC, 16 valves, zero nominal clearance','ECI-MULTI, air-to-air intercooler',
+  'Split manifold, single 60.5 mm front pipe, catalyst, pre-silencer and main silencer',
+  'Single twin-scroll MHI with wastegate. Excludes the VI RS titanium-aluminide turbine.',
+  {intakeValveLiftMm:10,exhaustValveLiftMm:9.5,compressionRatio:8.8},
+  {twinScroll:true,camLiftMm:9.75,exhaustPipeOuterMm:60.5});
+extra('4G63T-CP9A','https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=24',MANUAL,'Evolution V, 1-10/11, divided turbine inlet and 17-inch chassis exhaust clearance');
+extra('4G63T-CP9A','https://www.tuningevo.club/manuals/EVO_6/1999_Lancer_Evo_6_Technical_Infomation_Manual.pdf#page=5',MANUAL,'Evolution VI GSR and RS changes from the V');
 record('CP4-R1','https://yamahamotorsports.com/models.php?action=features&product=343',OEM,'2025 R1 CP4; 2026 JP engine version family','DOHC finger followers, crossplane crank','YCC-I variable-length funnels','Titanium exhaust; stock valve configuration generation dependent','Naturally aspirated');
 record('CFMOTO-449','https://www.cfmoto.com/content/cfmoto/global/media-center/news/news/cfmoto-introduces-unbeatable-sports-performance-with-the-cfmoto-.html',OEM,'CFMOTO 450SR','DOHC parallel twin 270° crank','EFI intake','Original motorcycle exhaust','Naturally aspirated');
 record('ZXMOTO-820','https://global.zxmoto.com/index.php?c=show&id=65',OEM,'820RR exact production model','818.8 cc DOHC 12-valve triple','Ram-air induction','Electronically controlled exhaust valve documented by Australian distributor','Naturally aspirated',{boreMm:80,strokeMm:54.3},{boreMm:80,displacementCc:819});

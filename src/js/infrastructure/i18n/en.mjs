@@ -674,6 +674,7 @@ export default {
   'cars.resetAll':'Reset all',
   'cars.family.a38y':'A3 / S3 / RS3 Sportback',
   'cars.family.golf7':'Golf Mk7',
+  'cars.family.cp9a':'Lancer Evolution CP9A',
   'cars.family.ep3':'Civic Type R EP3',
   'cars.family.dc5':'Integra DC5',
   'cars.family.na':'MX-5 NA',

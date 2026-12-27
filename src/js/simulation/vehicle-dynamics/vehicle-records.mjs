@@ -170,6 +170,12 @@ import gtir_wheels from '../../../../reference/blueprints/Nissan-Pulsar-GTI-R/wh
 import evo3_vehicle from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-III/vehicle.json' with {type:'json'};
 import evo3_brakes from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-III/brakes.json' with {type:'json'};
 import evo3_wheels from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-III/wheels.json' with {type:'json'};
+import evo5_vehicle from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-V/vehicle.json' with {type:'json'};
+import evo5_brakes from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-V/brakes.json' with {type:'json'};
+import evo5_wheels from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-V/wheels.json' with {type:'json'};
+import evo6_vehicle from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-VI/vehicle.json' with {type:'json'};
+import evo6_brakes from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-VI/brakes.json' with {type:'json'};
+import evo6_wheels from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-VI/wheels.json' with {type:'json'};
 import e87120i_vehicle from '../../../../reference/blueprints/BMW-E87-120i/vehicle.json' with {type:'json'};
 import e87120i_brakes from '../../../../reference/blueprints/BMW-E87-120i/brakes.json' with {type:'json'};
 import e87120i_wheels from '../../../../reference/blueprints/BMW-E87-120i/wheels.json' with {type:'json'};
@@ -476,6 +482,8 @@ for(const [record,brakes,wheels] of [
   [eg6_vehicle,eg6_brakes,eg6_wheels],
   [gtir_vehicle,gtir_brakes,gtir_wheels],
   [evo3_vehicle,evo3_brakes,evo3_wheels],
+  [evo5_vehicle,evo5_brakes,evo5_wheels],
+  [evo6_vehicle,evo6_brakes,evo6_wheels],
   [e87120i_vehicle,e87120i_brakes,e87120i_wheels],
   [r1_vehicle,r1_brakes,r1_wheels],
   [cf450sr_vehicle,cf450sr_brakes,cf450sr_wheels],

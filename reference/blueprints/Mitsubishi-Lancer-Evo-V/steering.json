@@ -1,0 +1,58 @@
+{
+  "id": "evo5",
+  "sources": [
+    {
+      "scope": "CP9A GSR 17″ 原厂转弯半径 5.5 m",
+      "url": "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=121",
+      "diameterM": 11
+    },
+    {
+      "scope": "Evolution V GSR，3-14 液压助力及总圈数",
+      "url": "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=80",
+      "turns": 2.3,
+      "assist": "HPS"
+    },
+    {
+      "scope": "Evolution V，37A-2 转角量规，内外轮标称角",
+      "url": "https://www.cc4a.ch/images/PDF/1998_Lancer_Evo_4_and_Evo_5_Workshop_Manual.pdf#page=307",
+      "innerDeg": 33.166667,
+      "outerDeg": 28.166667
+    },
+    {
+      "scope": "Evolution V，原厂前桥定位，取出厂外倾档",
+      "url": "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=138",
+      "casterDeg": 3.9,
+      "camberFrontDeg": -1,
+      "toeFrontDeg": 0
+    },
+    {
+      "scope": "CP9A 后桥，34-2、34-3 胎面中心总内束 3 mm，按 634.3 mm 外径换算",
+      "url": "https://www.cc4a.ch/images/PDF/1998_Lancer_Evo_4_and_Evo_5_Workshop_Manual.pdf#page=251",
+      "camberRearDeg": -1,
+      "toeRearDeg": 0.270988
+    }
+  ],
+  "estimated": {
+    "ratio": 13.582,
+    "lockDeg": 30.482,
+    "mechanicalTrailMm": 17.8,
+    "pneumaticTrailMm": 16.2,
+    "yawKgM2": 1857.7,
+    "frontNPerRad": 115405,
+    "rearNPerRad": 79905,
+    "shaftDampingNms": 0.638
+  },
+  "control": {"driverRate": 28, "peakSlipRatio": 0.95},
+  "evidence": {
+    "diameterM": "exact",
+    "turns": "exact",
+    "assist": "exact",
+    "innerDeg": "exact",
+    "outerDeg": "exact",
+    "casterDeg": "exact",
+    "camberFrontDeg": "exact",
+    "toeFrontDeg": "exact",
+    "camberRearDeg": "exact",
+    "toeRearDeg": "exact"
+  }
+}

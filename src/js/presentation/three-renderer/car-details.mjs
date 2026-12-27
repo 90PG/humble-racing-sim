@@ -213,6 +213,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'nhw20':
     case 'liftback10':
     case 'evo3':
+    case 'evo5':
+    case 'evo6':
     case 'gtir':
     case 'wrxsti':
     case 'wrx':

@@ -9,6 +9,9 @@ function bundle(entry, globalName) {
     absWorkingDir:path.join(__dirname,'..'), preserveSymlinks:true,
     entryPoints:[entry], bundle:true, format:'iife', globalName,
     platform:'browser', target:'es2021', charset:'utf8', write:false,
+    // Vehicle meshes ship in both the runtime and the inline physics worker.
+    // Compact their numeric arrays to keep the page under the 25 MiB limit.
+    minifyWhitespace:true,
     legalComments:'eof', metafile:true, supported:{'inline-script':true},
   });
   const notices=Object.keys(result.metafile.inputs).some(file=>/node_modules\/(lerc|jsqr|qrcode-generator)\//.test(file))

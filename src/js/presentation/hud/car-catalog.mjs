@@ -194,6 +194,8 @@ export function createCarCatalog({order, specs, prototypes, peaks, upgradeSig, a
     // "Prius c" is the Aqua overseas. "Gen 2" must not match every year containing a 2.
     const terms = query.normalize('NFKC')
       .replace(priusC, 'Aqua')
+      // Keep Evo V distinct from VI and from the 5 in a shared 5MT badge.
+      .replace(/\bevo(?:lution)?[ -]?(iii|vi|v|[356])\b/gi, (_, n) => 'evo' + ({iii:3, v:5, vi:6}[n.toLowerCase()] ?? n))
       .replace(/\bgen\s+(?=\d+\b)/gi, 'gen')
       .replace(/\b(nd[123]?)[- ]?(1\.5|2\.0)\b/gi, '$1 $2')
       .split(/\s+/).map(word => /^(\d+\.\d+)l?$/i.exec(word)?.[1] || fold(word)).filter(Boolean);

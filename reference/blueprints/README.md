@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共收录 120 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。111 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 122 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。113 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -121,6 +121,8 @@
 [Honda Integra Type S DC5 AU/NZ 2005 6MT](Honda-Integra-DC5-Type-S-AU-NZ/) | `dc5saunz` | [正视](Honda-Integra-DC5-Type-S-AU-NZ/front.png) | [侧视](Honda-Integra-DC5-Type-S-AU-NZ/side.png) | [后视](Honda-Integra-DC5-Type-S-AU-NZ/rear.png) | [俯视](Honda-Integra-DC5-Type-S-AU-NZ/top.png) | [澳洲手册、天窗叠图和六款原厂色表](Honda-Integra-DC5-Type-S-AU-NZ/README.md)
 [Honda Civic SiR EG6 1993 5MT](Honda-Civic-EG6/) | `eg6` | [正视](Honda-Civic-EG6/front.png) | [侧视](Honda-Civic-EG6/side.png) | [后视](Honda-Civic-EG6/rear.png) | [俯视](Honda-Civic-EG6/top.png) | [原厂四视图、8 张实车照与叠图](Honda-Civic-EG6/README.md)
 [Mitsubishi Lancer Evolution III GSR 1995 5MT](Mitsubishi-Lancer-Evo-III/) | `evo3` | [正视](Mitsubishi-Lancer-Evo-III/front.png) | [侧视](Mitsubishi-Lancer-Evo-III/side.png) | [后视](Mitsubishi-Lancer-Evo-III/rear.png) | [俯视](Mitsubishi-Lancer-Evo-III/top.png) | [同代拉力版四视图、5 张实车照与 GSR 重建对照](Mitsubishi-Lancer-Evo-III/README.md)
+[Mitsubishi Lancer Evolution V GSR 1998 5MT](Mitsubishi-Lancer-Evo-V/) | `evo5` | [正视](Mitsubishi-Lancer-Evo-V/front.png) | [侧视](Mitsubishi-Lancer-Evo-V/side.png) | [后视](Mitsubishi-Lancer-Evo-V/rear.png) | [俯视](Mitsubishi-Lancer-Evo-V/top.png) | [原厂手册四视图、4 张实车照与 GSR 装配核对](Mitsubishi-Lancer-Evo-V/README.md)
+[Mitsubishi Lancer Evolution VI GSR 1999 5MT](Mitsubishi-Lancer-Evo-VI/) | `evo6` | [正视](Mitsubishi-Lancer-Evo-VI/front.png) | [侧视](Mitsubishi-Lancer-Evo-VI/side.png) | [后视](Mitsubishi-Lancer-Evo-VI/rear.png) | [俯视](Mitsubishi-Lancer-Evo-VI/top.png) | [原厂手册四视图、4 张实车照与 GSR 装配核对](Mitsubishi-Lancer-Evo-VI/README.md)
 [BMW 120i E87 LCI 2007 6MT](BMW-E87-120i/) | `e87120i` | [正视](BMW-E87-120i/front.png) | [侧视](BMW-E87-120i/side.png) | [后视](BMW-E87-120i/rear.png) | [俯视](BMW-E87-120i/top.png) | [五门 LCI 原厂四视图、10 张实车照与 500 面车头和 C 柱对照](BMW-E87-120i/README.md)
 [Yamaha YZF-R1 2026 日本](Yamaha-YZF-R1/) | `r1` | [模型正视](Yamaha-YZF-R1/checks/model-front.png) | [模型侧视](Yamaha-YZF-R1/checks/model-side.png) | [模型后视](Yamaha-YZF-R1/checks/model-rear.png) | [模型俯视](Yamaha-YZF-R1/checks/model-top.png) | —
 [CFMOTO 450SR 中国](CFMOTO-450SR/) | `cf450sr` | [模型正视](CFMOTO-450SR/checks/model-front.png) | [模型侧视](CFMOTO-450SR/checks/model-side.png) | [模型后视](CFMOTO-450SR/checks/model-rear.png) | [模型俯视](CFMOTO-450SR/checks/model-top.png) | —

@@ -88,6 +88,19 @@ spec('4G63T-Evo3','https://historicdb.fia.com/sites/default/files/car_attachment
   'Mitsubishi N-5469 CE9A normal-evolution lobe trace adopted in 1994; 1995 changes do not list a cam revision', {intakeLiftMm:9.5,exhaustLiftMm:9.5});
 spec('4G63T-Evo3','https://historicdb.fia.com/sites/default/files/car_attachment/1601050201/homologation_form_number_5469_group_n.pdf#page=19',
   'Mitsubishi 1995 normal-evolution exhaust pipe between manifold and silencer, wall unspecified', {pipeDiameterMm:60.5});
+const cp9a='https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf';
+spec('4G63T-CP9A',cp9a+'#page=6',
+  'A-5585 §§324,327,328. Single throttle and maximum valve diameters (pp. 6, 8).',
+  {throttleMm:60,intakeValveMm:34.2,exhaustValveMm:30.7});
+spec('4G63T-CP9A',cp9a+'#page=22',
+  'A-5585 §334 base MHI wheel dimensions (pp. 22–23). Two exhaust entries, single turbine.',
+  {compressorInducerMm:49,compressorExducerMm:68,turbineInducerMm:56,turbineExducerMm:50.2});
+spec('4G63T-CP9A',cp9a+'#page=157',
+  'N-5585 §§325–328 (pp. 157–158). Cam lift sampled in shaft degrees. Front pipe wall thickness estimated.',
+  {intakeLiftMm:10,exhaustLiftMm:9.5,pipeDiameterMm:60.5});
+spec('4G63T-CP9A','https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=121',
+  'V GSR 8-19. Intake 21 BTDC / 59 ABDC, exhaust 58 BBDC / 18 ATDC. Nominal centres retained with measured lobes.',
+  {advertisedTiming:[256,260,110,109]});
 spec('SR20DET','https://historicdb.fia.com/sites/default/files/car_attachment/1731513601/homologation_form_number_5427_group_a.pdf#page=4',
   'Nissan RNN14 homologation: 4 individual throttles, valve head diameters and measured maximum lifts', {intakeLiftMm:10,exhaustLiftMm:10,intakeValveMm:34.2,exhaustValveMm:30.2,throttleMm:45,throttleCount:4});
 spec('SR20DET','https://historicdb.fia.com/sites/default/files/car_attachment/1731513601/homologation_form_number_5427_group_a.pdf#page=19',
@@ -115,6 +128,10 @@ const homologatedLobes={
   'K20A-EP3':[
     {slot:2,peak:10.2,clearance:.27,cam:[0,.2,.3,1.9,3.7,5,5.9,6,6.1,6.2,6.1,6,5.8,4.9,3.4,1.4,.3,.1,0]},
     {slot:3,peak:11.7,clearance:.23,cam:[0,.1,.3,2.1,4.1,5.7,6.7,6.9,7,7,7,6.9,6.7,5.7,4.1,2,.3,.1,0]}
+  ],
+  '4G63T-CP9A':[
+    {slot:0,peak:9.5,clearance:0,cam:[0,0,0,.1,.6,2.5,4.7,5.2,5.4,5.5,5.4,5.2,4.8,2.9,.9,.1,0,0,0]},
+    {slot:1,peak:10,clearance:0,cam:[0,0,0,.1,1.1,3.1,5.1,5.5,5.7,5.8,5.7,5.5,5,2.7,.7,0,0,0,0]}
   ],
   '4G63T-Evo3':[
     {slot:0,peak:9.5,clearance:0,cam:[0,0,0,.1,.9,2.8,4.7,5.2,5.4,5.5,5.4,5.1,4.7,2.4,.6,.1,0,0,0]},

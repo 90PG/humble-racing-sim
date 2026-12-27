@@ -9984,6 +9984,635 @@
         ]
       }
     },
+    "4G63T-CP9A": {
+      "family": "4G63T-CP9A",
+      "profile": "profiles/engines/4G63T-CP9A.json",
+      "vehicles": [
+        "evo5",
+        "evo6"
+      ],
+      "rpms": [
+        900,
+        2500,
+        3900,
+        5300,
+        6450,
+        7450
+      ],
+      "spool": [
+        2050,
+        3700
+      ],
+      "reuse": null,
+      "structureProfile": "profiles/engines-detail/4G63T-CP9A.json",
+      "evidence": {
+        "prototype": "三菱 Lancer Evolution V GSR（CP9A，1998 日规，4G63 2.0T，280 PS）",
+        "sourceVehicle": "evo5",
+        "sources": [
+          "https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=6",
+          "https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=22",
+          "https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=157",
+          "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=121",
+          "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=24",
+          "https://www.tuningevo.club/manuals/EVO_6/1999_Lancer_Evo_6_Technical_Infomation_Manual.pdf#page=5"
+        ],
+        "timing": "engineering estimate",
+        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "firing": "family/architecture convention; individual service data not available for every variant",
+        "turbo": "single; operating maps modeled, OEM compressor maps unavailable",
+        "manifold": "common collector",
+        "oemResearch": {
+          "sources": [
+            {
+              "url": "https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=157",
+              "kind": "manufacturer homologation",
+              "application": "CP9A N-5585 base car, cam and valve lift. Use as GSR family geometry."
+            },
+            {
+              "url": "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=24",
+              "kind": "OEM manual mirror",
+              "application": "Evolution V, 1-10/11, divided turbine inlet and 17-inch chassis exhaust clearance"
+            },
+            {
+              "url": "https://www.tuningevo.club/manuals/EVO_6/1999_Lancer_Evo_6_Technical_Infomation_Manual.pdf#page=5",
+              "kind": "OEM manual mirror",
+              "application": "Evolution VI GSR and RS changes from the V"
+            }
+          ],
+          "cam": "Fixed DOHC, 16 valves, zero nominal clearance",
+          "intake": "ECI-MULTI, air-to-air intercooler",
+          "exhaust": "Split manifold, single 60.5 mm front pipe, catalyst, pre-silencer and main silencer",
+          "turbo": "Single twin-scroll MHI with wastegate. Excludes the VI RS titanium-aluminide turbine.",
+          "measured": {
+            "intakeValveLiftMm": 10,
+            "exhaustValveLiftMm": 9.5,
+            "compressionRatio": 8.8
+          },
+          "overrides": {
+            "twinScroll": true,
+            "camLiftMm": 9.75,
+            "exhaustPipeOuterMm": 60.5
+          },
+          "applied": {
+            "camLiftMm": {
+              "previous": 9.52,
+              "current": 9.75
+            },
+            "referenceExhaustDiameterM": {
+              "previous": null,
+              "current": 0.058
+            }
+          },
+          "limitations": "Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.",
+          "twinScroll": true
+        },
+        "detailedCalibration": {
+          "sourceScope": [
+            {
+              "url": "https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=6",
+              "application": "A-5585 §§324,327,328. Single throttle and maximum valve diameters (pp. 6, 8)."
+            },
+            {
+              "url": "https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=22",
+              "application": "A-5585 §334 base MHI wheel dimensions (pp. 22–23). Two exhaust entries, single turbine."
+            },
+            {
+              "url": "https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=157",
+              "application": "N-5585 §§325–328 (pp. 157–158). Cam lift sampled in shaft degrees. Front pipe wall thickness estimated."
+            },
+            {
+              "url": "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=121",
+              "application": "V GSR 8-19. Intake 21 BTDC / 59 ABDC, exhaust 58 BBDC / 18 ATDC. Nominal centres retained with measured lobes."
+            }
+          ],
+          "inheritedPublished": {
+            "intakeValveLiftMm": 10,
+            "exhaustValveLiftMm": 9.5,
+            "compressionRatio": 8.8
+          },
+          "newPublishedOrSupplierValues": {
+            "throttleMm": 60,
+            "intakeValveMm": 34.2,
+            "exhaustValveMm": 30.7,
+            "compressorInducerMm": 49,
+            "compressorExducerMm": 68,
+            "turbineInducerMm": 56,
+            "turbineExducerMm": 50.2,
+            "intakeLiftMm": 10,
+            "exhaustLiftMm": 9.5,
+            "pipeDiameterMm": 60.5,
+            "advertisedTiming": [
+              256,
+              260,
+              110,
+              109
+            ]
+          },
+          "intake": {
+            "runnerDiameterM": 0.04165,
+            "plenumLitres": 2.3964,
+            "neckM": 0.22499999999999998,
+            "throttleDiameterM": 0.06,
+            "provenance": "Existing local geometry where supplied; measured throttle where available; otherwise dimensional engineering estimates."
+          },
+          "exhaust": {
+            "sections": [
+              0.875,
+              0.188,
+              0.572,
+              0.166,
+              0.185,
+              0.678,
+              0.546,
+              10.748
+            ],
+            "sectionOrder": [
+              "front",
+              "catalyst",
+              "center",
+              "resonator",
+              "rear",
+              "silencer",
+              "tail",
+              "silencerLitres"
+            ],
+            "innerDiameterM": 0.058,
+            "provenance": "Section lengths derived from existing vehicle acoustic geometry. Pipe diameters published for select variants; wall thickness and silencer volume estimated."
+          },
+          "cam": {
+            "lowLiftMm": [
+              9.5,
+              10
+            ],
+            "highLiftMm": [
+              9.5,
+              10
+            ],
+            "valveDiameterMm": [
+              30.7,
+              34.2
+            ],
+            "valvesPerCylinder": [
+              2,
+              2
+            ],
+            "model": "Manufacturer homologated camshaft lift trace, converted to valve lift with peak height and clearance using estimated constant rocker ratio. Lobe center from prior estimate.",
+            "measuredCamShaftTraces": [
+              {
+                "slot": 0,
+                "camshaftDegrees": [
+                  -105,
+                  -90,
+                  -75,
+                  -60,
+                  -45,
+                  -30,
+                  -15,
+                  -10,
+                  -5,
+                  0,
+                  5,
+                  10,
+                  15,
+                  30,
+                  45,
+                  60,
+                  75,
+                  90,
+                  105
+                ],
+                "camLiftMm": [
+                  0,
+                  0,
+                  0,
+                  0.1,
+                  0.6,
+                  2.5,
+                  4.7,
+                  5.2,
+                  5.4,
+                  5.5,
+                  5.4,
+                  5.2,
+                  4.8,
+                  2.9,
+                  0.9,
+                  0.1,
+                  0,
+                  0,
+                  0
+                ],
+                "clearanceMm": 0,
+                "peakValveLiftMm": 9.5,
+                "modelRockerRatio": 1.727,
+                "reconstructedValveTraceMm": [
+                  0,
+                  0.054,
+                  0.108,
+                  0.162,
+                  0.389,
+                  0.659,
+                  0.928,
+                  1.652,
+                  2.677,
+                  3.703,
+                  4.793,
+                  5.981,
+                  7.168,
+                  8.28,
+                  9.025,
+                  9.338,
+                  9.5,
+                  9.338,
+                  9.025,
+                  8.42,
+                  7.47,
+                  6.445,
+                  5.419,
+                  4.361,
+                  3.282,
+                  2.202,
+                  1.382,
+                  0.95,
+                  0.518,
+                  0.162,
+                  0.108,
+                  0.054,
+                  0
+                ],
+                "seatDurationCrankDeg": 300,
+                "durationAt1mmCrankDeg": 193.303
+              },
+              {
+                "slot": 1,
+                "camshaftDegrees": [
+                  -105,
+                  -90,
+                  -75,
+                  -60,
+                  -45,
+                  -30,
+                  -15,
+                  -10,
+                  -5,
+                  0,
+                  5,
+                  10,
+                  15,
+                  30,
+                  45,
+                  60,
+                  75,
+                  90,
+                  105
+                ],
+                "camLiftMm": [
+                  0,
+                  0,
+                  0,
+                  0.1,
+                  1.1,
+                  3.1,
+                  5.1,
+                  5.5,
+                  5.7,
+                  5.8,
+                  5.7,
+                  5.5,
+                  5,
+                  2.7,
+                  0.7,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "clearanceMm": 0,
+                "peakValveLiftMm": 10,
+                "modelRockerRatio": 1.724,
+                "reconstructedValveTraceMm": [
+                  0,
+                  0.048,
+                  0.097,
+                  0.145,
+                  0.388,
+                  0.873,
+                  1.358,
+                  1.843,
+                  2.759,
+                  3.728,
+                  4.698,
+                  5.668,
+                  6.638,
+                  7.608,
+                  8.578,
+                  9.246,
+                  9.655,
+                  9.887,
+                  9.968,
+                  9.817,
+                  9.526,
+                  8.863,
+                  7.877,
+                  6.762,
+                  5.647,
+                  4.547,
+                  3.578,
+                  2.608,
+                  1.638,
+                  1.018,
+                  0.679,
+                  0.339,
+                  0
+                ],
+                "seatDurationCrankDeg": 270,
+                "durationAt1mmCrankDeg": 200.743
+              }
+            ]
+          },
+          "rotaryPorts": null,
+          "turbo": {
+            "shaftGeometry": [
+              68,
+              56,
+              0,
+              0,
+              0,
+              0
+            ],
+            "boostSchedule": [
+              2050,
+              2800,
+              5500,
+              0.773
+            ],
+            "boostBar": 1.05,
+            "twinScroll": true,
+            "provenance": "Published geometry/speed limits where nonzero; otherwise native sizing. Full-load torque and spool range used as a proxy for ECU boost schedule; no complete OEM compressor/efficiency maps verified."
+          }
+        }
+      },
+      "valved": false,
+      "firingDegrees": [
+        0,
+        180,
+        360,
+        540
+      ],
+      "firingOrder": [
+        1,
+        3,
+        4,
+        2
+      ],
+      "valveTiming": "fixed",
+      "turboLayout": "single",
+      "referenceIntakeM": 0.3,
+      "referencePipeM": [
+        3.21,
+        3.21
+      ],
+      "referenceExhaustDiameterM": 0.058,
+      "geometry": {
+        "displacementCc": 1997,
+        "boreMm": 85,
+        "compressionRatio": 8.8
+      },
+      "cam": {
+        "liftMm": 9.75,
+        "durationAt1mm": [
+          193.303,
+          200.743,
+          110,
+          109
+        ],
+        "high": null,
+        "switchRpm": null,
+        "geometry": {
+          "lowLiftMm": [
+            9.5,
+            10
+          ],
+          "highLiftMm": [
+            9.5,
+            10
+          ],
+          "valveDiameterMm": [
+            30.7,
+            34.2
+          ],
+          "valvesPerCylinder": [
+            2,
+            2
+          ],
+          "model": "Manufacturer homologated camshaft lift trace, converted to valve lift with peak height and clearance using estimated constant rocker ratio. Lobe center from prior estimate.",
+          "measuredCamShaftTraces": [
+            {
+              "slot": 0,
+              "camshaftDegrees": [
+                -105,
+                -90,
+                -75,
+                -60,
+                -45,
+                -30,
+                -15,
+                -10,
+                -5,
+                0,
+                5,
+                10,
+                15,
+                30,
+                45,
+                60,
+                75,
+                90,
+                105
+              ],
+              "camLiftMm": [
+                0,
+                0,
+                0,
+                0.1,
+                0.6,
+                2.5,
+                4.7,
+                5.2,
+                5.4,
+                5.5,
+                5.4,
+                5.2,
+                4.8,
+                2.9,
+                0.9,
+                0.1,
+                0,
+                0,
+                0
+              ],
+              "clearanceMm": 0,
+              "peakValveLiftMm": 9.5,
+              "modelRockerRatio": 1.727,
+              "reconstructedValveTraceMm": [
+                0,
+                0.054,
+                0.108,
+                0.162,
+                0.389,
+                0.659,
+                0.928,
+                1.652,
+                2.677,
+                3.703,
+                4.793,
+                5.981,
+                7.168,
+                8.28,
+                9.025,
+                9.338,
+                9.5,
+                9.338,
+                9.025,
+                8.42,
+                7.47,
+                6.445,
+                5.419,
+                4.361,
+                3.282,
+                2.202,
+                1.382,
+                0.95,
+                0.518,
+                0.162,
+                0.108,
+                0.054,
+                0
+              ],
+              "seatDurationCrankDeg": 300,
+              "durationAt1mmCrankDeg": 193.303
+            },
+            {
+              "slot": 1,
+              "camshaftDegrees": [
+                -105,
+                -90,
+                -75,
+                -60,
+                -45,
+                -30,
+                -15,
+                -10,
+                -5,
+                0,
+                5,
+                10,
+                15,
+                30,
+                45,
+                60,
+                75,
+                90,
+                105
+              ],
+              "camLiftMm": [
+                0,
+                0,
+                0,
+                0.1,
+                1.1,
+                3.1,
+                5.1,
+                5.5,
+                5.7,
+                5.8,
+                5.7,
+                5.5,
+                5,
+                2.7,
+                0.7,
+                0,
+                0,
+                0,
+                0
+              ],
+              "clearanceMm": 0,
+              "peakValveLiftMm": 10,
+              "modelRockerRatio": 1.724,
+              "reconstructedValveTraceMm": [
+                0,
+                0.048,
+                0.097,
+                0.145,
+                0.388,
+                0.873,
+                1.358,
+                1.843,
+                2.759,
+                3.728,
+                4.698,
+                5.668,
+                6.638,
+                7.608,
+                8.578,
+                9.246,
+                9.655,
+                9.887,
+                9.968,
+                9.817,
+                9.526,
+                8.863,
+                7.877,
+                6.762,
+                5.647,
+                4.547,
+                3.578,
+                2.608,
+                1.638,
+                1.018,
+                0.679,
+                0.339,
+                0
+              ],
+              "seatDurationCrankDeg": 270,
+              "durationAt1mmCrankDeg": 200.743
+            }
+          ]
+        }
+      },
+      "detail": {
+        "intake": [
+          0.042,
+          2.396,
+          0.225,
+          0.06
+        ],
+        "exhaust": [
+          0.875,
+          0.188,
+          0.572,
+          0.166,
+          0.185,
+          0.678,
+          0.546,
+          10.748
+        ],
+        "turbo": [
+          68,
+          56,
+          0,
+          0,
+          0,
+          0
+        ],
+        "boostSchedule": [
+          2050,
+          2800,
+          5500,
+          0.773
+        ]
+      }
+    },
     "CP4-R1": {
       "family": "CP4-R1",
       "profile": "profiles/engines/CP4-R1.json",
@@ -22913,6 +23542,44 @@
             0.14
           ],
           "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "evo5": {
+      "engine": "4G63T-CP9A",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 0.98,
+          "refl": 0.48,
+          "damp": 0.58,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1780
+        },
+        "placement": "front"
+      }
+    },
+    "evo6": {
+      "engine": "4G63T-CP9A",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 0.98,
+          "refl": 0.48,
+          "damp": 0.58,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1780
         },
         "placement": "front"
       }

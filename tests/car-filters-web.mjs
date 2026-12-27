@@ -54,6 +54,11 @@ async function run(width, height, lang) {
     assert.ok(await variants.evaluateAll(rows=>rows.every(r=>r.querySelector('img')?.naturalWidth>0)));
     assert.deepEqual(await popup.evaluate(el => [el,...el.querySelectorAll('.variant-list,.variant-row,.variant-select,.variant-stats,.variant-custom')].filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className)),[]);
   };
+  const garageSpecs = async () => {
+    const tab=garage.locator('[data-drive-section="specs"]');
+    if(await tab.isVisible())await click(tab);
+    return garage.locator('#car-detail .detail-body dl').innerText();
+  };
   const focusId = () => page.evaluate(()=>document.activeElement.dataset.variant || document.activeElement.dataset.variantCustom || document.activeElement.dataset.carFamily);
   const result = async (root, expected) => {
     // Inputs are individual ids in catalog or sort order. The default
@@ -161,6 +166,31 @@ async function run(width, height, lang) {
       assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
     }
     await shot('va');
+    await input(home).fill('CP9A');
+    await result(home,['evo5','evo6']);
+    await open(home,'cp9a',['evo5','evo6']);
+    for(const [id,year] of [['evo5',1998],['evo6',1999]]){
+      const label=await pick(id).textContent();
+      for(const text of [year,'5MT','280 PS','373 N·m','1360 kg'])assert.ok(label.includes(text),label);
+    }
+    await shot('cp9a-variants');
+    await page.keyboard.press('End');
+    assert.equal(await focusId(),'evo6');
+    for(const id of ['evo6','evo5']){
+      await click(custom(id));
+      await page.waitForFunction(id=>spinType===id&&spinRenderer&&!spinDirty&&spinCanvas.clientWidth>0,id);
+      await shot(id+'-garage');
+      const specs=await garageSpecs();
+      for(const text of ['5 × 114.3 mm','225/45 R17','280 PS','6500 rpm'])assert.ok(specs.includes(text),id+' '+text);
+      await click(garage.locator('#car-back'));
+      await popup.waitFor();
+      assert.equal(await focusId(),id);
+    }
+    await click(popup.locator('.variant-close'));
+    await input(home).fill(lang==='zh'?'进化五代':'EV05');
+    await result(home,['evo5']);
+    await input(home).fill('EVO VI');
+    await result(home,['evo6']);
     await input(home).fill('B18C');
     await result(home,['dc2r96','dc2','db8r96','db8']);
     await shot('integra');
@@ -178,8 +208,7 @@ async function run(width, height, lang) {
         for(const [id,pattern] of [[family+'r96','4 × 114.3 mm'],[family,'5 × 114.3 mm']]){
           await click(custom(id));
           assert.equal(await page.evaluate(()=>carDetailType),id);
-          await click(garage.locator('[data-drive-section="specs"]'));
-          const specs=await garage.locator('[data-drive-pane="specs"]').innerText();
+          const specs=await garageSpecs();
           assert.ok(specs.includes(pattern),id+' '+specs);
           await click(garage.locator('#car-back'));
           assert.equal(await focusId(),id);

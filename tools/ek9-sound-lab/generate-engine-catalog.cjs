@@ -19,6 +19,7 @@ const groups={
   '1GR-FE':['prado14'],'B18C-R96':['dc2r96','db8r96'],'B18C-R98':['dc2','db8'],
   'K20A-DC5R':['dc5','dc5fl'],'K20A2-AUNZ':['dc5raunz'],'K20Z1-AUNZ':['dc5saunz'],
   'K20A-DC5-base':['dc5is','dc5s'],'B16A':['eg6'],'SR20DET':['gtir'],'4G63T-Evo3':['evo3'],
+  '4G63T-CP9A':['evo5','evo6'],
   'CP4-R1':['r1'],'CFMOTO-449':['cf450sr'],'ZXMOTO-820':['zx820rr'],'Yamaha-321':['mt03'],
   'JC92':['monkey125'],'MC22':['mc22'],'Suzuki-645':['sv650','vstrom650'],'GSXR-750':['gsxr750'],
   'Viper-8.4':['vipervx'],'LS7':['c6z06'],'F136FB':['f458italia'],'F136FL':['f458speciale'],
@@ -63,6 +64,8 @@ for(const [engine,ids] of Object.entries(groups)){
     ...(aspiration==='turbo'?{boostBar:boost[id]??(sound.diesel?1.2:.9)}:{}),
     ...(aspiration==='supercharger'?{superchargerKind:'roots',boostBar:.8}:{}),
   };
+  // Common CP9A GSR. The boost setpoint is an acoustic estimate.
+  if(engine==='4G63T-CP9A')Object.assign(profile,{drive:'all',boostBar:1.05});
   if(engine==='R26B')Object.assign(profile,{body:'coupe',placement:'mid',insulation:'stripped',rimInch:18,exhaust:'straight'});
   if(engine==='Cummins-B4.5'){profile.displacementCc=4500;profile.boreMm=107;profile.compressionRatio=17.3}
   if(engine==='4JZ1-TCS'){profile.displacementCc=2999;profile.boreMm=95}
@@ -92,7 +95,9 @@ for(const [engine,ids] of Object.entries(groups)){
       cylinders:spec.cyl??null,rotors:spec.rotors??null,litres:profile.displacementCc/1000,bore:profile.boreMm??0,compression:profile.compressionRatio,stroke:profile.boreMm?Math.round(profile.displacementCc*1000/(Math.PI*profile.boreMm**2/4*profile.cylinders)*10)/10:null,rpms,mods:engine==='B16B',engineKey:engine});
   }
 }
-const missing=Object.keys(vehicles).filter(id=>vehicles[id].engineLab&&!catalog.vehicles[id]);
+// pack-game-revforge.py derives these banks with audi8y.py.
+const packedSeparately=new Set(['a3','s3','rs3']);
+const missing=Object.keys(vehicles).filter(id=>vehicles[id].engineLab&&!catalog.vehicles[id]&&!packedSeparately.has(id));
 if(missing.length)throw Error('Missing engines: '+missing.join(', '));
 fs.writeFileSync(path.join(generated,'engine-catalog.json'),JSON.stringify(catalog,null,2)+'\n');
 fs.writeFileSync(path.join(generated,'revforge-fleet.json'),JSON.stringify(fleet,null,2)+'\n');

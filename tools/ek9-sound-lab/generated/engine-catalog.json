@@ -848,6 +848,27 @@
       ],
       "reuse": null
     },
+    "4G63T-CP9A": {
+      "family": "4G63T-CP9A",
+      "profile": "profiles/engines/4G63T-CP9A.json",
+      "vehicles": [
+        "evo5",
+        "evo6"
+      ],
+      "rpms": [
+        900,
+        2500,
+        3900,
+        5300,
+        6450,
+        7450
+      ],
+      "spool": [
+        2050,
+        3700
+      ],
+      "reuse": null
+    },
     "CP4-R1": {
       "family": "CP4-R1",
       "profile": "profiles/engines/CP4-R1.json",
@@ -3242,6 +3263,44 @@
             0.14
           ],
           "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "evo5": {
+      "engine": "4G63T-CP9A",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 0.98,
+          "refl": 0.48,
+          "damp": 0.58,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1780
+        },
+        "placement": "front"
+      }
+    },
+    "evo6": {
+      "engine": "4G63T-CP9A",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 0.98,
+          "refl": 0.48,
+          "damp": 0.58,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1780
         },
         "placement": "front"
       }

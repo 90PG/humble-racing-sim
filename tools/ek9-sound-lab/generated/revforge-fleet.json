@@ -1820,6 +1820,58 @@
     "engineKey": "4G63T-Evo3"
   },
   {
+    "id": "evo5",
+    "name": "Mitsubishi Lancer Evolution V GSR (CP9A, 1998)",
+    "engine": "4G63T-CP9A",
+    "architecture": "inline 4",
+    "layout": "inline",
+    "idle": 900,
+    "redline": 7000,
+    "maxRpm": 7800,
+    "cylinders": 4,
+    "rotors": null,
+    "litres": 1.997,
+    "bore": 85,
+    "compression": 8.8,
+    "stroke": 88,
+    "rpms": [
+      900,
+      2500,
+      3900,
+      5300,
+      6450,
+      7450
+    ],
+    "mods": false,
+    "engineKey": "4G63T-CP9A"
+  },
+  {
+    "id": "evo6",
+    "name": "Mitsubishi Lancer Evolution VI GSR (CP9A, 1999)",
+    "engine": "4G63T-CP9A",
+    "architecture": "inline 4",
+    "layout": "inline",
+    "idle": 900,
+    "redline": 7000,
+    "maxRpm": 7800,
+    "cylinders": 4,
+    "rotors": null,
+    "litres": 1.997,
+    "bore": 85,
+    "compression": 8.8,
+    "stroke": 88,
+    "rpms": [
+      900,
+      2500,
+      3900,
+      5300,
+      6450,
+      7450
+    ],
+    "mods": false,
+    "engineKey": "4G63T-CP9A"
+  },
+  {
     "id": "r1",
     "name": "Yamaha YZF-R1 (2026)",
     "engine": "CP4-R1",

@@ -26,6 +26,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   await page.goto((process.env.SITE||'http://127.0.0.1:8137')+'/?stage=nz-wellington&imagery=0&lang='+lang+'&fast=1&traffic=off&drive=manual',{waitUntil:'domcontentloaded'});
   async function open(){
     await page.waitForSelector('#boot.hidden',{state:'attached',timeout:65000});
+    if (await page.locator('#car-back').isVisible()) await page.locator('#car-back').click();
     await customizeHomeCar(page,'e90');
     // 实时 3D 预览就绪：#car-spin 已渲染 e90 且结构重建（spinDirty）收尾（无单独轮毂特写图）
     await page.waitForFunction(()=>{
@@ -96,6 +97,17 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
     assert.deepEqual(await page.locator('#wheel-style optgroup').first().locator('option').allTextContents(),[groups[0]+' A']);
     assert.equal(await page.locator('#wheel-style option:is([value="25"],[value="26"],[value="27"])').count(),0);
     assert.match(await wheelKeys(),/oem-ek9-A/);
+    // A change to one CP9A trim must survive switching to the other.
+    await changeCar('evo5');
+    assert.match(await wheelKeys(),/225\/45 R17.*oem-evo5-A/);
+    await cycle('next');
+    assert.match(await wheelKeys(),/oem-evo5-B/);
+    await changeCar('evo6');
+    assert.match(await wheelKeys(),/225\/45 R17.*oem-evo6-A/);
+    await changeCar('evo5');
+    assert.match(await wheelKeys(),/oem-evo5-B/);
+    await cycle('previous');
+    assert.match(await wheelKeys(),/oem-evo5-A/);
     await changeCar('e90');
     assert.equal(await wheelKeys(),e90D);
     assert.equal((await state()).labels.rimStyle,groups[0]+' D');
@@ -122,7 +134,7 @@ for(const [width,height,lang] of [[1440,960,'zh'],[844,390,'en'],[667,375,'zh'],
   for(let i=0;i<4;i++)await cycle('previous');
   assert.equal((await state()).rim,initial.rim);
   await cycle('previous');
-  assert.equal((await state()).config[1],6);
+  assert.equal((await state()).config[1],await styleId('roundEight'));
   await cycle('next');
   assert.equal((await state()).config[1],0);
   if(width>1000){

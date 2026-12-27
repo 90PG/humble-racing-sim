@@ -159,6 +159,8 @@ def build_mesh(c, folder, out, body, name, limit=550):
         colors['indicator'] = f"{skin.physics['indicatorColor']:06x}"
     if 'wingStop' in skin.groups:
         colors['wingStop'] = colors['tail']
+    if 'fog' in skin.groups or 'fog' in skin.finishes.values():
+        colors['fog'] = colors['head']
     if 'red' in skin.groups:
         colors['red'] = 'e31e32'
     # Closed parts such as exhaust sleeves need surface normals and seam

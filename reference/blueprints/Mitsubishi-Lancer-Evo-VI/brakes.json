@@ -1,0 +1,27 @@
+{
+  "id": "evo6",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 320,
+    "thickness": 32,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": [40, 46]
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 300,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 2,
+    "brand": "Brembo",
+    "bores": [40]
+  },
+  "note": "日规 Evolution VI GSR 17 英寸，前后对向卡钳。手册的 263 / 252 mm 为制动有效直径，外径采用 DBA 同款盘。",
+  "references": [
+    "https://www.tuningevo.club/manuals/EVO_4-5/1998_Lancer_Evo_4_and_Evo_5_Technical_Information_Manual.pdf#page=83",
+    "https://www.tuningevo.club/manuals/EVO_6/1999_Lancer_Evo_6_Technical_Infomation_Manual.pdf#page=21",
+    "https://strperformance.com/en/blog/details-conseils-technique/dba-brake-discs-pads-mitsubishi-lancer-evolution-5-to-10"
+  ]
+}
