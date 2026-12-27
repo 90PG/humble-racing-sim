@@ -54,15 +54,15 @@
     "pedalRate": 10,
     "shiftTime": 0.24,
     "gears": [
-      3.615,
-      1.947,
-      1.281,
-      0.973,
-      0.778,
-      0.646
+      3.75,
+      2.1,
+      1.276,
+      0.878,
+      0.674,
+      0.51
     ],
-    "final": 3.647,
-    "reverseRatio": 12.1,
+    "final": 4.235,
+    "reverseRatio": 15.174005,
     "boostRate": 8,
     "torqueCurve": [
       [

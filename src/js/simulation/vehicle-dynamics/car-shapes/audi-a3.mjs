@@ -136,4 +136,4 @@ function sportback(version,rimColor){
     body:[[-rear/1000,.523,.58],[-1.753,.908,.776],[1.72,width/1000,.702],[nose/1000,.474,.711]]};
 }
 
-export default {...rally,a3:sportback(0,0xb4bbc2),s3:sportback(1,0x72767e),rs3:sportback(2,0x303338)};
+export default {...rally,a3:sportback(0,0xbdc0c3),s3:sportback(1,0x42464a),rs3:sportback(2,0x28292b)};

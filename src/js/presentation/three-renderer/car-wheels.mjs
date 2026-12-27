@@ -159,7 +159,10 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   for(let i=0;path&&i<count;i++){
     const angle=turn*i/count+(design.phase??0);
     if(centreArm)blade(angle,1,centreArm,bevel);
-    if(intermediate)blade(angle+Math.PI/count,1,intermediate,bevel);
+    if(intermediate){
+      blade(angle+Math.PI/count,1,intermediate,bevel);
+      if(design.pairedIntermediate)blade(angle+Math.PI/count,-1,intermediate,bevel);
+    }
     for(const sign of paired?[-1,1]:[1]){
       blade(angle,sign,path,design.machined?machined:profile);
       if(design.fork){
@@ -193,6 +196,13 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   const capTint=design.capColor!=null?new T.Color(design.capColor):design.capTint??(design.hex?.66:.074);
   band(0,hubY+.003,cap-.035,hubY+.003,capTint,cover);
   band(cap-.035,hubY+.003,cap-.016,hubY,.8,cover);
+  if(design.emblem==='rings'){
+    const size=cap-.035;
+    for(const centre of [-.57,-.19,.19,.57]){
+      const ring={n:16,x:centre*size,z:0,paint:0};
+      band(.196*size,hubY+.0035,.252*size,hubY+.0035,1.24,ring);
+    }
+  }
   if(design.emblem==='H'){
     // Flat inlay on the rotating cap. Vertex colours keep the bright and
     // dark finishes legible at garage size without adding a decal material.

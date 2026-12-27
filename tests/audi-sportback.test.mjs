@@ -36,3 +36,49 @@ test('8Y stock dimensions and rear light geometry remain independent of the rall
   }
   assert.equal(tails.size,4);
 });
+
+test('8Y German standard wheels and Sportback campaign options use separate factory slots',()=>{
+  const sim=new GameContext().simulation;
+  for(const [id,standard,press,widths] of [
+    ['a3','C5X','C8X',[7,7]],['s3','F30','49D',[8,8]],['rs3','5-Y','64U',[9,8]]
+  ]){
+    const sp=sim.CAR_SPECS[id];
+    const [stock,ad]=[0,sim.rimStyles.indexOf('factoryB')].map(i=>sim.rimDesigns[sim.wheelFace(sp,i)]);
+    assert.deepEqual([stock.code,ad.code],[standard,press]);
+    assert.deepEqual([sp.wheels.front.rimWidthIn,sp.wheels.rear.rimWidthIn],widths);
+    assert.equal(stock.inches,sp.wheels.front.rimIn);
+    assert.equal(stock.color,CAR_SHAPES[id].rimColor);
+    assert.ok(stock.paired&&stock.count===5);
+    assert.equal(ad.inches,19);
+    assert.equal(stock.machined===true,id==='s3');
+    assert.equal(ad.count,id==='rs3'?10:5);
+  }
+});
+
+test('8Y effective gear ratios decrease and packed loops carry the correct firing frequency',()=>{
+  const sim=new GameContext().simulation;
+  for(const id of ['a3','s3','rs3']){
+    const sp=sim.CAR_SPECS[id];
+    const ratios=sp.gears.map((_,i)=>sim.totalGearRatio(sp,i+1));
+    assert.ok(ratios.every((r,i)=>r>0&&(!i||r<ratios[i-1])),id);
+    assert.ok(sim.totalGearRatio(sp,-1)>0);
+    const clips=banks.engines[banks.vehicles[id]].clips;
+    assert.equal(clips.length,18);
+    for(const [rpm,load,data] of clips){
+      const samples=Float64Array.from(Buffer.from(data,'base64'),b=>{
+        const x=(b>127?b-256:b)/127;
+        return Math.sign(x)*Math.expm1(Math.abs(x)*Math.log(256))/255;
+      });
+      const peak=Math.max(...samples.map(Math.abs));
+      assert.ok(peak>.001&&peak<1,id+' '+rpm);
+      if(load!==1||rpm<2000)continue;
+      const energy=order=>{
+        let x=0,y=0;
+        const freq=2*Math.PI*order*rpm/(120*banks.sampleRate);
+        samples.forEach((v,i)=>{x+=v*Math.cos(freq*i);y+=v*Math.sin(freq*i)});
+        return Math.hypot(x,y);
+      };
+      assert.ok(energy(sp.cyl)>energy(sp.cyl===4?5:4),id+' '+rpm);
+    }
+  }
+});
