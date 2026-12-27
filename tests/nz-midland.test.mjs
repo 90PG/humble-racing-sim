@@ -109,3 +109,17 @@ test('Stout Street roof returns, NTT crown and park fountain align with the aeri
   near('Midland Park',.97,10.56,-467.77,2);
   assert.ok(root.getObjectByName('Midland Park footpath'));
 });
+
+test('State Insurance meets the 147 podium but leaves the upper return exposed',()=>{
+  const state=root.getObjectByName('State Insurance Building');
+  const podium=root.getObjectByName('147 Lambton Quay');
+  const pos=state.geometry.attributes.position;
+  const local=new T.Matrix4().copy(podium.matrixWorld).invert().multiply(state.matrixWorld);
+  const seam=[];
+  for(let i=0;i<pos.count;i++){
+    const v=new T.Vector3().fromBufferAttribute(pos,i).applyMatrix4(local);
+    if(Math.abs(v.y-14)<.15&&Math.abs(v.z+28)<.06)seam.push(v.x);
+    if(v.y>16&&v.x>=0&&v.x<10)assert.ok(v.z < -27);
+  }
+  assert.ok(Math.min(...seam)<-12.9&&Math.max(...seam)>10);
+});

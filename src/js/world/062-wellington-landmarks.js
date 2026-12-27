@@ -8645,7 +8645,10 @@ function wellingtonMidlandCorner(add,box){
         const lobby=y===6.1&&a===podium[0]&&i>=3&&i<9;
         panel(x+step/2,y,.06,lobby?step-.06:step-.51,2.55,.14,ink);
         panel(x+step/2,y-.11,.14,lobby?step-.15:step-.68,2.1,.06,0x384450);
-        if(!lobby)panel(x,y-.2,.24,.32,3.5,.53,0xcacac7);
+        if(!lobby){
+          panel(x,y-.2,.3,.37,3.5,.63,0xcacac7);
+          panel(x,y-.2,.64,.19,3.55,.12,stone);
+        }
       }
     }
     const length=count*step;
@@ -8670,10 +8673,10 @@ function wellingtonMidlandCorner(add,box){
   for(const z of [-22.05,-8.95])for(let i=0;i<7;i++)box(10,57+i*.8,z,12,.22,.18,ink);
   for(let i=0;i<plan.length;i++){
     const a=plan[i],b=plan[(i+1)%plan.length],panel=wall(a,b);
-    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(length/2.2);
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(length/1.92));
     for(let j=0;j<n;j++){
       panel(j*length/n,35,.13,.19,42.6,.44,ink);
-      panel((j+.5)*length/n,35,.045,.062,42,.1,ink);
+      panel((j+.5)*length/n,35,.106,.079,42,.15,ink);
     }
     for(let j=0;j<12;j++){
       panel(length/2,15.05+j*3.5,.045,length,1.45,.11,0x202d43);
@@ -9238,7 +9241,7 @@ function wellingtonFireplaceStudio(add,box){
 // Midland Park precinct. Both Stout Street buildings have gridded steel
 // windows, but only State Insurance has the projecting stepped corner bays.
 function midlandWindows(add,a,b,n,rows,base,step,corner=false){
-  const dx=b[0]-a[0],dz=b[1]-a[1],width=Math.hypot(dx,dz)/n;
+  const dx=b[0]-a[0],dz=b[1]-a[1],width=Math.hypot(dx,dz)/Math.max(1,n);
   const angle=Math.atan2(-dz,dx),s=Math.sin(angle),c=Math.cos(angle);
   const slab=(u,y,v,w,h,d,color)=>add(new T.BoxGeometry(w,h,d).rotateY(angle),color,
     a[0]+c*u+s*v,y,a[1]-s*u+c*v);
@@ -9260,14 +9263,31 @@ function wellingtonStateInsurance(add,box){
     const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
     add(new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2),color,0,y,0);
   }
-  const base=[[-12,-12],[-15,-3],[-14,0],[-14,3],[-13,4],[-13,7],[-11,8],[-11,10],
-    [-8,11],[-3,13],[9,15],[16,-3],[10,-10],[2,-21],[-3,-18],[-4,-16],[-7,-15],[-8,-13]];
+  // The Quay elevation steps back in glazed pairs. The lower return
+  // meets the north edge of the 147 podium, while the towers stand apart.
+  const base=[[-12,-12],[-15,-3],[-15,0],[-14.2,.86],[-14.2,3.4],[-13.4,4.26],
+    [-13.4,6.6],[-12.6,7.46],[-12.6,9.72],[-8,11],[-3,13],[9,15],
+    [16,-3],[10,-10],[2,-21],[-3,-18],[-4,-16],[-7,-15],[-8,-13]];
   solid(base,-1,6,granite);
   solid(base,5,23.2,stone);
+  solid([[-12.6,9.72],[9,18.04],[9,14.8],[-3,12.8],[-8,10.8]],-1,15,stone);
   for(let i=0;i<base.length;i++){
     const a=base[i],b=base[(i+1)%base.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    if(length<1.6)continue;
-    const slab=midlandWindows(add,a,b,Math.max(1,Math.round(length/2.8)),6,7,3.78,true);
+    const bays=i<8&&i>0?1:Math.max(1,Math.round(length/2.8));
+    const back=i>=8&&i<=10;
+    const slab=midlandWindows(add,a,b,back?0:bays,6,7,3.78,true);
+    if(back){
+      if(i<10)for(let j=0;j<4;j++)slab(length*.48,14.56+j*3.78,.06,1.08,1.88,.14,0x29363c);
+      continue;
+    }
+    if(i>0&&i<8){
+      for(let j=0;j<6;j++){
+        const y=7+j*3.78;
+        slab(length/2,y,.064,length,2.25,.14,0x35444e);
+        slab(length/2,y-1.18,.12,length,.1,.27,metal);
+        slab(0,y,.14,.095,2.31,.13,metal);
+      }
+    }
     slab(length/2,4.92,.1,length,.28,.37,metal);
     slab(length/2,2.69,.04,length*.7,3.24,.14,0x303739);
     for(let j=1;j<length/2;j++)slab(length*.15+j*1.4,2.69,.14,.071,3.25,.08,granite);
@@ -9294,6 +9314,10 @@ function wellingtonStateInsurance(add,box){
   }
   const cap=[[-8,-14],[-14,3],[-10,8],[8,15],[16,-4],[10,-11]];
   solid(cap,28.2,11.8,0x365565);
+  for(const y of [30.3,34.2,38.1]){
+    box(-4.8,y,10.73,4.1,1.43,2.3,0x34464d);
+    box(-4.8,y-.74,10.78,4.22,.17,2.43,metal);
+  }
   for(let i=0;i<cap.length;i++){
     const a=cap[i],b=cap[(i+1)%cap.length],w=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const angle=Math.atan2(a[1]-b[1],b[0]-a[0]);
