@@ -5983,7 +5983,26 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear){
     };
     lotBeds.push(bed);
   }
+  // At 220 m a depth step can exceed the 25 mm terrain recess. Keep the
+  // sampled driving grade and separate the two visible layers in depth only.
+  const parking=paint===wellingtonTePapaParking;
+  let pavedCount=0;
+  if(parking){
+    const base=new Set(paving);
+    parts.sort(([a],[b])=>Number(base.has(b))-Number(base.has(a)));
+    for(const geo of paving)pavedCount+=geo.attributes.position.count;
+  }
   const yard=new T.Mesh(mergeGeo(parts),store.material);
+  if(parking){
+    yard.geometry.addGroup(0,pavedCount,0);
+    yard.geometry.addGroup(pavedCount,yard.geometry.attributes.position.count-pavedCount,1);
+    yard.material=[-1,-2].map(units=>asset('mat:te-papa-parking:'+units,()=>{
+      const mat=store.material.clone();
+      mat.polygonOffset=true;
+      mat.polygonOffsetUnits=units;
+      return mat;
+    }));
+  }
   for(const [geo] of parts)geo.dispose();
   yard.name=name;
   yard.receiveShadow=true;

@@ -81,6 +81,26 @@ test('Circa entrance canopy faces Te Papa and the escape stair stays in the west
   assert.ok(stair.min.x< -12&&stair.max.y>6.7&&stair.min.z> -15);
 });
 
+test('Te Papa separates asphalt and paint in depth without raising the driving grade',()=>{
+  const museum=root.getObjectByName('蒂帕帕博物馆');
+  const {geometry,material}=museum.getObjectByName('Te Papa parking');
+  const [base,paint]=geometry.groups;
+  assert.equal(base.start,0);
+  assert.equal(paint.start,base.count);
+  assert.equal(paint.start+paint.count,geometry.attributes.position.count);
+  assert.equal(museum.material.polygonOffset,false);
+  for(const group of [base,paint]){
+    const mat=material[group.materialIndex];
+    assert.ok(mat.polygonOffset&&mat.polygonOffsetUnits<0);
+    const p=geometry.attributes.position;
+    for(let i=group.start;i<group.start+group.count;i+=17){
+      const lift=p.getY(i)-museum.yardGrade(p.getX(i),p.getZ(i));
+      assert.ok(Math.abs(lift-(group===base?0:.016))<1e-5);
+    }
+  }
+  assert.ok(material[paint.materialIndex].polygonOffsetUnits<material[base.materialIndex].polygonOffsetUnits);
+});
+
 test('Te Papa forecourt and graded parking clear the access lane, Cable and Barnett Streets',()=>{
   const museum=root.getObjectByName('蒂帕帕博物馆');
   const parking=museum.getObjectByName('Te Papa parking');
