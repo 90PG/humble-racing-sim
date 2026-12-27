@@ -7459,8 +7459,9 @@ function wellingtonStoutShelter(add,box){
 function quayBunny(add,box){
   const plan=[[-35,30],[-19,38],[-6,10],[24,31],[48,1],[1,-35],[-9,-25]];
   quayElevation(add,plan,-2,22,6,0x405361,0xd1cbbd,4,1.65);
-  quayElevation(add,[[-32,29],[-19,35],[-3,2],[24,22],[40,1],[0,-29]],22.3,46,7,0x526a78,0xc4c2ba,3,.95);
-  box(3,47,-8,16,2,11,0x808988);
+  quayElevation(add,[[-32,29],[-19,35],[-3,2],[24,22],[40,1],[0,-29]],22.3,57,10,0x526a78,0xc4c2ba,3,.95);
+  box(3,60,-8,16,6,11,0x808988);
+  mcBunny.build(add);
 }
 
 // BNZ, Whitmore Street. The rounded prow faces the Ballance Street junction.
@@ -10853,7 +10854,196 @@ function ballanceParking(){
   return {name:'Ballance kerb parking',paint,cars:()=>cars};
 }
 
+// Wellington McDonald's. Street photographs, LINZ DSM and aerial control points
+// are listed in reference/wellington-mcdonalds.md. Sign yaw faces out of the wall.
+function wellingtonMcArches(add,x,y,z,yaw,size){
+  for(const side of [-1,1]){
+    const arc=new T.TorusGeometry(.43,.102,6,22,Math.PI).scale(size,2*size,size);
+    add(arc.rotateY(yaw),0xffc608,x+side*.43*size*Math.cos(yaw),y,z-side*.43*size*Math.sin(yaw));
+  }
+}
+
+function mcFront(x,z,yaw,width,y=3.55){
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const at=(u,v)=>[x+c*u+s*v,z-s*u+c*v];
+  const [a,b]=at(.9,.51);
+  return {
+    sign:{text:'McDonald’s',x:a,y,z:b,w:Math.min(7,width-3),h:.94,yaw,ink:0xffffff},
+    build(add){
+      const slab=midlandWindows(add,at(0,0),at(1,0),1,0,0,0);
+      slab(0,y/2,.15,width,y+.4,.43,0x22262a);
+      const n=Math.round(width/1.55),pitch=width/n;
+      for(let j=0;j<n;j++){
+        const u=(j+.5)*pitch-width/2;
+        slab(u,1.47,.37,pitch-.11,2.76,.07,j%4===1?0x476167:0x30464e);
+        slab(u,2.39,.42,pitch,.08,.08,0x161a1c);
+      }
+      // Recessed double doors and stainless pull bars below the fascia.
+      slab(.56,1.26,.43,2.6,2.52,.08,0x19232a);
+      for(const side of [-1,1]){
+        slab(.56+side*.61,1.23,.49,1.14,2.31,.09,0x46585e);
+        slab(.56+side*.16,1.17,.59,.045,.61,.09,0xe9e2cc);
+      }
+      slab(0,y,.23,width,1.22,.5,0x242428);
+      slab(0,y-.65,.74,width+.12,.14,1.54,0x363838);
+      slab(-width/2+1.1,y,.5,2,1.24,.09,0xc31922);
+      const [mx,mz]=at(-width/2+1.1,.64);
+      wellingtonMcArches(add,mx,y-.41,mz,yaw,.91);
+    }
+  };
+}
+
+const mcBunny=mcFront(26,-15.85,Math.atan2(36,-47),14);
+function mcLambton(add,box){
+  // Hallenstein House, upper dining room over the retail arcade.
+  const stone=0xc9c6ba;
+  box(-.5,14,0,27,30,15.6,stone);
+  box(-.5,29.5,0,26,1.1,15,0x84878a);
+  box(.4,32,-3,8.5,5,7,0x808588);
+  for(const [a,b,n] of [[[13,7.8],[13,-7.8],5],[[13,-7.8],[-14,-7.8],9],[[-14,7.8],[13,7.8],9]]){
+    const slab=midlandWindows(add,a,b,n,6,9.4,3.46,true);
+    slab(n*1.5,7.6,.06,n*3,.33,.49,0x737574);
+  }
+  box(13.1,5.84,0,.23,3,15.6,0x30424b);
+  for(let i=-4;i<=4;i++)box(13.28,5.84,i*1.8,.16,3,.12,stone);
+  box(14.35,4.24,0,3.1,.19,15.8,stone);
+  box(13.13,1.78,-5.6,.36,3.9,4.3,0x363839);
+  mcQuay.build(add);
+  wellingtonMcArches(add,13.5,5.1,2,Math.PI/2,1.62);
+}
+const mcQuay=mcFront(13,2,Math.PI/2,11);
+const mcManners=mcFront(2,-6.1,Math.atan2(11,-30),15);
+function mcVictoria(add,box){
+  const plan=[[-6,-9],[23,1.63],[23,23],[-7,23],[-7,-7]];
+  wellingtonFootprint(add,plan,-1,4,0x353637);
+  wellingtonFootprint(add,plan,4,8.4,0xd4d3c6);
+  wellingtonFootprint(add,plan,8.4,8.7,0x888881);
+  const slab=midlandWindows(add,[23,1.63],[-6,-9],8,1,6.1,3.5,true);
+  slab(15.4,4.35,.86,30.9,.3,2.1,0xe0ded4);
+  midlandWindows(add,[-7,-7],[-7,23],7,2,2,4,true);
+  box(-7.45,4.21,8,1.45,.26,30,0xd6d4cc);
+  box(4,9.5,12,11,1.8,9,0x989a94);
+  for(let j=0;j<3;j++)box(1+j*3,10.94,10,2,1.1,3,0xd3d1c6);
+  mcManners.build(add);
+  wellingtonMcArches(add,-7.4,5.23,-4,-Math.PI/2,1.75);
+}
+
+// The ends of the rows and the drive-through lanes are independent of car choice.
+function mcYard(name,paving,rows,crossings,arrows){
+  const cars=[],types=['fit14','gti7','nhw20','crv','cl7'];
+  for(const [x,z,count,pitch,skew] of rows){
+    for(let i=0;i<count;i++){
+      if(i%5===2)continue;
+      cars.push([types[Math.floor(Math.random()*types.length)],Math.random(),x+i*pitch,z,
+        Math.atan(skew)*180/Math.PI+(Math.random()<.5?0:180),false]);
+    }
+  }
+  return {name:name+' drive-through',cars:()=>cars,paint(strip){
+    const line=0xf2eee1;
+    for(const [a,b,c,d] of paving)strip(a,b,c,d,0x575859);
+    for(const [x,z,count,pitch,skew] of rows){
+      for(let i=0;i<=count;i++){
+        const u=x+(i-.5)*pitch;
+        strip(u,u+.092,-2.1,2.1,line,.015,(a,b)=>[a+skew*b,b+z]);
+      }
+    }
+    for(const [x,z,dir] of arrows){
+      strip(x-1,x+1,z-.12,z+.12,line,.015);
+      for(const side of [-1,1])strip(-.74,.05,-.09,.09,line,.015,
+        (u,v)=>[x+dir*(1+u),z+dir*(v+side*u*.72)]);
+    }
+    for(const [x,z,n] of crossings)for(let i=0;i<n;i++)
+      strip(x-.94,x+.94,z+i*.71,z+i*.71+.33,line,.015);
+  }};
+}
+
+const mcBasin=mcFront(16,0,Math.PI/2,14,3.85);
+const mcNewtown=mcFront(4,-6.5,Math.PI/2,12,3.54);
+const mcJohnsonville=mcFront(16,-.5,Math.PI/2,11,4.2);
+function mcDriveThrough(add,box,x,z,w,d,h,front){
+  const dark=0x34383a;
+  box(x,h/2-.54,z,w,h+1.08,d,dark);
+  for(const side of [-1,1]){
+    const edge=z+side*d/2;
+    box(x,1.84,edge,w-.48,2.46,.16,0x253b45);
+    for(let j=0;j<w-1;j+=1.7)box(x-w/2+.48+j,1.81,edge,.12,2.58,.31,dark);
+    box(x,3.2,edge,w,.16,.71,0x171c20);
+    for(let i=0;i<8;i++)box(x+w/2-3+i*.32,1.85,edge+side*.22,.17,3.7,.24,0xa97642);
+    wellingtonMcArches(add,x+w*.2,3.42,edge+side*.23,side===1?0:Math.PI,1.18);
+  }
+  box(x-w/2,1.86,z,.26,1.52,3.25,0x476067);
+  box(x-w/2-.52,2.84,z,1.34,.24,3.9,0x17191c);
+  front.build(add);
+}
+function mcPylon(add,box,x,z,h){
+  box(x,h/2-.4,z,.29,h+.8,.29,0x38393a);
+  box(x,h-.22,z,.37,1.03,3.45,0xbc1d24);
+  wellingtonMcArches(add,x,h+.26,z,Math.PI/2,1.77);
+}
+function mcAdelaide(add,box){
+  mcDriveThrough(add,box,-.25,-.4,32.5,16.8,5.12,mcBasin);
+  box(-.25,5.2,-.4,32.9,.26,17.2,0x353335);
+  box(-.25,5.36,-.4,28,.14,12,0xd66944);
+  for(const z of [-3,1])box(-12,5.82,z,3,.9,2,0xb7b5aa);
+  box(-7.5,2,-10.3,14,4.6,3,0x3b4042);
+  box(3,2.1,-10,6,4.4,2.4,0x515458);
+  mcPylon(add,box,17.5,9.8,6.5);
+}
+function mcRiddiford(add,box){
+  mcDriveThrough(add,box,-2.5,-1,13,31,4.29,mcNewtown);
+  box(-2.5,4.34,-1,14,.24,31.6,0x474644);
+  box(-2.5,4.51,-1,10,.16,27,0xc4c3bc);
+  box(-1,5.13,5,3,1.19,4,0x979994);
+  box(7.5,1.69,3.5,7,4,6.9,0x3a4345);
+  box(7.5,3.87,3.5,7.44,.4,7.4,0xc6c7c1);
+  box(11,1.89,3.5,.16,2.64,6.7,0x273941);
+  for(const side of [-1,1]){
+    box(7.65,1.9,3.5+side*3.47,6.38,2.67,.12,0x354b54);
+    for(const x of [5,7,9])box(x,1.9,3.5+side*3.55,.12,2.7,.12,0xbdbbb5);
+  }
+  for(const z of [1,3,5,6.5])box(11.13,1.89,z,.2,2.75,.1,0xbdbbb5);
+  box(9,1.56,-17,.32,3.36,.32,0x222325);
+  box(9,3.36,-20,.42,.65,6.35,0xb31923);
+  mcPylon(add,box,12,10,4.6);
+}
+function mcMoorefield(add,box){
+  // The cut corner follows Moorefield Road. Keep the shared Mobil forecourt open.
+  const plan=[[-10,7],[-10,3],[4,-10],[11,-10],[16,-5.5],[16,7]];
+  wellingtonFootprint(add,plan,-1.8,6.4,0x42444a);
+  wellingtonFootprint(add,plan,6.4,6.68,0x74777a);
+  box(9,7,1,9,.77,8,0xb9b6ac);
+  for(let i=1;i<5;i++){
+    const a=plan[i+1],b=plan[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const slab=midlandWindows(add,a,b,Math.ceil(len/2.5),1,2.35,4,true);
+    slab(len/2,4.83,.06,len,.32,.53,0x191e21);
+  }
+  const face=midlandWindows(add,[4,-10],[-10,3],1,0,0,0);
+  face(9.55,4.9,.25,19.1,1.78,.41,0x222528);
+  wellingtonMcArches(add,-3,4.19,-4.23,-2.32,1.72);
+  mcJohnsonville.build(add);
+  mcPylon(add,box,-1,-13,9.6);
+}
+
 const WELLINGTON_SHOPS=[
+  {n:'McDonald’s · Lambton Quay',x:-95,z:-265,datumY:2.1,blocks:[[-95,-265]],model:mcLambton,signs:[mcQuay.sign]},
+  {n:'McDonald’s · Manners Street',x:-14,z:465,yaw:-22.5,blocks:[[-9,475]],model:mcVictoria,signs:[mcManners.sign]},
+  {n:'McDonald’s · Basin Reserve',x:302,z:1684,yaw:-11.9,blocks:[[302,1682],[295,1671]],model:mcAdelaide,
+    signs:[mcBasin.sign,{text:'Drive Thru',x:17.71,y:6.28,z:9.8,yaw:Math.PI/2,w:3.3,h:.7}],
+    lot:mcYard('Basin Reserve',[[-33,19,-22,22]],
+      [[-26,-19.45,15,2.85,-.61],[-27,19.45,16,2.84,-.61]],[[2,-15.8,6],[-1.5,10,9]],[[10,-14.1,1],[8,14.6,-1],[-24,15,-1]])},
+  {n:'McDonald’s · Newtown',x:382,z:3107,yaw:14.4,blocks:[[380,3107]],model:mcRiddiford,
+    signs:[mcNewtown.sign,{text:'Drive Thru',x:12.21,y:4.38,z:10,yaw:Math.PI/2,w:3.3,h:.7},
+      {text:'2.8 m    Drive Thru',x:9.24,y:3.36,z:-20,yaw:Math.PI/2,w:5.72,h:.6}],
+    lot:mcYard('Newtown',[[-16,14,-32,22],[-32,12,22,28],[-27,-16,-11,22]],
+      [[-28,25.2,12,2.95,-.42],[-4,-29.6,4,2.81,-.32],[-6,17.25,4,2.6,0]],[],[[4,-21.4,-1],[5,20.6,1]])},
+  {n:'McDonald’s · Johnsonville',x:2402,z:-7237,yaw:-9.6,blocks:[[2402,-7238]],model:mcMoorefield,
+    signs:[mcJohnsonville.sign,{text:'Drive Thru',x:-.79,y:9.38,z:-13,yaw:Math.PI/2,w:3.3,h:.7}],
+    lot:{name:'Johnsonville shared drive-through',cars:()=>[],paint(strip){
+      strip(-10,21,3,8.4,0x585858);
+      strip(4,19,-12,3,0x585858);
+      strip(-10,4,-3.6,0,0x585858,0,(x,z)=>[x,z+3-(x+10)*.93]);
+      for(let i=0;i<5;i++)strip(18,19.7,4+i*.75,4.35+i*.75,0xf3dc91,.015);
+    }}},
   {n:'Wellesley Club',x:47,z:-574,yaw:36.67,datumY:1.94,blocks:[[73,-565]],model:wellingtonWellesley,lot:ballanceParking(),
     signs:[{text:'WELLESLEY CLUB',x:17,y:9.8,z:28.22,w:5,h:.46,ink:0xe0c89b,paint:0x85473e}]},
   {n:'Seabridge House',x:47,z:-574,yaw:36.67,datumY:2,blocks:[[96,-532]],model:wellingtonSeabridge},
@@ -11197,7 +11387,7 @@ const WELLINGTON_SHOPS=[
   {n:'Lambton Interchange',x:260,z:-910,yaw:36.61,blocks:[[255,-897],[268,-910],[285,-922]],model:wellingtonLambtonInterchange},
   {n:'Wellington Central Telephone Exchange',x:165,z:-679,yaw:36.61,blocks:[[165,-679]],model:wellingtonCentralExchange},
   {n:'Stout Street Shelter',x:140,z:-704,yaw:36.61,blocks:[[140,-704]],model:wellingtonStoutShelter},
-  {n:'Bunny Street Corner',x:242,z:-701,blocks:[[242,-701],[292,-688]],model:quayBunny},
+  {n:'Bunny Street Corner',x:242,z:-701,datumY:2,blocks:[[242,-701],[292,-688]],model:quayBunny,signs:[mcBunny.sign]},
   {n:'Bluebridge Ferry Terminal',x:422,z:-724,yaw:38,blocks:[[422,-724]],model:quayBluebridge,
     signs:[{text:'bluebridge',x:0,y:6.35,z:-8.22,w:12,h:1.6,yaw:Math.PI,ink:0xffffff}]},
   {n:'North Kumutoto',x:250,z:-430,yaw:0,datumY:1.8,blocks:[[226,-435]],model:queensKumutoto,bed:kumutotoBed,parkingContact:kumutotoContact},
