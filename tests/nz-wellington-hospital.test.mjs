@@ -50,3 +50,40 @@ test('Te Wao Nui bridge reaches the main podium above the driveway',()=>{
     if(z===64)assert.equal(hit.object.name,names[0]);
   }
 });
+
+test('hospital parking stays on grade, keeps the lanes clear',()=>{
+  for(const mesh of campus){
+    const {lot}=marks.find(s=>s.n===mesh.name);
+    const yard=mesh.getObjectByName(lot.name),p=yard.geometry.attributes.position;
+    const [base,lines]=yard.geometry.groups;
+    assert.ok(base.count>0&&lines.count>0);
+    assert.deepEqual(yard.material.map(m=>m.polygonOffsetUnits),[-1,-2]);
+    for(let i=0;i<p.count;i+=17){
+      const lift=p.getY(i)-mesh.yardGrade(p.getX(i),p.getZ(i));
+      assert.ok(i<base.count?Math.abs(lift)<1e-5:lift>.01&&lift<.05,mesh.name);
+    }
+    const cars=lot.cars(mesh.yardGrade);
+    assert.ok(cars.length>=5);
+    assert.equal(lot.cars((x,z)=>x*x+z*z).length,0);
+    for(const [,,x,z,yaw] of cars){
+      const a=yaw*Math.PI/180;
+      assert.ok(lot.clear(x,z));
+      for(const u of [-.8,.8])for(const v of [-1.4,1.4]){
+        const q=mesh.localToWorld(new T.Vector3(x+u*Math.cos(a)+v*Math.sin(a),80,z+v*Math.cos(a)-u*Math.sin(a)));
+        const hit=new T.Raycaster(q,new T.Vector3(0,-1,0)).intersectObject(yard,false);
+        assert.ok(hit.length,mesh.name+' bay '+[x,z]);
+        assert.ok(hit[0].point.y>=18&&hit[0].point.y<18.05);
+      }
+      const centre=mesh.localToWorld(new T.Vector3(x,0,z));
+      for(const [,,w,,,,,path] of map.roads){
+        if(Math.abs(path[0]-centre.x)>500||Math.abs(path[1]-centre.z)>500)continue;
+        for(let j=4;j<path.length;j+=4){
+          const dx=path[j]-path[j-4],dz=path[j+1]-path[j-3];
+          const u=centre.x-path[j-4],v=centre.z-path[j-3];
+          const t=Math.max(0,Math.min(1,(u*dx+v*dz)/(dx*dx+dz*dz||1)));
+          assert.ok(Math.hypot(u-dx*t,v-dz*t)>w/2+2.5,mesh.name);
+        }
+      }
+    }
+  }
+});

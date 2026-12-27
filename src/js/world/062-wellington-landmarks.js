@@ -4,13 +4,14 @@ const WELLINGTON_LANDMARKS=[
   {n:'惠灵顿区域医院',aliases:'Wellington Regional Hospital Wellington Hospital Newtown 惠灵顿医院 Te Pae Tiaki',
     x:338,z:2478,yaw:14.5,datumY:18,driveX:277,driveZ:2440,previewYaw:-1.35,
     blocks:[[338,2478],[395,2438],[411,2483],[366,2586],[417,2552]],model:wellingtonHospital,
-    lot:{name:'Wellington Hospital forecourt',paint:hospitalYard,cars:()=>[['fit14',.25,-60.5,79.3,90],['nhw20',.6,-60.5,81.9,90],['crv',.83,-60.5,100.1,-90]],clear:(x,z)=>x< -37&&x> -78&&z>=-78&&z<112},
+    lot:hospitalParking('ed'),
     signs:[{text:'WELLINGTON REGIONAL HOSPITAL    NGĀ PUNA WAI ORA',x:-52.12,y:6.74,z:-40,w:22,h:1.07,yaw:-Math.PI/2,paint:0x253440},
+      {text:'P    PUBLIC PARKING',x:-6,y:4.18,z:-73.56,w:8.9,h:1.05,yaw:Math.PI,paint:0x24568a},
       {text:'EMERGENCY   /   TE PAE TIAKI',x:-38.2,y:5.99,z:94,w:15,h:1.36,yaw:-Math.PI/2,paint:0xb22530},
       {text:'EMERGENCY   →',x:-69.13,y:2.6,z:103,w:6.3,h:1.25,yaw:-Math.PI/2,paint:0xad242b}]},
   {n:'Te Wao Nui 儿童医院',aliases:"Wellington Children's Hospital Child Health Service",
     x:298,z:2347,yaw:1,datumY:17.6,driveX:290,driveZ:2384.5,blocks:[[298,2347],[335,2378],[357,2362]],
-    model:wellingtonChildHealth,lot:{name:'Te Wao Nui parking',paint:childHealthYard,cars:childHealthCars,carOrigin:[12,-42]},
+    model:wellingtonChildHealth,lot:hospitalParking('north'),
     signs:[{text:'TE WAO NUI   /   CHILD HEALTH SERVICE',x:4,y:4.86,z:21.2,w:14,h:1.03,paint:0x604335}]},
   {n:'蜂巢大厦',x:13,z:-896,driveX:14.5,driveZ:-845.3,blocks:[[5,-896],[13,-896],[-37,-896]],model:wellingtonBeehive},
   {n:'国会大厦',x:-12.5,z:-966,driveX:102,driveZ:-978,blocks:[[-12,-966]],model:wellingtonParliament},
@@ -6741,6 +6742,9 @@ function wellingtonHospital(add,box){
     beam([-76, .48,z],[-71.4,1.55,z],.06,grey);
     for(const x of [-76,-71.4])box(x,x===-76?0:1.04,z,.1,1,.1,grey);
   }
+  box(-6,1.14,-72.27,8.2,5.1,.45,0x252c35);
+  box(-6,4.18,-72.74,9.1,1.1,1.6,glass);
+  for(const x of [-10.2,-1.8])box(x,1.27,-72.7,.38,5.2,1.23,white);
   // Southern return to the emergency drop-off and Clinical Services Block.
   block(3,95,62,42,-1,9,2,white,green);
   block(8,121,51,10,-1,9,2,white,green);
@@ -6762,20 +6766,120 @@ function wellingtonHospital(add,box){
   for(let i=-18;i<=18;i+=3)add(new T.BoxGeometry(.17,4,4.86).rotateY(angle),white,
     65+i*Math.cos(angle),10,-36-i*Math.sin(angle));
 }
+// Orthophoto control points in quarter metres. Each row starts and ends on
+// the centre line of the bays, not on the aisle. See wellington-hospital.md.
+function hospitalParking(zone){
+  const ed=zone==='ed',north=zone==='north';
+  const [name,x,z,angle,left,top,rows]=ed?
+    ['Wellington Hospital forecourt',338,2478,14.5,285,2547.5,[
+      [85,82,110,162,8]
+    ]]:north?
+    ['Te Wao Nui parking',298,2347,1,275,2195,[
+      [181,66,282,86,10],[177,110,294,133,11],
+      [97,333,271,367,17],[70,379,70,497,11],
+      [115,395,115,478,8],[136,395,136,478,8],
+      [181,400,181,479,7],[202,400,202,479,7],
+      [247,408,247,469,6],[106,515,250,515,13],
+      [304,450,304,594,14],[357,424,357,571,14],
+      [133,282,186,289,5],[220,299,337,314,11]
+    ]]:
+    ['Grace Neill parking',429,2400,-13,447.5,2365,[
+      [76,55,76,151,9],[140,65,268,157,15],
+      [127,105,261,205,16],[114,122,248,222,16],
+      [126,203,204,262,9],[113,220,191,279,9],
+      [102,269,143,300,5],[89,286,130,317,5],
+      [179,367,204,503,13],[159,372,178,475,10],
+      [238,348,275,512,16],[218,353,255,517,16],
+      [292,329,324,497,16],[272,334,304,502,16],
+      [339,313,369,475,15]
+    ]];
+  const c=Math.cos(angle*Math.PI/180),s=Math.sin(angle*Math.PI/180);
+  const local=(u,v)=>[c*(left+u/4-x)-s*(top+v/4-z),s*(left+u/4-x)+c*(top+v/4-z)];
+  const cars=[],types=['fit14','nhw20','fit08','cl7','hybrid12','gti7'];
+  const bays=rows.map(([a,b,d,e,n],j)=>{
+    const [X,Z]=local(a,b),[U,V]=local(d,e),len=Math.hypot(U-X,V-Z);
+    const dx=(U-X)/len,dz=(V-Z)/len,pitch=len/n;
+    const at=(u,v)=>[X+dx*u-dz*v,Z+dz*u+dx*v];
+    for(let i=0;i<n;i++){
+      const k=(j*31+i*17+i*j)%97;
+      if(k>=55)continue;
+      const [u,v]=at((i+.5)*pitch,0);
+      cars.push([types[k%types.length],k/97,u,v,-Math.atan2(dz,dx)*180/Math.PI+(k%2?180:0)]);
+    }
+    return {n,at,pitch};
+  });
+  // Cross sections leave the planted median and service buildings outside
+  // the grading mask. Disjoint runs also keep the drive to Hospital Rd open.
+  const patches=ed?[]:north?[
+    [[30,158,184],[53,156,286],[130,145,331],[144,212,340],[151,284,342],[155,306,342]],
+    [[155,306,342],[276,298,354],[324,280,360]],
+    [[266,129,298.6],[276,102,298],[324,85,280]],
+    [[324,83,360],[366,58,377],[397,57,377],[530,56,377]],
+    [[530,261,377],[611,261,377]]
+  ]:[
+    [[12,48,130],[25,42,159],[162,12,333],[214,14,290.3],[263,16,257],[319,34,151],[348,70,99]],
+    [[214,290.3,333],[263,257,358],[282,240,366],[346,130,381],[385,120,386],[524,156,376],[546,205,332],[574,233,280]]
+  ];
+  // Clear trees against the same trapezoids, including the junctions.
+  function clear(u,v){
+    if(ed)return u< -37&&u> -78&&v>=-78&&v<112;
+    const a=4*(x+c*u+s*v-left),b=4*(z-s*u+c*v-top);
+    if(north&&((v>=17&&v<29&&u>=-39&&u<=44)||(v>=29&&v<=45&&u>=-36&&u<=(v<43?72:44))||
+      (u>=36&&u<=48&&v>=1.5&&v<17)))return true;
+    return patches.some(poly=>poly.some(([y,l,r],i)=>{
+      if(!i||b>y||b<poly[i-1][0])return false;
+      const [Y,L,R]=poly[i-1],t=(b-Y)/(y-Y);
+      return a>=L+t*(l-L)&&a<=R+t*(r-R);
+    }));
+  }
+  function paint(strip){
+    for(const poly of patches)for(let i=1;i<poly.length;i++){
+      const [a,l,r]=poly[i-1],[b,L,R]=poly[i];
+      strip(0,1,0,1,0x646667,0,(u,v)=>local(u?r+(R-r)*v:l+(L-l)*v,a+(b-a)*v));
+    }
+    if(ed)hospitalYard(strip);
+    if(north)childHealthYard(strip);
+    for(const {n,pitch,at} of bays){
+      for(let i=0;i<=n;i++)strip(i*pitch-.046,i*pitch+.046,-2.45,2.45,0xeee9dd,.016,at);
+      strip(0,n*pitch,-2.49,-2.4,0xeee9dd,.016,at);
+    }
+    if(north){
+      for(let i=0;i<6;i++)strip(0,9,0,1.65,0xe9dfba,.016,(u,v)=>local(294+u,596+2.5*i+v-.5*u));
+    }
+    if(ed)for(let i=0;i<18;i++)strip(0,1.5,0,.12,0xf1efdc,.016,
+      (u,v)=>bays[0].at(i*1.05+u*.55+v,-2.6-u));
+  }
+  // Leave sharply creased bays empty. Match the display car's tangent
+  // plane and check four tyre positions before baking a parked vehicle.
+  function stock(grade){
+    if(!grade)return cars;
+    return cars.filter(([,,x,z,yaw])=>{
+      const h=grade(x,z),a=yaw*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a);
+      const gx=(grade(x+1,z)-grade(x-1,z))/2,gz=(grade(x,z+1)-grade(x,z-1))/2;
+      for(const u of [-.8,.8])for(const v of [-1.4,1.4]){
+        const dx=u*cos+v*sin,dz=v*cos-u*sin;
+        if(Math.abs(grade(x+dx,z+dz)-h-gx*dx-gz*dz)>.04)return false;
+      }
+      return true;
+    });
+  }
+  return {name,paint,cars:stock,clear,carOrigin:ed?[-54,92]:north?[16,-57]:[68,32]};
+}
 function hospitalYard(strip){
   const paving=0xaaa89e,road=0x606469;
-  strip(-77,-72,-74,-18,paving);
-  strip(-72,-36,-74,-18,road);
-  for(const z of [-64,-53,-29]){
-    strip(-76.8,-66,z-3,z+3,0x718853,.04);
-  }
-  strip(-42,-36,-73,-19,paving,.021);
-  strip(-72,-58,-60,-24,paving,.021);
+  // Public car park access from the roundabout. End at the portal.
+  strip(-10.5,-1.5,-96,-72,road);
+  for(let j=0;j<5;j++)strip(-6.1,-5.94,-94+j*4,-92+j*4,0xf1d572,.016);
+  strip(-77,-58,-74,-18,paving);
+  strip(-58,-42,-74,-18,road);
+  strip(-42,-36,-74,-18,paving);
+  for(const z of [-64,-53,-29])strip(-76.8,-66,z-3,z+3,0x718853,.016);
   strip(-74,-60,-18,75,road);
-  strip(-65,-28,75,111,road);
-  strip(-38,-28,85,103,paving,.025);
-  for(let i=0;i<10;i++)strip(-63,-58,78+i*2.6,78.12+i*2.6,0xf2ede2,.018);
-  for(let i=0;i<6;i++)strip(-56+i*1.45,-55.35+i*1.45,90,93,0xf2ede2,.018);
+  strip(-65,-38,75,111,road);
+  strip(-38,-28,75,85,road);
+  strip(-38,-28,85,103,paving);
+  strip(-38,-28,103,111,road);
+  for(let i=0;i<6;i++)strip(-49+i*1.45,-48.35+i*1.45,101,104,0xf2ede2,.018);
 }
 function wellingtonChildHealth(add,box){
   const {white,glass,grey}=hospitalKit(add,box);
@@ -6805,33 +6909,20 @@ function wellingtonChildHealth(add,box){
   box(36,8,37,6,3.9,50,glass);
   for(const y of [6,10])box(36,y,37,6.4,.26,50,white);
   for(let i=14;i<62;i+=3)for(const x of [32.94,39.06])box(x,8,i,.16,4,.16,grey);
-  box(59,4,15,19,11,25,grey);
+  box(59,4,16,19,11,23,grey);
   for(const face of [-1,1])for(const y of [3.5,7.4]){
-    box(59,y,15+face*12.55,17,1.88,.15,glass);
-    box(59+face*9.55,y,15,.15,1.88,23,glass);
+    box(59,y,16+face*11.55,17,1.88,.15,glass);
+    box(59+face*9.55,y,16,.15,1.88,21,glass);
   }
-  box(59,9.7,15,19.6,.42,25.6,white);
-}
-function childHealthCars(){
-  const cars=[],types=['crv','nhw20','fit14','cl7','fit08'];
-  for(const z of [-68,-50,-44,-25])for(let j=0;j<18;j++){
-    const k=(j*7-z*3)%23;
-    if(k<8)continue;
-    cars.push([types[k%5],k/23,-8+(j+.5)*2.65,z+2.5,k%2?180:0]);
-  }
-  return cars;
+  box(59,9.7,16,19.6,.42,23.6,white);
 }
 function childHealthYard(strip){
-  strip(-9,43,-69,-18,0x626669);
-  strip(-35,-9,-31,-18,0x626669);
   strip(-39,44,17,29,0xa9a79e);
-  strip(34,48,-18,17,0x686b6e);
-  strip(44,72,28,43,0x686b6e);
+  strip(36,48,1.5,17,0x686b6e);
+  strip(44,72,29,43,0x686b6e);
   strip(7,44,29,45,0x686b6e);
-  strip(-36,7,29,48,0x787b78);
+  strip(-36,7,29,45,0x787b78);
   for(let i=0;i<8;i++)strip(11+i*1.13,11.62+i*1.13,30,33,0xe7e3d8,.016);
-  for(const z of [-68,-50,-44,-25])for(let x=z===-25?-32:-8;x<42;x+=2.65)
-    strip(x,x+.1,z,z+5,0xe4e1d9,.016);
 }
 function hospitalGraceNeill(add,box){
   const {block,white,grey}=hospitalKit(add,box);
@@ -11063,7 +11154,7 @@ const WELLINGTON_SHOPS=[
   {n:'Chaffers Marina',x:700,z:310,yaw:0,datumY:0,blocks:[],model:chaffersMarina},
   {n:'Waitangi Park',x:730,z:510,yaw:0,datumY:2.65,blocks:[],model:waitangiPark,
     bed:mesh=>waterfrontBed(mesh,(x,z)=>x> -79&&x<80&&z> -19&&z<20?-.18:Infinity)},
-  {n:'Grace Neill Block',x:429,z:2400,yaw:-13,datumY:25,blocks:[[429,2400]],model:hospitalGraceNeill},
+  {n:'Grace Neill Block',x:429,z:2400,yaw:-13,datumY:25,blocks:[[429,2400]],model:hospitalGraceNeill,lot:hospitalParking('east')},
   {n:'Queens Wharf Centre',x:192,z:-243,yaw:8.8,blocks:[[190,-244]],datumY:2.05,
     model:queensExchange,pavement:queensExchangePaving,
     signs:[{text:'BIN44',x:-11.9,y:4.67,z:-45.89,w:4.2,h:1.18,yaw:Math.PI,ink:0x20292c,paint:0xf0ede3},
@@ -11682,7 +11773,7 @@ function wellingtonDealerReady(root,models){
     if(!stock)continue;
     const store=root.getObjectByName(shop.n);
     if(store&&!store.children.some(child=>child.isLOD))
-      wellingtonDisplayCars(store,models,RallyRuntime.bakeTrafficModel,stock(),shop.lot?.carOrigin);
+      wellingtonDisplayCars(store,models,RallyRuntime.bakeTrafficModel,stock(store.yardGrade),shop.lot?.carOrigin);
   }
 }
 function wellingtonBMW(add,box){
@@ -12140,7 +12231,7 @@ function buildWellingtonLandmarks(options){
     if(landmark.deckCars)mesh.yardGrade=()=>5.6;
     const stock=landmark.lot?.cars??landmark.deckCars;
     if(stock&&options.displayModels)
-      wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel,stock(),landmark.lot?.carOrigin);
+      wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel,stock(mesh.yardGrade),landmark.lot?.carOrigin);
     (options?.root??game.stageGroup).add(mesh);
     if(landmark.model===wellingtonCableCar&&options?.toWorld&&options.terrain&&options.root&&
        options.shops?.some(s=>s.model===wellingtonLambtonStation))wellingtonFunicular(options,mesh,material);
