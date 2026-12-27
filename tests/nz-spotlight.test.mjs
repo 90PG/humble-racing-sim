@@ -267,7 +267,7 @@ test('New World replaces the supermarket and its Chaffers lot follows the street
 test('parking pavement overrides protruding terrain without moving driving heights',()=>{
   const root=new T.Group(),lotBeds=[];
   build({root,shops,lotBeds,terrain:()=>3,toWorld:(x,z)=>({x:x+165000,z:z-22000,yaw:.03})});
-  assert.equal(lotBeds.length,landmarks.concat(shops).filter(s=>s.lot||s.pavement).length);
+  assert.equal(lotBeds.length,landmarks.concat(shops).filter(s=>s.lot||s.pavement||s.bed).length);
   for(const [name,u,v] of [['Hutt Road forecourt',32,0],['Chaffers car park',10,55],['Old Bank footpath',0,6]]){
     const lot=root.getObjectByName(name),p=lot.localToWorld(new T.Vector3(u,0,v));
     const vertices=new Float32Array([0,3.32,0,0,3.15,2.5,2.5,3.09,0,2.5,3.2,2.5,90,4,90,91,4,90,90,4,91]);

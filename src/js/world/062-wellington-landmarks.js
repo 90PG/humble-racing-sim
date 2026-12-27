@@ -17,7 +17,7 @@ const WELLINGTON_LANDMARKS=[
   // Use the same oriented footprint centres as import-wellington.py.
   {n:'旧政府大楼',previewYaw:2.55,x:138.8,z:-769.3,yaw:36.8,driveX:106,driveZ:-810,entranceZ:-17.8,blocks:[[139,-769]],model:wellingtonOldGovernment},
   {n:'圣保罗主教座堂',driveX:105,driveZ:-1131,x:76,z:-1131,yaw:.2,blocks:[[76,-1131]],model:wellingtonStPaulCathedral},
-  {n:'旧圣保罗教堂',x:320,z:-1145,yaw:-.28,driveX:283,driveZ:-1145,blocks:[[320,-1145]],model:wellingtonOldStPauls},
+  {n:'旧圣保罗教堂',previewYaw:-.96,x:320,z:-1145,yaw:-.28,driveX:283,driveZ:-1145,blocks:[[320,-1145]],model:wellingtonOldStPauls},
   {n:'国家战争纪念馆',driveX:100,driveZ:1422,x:114.9,z:1384.5,yaw:-21.1,blocks:[[115,1384],[110,1399]],model:wellingtonCarillon},
   {n:'Basin Reserve 板球场',x:380,z:1528,yaw:-22.68,driveX:347,driveZ:1618,rx:103,rz:88,model:wellingtonBasinReserve},
   {n:'Embassy 剧院',previewYaw:-1.15,driveX:711,driveZ:831,x:704,z:853,yaw:-21.1,blocks:[[704,853]],model:wellingtonEmbassy},
@@ -673,64 +673,104 @@ function wellingtonZephyrometer(add){
 }
 
 function wellingtonFowler(add,box){
-  const white=0xdcdacc,glass=0x2e3942,fold=0xc9c5b6,base=0xa9a496;
-  const outline=[[17,24],[22,8],[21,-28],[14,-44],[1,-50],[-13,-47],[-23,-36],
-    [-22,6],[-14,16],[-24,23],[-24,41],[-12,41],[-12,49],[9,50],[10,42],[22,42],[22,24]];
-  wellingtonFootprint(add,outline,-4,6.8,base);
-  wellingtonFootprint(add,outline.map(([x,z])=>[x*.92,z*.95]),6.8,15,glass);
-  wellingtonFootprint(add,outline,15,16,white);
-  for(let i=0;i<outline.length;i++){
-    const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length];
-    const m=Math.ceil(Math.hypot(x-u,z-v)/4);
-    for(let j=0;j<m;j++)box(x+(u-x)*j/m,9,z+(v-z)*j/m,.8,13,.8,white);
+  const white=0xdedcd2,glass=0x304652,metal=0x84939a;
+  const ring=Array.from({length:20},(_,j)=>[22*Math.sin(j*Math.PI/10),35*Math.cos(j*Math.PI/10)]);
+  const plan=r=>ring.map(([x,z])=>[r*x,r*z-14]);
+  wellingtonFootprint(add,plan(1),-4,2.6,0xaaa697);
+  wellingtonFootprint(add,plan(.95),2.6,16,glass);
+  wellingtonFootprint(add,plan(.85),16,18.2,metal);
+  for(const y of [3,7.1,12.6,15.9])wellingtonFootprint(add,plan(1),y,y+.46,white);
+  for(const [i,[x,z]] of ring.entries()){
+    const [u,v]=ring[(i+1)%ring.length];
+    for(const t of [0,.25,.5,.75])box(x+(u-x)*t,9,z+(v-z)*t-14,t?.12:.94,14,t?.12:.94,t?metal:white);
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute([x,0,z,u,0,v,0,4.6,0],3));
+    g.computeVertexNormals();
+    add(g.scale(.85,1,.85),i%2?0x333b47:0x414b56,0,18.2,-14);
   }
-  box(0,3.16,49,19,6.4,3,glass);
-  box(0,6.65,49,21,.55,8,fold);
-  for(let k=0;k<5;k++)wellingtonPediment(add,0,16,-30+k*14,36,4,14,fold);
+  add(new T.CylinderGeometry(2,2,.4,16),metal,0,22.8,-14);
+  box(0,5.5,31,43,14.6,26,glass);
+  for(const y of [1,6.8,12.7])box(0,y,31,44,.56,26.8,white);
+  for(let j=-10;j<=10;j++)box(j*2.12,6.6,44.1,j%2?.15:.62,12.8,.68,white);
+  for(const s of [-1,1]){
+    for(let j=0;j<7;j++)box(s*21.56,6.5,19+4*j,.85,13,.66,white);
+    box(s*16,5.95,45.5,10,13.9,4,white);
+    for(let j=-2;j<=2;j++)box(s*16+j*1.65,8.9,47.6,1.26,6,.25,glass);
+    box(s*16,13.13,45.5,10.4,.5,5,metal);
+  }
+  box(0,2.67,47,21,6.5,6,glass);
+  for(let j=-5;j<=5;j++)box(j*2,2.74,50.1,.16,5.66,.22,white);
+  box(0,5.91,48,22,.42,8.4,metal);
+  for(const y of [3.8,4.3])box(0,y,50.14,21,.11,.17,white);
+  for(let j=-4;j<=4;j++)box(j*2.46,5.6,49.9,.15,.23,4.52,glass);
+  for(let j=0;j<3;j++)box(0,.08+.15*j,51.52-.45*j,21.5,.17,.47,white);
+  box(0,13.2,32,35,.8,16,metal);
+  for(let j=-6;j<=6;j++)box(2.6*j,13.65,32,.1,.14,16,white);
 }
 
-// —— 2026-12-13 扩充（用户请求「惠灵顿多添一些」）：以下模型坐标取自 OSM 轮廓
-// （tools/find-nz-landmarks.py），尺寸=OSM 最小外接矩形实测，样式按实景照片程序化示意 ——
+function wellingtonHip(add,x,y,z,w,d,h,color){
+  const a=w/2,b=d/2,r=Math.max(a-b,0),s=Math.max(b-a,0);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(
+    [-a,0,-b,a,0,-b,a,0,b,-a,0,b,-r,h,-s,r,h,s],3));
+  geo.setIndex([0,4,1,1,4,5,1,5,2,2,5,3,3,5,4,3,4,0]);
+  const flat=geo.toNonIndexed();flat.computeVertexNormals();
+  add(flat,color,x,y,z);
+  add(new T.BoxGeometry(2*r+.24,.22,2*s+.24),color,x,y+h,z);
+}
 
 // OSM 25636378, expressed along the long axis of the surveyed footprint.
 function wellingtonOldGovernment(add,box){
-  const wood=0xcdbfa5,trim=0xeee5ce,roof=0x5c5850,glass=0x435564;
+  const wood=0xcdbfa5,trim=0xeee5ce,roof=0xa15342,glass=0x435564;
   const outline=[[-40,-25.8],[-24.4,-25.8],[-24.4,-14.5],[-22.7,-12.9],[-7.7,-12.9],
     [-7.7,-17.6],[7.7,-17.6],[7.7,-12.9],[22.6,-12.9],[24.4,-14.7],[24.4,-25.8],
     [40,-25.8],[40,25.8],[20,25.8],[20,8],[21.5,8],[21.5,3],[-21.5,3],
     [-21.5,8],[-20,8],[-20,25.5],[-40,25.5]];
-  wellingtonFootprint(add,outline,-3,11.6,wood);
-  wellingtonFootprint(add,outline,11.6,12.3,trim);
-  wellingtonFootprint(add,outline,12.3,13.6,roof);
+  wellingtonFootprint(add,outline,-3,15.6,wood);
+  for(const y of [.48,4.12,7.95,11.72,15.53])
+    wellingtonFootprint(add,outline.map(([x,z])=>[x*1.009,z*1.013]),y,y+(y>15?.58:.22),trim);
+  wellingtonHip(add,0,16,-5,59,17,3.8,roof);
   for(const side of [-1,1]){
-    box(side*31,13.6,0,14,2,48,roof);
-    for(let k=0;k<4;k++)for(const y of [2.6,6.5,10]){
-      const x=side*(23+k*4.65),z=side>0?25.86:25.56;
-      box(x,y,z,1.82,2.45,.35,glass);
-      box(x,y,z+.2,.13,2.46,.16,trim);
-      box(x,y-1.25,z+.11,2,.2,.48,trim);
-      box(side*20,y,9.75+k*4.18,.34,2.42,1.8,glass);
-      box(side*(2.7+k*4.8),y,3.06,1.84,2.4,.37,glass);
-    }
-    for(let k=-6;k<=6;k++)for(const y of [2.6,6.5,10]){
-      box(side*40.06,y,k*3.8,.16,2.4,1.6,glass);
-      box(side*40.14,y-1.25,k*3.8,.35,.2,2,trim);
-    }
-    for(let k=0;k<4;k++)for(const y of [2.6,6.5,10]){
-      box(side*(26+k*3.9),y,-25.9,1.6,2.4,.25,glass);
-      box(side*(26+k*3.9),y-1.25,-26,2,.2,.4,trim);
-    }
-    for(let k=0;k<4;k++)for(const y of [2.6,6.5,10]){
-      box(side*(10+k*4),y,-13,1.6,2.4,.25,glass);
+    wellingtonHip(add,side*31,16,0,18.9,52.6,4.4,roof);
+    for(const z of [-16,0,16]){
+      box(side*31,19.9,z,1.6,4.75,1.94,wood);
+      box(side*31,22.21,z,2.1,.43,2.38,trim);
+      for(const dx of [-.43,.43])add(new T.CylinderGeometry(.28,.34,.77,8),0x864939,side*31+dx,22.74,z);
     }
   }
-  box(0,13.6,-5,50,2,12,roof);
-  for(let k=0;k<5;k++)box(-6+k*3,6,-17.8,.6,12,.7,trim);
-  wellingtonPediment(add,0,12.3,-16.1,16,3.5,4.4,trim);
-  for(const s of [-1,1])for(const k of [-1,1]){
-    box(s*30,14,k*15,2,3.8,2.3,wood);
-    box(s*30,15.88,k*15,2.5,.41,2.8,trim);
+  for(let i=0;i<outline.length;i++){
+    const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length];
+    const w=Math.hypot(u-x,v-z),yaw=Math.atan2(v-z,x-u);
+    if(w<3)continue;
+    const panel=(t,y,o,l,h,d,c)=>add(new T.BoxGeometry(l,h,d).rotateY(yaw),c,
+      x+(u-x)*t+Math.sin(yaw)*o,y,z+(v-z)*t+Math.cos(yaw)*o);
+    const n=Math.max(1,Math.round(w/3.85));
+    panel(.5,15.39,.22,w,.3,.73,trim);
+    for(const t of [.02,.98])panel(t,8,.12,.55,15.6,.38,trim);
+    for(let k=0;k<n;k++){
+      const t=(k+.5)/n;
+      for(let j=0;j<4;j++){
+        const y=2.4+j*3.78;
+        panel(t,y,.13,1.98,2.76,.23,trim);
+        panel(t,y,.27,1.62,2.4,.13,glass);
+        panel(t,y,.36,.071,2.4,.11,trim);
+        panel(t,y+.14,.36,1.64,.08,.11,trim);
+        panel(t,y+1.39,.28,2.24,.2,.56,trim);
+      }
+    }
   }
+  box(0,7.66,-18,15.5,15.5,1.32,wood);
+  for(let j=-2;j<=2;j++){
+    const x=j*3.02;
+    add(new T.CylinderGeometry(.31,.4,14.98,10),trim,x,8,-19.3);
+    for(const y of [.83,14.96])box(x,y,-19.3,1,.62,1,trim);
+    if(j<2)for(let k=0;k<4;k++)box(x+1.51,2.45+3.78*k,-18.72,1.67,2.59,.26,glass);
+  }
+  for(let j=0;j<5;j++)box(0,.1+j*.16,-21.4+j*.41,15,.19,.5,trim);
+  box(0,15.62,-18.1,16.68,.91,4.22,trim);
+  wellingtonPediment(add,0,16,-17.6,16.8,3.76,5.38,trim);
+  wellingtonPediment(add,0,16.4,-20.34,13.4,2.74,.17,wood);
+  add(new T.TorusGeometry(.77,.13,6,20),trim,0,17.54,-20.55);
 }
 
 // A shallow barrel vault, a pink concrete screen and the recessed southern entrance.
@@ -757,11 +797,40 @@ function wellingtonStPaulCathedral(add,box){
   box(0,9.3,42.65,14,17,.42,glass);
   for(let i=-4;i<=4;i++)box(i*1.52,10,43,.42,19,.53,trim);
   box(0,5,43.2,16,.68,3.4,concrete);
-  box(0,23.7,42.35,.4,7,.46,roof);
-  box(0,25,42.35,3.7,.4,.46,roof);
+
   box(-10.7,15.5,-35,10,31,11,concrete);
   for(let k=-1;k<=1;k++)box(-10.7+k*2.5,25,-40.6,1.43,8,.52,glass);
   box(-10.7,31,-35,10.5,1,11.6,trim);
+  // Raised seams over the copper vault and clerestory glazing.
+  for(let j=-6;j<=6;j++)
+    add(new T.TorusGeometry(10.72,.097,5,32,Math.PI).scale(1,.54,1),0x425953,0,19,-3+j*6);
+  for(const s of [-1,1]){
+    for(let j=-6;j<6;j++){
+      const z=j*6+2.9;
+      for(const h of [4.7,7,9.3])box(s*15.27,h,z,.13,.14,2.28,trim);
+      box(s*15.29,7,z,.12,9,.1,trim);
+      box(s*15.27,2.41,z,.48,.3,2.74,trim);
+    }
+    for(let j=-1;j<=1;j++){
+      box(-10.7+s*5.03,24.9,-35+j*2.61,.17,8.7,1.54,glass);
+      box(-10.7+j*2.5,25,-35+s*5.57,1.42,8,.22,glass);
+    }
+    for(let j=0;j<12;j++){
+      box(-10.7+s*5.18,21.23+j*.66,-35,.22,.12,7.62,concrete);
+      box(-10.7,21.23+j*.66,-35+s*5.74,7.41,.12,.19,concrete);
+    }
+    box(s*8.37,10.7,42.9,.64,22,1.65,concrete);
+    box(s*12.6,6,43.83,6.8,.34,.74,trim);
+  }
+  for(let j=0;j<8;j++)box(0,.1+j*.135,47.6-j*.49,17,.18,.53,trim);
+  for(const x of [-5.2,0,5.2]){
+    box(x,2.87,43.52,4.71,3.62,.54,0x64352a);
+    for(const t of [-2.31,0,2.31])box(x+t,2.86,43.84,.11,3.64,.19,0xa37646);
+  }
+  for(let j=0;j<5;j++)box(0,6.92+j*2.61,43.3,13.91,.13,.14,trim);
+  box(0,23.32,43.81,.4,7.6,.46,0x765132);
+  box(0,24.91,43.81,3.87,.42,.46,0x765132);
+  box(-10.7,31.8,-35,9,.79,10,roof);
 }
 
 // Old St Paul's. The west porch faces Mulgrave Street. The weatherboards
@@ -776,16 +845,29 @@ function wellingtonOldStPauls(add,box){
     add(new T.BoxGeometry(35,.32,5.55).rotateX(s*.69),roof,0,7.78,s*5.5);
     add(new T.BoxGeometry(7.3,.4,27.4).rotateZ(-s*.82),roof,5+s*2.48,9.5,0);
     wellingtonPediment(add,5,7,s*12.9,9,5.2,.4,wood);
-    for(let i=-1;i<=1;i++)box(5+i*1.81,5.25,s*13.12,1.23,5.3,.32,glass);
+
     for(let i=-4;i<=4;i++){
       const x=3.55*i;
       if(x>0&&x<10)continue;
-      box(x,3.2,s*7.04,1.17,4,.3,glass);
-      box(x,3.2,s*7.23,.1,4,.12,trim);
+
       box(x-1.44,3,s*7,.4,6,.9,trim);
     }
   }
+  // Close both gable ends below the nave ridge.
+  const gable=new T.Shape([new T.Vector2(-4,0),new T.Vector2(4,0),new T.Vector2(0,5.41)]);
+  add(new T.ExtrudeGeometry(gable,{depth:32,bevelEnabled:false}).rotateY(Math.PI/2),wood,-16,10,0);
   box(-14.9,8,0,5.65,16,5.65,wood);
+  for(let j=0;j<9;j++)box(-17.96,11.52+j*.32,0,.13,.064,4.13,trim);
+  for(const s of [-1,1]){
+    box(-17.85,5.34,s*2.61,.35,10.8,.28,trim);
+    box(5,6.89,s*13.34,9.38,.18,.29,trim);
+    for(const dx of [-3.89,3.89])box(5+dx,3.46,s*13.22,.37,7.13,.44,trim);
+    box(-14.9,8.86,s*2.89,5.83,.21,.26,trim);
+  }
+  add(new T.TorusGeometry(.88,.11,6,18).rotateY(Math.PI/2),trim,-17.84,8.22,0);
+  add(new T.CircleGeometry(.81,18).rotateY(-Math.PI/2),glass,-17.81,8.22,0);
+  box(-17.92,8.22,0,.14,1.64,.11,trim);
+  box(-17.92,8.22,0,.14,.11,1.64,trim);
   box(-14.9,16,0,6.2,.65,6.2,trim);
   for(let k=-1;k<=1;k++)box(-17.76,12.75,k*1.42,.3,3,.87,glass);
   add(new T.CylinderGeometry(2.55,4.34,2,4).rotateY(Math.PI/4),roof,-14.9,17.18,0);
@@ -793,7 +875,42 @@ function wellingtonOldStPauls(add,box){
   box(-14.9,28,0,.13,1.55,.13,trim);
   box(-14.9,28.29,0,.13,.13,1.1,trim);
   box(-17.8,1.83,0,.38,3.65,2.5,0x6c4330);
-  box(-17.8,3.98,0,2.16,.4,4.4,roof);
+  box(-18.84,3.9,0,3.06,.24,4.4,trim);
+  // Pointed lancets with projecting timber surrounds.
+  function lancet(x,z,s,h,w){
+    const shape=new T.Shape();
+    shape.moveTo(-w/2,0);shape.lineTo(-w/2,h-w);
+    shape.quadraticCurveTo(-w/2,h-.42*w,0,h);
+    shape.quadraticCurveTo(w/2,h-.42*w,w/2,h-w);
+    shape.lineTo(w/2,0);shape.closePath();
+    const g=new T.ShapeGeometry(shape,5);
+    add(g.clone().scale(1.29,1.05,1),trim,x,1.06,z);
+    add(g,glass,x,1.19,z+s*.05);
+    box(x,1.14+h*.48,z+s*.11,.075,h*.95,.09,trim);
+    for(const y of [.28,.62])box(x,1.2+h*y,z+s*.1,w,.07,.08,trim);
+    box(x,1.07,z+s*.04,w*1.38,.19,.35,trim);
+  }
+  for(const s of [-1,1]){
+    for(let i=-4;i<=4;i++)if(i<=0||i>=3)lancet(i*3.55,s*7.31,s,4.73,1.21);
+    for(let i=-1;i<=1;i++)lancet(5+i*1.93,s*13.25,s,7.39-Math.abs(i)*1.29,1.36);
+    for(let j=1;j<19;j++){
+      box(0,j*.33,s*7.015,34,.034,.046,0xc1bba9);
+      box(5,j*.33,s*13.015,9,.034,.046,0xc1bba9);
+    }
+    for(const side of [-1,1]){
+      add(new T.BoxGeometry(.27,.34,7.4).rotateX(s*.91),trim,side*16.55,12.59,s*2.19);
+      add(new T.BoxGeometry(7.2,.31,.22).rotateZ(-side*.82),trim,5+side*2.46,9.56,s*13.48);
+    }
+    for(let j=-1;j<=1;j++){
+      box(-14.9+j*1.47,13.47,s*2.86,.96,3.42,.18,glass);
+      for(let k=0;k<7;k++)box(-14.9+j*1.47,12.14+k*.43,s*2.99,.98,.1,.16,wood);
+    }
+    box(-19.15,1.97,s*1.95,.24,4.12,.24,trim);
+    add(new T.BoxGeometry(3.16,.24,2.91).rotateX(s*.71),roof,-18.87,4.76,s*1.07);
+    box(-18.02,1.91,s*.11,.12,3.58,.065,0xd7ac62);
+  }
+  for(const y of [10.77,11.32,15.52])box(-14.9,y,0,5.96,.19,5.96,trim);
+  add(new T.CylinderGeometry(.11,.11,33,8).rotateZ(Math.PI/2),trim,0,15.44,0);
 }
 
 // 国家战争纪念馆钟塔（Pukeahu，51m 装饰艺术塔 + 铜穹顶 + 廊厅）。
@@ -820,6 +937,45 @@ function wellingtonCarillon(add,box){
   add(new T.CylinderGeometry(5.6,5.6,2.6,12),copper,0,40.8,0);
   add(new T.SphereGeometry(5.2,12,8,0,Math.PI*2,0,Math.PI/2),copper,0,42,0);
   add(new T.CylinderGeometry(.3,.5,4,8),copper,0,49,0);
+  // Recessed belfry grilles, bronze roundels and dome ribs.
+  for(let side=0;side<4;side++){
+    const yaw=side*Math.PI/2;
+    const detail=(g,c,t,y,r)=>add(g.rotateY(yaw),c,t*Math.cos(yaw)+r*Math.sin(yaw),y,r*Math.cos(yaw)-t*Math.sin(yaw));
+    const slab=(t,y,r,w,h,d,c)=>detail(new T.BoxGeometry(w,h,d),c,t,y,r);
+    for(const t of [-3,0,3]){
+      slab(t,11,6.02,1.54,10,.19,0x786d5e);
+      for(const dx of [-.54,0,.54])slab(t+dx,11,6.15,.13,10,.19,stoneHi);
+    }
+    for(let j=-1;j<=1;j++){
+      for(let k=0;k<9;k++)slab(j*2.12,33.77+k*.55,4.98,1.33,.083,.18,copper);
+      for(const dx of [-.46,0,.46])slab(j*2.88+dx,25.4,5.81,.09,8.95,.16,stoneHi);
+    }
+    for(const t of [-4.39,4.39])slab(t,35.9,4.87,.64,7.68,.68,stone);
+    for(const y of [18.46,20.48,30.72,32.43,39.45])slab(0,y,y<21?6.72:y<33?5.91:5.02,y<21?13.56:y<33?12:10.42,.23,.48,stone);
+    detail(new T.TorusGeometry(.68,.12,6,20),copper,0,19.54,6.89);
+    if(side===0)continue;
+    slab(0,2.06,6.14,3.7,4.37,.32,0x344b48);
+    for(const t of [-2.1,2.1])slab(t,2.5,6.45,.55,5.24,1,stoneHi);
+    slab(0,5.1,6.48,5,.5,1.17,stoneHi);
+  }
+  for(let j=0;j<12;j++){
+    const a=j*Math.PI/6;
+    add(new T.TorusGeometry(5.23,.092,5,14,Math.PI/2).rotateY(a),0x38544e,0,42,0);
+    add(new T.CylinderGeometry(.12,.12,2.46,6),stoneHi,5.6*Math.cos(a),40.75,5.6*Math.sin(a));
+  }
+  for(const s of [-1,1])for(let j=0;j<5;j++){
+    const z=8+j*3.7;
+    box(s*6.41,5,z,.15,7.86,.12,stoneHi);
+    box(s*6.43,4.4,z,.18,.14,1.69,stoneHi);
+    box(s*6.36,5,z-1.72,.53,10,.66,stoneHi);
+  }
+  box(0,10.52,15,13.57,.36,21.55,stoneHi);
+  for(let j=-1;j<=1;j++){
+    box(3.36*j,5,25.42,.13,8,.11,stoneHi);
+    for(const h of [3,5,7])box(3.36*j,h,25.42,2.14,.14,.12,stoneHi);
+  }
+  for(let j=0;j<4;j++)box(0,.08+j*.15,-8.86+j*.48,7.7,.17,.5,stoneHi);
+  add(new T.SphereGeometry(.49,10,7),0xc29949,0,51.05,0);
 }
 
 // Basin Reserve：板球场（椭圆围栏 + 场地 + 看台 + 两座旧灯塔杆，OSM 206×176m）。
@@ -5733,6 +5889,949 @@ function wellingtonCentralLibrary(add,box){
   }
 }
 
+// This park already has modelled lawns and paving, including the roof garden.
+// Suppress DEM humps and duplicate trees locally, leaving the road heights intact.
+function wellingtonParkBed(mesh){
+  return waterfrontBed(mesh,(x,z)=>{
+    if(x>=-36&&x<=40&&z>=Math.max(-94,-98+.49*x)&&z<=95)return .33;
+    if(x>=5&&x<=81&&z>=120&&z<=152)return .36;
+    if(x>39&&x<80&&z>95&&z<140&&Math.abs(x-45-(z-96)*30/44)<5)return .33;
+    return Infinity;
+  });
+}
+
+function queensCourtBed(mesh){
+  return waterfrontBed(mesh,(x,z)=>Math.abs(x)<31&&z>=-99&&z<=-50 ? .65 : Infinity);
+}
+
+function waterfrontBed(mesh,height){
+  const c=Math.cos(mesh.rotation.y),s=Math.sin(mesh.rotation.y),o=mesh.position;
+  function level(dx,dz){
+    const x=c*dx-s*dz,z=s*dx+c*dz;
+    return height(x,z);
+  }
+  function recess(x0,z0,size,pos){
+    const x=x0-o.x,z=z0-o.z;
+    if(x>126||x+size< -90||z>180||z+size< -145)return;
+    const result=pos.slice();
+    for(let i=0;i<pos.length;i+=3){
+      const h=level(x+pos[i],z+pos[i+2]);
+      result[i+1]=Math.min(pos[i+1],o.y+h);
+    }
+    return result;
+  }
+  recess.clearTree=(x,z)=>Number.isFinite(level(x-o.x,z-o.z));
+  return recess;
+}
+
+// Esri z19 local frame. +Z follows Te Ara Moana south, +X towards the harbour.
+// Existing park before the proposed Fale works, including the lagoon crossing.
+function wellingtonFrankKitts(add,box){
+  const stone=0x89877f,cap=0xb6b2a5,walk=0xbeb8aa,grass=0x829657,iron=0x333d41,
+    deck=0x876b55,glass=0x33525a,gold=0xd39c39;
+  const floor=(points,y,c)=>wellingtonFootprint(add,points,-2.3,y,c);
+  function rod(a,b,r,c=iron){
+    const u=new T.Vector3(...a),v=new T.Vector3(...b),dir=v.clone().sub(u);
+    const g=new T.CylinderGeometry(r,r,dir.length(),7);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize()));
+    add(g,c,...u.lerp(v,.5).toArray());
+  }
+  function tree(x,y,z,k){
+    rod([x,y-.6,z],[x,y+3.6,z],.2,0x594a38);
+    for(let j=0;j<3;j++){
+      const a=j*2.094+k;
+      add(new T.DodecahedronGeometry(2.13+(k%3)*.22),[0x486336,0x365331,0x54713c][j],
+        x+Math.cos(a)*1.24,y+3.8+j*.58,z+Math.sin(a)*1.24);
+    }
+  }
+  const lawn=[[-37,-118],[29,-84],[29,84],[-35,84]];
+  floor(lawn,.52,grass);
+  floor([[27,-95],[40,-90],[40,73],[48,78],[48,96],[-34,96],[-34,82],[27,82]],.63,walk);
+  box(39.8,.72,-7.5,.53,.36,165,cap);
+  for(let j=0;j<83;j++)add(new T.DodecahedronGeometry(1.36).scale(1.32,1,1.2),j%2?stone:0x666a65,
+    41.4+Math.sin(j*21),-.57,-89+j*2);
+  // Promenade lights, timber benches and sea edge.
+  for(let j=0;j<11;j++){
+    const z=-80+j*16;
+    rod([38,.45,z],[38,5.4,z],.084);
+    for(const s of [-1,1]){
+      rod([38,4.4,z],[38,5,z+s*.61],.044);
+      add(new T.SphereGeometry(.29,10,7),0xffedc0,38,5.15,z+s*.61);
+      box(38,1,z+4+s*1.1,.53,.68,.14,iron);
+    }
+    add(new T.SphereGeometry(.34,10,7),0xfff2d1,38,5.68,z);
+    for(let k=-1;k<=1;k++)box(38+k*.21,1.38,z+4,.18,.12,3,deck);
+  }
+  // Southern lawn over the waterfront retail and boat-storage level.
+  floor([[-34,1],[-22,1],[-5,10],[16,8],[27,18],[27,79],[-34,79]],4.45,stone);
+  box(-3.5,4.54,48,61,.2,62,walk);
+  for(const [x,z,w,d] of [[-28,45,9,41],[-2,35,31,25],[5,68,19,19],[-14,69,11,17]])
+    box(x,4.71,z,w,.15,d,grass);
+  for(let j=0;j<8;j++){
+    const z=21+j*7.6;
+    box(27.13,2.32,z,.38,4.58,.48,stone);
+    box(27.14,4.63,z,.75,.34,7.65,cap);
+    if(j===7)continue;
+    box(27.04,1.98,z+3.8,.17,2.77,6.75,j===2?iron:glass);
+    for(let k=0;k<5;k++)box(27.16,1.98,z+.5+k*1.65,.13,2.78,.088,cap);
+    if(j===4||j===5)box(27.25,2.05,z+3.8,.1,.82,6.52,0x3a948e);
+    if(j===1)for(let k=0;k<6;k++)box(27.38,3.39,z+1+k*1.1,.62,.64,1.08,k%2?0xa45260:0xe2c6a4);
+  }
+  for(let j=0;j<19;j++){
+    box(22,4.53-j*.21,79.25+j*.45,8,.26,.48,cap);
+    box(-8,4.39-j*.204,5-j*.5,9,.32,.51,cap);
+  }
+  for(let j=0;j<8;j++)tree(j%2?18:-24,4.7,20+j*6.6,j);
+  // Terraced amphitheatre: concentric banks around a recessed grass stage.
+  const arc=(r,a)=>[8+r*Math.cos(a),-30+r*Math.sin(a)];
+  for(let j=0;j<7;j++){
+    const r=9+j*1.53,points=[];
+    for(let i=0;i<=32;i++)points.push(arc(r,-2.61+i*.111));
+    for(let i=32;i>=0;i--)points.push(arc(r+1.55,-2.61+i*.111));
+    floor(points,.75+j*.32,j%2?grass:cap);
+  }
+  for(let i=0;i<15;i++){
+    const a=-1.97+i*.168,b=a+.168;
+    const [x,z]=arc(20.3,(a+b)/2);
+    const bar=(y,r,w,h,d,c)=>add(new T.BoxGeometry(w,h,d).rotateY(-(a+b)/2),c,
+      x+r*Math.cos((a+b)/2),y,z+r*Math.sin((a+b)/2));
+    bar(1.54,0,.56,3.05,3.55,stone);
+    bar(3.08,0,.88,.24,3.56,cap);
+    bar(1.61,.17,.75,3.54,.43,stone);
+    if(i%3)bar(1.09,.55,.68,.15,3.28,0x70675e);
+    else bar(2,.31,.11,.7,.6,0x514939);
+  }
+  // Wahine mast and the paved Willeston axis.
+  floor([[-37,-20],[-37,-13],[12,14],[29,14],[30,8],[12,7]],.72,walk);
+  add(new T.CylinderGeometry(3.1,3.4,1,24),stone,24,1.07,3);
+  add(new T.CylinderGeometry(.22,.67,12,12),gold,24,7.48,3);
+  rod([24,13,3],[24,18,3],.094,cap);
+  rod([24,12,1.5],[24,12,4.5],.11,gold);
+  for(const s of [-1,1])rod([24,13,3],[24,.8,3+s*6],.028);
+  // Northern play garden and lighthouse.
+  box(-17,.62,-55,4,.18,91,walk);
+  for(let j=0;j<14;j++)tree(j<8?-29+j%2*5:-9+(j-8)*5.6,.55,j<8?-93+j*10:-59+2*Math.sin(j),j);
+  floor([[-13,-92],[23,-78],[23,-66],[-13,-66]],.77,0xd0b790);
+  for(const [x,z,r,c] of [[0,-76,9,0x7097a7],[14,-72,5,0x87abb0],[-6,-84,4,0xa48761]])
+    add(new T.CylinderGeometry(r,r,.13,24),c,x,.84,z);
+  for(let j=0;j<4;j++)add(new T.CylinderGeometry(2.12-j*.21,2.33-j*.21,1.72,16),j%2?0xb64937:0xece7db,-6,1.75+j*1.71,-78);
+  add(new T.CylinderGeometry(2.14,2.14,.31,16),iron,-6,7.81,-78);
+  add(new T.CylinderGeometry(1.35,1.35,1.91,12),glass,-6,8.8,-78);
+  add(new T.ConeGeometry(1.92,1.34,16),0xb74736,-6,10.39,-78);
+  for(const s of [-1,1]){
+    const path=new T.CatmullRomCurve3([[-4.8,6,-78],[-1,5.38,-78+s*2],[2,3,-78+s*4],[6,1.53,-78+s*4],[8,1.35,-78+s*3]].map(p=>new T.Vector3(...p)));
+    add(new T.TubeGeometry(path,22,.56,10,false),0xbac6cb,0,0,0);
+  }
+  // South steps to the water and circular lookout.
+  for(let j=0;j<5;j++){
+    box(1,.45-.19*j,96+j*.53,41,.27,.57,cap);
+    add(new T.CylinderGeometry(6.2+j*.44,6.2+j*.44,.28,32),cap,-10,.46-j*.19,93);
+  }
+  add(new T.CylinderGeometry(3.9,4,.85,32),stone,-10,1,93);
+  for(let j=0;j<7;j++){
+    const a=j*Math.PI*2/7;
+    add(new T.ConeGeometry(.56,2.1,8),0xb7bfc1,-10+1.6*Math.sin(a),2.37,93+1.6*Math.cos(a));
+  }
+  // Lagoon edge, rock garden and bridge. Coordinates measured on the same orthophoto.
+  floor([[5,135],[12,124],[34,118],[53,123],[62,149],[29,157],[9,151]],.61,0x9a927e);
+  floor([[63,135],[79,130],[81,153],[65,153]],.66,walk);
+  for(let j=0;j<19;j++)add(new T.DodecahedronGeometry(1.46),j%2?stone:cap,9+j*2.57,.47,123+4*Math.cos(j*.25));
+  for(let i=0;i<6;i++)tree(17+i*4,.6,140+4*Math.sin(i),i);
+  for(let j=0;j<25;j++)if(j<12||j>16)box(26+j*1.1,1.04,124,.94,1.57,.22,deck);
+  rod([41,.65,127],[41,2.2,127],.16,0x784530);
+  for(const s of [-1,1])rod([41,.85,127],[41+s,1.44,127],.12,0x784530);
+  add(new T.TorusGeometry(.31,.08,6,14),0x784530,41,2.5,127);
+  const on=(t,y,d=0)=>[45+30*t-.826*d,y,96+44*t+.563*d];
+  const height=t=>.71+1.8*Math.sin(Math.PI*t);
+  for(let i=0;i<24;i++){
+    const a=i/24,b=(i+1)/24,h=height(a),k=height(b);
+    add(new T.BoxGeometry(2.25,.26,5.35).rotateZ(Math.atan2(k-h,2.22)).rotateY(-.972),
+      0x887e70,...on((a+b)/2,(h+k)/2-.13));
+    for(const d of [-2.6,2.6]){
+      for(const y of [-.32,.08,1.23])rod(on(a,h+y,d),on(b,k+y,d),.084);
+      rod(on(a,h,d),on(a,h+1.23,d),.067);
+      rod(on(a,h+(i%2?0:1.2),d),on(b,k+(i%2?1.2:0),d),.054);
+    }
+  }
+  for(const d of [-2,2]){
+    rod(on(.5,-4,d),on(.5,2.38,d),.53);
+    for(const s of [-1,1]){
+      const t=.5+s*.115;
+      rod(on(.5,-.3,d),on(t,16.1,d),.18);
+      rod(on(t,16.1,d),on(t+s*.006,16.94,d),.16,gold);
+      rod(on(.5,-.24,d),on(.5+s*.17,1.94,d),.16);
+      rod(on(t,16,d),on(.5+s*.34,1.6,d),.039);
+      rod(on(.5+s*.096,13.6,d),on(.5-s*.018,2.51,d),.035);
+    }
+    rod(on(.404,13.6,d),on(.596,13.6,d),.079);
+  }
+}
+
+// Queens Wharf. Roof ridges follow the wharf, with the sail court to the north of the arena.
+function queensKit(add,box){
+  const white=0xe4e5dd,steel=0x354453,glass=0x385561;
+  function beam(a,b,r=.08,c=steel){
+    const p=new T.Vector3(...a),q=new T.Vector3(...b),v=q.clone().sub(p);
+    const g=new T.CylinderGeometry(r,r,v.length(),6);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()));
+    add(g,c,...p.lerp(q,.5).toArray());
+  }
+  function roof(x,y,z,w,d,h,c){
+    const section=new T.Shape();
+    section.moveTo(-w/2,0);section.lineTo(0,h);section.lineTo(w/2,0);section.closePath();
+    add(new T.ExtrudeGeometry(section,{depth:d,bevelEnabled:false}),c,x,y,z-d/2);
+    for(const s of [-1,1])
+      add(new T.BoxGeometry(Math.hypot(w/2,h)+.65,.19,d+.8).rotateZ(-s*Math.atan2(h,w/2)),0x88959d,x+s*w/4,y+h/2+.08,z);
+  }
+  function pane(x,y,z,w,h,side=false,face=Math.sign(z)){
+    const panel=(u,v,b,a,c,t)=>box(x+(side?Math.sign(x)*t:u),y+v,z+(side?u:face*t),side?.1:b,a,side?b:.1,c);
+    panel(0,0,w,h,white,0);
+    panel(0,0,w-.18,h-.18,glass,.07);
+    const n=Math.ceil(w/1.22);
+    for(let i=1;i<n;i++)panel(w*(i/n-.5),0,.065,h,white,.14);
+    panel(0,.15*h,w,.06,white,.14);
+  }
+  function dining(x,z,c){
+    box(x,1.27,z,2,.12,1,0x996f4c);
+    for(const s of [-1,1]){
+      box(x,.91,z+s*.86,2,.13,.38,0xb49372);
+      box(x+s*.7,.79,z,.13,1,2,steel);
+    }
+    beam([x,.3,z],[x,3.35,z],.045,white);
+    for(let i=0;i<8;i++)add(new T.ConeGeometry(1.85,.63,1,1,true,i*Math.PI/4,Math.PI/4),i%2?white:c,x,3,z);
+  }
+  function apron(x,z,width){
+    for(let i=0;i<4;i++)box(x,-.35-i*.16,z+.2+i*.4,width,1.38,.41,0xa49c8e);
+    for(const d of [-1,1]){
+      const end=x+d*(width/2-.22);
+      beam([end,1.4,z-.22],[end,.72,z+1.64],.046,steel);
+      for(const [offset,h] of [[-.22,1.4],[1.64,.72]])beam([end,-.42,z+offset],[end,h,z+offset],.046,steel);
+    }
+  }
+  function fender(x,z,side){
+    const tyre=new T.TorusGeometry(.42,.13,6,12);
+    if(side)tyre.rotateY(Math.PI/2);
+    add(tyre,0x28282b,x,-.43,z);
+    for(const s of [-1,1])beam([x,.4,z],[x+(side?0:s*.29),-.12,z+(side?s*.29:0)],.028,0x776958);
+  }
+  return {white,steel,glass,beam,roof,pane,dining,apron,fender};
+}
+
+function wellingtonArena(add,box){
+  const {white,steel,glass,beam,roof,pane}=queensKit(add,box);
+  const blue=0x17456a;
+  box(0,8,12,57,18,76,white);
+  roof(0,17,12,57,76,5,white);
+  for(const s of [-1,1]){
+    box(s*28.56,11,12,.18,5,76,steel);
+    for(let z=-25;z<=50;z+=3)box(s*28.72,9,z,.18,16,.14,0xaeb6ba);
+  }
+  box(0,11.5,50.12,57,5,.3,steel);
+  box(0,2,50.07,55,4,.2,0x222b34);
+  box(0,5,51,57,.45,2.5,white);
+  for(let i=-3;i<=3;i++)box(9.36*i,8.5,50.48,.64,17,1,blue);
+  for(let i=0;i<22;i++){
+    const h=.22*(i+1);
+    box(25,h/2,59-i*.32,6,h,.33,0xb85f48);
+    box(38,h/2,46-i*.32,6,h,.33,white);
+  }
+  for(const x of [35,38,41])beam([x,1,46],[x,5.8,39],.06,white);
+  box(35,2,38,12,5.7,3,white);
+  for(let i=-20;i<=20;i++){
+    box(i,5.65,52.13,.055,1.12,.055,white);
+    if(i%4===0)box(i,7.8,50.47,.46,.23,.35,steel);
+  }
+  box(0,6.2,52.13,40,.07,.07,white);
+  for(const x of [-17,-9,9,17])pane(x,2.3,50.3,5.7,3.6);
+  for(const x of [22,28])beam([x,1.3,59],[x,6,52],.062,white);
+  // The north arcade faces the arena across the sail court.
+  box(1,4,-94,55,10,4,steel);
+  for(const x of [-17,1,19]){
+    const h=x===1?12:9;
+    box(x,h/2,-94,17.96,h,4,glass);
+    roof(x,h,-93,18,8,3,steel);
+    pane(x,3,-91.95,16.8,3.8,false,1);
+    pane(x,7,-91.95,17,3.6,false,1);
+    box(x,5,-90.5,18,.28,3,steel);
+    for(let i=-16;i<=16;i++)box(x+i*.54,5.55,-89,.05,1,.05,white);
+    box(x,6.05,-89,18,.07,.07,white);
+    for(const d of [-1,1]){
+      box(x+8.6*d,h/2,-89,.3,h,.3,steel);
+      beam([x,h,-88.8],[x+d*9,h,-88.8]);
+      for(let i=0;i<6;i++)beam([x+d*1.5*i,h,-88.8],[x+d*1.5*(i+1),h+2.5-i*.5,-88.8]);
+    }
+  }
+  // Twin glazed entrances, deep trusses and balcony rails.
+  for(const x of [-18,0,18]){
+    const y=x?9:12;
+    box(x,y/2-1,-39,17.98,y+2,26,steel);
+    pane(x,3,-52.1,17,4.4);
+    pane(x,y-1.8,-52.1,17,3.4);
+    roof(x,y,-39,18,26,3,glass);
+    // Open canopy beyond the glazed gable.
+    for(const d of [-1,1]){
+      add(new T.BoxGeometry(9.85,.19,5).rotateZ(-d*Math.atan(1/3)),0x899399,x+d*4.5,y+1.5,-54.5);
+      beam([x,y+3,-56.9],[x+d*9,y,-56.9]);
+      for(let i=0;i<6;i++)beam([x+d*1.5*i,y,-56.1],[x+d*1.5*i,y+3-i*.5,-56.1]);
+    }
+    box(x,4.55,-52.45,16,.84,.28,x?0x983e31:blue);
+    for(const offset of [-7,-3,3,7])box(x+offset,2.71,-52.37,.2,3.5,.26,0x865539);
+    box(x,5.1,-53,18,.28,3,steel);
+    box(x,6.14,-54.44,18,.08,.08,white);
+    for(let i=-17;i<=17;i++)box(x+i*.5,5.66,-54.44,.05,1,.05,white);
+    for(const s of [-1,1]){
+      box(x+s*8.7,y/2,-55.5,.32,y,.32,steel);
+      for(let i=0;i<6;i++)beam([x+s*i*1.5,y,-56.1],[x+s*(i+1)*1.5,y+2.5-i*.5,-56.1]);
+    }
+    box(x,y,-56.1,18,.14,.14,steel);
+  }
+  // Tensioned fabric with alternating high and low corners.
+  box(0,-.16,-72,53,2.4,40,0xa46350);
+  for(let i=-18;i<=18;i++)box(0,1.046,-72+i,53,.012,.055,0x804637);
+  for(const x of [-18,-12,12,18,24]){
+    for(const z of [-87,-59]){
+      box(x,1.52,z,2.6,.95,1,0x464a49);
+      for(let j=-1;j<=1;j++)add(new T.IcosahedronGeometry(.61,0),j?0x526332:0x859142,x+j*.76,2.05,z);
+    }
+    beam([x,1,-84.5],[x,4.9,-84.5],.05);
+    for(let i=0;i<8;i++)add(new T.ConeGeometry(.49,2.85,1,1,true,i*Math.PI/4,Math.PI/4),i%2?white:0xc4413c,x,3.43,-84.5);
+    box(x,1.84,-82.7,2,.13,.75,0xb58f6b);
+    for(const d of [-1,1])box(x+d*.8,1.44,-82.7,.1,.82,.6,steel);
+  }
+  for(const x of [-22,-11,0,11,22])box(x,1.055,-75,.36,.03,30,0xd49d77);
+  for(let i=0;i<5;i++)box(26.8+i*.6,.89-i*.14,-75,.6,.29,30,0x988e80);
+  for(let i=-2;i<=2;i++){
+    const x=i*8;
+    for(const s of [-1,1]){
+      const high=(i+s*0.5+2.5)%2===0;
+      beam([x+s*1.7,1,-75+s*12],[x,high?10:6,-75+s*10],.16,white);
+    }
+    if(i===2)continue;
+    const g=new T.PlaneGeometry(8,20,12,16),p=g.attributes.position;
+    for(let j=0;j<p.count;j++){
+      const u=p.getX(j)/4,v=p.getY(j)/10;
+      p.setXYZ(j,4*u*(.85+.15*v*v),8+2*(i%2?-1:1)*u*v-.85*(1-u*u)*(1-v*v),10*v*(.81+.19*u*u));
+    }
+    g.computeVertexNormals();add(g,white,x+4,0,-75);
+  }
+  // Shed 6
+  box(45,-1.25,-8,23,3.3,102,0x938e85);
+  box(45,4,-8,19,10,98,white);
+  roof(45,9,-8,19,98,3,white);
+  for(const x of [39,45,51])for(const y of [4.6,7.5])pane(x,y,-57.1,5,1.65);
+  pane(45,1.45,-57.1,5,2.8);
+  box(45,3.68,-57.6,5.5,1.16,1.3,white);
+  for(const x of [36,42,48,54])box(x,4.6,-57.34,.14,8.6,.18,0xb3b9ba);
+  for(const x of [38,52]){
+    box(x,1,-58.5,3,.15,.64,0x97765a);
+    for(const d of [-1,1])box(x+d, .65,-58.5,.14,.7,.64,steel);
+  }
+  for(let i=0;i<14;i++){
+    const z=-53+i*6.8;
+    for(const y of [4.6,7.5])pane(54.56,y,z,5.8,1.6,true);
+    box(54.6,1.4,z,.22,2.8,6.6,steel);
+  }
+}
+
+function wellingtonCrab(add,box){
+  const {white,steel,glass,beam,roof,pane,dining,apron,fender}=queensKit(add,box);
+  const mint=0x8dc4bd;
+  box(2,-1.3,1,24,3.6,74,0x938e85);
+  for(let z=-32;z<=31;z+=5){
+    box(14,-.75,z,.4,3,.48,0x5a4d40);
+    add(new T.CylinderGeometry(.25,.15,.42,8),0xd5983f,13.4,.7,z);
+  }
+  for(let z=-30;z<=30;z+=5)fender(14.21,z,true);
+  apron(1,38,12);
+  for(const z of [11,17,23,29]){
+    box(12.9,.92,z,.67,.15,2.45,0x96714c);
+    for(const d of [-1,1])box(12.9,.72,z+d*.88,.55,.43,.13,steel);
+  }
+  box(14,.33,1,.32,.36,74,0x69503b);
+  for(let i=0;i<23;i++)box(6.012,.2+i*.25,0,.04,.026,60.9,0x709c99);
+  for(const x of [-5.94,5.94])box(x,3,30.59,.19,6,.18,0x689596);
+  for(const x of [-3.4,3.4]){
+    beam([x,5,30.64],[x,5.55,31.28],.05);
+    add(new T.CylinderGeometry(.1,.29,.25,8),steel,x,5.43,31.28);
+    add(new T.CylinderGeometry(.24,.24,.05,8),0xffcd83,x,5.28,31.28);
+  }
+  add(new T.CylinderGeometry(.21,.27,2.6,10),0x9a694a,3.7,7.53,23);
+  add(new T.CylinderGeometry(.32,.32,.15,10),steel,3.7,8.87,23);
+  box(0,2.45,0,12,7,61,mint);
+  roof(0,5.95,0,12,61,2,mint);
+  box(0,7.6,0,4,2.2,60,glass);
+  roof(0,8.7,0,4.5,60,1,white);
+  for(let i=-29;i<=29;i+=2)box(0,8,i,4.15,1.4,.09,white);
+  for(let i=0;i<23;i++)box(0,.2+i*.25,30.53,12,.026,.06,0x659f9e);
+  for(const x of [-4.9,4.9])pane(x,2,30.65,1.7,2.35);
+  for(const x of [-3.5,0,3.5])box(x,2,30.63,.11,4,.11,steel);
+  box(0,4.1,30.68,7.8,.13,.12,steel);
+  box(8,1.6,-5,4,4,29,white);
+  add(new T.BoxGeometry(5.15,.12,29.6).rotateZ(-.56),0x7e9ea3,8,4.84,-5);
+  for(let i=0;i<=14;i++)beam([6,6,-19.5+i*2.07],[10.18,3.58,-19.5+i*2.07],.069,white);
+  for(let i=0;i<7;i++)pane(10.05,2,-17+i*4,3.92,3,true);
+  for(const z of [13,17,21,25])pane(6.05,2,z,2.4,2.8,true);
+  for(let i=-1;i<=1;i++)dining(i*4,35,0x213b58);
+  for(const x of [-6,6]){
+    box(x,.55,32,1.4,1,1,white);
+    add(new T.IcosahedronGeometry(.75,0),0x62793c,x,1.4,32);
+  }
+}
+
+function wellingtonDockside(add,box){
+  const {white,steel,beam,pane,dining,apron,fender}=queensKit(add,box);
+  box(0,-1.25,1,31,3.5,29,0x907761);
+  for(let x=-15;x<=15;x+=3)box(x,-.8,-13.4,.35,3.1,.45,0x4f423a);
+  apron(0,15.5,17);
+  for(const x of [-13.6,13.6]){
+    box(x,.94,14,2.7,.88,.9,0x584f46);
+    for(const d of [-1,0,1])add(new T.IcosahedronGeometry(.57,0),0x566736,x+d*.8,1.51,14);
+  }
+  for(let x=-14;x<=14;x+=4)fender(x,-13.67,false);
+  // Mooring line dips between the posts along the water's edge.
+  for(let x=-10;x<=10;x+=2){
+    box(x,1,-13,.12,1.16,.12,steel);
+    if(x===10)break;
+    for(let i=0;i<4;i++){
+      const point=t=>[x+2*t,1.52-.78*t*(1-t),-13];
+      beam(point(i/4),point((i+1)/4),.032,0xd0bd96);
+    }
+  }
+  for(const x of [-8,8]){
+    add(new T.TorusGeometry(.39,.096,6,20),0xe8642d,x,1.18,-13.15);
+    for(const d of [-1,1]){
+      box(x+d*.39,1.18,-13.15,.2,.13,.2,white);
+      box(x,1.18+d*.39,-13.15,.13,.2,.2,white);
+    }
+  }
+  for(let i=-24;i<=24;i++)box(i*.62,.51,1,.045,.03,28.9,0x6d5641);
+  for(const z of [-13,15]){
+    for(const x of [-14,-11,11,14])box(x,1,z,.11,1.1,.11,white);
+    for(const d of [-1,1])for(const y of [1.2,1.53])
+      beam([d*11,y,z],[d*14,y,z],.038,white);
+  }
+  box(0,3.5,0,26,9,16,steel);
+  box(0,8,0,27.1,.18,17,white);
+  for(const x of [-12.9,12.9]){
+    box(x,4,8.1,.18,8,.19,white);
+    box(x,4,-8.1,.18,8,.19,white);
+  }
+  for(const x of [-8,8])pane(x,4.47,8.05,9.7,.87);
+  box(0,4.1,-10.8,26,.25,1.9,white);
+  for(let i=-24;i<=24;i++)box(i*.53,4.77,-11.65,.06,1.12,.06,white);
+  box(0,5.32,-11.65,26,.08,.08,white);
+  for(let i=-2;i<=2;i++)pane(-13.05,5,i*3,1.6,2,true);
+  add(new T.CylinderGeometry(.73,1,2,4).rotateY(Math.PI/4).scale(19.2,1,12),0x879097,0,9,0);
+  for(let i=-3;i<=3;i++){
+    pane(i*3.5,6.38,8.06,1.24,2);
+    pane(i*3.5,2,8.06,3.38,3.35);
+    pane(i*3.5,6.38,-8.22,2.6,2.5);
+    box(i*3.5,2,-10,.15,4,.15,white);
+  }
+  box(0,4,-9.2,26,.23,3,white);
+  for(let i=-5;i<=5;i++)pane(i*2.3,2,-10.78,2.28,3.65);
+  for(const x of [-10,-5,0,5,10])dining(x,12,white);
+  for(let i=-2;i<=2;i++)pane(13.05,5,i*3,1.4,2,true);
+}
+
+// The heritage sheds face Lady Elizabeth Lane. Local +X points towards the harbour.
+function queensBrickShed(add,box){
+  const {roof,beam,pane}=queensKit(add,box);
+  const brick=0x974c3d,sand=0xe1bf85,red=0x78342f;
+  box(0,2.9,0,10.6,7.8,51,brick);
+  box(0,6.85,0,11.9,.48,52,sand);
+  roof(0,7,0,11.8,52,2.2,0x9c5944);
+  box(0,8.72,0,6.5,1.35,49,0x5c7077);
+  box(0,9.5,0,7,.3,50,sand);
+  for(let i=-24;i<=24;i++)box(0,8.82,i,6.62,1.12,.075,sand);
+  for(const side of [-1,1]){
+    const x=side*5.39;
+    for(let j=0;j<28;j++)box(side*5.31,.24*j+.1,0,.035,.019,50.96,0x784038);
+    for(let j=-4;j<=4;j++){
+      const z=j*5.55;
+      for(const d of [-1,1]){
+        box(x,2.59,z+d*2.38,.28,5.3,.36,0x8a4637);
+        box(x,4.59,z+d*2.38,.38,.18,.49,sand);
+      }
+    }
+    for(let j=-4;j<=4;j++){
+      const z=j*5.55,gate=j%2===0&&Math.abs(j)<4;
+      if(gate){
+        box(x,2.43,z,.15,5,3.8,red);
+        for(let k=-8;k<=8;k++)box(x+side*.09,2.43,z+.21*k,.045,4.8,.025,0x592a26);
+        for(const d of [-1,1]){
+          box(x,2.3,z+2.1*d,.45,4.6,.43,brick);
+          box(x,4.55,z+2.1*d,.63,.32,1.17,sand);
+          box(x,.48,z+2*d,.6,.96,.4,sand);
+        }
+        box(x,5.42,z,.52,1.04,.31,sand);
+        for(const d of [-1,1]){
+          beam([x,5.77,z],[x,5.07,z+d*2.24],.14,sand);
+          add(new T.CylinderGeometry(.19,.19,.52,10).rotateZ(Math.PI/2),sand,x,5.05,z+d*2.28);
+        }
+      }else{
+        box(x,.88,z,.25,.19,3.98,sand);
+        if(Math.abs(j)===4)pane(x,2.7,z,1.7,3.15,true);
+      }
+      for(let k=-6;k<6;k++){
+        const pt=i=>[x+side*.12,(gate?5.3:5.05)-.55*(i/6)**2,z+i*.35];
+        beam(pt(k),pt(k+1),gate?.31:.11,gate?sand:0x753934);
+      }
+    }
+    for(const z of [-25,-8,8,25])box(x,3.4,z,.18,6.8,.16,0x663c33);
+    for(const d of [-1,1])pane(d*2.5,3,25.6*side,2.8,3.6);
+  }
+}
+
+function queensFoxglove(add,box){
+  const {roof,beam,pane,steel,white}=queensKit(add,box);
+  const timber=0x886448;
+  box(-2,1.35,0,31,5.3,32,0x405056);
+  for(const x of [-12,-2,8]){
+    box(x,5.83,0,10,3.7,32,0xb4b8b2);
+    roof(x,7.68,0,10,32,1.66,0xb4b8b2);
+    for(const side of [-1,1])for(const dx of [-2.8,0,2.8]){
+      pane(x+dx,5.91,side*16.05,1.66,2.28);
+      pane(x+dx,2,side*16.05,2.6,3.4);
+    }
+  }
+  box(2,-.9,-1.8,32,2.14,37,0xaea69b);
+  box(15.5,-.6,0,5,1.86,33,timber);
+  for(const d of [-1,1]){
+    add(new T.BoxGeometry(4,.27,4.3).rotateX(-d*.12),timber,20,-.03,d*18.4);
+    beam([21.89,1.06,d*16],[21.89,1.58,d*20.4],.05,steel);
+    for(let j=0;j<3;j++)box(21.89,.62+j*.26,d*(16+2*j),.1,1.12,.1,steel);
+  }
+  for(let i=0;i<3;i++)box(15.5,.23-i*.12,-16.7-i*.42,5,.22,.43,timber);
+  for(let i=0;i<14;i++)box(15.55,.34,-15+i*2.3,4.7,.025,.042,0x584638);
+  for(const d of [-1,1]){
+    box(15.5,5.23,16*d,5,.12,.11,timber);
+    for(let j=0;j<13;j++)box(13.1+.4*j,4.63,16*d,.05,1.14,.05,steel);
+  }
+  box(15.5,3.97,0,5,.27,33,timber);
+  for(let i=-5;i<=5;i++){
+    const z=i*3;
+    pane(13.54,2,z,2.69,3.42,true);
+    pane(13.07,5.8,z,1.94,3,true);
+    box(17.82,2,z,.17,4.3,.17,steel);
+    box(15.52,4.91,z,.82,.12,1.45,timber);
+    box(15.52,4.48,z,.11,.86,.11,steel);
+    if(i%3===0){
+      beam([17.87,4,z],[17.87,7,z],.043);
+      add(new T.ConeGeometry(.33,1.8,8),white,15.52,6.03,z);
+      beam([15.52,4.9,z],[15.52,6.93,z],.04);
+    }
+  }
+  for(let i=-40;i<=40;i++)box(17.9,4.63,i*.4,.05,1.14,.05,steel);
+  box(17.9,5.23,0,.12,.12,32.4,timber);
+  box(8,1,-17,10.2,2.18,2,0xd2d2bf);
+  box(8,2.67,-16.94,10.1,1.15,1.92,0x496064);
+  for(let i=-4;i<=4;i++)add(new T.IcosahedronGeometry(.44,0),i%2?0xb36341:0x748447,8+i,2.22,-17.76);
+  // Lower boardwalk and the separate pier beyond it.
+  box(20,-.35,0,4,.45,35,timber);
+  box(25.6,.04,0,5.5,.76,43,0x998d7d);
+  for(let i=-8;i<=8;i++){
+    const z=i*2;
+    box(21.89,.45,z,.09,1.22,.09,steel);
+    box(27.89,-1,z,.42,3.3,.39,0x675342);
+    if(i%4===0){
+      add(new T.CylinderGeometry(.24,.16,.45,8),0xdcaa42,27.65,.62,z);
+      box(24.7,4,z,.15,7.5,.15,steel);
+      box(24.7,7.52,z,.86,.2,.35,steel);
+    }
+  }
+  box(21.89,1.06,0,.08,.08,32,steel);
+}
+
+// North Kumutoto, the two office frontages and the warehouse at Waterloo Quay.
+function queensNorthOffice(add,box,gantry){
+  const {beam,white,steel}=queensKit(add,box);
+  const w=gantry?11:8,d=gantry?49:29,levels=4;
+  const bronze=0x836450,glass=gantry?0x385869:0x466a74;
+  const edge=gantry?0x393e43:0xc8c7bd;
+  // Recessed shopfronts with an open cross-site passage.
+  const gap=gantry?4:1.8;
+  for(const s of [-1,1]){
+    const z=s*(d+gap)/2;
+    box(0,1.8,z,2*w-6,6.4,d-gap,0x283d41);
+    for(let i=gap+1;i<d;i+=2.5)box(0,2.5,s*i,2*w-5.8,5,.11,bronze);
+    box(0,4.53,z,2*w-2,.21,d-gap,edge);
+  }
+  const top=5+levels*3.65;
+  for(let i=0;i<levels;i++){
+    const y=5+3.65*i;
+    box(0,y+1.82,0,2*w,3.65,2*d,i%2?glass:0x3e6270);
+    box(0,y,0,2*w+.52,.26,2*d+.48,edge);
+    for(let j=1-w;j<w;j+=2)box(j,y+1.8,0,.09,3.6,2*d+.23,edge);
+    for(const s of [-1,1]){
+      box(s*(w+.12),y+.46,0,.19,.63,2*d,edge);
+      if(!gantry)for(let z=3;z<d;z+=4)box(s*(w+.19),y+1.92,z,.35,3.52,1.38,0xd0c9b8);
+    }
+  }
+  for(let j=1-d;j<d;j+=2)box(0,(top+5)/2,j,2*w+.21,top-5,.085,steel);
+  for(const s of [-1,1]){
+    const x=s*(w-.6);
+    for(let i=-d+2;i<=d;i+=6){
+      if(Math.abs(i)<gap)continue;
+      box(x,2,i,.38,6,.38,edge);
+      box(x+s*.94,(top+5)/2,i,.33,top-5,.22,gantry?bronze:white);
+    }
+    if(gantry){
+      for(const k of [-1,1])for(let j=0;j<6;j++)
+        beam([x+s*1.1,5+j*2.4,k*47],[x+s*1.1,7.4+j*2.4,k*39],.11,bronze);
+      for(let j=-3;j<=3;j++)box(x+s*1.02,12.2,j*2,.39,14.5,.17,0xa97853);
+    }else{
+      for(let i=0;i<8;i++)box(x+s*.89,6+i*1.35,-10,.29,.19,32,bronze);
+    }
+  }
+  box(0,top,0,2*w+1,.55,2*d+1,white);
+  box(0,top+.9,0,w,1.46,d,edge);
+  for(let i=-2;i<=2;i++)box(0,top+1.73,i*d/5,w-.4,.18,1.5,0x929ba0);
+}
+function queensSiteNine(add,box){queensNorthOffice(add,box,false)}
+function queensSiteTen(add,box){queensNorthOffice(add,box,true)}
+
+function queensShed21(add,box){
+  const {roof,pane,beam}=queensKit(add,box);
+  const brick=0x974b36,cream=0xdcb986;
+  box(0,4,0,26,11,76,brick);
+  roof(0,9.5,0,26,76,3.45,brick);
+  box(0,12.6,0,5,2,75,0x44505a);
+  roof(0,13.6,0,5.3,75,.93,brick);
+  for(let i=-36;i<=36;i+=2)box(0,13,i,5.15,1.25,.11,cream);
+  for(const s of [-1,1]){
+    box(0,9.36,s*38.19,26,.32,.46,cream);
+    for(let x=-10;x<=10;x+=5)for(const y of [2.5,6.7])pane(x,y,s*38.07,2.76,2.92);
+    for(let j=-7;j<=7;j++){
+      const z=j*5;
+      box(13.11*s,4.78,z-2.4,.52,9.5,.46,0x753b30);
+      pane(13.12*s,2.72,z,3.2,3.9,true);
+      pane(13.12*s,6.95,z,3,2.75,true);
+      for(let k=0;k<8;k++){
+        const pt=i=>[13.33*s,8.18+Math.sin(i*Math.PI/8)*.78,z+1.7*Math.cos(i*Math.PI/8)];
+        beam(pt(k),pt(k+1),.14,cream);
+      }
+      box(13.68*s,5.05,z,1.9,.17,3.8,0x474a49);
+      box(14.54*s,5.54,z,.08,.09,3.8,cream);
+      for(let i=-3;i<=3;i++)box(14.54*s,5.34,z+i*.55,.06,.58,.06,cream);
+    }
+  }
+}
+
+function queensKumutoto(add,box){
+  const {beam,steel,white}=queensKit(add,box);
+  const wood=0xa47a54,iron=0x47443e;
+  // Surveyed in the city frame. Keep the water gap beneath the timber spans.
+  function plank(a,b,width,y,depth,c){
+    const dx=b[0]-a[0],dz=b[1]-a[1];
+    add(new T.BoxGeometry(width,depth,Math.hypot(dx,dz)+.04).rotateY(Math.atan2(dx,dz)),
+      c,(a[0]+b[0])/2-250,y-depth/2,(a[1]+b[1])/2+430);
+  }
+  function walk(a,b,w){
+    const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+    const pt=(t,s,y)=>[a[0]+t*dx+s*dz/l-250,y,a[1]+t*dz-s*dx/l+430];
+    plank(a,b,w,.48,.49,wood);
+    const n=Math.ceil(l/3);
+    for(const s of [-1,1]){
+      const offset=s*(w/2-.16);
+      for(const y of [.96,1.54])beam(pt(0,offset,y),pt(1,offset,y),.044,steel);
+      for(let i=0;i<=n;i++){
+        const t=i/n;
+        beam(pt(t,offset,.35),pt(t,offset,1.55),.061,steel);
+        if(i%2===0)beam(pt(t,offset,-2.8),pt(t,offset,.36),.23,iron);
+        if(s===1)beam(pt(t,-offset,.49),pt(t,offset,.49),.018,iron);
+      }
+    }
+  }
+  const route=[[239,-330],[244,-356],[261,-395],[255,-430],[250,-479]];
+  for(let i=1;i<route.length;i++)walk(route[i-1],route[i],i===3?4:6);
+  // Widen the bends and span the small wedge between successive decks.
+  for(const [x,z] of route.slice(1,-1)){
+    add(new T.CylinderGeometry(3.22,3.22,.53,12),wood,x-250,.225,z+430);
+  }
+  for(const [x,z] of [[241,-342],[246,-361],[255,-383],[260,-401],[255,-425],[252,-462]]){
+    beam([x-250,.37,z+430],[x-250,5.88,z+430],.081,iron);
+    add(new T.CylinderGeometry(.29,.17,.39,8),0xffeba9,x-250,5.93,z+430);
+    add(new T.ConeGeometry(.43,.35,8),iron,x-250,6.3,z+430);
+  }
+  // Paved landing at the north end of the heritage sheds.
+  const slab=(points,y,c)=>wellingtonFootprint(add,points.map(([x,z])=>[x-250,z+430]),-2.5,y,c);
+  slab([[225,-422],[241,-455],[251,-454],[258,-425],[251,-416],[235,-415]],.4,0xb2aa97);
+  slab([[231,-422],[239,-451],[247,-453],[251,-435],[249,-422]],.49,wood);
+  for(let i=0;i<6;i++){
+    plank([230+i*1.15,-421],[239+i*1.3,-451],.1,.51,.04,0x806149);
+    plank([248+i*1.2,-424],[247+i*1.21,-444],1.22,.75+i*.24,.6,wood);
+  }
+  for(let i=0;i<20;i++){
+    plank([232+i*.76,-423],[240+i*.48,-450],.045,.51,.025,0x715741);
+  }
+  for(const [x,z] of [[232,-426],[235,-434],[238,-442]]){
+    plank([x,z],[x+1,z-3],1.2,.95,.62,0x8f887b);
+    for(let j=0;j<4;j++)add(new T.IcosahedronGeometry(.58,0),j%2?0x778641:0x546439,x-250+j*.32,1.13,z+430-j*.92);
+  }
+  // Folded timber shelter with an open slatted roof and communal table.
+  for(let i=0;i<=36;i++){
+    const z=-20+i*.44,x=-13.5-.26*z;
+    const h=4.9+Math.abs(i-17)*.105;
+    if(i<36){
+      const next=x-.26*.44,nh=4.9+Math.abs(i-16)*.105;
+      for(const [dx,y,ny] of [[-3.7,h,nh],[0,4.35,4.35],[3.9,9.1-h/1.55,9.1-nh/1.55]])
+        beam([x+dx,y,z],[next+dx,ny,z+.44],.097,iron);
+    }
+    beam([x-3.7,h,z],[x,4.35,z],.133,wood);
+    beam([x,4.35,z],[x+3.9,9.1-h/1.55,z],.133,wood);
+    if(i%6===0){
+      beam([x-3,.43,z],[x-3.7,h,z],.135,iron);
+      beam([x+3,.43,z],[x+3.9,9.1-h/1.55,z],.135,iron);
+    }
+  }
+  plank([241,-450],[238,-437],1.24,1.45,.17,wood);
+  for(const s of [-1,1]){
+    plank([241+s,-450],[238+s,-437],.45,1,.14,wood);
+    for(let i=0;i<4;i++)box(-9+s*.68-i,.87,-19+i*4,.18,1,.29,iron);
+  }
+  for(let i=0;i<6;i++)plank([243+i*.65,-421],[244+i*.65,-418],.52,.89,.4,wood);
+  // Finger wharf and moored launches.
+  plank([275,-526],[286,-478],9,.43,2.4,0x958c7a);
+  for(let i=0;i<=10;i++)for(const d of [-1,1]){
+    box(25+1.1*i+d*4.34,-.52,-96+4.8*i,.48,2.46,.54,iron);
+    if(i%2===0)add(new T.CylinderGeometry(.32,.18,.39,8),0xd2a041,25+1.1*i+d*3.84,.63,-96+4.8*i);
+  }
+  for(const [x,z] of [[13,-68],[21,-84],[24,-56]]){
+    add(new T.CylinderGeometry(1,.78,1.18,10).scale(2.45,1,7.8),0x305768,x,-1.43,z);
+    box(x,-.73,z,3.95,.31,10,white);
+    box(x,.06,z,3.22,1.42,6,white);
+    box(x,.27,z,3.31,.61,6.13,steel);
+    beam([x,-.46,z+3],[x,9,z+3],.057,white);
+    beam([x,8.9,z+3],[x,-.51,z-6],.024);
+  }
+}
+
+function queensKong(add,box){
+  const {white,glass,pane,beam,steel}=queensKit(add,box);
+  box(10,10.7,0,21,14.2,46,glass);
+  box(7,1,0,15,6,45,0x243944);
+  for(let i=-20;i<=20;i+=5)box(17.4,1.3,i,.59,5.7,.59,steel);
+  for(let i=0;i<6;i++){
+    const slope=i%2===0?1:-1;
+    add(new T.BoxGeometry(22,.39,7.94).rotateX(slope*.18),white,10,18.52,-19.375+i*7.75);
+  }
+  box(-7,7.9,10,14,18,25,glass);
+  for(const y of [4,8,12,16]){
+    box(10,y,0,21.7,.61,46.7,white);
+    box(-7,y,10,14.3,.61,25.7,white);
+    if(y>4)for(let i=-5;i<=5;i++)pane(20.55,y-1.86,i*4,3.91,3.06,true);
+  }
+  for(let i=-4;i<=4;i++)pane(-.61,2,-12+i*2.23,2.15,3.8,true);
+  for(const z of [-20,-10,0,10,20]){
+    box(18,1.32,z,.46,5,.46,steel);
+    box(19.4,3.58,z,5.6,.25,.28,steel);
+  }
+  for(let i=0;i<6;i++)box(21.28,16.72,-19.375+i*7.75,.17,1.41,7.6,0x385968);
+  const at=(a,y,r)=>[-11+Math.cos(a)*r,y,8+Math.sin(a)*r];
+  add(new T.CylinderGeometry(8,8,19,28),glass,-11,8.5,8);
+  for(let k=0;k<14;k++){
+    const a=Math.PI*(.5+k/14),b=a+Math.PI/14;
+    beam(at(a,0,8.2),at(a,18,8.2),.11);
+    for(let i=0;i<24;i++)beam(at(a,4+i*.51,8.46),at(b,4+i*.51,8.46),.115,0x554237);
+    beam(at(a,18,8.5),at(b,18,8.5),.4,white);
+  }
+  for(const z of [-18,-11,-4]){
+    box(-9,.58,z,4,.85,1,0xbcbab0);
+    for(const d of [-1,0,1])add(new T.IcosahedronGeometry(.56,0),0x63834a,-9+d,1.14,z);
+  }
+  for(let i=-10;i<=10;i++)box(-.6,10,i*2,.18,12,.08,0x202f3d);
+  box(-2,3.91,-12,3,.23,21,0x243239);
+  for(let i=-4;i<=4;i++)add(new T.SphereGeometry(.24,8,5),0xffcd76,-2,3.58,-12+i*2);
+  for(const y of [2,6,10,14])pane(10,y,23.11,17.5,3.1,false,1);
+}
+
+function queensBoard(add,box){
+  const {pane,white,beam}=queensKit(add,box);
+  const wall=0xa45d46,h=16,d=68,w=13;
+  box(0,h/2-1,0,w,h+2,d,wall);
+  for(const y of [1,4.8,h-3.7,h,h+.6])box(0,y,0,w+.6,.4,d+.6,y===1?0x264537:white);
+  for(const side of [-1,1]){
+    const x=side*(w/2+.06);
+    for(let i=0;i<d/4-1;i++){
+      const z=-d/2+3.8+4*i;
+      box(x,h/2,z-1.9,.44,h,.39,white);
+      pane(x,2.6,z,1.86,2.63,true);
+      pane(x,8.44,z,2.41,5.81,true);
+      pane(x,14,z,1.61,2.4,true);
+      for(let j=0;j<8;j++){
+        const point=k=>[x+side*.12,3.6+Math.sin(k*Math.PI/8),z+Math.cos(k*Math.PI/8)];
+        beam(point(j),point(j+1),.135,white);
+      }
+    }
+    for(let i=-2;i<=2;i++){
+      pane(i*2.42,2.64,side*(d/2+.07),1.84,3.45);
+      pane(i*2.42,8.4,side*(d/2+.07),1.83,6);
+      pane(i*2.42,14,side*(d/2+.07),1.6,2.21);
+    }
+  }
+  for(const d of [-1,1]){
+    for(const x of [-5.9,-3.65,-1.22,1.22,3.65,5.9])
+      box(x,8.2,34.36*d,.3,16.35,.42,white);
+    for(const y of [4.7,11.9,15.94])box(0,y,34.29*d,13.4,.49,.62,white);
+    for(let i=0;i<8;i++)box(d*6.68,.99+i*.46,0,.18,.39,67,white);
+  }
+  for(const z of [-33,33]){
+    add(new T.CylinderGeometry(3,3,17,20),white,3.5,8.5,z);
+    for(const y of [5,12,16.6])add(new T.CylinderGeometry(3.25,3.25,.45,20),white,3.5,y,z);
+    add(new T.SphereGeometry(2.47,16,8),0x93604b,3.5,17,z);
+    for(const y of [8,14])pane(3.5,y,z+Math.sign(z)*3.01,1.44,2.35);
+  }
+}
+
+// Bond Store. Local +Z is the short elevation beside the fenced service court.
+function queensMuseum(add,box){
+  const {beam}=queensKit(add,box);
+  const wall=0x74869e,trim=0xc4d0da,slate=0x4b586c,glass=0x30475a,
+    recess=0x45576c,iron=0x30383e,red=0xa44537;
+  box(0,4.26,0,17,11.52,54,wall);
+  for(const [y,h,projection] of [[.44,1.8,.1],[1.4,.15,.18],[4.68,.13,.19],
+    [4.94,.27,.3],[5.19,.09,.18],[9.48,.18,.2],[9.82,.38,.29],[10.1,.14,.46]])
+    box(0,y,0,17+2*projection,h,54+2*projection,trim);
+  for(const y of [.35,.68,1.01])box(0,y,0,17.23,.025,54.23,wall);
+
+  // The mansard has the same setback on the long and short elevations.
+  const roof=new T.BoxGeometry(17.58,3.49,54.58),p=roof.attributes.position;
+  for(let i=0;i<p.count;i++)if(p.getY(i)>0){
+    p.setX(i,p.getX(i)-Math.sign(p.getX(i))*2.34);
+    p.setZ(i,p.getZ(i)-Math.sign(p.getZ(i))*2.34);
+  }
+  roof.computeVertexNormals();
+  add(roof,slate,0,11.91,0);
+  box(0,13.71,0,13.16,.16,50.12,0x74818b);
+
+  for(const end of [true,false])for(const s of [-1,1]){
+    const face=end?27:8.5;
+    const point=(u,y,t)=>end?[u,y,s*(face+t)]:[s*(face+t),y,u];
+    const panel=(u,y,t,w,h,d,c)=>box(...point(u,y,t),end?w:d,h,end?d:w,c);
+    function sash(u,y,w,h,t=0){
+      panel(u,y,t+.06,w+.3,h+.32,.15,recess);
+      panel(u,y,t+.15,w+.18,h+.2,.13,trim);
+      panel(u,y,t+.23,w,h,.06,glass);
+      panel(u,y+h*.09,t+.27,w,.075,.07,trim);
+      panel(u,y-h/2-.1,t+.22,w+.42,.12,.32,trim);
+    }
+    function doorway(u){
+      panel(u,1.68,.13,2.6,3.64,.24,red);
+      for(let i=-6;i<=6;i++)panel(u+i*.19,1.7,.27,.023,3.4,.03,0x73342e);
+      for(const d of [-1,1])panel(u+d*1.4,1.69,.21,.25,3.68,.42,trim);
+      const arch=i=>3.42+.57*Math.sin(Math.PI*i/14);
+      for(let i=0;i<14;i++){
+        const x=u-1.4+.2*i;
+        panel(x+.1,3.35+(arch(i)+arch(i+1)-6.7)/4,.13,.21,(arch(i)+arch(i+1))/2-3.35,.24,red);
+        beam(point(x,arch(i),.24),point(x+.2,arch(i+1),.24),.16,trim);
+      }
+    }
+    const step=end?5.48:6;
+    for(let i=end?-1:-4;i<=(end?1:4);i++){
+      const u=i*step;
+      panel(u-step/2,5.46,.12,.29,7.93,.24,trim);
+      if((!end&&i%3===0)||(end&&s<0&&i===0))doorway(u);
+      else{
+        const n=end&&i===0?1:2;
+        for(let k=0;k<n;k++)sash(u+(k-(n-1)/2)*1.67,2.93,1.02,1.81);
+      }
+      if(end&&i===0)sash(u,7.33,1.14,3.14);
+      else for(const offset of [-1.31,0,1.31])sash(u+offset,7.33,.91,3.14);
+      // Projecting dormer box, slate cheeks and triangular pediment.
+      panel(u,11.44,-.99,1.96,2.56,2.37,slate);
+      sash(u,11.5,1.26,2.12,.2);
+      for(const d of [-1,1]){
+        beam(point(u+d*1.16,12.7,.34),point(u,13.26,.34),.088,trim);
+        beam(point(u+d*1.16,12.7,.34),point(u+d*1.16,12.7,-1.7),.09,slate);
+        const g=new T.BoxGeometry(1.34,.16,2.27).rotateZ(-d*.45);
+        if(!end)g.rotateY(-Math.PI/2);
+        add(g,slate,...point(u+d*.56,12.95,-.83));
+      }
+      panel(u,12.7,.26,2.34,.13,.31,trim);
+    }
+    panel((end?1.5:4.5)*step,5.46,.12,.29,7.93,.24,trim);
+  }
+  for(const z of [-22,0,22]){
+    box(0,14.01,z,3,.58,2.1,trim);
+    beam([0,14.2,z],[0,16.33,z],.043,iron);
+  }
+  // Finial-topped piers and wrought iron panels along Jervois Quay.
+  const x=-7.84;
+  for(let i=0;i<=6;i++){
+    const z=27.4+i*4;
+    box(x,1.16,z,.39,3.35,.39,iron);
+    box(x,2.87,z,.56,.16,.56,0x5b5c58);
+    add(new T.CylinderGeometry(.11,.27,.27,4).rotateY(Math.PI/4),iron,x,3.06,z);
+    add(new T.SphereGeometry(.145,8,6),iron,x,3.32,z);
+    if(i===6)break;
+    for(const y of [.22,2.07,2.48])box(x,y,z+2,.08,.075,4,iron);
+    for(let j=1;j<16;j++){
+      const t=z+j*.25;
+      box(x,1.29,t,.045,2.58,.045,iron);
+      if(j%2)add(new T.ConeGeometry(.089,.23,5),iron,x,2.67,t);
+      else add(new T.TorusGeometry(.18,.024,4,10).rotateY(Math.PI/2),iron,x,2.28,t);
+    }
+  }
+}
+
+function queensOuterShed(add,box){
+  const {roof,steel,beam,white,fender}=queensKit(add,box);
+  box(0,-.79,0,30,2.48,100,0x877e72);
+  box(0,5,0,21,10,91,0xb2b4af);
+  roof(0,10,0,21,91,3,0x998d7b);
+  for(const s of [-1,1]){
+    for(let z=-40;z<=40;z+=4){
+      box(s*10.55,5,z,.19,10,.13,0x94968e);
+      box(s*15,-.87,z,.46,3,.48,0x645037);
+      if(s<0)fender(-15.24,z,true);
+    }
+    for(const z of [-27,0,27]){
+      box(10.7*s,4,z,.21,7.1,8.6,0x396678);
+      for(let i=-3;i<=3;i++)box(s*10.83,4,z+i,.1,7,.08,steel);
+    }
+  }
+  // Simplified portrait medallion on the north gable.
+  for(const [x,y,w,h,c] of [[0,6,4.6,5.35,0x665046],[0,5.8,3.47,4.26,0xce946e],[0,8.9,3.6,1.71,0x958b74],[-1.4,6,.64,.26,steel],[1.4,6,.64,.26,steel],[0,3.94,1.08,.25,0x884333]]){
+    add(new T.CircleGeometry(1,22).scale(w,h,1),c,x,y,-45.6+w*.014);
+  }
+  // Lattice jib at the southern landing, set behind the launch.
+  const base=[-12,6,40],tip=[-22,26,31];
+  for(const d of [-1,1]){
+    beam([-12+d*2,.4,40],base,.26);
+    beam([-12,.4,40+d*2],base,.26);
+    const chord=t=>[-12-10*t+d*(1-.7*t),6+20*t,40-9*t];
+    beam(chord(0),chord(1),.12);
+    for(let i=0;i<9;i++){
+      const q=chord((i+1)/9);
+      q[0]-=d*2*(1-.7*(i+1)/9);
+      beam(chord(i/9),q,.06);
+    }
+  }
+  box(-12,6,40,4,2.5,4,steel);
+  box(-13,7,39,2,1.4,1.8,0xc59244);
+  beam([-10,7,42],tip,.043);
+  beam(tip,[-22,9,31],.03);
+  box(-22,9,31,.36,.55,.36,0xd9a343);
+  // Graded hair, brows and collar complete the small painted relief.
+  for(let i=-6;i<=6;i++){
+    const t=i/6;
+    add(new T.CircleGeometry(1,10).scale(.74,1.1,1),i%2?0xa39b84:0xb7af98,3.4*t,9.62-1.74*t*t,-45.62);
+  }
+  for(const d of [-1,1]){
+    beam([d*.67,6.71,-45.68],[d*2.16,6.51,-45.68],.11,0x704330);
+    beam([0,1.36,-45.8],[d*3.6,3.35,-45.8],.45,0x506863);
+    add(new T.CircleGeometry(.18,8),white,d*1.34,6.1,-45.7);
+  }
+  beam([0,6.1,-45.69],[-.27,5.08,-45.69],.12,0x985538);
+  // Moored launch
+  box(-20,-1.32,-8,4.6,1.87,13,0x175365);
+  box(-20,-.25,-8,4.4,.36,13,white);
+  box(-20,.65,-8,3.53,1.56,7,white);
+  box(-20,.94,-8,3.65,.6,7.11,steel);
+  beam([-20,1,-9],[-20,5,-9],.06);
+}
+
 // Court of Appeal, 54 Molesworth St. Esri z19 tiles 516682–3 / 328254–5.
 // The west entrance is offset towards Aitken St, between the two pools.
 function wellingtonCourtOfAppeal(add,box){
@@ -6088,6 +7187,42 @@ const WELLINGTON_SHOPS=[
   {n:'Wellington Town Hall',x:109,z:316,yaw:-21,datumY:1.85,blocks:[[109,316]],model:wellingtonTownHall,
     signs:[{text:'T O W N   H A L L',x:0,y:15.86,z:32.17,w:9.4,h:.92,ink:0x675542}]},
   {n:'Te Ngākau Civic Square',x:100,z:260,datumY:3.45,blocks:[[129,244]],model:wellingtonCivicSquare},
+  {n:'North Kumutoto',x:250,z:-430,yaw:0,datumY:1.8,blocks:[[226,-435]],model:queensKumutoto},
+  {n:'Kumutoto Site 9',x:215,z:-466,yaw:-22,blocks:[[215,-466]],model:queensSiteNine,
+    signs:[{text:'BELL GULLY',x:0,y:17.69,z:29.31,w:8,h:1.04,paint:0x364954}]},
+  {n:'Kumutoto Site 10',x:281,z:-576,yaw:-33,blocks:[[284,-574]],model:queensSiteTen,
+    signs:[{text:'pwc',x:-11.64,y:17.34,z:34,w:6,h:2.7,yaw:-Math.PI/2}]},
+  {n:'Shed 21',x:335,z:-661,yaw:-33,blocks:[[340,-664]],model:queensShed21,
+    signs:[{text:'21',x:0,y:10.95,z:38.18,w:2,h:1.52,paint:0xe8dbbf,ink:0x353332}]},
+  {n:'Shed 11 – New Zealand Portrait Gallery',x:159,z:-328,yaw:-22,blocks:[[159,-328]],model:queensBrickShed,
+    signs:[{text:'New Zealand Portrait Gallery',x:5.68,y:2.78,z:0,w:3.62,h:.59,yaw:Math.PI/2},{text:'11',x:5.54,y:4,z:5.5,w:.84,h:.78,yaw:Math.PI/2,paint:0xffffff,ink:0x30303a}]},
+  {n:'Shed 13',x:186,z:-393,yaw:-22,blocks:[[186,-393]],model:queensBrickShed,
+    signs:[{text:'13',x:5.54,y:4,z:5.5,w:.84,h:.78,yaw:Math.PI/2,paint:0xffffff,ink:0x30303a}]},
+  {n:'Foxglove',x:207,z:-320,yaw:-22,blocks:[[207,-320]],datumY:1.8,model:queensFoxglove,
+    signs:[{text:'FOXGLOVE',x:8,y:1.18,z:-18.04,w:7,h:1.36,yaw:Math.PI,ink:0x141922}]},
+  {n:'Master Kong',x:223,z:-379,yaw:-22,blocks:[[223,-379]],model:queensKong,
+    signs:[{text:'MASTER KONG',x:-.91,y:2.72,z:-12,w:6,h:1.2,yaw:-Math.PI/2,paint:0x222428}]},
+  {n:'Harbour Board Offices',x:143,z:-229,yaw:3,blocks:[[139,-229]],model:queensBoard,
+    signs:[{text:'HARBOUR BOARD',x:-1,y:11.99,z:34.41,w:8.1,h:.52,ink:0x37332c}]},
+  {n:'Wellington Museum',x:159,z:-137,yaw:10,blocks:[[159,-137]],model:queensMuseum,
+    signs:[{text:'WELLINGTON MUSEUM',x:0,y:4.81,z:-27.42,w:11,h:.69,yaw:Math.PI,paint:0x243442}]},
+  {n:'Queens Wharf – Outer Shed',x:302,z:-263,yaw:9,blocks:[[302,-263]],datumY:1.8,model:queensOuterShed},
+  {n:'TSB Arena',x:211,z:-110,yaw:10,datumY:1.8,blocks:[[214,-111],[238,-66],[252,-127]],model:wellingtonArena,bed:queensCourtBed,
+    signs:[{text:'BIN44',x:19,y:4.45,z:-91.66,w:4,h:.88,paint:0xf4eee4,ink:0x292424},
+      {text:"ROSIE'S",x:18,y:4.55,z:-52.66,w:6,h:.78,yaw:Math.PI},
+      {text:'TSB Bank Arena',x:0,y:11.6,z:51.1,w:17,h:2.4},
+      {text:'TSB Arena',x:0,y:8,z:-52.4,w:11,h:2,yaw:Math.PI,ink:0xfab253},
+      {text:'6',x:45,y:6.08,z:-57.3,w:1,h:.9,yaw:Math.PI,ink:0x267e86}]},
+  {n:'The Crab Shack',x:232,z:-242,yaw:10,datumY:1.8,blocks:[[234,-241]],model:wellingtonCrab,
+    signs:[{text:'CRAB SHACK',x:4.75,y:4.35,z:30.78,w:2.35,h:.61,paint:0x533d34},
+      {text:'5',x:0,y:5,z:30.77,w:1,h:1,paint:0xffffff,ink:0x233442},
+      {text:'THE CRAB SHACK',x:6.13,y:4.7,z:22,w:6,h:1,yaw:Math.PI/2,paint:0x503638}]},
+  {n:'Dockside Restaurant & Bar',x:273,z:-219,yaw:10,datumY:1.8,blocks:[[273,-219]],model:wellingtonDockside,
+    signs:[{text:'DOCKSIDE',x:0,y:4.76,z:-11.75,w:6.6,h:.92,yaw:Math.PI,paint:0x233848},
+      {text:'DOCKSIDE',x:0,y:4.43,z:8.28,w:8,h:1.12}]},
+  {n:'Frank Kitts Park',x:225,z:68,yaw:10,datumY:1.55,blocks:[],model:wellingtonFrankKitts,bed:wellingtonParkBed,
+    signs:[{text:'MARKET',x:27.73,y:3.36,z:32.4,w:6.1,h:.75,yaw:Math.PI/2,paint:0xa34b53},
+      {text:'MĀORI ARTS GALLERY',x:27.34,y:2.04,z:55.2,w:6.28,h:.65,yaw:Math.PI/2}]},
   {n:'Capital E – City to Sea Bridge',x:199.85,z:249,yaw:10.3,datumY:1.53,blocks:[[182,259]],model:wellingtonSeaBridge,
     pavement:wellingtonQuayWalk,clearTree:(x,z)=>x>=-49&&x<=25&&z>=-19&&z<=23,
     signs:[{text:'CAPITAL E',x:-22.4,y:4.6,z:20.94,yaw:.322,w:6.4,h:1.26,ink:0xf7cf4a}]},
@@ -6719,6 +7854,7 @@ function buildWellingtonLandmarks(options){
       if(landmark.model===wellingtonTePapa)wellingtonTePapaPoster(mesh);
       for(const sign of landmark.signs||[])wellingtonShopSign(mesh,sign);
     }
+    if(landmark.bed&&options.lotBeds)options.lotBeds.push(landmark.bed(mesh));
     if(landmark.pavement){
       const sample=options.yardSurface??options.terrain??(()=>terrain);
       const name=landmark.pavement===wellingtonBankPaving?'Old Bank footpath':landmark.n+' footpath';

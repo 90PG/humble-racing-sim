@@ -260,3 +260,106 @@ test('Market Lane rises above the curved quay frontage and the St Johns terrace'
   }
   assert.ok(bow>3&&bow<5);
 });
+
+test('Queens Wharf replaces five blocks and leaves clearance below the sails',()=>{
+  const wharf=shops.filter(s=>['TSB Arena','Dockside Restaurant & Bar','The Crab Shack'].includes(s.n));
+  assert.equal(wharf.length,3);
+  const scene=new T.Group(),lotBeds=[];
+  build({root:scene,shops:wharf,lotBeds,terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const keys=new Set();
+  for(const site of wharf){
+    for(const [x,z] of site.blocks){
+      assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
+      keys.add([x,z].join());
+    }
+    const mesh=scene.getObjectByName(site.n);
+    for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
+  }
+  assert.equal(keys.size,5);
+  const arena=scene.getObjectByName('TSB Arena');
+  const centre=arena.localToWorld(new T.Vector3(0,0,-75));
+  const bed=lotBeds.find(b=>b.clearTree?.(centre.x,centre.z));
+  assert.ok(bed);
+  const surface=new Float32Array([0,6,0,100,6,0]);
+  const adjusted=bed(centre.x,centre.z,100,surface);
+  assert.ok(adjusted[1]<centre.y+1.04);
+  assert.equal(adjusted[4],6);
+  assert.equal(surface[1],6);
+  for(const x of [-12,-4,4,12]){
+    const origin=arena.localToWorld(new T.Vector3(x,1.1,-75));
+    const hit=new T.Raycaster(origin,new T.Vector3(0,1,0)).intersectObject(arena,false)[0];
+    assert.ok(hit?.distance>5&&hit.distance<9);
+  }
+});
+
+test('Northern Queens Wharf and Kumutoto replace eleven footprints without obstructing quay traffic',()=>{
+  const anchors=[[159,-328],[186,-393],[207,-320],[223,-379],[139,-229],[159,-137],[302,-263],
+    [215,-466],[226,-435],[284,-574],[340,-664]];
+  const scene=new T.Group(),north=anchors.map(([x,z])=>{
+    assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
+    const owners=shops.filter(s=>s.blocks?.some(([a,b])=>a===x&&b===z));
+    assert.equal(owners.length,1);
+    return owners[0];
+  });
+  build({root:scene,shops:north,terrain:()=>1.8,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const v=new T.Vector3(),near=new T.Vector3();
+  for(const site of north){
+    const mesh=scene.getObjectByName(site.n);
+    const pos=mesh.geometry.attributes.position;
+    assert.ok(pos.array.every(Number.isFinite),site.n);
+    for(const [,name,width,,,,,p] of map.roads){
+      if(!['Customhouse Quay','Lady Elizabeth Lane','Jervois Quay','Waterloo Quay','Whitmore Street'].includes(map.names[name]))continue;
+      for(let i=4;i<p.length;i+=4){
+        const lane=new T.Line3(new T.Vector3(p[i-4],0,p[i-3]),new T.Vector3(p[i],0,p[i+1]));
+        lane.closestPointToPoint(mesh.position,true,near);
+        if(near.distanceTo(mesh.position)>120)continue;
+        for(let j=0;j<pos.count;j++){
+          v.fromBufferAttribute(pos,j).applyMatrix4(mesh.matrixWorld);
+          if(v.y>6)continue;
+          v.y=0;
+          lane.closestPointToPoint(v,true,near);
+          assert.ok(v.distanceTo(near)>width/2,site.n+' / '+map.names[name]);
+        }
+      }
+    }
+  }
+});
+
+test('Kumutoto promenade has a continuous deck from Foxglove to the northern landing',()=>{
+  const scene=new T.Group();
+  build({root:scene,shops:shops.filter(s=>['Foxglove','North Kumutoto'].includes(s.n)),
+    terrain:()=>1.8,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const decks=['Foxglove','North Kumutoto'].map(n=>scene.getObjectByName(n));
+  const route=[[237,-324],[239,-330],[244,-356],[261,-395],[255,-430],[250,-479]];
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(let i=1;i<route.length;i++){
+    const [ax,az]=route[i-1],[bx,bz]=route[i];
+    const steps=Math.ceil(Math.hypot(bx-ax,bz-az)*2);
+    for(let n=0;n<=steps;n++){
+      const t=n/steps;
+      ray.ray.origin.set(ax+(bx-ax)*t,3,az+(bz-az)*t);
+      const hit=ray.intersectObjects(decks,false)[0];
+      assert.ok(hit&&hit.point.y>2&&hit.point.y<2.5,'deck at '+ray.ray.origin.toArray());
+    }
+  }
+});
+
+test('Wellington Museum has three south dormers and a separate open iron fence',()=>{
+  const scene=new T.Group();
+  build({root:scene,shops:shops.filter(s=>s.n==='Wellington Museum'),
+    terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const museum=scene.getObjectByName('Wellington Museum');
+  function distance(x,y,z,dx,dz){
+    const origin=museum.localToWorld(new T.Vector3(x,y,z));
+    const direction=new T.Vector3(dx,0,dz).transformDirection(museum.matrixWorld);
+    return new T.Raycaster(origin,direction).intersectObject(museum,false)[0]?.distance??Infinity;
+  }
+  for(const x of [-5.48,0,5.48])assert.ok(distance(x,11.6,30,0,-1)<3);
+  for(const x of [-2.74,2.74])assert.ok(distance(x,11.6,30,0,-1)>3.5);
+  assert.ok(distance(-12,1.4,31.4,1,0)<4.5);
+  assert.ok(distance(-12,1.4,31.78,1,0)>10);
+});

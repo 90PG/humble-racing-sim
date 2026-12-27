@@ -15,6 +15,43 @@ ROOT = Path(__file__).resolve().parents[1]
 Server = runpy.run_path(str(ROOT / 'tests/nz-streets-web.py'))['Server']
 # Eye and target in Wellington city coordinates, heights above sea level.
 VIEWS = {
+    'queens-bell': [252,10,-431,214,10,-459],
+    'queens-deck': [239,4,-427,240,5,-447],
+    'queens-kumu': [317,119,-369,244,0,-464],
+    'queens-pier': [310,7,-428,233,5,-414],
+    'queens-meridian': [278,8,-353,229,9,-382],
+    'queens-canopy': [250,5,-413,239,5,-445],
+    'queens-gantry': [302,6,-520,275,10,-563],
+    'queens-shed21': [351,6,-606,331,8,-658],
+    'queens-link': [253,6,-346,235,5,-321],
+    'queens-north': [225,205,-307,225,0,-308],
+    'queens-fox': [235,5,-339,219,5,-329],
+    'queens-lane': [176,5,-335,160,5,-329],
+    'queens-13': [196,5,-386,186,6,-395],
+    'queens-kong': [204,5,-408,216,9,-382],
+    'queens-post': [123,6,-175,144,9,-211],
+    'queens-bond-road': [149,4.2,-85,155,8,-124],
+    'queens-bond-end': [159,5,-88,164,8,-113],
+    'queens-bond-west': [129,5,-125,154,7,-137],
+    'queens-museum': [112,5,-181,159,8,-143],
+    'queens-outer': [235,5,-337,291,7,-293],
+    'market-jervois': [181,53,290,279,4,372],
+    'queens-harbour': [271,7,-266,251,5,-234],
+    'queens-terrace': [268,5,-246,274,5,-219],
+    'queens-court': [222,6,-192,208,7,-163],
+    'queens-all': [231,220,-154,231,0,-155],
+    'queens-sails': [242,6,-192,198,7,-184],
+    'queens-arena': [232,6,-26,220,11,-63],
+    'queens-crab': [252,5,-198,241,5,-222],
+    'queens-dock': [267,5,-186,273,6,-219],
+    'queens-six': [235,5,-192,245,6,-174],
+    'frank-wharf': [271,4,129,257,5,94],
+    'frank-wall': [261,4,39,237,4,33],
+    'frank-bridge': [318,55,176,298,1,173],
+    'frank-park': [229,261,83,229,0,82],
+    'frank-lagoon': [290,5,194,305,8,174],
+    'frank-bowl': [214,12,63,237,3,33],
+    'frank-play': [232,7,-9,206,6,-8],
     'market-east': [369,4,445,299,20,439],
     'market-quay': [255,4,477,296,20,434],
     'market-arts': [231,4,367,269,10,397],
@@ -75,7 +112,7 @@ CAPTURE = """view=>{
 }"""
 
 
-def capture(site, out, museum=False):
+def capture(site, out, museum=False, queens=False):
     out.mkdir(parents=True, exist_ok=True)
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Server, directory=site)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -84,9 +121,11 @@ def capture(site, out, museum=False):
             page = browser.new_page(viewport=dict(width=1024, height=640))
             page.set_default_timeout(180000)
             position = '-41.2912,174.7819' if museum else '-41.289276,174.778732'
+            if queens:
+                position = '-41.283599,174.778696'
             page.goto(f'http://127.0.0.1:{server.server_port}/?stage=nz-wellington&drive=manual'
                       f'&autostart=1&fast=1&weather=dry&q=high&at={position}'
-                      '&imagery=0&light=day', wait_until='domcontentloaded')
+                      f'&imagery={int(queens)}&light=day', wait_until='domcontentloaded')
             page.wait_for_function("window.__RALLY?.race.state==='racing'&&document.querySelector('#boot.hidden')")
             # Give the standard tile loader a longer budget between software-rendered frames.
             page.wait_for_function("""()=>{
@@ -96,6 +135,8 @@ def capture(site, out, museum=False):
             }""")
             page.evaluate('()=>game.race.pause()')
             for name, view in VIEWS.items():
+                if queens and not name.startswith('queens-'):
+                    continue
                 if name.startswith('tepapa-') != museum:
                     continue
                 data = page.evaluate(CAPTURE, view)
@@ -110,5 +151,6 @@ if __name__ == '__main__':
     parser.add_argument('--site', type=Path, default=Path('/tmp/wharf-game'))
     parser.add_argument('--out', type=Path, default=ROOT / 'reference/wellington')
     parser.add_argument('--museum', action='store_true')
+    parser.add_argument('--queens', action='store_true')
     args = parser.parse_args()
-    capture(args.site, args.out, args.museum)
+    capture(args.site, args.out, args.museum, args.queens)

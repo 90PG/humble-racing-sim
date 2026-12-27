@@ -80,3 +80,31 @@ test('Jervois footpaths flank the carriageways and the bridge deck excludes proc
   assert.ok(clearTree(-17,-10)&&clearTree(0,0));
   assert.ok(!clearTree(-70,0)&&!clearTree(0,43));
 });
+
+test('Frank Kitts Park clears trees locally and leaves Jervois Quay open',()=>{
+  const park=shops.find(s=>s.n==='Frank Kitts Park'),scene=new T.Group(),lotBeds=[];
+  build({root:scene,shops:[park],terrain:()=>1.55,toWorld:(x,z)=>({x,z,yaw:0}),lotBeds});
+  scene.updateMatrixWorld(true);
+  const bed=lotBeds.find(b=>b.clearTree?.(park.x,park.z));
+  assert.ok(bed);
+  assert.equal(bed.clearTree(park.x-60,park.z),false);
+  const mesh=scene.getObjectByName(park.n),p=mesh.geometry.attributes.position;
+  const v=new T.Vector3(),near=new T.Vector3(),lanes=[];
+  for(const [,name,width,,,,,points] of map.roads){
+    if(map.names[name]!=='Jervois Quay')continue;
+    const point=i=>new T.Vector3(points[i],0,points[i+1]);
+    for(let i=4;i<points.length;i+=4)
+      lanes.push([new T.Line3(point(i-4),point(i)),width/2]);
+  }
+  assert.ok(lanes.length);
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
+    assert.ok(Number.isFinite(v.lengthSq()));
+    if(v.y>6)continue;
+    v.y=0;
+    for(const [line,r] of lanes){
+      line.closestPointToPoint(v,true,near);
+      assert.ok(v.distanceTo(near)>r);
+    }
+  }
+});
