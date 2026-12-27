@@ -10215,7 +10215,249 @@ function wellingtonWhitmore(add,box){
     slab(0,35.67,.3,w+1.1,.59,1.5,white);
   }
 }
+// See reference/clyde-quay.md. Local +Z points towards Herd Street.
+// The mapped service loop crosses below the apartments around local z=-59.
+const clydeRuns=[[-112,-64],[-54,97]];
+function clydeContact(origin,yaw,base){
+  const parts=[{kind:'floor',x:0,z:2,w:36,h:.4,y:-.2,d:246,slope:0}];
+  for(const [a,b] of clydeRuns)for(const s of [-1,1])
+    parts.push({kind:'wall',x:s*9.7,z:(a+b)/2,w:.24,d:b-a,h:5,y:2.5});
+  for(const z of [-112,-64,-54,97])parts.push({kind:'wall',x:0,z,w:19.4,d:.24,h:5,y:2.5});
+  return wellingtonGarageContact(origin,yaw,base,parts,0);
+}
+function clydeWharf(add,box){
+  const {beam,white,steel,glass}=queensKit(add,box),zinc=0xb7c4c9,rail=0x7b9da5;
+  const slab=(points,a,b,c)=>wellingtonFootprint(add,points,a,b,c);
+  slab([[-18,129],[-18,-116],[-12,-122],[12,-122],[18,-116],[18,129]],-1.4,0,0xb6aea0);
+  for(const s of [-1,1]){
+    // Keep the road verge behind a continuous outer fender on the sea side.
+    if(s===1){
+      box(19.85,-1.64,3,4.1,3.22,236,0x777b7a);
+      box(21.84,-.23,3,.25,.37,236,steel);
+      for(let z=-114;z<121;z+=6)box(22,-1.38,z,.43,2.8,.54,0x544a41);
+    }
+    box(s*17.86,-1.46,6,.32,3.1,244,steel);
+    box(s*17.98,-.28,6,.25,.38,244,0xada9a1);
+    for(let i=-114;i<129;i+=6){
+      box(s*17.62,-2,i,.59,4,.66,0x554941);
+      if(Math.abs(i%12)===6)box(s*17.48,.33,i,.42,.76,.42,steel);
+    }
+  }
+  for(const [a,b] of clydeRuns){
+    box(0,2.37,(a+b)/2,19.4,4.8,b-a,glass);
+    for(let z=a;z<b;z+=3)for(const s of [-1,1]){
+      box(s*9.74,2.4,z,.15,4.8,.13,white);
+      box(s*9.74,3.65,z+1.5,.15,.1,3,white);
+    }
+  }
+  // Recessed glazing behind projecting decks and angled structural ribs.
+  for(const [a,b,n] of [[-112,-64,3],[-64,80,2]]){
+    const len=b-a,mid=(a+b)/2,top=5+n*3.5;
+    box(0,5+n*1.75,mid,19.2,n*3.5,len,0x284453);
+    for(let i=0;i<=n;i++){
+      const y=5+3.5*i;
+      box(0,y,mid,24.8,.38,len,white);
+      if(i===n)break;
+      for(const s of [-1,1]){
+        box(s*12.22,y+.71,mid,.1,1,len,rail);
+        box(s*12.23,y+1.23,mid,.13,.07,len,white);
+        for(let z=a+1;z<b;z+=2)box(s*9.65,y+1.8,z,.15,3.4,.09,zinc);
+      }
+    }
+    for(const s of [-1,1])for(let z=a;z<=b;z+=6){
+      if(z!==-58)beam([s*10,.12,z],[s*12.2,5,z],.2,white);
+      box(s*11,top/2+2.5,z,2.7,top-5,.18,white);
+    }
+    for(const s of [-1,1]){
+      add(new T.BoxGeometry(12.65,.35,len).rotateZ(-s*.21),zinc,s*6.15,top+1.46,mid);
+      box(s*4,top+.74,mid,8,1.4,len,steel);
+    }
+    for(let z=a+6;z<b;z+=18)box(0,top+2.83,z,2.2,.29,3.4,white);
+  }
+  // Glazed prow and the terminal's sheltered ground-floor arcade.
+  for(let x=-9;x<=9;x+=1.5)box(x,2.35,-112.08,.12,4.7,.14,white);
+  for(const s of [-1,1]){
+    for(let i=0;i<=5;i++){
+      const x=i*1.6;
+      box(s*x,10.15,-120+x*.5,.12,10.7,.15,zinc);
+    }
+    beam([s*8,0,-114],[s*8,5,-116],.24,white);
+    beam([s*3,0,-116],[s*3,5,-118.5],.22,white);
+  }
+  const nose=[[-11.8,-111],[-8,-116],[0,-120],[8,-116],[11.8,-111]];
+  slab(nose,4.8,15.5,glass);
+  for(let y=5;y<=15.5;y+=3.5)slab(nose,y-.18,y+.18,white);
+  box(5,9,99,14,18,38,white);
+  for(let z=99;z<118;z+=3){
+    box(-2.1,10,z,.24,12,2.7,glass);
+    box(-2.1,2,z,.24,3.8,2.7,steel);
+  }
+  box(-5,6,89,10,12,18,steel);
+  for(let i=0;i<4;i++){
+    box(5,6+i*3.3,118.1,13,2.6,.2,glass);
+    box(12.1,6+i*3.3,99,.25,2.6,36,glass);
+    box(12.6,4.5+i*3.3,99,1.4,.32,38,white);
+  }
+  for(let z=82;z<=118;z+=6)box(12.3,11,z,.45,14,.28,white);
+  box(3,19,99,6,2,8,zinc);
+  box(0,15,24,5,5,6,white);
+  add(new T.CylinderGeometry(.09,.4,17,10),white,0,26,24);
+  for(const s of [-1,1]){
+    beam([0,30,24],[0,17,24+s*4],.08,steel);
+    add(new T.CylinderGeometry(1.6,1.6,.18,24).rotateZ(Math.PI/2),steel,s*2.56,15,24);
+    add(new T.CylinderGeometry(1.42,1.42,.2,24).rotateZ(Math.PI/2),white,s*2.59,15,24);
+    for(const [y,z] of [[.95,0],[-.3,.65]])beam([s*2.72,15,24],[s*2.72,15+y,24+z],.08,steel);
+  }
+}
+
+function chaffersDock(add,box){
+  const {white,steel,glass,beam,dining}=queensKit(add,box);
+  const wall=0xe6dfcd;
+  // L-shaped former Post and Telegraph building, layered penthouse and atrium.
+  box(-8,12,13,66,24,16,wall);
+  box(-26,12,-6,19,24,23,wall);
+  box(-7,25.36,13,60,2.72,12,glass);
+  box(-26,25.36,-5,16,2.72,24,glass);
+  for(const [x,z,w,d] of [[-7,13,61,13],[-26,-5,17,25]])
+    box(x,26.85,z,w,.32,d,white);
+  function facade(x,z,n,dx,dz,levels){
+    const panel=(t,y,w,h,offset,c)=>box(x+t*dx+offset*dz,y,z+t*dz-offset*dx,
+      dx?w:.15,h,dz?w:.15,c);
+    for(let k=0;k<n;k++){
+      const t=k*3+1.5;
+      panel(t,2.1,2.73,4.24,.04,glass);
+      panel(t-1.4,2.2,.25,4.42,.15,white);
+      for(let j=0;j<levels;j++){
+        const y=6.04+j*3.2;
+        panel(t,y,2.33,2.04,.04,0x293e49);
+        panel(t,y,2.15,1.88,.1,glass);
+        panel(t,y,.085,2,.18,steel);
+        panel(t,y+.52,2.28,.085,.18,steel);
+      }
+    }
+    for(const y of [4.36,4.88,levels*3.2+4.45,levels*3.2+4.99])
+      panel(n*1.5,y,n*3,.2,.24,white);
+  }
+  facade(25,21,22,-1,0,6);
+  facade(-41,20,5,0,-1,6);
+  facade(-35.5,5,7,0,-1,6);
+  facade(-35.5,-17.5,6,1,0,6);
+  facade(-16.5,-16,7,0,1,6);
+  facade(-16,5,13,1,0,6);
+  facade(25,5,5,0,1,6);
+  box(18,7,-14,42,14,14,white);
+  facade(-3,-21,14,1,0,3);
+  facade(39,-21,4,0,1,3);
+  facade(39,-7,14,-1,0,3);
+  box(18,14.16,-14,43,.32,15,steel);
+  box(-8,8,-1,18,.32,12,0x79939b);
+  for(let x=-16;x<=1;x+=3)beam([x,8.23,-7],[x,8.23,5],.1,white);
+  box(-8,4.26,22.5,66,.26,3.2,steel);
+  for(let x=-30;x<21;x+=8)dining(x,24,0x964c39);
+}
+
+function chaffersMarina(add,box){
+  const {white,steel,beam}=queensKit(add,box);
+  // World Imagery, long pontoons run WNW from the wharf's western face.
+  function jetty(a,b,w,h=.64){
+    const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    add(new T.BoxGeometry(len,.54,w).rotateY(-Math.atan2(dz,dx)),0xa5957e,
+      (a[0]+b[0])/2-700,h-.27,(a[1]+b[1])/2-310);
+    for(let i=0;i<=len;i+=10)box(a[0]+dx*i/len-700,.48,a[1]+dz*i/len-310,.35,2.1,.35,steel);
+  }
+  jetty([584,207],[782,176],4,1.18);
+  jetty([772,193],[805,412],2.8);
+  const hull=new T.Shape([[-1.85,5.7],[-2.12,-1],[-1.55,-4],[0,-7],[1.55,-4],[2.12,-1],[1.85,5.7]].map(([x,z])=>new T.Vector2(x,-z)));
+  let count=0;
+  for(const [x,z,end] of [[688,202,769],[613,254,778],[661,293,786],[678,348,795],[715,406,801]]){
+    const endZ=z-(end-x)*.15;
+    jetty([x,z],[end,endZ],2);
+    for(let u=x+3;u<end-4;u+=6){
+      const v=z-(u-x)*.15;
+      for(const s of [-1,1]){
+        if((x===688&&s<0)||(x===715&&s>0))continue;
+        const k=count++;
+        if(k%2===0)jetty([u-3,v],[u-3+s*1.46,v+s*9.7],.56,.52);
+        if(k%11===3||k%13===7)continue;
+        const X=u+s*1.26-700,Z=v+s*8.4-310;
+        const angle=.149+(s<0?Math.PI:0);
+        add(new T.ExtrudeGeometry(hull,{depth:1.55,bevelEnabled:false}).rotateX(-Math.PI/2).rotateY(angle),
+          k%9===0?0x304966:white,X,-.52,Z);
+        add(new T.BoxGeometry(2.9,.71,5.4).rotateY(angle),0x536676,X,1.32,Z);
+        add(new T.BoxGeometry(3,.24,5.55).rotateY(angle),white,X,1.79,Z);
+        if(k%5===0)continue;
+        const h=13+k%7;
+        beam([X,1.7,Z],[X,h,Z],.078,white);
+        beam([X,h,Z],[X-s*.9,1,Z-s*5.5],.026,steel);
+        beam([X,3,Z],[X+s*.63,3,Z+s*4.2],.092,k%3?steel:0x994738);
+      }
+    }
+  }
+}
+function waitangiPark(add,box){
+  const {beam,steel}=queensKit(add,box);
+  const sand=0xcebf9f,green=0x77964e,wood=0xa37d56;
+  const patch=(p,y,c)=>wellingtonFootprint(add,p.map(([x,z])=>[x-730,z-510]),-1.5,y,c);
+  function strip(x,z,u,v,w,y,c){
+    add(new T.BoxGeometry(Math.hypot(u-x,v-z),.18,w).rotateY(-Math.atan2(v-z,u-x)),
+      c,(x+u)/2-730,y-.09,(z+v)/2-510);
+  }
+  patch([[630,434],[672,426],[717,429],[780,431],[816,438],[812,504],[834,526],[787,592],[688,556],[645,533]],.02,sand);
+  patch([[684,526],[703,483],[811,495],[814,511],[831,527],[778,571],[719,547]],.085,green);
+  patch([[636,444],[663,441],[681,542],[647,529]],.07,0x546d3e);
+  patch([[669,438],[699,436],[678,500]],.09,0x68804a);
+  strip(659,445,678,537,9,.13,0x467776);
+  strip(669,442,687,537,3.6,.25,wood);
+  for(let i=0;i<46;i++){
+    const x=659+i*.41,z=445+i*2;
+    strip(x+7.8,z,x+11.4,z-.7,.06,.35,steel);
+    for(const side of [-1,1]){
+      add(new T.ConeGeometry(1.35,1.3+i%4*.3,5),i%2?0x86914a:0x9b954d,x-730+side*4,.68,z-510);
+    }
+  }
+  for(const z of [440,471]){
+    strip(630,z,678,z-5,4,.38,wood);
+    for(const s of [-2,2])beam([-100,1.4,z-510+s],[-52,1.4,z-515+s],.09,steel);
+  }
+  for(const [x,z,u,v] of [[647,533,779,583],[779,583,834,526],[716,433,672,526],[690,480,813,492]]){
+    strip(x,z,u,v,4,.21,0xe2d5b8);
+    const n=Math.ceil(Math.hypot(u-x,v-z)/12);
+    for(let i=1;i<n;i++){
+      const X=x+(u-x)*i/n-730,Z=z+(v-z)*i/n-510;
+      if(z===480){box(X,.65,Z+2.55,3.3,.69,.73,wood);continue}
+      box(X,.86,Z+3,.42,4,.42,0x624832);
+      add(new T.IcosahedronGeometry(2.3+i%3*.4,0),i%2?0x436432:0x526f39,X,4.1,Z+3);
+    }
+  }
+  // Segmented beds between the two paths at the Cable Street edge.
+  for(let i=0;i<9;i++){
+    const x=698+i*9,z=542+i*3.65;
+    strip(x,z,x+7,z+2.8,6,.37,0x4f6939);
+    for(let j=0;j<4;j++)add(new T.IcosahedronGeometry(1.32,0),j%2?0x68813e:0x84924d,
+      x-730+j*1.8,.76,z-510+j*.74);
+  }
+  strip(691,534,774,567,2,.24,wood);
+  strip(774,567,824,522,2,.24,wood);
+  // Southern skate plaza, concrete bowls and rails.
+  patch([[695,555],[748,578],[742,595],[690,573]],.23,0xa2a29d);
+  for(const x of [702,718,734]){
+    const z=566+(x-702)*.41;
+    add(new T.TorusGeometry(5.6,.73,6,20).rotateX(Math.PI/2),0xd2cebc,x-730,.34,z-510);
+    add(new T.CylinderGeometry(5.5,4.7,.24,20),0x768891,x-730,.2,z-510);
+    beam([x-735,1,z-504],[x-725,1,z-500],.09,steel);
+    for(const d of [-5,5])box(x-730+d,.59,z-502+d*.4,.16,.89,.16,steel);
+  }
+}
+
 const WELLINGTON_SHOPS=[
+  {n:'Clyde Quay Wharf',x:816,z:305,yaw:8.65,datumY:2.3,blocks:[[816,305]],model:clydeWharf,parkingContact:clydeContact,
+    bed:mesh=>waterfrontBed(mesh,(x,z)=>Math.abs(x)<28&&z>=-128&&z<118?-3.2:Infinity),
+    signs:[{text:'CLYDE QUAY WHARF',x:5,y:3.8,z:118.15,w:10,h:1,paint:0x344354}]},
+  {n:'Chaffers Dock',x:745,z:456,yaw:-6,datumY:2.75,blocks:[[745,456]],model:chaffersDock,
+    signs:[{text:'CHAFFERS DOCK APARTMENTS',x:-8,y:4.38,z:24.17,w:16,h:.92,paint:0x354552}]},
+  {n:'Chaffers Marina',x:700,z:310,yaw:0,datumY:0,blocks:[],model:chaffersMarina},
+  {n:'Waitangi Park',x:730,z:510,yaw:0,datumY:2.65,blocks:[],model:waitangiPark,
+    bed:mesh=>waterfrontBed(mesh,(x,z)=>x> -79&&x<80&&z> -19&&z<20?-.18:Infinity)},
   {n:'Queens Wharf Centre',x:192,z:-243,yaw:8.8,blocks:[[190,-244]],datumY:2.05,
     model:queensExchange,pavement:queensExchangePaving,
     signs:[{text:'BIN44',x:-11.9,y:4.67,z:-45.89,w:4.2,h:1.18,yaw:Math.PI,ink:0x20292c,paint:0xf0ede3},

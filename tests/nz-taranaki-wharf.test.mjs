@@ -450,3 +450,33 @@ test('North Kumutoto ramp and boardwalk support tyres at rendered height over th
     assert.ok(Math.abs(y-deck.height(x,z,2.1))<.035,String(i));
   }
 });
+
+test('Clyde Quay service loop clears the columns and passes beneath the apartments',()=>{
+  const scene=new T.Group(),site=shops.find(s=>s.n==='Clyde Quay Wharf');
+  const cluster=shops.filter(s=>['Clyde Quay Wharf','Chaffers Marina','Chaffers Dock','Waitangi Park'].includes(s.n));
+  assert.equal(cluster.length,4);
+  build({root:scene,shops:cluster,terrain:()=>2.6,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  for(const s of cluster){
+    for(const [x,z] of s.blocks)assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
+    const pos=scene.getObjectByName(s.n).geometry.attributes.position;
+    assert.ok(pos.array.every(Number.isFinite));
+  }
+  const wharf=scene.getObjectByName(site.n),deck=site.parkingContact(site,wharf.rotation.y,site.datumY);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,1,0),0,3.4);
+  let samples=0;
+  for(const [,name,,,,,,p] of map.roads){
+    if(map.names[name]!=='Clyde Quay Wharf')continue;
+    for(let j=4;j<p.length;j+=4){
+      const dx=p[j]-p[j-4],dz=p[j+1]-p[j-3],len=Math.hypot(dx,dz);
+      for(let i=0;i<len;i++)for(const k of [-1,0,1]){
+        const x=p[j-4]+(i*dx+k*dz)/len,z=p[j-3]+(i*dz-k*dx)/len;
+        ray.ray.origin.set(x,3,z);
+        assert.equal(ray.intersectObject(wharf).length,0,'road at '+[x,z]);
+        samples++;
+      }
+    }
+  }
+  assert.ok(samples>900);
+  assert.equal(deck.height(806,247,2.7),site.datumY);
+});
