@@ -90,3 +90,23 @@ test('neighbouring buildings preserve the gaps on both sides of Aitken Street',(
   assert.ok(justice.min.x>court.max.x+18&&justice.min.z> -1057&&justice.max.z< -978);
   for(const block of [rugby,tower])assert.ok(block.max.z< -1144&&block.min.z> -1223);
 });
+
+test('Justice Centre keeps the inn clear and St Paul’s Square has a walkable entrance',()=>{
+  const justice=shops.find(m=>m.n==='Justice Centre'),square=shops.find(m=>m.n==='St Paul’s Square');
+  const group=new T.Group();
+  build({root:group,shops:[justice,square],terrain:()=>0,toWorld:(x,z)=>({x,z,yaw:0})});
+  group.updateMatrixWorld(true);
+  const up=(mesh,x,y,z)=>new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(0,1,0))
+    .intersectObject(mesh,false)[0]?.distance??Infinity;
+  const wing=group.getObjectByName(justice.n);
+  assert.ok(justice.blocks.some(([x,z])=>x===259&&z===-1042));
+  // The inn is a separate 20 × 15 m building, centred on (263,-988).
+  for(const x of [253,263,273])for(const z of [-995.5,-988,-980.5])
+    assert.equal(up(wing,x,0,z),Infinity);
+  const entrance=group.getObjectByName(square.n);
+  for(const z of [-44.9,-43,-42,-41]){
+    const p=entrance.localToWorld(new T.Vector3(-1.5,3.08,z));
+    const clearance=up(entrance,p.x,p.y,p.z);
+    assert.ok(clearance>3&&clearance<4);
+  }
+});

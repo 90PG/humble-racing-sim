@@ -21,4 +21,12 @@
 
 - [上诉法院周边航拍](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/328255/516683)可见东侧空地和南侧窄通道。[Kate Sheppard 公寓](https://www.katesheppardapartments.co.nz/the-building)设有屋顶花园，西南角是[Backbencher 酒馆](https://wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/216-molesworth-street-cnr-kate-sheppard-place-wellington-hotel---the-backbencher-1912-public-report-2015.ashx)。东侧[司法中心](https://www.whakatau.govt.nz/contact-us)的塔楼、低翼和中庭按[屋顶范围](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/328255/516684)分开建模，窗带色彩参考 Aitken Street 街景。
 - 图书馆北侧隔着 Guthrie Street，西侧是[100 Molesworth Street](https://www.studiopacific.co.nz/projects/2013/100-molesworth-street/)，东侧是[St Paul’s Square](https://hawkins.co.nz/projects/st-pauls-square-redevelopment/)。街区模型保留前者的入口广场和后者的北侧裙楼。
-- 以上为外景模型。窗扇数量、背街立面、设备和露台细节按照片和地图尺寸近似，未取得各层施工图。四组楼体替换原有 12 个通用建筑块，不增加导航点。
+- 以上为外景模型。窗扇数量、背街立面、设备和露台细节按照片和地图尺寸近似，未取得各层施工图。四组楼体替换原有 13 个通用建筑块，不增加导航点。
+
+## 司法中心与 St Paul’s Square 多角度复核
+
+![上排为司法中心西北、东南街景视角和屋顶，下排为 St Paul’s Square 西北、东南及入口](wellington-justice-st-pauls.png)
+
+- [Thermosash 的 Vogel House 项目相册](https://www.thermosash.co.nz/project-gallery/office/vogel-house/)中，01 可见塔楼深色转角与白色横带，02、03 可见 Thistle Inn 旁的内凹窗和转角玻璃，04 为中庭采光顶，05、06 为浅色外框和窗下板。东侧裙楼覆盖原地图中心为 (259, −1042) 的楼块，东南角避开独立的 Thistle Inn。
+- [45 Pipitea Street 入口实拍](https://imagenesyogonet.b-cdn.net/data/imagenes/2025/09/29/80075/1759151726-department-internal-affairs-new-zealand.jpg)可核对塔楼成对窗、跨层窗格、中央深色玻璃、退台、圆柱、雨棚和门牌。按 LINZ 地形，北侧入口约比南侧高 3 米。南、侧立面未取得同等清晰的实拍，窗格按楼层和轮廓近似。
+- 六视图采用项目的 Three.js 模型和简化地平面。上方街区图用于检查楼间距，两者均未加载完整游戏道路场景。
