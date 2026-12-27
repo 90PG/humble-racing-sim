@@ -12003,7 +12003,47 @@ function dixonBarkers(add,box){
     f.slab(0,12.21,.24,f.w+.17,.41,.55,white);
   }
 }
+function cubaBucketFountain(add,box){
+  const iron=0x242a2b,water=0x469f9e,rim=0xa69e90;
+  const {beam}=queensKit(add,box);
+  box(0,-.12,0,5,.8,13.28,0x635f59);
+  box(0,.29,0,4.58,.04,12.86,water);
+  for(const s of [-1,1]){
+    box(2.39*s,.34,0,.22,.18,13.28,rim);
+    box(0,.34,6.53*s,4.56,.18,.22,rim);
+  }
+  const red=0xe33822,blue=0x1574bb,yellow=0xffca17;
+  // Longitudinal offset, axle height, scoop radius, tilt and enamel.
+  const rows=[[-1.44,6.7,.29,.18,blue],[1.44,6.7,.29,-.32,yellow],
+    [-2.15,5.74,.36,.62,yellow],[0,5.76,.36,-.22,red],[2.15,5.74,.36,-.4,blue],
+    [-1.33,4.62,.44,-.26,red],[1.33,4.62,.44,.4,yellow],
+    [-2.24,3.44,.48,-.52,blue],[0,3.44,.51,.17,yellow],[2.24,3.44,.48,.31,red],
+    [-1.22,2.32,.54,.23,yellow],[1.22,2.32,.54,-.22,blue],[0,1.09,.71,.44,red]];
+  for(const s of [-1,1]){
+    const x=s*.79;
+    for(const t of [-1,1]){
+      beam([x,.27,t*1.44],[x,7.43,t*1.44],.068,iron);
+      beam([x,.31,t*2.88],[x,3.44,t*1.44],.052,iron);
+      beam([x,7.43,t*1.44],[0,7.43,t*1.44],.07,iron);
+      beam([0,7.43,t*1.44],[0,6.76,t*1.44],.022,0xb0e1e5);
+    }
+    for(const [h,w] of [[1.09,1.44],[2.32,1.44],[3.44,2.24],[4.62,1.44],[5.74,2.15],[6.7,1.44]])
+      beam([x,h,-w],[x,h,w],.049,iron);
+  }
+  for(const [z,h,r,a,c] of rows){
+    beam([-.86,h,z],[.86,h,z],.041,iron);
+    const profile=[[0,-.76],[.53,-.76],[.81,-.53],[1,.56],[.91,.56],[.72,-.45],[.49,-.65],[0,-.65]];
+    const bowl=new T.LatheGeometry(profile.map(([u,v])=>new T.Vector2(u*r,v*r)),14);
+    add(bowl.scale(1,1,1.08).rotateX(a),c,0,h,z);
+    add(new T.CylinderGeometry(.7*r,.7*r,.022,14),water,0,h-.11*r,z);
+    for(const s of [-1,1])add(new T.CylinderGeometry(.078,.078,.09,8).rotateZ(Math.PI/2),rim,s*.86,h,z);
+  }
+  for(const z of [-3.7,0,3.7])for(const r of [.38,.76,1.18])
+    add(new T.TorusGeometry(r,.016,4,24).rotateX(Math.PI/2),0x8fcac4,0,.315,z);
+}
+
 const WELLINGTON_SHOPS=[
+  lowerCuba('Cuba Mall Bucket Fountain',[],-1,276,cubaBucketFountain),
   {...lowerCuba('Dixon Rainbow Crossing',[],0,213.7,dixonMall),datumY:6.01},
   lowerCuba('Dixon Optical Corner',[[60,606]],5,220,dixonOptical,
     [{text:'Specsavers',x:-2.44,y:3.51,z:6,w:4.26,h:.48,yaw:-Math.PI/2},

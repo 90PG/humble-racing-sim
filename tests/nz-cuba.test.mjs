@@ -134,3 +134,16 @@ test('Dixon crossing has six flush stripes and no furniture in the travel lane',
   }
   assert.equal(stripes.size,6);
 });
+
+test('Bucket Fountain fits its documented envelope inside Cuba Mall',()=>{
+  const site=shops.find(s=>s.n==='Cuba Mall Bucket Fountain');
+  const group=new T.Group();
+  build({root:group,shops:[site],terrain:()=>8,toWorld:(x,z)=>({x,z,yaw:0})});
+  const geo=group.getObjectByName(site.n).geometry;
+  geo.computeBoundingBox();
+  const {min,max}=geo.boundingBox;
+  assert.ok(Math.abs(max.y-7.5)<.02);
+  assert.ok(Math.abs(max.z-min.z-13.28)<.01);
+  assert.ok(Math.abs(max.x-min.x-5)<.01);
+  assert.ok(Math.hypot(site.x-24.18,site.z-639.05)<1);
+});
