@@ -8447,7 +8447,178 @@ function wellingtonNationalLibrary(add,box){
   for(let i=-3;i<=3;i++)box(-22+i*2,1.24,28.62,.12,2.55,.12,steel);
 }
 
+// 147 Lambton Quay. Local +Z looks across Waring Taylor to Midland Park.
+// The quay cuts diagonally through the block. Keep its shopfront on that line.
+function wellingtonMidlandCorner(add,box){
+  const stone=0xe3e1db,ink=0x191e29,blue=0x273751;
+  function shell(points,y,h,color){
+    const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
+    add(new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2),color,0,y,0);
+  }
+  function wall([x,z],[u,v]){
+    const length=Math.hypot(u-x,v-z),angle=Math.atan2(z-v,u-x);
+    return (t,y,out,w,h,d,c)=>add(new T.BoxGeometry(w,h,d).rotateY(angle),c,
+      x+((u-x)*t+(z-v)*out)/length,y,z+((v-z)*t+(u-x)*out)/length);
+  }
+  const podium=[[0,0],[31,0],[31,-32],[-10,-32]];
+  shell(podium,-1,5,0x344048);
+  shell(podium,4,10,stone);
+  for(const [a,b,count] of [[podium[0],podium[1],15],[podium[3],podium[0],18]]){
+    const panel=wall(a,b),step=Math.hypot(b[0]-a[0],b[1]-a[1])/count;
+    for(let i=0;i<count;i++){
+      const x=i*step;
+      panel(x,1.8,.06,.095,3.8,.13,ink);
+      for(const y of [6.1,10]){
+        const lobby=y===6.1&&a===podium[0]&&i>=3&&i<9;
+        panel(x+step/2,y,.06,lobby?step-.06:step-.51,2.55,.14,ink);
+        panel(x+step/2,y-.11,.14,lobby?step-.15:step-.68,2.1,.06,0x384450);
+        if(!lobby)panel(x,y-.2,.24,.32,3.5,.53,0xcacac7);
+      }
+    }
+    const length=count*step;
+    panel(length/2,3.6,.82,length,.32,1.7,stone);
+    panel(length/2,12.94,.22,length,2.15,.55,stone);
+    panel(a===podium[0]?9:length-8,3.66,1.68,a===podium[0]?18:16,.91,.16,ink);
+  }
+  box(-.43,3.66,.82,.96,.91,1.78,ink);
+  box(11,5.03,1.35,13,.85,2.85,stone);
+  for(const x of [4.7,7.8,10.9,14,17.1])box(x,4.38,2.46,.32,1.1,.55,stone);
+  for(const x of [9,13,17])add(new T.CylinderGeometry(.046,.06,7,8),stone,x,17,-.4);
+  add(new T.CylinderGeometry(1,1,.17,32).rotateX(Math.PI/2).rotateY(-.54),0x00754a,-.86,4.24,1.58);
+  add(new T.TorusGeometry(.83,.047,6,36).rotateY(-.54),stone,-.92,4.24,1.68);
+  for(const x of [2,4,6,8,10,12,14,16,18]){
+    box(x,1.56,.11,1.88,2.94,.12,0x45545a);
+    box(x,.28,.21,1.97,.22,.14,ink);
+  }
+  // Chamfered dark curtain wall above the three-storey stone base.
+  const plan=[[4,-7],[23,-7],[25,-9],[25,-29],[23,-31],[4,-31],[2,-29],[2,-9]];
+  shell(plan,14,42,blue);
+  box(12,59.5,-20,13,7,13,0x505763);
+  for(const z of [-26.55,-13.45])for(let i=0;i<7;i++)box(12,57+i*.8,z,12,.22,.18,ink);
+  for(let i=0;i<plan.length;i++){
+    const a=plan[i],b=plan[(i+1)%plan.length],panel=wall(a,b);
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(length/2.2);
+    for(let j=0;j<n;j++){
+      panel(j*length/n,35,.13,.19,42.6,.44,ink);
+      panel((j+.5)*length/n,35,.045,.062,42,.1,ink);
+    }
+    for(let j=0;j<12;j++){
+      panel(length/2,15.05+j*3.5,.045,length,1.45,.11,0x202d43);
+      panel(length/2,14.29+j*3.5,.095,length,.12,.14,ink);
+    }
+  }
+}
+
+function wellingtonPetherick(add,box){
+  const frame=0x646e79,trim=0xc3c9cb;
+  box(0,19,-1,21.6,40,26,frame);
+  box(0,18.96,12.1,21.6,40,.32,0x344656);
+  box(-7.8,21,12.36,2.35,35,.49,trim);
+  for(let j=0;j<11;j++){
+    box(2.05,6.25+j*3,12.32,16.8,1,.15,0x85929d);
+    box(2.05,5.7+j*3,12.4,16.8,.1,.1,trim);
+    box(-10.82,5+j*3,7,.1,.65,2.1,0x243443);
+  }
+  for(let i=0;i<=7;i++){
+    box(-6.35+i*2.42,21.2,12.53,.44,35.6,.85,frame);
+    if(i<7)box(-5.14+i*2.42,21.2,12.47,.09,35.6,.16,trim);
+  }
+  box(0,3.52,13.18,21.7,.29,2.35,frame);
+  box(-1,40,-.5,12,2,14,frame);
+  box(-4.5,44,-1,6,6,9,frame);
+  // Only the rear roof edge is resolved in the DSM. Keep the wall opaque.
+  box(0,38.7,-14,21.9,.6,.44,trim);
+  for(let i=-3;i<=3;i++)box(i*3,21,-14.04,.08,34,.11,0x525b65);
+  for(let j=0;j<9;j++)box(-4.5,42+j*.46,-5.56,5.28,.17,.14,0x454c55);
+  for(const side of [-1,1]){
+    for(let i=0;i<9;i++){
+      const z=-12+i*2.74;
+      if(side===-1&&z>1&&z<9)continue;
+      box(side*10.82,21,z,.15,35,2.26,0x354959);
+      box(side*10.94,21,z,.14,35,.12,trim);
+      for(let j=0;j<11;j++)box(side*10.97,6+j*3,z,.17,.96,2.34,0x99a5aa);
+    }
+  }
+  for(const x of [-10,10])box(x,39.5,-1,.09,1,25,trim);
+  box(0,39.52,11.5,20,.09,.09,trim);
+  for(let i=-10;i<=10;i++)box(i,39.25,11.5,.05,.55,.05,trim);
+}
+
+// Public Trust, 131–135 Lambton Quay. The two street wings meet at the rotunda.
+function wellingtonPublicTrust(add,box){
+  const stone=0xd6bd97,light=0xead7b6,brick=0x994c39,glass=0x293337,copper=0x609587;
+  function drum(y,r,h,c){
+    add(new T.CylinderGeometry(r,r,h,40),c,0,y,0);
+  }
+  function facade(angle,x,z,reverse=false){
+    const m=new T.Matrix4().makeRotationY(angle).setPosition(x,0,z);
+    if(reverse)m.scale(new T.Vector3(-1,1,1));
+    const part=(g,c,u,y,v)=>add(g.translate(u,y,v).applyMatrix4(m),c);
+    const slab=(u,y,v,w,h,d,c)=>part(new T.BoxGeometry(w,h,d),c,u,y,v);
+    function window(x,y,z,w,h){
+      slab(x,y,z,w+.38,h+.34,.24,light);
+      slab(x,y,z+.14,w,h,.12,glass);
+      slab(x,y+.42,z+.23,w,.09,.08,stone);
+      slab(x,y,z+.23,.09,h,.08,stone);
+      slab(x,y-h/2-.12,z+.14,w+.54,.21,.45,stone);
+    }
+    return {part,slab,window};
+  }
+  for(const [angle,length,n] of [[-1.43,22,7],[.64,35,11]]){
+    const {slab,part,window}=facade(angle,0,0,angle<0);
+    slab(length/2,10.2,-1.04,length,22.4,12,stone);
+    slab(length/2,11,4.96,length,10,.1,brick);
+    slab(length/2,22,-1,length,.8,11.9,0x5c5552);
+    for(const y of [1,6,10.8,15.35,20.1,21.35])
+      slab(length/2,y,5.12,length,.35,.67,light);
+    const step=(length-3)/n;
+    for(let i=0;i<n;i++){
+      const x=3+(i+.5)*step;
+      for(const y of [3.4,8.5,13.1,17.7])window(x,y,5.12,1.38,2.66);
+      slab(x-step/2,13.1,5.22,.41,14.2,.49,stone);
+      for(const y of [6.4,15.1,19.8])slab(x-step/2,y,5.33,.71,.34,.64,light);
+    }
+    for(const x of [3+step,length-step]){
+      slab(x,20.9,5.27,step*2,.95,.65,stone);
+      part(new T.TorusGeometry(step,.34,6,24,Math.PI),light,x,20.9,5.47);
+      part(new T.CircleGeometry(step,24,0,Math.PI),stone,x,20.9,5.39);
+      part(new T.CircleGeometry(.75,20),glass,x,21.82,5.46);
+    }
+  }
+  for(let i=0;i<16;i++)
+    add(new T.TorusGeometry(5.55,.064,5,20,Math.PI).scale(1,.74,1).rotateY(i*Math.PI/16),0x447264,0,25.54,0);
+  drum(12.2,5.48,26.4,stone);
+  drum(11,5.51,9.55,brick);
+  for(const y of [.6,5.9,10.8,15.3,20.1,21,25.3])drum(y,5.93,.44,light);
+  for(let i=0;i<14;i++){
+    const a=i*Math.PI/7-.54;
+    const {window,slab,part}=facade(a,0,0);
+    for(const y of [8.45,13,17.65,23])window(0,y,5.5,1.39,2.58);
+    slab(1.2,13,5.45,.3,14,.36,light);
+    for(const y of [6.25,15.02,20.43])slab(1.2,y,5.49,.62,.35,.63,light);
+    if(i===0){
+      window(0,2.17,5.65,2.05,4.34);
+      part(new T.CircleGeometry(1.04,20,0,Math.PI),glass,0,4.34,5.86);
+      part(new T.TorusGeometry(1.15,.18,6,24,Math.PI),light,0,4.34,5.91);
+    }else window(0,3.15,5.48,1.12,2.45);
+  }
+  add(new T.SphereGeometry(5.54,36,12,0,Math.PI*2,0,Math.PI/2).scale(1,.74,1),copper,0,25.54,0);
+  drum(29.7,.57,1.14,copper);
+  drum(31.27,.1,2.24,stone);
+}
+
 const WELLINGTON_SHOPS=[
+  {n:'Public Trust Building',x:-14,z:-601,yaw:0,blocks:[[-2,-612]],model:wellingtonPublicTrust,
+    signs:[{text:'PUBLIC TRUST',x:-3,y:5.63,z:5,w:3.35,h:.42,yaw:-.54,ink:0x493934}]},
+  {n:'147 Lambton Quay',x:-14,z:-516,yaw:-21,blocks:[[9,-536]],model:wellingtonMidlandCorner,
+    signs:[{text:'★',x:-.94,y:4.24,z:1.71,w:1.35,h:1.35,yaw:-.54},
+      {text:'STARBUCKS',x:14,y:3.66,z:1.79,w:5.5,h:.78},
+      {text:'STARBUCKS',x:-5.68,y:3.66,z:-12.18,w:5.5,h:.78,yaw:-1.268},
+      {text:'147 Lambton Quay',x:-7.96,y:3.65,z:-19.42,w:4,h:.48,yaw:-1.268,ink:0x25242a}]},
+  {n:'Petherick Tower',x:31,z:-517,yaw:-21,blocks:[[31,-517]],model:wellingtonPetherick,
+    signs:[...Array.from('PETHERICK TOWER',(text,i)=>({text,x:-7.8,y:35-i*1.94,z:12.65,w:1.52,h:1.86,ink:0x202531})),
+      {text:'MIDLAND PARK CAFE',x:4,y:4.35,z:13.1,w:9,h:1.45,paint:0x254455}]},
+
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Kate Sheppard Apartments and Backbencher',x:155,z:-995,yaw:-.38,datumY:10,
     blocks:[[118,-1004],[124,-991],[137,-995],[167,-995],[186,-995]],model:wellingtonKateSheppard,
