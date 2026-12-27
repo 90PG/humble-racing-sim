@@ -104,6 +104,21 @@ function mountainBikeStats(sp,row){
     row(t('wheel.stockTyres'),factoryWheel(sp,0).size)
   ].join('');
 }
+function steeringSourceRows(sp,row){
+  const record=sp.steeringRecord;
+  if(!record)return '';
+  const zh=getLang()==='zh';
+  const fields=[['ratio','转向比','Steering ratio',' :1'],['edgeRatio','外侧转向比','Off-centre ratio',' :1'],['turns','方向盘圈数','Lock-to-lock turns',''],['diameterM','转弯直径','Turning diameter',' m'],['casterDeg','主销后倾角','Caster','°'],['mechanicalTrailMm','机械拖距','Mechanical trail',' mm'],['pneumaticTrailMm','气动拖距','Pneumatic trail',' mm'],['toeFrontDeg','前束（前轴总计）','Front total toe','°'],['toeRearDeg','前束（后轴总计）','Rear total toe','°'],['camberFrontDeg','前轮外倾角','Front camber','°'],['camberRearDeg','后轮外倾角','Rear camber','°'],['assist','助力类型','Power assistance',''],['yawKgM2','横摆惯量','Yaw inertia',' kg·m²'],['frontNPerRad','前轴侧偏刚度','Front cornering stiffness',' N/rad'],['rearNPerRad','后轴侧偏刚度','Rear cornering stiffness',' N/rad'],['shaftDampingNms','转向轴阻尼','Steering shaft damping',' N·m·s/rad'],['lockDeg','等效最大转角','Equivalent lock','°']];
+  fields.push(['innerDeg','内轮极限角','Inner wheel lock','°'],['outerDeg','外轮极限角','Outer wheel lock','°']);
+  const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return fields.map(([key,cn,en,unit])=>{
+    const source=record.sources.findLast(s=>Object.hasOwn(s,key));
+    const value=source?source[key]:record.estimated[key];
+    if(value==null)return '';
+    const provenance=source?`<a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.scope)}</a> · ${zh?'来源参考，车型匹配待核':'Source reference, fitment unverified'}`:(zh?'出厂估算，可信程度较低':'Factory estimate, low confidence');
+    return row(escape(zh?cn:en),escape(typeof value==='number'?Number(value.toFixed(2)):value)+unit+'<br><small>'+provenance+'</small>');
+  }).join('');
+}
 function carDetailParamsHTML(tt){
   const sp=CAR_SPECS[tt],pk=specPeaks(sp),win=tyreWindow(setupOf(tt).psi,tt);
   const rim=game.simulation.rimDesigns[game.simulation.wheelFace(sp,0)];
@@ -144,6 +159,7 @@ function carDetailParamsHTML(tt){
     row(t('wheel.stockTyres'),[0,1].map(i=>factoryWheel(sp,i).size).join(' · ')),
     row(t('carSpec.tyreWidth'),tyreWidthMm(tt,'F')+' / '+tyreWidthMm(tt,'R')+' mm'),
     row(t('garage.spec.tyreWindowCur'),(win.C-win.W/2).toFixed(0)+' – '+(win.C+win.W/2).toFixed(0)+' ℃'),
+    sp.bike?'':steeringSourceRows(sp,row),
   ].join('');
 }
 // 外观子菜单：车漆显示逐车原厂目录；其他部位保留原厂块 + 通用预设 + 自定义。

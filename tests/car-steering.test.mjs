@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {GameContext} from '../src/js/application/runtime.mjs';
 import {steeringRecords} from '../src/js/simulation/vehicle-dynamics/steering-records.mjs';
-import {steeringRack,rackTravel,rackSlip,aligningMoment,freeRack} from '../src/js/simulation/vehicle-dynamics/car-steering.mjs';
+import {steeringRack,rackTravel,rackSlip,aligningMoment,freeRack,currentSteering} from '../src/js/simulation/vehicle-dynamics/car-steering.mjs';
 
 test('steering records preserve provenance and load independently for every car and variant',()=>{
   const root=new URL('../reference/blueprints/',import.meta.url);
@@ -64,6 +64,19 @@ test('progressive racks accelerate off centre and preserve both stops',()=>{
     assert.equal(rackTravel(rack,.5*direction),direction*rackTravel(rack,.5));
   }
   assert.equal(rackTravel(steeringRack(steeringRecords.gr86),.5),.5);
+});
+
+test('changes to mass and tyre width update estimates while preserving sourced geometry',()=>{
+  const sim=new GameContext().simulation,sp=sim.CAR_SPECS.e90;
+  const [front,rear]=sp.tyreW,stock=currentSteering(sp,front,rear);
+  const light=currentSteering({...sp,mass:sp.mass*.9},front,rear);
+  assert.ok(light.yawKgM2<stock.yawKgM2);
+  assert.ok(light.frontNPerRad<stock.frontNPerRad);
+  assert.equal(light.mechanicalTrailMm,stock.mechanicalTrailMm);
+  const wider=currentSteering(sp,front+20,rear);
+  assert.ok(wider.frontNPerRad>stock.frontNPerRad);
+  assert.equal(wider.rearNPerRad,stock.rearNPerRad);
+  assert.equal(currentSteering(sp,front,rear),stock);
 });
 
 test('self-aligning moment depends on contact, combined slip, caster trail and damping',()=>{

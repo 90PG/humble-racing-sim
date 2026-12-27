@@ -1,4 +1,4 @@
-import {rackTravel,rackSlip,aligningMoment,freeRack} from './car-steering.mjs';
+import {rackTravel,rackSlip,aligningMoment,freeRack,currentSteering} from './car-steering.mjs';
 import {alignmentSlip,bushPreload,camberSlip,wheelLean} from './suspension-assembly.mjs';
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
 import {stepMountainBike} from './mountain-bike-motion.mjs';
@@ -7,7 +7,7 @@ import {trackTrailer} from './articulation.mjs';
 import { CAR_SHAPES } from './body-shapes.mjs';
 import { qMul, qYawA, qRot, v3Dot, v3Norm, v3Cross, v3Add, qRotInv, qInteg, v3Len, v3Scale, rbAttitude } from '../physics-world/rigid-body.mjs';
 
-export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthFac, TIRE_PEAK, tireGrip, REF_MASS, stepPowertrain, tyreAvgFac, tyreGripFac, TYRE_AMBIENT, tyreFac, tireShape, TYRE_SLIDE_W, tireStiffness, tyreStep }){
+export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthFac, tyreWidthMm, TIRE_PEAK, tireGrip, REF_MASS, stepPowertrain, tyreAvgFac, tyreGripFac, TYRE_AMBIENT, tyreFac, tireShape, TYRE_SLIDE_W, tireStiffness, tyreStep }){
   const { SURFACE_PARAMS, settings } = context;
   function vehicleWheels(sp,surfaceAt){
     const front=sp.wheelbase*(1-sp.wdF),rear=-sp.wheelbase*sp.wdF;
@@ -251,7 +251,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const weather=tyreOpt?null:context.weather;
     const windX=weather?.windX||0,windZ=weather?.windZ||0;
     // 路轮角在固定子步内响应。改变路面或车速时，满舵目标可以变，当前轮角仍连续。
-    const rack=manual&&!sp.bike?sp.steering:null;
+    const rack=manual&&!sp.bike?currentSteering(sp,tyreWidthMm(sp.id,'F'),tyreWidthMm(sp.id,'R')):null;
     const referenceYaw=(wb*wb+sp.tw*sp.tw)*.15*sp.mass;
     if(!sp.bike)rb.I[1]=rack?rack.yawKgM2:referenceYaw;
     const yawScale=rack?rack.yawKgM2/referenceYaw:1;

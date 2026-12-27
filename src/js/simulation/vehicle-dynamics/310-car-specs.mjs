@@ -27,9 +27,11 @@ export function createPowertrain(context){
     }
     if(!v.bike){
       sp.steering=steeringRack(steeringRecords[id]);
+      sp.steeringRecord=steeringRecords[id];
       sp.maxSteer=sp.steering.lockRad;
     }
     applyFactoryWheels(sp);
+    if(!v.bike)sp.steeringFactory={mass:sp.mass,wdF:sp.wdF,wheelbase:sp.wheelbase,tw:sp.tw,bodyLength:sp.bodyLength,wheelR:sp.wheelR,tyreW:[...sp.tyreW]};
     // Missing alignment angles are neutral simulation defaults, in degrees.
     for(const key of ['toeF','toeR','camF','camR','casterF','camGainF','camGainR'])sp[key]??=0;
   }

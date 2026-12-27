@@ -10,6 +10,27 @@ export function steeringRack({sources,estimated,control}){
   return rack;
 }
 
+// Preserve sourced values and update estimates when the car is modified.
+export function currentSteering(sp,frontMm,rearMm){
+  const b=sp.steeringFactory,r=sp.steering,record=sp.steeringRecord;
+  if(!b||!record)return r;
+  const frontRadius=sp.wheelFit?.axles?.[0]?.rolling??sp.wheelR;
+  const values=[sp.mass,sp.wdF,sp.wheelbase,sp.tw,sp.bodyLength,frontRadius,frontMm,rearMm];
+  const stock=[b.mass,b.wdF,b.wheelbase,b.tw,b.bodyLength,b.wheelR,...b.tyreW];
+  if(values.every((v,i)=>v===stock[i]))return r;
+  const out={...r},has=k=>Object.hasOwn(record.estimated,k);
+  const f=sp.wdF,old=b.wdF,m=sp.mass;
+  const inertia=x=>x.mass*(.85*.15*(x.wheelbase**2+x.tw**2)+.15*(x.bodyLength**2+(x.tw+.2)**2)/12);
+  if(has('yawKgM2'))out.yawKgM2=r.yawKgM2*inertia(sp)/inertia(b);
+  const stiffness=(mass,share,width)=>{const load=mass*9.81*share;return load*clamp((width/225*7200/load)**.12,.93,1.06)};
+  if(has('frontNPerRad'))out.frontNPerRad=r.frontNPerRad*stiffness(m,f,frontMm)/stiffness(b.mass,old,b.tyreW[0]);
+  if(has('rearNPerRad'))out.rearNPerRad=r.rearNPerRad*stiffness(m,1-f,rearMm)/stiffness(b.mass,1-old,b.tyreW[1]);
+  if(has('mechanicalTrailMm'))out.mechanicalTrailMm=r.mechanicalTrailMm*frontRadius/b.wheelR;
+  if(has('pneumaticTrailMm'))out.pneumaticTrailMm=clamp(r.pneumaticTrailMm*(m*f/frontMm)/(b.mass*old/b.tyreW[0]),12,42);
+  if(has('shaftDampingNms'))out.shaftDampingNms=r.shaftDampingNms*(m*f/(b.mass*old))**.85;
+  return out;
+}
+
 // Variable racks interpolate inverse ratio over handwheel travel. Normalise
 // by the integral at full lock so the measured turning circle takes priority.
 export function rackTravel(rack,input){
