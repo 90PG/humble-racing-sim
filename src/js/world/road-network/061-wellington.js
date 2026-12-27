@@ -27,7 +27,7 @@ CITY_API.wellington=makeCityApi({
   nationOverlay:{
     nation:'nz',region:'wellington',
     shops:WELLINGTON_SHOPS,
-    campus:{n:'Victoria University of Wellington',x:-609,z:323,blocks:WELLINGTON_CAMPUS.map(row=>row[6]).concat(WELLINGTON_MARAE.concat(WELLINGTON_KELBURN).flatMap(m=>m.blocks||[]))},
+    campus:{n:'Victoria University of Wellington',x:-609,z:323,blocks:WELLINGTON_CAMPUS.map(row=>row[6]).concat(WELLINGTON_MARAE.concat(WELLINGTON_KELBURN).flatMap(m=>m.detailBlocks||m.blocks||[]))},
     // import-wellington.py 使用 EPSG:32660 的真北距。063-imagery 的负北距是
     // Web Mercator 逆算专用值（真北距减 10,000,000），不能直接拿来做 UTM 转换。
     utm:{zone:60,south:true,easting:313781.0698224985,northing:5427052.795877879},

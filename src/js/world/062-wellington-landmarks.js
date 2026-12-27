@@ -2039,6 +2039,86 @@ const WELLINGTON_CAMPUS=[
   [984807659,"Cotton Building",-635,414,5,"campus",[-635,414],[2.3,-30.9,7,-43.5,11.7,-41.6,11.9,-42.2,11.4,-42.4,12.5,-45.3,20.3,-42.3,19.1,-39.4,18.5,-39.7,18.3,-39.1,23.2,-37.1,23.9,-36.9,13.3,-10.7,14.9,-9.9,13.7,-7.3,12.2,-8,-0.6,24.2,0,24.4,0.4,25.3,-0.2,27,-1.1,27.5,-1.8,27.3,-9.7,47.2,-18.7,43.6,-26.4,40.5,-18.7,20.7,-17.4,17.6,-4.4,-14.3,-3.5,-16.6]],
   [1159101734,"Rutherford House",232,-854,3,"glass",[232,-855],[5.5,-42,17.9,-33,18.9,-34.1,30.3,-26,29.4,-24.6,30.3,-24,26.2,-14.4,22.1,-4.7,8.7,22.6,6,20.7,-6.1,50.5,-17,35.6,-20.1,31.3,-23.1,33.5,-49.8,-2.9,-49.6,-3,-51.5,-5.5,-37.9,-15.5,-38.3,-16,-35.1,-18.4,-20.5,-29.2,-17.7,-27.4,-7.4,-35.3,-5.8,-37.4,-5.2,-37,-3.5,-38.2]],
 ];
+// West bank above the mini-roundabout. Local NZ detail outlines, LINZ
+// Wellington City 2025 DEM/DSM centre samples (NZVD2016) and Esri World
+// Imagery z19. Only the four timber units have street-level photo coverage
+// here (July 2026). Other wall finishes and window layouts are approximate.
+// x, z, ground, ridge, roof tint, footprint relative to centre
+const KELBURN_HOUSES=[
+  [-763,302,114.5,120.9,0x92918b,[-10.2,-7.5,-12.8,2.7,2.3,6.6,2,7.8,9.2,9.7,11.1,2,8.2,1.2,9,-1.7,6.2,-2.4,6.8,-5.1,0.3,-6.8,0.4,-7.3,-5.8,-8.9,-5.6,-9.7,-10,-10.8,-10.7,-7.6]],
+  [-770,316,118.9,128.1,0x658277,[-5.1,-6.1,-6.6,-0.2,-6.5,3.2,4,6.3,5.2,1.6,4.3,1.4,4.7,-0.1,7.8,-1.1,7.2,-2.2]],
+  [-750,324,114.8,122.7,0x50493f,[3.5,4.6,-4.9,3.15,-4.6,1.8,-5.8,1.7,-5.3,-1.2,-4.3,-1,-3.9,-3.7,5.7,-2.8,5.3,0,4.2,-0.1]],
+  [-750,332,113.7,121.8,0x50493f,[3.5,4.6,3.9,1.3,4.6,1.4,5.1,-1.5,4.4,-1.5,4.6,-3.2,-4.2,-4.73,-5.5,3.05]],
+  [-768,335,121.1,127.2,0xdededa,[4.6,10.9,9,-3.3,8.2,-3.5,9.7,-8.6,-2.4,-12.8,-3,-10.7,-5.4,-11.1,-7.6,-4.3,-5.5,-3.6,-8.5,8.8,-6.5,9.6,-4.7,8.6,-3.5,8.9,-3.9,10,-2.5,10.6,-1.9,8.9,-1.1,9.2,-1.5,10.1,0,10.5,-0.3,11.7,3.3,12.9]],
+  [-750,340,112.2,120.3,0x50493f,[3.4,4.59,5.1,-1.9,4.3,-1.9,4.5,-3.22,-4.4,-4.76,-5.7,3.01]],
+  [-750,348,110.5,119.3,0x50493f,[4.6,-3.2,-4.2,-4.73,-5.6,2.1,0.8,3.2,0.6,4.1,3.8,4.8]],
+  [-769,362,115.4,123.8,0x67717a,[-11.3,2.5,-2.8,4.9,-2.5,5.5,7.2,7.4,9.2,3.6,8.4,2.3,7.2,1.9,8.7,-2,6.8,-4.6,5.2,-3.6,-2.9,-6.6,-3.1,-5.8,-8.5,-7]],
+  [-755,381,110.8,120.3,0x92999b,[4.1,7,-9.1,3.6,-7.5,-2.9,-5.3,-2.3,-4.2,-6.7,-3,-6.5,-2.8,-7,0.5,-6.2,0.3,-5.5,6,-4.7,5.8,-4.1,8.6,-3,6.1,6.7,4.4,6.2]],
+  [-761,394,116.7,122.4,0x504d50,[10,-2,7.7,7,-8.2,2.8,-7.5,0.1,-8.7,-0.2,-8.3,-2,-9.4,-2.2,-8.2,-6.6]],
+  [-762,405,118.7,124.5,0x514e51,[-7.4,-6.8,9.8,-2.5,7.7,6.3,-7.5,2.7,-6.9,-0.1,-8.8,-0.6,-8.5,-2,-9.7,-2.3,-9,-4.8,-7.9,-4.5]],
+  [-774,412,121.2,128.5,0x708974,[-9.4,3.7,4.9,7.4,5.9,3.7,6.9,3.8,7.4,1.8,6.1,1.4,7.2,-2.7,-5.8,-6.5,-6.7,-2.9,-7.7,-3.2]],
+  [-774,426,117.3,125.9,0xe0e5e5,[-4.1,-5.8,-5.4,-1.2,-7.6,-1.7,-8.8,3.1,3.4,6.5,3.7,5.4,4.6,5.8,5,3.1,8,3.8,9.5,-2.5]],
+  [-774,439,117.8,126.8,0xb48970,[-3.5,-6.4,3.1,-4.7,5,-5.7,7.1,-3.2,3.4,8.5,-8.3,5.1,-6.2,-2.8,-4.5,-2.8]],
+  [-777,453,120.8,127.8,0xdcdedb,[-5.7,-6.7,2.9,-4.2,5,-5.5,6.8,-2.1,5.1,3.1,6,3.3,4.5,8.5,-9,4.9]],
+  [-779,468,122.1,129.3,0xba8057,[-5.6,-7.1,6.9,-4.1,5.1,4.7,0.8,3.8,-0.5,5.4,-8.1,3.5]]
+];
+function kelburnHouse([x,z,ground,ridge,roof,coords]){
+  const terrace=x===-750;
+  const plan=[];
+  for(let i=0;i<coords.length;i+=2)plan.push([coords[i],coords[i+1]]);
+  const height=ridge-ground;
+  const rise=terrace?2.05:Math.min(2.4,height*.27);
+  const eave=height-rise,levels=terrace?2:Math.max(1,Math.round(eave/3));
+  return {n:'Kelburn hillside · '+x+','+z,x,z,datumY:ground,
+    // The middle unit exists only in the national detail pack.
+    blocks:terrace&&z===332?[]:[[x,z]],detailBlocks:[[x,z]],model(add){
+      wellingtonFootprint(add,plan,-7,0,terrace?0x553c32:0x85817a);
+      wellingtonFootprint(add,plan,0,eave,terrace?0x624434:0xcac4b6);
+      wellingtonGable(plan,eave,add,roof,rise,terrace?[.985,.172]:null);
+      const winding=T.ShapeUtils.isClockWise(plan.map(p=>new T.Vector2(...p)));
+      for(let i=0;i<plan.length;i++){
+        let a=plan[i],b=plan[(i+1)%plan.length];
+        if(!winding)[a,b]=[b,a];
+        const dx=b[0]-a[0],dz=b[1]-a[1],w=Math.hypot(dx,dz);
+        if(w<2.7)continue;
+        const {slab}=stoutFront(add,Math.atan2(-dz,dx),...a);
+        if(terrace&&Math.abs(dz/w)<.5)continue;
+        slab(w/2,eave-.08,.07,w,.16,.22,terrace?0xb3a289:0xe0ded3);
+        if(terrace&&dz/w>-.75)continue;
+        const bays=terrace?Math.max(1,Math.round(w/3.8)):Math.round(w/3.3);
+        for(let k=0;k<bays;k++){
+          const u=w*(k+.5)/bays,pane=w/bays*(terrace?.81:.52);
+          for(let j=0;j<levels;j++){
+            const y=(j+.55)*eave/levels,h=eave/levels*(terrace?.7:.51);
+            const depth=terrace&&j===1?.42:.08;
+            slab(u,y,depth/2,pane+.19,h+.2,depth,terrace?0x402d24:0xeee9dc);
+            slab(u,y,depth+.025,pane,h,.06,terrace?0x485354:0x465762);
+            slab(u,y,depth+.07,.07,h,.07,terrace?0x302a27:0xe1ded2);
+            if(terrace){
+              slab(u,y-.4,depth+.08,pane,.065,.06,0x292727);
+              slab(u,y-h/2-.17,depth/2,pane+.33,.15,depth+.34,0x422c22);
+            }
+          }
+        }
+      }
+    }};
+}
+
+// Retaining wall and paired roller doors on the upper approach. Leave the
+// southern driveway open. The road falls about one metre toward the island.
+function kelburnBank(add,box){
+  const brick=0x9b5d47;
+  for(const [z,len,h] of [[-11,10,3.1],[-2,8,2.8],[4,4,2.6],[14,4,2.45]]){
+    box(-.38,h/2-1,z,.76,h+2,len,brick);
+    box(-.38,h+.05,z,.84,.1,len,0x8a8174);
+  }
+  for(const z of [7.5,10.5]){
+    box(-2.5,.48,z,5,4,3,0x827970);
+    box(.02,1.04,z,.09,2.14,2.67,z<9?0x635e59:0xaaa9a2);
+    for(let i=1;i<12;i++)box(.08,i*.17,z,.05,.025,2.65,0x514e4a);
+  }
+}
+
 // Kelburn Parade, local city pack centres and axes. The overbridge and
 // shelter must also mask the solid extrusions in both streamed packs.
 const WELLINGTON_KELBURN=[
@@ -2076,12 +2156,14 @@ const WELLINGTON_KELBURN=[
       box(2.25,.83,z,.12,.65,3,0x896348);
       for(const end of [-1,1])box(2,.15,z+end,.35,.64,.12,0x354247);
     }
-  }}
+  }},
+  ...KELBURN_HOUSES.map(kelburnHouse),
+  {n:'Kelburn hillside · garage bank',x:-740.5,z:334,datumY:104.5,model:kelburnBank}
 ];
 
 // Fold the triangulated footprint along a ridge parallel to the longest
 // wall. Split crossing triangles so recessed wings keep their actual outline.
-function wellingtonGable(points,top,add,tint){
+function wellingtonGable(points,top,add,tint,ridgeRise,axis){
   let longest=0,nx,nz;
   function edges(poly,visit){
     poly.forEach((p,i)=>visit(p,poly[(i+1)%poly.length]));
@@ -2090,9 +2172,10 @@ function wellingtonGable(points,top,add,tint){
     const len=Math.hypot(c-a,d-b);
     if(len>longest){longest=len;nx=(d-b)/len;nz=(a-c)/len}
   });
+  if(axis)[nx,nz]=axis;
   const across=([x,z])=>x*nx+z*nz;
   const values=points.map(across),lo=Math.min(...values),hi=Math.max(...values);
-  const rise=Math.min(2.6,(hi-lo)*.22),mid=(lo+hi)/2;
+  const rise=ridgeRise??Math.min(2.6,(hi-lo)*.22),mid=(lo+hi)/2;
   const offset=p=>across(p)-mid;
   const roof=p=>[p[0],top+rise*(1-2*Math.abs(offset(p))/(hi-lo)),p[1]];
   const pos=[];

@@ -6,9 +6,9 @@ import proj4 from 'proj4';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
 const T=new Function('window',read('src/vendor/three.js')+';return window.THREE')({});
-const {build,rows,interchange,render}=new Function('T','asset',read('src/js/world/170-props-kit.js')+'\n'+
+const {build,rows,interchange,render,kelburn}=new Function('T','asset',read('src/js/world/170-props-kit.js')+'\n'+
   read('src/js/world/062-wellington-landmarks.js')+
-  ';return {build:buildWellingtonCampus,rows:WELLINGTON_CAMPUS,render:buildWellingtonLandmarks,interchange:WELLINGTON_SHOPS.find(s=>s.n==="Lambton Interchange")}')(T,(_,make)=>make());
+  ';return {kelburn:WELLINGTON_KELBURN,build:buildWellingtonCampus,rows:WELLINGTON_CAMPUS,render:buildWellingtonLandmarks,interchange:WELLINGTON_SHOPS.find(s=>s.n==="Lambton Interchange")}')(T,(_,make)=>make());
 
 test('Victoria campus meshes have finite facades, downhill footings and separate podiums',()=>{
   const root=new T.Group();
@@ -49,6 +49,13 @@ test('Each campus mask matches both the city pack and the detailed NZ footprint'
   const detail=Object.values(JSON.parse(gunzipSync(read('maps/nz-detail-wellington.gz'))).tiles).flatMap(t=>t[0]);
   const projection=proj4('+proj=utm +zone=60 +south +datum=WGS84',
     '+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m');
+  for(const mark of kelburn.filter(m=>m.detailBlocks)){
+    for(const [x,z] of mark.detailBlocks){
+      const [east,north]=projection.forward([313781.06982+x,5427052.79588-z]);
+      assert.equal(detail.filter(([u,v])=>Math.abs(u-east)<1.6&&Math.abs(v+north)<1.6).length,1,mark.n);
+      assert.equal(city.filter(([u,v])=>Math.abs(u-x)<1.6&&Math.abs(v-z)<1.6).length,mark.blocks.length,mark.n);
+    }
+  }
   const masks=rows.map(([,name,,,,,point])=>[name,point]);
   for(const point of interchange.blocks)masks.push([interchange.n,point]);
   for(const [name,[x,z]] of masks){
@@ -99,6 +106,14 @@ test('Kelburn has pitched roofs, clear road space below the bridge and an open s
   const root=new T.Group();
   render({root,campus:true,toWorld:(x,z)=>({x,z,yaw:0}),terrain:()=>0});
   root.updateMatrixWorld(true);
+  const houses=marks.filter(m=>m.detailBlocks);
+  assert.equal(houses.length,16);
+  const peaks=houses.filter(m=>m.x===-750).map(m=>{
+    const bounds=new T.Box3().setFromObject(root.getObjectByName(m.n));
+    assert.ok(bounds.max.x< -743);
+    return Math.round(bounds.max.y*10);
+  });
+  assert.deepEqual(peaks,[1227,1218,1203,1193]);
   const [bridge,,shelter]=marks.map(m=>root.getObjectByName(m.n));
   assert.ok(new T.Box3().setFromObject(bridge).min.y>5.5);
   const ray=new T.Raycaster(shelter.position.clone(),new T.Vector3(0,1,0));
