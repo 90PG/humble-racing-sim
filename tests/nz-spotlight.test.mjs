@@ -475,3 +475,22 @@ test('Willis retail replaces three parcels with the optician north of the recess
   assert.ok(at('ANZ').z<at('Spark').z);
   assert.ok(store.geometry.attributes.position.array.every(Number.isFinite));
 });
+
+test('Willis west frontage replaces nine distinct parcels through the Majestic tower',()=>{
+  const west=shops.filter(s=>/Macarthy Buildings|Metro and Press Hall|Majestic Centre · 100 Willis/.test(s.n));
+  assert.equal(west.length,3);
+  const blocks=JSON.parse(gunzipSync(read('data/wellington.gz'))).buildings;
+  const masks=west.flatMap(s=>s.blocks);
+  assert.equal(new Set(masks.map(String)).size,9);
+  for(const [x,z] of masks)assert.ok(blocks.some(([a,b])=>a===x&&b===z));
+  const root=new T.Group();
+  build({root,shops:west,terrain:()=>3});
+  for(const s of west){
+    const mesh=root.getObjectByName(s.n);
+    assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+    mesh.geometry.computeBoundingBox();
+    const bounds=mesh.geometry.boundingBox;
+    assert.ok(bounds.max.z<0,s.n);
+    if(s.n.startsWith('Majestic'))assert.ok(bounds.max.y>110);
+  }
+});

@@ -3424,6 +3424,245 @@ function wellingtonWillisRetail(add,box){
   box(-17,3,-6.87,.15,.94,1.33,ink);
 }
 
+// West side only. Distances run south from the bank junction, with negative
+// offsets west of the street. Keep shop signs and geometry in the same frame.
+function wellingtonWillisWest(){
+  const dark=0x212935,metal=0xa3b0b4,white=0xe6e2d6,glass=0x486779,stone=0xb7b1a3;
+  const granite=0x895951,bronze=0x55403a;
+  function block(n,origin,blocks,datumY,build){
+    const signs=[];
+    const label=(text,s,z,w,h,y=3.04,ink=0xfff3db,paint)=>signs.push({text,x:origin-s,y,z,w,h,ink,paint});
+    // Labels must exist before geometry cache lookup.
+    const model=(add,box)=>{
+      const B=(s,y,z,w,h,d,col)=>box(origin-s,y,z,w,h,d,col);
+      const wall=(l,r,back,front,h,c)=>B((l+r)/2,h/2-1,(back+front)/2,r-l,h+2,front-back,c);
+      const slab=(ring,h,c)=>wellingtonFootprint(add,ring.map(([s,z])=>[origin-s,z]),-2,h,c);
+      function shop(l,r,z,fascia,shade,count,depth=2.3){
+        const w=r-l,p=w/count;
+        B(l+w/2,1.41,z,w,3.24,.18,dark);
+        for(let i=0;i<count;i++){
+          const s=l+p*(i+.5),door=i===Math.floor(count/2);
+          B(s,1.38,z+.11,p-.12,2.72,.1,door?glass:shade);
+          B(s,2.55,z+.19,p*.76,.046,.05,white);
+          if(door){
+            B(s,1.36,z+.2,.07,2.7,.06,dark);
+            B(s+.16,1.13,z+.26,.05,.63,.06,metal);
+          }else{
+            B(s,.35,z+.19,p-.19,.63,.08,fascia);
+            B(s,.97,z+.21,p*.48,.56,.08,i%2?bronze:stone);
+          }
+        }
+        B(l+w/2,3.02,z+.14,w,.6,.31,fascia);
+        B(l+w/2,3.49,z+depth/2,w,.15,depth,fascia);
+      }
+      function window(s,y,z,w,h,frame){
+        B(s,y,z,w,h,.13,dark);
+        B(s,y,z+.07,w-.16,h-.16,.08,glass);
+        B(s,y,z+.14,.07,h,.08,frame);
+        B(s,y+h*.2,z+.14,w,.08,.09,frame);
+        B(s,y-h/2,z+.18,w+.24,.12,.32,frame);
+      }
+      build({B,wall,slab,shop,window,add,origin});
+    };
+    return {item:{n,x:-.361*origin,z:.9317*origin,yaw:68.85,blocks,datumY,model,signs},label};
+  }
+
+  const central=block('Willis Central · Macarthy Buildings',130,
+    [[-94,82],[-54,112],[-70,120],[-76,136]],2.29,({B,wall,shop,window})=>{
+    // Rear office bar, glass return and recessed modern wall behind the retained facade.
+    wall(91,127,-107,-36,37.8,glass);
+    wall(97.4,131.5,-36,-11.4,37.8,0x537589);
+    wall(97.4,116.9,-11.4,-8.2,37.8,0x588092);
+    for(const [l,r,z] of [[97.4,116.9,-8.15],[116.9,131.5,-11.35],[91,97.4,-35.95]]){
+      for(let i=0;i<=8;i++)B(l+(r-l)*i/8,20.6,z,.11,34.6,.19,metal);
+      for(let i=1;i<=10;i++)B((l+r)/2,3.5+i*3.42,z,r-l,.13,.17,dark);
+    }
+    for(let i=0;i<10;i++)for(const s of [90.97,127.04])B(s,5.2+i*3.43,-71.5,.18,.68,71,metal);
+    B(109,38.8,-68,20,2,27,metal);
+    shop(97.4,108,-8.09,dark,0x998069,5);
+    shop(108,116.9,-8.09,bronze,0xaa8563,4);
+    for(let i=0;i<10;i++)B(98+i*2,3.66,-6.89,.105,.18,2.62,metal);
+    B(107.1,3.67,-6.9,19.5,.07,2.51,0x7495a5);
+    wall(117,131.6,-11.4,-8.1,12.2,stone);
+    shop(117,131.6,-8,bronze,0x85664e,8);
+    for(const y of [4,7.8,11.58,12.16])B(124.3,y,-7.87,15,.23,.65,white);
+    for(const y of [5.93,9.68])for(let i=0;i<5;i++){
+      const s=118.57+2.87*i;
+      window(s,y,-7.98,1.94,2.64,bronze);
+      B(s,y+1.42,-7.82,2.25,.23,.42,white);
+      B(s,y+1.35,-7.57,.35,.52,.17,stone);
+    }
+    for(let i=0;i<=5;i++){
+      const s=117.12+2.87*i;
+      B(s,7.9,-7.88,.34,7.74,.39,white);
+      B(s,11.34,-7.74,.61,.34,.53,stone);
+    }
+    for(const s of [118.5,130.1]){
+      B(s,12.62,-7.99,3,.85,.49,stone);
+      B(s,13.07,-7.99,3.32,.18,.58,white);
+    }
+    wall(131.6,142,-35,-8.12,18.9,0x5d5145);
+    shop(131.6,142,-8,0x234888,0x66828b,5);
+    for(let j=0;j<4;j++)for(let i=0;i<3;i++)window(133.43+i*3.37,5.53+j*3.57,-8,2.46,2.6,stone);
+    // Recessed balconies with horizontal white rail panels over the cafe.
+    wall(142,166,-35,-8.36,20.1,dark);
+    for(let j=0;j<5;j++){
+      const y=5.12+j*3.26;
+      for(let i=0;i<6;i++){
+        const s=144+i*4;
+        if((i+j)%3!==0)window(s,y,-8.21,3.65,2.8,dark);
+        else for(let k=0;k<4;k++)B(s,y-1.32+k*.23,-7.81,3.88,.21,.26,white);
+      }
+      B(154,y+1.56,-8.15,24,.19,.6,metal);
+    }
+    for(const s of [142,150,158,166])B(s,11.52,-8,.22,16.59,.48,metal);
+    shop(142,150,-8,0x233680,0x9eab86,4);
+    shop(150,156,-8,dark,0x9b7049,3);
+    shop(156,166,-8,0x244463,0xb39868,5);
+    for(let i=0;i<12;i++)B(150.22+i*.49,3.36,-6,.11,.11,.11,0xffde94);
+  });
+  central.label('RODD & GUNN',112.4,-7.77,5,.53);
+  central.label('MACARTHY BUILDINGS',124.3,-7.54,8,.48,11.92,bronze,stone);
+  central.label('DANGERFIELD',124,-7.67,5,.49);
+  central.label('MOJO',153,-7.68,2.8,.51);
+  central.label('Shoe Clinic',160.7,-7.68,4.6,.55);
+  central.label('+',146,-7.68,.75,.6,3,0x92dd59);
+
+  const mercer=block('Willis Street · Metro and Press Hall',195,
+    [[-111,128],[-92,175],[-95,183],[-99,194]],2.46,({B,wall,slab,shop,window})=>{
+    slab([[127,-106],[166,-106],[166,-78],[191.5,-78],[191.5,-8.56],[166,-8.56],[166,-35],[131.6,-35],[131.6,-38],[127,-38]],12.6,dark);
+    for(let i=0;i<5;i++){
+      const s=168.55+5.1*i;
+      B(s,8.42,-8.47,4.91,7.53,.18,glass);
+      for(let j=0;j<22;j++)B(s,5.06+j*.32,-8.23,4.85,.14,.36,metal);
+    }
+    B(178.75,4.07,-8.28,25.5,1.22,.56,0x858c91);
+    shop(166,186.5,-8.25,0x565b60,0xaca38a,10);
+    shop(186.5,191.5,-8.25,dark,0x896552,3);
+    wall(191.5,201.4,-36,-8.26,11.7,0xd7d2b6);
+    shop(191.5,201.4,-8.16,white,0x514c43,5);
+    for(const s of [194,198.91])for(const y of [5.87,9.38])window(s,y,-8.14,3.35,2.51,white);
+    for(const y of [4.1,11.51])B(196.45,y,-8.05,10.13,.2,.61,white);
+    // Press Hall link between the two older street fronts.
+    wall(201.4,209.2,-36,-9,7.3,bronze);
+    shop(201.4,209.2,-8.87,bronze,0xac7b55,4);
+    B(205.3,5.51,-8.79,7.69,3.5,.33,0x486370);
+    for(let i=0;i<6;i++)B(201.61+i*1.46,5.5,-8.51,.1,3.5,.16,metal);
+    wall(209.2,225,-36,-8.22,21.9,0xbab4a7);
+    shop(209.2,221,-8.08,0x342c29,0xac8365,6);
+    shop(221,225,-8.08,bronze,dark,2);
+    for(let i=0;i<5;i++){
+      const y=5.65+i*3.53;
+      for(const s of [211.2,215,218.8,223])window(s,y,-8.1,2.82,2.46,dark);
+      B(217.1,y-1.43,-7.9,16,.22,.6,white);
+      for(const s of [209.5,213.13,216.92,220.68]){
+        B(s,y,-7.82,.29,2.93,.43,stone);
+        B(s,y+1.31,-7.77,.64,.24,.56,white);
+      }
+    }
+  });
+  mercer.label('METRO',175,-7.96,6,1,4.06,dark,white);
+  mercer.label('French Barber',189,-7.95,3.45,.48);
+  mercer.label('DIGITAL      NOMAD',196.45,-7.88,8.69,.61,7.6,dark,white);
+  mercer.label('General Pants Co.',215,-7.75,6,.51);
+  mercer.label('Press Hall',223,-7.75,3,.45);
+
+  const majestic=block('Majestic Centre · 100 Willis Street',250,[[-123,220]],3.24,
+    ({B,slab,shop,window,add})=>{
+    slab([[225,-6.6],[244,-6.6],[244,-10],[263,-10],[263,-7],[280,-7],[281,-12],
+      [284,-12],[284,-18],[283,-19],[296,-28],[296,-30],[257,-84],[240,-71],
+      [232,-71],[233,-39],[225,-39]],14.2,granite);
+    shop(225,233,-6.48,bronze,0xbc7952,4);
+    shop(233,244,-6.48,0xbc2026,0xd5c08c,5);
+    shop(263,280,-6.91,dark,0x84533d,8);
+    for(const [a,b,z] of [[225,244,-6.51],[263,280,-6.95]]){
+      B((a+b)/2,3.75,z+1.15,b-a,.33,2.4,metal);
+      for(const y of [6.04,9.19,12.34])for(let i=0;i<5;i++)
+        window(a+(b-a)*(i+.5)/5,y,z,2.77,2.34,bronze);
+    }
+    // Recessed lobby and barrel-vaulted glass roof projecting towards Bond.
+    B(253.5,9.4,-9.86,19,19.5,.36,glass);
+    for(let j=0;j<=8;j++)B(244.5+j*2.25,9.4,-9.58,.11,18.8,.25,metal);
+    for(let j=0;j<=9;j++)B(253.5,1.9*j+.7,-9.49,18.5,.1,.24,metal);
+    for(const s of [245,262])B(s,9.52,-7.7,1.56,20.3,5.1,granite);
+    B(253.5,18.92,-7.7,18.6,1.6,5.1,granite);
+    B(253.5,4.48,-7.2,16,.52,5.7,bronze);
+    for(let j=0;j<4;j++){
+      const s=248.4+j*3.4;
+      B(s,2,-9.15,3.31,4,.41,dark);
+      for(const u of [-.76,.76])B(s+u,1.85,-8.9,1.41,3.67,.14,0x826e5b);
+    }
+    // Glazed end walls follow the same arc as the roof panels.
+    const end=new T.Shape();
+    end.moveTo(-11.74,14.1);
+    end.lineTo(11.74,14.1);
+    for(let j=8;j>=-8;j--){
+      const a=j*.067;
+      end.lineTo(21.9*Math.sin(a),1.8+21.9*Math.cos(a));
+    }
+    end.closePath();
+    for(const z of [-10.1,-29])add(new T.ShapeGeometry(end),glass,-3.5,0,z);
+    for(const s of [241.8,265.2]){
+      B(s,17.25,-17.9,.24,6.3,22.4,glass);
+      for(let k=0;k<7;k++)B(s,17.25,-7-3.25*k,.36,6.4,.17,metal);
+    }
+    for(let j=-5;j<=5;j++){
+      const h=Math.sqrt(21.9**2-(2.1*j)**2)+1.8-19.5;
+      B(253.5+j*2.1,19.5+h/2,-9.98,.1,h,.16,metal);
+    }
+    for(let j=-8;j<=8;j++){
+      const a=j*.067;
+      const arc=(r,z,d,h,c)=>add(new T.BoxGeometry(r*.0675,h,d).rotateZ(-a),c,
+        -3.5+r*Math.sin(a),1.8+r*Math.cos(a),z);
+      arc(21.9,-16.1,26,.13,0x7192a1);
+      for(let k=0;k<=8;k++)arc(22,-3.1-3.25*k,.16,.19,metal);
+      add(new T.BoxGeometry(.11,.25,26),white,-3.5+22*Math.sin(a),1.8+22*Math.cos(a),-16.1);
+    }
+    // Set-back tower. The southwestern glass bow meets a cylindrical
+    // projecting stair bay on the Bond Street axis.
+    const cx=-1,cz=-54,rose=0x976a60,blue=0x567993;
+    function tower(w,h,y,color,scale=1){
+      const ring=[[w,-11],[w,9],[w-4,16],[1,16]];
+      for(let i=1;i<=12;i++){
+        const a=i*Math.PI/24;
+        ring.push([1-(w+1)*Math.sin(a),-3+19*Math.cos(a)]);
+      }
+      ring.push([-w,-11],[-w+7,-18],[w-7,-18]);
+      wellingtonFootprint(add,ring.map(([x,z])=>[x*scale+cx,z*scale+cz]),y,y+h,color);
+    }
+    tower(18,80,13,blue);
+    tower(15.3,12,93,blue);
+    tower(12,5,105,glass);
+    for(let j=0;j<=25;j++){
+      const y=13.2+j*3.78,w=j<21?18:j<25?15.3:12;
+      tower(w,.78,y,j===13||j===14?dark:rose,1.009);
+
+    }
+    for(let i=0;i<=12;i++){
+      const a=i*Math.PI/24;
+      B(250-cx-1+19.06*Math.sin(a),53,cz-3+19.06*Math.cos(a),.105,80,.16,metal);
+    }
+    for(const [s,z,h] of [[245,-37.87,105],[236,-37.87,92.8],[232.02,-47,92.8],[268.96,-57,92.8],[251,-72,109]]){
+      B(s,(h+13)/2,z,1.12,h-13,1.15,granite);
+    }
+    B(253,61.3,-37.48,6.4,96.6,3.44,granite);
+    const drum=(r,h,y,c)=>add(new T.CylinderGeometry(r,r,h,24),c,-3,y,-35.51);
+    drum(2.16,97,61.5,0x6c90ab);
+    for(let j=0;j<26;j++)drum(2.22,.42,13.4+j*3.78,rose);
+    drum(3.3,1.1,109.5,dark);
+    drum(3.08,4.3,112.1,metal);
+    for(let j=0;j<16;j++){
+      const a=j*Math.PI/8;
+      add(new T.BoxGeometry(.14,4.38,.16),bronze,-3+3.08*Math.sin(a),112.1,-35.51+3.08*Math.cos(a));
+      add(new T.BoxGeometry(.12,.14,5.6).rotateX(-.32).translate(0,0,5.5).rotateY(a),metal,-3,114.9,-35.51);
+    }
+  });
+  majestic.label('sportsfuel',229,-6.15,4,.57);
+  majestic.label('Capital Watch Services',238.5,-6.15,6.3,.56);
+  majestic.label('MAJESTIC CENTRE',253.5,-4.31,7.6,.46,4.47);
+  return [central.item,mercer.item,majestic.item];
+}
+
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Lambton Cable Car Station',x:-81,z:-248.2,yaw:90,entranceZ:11.2,
@@ -3492,6 +3731,7 @@ const WELLINGTON_SHOPS=[
       {text:'SHOPPING ARCADE',x:0,y:2.23,z:.14,w:4.34,h:.49,ink:0x272331},
       {text:'Shop · Stay · Getaway',x:0,y:4.86,z:.35,w:4.36,h:.68}]},
   wellingtonStewartDawson(),wellingtonCustomhouseRow(),
+  ...wellingtonWillisWest(),
   {n:'Willis Street · Oscar Wylee, ANZ and Spark',x:-23.46,z:60.55,yaw:68.85,entranceZ:-6,
     blocks:[[-29,34],[-52,50],[-48,75]],model:wellingtonWillisRetail,signs:[
       {text:'laserclinics',x:28.1,y:3.06,z:-5.61,w:3.57,h:.47},
