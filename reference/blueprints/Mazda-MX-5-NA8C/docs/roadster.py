@@ -13,7 +13,7 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 sys.path[:0] = [str(here), str(root)]
 from blender_shell import Skin, scene_for
-from roadster_panels import X, Y, Z, W, meet, distance, mirror, bridge, opening, lens, export
+from roadster_panels import X, Y, Z, W, plane, meet, distance, mirror, bridge, opening, lens, export
 
 
 def rear_wing(nb):
@@ -32,25 +32,25 @@ def rear_wing(nb):
         waist = half + slope*(station+axle)
         joint, fall = -1640, 0
     else:
-        axle, half, belt, taper = 1132.5, 837.5, 667, .08
-        station, high, crown, slope = -1544, 858, 826, .216
+        axle, half, belt, taper = 1132.5, 837.5, 706, -.165
+        station, high, crown, slope = -1544, 858, 826, .28
         bevel = [(0,0), (.40,.08), (.84,.52), (1,1)]
         foot, sill = 530, 248
         stop = -2003.5 + 69 + (belt-foot)*.158
-        guides = [(0,stop,61), (256,stop,61), (439,stop+30,52),
-                  (553,stop+101,44), (630,stop+157,77)]
-        rakes = [.158,.158,.093,.058,.045]
-        weights = [1,1,1.102,1.094,1.338]
-        # The first 335 mm from the axle taper gently. Tighten the turn
-        # behind the wheel, carrying the lower belt into the lamp panel.
-        waist = half + taper*(belt-706) - 335*.117 + (station+axle+335)*slope
-        joint, fall = -1592, .134
+        guides = [(0,stop,62), (256,stop,62), (439,stop+28,53.5),
+                  (553,stop+96,40), (630,stop+150,71.6)]
+        rakes = [.158,.158,.093,.058,.042]
+        weights = [1,1,1.039,1.069,1.145]
+        # At the back of the arch the widest section is at the shelf
+        # under the lamp. Recede towards the boot lid above that crease.
+        waist = 787 + taper*(belt-foot) + (station+axle+335)*slope
+        joint, fall = -1648, .122
 
     pitch = (high-crown)/(station-stop)
     deck = Y - high*W - pitch*(Z-station*W)
     guides.append((waist+slope*(joint-station), joint, high+pitch*(joint-station)-belt))
     side = X - waist*W - slope*(Z-station*W) - taper*(Y-belt*W)
-    base = np.array([waist+taper*(sill-belt), sill, station])
+
     planes = []
     for a,b,rake,weight in zip(guides, guides[1:], rakes, weights):
         normal = X*(b[1]-a[1]) - Z*(b[0]-a[0])
@@ -84,6 +84,12 @@ def rear_wing(nb):
                      for face,r,cut,surface in zip(planes,depth,cuts,decks)])
     bottom = [meet(face,Y-foot*W,cut) for face,cut in zip(planes,cuts)]
     deck_end = meet(deck,cuts[0],cuts[-1]) if not nb else None
+    if nb:
+        base = np.array([waist+taper*(sill-belt), sill, station])
+    else:
+        # The lower return resumes the door taper below the lamp shelf.
+        side = side+(taper-.08)*(Y-foot*W)
+        base = meet(side,Z-station*W,Y-sill*W)
     return rows, bottom, side, base, deck_end
 
 
@@ -160,9 +166,9 @@ def bumper(nb, seat, side, base):
         scale = [1,1,.95,.94,1.08]
     else:
         rear = -2003.5
-        stations = [(530,31),(478,0),(405,8),(338,49),(265,114)]
-        plan = [(0,0),(153,0),(378,29),(602,104),(674,182),(747,329)]
-        scale = [1,1,1.08,1.28,1.57]
+        stations = [(530,22),(478,0),(405,8),(338,49),(265,114)]
+        plan = [(0,0),(153,0),(378,29),(602,101),(674,182),(747,353)]
+        scale = [1,1,1.08,1.28,1.636]
     planes = []
     for (u,d),(v,e) in zip(plan,plan[1:]):
         planes.append((X-u*W)*((e-d)/(v-u)) + (rear+d)*W - Z)
@@ -267,7 +273,8 @@ def rear_clip(nb):
         skin.paint(*rows[-1][-2:],base,*[r[-1] for r in reversed(apron)])
     else:
         turn = meet(side,Y-405*W,Z-base[2]*W)
-        skin.paint(*rows[-1][-2:],turn,*[r[-1] for r in reversed(apron[:3])])
+        skin.paint(*rows[-1][-2:],seat[-1],seat[-2])
+        skin.paint(seat[-1],turn,*[r[-1] for r in reversed(apron[:3])])
         skin.paint(turn,base,*[r[-1] for r in reversed(apron[2:])])
     for i,(a,b) in enumerate(zip(apron,apron[1:])):
         bridge(skin,a[0],b[0])
@@ -286,7 +293,7 @@ def rear_clip(nb):
 
 
 def na_join(rows, seat, apron, base, deck_end, rear):
-    """Continue the actual rear planes to the arch in both wheelbase-centred shells."""
+    """Intersect the shared NA rear panels with the wheel opening."""
     prev,edge = rows[0][-2:]
     x,h,z = edge
     width,belt,_ = rows[-1][-1]
@@ -297,15 +304,49 @@ def na_join(rows, seat, apron, base, deck_end, rear):
     grade = slope+fall*(x-prev[0])/(z-prev[2])
     def metres(*values):
         return [round(float(v)/1000,8) for v in values]
-    def fit(shift):
-        # Only the rear clip shifts 15 mm on the NA6. Arch and axle stay put.
-        end = z-shift
-        run = -1467.5-end
-        ridge = deck_end[0]+(grade*(-1132.5-end)-(865-deck_end[1]))/fall
-        return dict(deckCrown=metres(ridge,865),sections=[
-            metres(end,h,belt,inset),metres(-1467.5,h+run*slope,belt,inset-run*side)])
-    return dict(na8=fit(0),na6=fit(15),deckEnd=metres(*deck_end[:2]),
-                returnSide=metres(405,width+.08*(base[1]-belt)-base[0]),
+
+    # Shared outer plane of the wheel opening. Its crown follows the
+    # factory tyre in the renderer. The shoulder above and the lamp
+    # shelf behind meet it at one three-way junction.
+    wing = np.array([837.5,706,-1132.5])
+    rake,sweep = .10,.14
+    rim = X - rake*Y - sweep*Z
+    rim -= distance(rim,wing)*W
+    lip = meet(rim,Y-598*W,Z+1294*W)
+
+    run = -1467.5-z
+    ridge = deck_end[0]+(grade*(-1132.5-z)-(865-deck_end[1]))/fall
+    shoulder = np.array([width+run*side,belt,-1467.5])
+    shelf = seat[-1]
+
+    def below(d,y):
+        return np.array([shelf[0]+side*(d-z)+.08*(y-shelf[1]),y,d])
+
+    front = below(z+122,shelf[1])
+    turn = below(shoulder[2],405)
+    bend = below(z,405)
+    foot = base+(-1488.525-z)*(side*X[:3]+Z[:3])
+    upper = plane(wing,shoulder,front)
+    # At the back of the opening the upper return tucks in before
+    # the bumper. Break at the height of the lamp shelf and carry
+    # its edge to the liner without folding the upper panel across it.
+    arc = front+(-1372-front[2])*(.014*X[:3]+Z[:3])
+    lower = plane(lip,arc,front)
+    joint = meet(rim,upper,lower)
+    assert turn[2] < front[2] < arc[2] < joint[2] < lip[2] < wing[2]
+    assert lip[1] < joint[1] < belt
+    # Do not let the highlight reverse at the back of the opening.
+    assert shelf[0] < front[0] < arc[0] < lip[0] < joint[0] < wing[0]
+    anchors = dict(joint=joint,lip=lip,arc=arc,turn=turn,foot=foot,
+                   start=front,shelf=shelf,bend=bend,base=base)
+    quarter = {name:metres(*v) for name,v in anchors.items()}
+    # Keep the traffic signal on the same outer lamp facet as the lens.
+    lamp = plane(rows[-1][-3],rows[-1][-2],seat[-3])
+    signal = meet(lamp,X-640*W,Y-660*W)
+    return dict(deckCrown=metres(ridge,865),deckEnd=metres(*deck_end[:2]),
+                rearIndicator=metres(*signal),
+                quarter=quarter,rimSlope=[rake,sweep],
+                sections=[metres(z,h,belt,inset),metres(-1467.5,h+run*slope,belt,inset-run*side)],
                 rows=[metres(row[0][1],row[0][2]-rear) for row in [*rows,seat,*apron]])
 
 

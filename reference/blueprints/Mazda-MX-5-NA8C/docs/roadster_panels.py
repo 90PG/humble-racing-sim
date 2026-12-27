@@ -4,6 +4,11 @@ import numpy as np
 X,Y,Z,W = np.eye(4)
 
 
+def plane(a,b,c):
+    n = np.cross(np.subtract(b,a),np.subtract(c,a))
+    return np.r_[n,-n@a]
+
+
 def distance(plane,p):
     return plane[:3] @ p + plane[3]
 

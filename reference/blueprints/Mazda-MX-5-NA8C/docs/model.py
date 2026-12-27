@@ -15,7 +15,7 @@ folder = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(folder.parent))
 from blender_shell import End, scene_for, Skin
 sys.path.insert(0, str(folder/'docs'))
-from roadster_panels import X, Y, Z, W, meet, mouth, strip
+from roadster_panels import X, Y, Z, W, plane, meet, mouth, strip
 import numpy as np
 
 scene, refs = scene_for(SimpleNamespace(code='NA', views='1995 open two-door',
@@ -71,31 +71,31 @@ def section(z,h,belt,inset):
                      for u,v in [(0,0),*breaks,(1,1)]])
 
 
-def plane(a,b,c):
-    n = np.cross(np.subtract(b,a),np.subtract(c,a))
-    return np.r_[n,-n@a]
-
-
-# The top and side drawings constrain the width and height separately.
-stations = [station(cowl_z,803,670), station(860,820,690), station(axle_z,804,axle_belt),
-            (1296,769,647,1.78)]
-cowl,crest,axle,mid = [section(*row) for row in stations]
-cowl,crest = cowl[0],crest[0]
-
-# The outboard edge of the shut lid lies on the inner shoulder plane.
-# Intersect that plane at both ends of the edge. Prescribing a separate
-# hinge height introduces a triangular crease between the lid and arch.
-b = (622,636.21,1682.324)
-upper = plane(mid[0],mid[1],b)
-outer = meet(upper,X-648*W,Z-1430*W)
+# Both ends of the closed lid fix the first wing plane. Carry its
+# cross-slope back to where the shoulder now meets the wheel opening.
+outer = (630,728.25518,1430)
 hinge_y,hinge_z = outer[1:]
-inner = (388,hinge_y,hinge_z)
-slope = (hinge_y-b[1])/(b[2]-hinge_z)
-a = (388,hinge_y-slope*(1729.216-hinge_z),1729.216)
+inner = (378,hinge_y,hinge_z)
+# Keep the closed-lid datum at Z=1682.324 even as the leading
+# edge moves. Rounding the two heights independently tilts the lid.
+slope = (hinge_y-636.21)/(1682.324-hinge_z)
+a = (378,hinge_y-slope*(1714.5-hinge_z),1714.5)
+b = (606,hinge_y-slope*(1666.5-hinge_z),1666.5)
+u,v = breaks[0]
+upper = plane(outer,b,np.add(b,[1.04*u,-v,0]))
+z_mid,x_mid,y_mid = 1248,829.3,616
+root = np.array([x_mid,y_mid,z_mid])
+depth = -(upper[:3]@root+upper[3])/(upper[1]-1.04*upper[0])
+stations = [station(cowl_z,803,670),station(860,820,690),station(axle_z,804,axle_belt),
+            (z_mid,y_mid+depth,y_mid,837.5-x_mid-.08*(706-y_mid))]
+cowl,crest,axle,mid = [section(*row) for row in stations]
+cowl,crest,arch = cowl[0],crest[0],axle[0]
+for j in range(1,4):
+    panel((1,1,0),axle[j-1],mid[j-1],mid[j],axle[j])
 
 # Swing the two front corners about the shared hinge. The 5 mm reveal
 # supplied by the moving cover follows the opening throughout the stroke.
-lift = math.radians(24.5)
+lift = math.radians(26.5)
 angle_down = lift+math.atan(slope)
 
 
@@ -106,39 +106,28 @@ def raised(p):
 
 
 g,h = raised(a),raised(b)
-# As on the NB, run each of the three wing planes all the way to the
-# bumper. The inner plane meets the front corner of the shut lid.
+# In raised-blue-user.png the shoulder rolls in above the bumper
+# break. Cut the three strips on the sloping face of the bumper.
+# A shared transverse end cut would square off the wing.
 belt = 467
-plan = [(0,1951.5),(142,1951.5),(398.3,1896.7),(531,1848),(640,1774),(668,1748)]
-rakes = [-.8837,-.5563,-.455,-.33,-.316]
-faces = [Z-k*X-r*Y-(d-x*k-belt*r)*W for x,d,k,r in End(1,belt,plan,rakes).panels]
+edge = np.array([777.4,508,1501])
+plan = [(0,1951.5),(142,1951.5),(398.3,1896.7),(531,1848),(649,1767.9),(704,1700)]
+sweep = -2.155
+rake = (edge[2]-plan[-1][1]-sweep*(edge[0]-plan[-1][0]))/(edge[1]-belt)
+plan.append((plan[-1][0]+100,plan[-1][1]+100*sweep))
+fascia = End(1,belt,plan,[-.8837,-.5563,-.455,-.33,-.477,rake])
+faces = [Z-k*X-r*Y-(d-x*k-belt*r)*W for x,d,k,r in fascia.panels]
 corner = meet(upper,faces[2],faces[3])
 brow = plane(a,b,corner)
-tip = meet(upper,brow,Z-1525*W)
-edge_width = 796
-level = tip[1]-(edge_width-tip[0])/1.04
-stations.append((1525,tip[1],level,837.5-edge_width-.08*(706-level)))
-nose = section(*stations[-1])
-arch,edge = axle[0],nose[-1]
-low = (edge[0]-(edge[1]-226)*.08-56,226,1525)
-for p,q in [(axle,mid),(mid,nose)]:
-    for j in range(1,4):
-        panel((1,1,0),p[j-1],q[j-1],q[j],p[j])
-
-# Let the last bumper plane start exactly on the second shoulder
-# break. The outer tip and the crease below the lamps fix its rake.
-middle = plane(mid[1],nose[1],nose[2])
-outside = plane(mid[2],nose[2],edge)
+middle = plane(mid[1],mid[2],mid[1]+[0,-.522,1])
+outside = plane(mid[2],mid[3],edge)
 turn = meet(upper,middle,faces[-1])
-x0,z0 = plan[-1]
-end_face = plane(turn,edge,(x0,belt,z0))
-k,r = -end_face[:2]/end_face[2]
-fascia = End(1,belt,plan+[(750,z0+k*(750-x0))],rakes+[r])
+outer_cut = meet(middle,outside,faces[-1])
 lip = [meet(brow,faces[i],faces[i+1]) for i in (0,1)]
-lip.extend([corner,meet(upper,faces[3],faces[4]),turn,edge])
-outer_cut = meet(middle,outside,end_face)
+lip.extend([corner,meet(upper,faces[3],faces[4]),meet(upper,faces[4],faces[5]),edge])
 assert all(p[0] < q[0] for p,q in zip(lip,lip[1:]))
-assert turn[0] < outer_cut[0] < edge[0]
+assert lip[-2][0] < turn[0] < outer_cut[0] < mid[2,0]
+assert edge[1] < turn[1] < outer_cut[1]
 
 # The bonnet is slightly crowned between the two wings. A constant
 # cross slope up to the last section keeps the highlights continuous.
@@ -151,7 +140,9 @@ panel(up,cowl,crest,v0)
 panel(up,v0,crest,arch,v1)
 panel(up,v1,arch,mid[0],v2)
 panel(up,v2,mid[0],outer)
-panel(up,mid[0],tip,b,outer)
+panel(up,mid[1],mid[0],outer,b)
+
+
 def deck(z):
     return cowl[1]+(v0[1]-cowl[1])*(z-cowl[2])/(v0[2]-cowl[2])
 
@@ -181,15 +172,15 @@ panel(up,v2,outer,inner,end,a3)
 band(inner,a)
 # The well and the lip below the lid both follow its angled leading edge.
 # Meet their planes at the outer corners to avoid diagonal highlights.
-floor_a = (397,572,1638)
-floor_b = meet(plane(inner,outer,floor_a),plane(a,b,floor_a),X-616*W)
+floor_a = (389,562,1612)
+floor_b = meet(plane(inner,outer,floor_a),plane(a,b,floor_a),X-599*W)
 panel(up,inner,outer,floor_b,floor_a,group='well')
 panel(up,inner,floor_a,a,group='well')
 panel(up,outer,b,floor_b,group='well')
 panel(up,a,floor_a,floor_b,b,group='well')
-left,right = (397,590,1668),(616,590,1668)
-d = (409,824,1655)
-e = meet(plane(left,right,d),plane(g,h,d),X-607*W)
+left,right = (389,590,1625),(599,590,1625)
+d = (391,824,1638)
+e = meet(plane(left,right,d),plane(g,h,d),X-592*W)
 panel(forward,left,right,e,d,group='pod')
 panel((-1,0,0),inner,left,d,group='pod')
 panel((1,0,0),outer,right,e,group='pod')
@@ -200,43 +191,52 @@ panel((1,0,0),outer,e,h,group='lid')
 circle = []
 for i in range(12):
     angle = i*math.pi/6
-    y = 720 + 80*math.sin(angle)
-    circle.append((508+80*math.cos(angle),y,1673-(y-590)/18))
+    y = 733 + 84*math.sin(angle)
+    # Keep the lens 5 mm ahead of the pod at both ends of its rake.
+    z = left[2]+(y-left[1])*(d[2]-left[2])/(d[1]-left[1])
+    circle.append((492+84*math.cos(angle),y,z+5))
 panel(forward,*circle,group='head')
 
-# Carry the same side plane forward from the wheel arch to the bumper.
-sweep = (edge[0]-mid[-1,0]-.08*(edge[1]-mid[-1,1]))/(edge[2]-mid[-1,2])
+# The wheel arch meets the crease at its forward edge. The upper
+# wing recedes towards the bonnet. The lower return tucks away below it.
+cheek = plane(mid[3],edge,edge+[-.309,1,0])
+
+
 def flank(z,y):
-    return edge[0]+.08*(y-edge[1])+sweep*(z-edge[2])
+    return meet(cheek,Z-z*W,Y-belt*W)[0]+.34*(y-belt)
 
-# The lamp carrier ends on the flat side of the wing. Below the
-# reflector, a second plane tucks the painted corner in towards the tyre.
+
 def return_side(z,y):
-    return flank(z,y)+56*(y-406)/(406-226)
+    return flank(z,y)+(.628-.34)*(y-406)
 
-# These are continuations of the same planes above the wheel arch.
-# Each junction belongs to both adjoining strips and to the fascia.
+
 band(a,lip[0])
 panel(up,a,b,corner,lip[1],lip[0])
-panel((1,1,0),turn,nose[1],tip,b,corner,lip[3])
-panel((1,1,0),nose[1],turn,outer_cut,nose[2])
-panel((1,1,0),nose[2],outer_cut,edge)
+panel((1,1,0),b,corner,lip[3],lip[4],turn,mid[1])
+panel((1,1,0),mid[1],turn,outer_cut,mid[2])
+panel((1,1,0),mid[2],outer_cut,edge,mid[3])
 
 waist = fascia.row(belt,flank)[1:]
 x,y,z = waist[0]
 p,q,r = lip[0]
 panel(forward,(-x,y,z),waist[0],lip[0],(-p,q,r),full=True)
 for i in range(1,len(waist)):
-    extra = [outer_cut] if i == len(waist)-1 else []
+    extra = [outer_cut,turn] if i == len(waist)-1 else []
     panel(forward,waist[i-1],waist[i],lip[i],*extra,lip[i-1])
+
+arc = meet(cheek,Y-547*W,Z-1384*W)
+break_point = meet(cheek,Y-belt*W,Z-1455*W)
+bend = (flank(1467.5,406),406,1467.5)
+low = (return_side(1488.525,226),226,1488.525)
+panel((1,0,0),arc,mid[3],edge,waist[-1],break_point)
 
 # The stock lower edge forms a shallow arc beneath the mouth. From the
 # crease to the floor the outer corners wrap under in front elevation.
 rows = [waist]
 apron = []
-for height,rakes in [(406,(22/61,.34,.274,.285,.29,.41)),
-                     (296,(57/110,.464,.496,.724,.765,.655)),
-                     (226,(68/86,.764,.763,.858,.8,.674))]:
+for height,rakes in [(406,(22/61,.34,.274,.313,.65,1)),
+                     (296,(57/110,.464,.496,.735,1.04,1.25)),
+                     (226,(68/86,.764,.763,.846,1.11,1.433))]:
     previous = rows[-1]
     outline = [(0,previous[0][2])]+[(x,z) for x,y,z in previous]
     course = End(1,previous[0][1],outline,rakes)
@@ -246,7 +246,7 @@ for height,rakes in [(406,(22/61,.34,.274,.285,.29,.41)),
         for i,y in enumerate((210,232,237,240,235)):
             lower[i] = course.joint(i+1,y)
     assert all(p[0]<q[0] for p,q in zip(lower,lower[1:]))
-    assert lower[-1][2] > edge[2], 'Apron overlaps the arch return'
+    assert lower[-1][2] > low[2], 'Apron overlaps the arch return'
     apron.extend(strip(lower,previous))
     rows.append(lower)
 
@@ -265,9 +265,8 @@ for tri in cut.loop_triangles:
     skin.face(well.groups[tri.polygon_index],*pts,full=True)
 bpy.data.meshes.remove(cut)
 
-# Both sides continue the arch return to the break under the side lens.
-bend = (flank(1525,406),406,1525)
-panel((1,0,0),bend,edge,rows[0][-1],rows[1][-1],group='bumper')
+# The painted wheel opening and the liner use this same perimeter.
+panel((1,0,0),bend,break_point,rows[0][-1],rows[1][-1],group='bumper')
 panel((1,0,0),bend,rows[1][-1],rows[2][-1],rows[3][-1],low,group='bumper')
 base = rows[-1]
 down = (0,-1,0)
@@ -278,12 +277,12 @@ for p,q in zip(base,base[1:]):
 
 # The complete side reflector lies on the last bumper plane. Offset it
 # 1.6 mm in X, including the two short ends that face the wheel and nose.
-cheek = plane(rows[0][-2],rows[0][-1],rows[1][-1])
-reflector = [(1566,417),(1575,407),(1677,407),(1686,417),
-             (1686,435),(1677,445),(1575,445),(1566,435)]
+reflector_plane = plane(rows[0][-2],rows[0][-1],rows[1][-1])
+reflector = [(1565,423),(1574,413),(1676,413),(1685,423),
+             (1685,441),(1676,451),(1574,451),(1565,441)]
 for z,y in reflector:
     assert max(row[-1][2] for row in rows[:2]) < z < min(row[-2][2] for row in rows[:2])
-panel((1,0,0),*(meet(cheek,Y-y*W,Z-z*W)+1.6*X[:3] for z,y in reflector),group='amber')
+panel((1,0,0),*(meet(reflector_plane,Y-y*W,Z-z*W)+1.6*X[:3] for z,y in reflector),group='amber')
 
 # The complete lens outline sits above the crease. Clip only at actual
 # changes of plane so there are no diagonal cuts across the light.
@@ -333,7 +332,7 @@ def table(key,values):
 table('sections',[[round(v/1000,9) for v in row] for row in stations])
 table('doorKnee',[v/1000 for v in door_knee])
 table('shoulder',breaks)
-table('returnSide',[.406,.056])
+table('arch',[[round(v/1000,8) for v in p] for p in (arc,break_point,bend,low)])
 table('profile',[[row[0][1]/1000,round((plan[0][1]-row[0][2])/1000,6)] for row in rows[1:]])
-lines.append('  edge:'+json.dumps([[0,plan[0][1]/1000]]+[[round(x/1000,6),round(z/1000,6)] for x,y,z in waist],separators=(',',':'))+'\n};\n')
+lines.append('  edge:'+json.dumps([[0,plan[0][1]/1000]]+[[round(x/1000,6),round(z/1000,6)] for x,y,z in [*waist,break_point]],separators=(',',':'))+'\n};\n')
 (folder.parents[2]/'src/js/simulation/vehicle-dynamics/na-nose.mjs').write_text('\n'.join(lines))

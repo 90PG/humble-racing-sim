@@ -28,7 +28,7 @@
     "drive": "rwd",
     "caliperColor": 8489104,
     "wheelbase": 2.265,
-    "bodyLength": 3.97,
+    "bodyLength": 3.955,
     "mass": 940,
     "cgHeight": 0.47,
     "wdF": 0.515,
@@ -119,6 +119,7 @@
   "notes": {
     "spec": [
       "1989 NA6CE 5MT。按游戏配置保留开放式后桥（不设 diff），与日规目录的限滑配置有别。",
+      "1989 年日规目录全长 3970 mm。游戏车壳和碰撞长度与 NA8C 共用 3955 mm，目录未标明 15 mm 差值所在部位。",
       "B6-ZE 137.3 N·m / 5500 rpm、120 PS / 6500 rpm。其余扭矩点和底盘参数为仿真估计。"
     ]
   }

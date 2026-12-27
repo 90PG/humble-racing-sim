@@ -3037,7 +3037,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
     ['city13',745,620],['zc31s',755,620],
     // These assembly counts include trim, glazing, seats and the stowed roof.
-    ['s2000',800,935,null],['na6',819,886,1496],['na8',819,871,1496],['nb1',800,890,1490],['nb8',800,890,1498],
+    ['s2000',800,935,null],['na6',819,871,1496],['na8',819,871,1496],['nb1',800,890,1490],['nb8',800,890,1498],
     ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850,null]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -5566,18 +5566,18 @@ test('NA beams originate in the raised round lamps, above the separate marker le
     }
     shell.updateMatrixWorld(true);
     const {head,center}=shell.userData.headlamps;
-    mm(center.x,508,id+' offset');
-    mm(center.y,720,id+' height');
+    mm(center.x,492,id+' offset');
+    mm(center.y,733,id+' height');
     const lens=shell.children.find(m=>m.material===head);
     const bounds=new T.Box3().setFromObject(lens,true);
-    mm(bounds.max.y-bounds.min.y,160,id+' diameter');
+    mm(bounds.max.y-bounds.min.y,168,id+' diameter');
     for(const side of [-1,1]){
       const hit=(x,y)=>{
         ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
         return ray.intersectObject(shell)[0]?.object;
       };
       assert.equal(hit(center.x,center.y),lens);
-      assert.notEqual(hit(.423,.720),lens);
+      assert.notEqual(hit(center.x-.09,center.y),lens);
       const marker=hit(.51,.55);
       assert.ok(marker&&marker!==lens&&marker.material!==models[id].paint,id+' marker lens at '+side);
     }

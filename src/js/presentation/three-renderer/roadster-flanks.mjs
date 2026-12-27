@@ -34,7 +34,7 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
   function lineArch(opening,inside,crown){
     // The fender ends at the wheel opening. The liner shares that edge.
     // A turned tyre needs the full height behind both shoulders of the arch.
-    const a=opening[0],b=opening.at(-1),peak=flank.returns?Math.max(...opening.map(p=>p[1]))+.01:opening[crown][1];
+    const a=opening[0],b=opening.at(-1),peak=flank.frontArch?Math.max(...opening.map(p=>p[1]))+.01:opening[crown][1];
     // Turn the feet of the liner into the floor, clear of the tyre.
     const near=[inside,a[1],a[2]-.012],far=[inside,b[1],b[2]+.012];
     const top=[inside,peak,a[2]],back=[inside,peak,b[2]];
@@ -56,7 +56,6 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const wing=belt[index],door=belt[front?cowl:index+1],end=belt[index+sign];
     const [width,high,z]=wing;
     const tip=front?belt.at(-1):belt[0],low=front?frontSill:rearSill;
-    const base=sidePoint([tip[2],low]);
     const {radius,reach,inside}=wheelWell(spec,front?0:1);
     const hub=radius-(spec.rideLift||0),rise=radius+(shape.archGap??.052);
     const span=Math.max(rise,reach+shape.archMargin);
@@ -64,7 +63,7 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const at=u=>z-sign*extent*u;
     const rocker=flank.door.map(([x,y,u=.975])=>[x,y,at(u)]);
     // The sill runs straight between the axles even when the front wing rolls lower.
-    const [baseWidth,baseHeight]=flank.returns?belt[rearAxle]:wing;
+    const [baseWidth,baseHeight]=flank.frontArch?belt[rearAxle]:wing;
     rocker.push([carBodySideWidth(baseWidth,baseHeight,sill,sideTaper)-shape.rockerInset,sill,rocker.at(-1)[2]]);
     const knee=front&&flank.doorKnee?flank.doorKnee:rocker[0],kneeZ=knee[2];
 
@@ -74,7 +73,9 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const [x1,y1,z1]=knee.map((v,i)=>v-wing[i]);
     const det=y0*z1-y1*z0;
     const rake=(x0*z1-x1*z0)/det,sweep=(y0*x1-y1*x0)/det;
-    const outerSweep=(end[0]-width-sideTaper*(end[1]-high))/(end[2]-z);
+    const [archRake,outerSweep]=!front&&flank.rimSlope
+      ? flank.rimSlope
+      : [sideTaper,(end[0]-width-sideTaper*(end[1]-high))/(end[2]-z)];
     const inner=(y,d)=>[width+rake*(y-high)+sweep*(d-z),y,d];
     if(front){
       // When a side lamp spans a crease, split it at the chord so it
@@ -97,38 +98,40 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
         ...mirror(row[0]),...mirror(row[i]),...mirror(row[i-1]));
     }
     const crown=hub+rise;
-    const tilt=(sideTaper-rake)/(sweep-outerSweep);
-    if(flank.returns){
-      // The crease crosses the wheel opening beside its summit. Intersect
-      // z - zAxle = tilt * (y - high) with the elliptical arch so that
-      // both halves share a vertex without flattening the top.
+    const tilt=(archRake-rake)/(sweep-outerSweep);
+    if(flank.frontArch){
+      // Intersect the crease with the elliptical opening so the
+      // two planes share a vertex either side of the axle.
       const k=tilt*rise/extent,b=(high-hub)/rise;
       const h=hub+rise*(k*k*b+Math.sqrt(1+k*k*(1-b*b)))/(1+k*k);
       const join=inner(h,z+tilt*(h-high));
       const crest=inner(hub+.862*rise,at(.536)),corner=inner(hub+.698*rise,at(.735));
-      panel([...(front?belt.slice(cowl,index+1):[door,wing]),join,crest,corner,knee]);
-      const [level,inset]=flank.returns[front?0:1];
-      const peak=sidePoint([z,crown]),brow=sidePoint([at(-.25),hub+.975*rise]);
-      const arc=sidePoint([at(-.79),hub+(front?.671:.642)*rise]);
-      const lip=sidePoint([front?end[2]:at(-.48),hub+.882*rise]);
-      const turn=sidePoint([z+sign*.335,level]);
-      const bend=sidePoint([tip[2],level]);
-      const foot=sidePoint([at(-1.01),low]);
-      base[0]-=inset;
-      foot[0]-=inset;
+      const cap=front?[]:[inner(hub+.968*rise,at(.325))];
+      panel([...(front?belt.slice(cowl,index+1):[door,wing]),join,...cap,crest,corner,knee]);
+      const outer=(d,y)=>[width+archRake*(y-high)+outerSweep*(d-z),y,d];
+      const peak=outer(z,crown),brow=outer(at(-.25),hub+.975*rise);
+      const opening=[...rocker.slice().reverse(),corner,crest,...cap,join,peak,brow];
       if(front){
-        panel([wing,end,lip,brow,peak,join]);
-        panel([end,tip,bend,turn,arc,lip]);
+        // The last shoulder station ends on the arch. Continue the liner
+        // along the exact edges cut by the wing and the apron in Blender.
+        panel([wing,end,brow,peak,join]);
+        opening.push(end,...flank.frontArch);
+        opening.reverse();
       }else{
-        panel([wing,end,turn,arc,lip,brow,peak,join]);
-        panel([end,tip,bend,turn]);
+        // Both NA trims use the same rim, shoulder and lamp shelf.
+        // The liner follows the painted edge of the opening.
+        const {joint,lip,arc,turn,foot,start,shelf,bend,base}=flank.quarter;
+        panel([wing,joint,lip,brow,peak,join]);
+        panel([wing,end,start,joint]);
+        panel([joint,start,arc,lip]);
+        panel([start,turn,arc]);
+        panel([end,tip,shelf,start]);
+        panel([start,shelf,bend,turn]);
+        panel([bend,base,foot,turn]);
+        opening.push(lip,arc,turn,foot);
+        floor(base,foot);
       }
-      panel([bend,base,foot,turn]);
-      const opening=[...rocker.slice().reverse(),corner,crest,join,peak,brow,lip,arc,turn,foot];
-      if(front)opening.reverse();
       lineArch(opening,inside,opening.indexOf(peak));
-      if(front)floor(foot,base);
-      else floor(base,foot);
       if(knee!==rocker[0]){
         // Bring the flare back to the door behind the repeater. Keep the
         // belt straight and retain the original arch foot on the liner.
@@ -153,6 +156,7 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
       sidePoint([z+sign*extent,hub+.30*rise]),
       sidePoint([z+sign*extent,low])
     ];
+    const base=sidePoint([tip[2],low]);
     // The extra NB shoulder section ends on the straight rear belt.
     const rail=front?[wing,tip]:belt.slice(0,index+1).reverse();
     panel([...rail,base,...outer.slice().reverse(),join]);

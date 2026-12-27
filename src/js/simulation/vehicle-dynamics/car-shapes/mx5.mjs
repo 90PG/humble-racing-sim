@@ -1,4 +1,4 @@
-// Mazda MX-5 软顶及电动硬顶系列。各代单独标定，改款保留独立车身和轮面。
+// Mazda MX-5 软顶及电动硬顶系列。各代单独标定，同代按实车共用车身。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 import {ncFramedWindscreen} from './nc-header.mjs';
 import {ncDeck} from './nc-deck.mjs';
@@ -13,46 +13,41 @@ import {earlyRoadsterGlass} from './early-roadster-glass.mjs';
 
 const naWindscreen=earlyRoadsterGlass(false),nbWindscreen=earlyRoadsterGlass(true);
 
-// NA6CE 的后悬多出 15 mm。整段后围一起移动，灯槽和尾管的相对位置保持不变。
-const na6Rear={...naRear,xyz:naRear.xyz.map((v,i)=>i%3===2?v-15:v)};
-
-function naRoadster(specV){
-  // 后围与侧板共用生成器导出的接缝截面，轮眉后脚距后轴 335 mm。
-  const {sections,deckCrown}=specV?naRearFit.na8:naRearFit.na6;
-  return roadsterShape({
-    rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,headIntensity:.51,archGap:.058,
-    sill:.154,frontSill:.226,rearSill:.248,sideTaper:.08,rockerInset:.035,halfWidth:.8375,shoulder:1.04,
-    // NA8 采用 Type II 的浅棕篷。各截面为 [纵向位置、半宽、离地高度]（mm）。
-    roofColor:specV?0xbd9061:0x272a30,fabricTop:{series:'NA',
-      // 俯视图基准 (284.35,133)，556 px / 3955 mm。从座椅后方沿外侧绕到车尾。
-      landing:786,folds:[[-721,619,851],[-573,619,811],[-573,696,803],[-895,696,830],
-        [-1051,639,868],[-1157,525,874],[-1235,280,874]],
-      // 收起的横梁把中段篷布顶高，两端向内折进硬顶的后柱下方。
-      foldBow:[-1030,525,906],
-      // 合篷时布边从固定铰点沿钣金延伸。收起的前角向内叠，避开硬顶后柱。
-      hem:[[-573,702.704,803],[-933.82,691.46,829.04],[-1077.3,627.93,845.7],[-1155.16,547.25,856.13],
-        [-1212.43,455.17,866.58],[-1245.21,276.22,871.63],[-1245.21,0,871.63]]},
-    // 车肩截面按从内向外量的宽度比例、从上向下量的落差比例取点。
-    // 门板中段微微下沉，向后轮拱抬升。门槛高度用米。
-    roadsterFlank:{pull:[-.59,naPull],mirror:naMirror,shoulder:naNose.shoulder,
-      deckCrown,deckEnd:naRearFit.deckEnd,
-      repeater:[.638,.573,6],archSpan:.3525,returns:[naNose.returnSide,naRearFit.returnSide],
-      doorKnee:naNose.doorKnee,
-      door:[[.822,.479,.872],[.823,.47,.888],[.820,.461,.902],[.802,.268,1.048],[.786,.24,1.054]]},
-    cockpitStations:[-.893,.419],
-    sections:[...sections,[-1.1325,.834,.706],[-.893,.820,.67,.018],
-      [-.59,.797,.67,.018],[-.13,.785,.67,.018],...naNose.sections],
-    rearMesh:specV?naRear:na6Rear,
-    // 侧视截面取牌照槽旁的漆面，灯座、凹槽和后杠由同一段网格提供。
-    tail:{z:specV?-2.0035:-2.0185,bend:.605,rows:naRearFit.rows},
-    frontIndicator:[.475,.544,1.835517],rearIndicator:[.64,.66,specV?-1.744494:-1.759494],
-    indicatorSize:[.082,.041],
-    bonnetMesh:naNose,nose:[1.9515,.142,.467],noseEdge:naNose.edge,
-    noseSideProfile:naNose.profile,
-    // NA6CE 和 NA8C 共用按原厂侧照、前后斜照校准的风挡和 A 柱。
-    opening:.601,windscreenMesh:naWindscreen,seat:-.402,seatHeight:.408
-  });
-}
+// NA6CE 与 NA8C 共用外壳。两份目录的全长差没有对应的后围移位依据。
+const naBody=roadsterShape({
+  headIntensity:.51,archGap:.058,
+  sill:.154,frontSill:.226,rearSill:.248,sideTaper:.08,rockerInset:.035,halfWidth:.8375,shoulder:1.04,
+  // 各截面为 [纵向位置、半宽、离地高度]（mm）。
+  fabricTop:{series:'NA',
+    // 俯视图基准 (284.35,133)，556 px / 3955 mm。从座椅后方沿外侧绕到车尾。
+    landing:786,folds:[[-721,619,851],[-573,619,811],[-573,696,803],[-895,696,830],
+      [-1051,639,868],[-1157,525,874],[-1235,280,874]],
+    // 收起的横梁把中段篷布顶高，两端向内折进硬顶的后柱下方。
+    foldBow:[-1030,525,906],
+    // 合篷时布边从固定铰点沿钣金延伸。收起的前角向内叠，避开硬顶后柱。
+    hem:[[-573,702.704,803],[-933.82,691.46,829.04],[-1077.3,627.93,845.7],[-1155.16,547.25,856.13],
+      [-1212.43,455.17,866.58],[-1245.21,276.22,871.63],[-1245.21,0,871.63]]},
+  // 车肩截面按从内向外量的宽度比例、从上向下量的落差比例取点。
+  // 门板中段微微下沉，向后轮拱抬升。门槛高度用米。
+  roadsterFlank:{pull:[-.59,naPull],mirror:naMirror,shoulder:naNose.shoulder,
+    deckCrown:naRearFit.deckCrown,deckEnd:naRearFit.deckEnd,
+    repeater:[.638,.573,6],archSpan:.3525,frontArch:naNose.arch,
+    quarter:naRearFit.quarter,rimSlope:naRearFit.rimSlope,
+    doorKnee:naNose.doorKnee,
+    door:[[.822,.479,.872],[.823,.47,.888],[.820,.461,.902],[.802,.268,1.048],[.786,.24,1.054]]},
+  cockpitStations:[-.893,.419],
+  sections:[...naRearFit.sections,[-1.1325,.834,.706],[-.893,.820,.67,.018],
+    [-.59,.797,.67,.018],[-.13,.785,.67,.018],...naNose.sections],
+  rearMesh:naRear,
+  // 侧视截面取牌照槽旁的漆面，灯座、凹槽和后杠由同一段网格提供。
+  tail:{z:-2.0035,bend:.605,rows:naRearFit.rows},
+  frontIndicator:[.475,.544,1.835517],rearIndicator:naRearFit.rearIndicator,
+  indicatorSize:[.082,.041],
+  bonnetMesh:naNose,nose:[1.9515,.142,.467],noseEdge:naNose.edge,
+  noseSideProfile:naNose.profile,
+  // NA6CE 和 NA8C 共用按原厂侧照、前后斜照校准的风挡和 A 柱。
+  opening:.601,windscreenMesh:naWindscreen,seat:-.402,seatHeight:.408
+});
 
 // GF-NB8C / GH-NB8C，日规 RS。两款按四孔轮毂的开篷 NB 共用车身和单色灯罩。
 // https://getoutlines.com/blueprints/3206/1999-mazda-mx-5-cabriolet-blueprints
@@ -136,8 +131,9 @@ function nd3(name,rim=0x22262b,lift=.015){
 }
 
 export default {
-  na6:naRoadster(false),
-  na8:naRoadster(true),
+  na6:{...naBody,rimColor:0xc4c8cd,seatColor:null,roofColor:0x272a30},
+  // 选用 V Special Type II 的浅棕篷。
+  na8:{...naBody,rimColor:0xc8c6bb,seatColor:0xb57b47,roofColor:0xbd9061},
   nb1:nbRoadster(false),
   nb8:nbRoadster(true),
   nc1:ncRoadster(nc1Mesh,0xbac2cb),

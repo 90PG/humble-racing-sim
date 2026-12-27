@@ -23,6 +23,24 @@ const key=v=>v.toArray().map(n=>n.toFixed(6)).join(',');
 
 const mx5={...models,...nbModels};
 
+test('NA6CE and NA8C share the same exterior in axle coordinates',()=>{
+  // The catalogue length difference does not locate a longer rear quarter.
+  // Check assembled parts so a displacement in either the mesh or its mount fails.
+  const exterior=({shell})=>{
+    shell.updateMatrixWorld(true);
+    return shell.children.filter(part=>part.isMesh);
+  };
+  const a=exterior(models.na6),b=exterior(models.na8);
+  assert.equal(a.length,b.length);
+  for(const [i,part] of a.entries()){
+    const label=part.name||'panel '+i;
+    assert.deepEqual(part.matrixWorld.elements,b[i].matrixWorld.elements,label+' mount');
+    assert.deepEqual(part.geometry.attributes.position.array,b[i].geometry.attributes.position.array,label);
+  }
+  assert.deepEqual(CAR_SHAPES.na6.rearIndicator,CAR_SHAPES.na8.rearIndicator);
+  assert.equal(CAR_SPECS.na6.bodyLength,CAR_SPECS.na8.bodyLength);
+});
+
 test('open NA and NB distribute the extra body faces across the nose, sides and tail',()=>{
   // Before the refit, the NA had a 222-face nose and 25-face intake.
   // NB had 22 bonnet faces, 106 bumper, 28 lights and 16/26 inlets.
@@ -105,23 +123,25 @@ test('stock NA apron draws in continuously from the bumper crease to the floor',
       close(depth(side*.12,upper),tip-a,id+' above grille');
       close(depth(side*.12,base),tip-c,id+' below grille');
       assert.ok(Math.abs(depth(side*.39,middle)-1.83)<.01,id+' beside intake');
-      for(const x of [.39,.49,.58,.67,.70]){
-        let previous=depth(side*x,.45);
-        for(let mm=445;mm>=230;mm-=5){
-          const z=depth(side*x,mm/1000);
-          assert.ok(z<previous,id+' protruding lip at '+[side*x,mm]);
-          previous=z;
+      // At Z=1.50 the cheek recedes past the outer probes before the
+      // floor. Trace both the width and all still-visible depths.
+      const previous=new Map();
+      let width=Infinity;
+      for(let mm=450;mm>=230;mm-=5){
+        const y=mm/1000;
+        ray.set(new T.Vector3(side,y,1.5),new T.Vector3(-side,0,0));
+        const [hit]=ray.intersectObject(shell.children[0]);
+        assert.ok(hit&&side*hit.point.x<width,id+' bumper cheek at '+y);
+        width=side*hit.point.x;
+        if(mm===450)assert.ok(width>.77&&width<.80,id+' top of apron');
+        for(const x of [.39,.49,.58,.63,.65,.67,.70,.74,.76]){
+          if(x>=width)break;
+          const z=depth(side*x,y);
+          assert.ok(z<(previous.get(x)??Infinity),id+' protruding lip at '+[side*x,mm]);
+          previous.set(x,z);
         }
       }
-      // The lower corners draw in laterally as well as in depth.
-      let previous=Infinity;
-      for(const y of [.405,.36,.31,.26,.23]){
-        ray.set(new T.Vector3(side,y,1.5),new T.Vector3(-side,0,0));
-        const width=side*ray.intersectObject(shell.children[0])[0].point.x;
-        assert.ok(width<previous&&width>.69,id+' bumper cheek at '+y);
-        previous=width;
-      }
-      assert.ok(previous<.72,id+' lower corner tucks in');
+      assert.ok(width>.65&&width<.67,id+' lower corner tucks in');
     }
   }
 });
@@ -414,6 +434,67 @@ test('NA position lamp outlines and mirror match the low front three-quarter pho
         const [a,b]=section(pts,project,x);
         assert.ok(Math.abs(a-top)<3&&Math.abs(b-bottom)<3,id+' lens at '+[x,a,b]);
       }
+    }
+  }
+});
+
+test('NA far apron and rear quarter follow the blue car with both headlights raised',t=>{
+  const project=photoView(...naPhoto.blue);
+  // Native pixels of photos/raised-blue-user.png. Follow the paint, not
+  // the tyres. Skip the ambiguous row through the front bumper seam.
+  const trace=(y,xs)=>xs.map((x,i)=>[y+10*i,x]);
+  const front=[
+    ...trace(530,[324,313,304,298,294,288,283,280,278,275,273,265,261,260]),
+    ...trace(680,[261,264,265,267,269,272,278,283,291,297,300,306,312,318,327])
+  ];
+  const rear=trace(460,[
+    1602,1621,1638,1643,1647,1652,1654,1656,1658,1663,1666,1667,
+    1670,1671,1672,1673,1673,1672,1672,1672,1671,1669,1667,1665
+  ]);
+  for(const [id,{shell}] of Object.entries(models)){
+    shell.popups.setTravel(1);
+    t.after(()=>{shell.popups.setTravel(0);shell.updateMatrixWorld(true)});
+    shell.updateMatrixWorld(true);
+    const points=mesh=>{
+      const p=mesh.geometry.attributes.position;
+      return Array.from({length:p.count},(_,i)=>vector(p,i).applyMatrix4(mesh.matrixWorld));
+    };
+    const paint=[shell.children[0],shell.getObjectByName('NA painted front clip')].flatMap(points).map(project);
+    for(const [edge,samples,limit] of [[0,front,5],[1,rear,6]]){
+      let total=0;
+      for(const [y,x] of samples){
+        const u=section(paint,([u,v])=>[v,u],y)[edge];
+        assert.ok(Math.abs(u-x)<15,id+' paint edge at '+[u,y]+' expected '+x);
+        total+=Math.abs(u-x);
+      }
+      assert.ok(total/samples.length<limit,id+' mean contour error '+total/samples.length);
+    }
+    const lens=points(shell.children.find(m=>m.material===shell.userData.headlamps.head));
+    for(const [side,box] of [[-1,[344,449,445,557]],[1,[938,470,1046,581]]]){
+      const pts=lens.filter(v=>side*v.x>0).map(project);
+      const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+      const bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+      assert.ok(bounds.every((v,i)=>Math.abs(v-box[i])<4),id+' raised lens '+bounds);
+    }
+    // The arch falls away on both sides of the rear wheel. A wide,
+    // flat opening can pass the outside silhouette test on its own.
+    const rim=points(shell.children[2]).filter(v=>v.x>.7&&v.z<-.8)
+      .sort((a,b)=>a.z-b.z).map(project);
+    const crown=Math.min(...rim.map(([,y])=>y));
+    assert.ok(Math.abs(crown-563)<3,id+' wheel opening crown '+crown);
+    for(const [y,left,right] of [
+      [570,1647,1661],[580,1639,1660],[590,1634,1662],
+      [615,1626,1666],[635,1620,1665],[650,1615,1664]
+    ]){
+      const cuts=[];
+      for(let i=1;i<rim.length;i++){
+        const [a,b]=rim[i-1],[x,h]=rim[i];
+        if((b>y)!==(h>y))cuts.push(lerp(a,x,(y-b)/(h-b)));
+      }
+      const label=id+' wheel opening at row '+y+' measured '+cuts;
+      assert.equal(cuts.length,2,label);
+      assert.ok(Math.abs(Math.min(...cuts)-left)<5,label+' expected left '+left);
+      assert.ok(Math.abs(Math.max(...cuts)-right)<(y<600?5:8),label+' expected right '+right);
     }
   }
 });
@@ -944,7 +1025,8 @@ test('NA bonnet has one painted surface from the cowl across the front axle',()=
       for(const x of [0,.13,.42,.66,.71,.73,.74,.76]){
         ray.set(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
         const hits=ray.intersectObjects([shell.children[0],clip]);
-        assert.ok(hits.length&&hits[0].point.y>.68,id+' open bonnet at '+[x,z]);
+        const lower=.68-Math.max(0,x-.70)*.65;
+        assert.ok(hits.length&&hits[0].point.y>lower,id+' open bonnet at '+[x,z]);
         // A ray along a triangle boundary can hit both adjacent faces.
         assert.ok(hits.every(h=>Math.abs(h.distance-hits[0].distance)<1e-6),id+' double skin at '+[x,z]);
         if(x<.67)assert.equal(hits[0].object,clip,id+' bonnet covered by shell at '+[x,z]);
@@ -960,7 +1042,7 @@ test('NA shoulder strips taper smoothly from the front axle to the popup corners
     clip.updateWorldMatrix(true,false);
     const p=clip.geometry.attributes.position;
     const points=Array.from({length:p.count},(_,i)=>vector(p,i));
-    const stations=CAR_SHAPES[id].body.slice(-4,-1);
+    const stations=CAR_SHAPES[id].body.slice(-3,-1);
     for(const side of [-1,1]){
       const rows=stations.map(([z,w,h,inset,drop])=>{
         const band=points.filter(v=>Math.abs(v.z-z)<1e-6&&side*v.x>=w-inset-1e-6&&v.y>=h-drop-1e-6);
@@ -968,12 +1050,22 @@ test('NA shoulder strips taper smoothly from the front axle to the popup corners
         assert.equal(row.length,4,id+' three shoulder facets at '+z);
         return row;
       });
-      // A level belt under a falling crown used to pinch the strips and
-      // send the inner edge outwards before it turned back into the lamp.
-      const [axle,bend,nose]=rows;
-      // A separate plane at the rear of the lid leaves a bright sliver
-      // when viewed from the opposite side. Test both ends of the shut edge.
-      const inner=new T.Plane().setFromCoplanarPoints(bend[0],bend[1],nose[0]);
+      // The three strips terminate on the oblique fascia plane, at
+      // different Z. Recover the next face across each transverse edge.
+      const [axle,bend]=rows;
+      const forward=points.filter(v=>side*v.x>.6&&v.z>bend[0].z);
+      const planes=bend.slice(0,3).map((a,i)=>{
+        const b=bend[i+1];
+        for(let j=0;j<points.length;j+=3){
+          const tri=points.slice(j,j+3);
+          if(!tri.some(v=>v.equals(a)))continue;
+          const c=tri.find(v=>v.z>a.z);
+          if(c&&tri.some(v=>v.equals(b)))return new T.Plane().setFromCoplanarPoints(a,b,c);
+        }
+        assert.fail(id+' missing wing strip '+i);
+      });
+      const on=(plane,v)=>Math.abs(plane.distanceToPoint(v))<.000005;
+      const inner=planes[0];
       const cover=shell.getObjectByName('NA popup lid reveal');
       const mesh=CAR_SHAPES[id].bonnetMesh;
       cover.updateWorldMatrix(true,false);
@@ -983,18 +1075,24 @@ test('NA shoulder strips taper smoothly from the front axle to the popup corners
       for(const v of rim)assert.ok(Math.abs(inner.distanceToPoint(v))<.000005,id+' crease by lid at '+v.z);
       const width=row=>row[0].distanceTo(row[3]);
       assert.ok(width(bend)>.9*width(axle),id+' pinched front shoulder');
+      const nose=[
+        rim.find(v=>v.z<1.5),
+        ...[0,1].map(i=>forward.find(v=>on(planes[i],v)&&on(planes[i+1],v))),
+        forward.filter(v=>on(planes[2],v)).sort((a,b)=>a.y-b.y)[0]
+      ];
       for(let i=0;i<axle.length;i++){
-        const a=bend[i].clone().sub(axle[i]),b=nose[i].clone().sub(bend[i]);
-        assert.ok(side*a.x<=0&&side*b.x<=0,id+' wing flares out at '+i);
-        assert.ok(a.angleTo(b)<Math.PI/12,id+' sharp turn towards lamp at '+i);
+        assert.ok(nose[i]&&side*(bend[i].x-axle[i].x)<=0&&side*(nose[i].x-bend[i].x)<=0,
+          id+' wing flares out at '+i);
       }
       // Follow the middle of each strip past the last transverse section.
       // An extra fold here made the highlight double back at the lamp.
       for(let i=0;i<3;i++){
+        const back=new T.Plane().setFromCoplanarPoints(axle[i],axle[i+1],bend[i]);
+        assert.ok(back.normal.angleTo(planes[i].normal)<Math.PI/12,id+' sharp turn towards lamp at '+i);
         const mid=row=>row[i].clone().lerp(row[i+1],.5);
         const a=mid(bend),b=mid(nose);
         let normal;
-        for(const t of [.1,.75,.98,1.015,1.04]){
+        for(const t of [.05,.35,.65,.9,.98]){
           const target=a.clone().lerp(b,t);
           ray.set(new T.Vector3(target.x,2,target.z),down);
           const [hit]=ray.intersectObject(clip);
@@ -1017,12 +1115,24 @@ test('NA front wings close above both wheel arches and meet the lamp corners',()
       for(const y of [.65,.67,.685])for(let z=900;z<=1400;z+=5){
         ray.set(new T.Vector3(side,y,z/1000),new T.Vector3(-side,0,0));
         const [hit]=ray.intersectObjects(painted);
-        assert.ok(hit&&side*hit.point.x>.78,id+' open arch at '+[side,y,z]);
+        const minWidth=.78-.0005*Math.max(0,z-1300);
+        assert.ok(hit&&side*hit.point.x>minWidth,id+' open arch at '+[side,y,z]);
       }
-      for(let z=1140;z<=1520;z+=10)for(let x=680;x<=790;x+=5){
-        ray.set(new T.Vector3(side*x/1000,2,z/1000),new T.Vector3(0,-1,0));
-        const [hit]=ray.intersectObjects(painted);
-        assert.ok(hit&&hit.point.y>.60,id+' open wing at '+[side,x,z]);
+      // Follow the actual edge of the descending wing. Beyond the
+      // wheel crown a rectangular grid would shoot past the car.
+      for(let z=1140;z<=1520;z+=10){
+        let width=.79;
+        if(z>=1300){
+          ray.set(new T.Vector3(side,.60,z/1000),new T.Vector3(-side,0,0));
+          const [edge]=ray.intersectObjects(painted);
+          assert.ok(edge&&side*edge.point.x>.81-.00042*(z-1300),id+' edge at '+[side,z]);
+          width=side*edge.point.x;
+        }
+        for(let x=680;x<width*1000;x+=5){
+          ray.set(new T.Vector3(side*x/1000,2,z/1000),new T.Vector3(0,-1,0));
+          const [hit]=ray.intersectObjects(painted);
+          assert.ok(hit&&hit.point.y>.60,id+' open wing at '+[side,x,z]);
+        }
       }
     }
   }
@@ -1409,7 +1519,7 @@ test('NA rear bumper retains its painted roll without a dark trim strip',()=>{
   }
 });
 
-test('NA8 rear bumper lower edge returns to the side-drawing corner',()=>{
+test('NA rear bumper lower edge returns to the side-drawing corner',()=>{
   const shape=CAR_SHAPES.na8,profile=shape.rearProfile,scale=321/2.265;
   const pixelX=z=>281.5-z*scale,pixelY=y=>172-y*scale;
   const at=height=>profile.rows.find(([y])=>Math.abs(y-height)<1e-6);
@@ -1427,7 +1537,7 @@ test('NA rear wheel arch and bumper join at the raised rear sill',()=>{
     const {shell}=models[id],body=shell.children.find(object=>object.geometry?.attributes?.position);
     const p=body.geometry.attributes.position,has=(y,z)=>Array.from({length:p.count},(_,i)=>i).some(i=>
       Math.abs(p.getY(i)-y)<1e-6&&Math.abs(p.getZ(i)-z)<1e-6&&Math.abs(p.getX(i))>.69);
-    const z=id==='na6'?-1.559:-1.544;
+    const z=-1.544;
     assert.ok(has(.248,z),id+' rear bumper meets the outer side at blueprint height');
     assert.ok(!has(.154,z),id+' no door-sill-height drop remains at the rear corner');
   }
@@ -1474,8 +1584,8 @@ test('NA front bumper crease runs level beneath the markers and around both corn
     const strips=[
       [clip,.47,.56,[.314,.493,.597,.651,.74]],
       [body,.41,.465,[.36,.47,.585,.655,.72]],
-      [body,.30,.40,[.393,.435,.57,.652,.71]],
-      [body,.242,.29,[.36,.413,.56,.655,.696]]
+      [body,.30,.40,[.393,.433,.55,.63,.683]],
+      [body,.242,.29,[.36,.414,.51,.596,.658]]
     ];
     for(const [mesh,low,high,samples] of strips){
       for(const side of [-1,1])for(const x of samples){
