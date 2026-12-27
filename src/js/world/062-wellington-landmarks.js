@@ -1,8 +1,15 @@
 // OSM 轮廓投影到与路网相同的 UTM 世界坐标。x 向东、z 向南，尺寸单位为米。
 // yaw 绕世界 Y 轴旋转。blocks 是由手作模型替代的原地图建筑中心（整数米）。
 const WELLINGTON_LANDMARKS=[
-  {n:'蜂巢大厦',x:13,z:-896,driveX:6,driveZ:-847,blocks:[[5,-896],[13,-896],[-37,-896]],model:wellingtonBeehive},
+  {n:'蜂巢大厦',x:13,z:-896,driveX:14.5,driveZ:-845.3,blocks:[[5,-896],[13,-896],[-37,-896]],model:wellingtonBeehive},
   {n:'国会大厦',x:-12.5,z:-966,driveX:102,driveZ:-978,blocks:[[-12,-966]],model:wellingtonParliament},
+  {n:'新西兰上诉法院',x:140,z:-1032,yaw:-.39,datumY:14,driveX:103.2,driveZ:-1036.2,previewYaw:-2.15,
+    blocks:[[140,-1032]],model:wellingtonCourtOfAppeal,
+    signs:[{text:'COURT OF APPEAL',x:-19.63,y:3.36,z:-4.2,w:4.5,h:.43,yaw:-Math.PI/2,ink:0x343537}]},
+  {n:'新西兰国家图书馆',x:158,z:-1102,yaw:-.45,datumY:14.6,driveX:104.3,driveZ:-1084,previewYaw:-.78,
+    blocks:[[158,-1102]],model:wellingtonNationalLibrary,
+    signs:[{text:'NATIONAL LIBRARY OF NEW ZEALAND',x:-36.53,y:2.18,z:24,w:10.8,h:.64,yaw:-Math.PI/2},
+      {text:'TE PUNA MĀTAURANGA O AOTEAROA',x:-36.53,y:1.44,z:24,w:10.8,h:.64,yaw:-Math.PI/2}]},
   {n:'蒂帕帕博物馆',x:496,z:409,yaw:0,datumY:2.35,driveX:463,driveZ:509,blocks:[[496,409],[435,443],[441,427]],model:wellingtonTePapa,
     lot:{name:'Te Papa parking',paint:wellingtonTePapaParking,clear:wellingtonTePapaClear,cars:wellingtonTePapaCars,furnish:wellingtonTePapaStops,carOrigin:[95,70]},
     signs:[{text:'55',x:-108.08,y:1.98,z:47.48,w:1.42,h:.85,yaw:1.04,ink:0xffffff},
@@ -7025,13 +7032,6 @@ function wellingtonNationalLibrary(add,box){
 
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
-  {n:'Court of Appeal of New Zealand',x:140,z:-1032,yaw:-.39,datumY:14,driveX:103.6,driveZ:-1051,
-    blocks:[[140,-1032]],model:wellingtonCourtOfAppeal,
-    signs:[{text:'COURT OF APPEAL',x:-19.63,y:3.36,z:-4.2,w:4.5,h:.43,yaw:-Math.PI/2,ink:0x343537}]},
-  {n:'National Library of New Zealand',x:158,z:-1102,yaw:-.45,datumY:14,driveX:143.47,driveZ:-1062.08,
-    blocks:[[158,-1102]],model:wellingtonNationalLibrary,
-    signs:[{text:'NATIONAL LIBRARY OF NEW ZEALAND',x:-36.53,y:2.18,z:24,w:10.8,h:.64,yaw:-Math.PI/2},
-      {text:'TE PUNA MĀTAURANGA O AOTEAROA',x:-36.53,y:1.44,z:24,w:10.8,h:.64,yaw:-Math.PI/2}]},
   {n:'Lambton Cable Car Station',x:-81,z:-248.2,yaw:90,entranceZ:11.2,
     blocks:[[-117,-246],[-99,-253],[-98,-247]],model:wellingtonLambtonStation,
     signs:[{text:'WELLINGTON CABLE CAR',x:0,y:5.46,z:1.19,w:7.2,h:1.24,paint:0xab3028}]},

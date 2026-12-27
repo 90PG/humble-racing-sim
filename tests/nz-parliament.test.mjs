@@ -10,9 +10,9 @@ const {marks,shops,build}=new Function('T','asset',read('js/world/170-props-kit.
   ';return {marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
 const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
 const hive=marks.find(m=>m.n==='蜂巢大厦');
-const sites=shops.filter(m=>['Court of Appeal of New Zealand','National Library of New Zealand'].includes(m.n));
+const sites=marks.filter(m=>['新西兰上诉法院','新西兰国家图书馆'].includes(m.n));
 const root=new T.Group();
-build({root,shops:sites,terrain:()=>0,toWorld:(x,z)=>({x,z,yaw:0})});
+build({root,terrain:()=>0,toWorld:(x,z)=>({x,z,yaw:0})});
 root.updateMatrixWorld(true);
 
 test('Parliament precinct meshes replace the mapped footprints',()=>{
@@ -43,10 +43,28 @@ test('Beehive western offices, flagstaff and double-height arcade',()=>{
 });
 
 test('Te Puna link spans Guthrie Street with overhead clearance',()=>{
-  const mesh=root.getObjectByName('National Library of New Zealand');
+  const mesh=root.getObjectByName('新西兰国家图书馆');
   for(const x of [197,198.7,200.4]){
     const ray=new T.Raycaster(new T.Vector3(x,12.4,-1096),new T.Vector3(0,1,0));
     const hit=ray.intersectObject(mesh,false)[0];
     assert.ok(hit?.distance>7&&hit.distance<9);
+  }
+});
+
+test('each precinct landmark has one pin and an approach on its frontage road',()=>{
+  for(const m of [hive,...sites]){
+    assert.equal([...marks,...shops].filter(p=>p.n===m.n).length,1);
+    const street=m===hive?'Bowen Street':'Molesworth Street';
+    let distance=Infinity;
+    for(const [,name,,,,,,points] of map.roads){
+      if(map.names[name]!==street)continue;
+      for(let i=4;i<points.length;i+=4){
+        const x=points[i-4],z=points[i-3],dx=points[i]-x,dz=points[i+1]-z;
+        const u=m.driveX-x,v=m.driveZ-z;
+        const t=Math.max(0,Math.min(1,(u*dx+v*dz)/(dx*dx+dz*dz||1)));
+        distance=Math.min(distance,Math.hypot(u-t*dx,v-t*dz));
+      }
+    }
+    assert.ok(distance<.1,m.n+' '+distance);
   }
 });
