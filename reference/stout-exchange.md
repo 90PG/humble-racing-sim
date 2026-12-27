@@ -1,0 +1,7 @@
+# Stout Street opposite the law lecture theatres
+
+[Engineering New Zealand](https://www.engineeringnz.org/programmes/heritage/engineering-heritage-records/electricity-and-telecommunications-networks/central-telephone-exchange/) documents the Central Telephone Exchange and its two construction stages. The [2014 IPENZ photograph](https://d2rjvl4n5h2b61.cloudfront.net/media/images/Central-Telephone-Exchange-3.width-800.jpg) shows the projecting vertical core, pairs of slit windows and grouped openings. The unseen elevations repeat these motifs. Roof equipment and the mast are simplified.
+
+The city pack has a single exchange block at (165, −679) and a separate shelter at (140, −704). The survey frame follows Stout Street at 36.61°. In the [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) crop at 5 pixels/m the exchange anchor is pixel (300,300). The white Whitmore roof spans approximately (145,210) to (229,392). The lower wing has a chamfered end facing the trees. The narrowing land between Stout and Featherston remains open towards Bunny Street.
+
+[LINZ / Wellington City Council 2025 DSM](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0204.tiff), CC BY 4.0. Heights relative to the adjoining street are approximately 36 m for the slab, 29 m for the lower wing and 41 m at the core and antenna. The shelter height and the tree crowns are estimates.

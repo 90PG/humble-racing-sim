@@ -7062,6 +7062,92 @@ function quayWaterloo(add,box){
   for(let i=-24;i<=24;i+=12)box(0,16.6,i,6,1.2,7,0xc3c6c1);
 }
 
+// Central Telephone Exchange opposite the law theatres. Local X follows
+// Stout Street. The 1972 slab and chamfered extension share one city mask.
+function wellingtonCentralExchange(add,box){
+  const concrete=0xcac7b8,cap=0xe4e0cf,joint=0xaaa899,glass=0x283339,metal=0x747975;
+  box(-22.65,16.85,0,16.7,37.7,36.4,concrete);
+  box(-22.65,35.72,0,17.04,.5,36.74,cap);
+  box(-22.65,36,0,16.35,.19,36.1,0xb8b9b4);
+  box(-23.6,37,-13,9,2,6,metal);
+  box(-23.6,38.14,-13,9.4,.3,6.4,cap);
+  const wing=[[-13.8,-13],[-7,-17.9],[14.1,-17.9],[20.7,-13.9],[20.7,-3.5],[14.1,.9],[-9,.9],[-13.8,-3]];
+  wellingtonFootprint(add,wing,-2,28.4,concrete);
+  wellingtonFootprint(add,wing,28.4,28.83,cap);
+  box(-10,12,-7,10,26,13,metal);
+  // Groups of narrow recessed lights separated by precast panel joints.
+  function bays(angle,x,z,width,n,floors){
+    const {slab}=stoutFront(add,angle,x,z);
+    const step=width/n;
+    for(let i=0;i<n;i++){
+      const u=(i+.5)*step-width/2;
+      slab(u-step/2,2*floors,.02,.061,4*floors,.068,joint);
+      for(let level=0;level<floors;level++){
+        const y=2.15+level*4;
+        slab(u,y-1.72,.04,step-.07,.075,.09,joint);
+        if(level===4||(!level&&i%3===1))continue;
+        for(const offset of [-.23,0,.23])
+          slab(u+offset*step,y,.061,step*.134,2.04,.12,glass);
+        slab(u,y+1.12,.16,step*.79,.15,.39,cap);
+      }
+    }
+    slab(0,4*floors-.16,.14,width,.27,.34,cap);
+  }
+  for(const s of [-1,1]){
+    bays(s*Math.PI/2,-22.65+s*8.35,0,36.4,7,9);
+    bays(s<0?Math.PI:0,-22.65,s*18.2,16.7,3,9);
+  }
+  for(let i=0;i<wing.length;i++){
+    const [x,z]=wing[i],[u,v]=wing[(i+1)%wing.length];
+    const width=Math.hypot(x-u,z-v);
+    bays(Math.atan2(v-z,x-u),(x+u)/2,(z+v)/2,width,Math.round(width/4.6),7);
+  }
+  // Solid vertical core and communications mast on the Featherston side.
+  box(-5.7,17.35,5.58,6.8,38.7,9.8,concrete);
+  for(let k=0;k<8;k++){
+    for(const s of [-1,1]){
+      box(-5.7+s*2.46,2.21+4.08*k,10.59,.78,2.32,.43,cap);
+      box(-5.7+s*2.46,2.21+4.08*k,10.83,.45,1.92,.09,glass);
+    }
+  }
+  box(-5.7,36.8,5.58,7.14,.38,10.1,cap);
+  for(const x of [-6.6,-4.8])box(x,39.22,5.58,.14,4.7,.14,metal);
+  for(let k=0;k<5;k++)box(-5.7,37.4+k*.87,5.58,1.9,.1,.12,metal);
+  for(const s of [-1,1])
+    add(new T.CylinderGeometry(.71,.71,.29,12).rotateX(Math.PI/2),joint,-5.7+s*.9,39.67+s*.84,5.92);
+  box(.3,29.56,-8.6,22,1.51,10.4,metal);
+  for(let i=-2;i<=2;i++){
+    box(1+i*3.7,31,-8.6,3.44,1.71,8.9,joint);
+    for(const z of [-11.5,-8.6,-5.7])
+      add(new T.CylinderGeometry(1.18,1.18,.28,10),glass,1+i*3.7,31.98,z);
+  }
+  for(const x of [-23,4]){
+    box(x,1.68,-18.52,6.36,3.56,.83,glass);
+    box(x,3.61,-19.44,7.7,.29,3.28,metal);
+    for(const dx of [-2.9,0,2.9])box(x+dx,1.7,-19,.13,3.63,.16,cap);
+  }
+  // The taper towards Bunny Street is a planted traffic island.
+  for(const [x,z,r] of [[52,-17,3.1],[57,-16,3.15],[62,-18,2.9],[68,-20,2.3],[51,-10,2.45]]){
+    add(new T.CylinderGeometry(.16,.31,5.8,7),0x625245,x,2.06,z);
+    add(new T.IcosahedronGeometry(r,1).scale(1,1.13,1),0x365740,x,5.62,z);
+    add(new T.IcosahedronGeometry(r*.73,1),0x47694c,x-1,6.9,z+.7);
+  }
+}
+
+function wellingtonStoutShelter(add,box){
+  const steel=0x456164;
+  box(0,3.15,0,16.2,.15,2.96,0x8ea5a2);
+  for(const z of [-1.45,1.45])box(0,3.14,z,16.4,.24,.11,steel);
+  for(let i=-4;i<=4;i++){
+    const x=i*2;
+    box(x,3.24,0,.085,.1,3,steel);
+    if(i%2===0){
+      box(x,1.32,-1.25,.13,3.64,.13,steel);
+      if(i<4)box(x+2,.52,-.72,3.59,.13,.54,0x987052);
+    }
+  }
+}
+
 function quayBunny(add,box){
   const plan=[[-35,30],[-19,38],[-6,10],[24,31],[48,1],[1,-35],[-9,-25]];
   quayElevation(add,plan,-2,22,6,0x405361,0xd1cbbd,4,1.65);
@@ -10322,6 +10408,8 @@ const WELLINGTON_SHOPS=[
       {text:'RYDGES',x:-9.3,y:54.2,z:18,w:10,h:1.8,yaw:-Math.PI/2,ink:0xffffff}]},
   {n:'Waterloo Quay Frontage',x:247,z:-639,yaw:-33,blocks:[[247,-639]],model:quayWaterloo},
   {n:'Lambton Interchange',x:260,z:-910,yaw:36.61,blocks:[[255,-897],[268,-910],[285,-922]],model:wellingtonLambtonInterchange},
+  {n:'Wellington Central Telephone Exchange',x:165,z:-679,yaw:36.61,blocks:[[165,-679]],model:wellingtonCentralExchange},
+  {n:'Stout Street Shelter',x:140,z:-704,yaw:36.61,blocks:[[140,-704]],model:wellingtonStoutShelter},
   {n:'Bunny Street Corner',x:242,z:-701,blocks:[[242,-701],[292,-688]],model:quayBunny},
   {n:'Bluebridge Ferry Terminal',x:422,z:-724,yaw:38,blocks:[[422,-724]],model:quayBluebridge,
     signs:[{text:'bluebridge',x:0,y:6.35,z:-8.22,w:12,h:1.6,yaw:Math.PI,ink:0xffffff}]},

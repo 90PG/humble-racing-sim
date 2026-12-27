@@ -9,7 +9,8 @@ const {marks,shops,build}=new Function('T','asset',read('js/world/170-props-kit.
   read('js/world/062-wellington-landmarks.js')+
   ';return {marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
 const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
-const names=['Wellington District Court','The Old Bailey','Public Trust Building','Supreme Court of New Zealand'];
+const names=['Wellington District Court','The Old Bailey','Public Trust Building','Supreme Court of New Zealand',
+  'Wellington Central Telephone Exchange','Stout Street Shelter'];
 const sites=shops.filter(s=>names.includes(s.n));
 const root=new T.Group();
 build({root,shops:sites,terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
@@ -24,7 +25,7 @@ test('Stout and Ballance buildings have distinct replacements and the surveyed s
     }
     const geometry=root.getObjectByName(site.n).geometry;
     geometry.computeBoundingBox();
-    assert.ok(Math.abs(geometry.boundingBox.max.y-[35.8,54,32.39,16.28][names.indexOf(site.n)])<.25);
+    assert.ok(Math.abs(geometry.boundingBox.max.y-[35.8,54,32.39,16.28,41.57,3.29][names.indexOf(site.n)])<.25);
     for(const attr of Object.values(geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
   }
 });
@@ -35,7 +36,7 @@ test('corner steps, portico and pub awnings clear the mapped carriageways',()=>{
     const p=road.at(-1);
     for(let i=4;i<p.length;i+=4){
       const x=p[i-4],z=p[i-3],dx=p[i]-x,dz=p[i+1]-z;
-      if(Math.abs(x)>130||Math.abs(z+650)>140||!(dx||dz))continue;
+      if(Math.abs(x)>270||Math.abs(z+650)>140||!(dx||dz))continue;
       edges.push({x,z,dx,dz,r:road[2]/2});
     }
   }
@@ -73,4 +74,18 @@ test('Supreme Court screen corners and Old High Court portico align with the aer
       assert.ok(error<1.6,'roof corner error '+error);
     }
   }
+});
+
+test('Whitmore slab and Stout extension keep separate roof elevations and leave the east tip open',()=>{
+  const pos=root.getObjectByName('Wellington Central Telephone Exchange').geometry.attributes.position;
+  // Esri aerial centred on (165,-679), rotated 36.61 degrees at 5 pixels/m.
+  for(const [u,v,y] of [[145,210,35.97],[229,392,35.97],[370,210,28.83],[403,282,28.83]]){
+    let error=Infinity;
+    for(let i=0;i<pos.count;i++){
+      if(Math.abs(pos.getY(i)-y)>.03)continue;
+      error=Math.min(error,Math.hypot(pos.getX(i)-(u-300)/5,pos.getZ(i)-(v-300)/5));
+    }
+    assert.ok(error<1.2,'roof corner error '+error);
+  }
+  for(let i=0;i<pos.count;i++)if(pos.getX(i)>25)assert.ok(pos.getY(i)<11);
 });
