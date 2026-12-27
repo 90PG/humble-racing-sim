@@ -6830,10 +6830,146 @@ function byrdParking(){
     }
     const furniture=new T.Mesh(mergeGeo(parts),store.material);
     store.add(furniture);
+    matairangiWalk(store);
     for(const [g] of parts)g.dispose();
   }
   return {name:'Alexandra Memorial Road parking',paint,furnish,clear:(x,z)=>x>-8&&x<30&&z>-42&&z<10,
     carOrigin:row(12,2.5),cars:()=>[3,5,6].map((i,k)=>[['fit14','nhw20','fit08'][k],.27*k,...row((i+.5)*pitch,2.55),64.8])};
+}
+
+// Esri World Imagery resampled at 8 px/m from Wellington (1490,1010).
+// Keep the summit and the parking apron in one terrain frame.
+function matairangiWalk(store){
+  const parts=[],grade=store.yardGrade,steel=0xb6b8b4,stone=0xa69a87;
+  function point(u,v,h=0){
+    const x=u/8-1.75,z=v/8-121.625;
+    return new T.Vector3(x,grade(x,z)+h,z);
+  }
+  const offset=(p,x,y,z)=>p.clone().add(new T.Vector3(x,y,z));
+  function add(p,g,color){
+    parts.push([g,color,xform(p.x,p.y,p.z)]);
+  }
+  function box(p,w,h,d,color,yaw=0){
+    add(p,new T.BoxGeometry(w,h,d).rotateY(yaw),color);
+  }
+  function pipe(a,b,r=.034,color=steel,end=r){
+    const axis=b.clone().sub(a);
+    const g=new T.CylinderGeometry(end,r,axis.length(),10);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize()));
+    add(a.clone().lerp(b,.5),g,color);
+  }
+  function rail(a,b,dense){
+    const n=Math.ceil(a.distanceTo(b)/(dense?.19:1.65));
+    for(let i=0;i<=n;i++){
+      const p=a.clone().lerp(b,i/n);
+      pipe(offset(p,0,-.14,0),offset(p,0,1,0),dense&&i%7?.013:.031);
+    }
+    for(const h of dense?[.1,.85,1]:[1])pipe(offset(a,0,h,0),offset(b,0,h,0));
+  }
+  const route=[[74,652],[104,595],[119,563],[137,519],[150,510],[178,492],[219,470],[264,439],[307,399],[330,367],[347,333],[360,296],[361,258],[360,221],[360,197],[376,164],[387,149],[395,137],[425,96]];
+  const path=route.map(([u,v],i)=>point(u,v,i===0?.03:i===17?.98:.42));
+  const center=path.pop();
+  center.y=path.at(-1).y;
+  let lastFence;
+  function flight(a,b,steps,sideRail,width=2.75){
+    const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
+    const at=(t,s=0,h=0)=>offset(a.clone().lerp(b,t),s*dz/len,h,-s*dx/len);
+    const n=steps?Math.max(2,Math.round((b.y-a.y)/.165)):1;
+    if(!steps){
+      const d=a.distanceTo(b),slope=-Math.atan2(b.y-a.y,len);
+      add(at(.5,0,-.56),new T.BoxGeometry(width,1.12,d+.5).translate(0,-.56,0)
+        .rotateX(slope).translate(0,.56,0).rotateY(yaw),stone);
+    }else for(let i=1;i<=n;i++){
+      const p=at((i-.5)/n);
+      p.y=a.y+(b.y-a.y)*i/n;
+      box(offset(p,0,-.6,0),width,1.2,len/n+.03,stone,yaw);
+      box(offset(p,-dx* .48/n,.009,-dz*.48/n),width-.06,.018,.055,0x514d46,yaw);
+      box(offset(p,-dx*.5/n,-.08,-dz*.5/n),.29,.056,.048,0x615e54,yaw);
+    }
+    if(sideRail){
+      const start=at(0,width/2-.07);
+      if(lastFence&&lastFence.distanceTo(start)>.01)rail(lastFence,start,true);
+      lastFence=at(1,width/2-.07);
+      rail(start,lastFence,true);
+    }
+    if(steps){
+      const hand=b===path.at(-1)?-1.28:sideRail?-.6:0;
+      rail(at(0,hand),at(1,hand),false);
+      if(!sideRail)rail(at(0,1.28),at(1,1.28),false);
+    }
+  }
+  for(let i=1;i<path.length;i++){
+    flight(path[i-1],path[i],[2,5,7,8,9,10,11,12,13,14,17].includes(i),i<=5);
+  }
+  const bench=point(138,549);
+  bench.y=path[2].clone().lerp(path[3],.32).y;
+  box(bench,.56,.78,2.95,0xc9c0ad,-.4);
+  box(offset(bench,0,.41,0),.62,.09,3.04,0x84796b,-.4);
+
+  // Cannon spur and four-wheel carriage.
+  const gun=point(234,514);
+  gun.y=path[6].y-.34;
+  flight(path[6],gun,false,false,1.65);
+  box(offset(gun,0,-1,0),4.6,2,3.15,stone,-.42);
+  const gunAt=(x,y,z)=>offset(gun,x*.91-z*.415,y,z*.91+x*.415);
+  const iron=0x48382f;
+  for(const i of [-1,1]){
+    pipe(gunAt(i*.8,.29,-.99),gunAt(i*.8,.29,.99),.085,iron);
+    for(const j of [-1,1]){
+      pipe(gunAt(i*.8,.29,j*.73),gunAt(i*.8,.29,j*.92),.29,0x684638);
+      pipe(gunAt(i*.8,.28,j*.6),gunAt(.28,1.23,j*.48),.105,0x81543a);
+    }
+    pipe(gunAt(-1,.34,i*.61),gunAt(1,.34,i*.61),.106,iron);
+  }
+  pipe(gunAt(1.31,1.2,0),gunAt(-1.53,1.49,0),.32,iron,.22);
+  for(const x of [-1.52,-1.36,.62,1.16])pipe(gunAt(x,1.33-.1*x,0),gunAt(x-.08,1.338-.1*x,0),x<0?.25:.34,iron);
+  pipe(gunAt(-1.6,1.49,0),gunAt(-1.61,1.49,0),.145,0x181615);
+
+  // Red carved post on the west shoulder. Simplified silhouette.
+  const post=point(325,309,.05);
+  box(post,1.1,.24,1.1,stone);
+  box(offset(post,0,1.35,0),.29,2.75,.3,0x873522);
+  for(let j=0;j<5;j++){
+    add(offset(post,0,.78+j*.49,0),new T.DodecahedronGeometry(.26).scale(.86,1.36,.82),0x963521);
+    for(const s of [-1,1])pipe(offset(post,s*.23,.65+j*.49,0),offset(post,s*.12,.92+j*.49,0),.056,0x68251c);
+  }
+  add(offset(post,.05,3.31,0),new T.IcosahedronGeometry(.24,1).scale(.7,1.45,.75),0x812817);
+
+  // Raised disc with an opening facing the final flight.
+  const rim=(a,r=5.9,h=0)=>offset(center,r*Math.sin(a),h,r*Math.cos(a));
+  const entry=Math.atan2(path.at(-1).x-center.x,path.at(-1).z-center.z);
+  add(offset(center,0,-.29,0),new T.CylinderGeometry(6.1,6.1,.58,64),stone);
+  add(offset(center,0,-.86,0),new T.CylinderGeometry(5.4,5.4,1.25,48),0x736b60);
+  for(let i=0;i<24;i++){
+    const a=entry+.236+i*(Math.PI*2-.472)/24,b=entry+.236+(i+1)*(Math.PI*2-.472)/24;
+    rail(rim(a),rim(b),true);
+    if([2,3,8,9,14,15,20,21].includes(i)){
+      const t=(a+b)/2;
+      add(rim(t,5.98,1.19),new T.BoxGeometry(1.34,.49,.078).rotateX(.43).rotateY(t),0xe2ded2);
+      for(let k=0;k<3;k++)box(rim(t+.064*k-.07,5.9,1.2),.3,.135,.04,[0x769698,0xa5a383,0x807c70][k],t);
+    }
+  }
+  for(const a of [0,.84,1.55,2.37])box(rim(a,.01,.009),.15,.016,11.75,0xc9bfae,a);
+  add(offset(center,-.34,.39,2.74),new T.DodecahedronGeometry(1,0).scale(1.22,.84,.94).rotateZ(.2),0xad8867);
+
+  // Clumps of flax on both sides, leaving the summit approach open.
+  for(let i=1;i<15;i++)for(const side of [-1,1])for(let j=0;j<5;j++){
+    const p=path[i].clone().lerp(path[i+1],j/5);
+    p.x+=side*(2.6+.6*Math.cos(i*32+j));
+    p.z+=side*(i<10?1.7:.42);
+    if(p.distanceTo(gun)<3||p.distanceTo(bench)<1.7)continue;
+    p.y=grade(p.x,p.z)-.08;
+    for(let k=0;k<13;k++){
+      const t=k*2.4+i+j,r=.47+.37*Math.sin(t*7);
+      const leaf=new T.ConeGeometry(.112,1.23,3).translate(0,.615,0).rotateX(r).rotateY(t);
+      add(p,leaf,[0x6f7433,0x8b893f,0x495828,0xb29c58][(k+j)%4]);
+    }
+  }
+  const scene=new T.Mesh(mergeGeo(parts),store.material);
+  scene.name='Matairangi Lookout';
+  scene.castShadow=scene.receiveShadow=true;
+  store.add(scene);
+  for(const [g] of parts)g.dispose();
 }
 
 function wellingtonHospital(add,box){
