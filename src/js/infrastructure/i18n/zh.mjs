@@ -648,6 +648,7 @@ export default {
   'cars.count':'共 {total} 辆，匹配 {n} 辆',
   'cars.none':'没有符合条件的车辆',
   'cars.resetAll':'重置全部',
+  'cars.family.golf7':'Golf Mk7',
   'cars.family.ep3':'思域 Type R EP3',
   'cars.family.dc5':'Integra DC5',
   'cars.family.na':'MX-5 NA',

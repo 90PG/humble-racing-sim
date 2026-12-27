@@ -95,7 +95,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 RHT','nc1rht'], ['NC2 RHT','nc2rht'], ['NC3 RHT','nc3rht'], ['ND1 1.5','nd115'], ['ND1 2.0 NZ','nd120'], ['ND2 1.5','nd215'], ['ND2 2.0L NZ','nd220'], ['ND3 1.5','nd315'], ['ND 12R','nd12r'], ['MSR 12R','nd12r'], ['ND5RE','nd315'],
       ['X7 30d G07','x7g07'], ['B57','x7g07'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330cd','e46330cd'],
-      ['E82 135i','e82135i'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
+      ['E82 135i','e82135i'], ['Mk7 Golf 1.4 TSI','golf7tsi'], ['高尔夫 1.4T','golf7tsi'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['福克斯RS','focusrs'], ['Ford Focus RS','focusrs'], ['Focus Mk3','focusrs'], ['C346','focusrs'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
       ['SQ7 TDI','sq7'], ['987 Cayman S','cayman987'], ['卡曼 2.7','cayman98727'], ['Cayman 5MT','cayman98727'],
@@ -127,7 +127,7 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'ＢＭＷ   Ｅ９０'})), ['e90','e90323']);
     for(const query of ['I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e46325i','e46330i','e90323'],query);
     assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
-    for (const query of ['Mk7','Volkswagen Golf','高尔夫']) assert.deepEqual(ids(browse({query})), ['gti7','golf7r']);
+    for (const query of ['Mk7','Volkswagen Golf','高尔夫']) assert.deepEqual(ids(browse({query})), ['golf7tsi','gti7','golf7r']);
     assert.deepEqual(ids(browse({make:'volkswagen', drive:'awd'})), ['golf7r']);
     assert.deepEqual(ids(browse({query:'WRX 6MT'})), ['wrxsti','wrx']);
     assert.deepEqual(ids(browse({query:'VAB EJ207'})), ['wrxsti']);
@@ -311,6 +311,7 @@ test('production road cars deliver their rated output at the crank and retain th
     ['cayman987',1340,'rwd',6,299,6250,340,4400],
     ['rx8',1310,'rwd',6,250,8500,216,5500],
     ['gr86',1270,'rwd',6,235,7000,250,3700],
+    ['golf7tsi',1225,'fwd',6,122,4500,200,1400],
     ['gti7',1306,'fwd',6,220,4500,350,1500],
     ['focusrs',1524,'awd',6,350,6000,440,2000],
     ['golf7r',1431,'awd',6,300,5550,380,1800],
@@ -645,6 +646,7 @@ test('each garage family has one localized card and retains every distinct trim'
   assert.deepEqual(show('mx5'),['na','nb','nc','ncrht','nd','ndrf']);
   assert.deepEqual(show('飞度'),['fit08','fit14','fit01','fit20']);
   assert.deepEqual(show('458'),['f458italia','f458speciale']);
+  assert.deepEqual(show('Mk7'),['golf7']);
   assert.deepEqual(show('987'),['cayman']);
   assert.deepEqual(show('E90 日规'),['e90323']);
   assert.deepEqual(show('E90 欧规'),['e90']);

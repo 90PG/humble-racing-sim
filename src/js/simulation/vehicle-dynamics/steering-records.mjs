@@ -119,6 +119,7 @@ import nhw20 from '../../../../reference/blueprints/Toyota-Prius-NHW20/steering.
 import liftback10 from '../../../../reference/blueprints/Toyota-Prius-ZVW30/steering.json' with {type:'json'};
 import utility16 from '../../../../reference/blueprints/Toyota-RAV4-2016/steering.json' with {type:'json'};
 import gt93 from '../../../../reference/blueprints/Toyota-Supra-JZA80/steering.json' with {type:'json'};
+import golf7tsi from '../../../../reference/blueprints/Volkswagen-Golf-14TSI-Mk7/steering.json' with {type:'json'};
 import gti7 from '../../../../reference/blueprints/Volkswagen-Golf-GTI-Mk7/steering.json' with {type:'json'};
 import golf7r from '../../../../reference/blueprints/Volkswagen-Golf-R-Mk7/steering.json' with {type:'json'};
 
@@ -243,6 +244,7 @@ export const steeringRecords={
   liftback10,
   utility16,
   gt93,
+  golf7tsi,
   gti7,
   golf7r,
 };

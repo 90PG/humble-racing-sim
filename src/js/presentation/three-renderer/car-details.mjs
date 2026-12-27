@@ -288,6 +288,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'nc2rht':
     case 'nc3rht':
     case 'gryaris':
+    case 'golf7tsi':
     case 'gti7':
     case 'focusrs':
     case 'golf7r':

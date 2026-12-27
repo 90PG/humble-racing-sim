@@ -25,6 +25,7 @@ import f60jcw from '../../../../reference/blueprints/MINI-F60-JCW/exhaust-cuts.j
 import c6z06 from '../../../../reference/blueprints/Chevrolet-Corvette-C6-Z06/exhaust-cuts.json' with {type:'json'};
 import sq7 from '../../../../reference/blueprints/Audi-SQ7-4M/exhaust-cuts.json' with {type:'json'};
 import a3rally from '../../../../reference/blueprints/Audi-A3-Sportback-Rally/exhaust-cuts.json' with {type:'json'};
+import golf7tsi from '../../../../reference/blueprints/Volkswagen-Golf-14TSI-Mk7/exhaust-cuts.json' with {type:'json'};
 import gti7 from '../../../../reference/blueprints/Volkswagen-Golf-GTI-Mk7/exhaust-cuts.json' with {type:'json'};
 import golf7r from '../../../../reference/blueprints/Volkswagen-Golf-R-Mk7/exhaust-cuts.json' with {type:'json'};
 import wrxsti from '../../../../reference/blueprints/Subaru-WRX-STI-VA/exhaust-cuts.json' with {type:'json'};
@@ -32,4 +33,4 @@ import wrx from '../../../../reference/blueprints/Subaru-WRX-VA/exhaust-cuts.jso
 import cl7 from '../../../../reference/blueprints/Honda-Accord-CL7-Euro-R/exhaust-cuts.json' with {type:'json'};
 import r53 from '../../../../reference/blueprints/MINI-R53-Cooper-S/exhaust-cuts.json' with {type:'json'};
 import x6mf96 from '../../../../reference/blueprints/BMW-F96-X6-M/exhaust-cuts.json' with {type:'json'};
-export default {rx8,grs184,majesta04,gryaris,fd2,e46m3,e46m3cab,e87120i,e90,e90323,m3g80,x7g07,r32,r34,r35,evo3,vipervx,f458italia,f458speciale,cayman987,cayman98727,focusrs,f60jcw,c6z06,sq7,a3rally,gti7,golf7r,wrxsti,wrx,cl7,r53,x6mf96};
+export default {rx8,grs184,majesta04,gryaris,fd2,e46m3,e46m3cab,e87120i,e90,e90323,m3g80,x7g07,r32,r34,r35,evo3,vipervx,f458italia,f458speciale,cayman987,cayman98727,focusrs,f60jcw,c6z06,sq7,a3rally,golf7tsi,gti7,golf7r,wrxsti,wrx,cl7,r53,x6mf96};

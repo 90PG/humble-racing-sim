@@ -107,6 +107,9 @@ import nd2rf_wheels from '../../../../reference/blueprints/Mazda-MX-5-ND2-RF/whe
 import nd3rf_vehicle from '../../../../reference/blueprints/Mazda-MX-5-ND3-RF/vehicle.json' with {type:'json'};
 import nd3rf_brakes from '../../../../reference/blueprints/Mazda-MX-5-ND3-RF/brakes.json' with {type:'json'};
 import nd3rf_wheels from '../../../../reference/blueprints/Mazda-MX-5-ND3-RF/wheels.json' with {type:'json'};
+import golf7tsi_vehicle from '../../../../reference/blueprints/Volkswagen-Golf-14TSI-Mk7/vehicle.json' with {type:'json'};
+import golf7tsi_brakes from '../../../../reference/blueprints/Volkswagen-Golf-14TSI-Mk7/brakes.json' with {type:'json'};
+import golf7tsi_wheels from '../../../../reference/blueprints/Volkswagen-Golf-14TSI-Mk7/wheels.json' with {type:'json'};
 import gti7_vehicle from '../../../../reference/blueprints/Volkswagen-Golf-GTI-Mk7/vehicle.json' with {type:'json'};
 import gti7_brakes from '../../../../reference/blueprints/Volkswagen-Golf-GTI-Mk7/brakes.json' with {type:'json'};
 import gti7_wheels from '../../../../reference/blueprints/Volkswagen-Golf-GTI-Mk7/wheels.json' with {type:'json'};
@@ -431,6 +434,7 @@ for(const [record,brakes,wheels] of [
   [nd1rf_vehicle,nd1rf_brakes,nd1rf_wheels],
   [nd2rf_vehicle,nd2rf_brakes,nd2rf_wheels],
   [nd3rf_vehicle,nd3rf_brakes,nd3rf_wheels],
+  [golf7tsi_vehicle,golf7tsi_brakes,golf7tsi_wheels],
   [gti7_vehicle,gti7_brakes,gti7_wheels],
   [golf7r_vehicle,golf7r_brakes,golf7r_wheels],
   [focusrs_vehicle,focusrs_brakes,focusrs_wheels],

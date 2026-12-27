@@ -1,0 +1,25 @@
+{
+  "id": "golf7tsi",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 288,
+    "thickness": 25,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 272,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "按普通版 Golf VII 估算，具体尺寸随 PR 号变化",
+  "references": [
+    "https://www.fcpeuro.com/blog/the-definitive-guide-to-mk7-volkswagen-gti-brakes"
+  ]
+}

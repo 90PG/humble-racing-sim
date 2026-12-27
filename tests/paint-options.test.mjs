@@ -118,3 +118,17 @@ test('SQ7 uses the 2017 SQ7-specific paint chart including Sepang and Audi exclu
   assert.equal(paintColor,0x2148aa);
   assert.ok(paintOptions.some(p=>p.id==='garnet-red'&&p.hex==='#942532'));
 });
+
+test('Mk7 Golf trims use separate launch palettes and exclusive colours',()=>{
+  for(const [id,count,launch,exclusive] of [
+    ['golf7tsi',10,'pacific-blue','sunset-red'],
+    ['gti7',10,'pure-white','carbon-steel-grey'],
+    ['golf7r',8,'lapiz-blue','lapiz-blue']
+  ]){
+    const {options}=CAR_PAINTS[id];
+    assert.equal(options.length,count);
+    assert.equal(options.find(p=>p.press).id,launch);
+    for(const other of ['golf7tsi','gti7','golf7r'])
+      assert.equal(CAR_PAINTS[other].options.some(p=>p.id===exclusive),id===other);
+  }
+});

@@ -647,6 +647,7 @@ export default {
   'cars.count':'{n} of {total} cars',
   'cars.none':'No cars match',
   'cars.resetAll':'Reset all',
+  'cars.family.golf7':'Golf Mk7',
   'cars.family.ep3':'Civic Type R EP3',
   'cars.family.dc5':'Integra DC5',
   'cars.family.na':'MX-5 NA',

@@ -352,6 +352,44 @@ test('Focus RS Mk3 keeps both air ducts, twin outlets and the raised hatch spoil
   }
 });
 
+test('Golf VII 1.4 TSI keeps the GTI shell with a silver strip, wider lower lip and fog lamps',()=>{
+  const {shell,paint}=models.golf7tsi;
+  shell.updateMatrixWorld(true);
+  const ray=new T.Raycaster();
+  function at(x,y){
+    ray.set(shell.localToWorld(new T.Vector3(x,y,3)),new T.Vector3(0,0,-1));
+    return ray.intersectObject(shell)[0].object;
+  }
+  for(const sign of [-1,1]){
+    assert.equal(at(sign*.12,.625).name,'Metal trim');
+    assert.equal(at(sign*.12,.635).material.color.getHex(),0x0b1016);
+    assert.equal(at(sign*.51,.32).material.color.getHex(),0x0b1016);
+    assert.equal(at(sign*.51,.41).material,paint);
+    assert.equal(at(sign*.68,.36).name,'Fog lamps');
+    assert.equal(at(sign*.68,.415).material.color.getHex(),0x0b1016);
+  }
+  assert.deepEqual(CAR_SHAPES.golf7tsi.mesh.head,CAR_SHAPES.gti7.mesh.head);
+});
+
+test('Golf VII TSI rear valance sits lower than GTI and surrounds only the left twin pipes',()=>{
+  const ray=new T.Raycaster();
+  for(const id of ['golf7tsi','gti7']){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    function at(x,y){
+      ray.set(shell.localToWorld(new T.Vector3(x,y,-3)),new T.Vector3(0,0,1));
+      return ray.intersectObject(shell)[0].object.material;
+    }
+    const black=at(0,.31);
+    assert.notEqual(black,paint);
+    assert.equal(at(0,.36),id==='golf7tsi'?paint:black);
+    if(id==='golf7tsi'){
+      assert.equal(at(-.51,.30),black);
+      for(const x of [.468,.552])assert.equal(at(x,.30).color.getHex(),0x0b1016);
+    }
+  }
+});
+
 test('five-door Golf VII shares the upper shell and keeps the GTI and R equipment distinct',()=>{
   const ray=new T.Raycaster();
   for(const id of golfModels){

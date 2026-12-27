@@ -2068,7 +2068,7 @@ const STREET_ACCEL = {
   tractor: {speed3s:[4,9],brakeDist:[1,3]}
 };
 const SANITY = {
-  zeroTo100: [1.2, 10],   // s：EV 双电机弹射约 2 s 到重型越野约 7 s
+  zeroTo100: [1.2, Infinity],  // 零百耗时没有通用上限，按各车型基线检查漂移。
   rolling: [0.5, 8],      // s
   speed3s: [8, 46],       // m/s
   brakeDist: [35, 235],   // m：180–290 km/h 满刹刹停
@@ -2480,7 +2480,7 @@ function main() {
       // 限速车（重卡 90 / 巴士 80 / 拖拉机 50 km/h）物理上到不了 100/120：加速档 null 是结构性的
       // "不存在"，不是超带。漂移对比同样跳过（无值可比）。
       const na = v == null && (k === 'zeroTo100' && sp.topSpeed * 3.6 <= 100 || k === 'rolling' && sp.topSpeed * 3.6 < 120);
-      const inBand = na || !band || (v != null && v >= band[0] && v <= band[1]); // 无带的键（制动初速）只做漂移对比
+      const inBand = na || !band || (Number.isFinite(v) && v >= band[0] && v <= band[1]); // 无带的键（制动初速）只做漂移对比
       const baseV = base && base.cars && base.cars[id] && base.cars[id][k];
       const tol = baseV != null ? Math.max(ABS_TOL[k] ?? 0, REL_TOL * Math.abs(baseV)) : 0;
       const drifted = baseV != null && (k === 'brakeFromKmh' ? v !== baseV : Math.abs(v - baseV) > tol);

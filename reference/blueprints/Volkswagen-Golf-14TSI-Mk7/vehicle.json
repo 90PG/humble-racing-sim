@@ -1,0 +1,229 @@
+{
+  "id": "golf7tsi",
+  "prototype": "大众 Golf 1.4 TSI（Mk7 2013 欧规五门，EA211，6MT，122 PS）",
+  "catalog": {
+    "group": "street",
+    "make": "volkswagen",
+    "body": "hatch",
+    "engine": "turbo"
+  },
+  "family": {"key": "golf7", "rank": 0, "badge": "1.4 TSI", "year": 2013, "gearbox": "6MT", "market": "eu", "cover": false},
+  "zh": {
+    "name": "大众 Golf 1.4 TSI（Mk7，2013）",
+    "tag": "大众 Golf 1.4 TSI（Mk7，2013）",
+    "aliases": "高尔夫 高尔夫7 大众 1.4T 1.4TSI EA211"
+  },
+  "en": {
+    "name": "Volkswagen Golf 1.4 TSI (Mk7, 2013)",
+    "tag": "Volkswagen Golf 1.4 TSI (Mk7, 2013)",
+    "aliases": "Volkswagen Golf Mk7 VW Golf7 VII MKVII EA211 1.4TSI 122PS 6MT"
+  },
+  "spec": {
+    "name": "大众 Golf 1.4 TSI（Mk7，2013）",
+    "tag": "大众 Golf 1.4 TSI（Mk7，2013）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7764609,
+    "rideLift": 0.015,
+    "wheelbase": 2.631,
+    "bodyLength": 4.268,
+    "mass": 1225,
+    "cgHeight": 0.515,
+    "tw": 1.527,
+    "axleTracks": [
+      1.538,
+      1.516
+    ],
+    "wdF": 0.596,
+    "rollF": 0.565,
+    "bal": 0.06,
+    "maxSteer": 0.615,
+    "brakeForce": 18600,
+    "maxRpm": 6500,
+    "redline": 6200,
+    "shiftUp": 5700,
+    "shiftDn": 2100,
+    "idleRpm": 800,
+    "launchRpm": 2300,
+    "pedalRate": 10,
+    "shiftTime": 0.24,
+    "gears": [
+      3.615,
+      1.947,
+      1.281,
+      0.973,
+      0.778,
+      0.646
+    ],
+    "final": 3.647,
+    "reverseRatio": 12.1,
+    "boostRate": 8,
+    "torqueCurve": [
+      [
+        800,
+        94
+      ],
+      [
+        1100,
+        156
+      ],
+      [
+        1400,
+        200
+      ],
+      [
+        4000,
+        200
+      ],
+      [
+        4500,
+        190.4
+      ],
+      [
+        5000,
+        171.36
+      ],
+      [
+        5500,
+        155.78
+      ],
+      [
+        6000,
+        136
+      ],
+      [
+        6200,
+        124
+      ],
+      [
+        6500,
+        102
+      ]
+    ],
+    "topSpeed": 56.388888888888886,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000303,
+    "suspK": 35000,
+    "suspD": 3250,
+    "travel": 0.155
+  },
+  "paint": {
+    "source": "https://www.volkswagen-newsroom.com/en/the-new-golf-das-auto-international-driving-presentation-2797/download#page=69",
+    "options": [
+      {"id": "pacific-blue", "name": {"en": "Pacific Blue", "zh": "太平洋蓝"}, "hex": "#315c85", "press": true},
+      {"id": "urano-grey", "name": {"en": "Urano Grey", "zh": "天王星灰"}, "hex": "#555c61", "press": false},
+      {"id": "pure-white", "name": {"en": "Pure White", "zh": "纯白"}, "hex": "#e0e3e7", "press": false},
+      {"id": "tornado-red", "name": {"en": "Tornado Red", "zh": "龙卷风红"}, "hex": "#ba302d", "press": false},
+      {"id": "black", "name": {"en": "Black", "zh": "纯黑"}, "hex": "#161719", "press": false},
+      {"id": "night-blue", "name": {"en": "Night Blue Metallic", "zh": "夜色蓝"}, "hex": "#2d435b", "press": false},
+      {"id": "sunset-red", "name": {"en": "Sunset Red Metallic", "zh": "落日红"}, "hex": "#892e3a", "press": false},
+      {"id": "tungsten-silver", "name": {"en": "Tungsten Silver Metallic", "zh": "钨银"}, "hex": "#90999f", "press": false},
+      {"id": "deep-black", "name": {"en": "Deep Black Pearl", "zh": "深黑珍珠"}, "hex": "#24272a", "press": false},
+      {"id": "oryx-white", "name": {"en": "Oryx White Pearl", "zh": "羚羊白珍珠"}, "hex": "#e9e8e0", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#dae2ec",
+    "needle": "#ff484c",
+    "ring": "steel",
+    "start": -132
+  },
+  "sound": {
+    "bus": 0.39,
+    "drive": 2.25,
+    "jitter": 0.97,
+    "banks": [
+      [
+        [
+          0,
+          180,
+          360,
+          540
+        ],
+        1,
+        0
+      ]
+    ],
+    "body": 196,
+    "resonance": 392,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.215,
+    "diesel": false,
+    "muffleScale": 0.75,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [
+        0.34,
+        0.23,
+        0.14
+      ],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [
+        1300,
+        2800
+      ],
+      "time": 0.21,
+      "pitch": [
+        425,
+        1480
+      ],
+      "gain": 0.016,
+      "airGain": 0.042,
+      "release": 0.013
+    }
+  },
+  "engineLab": {
+    "litres": 1.395,
+    "dimensions": [
+      74.5,
+      80,
+      10,
+      0.32
+    ]
+  },
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {
+        "x": 552,
+        "y": 300,
+        "depth": 2035,
+        "rx": 33,
+        "ry": 33,
+        "style": "round"
+      },
+      {
+        "x": 468,
+        "y": 300,
+        "depth": 2035,
+        "rx": 33,
+        "ry": 33,
+        "style": "round"
+      }
+    ]
+  },
+  "traffic": {
+    "value": 12,
+    "rankBands": [
+      [
+        null,
+        [
+          1,
+          1,
+          1.4
+        ]
+      ]
+    ]
+  }
+}

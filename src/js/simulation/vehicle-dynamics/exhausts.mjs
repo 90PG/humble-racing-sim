@@ -117,8 +117,10 @@ export function fitExhausts(shapes){
   for(const [id,tips] of Object.entries(exhaustLayouts)){
     if(nativeExhausts.has(id))continue;
     const shape=shapes[id],src=shape.mesh??{xyz:[]};
+    // The 1.4 TSI shares the GTI shell and its original left/right discs.
+    const discs=id==='golf7tsi'?exhaustLayouts.gti7:tips;
     const mesh={...src,xyz:src.xyz.slice(),
-      metal:stripDiscs(id,src,'metal',tips),grille:stripDiscs(id,src,'grille',tips)};
+      metal:stripDiscs(id,src,'metal',discs),grille:stripDiscs(id,src,'grille',discs)};
     // Remove the C6's printed rings and the A3's separate decal quad.
     if(shape.trimChart){
       const chart=shape.trimChart;

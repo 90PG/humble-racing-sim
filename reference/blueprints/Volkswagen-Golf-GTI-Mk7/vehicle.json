@@ -2,6 +2,7 @@
   "id": "gti7",
   "prototype": "大众 Golf GTI（Mk7 2013 欧规五门，EA888，6MT，220 PS）",
   "catalog": {"group": "street", "make": "volkswagen", "body": "hatch", "engine": "turbo"},
+  "family": {"key": "golf7", "rank": 1, "badge": "GTI", "year": 2013, "gearbox": "6MT", "market": "eu", "cover": true},
   "zh": {"name": "大众 Golf GTI（Mk7，2013）", "tag": "大众 Golf GTI（Mk7，2013）", "aliases": "高尔夫 高尔夫GTI 7代 大众"},
   "en": {
     "name": "Volkswagen Golf GTI (Mk7, 2013)",
@@ -65,36 +66,18 @@
     "travel": 0.135
   },
   "paint": {
-    "source": "https://www.auto-brochures.com/makes/Volkswagen/Golf/Volkswagen_Golf_GTI_2014.pdf",
+    "source": "https://www.volkswagen-newsroom.com/en/new-golf-gti-international-press-presentation-2976/new-golf-gti-overview-facts-in-key-words-3015",
     "options": [
       {"id": "pure-white", "name": {"en": "Pure White", "zh": "纯白"}, "hex": "#e0e3e7", "press": true},
       {"id": "tornado-red", "name": {"en": "Tornado Red", "zh": "龙卷风红"}, "hex": "#ba302d", "press": false},
+      {"id": "black", "name": {"en": "Black", "zh": "纯黑"}, "hex": "#161719", "press": false},
+      {"id": "carbon-steel-grey", "name": {"en": "Carbon Steel Grey Metallic", "zh": "碳钢灰"}, "hex": "#5d6468", "press": false},
+      {"id": "reflex-silver", "name": {"en": "Reflex Silver Metallic", "zh": "反射银"}, "hex": "#bbc1c5", "press": false},
+      {"id": "tungsten-silver", "name": {"en": "Tungsten Silver Metallic", "zh": "钨银"}, "hex": "#90999f", "press": false},
+      {"id": "limestone-grey", "name": {"en": "Limestone Grey Metallic", "zh": "石灰岩灰"}, "hex": "#777e82", "press": false},
+      {"id": "night-blue", "name": {"en": "Night Blue Metallic", "zh": "夜色蓝"}, "hex": "#2d435b", "press": false},
       {"id": "deep-black", "name": {"en": "Deep Black Pearl", "zh": "深黑珍珠"}, "hex": "#24272a", "press": false},
-      {
-        "id": "carbon-steel-grey",
-        "name": {"en": "Carbon Steel Grey Metallic", "zh": "碳钢灰"},
-        "hex": "#5d6468",
-        "press": false
-      },
-      {
-        "id": "reflex-silver",
-        "name": {"en": "Reflex Silver Metallic", "zh": "反射银"},
-        "hex": "#bbc1c5",
-        "press": false
-      },
-      {
-        "id": "tungsten-silver",
-        "name": {"en": "Tungsten Silver Metallic", "zh": "钨银"},
-        "hex": "#90999f",
-        "press": false
-      },
-      {
-        "id": "night-blue",
-        "name": {"en": "Night Blue Metallic", "zh": "夜色蓝"},
-        "hex": "#2d435b",
-        "press": false
-      },
-      {"id": "pacific-blue", "name": {"en": "Pacific Blue", "zh": "太平洋蓝"}, "hex": "#315c85", "press": false}
+      {"id": "oryx-white", "name": {"en": "Oryx White Pearl", "zh": "羚羊白珍珠"}, "hex": "#e9e8e0", "press": false}
     ]
   },
   "instruments": {
