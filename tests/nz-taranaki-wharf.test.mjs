@@ -293,9 +293,9 @@ test('Queens Wharf replaces five blocks and leaves clearance below the sails',()
   }
 });
 
-test('Northern Queens Wharf and Kumutoto replace eleven footprints without obstructing quay traffic',()=>{
+test('Northern Queens Wharf and Kumutoto replace twelve footprints without obstructing quay traffic',()=>{
   const anchors=[[159,-328],[186,-393],[207,-320],[223,-379],[139,-229],[159,-137],[302,-263],
-    [215,-466],[226,-435],[284,-574],[340,-664]];
+    [215,-466],[226,-435],[284,-574],[340,-664],[276,-522]];
   const scene=new T.Group(),north=anchors.map(([x,z])=>{
     assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
     const owners=shops.filter(s=>s.blocks?.some(([a,b])=>a===x&&b===z));
@@ -362,4 +362,44 @@ test('Wellington Museum has three south dormers and a separate open iron fence',
   for(const x of [-2.74,2.74])assert.ok(distance(x,11.6,30,0,-1)>3.5);
   assert.ok(distance(-12,1.4,31.4,1,0)<4.5);
   assert.ok(distance(-12,1.4,31.78,1,0)>10);
+});
+
+test('PwC Centre projects two glazed floors over an open, asymmetric entrance',()=>{
+  const scene=new T.Group();
+  build({root:scene,shops:shops.filter(s=>s.n==='Kumutoto Site 10'),
+    terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const mesh=scene.getObjectByName('Kumutoto Site 10');
+  function distance(x,y,z,dy,dz){
+    const origin=mesh.localToWorld(new T.Vector3(x,y,z));
+    const direction=new T.Vector3(0,dy,dz).transformDirection(mesh.matrixWorld);
+    return new T.Raycaster(origin,direction).intersectObject(mesh,false)[0]?.distance??Infinity;
+  }
+  for(const x of [-4,8]){
+    for(const y of [16,21])assert.ok(distance(x,y,60,0,-1)<7.2);
+    const clearance=distance(x,0,48,1,0);
+    assert.ok(clearance>13 && clearance<14);
+  }
+  assert.ok(Math.abs(distance(-4,8,60,0,-1)-16)<1);
+  assert.ok(Math.abs(distance(8,8,60,0,-1)-23)<1);
+});
+
+test('Eastbourne launches keep clear of the quay and each other',()=>{
+  const scene=new T.Group();
+  build({root:scene,shops:shops.filter(s=>s.n==='North Kumutoto'),
+    terrain:()=>1.8,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const mesh=scene.getObjectByName('North Kumutoto');
+  const pos=mesh.geometry.attributes.position,v=new T.Vector3();
+  const berths=new Set();
+  for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+    if(v.y<10 || v.z>-475)continue;
+    const dx=v.x-286,dz=v.z+478;
+    const offshore=(48*dx-11*dz)/Math.hypot(48,11);
+    const along=(11*dx+48*dz)/Math.hypot(48,11);
+    assert.ok(offshore>7,'mast must clear pier edge plus hull width');
+    berths.add(Math.round(along));
+  }
+  assert.deepEqual([...berths].sort((a,b)=>a-b),[-24,-6]);
 });
