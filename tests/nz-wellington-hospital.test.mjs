@@ -89,7 +89,7 @@ test('hospital parking stays on grade, keeps the lanes clear',()=>{
 });
 
 test('East campus roofs and elevated parking link clear Hospital Road',()=>{
-  const east=['Ward Support Block','University of Otago Wellington'].map(n=>root.getObjectByName(n));
+  const east=['Ward Support Block','University of Otago Wellington','Hospital Road terraces'].map(n=>root.getObjectByName(n));
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,1,0));
   for(const [i,h] of [[0,67],[1,56.6]]){
     const m=east[i];
@@ -114,4 +114,16 @@ test('East campus roofs and elevated parking link clear Hospital Road',()=>{
     }
   }
   assert.ok(crossed);
+});
+
+test('Hospital Road annex, overhead link and service roofs replace each source footprint once',()=>{
+  const blocks=marks.flatMap(m=>m.blocks||[]).map(String);
+  for(const p of [[488,2553],[490,2538],[506,2526],...marks.find(m=>m.n==='Hospital Road terraces').blocks]){
+    assert.ok(map.buildings.some(b=>b[0]===p[0]&&b[1]===p[1]),String(p));
+    assert.equal(blocks.filter(key=>key===String(p)).length,1,String(p));
+  }
+  const school=root.getObjectByName('University of Otago Wellington');
+  const ray=new T.Raycaster(new T.Vector3(484,40,2553),new T.Vector3(0,-1,0));
+  const roof=ray.intersectObject(school,false)[0];
+  assert.ok(roof&&Math.abs(roof.point.y-23)<.3);
 });

@@ -3,10 +3,14 @@
 const WELLINGTON_LANDMARKS=[
   {n:'Byrd Memorial',aliases:'Mount Victoria Matairangi Lookout 伯德纪念碑',x:1491.75,z:1131.625,yaw:0,
     blocks:[],model:byrdMemorial,lot:byrdParking(),driveX:1510,driveZ:1111},
+  {n:'Hospital Road terraces',x:500,z:2530,yaw:0,datumY:20,
+    blocks:[[429,2427],[440,2501],[476,2502],[515,2515],[522,2507],[419,2330],[433,2339],[457,2331],[473,2636]],
+    model:hospitalTerraces,lot:{name:'Hospital service courts',paint:hospitalCourts,cars:()=>[],
+      clear:(x,z)=>x>=-79&&x<=-54&&z>=-92&&z<=-31||z>=5&&z<=42&&Math.abs(x+11-(z-5)*.34)<5}},
   {n:'Ward Support Block',x:462,z:2519,yaw:-12,datumY:20,
-    blocks:[[462,2519],[488,2553],[464,2544]],model:hospitalWardSupport},
+    blocks:[[462,2519],[506,2526],[464,2544]],model:hospitalWardSupport},
   {n:'University of Otago Wellington',aliases:'Wellington School of Medicine 医学院',x:474,z:2586,yaw:12.5,datumY:22,
-    blocks:[[474,2586],[459,2556],[494,2580],[455,2601]],model:hospitalMedicalSchool},
+    blocks:[[488,2553],[490,2538],[474,2586],[459,2556],[494,2580],[455,2601]],model:hospitalMedicalSchool},
   {n:'Wellington Free Ambulance',x:398,z:2623,yaw:14.5,blocks:[[398,2623]],
     model:wellingtonAmbulance,lot:hospitalParking('mein'),driveX:378,driveZ:2659,
     signs:[{text:'WELLINGTON FREE AMBULANCE',x:0,y:6.1,z:10.17,w:15,h:1.25,paint:0x214877}]},
@@ -7177,6 +7181,72 @@ function matairangiWalk(store){
 
 // East campus in the Wellington frame. Separate axes for the two towers.
 // Esri crop (360,2430), 3 px/m. Roof datums from BQ31_10000_0304.
+function hospitalCourts(strip){
+  const asphalt=0x656767,line=0xe4debc;
+  // Rear loading court and the lower branch of Hospital Road.
+  strip(-79,-54,-92,-31,asphalt);
+  strip(-54,-43,-72,-31,asphalt);
+  for(let i=0;i<=11;i++)strip(-64,-59,-81+i*2.65,-80.9+i*2.65,line,.016);
+  strip(-64,-63.9,-81,-51.75,line,.016);
+  const lane=(x,z)=>[x+(z-5)*.34,z];
+  strip(-16,-6,5,42,asphalt,0,lane);
+  strip(-15,-14.85,6,41,line,.016,lane);
+  strip(-6.5,-6.35,6,41,line,.016,lane);
+}
+
+function hospitalTerraces(add,box){
+  // Local metres from (500,2530), datum 20. Keep the two road grades
+  // independent until the switchback at the south end.
+  const stone=0x85847e,cap=0xbcbab0,steel=0x525d63;
+  const upper=[[-4,-21,6.4],[1,-11,5.4],[2,-8,5.1],[7,4,4],[8,13,3.1],[8,22,2.1],[9,31,.9],[9,40,-.4]];
+  for(let i=1;i<upper.length;i++){
+    const [x,z,h]=upper[i-1],[xx,zz,hh]=upper[i];
+    const n=Math.ceil((zz-z)/1.4),dx=(xx-x)/n,dz=(zz-z)/n;
+    for(let j=0;j<n;j++){
+      const t=(j+.5)/n,y=h+(hh-h)*t,a=x+(xx-x)*t,b=z+(zz-z)*t;
+      for(const s of [-1,1]){
+        const edge=a+s*3.4,top=y+(s>0?Math.min(4.2,(40-b)*.18):.18);
+        const panel=(level,w,height,c)=>add(new T.BoxGeometry(w,height,Math.hypot(dx,dz)+.09)
+          .rotateY(Math.atan2(dx,dz)),c,edge,level,b);
+        panel((top-5)/2,.38,top+5,stone);
+        panel(top,.55,.18,cap);
+        box(edge,top+.42,b,.09,.84,.09,steel);
+        panel(top+.84,.1,.1,steel);
+        if(b<33&&Math.abs(b+3)>4){
+          const r=.74+.18*Math.cos(b*5);
+          add(new T.IcosahedronGeometry(r,1),j%2?0x496637:0x61763f,edge+s*.81,top-.23,b);
+        }
+      }
+    }
+  }
+  // Uphill landing and stair enclosure beneath the glazed link.
+  box(19,3,0,7,12,7,stone);
+  box(19,9,0,8,.45,8,cap);
+  for(const k of [-1,1])box(19,11,k*3.4,7,4,.24,steel);
+  box(19,13.15,0,7.5,.32,7.5,cap);
+  // Low service roofs visible around the upper car park and rear court.
+  function wing(x,z,w,d,base,roof,yaw,paint){
+    function layer(y,width,height,depth,c){
+      add(new T.BoxGeometry(width,height,depth).rotateY(yaw),c,x,y,z);
+    }
+    layer((base+roof)/2,w,roof-base,d,0x999c96);
+    layer(roof-.75,w+.07,.72,d+.07,steel);
+    layer(roof,w+.48,.31,d+.48,paint);
+    layer(roof+.28,w*.36,.36,d*.49,cap);
+  }
+  wing(22,-23,8,11,6,14,-.21,0xa05e48);
+  wing(15,-15,17,6,5,13.6,-.24,0xd6d7d1);
+  wing(-60,-29,8,8,-3,7.4,-.21,cap);
+  wing(-24,-28,11,8,-3,7,-.21,cap);
+  wing(-71,-103,14,8,-2,6,.21,cap);
+  wing(-81,-200,17,8,10,21,1.11,cap);
+  wing(-67,-191,12,6,10,19,-.42,cap);
+  wing(-43,-199,15,23,10,19.5,1.15,0xc1c2bc);
+  // Stepped white roof on the Mein Street side.
+  wing(-27,106,27,14,-1,13.5,1.1,0xe3e2dc);
+  wing(-22,109,17,10,-1,12.7,-.47,0xdadbd6);
+}
+
 function hospitalWardSupport(add,box){
   const concrete=0x756f64,glass=0x395564,trim=0xc3bfb4;
   box(0,20,0,56,47,23,concrete);
@@ -7244,6 +7314,15 @@ function hospitalMedicalSchool(add,box){
   }
   // North wing steps down into the gap between the two towers.
   block(9,-32,13,37,-4,29,8,shell,glass);
+  // Continuous low service return along the lower drive.
+  box(17,-3,-33,3.8,8,31,0x92989a);
+  box(17,1,-33,4.2,.31,31.4,trim);
+  for(let i=0;i<6;i++){
+    const z=-46+i*5;
+    box(18.93,-1.1,z,.13,3.9,.24,shell);
+    box(18.95,-.12,z+2,.15,.85,2.65,glass);
+    for(let j=0;j<3;j++)box(19.04,-.43+j*.29,z+2,.12,.06,2.7,trim);
+  }
   block(-6,-32,18,36,-4,9,2,0x676c6e);
   block(19,0,9,17,-4,8,2,trim);
   for(let i=0;i<7;i++)box(-6,9.54,-46+i*4.6,16,.46,.38,trim);
