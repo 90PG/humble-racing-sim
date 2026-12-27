@@ -1841,7 +1841,7 @@ function makeNationWorld(cfg){
     }
     const tr={samples,count,park,long:true,roam:true,cityMap:true,nation:N.key,cityId:N.key,mapVersion:N.version,details:map.details,loop:false,width,
       onJunction:(patch,x,y,z)=>cityIntersectionHeight(patch,x,z,-Infinity,y+1.3,true)>=y-1.3,
-      chunks:Math.ceil(count/LONG_CHUNK),checkpoints:[],finish:count,length,natBounds:sb,blocks,survey:N.survey,rails:N.rails,streets:N.streets,
+      chunks:Math.ceil(count/LONG_CHUNK),checkpoints:[],finish:count,length,natBounds:sb,blocks,survey:N.survey,rails:N.rails,streets:N.streets,fuel:N.fuel,
       nearest:cityNearest,surface:roamSampleSurface,roamJunctions:[],junctionBySample,
       roads,positions,roadOf,spatial,curveMargin:N.key==='nz'?RallyRuntime.ROAD_CURVE_MARGIN:0};
     tr.startIndex=0;
@@ -2126,6 +2126,7 @@ function makeNationWorld(cfg){
       track.land=cityLandIndex(faces,skin.palette);
     }
     track.survey=grid;
+    track.fuel=N.fuel;
     track.physicsTerrain=api;
     track.nearest=(a,b,hint,y)=>cityNearest(a,b,hint,y,track);
     track.surface=(i,d)=>roamSampleSurface(i,d,track);
@@ -2533,11 +2534,19 @@ function makeNationWorld(cfg){
         .then(text=>RallyRuntime.nzStreetIndex(JSON.parse(text),TILE))
         .catch(error=>{console.warn('街道设施包加载失败，暂用城区已有标注',error);return null});
     }
-    if(N.survey?.moved(x,z)||N.loadingRails||N.loadingStreets){
-      const [,rails,streets]=await Promise.all([N.survey?.moved(x,z)&&N.survey.load(x,z,current),N.loadingRails,N.loadingStreets]);
+    if(N.key==='nz'&&N.fuel===undefined&&window.CITY_WEB_PACKS?.['nz-fuel']){
+      N.loadingFuel??=readNationGzip(URL('fuel'),'text')
+        .then(text=>RallyRuntime.nzFuelIndex(JSON.parse(text),TILE))
+        .catch(error=>{console.warn('加油站形态包读取失败，沿用普通建筑轮廓',error);return null});
+    }
+    if(N.survey?.moved(x,z)||N.loadingRails||N.loadingStreets||N.loadingFuel){
+      const [,rails,streets,fuel]=await Promise.all([
+        N.survey?.moved(x,z)&&N.survey.load(x,z,current),N.loadingRails,N.loadingStreets,N.loadingFuel,
+      ]);
       if(!current())return;
       if(N.loadingRails){N.rails=rails;N.loadingRails=null}
       if(N.loadingStreets){N.streets=streets;N.loadingStreets=null}
+      if(N.loadingFuel){N.fuel=fuel;N.loadingFuel=null;if(N.fuel&&game.track&&game.track.nation==='nz'&&!game.track.fuel)game.track.fuel=N.fuel;}
     }
     // 城市高清层：贴近城区才拉。本次刚备好（ovFresh）则跳过下方两个早退，强制走重建——
     // 路面 y 与地形都在建图时从 N.terrain 采样，层到货必须重建才能生效

@@ -257,6 +257,7 @@ function* buildTile(ix,iz){
   if(bed?.sides.length)buildCityRetainingSides(t,cuts,bed.sides);
   if(queued?.job&&performance.now()>S.deadline)yield;
   if(game.track.cityMap)yield* buildCityBlocks(t,grid,beds);
+  if(game.track.fuel)buildNzFuelTile(t);
   if(queued?.job&&performance.now()>S.deadline)yield;
   if(game.track.cityMap)buildSurveyProps(t);
   if(queued?.job&&performance.now()>S.deadline)yield;
@@ -536,6 +537,7 @@ function tileUnload(t,discard=false){
   t.detachBuildings?.(discard);
   t.detachStops?.();
   if(t.roadside)streamRemoveObstacles(t.roadside);
+  if(t.fuelObs)streamRemoveObstacles(t.fuelObs);
   if(window.IMAGERY)window.IMAGERY.disposeTile(t);
   t.nzCover?.dispose();
   t.nzGround?.dispose();

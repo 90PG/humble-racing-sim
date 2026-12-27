@@ -37,6 +37,7 @@ export {createWorldClock, createWorldRecorder,firstWorldDivergence} from '../wor
 export {nzBackdropGrid,nzViewRange} from '../world/streaming/nz-backdrop.mjs';
 export {channelIndex,waterSurface} from '../world/terrain/water-surface.mjs';
 export {nzHouseBatch,nzHouseDetail} from '../world/nz-houses.mjs';
+export {nzFuelIndex,nzFuelBatch} from '../world/nz-fuel.mjs';
 export {nzBuildings} from '../world/nz-buildings.mjs';
 export {nzParcelSpace,nzHouseDatum,nzHouseBeds} from '../world/nz-parcels.mjs';
 export {nzSurveyWindow} from '../world/streaming/nz-survey.mjs';
@@ -58,6 +59,7 @@ export {nzRoadBed,nzBedHeight} from '../world/terrain/nz-road-bed.mjs';
 export {WorkerPool} from '../infrastructure/worker-pool.mjs';
 export {nzRoadPaint} from '../world/road-network/nz-road-paint.mjs';
 export {nzHouseMaterial} from '../presentation/three-renderer/nz-house-material.mjs';
+export {nzFuelMaterial} from '../presentation/three-renderer/nz-fuel-material.mjs';
 export {nzBlockMaterial} from '../presentation/three-renderer/nz-block-material.mjs';
 export {nzGroundMaterial} from '../presentation/three-renderer/nz-ground.mjs';
 export {nzSignalMaterials,nzSignalMeshes,nzSignMeshes} from '../presentation/three-renderer/nz-signals.mjs';

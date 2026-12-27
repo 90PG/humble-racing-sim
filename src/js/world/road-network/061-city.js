@@ -1546,6 +1546,7 @@ function* citySurveyHouses(tile,batch,grid,homes){
     if(performance.now()>stream.deadline)yield;
     const {x,z,ring,id}=home;
     if(cityBuildingReplaced(x,z)){rejected.push([id,'landmark']);continue}
+    if(game.track.fuel?.replacesRing(ring,x,z)){rejected.push([id,'fuel']);continue}
     const points=[];
     const obstacle=batch.space.footprint(batch.index,home);
     if(obstacle){rejected.push([id,obstacle]);continue}
@@ -1618,7 +1619,97 @@ function* buildCityBlocks(tile,grid,beds){
   mesh.castShadow=mesh.receiveShadow=true;
   tile.geos.push(geometry);tile.meshes.push(mesh);stream.tileRoot.add(mesh);
 }
+function buildNzFuelTile(tile){
+  const fuel=game.track.fuel;
+  if(!fuel)return;
+  const pieces=fuel.tile(tile.ix,tile.iz);
+  if(!pieces?.length)return;
+  const batch=RallyRuntime.nzFuelBatch(T,tile.x0,tile.z0);
+  const boxes=[];
+  for(let i=tile.ix-1;i<=tile.ix+1;i++)for(let j=tile.iz-1;j<=tile.iz+1;j++){
+    const key=tileKey(i,j);
+    for(const b of game.track.blocks.get(key)||[])if(!fuel.replacesBox(b[0],b[1],b[2],b[3]))boxes.push(b);
+    for(const d of game.track.details||[])for(const r of d.tiles[key]?.[0]||[])if(!fuel.replacesRing(r[3]))boxes.push([r[0],r[1],0,0,0,0,r[3]]);
+  }
+  const insideFlat=(px,pz,flat)=>{
+    let inside=false;
+    for(let i=0,j=flat.length-2;i<flat.length;j=i,i+=2){
+      const xi=flat[i],zi=flat[i+1],xj=flat[j],zj=flat[j+1];
+      if((zi>pz)!==(zj>pz)&&px<(xj-xi)*(pz-zi)/(zj-zi)+xi)inside=!inside;
+    }
+    return inside;
+  };
+  const obbOverlap=(cx,cz,hw,hd,ux,uz,bx,bz,bw,bd,bAngle)=>{
+    const bx0=Math.cos(bAngle),bz0=-Math.sin(bAngle),bx1=Math.sin(bAngle),bz1=Math.cos(bAngle);
+    const ax=[[ux,uz],[-uz,ux],[bx0,bz0],[bx1,bz1]];
+    const dx=bx-cx,dz=bz-cz;
+    for(const [ax0,az0] of ax){
+      const dist=Math.abs(dx*ax0+dz*az0);
+      const r1=hw*Math.abs(ux*ax0+uz*az0)+hd*Math.abs(-uz*ax0+ux*az0);
+      const r2=bw*.5*Math.abs(bx0*ax0+bz0*az0)+bd*.5*Math.abs(bx1*ax0+bz1*az0);
+      if(dist>r1+r2)return false;
+    }
+    return true;
+  };
+  const road=(wx,wz)=>{
+    const near=samplesNear(wx,wz,95,[]);
+    let best=null,bestD=Infinity;
+    for(const i of near){
+      const j=nextInRoad(i);
+      if(j<0)continue;
+      const a=game.track.samples[i],b=game.track.samples[j];
+      if(a.deck||b.deck||a.level>1.6||a.level<-.8)continue;
+      const vx=b.p.x-a.p.x,vz=b.p.z-a.p.z,l2=vx*vx+vz*vz;
+      if(l2<1)continue;
+      const t=clamp(((wx-a.p.x)*vx+(wz-a.p.z)*vz)/l2,0,1);
+      const px=a.p.x+vx*t,pz=a.p.z+vz*t,d=Math.hypot(px-wx,pz-wz);
+      if(d<bestD){bestD=d;const l=Math.sqrt(l2);best={x:px,z:pz,dx:vx/l,dz:vz/l,halfW:cityOuterHalfWidth(a),y:a.p.y+(b.p.y-a.p.y)*t}}
+    }
+    return best;
+  };
+  const ground=(wx,wz)=>tileSurfaceHeight(tile,wx,wz)??tileHeightAt(wx,wz)??cityGroundHeight(wx,wz);
+  const clear=(cx,cz,hw,hd,ux,uz)=>{
+    for(const b of boxes){
+      if(Math.abs(b[0]-cx)>hw+b[2]+8||Math.abs(b[1]-cz)>hd+b[3]+8)continue;
+      if(b[6]){
+        const corners=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]];
+        const pts=corners.map(([u,v])=>({x:cx+u*ux+v*(-uz),z:cz+v*ux+u*uz}));
+        if(pts.some(p=>insideFlat(p.x,p.z,b[6])))return false;
+      }else if(obbOverlap(cx,cz,hw,hd,ux,uz,b[0],b[1],b[2],b[3],b[5]||0))return false;
+    }
+    // Never place a pump island or totem body on a neighbouring lane.
+    const near=samplesNear(cx,cz,50,[]);
+    for(const i of near){
+      const j=nextInRoad(i);
+      if(j<0)continue;
+      const a=game.track.samples[i],bb=game.track.samples[j];
+      if(a.deck||a.level>1.6)continue;
+      const vx=bb.p.x-a.p.x,vz=bb.p.z-a.p.z,l2=vx*vx+vz*vz;
+      if(l2<1)continue;
+      const t=clamp(((cx-a.p.x)*vx+(cz-a.p.z)*vz)/l2,0,1);
+      const d=Math.hypot(a.p.x+vx*t-cx,a.p.z+vz*t-cz);
+      if(d<cityOuterHalfWidth(a)+Math.min(hw,2)+1.2)return false;
+    }
+    return true;
+  };
+  const env={ground,road,clear};
+  for(const piece of pieces)batch.addPiece(piece,env);
+  const geo=batch.geometry();
+  if(geo){
+    const mat=asset('mat:nz-fuel',()=>RallyRuntime.nzFuelMaterial(T,cityLight.night));
+    const mesh=new T.Mesh(geo,mat);
+    mesh.name='NZ fuel stations';
+    mesh.position.set(tile.x0,0,tile.z0);
+    mesh.castShadow=mesh.receiveShadow=true;
+    tile.geos.push(geo);tile.meshes.push(mesh);stream.tileRoot.add(mesh);
+  }
+  if(batch.obs.length){
+    tile.fuelObs={k:Symbol(),obs:batch.obs.slice(),obKeys:new Set()};
+    streamAddObstacles(tile.fuelObs);
+  }
+}
 function* cityBoxBuildings(tile,blocks,details,houses,grid){
+  const fuel=game.track.fuel||null;
   if(details.some(d=>Math.max(Math.abs(tile.x0+TILE*.5-d.origin[0]),Math.abs(tile.z0+TILE*.5-d.origin[1]))+TILE*.5<d.radius))return;
   // 屋顶颜色随实例批释放，与墙共享同一份变换、阴影和剔除范围。
   let mesh,roofs,heights,cursor;
@@ -1640,6 +1731,7 @@ function* cityBoxBuildings(tile,blocks,details,houses,grid){
     if(houses&&performance.now()>stream.deadline)yield;
     if(details.some(data=>Math.max(Math.abs(x-data.origin[0]),Math.abs(z-data.origin[1]))<data.radius))continue;
     if(cityBuildingReplaced(x,z,w,d))continue;
+    if(fuel?.replacesBox(x,z,w,d))continue;
     const measured=houses?.index?.lookup(x,z,Math.hypot(w,d)*.5);
     if(measured?.home)continue;
     if(measured?.ring){
@@ -2128,6 +2220,7 @@ function cityOutlineFloor(near,x,z,radius,edges,track=game.track){
 function cityNzNeighbour(houses,tile,grid,lot,height){
   const {x,z,ring,radius,preserve}=lot;
   if(cityBuildingReplaced(x,z))return;
+  if(game.track.fuel?.replacesRing(ring,x,z))return;
   const points=[];
   for(let i=0;i<ring.length;i+=2)points.push(new T.Vector2(ring[i],ring[i+1]));
   const area=T.ShapeUtils.area(points);
@@ -2153,6 +2246,7 @@ function* cityFootprints(tile,detail,houses,grid){
   for(const [x,z,tagHeight,ring] of rows){
     if(houses&&performance.now()>stream.deadline)yield;
     if(ring.length<6||cityBuildingReplaced(x,z))continue;
+    if(game.track.fuel?.replacesRing(ring))continue;
     let radius=0,area=0;
     const points=[];
     for(let i=0,j=ring.length-2;i<ring.length;j=i,i+=2){
@@ -2255,6 +2349,7 @@ function roadPhysicsObstacles(track,api,cx,cz,half){
         ring(x,z,points,h,true);
       }
       for(const [x,z,w,d,h,angle] of track.blocks.get(key)||[]){
+        if(track.fuel?.replacesBox(x,z,w,d))continue;
         if(Math.max(Math.abs(x-cx),Math.abs(z-cz))>half+4+Math.hypot(w,d)/2||
            details.some(p=>Math.max(Math.abs(x-p.origin[0]),Math.abs(z-p.origin[1]))<p.radius))continue;
         const measured=index?.lookup(x,z,Math.hypot(w,d)*.5);
