@@ -6224,6 +6224,15 @@ test('NC RS RHT clears the occupants through a reversible 12-second cycle',()=>{
       assert.equal(top.moving,frame<720);
       if(frame<=180)assert.equal(panels[0].position.length(),0);
       if(frame>=180&&frame<=540)assert.ok(deck.position.y>.44);
+      // The glass passes through vertical, then tucks lower edge first
+      // toward the seats. Compare the centre of each edge in car space.
+      if(frame===330||frame===360||frame===530){
+        const upper=new T.Vector3(0,1.206,-.736).applyMatrix4(panels[2].matrix);
+        const lower=new T.Vector3(0,.988,-1.124).applyMatrix4(panels[2].matrix);
+        if(frame===330)assert.ok(upper.y-lower.y>.42&&Math.abs(upper.z-lower.z)<.12,id);
+        if(frame===360)assert.ok(lower.z>upper.z&&lower.y<upper.y,id);
+        if(frame===530)assert.ok(lower.z-upper.z>.42&&Math.abs(upper.y-lower.y)<.09,id);
+      }
       if(frame>=540)assert.ok(panels.every(node=>!node.visible));
       trace.push(panels.map(node=>node.matrixWorld.clone()));
       for(const panel of panels)panel.traverseVisible(node=>{

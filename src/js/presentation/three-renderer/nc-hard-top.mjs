@@ -189,7 +189,7 @@ export function ncHardTop(cabin,glass,paint,roof){
   const pivot=new T.Vector3(0,.738,-1.022);
   const mount=joint(middle,1.108,.734);
   const hinges=[
-    linkage(.544,joint(front,1.162,.574),mount,.216,1),
+    linkage(.544,joint(front,1.162,.574),mount,.234,1),
     linkage(.533,mount,joint(rear,.928,1.085),.303,1),
     linkage(.521,()=>pivot,joint(middle,1.046,.736),.236,-1)
   ];
@@ -206,9 +206,9 @@ export function ncHardTop(cabin,glass,paint,roof){
       node.position.set(0,pose.y/1000,-pose.x/1000).sub(anchor);
     };
   }
-  const moveFront=track(front,578,1250,[[723,1410,-14],[1000,1385,-17],[1408,1195,-10],[1424,881,0]]);
+  const moveFront=track(front,578,1250,[[723,1410,-14],[1000,1385,-17],[1408,1225,-10],[1424,902,0]]);
   const moveMiddle=track(middle,585,1249,[[835,1280,-23],[1135,1110,-56],[1380,855,-90],[1400,655,-116]]);
-  const moveRear=track(rear,1130,983,[[1450,1110,7],[1480,1130,19],[1400,1015,29],[1370,815,33]]);
+  const moveRear=track(rear,1130,983,[[1260,850,-28],[1330,1009,-85],[1110,933,-130],[940,667,-143]]);
   function pose(seconds){
     const lift=ramp(seconds,0,3)-ramp(seconds,9,12);
     const fold=ramp(seconds,3,9);

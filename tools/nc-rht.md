@@ -13,7 +13,7 @@
 ## 造型和动作
 
 - [马自达技报 No.26 第 72–74 页](https://www.mazda.com/content/dam/mazda/corporate/mazda-com/ja/pdf/innovation/monozukuri/technology/tech-review/2008/2008_no012.pdf#page=2) 的图 4–6 给出侧视照片、顶板分缝和座后收纳空间。图 8–11 给出后斜视、后盖轮廓、连杆分解和动作顺序。共用原有三款车的风挡、轮拱和尾灯，替换收折软顶台面，单独构造收纳槽和更高的后盖。
-- [Mazda USA PRHT 技术介绍](https://news.mazdausa.com/download/2007-MX-5-PRHT-Release.pdf) 说明前顶和中顶相合，后窗进入两片之间，活动盖板独立于行李厢。开闭单程约 12 秒。游戏采用 3 秒升盖、6 秒折叠、3 秒回盖，逆序闭合。分段、转轴、连杆位置与收纳盖板交接为动画估计，尚未用实拍视频逐帧标定。
+- [Mazda USA PRHT 技术介绍](https://news.mazdausa.com/download/2007-MX-5-PRHT-Release.pdf) 说明前顶和中顶相合，后窗进入两片之间，活动盖板独立于行李厢。开闭单程约 12 秒。游戏采用 3 秒升盖、6 秒折叠、3 秒回盖，逆序闭合。参考[实车开合视频](https://www.youtube.com/watch?v=4a2aox3SqiQ)，后窗先转至接近竖直，再由下沿向座椅方向翻入两片顶板之间。盖板会遮挡部分行程，关键帧位置、角度与连杆尺寸为估算。
 - 游戏把侧窗完全降下，沿用单次触发，未模拟实车的手动锁扣、停车空挡与持续按键要求。
 
 [顶板和机构](../src/js/presentation/three-renderer/nc-hard-top.mjs) · [收纳槽](../src/js/simulation/vehicle-dynamics/car-shapes/nc-deck.mjs) · [回归测试](../tests/vehicle-dimensions.test.mjs)
