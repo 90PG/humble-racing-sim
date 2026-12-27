@@ -7082,7 +7082,14 @@ function quayWaterloo(add,box){
 // Stout Street. The 1972 slab and chamfered extension share one city mask.
 function wellingtonCentralExchange(add,box){
   const concrete=0xcac7b8,cap=0xe4e0cf,joint=0xaaa899,glass=0x283339,metal=0x747975;
-  box(-22.65,16.85,0,16.7,37.7,36.4,concrete);
+  // Open vehicle bay on the Whitmore / Stout corner.
+  box(-22.65,20,0,16.7,31.4,36.4,concrete);
+  box(-22.65,1.15,3.4,16.7,6.3,29.6,concrete);
+  box(-20,1.15,-14.8,11.4,6.3,6.8,concrete);
+  box(-28.35,2,-11.46,5.3,4.1,.12,glass);
+  box(-28.35,-.05,-14.8,5.3,.18,6.8,metal);
+  box(-30.7,2,-17.9,.5,4.6,.5,cap);
+  box(-30.9,4.35,-15,.65,.75,6.6,cap);
   box(-22.65,35.72,0,17.04,.5,36.74,cap);
   box(-22.65,36,0,16.35,.19,36.1,0xb8b9b4);
   box(-23.6,37,-13,9,2,6,metal);
@@ -7109,15 +7116,102 @@ function wellingtonCentralExchange(add,box){
     }
     slab(0,4*floors-.16,.14,width,.27,.34,cap);
   }
-  for(const s of [-1,1]){
-    bays(s*Math.PI/2,-22.65+s*8.35,0,36.4,7,9);
-    bays(s<0?Math.PI:0,-22.65,s*18.2,16.7,3,9);
+  bays(Math.PI/2,-14.3,0,36.4,7,9);
+  bays(0,-22.65,18.2,16.7,3,9);
+  // Stout panel grid, paired stair lights and the framed advertising panel.
+  for(let i=1;i<14;i++)box(-31+i*1.19,20,-18.22,.028,31,.04,joint);
+  for(let i=0;i<24;i++)box(-22.65,4.4+i*1.32,-18.22,16.7,.032,.05,joint);
+  for(let k=0;k<7;k++)for(const x of [-19,-20.6])
+    box(x,6.5+k*4.35,-18.28,.81,2.15,.14,glass);
+  box(-26,14.25,-18.41,5.82,12.6,.32,metal);
+  box(-26,14.25,-18.6,5.55,12.3,.09,0xfffef6);
+  for(const x of [-28,-24]){
+    box(x,20.64,-18.9,.085,.1,1.5,metal);
+    box(x,20.53,-19.6,.5,.18,.23,joint);
   }
+  // Whitmore has mostly blind precast fins between two glazed rows.
+  for(let k=0;k<8;k++){
+    const y=6.3+k*3.92;
+    box(-31.02,y-1.82,0,.05,.042,36.4,joint);
+    for(let group=0;group<3;group++)for(let j=0;j<6;j++){
+      const z=-17.53+group*6.9+j*1.02;
+      if(!k||k===7||(k===5&&!group&&j<3))box(-31.08,y,z,.16,2.11,.59,glass);
+      box(-31.19,y,z+.41,.41,3.07,.24,cap);
+      box(-31.14,y+1.05,z,.29,.78,.6,concrete);
+    }
+    if(k>=5)for(const z of [5,7,11,13])
+      if(k!==6||z!==5)box(-31.09,y,z,.19,2.1,.95,glass);
+  }
+  for(const z of [-18,-11.2,-4.3,2.6,17.9])box(-31.22,20,z,.49,31.7,.32,cap);
+  for(const x of [-30.8,-24,-16]){
+    box(x,36.6,-18,.09,3.9,.09,metal);
+    box(x,35.8,-18.41,.34,1.68,.28,joint);
+  }
+
+  // The ivory ribbon windows follow each facet of the lower wing.
+  const ivory=0xf3efde,bronze=0x694437;
   for(let i=0;i<wing.length;i++){
     const [x,z]=wing[i],[u,v]=wing[(i+1)%wing.length];
     const width=Math.hypot(x-u,z-v);
-    bays(Math.atan2(v-z,x-u),(x+u)/2,(z+v)/2,width,Math.round(width/4.6),7);
+    const {slab,part}=stoutFront(add,Math.atan2(v-z,x-u),(x+u)/2,(z+v)/2);
+    const count=Math.ceil(width/1.68),step=width/count;
+    for(let k=0;k<5;k++){
+      const y=8.12+k*4.48,out=k===4?.64:.17;
+      slab(0,y,out/2,width,2.65,out+.06,ivory);
+      for(let j=0;j<count;j++){
+        const blind=k<4&&(j+2*k+i)%5<2;
+        slab((j+.5)*step-width/2,y,out+.05,step-.13,2.32,.09,blind?0xd6d3c8:0x465057);
+      }
+      for(const dy of [-1.48,1.48])slab(0,y+dy,out/2,width+out,.48,out+.48,ivory);
+    }
+    const spans=Math.ceil(width/11);
+    for(let j=0;j<=spans;j++)for(const side of [-1,1]){
+      const t=(width-1.1)*(j/spans-.5)+side*.3;
+      slab(t,14,.37,.39,19,.8,ivory);
+      part(new T.BoxGeometry(.39,1.96,.81).rotateX(.31),ivory,t,24.34,.66);
+      slab(t,26.82,.94,.39,3.16,.78,ivory);
+    }
+    slab(0,29.26,0,width,.1,.13,glass);
+    for(let j=0;j<count*3;j++)slab(j*step/3-width/2,29.04,0,.054,.48,.06,glass);
+    if(i>=2&&i<=4){
+      slab(0,1.55,.09,width,3.22,.19,bronze);
+      for(let j=0;j<count;j++){
+        const t=(j+.5)*step-width/2;
+        slab(t,1.62,.21,step-.13,2.7,.08,glass);
+        if(i===3&&j===Math.floor(count/2))slab(t,.54,.27,step-.19,.91,.08,0xba6235);
+        if(j%2===0)slab(t-step/2,1.58,.32,.32,3.3,.41,ivory);
+      }
+      slab(0,2.55,.28,width,.14,.1,bronze);
+    }
   }
+  for(const x of [5,5.32]){
+    box(x,12,-19,.17,16,.17,bronze);
+    add(new T.BoxGeometry(.17,1.44,.17).rotateZ(-.54),bronze,x+.36,20.6,-19);
+    box(x+.72,26.5,-19,.17,10.6,.17,bronze);
+  }
+  // Shared hip edges keep the sloping standing-seam canopy continuous.
+  const hips=[[-26,-18.2,4.7,-26,-20.7],[-7,-17.9,4.7,-7,-20.7],
+    [14.1,-17.9,4.7,15,-20.7],[20.7,-13.9,5.85,24.8,-15],
+    [20.7,-3.5,5.85,24.8,-2],[14.1,.9,4.7,15,3.4],[-8,.9,4.7,-8,3.4]];
+  function rail(a,b,w,h,c){
+    const dir=b.clone().sub(a),mid=a.clone().lerp(b,.5);
+    const g=new T.BoxGeometry(w,h,dir.length());
+    g.rotateX(-Math.atan2(dir.y,Math.hypot(dir.x,dir.z))).rotateY(Math.atan2(dir.x,dir.z));
+    add(g,c,mid.x,mid.y,mid.z);
+  }
+  box(-10.7,2,-17.5,7.5,5,.8,concrete);
+  for(let i=1;i<hips.length;i++){
+    const [[a,b,h,c,d],[e,f,k,g,l]]=hips.slice(i-1,i+1);
+    const A=new T.Vector3(a,h,b),B=new T.Vector3(e,k,f);
+    const C=new T.Vector3(c,3.28,d),D=new T.Vector3(g,3.28,l);
+    const roof=new T.BufferGeometry().setFromPoints([A,B,C,C,B,D]);
+    roof.computeVertexNormals();
+    add(roof,0x494c42,0,0,0);
+    rail(C,D,.16,.23,0x383a34);
+    const n=Math.ceil(C.distanceTo(D)/.52);
+    for(let j=0;j<n;j++)rail(A.clone().lerp(B,j/n),C.clone().lerp(D,j/n),.047,.075,0x34362e);
+  }
+  for(let i=0;i<5;i++)add(new T.CylinderGeometry(.15,.19,.96,8),metal,24,.43,-14+2.8*i);
   // Solid vertical core and communications mast on the Featherston side.
   box(-5.7,17.35,5.58,6.8,38.7,9.8,concrete);
   for(let k=0;k<8;k++){
@@ -7136,11 +7230,6 @@ function wellingtonCentralExchange(add,box){
     box(1+i*3.7,31,-8.6,3.44,1.71,8.9,joint);
     for(const z of [-11.5,-8.6,-5.7])
       add(new T.CylinderGeometry(1.18,1.18,.28,10),glass,1+i*3.7,31.98,z);
-  }
-  for(const x of [-23,4]){
-    box(x,1.68,-18.52,6.36,3.56,.83,glass);
-    box(x,3.61,-19.44,7.7,.29,3.28,metal);
-    for(const dx of [-2.9,0,2.9])box(x+dx,1.7,-19,.13,3.63,.16,cap);
   }
   // The taper towards Bunny Street is a planted traffic island.
   for(const [x,z,r] of [[52,-17,3.1],[57,-16,3.15],[62,-18,2.9],[68,-20,2.3],[51,-10,2.45]]){

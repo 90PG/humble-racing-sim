@@ -89,3 +89,14 @@ test('Whitmore slab and Stout extension keep separate roof elevations and leave 
   }
   for(let i=0;i<pos.count;i++)if(pos.getX(i)>25)assert.ok(pos.getY(i)<11);
 });
+
+test('exchange has an open corner bay and a sloping canopy over the east shop',()=>{
+  const geometry=root.getObjectByName('Wellington Central Telephone Exchange').geometry;
+  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide}));
+  const hit=(x,y,z,dy,dz)=>new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(0,dy,dz))
+    .intersectObject(mesh)[0].point;
+  assert.ok(hit(-28,2,-22,0,1).z>-12);
+  assert.ok(hit(-26,14,-22,0,1).z<-18.5);
+  const inner=hit(21.5,8,-8,-1,0),outer=hit(24,8,-8,-1,0);
+  assert.ok(inner.y>5&&outer.y>3&&outer.y<4);
+});
