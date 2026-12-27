@@ -661,13 +661,143 @@ function wellingtonCableCar(add,box){
     box(-14.56,2.35,z,.12,2.64,.09,trim);
   }
   kelburnRoof(add,30,13.4,7.22,3.62,0x526267);
-  for(const z of [.45,2.65])box(4,1.15,z,21,.23,.21,0x323636);
+  for(const z of [1.02,2.08])box(4,1.15,z,21,.16,.13,0x323636);
   box(4,2,1.55,14,1.6,3.55,red);
   box(4,3.66,1.55,14,1.8,3.5,glass);
   for(let i=0;i<8;i++)box(-3+i*2,3.68,1.55,.17,1.84,3.58,red);
   box(4,4.78,1.55,14.25,.42,3.78,red);
   box(4,2.67,1.55,14.1,.19,3.62,trim);
   for(const z of [.54,2.55])box(11.06,2.01,z,.22,.48,.54,0xffedba);
+}
+
+// Lambton Quay faces east. The concourse runs under the shops to the hillside.
+// Local +Z is the street, +X points north.
+function wellingtonLambtonStation(add,box){
+  const stone=0xd5c8ac,steel=0x283940,red=0xab3028;
+  box(0,.03,-21,6.4,.22,44,0xa49885);
+  for(const side of [-1,1]){
+    box(side*3,2.3,-21,.38,4.6,43,stone);
+    for(let i=0;i<9;i++)box(side*2.74,2.3,-i*5,.24,4.5,.38,red);
+    box(side*1.9,4.25,-20,.22,.12,40,0xffedc0);
+  }
+  box(0,4.55,-20,6.6,.42,42,steel);
+  box(0,5.45,.65,7.4,1.65,1,red);
+  box(0,4.58,1,7.8,.22,2.4,stone);
+  for(let i=0;i<8;i++){
+    const x=i%2?-1.45:1.45,z=-2.5-Math.floor(i/2)*5;
+    box(x,7.8,z,2.84,6.2,4.93,0xb8aa93);
+    if(i<2)box(x,8,.03,2.42,3.6,.16,0x354956);
+  }
+  box(0,11,-10,6.5,.4,21,steel);
+  // The ticket gates leave a view through to the platform and tunnel.
+  for(const x of [-2,0,2])box(x,.68,-18,.38,1.12,1.4,steel);
+  box(0,3.48,-18,5.6,.75,.24,red);
+  box(0,2.1,-42,5.8,4.2,.4,0x1b252a);
+  for(const x of [-.53,.53])box(x,.32,-33,.13,.18,17,steel);
+  for(const side of [-1,1])box(side*2,.32,-33,1.55,.36,17,stone);
+}
+
+// UTM centreline and structure limits © OpenStreetMap contributors (ODbL).
+// Checked against Esri World Imagery z19, tiles 516667–516678 / 328266–328270.
+// Keep the surveyed alignment underground too. The 12 m DEM is the surface,
+// not the rail level under the ridge, motorway or Lambton buildings.
+function wellingtonFunicular(options,station,material){
+  const {toWorld,terrain,root,lotBeds}=options;
+  const origin=station.position;
+  const start=new T.Vector3(14.5,1.15,1.55).applyQuaternion(station.quaternion);
+  const street=toWorld(-69.8,-248);
+  const bottom=terrain(street.x,street.z)+.34-origin.y;
+  const at=(x,z,height)=>{
+    const p=toWorld(x,z);
+    return new T.Vector3(p.x-origin.x,height,p.z-origin.z);
+  };
+  // Heights relative to the lower terminus. Transition gently out of each hall.
+  const line=[start,...[
+    [-662.3,-120.4,112],[-588.6,-138.3,96],[-533.3,-151.4,84],
+    [-522.1,-154,81.6],[-434.6,-174.4,63],[-425.9,-177.1,61.1],
+    [-415.3,-179.5,59],[-404.2,-182.1,56.8],[-398.8,-182.2,55.7],
+    [-388.7,-184.8,53.6],[-279.7,-211.7,31],[-272.8,-213.5,29.5],
+    [-222.8,-224.8,18.7],[-150.7,-240.5,3.5],[-134,-244,0],[-123.9,-246,0],[-122.5,-248.2,0]
+  ].map(([x,z,h])=>at(x,z,bottom+h))];
+  const parts=[],beds=[],steel=0x414b51,concrete=0x948e81;
+  const cube=new T.BoxGeometry();
+  function span(a,b,bridge,tunnel,branch=false,passing=false){
+    const dir=b.clone().sub(a),length=dir.length(),yaw=Math.atan2(-dir.z,dir.x);
+    const pitch=Math.asin(dir.y/length),mid=a.clone().lerp(b,.5);
+    const frame=xform(mid.x,mid.y,mid.z,0,yaw,pitch);
+    function box(x,y,z,w,h,d,color){
+      const matrix=frame.clone().multiply(xform(x,y,z,0,0,0,w,h,d));
+      parts.push([cube,color,matrix]);
+    }
+    const width=passing?6.6:3.9,offset=passing?1.25:0;
+    if(!branch)box(0,-.46,offset,length,.48,width,bridge?steel:concrete);
+    for(const s of [-1,1]){
+      box(0,branch ? .025 : 0,s*.53,length+.02,.16,.13,0xa7adae);
+      if(!branch&&!tunnel){
+        box(0,.62,offset+s*(width/2-.05),length,.095,.09,steel);
+        for(let x=-length/2;x<length/2;x+=3)box(x,.18,offset+s*(width/2-.05),.09,.94,.09,steel);
+      }
+    }
+    if(tunnel)return;
+    for(let x=.4-length/2;x<length/2;x+=1.15)box(x,-.15,offset,.22,.15,width-1.4,0x5b4940);
+    if(branch)return;
+    if(!bridge&&!passing){
+      box(0,-3.68,0,length,6,3.65,0x847c6f);
+    }
+    if(bridge&&!passing){
+      for(let x=7;x<length-2;x+=14){
+        const p=a.clone().lerp(b,x/length);
+        const base=terrain(origin.x+p.x,origin.z+p.z)-origin.y-3;
+        if(p.y>base)parts.push([cube,concrete,xform(p.x,(base+p.y)/2-.4,p.z,0,yaw,0,1.2,p.y-base,3)]);
+      }
+    }
+    // Recess only visible, above-ground track. Never cut the driving surface.
+    const plane=new T.PlaneGeometry(length,width-.05).toNonIndexed();
+    plane.rotateX(-Math.PI/2).translate(0,-.28,offset).applyMatrix4(frame);
+    beds.push(plane);
+  }
+  for(let i=0;i<line.length-1;i++){
+    span(line[i],line[i+1],[0,2,7,8].includes(i),[4,10,13,14,15,16].includes(i),false,i>=5&&i<=8);
+  }
+  const loop=[line[5],at(-425.2,-174.7,bottom+61.1),at(-414.8,-177.3,bottom+59),
+    at(-403.3,-180,bottom+56.8),line[9]];
+  for(let i=1;i<loop.length;i++)span(loop[i-1],loop[i],true,false,true);
+  for(const [i,side] of [[4,1],[5,-1],[10,1],[11,-1],[13,1],[15,-1]]){
+    const p=line[i],dir=line[i+side].clone().sub(p);
+    const yaw=Math.atan2(-dir.z,dir.x),width=i===5?7:5;
+    const frame=xform(p.x,p.y,p.z,0,yaw);
+    for(const s of [-1,1])parts.push([cube,concrete,frame.clone().multiply(xform(0,1.8,s*width/2,0,0,0,2,6,.65))]);
+    parts.push([cube,concrete,frame.clone().multiply(xform(0,4.65,0,0,0,0,2,.8,width+.7))]);
+    parts.push([cube,0x171c20,frame.clone().multiply(xform(.7,2,0,0,0,0,.1,4.6,width-.6))]);
+  }
+  const mesh=new T.Mesh(mergeGeo(parts),material);
+  mesh.name='Wellington Cable Car · Kelburn – Lambton';
+  mesh.position.copy(origin);
+  mesh.castShadow=mesh.receiveShadow=true;
+  root.add(mesh);
+  if(lotBeds&&options.landmarkTerrain){
+    // Cable Car Lane is a covered passage. Sink the rendered hillside below
+    // the floor, leaving the road and collision height field intact.
+    const lane=toWorld(-101.5,-248.2);
+    const floor=new T.PlaneGeometry(43,6).toNonIndexed();
+    floor.rotateX(-Math.PI/2).rotateY(lane.yaw||0)
+      .translate(lane.x-origin.x,bottom-.32,lane.z-origin.z);
+    beds.push(floor);
+    const bed=wellingtonLotBed(mesh,beds);
+    const end=line.at(-1);
+    bed.clearTree=(x,z)=>{
+      const dx=x-origin.x;
+      if(dx<0||dx>end.x||Math.abs(z-origin.z-end.z*dx/end.x)>10)return false;
+      return line.some((b,i)=>{
+        if(!i||[5,11,14,15,16,17].includes(i))return false;
+        const a=line[i-1],t=(dx-a.x)/(b.x-a.x);
+        return t>=0&&t<=1&&Math.abs(z-origin.z-a.z-t*(b.z-a.z))<6;
+      });
+    };
+    lotBeds.push(bed);
+  }
+  cube.dispose();
+  for(const g of beds)g.dispose();
 }
 
 function kelburnMuseum(add,box){
@@ -1353,6 +1483,9 @@ function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,yaw=0}){
 // the car park and Hutt Road. The city pack estimates the shell at 9 m.
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
+  {n:'Lambton Cable Car Station',x:-81,z:-248.2,yaw:90,entranceZ:11.2,
+    blocks:[[-117,-246],[-99,-253],[-98,-247]],model:wellingtonLambtonStation,
+    signs:[{text:'WELLINGTON CABLE CAR',x:0,y:5.46,z:1.19,w:7.2,h:1.24,paint:0xab3028}]},
   {n:'Cable Car Museum',x:-736,z:-120,yaw:35.2,blocks:[[-736,-120]],model:kelburnMuseum,
     signs:[{text:'CABLE CAR MUSEUM',x:0,y:5.38,z:6.57,w:9,h:1.18,paint:0x80251e}]},
   {n:'Cable Top Eatery',x:-723,z:-83,yaw:8.5,blocks:[[-723,-83]],model:kelburnEatery,
@@ -1970,7 +2103,7 @@ function buildWellingtonLandmarks(options){
       const add=(geo,color,x=0,y=0,z=0)=>{parts.push([geo,color,xform(x,y,z)])};
       const box=(x,y,z,w,h,d,color)=>add(new T.BoxGeometry(w,h,d),color,x,y,z);
       landmark.model(add,box);
-      options?.landmarkTerrain?.support(parts,point.x,point.z,terrain,yaw);
+      if(landmark.model!==wellingtonLambtonStation)options?.landmarkTerrain?.support(parts,point.x,point.z,terrain,yaw);
       const merged=mergeGeo(parts);
       for(const [part] of parts)part.dispose();
       return merged;
@@ -2002,5 +2135,7 @@ function buildWellingtonLandmarks(options){
     if(landmark.lot?.cars&&options.displayModels)
       wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel,landmark.lot.cars());
     (options?.root??game.stageGroup).add(mesh);
+    if(landmark.model===wellingtonCableCar&&options?.toWorld&&options.terrain&&options.root&&
+       options.shops?.some(s=>s.model===wellingtonLambtonStation))wellingtonFunicular(options,mesh,material);
   }
 }
