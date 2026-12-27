@@ -147,7 +147,7 @@ def build(code, profile, parts):
     # Cross sections at the front axle, inner valley, and lamp crest.
     # The inboard fold intersects the grille above its chrome rim.
     sy,sz = choose((.853,.451),(.78,.307),(.797,.34))
-    pitch,sweep = choose((.659,.59),(.724,.66),(.793,.713))
+    pitch,sweep = choose((.81,.437),(.724,.66),(.793,.713))
     peak = choose(.914,.898,.921)
     low = choose(.864,.856,.881)
     ridge_x = choose(.684,.69,.688)
@@ -162,7 +162,7 @@ def build(code, profile, parts):
     # lamp slopes down to the separate lower grille parting line.
     seat_y = .552 if first else edge_y
     turn = choose(.62,.89,1.01)
-    origin_z = foot[2]-choose(-.003,.032,.022)
+    origin_z = foot[2]-choose(-.004,.032,.022)
     def seat(x,y):
         d = pitch*(y-seat_y)+sweep*(min(x,bend)-flat)+turn*max(0,x-bend)
         return x,y,origin_z-d
@@ -182,7 +182,7 @@ def build(code, profile, parts):
             relocate[p] = seat(x,y)
     # The housing tapers into the same crease as the front wheel arch.
     # Resolve the return to the front lip independently from the lens.
-    head_side = seat(choose(.773,.761,.784),seat_y)
+    head_side = seat(choose(.758,.761,.784),seat_y)
     upper_side = seat(choose(.801,.8,.839),waist[1])
     relocate.update({wall:head_side,waist:seat(waist[0],waist[1])})
     # The two low bumper corners are independent of the sweep of the lamps.
@@ -304,7 +304,7 @@ def build(code, profile, parts):
                                      (choose(-1.106,-1.102,-1.153),.01)]):
         z = profile['roofline'][i+2][0]
         old = next(p for p in upper if p[2]==z)
-        x = choose(.409,.42,.453) - (.025 if i==1 else 0)
+        x = choose(.367,.42,.453) - (.025 if i==1 else 0)
         point = (x,deck-drop,new_z)
         remap[old],remap[flip(old)] = point,flip(point)
         profile['roofline'][i+2] = [new_z,round(deck-drop,3)]
@@ -464,8 +464,10 @@ def build(code, profile, parts):
     # The short wing follows the contrasting roof. The root overlaps the
     # header, leaving the whole roof and backlight intact when removed.
     za,ya = profile['roofline'][-2]
-    span,chord = choose((.572,.192),(.575,.225),(.616,.237))
-    tip = ya+choose(.038,.061,.07)
+    span,chord = choose((.51,.192),(.575,.225),(.616,.237))
+    if first:
+        ya -= .025
+    tip = ya+choose(.041,.061,.07)
     points = [(span,ya-.023,za+.051),(span,ya+.017,za+.051),
               (span-.041,tip,za-chord),(span-.041,tip-.025,za-chord)]
     for p,q in zip(points,points[1:]+points[:1]):
@@ -535,10 +537,13 @@ def build(code, profile, parts):
             if z>1.42 and y<.7 and y not in (edge_y,seat_y) and z<body[-2][0]+.001 and w>.77:
                 w -= max(0,z-1.443)*choose(.095,.116,.075)
         if y>1.20 and tag in ('glass','roof','frame','hardtop'):
+            if first and w>.55:
+                w -= .04
+                y -= .031
             if w==0 and z>.4:
-                y=choose(1.342,1.321,1.322)
+                y=choose(1.296,1.321,1.322)
             if w==0 and z< -1.17:
-                y=choose(1.358,1.322,1.327)
+                y=choose(1.323,1.322,1.327)
         return (math.copysign(w,x),y,z)
 
     faces = [(tag,tuple(sculpt(tag,p) for p in t)) for tag,t in faces]
@@ -818,6 +823,13 @@ def build(code, profile, parts):
         poly.material_index = list(colors).index(tag)
         assert poly.area>1e-10,(code,tag,poly.index,faces[poly.index])
         result.setdefault(tag,[]).extend(poly.vertices)
+    if first:
+        profile["sideGlass"][1:3] = [[.314,1.304],[-1.19,1.31]]
+        profile["cabin"][1][1] -= .04
+        profile["cabin"][1][4] = .55
+        profile["cabin"][1][5] -= .031
+        for i in (1,-2):
+            profile["roofline"][i][1] = round(profile["roofline"][i][1]-.031,3)
     record = {key:profile[key] for key in ('sill','body','cabin','roofline','sideGlass')}
     record['mesh'] = result
     print(code,len(polys),Counter(groups))

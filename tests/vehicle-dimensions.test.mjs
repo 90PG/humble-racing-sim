@@ -2203,6 +2203,27 @@ test('MINI Cooper S lamp shoulders rise on both sides of the bonnet',()=>{
   }
 });
 
+test('R53 follows the outer BMW lens seam in plan and tucks the roof under the shoulders',()=>{
+  const mesh=CAR_SHAPES.r53.mesh;
+  const vertex=i=>mesh.xyz.slice(3*i,3*i+3);
+  const span=part=>Math.max(...mesh[part].map(i=>Math.abs(vertex(i)[0])));
+  assert.ok(Math.abs(span('roof')-565)<10);
+  assert.ok(Math.abs(span('hardtop')-590)<10);
+  for(const sign of [-1,1]){
+    // Rear and front limits of the outer oval, not the inner reflector.
+    for(const [u,rear,front] of [[520,1580,1705],[540,1555,1720],[580,1525,1730],
+        [620,1510,1725],[660,1510,1715],[700,1515,1685],[740,1555,1640]]){
+      const zs=[];
+      for(const [i,index] of mesh.head.entries()){
+        const [x,,z]=vertex(index),[b,,c]=vertex(mesh.head[i%3===2?i-2:i+1]);
+        if((x>u*sign)!==(b>u*sign))zs.push(z+(c-z)*(u*sign-x)/(b-x));
+      }
+      assert.ok(Math.abs(Math.min(...zs)-rear)<25&&Math.abs(Math.max(...zs)-front)<25,
+        'R53 lens at x='+u*sign+' mm');
+    }
+  }
+});
+
 test('MINI roof shoulders use one plane per side under grazing light',()=>{
   for(const id of ['r53','r56','f56']){
     const cap=models[id].shell.getObjectByName('Hardtop sides');
@@ -2489,7 +2510,7 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
               [[820,345,791,1968,2294],[850,330,779,2007,2293],[900,310,740,2093,2291]]],
     // R53 combines the 2003 end views with BMW's side and plan outlines.
     // R56 rear corners use the outer lens seam, excluding the hatch cut.
-    r53:     [[[610,530,710,1610,1740],[665,520,730,1560,1710],[765,560,695,1520,1620]],
+    r53:     [[[610,540,730,1645,1730],[665,510,750,1580,1700],[765,515,710,1520,1620]],
               [[620,580,720,1595,1680],[700,580,730,1570,1655],[795,605,710,1545,1640]]],
     r56:     [[[640,535,705,1615,1730],[730,505,750,1510,1685],[808,545,710,1495,1605]],
               [[700,550,740,1557,1638],[795,569,731,1526,1621],[878,590,708,1505,1591]]],
