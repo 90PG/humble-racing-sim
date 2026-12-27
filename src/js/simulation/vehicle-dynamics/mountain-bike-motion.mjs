@@ -123,8 +123,13 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
     const grade=supported?g*Math.sin(slope):0;
     car.steerReq=manual?riderRequest(car,steer,input.digitalSteer,speed,step):steer;
     const grip=mu*g*contact;
+    // The component of the road normal towards the turn centre helps
+    // the tyres on a berm and reduces available cornering on off-camber dirt.
+    const cross=surface==='gravel'?((front.nx??0)*fz-(front.nz??0)*fx):0;
+    rb.crossSlope=damp(rb.crossSlope||0,clamp(cross,-.35,.35),9,step);
+    const support=clamp(rb.crossSlope*Math.sign(car.steerReq)*g*contact,-grip*.4,grip*.4);
     // Do not request extra lock in response to a landing load spike.
-    const curve=Math.min(maxCurve,1.75/Math.max(.1,speed),Math.min(grip,mu*g)/Math.max(.1,speed*speed));
+    const curve=Math.min(maxCurve,1.75/Math.max(.1,speed),Math.min(grip+support,mu*g+support)/Math.max(.1,speed*speed));
     const desired=manual?car.steerReq*curve:Math.tan(steer*sp.maxSteer)/wb;
     // Trail braking: reserve part of the requested lateral force and use
     // the remaining tyre budget for slowing down. Full brakes on straights.
@@ -136,7 +141,7 @@ export function stepMountainBike(car,rb,input,wheels,surface,dt,opts,contacts,gr
     if(!effort&&speed<.025&&prev<.025&&car.hopTime===0)speed=0;
     const ax=(speed-prev)/step;
     car.loadAx=damp(car.loadAx||0,ax+grade,13,step);
-    const available=Math.sqrt(Math.max(0,grip*grip-((traction-braking)/m)**2));
+    const available=Math.max(0,Math.sqrt(Math.max(0,grip*grip-((traction-braking)/m)**2))+support);
     const limit=Math.min(sp.maxSteer,Math.atan2(wb*available,Math.max(.1,speed*speed)));
     const target=clamp(Math.atan(wb*desired),-limit,limit);
     const current=car.steerAngle||0;

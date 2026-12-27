@@ -59,6 +59,11 @@ function preparePlayerMotion(dt){
   if(wheelNear.length===wheels.length&&lineGripFactor)for(let wi=0;wi<wheels.length;wi++)wheels[wi].grip*=lineGripFactor(wheelNear[wi].index,wheelNear[wi].distance);
   const base=game.track.surface(game.car.trackIndex,game.car.distance),manual=!demo.on;
   const surface=playerGroundSurface(px,pz,base,refY,game.car.distance);
+  if(game.car.spec.bicycle&&surface==='gravel'&&game.track.park){
+    const patch=game.track.park.nearest(px,pz,1.4,refY)?.s.detail?.kind;
+    const factor=patch==='gravel'?.84:patch==='roots'?.9:patch==='rocks'?.94:1;
+    for(const wheel of wheels)wheel.grip*=factor;
+  }
   // 车轮和底盘共用同一份接地查询。城市铺装路面按行驶方向滤去测绘接缝，保留纵坡和横坡。
   // 逐轮法线在路面/路肩边界会跨层差分出 ~30° 假坡向，轮子每跨一次路缘悬挂就被侧踢一脚（实测行车中突发歪斜）；
   // 车体级法线平滑，对力的方向而言地形跟随精度是二阶量，稳定性优先

@@ -39,22 +39,25 @@ function soilStrip(buf,s,local){
   if(s.trail.paved&&!s.trail.offlineRoad)return; // Route overlay only on existing streets.
   const {trail,i}=s,base=buf.pos.length/3;
   const soil=trail.offlineRoad?[.21,.22,.23]:palette[trail.style],shared=trail.style==='shared';
-  for(const k of [i,i+1]){
+  const steps=s.detail?.n||1,rows=s.detail?.rows||trail.profile;
+  const paint={roots:[.23,.117,.052],rocks:[.365,.375,.36],gravel:[.53,.48,.4],jump:[.68,.423,.2]}[s.detail?.kind];
+  for(let r=0;r<=steps;r++){
+    const k=i+r/steps,row=s.detail?r:k,metres=trail.metres[i]+(trail.metres[i+1]-trail.metres[i])*r/steps;
     const shade=.88+.17*random(trail.index*101+k);
     const dark=.43+.21*random(k*3+5);
     for(let j=0;j<=8;j++){
-      const point=local(trail.profile,27*k+3*j);
+      const point=local(rows,27*row+3*j);
       const shoulder=Math.abs(j-4)/4;
-      vertex(buf,point,scale(soil,shade*(1-(1-dark)*shoulder**3)));
-      buf.uv.push(j/8*trail.width*.68,trail.metres[k]*.68);
+      vertex(buf,point,scale(paint?lerp(soil,paint,Math.min(1,s.detail.tints[r*9+j]*1.8)):soil,shade*(1-(1-dark)*shoulder**3)));
+      buf.uv.push(j/8*trail.width*.68,metres*.68);
     }
     for(const j of [0,8]){
-      vertex(buf,up(local(trail.profile,27*k+3*j),shared?-.37:-.24),palette.edge);
-      buf.uv.push(j?1:0,trail.metres[k]*.68);
+      vertex(buf,up(local(rows,27*row+3*j),shared?-.37:-.24),palette.edge);
+      buf.uv.push(j?1:0,metres*.68);
     }
   }
-  for(let j=-1;j<=8;j++){
-    const a=base+(j<0?9:j),b=base+(j===8?10:j+1);
+  for(let r=0;r<steps;r++)for(let j=-1;j<=8;j++){
+    const a=base+11*r+(j<0?9:j),b=base+11*r+(j===8?10:j+1);
     buf.index.push(a,a+11,b,b,a+11,b+11);
   }
 }

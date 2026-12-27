@@ -1109,6 +1109,7 @@ async function navSearchPlacesAsync(query,limit=12){
 // deps.ROAM.pois 下标（nav.poi 保持 -1，面板/地图的地标高亮自然不亮）。
 function navSetTarget(x,z,label,retry,poiIdx,targetY=null,targetIndex=-1,targetRegion=null){
   if(!deps.game.track||!deps.game.track.roam||!Number.isFinite(x)||!Number.isFinite(z))return;
+  nav.ride=null;
   if(!retry&&nav.expanding)cancelPendingNavigation();
   const from=navNearest(deps.game.car.position.x,deps.game.car.position.z,deps.game.car.position.y);
   let py=targetY;
@@ -1263,7 +1264,7 @@ function navDropRoute(){
   nav.route=null;nav.roads=null;nav.turns=[];nav.hud={dest:'',eta:'',turn:''};
   nav.timing=null;nav.eta=null;
 }
-function navClear(){cancelPendingNavigation();navDropRoute()}
+function navClear(){nav.ride=null;cancelPendingNavigation();navDropRoute()}
 function navResetTrack(){nav.graph=null;navClear()}
 // 偏航重算：车离路线超过 30 m 持续 1.2 s → 从当前位置重算（Forza 式 reroute）
 function navUpdate(dt){

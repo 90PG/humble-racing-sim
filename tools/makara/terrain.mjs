@@ -51,37 +51,35 @@ export async function packTerrain(ground,directory,samples,full=false){
       for(let k=j;k<=j+8;k++)mask.fill(255,k*cols+i,k*cols+i+9);
     }
   }
-  function active(i,j){
-    const row=Math.min(rows-2,Math.floor(j/block)),col=Math.min(cols-2,Math.floor(i/block));
-    const k=row*cols+col;
-    return mask[k]||mask[k+1]||mask[k+cols]||mask[k+cols+1];
+  // Store only occupied 20 m cells. Each has a one-sample shared edge so
+  // bilinear queries never need a neighbouring cell or a city-sized array.
+  const cells=[];
+  for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
+    const k=j*cols+i;
+    if(mask[k]||mask[k+1]||mask[k+cols]||mask[k+cols+1])cells.push([x+i*20,z+j*20]);
   }
-  const dem=Buffer.alloc(w*h*3);
+  const dem=Buffer.alloc(cells.length*(block+1)**2*3);
   let offset=0;
-  for(let j=0;j<h;j++){
+  for(const [x0,z0] of cells)for(let j=0;j<=block;j++){
     let previous=0;
-    for(let i=0;i<w;i++){
-      const elev=active(i,j)?Math.round(20*ground(surveyPoint([x+i*step,z+j*step]))):0;
+    for(let i=0;i<=block;i++){
+      const elev=Math.round(20*ground(surveyPoint([x0+i*step,z0+j*step]),true));
       const delta=elev-previous;
       if(delta>=-127&&delta<=127)dem[offset++]=delta+127;
       else {dem[offset++]=255;dem[offset++]=elev&255;dem[offset++]=elev>>8}
       previous=elev;
     }
   }
-  const terrain={x,z,w,h,step,block,weight:mask.toString('base64'),footprint:full?[...footprint]:undefined,rle:true,data:encodeGrid(dem.subarray(0,offset))};
-  // A robust 5 m cover height from the same epoch. Median samples reject
-  // isolated power lines. This is canopy evidence, not a survey of individual trees.
+  const terrain={x,z,w,h,step,block,weight:mask.toString('base64'),footprint:full?[...footprint]:undefined,
+    sparse:true,rle:true,data:encodeGrid(dem.subarray(0,offset))};
   const surface=await readTerrain(directory,true,true);
-  const cover=Buffer.alloc(((w-1)/2+1)*((h-1)/2+1));
+  const cover=Buffer.alloc(cells.length*(block/2+1)**2);
   let next=0;
-  for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2){
-    if(active(i,j)){
-      const [e,n]=surveyPoint([x+i*step,z+j*step]);
-      const values=[[e,n],[e-1.45,n-1.45],[e+1.45,n-1.45],[e-1.45,n+1.45],[e+1.45,n+1.45]]
-        .map(q=>surface(q)-ground(q)).sort((a,b)=>a-b);
-      cover[next]=Math.max(0,Math.min(120,Math.round(values[2]*4)));
-    }
-    next++;
+  for(const [x0,z0] of cells)for(let j=0;j<=block;j+=2)for(let i=0;i<=block;i+=2){
+    const [e,n]=surveyPoint([x0+i*step,z0+j*step]);
+    const values=[[e,n],[e-1.45,n-1.45],[e+1.45,n-1.45],[e-1.45,n+1.45],[e+1.45,n+1.45]]
+      .map(q=>surface(q,true)-ground(q,true)).sort((a,b)=>a-b);
+    cover[next++]=Math.max(0,Math.min(120,Math.round(values[2]*4)));
   }
   terrain.cover=encodeGrid(cover);
   return {terrain,bounds};

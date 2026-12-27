@@ -26,13 +26,29 @@ npm run preview
 
 用 `node build.js --check` 验证本地预览。ZCode 默认使用已提交的 HEAD。用 `npm run build:zcode -- --ref origin/main` 可指定本地已有的 Git 版本。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览部署包](http://127.0.0.1:8148/)。详见[构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)和[体积与断网实测](tools/nz-map-roadmap.md#15-本地版与-zcode-实测)。
 
-### 惠灵顿西部山地车路网
+### 惠灵顿山地车路网
 
 [山地车开发进度与后续计划](reference/makara-peak/bike/README.md#开发进度与后续计划) · [公园路面与测绘精度](reference/makara-peak/README.md#路面横断面)
 
 山地车可选 **Polygon Siskiu T7（M，27.5 英寸软尾）** 和 **Polygon Xtrada 7（M，29 英寸硬尾）**。详见[厂家数据和游戏设定](reference/makara-peak/bike/README.md)。
 
 在新西兰地图选择惠灵顿的 **Mākara Peak 山地车公园**。汽车从 South Karori Road 入口出发，在车库选择“自行车 → 软尾山地车”则从 Koru 出发。也可在暂停地图搜索 `Makara` 或“马卡拉”，点击“骑软尾出发”。线路名、吊桥和山顶可单独搜索和传送。
+
+开放世界共 669 段，约 370.74 公里，含共用道和道路接驳。以下入口可直接骑行。
+
+从 Skyline 北端经 Erlestoke Crescent、Middleton Road 和 Ara Tawa 可进入北部路网。经 Takapu Road 接 Belmont，再沿 Lower Hutt 的街道和共用道前往 Wainuiomata。
+
+[Rangituhi · Spicer Link](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.14186132,174.82726659) · [Rangituhi · Te Ara Utiwai - Section 1](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.13646759,174.82774309) · [Rangituhi · Chimney Sweep](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.14328216,174.81937088)
+
+[Belmont · 4 Degrees](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.17527675,174.89067207) · [Belmont · Bull Run](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.17759906,174.90104100) · [Belmont · Weta](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.17698415,174.89541738) · [Belmont · Kilmister Track](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.17446149,174.90967352)
+
+[Wainuiomata · Jungle Gym](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.24957501,174.92633955) · [Wainuiomata · Freewheel](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.23396403,174.92940228) · [Wainuiomata · Bee Line](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.24326941,174.92325005) · [Wainuiomata · Labyrinth](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.24291381,174.92342968)
+
+[Karori Park · K Hole](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.27963216,174.72466731) · [Karori Park · Wahine Track](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28144287,174.71928759) · [Kilmister Block · Chartwell Drive](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.26152052,174.75858561) · [Kilmister Block · Silversky](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.25573804,174.75746992) · [Mount Kaukau · North Ridge](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.23511741,174.78905890)
+
+[Hawkins Hill · Car Parts](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.31146894,174.74454717) · [Hawkins Hill · Track 16](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.31143556,174.74605046) · [Te Kopahou · Tip Track](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.33177202,174.75705199) · [Te Kopahou · Red Rocks](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.33057807,174.73083784) · [Red Rocks · Ōwhiro Bay](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.34779159,174.74915050)
+
+[Mount Victoria · Super D](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29749825,174.79286020) · [Mount Victoria · Te Tuarā o Matairangi](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29803679,174.79322352) · [Miramar · Jail Brake](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29892032,174.82449538) · [Miramar · Con Air](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29754910,174.82633013) · [Miramar · Pump Track](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29888019,174.82393606)
 
 **Skyline Walkway** 从 Mākara 北侧 T4 经 Mākara Saddle 和 Mount Kaukau 抵达 Churton Park，途中可转入 Old Coach Road。搜索 `Skyline` 或 `天际线` 选择入口。游戏主线约 19.31 公里，另有 Johnsonville、Ōhāriu Valley 和 Trig Lookout 分支。
 
@@ -44,9 +60,13 @@ npm run preview
 
 [从 Koru 骑行](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2975075,174.72184981) · [Peak Flow 下坡](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28868186,174.70720691) · [Wild at Heart 吊桥](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29253475,174.70774295)
 
+**规划骑行**　骑山地车到线路附近（25 米内），暂停后在大地图搜索或点击目标线路，选“规划骑行”。从 Koru 搜索 Peak Flow 可自动组合上山、下坡与返程。橙色表示爬升段，青色表示下降或平路。小地图提示剩余距离、下一段名称和前方障碍。点“取消导航”可清除路线。
+
+[Peak Flow 连续跳台](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29144287,174.70964170) · [Gnarleys 岩石花园](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28372241,174.71491871)
+
 W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右移重，C 切换车把视角，R 在附近线路复位。手动骑行时由玩家控制转向和移重。
 
-[线路清单和建模说明](reference/makara-peak/README.md)记录测绘来源、暂拟段、[车辆几何和动力参数](reference/makara-peak/bike/README.md)。[独立预览](reference/makara-peak/preview/index.html)可从本地直接打开。
+[线路清单和建模说明](reference/makara-peak/README.md)记录测绘来源、暂拟段、[车辆几何和动力参数](reference/makara-peak/bike/README.md)。
 
 ### 实况时段与天气
 

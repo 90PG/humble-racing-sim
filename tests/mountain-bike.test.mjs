@@ -185,3 +185,34 @@ test('Polygon M frames use distinct wheel sizes and a rigid Xtrada rear end',()=
   run(1);
   assert.ok(Math.abs(car.position.y)<.01&&car.rb.rearLoad>0&&car.rb.travel[2]===0);
 });
+
+test('an inward trail normal supports more cornering than an adverse slope',()=>{
+  const turn=nx=>{
+    const {car,run}=ride('gravel',()=>({h:0,nx,ny:Math.sqrt(1-nx*nx),nz:0}));
+    car.speed=9;
+    run(.46,{steer:1});
+    return car.yaw;
+  };
+  assert.ok(turn(.2)>turn(0)&&turn(0)>turn(-.2));
+});
+
+test('Peak Flow takeoff unloads both wheels and the landing restores contact without a hop',()=>{
+  const trail=park.trails.find(t=>t.id==='985.0');
+  const jump=trail.features.find((f,i)=>trail.features[i+1]?.start-f.start===19);
+  // Follow the measured centreline by chainage to isolate suspension from steering.
+  function height(z){
+    const d=jump.start-6+z,i=trail.metres.findIndex(m=>m>=d);
+    const u=(d-trail.metres[i-1])/(trail.metres[i]-trail.metres[i-1]);
+    const at=k=>trail.p[i*3+k-3]*(1-u)+trail.p[i*3+k]*u;
+    return park.height(at(0),at(2),-999);
+  }
+  const base=height(0),{car,run}=ride('gravel',(_,z)=>({h:height(z)-base}),120);
+  car.speed=9;
+  let airborne=0,landed=false;
+  run(2.4,still,c=>{
+    const d=c.position.z-6;
+    if(d>3&&d<10&&!c.rb.frontLoad&&!c.rb.rearLoad)airborne++;
+    if(airborne&&d>7&&c.rb.frontLoad>0&&c.rb.rearLoad>0)landed=true;
+  });
+  assert.ok(airborne>2&&landed,'airborne frames '+airborne+', landed '+landed);
+});

@@ -13,13 +13,17 @@ function makaraDirtMaterial(){
   return new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 }
+// Keep the expanded atlas within a 4096 px texture on mobile.
+const MAKARA_SIGN_COLS=10;
 function makaraSignMaterial(park){
-  const canvas=document.createElement('canvas'),rows=Math.ceil(park.trails.length/4);
-  canvas.width=1536;canvas.height=112*rows;
+  const canvas=document.createElement('canvas'),rows=Math.ceil(park.trails.length/MAKARA_SIGN_COLS);
+  const scale=Math.min(1,Math.floor(4096/rows)/112);
+  canvas.width=Math.round(384*MAKARA_SIGN_COLS*scale);canvas.height=Math.round(112*rows*scale);
   const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#133832';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.scale(canvas.width/(384*MAKARA_SIGN_COLS),scale);
+  ctx.fillStyle='#133832';ctx.fillRect(0,0,384*MAKARA_SIGN_COLS,112*rows);
   for(const r of park.trails){
-    const x=r.index%4*384,y=Math.floor(r.index/4)*112;
+    const x=r.index%MAKARA_SIGN_COLS*384,y=Math.floor(r.index/MAKARA_SIGN_COLS)*112;
     ctx.fillStyle=park.color(r.grade);ctx.fillRect(x+7,y+8,68,96);
     ctx.textBaseline='middle';ctx.fillStyle='#102722';ctx.textAlign='center';
     ctx.font='bold 44px sans-serif';ctx.fillText(r.grade||'•',x+41,y+58);
@@ -56,13 +60,13 @@ function* buildMakaraTile(t){
   if(performance.now()>stream.deadline)yield;
   append(tile.structures,'bridges',()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   if(!tile.labels.length)return;
-  const pos=[],uv=[],index=[],rows=Math.ceil(park.trails.length/4);
+  const pos=[],uv=[],index=[],rows=Math.ceil(park.trails.length/MAKARA_SIGN_COLS);
   for(const {trail,center:[x,y,z],right} of tile.labels){
     const k=pos.length/3,i=trail.index;
     for(const [u,v] of [[0,0],[0,1],[1,1],[1,0]]){
       const d=(.5-u)*.764;
       pos.push(x+right[0]*d,y+(v-.5)*.215,z+right[2]*d);
-      uv.push((i%4+u)/4,1-(Math.floor(i/4)+1-v)/rows);
+      uv.push((i%MAKARA_SIGN_COLS+u)/MAKARA_SIGN_COLS,1-(Math.floor(i/MAKARA_SIGN_COLS)+1-v)/rows);
     }
     index.push(k,k+1,k+2,k,k+2,k+3);
   }

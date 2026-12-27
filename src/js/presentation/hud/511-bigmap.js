@@ -279,6 +279,7 @@ function buildBigMap(){
       // Split Japanese trunk packs are too large to decode nationwide at once.
       if(preview&&(!wide||game.track.nation==='nz'))preview.draw(bx,c2w(0,0),c2w(W,H),fitS*zoom);
       if(!preview||!wide||game.track.nation!=='nz')paintCityMapRoads(bx,w2c,W,H,fitS*zoom,lineWidth(1));
+      else if(nav.ride)paintMakaraMap(bx,w2c,W,H,fitS*zoom);
     }else{
       const relief=new Path2D();
       for(const [a,b] of contours)line(relief,a,b);
@@ -551,8 +552,10 @@ function buildBigMap(){
   const pickSamples=[];
   function pickMakara(hit,label){
     const {x,y,z,trail}=hit;
+    const types=[...new Set((trail.features||[]).map(f=>f.kind))];
     const sub=[trail.grade?'G'+trail.grade:null,t('mtb.'+trail.dir),
       trail.priority==='down'?t('mtb.priority'):null,t('mtb.section',{n:Math.round(trail.length)}),
+      types.length?t('mtb.simulated')+' · '+types.map(k=>t('mtb.'+k)).join(' / '):null,
       trail.provisional||trail.inferred?t('mtb.draft'):trail.pendingName?t('mtb.pending'):null].filter(Boolean).join(' · ');
     const point={x,y,z};
     return {point,target:point,label:label||hit.name+(trail.part?' '+trail.part:''),sub,trail:trail.id};
@@ -640,6 +643,7 @@ function buildBigMap(){
     invalidate();
     tpTitle.textContent=pick.label?trName(pick.label):(game.track.roam?t('bigmap.tp.noRoad'):t('bigmap.tp.trackSpot'));
     tpSub.textContent=park?t('mtb.enter'):pick.sub||(game.track.roam?t('bigmap.tp.roamSub'):t('bigmap.tp.raceSub'));
+    $('bigmap-tp-plan')?.classList.toggle('hidden',!(onBike&&pick.trail&&game.track.roam));
     tpNav.classList.toggle('hidden',!game.track.roam||!!pick.trail); // 导航只对漫游路网有意义；赛段里只问传送
     $('bigmap-tp-yes').classList.toggle('hidden',!game.race.canTeleport());
     tpEl.classList.remove('hidden');
@@ -666,7 +670,7 @@ function buildBigMap(){
       return;
     }
     const {x,y,z}=pick.target||pick.point;
-    if(nav.expanding)navClear();
+    if(nav.expanding||nav.ride)navClear();
     coordFail('');
     const onStep=(step,total)=>{
       if(!current())return;
@@ -701,6 +705,17 @@ function buildBigMap(){
       if(request===id){transferProgress=null;showProgress()}
     }
   }
+  $('bigmap-tp-plan')?.addEventListener('click',()=>{
+    const {x,z}=game.car.position;
+    if(!selection?.trail||!game.car.spec?.bicycle)return;
+    const ride=game.track.park.planRide(x,z,game.car.refY,selection.trail);
+    if(!ride){tpSub.textContent=t('mtb.unreachable');return}
+    navClear();
+    nav.ride=ride;baseKey='';
+    tpHide();
+    coordFail(t(ride.loop?'mtb.loop':'mtb.outbound')+' · '+(ride.length/1000).toFixed(2)+' km · ↑'+Math.round(ride.up)+' m · ↓'+Math.round(ride.down)+' m');
+    syncNavCancel();invalidate();
+  });
   tpNav.addEventListener('click',()=>{
     const pick=selection;
     tpHide();
@@ -718,8 +733,8 @@ function buildBigMap(){
   navBtn.type='button';
   $('bigmap-sat').parentNode.insertBefore(navBtn,$('bigmap-sat')); // sat 在 #bigmap-stage 列内（暂停卡才是 #bigmap 的直接子节点），按 sat 的父节点插
   const navCancelMsg=()=>{game.audio.beep(420,.12);if(game.race)game.race.message(t('bigmap.nav.canceled'),1.4)};
-  const syncNavCancel=()=>navBtn.classList.toggle('hidden',!(nav.active||nav.expanding)||!game.track.roam);
-  navBtn.addEventListener('click',()=>{if(!nav.active&&!nav.expanding)return;navClear();syncNavCancel();navCancelMsg()});
+  const syncNavCancel=()=>navBtn.classList.toggle('hidden',!(nav.active||nav.expanding||nav.ride)||!game.track.roam);
+  navBtn.addEventListener('click',()=>{if(!nav.active&&!nav.expanding&&!nav.ride)return;navClear();baseKey='';coordFail('');invalidate();syncNavCancel();navCancelMsg()});
   // —— 搜索与坐标定位统一输入（工具行）：支持搜地标/城市/区域/赛道/车站/道路，也兼容 HUD 坐标粘贴 ——
   // 输入坐标时按坐标定位；输入文字时实时弹出候选列表，回车或点击在大地图居中并弹出导航/传送确认框。
   const coordBox=$('bigmap-coordinate'),coordInput=$('bigmap-coord');

@@ -32,7 +32,7 @@ test('Every WCC part is covered or explicitly excluded, including newer Gnarleys
 });
 
 test('All profiles are finite, unique and match the coverage audit',()=>{
-  assert.equal(park.trails.length,212);
+  assert.equal(park.trails.length,669);
   let total=0,stations=0;
   for(const t of park.trails){
     assert.ok([...t.p,...t.sections].every(Number.isFinite),t.id);
@@ -50,8 +50,8 @@ test('All profiles are finite, unique and match the coverage audit',()=>{
   assert.equal(park.segments.length,stations-park.trails.length);
 });
 
-test('The 234 explicit junctions have one shared XYZ and connect the park',()=>{
-  assert.equal(park.junctions.size,234);
+test('The 647 explicit junctions have one shared XYZ and connect the park',()=>{
+  assert.equal(park.junctions.size,647);
   for(const t of park.trails)for(const [i,id] of t.pins){
     const p=park.junctions.get(id);
     close(t.p[i*3],p.x,.000001);close(t.p[i*3+1],p.y,.000001);close(t.p[i*3+2],p.z,.000001);
@@ -71,7 +71,7 @@ test('Only the December Leaping Lizard control line is provisional',()=>{
   assert.equal(lines[0].id,'dec-2026');assert.equal(lines[0].grade,4);
   assert.ok(lines[0].length>640&&lines[0].length<680);
   assert.ok(park.trails.find(t=>t.id==='35654.0').name==='Track 7');
-  assert.equal(park.trails.filter(t=>t.inferred).length,8);
+  assert.equal(park.trails.filter(t=>t.inferred).length,27);
   assert.ok(park.trails.some(t=>t.pendingName));
 });
 
@@ -251,10 +251,24 @@ test('West Wellington starts resolve on the map and the ridge link works both wa
       if(['both','unknown'].includes(t.dir))graph.get(pins[i]).add(pins[i-1]);
     }
   }
-  for(const [a,b] of [['563.0','1121.0'],['1121.0','563.0'],['563.0','8833.0'],['8833.0','563.0']]){
+  for(const [a,b] of [['563.0','1121.0'],['1121.0','563.0'],['563.0','8833.0'],['8833.0','563.0'],
+    ['563.0','964.0'],['964.0','563.0'],['563.0','1220.0'],['1220.0','563.0'],
+    ['563.0','702.0'],['702.0','563.0'],['919.0','20039.0'],
+    ...[88,77,26].flatMap(i=>[['563.0','regional-'+i],['regional-'+i,'563.0']])]){
     const reached=new Set(byId.get(a).pins.map(p=>p[1]));
     for(const id of reached)for(const next of graph.get(id))reached.add(next);
     assert.ok(byId.get(b).pins.some(p=>reached.has(p[1])),a+' to '+b);
+  }
+  // Check every regional junction from the Skyline exit in both directions.
+  const exit=byId.get('8833.0').pins.at(-1)[1];
+  const reverse=new Map([...graph.keys()].map(k=>[k,new Set()]));
+  for(const [a,next] of graph)for(const b of next)reverse.get(b).add(a);
+  for(const edges of [graph,reverse]){
+    const seen=new Set([exit]);
+    for(const id of seen)for(const next of edges.get(id))seen.add(next);
+    for(const t of park.trails.filter(t=>t.id.startsWith('regional-'))){
+      for(const [,id] of t.pins)assert.ok(seen.has(id),t.name+' junction '+id);
+    }
   }
   for(const t of park.trails.filter(t=>t.paved)){
     const i=Math.floor(t.count/2)*3;
@@ -270,7 +284,7 @@ test('Skyline is continuous from the saddle across Kaukau to Erlestoke Crescent'
     assert.ok(!t.inferred&&!t.provisional);
     if(i)for(let k=0;k<3;k++)close(t.p[k],chain[i-1].p.at(k-3),1e-6);
   }
-  close(chain.reduce((sum,t)=>sum+t.length,0),19310.11,.02);
+  close(chain.reduce((sum,t)=>sum+t.length,0),19312.80,.02);
   close(get(1336).p[1],422.57,.2);
   for(const [term,number] of [['Mākara Saddle',1330],['Kaukau',1336],['Johnsonville',32041],
     ['Ohariu Valley',603],['Churton Park',8833],['Erlestoke Crescent',8833]]){
@@ -283,4 +297,101 @@ test('Skyline is continuous from the saddle across Kaukau to Erlestoke Crescent'
   }
   for(const [branch,main] of [[603,32043],[32041,32442],[8834,8833]])
     assert.deepEqual(get(branch).p.slice(0,3),get(main).p.slice(0,3));
+});
+
+test('New Wellington starts resolve on their own branch without a trail ID',()=>{
+  const ids=new Set([...[88,117,107,77,45,151,18,26,61,28,73].map(i=>'regional-'+i),'964.0','1142.0','900.0','1011.0','1224.0','919.0','32061.0','19.0',
+    '23.0','1220.0','20039.0','12838.0','702.0','983.0','1158.0']);
+  for(const e of park.entries){
+    if(!ids.delete(e.trail))continue;
+    const hit=park.nearest(e.x,e.z,.1);
+    assert.equal(hit?.id,e.trail,e.n);
+    assert.ok(park.search(e.n,e.x,e.z).some(t=>t.trail===e.trail),e.n);
+    close(park.pose(hit).point.y,hit.y+.025);
+  }
+  assert.equal(ids.size,0);
+});
+
+test('Expansion covers every selected council path and documents regional LiDAR gaps',()=>{
+  const raw=JSON.parse(fs.readFileSync('reference/makara-peak/wcc-expansion.json'));
+  const audited=new Map(report.sections.map(s=>[s.source,s]));
+  for(const {attributes:a,geometry} of raw.features){
+    assert.notEqual(a.walking_only,'Yes');
+    for(const [i,line] of geometry.paths.entries()){
+      const id=a.OBJECTID+'.'+i,t=audited.get(id);
+      assert.ok(t&&t.end>t.begin&&t.end<line.length,id);
+      if(![19639,35249].includes(a.OBJECTID))assert.equal(t.end-t.begin,line.length-1,id);
+    }
+  }
+  assert.deepEqual(report.sections.filter(t=>t.regionalPixels&&!t.id.startsWith("regional-")).map(t=>t.id).sort(),
+    ['1300.0','2422.0','35249.0','35250.0']);
+  assert.equal(park.trails.find(t=>t.id==='bay-out').dir,'traverse');
+});
+
+test('Sparse terrain cells share their boundaries along every route',()=>{
+  assert.equal(data.terrain.sparse,true);
+  const {x,z,step,block}=data.terrain;
+  for(const t of park.trails){
+    for(let i=0;i<t.count;i+=20){
+      const px=t.p[3*i],pz=t.p[3*i+2];
+      const edge=(p,origin)=>origin+Math.round((p-origin)/(step*block))*step*block;
+      const a=edge(px,x),b=edge(pz,z);
+      close(park.dem.height(a-.00001,pz),park.dem.height(a+.00001,pz),.005);
+      close(park.dem.height(px,b-.00001),park.dem.height(px,b+.00001),.005);
+      close(park.dem.cover(a-.00001,pz),park.dem.cover(a+.00001,pz),.005);
+    }
+  }
+});
+
+test('Regional trails retain OSM direction, grade and short access gaps',()=>{
+  const {routes}=JSON.parse(fs.readFileSync('reference/makara-peak/region-osm.json'));
+  const regional=report.sections.filter(t=>t.id.startsWith('regional-'));
+  assert.equal(regional.length,routes.length-1);
+  for(const t of regional){
+    const source=routes[Number(t.id.slice(9))];
+    assert.deepEqual(t.osm,source.osm);
+    if(source.one==='yes')assert.ok(['up','down','traverse'].includes(t.dir),t.name);
+    if(source.grade)assert.equal(t.grade,Number(source.grade));
+    if(t.inferred)assert.ok(t.length<=11);
+    else assert.ok(t.osm.length);
+  }
+  for(const area of ['Rangituhi','Belmont','Wainuiomata']){
+    const trails=regional.filter(t=>t.area===area);
+    assert.ok(trails.some(t=>t.regionalPixels));
+    assert.ok(trails.reduce((sum,t)=>sum+t.length,0)>17000);
+  }
+});
+
+test('designed features use fine shared geometry away from junctions and decks',()=>{
+  const kinds=new Set();
+  for(const s of park.segments){
+    if(!s.detail)continue;
+    const {kind,n,rows}=s.detail;
+    assert.ok(!s.deck&&!s.trail.paved&&!s.trail.access);
+    assert.ok(!s.trail.pins.some(([i])=>i===s.i||i===s.i+1));
+    assert.ok(n>=2&&rows.every(Number.isFinite));
+    if(kinds.has(kind))continue;
+    kinds.add(kind);
+    const k=Math.floor(n/2)*27+12;
+    close(park.height(rows[k],rows[k+2],-1e3,rows[k+1]),rows[k+1]);
+  }
+  assert.deepEqual(kinds,new Set(['jump','roots','rocks','gravel']));
+  const peak=park.trails.find(t=>t.id==='985.0');
+  assert.ok(peak.features.some((f,i)=>f.kind==='jump'&&peak.features[i+1]?.start-f.start===19));
+});
+
+test('Koru to Peak Flow plans a climb, full descent and directed return',()=>{
+  const {x,z}=park.entries[0];
+  const ride=park.planRide(x,z,null,'985.0');
+  assert.ok(ride.loop&&ride.up>250&&ride.down>250);
+  const peak=ride.legs.find(l=>l.t.id==='985.0');
+  assert.equal(peak.a,0);assert.equal(peak.b,peak.t.count-1);
+  for(const l of ride.legs)if(!['unknown','both'].includes(l.t.dir))assert.ok(l.a<l.b);
+  close(ride.up,ride.down);
+  assert.equal(park.planRide(0,0,null,'985.0'),null);
+  assert.ok(park.advanceRide(ride,0,0).off);
+  assert.equal(ride.index,0);
+  let progress;
+  for(const p of ride.points)progress=park.advanceRide(ride,p.x,p.z);
+  assert.ok(progress.done);
 });

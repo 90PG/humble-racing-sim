@@ -121,6 +121,57 @@ function paintRoamMapNetwork(ctx,paths,overview){
   ctx.setLineDash([]);
 }
 
+// World-space paths use the same transform as the trail map. Only the
+// next stretch is drawn on the handlebar map, even on cross-city rides.
+function paintRide(ctx,ride,scale,mini){
+  const {points,index}=ride;
+  ctx.save();ctx.setLineDash([]);ctx.lineCap='round';ctx.lineJoin='round';
+  const end=mini?Math.min(index+500,points.length):points.length;
+  for(let i=index;i<end-1;){
+    const climb=points[i+1].climb;
+    ctx.beginPath();ctx.moveTo(points[i].x,points[i].z);
+    do{const p=points[++i];ctx.lineTo(p.x,p.z)}while(i<end-1&&points[i+1].climb===climb);
+    ctx.strokeStyle='#152333';ctx.lineWidth=8/scale;ctx.stroke();
+    ctx.strokeStyle=climb?'#ffbb50':'#50ffe0';ctx.lineWidth=5/scale;ctx.stroke();
+  }
+  // A leading dot and chevrons distinguish out-and-back legs.
+  let last=points[index].m;
+  for(let i=index+1;i<end;i++){
+    const p=points[i];
+    if((p.m-last)*scale<60)continue;
+    const prev=points[i-1],a=Math.atan2(p.z-prev.z,p.x-prev.x);
+    ctx.save();ctx.translate(p.x,p.z);ctx.rotate(a);ctx.scale(1/scale,1/scale);
+    ctx.beginPath();ctx.moveTo(-3,-3.5);ctx.lineTo(2,0);ctx.lineTo(-3,3.5);
+    ctx.strokeStyle='#162937';ctx.lineWidth=2.1;ctx.stroke();ctx.restore();
+    last=p.m;
+  }
+  const goal=points[Math.min(end-1,index+Math.max(3,Math.ceil(17/scale)))];
+  ctx.beginPath();ctx.arc(goal.x,goal.z,4/scale,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  ctx.restore();
+}
+function rideCue(ctx,w,trail,progress){
+  let message='';
+  if(progress){
+    const {off,done,remaining,climb,next,distance}=progress;
+    message=off?t('mtb.off'):done?t('mtb.complete'):(climb?'↑ ':'↓ ')+(remaining/1000).toFixed(2)+' km'+
+      (next?' · '+Math.round(distance)+' m → '+next:'');
+    if(done)nav.ride=null;
+  }
+  if(trail&&trail.distance<2){
+    const forward=Math.cos(game.car.yaw-trail.yaw)>=0;
+    const hazards=trail.trail.features;
+    let gap=32,kind;
+    for(const f of hazards){
+      const d=forward?f.start-trail.metres:trail.metres-f.start-f.span;
+      if(d>=-f.span&&d<gap){gap=d;kind=f.kind}
+    }
+    if(kind)message=t('mtb.'+kind)+' · '+Math.max(0,Math.round(gap))+' m';
+  }
+  if(!message)return;
+  const width=Math.min(ctx.measureText(message).width,w-42);
+  ctx.fillStyle='#102331ef';ctx.fillRect(12,43,width+18,27);
+  ctx.fillStyle='#ffda89';ctx.fillText(message,21,47,width);
+}
 function buildRoamMap(){
   const c=$('map'),ctx=c.getContext('2d'),w=c.width,h=c.height;
   const compass=game.track.cityMap?$('map-compass'):null;
@@ -208,6 +259,9 @@ function buildRoamMap(){
     }
     drawNzWorks(ctx,x,z,reach,scale);
     if(parkPaths)strokeMakaraMap(ctx,parkPaths,scale,2.3);
+    const ride=game.car.spec?.bicycle&&nav.ride;
+    const progress=ride&&game.track.park?.advanceRide(ride,x,z);
+    if(ride)paintRide(ctx,ride,scale,true);
     if(route){
       ctx.setLineDash([]);
       ctx.strokeStyle=MAP_COLOR.roadEdge;
@@ -236,6 +290,7 @@ function buildRoamMap(){
     ctx.fillRect(12,12,labelWidth+18,27);
     ctx.fillStyle='#e3ecec';
     ctx.fillText(label,21,16,labelWidth);
+    if(game.car.spec?.bicycle)rideCue(ctx,w,trail,progress);
     ctx.save();ctx.translate(centerX,centerY);
     ctx.beginPath();
     ctx.moveTo(0,-12);ctx.lineTo(7,8);ctx.lineTo(0,5);ctx.lineTo(-7,8);ctx.closePath();
@@ -331,6 +386,8 @@ const CITY_MAP_STYLES=[['#61737b',.65],['#b9c6c6',1.4],['#e5e3d5',1.8]];
 function makaraMapPaths(park,cx,cz,r){
   const groups=new Map(),arrows=[],names=new Map();
   for(const t of park.trails){
+    const [west,north,east,south]=t.bounds;
+    if(west>cx+r||east<cx-r||north>cz+r||south<cz-r)continue;
     const style=t.provisional||t.inferred?'draft':t.style==='shared'?'shared':'trail';
     const key=style+':'+t.grade;
     if(!groups.has(key))groups.set(key,{style,color:park.color(t.grade),path:new Path2D()});
@@ -364,13 +421,14 @@ function strokeMakaraMap(ctx,paths,scale,width){
 }
 function paintMakaraMap(ctx,project,w,h,scale){
   const park=game.track.park;
-  if(!park||scale<.045)return;
+  if(!park||scale<.045&&!nav.ride)return;
   const [l,t,r,b]=park.bounds,p=project({x:l,z:t});
   if(p.x>w||p.y>h||p.x+(r-l)*scale<0||p.y+(b-t)*scale<0)return;
-  const paths=makaraMapPaths(park,l+(w/2-p.x)/scale,t+(h/2-p.y)/scale,Math.max(w,h)*.5/scale+5);
+  const paths=scale>=.045&&makaraMapPaths(park,l+(w/2-p.x)/scale,t+(h/2-p.y)/scale,Math.max(w,h)*.5/scale+5);
   ctx.save();
   ctx.translate(p.x-l*scale,p.y-t*scale);ctx.scale(scale,scale);
-  strokeMakaraMap(ctx,paths,scale,Math.min(3.5,.75+scale*3));
+  if(paths)strokeMakaraMap(ctx,paths,scale,Math.min(3.5,.75+scale*3));
+  if(nav.ride)paintRide(ctx,nav.ride,scale,false);
   ctx.restore();
   if(scale<.15)return;
   if(scale>.67)for(const [x,z,dx,dz] of paths.arrows){

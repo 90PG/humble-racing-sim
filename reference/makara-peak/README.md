@@ -1,6 +1,28 @@
-# 惠灵顿西部山地车路网
+# 惠灵顿山地车路网
 
-合计 212 段、114.86 公里、70,588 个高程点、234 个接点。包括 Mākara 原有 58.23 公里，以及 Wrights Hill 11.02 公里、Zealandia Fenceline 9.57 公里、Polhill 13.30 公里、South Karori 接入线 0.74 公里和 Skyline 路网 22.00 公里。里程包括道路、共用段和分支。
+开放世界合计 669 段、370.74 公里、226,858 个高程点、647 个接点。详见[分段数据](coverage.json)。独立预览仍为旧版快照。
+
+原西区和 Skyline 共 212 段、114.86 公里、70,588 个高程点、234 个接点。包括 Mākara 原有 58.23 公里，以及 Wrights Hill 11.02 公里、Zealandia Fenceline 9.57 公里、Polhill 13.30 公里、South Karori 接入线 0.74 公里和 Skyline 路网 22.00 公里。里程包括道路、共用段和分支。
+
+## Rangituhi、Belmont 和 Wainuiomata
+
+[区域轨迹快照](region-osm.json)由 © OpenStreetMap contributors 提供，按 [ODbL 1.0](https://www.openstreetmap.org/copyright) 使用。2026-12-27 提取，坐标按经度、纬度排列。按共同节点拆分并合并连续接驳，保留 way ID。Belmont Trig 上距离 33 厘米的两点并为一个接点。
+
+新增 210 段，Rangituhi 17.35 公里、Belmont 47.08 公里、Wainuiomata 20.04 公里，另有 62.79 公里接驳。统计包含共用道和林道。线路为公开数据可确认的子集。Erlestoke 和 Rangituhi 的三处推断连接合计约 21 米。单向段保留 OSM 顺序，未标方向的 106 段在连通测试中按双向处理。等级只取 mtb:scale:nz。模拟器中的道路连接不代表现实骑行许可。桥梁和跳台未逐项实测。
+
+使用下文 Wellington 2013–2014 的 1 米 DEM 和 DSM 补齐北部及东部。图幅为 BP31 0505、BP32 0501 和 0502、BQ31 0105、BQ32 0101、0102、0201 和 0202。下载时替换图幅代码和编号，将每对文件存为如 `BP31_0505_dem.tiff` 和 `BP31_0505_dsm.tiff`。沿用 1.65 米采样、2.5 米地形格网、5 米林冠和 9 点路面横断面。
+
+## 北部支线、南海岸和东区
+
+新增 247 段约 108.60 公里，其中约 25.19 公里为铺装接驳。其余包括山地车道、共用道、维护道和推断段。
+
+- Karori Park 的 K Hole、Wahine Track 与 Kilmister Block 的 Chartwell Drive、Silversky 等支线接入 Skyline。
+- Hawkins Hill 经 Car Parts、Barking Emu 等线路延伸至 Te Kopahou。Red Rocks 经 Ōwhiro Bay Parade 和 Happy Valley Road 可返回 Tip Track。
+- Polhill 经 Holloway Road、Aro Street 接入市区，串联 Mount Victoria 与 Miramar。沿海道路绕过机场，沿用开放世界现有铺装路面。
+
+[轨迹快照](wcc-expansion.json)取自 Wellington City Council Tracks（CC BY 4.0），211 条记录拆为 223 条路径。另从项目 wellington.gz 提取 8 条 OpenStreetMap 道路接驳（ODbL），统一使用 NZTM2000。35249、35250、19639 的接入部分及铺装段 1354 仅作连接。新增 16 段推断连接共约 86 米，以虚线显示。40 段方向不明，连通检查按双向处理。游戏路网不能证明现实通行权限。
+
+沿用 Mākara 约 1.65 米纵向采样和 9 点横断面。南岸 1300、2422、35249、35250 的局部缺测位置使用 LINZ 2013–2014 年 1 米高程补齐。横坡、弯墙及林冠为估算值，未逐个实测障碍物。
 
 ## Skyline Walkway
 
@@ -37,6 +59,12 @@
 按[项目说明](../../README.md)启动新西兰全国版。在出发菜单输入 `Makara` 查看公园景点及四个线路入口。选中公园后，汽车从 South Karori Road 入口出发，[软尾山地车](bike/README.md)从 Koru 出发。暂停进入大地图，搜索 `Gnarleys`、`Wild at Heart` 或某条小径的名字，确认分段长度、方向和难度后传送。公园小径不参与机动车导航。地图支持带海拔的坐标，例如 `x 159425.19 z -21697.96 y 390.2` 到 Aratihi，改成 `y 393.1` 到它上方的桥。按 R 优先回到当前高度附近的小径。
 
 可从地图选“骑软尾出发”，或在车库搜索 MTB。W 踩踏，松开滑行，S 刹车，空格跳起。Q/E 左右移重。模型用于模拟器和建模复核。现实通行须看[公园公告](https://makarapeak.bike/)与现场标志。采集时 Upswing 和 Three Brothers 第一段的页面仍显示 2026 年 12 月 1 日维护关闭提示。此处保留线形，不提供实时开放状态。
+
+## 骑行规划与模拟障碍
+
+规划器沿接点切分线路，按单行方向寻路，给爬升、铺装接驳和推断段增加代价。先从当前位置找进入目标段的路线，经过目标段后尽可能接回出发点。已经在目标段内时从当前站点继续。无法返回时显示单程。方向未知按双向处理。小地图按实际经过的采样点更新，偏离超过 12 米时提示返回高亮线路。可重新选择目标规划。
+
+跳台、树根、碎石和岩石花园由游戏按线路风格、等级、坡度与曲率生成，未实地测量。避开桥面、接点和入口。跳台由 4 米起跳坡、3 米台面和 7 米落地坡组成，连续跳台相隔 19 米。跳台纵向细分至 22 厘米以内，其余障碍至 9 厘米以内。轮胎与可见路面使用相同的三角形。局部抓地力按障碍类型调整。弯墙依连续弯曲程度和侧坡调整外缘，轮胎接地法线参与山地车转向计算。
 
 ## 路面横断面
 
@@ -112,14 +140,14 @@
 
 ## 复现与导出
 
-普通游戏构建读取已生成的 [nz-makara.js](../../src/data/nz-makara.js)，不需下载源栅格。要重新生成数据或另行导出，先在仓库根目录运行 `npm ci`，再准备以下十张 LINZ Wellington City 2025 高程图，分别来自 [DEM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/collection.json)和 [DSM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/collection.json)。默认存放目录为 `.map-cache/makara/`。
+普通游戏构建读取已生成的 [nz-makara.js](../../src/data/nz-makara.js)，不需下载源栅格。要重新生成数据或另行导出，先在仓库根目录运行 `npm ci`，再准备以下十四张 LINZ Wellington City 2025 高程图，分别来自 [DEM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/collection.json)和 [DSM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/collection.json)。默认存放目录为 `.map-cache/makara/`。
 
 | 图幅 | 裸地 DEM 本地文件 | 地表 DSM 本地文件 |
 | --- | --- | --- |
 | BQ31 0203 | [BQ31_10000_0203.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/BQ31_10000_0203.tiff) | [dsm_BQ31_10000_0203.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0203.tiff) |
 | BQ31 0303 | [BQ31_10000_0303.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/BQ31_10000_0303.tiff) | [dsm_BQ31_10000_0303.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0303.tiff) |
 
-另需相同目录和命名规则下的 BQ31 0104、0204、0304 三组 DEM 和 DSM。所有 DSM 本地文件名加 `dsm_` 前缀。下载 Wellington 2013–2014 区域 1 米 [DEM](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington_2013-2014/dem_1m/2193/BQ31_10000_0303.tiff) 和 [DSM](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington_2013-2014/dsm_1m/2193/BQ31_10000_0303.tiff)，分别存为 `region_dem.tiff` 和 `region_dsm.tiff`。另按相同下载链接替换图幅号，准备 0104、0203、0204 三组区域图，命名为 `region_0104_dem.tiff`、`region_0104_dsm.tiff` 等。区域图仅补周边地形缺测像元，中心线强制使用 2025 数据。游戏地形格网间距 2.5 米，林冠 5 米，边缘 60 米过渡。
+另需相同目录和命名规则下的 BQ31 0104、0204、0304、0305、0403 五组 DEM 和 DSM。所有 DSM 本地文件名加 `dsm_` 前缀。下载 Wellington 2013–2014 区域 1 米 [DEM](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington_2013-2014/dem_1m/2193/BQ31_10000_0303.tiff) 和 [DSM](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington_2013-2014/dsm_1m/2193/BQ31_10000_0303.tiff)，分别存为 `region_dem.tiff` 和 `region_dsm.tiff`。另按相同下载链接替换图幅号，准备 0104、0203、0204、0302、0304、0305、0403 七组区域图，命名为 `region_0104_dem.tiff`、`region_0104_dsm.tiff` 等。区域图补足 2025 数据缺测处，包括南岸部分中心线。游戏地形格网间距 2.5 米，林冠 5 米，边缘 60 米过渡。
 
 ```sh
 node tools/import-makara-trails.mjs

@@ -68,6 +68,11 @@ try{
   await page.keyboard.press('c');
   await page.waitForFunction(()=>window.__RALLY.car.models.mtb.driver.group.visible);
   await page.keyboard.press('Escape');
+  await search('Peak Flow','Peak Flow');
+  await page.locator('#bigmap-tp-plan').click();
+  assert.match(await page.locator('#bigmap-status').textContent(),/环线.*km.*↑.*↓/);
+  await page.locator('#bigmap-nav-cancel').click();
+  assert.ok(await page.locator('#bigmap-nav-cancel').isHidden());
   await search('Wild at Heart','Upswing');
   assert.equal(await page.locator('#bigmap-tp-nav').isVisible(),false);
   await page.locator('#bigmap-tp-yes').click();
