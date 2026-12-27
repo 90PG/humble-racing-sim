@@ -3676,43 +3676,89 @@ function wellingtonWillisWest(){
       for(let k=0;k<=5;k++)arc(22,-3.1-3.5*k,.16,.19,metal);
       add(new T.BoxGeometry(.11,.25,17.5),white,-3.5+22*Math.sin(a),1.8+22*Math.cos(a),-11.85);
     }
-    // Set-back tower. The southwestern glass bow meets a cylindrical
-    // projecting stair bay on the Bond Street axis.
-    const cx=-5,cz=-42,rose=0xaf8275,blue=0x567993;
-    function tower(w,h,y,color,scale=1){
-      const ring=[[w,-11],[w,9],[w-4,16],[1,16]];
-      for(let i=1;i<=12;i++){
-        const a=i*Math.PI/24;
-        ring.push([1-(w+1)*Math.sin(a),-3+19*Math.cos(a)]);
+    // Relative to the surveyed tower centre. Positive x faces north along
+    // Willis Street, positive z looks out towards Bond Street.
+    const cx=-5,cz=-42,rose=0xb58071,wine=0x824a50,blue=0x37769a,silver=0xc4c8c4;
+    const panel=(x,y,z,w,h,d,c)=>B(250-cx-x,y,cz+z,w,h,d,c);
+    const floor=(ring,base,top,c)=>wellingtonFootprint(add,ring.map(([x,z])=>[cx+x,cz+z]),base,top,c);
+    const pitch=3.78;
+    // The silver spandrels follow only the curved curtain wall.
+    function bow(base,top,r,c){
+      const outline=[[-18,-11],[-11,-18],[-4,-18],[-4,-2]];
+      for(let i=0;i<=16;i++){
+        const a=i*Math.PI/32;
+        outline.push([-4-r*Math.sin(a),-2+1.28*r*Math.cos(a)]);
       }
-      ring.push([-w,-11],[-w+7,-18],[w-7,-18]);
-      wellingtonFootprint(add,ring.map(([x,z])=>[x*scale+cx,z*scale+cz]),y,y+h,color);
+      floor(outline,base,top,c);
     }
-    tower(18,80,13,blue);
-    tower(15.3,12,93,blue);
-    tower(12,5,105,glass);
-    for(let j=0;j<=25;j++){
-      const y=13.2+j*3.78,w=j<21?18:j<25?15.3:12;
-      tower(w,.78,y,j===13||j===14?dark:rose,1.009);
-
+    bow(13,103.7,14,blue);
+    for(let j=0;j<24;j++)bow(13+j*pitch,14.37+j*pitch,14.06,silver);
+    bow(103,104.1,14.08,silver);
+    for(let i=1;i<16;i++){
+      const a=i*Math.PI/32;
+      panel(-4-14*Math.sin(a),58,-2+17.92*Math.cos(a),.09,90,.1,metal);
     }
-    for(let i=0;i<=12;i++){
-      const a=i*Math.PI/24;
-      B(250-cx-1+19.06*Math.sin(a),53,cz-3+19.06*Math.cos(a),.105,80,.16,metal);
+    // Deep north wall with punched windows and a stepped upper shoulder.
+    panel(7,51.5,-2,22,77,32,rose);
+    panel(7,99.5,-8.5,22,19.2,19,rose);
+    panel(7,109.4,-8.5,22.3,.52,19.3,stone);
+    for(let j=0;j<25;j++){
+      const y=15.1+j*pitch;
+      for(let k=0;k<(j<20?12:7);k++){
+        panel(18.05,y,-16.62+k*2.64,.14,2.49,1.52,j>11?0x52788c:0x344859);
+      }
+      for(let k=0;k<8;k++)panel(-2.6+k*2.72,y,-18.06,1.58,2.46,.17,glass);
     }
-    for(const [s,z,h] of [[249,cz+16.13,105],[240,cz+16.13,92.8],[236.02,cz+7,92.8],[272.96,cz-3,92.8],[255,cz-18,109]]){
-      B(s,(h+13)/2,z,1.12,h-13,1.15,granite);
+    // Projecting stone-framed office bay above the recessed lower floors.
+    panel(10.8,59.9,15.45,12.9,60.5,4.1,rose);
+    for(let j=0;j<20;j++){
+      const y=15.1+j*pitch,front=j<4?14.08:17.58;
+      panel(10.8,y,front,10.75,2.37,.17,j===13||j===14?0x273849:0x426885);
+      for(let k=-2;k<=2;k++)panel(10.8+k*1.79,y,front+.11,.065,2.38,.08,metal);
     }
-    B(257,61.3,cz+16.52,6.4,96.6,3.44,granite);
-    const drum=(r,h,y,c)=>add(new T.CylinderGeometry(r,r,h,24),c,cx-2,y,cz+18.49);
-    drum(2.16,97,61.5,0x6c90ab);
-    for(let j=0;j<26;j++)drum(2.22,.42,13.4+j*3.78,rose);
-    drum(3.3,1.1,109.5,dark);
-    drum(3.08,4.3,112.1,metal);
-    for(let j=0;j<16;j++){
-      const a=j*Math.PI/8;
-      add(new T.BoxGeometry(.14,4.38,.16),bronze,cx-2+3.08*Math.sin(a),112.1,cz+18.49+3.08*Math.cos(a));
-      add(new T.BoxGeometry(.12,.14,5.6).rotateX(-.32).translate(0,0,5.5).rotateY(a),metal,cx-2,114.9,cz+18.49);
+    // Rounded blue penthouse glazing steps back in two stages.
+    for(const [x,z,w,levels] of [[8.1,13,8,4],[14.55,7.6,4.6,3]]){
+      const r=1.64;
+      const cap=(y,h,b,c)=>{
+        panel(x,y,z/2,w+2*b,h,z+2*b,c);
+        panel(x-r/2,y,z+r/2,w-r+2*b,h,r+2*b,c);
+        add(new T.CylinderGeometry(r+b,r+b,h,16),c,cx+x+w/2-r,y,cz+z);
+      };
+      cap(90+levels*pitch/2,levels*pitch,0,blue);
+      for(let k=0;k<=levels;k++)cap(90+k*pitch,.53,.13,silver);
+      for(let k=1;k<4;k++)panel(x-w/2+k*(w-r)/4,90+levels*pitch/2,z+r,.08,levels*pitch,.09,metal);
+    }
+    panel(.15,62,8,8.5,98,18.6,wine);
+    panel(3.9,62,17.48,.79,99,.77,rose);
+    panel(.15,110.95,8,8.7,.39,18.8,stone);
+    for(let j=0;j<25;j++)panel(.06,15.1+j*pitch,17.36,6.92,2.4,.17,blue);
+    // Three open balconies below the continuous glazed cylinder.
+    const drum=(r,h,y,c)=>add(new T.CylinderGeometry(r,r,h,32),c,cx-2,y,cz+18.49);
+    for(let j=0;j<3;j++){
+      const y=32+j*pitch;
+      drum(2.49,.45,y,dark);
+      drum(2.44,.95,y+.66,wine);
+      drum(2.48,.1,y+1.18,metal);
+    }
+    drum(2.39,65.7,76.2,blue);
+    for(let j=0;j<18;j++)drum(2.46,1.23,43.95+j*pitch,wine);
+    for(let j=-5;j<=5;j++){
+      const a=j*Math.PI/10;
+      panel(-2+2.39*Math.sin(a),76.2,18.49+2.39*Math.cos(a),.064,65.7,.064,metal);
+    }
+    // Ribbed crown and outward rising rods with bright spherical tips.
+    drum(3.93,.68,109.28,dark);
+    drum(3.8,5.56,112.32,silver);
+    drum(3.87,.2,115.1,white);
+    for(let j=0;j<40;j++){
+      const a=j*Math.PI/20;
+      panel(-2+3.8*Math.sin(a),112.32,18.49+3.8*Math.cos(a),.09,5.52,.09,metal);
+    }
+    for(let j=0;j<12;j++){
+      const a=(j-5.5)*Math.PI/11,dx=Math.sin(a),dz=Math.cos(a);
+      add(new T.CylinderGeometry(.085,.085,Math.hypot(5.6,2.3),6)
+        .rotateX(Math.atan2(5.6,2.3)).rotateY(a),metal,cx-2+6.45*dx,114.83,cz+18.49+6.45*dz);
+      add(new T.SphereGeometry(.24,8,6),white,cx-2+9.25*dx,115.98,cz+18.49+9.25*dz);
     }
   });
   majestic.label('sportsfuel',229,-6.15,4,.57);

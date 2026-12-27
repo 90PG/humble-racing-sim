@@ -494,9 +494,17 @@ test('Willis west frontage replaces ten distinct parcels through the Majestic to
     if(s.n.startsWith('Majestic')){
       assert.ok(bounds.max.y>110);
       const pos=mesh.geometry.attributes.position;
-      let front=-Infinity;
-      for(let i=0;i<pos.count;i++)if(pos.getY(i)>80&&pos.getY(i)<110)front=Math.max(front,pos.getZ(i));
+      const frontEdge=(low,high)=>{
+        let front=-Infinity;
+        for(let i=0;i<pos.count;i++){
+          if(pos.getY(i)>low&&pos.getY(i)<high)front=Math.max(front,pos.getZ(i));
+        }
+        return front;
+      };
+      const front=frontEdge(80,108);
       assert.ok(front>-25&&front<-17,'upper tower setback from Willis Street');
+      assert.ok(frontEdge(114,117)>front+6,'crown rods project beyond the cylinder');
+      assert.ok(frontEdge(32,42)>frontEdge(26,31)+2,'projecting lower balconies');
     }else if(s.n.includes('Macarthy')){
       assert.ok(bounds.max.y>52&&bounds.max.y<56);
     }else{
