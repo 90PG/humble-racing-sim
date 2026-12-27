@@ -480,3 +480,24 @@ test('Clyde Quay service loop clears the columns and passes beneath the apartmen
   assert.ok(samples>900);
   assert.equal(deck.height(806,247,2.7),site.datumY);
 });
+
+test('Chaffers Dock parking follows the street grade without the park slab in its driveway',()=>{
+  const scene=new T.Group(),lotBeds=[];
+  const terrain=(x,z)=>2.38+.006*(x-790)+.003*(z-460);
+  const site=shops.find(s=>s.n==='Chaffers Dock');
+  build({root:scene,shops:[site,shops.find(s=>s.n==='Waitangi Park')],lotBeds,terrain,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const store=scene.getObjectByName(site.n),lot=store.getObjectByName(site.lot.name);
+  const p=lot.geometry.attributes.position,v=new T.Vector3();
+  for(let i=0;i<lot.geometry.groups[0].count;i+=19){
+    v.fromBufferAttribute(p,i).applyMatrix4(lot.matrixWorld);
+    assert.ok(Math.abs(v.y-terrain(v.x,v.z)-.012)<1e-5);
+  }
+  for(const z of [-12,2,20])for(let x=42;x<=76;x+=2){
+    v.set(x,5,z).applyMatrix4(store.matrixWorld);
+    const ray=new T.Raycaster(v,new T.Vector3(0,-1,0));
+    assert.ok(ray.intersectObject(lot).length);
+    assert.equal(ray.intersectObject(scene.getObjectByName('Waitangi Park')).length,0);
+  }
+  for(const [,,x,z] of site.lot.cars())if(x>=40)assert.ok(Math.abs(z+12)>3&&Math.abs(z-2)>3);
+});

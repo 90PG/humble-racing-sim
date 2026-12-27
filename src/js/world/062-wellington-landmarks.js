@@ -10310,6 +10310,38 @@ function clydeWharf(add,box){
   }
 }
 
+// Herd Street forecourt, metres in the Chaffers Dock frame. Keep the two
+// mapped drives at z=-12 and z=2 open all the way to the street.
+function chaffersDockLot(){
+  const rows=[[40,-21,10,0],[26,-5,7,1],[26,21,9,0],[65,7,7,1]];
+  const cars=[],types=['fit14','nhw20','crv','hybrid12','gti7','cl7','fit08','f56'];
+  function bay(x,z,side,u,v){return side?[x+v,z+u]:[x+u,z+v]}
+  for(const [j,[x,z,n,side]] of rows.entries())for(let i=0;i<n;i++){
+    const k=(i*31+j*17+7)%97;
+    if(k>63)continue;
+    const [a,b]=bay(x,z,side,(i+.5)*2.6,2.65);
+    cars.push([types[k%types.length],k/97,a,b,side?90:180]);
+  }
+  function paint(strip){
+    const paint=0xeee8d9;
+    strip(24,71,-22,27,0x585b5c);
+    strip(71,76.8,-22,27,0x777976);
+    for(const [x,z,n,side] of rows){
+      const at=(u,v)=>bay(x,z,side,u,v);
+      strip(0,n*2.6,0,.11,paint,.016,at);
+      for(let i=0;i<=n;i++)strip(i*2.6,i*2.6+.1,0,5.3,paint,.016,at);
+    }
+    for(const z of [-12,2])for(let x=60;x<76;x+=4)
+      strip(x,x+2,z-.07,z+.07,0xf5cb71,.016);
+    strip(50,61,7,17,0xaca797,.02);
+    strip(51,60,8,16,0x707960,.032);
+    for(const [a,b] of [[-22,-15.5],[-8.5,-1.5],[5.5,27]])
+      strip(71,73,a,b,0xbfb49f,.025);
+  }
+  return {name:'Chaffers Dock parking',paint,cars:()=>cars,carOrigin:[50,2],
+    clear:(x,z)=>x>=24&&x<=77&&z>=-22&&z<=27};
+}
+
 function chaffersDock(add,box){
   const {white,steel,glass,beam,dining}=queensKit(add,box);
   const wall=0xe6dfcd;
@@ -10402,7 +10434,7 @@ function waitangiPark(add,box){
     add(new T.BoxGeometry(Math.hypot(u-x,v-z),.18,w).rotateY(-Math.atan2(v-z,u-x)),
       c,(x+u)/2-730,y-.09,(z+v)/2-510);
   }
-  patch([[630,434],[672,426],[717,429],[780,431],[816,438],[812,504],[834,526],[787,592],[688,556],[645,533]],.02,sand);
+  patch([[630,434],[672,426],[717,429],[769,434],[765.9,485.4],[812,490.3],[812,504],[834,526],[787,592],[688,556],[645,533]],.02,sand);
   patch([[684,526],[703,483],[811,495],[814,511],[831,527],[778,571],[719,547]],.085,green);
   patch([[636,444],[663,441],[681,542],[647,529]],.07,0x546d3e);
   patch([[669,438],[699,436],[678,500]],.09,0x68804a);
@@ -10453,7 +10485,7 @@ const WELLINGTON_SHOPS=[
   {n:'Clyde Quay Wharf',x:816,z:305,yaw:8.65,datumY:2.3,blocks:[[816,305]],model:clydeWharf,parkingContact:clydeContact,
     bed:mesh=>waterfrontBed(mesh,(x,z)=>Math.abs(x)<28&&z>=-128&&z<118?-3.2:Infinity),
     signs:[{text:'CLYDE QUAY WHARF',x:5,y:3.8,z:118.15,w:10,h:1,paint:0x344354}]},
-  {n:'Chaffers Dock',x:745,z:456,yaw:-6,datumY:2.75,blocks:[[745,456]],model:chaffersDock,
+  {n:'Chaffers Dock',x:745,z:456,yaw:-6,datumY:2.75,blocks:[[745,456]],model:chaffersDock,lot:chaffersDockLot(),
     signs:[{text:'CHAFFERS DOCK APARTMENTS',x:-8,y:4.38,z:24.17,w:16,h:.92,paint:0x354552}]},
   {n:'Chaffers Marina',x:700,z:310,yaw:0,datumY:0,blocks:[],model:chaffersMarina},
   {n:'Waitangi Park',x:730,z:510,yaw:0,datumY:2.65,blocks:[],model:waitangiPark,
