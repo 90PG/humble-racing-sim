@@ -569,9 +569,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     if(shape.ndSlots?.exhaust)grillePart.name='Roadster grille and bores';
   }
 
-  // VA 前灯的 Blender 网格已经给出鹰眼灯罩外轮廓。统一提高自发光占比，
+  // VA 和 BNR32 的灯罩跨越多个折面。提高自发光占比，
   // 让灯面保持纯白色块，避免分片法线在小尺寸车库画像里读成斑驳的灯腔细节。
-  const lamp=type==='wrxsti'||type==='wrx'
+  const lamp=type==='wrxsti'||type==='wrx'||type==='r32'
     ?new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:head.emissiveIntensity+.34,roughness:.88})
     :head;
   const lens=carFacets(parent,headlights,lamp);

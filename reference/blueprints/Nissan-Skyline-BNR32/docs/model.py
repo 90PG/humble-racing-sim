@@ -157,125 +157,132 @@ def end(front):
     return grid,lamp
 
 
-front, head = end(True)
-tail, signal = end(False)
-belt = [(w,h,z) for z,h in c.belt]
-# Slightly flared fender shoulders and a separate sill plane.
-def side(z,h):
-    return w-max(0,380-h)*.057,h,z
+if early:
+    sys.path.insert(0, str(folder/'docs'))
+    from bnr32 import build
+    sill, waist, A, C, base_f, roof, outline, head, signal, rail, shoulder = build(c, face, strip)
+    from bnr32 import factory_wing
+    factory_wing(c.wing,face)
+else:
+    front, head = end(True)
+    tail, signal = end(False)
+    belt = [(w,h,z) for z,h in c.belt]
+    # Slightly flared fender shoulders and a separate sill plane.
+    def side(z,h):
+        return w-max(0,380-h)*.057,h,z
 
 
-for grid in (front,tail):
-    # Bevel below the lamp plane. The outer edge of each end is shared
-    # with the planar flank, and the floor narrows to the inner liner.
-    a = grid[0][-1]
-    b = side(a[2],a[1])
-    face('paint',Z if grid is front else back,a,b,grid[1][-1])
-    if grid is front:
-        face('paint',X,b,grid[1][-1],grid[-1][-1])
-    face('trim',down,*grid[0][:-1],a,(0,sill,b[2]))
+    for grid in (front,tail):
+        # Bevel below the lamp plane. The outer edge of each end is shared
+        # with the planar flank, and the floor narrows to the inner liner.
+        a = grid[0][-1]
+        b = side(a[2],a[1])
+        face('paint',Z if grid is front else back,a,b,grid[1][-1])
+        if grid is front:
+            face('paint',X,b,grid[1][-1],grid[-1][-1])
+        face('trim',down,*grid[0][:-1],a,(0,sill,b[2]))
 
-arches = []
-for sign in (1,-1):
-    radius = 356 if modern else 316 if early else 327
-    dz = radius+(63 if sign>0 else 29)
-    arc = [side(sign*axle+dz,sill)]
-    for i in range(7):
-        t = i*math.pi/6
-        arc.append(side(sign*axle+dz*math.cos(t),radius+40+(radius+(35 if sign>0 else 26))*math.sin(t)))
-    arc.append(side(sign*axle-dz,sill))
-    arches.append(arc)
-    liner = [(365,h,z) for x,h,z in arc]
-    for i,(a,b) in enumerate(zip(arc,arc[1:])):
-        d = (0,radius-(a[1]+b[1])/2,sign*axle-(a[2]+b[2])/2)
-        face('trim',d,a,b,liner[i+1],liner[i])
-    face('trim',X,*liner)
+    arches = []
+    for sign in (1,-1):
+        radius = 356 if modern else 316 if early else 327
+        dz = radius+(63 if sign>0 else 29)
+        arc = [side(sign*axle+dz,sill)]
+        for i in range(7):
+            t = i*math.pi/6
+            arc.append(side(sign*axle+dz*math.cos(t),radius+40+(radius+(35 if sign>0 else 26))*math.sin(t)))
+        arc.append(side(sign*axle-dz,sill))
+        arches.append(arc)
+        liner = [(365,h,z) for x,h,z in arc]
+        for i,(a,b) in enumerate(zip(arc,arc[1:])):
+            d = (0,radius-(a[1]+b[1])/2,sign*axle-(a[2]+b[2])/2)
+            face('trim',d,a,b,liner[i+1],liner[i])
+        face('trim',X,*liner)
 
-# Follow the belt stations around the arches without interpolating a
-# diagonal across the full door. Use a common lower rail for the rocker.
-def flank(a,b,base):
-    face('paint',X,a,b,*reversed(base))
+    # Follow the belt stations around the arches without interpolating a
+    # diagonal across the full door. Use a common lower rail for the rocker.
+    def flank(a,b,base):
+        face('paint',X,a,b,*reversed(base))
 
 
-f,r = arches
-front_z, rear_z = belt[0][2],belt[-1][2]
-front_base, rear_base = side(front_z,sill),side(rear_z,sill)
-flank(belt[0],belt[1],[front_base,*f,side(belt[1][2],sill)])
-flank(belt[1],belt[2],[side(belt[1][2],sill),*r[:6]])
-flank(belt[2],belt[3],[*r[5:],rear_base])
-for a,b in ((front_base,f[0]),(f[-1],r[0]),(r[-1],rear_base)):
-    face('trim',down,a,b,(365,sill,b[2]),(365,sill,a[2]))
-across('trim',down,(365,sill,front_z),(365,sill,rear_z))
+    f,r = arches
+    front_z, rear_z = belt[0][2],belt[-1][2]
+    front_base, rear_base = side(front_z,sill),side(rear_z,sill)
+    flank(belt[0],belt[1],[front_base,*f,side(belt[1][2],sill)])
+    flank(belt[1],belt[2],[side(belt[1][2],sill),*r[:6]])
+    flank(belt[2],belt[3],[*r[5:],rear_base])
+    for a,b in ((front_base,f[0]),(f[-1],r[0]),(r[-1],rear_base)):
+        face('trim',down,a,b,(365,sill,b[2]),(365,sill,a[2]))
+    across('trim',down,(365,sill,front_z),(365,sill,rear_z))
 
-# At each screen the centre of the glass projects beyond the pillar feet.
-waist = w-(123 if modern else 116)
-A = (waist,belt[1][1],belt[1][2])
-C = (waist,belt[2][1],belt[2][2])
-face('paint',Y,A,belt[1],belt[2],C)
-base_f,base_r = (0,A[1]+9,A[2]+155),(0,C[1]+9,C[2]-119)
-front_edge = front[-1]
-ridge = [(0,820 if modern else 807 if not early else 783,1540),
-         (440,816 if modern else 807 if not early else 783,1500),
-         (727,882 if modern else 811 if not early else 787,1460)]
-face('paint',Y,front_edge[0],front_edge[1],ridge[1],ridge[0])
-face('paint',Y,front_edge[1],front_edge[2],ridge[2],ridge[1])
-face('paint',Y,front_edge[2],front_edge[3],ridge[2])
-face('paint',Y,belt[0],belt[1],A,ridge[2])
-face('paint',Y,ridge[2],ridge[1],A)
-face('paint',Y,ridge[1],ridge[0],base_f,A)
-if modern:
-    # Sweep the upper lens along the fender, up from its vertical face.
-    def mix(a,b,t):
-        return tuple(x+(y-x)*t for x,y in zip(a,b))
-    a,b = front_edge[1:3]
-    for p,q,d in ((a,b,ridge[2]),(b,front_edge[3],ridge[2])):
-        pts = [p if p==b else mix(a,b,185/335), q if q==b else mix(b,q,72/(w-735)),
-               mix(b,d,.78)]
-        face('head',Y,*[(x,y+3,z) for x,y,z in pts])
-    face('grille',Y,(269,850,1438),(396,850,1435),(339,931,1120))
-    face('grille',X,(w+3,749,922),(w+3,763,667),(w+3,398,637),(w+3,584,818))
-    face('metal',X,(w+6,733,905),(w+6,746,667),(w+6,700,669),(w+6,695,862))
+    # At each screen the centre of the glass projects beyond the pillar feet.
+    waist = w-(123 if modern else 116)
+    A = (waist,belt[1][1],belt[1][2])
+    C = (waist,belt[2][1],belt[2][2])
+    face('paint',Y,A,belt[1],belt[2],C)
+    base_f,base_r = (0,A[1]+9,A[2]+155),(0,C[1]+9,C[2]-119)
+    front_edge = front[-1]
+    ridge = [(0,820 if modern else 807 if not early else 783,1540),
+             (440,816 if modern else 807 if not early else 783,1500),
+             (727,882 if modern else 811 if not early else 787,1460)]
+    face('paint',Y,front_edge[0],front_edge[1],ridge[1],ridge[0])
+    face('paint',Y,front_edge[1],front_edge[2],ridge[2],ridge[1])
+    face('paint',Y,front_edge[2],front_edge[3],ridge[2])
+    face('paint',Y,belt[0],belt[1],A,ridge[2])
+    face('paint',Y,ridge[2],ridge[1],A)
+    face('paint',Y,ridge[1],ridge[0],base_f,A)
+    if modern:
+        # Sweep the upper lens along the fender, up from its vertical face.
+        def mix(a,b,t):
+            return tuple(x+(y-x)*t for x,y in zip(a,b))
+        a,b = front_edge[1:3]
+        for p,q,d in ((a,b,ridge[2]),(b,front_edge[3],ridge[2])):
+            pts = [p if p==b else mix(a,b,185/335), q if q==b else mix(b,q,72/(w-735)),
+                   mix(b,d,.78)]
+            face('head',Y,*[(x,y+3,z) for x,y,z in pts])
+        face('grille',Y,(269,850,1438),(396,850,1435),(339,931,1120))
+        face('grille',X,(w+3,749,922),(w+3,763,667),(w+3,398,637),(w+3,584,818))
+        face('metal',X,(w+6,733,905),(w+6,746,667),(w+6,700,669),(w+6,695,862))
 
-lid = tail[-1]
-face('paint',Y,lid[0],lid[1],C,base_r)
-face('paint',Y,lid[1],lid[2],C)
-face('paint',Y,lid[2],lid[3],belt[2],C)
-# Single side opening, top contour in front-to-rear order.
-roof = [(x,h-31,z) for z,h,x in c.roof]
-crown = [(0,h,z+(68 if i==0 else -53 if i==3 else 0)) for i,(z,h,x) in enumerate(c.roof)]
-strip('roof',Y,crown,roof)
-for a,b,p,q in ((A,base_f,roof[0],crown[0]),(C,base_r,roof[-1],crown[-1])):
-    face('glass',Z if a==A else back,a,b,q,p)
+    lid = tail[-1]
+    face('paint',Y,lid[0],lid[1],C,base_r)
+    face('paint',Y,lid[1],lid[2],C)
+    face('paint',Y,lid[2],lid[3],belt[2],C)
+    # Single side opening, top contour in front-to-rear order.
+    roof = [(x,h-31,z) for z,h,x in c.roof]
+    crown = [(0,h,z+(68 if i==0 else -53 if i==3 else 0)) for i,(z,h,x) in enumerate(c.roof)]
+    strip('roof',Y,crown,roof)
+    for a,b,p,q in ((A,base_f,roof[0],crown[0]),(C,base_r,roof[-1],crown[-1])):
+        face('glass',Z if a==A else back,a,b,q,p)
 
-glass = [(waist-.47*(h-A[1]),h,z) for z,h in c.glass]
-outline = [A,*roof,C]
-face('glass',X,*glass)
-face('frame',X,A,C,glass[-1],glass[0])
-face('frame',X,*outline,*reversed(glass))
-# Compact painted mirror shells, with the return surface facing aft.
-mz = A[2]-219
-mh = A[1]+95
-mirror = [(waist-30,mh-57,mz),(w+97,mh-52,mz+34),(w+104,mh+47,mz+37),(w-30,mh+60,mz)]
-face('mirror',back,*mirror)
-for i,d in enumerate((down,X,Y,(-1,0,0))):
-    face('housing',d,mirror[i],mirror[(i+1)%4],(w-27,mh,mz+141))
+    glass = [(waist-.47*(h-A[1]),h,z) for z,h in c.glass]
+    outline = [A,*roof,C]
+    face('glass',X,*glass)
+    face('frame',X,A,C,glass[-1],glass[0])
+    face('frame',X,*outline,*reversed(glass))
+    # Compact painted mirror shells, with the return surface facing aft.
+    mz = A[2]-219
+    mh = A[1]+95
+    mirror = [(waist-30,mh-57,mz),(w+97,mh-52,mz+34),(w+104,mh+47,mz+37),(w-30,mh+60,mz)]
+    face('mirror',back,*mirror)
+    for i,d in enumerate((down,X,Y,(-1,0,0))):
+        face('housing',d,mirror[i],mirror[(i+1)%4],(w-27,mh,mz+141))
 
-# The stock wing is one removable part. Feet penetrate the closed deck.
-base,top,span,chord,setback,post = c.wing
-z0 = -rear+setback
-prof = [(span,top-26,z0-chord/2),(span,top-42,z0+chord/2),
-        (span,top-11,z0+chord/2),(span,top+7,z0-chord/2)]
-for i,d in enumerate((down,Z,Y,back)):
-    across('wing',d,prof[i],prof[(i+1)%4])
-face('wing',X,*prof)
-for i,s in enumerate((-1,1)):
-    x = post+s*(34 if modern else 22)
-    side_pts = [(x,base-49,z0-67),(x,base-49,z0+93),(x,top-22,z0+43),(x,top-22,z0-69)]
-    face('wing',(s,0,0),*side_pts)
-    if i:
-        for j,d in ((1,Z),(3,back)):
-            face('wing',d,inner[j],inner[(j+1)%4],side_pts[(j+1)%4],side_pts[j])
-    inner = side_pts
+    base,top,span,chord,setback,post = c.wing
+    z0 = -rear+setback
+    prof = [(span,top-26,z0-chord/2),(span,top-42,z0+chord/2),
+            (span,top-11,z0+chord/2),(span,top+7,z0-chord/2)]
+    for i,d in enumerate((down,Z,Y,back)):
+        across('wing',d,prof[i],prof[(i+1)%4])
+    face('wing',X,*prof)
+    for i,s in enumerate((-1,1)):
+        x = post+s*(34 if modern else 22)
+        side_pts = [(x,base-49,z0-67),(x,base-49,z0+93),(x,top-22,z0+43),(x,top-22,z0-69)]
+        face('wing',(s,0,0),*side_pts)
+        if i:
+            for j,d in ((1,Z),(3,back)):
+                face('wing',d,inner[j],inner[(j+1)%4],side_pts[(j+1)%4],side_pts[j])
+        inner = side_pts
+
 
 # Generate the Blender mesh and export its actual material indices.
 colors = dict(paint=c.color,frame=c.color,roof=c.color,wing=c.color,housing=c.color,mirror='768399',
@@ -341,5 +348,21 @@ fields = dict(body=[metres((-rear,375,510)),*[metres((z,w,h)) for z,h in reverse
               windscreen=metres((A[1],waist,base_f[2],height)),
               roofline=[metres((z,h)) for x,h,z in outline],sideGlass=[metres(p) for p in c.glass],
               headCenter=metres(head),frontIndicator=metres(head),rearIndicator=metres(signal))
+if early:
+    # The belt cuts inward above the flared arches. Use the exterior
+    # half-width at each rail station for the game plan, not the belt width.
+    def outer_width(z):
+        values = []
+        for tri in groups['paint']:
+            for a,b in zip(tri,tri[1:]+tri[:1]):
+                if a[2] == z:
+                    values.append(a[0])
+                elif min(a[2],b[2]) < z < max(a[2],b[2]):
+                    values.append(a[0]+(b[0]-a[0])*(z-a[2])/(b[2]-a[2]))
+        return max(values)
+    plan = [metres((z,outer_width(z),h)) for _,h,z in reversed(rail)]
+    fields['body'] = [metres((-rear,375,510)),*plan,metres((nose,400,425))]
+    fields['shoulderProfile'] = [metres((z,x,h)) for x,h,z in shoulder]
+    fields['sillProfile'] = [metres(pair) for pair in c.lower]
 lines.extend('  '+name+':'+compact(data)+',' for name,data in fields.items())
 (out/(key+'-mesh.mjs')).write_text('\n'.join(lines+['};','']))

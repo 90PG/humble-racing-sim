@@ -3032,7 +3032,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
-    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,658],['sport95',949,1006,1680],['r34',930,1005,1736],['r35',955,920,934],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
+    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1680],['r34',930,1005,1736],['r35',955,920,934],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
     ['cl7',958,1042,740],['r53',642,546,798],['r56',682,565,800],['f56',757,598,798],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
     ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,656],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['rx8',830,905,752],['gryaris',805,630,744],
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
@@ -6742,5 +6742,112 @@ test('NC roof leading edges meet the windscreen crease and keep a narrow side se
     };
     check(top.group,top.deck?'RHT':'NC');
     if(!top.deck){shell.fitHardtop(true);check(shell.dht,'DHT')}
+  }
+});
+
+test('BNR32 assembled side elevation and plan taper follow the DXF sections',()=>{
+  const mesh=CAR_SHAPES.r32.mesh;
+  const profile=JSON.parse(readFileSync(new URL('../reference/blueprints/Nissan-Skyline-BNR32/docs/profile.json',import.meta.url)));
+  const skin=['paint','trim','roof','frame','wing','glass'].flatMap(k=>mesh[k]);
+  function section(z,indices){
+    const xs=[],ys=[];
+    for(let i=0;i<indices.length;i++){
+      const j=i%3===2?i-2:i+1;
+      const a=3*indices[i],b=3*indices[j],p=mesh.xyz;
+      if((p[a+2]<z)===(p[b+2]<z))continue;
+      const t=(z-p[a+2])/(p[b+2]-p[a+2]);
+      xs.push(lerp(p[a],p[b],t));
+      ys.push(lerp(p[a+1],p[b+1],t));
+    }
+    return [Math.min(...ys),Math.max(...ys),Math.min(...xs),Math.max(...xs)];
+  }
+  // BNR32-2 and BNR32-3 DXF blocks, millimetres from the axle midpoint.
+  assert.equal(profile.length,91);
+  for(const [z,y,x] of profile){
+    const [,top,left,right]=section(z,skin);
+    assert.ok(Math.abs(top-y)<=20,'R32 upper edge at '+z+' height '+top);
+    assert.ok(Math.max(Math.abs(left+x),Math.abs(right-x))<=20,'R32 half-width at '+z+' left/right '+[left,right]);
+  }
+  // Follow the painted rocker, excluding visible underbody and exhaust hardware.
+  for(const [z,y] of [[1920,167],[720,210],[83,219],[-491,224],[-1830,218],[-1958,228],[-2086,274],[-2149,295]]){
+    const [h]=section(z,mesh.paint);
+    assert.ok(Math.abs(h-y)<=20,'R32 lower edge at '+z+' height '+h);
+  }
+});
+
+test('BNR32 lamp outlines share the body skin and preserve the four circular rear lenses',()=>{
+  const {mesh}=CAR_SHAPES.r32;
+  const edges=indices=>{
+    const set=new Set();
+    for(let i=0;i<indices.length;i++){
+      const a=indices[i],b=indices[i%3===2?i-2:i+1];
+      set.add(a+','+b);
+    }
+    return set;
+  };
+  const paint=edges(mesh.paint);
+  for(const tag of ['head','tail']){
+    const lamps=edges(mesh[tag]);
+    for(const edge of lamps){
+      const reverse=edge.split(',').reverse().join();
+      assert.notEqual(lamps.has(reverse),paint.has(reverse),tag+' edge '+edge);
+    }
+  }
+  for(const side of [-1,1]){
+    const points=tag=>[...new Set(mesh[tag])].map(i=>mesh.xyz.slice(i*3,i*3+3))
+      .filter(([x])=>side*x>0).map(([x,y,z])=>[side*x,y,z]);
+    const head=points('head');
+    // The lamp turns onto the flank at Z=1836 in both DXF projections.
+    const tip=head.filter(([x,,z])=>x>810&&Math.abs(z-1836)<=4);
+    assert.ok(tip.some(([x,y])=>x>=823&&Math.abs(y-600)<=5),'lower lamp corner');
+    assert.ok(tip.some(([,y])=>Math.abs(y-620)<=5),'side return of lamp');
+    assert.ok(head.some(([x,y,z])=>x>=810&&y>=580&&y<=625&&z<1880),'wrapped front corner');
+    assert.ok(head.some(([x,y])=>x<=315&&Math.abs(y-589)<=4),'lower grille corner');
+    for(const cx of [445,679]){
+      const ring=points('tail').filter(([x])=>Math.abs(x-cx)<80);
+      assert.equal(ring.length,12);
+      for(const [x,y] of ring)assert.ok(Math.abs(Math.hypot(x-cx,y-722)-77)<.01);
+    }
+  }
+});
+
+test('BNR32 rear quarters keep the shoulder facing out above both arches',()=>{
+  const p=models.r32.shell.children[0].geometry.attributes.position;
+  const tri=new T.Triangle(),centre=new T.Vector3(),normal=new T.Vector3();
+  const sides=new Set();
+  for(let i=0;i<p.count;i+=3){
+    tri.a.fromBufferAttribute(p,i);
+    tri.b.fromBufferAttribute(p,i+1);
+    tri.c.fromBufferAttribute(p,i+2);
+    tri.getMidpoint(centre);
+    const {x,y,z}=centre;
+    if(Math.abs(x)<.79||z< -2.08||z>-.98||y<.725||y>.81)continue;
+    tri.getNormal(normal);
+    const side=Math.sign(x);
+    // The lower flank leans out slightly. A downward-facing triangle
+    // here creates a dark notch between the door and the arch crown.
+    assert.ok(side*normal.x>.95&&normal.y>-.06,'folded R32 quarter at '+centre.toArray());
+    sides.add(side);
+  }
+  assert.deepEqual(sides,new Set([-1,1]));
+});
+
+test('BNR32 factory wing turns down into the feet and leaves the centre open',()=>{
+  const {wing,xyz}=CAR_SHAPES.r32.mesh;
+  const edges=new Set();
+  for(let i=0;i<wing.length;i++){
+    const a=wing[i],b=wing[i%3===2?i-2:i+1];
+    edges.add(a+','+b);
+  }
+  assert.equal(edges.size,wing.length);
+  for(const edge of edges)assert.ok(edges.has(edge.split(',').reverse().join()),'open wing edge '+edge);
+  const vertices=[...new Set(wing)].map(i=>xyz.slice(3*i,3*i+3));
+  for(const side of [-1,1]){
+    const span=vertices.filter(([x])=>side*x>=0);
+    const outer=Math.max(...span.map(([x])=>side*x));
+    assert.ok(outer>=675&&outer<=700);
+    assert.ok(span.every(([x,y])=>side*x>=540||y>=1000),'centre opening');
+    assert.ok(span.some(([x,y,z])=>side*x>665&&y<940&&z> -1850),'swept foot');
+    assert.ok(span.every(([x,y])=>y<1030||side*x<660),'no overhanging blade');
   }
 });
