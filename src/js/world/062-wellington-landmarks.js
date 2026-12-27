@@ -1,6 +1,17 @@
 // OSM 轮廓投影到与路网相同的 UTM 世界坐标。x 向东、z 向南，尺寸单位为米。
 // yaw 绕世界 Y 轴旋转。blocks 是由手作模型替代的原地图建筑中心（整数米）。
 const WELLINGTON_LANDMARKS=[
+  {n:'惠灵顿区域医院',aliases:'Wellington Regional Hospital Wellington Hospital Newtown 惠灵顿医院 Te Pae Tiaki',
+    x:338,z:2478,yaw:14.5,datumY:18,driveX:277,driveZ:2440,previewYaw:-1.35,
+    blocks:[[338,2478],[395,2438],[411,2483],[366,2586],[417,2552]],model:wellingtonHospital,
+    lot:{name:'Wellington Hospital forecourt',paint:hospitalYard,cars:()=>[['fit14',.25,-60.5,79.3,90],['nhw20',.6,-60.5,81.9,90],['crv',.83,-60.5,100.1,-90]],clear:(x,z)=>x< -37&&x> -78&&z>=-78&&z<112},
+    signs:[{text:'WELLINGTON REGIONAL HOSPITAL    NGĀ PUNA WAI ORA',x:-52.12,y:6.74,z:-40,w:22,h:1.07,yaw:-Math.PI/2,paint:0x253440},
+      {text:'EMERGENCY   /   TE PAE TIAKI',x:-38.2,y:5.99,z:94,w:15,h:1.36,yaw:-Math.PI/2,paint:0xb22530},
+      {text:'EMERGENCY   →',x:-69.13,y:2.6,z:103,w:6.3,h:1.25,yaw:-Math.PI/2,paint:0xad242b}]},
+  {n:'Te Wao Nui 儿童医院',aliases:"Wellington Children's Hospital Child Health Service",
+    x:298,z:2347,yaw:1,datumY:17.6,driveX:290,driveZ:2384.5,blocks:[[298,2347],[335,2378],[357,2362]],
+    model:wellingtonChildHealth,lot:{name:'Te Wao Nui parking',paint:childHealthYard,cars:childHealthCars,carOrigin:[12,-42]},
+    signs:[{text:'TE WAO NUI   /   CHILD HEALTH SERVICE',x:4,y:4.86,z:21.2,w:14,h:1.03,paint:0x604335}]},
   {n:'蜂巢大厦',x:13,z:-896,driveX:14.5,driveZ:-845.3,blocks:[[5,-896],[13,-896],[-37,-896]],model:wellingtonBeehive},
   {n:'国会大厦',x:-12.5,z:-966,driveX:102,driveZ:-978,blocks:[[-12,-966]],model:wellingtonParliament},
   {n:'新西兰上诉法院',x:140,z:-1032,yaw:-.39,datumY:14,driveX:103.2,driveZ:-1036.2,previewYaw:-2.15,
@@ -6639,6 +6650,198 @@ function wellingtonFrankKitts(add,box){
 }
 
 // Queens Wharf. Roof ridges follow the wharf, with the sail court to the north of the arena.
+// Wellington Regional Hospital. Survey axes, elevations and photos in reference/wellington-hospital.md.
+function hospitalKit(add,box){
+  const white=0xe5e8e4,glass=0x32515c,green=0x437775,grey=0x9aa4aa,brick=0xb45739;
+  function block(x,z,w,d,bottom,top,n,paint=white,window=glass){
+    box(x,(bottom+top)/2,z,w,top-bottom,d,paint);
+    const step=(top-bottom)/n;
+    for(const k of [-1,1])for(const side of [false,true]){
+      const length=side?d:w;
+      function face(u,y,width,height,depth,c){
+        box(x+(side?k*(w/2+depth/2):u),y,z+(side?u:k*(d/2+depth/2)),
+          side?depth:width,height,side?width:depth,c);
+      }
+      for(let i=0;i<n;i++){
+        const y=bottom+(i+.54)*step;
+        face(0,y,length-.65,step*.45,.095,window);
+        face(0,y-step*.24,length-.3,.115,.16,grey);
+        for(let j=3;j<length-1;j+=3.6)face(j-length/2,y,.13,step*.47,.15,paint);
+      }
+    }
+    box(x,top+.12,z,w+.47,.25,d+.47,grey);
+    box(x,top+.26,z,w-.8,.09,d-.8,0x7e878b);
+  }
+  function pad(x,y,z,w){
+    box(x,y,z,w,.45,w,0x696f70);
+    for(const s of [-1,1]){
+      box(x+s*(w/2-.4),y+.25,z,.24,.07,w,white);
+      box(x,y+.25,z+s*(w/2-.4),w,.07,.24,white);
+    }
+    box(x,y+.27,z,9,.13,3,white);
+    box(x,y+.27,z,3,.13,9,white);
+    for(const k of [-1,1])box(x+k*.72,y+.345,z,.34,.05,2.34,0xc94135);
+    box(x,y+.345,z,1.5,.05,.32,0xc94135);
+  }
+  return {block,pad,white,glass,green,grey,brick};
+}
+function wellingtonHospital(add,box){
+  const {block,pad,white,glass,green,grey,brick}=hospitalKit(add,box);
+  const {beam}=queensKit(add,box);
+  // Sheltered pedestrian approach.
+  for(const z of [-64,-53,-29]){
+    box(-71,1.5,z,.39,4,.39,0x70543c);
+    add(new T.IcosahedronGeometry(2.7,0),0x4c743f,-71,4.3,z);
+    for(let j=-2;j<=2;j++)add(new T.IcosahedronGeometry(.92,0),0x607c39,-71+j*1.56,1.01,z+1);
+  }
+  // Two terracotta podium returns flank the glazed entrance.
+  block(5,-45,84,54,0,11,2,brick);
+  block(-6,28,106,92,0,11,2,brick);
+  block(4,24,80,23,11,28,4,white,green);
+  block(1,-32,66,16,11,28,4,white,green);
+  block(5,-5,76,13,11,27,4,white,green);
+  block(2,-42,25,38,11,29,4,white,green);
+  block(4,7,21,92,11,31,5);
+  box(4,32,5,17,2,86,grey);
+  box(5,34,18,8,3,17,white);
+  for(let i=0;i<5;i++)box(6,36.22+i*.84,18,.23,.84,.23,glass);
+  pad(1,33,-41,27);
+  block(-40,44,36,55,11,15,1);
+  block(-5,55,55,36,11,15,1);
+  for(const z of [-31,-7,23]){
+    const x=z===23?-36:-33;
+    box(x,21,z,7.2,20,11,white);
+    box(x-3.66,21,z,.18,19.9,8,green);
+    for(let i=0;i<6;i++)box(x-3.8,12+i*3.3,z,.14,1.9,4.8,glass);
+    for(let i=0;i<14;i++)box(x,11.5+i*1.4,z-5.55,7.1,.38,.16,grey);
+  }
+  // Street edge, recessed doors, shelter and the steps up from Riddiford.
+  function entry(x,z,y){
+    box(x,y+2,z,.48,4.1,12,0xcee0d7);
+    for(let i=-5;i<=5;i+=2){
+      box(x-.26,y+1.86,z+i,.14,3.58,1.87,Math.abs(i)<2?0x427072:0x5a797e);
+      box(x-.37,y+1.43,z+i,.08,.14,1.87,white);
+    }
+    box(x-.4,y+3.84,z,.17,.28,12,grey);
+    for(const d of [-5.6,-3.6,3.6,5.6]){
+      box(x-2,y+.51,z+d,.16,1.05,.16,grey);
+      box(x-2,y+.88,z+d,.17,.14,.17,white);
+    }
+  }
+  entry(-37.29,-40,1.42);
+  entry(-28.32,94,.79);
+  for(const z of [-65,-55,-24])box(-37.23,3.7,z,.33,5.8,2.85,glass);
+  box(-37.7,8.4,-39,1,6,18,green);
+  for(let i=-48;i<=-30;i+=2)box(-38.28,8.4,i,.2,6,.12,grey);
+  box(-44.8,6.5,-40,14.5,.59,23,glass);
+  box(-52,6.74,-40,.21,1.12,23,glass);
+  for(const z of [-50,-30])for(const x of [-42,-51])box(x,3.51,z,.34,5.65,.34,grey);
+  for(let i=0;i<12;i++)box(-76+i*.42,.093*i-.56,-41,.46,.39,15,0xb3aca0);
+  for(const z of [-48,-41,-34]){
+    beam([-76, .48,z],[-71.4,1.55,z],.06,grey);
+    for(const x of [-76,-71.4])box(x,x===-76?0:1.04,z,.1,1,.1,grey);
+  }
+  // Southern return to the emergency drop-off and Clinical Services Block.
+  block(3,95,62,42,-1,9,2,white,green);
+  block(8,121,51,10,-1,9,2,white,green);
+  box(-33,5.73,94,10.3,.46,19,glass);
+  for(const z of [86,102])box(-36,2.77,z,.47,6,.47,white);
+  box(-69,2.6,103,.23,1.37,6.44,0xae2429);
+  for(const z of [101,105])box(-69,.55,z,.17,3,.17,grey);
+  block(58,91,44,45,-1,46,11,0xd5d2c6);
+  for(const s of [-1,1])box(58+s*21,24,91,4,49,11,white);
+  box(58,47,91,35,2,36,grey);
+  pad(58,49,91,28);
+  block(68,21,32,83,-1,13,3,0xccbda8);
+  box(49,5,16,9,9,25,white);
+  for(let i=0;i<6;i++)box(64,13.75,-12+i*12,14,1.1,6,grey);
+  // Enclosed link to Grace Neill, with clearance over the campus lane.
+  const angle=Math.atan2(16,38);
+  for(const [y,h,w,c] of [[8,.46,5,grey],[10,3.6,4.7,glass],[12,.48,5,white]])
+    add(new T.BoxGeometry(48,h,w).rotateY(angle),c,65,y,-36);
+  for(let i=-18;i<=18;i+=3)add(new T.BoxGeometry(.17,4,4.86).rotateY(angle),white,
+    65+i*Math.cos(angle),10,-36-i*Math.sin(angle));
+}
+function hospitalYard(strip){
+  const paving=0xaaa89e,road=0x606469;
+  strip(-77,-72,-74,-18,paving);
+  strip(-72,-36,-74,-18,road);
+  for(const z of [-64,-53,-29]){
+    strip(-76.8,-66,z-3,z+3,0x718853,.04);
+  }
+  strip(-42,-36,-73,-19,paving,.021);
+  strip(-72,-58,-60,-24,paving,.021);
+  strip(-74,-60,-18,75,road);
+  strip(-65,-28,75,111,road);
+  strip(-38,-28,85,103,paving,.025);
+  for(let i=0;i<10;i++)strip(-63,-58,78+i*2.6,78.12+i*2.6,0xf2ede2,.018);
+  for(let i=0;i<6;i++)strip(-56+i*1.45,-55.35+i*1.45,90,93,0xf2ede2,.018);
+}
+function wellingtonChildHealth(add,box){
+  const {white,glass,grey}=hospitalKit(add,box);
+  const {beam}=queensKit(add,box);
+  box(0,1,0,66,6,32,glass);
+  box(0,9.46,0,70,11,35,0x50738a);
+  box(0,15.09,0,70.6,.29,35.6,white);
+  box(0,16.5,0,35,3,17,grey);
+  for(let i=-15;i<=15;i+=5)box(i,18.1,0,3,.35,9,0x606b71);
+  const colours=[0xd99836,0xac4d2b,0xb9be61,0x58835f,0x973826];
+  for(const s of [-1,1])for(const side of [false,true]){
+    const pt=(u,y,d)=>side?[s*d,y,u]:[u,y,s*d];
+    const half=side?17.5:35,d=side?35:17.5;
+    for(let i=-half;i<half;i+=2.5){
+      const flip=Math.round((i+half)/2.5)%2;
+      beam(pt(i,3.95,d+.12),pt(i,15.36,d+.12),.083,glass);
+      beam(pt(i,4.1,d+.26),pt(i+(flip?-2.5:2.5),15.18,d+.26),.14,flip?0x618d94:0x99babb);
+      if(Math.abs(i)<half-1.5)for(let j=0;j<2;j++){
+        const [x,y,z]=pt(i+j,1.98,d-1.35);
+        box(x,y,z,side?.48:.19,4.12,side?.19:.48,colours[Math.floor(i+half+j)%5]);
+      }
+    }
+    for(const y of [4.1,8.4,12.35])beam(pt(-half,y,d+.19),pt(half,y,d+.19),.09,glass);
+  }
+  box(4,4.81,18.5,15,.64,5.3,0x72503a);
+  for(const x of [-2.7,10.7])box(x,2,20.3,.21,5,.21,grey);
+  box(36,8,37,6,3.9,50,glass);
+  for(const y of [6,10])box(36,y,37,6.4,.26,50,white);
+  for(let i=14;i<62;i+=3)for(const x of [32.94,39.06])box(x,8,i,.16,4,.16,grey);
+  box(59,4,15,19,11,25,grey);
+  for(const face of [-1,1])for(const y of [3.5,7.4]){
+    box(59,y,15+face*12.55,17,1.88,.15,glass);
+    box(59+face*9.55,y,15,.15,1.88,23,glass);
+  }
+  box(59,9.7,15,19.6,.42,25.6,white);
+}
+function childHealthCars(){
+  const cars=[],types=['crv','nhw20','fit14','cl7','fit08'];
+  for(const z of [-68,-50,-44,-25])for(let j=0;j<18;j++){
+    const k=(j*7-z*3)%23;
+    if(k<8)continue;
+    cars.push([types[k%5],k/23,-8+(j+.5)*2.65,z+2.5,k%2?180:0]);
+  }
+  return cars;
+}
+function childHealthYard(strip){
+  strip(-9,43,-69,-18,0x626669);
+  strip(-35,-9,-31,-18,0x626669);
+  strip(-39,44,17,29,0xa9a79e);
+  strip(34,48,-18,17,0x686b6e);
+  strip(44,72,28,43,0x686b6e);
+  strip(7,44,29,45,0x686b6e);
+  strip(-36,7,29,48,0x787b78);
+  for(let i=0;i<8;i++)strip(11+i*1.13,11.62+i*1.13,30,33,0xe7e3d8,.016);
+  for(const z of [-68,-50,-44,-25])for(let x=z===-25?-32:-8;x<42;x+=2.65)
+    strip(x,x+.1,z,z+5,0xe4e1d9,.016);
+}
+function hospitalGraceNeill(add,box){
+  const {block,white,grey}=hospitalKit(add,box);
+  block(1,0,34,50,-4,42,10,0xd6d2c6);
+  for(let i=0;i<10;i++)box(-16,1.2+i*4.1,0,3,.34,45,white);
+  for(const x of [-15,15])box(x,21,0,5,44,9,white);
+  box(1,44,0,20,4,34,grey);
+  box(1,46.5,0,10,1,22,white);
+}
+
 function queensKit(add,box){
   const white=0xe4e5dd,steel=0x354453,glass=0x385561;
   function beam(a,b,r=.08,c=steel){
@@ -10669,6 +10872,7 @@ const WELLINGTON_SHOPS=[
   {n:'Chaffers Marina',x:700,z:310,yaw:0,datumY:0,blocks:[],model:chaffersMarina},
   {n:'Waitangi Park',x:730,z:510,yaw:0,datumY:2.65,blocks:[],model:waitangiPark,
     bed:mesh=>waterfrontBed(mesh,(x,z)=>x> -79&&x<80&&z> -19&&z<20?-.18:Infinity)},
+  {n:'Grace Neill Block',x:429,z:2400,yaw:-13,datumY:25,blocks:[[429,2400]],model:hospitalGraceNeill},
   {n:'Queens Wharf Centre',x:192,z:-243,yaw:8.8,blocks:[[190,-244]],datumY:2.05,
     model:queensExchange,pavement:queensExchangePaving,
     signs:[{text:'BIN44',x:-11.9,y:4.67,z:-45.89,w:4.2,h:1.18,yaw:Math.PI,ink:0x20292c,paint:0xf0ede3},
