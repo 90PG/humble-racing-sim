@@ -1,4 +1,4 @@
-// node docs/checks.mjs [initial Three.js group JSON] [pre-spoiler-fix group JSON]
+// node docs/checks.mjs [0731480 Three.js group JSON] [pre-spoiler-fix group JSON]
 // When omitted, both baselines are read from their frozen projections and CSV.
 // Playwright is only needed to regenerate the pictures, not to open them.
 import {createRequire} from 'node:module';
@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {GameContext,CAR_SHAPES,CAR_ORDER} from '../../../../src/js/application/runtime.mjs';
 import {bindThree} from '../../../../src/js/presentation/three-renderer/three-context.mjs';
 import {createCarObject} from '../../../../src/js/presentation/three-renderer/car-object.mjs';
-import {measure,measureWing,partsOf,views,wingViews,checkFraming} from './measure.mjs';
+import {measure,measureDetails,measureWing,partsOf,views,detailViews,wingViews,checkFraming} from './measure.mjs';
 
 const dir=fileURLToPath(new URL('../',import.meta.url));
 const three=join(dir,'../../../src/vendor/three.js');
@@ -37,23 +37,37 @@ const parts=partsOf(shell),counts=Object.fromEntries(Object.entries(parts).map((
 for(const key in parts)assert.equal(CAR_SHAPES.tour01.mesh[key].length,parts[key].length,key);
 assert.equal(Object.values(counts).reduce((a,b)=>a+b),800);
 console.log(counts);
-const results=[...measure(shell),...measureWing(shell)];
-const prior=[
-  ...(oldGroup?measure(oldGroup.children[0]):[]),
-  ...(priorWing?measureWing(priorWing.children[0]):[])
-];
+const review=[...views,...detailViews,...wingViews];
+const pixelGroups=new Set(review.filter(v=>v.pose).map(v=>v.group));
+const fullBody=shell=>[...measure(shell),...measureDetails(shell)];
+const results=[...fullBody(shell),...measureWing(shell)];
+const priorBody=oldGroup?fullBody(oldGroup.children[0]):[];
+const oldWing=priorWing?measureWing(priorWing.children[0]):[];
+const sampleKey=({group,line,edge,target})=>[group,line,edge,target].join(',');
+const prior=new Map([...priorBody,...oldWing].map(row=>[sampleKey(row),row]));
 const csv=join(dir,'docs/measurements.csv');
 const header='group,scan_px,edge,source_px,old_px,new_px,old_signed_error,new_signed_error,unit,baseline';
-const frozen=prior.length===results.length?null:read(csv,'utf8').trim().split('\n').slice(1).map(s=>s.split(','));
-const rows=results.map(({group,line,edge,target,value,delta},i)=>{
-  const old=prior[i],key=[group,line,edge,target].join(','),wing=group.startsWith('wing-');
-  const baseline=wing?'pre-wing-fix':'initial';
-  if(!old){
-    assert.equal(frozen[i].slice(0,4).join(','),key,'old measurements use a different calibration');
-    assert.equal(frozen[i][9],baseline);
+assert.equal(prior.size,priorBody.length+oldWing.length,'ambiguous archived sample');
+assert.equal(new Set(results.map(sampleKey)).size,results.length,'ambiguous sample');
+const frozen=new Map();
+if(!oldGroup||!priorWing){
+  for(const text of read(csv,'utf8').trim().split('\n').slice(1)){
+    const row=text.split(',');
+    frozen.set(row.slice(0,4).join(','),row);
   }
-  return [key,old?old.value.toFixed(2):frozen[i][4],value.toFixed(2),old?old.delta.toFixed(2):frozen[i][6],
-    delta.toFixed(2),wing||group.startsWith('photo-')?'px':'mm',baseline].join(',');
+}
+const rows=results.map(({group,line,edge,target,value,delta})=>{
+  const key=sampleKey({group,line,edge,target}),saved=frozen.get(key);
+  const old=prior.get(key);
+  const baseline=group.startsWith('wing-')?'pre-wing-fix':'0731480';
+  const unit=pixelGroups.has(group)||group.startsWith('photo-')?'px':'mm';
+  if(!old){
+    assert.ok(saved,'no old measurement for '+key);
+    assert.equal(saved[9],baseline);
+    assert.equal(saved[8],unit);
+  }
+  return [key,old?old.value.toFixed(2):saved[4],value.toFixed(2),old?old.delta.toFixed(2):saved[6],
+    delta.toFixed(2),unit,baseline].join(',');
 });
 write(csv,[header,...rows,''].join('\n'));
 for(const [label,values] of Object.entries(Object.groupBy(rows.map(s=>s.split(',')),a=>a[0]))){
@@ -77,12 +91,12 @@ try{
   await page.addScriptTag({path:three});
   await page.evaluate(init,{prev,preWing,current});
   const atlas={};
-  for(const view of [...views,...wingViews]){
+  for(const view of review){
     const {id,box,source,archived,group}=view;
     const opts={...view,src:uri(join(dir,source))};
     const cache=join(layers,'model-before-'+id+'.png');
     const gameCache=join(layers,'model-before-game-'+id+'.png');
-    if(!(view.detail?preWing:prev)){
+    if(!(view.wing?preWing:prev)){
       opts.old=uri(cache);
       opts.oldGame=uri(gameCache);
     }
@@ -95,7 +109,7 @@ try{
     const readings=archived?[]:rows.map(row=>row.split(',')).filter(row=>row[0]===group);
     const points=readings.map(([,line,edge,target])=>edge==='left'||edge==='right'?[+target,+line]:[+line,+target]);
     const mae=i=>readings.length?(readings.reduce((n,row)=>n+Math.abs(+row[i]),0)/readings.length).toFixed(1):null;
-    atlas[id]={box,source,w:result.w,h:result.h,points,errors:[mae(6),mae(7)]};
+    atlas[id]={box,source,w:result.w,h:result.h,photo:!!view.pose,points,errors:[mae(6),mae(7)]};
   }
   const entries=Object.entries(atlas).map(([id,view])=>'  '+JSON.stringify(id)+': '+JSON.stringify(view));
   write(join(layers,'layout.js'),'// Generated by docs/checks.mjs\nwindow.views = {\n'+entries.join(',\n')+'\n};\n');
@@ -190,9 +204,9 @@ function init({prev,preWing,current}){
   window.state={ctx,camera,render,past:prev?load(prev):null,preWing:preWing?load(preWing):null,car:load(current),imgs:{},rad};
 }
 
-async function makePanel({key,id,box,src,pose,axes,old,oldGame,detail=false}){
+async function makePanel({key,id,box,src,pose,axes,old,oldGame,detail=false,wing=false}){
   const {ctx,camera,render,car,imgs}=state;
-  const past=detail?state.preWing:state.past;
+  const past=wing?state.preWing:state.past;
   const decode=async url=>{const pic=new Image();pic.src=url;await pic.decode();return pic};
   const cam=camera({key,axes,box,pose}),[x,y,width,height]=box;
   const w=detail?1520:pose?(key==='tour-front'?2430:1800):1560,h=Math.round(w*height/width);
@@ -242,7 +256,7 @@ function compose({atlas,sideViews}){
     if(!photo)g.globalAlpha=.81;
     fit(g,set.ref,x,y,w,h);
     g.globalAlpha=.96;
-    if(photo){g.shadowBlur=2;g.shadowColor='#181f24'}
+    if(photo){g.shadowBlur=2.6;g.shadowColor='#09121b'}
     fit(g,set[key],x,y,w,h);
     g.restore();
   };
@@ -253,7 +267,7 @@ function compose({atlas,sideViews}){
     for(const [i,key] of ['before','now'].entries()){
       const x=36+i*1094;
       rect(g,i?red:blue,x,185,48,6);
-      label(g,i?'本次   800 面':'早期   800 面',x+66,199,34,i?red:blue,640);
+      label(g,i?'本次   800 面':'上版   800 面',x+66,199,34,i?red:blue,640);
       let y=228;
       for(const [view,h] of [['side',396],['top',476],['front',648],['rear',680]]){
         const set=imgs[(old?'old_':'')+view];
@@ -311,7 +325,7 @@ function compose({atlas,sideViews}){
     const x=32+1380*i;
     rect(overlay,slate,x,170,1356,74);
     rect(overlay,i?fg:bg,x+29,205,44,5);
-    label(overlay,i?'本次   800 面':'早期   800 面',x+94,219,32,i?fg:bg,620);
+    label(overlay,i?'本次   800 面':'上版   800 面',x+94,219,32,i?fg:bg,620);
     let y=249;
     for(const id of photos){
       const set=imgs[id],h=1356*set.ref.height/set.ref.width;
@@ -330,6 +344,91 @@ function compose({atlas,sideViews}){
     materialBg(g,x,y,w,h);
     fit(g,set[key],x,y,w,h);
   };
+  // Show the same camera and crop in each column. A small error on one
+  // photographed feature says nothing about parts outside that feature.
+  function comparison(name,title,subtitle,items,w=920){
+    const rows=items.map(([id,text])=>{
+      const {ref}=imgs[id];
+      return {id,text,h:Math.round(w*ref.height/ref.width)};
+    });
+    const g=sheet(2*w+84,234+rows.reduce((a,r)=>a+r.h+83,0),title,subtitle);
+    const photo=atlas[rows[0].id].photo;
+    for(const i of [0,1]){
+      const x=32+i*(w+20),c=photo?(i?fg:bg):(i?red:blue);
+      rect(g,photo?slate:'#fff',x,159,w,61);
+      rect(g,c,x+24,186,41,6);
+      label(g,i?'本次   /   800 面':'上版  0731480   /   800 面',x+86,200,28,c,640);
+    }
+    let y=220;
+    for(const {id,text,h} of rows){
+      const {points,errors}=atlas[id];
+      label(g,text,32,y+44,28,navy,640);
+      label(g,points.length+' 点平均绝对偏差    '+errors[0]+'  →  '+errors[1]+(photo?' px':' mm'),w+52,y+44,26,gray);
+      for(const [i,key] of ['before','now'].entries()){
+        const x=32+i*(w+20);
+        rect(g,'#fff',x,y+61,w,h);
+        ink(g,imgs[id],key,x,y+61,w,h,photo);
+      }
+      y+=h+83;
+    }
+    finish(name,g);
+  }
+  comparison('shared','JZX100   /   2.5 Avante G 与 Tourer S 实拍',
+    '上缘、侧窗、机盖外缘、前挡和灯罩按各图原始像素测量。图中模型都保留 Tourer V 尾翼，保险杠、尾翼和轮组不计入读数。',
+    [['av-side','Avante G   /   侧面与窗线'],['s-side','Tourer S   /   侧面与窗线'],
+     ['av-front','Avante G   /   前挡、机盖与大灯'],['s-front','Tourer S   /   前挡、机盖与大灯']]);
+  comparison('catalog','JZX100   /   丰田 1998 型录中的三款 2.5 车型',
+    '同一张照片用同一机位。前斜量上缘、前挡和灯罩，后斜量上缘、侧窗和后挡。保留车高偏差和不同配置的尾翼差异。',
+    [['s-catalog','第 16 页   /   Tourer S'],['av-catalog','第 17 页   /   Avante'],['avg-catalog','第 17 页   /   Avante G']],1120);
+  comparison('corners','JZX100   /   原厂尺寸图局部',
+    '丰田型录第 21 页，3.0 Avante G。与四视图共用定标，局部只放大显示。毫米数由原图比例换算。',
+    [['side-nose','侧视   /   车头与前杠'],['top-nose','俯视   /   车头包角'],
+     ['front-lights','正视   /   灯罩、中网和雾灯口'],['rear-lights','后视   /   尾灯轮廓']],742);
+  comparison('fascia','JZX100   /   Tourer V 灯罩与中网',
+    '正前照来自 AE-Trading，仅测灯罩和中网。前后斜照来自丰田型录第 3、16 页，正后照取自 BE FORWARD BF74927。',
+    [['ae-nose','正前   /   灯罩与中网'],['tour-head','前斜   /   灯罩包角'],
+     ['tour-tail','后斜   /   近侧尾灯'],['bf-tail','正后   /   两侧尾灯']]);
+  comparison('bumper','JZX100   /   Tourer V 前后保险杠',
+    '前斜照同时保留低机位的丰田型录和高机位的 BF74927 实拍。各图只用一个整车机位，深色开口与杠底按可见边界取样。',
+    [['bf-front','正前   /   灯、格栅与杠底'],['bf-quarter','高位前斜   /   车头与车身上缘'],
+     ['tour-bumper','低位前斜   /   杠角与雾灯口'],['tour-slots','低位前斜   /   两道进气口与下唇'],
+     ['bf-bumper','正后   /   杠角与下缘'],['tour-rear-bumper','后斜   /   侧缘与杠底'],['bf-side','侧面   /   前后悬']]);
+  comparison('glass','JZX100   /   Tourer V 座舱',
+    '丰田型录第 3、16 页。核对三面玻璃和镜壳。黄色为本次模型，照片中的 B 柱和窗框饰条未建模。',
+    [['tour-glass','前挡与 A 柱'],['tour-side-glass','前斜   /   侧窗'],
+     ['tour-back-glass','后斜   /   侧窗与后挡'],['tour-mirror','近侧镜壳']]);
+  // Compare the other trims without ink hiding the edges of the game mesh.
+  function pairs(name,title,subtitle,heading,items){
+    const width=1050;
+    const height=id=>Math.round(width*imgs[id].ref.height/imgs[id].ref.width);
+    const body=sheet(2*width+84,233+items.reduce((h,[id])=>h+height(id)+79,0),title,subtitle);
+    label(body,heading,32,193,32,navy,640);
+    label(body,'Tourer V    /    本次 800 面',width+52,193,32,navy,640);
+    let y=218;
+    for(const [id,text,source] of items){
+      const h=height(id);
+      label(body,text,32,y+35,28,navy,610);
+      label(body,source,width+52,y+35,25,gray);
+      fit(body,imgs[id].ref,32,y+53,width,h);
+      printGame(body,imgs[id],'newGame',width+52,y+53,width,h);
+      y+=h+79;
+    }
+    finish(name,body);
+  }
+  pairs('trims','JZX100   /   同代车身对照',
+    '左列为实车，右列为同机位的游戏模型。不同版本只对照共用车身，右列保留 Tourer V 的灯、前后杠、尾翼和轮组。','同代实车',[
+    ['av-side','2.5 Avante G　侧面','BE FORWARD  BF90859'],
+    ['s-front','2.5 Tourer S　正面','BE FORWARD  BF84227'],
+    ['av-catalog','2.5 Avante　前斜','丰田型录第 17 页'],
+    ['avg-catalog','2.5 Avante G　后斜','丰田型录第 17 页']
+  ]);
+  pairs('tourer','JZX100   /   Tourer V 实车四角度',
+    '同一台 1999 年 Tourer V 的四张原图。右列按各张照片估算机位，保留游戏原厂轮组和单色灯罩。实车换过轮圈。','BE FORWARD    /    BF74927',[
+    ['full-bf-front','正前','机盖、前灯、中网与前杠开口'],
+    ['full-bf-quarter','前斜','机盖折面、前挡与前杠包角'],
+    ['full-bf-side','侧面','前后悬、车顶与侧窗'],
+    ['full-bf-tail','正后','尾翼、尾灯与后杠']
+  ]);
   const wing=sheet(2048,1666,'JZX100   /   Tourer V 原厂尾翼','每列取自同一张整车照，两版共用机位和裁框。黄色为本次模型的可见边界。下方列出翼面上下缘的平均绝对偏差。');
   const keys=['ref','oldGame','newGame','now'];
   for(const [j,title] of ['型录原图','修翼前','本次','叠图'].entries()){
@@ -349,12 +448,12 @@ function compose({atlas,sideViews}){
     label(wing,points.length+' 个点    ·    修翼前 '+errors[0]+' px    →    本次 '+errors[1]+' px',x,1615,27,navy,590);
   }
   finish('wing',wing);
-  const frame=sheet(2600,1870,'JZX100   /   前后斜视对照','上排为丰田 1998 型录第 3、16 页。中排为早期车身，下排为本次。两版均装原厂尾翼，同机位、同车漆、同光照。');
+  const frame=sheet(2600,1870,'JZX100   /   前后斜视对照','上排为丰田 1998 型录第 3、16 页。中排为上版车身，下排为本次。两版均装原厂尾翼，同机位、同车漆、同光照。');
   for(const [i,id] of photos.slice(0,2).entries()){
     const x=34+1276*i,set=imgs[id];
     for(const [j,key] of ['ref','oldGame','newGame'].entries()){
       const y=158+j*565;
-      label(frame,['Tourer V  ·  '+(i?'后斜':'前斜'),'早期   800 面','本次   800 面'][j],x,y+37,30,[navy,blue,red][j],620);
+      label(frame,['Tourer V  ·  '+(i?'后斜':'前斜'),'上版   800 面','本次   800 面'][j],x,y+37,30,[navy,blue,red][j],620);
       if(j)printGame(frame,set,key,x,y+55,1254,490);
       else fit(frame,set.ref,x,y+55,1254,490);
     }
@@ -365,7 +464,7 @@ function compose({atlas,sideViews}){
   fit(pair,set.ref,24,162,1702,665);
   printGame(pair,set,'newGame',24,839,1702,665);
   finish('pair',pair);
-  const zoom=sheet(2360,2210,'JZX100   /   车头与车尾局部','同一组实车对照的局部放大。上排为原图，中排为早期车身投影，下排为本次投影。');
+  const zoom=sheet(2360,2210,'JZX100   /   车头与车尾局部','同一组实车对照的局部放大。上排为原图，中排为上版车身投影，下排为本次投影。');
   for(const [i,id] of photos.slice(0,2).entries()){
     const x=32+i*1158,src=imgs[id];
     const [u,v,w,h]=i?[905,85,562,325]:[0,315,1064,615];

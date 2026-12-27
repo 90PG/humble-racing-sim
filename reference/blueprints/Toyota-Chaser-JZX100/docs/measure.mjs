@@ -8,7 +8,7 @@ const panels={
   old_front:[-152,-195,2344,1620],old_rear:[-151,-195,2344,1620],
   'tour-front':[0,0,2790,1090],'rear-tourer':[35,0,1480,487],frontWhite:[-14,88,668,314]
 };
-export const views=Object.entries(panels).map(([id,box])=>{
+const baseViews=Object.entries(panels).map(([id,box])=>{
   const archived=id.startsWith('old_'),key=id.replace(/^old_/,'');
   const photoKey=key==='frontWhite'?'front':key;
   const axes=(archived?calibration.archive:calibration.drawings)[key];
@@ -18,9 +18,22 @@ export const views=Object.entries(panels).map(([id,box])=>{
   return {id,key,box,source,axes,pose:photo?.pose,group,archived};
 });
 // Detail views crop the same original photographs and keep their full-car poses.
-export const wingViews=views.filter(v=>calibration.photos[v.id]?.wingBox).map(v=>({
-  ...v,id:'wing-'+v.id,box:calibration.photos[v.id].wingBox,group:'wing-'+v.id,detail:true
+export const wingViews=baseViews.filter(v=>calibration.photos[v.id]?.wingBox).map(v=>({
+  ...v,id:'wing-'+v.id,box:calibration.photos[v.id].wingBox,group:'wing-'+v.id,detail:true,wing:true
 }));
+export const detailViews=Object.entries(calibration.details).map(([id,{view,box}])=>{
+  const extra=calibration.extraPhotos[view];
+  const parent=extra?{source:'photos/'+extra.file,pose:extra.pose,key:view}:baseViews.find(v=>v.id===view);
+  assert.ok(parent&&!parent.archived,'missing calibration for '+id);
+  return {...parent,id,box,group:'detail-'+id,detail:true};
+});
+// BF74927 has four uncut 640×480 views of the same Tourer V. Reuse each
+// detail's camera and samples so a wider framing cannot change the reading.
+const dealerViews=['bf-front','bf-quarter','bf-side','bf-tail'].map(id=>{
+  const view=detailViews.find(v=>v.id===id);
+  return {...view,id:'full-'+id,box:[0,0,640,480],detail:false};
+});
+export const views=[...baseViews,...dealerViews];
 
 const roles=['paint','trim','roof','frame','glass','housing','grille','mirror','head','tail','accent','wing'];
 export function partsOf(shell){
@@ -52,10 +65,10 @@ export function partsOf(shell){
   return parts;
 }
 
-function panes(glass){
+function connected(triangles){
   const sets=[],component=new Map();
-  for(let i=0;i<glass.length;i+=3){
-    const tri=glass.slice(i,i+3), keys=tri.map(p=>p.join(','));
+  for(let i=0;i<triangles.length;i+=3){
+    const tri=triangles.slice(i,i+3), keys=tri.map(p=>p.join(','));
     const neighbours=new Set(keys.map(k=>component.get(k)).filter(Boolean));
     const part=[];
     for(const old of neighbours){
@@ -66,6 +79,11 @@ function panes(glass){
     part.push(...tri);
     for(const p of part)component.set(p.join(','),part);
   }
+  return sets;
+}
+
+function panes(glass){
+  const sets=connected(glass);
   assert.equal(sets.length,4,'two separate screens and two unbroken side windows');
   const side=sets.find(p=>p.every(([x])=>x>0));
   const front=sets.find(p=>p.every(([,,z])=>z>0));
@@ -104,6 +122,62 @@ export function measureWing(shell){
       for(const [i,target] of targets.entries()){
         const value=edges[i];
         rows.push({group,line,edge:i?'underside':'upper',target,value,delta:value-target});
+      }
+    }
+  }
+  return rows;
+}
+
+// Cross each component at marked positions on the original image. Do not
+// measure the enclosing rectangle or fit a second camera for the crop.
+export function measureDetails(shell){
+  const parts=partsOf(shell);
+  // The three centre openings and each fog recess are separate panels.
+  // Identify these by connectivity so moving an edge cannot drop a triangle.
+  const openings=connected(parts.grille);
+  const height=panel=>Math.min(...panel.map(([,y])=>y));
+  const central=openings.filter(panel=>panel.some(([x])=>x===0)).sort((a,b)=>height(a)-height(b));
+  assert.equal(openings.length,5);
+  assert.equal(central.length,3);
+  function select(pts,test){
+    const faces=[];
+    for(let i=0;i<pts.length;i+=3){
+      const tri=pts.slice(i,i+3);
+      if(tri.every(([x,y,z])=>test(x,y,z)))faces.push(...tri);
+    }
+    return faces;
+  }
+  const components={
+    body:['paint','frame','glass','head','tail','roof'].flatMap(k=>parts[k]),
+    ...panes(parts.glass),
+    mirror:select([...parts.housing,...parts.mirror,...parts.trim],(x,y)=>x>0&&y>.8),
+    lowerSlot:central[0],upperSlot:central[1],grille:central[2],
+    rightFog:openings.find(panel=>panel.every(([x])=>x>0)),
+    leftFog:openings.find(panel=>panel.every(([x])=>x<0)),
+    rightHead:select(parts.head,x=>x>0),leftHead:select(parts.head,x=>x<0),
+    rightTail:select(parts.tail,x=>x>0),leftTail:select(parts.tail,x=>x<0)
+  };
+  const rows=[];
+  for(const {id,key,pose,axes,group,box:[left,top,w,h]} of detailViews){
+    const [u,v,k]=axes??[];
+    for(const [name,edge,samples] of calibration.details[id].lines){
+      const source=components[name];
+      assert.ok(source?.length&&source.length%3===0,name+' must use complete triangles');
+      const points=source.map(([x,y,z])=>pose?photoPoint([x,y,z],pose):
+        key==='side'?[u-k*z,v-k*y]:key==='top'?[u-k*z,v+k*x]:[u+k*x*(key==='front'?1:-1),v-k*y]);
+      const axis=['horizontal','left','right'].includes(edge)?1:0;
+      const sides=axis?['left','right']:['upper','lower'];
+      for(const [line,...targets] of samples){
+        assert.equal(targets.length,sides.includes(edge)?1:2,id+' '+name+' '+edge);
+        if(targets.length===2)assert.equal(edge,axis?'horizontal':'vertical');
+        const values=range(points,axis,line,1-axis);
+        for(const [n,target] of targets.entries()){
+          const [x,y]=axis?[target,line]:[line,target];
+          assert.ok(x>=left&&x<=left+w&&y>=top&&y<=top+h,id+' sample outside crop '+[x,y]);
+          const i=targets.length===2?n:sides.indexOf(edge);
+          const value=values[i],delta=(value-target)*(pose?1:1000/k);
+          rows.push({group,line,edge:sides[i],target,value,delta});
+        }
       }
     }
   }

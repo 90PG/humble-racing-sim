@@ -30,8 +30,9 @@ output{min-width:42px;font-variant-numeric:tabular-nums;color:#36556d}
 #image{background:#fff;position:relative;overflow:hidden;margin:0 auto;isolation:isolate}
 #image img,#dots,#splitline{pointer-events:none;position:absolute;top:0;left:0;user-select:none;max-width:none}
 #image img:not(#ref),#dots{width:100%;height:100%}
-.photo:not(.solid) .mask{filter:drop-shadow(0px 0px 1px #0f1c2a)}
+.photo:not(.solid) .mask{filter:drop-shadow(0 0 .8px #07131d) drop-shadow(0 0 1.2px #07131dab)}
 #layers.solid i{visibility:hidden}
+#image.wipe #now{background:linear-gradient(#3c5261,#1e303e)}
 #splitline{height:100%;border-left:2px solid white;box-shadow:1px 0 4px #112639cf}
 #splitline::before{position:absolute;content:'↔';top:50%;color:#fff;background:#132b3e;border:1px solid #eee;border-radius:20px;font-size:18px;line-height:30px;width:30px;text-align:center;transform:translate(-52%,-50%)}
 .split{cursor:ew-resize;touch-action:pan-y}
@@ -51,9 +52,12 @@ a{color:#075e87;text-underline-offset:3px}
 <main>
   <nav aria-label="底图">
     <select id="family" aria-label="参考资料">
-      <option value="wings">Tourer V 尾翼</option>
+      <option value="shared">同代 2.5 车身</option>
       <option value="photos">Tourer V 实车照</option>
+      <option value="features">Tourer V 局部</option>
+      <option value="wings">Tourer V 尾翼</option>
       <option value="plans">1998 原厂尺寸图</option>
+      <option value="corners">1998 尺寸图局部</option>
       <option value="old">1996 原线稿</option>
     </select>
     <div class="row" id="angles"></div>
@@ -63,7 +67,8 @@ a{color:#075e87;text-underline-offset:3px}
       <button data-layer="ref">原图</button>
       <button data-layer="before"><i></i><span id="past">修翼前</span></button>
       <button data-layer="now"><i></i>本次</button>
-      <button data-layer="split">滑动对比</button>
+      <button data-layer="split">两版对比</button>
+      <button data-layer="wipe">原图对模型</button>
       <input type="range" aria-label="分界线位置" id="divider" value="50" hidden>
     </div>
     <div class="row">
@@ -71,7 +76,8 @@ a{color:#075e87;text-underline-offset:3px}
         <option value="line">轮廓线</option>
         <option value="solid">游戏车身</option>
       </select>
-      <label>不透明度 <input type="range" id="alpha" min="0" max="100" value="95"><output id="percent"></output></label>
+      <label id="opacity">不透明度 <input type="range" id="alpha" min="0" max="100" value="95"><output id="percent"></output></label>
+      <span id="wipeHint" hidden>左侧为原图，右侧为本次模型</span>
       <label>放大 <input type="range" id="scale" min="1" max="4" step=".25" value="1"><output id="times"></output></label>
     </div>
   </div>
@@ -91,10 +97,19 @@ a{color:#075e87;text-underline-offset:3px}
   <p id="detail"></p>
   <footer>
     <a id="raw" target="_blank">查看完整底图</a>
+    <a href="model-tourer.png" target="_blank">Tourer V 实车四角度</a>
+    <a href="model-trims.png" target="_blank">不同配置同角度对照</a>
+    <a href="model-shared.png" target="_blank">同代车身实拍</a>
+    <a href="model-catalog.png" target="_blank">型录三款车</a>
+    <a href="model-corners.png" target="_blank">尺寸图局部</a>
+    <a href="model-fascia.png" target="_blank">灯罩和中网</a>
+    <a href="model-bumper.png" target="_blank">前后保险杠</a>
+    <a href="model-glass.png" target="_blank">前挡和后视镜</a>
     <a href="model-wing.png" target="_blank">尾翼实车对照</a>
     <a href="model-mounts.png" target="_blank">装翼与拆翼</a>
     <a href="model-scale.png" target="_blank">两张侧图的车高差异</a>
-    <a href="model-garage.png" target="_blank">车库截图</a>
+    <a href="model-garage-front.png" target="_blank">车库前斜</a>
+    <a href="model-garage.png" target="_blank">车库后斜</a>
     <a href="model-frame.png" target="_blank">实车与模型</a>
     <a href="model-zoom.png" target="_blank">车头与车尾</a>
     <a href="model-views.png" target="_blank">六角度装配</a>
@@ -107,31 +122,68 @@ a{color:#075e87;text-underline-offset:3px}
 const $=id=>document.getElementById(id);
 const plans={side:'侧视',top:'俯视',front:'正视',rear:'后视'};
 const groups={
+  shared:{'av-front':'Avante G 正面','s-front':'Tourer S 正面','av-side':'Avante G 侧面','s-side':'Tourer S 侧面',
+    's-catalog':'Tourer S 前斜','av-catalog':'Avante 前斜','avg-catalog':'Avante G 后斜'},
+  features:{'tour-glass':'前挡','tour-side-glass':'侧窗','tour-back-glass':'侧窗与后挡','tour-mirror':'后视镜','tour-head':'前灯','ae-nose':'灯和中网',
+    'bf-front':'车头正面','bf-quarter':'高位前斜','tour-bumper':'前杠','tour-slots':'进气口','tour-tail':'尾灯包角','bf-tail':'尾灯',
+    'bf-bumper':'后杠','tour-rear-bumper':'后杠斜视','bf-side':'前后悬'},
+  corners:{'side-nose':'车头侧视','top-nose':'车头俯视','front-lights':'前脸','rear-lights':'尾灯'},
   wings:{'wing-rear-tourer':'型录后斜','wing-tour-front':'型录前斜'},
-  photos:{'tour-front':'型录前斜','rear-tourer':'型录后斜',frontWhite:'白底前斜'},
+  photos:{'tour-front':'型录前斜','rear-tourer':'型录后斜',frontWhite:'白底前斜',
+    'full-bf-front':'实拍正前','full-bf-quarter':'实拍前斜','full-bf-side':'实拍侧面','full-bf-tail':'实拍正后'},
   plans,old:Object.fromEntries(Object.entries(plans).map(([k,v])=>['old_'+k,v]))
 };
 const notes={
+  'av-front':'1999 Avante G，BE FORWARD BF90859。镜头高于大灯，能看清机盖两侧。',
+  'av-side':'1999 Avante G，BE FORWARD BF90859。无尾翼，后挡落点清楚。',
+  's-front':'1999 Tourer S，BE FORWARD BF84227。核对灯罩外形，忽略灯内分色。',
+  's-side':'1999 Tourer S，BE FORWARD BF807529。相机接近侧面，前后轮有透视差。',
+  's-catalog':'丰田型录第 16 页，2.5 Tourer S。保留棚拍照片与标称车高的差异。',
+  'av-catalog':'丰田型录第 17 页，2.5 Avante。保留棚拍照片与标称车高的差异。',
+  'avg-catalog':'丰田型录第 17 页，2.5 Avante G。无尾翼，可对照后挡与厢盖交界。',
+  'ae-nose':'1999 Tourer V，AE-Trading。前唇与游戏原厂装配有差异，仅量灯罩和中网。',
+  'bf-front':'1999 Tourer V，BE FORWARD BF74927。量两侧灯罩、中网、上下进气口、雾灯口和杠底。牌照座前方的遮挡处跳过。',
+  'bf-quarter':'同一台 BF74927 的高位前斜。量车身上缘、近侧前灯、两道进气口、雾灯口和前杠下沿。',
+  'tour-slots':'丰田型录第 3 页。量上下两道进气口和下唇。远侧开口较暗，下沿为估读。',
+  'bf-tail':'1999 Tourer V，BE FORWARD BF74927。仅量灯罩外形。',
+  'bf-side':'1999 Tourer V，BE FORWARD BF74927。量前后悬最外缘和底边，改装轮圈不计入读数。',
+  'tour-rear-bumper':'丰田型录第 16 页。后杠的外侧和下沿，阴影里的漆面终点为估读。',
+  'bf-bumper':'1999 Tourer V，BE FORWARD BF74927。核对后杠两侧和下缘。',
+  'tour-glass':'丰田型录第 3 页。沿前挡开口的顶边、右缘和下缘取样。',
+  'tour-side-glass':'丰田型录第 3 页。只量侧窗外缘，后视镜挡住的下缘不取点。',
+  'tour-back-glass':'丰田型录第 16 页。只量侧窗和后挡边界，侧窗保持整片。',
+  'tour-mirror':'丰田型录第 3 页。量近侧镜壳的上缘、下缘及端部。',
+  'tour-head':'丰田型录第 3 页。量近侧整片灯罩轮廓，游戏灯罩保持单色。',
+  'tour-bumper':'丰田型录第 3 页。远侧灯下的杠角仍有偏差，见左侧外缘取样。',
+  'tour-tail':'丰田型录第 16 页。取近侧尾灯与钣金的交界，不量内部分色。',
   'tour-front':'丰田型录第 3 页。跨页装订线保留。前斜约 47°，俯角约 1.6°。',
   'rear-tourer':'丰田型录第 16 页。后斜约 46.5°，仰角约 0.5°。',
   frontWhite:'Car Sensor 1998 年改款图，原图 640 × 480。前斜约 46.4°，俯角约 4°。'
 };
-const measurements={side:'车壳上缘（不计翼）',top:'俯视两侧',front:'正视两侧',rear:'后视两侧'};
+const measurements={side:'车壳上缘（不计翼）',top:'俯视两侧',front:'正视两侧',rear:'后视两侧',
+  'av-front':'前挡、机盖外缘和前灯','s-front':'前挡、机盖外缘和前灯','av-side':'车顶、机盖和侧窗','s-side':'车顶、机盖和侧窗',
+  'av-catalog':'上缘、前挡和近侧灯罩','s-catalog':'上缘、前挡和近侧灯罩','avg-catalog':'上缘、侧窗和后挡',
+  'bf-front':'灯罩、中网与前杠','bf-quarter':'车头与车身上缘','tour-slots':'进气口与下唇',
+  'tour-bumper':'远侧杠角和近侧雾灯口','bf-bumper':'后杠两侧和下沿','side-nose':'前灯与杠角',
+  'top-nose':'车头外缘与灯角','front-lights':'灯罩、中网与雾灯口','rear-lights':'尾灯外缘'};
 let key,mode='now';
 function setView(id){
   key=id;
-  const v=views[id],detail=id.startsWith('wing-'),base=id.replace(/^wing-/,''),photo=Boolean(notes[base]),archive=id.startsWith('old_');
-  const past=detail?'修翼前':'早期';
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  const v=views[id],wing=id.startsWith('wing-'),base=id.replace(/^(wing|full)-/,''),photo=v.photo,archive=id.startsWith('old_');
+  const past=wing?'修翼前':'上版';
   $('past').textContent=past;
   const [x,y,w,h]=v.box;
   $('angles').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
   $('raw').href='../'+v.source;
-  $('ref').onload=()=>{
+  const positionRef=()=>{
     if(id!==key)return;
     Object.assign($('ref').style,{left:-100*x/w+'%',top:-100*y/h+'%',
       width:100*$('ref').naturalWidth/w+'%',height:100*$('ref').naturalHeight/h+'%'});
   };
+  $('ref').onload=positionRef;
   $('ref').src=$('raw').href;
+  if($('ref').complete&&$('ref').naturalWidth)positionRef();
   for(const name of ['before','now']){
     const colors=photo?['#2df6ff','#ffe412']:['#006acb','#df2143'];
     document.querySelector('[data-layer="'+name+'"]').style.setProperty('--ink',colors[Number(name==='now')]);
@@ -149,19 +201,24 @@ function setView(id){
     $('dots').appendChild(p);
   }
   $('metric').textContent=archive?'深色是旧线稿。两版模型均装翼，保留与线稿的偏差。':
-    (detail?'尾翼上缘和开口上沿':measurements[id]||'车身上缘')+' · '+v.points.length+' 点平均绝对偏差　'+past+' '+v.errors[0]+' → 本次 '+v.errors[1]+(photo?' px':' mm');
-  $('detail').textContent=photo?notes[base]+(detail?' 同一整车机位的局部。修翼前为平板加两座，本次为两端向下弯折的一体翼。读数按原图像素计算。':
-    ' 两版共用同一估算机位，均装原厂尾翼。整车对照使用早期 800 面车身。'):
+    (wing?'尾翼上缘和开口上沿':measurements[base]||groups.features[base]||'车身上缘')+' · '+v.points.length+' 点平均绝对偏差　'+past+' '+v.errors[0]+' → 本次 '+v.errors[1]+(photo?' px':' mm');
+  const shared=id in groups.shared?' 仅量车身与玻璃、灯罩。两版保留 Tourer V 轮组、前后杠和尾翼，这些部件不计入跨版本读数。':'';
+  $('detail').textContent=photo?notes[base]+(wing?' 两版使用相同的整车机位。修翼前为平板加两座，本次沿用上版的 52 面一体翼，读数按原图像素计算。':
+    shared+' 上版为 0731480，同一张图共用一个估算机位，按原图像素测量。'):
     (archive?'原线稿按轴距、车宽或车长等比换算。侧图车高折合约 1320 mm，原厂标称 1400 mm。':
-    '丰田型录第 21 页画的是 Avante G。车壳读数不计入尾翼。')+' 底图无翼，模型均装翼。两版使用相同的比例和原点。';
+    '丰田型录第 21 页标注 3.0 Avante G，读数按分图比例换算。')+' 底图无翼，两版均装翼。上版为 0731480，比例和原点与本次相同。';
   size();material();
 }
 function material(){
-  const solid=$('style').value==='solid';
+  const wipe=mode==='wipe',solid=wipe||$('style').value==='solid';
+  $('style').hidden=$('opacity').hidden=wipe;
+  $('wipeHint').hidden=!wipe;
+  $('image').classList.toggle('wipe',wipe);
   $('image').classList.toggle('solid',solid);
   $('layers').classList.toggle('solid',solid);
   for(const name of ['before','now']){
-    $(name).src='layers/model-'+name+'-'+(solid?'game-':'')+key+'.png';
+    const src='layers/model-'+name+'-'+(solid?'game-':'')+key+'.png';
+    if($(name).getAttribute('src')!==src)$(name).src=src;
   }
   layers();
 }
@@ -174,10 +231,10 @@ function family(id){
     b.onclick=()=>setView(k);
     $('angles').appendChild(b);
   }
-  setView(id in options?id:Object.keys(options)[0]);
+  setView(Object.hasOwn(options,id)?id:Object.keys(options)[0]);
 }
 function layers(){
-  const split=mode==='split',p=$('divider').value;
+  const wipe=mode==='wipe',split=mode==='split'||wipe,p=$('divider').value;
   $('layers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.layer));
   $('image').classList.toggle('split',split);
   $('divider').hidden=$('splitline').hidden=!split;
@@ -185,8 +242,8 @@ function layers(){
   $('before').style.clipPath=split?'inset(0 '+(100-p)+'% 0 0)':'none';
   $('now').style.clipPath=split?'inset(0 0 0 '+p+'%)':'none';
   for(const name of ['before','now']){
-    $(name).hidden=!split&&mode!==name;
-    $(name).style.opacity=$('alpha').value/100;
+    $(name).hidden=wipe?name==='before':!split&&mode!==name;
+    $(name).style.opacity=wipe?1:$('alpha').value/100;
   }
   $('percent').value=$('alpha').value+'%';
   $('dots').hidden=!$('mark').checked||key.startsWith('old_');
@@ -198,7 +255,7 @@ function size(){
   $('times').value=zoom+'×';
 }
 $('image').onpointerdown=e=>{
-  if(mode!=='split')return;
+  if(mode!=='split'&&mode!=='wipe')return;
   $('image').setPointerCapture(e.pointerId);
   drag(e);
 };
@@ -217,10 +274,14 @@ $('style').onchange=()=>{
 };
 $('scale').oninput=size;
 $('divider').oninput=$('mark').oninput=$('alpha').oninput=layers;
-$('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.layer;layers()});
+$('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.layer;material()});
 window.addEventListener('resize',size);
-const start=location.hash.slice(1);
-$('family').value=Object.keys(groups).find(k=>Object.hasOwn(groups[k],start))||'wings';
-family(start);
+function navigate(){
+  const id=location.hash.slice(1);
+  $('family').value=Object.keys(groups).find(k=>Object.hasOwn(groups[k],id))||'shared';
+  family(id);
+}
+window.addEventListener('hashchange',navigate);
+navigate();
 </script>
 </html>
