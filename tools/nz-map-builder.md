@@ -99,6 +99,18 @@ $PY tools/nz_map.py inspect --around -41.001504 174.963414 | \
 
 路面盖图需要区分几何穿透和影像平面偏移。先用相同起点切换 `imagery=1` 与 `imagery=0`，比较流式加载中和加载完成后的画面。安装 Playwright 后可在已构建的项目里用 `python3 tests/nz-housing-web.py --imagery --clearance --areas hutt hill eden chch`，检查已加载的道路、岔口和路肩三角形，以及仍可见的远景地形。记录范围为车周 300 米，地面高出路面 1 毫米以上会报错。另用 `--edges` 检查住宅街道路缘及轮胎接触面，桥下地面与桥面有正常高差。
 
+### 建筑补丁的室外铺装
+
+惠灵顿手工建筑在 `062-wellington-landmarks.js` 的建筑条目声明
+`lot: {name: '场地名称', paint: drawLot}`。参考 New World 和 BMW／MINI。
+建模函数只负责楼体和室内地板。停车场、入口、雨棚下的行人铺装由
+`drawLot(strip)` 描述，坐标为建筑局部米制坐标，正 Z 朝向主立面。
+
+- 用 `strip(left,right,startZ,endZ,color)` 铺连续底面，核对转角、雨棚两端和出入口。保留公共道路和通道。不要使用悬空厚板或关闭深度测试。
+- 车位线用第六个参数指定相对抬高量（约 0.015 米）。标线和底面共用网格及对角线，室外车辆用 `mesh.yardGrade(x,z)` 对齐高度和坡度。
+- 全国地图通过 `yardSurface` 采样路面和地形，自动将底面注册到 `lotBeds`。瓦片加载时只压低穿透铺装的渲染地形，保留道路物理高度。标线不参与压低地形。
+- 用 `node --test tests/nz-spotlight.test.mjs` 检查坡面、地形穿透和边界。复核入口衔接、车位线、轮胎接地及重新加载后的效果。
+
 ### 其他操作
 
 | 目的 | 命令 | 读取的资料 |

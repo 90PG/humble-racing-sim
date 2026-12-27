@@ -215,18 +215,22 @@ function* buildTile(ix,iz){
     }
     for(let k=pos.length;k<vertices.length;k+=3)rock.toArray(colors,k);
   }
+  // Recess only the rendered terrain. Preserve the road bed for driving,
+  // foundations and subsequent sampling, including across tile reloads.
+  const surfaceVertices=vertices;
+  for(const recess of game.track.lotBeds||[])vertices=recess(x0,z0,TILE,vertices,idx)??vertices;
   geo.setAttribute('position',new T.BufferAttribute(vertices,3));
   geo.setAttribute('color',new T.BufferAttribute(colors,3));geo.setIndex(idx);geo.computeVertexNormals();
   const mesh=new T.Mesh(geo,asset('groundMat',terrainMaterial));
   mesh.receiveShadow=true;S.tileRoot.add(mesh);
   const t={ix:ix,iz:iz,x0:x0,z0:z0,div:div,cell:cell,h:h,openings,geos:[geo],meshes:[mesh]};
   mesh.position.set(x0,0,z0);
-  if(bed)t.roadBed={points:count-nv,ranges};
+  if(bed)t.roadBed={points:count-nv,ranges,surface:vertices===surfaceVertices?null:surfaceVertices};
   if(window.IMAGERY&&window.IMAGERY.ok&&game.track.cityMap)window.IMAGERY.attachTile(t,x0,z0,geo,nv,div,mesh); // 卫星贴片（063）：换材质+世界对齐 uv
   if(fine){
     const sk=[],skc=[],ski=[];let base=0;
     const edge=(list)=>{ // list：一条边上的顶点序号；复制一份下沉 SKIRT_DEPTH 再连成墙
-      for(let m=0;m<list.length;m++){const v=list[m];sk.push(vertices[v*3],h[v],vertices[v*3+2],vertices[v*3],h[v]-SKIRT_DEPTH,vertices[v*3+2]);skc.push(col[v*3]*.8,col[v*3+1]*.8,col[v*3+2]*.8,col[v*3]*.6,col[v*3+1]*.6,col[v*3+2]*.6)}
+      for(let m=0;m<list.length;m++){const v=list[m];sk.push(vertices[v*3],vertices[v*3+1],vertices[v*3+2],vertices[v*3],vertices[v*3+1]-SKIRT_DEPTH,vertices[v*3+2]);skc.push(col[v*3]*.8,col[v*3+1]*.8,col[v*3+2]*.8,col[v*3]*.6,col[v*3+1]*.6,col[v*3+2]*.6)}
       for(let m=0;m<list.length-1;m++){if(portals&&((portals[list[m]]|portals[list[m+1]])&80))continue;const a=base+m*2;ski.push(a,a+1,a+2,a+1,a+3,a+2)}
       base+=list.length*2;
     };
@@ -526,7 +530,7 @@ function tileSurfaceHeight(t,x,z){
   const base=u+v<=1?H[a]*(1-u-v)+y1*u+y2*v:y2*(1-u)+y1*(1-v)+H[a+d+1]*(u+v-1);
   if(!t.roadBed)return base;
   const geo=t.geos[0];
-  return RallyRuntime.nzBedHeight(geo.attributes.position.array,geo.index.array,t.roadBed.ranges,
+  return RallyRuntime.nzBedHeight(t.roadBed.surface??geo.attributes.position.array,geo.index.array,t.roadBed.ranges,
     x-t.x0,z-t.z0,a*2+(u+v>1?1:0),base);
 }
 // 还在排队的瓦片在 S.tiles 里只是一条占位记录（buildTile 没跑完）：出窗或切赛段时它没有已建好的网格、也没有要释放的资源，直接丢掉。

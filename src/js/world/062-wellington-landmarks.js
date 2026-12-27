@@ -995,16 +995,102 @@ function buildWellingtonCampus(options){
   }
 }
 
+// New World Wellington City, 279 Wakefield Street. Simplified OSM way
+// 26509771 in metres, +Z towards the customer car park (way 25517348).
+function wellingtonNewWorld(add,box){
+  const cream=0xded7c8,red=0xb51029,metal=0x51585c,glass=0x284350;
+  const plan=[[25,-28],[-31,-37],[-36,-19],[-35,-17],[-29,-17],[-29,24],
+    [-27,24],[-27,32],[-36,32],[-36,35],[-26,36],[8,35],[8,30],
+    [32,30],[32,34],[37,34],[35,20],[29,20],[29,8],[36,8],[35,-18],[26,-18]];
+  wellingtonFootprint(add,plan,-3,8.6,cream);
+  wellingtonFootprint(add,plan,8.6,9,metal);
+  box(0,9.27,0,48,.55,48,0xb6baba);
+  for(let i=-2;i<=2;i++){
+    box(i*8,9.65,-5,2,.24,31,0xd6e0e2);
+    box(i*8,10,17,4,1.3,3,metal);
+  }
+  // Glazed lobby, sliding doors and a continuous canopy over the footpath.
+  box(-9,5,35.58,33.8,10,1.2,cream);
+  box(-9,8.14,36.24,34,2.98,.24,red);
+  box(-9,2.75,36.24,33.5,5.5,.2,glass);
+  for(let i=-8;i<=8;i++)box(-9+2*i,2.75,36.4,.11,5.5,.12,metal);
+  for(const x of [-16,-2]){
+    box(x,1.65,36.5,5,3.3,.25,metal);
+    for(const side of [-1,1])box(x+side*1.18,1.6,36.66,2.25,3.08,.12,0x172832);
+    box(x,1.25,36.74,4.6,.15,.05,red);
+  }
+  box(-9,4.12,38,34,.32,4.2,metal);
+  box(-9,4.18,40.12,34,.48,.15,red);
+  for(let x=-25;x<=7;x+=8)box(x,1.9,39.7,.24,4.6,.24,metal);
+  box(20,6.9,30.1,24,1.35,.24,red);
+  for(let i=0;i<8;i++)box(9.6+i*3,3,30.09,2.65,4,.15,glass);
+  // Wakefield frontage and the recessed service bay.
+  box(35.62,6.8,-5,1.2,2.55,26,red);
+  for(let i=0;i<8;i++)box(35.55,2.7,6.4-i*3.2,1.1,3.45,2.9,glass);
+  box(29.1,2.25,14,.3,4.5,9,metal);
+  for(let i=0;i<10;i++)box(29.3,.3+i*.42,14,.14,.1,9,cream);
+}
+
+function wellingtonNewWorldLot(strip){
+  // Follow the tapered property boundaries. Keep the Chaffers and Cable
+  // Street access lanes clear of the perpendicular parking rows.
+  for(let z=36;z<88;z++){
+    const left=z<44?-15-2.2*(z-36):-33+.2*(z-44);
+    const right=z<74?37.5:37.5-4.47*(z-74);
+    strip(left,right,z,z+1,0x68696a);
+  }
+  // Carry the apron under the full canopy, including the triangular gap
+  // between the tapered car park and the Cable Street end of the lobby.
+  for(let z=36;z<41;z++)strip(-26,-15-2.2*(z-36),z,z+1,0x858585);
+  strip(-26,8,35,36,0x858585);
+  strip(8,32,30,36,0x858585);
+  strip(32,37,34,36,0x858585);
+  for(const z of [44,60,65]){
+    for(let i=0;i<=17;i++){
+      const x=-13+i*2.5;
+      strip(x-.045,x+.045,z,z+5,0xeeeeea,.018);
+    }
+    strip(-13,29.5,z,z+.09,0xeeeeea,.018);
+  }
+}
+
+function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,yaw=0}){
+  const mat=asset('mat:courtenay:'+text+':'+w,()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=1024;canvas.height=Math.round(1024*h/w);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#'+paint.toString(16).padStart(6,'0');
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#fff1ce';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold '+Math.round(canvas.height*.79)+'px Arial, sans-serif';
+    ctx.fillText(text,512,canvas.height*.54,960);
+    const map=new T.CanvasTexture(canvas);
+    map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+    return new T.MeshBasicMaterial({map});
+  });
+  const sign=new T.Mesh(asset('geo:courtenay:'+w+':'+h,()=>new T.PlaneGeometry(w,h)),mat);
+  sign.position.set(x,y,z);sign.rotation.y=yaw;
+  mesh.add(sign);
+}
+
 // Spotlight Wellington, 120 Old Hutt Road. OSM way 397041995, local +Z faces
 // the car park and Hutt Road. The city pack estimates the shell at 9 m.
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Continental Cars BMW & Wellington MINI Garage',x:1207,z:-3076,yaw:-134,entranceZ:23,
+    lot:{name:'Hutt Road forecourt',paint:wellingtonDealerLot},
     blocks:[[1207,-3076]],model:wellingtonBMW},
   {n:'Animates & La Cloche',x:1166,z:-3032,yaw:-129.4,blocks:[[1166,-3032]],model:wellingtonAnimatesCafe},
   {n:'BestStart Kaiwharawhara',x:1421,z:-3277,yaw:-139.8,blocks:[[1421,-3277]],model:wellingtonBestStart},
   {n:'Active Explorers Kaiwharawhara',x:1443,z:-3299,yaw:-139.8,blocks:[[1443,-3299]],model:wellingtonActiveExplorers},
-  {n:'PlaceMakers Kaiwharawhara',x:1645,z:-3439,yaw:-152,blocks:[[1645,-3442]],model:wellingtonPlaceMakers}
+  {n:'PlaceMakers Kaiwharawhara',x:1645,z:-3439,yaw:-152,blocks:[[1645,-3442]],model:wellingtonPlaceMakers},
+  {n:'New World Wellington City',x:714,z:664,yaw:-122.7,entranceZ:36,blocks:[[714,664]],
+    lot:{name:'Chaffers car park',paint:wellingtonNewWorldLot},
+    model:wellingtonNewWorld,signs:[
+      {text:'NEW WORLD',x:-9,y:8.14,z:36.39,w:18,h:2.8,paint:0xb51029},
+      {text:'NEW WORLD',x:36.25,y:6.8,z:-5,w:15,h:2.4,yaw:Math.PI/2,paint:0xb51029}
+    ]},
 ];
 // Hutt Road, OSM ways 269480146, 397042066, 328246306 and 792147444.
 // Origins follow the mapped outlines. Blocks refer to the older city pack.
@@ -1288,11 +1374,103 @@ function wellingtonBMW(add,box){
 }
 // Keep the showroom floor level. Outside, sample the road-adjusted ground
 // once per metre and use the same triangles for asphalt, paint and tyres.
-function wellingtonDealerYard(store,sample){
+function wellingtonDealerLot(strip){
+  strip(-23.7,24.8,21.3,26.3,0xa6a7a4);
+  for(let z=-21;z<22;z++){
+    const right=41+.09*z;
+    strip(z<1?21:24.8,right,z,z+1,0x686b6c);
+  }
+  for(const [x,z,count] of WELLINGTON_DEALER_ROWS){
+    for(let i=0;i<=count;i++){
+      const at=z+(.5-i)*WELLINGTON_BAY_WIDTH;
+      strip(x-2.55,x+2.55,at-.043,at+.043,0xf1f0ec,.013);
+    }
+  }
+}
+// Register the actual asphalt triangles (excluding raised paint). Work in
+// metres relative to the store to preserve precision on the national map.
+function wellingtonLotBed(store,parts){
+  const c=Math.cos(store.rotation.y),s=Math.sin(store.rotation.y);
+  const {x:ox,y:oy,z:oz}=store.position;
+  const bins=new Map(),bin=4;
+  let left=Infinity,right=-Infinity,near=Infinity,far=-Infinity;
+  function visit(tri,fn){
+    const [a,b,d]=tri;
+    const endX=Math.floor(Math.max(a.x,b.x,d.x)/bin),endZ=Math.floor(Math.max(a.z,b.z,d.z)/bin);
+    for(let x=Math.floor(Math.min(a.x,b.x,d.x)/bin);x<=endX;x++)
+      for(let z=Math.floor(Math.min(a.z,b.z,d.z)/bin);z<=endZ;z++)fn(x+z*1024);
+  }
+  for(const geo of parts){
+    const p=geo.attributes.position.array;
+    for(let i=0;i<p.length;i+=9){
+      const tri=[];
+      for(let j=i;j<i+9;j+=3){
+        const x=c*p[j]+s*p[j+2],z=c*p[j+2]-s*p[j];
+        left=Math.min(left,x);right=Math.max(right,x);near=Math.min(near,z);far=Math.max(far,z);
+        tri.push({x,y:oy+p[j+1],z});
+      }
+      visit(tri,key=>{
+        if(!bins.has(key))bins.set(key,[]);
+        bins.get(key).push(tri);
+      });
+    }
+  }
+  // On each overlap the difference of the two planes is linear, so its
+  // maximum occurs at a clipped polygon vertex, including edge crossings.
+  function clearance(a,b,d,poly){
+    for(const [u,v] of [[a,b],[b,d],[d,a]]){
+      const side=p=>(v.z-u.z)*(p.x-u.x)-(v.x-u.x)*(p.z-u.z);
+      const out=[];
+      let prev=poly[poly.length-1],f=side(prev);
+      for(const p of poly){
+        const g=side(p);
+        if((f<0)!==(g<0)){
+          const t=f/(f-g);
+          out.push({x:prev.x+t*(p.x-prev.x),y:prev.y+t*(p.y-prev.y),z:prev.z+t*(p.z-prev.z)});
+        }
+        if(g>=0)out.push(p);
+        prev=p;f=g;
+      }
+      if(!out.length)return 0;
+      poly=out;
+    }
+    const dx=b.x-a.x,dz=b.z-a.z,ex=d.x-a.x,ez=d.z-a.z,det=dx*ez-dz*ex;
+    const sx=((b.y-a.y)*ez-(d.y-a.y)*dz)/det,sz=((d.y-a.y)*dx-(b.y-a.y)*ex)/det;
+    let drop=0;
+    for(const p of poly)drop=Math.max(drop,a.y+sx*(p.x-a.x)+sz*(p.z-a.z)-p.y+.025);
+    return drop;
+  }
+  return function recess(x0,z0,size,pos,idx){
+    const x=x0-ox,z=z0-oz;
+    if(x>right||x+size<left||z>far||z+size<near)return;
+    const target=pos.slice();
+    const point=i=>({x:x+pos[i*3],y:pos[i*3+1],z:z+pos[i*3+2]});
+    for(let i=0;i<idx.length;i+=3){
+      const a=point(idx[i]),b=point(idx[i+1]),d=point(idx[i+2]);
+      if(Math.max(a.x,b.x,d.x)<left||Math.min(a.x,b.x,d.x)>right||
+         Math.max(a.z,b.z,d.z)<near||Math.min(a.z,b.z,d.z)>far)continue;
+      const det=(b.x-a.x)*(d.z-a.z)-(d.x-a.x)*(b.z-a.z);
+      if(Math.abs(det)<1e-9)continue;
+      let drop=0;
+      visit([a,b,d],key=>{
+        for(const tri of bins.get(key)||[])drop=Math.max(drop,
+          det<0?clearance(a,b,d,tri):clearance(a,d,b,tri));
+      });
+      for(let j=i;j<i+3;j++){
+        const k=idx[j]*3+1;
+        target[k]=Math.min(target[k],pos[k]-drop);
+      }
+    }
+    return target;
+  };
+}
+
+function wellingtonGradedLot(store,sample,name,paint,lotBeds){
+  const paving=[];
   const c=Math.cos(store.rotation.y),s=Math.sin(store.rotation.y);
   const origin=store.position,heights=new Map(),parts=[];
   function vertex(x,z){
-    const key=z*100+x;
+    const key=x+","+z;
     if(!heights.has(key))heights.set(key,
       sample(origin.x+c*x+s*z,origin.z-s*x+c*z)-origin.y+.012);
     return heights.get(key);
@@ -1305,35 +1483,47 @@ function wellingtonDealerYard(store,sample){
   }
   store.yardGrade=grade;
   function strip(left,right,start,end,color,lift=0){
-    const pos=[],steps=Math.ceil(end-start);
-    for(let j=0;j<steps;j++){
-      const z=start+(end-start)*j/steps,next=start+(end-start)*(j+1)/steps;
-      const point=(x,v)=>[x,grade(x,v)+lift,v];
+    // Cut even narrow markings on the same grid diagonal as the asphalt.
+    // A fractional strip spanning the crease would otherwise bridge a dip.
+    const pos=[];
+    for(let z=start;z<end;z=Math.floor(z)+1){
+      const next=Math.min(end,Math.floor(z)+1);
       for(let x=left;x<right;x=Math.floor(x)+1){
-        const r=Math.min(right,Math.floor(x)+1);
-        const a=point(x,z),b=point(r,z),d=point(x,next),e=point(r,next);
-        pos.push(...a,...d,...b,...d,...e,...b);
+        const r=Math.min(right,Math.floor(x)+1),diag=Math.floor(x)+Math.floor(z)+1;
+        const corners=[[x,z],[x,next],[r,next],[r,z]];
+        const emit=([u,v])=>pos.push(u,grade(u,v)+lift,v);
+        if(r-x===1&&next-z===1){
+          for(const i of [0,1,3,1,2,3])emit(corners[i]);
+          continue;
+        }
+        for(const side of [-1,1]){
+          const poly=[];
+          for(let i=0;i<4;i++){
+            const a=corners[i],b=corners[(i+1)%4];
+            const f=side*(a[0]+a[1]-diag),g=side*(b[0]+b[1]-diag);
+            if(f>=0)poly.push(a);
+            if(f*g<0){
+              const t=f/(f-g);
+              poly.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);
+            }
+          }
+          for(let i=2;i<poly.length;i++){
+            emit(poly[0]);emit(poly[i-1]);emit(poly[i]);
+          }
+        }
       }
     }
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
     geo.computeVertexNormals();
+    if(!lift)paving.push(geo);
     parts.push([geo,color,xform(0,0,0)]);
   }
-  strip(-23.7,24.8,21.3,26.3,0xa6a7a4);
-  for(let z=-21;z<22;z++){
-    const right=41+.09*z;
-    strip(z<1?21:24.8,right,z,z+1,0x686b6c);
-  }
-  for(const [x,z,count] of WELLINGTON_DEALER_ROWS){
-    for(let i=0;i<=count;i++){
-      const at=z+(.5-i)*WELLINGTON_BAY_WIDTH;
-      strip(x-2.55,x+2.55,at-.043,at+.043,0xf1f0ec,.013);
-    }
-  }
+  paint(strip);
+  lotBeds?.push(wellingtonLotBed(store,paving));
   const yard=new T.Mesh(mergeGeo(parts),store.material);
   for(const [geo] of parts)geo.dispose();
-  yard.name='Hutt Road forecourt';
+  yard.name=name;
   yard.receiveShadow=true;
   store.add(yard);
 }
@@ -1480,8 +1670,14 @@ function buildWellingtonLandmarks(options){
     mesh.position.set(point.x,terrain,point.z);
     mesh.rotation.y=yaw;
     mesh.castShadow=mesh.receiveShadow=true;
+    if(typeof document!=='undefined'){
+      for(const sign of landmark.signs||[])wellingtonShopSign(mesh,sign);
+    }
+    if(landmark.lot){
+      const {name,paint}=landmark.lot;
+      wellingtonGradedLot(mesh,options.yardSurface??options.terrain??(()=>terrain),name,paint,options.lotBeds);
+    }
     if(landmark.model===wellingtonBMW){
-      wellingtonDealerYard(mesh,options.yardSurface??options.terrain??(()=>terrain));
       if(typeof document!=='undefined')wellingtonDealerSigns(mesh);
       if(options.displayModels)wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel);
     }

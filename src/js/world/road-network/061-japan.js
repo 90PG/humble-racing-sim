@@ -3029,11 +3029,12 @@ function makeNationWorld(cfg){
         mesh.castShadow=mesh.receiveShadow=true;
         root.add(mesh);
       }
+      const lotBeds=game.track.lotBeds=[];
       const cityOverlays=new Set((N.currentBuilt?.map.overlayLandmarks||[]).map(item=>item.overlay));
       for(const overlay of cityOverlays){
         overlay.api.buildLandmarks({
           root,campus:overlay.config.campus,shops:overlay.config.shops,displayModels:game.car?.models,
-          landmarkTerrain,
+          landmarkTerrain,lotBeds,
           yardSurface(x,z){
             // cityGroundHeight cuts the terrain below the pavement. Restore
             // the driving surface at the crossover, fading into the verge.

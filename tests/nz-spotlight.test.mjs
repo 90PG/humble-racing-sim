@@ -125,3 +125,65 @@ test('Continental Cars displays stock BMW and MINI models clear of the entrance 
     assert.ok(boxes.slice(i+1).every(other=>!b.intersectsBox(other)));
   }
 });
+
+test('New World replaces the supermarket and its Chaffers lot follows the street grade',()=>{
+  const root=new T.Group(),terrain=(x,z)=>4+.02*x-.01*z;
+  build({root,shops,terrain});
+  const store=root.getObjectByName('New World Wellington City');
+  const blocks=JSON.parse(gunzipSync(read('data/wellington.gz'))).buildings;
+  assert.ok(blocks.some(([x,z,w,d])=>x===store.position.x&&z===store.position.z&&w===73&&d===73));
+  const lot=store.getObjectByName('Chaffers car park');
+  const attr=lot.geometry.attributes.position;
+  for(let i=0;i<attr.count;i+=13){
+    const p=lot.localToWorld(new T.Vector3().fromBufferAttribute(attr,i));
+    const lift=p.y-terrain(p.x,p.z);
+    assert.ok(lift>0&&lift<.04);
+  }
+  assert.ok(store.getWorldDirection(new T.Vector3()).dot(new T.Vector3(-.84,0,-.54))>.99);
+});
+
+test('parking pavement overrides protruding terrain without moving driving heights',()=>{
+  const root=new T.Group(),lotBeds=[];
+  build({root,shops,lotBeds,terrain:()=>3,toWorld:(x,z)=>({x:x+165000,z:z-22000,yaw:.03})});
+  assert.equal(lotBeds.length,2);
+  for(const [name,u,v] of [['Hutt Road forecourt',32,0],['Chaffers car park',10,55]]){
+    const lot=root.getObjectByName(name),p=lot.localToWorld(new T.Vector3(u,0,v));
+    const vertices=new Float32Array([0,3.32,0,0,3.15,2.5,2.5,3.09,0,2.5,3.2,2.5,90,4,90,91,4,90,90,4,91]);
+    let visible=vertices;
+    for(const recess of lotBeds){
+      assert.equal(recess(0,0,160,vertices,[]),undefined);
+      visible=recess(p.x-1,p.z-1,160,visible,[0,1,2,2,1,3,4,5,6])??visible;
+    }
+    assert.ok(vertices[1]>3.31);
+    for(const k of [1,4,7,10])assert.ok(visible[k]<3, name);
+    assert.deepEqual(visible.slice(12),vertices.slice(12));
+  }
+});
+
+test('declared lots cover the lobby and keep paint on the same sloping triangles',()=>{
+  const root=new T.Group(),lotBeds=[];
+  const lots=shops.filter(s=>s.lot);
+  build({root,shops:lots,lotBeds,terrain:()=>3,
+    yardSurface:(x,z)=>3+.17*Math.sin(x*1.6)*Math.cos(z*1.3)});
+  assert.equal(lotBeds.length,lots.length);
+  for(const {n,lot} of lots){
+    const store=root.getObjectByName(n),yard=store.getObjectByName(lot.name);
+    const p=yard.geometry.attributes.position;
+    let painted=0;
+    for(let i=0;i<p.count;i+=3){
+      const center=new T.Vector3();
+      for(let j=0;j<3;j++)center.add(new T.Vector3().fromBufferAttribute(p,i+j));
+      center.divideScalar(3);
+      const lift=center.y-store.yardGrade(center.x,center.z);
+      if(Math.abs(lift)<1e-5)continue;
+      assert.ok(lift>.0129&&lift<.0181,n+' '+lift);
+      painted++;
+    }
+    assert.ok(painted>0);
+  }
+  const yard=root.getObjectByName('Chaffers car park');
+  for(const [x,z] of [[-25,36.8],[-22,38],[-12,35.8],[34,35]]){
+    const ray=new T.Raycaster(yard.localToWorld(new T.Vector3(x,5,z)),new T.Vector3(0,-1,0));
+    assert.ok(ray.intersectObject(yard).length,'uncovered entrance '+[x,z]);
+  }
+});
