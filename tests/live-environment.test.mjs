@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSkyClock} from '../src/js/application/weather/sky-clock.mjs';
 import {updateConditions} from '../src/js/application/weather/conditions.mjs';
-import {solarPosition,skyPosition,readWeather,createFeeds,createWeatherSampler,eventEffect,roadReports} from '../src/js/infrastructure/live-environment.mjs';
+import {solarPosition,skyPosition,readWeather,createFeeds,createWeatherSampler,eventEffect,roadReports,zonedMs,zonedParts,solarDay} from '../src/js/infrastructure/live-environment.mjs';
 import {playerRoadCost} from '../src/js/world/road-network/player-route.mjs';
 import {trafficEdge} from '../src/js/world/road-network/traffic-route.mjs';
 import {resolveSettings} from '../src/js/application/settings.mjs';
@@ -79,6 +79,71 @@ test('switching to live, teleporting and resuming after a pause smoothly reach t
     const target=skyPosition(ms+7000,lat,lon);
     assert.ok(gap(target.sun,prev.sun)<1e-9&&gap(target.moon,prev.moon)<1e-9);
   }
+});
+
+test('wall clock in a zone converts to the exact instant across the dateline and DST',()=>{
+  // 新西兰 UTC+12/+13 正好在 ±12 h 歧义点上：按完整日期时间求差，不能差一天。
+  assert.equal(zonedMs('2026-06-14T12:30','Pacific/Auckland'),Date.parse('2026-06-14T00:30Z'));
+  assert.equal(zonedMs('2026-12-14T12:30','Pacific/Auckland'),Date.parse('2026-12-13T23:30Z'));
+  assert.equal(zonedMs('2026-12-14T09:15:30','Pacific/Auckland'),Date.parse('2026-12-13T20:15:30Z'));
+  assert.equal(zonedMs('2026-06-14T12:30','Asia/Tokyo'),Date.parse('2026-06-14T03:30Z'));
+  assert.equal(zonedMs('2026-06-14T12:30','Asia/Shanghai'),Date.parse('2026-06-14T04:30Z'));
+  for(const zone of ['Pacific/Auckland','Asia/Tokyo','Asia/Shanghai'])
+    for(const ms of [Date.parse('2026-06-14T12:30Z'),Date.parse('2026-12-14T09:15:30Z'),Date.parse('2026-09-26T14:02Z')]){
+      const {date,time}=zonedParts(ms,zone);
+      assert.equal(zonedMs(date+'T'+time,zone),ms,zone+' '+date+'T'+time);
+    }
+  // 2026-09-27 02:00→03:00 新西兰进入夏令时：切换前一分钟与后一小时都换算正确
+  assert.equal(zonedMs('2026-09-27T01:59','Pacific/Auckland'),Date.parse('2026-09-26T13:59Z'));
+  assert.equal(zonedMs('2026-09-27T03:30','Pacific/Auckland'),Date.parse('2026-09-26T14:30Z'));
+});
+
+test('a typed date and time holds the sky at that instant, with sunrise and sunset for that date',()=>{
+  const start=Date.parse('2026-12-14T12:30Z'),lat=-41.29,lon=174.78,tick=createSkyClock(start);
+  tick(0,start,'day',lat,lon);
+  // 几个月后的另一个日期：直接落位，太阳不会扫过中间的每一天
+  const solstice=zonedMs('2026-06-21T07:30','Pacific/Auckland');
+  const sky=tick(1/60,start,'custom',lat,lon,solstice);
+  const target=skyPosition(solstice,lat,lon);
+  assert.ok(gap(target.sun,sky.sun)<1e-9&&gap(target.moon,sky.moon)<1e-9);
+  assert.equal(sky.instant,solstice);
+  assert.equal(Math.floor(sky.hour),7);
+  const day=solarDay(solstice,lat,lon);
+  assert.ok(sky.rise>6&&sky.rise<9&&sky.set>16&&sky.set<19,'winter sunrise/sunset ' + sky.rise + ' ' + sky.set);
+  assert.ok(Math.abs(sky.rise-day.rise)<1e-9&&Math.abs(sky.set-day.set)<1e-9);
+  // 锁定不走：每帧都停在同一时刻
+  const held=tick(1/60,start+16000,'custom',lat,lon,solstice);
+  assert.equal(held.instant,solstice);
+  assert.ok(gap(held.sun,sky.sun)<1e-12&&gap(held.moon,sky.moon)<1e-12);
+  // 同一模式下改时间：输入即落位——逐字输入或滚动选择器时每一步立即生效，不做过渡
+  const evening=zonedMs('2026-06-21T17:45','Pacific/Auckland'),dusk=skyPosition(evening,lat,lon);
+  const next=tick(1/60,start+20000,'custom',lat,lon,evening);
+  assert.ok(gap(dusk.sun,next.sun)<1e-9&&gap(dusk.moon,next.moon)<1e-9);
+  assert.equal(next.instant,evening);
+  // 几个月后回到"白天"（起始日正午）：跨日期同样直接落位
+  const back=tick(1/60,start+21000,'day',lat,lon);
+  assert.equal(Math.floor(back.hour),12);
+  const noon=skyPosition(back.instant,lat,lon);
+  assert.ok(gap(noon.sun,back.sun)<1e-9&&gap(noon.moon,back.moon)<1e-9);
+});
+
+test('a held frame lands the sky directly, with no sweep',()=>{
+  const start=Date.parse('2026-12-14T12:30Z'),lat=-41.29,lon=174.78,tick=createSkyClock(start);
+  tick(0,start,'day',lat,lon);
+  // 暂停的摄影取景器（dt 0）：同一天内切到傍晚，立即到位
+  const evening=zonedMs('2026-12-14T20:00','Pacific/Auckland'),target=skyPosition(evening,lat,lon);
+  const held=tick(0,start,'custom',lat,lon,evening);
+  assert.ok(gap(target.sun,held.sun)<1e-9&&gap(target.moon,held.moon)<1e-9);
+  assert.equal(held.instant,evening);
+  // 正在扫掠半途遇到静止帧：同样直接落到目标，之后恢复走帧也不会跳回中段
+  let prev=held;
+  for(let i=0;i<60;i++)prev=tick(1/60,start+2000+i*1000/60,'night',lat,lon);
+  const nightTarget=skyPosition(prev.instant,lat,lon);
+  assert.ok(gap(nightTarget.sun,prev.sun)>1e-4,'the sweep should still be under way');
+  const snapped=tick(0,start+4000,'night',lat,lon);
+  assert.ok(gap(nightTarget.sun,snapped.sun)<1e-9&&gap(nightTarget.moon,snapped.moon)<1e-9);
+  const after=tick(1/60,start+4100,'night',lat,lon);
+  assert.ok(gap(nightTarget.sun,after.sun)<1e-9&&gap(nightTarget.moon,after.moon)<1e-9);
 });
 
 test('weather converts interval precipitation and wind, rejects stale observations',()=>{

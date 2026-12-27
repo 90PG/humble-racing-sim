@@ -61,6 +61,42 @@ test('time change during a transition starts at current value and skips old serv
   assert.equal(state.sample(2700).hour,8);
   assert.equal(state.schedule({version:2,start:2800,config:turn}),false);
 });
+test('a pinned instant lands directly with its own sunrise and sunset, and presets blend away from it',()=>{
+  // 2026-06-21 07:30 NZST: a winter morning, months after the room date
+  const solstice=Date.UTC(2026,5,20,19,30),evening=Date.UTC(2026,5,21,5,45);
+  const initial=fixed();
+  const state=api.roadClimate(initial,base);
+  const target=api.fixedEnvironment({...base,time:'custom',timeAt:solstice},epoch,anchor,2);
+  assert.equal(target.utc,solstice);
+  assert.equal(Math.floor(target.hour),7);
+  assert.ok(target.sky.set<17&&target.sky.rise>7,'winter sun '+target.sky.rise+' '+target.sky.set);
+  state.schedule({version:2,start:180,config:{...base,time:'custom',timeAt:solstice}});
+  assert.equal(state.sample(179).utc,initial.utc);
+  const pinned=state.sample(180);
+  assert.equal(pinned.utc,solstice);
+  assert.equal(pinned.time,'custom');
+  assert.equal(pinned.version,2);
+  assert.equal(pinned.hour,target.hour);
+  assert.equal(pinned.sky.rise,target.sky.rise);
+  assert.equal(pinned.sky.set,target.sky.set);
+  assert.deepEqual(pinned.sky,target.sky);
+  assert.equal(pinned.serviceUtc,solstice,'a fixed sun does not freeze departures');
+  const late=api.roadClimate(initial,base);
+  assert.equal(late.restore(structuredClone(state.save())),true);
+  for(const tick of [400,900])assert.deepEqual(late.sample(tick),state.sample(tick));
+  // Another instant while pinned lands directly too
+  state.schedule({version:3,start:900,config:{...base,time:'custom',timeAt:evening}});
+  assert.equal(state.sample(900).utc,evening);
+  assert.equal(Math.floor(state.sample(1500).hour),17);
+  // Back to a preset: the sun travels from the pinned instant over thirty seconds
+  state.schedule({version:4,start:1500,config:base});
+  const first=state.sample(1500);
+  assert.equal(first.utc,evening);
+  assert.equal(first.time,'morning');
+  assert.ok(state.sample(2400).utc>evening&&state.sample(2400).utc<initial.utc);
+  assert.equal(state.sample(3300).utc,initial.utc);
+  assert.equal(state.sample(3300).hour,8);
+});
 test('only the active road host schedules a validated change, relay assigns version and advance notice',async t=>{
   const open=await localRelay(t),h=await open(),b=await open();
   const {code}=await h.ask({...road,t:'create'},'created');
@@ -89,4 +125,27 @@ test('a cycle fits the 20 minute setting and a later traffic edit cannot restart
   assert.equal(state.sample(1920).rain,.5);
   assert.equal(state.sample(72120).hour,12);
   assert.equal(state.sample(72120).serviceHour,36);
+});
+
+test('only the host pins the room time, and the relay carries the exact instant to everyone',async t=>{
+  const open=await localRelay(t),h=await open(),b=await open();
+  const {code}=await h.ask({...road,t:'create'},'created');
+  await b.ask({...road,t:'join',code},'joined');
+  for(const p of [h,b])p.send({t:'ready',version:2,build:road.build,ready:true});
+  await h.get('members',m=>m.list.length===2&&m.list.every(a=>a.ready));
+  const {round}=await h.ask({t:'prepare',version:2},'prepare');
+  for(const p of [h,b])p.send({t:'loaded',version:2,round,build:road.build});
+  await h.get('start');
+  const solstice=Date.UTC(2026,5,20,19,30);
+  const pin={t:'environment',version:2,round,tick:75,config:{time:'custom',timeAt:solstice}};
+  assert.equal((await b.ask(pin,'err')).reason,'host');
+  for(const config of [{time:'custom'},{time:'custom',timeAt:solstice+.5},{timeAt:solstice}])
+    assert.equal((await h.ask({...pin,config},'err')).reason,'config');
+  const change=await h.ask(pin,'environment');
+  assert.equal(change.start,255);
+  assert.equal(change.version,3);
+  assert.deepEqual(change.config,{time:'custom',timeAt:solstice,weather:'dry',traffic:'auto',meeting:'lambton'});
+  assert.deepEqual(await b.get('environment'),change);
+  const preset=await h.ask({...pin,version:3,config:{time:'night'}},'environment');
+  assert.equal('timeAt' in preset.config,false);
 });

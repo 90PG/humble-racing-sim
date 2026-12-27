@@ -32,10 +32,13 @@ function netRoomCommand(type,fields={}){
 }
 function netLocalOptions(road){
   const weather=(['dry','wet','cloudy','rain'].includes(settings.weather)||road&&settings.weather==='live')?settings.weather:'dry';
-  const time=(['day','night','dusk','dawn'].includes(settings.daylight)||road&&['live','cycle'].includes(settings.daylight))?settings.daylight:
+  // 房主设置里的"指定时刻"原样带进房间：房间的时段由房主决定。
+  const time=settings.daylight==='custom'&&Number.isFinite(settings.daylightAt)?'custom':
+    ['day','night','dusk','dawn'].includes(settings.daylight)||road&&['live','cycle'].includes(settings.daylight)?settings.daylight:
     road&&settings.traffic==='live'?'live':'day';
-  return road?{time,weather,traffic:settings.traffic==='live'?'auto':settings.traffic||'auto',meeting:'lambton'}
-    :{time,weather,ai:settings.raceOpp||0,laps:settings.raceLaps||3,skill:settings.raceSkill||'amateur'};
+  const timeAt=time==='custom'?{timeAt:Math.round(settings.daylightAt)}:{};
+  return road?{time,...timeAt,weather,traffic:settings.traffic==='live'?'auto':settings.traffic||'auto',meeting:'lambton'}
+    :{time,...timeAt,weather,ai:settings.raceOpp||0,laps:settings.raceLaps||3,skill:settings.raceSkill||'amateur'};
 }
 function netV2Start(){
   if(!net.members.length||!net.members.every(p=>p.ready&&!p.away)||net.pendingStart)return;
@@ -241,6 +244,7 @@ function netTeardown(){
 function netMsg(m){
   if(m.room&&m.t!=='inspection'&&m.version<net.version)return;
   if(m.room?.handover===1&&m.t!=='inspection'&&m.room.hostTerm<(net.roomV2?.hostTerm??0))return;
+  const was=net.config; // 时段/天气改没改，要和确认前的房间配置比
   netApplyLobby(m);
   switch(m.t){
     case 'hostSave':roadReceiveStandby(m);break;
@@ -358,7 +362,13 @@ function netMsg(m){
         if(w.climate.schedule(m)){
           w.sendBase=true;
           roadMenuState(net.hostPaused);
-          game.race.message(t('net.changeNotice',{condition:roomWeatherLabel(m.config.weather)}),3);
+          // 行驶路径没有 syncSettings：时段高亮与指定时刻框跟着确认值刷新
+          syncChoice('daylight',lightMode());
+          syncDaylightCustom();
+          // 只改了时段（天气模式照旧，含改到另一个指定时刻）：预告的是时刻切换，不是天气
+          const timeOnly=(m.config.time!==was?.time||m.config.time==='custom'&&m.config.timeAt!==was?.timeAt)&&
+            m.config.weather===was?.weather;
+          game.race.message(t(timeOnly?'net.changeTime':'net.changeNotice',{condition:roomWeatherLabel(m.config.weather)}),3);
         }
       }
       break;

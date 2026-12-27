@@ -41,7 +41,7 @@ function roomRules(host,road){
     (host&&net.state==='lobby'&&!net.recovering?'':' disabled')+'>'+roomOptions(values,cfg[k],label)+'</select></label>';
   const meetings={lambton:'Lambton Quay',hutt:'Lower Hutt',porirua:'Porirua',carterton:'Carterton'};
   return '<div class="row net-rules">'+
-    field('time','view.daylight',road?roadTimes:['dawn','morning','day','dusk','night'],roomTimeLabel)+
+    field('time','view.daylight',roomTimes(road),roomTimeLabel)+
     field('weather','view.weather',road?roadWeatherModes:['dry','cloudy','wet','rain'],roomWeatherLabel)+
     (road?field('meeting','net.meeting',Object.keys(meetings),v=>meetings[v])+
       field('traffic','view.traffic',['auto','off','light','normal','busy'],v=>t((['auto','off'].includes(v)?'common.':'view.traffic.')+v)):
@@ -102,7 +102,7 @@ function roomLobbyChange(target){
   const value=typeof net.config[k]==='number'?Number(target.value):target.value;
   target.value=String(net.config[k]);
   net.err='';
-  netRoomCommand('roomConfig',{config:{[k]:value}});
+  netRoomCommand('roomConfig',{config:k==='time'?roomTimePick(value):{[k]:value}});
 }
 function roomLobbyClick(action,button){
   if(!net.roomV2)return false;
@@ -144,7 +144,8 @@ function roadMenuState(paused){
   box.onchange=e=>{
     const k=e.target.dataset.roadField;
     if(!host||!k)return;
-    netRoomCommand('environment',{tick:w.clock.tick,config:{[k]:e.target.value}});
+    const value=typeof net.config[k]==='number'?Number(e.target.value):e.target.value;
+    netRoomCommand('environment',{tick:w.clock.tick,config:k==='time'?roomTimePick(value):{[k]:value}});
     e.target.value=net.config[k];
   };
   box.onclick=e=>{
@@ -164,7 +165,20 @@ function roadMenuState(paused){
 const roadWeatherModes=['dry','cloudy','wet','rain','auto','live'];
 function roomWeatherLabel(v){return t(v==='live'?'weatherMode.live':'view.wx.'+v)}
 const roadTimes=['dawn','morning','day','dusk','late','night','cycle','live'];
+// "指定"（房主钉住一个精确时刻）始终可选；选中即钉在当前时刻，之后可用日期/时间框微调
+function roomTimes(road){
+  const list=road?roadTimes:['dawn','morning','day','dusk','night'];
+  return [...list,'custom'];
+}
+// 从下拉里选"指定"：把房间钉在当前时刻（与设置面板"指定"按钮同一起点）
+function roomTimePick(value){
+  return value==='custom'?{time:'custom',timeAt:Math.round(net.environment?.utc??Date.now())}:{time:value};
+}
 function roomTimeLabel(v){
+  if(v==='custom'){
+    const at=net.config?.timeAt;
+    return t('view.dl.custom')+(Number.isFinite(at)?' '+RallyRuntime.zonedParts(at,net.environment?.zone??'Pacific/Auckland').time.slice(0,5):'');
+  }
   if(v==='late')return '22:00';
   if(v==='live')return t('view.live');
   if(v==='morning')return t('net.morning');
@@ -192,7 +206,7 @@ function roadClimatePanel(host){
   const field=(k,label,values,display)=>'<label>'+t(label)+' <select data-road-field="'+k+'"'+
     (host?'':' disabled')+'>'+roomOptions(values,net.config[k],display)+'</select></label>';
   return '<span id="road-climate-now">'+netEsc(roadClimateText())+'</span>'+
-    field('time','view.daylight',roadTimes,roomTimeLabel)+
+    field('time','view.daylight',roomTimes(true),roomTimeLabel)+
     field('weather','view.weather',roadWeatherModes,roomWeatherLabel)+
     field('traffic','view.traffic',['auto','off','light','normal','busy'],v=>t((['auto','off'].includes(v)?'common.':'view.traffic.')+v));
 }

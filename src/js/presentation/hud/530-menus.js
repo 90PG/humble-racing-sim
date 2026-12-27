@@ -344,6 +344,24 @@ function toggleRsDrift(){
   syncSettings();
   game.race.message(t(game.car.rsDrift?'toast.rsDrift.on':'toast.rsDrift.off'),2);
 }
+// "指定时刻"输入行：仅 custom 模式显示；两框显示 settings.daylightAt 在赛段时区的墙钟。
+// 只在值不同时写回，输入过程中不会把光标重置。
+function syncDaylightCustom(){
+  const row=$('daylight-custom-row');
+  if(!row)return;
+  const on=lightMode()==='custom';
+  row.classList.toggle('hidden',!on);
+  // 联机房间里的时段由房主决定：只有房主能动这两框
+  row.querySelectorAll('input').forEach(i=>i.disabled=!!net.environment&&!roomTimeControl());
+  if(!on)return;
+  const zone=stageTimeZone();
+  // 房间里显示中继已确认的指定时刻
+  const at=net.environment?(net.config?.timeAt??net.environment.utc):settings.daylightAt;
+  const {date,time}=RallyRuntime.zonedParts(at??Date.now(),zone);
+  const fill=(id,value)=>{const i=$(id);if(i.value!==value)i.value=value};
+  fill('daylight-date',date);fill('daylight-time',time);
+  $('daylight-zone').textContent=t('view.dl.zone',{zone});
+}
 function syncSettings(){
   syncPopupButton();
   syncRoofButton();
@@ -374,9 +392,14 @@ function syncSettings(){
   });
   syncChoice('quality',settings.quality);
   syncChoice('lang',settings.lang);
-  document.querySelectorAll('[data-climate],[data-daylight],[data-traffic],[data-action="environment-auto"]').forEach(b=>b.disabled=!!net.environment);
+  // 房间里天气/车流仍归房间面板；时段这一排房主可用（"自动"没有房间对应项，照旧禁用）
+  const roomHost=!!roomTimeControl();
+  document.querySelectorAll('[data-climate],[data-daylight],[data-traffic],[data-action="environment-auto"]').forEach(b=>{
+    b.disabled=!!net.environment&&!(roomHost&&b.dataset.daylight&&b.dataset.daylight!=='auto');
+  });
   syncChoice('climate',weatherMode());
   syncChoice('daylight',lightMode());
+  syncDaylightCustom();
   syncChoice('mute',settings.muted?'1':'0');
   syncChoice('car',settings.car);
   const cycling=CAR_SPECS[settings.car]?.bicycle;

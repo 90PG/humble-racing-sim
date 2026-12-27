@@ -467,7 +467,8 @@ function bindUI(){
       saveSettings();syncSettings();return;
     }
     if(b.dataset.lang!==undefined){setLanguage(b.dataset.lang);return}
-    if(net.environment&&(climate||b.dataset.daylight||b.dataset.traffic||action==='environment-auto'))return;
+    if(net.environment&&!(b.dataset.daylight&&b.dataset.daylight!=='auto'&&roomTimeControl())&&
+      (climate||b.dataset.daylight||b.dataset.traffic||action==='environment-auto'))return;
     if(b.dataset.traffic&&Object.hasOwn(RallyRuntime.trafficCounts,b.dataset.traffic)){
       settings.traffic=b.dataset.traffic;
       if(settings.traffic==='off')clearTraffic();
@@ -524,6 +525,12 @@ function bindUI(){
   });
   $('fov').addEventListener('input',e=>{
     settings.fov=+e.target.value;$('fov-out').textContent=settings.fov+'°';saveSettings();
+  });
+  // 指定时刻：两框都有完整值才生效（另一框留空时沿用上次值，不打断输入）；
+  // 换算后若墙钟被规范化（夏令时空档），syncSettings 会以实际落点回填两框。
+  for(const id of ['daylight-date','daylight-time'])$(id).addEventListener('input',()=>{
+    const {value:date}=$('daylight-date'),{value:time}=$('daylight-time');
+    if(date&&time)setDaylightInstant(date,time);
   });
 // 鼠标拖拽 / 触摸屏滑动自由环绕视角（双击回正）
 const cv=$('view');

@@ -14,10 +14,11 @@
   <div class="photo-dock" id="photo-dock">
     <div class="photo-line">
       <div class="photo-modes">
-        <button data-shot="car" data-i18n="photo.car"></button>
-        <button data-shot="plane" data-i18n="photo.plane"></button>
-        <button data-shot="free" data-i18n="photo.free"></button>
+        <button data-shot="car"><span data-i18n="photo.car"></span><kbd>1</kbd></button>
+        <button data-shot="plane"><span data-i18n="photo.plane"></span><kbd>2</kbd></button>
+        <button data-shot="free"><span data-i18n="photo.free"></span><kbd>3</kbd></button>
       </div>
+      <button id="photo-drive" aria-pressed="false"><span data-i18n="photo.drive"></span><kbd>P</kbd></button>
       <select id="photo-ratio" data-i18n-aria="photo.frame">
         <option value="0" data-i18n="photo.full"></option><option value="1.777777778">16:9</option>
         <option value="1.5">3:2</option><option value="1">1:1</option><option value="0.8">4:5</option>
@@ -26,6 +27,7 @@
         <option value="0" data-i18n="photo.normal"></option><option value="1" data-i18n="photo.warm"></option>
         <option value="2" data-i18n="photo.cool"></option><option value="3" data-i18n="photo.mono"></option>
       </select>
+      <button id="photo-invert" aria-pressed="false" data-i18n-title="photo.invert.tip"><span data-i18n="photo.invert"></span></button>
       <button id="photo-reset"><span data-i18n="photo.reset"></span><kbd>R</kbd></button>
       <button id="photo-expand" data-i18n="photo.settings" aria-controls="photo-sliders" aria-expanded="false"></button>
     </div>
@@ -34,6 +36,23 @@
       <label class="menu-range"><span data-i18n="photo.ev"></span><output id="photo-ev-out"></output><input id="photo-ev" type="range" min="-3" max="3" step=".1"></label>
       <label class="menu-range"><span data-i18n="photo.roll"></span><output id="photo-roll-out"></output><input id="photo-roll" type="range" min="-45" max="45" step="1"></label>
       <label class="menu-range"><span data-i18n="photo.blur"></span><output id="photo-blur-out"></output><input id="photo-blur" type="range" min="0" max="100" step="1"></label>
+      <section id="photo-sky" aria-labelledby="photo-sky-title">
+        <div class="photo-sky-head">
+          <span id="photo-sky-title" data-i18n="photo.sky"></span>
+          <output id="photo-sky-out"></output>
+          <small id="photo-sky-zone"></small>
+          <button id="photo-sky-restore" data-i18n="photo.sky.restore" data-i18n-title="photo.sky.restore.title"></button>
+        </div>
+        <div class="daylight-pick">
+          <input id="photo-sky-date" type="date" data-i18n-aria="photo.sky.date">
+          <input id="photo-sky-time" type="time" step="60" data-i18n-aria="photo.sky.time">
+          <div class="photo-sky-chips" role="group" aria-labelledby="photo-sky-title">
+            <button data-sky="rise" data-i18n="photo.sky.rise"></button><button data-sky="noon" data-i18n="photo.sky.noon"></button>
+            <button data-sky="set" data-i18n="photo.sky.set"></button><button data-sky="midnight" data-i18n="photo.sky.midnight"></button>
+          </div>
+        </div>
+        <label class="menu-range photo-sky-scrub"><span data-i18n="photo.sky.scrub"></span><output id="photo-sky-minute-out"></output><input id="photo-sky-minute" type="range" min="0" max="1439" step="1" data-i18n-aria="photo.sky.scrub"></label>
+      </section>
     </div>
     <p id="photo-hint" class="menu-hint"></p>
   </div>

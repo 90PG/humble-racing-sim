@@ -10,9 +10,11 @@ export function civilTime(epoch,hour,zone){
   return Math.round(ms+error*3600000);
 }
 export function fixedEnvironment(config,epoch,{lat,lon,zone},version){
-  const events=solarDay(epoch,lat,lon,zone);
+  // "custom" is an exact instant the host chose: its own date sets sunrise and sunset.
+  const stamp=config.time==='custom'?config.timeAt:epoch;
+  const events=solarDay(stamp,lat,lon,zone);
   const preset={day:12,morning:8,night:0,late:22,cycle:12,live:localHour(epoch,zone)}[config.time];
-  const utc=preset!==undefined?civilTime(epoch,preset,zone):
+  const utc=config.time==='custom'?config.timeAt:preset!==undefined?civilTime(epoch,preset,zone):
     Math.round(config.time==='dawn'?events.riseMs+1200000:events.setMs-1200000);
   const hour=localHour(utc,zone),rain=config.weather==='rain'?.5:0;
   const wet=rain?.8:config.weather==='wet'?.55:0;
@@ -54,7 +56,9 @@ function climateAt(segment,tick){
   const drying=to.wet<from.wet;
   const wetPhase=drying?clamp01((weatherSeconds-12)/125):clamp01(weatherSeconds/48);
   out.wet=mix(from.wet,to.wet,wetPhase*wetPhase*(3-2*wetPhase));
-  if(variable(to.time)||from.utc!==to.utc&&timeSeconds<30){
+  // An instant the host pinned lands directly: the room should not watch
+  // the sun drift there for half a minute. Presets keep their sweep.
+  if(variable(to.time)||to.time!=='custom'&&from.utc!==to.utc&&timeSeconds<30){
     const target=to.utc+(variable(to.time)?timeSeconds*1000*rate(to.time):0);
     const progress=clamp01(timeSeconds/30);
     out.utc=Math.round(mix(from.utc,target,progress*progress*(3-2*progress)));
@@ -86,7 +90,8 @@ export function roadClimate(initial,config){
         version<=(pending||active).to.version)return false;
       // An edit during the warning period supersedes the pending target.
       const from=climateAt(active,start);
-      const changed=from.time!==config.time;
+      // Another pinned instant is a time change too, whatever the preset name says.
+      const changed=from.time!==config.time||config.time==='custom'&&from.utc!==config.timeAt;
       const to=fixedEnvironment(config,from.epoch,from,version);
       const sameWeather=from.mode===config.weather&&!observation;
       if(sameWeather){

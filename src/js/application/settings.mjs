@@ -35,7 +35,7 @@ export const CAR_COLOR_RE=/^#[0-9a-f]{6}$/i;
 export const CAR_RENAME={'gt':'c6z06','f458':'f458speciale','rally':'a3rally','i6':'e90','m3':'m3g80','ev':'taycan','offroad':'broncoraptor','sti':'wrxsti','compactTourer':'f45tourer'};
 const choices = {
   quality:['low','medium','high'], drive:['auto','manual'], weather:['live','auto','dry','cloudy','wet','rain'],
-  daylight:['live','auto','day','dusk','night','dawn','cycle'], raceOpp:[0,3,5,7], raceLaps:[1,2,3,5],
+  daylight:['live','auto','day','dusk','night','dawn','cycle','custom'], raceOpp:[0,3,5,7], raceLaps:[1,2,3,5],
   raceSkill:['rookie','amateur','pro'], car:CAR_ORDER, lang:['auto','zh','en'],
   traffic:['live','auto','off','light','normal','busy'], dashboard:['universal','personal'],
   plane:['sk172'], // 机型选择（477 飞行）：多机型时改从 AIR_SPECS 生成
@@ -44,7 +44,8 @@ const choices = {
 function defaults(touch){
   return {
     quality:touch?'low':'high', lang:'auto', volume:.7, fov:68, muted:true, stage:0, car:CAR_ORDER[0],
-    drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', esc:2, tc:2, abs:true, motoAid:false, speedLimiter:{}, wear:false, rumble:true,
+    drive:'auto', dashboard:'universal', weather:'auto', daylight:'auto', daylightAt:null, photoInvert:false,
+    esc:2, tc:2, abs:true, motoAid:false, speedLimiter:{}, wear:false, rumble:true,
     autoTour:false, touchSteer:1, aiKeys:true, raceOpp:0, raceLaps:3, traffic:'auto',
     environmentV1:true,
     raceSkill:'amateur', netName:t('net.defaultName'), setup:{}, carColor:{}, appearance:{}, driverVisible:{}, upgrades:{},
@@ -114,7 +115,7 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
   for(const [key,allowed] of Object.entries(choices)){
     if(allowed.includes(s[key])) d[key]=s[key];
   }
-  for(const key of ['muted','wear','autoTour','aiKeys','motoAid','rumble']){
+  for(const key of ['muted','wear','autoTour','aiKeys','motoAid','rumble','photoInvert']){
     if(typeof s[key]==='boolean') d[key]=s[key];
   }
   for(const key of ASSIST_KEYS){
@@ -128,6 +129,8 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
   if(Number.isFinite(s.volume)) d.volume=clamp(s.volume,0,1);
   if(Number.isFinite(s.fov)) d.fov=clamp(s.fov,58,85);
   if(Number.isFinite(s.touchSteer)) d.touchSteer=clamp(s.touchSteer,.8,1.2);
+  // "指定时刻"的 UTC 时刻（daylight='custom' 时生效）；无效或过期年份一律丢掉，回到从当前时刻起步
+  if(Number.isFinite(s.daylightAt)&&Math.abs(s.daylightAt)<1e14) d.daylightAt=s.daylightAt;
   if(Number.isInteger(s.stage) && s.stage>=0 && s.stage<stageCount) d.stage=s.stage;
   if(typeof s.netName==='string') d.netName=s.netName.replace(/\s+/g,' ').trim().slice(0,12)||d.netName;
   // Upgrade old saves without taking a button already assigned by the player.

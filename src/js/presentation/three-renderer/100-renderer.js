@@ -4,19 +4,54 @@
 const cityLight={night:{value:0},clock:{value:0},wet:{value:0},keyDir:new T.Vector3(),lamps:0,popupOn:false,popupTravel:0};
 cityLight.snow={value:0};
 cityLight.wind={value:new T.Vector2()};
-const lightModes=['live','auto','dawn','day','dusk','night','cycle'];
+const lightModes=['live','auto','dawn','day','dusk','night','cycle','custom'];
+const rendererRoomTimeModes=['live','dawn','day','dusk','night','cycle','custom'];
 function worldHour(){
   return net.environment?.hour??cityLight.hour??RallyRuntime.localHour(Date.now());
 }
 function lightMode(){
-  if(net.environment)return net.environment.time;
+  if(net.environment)return net.config?.time??net.environment.time;
   const mode=params.get('light');
   return lightModes.includes(mode)?mode:settings.daylight||'day';
 }
+// 联机房间的时段由房主决定：房主在设置面板里的选择经中继写进房间配置，全员跟随；客机不可改。
+// 行驶中的公路房走 environment（3 秒预告后落位），大厅里走 roomConfig。
+function roomTimeControl(){
+  if(!net.environment||net.role!=='host'||!net.roomV2||net.recovering)return null;
+  if(net.state==='racing'&&game.roadWorld?.host)return 'environment';
+  return net.state==='lobby'&&!net.pendingStart?'roomConfig':null;
+}
+function setRoomTime(time,timeAt){
+  const path=roomTimeControl(),custom=time==='custom';
+  if(!path||!rendererRoomTimeModes.includes(time)||custom&&!Number.isFinite(timeAt))return false;
+  const config=custom?{time,timeAt:Math.round(timeAt)}:{time};
+  if(path==='environment')netRoomCommand('environment',{tick:game.roadWorld.clock.tick,config});
+  else netRoomCommand('roomConfig',{config});
+  return true;
+}
 function changeLight(mode){
-  if(net.environment||!lightModes.includes(mode))return;
+  if(!lightModes.includes(mode))return;
+  if(net.environment){
+    // "指定"先把房间钉在当前时刻，日期/时间框随之出现，再由房主改成目标时刻。
+    if(mode==='custom'&&net.config?.time==='custom')return;
+    setRoomTime(mode,net.environment.utc);
+    return;
+  }
   params.delete('light');settings.daylight=mode;
+  // 第一次选"指定时刻"：从当前画面上的时刻起步（自动/循环模式下是时钟正在走的那一刻）。
+  if(mode==='custom'&&!Number.isFinite(settings.daylightAt))
+    settings.daylightAt=cityLight.instant??Date.now();
   saveSettings();syncSettings();
+}
+// 日期/时间输入框 → settings.daylightAt（按赛段时区的墙钟换算成 UTC 时刻）。
+function setDaylightInstant(date,time){
+  if(!date||!time)return false;
+  const ms=RallyRuntime.zonedMs(date+'T'+time,stageTimeZone());
+  if(!Number.isFinite(ms))return false;
+  if(net.environment)return setRoomTime('custom',ms);
+  settings.daylightAt=ms;settings.daylight='custom';params.delete('light');
+  saveSettings();syncSettings();
+  return true;
 }
 // 低束配光：压低近处亮度，保留远处中心亮区，水平线上方柔和截止。
 function makeHeadlights(){
@@ -83,9 +118,10 @@ function lightRig(dt,w){
   const {overcast,shade}=w;
   const mode=lightMode(),L=cityLight;
   L.clock.value+=dt;
-  const sky=net.environment?.sky??w.skyClock(dt,Date.now(),mode,w.lat,w.lon);
+  const sky=net.environment?.sky??w.skyClock(dt,Date.now(),mode,w.lat,w.lon,settings.daylightAt);
   L.hour=sky.hour;
-  L.sunNow=mode==='live'?sky:null;
+  L.instant=sky.instant;
+  L.sunNow=mode==='live'||mode==='custom'?sky:null;
   const {sun,moon}=sky,altitude=sun.altitude;
   const night=1-smooth((altitude+.22)/.30);
   const amber=(1-night)*(1-smooth((altitude-.04)/.43)),dawn=sun.x>0;

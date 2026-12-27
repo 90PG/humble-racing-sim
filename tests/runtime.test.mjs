@@ -127,6 +127,14 @@ test('driver visibility and separate helmet and suit paints round-trip by model'
   assert.deepEqual(reloaded.carColor.na8,{helmet:'#4488ff'});
 });
 
+test('the photo drag inversion switch stores only real booleans and survives a reload',()=>{
+  assert.equal(resolveSettings({}).photoInvert,false);
+  assert.equal(resolveSettings({photoInvert:'yes'}).photoInvert,false);
+  const saved=resolveSettings({photoInvert:true});
+  assert.equal(saved.photoInvert,true);
+  assert.equal(resolveSettings(JSON.parse(JSON.stringify(settingsForSave(saved)))).photoInvert,true);
+});
+
 test('player planner follows a replacement car and keeps opponent controls separate',()=>{
   const first={},second={},other={},state={},line={},plan={};
   let current=first,received;

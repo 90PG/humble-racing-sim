@@ -16,7 +16,7 @@ function makeInput(){
       bigMap?.padDisconnected();
       if(game.race&&!net.on&&['countdown','racing'].includes(game.race.state))game.race.pause();
     },
-    uiActive:()=>game.photo?.active||game.ferry?.active||game.replay?.active||
+    uiActive:()=>(game.photo?.active&&!game.photo.drive)||game.ferry?.active||game.replay?.active||
       (typeof overlaySurface==='function'&&!!overlaySurface()),
     addEventListener:(...args)=>addEventListener(...args),
     dispatchEvent:(...args)=>dispatchEvent(...args)});

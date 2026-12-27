@@ -104,6 +104,14 @@
 .stepper .value-input { width: 100%; height: var(--menu-small); border: 0; background: transparent; }
 input[type="range"] { display: block; width: 100%; margin: 0; accent-color: var(--menu-accent); }
 .row > input[type="range"] { min-height: var(--menu-small); }
+/* 指定时刻：日期/时间原生输入框，沿用菜单字段的边框与底色；日期选择器的图标随主题明暗 */
+.daylight-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.daylight-pick input {
+  flex: 1 1 9ch; min-width: 0; min-height: var(--menu-control); padding: 0 9px; border-radius: 0;
+  color: var(--menu-text); background: var(--menu-field); border: 1px solid #958b74;
+  font: 650 var(--menu-font)/1.25 system-ui; font-variant-numeric: tabular-nums;
+}
+.daylight-pick small { flex-basis: 100%; color: var(--menu-muted); font-size: 12px; }
 .menu-option {
   display: grid; grid-template-columns: minmax(6em,30%) 1fr 4em; align-items: center;
   min-height: var(--menu-control); gap: var(--menu-gap); padding: 0;

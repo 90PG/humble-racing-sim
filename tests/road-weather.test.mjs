@@ -75,6 +75,20 @@ test('a late response after disconnect or switching to a preset cannot enter the
     assert.deepEqual(messages,[]);
   }
 });
+test('a room pins an exact instant only together with it, and drops it once the time moves on',()=>{
+  const at=Date.UTC(2026,5,20,19,30);
+  const road=roomConfig('road',{time:'custom',timeAt:at});
+  assert.deepEqual(road,{time:'custom',timeAt:at,weather:'dry',meeting:'lambton',traffic:'auto'});
+  for(const bad of [{time:'custom'},{time:'custom',timeAt:at+.5},{time:'custom',timeAt:'2026-06-21'},
+    {time:'custom',timeAt:Date.UTC(1999,11,31)},{timeAt:at+'x'}])assert.equal(roomConfig('road',bad),null);
+  assert.equal(roomConfig('road',{timeAt:at}),null);
+  assert.equal(roomConfig('road',{weather:'rain'},road).timeAt,at);
+  assert.equal('timeAt' in roomConfig('road',{time:'day'},road),false);
+  assert.equal(roomConfig('road',{time:'custom'},roomConfig('road',{time:'day'},road)),null);
+  assert.deepEqual(roomConfig('race',{time:'custom',timeAt:at}),
+    {time:'custom',timeAt:at,weather:'dry',laps:3,skill:'amateur',ai:0});
+  assert.equal(roomConfig('race',{time:'custom',timeAt:at,meeting:'lambton'}),null);
+});
 test('dynamic weather is repeatable, real weather requires a road anchor and uses a shared transition',async()=>{
   for(const weather of ['live','auto']){
     assert.ok(roomConfig('road',{weather}));

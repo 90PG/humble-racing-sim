@@ -1,4 +1,4 @@
-export {solarPosition,skyPosition,solarDay,localHour} from './astronomy.mjs';
+export {solarPosition,skyPosition,solarDay,localHour,zonedParts,zonedMs} from './astronomy.mjs';
 const rad=Math.PI/180;
 
 const maxAge=90*60000;

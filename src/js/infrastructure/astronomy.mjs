@@ -20,6 +20,35 @@ export function localHour(ms,zone='Pacific/Auckland'){
   return clock.hour+(ms-utc*3600000)/3600000;
 }
 
+const fields=new Map();
+// Civil date and clock as the date/time inputs show them, in the stage's zone.
+export function zonedParts(ms,zone='Pacific/Auckland'){
+  let format=fields.get(zone);
+  if(!format){
+    format=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    fields.set(zone,format);
+  }
+  const parts={};
+  for(const part of format.formatToParts(ms))if(part.type!=='literal')parts[part.type]=part.value;
+  return {date:parts.year+'-'+parts.month+'-'+parts.day,time:parts.hour+':'+parts.minute+':'+parts.second};
+}
+
+// Wall clock in a zone ('YYYY-MM-DDTHH:mm[:ss]') to a UTC instant. Read the
+// clock back at the guess and step by the whole date-time difference, so no
+// offset wraps at the ±12 h dateline and a daylight-saving changeover converges.
+export function zonedMs(wall,zone='Pacific/Auckland'){
+  const want=Date.parse(wall+'Z');
+  let ms=want;
+  for(let i=0;i<3;i++){
+    const {date,time}=zonedParts(ms,zone);
+    const error=Date.parse(date+'T'+time+'Z')-want;
+    if(!error)break;
+    ms-=error;
+  }
+  return ms;
+}
+
 function elements(ms,lon){
   const utc=ms/day-10957.5;
   const d=utc+69.184/86400; // terrestrial time since J2000, contemporary leap seconds

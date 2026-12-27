@@ -1,8 +1,10 @@
 // Room control only. The relay never steps cars, weather or the simulation clock.
-const times=['day','dawn','morning','dusk','night','late','cycle','live'];
+const times=['day','dawn','morning','dusk','night','late','cycle','live','custom'];
 const weather=['dry','cloudy','wet','rain','auto','live'];
 const valid={
   time:v=>times.includes(v), weather:v=>weather.includes(v),
+  // "custom" is the exact instant the host typed in (UTC milliseconds).
+  timeAt:v=>Number.isSafeInteger(v)&&v>=Date.UTC(2000,0,1)&&v<Date.UTC(2100,0,1),
   meeting:v=>['lambton','hutt','porirua','carterton'].includes(v),
   traffic:v=>['auto','off','light','normal','busy'].includes(v),
   skill:v=>['rookie','amateur','pro'].includes(v),
@@ -15,11 +17,14 @@ export function roomConfig(mode,patch={},base){
     :{time:'day',weather:'dry',laps:3,skill:'amateur',ai:0};
   if(!patch||Array.isArray(patch)||typeof patch!=='object')return null;
   for(const [key,value] of Object.entries(patch)){
-    if(!Object.hasOwn(cfg,key)||!valid[key](value))return null;
+    if(!(Object.hasOwn(cfg,key)||key==='timeAt')||!valid[key](value))return null;
     if(mode!=='road'&&key==='weather'&&['live','auto'].includes(value))return null;
     if(mode!=='road'&&key==='time'&&['late','cycle','live'].includes(value))return null;
     cfg[key]=value;
   }
+  // A pinned instant only exists while the time is "custom", and always with it.
+  if(cfg.time==='custom'?!valid.timeAt(cfg.timeAt):Object.hasOwn(patch,'timeAt'))return null;
+  if(cfg.time!=='custom')delete cfg.timeAt;
   return cfg;
 }
 export function invalidateLobby(room){

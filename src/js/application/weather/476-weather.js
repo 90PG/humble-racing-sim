@@ -116,6 +116,15 @@ function receiveRoomSurface({values,round}){
   if(!R||net.role!=='guest'||net.pl?.round!==round||net.state!=='racing'||!net.rubber)return;
   for(let i=0;i<values.length;i+=2)if(values[i]<R.length)R[values[i]]=values[i+1]/255;
 }
+function stageWeatherGeo(){
+  const map=game.track.cityId||game.track.nation;
+  return SAT_GEO[map]||(game.stageDef.real?circuitWeatherSite(game.stageDef.id):null);
+}
+// 赛段所在时区：天空时钟、HUD 时钟与"指定时刻"输入框共用，墙钟口径一致。
+function stageTimeZone(){
+  const map=game.track.cityId||game.track.nation;
+  return stageWeatherGeo()?.timeZone??(map==='japan'?'Asia/Tokyo':map==='beijing'?'Asia/Shanghai':'Pacific/Auckland');
+}
 function weatherInit(){
   const cl=game.stageDef.weather||{rain:.2,temp:16,fog:.4};
   let s=(stageSeed^game.stageIndex*2654435761^0x9e3779b9)>>>0;
@@ -131,12 +140,10 @@ function weatherInit(){
   }else if(mode==='rain'){startRain=.55;startWet=.6}
   else if(mode==='wet'){startWet=.55}
   if(mode==='live'){startRain=0;startWet=0}
-  const map=game.track.cityId||game.track.nation;
-  const geo=SAT_GEO[map]||(game.stageDef.real?circuitWeatherSite(game.stageDef.id):null);
-  const zone=geo?.timeZone??(map==='japan'?'Asia/Tokyo':map==='beijing'?'Asia/Shanghai':'Pacific/Auckland');
+  const geo=stageWeatherGeo(),zone=stageTimeZone();
   weather={rng,snow:!!cl.snow,snowFraction:Number(!!cl.snow),cover:0,
     windX:0,windZ:0,liveWeight:0,visibility:100000,observation:null,forecast:'fallback',
-    skyClock:RallyRuntime.createSkyClock(Date.now(),zone),geo,
+    skyClock:RallyRuntime.createSkyClock(Date.now(),zone),geo,zone,
     // 大气层（湍流/阵风/ISA，weather/atmosphere.mjs）：种子并入 stageSeed 但换常数——独立随机流，
     // 不与天气状态机/赛道生成互相挪动消耗顺序。飞行器每帧 step() 后 airAt(alt) 取空气状态
     atmo:RallyRuntime.createAtmosphere({seed:(stageSeed^game.stageIndex*2654435761^0x51ed270b)>>>0}),
