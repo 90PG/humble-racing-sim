@@ -23,8 +23,8 @@
     "maxSteer": 0.58,
     "wdF": 0.62,
     "bal": 0.04,
-    "tw": 1.455,
-    "axleTracks": [1.46, 1.45],
+    "tw": 1.465,
+    "axleTracks": [1.46, 1.47],
     "rollF": 0.62,
     "maxRpm": 7200,
     "redline": 7000,
@@ -110,5 +110,13 @@
     "limiterBand": 100
   },
   "engineLab": {"litres": 1.6, "dimensions": [78, 83, 11.1, 0.33]},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": -422, "y": 251, "depth": 1769, "rx": 46, "ry": 46, "style": "round"},
+      {"x": 422, "y": 251, "depth": 1769, "rx": 46, "ry": 46, "style": "round"}
+    ]
+  },
+  "wing": {"styles": ["factory", "none"]},
   "traffic": {"value": 1}
 }

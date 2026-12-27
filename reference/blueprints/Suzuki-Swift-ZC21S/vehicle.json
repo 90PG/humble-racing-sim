@@ -16,15 +16,15 @@
     "caliperColor": 7567482,
     "rideLift": 0,
     "wheelbase": 2.39,
-    "bodyLength": 3.755,
+    "bodyLength": 3.695,
     "mass": 1020,
     "brakeForce": 12900,
     "cgHeight": 0.51,
     "maxSteer": 0.58,
     "wdF": 0.62,
     "bal": 0.04,
-    "tw": 1.465,
-    "axleTracks": [1.47, 1.46],
+    "tw": 1.475,
+    "axleTracks": [1.47, 1.48],
     "rollF": 0.62,
     "maxRpm": 6600,
     "redline": 6400,
@@ -105,6 +105,10 @@
     "limiterBand": 100
   },
   "engineLab": {"litres": 1.5, "dimensions": [78, 78, 9.5, 0.29]},
+  "exhaust": {
+    "native": true,
+    "tips": [{"x": -350, "y": 252, "depth": 1742, "rx": 31, "ry": 31, "style": "round"}]
+  },
   "traffic": {"value": 7},
   "notes": {"spec": ["原型参考：日规 Swift ZC21S 及 Swift Sport ZC31S"]}
 }

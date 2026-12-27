@@ -12,7 +12,7 @@ const game=new GameContext();
 
 // Once a curved windscreen has interior points, some of its triangles can lie
 // entirely on one side of the car. Exclude the complete centre-crossing panes.
-// Swift shares the A-pillar edge. Follow triangles across smooth joins only.
+// Follow smooth joins only to keep shared pillar edges separate.
 function windscreenVertices(p,n){
   const key=i=>[p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)].join(',');
   const connected=new Set();

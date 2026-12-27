@@ -132,7 +132,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     const points=stations.map(side);
     // 转角后用 [纵向位置, 下沿, 上沿] 描出翼子板上的灯形。灯面略向外拱，避免与侧板重叠。
     for(const [z,low,high] of flank){
-      const crown=offset+(shape.flankProfile?.004:.012)*Math.abs(z-z1);
+      const crown=offset+.012*Math.abs(z-z1);
       points.push([low,high].map(y=>[carBodySideWidth(w1,h1,y,shape.sideTaper)+crown,y,z]));
     }
     const mirror=([x,y,z])=>[-x,y,z];
@@ -304,6 +304,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'f458speciale':
     case 'm3g80':
     case 's2000':
+    case 'city13':
+    case 'zc31s':
     case 'taycan': {
       const mesh=shape.mesh;
       carMeshPart(mesh,'head',headlights);
@@ -438,59 +440,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
         face(housing,...outer);
       }
       carFacets(parent,housing,paint);
-      break;
-    }
-    case 'city13':
-    case 'zc31s': {
-      // 灯罩和中网使用车身开口的顶点。
-      const mirror=([x,y,z])=>[-x,y,z];
-      const {headlightRows:rows,upperGrille:[base,rimTop]}=shape;
-      for(let i=1;i<rows.length;i++){
-        const [a,b]=rows[i-1],[d,c]=rows[i];
-        carQuad(headlights,a,b,c,d);
-        carQuad(headlights,mirror(a),mirror(d),mirror(c),mirror(b));
-      }
-      carQuad(grille,mirror(base),base,rimTop,mirror(rimTop));
-      const intake=stations=>bumperStrip(grille,stations,true,.0015);
-      if(type==='zc31s'){
-        intake([[0,.211,.414],[.293,.211,.414],[.326,.278,.405]]);
-        intake([[base[0],.186,.21],[.407,.184,.382],[.474,.181,.395],[.657,.173,.40],[.719,.17,.402],
-          [.73,.165,.395],[.736,.164,.222],[.782,.158,.233]]);
-        carBox(parent,paint,.914,.042,.24,0,1.445,-1.36).rotation.x=-.054;
-        // Keep the valance on the flat bumper face above the lower fold.
-        bumperStrip(grille,[[0,.212,.313],[.356,.212,.313],[.625,.221,.311],[.74,.247,.302]],false,.009);
-      }else{
-        intake([[0,.242,.392],[.351,.244,.392],[.38,.368,.392]]);
-        intake([[.474,.253,.281],[.485,.253,.35],[.657,.258,.368],[.688,.287,.34]]);
-      }
-      // 雾灯贴在外侧进气口的同一块斜面上，光束定位仍取主灯。
-      const fog=[],x=type==='zc31s'?.603:.622;
-      bumperStrip(fog,[[x-.041,.294,.328],[x-.017,.27,.352],
-        [x+.017,.27,.352],[x+.041,.294,.328]],true,.003);
-      carFacets(parent,fog,new T.MeshStandardMaterial({color:0xffffff,metalness:.58,roughness:.29})).castShadow=false;
-      // 从尾门包过后角，底边靠近后杠，上沿向前延伸到油箱盖上方。
-      // 正后视图的灯底与尾门折线齐平，外角沿收窄的车肩向上转到侧面。
-      bumperStrip(taillights,[[.512,.746,.754],[.625,.746,.949],[.74,.746,.991],
-        [.81,.746,1.002],[.8475,.746,1.006]],false,.003,
-        [[-1.551,.746,1.008],[-1.51,.867,1.008],[-1.443,.921,1.006],
-          [-1.329,.932,.997],[-1.288,.932,.957]]);
-      rearPlate(.442,.338,.118);
-      // 一体式梯形后视镜，内端直接接窗台。
-      const housings=[];
-      const rim=[[.646,.98],[.889,.995],[.889,1.083],[.7,1.103]]
-        .map(([x,y])=>[x,y,.51-(x-.7)*.12]);
-      const cap=rim.map(([x,y,z])=>[x,y,z+.11]);
-      for(const side of [-1,1]){
-        const ring=points=>side>0?points:points.map(mirror).reverse();
-        const a=ring(rim),b=ring(cap);
-        panel(grille,a.slice().reverse());
-        panel(housings,b);
-        for(let i=0;i<a.length;i++){
-          const j=(i+1)%a.length;
-          carQuad(housings,a[i],a[j],b[j],b[i]);
-        }
-      }
-      carFacets(parent,housings,paint);
       break;
     }
     case 'saloon03':

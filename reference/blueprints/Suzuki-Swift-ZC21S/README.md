@@ -1,12 +1,19 @@
 # Suzuki Swift ZC21S 1.5 XS
 
-车型编号 `city13` · 长 × 宽 × 高 3755×1695×1510 mm · 轴距 2390 mm
+2004 年日规五门 · `city13` · 3695 × 1690 × 1510 mm · 轴距 2390 mm
+前后轮距 1470 / 1480 mm · 185/60 R15 · 5J · 宽五辐 · 原厂装配车身 476 → 1354 个三角面，轮组另计
 
-正、侧、后视取自 2007 年五门 Swift，侧视已水平翻转。俯视使用校准时的五门分图。
+[实车交互对照](../swift/review.html#ZC21S) · [实车与新旧模型](checks/model-comparison.png) · [四视叠图](checks/model-overlay.png) · [正投影](checks/model-orthographic.png) · [局部](checks/model-details.png) · [Blender](docs/ZC21S.blend)
 
-[正视](auxiliary/front.png) · [侧视](auxiliary/side.png) · [后视](auxiliary/rear.png) · [俯视](auxiliary/top.png)
+普通版保留窄下格栅、较高的前杠下缘及右侧单出。后斜照为同款不同车色。
+
+尺寸取自[铃木规格表](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swift/156.pdf)（[存档](docs/spec-2004.pdf)）。[原厂前斜照](photos/launch-2004.jpg)与 [Goo-net 同年款](https://www.goo-net.com/catalog/SUZUKI/SWIFT/10024572/)的[后斜照](photos/rear-2004.jpg)用于校核透视。其余[照片](photos/)仅作辅助，未核实来源的 front-three-quarter.jpg 不用于量尺寸。
+
+[正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [共用五门线稿的标定、局限和导出步骤](../swift/README.md)
 
 ## 投影复核
+
+以下为 2007 年旧底图的历史记录。文中的目录尺寸、分面数和误差均沿用旧值，仅供追溯。旧分图见 [auxiliary](auxiliary/)。
 
 **四视图暂作辅助参考。** ZC21S 与 ZC31S 归档的四张分图逐一相同，不构成两套独立证据。以下数字是图上换算值，不能据此调整模型或通过外形验收。
 
@@ -32,18 +39,3 @@ Swift 机盖从前风挡下缘到灯眉按主折线分面。前灯上窄下宽�
 - [source-swift-five-door.gif](source-swift-five-door.gif) · 2265 × 1069 px · [出处](https://carblueprints.info/eng/prints/suzuki/suzuki-swift-5-door-2007) · 俯视
 
 [返回车型索引](../README.md)
-
-## 相关资料
-
-- [front-three-quarter](photos/front-three-quarter.jpg)（原项目取样，原始网址待核，仅供同代外观参考）
-- [实车照片](photos/)（1 份）
-- [模型与验收对照](checks/)（11 份）
-
-
-## 尺寸与轮组依据
-
-[Suzuki Swift ZC21S 1.5 XS 4AT](https://www.suzuki.co.jp/release/a/a041101.htm)
-
-前后轮距（mm） | 轮胎 | 轮辋
---- | --- | ---
-1470 / 1460 | 185/60 R15 · 185/60 R15 | 5J / 5J

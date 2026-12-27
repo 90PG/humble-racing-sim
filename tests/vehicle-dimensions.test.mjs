@@ -51,6 +51,7 @@ const {makeCar}=createCarObject({
 });
 const player=makeCar('e90'),{models}=player;
 const vaModels=['wrxsti','wrx'];
+const swiftModels=['city13','zc31s'];
 const toyota86=['gt86','gr86'];
 const toyotaHybrids=['hybrid12','nhw20','liftback10'];
 const golfModels=['gti7','golf7r'];
@@ -1090,7 +1091,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['r53','r56','f56','sport95','r34','r35','tour01',...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of [...swiftModels,'r53','r56','f56','sport95','r34','r35','tour01',...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -1104,6 +1105,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
         (id==='vipervx'&&['Body stripe','Roof stripe','Metal trim'].includes(m.name))||
         (hasExhaust&&(m.name==='Metal trim'||m===exhaust))||
         (id==='fl5'&&m.material?.color?.getHex()===0xedf1f5)||
+        (swiftModels.includes(id)&&m.name==='Fog lamps')||
         m.name==='Mirror glass'||m.name==='Mirror housings'||m.name==='Silver surrounds')
       :shell.children.slice(0,4);
     if(ndModels.includes(id)){
@@ -1120,8 +1122,8 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
       const p=mesh.geometry.attributes.position;
       const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
-        // The GT-Rs below weld the grille and bumper ducts into the shell.
-        if(mesh===exhaust&&!['sport95','r34','r35'].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
+        // The GT-Rs and Swifts weld both grille openings into the shell.
+        if(mesh===exhaust&&!swiftModels.includes(id)&&!['sport95','r34','r35'].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
         if(start&&mesh.name==='Metal trim'&&id!=='vipervx'&&i<start.metal)continue;
         // The EP3 door handles share the finish of the two closed sleeves.
         if(ep3Models.includes(id)&&mesh.name==='Metal trim'&&p.getZ(i)>-1.8)continue;
@@ -1146,7 +1148,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['r53','r56','f56','sport95','r34','r35',...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,'gt93',...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...swiftModels,'r53','r56','f56','sport95','r34','r35',...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,'gt93',...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -1744,8 +1746,11 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
   const front=[50,100,150,200,250,300,400,500,600,750];
   const middle=[1000,500,0,-500,-1000];
   const rear=[100,180,250,300,400,500,650,800];
-  const swift=[[490,630,716,774,809,829,841,845,848,848],[848,848,848,848,848],
-    [754,825,848,848,848,848,848,848]];
+  // Archweb five-door plan, 931 px over 3695 mm. The Sport bumper is
+  // longer and has its own intake and lip, estimated from the 2005 photos.
+  const swift=[[490,613,683,736,770,796,833,841,845,845],[841,815,821,829,829],
+    [700,792,825,837,845,841,833,829]];
+  const swiftSport=[[445,555,655,720,760,785,823,836,843,845],swift[1],swift[2]];
   const e90=[[430,574,683,757,799,826,853,865,872,878],[877,887,893,893,890],
     [679,747,771,785,805,826,864,882]];
   // VA Type S 25360 plan, both sides averaged. Use the 1795 mm fenders,
@@ -1844,7 +1849,7 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
       [689,769,807,820,834,837,838,831]],
     f56:[[511,587,651,711,758,784,826,841,847,853],[849,844,844,844,851],
       [704,784,818,830,843,848,851,851]],
-    city13:swift,zc31s:swift
+    city13:swift,zc31s:swiftSport
   };
   for(const id of planCars){
     const p=models[id].shell.children[0].geometry.attributes.position;
@@ -1904,7 +1909,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   // Distances from the axle midpoint at the centreline and 400 mm either side.
   // Read the visible boundary of each pane, including its sweep towards the pillars.
   const e46=[[925,895],[175,130],[-1200,-1150],[-1835,-1790]];
-  const swift=[[1095,1060],[480,425],[-1300,-1250],[-1630,-1595]];
+  const swift=[[1100,1055],[480,425],[-1310,-1280],[-1630,-1600]];
   const e90=[[925,876],[190,155],[-1280,-1248],[-1930,-1878]];
   // Type S 25360. The clear opening runs between the scuttle and upper
   // black band, at u ≈ 217–342 px centrally and 222–345 px off centre.
@@ -2351,7 +2356,7 @@ test('hatchbacks turn down at the rear glass and reach full length at bumper hei
     ['gryaris',.97,1.81,1.91],
     ['gti7',1.0,1.955,2.073],['golf7r',.994,1.955,2.077],
     ['e87120i',.995,2.03,2.143],['eg6',.91,1.88,1.985],['ek9',.96,1.92,2.01],
-    ['city13',1.01,1.64,1.815],['zc31s',1.01,1.64,1.815],['r53',.96,1.59,1.7795],
+    ['city13',1.025,1.644,1.757,.557],['zc31s',1.025,1.644,1.790,.557],['r53',.96,1.59,1.7795],
     ['r56',.98,1.62,1.7985,.521],['f56',1,1.66,1.8455,.52]
   ]){
     const body=models[id].shell.children[0];
@@ -2641,8 +2646,11 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     [[680+lift,365,655,1660,1870],[695+lift,358,672,1640,1870],
      [715+lift,355,665,1642,1868],[745+lift,363,587,1735,1866],[755+lift,370,503,1825,1865]]
   ];
-  const swiftLamps=[[[650,497,725,1648,1754],[720,516,725,1584,1700],[780,541,725,1496,1628]],
-    [830,550,770,1520,1705]];
+  // Five-door launch lenses shared by the XS and Sport. The high rear
+  // return reaches farther over the wheel arch than the base of the lamp.
+  const swiftLamps=[[[610,465,690,1700,1810],[650,480,710,1660,1785],
+    [720,510,725,1585,1710],[780,540,730,1500,1640],[810,580,715,1460,1570]],
+    [[760,490,790,1560,1685],[830,520,795,1530,1670],[950,585,795,1300,1630]]];
   const ncTail=[[655,387,676,1756,1946],[720,360,698,1730,1949],[760,371,680,1740,1943]];
   const ncFacelift=[[[600,321,595,1745,1873],[640,351,681,1603,1815],[675,390,697,1554,1756],
                      [700,435,693,1533,1710]],ncTail];
@@ -3071,7 +3079,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['cl7',958,1042,740],['r53',642,546,798],['r56',682,565,800],['f56',757,598,798],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
     ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,656],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['rx8',830,905,752],['gryaris',805,630,744],
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
-    ['city13',745,620],['zc31s',755,620],
+    ['city13',743,562,null],['zc31s',780,595,null],
     // These assembly counts include trim, glazing, seats and the stowed roof.
     ['s2000',800,935,null],['na6',819,871,1496],['na8',819,871,1496],['nb1',800,890,1490],['nb8',800,890,1498],
     ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850,null]),
@@ -3106,6 +3114,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       // ND adds its folded canvas or a complete RF mechanism to the base shell.
       if(ndModels.includes(id))assert.ok(topFaces>0,id+' assembled roof');
       assert.equal(faces,shellFaces+topFaces,id+' assembled triangles');
+      if(swiftModels.includes(id))assert.ok(faces<=1500,id+' body triangles '+faces);
       if(ep3Models.includes(id))assert.ok(faces<=600,id+' body triangles '+faces);
       continue;
     }
@@ -3882,9 +3891,8 @@ test('rear quarters keep a continuous highlight on each side of the beltline',()
 });
 
 test('Swift bonnet clears the front axle and rolls down ahead of the lamps',()=>{
-  // Sample the 2007 Swift side drawing at offsets from the front wheel
-  // centre. Both axes use the 2390 mm wheelbase as their scale.
-  const profile=[[-.075,.977],[0,.966],[.20,.928],[.33,.892],[.505,.802],[.605,.707],[.645,.647]];
+  // Archweb five-door side elevation, 602.8 px between wheel centres.
+  const profile=[[-.075,1.004],[0,.984],[.20,.952],[.33,.921],[.505,.853],[.605,.788],[.645,.734]];
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const id of ['city13','zc31s']){
     const {shell,wheels}=models[id],axle=wheels.find(w=>w.front).z;
@@ -3897,16 +3905,16 @@ test('Swift bonnet clears the front axle and rolls down ahead of the lamps',()=>
     for(const side of [-1,1]){
       ray.ray.origin.set(side*.765,2,axle+.165);
       const wing=ray.intersectObjects(shell.children,true)[0];
-      assert.ok(wing&&wing.point.y>.84&&wing.point.y<.91,id+' front wing above the arch');
+      assert.ok(wing&&Math.abs(wing.point.y-.826)<.016,id+' front wing above the arch');
     }
   }
 });
 
 test('Swift front view narrows above the wheel arches and follows the roof corners',()=>{
-  // Half-widths on the 2007 front drawing, scaled by body width (1695 mm).
-  // Include the whole car so a wide rear quarter cannot project past the bonnet.
-  const contour=[[.32,.833],[.53,.8475],[.675,.838],[.724,.816],[.785,.779],
-    [.835,.762],[.865,.751],[.91,.725],[.954,.692],[1.2,.604],[1.35,.537],[1.44,.466]];
+  // Front and reflected rear outline, scaled separately to 1690 mm.
+  // Use the complete shell. Sample above the two projecting door pulls.
+  const contour=[[.32,.835],[.53,.84],[.675,.839],[.724,.841],[.785,.828],
+    [.835,.828],[.865,.826],[.91,.815],[.969,.79],[1.2,.691],[1.35,.629],[1.44,.582]];
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,-1));
   for(const id of ['city13','zc31s']){
     const {shell}=models[id];
@@ -3927,14 +3935,69 @@ test('Swift door skins lie flat between the wheel arches on both sides',()=>{
     const {shell,paint}=models[id];
     shell.updateMatrixWorld(true);
     for(const side of [-1,1]){
-      let normal;
-      for(const y of [.19,.36,.48,.63])for(const z of [-.78,-.36,0,.36,.78]){
+      const probe=(y,z)=>{
         ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
-        const hit=ray.intersectObjects(shell.children,true)[0];
-        assert.ok(hit?.object.material===paint,id+' door skin at '+[side,y,z]);
-        normal??=hit.face.normal;
-        assert.ok(normal.dot(hit.face.normal)>.99999,id+' crease between arches at '+[side,y,z]);
+        return ray.intersectObject(shell,true)[0];
+      };
+      // Check each longitudinal plane separately. The stamped rib and
+      // the Sport's lower moulding are intentional horizontal folds.
+      for(const [lo,hi,x] of [[.33,.53,.823],[.55,.73,.824],[.76,.86,.815]]){
+        const normal=probe(lo,0).face.normal;
+        for(const y of [lo,hi])for(const z of [-.78,-.36,0,.36,.78]){
+          const hit=probe(y,z);
+          assert.ok(hit?.object.material===paint,id+' door skin at '+[side,y,z]);
+          assert.ok(normal.dot(hit.face.normal)>.99999,id+' crease between arches at '+[side,y,z]);
+          assert.ok(Math.abs(side*hit.point.x-x)<.008,id+' door width at '+[side,y,z]);
+        }
       }
+      assert.equal(probe(.21,0).object.material,id==='zc31s'?shell.children[1].material:paint);
+      for(const z of [-1.195,1.195]){
+        assert.ok(side*probe(.678,z).point.x>.841,id+' arch lip');
+        assert.ok(side*probe(.725,z).point.x<.835,id+' arch to fender');
+      }
+      for(const [y,z] of [[.916,-.063],[.953,-.9]]){
+        const pull=side*probe(y,z).point.x;
+        assert.ok(pull>side*probe(y-.03,z).point.x+.009,id+' door handle at '+z);
+      }
+    }
+  }
+});
+
+test('Swift XS and Sport keep distinct factory bumpers, wheels, exhausts and roof equipment',()=>{
+  const ray=new T.Raycaster();
+  for(const id of swiftModels){
+    const sport=id==='zc31s',spec=CAR_SPECS[id];
+    const {headCenter,frontIndicator,rearIndicator}=CAR_SHAPES[id];
+    const {shell,factoryWing,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    assert.deepEqual(spec.axleTracks,sport?[1.46,1.47]:[1.47,1.48]);
+    assert.equal(spec.wheels.faces.A.count,sport?15:5);
+    assert.equal(!!factoryWing,sport);
+    if(sport){
+      assert.equal(factoryWing.material,paint);
+      ray.set(new T.Vector3(.20,2,-1.38),new T.Vector3(0,-1,0));
+      const hits=ray.intersectObject(shell);
+      assert.equal(hits[0].object,factoryWing);
+      assert.ok(hits.some(h=>h.object.material.roughness===.19),'complete backlight below spoiler');
+    }
+    assert.ok(nativeExhausts.has(id));
+    assert.deepEqual(exhaustLayouts[id].map(t=>t.x),sport?[-422,422]:[-350]);
+    for(const side of [-1,1]){
+      const end=(x,y,dir=1)=>{
+        ray.set(new T.Vector3(x*side,y,dir*3),new T.Vector3(0,0,-dir));
+        return ray.intersectObject(shell)[0];
+      };
+      for(const [signal,dir] of [[headCenter,1],[frontIndicator,1],[rearIndicator,-1]]){
+        const [x,y,z]=signal,hit=end(x,y,dir);
+        assert.equal(hit.object.material,dir===1?shell.userData.headlamps.head:player.tail);
+        assert.ok(Math.abs(hit.point.z-z)<.001,id+' signal on lens');
+      }
+      const intake=end(.24,.35).object.material;
+      assert.equal(intake.color.getHex(),0x0b1016);
+      assert.equal(end(.195,.24).object.material,sport?intake:paint,id+' lower opening');
+      assert.equal(end(.245,.425).object.material,sport?intake:paint,id+' upper opening');
+      assert.equal(end(.597,.333).object.name,'Fog lamps');
+      assert.equal(end(.195,.24,-1).object.material,sport?intake:paint,id+' rear valance');
     }
   }
 });
@@ -3949,9 +4012,10 @@ test('Swift front silhouette has a broad base and a distinct top edge with paint
         ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
         return ray.intersectObjects(shell.children,true)[0]?.object.material;
       };
-      for(const [x,y] of [[.49,.57],[.685,.58],[.581,.787],[.69,.787]]){
+      for(const [x,y] of [[.49,.59],[.685,.615],[.581,.787],[.69,.787]]){
         assert.ok(visible(x,y)===head,id+' front corner '+[side*x,y]);
       }
+      assert.ok(visible(.685,.58)===paint&&visible(.49,.55)===paint,id+' painted lower margin');
       assert.ok(visible(.763,.665)===paint,id+' outer fender');
       assert.ok(visible(.448,.62)===paint,id+' grille margin');
     }

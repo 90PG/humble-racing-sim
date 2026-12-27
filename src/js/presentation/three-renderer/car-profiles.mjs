@@ -13,17 +13,9 @@ export function carBodySideWidth(width,shoulder,y,taper=.15){
   return width-(shoulder-y)*taper;
 }
 
-// Swift 下唇从轮拱向前抬起，格栅与前杠从同一条下沿向上收。
-// Swift 下唇从轮拱向前抬起，格栅与前杠从同一条下沿向上收。
-export function swiftChinHeight(shape,z){
-  const [front]=shape.body.at(-1),[arch]=shape.body.at(-2);
-  return shape.frontSill+shape.chinRise*(z-arch)/(front-arch);
-}
-
 // 灯罩与进气口沿保险杠上下两段斜面铺开，下沿默认竖直。
 // 灯罩与进气口沿保险杠上下两段斜面铺开，下沿默认竖直。
 export function carNoseZ(shape,z,y){
-  if(shape.chinSlope)return z-shape.chinSlope*(y-swiftChinHeight(shape,z));
   if(!shape.noseSlope)return z;
   const [drop,depth]=shape.noseSlope;
   const crease=carHoodHeight(shape,z)-drop;
@@ -31,7 +23,6 @@ export function carNoseZ(shape,z,y){
   return z-depth*clamp((y-crease)/(carHoodHeight(shape,z-depth)-crease),0,1);
 }
 
-// Swift 的竖灯嵌在机盖与翼子板之间。车漆与灯面共用边界，避免侧面露白或穿插。
 // 按高度从上往下采样，第二列为尾门纵向内收量或车身半宽。
 export function carProfileAtHeight(rows,y){
   for(let i=1;i<rows.length;i++){
@@ -41,26 +32,7 @@ export function carProfileAtHeight(rows,y){
   return rows.at(-1)[1];
 }
 
-// 车身、轮拱内衬和绕过转角的尾灯沿同一个横截面收口。
-export function carFlankHalfWidth(shape,y,z){
-  const {flankProfile:profile,body}=shape;
-  const [,,top,,drop]=body[1];
-  if(z>=0||y<=top-drop)return carProfileAtHeight(profile,y);
-  // 尾门侧边和尾灯从腰线起沿同一平面收至后窗下角。
-  return lerp(carProfileAtHeight(profile,top),carProfileAtHeight(profile,top-drop),(top-y)/drop);
-}
 export function shapeCarFlanks(vertices,shape){
-  // Swift 的各纵向截面用轮拱最大半宽建面，再沿同一条正视轮廓收肩和收底。
-  if(shape.flankProfile){
-    const [[,bend],[rear,width]]=shape.body;
-    for(let i=0;i<vertices.length;i+=3){
-      const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
-      const t=z<rear?clamp((Math.abs(x)-bend)/(width-bend),0,1):Number(Math.abs(x)>=width);
-      if(!t)continue;
-      vertices[i]+=Math.sign(x)*t*(carFlankHalfWidth(shape,y,z)-width);
-    }
-    return;
-  }
   if(!shape.rearShoulder)return;
   const [height,taper]=shape.rearShoulder;
   for(let i=0;i<vertices.length;i+=3){
@@ -75,15 +47,6 @@ export function carPlanInset(plan,section,x,bend){
   const {flat,corner,sweep}=section;
   return plan.first*clamp(x-flat,0,bend-flat)+plan.second*clamp(x-bend,0,corner-bend)+
     sweep*Math.max(x-corner,0);
-}
-
-// Swift 后角有两道折线。进深随车肩等比收窄，保持灯罩和保险杠的横坡。
-export function carTailFold(shape,x,y){
-  const [[z,start],[,width]]=shape.body;
-  const {curve:[,depth],corner,fold:[knee,d]}=shape.rearProfile;
-  const advance=x<knee?lerp(0,d-depth,(x-start)/(knee-start)):
-    lerp(d-depth,corner-depth,(x-knee)/(width-knee));
-  return advance*(carFlankHalfWidth(shape,y,z)-start)/(width-start);
 }
 
 // 牌照区、灯面和两侧转角共用车壳的折线。
@@ -103,7 +66,7 @@ export function carTailPoint(shape,x,y,offset=0,profileY=y){
   const [flat,bend]=curve??[w,0];
   const width=Math.abs(x),t=clamp((width-w)/(outer-w),0,1);
   const k=width>=w?1:width<=flat?0:(width-flat)/(w-flat);
-  const inset=k*bend+(shape.rearProfile.fold&&width>w?carTailFold(shape,width,y):t*(corner-bend));
+  const inset=k*bend+t*(corner-bend);
   const depth=carProfileAtHeight(rows,profileY);
   // 这类侧板已按实际 X 定位，灯面和车壳都在同一转角平面上取点。
   if(followShoulder)return [x*(1+offset),y,z+depth+inset-offset];
@@ -182,7 +145,7 @@ export function carCowl(shape){
   const [y,width,,z]=shape.cabin[0];
   const half=width-(shape.roofBevel?.[0]??0);
   const [end,,height]=shape.body.at(-3);
-  const pitch=shape.hoodSpine?(shape.hoodSpine.at(-1)[1]-y)/(shape.hoodSpine.at(-1)[2]-z):(height-y)/(end-z);
+  const pitch=(height-y)/(end-z);
   const at=(k,d)=>[half*k,y+d*pitch,z+d];
   const [bow]=shape.screenPlan;
   return [at(0,bow),at(.62,bow*.73),at(1,0)];

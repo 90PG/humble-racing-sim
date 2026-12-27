@@ -1,12 +1,19 @@
 # Suzuki Swift ZC31S Sport
 
-车型编号 `zc31s` · 长 × 宽 × 高 3765×1695×1500 mm · 轴距 2390 mm
+2005 年日规五门 · `zc31s` · 3765 × 1690 × 1510 mm · 轴距 2390 mm
+前后轮距 1460 / 1470 mm · 195/50 R16 · 6J · 十五辐 · 原厂装配车身 516 → 1498 个三角面，轮组另计
 
-正、侧、后视取自 2007 年五门 Swift，侧视已水平翻转。俯视使用校准时的五门分图。 与 ZC21S 共用座舱和玻璃。Sport 前后杠、侧裙和尾翼另按[铃木原厂图](https://www.suzuki.co.jp/suzuki_digital_library/1_auto/swiftsports.html)核对。
+[实车交互对照](../swift/review.html#ZC31S) · [实车与新旧模型](checks/model-comparison.png) · [四视叠图](checks/model-overlay.png) · [正投影](checks/model-orthographic.png) · [局部](checks/model-details.png) · [Blender](docs/ZC31S.blend)
 
-[正视](auxiliary/front.png) · [侧视](auxiliary/side.png) · [后视](auxiliary/rear.png) · [俯视](auxiliary/top.png)
+按[铃木发布资料](https://www.suzuki.co.jp/release/a/a050907.htm)和特写单独制作前唇、雾灯框、侧裙、后围和双出尾管。原厂尾翼可拆，拆下后为 1448 面。
+
+尺寸取自[铃木规格表](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/160.pdf)（[存档](docs/spec-2005.pdf)）。[原厂前斜照](photos/launch-2005.jpg)与 [Goo-net 同年款](https://www.goo-net.com/catalog/SUZUKI/SWIFT/10029640/)的[后斜照](photos/rear-2005.jpg)用于校核透视。其余[照片](photos/)仅作辅助，未核实来源的 front-three-quarter.jpg 不用于量尺寸。
+
+[正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [共用五门线稿的标定、局限和导出步骤](../swift/README.md)
 
 ## 投影复核
+
+以下为 2007 年旧底图的历史记录。文中的目录尺寸、分面数和误差均沿用旧值，仅供追溯。旧分图见 [auxiliary](auxiliary/)。
 
 **四视图暂作辅助参考。** ZC21S 与 ZC31S 归档的四张分图逐一相同，不构成两套独立证据。以下数字是图上换算值，不能据此调整模型或通过外形验收。
 
@@ -32,18 +39,3 @@
 - [source-swift-five-door.gif](source-swift-five-door.gif) · 2265 × 1069 px · [出处](https://carblueprints.info/eng/prints/suzuki/suzuki-swift-5-door-2007) · 俯视
 
 [返回车型索引](../README.md)
-
-## 相关资料
-
-- [front-three-quarter](photos/front-three-quarter.jpg)（原项目取样，原始网址待核，仅供同代外观参考）
-- [实车照片](photos/)（1 份）
-- [模型与验收对照](checks/)（11 份）
-
-
-## 尺寸与轮组依据
-
-[Suzuki Swift Sport ZC31S 1.6 5MT](https://www.suzuki.co.jp/suzuki_digital_library/1_auto/swiftsports.html)
-
-前后轮距（mm） | 轮胎 | 轮辋
---- | --- | ---
-1460 / 1450 | 195/50 R16 · 195/50 R16 | 6J / 6J

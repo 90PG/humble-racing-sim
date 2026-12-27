@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swift 实车对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#152838;font:15px/1.6 system-ui,sans-serif}
+main{width:min(1280px,94%);margin:3vh auto}
+header,nav,.tools,.group,label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,nav,.tools{justify-content:space-between}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.04em;margin:0}
+small{font-weight:800;color:#ab253a;letter-spacing:.15em}
+button,a{color:inherit;font:inherit;cursor:pointer}
+button{background:white;border:1px solid #dae1e6;border-radius:8px;padding:8px 13px;font-weight:600}
+button[aria-pressed=true]{background:#162d40;color:white;border-color:#162d40}
+button:hover{border-color:#007567}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:#d33836}
+i.gold{background:#ffcb16}
+p{color:#506576;margin:12px 0;font-size:14px}
+nav{border-top:1px solid #d3dce2;padding:14px 0}
+a{color:#116559;text-underline-offset:4px}
+section{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 14px #132b4010}
+img{display:block;width:100%}
+[hidden]{display:none!important}
+.tools{padding:12px 16px;border-bottom:1px solid #eee}
+.tools button{padding:5px 12px}
+input{accent-color:#09796e;width:min(30vw,320px)}
+output{min-width:4ch;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:555/359}
+figure+figure{aspect-ratio:450/225}
+figure img{position:absolute;left:0;top:0;height:100%;width:auto}
+figure .model{width:100%;background:white;opacity:var(--mix,.5)}
+@media(max-width:740px){.pair{grid-template-columns:1fr}button{font-size:13px;padding:7px 9px}.group{gap:5px}main{margin-top:12px}nav{padding:10px 0}.tools{padding:10px}input{width:40vw}}
+</style>
+<main>
+<header>
+<div><small>SUZUKI　/　2004–05</small><h1>Swift 实车对照</h1></div>
+<div class="group" id="cars">
+<button><i></i>1.5 XS · ZC21S</button>
+<button><i class="gold"></i>Sport · ZC31S</button>
+</div>
+</header>
+<p id="stats"></p>
+<nav>
+<div class="group" id="tabs">
+<button>前后对比</button><button>照片叠合</button><button>四视叠图</button><button>局部细节</button>
+</div>
+<a id="full" target="_blank" rel="noopener">查看原图 ↗</a>
+</nav>
+<section>
+<img id="sheet" alt="">
+<div id="blend" hidden>
+<div class="tools">
+<div class="group" id="revision"><button>调整前</button><button>调整后</button></div>
+<label>实车 <input type="range" value="50" aria-label="模型占比"> 模型 <output id="percentage">50%</output></label>
+</div>
+<div class="pair">
+<figure><img alt="铃木原厂前斜照"><img class="model" alt="车头模型"></figure>
+<figure><img alt="Goo-net 后斜照"><img class="model" alt="车尾模型"></figure>
+</div>
+</div>
+</section>
+<p id="note"></p>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const slider=document.querySelector('input');
+let tab=0,previous=false;
+function group(id,selected,change){
+  [...byId(id).children].forEach((button,i)=>{
+    button.setAttribute('aria-pressed',String(selected===i));
+    button.onclick=()=>{change(i);render()};
+  });
+}
+function render(){
+  const sport=location.hash==='#ZC31S';
+  const base='../Suzuki-Swift-'+(sport?'ZC31S':'ZC21S')+'/';
+  const model=base+'checks/model-';
+  group('cars',+sport,i=>location.hash=i?'ZC31S':'ZC21S');
+  group('tabs',tab,i=>tab=i);
+  group('revision',previous?0:1,i=>previous=i===0);
+  byId('stats').textContent=(sport?'2005 · 3765':'2004 · 3695')+' × 1690 × 1510 mm　/　轴距 2390 mm　/　原厂车身 '+(sport?'516 → 1498':'476 → 1354')+' 个三角面，轮组另计';
+  byId('sheet').hidden=byId('full').hidden=tab===1;
+  byId('blend').hidden=tab!==1;
+  if(tab===1){
+    document.querySelectorAll('figure').forEach((figure,i)=>{
+      const view=i?'rear':'front';
+      figure.children[0].src=base+'photos/'+(i?'rear':'launch')+'-'+(sport?2005:2004)+'.jpg';
+      figure.children[1].src=model+(previous?'previous-':'')+view+'.png';
+    });
+  }else{
+    byId('sheet').src=byId('full').href=model+['comparison','','overlay','details'][tab]+'.png';
+    byId('sheet').alt=byId('tabs').children[tab].textContent;
+  }
+  byId('note').textContent=[
+    '从左到右依次为实车、调整前、调整后。前斜照来自铃木数字档案，后斜照来自 Goo-net。点开原图可放大。',
+    '滑到最左看实车，最右看模型。机位按轮心和轮胎尺寸估算，切换前后版本时保持相同。'+(sport?'':'普通版后斜照为同款不同车色。'),
+    '两款车共用五门 Swift 线稿，主要看轮心、车顶和窗线。Sport 的前后杠、侧裙和尾翼按实车照另行调整。',
+    sport?'重点看前唇、雾灯横条、侧裙、尾翼和双出排气。':'重点看格栅、轮拱、尾灯转角和右侧单出排气。'
+  ][tab];
+}
+slider.oninput=()=>{
+  byId('blend').style.setProperty('--mix',slider.value/100);
+  byId('percentage').value=slider.value+'%';
+};
+window.onhashchange=render;
+render();
+</script>
+</html>

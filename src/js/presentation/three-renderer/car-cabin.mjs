@@ -78,7 +78,6 @@ export function buildCarCabin(parent,shape,roof,glass,paint){
   const inner=(i,side)=>{
     const [x,,z]=point(edge[i],side);
     // A80 的后窗下角止于尾翼支座内侧，两侧留出车身色的安装面。
-    if(i===last&&shape.rearGlassHalfWidth)return [side*shape.rearGlassHalfWidth,roofline[i][1],z];
     return [x-side*bevel,roofline[i][1],z];
   };
   const end=rearGlass?last-2:last;
@@ -124,7 +123,6 @@ export function buildCarCabin(parent,shape,roof,glass,paint){
     }else if(shape.screenPlan&&i===last){
       const base=(k,d)=>[k*nextRight[0],nextRight[1],nextRight[2]-d];
       screen(peaks[roofEnd],right,[base(0,baseBow),base(.62,baseBow*.73),nextRight],false);
-      if(shape.rearGlassHalfWidth)pair(roofVertices,right,point(edge[last],1),nextRight);
     }else if(peaks[i-1]){
       pair(panel,peaks[i-1],right,nextRight);
       panel.push(...peaks[i-1],...nextRight,...nextLeft);
@@ -161,24 +159,7 @@ export function buildCarCabin(parent,shape,roof,glass,paint){
     pair(roofVertices,corner,lower,point(edge[last],1));
   }
   let contour=edge;
-  if(shape.wrapGlass){
-    contour=shape.sideGlass;
-    // 风挡顶角起，沿车顶和侧窗的对应点铺窄边。到后窗为止，余下的 C 柱单独封面。
-    const rear=glassRoof[1];
-    const pair=(a,b,c)=>roofVertices.push(...point(a,1),...point(b,1),...point(c,1),
-      ...point(c,-1),...point(b,-1),...point(a,-1));
-    for(let i=2;i<rear;i++){
-      if(i>2)pair(edge[i-1],contour[i-1],contour[i]);
-      pair(edge[i-1],contour[i],edge[i]);
-    }
-    pair(edge[rear-1],contour[rear-1],edge[rear]);
-    const frame=[...edge.slice(rear),contour[0],...contour.slice(rear-1).reverse()];
-    const yz=frame.map(([z,y])=>new T.Vector2(z,y));
-    for(const [a,b,c] of T.ShapeUtils.triangulateShape(yz,[])){
-      roofVertices.push(...point(frame[c],1),...point(frame[b],1),...point(frame[a],1),
-        ...point(frame[a],-1),...point(frame[b],-1),...point(frame[c],-1));
-    }
-  }else if(shape.sideGlass){
+  if(shape.sideGlass){
     // A single window cut into the side panel. Its rear corner can slope
     // independently of the tailgate, leaving a full-width C-pillar.
     const yz=vertices=>vertices.map(([z,y])=>new T.Vector2(z,y));
