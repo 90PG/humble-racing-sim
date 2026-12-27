@@ -21,7 +21,7 @@ function naRoadster(specV){
   const {sections,deckCrown}=specV?naRearFit.na8:naRearFit.na6;
   return roadsterShape({
     rimColor:specV?0xc8c6bb:0xc4c8cd,seatColor:specV?0xb57b47:null,headIntensity:.51,archGap:.058,
-    sill:.154,frontSill:.226,rearSill:.248,sideTaper:.08,rockerInset:.05,halfWidth:.8375,shoulder:1.04,
+    sill:.154,frontSill:.226,rearSill:.248,sideTaper:.08,rockerInset:.035,halfWidth:.8375,shoulder:1.04,
     // NA8 采用 Type II 的浅棕篷。各截面为 [纵向位置、半宽、离地高度]（mm）。
     roofColor:specV?0xbd9061:0x272a30,fabricTop:{series:'NA',
       // 俯视图基准 (284.35,133)，556 px / 3955 mm。从座椅后方沿外侧绕到车尾。
@@ -37,14 +37,15 @@ function naRoadster(specV){
     roadsterFlank:{pull:[-.59,naPull],mirror:naMirror,shoulder:naNose.shoulder,
       deckCrown,deckEnd:naRearFit.deckEnd,
       repeater:[.638,.573,6],archSpan:.3525,returns:[naNose.returnSide,naRearFit.returnSide],
-      door:[[.814,.479,.87],[.815,.47,.886],[.812,.461,.90],[.787,.268,1.01],[.771,.24,1.016]]},
+      doorKnee:naNose.doorKnee,
+      door:[[.822,.479,.872],[.823,.47,.888],[.820,.461,.902],[.802,.268,1.048],[.786,.24,1.054]]},
     cockpitStations:[-.893,.419],
     sections:[...sections,[-1.1325,.834,.706],[-.893,.820,.67,.018],
       [-.59,.797,.67,.018],[-.13,.785,.67,.018],...naNose.sections],
     rearMesh:specV?naRear:na6Rear,
     // 侧视截面取牌照槽旁的漆面，灯座、凹槽和后杠由同一段网格提供。
     tail:{z:specV?-2.0035:-2.0185,bend:.605,rows:naRearFit.rows},
-    frontIndicator:[.557,.551,1.802238],rearIndicator:[.64,.66,specV?-1.744494:-1.759494],
+    frontIndicator:[.475,.544,1.835517],rearIndicator:[.64,.66,specV?-1.744494:-1.759494],
     indicatorSize:[.082,.041],
     bonnetMesh:naNose,nose:[1.9515,.142,.467],noseEdge:naNose.edge,
     noseSideProfile:naNose.profile,

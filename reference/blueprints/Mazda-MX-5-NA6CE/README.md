@@ -18,11 +18,17 @@
 
 [前翼子板、翻灯与前杠](checks/model-na-corners-front.png) · [后翼子板、尾灯与后杠](checks/model-na-corners-rear.png) · [车身渲染对照](checks/model-na-shell.png) · [整车及车顶](checks/model-na-assembled.png) · [轮廓取点及统计](../Mazda-MX-5-NA8C/README.md#前后转角复核)
 
+### 前翼子板与翻灯
+
+[NA6 四视叠图](checks/model-na-wing-na6-views.png) · [灯角修正前后与 NB1](checks/model-na-wing-joint.png) · [车库近景](checks/model-na-wing-garage.png) · [升灯实车](checks/model-na-wing-blue.png) · [日规前后斜照](checks/model-na-wing-jdm.png)
+
+NA6CE 与 NA8C 共用三条前肩面。最后一个横截面前后的对应面共面，翻灯盖外侧两端落在内侧肩面上。示宽灯外沿按升灯实车取点。前轮拱后方保留日规侧灯。见 [NA8C 的截面、灯位与机位记录](../Mazda-MX-5-NA8C/README.md#前翼子板与原厂前杠)。
+
 ## 1500 面档
 
 [前次原厂配色四视图](checks/model-fine-na6ce-views.png) · [修改前后叠图](checks/model-fine-na6ce-overlay.png) · [四车转光检查](../Mazda-MX-5-NB1/checks/model-fine-orbit.mp4) · [装配分项](../../../tools/na-nb-soft-top.md#车壳和可拆硬顶)
 
-原厂开篷 **1500 面**，其中折叠软顶 30 面。移除顶篷组件后为 1470 面，单独统计主车壳为 762 面。全表按三角形计，轮组和驾驶员另计。
+原厂开篷 **1496 面**，其中折叠软顶 30 面。移除顶篷组件后为 1466 面，单独统计主车壳为 754 面。全表按三角形计，轮组和驾驶员另计。
 
 [前翼子板和前杠修正](checks/model-na-front.png) · [原厂车照片对照](checks/model-na-factory.png) · [同机位转光对照](checks/model-na-wing.mp4)
 

@@ -63,8 +63,10 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const extent=flank.archSpan??Math.min(Math.abs(tip[2]-z)-.005,span);
     const at=u=>z-sign*extent*u;
     const rocker=flank.door.map(([x,y,u=.975])=>[x,y,at(u)]);
-    rocker.push([carBodySideWidth(width,high,sill,sideTaper)-shape.rockerInset,sill,rocker.at(-1)[2]]);
-    const knee=rocker[0],kneeZ=knee[2];
+    // The sill runs straight between the axles even when the front wing rolls lower.
+    const [baseWidth,baseHeight]=flank.returns?belt[rearAxle]:wing;
+    rocker.push([carBodySideWidth(baseWidth,baseHeight,sill,sideTaper)-shape.rockerInset,sill,rocker.at(-1)[2]]);
+    const knee=front&&flank.doorKnee?flank.doorKnee:rocker[0],kneeZ=knee[2];
 
     // The inner wing goes through the belt, the door corner and the arch foot.
     // Intersect it with the outer wing at the crown of the wheel opening.
@@ -75,9 +77,8 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
     const outerSweep=(end[0]-width-sideTaper*(end[1]-high))/(end[2]-z);
     const inner=(y,d)=>[width+rake*(y-high)+sweep*(d-z),y,d];
     if(front){
-      // The NA repeater straddles the fender/door crease. Put two
-      // vertices on its intersection with the circle. The triangle fan
-      // then hinges on this chord, with 1.6 mm clearance on both planes.
+      // When a side lamp spans a crease, split it at the chord so it
+      // keeps 1.6 mm clearance over each of the painted planes.
       const [d,h,n]=flank.repeater,r=.024;
       const slope=(door[2]-kneeZ)/(door[1]-knee[1]);
       const offset=(kneeZ+slope*(h-knee[1])-d)/Math.hypot(1,slope);
@@ -108,7 +109,7 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
       panel([...(front?belt.slice(cowl,index+1):[door,wing]),join,crest,corner,knee]);
       const [level,inset]=flank.returns[front?0:1];
       const peak=sidePoint([z,crown]),brow=sidePoint([at(-.25),hub+.975*rise]);
-      const arc=sidePoint([at(-.79),hub+.642*rise]);
+      const arc=sidePoint([at(-.79),hub+(front?.671:.642)*rise]);
       const lip=sidePoint([front?end[2]:at(-.48),hub+.882*rise]);
       const turn=sidePoint([z+sign*.335,level]);
       const bend=sidePoint([tip[2],level]);
@@ -128,6 +129,13 @@ export function buildRoadsterFlanks(paint,trim,shape,spec,belt,rearAxle,frontAxl
       lineArch(opening,inside,opening.indexOf(peak));
       if(front)floor(foot,base);
       else floor(base,foot);
+      if(knee!==rocker[0]){
+        // Bring the flare back to the door behind the repeater. Keep the
+        // belt straight and retain the original arch foot on the liner.
+        panel([corner,knee,rocker[0]]);
+        panel([knee,rocker[0],rocker[1]]);
+        rocker[0]=knee;
+      }
       return rocker;
     }
     const join=inner(crown,z+tilt*(crown-high));

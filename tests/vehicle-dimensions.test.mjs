@@ -2736,7 +2736,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
     ['city13',745,620],['zc31s',755,620],
     // These assembly counts include trim, glazing, seats and the stowed roof.
-    ['s2000',800,935,null],['na6',819,886,1500],['na8',819,871,1500],['nb1',800,890,1490],['nb8',800,890,1498],
+    ['s2000',800,935,null],['na6',819,886,1496],['na8',819,871,1496],['nb1',800,890,1490],['nb8',800,890,1498],
     ['nc1',780,885,595],['nc2',805,885,593],['nc',805,885,597],...ndModels.map(id=>[id,755,850,null]),
     ['fit01',715,680],['fit08',780,640],['fit14',845,670],['fit20',815,650]
   ]){
@@ -5197,6 +5197,8 @@ test('NA lids close flush, reverse in flight and follow the next daylight transi
     const moving=shell.children.filter(part=>part.userData.popup);
     assert.equal(moving.length,4);
     const ray=new T.Raycaster();
+    // The hinge and the outboard front corner lie on the same wing facet.
+    const hinge=new T.Vector3(0,.728255,1.43);
     shell.updateMatrixWorld(true);
     for(const side of [-1,1]){
       for(const z of [1.55,1.60,1.66])for(const x of [.45,.522,.60]){
@@ -5204,7 +5206,7 @@ test('NA lids close flush, reverse in flight and follow the next daylight transi
         const [hit]=ray.intersectObject(shell);
         assert.equal(hit.object.material,paint);
         assert.ok(hit.object.userData.popup);
-        mm(hit.point.y,722-(z-1.43)*340,id+' flush lid');
+        mm(hit.point.y,lerp(hinge.y*1000,636.21,(z-hinge.z)/(1.682324-hinge.z)),id+' flush lid');
       }
     }
     p.up=true;
@@ -5213,7 +5215,6 @@ test('NA lids close flush, reverse in flight and follow the next daylight transi
     assert.equal(p.beam,0);
     shell.updateMatrixWorld(true);
     for(const mesh of moving){
-      const hinge=new T.Vector3(0,.722,1.43);
       assert.ok(mesh.localToWorld(hinge.clone()).distanceTo(hinge)<1e-6);
       assert.ok(Math.abs(mesh.rotation.x-CAR_SHAPES[id].bonnetMesh.closedAngle/2)<1e-6);
     }
@@ -5264,18 +5265,18 @@ test('NA beams originate in the raised round lamps, above the separate marker le
     }
     shell.updateMatrixWorld(true);
     const {head,center}=shell.userData.headlamps;
-    mm(center.x,522,id+' offset');
-    mm(center.y,756,id+' height');
+    mm(center.x,508,id+' offset');
+    mm(center.y,720,id+' height');
     const lens=shell.children.find(m=>m.material===head);
     const bounds=new T.Box3().setFromObject(lens,true);
-    mm(bounds.max.y-bounds.min.y,176,id+' diameter');
+    mm(bounds.max.y-bounds.min.y,160,id+' diameter');
     for(const side of [-1,1]){
       const hit=(x,y)=>{
         ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
         return ray.intersectObject(shell)[0]?.object;
       };
-      assert.equal(hit(.522,.756),lens);
-      assert.notEqual(hit(.423,.756),lens);
+      assert.equal(hit(center.x,center.y),lens);
+      assert.notEqual(hit(.423,.720),lens);
       const marker=hit(.51,.55);
       assert.ok(marker&&marker!==lens&&marker.material!==models[id].paint,id+' marker lens at '+side);
     }

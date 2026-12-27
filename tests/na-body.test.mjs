@@ -376,8 +376,10 @@ function roofTriangles(top,name){
   return Array.from({length:index.count},(_,j)=>vector(position,index.getX(j)).applyMatrix4(mesh.matrixWorld));
 }
 
-// US 1990 p. 2, Motor Magazine V Special, and JP 1993 p. 13.
+// US 1990 p. 2, Motor Magazine V Special, JP 1993 p. 13 and the
+// 1920 × 1080 low-angle blue NA with raised headlights.
 const naPhoto={
+  blue:[19.229057,1.832919,569.73654,11.53474,1040.95916,578.3879,1.608766],
   side:[90.384532,-1.230569,474.468559,12.151296,1012.109264,639.901873,.026078],
   front:[47.631271,-.434866,338.215964,36.275918,644.346622,547.159093,-.067021],
   rear:[-132.565155,-.447527,330.723802,35.727956,669.450829,520.828828,-.047069],
@@ -385,6 +387,36 @@ const naPhoto={
   rear93:[-149.574756,13.564120,380.051466,19.065918,839.886394,454.235047,-.668559],
   silver:[-147.404632,6.4109,399.928231,12.806819,1289.417979,624.870672,.3479]
 };
+
+test('NA position lamp outlines and mirror match the low front three-quarter photograph',()=>{
+  const project=photoView(...naPhoto.blue);
+  for(const [id,{shell,paint}] of Object.entries(models)){
+    shell.updateMatrixWorld(true);
+    const lamp=shell.children.find(m=>m.material?.color?.getHex()===0xd4dadd);
+    const mirror=shell.getObjectByName('Roadster door mirrors');
+    assert.equal(mirror.material,paint);
+    assert.equal(lamp.material.map,null);
+    assert.equal(paint.map,null);
+    // Use the boundaries at the paint, including the foreshortened far
+    // lamp. The near lamp also needs the correct taper between its ends.
+    for(const [mesh,side,box,limit] of [
+      [lamp,1,[832,632,1035,676],3],[lamp,-1,[282,605,420,650],6],
+      [mirror,1,[1437,412,1552,510],5]
+    ]){
+      const p=mesh.geometry.attributes.position;
+      const pts=Array.from({length:p.count},(_,i)=>vector(p,i).applyMatrix4(mesh.matrixWorld))
+        .filter(v=>side*v.x>0);
+      const xy=pts.map(project),xs=xy.map(v=>v[0]),ys=xy.map(v=>v[1]);
+      const bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+      assert.ok(bounds.every((v,i)=>Math.abs(box[i]-v)<limit),id+' projected outline '+bounds);
+      if(mesh!==lamp||side<0)continue;
+      for(const [x,top,bottom] of [[844,638,673],[893,632,675],[948,634,676],[1004,639,676],[1023,644,673]]){
+        const [a,b]=section(pts,project,x);
+        assert.ok(Math.abs(a-top)<3&&Math.abs(b-bottom)<3,id+' lens at '+[x,a,b]);
+      }
+    }
+  }
+});
 
 test('NA fenders and bumper corners follow the five fixed photo crops',()=>{
   // Native photo pixels. Use vertical cuts on the bonnet/deck and horizontal
@@ -922,8 +954,11 @@ test('NA bonnet has one painted surface from the cowl across the front axle',()=
 });
 
 test('NA shoulder strips taper smoothly from the front axle to the popup corners',()=>{
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
   for(const [id,{shell}] of Object.entries(models)){
-    const p=shell.getObjectByName('NA painted front clip').geometry.attributes.position;
+    const clip=shell.getObjectByName('NA painted front clip');
+    clip.updateWorldMatrix(true,false);
+    const p=clip.geometry.attributes.position;
     const points=Array.from({length:p.count},(_,i)=>vector(p,i));
     const stations=CAR_SHAPES[id].body.slice(-4,-1);
     for(const side of [-1,1]){
@@ -936,12 +971,38 @@ test('NA shoulder strips taper smoothly from the front axle to the popup corners
       // A level belt under a falling crown used to pinch the strips and
       // send the inner edge outwards before it turned back into the lamp.
       const [axle,bend,nose]=rows;
+      // A separate plane at the rear of the lid leaves a bright sliver
+      // when viewed from the opposite side. Test both ends of the shut edge.
+      const inner=new T.Plane().setFromCoplanarPoints(bend[0],bend[1],nose[0]);
+      const cover=shell.getObjectByName('NA popup lid reveal');
+      const mesh=CAR_SHAPES[id].bonnetMesh;
+      cover.updateWorldMatrix(true,false);
+      const rim=Array.from(new Set(mesh.cover),i=>new T.Vector3().fromArray(mesh.xyz,i*3)
+        .multiplyScalar(.001).applyMatrix4(cover.matrixWorld)).filter(v=>side*v.x>.6);
+      assert.equal(rim.length,2,id+' outer lid edge');
+      for(const v of rim)assert.ok(Math.abs(inner.distanceToPoint(v))<.000005,id+' crease by lid at '+v.z);
       const width=row=>row[0].distanceTo(row[3]);
       assert.ok(width(bend)>.9*width(axle),id+' pinched front shoulder');
       for(let i=0;i<axle.length;i++){
         const a=bend[i].clone().sub(axle[i]),b=nose[i].clone().sub(bend[i]);
         assert.ok(side*a.x<=0&&side*b.x<=0,id+' wing flares out at '+i);
         assert.ok(a.angleTo(b)<Math.PI/12,id+' sharp turn towards lamp at '+i);
+      }
+      // Follow the middle of each strip past the last transverse section.
+      // An extra fold here made the highlight double back at the lamp.
+      for(let i=0;i<3;i++){
+        const mid=row=>row[i].clone().lerp(row[i+1],.5);
+        const a=mid(bend),b=mid(nose);
+        let normal;
+        for(const t of [.1,.75,.98,1.015,1.04]){
+          const target=a.clone().lerp(b,t);
+          ray.set(new T.Vector3(target.x,2,target.z),down);
+          const [hit]=ray.intersectObject(clip);
+          const label=id+' front shoulder '+[side,i,t];
+          assert.ok(hit&&Math.abs(hit.point.y-target.y)<.000005,label+' off plane');
+          normal??=hit.face.normal;
+          assert.ok(normal.angleTo(hit.face.normal)<.001,label+' extra crease');
+        }
       }
     }
   }
@@ -1111,7 +1172,7 @@ test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
       if(object.isMesh&&object.material?.color?.getHex()===0xd4dadd)markers.push(object);
     });
     const lamp=markers[0],position=lamp.geometry.attributes.position;
-    const parts=[shell.children[0],shell.getObjectByName('NA painted front clip'),
+    const parts=[shell.children[0],shell.getObjectByName('NA painted front clip'),shell.getObjectByName('Roadster door mirrors'),
       shell.children.find(object=>object.userData.popup&&object.material===paint),lamp];
     for(const part of parts){
       assert.ok(part,id+' flat panel mesh');
@@ -1135,10 +1196,9 @@ test('NA painted panels and position-lamp lenses use flat facet normals',()=>{
       const points=Array.from({length:position.count},(_,i)=>vector(position,i).applyMatrix4(lamp.matrixWorld))
         .filter(point=>Math.sign(point.x)===side);
       const xs=points.map(point=>Math.abs(point.x)),ys=points.map(point=>point.y);
-      close((Math.min(...ys)+Math.max(...ys))/2,.55,id+' marker centre height');
-      assert.ok(Math.min(...ys)>.5&&Math.max(...ys)-Math.min(...ys)>.05,id+' full lens above bumper');
-      const width=Math.max(...xs)-Math.min(...xs);
-      assert.ok(Math.abs(width-.305)<.01,id+' marker width '+width);
+      close((Math.min(...ys)+Math.max(...ys))/2,.544,id+' marker centre height');
+      close(Math.max(...ys)-Math.min(...ys),.064,id+' marker height');
+      close(Math.max(...xs)-Math.min(...xs),.280,id+' marker width');
       const [x,y,z]=CAR_SHAPES[id].frontIndicator;
       ray.set(new T.Vector3(side*x,y,3),new T.Vector3(0,0,-1));
       const [hit]=ray.intersectObject(lamp);

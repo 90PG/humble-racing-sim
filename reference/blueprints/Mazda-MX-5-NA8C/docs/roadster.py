@@ -354,23 +354,35 @@ def mirrors(scene,nb):
                 (88,29),(93,-11),(66,-41),(-51,-44)]
         offset = [-48,-61,16]
     else:
-        centre,level,back = 826,885,18
-        loop = [(-83,-13),(-75,27),(-43,47),(44,49),
-                (79,29),(83,-3),(55,-39),(-49,-42)]
-        offset = [-35,-91,14]
+        centre,level,back = 838,853,21
+        loop = [(-77,-46),(-84,10),(-56,52),(-4,65),(49,52),
+                (79,22),(77,-18),(29,-46),(-49,-58)]
     rear = [np.array([centre+x,level+h,back-.35*x+.08*h]) for x,h in loop]
-    focus = np.array([centre-17,level+10,back+273])
-    front = [p+.314*(focus-p) for p in rear]
+    if nb:
+        focus = np.array([centre-17,level+10,back+273])
+        front = [p+.314*(focus-p) for p in rear]
+    else:
+        # Alternate straight bands with the corners of the oval. Each
+        # cap edge runs parallel to its corresponding edge on the glass.
+        cap = [(-47,-24),(-52,16),(4,30),(40,-6),(-8,-34)]
+        points = [np.array([centre+x,level+h,back+84-.35*x+.08*h]) for x,h in cap]
+        front = [points[i] for i in [0,1,1,2,2,3,3,4,4]]
     skin = Skin()
     skin.face('trim',*rear)
     skin.paint(*front)
-    for i in range(1,8):
+    for i in range(1,len(rear)):
         skin.paint(rear[i-1],rear[i],front[i],front[i-1])
     neck = [rear[0],rear[-1],front[-1],front[0]]
-    p = np.mean(neck,axis=0)
-    mount = [p+.76*(v-p)+offset for v in neck]
+    if nb:
+        p = np.mean(neck,axis=0)
+        mount = [p+.76*(v-p)+offset for v in neck]
+    else:
+        # Cut the tapered post on x + y = 1515 mm, just inside the
+        # sloping door. The common apex keeps all four sides planar.
+        apex = np.array([709,696,82])
+        mount = [apex+(v-apex)*(1515-sum(apex[:2]))/sum((v-apex)[:2]) for v in neck]
     for i in range(4):
-        skin.face('paint' if nb else 'trim',neck[i-1],neck[i],mount[i],mount[i-1])
+        skin.paint(neck[i-1],neck[i],mount[i],mount[i-1])
     return export(scene,'nbMirror' if nb else 'naMirror',skin,mount+list(map(mirror,mount)),axis='glass')
 
 
