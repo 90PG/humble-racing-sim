@@ -44,6 +44,7 @@ def lamp_band(face, tag, bottom, top, lenses, project, corner=None):
 
 
 def build(c, face, strip):
+    from blender_shell import plane_height
     X, Y, down = (1,0,0), (0,1,0), (0,-1,0)
     w, axle = c.size[1]/2, c.size[3]/2
     lower = dict(c.lower)
@@ -344,7 +345,7 @@ def build(c, face, strip):
     base_f,base_r = (0,932,913),(0,982,-1655)
     # Screen centres and quarter-width stations from the CAD plan.
     front_line = [base_f,(350,927,888),(532,922,842),A]
-    rear_line = [base_r,(350,979,-1620),(530,972,-1576),(651,965,-1460)]
+    rear_line = [base_r,(350,979,-1620),(530,972,-1576),(655,965,-1516)]
     lip = [(0,760,1980),(702,709,1870)]
     ridge = [(0,866,1500),(345,863,1480),(722,814,1440),shoulder[1]]
     face('paint',Y,nose[0],nose[1],lip[0])
@@ -362,31 +363,48 @@ def build(c, face, strip):
     face('paint',Y,shoulder[4],shoulder[5],C)
     strip('paint',Y,deck[:3],rear_line[:3])
     face('paint',Y,deck[2],deck[3],shoulder[5],C,rear_line[3],rear_line[2])
-    roof = [(x,h-30,z) for z,h,x in c.roof]
-    crown = [(0,h,z+offset) for (z,h,_),offset in zip(c.roof,[72,0,0,0,-52])]
-    middle = [(350,h-9,z+offset) for (z,h,_),offset in zip(c.roof,[51,0,0,0,-22])]
+    # The side glass, window surround and roof rail share one side plane.
+    # Measure the inward rake from the slightly rising sill.
+    def side_window(z,y):
+        sill = A[1]+(C[1]-A[1])*(z-A[2])/(C[2]-A[2])
+        return waist-.55*(y-sill),y,z
+
+    roof = [side_window(z,h-30) for z,h in c.roof]
+    crown = [(0,h,z+offset) for (z,h),offset in zip(c.roof,[72,0,0,0,-52])]
+    middle = [(350,h-9,z+offset) for (z,h),offset in zip(c.roof,[51,0,0,0,-22])]
     strip('roof',Y,crown,middle)
-    strip('roof',Y,middle,roof)
-    # The screen begins behind the shallow scuttle, not at the hood edge.
-    screen = [(0,948,820),(350,942,801),(532,931,769),A]
-    strip('trim',Y,front_line,screen)
-    for base,i,s in ((screen,0,1),(rear_line,-1,-1)):
-        top = [crown[i],middle[i],roof[i]]
-        half = [((x+u)/2+dx,(y+v)/2+(0 if s==1 else 8),(z+t)/2+5*s)
-                for (x,y,z),(u,v,t),dx in zip(base[:2]+base[-1:],top,[0,0,12])]
-        strip('glass',(0,0,s),base[:3],half)
-        face('glass',(0,0,s),base[2],base[3],half[-1])
-        strip('glass',(0,0,s),half,top)
-        foot = A if s==1 else C
-        if s==1:
-            face('frame',X,foot,half[-1],top[-1])
-        else:
-            face('frame',(0,0,-1),foot,base[-1],half[-1],top[-1])
-    outline = [A,*roof,C]
-    glass = [(waist-.66*(y-918),y,z) for z,y in c.glass]
+    strip('roof',Y,middle[1:-1],roof[1:-1])
+    # Stop the glass inboard of both pillars. Close the scuttle to the A-pillar.
+    screen = [(0,948,820),(350,942,801),(701,923,750)]
+    strip('trim',Y,front_line[:3],screen)
+    face('trim',Y,front_line[2],A,screen[-1])
+
+    def windscreen(base,i,foot,centre,mid,corner):
+        # The outer glass edge bends within the flat face of the pillar.
+        rail = roof[i]
+        def edge(x,z):
+            return x,plane_height(foot,rail,base[-1],x,z),z
+        bend,tip = edge(*mid),edge(*corner)
+        direction = (0,0,1 if i==0 else -1)
+        # Retain the longitudinal bow at the centre of each screen.
+        for row in (base,[crown[i],middle[i],tip]):
+            face('glass',direction,centre,row[0],row[1],bend)
+            for a,b in zip(row[1:],row[2:]):
+                face('glass',direction,bend,a,b)
+        face('frame',direction,foot,base[-1],bend,rail)
+        face('frame',direction,rail,bend,tip)
+        j = 1 if i==0 else -2
+        face('roof',Y,middle[i],tip,roof[j],middle[j])
+        face('roof',Y,tip,rail,roof[j])
+        return [base[-1],bend,tip]
+
+    front_edge = windscreen(screen,0,A,(0,1122,522),(622,445),(523,148))
+    rear_edge = windscreen(rear_line,-1,C,(0,1154,-1322),(575,-1217),(474,-948))
+    outline = [A,*front_edge,*roof,*reversed(rear_edge),C]
+    glass = [side_window(z,y) for z,y in c.glass]
     face('glass',X,*glass)
     face('frame',X,A,C,glass[-1],glass[0])
-    face('frame',X,*outline,*reversed(glass))
+    face('frame',X,A,*roof,C,*reversed(glass))
     # Both mirror feet reach the painted window sill.
     mirror = [(750,905,365),(966,914,360),(987,1008,356),(797,1016,358)]
     face('mirror',(0,0,-1),*mirror)

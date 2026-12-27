@@ -166,6 +166,32 @@ test('FL5 side glass rises over the rear door and stops before the black C-pilla
   }
 });
 
+test('BNR32 windscreens stop at the painted pillars and the side glass meets the roof rail flush',()=>{
+  const cabin=new T.Group(),glass=new T.MeshBasicMaterial(),paint=new T.MeshBasicMaterial();
+  buildCarCabin(cabin,CAR_SHAPES.r32,new T.MeshBasicMaterial(),glass,paint);
+  const ray=new T.Raycaster();
+  function hit(origin,direction,material){
+    ray.set(new T.Vector3(...origin),new T.Vector3(...direction));
+    const first=ray.intersectObjects(cabin.children)[0];
+    assert.ok(first?.object.material===material,'BNR32 '+(material===glass?'glass':'frame')+' at '+origin);
+    return first;
+  }
+  for(const side of [-1,1]){
+    // Bracket the glass edges in the front and rear elevations, in metres.
+    for(const [y,front,rear] of [[1,.666,.638],[1.10,.620,.590],[1.23,.546,.509]]){
+      for(const [end,x] of [[1,front],[-1,rear]]){
+        hit([side*(x-.012),y,end*3],[0,0,-end],glass);
+        hit([side*(x+.012),y,end*3],[0,0,-end],paint);
+      }
+    }
+    for(const z of [-.15,-.60]){
+      const pane=hit([side*2,1.24,z],[-side,0,0],glass);
+      const rail=hit([side*2,1.28,z],[-side,0,0],paint);
+      assert.ok(pane.face.normal.dot(rail.face.normal)>.9999,'BNR32 upper window crease '+[side,z]);
+    }
+  }
+});
+
 test('EP3 windscreen spans the centre and sweeps back towards both A-pillars',()=>{
   const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
   for(const id of ['ep3','ep3fl']){
