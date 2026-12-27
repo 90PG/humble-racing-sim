@@ -22,7 +22,8 @@ const WELLINGTON_LANDMARKS=[
   {n:'惠灵顿机场航站楼',x:3084,z:4652,yaw:88.52,driveX:3205,driveZ:4655,blocks:[[3084,4652]],model:wellingtonAirport},
   {n:'Pātaka 美术馆',driveX:4898,driveZ:-17299,x:4846,z:-17311,yaw:-95,rx:28,rz:16,model:wellingtonPataka},
   {n:'Petone 移民博物馆',driveX:8560,driveZ:-6581,x:8555,z:-6567,yaw:-18.6,blocks:[[8555,-6567]],model:wellingtonPetoneSettlers},
-  {n:'惠灵顿缆车顶站',x:-714,z:-109,yaw:18.74,driveX:-744,driveZ:-101,blocks:[[-714,-109]],model:wellingtonCableCar}
+  {n:'惠灵顿缆车顶站',x:-714,z:-109,yaw:18.74,driveX:-744,driveZ:-101,blocks:[[-714,-109]],model:wellingtonCableCar,
+    signs:[{text:'WELLINGTON CABLE CAR',x:-14.86,y:4.55,z:0,w:9,h:.94,yaw:-Math.PI/2,paint:0x23363a}]}
 ];
 
 // 平面轮廓沿 Y 轴拉伸，用于不规则建筑和伸入地形的基座。
@@ -625,20 +626,41 @@ function wellingtonPetoneSettlers(add,box){
   }
 }
 
-// Open platform and a stationary red cabin. The rails descend to the east.
+// A single folded slab keeps the two roof slopes joined at the ridge.
+function kelburnRoof(add,length,width,eaves,rise,color){
+  const slab=new T.BoxGeometry(length,.32,width,1,1,2);
+  const pos=slab.attributes.position;
+  for(let i=0;i<pos.count;i++)
+    pos.setY(i,pos.getY(i)+rise*(1-Math.abs(pos.getZ(i))/(width/2)));
+  slab.computeVertexNormals();
+  add(slab,color,0,eaves,0);
+}
+
+// Upland Road faces the west gable (-X). Keep the glass behind the timber portals.
 function wellingtonCableCar(add,box){
-  const concrete=0xbcb7a7,glass=0x233d49,red=0xc33225,trim=0xece1c9;
-  box(0,.52,0,29,1.04,13,concrete);
-  box(0,4,-4.95,29,6.8,3.1,glass);
-  box(-11,4,0,7,6.8,12,concrete);
-  for(let k=0;k<6;k++){
-    const x=-13.7+5.45*k;
-    for(const s of [-1,1])box(x,4,6*s,.42,7,.42,trim);
-    box(x,7.65,0,.44,.8,13.3,trim);
+  const glass=0x345665,red=0xc33225,trim=0xece1c9,wood=0xbc8050,steel=0x28383b;
+  box(0,.52,0,29,1.04,13,0xbcb7a7);
+  box(-14.18,4.12,0,.18,6.16,11.92,glass);
+  for(const side of [-1,1]){
+    box(0,4.12,side*6.08,28.2,6.16,.18,glass);
+    box(0,7.24,side*6.15,30,.38,.52,steel);
+    box(0,4.8,side*6.2,28.8,.12,.11,steel);
+    for(let k=-5;k<=5;k++)box(k*2.8,4.15,side*6.28,.31,6.5,.36,wood);
   }
-  box(0,8,0,30,1,13.4,0x718083);
-  box(0,9.43,-3.7,19,2.85,5.9,glass);
-  box(0,10.86,-3.7,19.6,.28,6.2,trim);
+  const gable=new T.Shape();
+  gable.moveTo(-6.2,0);gable.lineTo(0,3.42);gable.lineTo(6.2,0);
+  add(new T.ShapeGeometry(gable).rotateY(-Math.PI/2),glass,-14.2,7.2,0);
+  for(let k=-4;k<=4;k++){
+    const height=9.65-Math.abs(k)*.82;
+    box(-14.48,1+height/2,k*1.48,.46,height,.22,wood);
+  }
+  box(-14.55,4.55,0,.54,1.06,11.96,steel);
+  box(-14.72,3.85,0,1.6,.18,6.6,wood);
+  for(const z of [-1.46,1.46]){
+    box(-14.43,2.35,z,.15,2.62,2.58,0x182f39);
+    box(-14.56,2.35,z,.12,2.64,.09,trim);
+  }
+  kelburnRoof(add,30,13.4,7.22,3.62,0x526267);
   for(const z of [.45,2.65])box(4,1.15,z,21,.23,.21,0x323636);
   box(4,2,1.55,14,1.6,3.55,red);
   box(4,3.66,1.55,14,1.8,3.5,glass);
@@ -647,6 +669,42 @@ function wellingtonCableCar(add,box){
   box(4,2.67,1.55,14.1,.19,3.62,trim);
   for(const z of [.54,2.55])box(11.06,2.01,z,.22,.48,.54,0xffedba);
 }
+
+function kelburnMuseum(add,box){
+  const brick=0xa45139,cream=0xe9d6b3;
+  box(0,2.5,0,21,9,13,brick);
+  kelburnRoof(add,22,14,7.16,2.6,0x505c60);
+  for(const side of [-1,1]){
+    const end=new T.Shape();
+    end.moveTo(-6.5,0);end.lineTo(0,2.42);end.lineTo(6.5,0);
+    add(new T.ShapeGeometry(end).rotateY(Math.PI/2),brick,side*10.5,7,0);
+    for(let k=-3;k<=3;k++){
+      const x=k*2.86;
+      box(x,2.24,side*6.58,2.18,3.8,.22,cream);
+      box(x,2.24,side*6.73,1.92,3.52,.12,0x29414a);
+      box(x,2.24,side*6.82,.09,3.54,.09,cream);
+      box(x,3.08,side*6.83,1.98,.12,.08,cream);
+    }
+    box(0,6.58,side*6.54,21.2,.3,.36,cream);
+  }
+  box(0,4.35,7,10,.21,1.8,0x354345);
+}
+
+function kelburnEatery(add,box){
+  box(0,.1,0,16,3.4,15,0xb39c80);
+  box(0,3.43,0,15.8,3.26,14.8,0x385564);
+  for(const side of [-1,1]){
+    for(let k=-3;k<=3;k++){
+      box(k*2.6,3.45,side*7.5,.16,3.4,.24,0xf3e7d0);
+      box(side*8,3.45,k*2.36,.24,3.4,.16,0xf3e7d0);
+    }
+  }
+  box(0,5.28,0,17.4,.5,16.6,0x343f40);
+  box(0,5.75,0,12,.44,11,0x89948a);
+  box(0,1.59,-8.8,14,.42,2.6,0xb48154);
+  box(0,4.42,-8.6,13,.18,2.3,0xb54a32);
+}
+
 
 // Victoria University of Wellington, national map scenery (not additional POIs).
 // Footprints and levels © OpenStreetMap contributors, ODbL. Cross-checked with
@@ -1295,6 +1353,10 @@ function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,yaw=0}){
 // the car park and Hutt Road. The city pack estimates the shell at 9 m.
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
+  {n:'Cable Car Museum',x:-736,z:-120,yaw:35.2,blocks:[[-736,-120]],model:kelburnMuseum,
+    signs:[{text:'CABLE CAR MUSEUM',x:0,y:5.38,z:6.57,w:9,h:1.18,paint:0x80251e}]},
+  {n:'Cable Top Eatery',x:-723,z:-83,yaw:8.5,blocks:[[-723,-83]],model:kelburnEatery,
+    signs:[{text:'CABLE TOP EATERY',x:0,y:4.98,z:-8.36,w:7,h:.78,yaw:Math.PI,paint:0x343f40}]},
   {n:'Continental Cars BMW & Wellington MINI Garage',x:1207,z:-3076,yaw:-134,entranceZ:23,
     lot:{name:'Hutt Road forecourt',paint:wellingtonDealerLot,cars:()=>WELLINGTON_DISPLAY_CARS},
     blocks:[[1207,-3076]],model:wellingtonBMW},
