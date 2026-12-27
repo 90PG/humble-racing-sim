@@ -3063,13 +3063,14 @@ function makeNationWorld(cfg){
         overlay.api.buildLandmarks({
           root,campus:overlay.config.campus,shops:overlay.config.shops,displayModels:game.car?.models,
           landmarkTerrain,lotBeds,
-          yardSurface(x,z){
+          yardSurface(x,z,vertex){
             // cityGroundHeight cuts the terrain below the pavement. Restore
             // the driving surface at the crossover, fading into the verge.
             const ground=cityGroundHeight(x,z);
             let height=ground;
             for(const [road,foot] of cityGroundFeet){
               if(foot.deck||road.structure||foot.offset>=1)continue;
+              if(vertex)vertex.fixed=true;
               height=Math.max(height,lerp(foot.height,ground,smooth(Math.max(0,foot.offset))));
             }
             return height;

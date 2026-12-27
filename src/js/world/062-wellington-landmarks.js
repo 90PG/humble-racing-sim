@@ -10195,21 +10195,43 @@ function wellingtonLotBed(store,parts){
   };
 }
 
-function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear,makeBed=wellingtonLotBed){
-  const paving=[];
+// Smooth short steps where the nearest road bed changes under a parking row.
+// Only move interior samples surrounded by four full asphalt cells. Boundary
+// samples, road crossovers and the original driving surface stay fixed.
+function wellingtonParkingGrade(cells,vertex){
+  const interior=[];
+  for(const key of cells){
+    const [x,z]=key.split(',').map(Number);
+    if(!cells.has((x-1)+','+z)||!cells.has(x+','+(z-1))||!cells.has((x-1)+','+(z-1)))continue;
+    const p=vertex(x,z);
+    if(!p.fixed)interior.push([p,vertex(x-1,z),vertex(x+1,z),vertex(x,z-1),vertex(x,z+1)]);
+  }
+  // Symmetric passes preserve a planar slope, independent of strip order.
+  for(let pass=0;pass<10;pass++){
+    for(const [p,l,r,a,b] of interior)p.next=.5*p.y+.125*(l.y+r.y+a.y+b.y);
+    for(const [p] of interior)p.y=p.next;
+  }
+}
+
+function wellingtonGradedLot(store,sample,{name,paint,clear,bed:makeBed=wellingtonLotBed,flat},lotBeds,parking){
+  const paving=[],cells=parking&&!flat?new Set():null;
   const c=Math.cos(store.rotation.y),s=Math.sin(store.rotation.y);
   const origin=store.position,heights=new Map(),parts=[];
   function vertex(x,z){
     const key=x+","+z;
-    if(!heights.has(key))heights.set(key,
-      sample(origin.x+c*x+s*z,origin.z-s*x+c*z)-origin.y+.012);
-    return heights.get(key);
+    let p=heights.get(key);
+    if(!p){
+      p={fixed:false};
+      p.y=sample(origin.x+c*x+s*z,origin.z-s*x+c*z,p)-origin.y+.012;
+      heights.set(key,p);
+    }
+    return p;
   }
   function grade(x,z){
     const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j;
-    const b=vertex(i+1,j),d=vertex(i,j+1);
-    return u+v<=1?vertex(i,j)*(1-u-v)+b*u+d*v:
-      vertex(i+1,j+1)*(u+v-1)+b*(1-v)+d*(1-u);
+    const b=vertex(i+1,j).y,d=vertex(i,j+1).y;
+    return u+v<=1?vertex(i,j).y*(1-u-v)+b*u+d*v:
+      vertex(i+1,j+1).y*(u+v-1)+b*(1-v)+d*(1-u);
   }
   store.yardGrade=grade;
   // Clip an oriented marking to each asphalt triangle, including its diagonal.
@@ -10228,7 +10250,7 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear,makeBed=welli
   }
   function strip(left,right,start,end,color,lift=0,transform=null){
     const pos=[];
-    const emit=([u,v])=>pos.push(u,grade(u,v)+lift,v);
+    const emit=([u,v])=>pos.push(u,lift,v);
     let outline;
     if(transform){
       outline=[[left,start],[left,end],[right,end],[right,start]].map(([u,v])=>transform(u,v));
@@ -10241,6 +10263,15 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear,makeBed=welli
       for(let x=left;x<right;x=Math.floor(x)+1){
         const r=Math.min(right,Math.floor(x)+1),diag=Math.floor(x)+Math.floor(z)+1;
         const corners=row?clip(clip(row,1,0,x),-1,0,-r):[[x,z],[x,next],[r,next],[r,z]];
+        if(cells&&!lift&&r-x===1&&next-z===1){
+          // For rotated strips count only cells fully inside the clipped polygon.
+          let area=0;
+          for(let i=0;i<corners.length;i++){
+            const [u,v]=corners[i],[a,b]=corners[(i+1)%corners.length];
+            area+=u*b-v*a;
+          }
+          if(Math.abs(area)>1.999999)cells.add(x+','+z);
+        }
         if(!row&&r-x===1&&next-z===1){
           for(const i of [0,1,3,1,2,3])emit(corners[i]);
           continue;
@@ -10255,11 +10286,16 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear,makeBed=welli
     }
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-    geo.computeVertexNormals();
     if(!lift)paving.push(geo);
     parts.push([geo,color,xform(0,0,0)]);
   }
   paint(strip);
+  if(cells)wellingtonParkingGrade(cells,vertex);
+  for(const [geo] of parts){
+    const p=geo.attributes.position;
+    for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+grade(p.getX(i),p.getZ(i)));
+    geo.computeVertexNormals();
+  }
   if(lotBeds){
     const bed=makeBed(store,paving);
     if(clear)bed.clearTree=(x,z)=>{
@@ -10270,7 +10306,6 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear,makeBed=welli
   }
   // At 220 m a depth step can exceed the 25 mm terrain recess. Keep the
   // sampled driving grade and separate the two visible layers in depth only.
-  const parking=paint===wellingtonTePapaParking||paint===wellingtonReadingLot;
   let pavedCount=0;
   if(parking){
     const base=new Set(paving);
@@ -10444,10 +10479,10 @@ function buildWellingtonLandmarks(options){
       for(const sign of landmark.signs||[])wellingtonShopSign(mesh,sign);
     }
     if(landmark.bed&&options.lotBeds)options.lotBeds.push(landmark.bed(mesh));
+    const surface=options.yardSurface??((x,z)=>options.terrain?.(x,z)??terrain);
     if(landmark.pavement){
-      const sample=options.yardSurface??options.terrain??(()=>terrain);
       const name=landmark.pavement===wellingtonBankPaving?'Old Bank footpath':landmark.n+' footpath';
-      const walk=wellingtonGradedLot(mesh,sample,name,landmark.pavement,options.lotBeds,landmark.clearTree);
+      const walk=wellingtonGradedLot(mesh,surface,{name,paint:landmark.pavement,clear:landmark.clearTree},options.lotBeds,false);
       const pos=walk.geometry.attributes.position,uv=[];
       for(let i=0;i<pos.count;i++)uv.push(pos.getX(i)/1.2,pos.getZ(i)/1.2);
       walk.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
@@ -10467,9 +10502,8 @@ function buildWellingtonLandmarks(options){
       });
     }
     if(landmark.lot){
-      const {name,paint}=landmark.lot;
-      const sample=landmark.lot.flat?()=>terrain+.004:options.yardSurface??options.terrain??(()=>terrain);
-      wellingtonGradedLot(mesh,sample,name,paint,options.lotBeds,landmark.lot.clear,landmark.lot.bed);
+      const sample=landmark.lot.flat?()=>terrain+.004:surface;
+      wellingtonGradedLot(mesh,sample,landmark.lot,options.lotBeds,true);
       landmark.lot.furnish?.(mesh);
     }
     if(landmark.model===wellingtonBMW||landmark.showroom){

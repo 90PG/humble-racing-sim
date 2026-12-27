@@ -5,9 +5,9 @@ import {gunzipSync} from 'node:zlib';
 
 const read=path=>readFileSync(new URL('../src/'+path,import.meta.url));
 const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
-const {build,shops,landmarks}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
+const {build,shops,landmarks,gradedLot}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
   read('js/world/062-wellington-landmarks.js')+
-  ';return {build:buildWellingtonLandmarks,shops:WELLINGTON_SHOPS,landmarks:WELLINGTON_LANDMARKS}')(T,(_,make)=>make());
+  ';return {build:buildWellingtonLandmarks,shops:WELLINGTON_SHOPS,landmarks:WELLINGTON_LANDMARKS,gradedLot:wellingtonGradedLot}')(T,(_,make)=>make());
 
 test('Spotlight replaces the Kaiwharawhara shop and faces Hutt Road',()=>{
   const root=new T.Group();
@@ -279,6 +279,58 @@ test('parking pavement overrides protruding terrain without moving driving heigh
     assert.ok(vertices[1]>3.31);
     for(const k of [1,4,7,10])assert.ok(visible[k]<3, name);
     assert.deepEqual(visible.slice(12),vertices.slice(12));
+  }
+});
+
+test('parking grade eases metre-scale steps but pins the perimeter, road contacts and unpaved gaps',()=>{
+  const paint=strip=>{
+    strip(-9,9,-9,9,0x686868);
+    strip(-9,9,10,15,0x686868);
+    strip(-.05,.05,-9,9,0xffffff,.015);
+  };
+  const lot={name:'Step test',paint};
+  const store=new T.Mesh(),input=(x,z)=>.02*z+(x<0?0:.34);
+  gradedLot(store,(x,z,p)=>{
+    if(z===6)p.fixed=true;
+    return input(x,z);
+  },lot,[],true);
+  const grade=store.yardGrade;
+  for(const z of [-9,6,9,10,15])for(let x=-9;x<=9;x++)
+    assert.ok(Math.abs(grade(x,z)-input(x,z)-.012)<1e-6,'moved edge or crossover '+[x,z]);
+  const dx=(grade(1,0)-grade(-1,0))/2;
+  assert.ok(dx>0&&dx<.1);
+  for(const x of [-1.3,1.3])for(const z of [-.8,.8])
+    assert.ok(Math.abs(grade(x,z)-grade(0,0)-dx*x-.02*z)<.04,'wheel misses asphalt');
+});
+
+test('each outdoor lot separates terrain, asphalt and markings at national coordinates',()=>{
+  for(const {n,lot,yaw=0} of landmarks.concat(shops).filter(s=>s.lot)){
+    const store=new T.Mesh(),beds=[];
+    store.position.set(165000,3,-22000);
+    store.rotation.y=yaw*Math.PI/180+.03;
+    const sample=lot.flat?()=>3.004:(x,z)=>3+.13*Math.sin(x)*Math.cos(z);
+    const yard=gradedLot(store,sample,lot,beds,true);
+    const [base,paint]=yard.geometry.groups;
+    assert.equal(beds.length,1,n);
+    assert.ok(base.count>0&&paint.count>0&&paint.start===base.count,n);
+    assert.equal(paint.start+paint.count,yard.geometry.attributes.position.count,n);
+    const [asphalt,lines]=yard.material;
+    assert.ok(asphalt.depthTest&&lines.depthTest&&asphalt.polygonOffset&&lines.polygonOffset,n);
+    assert.ok(lines.polygonOffsetUnits<asphalt.polygonOffsetUnits&&asphalt.polygonOffsetUnits<0,n);
+    assert.equal(store.material.polygonOffset,false,n);
+    // Probe the visible bed below each outdoor car with a raised, sloping tile.
+    // Deck parking has its own slab, ramp and collision tests.
+    for(const [,,x,z,,indoor,deck] of lot.cars()){
+      if(indoor||deck!=null)continue;
+      const p=store.localToWorld(new T.Vector3(x,store.yardGrade(x,z),z));
+      const raw=new Float32Array([0,4,0,0,4.1,2.5,2.5,4.2,0,2.5,4.3,2.5]);
+      const indices=[0,1,2,2,1,3];
+      const recess=()=>beds[0](p.x-1,p.z-1,2.5,raw,indices);
+      const visible=recess();
+      assert.ok(visible&&.2*visible[1]+.4*visible[4]+.4*visible[7]<=p.y-.0249,n+' '+[x,z]);
+      assert.equal(raw[1],4,n);
+      assert.deepEqual(recess(),visible,n+' reload');
+    }
   }
 });
 
