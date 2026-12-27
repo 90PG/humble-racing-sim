@@ -29,6 +29,19 @@ function qInteg(q,wb,h){const d=qMul(q,[wb[0]*.5*h,wb[1]*.5*h,wb[2]*.5*h,0]);
 // 由姿态取欧拉（物理约定：pitch 机头上正，roll 右侧抬起为正——与 320 旧视觉的 pitch 符号相反，视觉层换装时处理）
 function rbAttitude(q){const f=qRot(q,[0,0,1]),r=qRot(q,[1,0,0]),u=qRot(q,[0,1,0]);
   return{yaw:Math.atan2(f[0],f[2]),pitch:Math.asin(clamp(f[1],-1,1)),roll:Math.atan2(r[1],Math.max(.05,u[1]))}}
+
+// 冲量改变刚体速度后立即同步驾驶控制与遥测使用的投影。
+export function syncFleetVelocity(c){
+  const {q,v,w,contactNormal:n=[0,1,0]}=c.rb;
+  const f=qRot(q,[0,0,1]),d=v3Dot(f,n);
+  const x=f[0]-n[0]*d,y=f[1]-n[1]*d,z=f[2]-n[2]*d,len=Math.hypot(x,y,z);
+  c.speed=len>1e-6?(v[0]*x+v[1]*y+v[2]*z)/len:0;
+  const h=v3Norm([f[0],0,f[2]]);
+  c.lateral=v[0]*h[2]-v[2]*h[0];
+  c.yawRate=qRot(q,w)[1];
+  if(c.velocity)c.velocity.set(...v);
+}
+
 // 用车顶轴与世界竖直方向的夹角判定翻覆，车顶朝下时也会触发。
 function vehicleTipped(rb){return !!rb&&qRot(rb.q,[0,1,0])[1]<Math.cos(.96)}
 

@@ -1,6 +1,7 @@
 import {speedingDriver,trafficSpeedFactor,trafficLimit,SPEEDING_FACTOR} from './traffic-speed.mjs';
 import {nzSignalState} from '../streaming/nz-streets.mjs';
 import {pathIndex,trafficStation,trafficPose,trafficSameLevel,passingSlope} from './traffic-route.mjs';
+import {resumeLane} from './traffic-recovery.mjs';
 import {queueSeconds,startOvertakes,passingRoom,passingLane} from './traffic-overtake.mjs';
 import {footprintContact,displaceTraffic} from '../../simulation/collision-system/car-pair.mjs';
 
@@ -240,14 +241,21 @@ function lookAhead(c,others,players,track,time,dt,requests,clearing){
     const dot=c.fx*other.fx+c.fz*other.fz;
     const opposingLane=!human&&c.edge?.road===other.edge?.road&&
       c.edge?.dir===-other.edge?.dir&&dot<-.95;
-    const lateral=opposingLane?(c.halfWidth||.95)+(other.halfWidth||.95)+.2:
+    let lateral=opposingLane?(c.halfWidth||.95)+(other.halfWidth||.95)+.2:
       turning?5.5:human?2.05:1.97;
+    // An angled crash body can stick into the lane even when its centre
+    // misses the normal projection. Leave its driver room to steer out.
+    if(other.body){
+      const cross=c.fx*other.fz-c.fz*other.fx;
+      lateral=(c.halfWidth||.95)+(other.halfWidth||.95)*Math.abs(dot)+(other.halfLength||halfLength)*Math.abs(cross)+.35;
+    }
     let d=project(lane.points,lanePtr,at,other,range,lateral);
     if(Math.abs(dot)<.95&&dx*dx+dz*dz<20**2&&other.speed<2){
       const r=other.halfLength||halfLength;
       for(const sign of [-1,1]){
         const end={x:other.x+sign*other.fx*r,z:other.z+sign*other.fz*r,y:other.y};
-        d=Math.min(d,project(lane.points,lanePtr,at,end,range,1.92)+r);
+        // Keep a car length free at a displaced bumper for its return arc.
+        d=Math.min(d,project(lane.points,lanePtr,at,end,range,1.92)+(other.body?0:r));
       }
     }
     // A trailer can still obstruct this lane after the tractor turned off.
@@ -271,7 +279,7 @@ function lookAhead(c,others,players,track,time,dt,requests,clearing){
     if(c.overtake&&!turning&&Math.abs(other.speed)<.001&&!other.impact&&!other.trailer&&
       d<12+Math.max(0,c.overtake.start-c.at)&&
       clearExit(c,[other],c.overtake.start+c.overtake.end-c.at))continue;
-    const leadSpeed=Math.max(0,other.speed*dot);
+    const leadSpeed=Math.max(0,(other.body?.speed??other.speed)*dot);
     const rear=dot>0?other.rearLength:0;
     const buffer=turning?6:human&&!c.overtake&&passingRoom(c,other,dot)?3.6:1.55;
     const space=d-(c.halfLength||halfLength)-(rear||other.halfLength||halfLength)-buffer;
@@ -1085,40 +1093,6 @@ function releaseQueue(cars,others){
   }
 }
 
-// Project onto the original lane only after the chassis settles on its wheels.
-function resumeLane(c,others){
-  const {rb,age,lateral,yawRate}=c.body;
-  if(age<1||Math.abs(lateral)>.55||Math.abs(yawRate)>.2||Math.abs(rb.v[1])>.6||
-    rb.travel.filter(v=>v>0).length<3||1-2*(rb.q[0]**2+rb.q[2]**2)<.92)return;
-  const points=(c.overtake?passingLane(c):c.path).points;
-  let best=.75**2,at;
-  for(let i=0;i+1<points.length;i++){
-    const a=points[i],b=points[i+1];
-    const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
-    if(len<.01||c.fx*dx+c.fz*dz<.975*len)continue;
-    const t=Math.max(0,Math.min(1,((c.x-a.x)*dx+(c.z-a.z)*dz)/(len*len)));
-    const d=(a.x+t*dx-c.x)**2+(a.z+t*dz-c.z)**2;
-    if(d>=best||Math.abs(a.y+t*(b.y-a.y)-c.y)>1)continue;
-    best=d;at=a.at+t*(b.at-a.at);
-  }
-  if(at==null)return;
-  const target={...c,at,impact:null};
-  trafficPose(target);
-  for(const other of others){
-    if(c===other||!trafficSameLevel(target,other,1.65))continue;
-    if(footprintContact(target,other,.5))return;
-    const x=other.x-target.x,z=other.z-target.z,along=x*target.fx+z*target.fz;
-    if(Math.abs(x*target.fz-z*target.fx)>(target.halfWidth??1)+(other.halfWidth??1)+.5)continue;
-    const delta=target.speed-other.speed*(target.fx*other.fx+target.fz*other.fz);
-    const gap=(target.halfLength??2.3)+(other.halfLength??2.3)+1.5;
-    if(Math.abs(along)<gap+Math.max(0,delta*Math.sign(along))*1.5)return;
-  }
-  c.body=null;c.at=at;c.impact=null;c.roadPlane=null;
-  const {x,z}=c;
-  trafficPose(c);
-  displaceTraffic(c,x-c.x,z-c.z,0,0);
-}
-
 // Check a lane driver's next pose against the occupied bodies, including
 // cars that have already advanced this tick. Leave genuine impact motion
 // to the contact solver rather than snapping a displaced chassis to a lane.
@@ -1566,13 +1540,26 @@ function sharedNodeSpace(cars,others,track,time){
   }
 }
 
+function reportCrossings(c,start,onCrossing){
+  if(!onCrossing||c.at<=start)return;
+  for(const node of c.path.nodes){
+    if(node.at>c.at)break;
+    if(node.at>start)onCrossing({type:'crossing',id:c.id,tripId:c.tripId,way:node.edge.road.id,
+      node:node.id,turn:node.turn,x:node.point.x,z:node.point.z});
+  }
+}
+
 // All vehicles decide from the same snapshot. Driving order never grants a
 // second car permission to enter a crossing during the first car's update.
 export function advanceTraffic(cars,player,track,time,dt,onCrossing){
   if(dt<=0)return;
   const players=Array.isArray(player)?player.slice().sort((a,b)=>a.seat-b.seat):[player];
   const others=[...cars,...players];
-  for(const c of cars)if(c.body)resumeLane(c,others);
+  for(const c of cars)if(c.body){
+    const start=c.at;
+    resumeLane(c,others,track,time);
+    reportCrossings(c,start,onCrossing);
+  }
   if(cars.some(c=>c.body))cars=cars.filter(c=>!c.body);
   const clearing=prepareNodeSpaces(cars,others,track,dt);
   startOvertakes(cars,others,track);
@@ -1650,11 +1637,7 @@ export function advanceTraffic(cars,player,track,time,dt,onCrossing){
       displaceTraffic(c,-nx*push*(1-share),-nz*push*(1-share),-nx*impulse*(1-share),-nz*impulse*(1-share));
       displaceTraffic(other,nx*push*share,nz*push*share,nx*impulse*share,nz*impulse*share);
     }
-    if(onCrossing&&c.at>start)for(const node of c.path.nodes){
-      if(node.at>c.at)break;
-      if(node.at>start)onCrossing({type:'crossing',id:c.id,tripId:c.tripId,way:node.edge.road.id,
-        node:node.id,turn:node.turn,x:node.point.x,z:node.point.z});
-    }
+    reportCrossings(c,start,onCrossing);
     c.braking=!!c.impact||c.speed<previous-.2*dt||c.speed<.2;
     c.still=c.speed<.15?c.still+dt:0;
     if(c.overtake&&c.at>=c.overtake.start+c.overtake.end)c.overtake=null;

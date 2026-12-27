@@ -1,6 +1,6 @@
 import {trackTrailer,tailReach,trailers} from '../vehicle-dynamics/articulation.mjs';
 import {clamp} from '../math.mjs';
-import {qRot,qRotInv,v3Add,v3Sub,v3Scale,v3Dot,v3Cross,v3Len} from '../physics-world/rigid-body.mjs';
+import {qRot,qRotInv,v3Add,v3Sub,v3Scale,v3Dot,v3Cross,v3Len,syncFleetVelocity} from '../physics-world/rigid-body.mjs';
 
 const basis=[[1,0,0],[0,1,0],[0,0,1]];
 function box(car,points){
@@ -138,6 +138,11 @@ export function trafficBodyContacts(player,cars,sim,prepare,onContact){
     if((a.position.x-c.x)**2+(a.position.z-c.z)**2>reach*reach||Math.abs(a.position.y-c.y)>3)return;
     const b=body(c);
     if(!resolveBodyPair(a,b,sim.bodyContactPoints))return;
+    // The tyre step starts from signed speed. Keep both sides of a
+    // pile-up in sync with the new rigid-body velocity.
+    b.recovery=null;
+    syncFleetVelocity(b);
+    if(kind==='traffic'){a.recovery=null;syncFleetVelocity(a)}
     if(!c.body){c.body=b;active.push(c)}
     sync(c);
     onContact?.({type:'collision',id:c.id,generation:c.generation??0,otherId,otherKind:kind,reason:'body-contact'});
@@ -148,7 +153,8 @@ export function trafficBodyContacts(player,cars,sim,prepare,onContact){
     c.trailer=b.trailer;
     c.yaw=b.yaw;c.fx=Math.sin(b.yaw);c.fz=Math.cos(b.yaw);
     c.speed=Math.hypot(b.rb.v[0],b.rb.v[2]);
-    c.braking=true;c.indicator=0;c.reason='impact';
+    c.braking=!b.recovery||b.recovery.brake>0&&!b.recovery.reverseRequest;
+    c.indicator=0;c.reason='impact';
   }
   const motions=new Map();
   let lastStep;
@@ -161,7 +167,8 @@ export function trafficBodyContacts(player,cars,sim,prepare,onContact){
       if(!motions.has(c))motions.set(c,prepare(car,stock.vehicleWheels,c));
       const m=motions.get(c);
       car.surface=m.surface;
-      stock.stepVehicleMotion(car,m.controls,m.wheels,m.surface,sim.FIXED_DT,m.assists,1,
+      car.roamAutoReverse=car.recovery?.reverseRequest===true;
+      stock.stepVehicleMotion(car,car.recovery??m.controls,m.wheels,m.surface,sim.FIXED_DT,m.assists,1,
         m.resolveContacts??sim.resolveVehicleContacts,m.groundAt);
       car.age+=sim.FIXED_DT;
       sync(c);
