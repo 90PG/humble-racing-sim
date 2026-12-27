@@ -58,6 +58,8 @@ def generate(engine):
     if aligned:
         import cooper_s
         calibration=Path(cooper_s.__file__).read_bytes()
+    if 'referenceTrim' in item:
+        calibration+=json.dumps({'referenceTrim':item['referenceTrim']}).encode()
     profile_hash=hashlib.sha256(profile.read_bytes()+EXE.read_bytes()+json.dumps(item['rpms']).encode()+calibration).hexdigest()
     if manifest.exists():
         previous=json.loads(manifest.read_text())
@@ -87,7 +89,9 @@ def generate(engine):
     def opened(p):return gains@p[[0,1,5,6,4]] if valved else mixed(p)
     ref=next(p for rpm,load,p,_ in clips if rpm==min(item['rpms'],key=lambda r:abs(r-item['rpms'][-1]*.52)) and load==1)
     peak=max(max(float(np.max(abs(mixed(p)))),float(np.max(abs(opened(p))))) for _,_,p,_ in clips)
-    trim=min(.12/max(float(np.std(mixed(ref))),1e-8),.90/max(peak,1e-8))
+    # An audition with a fixed reference gain still observes the peak limit.
+    target=item.get('referenceTrim',.12/max(float(np.std(mixed(ref))),1e-8))
+    trim=min(target,.90/max(peak,1e-8))
     entries=[]
     for rpm,load,parts,info in clips:
         parts*=trim;scale=max(1.,float(np.max(abs(parts))))

@@ -19011,7 +19011,7 @@
           "https://www.tomei-p.co.jp/catalogue/cam_rb26/"
         ],
         "timing": "Tomei factory RB26 240/236 duration, 8.58/8.28 mm lift, 113/125 centers; 1 mm duration estimated",
-        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "pipeDimensions": "R33 estimated mean path retained. Effective path difference set to 45 mm as on R32 and R34. No measured OEM lengths.",
         "firing": "family/architecture convention; individual service data not available for every variant",
         "turbo": "twin_parallel; operating maps modeled, OEM compressor maps unavailable",
         "manifold": "two cylinder groups, separate acoustic paths",
@@ -19155,8 +19155,8 @@
       "turboLayout": "twin_parallel",
       "referenceIntakeM": 0.27,
       "referencePipeM": [
-        3.81,
-        4.15
+        3.9575,
+        4.0025
       ],
       "referenceExhaustDiameterM": 0.04,
       "geometry": {
@@ -19194,6 +19194,7 @@
           "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
         }
       },
+      "referenceTrim": 0.6965336886176504,
       "detail": {
         "intake": [
           0.042,

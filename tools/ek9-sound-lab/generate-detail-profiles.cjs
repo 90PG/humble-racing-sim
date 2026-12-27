@@ -251,6 +251,16 @@ for(const [id, item] of Object.entries(catalog.engines)){
     p.referencePipeM=[round(total),round(total)];
   }
   exhaustGeometry(p,car,d);
+  if(id==='RB26DETT-R33'){
+    // Keep the R33 section resonances. Only adjust the relative arrival time
+    // of the two three-cylinder groups, using the R32/R34 path difference.
+    const mean=(p.referencePipeM[0]+p.referencePipeM[1])/2;
+    const halfDelta=.045/2;
+    p.referencePipeM=[mean-halfDelta,mean+halfDelta].map(m=>Number(m.toFixed(4)));
+    item.evidence.pipeDimensions='R33 estimated mean path retained. Effective path difference set to 45 mm as on R32 and R34. No measured OEM lengths.';
+    // Use the original detail bank gain from the matched A/B audition.
+    item.referenceTrim=.6965336886176504;
+  }
   const geo = car.engineLab.geometry;
   const runner = geo?.runner ?? clamp(p.boreMm ? p.boreMm*.00049 : .042,.020,.075);
   const throttle = d.throttleMm ? d.throttleMm*Math.sqrt(d.throttleCount??1)/1000 : geo?.throttle ?? clamp(.055*Math.sqrt(p.displacementCc/1600),.022,.092);

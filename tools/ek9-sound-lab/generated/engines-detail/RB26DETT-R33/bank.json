@@ -2,7 +2,7 @@
   "system": "revforge",
   "engine": "RB26DETT-R33",
   "variant": "detail",
-  "profileSha256": "e059ce45e8aed5c5e65c9193552d496f84d536a63f488e12e9e06665f3151c28",
+  "profileSha256": "79b23a401eb9ac60aa038ca67a5b4cd8a73c21a2969f2fed37e52c7c731dacce",
   "trim": 0.6965336886176504,
   "clips": [
     {
