@@ -208,9 +208,42 @@ test('holding S on a motorcycle stops it and W launches without a reverse shift'
   const sim=new GameContext().simulation,sp=sim.CAR_SPECS.sv650,car=sim.planCar(sp);
   const wheels=sim.vehicleWheels(sp,()=>'tarmac');
   const {press,release,ride}=manualBikeKeys(sim,car,wheels,'tarmac');
-  press('KeyS');ride(120);
+  press('KeyS');ride(30);
   assert.ok(Math.abs(car.speed)<.05);
+  ride(90);
+  assert.ok(car.speed<-.4&&!car.reverseGear);
   assert.equal(car.gear,0);
   release('KeyS');press('KeyW');ride(60);
   assert.ok(car.speed>1&&car.gear===1);
+});
+
+test('walking back alternates planted boots, flexes knees and restores both pegs',()=>{
+  bindThree(T);
+  const sim=new GameContext().simulation;
+  for(const id of ['monkey125','r1','vstrom650']){
+    const spec=sim.CAR_SPECS[id],driver=buildDriver(new T.Group(),{},spec,new T.MeshStandardMaterial());
+    const [left,right]=driver.joints.limbs;
+    const pegs=[left.foot.clone(),right.foot.clone()];
+    const floor=x=>x*.05;
+    const lift=limb=>limb.foot.y-floor(limb.foot.x)-.06;
+    driver.update({},1,floor,.25);
+    assert.ok(Math.abs(lift(left))<1e-6&&lift(right)>.08);
+    const knee=left.knee.clone(),z=left.foot.z;
+    driver.update({},1,floor,.35);
+    assert.ok(Math.abs(left.foot.z-z-.08)<1e-6);
+    driver.update({},1,floor,.75);
+    assert.ok(Math.abs(lift(right))<1e-6&&lift(left)>.08);
+    assert.ok(knee.distanceTo(left.knee)>.03);
+    driver.update({});
+    assert.ok(left.foot.equals(pegs[0])&&right.foot.equals(pegs[1]));
+  }
+});
+
+test('releasing S stops a walking motorcycle on level ground',()=>{
+  const sim=new GameContext().simulation,sp=sim.CAR_SPECS.sv650,car=sim.planCar(sp);
+  const {press,release,ride}=manualBikeKeys(sim,car,sim.vehicleWheels(sp,()=>'tarmac'),'tarmac');
+  press('KeyS');ride(150);
+  assert.ok(car.speed<-.8);
+  release('KeyS');ride(60);
+  assert.ok(Math.abs(car.speed)<.05,String(car.speed));
 });

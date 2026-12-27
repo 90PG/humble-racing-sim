@@ -94,8 +94,12 @@ test('front load rises under braking, wet stopping takes longer, bikes brake to 
     assert.ok(dry>19&&dry<40&&wet>dry*1.08,id+' dry '+dry+' wet '+wet);
     const launch=drive(id).step(280,{throttle:1});
     assert.ok(launch.speed>(id==='monkey125'?2:4)&&launch.rb.frontLoad<launch.rb.rearLoad,id);
-    const held=drive(id).step(840,{brake:1,reverseRequest:true});
+    const bike=drive(id);
+    const held=bike.step(Math.floor(.5/sim.FIXED_DT),{brake:1,reverseRequest:true});
     assert.ok(Math.abs(held.speed)<.05&&!held.reverseGear&&held.gear===0,id);
+    const walking=bike.step(840,{brake:1,reverseRequest:true});
+    assert.ok(walking.speed<-.4&&walking.speed>=-1.45&&!walking.reverseGear&&walking.gear===0,id);
+    assert.equal(bike.step(1,{throttle:1}).gear,1,id);
     const rollback=drive(id,-8/3.6);
     assert.equal(rollback.step(1,{}).gear,0,id);
     assert.equal(rollback.step(1,{throttle:1}).gear,1,id);

@@ -296,7 +296,7 @@ function makeInput(){
       state.digitalThrottle=keyGas>analog.gas;
       state.brake=brake?1:analog.brake;
       state.handbrake=handbrake;
-      state.reverseRequest=!riding&&(braking||analog.brake>.05)&&!gas&&analog.gas<.02;
+      state.reverseRequest=(braking||analog.brake>.05)&&!gas&&analog.gas<.02;
       return state;
     },
     consume(code){return pressed.delete(code)},

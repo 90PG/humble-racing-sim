@@ -55,14 +55,20 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
     const hand=v(x+s*grip,barY,barZ);
     joints.limbs.push({s,shoulder,elbow,hand,hip,knee,foot,thigh:hip.clone().lerp(knee,.38),shin:foot.clone().lerp(knee,.49)});
   }
-  function pose(car,plant=0,groundY=0,lateral=0,longitudinal=0){
+  function pose(car,plant=0,groundY=0,lateral=0,longitudinal=0,stride=0){
     const side=lateral*(cycle?.103:.158),reach=longitudinal*(cycle?.048:.085);
     const squat=cycle?clamp((cycle.wheels[0].pivot.position.y+cycle.wheels[1].pivot.position.y-2*spec.wheelR)*.4,0,.075):0;
     const bob=cycle ? .012*Math.sin(2*(car.crank||0))-squat:0;
     hips.set(x+side*.38,y+bob,z+reach);
     shoulders.set(x+side,sy+bob-reach,sz+reach);
     head.set(x+side,hy+bob-reach,hz+reach);
-    if(plant){
+    if(plant&&!cycle){
+      const sway=.022*plant*Math.sin(2*Math.PI*stride);
+      hips.x+=sway;
+      shoulders.x+=sway*.7;
+      head.x+=sway*.5;
+    }
+    if(plant&&cycle){
       // Slip forward off the saddle before lowering the left shoe.
       const drop=clamp(y+bob-groundY-.85,.08,.31)*plant;
       hips.x+=.056*plant;hips.z+=.26*plant;hips.y-=drop;
@@ -88,7 +94,21 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
         elbow.x=x+s*(tuck?.249:.272)+side*.63;
         elbow.y=shoulder.y-(tuck?.216:.243)+reach*.45;
         elbow.z=shoulder.z+(tuck?.023:.084)-reach*.6;
-        knee.x=x+s*.199+side*.38+(s*lateral>0?side*.28:0);
+        knee.set(x+s*.199+side*.38+(s*lateral>0?side*.28:0),y-(mini?.133:tuck?.171:.197),mini?.05:tuck?.147:.123);
+        foot.set(s*(tuck?.221:.199),controls.pegY+.066,controls.pegZ);
+        if(plant){
+          // Stance moves forward relative to the reversing frame. Lift and
+          // swing back only after the opposite boot has touched down.
+          const phase=(stride+(s>0?.5:0))%1;
+          const swing=clamp((phase-.55)/.45,0,1);
+          const progress=phase<.55?phase/.55:1-swing*swing*(3-2*swing);
+          const fx=s*.322,fz=z-.22+.44*progress;
+          const floor=typeof groundY==='function'?groundY(fx,fz):groundY;
+          foot.lerp(v(fx,floor+.06+.092*Math.sin(Math.PI*swing)**2,fz),plant);
+          foot.x+=s*.065*Math.sin(Math.PI*plant);
+          const bent=bend(v(),hip,foot,.464,v(s*.42,0,1));
+          knee.lerp(bent,plant);
+        }
       }
       limb.thigh.lerpVectors(hip,knee,.38);
       limb.shin.lerpVectors(foot,knee,.49);
@@ -120,7 +140,7 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
     section(hy-.052,hz-(b?.025:.008),.081,.077,.071,head)]);
 
   // Six-sided cuffs share joint centres, including the inside of each bend.
-  function limb(mat,rows){
+  function limb(mat,rows,leg=false){
     const points=rows.map(([p,,,joint=p])=>({p,joint,offset:p.clone().sub(joint)}));
     loft(mat,rows.map(([p,w,d=w,joint=p],i)=>{
       const a=points[Math.max(0,i-1)],end=points[Math.min(i+1,rows.length-1)];
@@ -129,7 +149,7 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
       const k=d/Math.max(.001,Math.hypot(axis.y,axis.z));
       const ring=[[-1,-.54],[0,-1],[1,-.54],[1,.54],[0,1],[-1,.54]]
         .map(([u,v])=>[p.x+u*w,p.y+v*k*axis.z,p.z-v*k*axis.y]);
-      if(cycle){
+      if(cycle||leg){
         // Rotate the whole cross section with the bend, keeping the
         // knee and boot round when the near pedal reaches top dead centre.
         const corners=ring.map(xyz=>{
@@ -156,8 +176,8 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
     if(b){
       limb(suit,[[hip,.083,.094],
         [thigh,.082,.095],
-        [knee,.076,.092],[foot,.051,.052]]);
-      limb(black,[[shin,.069,.078],[foot,.061,.068]]);
+        [knee,.076,.092],[foot,.051,.052]],true);
+      limb(black,[[shin,.069,.078],[foot,.061,.068]],true);
       loft(black,[[foot.y-.06,.079,.148,.059],[foot.y+.014,.071,.147,.062],
         [foot.y+.059,.043,.044,.055]].map(([cy,rear,front,w])=>bind([
           [foot.x-w,cy,foot.z+front],[foot.x+w,cy,foot.z+front],
@@ -272,14 +292,15 @@ export function buildDriver(parent,shape,spec,trim,cycle=null){
     geo.computeBoundingSphere();geo.boundingSphere.radius+=.55;
     batches.push({geo,p,local,owner});
   }
-  let prevX=0,prevY=0;
-  function update(car,plant=0,groundY=0){
+  let prevX=0,prevY=0,prevPlant=0;
+  function update(car,plant=0,groundY=0,stride=0){
     // Use the simulated shift, including rider aid and the delay of the torso.
     const x=(!cycle?car.rb?.bodyX:null)??car.riderLean?.x??0;
     const y=(!cycle?car.rb?.bodyY:null)??car.riderLean?.y??0;
-    if(!cycle&&x===prevX&&y===prevY)return;
+    if(!cycle&&!plant&&!prevPlant&&x===prevX&&y===prevY)return;
     prevX=x;prevY=y;
-    pose(car,plant,groundY,x,y);
+    prevPlant=plant;
+    pose(car,plant,groundY,x,y,stride);
     for(const {corners,joint,edge,axis,turn} of sections){
       turn.setFromUnitVectors(axis,edge().normalize());
       for(const {corner,local} of corners)corner.copy(local).applyQuaternion(turn).add(joint);

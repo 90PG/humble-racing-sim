@@ -259,11 +259,14 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const steerBlend=1-Math.exp(-(rack?.turnInRate??sp.steerRate??24)*tune*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
     const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
-    const brakeDemand=controls.brake*sp.brakeForce/sp.mass,brakeBias=sp.brakeBias||.62;
+    // Catch the bike with the brakes when the rider stops paddling.
+    const stoppingWalk=sp.bike&&manual&&car.reversePedal>.002&&speed<0&&!controls.throttle&&!controls.reverseRequest;
+    const brakeDemand=Math.max(controls.brake*sp.brakeForce/sp.mass,stoppingWalk?3:0),brakeBias=sp.brakeBias||.62;
     const reverseRequest=controls.reverseRequest??(controls.brake>0&&controls.throttle===0);
-    const wantsReverse=(manual?!sp.bike:car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
+    const wantsReverse=(manual||car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
     car.reverseHold=wantsReverse?car.reverseHold+dt:0;
-    const reversing=wantsReverse&&(speed<-.05||car.reverseHold>=.30);
+    // Give the rider time to put both boots down before pushing off.
+    const reversing=wantsReverse&&(sp.bike?car.reverseHold>=.65:speed<-.05||car.reverseHold>=.30);
     const braking=!reversing&&brakeDemand>0;
     // 倒挡结合有一段短促的渐进（类似液力变矩器充油），不会从静止瞬间以全力矩后窜
     car.reversePedal=damp(car.reversePedal||0,reversing?controls.brake:0,8,dt);

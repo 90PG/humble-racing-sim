@@ -434,6 +434,19 @@ function makeCar(initialType,lite=false){
           }
           model.driver.update(this,plant,groundY);
         }
+      }else if(sp.bike&&model.driver?.group.visible){
+        const grounded=!this.rb||this.rb.travel.some(t=>t>0);
+        const stopping=this.reversePedal>.002&&this.speed<-.05&&!inputState.throttle;
+        const target=grounded?(stopping?1:smooth((this.reverseHold-.2)/.4)):0;
+        const support=model.support??0;
+        model.support=target>=support?target:Math.max(target,support-5*dt);
+        // Advance by road distance so the supporting boot stays planted.
+        model.stride=model.support?((model.stride||0)+clamp(-this.speed,0,1.5)*dt/.8)%1:0;
+        model.driver.update(this,model.support,(x,z)=>{
+          patch.set(x,0,z).applyQuaternion(orientation).add(this.root.position);
+          const h=deps.contactHeight(patch.x,patch.z,this.trackIndex,ref);
+          return Number.isFinite(h)?clamp((h-patch.y)/Math.max(.5,up.y),-.14,.14):0;
+        },model.stride);
       }else if(model.driver?.group.visible)model.driver.update?.(this);
       const braking=smooth((inputState.brake-.035)/.35);
       const stop=this.models[this.type].shell.stopLamp;
