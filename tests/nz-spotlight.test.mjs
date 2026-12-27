@@ -457,10 +457,10 @@ test('Aon tower beams, uprights and braces share one connected frame',()=>{
   frame.dispose();
 });
 
-test('Willis retail replaces three parcels with the optician north of the recessed bank',()=>{
+test('Willis retail replaces four parcels with the optician north of the recessed bank',()=>{
   const shop=shops.find(s=>s.n.includes('Oscar Wylee'));
   const blocks=JSON.parse(gunzipSync(read('data/wellington.gz'))).buildings;
-  assert.equal(shop.blocks.length,3);
+  assert.equal(shop.blocks.length,4);
   for(const [x,z] of shop.blocks)assert.ok(blocks.some(([a,b])=>a===x&&b===z));
   const root=new T.Group();
   build({root,shops:[shop],terrain:()=>3});
@@ -491,6 +491,16 @@ test('Willis west frontage replaces ten distinct parcels through the Majestic to
     mesh.geometry.computeBoundingBox();
     const bounds=mesh.geometry.boundingBox;
     assert.ok(bounds.max.z<0,s.n);
-    if(s.n.startsWith('Majestic'))assert.ok(bounds.max.y>110);
+    if(s.n.startsWith('Majestic')){
+      assert.ok(bounds.max.y>110);
+      const pos=mesh.geometry.attributes.position;
+      let front=-Infinity;
+      for(let i=0;i<pos.count;i++)if(pos.getY(i)>80&&pos.getY(i)<110)front=Math.max(front,pos.getZ(i));
+      assert.ok(front>-25&&front<-17,'upper tower setback from Willis Street');
+    }else if(s.n.includes('Macarthy')){
+      assert.ok(bounds.max.y>52&&bounds.max.y<56);
+    }else{
+      assert.ok(bounds.max.y>28&&bounds.max.y<31);
+    }
   }
 });
