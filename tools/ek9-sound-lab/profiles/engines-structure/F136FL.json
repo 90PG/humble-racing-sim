@@ -1,0 +1,95 @@
+{
+  "id": "F136FL",
+  "name": "F136FL",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 8,
+  "layout": "v",
+  "displacementCc": 4499,
+  "boreMm": 94,
+  "redlineRpm": 9000,
+  "compressionRatio": 14,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "supercar",
+  "massKg": 1485,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "mid",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "camDurationDeg": 240,
+  "camLiftMm": 14.5,
+  "lobeSeparationDeg": 109,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    7,
+    4,
+    8,
+    2,
+    6
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.757,
+    0.747,
+    0.767,
+    0.787,
+    0.747,
+    0.787,
+    0.807,
+    0.737
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.54,
+    2.54
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referenceValveTiming": [
+    240,
+    240,
+    116,
+    116
+  ],
+  "referenceResponse": 2,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.31,
+  "referenceFiringDegrees": [
+    0,
+    90,
+    180,
+    270,
+    360,
+    450,
+    540,
+    630
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "f458italia-reference_ir",
+  "name": "Ferrari 458",
+  "description": "Engine Simulator 参数映射 实验版",
+  "cylinders": 8,
+  "layout": "v",
+  "displacementCc": 4500,
+  "boreMm": 94,
+  "redlineRpm": 9000,
+  "compressionRatio": 12.5,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "supercar",
+  "massKg": 1485,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "mid",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "camDurationDeg": 236,
+  "camLiftMm": 13.9954,
+  "lobeSeparationDeg": 116,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    7,
+    4,
+    8,
+    2,
+    6
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.7565999999999999,
+    0.7465999999999999,
+    0.7666,
+    0.7866,
+    0.7465999999999999,
+    0.7866,
+    0.8066,
+    0.7365999999999999
+  ],
+  "referencePulseGain": [
+    0.9,
+    0.8,
+    1.1,
+    1,
+    1,
+    0.8,
+    0.9,
+    0.7
+  ],
+  "referencePipeM": [
+    2.54,
+    2.54
+  ],
+  "referenceBankGain": [
+    1,
+    0.9
+  ],
+  "referenceValveTiming": [
+    235.96791354524655,
+    235.96791354524655,
+    116,
+    116
+  ],
+  "referenceResponse": 2
+}

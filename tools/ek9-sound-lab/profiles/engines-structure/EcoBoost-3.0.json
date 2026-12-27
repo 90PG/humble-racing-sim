@@ -1,0 +1,91 @@
+{
+  "id": "EcoBoost-3.0",
+  "name": "EcoBoost-3.0",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "v",
+  "displacementCc": 3000,
+  "boreMm": 86,
+  "redlineRpm": 6850,
+  "compressionRatio": 9.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 2180,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "twin_parallel",
+  "variableGeometry": false,
+  "turboSize": "large",
+  "boostControl": "electronic",
+  "turboPipeMm": 200,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    4,
+    2,
+    5,
+    3,
+    6
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.209,
+    0.209,
+    0.209
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.32,
+    4.25
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.632,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ]
+}

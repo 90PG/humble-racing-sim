@@ -1,0 +1,91 @@
+{
+  "id": "Suzuki-645",
+  "name": "Suzuki-645",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 2,
+  "layout": "v",
+  "displacementCc": 645,
+  "boreMm": 81,
+  "redlineRpm": 10700,
+  "compressionRatio": 11.2,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 273,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.21,
+  "referenceFiringOrder": [
+    1,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    270
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.252,
+    0.252
+  ],
+  "referencePulseGain": [
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.936,
+    1.936
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 9.072,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.032,
+  "referenceExhaustSegments": [
+    0.377,
+    0.229,
+    0.213,
+    0.062,
+    0.069,
+    0.351,
+    0.635,
+    1.694
+  ],
+  "referenceIntakeGeometry": [
+    0.04,
+    0.774,
+    0.158,
+    0.035
+  ],
+  "referenceCamGeometry": [
+    8.618,
+    9.072,
+    8.618,
+    9.072,
+    27.54,
+    32.4,
+    2,
+    2
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "id": "S85B50",
+  "name": "S85B50",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 10,
+  "layout": "v",
+  "displacementCc": 4999,
+  "boreMm": 92,
+  "redlineRpm": 8250,
+  "compressionRatio": 12,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1755,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "x",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.29,
+  "referenceFiringOrder": [
+    1,
+    6,
+    5,
+    10,
+    2,
+    7,
+    3,
+    8,
+    4,
+    9
+  ],
+  "referenceFiringDegrees": [
+    0,
+    72,
+    144,
+    216,
+    288,
+    360,
+    432,
+    504,
+    576,
+    648
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.396,
+    0.396,
+    0.396,
+    0.396,
+    0.396,
+    0.403,
+    0.403,
+    0.403,
+    0.403,
+    0.403
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.704,
+    3.754
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 240,
+  "camLiftMm": 11.684,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    236,
+    244,
+    110,
+    112
+  ],
+  "referenceIntakePhaseDeg": 60,
+  "referenceExhaustPhaseDeg": 37,
+  "referenceExhaustDiameterM": 0.056,
+  "referenceExhaustSegments": [
+    0.627,
+    0.243,
+    0.667,
+    0.194,
+    0.215,
+    0.673,
+    1.085,
+    9.946
+  ],
+  "referenceIntakeGeometry": [
+    0.045,
+    5.999,
+    0.217,
+    0.092
+  ],
+  "referenceCamGeometry": [
+    11.1,
+    11.684,
+    11.1,
+    11.684,
+    31.28,
+    36.8,
+    2,
+    2
+  ]
+}

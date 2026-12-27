@@ -1,0 +1,86 @@
+{
+  "id": "S54B32",
+  "name": "S54B32",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 3246,
+  "boreMm": 87,
+  "redlineRpm": 8100,
+  "compressionRatio": 11.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1495,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.4,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.525,
+    0.525,
+    0.525,
+    0.542,
+    0.542,
+    0.542
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.375,
+    3.42
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 235,
+  "camLiftMm": 12,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    235,
+    235,
+    110,
+    105
+  ],
+  "referenceIntakePhaseDeg": 60,
+  "referenceExhaustPhaseDeg": 45
+}

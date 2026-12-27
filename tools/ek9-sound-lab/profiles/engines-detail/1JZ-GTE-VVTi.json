@@ -1,0 +1,132 @@
+{
+  "id": "1JZ-GTE-VVTi",
+  "name": "1JZ-GTE-VVTi",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2500,
+  "boreMm": 86,
+  "redlineRpm": 7100,
+  "compressionRatio": 9,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1480,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "medium",
+  "boostControl": "electronic",
+  "turboPipeMm": 280,
+  "referenceIntakeM": 0.38,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.28,
+    4.28
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.632,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.056,
+  "referenceExhaustSegments": [
+    1.013,
+    0.191,
+    0.616,
+    0.179,
+    0.199,
+    0.678,
+    1.404,
+    10.02
+  ],
+  "referenceIntakeGeometry": [
+    0.042,
+    3,
+    0.285,
+    0.069
+  ],
+  "referenceCamGeometry": [
+    9.15,
+    9.632,
+    9.15,
+    9.632,
+    29.24,
+    34.4,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1500,
+    2400,
+    5600,
+    0.875
+  ],
+  "referenceTwinScroll": false
+}

@@ -1,0 +1,102 @@
+{
+  "id": "FA24",
+  "name": "FA24",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "boxer",
+  "displacementCc": 2387,
+  "boreMm": 94,
+  "redlineRpm": 7550,
+  "compressionRatio": 12.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1270,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.32,
+  "referenceFiringOrder": [
+    1,
+    3,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    1,
+    0,
+    1
+  ],
+  "referenceHeaderM": [
+    0.396,
+    0.403,
+    0.396,
+    0.403
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.574,
+    3.624
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 10.528,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.039,
+  "referenceExhaustSegments": [
+    0.626,
+    0.243,
+    0.648,
+    0.188,
+    0.209,
+    0.709,
+    0.952,
+    5.082
+  ],
+  "referenceIntakeGeometry": [
+    0.046,
+    2.864,
+    0.24,
+    0.067
+  ],
+  "referenceCamGeometry": [
+    10.002,
+    10.528,
+    10.002,
+    10.528,
+    31.96,
+    37.6,
+    2,
+    2
+  ]
+}

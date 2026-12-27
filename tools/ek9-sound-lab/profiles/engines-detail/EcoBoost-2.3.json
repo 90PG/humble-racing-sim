@@ -1,0 +1,123 @@
+{
+  "id": "EcoBoost-2.3",
+  "name": "EcoBoost-2.3",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 2261,
+  "boreMm": 88,
+  "redlineRpm": 6800,
+  "compressionRatio": 9.4,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1524,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "medium",
+  "boostControl": "electronic",
+  "turboPipeMm": 100,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.32,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.11,
+    0.11,
+    0.11,
+    0.11
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.64,
+    3.64
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.856,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.053,
+  "referenceExhaustSegments": [
+    1.116,
+    0.189,
+    0.692,
+    0.201,
+    0.223,
+    0.671,
+    0.548,
+    8.882
+  ],
+  "referenceIntakeGeometry": [
+    0.043,
+    2.713,
+    0.24,
+    0.065
+  ],
+  "referenceCamGeometry": [
+    9.363,
+    9.856,
+    9.363,
+    9.856,
+    29.92,
+    35.2,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1750,
+    2000,
+    6000,
+    0.925
+  ],
+  "referenceTwinScroll": true
+}

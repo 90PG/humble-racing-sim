@@ -1,0 +1,74 @@
+{
+  "id": "L15Z",
+  "name": "L15Z",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1496,
+  "boreMm": 73,
+  "redlineRpm": 7100,
+  "compressionRatio": 10.6,
+  "camshaft": "sohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1090,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.28,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.381,
+    0.381,
+    0.381,
+    0.381
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.949,
+    2.949
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 8.176,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

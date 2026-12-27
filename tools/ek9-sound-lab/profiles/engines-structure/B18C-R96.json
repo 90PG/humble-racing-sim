@@ -1,0 +1,81 @@
+{
+  "id": "B18C-R96",
+  "name": "B18C-R96",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1797,
+  "boreMm": 81,
+  "redlineRpm": 8600,
+  "compressionRatio": 11.1,
+  "camshaft": "dohc",
+  "valveTiming": "two_step",
+  "body": "compact",
+  "massKg": 1060,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.27,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.42,
+    0.42,
+    0.42,
+    0.42
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.82,
+    2.82
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 232,
+  "camLiftMm": 10.436,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceHighValveTiming": [
+    235,
+    240,
+    107.5,
+    103.5
+  ],
+  "referenceCamSwitchRpm": 5800
+}

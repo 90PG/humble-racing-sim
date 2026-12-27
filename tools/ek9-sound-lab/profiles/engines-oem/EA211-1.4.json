@@ -1,0 +1,81 @@
+{
+  "id": "EA211-1.4",
+  "name": "EA211-1.4",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1395,
+  "boreMm": 75,
+  "redlineRpm": 6500,
+  "compressionRatio": 10,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1225,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboPipeMm": 100,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.32,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.12,
+    0.12,
+    0.12,
+    0.12
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.43,
+    3.43
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 8.4,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ]
+}

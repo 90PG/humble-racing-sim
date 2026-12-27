@@ -1,0 +1,31 @@
+{
+  "values": {
+    "intakePulse": 148,
+    "intakeFlow": 17,
+    "exhaustPulse": 100,
+    "exhaustFlow": 8,
+    "mechanical": 1
+  },
+  "conditions": 54,
+  "vehicles": [
+    "e46330ci",
+    "c6z06",
+    "f458italia"
+  ],
+  "originalDb": 13.6,
+  "fittedDb": 8.42,
+  "metrics": {
+    "e46330ci": {
+      "originalDb": 13.95,
+      "fittedDb": 8.87
+    },
+    "c6z06": {
+      "originalDb": 11.9,
+      "fittedDb": 8.52
+    },
+    "f458italia": {
+      "originalDb": 14.8,
+      "fittedDb": 7.85
+    }
+  }
+}

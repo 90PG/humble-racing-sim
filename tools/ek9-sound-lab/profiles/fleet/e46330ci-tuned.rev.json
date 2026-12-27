@@ -1,0 +1,75 @@
+{
+  "id": "e46330ci-tuned",
+  "name": "BMW 330Ci",
+  "description": "双三缸等权重声学试验",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2979,
+  "boreMm": 84,
+  "redlineRpm": 6650,
+  "compressionRatio": 10.2,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "coupe",
+  "massKg": 1400,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "camDurationDeg": 217,
+  "camLiftMm": 9.0,
+  "lobeSeparationDeg": 108,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.508,
+    0.508,
+    0.508,
+    0.508,
+    0.508,
+    0.508
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.73,
+    3.73
+  ],
+  "referenceBankGain": [
+    1.0,
+    1.0
+  ],
+  "referenceValveTiming": [
+    217.0036946977574,
+    217.0036946977574,
+    105,
+    110
+  ],
+  "referenceResponse": 1
+}

@@ -1,0 +1,4564 @@
+{
+  "version": 1,
+  "engines": {
+    "6R30T5": {
+      "family": "6R30T5",
+      "profile": "profiles/engines/6R30T5.json",
+      "vehicles": [
+        "fv2653"
+      ],
+      "rpms": [
+        600,
+        700,
+        1150,
+        1550,
+        1850,
+        2150
+      ],
+      "spool": [
+        700,
+        1320
+      ],
+      "reuse": null
+    },
+    "OM470": {
+      "family": "OM470",
+      "profile": "profiles/engines/OM470.json",
+      "vehicles": [
+        "fp1640",
+        "logtruck",
+        "stocktruck",
+        "milktruck"
+      ],
+      "rpms": [
+        600,
+        700,
+        1150,
+        1550,
+        1850,
+        2150
+      ],
+      "spool": [
+        700,
+        1320
+      ],
+      "reuse": null
+    },
+    "B57D30": {
+      "family": "B57D30",
+      "profile": "profiles/engines/B57D30.json",
+      "vehicles": [
+        "x7g07"
+      ],
+      "rpms": [
+        730,
+        1650,
+        2550,
+        3450,
+        4250,
+        4850
+      ],
+      "spool": [
+        1200,
+        2450
+      ],
+      "reuse": null
+    },
+    "S85B50": {
+      "family": "S85B50",
+      "profile": "profiles/engines/S85B50.json",
+      "vehicles": [
+        "e60m5"
+      ],
+      "rpms": [
+        850,
+        2650,
+        4150,
+        5600,
+        6850,
+        7900
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "M57D30TU2-TOP": {
+      "family": "M57",
+      "profile": "profiles/engines/M57D30TU2-TOP.json",
+      "vehicles": [
+        "e60535d"
+      ],
+      "rpms": [
+        750,
+        1650,
+        2550,
+        3450,
+        4250,
+        4850
+      ],
+      "spool": [
+        1150,
+        2250
+      ],
+      "reuse": null
+    },
+    "M57D30TU": {
+      "family": "M57",
+      "profile": "profiles/engines/M57D30TU.json",
+      "vehicles": [
+        "e46330cd"
+      ],
+      "rpms": [
+        750,
+        1600,
+        2500,
+        3350,
+        4100,
+        4750
+      ],
+      "spool": [
+        1250,
+        2330
+      ],
+      "reuse": null
+    },
+    "M54B30": {
+      "family": "M54",
+      "profile": "profiles/engines/M54B30.json",
+      "vehicles": [
+        "e46330ci",
+        "e46330i",
+        "e46330it",
+        "e46330cicab"
+      ],
+      "rpms": [
+        750,
+        2150,
+        3350,
+        4500,
+        5500,
+        6350
+      ],
+      "spool": null,
+      "reuse": [
+        "e46330ci",
+        "tuned"
+      ]
+    },
+    "M54B25": {
+      "family": "M54",
+      "profile": "profiles/engines/M54B25.json",
+      "vehicles": [
+        "e46325i",
+        "e46325it",
+        "e46325ti",
+        "e46325tilci"
+      ],
+      "rpms": [
+        750,
+        2150,
+        3350,
+        4500,
+        5500,
+        6350
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "S54B32": {
+      "family": "S54B32",
+      "profile": "profiles/engines/S54B32.json",
+      "vehicles": [
+        "e46m3",
+        "e46m3cab"
+      ],
+      "rpms": [
+        860,
+        2600,
+        4050,
+        5500,
+        6700,
+        7750
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "N54B30": {
+      "family": "N54B30",
+      "profile": "profiles/engines/N54B30.json",
+      "vehicles": [
+        "e90",
+        "e82135i"
+      ],
+      "rpms": [
+        750,
+        2250,
+        3550,
+        4850,
+        5900,
+        6800
+      ],
+      "spool": [
+        1350,
+        3000
+      ],
+      "reuse": null
+    },
+    "N52B25": {
+      "family": "N52B25",
+      "profile": "profiles/engines/N52B25.json",
+      "vehicles": [
+        "e90323"
+      ],
+      "rpms": [
+        700,
+        2250,
+        3550,
+        4850,
+        5900,
+        6800
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "N43B20": {
+      "family": "N43B20",
+      "profile": "profiles/engines/N43B20.json",
+      "vehicles": [
+        "e87120i"
+      ],
+      "rpms": [
+        750,
+        2250,
+        3550,
+        4850,
+        5900,
+        6800
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "S58B30": {
+      "family": "S58B30",
+      "profile": "profiles/engines/S58B30.json",
+      "vehicles": [
+        "m3g80"
+      ],
+      "rpms": [
+        850,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": [
+        1350,
+        3300
+      ],
+      "reuse": null
+    },
+    "S68B44": {
+      "family": "S68B44",
+      "profile": "profiles/engines/S68B44.json",
+      "vehicles": [
+        "x6mf96"
+      ],
+      "rpms": [
+        680,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": [
+        1400,
+        3000
+      ],
+      "reuse": null
+    },
+    "K20A-EuroR": {
+      "family": "K20A",
+      "profile": "profiles/engines/K20A-EuroR.json",
+      "vehicles": [
+        "cl7"
+      ],
+      "rpms": [
+        850,
+        2750,
+        4300,
+        5850,
+        7150,
+        8200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "W11B16": {
+      "family": "W11B16",
+      "profile": "profiles/engines/W11B16.json",
+      "vehicles": [
+        "r53"
+      ],
+      "rpms": [
+        850,
+        2250,
+        3550,
+        4850,
+        5900,
+        6800
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "N18B16": {
+      "family": "N18B16",
+      "profile": "profiles/engines/N18B16.json",
+      "vehicles": [
+        "r56"
+      ],
+      "rpms": [
+        800,
+        2200,
+        3400,
+        4600,
+        5650,
+        6500
+      ],
+      "spool": [
+        1450,
+        2900
+      ],
+      "reuse": null
+    },
+    "B48-CooperS": {
+      "family": "B48",
+      "profile": "profiles/engines/B48-CooperS.json",
+      "vehicles": [
+        "f56"
+      ],
+      "rpms": [
+        800,
+        2200,
+        3400,
+        4600,
+        5650,
+        6500
+      ],
+      "spool": [
+        1200,
+        2550
+      ],
+      "reuse": null
+    },
+    "B48-JCW": {
+      "family": "B48",
+      "profile": "profiles/engines/B48-JCW.json",
+      "vehicles": [
+        "f60jcw"
+      ],
+      "rpms": [
+        750,
+        2100,
+        3250,
+        4400,
+        5400,
+        6200
+      ],
+      "spool": [
+        1900,
+        3300
+      ],
+      "reuse": null
+    },
+    "B38A15": {
+      "family": "B38A15",
+      "profile": "profiles/engines/B38A15.json",
+      "vehicles": [
+        "f45tourer"
+      ],
+      "rpms": [
+        800,
+        2100,
+        3250,
+        4400,
+        5400,
+        6200
+      ],
+      "spool": [
+        1100,
+        2300
+      ],
+      "reuse": null
+    },
+    "BP-ZE-NA": {
+      "family": "BP-ZE",
+      "profile": "profiles/engines/BP-ZE-NA.json",
+      "vehicles": [
+        "na8"
+      ],
+      "rpms": [
+        850,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "BP-ZE-NB": {
+      "family": "BP-ZE",
+      "profile": "profiles/engines/BP-ZE-NB.json",
+      "vehicles": [
+        "nb1"
+      ],
+      "rpms": [
+        850,
+        2400,
+        3750,
+        5100,
+        6250,
+        7150
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "BP-VE": {
+      "family": "BP-VE",
+      "profile": "profiles/engines/BP-VE.json",
+      "vehicles": [
+        "nb8"
+      ],
+      "rpms": [
+        850,
+        2400,
+        3750,
+        5100,
+        6250,
+        7150
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "B6-ZE": {
+      "family": "B6-ZE",
+      "profile": "profiles/engines/B6-ZE.json",
+      "vehicles": [
+        "na6"
+      ],
+      "rpms": [
+        850,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "LF-VE-NC1": {
+      "family": "LF-VE",
+      "profile": "profiles/engines/LF-VE-NC1.json",
+      "vehicles": [
+        "nc1",
+        "nc1rht"
+      ],
+      "rpms": [
+        800,
+        2350,
+        3650,
+        4950,
+        6050,
+        6950
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "LF-VE-NC2": {
+      "family": "LF-VE",
+      "profile": "profiles/engines/LF-VE-NC2.json",
+      "vehicles": [
+        "nc2",
+        "nc",
+        "nc2rht",
+        "nc3rht"
+      ],
+      "rpms": [
+        800,
+        2500,
+        3900,
+        5300,
+        6450,
+        7450
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "P5-VP": {
+      "family": "P5-VP",
+      "profile": "profiles/engines/P5-VP.json",
+      "vehicles": [
+        "nd115",
+        "nd215",
+        "nd315"
+      ],
+      "rpms": [
+        750,
+        2450,
+        3800,
+        5150,
+        6300,
+        7250
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "PE-VP-ND1": {
+      "family": "PE-VP",
+      "profile": "profiles/engines/PE-VP-ND1.json",
+      "vehicles": [
+        "nd120",
+        "nd1rf"
+      ],
+      "rpms": [
+        750,
+        2200,
+        3450,
+        4700,
+        5750,
+        6600
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "PE-VP-ND2": {
+      "family": "PE-VP",
+      "profile": "profiles/engines/PE-VP-ND2.json",
+      "vehicles": [
+        "nd220",
+        "nd320",
+        "nd2rf",
+        "nd3rf"
+      ],
+      "rpms": [
+        750,
+        2450,
+        3800,
+        5150,
+        6300,
+        7250
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "PE-VP-Spirit": {
+      "family": "PE-VP",
+      "profile": "profiles/engines/PE-VP-Spirit.json",
+      "vehicles": [
+        "nd"
+      ],
+      "rpms": [
+        750,
+        2450,
+        3800,
+        5150,
+        6300,
+        7250
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "PE-VP-12R": {
+      "family": "PE-VP",
+      "profile": "profiles/engines/PE-VP-12R.json",
+      "vehicles": [
+        "nd12r"
+      ],
+      "rpms": [
+        750,
+        2450,
+        3800,
+        5150,
+        6300,
+        7250
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "EA211-1.4": {
+      "family": "EA211-1.4",
+      "profile": "profiles/engines/EA211-1.4.json",
+      "vehicles": [
+        "golf7tsi"
+      ],
+      "rpms": [
+        800,
+        2100,
+        3250,
+        4400,
+        5400,
+        6200
+      ],
+      "spool": [
+        1300,
+        2800
+      ],
+      "reuse": null
+    },
+    "EA888-GTI": {
+      "family": "EA888",
+      "profile": "profiles/engines/EA888-GTI.json",
+      "vehicles": [
+        "gti7"
+      ],
+      "rpms": [
+        800,
+        2200,
+        3400,
+        4600,
+        5650,
+        6500
+      ],
+      "spool": [
+        1450,
+        3150
+      ],
+      "reuse": null
+    },
+    "EA888-R": {
+      "family": "EA888",
+      "profile": "profiles/engines/EA888-R.json",
+      "vehicles": [
+        "golf7r"
+      ],
+      "rpms": [
+        800,
+        2250,
+        3500,
+        4750,
+        5800,
+        6700
+      ],
+      "spool": [
+        1650,
+        3520
+      ],
+      "reuse": null
+    },
+    "EcoBoost-2.3": {
+      "family": "EcoBoost-2.3",
+      "profile": "profiles/engines/EcoBoost-2.3.json",
+      "vehicles": [
+        "focusrs"
+      ],
+      "rpms": [
+        850,
+        2200,
+        3400,
+        4600,
+        5650,
+        6500
+      ],
+      "spool": [
+        1750,
+        3650
+      ],
+      "reuse": null
+    },
+    "1GR-FE": {
+      "family": "1GR-FE",
+      "profile": "profiles/engines/1GR-FE.json",
+      "vehicles": [
+        "prado14"
+      ],
+      "rpms": [
+        700,
+        2000,
+        3100,
+        4200,
+        5150,
+        5900
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "B18C-R96": {
+      "family": "B18C",
+      "profile": "profiles/engines/B18C-R96.json",
+      "vehicles": [
+        "dc2r96",
+        "db8r96"
+      ],
+      "rpms": [
+        900,
+        2750,
+        4300,
+        5850,
+        7150,
+        8200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "B18C-R98": {
+      "family": "B18C",
+      "profile": "profiles/engines/B18C-R98.json",
+      "vehicles": [
+        "dc2",
+        "db8"
+      ],
+      "rpms": [
+        900,
+        2750,
+        4300,
+        5850,
+        7150,
+        8200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K20A-DC5R": {
+      "family": "K20A",
+      "profile": "profiles/engines/K20A-DC5R.json",
+      "vehicles": [
+        "dc5",
+        "dc5fl"
+      ],
+      "rpms": [
+        900,
+        2750,
+        4300,
+        5850,
+        7150,
+        8200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K20A2-AUNZ": {
+      "family": "K20A",
+      "profile": "profiles/engines/K20A2-AUNZ.json",
+      "vehicles": [
+        "dc5raunz"
+      ],
+      "rpms": [
+        850,
+        2600,
+        4100,
+        5600,
+        6800,
+        7850
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K20Z1-AUNZ": {
+      "family": "K20Z1-AUNZ",
+      "profile": "profiles/engines/K20Z1-AUNZ.json",
+      "vehicles": [
+        "dc5saunz"
+      ],
+      "rpms": [
+        800,
+        2650,
+        4150,
+        5650,
+        6900,
+        7950
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K20A-DC5-base": {
+      "family": "K20A",
+      "profile": "profiles/engines/K20A-DC5-base.json",
+      "vehicles": [
+        "dc5is",
+        "dc5s"
+      ],
+      "rpms": [
+        750,
+        2250,
+        3500,
+        4750,
+        5800,
+        6700
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "B16A": {
+      "family": "B16A",
+      "profile": "profiles/engines/B16A.json",
+      "vehicles": [
+        "eg6"
+      ],
+      "rpms": [
+        850,
+        2700,
+        4250,
+        5800,
+        7050,
+        8100
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "SR20DET": {
+      "family": "SR20DET",
+      "profile": "profiles/engines/SR20DET.json",
+      "vehicles": [
+        "gtir"
+      ],
+      "rpms": [
+        850,
+        2450,
+        3850,
+        5250,
+        6400,
+        7350
+      ],
+      "spool": [
+        2400,
+        4400
+      ],
+      "reuse": null
+    },
+    "4G63T-Evo3": {
+      "family": "4G63T-Evo3",
+      "profile": "profiles/engines/4G63T-Evo3.json",
+      "vehicles": [
+        "evo3"
+      ],
+      "rpms": [
+        900,
+        2500,
+        3900,
+        5300,
+        6450,
+        7450
+      ],
+      "spool": [
+        2150,
+        4100
+      ],
+      "reuse": null
+    },
+    "CP4-R1": {
+      "family": "CP4-R1",
+      "profile": "profiles/engines/CP4-R1.json",
+      "vehicles": [
+        "r1"
+      ],
+      "rpms": [
+        1300,
+        4650,
+        7250,
+        9850,
+        12050,
+        13850
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "CFMOTO-449": {
+      "family": "CFMOTO-449",
+      "profile": "profiles/engines/CFMOTO-449.json",
+      "vehicles": [
+        "cf450sr"
+      ],
+      "rpms": [
+        1300,
+        3700,
+        5750,
+        7800,
+        9550,
+        11000
+      ],
+      "spool": null,
+      "reuse": [
+        "cf450sr",
+        "stock"
+      ]
+    },
+    "ZXMOTO-820": {
+      "family": "ZXMOTO-820",
+      "profile": "profiles/engines/ZXMOTO-820.json",
+      "vehicles": [
+        "zx820rr"
+      ],
+      "rpms": [
+        1300,
+        4400,
+        6900,
+        9400,
+        11450,
+        13200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "Yamaha-321": {
+      "family": "Yamaha-321",
+      "profile": "profiles/engines/Yamaha-321.json",
+      "vehicles": [
+        "mt03"
+      ],
+      "rpms": [
+        1300,
+        4050,
+        6350,
+        8650,
+        10550,
+        12150
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "JC92": {
+      "family": "JC92",
+      "profile": "profiles/engines/JC92.json",
+      "vehicles": [
+        "monkey125"
+      ],
+      "rpms": [
+        1400,
+        2850,
+        4500,
+        6100,
+        7450,
+        8550
+      ],
+      "spool": null,
+      "reuse": [
+        "monkey125",
+        "stock"
+      ]
+    },
+    "MC22": {
+      "family": "MC22",
+      "profile": "profiles/engines/MC22.json",
+      "vehicles": [
+        "mc22"
+      ],
+      "rpms": [
+        1550,
+        6100,
+        9500,
+        12900,
+        15750,
+        18150
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "Suzuki-645": {
+      "family": "Suzuki-645",
+      "profile": "profiles/engines/Suzuki-645.json",
+      "vehicles": [
+        "sv650",
+        "vstrom650"
+      ],
+      "rpms": [
+        1300,
+        3400,
+        5350,
+        7300,
+        8900,
+        10200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "GSXR-750": {
+      "family": "GSXR-750",
+      "profile": "profiles/engines/GSXR-750.json",
+      "vehicles": [
+        "gsxr750"
+      ],
+      "rpms": [
+        1300,
+        4750,
+        7400,
+        10050,
+        12300,
+        14150
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "Viper-8.4": {
+      "family": "Viper-8.4",
+      "profile": "profiles/engines/Viper-8.4.json",
+      "vehicles": [
+        "vipervx"
+      ],
+      "rpms": [
+        750,
+        2050,
+        3200,
+        4350,
+        5300,
+        6100
+      ],
+      "spool": null,
+      "reuse": [
+        "vipervx",
+        "stock"
+      ]
+    },
+    "LS7": {
+      "family": "LS7",
+      "profile": "profiles/engines/LS7.json",
+      "vehicles": [
+        "c6z06"
+      ],
+      "rpms": [
+        800,
+        2250,
+        3500,
+        4750,
+        5800,
+        6700
+      ],
+      "spool": null,
+      "reuse": [
+        "c6z06",
+        "reference_ir"
+      ]
+    },
+    "F136FB": {
+      "family": "F136",
+      "profile": "profiles/engines/F136FB.json",
+      "vehicles": [
+        "f458italia"
+      ],
+      "rpms": [
+        900,
+        2900,
+        4500,
+        6100,
+        7450,
+        8600
+      ],
+      "spool": null,
+      "reuse": [
+        "f458italia",
+        "tuned"
+      ]
+    },
+    "F136FL": {
+      "family": "F136",
+      "profile": "profiles/engines/F136FL.json",
+      "vehicles": [
+        "f458speciale"
+      ],
+      "rpms": [
+        900,
+        2900,
+        4500,
+        6100,
+        7450,
+        8600
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "EA888-Rally": {
+      "family": "EA888",
+      "profile": "profiles/engines/EA888-Rally.json",
+      "vehicles": [
+        "a3rally"
+      ],
+      "rpms": [
+        950,
+        2450,
+        3800,
+        5150,
+        6300,
+        7250
+      ],
+      "spool": [
+        2200,
+        4800
+      ],
+      "reuse": null
+    },
+    "EA898-4.0TDI": {
+      "family": "EA898-4.0TDI",
+      "profile": "profiles/engines/EA898-4.0TDI.json",
+      "vehicles": [
+        "sq7"
+      ],
+      "rpms": [
+        700,
+        1700,
+        2650,
+        3600,
+        4400,
+        5050
+      ],
+      "spool": [
+        1000,
+        2550
+      ],
+      "reuse": null
+    },
+    "EcoBoost-3.0": {
+      "family": "EcoBoost-3.0",
+      "profile": "profiles/engines/EcoBoost-3.0.json",
+      "vehicles": [
+        "broncoraptor"
+      ],
+      "rpms": [
+        800,
+        2200,
+        3450,
+        4650,
+        5700,
+        6550
+      ],
+      "spool": [
+        1600,
+        3600
+      ],
+      "reuse": null
+    },
+    "EJ207": {
+      "family": "EJ207",
+      "profile": "profiles/engines/EJ207.json",
+      "vehicles": [
+        "wrxsti"
+      ],
+      "rpms": [
+        850,
+        2600,
+        4050,
+        5500,
+        6700,
+        7750
+      ],
+      "spool": [
+        2400,
+        4500
+      ],
+      "reuse": [
+        "wrxsti",
+        "stock"
+      ]
+    },
+    "FA20DIT": {
+      "family": "FA20DIT",
+      "profile": "profiles/engines/FA20DIT.json",
+      "vehicles": [
+        "wrx"
+      ],
+      "rpms": [
+        750,
+        2200,
+        3400,
+        4600,
+        5650,
+        6500
+      ],
+      "spool": [
+        1350,
+        2600
+      ],
+      "reuse": null
+    },
+    "K20A-EP3": {
+      "family": "K20A",
+      "profile": "profiles/engines/K20A-EP3.json",
+      "vehicles": [
+        "ep3",
+        "ep3fl"
+      ],
+      "rpms": [
+        900,
+        2750,
+        4300,
+        5850,
+        7150,
+        8200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K20A-FD2": {
+      "family": "K20A",
+      "profile": "profiles/engines/K20A-FD2.json",
+      "vehicles": [
+        "fd2"
+      ],
+      "rpms": [
+        900,
+        2750,
+        4300,
+        5850,
+        7150,
+        8200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K20C1": {
+      "family": "K20C1",
+      "profile": "profiles/engines/K20C1.json",
+      "vehicles": [
+        "fl5"
+      ],
+      "rpms": [
+        800,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": [
+        1500,
+        2600
+      ],
+      "reuse": null
+    },
+    "B16B": {
+      "family": "B16B",
+      "profile": "profiles/engines/B16B.json",
+      "vehicles": [
+        "ek9",
+        "ek9race",
+        "ek9fl",
+        "ek9flrace",
+        "ek9rx"
+      ],
+      "rpms": [
+        900,
+        2800,
+        4350,
+        5900,
+        7200,
+        8300
+      ],
+      "spool": null,
+      "reuse": [
+        "ek9",
+        "stock"
+      ]
+    },
+    "F20C": {
+      "family": "F20C",
+      "profile": "profiles/engines/F20C.json",
+      "vehicles": [
+        "s2000"
+      ],
+      "rpms": [
+        900,
+        2900,
+        4500,
+        6100,
+        7450,
+        8600
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "G16E-GTS": {
+      "family": "G16E-GTS",
+      "profile": "profiles/engines/G16E-GTS.json",
+      "vehicles": [
+        "gryaris"
+      ],
+      "rpms": [
+        850,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": [
+        1650,
+        3100
+      ],
+      "reuse": [
+        "gryaris",
+        "stock"
+      ]
+    },
+    "FA20": {
+      "family": "FA20",
+      "profile": "profiles/engines/FA20.json",
+      "vehicles": [
+        "gt86"
+      ],
+      "rpms": [
+        750,
+        2400,
+        3750,
+        5100,
+        6250,
+        7150
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "FA24": {
+      "family": "FA24",
+      "profile": "profiles/engines/FA24.json",
+      "vehicles": [
+        "gr86"
+      ],
+      "rpms": [
+        750,
+        2400,
+        3800,
+        5150,
+        6250,
+        7200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "M97-2.7": {
+      "family": "M97-2.7",
+      "profile": "profiles/engines/M97-2.7.json",
+      "vehicles": [
+        "cayman98727"
+      ],
+      "rpms": [
+        800,
+        2350,
+        3650,
+        4950,
+        6050,
+        6950
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "M97-3.4": {
+      "family": "M97-3.4",
+      "profile": "profiles/engines/M97-3.4.json",
+      "vehicles": [
+        "cayman987"
+      ],
+      "rpms": [
+        800,
+        2350,
+        3650,
+        4950,
+        6050,
+        6950
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "13B-MSP": {
+      "family": "13B-MSP",
+      "profile": "profiles/engines/13B-MSP.json",
+      "vehicles": [
+        "rx8"
+      ],
+      "rpms": [
+        850,
+        2900,
+        4550,
+        6200,
+        7550,
+        8700
+      ],
+      "spool": null,
+      "reuse": [
+        "rx8",
+        "stock"
+      ]
+    },
+    "1NZ-FXE-Aqua": {
+      "family": "1NZ-FXE",
+      "profile": "profiles/engines/1NZ-FXE-Aqua.json",
+      "vehicles": [
+        "hybrid12"
+      ],
+      "rpms": [
+        800,
+        1800,
+        2800,
+        3800,
+        4650,
+        5350
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "1NZ-FXE-Prius": {
+      "family": "1NZ-FXE",
+      "profile": "profiles/engines/1NZ-FXE-Prius.json",
+      "vehicles": [
+        "nhw20"
+      ],
+      "rpms": [
+        800,
+        1700,
+        2700,
+        3650,
+        4450,
+        5100
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "2ZR-FXE": {
+      "family": "2ZR-FXE",
+      "profile": "profiles/engines/2ZR-FXE.json",
+      "vehicles": [
+        "liftback10"
+      ],
+      "rpms": [
+        800,
+        1800,
+        2850,
+        3900,
+        4750,
+        5450
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "M15A": {
+      "family": "M15A",
+      "profile": "profiles/engines/M15A.json",
+      "vehicles": [
+        "city13"
+      ],
+      "rpms": [
+        800,
+        2100,
+        3300,
+        4500,
+        5500,
+        6300
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "M16A": {
+      "family": "M16A",
+      "profile": "profiles/engines/M16A.json",
+      "vehicles": [
+        "zc31s"
+      ],
+      "rpms": [
+        800,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "L15A-GD": {
+      "family": "L15A",
+      "profile": "profiles/engines/L15A-GD.json",
+      "vehicles": [
+        "fit01"
+      ],
+      "rpms": [
+        800,
+        2200,
+        3400,
+        4600,
+        5650,
+        6500
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "L15A-GE": {
+      "family": "L15A",
+      "profile": "profiles/engines/L15A-GE.json",
+      "vehicles": [
+        "fit08"
+      ],
+      "rpms": [
+        800,
+        2250,
+        3500,
+        4750,
+        5800,
+        6700
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "L15B": {
+      "family": "L15B",
+      "profile": "profiles/engines/L15B.json",
+      "vehicles": [
+        "fit14"
+      ],
+      "rpms": [
+        800,
+        2350,
+        3700,
+        5050,
+        6150,
+        7050
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "L15Z": {
+      "family": "L15Z",
+      "profile": "profiles/engines/L15Z.json",
+      "vehicles": [
+        "fit20"
+      ],
+      "rpms": [
+        800,
+        2250,
+        3550,
+        4850,
+        5900,
+        6800
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "2AR-FE": {
+      "family": "2AR-FE",
+      "profile": "profiles/engines/2AR-FE.json",
+      "vehicles": [
+        "utility16"
+      ],
+      "rpms": [
+        780,
+        2100,
+        3250,
+        4400,
+        5400,
+        6200
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K24A": {
+      "family": "K24A",
+      "profile": "profiles/engines/K24A.json",
+      "vehicles": [
+        "crv"
+      ],
+      "rpms": [
+        780,
+        2350,
+        3700,
+        5050,
+        6150,
+        7050
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "2JZ-GTE": {
+      "family": "2JZ-GTE",
+      "profile": "profiles/engines/2JZ-GTE.json",
+      "vehicles": [
+        "gt93"
+      ],
+      "rpms": [
+        800,
+        2250,
+        3500,
+        4750,
+        5800,
+        6700
+      ],
+      "spool": [
+        1600,
+        3600
+      ],
+      "reuse": null
+    },
+    "1JZ-GTE-VVTi": {
+      "family": "1JZ-GTE-VVTi",
+      "profile": "profiles/engines/1JZ-GTE-VVTi.json",
+      "vehicles": [
+        "tour01"
+      ],
+      "rpms": [
+        780,
+        2250,
+        3550,
+        4850,
+        5900,
+        6800
+      ],
+      "spool": [
+        1500,
+        2700
+      ],
+      "reuse": null
+    },
+    "RB26DETT-R32": {
+      "family": "RB26DETT",
+      "profile": "profiles/engines/RB26DETT-R32.json",
+      "vehicles": [
+        "r32"
+      ],
+      "rpms": [
+        850,
+        2600,
+        4100,
+        5600,
+        6800,
+        7850
+      ],
+      "spool": [
+        2450,
+        4550
+      ],
+      "reuse": null
+    },
+    "RB26DETT-R33": {
+      "family": "RB26DETT",
+      "profile": "profiles/engines/RB26DETT-R33.json",
+      "vehicles": [
+        "sport95"
+      ],
+      "rpms": [
+        850,
+        2600,
+        4100,
+        5600,
+        6800,
+        7850
+      ],
+      "spool": [
+        2300,
+        4500
+      ],
+      "reuse": null
+    },
+    "RB26DETT-R34": {
+      "family": "RB26DETT",
+      "profile": "profiles/engines/RB26DETT-R34.json",
+      "vehicles": [
+        "r34"
+      ],
+      "rpms": [
+        850,
+        2600,
+        4100,
+        5600,
+        6800,
+        7850
+      ],
+      "spool": [
+        2050,
+        4010
+      ],
+      "reuse": null
+    },
+    "VR38DETT": {
+      "family": "VR38DETT",
+      "profile": "profiles/engines/VR38DETT.json",
+      "vehicles": [
+        "r35"
+      ],
+      "rpms": [
+        750,
+        2300,
+        3600,
+        4900,
+        6000,
+        6900
+      ],
+      "spool": [
+        1550,
+        3200
+      ],
+      "reuse": null
+    },
+    "M113K": {
+      "family": "M113K",
+      "profile": "profiles/engines/M113K.json",
+      "vehicles": [
+        "saloon03"
+      ],
+      "rpms": [
+        720,
+        2050,
+        3200,
+        4350,
+        5300,
+        6100
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "2GR-FSE": {
+      "family": "2GR-FSE",
+      "profile": "profiles/engines/2GR-FSE.json",
+      "vehicles": [
+        "grs184"
+      ],
+      "rpms": [
+        650,
+        2200,
+        3400,
+        4600,
+        5650,
+        6500
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "3UZ-FE": {
+      "family": "3UZ-FE",
+      "profile": "profiles/engines/3UZ-FE.json",
+      "vehicles": [
+        "majesta04"
+      ],
+      "rpms": [
+        650,
+        2000,
+        3100,
+        4200,
+        5150,
+        5900
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "2ZR-FE": {
+      "family": "2ZR-FE",
+      "profile": "profiles/engines/2ZR-FE.json",
+      "vehicles": [
+        "sedan05"
+      ],
+      "rpms": [
+        780,
+        2100,
+        3300,
+        4500,
+        5500,
+        6300
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "1GD-FTV": {
+      "family": "1GD-FTV",
+      "profile": "profiles/engines/1GD-FTV.json",
+      "vehicles": [
+        "pickup15",
+        "hiace200",
+        "van20"
+      ],
+      "rpms": [
+        750,
+        1450,
+        2300,
+        3150,
+        3800,
+        4400
+      ],
+      "spool": [
+        1000,
+        1850
+      ],
+      "reuse": [
+        "pickup15",
+        "stock"
+      ]
+    },
+    "OM651": {
+      "family": "OM651",
+      "profile": "profiles/engines/OM651.json",
+      "vehicles": [
+        "campervan"
+      ],
+      "rpms": [
+        740,
+        1400,
+        2200,
+        3000,
+        3650,
+        4200
+      ],
+      "spool": [
+        950,
+        1750
+      ],
+      "reuse": null
+    },
+    "Cummins-B4.5": {
+      "family": "Cummins-B4.5",
+      "profile": "profiles/engines/Cummins-B4.5.json",
+      "vehicles": [
+        "bus"
+      ],
+      "rpms": [
+        650,
+        850,
+        1350,
+        1850,
+        2250,
+        2600
+      ],
+      "spool": [
+        850,
+        1650
+      ],
+      "reuse": null
+    },
+    "4JZ1-TCS": {
+      "family": "4JZ1-TCS",
+      "profile": "profiles/engines/4JZ1-TCS.json",
+      "vehicles": [
+        "containertruck"
+      ],
+      "rpms": [
+        700,
+        1100,
+        1750,
+        2400,
+        2900,
+        3350
+      ],
+      "spool": [
+        800,
+        1600
+      ],
+      "reuse": null
+    },
+    "BCS-1.3-diesel": {
+      "family": "BCS-1.3-diesel",
+      "profile": "profiles/engines/BCS-1.3-diesel.json",
+      "vehicles": [
+        "tractor"
+      ],
+      "rpms": [
+        850,
+        900,
+        1400,
+        1850,
+        2300,
+        2650
+      ],
+      "spool": [
+        900,
+        1700
+      ],
+      "reuse": null
+    }
+  },
+  "vehicles": {
+    "fv2653": {
+      "engine": "6R30T5",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.76,
+          "collector": 1.1,
+          "refl": 0.36,
+          "damp": 0.6,
+          "muffler": [
+            0.31,
+            0.21,
+            0.13
+          ],
+          "tailpipes": [
+            3.7
+          ],
+          "pipeMix": 0.7
+        },
+        "placement": "front"
+      }
+    },
+    "fp1640": {
+      "engine": "OM470",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.64,
+          "collector": 1.1,
+          "refl": 0.36,
+          "damp": 0.6,
+          "muffler": [
+            0.31,
+            0.21,
+            0.13
+          ],
+          "tailpipes": [
+            3.7
+          ],
+          "pipeMix": 0.7
+        },
+        "placement": "front"
+      }
+    },
+    "logtruck": {
+      "engine": "OM470",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.62,
+          "collector": 1,
+          "refl": 0.38,
+          "damp": 0.58,
+          "muffler": [
+            0.28,
+            0.17,
+            0.1
+          ],
+          "tailpipes": [
+            3.8
+          ],
+          "pipeMix": 0.72
+        },
+        "placement": "front"
+      }
+    },
+    "stocktruck": {
+      "engine": "OM470",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.58,
+          "collector": 1,
+          "refl": 0.38,
+          "damp": 0.58,
+          "muffler": [
+            0.28,
+            0.17,
+            0.1
+          ],
+          "tailpipes": [
+            3.6
+          ],
+          "pipeMix": 0.72
+        },
+        "placement": "front"
+      }
+    },
+    "milktruck": {
+      "engine": "OM470",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.5,
+          "collector": 0.98,
+          "refl": 0.36,
+          "damp": 0.6,
+          "muffler": [
+            0.3,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            3.4
+          ],
+          "pipeMix": 0.7
+        },
+        "placement": "front"
+      }
+    },
+    "x7g07": {
+      "engine": "B57D30",
+      "acoustics": {
+        "intake": 0.41,
+        "exhaust": {
+          "bank": 1.35,
+          "collector": 1.18,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1140
+        },
+        "placement": "front"
+      }
+    },
+    "e60m5": {
+      "engine": "S85B50",
+      "acoustics": {
+        "intake": 0.29,
+        "exhaust": {
+          "bank": 1.07,
+          "bankB": 1.09,
+          "collector": 1.15,
+          "refl": 0.45,
+          "damp": 0.51,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "crossoverMix": 0.32,
+          "tailpipes": [
+            1.16,
+            1.19
+          ],
+          "pipeMix": 0.81
+        },
+        "placement": "front"
+      }
+    },
+    "e60535d": {
+      "engine": "M57D30TU2-TOP",
+      "acoustics": {
+        "intake": 0.41,
+        "exhaust": {
+          "bank": 1.42,
+          "collector": 1.26,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1140
+        },
+        "placement": "front"
+      }
+    },
+    "e46330cd": {
+      "engine": "M57D30TU",
+      "acoustics": {
+        "intake": 0.39,
+        "exhaust": {
+          "bank": 1.34,
+          "collector": 1.2,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1140
+        },
+        "placement": "front"
+      }
+    },
+    "e46330ci": {
+      "engine": "M54B30",
+      "acoustics": {
+        "intake": 0.36,
+        "exhaust": {
+          "bank": 1.24,
+          "collector": 1.11,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.285,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46330i": {
+      "engine": "M54B30",
+      "acoustics": {
+        "intake": 0.36,
+        "exhaust": {
+          "bank": 1.24,
+          "collector": 1.11,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.285,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46330it": {
+      "engine": "M54B30",
+      "acoustics": {
+        "intake": 0.36,
+        "exhaust": {
+          "bank": 1.24,
+          "collector": 1.11,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.285,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46330cicab": {
+      "engine": "M54B30",
+      "acoustics": {
+        "intake": 0.36,
+        "exhaust": {
+          "bank": 1.24,
+          "collector": 1.11,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.285,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46325i": {
+      "engine": "M54B25",
+      "acoustics": {
+        "intake": 0.35,
+        "exhaust": {
+          "bank": 1.2,
+          "collector": 1.12,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.2449999999999999,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46325it": {
+      "engine": "M54B25",
+      "acoustics": {
+        "intake": 0.35,
+        "exhaust": {
+          "bank": 1.2,
+          "collector": 1.12,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.2449999999999999,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46325ti": {
+      "engine": "M54B25",
+      "acoustics": {
+        "intake": 0.35,
+        "exhaust": {
+          "bank": 1.2,
+          "collector": 1.12,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.2449999999999999,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46325tilci": {
+      "engine": "M54B25",
+      "acoustics": {
+        "intake": 0.35,
+        "exhaust": {
+          "bank": 1.2,
+          "collector": 1.12,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.2449999999999999,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46m3": {
+      "engine": "S54B32",
+      "acoustics": {
+        "intake": 0.4,
+        "exhaust": {
+          "bank": 1.42,
+          "collector": 1.19,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.4649999999999999,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e46m3cab": {
+      "engine": "S54B32",
+      "acoustics": {
+        "intake": 0.4,
+        "exhaust": {
+          "bank": 1.42,
+          "collector": 1.19,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.4649999999999999,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e90": {
+      "engine": "N54B30",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.37,
+          "bankB": 1.42,
+          "collector": 1.02,
+          "refl": 0.44,
+          "damp": 0.56,
+          "muffler": [
+            0.36,
+            0.24,
+            0.15
+          ],
+          "turbineCutoff": 1650,
+          "crossoverMix": 0.56,
+          "tailpipes": [
+            1.23,
+            1.31
+          ],
+          "pipeMix": 0.82
+        },
+        "placement": "front"
+      }
+    },
+    "e82135i": {
+      "engine": "N54B30",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.32,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710,
+          "bankB": 1.365,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e90323": {
+      "engine": "N52B25",
+      "acoustics": {
+        "intake": 0.35,
+        "exhaust": {
+          "bank": 1.22,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.265,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e87120i": {
+      "engine": "N43B20",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.12,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "m3g80": {
+      "engine": "S58B30",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.3,
+          "bankB": 1.36,
+          "collector": 1.08,
+          "refl": 0.4,
+          "damp": 0.46,
+          "muffler": [
+            0.28,
+            0.18,
+            0.12
+          ],
+          "turbineCutoff": 1750,
+          "crossoverMix": 0.52,
+          "tailpipes": [
+            1.18,
+            1.26
+          ],
+          "pipeMix": 0.84
+        },
+        "placement": "front"
+      }
+    },
+    "x6mf96": {
+      "engine": "S68B44",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.42,
+          "bankB": 1.48,
+          "collector": 1.16,
+          "refl": 0.29,
+          "damp": 0.62,
+          "muffler": [
+            0.41,
+            0.27,
+            0.16
+          ],
+          "turbineCutoff": 1480,
+          "crossoverMix": 0.59,
+          "tailpipes": [
+            1.18,
+            1.24
+          ],
+          "pipeMix": 0.75,
+          "bypass": {
+            "rpm": 2600,
+            "fade": 2650,
+            "cutoff": 2050,
+            "maxOpen": 0.5
+          }
+        },
+        "placement": "front"
+      }
+    },
+    "cl7": {
+      "engine": "K20A-EuroR",
+      "acoustics": {
+        "intake": 0.29,
+        "exhaust": {
+          "bank": 1.16,
+          "collector": 1.07,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "r53": {
+      "engine": "W11B16",
+      "acoustics": {
+        "intake": 0.28,
+        "exhaust": {
+          "bank": 0.99,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "r56": {
+      "engine": "N18B16",
+      "acoustics": {
+        "intake": 0.27,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "f56": {
+      "engine": "B48-CooperS",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "f60jcw": {
+      "engine": "B48-JCW",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.12,
+          "collector": 0.95,
+          "refl": 0.42,
+          "damp": 0.6,
+          "muffler": [
+            0.38,
+            0.25,
+            0.15
+          ],
+          "turbineCutoff": 1750,
+          "tailpipes": [
+            0.35,
+            0.35
+          ],
+          "pipeMix": 0.76
+        },
+        "placement": "front"
+      }
+    },
+    "f45tourer": {
+      "engine": "B38A15",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.12,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "turbineCutoff": 1420,
+          "tailpipes": [
+            0.42
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "na8": {
+      "engine": "BP-ZE-NA",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.16,
+          "refl": 0.49,
+          "damp": 0.62,
+          "muffler": [
+            0.39,
+            0.23,
+            0.16
+          ],
+          "pipeMix": 0.23
+        },
+        "placement": "front"
+      }
+    },
+    "nb1": {
+      "engine": "BP-ZE-NB",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.12,
+          "collector": 1.07,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nb8": {
+      "engine": "BP-VE",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 1.09,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "na6": {
+      "engine": "B6-ZE",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 1.13,
+          "refl": 0.48,
+          "damp": 0.61,
+          "muffler": [
+            0.37,
+            0.22,
+            0.16
+          ],
+          "pipeMix": 0.23
+        },
+        "placement": "front"
+      }
+    },
+    "nc1": {
+      "engine": "LF-VE-NC1",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.17,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nc1rht": {
+      "engine": "LF-VE-NC1",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.17,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nc2": {
+      "engine": "LF-VE-NC2",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nc": {
+      "engine": "LF-VE-NC2",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.19,
+          "collector": 1.01,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nc2rht": {
+      "engine": "LF-VE-NC2",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nc3rht": {
+      "engine": "LF-VE-NC2",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.19,
+          "collector": 1.01,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd115": {
+      "engine": "P5-VP",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.06,
+          "collector": 0.94,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd215": {
+      "engine": "P5-VP",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.06,
+          "collector": 0.94,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd315": {
+      "engine": "P5-VP",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.06,
+          "collector": 0.94,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd120": {
+      "engine": "PE-VP-ND1",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd1rf": {
+      "engine": "PE-VP-ND1",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd220": {
+      "engine": "PE-VP-ND2",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd320": {
+      "engine": "PE-VP-ND2",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd2rf": {
+      "engine": "PE-VP-ND2",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd3rf": {
+      "engine": "PE-VP-ND2",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd": {
+      "engine": "PE-VP-Spirit",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "nd12r": {
+      "engine": "PE-VP-12R",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.06,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "golf7tsi": {
+      "engine": "EA211-1.4",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "gti7": {
+      "engine": "EA888-GTI",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "golf7r": {
+      "engine": "EA888-R",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.23,
+          "collector": 1.12,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "focusrs": {
+      "engine": "EcoBoost-2.3",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.29,
+          "collector": 1.18,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "prado14": {
+      "engine": "1GR-FE",
+      "acoustics": {
+        "intake": 0.4,
+        "exhaust": {
+          "bank": 1.41,
+          "collector": 1.32,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.4549999999999998,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "dc2r96": {
+      "engine": "B18C-R96",
+      "acoustics": {
+        "intake": 0.27,
+        "exhaust": {
+          "bank": 1.04,
+          "collector": 0.91,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "db8r96": {
+      "engine": "B18C-R96",
+      "acoustics": {
+        "intake": 0.27,
+        "exhaust": {
+          "bank": 1.04,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "dc2": {
+      "engine": "B18C-R98",
+      "acoustics": {
+        "intake": 0.27,
+        "exhaust": {
+          "bank": 1.04,
+          "collector": 0.93,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "db8": {
+      "engine": "B18C-R98",
+      "acoustics": {
+        "intake": 0.27,
+        "exhaust": {
+          "bank": 1.04,
+          "collector": 1.04,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "dc5": {
+      "engine": "K20A-DC5R",
+      "acoustics": {
+        "intake": 0.265,
+        "exhaust": {
+          "bank": 1.08,
+          "collector": 0.93,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "dc5fl": {
+      "engine": "K20A-DC5R",
+      "acoustics": {
+        "intake": 0.265,
+        "exhaust": {
+          "bank": 1.08,
+          "collector": 0.93,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "dc5raunz": {
+      "engine": "K20A2-AUNZ",
+      "acoustics": {
+        "intake": 0.28,
+        "exhaust": {
+          "bank": 1.1,
+          "collector": 0.97,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "dc5saunz": {
+      "engine": "K20Z1-AUNZ",
+      "acoustics": {
+        "intake": 0.28,
+        "exhaust": {
+          "bank": 1.1,
+          "collector": 0.97,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "dc5is": {
+      "engine": "K20A-DC5-base",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 1.03,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "dc5s": {
+      "engine": "K20A-DC5-base",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "eg6": {
+      "engine": "B16A",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.06,
+          "collector": 0.97,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "gtir": {
+      "engine": "SR20DET",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.08,
+          "collector": 0.98,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "evo3": {
+      "engine": "4G63T-Evo3",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.15,
+          "collector": 0.967,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "r1": {
+      "engine": "CP4-R1",
+      "acoustics": {
+        "intake": 0.175,
+        "exhaust": {
+          "bank": 0.56,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.423
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "cf450sr": {
+      "engine": "CFMOTO-449",
+      "acoustics": {
+        "intake": 0.205,
+        "exhaust": {
+          "bank": 0.68,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.385
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "zx820rr": {
+      "engine": "ZXMOTO-820",
+      "acoustics": {
+        "intake": 0.186,
+        "exhaust": {
+          "bank": 0.56,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.526
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "mt03": {
+      "engine": "Yamaha-321",
+      "acoustics": {
+        "intake": 0.2,
+        "exhaust": {
+          "bank": 0.68,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.59
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "monkey125": {
+      "engine": "JC92",
+      "acoustics": {
+        "intake": 0.22,
+        "exhaust": {
+          "bank": 0.68,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.46
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "mc22": {
+      "engine": "MC22",
+      "acoustics": {
+        "intake": 0.14,
+        "exhaust": {
+          "bank": 0.56,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.51
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "sv650": {
+      "engine": "Suzuki-645",
+      "acoustics": {
+        "intake": 0.21,
+        "exhaust": {
+          "bank": 0.68,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.72
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "vstrom650": {
+      "engine": "Suzuki-645",
+      "acoustics": {
+        "intake": 0.26,
+        "exhaust": {
+          "bank": 0.68,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.9
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "gsxr750": {
+      "engine": "GSXR-750",
+      "acoustics": {
+        "intake": 0.17,
+        "exhaust": {
+          "bank": 0.56,
+          "collector": 0.39,
+          "refl": 0.43,
+          "damp": 0.48,
+          "muffler": [
+            0.2,
+            0.13,
+            0.068
+          ],
+          "tailpipes": [
+            0.49
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "vipervx": {
+      "engine": "Viper-8.4",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.35,
+          "bankB": 1.38,
+          "collector": 0.89,
+          "refl": 0.46,
+          "damp": 0.56,
+          "muffler": [
+            0.4,
+            0.28,
+            0.18
+          ],
+          "crossoverMix": 0,
+          "tailpipes": [
+            0.63,
+            0.65
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "c6z06": {
+      "engine": "LS7",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.58,
+          "bankB": 1.71,
+          "collector": 1.17,
+          "refl": 0.5,
+          "damp": 0.55,
+          "muffler": [
+            0.46,
+            0.31,
+            0.21
+          ],
+          "crossoverMix": 0.44,
+          "tailpipes": [
+            1.27,
+            1.59
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "f458italia": {
+      "engine": "F136FB",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.94,
+          "collector": 0.86,
+          "refl": 0.29,
+          "damp": 0.67,
+          "muffler": [
+            0.43,
+            0.27,
+            0.16
+          ],
+          "pipeMix": 0.94,
+          "bypass": {
+            "rpm": 3400,
+            "fade": 1900,
+            "cutoff": 5050,
+            "tails": [
+              0.39,
+              0.41
+            ]
+          }
+        },
+        "placement": "mid"
+      }
+    },
+    "f458speciale": {
+      "engine": "F136FL",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.82,
+          "collector": 0.71,
+          "refl": 0.29,
+          "damp": 0.7,
+          "muffler": [
+            0.33,
+            0.21,
+            0.12
+          ],
+          "pipeMix": 0.91,
+          "bypass": {
+            "rpm": 3600,
+            "fade": 1400,
+            "cutoff": 5700,
+            "tails": [
+              0.31,
+              0.34
+            ]
+          }
+        },
+        "placement": "front"
+      }
+    },
+    "a3rally": {
+      "engine": "EA888-Rally",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.05,
+          "collector": 0.85,
+          "refl": 0.5,
+          "damp": 0.48,
+          "muffler": [
+            0.22,
+            0.15,
+            0.1
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "sq7": {
+      "engine": "EA898-4.0TDI",
+      "acoustics": {
+        "intake": 0.43,
+        "exhaust": {
+          "bank": 1.48,
+          "collector": 1.28,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1140,
+          "bankB": 1.525,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "broncoraptor": {
+      "engine": "EcoBoost-3.0",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.35,
+          "bankB": 1.28,
+          "collector": 1.65,
+          "refl": 0.52,
+          "damp": 0.6,
+          "muffler": [
+            0.46,
+            0.3,
+            0.2
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "wrxsti": {
+      "engine": "EJ207",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.23,
+          "bankB": 1.23,
+          "collector": 1.2,
+          "refl": 0.62,
+          "damp": 0.41,
+          "muffler": [
+            0.36,
+            0.21,
+            0.13
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "wrx": {
+      "engine": "FA20DIT",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.16,
+          "bankB": 1.16,
+          "collector": 1.32,
+          "refl": 0.52,
+          "damp": 0.51,
+          "muffler": [
+            0.44,
+            0.27,
+            0.18
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "ep3": {
+      "engine": "K20A-EP3",
+      "acoustics": {
+        "intake": 0.265,
+        "exhaust": {
+          "bank": 1.07,
+          "collector": 0.94,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "ep3fl": {
+      "engine": "K20A-EP3",
+      "acoustics": {
+        "intake": 0.265,
+        "exhaust": {
+          "bank": 1.07,
+          "collector": 0.94,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "fd2": {
+      "engine": "K20A-FD2",
+      "acoustics": {
+        "intake": 0.265,
+        "exhaust": {
+          "bank": 1.1,
+          "collector": 0.97,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "fl5": {
+      "engine": "K20C1",
+      "acoustics": {
+        "intake": 0.3,
+        "exhaust": {
+          "bank": 1.13,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710
+        },
+        "placement": "front"
+      }
+    },
+    "ek9": {
+      "engine": "B16B",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.03,
+          "collector": 0.93,
+          "refl": 0.54,
+          "damp": 0.47,
+          "muffler": [
+            0.27,
+            0.19,
+            0.1
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "ek9race": {
+      "engine": "B16B",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.03,
+          "collector": 0.93,
+          "refl": 0.54,
+          "damp": 0.47,
+          "muffler": [
+            0.27,
+            0.19,
+            0.1
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "ek9fl": {
+      "engine": "B16B",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.03,
+          "collector": 0.93,
+          "refl": 0.54,
+          "damp": 0.47,
+          "muffler": [
+            0.27,
+            0.19,
+            0.1
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "ek9flrace": {
+      "engine": "B16B",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.03,
+          "collector": 0.93,
+          "refl": 0.54,
+          "damp": 0.47,
+          "muffler": [
+            0.27,
+            0.19,
+            0.1
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "ek9rx": {
+      "engine": "B16B",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.03,
+          "collector": 0.93,
+          "refl": 0.54,
+          "damp": 0.47,
+          "muffler": [
+            0.27,
+            0.19,
+            0.1
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "s2000": {
+      "engine": "F20C",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.13,
+          "collector": 1.1,
+          "refl": 0.51,
+          "damp": 0.52,
+          "muffler": [
+            0.32,
+            0.2,
+            0.13
+          ],
+          "pipeMix": 0.3
+        },
+        "placement": "front"
+      }
+    },
+    "gryaris": {
+      "engine": "G16E-GTS",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.1,
+          "collector": 0.91,
+          "refl": 0.4,
+          "damp": 0.57,
+          "muffler": [
+            0.39,
+            0.26,
+            0.16
+          ],
+          "turbineCutoff": 1720,
+          "tailpipes": [
+            0.335,
+            0.335
+          ],
+          "pipeMix": 0.78
+        },
+        "placement": "front"
+      }
+    },
+    "gt86": {
+      "engine": "FA20",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.04,
+          "bankB": 1.06,
+          "collector": 1.09,
+          "refl": 0.42,
+          "damp": 0.57,
+          "muffler": [
+            0.37,
+            0.22,
+            0.15
+          ],
+          "tailpipes": [
+            1.02,
+            1.05
+          ],
+          "crossoverMix": 0.65,
+          "pipeMix": 0.61
+        },
+        "placement": "front"
+      }
+    },
+    "gr86": {
+      "engine": "FA24",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 1.07,
+          "bankB": 1.09,
+          "collector": 1.12,
+          "refl": 0.43,
+          "damp": 0.58,
+          "muffler": [
+            0.38,
+            0.23,
+            0.15
+          ],
+          "tailpipes": [
+            1.02,
+            1.05
+          ],
+          "crossoverMix": 0.65,
+          "pipeMix": 0.62
+        },
+        "placement": "front"
+      }
+    },
+    "cayman98727": {
+      "engine": "M97-2.7",
+      "acoustics": {
+        "intake": 0.29,
+        "exhaust": {
+          "bank": 0.91,
+          "bankB": 0.93,
+          "collector": 0.64,
+          "refl": 0.46,
+          "damp": 0.47,
+          "muffler": [
+            0.32,
+            0.22,
+            0.13
+          ],
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            0.67,
+            0.67
+          ],
+          "pipeMix": 0.84
+        },
+        "placement": "front"
+      }
+    },
+    "cayman987": {
+      "engine": "M97-3.4",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 0.91,
+          "bankB": 0.93,
+          "collector": 0.64,
+          "refl": 0.48,
+          "damp": 0.45,
+          "muffler": [
+            0.32,
+            0.22,
+            0.13
+          ],
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            0.65,
+            0.68
+          ],
+          "pipeMix": 0.84
+        },
+        "placement": "front"
+      }
+    },
+    "rx8": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.91,
+            0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "hybrid12": {
+      "engine": "1NZ-FXE-Aqua",
+      "acoustics": {
+        "intake": 0.39,
+        "exhaust": {
+          "bank": 0.91,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            0.63
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "nhw20": {
+      "engine": "1NZ-FXE-Prius",
+      "acoustics": {
+        "intake": 0.42,
+        "exhaust": {
+          "bank": 1,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            0.81
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "liftback10": {
+      "engine": "2ZR-FXE",
+      "acoustics": {
+        "intake": 0.44,
+        "exhaust": {
+          "bank": 1.05,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            0.88
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "city13": {
+      "engine": "M15A",
+      "acoustics": {
+        "intake": 0.29,
+        "exhaust": {
+          "bank": 0.85,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            0.58
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "zc31s": {
+      "engine": "M16A",
+      "acoustics": {
+        "intake": 0.33,
+        "exhaust": {
+          "bank": 0.85,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            0.46,
+            0.46
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "fit01": {
+      "engine": "L15A-GD",
+      "acoustics": {
+        "intake": 0.28,
+        "exhaust": {
+          "bank": 1.03,
+          "collector": 1,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "fit08": {
+      "engine": "L15A-GE",
+      "acoustics": {
+        "intake": 0.28,
+        "exhaust": {
+          "bank": 1.05,
+          "collector": 0.99,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "fit14": {
+      "engine": "L15B",
+      "acoustics": {
+        "intake": 0.28,
+        "exhaust": {
+          "bank": 1.06,
+          "collector": 0.98,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "fit20": {
+      "engine": "L15Z",
+      "acoustics": {
+        "intake": 0.28,
+        "exhaust": {
+          "bank": 1.03,
+          "collector": 1.01,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "utility16": {
+      "engine": "2AR-FE",
+      "acoustics": {
+        "intake": 0.42,
+        "exhaust": {
+          "bank": 1.23,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            1.18
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "crv": {
+      "engine": "K24A",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.05,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "gt93": {
+      "engine": "2JZ-GTE",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.46,
+          "bankB": 1.37,
+          "crossoverMix": 0.56,
+          "collector": 1.04,
+          "refl": 0.42,
+          "damp": 0.55,
+          "muffler": [
+            0.35,
+            0.22,
+            0.14
+          ],
+          "turbineCutoff": 1720,
+          "tailpipes": [
+            1.28,
+            1.25
+          ],
+          "pipeMix": 0.8
+        },
+        "placement": "front"
+      }
+    },
+    "tour01": {
+      "engine": "1JZ-GTE-VVTi",
+      "acoustics": {
+        "intake": 0.38,
+        "exhaust": {
+          "bank": 1.28,
+          "collector": 1.04,
+          "refl": 0.42,
+          "damp": 0.55,
+          "muffler": [
+            0.35,
+            0.22,
+            0.14
+          ],
+          "turbineCutoff": 1720,
+          "tailpipes": [
+            1.47
+          ],
+          "pipeMix": 0.8
+        },
+        "placement": "front"
+      }
+    },
+    "r32": {
+      "engine": "RB26DETT-R32",
+      "acoustics": {
+        "intake": 0.29,
+        "exhaust": {
+          "bank": 1.23,
+          "collector": 1.09,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710,
+          "bankB": 1.275,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "sport95": {
+      "engine": "RB26DETT-R33",
+      "acoustics": {
+        "intake": 0.27,
+        "exhaust": {
+          "bank": 1.16,
+          "bankB": 1.37,
+          "crossoverMix": 0.56,
+          "collector": 1.04,
+          "refl": 0.42,
+          "damp": 0.55,
+          "muffler": [
+            0.35,
+            0.22,
+            0.14
+          ],
+          "turbineCutoff": 1720,
+          "tailpipes": [
+            1.12,
+            1.25
+          ],
+          "pipeMix": 0.8
+        },
+        "placement": "front"
+      }
+    },
+    "r34": {
+      "engine": "RB26DETT-R34",
+      "acoustics": {
+        "intake": 0.265,
+        "exhaust": {
+          "bank": 1.14,
+          "collector": 1.02,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710,
+          "bankB": 1.1849999999999998,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "r35": {
+      "engine": "VR38DETT",
+      "acoustics": {
+        "intake": 0.315,
+        "exhaust": {
+          "bank": 0.87,
+          "collector": 1.26,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1710,
+          "bankB": 0.915,
+          "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "saloon03": {
+      "engine": "M113K",
+      "acoustics": {
+        "intake": 0.35,
+        "exhaust": {
+          "bank": 1.48,
+          "bankB": 1.53,
+          "collector": 1.26,
+          "refl": 0.45,
+          "damp": 0.59,
+          "muffler": [
+            0.47,
+            0.32,
+            0.19
+          ],
+          "crossoverMix": 0.49,
+          "tailpipes": [
+            1.35,
+            1.43
+          ],
+          "pipeMix": 0.78
+        },
+        "placement": "front"
+      }
+    },
+    "grs184": {
+      "engine": "2GR-FSE",
+      "acoustics": {
+        "intake": 0.34,
+        "exhaust": {
+          "bank": 1.34,
+          "bankB": 1.39,
+          "collector": 1.08,
+          "refl": 0.45,
+          "damp": 0.53,
+          "muffler": [
+            0.41,
+            0.28,
+            0.17
+          ],
+          "crossoverMix": 0.38,
+          "tailpipes": [
+            1.24,
+            1.3
+          ],
+          "pipeMix": 0.72
+        },
+        "placement": "front"
+      }
+    },
+    "majesta04": {
+      "engine": "3UZ-FE",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.46,
+          "bankB": 1.5,
+          "collector": 1.22,
+          "refl": 0.44,
+          "damp": 0.58,
+          "muffler": [
+            0.46,
+            0.31,
+            0.18
+          ],
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            1.32,
+            1.4
+          ],
+          "pipeMix": 0.78
+        },
+        "placement": "front"
+      }
+    },
+    "sedan05": {
+      "engine": "2ZR-FE",
+      "acoustics": {
+        "intake": 0.36,
+        "exhaust": {
+          "bank": 1.07,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            0.89
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "pickup15": {
+      "engine": "1GD-FTV",
+      "acoustics": {
+        "intake": 0.49,
+        "exhaust": {
+          "bank": 1.33,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            1.69
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "hiace200": {
+      "engine": "1GD-FTV",
+      "acoustics": {
+        "intake": 0.51,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            1.72
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "van20": {
+      "engine": "1GD-FTV",
+      "acoustics": {
+        "intake": 0.53,
+        "exhaust": {
+          "bank": 1.18,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.64,
+          "muffler": [
+            0.32,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            1.96
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "campervan": {
+      "engine": "OM651",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.26,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.62,
+          "muffler": [
+            0.34,
+            0.2,
+            0.11
+          ],
+          "tailpipes": [
+            2.1
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "bus": {
+      "engine": "Cummins-B4.5",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.5,
+          "collector": 0.98,
+          "refl": 0.36,
+          "damp": 0.6,
+          "muffler": [
+            0.3,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            3.2
+          ],
+          "pipeMix": 0.7
+        },
+        "placement": "front"
+      }
+    },
+    "containertruck": {
+      "engine": "4JZ1-TCS",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.6,
+          "collector": 1,
+          "refl": 0.38,
+          "damp": 0.58,
+          "muffler": [
+            0.28,
+            0.17,
+            0.1
+          ],
+          "tailpipes": [
+            3.7
+          ],
+          "pipeMix": 0.72
+        },
+        "placement": "front"
+      }
+    },
+    "tractor": {
+      "engine": "BCS-1.3-diesel",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 1.34,
+          "collector": 0.96,
+          "refl": 0.34,
+          "damp": 0.56,
+          "muffler": [
+            0.3,
+            0.18,
+            0.1
+          ],
+          "tailpipes": [
+            2.6
+          ],
+          "pipeMix": 0.66
+        },
+        "placement": "front"
+      }
+    }
+  }
+}

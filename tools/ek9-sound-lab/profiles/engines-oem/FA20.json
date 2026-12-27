@@ -1,0 +1,75 @@
+{
+  "id": "FA20",
+  "name": "FA20",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 4,
+  "layout": "boxer",
+  "displacementCc": 1998,
+  "boreMm": 86,
+  "redlineRpm": 7500,
+  "compressionRatio": 12.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1230,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.34,
+  "referenceFiringOrder": [
+    1,
+    3,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    1,
+    0,
+    1
+  ],
+  "referenceHeaderM": [
+    0.385,
+    0.392,
+    0.385,
+    0.392
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.505,
+    3.555
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 9.632,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

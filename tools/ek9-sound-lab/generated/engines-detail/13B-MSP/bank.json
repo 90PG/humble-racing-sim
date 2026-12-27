@@ -1,0 +1,269 @@
+{
+  "system": "revforge",
+  "engine": "13B-MSP",
+  "variant": "detail",
+  "profileSha256": "31b365b64b0a09d1664e29e89a94f4dd56894364f103a2efb2cc26b5a9e1c98e",
+  "trim": 0.7099679305578785,
+  "clips": [
+    {
+      "rpm": 850,
+      "load": 0.15,
+      "measured": 850,
+      "stems5": {
+        "file": "850-15.pcm",
+        "frames": 6776,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 850,
+      "load": 0.5,
+      "measured": 850,
+      "stems5": {
+        "file": "850-50.pcm",
+        "frames": 6776,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 850,
+      "load": 1.0,
+      "measured": 850,
+      "stems5": {
+        "file": "850-100.pcm",
+        "frames": 6776,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 2900,
+      "load": 0.15,
+      "measured": 2900,
+      "stems5": {
+        "file": "2900-15.pcm",
+        "frames": 8938,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 2900,
+      "load": 0.5,
+      "measured": 2900,
+      "stems5": {
+        "file": "2900-50.pcm",
+        "frames": 8938,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 2900,
+      "load": 1.0,
+      "measured": 2900,
+      "stems5": {
+        "file": "2900-100.pcm",
+        "frames": 8938,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 4550,
+      "load": 0.15,
+      "measured": 4550,
+      "stems5": {
+        "file": "4550-15.pcm",
+        "frames": 9495,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 4550,
+      "load": 0.5,
+      "measured": 4550,
+      "stems5": {
+        "file": "4550-50.pcm",
+        "frames": 9495,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 4550,
+      "load": 1.0,
+      "measured": 4550,
+      "stems5": {
+        "file": "4550-100.pcm",
+        "frames": 9495,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 5350,
+      "load": 0.15,
+      "measured": 5350,
+      "stems5": {
+        "file": "5350-15.pcm",
+        "frames": 9151,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 5350,
+      "load": 0.5,
+      "measured": 5350,
+      "stems5": {
+        "file": "5350-50.pcm",
+        "frames": 9151,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 5350,
+      "load": 1.0,
+      "measured": 5350,
+      "stems5": {
+        "file": "5350-100.pcm",
+        "frames": 9151,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 5650,
+      "load": 0.15,
+      "measured": 5650,
+      "stems5": {
+        "file": "5650-15.pcm",
+        "frames": 9175,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 5650,
+      "load": 0.5,
+      "measured": 5650,
+      "stems5": {
+        "file": "5650-50.pcm",
+        "frames": 9175,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 5650,
+      "load": 1.0,
+      "measured": 5650,
+      "stems5": {
+        "file": "5650-100.pcm",
+        "frames": 9175,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 6200,
+      "load": 0.15,
+      "measured": 6200,
+      "stems5": {
+        "file": "6200-15.pcm",
+        "frames": 9290,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 6200,
+      "load": 0.5,
+      "measured": 6200,
+      "stems5": {
+        "file": "6200-50.pcm",
+        "frames": 9290,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 6200,
+      "load": 1.0,
+      "measured": 6200,
+      "stems5": {
+        "file": "6200-100.pcm",
+        "frames": 9290,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 7550,
+      "load": 0.15,
+      "measured": 7550,
+      "stems5": {
+        "file": "7550-15.pcm",
+        "frames": 9536,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 7550,
+      "load": 0.5,
+      "measured": 7550,
+      "stems5": {
+        "file": "7550-50.pcm",
+        "frames": 9536,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 7550,
+      "load": 1.0,
+      "measured": 7550,
+      "stems5": {
+        "file": "7550-100.pcm",
+        "frames": 9536,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 8700,
+      "load": 0.15,
+      "measured": 8700,
+      "stems5": {
+        "file": "8700-15.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 8700,
+      "load": 0.5,
+      "measured": 8700,
+      "stems5": {
+        "file": "8700-50.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 8700,
+      "load": 1.0,
+      "measured": 8700,
+      "stems5": {
+        "file": "8700-100.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    }
+  ],
+  "tuning": {
+    "values": {
+      "intakePulse": 148,
+      "intakeFlow": 17,
+      "exhaustPulse": 100,
+      "exhaustFlow": 8,
+      "mechanical": 1
+    }
+  },
+  "mix5": {
+    "format": "pcm16le-planar",
+    "sampleRate": 24000,
+    "channels": [
+      "intakePulse",
+      "intakeFlow",
+      "exhaustPulse",
+      "exhaustFlow",
+      "mechanical"
+    ]
+  }
+}

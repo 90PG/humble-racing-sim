@@ -1,0 +1,103 @@
+{
+  "id": "2AR-FE",
+  "name": "2AR-FE",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 2500,
+  "boreMm": 90,
+  "redlineRpm": 6500,
+  "compressionRatio": 10.4,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1590,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.42,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.455,
+    0.455,
+    0.455,
+    0.455
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.515,
+    3.515
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 10.08,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.056,
+  "referenceExhaustSegments": [
+    0.722,
+    0.242,
+    0.554,
+    0.161,
+    0.179,
+    0.559,
+    1.099,
+    8.261
+  ],
+  "referenceIntakeGeometry": [
+    0.044,
+    3,
+    0.315,
+    0.069
+  ],
+  "referenceCamGeometry": [
+    9.576,
+    10.08,
+    9.576,
+    10.08,
+    30.6,
+    36,
+    2,
+    2
+  ],
+  "referenceIntakePhaseDeg": 50,
+  "referenceExhaustPhaseDeg": 40
+}

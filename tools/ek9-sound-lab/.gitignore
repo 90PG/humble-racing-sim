@@ -1,0 +1,15 @@
+# Earlier offline experiment banks are kept locally. The current and previous
+# Revforge A/B banks are versioned so a checkout can reproduce the comparison.
+/generated/crankwave/
+/generated/open/
+/generated/original/
+/generated/revforge/
+/generated/engines/
+/generated/engines-structure/
+/generated/fleet/*
+!/generated/fleet/e46330ci/
+!/generated/fleet/c6z06/
+!/generated/fleet/f458italia/
+/generated/fleet/*/original/
+/generated/fleet/*/open/
+/generated/fleet/*/crankwave/

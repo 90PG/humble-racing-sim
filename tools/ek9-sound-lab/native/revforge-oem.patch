@@ -1,0 +1,113 @@
+--- a/core/include/revforge/engine_config.hpp
++++ b/core/include/revforge/engine_config.hpp
+@@ -277,6 +277,9 @@
+     std::array<float, 4> valveTiming{};
+     std::array<float, 4> highValveTiming{};
+     float intakeM = 0.0f;
++    float exhaustDiameterM = 0.0f;
++    float intakePhaseDeg = -1.0f;
++    float exhaustPhaseDeg = -1.0f;
+     float camSwitchRpm = 0.0f;
+     int response = 0;
+     bool operator==(const ReferenceAcoustics&) const = default;
+@@ -321,6 +324,7 @@
+     float exhaustScale = 1.0f;
+     std::array<float, 2> referencePipeM{};
+     float referenceIntakeM = 0.0f;
++    float referenceExhaustDiameterM = 0.0f;
+     std::array<float, 2> referenceBankGain{1.0f, 1.0f};
+     int referenceResponse = 0;
+     /** Le chemin des gaz, et la rangée de chaque cylindre (0 ou 1) dans l'ordre d'allumage. */
+--- a/core/src/preset_reader.cpp
++++ b/core/src/preset_reader.cpp
+@@ -852,6 +852,9 @@
+         if (k == "referenceFiringDegrees") return readAcousticArray(e.referenceAcoustics.firingDegrees);
+         if (k == "referenceHighValveTiming") return readAcousticArray(e.referenceAcoustics.highValveTiming);
+         if (k == "referenceIntakeM") return readFloat(e.referenceAcoustics.intakeM);
++        if (k == "referenceExhaustDiameterM") return readFloat(e.referenceAcoustics.exhaustDiameterM);
++        if (k == "referenceIntakePhaseDeg") return readFloat(e.referenceAcoustics.intakePhaseDeg);
++        if (k == "referenceExhaustPhaseDeg") return readFloat(e.referenceAcoustics.exhaustPhaseDeg);
+         if (k == "referenceCamSwitchRpm") return readFloat(e.referenceAcoustics.camSwitchRpm);
+         if (k == "referenceFiringOrder") return readAcousticArray(e.referenceAcoustics.order);
+         if (k == "referenceExhaustGroups") return readAcousticArray(e.referenceAcoustics.groups);
+--- a/core/src/engine_config.cpp
++++ b/core/src/engine_config.cpp
+@@ -507,6 +507,7 @@
+     // La came, si ce n'est pas celle d'origine : son calage, sa bouffée, ses gaz résiduels.
+     if (!camIsStock(*this)) applyCam(*this, p);
+     p.referenceIntakeM = referenceAcoustics.intakeM;
++    p.referenceExhaustDiameterM = referenceAcoustics.exhaustDiameterM;
+     if (referenceAcoustics.enabled()) {
+         const auto& a = referenceAcoustics;
+         p.twoBanks = routing != ExhaustRouting::Single;
+--- a/core/src/exhaust_line.hpp
++++ b/core/src/exhaust_line.hpp
+@@ -45,7 +45,7 @@
+      * `filterResistance` : un filtre à particules après le catalyseur, de cette résistance rapportée à ρc/S du tube (voir
+      * `filterLineResistance`). 0 : pas de filtre, et rien ne change.
+      */
+-    const std::vector<float>& compute(Exhaust exhaust, float scale, double displacementM3, int cylinders = 4, double filterResistance = 0.0);
++    const std::vector<float>& compute(Exhaust exhaust, float scale, double displacementM3, int cylinders = 4, double filterResistance = 0.0, double diameterM = 0.0);
+     /**
+      * La chambre de détente : diffuseur, ventre et cône de retour par marches, puis la pointe, un petit silencieux garni et la sortie.
+      * `chambers` chambres en parallèle ne font qu'un tube de `chambers` fois leur section : mêmes longueurs, donc même accord.
+--- a/core/src/exhaust_line.cpp
++++ b/core/src/exhaust_line.cpp
+@@ -258,7 +258,7 @@
+     return count == 0 ? 0.0 : -10.0 * std::log10(std::max(sum / count, 1e-20));
+ }
+ 
+-const std::vector<float>& ExhaustLine::compute(Exhaust exhaust, float scale, double displacementM3, int cylinders, double filterResistance) {
++const std::vector<float>& ExhaustLine::compute(Exhaust exhaust, float scale, double displacementM3, int cylinders, double filterResistance, double diameterM) {
+     const Section* sections = kStock.data();
+     std::size_t count = kStock.size();
+     if (exhaust == Exhaust::Sport) {
+@@ -278,7 +278,7 @@
+         count = kQuiet.size();
+     }
+     // Plus de cylindrée, plus de débit, donc un plus gros tube : 50 mm pour 2 litres.
+-    const double diameter = std::clamp(0.05 * std::sqrt(displacementM3 / 0.002), 0.032, 0.09);
++    const double diameter = diameterM > 0 ? std::clamp(diameterM, 0.02, 0.16) : std::clamp(0.05 * std::sqrt(displacementM3 / 0.002), 0.032, 0.09);
+     const double baseArea = kPi * diameter * diameter / 4.0;
+     // Un résonateur vise le bourdonnement de la croisière : la cadence d'allumage à 2500 tr/min.
+     const double branchHz = std::clamp(static_cast<double>(cylinders) / 2.0 * 2500.0 / 60.0, 60.0, 260.0);
+--- a/core/src/engine_sound.cpp
++++ b/core/src/engine_sound.cpp
+@@ -807,7 +807,7 @@
+     /** Mêmes pièces, autres dimensions : le changement s'entend sans rien interrompre. */
+     static bool sameParts(const EngineProfile& a, const EngineProfile& b) {
+         return a.rotary == b.rotary && a.twoStroke == b.twoStroke && a.chamber == b.chamber && a.portEvo == b.portEvo && a.portTo == b.portTo && a.portIo == b.portIo && a.firingCount == b.firingCount && a.firing == b.firing && a.firingGain == b.firingGain && a.headerM == b.headerM &&
+-               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.referencePipeM == b.referencePipeM && a.referenceIntakeM == b.referenceIntakeM && a.referenceBankGain == b.referenceBankGain && a.referenceResponse == b.referenceResponse && a.diesel == b.diesel && a.turbo == b.turbo &&
++               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.referencePipeM == b.referencePipeM && a.referenceIntakeM == b.referenceIntakeM && a.referenceExhaustDiameterM == b.referenceExhaustDiameterM && a.referenceBankGain == b.referenceBankGain && a.referenceResponse == b.referenceResponse && a.diesel == b.diesel && a.turbo == b.turbo &&
+                a.electric == b.electric && a.supercharged == b.supercharged && a.routing == b.routing && a.bank == b.bank && a.twoBanks == b.twoBanks && sameShell(a.car, b.car) &&
+                a.airFilter == b.airFilter && (a.airFilter == AirFilter::Stock || (a.boreM == b.boreM && a.strokeM == b.strokeM && a.cylinders == b.cylinders && a.stackM == b.stackM)) && a.camshaft == b.camshaft &&
+                a.fuelSystem == b.fuelSystem && a.filterResistance == b.filterResistance;
+@@ -1132,7 +1132,7 @@
+             const int chambers = (p.twoStroke ? p.pistons : p.cylinders) / (twoPaths ? 2 : 1);
+             const std::vector<float>& impulse = p.exhaust == Exhaust::Expansion
+                 ? line.computeExpansion(p.chamber, chambers, p.exhaustScale, twoPaths ? displacement * 0.5 : displacement)
+-                : line.compute(p.exhaust, p.exhaustScale, twoPaths ? displacement * 0.5 : displacement, twoPaths ? p.cylinders / 2 : p.cylinders, p.filterResistance);
++                : line.compute(p.exhaust, p.exhaustScale, twoPaths ? displacement * 0.5 : displacement, twoPaths ? p.cylinders / 2 : p.cylinders, p.filterResistance, p.referenceExhaustDiameterM);
+             lineGain = line.gain();
+             gas[0].line.setImpulse(impulse.data(), static_cast<int>(impulse.size()));
+             if (twoPaths) gas[1].line.setImpulse(impulse.data(), static_cast<int>(impulse.size()));
+@@ -1147,7 +1147,7 @@
+                 const int paths = twoPaths ? 2 : 1;
+                 for (int bank = 0; bank < paths; ++bank) {
+                     const auto& response = line.compute(p.exhaust, km::max((p.referencePipeM[bank] - stockFixedM) / stockStretchM, 0.25f), displacement / paths,
+-                                                        p.cylinders / paths, p.filterResistance);
++                                                        p.cylinders / paths, p.filterResistance, p.referenceExhaustDiameterM);
+                     if (p.referenceResponse > 0) {
+                         const auto& source = p.referenceResponse == 1 ? kSmoothReferenceIr : kMildReferenceIr;
+                         std::array<float, ExhaustLine::kImpulseLength> reference{};
+--- a/core/include/revforge.h
++++ b/core/include/revforge.h
+@@ -58,7 +58,7 @@
+  * `revforge_car_sound_setup`) change d'une façon qu'un programme compilé avant ne supporte pas. Une structure qui commence par
+  * `size` grandit sans changer l'ABI : la bibliothèque n'écrit et ne lit que ce que l'appelant déclare.
+  */
+-#define REVFORGE_ABI_VERSION 5
++#define REVFORGE_ABI_VERSION 6
+ 
+ /** `REVFORGE_VERSION` de la bibliothèque chargée : (majeur << 16) | (mineur << 8) | correctif. */
+ REVFORGE_API uint32_t revforge_version(void);

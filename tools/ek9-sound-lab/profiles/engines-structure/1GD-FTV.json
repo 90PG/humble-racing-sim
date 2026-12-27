@@ -1,0 +1,84 @@
+{
+  "id": "1GD-FTV",
+  "name": "1GD-FTV",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 2800,
+  "boreMm": 92,
+  "redlineRpm": 4600,
+  "compressionRatio": 15.6,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "van",
+  "massKg": 2075,
+  "rimInch": 17,
+  "drive": "all",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "boostBar": 1.3,
+  "fuel": "diesel",
+  "dieselInjection": "common_rail",
+  "turboLayout": "single",
+  "variableGeometry": true,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboRelease": "flutter",
+  "turboPipeMm": 200,
+  "egr": true,
+  "particulateFilter": true,
+  "referenceIntakeM": 0.49,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.22
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.36,
+    4.36
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 205,
+  "camLiftMm": 9.66,
+  "lobeSeparationDeg": 114,
+  "referenceValveTiming": [
+    205,
+    205,
+    114,
+    114
+  ]
+}

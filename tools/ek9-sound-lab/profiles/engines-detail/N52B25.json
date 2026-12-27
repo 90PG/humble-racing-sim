@@ -1,0 +1,112 @@
+{
+  "id": "N52B25",
+  "name": "N52B25",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2497,
+  "boreMm": 82,
+  "redlineRpm": 7100,
+  "compressionRatio": 10.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1510,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.35,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.451,
+    0.451,
+    0.451,
+    0.468,
+    0.468,
+    0.468
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.139,
+    3.184
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 9.184,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.04,
+  "referenceExhaustSegments": [
+    0.704,
+    0.241,
+    0.62,
+    0.18,
+    0.2,
+    0.657,
+    0.537,
+    4.954
+  ],
+  "referenceIntakeGeometry": [
+    0.04,
+    2.996,
+    0.262,
+    0.069
+  ],
+  "referenceCamGeometry": [
+    8.725,
+    9.9,
+    8.725,
+    9.9,
+    27.88,
+    32.8,
+    2,
+    2
+  ],
+  "referenceVariableLiftMinMm": 0.18
+}

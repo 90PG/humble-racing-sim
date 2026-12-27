@@ -1,0 +1,91 @@
+{
+  "id": "S58B30",
+  "name": "S58B30",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2993,
+  "boreMm": 84,
+  "redlineRpm": 7200,
+  "compressionRatio": 9.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1730,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 1.7,
+  "turboLayout": "twin_parallel",
+  "variableGeometry": false,
+  "turboSize": "medium",
+  "boostControl": "electronic",
+  "turboPipeMm": 280,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.23,
+    0.23,
+    0.23
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.92,
+    4.06
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.408,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ]
+}

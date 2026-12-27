@@ -1,0 +1,122 @@
+{
+  "id": "SR20DET",
+  "name": "SR20DET",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1998,
+  "boreMm": 86,
+  "redlineRpm": 7700,
+  "compressionRatio": 8.3,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 1220,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "medium",
+  "boostControl": "electronic",
+  "turboPipeMm": 200,
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.22
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.13,
+    3.13
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.632,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.05,
+  "referenceExhaustSegments": [
+    0.808,
+    0.188,
+    0.571,
+    0.166,
+    0.184,
+    0.667,
+    0.545,
+    7.858
+  ],
+  "referenceIntakeGeometry": [
+    0.042,
+    2.398,
+    0.225,
+    0.09
+  ],
+  "referenceCamGeometry": [
+    10,
+    10,
+    10,
+    10,
+    30.2,
+    34.2,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    60.12,
+    53,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    2400,
+    3300,
+    5600,
+    0.863
+  ],
+  "referenceTwinScroll": false
+}

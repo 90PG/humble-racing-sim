@@ -1,0 +1,76 @@
+{
+  "id": "B38A15",
+  "name": "B38A15",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 3,
+  "layout": "inline",
+  "displacementCc": 1499,
+  "boreMm": 82,
+  "redlineRpm": 6500,
+  "compressionRatio": 9.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1445,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboPipeMm": 100,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    2,
+    3
+  ],
+  "referenceFiringDegrees": [
+    0,
+    240,
+    480
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.12,
+    0.12,
+    0.12
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.98,
+    2.98
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.184,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ]
+}

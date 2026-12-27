@@ -1,0 +1,136 @@
+{
+  "id": "M57D30TU",
+  "name": "M57D30TU",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2993,
+  "boreMm": 84,
+  "redlineRpm": 4950,
+  "compressionRatio": 17,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 1540,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "diesel",
+  "dieselInjection": "common_rail",
+  "boostBar": 1.3,
+  "turboLayout": "single",
+  "variableGeometry": true,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboRelease": "flutter",
+  "turboPipeMm": 280,
+  "egr": true,
+  "particulateFilter": false,
+  "referenceIntakeM": 0.39,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.61,
+    3.61
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 222,
+  "camLiftMm": 8.82,
+  "lobeSeparationDeg": 114,
+  "referenceValveTiming": [
+    216,
+    228,
+    114,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.061,
+  "referenceExhaustSegments": [
+    1.061,
+    0.19,
+    0.705,
+    0.205,
+    0.227,
+    0.673,
+    0.55,
+    15.735
+  ],
+  "referenceIntakeGeometry": [
+    0.041,
+    3.592,
+    0.293,
+    0.075
+  ],
+  "referenceCamGeometry": [
+    8.379,
+    8.82,
+    8.379,
+    8.82,
+    28.56,
+    33.6,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1250,
+    1500,
+    3500,
+    0.762
+  ],
+  "referenceTwinScroll": false
+}

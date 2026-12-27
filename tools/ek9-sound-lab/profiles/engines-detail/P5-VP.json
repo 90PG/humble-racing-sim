@@ -1,0 +1,102 @@
+{
+  "id": "P5-VP",
+  "name": "P5-VP",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1496,
+  "boreMm": 75,
+  "redlineRpm": 7600,
+  "compressionRatio": 13,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 990,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.31,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.42,
+    0.42,
+    0.42,
+    0.42
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.87,
+    2.87
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 8.4,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.043,
+  "referenceExhaustSegments": [
+    0.587,
+    0.238,
+    0.534,
+    0.155,
+    0.172,
+    0.651,
+    0.532,
+    5.672
+  ],
+  "referenceIntakeGeometry": [
+    0.037,
+    1.795,
+    0.232,
+    0.053
+  ],
+  "referenceCamGeometry": [
+    7.98,
+    8.4,
+    7.98,
+    8.4,
+    25.5,
+    30,
+    2,
+    2
+  ]
+}

@@ -1,0 +1,38 @@
+--- a/src/engine_generator.h
++++ b/src/engine_generator.h
+@@ -15,6 +15,7 @@
+     std::string engineName;
+     std::string moduleId;
+     int sampleRate = 48000;
++    float captureVolume = 0.0f;
+     int fallbackIdleRpm = 700;
+     int forcedIdleRpm = 0;
+     int rpmPointCount = 7;
+--- a/src/engine_generator.cpp
++++ b/src/engine_generator.cpp
+@@ -287,6 +287,7 @@
+         else if (argument == "--entry") options.entry = next();
+         else if (argument == "--name") options.engineName = next();
+         else if (argument == "--module-id") options.moduleId = next();
++        else if (argument == "--capture-volume") options.captureVolume = std::stof(next());
+         else if (argument == "--sample-rate") options.sampleRate = std::stoi(next());
+         else if (argument == "--idle-rpm") options.fallbackIdleRpm = std::stoi(next());
+         else if (argument == "--force-idle-rpm") options.forcedIdleRpm = std::stoi(next());
+@@ -330,7 +331,7 @@
+     if (!options.output.empty()) options.output = fs::absolute(options.output);
+     fs::current_path(options.runtimeRoot);
+ 
+-    const fs::path wrapper = options.runtimeRoot / "engine_audio_main.mr";
++    const fs::path wrapper = options.runtimeRoot / ("engine_audio_" + (options.moduleId.empty() ? std::string("main") : options.moduleId) + ".mr");
+     {
+         std::ofstream output(wrapper, std::ios::trunc);
+         output << "import \"engine_sim.mr\"\n";
+@@ -362,7 +363,7 @@
+     Transmission *transmission = compiled.transmission != nullptr
+         ? compiled.transmission : createDefaultTransmission();
+     engine->calculateDisplacement();
+-    OfflineSession session(engine, vehicle, transmission, options.sampleRate, options.moduleId=="fleet-e46330ci" ? 0.04f : options.moduleId=="fleet-wrxsti" ? 0.00025f : options.moduleId=="fleet-c6z06" ? 0.0015f : options.moduleId=="fleet-f458italia" ? 0.007f : (options.moduleId == "exhaust" || options.moduleId == "both") ? 0.0000125f : 0.00005f);
++    OfflineSession session(engine, vehicle, transmission, options.sampleRate, options.captureVolume > 0 ? options.captureVolume : options.moduleId=="fleet-e46330ci" ? 0.04f : options.moduleId=="fleet-wrxsti" ? 0.00025f : options.moduleId=="fleet-c6z06" ? 0.0015f : options.moduleId=="fleet-f458italia" ? 0.007f : (options.moduleId == "exhaust" || options.moduleId == "both") ? 0.0000125f : 0.00005f);
+ 
+     std::cout << "CAPTURE_START\n";
+     std::vector<int16_t> start;

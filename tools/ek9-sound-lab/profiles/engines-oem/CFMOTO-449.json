@@ -1,0 +1,64 @@
+{
+  "id": "CFMOTO-449",
+  "name": "CFMOTO-449",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 2,
+  "layout": "inline",
+  "displacementCc": 450,
+  "boreMm": 72,
+  "redlineRpm": 11500,
+  "compressionRatio": 11.5,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "retro",
+  "massKg": 245,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.205,
+  "referenceFiringOrder": [
+    1,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    270
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.252,
+    0.252
+  ],
+  "referencePulseGain": [
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.601,
+    1.601
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 8.064,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "CP4-R1",
+  "name": "CP4-R1",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 997,
+  "boreMm": 79,
+  "redlineRpm": 14500,
+  "compressionRatio": 13,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 276,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.175,
+  "referenceFiringOrder": [
+    1,
+    3,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    270,
+    450,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.207,
+    0.207,
+    0.207,
+    0.207
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.564,
+    1.564
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 241,
+  "camLiftMm": 10.033,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    241,
+    245,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.035,
+  "referenceExhaustSegments": [
+    0.303,
+    0.223,
+    0.207,
+    0.06,
+    0.067,
+    0.341,
+    0.363,
+    1.968
+  ],
+  "referenceIntakeGeometry": [
+    0.039,
+    1.196,
+    0.131,
+    0.043
+  ],
+  "referenceCamGeometry": [
+    9.531,
+    10.033,
+    9.531,
+    10.033,
+    26.86,
+    31.6,
+    2,
+    2
+  ]
+}

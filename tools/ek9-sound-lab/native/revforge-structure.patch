@@ -1,0 +1,177 @@
+--- a/core/include/revforge/engine_config.hpp
++++ b/core/include/revforge/engine_config.hpp
+@@ -267,6 +267,7 @@
+ /** Le moteur vu par EngineSound : sa géométrie, d'où découle le son. */
+ struct ReferenceAcoustics {
+     std::array<float, kMaxCylinders> order{};
++    std::array<float, kMaxCylinders> firingDegrees{};
+     std::array<float, kMaxCylinders> groups{};
+     std::array<float, kMaxCylinders> headerM{};
+     std::array<float, kMaxCylinders> pulseGain{};
+@@ -274,6 +275,9 @@
+     std::array<float, 2> bankGain{};
+     // Exhaust and intake duration at 1 mm lift, then lobe centers.
+     std::array<float, 4> valveTiming{};
++    std::array<float, 4> highValveTiming{};
++    float intakeM = 0.0f;
++    float camSwitchRpm = 0.0f;
+     int response = 0;
+     bool operator==(const ReferenceAcoustics&) const = default;
+     bool enabled() const { return order[0] > 0; }
+@@ -316,6 +320,7 @@
+     /** Longueur de la ligne selon la voiture : plus courte sur un moteur central. */
+     float exhaustScale = 1.0f;
+     std::array<float, 2> referencePipeM{};
++    float referenceIntakeM = 0.0f;
+     std::array<float, 2> referenceBankGain{1.0f, 1.0f};
+     int referenceResponse = 0;
+     /** Le chemin des gaz, et la rangée de chaque cylindre (0 ou 1) dans l'ordre d'allumage. */
+--- a/core/include/revforge.h
++++ b/core/include/revforge.h
+@@ -58,7 +58,7 @@
+  * `revforge_car_sound_setup`) change d'une façon qu'un programme compilé avant ne supporte pas. Une structure qui commence par
+  * `size` grandit sans changer l'ABI : la bibliothèque n'écrit et ne lit que ce que l'appelant déclare.
+  */
+-#define REVFORGE_ABI_VERSION 4
++#define REVFORGE_ABI_VERSION 5
+ 
+ /** `REVFORGE_VERSION` de la bibliothèque chargée : (majeur << 16) | (mineur << 8) | correctif. */
+ REVFORGE_API uint32_t revforge_version(void);
+--- a/core/src/engine_config.cpp
++++ b/core/src/engine_config.cpp
+@@ -506,16 +506,18 @@
+     if (directInjected(*this) || particulateFiltered(*this) || commonRailed(*this) || recirculated(*this)) applyInjection(*this, p);
+     // La came, si ce n'est pas celle d'origine : son calage, sa bouffée, ses gaz résiduels.
+     if (!camIsStock(*this)) applyCam(*this, p);
++    p.referenceIntakeM = referenceAcoustics.intakeM;
+     if (referenceAcoustics.enabled()) {
+         const auto& a = referenceAcoustics;
+-        p.twoBanks = true;
++        p.twoBanks = routing != ExhaustRouting::Single;
+         p.referencePipeM = a.pipeM;
+         p.referenceBankGain = a.bankGain;
+         p.referenceResponse = a.response;
+         for (int slot = 0; slot < count; ++slot) {
+             const int index = slot == 0 ? 0 : count - slot;
+             const int cylinder = static_cast<int>(a.order[slot]) - 1;
+-            p.firing[index] = slot == 0 ? 0.0f : 1.0f - static_cast<float>(slot) / count;
++            const float degrees = a.firingDegrees[1] > 0 ? a.firingDegrees[slot] : 720.0f * static_cast<float>(slot) / count;
++            p.firing[index] = slot == 0 ? 0.0f : 1.0f - degrees / 720.0f;
+             p.bank[index] = static_cast<int>(a.groups[cylinder]);
+             p.headerM[index] = a.headerM[cylinder];
+             p.firingGain[index] = a.pulseGain[cylinder];
+@@ -526,7 +528,12 @@
+         const float intakeCenter = 360.0f + a.valveTiming[3];
+         p.camTiming = {(exhaustCenter - exhaustHalf) / 720.0f, (exhaustCenter + exhaustHalf) / 720.0f,
+                        (intakeCenter - intakeHalf) / 720.0f, (intakeCenter + intakeHalf) / 720.0f};
+-        p.camHighTiming = p.camTiming;
++        if (a.highValveTiming[0] > 0) {
++            const auto& h = a.highValveTiming;
++            p.camHighTiming = {(360.0f - h[2] - h[0] * 0.5f) / 720.0f, (360.0f - h[2] + h[0] * 0.5f) / 720.0f,
++                               (360.0f + h[3] - h[1] * 0.5f) / 720.0f, (360.0f + h[3] + h[1] * 0.5f) / 720.0f};
++        } else if (!p.camTwoStep) p.camHighTiming = p.camTiming;
++        if (a.camSwitchRpm > 0) p.camSwitchRpm = a.camSwitchRpm;
+     }
+     return p;
+ }
+--- a/core/src/engine_sound.cpp
++++ b/core/src/engine_sound.cpp
+@@ -807,7 +807,7 @@
+     /** Mêmes pièces, autres dimensions : le changement s'entend sans rien interrompre. */
+     static bool sameParts(const EngineProfile& a, const EngineProfile& b) {
+         return a.rotary == b.rotary && a.twoStroke == b.twoStroke && a.chamber == b.chamber && a.portEvo == b.portEvo && a.portTo == b.portTo && a.portIo == b.portIo && a.firingCount == b.firingCount && a.firing == b.firing && a.firingGain == b.firingGain && a.headerM == b.headerM &&
+-               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.referencePipeM == b.referencePipeM && a.referenceBankGain == b.referenceBankGain && a.referenceResponse == b.referenceResponse && a.diesel == b.diesel && a.turbo == b.turbo &&
++               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.referencePipeM == b.referencePipeM && a.referenceIntakeM == b.referenceIntakeM && a.referenceBankGain == b.referenceBankGain && a.referenceResponse == b.referenceResponse && a.diesel == b.diesel && a.turbo == b.turbo &&
+                a.electric == b.electric && a.supercharged == b.supercharged && a.routing == b.routing && a.bank == b.bank && a.twoBanks == b.twoBanks && sameShell(a.car, b.car) &&
+                a.airFilter == b.airFilter && (a.airFilter == AirFilter::Stock || (a.boreM == b.boreM && a.strokeM == b.strokeM && a.cylinders == b.cylinders && a.stackM == b.stackM)) && a.camshaft == b.camshaft &&
+                a.fuelSystem == b.fuelSystem && a.filterResistance == b.filterResistance;
+@@ -901,6 +901,8 @@
+             inletTone.set(220.0f, 1.3f, sr);
+             carbTuned = false;
+         }
++        if (p.referenceIntakeM > 0 && !carbMulti) inletTone.set(km::coerceIn(343.0f * airSound / (4.0f * p.referenceIntakeM), 80.0f, 900.0f), 1.3f, sr);
++        else if (!carbMulti) inletTone.set(220.0f, 1.3f, sr);
+         knock.setup(p);
+         direct = p.directInjection && !p.electric;
+         if (direct) injectors.setup(p);
+@@ -1137,14 +1139,15 @@
+             for (auto& path : gas) {
+                 if (path.pulseLine) path.pulseLine->setImpulse(impulse.data(), static_cast<int>(impulse.size()));
+             }
+-            if (p.referencePipeM[0] > 0 && twoPaths) {
++            if (p.referencePipeM[0] > 0) {
+                 // Stock section topology remains native; scale each branch to its reference acoustic length.
+                 constexpr float stockFixedM = 1.97f;
+                 constexpr float stockStretchM = 1.60f;
+                 float sumGain = 0.0f;
+-                for (int bank = 0; bank < 2; ++bank) {
+-                    const auto& response = line.compute(p.exhaust, km::max((p.referencePipeM[bank] - stockFixedM) / stockStretchM, 0.25f), displacement * 0.5,
+-                                                        p.cylinders / 2, p.filterResistance);
++                const int paths = twoPaths ? 2 : 1;
++                for (int bank = 0; bank < paths; ++bank) {
++                    const auto& response = line.compute(p.exhaust, km::max((p.referencePipeM[bank] - stockFixedM) / stockStretchM, 0.25f), displacement / paths,
++                                                        p.cylinders / paths, p.filterResistance);
+                     if (p.referenceResponse > 0) {
+                         const auto& source = p.referenceResponse == 1 ? kSmoothReferenceIr : kMildReferenceIr;
+                         std::array<float, ExhaustLine::kImpulseLength> reference{};
+@@ -1161,7 +1164,7 @@
+                     }
+                     sumGain += line.gain();
+                 }
+-                lineGain = 0.5f * sumGain;
++                lineGain = sumGain / paths;
+             }
+             // Ce qui détone dans le tube sort par la ligne : autant retenu que le reste de ses médiums.
+             spec.popOpening = km::pow(10.0f, static_cast<float>(-line.lossDb(100.0, 800.0)) / 20.0f);
+--- a/core/src/preset_reader.cpp
++++ b/core/src/preset_reader.cpp
+@@ -849,6 +849,10 @@
+         if (k == "turboRelease") return readEnum(e.turboRelease, kReleases);
+         if (k == "boostBar") return readFloat(e.boostBar);
+         if (k == "routing") return readEnum(e.routing, kRoutings);
++        if (k == "referenceFiringDegrees") return readAcousticArray(e.referenceAcoustics.firingDegrees);
++        if (k == "referenceHighValveTiming") return readAcousticArray(e.referenceAcoustics.highValveTiming);
++        if (k == "referenceIntakeM") return readFloat(e.referenceAcoustics.intakeM);
++        if (k == "referenceCamSwitchRpm") return readFloat(e.referenceAcoustics.camSwitchRpm);
+         if (k == "referenceFiringOrder") return readAcousticArray(e.referenceAcoustics.order);
+         if (k == "referenceExhaustGroups") return readAcousticArray(e.referenceAcoustics.groups);
+         if (k == "referenceHeaderM") return readAcousticArray(e.referenceAcoustics.headerM);
+@@ -970,8 +974,8 @@
+         if (a.enabled()) {
+             std::array<bool, kMaxCylinders> hasCylinder{};
+             int firstBank = 0;
+-            if (e.cylinders < 4 || e.cylinders % 2 || e.twoStroke() || e.layout == Layout::Rotary || e.routing == ExhaustRouting::Single)
+-                return fail(ReadError::OutOfRange, line, column, "reference acoustics needs an even four-stroke engine with two exhaust paths");
++            if (e.twoStroke() || e.layout == Layout::Rotary)
++                return fail(ReadError::OutOfRange, line, column, "reference cylinder acoustics needs a piston four-stroke engine");
+             for (int i = 0; i < e.cylinders; ++i) {
+                 const float f = a.order[i];
+                 if (!(f >= 1 && f <= e.cylinders) || static_cast<int>(f) != f || hasCylinder[static_cast<int>(f)-1]
+@@ -980,8 +984,10 @@
+                     return fail(ReadError::OutOfRange, line, column, "invalid reference cylinder order, group, length or gain");
+                 hasCylinder[static_cast<int>(f)-1] = true;
+                 firstBank += a.groups[i] == 0;
+-            }
+-            if (firstBank != e.cylinders / 2 || !(a.pipeM[0] > 0 && a.pipeM[0] <= 6 && a.pipeM[1] > 0 && a.pipeM[1] <= 6)
++                if (a.firingDegrees[1] > 0 && ((i == 0 && a.firingDegrees[i] != 0) || (i > 0 && !(a.firingDegrees[i] > a.firingDegrees[i-1] && a.firingDegrees[i] < 720))))
++                    return fail(ReadError::OutOfRange, line, column, "invalid reference firing degrees");
++            }
++            if ((e.routing == ExhaustRouting::Single ? firstBank != e.cylinders : firstBank == 0 || firstBank == e.cylinders) || !(a.pipeM[0] > 0 && a.pipeM[0] <= 9 && a.pipeM[1] > 0 && a.pipeM[1] <= 9)
+                 || !(a.bankGain[0] > 0 && a.bankGain[0] <= 2 && a.bankGain[1] > 0 && a.bankGain[1] <= 2)
+                 || !(a.valveTiming[0] >= 180 && a.valveTiming[0] <= 320 && a.valveTiming[1] >= 180 && a.valveTiming[1] <= 320
+                 && a.valveTiming[2] >= 90 && a.valveTiming[2] <= 140 && a.valveTiming[3] >= 90 && a.valveTiming[3] <= 140))
+--- a/core/src/revforge_c.cpp
++++ b/core/src/revforge_c.cpp
+@@ -105,10 +105,10 @@
+ 
+ static_assert(std::is_trivially_copyable_v<SoundFrame>, "un état passe en octets");
+ static_assert(std::is_trivially_copyable_v<SoundSetup>, "une configuration passe en octets");
+-// Les octets du mode découplé (680 et 1752 avec leur en-tête, en natif comme en WebAssembly) : un état du son porte aussi les quatre
++// Les octets du mode découplé (680 et 1760 avec leur en-tête, en natif comme en WebAssembly) : un état du son porte aussi les quatre
+ // roues des sons du châssis (`SoundDrive::chassis`). Changer `SoundDrive`, `ChassisWheel`, `EngineProfile` ou `GearboxSpec` change ces
+ // tailles, donc les octets échangés : incrémenter REVFORGE_ABI_VERSION, puis mettre ces nombres à jour (et docs/integration.md).
+-static_assert(sizeof(SoundFrame) == 664 && sizeof(SoundSetup) == 1752, "les octets du mode découplé ont changé : REVFORGE_ABI_VERSION");
++static_assert(sizeof(SoundFrame) == 664 && sizeof(SoundSetup) == 1760, "les octets du mode découplé ont changé : REVFORGE_ABI_VERSION");
+ 
+ /** Une commande d'écoute : une position toute prête, ou une pose de jeu. */
+ struct ListenerCommand {

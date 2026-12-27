@@ -1,8 +1,4 @@
-// 声浪架构（单声源）：内燃声只有参数合成一路——构建期 src/audio/bake-engine-lab.js 用
-// 流体/管路求解器把每个工况点的循环压力波烘成 48 阶周期波网格（转速×负载，highCam/排气
-// 旁通阀另立网格），运行时 473 的 createEngineLabVoice 按 rpm/负载四点双线性混合，同步
-// 振荡器保持点火相位。旧的逐缸合成（Engine_Sim 移植）与谐波叠加回退连同「现有声浪/
-// 参数合成」声源开关一起删除——'ev' 只是电机声，本就没有内燃声浪可切。
+// 内燃声源统一使用 Revforge 发动机网格，按真实转速和负载连续混合。
 // 效果层与声源解耦，全部车共用同一张链路：
 //   排气 makeExhaust：各缸排管=负反馈延迟环（1/4 波共振器，环内低通按 1.8 倍模数截断，
 //   防止管路梳峰与发动机谐波重合的"尖叫共振"）→ 单程渡越 → 集排（反射×0.7、损耗×1.5）
@@ -250,7 +246,7 @@ function makeAudio(){
   }
 
   // 组装一台车的引擎声道：EV=纯电机谐波；内燃车=效果链（排气波导/涡轮/变速箱/纹理/限幅）。
-  // 内燃声源本身是 473 的烘焙波振荡器（createEngineLabVoice），不经过这里的图。
+  // 内燃声源本身是 473 的 Revforge PCM 网格（createRevforgeVoice），不经过这里的图。
   function buildEngine(c,def,dest,buffer=noiseBuf){
     const out=c.createGain();
     out.gain.value=0;
@@ -327,13 +323,13 @@ function makeAudio(){
     }
     stopPreview();
     init();
-    const clip={type,amount,lab:engineAudioMode(type)==='lab',onEnd,voice:null,held:true,releasedAt:null,
+    const clip={type,amount,lab:engineAudioMode(type)==='revforge',onEnd,voice:null,held:true,releasedAt:null,
       previousTime:0,rpm:CAR_SPECS[type].idleRpm,load:0,boost:0,bark:0,overrunUntil:0,lastPop:-Infinity};
     preview=clip;
     ctx.resume().then(()=>{
       if(preview!==clip)return;
       if(clip.lab){
-        clip.voice=createEngineLabVoice(ctx,previewBus,type);
+        clip.voice=createRevforgeVoice(ctx,previewBus,type);
         clip.effects=buildLabEffects(type,previewBus);
       }
       else{
@@ -391,7 +387,7 @@ function makeAudio(){
     }
     if(lab){
       const rough=clamp(.6*(1-smooth(clamp((rpm-spec.idleRpm)/1900,0,1)))*(1-load)+.55*overrun,0,1);
-      voice.update(pitchRpm,clamp(load+.3*clip.bark,0,1),0,0,(1+.35*clip.bark)*(1-.45*overrun),rough);
+      voice.update(rpm,clamp(load+.3*clip.bark,0,1),0,0,(1+.35*clip.bark)*(1-.45*overrun),rough);
     }
     updateEngine(effects,ctx,{rpm:pitchRpm,rev,load,shift:0,blip:0,
       boost:clip.boost,gear:2,bark:clip.bark,overrun,limiting:0,
@@ -491,13 +487,15 @@ function makeAudio(){
   }
 
   // 与游戏共用合成图，以固定工况离线检查效果链电平（涡轮/排气/变速箱层）。内燃声源在
-  // labVoice（473 烘焙波振荡器）里、不经过本图——它的电平由烘焙网格的 lab.level 系数决定。
+  // 同时渲染 Revforge 网格与车型效果链。
   async function renderOffline(type,rpm,throttle,pressure=0,seconds=1.6){
     const rate=44100,ctx=new OfflineAudioContext(1,Math.ceil(rate*seconds),rate);
     const def=ENGINE_SOUND[type],spec=CAR_SPECS[type];
     if(def.electric)return{path:'ev',dbFS:null,pitchRpm:rpm};
     const E=buildEngine(ctx,def,ctx.destination,noiseBuffer(ctx));
     E.out.gain.value=E.busLevel;
+    const voice=createRevforgeVoice(ctx,ctx.destination,type);
+    voice.update(rpm,throttle);
     const rev=clamp(rpm/spec.redline,0,1);
     // 与 update() 同口径的怠速量：怠速散布大、上转后收拢
     const idle=(1-smooth(clamp((rpm-spec.idleRpm)/1900,0,1)))*(1-throttle);
@@ -509,7 +507,7 @@ function makeAudio(){
     for(let i=from;i<data.length;i++){peak=Math.max(peak,Math.abs(data[i]));sum+=data[i]**2}
     const rms=Math.sqrt(sum/(data.length-from));
     return{peak:+peak.toFixed(3),rms:+rms.toFixed(4),dbFS:rms?+(20*Math.log10(rms)).toFixed(1):null,pitchRpm,
-      path:'effects',
+      path:'revforge',
       pipe:{bankF:E.pipe.banks.map(b=>+b.f0.toFixed(1)),collectorF:+E.pipe.col.f0.toFixed(1),
         notches:E.pipe.muf.notches.map(f=>+f.toFixed(1))}};
   }
@@ -540,7 +538,7 @@ function makeAudio(){
     updatePreview(at);
     if(game.race?.state==='title')return;
     const cycle=CAR_SPECS[type]?.bicycle;
-    const useLab=!cycle&&engineAudioMode(type)==='lab';
+    const useLab=!cycle&&engineAudioMode(type)==='revforge';
     const def=ENGINE_SOUND[type]||ENGINE_SOUND.c6z06,spec=CAR_SPECS[type]||CAR_SPECS.c6z06;
     if(cur!==type||!!labVoice!==useLab){
       if(cur!==type){
@@ -549,7 +547,7 @@ function makeAudio(){
         liftArmed=prevShift=false;
       }
       labVoice?.stop();
-      labVoice=useLab?createEngineLabVoice(ctx,master,type):null;
+      labVoice=useLab?createRevforgeVoice(ctx,master,type):null;
       retireEngine(labEffects);
       labEffects=useLab?buildLabEffects(type,master):null;
       for(const key in bus)setParam(bus[key].out.gain,key===type&&!useLab?bus[key].busLevel:0,at,.075);
@@ -631,7 +629,7 @@ function makeAudio(){
       const voiceLoad=demand*(1+.11*boost)+.15*blip;
       // rough=循环间抖动的加强口径：怠速低负载为主，断油/收油回火叠加
       const rough=clamp((def.diesel?.94:.6)*idle+.5*limiting+.55*overrunAmt,0,1);
-      labVoice.update(pitchRpm,clamp(voiceLoad+.3*bark,0,1),shift,limiting,combustion*(1+.35*bark)*(1-.45*overrunAmt),rough);
+      labVoice.update(rpmV,clamp(voiceLoad+.3*bark,0,1),shift,limiting,combustion*(1+.35*bark)*(1-.45*overrunAmt),rough);
     }
     if(effects)updateEngine(effects,ctx,{
       rpm:pitchRpm,rev,load,boost,shift,blip,gear,combustion,speed:spd,

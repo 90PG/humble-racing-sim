@@ -1,0 +1,90 @@
+{
+  "id": "RB26DETT-R34",
+  "name": "RB26DETT-R34",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2568,
+  "boreMm": 86,
+  "redlineRpm": 8200,
+  "compressionRatio": 8.5,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 1560,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 1,
+  "turboLayout": "twin_parallel",
+  "variableGeometry": false,
+  "turboSize": "medium",
+  "boostControl": "electronic",
+  "turboPipeMm": 280,
+  "referenceIntakeM": 0.265,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.229,
+    0.229,
+    0.229
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.23,
+    3.275
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 200,
+  "camLiftMm": 8.43,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    198,
+    202,
+    125,
+    113
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "id": "N54B30",
+  "name": "N54B30",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2979,
+  "boreMm": 84,
+  "redlineRpm": 7100,
+  "compressionRatio": 9.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1615,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.8,
+  "turboLayout": "twin_parallel",
+  "variableGeometry": false,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboPipeMm": 280,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.228,
+    0.228,
+    0.228
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.15,
+    4.28
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.408,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.043,
+  "referenceExhaustSegments": [
+    1.094,
+    0.191,
+    0.604,
+    0.175,
+    0.195,
+    0.716,
+    1.175,
+    6.239
+  ],
+  "referenceIntakeGeometry": [
+    0.041,
+    3.575,
+    0.225,
+    0.075
+  ],
+  "referenceCamGeometry": [
+    8.938,
+    9.408,
+    8.938,
+    9.408,
+    28.56,
+    33.6,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1350,
+    1550,
+    5800,
+    0.988
+  ],
+  "referenceTwinScroll": false
+}

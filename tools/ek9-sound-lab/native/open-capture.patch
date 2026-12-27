@@ -1,0 +1,73 @@
+--- src/engine_generator.cpp
++++ src/engine_generator.cpp
+@@ -16,6 +16,8 @@
+ #include "wav_io.h"
+ 
+ #include <algorithm>
++#include <chrono>
++#include <thread>
+ #include <cmath>
+ #include <cstdlib>
+ #include <fstream>
+@@ -87,16 +89,18 @@
+         Engine *engine,
+         Vehicle *vehicle,
+         Transmission *transmission,
+-        int sampleRate)
++        int sampleRate, float captureVolume)
+         : m_engine(engine), m_sampleRate(sampleRate)
+     {
+         Simulator::Parameters parameters;
+         parameters.systemType = Simulator::SystemType::NsvOptimized;
+-        parameters.audioSampleRate = sampleRate;
+-        parameters.audioBufferSize = 4096;
+-        parameters.synthesizerInputBufferSize = 16384;
+-        parameters.adaptiveAudioLatency = false;
++        
++        
++        
++        
+         m_simulator.initialize(parameters);
++        m_simulator.setOutputAudioSampleRate(sampleRate);
++        m_simulator.setSynthesizerLatencyCorrectionEnabled(false);
+         m_simulator.setSimulationFrequency(static_cast<int>(
+             std::clamp(engine->getSimulationFrequency(), 5000.0, 24000.0)));
+         m_simulator.loadSimulation(engine, vehicle, transmission);
+@@ -107,6 +111,7 @@
+         audio.airNoise = static_cast<float>(engine->getInitialNoise());
+         audio.dF_F_mix = static_cast<float>(engine->getInitialHighFrequencyGain());
+         audio.levelerMaxGain = 1.0f;
++        audio.volume = captureVolume;
+         audio.levelerMinGain = 1.0f;
+         m_simulator.synthesizer().setAudioParameters(audio);
+ 
+@@ -158,7 +163,10 @@
+             m_simulator.startFrame(frameSeconds);
+             while (m_simulator.simulateStep()) { }
+             m_simulator.endFrame();
+-            m_simulator.synthesizer().waitProcessed();
++            for (int attempt = 0; attempt < 100 && m_simulator.synthesizer().getAudioOutputLatency() < frameSeconds * .96; ++attempt) {
++                m_simulator.synthesizer().pumpAudioRendering();
++                std::this_thread::sleep_for(std::chrono::microseconds(100));
++            }
+             const int read = m_simulator.readAudioOutput(
+                 static_cast<int>(frame.size()), frame.data());
+             result.insert(result.end(), frame.begin(), frame.begin() + read);
+@@ -333,7 +341,7 @@
+     }
+ 
+     es_script::Compiler compiler;
+-    compiler.initialize();
++    compiler.initialize(options.runtimeRoot.string());
+     if (!compiler.compile(wrapper.string())) {
+         compiler.destroy();
+         throw std::runtime_error("Preset compilation failed; see "
+@@ -354,7 +362,7 @@
+     Transmission *transmission = compiled.transmission != nullptr
+         ? compiled.transmission : createDefaultTransmission();
+     engine->calculateDisplacement();
+-    OfflineSession session(engine, vehicle, transmission, options.sampleRate);
++    OfflineSession session(engine, vehicle, transmission, options.sampleRate, options.moduleId=="fleet-e46330ci" ? 0.04f : options.moduleId=="fleet-wrxsti" ? 0.00025f : options.moduleId=="fleet-c6z06" ? 0.0015f : options.moduleId=="fleet-f458italia" ? 0.007f : (options.moduleId == "exhaust" || options.moduleId == "both") ? 0.0000125f : 0.00005f);
+ 
+     std::cout << "CAPTURE_START\n";
+     std::vector<int16_t> start;

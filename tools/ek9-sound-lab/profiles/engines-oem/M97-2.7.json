@@ -1,0 +1,90 @@
+{
+  "id": "M97-2.7",
+  "name": "M97-2.7",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "boxer",
+  "displacementCc": 2687,
+  "boreMm": 86,
+  "redlineRpm": 7300,
+  "compressionRatio": 11.3,
+  "camshaft": "dohc",
+  "valveTiming": "phased_two_step",
+  "body": "compact",
+  "massKg": 1300,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "mid",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.29,
+  "referenceFiringOrder": [
+    1,
+    6,
+    2,
+    4,
+    3,
+    5
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.337,
+    0.337,
+    0.337,
+    0.344,
+    0.344,
+    0.344
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.553,
+    2.573
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 9.632,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceHighValveTiming": [
+    228,
+    252,
+    109,
+    109
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "id": "3UZ-FE",
+  "name": "3UZ-FE",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 8,
+  "layout": "cross_plane",
+  "displacementCc": 4292,
+  "boreMm": 91,
+  "redlineRpm": 6200,
+  "compressionRatio": 10.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1690,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "x",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    8,
+    4,
+    3,
+    6,
+    5,
+    7,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    90,
+    180,
+    270,
+    360,
+    450,
+    540,
+    630
+  ],
+  "referenceExhaustGroups": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+  ],
+  "referenceHeaderM": [
+    0.54,
+    0.555,
+    0.54,
+    0.555,
+    0.54,
+    0.555,
+    0.54,
+    0.555
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.41,
+    4.53
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 10.192,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.052,
+  "referenceExhaustSegments": [
+    0.863,
+    0.246,
+    0.715,
+    0.208,
+    0.231,
+    0.899,
+    1.249,
+    11.455
+  ],
+  "referenceIntakeGeometry": [
+    0.045,
+    5.15,
+    0.225,
+    0.09
+  ],
+  "referenceCamGeometry": [
+    9.682,
+    10.192,
+    9.682,
+    10.192,
+    30.94,
+    36.4,
+    2,
+    2
+  ]
+}

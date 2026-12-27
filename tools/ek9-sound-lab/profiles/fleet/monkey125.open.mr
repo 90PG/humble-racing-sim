@@ -1,0 +1,92 @@
+import "engine_sim.mr"
+units units()
+constants constants()
+impulse_response_library ir_lib()
+private node wires {
+    output wire1: ignition_wire();
+}
+public node main_engine {
+    alias output __out: engine;
+    engine engine(
+        name: "Honda Monkey 125 JC92 single", starter_torque: 9 * units.lb_ft,
+        starter_speed: 350 * units.rpm, redline: 9218 * units.rpm,
+        throttle_gamma: 2.0, fuel: fuel(max_burning_efficiency: 1.0),
+        hf_gain: 0.004, noise: 0.24, jitter: 0.22, simulation_frequency: 20000
+    )
+    wires wires()
+    crankshaft crank(
+        throw: 31.3 * units.mm, flywheel_mass: 1.1 * units.kg,
+        mass: 2.3 * units.kg, friction_torque: 0.6 * units.lb_ft,
+        moment_of_inertia: 0.022, position_x: 0.0, position_y: 0.0, tdc: 90 * units.deg
+    )
+    rod_journal j0(angle: 0 * units.deg)
+    crank.add_rod_journal(j0)
+    piston_parameters piston_params(mass: 90 * units.g, compression_height: 19 * units.mm, wrist_pin_position: 0.0, displacement: 0.0)
+    connecting_rod_parameters rod_params(mass: 115 * units.g, moment_of_inertia: rod_moment_of_inertia(mass: 115 * units.g, length: 100 * units.mm), center_of_mass: 0.0, length: 100 * units.mm)
+    cylinder_bank_parameters bank_params(bore: 50 * units.mm, deck_height: 150.3000 * units.mm)
+    intake intake(
+        plenum_volume: 0.24 * units.L, plenum_cross_section_area: 7.0 * units.cm2,
+        intake_flow_rate: k_carb(55), runner_flow_rate: k_carb(45),
+        runner_length: 0.12 * units.m, idle_flow_rate: k_carb(0.0),
+        idle_throttle_plate_position: 0.996, velocity_decay: 0.5
+    )
+    exhaust_system_parameters exhaust_params(
+        outlet_flow_rate: k_carb(85), primary_tube_length: 0.38 * units.m,
+        primary_flow_rate: k_carb(65), velocity_decay: 0.5,
+        collector_cross_section_area: circle_area(13.0 * units.mm)
+    )
+    harmonic_cam_lobe in_lobe(duration_at_50_thou: 192 * units.deg, gamma: 1.0, lift: 6.1 * units.mm, steps: 128)
+    harmonic_cam_lobe ex_lobe(duration_at_50_thou: 190 * units.deg, gamma: 1.0, lift: 5.734 * units.mm, steps: 128)
+    camshaft_parameters cam_params(advance: 0 * units.deg, base_radius: 15 * units.mm)
+    function intake_flow(1 * units.mm)
+    function exhaust_flow(1 * units.mm)
+    intake_flow
+        .add_sample(0.000 * units.mm, k_28inH2O(0.000))
+        .add_sample(0.915 * units.mm, k_28inH2O(9.120))
+        .add_sample(1.830 * units.mm, k_28inH2O(18.720))
+        .add_sample(2.745 * units.mm, k_28inH2O(27.840))
+        .add_sample(3.660 * units.mm, k_28inH2O(36.480))
+        .add_sample(4.880 * units.mm, k_28inH2O(44.160))
+        .add_sample(6.100 * units.mm, k_28inH2O(48.000))
+        .add_sample(7.320 * units.mm, k_28inH2O(48.000))
+    exhaust_flow
+        .add_sample(0.000 * units.mm, k_28inH2O(0.000))
+        .add_sample(0.915 * units.mm, k_28inH2O(6.650))
+        .add_sample(1.830 * units.mm, k_28inH2O(13.650))
+        .add_sample(2.745 * units.mm, k_28inH2O(20.300))
+        .add_sample(3.660 * units.mm, k_28inH2O(26.600))
+        .add_sample(4.880 * units.mm, k_28inH2O(32.200))
+        .add_sample(6.100 * units.mm, k_28inH2O(35.000))
+        .add_sample(7.320 * units.mm, k_28inH2O(35.000))
+    exhaust_system exhaust0(exhaust_params, audio_volume: 1.0, length: 0.95 * units.m, impulse_response: ir_lib.mild_exhaust_0_reverb)
+    camshaft int_cam0(cam_params, lobe_profile: in_lobe)
+    camshaft exh_cam0(cam_params, lobe_profile: ex_lobe)
+    int_cam0.add_lobe(468 * units.deg)
+    exh_cam0.add_lobe(252 * units.deg)
+    cylinder_bank bank0(bank_params, angle: 0 * units.deg)
+    bank0
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.0)),
+            connecting_rod: connecting_rod(rod_params), rod_journal: j0,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire1,
+            sound_attenuation: 1.0, primary_length: 0.010 * units.m
+        )
+        .set_cylinder_head(generic_cylinder_head(
+            chamber_volume: 13.65720 * units.cc,
+            intake_runner_volume: 20.896 * units.cc, intake_runner_cross_section_area: 3.5 * units.cm2,
+            exhaust_runner_volume: 9.833 * units.cc, exhaust_runner_cross_section_area: 3 * units.cm2,
+            intake_port_flow: intake_flow, exhaust_port_flow: exhaust_flow,
+            valvetrain: standard_valvetrain(intake_camshaft: int_cam0, exhaust_camshaft: exh_cam0)
+        ))
+    engine.add_cylinder_bank(bank0)
+    engine.add_crankshaft(crank)
+    function timing(1000 * units.rpm)
+    timing.add_sample(0 * units.rpm, 10 * units.deg)
+          .add_sample(1000 * units.rpm, 12 * units.deg)
+          .add_sample(3000 * units.rpm, 26 * units.deg)
+          .add_sample(6000 * units.rpm, 32 * units.deg)
+          .add_sample(12000 * units.rpm, 30 * units.deg)
+    ignition_module ign(timing_curve: timing, rev_limit: 9353 * units.rpm, limiter_duration: 0.1)
+    ign.connect_wire(wires.wire1, 0 * units.deg)
+    engine.add_ignition_module(ign)
+}

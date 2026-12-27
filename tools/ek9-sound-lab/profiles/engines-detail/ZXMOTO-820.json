@@ -1,0 +1,96 @@
+{
+  "id": "ZXMOTO-820",
+  "name": "ZXMOTO-820",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 3,
+  "layout": "inline",
+  "displacementCc": 819,
+  "boreMm": 80,
+  "redlineRpm": 13800,
+  "compressionRatio": 13,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 268,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.186,
+  "referenceFiringOrder": [
+    1,
+    2,
+    3
+  ],
+  "referenceFiringDegrees": [
+    0,
+    240,
+    480
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.207,
+    0.207,
+    0.207
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.667,
+    1.667
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 241,
+  "camLiftMm": 10.16,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    241,
+    245,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.032,
+  "referenceExhaustSegments": [
+    0.305,
+    0.225,
+    0.209,
+    0.061,
+    0.067,
+    0.344,
+    0.455,
+    1.66
+  ],
+  "referenceIntakeGeometry": [
+    0.039,
+    0.983,
+    0.14,
+    0.039
+  ],
+  "referenceCamGeometry": [
+    9.652,
+    10.16,
+    9.652,
+    10.16,
+    27.2,
+    32,
+    2,
+    2
+  ]
+}

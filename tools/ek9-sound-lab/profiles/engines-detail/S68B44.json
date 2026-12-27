@@ -1,0 +1,144 @@
+{
+  "id": "S68B44",
+  "name": "S68B44",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 8,
+  "layout": "cross_plane",
+  "displacementCc": 4395,
+  "boreMm": 89,
+  "redlineRpm": 7200,
+  "compressionRatio": 10.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 2370,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 1.5,
+  "turboLayout": "twin_parallel",
+  "variableGeometry": false,
+  "turboSize": "large",
+  "boostControl": "electronic",
+  "turboPipeMm": 100,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    5,
+    4,
+    8,
+    6,
+    3,
+    7,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    90,
+    180,
+    270,
+    360,
+    450,
+    540,
+    630
+  ],
+  "referenceExhaustGroups": [
+    0,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1
+  ],
+  "referenceHeaderM": [
+    0.12,
+    0.12,
+    0.12,
+    0.12,
+    0.125,
+    0.125,
+    0.125,
+    0.125
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.48,
+    4.6
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.968,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.052,
+  "referenceExhaustSegments": [
+    1.243,
+    0.192,
+    0.689,
+    0.2,
+    0.222,
+    0.805,
+    1.13,
+    10.258
+  ],
+  "referenceIntakeGeometry": [
+    0.044,
+    5.274,
+    0.225,
+    0.091
+  ],
+  "referenceCamGeometry": [
+    9.47,
+    9.968,
+    9.47,
+    9.968,
+    30.26,
+    35.6,
+    2,
+    2
+  ],
+  "referenceVariableLiftMinMm": 0.4,
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1400,
+    1800,
+    6000,
+    0.983
+  ],
+  "referenceTwinScroll": false
+}

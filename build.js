@@ -4,8 +4,8 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
 const { browserRuntime, bundle } = require('./tools/bundle-runtime');
-const { bakeEngineLab } = require('./src/audio/bake-engine-lab');
-const audioScript = 'const ENGINE_LAB_AUDIO=' + JSON.stringify(bakeEngineLab()) + ';\n';
+const revforgeAudio = require('./src/audio/revforge-banks.json');
+const audioScript = 'const REVFORGE_AUDIO=' + JSON.stringify(revforgeAudio) + ';\n';
 const WEB_AUDIO_PATH = 'data/engine-audio.js';
 function webAudioAsset(limit) {
   const bytes = Buffer.byteLength(audioScript);
@@ -14,6 +14,8 @@ function webAudioAsset(limit) {
   const rev = require('node:crypto').createHash('sha256').update(audioScript).digest('hex').slice(0, 12);
   return {path: WEB_AUDIO_PATH, url: WEB_AUDIO_PATH + '?v=' + rev, script: audioScript, bytes};
 }
+const {vehicles: audioVehicles}=require('./src/js/simulation/vehicle-dynamics/vehicle-records.mjs');
+for(const [id,vehicle] of Object.entries(audioVehicles))if(vehicle.engineLab&&!revforgeAudio.engines[revforgeAudio.vehicles[id]])throw Error('Missing Revforge engine for '+id);
 const ROOT = __dirname, OUT = path.join(ROOT, '.map-cache', 'browser-smoke.html'), TEMPLATE = 'src/page.html';
 const NZ_STAGE = path.join(ROOT, '.zcode-site', 'stage-wellington');
 

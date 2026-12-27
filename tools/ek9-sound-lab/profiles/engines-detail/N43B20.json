@@ -1,0 +1,102 @@
+{
+  "id": "N43B20",
+  "name": "N43B20",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1995,
+  "boreMm": 84,
+  "redlineRpm": 7100,
+  "compressionRatio": 12,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1300,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.34,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.422,
+    0.422,
+    0.422,
+    0.422
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.128,
+    3.128
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 9.408,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.05,
+  "referenceExhaustSegments": [
+    0.663,
+    0.24,
+    0.641,
+    0.186,
+    0.207,
+    0.656,
+    0.535,
+    7.728
+  ],
+  "referenceIntakeGeometry": [
+    0.041,
+    2.394,
+    0.255,
+    0.061
+  ],
+  "referenceCamGeometry": [
+    8.938,
+    9.408,
+    8.938,
+    9.408,
+    28.56,
+    33.6,
+    2,
+    2
+  ]
+}

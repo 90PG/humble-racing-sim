@@ -1,0 +1,136 @@
+{
+  "id": "6R30T5",
+  "name": "6R30T5",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 12809,
+  "boreMm": 132,
+  "redlineRpm": 2250,
+  "compressionRatio": 18.3,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 3000,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "diesel",
+  "dieselInjection": "common_rail",
+  "boostBar": 1.2,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "large",
+  "boostControl": "electronic",
+  "turboRelease": "flutter",
+  "turboPipeMm": 280,
+  "egr": true,
+  "particulateFilter": true,
+  "referenceIntakeM": 0.44,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    6.99,
+    6.99
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 205,
+  "camLiftMm": 13.86,
+  "lobeSeparationDeg": 114,
+  "referenceValveTiming": [
+    205,
+    205,
+    114,
+    114
+  ],
+  "referenceExhaustDiameterM": 0.09,
+  "referenceExhaustSegments": [
+    1.497,
+    0.194,
+    0.663,
+    0.192,
+    0.214,
+    0.632,
+    3.597,
+    30
+  ],
+  "referenceIntakeGeometry": [
+    0.065,
+    15.371,
+    0.33,
+    0.092
+  ],
+  "referenceCamGeometry": [
+    13.167,
+    13.86,
+    13.167,
+    13.86,
+    44.88,
+    52.8,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    700,
+    1100,
+    1400,
+    0.658
+  ],
+  "referenceTwinScroll": false
+}

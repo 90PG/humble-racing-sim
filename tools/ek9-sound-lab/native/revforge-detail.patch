@@ -1,0 +1,419 @@
+--- a/core/include/revforge.h
++++ b/core/include/revforge.h
+@@ -58,7 +58,7 @@
+  * `revforge_car_sound_setup`) change d'une façon qu'un programme compilé avant ne supporte pas. Une structure qui commence par
+  * `size` grandit sans changer l'ABI : la bibliothèque n'écrit et ne lit que ce que l'appelant déclare.
+  */
+-#define REVFORGE_ABI_VERSION 6
++#define REVFORGE_ABI_VERSION 7
+ 
+ /** `REVFORGE_VERSION` de la bibliothèque chargée : (majeur << 16) | (mineur << 8) | correctif. */
+ REVFORGE_API uint32_t revforge_version(void);
+--- a/core/include/revforge/engine_config.hpp
++++ b/core/include/revforge/engine_config.hpp
+@@ -278,6 +278,22 @@
+     std::array<float, 4> highValveTiming{};
+     float intakeM = 0.0f;
+     float exhaustDiameterM = 0.0f;
++    // Low exhaust/intake lift, high exhaust/intake lift, exhaust/intake head diameter (mm).
++    std::array<float, 8> camGeometry{}; // last two: exhaust and intake valves per cylinder
++    // Optional valve lift traces, sampled at 33 equal intervals over the seat
++    // duration: low exhaust/intake, then high exhaust/intake, in mm.
++    std::array<float, 132> camTrace{};
++    std::array<float, 4> camTraceSeatDeg{};
++    std::array<float, 11> rotaryPorts{}; // exhaust open/close shaft degrees, three intake open/close/area triples
++    // Runner diameter (m), plenum volume (litres), neck length (m), throttle diameter (m).
++    std::array<float, 4> intakeGeometry{};
++    // Front pipe, catalyst, center pipe, resonator, rear pipe, silencer, tail (m), silencer volume (L).
++    std::array<float, 8> exhaustSegments{};
++    // Compressor exducer, turbine inlet diameter (mm), physical speed limit (rpm), per turbo.
++    std::array<float, 6> turboGeometry{};
++    std::array<float, 4> boostSchedule{}; // onset, full, taper start (rpm), redline ratio
++    bool twinScroll = false;
++    float variableLiftMinMm = 0.0f;
+     float intakePhaseDeg = -1.0f;
+     float exhaustPhaseDeg = -1.0f;
+     float camSwitchRpm = 0.0f;
+@@ -325,6 +341,12 @@
+     std::array<float, 2> referencePipeM{};
+     float referenceIntakeM = 0.0f;
+     float referenceExhaustDiameterM = 0.0f;
++    std::array<float, 8> referenceCamGeometry{};
++    std::array<float, 132> referenceCamTrace{};
++    std::array<float, 9> referenceRotaryIntake{};
++    std::array<float, 4> referenceIntakeGeometry{};
++    std::array<float, 8> referenceExhaustSegments{};
++    bool referenceTwinScroll = false;
+     std::array<float, 2> referenceBankGain{1.0f, 1.0f};
+     int referenceResponse = 0;
+     /** Le chemin des gaz, et la rangée de chaque cylindre (0 ou 1) dans l'ordre d'allumage. */
+--- a/core/include/revforge/turbo.hpp
++++ b/core/include/revforge/turbo.hpp
+@@ -86,6 +86,14 @@
+ 
+ /** Ce qu'il faut savoir du moteur à chaque pas. */
+ struct TurboInput {
++    // Optional boundary conditions for series-connected compressors/turbines.
++    // Zero pressure/temperature and negative flow retain the standalone model.
++    double compressorInletPa = 0.0;
++    double compressorInletK = 0.0;
++    double turbineOutletPa = 0.0;
++    double downstreamFlow = -1.0;
++    double exhaustFlow = -1.0;
++    double exhaustInletK = 0.0;
+     double rpm = 0.0;
+     double fill = 0.0;      // remplissage 0-1 : le papillon, ou le carburant d'un diesel
+     double breathing = 1.0; // respiration du moteur à ce régime, 1 au pic de couple
+--- a/core/src/engine_config.cpp
++++ b/core/src/engine_config.cpp
+@@ -508,6 +508,12 @@
+     if (!camIsStock(*this)) applyCam(*this, p);
+     p.referenceIntakeM = referenceAcoustics.intakeM;
+     p.referenceExhaustDiameterM = referenceAcoustics.exhaustDiameterM;
++    p.referenceCamGeometry = referenceAcoustics.camGeometry;
++    p.referenceCamTrace = referenceAcoustics.camTrace;
++    p.referenceIntakeGeometry = referenceAcoustics.intakeGeometry;
++    p.referenceExhaustSegments = referenceAcoustics.exhaustSegments;
++    p.referenceTwinScroll = referenceAcoustics.twinScroll;
++    if (referenceAcoustics.pipeM[0] > 0) p.referencePipeM = referenceAcoustics.pipeM;
+     if (referenceAcoustics.enabled()) {
+         const auto& a = referenceAcoustics;
+         p.twoBanks = routing != ExhaustRouting::Single;
+--- a/core/src/engine_sound.cpp
++++ b/core/src/engine_sound.cpp
+@@ -489,7 +489,7 @@
+ 
+     // ── Admission et mécanique ──
+     Svf intakeBand, hashBand, valveBand, valveBandHigh;
+-    Svf inletTone, blockBand, blockBody, tailBand, jetLow, jetLower;
++    Svf inletTone, plenumTone, scrollToneA, scrollToneB, blockBand, blockBody, tailBand, jetLow, jetLower;
+     float inletLast = 0.0f;
+     float inletLevel = 0.0f;
+     // Le carburateur : son générateur à lui, pour ne décaler aucun tirage du reste du son.
+@@ -807,7 +807,7 @@
+     /** Mêmes pièces, autres dimensions : le changement s'entend sans rien interrompre. */
+     static bool sameParts(const EngineProfile& a, const EngineProfile& b) {
+         return a.rotary == b.rotary && a.twoStroke == b.twoStroke && a.chamber == b.chamber && a.portEvo == b.portEvo && a.portTo == b.portTo && a.portIo == b.portIo && a.firingCount == b.firingCount && a.firing == b.firing && a.firingGain == b.firingGain && a.headerM == b.headerM &&
+-               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.referencePipeM == b.referencePipeM && a.referenceIntakeM == b.referenceIntakeM && a.referenceExhaustDiameterM == b.referenceExhaustDiameterM && a.referenceBankGain == b.referenceBankGain && a.referenceResponse == b.referenceResponse && a.diesel == b.diesel && a.turbo == b.turbo &&
++               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.referencePipeM == b.referencePipeM && a.referenceIntakeM == b.referenceIntakeM && a.referenceExhaustDiameterM == b.referenceExhaustDiameterM && a.referenceExhaustSegments == b.referenceExhaustSegments && a.referenceIntakeGeometry == b.referenceIntakeGeometry && a.referenceCamGeometry == b.referenceCamGeometry && a.referenceCamTrace == b.referenceCamTrace && a.referenceRotaryIntake == b.referenceRotaryIntake && a.referenceTwinScroll == b.referenceTwinScroll && a.referenceBankGain == b.referenceBankGain && a.referenceResponse == b.referenceResponse && a.diesel == b.diesel && a.turbo == b.turbo &&
+                a.electric == b.electric && a.supercharged == b.supercharged && a.routing == b.routing && a.bank == b.bank && a.twoBanks == b.twoBanks && sameShell(a.car, b.car) &&
+                a.airFilter == b.airFilter && (a.airFilter == AirFilter::Stock || (a.boreM == b.boreM && a.strokeM == b.strokeM && a.cylinders == b.cylinders && a.stackM == b.stackM)) && a.camshaft == b.camshaft &&
+                a.fuelSystem == b.fuelSystem && a.filterResistance == b.filterResistance;
+@@ -827,7 +827,7 @@
+      */
+     void applyValves(const EngineProfile& p) {
+         // `sohc` : deux soupapes, sous un simple arbre ou des culbuteurs. Les culbuteurs ont en plus leurs poussoirs.
+-        sohc = twoValves(p.camshaft) && !p.electric;
++        sohc = (p.referenceCamGeometry[6] > 0 ? p.referenceCamGeometry[6] == 1 : twoValves(p.camshaft)) && !p.electric;
+         pushrods = p.camshaft == Camshaft::Ohv && !p.electric;
+         if (!sohc) {
+             valveBand.set(3600.0f, 1.1f, sr);
+@@ -901,8 +901,20 @@
+             inletTone.set(220.0f, 1.3f, sr);
+             carbTuned = false;
+         }
+-        if (p.referenceIntakeM > 0 && !carbMulti) inletTone.set(km::coerceIn(343.0f * airSound / (4.0f * p.referenceIntakeM), 80.0f, 900.0f), 1.3f, sr);
++        if (p.referenceIntakeM > 0 && !carbMulti) inletTone.set(km::coerceIn(343.0f * airSound / (4.0f * (p.referenceIntakeM + 0.3f * p.referenceIntakeGeometry[0])), 80.0f, 900.0f), 1.3f, sr);
+         else if (!carbMulti) inletTone.set(220.0f, 1.3f, sr);
++        if (p.referenceTwinScroll) {
++            // Two separate small scroll volumes, then a common outlet after the turbine.
++            const float hz = km::coerceIn(500.0f / (4.0f * km::max(p.headerM[0], .08f)), 300.0f, 1500.0f);
++            scrollToneA.set(hz, .85f, sr);
++            scrollToneB.set(hz, .85f, sr);
++        }
++        const auto& ig = p.referenceIntakeGeometry;
++        if (ig[1] > 0 && ig[2] > 0 && ig[3] > 0) {
++            const float area = 0.785398f * km::min(ig[3] * ig[3], ig[0] * ig[0] * km::max(1.0f, static_cast<float>(p.cylinders)));
++            const float hz = 343.0f * airSound / 6.283185f * km::sqrt(area / (ig[1] * .001f * (ig[2] + .6f * ig[3])));
++            plenumTone.set(km::coerceIn(hz, 35.0f, 650.0f), 0.9f, sr);
++        }
+         knock.setup(p);
+         direct = p.directInjection && !p.electric;
+         if (direct) injectors.setup(p);
+@@ -1146,8 +1158,12 @@
+                 float sumGain = 0.0f;
+                 const int paths = twoPaths ? 2 : 1;
+                 for (int bank = 0; bank < paths; ++bank) {
+-                    const auto& response = line.compute(p.exhaust, km::max((p.referencePipeM[bank] - stockFixedM) / stockStretchM, 0.25f), displacement / paths,
+-                                                        p.cylinders / paths, p.filterResistance, p.referenceExhaustDiameterM);
++                    double total = 0;
++                    for (int i = 0; i < 7; ++i) total += p.referenceExhaustSegments[i];
++                    const auto& response = total > 0 && p.exhaust == Exhaust::Stock
++                        ? line.computeSegmented(p.referenceExhaustSegments, p.referencePipeM[bank] / total, displacement / paths, p.cylinders / paths, p.filterResistance, p.referenceExhaustDiameterM)
++                        : line.compute(p.exhaust, km::max((p.referencePipeM[bank] - stockFixedM) / stockStretchM, 0.25f), displacement / paths,
++                                       p.cylinders / paths, p.filterResistance, p.referenceExhaustDiameterM);
+                     if (p.referenceResponse > 0) {
+                         const auto& source = p.referenceResponse == 1 ? kSmoothReferenceIr : kMildReferenceIr;
+                         std::array<float, ExhaustLine::kImpulseLength> reference{};
+@@ -1201,6 +1217,9 @@
+         ivo = p.rotary ? kPortIvo : kIvo;
+         ivc = p.rotary ? kPortIvc : kIvc;
+         twoStroke = p.twoStroke && !p.electric;
++        if (p.rotary && p.portEvc > 0) {
++            evo=p.portEvo; evc=p.portEvc; ivo=p.portIo; ivc=p.portIc;
++        }
+         if (twoStroke) {
+             // Les lumières d'un deux-temps : l'échappement autour du point mort bas, l'admission dans le carter autour du haut.
+             evo = p.portEvo;
+@@ -1445,7 +1464,7 @@
+             if (antiLagFlame < 1e-4f && !antiLagOn) antiLagFlame = 0.0f;
+         }
+         // Ce qui n'est pas entré par une section trop petite ne ressort pas : la bouffée s'affaiblit vers le rupteur.
+-        if (sohc) openPressure *= static_cast<float>(sohcFillingRatio(static_cast<double>(a.boreM) * 1000.0, static_cast<double>(a.strokeM) * 1000.0, static_cast<double>(km::max(rpm, 0.0f))));
++        if (sohc && (a.referenceCamGeometry[7] == 0 || a.referenceCamGeometry[7] == 1)) openPressure *= static_cast<float>(sohcFillingRatio(static_cast<double>(a.boreM) * 1000.0, static_cast<double>(a.strokeM) * 1000.0, static_cast<double>(km::max(rpm, 0.0f))));
+         // La came : ce qu'elle laisse entrer, et l'instant où elle ouvre l'échappement, tels que les donne le cycle calculé.
+         if (camTuned) {
+             updateCamDispersion();
+@@ -2023,6 +2042,21 @@
+                     const float swept = km::min(km::min((theta - evo) / kPortSweep, (evc - theta) / kPortSweep), 1.0f);
+                     const float edge = km::min((theta - evo) / kPortEdge, 1.0f);
+                     lift = km::sqrt(km::max(swept, 0.0f)) * edge * edge * (3.0f - 2.0f * edge);
++                } else if (p.referenceCamGeometry[0] > 0) {
++                    const auto& g = p.referenceCamGeometry;
++                    const float peak = camHigh ? g[2] : g[0];
++                    const float s = sinFast((theta - evo) / (evc - evo) * 0.5f);
++                    // Smooth seat-to-peak lobe and curtain area, bounded by valve-head area.
++                    const float fraction = (theta - evo) / (evc - evo);
++                    const int base = camHigh ? 66 : 0;
++                    float liftMm = peak * s * s;
++                    if (p.referenceCamTrace[base + 16] > 0) {
++                        const float position = km::coerceIn(fraction * 32.0f, 0.0f, 32.0f);
++                        const int index = static_cast<int>(km::min(position,31.0f));
++                        const float t = position - index;
++                        liftMm = p.referenceCamTrace[base + index] * (1.0f-t) + p.referenceCamTrace[base + index+1] * t;
++                    }
++                    lift = km::min(4.0f * liftMm / km::max(g[4], 1.0f), 1.0f);
+                 } else {
+                     // Le calage de cette came : celui d'origine, `kEvo` et `kEvc`, sauf si la came en change.
+                     const float ramp = km::min((theta - evo) / kEvoRamp, 1.0f);
+@@ -2046,7 +2080,26 @@
+                     intakeOpen[c] = true;
+                     rockerHit = true;
+                 }
+-                const float lobe = sinFast((theta - ivo) / (ivc - ivo) * 0.5f);
++                const float s = sinFast((theta - ivo) / (ivc - ivo) * 0.5f);
++                const auto& geometry = p.referenceCamGeometry;
++                const float peak = camHigh ? geometry[3] : geometry[1];
++                float liftMm = peak * s * s;
++                const int base = camHigh ? 99 : 33;
++                if (p.referenceCamTrace[base + 16] > 0) {
++                    const float position = km::coerceIn((theta-ivo)/(ivc-ivo)*32.0f, 0.0f, 32.0f);
++                    const int index = static_cast<int>(km::min(position,31.0f));
++                    const float t = position - index;
++                    liftMm = p.referenceCamTrace[base+index]*(1.0f-t)+p.referenceCamTrace[base+index+1]*t;
++                }
++                float lobe = peak > 0 ? km::min(4.0f * liftMm / km::max(geometry[5], 1.0f), 1.0f) : s;
++                if (p.rotary && p.referenceRotaryIntake[2] > 0) {
++                    lobe = 0;
++                    for (int port=0; port<3; ++port) {
++                        const float start=p.referenceRotaryIntake[port*3], end=p.referenceRotaryIntake[port*3+1], share=p.referenceRotaryIntake[port*3+2];
++                        if (share > 0 && theta >= start && theta < end)
++                            lobe += share * sinFast((theta-start)/(end-start)*.5f);
++                    }
++                }
+                 intake += lobe;
+                 if (carbMulti) carbSixth += lobe * lobe * lobe * lobe * lobe * lobe;
+             } else if (intakeOpen[c]) {
+@@ -2069,13 +2122,21 @@
+             const int next = slot == delay ? 0 : slot + 1;
+             // Parois et coudes du collecteur : l'onde y perd d'abord ses aigus.
+             headerDamp[c] += (line[next] - headerDamp[c]) * headerCoef;
+-            collector[twoPaths ? p.bank[static_cast<std::size_t>(c)] : 0] += headerDamp[c];
++            collector[twoPaths ? p.bank[static_cast<std::size_t>(c)] : p.referenceTwinScroll ? c % 2 : 0] += headerDamp[c];
+             line[slot] = flow;
+             headerSlot[c] = next;
+         }
+ 
+         float detonation = popSample();
+         if (antiLagFlame > 0.0f) detonation += antiLagFlameSample();
++        if (!twoPaths && p.referenceTwinScroll) {
++            scrollToneA.process(collector[0]);
++            scrollToneB.process(collector[1]);
++            // Combine the two separately filtered scroll signals at the common turbine outlet.
++            const float a = scrollToneA.lp, b = scrollToneB.lp;
++            collector[0] = .70f * (collector[0] + collector[1]) + .30f * (a + b);
++            collector[1] = 0;
++        }
+         float waves[2] = {collector[0], collector[1]};
+         if (twoPaths && crossover > 0.0f) {
+             // Un pont entre les rangées : chacune reçoit une part des bouffées de l'autre.
+@@ -2186,6 +2247,9 @@
+         const float inletRate = (intake - inletLast) * sr / 1000.0f;
+         inletLast = intake;
+         inletTone.process(inletRate);
++        const bool hasPlenum = active.referenceIntakeGeometry[1] > 0;
++        if (hasPlenum) plenumTone.process(inletRate);
++        const float inletPressure = hasPlenum ? .8f * inletTone.bp + .2f * plenumTone.bp : inletTone.bp;
+ 
+         // Le souffle du silencieux, à la sortie.
+         const float tailNoise = addedRandom();
+@@ -2215,12 +2279,12 @@
+             pulseStems[static_cast<std::size_t>(Source::ExhaustB)] = twoOutlets ? pulseB * gain + pops * 0.5f : 0.0f;
+         }
+         // Le compresseur et sa décharge sont sur le conduit d'admission : ils sortent avec lui.
+-        const float inletStem = (inducted * cutGate * kIntakePa + inletTone.bp * inletLevel * cutGate) * gain + turboBus * kTurboPa * eventGain;
++        const float inletStem = (inducted * cutGate * kIntakePa + inletPressure * inletLevel * cutGate) * gain + turboBus * kTurboPa * eventGain;
+         const float carbHiss = carbActive ? carburetorSample(intake, carbSixth) * gain : 0.0f;
+         if (splitIntakePulse) {
+             // The resonant pressure pulse follows cylinder suction. Broadband induction,
+             // carburetor hiss and noise-generated turbo whistle/release remain in the flow stem.
+-            const float inletPulse = inletTone.bp * inletLevel * cutGate * gain;
++            const float inletPulse = inletPressure * inletLevel * cutGate * gain;
+             const Source source = otherFilter ? intakeOut : Source::Intake;
+             intakePulseStems[static_cast<std::size_t>(source)] += otherFilter
+                 ? intakePulseResponse->process(inletPulse) : inletPulse;
+--- a/core/src/exhaust_line.cpp
++++ b/core/src/exhaust_line.cpp
+@@ -286,6 +286,27 @@
+     // Le filtre suit le catalyseur ; sans catalyseur, le premier tube.
+     const std::size_t filterAfter = count > 1 && sections[1].absorption > 0.0 ? 1 : 0;
+     return respond(sections, count, scale, baseArea, branchOmega, filterResistance, filterAfter);
++}
++
++const std::vector<float>& ExhaustLine::computeSegmented(const std::array<float, 8>& g, double scale,
++                                                        double displacementM3, int cylinders, double filterResistance, double diameterM) {
++    const double diameter = diameterM > 0 ? std::clamp(diameterM, 0.02, 0.16) : std::clamp(0.05 * std::sqrt(displacementM3 / 0.002), 0.032, 0.09);
++    const double area = kPi * diameter * diameter / 4.0;
++    // The input is an acoustic section geometry. The silencer volume is divided into two chambers.
++    const double silencerArea = std::clamp(g[7] * 0.001 / (std::max(0.05, double(g[5])) * area), 1.5, 18.0);
++    const std::array<Section, 9> sections{{
++        {g[0] * scale, 1.0, kWall, 0.0, false},
++        {g[1] * scale, 3.5, kWall, kCat, false},
++        {g[2] * scale, 1.0, kWall, 0.0, false},
++        {g[3] * scale, 3.0, kWall, 0.0004, false},
++        {g[4] * scale, 1.0, kWall, 0.0, false},
++        {g[5] * scale * 0.42, silencerArea, kWall, 0.0006, false},
++        {g[5] * scale * 0.16, 1.0, kWall, 0.0, false},
++        {g[5] * scale * 0.42, silencerArea, kWall, 0.0012, false},
++        {g[6] * scale, 1.0, kWall, 0.0, false},
++    }};
++    const double branchHz = std::clamp(static_cast<double>(cylinders) / 2.0 * 2500.0 / 60.0, 60.0, 260.0);
++    return respond(sections.data(), sections.size(), 1.0f, area, 2.0 * kPi * branchHz, filterResistance, 1);
+ }
+ 
+ const std::vector<float>& ExhaustLine::computeCatalystBypass(double displacementM3) {
+--- a/core/src/exhaust_line.hpp
++++ b/core/src/exhaust_line.hpp
+@@ -53,6 +53,8 @@
+     const std::vector<float>& computeExpansion(const ExpansionChamber& chamber, int chambers, float scale, double displacementM3);
+ 
+     const std::vector<float>& computeCatalystBypass(double displacementM3);
++    const std::vector<float>& computeSegmented(const std::array<float, 8>& geometry, double scale,
++                                               double displacementM3, int cylinders, double filterResistance, double diameterM);
+ 
+     /** Énergie de la dernière réponse (racine de la somme des carrés) : sert à ce qui doit suivre son niveau. */
+     float gain() const { return gain_; }
+--- a/core/src/preset_reader.cpp
++++ b/core/src/preset_reader.cpp
+@@ -853,6 +853,16 @@
+         if (k == "referenceHighValveTiming") return readAcousticArray(e.referenceAcoustics.highValveTiming);
+         if (k == "referenceIntakeM") return readFloat(e.referenceAcoustics.intakeM);
+         if (k == "referenceExhaustDiameterM") return readFloat(e.referenceAcoustics.exhaustDiameterM);
++        if (k == "referenceCamGeometry") return readAcousticArray(e.referenceAcoustics.camGeometry);
++        if (k == "referenceCamTrace") return readAcousticArray(e.referenceAcoustics.camTrace);
++        if (k == "referenceCamTraceSeatDeg") return readAcousticArray(e.referenceAcoustics.camTraceSeatDeg);
++        if (k == "referenceRotaryPorts") return readAcousticArray(e.referenceAcoustics.rotaryPorts);
++        if (k == "referenceIntakeGeometry") return readAcousticArray(e.referenceAcoustics.intakeGeometry);
++        if (k == "referenceExhaustSegments") return readAcousticArray(e.referenceAcoustics.exhaustSegments);
++        if (k == "referenceTurboGeometry") return readAcousticArray(e.referenceAcoustics.turboGeometry);
++        if (k == "referenceBoostSchedule") return readAcousticArray(e.referenceAcoustics.boostSchedule);
++        if (k == "referenceTwinScroll") return readBool(e.referenceAcoustics.twinScroll);
++        if (k == "referenceVariableLiftMinMm") return readFloat(e.referenceAcoustics.variableLiftMinMm);
+         if (k == "referenceIntakePhaseDeg") return readFloat(e.referenceAcoustics.intakePhaseDeg);
+         if (k == "referenceExhaustPhaseDeg") return readFloat(e.referenceAcoustics.exhaustPhaseDeg);
+         if (k == "referenceCamSwitchRpm") return readFloat(e.referenceAcoustics.camSwitchRpm);
+--- a/core/src/revforge_c.cpp
++++ b/core/src/revforge_c.cpp
+@@ -108,7 +108,7 @@
+ // Les octets du mode découplé (680 et 1760 avec leur en-tête, en natif comme en WebAssembly) : un état du son porte aussi les quatre
+ // roues des sons du châssis (`SoundDrive::chassis`). Changer `SoundDrive`, `ChassisWheel`, `EngineProfile` ou `GearboxSpec` change ces
+ // tailles, donc les octets échangés : incrémenter REVFORGE_ABI_VERSION, puis mettre ces nombres à jour (et docs/integration.md).
+-static_assert(sizeof(SoundFrame) == 664 && sizeof(SoundSetup) == 1760, "les octets du mode découplé ont changé : REVFORGE_ABI_VERSION");
++static_assert(sizeof(SoundFrame) == 664 && sizeof(SoundSetup) == 2408, "les octets du mode découplé ont changé : REVFORGE_ABI_VERSION");
+ 
+ /** Une commande d'écoute : une position toute prête, ou une pose de jeu. */
+ struct ListenerCommand {
+--- a/core/src/turbo.cpp
++++ b/core/src/turbo.cpp
+@@ -127,9 +127,9 @@
+ }
+ 
+ /** Hauteur isentropique (J/kg) pour ce débit et cette vitesse de bout de pale. Négative : la roue n'est plus qu'une perte. */
+-double compressorHead(const TurboSpec& spec, double inletK, double flow, double tipSpeed, double* xOut = nullptr) {
++double compressorHead(const TurboSpec& spec, double inletK, double flow, double tipSpeed, double* xOut = nullptr, double inletPa = 0.0) {
+     const double D2 = spec.wheelDiameterM * spec.wheelDiameterM;
+-    const double rho = spec.ambientPa / (kAirR * inletK);
++    const double rho = (inletPa > 0 ? inletPa : spec.ambientPa) / (kAirR * inletK);
+     const double u = tipSpeed < kMinTipSpeed ? kMinTipSpeed : tipSpeed;
+     const double unit = rho * kFlowCoefficient * u * D2;
+     const double x = flow / unit;
+@@ -582,17 +582,18 @@
+     // ── L'air : du compresseur au papillon ──
+     const double tip = s.shaftOmega * 0.5 * spec.wheelDiameterM;
+     const double flowNow = s.compressorFlow;
+-    s.inletPa = spec.ambientPa - spec.filterDrop * flowNow * flowNow;
++    const double inletBoundary = input.compressorInletPa > 0 ? input.compressorInletPa : spec.ambientPa;
++    s.inletPa = std::max(0.5 * spec.ambientPa, inletBoundary - spec.filterDrop * flowNow * flowNow);
+     const double coolK = s.coolerOutK;
+     const double chargeRho = s.chargePa / (kAirR * coolK);
+     s.outletPa = s.chargePa + spec.coolerDrop * flowNow * (flowNow < 0.0 ? -flowNow : flowNow) / chargeRho;
+ 
+     // La colonne d'air du conduit : la différence de pression l'accélère. Implicite sur la pente descendante, seule raide.
+     double x = 0.0;
+-    const double inletK = inletTemperature(spec, rpm);
+-    const double headNow = compressorHead(spec, inletK, flowNow, tip, &x);
++    const double inletK = input.compressorInletK > 0 ? input.compressorInletK : inletTemperature(spec, rpm);
++    const double headNow = compressorHead(spec, inletK, flowNow, tip, &x, s.inletPa);
+     const double delta = 1e-4 + 1e-3 * (flowNow < 0.0 ? -flowNow : flowNow);
+-    const double headNext = compressorHead(spec, inletK, flowNow + delta, tip);
++    const double headNext = compressorHead(spec, inletK, flowNow + delta, tip, nullptr, s.inletPa);
+     const double supplied = s.inletPa * pressureRatio(headNow, inletK);
+     double slope = s.inletPa * (pressureRatio(headNext, inletK) - pressureRatio(headNow, inletK)) / delta;
+     if (slope > 0.0) slope = 0.0;
+@@ -636,7 +637,7 @@
+     s.blowOffFlow = valveFlow;
+ 
+     // Le volume entre compresseur et papillon : c'est lui qui fait que la pression n'arrive pas d'un coup.
+-    const double throughThrottle = engine;
++    const double throughThrottle = input.downstreamFlow >= 0 ? input.downstreamFlow : engine;
+     const double gain = kAirR * coolK / spec.chargeVolumeM3;
+     const double chargeBefore = s.chargePa;
+     s.chargePa += gain * (flowNext - throughThrottle - valveFlow) * dt;
+@@ -644,7 +645,7 @@
+     if (s.chargePa < 0.5 * spec.ambientPa) s.chargePa = 0.5 * spec.ambientPa;
+ 
+     // ── Les températures ──
+-    const double headNew = compressorHead(spec, inletK, flowNext, tip, &x);
++    const double headNew = compressorHead(spec, inletK, flowNext, tip, &x, s.inletPa);
+     const double eta = compressorEta(x);
+     // Le carter a sa masse : la sortie ne suit pas chaque aller-retour du pompage.
+     const double outTarget = flowNext > 0.0 ? inletK + (headNew > 0.0 ? headNew : 0.0) / eta / kAirCp : s.compressorOutK;
+@@ -667,8 +668,8 @@
+ 
+     // ── L'échappement : ce que le moteur a avalé, plus le carburant, à la température de la combustion ──
+     const double fuel = fuelPerAir(spec, fill, input.burning);
+-    double gas = engine * (1.0 + fuel);
+-    double hotTarget = rpm > 50.0 ? exhaustTemperature(spec, coolK, rpm, fill, fuel) : spec.ambientK;
++    double gas = input.exhaustFlow >= 0 ? input.exhaustFlow : engine * (1.0 + fuel);
++    double hotTarget = input.exhaustInletK > 0 ? input.exhaustInletK : rpm > 50.0 ? exhaustTemperature(spec, coolK, rpm, fill, fuel) : spec.ambientK;
+     if (input.antiLag.kind != AntiLag::Off) {
+         AntiLagExhaust exhaust;
+         exhaust.command = input.antiLag;
+@@ -703,7 +704,7 @@
+     // La soupape de décharge de la turbine : un ressort et une membrane, qui s'ouvrent à la pression demandée.
+     // Le calculateur anticipe : la pression qui monte vite ouvre plus tôt. Sans cela, l'arbre et la soupape se renvoient la balle.
+     const double anticipated = s.chargePa + kWastegateLeadS * (s.chargePa - chargeBefore) / dt;
+-    const double overBar = (anticipated - (spec.ambientPa + (1.0 - 0.2 * kWastegateBand) * spec.targetBar * 1e5)) / (kWastegateBand * spec.targetBar * 1e5);
++    const double overBar = (anticipated - (inletBoundary + (1.0 - 0.2 * kWastegateBand) * spec.targetBar * 1e5)) / (kWastegateBand * spec.targetBar * 1e5);
+     // Le calculateur ouvre aussi pour protéger les roues : un petit turbo à bout de débit y arrive avant la pression demandée.
+     const double overSpeed = (tip - spec.tipLimit) / (0.02 * spec.tipLimit);
+     // Une régulation électronique commande la membrane elle-même (boost_control.cpp) ; le ressort seul suit la pression.
+@@ -712,7 +713,7 @@
+     s.wastegate += (wantedGate - s.wastegate) * dt / kWastegateS;
+ 
+     const double passage = spec.turbineK + spec.wastegateK * s.wastegate;
+-    const double outPa = spec.ambientPa + spec.lineDrop * gas * gas;
++    const double outPa = (input.turbineOutletPa > 0 ? input.turbineOutletPa : spec.ambientPa) + spec.lineDrop * gas * gas;
+     const double ellipsePa = std::sqrt(outPa * outPa + gas * gas * s.turbineInK / (passage * passage));
+     // Avec un tube de plus, la pression n'y est pas d'un coup : ce qui sort de ce volume par la turbine n'est pas encore ce qui y entre.
+     s.turbineInPa = spec.pipe.active ? pipe_.stepPressure(spec.pipe, dt, s.turbineInPa, ellipsePa, outPa, s.turbineInK, passage) : ellipsePa;

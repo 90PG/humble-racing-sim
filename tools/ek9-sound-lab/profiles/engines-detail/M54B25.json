@@ -1,0 +1,111 @@
+{
+  "id": "M54B25",
+  "name": "M54B25",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2494,
+  "boreMm": 84,
+  "redlineRpm": 6650,
+  "compressionRatio": 10.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "coupe",
+  "massKg": 1400,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "camDurationDeg": 224,
+  "camLiftMm": 9,
+  "lobeSeparationDeg": 109,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.444,
+    0.444,
+    0.444,
+    0.461,
+    0.461,
+    0.461
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.73,
+    3.73
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referenceValveTiming": [
+    218,
+    228,
+    105,
+    110
+  ],
+  "referenceResponse": 0,
+  "referenceIntakeM": 0.35,
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustDiameterM": 0.039,
+  "referenceExhaustSegments": [
+    0.816,
+    0.284,
+    0.758,
+    0.22,
+    0.244,
+    0.775,
+    0.633,
+    5.555
+  ],
+  "referenceIntakeGeometry": [
+    0.041,
+    2.993,
+    0.262,
+    0.069
+  ],
+  "referenceCamGeometry": [
+    8.55,
+    9,
+    8.55,
+    9,
+    28.56,
+    33.6,
+    2,
+    2
+  ]
+}

@@ -1,0 +1,108 @@
+import "engine_sim.mr"
+units units()
+constants constants()
+impulse_response_library ir_lib()
+private node wires {
+    output wire1: ignition_wire();
+    output wire2: ignition_wire();
+    output wire3: ignition_wire();
+}
+public node main_engine {
+    alias output __out: engine;
+    engine engine(
+        name: "Toyota G16E-GTS (turbine restriction approximation)", starter_torque: 85 * units.lb_ft,
+        starter_speed: 350 * units.rpm, redline: 7416 * units.rpm,
+        throttle_gamma: 2.0, fuel: fuel(max_burning_efficiency: 1.0),
+        hf_gain: 0.012, noise: 0.28, jitter: 0.18, simulation_frequency: 14000
+    )
+    wires wires()
+    crankshaft crank(
+        throw: 44.85 * units.mm, flywheel_mass: 6 * units.kg,
+        mass: 13 * units.kg, friction_torque: 4 * units.lb_ft,
+        moment_of_inertia: 0.14, position_x: 0.0, position_y: 0.0, tdc: 90 * units.deg
+    )
+    rod_journal j0(angle: 0 * units.deg)
+    rod_journal j1(angle: 240 * units.deg)
+    rod_journal j2(angle: 120 * units.deg)
+    crank.add_rod_journal(j0).add_rod_journal(j1).add_rod_journal(j2)
+    piston_parameters piston_params(mass: 330 * units.g, compression_height: 30 * units.mm, wrist_pin_position: 0.0, displacement: 0.0)
+    connecting_rod_parameters rod_params(mass: 450 * units.g, moment_of_inertia: rod_moment_of_inertia(mass: 450 * units.g, length: 146 * units.mm), center_of_mass: 0.0, length: 146 * units.mm)
+    cylinder_bank_parameters bank_params(bore: 87.5 * units.mm, deck_height: 220.8500 * units.mm)
+    intake intake(
+        plenum_volume: 2.0 * units.L, plenum_cross_section_area: 24 * units.cm2,
+        intake_flow_rate: k_carb(330), runner_flow_rate: k_carb(180),
+        runner_length: 0.12 * units.m, idle_flow_rate: k_carb(0.0),
+        idle_throttle_plate_position: 0.997, velocity_decay: 0.5
+    )
+    exhaust_system_parameters exhaust_params(
+        outlet_flow_rate: k_carb(400), primary_tube_length: 0.25 * units.m,
+        primary_flow_rate: k_carb(160), velocity_decay: 0.5,
+        collector_cross_section_area: circle_area(31.5 * units.mm)
+    )
+    harmonic_cam_lobe in_lobe(duration_at_50_thou: 225 * units.deg, gamma: 1.0, lift: 10.0 * units.mm, steps: 128)
+    harmonic_cam_lobe ex_lobe(duration_at_50_thou: 223 * units.deg, gamma: 1.0, lift: 9.400 * units.mm, steps: 128)
+    camshaft_parameters cam_params(advance: 0 * units.deg, base_radius: 15 * units.mm)
+    function intake_flow(1 * units.mm)
+    function exhaust_flow(1 * units.mm)
+    intake_flow
+        .add_sample(0.000 * units.mm, k_28inH2O(0.000))
+        .add_sample(1.500 * units.mm, k_28inH2O(45.600))
+        .add_sample(3.000 * units.mm, k_28inH2O(93.600))
+        .add_sample(4.500 * units.mm, k_28inH2O(139.200))
+        .add_sample(6.000 * units.mm, k_28inH2O(182.400))
+        .add_sample(8.000 * units.mm, k_28inH2O(220.800))
+        .add_sample(10.000 * units.mm, k_28inH2O(240.000))
+        .add_sample(12.000 * units.mm, k_28inH2O(240.000))
+    exhaust_flow
+        .add_sample(0.000 * units.mm, k_28inH2O(0.000))
+        .add_sample(1.500 * units.mm, k_28inH2O(36.100))
+        .add_sample(3.000 * units.mm, k_28inH2O(74.100))
+        .add_sample(4.500 * units.mm, k_28inH2O(110.200))
+        .add_sample(6.000 * units.mm, k_28inH2O(144.400))
+        .add_sample(8.000 * units.mm, k_28inH2O(174.800))
+        .add_sample(10.000 * units.mm, k_28inH2O(190.000))
+        .add_sample(12.000 * units.mm, k_28inH2O(190.000))
+    exhaust_system exhaust0(exhaust_params, audio_volume: 1.0, length: 2.8 * units.m, impulse_response: ir_lib.default_0)
+    camshaft int_cam0(cam_params, lobe_profile: in_lobe)
+    camshaft exh_cam0(cam_params, lobe_profile: ex_lobe)
+    int_cam0.add_lobe(472 * units.deg).add_lobe(712 * units.deg).add_lobe(232 * units.deg)
+    exh_cam0.add_lobe(248 * units.deg).add_lobe(488 * units.deg).add_lobe(8 * units.deg)
+    cylinder_bank bank0(bank_params, angle: 0 * units.deg)
+    bank0
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.0)),
+            connecting_rod: connecting_rod(rod_params), rod_journal: j0,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire1,
+            sound_attenuation: 1.0, primary_length: 0.010 * units.m
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.0)),
+            connecting_rod: connecting_rod(rod_params), rod_journal: j1,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire2,
+            sound_attenuation: 1.0, primary_length: 0.025 * units.m
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.0)),
+            connecting_rod: connecting_rod(rod_params), rod_journal: j2,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire3,
+            sound_attenuation: 1.0, primary_length: 0.040 * units.m
+        )
+        .set_cylinder_head(generic_cylinder_head(
+            chamber_volume: 56.77731 * units.cc,
+            intake_runner_volume: 91.695 * units.cc, intake_runner_cross_section_area: 12 * units.cm2,
+            exhaust_runner_volume: 43.151 * units.cc, exhaust_runner_cross_section_area: 10 * units.cm2,
+            intake_port_flow: intake_flow, exhaust_port_flow: exhaust_flow,
+            valvetrain: standard_valvetrain(intake_camshaft: int_cam0, exhaust_camshaft: exh_cam0)
+        ))
+    engine.add_cylinder_bank(bank0)
+    engine.add_crankshaft(crank)
+    function timing(1000 * units.rpm)
+    timing.add_sample(0 * units.rpm, 10 * units.deg)
+          .add_sample(1000 * units.rpm, 12 * units.deg)
+          .add_sample(3000 * units.rpm, 26 * units.deg)
+          .add_sample(6000 * units.rpm, 32 * units.deg)
+          .add_sample(12000 * units.rpm, 30 * units.deg)
+    ignition_module ign(timing_curve: timing, rev_limit: 7524 * units.rpm, limiter_duration: 0.1)
+    ign.connect_wire(wires.wire1, 0 * units.deg).connect_wire(wires.wire2, 240 * units.deg).connect_wire(wires.wire3, 480 * units.deg)
+    engine.add_ignition_module(ign)
+}

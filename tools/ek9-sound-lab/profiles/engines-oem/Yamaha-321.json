@@ -1,0 +1,64 @@
+{
+  "id": "Yamaha-321",
+  "name": "Yamaha-321",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 2,
+  "layout": "inline",
+  "displacementCc": 320,
+  "boreMm": 68,
+  "redlineRpm": 12700,
+  "compressionRatio": 11.2,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 241,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.2,
+  "referenceFiringOrder": [
+    1,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.252,
+    0.252
+  ],
+  "referencePulseGain": [
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.806,
+    1.806
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 7.616,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

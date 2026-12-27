@@ -1,0 +1,605 @@
+{
+  "system": "revforge",
+  "engine": "M57D30TU2-TOP",
+  "variant": "detail",
+  "profileSha256": "333f5283a610738bb63553e09d44e3772a223360cc2d257ae5bb8b2bd8caa4fa",
+  "trim": 1.864950030968412,
+  "clips": [
+    {
+      "rpm": 750,
+      "load": 0.15,
+      "measured": 750,
+      "stems5": {
+        "file": "750-15.pcm",
+        "frames": 7680,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 35419.2,
+        "secondaryRpm": 19098.4,
+        "boostShare": 0.0173361
+      }
+    },
+    {
+      "rpm": 750,
+      "load": 0.5,
+      "measured": 750,
+      "stems5": {
+        "file": "750-50.pcm",
+        "frames": 7680,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 40117.4,
+        "secondaryRpm": 21594.3,
+        "boostShare": 0.0272173
+      }
+    },
+    {
+      "rpm": 750,
+      "load": 1.0,
+      "measured": 750,
+      "stems5": {
+        "file": "750-100.pcm",
+        "frames": 7680,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 46749.2,
+        "secondaryRpm": 25152.6,
+        "boostShare": 0.0432372
+      }
+    },
+    {
+      "rpm": 1350,
+      "load": 0.15,
+      "measured": 1350,
+      "stems5": {
+        "file": "1350-15.pcm",
+        "frames": 8533,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 55420.9,
+        "secondaryRpm": 28308.6,
+        "boostShare": 0.0384565
+      }
+    },
+    {
+      "rpm": 1350,
+      "load": 0.5,
+      "measured": 1350,
+      "stems5": {
+        "file": "1350-50.pcm",
+        "frames": 8533,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 73522.4,
+        "secondaryRpm": 30796.7,
+        "boostShare": 0.0876571
+      }
+    },
+    {
+      "rpm": 1350,
+      "load": 1.0,
+      "measured": 1350,
+      "stems5": {
+        "file": "1350-100.pcm",
+        "frames": 8533,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 102835.0,
+        "secondaryRpm": 32774.5,
+        "boostShare": 0.192129
+      }
+    },
+    {
+      "rpm": 1500,
+      "load": 0.15,
+      "measured": 1500,
+      "stems5": {
+        "file": "1500-15.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 61041.2,
+        "secondaryRpm": 30778.3,
+        "boostShare": 0.0459189
+      }
+    },
+    {
+      "rpm": 1500,
+      "load": 0.5,
+      "measured": 1500,
+      "stems5": {
+        "file": "1500-50.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 84771.5,
+        "secondaryRpm": 32811.5,
+        "boostShare": 0.115834
+      }
+    },
+    {
+      "rpm": 1500,
+      "load": 1.0,
+      "measured": 1500,
+      "stems5": {
+        "file": "1500-100.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 127464.0,
+        "secondaryRpm": 36983.0,
+        "boostShare": 0.31423
+      }
+    },
+    {
+      "rpm": 1650,
+      "load": 0.15,
+      "measured": 1650,
+      "stems5": {
+        "file": "1650-15.pcm",
+        "frames": 8727,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 66664.9,
+        "secondaryRpm": 32741.2,
+        "boostShare": 0.0530454
+      }
+    },
+    {
+      "rpm": 1650,
+      "load": 0.5,
+      "measured": 1650,
+      "stems5": {
+        "file": "1650-50.pcm",
+        "frames": 8727,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 97293.1,
+        "secondaryRpm": 37325.1,
+        "boostShare": 0.16278
+      }
+    },
+    {
+      "rpm": 1650,
+      "load": 1.0,
+      "measured": 1650,
+      "stems5": {
+        "file": "1650-100.pcm",
+        "frames": 8727,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 158659.0,
+        "secondaryRpm": 45252.8,
+        "boostShare": 0.549028
+      }
+    },
+    {
+      "rpm": 1800,
+      "load": 0.15,
+      "measured": 1800,
+      "stems5": {
+        "file": "1800-15.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 71417.3,
+        "secondaryRpm": 35195.9,
+        "boostShare": 0.0603312
+      }
+    },
+    {
+      "rpm": 1800,
+      "load": 0.5,
+      "measured": 1800,
+      "stems5": {
+        "file": "1800-50.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 106671.0,
+        "secondaryRpm": 48555.8,
+        "boostShare": 0.233465
+      }
+    },
+    {
+      "rpm": 1800,
+      "load": 1.0,
+      "measured": 1800,
+      "stems5": {
+        "file": "1800-100.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 175597.0,
+        "secondaryRpm": 59105.7,
+        "boostShare": 0.751392
+      }
+    },
+    {
+      "rpm": 2550,
+      "load": 0.15,
+      "measured": 2550,
+      "stems5": {
+        "file": "2550-15.pcm",
+        "frames": 9035,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 95235.0,
+        "secondaryRpm": 44176.7,
+        "boostShare": 0.0880603
+      }
+    },
+    {
+      "rpm": 2550,
+      "load": 0.5,
+      "measured": 2550,
+      "stems5": {
+        "file": "2550-50.pcm",
+        "frames": 9035,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 133383.0,
+        "secondaryRpm": 76723.6,
+        "boostShare": 0.426775
+      }
+    },
+    {
+      "rpm": 2550,
+      "load": 1.0,
+      "measured": 2550,
+      "stems5": {
+        "file": "2550-100.pcm",
+        "frames": 9035,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 149661.0,
+        "secondaryRpm": 115234.0,
+        "boostShare": 0.973703
+      }
+    },
+    {
+      "rpm": 2850,
+      "load": 0.15,
+      "measured": 2850,
+      "stems5": {
+        "file": "2850-15.pcm",
+        "frames": 9095,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 72396.7,
+        "secondaryRpm": 52456.0,
+        "boostShare": 0.0961264
+      }
+    },
+    {
+      "rpm": 2850,
+      "load": 0.5,
+      "measured": 2850,
+      "stems5": {
+        "file": "2850-50.pcm",
+        "frames": 9095,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 83824.4,
+        "secondaryRpm": 88874.4,
+        "boostShare": 0.36028
+      }
+    },
+    {
+      "rpm": 2850,
+      "load": 1.0,
+      "measured": 2850,
+      "stems5": {
+        "file": "2850-100.pcm",
+        "frames": 9095,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 93512.3,
+        "secondaryRpm": 128168.0,
+        "boostShare": 0.919671
+      }
+    },
+    {
+      "rpm": 3050,
+      "load": 0.15,
+      "measured": 3050,
+      "stems5": {
+        "file": "3050-15.pcm",
+        "frames": 9443,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 35544.8,
+        "secondaryRpm": 51432.7,
+        "boostShare": 0.0616701
+      }
+    },
+    {
+      "rpm": 3050,
+      "load": 0.5,
+      "measured": 3050,
+      "stems5": {
+        "file": "3050-50.pcm",
+        "frames": 9443,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 36665.3,
+        "secondaryRpm": 84569.1,
+        "boostShare": 0.26435
+      }
+    },
+    {
+      "rpm": 3050,
+      "load": 1.0,
+      "measured": 3050,
+      "stems5": {
+        "file": "3050-100.pcm",
+        "frames": 9443,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 40121.6,
+        "secondaryRpm": 135347.0,
+        "boostShare": 0.942555
+      }
+    },
+    {
+      "rpm": 3250,
+      "load": 0.15,
+      "measured": 3250,
+      "stems5": {
+        "file": "3250-15.pcm",
+        "frames": 8862,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 24207.1,
+        "secondaryRpm": 50211.6,
+        "boostShare": 0.0419325
+      }
+    },
+    {
+      "rpm": 3250,
+      "load": 0.5,
+      "measured": 3250,
+      "stems5": {
+        "file": "3250-50.pcm",
+        "frames": 8862,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 27105.5,
+        "secondaryRpm": 80737.6,
+        "boostShare": 0.216651
+      }
+    },
+    {
+      "rpm": 3250,
+      "load": 1.0,
+      "measured": 3250,
+      "stems5": {
+        "file": "3250-100.pcm",
+        "frames": 8862,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 2,
+        "primaryRpm": 34261.1,
+        "secondaryRpm": 139424.0,
+        "boostShare": 0.955438
+      }
+    },
+    {
+      "rpm": 3450,
+      "load": 0.15,
+      "measured": 3450,
+      "stems5": {
+        "file": "3450-15.pcm",
+        "frames": 9183,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 24384.9,
+        "secondaryRpm": 51361.7,
+        "boostShare": 0.0435362
+      }
+    },
+    {
+      "rpm": 3450,
+      "load": 0.5,
+      "measured": 3450,
+      "stems5": {
+        "file": "3450-50.pcm",
+        "frames": 9183,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 26660.7,
+        "secondaryRpm": 83496.7,
+        "boostShare": 0.233951
+      }
+    },
+    {
+      "rpm": 3450,
+      "load": 1.0,
+      "measured": 3450,
+      "stems5": {
+        "file": "3450-100.pcm",
+        "frames": 9183,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 2,
+        "primaryRpm": 33931.3,
+        "secondaryRpm": 139325.0,
+        "boostShare": 0.937397
+      }
+    },
+    {
+      "rpm": 4250,
+      "load": 0.15,
+      "measured": 4250,
+      "stems5": {
+        "file": "4250-15.pcm",
+        "frames": 9487,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 22079.4,
+        "secondaryRpm": 52842.0,
+        "boostShare": 0.0431258
+      }
+    },
+    {
+      "rpm": 4250,
+      "load": 0.5,
+      "measured": 4250,
+      "stems5": {
+        "file": "4250-50.pcm",
+        "frames": 9487,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 23991.6,
+        "secondaryRpm": 88802.7,
+        "boostShare": 0.268314
+      }
+    },
+    {
+      "rpm": 4250,
+      "load": 1.0,
+      "measured": 4250,
+      "stems5": {
+        "file": "4250-100.pcm",
+        "frames": 9487,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 2,
+        "primaryRpm": 29351.0,
+        "secondaryRpm": 133829.0,
+        "boostShare": 0.814119
+      }
+    },
+    {
+      "rpm": 4850,
+      "load": 0.15,
+      "measured": 4850,
+      "stems5": {
+        "file": "4850-15.pcm",
+        "frames": 9501,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 0,
+        "primaryRpm": 15070.6,
+        "secondaryRpm": 51432.0,
+        "boostShare": 0.0374823
+      }
+    },
+    {
+      "rpm": 4850,
+      "load": 0.5,
+      "measured": 4850,
+      "stems5": {
+        "file": "4850-50.pcm",
+        "frames": 9501,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 1,
+        "primaryRpm": 25122.4,
+        "secondaryRpm": 88190.6,
+        "boostShare": 0.263846
+      }
+    },
+    {
+      "rpm": 4850,
+      "load": 1.0,
+      "measured": 4850,
+      "stems5": {
+        "file": "4850-100.pcm",
+        "frames": 9501,
+        "scale": 1.0
+      },
+      "turboState": {
+        "stage": 2,
+        "primaryRpm": 23249.6,
+        "secondaryRpm": 128794.0,
+        "boostShare": 0.73784
+      }
+    }
+  ],
+  "tuning": {
+    "values": {
+      "intakePulse": 95,
+      "intakeFlow": 42,
+      "exhaustPulse": 100,
+      "exhaustFlow": 7,
+      "mechanical": 20
+    }
+  },
+  "mix5": {
+    "format": "pcm16le-planar",
+    "sampleRate": 24000,
+    "channels": [
+      "intakePulse",
+      "intakeFlow",
+      "exhaustPulse",
+      "exhaustFlow",
+      "mechanical"
+    ]
+  }
+}

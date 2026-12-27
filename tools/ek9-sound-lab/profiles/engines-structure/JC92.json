@@ -1,0 +1,59 @@
+{
+  "id": "JC92",
+  "name": "JC92",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 1,
+  "layout": "inline",
+  "displacementCc": 123,
+  "boreMm": 50,
+  "redlineRpm": 8950,
+  "compressionRatio": 10,
+  "camshaft": "sohc",
+  "valveTiming": "fixed",
+  "body": "retro",
+  "massKg": 179,
+  "rimInch": 12,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.22,
+  "referenceFiringOrder": [
+    1
+  ],
+  "referenceFiringDegrees": [
+    0
+  ],
+  "referenceExhaustGroups": [
+    0
+  ],
+  "referenceHeaderM": [
+    0.252
+  ],
+  "referencePulseGain": [
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.676,
+    1.676
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 5.6,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "B57D30",
+  "name": "B57D30",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2993,
+  "boreMm": 84,
+  "redlineRpm": 5100,
+  "compressionRatio": 16.5,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 2370,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "diesel",
+  "dieselInjection": "common_rail",
+  "boostBar": 1.6,
+  "turboLayout": "single",
+  "variableGeometry": true,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboRelease": "flutter",
+  "turboPipeMm": 280,
+  "egr": true,
+  "particulateFilter": true,
+  "referenceIntakeM": 0.41,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22,
+    0.22
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.6,
+    3.6
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 205,
+  "camLiftMm": 8.82,
+  "lobeSeparationDeg": 114,
+  "referenceValveTiming": [
+    205,
+    205,
+    114,
+    114
+  ]
+}

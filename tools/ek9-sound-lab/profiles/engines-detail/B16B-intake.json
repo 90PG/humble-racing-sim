@@ -1,0 +1,108 @@
+{
+  "id": "B16B",
+  "name": "B16B",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1595,
+  "boreMm": 81,
+  "redlineRpm": 8700,
+  "compressionRatio": 10.8,
+  "camshaft": "dohc",
+  "valveTiming": "two_step",
+  "camLiftMm": 10.05,
+  "airFilter": "cone",
+  "exhaust": "stock",
+  "pops": "off",
+  "body": "compact",
+  "massKg": 1070,
+  "rimInch": 15,
+  "drive": "front",
+  "placement": "front",
+  "insulation": "standard",
+  "fuel": "petrol",
+  "aspiration": "natural",
+  "routing": "single",
+  "referenceIntakeM": 0.43,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.33,
+    0.33,
+    0.33,
+    0.33
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.77,
+    2.77
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 226,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    217,
+    220,
+    106.5,
+    100
+  ],
+  "referenceHighValveTiming": [
+    235,
+    243,
+    107.5,
+    103.5
+  ],
+  "referenceCamSwitchRpm": 6200,
+  "referenceExhaustDiameterM": 0.054,
+  "referenceExhaustSegments": [
+    0.371,
+    0.268,
+    0.594,
+    0.172,
+    0.192,
+    0.577,
+    0.597,
+    7.929
+  ],
+  "referenceIntakeGeometry": [
+    0.041,
+    2.1,
+    0.232,
+    0.06
+  ],
+  "referenceCamGeometry": [
+    7.8,
+    8.6,
+    10.5,
+    11.5,
+    28,
+    33,
+    2,
+    2
+  ]
+}

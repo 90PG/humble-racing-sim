@@ -1,0 +1,867 @@
+diff --git a/core/include/revforge.h b/core/include/revforge.h
+index 0c7c508..d2c5493 100644
+--- a/core/include/revforge.h
++++ b/core/include/revforge.h
+@@ -58,7 +58,7 @@ extern "C" {
+  * `revforge_car_sound_setup`) change d'une façon qu'un programme compilé avant ne supporte pas. Une structure qui commence par
+  * `size` grandit sans changer l'ABI : la bibliothèque n'écrit et ne lit que ce que l'appelant déclare.
+  */
+-#define REVFORGE_ABI_VERSION 3
++#define REVFORGE_ABI_VERSION 4
+ 
+ /** `REVFORGE_VERSION` de la bibliothèque chargée : (majeur << 16) | (mineur << 8) | correctif. */
+ REVFORGE_API uint32_t revforge_version(void);
+@@ -400,6 +400,10 @@ REVFORGE_API void revforge_sound_render(revforge_sound* sound, float* left, floa
+  * source sur la voiture (`revforge_sound_source_position`).
+  */
+ REVFORGE_API void revforge_sound_render_sources(revforge_sound* sound, float* const* sources, int32_t frames);
++/** Offline exterior reference: six mono channels interleaved (intake pulse, intake flow, exhaust pulse, exhaust flow, mechanical, complete mix). */
++REVFORGE_API void revforge_sound_render_mixed_stems(revforge_sound* sound, float* interleaved, int32_t frames);
++/** Offline exterior capture: six standard channels, then closed pulse/flow and open pulse/flow. */
++REVFORGE_API void revforge_sound_render_valved_stems(revforge_sound* sound, float* interleaved, int32_t frames);
+ /** Où est la source `REVFORGE_SOURCE_*` sur cette voiture (m, repère de la voiture). `REVFORGE_ERROR_STATE` sans configuration. */
+ REVFORGE_API int32_t revforge_sound_source_position(const revforge_sound* sound, int32_t source, float out_xyz[3]);
+ /** Niveau estimé à l'écoute, pondéré A, constante « fast » : avant le volume. Une estimation, pas une mesure. */
+diff --git a/core/include/revforge/engine_config.hpp b/core/include/revforge/engine_config.hpp
+index 57eea07..85dcf90 100644
+--- a/core/include/revforge/engine_config.hpp
++++ b/core/include/revforge/engine_config.hpp
+@@ -25,7 +25,7 @@ enum class Layout { Inline, V, CrossPlane, Boxer, Rotary, Vr, W };
+  */
+ enum class Exhaust { Stock, Sport, Straight, MufflerDelete, ResonatorDelete, Quiet, Expansion };
+ /** Le chemin des gaz : une seule ligne, deux lignes séparées (une par rangée), reliées par un pont en H ou en X. */
+-enum class ExhaustRouting { Single, Dual, HPipe, XPipe };
++enum class ExhaustRouting { Single, Dual, HPipe, XPipe, GroupedInline };
+ enum class Aspiration { Natural, Turbo, Supercharger };
+ enum class Fuel { Petrol, Diesel };
+ enum class PopLevel { Off, Light, Strong };
+@@ -265,6 +265,20 @@ struct ExpansionChamber {
+ inline constexpr int kTwoStrokePoints = 16;
+ 
+ /** Le moteur vu par EngineSound : sa géométrie, d'où découle le son. */
++struct ReferenceAcoustics {
++    std::array<float, kMaxCylinders> order{};
++    std::array<float, kMaxCylinders> groups{};
++    std::array<float, kMaxCylinders> headerM{};
++    std::array<float, kMaxCylinders> pulseGain{};
++    std::array<float, 2> pipeM{};
++    std::array<float, 2> bankGain{};
++    // Exhaust and intake duration at 1 mm lift, then lobe centers.
++    std::array<float, 4> valveTiming{};
++    int response = 0;
++    bool operator==(const ReferenceAcoustics&) const = default;
++    bool enabled() const { return order[0] > 0; }
++};
++
+ struct EngineProfile {
+     int cylinders = 0;
+     float idleRpm = 0.0f;
+@@ -301,6 +315,9 @@ struct EngineProfile {
+     StarterSpec starter;
+     /** Longueur de la ligne selon la voiture : plus courte sur un moteur central. */
+     float exhaustScale = 1.0f;
++    std::array<float, 2> referencePipeM{};
++    std::array<float, 2> referenceBankGain{1.0f, 1.0f};
++    int referenceResponse = 0;
+     /** Le chemin des gaz, et la rangée de chaque cylindre (0 ou 1) dans l'ordre d'allumage. */
+     ExhaustRouting routing = ExhaustRouting::Single;
+     std::array<int, kMaxCylinders> bank{};
+@@ -485,6 +502,7 @@ struct EngineConfig {
+     /** L'huile du carter (démarreur) : la référence, 5W-30, ne change rien au moteur chaud. */
+     OilGrade oilGrade = OilGrade::Sae5W30;
+     /** Où ranger les calculs coûteux de ce moteur (memo.hpp) : au propriétaire de la configuration. Hors de l'égalité. */
++    ReferenceAcoustics referenceAcoustics;
+     MemoLink memo;
+ 
+     bool operator==(const EngineConfig&) const = default;
+diff --git a/core/include/revforge/engine_sound.hpp b/core/include/revforge/engine_sound.hpp
+index d3de3b0..10809fb 100644
+--- a/core/include/revforge/engine_sound.hpp
++++ b/core/include/revforge/engine_sound.hpp
+@@ -193,6 +193,9 @@ public:
+      * moteur, qui n'ont pas de trajet dans l'air, n'y sont pas.
+      */
+     void renderSources(float* const* out, int count);
++    /** Offline exterior capture: interleaved intake pulse, intake flow, exhaust pulse, exhaust flow, mechanical, original mix. */
++    void renderMixedStems(float* interleaved, int count);
++    void renderValvedStems(float* interleaved, int count);
+ 
+     /** Pour l'affichage : charge estimée (0-1), pression du turbo (0-1). */
+     float load() const;
+diff --git a/core/src/engine_config.cpp b/core/src/engine_config.cpp
+index 951b726..a31e2cb 100644
+--- a/core/src/engine_config.cpp
++++ b/core/src/engine_config.cpp
+@@ -487,7 +487,18 @@ EngineProfile EngineConfig::toProfile() const {
+     if (layout == Layout::Rotary) applyRotary(*this, p);
+     else if (twoStroke()) applyTwoStroke(*this, p);
+     // Un VR, un W, ou plus de douze cylindres : l'ordre d'allumage réel, ses intervalles et ses culasses (quatre temps seulement).
+-    else if (ownArchitecture(*this)) applyArchitecture(*this, p);
++    else if (ownArchitecture(*this) || routing == ExhaustRouting::GroupedInline) applyArchitecture(*this, p);
++    // An inline engine may have two separate collectors despite sharing one cylinder head.
++    // Cylinder numbers follow the architecture firing order, rather than firing-slot parity.
++    if (routing == ExhaustRouting::GroupedInline && layout == Layout::Inline && !twoStroke() && count >= 4 && count % 2 == 0) {
++        const Architecture a = architectureOf(*this);
++        p.twoBanks = true;
++        for (int c = 0; c < count; ++c) {
++            const int slot = c == 0 ? 0 : count - c;
++            const int number = a.order[static_cast<std::size_t>(slot)];
++            p.bank[static_cast<std::size_t>(c)] = number <= count / 2 ? 0 : 1;
++        }
++    }
+     // La chambre de détente, accordée sur ce moteur : sur un quatre-temps (CLI seulement), sur l'ouverture de sa soupape.
+     if (exhaust == Exhaust::Expansion) p.chamber = expansionChamberFor(*this);
+     // Après le rotatif : les explosions inégales d'une pipe commune se posent sur les siennes.
+@@ -495,6 +506,28 @@ EngineProfile EngineConfig::toProfile() const {
+     if (directInjected(*this) || particulateFiltered(*this) || commonRailed(*this) || recirculated(*this)) applyInjection(*this, p);
+     // La came, si ce n'est pas celle d'origine : son calage, sa bouffée, ses gaz résiduels.
+     if (!camIsStock(*this)) applyCam(*this, p);
++    if (referenceAcoustics.enabled()) {
++        const auto& a = referenceAcoustics;
++        p.twoBanks = true;
++        p.referencePipeM = a.pipeM;
++        p.referenceBankGain = a.bankGain;
++        p.referenceResponse = a.response;
++        for (int slot = 0; slot < count; ++slot) {
++            const int index = slot == 0 ? 0 : count - slot;
++            const int cylinder = static_cast<int>(a.order[slot]) - 1;
++            p.firing[index] = slot == 0 ? 0.0f : 1.0f - static_cast<float>(slot) / count;
++            p.bank[index] = static_cast<int>(a.groups[cylinder]);
++            p.headerM[index] = a.headerM[cylinder];
++            p.firingGain[index] = a.pulseGain[cylinder];
++        }
++        const float exhaustHalf = a.valveTiming[0] * 0.5f;
++        const float intakeHalf = a.valveTiming[1] * 0.5f;
++        const float exhaustCenter = 360.0f - a.valveTiming[2];
++        const float intakeCenter = 360.0f + a.valveTiming[3];
++        p.camTiming = {(exhaustCenter - exhaustHalf) / 720.0f, (exhaustCenter + exhaustHalf) / 720.0f,
++                       (intakeCenter - intakeHalf) / 720.0f, (intakeCenter + intakeHalf) / 720.0f};
++        p.camHighTiming = p.camTiming;
++    }
+     return p;
+ }
+ 
+diff --git a/core/src/engine_sound.cpp b/core/src/engine_sound.cpp
+index 3bcdf8b..9da3c87 100644
+--- a/core/src/engine_sound.cpp
++++ b/core/src/engine_sound.cpp
+@@ -98,6 +98,7 @@ constexpr float kPathJitterS = 0.00003f;
+ // La turbulence décale le gaz d'un instant à l'autre : les raies se défont peu à peu vers les aigus.
+ constexpr float kSampleJitterS = 0.000022f;
+ constexpr int kJitterDelay = 16;
++#include "reference_ir_data.inc"
+ constexpr float kTurbulenceGain = 0.6f;
+ constexpr float kHeaderDampHz = 2000.0f;
+ constexpr float kCombustionMemory = 0.55f;
+@@ -284,6 +285,11 @@ float toneGain(float heardDb) {
+ }
+ 
+ /** Le gaz d'une rangée, du collecteur à la sortie : son propre souffle et sa propre ligne. */
++struct BypassPath {
++    dsp::Convolver line, pulseLine;
++    Svf highPass, highPassSecond, pulseHighPass, pulseHighPassSecond;
++    float full = 0.0f, pulse = 0.0f;
++};
+ struct GasPath {
+     float turbineWave = 0.0f;
+     float jitterState = 0.0f;
+@@ -293,6 +299,11 @@ struct GasPath {
+     Svf turbulenceBand;
+     dsp::Convolver line;
+     Svf highPass, highPassSecond;
++    // Same exhaust response, driven only by the combustion wave at its nominal delay.
++    std::unique_ptr<dsp::Convolver> pulseLine;
++    Svf pulseHighPass, pulseHighPassSecond;
++    float pulse = 0.0f;
++    std::unique_ptr<BypassPath> bypass;
+ };
+ 
+ }  // namespace
+@@ -324,6 +335,15 @@ struct EngineSound::State {
+     bool presetPosition = true;
+     bool stereo = false;
+     acoustics::SoundField field;
++    // Independent, same-position listener paths for offline mixer capture only.
++    // The full path always drives the original gain controller and limiter.
++    std::unique_ptr<acoustics::SoundField> splitIntake, splitIntakePulse, splitExhaust, splitPulse;
++    std::array<float, kSources> intakeStems{}, intakePulseStems{}, pulseStems{};
++    // Center-outlet closed mix, followed by the two outer bypass outlets.
++    std::array<std::unique_ptr<acoustics::SoundField>, 4> valveFields;
++    std::array<float, kSources> bypassStems{}, bypassPulseStems{};
++    Svf bypassTailBand;
++    float bypassTailTop = 0.0f, bypassTailLevel = 0.0f;
+     acoustics::CabinPath cabin;
+     acoustics::LevelMeter meter;
+     // Les sources de cet échantillon, en pascals à 1 m. Voir `Source` : tout ce qui s'entend passe par ici.
+@@ -462,6 +482,7 @@ struct EngineSound::State {
+     // Le trajet de l'admission, quand on a quitté le filtre d'origine : le rapport des deux, en plus de ce qui est calibré.
+     IntakePath intakePath;
+     dsp::Convolver intakeResponse;
++    std::unique_ptr<dsp::Convolver> intakePulseResponse;
+     bool otherFilter = false;
+     Source intakeOut = Source::Intake;
+     Svf turbulence, rumble;
+@@ -686,7 +707,7 @@ struct EngineSound::State {
+         jitterSamples = kSampleJitterS * sr;
+         noiseTopCoef = 1.0f - km::exp(-2.0f * static_cast<float>(km::kPi) * kNoiseTopHz / sr);
+         flowMeanCoef = 1.0f - km::exp(-2.0f * static_cast<float>(km::kPi) * 10.0f / sr);
+-        const int maxHeader = static_cast<int>(kMaxHeaderM / kSoundHotMS * sr) + 2;
++        const int maxHeader = static_cast<int>(kMaxHeaderM / 343.0f * sr) + 2;
+         for (auto& line : header) line.assign(maxHeader, 0.0f);
+         turbulence.set(900.0f, 0.6f, sr);
+         rumble.set(130.0f, 0.7f, sr);
+@@ -786,7 +807,7 @@ struct EngineSound::State {
+     /** Mêmes pièces, autres dimensions : le changement s'entend sans rien interrompre. */
+     static bool sameParts(const EngineProfile& a, const EngineProfile& b) {
+         return a.rotary == b.rotary && a.twoStroke == b.twoStroke && a.chamber == b.chamber && a.portEvo == b.portEvo && a.portTo == b.portTo && a.portIo == b.portIo && a.firingCount == b.firingCount && a.firing == b.firing && a.firingGain == b.firingGain && a.headerM == b.headerM &&
+-               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.diesel == b.diesel && a.turbo == b.turbo &&
++               a.exhaust == b.exhaust && a.exhaustScale == b.exhaustScale && a.referencePipeM == b.referencePipeM && a.referenceBankGain == b.referenceBankGain && a.referenceResponse == b.referenceResponse && a.diesel == b.diesel && a.turbo == b.turbo &&
+                a.electric == b.electric && a.supercharged == b.supercharged && a.routing == b.routing && a.bank == b.bank && a.twoBanks == b.twoBanks && sameShell(a.car, b.car) &&
+                a.airFilter == b.airFilter && (a.airFilter == AirFilter::Stock || (a.boreM == b.boreM && a.strokeM == b.strokeM && a.cylinders == b.cylinders && a.stackM == b.stackM)) && a.camshaft == b.camshaft &&
+                a.fuelSystem == b.fuelSystem && a.filterResistance == b.filterResistance;
+@@ -1067,6 +1088,33 @@ struct EngineSound::State {
+         return heard * carbPa * now * now * now;
+     }
+ 
++    void configureBypass(const EngineProfile& p) {
++        if (!valveFields[0]) return;
++        const double displacement = 0.7854 * static_cast<double>(p.boreM) * p.boreM * p.strokeM * p.cylinders;
++        // A separate response object keeps the reference path's response, gain and losses intact.
++        ExhaustLine branch(sr);
++        const auto& response = branch.computeCatalystBypass(displacement * 0.5);
++        for (auto& path : gas) {
++            path.bypass = std::make_unique<BypassPath>();
++            path.bypass->line.init(128, ExhaustLine::kImpulseLength / 128);
++            path.bypass->pulseLine.init(128, ExhaustLine::kImpulseLength / 128);
++            path.bypass->line.setImpulse(response.data(), static_cast<int>(response.size()));
++            path.bypass->pulseLine.setImpulse(response.data(), static_cast<int>(response.size()));
++            path.bypass->highPass = path.highPass;
++            path.bypass->highPassSecond = path.highPassSecond;
++            path.bypass->pulseHighPass = path.highPass;
++            path.bypass->pulseHighPassSecond = path.highPassSecond;
++        }
++        bypassTailBand.set(2000.0f, 0.5f, sr);
++        CarAcoustics closed = p.car, opened = p.car;
++        auto& ca = closed.sources[static_cast<std::size_t>(Source::ExhaustA)];
++        auto& cb = closed.sources[static_cast<std::size_t>(Source::ExhaustB)];
++        ca.at.y = cb.at.y = 0.0f;
++        opened.sources[static_cast<std::size_t>(Source::ExhaustA)].at.y = -0.10f;
++        opened.sources[static_cast<std::size_t>(Source::ExhaustB)].at.y = 0.10f;
++        for (int i = 0; i < 4; ++i) valveFields[i]->setCar(i < 2 ? closed : opened, !p.electric);
++    }
++
+     void applyProfile(const EngineProfile& p) {
+         active = p;
+         activeGeneration = wantedGeneration;
+@@ -1086,6 +1134,35 @@ struct EngineSound::State {
+             lineGain = line.gain();
+             gas[0].line.setImpulse(impulse.data(), static_cast<int>(impulse.size()));
+             if (twoPaths) gas[1].line.setImpulse(impulse.data(), static_cast<int>(impulse.size()));
++            for (auto& path : gas) {
++                if (path.pulseLine) path.pulseLine->setImpulse(impulse.data(), static_cast<int>(impulse.size()));
++            }
++            if (p.referencePipeM[0] > 0 && twoPaths) {
++                // Stock section topology remains native; scale each branch to its reference acoustic length.
++                constexpr float stockFixedM = 1.97f;
++                constexpr float stockStretchM = 1.60f;
++                float sumGain = 0.0f;
++                for (int bank = 0; bank < 2; ++bank) {
++                    const auto& response = line.compute(p.exhaust, km::max((p.referencePipeM[bank] - stockFixedM) / stockStretchM, 0.25f), displacement * 0.5,
++                                                        p.cylinders / 2, p.filterResistance);
++                    if (p.referenceResponse > 0) {
++                        const auto& source = p.referenceResponse == 1 ? kSmoothReferenceIr : kMildReferenceIr;
++                        std::array<float, ExhaustLine::kImpulseLength> reference{};
++                        const int delay = static_cast<int>((p.referencePipeM[bank] - km::min(p.referencePipeM[0], p.referencePipeM[1])) / 343.0f * sr);
++                        // The IR supplies the acoustic transfer function, never a rendered engine waveform.
++                        // Retain relative propagation delay between the two pipe outlets.
++                        for (int i = 0; i < static_cast<int>(source.size()) && i + delay < static_cast<int>(reference.size()); ++i)
++                            reference[static_cast<std::size_t>(i + delay)] = source[static_cast<std::size_t>(i)] * line.gain();
++                        gas[bank].line.setImpulse(reference.data(), static_cast<int>(reference.size()));
++                        if (gas[bank].pulseLine) gas[bank].pulseLine->setImpulse(reference.data(), static_cast<int>(reference.size()));
++                    } else {
++                        gas[bank].line.setImpulse(response.data(), static_cast<int>(response.size()));
++                        if (gas[bank].pulseLine) gas[bank].pulseLine->setImpulse(response.data(), static_cast<int>(response.size()));
++                    }
++                    sumGain += line.gain();
++                }
++                lineGain = 0.5f * sumGain;
++            }
+             // Ce qui détone dans le tube sort par la ligne : autant retenu que le reste de ses médiums.
+             spec.popOpening = km::pow(10.0f, static_cast<float>(-line.lossDb(100.0, 800.0)) / 20.0f);
+         }
+@@ -1100,10 +1177,18 @@ struct EngineSound::State {
+             geometry.densityKgM3 = geometry.densityKgM3 * static_cast<double>(p.car.air.densityRatio);
+             const std::vector<float>& inlet = intakePath.compute(p.airFilter, geometry);
+             intakeResponse.setImpulse(inlet.data(), static_cast<int>(inlet.size()));
++            if (intakePulseResponse) intakePulseResponse->setImpulse(inlet.data(), static_cast<int>(inlet.size()));
+             // Sans boîte, il s'ouvre dans le compartiment moteur, et en sort avec lui.
+             intakeOut = airFilterSpec(p.airFilter).underBonnet ? Source::Bay : Source::Intake;
+         }
+         field.setCar(p.car, !p.electric);
++        if (splitIntake) {
++            splitIntake->setCar(p.car, !p.electric);
++            splitIntakePulse->setCar(p.car, !p.electric);
++            splitExhaust->setCar(p.car, !p.electric);
++            splitPulse->setCar(p.car, !p.electric);
++        }
++        configureBypass(p);
+         if (presetPosition) applyListenerPreset();
+         cabin.setCar(p.car);
+         phase = 0.0f;
+@@ -1131,7 +1216,7 @@ struct EngineSound::State {
+         exhaustOpen.fill(false);
+         intakeOpen.fill(false);
+         for (int c = 0; c < cylinders; ++c) {
+-            const int delay = static_cast<int>((p.headerM[c] / kSoundHotMS) * sr);
++            const int delay = static_cast<int>((p.headerM[c] / (p.referencePipeM[0] > 0 ? 343.0f : kSoundHotMS)) * sr);
+             headerDelay[c] = std::max(delay, 1);
+             std::fill(header[c].begin(), header[c].end(), 0.0f);
+             headerSlot[c] = 0;
+@@ -1239,17 +1324,28 @@ struct EngineSound::State {
+     }
+ 
+     /** Les positions toutes prêtes, à la mesure de cette voiture. */
++    void setFieldTarget(const Point3& at, float facing, float speed) {
++        field.setTarget(at, facing, speed);
++        if (splitIntake) {
++            splitIntake->setTarget(at, facing, speed);
++            splitIntakePulse->setTarget(at, facing, speed);
++            splitExhaust->setTarget(at, facing, speed);
++            splitPulse->setTarget(at, facing, speed);
++            if (valveFields[0]) for (auto& f : valveFields) f->setTarget(at, facing, speed);
++        }
++    }
++
+     void applyListenerPreset() {
+         const CarAcoustics& car = active.car;
+         const float nan = std::numeric_limits<float>::quiet_NaN();
+         const float back = -car.lengthM / 2.0f;
+         constexpr float kEarHeight = 1.6f;
+         switch (listener) {
+-            case Listener::Cabin: field.setTarget(car.seat, 0.0f, kPresetSpeed); break;
+-            case Listener::EngineBay: field.setTarget({car.engine.x, car.engine.y + 0.1f, car.engine.z + 0.55f}, nan, kPresetSpeed); break;
+-            case Listener::Front: field.setTarget({-back + 3.0f, 0.5f, kEarHeight}, nan, kPresetSpeed); break;
+-            case Listener::Side: field.setTarget({0.0f, -5.0f, kEarHeight}, nan, kPresetSpeed); break;
+-            case Listener::Far: field.setTarget({-20.0f, -24.0f, kEarHeight}, nan, kPresetSpeed); break;
++            case Listener::Cabin: setFieldTarget(car.seat, 0.0f, kPresetSpeed); break;
++            case Listener::EngineBay: setFieldTarget({car.engine.x, car.engine.y + 0.1f, car.engine.z + 0.55f}, nan, kPresetSpeed); break;
++            case Listener::Front: setFieldTarget({-back + 3.0f, 0.5f, kEarHeight}, nan, kPresetSpeed); break;
++            case Listener::Side: setFieldTarget({0.0f, -5.0f, kEarHeight}, nan, kPresetSpeed); break;
++            case Listener::Far: setFieldTarget({-20.0f, -24.0f, kEarHeight}, nan, kPresetSpeed); break;
+             case Listener::Pipe: {
+                 // L'oreille à 8 cm de la sortie, un peu de côté pour ne pas être dans le jet, et la tête derrière elle.
+                 const SourcePlace& outlet = car.sources[static_cast<std::size_t>(Source::ExhaustA)];
+@@ -1260,10 +1356,10 @@ struct EngineSound::State {
+                 const Point3 head{outlet.at.x + kBack * reach, outlet.at.y + side * kAcross * reach, outlet.at.z + 0.02f};
+                 // L'oreille gauche vers la sortie : le regard est à sa droite.
+                 const float facing = static_cast<float>(std::atan2(static_cast<double>(kBack), static_cast<double>(-side * kAcross)));
+-                field.setTarget(head, facing, kPresetSpeed);
++                setFieldTarget(head, facing, kPresetSpeed);
+                 break;
+             }
+-            case Listener::Outside: field.setTarget({back - 5.0f, 0.0f, kEarHeight}, nan, kPresetSpeed); break;
++            case Listener::Outside: setFieldTarget({back - 5.0f, 0.0f, kEarHeight}, nan, kPresetSpeed); break;
+         }
+     }
+ 
+@@ -1426,6 +1522,13 @@ struct EngineSound::State {
+         eventGainStep = (eventSmoothed - eventGain) / static_cast<float>(kControlSamples);
+ 
+         field.control(kControlSamples);
++        if (splitIntake) {
++            splitIntake->control(kControlSamples);
++            splitIntakePulse->control(kControlSamples);
++            splitExhaust->control(kControlSamples);
++            splitPulse->control(kControlSamples);
++            if (valveFields[0]) for (auto& f : valveFields) f->control(kControlSamples);
++        }
+         updateCabin();
+         // Tout près du bloc, il garde tous ses aigus, quelle que soit la charge.
+         noiseOpen += (field.bayOpen() - noiseOpen) * smoothing(0.08f);
+@@ -1516,10 +1619,20 @@ struct EngineSound::State {
+         jetMean = flowNow / paths / outletArea;
+         jetDensity = 1.204f * airDensity / hot;
+         field.setJetSpeed(km::min(jetMean, 200.0f));
++        if (splitExhaust) {
++            splitExhaust->setJetSpeed(km::min(jetMean, 200.0f));
++            splitPulse->setJetSpeed(km::min(jetMean, 200.0f));
++            if (valveFields[0]) for (auto& f : valveFields) f->setJetSpeed(km::min(jetMean, 200.0f));
++        }
+ 
+         // Le bruit d'écoulement dans le silencieux ne traverse plus rien : il suit la vitesse (Selamet : 57 dB par décade de régime).
+         // Au ralenti, un souffle de fond demeure : la coque du silencieux, les fuites, le gaz qui brasse.
+         tailLevel = (spec.tailNoise * kTailPa * km::pow(km::max(jetMean, 3.0f) / 100.0f, 2.85f) + spec.tailFloor * kTailFloorPa) * cutGate;
++        if (valveFields[0]) {
++            const auto& openSpec = exhaustSpec(Exhaust::MufflerDelete);
++            bypassTailLevel = (openSpec.tailNoise * kTailPa * km::pow(km::max(jetMean, 3.0f) / 100.0f, 2.85f)
++                             + openSpec.tailFloor * kTailFloorPa) * cutGate;
++        }
+         // L'admission : le remplissage se fait entendre, surtout papillon ouvert.
+         inletLevel = kInletPa * (0.12f + 0.88f * load * load) * km::pow(rpmNow / 5000.0f, 1.25f) * crankHush * displacement / 0.002f;
+         if (carbActive) updateCarburetor(displacement, rpmNow);
+@@ -1989,6 +2102,12 @@ struct EngineSound::State {
+         if (field.inJet()) jetSample(0);
+         const float gasA = exhaustA + rumbled * rumbleShare;
+         const float gasB = exhaustB + rumbled * rumbleShare;
++        float pulseA = gas[0].pulse;
++        float pulseB = twoPaths ? gas[1].pulse : 0.0f;
++        if (!twoPaths && active.routing != ExhaustRouting::Single) {
++            pulseA *= 0.5f;
++            pulseB = pulseA;
++        }
+ 
+         const float intakeNoise = random();
+         intakeBand.process(intakeNoise);
+@@ -2045,7 +2164,8 @@ struct EngineSound::State {
+             float casing = 0.0f, inlet = 0.0f;
+             supercharger.sample(phaseInc * acyclism, phase * static_cast<float>(cylinders), casing, inlet);
+             stem(Source::Bay) += casing * eventGain;
+-            stem(Source::Intake) += inlet * eventGain;
++            addIntakeStem(Source::Intake, inlet * eventGain);
++            if (splitIntakePulse) intakePulseStems[static_cast<std::size_t>(Source::Intake)] += inlet * eventGain;
+         }
+ 
+         // Ce que le bloc rayonne : la combustion, et un fond mécanique large.
+@@ -2077,21 +2197,43 @@ struct EngineSound::State {
+         const bool twoOutlets = twoPaths || active.routing != ExhaustRouting::Single;
+         stem(Source::ExhaustA) += (gasA + (twoOutlets ? tail * 0.7f : tail)) * gain + (twoOutlets ? pops * 0.5f : pops);
+         stem(Source::ExhaustB) += twoOutlets ? (gasB + tail * 0.7f) * gain + pops * 0.5f : 0.0f;
++        if (valveFields[0] && twoPaths) {
++            bypassTailBand.process(tailNoise);
++            bypassTailTop += (bypassTailBand.bp - bypassTailTop) * tailTopCoef;
++            const float openTail = (bypassTailTop + (bypassTailBand.bp - bypassTailTop) * km::min(load * load, 1.0f)) * bypassTailLevel;
++            for (int bank = 0; bank < 2; ++bank) {
++                const auto source = static_cast<std::size_t>(bank == 0 ? Source::ExhaustA : Source::ExhaustB);
++                bypassStems[source] = (gas[bank].bypass->full + rumbled * rumbleShare + openTail * 0.7f) * gain + pops * 0.5f;
++                bypassPulseStems[source] = gas[bank].bypass->pulse * gain + pops * 0.5f;
++            }
++        }
++        if (splitPulse) {
++            pulseStems[static_cast<std::size_t>(Source::ExhaustA)] = pulseA * gain + (twoOutlets ? pops * 0.5f : pops);
++            pulseStems[static_cast<std::size_t>(Source::ExhaustB)] = twoOutlets ? pulseB * gain + pops * 0.5f : 0.0f;
++        }
+         // Le compresseur et sa décharge sont sur le conduit d'admission : ils sortent avec lui.
+         const float inletStem = (inducted * cutGate * kIntakePa + inletTone.bp * inletLevel * cutGate) * gain + turboBus * kTurboPa * eventGain;
+         const float carbHiss = carbActive ? carburetorSample(intake, carbSixth) * gain : 0.0f;
++        if (splitIntakePulse) {
++            // The resonant pressure pulse follows cylinder suction. Broadband induction,
++            // carburetor hiss and noise-generated turbo whistle/release remain in the flow stem.
++            const float inletPulse = inletTone.bp * inletLevel * cutGate * gain;
++            const Source source = otherFilter ? intakeOut : Source::Intake;
++            intakePulseStems[static_cast<std::size_t>(source)] += otherFilter
++                ? intakePulseResponse->process(inletPulse) : inletPulse;
++        }
+         if (otherFilter) {
+             // Le col d'un carburateur unique est derrière le filtre : son souffle remonte le même chemin que l'aspiration. Chaque corps
+             // d'un carburateur par cylindre a sa bouche à lui : son souffle n'a que l'air devant lui, et sort là où ces bouches s'ouvrent.
+             if (carbActive && !carbMulti) {
+-                stem(intakeOut) += intakeResponse.process(inletStem + carbHiss);
++                addIntakeStem(intakeOut, intakeResponse.process(inletStem + carbHiss));
+             } else {
+-                stem(intakeOut) += intakeResponse.process(inletStem);
+-                if (carbActive) stem(intakeOut) += carbHiss;
++                addIntakeStem(intakeOut, intakeResponse.process(inletStem));
++                if (carbActive) addIntakeStem(intakeOut, carbHiss);
+             }
+         } else {
+-            stem(Source::Intake) += inletStem;
+-            if (carbActive) stem(Source::Intake) += carbHiss;
++            addIntakeStem(Source::Intake, inletStem);
++            if (carbActive) addIntakeStem(Source::Intake, carbHiss);
+         }
+         float engineNoise = (mechanical * (0.4f + 0.6f * cutGate) * kMechanicalPa + block) * blockLevel * gain;
+         if (sohc) {
+@@ -2133,6 +2275,10 @@ struct EngineSound::State {
+             const float dynamic = 0.5f * jetDensity * (u * u - jetMean * jetMean);
+             const float wind = 0.146f * 0.5f * jetDensity * jetMean * jetMean * turbulence;
+             field.setJetSignal(outlet, (dynamic + wind) * gain);
++            if (splitExhaust) {
++                splitExhaust->setJetSignal(outlet, (dynamic + wind) * gain);
++                splitPulse->setJetSignal(outlet, dynamic * gain);
++            }
+         }
+     }
+ 
+@@ -2158,6 +2304,25 @@ struct EngineSound::State {
+         const float older = path.jitterLine[static_cast<std::size_t>(readIndex)];
+         const float newer = path.jitterLine[static_cast<std::size_t>((readIndex + 1) % static_cast<int>(path.jitterLine.size()))];
+         const float shaken = older + (newer - older) * readFrac;
++        if (path.pulseLine) {
++            const int nominal = (path.jitterAt + static_cast<int>(path.jitterLine.size()) - kJitterDelay)
++                % static_cast<int>(path.jitterLine.size());
++            const float pulseRaw = path.pulseLine->process(path.jitterLine[static_cast<std::size_t>(nominal)])
++                * linePressure * exhaustLaw * active.referenceBankGain[second ? 1 : 0];
++            path.pulseHighPass.process(pulseRaw);
++            const float first = pulseRaw - path.pulseHighPass.lp - path.pulseHighPass.k * path.pulseHighPass.bp;
++            path.pulseHighPassSecond.process(first);
++            path.pulse = first - path.pulseHighPassSecond.lp - path.pulseHighPassSecond.k * path.pulseHighPassSecond.bp;
++            if (path.bypass) {
++                auto& b = *path.bypass;
++                const float pulse = b.pulseLine.process(path.jitterLine[static_cast<std::size_t>(nominal)])
++                    * linePressure * exhaustLaw * active.referenceBankGain[second ? 1 : 0];
++                b.pulseHighPass.process(pulse);
++                const float pass = pulse - b.pulseHighPass.lp - b.pulseHighPass.k * b.pulseHighPass.bp;
++                b.pulseHighPassSecond.process(pass);
++                b.pulse = pass - b.pulseHighPassSecond.lp - b.pulseHighPassSecond.k * b.pulseHighPassSecond.bp;
++            }
++        }
+         path.jitterAt = path.jitterAt + 1 == static_cast<int>(path.jitterLine.size()) ? 0 : path.jitterAt + 1;
+ 
+         // Le débit brasse l'air : un bruit proportionnel à ce qui passe, qui traverse la ligne comme le reste.
+@@ -2168,7 +2333,15 @@ struct EngineSound::State {
+         const float agitated = shaken + (shaken - path.flowMean) * path.turbulenceBand.lp * kTurbulenceGain * gustSmooth * flowNoise * jetShape;
+ 
+         // Toute la ligne d'échappement : tubes, catalyseur, silencieux, sortie à l'air libre.
+-        const float raw = path.line.process(agitated) * linePressure * exhaustLaw;
++        const float raw = path.line.process(agitated) * linePressure * exhaustLaw * active.referenceBankGain[second ? 1 : 0];
++        if (path.bypass) {
++            auto& b = *path.bypass;
++            const float open = b.line.process(agitated) * linePressure * exhaustLaw * active.referenceBankGain[second ? 1 : 0];
++            b.highPass.process(open);
++            const float pass = open - b.highPass.lp - b.highPass.k * b.highPass.bp;
++            b.highPassSecond.process(pass);
++            b.full = pass - b.highPassSecond.lp - b.highPassSecond.k * b.highPassSecond.bp;
++        }
+         // Le débit qui sort, pour le jet : l'intégrale de ce que la pression rayonnée doit à sa dérivée.
+         float& flow = jetFlow[second ? 1 : 0];
+         flow = flow * jetLeak + raw / kMonopoleAt1m / sr;
+@@ -2268,6 +2441,10 @@ struct EngineSound::State {
+     }
+ 
+     float& stem(Source source) { return stems[static_cast<std::size_t>(source)]; }
++    void addIntakeStem(Source source, float value) {
++        stem(source) += value;
++        if (splitIntake) intakeStems[static_cast<std::size_t>(source)] += value;
++    }
+ 
+     /** Les sources de cet échantillon, en pascals à 1 m, dans l'air du jour : `stems` et `structure`. */
+     void generateFrame(float wantedRpm, float volume) {
+@@ -2277,6 +2454,8 @@ struct EngineSound::State {
+         }
+         --controlLeft;
+         stems.fill(0.0f);
++        if (splitIntake) { intakeStems.fill(0.0f); intakePulseStems.fill(0.0f); pulseStems.fill(0.0f); }
++        if (valveFields[0]) { bypassStems.fill(0.0f); bypassPulseStems.fill(0.0f); }
+         structure = 0.0f;
+         chassisCabin = 0.0f;
+         if (active.electric) electricSample();
+@@ -2288,13 +2467,36 @@ struct EngineSound::State {
+         // Tout rayonne dans l'air du jour (voir `airDensity`). Les supports moteur, eux, ne passent pas par l'air.
+         if (airDensity != 1.0f) {
+             for (float& s : stems) s *= airDensity;
++            if (splitIntake) {
++                for (float& s : intakeStems) s *= airDensity;
++                for (float& s : intakePulseStems) s *= airDensity;
++                for (float& s : pulseStems) s *= airDensity;
++                if (valveFields[0]) { for (float& s : bypassStems) s *= airDensity; for (float& s : bypassPulseStems) s *= airDensity; }
++            }
+         }
+     }
+ 
+-    void nextFrame(float wantedRpm, float volume, float& left, float& right) {
++    void nextFrame(float wantedRpm, float volume, float& left, float& right, float* split = nullptr, float* valves = nullptr) {
+         generateFrame(wantedRpm, volume);
+         float l = 0.0f, r = 0.0f;
+         field.process(stems, l, r);
++        std::array<float, 4> valveL{}, valveR{};
++        float inletPulseL = 0.0f, inletPulseR = 0.0f, inletL = 0.0f, inletR = 0.0f, tailL = 0.0f, tailR = 0.0f, pulseL = 0.0f, pulseR = 0.0f;
++        if (split) {
++            std::array<float, kSources> exhaust{};
++            exhaust[static_cast<std::size_t>(Source::ExhaustA)] = stem(Source::ExhaustA);
++            exhaust[static_cast<std::size_t>(Source::ExhaustB)] = stem(Source::ExhaustB);
++            splitIntake->process(intakeStems, inletL, inletR);
++            splitIntakePulse->process(intakePulseStems, inletPulseL, inletPulseR);
++            splitExhaust->process(exhaust, tailL, tailR);
++            splitPulse->process(pulseStems, pulseL, pulseR);
++            if (valves) {
++                valveFields[0]->process(exhaust, valveL[0], valveR[0]);
++                valveFields[1]->process(pulseStems, valveL[1], valveR[1]);
++                valveFields[2]->process(bypassStems, valveL[2], valveR[2]);
++                valveFields[3]->process(bypassPulseStems, valveL[3], valveR[3]);
++            }
++        }
+         if (cabinActive) {
+             float insideL = 0.0f, insideR = 0.0f;
+             cabin.process(stems, structure, insideL, insideR, stereo, chassisCabin);
+@@ -2307,10 +2509,36 @@ struct EngineSound::State {
+         else meter.addMono(l);
+         const float power = stereo ? 0.5f * (l * l + r * r) : l * l;
+         outputEnergy += (power - outputEnergy) * outputCoef;
+-        left = l * outGain;
+-        right = r * outGain;
++        const float sampleGain = outGain;
++        left = l * sampleGain;
++        right = r * sampleGain;
+         outGain += outGainStep;
++        const float rawL = left, rawR = right;
+         limit(left, right);
++        if (split) {
++            // Preserve the full mix's exact dynamics, stereo processing and limiter.
++            const float scaleL = sampleGain * (km::abs(rawL) > 1e-12f ? left / rawL : limiterGain);
++            const float scaleR = sampleGain * (km::abs(rawR) > 1e-12f ? right / rawR : limiterGain);
++            const float full = 0.5f * (left + right);
++            const float intake = 0.5f * (inletL * scaleL + inletR * scaleR);
++            split[0] = 0.5f * (inletPulseL * scaleL + inletPulseR * scaleR);
++            split[1] = intake - split[0];
++            const float exhaust = 0.5f * (tailL * scaleL + tailR * scaleR);
++            split[2] = 0.5f * (pulseL * scaleL + pulseR * scaleR);
++            // Difference contains the flow-induced phase jitter, turbulence, rumble and outlet hiss.
++            split[3] = exhaust - split[2];
++            // Body/valvetrain, injector and structure sources; include any rounding residual.
++            // This capture is exterior stationary, so there are no tyre/road sources.
++            split[4] = full - intake - exhaust;
++            split[5] = full;
++            if (valves) {
++                const auto mono = [&](int i) { return 0.5f * (valveL[i] * scaleL + valveR[i] * scaleR); };
++                valves[0] = mono(1);
++                valves[1] = mono(0) - valves[0];
++                valves[2] = mono(3);
++                valves[3] = mono(2) - valves[2];
++            }
++        }
+     }
+ };
+ 
+@@ -2364,6 +2592,48 @@ void EngineSound::renderStereo(float* left, float* right, int count) {
+     }
+ }
+ 
++void EngineSound::renderMixedStems(float* interleaved, int count) {
++    if (!s_->splitIntake) {
++        s_->splitIntake = std::make_unique<acoustics::SoundField>(s_->field);
++        s_->splitIntakePulse = std::make_unique<acoustics::SoundField>(s_->field);
++        s_->intakePulseResponse = std::make_unique<dsp::Convolver>(s_->intakeResponse);
++        s_->splitExhaust = std::make_unique<acoustics::SoundField>(s_->field);
++        s_->splitPulse = std::make_unique<acoustics::SoundField>(s_->field);
++        for (auto& path : s_->gas) {
++            path.pulseLine = std::make_unique<dsp::Convolver>(path.line);
++            path.pulseHighPass = path.highPass;
++            path.pulseHighPassSecond = path.highPassSecond;
++        }
++    }
++    if (!s_->stereo) {
++        s_->stereo = true;
++        s_->field.setStereo(true);
++        s_->splitIntake->setStereo(true);
++        s_->splitIntakePulse->setStereo(true);
++        s_->splitExhaust->setStereo(true);
++        s_->splitPulse->setStereo(true);
++    }
++    for (int i = 0; i < count; ++i) {
++        float left = 0.0f, right = 0.0f;
++        s_->nextFrame(targetRpm_.load(std::memory_order_relaxed), volume_.load(std::memory_order_relaxed),
++                      left, right, interleaved + 6 * i);
++    }
++}
++
++void EngineSound::renderValvedStems(float* interleaved, int count) {
++    if (!s_->valveFields[0]) {
++        renderMixedStems(nullptr, 0);
++        for (auto& field : s_->valveFields) field = std::make_unique<acoustics::SoundField>(s_->field);
++        s_->configureBypass(s_->active);
++        for (auto& field : s_->valveFields) field->setStereo(true);
++    }
++    for (int i = 0; i < count; ++i) {
++        float left = 0.0f, right = 0.0f;
++        s_->nextFrame(targetRpm_.load(std::memory_order_relaxed), volume_.load(std::memory_order_relaxed),
++                      left, right, interleaved + 10 * i, interleaved + 10 * i + 6);
++    }
++}
++
+ void EngineSound::renderSources(float* const* out, int count) {
+     for (int i = 0; i < count; ++i) {
+         s_->generateFrame(targetRpm_.load(std::memory_order_relaxed), volume_.load(std::memory_order_relaxed));
+diff --git a/core/src/exhaust_line.cpp b/core/src/exhaust_line.cpp
+index 77ff231..4bcfb76 100644
+--- a/core/src/exhaust_line.cpp
++++ b/core/src/exhaust_line.cpp
+@@ -288,6 +288,18 @@ const std::vector<float>& ExhaustLine::compute(Exhaust exhaust, float scale, dou
+     return respond(sections, count, scale, baseArea, branchOmega, filterResistance, filterAfter);
+ }
+ 
++const std::vector<float>& ExhaustLine::computeCatalystBypass(double displacementM3) {
++    // Compact mid-engine bypass: catalyst stays upstream, both silencers are bypassed.
++    // Dimensions are an acoustic approximation of the short direct branch.
++    constexpr std::array<Section, 3> sections{{
++        {0.35, 1.0, kWall, 0.0, false},
++        {0.26, 3.5, kWall, kCat, false},
++        {0.80, 1.15, kWall, 0.0, false},
++    }};
++    const double diameter = std::clamp(0.05 * std::sqrt(displacementM3 / 0.002), 0.032, 0.09);
++    return respond(sections.data(), sections.size(), 1.0f, kPi * diameter * diameter / 4.0, 100.0, 0.0, 0);
++}
++
+ const std::vector<float>& ExhaustLine::computeExpansion(const ExpansionChamber& chamber, int chambers, float scale, double displacementM3) {
+     const double diameter = std::clamp(0.05 * std::sqrt(displacementM3 / 0.002), 0.032, 0.09);
+     const double baseArea = kPi * diameter * diameter / 4.0;
+diff --git a/core/src/exhaust_line.hpp b/core/src/exhaust_line.hpp
+index c7fc369..532e3b4 100644
+--- a/core/src/exhaust_line.hpp
++++ b/core/src/exhaust_line.hpp
+@@ -52,6 +52,8 @@ public:
+      */
+     const std::vector<float>& computeExpansion(const ExpansionChamber& chamber, int chambers, float scale, double displacementM3);
+ 
++    const std::vector<float>& computeCatalystBypass(double displacementM3);
++
+     /** Énergie de la dernière réponse (racine de la somme des carrés) : sert à ce qui doit suivre son niveau. */
+     float gain() const { return gain_; }
+     /** Atténuation (dB) par rapport au tube seul, moyennée dans cette bande : ce que la ligne retire. */
+diff --git a/core/src/powertrain.cpp b/core/src/powertrain.cpp
+index 44baa59..6b076cd 100644
+--- a/core/src/powertrain.cpp
++++ b/core/src/powertrain.cpp
+@@ -281,17 +281,20 @@ CarAcoustics carAcousticsOf(const CarConfig& car, const EngineProfile& profile)
+         a.sources[static_cast<std::size_t>(source)] = SourcePlace{at, extent, kGroundCoherence};
+     };
+     // Une sortie unique est décalée d'un côté ; deux sorties s'écartent.
+-    const float tailY = profile.routing == ExhaustRouting::Single ? -0.35f : 0.4f * body.widthM / 2.0f + 0.2f;
++    const bool groupedInline = profile.routing == ExhaustRouting::GroupedInline;
++    const float tailY = groupedInline ? -0.40f : (profile.routing == ExhaustRouting::Single ? -0.35f : 0.4f * body.widthM / 2.0f + 0.2f);
+     // Rayon de sortie : le tube suit la cylindrée (voir ExhaustLine).
+     const double litres = static_cast<double>(profile.boreM * profile.boreM * profile.strokeM) * 0.7854 * profile.cylinders * 1000.0;
+-    const double diameter = std::clamp(0.05 * std::sqrt(std::max(litres, 0.1) / 2.0), 0.032, 0.09);
++    const double outletLitres = groupedInline ? litres * 0.5 : litres;
++    const double diameter = std::clamp(0.05 * std::sqrt(std::max(outletLitres, 0.1) / 2.0), 0.032, 0.09);
+     a.outletRadiusM = static_cast<float>(diameter / 2.0);
+     // La pression au plan de sortie est celle d'un monopôle à 0,35 rayon : la source ne diverge jamais. Et le centre
+     // acoustique est à 0,61 rayon en aval de la bouche : c'est la correction de bout.
+     const float outletExtent = 0.35f * a.outletRadiusM;
+     const float outletX = rearEnd - 0.03f - 0.61f * a.outletRadiusM;
+     place(Source::ExhaustA, {outletX, tailY, body.outletHeightM}, outletExtent);
+-    place(Source::ExhaustB, {outletX, profile.routing == ExhaustRouting::Single ? tailY : -tailY, body.outletHeightM}, outletExtent);
++    const float secondTailY = groupedInline ? tailY - 0.09f : (profile.routing == ExhaustRouting::Single ? tailY : -tailY);
++    place(Source::ExhaustB, {outletX, secondTailY, body.outletHeightM}, outletExtent);
+ 
+     // L'admission : derrière la calandre sur un moteur avant, une prise d'air sur le flanc au centre, le capot arrière au fond.
+     if (placement == EnginePlacement::Front) place(Source::Intake, {-rearEnd + 0.02f, 0.3f, 0.65f}, 0.06f);
+diff --git a/core/src/preset_reader.cpp b/core/src/preset_reader.cpp
+index 2232df2..ec41b1c 100644
+--- a/core/src/preset_reader.cpp
++++ b/core/src/preset_reader.cpp
+@@ -187,7 +187,7 @@ constexpr Choice<Layout> kLayouts[] = {{"inline", Layout::Inline}, {"v", Layout:
+ constexpr Choice<Exhaust> kExhausts[] = {{"stock", Exhaust::Stock},          {"sport", Exhaust::Sport}, {"straight", Exhaust::Straight},
+                                          {"no_muffler", Exhaust::MufflerDelete}, {"no_resonator", Exhaust::ResonatorDelete}, {"quiet", Exhaust::Quiet},
+                                          {"expansion", Exhaust::Expansion}};
+-constexpr Choice<ExhaustRouting> kRoutings[] = {{"single", ExhaustRouting::Single}, {"dual", ExhaustRouting::Dual}, {"h", ExhaustRouting::HPipe}, {"x", ExhaustRouting::XPipe}};
++constexpr Choice<ExhaustRouting> kRoutings[] = {{"single", ExhaustRouting::Single}, {"dual", ExhaustRouting::Dual}, {"h", ExhaustRouting::HPipe}, {"x", ExhaustRouting::XPipe}, {"grouped_inline", ExhaustRouting::GroupedInline}};
+ constexpr Choice<EnginePlacement> kPlacements[] = {{"front", EnginePlacement::Front}, {"mid", EnginePlacement::Mid}, {"rear", EnginePlacement::Rear}};
+ constexpr Choice<Insulation> kInsulations[] = {{"stripped", Insulation::Stripped}, {"light", Insulation::Light}, {"standard", Insulation::Standard},
+                                                {"comfort", Insulation::Comfort},   {"luxury", Insulation::Luxury}};
+@@ -727,6 +727,28 @@ private:
+      * Les rapports d'une famille sur mesure : la chaîne "3.3,1.94,1.31" du script (morceaux vides ignorés, espaces tolérés autour),
+      * ou un tableau de nombres. Au plus `kMaxGears`.
+      */
++    template <std::size_t N>
++    bool readAcousticArray(std::array<float, N>& out) {
++        if (peek() != '[') return wrongType("an array");
++        advance();
++        skipSpace();
++        out.fill(-1.0f);
++        std::size_t count = 0;
++        while (!atEnd() && peek() != ']') {
++            if (count >= N) return fail(ReadError::OutOfRange, line_, column_, "too many acoustic values");
++            if (!readFloat(out[count++])) return false;
++            skipSpace();
++            if (atEnd()) return unexpectedEnd();
++            if (peek() == ']') break;
++            if (peek() != ',') return syntax("expected ',' or ']'");
++            advance();
++            skipSpace();
++        }
++        if (atEnd()) return unexpectedEnd();
++        advance();
++        return true;
++    }
++
+     bool readRatios(std::array<float, kMaxGears>& out) {
+         std::array<float, kMaxGears> ratios{};
+         int count = 0;
+@@ -827,6 +849,14 @@ private:
+         if (k == "turboRelease") return readEnum(e.turboRelease, kReleases);
+         if (k == "boostBar") return readFloat(e.boostBar);
+         if (k == "routing") return readEnum(e.routing, kRoutings);
++        if (k == "referenceFiringOrder") return readAcousticArray(e.referenceAcoustics.order);
++        if (k == "referenceExhaustGroups") return readAcousticArray(e.referenceAcoustics.groups);
++        if (k == "referenceHeaderM") return readAcousticArray(e.referenceAcoustics.headerM);
++        if (k == "referencePulseGain") return readAcousticArray(e.referenceAcoustics.pulseGain);
++        if (k == "referencePipeM") return readAcousticArray(e.referenceAcoustics.pipeM);
++        if (k == "referenceBankGain") return readAcousticArray(e.referenceAcoustics.bankGain);
++        if (k == "referenceValveTiming") return readAcousticArray(e.referenceAcoustics.valveTiming);
++        if (k == "referenceResponse") return readInt(e.referenceAcoustics.response, 0, 2);
+         if (k == "turboSize") return readEnum(e.turboSize, kTurboSizes);
+         if (k == "superchargerKind") return readEnum(e.superchargerKind, kSuperchargers);
+         if (k == "antiLag") return readEnum(e.antiLag, kAntiLags);
+@@ -935,6 +965,28 @@ private:
+                 return syntax("expected ',' or '}' after a value");
+             }
+         }
++        const auto& e = car.powertrain.engine;
++        const auto& a = e.referenceAcoustics;
++        if (a.enabled()) {
++            std::array<bool, kMaxCylinders> hasCylinder{};
++            int firstBank = 0;
++            if (e.cylinders < 4 || e.cylinders % 2 || e.twoStroke() || e.layout == Layout::Rotary || e.routing == ExhaustRouting::Single)
++                return fail(ReadError::OutOfRange, line, column, "reference acoustics needs an even four-stroke engine with two exhaust paths");
++            for (int i = 0; i < e.cylinders; ++i) {
++                const float f = a.order[i];
++                if (!(f >= 1 && f <= e.cylinders) || static_cast<int>(f) != f || hasCylinder[static_cast<int>(f)-1]
++                    || !(a.groups[i] == 0 || a.groups[i] == 1) || !(a.headerM[i] > 0 && a.headerM[i] <= 1.2f)
++                    || !(a.pulseGain[i] > 0 && a.pulseGain[i] <= 2))
++                    return fail(ReadError::OutOfRange, line, column, "invalid reference cylinder order, group, length or gain");
++                hasCylinder[static_cast<int>(f)-1] = true;
++                firstBank += a.groups[i] == 0;
++            }
++            if (firstBank != e.cylinders / 2 || !(a.pipeM[0] > 0 && a.pipeM[0] <= 6 && a.pipeM[1] > 0 && a.pipeM[1] <= 6)
++                || !(a.bankGain[0] > 0 && a.bankGain[0] <= 2 && a.bankGain[1] > 0 && a.bankGain[1] <= 2)
++                || !(a.valveTiming[0] >= 180 && a.valveTiming[0] <= 320 && a.valveTiming[1] >= 180 && a.valveTiming[1] <= 320
++                && a.valveTiming[2] >= 90 && a.valveTiming[2] <= 140 && a.valveTiming[3] >= 90 && a.valveTiming[3] <= 140))
++                return fail(ReadError::OutOfRange, line, column, "invalid reference exhaust paths or valve timing");
++        }
+         static constexpr struct {
+             unsigned bit;
+             const char* name;
+diff --git a/core/src/revforge_c.cpp b/core/src/revforge_c.cpp
+index 7220f92..3f1df16 100644
+--- a/core/src/revforge_c.cpp
++++ b/core/src/revforge_c.cpp
+@@ -108,7 +108,7 @@ static_assert(std::is_trivially_copyable_v<SoundSetup>, "une configuration passe
+ // Les octets du mode découplé (680 et 1752 avec leur en-tête, en natif comme en WebAssembly) : un état du son porte aussi les quatre
+ // roues des sons du châssis (`SoundDrive::chassis`). Changer `SoundDrive`, `ChassisWheel`, `EngineProfile` ou `GearboxSpec` change ces
+ // tailles, donc les octets échangés : incrémenter REVFORGE_ABI_VERSION, puis mettre ces nombres à jour (et docs/integration.md).
+-static_assert(sizeof(SoundFrame) == 664 && sizeof(SoundSetup) == 1736, "les octets du mode découplé ont changé : REVFORGE_ABI_VERSION");
++static_assert(sizeof(SoundFrame) == 664 && sizeof(SoundSetup) == 1752, "les octets du mode découplé ont changé : REVFORGE_ABI_VERSION");
+ 
+ /** Une commande d'écoute : une position toute prête, ou une pose de jeu. */
+ struct ListenerCommand {
+@@ -973,6 +973,30 @@ void revforge_sound_render(revforge_sound* sound, float* left, float* right, int
+     sound->publish(*sound->sound);
+ }
+ 
++void revforge_sound_render_mixed_stems(revforge_sound* sound, float* interleaved, int32_t frames) {
++    if (sound == nullptr || interleaved == nullptr || frames <= 0 || sound->car != nullptr) return;
++    sound->drain();
++    for (int done = 0; done < frames;) {
++        const int n = frames - done < kRenderSlice ? frames - done : kRenderSlice;
++        sound->follow(n);
++        sound->sound->renderMixedStems(interleaved + 6 * done, n);
++        done += n;
++    }
++    sound->publish(*sound->sound);
++}
++
++void revforge_sound_render_valved_stems(revforge_sound* sound, float* interleaved, int32_t frames) {
++    if (sound == nullptr || interleaved == nullptr || frames <= 0 || sound->car != nullptr) return;
++    sound->drain();
++    for (int done = 0; done < frames;) {
++        const int n = frames - done < kRenderSlice ? frames - done : kRenderSlice;
++        sound->follow(n);
++        sound->sound->renderValvedStems(interleaved + 10 * done, n);
++        done += n;
++    }
++    sound->publish(*sound->sound);
++}
++
+ void revforge_sound_render_sources(revforge_sound* sound, float* const* sources, int32_t frames) {
+     if (sound == nullptr || sources == nullptr || frames <= 0) return;
+     if (sound->car != nullptr) {

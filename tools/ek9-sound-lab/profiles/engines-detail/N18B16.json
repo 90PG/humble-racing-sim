@@ -1,0 +1,124 @@
+{
+  "id": "N18B16",
+  "name": "N18B16",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1598,
+  "boreMm": 77,
+  "redlineRpm": 6800,
+  "compressionRatio": 10.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1130,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.8,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboPipeMm": 100,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.27,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.12,
+    0.12,
+    0.12,
+    0.12
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.43,
+    3.43
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 8.624,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.045,
+  "referenceExhaustSegments": [
+    1.002,
+    0.189,
+    0.633,
+    0.184,
+    0.204,
+    0.671,
+    0.548,
+    6.403
+  ],
+  "referenceIntakeGeometry": [
+    0.038,
+    1.918,
+    0.203,
+    0.055
+  ],
+  "referenceCamGeometry": [
+    8.193,
+    8.624,
+    8.193,
+    8.624,
+    26.18,
+    30.8,
+    2,
+    2
+  ],
+  "referenceVariableLiftMinMm": 0.4,
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1450,
+    1650,
+    5750,
+    0.892
+  ],
+  "referenceTwinScroll": true
+}

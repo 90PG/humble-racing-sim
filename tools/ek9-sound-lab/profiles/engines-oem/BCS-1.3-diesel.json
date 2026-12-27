@@ -1,0 +1,72 @@
+{
+  "id": "BCS-1.3-diesel",
+  "name": "BCS-1.3-diesel",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 3,
+  "layout": "inline",
+  "displacementCc": 1318,
+  "boreMm": 82,
+  "redlineRpm": 2750,
+  "compressionRatio": 17,
+  "camshaft": "ohv",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 1100,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "diesel",
+  "dieselInjection": "mechanical",
+  "egr": false,
+  "particulateFilter": false,
+  "referenceIntakeM": 0.44,
+  "referenceFiringOrder": [
+    1,
+    3,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    240,
+    480
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.496,
+    0.496,
+    0.496
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.984,
+    4.984
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 205,
+  "camLiftMm": 8.61,
+  "lobeSeparationDeg": 114,
+  "referenceValveTiming": [
+    205,
+    205,
+    114,
+    114
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "M113K",
+  "name": "M113K",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 8,
+  "layout": "cross_plane",
+  "displacementCc": 5439,
+  "boreMm": 97,
+  "redlineRpm": 6400,
+  "compressionRatio": 9,
+  "camshaft": "sohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 1812,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "x",
+  "aspiration": "supercharger",
+  "fuel": "petrol",
+  "superchargerKind": "twin_screw",
+  "boostBar": 0.8,
+  "referenceIntakeM": 0.35,
+  "referenceFiringOrder": [
+    1,
+    5,
+    4,
+    8,
+    6,
+    3,
+    7,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    90,
+    180,
+    270,
+    360,
+    450,
+    540,
+    630
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.548,
+    0.548,
+    0.548,
+    0.548,
+    0.566,
+    0.566,
+    0.566,
+    0.566
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.522,
+    4.652
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 10.864,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

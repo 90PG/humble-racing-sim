@@ -1,0 +1,23 @@
+{
+  "id": "B16B",
+  "name": "B16B",
+  "description": "EK9 acoustic approximation",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1595,
+  "boreMm": 81,
+  "redlineRpm": 8700,
+  "compressionRatio": 10.8,
+  "camshaft": "dohc",
+  "valveTiming": "two_step",
+  "camLiftMm": 8.6,
+  "airFilter": "stock",
+  "exhaust": "stock",
+  "pops": "off",
+  "body": "compact",
+  "massKg": 1070,
+  "rimInch": 15,
+  "drive": "front",
+  "placement": "front",
+  "insulation": "standard"
+}

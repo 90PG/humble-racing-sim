@@ -1,0 +1,124 @@
+{
+  "id": "B48-CooperS",
+  "name": "B48-CooperS",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 1998,
+  "boreMm": 82,
+  "redlineRpm": 6800,
+  "compressionRatio": 11,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1160,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 1,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "medium",
+  "boostControl": "electronic",
+  "turboPipeMm": 100,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.32,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.12,
+    0.12,
+    0.12,
+    0.12
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.43,
+    3.43
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.184,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.05,
+  "referenceExhaustSegments": [
+    1.002,
+    0.189,
+    0.633,
+    0.184,
+    0.204,
+    0.671,
+    0.548,
+    7.905
+  ],
+  "referenceIntakeGeometry": [
+    0.04,
+    2.398,
+    0.24,
+    0.061
+  ],
+  "referenceCamGeometry": [
+    8.725,
+    9.184,
+    8.725,
+    9.184,
+    27.88,
+    32.8,
+    2,
+    2
+  ],
+  "referenceVariableLiftMinMm": 0.4,
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1200,
+    1400,
+    5250,
+    0.836
+  ],
+  "referenceTwinScroll": true
+}

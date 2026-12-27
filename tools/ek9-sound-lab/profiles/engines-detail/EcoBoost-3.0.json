@@ -1,0 +1,133 @@
+{
+  "id": "EcoBoost-3.0",
+  "name": "EcoBoost-3.0",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 6,
+  "layout": "v",
+  "displacementCc": 3000,
+  "boreMm": 86,
+  "redlineRpm": 6850,
+  "compressionRatio": 9.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 2180,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "twin_parallel",
+  "variableGeometry": false,
+  "turboSize": "large",
+  "boostControl": "electronic",
+  "turboPipeMm": 200,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    4,
+    2,
+    5,
+    3,
+    6
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.12,
+    0.12,
+    0.12,
+    0.12,
+    0.12,
+    0.12
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.32,
+    4.25
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.632,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.043,
+  "referenceExhaustSegments": [
+    1.15,
+    0.187,
+    0.957,
+    0.278,
+    0.309,
+    0.898,
+    0.542,
+    7.824
+  ],
+  "referenceIntakeGeometry": [
+    0.042,
+    3.6,
+    0.225,
+    0.075
+  ],
+  "referenceCamGeometry": [
+    9.15,
+    9.632,
+    9.15,
+    9.632,
+    29.24,
+    34.4,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1600,
+    3500,
+    5100,
+    0.87
+  ],
+  "referenceTwinScroll": false
+}

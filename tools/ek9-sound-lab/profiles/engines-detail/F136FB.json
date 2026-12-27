@@ -1,0 +1,122 @@
+{
+  "id": "F136FB",
+  "name": "F136FB",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 8,
+  "layout": "v",
+  "displacementCc": 4499,
+  "boreMm": 94,
+  "redlineRpm": 9000,
+  "compressionRatio": 12.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "supercar",
+  "massKg": 1485,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "mid",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "camDurationDeg": 236,
+  "camLiftMm": 13.8,
+  "lobeSeparationDeg": 109,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    7,
+    4,
+    8,
+    2,
+    6
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.757,
+    0.747,
+    0.767,
+    0.787,
+    0.747,
+    0.787,
+    0.807,
+    0.737
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.54,
+    2.54
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referenceValveTiming": [
+    236,
+    236,
+    116,
+    116
+  ],
+  "referenceResponse": 0,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.32,
+  "referenceFiringDegrees": [
+    0,
+    90,
+    180,
+    270,
+    360,
+    450,
+    540,
+    630
+  ],
+  "referenceExhaustDiameterM": 0.053,
+  "referenceExhaustSegments": [
+    0.161,
+    0.242,
+    0.496,
+    0.144,
+    0.16,
+    0.799,
+    0.539,
+    10.576
+  ],
+  "referenceIntakeGeometry": [
+    0.046,
+    5.399,
+    0.24,
+    0.092
+  ],
+  "referenceCamGeometry": [
+    13.11,
+    13.8,
+    13.11,
+    13.8,
+    31.96,
+    37.6,
+    2,
+    2
+  ]
+}

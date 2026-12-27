@@ -1,0 +1,90 @@
+{
+  "id": "VR38DETT",
+  "name": "VR38DETT",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "v",
+  "displacementCc": 3799,
+  "boreMm": 96,
+  "redlineRpm": 7200,
+  "compressionRatio": 9,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1740,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 1,
+  "turboLayout": "twin_parallel",
+  "variableGeometry": false,
+  "turboSize": "large",
+  "boostControl": "electronic",
+  "turboPipeMm": 200,
+  "referenceIntakeM": 0.315,
+  "referenceFiringOrder": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.231,
+    0.22,
+    0.231,
+    0.22,
+    0.231
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.2,
+    3.245
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 10.752,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ]
+}

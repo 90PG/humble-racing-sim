@@ -1,0 +1,118 @@
+{
+  "id": "G16E-GTS",
+  "name": "G16E-GTS",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 3,
+  "layout": "inline",
+  "displacementCc": 1618,
+  "boreMm": 88,
+  "redlineRpm": 7200,
+  "compressionRatio": 10.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1280,
+  "rimInch": 17,
+  "drive": "all",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "boostBar": 1.6,
+  "fuel": "petrol",
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "medium",
+  "boostControl": "electronic",
+  "turboPipeMm": 200,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    2,
+    3
+  ],
+  "referenceFiringDegrees": [
+    0,
+    240,
+    480
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.22,
+    0.22,
+    0.22
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.935,
+    2.935
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.856,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.045,
+  "referenceExhaustSegments": [
+    0.824,
+    0.187,
+    0.528,
+    0.153,
+    0.17,
+    0.758,
+    0.314,
+    7.233
+  ],
+  "referenceIntakeGeometry": [
+    0.043,
+    1.942,
+    0.225,
+    0.055
+  ],
+  "referenceCamGeometry": [
+    9.363,
+    9.856,
+    9.363,
+    9.856,
+    29.92,
+    35.2,
+    2,
+    2
+  ],
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1650,
+    3000,
+    5200,
+    0.875
+  ],
+  "referenceTwinScroll": false
+}

@@ -1,0 +1,84 @@
+{
+  "id": "M97-3.4",
+  "name": "M97-3.4",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "boxer",
+  "displacementCc": 3387,
+  "boreMm": 96,
+  "redlineRpm": 7300,
+  "compressionRatio": 11.1,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1340,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "mid",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.31,
+  "referenceFiringOrder": [
+    1,
+    6,
+    2,
+    4,
+    3,
+    5
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.337,
+    0.337,
+    0.337,
+    0.344,
+    0.344,
+    0.344
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.533,
+    2.583
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 10.752,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

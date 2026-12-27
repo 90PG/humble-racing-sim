@@ -1,0 +1,101 @@
+{
+  "id": "GSXR-750",
+  "name": "GSXR-750",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 4,
+  "layout": "inline",
+  "displacementCc": 750,
+  "boreMm": 70,
+  "redlineRpm": 14800,
+  "compressionRatio": 12.5,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "compact",
+  "massKg": 265,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.17,
+  "referenceFiringOrder": [
+    1,
+    3,
+    4,
+    2
+  ],
+  "referenceFiringDegrees": [
+    0,
+    180,
+    360,
+    540
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.207,
+    0.207,
+    0.207,
+    0.207
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.631,
+    1.631
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 241,
+  "camLiftMm": 8.89,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    241,
+    245,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.032,
+  "referenceExhaustSegments": [
+    0.304,
+    0.224,
+    0.209,
+    0.061,
+    0.067,
+    0.343,
+    0.423,
+    1.655
+  ],
+  "referenceIntakeGeometry": [
+    0.034,
+    0.9,
+    0.128,
+    0.038
+  ],
+  "referenceCamGeometry": [
+    8.446,
+    8.89,
+    8.446,
+    8.89,
+    23,
+    29,
+    2,
+    2
+  ]
+}

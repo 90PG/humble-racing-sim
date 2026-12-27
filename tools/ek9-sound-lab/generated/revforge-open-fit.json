@@ -1,0 +1,61 @@
+{
+  "values": {
+    "intakePulse": 200,
+    "intakeFlow": 200,
+    "exhaustPulse": 100,
+    "exhaustFlow": 5,
+    "mechanical": 24
+  },
+  "conditions": 99,
+  "vehicles": [
+    "ek9",
+    "c6z06",
+    "e46330ci",
+    "f458italia",
+    "wrxsti"
+  ],
+  "originalDb": 11.63,
+  "fittedDb": 10.61,
+  "metrics": {
+    "ek9": {
+      "conditions": 27,
+      "originalDb": 12.2,
+      "fittedDb": 9.48
+    },
+    "c6z06": {
+      "conditions": 18,
+      "originalDb": 10.77,
+      "fittedDb": 12.0
+    },
+    "e46330ci": {
+      "conditions": 18,
+      "originalDb": 10.3,
+      "fittedDb": 11.19
+    },
+    "f458italia": {
+      "conditions": 18,
+      "originalDb": 12.52,
+      "fittedDb": 10.13
+    },
+    "wrxsti": {
+      "conditions": 18,
+      "originalDb": 12.18,
+      "fittedDb": 10.07
+    },
+    "ek9-intake": {
+      "conditions": 27,
+      "originalDb": 12.06,
+      "fittedDb": 9.66
+    },
+    "ek9-exhaust": {
+      "conditions": 27,
+      "originalDb": 11.28,
+      "fittedDb": 12.97
+    },
+    "ek9-both": {
+      "conditions": 27,
+      "originalDb": 11.21,
+      "fittedDb": 12.87
+    }
+  }
+}

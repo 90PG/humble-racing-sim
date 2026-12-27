@@ -1,0 +1,83 @@
+{
+  "id": "c6z06-reference_ir",
+  "name": "Corvette C6 Z06",
+  "description": "Engine Simulator 参数映射 实验版",
+  "cylinders": 8,
+  "layout": "cross_plane",
+  "displacementCc": 7000,
+  "boreMm": 105,
+  "redlineRpm": 7000,
+  "compressionRatio": 11,
+  "camshaft": "ohv",
+  "valveTiming": "fixed",
+  "body": "coupe",
+  "massKg": 1421,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "camDurationDeg": 241,
+  "camLiftMm": 13.9954,
+  "lobeSeparationDeg": 116,
+  "referenceFiringOrder": [
+    1,
+    8,
+    7,
+    2,
+    6,
+    5,
+    4,
+    3
+  ],
+  "referenceExhaustGroups": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+  ],
+  "referenceHeaderM": [
+    0.9089999999999999,
+    0.8989999999999999,
+    0.8482,
+    0.8881999999999999,
+    0.8173999999999999,
+    0.8573999999999999,
+    0.7866,
+    0.7365999999999999
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.54,
+    4.3688
+  ],
+  "referenceBankGain": [
+    1,
+    0.41189574515482286
+  ],
+  "referenceValveTiming": [
+    241.98232046602035,
+    240.95260846403727,
+    116,
+    116
+  ],
+  "referenceResponse": 1
+}

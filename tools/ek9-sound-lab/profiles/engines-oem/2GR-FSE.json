@@ -1,0 +1,85 @@
+{
+  "id": "2GR-FSE",
+  "name": "2GR-FSE",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "v",
+  "displacementCc": 3456,
+  "boreMm": 94,
+  "redlineRpm": 6800,
+  "compressionRatio": 11.8,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1640,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "dual",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.34,
+  "referenceFiringOrder": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+  ],
+  "referenceHeaderM": [
+    0.496,
+    0.514,
+    0.496,
+    0.514,
+    0.496,
+    0.514
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    4.024,
+    4.134
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 10.528,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ]
+}

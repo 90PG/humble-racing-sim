@@ -1,0 +1,86 @@
+{
+  "id": "JC92",
+  "name": "JC92",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 1,
+  "layout": "inline",
+  "displacementCc": 123,
+  "boreMm": 50,
+  "redlineRpm": 8950,
+  "compressionRatio": 10,
+  "camshaft": "sohc",
+  "valveTiming": "fixed",
+  "body": "retro",
+  "massKg": 179,
+  "rimInch": 12,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.22,
+  "referenceFiringOrder": [
+    1
+  ],
+  "referenceFiringDegrees": [
+    0
+  ],
+  "referenceExhaustGroups": [
+    0
+  ],
+  "referenceHeaderM": [
+    0.252
+  ],
+  "referencePulseGain": [
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    1.676,
+    1.676
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 5.6,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceExhaustDiameterM": 0.032,
+  "referenceExhaustSegments": [
+    0.371,
+    0.225,
+    0.209,
+    0.061,
+    0.068,
+    0.345,
+    0.398,
+    1.665
+  ],
+  "referenceIntakeGeometry": [
+    0.025,
+    0.22,
+    0.165,
+    0.022
+  ],
+  "referenceCamGeometry": [
+    5.32,
+    5.6,
+    5.32,
+    5.6,
+    17,
+    20,
+    1,
+    1
+  ]
+}

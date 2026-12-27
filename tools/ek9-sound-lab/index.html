@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发动机声音 | 多车型对比台</title>
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><span class="mark">R</span><div><div class="eyebrow">VEHICLE · ENGINE AUDIO LAB</div><h1>Revforge 发动机试听台</h1></div></div><button id="power" class="primary">启动音频</button></header>
+<section class="vehicle-select"><label for="vehicle">试验车型 <small>同发动机版本共用声源</small></label><select id="vehicle" aria-label="试验车型"></select><span id="coverage" class="muted"></span></section>
+<main>
+<section class="bench">
+<div class="bench-head"><div><span id="architecture" class="tag">B16B / 1997</span><h2 id="engine-title">1.6L DOHC VTEC</h2><div id="engine-shared" class="muted"></div><div id="engine-specs" class="muted">81.0 × 77.4 mm · 10.8:1 · 185 PS</div></div><span id="state" class="status">音频未启动</span></div>
+<div class="instrument">
+<div class="readout"><strong id="rpm">900</strong><span>RPM</span><div id="vtec">LOW CAM</div></div>
+<div id="tach" class="tach"></div>
+<div class="ticks" id="ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>9 ×1000</span></div>
+<div class="signal"><canvas id="wave" width="900" height="80" aria-label="实时音频波形"></canvas><div class="signal-info"><span>实时音频波形</span><span id="db">−∞ dBFS</span></div></div>
+</div>
+<div class="control-row"><div class="drive"><label>运行模式</label><div class="segments"><button data-mode="free" class="active">自由油门</button><button data-mode="hold">固定转速</button><button data-mode="sweep">自动拉转</button></div></div><div class="volume"><label for="volume">主音量 <span id="volval">55%</span></label><input id="volume" type="range" min="0" max="100" value="55"></div></div>
+<div class="slider"><label for="throttle">油门 <strong id="pedalvalue">0%</strong></label><input id="throttle" type="range" min="0" max="100" value="0"><button id="pedal" class="pedal">按住全油门 <kbd>W</kbd> <kbd>Space</kbd></button></div>
+<div class="slider hold" id="holdrow" hidden><label for="holdrpm">台架转速 <strong id="holdval">4000 RPM</strong></label><input id="holdrpm" type="range" min="900" max="8700" step="50" value="4000"></div>
+<div class="hint" id="modehint">自由拉转，松开油门自动回落。按 W / 空格可瞬间全油门。</div>
+</section>
+<aside>
+<section class="panel" id="structure-panel">
+  <h3>发动机结构优化</h3>
+  <div class="segments"><button id="structure-before" aria-pressed="false">A · 上一版</button><button id="structure-after" class="active" aria-pressed="true">B · 精细物理校准</button></div>
+  <div class="config-line"><span>点火顺序</span><strong id="structure-order"></strong></div>
+  <div class="config-line"><span>点火间隔</span><strong id="structure-interval"></strong></div>
+  <div class="config-line"><span>气门机构</span><strong id="structure-valves"></strong></div>
+  <div class="config-line"><span>气门有效时长 · 升程</span><strong id="structure-cam"></strong></div>
+  <div class="config-line"><span>增压结构</span><strong id="structure-turbo"></strong></div>
+  <div class="config-line"><span>进气等效长度</span><strong id="structure-intake"></strong></div>
+  <div class="config-line"><span>排气等效长度</span><strong id="structure-exhaust"></strong></div>
+  <p class="muted note" id="structure-timing-note"></p>
+  <details><summary>详细管段、升程及增压参数</summary>
+  <p class="muted note" id="structure-segments"></p><p class="muted note" id="structure-plenum"></p><p class="muted note" id="structure-lift"></p><canvas id="lift-curve" width="600" height="180" style="width:100%;height:auto" aria-label="进排气气门升程曲线"></canvas><p id="lift-curve-note" class="muted note"></p><p class="muted note" id="structure-boost-detail"></p>
+  <p class="muted note">公开规格用于约束模型，缺少实测的管路尺寸、容积、升程曲线及增压控制图均为工程推算。</p></details>
+  <details><summary>原厂技术资料与适用范围</summary><ul id="structure-research"></ul></details>
+  <p class="muted note" id="structure-engine-note"></p>
+  <p class="muted note"><a id="structure-source" target="_blank" rel="noopener">结构参考资料</a> · <a id="structure-profile" target="_blank" rel="noopener">本发动机参数 JSON</a> · <a href="generated/detail-catalog.json" target="_blank">完整参数依据</a></p>
+  <div id="turbo-state" hidden><div class="config-line"><span>涡轮模拟工况</span><strong id="turbo-stage">待机</strong></div><p class="muted note" id="turbo-shafts"></p></div>
+</section>
+<section class="panel" id="real-reference" hidden>
+  <h3>真车录音参考</h3>
+  <div id="real-reference-list" class="reference-list"></div>
+  <p class="muted note">点击原视频试听，测试台会暂停。录音距离、设备和车辆状态可能不同，适合比较音色、节奏及负载变化。</p>
+</section>
+<section class="panel" id="rev-reference" hidden>
+  <h3>Revforge 车型声学模型</h3>
+  <div class="segments reference-models" aria-label="车型声学模型">
+    <button data-ref-variant="shared" aria-pressed="false">共享声源</button>
+    <button data-ref-variant="stock" aria-pressed="false">旧版模型</button>
+    <button data-ref-variant="dual" aria-pressed="false">双三缸</button>
+    <button data-ref-variant="reference" aria-pressed="false">ES 参数版</button>
+    <button data-ref-variant="reference_ir" class="active" aria-pressed="true">参数 + 参考响应</button>
+    <button data-ref-variant="valved" aria-pressed="false" hidden>原厂旁通阀</button>
+  </div>
+  <div id="vehicle-tuning" hidden>
+    <div class="segments" aria-label="车型优化前后对比">
+      <button id="tuning-before">A · 优化前</button>
+      <button id="tuning-after">B · 车型优化</button>
+    </div>
+    <p class="muted note">A 使用上一轮统一混音，B 使用本车的独立优化参数。每款车独立保存五路参数。当前优化以原厂结构与 Open ES 频谱为参考，实车录音尚未完成测量。</p>
+  </div>
+  <button class="reference-fit" id="reference-fit">参考响应 + 优化混音</button>
+  <p class="muted note">ES 参数版使用 Revforge 原生排气声学；参考响应版改用 ES 配置中的静态排气脉冲响应。各版均由 Revforge 生成燃烧声，可保持油门和五路混音对比。</p>
+</section>
+<section class="panel" id="valve-panel" hidden>  <div id="valve-controls" hidden>
+    <div class="mix-channel"><label for="valve-meter"><span>排气旁通阀开度</span><strong id="valve-position">待机</strong></label>
+      <progress id="valve-meter" max="100" value="0"></progress>
+      <div class="segments" aria-label="排气旁通阀控制"><button data-valve-mode="auto" class="active" aria-pressed="true">自动</button><button data-valve-mode="closed" aria-pressed="false">常闭</button><button data-valve-mode="open" aria-pressed="false">常开</button></div>
+    </div>
+    <p class="muted note">低负荷走中央消声出口；大油门、高转速走两侧直通路径。ECU 开闭阈值为原厂逻辑的近似。</p>
+  </div>
+</section>
+<section class="panel source-mixer" id="revforge-mixer" hidden>
+  <div class="mixer-heading"><h3>Revforge 五路混音</h3><span class="status mixer-status" id="mix-state">原始音色</span></div>
+  <div class="segments mix-ab" aria-label="原始与调整后比较">
+    <button id="mix-original" class="active" aria-pressed="true">A · 原始</button>
+    <button id="mix-adjusted" aria-pressed="false">B · 调整后</button>
+  </div>
+  <div class="mix-channel"><label for="mix-intakePulse"><span><i class="mix-dot intake-dot"></i>进气脉冲</span><strong id="mix-intakePulse-value">100%</strong></label><div class="mix-slider"><input id="mix-intakePulse" data-mix="intakePulse" type="range" min="0" max="200" step="1" value="100"><button class="solo" data-solo="intakePulse" aria-pressed="false" title="只听进气脉冲">独听</button></div></div>
+  <div class="mix-channel"><label for="mix-intakeFlow"><span><i class="mix-dot intake-flow-dot"></i>进气气流噪声</span><strong id="mix-intakeFlow-value">100%</strong></label><div class="mix-slider"><input id="mix-intakeFlow" data-mix="intakeFlow" type="range" min="0" max="200" step="1" value="100"><button class="solo" data-solo="intakeFlow" aria-pressed="false" title="只听进气气流噪声">独听</button></div></div>
+  <div class="mix-channel"><label for="mix-exhaustPulse"><span><i class="mix-dot exhaust-dot"></i>排气燃烧脉冲</span><strong id="mix-exhaustPulse-value">100%</strong></label><div class="mix-slider"><input id="mix-exhaustPulse" data-mix="exhaustPulse" type="range" min="0" max="200" step="1" value="100"><button class="solo" data-solo="exhaustPulse" aria-pressed="false" title="只听排气燃烧脉冲">独听</button></div></div>
+  <div class="mix-channel"><label for="mix-exhaustFlow"><span><i class="mix-dot flow-dot"></i>排气气流噪声</span><strong id="mix-exhaustFlow-value">100%</strong></label><div class="mix-slider"><input id="mix-exhaustFlow" data-mix="exhaustFlow" type="range" min="0" max="200" step="1" value="100"><button class="solo" data-solo="exhaustFlow" aria-pressed="false" title="只听排气气流噪声">独听</button></div></div>
+  <div class="mix-channel"><label for="mix-mechanical"><span><i class="mix-dot mechanical-dot"></i>机械噪声</span><strong id="mix-mechanical-value">100%</strong></label><div class="mix-slider"><input id="mix-mechanical" data-mix="mechanical" type="range" min="0" max="200" step="1" value="100"><button class="solo" data-solo="mechanical" aria-pressed="false" title="只听机械噪声">独听</button></div></div>
+  <div class="mix-channel"><label for="mix-brightness"><span>排气脉冲高频衰减</span><strong id="mix-brightness-value">0 dB</strong></label><div class="mix-slider"><input id="mix-brightness" type="range" min="-24" max="0" step="1" value="0" title="从 550 Hz 起逐步降低排气脉冲高频"></div></div>
+  <div class="mixer-actions"><button id="mix-soft">柔和声浪</button><button id="mix-clean">进排气流 25%</button><button id="mix-open-fit">恢复发动机预设</button><button id="mix-reset">重置 100%</button></div>
+  <p class="muted note" id="mix-note">调整值跨车型保留。A 按原始音量播放，B 使用当前推子设置。</p>
+</section>
+<section class="panel"><h3>统一发声引擎</h3><div id="systems" class="systems"></div><p id="backend-note" class="muted note"></p></section>
+
+<section class="panel modifications"><h3>进排气配置</h3><div class="part"><div class="part-title"><span>进气</span><span class="muted">INTAKE</span></div><div class="segments"><button data-intake="false" class="active">原厂空气箱</button><button data-intake="true">开放式冷进气</button></div></div><div class="part"><div class="part-title"><span>排气</span><span class="muted">EXHAUST</span></div><div class="segments"><button data-exhaust="false" class="active">原厂排气近似</button><button data-exhaust="true">运动头段 + 尾段</button></div></div><div class="config-line"><span>当前配置</span><strong id="config">原厂</strong></div><button id="reset" class="text-button">恢复原厂配置</button><p id="mod-note" class="muted note">改装尺寸是声学实验近似值。改装后由 Revforge 生成独立声浪。</p></section>
+</aside>
+</main>
+<section class="panel score-panel"><div class="score-heading"><div><h3>全车型试听覆盖</h3><p class="muted">全部车型使用 Revforge，发动机版本与试听状态列在下方。</p></div><div id="rating" class="segments" aria-label="当前声音主观评分"></div></div><div class="matrix-scroll"><table id="matrix"></table></div><p id="matrix-note" class="muted note"></p></section>
+<footer><span>独立测试台 · 与赛车游戏的车辆物理分离</span><a href="README.md" target="_blank">参数、授权与测试说明 ↗</a></footer>
+</div>
+<script src="engine-lab-voice.js"></script><script type="module" src="app.js?v=24"></script>
+</body></html>

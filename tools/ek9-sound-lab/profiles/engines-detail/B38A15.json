@@ -1,0 +1,119 @@
+{
+  "id": "B38A15",
+  "name": "B38A15",
+  "description": "Detailed Revforge acoustic calibration; measured and inferred fields in detail-catalog.json",
+  "cylinders": 3,
+  "layout": "inline",
+  "displacementCc": 1499,
+  "boreMm": 82,
+  "redlineRpm": 6500,
+  "compressionRatio": 9.5,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "compact",
+  "massKg": 1445,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "turbo",
+  "fuel": "petrol",
+  "boostBar": 0.9,
+  "turboLayout": "single",
+  "variableGeometry": false,
+  "turboSize": "small",
+  "boostControl": "electronic",
+  "turboPipeMm": 100,
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.3,
+  "referenceFiringOrder": [
+    1,
+    2,
+    3
+  ],
+  "referenceFiringDegrees": [
+    0,
+    240,
+    480
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0
+  ],
+  "referenceHeaderM": [
+    0.12,
+    0.12,
+    0.12
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    2.98,
+    2.98
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 218,
+  "camLiftMm": 9.184,
+  "lobeSeparationDeg": 112,
+  "referenceValveTiming": [
+    218,
+    222,
+    112,
+    112
+  ],
+  "referenceExhaustDiameterM": 0.043,
+  "referenceExhaustSegments": [
+    0.937,
+    0.187,
+    0.558,
+    0.162,
+    0.18,
+    0.562,
+    0.394,
+    4.897
+  ],
+  "referenceIntakeGeometry": [
+    0.04,
+    1.799,
+    0.225,
+    0.053
+  ],
+  "referenceCamGeometry": [
+    8.725,
+    9.184,
+    8.725,
+    9.184,
+    27.88,
+    32.8,
+    2,
+    2
+  ],
+  "referenceVariableLiftMinMm": 0.4,
+  "referenceTurboGeometry": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "referenceBoostSchedule": [
+    1100,
+    1300,
+    4400,
+    0.8
+  ],
+  "referenceTwinScroll": false
+}

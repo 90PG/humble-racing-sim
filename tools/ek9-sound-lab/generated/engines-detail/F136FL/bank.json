@@ -1,0 +1,222 @@
+{
+  "system": "revforge",
+  "engine": "F136FL",
+  "variant": "detail",
+  "profileSha256": "66aa1534110908a08f018d9d3536c08fe2fea37d21b235b9ab3a493ebd406133",
+  "trim": 2.0046682333064183,
+  "clips": [
+    {
+      "rpm": 900,
+      "load": 0.15,
+      "measured": 900,
+      "valveStems": {
+        "file": "900-15.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 900,
+      "load": 0.5,
+      "measured": 900,
+      "valveStems": {
+        "file": "900-50.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 900,
+      "load": 1.0,
+      "measured": 900,
+      "valveStems": {
+        "file": "900-100.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 2900,
+      "load": 0.15,
+      "measured": 2900,
+      "valveStems": {
+        "file": "2900-15.pcm",
+        "frames": 8938,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 2900,
+      "load": 0.5,
+      "measured": 2900,
+      "valveStems": {
+        "file": "2900-50.pcm",
+        "frames": 8938,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 2900,
+      "load": 1.0,
+      "measured": 2900,
+      "valveStems": {
+        "file": "2900-100.pcm",
+        "frames": 8938,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 4500,
+      "load": 0.15,
+      "measured": 4500,
+      "valveStems": {
+        "file": "4500-15.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 4500,
+      "load": 0.5,
+      "measured": 4500,
+      "valveStems": {
+        "file": "4500-50.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 4500,
+      "load": 1.0,
+      "measured": 4500,
+      "valveStems": {
+        "file": "4500-100.pcm",
+        "frames": 9600,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 6100,
+      "load": 0.15,
+      "measured": 6100,
+      "valveStems": {
+        "file": "6100-15.pcm",
+        "frames": 9443,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 6100,
+      "load": 0.5,
+      "measured": 6100,
+      "valveStems": {
+        "file": "6100-50.pcm",
+        "frames": 9443,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 6100,
+      "load": 1.0,
+      "measured": 6100,
+      "valveStems": {
+        "file": "6100-100.pcm",
+        "frames": 9443,
+        "scale": 1.704674482345581
+      }
+    },
+    {
+      "rpm": 7450,
+      "load": 0.15,
+      "measured": 7450,
+      "valveStems": {
+        "file": "7450-15.pcm",
+        "frames": 9278,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 7450,
+      "load": 0.5,
+      "measured": 7450,
+      "valveStems": {
+        "file": "7450-50.pcm",
+        "frames": 9278,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 7450,
+      "load": 1.0,
+      "measured": 7450,
+      "valveStems": {
+        "file": "7450-100.pcm",
+        "frames": 9278,
+        "scale": 2.499744176864624
+      }
+    },
+    {
+      "rpm": 8600,
+      "load": 0.15,
+      "measured": 8600,
+      "valveStems": {
+        "file": "8600-15.pcm",
+        "frames": 9377,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 8600,
+      "load": 0.5,
+      "measured": 8600,
+      "valveStems": {
+        "file": "8600-50.pcm",
+        "frames": 9377,
+        "scale": 1.0
+      }
+    },
+    {
+      "rpm": 8600,
+      "load": 1.0,
+      "measured": 8600,
+      "valveStems": {
+        "file": "8600-100.pcm",
+        "frames": 9377,
+        "scale": 2.4599766731262207
+      }
+    }
+  ],
+  "tuning": {
+    "values": {
+      "intakePulse": 200,
+      "intakeFlow": 4,
+      "exhaustPulse": 100,
+      "exhaustFlow": 5,
+      "mechanical": 0
+    }
+  },
+  "valveMix": {
+    "format": "pcm16le-planar",
+    "sampleRate": 24000,
+    "channels": [
+      "intakePulse",
+      "intakeFlow",
+      "exhaustPulse",
+      "exhaustFlow",
+      "mechanical",
+      "bypassPulse",
+      "bypassFlow"
+    ],
+    "openGain": 0.2,
+    "control": {
+      "openRpm": 3500,
+      "closeRpm": 3000,
+      "openThrottle": 0.65,
+      "closeThrottle": 0.45,
+      "fullThrottle": 0.85,
+      "fullThrottleRpm": 2200,
+      "openSeconds": 0.11,
+      "closeSeconds": 0.24
+    }
+  }
+}
