@@ -107,7 +107,7 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `普锐斯` 或 `Prius` 可在二代 NHW20（1.5 升）和三代 ZVW30（1.8 升）之间选车。搜索 `Aqua`、`Prius c` 或 `NHP10` 可找到初代 Aqua。三款车能独立改装，已有的普锐斯存档继续对应三代，Aqua 沿用原存档。
 
-搜索 `GT-R` 可选日产四代日规市售车。[R32](reference/blueprints/Nissan-Skyline-BNR32/) 与 [R33](reference/blueprints/Nissan-Skyline-BCNR33/) 配五速手动，[R34 V·spec](reference/blueprints/Nissan-Skyline-BNR34/) 配六速手动，三款均为 RB26DETT。[R35](reference/blueprints/Nissan-GT-R-R35/) 配 VR38DETT、六速双离合及前后不同宽度的 20 英寸轮胎。每代独立保存改装。
+搜索 `GT-R` 可选日产四代日规市售车。[R32](reference/blueprints/Nissan-Skyline-BNR32/) 与 [R33](reference/blueprints/Nissan-Skyline-BCNR33/) 配五速手动，[R34 V·spec](reference/blueprints/Nissan-Skyline-BNR34/) 配六速手动，三款均为 RB26DETT。[2008 年 R35](reference/blueprints/Nissan-GT-R-R35/) 配 VR38DETT、六速双离合及前后不同宽度的 20 英寸轮胎。每代独立保存改装。
 
 搜索 `Swift` 可对比日规两款前驱车，ZC21S 1.5 XS 配四速自动，Swift Sport ZC31S 1.6 配五速手动。搜索 `RAV4 GX` 可找到 2016 年新西兰版 2.5 升四驱六速自动车型。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
 

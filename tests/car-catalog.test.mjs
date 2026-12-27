@@ -149,7 +149,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R32','r32'], ['BNR32','r32'], ['GT-R R33','sport95'], ['BNR34','r34'],
-      ['GTR34','r34'], ['Vspec','r34'], ['日产 GT-R R35','r35'], ['VR38DETT','r35'], ['zze122', 'sedan05'],
+      ['GTR34','r34'], ['Vspec','r34'], ['日产 GT-R R35','r35'], ['GT-R 2008','r35'], ['GTR35','r35'], ['VR38DETT','r35'], ['zze122', 'sedan05'],
       ['卡罗拉 2008', 'sedan05'], ['Corolla Ascent', 'sedan05'], ['ZRE152R', 'sedan05'],
       ['Dodge Viper VX I','vipervx'], ['蝰蛇','vipervx'], ['SRT Viper','vipervx'],
       ['458 speciale', 'f458speciale'], ['2013 Speciale', 'f458speciale'], ['EK9 RX', 'ek9rx'], ['FD2R', 'fd2'],

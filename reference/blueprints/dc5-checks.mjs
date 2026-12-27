@@ -7,9 +7,9 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const {chromium}=createRequire(import.meta.url)('playwright');
-export {checkIntegra as checkDC5};
+export {checkIntegra as checkDC5,checkIntegra as checkBody};
 export async function checkIntegra(id,base,config){
-  const [out,mode,priorPath,option,roofPath]=process.argv.slice(2),raw=mode==='--raw';
+  const [out,mode,priorPath,option,snapshotPath]=process.argv.slice(2),raw=mode==='--raw';
   const here=fileURLToPath(base),src=join(here,'../../../src');
   const three=join(src,'vendor/three.js');
   const T=new Function('window',readFileSync(three,'utf8')+';return window.THREE')({});
@@ -28,7 +28,8 @@ export async function checkIntegra(id,base,config){
       geo.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2).map(n=>n/1000),3));
       geo.computeVertexNormals();
       const mat=new T.MeshStandardMaterial({color:colors[key],roughness:.55});
-      ids[key]=mat.uuid;
+      if(key==='frame'&&config.blackPillars)mat.color.set(colors.trim);
+      else ids[key]=mat.uuid;
       shell.add(new T.Mesh(geo,mat));
     }
     group.add(shell);
@@ -95,7 +96,13 @@ export async function checkIntegra(id,base,config){
     if(mode==='--before'){
       const read=key=>JSON.parse(readFileSync(join(priorPath,key+'-reference.json')));
       comparisons.before=read(id);
-      if(option==='--roof-before')comparisons.priorRoof=JSON.parse(readFileSync(join(roofPath,id+'-reference.json')));
+      const extra={'--detail-before':'detailBefore','--roof-before':'priorRoof'}[option];
+      if(extra)comparisons[extra]=JSON.parse(readFileSync(join(snapshotPath,id+'-reference.json')));
+      if(config.revision?.matchPaint){
+        for(const {model,ids} of [comparisons.before,comparisons.detailBefore].filter(Boolean)){
+          for(const mat of model.materials)if(mat.uuid===ids.paint||mat.uuid===ids.roof)mat.roughness=paint.roughness;
+        }
+      }
       if(comparisons.early&&existsSync(join(priorPath,'dc5-reference.json')))comparisons.oldEarly=read('dc5');
     }
   }
@@ -250,9 +257,10 @@ export async function checkIntegra(id,base,config){
     await save('ends',{kind:'trace',w:760,h:560,views:ends});
     await save('profiles',{kind:'trace',n:1,w:1410,h:670,views:profiles});
     await save('views',{w:745,h:375,views:[35,145,-35,-145].map((yaw,i)=>
-      ({yaw,pitch:i<2?8:16,scale:161,sun:yaw-41,color:i<2?launch:blue}))});
+      ({yaw,pitch:i<2?8:16,scale:config.viewScale??161,sun:yaw-41,color:i<2?launch:blue}))});
     await save('alignment',{kind:'trace',n:1,w:1080,h:580,views:studio});
     await save('photo',{kind:'photo',w:860,h:462,views:studio.flatMap(view=>[view,view])});
+    if(config.details)for(const [name,options] of Object.entries(config.details))await save(name,options);
     if(config.headOn){
       const direct=config.headOn.map(v=>({...v,crop:[0,0,1280,853]}));
       await save('head-on',{kind:'trace',w:960,h:640,labels:['正后方','正前方'],
@@ -369,7 +377,14 @@ export async function checkIntegra(id,base,config){
       await save('rear-detail',{w:720,h:256,labels:['2001    /    LA-DC5','2004    /    ABA-DC5'],
         views:pair('early',details)});
     }
-    if(comparisons.before&&config.spec){
+    if(comparisons.before&&config.revision){
+      const {caption,angles}=config.revision,labels=['调整前','调整后'];
+      await save('revision',{w:768,h:365,labels,caption,views:pair('before',angles)});
+      await save('ends-revision',{kind:'trace',w:760,h:560,labels,caption,views:pair('before',ends)});
+      await save('profiles-revision',{kind:'trace',w:1080,h:517,columns:labels,
+        labels:[caption+'   ·   侧视',caption+'   ·   俯视'],
+        views:profiles.flatMap(v=>[{...v,model:'before'},v])});
+    }else if(comparisons.before&&config.spec){
       const caption=id.slice(0,3).toUpperCase()+'    /    TYPE R    ·    '+config.spec+' spec.R';
       const labels=['调整前','调整后'];
       await save('ends-revision',{kind:'trace',w:760,h:560,labels,caption,views:pair('before',ends)});
@@ -445,7 +460,7 @@ export async function checkIntegra(id,base,config){
         views:['oldEarly','before','early','current'].map(model=>({...details[0],model}))});
     }
     await save('lighting',{w:700,h:290,views:[51,127].flatMap(yaw=>[-60,42,165].map(sun=>
-      ({yaw,pitch:11,scale:143,sun,color:0x6993bf}))),n:3});
+      ({yaw,pitch:11,scale:config.lightingScale??143,sun,color:0x6993bf}))),n:3});
   }finally{
     await browser.close();
   }

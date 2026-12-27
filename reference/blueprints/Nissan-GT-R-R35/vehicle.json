@@ -1,12 +1,12 @@
 {
   "id": "r35",
-  "prototype": "日产 GT-R（R35 2007 日规，VR38DETT，6DCT）",
+  "prototype": "日产 GT-R（R35 2008 日规，VR38DETT，6DCT）",
   "catalog": {"group": "race", "make": "nissan", "body": "coupe", "engine": "turbo"},
-  "zh": {"name": "日产 GT-R（R35，2007）", "tag": "日产 GT-R（R35，2007）", "aliases": "尼桑 GTR35 GTRR35"},
-  "en": {"name": "Nissan GT-R (R35, 2007)", "tag": "Nissan GT-R (R35, 2007)", "aliases": "Nissan GTR35 GTRR35"},
+  "zh": {"name": "日产 GT-R（R35，2008）", "tag": "日产 GT-R（R35，2008）", "aliases": "尼桑 GTR35 GTRR35"},
+  "en": {"name": "Nissan GT-R (R35, 2008)", "tag": "Nissan GT-R (R35, 2008)", "aliases": "Nissan GTR35 GTRR35"},
   "spec": {
-    "name": "日产 GT-R（R35，2007）",
-    "tag": "日产 GT-R（R35，2007）",
+    "name": "日产 GT-R（R35，2008）",
+    "tag": "日产 GT-R（R35，2008）",
     "cyl": 6,
     "drive": "awd",
     "caliperColor": 13205558,
@@ -132,14 +132,14 @@
     }
   },
   "engineLab": {"litres": 3.799, "dimensions": [95.5, 88.4, 9, 0.315]},
-  "wing": {"seat": 1.015, "span": 0.805, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "wing": {"seat": 0.994, "setback": 0.326, "insetMm": [1041, -1785], "span": 0.805, "styles": ["factory", "none", "street", "gt"], "universal": true},
   "exhaust": {
-    "native": false,
+    "native": true,
     "tips": [
-      {"x": 531, "y": 248, "depth": 2275, "rx": 56, "ry": 56, "style": "round"},
-      {"x": -531, "y": 248, "depth": 2275, "rx": 56, "ry": 56, "style": "round"},
-      {"x": 671, "y": 248, "depth": 2262, "rx": 56, "ry": 56, "style": "round"},
-      {"x": -671, "y": 248, "depth": 2262, "rx": 56, "ry": 56, "style": "round"}
+      {"x": 553, "y": 340, "depth": 2252, "rx": 60, "ry": 60, "style": "round"},
+      {"x": -553, "y": 340, "depth": 2252, "rx": 60, "ry": 60, "style": "round"},
+      {"x": 693, "y": 340, "depth": 2208, "rx": 60, "ry": 60, "style": "round"},
+      {"x": -693, "y": 340, "depth": 2208, "rx": 60, "ry": 60, "style": "round"}
     ]
   },
   "traffic": {"value": 145},

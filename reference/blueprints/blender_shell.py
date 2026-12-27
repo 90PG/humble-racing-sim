@@ -149,6 +149,8 @@ def build_mesh(c, folder, out, body, name, limit=550):
     skin = body(c)
     colors = dict(paint=c.color,roof=c.color,frame=c.color,housing=c.color,mirror='667785',
                   trim='212832',glass='34495b',head='ffffff',tail='e32032',grille='0b1016',accent='212832',metal='939ea5')
+    if skin.physics.get('blackPillars'):
+        colors['frame'] = colors['trim']
     if 'chrome' in skin.finishes.values():
         colors['chrome'] = 'edf1f5'
     if 'wing' in skin.groups:

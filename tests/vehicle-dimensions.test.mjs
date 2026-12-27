@@ -825,7 +825,7 @@ test('representative alloys have the right number of visible spokes, including t
   const {rimDesigns}=game.simulation;
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const [name,expected] of Object.entries({'oem-e90-A':15,'oem-e90323-A':14,'oem-e90323-B':15,'oem-c6z06-A':10,
-    'oem-e60m5-A':10,'oem-e60m5-B':10,
+    'oem-e60m5-A':10,'oem-e60m5-B':10,'oem-r35-A':7,
     'oem-dc2r96-A':8,'oem-db8r96-A':8,'oem-dc2-A':10,'oem-db8-A':10,
     'oem-dc5-A':10,'oem-dc5raunz-A':5,'oem-dc5fl-A':10,'oem-dc5is-A':5,'oem-dc5s-A':5,'oem-dc5saunz-A':5,deepMesh:20,broadSix:6,twinSix:12,bracedTwelve:12,sweptThree:3})){
     const radius=18*.0127;
@@ -1055,7 +1055,7 @@ test('E60 rear glass bows into a short raised boot lid and meets it without a st
 const f458s=['f458italia','f458speciale'];
 
 test('utility and redrawn panels close at every glass, lamp and wheel well seam',()=>{
-  for(const id of ['r53','r56','f56','sport95','r34','tour01',...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
+  for(const id of ['r53','r56','f56','sport95','r34','r35','tour01',...ndModels,...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','utility16','prado14','pickup15','hiace200','van20','x6mf96','m3g80','e82135i','e87120i','e90','e90323','f45tourer',...f458s]){
     const edges=new Map();
     // Include mirror faces and inset lamps on the Blender models, excluding
     // overlays such as the Speciale roof stripe. Each edge must have opposite uses.
@@ -1086,7 +1086,8 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
       const p=mesh.geometry.attributes.position;
       const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
-        if(mesh===exhaust&&!['sport95','r34'].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
+        // R35 also welds the front grille, bonnet ducts and fender vents into the shell.
+        if(mesh===exhaust&&!['sport95','r34','r35'].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
         if(start&&mesh.name==='Metal trim'&&id!=='vipervx'&&i<start.metal)continue;
         // The EP3 door handles share the finish of the two closed sleeves.
         if(ep3Models.includes(id)&&mesh.name==='Metal trim'&&p.getZ(i)>-1.8)continue;
@@ -1111,7 +1112,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of ['r53','r56','f56','sport95','r34',...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,'gt93',...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of ['r53','r56','f56','sport95','r34','r35',...vaModels,...fitModels,...golfModels,'focusrs','rx8',...toyota86,'gt93',...toyotaHybrids,'gtir','evo3','gryaris','utility16','prado14',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
@@ -3032,7 +3033,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
-    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1680],['r34',930,1005,1736],['r35',955,920,934],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
+    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1680],['r34',930,1005,1736],['r35',915,960,1492],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
     ['cl7',958,1042,740],['r53',642,546,798],['r56',682,565,800],['f56',757,598,798],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
     ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,656],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['rx8',830,905,752],['gryaris',805,630,744],
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
@@ -3193,9 +3194,9 @@ test('both 86 door creases dip before the separate rear arch and taper back in a
   }
 });
 
-test('RX-8 and 86 light anchors follow the lenses or separate bumper signals',()=>{
+test('R35, RX-8 and 86 light anchors follow the lenses or separate bumper signals',()=>{
   const ray=new T.Raycaster();
-  for(const id of ['rx8',...toyota86]){
+  for(const id of ['r35','rx8',...toyota86]){
     const {shell}=models[id],shape=CAR_SHAPES[id];
     shell.updateMatrixWorld(true);
     const lamp=shell.userData.headlamps.head;
@@ -3209,10 +3210,12 @@ test('RX-8 and 86 light anchors follow the lenses or separate bumper signals',()
         assert.equal(hit.object.material,expected);
         mm(hit.point.z,z*1000,id+' lamp anchor');
       }
-      if(id==='rx8'){
+      if(id==='rx8'||id==='r35'){
         const [x,y,z]=shape.frontIndicator,signal=surface(x,y);
         assert.equal(signal.object.material,lamp);
-        mm(signal.point.z,z*1000,'RX-8 turn signal');
+        mm(signal.point.z,z*1000,id+' turn signal');
+      }
+      if(id==='rx8'){
         assert.equal(surface(.625,.323,-1).object.material.color.getHex(),0x0b1016);
         assert.equal(surface(.625,.375,-1).object.material.color.getHex(),0x939ea5);
       }

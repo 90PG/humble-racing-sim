@@ -4,7 +4,9 @@
 
 ## 结构与尺寸
 
-[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5 和两款 E60 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60 和 R35 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+
+[2008 年 R35](Nissan-GT-R-R35/checks/model-exhaust-revision.png) 每侧两个管口共用一个后围凹槽。按侧视 CAD，管口高 120 mm，中心离地 340 mm，外侧口比内侧口向车头收 44 mm。口沿沿后围斜切，金属外壁沿 Z 方向外露 12 mm，深色内腔从口沿向内延伸 88 mm。
 
 [E60 共用脚本](BMW-E60-535d/docs/model.py)直接按各车的 `vehicle.json` 生成尾管和包围，跳过通用切割。[535d](BMW-E60-535d/checks/model-rear-comparison.jpg) 左侧两个管口中心高 291 mm，直径按照片估为 70 mm。[M5](BMW-E60-M5/checks/model-rear-comparison.jpg) 双侧四个管口中心高 305 mm，直径 80 mm。两车均保留八边形翻边和 107 mm 深的管腔。
 
@@ -42,7 +44,7 @@
 日产 Skyline GT-R（R32，1989） | `r32` | 左侧双出 | 1298
 日产 Skyline GT-R（R33，1995） | `sport95` | 左侧双出 | 1680
 日产 Skyline GT-R V·spec（R34，1999） | `r34` | 左侧双出 | 1736
-日产 GT-R（R35，2007） | `r35` | 双边四出 | 934
+日产 GT-R（R35，2008） | `r35` | 双边四出 | 1492
 三菱 Lancer Evolution III GSR（CE9A，1995） | `evo3` | 左侧双出 | 738
 道奇 Viper GTS（VX I，2013） | `vipervx` | 左右侧出 | 696
 法拉利 458 Italia（2009） | `f458italia` | 中置三出 | 816

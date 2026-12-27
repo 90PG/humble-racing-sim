@@ -20,7 +20,7 @@ export default {
   },
   r32:{...r32Shape,rimColor:0x74777c,paintRoughness:.44,headIntensity:.44},
   r34:{...r34Shape,rimColor:0x8a8d94,paintRoughness:.39,headIntensity:.55},
-  r35:{...r35Shape,rimColor:0x92979f,paintRoughness:.37,headIntensity:.62},
+  r35:{...r35Shape,rimColor:0x92979f,roofMatchesPaint:true,paintRoughness:.48,headIntensity:.62},
   // BCNR33 retains its original save key.
   sport95:{...r33Shape,rimColor:0xa7aab0,paintRoughness:.42,headIntensity:.54},
 };
