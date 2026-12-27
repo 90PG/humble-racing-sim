@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     reload_menu()
     assert page.locator('[data-dpart-tab].on').get_attribute('data-dpart-tab') == part
     page.click('#car-back')
-    page.click('.home-mode-nav [data-home-mode="setup"]')
+    page.click('[data-home-summary="location"]')
     reload_menu()
     assert page.locator('#home-start').is_visible()
     browser.close()

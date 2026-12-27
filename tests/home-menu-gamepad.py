@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     assert 'B0' in hint, hint
     # 页签键帽同口径：手柄家族肩键名（generic=B4/B5），tooltip 同步
     assert page.locator('.home-mode-nav [data-home-mode="location"]').get_attribute('data-keys') == 'B4', active()
-    assert page.locator('.home-mode-nav [data-home-mode="setup"]').get_attribute('data-keys') == 'B5', active()
+    assert page.locator('.home-mode-nav [data-home-mode="garage"]').get_attribute('data-keys') == 'B5', active()
     # 展示图两缘的轮播箭头是纯触屏/鼠标控件，tabindex=-1 不得进方向键焦点图
     assert page.evaluate('[...document.querySelectorAll(".hero-edge")].every(b=>b.tabIndex===-1)'), 'edge arrows must stay out of the focus map'
     # 菜单轻点触觉：d-pad 焦点移动 → 35ms 弱马达轻点；控制面板「手柄震动」开关可静音
@@ -85,7 +85,8 @@ with sync_playwright() as pw:
     selected_before = page.locator('#home-car-name').text_content()
     pad(15); expect('[data-hero="edge-prev"]')
     assert page.locator('.hero-name').inner_text() != before, 'right did not change car'
-    assert page.locator('#home-car-name').text_content() == selected_before, 'browsing changed the selected car'
+    assert page.locator('#home-car-name').text_content() != selected_before, 'vehicle selection did not update the bottom bar'
+    assert page.locator('#home-car-name').text_content() == page.locator('.hero-name').text_content()
     pad(14)
     assert page.locator('.hero-name').inner_text() == before, 'left did not restore car'
     pad(12); expect('[data-hero="family"]')
@@ -154,7 +155,7 @@ with sync_playwright() as pw:
     if page.locator('[data-hero="family"]').is_enabled():
         pad(13); expect('[data-hero="family"]')
     pad(13); expect('[data-hero="edge-prev"]')
-    pad(13); expect('[data-hero="browse"]')
+    pad(13); expect('[data-hero="directory"]')
     pad(15); expect('[data-hero="customize"]')
     pad(0)
     assert page.locator('#quick-car:not(.hidden)').count()
@@ -175,7 +176,7 @@ with sync_playwright() as pw:
         if page.evaluate("document.activeElement.dataset?.hero==='directory'"): break
         # 动作行内 ←→ 平移，行间 ↓ 下钻
         hero = page.evaluate("document.activeElement.dataset?.hero")
-        if hero in ('browse', 'customize'): pad(15)
+        if hero=='customize': pad(14)
         else: pad(13)
     expect('[data-hero="directory"]')
     pad(0); page.wait_for_timeout(300)
@@ -218,14 +219,16 @@ with sync_playwright() as pw:
     pad(4); expect('[data-hero="browse"]')  # LB → 地区页，焦点落 Select region（地区页动作行只剩它）
     selected_stage = page.locator('#home-stage-name').text_content()
     before = page.locator('.hero-name').inner_text()
-    pad(15)  # d-pad →：在 Select region 上预览下一个地区（←→ 已接管原 ‹› 的循环，不提交）
-    assert page.locator('.hero-name').inner_text() != before, 'location preview did not change'
-    assert page.locator('#home-stage-name').text_content() == selected_stage, 'preview committed the region'
+    pad(15)  # d-pad →：立即选中下一个地区
+    assert page.locator('.hero-name').inner_text() != before, 'region did not change'
+    assert page.locator('#home-stage-name').text_content() != selected_stage, 'region selection did not update the bottom bar'
+    assert page.evaluate('homeMark===null'), 'old landmark remained selected'
     previewed = page.locator('.hero-name').inner_text()
-    pad(13); expect('[data-hero="browse"]')  # ↓ 在页根（唯一动作键）原地停
-    pad(0)  # A 确认：提交预览地区并进选择器
+    pad(13); expect('[data-hero="random"]')
+    pad(12); expect('[data-hero="browse"]')
+    pad(0)  # A 打开具体位置选择器
     # .hero-name 有 text-transform: uppercase，inner_text 返回渲染后大写，与原始文本比较需归一
-    assert page.locator('#home-stage-name').text_content().lower() == previewed.lower(), 'browse did not commit the previewed region'
+    assert page.locator('#home-stage-name').text_content().lower() == previewed.lower(), 'opening the picker changed the selected region'
     assert page.locator('#nz-picker :focus').count(), active()
     assert page.locator('[data-home-back]').is_visible(), 'missing touch/mouse back button'
     page.locator('[data-home-back]').click(); expect('[data-hero="browse"]')
@@ -251,7 +254,7 @@ with sync_playwright() as pw:
     assert 'A' in hint and 'B' in hint, hint
     # 页签键帽随家族换名：任天堂 L/R
     assert page.locator('.home-mode-nav [data-home-mode="location"]').get_attribute('data-keys') == 'L', active()
-    assert page.locator('.home-mode-nav [data-home-mode="setup"]').get_attribute('data-keys') == 'R', active()
+    assert page.locator('.home-mode-nav [data-home-mode="garage"]').get_attribute('data-keys') == 'R', active()
     pad(13); pad(13)  # ↓↓ 进具体目的地
     assert page.locator('#nz-destinations :focus').count(), active()
     pad(1); assert page.locator('#nz-destinations :focus').count(), active()  # A(标准位1) 确认，焦点留在目的地
@@ -269,7 +272,7 @@ with sync_playwright() as pw:
         hint = page.locator('.hero-instructions').inner_text()
         assert confirm in hint, (pid, hint)
         assert page.locator('.home-mode-nav [data-home-mode="location"]').get_attribute('data-keys') == prev_key, active()
-        assert page.locator('.home-mode-nav [data-home-mode="setup"]').get_attribute('data-keys') == next_key, active()
+        assert page.locator('.home-mode-nav [data-home-mode="garage"]').get_attribute('data-keys') == next_key, active()
         pad(0)
         assert page.locator('#nz-picker :focus').count(), active()
         phint = page.locator('#nz-picker-hint').inner_text()
@@ -279,10 +282,9 @@ with sync_playwright() as pw:
     pad(1); expect('[data-hero="browse"]')  # 页根 B 原地踏步
     pad(1); expect('[data-hero="browse"]')
     pad(5); expect('[data-hero="brand"]')  # RB → 车库页
-    pad(5); expect('#home-start')  # 再按 RB → 出发准备页，焦点直接落「开始比赛」
     assert page.locator('.home-current-track').is_visible() and page.locator('.home-current-car').is_visible()
     assert page.locator('#home-stage-name').inner_text() and page.locator('#home-car-name').inner_text()
-    pad(0)  # 确认即出发
+    pad(9)  # Start：从车库直接出发
     page.wait_for_function("!document.querySelector('#menu').classList.contains('open')", timeout=60000)
     print('Simulated gamepad: previews, location picker, garage and departure passed')
     # 暂停页：焦点落「继续比赛」、提示行随设备换名，B=继续比赛
@@ -317,7 +319,7 @@ with sync_playwright() as pw:
     mobile.locator('[data-home-back]').tap()
     assert mobile.locator('.home-hero').is_visible()
     mobile.locator('[data-home-mode="garage"]').tap()
-    # 展示图两缘的轮播箭头：触屏直点换预览车，不提交选中
+    # 展示图两缘的轮播箭头：触屏直接换选中车辆
     edge_before = mobile.locator('.hero-name').text_content()
     mobile.locator('[data-hero="edge-next"]').tap()
     mobile.wait_for_timeout(120)
@@ -328,7 +330,6 @@ with sync_playwright() as pw:
     mobile.locator('[data-hero="brand-next"]').tap()
     assert mobile.locator('[data-hero="brand"]').inner_text() != 'All'
     mobile.locator('[data-hero="category-next"]').tap()
-    mobile.locator('[data-hero="browse"]').tap()
     assert mobile.locator('#home-car-name').text_content() == mobile.locator('.hero-name').text_content(), 'selection did not commit'
     mobile.locator('[data-hero="directory"]').tap()
     assert mobile.locator('[data-home-back]').is_visible(), 'car directory did not open'
@@ -341,7 +342,7 @@ with sync_playwright() as pw:
     touch_canvas.dispatch_event('pointerup', {'pointerId': 7, 'pointerType':'touch', 'clientX': 580, 'clientY': 220})
     mobile.wait_for_timeout(100)
     assert touch_canvas.screenshot() != before_touch, 'touch drag did not rotate the preview'
-    mobile.locator('[data-home-mode="setup"]').tap()
+    mobile.locator('[data-home-mode="garage"]').tap()
     assert mobile.locator('.home-current-track').is_visible() and mobile.locator('.home-current-car').is_visible()
     bounds = mobile.locator('#home-start').bounding_box()
     assert bounds and bounds['y'] + bounds['height'] <= 390, bounds

@@ -5,6 +5,15 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
 const { browserRuntime, bundle } = require('./tools/bundle-runtime');
 const { bakeEngineLab } = require('./src/audio/bake-engine-lab');
+const audioScript = 'const ENGINE_LAB_AUDIO=' + JSON.stringify(bakeEngineLab()) + ';\n';
+const WEB_AUDIO_PATH = 'data/engine-audio.js';
+function webAudioAsset(limit) {
+  const bytes = Buffer.byteLength(audioScript);
+  if (bytes > limit) throw new Error(`${WEB_AUDIO_PATH} ${(bytes / 1048576).toFixed(1)}MB 超过单文件 25MB 打包限制`);
+  new vm.Script(audioScript, {filename: WEB_AUDIO_PATH});
+  const rev = require('node:crypto').createHash('sha256').update(audioScript).digest('hex').slice(0, 12);
+  return {path: WEB_AUDIO_PATH, url: WEB_AUDIO_PATH + '?v=' + rev, script: audioScript, bytes};
+}
 const ROOT = __dirname, OUT = path.join(ROOT, '.map-cache', 'browser-smoke.html'), TEMPLATE = 'src/page.html';
 const NZ_STAGE = path.join(ROOT, '.zcode-site', 'stage-wellington');
 
@@ -243,9 +252,11 @@ function checkSources(blocks) {
 }
 
 function checkBlocks(blocks, html) {
-  const bad = [], re = /<script\b[^>]*>([\s\S]*?)<\/script>/g, bodies = [];
+  const bad = [], re = /<script\b([^>]*)>([\s\S]*?)<\/script>/g, bodies = [];
   let m;
-  while ((m = re.exec(html))) bodies.push(m[1]);
+  while ((m = re.exec(html))) {
+    if (!/\bsrc\s*=/.test(m[1])) bodies.push(m[2]);
+  }
   if (bodies.length !== blocks.length) return [`page.html 里有 ${bodies.length} 个 <script> 块，BLOCKS 登记了 ${blocks.length} 个`];
   bodies.forEach((body, n) => {
     try { new vm.Script(body, { filename: `page.html 第 ${n + 1} 个 <script> 块` }); }
@@ -307,14 +318,16 @@ function pageShell({nz=false}={}) {
   return html;
 }
 function assemble(blocks, injects = {}) {
-  let html = pageShell(injects);
+  let html = pageShell(injects).replace('@@audio-script@@', injects.audioSrc
+    ? '<script src="' + injects.audioSrc + '"></script>'
+    : '');
   const mapSource = blocks.flatMap(b => b.files).find(f => f.file.endsWith('/511-bigmap.js'));
   if (!mapSource || !/function\s+buildBigMap\s*\(/.test(mapSource.text)) throw new Error('缺少地图入口 buildBigMap');
   for (const b of blocks) {
-    // 引擎声学表直接内嵌，双击单文件也可用，无需加载模块或采样文件。
+    // 离线单文件仍内嵌音色库；网页版在 AI 脚本之前同步加载独立资源。
     let inject = '';
     if (b.ph === '@@boot@@') inject = 'window.BUILD=' + buildTagJson() + ';\n';
-    if (b.ph === '@@ai@@') inject = 'const ENGINE_LAB_AUDIO=' + JSON.stringify(bakeEngineLab()) + ';\n';
+    if (b.ph === '@@ai@@' && !injects.audioSrc) inject = audioScript;
     if (b.ph === '@@data@@') inject = browserRuntime();
     if (b.ph === '@@data@@' && injects.data) inject = injects.data + inject; // 城市包映射先于数据常量与 061 注册
     const parts = html.split(b.ph);
@@ -547,7 +560,8 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     + 'window.NZ_DEM8=' + JSON.stringify(demConfig) + ';\n'
     + 'window.WELLINGTON_IMAGERY_LIVE=' + JSON.stringify(IMAGERY_LIVE_NZ) + ';\n'
     + 'window.WELLINGTON_HD=true;\n';
-  const html = assemble(blocks, { data: inject, nz: true });
+  const audio = webAudioAsset(HD_WEB_LIMIT);
+  const html = assemble(blocks, { data: inject, nz: true, audioSrc: audio.url });
   check(blocks, html);
   if (Buffer.byteLength(html) > HD_WEB_LIMIT) throw new Error(`HD 网页版页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB 超过 25MB`);
   for (const b of blocks) for (const f of b.files) {
@@ -561,8 +575,10 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     emitTerrain('data/'+t.url,path.join(corrDir,t.url.replace(/^corr\//, '')),bytes);
     corrCopied.push(['data/' + t.url, bytes.length]);
   }
+  emit(audio.path, audio.script);
   emit('index.html', html);
   const all = [
+    [audio.path, audio.bytes],
     ...blocks.flatMap(b => b.files).flatMap(f => [...(f.webGz ? [[f.webPath, f.webGz.length]] : []), ...(f.webParts || []).map(p => [p.name, p.gz.length])]),
     ...nzCopied.map(([src, size]) => [`data/${path.basename(src)}`, size]),
     ...navCopied,
@@ -726,7 +742,8 @@ function buildWeb(outDir) {
   const netInject = WEB_SITE === 'japan' ? 'window.NET_RELAY=' + JSON.stringify(NET_RELAY_MAIN) + ';\n' : '';
   // 分站内容策略标记（530-menus 卡片/课程过滤、400-ai-mode 巡游读取）：日本站=纯日本内容
   const siteInject = WEB_SITE === 'japan' ? 'window.WEB_SITE="japan";\n' : '';
-  const html = assemble(blocks, { data: (worldSites ? 'window.WORLD_SITES=' + JSON.stringify(worldSites) + ';\n' : '')
+  const audio = webAudioAsset(WEB_LIMIT);
+  const html = assemble(blocks, { audioSrc: audio.url, data: (worldSites ? 'window.WORLD_SITES=' + JSON.stringify(worldSites) + ';\n' : '')
     + liveInject
     + netInject
     + siteInject
@@ -735,6 +752,7 @@ function buildWeb(outDir) {
   if (Buffer.byteLength(html) > WEB_LIMIT) throw new Error(`网页版页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB 超过单文件 25MB 打包限制`);
   fs.mkdirSync(path.join(outDir, 'data'), { recursive: true });
   for (const f of blocks.flatMap(b => b.files)) if (f.webGz) writeIfChanged(path.join(outDir, f.webPath), f.webGz);
+  writeIfChanged(path.join(outDir, audio.path), audio.script);
   writeIfChanged(path.join(outDir, 'index.html'), html);
   const total = Object.values(packs).flat().reduce((n, p) => n + fs.statSync(path.join(outDir, p.split('?')[0])).size, 0);
   return `${Object.keys(packs).length} 个城市包外置（${(total / 1048576).toFixed(1)}MB gz）+ 页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB → ${outDir}`;

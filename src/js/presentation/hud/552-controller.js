@@ -390,11 +390,10 @@ function padHint(root){
       parts.push(key(2,'参数','Specs'),key(3,homeBrowsing?'改装 / 长按轮盘':'改装',homeBrowsing?'Tune / hold for wheel':'Tune'));
       parts.push(key(10,(padLibrary().favorites||[]).includes(id)?'★ 已收藏':'☆ 收藏','Favourite'));
       if(!homeBrowsing)parts.push(key(7,'试听','Rev'));
-    }else if(homeBrowsing&&homeMode==='location')parts.push(key(3,'随机','Random'));
+    }else if(homeMode==='location'&&(homeBrowsing||document.querySelector('[data-hero="random"]:not([hidden])')))parts.push(key(3,'随机位置','Random location'));
     if(homeBrowsing)parts.push(padName(6)+' / '+key(7,'翻页','Page'));
     if(!homeBrowsing&&homeTab!=='school'){
-      const selected=homeMode==='garage'&&homePreviewCar&&homePreviewCar!==settings.car;
-      parts.push(key(9,'出发','Start')+(selected?' · '+t('car.'+settings.car+'.tag'):''));
+      parts.push(key(9,'出发','Start'));
     }
   }else if(root.id==='bigmap'){
     if(bigMap.transferLabel)return bigMap.transferLabel+'     '+k.back+' '+t('common.cancel');
@@ -429,7 +428,7 @@ function padHint(root){
 function padCarTarget(){
   if(homeMode!=='garage'||homeTab==='school')return null;
   const card=document.activeElement?.closest('.home-card');
-  return homeBrowsing?(card&&carCardType(card)):(homePreviewCar||settings.car);
+  return homeBrowsing?(card&&carCardType(card)):settings.car;
 }
 function clearPadHolds(){
   padHold=null;padYHold=null;padTestBack=0;
@@ -475,7 +474,7 @@ function updatePadFeedback(){
   const pad=input.gamepad;
   const rev=root?.id==='home-screen'&&homeTab==='race'&&!homeBrowsing&&homeMode==='garage'&&input.ready?
     pad.buttons[7]:0;
-  const car=homePreviewCar||settings.car;
+  const car=settings.car;
   if(rev>.05&&CAR_SPECS[car]&&!CAR_SPECS[car].bicycle){
     if(!padPreview)haptics.tick('confirm');
     padPreview=car;game.audio.pressPreview(car,syncHomePreview,rev);syncHomePreview();
@@ -564,7 +563,7 @@ function padOverlayActions(){
   }
   if(root.id==='home-screen'){
     if(input.consumeUI('view')){padTools();return true}
-    if(homeTab==='race'&&!homeBrowsing&&homeMode==='setup'&&input.consumeUI('nextTab')){
+    if(homeTab==='race'&&!homeBrowsing&&homeMode==='garage'&&input.consumeUI('nextTab')){
       const school=document.querySelector('[data-home-tab="school"]');
       if(LESSONS.length&&school&&!school.classList.contains('hidden')){
         school.click();(overlayFocusables($('home-view-lessons'))[0]||school).focus();
@@ -577,8 +576,8 @@ function padOverlayActions(){
       if(input.consumeUI('nextTab')){padTools();return true}
       return false;
     }
-    if(!homeBrowsing&&input.consumeUI('menu')){$('home-start').click();return true}
-    if(!homeBrowsing&&(homeMode==='location'||active.dataset.hero==='brand')&&input.consumeUI('up')){
+    if(input.consumeUI('menu')){$('home-start').click();return true}
+    if(!homeBrowsing&&active.closest('.home-hero')&&((homeMode==='location'&&active.dataset.hero==='browse')||active.dataset.hero==='brand')&&input.consumeUI('up')){
       padTools();return true;
     }
     const car=padCarTarget();
@@ -589,7 +588,11 @@ function padOverlayActions(){
       if(input.consumeUI('customize')){document.querySelector('[data-hero="customize"]').click();return true}
       if(input.consumeUI('spec')){if(specCardType)hideSpecCard();else showSpecCard(car,active);return true}
     }
-    if(homeMode==='location'&&homeBrowsing&&input.consumeUI('customize')){$('nz-random')?.click();return true}
+    if(homeMode==='location'&&input.consumeUI('customize')){
+      const random=homeBrowsing?$('nz-random'):document.querySelector('[data-hero="random"]');
+      if(random&&!random.hidden&&!random.disabled)random.click();
+      return true;
+    }
     if(homeBrowsing){
       const delta=+input.consumeUI('rt')-input.consumeUI('lt');
       if(delta)return padPage(root,delta);

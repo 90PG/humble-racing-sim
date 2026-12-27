@@ -33,13 +33,24 @@
 #nz-sites #nz-random { margin-left: auto; font-size: 12px; min-height: 30px; }
 #nz-destinations {
   height: 0; min-height: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 5px; align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-block: 2px 4px;
+  gap: 5px; grid-auto-rows: max-content; align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-block: 2px 4px;
 }
 #nz-destinations button { position: relative; min-height: 43px; flex-direction: column; align-items: start; justify-content: center; gap: 3px; padding-left: 26px; }
 #nz-destinations button::before {
   content: ""; position: absolute; left: 10px; top: calc(50% - 6px); width: 9px; height: 9px;
   border: 2px solid var(--dim); border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
 }
+#nz-destinations button:has(img) {
+  display: grid; grid-template-columns: minmax(0, 72px) minmax(0,1fr);
+  align-items: center; justify-items: start; padding: 5px; gap: 4px 8px;
+}
+#nz-destinations button:has(img)::before { display: none; }
+#nz-destinations button img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  object-fit: cover; background: #25495c;
+}
+#nz-destinations button:has(img) img { grid-row: 1 / span 2; }
+#nz-destinations button span, #nz-destinations button small { min-width: 0; overflow-wrap: anywhere; }
 #nz-destinations button.on::before { background: var(--amber); border-color: var(--amber); }
 #nz-destinations p { grid-column: 1 / -1; font-size: 13px; color: var(--dim); }
 /* 地区信息卡只在主机式宽栏展开（nz-home 媒体块）；提示行显示真实确认/返回键（532 填充） */
@@ -129,13 +140,20 @@
   }
   /* 目的地卡片：地标画像铺顶、名字垫底；无画像（赛道入口/轨迹起点）退回文字条 */
   .nz-home #nz-destinations button {
-    min-height: 34px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0;
+    min-height: 34px; gap: 0; padding: 0;
   }
   .nz-home #nz-destinations button::before { display: none; }
-  .nz-home #nz-destinations button img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #25495c; }
-  .nz-home #nz-destinations button span { padding: 5px 9px 2px; font-size: 12px; }
-  .nz-home #nz-destinations button small { padding: 0 9px 6px; }
+  .nz-home #nz-destinations button:has(img) {
+    display: grid; grid-template-columns: minmax(0,1fr);
+    align-content: start; justify-items: stretch; padding: 0; align-self: stretch;
+  }
+  .nz-home #nz-destinations button:has(img) img { grid-row: auto; width: 100%; height: auto; }
+  .nz-home #nz-destinations button span {
+    display: block; padding: 7px 9px; font-size: 12px; line-height: 1.35;
+  }
+  .nz-home #nz-destinations button small { display: block; padding: 0 9px 7px; }
   .nz-home #nz-destinations button:not(:has(img)) { padding: 6px 10px 6px 12px; justify-content: center; gap: 3px; }
+  .nz-home #nz-destinations button:not(:has(img)) span { padding: 0; }
   @container (min-width: 350px) {
     .nz-home #nz-picker .home-sec-head { flex-wrap: nowrap; }
     .nz-home #nz-picker .nz-search { order: 0; flex: 1 1 120px; width: auto; min-width: 0; padding-inline: 8px; }
@@ -215,11 +233,7 @@
 .home-mode-nav button:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
 #home-view-main.nz-home .home-catalog { display: contents; }
 #home-view-main[data-home-mode="location"] #home-car-browser,
-#home-view-main[data-home-mode="location"] .home-setup,
-#home-view-main[data-home-mode="garage"] #nz-picker,
-#home-view-main[data-home-mode="garage"] .home-setup,
-#home-view-main[data-home-mode="setup"] #nz-picker,
-#home-view-main[data-home-mode="setup"] #home-car-browser { display: none; }
+#home-view-main[data-home-mode="garage"] #nz-picker { display: none; }
 #home-view-main.nz-home .home-setup { grid-column: auto; grid-row: auto; align-self: start; }
 @media (max-width: 650px) {
   #home-view-main.nz-home { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
@@ -262,10 +276,7 @@
 #home-view-main[data-browsing="false"] #nz-picker,
 #home-view-main[data-browsing="false"] #home-car-browser { display: none; }
 #home-view-main[data-browsing="true"] .home-hero { display: none; }
-#home-view-main[data-browsing="true"] :is(#nz-picker,#home-car-browser) { grid-column: 1; grid-row: 2; min-height: 0; overflow: auto; padding: 14px; background: #10232fea; }
-#home-view-main[data-home-mode="setup"] .home-hero-actions { display: none; }
-#home-view-main.nz-home[data-home-mode="setup"] .home-setup { grid-column: 1; grid-row: 2; align-self: end; z-index: 2; width: 100%; box-sizing: border-box; }
-#home-view-main[data-home-mode="setup"] .hero-copy { bottom: 35%; }
+#home-view-main[data-browsing="true"] :is(#nz-picker,#home-car-browser) { position: relative; grid-column: 1; grid-row: 2; min-height: 0; overflow: auto; padding: 14px; background: #10232fea; }
 @media (max-width: 650px), (max-height: 480px) {
   #home-view-main .home-mode-nav button { min-height: 38px; padding: 5px; font-size: 12px; }
   .home-hero .hero-copy { left: 16px; bottom: 15px; width: 56%; }
@@ -310,7 +321,7 @@
     min-height: calc(3 * 1.04em); text-wrap: balance;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
   }
-  #home-view-main[data-home-mode="garage"] [data-hero="browse"] { min-width: 96px; }
+  #home-view-main[data-home-mode="garage"] [data-hero="directory"] { min-width: 96px; }
   /* Select↔Selected 等宽后整行仍要单行放下（‹46+›46+96+约101+约132+4×6≈445 ≤ 460） */
   #home-view-main[data-home-mode="garage"] .home-hero-actions { gap: 6px; }
   #home-view-main[data-home-mode="garage"] .home-hero-actions button { padding-inline: 12px; }
@@ -318,53 +329,6 @@
 .hero-instructions { margin: 12px 0 0; color: #bdcbd0; font-size: 11px; font-weight: 700; }
 @media (max-height: 480px) { .hero-instructions { margin-top: 4px; } }
 
-/* Departure is a review of both selections, with settings only where applicable. */
-#home-view-main[data-home-mode="setup"] .home-hero { display: none; }
-#home-view-main.nz-home[data-home-mode="setup"] .home-setup {
-  grid-column: 1; grid-row: 2; align-self: stretch; display: flex; flex-direction: column;
-  align-items: stretch; flex-wrap: nowrap; gap: 16px; width: 100%; max-height: 100%;
-  padding: clamp(16px, 3vw, 40px); overflow-y: auto; background: #10232ff2;
-}
-#home-view-main[data-home-mode="setup"] .home-setup h2 { display: block; margin: 0; font-size: clamp(19px, 2vw, 28px); }
-#home-view-main[data-home-mode="setup"] .home-current {
-  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; flex: none;
-}
-#home-view-main[data-home-mode="setup"] .home-current > div {
-  display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0;
-  padding: 14px; border: 1px solid #8aa6b444; background: #1b3442; box-sizing: border-box;
-}
-#home-view-main[data-home-mode="setup"] #nz-preview { display: block; }
-#home-view-main[data-home-mode="setup"] #nz-preview-switch { position: absolute; right: 5px; bottom: 5px; }
-#home-view-main[data-home-mode="setup"] .home-current img {
-  display: block; width: 100%; height: clamp(100px, 25vh, 220px); max-height: none;
-  object-fit: contain; margin: 0; background: #203a49;
-}
-#home-view-main[data-home-mode="setup"] .home-current b { font-size: clamp(16px, 1.6vw, 22px); }
-#home-view-main[data-home-mode="setup"] .home-current small { font-size: 13px; }
-#home-view-main[data-home-mode="setup"] .home-drive { flex: none; margin: 0; max-width: 500px; }
-#home-view-main[data-home-mode="setup"] .home-drive:not(.home-racecfg):has(button:disabled) { display: none; }
-#home-view-main[data-home-mode="setup"] #home-start { flex: none; width: 100%; max-width: 500px; min-height: 50px; margin-top: auto; }
-@media (max-width: 650px), (max-height: 480px) {
-  #home-view-main.nz-home[data-home-mode="setup"] .home-setup { gap: 8px; padding: 10px; }
-  #home-view-main[data-home-mode="setup"] .home-current { gap: 8px; }
-  #home-view-main[data-home-mode="setup"] .home-current > div { padding: 6px; }
-  #home-view-main[data-home-mode="setup"] .home-current img { height: clamp(55px, 18vh, 120px); }
-  #home-view-main[data-home-mode="setup"] .home-current b { font-size: 14px; }
-  #home-view-main[data-home-mode="setup"] #home-start { min-height: 44px; }
-}
-/* 矮屏把缩略图放到名称旁边，给车辆、地区和出发操作各自留出空间。 */
-@media (orientation:landscape) and (max-height:480px) {
-  #home-view-main[data-home-mode="setup"] .home-setup h2 { display:none; }
-  #home-view-main[data-home-mode="setup"] .home-current > div {
-    display:grid; grid-template-columns:clamp(64px,13vw,110px) minmax(0,1fr);
-    grid-template-rows:auto auto; align-content:center; align-items:center; gap:2px 8px;
-  }
-  #home-view-main[data-home-mode="setup"] :is(#nz-preview,.home-current > div > img) { grid-row:1/3; }
-  #home-view-main[data-home-mode="setup"] .home-current-car > div { grid-row:1/3; }
-  #home-view-main[data-home-mode="setup"] .home-current img { height:clamp(42px,14vh,70px); }
-  #home-view-main[data-home-mode="setup"] .home-current small { font-size:11px; }
-  #home-view-main[data-home-mode="setup"] #home-start { max-width:none; }
-}
 /* 车库三个选择器共享列宽，箭头位置不随品牌、车身和车系名称变化。 */
 .home-hero :is(.hero-brand,.hero-category,.hero-family):not([hidden]) {
   display: grid; align-items: center; gap: 4px; margin-top: 6px;
@@ -405,10 +369,9 @@
 .home-hero .hero-image canvas[hidden], .home-hero .hero-image img[hidden] { display: none; }
 .home-hero .hero-orbit-hint { margin: 5px 0 0; color: #d3e0e3; font: 700 11px system-ui; }
 .home-hero .hero-orbit-hint:empty { display: none; }
-.home-hero [data-hero="browse"][aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 /* 页签键帽内容由 JS 按输入设备填（data-keys：家族肩键名/键盘 Q·E；触屏为主且无手柄时 no-keys 整体收起） */
 #home-view-main .home-mode-nav [data-home-mode="location"]::before,
-#home-view-main .home-mode-nav [data-home-mode="setup"]::after {
+#home-view-main .home-mode-nav [data-home-mode="garage"]::after {
   content: attr(data-keys);
   display: inline-block;
   font: 700 10px system-ui;
@@ -418,7 +381,7 @@
   vertical-align: middle;
 }
 #home-view-main .home-mode-nav [data-home-mode="location"]::before { margin-right: 8px; }
-#home-view-main .home-mode-nav [data-home-mode="setup"]::after { margin-left: 8px; }
+#home-view-main .home-mode-nav [data-home-mode="garage"]::after { margin-left: 8px; }
 #home-view-main .home-mode-nav.no-keys button::before,
 #home-view-main .home-mode-nav.no-keys button::after { display: none; }
 
@@ -488,7 +451,7 @@
 #pad-radial[hidden] { display: none; }
 @media (max-width: 650px) {
   #home-view-main .home-mode-nav [data-home-mode="location"]::before { content: attr(data-keys-short); margin-right: 5px; }
-  #home-view-main .home-mode-nav [data-home-mode="setup"]::after { content: attr(data-keys-short); margin-left: 5px; }
+  #home-view-main .home-mode-nav [data-home-mode="garage"]::after { content: attr(data-keys-short); margin-left: 5px; }
 }
 .home-filter-dialog {
   background: #10232f; color: #f9f5e9; border: 1px solid #8da7b3;
@@ -501,13 +464,84 @@
 .home-filter-dialog button.on { outline: 2px solid var(--amber); outline-offset: -2px; }
 .home-filter-dialog button:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
 
-/* 极矮屏联机入口与出发并排，避免焦点滚动时把赛道名顶出可视区。 */
-@media (orientation:landscape) and (max-height:380px) {
-  #home-view-main.nz-home[data-home-mode="setup"] .home-setup:has(#home-net:not(.hidden)) {
-    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr);
-    align-content:space-between; padding:6px 10px;
-  }
-  #home-view-main[data-home-mode="setup"] .home-setup > :not(#home-net,#home-start) { grid-column:1/-1; }
-  #home-view-main[data-home-mode="setup"] #home-map-status { grid-column:1/-1; grid-row:2; }
-  #home-view-main[data-home-mode="setup"] #home-start { scroll-margin:0; }
+/* The selected route and vehicle stay visible underneath both menu tabs. */
+#home-view-main.nz-home {
+  grid-template-rows: auto minmax(0,1fr) auto;
 }
+#home-view-main.nz-home .home-setup {
+  grid-column: 1; grid-row: 3; align-self: stretch; position: relative; z-index: 3;
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 6px 12px; padding: 6px 10px; border-top: 2px solid var(--amber);
+  min-width: 0; max-height: none; overflow: visible; clip-path: none;
+}
+#home-view-main .home-setup h2 { display: none; }
+#home-view-main .home-current {
+  flex: 1 1 280px; min-width: 0; display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr)); grid-row: auto;
+  gap: 8px; overflow: visible;
+}
+#home-view-main .home-setup .home-current > div {
+  display: flex; align-items: center; flex: none; min-width: 0;
+  gap: 8px; cursor: pointer; padding: 0; border: 0;
+}
+#home-view-main .home-current #nz-preview { display: block; flex: none; position: relative; }
+#home-view-main .home-current #nz-preview-switch {
+  position: absolute; right: 0; bottom: 0; margin: 0; font-size: 9px; padding: 2px;
+}
+#home-view-main .home-current img {
+  display: block; width: 68px; height: 42px; max-height: none;
+  object-fit: contain; margin: 0; flex: none; border-radius: 2px;
+}
+#home-view-main .home-current img.hidden { display: none; }
+#home-view-main .home-current-link {
+  flex: 1; min-width: 0; text-align: left; padding: 4px;
+  color: inherit; background: transparent; border: 0; cursor: pointer;
+}
+#home-view-main .home-current > div:hover .home-current-link { background: var(--menu-dark-hover); }
+#home-view-main .home-current-link :is(b,small) {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#home-view-main .home-current-link b { font-size: 13px; line-height: 1.25; }
+#home-view-main .home-current-link small { font-size: 11px; margin-top: 2px; }
+#home-view-main .home-setup .home-drive { flex: none; min-width: 0; margin: 0; }
+#home-view-main .home-drive:not(.home-racecfg):has(button:disabled) { display: none; }
+#home-view-main .home-racecfg:not(.hidden) {
+  display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; order: -2; gap: 4px;
+}
+#home-view-main .home-racecfg .label { margin-inline: 6px 2px; }
+#home-view-main .home-racecfg button { min-height: 28px; padding-inline: 6px; }
+#home-view-main .home-racecfg button[hidden] { display: none; }
+#home-view-main #home-map-status:empty { display: none; }
+#home-view-main #home-map-status:not(:empty) { flex: 1 1 100%; order: -1; margin: 0; }
+#home-view-main #home-start { gap: 12px; flex: 0 1 auto; min-height: 44px; width: auto; max-width: none; margin: 0; }
+@media (max-width: 650px) {
+  #home-view-main.nz-home .home-setup { padding: 5px 8px; gap: 5px; }
+  #home-view-main .home-current { flex-basis: 100%; gap: 4px; }
+  #home-view-main .home-current img { width: 48px; height: 32px; }
+  #home-view-main #home-start { flex: 1 1 auto; min-height: 38px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #home-view-main.nz-home .home-setup { padding: 3px 6px; gap: 4px; }
+  #home-view-main .home-current { flex-basis: 230px; gap: 4px; }
+  #home-view-main .home-current img { width: 44px; height: 30px; }
+  #home-view-main .home-current-link b { font-size: 12px; }
+  #home-view-main .home-current-link small { font-size: 10px; }
+  #home-view-main #home-start { min-height: 36px; }
+}
+
+/* Menu actions show the active device's actual button names. */
+.home-hero-actions button[data-confirm-key]:not([data-confirm-key=""])::before,
+#home-start[data-confirm-key]:not([data-confirm-key=""])::before {
+  content: attr(data-confirm-key);
+  display: inline-grid; place-items: center;
+  min-width: 1.5em; padding: 2px 4px; margin-right: 7px;
+  border: 1px solid currentColor; border-radius: 4px;
+  font: 800 11px/1.2 system-ui,sans-serif;
+  vertical-align: middle;
+}
+
+#home-view-main #home-start[data-confirm-key]:not([data-confirm-key=""]) { gap: 7px; }
+#home-view-main #home-start[data-confirm-key]:not([data-confirm-key=""])::before {
+  flex: none; margin-right: 0; color: var(--ink);
+}
+#home-start[data-confirm-key]:not([data-confirm-key=""]) > span:first-child { flex: 1; }

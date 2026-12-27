@@ -109,7 +109,6 @@ function setTireCompound(v){
 function chooseHomeCar(type,button,keyboard){
   savePadCar(type);
   const fromBrowser=homeBrowsing;
-  homePreviewCar=type;
   if(type!==settings.car){game.audio.stopPreview();selectCar(type)}
   renderHome(false,button,keyboard);
   if(fromBrowser)leaveHomeBrowser();
@@ -179,13 +178,13 @@ function moveOverlayFocus(direction){
   if(!homeBrowsing&&active.closest('.home-hero')){
     const action=active.dataset.hero;
     if(action==='edge-prev'||action==='edge-next'){
-      // 大箭头=车库页的换车循环锚点（进焦点图）：←→ 循环预览不提交，提交在 browse/确认。
+      // 大箭头=车库页的换车循环锚点（进焦点图）：←→ 循环并直接切换已选车辆。
       if(direction==='left'||direction==='right'){
         if(homeMode==='garage')cycleHomeCar(direction==='left'?-1:1);
         else cycleHomeStage(direction==='left'?-1:1);
         return true;
       }
-      if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="browse"]'));return true}
+      if(direction==='down'){focusOverlayElement(root.querySelector(homeMode==='garage'?'[data-hero="directory"]':'[data-hero="browse"]'));return true}
       if(direction==='up'){
         if(homeMode==='garage'){
           // 只有一个车型时跳过只读行，↑ 直达车身行
@@ -201,14 +200,21 @@ function moveOverlayFocus(direction){
       if(direction==='down'){focusOverlayElement(root.querySelector('[data-hero="edge-prev"]'));return true}
       if(direction==='up'){focusOverlayElement(root.querySelector('[data-hero="category"]'));return true}
     }
-    if(action==='browse'||action==='customize'||action==='directory'){
+    if(action==='browse'||action==='customize'||action==='directory'||action==='random'){
       if(homeMode!=='garage'){
-        // 地区页动作行只剩确认键：←→ 接管预览循环（大箭头在该页不进焦点图），提交在确认
+        // 左右直接切换地区，上下切换具体位置、随机位置及底栏。
         if(direction==='left'||direction==='right'){cycleHomeStage(direction==='left'?-1:1);return true}
-        return true; // ↑ 到顶即停
+        if(action==='browse'&&direction==='down'){
+          const random=root.querySelector('[data-hero="random"]:not([hidden]):enabled');
+          if(random){focusOverlayElement(random);return true}
+        }
+        if(action==='random'&&direction==='up'){
+          focusOverlayElement(root.querySelector('[data-hero="browse"]'));return true;
+        }
+        if(direction==='up')return true;
       }
       if(direction==='left'||direction==='right'){
-        const actions=['browse','customize','directory'];
+        const actions=['directory','customize'];
         const i=actions.indexOf(action)+(direction==='left'?-1:1);
         if(i>=0&&i<actions.length)focusOverlayElement(root.querySelector('[data-hero="'+actions[i]+'"]'));
         return true;

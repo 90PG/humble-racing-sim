@@ -25,7 +25,7 @@ function trackHomePicker(dialog,trigger){
 function currentHomeUrl(){
   const page=homeTab==='school'?'school':homeMode;
   const q=new URLSearchParams({stage:STAGES[homeStage].id,car:settings.car,drive:homeDrive});
-  if(page==='setup'&&STAGES[homeStage].real){
+  if(STAGES[homeStage].real){
     q.set('opp',settings.raceOpp||0);
     q.set('laps',settings.raceLaps||3);
     q.set('skill',settings.raceSkill||'amateur');
@@ -33,12 +33,10 @@ function currentHomeUrl(){
   if(homeMark)q.set('mark',homeMarkId(homeMark));
   if(homeBrowsing)q.set('list','1');
   if(page==='location'){
-    if(homePreviewStage)q.set('preview',homePreviewStage);
     if(nzAllSites)q.set('all','1');
     if($('nz-query').value)q.set('q',$('nz-query').value);
   }
   if(page==='garage'){
-    if(homePreviewCar&&homePreviewCar!==settings.car)q.set('preview',homePreviewCar);
     for(const key of Object.keys(homeUrlFilters())){
       const value=carCriteria[key];
       if(value&&value!=='all'&&value!=='default')q.set(key,value);
@@ -101,7 +99,7 @@ function restoreHomeUrl(){
       homeMark=NATIONS.nz.park?.entries?.find(m=>homeMarkId(m)===q.get('mark'))||null;
     }
     homeDrive=['auto','manual'].includes(q.get('drive'))?q.get('drive'):settings.drive;
-    if(page==='setup'&&STAGES[homeStage]?.real){
+    if(STAGES[homeStage]?.real){
       for(const [key,field] of [['opp','raceOpp'],['laps','raceLaps'],['skill','raceSkill']]){
         const value=q.get(key);
         if(value&&[...$('home-racecfg').querySelectorAll('button')].some(b=>b.dataset[field]===value)){
@@ -109,20 +107,23 @@ function restoreHomeUrl(){
         }
       }
     }
-    if(car('car')&&car('car')!==settings.car)selectCar(car('car'));
+    const selectedCar=(page==='garage'&&car('preview'))||car('car');
+    if(selectedCar&&selectedCar!==settings.car)selectCar(selectedCar);
     setHomeMode(page==='school'?'location':page);
     const search=(q.get('q')||'').slice(0,80);
     $('nz-query').value=page==='location'?search:'';
     nzAllSites=page==='location'&&q.get('all')==='1';
-    if(page==='location'&&nzPickerRowById(q.get('preview')))homePreviewStage=q.get('preview');
-    else homePreviewStage=null;
+    // 旧链接的地区预览现在视为直接选择。
+    const legacyRegion=page==='location'?nzPickerRowById(q.get('preview')):null;
+    if(legacyRegion&&stageAvailable(STAGES[legacyRegion.i])){
+      homeStage=legacyRegion.i;homeMark=null;
+    }
     if(page==='garage'){
       for(const key of Object.keys(carCriteria))if(key!=='view')delete carCriteria[key];
       for(const [key,values] of Object.entries(homeUrlFilters())){
         if(values.includes(q.get(key)))carCriteria[key]=q.get(key);
       }
       carCriteria.query=search;
-      homePreviewCar=car('preview')||settings.car;
     }
     renderHome(true);
     if(page==='school'){$('home-lessons-list').querySelector('button')?.focus();return}

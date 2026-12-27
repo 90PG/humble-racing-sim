@@ -21,7 +21,6 @@ function menuShow(which){
     homeStage=homeMapRetryStage>=0?homeMapRetryStage:game.stageIndex;
     homeMapRetryStage=-1;
     homeDrive=settings.drive;
-    homePreviewStage=null; // 回菜单从选中出发地展示，不带上次会话的预览暂态
     renderHome(true);
   }
   // 关菜单时把焦点从即将隐藏的按钮上交还：否则 Enter/Space 会被 makeInput 当成「按钮上的按键」放行掉，
@@ -735,16 +734,16 @@ function syncHomePreview(){
   button.disabled=button.hidden||params.has('noaudio');
 }
 // A small, controller-friendly hub keeps the existing location and garage tools intact.
-let homeMode='location',homeBrowsing=false,homePreviewCar=null,homePreviewStage=null,homePreviewFamily=null;
+let homeMode='location',homeBrowsing=false,homePreviewFamily=null;
 function setHomeMode(mode, focusContent=false){
+  if(mode==='setup')mode='location'; // 兼容旧出发页链接
   if(mode==='garage'&&homeMode!==mode){
-    homePreviewCar=settings.car;homePreviewFamily=null;
+    homePreviewFamily=null;
     // The selected vehicle must remain reachable when returning from another menu.
-    if(!carMatches().results.some(car=>car.id===homePreviewCar)){
+    if(!carMatches().results.some(car=>car.id===settings.car)){
       delete carCriteria.make;delete carCriteria.body;
     }
   }
-  if(mode!==homeMode)homePreviewStage=null; // 地区预览是页内暂态，换页即清（车库预览由上面重置回选中车）
   homeMode=mode;homeBrowsing=false;
   const main=$('home-view-main');
   main.dataset.homeMode=mode;main.dataset.browsing='false';
@@ -756,12 +755,10 @@ function setHomeMode(mode, focusContent=false){
   syncHomeHero();
   if(focusContent){
     // 焦点直接落内容区：车库=品牌行，出发=开始按钮（页面的主动作），地区=操作行首位。
-    const panel=mode==='setup'?main.querySelector('.home-setup'):main.querySelector(mode==='garage'?'.hero-brand':'.home-hero-actions');
+    const panel=main.querySelector(mode==='garage'?'.hero-brand':'.home-hero-actions');
     const target=mode==='garage'?panel?.querySelector('[data-hero="brand"]')
-      :mode==='setup'?panel?.querySelector('#home-start')
       :overlayFocusables(panel||main)[0];
     (target||overlayFocusables(main)[0])?.focus({preventScroll:true});
-    if(mode==='setup')target?.scrollIntoView({block:'nearest'});
   }
 }
 // 菜单按键提示显示真实确认/返回键：键盘 Enter/Esc；手柄按家族命名（PS ×/○、Xbox A/B、
@@ -771,7 +768,7 @@ function homeConfirmKeys(){
   if(game.input?.usingPad!==false&&pad?.connected&&pad.mapping==='standard'){
     const family=RallyRuntime.detectPadFamily(pad.id),{confirm,back}=RallyRuntime.menuPadButtons(family);
     return {confirm:RallyRuntime.padButtonName(confirm,family)||'A',back:RallyRuntime.padButtonName(back,family)||'B',
-      custom:RallyRuntime.padButtonName(3,family)||'Y',padFamily:family};
+      custom:RallyRuntime.padButtonName(3,family)||'Y',start:RallyRuntime.padButtonName(9,family)||'Start',padFamily:family};
   }
   return {confirm:'Enter',back:'Esc',padFamily:null};
 }
@@ -790,9 +787,10 @@ function homeNavKeys(){
 function syncNavKeyCaps(){
   const nav=document.querySelector('.home-mode-nav');if(!nav)return;
   const keys=homeNavKeys();
+  $('home-start').dataset.confirmKey=homeConfirmKeys().start||'';
   nav.classList.toggle('no-keys',!keys);
   const short=v=>v.replace('LB','L').replace('RB','R'); // 窄屏单行宽度：LB→L、L1 保持
-  const loc=nav.querySelector('[data-home-mode="location"]'),dep=nav.querySelector('[data-home-mode="setup"]');
+  const loc=nav.querySelector('[data-home-mode="location"]'),dep=nav.querySelector('[data-home-mode="garage"]');
   if(loc){loc.dataset.keys=keys?keys.prev:'';loc.dataset.keysShort=keys?short(keys.prev):'';loc.title=keys?keys.prev+' · Page Up':''}
   if(dep){dep.dataset.keys=keys?keys.next:'';dep.dataset.keysShort=keys?short(keys.next):'';dep.title=keys?keys.next+' · Page Down':''}
 }
@@ -837,29 +835,37 @@ function syncHomeHero(){
   scheduleHomeUrl();
   const hero=document.querySelector('.home-hero');if(!hero)return;
   const isCar=homeMode==='garage',image=hero.querySelector('img');
-  const preview=homePreviewCar||settings.car;
-  const stageRow=homePreviewStage!=null?nzPickerRowById(homePreviewStage):null; // 地区页预览行（暂态，不提交）
+  const preview=settings.car;
   const source=$(isCar?'home-start-car':'home-start-track');
   const canvas=hero.querySelector('.hero-car-spin');
   if(isCar){
     image.src=source?.src||'';canvas.hidden=false;
     const live=startHomeCarPreview(preview,canvas);
-    if(preview!==settings.car)image.src=GARAGE_IMAGES[preview]||'';
     image.hidden=live;canvas.hidden=!live;
   }else{
     pauseHomeCarPreview();canvas.hidden=true;image.hidden=false;
-    image.src=stageRow?stageThumb(stageRow.i):(source?.src||'');
+    image.src=source?.src||'';
   }
   hero.querySelector('.hero-kicker').textContent=t(isCar?'garage.title':'home.section.track');
-  hero.querySelector('.hero-name').textContent=isCar?t('car.'+preview+'.tag'):(stageRow?nzRowName(stageRow):($('home-stage-name')?.textContent||''));
+  hero.querySelector('.hero-name').textContent=isCar?t('car.'+preview+'.tag'):($('home-stage-name')?.textContent||'');
   const spec=CAR_SPECS[preview];
-  hero.querySelector('.hero-detail').textContent=isCar?(spec.bicycle?bikeSizeLabel(spec)+' · '+t('mtb.drive'):t(DRIVE_LABELS[spec.drive][0])+' · '+specPeaks(spec).ps+' PS'):(stageRow?nzRowDetail(stageRow):($('home-stage-detail')?.textContent||''));
-  hero.querySelector('[data-hero="browse"]').textContent=t(isCar?(preview===settings.car?'cars.selected':'garage.selectCar'):(stageRow?'home.selectRegion':'home.browseLocations'));
+  hero.querySelector('.hero-detail').textContent=isCar?(spec.bicycle?bikeSizeLabel(spec)+' · '+t('mtb.drive'):t(DRIVE_LABELS[spec.drive][0])+' · '+specPeaks(spec).ps+' PS'):($('home-stage-detail')?.textContent||'');
+  const browse=hero.querySelector('[data-hero="browse"]'),random=hero.querySelector('[data-hero="random"]');
+  const keys=homeConfirmKeys(),showKeys=!!homeNavKeys();
+  const region=nzPickerRowById($('home-stages').querySelector('.on')?.dataset.nzRegion);
+  browse.textContent=t(region?.plain?'home.selectRegion':'home.browseLocations');
+  browse.hidden=isCar;
+  browse.dataset.confirmKey=!isCar&&showKeys?keys.confirm:'';
+  random.textContent=t('home.randomLocation');
+  random.hidden=isCar||!region||!!region.plain;
+  random.disabled=homeStarting;
+  random.dataset.confirmKey=showKeys&&keys.padFamily?keys.custom:'';
   hero.querySelector('[data-hero="directory"]').hidden=!isCar;
   hero.querySelector('[data-hero="directory"]').textContent=t('home.browseCars');
-  hero.querySelector('[data-hero="browse"]').setAttribute('aria-pressed',String(isCar&&preview===settings.car));
+  hero.querySelector('[data-hero="directory"]').dataset.confirmKey=isCar&&showKeys?keys.confirm:'';
   hero.querySelector('[data-hero="customize"]').textContent=t('garage.customize');
   hero.querySelector('[data-hero="customize"]').hidden=!isCar;
+  hero.querySelector('[data-hero="customize"]').dataset.confirmKey=isCar&&showKeys&&keys.padFamily?keys.custom:'';
   hero.querySelector('.hero-category').hidden=!isCar;
   hero.querySelector('.hero-brand').hidden=!isCar;
   hero.querySelector('.hero-brand-label').textContent=t('cars.view.make');
@@ -910,9 +916,9 @@ function cycleHomeCar(delta){
   const model=byMake&&homePreviewFamily&&view.cards.find(card=>card.family===homePreviewFamily);
   const cars=(model?.versions||view.results).map(car=>car.id);
   if(!cars.length)return;
-  const index=cars.indexOf(homePreviewCar||settings.car);
+  const index=cars.indexOf(settings.car);
   const next=index<0?(delta>0?0:cars.length-1):(index+delta+cars.length)%cars.length;
-  homePreviewCar=cars[next];syncHomeHero();animateHeroSwap(delta);
+  chooseHomeCar(cars[next],null,false);animateHeroSwap(delta);
 }
 // 车系级（品牌/车身之下）：循环当前过滤聚合出的车系卡（carModelCards：多版本聚卡，单车直出）
 function homeModelContains(card,id){
@@ -929,31 +935,25 @@ function homeModelName(card){
 }
 function cycleHomeFamily(delta){
   const cards=carMatches().cards;
-  const index=cards.findIndex(card=>homeModelContains(card,homePreviewCar||settings.car));
+  const index=cards.findIndex(card=>homeModelContains(card,settings.car));
   if(cards.length<2)return;
   const next=index<0?(delta<0?cards.length-1:0):(index+delta+cards.length)%cards.length;
-  homePreviewCar=cards[next].id;
-  syncHomeHero();animateHeroSwap(delta);
+  chooseHomeCar(cards[next].id,null,false);
+  animateHeroSwap(delta);
 }
-// 地区页 hero 预览（与车库 cycleHomeCar 同构：只改暂态，确认才提交）
-function nzRowName(row){
-  return row.plain?(row.stage.id?tOr('stage.'+row.stage.id+'.name',row.stage.name):row.stage.name)
-    :row.stage.nation==='nz'?t('nz.'+row.region.id):trName(row.region.name);
-}
-function nzRowDetail(row){
-  return row.plain?row.stage.tag+' · '+stageCardSub(row.stage)
-    :trName(row.region.name)+' · '+t('nz.count',{n:row.marks.length});
-}
+// 地区切换与目录选中共用同一个入口，立即更新出发地和底栏。
 function cycleHomeStage(delta){
   const buttons=[...$('home-stages').querySelectorAll('[data-nz-region]')];
-  if(!buttons.length)return;
-  const index=homePreviewStage!=null
-    ?buttons.findIndex(b=>b.dataset.nzRegion===homePreviewStage)
-    :buttons.findIndex(b=>b.classList.contains('on'));
+  if(homeStarting||buttons.length<2)return;
+  const index=buttons.findIndex(b=>b.classList.contains('on'));
   const target=buttons[(index+delta+buttons.length)%buttons.length];
-  if(!target)return;
-  homePreviewStage=target.dataset.nzRegion;
-  syncHomeHero();animateHeroSwap(delta);
+  if(!target||target.disabled)return;
+  const active=document.activeElement;
+  target.click();
+  if(active?.matches('[data-hero="random"]')&&active.hidden){
+    document.querySelector('[data-hero="browse"]').focus({preventScroll:true});
+  }
+  animateHeroSwap(delta);
 }
 function cycleHomeBrand(delta){
   const counts=carMatches().counts.make;
@@ -963,15 +963,17 @@ function cycleHomeBrand(delta){
   carCriteria.make=makes[(index+delta+makes.length)%makes.length];
   homePreviewFamily=null; // 上游筛选变了，车系选择失效
   const cars=carMatches().results;
-  if(cars.length&&!cars.some(car=>car.id===homePreviewCar))homePreviewCar=cars[0].id;
-  syncHomeHero();animateHeroSwap(delta);
+  if(cars.length&&!cars.some(car=>car.id===settings.car))chooseHomeCar(cars[0].id,null,false);
+  else renderHome();
+  animateHeroSwap(delta);
 }
 function pickHomeFilter(key,value){
   carCriteria[key]=value;
   homePreviewFamily=null; // 上游筛选变了，车系选择失效
   const cars=carMatches().results;
-  if(cars.length&&!cars.some(car=>car.id===homePreviewCar))homePreviewCar=cars[0].id;
-  syncHomeHero();animateHeroSwap();
+  if(cars.length&&!cars.some(car=>car.id===settings.car))chooseHomeCar(cars[0].id,null,false);
+  else renderHome();
+  animateHeroSwap();
 }
 function openHomeFilter(key,trigger){
   const counts=carMatches().counts[key];
@@ -1007,10 +1009,10 @@ function openHomeFamilyPicker(trigger){
   for(const card of cards){
     const button=document.createElement('button');button.type='button';
     button.textContent=homeModelName(card);
-    const current=homeModelContains(card,homePreviewCar||settings.car);
+    const current=homeModelContains(card,settings.car);
     button.classList.toggle('on',current);
     button.addEventListener('click',()=>{
-      if(!current){homePreviewCar=card.id;syncHomeHero()}
+      if(!current)chooseHomeCar(card.id,null,false)
       dialog.close();
     });
     list.append(button);
@@ -1028,8 +1030,9 @@ function cycleHomeCategory(delta){
   carCriteria.body=bodies[(index+delta+bodies.length)%bodies.length];
   homePreviewFamily=null; // 上游筛选变了，车系选择失效
   const cars=carMatches().results;
-  if(cars.length&&!cars.some(car=>car.id===homePreviewCar))homePreviewCar=cars[0].id;
-  syncHomeHero();animateHeroSwap(delta);
+  if(cars.length&&!cars.some(car=>car.id===settings.car))chooseHomeCar(cars[0].id,null,false);
+  else renderHome();
+  animateHeroSwap(delta);
 }
 function enterHomeBrowser(){
   const main=$('home-view-main');
@@ -1043,37 +1046,31 @@ function leaveHomeBrowser(){
   homeBrowsing=false;const main=$('home-view-main');main.dataset.browsing='false';
   main.querySelector('[data-home-back]').hidden=true;
   syncHomeHero();
-  main.querySelector('[data-hero="browse"]')?.focus({preventScroll:true});
+  main.querySelector(homeMode==='garage'?'[data-hero="directory"]':'[data-hero="browse"]')?.focus({preventScroll:true});
 }
 function setupHomeModes(){
   const main=$('home-view-main');
   if(main.querySelector('.home-mode-nav'))return;
   const nav=document.createElement('nav');nav.className='home-mode-nav';nav.setAttribute('aria-label',t('home.aria'));
   // 主机式页签：只由 LB/RB·Q/E 切换，方向键焦点图不进入页签行；鼠标/触屏点击照常。
-  nav.innerHTML='<button type="button" tabindex="-1" data-home-mode="location"></button><button type="button" tabindex="-1" data-home-mode="garage"></button><button type="button" tabindex="-1" data-home-mode="setup"></button><button type="button" data-home-back hidden></button>';
+  nav.innerHTML='<button type="button" tabindex="-1" data-home-mode="location"></button><button type="button" tabindex="-1" data-home-mode="garage"></button><button type="button" data-home-back hidden></button>';
   syncNavKeyCaps(); // 键帽内容与 tooltip 归 syncNavKeyCaps（随设备换名/触屏隐藏）
   nav.querySelector('[data-home-back]').addEventListener('click',e=>{e.stopPropagation();leaveHomeBrowser()});
-  nav.addEventListener('click',e=>{const b=e.target.closest('[data-home-mode]');if(b)setHomeMode(b.dataset.homeMode,true)});
+  nav.addEventListener('click',e=>{const b=e.target.closest('[data-home-mode]');if(b){setHomeMode(b.dataset.homeMode,true)}});
   const hero=document.createElement('section');hero.className='home-hero';
-  hero.innerHTML='<div class="hero-image"><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-prev" aria-label="‹">‹</button><img alt=""><canvas class="hero-car-spin" aria-hidden="true" hidden></canvas><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-next" aria-label="›">›</button></div><div class="hero-copy"><small class="hero-kicker"></small><div class="hero-brand" hidden><span class="hero-brand-label"></span><button type="button" data-hero="brand-prev" aria-label="‹">‹</button><button type="button" data-hero="brand"></button><button type="button" data-hero="brand-next" aria-label="›">›</button></div><div class="hero-category" hidden><span class="hero-category-label"></span><button type="button" data-hero="category-prev" aria-label="‹">‹</button><button type="button" data-hero="category"></button><button type="button" data-hero="category-next" aria-label="›">›</button></div><div class="hero-family" hidden><span class="hero-family-label"></span><button type="button" data-hero="family-prev" aria-label="‹">‹</button><button type="button" data-hero="family"></button><button type="button" data-hero="family-next" aria-label="›">›</button></div><h2 class="hero-name"></h2><p class="hero-detail"></p><div class="home-hero-actions"><button type="button" data-hero="browse"></button><button type="button" data-hero="customize"></button><button type="button" data-hero="directory" hidden></button></div><p class="hero-instructions"></p><p class="hero-orbit-hint"></p></div>';
+  hero.innerHTML='<div class="hero-image"><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-prev" aria-label="‹">‹</button><img alt=""><canvas class="hero-car-spin" aria-hidden="true" hidden></canvas><button type="button" tabindex="-1" class="hero-edge" data-hero="edge-next" aria-label="›">›</button></div><div class="hero-copy"><small class="hero-kicker"></small><div class="hero-brand" hidden><span class="hero-brand-label"></span><button type="button" data-hero="brand-prev" aria-label="‹">‹</button><button type="button" data-hero="brand"></button><button type="button" data-hero="brand-next" aria-label="›">›</button></div><div class="hero-category" hidden><span class="hero-category-label"></span><button type="button" data-hero="category-prev" aria-label="‹">‹</button><button type="button" data-hero="category"></button><button type="button" data-hero="category-next" aria-label="›">›</button></div><div class="hero-family" hidden><span class="hero-family-label"></span><button type="button" data-hero="family-prev" aria-label="‹">‹</button><button type="button" data-hero="family"></button><button type="button" data-hero="family-next" aria-label="›">›</button></div><h2 class="hero-name"></h2><p class="hero-detail"></p><div class="home-hero-actions"><button type="button" data-hero="browse"></button><button type="button" data-hero="random" hidden></button><button type="button" data-hero="directory" hidden></button><button type="button" data-hero="customize"></button></div><p class="hero-instructions"></p><p class="hero-orbit-hint"></p></div>';
   hero.addEventListener('click',e=>{
     const action=e.target.closest('[data-hero]')?.dataset.hero;if(!action)return;
     e.stopPropagation();
-    if(action==='browse'&&homeMode==='garage'){
-      chooseHomeCar(homePreviewCar||settings.car,null,false);return;
-    }
-    if(action==='browse'||action==='directory'){
-      // 地区页有未提交的预览时，进选择器前先落选（与车库 browse 提交预览车同构）；
-      // 模拟点击走 choose() → renderHome，选择器随即开在预览地区上。
-      if(homeMode==='location'&&homePreviewStage!=null){
-        const target=$('home-stages').querySelector(`[data-nz-region="${CSS.escape(homePreviewStage)}"]`);
-        homePreviewStage=null;
-        if(target)target.click();
+    if(action==='browse'||action==='directory'||action==='random'){
+      if(action==='random'){
+        $('nz-random').click();
+        hero.querySelector('[data-hero="random"]').focus({preventScroll:true});
+        return;
       }
       enterHomeBrowser();return;
     }
     if(action==='customize'){
-      if(homePreviewCar&&homePreviewCar!==settings.car)chooseHomeCar(homePreviewCar,null,false);
       openHomeGarage(settings.car);return
     }
     if(action==='brand'||action==='category'){openHomeFilter(action==='brand'?'make':'body',e.target.closest('button'));return}
@@ -1091,6 +1088,10 @@ function setupHomeModes(){
   });
   $('home-start-track').addEventListener('load',()=>{if(homeMode!=='garage')syncHomeHero()});
   main.prepend(hero);main.prepend(nav);
+  main.querySelectorAll('[data-home-summary]').forEach(button=>button.parentElement.addEventListener('click',event=>{
+    if(event.target.closest('#nz-preview-switch'))return;
+    setHomeMode(button.dataset.homeSummary,true);
+  }));
   // 车库目录底部提示行（Enter/× 选车 · Y 自定义 · Esc/○ 返回），随设备换名（refreshMenuHints）
   const carPanel=$('home-car-browser');
   if(carPanel&&!$('car-browser-hint')){const p=document.createElement('p');p.id='car-browser-hint';carPanel.append(p)}
@@ -1101,7 +1102,6 @@ function renderHome(revealSelection=false, previousButton=null, restoreFocus=fal
   const modeNav=$('home-view-main').querySelector('.home-mode-nav');
   modeNav.querySelector('[data-home-mode=location]').textContent=t('home.section.track');
   modeNav.querySelector('[data-home-mode=garage]').textContent=t('garage.title');
-  modeNav.querySelector('[data-home-mode=setup]').textContent=t('home.departure');
   $('home-setup-title').textContent=t('home.departureReview');
   modeNav.querySelector('[data-home-back]').textContent=t('home.back');
   syncNavKeyCaps();

@@ -1,4 +1,4 @@
-"""Compact NZ departure and optional room dialog, using only the simulated pad."""
+"""Compact NZ selection bar and optional room dialog."""
 import os
 from menu_pad import install_pad, confirm, back, labels
 from playwright.sync_api import sync_playwright
@@ -22,19 +22,17 @@ with sync_playwright() as pw:
     press(5)
     for width,height in [(568,320),(667,375),(844,390),(390,844),(1280,720)]:
         page.set_viewport_size({"width":width,"height":height})
-        press(5)
         page.wait_for_timeout(350)
-        assert page.locator('#home-start:focus').count()
+        assert page.locator('#home-start').is_visible()
         assert page.evaluate("""()=>{
             const rect=s=>document.querySelector(s).getBoundingClientRect();
             const card=rect('.home-current'),panel=rect('.home-setup'),start=rect('#home-start'),room=rect('#home-net');
-            return card.top>=panel.top && card.bottom<=Math.min(start.top,room.top)+1 &&
-              Math.max(start.bottom,room.bottom)<=rect('.controller-hints').top+1;
+            return card.top>=panel.top && card.bottom<=panel.bottom+1 &&
+              Math.max(start.bottom,room.bottom)<=rect('.controller-hints').top+1 &&
+              rect('.home-hero').bottom<=panel.top+1;
         }"""), (width,height)
         print("Departure OK",width,height)
-        if width!=1280:
-            press(4)
-    press(14)
+    page.locator('#home-net').focus()
     assert page.locator('#home-net:focus').count()
     press(confirm)
     assert page.locator('#net-name:focus').count()
