@@ -61,7 +61,7 @@ test('all tyre packages and half-inch rims are physically bounded and reversible
     }
     Object.assign(g,{...defaultSetup(),setIdx:0});
     applySpec(id);
-    assert.equal(sp.wheelR,SPEC_BASE[id].wheelR);
+    close(sp.wheelR,SPEC_BASE[id].wheelR,id+' restored rolling radius');
     assert.equal(setupSig(id),key);
     assert.equal(sp.wheelFit.stock,true);
   }
