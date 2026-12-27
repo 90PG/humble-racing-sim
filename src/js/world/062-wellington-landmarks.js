@@ -18,7 +18,8 @@ const WELLINGTON_LANDMARKS=[
       {text:'Museum of New Zealand  •  Te Papa Tongarewa',x:-51.08,y:3.74,z:16.7,w:11.2,h:.86,yaw:-1.249,paint:0xeae5d6,ink:0x443c37}]},
   {n:'惠灵顿火车站',x:345,z:-854,yaw:-35.7,driveX:402,driveZ:-814,blocks:[[345,-854]],model:wellingtonStation},
   {n:'天空体育场',x:771,z:-1514,yaw:-8.43,driveX:863,driveZ:-1456,blocks:[[716,-1528],[760,-1442],[784,-1596],[829,-1511]],model:wellingtonStadium},
-  {n:'圣心主教座堂',x:-81,z:-1081,driveX:-81,driveZ:-1064,model:wellingtonBasilica},
+  {n:'圣心主教座堂',x:-81,z:-1081,driveX:-71.05,driveZ:-1063.65,datumY:30.25,previewYaw:1.01,
+    model:wellingtonBasilica,signs:[{text:'S S  C O R D I  J E S U  D E D I C A T U M  A.D. MCM',x:19.49,y:13.4,z:-.65,w:13.1,h:.57,yaw:Math.PI/2,ink:0x907849}]},
   {n:'西风计',x:1747,z:2808,driveX:1744,driveZ:2835,model:wellingtonZephyrometer},
   {n:'迈克尔·福勒中心',x:159,z:332,yaw:-19.8,driveX:118,driveZ:374,blocks:[[159,332]],model:wellingtonFowler},
   // Use the same oriented footprint centres as import-wellington.py.
@@ -678,27 +679,216 @@ function wellingtonStadium(add,box){
   box(0,.025,0,70,.04,.14,trim);
 }
 
-// Hill Street basilica. The portico projects from the eastern end.
+// Hill Street rises westwards. The raised east portico looks along Hill St;
+// the red-roofed chapel and parish rooms enclose the court to the north.
 function wellingtonBasilica(add,box){
-  const lime=0xe6dfce,roof=0x696b66,trim=0xc4b9a6,glass=0x374b57;
-  box(-2,3,0,34,16,18,lime);
-  box(-2,12,0,33,9,12,lime);
+  const brick=0x994c38,stone=0xede5d5,trim=0xd0c4ac,roof=0x994337,
+    glass=0x322c30,door=0x762725,base=0x655f5b;
+  box(-.2,-1.76,-.65,39,3.6,17.8,base);
+  box(-2,5.05,-.65,34.6,10.1,16.6,brick);
+  box(-2,11.1,-.65,34.6,6.2,12.1,brick);
+  // Side aisles with round-headed lights and a clerestory above.
   for(const s of [-1,1]){
-    add(new T.BoxGeometry(34,.45,8.3).rotateX(s*.6),roof,-2,18.6,s*3.36);
-    for(let i=-3;i<=3;i++){
-      const x=i*4.2-2;
-      box(x,6.5,s*9,1.72,6,.38,glass);
-      box(x,14,s*6,1.72,3,.34,glass);
-      box(x+1.66,6,s*9,.65,10,.72,trim);
+    for(const [y,r] of [[.42,8.4],[2.15,8.4],[9.82,8.4],[14.1,6.15]])
+      box(-2,y,-.65+s*r,35,.38,.48,stone);
+    add(new T.BoxGeometry(35,.28,2.98).rotateX(s*.38),roof,-2,10.52,-.65+s*7.21);
+    add(new T.BoxGeometry(35.2,.35,7.03).rotateX(s*.46),roof,-2,15.8,-.65+s*3.11);
+    for(let i=0;i<8;i++){
+      const x=-16.64+4.12*i;
+      box(x-1.98,5.1,-.65+s*8.38,.44,9.55,.31,trim);
+      for(const [y,r,h] of [[7.17,8.34,4.58],[12.33,6.1,1.36]]){
+        const z=-.65+s*r;
+        box(x,y-h/2,z,1.94,h,.18,glass);
+        add(new T.CircleGeometry(.97,12,0,Math.PI),glass,x,y,z+s*.095);
+        add(new T.TorusGeometry(1.18,.21,5,14,Math.PI),stone,x,y,z+s*.12);
+        for(const t of [-1,1])box(x+t*1.18,y-h/2,z+s*.12,.39,h,.25,stone);
+        box(x,y-h/2,z+s*.15,.09,h+1.55,.09,trim);
+        box(x,y-.35,z+s*.15,1.98,.1,.1,trim);
+      }
     }
-    box(-2,11,s*9.1,34.8,.4,.85,trim);
-    box(15.4,6,s*5,1.3,6,2.3,glass);
+    box(14.35,7.12,-.65+s*7.45,3.45,14.25,2.58,stone);
+    box(14.35,14.2,-.65+s*7.45,3.98,.55,3.18,trim);
+    for(const y of [2.7,10.3])box(14.35,y,-.65+s*8.76,1.3,2.4,.13,glass);
   }
-  for(let k=0;k<6;k++)add(new T.CylinderGeometry(.52,.66,11,10),lime,18,6,-7.5+k*3);
-  box(16.6,11.9,0,5,1.25,19,trim);
-  wellingtonPediment((g,c)=>add(g.rotateY(Math.PI/2),c,14.2,12.5,0),0,0,0,19,4,5,lime);
-  box(15,4,0,1,7,4.4,glass);
-  for(let i=0;i<4;i++)box(17+i*.6,.7-i*.2,0,5,.35,19,trim);
+  // The Hill Street retaining wall steps down toward the portico.
+  for(let j=0;j<8;j++){
+    const x=-16.9+j*4.78;
+    box(x,-1.72,8.58,4.78,3.9,.47,base);
+    box(x,.29,8.58,4.78,.16,.56,trim);
+    box(x,1.24,8.58,4.78,.09,.07,glass);
+    for(let t=0;t<6;t++)box(x-2.36+t*.796,.79,8.58,.05,.94,.05,glass);
+  }
+  for(const z of [-5.48,-.65,4.18]){
+    box(15.42,2,z,.4,4,2.58,stone);
+    box(15.67,1.83,z,.15,3.66,2.12,door);
+    box(15.78,1.83,z,.1,3.66,.065,trim);
+    box(15.68,4.12,z,.75,.2,3,stone);
+    box(15.38,9.68,z,.2,2.95,1.84,glass);
+    add(new T.CircleGeometry(.92,12,0,Math.PI).rotateY(Math.PI/2),glass,15.5,11.15,z);
+    add(new T.TorusGeometry(1.04,.13,5,14,Math.PI).rotateY(Math.PI/2),stone,15.55,11.15,z);
+  }
+  for(let i=0;i<6;i++){
+    const z=-6.65+i*2.4;
+    box(18.18,1.14,z,1.32,2.28,1.32,trim);
+    for(const [y,r,h] of [[2.29,.85,.32],[2.6,.69,.31],[12.45,.74,.5]])
+      add(new T.CylinderGeometry(r,r,h,16),stone,18.18,y,z);
+    add(new T.CylinderGeometry(.47,.61,9.62,16),stone,18.18,7.5,z);
+    for(const t of [-1,1])add(new T.CylinderGeometry(.2,.2,1.3,10).rotateZ(Math.PI/2),trim,18.18,12.28,z+t*.52);
+  }
+  box(17.15,13.4,-.65,4.6,1.54,14.3,stone);
+  box(17.15,14.22,-.65,4.95,.31,14.98,trim);
+  wellingtonPediment((g,c)=>add(g.translate(0,0,-17.35).rotateY(Math.PI/2),c,-2,14.15,-.65),0,0,0,12.58,3.21,34.7,brick);
+  wellingtonPediment((g,c)=>add(g.translate(0,0,-2.3).rotateY(Math.PI/2),c,17.32,14.3,-.65),0,0,0,14.84,3.8,4.6,stone);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(5,.35,8.63).rotateX(s*.475),trim,17.22,16.3,-.65+s*3.76);
+  }
+  box(19,19,-.65,.22,2.36,.22,stone);
+  box(19,19.34,-.65,.22,.22,1.39,stone);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(.23,.24,8.23).rotateX(s*.475),stone,19.74,16.06,-.65+s*3.64);
+    for(let i=0;i<12;i++)box(19.72,14.46+i*.29,-.65+s*(6.74-i*.56),.22,.21,.21,trim);
+  }
+  for(const x of [13.4,15.15])add(new T.TorusGeometry(1.13,.085,5,12,Math.PI).rotateY(Math.PI/2),roof,x,15.1,6.8);
+  for(const x of [13.4,15.15])for(const z of [5.67,7.93])box(x,14.8,z,.14,1,.14,roof);
+  box(14.28,15.4,6.8,2.03,.15,.15,roof);
+  add(new T.CylinderGeometry(.18,.41,.7,12),0x817254,14.28,15.02,6.8);
+  for(let i=0;i<5;i++)box(19+i*.35,-.1-i*.16,-.65,.65,.28,13.7,trim);
+  for(const [x,z,w,d] of [[-13.4,-20.1,11.4,21],[12,-19.7,9,18.5],[-1,-28.2,15,5]]){
+    box(x,1,z,w,9,d,stone);
+    wellingtonHip(add,x,5.5,z,w+.4,d+.4,2.55,roof);
+    for(let i=-2;i<=2;i++){
+      const u=z+i*d/6;
+      box(x+w/2+.04,2.4,u,.14,2.63,1.05,glass);
+      add(new T.CircleGeometry(.53,10,0,Math.PI).rotateY(Math.PI/2),glass,x+w/2+.12,3.71,u);
+      box(x+w/2+.14,3.38,u,.09,.1,1.1,trim);
+    }
+  }
+}
+
+// Sacred Heart Cathedral School. Origin at the long classroom block.
+// The west wing steps up to Guildford Terrace; galleries face the court.
+function wellingtonSacredHeartSchool(add,box){
+  const white=0xe1ded2,blue=0x324966,red=0xad4e32,yellow=0xe7ae36,
+    glass=0x22364a,steel=0x737e87,roof=0x929b9f;
+  box(1,3,0,34,15,11.4,white);
+  for(const s of [-1,1])for(let j=0;j<7;j++){
+    const x=-13+j*4.6;
+    box(x,5.2,s*5.74,3.75,10.3,.18,j===5?red:blue);
+    for(const y of [1.95,5.35,8.73]){
+      box(x,y,s*5.87,3.42,1.93,.16,glass);
+      box(x,y+.39,s*5.99,3.46,.095,.12,white);
+      box(x,y,s*6,.09,1.96,.12,white);
+    }
+  }
+  wellingtonHip(add,1,10.5,0,35,12.5,1.85,roof);
+  for(let i=0;i<6;i++)box(-9+i*4.4,11.63,3.27,1.47,.31,1.53,steel);
+  box(10,5.7,6.53,5,11.4,2.36,red);
+  for(const y of [5.35,8.73])box(10,y,7.76,4.4,2.4,.18,glass);
+  box(10,11.44,6.44,5.4,.22,3.3,roof);
+  for(const s of [-1,1])for(const y of [2.1,5.4,8.72]){
+    box(1+s*17.03,y,0,.18,1.87,7.62,glass);
+    for(let i=-2;i<=2;i++)box(1+s*17.14,y,i*1.25,.1,1.88,.1,white);
+  }
+  // Three-storey wing and open galleries, looking west from the basketball court.
+  box(-12.9,3.75,16.6,9.3,16,21.8,white);
+  box(-7.96,5.97,17,.68,11.52,16,0xd98140);
+  box(-7.96,6,10.23,.77,12,3.41,yellow);
+  for(const y of [2.1,6.1,10.03]){
+    for(const z of [13.4,17.6,21.8])box(-7.55,y,z,.16,2.57,3.36,glass);
+    box(-17.62,y,16.5,.19,2.43,17,glass);
+  }
+  for(const y of [4.05,8.02]){
+    box(-6.34,y,16.85,2.72,.23,19.6,white);
+    for(const dy of [.44,1.14])box(-5.03,y+dy,16.85,.075,.075,19.55,steel);
+  }
+  for(let i=0;i<8;i++)box(-5,4.11,7.4+i*2.67,.13,8.22,.13,[yellow,red,blue][i%3]);
+  for(const y of [5.25,8.9])box(-5.94,y,10.6,.11,1.84,2.85,white);
+  box(-5.84,9,10.6,.09,1.43,.11,0x345e4e);
+  box(-5.84,9.25,10.6,.09,.11,.87,0x345e4e);
+  for(let i=0;i<20;i++)box(-6.17,.1+i*.2,13.36-i*.3,1.8,.22,.34,steel);
+  wellingtonHip(add,-12.9,11.75,16.6,10.2,22.3,2.4,0xb65a42);
+  box(-12.9,6.6,26.7,6.5,13.2,2.7,red);
+  for(let i=0;i<6;i++)box(-17.8,6,8.1+i*3.4,.19,11.6,.22,white);
+  for(const y of [2.1,6.1,10.03])for(const x of [-14.48,-11.32])
+    box(x,y,28.1,2.54,2.27,.18,glass);
+  // Retained playing surface above the descending lane.
+  box(6.34,-2.28,25.6,22.6,4.72,14.6,0x67696b);
+  for(const z of [18.82,32.38])box(6.34,.1,z,21.5,.05,.09,white);
+  for(const x of [-4.35,6.34,17.03])box(x,.1,25.6,.09,.05,13.6,white);
+  for(const x of [6.34,-3.85,16.53]){
+    add(new T.TorusGeometry(x===6.34?1.67:3.46,.062,4,28,x===6.34?2*Math.PI:Math.PI)
+      .rotateZ(x<0?-Math.PI/2:Math.PI/2).rotateX(Math.PI/2),white,x,.13,25.6);
+  }
+  for(const s of [-1,1]){
+    box(6.34+s*11,.95,25.6,.14,4.5,.14,steel);
+    box(6.34+s*10.52,3.46,25.6,.15,1.12,1.8,white);
+    add(new T.TorusGeometry(.28,.039,5,12).rotateX(Math.PI/2),red,6.34+s*10.15,3.09,25.6);
+  }
+  box(1.3,5.3,12,12.1,.19,10.3,0xf1e8da);
+  for(const x of [-4.49,7.09])for(const z of [7.1,16.9])box(x,2.62,z,.13,5.24,.13,steel);
+}
+
+// St Mary's College. Campus plan and the Link by Vorstermans Architects.
+// Local origin at McAuley; separate ground levels for the uphill buildings.
+function wellingtonStMarysCollege(add,box){
+  const red=0x9c4f3c,white=0xe2dfd6,grey=0x666e75,steel=0x384048,
+    glass=0x293e4b,light=0xffdfa0;
+  function block(x,y,z,w,d,floors,color){
+    const h=floors*3.53;
+    box(x,y+h/2-3,z,w,h+6,d,color);
+    for(const s of [-1,1])for(let i=0;i<floors;i++){
+      const cy=y+2.02+i*3.53;
+      box(x,cy,z+s*d/2,w-1.12,2,.2,glass);
+      for(let j=1;j<Math.round(w/3);j++)box(x-w/2+j*w/Math.round(w/3),cy,z+s*(d/2+.12),.2,2.12,.16,color);
+      box(x+s*w/2,cy,z,.2,2,d-1.4,glass);
+      for(let j=1;j<Math.round(d/4);j++)box(x+s*(w/2+.12),cy,z-d/2+j*d/Math.round(d/4),.14,2.13,.14,color);
+    }
+    wellingtonHip(add,x,y+h,z,w+.55,d+.55,2.15,0x91989b);
+  }
+  // Carlow, McAuley and the west triangular Mercy block.
+  block(1,-.45,-40,38,12.2,3,red);
+  block(15,-.45,-29.76,9.8,8.36,3,red);
+  block(0,0,-4,26.4,21.6,3,white);
+  block(8.6,0,11.35,9.2,9.14,3,white);
+  wellingtonFootprint(add,[[-52,12],[-24,-14],[-24,12]],-3,12.4,0x998675);
+  wellingtonFootprint(add,[[-52.62,12.32],[-23.67,-14.78],[-23.67,12.32]],12.4,12.81,grey);
+  for(const y of [5.7,9.35]){
+    box(-37.4,y,12.06,24,2.15,.18,glass);
+    box(-24,y,-.5,.16,2.15,23,glass);
+  }
+  for(let j=0;j<8;j++)box(-48+j*3.22,7.44,12.2,.29,9.64,.37,0xb3a38b);
+  box(-18.6,6.36,-7.2,11,2.9,4.65,glass);
+  box(-18.6,7.9,-7.2,11,.26,5.1,white);
+  // Raised enclosed link. Red tiled lift shaft and cross face the courtyard.
+  box(-7,5.53,-24.32,4.5,4.44,19.65,glass);
+  for(const y of [3.33,7.78])box(-7,y,-24.3,4.85,.33,19.8,steel);
+  for(const s of [-1,1]){
+    for(let j=0;j<12;j++)box(-7+s*2.29,5.49,-33.6+j*1.71,.11,4.17,.09,steel);
+    for(const y of [4.9,6.97])box(-7+s*2.29,y,-24.3,.11,.09,19.7,steel);
+  }
+  box(-4.7,5.55,-28.8,4.1,11.1,4.5,0x9c4235);
+  box(-2.61,8.47,-28.8,.12,3.49,.16,light);
+  box(-2.61,9.14,-28.8,.12,.16,2.05,light);
+  for(let i=1;i<25;i++)box(-2.64,i*.44,-28.8,.04,.026,4.48,0x713630);
+  // Gym and Gabriel Hall occupy opposite sides of the upper drive.
+  block(-41,-3.9,-68,27,16.4,2,grey);
+  block(-58,1.4,-33,34,12.4,2,0xbca88f);
+  block(20,-.2,-16,5.2,20,1,red);
+  // Two adjacent fenced courts on the eastern terrace.
+  box(39,-3.13,-7,34,6.42,48,0x666767);
+
+  for(const z of [-18.85,4.85]){
+    for(const dz of [-5.48,-4.11,0,4.11,5.48])box(39,.13,z+dz,dz===0?12.8:23.78,.06,.091,white);
+    for(const dx of [-11.89,-6.4,6.4,11.89])box(39+dx,.13,z,.09,.06,Math.abs(dx)>10?11:8.22,white);
+    box(39,.62,z,.06,1.04,12,steel);
+    box(39,1.18,z,.09,.095,12,white);
+  }
+  // A shallow planted strip on the Hawkestone side.
+  box(38.8,-2.96,-39.35,33.3,6.1,15.9,0x627a47);
+  for(const x of [22.2,55.8]){
+    for(let j=0;j<=12;j++)box(x,1.62,-30.8+j*3.96,.11,3.1,.11,steel);
+    for(const y of [1.55,3.14])box(x,y,-7,.07,.07,47.6,steel);
+  }
 }
 
 // Evans Bay 的风力雕塑，姿态取静态示意。Wellington Sculpture Trust 标注总高 33 m。
@@ -7650,6 +7840,10 @@ const WELLINGTON_SHOPS=[
   {n:'Kate Sheppard Apartments and Backbencher',x:155,z:-995,yaw:-.38,datumY:10,
     blocks:[[118,-1004],[124,-991],[137,-995],[167,-995],[186,-995]],model:wellingtonKateSheppard,
     signs:[{text:'BACKBENCHER',x:-39.36,y:4.18,z:3,w:7.4,h:.56,yaw:-Math.PI/2,paint:0x333938}]},
+  {n:'Sacred Heart Cathedral School',x:-83,z:-1167,datumY:35.4,blocks:[[-83,-1167],[-96,-1148]],
+    model:wellingtonSacredHeartSchool},
+  {n:"St Mary's College Wellington",x:-44,z:-1196,datumY:31.9,model:wellingtonStMarysCollege,
+    blocks:[[-44,-1196],[-81,-1198],[-42,-1232],[-23,-1212],[-85,-1263],[-102,-1229]]},
   {n:'Te Rua Archives New Zealand',x:239,z:-1090,yaw:-.46,datumY:11.85,
     blocks:[[239,-1090]],model:wellingtonTeRua},
   {n:'The Thistle Inn',x:263,z:-988,yaw:-.66,datumY:7.87,blocks:[[263,-988]],model:wellingtonThistleInn,
