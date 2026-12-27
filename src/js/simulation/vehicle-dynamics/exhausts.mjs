@@ -30,11 +30,12 @@ function stripDiscs(id,mesh,key,tips){
 }
 
 const circle=Array.from({length:10},(_,i)=>[Math.cos(i*Math.PI/5),Math.sin(i*Math.PI/5)]);
+const octagon=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
 const box=[[1,.65],[.84,1],[-.84,1],[-1,.65],[-1,-.65],[-.84,-1],[.84,-1],[1,-.65]];
-export function buildTailpipe(mesh,{x,y,depth,rx,ry,style,wallThickness},length){
+export function buildTailpipe(mesh,{x,y,depth,rx,ry,style,wallThickness},length,segments=10){
   const {xyz,metal,grille}=mesh;
   const side=Math.sign(x),wide=style==='trapezoid';
-  const contour=wide||style==='box'?box:circle;
+  const contour=wide||style==='box'?box:segments===8?octagon:circle;
   const wall=wallThickness??(wide?19:Math.max(5,Math.round(Math.min(rx*.17,ry*.25))));
   function ring(inset,offset){
     return contour.map(([u,v])=>{
@@ -61,7 +62,8 @@ export function buildTailpipe(mesh,{x,y,depth,rx,ry,style,wallThickness},length)
 }
 
 function addTip(mesh,tip,[length,rim],index){
-  const root=buildTailpipe(mesh,tip,length);
+  // The baked socket defines the number of sides of its matching barrel.
+  const root=buildTailpipe(mesh,tip,length,rim.length);
   for(let i=0;i<root.length;i++){
     const j=(i+1)%root.length;
     // Keep the extra stations where a bumper crease crosses the opening.
@@ -107,7 +109,7 @@ function applyCuts(shape,mesh,tips,patch){
   tips.forEach((tip,i)=>addTip(mesh,tip,patch.sockets[i],index));
 }
 
-// CL7, R53 and X6 M build non-indexed panels directly in metres.
+// CL7 and X6 M build non-indexed panels directly in metres.
 export function cutExhaustPanel(shape,key,vertices){
   const patch=shape.exhaustPanels,changes=patch?.cuts[key];
   if(changes)replaceFaces(vertices,changes,i=>patch.xyz.slice(3*i,3*i+3).map(n=>n/1000),9);

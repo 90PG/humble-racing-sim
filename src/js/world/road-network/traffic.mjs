@@ -18,7 +18,7 @@ import {CAR_SHAPES} from '../../simulation/vehicle-dynamics/body-shapes.mjs';
 // 奶罐车最少（清晨班次），拖拉机只在乡村路生成（见 depart 的情境加权）。
 // Order is part of seeded traffic sampling. Values and driving rules live with each model.
 const trafficOrder=[
-  'e60535d','cl7','r53','e46330ci','e46330cd','e82135i','nb1','nb8','nc1','nc1rht',
+  'e60535d','cl7','r53','r56','f56','e46330ci','e46330cd','e82135i','nb1','nb8','nc1','nc1rht',
   'nc2','nc2rht','nc','nc3rht','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
   'e46m3','e46330cicab','e46m3cab','nd115','nd120','nd215','nd220','nd315','nd320','nd',
   'nd12r','nd1rf','nd2rf','nd3rf','gti7','golf7r','focusrs','prado14','dc2r96','dc2',

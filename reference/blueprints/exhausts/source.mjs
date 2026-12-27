@@ -30,7 +30,7 @@ for(const [id,tips] of Object.entries(exhaustLayouts)){
         indices.slice(3*j,3*j+3).map(i=>mesh.xyz.slice(3*i,3*i+3)));
     }
   }else{
-    // CL7, R53 and F96 still build the body from sections, in metres.
+    // CL7 and F96 still build the body from sections, in metres.
     const {children}=models[id].shell;
     for(const [key,node] of [['paint',children[0]],['trim',children[1]],['accent',children.at(-1)]]){
       const p=node.geometry.attributes.position;

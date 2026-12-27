@@ -10,6 +10,7 @@ import shapely as geo
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE.parents[2] / 'src/js/simulation/vehicle-dynamics/exhaust-cuts.mjs'
 ROUND = [(math.cos(i*math.pi/5), math.sin(i*math.pi/5)) for i in range(10)]
+OCTAGON = [(math.cos(i*math.pi/4), math.sin(i*math.pi/4)) for i in range(8)]
 BOX = [(1,.65),(.84,1),(-.84,1),(-1,.65),(-1,-.65),(-.84,-1),(.84,-1),(1,-.65)]
 SKIN = {'paint', 'trim', 'surround'}
 
@@ -25,6 +26,8 @@ def opening(name, tip, tips):
     assert gap > 0
     wide = tip['style'] == 'trapezoid'
     profile = BOX if wide or tip['style']=='box' else ROUND
+    if tip.get('segments') == 8 and tip['style'] == 'round':
+        profile = OCTAGON
     rx, ry = tip['rx']+gap, tip['ry']+gap
     if tip['style']=='side':
         x = -tip['depth'] * (1 if x>0 else -1)

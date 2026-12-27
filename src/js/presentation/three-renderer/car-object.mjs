@@ -104,7 +104,7 @@ function makeCar(initialType,lite=false){
       if(type==='x6mf96')buildX6Shell(shell,shape,spec,paint,trim);
       else buildSimpleCarShell(shell,shape,spec,paint,trim);
       if(shape.cockpit)buildConvertibleCabin(shell,shape,trim,glass,paint,roof);
-      else buildCarCabin(shell,shape,roof,glass,paint);
+      else buildCarCabin(shell,shape,roof,glass,shape.blackPillars?trim:paint);
     }
     const driver=shape.cockpit?buildDriver(shell,shape,spec,trim,cycle):null;
     rim.vertexColors=!cycle;

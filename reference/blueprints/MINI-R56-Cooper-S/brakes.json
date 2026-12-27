@@ -1,0 +1,23 @@
+{
+  "id": "r56",
+  "front": {
+    "sources": "DTS",
+    "diameter": 294,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 259,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "R56 三门 Cooper S 原厂标准盘，非 JCW",
+  "references": ["https://www.bremboparts.com/europe/en/catalogue/mini-mini-r56-cooper-s/000033054-1"]
+}

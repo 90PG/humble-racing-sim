@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MINI Cooper S · 车身复核</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#192c36;--line:#d5dddf;--accent:#b71c28}
+body{background:#eef1f2;margin:0;color:var(--ink);font:14px/1.55 system-ui,"PingFang SC",sans-serif}
+main{max-width:1380px;margin:auto;padding:24px 4vw 34px}
+header,.bar,footer,nav,.modes,.series,.control,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.bar,footer{justify-content:space-between}
+h1{font-size:clamp(25px,3.4vw,40px);font-weight:820;line-height:1.1;letter-spacing:-.04em;margin:0 0 8px}
+h1 span{color:var(--accent);margin-left:.22em}
+#meta,.legend,footer{font-size:13px;color:#455962}
+#meta{font-variant-numeric:tabular-nums}
+button,input{font:inherit;cursor:pointer;accent-color:var(--ink)}
+button{background:transparent;border:1px solid transparent;font-weight:600;line-height:1.4;color:inherit;padding:8px 13px;border-radius:5px}
+button:hover{background:#e0e7ea}
+button[aria-pressed=true]{color:white;background:var(--ink)}
+.series,.modes{gap:2px}
+.series button{border:1px solid #c5d0d4;padding:11px 19px;font-size:16px}
+.series i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;box-shadow:0 0 0 1px #ffffff60}
+#controls{padding:9px 15px;border-block:1px solid var(--line);background:#fafbfb}
+.modes{margin-top:24px;padding:9px 10px}
+article{background:white;box-shadow:0 1px 3px #13303d12;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:17px}
+article .modes{margin-top:0}
+.control{gap:8px}
+label{cursor:pointer;white-space:nowrap}
+input[type=checkbox]{vertical-align:middle;margin:0 6px 2px 0}
+input[type=range]{width:clamp(108px,15vw,235px);margin:0}
+output{min-width:3.5em;font-weight:600;font-variant-numeric:tabular-nums}
+button.cut{padding:4px 8px;border-color:#bccacd;background:white;font-size:13px}
+.cut:active{background:#d6e0e4}
+#sheet{overflow:hidden;background:white;position:relative;margin:auto;width:100%}
+#stack{width:100%;position:absolute;inset:0;aspect-ratio:1220/744;transform-origin:0 0}
+#stack img{width:100%;display:block;position:absolute;inset:0}
+#model{mix-blend-mode:multiply}
+#single{width:100%;display:block;max-height:83vh;object-fit:contain;background:#e7ebee}
+#caption{padding:12px 18px;margin:0;border-top:1px solid var(--line);line-height:1.7}
+.legend{gap:8px}
+.legend i{height:3px;width:15px;display:inline-block}
+footer{margin-top:15px;line-height:1.8}
+a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
+[hidden]{display:none!important}
+#error{padding:16px;background:#fff3d3}
+@media(max-width:680px){
+ main{padding:18px 10px}.modes button{padding:7px 9px}
+ .series button{font-size:14px;padding:8px 16px}
+ .bar{gap:8px}#controls{padding:9px}
+ .control{gap:7px}footer{justify-content:flex-start}#meta{font-size:12px}
+ .legend{width:100%}#caption{font-size:13px;padding:9px}
+}
+</style>
+<main>
+<header>
+  <div><h1>MINI Cooper S <span id="code"></span></h1><div id="meta"></div></div>
+  <nav class="series" aria-label="车型">
+    <button data-id="r53"><i style="background:#b71c28"></i>R53</button>
+    <button data-id="r56"><i style="background:#1476b7"></i>R56</button>
+    <button data-id="f56"><i style="background:#ed9615"></i>F56</button>
+  </nav>
+</header>
+<article>
+  <nav class="modes" aria-label="检查视角">
+    <button data-view="all">四视叠图</button><button data-view="front">正视</button>
+    <button data-view="side">侧视</button><button data-view="rear">后视</button><button data-view="top">俯视</button>
+    <button data-view="bonnet">机盖修改前后</button><button data-view="photos">实车对照</button>
+    <button data-view="views">前后斜视</button><button data-view="generations">三代同看</button>
+  </nav>
+  <div id="controls" class="bar">
+    <div class="control">
+      <button class="cut" id="min">线稿</button>
+      <input type="range" min="0" max="100" value="54" aria-label="模型不透明度" id="opacity">
+      <button class="cut" id="max">模型</button><output id="readout" for="opacity"></output>
+    </div>
+    <div class="control">
+      <label id="other"><input type="checkbox" id="alt">切换 S 版线稿</label>
+      <label><input type="checkbox" id="trace" checked>灯罩边界</label>
+    </div>
+    <div class="legend"><i style="background:#007d85"></i>前灯<i style="background:#ce1952"></i>尾灯</div>
+  </div>
+  <div id="error" hidden>未找到本地复核图。请检查车型目录下的 checks 文件夹。</div>
+  <div id="sheet"><div id="stack">
+    <img id="drawing" alt="等比例原始线稿">
+    <img id="model" alt="原厂装配的模型投影">
+    <img id="lamps" alt="按前后灯罩真实网格投影的外轮廓">
+  </div></div>
+  <a id="open" hidden><img id="single" alt="实装模型对照"></a>
+  <p id="caption"></p>
+</article>
+<footer>
+  <nav><a id="original">初次反馈原图</a><a id="compare">四视返修前后</a><a id="stock">装配图原尺寸</a><a id="blend">Blender 源文件</a></nav>
+  <span>车身面数含原厂翼、尾管和内衬，轮组与驾驶员另计。</span>
+</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const info={
+ r53:[2004,'3655 × 1688 × 1428',2467,798,'#b71c28','正后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。','侧视、俯视已切回早期低分辨率线稿，细线约合 13–14 毫米。'],
+ r56:[2010,'3714 × 1683 × 1407',2467,800,'#1476b7','采用改款前的三门 Cooper S 原厂四视图，车尾按灯罩与漆面的交界取线。'],
+ f56:[2014,'3850 × 1727 × 1414',2495,798,'#b56808','正后视用 Cooper S 线稿，侧视和俯视用 BMW 同代三门图。S 版的前后杠伸出量不同。','侧视已切换为 Cooper S。俯视仍用 BMW 三门图，原预览的俯视宽长比有偏差。']
+};
+const notes={
+ bonnet:'左为首次反馈时的版本，右为本次返修。对照机盖两侧灯座的高度、中间下沉的折面和进气口。',
+ photos:'左为实车，右为游戏装配。按轮心、车顶和灯位估计相机，照片的颜色、轮圈和选装件可能不同。',
+ views:'从两侧斜视、正面和车尾检查灯罩与车身的衔接，斜视图使用不同光照方向。',
+ generations:'从上到下为 R53、R56、F56。三车使用相同焦距和比例，右列为接近水平的侧视。'
+};
+const frames={all:[0,0,1220,744],front:[0,0,450,330],rear:[0,372,450,330],side:[450,0,770,330],top:[450,330,770,414]};
+let id='r53',mode='all';
+const pressed=(selector,prop,value)=>document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',b.dataset[prop]===value));
+const root=()=>'../MINI-'+id.toUpperCase()+'-Cooper-S/';
+const file=name=>root()+'checks/model-'+name+'.png';
+for(const img of document.images)img.onerror=()=>el('error').hidden=false;
+function opacity(){
+ const v=+el('opacity').value;
+ el('readout').value=v+'%';
+ el('model').style.opacity=v/100;
+ el('model').style.mixBlendMode=v===100?'normal':'multiply';
+ el('drawing').style.visibility=v===100?'hidden':'visible';
+ el('lamps').hidden=!el('trace').checked;
+}
+function refresh(){
+ const [year,size,wheelbase,faces,color,note,other]=info[id];
+ el('error').hidden=true;
+ document.documentElement.style.setProperty('--accent',color);
+ el('code').textContent=id.toUpperCase();
+ el('meta').textContent=year+'  ·  '+size+' mm  ·  轴距 '+wheelbase+' mm  ·  '+faces+' 面';
+ pressed('[data-id]','id',id);pressed('[data-view]','view',mode);
+ const alternate=other&&el('alt').checked;
+ const frame=frames[mode];
+ el('other').hidden=!other||['front','rear'].includes(mode);
+ el('sheet').hidden=el('controls').hidden=!frame;
+ el('open').hidden=!!frame;
+ if(frame){
+   const [x,y,w,h]=frame;
+   el('sheet').style.aspectRatio=w+'/'+h;
+   el('sheet').style.maxWidth=mode==='all'?'100%':(w/h*79)+'vh';
+   el('stack').style.width=1220/w*100+'%';
+   el('stack').style.transform='translate('+(-x/1220*100)+'%,'+(-y/744*100)+'%)';
+   el('drawing').src=file(alternate?'cooper':'drawing');
+   el('model').src=file('assembly');
+   el('lamps').src=file('lamps');
+   opacity();
+ }else{
+   el('single').src=el('open').href=file(mode);
+ }
+ el('caption').textContent=notes[mode]||(alternate?other:note);
+ el('original').href=file('first-review');
+ el('compare').href=file(alternate?'cooper-s':'comparison');
+ el('stock').href=file('assembly');
+ el('blend').href=root()+'docs/'+id.toUpperCase()+'.blend';
+}
+function select(){
+ const code=location.hash.slice(1).toLowerCase();
+ id=Object.hasOwn(info,code)?code:'r53';
+ refresh();
+}
+for(const b of document.querySelectorAll('[data-id]'))b.onclick=()=>location.hash=b.dataset.id;
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{mode=b.dataset.view;refresh()};
+el('opacity').oninput=el('trace').onchange=opacity;
+el('alt').onchange=refresh;
+el('min').onclick=()=>{el('opacity').value=0;opacity()};
+el('max').onclick=()=>{el('opacity').value=100;opacity()};
+window.addEventListener('hashchange',select);
+select();
+</script>
+</html>

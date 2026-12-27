@@ -227,28 +227,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       bumperStrip(grille,[[0,.223,.266],[bumper.flat,.223,.266],[.45,.223,.25]],false);
       doorMirrors(.914,1.032,.624);
       break;
-    case 'r53': {
-      // 圆灯和机盖折面共享边界。
-      bumperStrip(grille,[[0,.491,.631],[.284,.491,.625],[.373,.491,.572],[.427,.491,.504]]);
-      bumperStrip(grille,[[0,.235,.378],[.288,.235,.378],[.421,.288,.373]]);
-      // 机盖进气口向前开，后缘落回机盖。
-      const scoop=[];
-      const lip=[.224,.919,1.374],foot=[.255,.861,1.386],back=[.17,.907,1.045];
-      bumperStrip(scoop,[[0,.523,.54],[.373,.523,.54]],true,.01);
-      bumperStrip(scoop,[[0,.572,.588],[.326,.572,.588]],true,.01);
-      const flip=([x,y,z])=>[-x,y,z];
-      carQuad(scoop,flip(lip),lip,back,flip(back));
-      scoop.push(...foot,...back,...lip,...flip(lip),...flip(back),...flip(foot));
-      carQuad(grille,flip(foot),foot,lip,flip(lip));
-      carFacets(parent,scoop,paint);
-      bumperStrip(taillights,[[.565,.61,.644],[.583,.591,.727],[.61,.59,.799],
-        [.636,.59,.833],[.672,.59,.833],[.695,.591,.799],[.706,.61,.632]],false);
-      endPanel(grille,rect(0,.723,.466,.133),false);
-      bumperStrip(grille,[[.132,.234,.329],[.318,.234,.329],[.547,.234,.329],[.619,.274,.324]],false);
-      carBox(parent,roof,1.054,.034,.225,0,1.371,-1.296).rotation.x=.062;
-      doorMirrors(.879,.981,.427,roof);
-      break;
-    }
+    case 'r53':
+    case 'r56':
+    case 'f56':
     case 'a3rally':
     case 'hybrid12':
     case 'nhw20':
@@ -353,7 +334,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       if(mesh.housing){
         const housing=shape.silverMirrors
           ?new T.MeshStandardMaterial({color:0xbbc5ce,roughness:.36,metalness:.49})
-          :shape.blackMirrors?trim:paint;
+          :shape.roofMirrors?roof:shape.blackMirrors?trim:paint;
         carFacets(parent,carMeshPart(mesh,'housing'),housing).name='Mirror housings';
       }
       if(mesh.red){
@@ -661,7 +642,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(wing,carMeshPart(shape.mesh,'wingStop'),parent.stopLamp).castShadow=false;
     }
   }else if(shape.mesh?.wing){
-    wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),shape.ndSlots?spiritFinish(shape.equipment.spoiler):shape.blackWing?trim:paint);
+    wing=new T.Mesh(carFacetGeometry(carMeshPart(shape.mesh,'wing')),shape.ndSlots?spiritFinish(shape.equipment.spoiler):shape.roofWing?roof:shape.blackWing?trim:paint);
     wing.castShadow=wing.receiveShadow=true;
   }else if(shape.spoiler){
     const {z,y,base,span,rise,chord,sweep,thickness=.021}=shape.spoiler;

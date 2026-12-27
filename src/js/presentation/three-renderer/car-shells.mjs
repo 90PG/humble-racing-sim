@@ -136,7 +136,7 @@ export function buildCarNose(vertices,shape,shoulder,shoulderLow,flankEdge,impor
   }
 }
 
-// CL7 和 R53 沿翼子板截到灯角。腰线和机盖边沿分别与同一个灯座平面求交。
+// CL7 和 MINI 线稿生成器沿翼子板截到灯角。腰线和机盖边沿分别与同一个灯座平面求交。
 export function buildCarEnd(vertices,shape,shoulder,lower,belt,wing){
   const {rows,curve:[flat,step],corner,bend,outline,lean=0,bumper}=shape.noseProfile;
   const mirror=([x,y,z])=>[-x,y,z];

@@ -1,30 +1,18 @@
 import {f60Mesh,f60Roofline,f60SideGlass} from '../f60-mesh.mjs';
-// MINI Cooper S（R53）和 Countryman JCW ALL4（F60）。
-// 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
+import r53 from '../r53-mesh.mjs';
+import r56 from '../r56-mesh.mjs';
+import f56 from '../f56-mesh.mjs';
+
+// 三门 Cooper S 的顶板、镜壳和短翼同色。黑色窗柱与可改色车顶分离。
+const cooper=(shape,roofColor,rimColor,headIntensity)=>({
+  ...shape,roofColor,rimColor,headIntensity,roofMirrors:true,roofWing:true,
+  blackPillars:true,archLiners:true,paintRoughness:.4
+});
 
 export default {
-  r53:{
-    rimColor:0xc9cbd0,roofColor:0xf2ede3,sill:.184,frontSill:.174,sideTaper:.09,
-    archLiners:true,archMargin:.021,archTrim:.035,paintRoughness:.46,headIntensity:.56,
-    body:[[-1.7795,.648,.965],[-1.634,.844,.965,.102,.223],
-      [-1.298,.844,.96,.1,.218],[.748,.844,.941,.091,.199],
-      [1.36,.844,.873,.06,.131],[1.634,.844,.81,.031,.068],[1.8755,.713,.704]],
-    rearProfile:{curve:[.318,.077],corner:.128,followShoulder:true,shoulderZ:-1.488,
-      rows:[[.965,.173],[.842,.026],[.742,.016],[.59,.0008],[.536,0],[.184,.019]]},
-    noseProfile:{
-      z:1.8755,bend:.676,curve:[.431,.106],corner:.207,
-      outline:[[.514,.619,.662],[.544,.568,.714],[.605,.537,.744],
-        [.676,.55,.731],[.716,.594,.691],[.727,.628,.656]],
-      rows:[[.704,.194],[.478,.052]],
-      bumper:[[.288,0],[.599,.091],[.732,.157],[.834,.254]],inset:.017
-    },
-    screenPlan:[.18,.155,.101,.084],rearGlassHalfWidth:.615,
-    cabin:[[.941,.716,-1.488,.748,.72,.965],[1.428,.532,-1.213,.357,.539,1.379]],
-    roofline:[[.748,.941],[.357,1.366],[.177,1.409],[-.212,1.428],
-      [-1.038,1.42],[-1.213,1.379],[-1.488,.965]],
-    glassRoof:[0,5],roofRoll:[1.33,.55],
-    sideGlass:[[.748,.941],[.357,1.366],[-1.213,1.379],[-1.488,.965]]
-  },
+  r53:cooper(r53,0xf2ede3,0xc9cbd0,.56),
+  r56:cooper(r56,0x191c20,0xc2c6c8,.62),
+  f56:cooper(f56,0x171a1d,0xb6babf,.71),
   f60jcw:{
     mesh:f60Mesh,roofline:f60Roofline,sideGlass:f60SideGlass,
     roofColor:0x20242a,rimColor:0x25292e,blackMirrors:true,sill:.165,archLiners:true,headIntensity:.52,

@@ -114,11 +114,12 @@
     "blower": true
   },
   "engineLab": {"litres": 1.598, "dimensions": [77, 85.8, 8.3, 0.28]},
+  "wing": {"styles": ["factory", "none"]},
   "exhaust": {
     "native": false,
     "tips": [
-      {"x": 57, "y": 239, "depth": 1792, "rx": 47, "ry": 47, "style": "round"},
-      {"x": -57, "y": 239, "depth": 1792, "rx": 47, "ry": 47, "style": "round"}
+      {"x": 57, "y": 242, "depth": 1792, "rx": 47, "ry": 47, "style": "round", "segments": 8},
+      {"x": -57, "y": 242, "depth": 1792, "rx": 47, "ry": 47, "style": "round", "segments": 8}
     ]
   },
   "traffic": {"value": 26, "rankBands": [[null, [0.7, 0.7, 1.3]]]}

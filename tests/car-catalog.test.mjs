@@ -61,6 +61,22 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({body:'suv'})), ['sq7', 'x6mf96', 'prado14', 'broncoraptor', 'x7g07', 'f60jcw', 'utility16', 'crv']);
 });
 
+test('the three short-wheelbase MINI Cooper S generations have distinct showroom outputs', async () => {
+  const {game,browse,peaks}=await garage();
+  assert.deepEqual(ids(browse({query:'Cooper S'})),['r53','r56','f56']);
+  for(const [id,ps,pKw,tQ,tR,lo,hi=lo] of [
+    ['r53',170,125,220,4000,6000],
+    ['r56',184,135,240,1600,5500],
+    ['f56',192,141,280,1250,4700,6000],
+  ]){
+    const spec=game.simulation.CAR_SPECS[id];
+    const {pR,...output}=peaks(spec);
+    assert.deepEqual(output,{ps,pKw,tQ,tR},id);
+    assert.ok(pR>=lo&&pR<=hi,id+' power peak '+pR);
+    assert.deepEqual([spec.drive,spec.gears.length],['fwd',6],id);
+  }
+});
+
 test('JDM GT-R road cars have their showroom output and transmissions', async () => {
   const {game,peaks} = await garage();
   const {CAR_SPECS,engineTorque,totalGearRatio} = game.simulation;
@@ -94,7 +110,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
       ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 RHT','nc1rht'], ['NC2 RHT','nc2rht'], ['NC3 RHT','nc3rht'], ['ND1 1.5','nd115'], ['ND1 2.0 NZ','nd120'], ['ND2 1.5','nd215'], ['ND2 2.0L NZ','nd220'], ['ND3 1.5','nd315'], ['ND 12R','nd12r'], ['MSR 12R','nd12r'], ['ND5RE','nd315'],
       ['X7 30d G07','x7g07'], ['B57','x7g07'],
-      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['E46 330cd','e46330cd'],
+      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['R56','r56'], ['F56','f56'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Mk7 Golf 1.4 TSI','golf7tsi'], ['高尔夫 1.4T','golf7tsi'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['福克斯RS','focusrs'], ['Ford Focus RS','focusrs'], ['Focus Mk3','focusrs'], ['C346','focusrs'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
@@ -277,6 +293,8 @@ test('production road cars deliver their rated output at the crank and retain th
     ['e60535d',1660,'rwd',6,286,4400,580,1750],
     ['cl7',1390,'fwd',6,220,8000,206,6000],
     ['r53',1140,'fwd',6,170,6000,220,4000],
+    ['r56',1130,'fwd',6,184,5500,240,1600],
+    ['f56',1160,'fwd',6,192,6000,280,1250],
     ['e46330ci',1400,'rwd',5,231,5900,300,3500],
     ['e46330cd',1540,'rwd',6,204,4000,410,1500],
     ['e46325i',1410,'rwd',5,192,6000,245,3500],

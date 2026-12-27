@@ -1,0 +1,110 @@
+{
+  "id": "r56",
+  "prototype": "MINI Cooper S（R56 2010 欧规三门，N18 涡轮增压，6MT，184 PS）",
+  "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "turbo"},
+  "zh": {"name": "MINI Cooper S（R56，2010）", "tag": "MINI Cooper S（R56，2010）", "aliases": "迷你 库珀 三门 N18"},
+  "en": {
+    "name": "MINI Cooper S (R56, 2010)",
+    "tag": "MINI Cooper S (R56, 2010)",
+    "aliases": "MINI CooperS 3 door N18"
+  },
+  "spec": {
+    "name": "MINI Cooper S（R56，2010）",
+    "tag": "MINI Cooper S（R56，2010）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 4607320,
+    "rideLift": 0,
+    "wheelbase": 2.467,
+    "bodyLength": 3.714,
+    "mass": 1130,
+    "cgHeight": 0.485,
+    "tw": 1.457,
+    "axleTracks": [1.453, 1.461],
+    "wdF": 0.622,
+    "rollF": 0.58,
+    "bal": 0.06,
+    "maxSteer": 0.585,
+    "brakeForce": 17900,
+    "maxRpm": 6800,
+    "redline": 6500,
+    "shiftUp": 6040,
+    "shiftDn": 2550,
+    "idleRpm": 800,
+    "launchRpm": 2900,
+    "pedalRate": 11,
+    "shiftTime": 0.22,
+    "gears": [3.308, 2.13, 1.483, 1.139, 0.949, 0.816],
+    "final": 3.706,
+    "reverseRatio": 11.974086,
+    "torqueCurve": [
+      [800, 114],
+      [1200, 190],
+      [1600, 240],
+      [5000, 240],
+      [5500, 234.4],
+      [5750, 223.6],
+      [6000, 212],
+      [6500, 182],
+      [6800, 154]
+    ],
+    "topSpeed": 63.33333333333333,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000336,
+    "suspK": 41800,
+    "suspD": 3480,
+    "travel": 0.125,
+    "boostRate": 8
+  },
+  "paint": {
+    "source": "https://www.autospies.com/images/users/Agent001/presskit_new_mini_engl_fv.pdf",
+    "options": [
+      {"id": "laser-blue", "name": {"en": "Laser Blue", "zh": "激光蓝"}, "hex": "#1476b7", "press": true},
+      {"id": "chili-red", "name": {"en": "Chili Red", "zh": "辣椒红"}, "hex": "#bc2028", "press": false},
+      {"id": "pepper-white", "name": {"en": "Pepper White", "zh": "胡椒白"}, "hex": "#ecebe3", "press": false},
+      {"id": "midnight-black", "name": {"en": "Midnight Black", "zh": "午夜黑"}, "hex": "#23272d", "press": false},
+      {
+        "id": "british-racing-green",
+        "name": {"en": "British Racing Green", "zh": "英国赛车绿"},
+        "hex": "#15493f",
+        "press": false
+      },
+      {"id": "dark-silver", "name": {"en": "Dark Silver", "zh": "深银"}, "hex": "#737c82", "press": false}
+    ]
+  },
+  "instruments": {"layout": "ivory", "speed": 250, "tach": 8, "accent": "#f88048", "needle": "#ff5c35", "flip": true},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 213,
+    "resonance": 478,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.245,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.58,
+      "muffler": [0.34, 0.23, 0.14],
+      "turbineCutoff": 1710
+    },
+    "turbo": {"spool": [1450, 2900], "time": 0.2, "pitch": [425, 1480], "gain": 0.024, "airGain": 0.042, "release": 0.013}
+  },
+  "engineLab": {"litres": 1.598, "dimensions": [77, 85.8, 10.5, 0.27]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {"x": 53, "y": 262, "depth": 1804, "rx": 42, "ry": 42, "style": "round", "segments": 8},
+      {"x": -53, "y": 262, "depth": 1804, "rx": 42, "ry": 42, "style": "round", "segments": 8}
+    ]
+  },
+  "traffic": {"value": 22, "rankBands": [[null, [0.7, 0.7, 1.3]]]},
+  "wing": {"styles": ["factory", "none"]}
+}
