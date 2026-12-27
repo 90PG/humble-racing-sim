@@ -10,6 +10,8 @@
 
 三代三门 MINI 的尾管中心高度分别为 242、262、248 mm。每根尾管以八边形近似圆口，开孔、内衬和管壁共用同一组边界。GRS184 从 277 mm 调到 284 mm，Golf GTI 从 294 mm 调到 300 mm，保留开孔下沿。C6 的后围不再采样旧的排气纹理，A3 的尾管与拉花开关相互独立。
 
+[R33 与 R34](skyline_coupe.py)在 Blender 中直接将左侧双管连到后围。按后视图估算，两车管口中心距地分别为 287、307 mm，外径均约 80 mm。金属翻边与深 109 mm 的内壁共用顶点，无需再切割。
+
 ## 更新开孔
 
 修改车壳三角面、尾管位置或尺寸后，在项目根目录执行 `python3 reference/blueprints/exhausts/cut.py`。需要 Node 22.15 以上、Shapely 2.1 以上和 GEOS 3.10 以上。[源面提取脚本](exhausts/source.mjs)跳过已有开孔数据，读取原始面。[切割脚本](exhausts/cut.py)对每个受影响的三角面做差集和约束三角剖分，将折线交点和切割后的索引写入各车型目录内的 `exhaust-cuts*.json`，同步生成文件索引 [exhaust-cuts.mjs](../../src/js/simulation/vehicle-dynamics/exhaust-cuts.mjs)。游戏装配时复用已有顶点，保留其余面的位置与材质。执行 `node --test tests/vehicle-dimensions.test.mjs` 检查接缝、口沿和管腔深度。
@@ -38,7 +40,8 @@
 宝马 M3 Competition（G80，2021） | `m3g80` | 双边四出 | 928
 宝马 X7 xDrive30d（G07，2019） | `x7g07` | 双边双出 | 660
 日产 Skyline GT-R（R32，1989） | `r32` | 左侧双出 | 658
-日产 Skyline GT-R V·spec（R34，1999） | `r34` | 左侧双出 | 678
+日产 Skyline GT-R（R33，1995） | `sport95` | 左侧双出 | 1680
+日产 Skyline GT-R V·spec（R34，1999） | `r34` | 左侧双出 | 1736
 日产 GT-R（R35，2007） | `r35` | 双边四出 | 934
 三菱 Lancer Evolution III GSR（CE9A，1995） | `evo3` | 左侧双出 | 738
 道奇 Viper GTS（VX I，2013） | `vipervx` | 左右侧出 | 696

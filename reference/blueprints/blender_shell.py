@@ -153,6 +153,8 @@ def build_mesh(c, folder, out, body, name, limit=550):
         colors['chrome'] = 'edf1f5'
     if 'wing' in skin.groups:
         colors['wing'] = c.color
+    if 'indicator' in skin.groups:
+        colors['indicator'] = f"{skin.physics['indicatorColor']:06x}"
     if 'wingStop' in skin.groups:
         colors['wingStop'] = colors['tail']
     if 'red' in skin.groups:

@@ -1,4 +1,4 @@
-"""JDM production GT-Rs. Run with -- <output> r32|r34|r35, in Blender.
+"""JDM production GT-Rs. Run with -- <output> r32|r35, in Blender.
 Use game-space mm for the stations, converting to metric Z-up in the scene.
 """
 import json
@@ -16,7 +16,7 @@ sys.path.insert(0, str(root))
 from blender_shell import scene_for
 
 destination, key = sys.argv[sys.argv.index('--')+1:]
-folder = root / dict(r32='Nissan-Skyline-BNR32', r34='Nissan-Skyline-BNR34', r35='Nissan-GT-R-R35')[key]
+folder = root / dict(r32='Nissan-Skyline-BNR32', r35='Nissan-GT-R-R35')[key]
 c = SimpleNamespace(**json.loads((folder/'docs/stations.json').read_text()))
 c.views = 'JDM production coupe'
 scene, refs = scene_for(c, folder)
@@ -259,12 +259,6 @@ mirror = [(waist-30,mh-57,mz),(w+97,mh-52,mz+34),(w+104,mh+47,mz+37),(w-30,mh+60
 face('mirror',back,*mirror)
 for i,d in enumerate((down,X,Y,(-1,0,0))):
     face('housing',d,mirror[i],mirror[(i+1)%4],(w-27,mh,mz+141))
-
-# The BNR34's blade is captured between two raised end plates.
-if key=='r34':
-    plate = [(786,1109,-2141),(786,1169,-1921),(786,1191,-1917),(786,1221,-2163)]
-    face('wing',X,*plate)
-    face('wing',(-1,0,0),*[(x-5,h,z) for x,h,z in plate])
 
 # The stock wing is one removable part. Feet penetrate the closed deck.
 base,top,span,chord,setback,post = c.wing

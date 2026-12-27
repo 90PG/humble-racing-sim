@@ -16,7 +16,7 @@ CarSensor 当期车型目录图用于核对外形和仪表布局，照片未单�
 
 [标定坐标](docs/stations.json) · [Blender 脚本](../Nissan-Skyline-BNR32/docs/model.py) · [独立场景](docs/R35.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/r35-mesh.mjs)
 
-三车共用导出脚本，以 `r35` 读取本车数据。在独立 Blender 场景内按四视图建模，转换为游戏的 Y 向上、Z 向前坐标系。通过项目规定的后台审核流程导出到独立目录，核对后同步。使用[装配脚本](../Toyota-GR86/docs/assembly.mjs)输出三车的游戏网格 JSON，再将目录传给[投影检查](../Nissan-Skyline-BNR32/docs/checks.py)。原厂车身 494 个三角面，计入尾翼、灯、玻璃和镜壳，不计车轮。装配前后顶点误差小于 0.001 mm。
+R32 和 R35 共用导出脚本，以 `r35` 读取本车数据。在独立 Blender 场景内按四视图建模，转换为游戏的 Y 向上、Z 向前坐标系。通过项目规定的后台审核流程导出到独立目录，核对后同步。使用[装配脚本](../Toyota-GR86/docs/assembly.mjs)输出两车的游戏网格 JSON，再将目录传给[投影检查](../Nissan-Skyline-BNR32/docs/checks.py)。原厂车身 494 个三角面，计入尾翼、灯、玻璃和镜壳，不计车轮。装配前后顶点误差小于 0.001 mm。
 
 [四视叠图](checks/model-overlay.png) · [左右斜视](checks/model-quarters.png) · [实车对照](checks/model-photos.png) · [灯组](checks/model-lamps.png) · [四向光照](checks/model-light.png)
 

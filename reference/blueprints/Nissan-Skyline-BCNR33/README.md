@@ -6,13 +6,24 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png)
 
-## 三视图联合复核
+## 模型与验收
 
-取第二套高分辨率线稿，与 1995 年双门图交叉核对。保留窄前灯、深色前唇、近等大的双圆尾灯和平直高翼。灯面内收，牌照移到下方保险杠。 用 `rearProfile.followShoulder` 将腰线上下两块侧板分别接到后围。
+侧视图前后轮心横坐标约 282 / 1025 px，前悬 / 后悬为 949 / 1006 mm。用 1995 年双门图交叉核对车顶弧线和后侧窗，按实车照片保留外端收窄的前灯、角进气口内的圆灯、后围中央深色饰板和带斜端板的高翼。四个尾灯的内外半径约 65 / 68 mm。
 
-侧视图前后轮心横坐标约 282 / 1025 px，正、后视车宽约 508 / 508 px。前悬 / 后悬为 949 / 1006 mm。该次复核的车身为 496 面，轮组另计。
+[截面与底图坐标](docs/stations.json) · [车型入口](docs/model.py) · [共享建模脚本](../skyline_coupe.py) · [本地场景](docs/BCNR33.blend) · [原始三角面](docs/r33-mesh.json) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/r33-mesh.mjs)
 
-[正、侧、后线稿叠图](../Toyota-Supra-JZA80/checks/a80-jzx100-r33-w211-overlay.png) · [车尾修正前后对比](../Toyota-Supra-JZA80/checks/a80-jzx100-r33-w211-tail.png)
+按项目后台审核流程运行车型入口，输出到独立目录。场景单位为米，游戏网格以两轴中点为原点，单位为毫米，X 向左、Y 向上、Z 向前。核对后将 `BCNR33.blend` 放入 `docs/`，将 `BCNR33.json` 存为 `docs/r33-mesh.json`，并同步 `r33-mesh.mjs`。底图、场景和检查图片按项目约定留在本地。
+
+原厂车身 1680 个三角面，包含灯组、玻璃、后视镜、轮拱内衬、可拆尾翼和左侧双出排气，不含车轮和驾驶员。以下命令从项目根目录提取游戏装配，对照源网格逐组检查位置，容差 0.001 mm。
+
+```sh
+node reference/blueprints/Toyota-GR86/docs/assembly.mjs /tmp/skyline-checks sport95
+python3 reference/blueprints/skyline_checks.py /tmp/skyline-checks sport95
+```
+
+[四视叠图](checks/model-overlay.png) · [左右斜视](checks/model-quarters.png) · [实车对照](checks/model-photos.png) · [灯组](checks/model-lamps.png) · [四向光照](checks/model-light.png)
+
+叠图中蓝线为游戏装配，橙线为底图。照片机位由轮心和车身轮廓估算。轮拱为转向和降低车身留有余量，门缝、标识和灯内光学结构做了简化。
 
 ## 图源
 
@@ -27,7 +38,7 @@
 - [rear-three-quarter](photos/rear-three-quarter.jpg)（原项目取样，原始网址待核，仅供同代外观参考）
 - [cockpit](photos/cockpit.jpg)（原项目取样，原始网址待核，仅供同代外观参考）
 - [实车照片](photos/)（3 份）
-- [模型与验收对照](checks/)（2 份）
+- [模型与验收对照](checks/)
 
 
 ## 尺寸与轮组依据

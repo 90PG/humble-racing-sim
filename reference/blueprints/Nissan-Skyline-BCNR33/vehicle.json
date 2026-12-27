@@ -151,6 +151,13 @@
   },
   "engineLab": {"litres": 2.6, "dimensions": [86, 73.7, 8.5, 0.27]},
   "wing": {"seat": 1.022, "span": 0.795, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 331, "y": 287, "depth": 2288, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 445, "y": 287, "depth": 2288, "rx": 40, "ry": 40, "style": "round"}
+    ]
+  },
   "traffic": {"value": 115},
   "notes": {"spec": ["Nissan Skyline GT-R R33", "按 0° 低阻尾翼档标定，交车档位未核实，见 reference/gt-r-powertrains.md。"]}
 }

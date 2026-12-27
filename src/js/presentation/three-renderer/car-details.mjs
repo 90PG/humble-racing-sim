@@ -19,10 +19,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   const rect=(x,y,w,h)=>[
     [x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]
   ];
-  const circle=(x,y,r,count)=>Array.from({length:count},(_,i)=>{
-    const angle=i*Math.PI*2/count;
-    return [x+r*Math.cos(angle),y+r*Math.sin(angle)];
-  });
   const panel=(vertices,points)=>{
     for(let i=1;i<points.length-1;i++)vertices.push(...points[0],...points[i],...points[i+1]);
   };
@@ -51,7 +47,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
   };
   const lightPair=(outline,isFront,offset)=>endPair(isFront?headlights:taillights,outline,isFront,offset);
   const rectLights=(x,y,w,h,isFront)=>lightPair(rect(x,y,w,h),isFront);
-  const roundLights=(x,y,r,isFront,offset)=>lightPair(circle(x,y,r,12),isFront,offset);
   const splitGrille=(inner,outer,bottom,top,taper)=>{
     const outline=[[inner,bottom],[outer-taper,bottom],[outer,bottom+(top-bottom)*.68],
       [outer-.018,top],[inner+.012,top]];
@@ -236,6 +231,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'cayman987':
     case 'rx8':
     case 'r32':
+    case 'sport95':
     case 'r34':
     case 'r35':
     case 'gr86':
@@ -489,20 +485,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carFacets(parent,housings,paint);
       break;
     }
-    case 'sport95':
-      bumperStrip(headlights,[[.303,.537,.546],[.349,.537,.64],[.399,.536,.651],
-        [.624,.543,.65],[.693,.55,.64],[.775,.566,.618],[.819,.58,.598]]);
-      endPanel(grille,[[-.242,.535],[.242,.535],[.306,.644],[-.306,.644]],true);
-      endPanel(grille,[[-.393,.228],[.393,.228],[.375,.374],[.342,.406],
-        [-.342,.406],[-.375,.374]],true);
-      bumperStrip(grille,[[.472,.26,.36],[.493,.246,.384],[.693,.254,.381],[.744,.281,.36]]);
-      // 原厂深色前唇沿下包围绕到两侧。
-      bumperStrip(grille,[[0,.149,.196],[.399,.149,.196],[.693,.151,.19],[.865,.152,.181]]);
-      roundLights(.607,.777,.068,false);
-      roundLights(.443,.777,.066,false);
-      endPanel(grille,rect(0,.413,.365,.152),false);
-      doorMirrors(.873,.949,.489);
-      break;
     case 'saloon03':
       // W211 每侧两只独立椭圆灯，外灯更大，顺着翼子板向上挑。
       bumperStrip(headlights,[[.405,.613,.639],[.423,.59,.677],[.463,.587,.712],

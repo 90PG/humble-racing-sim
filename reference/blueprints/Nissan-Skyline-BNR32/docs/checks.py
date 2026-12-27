@@ -1,6 +1,6 @@
 """Compare stock game assemblies with the JDM drawings and catalog photos.
 
-Supply the directory containing r32.json, r34.json and r35.json exported by
+Supply the directory containing r32.json and r35.json exported by
 Toyota-GR86/docs/assembly.mjs. Camera angles and distances are estimates.
 """
 import json
@@ -14,7 +14,6 @@ import mesh_checks as checks
 # Front and rear (yaw, pitch, roll, pixels per metre, u, v, viewing distance).
 poses = {
     'Nissan-Skyline-BNR32': [(63,4,0,120,310,252,14), (114,4,0,131,302,258,14)],
-    'Nissan-Skyline-BNR34': [(57,14,0,121,313,253,12), (122,13,0,133,302,242,12)],
     'Nissan-GT-R-R35': [(58,4,0,127,314,262,11), (130,11,0,129,297,241,10)]
 }
 for name,views in poses.items():

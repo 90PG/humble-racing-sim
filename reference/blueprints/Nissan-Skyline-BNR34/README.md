@@ -14,13 +14,22 @@ CarSensor 当期车型目录图用于核对外形和仪表布局，照片未单�
 
 ## 模型与验收
 
-[标定坐标](docs/stations.json) · [Blender 脚本](../Nissan-Skyline-BNR32/docs/model.py) · [独立场景](docs/BNR34.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/r34-mesh.mjs)
+前杠中间为大进气口，两侧各有上下分开的开口。按实车照片细分尾灯，内侧为琥珀色灯芯和红色外圈，外侧为大红灯，内外灯半径约 69 / 96 mm。保留后杠反光片、深色下沿和带短端板的高翼。
 
-三车共用导出脚本，以 `r34` 读取本车数据。在独立 Blender 场景内按四视图建模，转换为游戏的 Y 向上、Z 向前坐标系。通过项目规定的后台审核流程导出到独立目录，核对后同步。使用[装配脚本](../Toyota-GR86/docs/assembly.mjs)输出三车的游戏网格 JSON，再将目录传给[投影检查](../Nissan-Skyline-BNR32/docs/checks.py)。原厂车身 466 个三角面，计入尾翼、灯、玻璃和镜壳，不计车轮。装配前后顶点误差小于 0.001 mm。
+[截面与底图坐标](docs/stations.json) · [车型入口](docs/model.py) · [共享建模脚本](../skyline_coupe.py) · [本地场景](docs/BNR34.blend) · [原始三角面](docs/r34-mesh.json) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/r34-mesh.mjs)
+
+按项目后台审核流程运行车型入口，输出到独立目录。场景单位为米，游戏网格以两轴中点为原点，单位为毫米，X 向左、Y 向上、Z 向前。核对后将 `BNR34.blend` 放入 `docs/`，将 `BNR34.json` 存为 `docs/r34-mesh.json`，并同步 `r34-mesh.mjs`。底图、场景和检查图片按项目约定留在本地。
+
+原厂车身 1736 个三角面，包含灯组、玻璃、后视镜、轮拱内衬、可拆尾翼和左侧双出排气，不含车轮和驾驶员。以下命令从项目根目录提取游戏装配，对照源网格逐组检查位置，容差 0.001 mm。
+
+```sh
+node reference/blueprints/Toyota-GR86/docs/assembly.mjs /tmp/skyline-checks r34
+python3 reference/blueprints/skyline_checks.py /tmp/skyline-checks r34
+```
 
 [四视叠图](checks/model-overlay.png) · [左右斜视](checks/model-quarters.png) · [实车对照](checks/model-photos.png) · [灯组](checks/model-lamps.png) · [四向光照](checks/model-light.png)
 
-蓝线为游戏装配，橙线为参考。实车机位由两轴、车顶和车身端点估计。低模简化了门缝、车侧折线及后杠下沿，轮拱为降低车身和满舵留出空间。四驱分配、差速器、极速与悬架采用游戏估值。
+叠图中蓝线为游戏装配，橙线为底图。照片机位由轮心和车身轮廓估算。轮拱为转向和降低车身留有余量，门缝、标识和灯内光学结构做了简化。
 
 ## 市售车加速标定
 

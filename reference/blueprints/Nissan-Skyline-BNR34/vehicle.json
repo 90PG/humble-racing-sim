@@ -141,10 +141,10 @@
   "engineLab": {"litres": 2.568, "dimensions": [86, 73.7, 8.5, 0.265]},
   "wing": {"seat": 1.006, "span": 0.79, "styles": ["factory", "none", "street", "gt"], "universal": true},
   "exhaust": {
-    "native": false,
+    "native": true,
     "tips": [
-      {"x": 500, "y": 208, "depth": 2277, "rx": 40, "ry": 40, "style": "round"},
-      {"x": 590, "y": 208, "depth": 2277, "rx": 40, "ry": 40, "style": "round"}
+      {"x": 354, "y": 307, "depth": 2277, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 463, "y": 307, "depth": 2277, "rx": 40, "ry": 40, "style": "round"}
     ]
   },
   "traffic": {"value": 220},
