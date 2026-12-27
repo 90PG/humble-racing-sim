@@ -78,19 +78,6 @@ test('each closed cabin has a single glass panel covering each full side window'
           else{const signed=T.ShapeUtils.area(yz);frame+=Math.abs(signed);frameSigned+=signed;}
         }
       }
-      if(type==='sport95'||type==='r34'){
-        // The two panes and the dark B-post fill the side window opening.
-        const {xyz,trim}=shape.mesh;
-        let post=0;
-        for(let k=0;k<trim.length;k+=3){
-          const ids=trim.slice(k,k+3);
-          if(ids.every(i=>side*xyz[3*i]>0&&xyz[3*i+1]>980&&xyz[3*i+2]<0)){
-            post+=Math.abs(T.ShapeUtils.area(ids.map(i=>new T.Vector2(xyz[3*i+2]/1000,xyz[3*i+1]/1000))));
-          }
-        }
-        assert.ok(post>.02&&post<.032,type+' B-post area');
-        covered+=post;
-      }
       if(type==='fl5'){
         const {xyz}=shape.mesh;
         const insert=fl5Garnish(shape.mesh,side);

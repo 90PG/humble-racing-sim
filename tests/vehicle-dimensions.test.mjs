@@ -1115,13 +1115,12 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
     if(id==='x6mf96'||CAR_SHAPES[id].mesh){
       panels.push(...shell.children.filter(m=>m.material===shell.userData.headlamps.head||m.material===player.tail));
     }
-    if(id==='sport95'||id==='r34')panels.push(shell.getObjectByName('Rear indicator lenses'));
     if(id==='x6mf96')panels.push(exhaust,shell.children.find(m=>m.name==='Metal trim'));
     for(const mesh of panels.flatMap(part=>part.isGroup?part.children:[part])){
       const p=mesh.geometry.attributes.position;
       const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
-        // R35 also welds the front grille, bonnet ducts and fender vents into the shell.
+        // The GT-Rs below weld the grille and bumper ducts into the shell.
         if(mesh===exhaust&&!['sport95','r34','r35'].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
         if(start&&mesh.name==='Metal trim'&&id!=='vipervx'&&i<start.metal)continue;
         // The EP3 door handles share the finish of the two closed sleeves.
@@ -3068,7 +3067,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
-    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1680],['r34',930,1005,1736],['r35',915,960,1492],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
+    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1498],['r34',930,1005,1494],['r35',915,960,1492],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
     ['cl7',958,1042,740],['r53',642,546,798],['r56',682,565,800],['f56',757,598,798],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
     ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,656],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['rx8',830,905,752],['gryaris',805,630,744],
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],

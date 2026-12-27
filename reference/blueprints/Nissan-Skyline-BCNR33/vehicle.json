@@ -150,7 +150,7 @@
     }
   },
   "engineLab": {"litres": 2.6, "dimensions": [86, 73.7, 8.5, 0.27]},
-  "wing": {"seat": 1.022, "span": 0.795, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "wing": {"seat": 1.001, "insetMm": [1062, -1775], "span": 0.795, "styles": ["factory", "none", "street", "gt"], "universal": true},
   "exhaust": {
     "native": true,
     "tips": [

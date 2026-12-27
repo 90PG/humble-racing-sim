@@ -19,8 +19,8 @@ export default {
     headCenter:[.555,.636,1.914165],frontIndicator:[.68,.635,1.855095],rearIndicator:[.69,.788,-1.826557]
   },
   r32:{...r32Shape,rimColor:0x74777c,paintRoughness:.44,headIntensity:.44},
-  r34:{...r34Shape,rimColor:0x8a8d94,paintRoughness:.39,headIntensity:.55},
+  r34:{...r34Shape,rimColor:0x8a8d94,roofMatchesPaint:true,paintRoughness:.44,headIntensity:.55},
   r35:{...r35Shape,rimColor:0x92979f,roofMatchesPaint:true,paintRoughness:.48,headIntensity:.62},
   // BCNR33 retains its original save key.
-  sport95:{...r33Shape,rimColor:0xa7aab0,paintRoughness:.42,headIntensity:.54},
+  sport95:{...r33Shape,rimColor:0xa7aab0,roofMatchesPaint:true,paintRoughness:.44,headIntensity:.54},
 };
