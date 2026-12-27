@@ -82,3 +82,42 @@ function wellingtonMotorwayDecks(roads){
     }
   }
 }
+
+// Wellington Airport parking maps, ground and level 1. The bare-earth
+// survey gives the same elevation to the drop-off deck and pick-up lane.
+// Keep at-grade covered ways out of the terrain-cutting tunnel pipeline.
+function wellingtonAirportRoads(roads){
+  const overrides=new Map();
+  const covered=new Set([785001570,1268560780,785001574,1081977211]);
+  const upper=new Set([785001537,785001539,785001540,785001541,785001548,
+    785001550,785001551,785001553,785001558,785001559,785001560,785001561,
+    785001567,1047528895,1053196476,1053232439,1053464780,1096972067,
+    1096997956,646187071,646189325,1268560786,1053232438,1096973480,1096972069,
+    1096972070,1047528901,1096997957]);
+  const deck=9.8;
+  const ramp=(start,t)=>start+(deck-start)*Math.max(0,Math.min(1,t));
+  for(const row of roads){
+    const id=row[0],p=row[7];
+    if(!covered.has(id)&&!upper.has(id))continue;
+    row[3]=upper.has(id)?1:0;
+    overrides.set(id,Object.freeze({site:'WLG',structure:row[3],w:row[2],lanes:row[6]}));
+    if(!row[3])continue;
+    for(let i=0;i<p.length;i+=4){
+      const x=p[i],z=p[i+1];
+      let y=deck;
+      if(id===785001537||id>=785001539&&id<=785001541)
+        y=ramp(4.38,(x+z-7516.2)/112);
+      if(id===1047528895||id===1053196476)
+        y=ramp(4.48,(z-4451.3)/40.2);
+      // Start before the split so the slab clears the arrivals lane.
+      if(id===1053232438||id===1096973480||id===1047528901||id===1096997957){
+        const station=id===1047528901||id===1096997957?4697.9:z;
+        y=station>4756.79?p[i+2]:ramp(4.44,(4756.79-station)/58.89);
+      }
+      if(id===1096972069||id===1096972070)
+        y=ramp(4.47,(3194.9-x)/49.8);
+      p[i+2]=y;
+    }
+  }
+  return overrides;
+}

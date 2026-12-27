@@ -124,6 +124,8 @@ function cameraGround(position,anchor,clearance){
 }
 function externalCameraDistance(anchor,offset,length,radius){
   let clearLength=structureCameraDistance(anchor,offset,length,radius);
+  const deck=game.track.parkingDeck;
+  if(deck)clearLength=Math.min(clearLength,deck.cameraDistance(anchor,offset,length,radius));
   // 在每道门的局部坐标中裁切镜头路径，为横幅、立柱和镜头留出间距。
   for(const gate of game.track.gates){
     const {cameraBounds,sin,cos}=gate.userData;

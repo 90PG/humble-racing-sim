@@ -1291,6 +1291,8 @@ function makeNationWorld(cfg){
             if(key)row[7][i]=-(key*N.cityOverlays.length+source);
           }
           if(overlay.api.map.roadElevation==='datum')datumRows.add(row);
+          const override=overlay.api.map.roadOverrides?.get(row[0]);
+          if(override)row.manualOverride=override;
           if(shared){outsideWays.add(row[0]);overlayRows.set(row,overlay)}
           roads.push(row);
         }
@@ -1612,9 +1614,10 @@ function makeNationWorld(cfg){
       if(map.datumRows?.has(row)||map.profileRows?.has(row))rd.datum=rd.fixedProfile=true;
       if(row.scenic)rd.scenic=true;
       if(N.key==='nz')applyNzRoadTags(rd);
+      if(row.manualOverride)registerRoadOverride(roads,rd,row.manualOverride);
       if(rd.mappedTunnel&&tunnelData?.inclines?.[id])
         rd.incline=Math.max(rd.incline||0,tunnelData.inclines[id]);
-      if(N.key==='nz'&&rd.structure>=0&&!rd.roundabout&&!rd.passage){
+      if(N.key==='nz'&&!rd.manualProfile&&rd.structure>=0&&!rd.roundabout&&!rd.passage){
         const bundled=typeof NZ_ROAD_WIDTHS!=='undefined'&&NZ_ROAD_WIDTHS[id];
         const measured=map.widths?.get(id);
         const observations=measured&&bundled?measured.concat(bundled.filter(([x,z])=>
@@ -1659,7 +1662,7 @@ function makeNationWorld(cfg){
       // Keep their surveyed connections to the lower bridge and fade back
       // to the source grade where the lower carriageway is occluded.
       const lowerBridgeJoin=N.key==='japan'&&(rd.id===150870024?5346961:rd.id===150870032?5347073:0);
-      const measured=lowerBridgeJoin?null:map.measuredRoadProfiles?.[rd.id];
+      const measured=lowerBridgeJoin||rd.manualProfile?null:map.measuredRoadProfiles?.[rd.id];
       const bridgeEnd=!lowerBridgeJoin?-1:points[3]===lowerBridgeJoin?0:
         points[points.length-1]===lowerBridgeJoin?points.length-4:-1;
       const bridgeHeight=rd.id===150870024?7.08:7.06;
@@ -1725,6 +1728,7 @@ function makeNationWorld(cfg){
         positions[base]=x;positions[base+1]=elevation+lift;
         positions[base+2]=z;positions[base+3]=d;
         roadOf[i]=rd._ri;levels[i]=cityRoadLevel(rd,elevation,ground);
+        rd.manualProfile?.stations.push(x,y+lift,z,d,cityRoadLevel(rd,y,ground));
         if(key){
           addNationJunction(junctions,positions,key,i);
           rd.anchors.push(i);
@@ -1823,6 +1827,7 @@ function makeNationWorld(cfg){
         widths.influence[i]=0;
       }
     }
+    if(roads.manualProfiles)restoreRoadOverrides(roads,positions,levels,junctionBySample,widths);
     const spatial=yield* citySpatialSteps(positions,sb,roadOf,due);
     if(due())yield;
     cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,survey,lift,N.key==='nz');
@@ -1847,6 +1852,12 @@ function makeNationWorld(cfg){
       chunks:Math.ceil(count/LONG_CHUNK),checkpoints:[],finish:count,length,natBounds:sb,blocks,survey:N.survey,rails:N.rails,streets:N.streets,fuel:N.fuel,
       nearest:cityNearest,surface:roamSampleSurface,roamJunctions:[],junctionBySample,
       roads,positions,roadOf,spatial,curveMargin:N.key==='nz'?RallyRuntime.ROAD_CURVE_MARGIN:0};
+    // Register before building either the player scene or a headless room.
+    for(const {mark,mask,overlay} of map.overlayLandmarks||[]){
+      if(!mark?.parkingContact)continue;
+      const yaw=overlayYaw(overlay,mark.x,mark.z,0)+mark.yaw*Math.PI/180;
+      tr.parkingDeck=mark.parkingContact(mask,yaw,mark.datumY);
+    }
     tr.startIndex=0;
     return {map,track:tr,detail};
   }

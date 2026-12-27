@@ -208,13 +208,17 @@ function physicsGroundHeight(x,z,hint,ref,track){
   return track.park?track.park.height(x,z,base,ref):base;
 }
 function contactHeight(x,z,hint,ref,track=game.track){
+  // A parking level spans the gaps between road strips. Never snap a
+  // vehicle underneath up to the deck, or mask a higher overlapping road.
+  const floor=track.parkingDeck?.height(x,z,ref)??-Infinity;
+  if(floor!==-Infinity&&floor>=ref-.5)return floor;
   if(track.nation==='nz'&&typeof nzppPavement==='function'&&nzppPavement(x,z))return NZPP.y;
   // In road-room physics a wheel supported by its own NZ strip never
   // uses the terrain below it. Delay the verge search until a portal,
   // a layer change or a wheel off the strip actually needs that height.
   if(track.physicsTerrain){
     const defer=track.nation==='nz'&&track.cityMap&&ref!=null;
-    return layeredRoadHeight(x,z,hint,ref,track,defer?-Infinity:physicsGroundHeight(x,z,hint,ref,track),defer);
+    return Math.max(floor,layeredRoadHeight(x,z,hint,ref,track,defer?-Infinity:physicsGroundHeight(x,z,hint,ref,track),defer));
   }
   let height;
   if(stream){
@@ -229,8 +233,8 @@ function contactHeight(x,z,hint,ref,track=game.track){
   }
   if(track.cityMap&&ref!=null&&track.samples[hint]?.level<-1)height=Math.min(height,ref-.6);
   if(track.park)height=track.park.height(x,z,height,ref);
-  if(!track.roadContact&&!stream)return height;
-  return layeredRoadHeight(x,z,hint,ref,track,height,false);
+  if(!track.roadContact&&!stream)return Math.max(floor,height);
+  return Math.max(floor,layeredRoadHeight(x,z,hint,ref,track,height,false));
 }
 function layeredRoadHeight(x,z,hint,ref,track,height,deferred){
   const S=track.samples,n=track.count;

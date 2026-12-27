@@ -176,9 +176,50 @@ function applyNzRoadTags(rd){
 
 function decodeCityMap(api){
   const map=JSON.parse(api.mapText);
-  if(api.id==='wellington'&&map.roadElevation==='datum')wellingtonMotorwayDecks(map.roads);
+  if(api.id==='wellington'&&map.roadElevation==='datum'){
+    // Keep protected survey rows out of all ordinary import passes.
+    map.roadOverrides=wellingtonAirportRoads(map.roads);
+    const ordinary=map.roads.filter(row=>!map.roadOverrides.has(row[0]));
+    wellingtonMotorwayDecks(ordinary);
+  }
   api.map=map;
   api.mapText=null;
+}
+
+// Explicit site profiles are authoritative in both city and national tracks.
+// Capture only opted-in stations, before survey fitting or DEM smoothing.
+function registerRoadOverride(roads,rd,spec){
+  const profile={spec,stations:[]};
+  rd.manualProfile=profile;
+  (roads.manualProfiles??=[]).push(rd);
+  restoreRoadOverrideTags(rd);
+}
+function restoreRoadOverrideTags(rd){
+  const {structure,w,lanes}=rd.manualProfile.spec;
+  Object.assign(rd,{structure,w,lanes,elev:structure===1,datum:true,fixedProfile:true,
+    mappedTunnel:false,passage:false,roundabout:false,widthProfile:null,
+    boreEnds:null,boreApproach:null,groundApproach:false});
+}
+function restoreRoadOverrides(roads,positions,levels,junctions,widths,grades){
+  if(!roads.manualProfiles)return;
+  for(const rd of roads.manualProfiles){
+    restoreRoadOverrideTags(rd);
+    const {stations}=rd.manualProfile;
+    for(let k=0;k<stations.length;k+=5){
+      const i=rd._start+k/5,b=i*4;
+      positions[b]=stations[k];positions[b+1]=stations[k+1];
+      positions[b+2]=stations[k+2];positions[b+3]=stations[k+3];
+      levels[i]=stations[k+4];
+      widths?.sections?.delete(i);
+      if(widths?.influence)widths.influence[i]=0;
+      grades?.delete(i);
+      // Only a real shared node inherits the tie-in, never a crossing below.
+      const group=junctions.get(i);
+      if(group)for(const j of group){
+        positions[j*4]=positions[b];positions[j*4+1]=positions[b+1];positions[j*4+2]=positions[b+2];
+      }
+    }
+  }
 }
 
 function makeCityTrack(api){
@@ -199,6 +240,8 @@ function makeCityTrack(api){
     const rd={id,label:api.map.names[name],w,structure,rank,oneway,lanes,
       _ri:roads.length,_start:size,_end:0,anchors:[],scn:{},elev:structure>0,datum:wellington&&datumRoads,groundApproach:legacyWellington&&structure===0};
     if(wellington)applyNzRoadTags(rd);
+    const override=api.map.roadOverrides?.get(id);
+    if(override)registerRoadOverride(roads,rd,override);
     rd.ring=oneway&&rank<=1?api.rings?.get(id)||0:0;
     const step=rd.step=api.dense(points[0],points[1])?CITY_STEP:19;
     size++;
@@ -230,6 +273,7 @@ function makeCityTrack(api){
       positions[base]=x;positions[base+1]=elev+lift;
       positions[base+2]=z;positions[base+3]=d;
       roadOf[i]=rd._ri;levels[i]=cityRoadLevel(rd,elev,ground);
+      rd.manualProfile?.stations.push(x,y+lift,z,d,cityRoadLevel(rd,y,ground));
       if(key){
         if(!junctions.has(key))junctions.set(key,[]);
         junctions.get(key).push(i);
@@ -257,6 +301,7 @@ function makeCityTrack(api){
     for(const i of group)junctionBySample.set(i,group);
   }
   const widths=cityJunctionWidths(positions,roadOf,roads,junctions);
+  restoreRoadOverrides(roads,positions,levels,junctionBySample,widths);
   const spatial=citySpatialIndex(positions,api.map.bounds,roadOf);
   cityFitStructures(positions,levels,roadOf,roads,junctionBySample,spatial,null,lift);
   const grades=wellington?cityJunctionGrades(positions,roadOf,roads,junctions):null;
@@ -896,6 +941,8 @@ function citySamples(positions,roadOf,levels,roads,junctions,grades=null,widths=
   return citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,spatial).next().value;
 }
 function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,spatial,due){
+  // Final common boundary before physics, intersections and rendering.
+  if(roads.manualProfiles)restoreRoadOverrides(roads,positions,levels,junctions,widths,grades);
   const portalWidths=new Map();
   // Keep the same bounded FIFO for sample objects. During a junction
   // rebuild millions of indexed reads revisit a small set of stations.
@@ -906,7 +953,7 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
   const transition=24;
   function approach(i,dir,remaining,bore){
     const r=roads[roadOf[i]];
-    if(r.structure!==0)return;
+    if(r.manualProfile||r.structure!==0)return;
     const start=positions[4*i+3];
     const taper=(k,d)=>{
       if(!bore||d<=0)return;
@@ -1026,7 +1073,7 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
         // only distinguishes estimated bridge approaches from real spans.
         deck:rd.datum?rd.structure===1:!rd.mappedTunnel&&levels[i]>250&&!rd.groundApproach,level:levels[i]*.01,cut:0};
       const portal=portalWidths.get(i);
-      if(portal&&!section){
+      if(!rd.manualProfile&&portal&&!section){
         sample.w=lerp(sample.w,portal.bore.w,portal.weight);
         sample.lanes=lerp(sample.lanes,portal.bore.lanes,portal.weight);
       }else if(rd.widthProfile&&(!sample.deck||rd.structure===1)&&!group&&!section&&!sample.grade&&!sample.patch&&!blend){
@@ -1054,12 +1101,20 @@ function* citySampleSteps(positions,roadOf,levels,roads,junctions,grades,widths,
           sample.between=between;
           // Preserve both ends of the first free strip. Moving the next
           // station after trimming can fold it back across the cut.
-          if(i>rd._start&&i<rd._end&&!group&&!section&&!sample.grade&&!sample.patch&&!before&&
+          if(!rd.manualProfile&&i>rd._start&&i<rd._end&&!group&&!section&&!sample.grade&&!sample.patch&&!before&&
              !junctions.has(i-1)&&!junctions.has(i+1)&&!patches.has(i+1)&&
              (i<rd._start+2||!patches.has(i-2))&&!verges.has(2*i)&&!verges.has(2*i+1)){
             RallyRuntime.fitRoadStation(sample,positions,i,rd.denseTerrain?rd:null);
           }
         }
+      }
+      // Last writer for both junction construction and lazy cache refills.
+      if(rd.manualProfile){
+        const {spec,stations}=rd.manualProfile,k=(i-rd._start)*5;
+        sample.p.set(positions[base],positions[base+1],positions[base+2]);
+        sample.w=spec.w;sample.lanes=spec.lanes;
+        sample.deck=spec.structure===1;sample.level=stations[k+4]*.01;
+        sample.grade=null;
       }
       if(cache[cursor])slots[order[cursor]]=0;
       order[cursor]=i;
@@ -2331,6 +2386,9 @@ function* cityFootprints(tile,detail,houses,grid){
 // visibility checks are needed to query a wall, a bridge or a tunnel.
 function roadPhysicsObstacles(track,api,cx,cz,half){
   const obs=[],near=[],index=track.survey?.index,seen=new Set();
+  if(track.parkingDeck?.near(cx,cz,half+40))for(const o of track.parkingDeck.obstacles){
+    if(Math.abs(o.x-cx)<=half+Math.abs(o.rail.x)+4&&Math.abs(o.z-cz)<=half+Math.abs(o.rail.z)+4)obs.push(o);
+  }
   const wall=(a,b,height,label,r)=>obs.push({
     x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2,r,label,
     rail:{x:(b.x-a.x)/2,y:(b.y-a.y)/2,z:(b.z-a.z)/2,height}
@@ -2396,6 +2454,7 @@ function roadPhysicsObstacles(track,api,cx,cz,half){
         const a=track.samples[k],width=side*(a.w*.5+.5);
         if(a.section?.inner===side&&a.section.shoulder<.75)return;
         const x=a.p.x+a.r.x*width,z=a.p.z+a.r.z*width,y=a.p.y-CITY_SHOULDER_DROP;
+        if(track.parkingDeck?.height(x,z,y)>=y-.3)return;
         if(!cityMergeOpening(k,x,y,z,track))return {x,y:y+.3,z};
       };
       const a=edge(i),b=edge(i+1);

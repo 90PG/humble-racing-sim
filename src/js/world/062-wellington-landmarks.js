@@ -19,7 +19,8 @@ const WELLINGTON_LANDMARKS=[
   {n:'圣詹姆斯剧场',previewYaw:1.2,driveX:332,driveZ:721,x:314,z:755,yaw:68.4,blocks:[[314,755]],model:wellingtonStJames},
   {n:'总督府',driveX:418,driveZ:2190,x:464,z:2190,yaw:25.3,blocks:[[464,2190]],model:wellingtonGovernmentHouse},
   {n:'Hunter 大楼',driveX:-648,driveZ:169,x:-603.2,z:185.8,yaw:93.7,blocks:[[-603,186]],model:wellingtonHunter},
-  {n:'惠灵顿机场航站楼',x:3084,z:4652,yaw:88.52,driveX:3205,driveZ:4655,blocks:[[3084,4652]],model:wellingtonAirport},
+  {n:'惠灵顿机场航站楼',x:3084,z:4652,yaw:88.52,driveX:3205,driveZ:4655,datumY:4.2,blocks:[[3084,4652],[3011,4747]],model:wellingtonAirport,
+    signs:[0,28,56].map(x=>({text:'Departures',x,y:8.83,z:43.16,w:4.4,h:.58,ink:0xf5f5ef}))},
   {n:'Pātaka 美术馆',driveX:4898,driveZ:-17299,x:4846,z:-17311,yaw:-95,rx:28,rz:16,model:wellingtonPataka},
   {n:'Petone 移民博物馆',driveX:8560,driveZ:-6581,x:8555,z:-6567,yaw:-18.6,blocks:[[8555,-6567]],model:wellingtonPetoneSettlers},
   {n:'惠灵顿缆车顶站',x:-714,z:-109,yaw:18.74,driveX:-744,driveZ:-101,blocks:[[-714,-109]],model:wellingtonCableCar,
@@ -562,27 +563,303 @@ function wellingtonHunter(add,box){
 
 // The main terminal is separate from the international and domestic piers.
 // Keep the neighbouring piers and the hotel from the city building layer.
-function wellingtonAirport(add,box){
-  const glass=0x3e626e,edge=0xa5aba7,trim=0xebebdd;
-  box(0,4.5,0,141,9,84,glass);
-  box(0,9.13,0,143,.85,86,edge);
-  box(0,10,0,111,2,55,trim);
-  for(let i=-5;i<=5;i++){
-    add(new T.CylinderGeometry(5.25,5.25,55,12,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2).scale(1,.56,1),edge,i*10,10.7,0);
-    box(i*10,11.7,0,2.15,.7,54,0x637e88);
+// WLG MLCP: the 53 x 79 m northern tower and the lower parking deck
+// share an open pick-up level. Heights are relative to the 4.2 m apron.
+// Shared local solids for the visible garage, tyres, barriers and camera.
+// A ramp shears along Z, so its two ends meet the slab tops exactly.
+// Fixed bay occupancy keeps collision positions identical in remote rooms.
+// Colours are resolved per model by the same factory palette as street traffic.
+function wellingtonGarageCars(){
+  const cars=[],types=['fit14','hybrid12','nhw20','gti7','crv','f56','fit08','cl7'];
+  for(const side of [-1,1])for(let j=2;j<27;j++){
+    const z=43+(j+.5)*2.72;
+    if(Math.abs(z-69.5)<5||Math.abs(z-53)<3.5||Math.abs(z-81)<3.5||Math.abs(z-109)<3.5)continue;
+    const n=(j*31+(side+1)*11)%43;
+    if(n%6===0)continue;
+    cars.push([types[n%types.length],n/43,-8+side*8.3,z,side*(n%3?90:-90)]);
   }
+  // Keep the ground-level pick-up lane and both ramp landings free.
+  // Use the same deterministic choices for rendering and room collisions.
+  let seed=31764545;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+  for(let floor=0;floor<7;floor++){
+    const bays=Array.from({length:floor?21:9},(_,i)=>i);
+    const count=floor?8+Math.floor(random()*4):6;
+    for(let i=0;i<count;i++){
+      const j=bays.splice(Math.floor(random()*bays.length),1)[0];
+      cars.push([types[Math.floor(random()*types.length)],random(),floor?21.8:11,
+        (floor?-30:5)+(j+.5)*2.8,random()<.5?90:-90,false,5.6+floor*3.14]);
+    }
+  }
+  return cars;
+}
+
+function wellingtonGarageLayout(){
+  const parts=[],concrete=0xa4a8a7,edge=0xe1e1d7,steel=0x536167;
+  const part=(kind,x,y,z,w,h,d,color,slope=0)=>parts.push({kind,x,y,z,w,h,d,color,slope});
+  const slab=(x,y,z,w,d,h=.28)=>part('floor',x,y-h/2,z,w,h,d,concrete);
+  const wall=(x,y,z,w,h,d,color=edge)=>part('wall',x,y+h/2,z,w,h,d,color);
+  const first=5.6,rise=3.14;
+  slab(-5,first,0,62,79,.64);
+  // Fill between the four northbound exit strips, above arrivals.
+  slab(-41,first,-26,10,27,.64);
+  // Continuous departures kerb. Match the terminal door sills at 9.8 m.
+  slab(-11.5,first,81,75,83,.64);
+  part('roof',-39.6,10.22,81,19.8,.44,84,edge);
+  wall(-47.15,first,81,.32,4.4,83,0x2b414a);
+  for(let z=41;z<=122;z+=10)wall(-37.3,first,z,.48,4.4,.48,edge);
+  // Frame the south entrance around the ramp and the through aisle.
+  for(const x of [-18.5,-7.5,4.5,15])wall(x,first,39,.65,2.94,.8,edge);
+  for(const x of [-22,9.8])wall(x,first,38.8,x<0?6:9.8,2.96,.4,0x44565c);
+  slab(-14,first,124.5,64,4,.64);
+  for(const x of [-22,-8,8,19])for(let z=-26;z<=118;z+=16)
+    wall(x,-.56,z,.72,5.52,.72,concrete);
+  for(const z of [48,66,84,102,118])wall(-40,-.56,z,.7,5.52,.7,concrete);
+  for(const side of [-1,1]){
+    if(side>0)wall(25.8,first,81,.34,1,83);
+    const columns=side<0?[-25,-12,-5,7,12,23]:[-21.6,-16.2,-10.8,-5.4,0,5.4,10.8,16.2];
+    for(const x of columns)wall(x,first,side*38,.46,2.86,.54,steel);
+  }
+  // Leave the north exit, terminal-side roadway and southern ramp open.
+  wall(-39,first,126.3,14,1,.32);
+  wall(-3,first,126.3,42,1,.32);
+  wall(-40.8,first,39.7,9.6,1,.32);
+  wall(-35.8,first,13.5,.32,1,52);
+  wall(25.8,first,0,.32,1,79);
+  wall(21.9,first,122.3,8,1,.32);
+  // Simplified stacked two-way ramps. Landings at each end connect via
+  // the central aisle. No solid floor across the ramp well on levels 2–7.
+  const north=-10,south=28,span=south-north,mid=(north+south)/2;
+  for(let i=1;i<=6;i++){
+    const y=first+i*rise;
+    slab(0,y,(-39.2+north)/2,51.6,north+39.2);
+    slab(0,y,(39.2+south)/2,51.6,39.2-south);
+    slab(-21.4,y,mid,8.8,span);
+    slab(8.4,y,mid,34.8,span);
+    part('floor',-13,y-rise/2-.14,mid,8,.28,span,0x777f83,-rise/span);
+    for(const side of [-1,1]){
+      wall(side*25.65,y,0,.3,1,78.4);
+      wall(0,y,side*39,51.6,1,.3);
+      for(const z of [-30,-12,6,24])wall(side*6,y,z,.55,2.86,.55,steel);
+    }
+  }
+  for(const x of [-17,-9])wall(x,first,mid,.28,7*rise,span);
+  wall(-13,first,north,8,1,.26);
+  wall(-13,first+6*rise,south,8,1,.26);
+  wall(-24,8.55,5,5.4,20.8,8,0x456674);
+  part('roof',0,27.42,0,51.6,.32,78.4,concrete);
+  for(const side of [-1,1]){
+    part('screen',side*25.93,18.1,0,.16,18.9,78.4);
+    part('screen',0,18.1,side*39.28,51.6,18.9,.16);
+  }
+  for(const [,,x,z,,,floor=first] of wellingtonGarageCars())part('car',x,floor+.75,z,4.25,1.5,1.75);
+  return parts;
+}
+
+function wellingtonGarageContact(origin,yaw,base){
+  const c=Math.cos(yaw),s=Math.sin(yaw),parts=wellingtonGarageLayout();
+  const floors=parts.filter(p=>p.kind==='floor'),obstacles=[];
+  const near=(x,z,pad=0)=>Math.abs(x-origin.x)<145+pad&&Math.abs(z-origin.z)<145+pad;
+  const ray=new T.Ray(),bounds=new T.Box3(),hit=new T.Vector3();
+  for(const p of parts){
+    if(p.kind!=='wall'&&p.kind!=='car')continue;
+    const {x,y,z,w,h,d}=p,dx=w>d?w/2:0,dz=w>d?0:d/2;
+    obstacles.push({x:origin.x+c*x+s*z,y:base+y-h/2,z:origin.z+c*z-s*x,
+      // railContact allows 0.8 m below the vehicle. Keep the head of
+      // a support column from snagging tyres on the floor above.
+      r:Math.min(w,d)/2,label:'WLG',rail:{x:c*dx+s*dz,y:0,z:c*dz-s*dx,height:h>2?h-.85:h}});
+  }
+  function height(x,z,ref){
+    if(ref==null||ref<base+5.1||!near(x,z))return -Infinity;
+    const dx=x-origin.x,dz=z-origin.z,u=c*dx-s*dz,v=s*dx+c*dz;
+    let best=-Infinity;
+    for(const p of floors){
+      if(Math.abs(u-p.x)>p.w/2+.001||Math.abs(v-p.z)>p.d/2+.001)continue;
+      const y=base+p.y+p.h/2+(v-p.z)*p.slope;
+      if(y<=ref+.5&&y>best)best=y;
+    }
+    return best;
+  }
+  function cameraDistance(anchor,offset,length,radius){
+    if(!near(anchor.x,anchor.z,length))return length;
+    const dx=anchor.x-origin.x,dz=anchor.z-origin.z;
+    const x=c*dx-s*dz,z=s*dx+c*dz,y=anchor.y-base;
+    const u=c*offset.x-s*offset.z,v=s*offset.x+c*offset.z;
+    let limit=length;
+    for(const p of parts){
+      if(Math.abs(y-p.y)>p.h/2+Math.abs(offset.y)+radius+Math.abs(p.slope)*p.d/2)continue;
+      ray.origin.set(x-p.x,y-p.y-(z-p.z)*p.slope,z-p.z);
+      ray.direction.set(u,offset.y-v*p.slope,v).divideScalar(length);
+      bounds.max.set(p.w/2+radius,p.h/2+radius,p.d/2+radius);
+      bounds.min.copy(bounds.max).negate();
+      if(bounds.containsPoint(ray.origin)||!ray.intersectBox(bounds,hit))continue;
+      limit=Math.min(limit,hit.sub(ray.origin).length()/ray.direction.length());
+    }
+    return limit;
+  }
+  return {height,obstacles,cameraDistance,near};
+}
+
+function wellingtonAirportParking(add,box){
+  const edge=0xe1e1d7;
+  const tones=[0x8e984e,0xb5b958,0x657846,0x637a59,0x456358,0x849864,0x284959,0x456775,0x728b89,0x91a9b4,0xc5d1d2,0x597987];
+  for(const {kind,x,y,z,w,h,d,color,slope} of wellingtonGarageLayout()){
+    if(kind==='screen'||kind==='car')continue;
+    // Bias the car park finish below the surveyed asphalt at shared strips.
+    if(!slope)box(x,kind==='floor'&&h===.64?y-.018:y,z,w,h,d,color);
+    else{
+      const geo=new T.BoxGeometry(w,h,d),a=geo.attributes.position;
+      for(let i=0;i<a.count;i++)a.setY(i,a.getY(i)+slope*a.getZ(i));
+      geo.computeVertexNormals();
+      add(geo,color,x,y,z);
+    }
+  }
+  // Ochre pavers, yellow kerb, sheltered doors and striped crossings.
+  box(-42,5.635,81,9.7,.07,83,0xad8061);
+  box(-37.05,5.64,81,.22,.08,83,0xf2bc39);
+  box(-29.68,10.18,81,.16,.56,84,0x505956);
+  for(let z=41;z<=122;z+=5){
+    box(-39.5,9.92,z,18.8,.16,.18,0x939990);
+    box(-39.2,9.81,z,2.75,.09,.34,0xfff6db);
+    box(-37.3,5.98,z,.17,.76,.17,0x333c40);
+    box(-37.3,6.26,z,.19,.11,.19,0xffc63f);
+  }
+  for(const z of [53,81,109]){
+    box(-44.6,9.84,z,4.3,.12,9.6,0x78979f);
+    for(let j=0;j<11;j++)box(-36.3+j*1.12,5.632,z,.52,.032,3.9,0xf1eee3);
+  }
+  // Recessed portals under the screen, with white jambs and dark soffits.
+  for(const x of [-13,-1.5]){
+    box(x,8.36,39.46,11.8,.42,.55,edge);
+    box(x,8.07,39.4,9.45,.2,.46,0x263233);
+  }
+  for(const x of [-18.5,-7.5,4.5,15])box(x,7.04,39.44,.66,2.88,.54,edge);
+  for(const x of [-22,9.8])for(let j=-2;j<=2;j++){
+    box(x+j*(x<0?1:1.7),7.04,39.09,.16,2.84,.26,0x809292);
+  }
+  box(-33.26,5.602,81,7.35,.022,82.8,0x566069);
+  for(let i=0;i<14;i++)box(-30,5.63,42+i*6,.14,.022,3,0xe9ebdf);
+  for(let j=0;j<9;j++)box(-17+j,5.62,42,.45,.03,3.1,edge);
+  for(const x of [-17.7,-8.3]){
+    box(x,6.75,39.55,.24,2.3,.25,0x303b3e);
+    for(let j=0;j<5;j++)box(x,5.8+j*.45,39.55,.26,.24,.27,0xe5c136);
+  }
+  for(const side of [-1,1]){
+    for(const offset of [5.6,11])for(let j=0;j<28;j++){
+      if(j>=9&&j<=11)continue;
+      box(-8+side*offset,5.615,43+j*2.72,5.25,.025,.1,edge);
+    }
+  }
+  for(let j=0;j<=9;j++)box(11,5.615,5+j*2.8,5.2,.025,.1,edge);
+  for(let i=1;i<=6;i++){
+    const y=5.615+i*3.14;
+    for(let j=0;j<22;j++)box(21.8,y,-30+j*2.8,5.2,.025,.1,edge);
+    for(const x of [-17,-9])box(x,y+.12,9,.32,.24,38,0xe0a538);
+    // Left-hand traffic: gold chevrons up, white down.
+    for(const dir of [-1,1])for(const side of [-1,1]){
+      const z=dir<0?31:-13;
+      add(new T.BoxGeometry(.18,.024,1.5).rotateY(side*dir*.65),
+        dir<0?0xf7bb39:edge,-13+dir*1.9-side*.42,y-(dir<0?3.14:0),z);
+    }
+    for(const z of [-8,0,8,16,24])
+      add(new T.BoxGeometry(.12,.025,3.1).rotateX(Math.atan(3.14/38)),edge,-13,y-(z+10)*3.14/38,z);
+  }
+  // Archāus MLCP: narrow perforated cassettes staggered by column,
+  // olive at the base, deep green at mid-height and pale blue at the sky.
   for(const s of [-1,1]){
-    for(let j=-11;j<=11;j++){
-      box(j*6,4.6,s*42.2,.5,9.2,.64,trim);
-      box(j*6,2.3,s*44.6,.56,4.6,.55,edge);
+    for(const side of [false,true]){
+      const count=side?50:34,step=(side?78.4:51.6)/count;
+      for(let j=0;j<count;j++){
+        const u=(j-(count-1)/2)*step,shift=(j%3)*.49;
+        for(let k=-1;k<12;k++){
+          const lo=Math.max(0,k*1.57+shift),hi=Math.min(18.84,(k+1)*1.57+shift);
+          if(hi-lo<.05)continue;
+          const noise=((j*73+k*43+j*k*17+2000)%37)/37;
+          const band=(lo+hi)/3.14+1.55*Math.sin(j*.29+s)+noise*3-1.5;
+          const idx=band<3?0:band<6?3:band<9?6:9;
+          box(side?s*25.93:u,8.6+(lo+hi)/2,side?u:s*39.28,
+            side?.16:step-.032,hi-lo-.042,side?step-.032:.16,tones[idx+Math.floor(noise*3)]);
+        }
+      }
     }
-    for(let j=-6;j<=6;j++)box(s*70.64,4.6,j*6,.47,9.2,.39,trim);
-    box(0,4.8,s*43.54,142,.64,5.7,trim);
-    box(0,8.45,s*42.6,142,.8,2.4,trim);
-    for(const x of [-42,0,42]){
-      box(x,2.32,s*42.65,12,4.55,1.55,0x273c42);
-      box(x,4,s*43.49,12,.6,.28,0xd9a248);
+    box(s*25.8,27.72,0,.38,.55,78.8,edge);
+    box(0,27.72,s*39.2,52,.55,.38,edge);
+  }
+  // Glazed stair core and elevator overrun on the terminal side.
+  for(let i=0;i<7;i++)box(-26.8,8.8+i*3.14,5,.25,.28,8.1,edge);
+  box(-24,29.44,5,6,.32,8.6,edge);
+}
+
+// Landside reference: Wellington Airport, Departing from Wellington Airport,
+// p. 4. Airside: NZIA 2017 Terminal South Extension photography.
+// Local +Z faces the departures kerb. The apron is on the opposite side.
+function wellingtonAirport(add,box){
+  const glass=0x25475a,frame=0x343e43,edge=0xd4d7d4,metal=0x919b9c;
+  box(0,2.45,0,141,4.9,82,0x788185);
+  box(0,8.49,0,142,7.18,84,glass);
+  box(0,12.28,0,144,.55,87,edge);
+  // Low silver roof with longitudinal seams, set back behind the fascia.
+  for(let i=-3;i<=3;i++){
+    box(0,12.65,i*11.9,140,.34,11.78,metal);
+    box(0,12.88,i*11.9,139,.16,.45,edge);
+  }
+  for(let i=-23;i<=23;i++){
+    const x=i*3;
+    box(x,8.52,42.08,2.94,6.92,.12,i%3?0x234152:0x325366);
+    box(x+1.48,8.5,42.2,.1,7,.2,frame);
+    box(x,2.5,41.2,2.9,4.7,.34,0x344851);
+    box(x,8.55,-42.08,2.96,6.96,.13,[0x426677,0x527789,0x365a6b][Math.abs(i)%3]);
+    box(x+1.48,8.55,-42.16,.085,7,.12,frame);
+  }
+  for(const y of [5.1,7.9,10.4,11.95]){
+    box(0,y,42.26,142,.13,.25,frame);
+    box(0,y,-42.21,142,.13,.24,frame);
+  }
+  for(const x of [0,28,56]){
+    for(const y of [0,5.6]){
+      box(x,y+1.6,42.52,9,3.2,.85,0x20282d);
+      for(const k of [-3,-1,1,3]){
+        box(x+k,y+1.42,42.99,1.92,2.76,.1,glass);
+        box(x+k,y+1.15,43.06,1.9,.13,.05,metal);
+      }
+      box(x,y+3.23,43.04,9,.72,.16,0x20272e);
+      for(const side of [-1,1])box(x+side*3.94,y+3.23,43.14,.5,.52,.08,0xe9ad2c);
     }
+  }
+  // Continuous glazed concourse with the alternating diagonal steelwork
+  // visible above the service doors, instead of another departures kerb.
+  box(0,4.87,-43.6,142,.45,5.5,metal);
+  for(let i=-11;i<=11;i++){
+    const x=i*6;
+    box(x,2.32,-41.15,5.74,4.48,.4,i%4?0x7a8587:0x414d52);
+    box(x,2.32,-44.4,.48,4.64,.48,edge);
+    for(const sign of [-1,1])
+      add(new T.BoxGeometry(.21,9.1,.26).rotateZ(sign*.704),0x414c50,x,8.55,-42.58);
+  }
+  box(0,12.12,-43.22,144,.56,3.5,edge);
+  // South-west gate pier in its surveyed 0.408 rad frame.
+  const a=.408-88.52*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  function pier(u,y,v,w,h,d,color,tilt=0){
+    add(new T.BoxGeometry(w,h,d).rotateZ(tilt).rotateY(a),color,
+      -96.85+c*u+s*v,y,-70.52+c*v-s*u);
+  }
+  pier(0,6.95,0,178,5.2,18,glass);
+  pier(0,9.77,0,180,.52,19,edge);
+  pier(0,4.22,0,178,.46,18.6,frame);
+  for(let i=-14;i<=14;i++){
+    const u=i*6;
+    pier(u,2,0,.8,4,.8,metal);
+    for(const side of [-1,1]){
+      pier(u,6.95,side*9.1,.14,5.2,.18,frame);
+      pier(u,6.95,side*9.22,.18,7.75,.18,frame,(i%2?1:-1)*.86);
+    }
+  }
+  for(const u of [-62,-17,28]){
+    pier(u,5.4,-14,3.8,3.3,10,edge);
+    pier(u,5.5,-14,3.94,1.36,9.9,glass);
+    pier(u,5.32,-21,3.55,3,6,metal);
+    pier(u,5.3,-24,3.92,3.35,1,frame);
+    pier(u,1.95,-19,.85,3.9,.85,metal);
   }
 }
 
@@ -1503,6 +1780,8 @@ const WELLINGTON_SHOPS=[
       {text:'NEW WORLD',x:-9,y:8.14,z:36.39,w:18,h:2.8,paint:0xb51029},
       {text:'NEW WORLD',x:36.25,y:6.8,z:-5,w:15,h:2.4,yaw:Math.PI/2,paint:0xb51029}
     ]},
+  {n:'Wellington Airport Multi-Level Car Park',x:3176,z:4545,yaw:-1.375,datumY:4.2,parkingContact:wellingtonGarageContact,deckCars:wellingtonGarageCars,
+    blocks:[[3176,4545],[3159,4643]],model:wellingtonAirportParking},
   ...WELLINGTON_COURTENAY,
   {n:'Paramount Theatre',x:513,z:831,yaw:158.2,blocks:[[513,831]],entranceZ:25,
     courtenay:true,model:wellingtonParamount},
@@ -1766,10 +2045,11 @@ function wellingtonDealerSigns(store){
 }
 function wellingtonDealerReady(root,models){
   for(const shop of WELLINGTON_SHOPS){
-    if(!shop.lot?.cars)continue;
+    const stock=shop.lot?.cars??shop.deckCars;
+    if(!stock)continue;
     const store=root.getObjectByName(shop.n);
     if(store&&!store.children.some(child=>child.isLOD))
-      wellingtonDisplayCars(store,models,RallyRuntime.bakeTrafficModel,shop.lot.cars());
+      wellingtonDisplayCars(store,models,RallyRuntime.bakeTrafficModel,stock());
   }
 }
 function wellingtonBMW(add,box){
@@ -1983,7 +2263,7 @@ function wellingtonDisplayCars(store,models,bake,stock){
   lod.addLevel(cars,0);lod.addLevel(new T.Group(),190);
   store.add(lod);
   const baked=new Map();
-  for(const [type,roll,x,z,degrees,indoor] of stock){
+  for(const [type,roll,x,z,degrees,indoor,deckY] of stock){
     if(!models[type])continue;
     const paint=RallyRuntime.parkedCarPaint(type,roll);
     if(!baked.has(type))baked.set(type,asset('geo:dealer:'+type,()=>bake(T,models[type],CAR_SHAPES[type],true)));
@@ -1991,7 +2271,8 @@ function wellingtonDisplayCars(store,models,bake,stock){
     group.name='Display · '+type;
     group.rotation.y=degrees*Math.PI/180;
     const grade=store.yardGrade;
-    if(!indoor){
+    if(deckY!=null)group.position.set(x,deckY+.01,z);
+    else if(!indoor){
       const dx=(grade(x+1,z)-grade(x-1,z))/2,dz=(grade(x,z+1)-grade(x,z-1))/2;
       const normal=new T.Vector3(-dx,1,-dz).normalize();
       group.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal));
@@ -2096,8 +2377,8 @@ function buildWellingtonLandmarks(options){
     const yaw=T.MathUtils.degToRad(landmark.yaw??0)+(point.yaw||0);
     // Sample the entrance where the bare-earth model dips below the building.
     const dz=options?.landmarkTerrain?landmark.entranceZ??0:0;
-    const terrain=options?.terrain?options.terrain(point.x+Math.sin(yaw)*dz,point.z+Math.cos(yaw)*dz):
-      CITY_API.wellington.terrain(landmark.x,landmark.z);
+    const terrain=landmark.datumY??(options?.terrain?options.terrain(point.x+Math.sin(yaw)*dz,point.z+Math.cos(yaw)*dz):
+      CITY_API.wellington.terrain(landmark.x,landmark.z));
     const geometry=asset((options?.landmarkTerrain?'geo:nz:wellington:':'geo:wellington:')+landmark.n,()=>{
       const parts=[];
       const add=(geo,color,x=0,y=0,z=0)=>{parts.push([geo,color,xform(x,y,z)])};
@@ -2132,8 +2413,10 @@ function buildWellingtonLandmarks(options){
       glazing.position.set(.55,2.24,21.18);
       mesh.add(glazing);
     }
-    if(landmark.lot?.cars&&options.displayModels)
-      wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel,landmark.lot.cars());
+    if(landmark.deckCars)mesh.yardGrade=()=>5.6;
+    const stock=landmark.lot?.cars??landmark.deckCars;
+    if(stock&&options.displayModels)
+      wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel,stock());
     (options?.root??game.stageGroup).add(mesh);
     if(landmark.model===wellingtonCableCar&&options?.toWorld&&options.terrain&&options.root&&
        options.shops?.some(s=>s.model===wellingtonLambtonStation))wellingtonFunicular(options,mesh,material);

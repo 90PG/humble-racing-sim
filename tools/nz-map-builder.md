@@ -99,6 +99,15 @@ $PY tools/nz_map.py inspect --around -41.001504 174.963414 | \
 
 路面盖图需要区分几何穿透和影像平面偏移。先用相同起点切换 `imagery=1` 与 `imagery=0`，比较流式加载中和加载完成后的画面。安装 Playwright 后可在已构建的项目里用 `python3 tests/nz-housing-web.py --imagery --clearance --areas hutt hill eden chch`，检查已加载的道路、岔口和路肩三角形，以及仍可见的远景地形。记录范围为车周 300 米，地面高出路面 1 毫米以上会报错。另用 `--edges` 检查住宅街道路缘及轮胎接触面，桥下地面与桥面有正常高差。
 
+### 手工校正道路的优先级
+
+手工校正的道路几何优先于通用规则，包括后续新增的测绘、地形、桥隧、坡度、路宽和车道拟合规则。惠灵顿机场停车楼是首个实例。
+
+- 在 `061-wellington.js` 的 `wellingtonAirportRoads` 按 OSM way ID 明确登记需要保护的道路。通用导入修正只接收 `decodeCityMap` 中的 `ordinary`。不要用矩形范围锁住邻近道路或其他楼层。
+- 单城和全国地图都从校正后的绝对高程采样。新增通用规则应在 `citySampleSteps` 之前执行，并跳过带 `manualProfile` 的道路。空间索引建立前和生成最终路面前都会恢复校正值。真实连接点共用标高，立体交叉不跨层传播。
+- 渲染、行驶与碰撞共用最终样本。禁止在下游单独重新拟合受保护路面的坐标、结构、宽度或车道数。要改变这些值，修改对应场地的手工补丁并同步检查建筑净空。
+- 更新路网或更改通用规则后运行 `node --test tests/nz-airport-parking.test.mjs`。如道路拆分或编号变化，按新路网核实并更新登记表和交叉点测试。
+
 ### 建筑补丁的室外铺装
 
 惠灵顿手工建筑在 `062-wellington-landmarks.js` 的建筑条目声明

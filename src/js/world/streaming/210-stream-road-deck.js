@@ -346,6 +346,7 @@ function* buildDeckChunk(ctx){
         for(const k of posts){
           const s=S[k],x=s.p.x+s.r.x*((s.w||game.track.width)*.5+.5)*sd,z=s.p.z+s.r.z*((s.w||game.track.width)*.5+.5)*sd,y=s.p.y-(game.track.cityMap?CITY_SHOULDER_DROP:.09);
           if(s.section?.inner===sd&&s.section.shoulder<.75||game.track.roam&&roamMergeOpening(k,x,y,z)){prev=null;continue}
+          if(game.track.parkingDeck?.height(x,z,y)>=y-.3){prev=null;continue}
           const current={x,y,z},check=game.track.nation==='nz'||game.track.cityId==='wellington';
           if(check&&deckRailHitsLane(game.track,current,current,deckTmp)){prev=null;continue}
           setInst(post,pc++,x-x0,y,z-z0,Math.atan2(s.t.x,s.t.z));
@@ -365,7 +366,7 @@ function* buildDeckChunk(ctx){
     for(let k=a+DECK_PIER/2;k<b-DECK_PIER/2;k+=DECK_PIER){
       if(stream.modelPiers?.has(k))continue;
       const s=S[k],w2=game.track.cityMap?cityOuterHalfWidth(s):(s.w||game.track.width)*.5+1.1,top=s.p.y-thickness,gy=groundHeight(s.p.x,s.p.z);
-      if(top-gy<2.2)continue;
+      if(top-gy<2.2||game.track.parkingDeck?.height(s.p.x,s.p.z,s.p.y)>=s.p.y-.3)continue;
       const isRail=game.track.roam&&ROAM_ROADS[s.road]?.scn?.rail;
       const pierRadius=isRail?Math.hypot(.75,.55):1;
       const feet=(isRail?[-.55,.55]:[0,.27,-.27,.54,-.54,.8,-.8])

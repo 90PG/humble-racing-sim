@@ -273,6 +273,12 @@ function* buildTile(ix,iz){
   if(game.track.nation==='nz'){
     buildNzRoadside(t);
     if(typeof nzppObstacles==='function')nzppObstacles(t);
+    const deck=game.track.parkingDeck;
+    if(deck?.near(x0,z0,TILE)){
+      const ctx=t.roadside??={k:Symbol(),obs:[],obKeys:new Set()};
+      for(const o of deck.obstacles)if(o.x>=x0&&o.x<x0+TILE&&o.z>=z0&&o.z<z0+TILE)ctx.obs.push({...o});
+      streamAddObstacles(ctx);
+    }
   }
   return t;
 }
