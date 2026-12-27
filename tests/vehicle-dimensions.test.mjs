@@ -2209,6 +2209,16 @@ test('R53 follows the outer BMW lens seam in plan and tucks the roof under the s
   const span=part=>Math.max(...mesh[part].map(i=>Math.abs(vertex(i)[0])));
   assert.ok(Math.abs(span('roof')-555)<10);
   assert.ok(Math.abs(span('hardtop')-570)<10);
+  // Upper side silhouette from the manual, measured from the axle midpoint.
+  for(const [z,expected] of [[1735,730],[1700,760],[1660,780],[1620,800],
+      [1580,810],[1540,820],[1500,835],[1460,855],[1420,870]]){
+    let height=-Infinity;
+    for(const [i,index] of mesh.paint.entries()){
+      const [,y,a]=vertex(index),[,v,b]=vertex(mesh.paint[i%3===2?i-2:i+1]);
+      if((a>z)!==(b>z))height=Math.max(height,y+(v-y)*(z-a)/(b-a));
+    }
+    assert.ok(Math.abs(height-expected)<20,'R53 bonnet at z='+z+' mm');
+  }
   for(const sign of [-1,1]){
     // MINI owner’s manual, printed p. 141. Sample the projected roof across the car.
     for(const [u,height] of [[0,1416],[300,1410],[450,1385],[520,1360]]){
@@ -2227,7 +2237,7 @@ test('R53 follows the outer BMW lens seam in plan and tucks the roof under the s
         const [x,,z]=vertex(index),[b,,c]=vertex(mesh.head[i%3===2?i-2:i+1]);
         if((x>u*sign)!==(b>u*sign))zs.push(z+(c-z)*(u*sign-x)/(b-x));
       }
-      assert.ok(Math.abs(Math.min(...zs)-rear)<25&&Math.abs(Math.max(...zs)-front)<25,
+      assert.ok(Math.abs(Math.min(...zs)-rear)<18&&Math.abs(Math.max(...zs)-front)<18,
         'R53 lens at x='+u*sign+' mm');
     }
   }
@@ -2517,10 +2527,10 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     // The CL7 lens starts outside the bright grille surround. Trace its own lower corner.
     cl7:     [[[620,387,610,2075,2162],[680,411,802,1771,2122],[700,417,800,1755,2105]],
               [[820,345,791,1968,2294],[850,330,779,2007,2293],[900,310,740,2093,2291]]],
-    // R53 combines the 2003 end views with BMW's side and plan outlines.
+    // R53 checks the lower headlight arc and upper tail corner against the manual.
     // R56 rear corners use the outer lens seam, excluding the hatch cut.
-    r53:     [[[610,540,730,1645,1730],[665,510,750,1580,1700],[765,515,710,1520,1620]],
-              [[650,555,700,1600,1675],[700,555,705,1580,1660],[795,580,700,1565,1630]]],
+    r53:     [[[580,555,685,1690,1725],[610,540,730,1645,1730],[665,510,750,1580,1700],[765,515,710,1520,1620]],
+              [[650,555,700,1600,1675],[700,555,705,1580,1660],[795,580,700,1565,1630],[878,600,680,1565,1605]]],
     r56:     [[[640,535,705,1615,1730],[730,505,750,1510,1685],[808,545,710,1495,1605]],
               [[700,550,740,1557,1638],[795,569,731,1526,1621],[878,590,708,1505,1591]]],
     f56:     [[[665,530,730,1640,1800],[730,510,765,1555,1760],[839,560,720,1510,1640]],

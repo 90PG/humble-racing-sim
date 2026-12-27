@@ -146,10 +146,10 @@ def build(code, profile, parts):
 
     # Cross sections at the front axle, inner valley, and lamp crest.
     # The inboard fold intersects the grille above its chrome rim.
-    sy,sz = choose((.853,.451),(.78,.307),(.797,.34))
-    pitch,sweep = choose((.814,.465),(.724,.66),(.793,.713))
-    peak = choose(.914,.898,.921)
-    low = choose(.864,.856,.881)
+    sy,sz = choose((.808,.451),(.78,.307),(.797,.34))
+    pitch,sweep = choose((.798,.409),(.724,.66),(.793,.713))
+    peak = choose(.869,.898,.921)
+    low = choose(.831,.856,.881)
     ridge_x = choose(.684,.69,.688)
     valley = (choose(.436,.43,.435),low,axle[2])
     # Positions of the two side stations of the outer plane are fixed by
@@ -161,8 +161,8 @@ def build(code, profile, parts):
     # The R53 lamp recess begins above the bumper. The skirt under the
     # lamp slopes down to the separate lower grille parting line.
     seat_y = .552 if first else edge_y
-    turn = choose(.54,.89,1.01)
-    origin_z = foot[2]-choose(-.003,.032,.022)
+    turn = choose(.383,.89,1.01)
+    origin_z = foot[2]-choose(.014,.032,.022)
     def seat(x,y):
         d = pitch*(y-seat_y)+sweep*(min(x,bend)-flat)+turn*max(0,x-bend)
         return x,y,origin_z-d
@@ -171,7 +171,7 @@ def build(code, profile, parts):
 
     cowl_tip = seat(sz,sy)
     brow = seat(bend,peak)
-    inner_brow = seat(*choose((.542,.873),(.537,.837),(.541,.862)))
+    inner_brow = seat(*choose((.542,.840),(.537,.837),(.541,.862)))
     inner_x = choose(.537,.543,.563)
     lens = {p for group,t in faces if group=='head' for p in t}
     relocate = {apron:cowl_tip,crown:brow,
@@ -221,7 +221,7 @@ def build(code, profile, parts):
     # follows the same transverse slope as the door. Solve the intersection
     # of this return, the top of the wing, and the outboard lamp seat.
     taper = choose(.428,.41,.42)
-    level = choose(.826,.828,.822)
+    level = choose(.799,.828,.822)
     shoulder_tip = (waist[0]-(level-waist[1])*taper,level,axle[2])
     def normal(a,b,c):
         return (Vector(b)-Vector(a)).cross(Vector(c)-Vector(a))
@@ -271,7 +271,7 @@ def build(code, profile, parts):
     if first:
         # The R53 grille is almost upright. Behind its top lip the centre
         # of the bonnet has a shorter radius than the headlight seat.
-        cross = (.317,.814,1.757)
+        cross = (.317,.740,1.746)
         foot = relocate[foot]
         zone = {foot,flip(foot),cowl_tip,flip(cowl_tip)}
         faces = [(tag,t) for tag,t in faces if not (tag=='paint' and set(t)<=zone)]
@@ -304,7 +304,7 @@ def build(code, profile, parts):
                                      (choose(-1.106,-1.102,-1.153),.01)]):
         z = profile['roofline'][i+2][0]
         old = next(p for p in upper if p[2]==z)
-        x = choose(.324,.42,.453) - (.025 if i==1 else 0)
+        x = choose(.405,.42,.453) - (.025 if i==1 else 0)
         point = (x,deck-drop,new_z)
         remap[old],remap[flip(old)] = point,flip(point)
         profile['roofline'][i+2] = [new_z,round(deck-drop,3)]
@@ -426,7 +426,7 @@ def build(code, profile, parts):
         band('grille',end,[(282,267,411),(407,283,411),(457,339,404)],8)
 
     # Low, forward-facing bonnet intake. Taper both cheeks down to the hood.
-    w,z,rise,run = choose((.215,1.504,.052,.294),(.207,1.664,.044,.293),(.188,1.634,.044,.245))
+    w,z,rise,run = choose((.215,1.504,.048,.294),(.207,1.664,.044,.293),(.188,1.634,.044,.245))
     z1,y1 = valley[2],low
     y2,d = (cross[1],nose['z']-cross[2]) if first else (sy,nose['z']-cowl_tip[2])
     def hood(z):
@@ -539,11 +539,11 @@ def build(code, profile, parts):
         if y>1.20 and tag in ('glass','roof','frame','hardtop'):
             if first and w>.55:
                 w -= .054 if w>.62 else .046
-                y -= .025
+                y -= (.032 if z>0 else .04) if y>1.36 else .025
             if w==0 and z>.4:
-                y=choose(1.315,1.321,1.322)
+                y=choose(1.332,1.321,1.322)
             if w==0 and z< -1.17:
-                y=choose(1.315,1.322,1.327)
+                y=choose(1.321,1.322,1.327)
         return (math.copysign(w,x),y,z)
 
     faces = [(tag,tuple(sculpt(tag,p) for p in t)) for tag,t in faces]
@@ -562,7 +562,7 @@ def build(code, profile, parts):
         x,y,z = corner
         x -= (Vector(corner)-Vector(apex)).dot(side_plane)/side_plane.x
         roof_map[corner] = (x,y,z)
-        z = choose(.408,.402,.387) if sign>0 else choose(-1.252,-1.25,-1.315)
+        z = choose(.401,.402,.387) if sign>0 else choose(-1.252,-1.25,-1.315)
         roof_map[mid] = (mid[0],height(peak,end_point,roof_map[corner],mid[0],z),z)
     roof_map.update({flip(p):flip(q) for p,q in list(roof_map.items())})
     faces = [(g,tuple(roof_map.get(p,p) for p in t)) for g,t in faces]
@@ -580,7 +580,7 @@ def build(code, profile, parts):
     side_width = body[3][1]-choose(.015,.022,.0135)
     door_pitch = .066
     def door(t):
-        return all(y<=belt and -1.45<z<1.50 and x>.75 for x,y,z in t)
+        return all(y<=belt and -1.45<z<(1.53 if first else 1.50) and x>.75 for x,y,z in t)
     pieces = [t for tag,t in faces if tag=='paint' and door(t)]
     boundary = {(a,b) for t in pieces for a,b in zip(t,t[1:]+t[:1])}
     loop = {a:b for a,b in boundary if (b,a) not in boundary}
@@ -748,6 +748,9 @@ def build(code, profile, parts):
                         x=choose(.717,.696,0)
                     if y==waist_y and x>old_half:
                         x=choose(.809,.771,0)
+                    # Round the bottom corner independently of the tall inner edge.
+                    if first and (x,y)==(.603,.645):
+                        x=.571
                     relocate[q]=(x,y,lamp_plane(x,y))
 
             coords = [Vector((*relocate.get(q,q)[:2],0)) for q in points]
@@ -827,9 +830,9 @@ def build(code, profile, parts):
         profile["sideGlass"][1:3] = [[.314,1.31],[-1.19,1.316]]
         profile["cabin"][1][1] = .553
         profile["cabin"][1][4] = .536
-        profile["cabin"][1][5] -= .025
-        for i in (1,-2):
-            profile["roofline"][i][1] = round(profile["roofline"][i][1]-.025,3)
+        profile["cabin"][1][5] -= .040
+        for i,drop in ((1,.032),(-2,.040)):
+            profile["roofline"][i][1] = round(profile["roofline"][i][1]-drop,3)
     record = {key:profile[key] for key in ('sill','body','cabin','roofline','sideGlass')}
     record['mesh'] = result
     print(code,len(polys),Counter(groups))
