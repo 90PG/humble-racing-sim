@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
+import {overlaps} from './wellington-overlaps.mjs';
 import proj4 from 'proj4';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
@@ -28,6 +29,18 @@ function hits(rows,point){
 
 const root=new T.Group();
 build({root,shops,campus:true,terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
+if(process.argv.includes('--overlaps')){
+  const meshes=Object.values(groups).flat().map(({n})=>{
+    const mesh=root.getObjectByName(n);
+    assert(mesh?.geometry,'Missing geometry for '+n);
+    return mesh;
+  });
+  const rows=overlaps(meshes);
+  console.log(meshes.length,'models,',rows.length,'projected overlaps for review');
+  console.table(rows);
+}else inventory();
+
+function inventory(){
 const names=new Set(),owners=new Map(),records=[],issues=[];
 const features=['datumY','signs','pavement','lot','bed','parkingContact'];
 for(const [group,marks] of Object.entries(groups)){
@@ -73,4 +86,5 @@ if(detail){
   const report=process.argv.includes('--list')?new console.Console(process.stderr):console;
   report.log('Detail centres with exactly one match:',owners.size-issues.length,'/',owners.size);
   if(issues.length)report.table(issues);
+}
 }
