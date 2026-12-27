@@ -335,6 +335,8 @@ export default {
   'photo.free':'自由镜头',
   'photo.reset':'重置',
   'photo.grid':'网格',
+  'photo.menu.hide':'收起菜单',
+  'photo.menu.show':'展开菜单',
   'photo.hide':'隐藏界面',
   'photo.exit':'退出',
   'photo.save':'保存照片',

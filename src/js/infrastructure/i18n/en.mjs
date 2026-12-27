@@ -334,6 +334,8 @@ export default {
   'photo.free':'Free camera',
   'photo.reset':'Reset',
   'photo.grid':'Grid',
+  'photo.menu.hide':'Hide menu',
+  'photo.menu.show':'Show menu',
   'photo.hide':'Hide UI',
   'photo.exit':'Exit',
   'photo.save':'Save PNG',

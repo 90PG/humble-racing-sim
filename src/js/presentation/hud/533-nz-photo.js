@@ -3,7 +3,7 @@
 function nzPhotoMode(){
   const el=id=>$('photo-'+id),dialog=$('nz-photo'),view=el('view'),frame=el('frame');
   const buttons=dialog.querySelectorAll('[data-shot]'),keys=new Set(),pointers=new Map();
-  const captions=['grid','hide','save','exit','reset'].map(id=>el(id).querySelector('kbd'));
+  const captions=['grid','hide','save','exit','reset','menu'].map(id=>el(id).querySelector('kbd'));
   const keyboard=captions.map(k=>k.textContent);
   let captionDevice=null;
   const ranges={focal:' mm',ev:' EV',roll:'°',blur:'%'};
@@ -128,6 +128,7 @@ function nzPhotoMode(){
       lens=nzPhotoLens();
       el('hint').textContent=t(isTouch?'photo.touch':'photo.help');
       dialog.classList.remove('clean','expanded');
+      setMenuCollapsed(false);
       el('expand').setAttribute('aria-expanded','false');
       document.body.classList.add('photographing');
       dialog.showModal();
@@ -192,6 +193,19 @@ function nzPhotoMode(){
     view.focus();
     status(hidden?t('photo.reveal'):'');
   }
+  function setMenuCollapsed(collapsed){
+    dialog.classList.toggle('menu-collapsed',collapsed);
+    const button=el('menu'),label=button.querySelector('span');
+    const key=collapsed?'photo.menu.show':'photo.menu.hide';
+    label.dataset.i18n=key;
+    label.textContent=t(key);
+    button.setAttribute('aria-expanded',String(!collapsed));
+    if(collapsed&&el('dock').contains(document.activeElement))view.focus();
+  }
+  function toggleMenu(){
+    if(dialog.classList.contains('clean'))clean();
+    setMenuCollapsed(!dialog.classList.contains('menu-collapsed'));
+  }
   function toggleGrid(){
     el('grid').setAttribute('aria-pressed',String(frame.classList.toggle('grid')));
   }
@@ -206,13 +220,14 @@ function nzPhotoMode(){
   el('grid').onclick=toggleGrid;
   el('reset').onclick=reset;
   el('hide').onclick=clean;
+  el('menu').onclick=toggleMenu;
   el('open').onclick=open;
   el('expand').onclick=()=>el('expand').setAttribute('aria-expanded',String(dialog.classList.toggle('expanded')));
   dialog.oncancel=e=>{e.preventDefault();close()};
   dialog.onkeydown=e=>{
     e.stopPropagation();
     if(e.ctrlKey||e.altKey||e.metaKey)return;
-    const action={KeyF:close,Escape:close,KeyH:clean,KeyG:toggleGrid,KeyR:reset,Space:save}[e.code];
+    const action={KeyF:close,Escape:close,KeyH:clean,KeyM:toggleMenu,KeyG:toggleGrid,KeyR:reset,Space:save}[e.code];
     if(action){
       if(e.code==='Space'&&e.target.closest('button,select')&&e.target.matches(':focus-visible'))return;
       e.preventDefault();
@@ -287,7 +302,7 @@ function nzPhotoMode(){
     const device=input.usingPad?pad.id:'keyboard';
     if(device!==captionDevice){
       const k=homeConfirmKeys();
-      const names=input.usingPad?[padName(2),padName(3),k.confirm,k.back,padName(11)]:keyboard;
+      const names=input.usingPad?[padName(2),padName(3),k.confirm,k.back,padName(11),padName(8)]:keyboard;
       captions.forEach((key,i)=>key.textContent=names[i]);
       captionDevice=device;
     }
@@ -298,6 +313,7 @@ function nzPhotoMode(){
     if(input.consumeUI('confirm'))save();
     if(input.consumeUI('spec'))toggleGrid();
     if(input.consumeUI('customize'))clean();
+    if(input.consumeUI('view'))toggleMenu();
     if(input.consumeUI('rs'))reset();
     if(input.consumeUI('ls'))focusAt({x:innerWidth/2,y:innerHeight/2});
     const step=+input.consumeUI('nextTab')-input.consumeUI('previousTab');
@@ -330,6 +346,7 @@ function nzPhotoMode(){
     const button=i=>pad.buttons[i]>.5;
     for(const [index,dir] of ['up','down','left','right'].entries()){
       if(!input.consumeUI(dir)||!button(12+index))continue;
+      if(dialog.classList.contains('menu-collapsed'))continue;
       dialog.classList.add('expanded');el('expand').setAttribute('aria-expanded','true');
       const idx=Math.max(0,options.indexOf(document.activeElement));
       options[(idx+(index===0?-1:index===1?1:0)+options.length)%options.length].focus();

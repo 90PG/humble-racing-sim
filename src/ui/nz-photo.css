@@ -6,6 +6,7 @@ body.photographing #ui { opacity: 0; }
 }
 #nz-photo::backdrop { background: transparent; }
 #nz-photo [hidden], #nz-photo.clean :is(.photo-top,.photo-dock,.photo-pad,#photo-reticle) { display: none; }
+#nz-photo.menu-collapsed .photo-dock { display: none; }
 #photo-view { position: absolute; inset: 0; outline: none; cursor: grab; touch-action: none; }
 #photo-view:active { cursor: grabbing; }
 #photo-view > * { pointer-events: none; position: absolute; }
@@ -47,6 +48,7 @@ body.photographing #ui { opacity: 0; }
 @media (pointer: coarse), (max-width: 900px), (max-height: 560px) {
   #nz-photo { font-size: 12px; }
   #nz-photo kbd { display: none; }
+  body.using-pad #nz-photo #photo-menu kbd { display: inline; }
   #nz-photo :is(button,select) { padding: 5px 8px; min-height: 34px; }
   #photo-name { font-size: 13px; padding: 6px 10px; }
   .photo-top { top: calc(8px + var(--sat)); }
