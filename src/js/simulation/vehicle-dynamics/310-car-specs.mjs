@@ -38,7 +38,7 @@ export function createPowertrain(context){
   applyPaintCatalog(CAR_SPECS);
 
   // —— 轮胎配方（通用物理的一部分：抓地只按"路面 μ × 配方因子"算，不存在每车一张的抓地表）——
-  // 0–4 是车库可装的替换配方；5–12 是原厂装车胎的品类（真实轮胎类型，多台车共享同一张表）。
+  // 0–4 是车库可装的替换配方；5–13 是原厂装车胎的品类（真实轮胎类型，多台车共享同一张表）。
   // 车型轮组文件的 compound 指向原厂胎配方；-1/缺省 = 按车型原厂配胎。mul：未列出路面的抓地倍率；
   // grip：按路面覆盖。C/W：工作窗口中心/全宽（°C）；cold/hot：窗口外冷侧/过热侧下限；
   // heat：生热倍率；wear：磨耗倍率（settings.wear 开启时生效）。
@@ -57,6 +57,7 @@ export function createPowertrain(context){
     {name:'全地形',proto:'百路驰 KO2（全地形 AT 口径）',mul:.82,grip:{tarmac:.85,wet:1.08,gravel:1.25,snow:1.38,mud:1.45,ice:1.25,grass:1.22},C:68,W:34,cold:.94,hot:.92,heat:.95,wear:.85},
     {name:'冬季性能',proto:'普利司通 Blizzak LM005（冬季性能）',mul:.96,grip:{tarmac:.98,wet:1.03,gravel:1.16,snow:1.20,mud:1.24,ice:1.19,grass:1.13},C:48,W:34,cold:.96,hot:.94,heat:.9,wear:.9},
     {name:'拉力（碎石/雪）',proto:'WRC 拉力胎（碎石/雪配比口径）',mul:.88,grip:{tarmac:.92,wet:1.06,gravel:1.22,snow:1.35,mud:1.40,ice:1.30,grass:1.18},C:62,W:36,cold:.94,hot:.92,heat:1,wear:.85},
+    {name:'耐力赛光头胎',proto:'Dunlop 勒芒干地光头胎',mul:1.34,grip:{tarmac:1.24,wet:.87,gravel:.54,snow:.37,mud:.39,ice:.36,grass:.51},C:94,W:28,cold:.82,hot:.84,heat:1.15,wear:1.45},
   ];
 
 

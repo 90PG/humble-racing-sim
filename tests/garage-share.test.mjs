@@ -30,6 +30,21 @@ test('every model round-trips by stable wheel sizes, without unrelated player da
   }
 });
 
+test('787B livery and slicks survive a garage share and a save reload',()=>{
+  const {send,receive,sim}=garage(),id='787b';
+  const file=send(id);
+  assert.equal(file.setup.tire,'oem');
+  file.paint.paint=sim.CAR_SPECS[id].paintOptions.find(p=>p.id==='white-blue').hex;
+  file.setup.tire='slick';
+  const {candidate,warnings}=receive(file);
+  assert.deepEqual(warnings,[]);
+  const restored=resolveSettings(JSON.parse(JSON.stringify(candidate)),{stageCount:1});
+  const copy=exportGarage(restored,sim,id);
+  assert.equal(copy.paint.paint,'#f5f7f5');
+  assert.equal(copy.setup.tire,'slick');
+  assert.equal(copy.setup.wheels,'300-640 R18 | 355-710 R18');
+});
+
 test('preview does not mutate the garage and approved changes survive save migration',()=>{
   const {send,receive,settings,sim}=garage();
   const before=structuredClone(settings),data=send('nd');

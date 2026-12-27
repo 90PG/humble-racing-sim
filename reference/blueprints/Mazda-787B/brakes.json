@@ -1,0 +1,11 @@
+{
+  "id": "787b",
+  "front": {"sources": "SP", "diameter": 355, "thickness": 32, "surface": "ceramic", "pistons": 4, "brand": "Brembo", "bores": null},
+  "rear": {"sources": "SP", "diameter": 355, "thickness": 30, "surface": "ceramic", "pistons": 4, "brand": "Brembo", "bores": null},
+  "note": "Brembo 四活塞、通风碳盘。游戏用高温制动模型近似碳碳盘，盘径与厚度为估计。",
+  "references": [
+    "https://www.mazda.com/ja/experience/mspr/motorsports/lemans/mazda787b/",
+    "https://www.jahfa.jp/wp/wp-content/uploads/2024/01/2023_mazda787B.pdf",
+    "https://24h-en-piste.com/en/AfficherDetails.php?Annee=1991&Numero=55&Type=Course"
+  ]
+}

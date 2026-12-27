@@ -37,7 +37,7 @@ test('steering records preserve provenance and load independently for every car 
       for(const key of ['mechanicalTrailMm','pneumaticTrailMm','turns','ratio','yawKgM2',
         'frontNPerRad','rearNPerRad','shaftDampingNms','lockDeg'])
         assert.ok(Number.isFinite(rack[key])&&rack[key]>0,id+' '+key);
-      assert.ok(['EPS','HPS','EHPS','hydrostatic'].includes(rack.assist),id);
+      assert.ok(['EPS','HPS','EHPS','hydrostatic','manual'].includes(rack.assist),id);
       assert.equal(Boolean(rack.edgeRatio),Boolean(rack.variable),id);
     }
   }

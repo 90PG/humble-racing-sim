@@ -157,6 +157,7 @@ const MODULES = [
   'src/js/world/150-world.js',         // 大型建筑占地的地面高度范围
   'src/js/world/streaming/200-stream-core.js',    // 地形瓦片尺寸
   'src/js/world/streaming/232-stream-backdrop.js',// 城市远景瓦片覆盖
+  'src/js/presentation/hud/539-menu-controls.js',
   'src/js/presentation/hud/545-garage.js',         // setup 链（applySetup：避震硬件×细调×四轮定位；SPEC_BASE 出厂快照的消费者）
   'src/js/application/driver/400-ai-mode.js',        // demo / tireGrip / tireShape / tireStiffness
   'src/js/application/race/415-school.js',         // 驾驶课程（lessonMedal/lessonMetricValue 纯函数回归）

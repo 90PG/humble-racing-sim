@@ -1,0 +1,114 @@
+{
+  "id": "787b",
+  "prototype": "马自达 787B（1991 勒芒，R26B 四转子，700 PS）",
+  "catalog": {"group": "race", "make": "mazda", "body": "prototype", "engine": "na"},
+  "zh": {
+    "name": "马自达 787B（1991）",
+    "tag": "马自达 787B（1991）",
+    "aliases": "787 B R26B 四转子 转子引擎 5MT 勒芒 24小时 耐力赛 C组 原型赛车 Group C Le Mans"
+  },
+  "en": {
+    "name": "Mazda 787B (1991)",
+    "tag": "Mazda 787B (1991)",
+    "aliases": "787 B R26B four rotor quad rotor rotary Wankel 5MT Le Mans 24h Group C sports prototype"
+  },
+  "spec": {
+    "name": "马自达 787B（1991）",
+    "tag": "马自达 787B（1991）",
+    "rotors": 4,
+    "drive": "rwd",
+    "caliperColor": 4145475,
+    "rideLift": 0,
+    "wheelbase": 2.662,
+    "bodyLength": 4.782,
+    "mass": 830,
+    "brakeForce": 17800,
+    "brakeFade": {"on": 720, "floor": 0.93, "capJ": 13800},
+    "cgHeight": 0.305,
+    "wdF": 0.43,
+    "bal": 0.03,
+    "tw": 1.519,
+    "axleTracks": [1.534, 1.504],
+    "rollF": 0.46,
+    "diff": {"rear": {"preload": 125, "lock": 0.42, "coast": 0.2}},
+    "maxRpm": 9200,
+    "redline": 9000,
+    "shiftUp": 8940,
+    "shiftDn": 4200,
+    "idleRpm": 1800,
+    "launchRpm": 4800,
+    "pedalRate": 16,
+    "shiftTime": 0.13,
+    "gears": [2.3, 1.78, 1.42, 1.16, 0.97],
+    "final": 3.67,
+    "reverseRatio": 12.11,
+    "torqueCurve": [
+      [1800, 207],
+      [2600, 310],
+      [3400, 387],
+      [4000, 425],
+      [5000, 479],
+      [5500, 495],
+      [6000, 576],
+      [6500, 608],
+      [7000, 603],
+      [8000, 582],
+      [8500, 571],
+      [9000, 546.43],
+      [9200, 517]
+    ],
+    "topSpeed": 94.4,
+    "speedLimiter": false,
+    "aeroDownforce": 0.00138,
+    "aeroDrag": 0.00042,
+    "suspK": 128000,
+    "suspD": 5300,
+    "travel": 0.08
+  },
+  "paint": {
+    "source": "https://www.mazda.com/ja/experience/mspr/motorsports/lemans/mazda787b/",
+    "options": [
+      {"id": "orange-green", "name": {"zh": "橙绿", "en": "Orange & green"}, "hex": "#ff5715", "accent": "#009448", "press": true},
+      {"id": "white-blue", "name": {"zh": "白蓝", "en": "White & blue"}, "hex": "#f5f7f5", "accent": "#0852bb", "press": false}
+    ]
+  },
+  "instruments": {"layout": "rotary", "tach": 10, "accent": "#ff7941", "needle": "#ff4b25"},
+  "sound": {
+    "bus": 0.5,
+    "drive": 2.8,
+    "jitter": 0.18,
+    "banks": [[[0, 180, 360, 540], 1, 0], [[90, 270, 450, 630], 1, 0]],
+    "body": 292,
+    "bodyGain": [2.45, 0.8],
+    "resonance": 1180,
+    "resonanceGain": 3.1,
+    "mechanical": 0.012,
+    "muffleScale": 0.4,
+    "exhaust": {
+      "bank": 0.65,
+      "bankB": 0.65,
+      "collector": 0.56,
+      "refl": 0.32,
+      "damp": 0.36,
+      "muffler": [0.15, 0.12, 0.08],
+      "tailpipes": [0.34, 0.34],
+      "crossoverMix": 0.82,
+      "pipeMix": 0.72
+    },
+    "gas": 1.18,
+    "inertia": 0.16,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 2.616, "placement": "mid", "geometry": {"compression": 10, "intakeLength": 0.34}},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": -985, "y": 210, "depth": 769, "rx": 59, "ry": 50, "style": "side"}
+    ]
+  },
+  "traffic": {"value": 24000, "rankBands": [[null, 0]]},
+  "notes": {
+    "spec": ["1991 勒芒规格。输出和扭矩峰值按马自达 R26B 开发论文，齿比、空气动力及底盘参数为模拟值。"],
+    "sound": ["R26B. Four rotors, one ignition per 90 degrees of eccentric shaft rotation. Both acoustic paths end in the same right-side outlet."]
+  }
+}

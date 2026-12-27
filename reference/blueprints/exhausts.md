@@ -14,6 +14,8 @@
 
 [R33 与 R34](skyline_coupe.py)在 Blender 中直接将左侧双管连到后围。按后视图估算，两车管口中心距地分别为 287、307 mm，外径均约 80 mm。金属翻边与深 109 mm 的内壁共用顶点，无需再切割。
 
+[787B](Mazda-787B/docs/body.py) 的单管从右侧裙排出。八边形隔热板包围开口，管口中心距地 210 mm，内壁向车内延伸 87 mm。原车壳已留孔，跳过通用后围切割。
+
 ## 更新开孔
 
 修改车壳三角面、尾管位置或尺寸后，在项目根目录执行 `python3 reference/blueprints/exhausts/cut.py`。需要 Node 22.15 以上、Shapely 2.1 以上和 GEOS 3.10 以上。[源面提取脚本](exhausts/source.mjs)跳过已有开孔数据，读取原始面。[切割脚本](exhausts/cut.py)对每个受影响的三角面做差集和约束三角剖分，将折线交点和切割后的索引写入各车型目录内的 `exhaust-cuts*.json`，同步生成文件索引 [exhaust-cuts.mjs](../../src/js/simulation/vehicle-dynamics/exhaust-cuts.mjs)。游戏装配时复用已有顶点，保留其余面的位置与材质。执行 `node --test tests/vehicle-dimensions.test.mjs` 检查接缝、口沿和管腔深度。
@@ -25,6 +27,7 @@
 车型 | 游戏编号 | 布局 | 车身三角面
 ---|---|---|---:
 马自达 RX-8 Type S（SE3P，2003） | `rx8` | 双边双出 | 752
+马自达 787B（1991） | `787b` | [右侧单出](Mazda-787B/checks/model-details.png) | 1678
 丰田 Crown Athlete G Package（GRS184，2005） | `grs184` | 双边双出 | 735
 丰田 Crown Majesta C-type（UZS186，2004） | `majesta04` | 双边双出 | 703
 丰田 GR Yaris Circuit Pack（2020） | `gryaris` | 双边双出 | 744

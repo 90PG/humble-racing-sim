@@ -89,6 +89,7 @@ import nd12r from '../../../../reference/blueprints/Mazda-MX-5-ND3-12R/steering.
 import nd320 from '../../../../reference/blueprints/Mazda-MX-5-ND3-2.0/steering.json' with {type:'json'};
 import nd3rf from '../../../../reference/blueprints/Mazda-MX-5-ND3-RF/steering.json' with {type:'json'};
 import rx8 from '../../../../reference/blueprints/Mazda-RX-8-SE3P/steering.json' with {type:'json'};
+import mazda787b from '../../../../reference/blueprints/Mazda-787B/steering.json' with {type:'json'};
 import campervan from '../../../../reference/blueprints/Mercedes-Benz-Sprinter-W906/steering.json' with {type:'json'};
 import saloon03 from '../../../../reference/blueprints/Mercedes-Benz-W211-E55-AMG/steering.json' with {type:'json'};
 import evo3 from '../../../../reference/blueprints/Mitsubishi-Lancer-Evo-III/steering.json' with {type:'json'};
@@ -215,6 +216,7 @@ export const steeringRecords={
   nd320,
   nd3rf,
   rx8,
+  '787b':mazda787b,
   campervan,
   saloon03,
   evo3,

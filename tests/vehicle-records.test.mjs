@@ -33,6 +33,15 @@ test('each active vehicle reads its own configuration, wheels and brakes from on
   assert.deepEqual([...ids].sort(),[...CAR_ORDER].sort());
 });
 
+test('R26B has four pulses per shaft revolution and a finite delay for each sound path',()=>{
+  const {sound,exhaust}=vehicles['787b'];
+  const pulses=sound.banks.flatMap(([angles])=>angles).sort((a,b)=>a-b);
+  assert.deepEqual(pulses,[0,90,180,270,360,450,540,630]);
+  assert.equal(exhaust.tips.length,1);
+  assert.equal(sound.exhaust.tailpipes.length,sound.banks.length);
+  assert.ok(sound.exhaust.tailpipes.every(length=>Number.isFinite(length)&&length>0));
+});
+
 test('simulation changes cannot overwrite factory gears or torque curves',()=>{
   const a=createPowertrain().CAR_SPECS.e90;
   a.gears[0]=0;

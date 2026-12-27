@@ -5,6 +5,7 @@
 import mx5 from './car-shapes/mx5.mjs';
 import porsche_cayman from './car-shapes/porsche-cayman.mjs';
 import rx8 from './car-shapes/rx8.mjs';
+import mazda787b from './car-shapes/mazda787b.mjs';
 import toyota_crown from './car-shapes/toyota-crown.mjs';
 import toyota_supra from './car-shapes/toyota-supra.mjs';
 import toyota_chaser from './car-shapes/toyota-chaser.mjs';
@@ -40,7 +41,7 @@ import {rearWingFits} from './rear-wings.mjs';
 import {fitExhausts} from './exhausts.mjs';
 
 const CAR_SHAPES={
-...mx5,...rx8,...toyota_crown,...toyota_supra,...toyota_chaser,...toyota_corolla,...toyota_rav4,...toyota_land_cruiser,...toyota_yaris,...toyota_hilux,...toyota_hiace_van,...toyota_prius,...honda,...honda_fit,...honda_s2000,...bmw,...nissan,...suzuki_swift,...mitsubishi,...dodge_viper,...ferrari,...porsche_cayman,...porsche_taycan,...ford_focus,...ford_bronco,...mini,...chevrolet_corvette,...audi_sq7,...audi_a3,...vw_golf7,...subaru_va,...toyota86,...commercial,...two_wheelers,
+...mx5,...rx8,...mazda787b,...toyota_crown,...toyota_supra,...toyota_chaser,...toyota_corolla,...toyota_rav4,...toyota_land_cruiser,...toyota_yaris,...toyota_hilux,...toyota_hiace_van,...toyota_prius,...honda,...honda_fit,...honda_s2000,...bmw,...nissan,...suzuki_swift,...mitsubishi,...dodge_viper,...ferrari,...porsche_cayman,...porsche_taycan,...ford_focus,...ford_bronco,...mini,...chevrolet_corvette,...audi_sq7,...audi_a3,...vw_golf7,...subaru_va,...toyota86,...commercial,...two_wheelers,
 };
 for(const [type,fit] of Object.entries(rearWingFits))CAR_SHAPES[type].wingFit=fit;
 fitExhausts(CAR_SHAPES);

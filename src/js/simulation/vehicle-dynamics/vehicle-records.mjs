@@ -294,8 +294,11 @@ import cayman987_vehicle from '../../../../reference/blueprints/Porsche-Cayman-S
 import cayman987_brakes from '../../../../reference/blueprints/Porsche-Cayman-S-987/brakes.json' with {type:'json'};
 import cayman987_wheels from '../../../../reference/blueprints/Porsche-Cayman-S-987/wheels.json' with {type:'json'};
 import rx8_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P/vehicle.json' with {type:'json'};
+import mazda787b_vehicle from '../../../../reference/blueprints/Mazda-787B/vehicle.json' with {type:'json'};
 import rx8_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P/brakes.json' with {type:'json'};
+import mazda787b_brakes from '../../../../reference/blueprints/Mazda-787B/brakes.json' with {type:'json'};
 import rx8_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P/wheels.json' with {type:'json'};
+import mazda787b_wheels from '../../../../reference/blueprints/Mazda-787B/wheels.json' with {type:'json'};
 import hybrid12_vehicle from '../../../../reference/blueprints/Toyota-Aqua/vehicle.json' with {type:'json'};
 import hybrid12_brakes from '../../../../reference/blueprints/Toyota-Aqua/brakes.json' with {type:'json'};
 import hybrid12_wheels from '../../../../reference/blueprints/Toyota-Aqua/wheels.json' with {type:'json'};
@@ -506,6 +509,7 @@ for(const [record,brakes,wheels] of [
   [cayman98727_vehicle,cayman98727_brakes,cayman98727_wheels],
   [cayman987_vehicle,cayman987_brakes,cayman987_wheels],
   [rx8_vehicle,rx8_brakes,rx8_wheels],
+  [mazda787b_vehicle,mazda787b_brakes,mazda787b_wheels],
   [hybrid12_vehicle,hybrid12_brakes,hybrid12_wheels],
   [nhw20_vehicle,nhw20_brakes,nhw20_wheels],
   [liftback10_vehicle,liftback10_brakes,liftback10_wheels],

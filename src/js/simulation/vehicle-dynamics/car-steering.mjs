@@ -62,7 +62,7 @@ export function freeRack(rack,angle,target,speed,moment,dt){
   const travel=clamp(Math.abs(angle)/rack.lockRad,0,1);
   const ratio=lerp(rack.ratio,rack.edgeRatio??rack.ratio,travel);
   const damping=rack.shaftDampingNms*ratio*ratio;
-  const feedback={HPS:.165,EHPS:.15,EPS:.13,hydrostatic:.025}[rack.assist];
+  const feedback={HPS:.165,EHPS:.15,EPS:.13,hydrostatic:.025,manual:1}[rack.assist];
   const spring=(1.55+rolling*.55)*Math.max(.7*damping,rack.ratio*rack.ratio*.575);
   const torque=moment*feedback*smooth(speed/5)*(.6+.4*rolling);
   // Do not let a residual tyre force create a large opposite steering input.

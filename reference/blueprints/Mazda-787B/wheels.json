@@ -1,0 +1,14 @@
+{
+  "id": "787b",
+  "front": {"widthMm": 300, "sectionWidthMm": 340, "aspect": null, "rimIn": 18, "rimWidthIn": 12, "diameterM": 0.64, "marking": "300-640 R18"},
+  "rear": {"widthMm": 355, "sectionWidthMm": 410, "aspect": null, "rimIn": 18, "rimWidthIn": 14.75, "diameterM": 0.71, "marking": "355-710 R18"},
+  "compound": 13,
+  "rollingRadiusM": 0.355,
+  "replacements": [],
+  "faces": {
+    "A": {"count": 5, "sections": [[0.205, 0, 0.138], [0.344, 0, 0.112], [0.724, 0, 0.087], [0.925, 0, 0.154]], "hub": 0.28, "lip": 0.108, "dish": 0.155, "ridge": 0.28, "bolts": 24, "frontCover": true, "lugs": 1, "hex": true, "cap": 0.212},
+    "B": {"count": 6, "sections": [[0.221, 0, 0.115], [0.49, 0, 0.074], [0.768, 0, 0.068], [0.945, 0, 0.108]], "lip": 0.089, "hub": 0.286, "dish": 0.11, "color": 14080445, "lugs": 1, "hex": true, "cap": 0.212},
+    "C": {"count": 12, "sections": [[0.23, 0, 0.06], [0.411, 0.024, 0.044], [0.815, 0.056, 0.034], [0.937, 0.089, 0.058]], "lip": 0.087, "hub": 0.255, "dish": 0.139, "color": 12159809, "lugs": 1, "hex": true, "cap": 0.212},
+    "D": {"count": 8, "sections": [[0.238, 0, 0.103], [0.45, 0, 0.084], [0.77, 0, 0.06], [0.936, 0, 0.091]], "lip": 0.1, "hub": 0.272, "dish": 0.158, "color": 6579822, "lugs": 1, "hex": true, "cap": 0.212}
+  }
+}

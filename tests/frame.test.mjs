@@ -22,13 +22,13 @@ test('animation and timer callbacks can win in either order, once per frame',()=
   }
 });
 
-function loop(){
+function loop(sceneIdle){
   const steps=[],errors=[],frames=[];
   const log=name=>()=>steps.push(name);
   const scene={};
   for(const name of ['weather','props','visual','particles','camera','audio','hud','shadow','render'])scene[name]=log(name);
   const services={
-    scene,now:0,input:{update:log('input'),end:log('end')},shortcuts:log('keys'),
+    scene,sceneIdle,now:0,input:{update:log('input'),end:log('end')},shortcuts:log('keys'),
     race:{state:'racing',update:dt=>steps.push(dt)},
     roadHostClock:()=>services.hostClock,
     meter:{time:(_,fn)=>fn(),tick(){}},
@@ -40,6 +40,21 @@ function loop(){
   createFrameLoop(services)();
   return {services,steps,errors,frames,tick:now=>frames.shift()(now)};
 }
+
+test('garage audio advances while the hidden track stays unrendered',()=>{
+  const {services,steps,errors,tick}=loop(()=>true);
+  services.race.state='title';
+  services.scene.audio=(_,driving)=>steps.push(driving?'driving':'preview');
+  tick(20);
+  tick(40);
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(steps.filter(s=>['preview','driving','particles','hud','shadow','render'].includes(s)),
+    ['preview','preview']);
+  services.race.state='paused';
+  steps.length=0;
+  tick(60);
+  assert.deepEqual(steps,['input','keys','stream 14','end']);
+});
 
 test('road host preserves fixed steps after a brief frame stall without running a large frame',()=>{
   const {services,tick,steps}=loop();

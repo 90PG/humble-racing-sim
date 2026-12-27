@@ -2,6 +2,7 @@
 // 页面态经 deps 注入：game/settings/着色与规格直传；晚定义或可变的全局（demo、trafficAvailable、
 // cameraMode、cameraSnap）由 320-car-object.js 薄壳以惰性 getter 提供，测试直接传桩。
 // T 经 three-context 注入；壳体/车轮/细节构建来自 car-body 与 mountain-bike-mesh。
+import {apply787BPaint} from './mazda787b-paint.mjs';
 import {refitND} from './nd-equipment.mjs';
 import {T} from "./three-context.mjs";
 import {lerp,clamp,damp,smooth} from "../../simulation/math.mjs";
@@ -88,6 +89,7 @@ function makeCar(initialType,lite=false){
     body.add(shell);
     root.add(wheelsGroup);
     const paint=matte(spec.paintColor);
+    if(type==='787b')apply787BPaint(T,paint,spec.paintOptions);
     const roofColor=shape.roofColor??spec.accentColor;
     // 车顶永远独立材质（默认同色、外观不变）：车库改色时车漆/车顶要能分开调，此前 5 车 roof===paint 共享一个实例
     const roof=matte(roofColor??spec.paintColor);

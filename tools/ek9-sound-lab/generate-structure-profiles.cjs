@@ -90,7 +90,7 @@ for(const [id,item] of Object.entries(catalog.engines)){
   if(id==='CFMOTO-449')add('cf');
   if(id==='EJ207')add('ej');
   if(id==='FA20'||id==='FA24')add('fa');
-  if(rotary)add('rotary');
+  if(id==='13B-MSP')add('rotary');
   if(id==='BCS-1.3-diesel'){add('bcs');p.aspiration='natural';delete p.boostBar;p.dieselInjection='mechanical';p.camshaft='ohv';}
   if(id==='N54B30'){p.boreMm=84;p.displacementCc=2979;}
   if(id==='S58B30'){p.boreMm=84;p.displacementCc=2993;}
@@ -124,9 +124,9 @@ for(const [id,item] of Object.entries(catalog.engines)){
   const refPipeBefore=p.referencePipeM,refHeaderBefore=p.referenceHeaderM;
   p.referenceIntakeM=round(el.geometry?.intakeLength??el.dimensions?.[3]??sound.lab?.intakeLength??(diesel?.44:n<=2?.24:.30));
   if(rotary){
-    // Native rotary side-port algorithm: free of piston cam and firing-order overrides.
+    // Native rotary algorithm: free of piston cam and firing-order overrides.
     delete p.referenceFiringOrder;delete p.referenceValveTiming;
-    p.routing='single';evidence.timing='native rotary ports';evidence.firing='native rotary 2 rotors, 4 events per 720 degrees';
+    p.routing='single';evidence.timing='native rotary ports';evidence.firing=`native rotary ${n} rotors, ${2*n} events per 720 degrees`;
   }else{
     let order=orderByEngine[id]??(p.layout==='boxer'&&n===4?[1,3,2,4]:n===6?[1,5,3,6,2,4]:n===4?[1,3,4,2]:Array.from({length:n},(_,i)=>i+1));
     const degrees=uneven[id]??order.map((_,i)=>720*i/n);
@@ -186,6 +186,7 @@ for(const [id,item] of Object.entries(catalog.engines)){
   else evidence.turbo=p.aspiration;
   if(header421.has(id))evidence.manifold='4-2-1 equivalent path; individual primary delay and native collector response';
   else if(integrated.has(id))evidence.manifold='integrated or close-coupled short exhaust manifold; effective acoustic length';
+  else if(id==='R26B')evidence.manifold='peripheral ports, common collector';
   else evidence.manifold=rotary?'side ports, common collector':p.routing==='single'?'common collector':'two cylinder groups, separate acoustic paths';
   const r=research[id];
   if(!r)throw Error('Missing OEM research for '+id);
@@ -221,7 +222,7 @@ for(const [id,item] of Object.entries(catalog.engines)){
   evidence.sources=[...new Set([...r.sources.map(s=>s.url),...evidence.sources])];
   evidence.oemResearch={...r,applied,limitations:'Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.',twinScroll:!!twinScroll};
   fs.writeFileSync(path.join(dest,id+'.json'),JSON.stringify(p,null,2)+'\n');
-  const extra=id==='M57D30TU2-TOP'?[1350,1500,1800,2850,3050,3250]:id==='M54B30'||id==='M54B25'?[3900,4200]:id==='CP4-R1'?[9850,10150]:rotary?[5350,5650]:p.referenceCamSwitchRpm?[p.referenceCamSwitchRpm-150,p.referenceCamSwitchRpm+150]:[];
+  const extra=id==='M57D30TU2-TOP'?[1350,1500,1800,2850,3050,3250]:id==='M54B30'||id==='M54B25'?[3900,4200]:id==='CP4-R1'?[9850,10150]:id==='R26B'?[5500,6000,6500]:rotary?[5350,5650]:p.referenceCamSwitchRpm?[p.referenceCamSwitchRpm-150,p.referenceCamSwitchRpm+150]:[];
   const rpms=[...new Set([...item.rpms,...extra.filter(r=>r>item.rpms[0]&&r<item.rpms.at(-1))])].sort((a,b)=>a-b);
   output.engines[id]={...item,rpms,structureProfile:'profiles/engines-oem/'+id+'.json',evidence,valved:['F136FB','F136FL'].includes(id),firingDegrees:p.referenceFiringDegrees??null,firingOrder:p.referenceFiringOrder??null,valveTiming:p.valveTiming,turboLayout:p.turboLayout??p.aspiration,referenceIntakeM:p.referenceIntakeM,referencePipeM:p.referencePipeM??null,referenceExhaustDiameterM:p.referenceExhaustDiameterM??null,geometry:{displacementCc:p.displacementCc,boreMm:rotary?null:p.boreMm,compressionRatio:p.compressionRatio},cam:{liftMm:p.camLiftMm??null,durationAt1mm:p.referenceValveTiming??null,high:p.referenceHighValveTiming??null,switchRpm:p.referenceCamSwitchRpm??null}};
 }

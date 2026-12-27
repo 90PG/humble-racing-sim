@@ -144,8 +144,18 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       }
     }
   }
+  // A full front aero disc shares the alloy mesh, while the rear keeps its
+  // exposed spokes and deep lip. Keep the centre nut recessed and visible.
+  if(design.aeroDisc){
+    const metal={paint:0};
+    band(.185,hubY+.003,.23,faceY-.004,.16,metal);
+    band(.23,faceY-.004,.254,faceY+.004,.49,metal);
+    band(.254,faceY+.004,.80,faceY+.002,.84,metal);
+    band(.80,faceY+.002,edge,faceY,.65,metal);
+    hardware(4,.75,.036,faceY+.002);
+  }
   if(design.stamped)stampedDisc();
-  const path=design.stamped?null:span(sections),intermediate=design.intermediate&&span(design.intermediate);
+  const path=design.stamped||design.aeroDisc?null:span(sections),intermediate=design.intermediate&&span(design.intermediate);
   for(let i=0;path&&i<count;i++){
     const angle=turn*i/count+(design.phase??0);
     if(centreArm)blade(angle,1,centreArm,bevel);
@@ -258,7 +268,8 @@ export function joinWheelParts(parts){
 // nominal tyre dimensions use the bead-seat diameter from wheel-fitment.
 export function wheelGeometry({width,radius,rimRadius,rimWidth,innerRadius,discRadius,brakeGap},style,spec,axle,big=false){
   const half=width/2,seat=rimWidth/2;
-  const stock=rimDesigns[wheelFace(spec,0)],face=rimDesigns[style];
+  const stock=rimDesigns[wheelFace(spec,0)],chosen=rimDesigns[style];
+  const face=chosen.frontCover&&axle===0?{...chosen,aeroDisc:true,bolts:0,machined:true}:chosen;
   // An exposed replacement centre still mounts to the car's original studs.
   const design=stock.fixedPcd&&!face.pcd?{...face,pcd:stock.pcd}:face;
   const lipRadius=rimRadius+(design.flangeHeight??0);

@@ -17,6 +17,8 @@ export function applyFactoryWheels(sp){
     sp.dimensions={...sp.dimensions,tyre:front.marking};
     if(rear.marking!==front.marking)sp.dimensions.rearTyre=rear.marking;
     sp.tyreDiameters=axles.map(a=>a.diameterM??(a.rimIn*25.4+2*a.widthMm*a.aspect/100)/1000);
+  }else if(front.diameterM!=null&&rear.diameterM!=null&&front.diameterM!==rear.diameterM){
+    sp.tyreDiameters=[front.diameterM,rear.diameterM];
   }else if(front.diameterM!=null)sp.tyreDiameter=front.diameterM;
   registerWheelFaces(wheels);
 }
@@ -61,7 +63,9 @@ export function factoryWheel(sp,i){
   const axle=i?sp.wheels.rear:sp.wheels.front;
   const [aspect,inches]=sp.tyreProfile[i];
   const w=wheel(sp,i,sp.tyreW[i],aspect,inches,axle.rimWidthIn,sp.tyreDiameters?.[i]??sp.tyreDiameter);
-  if(sp.bike)w.fixedRim=true;
+  // Racing slicks are marked by tread width. Their sidewalls extend beyond the rim.
+  if(axle.sectionWidthMm!=null)w.width=axle.sectionWidthMm/1000;
+  if(sp.bike||axle.sectionWidthMm!=null)w.fixedRim=true;
   if(axle.marking)w.size=axle.marking;
   if(sp.dimensions){
     w.fixedRim=true;

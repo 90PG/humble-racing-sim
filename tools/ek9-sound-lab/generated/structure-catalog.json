@@ -7186,6 +7186,107 @@
         "switchRpm": null
       }
     },
+    "R26B": {
+      "family": "R26B",
+      "profile": "profiles/engines/R26B.json",
+      "vehicles": [
+        "787b"
+      ],
+      "rpms": [
+        1800,
+        2950,
+        4600,
+        5500,
+        6000,
+        6250,
+        6500,
+        7650,
+        8800,
+        9000
+      ],
+      "spool": null,
+      "reuse": null,
+      "structureProfile": "profiles/engines-oem/R26B.json",
+      "evidence": {
+        "prototype": "马自达 787B（1991 勒芒，R26B 四转子，700 PS）",
+        "sourceVehicle": "787b",
+        "sources": [
+          "https://www.mazda.com/en/experience/mspr/motorsports/lemans/r26b/",
+          "https://doi.org/10.4271/920309"
+        ],
+        "timing": "native rotary ports",
+        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "firing": "native rotary 4 rotors, 8 events per 720 degrees",
+        "turbo": "natural",
+        "manifold": "peripheral ports, common collector",
+        "oemResearch": {
+          "sources": [
+            {
+              "url": "https://www.mazda.com/en/experience/mspr/motorsports/lemans/r26b/",
+              "kind": "manufacturer",
+              "application": "Mazda 787B, 1991 Le Mans R26B"
+            },
+            {
+              "url": "https://doi.org/10.4271/920309",
+              "kind": "manufacturer",
+              "application": "Mazda, SAE 920309, R26B engine specifications and telescopic intake"
+            }
+          ],
+          "cam": "Four rotors, peripheral ports, one event every 90 shaft degrees",
+          "intake": "Telescopic variable-length runners, 175 mm travel",
+          "exhaust": "Single right-side outlet, modeled collector and pipe lengths",
+          "turbo": "Naturally aspirated",
+          "measured": {
+            "displacementCc": 2616,
+            "compressionRatio": 10
+          },
+          "overrides": {
+            "referencePipeM": [
+              1.65,
+              1.65
+            ],
+            "referenceExhaustDiameterM": 0.078
+          },
+          "applied": {
+            "referencePipeM": {
+              "previous": null,
+              "current": [
+                1.65,
+                1.65
+              ]
+            },
+            "referenceExhaustDiameterM": {
+              "previous": null,
+              "current": 0.078
+            }
+          },
+          "limitations": "Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.",
+          "twinScroll": false
+        }
+      },
+      "valved": false,
+      "firingDegrees": null,
+      "firingOrder": null,
+      "valveTiming": "fixed",
+      "turboLayout": "natural",
+      "referenceIntakeM": 0.34,
+      "referencePipeM": [
+        1.65,
+        1.65
+      ],
+      "referenceExhaustDiameterM": 0.078,
+      "geometry": {
+        "displacementCc": 2616,
+        "boreMm": null,
+        "compressionRatio": 10
+      },
+      "cam": {
+        "liftMm": null,
+        "durationAt1mm": null,
+        "high": null,
+        "switchRpm": null
+      }
+    },
     "1NZ-FXE-Aqua": {
       "family": "1NZ-FXE",
       "profile": "profiles/engines/1NZ-FXE-Aqua.json",
@@ -11728,6 +11829,31 @@
           "pipeMix": 0.63
         },
         "placement": "front"
+      }
+    },
+    "787b": {
+      "engine": "R26B",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.65,
+          "bankB": 0.65,
+          "collector": 0.56,
+          "refl": 0.32,
+          "damp": 0.36,
+          "muffler": [
+            0.15,
+            0.12,
+            0.08
+          ],
+          "tailpipes": [
+            0.34,
+            0.34
+          ],
+          "crossoverMix": 0.82,
+          "pipeMix": 0.72
+        },
+        "placement": "mid"
       }
     },
     "hybrid12": {

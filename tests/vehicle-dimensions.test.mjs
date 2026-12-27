@@ -125,6 +125,41 @@ test('N14 Pulsar GTI-R follows the three-door four-view reference envelope',()=>
   }
 });
 
+test('Mazda 787B uses staggered slicks and recessed lights behind clear covers',()=>{
+  const id='787b',sp=CAR_SPECS[id],{shell,wheels}=models[id];
+  // Include the black splitter, mirrors and wing end plates in the overall envelope.
+  const bounds=new T.Box3().setFromObject(shell,true);
+  assert.deepEqual([bounds.max.z,bounds.min.z,bounds.max.x,bounds.min.x,bounds.max.y].map(v=>Math.round(v*1000)),
+    [2292,-2490,997,-997,1003]);
+  let triangles=0;
+  shell.traverse(part=>{
+    if(part.isMesh)triangles+=(part.geometry.index??part.geometry.attributes.position).count/3;
+  });
+  assert.equal(triangles,1678);
+  const size=i=>factoryWheel(sp,i);
+  assert.deepEqual([size(0).radius,size(1).radius],[.32,.355]);
+  assert.deepEqual([size(0).mm,size(1).mm],[300,355]);
+  assert.deepEqual([size(0).j,size(1).j],[12,14.75]);
+  assert.ok(wheels.every(w=>w.tyreKey==='slick'));
+  assert.equal(sp.steering.assist,'manual');
+  assert.equal(exhaustLayouts[id].length,1);
+  assert.equal(exhaustLayouts[id][0].style,'side');
+  assert.ok(exhaustLayouts[id][0].x<0);
+  const ray=new T.Raycaster(),head=shell.userData.headlamps.head;
+  shell.updateMatrixWorld(true);
+  for(const side of [-1,1])for(const angle of [0,35,-35]){
+    const a=angle*Math.PI/180;
+    for(const [x,y,z,material] of [[.628,.367,1.912,head],[.818,.367,1.851,head],[.343,.395,-1.834,player.tail]]){
+      const normal=new T.Vector3(side*Math.sin(a),0,Math.sign(z)*Math.cos(a));
+      const target=new T.Vector3(side*x,y,z);
+      ray.set(target.addScaledVector(normal,4),normal.negate());
+      const hits=ray.intersectObject(shell);
+      if(!angle&&z>0)assert.ok(hits[0].object.userData.headCover&&hits[0].object.material.transparent);
+      assert.equal(hits.find(h=>!h.object.userData.headCover)?.object.material,material,side+' '+angle+' '+x);
+    }
+  }
+});
+
 test('GTI-R scoop, vents and wraparound lamps register on the assembled panels',()=>{
   const {shell,paint,factoryWing}=models.gtir;
   const {headCenter,frontIndicator,rearIndicator}=CAR_SHAPES.gtir;
@@ -473,7 +508,7 @@ test('tyres, single-track wheels and tandem axles match the contact model',()=>{
       const size=bounds.getSize(new T.Vector3()),centre=bounds.getCenter(new T.Vector3());
       const alloy=new T.Box3().setFromObject(disc,true).getSize(new T.Vector3());
       assert.equal(tyreWidthMm(id,axle?'R':'F'),width,label);
-      mm(size.x,width,label+' section width');
+      mm(size.x,(axle?sp.wheels.rear:sp.wheels.front).sectionWidthMm??width,label+' section width');
       mm(size.y,diameter,label+' diameter');
       mm(size.z,diameter,label+' diameter');
       // Nominal diameter runs through the bead seats, below any visible flange.

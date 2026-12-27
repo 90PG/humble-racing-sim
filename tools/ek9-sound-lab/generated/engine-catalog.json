@@ -1378,6 +1378,24 @@
         "stock"
       ]
     },
+    "R26B": {
+      "family": "R26B",
+      "profile": "profiles/engines/R26B.json",
+      "vehicles": [
+        "787b"
+      ],
+      "rpms": [
+        1800,
+        2950,
+        4600,
+        6250,
+        7650,
+        8800,
+        9000
+      ],
+      "spool": null,
+      "reuse": null
+    },
     "1NZ-FXE-Aqua": {
       "family": "1NZ-FXE",
       "profile": "profiles/engines/1NZ-FXE-Aqua.json",
@@ -3946,6 +3964,31 @@
           "pipeMix": 0.63
         },
         "placement": "front"
+      }
+    },
+    "787b": {
+      "engine": "R26B",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.65,
+          "bankB": 0.65,
+          "collector": 0.56,
+          "refl": 0.32,
+          "damp": 0.36,
+          "muffler": [
+            0.15,
+            0.12,
+            0.08
+          ],
+          "tailpipes": [
+            0.34,
+            0.34
+          ],
+          "crossoverMix": 0.82,
+          "pipeMix": 0.72
+        },
+        "placement": "mid"
       }
     },
     "hybrid12": {

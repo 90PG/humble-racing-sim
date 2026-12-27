@@ -6,7 +6,7 @@ import {SETUP_FIELDS,UPGRADE_MAXES} from '../simulation/vehicle-dynamics/config.
 
 const format='feichi.garage';
 export const shareLimit=32768;
-export const garageCompounds=['hard','standard','soft','wet','gravel','summer','allSeason','semiSlick','economy90','sport90','allTerrain','winter','rally'];
+export const garageCompounds=['hard','standard','soft','wet','gravel','summer','allSeason','semiSlick','economy90','sport90','allTerrain','winter','rally','slick'];
 // Keep v1 explicit. Adding a local setting must never expose it by accident.
 const numeric=['bias','migrate','psi','wF','wR','rimF','rimR','susp','damp','down','steer','drive',
   'toeF','toeR','camF','camR','ride','suspF','suspR','dampF','dampR','arbF','arbR'];

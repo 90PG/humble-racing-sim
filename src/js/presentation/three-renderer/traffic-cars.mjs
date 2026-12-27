@@ -1,3 +1,4 @@
+import {apply787BPaint} from './mazda787b-paint.mjs';
 import {trackTrailer} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_PAINTS} from '../../simulation/vehicle-dynamics/paint-options.mjs';
 
@@ -22,6 +23,8 @@ export function bakeModel(T,model,shape,parked=false){
       }
       return;
     }
+    // The opaque instanced batch would hide the reflectors behind clear covers.
+    if(node.userData.headCover)return;
     if(cargo&&cargo.loads[node.name]===node&&!batchKey)return;
     const local=new T.Matrix4().makeTranslation(node.position.x,node.position.y,node.position.z);
     // 活动车灯按升起姿态烘焙，车流实例另用天空时钟，不能继承玩家的手动开关。
@@ -157,6 +160,7 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,comp
     const materials={paint:standard(shape.paintRoughness??.31,.32,1.2),glass:standard(.19,.52,1.45),trim:standard(.76,.12),
       head:new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),
       tail:new T.MeshBasicMaterial({color:0xe32032,toneMapped:false})};
+    if(type==='787b')apply787BPaint(T,materials.paint,CAR_PAINTS[type].options);
     if(trimMap){
       materials.trim.map=trimMap;
       if(shape.trimChart.colors.includes(null))materials.trim.alphaTest=.45;

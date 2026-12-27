@@ -86,10 +86,10 @@ export const CAR_VIEWS = ['make', 'group', 'region'];
 const limits = {power:[150, 250, 400, 600], weight:[1200, 1500, 1800, 2100]};
 export const CAR_FACETS = {
   make: CAR_BRAND_ORDER.filter(m => Object.values(CAR_CATALOG).some(c => c.make === m)),
-  body: ['coupe', 'roadster', 'convertible', 'sedan', 'wagon', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'semi', 'tractor', 'bike', 'bicycle'],
+  body: ['coupe', 'prototype', 'roadster', 'convertible', 'sedan', 'wagon', 'hatch', 'suv', 'mpv', 'pickup', 'van', 'motorhome', 'bus', 'truck', 'semi', 'tractor', 'bike', 'bicycle'],
   drive: ['fwd', 'rwd', 'awd'],
   engine: ['na', 'turbo', 'supercharged', 'hybrid', 'electric', 'pedal'],
-  cylinders: ['1', '2', '3', '4', '5', '6', '8', '10', 'rotary', '0', 'pedal'],
+  cylinders: ['1', '2', '3', '4', '5', '6', '8', '10', 'rotary', 'rotary4', '0', 'pedal'],
   power: ['0', ...limits.power.map(String)],
   weight: ['0', ...limits.weight.map(String)],
   upgrades: ['stock', 'upgraded'],
@@ -103,6 +103,7 @@ export function carFilterLabel(field, value, translate) {
   if (field === 'region') return translate('cars.region.' + value);
   if (field === 'drive') return translate('carSpec.drive.' + value);
   if (field === 'cylinders' && value === 'rotary') return translate('cars.rotary');
+  if (field === 'cylinders' && value === 'rotary4') return translate('cars.rotary4');
   if (field === 'cylinders' && value === 'pedal') return translate('cars.engine.pedal');
   if (field === 'cylinders') return value === '0' ? translate('cars.engine.electric') : translate('cars.cylCount', {n:value});
   if (limits[field]) {
@@ -202,7 +203,7 @@ export function createCarCatalog({order, specs, prototypes, peaks, upgradeSig, a
     for (const {id, meta, matches} of cars) {
       if (!terms.every(matches)) continue;
       const spec = specs[id], {ps, tQ:torque} = peaks(spec), mass = spec.mass;
-      const item = {id, ...meta, ps, torque, mass, drive:spec.drive, cylinders:spec.bicycle?'pedal':spec.rotors?'rotary':String(spec.cyl),
+      const item = {id, ...meta, ps, torque, mass, drive:spec.drive, cylinders:spec.bicycle?'pedal':spec.rotors===4?'rotary4':spec.rotors?'rotary':String(spec.cyl),
         power:band('power', ps), weight:band('weight', mass),
         upgrades:upgradeSig(id) ? 'upgraded' : 'stock'};
       // Count alternatives with all OTHER conditions applied, so switching

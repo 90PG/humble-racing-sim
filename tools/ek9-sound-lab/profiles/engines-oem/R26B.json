@@ -1,0 +1,30 @@
+{
+  "id": "R26B",
+  "name": "R26B",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 4,
+  "layout": "rotary",
+  "displacementCc": 2616,
+  "redlineRpm": 9200,
+  "compressionRatio": 10,
+  "camshaft": "dohc",
+  "valveTiming": "fixed",
+  "body": "coupe",
+  "massKg": 830,
+  "rimInch": 18,
+  "drive": "rear",
+  "placement": "mid",
+  "insulation": "stripped",
+  "exhaust": "straight",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "single",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.34,
+  "referencePipeM": [
+    1.65,
+    1.65
+  ],
+  "referenceExhaustDiameterM": 0.078
+}

@@ -7,7 +7,7 @@ import {T} from "./three-context.mjs";
 import {lerp} from "../../simulation/math.mjs";
 
 // 配方序号 → 样式键。追加配方时补一格，不重排（与 rimStyles 同约定）。
-const COMPOUND_TREAD=['touring','touring','performance','wet','rally','performance','touring','semi','touring','performance','at','winter','rally'];
+const COMPOUND_TREAD=['touring','touring','performance','wet','rally','performance','touring','semi','touring','performance','at','winter','rally','slick'];
 
 // 样式参数：
 //   corner  肩部圆角半径（m；半热熔最圆、性能胎次之——低扁平比截面自动收小）
@@ -25,6 +25,7 @@ const TREAD_STYLES={
     sipe:{rows:3,pitch:5,w:20,slant:.5}},
   winter:{corner:.010,grooves:[[-.6,.11,.0032],[-.2,.11,.0032],[.2,.11,.0032],[.6,.11,.0032]],
     sipe:{rows:3,pitch:5,w:16,slant:.55,sipes:12}},
+  slick:{corner:.018,grooves:[],sipe:{rows:0,pitch:0,w:0,slant:0}},
   semi:{corner:.018,grooves:[[-.52,.06,.0018],[0,.06,.0018],[.52,.06,.0018]],
     sipe:{rows:0,pitch:0,w:0,slant:0}},
   rally:{corner:.012,grooves:[[-.62,.14,.0045],[-.24,.14,.0045],[.24,.14,.0045],[.62,.14,.0045]],

@@ -2704,6 +2704,33 @@
     "engineKey": "13B-MSP"
   },
   {
+    "id": "787b",
+    "name": "Mazda 787B (1991)",
+    "engine": "R26B",
+    "architecture": "rotary 4",
+    "layout": "rotary",
+    "idle": 1800,
+    "redline": 9000,
+    "maxRpm": 9200,
+    "cylinders": null,
+    "rotors": 4,
+    "litres": 2.616,
+    "bore": 0,
+    "compression": 10,
+    "stroke": null,
+    "rpms": [
+      1800,
+      2950,
+      4600,
+      6250,
+      7650,
+      8800,
+      9000
+    ],
+    "mods": false,
+    "engineKey": "R26B"
+  },
+  {
     "id": "hybrid12",
     "name": "Toyota Aqua S (NHP10, 2012)",
     "engine": "1NZ-FXE-Aqua",

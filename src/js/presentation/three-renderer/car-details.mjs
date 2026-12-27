@@ -230,6 +230,7 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'cayman98727':
     case 'cayman987':
     case 'rx8':
+    case '787b':
     case 'r32':
     case 'sport95':
     case 'r34':
@@ -309,6 +310,13 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(mesh,'tail',taillights);
       if(mesh.accent)carMeshPart(mesh,'accent',grille);
       if(shape.ndSlots)fitNDParts(parent,shape);
+      if(mesh.headCover){
+        const clear=new T.MeshStandardMaterial({color:0x9caebe,roughness:.16,metalness:.34,transparent:true,opacity:.22,depthWrite:false});
+        const cover=carFacets(parent,carMeshPart(mesh,'headCover'),clear);
+        cover.name='Headlamp covers';
+        cover.castShadow=false;
+        cover.userData.headCover=true;
+      }
       if(mesh.housing){
         const housing=shape.silverMirrors
           ?new T.MeshStandardMaterial({color:0xbbc5ce,roughness:.36,metalness:.49})

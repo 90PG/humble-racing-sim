@@ -205,6 +205,10 @@ function paintSwatches(tt,box,p){
   const options=CAR_SPECS[tt].paintOptions||[];
   const factory=options.map(option=>{
     const label=factoryPaintLabel(option);
+    if(option.accent){
+      const fill=`linear-gradient(130deg,${option.hex} 48%,#fff 48% 52%,${option.accent} 52%)`;
+      return `<button class="paint-sw livery${option.press?' press':''}" data-dpaint="${option.press?'factory':option.hex}" data-dcar="${tt}" title="${label}" aria-label="${label}"><span style="background:${fill}"></span>${option.name[getLang()==='zh'?'zh':'en']}</button>`;
+    }
     return `<button class="paint-sw${option.press?' press':''}" data-dpaint="${option.press?'factory':option.hex}" data-dcar="${tt}" style="background:${option.hex}" title="${label}" aria-label="${label}"></button>`;
   }).join('');
   box.innerHTML=`<span class="paint-group-title">${t('paint.factorySet')}</span>${factory}<span class="paint-group-title">${t('paint.more')}</span>${generic}${custom}`;
@@ -233,6 +237,7 @@ function syncPaintSwatches(t){
         b.style.background=carColorOf(t,'paint');
         b.classList.toggle('on',!ov);
       }else b.classList.toggle('on',factory?(!ov||v===ov.toLowerCase()):!!ov&&v===ov.toLowerCase());
+      b.setAttribute('aria-pressed',String(b.classList.contains('on')));
     });
     const custom=box.querySelector('input[data-dpick]');
     if(custom)custom.value=carColorOf(t,p);

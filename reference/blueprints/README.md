@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共收录 119 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。110 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 120 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。111 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -40,6 +40,7 @@
 [Toyota GR Yaris GXPA16 Circuit Pack 2020](Toyota-GR-Yaris/) | `gryaris` | [正视](Toyota-GR-Yaris/front.png) | [侧视](Toyota-GR-Yaris/side.png) | [后视](Toyota-GR-Yaris/rear.png) | [俯视](Toyota-GR-Yaris/top.png) | [前期三门四视预览、10 张实车照与重建叠图](Toyota-GR-Yaris/README.md)
 [Toyota 86 GT Limited · ZN6 2012](Toyota-GT86/) | `gt86` | [正视](Toyota-GT86/front.png) | [侧视](Toyota-GT86/side.png) | [后视](Toyota-GT86/rear.png) | [俯视](Toyota-GT86/top.png) | [日规资料、13 张实车照与叠图](Toyota-GT86/README.md)
 [Mazda RX-8 Type S · SE3P 2003](Mazda-RX-8-SE3P/) | `rx8` | [正视](Mazda-RX-8-SE3P/front.png) | [侧视](Mazda-RX-8-SE3P/side.png) | [后视](Mazda-RX-8-SE3P/rear.png) | [俯视](Mazda-RX-8-SE3P/top.png) | [日规资料、2 张实车照与叠图](Mazda-RX-8-SE3P/README.md)
+[Mazda 787B · 1991 勒芒](Mazda-787B/) | `787b` | [正视](Mazda-787B/front.png) | [侧视](Mazda-787B/side.png) | [后视](Mazda-787B/rear.png) | [俯视](Mazda-787B/top.png) | [两套涂装、4 张实车照与叠图](Mazda-787B/README.md)
 [Toyota GR86 RZ · ZN8 2021](Toyota-GR86/) | `gr86` | [正视](Toyota-GR86/front.png) | [侧视](Toyota-GR86/side.png) | [后视](Toyota-GR86/rear.png) | [俯视](Toyota-GR86/top.png) | [日规资料、11 张实车照与叠图](Toyota-GR86/README.md)
 [Toyota Crown Athlete G Package · GRS184 2005](Toyota-Crown-Athlete-GRS184/) | `grs184` | [正视](Toyota-Crown-Athlete-GRS184/front.png) | [侧视](Toyota-Crown-Athlete-GRS184/side.png) | [后视](Toyota-Crown-Athlete-GRS184/rear.png) | [俯视](Toyota-Crown-Athlete-GRS184/top.png) | [取点和装配](Toyota-Crown-Athlete-GRS184/README.md)
 [Toyota Crown Majesta C-type · UZS186 2004](Toyota-Crown-Majesta-S180/) | `majesta04` | [正视](Toyota-Crown-Majesta-S180/watabe/front.png) | [侧视](Toyota-Crown-Majesta-S180/watabe/side.png) | [后视](Toyota-Crown-Majesta-S180/watabe/rear.png) | [俯视](Toyota-Crown-Majesta-S180/watabe/top.png) | [两套四视图、灯罩取点与 Blender 工程](Toyota-Crown-Majesta-S180/README.md)

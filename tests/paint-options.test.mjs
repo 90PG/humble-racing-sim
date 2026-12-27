@@ -60,6 +60,16 @@ test('B18C Type R paint codes follow the body style and the 96 / 98 revisions',(
   }
 });
 
+test('787B factory paint choices restore both colours of the selected livery',()=>{
+  const {paintColor,paintOptions}=CAR_SPECS['787b'];
+  assert.equal(paintColor,0xff5715);
+  assert.deepEqual(paintOptions.map(o=>[o.name.zh,o.hex,o.accent]),[
+    ['橙绿','#ff5715','#009448'],['白蓝','#f5f7f5','#0852bb']
+  ]);
+  const settings=resolveSettings({car:'787b',carColor:{'787b':{paint:paintOptions[1].hex}}},{});
+  assert.equal(settings.carColor['787b'].paint,paintOptions[1].hex);
+});
+
 test('DC5 factory paints follow the six market and trim lists',()=>{
   const typeR=['championship-white','milano-red','nighthawk-black','satin-silver'];
   const local=['vivid-blue','premium-white','nighthawk-black','magnesium','milano-red','blaze-orange'];

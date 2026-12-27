@@ -25,7 +25,7 @@ const groups={
   'EA888-Rally':['a3rally'],'EA898-4.0TDI':['sq7'],'EcoBoost-3.0':['broncoraptor'],
   'EJ207':['wrxsti'],'FA20DIT':['wrx'],'K20A-EP3':['ep3','ep3fl'],'K20A-FD2':['fd2'],'K20C1':['fl5'],
   'B16B':['ek9','ek9race','ek9fl','ek9flrace','ek9rx'],'F20C':['s2000'],'G16E-GTS':['gryaris'],
-  'FA20':['gt86'],'FA24':['gr86'],'M97-2.7':['cayman98727'],'M97-3.4':['cayman987'],'13B-MSP':['rx8'],
+  'FA20':['gt86'],'FA24':['gr86'],'M97-2.7':['cayman98727'],'M97-3.4':['cayman987'],'13B-MSP':['rx8'],'R26B':['787b'],
   '1NZ-FXE-Aqua':['hybrid12'],'1NZ-FXE-Prius':['nhw20'],'2ZR-FXE':['liftback10'],
   'M15A':['city13'],'M16A':['zc31s'],'L15A-GD':['fit01'],'L15A-GE':['fit08'],'L15B':['fit14'],'L15Z':['fit20'],
   '2AR-FE':['utility16'],'K24A':['crv'],'2JZ-GTE':['gt93'],'1JZ-GTE-VVTi':['tour01'],
@@ -63,6 +63,7 @@ for(const [engine,ids] of Object.entries(groups)){
     ...(aspiration==='turbo'?{boostBar:boost[id]??(sound.diesel?1.2:.9)}:{}),
     ...(aspiration==='supercharger'?{superchargerKind:'roots',boostBar:.8}:{}),
   };
+  if(engine==='R26B')Object.assign(profile,{body:'coupe',placement:'mid',insulation:'stripped',rimInch:18,exhaust:'straight'});
   if(engine==='Cummins-B4.5'){profile.displacementCc=4500;profile.boreMm=107;profile.compressionRatio=17.3}
   if(engine==='4JZ1-TCS'){profile.displacementCc=2999;profile.boreMm=95}
   if(engine==='M54B25'){
@@ -82,10 +83,11 @@ for(const [engine,ids] of Object.entries(groups)){
   fs.writeFileSync(path.join(profiles,engine+'.json'),JSON.stringify(profile,null,2)+'\n');
   const rpmMax=Math.max(...ids.map(i=>vehicles[i].spec.maxRpm)),idle=Math.min(...ids.map(i=>vehicles[i].spec.idleRpm));
   const rpms=[...new Set([idle,...[.32,.5,.68,.83,.955].map(f=>Math.round(rpmMax*f/50)*50)])];
+  if(engine==='R26B')rpms.push(s.redline);
   catalog.engines[engine]={family:familyOf(engine),profile:'profiles/engines/'+engine+'.json',vehicles:ids,rpms,spool:sound.turbo?.spool??null,reuse:prior??null};
   for(const model of ids){
     const rec=vehicles[model],spec=rec.spec;
-    catalog.vehicles[model]={engine,acoustics:{intake:rec.engineLab.dimensions?.[3]??null,exhaust:rec.sound.exhaust,placement:rec.sound.lab?.centralOutlet?'mid':'front'}};
+    catalog.vehicles[model]={engine,acoustics:{intake:rec.engineLab.dimensions?.[3]??null,exhaust:rec.sound.exhaust,placement:rec.engineLab.placement??(rec.sound.lab?.centralOutlet?'mid':'front')}};
     fleet.push({id:model,name:rec.en.name,engine,architecture:(profile.fuel==='diesel'?'柴油 · ':'')+layout+' '+profile.cylinders,layout,idle:spec.idleRpm,redline:spec.redline,maxRpm:spec.maxRpm,
       cylinders:spec.cyl??null,rotors:spec.rotors??null,litres:profile.displacementCc/1000,bore:profile.boreMm??0,compression:profile.compressionRatio,stroke:profile.boreMm?Math.round(profile.displacementCc*1000/(Math.PI*profile.boreMm**2/4*profile.cylinders)*10)/10:null,rpms,mods:engine==='B16B',engineKey:engine});
   }

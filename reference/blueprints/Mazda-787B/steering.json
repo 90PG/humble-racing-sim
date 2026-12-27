@@ -1,0 +1,28 @@
+{
+  "id": "787b",
+  "sources": [
+    {
+      "scope": "Mazda 787B 勒芒赛车，无转向助力",
+      "url": "https://www.evo.co.uk/mazda/206847/mazda-787b-the-anatomy-of-a-rotary-le-mans-icon",
+      "assist": "manual"
+    }
+  ],
+  "estimated": {
+    "ratio": 13,
+    "turns": 1.8,
+    "lockDeg": 24.923,
+    "casterDeg": 5.5,
+    "camberFrontDeg": -2.2,
+    "toeFrontDeg": -0.08,
+    "camberRearDeg": -1.5,
+    "toeRearDeg": 0.2,
+    "mechanicalTrailMm": 23,
+    "pneumaticTrailMm": 12,
+    "yawKgM2": 1262,
+    "frontNPerRad": 89100,
+    "rearNPerRad": 118100,
+    "shaftDampingNms": 0.59
+  },
+  "control": {"driverRate": 28, "peakSlipRatio": 0.94},
+  "evidence": {"assist": "exact"}
+}

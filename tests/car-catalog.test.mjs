@@ -39,7 +39,7 @@ test('each selectable model is classified and every control has a localized labe
     const spec = game.simulation.CAR_SPECS[id];
     assert.equal(engine === 'electric', !!spec.electric);
     assert.equal(item.drive, spec.drive);
-    assert.equal(item.cylinders, spec.bicycle ? 'pedal' : spec.rotors ? 'rotary' : String(spec.cyl));
+    assert.equal(item.cylinders, spec.bicycle ? 'pedal' : spec.rotors === 4 ? 'rotary4' : spec.rotors ? 'rotary' : String(spec.cyl));
     for (const [field, options] of Object.entries(CAR_FACETS)) {
       assert.ok(options.includes(field === 'engine' ? engine : item[field]), id + ' ' + field);
     }
@@ -433,6 +433,19 @@ test('RX-8 has a separate rotary filter and a six-speed Type S driveline', async
   assert.deepEqual([pKw,pR],[184,8500]);
 });
 
+test('787B is a five-speed Group C prototype with a distinct four-rotor filter',async()=>{
+  const {game,browse,peaks}=await garage();
+  const sp=game.simulation.CAR_SPECS['787b'];
+  assert.deepEqual(ids(browse({group:'race',body:'prototype',make:'mazda',cylinders:'rotary4'})),['787b']);
+  for(const query of ['马自达787B','R26B','四转子','Mazda 787B','Le Mans']){
+    assert.ok(ids(browse({query})).includes('787b'),query);
+  }
+  assert.ok(!ids(browse({cylinders:'4'})).includes('787b'));
+  assert.deepEqual([sp.rotors,sp.drive,sp.gears.length,sp.mass],[4,'rwd',5,830]);
+  const {ps,pR,tQ,tR}=peaks(sp);
+  assert.deepEqual([ps,pR,tQ,tR],[700,9000,608,6500]);
+});
+
 test('Japanese 86s share manual ratios but keep separate setups and engine curves', async () => {
   const {game} = await garage();
   const {CAR_SPECS:{gt86,gr86}, engineTorque, totalGearRatio} = game.simulation;
@@ -644,7 +657,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 88);
+  assert.equal(regions[0].items.length, 89);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);
