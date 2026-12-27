@@ -844,10 +844,54 @@ function streetFurniture(t,points){
   return lamps;
 }
 
+// The Terrace / SH1 off-ramp. OSM footways 1471873852 and 1455678667
+// cross four carriageways. Each pair of nodes describes one lined crossing.
+// End the paint at the refuge and project short sections onto the actual decks.
+function terraceCrossingLines(tile,pos,index){
+  const samples=game.track.samples,segments=[];
+  for(const i of samplesNear(165130,-22129,40,[])){
+    const j=nextInRoad(i);
+    if(j<0)continue;
+    const a=samples[i],b=samples[j];
+    if(Math.abs(a.p.y-30)<1.5)segments.push([a,b]);
+  }
+  function corner(x,z){
+    let y=-Infinity;
+    for(const [a,b] of segments)y=roadTri(x,z,a,b,a.w*.5,cityOuterHalfWidth(a),y,31.5,true);
+    return Number.isFinite(y)?[x-tile.x0,y+.026,z-tile.z0]:null;
+  }
+  for(const [x,z,u,v] of [[165119.42,-22115.33,165126.8,-22135.9],
+    [165128.1,-22136.85,165140.94,-22132.43]]){
+    const length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length;
+    for(const side of [-1,1]){
+      let previous=null;
+      const steps=Math.ceil(length/.38);
+      for(let i=0;i<=steps;i++){
+        const t=i*length/steps;
+        const edge=d=>corner(x+dx*t+dz*d,z+dz*t-dx*d);
+        const l=edge(side*1.35-.075),r=edge(side*1.35+.075);
+        if(!l||!r){previous=null;continue}
+        const k=pos.length/3;
+        pos.push(...l,...r);
+        if(previous!==null)index.push(previous,k,previous+1,previous+1,k,k+1);
+        previous=k;
+      }
+    }
+  }
+}
+
 // 只在测绘的 crossing 节点附近标线。用实际路面三角形取高，陡坡和立交不跨层投射。
 function surveyedCrossings(tile,points){
   const pos=[],index=[],seen=[],near=[];
+  let terrace=false;
   for(const [x,z] of points){
+    if(game.track.nation==='nz'&&x>165121&&x<165138&&z> -22137&&z< -22121&&
+      [[165137.1,-22133.8],[165125.4,-22132.1],[165121.7,-22121.6],[165131.2,-22135.8]]
+        .some(([u,v])=>Math.hypot(x-u,z-v)<.35)){
+      if(!terrace)terraceCrossingLines(tile,pos,index);
+      terrace=true;
+      continue;
+    }
     let best=2.2,span;
     for(const i of samplesNear(x,z,34,near)){
       const j=nextInRoad(i);

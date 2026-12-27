@@ -718,6 +718,90 @@ const WELLINGTON_CAMPUS=[
   [984807659,"Cotton Building",-635,414,5,"campus",[-635,414],[2.3,-30.9,7,-43.5,11.7,-41.6,11.9,-42.2,11.4,-42.4,12.5,-45.3,20.3,-42.3,19.1,-39.4,18.5,-39.7,18.3,-39.1,23.2,-37.1,23.9,-36.9,13.3,-10.7,14.9,-9.9,13.7,-7.3,12.2,-8,-0.6,24.2,0,24.4,0.4,25.3,-0.2,27,-1.1,27.5,-1.8,27.3,-9.7,47.2,-18.7,43.6,-26.4,40.5,-18.7,20.7,-17.4,17.6,-4.4,-14.3,-3.5,-16.6]],
   [1159101734,"Rutherford House",232,-854,3,"glass",[232,-855],[5.5,-42,17.9,-33,18.9,-34.1,30.3,-26,29.4,-24.6,30.3,-24,26.2,-14.4,22.1,-4.7,8.7,22.6,6,20.7,-6.1,50.5,-17,35.6,-20.1,31.3,-23.1,33.5,-49.8,-2.9,-49.6,-3,-51.5,-5.5,-37.9,-15.5,-38.3,-16,-35.1,-18.4,-20.5,-29.2,-17.7,-27.4,-7.4,-35.3,-5.8,-37.4,-5.2,-37,-3.5,-38.2]],
 ];
+// Kelburn Parade, local city pack centres and axes. The overbridge and
+// shelter must also mask the solid extrusions in both streamed packs.
+const WELLINGTON_KELBURN=[
+  {n:'VUW · Kelburn overbridge',x:-680,z:237,yaw:-21.7,blocks:[[-680,237]],model(add,box){
+    box(0,6.1,0,30,.48,8.5,0xb9b8b0);
+    box(0,9.45,0,30,.25,8.8,0x545f61);
+    for(const s of [-1,1]){
+      box(0,5.8,s*3.6,30,.44,.42,0x525b5c);
+      box(0,7.8,s*4,30,2.95,.12,0x486e7a);
+      box(0,6.7,s*4,30,.8,.31,0xd2d2c9);
+      for(let i=-7;i<=7;i++)box(i*2,7.8,s*4,.14,3.1,.32,0x273840);
+    }
+  }},
+  {n:'VUW · Murphy link',x:-705,z:236,yaw:-21.4,blocks:[[-705,236]],model(add,box){
+    box(0,6,0,19.8,20,19.8,0xbcb9ad);
+    for(let j=0;j<5;j++){
+      box(0,1.7+j*3.2,0,20,1.85,20,0x344957);
+      box(0,.65+j*3.2,0,20.4,.25,20.4,0xe2ded0);
+    }
+    for(let i=-9;i<=9;i+=2){
+      box(i,8,0,.16,16,20.2,0xd6d6cc);
+      box(0,8,i,20.2,16,.16,0xd6d6cc);
+    }
+    box(10,1.5,3,.45,3,4,0x243744);
+    box(11,3.2,3,2.5,.25,6,0x596566);
+  }},
+  {n:'Kelburn Parade shelter',x:-683,z:295,yaw:-22,blocks:[[-683,295]],model(add,box){
+    box(0,3.3,0,8.7,.24,8.6,0x627478);
+    for(const z of [-3.7,0,3.7])for(const x of [-3,3])
+      box(x,1.25,z,.16,4,.16,0x354247);
+    for(const z of [-2,2]){
+      box(2,.47,z,.55,.14,3,0xae825d);
+      box(2.25,.83,z,.12,.65,3,0x896348);
+      for(const end of [-1,1])box(2,.15,z+end,.35,.64,.12,0x354247);
+    }
+  }}
+];
+
+// Fold the triangulated footprint along a ridge parallel to the longest
+// wall. Split crossing triangles so recessed wings keep their actual outline.
+function wellingtonGable(points,top,add,tint){
+  let longest=0,nx,nz;
+  function edges(poly,visit){
+    poly.forEach((p,i)=>visit(p,poly[(i+1)%poly.length]));
+  }
+  edges(points,([a,b],[c,d])=>{
+    const len=Math.hypot(c-a,d-b);
+    if(len>longest){longest=len;nx=(d-b)/len;nz=(a-c)/len}
+  });
+  const across=([x,z])=>x*nx+z*nz;
+  const values=points.map(across),lo=Math.min(...values),hi=Math.max(...values);
+  const rise=Math.min(2.6,(hi-lo)*.22),mid=(lo+hi)/2;
+  const offset=p=>across(p)-mid;
+  const roof=p=>[p[0],top+rise*(1-2*Math.abs(offset(p))/(hi-lo)),p[1]];
+  const pos=[];
+  function split(poly,emit){
+    edges(poly,(a,b)=>{
+      emit(a);
+      const u=offset(a),v=offset(b);
+      if(u*v<0){
+        const t=u/(u-v);
+        emit([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);
+      }
+    });
+  }
+  const outline=[];
+  split(points,p=>outline.push(p));
+  edges(outline,(a,b)=>{
+    const p=[a[0],top,a[1]],q=[b[0],top,b[1]];
+    pos.push(...p,...q,...roof(a),...roof(a),...q,...roof(b));
+  });
+  for(const tri of T.ShapeUtils.triangulateShape(points.map(p=>new T.Vector2(...p)),[])){
+    const ring=[];
+    split(tri.map(i=>points[i]),p=>ring.push(p));
+    for(const side of [-1,1]){
+      const face=ring.filter(p=>side*offset(p)>=-1e-7).map(roof);
+      for(let i=2;i<face.length;i++)pos.push(...face[0],...face[i-1],...face[i]);
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.computeVertexNormals();add(g,tint);
+}
+
 function wellingtonCampusModel(row,ground,add){
   const [id,,x,z,levels,style,,outline]=row;
   const plan=[];
@@ -735,6 +819,10 @@ function wellingtonCampusModel(row,ground,add){
   function wing(points,base,top,count){
     wellingtonFootprint(add,points,base,top,finish);
     wellingtonFootprint(add,points,top,top+.32,house?0x637075:0x808989);
+    if(house)wellingtonGable(points,top+.32,add,[0x54636c,0x805048,0x516764][id%3]);
+    const science=id===580012397;
+    const tower=id===916483909||id===918607491||id===179080384;
+    const accents=[];
     const side=T.ShapeUtils.isClockWise(points.map(([u,v])=>new T.Vector2(u,v)))?-1:1;
     const panes=[],frames=[],step=(top-base)/count;
     for(let i=0;i<points.length;i++){
@@ -751,6 +839,14 @@ function wellingtonCampusModel(row,ground,add){
       };
       const n=Math.max(1,Math.round(length/(glass?2.1:house?3.6:3.2))),bay=length/n;
 
+      // Project sun screens off the curtain wall, leaving gaps between bays.
+      if(science||tower)for(let k=1;k<n;k++){
+        const u=a+k*bay*dx,v=b+k*bay*dz;
+        const depth=side*(science?.58:.35),shift=science?.27:0;
+        const end=[u+dz*depth+dx*shift,v-dx*depth+dz*shift];
+        const p=[u,base,v],q=[end[0],base,end[1]],r=[u,top,v],t=[end[0],top,end[1]];
+        accents.push(...p,...q,...r,...q,...t,...r);
+      }
       for(let j=0;j<count;j++){
         const sill=sport?step*.68:glass?.25:house?.87:1;
         const h=sport?step*.2:glass?step-.62:step-sill-.5;
@@ -760,6 +856,13 @@ function wellingtonCampusModel(row,ground,add){
           panel(frames,0,length,y-.18,.18,.09*side);
         }else for(let k=0;k<n;k++){
           const gap=bay*(house?.27:style==='hall'?.19:.12);
+          if(house||style==='brick'||tower){
+            const left=k*bay+gap,right=(k+1)*bay-gap;
+            panel(frames,left-.08,right+.08,y+h,.1,.08*side);
+            for(const at of [left,(left+right)/2,right])
+              panel(frames,at-.045,at+.045,y,h,.08*side);
+            if(house)panel(frames,left,right,y+h*.68,.07,.08*side);
+          }
           panel(panes,k*bay+gap,(k+1)*bay-gap,y,h,.04*side);
           panel(frames,k*bay+gap-.07,(k+1)*bay-gap+.07,y-.12,.12,.08*side);
         }
@@ -768,7 +871,8 @@ function wellingtonCampusModel(row,ground,add){
         panel(frames,k*bay-.07,k*bay+.07,base,top-base,.12*side);
       panel(frames,0,length,top-.22,.27,.13*side);
     }
-    for(const [pos,tint] of [[panes,glass?0x487684:0x314653],[frames,frame]]){
+    for(const [pos,tint] of [[panes,science?0x244451:glass?0x487684:0x314653],
+      [frames,style==='brick'?0xe0cfb3:frame],[accents,science?0xb38a53:0xd8d6c9]]){
       if(!pos.length)continue;
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -779,6 +883,93 @@ function wellingtonCampusModel(row,ground,add){
   // Approximate the upper slab separately from the street-level teaching wing.
   if(id===1159101734)wing([[-43,-6],[-9,-31],[4,-14],[-30,11]],height+.32,48,9);
 }
+// 46 Kelburn Parade. The city extract still contains only the wharenui
+// (OSM 767825542). Ngā Mokopuna sits between it and the street. Estimated
+// 56 x 18 m plan from the 3,000 m² / three-storey BRANZ project description.
+// Keep the two local datums independent on the hillside.
+const WELLINGTON_MARAE=[
+  {n:'VUW · Ngā Mokopuna',x:-712,z:283,yaw:68.5,model:wellingtonNgaMokopuna},
+  {n:'VUW · Te Tumu Herenga Waka',x:-732,z:272,yaw:-21.4,blocks:[[-732,272]],model:wellingtonWharenui}
+];
+function wellingtonNgaMokopuna(add,box){
+  // +X runs downhill toward Murphy, +Z faces Kelburn Parade.
+  const wood=0xb47a48,honey=0xd9ae79,cedar=0x885435,soffit=0x6d462c,
+    charcoal=0x343b3b,glass=0x25424a,red=0x90372b,base=0x787871;
+  const bay=4,span=56;
+  box(0,-2.6,0,span,4,17.7,base);
+  box(0,5.84,-.2,span,12.88,17.35,cedar);
+  for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+      const y=1.55+j*4.15;
+      box(side*28.04,y,-.6,.12,3.35,13.8,glass);
+      for(let i=-7;i<=6;i++)box(side*28.16,y,i,.2,3.6,.13,honey);
+      box(side*28.18,y+1.85,0,.48,.34,18.25,wood);
+    }
+  }
+  // The uphill end meets the next landing. Glazing is recessed behind
+  // the structural posts, with timber screens over alternating bays.
+  for(let i=0;i<14;i++){
+    const x=(i-6.5)*bay,entry=i===12||i===13;
+    const street=-.088*x-.25;
+    box(x,(street-3.6)/2,8.9,bay,street+3.6,.75,base);
+    for(let j=0;j<3;j++){
+      const low=j?j*4.15-.42:street,high=(j+1)*4.15-.68;
+      const y=(low+high)/2,h=high-low;
+      box(x,y,8.53,3.97,h,.12,glass);
+      for(const dx of [-1,0,1])box(x+dx,y,8.64,.075,h,.12,charcoal);
+      box(x,high-.72,8.65,3.96,.09,.12,honey);
+      box(x,high+.15,9,4,.29,1.65,wood);
+      if(j&&(i+j)%4===1){
+        for(let l=0;l<10;l++)box(x-1.76+l*.39,y,9.33,.15,h,.44,l%2?wood:honey);
+      }else if(j&&i%3!==1){
+        box(x,low+.29,9.55,3.79,.55,.68,soffit);
+        for(let l=0;l<5;l++){
+          const green=[0x526832,0x748b42,0x394f35][(l+i+j)%3];
+          add(new T.IcosahedronGeometry(1,0).scale(.54,.31+.08*(l%3),.4),green,
+            x-1.45+l*.73,low+.63,9.6);
+        }
+      }
+    }
+    if(entry){
+      box(x,street+1.54,8.77,3.75,3.08,.24,charcoal);
+      for(const d of [-.91,.91])box(x+d,street+1.5,8.92,1.72,2.88,.12,0x42606a);
+      box(x,street-.15,10,4,.3,2.6,base);
+    }
+  }
+  for(let i=0;i<=14;i++){
+    const x=(i-7)*bay,foot=-.088*x-.68;
+    box(x,(12.3+foot)/2,9.28,.31,12.3-foot,.73,i>=12?red:honey);
+    box(x,12.47,.3,.28,.43,21.7,wood);
+  }
+  box(24,1.04,10.05,8.65,.29,3.45,red);
+  box(0,12.27,0,57,.32,18.8,charcoal);
+  // Inclined photovoltaic canopy, with an open gap above the timber beams.
+  for(let i=-7;i<=7;i++)for(const side of [-1,1]){
+    const top=14.1+side*.82;
+    box(i*4,(12.5+top)/2,side*9,.13,top-12.5,.13,charcoal);
+  }
+  for(let i=0;i<28;i++)for(let j=0;j<6;j++){
+    const z=(j-2.5)*3.55;
+    add(new T.BoxGeometry(2.02,.13,3.51).rotateX(-.091),
+      (i+j)%3?0x243747:0x31485e,(i-13.5)*2.06,14.1+.091*z,z);
+  }
+}
+function wellingtonWharenui(add,box){
+  // Long axis and width measured from the 22 x 9.7 m hall footprint.
+  const red=0x893529,cream=0xe4ceb1,roof=0x494641;
+  box(0,-2,0,9.7,4.45,22,0x746960);
+  box(0,2.05,-1.35,9.7,3.65,19.3,cream);
+  wellingtonPediment(add,0,3.85,-1.35,9.7,2.85,19.3,red);
+  for(const side of [-1,1]){
+    add(new T.BoxGeometry(6.54,.26,23.25).rotateZ(-side*.53),roof,side*2.8,5.11,0);
+    add(new T.BoxGeometry(6.75,.43,.32).rotateZ(-side*.53),red,side*2.8,5.07,11.62);
+    box(side*4.7,2.05,10.74,.39,3.85,.42,red);
+    for(let i=0;i<6;i++)box(side*4.87,2.21,-9+i*3,.12,1.65,1.36,0x34454a);
+  }
+  box(0,1.63,8.36,2.36,2.82,.18,red);
+  box(0,1.52,8.5,1.93,2.53,.15,0x302a26);
+}
+
 function buildWellingtonCampus(options){
   const mat=asset('mat:nz:vuw',()=>new T.MeshStandardMaterial({
     vertexColors:true,side:T.DoubleSide,roughness:.78,metalness:.08
@@ -808,9 +999,11 @@ function buildWellingtonCampus(options){
 // the car park and Hutt Road. The city pack estimates the shell at 9 m.
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
+  {n:'Continental Cars BMW & Wellington MINI Garage',x:1207,z:-3076,yaw:-134,entranceZ:23,
+    blocks:[[1207,-3076]],model:wellingtonBMW},
   {n:'Animates & La Cloche',x:1166,z:-3032,yaw:-129.4,blocks:[[1166,-3032]],model:wellingtonAnimatesCafe},
-  {n:'BestStart Kaiwharawhara',x:1421,z:-3277,yaw:-139.8,blocks:[[1421,-3277]],model:add=>wellingtonChildcare(add,false)},
-  {n:'Active Explorers Kaiwharawhara',x:1443,z:-3299,yaw:-139.8,blocks:[[1443,-3299]],model:add=>wellingtonChildcare(add,true)},
+  {n:'BestStart Kaiwharawhara',x:1421,z:-3277,yaw:-139.8,blocks:[[1421,-3277]],model:wellingtonBestStart},
+  {n:'Active Explorers Kaiwharawhara',x:1443,z:-3299,yaw:-139.8,blocks:[[1443,-3299]],model:wellingtonActiveExplorers},
   {n:'PlaceMakers Kaiwharawhara',x:1645,z:-3439,yaw:-152,blocks:[[1645,-3442]],model:wellingtonPlaceMakers}
 ];
 // Hutt Road, OSM ways 269480146, 397042066, 328246306 and 792147444.
@@ -844,7 +1037,7 @@ function wellingtonHuttFront(add,plan,height,wall){
         E:'40000646 0333',H:'0006 4046 0343',I:'0040 2026 0646',
         K:'0006 400346',L:'000646',M:'0600234046',N:'06004640',
         O:'003041453616050100',P:'06003041423303',R:'06003041423303 2346',
-        S:'400003434606',T:'0040 2026',V:'002640',X:'0046 4006'
+        S:'400003434606',T:'0040 2026',V:'002640',W:'0016233640',X:'0046 4006'
       };
       const k=width/(text.length*6+2);
       panel(mid,y,.48,width,9*k,.26,bg);
@@ -862,13 +1055,18 @@ function wellingtonHuttFront(add,plan,height,wall){
 }
 function wellingtonAnimatesCafe(add){
   const plan=[[-18.3,19.9],[19.3,21],[14.3,-20.7],[-19.6,-20]];
-  const {panel,windows,sign}=wellingtonHuttFront(add,plan,9,0xc9c8bd)(plan[0],plan[1]);
+  const front=wellingtonHuttFront(add,plan,9,0xc9c8bd);
+  const {panel,windows,sign}=front(plan[0],plan[1]);
   const yellow=0xffd21c,navy=0x15375b,cream=0xfff3d6,coffee=0x392e2b;
+  // Continue the yellow cladding around the exposed Animates corner.
+  const sideLength=Math.hypot(plan[2][0]-plan[1][0],plan[2][1]-plan[1][1]);
+  front(plan[1],plan[2]).panel(sideLength/2,4.5,.04,sideLength,9,.1,yellow);
   panel(24.2,4.5,.04,26.8,9,.1,yellow);
   windows(24.2,25,12,2,3.7,navy);
-  panel(24.2,4.04,1.14,26.8,.29,2.3,navy);
+  panel(24.2,4.04,1.14,26.8,.29,2.3,yellow);
+  panel(24.2,3.86,2.24,26.8,.08,.1,navy);
   sign('ANIMATES',24.2,6.65,19,yellow,navy);
-  for(const u of [12,36.4])panel(u,2,2.1,.18,4,.18,navy);
+  for(const u of [12,36.4])panel(u,2,2.1,.18,4,.18,yellow);
   panel(5.4,4.5,.04,10.8,9,.1,coffee);
   windows(5.4,10,5,1.82,3.54,cream);
   windows(5.4,9.8,5,7.52,1.85,cream);
@@ -879,22 +1077,76 @@ function wellingtonAnimatesCafe(add){
     panel(.3+i*.6,3.59,2.23,.6,.45,.09,tint);
   }
 }
-function wellingtonChildcare(add,active){
-  const plan=active?
-    [[-20.5,17.1],[-20.5,-16.5],[-6.8,-16.6],[-4.4,-17.5],[.3,-17.9],[4.8,-17.2],[6.4,-16.5],[20,-16.4],[19.9,13],[8.9,14.1],[8,14.8],[3.9,16.4],[-.6,17],[-5.2,16.2],[-6.1,15.5]]:
-    [[-10.9,-10.9],[-1.6,-10.8],[-1.7,.5],[10.5,.7],[10.4,11],[-1.8,10.8],[-1.8,11.4],[-11.1,11.3]];
-  const height=active?9:6,trim=active?0x28786b:0x245590;
-  const front=wellingtonHuttFront(add,plan,height,active?0xb5bcba:0xede2c7);
-  const {panel,windows,sign}=front(plan[active?0:7],plan[active?14:4]);
-  const mid=active?7.2:10.7;
-  windows(mid,mid*2-1,active?7:10,1.79,3.25,trim);
-  panel(mid,3.58,1,mid*2,.24,2,trim);
-  sign(active?'ACTIVE EXPLORERS':'BESTSTART',mid,4.85,active?13.8:10.2,trim);
-  if(active){
-    windows(mid,13.6,7,7.22,2.2,trim);
-    const wing=front(plan[9],plan[8]);
-    for(const y of [1.8,6.8])wing.windows(5.5,10,5,y,2.5,trim);
+// 162–168 Hutt Road. Keep the surveyed ground outline; the aerial roof
+// edges are displaced by parallax. The side and rear yards face the railway.
+function wellingtonBestStart(add,box){
+  const plan=[[-10.9,-10.9],[-1.6,-10.8],[-1.7,.5],[10.5,.7],[10.4,11],
+    [-1.8,10.8],[-1.8,11.4],[-11.1,11.3]];
+  const slate=0x495664,trim=0xe1e4dc,wood=0xa99375,blue=0x165b94;
+  const front=wellingtonHuttFront(add,plan,5.35,0xb6bdbd);
+  // Stepped metal roofs, with raised seams and fascia over each wing.
+  function roof(x,z,w,d,y,slope,color){
+    const rise=w*.5*Math.abs(Math.tan(slope));
+    add(new T.BoxGeometry(w-.5,y-5.4+rise,d-.5).rotateZ(slope),slate,
+      x,(5.4+y-rise)/2,z);
+    add(new T.BoxGeometry(w,.21,d).rotateZ(slope),color,x,y,z);
+    for(let i=0;i<=12;i++){
+      const dx=(i/12-.5)*(w-.12);
+      box(x+dx,y+.12+dx*Math.tan(slope),z,.044,.045,d,0x8994a1);
+    }
   }
+  roof(-8.55,.2,5.6,22.95,6.41,.09,0x657281);
+  roof(-2.1,6,7.5,11.5,6.12,-.085,0x73808d);
+  roof(-3.6,-5.23,4.15,11.45,6.04,-.08,0x73808d);
+  roof(6.13,5.83,9.33,10.86,5.89,.05,0x586779);
+  const entry=front(plan[7],plan[6]),south=front(plan[5],plan[4]);
+  entry.windows(2.4,3.75,3,1.87,1.78,trim);
+  entry.windows(6.7,2.45,2,1.43,2.8,slate);
+  entry.panel(6.7,3.06,1.05,3.7,.19,2.15,blue);
+  entry.sign('BESTSTART',4.6,4.23,7.2,blue);
+  for(const x of [4.99,8.4])entry.panel(x,1.5,1.95,.13,3,.13,slate);
+  for(const x of [2.25,6.05,9.85]){
+    south.windows(x,3.02,3,1.9,1.64,trim);
+    south.panel(x,2.92,.35,3.24,.12,.74,slate);
+  }
+  for(const x of [3.15,9.1])front(plan[3],plan[2]).windows(x,5.35,4,1.51,2.86,trim);
+  // Timber privacy fence, turf and two tensioned shade sails.
+  box(7.42,-.87,-5.05,18.1,2,11,0x638446);
+  box(13.54,-.87,5.74,6.06,2,10.56,0x68894e);
+  function fence(x,z,w,angle){
+    const side=(u,y,d,h,c)=>add(new T.BoxGeometry(d,h,d<.2?.2:.12).rotateY(angle),c,
+      x+u*Math.cos(angle),y,z-u*Math.sin(angle));
+    side(0,.68,w,2.46,wood);
+    for(let i=0;i<=Math.ceil(w/1.8);i++)side(w*(i/Math.ceil(w/1.8)-.5),.85,.14,2.3,0x78644d);
+    side(0,1.94,w,.12,0x876b4b);
+  }
+  fence(16.5,.2,21.5,Math.PI/2);
+  fence(7.45,-10.52,18.1,0);
+  fence(13.45,10.94,6.1,0);
+  function sail(corners,color){
+    const g=new T.BufferGeometry(),vertices=[];
+    for(const [x,y,z] of corners){
+      vertices.push(x,y,z);
+      box(x,y*.5,z,.1,y+.22,.1,slate);
+    }
+    g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    g.setIndex(corners.length===3?[0,1,2]:[0,1,2,0,2,3]);
+    g.computeVertexNormals();add(g,color);
+  }
+  sail([[10.9,3.1,7],[16.2,2.6,7.8],[16.2,3.35,.9],[10.9,2.7,.3]],0x66b5d4);
+  sail([[10.9,3.15,-.3],[16.2,2.65,-9.9],[6.2,3.3,-9.9]],0x4283bd);
+}
+function wellingtonActiveExplorers(add){
+  const plan=[[-20.5,17.1],[-20.5,-16.5],[-6.8,-16.6],[-4.4,-17.5],[.3,-17.9],[4.8,-17.2],[6.4,-16.5],[20,-16.4],[19.9,13],[8.9,14.1],[8,14.8],[3.9,16.4],[-.6,17],[-5.2,16.2],[-6.1,15.5]];
+  const trim=0x28786b,mid=7.2;
+  const front=wellingtonHuttFront(add,plan,9,0xb5bcba);
+  const {panel,windows,sign}=front(plan[0],plan[14]);
+  windows(mid,mid*2-1,7,1.79,3.25,trim);
+  panel(mid,3.58,1,mid*2,.24,2,trim);
+  sign('ACTIVE EXPLORERS',mid,4.85,13.8,trim);
+  windows(mid,13.6,7,7.22,2.2,trim);
+  const wing=front(plan[9],plan[8]);
+  for(const y of [1.8,6.8])wing.windows(5.5,10,5,y,2.5,trim);
   // Split the low timber fence at the entrance.
   for(const side of [-1,1]){
     const w=mid-1.5;
@@ -927,6 +1179,201 @@ function wellingtonPlaceMakers(add,box){
   for(let i=-4;i<=4;i++)box(i*10,9.32,0,2,.16,24,0xd7e3e6);
 }
 
+
+// Continental Cars BMW / Wellington MINI Garage, 138 Hutt Road.
+// OSM 269480147. +Z faces the road, +X faces the southern vehicle yard.
+// Aerial layout between the dealership and La Cloche. The BMW wall
+// steps back at z=0.8. Keep the middle clear all the way to the rear yard.
+// [bay centre x, first z, count, heading, empty bays]
+const WELLINGTON_DEALER_ROWS=[
+  [27.6,13.3,5,90,[1]],
+  [24,-1.8,7,90,[]],
+  [37.6,15,6,-90,[3]],
+  [36.4,-2.4,6,-90,[]]
+];
+const WELLINGTON_BAY_WIDTH=2.8;
+// Stock changes per page load, never when the national map rebuilds nearby tiles.
+function wellingtonDealerStock(random=Math.random){
+  const pick=pool=>pool[Math.floor(random()*pool.length)];
+  function shuffle(pool){
+    for(let i=pool.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [pool[i],pool[j]]=[pool[j],pool[i]];
+    }
+    return pool;
+  }
+  const outside=[[7,23.76,86],[26.7,18.2,0]];
+  for(const [x,z,count,yaw,empty] of WELLINGTON_DEALER_ROWS){
+    for(let i=0;i<count;i++)if(!empty.includes(i))outside.push([x,z-i*WELLINGTON_BAY_WIDTH,yaw]);
+  }
+  const inside=[[-19,17.6,-20],[-12,17.6,-15],[-6,17.6,10],[6,17.6,-10],[12,17.6,15],[19,17.6,20]];
+  const modern=['x6mf96','x7g07','m3g80','f60jcw','f56'];
+  const used=['e46m3','e46330ci','e90323','e60m5','e82135i','e87120i','r53','r56','f56','m3g80'];
+  const trades=shuffle(['gti7','gt86','fit14','cl7']).slice(0,pick([1,2]));
+  const yard=[...trades,...used];
+  while(yard.length<outside.length)yard.push(pick(used));
+  const showroom=['x6mf96','m3g80','f60jcw',...shuffle(modern.slice()).slice(0,3)];
+  const paints=[0xf1f1eb,0xabbac0,0xd32228,0x255699,0xeab233,0x49515c,0x145445,0x252933];
+  function park(bays,stock,indoor){
+    shuffle(stock);
+    return bays.map((bay,i)=>[stock[i],pick(paints),...bay,indoor]);
+  }
+  return [...park(outside,yard,false),...park(inside,showroom,true)];
+}
+const WELLINGTON_DISPLAY_CARS=wellingtonDealerStock();
+
+function wellingtonDealerSigns(store){
+  function label(text,x,y,w,h,dark=false){
+    const map=asset('tex:dealer:'+text,()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=2048;canvas.height=Math.round(canvas.width*h/w);
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle=dark?'#141519':'#fafafa';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle=dark?'#fafafa':'#15171b';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='bold '+Math.round(canvas.height*.84)+'px Arial, sans-serif';
+      ctx.fillText(text,canvas.width/2,canvas.height*.54,canvas.width*.91);
+      const texture=new T.CanvasTexture(canvas);
+      texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8;
+      return texture;
+    });
+    const sign=new T.Mesh(asset('geo:dealer:sign:'+text,()=>new T.PlaneGeometry(w,h)),
+      asset('mat:dealer:sign:'+text,()=>new T.MeshBasicMaterial({map})));
+    sign.position.set(x,y,21.97);
+    store.add(sign);
+  }
+  label('Continental Cars',0,4.98,9.8,1.36);
+  label('BMW',8.7,4.98,2.8,1.36);
+  label('MINI',22.23,7.32,4.23,1.55,true);
+}
+function wellingtonDealerReady(root,models){
+  const store=root.getObjectByName(WELLINGTON_SHOPS.find(s=>s.model===wellingtonBMW).n);
+  if(store&&!store.children.some(child=>child.isLOD))
+    wellingtonDisplayCars(store,models,RallyRuntime.bakeTrafficModel);
+}
+function wellingtonBMW(add,box){
+  const white=0xf1f0ec,black=0x181a1e,steel=0x939b9d,glass=0x314a56,red=0xbd2730;
+  const base=[[-23.7,21.3],[24.8,21.3],[24.7,.8],[21,.2],[21.1,-21],[-23.2,-21.2],[-23.4,-12]];
+  // Recess the interior behind a full-height grid of mullions.
+  const front=wellingtonHuttFront(add,[[-23.5,12],[21,12],...base.slice(4)],8.65,0x585e62);
+  wellingtonFootprint(add,base,-2,.24,0x96999a);
+  wellingtonFootprint(add,base,8.72,9.15,white);
+  box(.5,4.42,12.12,47.6,8.45,.2,0xb4a68d);
+  box(.5,4.28,16.55,48.45,.27,9.36,0x8b8f92);
+  box(.5,6.58,20.99,48.34,4.19,.12,glass);
+  box(-23.57,4.48,16.51,.24,8.54,9.6,white);
+  box(22.9,4.56,6.44,3.95,8.53,11.48,black);
+  box(24.78,6.58,16.56,.12,4.19,9.56,black);
+  for(let i=0;i<=16;i++){
+    box(-23.6+i*3.02,4.55,21.31,.115,8.56,.18,steel);
+    if(i<16)box(-22.09+i*3.02,4.08,17,1.3,.075,.42,0xfff2c5);
+  }
+  for(let i=0;i<=3;i++)box(24.78,2.2,12+i*3.08,.14,4.08,.14,steel);
+  for(const y of [3.45,4.32,5.73,6.12,6.51])box(.55,y,21.4,48.5,.09,.14,steel);
+  for(const x of [-3,3])box(x,3.21,21.27,.46,6.13,.48,black);
+  box(0,2.05,21,5.56,3.6,.13,glass);
+  box(0,2.04,21.12,.13,3.58,.14,steel);
+  box(0,3.81,22.15,9,.24,2.48,white);
+  const face=front(base[0],base[1]);
+  box(0,4.98,21.78,9.8,1.36,.3,white);
+  box(7.85,4.98,21.78,4.55,1.36,.3,white);
+  face.panel(45.93,6.54,.19,4.98,4.25,.21,red);
+  face.panel(45.93,6.54,.33,4.67,3.96,.09,black);
+
+  // Quartered roundel beside the dealer name.
+  const disc=(r,z,c,a=0,length=Math.PI*2)=>add(new T.CircleGeometry(r,32,a,length),c,6.42,4.98,z);
+  disc(.59,21.99,black);disc(.43,22.01,white);
+  for(const a of [0,Math.PI])disc(.43,22.03,0x188ac7,a,Math.PI/2);
+}
+// Keep the showroom floor level. Outside, sample the road-adjusted ground
+// once per metre and use the same triangles for asphalt, paint and tyres.
+function wellingtonDealerYard(store,sample){
+  const c=Math.cos(store.rotation.y),s=Math.sin(store.rotation.y);
+  const origin=store.position,heights=new Map(),parts=[];
+  function vertex(x,z){
+    const key=z*100+x;
+    if(!heights.has(key))heights.set(key,
+      sample(origin.x+c*x+s*z,origin.z-s*x+c*z)-origin.y+.012);
+    return heights.get(key);
+  }
+  function grade(x,z){
+    const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j;
+    const b=vertex(i+1,j),d=vertex(i,j+1);
+    return u+v<=1?vertex(i,j)*(1-u-v)+b*u+d*v:
+      vertex(i+1,j+1)*(u+v-1)+b*(1-v)+d*(1-u);
+  }
+  store.yardGrade=grade;
+  function strip(left,right,start,end,color,lift=0){
+    const pos=[],steps=Math.ceil(end-start);
+    for(let j=0;j<steps;j++){
+      const z=start+(end-start)*j/steps,next=start+(end-start)*(j+1)/steps;
+      const point=(x,v)=>[x,grade(x,v)+lift,v];
+      for(let x=left;x<right;x=Math.floor(x)+1){
+        const r=Math.min(right,Math.floor(x)+1);
+        const a=point(x,z),b=point(r,z),d=point(x,next),e=point(r,next);
+        pos.push(...a,...d,...b,...d,...e,...b);
+      }
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.computeVertexNormals();
+    parts.push([geo,color,xform(0,0,0)]);
+  }
+  strip(-23.7,24.8,21.3,26.3,0xa6a7a4);
+  for(let z=-21;z<22;z++){
+    const right=41+.09*z;
+    strip(z<1?21:24.8,right,z,z+1,0x686b6c);
+  }
+  for(const [x,z,count] of WELLINGTON_DEALER_ROWS){
+    for(let i=0;i<=count;i++){
+      const at=z+(.5-i)*WELLINGTON_BAY_WIDTH;
+      strip(x-2.55,x+2.55,at-.043,at+.043,0xf1f0ec,.013);
+    }
+  }
+  const yard=new T.Mesh(mergeGeo(parts),store.material);
+  for(const [geo] of parts)geo.dispose();
+  yard.name='Hutt Road forecourt';
+  yard.receiveShadow=true;
+  store.add(yard);
+}
+function wellingtonDisplayCars(store,models,bake){
+  const lod=new T.LOD(),cars=new T.Group();
+  lod.addLevel(cars,0);lod.addLevel(new T.Group(),190);
+  store.add(lod);
+  const glazing=new T.Mesh(asset('geo:dealer:glass',()=>new T.BoxGeometry(48.3,3.97,.03)),
+    asset('mat:dealer:glass',()=>new T.MeshStandardMaterial({
+      color:0x6992a5,roughness:.14,metalness:.4,transparent:true,opacity:.19,depthWrite:false
+    })));
+  glazing.position.set(.55,2.24,21.18);
+  store.add(glazing);
+  const baked=new Map();
+  for(const [type,paint,x,z,degrees,indoor] of WELLINGTON_DISPLAY_CARS){
+    if(!models[type])continue;
+    if(!baked.has(type))baked.set(type,asset('geo:dealer:'+type,()=>bake(T,models[type],CAR_SHAPES[type],true)));
+    const group=new T.Group(),{parts,trimMap}=baked.get(type);
+    group.name='Display · '+type;
+    group.rotation.y=degrees*Math.PI/180;
+    const grade=store.yardGrade;
+    if(!indoor){
+      const dx=(grade(x+1,z)-grade(x-1,z))/2,dz=(grade(x,z+1)-grade(x,z-1))/2;
+      const normal=new T.Vector3(-dx,1,-dz).normalize();
+      group.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal));
+      group.position.set(x,grade(x,z)+.01,z);
+    }else group.position.set(x,.25,z);
+    for(const [key,geo] of Object.entries(parts)){
+      const color=key==='paint'?paint:key==='tail'?0xb92127:key==='head'?0xe8eff0:0xffffff;
+      const material=asset('mat:dealer:'+type+':'+key+':'+color,()=>new T.MeshStandardMaterial({
+        vertexColors:true,color,roughness:key==='glass'?.17:key==='paint'?.3:.68,
+        metalness:key==='paint'?.32:.14,map:key==='trim'?trimMap??null:null
+      }));
+      const mesh=new T.Mesh(geo,material);
+      mesh.castShadow=mesh.receiveShadow=true;
+      group.add(mesh);
+    }
+    cars.add(group);
+  }
+}
 
 function wellingtonSpotlight(add,box){
   const plan=[[-25.5,20.9],[-25.6,-20.9],[25.4,-20.3],[26.6,16.7],[-15.9,18.7],[-15.9,21.2]];
@@ -1008,7 +1455,7 @@ function wellingtonSpotlight(add,box){
 
 function buildWellingtonLandmarks(options){
   if(options?.campus)buildWellingtonCampus(options);
-  for(const landmark of WELLINGTON_LANDMARKS.concat(options?.shops||[])){
+  for(const landmark of WELLINGTON_LANDMARKS.concat(options?.shops||[],options?.campus?WELLINGTON_MARAE.concat(WELLINGTON_KELBURN):[])){
     const point=options?.toWorld?options.toWorld(landmark.x,landmark.z):{x:landmark.x,z:landmark.z,yaw:0};
     const yaw=T.MathUtils.degToRad(landmark.yaw??0)+(point.yaw||0);
     // Sample the entrance where the bare-earth model dips below the building.
@@ -1033,6 +1480,11 @@ function buildWellingtonLandmarks(options){
     mesh.position.set(point.x,terrain,point.z);
     mesh.rotation.y=yaw;
     mesh.castShadow=mesh.receiveShadow=true;
+    if(landmark.model===wellingtonBMW){
+      wellingtonDealerYard(mesh,options.yardSurface??options.terrain??(()=>terrain));
+      if(typeof document!=='undefined')wellingtonDealerSigns(mesh);
+      if(options.displayModels)wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel);
+    }
     (options?.root??game.stageGroup).add(mesh);
   }
 }

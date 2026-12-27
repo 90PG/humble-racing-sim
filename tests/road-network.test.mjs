@@ -757,3 +757,52 @@ test('bridge rails reject posts and spans inside unrelated travel lanes, preserv
   assert.ok(!hit(track,a,a,[])&&!hit(track,b,b,[]));
   assert.ok(hit(track,a,b,[]));
 });
+
+test('The Terrace separates opposing lanes before opening the second southbound lane',async()=>{
+  const {gunzipSync}=await import('node:zlib');
+  const data=JSON.parse(gunzipSync(fs.readFileSync(new URL('../src/data/wellington.gz',import.meta.url))));
+  const roads=[],owners=[],points=[],group=[];
+  for(const id of [106850264,1160162789,1160162790]){
+    const [,,w,structure,rank,oneway,lanes,p]=data.roads.find(r=>r[0]===id);
+    const start=owners.length;
+    let d=0;
+    for(let k=0;k<p.length;k+=4){
+      if(k)d+=Math.hypot(p[k]-p[k-4],p[k+1]-p[k-3]);
+      if(p[k+3]===7503)group.push(owners.length);
+      points.push(p[k],p[k+2],p[k+1],d);
+      owners.push(roads.length);
+    }
+    roads.push({id,w,structure,rank,oneway,lanes,datum:true,_start:start,_end:owners.length-1,anchors:[start,owners.length-1]});
+  }
+  const P=new Float64Array(points);
+  const {sections}=junctionWidths(P,owners,roads,new Map([[7503,group]]),true);
+  const [parent,north,south]=group;
+  for(const i of [north,south]){
+    const s=sections.get(i);
+    assert.equal(s.width,3.4);
+    assert.equal(s.lanes,1);
+    assert.equal(s.inner,-1);
+    assert.ok(Math.abs(s.x-s.tz*1.7-P[4*parent])<1e-6);
+    assert.ok(Math.abs(s.z+s.tx*1.7-P[4*parent+2])<1e-6);
+  }
+  let lanes=1;
+  for(let i=south;i>roads[2]._start;i--){
+    const s=sections.get(i);
+    assert.ok(s.lanes>=lanes&&s.lanes<=2);
+    lanes=s.lanes;
+  }
+  assert.ok(lanes>1.95);
+});
+
+test('The Terrace solid line follows the opposing edge across a widening banked strip',async()=>{
+  const {nzRoadPaint}=await import('../src/js/world/road-network/nz-road-paint.mjs');
+  const paint=nzRoadPaint({});
+  paint.rightEdge([0,0,0,3.4,0,0,0,1,10,6.8,2,10],0,.15);
+  assert.equal(paint.pos.length,27);
+  assert.equal(paint.color.length,paint.pos.length);
+  for(let i=0;i<paint.pos.length;i+=3){
+    const [x,y,z]=paint.pos.slice(i,i+3);
+    assert.ok(x>=0&&x<=.151);
+    assert.ok(Math.abs(y-.006-z/10-Math.max(0,(x/3.4+z/10-1)/2))<1e-7);
+  }
+});

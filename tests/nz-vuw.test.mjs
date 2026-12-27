@@ -37,3 +37,52 @@ test('Each campus mask matches both the city pack and the detailed NZ footprint'
     assert.ok(detail.some(([u,v])=>Math.abs(u-east)<1.6&&Math.abs(v+north)<1.6),name);
   }
 });
+
+test('Kelburn Parade sees Ngā Mokopuna in front of the retained wharenui',()=>{
+  const {render,marks}=new Function('T','asset',read('src/js/world/170-props-kit.js')+'\n'+
+    read('src/js/world/062-wellington-landmarks.js')+
+    ';return {render:buildWellingtonLandmarks,marks:WELLINGTON_MARAE}')(T,(_,make)=>make());
+  const projection=proj4('+proj=utm +zone=60 +south +datum=WGS84',
+    '+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m');
+  function toWorld(u,v){
+    const [x,n]=projection.forward([313781.06982+u,5427052.79588-v]);
+    return {x,z:-n,yaw:-.0483};
+  }
+  const root=new T.Group();
+  render({root,campus:true,toWorld,terrain:()=>98});
+  root.updateMatrixWorld(true);
+  const [front,hall]=marks.map(m=>root.getObjectByName(m.n));
+  const ray=new T.Raycaster(new T.Vector3(164579,101,-21613),
+    new T.Vector3(-.92,0,-.39).normalize());
+  const hit=ray.intersectObjects([front,hall])[0];
+  assert.equal(hit.object,front);
+  assert.ok(hit.distance>5&&hit.distance<16);
+  const {roads,buildings}=JSON.parse(gunzipSync(read('src/data/wellington.gz')));
+  assert.ok(buildings.some(([x,z])=>x===-732&&z===272));
+  const route=roads.find(r=>r[0]===828764767);
+  const points=route[7];
+  front.geometry.computeBoundingBox();
+  const bounds=front.geometry.boundingBox;
+  for(let i=0;i<points.length;i+=4){
+    const {x,z}=toWorld(points[i],points[i+1]);
+    const local=front.worldToLocal(new T.Vector3(x,points[i+2],z));
+    assert.ok(local.z-bounds.max.z>route[2]/2,'canopy clears both travel lanes');
+  }
+  assert.ok(bounds.max.y>14&&bounds.max.y<16);
+  assert.ok(hall.position.distanceTo(front.position)>20);
+});
+
+test('Kelburn has pitched roofs, clear road space below the bridge and an open shelter',()=>{
+  const {render,marks}=new Function('T','asset',read('src/js/world/170-props-kit.js')+'\n'+
+    read('src/js/world/062-wellington-landmarks.js')+
+    ';return {render:buildWellingtonLandmarks,marks:WELLINGTON_KELBURN}')(T,(_,make)=>make());
+  const root=new T.Group();
+  render({root,campus:true,toWorld:(x,z)=>({x,z,yaw:0}),terrain:()=>0});
+  root.updateMatrixWorld(true);
+  const [bridge,,shelter]=marks.map(m=>root.getObjectByName(m.n));
+  assert.ok(new T.Box3().setFromObject(bridge).min.y>5.5);
+  const ray=new T.Raycaster(shelter.position.clone(),new T.Vector3(0,1,0));
+  assert.ok(ray.intersectObject(shelter)[0].distance>3);
+  const home=root.getObjectByName('VUW · KP10');
+  assert.ok(new T.Box3().setFromObject(home).max.y>rows.find(r=>r[1]==='KP10')[4]*3.05+1);
+});

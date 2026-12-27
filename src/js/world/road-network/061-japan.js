@@ -3032,8 +3032,19 @@ function makeNationWorld(cfg){
       const cityOverlays=new Set((N.currentBuilt?.map.overlayLandmarks||[]).map(item=>item.overlay));
       for(const overlay of cityOverlays){
         overlay.api.buildLandmarks({
-          root,campus:overlay.config.campus,shops:overlay.config.shops,
+          root,campus:overlay.config.campus,shops:overlay.config.shops,displayModels:game.car?.models,
           landmarkTerrain,
+          yardSurface(x,z){
+            // cityGroundHeight cuts the terrain below the pavement. Restore
+            // the driving surface at the crossover, fading into the verge.
+            const ground=cityGroundHeight(x,z);
+            let height=ground;
+            for(const [road,foot] of cityGroundFeet){
+              if(foot.deck||road.structure||foot.offset>=1)continue;
+              height=Math.max(height,lerp(foot.height,ground,smooth(Math.max(0,foot.offset))));
+            }
+            return height;
+          },
           toWorld:(x,z)=>{const p=cityToNation(overlay,x,z);return{x:p.x,z:p.z,yaw:overlayYaw(overlay,x,z,0)}},
           terrain:(x,z)=>N.terrain(x,z),
         });

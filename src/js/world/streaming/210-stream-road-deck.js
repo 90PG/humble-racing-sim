@@ -57,7 +57,10 @@ function* buildRoadChunk(ctx){
     const ground=nz&&!rd.structure&&!s.deck&&!rd.passage;
     const exposed=ground||nz&&rd.structure===1;
     const observed=exposed&&survey?.surveyed(rd.id,s.p.x,s.p.z);
-    const fallback=nz&&!observed&&!rd.roundabout&&lanes>1.1&&(rd.rank<6||lanes>=3||!ground);
+    // The Terrace's surveyed centre line predates the 2-to-1 taper.
+    // Draw the opposing boundary on the right edge of the southbound strip.
+    const terrace=nz&&rd.id===1160162790;
+    const fallback=terrace?lanes>=1.8:nz&&!observed&&!rd.roundabout&&lanes>1.1&&(rd.rank<6||lanes>=3||!ground);
     // Rural chipseal usually meets a gravel verge. Keep concrete kerbs
     // on built-up streets and wherever a mapped footway follows the road.
     const rural=ground&&!rd.roundabout&&nzRuralTile(game.track,Math.floor(s.p.x/TILE),Math.floor(s.p.z/TILE));
@@ -87,7 +90,9 @@ function* buildRoadChunk(ctx){
     if(connect){
       const k=pos.length/3-4;
       idx.push(k,k+2,k+1,k+1,k+2,k+3);
-      if(paint&&exposed){
+      if(terrace&&paint){
+        paint.rightEdge(pos,k,.15);
+      }else if(paint&&exposed){
         paint.face(pos,k,k+2,k+1,rd.id);
         paint.face(pos,k+1,k+2,k+3,rd.id);
       }

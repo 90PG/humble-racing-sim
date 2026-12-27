@@ -80,5 +80,19 @@ export function nzRoadPaint(index){
       }
     }
   }
-  return {face,pos,color,get junctionFaces(){return junctionFaces}};
+  // The strip is triangulated A-C-B, B-C-D. Intersect its diagonal
+  // as well as both cross-sections so the line stays flush on a grade.
+  function rightEdge(vertices,k,width){
+    const at=i=>vertices.slice(3*(k+i),3*(k+i)+3);
+    const a=at(0),b=at(1),c=at(2),d=at(3);
+    const fraction=(p,q)=>width/Math.max(width,Math.hypot(q[0]-p[0],q[2]-p[2]));
+    const f=fraction(a,b),g=fraction(c,d);
+    const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+    const start=mix(a,b,f),end=mix(c,d,g),join=mix(c,b,g/(1-f+g));
+    for(const v of [a,c,start,start,c,join,join,c,end]){
+      pos.push(v[0],v[1]+.006,v[2]);
+      color.push(...white);
+    }
+  }
+  return {face,rightEdge,pos,color,get junctionFaces(){return junctionFaces}};
 }

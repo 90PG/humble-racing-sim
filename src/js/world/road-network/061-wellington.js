@@ -27,7 +27,7 @@ CITY_API.wellington=makeCityApi({
   nationOverlay:{
     nation:'nz',region:'wellington',
     shops:WELLINGTON_SHOPS,
-    campus:{n:'Victoria University of Wellington',x:-609,z:323,blocks:WELLINGTON_CAMPUS.map(row=>row[6])},
+    campus:{n:'Victoria University of Wellington',x:-609,z:323,blocks:WELLINGTON_CAMPUS.map(row=>row[6]).concat(WELLINGTON_MARAE.concat(WELLINGTON_KELBURN).flatMap(m=>m.blocks||[]))},
     // import-wellington.py 使用 EPSG:32660 的真北距。063-imagery 的负北距是
     // Web Mercator 逆算专用值（真北距减 10,000,000），不能直接拿来做 UTM 转换。
     utm:{zone:60,south:true,easting:313781.0698224985,northing:5427052.795877879},
@@ -52,6 +52,21 @@ CITY_API.wellington=makeCityApi({
 // Apply the same local displacement to all arms at each shared node,
 // fading out along the approach roads before the next junction.
 function wellingtonMotorwayDecks(roads){
+  // The Terrace off-ramp splits on a single deck. The sampled left lane
+  // climbs a spurious 0.7 m before dropping back onto the street in 7 m.
+  // Interpolate along both halves together, preserving both tie-in levels.
+  const slip=roads.find(r=>r[0]===1124921993)?.[7];
+  const exit=roads.find(r=>r[0]===1124921995)?.[7];
+  if(slip&&exit&&slip.at(-1)===exit[3]){
+    const stations=[];
+    let distance=0;
+    for(const p of [slip,exit])for(let i=0;i<p.length;i+=4){
+      if(i)distance+=Math.hypot(p[i]-p[i-4],p[i+1]-p[i-3]);
+      stations.push([p,i,distance]);
+    }
+    const start=slip[2],end=exit.at(-2);
+    if(distance>0)for(const [p,i,d] of stations)p[i+2]=start+(end-start)*d/distance;
+  }
   const north=new Set([5184892,156110106,156110102,426674670,121054828]);
   const south=new Set([5184893,156110101,156110104]);
   for(const [id,,,,,,,p] of roads){

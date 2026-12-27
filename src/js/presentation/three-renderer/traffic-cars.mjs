@@ -4,7 +4,7 @@ import {nzBusLiveryAt} from './nz-bus-livery.mjs';
 
 // Bake local transforms once per model. Never copy player steering, upgrades to
 // paint or live material intensities into the civilian fleet.
-function bakeModel(T,model,shape){
+export function bakeModel(T,model,shape,parked=false){
   const parts=new Map(),white=new T.Color(0xffffff);
   // 胎面材质的深色在贴图里（材质 color 是默认白），烘焙不采样贴图——轮胎橡胶按共享胎色取平色，
   // 否则 e250a26 之后的无顶点色胎面几何会把车流轮胎烘成纯白。
@@ -14,7 +14,7 @@ function bakeModel(T,model,shape){
   const busMarks=new Map(Object.entries(model.shell.busMarks??{}).map(([key,mesh])=>[mesh,key]));
   let trailer=false;
   function collect(node,parent,geometry=node.geometry,batchKey,forceColor){
-    if(node===model.shell.dht)return;
+    if(node===model.shell.dht||parked&&node===model.driver?.group)return;
     const top=model.shell.softTop;
     if(node===top?.group){
       // Bake the open car with its tonneau seated, even mid-cycle.

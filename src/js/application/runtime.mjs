@@ -53,7 +53,7 @@ export {createTraffic,trafficCounts,trafficCapacity} from '../world/road-network
 export {speedingDriver} from '../world/road-network/traffic-speed.mjs';
 export {overtakeRefusal} from '../world/road-network/traffic-overtake.mjs';
 export {BUS_LINES,headwayMinutes} from '../world/road-network/traffic-schedule.mjs';
-export {trafficMeshes} from '../presentation/three-renderer/traffic-cars.mjs';
+export {trafficMeshes,bakeModel as bakeTrafficModel} from '../presentation/three-renderer/traffic-cars.mjs';
 export {nzBusLiveryAt} from '../presentation/three-renderer/nz-bus-livery.mjs';
 export {nzRoadBed,nzBedHeight} from '../world/terrain/nz-road-bed.mjs';
 export {WorkerPool} from '../infrastructure/worker-pool.mjs';

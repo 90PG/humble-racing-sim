@@ -541,7 +541,12 @@ function cityPlanDivision(P,arms,plans,continuations,driveways,nz){
   }
   const lanes=branches[0].rd.lanes+branches[1].rd.lanes,total=branches[0].rd.w+branches[1].rd.w;
   // A shallow motorway exit can add one deceleration lane.
-  const gain=parallel&&parent.rd.oneway&&parent.rd.lanes>=2&&lanes===parent.rd.lanes+1&&
+  // The Terrace: northbound keeps one lane while the two southbound
+  // lanes converge to one. Give each direction half the undivided road.
+  const terrace=nz&&!parallel&&parent.rd.id===106850264&&parent.rd.lanes===2&&
+    branches.some(a=>a.rd.id===1160162789&&a.rd.lanes===1)&&
+    branches.some(a=>a.rd.id===1160162790&&a.rd.lanes===2);
+  const gain=terrace||parallel&&parent.rd.oneway&&parent.rd.lanes>=2&&lanes===parent.rd.lanes+1&&
     branches.some(a=>a.rd.lanes===1)&&arms.every(a=>!a.rd.structure&&a.rd.rank<=5)&&
     branches.every(a=>a.dx*parent.dx+a.dz*parent.dz<-.94);
   if(!gain&&(parent.rd.lanes<lanes||parent.rd.lanes>lanes+(parallel?0:1)||
@@ -1505,9 +1510,26 @@ function* cityHouseSpace(tile){
   return space;
 }
 
+// OSM houses on the southern bend with a default 12 m city extrusion
+// and no tagged height. Match national detail centres only.
+const KELBURN_HOMES=[
+  [164460.6,-21348], // 256900311
+  [164460.1,-21409.4], // 257909797
+  [164454,-21381.1], // 257909798
+  [164454,-21396.6], // 257909801
+  [164496.9,-21436.3], // 257909805
+  [164467.8,-21423.9], // 259320162
+  [164406.5,-21334.2], // 260231254
+  [164482.5,-21420], // 292976827
+  [164433.7,-21334.5], // 1010943998
+];
 function cityHouse(tile,batch,grid,near,x,z,points,area,h,y,bottom,survey=null){
-  if(!batch||!survey&&(h>7.5||area>485||area<42))return false;
-  const land=grid?.[Math.round((z-tile.z0)/tile.cell)*(tile.div+1)+Math.round((x-tile.x0)/tile.cell)];
+  if(!batch)return false;
+  const kelburn=!survey&&game.track.nation==='nz'&&x>164404&&x<164499&&z>-21426&&z<-21332&&
+    KELBURN_HOMES.some(([u,v])=>Math.hypot(x-u,z-v)<1.6);
+  if(kelburn&&(!h||h===12))h=6.1;
+  if(!survey&&(h>7.5||area>485||area<42))return false;
+  const land=kelburn?13:grid?.[Math.round((z-tile.z0)/tile.cell)*(tile.div+1)+Math.round((x-tile.x0)/tile.cell)];
   // Old packs have no driveway evidence. Use the closest reachable ground
   // segment, never an expressway above, below or behind a retaining wall.
   let best=42**2,road=survey?.front?{x:survey.front[0],y:survey.front[1]}:null;

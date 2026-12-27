@@ -140,6 +140,8 @@ async function prepareInitialStage(){
 
 function assembleGame(){
   game.car=makeCar();
+  // Direct stage links construct landmarks before the player fleet exists.
+  if(game.track.nation==='nz')wellingtonDealerReady(game.stageGroup,game.car.models);
   game.particles=makeParticles();
   game.input=makeInput();
   addEventListener('pagehide',event=>{
