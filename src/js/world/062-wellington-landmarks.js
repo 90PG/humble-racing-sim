@@ -1536,7 +1536,6 @@ const WELLINGTON_COURTENAY=[
   [421,731,34.8,19,1,-22,0xc3b39b,0x383030],
   [440,789,11.8,25,2,158,0xb87851,0x173a38],
   [463,798,9.8,25,3,158,0xd9d5c7,0x354351],
-  [465,733,19.8,48,2,-21,0x975747,0x232624],
   [475,807,5.8,34,1,158,0xd3b188,0x622c2a],
   [538,854,20.8,75,2,159,0xc8b499,0x313436],
   [557,764,7.8,32,2,-22,0x8b4e38,0x43362d],
@@ -1548,7 +1547,7 @@ const WELLINGTON_COURTENAY=[
   const count=Math.max(names?.split('|').length||1,Math.round(w/8)),span=w/count,front=d/2;
   const shops=Array.from({length:count},(_,i)=>({x:(i-(count-1)/2)*span,
     paint:[paint,0x502e31,0x28354a,0x34443c,0x59442e][i]}));
-  const modern=floors>=3&&x!==452,brick=[267,351,440,465,557,618].includes(x);
+  const modern=floors>=3&&x!==452,brick=[267,351,440,557,618].includes(x);
   return {n:names?.replaceAll('|',' & ')||'Courtenay Place '+x,x,z,yaw,entranceZ:front,blocks:[[x,z]],
     courtenay:true,
     model(add,box){
@@ -1736,24 +1735,946 @@ function wellingtonNewWorldLot(strip){
   for(let v=-29;v<5;v+=.95)mark(18,20.5,v,v+.44);
 }
 
-function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,yaw=0}){
-  const mat=asset('mat:courtenay:'+text+':'+w,()=>{
+function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0}){
+  const mat=asset('mat:courtenay:'+text+':'+w+':'+h+':'+paint+':'+ink,()=>{
     const canvas=document.createElement('canvas');
     canvas.width=1024;canvas.height=Math.round(1024*h/w);
     const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#'+paint.toString(16).padStart(6,'0');
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle='#fff1ce';
+    if(paint!=null){
+      ctx.fillStyle='#'+paint.toString(16).padStart(6,'0');
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+    ctx.fillStyle='#'+ink.toString(16).padStart(6,'0');
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold '+Math.round(canvas.height*.79)+'px Arial, sans-serif';
     ctx.fillText(text,512,canvas.height*.54,960);
     const map=new T.CanvasTexture(canvas);
     map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
-    return new T.MeshBasicMaterial({map});
+    return new T.MeshBasicMaterial({map,alphaTest:paint==null?.4:0});
   });
   const sign=new T.Mesh(asset('geo:courtenay:'+w+':'+h,()=>new T.PlaneGeometry(w,h)),mat);
   sign.position.set(x,y,z);sign.rotation.y=yaw;
   mesh.add(sign);
+}
+
+// 25 Tory Street occupies the north end of a shared block. Local +Z looks
+// west across Tory, +X runs south towards Courtenay Place.
+function wellingtonDragons(add,box){
+  const cream=0xdbcab1,iron=0x282a2b,glass=0x324957,red=0x922127,gold=0xd6a359;
+  const brick=0x975747,stone=0xe5d2ae,shade=0x68463c;
+  // One shell for both frontages. The recessed ground floor leaves room
+  // for the shop windows, soffits and suspended verandas.
+  box(-.25,1,-1,46.9,6,17,iron);
+  box(0,7.8,-.7,47.4,7.6,17.6,brick);
+  box(0,11.65,-.7,47.4,.18,17.6,0x565456);
+  for(const x of [-13,8]){
+    box(x,12.28,-3,5,1.2,3,0x88857b);
+    box(x,12.93,-3,5.2,.16,3.2,0xbab5aa);
+    for(const dx of [-1.1,1.1])add(new T.CylinderGeometry(.83,.83,.12,12),iron,x+dx,13.05,-3);
+  }
+
+  // Distances measured outwards from each ground-floor shopfront.
+  function frontage(panel,start,length,bays,firstShop,tenants){
+    for(const [y,h,t,c] of [[4.48,.25,.93,stone],[8.05,.16,.8,shade],
+      [11.29,.26,.93,stone],[11.85,.88,.62,brick],[12.34,.16,1,stone]]){
+      panel(start+length/2,y,t/2,length,h,t,c);
+    }
+    const pitch=length/bays;
+    for(let i=0;i<bays;i++){
+      const u=start+pitch*(i+.5);
+      for(const y of [6.24,9.73]){
+        panel(u,y,.63,2.22,2.74,.16,stone);
+        panel(u,y,.73,1.92,2.44,.09,i%4===1?0x405a66:glass);
+        panel(u,y,.81,.085,2.48,.09,cream);
+        panel(u,y+.57,.81,1.95,.085,.09,cream);
+        panel(u,y-1.37,.79,2.4,.16,.49,stone);
+      }
+      if(i%2===0)panel(u-pitch/2+.18,7.99,.71,.33,7.15,.33,shade);
+      for(const dx of [-.71,0,.71])panel(u+dx,11.65,.69,.31,.44,.27,stone);
+    }
+    const span=(length-firstShop)/tenants.length;
+    for(const [i,paint] of tenants.entries()){
+      const u=start+firstShop+span*(i+.5);
+      panel(u,1.92,.08,span-.1,3.84,.21,paint);
+      const step=(span-.52)/4;
+      for(let k=0;k<4;k++){
+        const x=u+(k-1.5)*step,door=k===(i%2?2:1);
+        panel(x,door?1.54:1.82,.21,step-.11,door?3.06:2.48,.1,door?0x1b3038:glass);
+        panel(x,2.56,.29,step,.08,.09,iron);
+        if(door)panel(x+.38,1.28,.34,.05,.73,.09,stone);
+        else panel(x,.54,.29,step,.09,.18,stone);
+      }
+      panel(u,3.56,.85,span-.04,.17,1.7,iron);
+      panel(u,3.58,1.65,span-.04,.48,.16,paint);
+      panel(u,3.39,1.74,span-.04,.055,.045,cream);
+      for(const side of [-1,1]){
+        const x=u+side*(span/2-.22);
+        panel(x,1.76,.21,.24,3.52,.44,shade);
+        panel(x,3.43,.9,.75,.12,.32,0xffdfaa);
+        panel(x,4.14,1.5,.055,.7,.055,iron);
+        panel(x,4.46,1.08,.055,.07,.92,iron);
+      }
+    }
+  }
+  frontage((u,y,t,w,h,d,c)=>box(u,y,7.5+t,w,h,d,c),
+    -23.7,46.9,16,11.9,[0x32453c,0x653633,0x273444,0x373433]);
+  frontage((u,y,t,w,h,d,c)=>box(23.2+t,y,-u,d,h,w,c),
+    -7.5,17,6,0,[0x373433,0x204446,0x572f32]);
+  box(23.99,3.56,8.32,1.58,.48,1.64,0x373433);
+  box(23.29,1.62,7.58,.56,4.5,.56,shade);
+  box(23.68,8.12,8.04,1.04,8.36,1.12,brick);
+  box(23.98,12.34,8.35,.63,.16,.65,stone);
+  // The doorway is aligned with the projected address, about 20 m north of centre.
+  const cx=-17.73;
+  box(cx,2.26,7.61,11.8,4.52,.2,iron);
+  for(let i=-2;i<=2;i++){
+    const x=cx+i*2.22,door=i===-1;
+    box(x,1.56,7.75,2.05,door?3.04:2.31,.12,door?glass:0x724237);
+    box(x,1.56,7.84,.07,3.1,.1,gold);
+    if(door){
+      for(const dx of [-.16,.16])box(x+dx,1.26,7.98,.045,.65,.12,gold);
+    }else{
+      box(x,2.42,7.86,2.06,.065,.1,gold);
+      box(x,.34,7.84,2.06,.68,.15,red);
+    }
+    for(const dx of [-1.07,1.07])box(x+dx,1.57,7.85,.085,3.14,.16,red);
+  }
+  box(cx,3.28,8.27,11.84,.22,1.56,iron);
+  box(cx,3.94,8.97,11.84,1.24,.2,red);
+  for(const y of [3.36,4.52])box(cx,y,9.09,11.85,.055,.07,gold);
+  for(const dx of [-5.32,-.96,2.22,5.32]){
+    const x=cx+dx;
+    add(new T.SphereGeometry(.26,12,8).scale(1,1.23,1),0xcf3022,x,2.78,8.48);
+    add(new T.CylinderGeometry(.095,.095,.8,8),gold,x,2.78,8.48);
+    box(x,2.27,8.48,.055,.24,.055,red);
+  }
+  // Gilded dragon relief beside the double doors.
+  const curve=new T.CatmullRomCurve3([
+    [-.65,.91],[-.18,1.07],[.53,1.32],[.26,1.64],[-.48,1.72],[-.52,2.07],[.21,2.15]
+  ].map(([x,y])=>new T.Vector3(x,y,7.99)));
+  add(new T.TubeGeometry(curve,30,.085,6,false),gold,cx,0,0);
+  add(new T.SphereGeometry(.18,10,6).scale(1.5,1,.65),gold,cx+.31,2.16,8);
+  box(cx+.55,2.1,8,.29,.14,.19,gold);
+  box(cx+.39,2.2,8.12,.065,.065,.04,iron);
+  for(const dx of [.14,.28])
+    add(new T.ConeGeometry(.06,.31,5).rotateZ(.52),gold,cx+dx,2.37,8);
+  for(const dx of [-3.33,-1.11]){
+    box(cx+dx,1.57,8,.15,3.14,.25,red);
+    for(const y of [.22,2.91])box(cx+dx,y,8,.21,.12,.29,gold);
+  }
+  // Framed menu and illuminated transoms.
+  box(cx-4.44,1.53,7.96,.91,1.22,.11,gold);
+  box(cx-4.44,1.53,8.03,.8,1.1,.05,cream);
+  for(let i=0;i<6;i++)box(cx-4.44,1.84-i*.13,8.07,i%2?.45:.62,.032,.03,shade);
+  for(let i=-2;i<=2;i++){
+    box(cx+i*2.22,2.92,7.89,1.98,.31,.09,0xffcd80);
+    for(const dx of [-.6,0,.6])box(cx+i*2.22+dx,2.92,7.96,.055,.33,.06,red);
+  }
+  // Double-sided blade visible from either driving direction.
+  for(const y of [4.91,6.63])box(cx,y,8.43,.09,.08,.86,iron);
+  box(cx,5.77,9.05,.16,1.96,1.32,red);
+}
+
+// Local +Z faces the road. Cambridge and Kent are opposite carriageways.
+// Each row uses [first bay centre, z, count, vacant indices]. The same
+// coordinates drive the paint and the parked stock.
+const WELLINGTON_TERRACE_DEALERS=[
+  {n:'Gazley · 41 Cambridge Terrace',x:551,z:1010,yaw:68.5,blocks:[[551,1010],[549,1023]],
+    width:24,front:12,back:-10,height:6.9,site:[-17.4,8.3,-10,12.6],
+    outline:[[-16,-2],[-16,5.7],[-9,12],[8,12]],
+    inside:[[-12,'vipervx',2],[-5,'f458italia',7],[5,'c6z06']],
+    rows:[],used:[],style:'gazley'},
+  {style:'armstrong'},
+  // 75 Cambridge: polygonal Mitsubishi hall and separate Mercedes-Benz frontage.
+  {n:'Gazley · 75 Cambridge Terrace',x:407,z:1334,yaw:68,blocks:[[396,1330]],
+    entranceX:-17.5,width:29,front:15,back:-12,height:8.7,site:[-45,27,-11,28],
+    outline:[[-31,0],[-22,15],[-13,15],[-8,11],[-8,5],[-2,2]],
+    inside:[[-26,'evo3',1,0],[-21,'evo3',9],[-15,'evo3',9],[-11,'evo3',-.3,0]],
+    secondHall:{outline:[[.5,-12.2],[26.5,-12.2]],rear:-27.8,
+      inside:[[4,'saloon03',-16.6,-16],[14,'saloon03',-17,12],[21,'saloon03',-16.7,-14]]},
+    rows:[[-42,24,5,[2]],[-18,23.8,5,[1,3]],[5.2,23.3,7,[]],[5.2,16.5,7,[3]],
+      [5.2,9.4,7,[2]],[5.2,2.9,7,[0]],[-42,13,3,[1]]],
+    used:['saloon03','evo3','pickup15','utility16','saloon03','evo3','crv'],style:'star'},
+  {n:'Gazley · 38 Kent Terrace',x:585,z:1095,yaw:-112,blocks:[[600,1088],[598,1103]],
+    width:32,front:1,back:-22,height:7.8,site:[-26,37,-21,6.5],
+    outline:[[-16,3],[-5,3],[-5,-1],[16,-1]],
+    inside:[[-12.5,'golf7tsi'],[-7.5,'gti7'],[6,'golf7r',-5],[12,'gti7',-5]],
+    rows:[[-24,2,3,[1]],[0,3,4,[1]],[18.5,2,6,[2]],[18.5,-8,6,[3]],[18.5,-17,6,[0,4]]],
+    used:['golf7tsi','gti7','golf7r','fit14','golf7tsi','f56'],style:'vw'},
+  {n:'Rutherford & Bond Toyota · 54 Kent Terrace',x:560,z:1218,yaw:-111.43,blocks:[[560,1218]],
+    entranceX:-15,entranceZ:3.4,site:[-29.5,29.6,-27.3,27.8],
+    used:['utility16','pickup15','hybrid12','sedan05','prado14','gr86','nhw20','liftback10'],style:'toyota'},
+  {n:'Honda Store Wellington · 65 Kent Terrace',x:518,z:1327,yaw:-111.93,blocks:[[518,1327]],
+    entranceX:4,entranceZ:25,site:[-46,24.3,-33.7,29],
+    used:['fit14','crv','cl7','fit20','ep3','dc5is','fit08','ek9'],style:'honda'},
+  {n:'Armstrong’s BAIC · Kent Terrace',x:486,z:1365,yaw:-111.93,blocks:[[486,1365],[516,1372]],
+    entranceX:-2.1,entranceZ:4,site:[-21.2,5.4,-12.65,12.2],
+    used:['utility16','crv','saloon03','sq7','hybrid12'],style:'baic'}
+].map(wellingtonTerraceDealer);
+
+// LINZ Wellington 2025, BQ31_1000_2236. +X points to Fifeshire Ave,
+// +Z to Cambridge Tce. The two showrooms face perpendicular directions.
+function wellingtonArmstrong({run,box,details,signs,panes}){
+  const silver=0xbdc5cb,metal=0x7e898e,white=0xf6f6f3,ink=0x22282c,glass=0x364d59,red=0xc01a27;
+  const stock=[],bays=[];
+  function car(id,u,v,angle,inside=false){
+    stock.push([id,Math.random(),u,v,angle,inside]);
+  }
+  function floor(x0,x1,z0,z1){
+    box((x0+x1)/2,-.88,(z0+z1)/2,x1-x0,2.24,z1-z0,0x96999a);
+  }
+  function rings(face,t,h,r,d){
+    for(let i=0;i<4;i++){
+      const [x,y,z]=face.at(t+(i-1.5)*r*1.48,h,d);
+      details.push(add=>add(new T.TorusGeometry(r,r*.13,6,32).rotateY(face.angle),silver,x,y,z));
+    }
+  }
+  // Audi: the glazed gable faces Cambridge. The long curved eave runs
+  // down the side of the car yard, from the street towards Porsche.
+  floor(-13.4,3.6,.8,24.8);
+  const end=run([-13.4,24.8],[3.6,24.8]),audi=run([3.6,24.8],[3.6,.8]);
+  end.glazing(6.42,2.5,metal);
+  audi.glazing(6.42,3,metal);
+  const roof=u=>9.64-.026*(u+7.4)**2;
+  for(let i=0;i<20;i++){
+    const u=-13.4+.85*i,y=roof(u),dy=roof(u+.85)-y;
+    const tilt=Math.atan2(dy,.85),len=Math.hypot(.85,dy);
+    details.push(add=>{
+      add(new T.BoxGeometry(len+.024,.17,24.9).rotateZ(tilt),silver,u+.425,y+dy/2,12.85);
+      for(const v of [1,7,13,19,24.9])
+        add(new T.BoxGeometry(len+.04,.22,.14).rotateZ(tilt),metal,u+.425,y+dy/2-.18,v);
+    });
+    const h=y+dy/2-6.4;
+    end.panel(.85*i+.425,6.4+h/2,0,.86,h,.12,0x526977);
+    if(i%3===0)end.panel(.85*i,6.4+h/2,.09,.075,h,.09,silver);
+  }
+  end.panel(3.1,4.04,.12,3.36,7.65,.34,metal);
+  for(let i=0;i<33;i++)end.panel(3.1,.52+i*.218,.32,3.3,.033,.04,silver);
+  rings(end,3.1,5.6,.48,.43);
+  end.label('66',6,3.1,1.2,.92,null,white,.2);
+  end.band(4.2,.09,metal);
+  end.band(6.41,.095,silver);
+  end.panel(8,7.77,.125,14,.075,.095,silver);
+  audi.band(4.35,1.15,glass);
+  audi.band(3.72,.13,silver);
+  rings(audi,3.25,4.43,.52,.24);
+  audi.label('Audi',6.94,4.4,3.2,1.13,null,red,.25);
+  audi.label('Armstrong’s',20,4.37,6.6,.98,null,white,.25);
+  for(let j=0;j<5;j++)box(2.5+j*.43,7.24-j*.22,12.86,.25,.11,24.68,silver);
+  for(let j=0;j<9;j++){
+    const v=1+j*3;
+    details.push(add=>add(new T.BoxGeometry(2.54,.1,.14).rotateZ(-.48),silver,3.4,6.77,v));
+  }
+  for(let j=0;j<=8;j++){
+    const v=24.8-j*3;
+    details.push(add=>add(new T.CylinderGeometry(.093,.14,6.69,10).rotateZ(-.185),metal,4.15,3.43,v));
+    box(4.15,6.24,v,1.74,.14,.14,silver);
+  }
+  box(-13.37,4.28,12.8,.2,8.57,24,ink);
+  box(-9.66,4.33,12.8,7.5,.32,24,white);
+  box(-5.97,5.05,12.8,.1,1.18,24,glass);
+  box(-5.95,5.7,12.8,.14,.1,24,silver);
+  box(-4.9,4.23,.87,17,8.45,.2,metal);
+  for(const v of [4.8,10.6,16.4,22]){
+    car('sq7',-.75,v,90,true);
+    box(-.75,6.13,v,2.7,.09,.54,white);
+    box(-6,2.2,v,.22,4.25,.22,white);
+  }
+  box(-4.7,1.43,21.7,.24,2.53,3.5,red);
+
+  // Porsche faces back across the same forecourt. The outer corner
+  // turns onto Fifeshire Avenue and the inner return meets the link.
+  const curve=[[.8,-13.4],[9.4,-13.4],[11,-13.65],[12.45,-14.34],
+    [13.52,-15.48],[14.04,-16.95],[14.2,-18.4],[14.2,-23.8]];
+  const plan=[[.8,-23.8],...curve];
+  details.push(add=>{
+    wellingtonFootprint(add,plan,-1.6,.24,metal);
+    wellingtonFootprint(add,plan,8.23,8.52,0xb0b5b6);
+  });
+  for(let i=1;i<curve.length;i++){
+    const face=run(curve[i-1],curve[i]);
+    face.glazing(3.68,3,ink);
+    face.band(6.03,4.85,silver);
+    for(let j=1;j<5;j++)face.band(3.61+j*.97,.024,metal,.19,.018);
+    if(i===1)face.label('P O R S C H E',4.3,5.62,8.1,.96,null,red,.23);
+  }
+  box(7.4,4.19,-23.7,13.5,8.4,.24,metal);
+  box(7.4,4.21,-22,13.5,.32,3.58,white);
+  box(.85,4.16,-18.55,.18,8.32,10.28,ink);
+  for(const [u,id] of [[3,'taycan'],[7,'cayman987'],[10.9,'cayman98727']]){
+    car(id,u,-17.27,0,true);
+    box(u,7.97,-17,2,.1,.61,white);
+  }
+  // Glazed entrance and bridge behind the Audi hall.
+  box(-6.32,2.37,-8.87,14.25,6.73,19.22,0xb6babe);
+  box(-2.4,2.32,-21,6.4,6.65,5.55,metal);
+  const link=run([.86,.8],[.86,-13.4]);
+  link.band(2.1,3.73,glass,.04,.15);
+  link.band(4.2,.7,ink);
+  link.label('Armstrong’s',8.8,4.2,5,.57,null,white,.21);
+  for(let i=0;i<=7;i++)link.panel(i*2,2,.08,.09,3.9,.18,metal);
+
+  // Cambridge / Barker corner. Dark spandrels wrap the continuous street
+  // windows, while the service entrance has smaller punched windows.
+  floor(-44,-13.4,5.4,24.5);
+  const graphite=0x39353a,trim=0x565659,alloy=0x9ea2a4;
+  box(-28.7,5,9.3,30.6,10.3,7.8,graphite);
+  box(-28.7,10.26,14.95,30.7,.32,19.35,alloy);
+  box(-28.7,3.55,18.9,30.6,.31,11.7,trim);
+  const street=run([-44,24.5],[-13.4,24.5]),barker=run([-44,5.4],[-44,24.5]);
+  street.glazing(3.44,4.4,ink);
+  const office=(wall,continuous)=>{
+    wall.band(5.34,3.97,graphite,.15,.45);
+    wall.band(7.34,.28,trim,.32,.7);
+    wall.band(8.65,2.42,glass);
+    wall.band(9.94,.28,trim,.21,.58);
+    const count=Math.ceil(wall.w/1.66);
+    if(continuous)wall.band(5.59,1.83,glass,.4,.1);
+    for(let k=0;k<=count;k++){
+      const t=wall.w*k/count;
+      wall.panel(t,8.62,.16,.095,2.48,.16,ink);
+      if(continuous)wall.panel(t,5.59,.49,.075,1.87,.1,ink);
+      else if(k%2&&k<count){
+        wall.panel(t,5.44,.39,1.29,1.39,.12,alloy);
+        wall.panel(t,5.44,.47,1.13,1.23,.07,glass);
+      }
+    }
+    if(continuous)wall.band(6.02,.075,ink,.49,.1);
+    wall.band(8.76,.078,ink,.21,.1);
+  };
+  office(street,true);office(barker,false);
+  barker.glazing(3.4,2.72,ink);
+  barker.panel(9.55,3.32,.21,19.1,.17,.35,trim);
+  for(const t of [1.8,5.3]){
+    barker.panel(t,1.7,.29,3.46,3.4,.36,trim);
+    for(let j=0;j<13;j++)barker.panel(t,.24+j*.235,.5,3.19,.13,.08,ink);
+  }
+  barker.panel(3.6,3.41,.56,7.26,.52,1.3,alloy);
+  barker.panel(3.6,3.86,.48,4.88,.6,.36,white);
+  barker.label('Service Reception',3.6,3.87,4.62,.46,null,ink,.68);
+  street.label('Armstrong’s',22.7,3.96,6,.69,null,white,.41);
+  for(const [i,brand] of ['VOLVO','LAND ROVER'].entries()){
+    const t=16.55+i*1.19;
+    barker.panel(t,4.29,.42,1.13,1.51,.14,white);
+    barker.label(brand,t,4.76,1.04,.26,null,ink,.51);
+    barker.label('Service',t,4.34,1,.27,null,ink,.51);
+    barker.label('← Reception',t,4,1.04,.23,null,ink,.51);
+  }
+  // Folded zinc fins at the service stair and the high corner parapet.
+  for(const v of [6.4,11.45,23.78]){
+    const corner=v>20;
+    for(const [y,length,tilt] of [[5.41,3.86,.27],[9.49,4.81,-.24]]){
+      if(corner&&y<7)continue;
+      details.push(add=>{
+        add(new T.BoxGeometry(.68,length,1.72).rotateZ(tilt),alloy,-44.47,y,v);
+        for(let k=-4;k<=4;k++)
+          add(new T.BoxGeometry(.075,length,.057).rotateZ(tilt),silver,-44.84,y-.36*Math.tan(tilt),v+k*.184);
+      });
+    }
+  }
+  for(const v of [6.4,11.45,23.78])box(-42.2,11.22,v,4.2,1.13,1.72,alloy);
+  box(-28.6,10.77,22.81,30.5,1.13,3.2,alloy);
+  for(let i=0;i<54;i++)box(-43.59+i*.562,10.77,24.46,.066,1.12,.13,silver);
+  box(-17,10.32,24.63,7.24,.51,.64,white);
+  box(-13.62,8.91,24.63,.49,3.32,.64,white);
+  for(const [i,id] of ['sq7','saloon03','taycan','cayman987','sq7'].entries()){
+    const u=-40+i*5.6;
+    car(id,u,20.3,9,true);
+    box(u,4.27,20.3,2,.1,.65,white);
+  }
+  box(-35,2.7,-.87,18,7.3,12.54,graphite);
+  const reception=run([-44,-7.1],[-44,5.4]);
+  for(let i=0;i<6;i++){
+    reception.panel(1+i*2.08,5.05,.11,1.15,1.24,.18,glass);
+    reception.panel(1+i*2.08,1.65,.12,1.93,3.14,.19,ink);
+  }
+  car('van20',-46.1,19.6,0);
+  box(-46.5,1.28,-12,.2,4.54,.2,silver);
+  const volvo=run([-46.5,-13.5],[-46.5,-10.5]);
+  volvo.band(3.66,.88,0x17376a,0,.34);
+  volvo.label('VOLVO',1.5,3.66,2.64,.52,null,white,.2);
+  box(-28.75,1.98,-13,30.4,6.1,11.7,0xb1ad9e);
+  const polestar=run([-44,-18.8],[-44,-7.1]);
+  polestar.band(3.98,1.16,ink,.16,.23);
+  polestar.label('Polestar Service Partner',5.85,3.98,10,.81,null,white,.31);
+  for(const t of [3,8.7])polestar.panel(t,1.65,.12,4.8,3.3,.16,metal);
+
+  // 8 Fifeshire Ave and the adjoining service centre, separated from the
+  // showrooms by the north-south access aisle and two rows of parking.
+  for(const [l,r,f,b,h] of [[-41,13.8,-34.4,-55,7.5],[-36.6,4,-55,-77.3,6.4]]){
+    box((l+r)/2,h/2-1,(f+b)/2,r-l,h+2,f-b,0x969b9b);
+    box((l+r)/2,h+.1,(f+b)/2,r-l+.31,.22,f-b+.31,0xe2e2da);
+    for(let u=l+1;u<r;u+=2)box(u,h+.24,(f+b)/2,.064,.067,f-b,0xbac0bc);
+    const facade=run([l,f],[r,f]),rear=run([l,b],[l,f]);
+    for(const wall of [facade,rear]){
+      const bays=Math.floor(wall.w/5);
+      for(let j=0;j<bays;j++){
+        const t=wall.w*(j+.5)/bays;
+        wall.panel(t,2.14,.08,4.32,4.3,.2,ink);
+        for(let k=0;k<6;k++)wall.panel(t,.44+k*.66,.21,4.05,.6,.08,k===3?glass:metal);
+      }
+      wall.band(5.14,1.13,ink,.14,.25);
+      wall.label('Armstrong’s Service Centre',wall.w/2,5.12,Math.min(wall.w-.4,15),.94,null,white,.31);
+    }
+  }
+  box(-13.6,6.77,-67.8,5.3,.38,8.65,0x80958f);
+  const service=run([13.8,-34.4],[13.8,-55]);
+  service.band(5.5,1.37,ink,.11,.29);
+  service.label('8   •   Armstrong’s Service',10,5.5,15,1,null,white,.3);
+  for(let j=0;j<4;j++)service.panel(2.7+5*j,2.1,.1,4.21,4.23,.24,metal);
+
+  // Two-sided Audi totem and flagpoles along the Cambridge pavement.
+  box(11.3,2.78,25.77,1.31,6.9,.48,white);
+  const pylon=run([10.64,26.03],[11.96,26.03]);
+  rings(pylon,.66,5.79,.17,.03);
+  pylon.label('Audi',.66,5.26,1.04,.46,null,red,.04);
+  pylon.label('Service →',.66,1.45,1.22,.31,null,ink,.04);
+  for(const z of [9,19]){
+    box(15.4,2.5,z,.06,5.4,.06,metal);
+    box(15.4,3.54,z-.53,.07,3.22,1.04,ink);
+    rings(run([15.45,z],[15.45,z-1.04]),.52,3.67,.133,.02);
+  }
+  const used=['sq7','saloon03','taycan','cayman987','m3g80','gti7','crv'];
+  function row(x,z,count,angle,spacing,skip=[]){
+    const a=angle*Math.PI/180;
+    for(let i=0;i<count;i++){
+      const u=x+i*spacing*Math.cos(a),v=z-i*spacing*Math.sin(a);
+      bays.push([u,v,a]);
+      if(!skip.includes(i))car(used[stock.length%used.length],u,v,angle);
+    }
+  }
+  row(7.45,21.4,8,90,2.91,[5]);
+  row(13.1,21.4,9,90,2.91,[6]);
+  row(-40,-22,11,0,2.93,[3,8]);
+  row(-40,-31.1,18,0,2.94,[5,11,16]);
+  row(-44.5,-52,6,-90,2.92,[1]);
+  row(-41,-74,5,-90,3.05,[2]);
+  function paint(strip){
+    strip(-45,16,24.48,27,0x969793);
+    strip(3.6,16,.8,24.48,0x696c70);
+    strip(.8,16,-13.4,.8,0x696c70);
+    strip(-26,-13.4,-7,5.4,0x66696b);
+    strip(14.2,16,-23.8,-13.4,0x696c70);
+    strip(-48,-44,-19,24.48,0x8e908e);
+    strip(13.8,15,-55,-34.4,0x787b7d);
+    strip(-48,-5.6,-34.4,-19,0x6a6d70);
+    strip(-5.6,15,-34.4,-23.8,0x6a6d70);
+    for(let u=-46;u<13;u+=5)strip(u,u+2.1,-26.72,-26.62,white,.014);
+    strip(-48,-41,-55,-34.4,0x727477);
+    strip(-48,-36.6,-77,-55,0x727477);
+    for(const [x,z,a] of bays){
+      const c=Math.cos(a),s=Math.sin(a);
+      for(const u of [-1.4,1.4])strip(u-.035,u+.035,-2.7,2.7,white,.014,
+        (i,j)=>[x+i*c+j*s,z-i*s+j*c]);
+    }
+  }
+  return {n:"Armstrong's · 66 Cambridge Terrace",x:442,z:1253,yaw:68.3,
+    blocks:[[442,1253],[439,1284],[419,1275],[396,1256],[373,1244]],
+    entranceX:3.6,entranceZ:11,signs,showroom:{panes,halls:[
+      [-44,-13.4,13.2,24.5],[-13.4,3.6,.8,24.8],[.8,14.2,-23.8,-13.4]]},
+    model(add,put){for(const detail of details)detail(add,put)},
+    lot:{name:'Armstrong’s forecourt and service lane',paint,cars:()=>stock,
+      clear:(u,v)=>u> -48&&u<16&&v> -77.3&&v<27&&(v> -55||u<4)}};
+}
+
+// LINZ BQ31_1000_2236/2237. Kent runs along the west edge.
+// Positive local u goes south along Kent; positive v heads out to the road.
+function wellingtonKentDealer(spec,{run,box,details,signs,panes}){
+  const white=0xf2f2f0,red=0xc61b2c,steel=0xa5aaad,glass=0x354653,ink=0x282d33;
+  const stock=[],bays=[],halls=[];
+  const {n,x,z,yaw,blocks,style,site,used,entranceX,entranceZ}=spec;
+  const [left,right,rear,edge]=site;
+  function row(u,v,count,angle=0,skip=[],deck){
+    for(let i=0;i<count;i++){
+      const a=angle*Math.PI/180,X=u+i*2.94*Math.cos(a),Z=v-i*2.94*Math.sin(a);
+      if(deck==null)bays.push([X,Z,a]);
+      if(!skip.includes(i))stock.push([used[stock.length%used.length],Math.random(),X,Z,angle,false,deck]);
+    }
+  }
+  function display(id,u,v,a=0){
+    stock.push([id,Math.random(),u,v,a,true]);
+    box(u,3.74,v,1.7,.09,.41,white);
+  }
+  function shell(l,r,b,f,h){
+    box((l+r)/2,-.88,(b+f)/2,r-l,2.24,f-b,0x909394);
+    box((l+r)/2,h-.12,(b+f)/2,r-l+.1,.24,f-b+.1,0xc4c9c9);
+    box((l+r)/2,h/2,b,r-l,h,.17,0x777c7e);
+    halls.push([l,r,b,f]);
+  }
+  function badge(face,t,y,scale){
+    for(const [rx,ry,dy] of [[1,.67,0],[.29,.62,0],[.81,.34,.24]]){
+      const pos=face.at(t,y+dy*scale,.43);
+      details.push(add=>add(new T.TorusGeometry(1,.093,6,32).scale(rx*scale,ry*scale,.4).rotateY(face.angle),steel,...pos));
+    }
+  }
+  function lamp(u,v,h){
+    box(u,h/2-.4,v,.12,h+.8,.12,ink);
+    box(u,h,v,.88,.16,.48,ink);
+    box(u,h-.09,v,.81,.05,.42,white);
+  }
+  if(style==='toyota'){
+    // L-shaped sales floor and the high return against the south boundary.
+    shell(-29,9.6,-5,3.4,6.9);
+    shell(9.6,29.4,-27,27.2,7.6);
+    const main=run([-29,3.4],[9.6,3.4]),pirie=run([-29,-5],[-29,3.4]);
+    const wing=run([9.6,3.4],[9.6,27.2]),street=run([9.6,27.2],[29.4,27.2]);
+    for(const f of [main,pirie,wing,street]){
+      f.glazing(3.33,2.72,ink);
+      f.band(4.46,2.3,white,.11,.37);
+      f.band(6.19,1.26,0x686e70);
+      if(f===street){
+        f.band(6.48,1.39,glass,.26,.14);
+        for(let k=0;k<=18;k++)f.panel(k*1.1,6.48,.41,.083,1.45,.18,steel);
+      }else for(let j=0;j<7;j++)f.band(5.72+.17*j,.073,steel,.23,.13);
+      if(f===street||f===wing)f.band(7.36,.46,white,.11,.55);
+      const t=f===wing?14:f===pirie?1.3:2;
+      badge(f,t,4.48,.86);
+      f.label('TOYOTA',t+3.61,4.46,5.18,1.32,null,red,.36);
+    }
+    main.label('Rutherford & Bond Toyota',32.64,4.43,11.43,1.08,null,ink,.35);
+    street.label('Rutherford & Bond Toyota',14,4.43,9.46,.96,null,ink,.35);
+    for(const u of [-15,-.2]){
+      for(const s of [-1,1])box(u+s*1.43,1.78,3.79,.38,3.53,.95,red);
+      box(u,3.39,3.79,3.26,.42,.95,red);
+    }
+    for(const u of [9.65,14.6,19.55,24.45,29.35])box(u,1.77,27.42,.39,3.55,.43,white);
+    box(29.4,3.8,0,.2,7.6,54.4,steel);
+    box(19.5,3.8,-12,19.8,7.6,30,0x85898b);
+    for(let j=0;j<6;j++)box(19.5,7.64,-24+j*4,18,.09,1.2,steel);
+    box(-19,7.41,-1,19.9,1.42,7.9,ink);
+    box(-9.7,1.41,-14.7,38.6,5.62,19.4,0x747779);
+    box(-9.7,4.19,-14.7,38.6,.14,19.4,0xbcbeba);
+    for(const u of [-28.9,9.4])box(u,4.57,-14.7,.18,.66,19.4,white);
+    box(-9.7,4.57,-24.3,38.6,.66,.17,white);
+    for(const [u,id] of [[-25,'prado14'],[-19,'gryaris'],[-10,'gr86'],[-4,'gt86'],[5,'pickup15']])display(id,u,-.8);
+    for(const v of [7,13,19])display('utility16',14,v,-90);
+    display('sedan05',23,23);
+    row(-26.3,23.6,9,0,[1]);row(-23.4,17.57,8);row(-25.9,7.5,10,0,[4,9]);
+    row(6,21.55,2,-90);
+    for(const u of [-25,-15,-9,4.7])row(u,-8.5,5,90,[1],4.26);
+    for(const u of [-20.5,-5.8])lamp(u,26.75,7.24);
+    box(-.75,3.75,26.4,2.65,8.45,.72,white);
+    box(-2.02,3.66,26.4,.18,8.32,.8,red);
+    const pole=run([-2.1,26.77],[.6,26.77]);
+    badge(pole,1.35,7.04,.83);
+    pole.label('TOYOTA',1.35,6.05,2.3,.58,null,red,.03);
+    for(let i=0;i<=14;i++)box(-28+i*2,.39,27,.096,.83,.096,white);
+    box(-14,.09,27,28,.18,.19,white);
+    for(let i=0;i<7;i++)box(-28.6,.38,13+i*2,.1,.82,.1,white);
+  }else if(style==='honda'){
+    // Quarter-circle sales floor. The inner arc opens to the workshop roof.
+    const arc=(r,i)=>[16-r*Math.cos(i*Math.PI/32),2+r*Math.sin(i*Math.PI/32)];
+    const outer=Array.from({length:17},(_,i)=>arc(26,i));
+    const plan=outer.concat(Array.from({length:17},(_,i)=>arc(15,16-i)));
+    details.push(add=>{
+      wellingtonFootprint(add,plan,-1.8,.24,0x939898);
+      wellingtonFootprint(add,plan,7.3,7.56,white);
+      const inner=[[16,2],...Array.from({length:17},(_,i)=>arc(15,i))];
+      wellingtonFootprint(add,inner,-1.4,4.7,0xb9bfc1);
+    });
+    function emblem(f,u,h,r){
+      for(const s of [-1,1]){
+        f.panel(u+s*r*.72,h,.4,.105*r,1.52*r,.11,steel);
+        f.panel(u,h+s*r*.75,.4,1.46*r,.09*r,.11,steel);
+        f.panel(u+s*r*.39,h,.42,.15*r,1.29*r,.12,steel);
+      }
+      f.panel(u,h-.06*r,.42,.8*r,.16*r,.12,steel);
+    }
+    for(let i=0;i<16;i++){
+      const f=run(outer[i],outer[i+1]);
+      f.glazing(4.38,3,ink);
+      f.band(3.15,.071,ink);
+      f.band(4.32,.88,red,.16,.47);
+      f.band(5.98,2.32,white,.03,.25);
+      for(const y of [7.13,7.42])f.band(y,.16,steel,.12,.28);
+      run(arc(15,i),arc(15,i+1)).band(3.8,7.13,glass);
+    }
+    for(const i of [7,14]){
+      const f=run(arc(26.46,i-1),arc(26.46,i+1));
+      f.label('HONDA',f.w/2,5.95,5.21,1.28,null,red,.12);
+      emblem(run(arc(26,i-2),arc(26,i-1)),1.48,5.95,.84);
+    }
+    for(const i of [2,5,8,11,14]){
+      const [u,v]=arc(20.3,i);
+      halls.push([u-3.5,u+3.5,v-3.5,v+3.5]);
+      display(['crv','fit20','fl5','s2000','fd2'][(i-2)/3],u,v,i*5.625-90);
+    }
+    box(4,2.59,-12,36,9.1,30,0x909699);
+    for(let j=0;j<5;j++)box(4,7.26,-25+j*5.8,36,.28,4.93,0xc7cbca);
+    box(-18,4,-4,9,.33,27,white);
+    for(let j=0;j<6;j++)box(-22,1.82,8-j*4.9,.18,4.24,.18,steel);
+    const shop=run([-14,-25],[-14,2]);
+    for(let j=0;j<5;j++)shop.panel(2.7+j*5.35,1.8,.16,4.85,3.6,.18,glass);
+    shop.band(6,.98,glass,.24,.21);
+    // Lower corrugated Certified Used Car office.
+    box(20,2.01,15,8,6,25,0xa6a7a4);
+    const office=run([16,27.7],[24,27.7]);
+    office.band(4.76,1.92,white,.06,.41);
+    office.label('HONDA',4,5.16,4,.86,null,red,.3);
+    office.label('Certified Used Car',4,4.36,7.28,.81,null,ink,.3);
+    for(const u of [17.04,22.96]){
+      box(u,1.98,27.66,1.73,3.64,.18,glass);
+      for(let j=1;j<4;j++)box(u,j*.94,27.79,1.75,.055,.09,steel);
+    }
+    for(let i=0;i<31;i++)box(20,.14+i*.116,27.64,4,.037,.15,steel);
+    for(const s of [-1,1]){
+      const f=run([20+Math.min(0,s*1.9),28.26+Math.min(0,s*.64)],[20+Math.max(0,s*1.9),28.26-Math.max(0,s*.64)]);
+      f.band(1.17,1.24,glass);
+      f.band(1.15,.06,steel,.21,.08);
+      for(let j=0;j<4;j++)details.push(add=>add(new T.IcosahedronGeometry(.47,1),0x486238,20+s*(j*.58+.3),.36,28.53));
+    }
+    box(-14.8,3.76,25.7,2,8.3,.63,white);
+    const tower=run([-15.8,26.03],[-13.8,26.03]);
+    emblem(tower,1,6.89,1);
+    tower.label('HONDA',1,5.67,1.76,.48,null,red,.04);
+    for(let i=0;i<9;i++){
+      const u=-44+i*3;
+      box(u,1.74,27.2,.1,4.34,.12,white);
+      details.push(add=>add(new T.BoxGeometry(.1,1,.12).rotateX(-.72),white,u,4.25,26.9));
+      box(u,4.63,26.54,.28,.11,.48,steel);
+      if(i%3===1){
+        box(u+.47,2.02,27.16,.78,3.42,.06,white);
+        for(let k=0;k<5;k++)run([u+.08,27.21],[u+.86,27.21]).label('HONDA'[k],.39,3.22-k*.54,.46,.51,null,red,.03);
+      }
+    }
+    lamp(-32,-8.5,8.2);
+    // LINZ 2025: staggered diagonal stock, then a cross-row before the driveway.
+    // The display apron has no regular white stall dividers.
+    function rank(u,v,count,du,dv,heading){
+      for(let i=0;i<count;i++)
+        stock.push([used[stock.length%used.length],Math.random(),u+i*du,v+i*dv,heading,false]);
+    }
+    rank(-43,24,6,3.45,0,-37);
+    for(const v of [18.5,13,7.5])rank(-43,v,7,2.85,0,29);
+    rank(-21,24,4,0,-3.25,-132);
+    rank(-43,2.25,8,2.62,0,180);
+    rank(-43,-3.3,8,2.62,0,0);
+    rank(-43,-13,8,2.6,0,180);
+    rank(-37,-24.5,9,2.55,0,0);
+    rank(-40,-30.7,10,2.57,0,180);
+    rank(-11,-30.7,9,2.57,0,180);
+    for(let i=0;i<=9;i++)bays.push([-36.85+i*2.55,-24.5,0]);
+    // Leave the entry between the cross-row and the curved showroom open.
+    rank(-11,25.2,4,3.45,0,-37);
+    rank(-13,19,2,0,-4.9,-35);
+    rank(1.65,26.55,1,0,0,-29);
+  }else{
+    // Black BAIC shopfront below the yellow corner building.
+    shell(-2.1,5.35,-11.5,11.8,8.3);
+    const side=run([-2.1,-11.5],[-2.1,11.8]),street=run([-2.1,11.8],[5.35,11.8]);
+    for(const f of [side,street]){
+      f.glazing(3,2.6,ink);
+      f.band(3.73,1.49,ink);
+      f.band(5.95,2.99,0xe0a335);
+      f.band(6.03,2.04,glass,.2,.12);
+      for(let i=0;i<=Math.floor(f.w/3);i++)f.panel(i*3,6.04,.3,.13,2.12,.14,ink);
+      f.band(7.92,.88,white);
+      f.label('BAIC',f.w*.36,3.77,4.45,1.28,null,white);
+    }
+    street.label('Armstrong’s',5.82,3.61,2.98,.63,null,white);
+    side.label('Sales & Service Entrance',5.7,3.16,8,.46,null,white);
+    box(5.35,4,0,.18,8.2,23.6,0xe0a335);
+    box(-5,2,-30,10.5,7,24,0xc3c4be);
+    for(let i=0;i<4;i++)box(-8.8+i*2.51,4,-17.91,2.18,1.64,.16,glass);
+    for(const u of [-19,-12,-6]){
+      box(u,1.89,11,.067,4.24,.077,ink);
+      box(u+.5,2.35,11,1,3.26,.08,u===-12?white:ink);
+      run([u,11.06],[u+1,11.06]).label('BAIC',.5,3.39,.95,.44,null,u===-12?red:white);
+    }
+    row(-19.3,7.42,5,0,[3]);row(-19.3,-1,5,0,[1]);row(-19.3,-9,5);
+  }
+  function paint(strip){
+    if(style==='toyota'){
+      // The short Pirie access spur terminates inside the forecourt.
+      strip(left,right,rear,7.6,0x717577);
+      strip(-27.5,right,7.6,13.1,0x717577);
+      strip(left,right,13.1,edge,0x717577);
+    }else strip(left,right,rear,edge,0x717577);
+    for(const [x,z,a] of bays){
+      const c=Math.cos(a),s=Math.sin(a);
+      strip(-1.46,-1.39,-2.74,2.74,white,.014,(u,v)=>[x+c*u+s*v,z-s*u+c*v]);
+    }
+  }
+  return {n,x,z,yaw,blocks,entranceX,entranceZ,signs,showroom:{panes,halls},
+    model(add,put){for(const part of details)part(add,put)},
+    lot:{name:n+' forecourt',cars:()=>stock,paint,clear:(u,v)=>u>left&&u<right&&v>rear&&v<edge}};
+}
+
+function wellingtonTerraceDealer(spec){
+  const black=0x181c22,white=0xf3f4f2,steel=0xa6afb5,red=0xc61423;
+  const signs=[],panes=[],details=[];
+  // Each street elevation follows its own plan. Measure glazing, mullions
+  // and lettering along the same segment, including the diagonal returns.
+  const run=(a,b)=>{
+    const [u,v]=a,dx=b[0]-u,dz=b[1]-v,w=Math.hypot(dx,dz);
+    const angle=Math.atan2(-dz,dx),c=dx/w,s=-dz/w;
+    const at=(t,h,d)=>[u+c*t+s*d,h,v-s*t+c*d];
+    function panel(t,h,d,l,H,D,color){
+      details.push(add=>add(new T.BoxGeometry(l,H,D).rotateY(angle),color,...at(t,h,d)));
+    }
+    function band(h,H,color,d=.04,D=.27){panel(w/2,h,d,w+.035,H,D,color)}
+    function label(text,t,h,l,H,paint,ink=white,d=.19){
+      const [x,y,z]=at(t,h,d);
+      signs.push({text,x,y,z,w:l,h:H,paint,ink,yaw:angle});
+    }
+    function glazing(top,spacing=2.8,metal=steel){
+      const count=Math.ceil(w/spacing);
+      panes.push({w,h:top-.24,position:at(w/2,(top+.24)/2,0),angle});
+      for(let j=0;j<=count;j++)panel(j*w/count,top/2,0,.093,top,.14,metal);
+      band(.31,.14,metal,0,.17);
+    }
+    return {w,panel,band,label,glazing,at,angle};
+  };
+  const box=(...args)=>details.push((add,put)=>put(...args));
+  if(['honda','toyota','baic'].includes(spec.style))return wellingtonKentDealer(spec,{run,box,details,signs,panes});
+  if(spec.style==='armstrong')return wellingtonArmstrong({run,box,details,signs,panes});
+  const {n,x,z,yaw,blocks,width,front,back,height,site,style,rows,inside,used,outline}=spec;
+  const [left,right,start,end]=site,pitch=3.06;
+  const stock=inside.concat(spec.secondHall?.inside??[]).map(([u,id,v=front-4,angle=u<0?-12:12])=>[id,Math.random(),u,v,angle,true]);
+  let index=0;
+  for(const [u,v,count,empty] of rows)for(let i=0;i<count;i++){
+    if(!empty.includes(i))stock.push([used[index++%used.length],Math.random(),u+i*pitch,v,0,false]);
+  }
+  const xmin=outline[0][0],xmax=outline.at(-1)[0],mid=(xmin+xmax)/2;
+  const rear=Math.max(back+2,Math.min(...inside.map(([,,v=front-4])=>v))-5);
+  const faces=outline.slice(1).map((b,i)=>run(outline[i],b));
+  const disc=(u,y,v,rx,ry,color)=>details.push(add=>
+    add(new T.TorusGeometry(1,.065,6,36).scale(rx,ry,1),color,u,y,v));
+  function tower(u,v,h,w,color,text,ink){
+    box(u,h/2-.6,v,w,h+1.2,.54,color);
+    run([u-w/2,v],[u+w/2,v]).label(text,w/2,h-.95,w*.96,.64,null,ink,.29);
+  }
+  // Gazley location photos: the Lorne Street corner is glazed to the roof.
+  if(style==='gazley'){
+    const [jeep,corner,main]=faces;
+    jeep.glazing(3.35,3,black);
+    jeep.band(4.1,1.55,black);
+    jeep.label('RAM',3,4,2.1,.86,null);
+    jeep.label('Jeep',jeep.w-2.8,4,2.5,1,null);
+    corner.glazing(6.1,2.6,black);
+    corner.band(6.43,.68,0x2a3036);
+    jeep.band(5.78,1.86,0x252a30);
+    corner.label('Gazley  G',corner.w*.54,4,2.6,.78,null);
+    main.glazing(6.67,2.45,black);
+    main.band(3.84,1.45,0x353b43);
+    main.band(6.42,1.04,0x48505a);
+    main.label('CUPRA',2.2,6.4,3.9,.83,null,black);
+    main.label('GEELY',4,3.8,3.2,.75,null);
+    main.label('Polestar',main.w-2.8,3.8,3.85,.84,null);
+    main.label('Gazley',main.w-1.8,6.42,2.4,.54,null);
+    for(const u of [-16,-9,8])box(u,2.41,u===-16?5.7:11.9,.54,4.84,.54,black);
+    box(0,4.52,8,16,.23,7.5,0x44494d);
+  }else if(style==='star'){
+    const [mit,entry,turn,side,returnWall]=faces;
+    for(const f of [mit,entry,turn]){
+      f.glazing(7,2.35,0x807e73);
+      f.band(7.84,1.72,black,.49,1.25);
+      f.band(6.97,.09,white,.5,1.28);
+      f.band(3.49,.44,0xb3ae9b,.2,.65);
+    }
+    mit.label('MITSUBISHI MOTORS',mit.w*.55,7.84,8.4,.88,null,white,1.14);
+    mit.panel(mit.w-.55,7.84,1.16,.24,1.7,.08,red);
+    entry.label('Gazley',6.8,7.6,3,.92,null,white,1.14);
+    entry.label('75 Cambridge Terrace',4.5,3.49,6.4,.44,null,white,.55);
+    for(const u of [-21,-14])box(u,1.85,15.28,.23,3.5,.38,black);
+    side.glazing(3.5);returnWall.glazing(3.5);
+    // Barker Street view: white stair link and gabled office alongside Mitsubishi.
+    side.band(5.7,4.55,white);
+    side.band(5.29,1.26,0x34505c,.2,.1);
+    for(let i=0;i<=3;i++)side.panel(i*2,5.29,.3,.1,1.34,.11,steel);
+    returnWall.band(5.51,4.05,0x897f72);
+    returnWall.band(5.28,1.26,0x314650,.21,.14);
+    for(let i=0;i<=4;i++)returnWall.panel(i*returnWall.w/4,5.28,.31,.09,1.32,.11,steel);
+    returnWall.band(3.47,.36,white,.24,.56);
+    // Front gable faces across the forecourt, parallel to the red link.
+    const gable=run([-2,2],[-2,-9]);
+    gable.glazing(3.4,3.7);
+    gable.band(5.42,4.07,0x958c80);
+    gable.band(5.3,1.34,0x324853,.22,.1);
+    gable.band(3.53,.34,white,.29,.62);
+    for(let i=0;i<=4;i++)gable.panel(i*2.75,5.3,.31,.1,1.42,.1,steel);
+    for(const h of [4.57,6.04,7.45])gable.band(h,.1,steel,.32,.12);
+    gable.panel(5.5,8.96,.34,5.5,.1,.12,steel);
+    gable.panel(5.5,6.91,.34,.1,6.84,.12,steel);
+    details.push(add=>{
+      const end=new T.Shape([new T.Vector2(-5.5,0),new T.Vector2(5.5,0),new T.Vector2(0,3)]);
+      add(new T.ShapeGeometry(end).rotateY(Math.PI/2),0x958c80,-1.85,7.45,-3.5);
+      for(const side of [-1,1])
+        add(new T.BoxGeometry(7,.16,6.36).rotateX(side*Math.atan2(3,5.5)),steel,-5.15,8.95,-3.5+side*2.75);
+    });
+
+    // Independent black Mercedes showroom behind the northern display rows.
+    const {outline:[[l,f],[r]],rear:wall}=spec.secondHall;
+    const centre=(l+r)/2,w=r-l,depth=f-wall,midZ=(f+wall)/2;
+    const charcoal=0x23262b;
+    box(centre,-.68,midZ,w,1.84,depth,0x949799);
+    box(centre,3.3,wall,w,7.1,.25,0x44484c);
+    box(centre,7.13,midZ+.67,w+.45,.23,depth+1.65,steel);
+    box(centre,6.95,f+.74,w+.4,.2,1.64,charcoal);
+    box(centre,7.18,f+1.54,w+.42,.16,.14,white);
+    const showroom=run([l,f],[r,f]);
+    showroom.glazing(4.27,2.3,steel);
+    showroom.band(5.6,2.83,charcoal);
+    showroom.band(3.81,.1,steel);
+    for(let i=0;i<=5;i++){
+      const u=i*w/5;
+      showroom.panel(u,3.58,.19,.4,6.8,.43,black);
+      if(i<5)showroom.panel(u+w/10,6.84,.85,2.6,.065,.24,white);
+    }
+    showroom.label('Mercedes-Benz',w*.32,5.56,8.5,1.23,null,white,.45);
+    showroom.label('Wellington',w*.81,5.56,6.74,1.13,null,white,.45);
+    for(const u of [l,r]){
+      const endWall=run([u,f],[u,wall]);
+      endWall.glazing(4.25,2.45);
+      endWall.band(5.6,2.83,charcoal,0,.18);
+    }
+    for(const u of [7.9,11.1])box(u,1.99,f+.22,.15,3.62,.56,black);
+    box(9.5,3.86,f+.47,3.72,.18,1.1,steel);
+    box(centre,3.26,wall+.21,12,6.4,.22,black);
+    function star(u,y,v,r){
+      disc(u,y,v,r,r,white);
+      for(let j=0;j<3;j++){
+        const a=j*Math.PI*2/3;
+        details.push(add=>add(new T.ConeGeometry(.1*r,r,4).rotateZ(-a),white,
+          u+.5*r*Math.sin(a),y+.5*r*Math.cos(a),v+.03));
+      }
+    }
+    star(centre,4.18,wall+.4,1.18);
+    for(const [u,,v] of spec.secondHall.inside){
+      box(u,6.79,v,3.6,.09,1.32,0xfff5e3);
+      box(u+1.8,.88,v+1.76,.36,1.25,.15,steel);
+    }
+    box(16,2.5,-33.8,20,7,12,0xb5b7b8);
+    box(-12.25,2.52,-15.7,11.5,7.1,7.45,0xa5a7a5);
+    box(-3,2.55,-21.6,7,7.3,12.2,0xc6c7c6);
+    const link=run([-6.5,-15.4],[.5,-15.4]);
+    link.band(3.29,6.1,white);
+    link.band(2.04,3.38,0x354957,.21,.08);
+    link.band(5,1.62,0x384656,.21,.08);
+    link.label('Gazley',3.5,3.99,2.71,.54,null,black,.24);
+    for(const u of [5,12,19,25]){
+      box(u,2.12,-6,.055,4.3,.055,steel);
+      box(u+.43,2.94,-6,.86,2.66,.05,charcoal);
+      star(u+.43,3.74,-5.95,.31);
+    }
+    // July 2026: black double-sided star pylon between the two display rows.
+    box(16.4,3.55,26.97,.43,8.25,1.83,black);
+    for(const dir of [-1,1]){
+      const face=16.4+dir*.24;
+      details.push(add=>{
+        add(new T.TorusGeometry(.61,.036,6,36).rotateY(Math.PI/2),white,face,6.53,26.97);
+        for(let i=0;i<3;i++){
+          const a=i*Math.PI*2/3;
+          add(new T.ConeGeometry(.058,.61,4).rotateX(a),white,face,6.53+.305*Math.cos(a),26.97+.305*Math.sin(a));
+        }
+      });
+    }
+    for(const u of [-7.3,25.9]){
+      details.push(add=>add(new T.CylinderGeometry(.061,.106,9.7,8),steel,u,4.05,18.91));
+      for(const dir of [-1,1]){
+        box(u+dir*.48,8.67,18.91,1,.07,.07,steel);
+        box(u+dir*.89,8.7,18.91,.43,.17,.56,charcoal);
+      }
+    }
+    // Kerbside shelter with a timber bench and glazed rear screen.
+    const shelter=run([.5,28.12],[4.76,28.12]);
+    shelter.glazing(2.41,1.5,charcoal);
+    box(2.63,2.47,28.75,4.6,.16,1.56,charcoal);
+    for(const u of [.5,4.76])for(const v of [28.12,29.37])
+      box(u,.96,v,.105,2.96,.105,charcoal);
+    box(2.58,.53,28.52,3.4,.13,.46,0x94684b);
+    box(2.58,.91,28.29,3.4,.39,.08,0x875b42);
+    for(const u of [1.25,3.91])box(u,.13,28.54,.11,.79,.32,charcoal);
+    box(4.76,1.29,28.74,.14,2.05,1.22,charcoal);
+    box(4.85,1.29,28.74,.05,1.87,1.04,white);
+    const poster=run([4.89,29.26],[4.89,28.22]);
+    poster.band(1.61,1.02,0x285084,0,.025);
+    poster.label('Wellington',.52,1.68,.99,.24,null,white,.03);
+    poster.label('BUS',.52,.84,.73,.29,null,black,.03);
+    tower(-22.8,25,7,1.9,black,'MITSUBISHI',white);
+    for(let j=0;j<3;j++){
+      const a=j*Math.PI*2/3;
+      details.push(add=>{
+        const diamond=new T.Shape([new T.Vector2(0,.29),new T.Vector2(.16,0),new T.Vector2(0,-.29),new T.Vector2(-.16,0)]);
+        add(new T.ShapeGeometry(diamond).rotateZ(-a),red,-22.8+.29*Math.sin(a),6.39+.29*Math.cos(a),25.32);
+      });
+    }
+  }else if(style==='vw'){
+    for(const f of faces){
+      f.glazing(3.18);
+      f.band(5.45,4.6,0xd8dada);
+      for(let j=0;j<18;j++)f.band(3.4+j*.23,.09,white,.2,.11);
+      f.band(7.49,.75,white,.26,.19);
+    }
+    const [leftWing,,vw]=faces;
+    for(const u of [3,9])leftWing.panel(u,5.7,.31,.97,1.65,.17,0x3f5362);
+    vw.label('GAZLEY',2.6,7.46,3,.64,null,black,.38);
+    vw.label('Volkswagen Commercial Vehicles',vw.w-4,7.46,7.4,.55,null,black,.38);
+    vw.panel(vw.w-4,5.2,.36,7.6,3.54,.16,0x52697b);
+    vw.label('Volkswagen',vw.w-4,5.22,6.3,1,null,white,.47);
+    tower(13.9,5,5.6,1.9,steel,'VW',0x123369);
+    disc(13.9,4.65,5.31,.73,.73,0x123369);
+    for(const u of [10.8,16.6]){
+      box(u,2.47,4,.055,5,.055,steel);
+      box(u+.41,3.52,4,.8,2.86,.08,0x324674);
+    }
+  }
+  function model(add,put){
+    const plan=[[xmin,back],...outline,[xmax,back]];
+
+    wellingtonFootprint(add,plan,-1.6,.24,0x969999);
+    let roof=plan;
+    if(style==='star'){
+      roof=[[xmin,back],...outline.slice(0,-1),[-8,back]];
+      put(-5,7.36,-3.5,6,.18,11,steel);
+    }
+    wellingtonFootprint(add,roof,height-.24,height,style==='star'?0x484a4b:0xbbbfc2);
+    const shellHeight=style==='star'?7.4:height;
+    put(mid,shellHeight/2,(rear+back)/2,width,shellHeight,rear-back,0x94999d);
+    put(mid,shellHeight*.46,rear+.1,width,shellHeight*.92,.21,0x726f68);
+    for(let u=xmin+2.1;u<xmax-1.5;u+=4.2){
+      put(u,1.98,rear+.25,3.98,3.39,.11,0x30414a);
+      put(u,3.77,rear+.32,3.98,.09,.16,0xffefd3);
+      put(u,1.98,rear+.33,.07,3.4,.08,steel);
+    }
+    for(const [u,,v=front-4] of inside){
+      put(u+1.88,.77,v+1.35,.08,1.05,.08,steel);
+      put(u+1.88,1.28,v+1.35,.48,.34,.1,white);
+    }
+    for(const [u,v] of [outline[0],outline.at(-1)]){
+      if(u===xmax&&style==='star')continue;
+      put(u,height/2,(rear+v)/2,.16,height,v-rear,0x737c82);
+    }
+    for(const [u,,v=front-4] of inside){
+      const lightY=height-.33;
+      put(u,lightY,v,1.46,.1,.55,0xfff2ce);
+      put(u,lightY,v-3,1.46,.1,.55,0xfff2ce);
+    }
+    for(const detail of details)detail(add,put);
+  }
+  function paint(strip){
+    if(spec.secondHall){
+      strip(xmax,right,spec.secondHall.outline[0][1],start,0x65696c);
+      strip(-1,6,end,29.6,0xa4a39c);
+      strip(6,26.8,27.6,27.98,black,.014);
+    }
+    if(start<front){
+      if(left<xmin)strip(left,xmin,start,end,0x65696c);
+      if(right>xmax)strip(xmax,right,start,end,0x65696c);
+    }
+    strip(xmin,xmax,Math.min(...outline.map(p=>p[1]))-.1,end,0x777878);
+    if(style==='gazley')strip(-16,-9,12.22,12.32,0xe4c45a,.014);
+    for(const [u,v,count] of rows){
+      for(let i=0;i<=count;i++){
+        const at=u+(i-.5)*pitch;
+        strip(at-.045,at+.045,v-2.86,v+2.86,white,.014);
+      }
+      strip(u-pitch/2,u+(count-.5)*pitch,v-2.9,v-2.81,white,.014);
+    }
+  }
+  return {n,x,z,yaw,blocks,entranceX:spec.entranceX,entranceZ:front,model,signs,showroom:{width,front,panes,outline,rear,secondHall:spec.secondHall},
+    lot:{name:n+' forecourt',paint,cars:()=>stock,
+      clear:(u,v)=>u>left&&u<right&&v>Math.min(start,back,spec.secondHall?.rear??back)&&v<Math.max(end,front)}};
 }
 
 // Spotlight Wellington, 120 Old Hutt Road. OSM way 397041995, local +Z faces
@@ -1780,6 +2701,16 @@ const WELLINGTON_SHOPS=[
       {text:'NEW WORLD',x:-9,y:8.14,z:36.39,w:18,h:2.8,paint:0xb51029},
       {text:'NEW WORLD',x:36.25,y:6.8,z:-5,w:15,h:2.4,yaw:Math.PI/2,paint:0xb51029}
     ]},
+  {n:'Dragons Chinese Restaurant',x:465,z:733,yaw:-111.3,entranceZ:7.8,
+    blocks:[[465,733]],model:wellingtonDragons,signs:[
+      {text:'52',x:23.57,y:3.27,z:4.67,w:.68,h:.44,yaw:Math.PI/2,paint:0x373433},
+      {text:'25',x:-19.95,y:2.92,z:8.03,w:.55,h:.35,paint:0x922127},
+      {text:'DRAGONS',x:-20.18,y:3.94,z:9.085,w:6.2,h:1.08,paint:0x922127},
+      {text:'CHINESE RESTAURANT',x:-14.63,y:3.94,z:9.085,w:4.7,h:.55,paint:0x922127},
+      ...[-1,1].map(side=>({text:'龍',x:-17.73+side*.09,y:5.77,z:9.05,
+        yaw:side*Math.PI/2,w:1.26,h:1.86,paint:0x922127}))
+    ]},
+  ...WELLINGTON_TERRACE_DEALERS,
   {n:'Wellington Airport Multi-Level Car Park',x:3176,z:4545,yaw:-1.375,datumY:4.2,parkingContact:wellingtonGarageContact,deckCars:wellingtonGarageCars,
     blocks:[[3176,4545],[3159,4643]],model:wellingtonAirportParking},
   ...WELLINGTON_COURTENAY,
@@ -2376,8 +3307,9 @@ function buildWellingtonLandmarks(options){
     const point=options?.toWorld?options.toWorld(landmark.x,landmark.z):{x:landmark.x,z:landmark.z,yaw:0};
     const yaw=T.MathUtils.degToRad(landmark.yaw??0)+(point.yaw||0);
     // Sample the entrance where the bare-earth model dips below the building.
+    const dx=options?.landmarkTerrain?landmark.entranceX??0:0;
     const dz=options?.landmarkTerrain?landmark.entranceZ??0:0;
-    const terrain=landmark.datumY??(options?.terrain?options.terrain(point.x+Math.sin(yaw)*dz,point.z+Math.cos(yaw)*dz):
+    const terrain=landmark.datumY??(options?.terrain?options.terrain(point.x+Math.cos(yaw)*dx+Math.sin(yaw)*dz,point.z-Math.sin(yaw)*dx+Math.cos(yaw)*dz):
       CITY_API.wellington.terrain(landmark.x,landmark.z));
     const geometry=asset((options?.landmarkTerrain?'geo:nz:wellington:':'geo:wellington:')+landmark.n,()=>{
       const parts=[];
@@ -2404,14 +3336,19 @@ function buildWellingtonLandmarks(options){
       const {name,paint}=landmark.lot;
       wellingtonGradedLot(mesh,options.yardSurface??options.terrain??(()=>terrain),name,paint,options.lotBeds,landmark.lot.clear);
     }
-    if(landmark.model===wellingtonBMW){
-      if(typeof document!=='undefined')wellingtonDealerSigns(mesh);
-      const glazing=new T.Mesh(asset('geo:dealer:glass',()=>new T.BoxGeometry(48.3,3.97,.03)),
-        asset('mat:dealer:glass',()=>new T.MeshStandardMaterial({
-          color:0x6992a5,roughness:.14,metalness:.4,transparent:true,opacity:.19,depthWrite:false
-        })));
-      glazing.position.set(.55,2.24,21.18);
-      mesh.add(glazing);
+    if(landmark.model===wellingtonBMW||landmark.showroom){
+      if(!landmark.showroom&&typeof document!=='undefined')wellingtonDealerSigns(mesh);
+      const glass=asset('mat:dealer:glass',()=>new T.MeshStandardMaterial({
+        color:0x618499,roughness:.14,metalness:.4,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide
+      }));
+      const panes=landmark.showroom?.panes??[{w:48.3,h:3.97,position:[.55,2.24,21.18],angle:0}];
+      for(const {w,h,position,angle} of panes){
+        const geo=asset('geo:dealer:pane:'+w+':'+h,()=>new T.PlaneGeometry(w,h));
+        const pane=new T.Mesh(geo,glass);
+        pane.position.set(...position);
+        pane.rotation.y=angle;
+        mesh.add(pane);
+      }
     }
     if(landmark.deckCars)mesh.yardGrade=()=>5.6;
     const stock=landmark.lot?.cars??landmark.deckCars;
