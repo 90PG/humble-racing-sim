@@ -1449,7 +1449,7 @@ function wellingtonGarageContact(origin,yaw,base,parts=wellingtonGarageLayout(),
   const near=(x,z,pad=0)=>Math.abs(x-origin.x)<145+pad&&Math.abs(z-origin.z)<145+pad;
   const ray=new T.Ray(),bounds=new T.Box3(),hit=new T.Vector3();
   for(const p of parts){
-    if(p.kind!=='wall'&&p.kind!=='car')continue;
+    if(p.kind!=='wall'&&p.kind!=='car'&&p.kind!=='barrier')continue;
     const {x,y,z,w,h,d}=p,dx=w>d?w/2:0,dz=w>d?0:d/2;
     obstacles.push({x:origin.x+c*x+s*z,y:base+y-h/2,z:origin.z+c*z-s*x,
       // railContact allows 0.8 m below the vehicle. Keep the head of
@@ -7430,6 +7430,7 @@ function wellingtonKateSheppard(add,box){
 
 // Murphy Street and Pipitea Street. Photo register and limits in reference/thorndon.md.
 const THORNDON_LOWER=-4.55;
+const THORNDON_FISH={x:-40.8,z:59.2,half:2.5,depth:9};
 function thorndonParking(strip){
   strip(-43,26,37,93,0x69696c);
   for(const z of [61,66,79,84]){
@@ -7467,7 +7468,13 @@ function thorndonLayout(){
     wall(left,26,north,north+.3);
     if(y===0){
       wall(left,left+.3,north,48);
-      wall(left,left+.3,58,93);
+      const {x,z,half,depth}=THORNDON_FISH;
+      wall(left,left+.3,z+depth,93);
+      slab('floor',-47,left,58,z+depth,-.33,.33,concrete);
+      for(const [i,j] of [[x-half,x+half],[x+half,x+half+2.7]])
+        slab('barrier',i,j,z-.34,z+.04,0,1,concrete);
+      for(const i of [x-half,x+half])slab('barrier',i-.1,i+.1,z,z+depth,0,3,concrete);
+      slab('barrier',x-half,x+half,z+depth-.18,z+depth,0,3,concrete);
     }else wall(left,left+.3,north,93);
     wall(25.7,26,north,opening-3.25);
     wall(25.7,26,opening+3.25,y===0?93:69);
@@ -7555,7 +7562,7 @@ function thorndonBed(mesh){
 }
 function thorndonGarage(add,box){
   const {parts,edges,triangles}=thorndonLayout();
-  for(const p of parts)if(p.kind!=='car')box(p.x,p.y,p.z,p.w,p.h,p.d,p.color);
+  for(const p of parts)if(p.kind!=='car'&&p.kind!=='barrier')box(p.x,p.y,p.z,p.w,p.h,p.d,p.color);
   add(thorndonGeometry(triangles),0x6e7072);
   // Painted arrows stop before the tangent so they remain on the slab.
   for(const [x,y,z] of [[19,0,51.5],[19,THORNDON_LOWER,38.5],[19,THORNDON_LOWER,71]]){
@@ -7711,6 +7718,85 @@ function thorndonBrewery(add){
   for(let i=-6;i<=6;i++)west.place(new T.BoxGeometry(.07,.1,3.18).rotateX(.43),iron,i,3.93,1.42);
 }
 
+// Starfish, 138 Molesworth. The door faces the driveway (-Z), with the
+// glazed return to the street (-X) and the service window to the deck.
+function thorndonStarfish(add,box){
+  const cream=0xe6d8c0,metal=0x384044,steel=0x838889,green=0x347567,
+    dark=0x213038,roof=0x536165,brick=0x964b38;
+  const {x,z,half,depth}=THORNDON_FISH;
+  const b=(i,y,j,w,h,d,col)=>box(x+i,y,z+j,w,h,d,col);
+  const put=(geo,col,i,y,j)=>add(geo,col,x+i,y,z+j);
+  b(0,-.24,depth/2,half*2,.58,depth,0x948e80);
+  b(0,.065,2.4,half*2,.04,4.8,0xe2dcca);
+  b(0,1.62,6.9,half*2,3.24,depth-4.8,cream);
+  b(0,4.1,depth/2,half*2,2.1,depth,cream);
+  b(0,5.19,depth/2,half*2+.08,.11,depth+.08,cream);
+  for(const side of [-1,1]){
+    b(side*2.12,1.6,.14,.76,3.2,.28,cream);
+    b(side*2.12,.51,.13,.79,1.02,.32,0x988e80);
+    b(side*2.39,1.6,4.5,.22,3.2,.6,cream);
+    wellingtonPediment((geo,col,i,y,j)=>put(geo.rotateY(side*Math.PI/2),col,side*half+j,y,3-i*side),
+      0,5.2,0,6,2.75,.15,cream);
+    put(new T.BoxGeometry(5.14,.13,4.16).rotateX(side*.74),roof,0,6.59,3+side*1.5);
+    put(new T.BoxGeometry(.15,.16,4.16).rotateX(side*.74),cream,-2.59,6.61,3+side*1.5);
+    b(side*1.1,3.03,-.83,.06,.09,1.91,steel);
+    put(new T.BoxGeometry(.055,.055,2.32).rotateX(-.83),steel,side*1.1,3.97,-.79);
+  }
+  b(0,5.48,.4,1.16,1.42,.84,cream);
+  b(0,5.69,-.04,.85,.82,.05,steel);
+  b(0,6.21,.39,1.25,.08,.96,metal);
+  b(0,5.7,-.08,.045,.85,.04,metal);
+  b(0,5.7,-.08,.88,.045,.04,metal);
+  // Keep glazing open around the visible counter instead of opaque blue panels.
+  for(const i of [-1.75,-.92,0,.92,1.75])b(i,1.54,.04,.065,3,.085,metal);
+  for(const y of [.12,2.47,3.03])b(0,y,.04,3.54,.075,.09,metal);
+  for(const j of [.32,1.58,2.88,4.19])b(-2.43,1.55,j,.09,3,.07,metal);
+  for(const y of [.14,2.47,3.02])b(-2.43,y,2.26,.08,.08,3.96,metal);
+  for(const i of [-.1,.1])b(i,1.2,-.065,.043,.68,.06,steel);
+  b(-1.37,1.56,-.02,.44,.52,.03,0xeeeae1);
+  b(0,.102,.75,1.68,.022,.86,dark);
+  b(0,3.07,-.81,4.42,.055,1.73,0x9eadac);
+  for(const j of [-.12,-1.48,-1.65])b(0,3.11,j,4.7,.075,.084,metal);
+  for(let i=-2;i<=2;i++)b(i,3.01,-.81,.057,.085,1.75,metal);
+  // Street-facing triangular opening and suspended return canopy.
+  wellingtonPediment((geo,col,i,y,j)=>put(geo.rotateY(-Math.PI/2),col,-2.61-j,y,3+i),
+    0,5.56,0,1.59,1.01,.06,dark);
+  b(-3.19,3.09,2.24,1.48,.06,4.08,0xa7b5b3);
+  for(const j of [.32,1.58,2.88,4.19]){
+    b(-3.2,3.03,j,1.53,.08,.055,steel);
+    put(new T.BoxGeometry(1.99,.05,.05).rotateZ(.78),steel,-3.2,3.82,j);
+  }
+  b(-3.92,3.08,2.24,.07,.1,4.23,metal);
+  for(const y of [1.1,2.19])b(-2.59,y,2.19,.06,.033,3.86,steel);
+  b(0,3.01,2.16,4.85,.09,4.3,0xd9cdb7);
+  for(const i of [-1.6,0,1.6])b(i,2.95,1.1,.36,.05,.18,0xfff1b8);
+  b(0,1.55,4.8,4.95,3.05,.14,0xabb09c);
+  b(0,1.24,4.22,4,.72,.87,steel);
+  for(const i of [-1.4,-.75,-.1,.55])b(i,1.75,4.02,.36,.28,.32,metal);
+  for(let i=0;i<14;i++)b(-1.99+i*.237,.67,1.98,.026,.82,.04,0x416e5b);
+  for(let i=0;i<5;i++)b(-1.37,1.7-i*.065,-.045,.34,.019,.026,metal);
+  // Green counter, strip lights, drinks cabinet and stainless extractor.
+  b(-.39,.64,2.33,3.25,1.08,.68,green);
+  for(const y of [.22,1.12])b(-.39,y,1.98,3.25,.05,.05,0xb9dfc2);
+  b(-.39,1.22,2.33,3.32,.09,.77,0x244a41);
+  b(-.39,2.48,4.02,3.97,.91,1.35,steel);
+  b(-.39,1.53,4.65,4,.98,.08,0xbdc4bd);
+  b(1.8,1.22,2.62,1,2.24,.85,0xb63627);
+  b(1.8,1.19,2.18,.88,1.85,.04,dark);
+  for(let k=0;k<4;k++){
+    b(1.8,.37+k*.43,2.14,.9,.043,.1,steel);
+    for(let i=0;i<5;i++)b(1.47+i*.165,.55+k*.43,2.135,.11,.27,.08,[0xd88831,0x833e2d,green][(i+k)%3]);
+  }
+  b(2.4,1.59,2.23,.2,3.14,4,cream);
+  b(2.52,1.62,2.3,.06,1.25,2.6,dark);
+  b(2.55,1,2.3,.25,.1,2.77,metal);
+  b(2.54,2.64,2.3,.14,.68,2.9,0xf8f3e2);
+  for(const j of [1.1,2.3,3.5])b(2.57,1.58,j,.06,1.21,.05,metal);
+  b(3.85,.48,-.23,2.7,.96,.26,brick);
+  b(3.85,.98,-.23,2.78,.08,.31,0xb76547);
+  for(const i of [3.12,4.57])b(i,.52,-.38,.23,.12,.05,0xffebbd);
+}
+
 function wellingtonThorndonStore(add,box){
   const ivory=0xe1d6bf,red=0xb21f28,glass=0x344651,roof=0xeeeae1;
   const outline=[[-42,-18],[22,-20],[39,14],[17,24],[0,37],[-42,37]];
@@ -7736,6 +7822,7 @@ function wellingtonThorndonStore(add,box){
   box(-43,4.6,42,.55,9.2,5,red);
   for(const z of [40,44])box(-43,1,z,.75,3,.3,0x595354);
   thorndonBrewery(add);
+  thorndonStarfish(add,box);
   thorndonGarage(add,box);
 }
 
@@ -8359,7 +8446,10 @@ const WELLINGTON_SHOPS=[
     blocks:[[156,-1379],[169,-1350],[166,-1340],[186,-1349],[128,-1419],[118,-1303]],
     lot:{name:'Thorndon supermarket parking',flat:true,bed:thorndonBed,paint:thorndonParking,cars:thorndonCars,
       clear:(x,z)=>x>=-48&&x<=48&&z>=32&&z<=93},
-    signs:[{text:'P   DOWN TO B1',x:25.66,y:3.25,z:53,w:6,h:.76,yaw:-Math.PI/2},
+    signs:[{text:'Starfish',x:-38.17,y:2.74,z:61.5,w:2.18,h:.4,yaw:Math.PI/2,ink:0x243d61},
+      {text:'FISH & CHIPS TO GO',x:-38.17,y:2.43,z:61.5,w:2.23,h:.15,yaw:Math.PI/2,ink:0x243d61},
+      {text:'Starfish',x:-40.8,y:2.73,z:59.16,w:1.65,h:.38,yaw:Math.PI,ink:0x254783},
+      {text:'P   DOWN TO B1',x:25.66,y:3.25,z:53,w:6,h:.76,yaw:-Math.PI/2},
       {text:'UP TO STORE',x:25.66,y:-1.3,z:37,w:6,h:.76,yaw:-Math.PI/2},
       {text:'EXIT   →',x:25.66,y:-1.3,z:72.5,w:5,h:.76,yaw:-Math.PI/2},
       {text:'P   B1',x:25.94,y:-1.3,z:72.5,w:4,h:.76,yaw:Math.PI/2},
@@ -8407,12 +8497,13 @@ const WELLINGTON_SHOPS=[
       {text:'NEW WORLD',x:-9,y:8.14,z:36.39,w:18,h:2.8,paint:0xb51029},
       {text:'NEW WORLD',x:36.25,y:6.8,z:-5,w:15,h:2.4,yaw:Math.PI/2,paint:0xb51029}
     ]},
-  {n:'Dragons Chinese Restaurant',x:465,z:733,yaw:-111.3,entranceZ:7.8,
+  {n:'聚港轩 · Dragons Chinese Restaurant',x:465,z:733,yaw:-111.3,entranceZ:7.8,
     blocks:[[465,733]],model:wellingtonDragons,signs:[
       {text:'52',x:23.57,y:3.27,z:4.67,w:.68,h:.44,yaw:Math.PI/2,paint:0x373433},
       {text:'25',x:-19.95,y:2.92,z:8.03,w:.55,h:.35,paint:0x922127},
-      {text:'DRAGONS',x:-20.18,y:3.94,z:9.085,w:6.2,h:1.08,paint:0x922127},
-      {text:'CHINESE RESTAURANT',x:-14.63,y:3.94,z:9.085,w:4.7,h:.55,paint:0x922127},
+      {text:'聚港轩',x:-22.02,y:3.94,z:9.085,w:3,h:1.12,ink:0xffda82,paint:0x922127},
+      {text:'DRAGONS',x:-18.32,y:3.94,z:9.085,w:4.23,h:1.02,paint:0x922127},
+      {text:'CHINESE RESTAURANT',x:-14.02,y:3.94,z:9.085,w:4.1,h:.55,paint:0x922127},
       ...[-1,1].map(side=>({text:'龍',x:-17.73+side*.09,y:5.77,z:9.05,
         yaw:side*Math.PI/2,w:1.26,h:1.86,paint:0x922127}))
     ]},

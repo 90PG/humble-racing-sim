@@ -21,3 +21,13 @@ Enter from Molesworth on the upper level, follow the aisle east and take the mar
 ![Brewery tower from the car park, both corners, rear and above](thorndon-brewery.png)
 
 The [Heritage New Zealand listing](https://www.heritage.org.nz/list-details/4426/4426) describes the perpendicular pitched roofs, decorative gables and progressive window detailing. Compare the [daylight corner with awnings](https://hnzptlistonlineproduction.azurewebsites.net/list/image/4426a_lg.jpg), [opposite corner](https://cdn.zipleaf.com/img/6a5vps45wqym.jpg) and the night view above. The projecting bay has upper-level collision rails. The concealed junction with the supermarket, window spacing on obscured walls and roof heights are approximate. Earlier parking previews show the preceding tower model.
+
+## Starfish Fish & Chips To Go
+
+![Driveway, street, parking side, door, sign and overhead views](thorndon-starfish.png)
+
+[Restaurant listing and gallery](https://restaurantguru.com/Starfish-Fish-and-Chips-Wellington) and [address](https://wanderlog.com/place/details/3474011/starfish-fish--chips-to-go). The published pin (-41.2746572, 174.7779892) falls at approximately (-39.8, 60.3) in the store frame.
+
+* [Across Molesworth](https://img05.restaurantguru.com/r6a9-Starfish-Fish-and-Chips-To-Go-facade-2025-08.jpg) places the gable south of the upper driveway.
+* [Open doors](https://img05.restaurantguru.com/r234-exterior-Starfish-Fish-and-Chips-To-Go-2025-08.jpg) and [corner](https://img05.restaurantguru.com/rc62-Starfish-Fish-and-Chips-To-Go-picture.jpg) establish the north entrance, brick wall and metal canopy.
+* [Side sign](https://img05.restaurantguru.com/r374-Starfish-Fish-and-Chips-To-Go-design.jpg) and [counter](https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0d/b3/b8/b9/very-fresh-and-nice.jpg?h=600&s=1&w=600) guide the small details. The sign's exact placement, rear wall and roof depth are estimates. Adjacent shopfronts are outside this model.

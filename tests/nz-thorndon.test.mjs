@@ -101,3 +101,22 @@ test('Thorndon garage excavates the lower aisle and ramp without dropping the up
     assert.ok(cut[1]<y&&cut[1]>y-.3);
   }
 });
+
+test('Starfish faces the upper entrance and leaves the driveway and basement clear',()=>{
+  const store=root.getObjectByName(names[0]);
+  const signs=supermarket.signs.filter(s=>s.text==='Starfish');
+  assert.deepEqual(signs.map(s=>s.yaw),[Math.PI/2,Math.PI]);
+  const roof=new T.Raycaster(store.localToWorld(new T.Vector3(-40.8,12,62.2)),new T.Vector3(0,-1,0));
+  assert.ok(roof.intersectObject(store,false)[0].distance<4.2);
+  for(let x=-46;x<=-30;x++){
+    const [px,pz]=point(x,53);
+    assert.equal(garage.height(px,pz,base),base);
+    for(const o of garage.obstacles){
+      if(o.y+o.rail.height<base-.8)continue;
+      const {x:u,z:v}=o.rail,a=px-o.x,b=pz-o.z;
+      const t=Math.max(-1,Math.min(1,(a*u+b*v)/(u*u+v*v)));
+      assert.ok(Math.hypot(a-t*u,b-t*v)-o.r>3);
+    }
+  }
+  assert.ok(Math.abs(height(-36,61,13.8)-13.8)<1e-6);
+});
