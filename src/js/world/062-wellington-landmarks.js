@@ -21,6 +21,7 @@ const WELLINGTON_LANDMARKS=[
     signs:[{text:'WELLINGTON REGIONAL HOSPITAL    NGĀ PUNA WAI ORA',x:-52.12,y:6.74,z:-28,w:22,h:1.07,yaw:-Math.PI/2,paint:0x253440},
       {text:'P    PUBLIC PARKING',x:-6,y:4.18,z:-73.56,w:8.9,h:1.05,yaw:Math.PI,paint:0x24568a},
       {text:'TE PAE TIAKI   /   EMERGENCY',x:-21.3,y:4.2,z:130,w:11,h:1.36,yaw:-Math.PI/2,paint:0xb22530},
+      {text:'ENTRANCE  →',x:-17.92,y:2.98,z:130,w:7.6,h:.58,yaw:-Math.PI/2,paint:0x118569},
       {text:'EMERGENCY   →',x:-69.13,y:2.6,z:103,w:6.3,h:1.25,yaw:-Math.PI/2,paint:0xad242b}]},
   {n:'Te Wao Nui 儿童医院',aliases:"Wellington Children's Hospital Child Health Service",
     x:298,z:2347,yaw:1,datumY:17.6,driveX:290,driveZ:2384.5,blocks:[[298,2347],[335,2378],[357,2362]],
@@ -7388,9 +7389,17 @@ function wellingtonHospital(add,box){
   for(const z of [-31,-7,23]){
     const x=z===23?-36:-33;
     box(x,21,z,7.2,20,11,white);
-    box(x-3.66,21,z,.18,19.9,8,green);
-    for(let i=0;i<6;i++)box(x-3.8,12+i*3.3,z,.14,1.9,4.8,glass);
-    for(let i=0;i<14;i++)box(x,11.5+i*1.4,z-5.55,7.1,.38,.16,grey);
+    // Half-glazed ends and horizontal aluminium panels seen from Riddiford.
+    const split=z===-31?1:-1;
+    box(x-3.66,21,z-2.6*split,.18,19.9,5.8,green);
+    for(let i=0;i<6;i++){
+      const y=12.5+i*3.28;
+      box(x-3.8,y,z-2.6*split,.14,2.32,4.9,glass);
+      box(x-3.91,y,z-2.6*split,.09,.07,5.8,grey);
+    }
+    for(let k=0;k<4;k++)box(x-3.92,21,z-(.4+1.47*k)*split,.1,19.9,.08,grey);
+    for(let i=0;i<20;i++)box(x-3.66,11.5+i,z+2.9*split,.19,.42,5.2,0xb8c2c8);
+    box(x-3.78,31,z,.42,.27,11.35,grey);
   }
   // Street edge, recessed doors, shelter and the steps up from Riddiford.
   function entry(x,z,y){
@@ -7459,6 +7468,14 @@ function wellingtonHospital(add,box){
   }
   box(58,23,114,18,50,9,concrete);
   box(58,48,114,7,5,6,concrete);
+  // Recessed stair windows between ribbed precast returns.
+  for(const side of [-1,1]){
+    const x=58+side*17;
+    box(x,21,112,8,46,1.4,concrete);
+    for(let j=-3;j<=3;j++)box(x+j,21,112.74,.055,46,.09,0x87847b);
+    for(let j=0;j<11;j++)box(x,1+j*4,112.75,8,.085,.1,0x87847b);
+    for(let j=0;j<9;j++)box(58+side*(.5+j),23,118.54,.052,49,.09,0x87847b);
+  }
   for(let i=0;i<11;i++){
     for(const x of [54,62])box(x,3+i*4,118.6,.94,2.3,.23,glass);
     box(58,1+i*4,118.6,18,.12,.24,grey);

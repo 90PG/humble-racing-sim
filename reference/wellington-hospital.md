@@ -38,3 +38,7 @@ The Esri crop starts at (360,2430), sampled at 3 pixels/m. The Ward Support Bloc
 ## Hospital Road and service courts
 
 [Updated game views](wellington-hospital-campus.jpg) include the view north under the parking link, the rear court and the Mein Street approach. The low roof east of the medical school is integrated into its north wing. The overlapping map footprint under the link is suppressed. The upper road has stepped retaining panels, planting and rails. The lower lane and rear court follow the game's yard surface. Service buildings, landing details, planting and loading bay spacing are approximate interpretations of the aerial imagery, not verified uses or surveyed dimensions.
+
+## Street-level comparison
+
+[Six game views](wellington-hospital-frontage.jpg) revisit the Riddiford approach, stairs, emergency driveway and lobby, Mein Street tower and main canopy. Compare the supplied October 2024 street views at 22, 38 and 70 Riddiford Street and 17 Mein Street, the [WICM entrance photograph](https://wicm.wellingtonicu.com/) and [RNZ emergency department photograph](https://www.rnz.co.nz/news/national/584624/wellington-hospital-emergency-department-went-into-code-red-nearly-twice-a-day-in-2025). The glazed ends, horizontal cladding and precast joints approximate the visible pattern. The steep bank below the tower still shows stretched terrain imagery.
