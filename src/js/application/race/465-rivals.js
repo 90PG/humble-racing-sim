@@ -9,11 +9,12 @@
 const RIVAL_NAMES=['陈骁','林悦','健一','Sofia','Marcus','阿依','Diego','Yuki'];
 const RIVAL_PAINTS=[0xc9342e,0x2e5fc9,0xd8973c,0x2f9e5e,0x8e4ec9,0x2b9fa8,0xc9568e,0x9aa4a8];
 const RIVAL_SKILLS={rookie:[.85,.03,.35],amateur:[.92,.02,.25],pro:[.985,.012,.12]}; // [剖面速度系数, 个体散布, 额外反应延迟 s]
-// NPC 涂装优先原厂色：车型收录了出厂色板（CAR_SPECS.paintOptions）就按序取色；
-// 未收录车型或联机真人自选涂装（不给 type）回落传统互异色板。
+// Only human multiplayer slots use the room identification colours.
 function rivalColorOf(i,type){
-  const options=type&&CAR_SPECS[type]?.paintOptions;
-  if(options?.length)return options[i%options.length].hex;
+  if(type!=null){
+    const options=CAR_SPECS[type].paintOptions;
+    return options[i%options.length].hex;
+  }
   return '#'+RIVAL_PAINTS[i%RIVAL_PAINTS.length].toString(16).padStart(6,'0');
 }
 // 玩家是否处于比赛发车格（race.start 的竞速分支调）：只做真实赛道（stageDef.real），虚构拉力段/漫游不参赛；
@@ -40,13 +41,21 @@ function rivalLine(r,rng){
 }
 // —— 车队条目壳（465 AI 与 466 联机共用）：lite 车壳 + 空白比赛条目，强制互异涂装。
 // AI 再补走线/计划/难度（rivalsBuild），联机真人条目只挂 r.peer 交网络驱动（466）——
-function rivalEntry(type,color,name){
+function rivalEntry(type,color,name,ai=false){
   const c=makeCar(type,true);
   const r={car:c,ctl:{steer:0,throttle:0,brake:1,handbrake:false},ai:{},opts:{bias:0,vCap:null,speedFac:1},
     fac:1,speedFac:1,name,color,bias:0,biasT:0,vCap:null,line:null,plan:null,
     delay:0,started:false,armed:false,laps:0,finishTime:null,settled:false,disconnected:false,prevS:null,s:0,lat:0,progress:0,order:2,
     stuck:{t:0,s:0,x:0,z:0,i:-9999,n:0,cool:0,tip:0}};
-  c.rivalPaint={paint:color}; // 强制互异涂装（车手识别；roof/rim 走原厂）
+  c.rivalPaint={paint:color};
+  if(ai){
+    const shape=CAR_SHAPES[type],spec=CAR_SPECS[type];
+    const paired=spec.paintOptions.find(option=>option.hex===color);
+    const matching=shape.roofMatchesPaint||shape.ndTop==='rf'||type==='majesta04'||type==='grs184';
+    c.rivalPaint.factory=true;
+    c.rivalPaint.roof=matching?color:(shape.roofColor??spec.accentColor??color);
+    c.rivalPaint.rim=paired?.rimColor??shape.rimColor;
+  }
   c.setType(type);
   return r;
 }
@@ -72,7 +81,7 @@ function rivalsBuild(){
     // 不同车型的出厂色板可能撞同色（如各系共有的 Alpine White），同场仍强制互异。
     for(let k=1;used.includes(color)&&k<=8;k++)color=rivalColorOf(i+k,type);
     used.push(color);
-    const r=rivalEntry(type,color,RIVAL_NAMES[i%RIVAL_NAMES.length]);
+    const r=rivalEntry(type,color,RIVAL_NAMES[i%RIVAL_NAMES.length],true);
     const fac=clamp(SK[0]+(rng()-.5)*2*SK[1],.8,1.03);
     r.fac=fac;r.speedFac=fac;r.opts.speedFac=fac;
     r.delay=SK[2]+rng()*.3; // 发车反应差（真实发车不齐拍）

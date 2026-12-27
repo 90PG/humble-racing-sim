@@ -33,7 +33,7 @@ test('bus liveries use the national outlines and preserve a scheduled operator',
   assert.equal(nzBusLiveryAt(0,0,[]).id,'regional');
 });
 
-test('player, local traffic and reordered replica rows retain matching panel colours',()=>{
+test('only players use operator colours; scheduled and local NPCs keep factory paint across replica reordering',()=>{
   const game=new GameContext();
   game.scene=new T.Scene();game.track={nation:'nz'};
   const {CAR_SPECS,resetPowertrain}=game.simulation;
@@ -58,7 +58,7 @@ test('player, local traffic and reordered replica rows retain matching panel col
       car.position.set(bus.x,0,bus.z);
       car.applyBusLivery();
       const palette=nzBusLiveryAt(bus.x,bus.z,NZ_INDEX);
-      const scheduled={...bus,id:10,busLine:'AT Metro 70',z:bus.z-25};
+      const scheduled={...bus,id:10,style:0,busLine:'AT Metro 70',z:bus.z-25};
       const snapshot=[bus,scheduled];
       for(const order of [snapshot,snapshot.slice().reverse()]){
         fleet.render(order,car.position,0,0);
@@ -66,7 +66,7 @@ test('player, local traffic and reordered replica rows retain matching panel col
           const applied=palette.id===id;
           assert.equal(mark.visible,applied);
           const instances=fleet.meshes.find(m=>m.name==='Traffic bus '+id);
-          assert.equal(instances.count,applied?1:0);
+          assert.equal(instances.count,0);
           if(applied)assert.equal(new T.Color().fromBufferAttribute(instances.geometry.attributes.color,0).getHex(),mark.material.color.getHex());
         }
         // marker 组（示宽灯、尾部琥珀标记、目的地 LED）是标准设备：任何涂装全程可见，两台车都有实例
@@ -81,10 +81,11 @@ test('player, local traffic and reordered replica rows retain matching panel col
           const batch=fleet.meshes.find(m=>m.name==='Traffic bus '+(key==='body'?'paint':key));
           assert.equal(batch.count,2);
           const tint=new T.Color();
-          batch.getColorAt(order.indexOf(bus),tint);
-          assert.equal(tint.getHex(),palette[key]);
-          batch.getColorAt(order.indexOf(scheduled),tint);
-          assert.equal(tint.getHex(),nzBusLiveryAt(0,0,[],'AT Metro 70')[key]);
+          const options=CAR_SPECS.bus.paintOptions;
+          for(const row of order){
+            batch.getColorAt(order.indexOf(row),tint);
+            assert.equal(tint.getHex(),new T.Color(options[row.style%options.length].hex).getHex());
+          }
         }
       }
     }

@@ -76,7 +76,9 @@ test('Continental Cars displays stock BMW and MINI models clear of the entrance 
   const {makeCar}=createCarObject({game,settings:game.settings,CAR_ORDER:runtime.CAR_ORDER,
     CAR_SPECS,resetPowertrain,carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()});
   const displayModels={};
-  for(const id of ['m3g80','f56','x6mf96','x7g07','f60jcw','e46m3','e46330ci','e90323','e60m5','e82135i','e87120i','r53','r56','gti7','gt86','fit14','cl7'])displayModels[id]=makeCar(id,true).models[id];
+  const terraces=shops.filter(s=>s.showroom);
+  const stockIds=terraces.flatMap(s=>s.lot.cars().map(row=>row[0]));
+  for(const id of [...new Set(stockIds),'m3g80','f56','x6mf96','x7g07','f60jcw','e46m3','e46330ci','e90323','e60m5','e82135i','e87120i','r53','r56','gti7','gt86','fit14','cl7','fit08','fit20','nhw20','hybrid12','crv'])displayModels[id]=makeCar(id,true).models[id];
   const {render,stores,ready}=new Function('T','asset','RallyRuntime','CAR_SHAPES',read('js/world/170-props-kit.js')+'\n'+
     read('js/world/062-wellington-landmarks.js')+';return {render:buildWellingtonLandmarks,stores:WELLINGTON_SHOPS,ready:wellingtonDealerReady}')(
       T,(_,make)=>make(),runtime,runtime.CAR_SHAPES);
@@ -91,6 +93,26 @@ test('Continental Cars displays stock BMW and MINI models clear of the entrance 
   ready(root,displayModels);
   assert.equal(dealer.children.filter(o=>o.isLOD).length,1);
   dealer.position.set(0,0,0);dealer.rotation.y=0;root.updateMatrixWorld(true);
+  const supermarket=root.getObjectByName('New World Wellington City');
+  const clear=stores.find(s=>s.n===supermarket.name).lot.clear;
+  const parking=supermarket.children.filter(o=>o.isLOD);
+  assert.equal(parking.length,1);
+  const parked=parking[0].levels[0].object.children;
+  assert.ok(parked.length>=28&&parked.length<=36);
+  const occupied=new Set();
+  for(const car of parked){
+    const {x,y,z}=car.position;
+    const yaw=11.7*Math.PI/180;
+    const u=(x+13.5)*Math.cos(yaw)-(z-71.9)*Math.sin(yaw);
+    const v=(x+13.5)*Math.sin(yaw)+(z-71.9)*Math.cos(yaw);
+    assert.ok([-18.65,-13.35,-2.65,2.65].some(row=>Math.abs(row-v)<.001));
+    assert.ok(clear(x,z));
+    assert.ok(u<17||u>22);
+    assert.ok(Math.abs(v)>10||u<16||u>27);
+    assert.ok(Math.abs(y-supermarket.yardGrade(x,z)-.01)<1e-5);
+    occupied.add(x+','+z);
+  }
+  assert.equal(occupied.size,parked.length);
   const pavement=dealer.getObjectByName('Hutt Road forecourt');
   for(const z of [21.9,21.3,18,0,-18]){
     const hit=new T.Raycaster(new T.Vector3(32,5,z),new T.Vector3(0,-1,0)).intersectObject(pavement)[0];
@@ -98,12 +120,19 @@ test('Continental Cars displays stock BMW and MINI models clear of the entrance 
   }
   const cars=dealer.children.find(o=>o.isLOD).levels[0].object.children;
   assert.equal(cars.length,30);
+  for(const car of [...parked,...cars]){
+    const id=car.name.split(' · ')[1];
+    const palette=CAR_SPECS[id].paintOptions.map(p=>p.hex.toLowerCase());
+    const body=car.children.find(mesh=>mesh.material.roughness===.3);
+    assert.ok(palette.includes('#'+body.material.color.getHexString()),id);
+    assert.deepEqual(palette.map((_,i)=>runtime.parkedCarPaint(id,(i+.5)/palette.length).toLowerCase()),palette);
+  }
   const showroom=cars.slice(24).map(car=>car.name.split(' · ')[1]);
   assert.ok(showroom.includes('x6mf96'));
   assert.ok(showroom.every(id=>['x6mf96','x7g07','m3g80','f60jcw','f56'].includes(id)));
   const used=cars.slice(0,24).map(car=>car.name.split(' · ')[1]);
   assert.ok(used.includes('e46m3'));
-  const tradeCount=used.filter(id=>['gti7','gt86','fit14','cl7'].includes(id)).length;
+  const tradeCount=used.filter(id=>['gti7','gt86','fit14','cl7','fit08','fit20','nhw20','hybrid12','crv'].includes(id)).length;
   assert.ok(tradeCount===1||tradeCount===2);
   const boxes=cars.map(car=>new T.Box3().setFromObject(car,true));
   for(const [i,b] of boxes.entries()){

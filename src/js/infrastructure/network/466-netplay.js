@@ -473,7 +473,7 @@ function netFleetBuild(pl){
   const list=[];
   for(const s of pl.slots){
     if(s.id===net.id)continue;
-    const r=rivalEntry(s.type,rivalColorOf(s.paint),s.name);
+    const r=rivalEntry(s.type,rivalColorOf(s.paint,s.ai?s.type:null),s.name,s.ai);
     r.peer=s.id;r.lastReset=0; // 复位计数基线=客机开局的 resetSeq(0),首包不误触发复位
     if(net.role==='host'&&!s.ai){ // 真人:房主替他跑物理,大脑=网络输入,物理口径随他(驾驶模式+辅助档)
       r.net=true;

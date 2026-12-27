@@ -1205,6 +1205,46 @@ function wellingtonNewWorld(add,box){
   for(let i=0;i<10;i++)box(29.3,.3+i*.42,14,.14,.1,9,cream);
 }
 
+// Esri World Imagery z19, 516691/328283–4 (~0.225 m/px).
+// The aisles follow Chaffers Street, skewed relative to the shop frontage.
+const CHAFFERS_WIDTH=2.65,CHAFFERS_DEPTH=5.3,CHAFFERS_YAW=11.7;
+const CHAFFERS_C=Math.cos(CHAFFERS_YAW*Math.PI/180),CHAFFERS_S=Math.sin(CHAFFERS_YAW*Math.PI/180);
+function chaffersPoint(u,v){
+  return [-13.5+CHAFFERS_C*u+CHAFFERS_S*v,71.9-CHAFFERS_S*u+CHAFFERS_C*v];
+}
+// Start along aisle, number of bays, back line, direction towards aisle.
+// Split both islands at the pedestrian crossing and mature trees.
+const CHAFFERS_ROWS=[];
+for(const spine of [0,-16]){
+  for(const side of [-1,1]){
+    for(const [start,count] of [[0,6],[27,spine===0?4:6]])
+      CHAFFERS_ROWS.push([start,count,spine,side]);
+  }
+}
+// Keep the narrow western verge clear of the Chaffers Street driveway.
+function chaffersClearance(x,z){
+  const u=(x+13.5)*CHAFFERS_C-(z-71.9)*CHAFFERS_S;
+  const v=(x+13.5)*CHAFFERS_S+(z-71.9)*CHAFFERS_C;
+  if(u>17&&u<21&&v>-30&&v<6)return true;
+  return CHAFFERS_ROWS.some(([start,n,spine,side])=>u>start-.5&&u<start+n*CHAFFERS_WIDTH+.5&&
+    (v-spine)*side>-.5&&(v-spine)*side<CHAFFERS_DEPTH+.5);
+}
+// Pick once per session so returning to the store preserves the same cars.
+function wellingtonChaffersStock(){
+  const types=['fit14','fit08','fit20','nhw20','hybrid12','crv','gti7','cl7','e90323','f56','gt86'];
+  const pick=a=>a[Math.floor(Math.random()*a.length)],cars=[];
+  for(const [start,n,spine,side] of CHAFFERS_ROWS){
+    const bays=Array.from({length:n},(_,i)=>i);
+    const count=n-1-Math.floor(Math.random()*2);
+    for(let i=0;i<count;i++){
+      const [bay]=bays.splice(Math.floor(Math.random()*bays.length),1);
+      const [x,z]=chaffersPoint(start+(bay+.5)*CHAFFERS_WIDTH,spine+side*CHAFFERS_DEPTH/2);
+      cars.push([pick(types),Math.random(),x,z,CHAFFERS_YAW+pick([0,180])]);
+    }
+  }
+  return cars;
+}
+const CHAFFERS_CARS=wellingtonChaffersStock();
 function wellingtonNewWorldLot(strip){
   // Follow the tapered property boundaries. Keep the Chaffers and Cable
   // Street access lanes clear of the perpendicular parking rows.
@@ -1219,13 +1259,16 @@ function wellingtonNewWorldLot(strip){
   strip(-26,8,35,36,0x858585);
   strip(8,32,30,36,0x858585);
   strip(32,37,34,36,0x858585);
-  for(const z of [44,60,65]){
-    for(let i=0;i<=17;i++){
-      const x=-13+i*2.5;
-      strip(x-.045,x+.045,z,z+5,0xeeeeea,.018);
+  const mark=(x,r,z,end)=>strip(x,r,z,end,0xeeeeea,.018,chaffersPoint);
+  for(const [start,n,spine,side] of CHAFFERS_ROWS){
+    const limit=spine+side*CHAFFERS_DEPTH;
+    for(let i=0;i<=n;i++){
+      const x=start+i*CHAFFERS_WIDTH;
+      mark(x-.05,x+.05,Math.min(spine,limit),Math.max(spine,limit));
     }
-    strip(-13,29.5,z,z+.09,0xeeeeea,.018);
+    if(side<0)mark(start,start+n*CHAFFERS_WIDTH,spine-.05,spine+.05);
   }
+  for(let v=-29;v<5;v+=.95)mark(18,20.5,v,v+.44);
 }
 
 function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,yaw=0}){
@@ -1253,14 +1296,14 @@ function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,yaw=0}){
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Continental Cars BMW & Wellington MINI Garage',x:1207,z:-3076,yaw:-134,entranceZ:23,
-    lot:{name:'Hutt Road forecourt',paint:wellingtonDealerLot},
+    lot:{name:'Hutt Road forecourt',paint:wellingtonDealerLot,cars:()=>WELLINGTON_DISPLAY_CARS},
     blocks:[[1207,-3076]],model:wellingtonBMW},
   {n:'Animates & La Cloche',x:1166,z:-3032,yaw:-129.4,blocks:[[1166,-3032]],model:wellingtonAnimatesCafe},
   {n:'BestStart Kaiwharawhara',x:1421,z:-3277,yaw:-139.8,blocks:[[1421,-3277]],model:wellingtonBestStart},
   {n:'Active Explorers Kaiwharawhara',x:1443,z:-3299,yaw:-139.8,blocks:[[1443,-3299]],model:wellingtonActiveExplorers},
   {n:'PlaceMakers Kaiwharawhara',x:1645,z:-3439,yaw:-152,blocks:[[1645,-3442]],model:wellingtonPlaceMakers},
   {n:'New World Wellington City',x:714,z:664,yaw:-122.7,entranceZ:36,blocks:[[714,664]],
-    lot:{name:'Chaffers car park',paint:wellingtonNewWorldLot},
+    lot:{name:'Chaffers car park',paint:wellingtonNewWorldLot,clear:chaffersClearance,cars:()=>CHAFFERS_CARS},
     model:wellingtonNewWorld,signs:[
       {text:'NEW WORLD',x:-9,y:8.14,z:36.39,w:18,h:2.8,paint:0xb51029},
       {text:'NEW WORLD',x:36.25,y:6.8,z:-5,w:15,h:2.4,yaw:Math.PI/2,paint:0xb51029}
@@ -1493,10 +1536,9 @@ function wellingtonDealerStock(random=Math.random){
   const yard=[...trades,...used];
   while(yard.length<outside.length)yard.push(pick(used));
   const showroom=['x6mf96','m3g80','f60jcw',...shuffle(modern.slice()).slice(0,3)];
-  const paints=[0xf1f1eb,0xabbac0,0xd32228,0x255699,0xeab233,0x49515c,0x145445,0x252933];
   function park(bays,stock,indoor){
     shuffle(stock);
-    return bays.map((bay,i)=>[stock[i],pick(paints),...bay,indoor]);
+    return bays.map((bay,i)=>[stock[i],random(),...bay,indoor]);
   }
   return [...park(outside,yard,false),...park(inside,showroom,true)];
 }
@@ -1528,9 +1570,12 @@ function wellingtonDealerSigns(store){
   label('MINI',22.23,7.32,4.23,1.55,true);
 }
 function wellingtonDealerReady(root,models){
-  const store=root.getObjectByName(WELLINGTON_SHOPS.find(s=>s.model===wellingtonBMW).n);
-  if(store&&!store.children.some(child=>child.isLOD))
-    wellingtonDisplayCars(store,models,RallyRuntime.bakeTrafficModel);
+  for(const shop of WELLINGTON_SHOPS){
+    if(!shop.lot?.cars)continue;
+    const store=root.getObjectByName(shop.n);
+    if(store&&!store.children.some(child=>child.isLOD))
+      wellingtonDisplayCars(store,models,RallyRuntime.bakeTrafficModel,shop.lot.cars());
+  }
 }
 function wellingtonBMW(add,box){
   const white=0xf1f0ec,black=0x181a1e,steel=0x939b9d,glass=0x314a56,red=0xbd2730;
@@ -1659,7 +1704,7 @@ function wellingtonLotBed(store,parts){
   };
 }
 
-function wellingtonGradedLot(store,sample,name,paint,lotBeds){
+function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear){
   const paving=[];
   const c=Math.cos(store.rotation.y),s=Math.sin(store.rotation.y);
   const origin=store.position,heights=new Map(),parts=[];
@@ -1676,31 +1721,41 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds){
       vertex(i+1,j+1)*(u+v-1)+b*(1-v)+d*(1-u);
   }
   store.yardGrade=grade;
-  function strip(left,right,start,end,color,lift=0){
-    // Cut even narrow markings on the same grid diagonal as the asphalt.
-    // A fractional strip spanning the crease would otherwise bridge a dip.
+  // Clip an oriented marking to each asphalt triangle, including its diagonal.
+  function clip(points,dx,dz,offset){
+    const out=[];
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length];
+      const f=dx*a[0]+dz*a[1]-offset,g=dx*b[0]+dz*b[1]-offset;
+      if(f>=0)out.push(a);
+      if(f*g<0){
+        const t=f/(f-g);
+        out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);
+      }
+    }
+    return out;
+  }
+  function strip(left,right,start,end,color,lift=0,transform=null){
     const pos=[];
+    const emit=([u,v])=>pos.push(u,grade(u,v)+lift,v);
+    let outline;
+    if(transform){
+      outline=[[left,start],[left,end],[right,end],[right,start]].map(([u,v])=>transform(u,v));
+      const xs=outline.map(p=>p[0]),zs=outline.map(p=>p[1]);
+      left=Math.min(...xs);right=Math.max(...xs);start=Math.min(...zs);end=Math.max(...zs);
+    }
     for(let z=start;z<end;z=Math.floor(z)+1){
       const next=Math.min(end,Math.floor(z)+1);
+      const row=outline&&clip(clip(outline,0,1,z),0,-1,-next);
       for(let x=left;x<right;x=Math.floor(x)+1){
         const r=Math.min(right,Math.floor(x)+1),diag=Math.floor(x)+Math.floor(z)+1;
-        const corners=[[x,z],[x,next],[r,next],[r,z]];
-        const emit=([u,v])=>pos.push(u,grade(u,v)+lift,v);
-        if(r-x===1&&next-z===1){
+        const corners=row?clip(clip(row,1,0,x),-1,0,-r):[[x,z],[x,next],[r,next],[r,z]];
+        if(!row&&r-x===1&&next-z===1){
           for(const i of [0,1,3,1,2,3])emit(corners[i]);
           continue;
         }
         for(const side of [-1,1]){
-          const poly=[];
-          for(let i=0;i<4;i++){
-            const a=corners[i],b=corners[(i+1)%4];
-            const f=side*(a[0]+a[1]-diag),g=side*(b[0]+b[1]-diag);
-            if(f>=0)poly.push(a);
-            if(f*g<0){
-              const t=f/(f-g);
-              poly.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);
-            }
-          }
+          const poly=clip(corners,side,side,side*diag);
           for(let i=2;i<poly.length;i++){
             emit(poly[0]);emit(poly[i-1]);emit(poly[i]);
           }
@@ -1714,26 +1769,28 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds){
     parts.push([geo,color,xform(0,0,0)]);
   }
   paint(strip);
-  lotBeds?.push(wellingtonLotBed(store,paving));
+  if(lotBeds){
+    const bed=wellingtonLotBed(store,paving);
+    if(clear)bed.clearTree=(x,z)=>{
+      const dx=x-origin.x,dz=z-origin.z;
+      return Math.abs(dx)<100&&Math.abs(dz)<100&&clear(c*dx-s*dz,s*dx+c*dz);
+    };
+    lotBeds.push(bed);
+  }
   const yard=new T.Mesh(mergeGeo(parts),store.material);
   for(const [geo] of parts)geo.dispose();
   yard.name=name;
   yard.receiveShadow=true;
   store.add(yard);
 }
-function wellingtonDisplayCars(store,models,bake){
+function wellingtonDisplayCars(store,models,bake,stock){
   const lod=new T.LOD(),cars=new T.Group();
   lod.addLevel(cars,0);lod.addLevel(new T.Group(),190);
   store.add(lod);
-  const glazing=new T.Mesh(asset('geo:dealer:glass',()=>new T.BoxGeometry(48.3,3.97,.03)),
-    asset('mat:dealer:glass',()=>new T.MeshStandardMaterial({
-      color:0x6992a5,roughness:.14,metalness:.4,transparent:true,opacity:.19,depthWrite:false
-    })));
-  glazing.position.set(.55,2.24,21.18);
-  store.add(glazing);
   const baked=new Map();
-  for(const [type,paint,x,z,degrees,indoor] of WELLINGTON_DISPLAY_CARS){
+  for(const [type,roll,x,z,degrees,indoor] of stock){
     if(!models[type])continue;
+    const paint=RallyRuntime.parkedCarPaint(type,roll);
     if(!baked.has(type))baked.set(type,asset('geo:dealer:'+type,()=>bake(T,models[type],CAR_SHAPES[type],true)));
     const group=new T.Group(),{parts,trimMap}=baked.get(type);
     group.name='Display · '+type;
@@ -1869,12 +1926,19 @@ function buildWellingtonLandmarks(options){
     }
     if(landmark.lot){
       const {name,paint}=landmark.lot;
-      wellingtonGradedLot(mesh,options.yardSurface??options.terrain??(()=>terrain),name,paint,options.lotBeds);
+      wellingtonGradedLot(mesh,options.yardSurface??options.terrain??(()=>terrain),name,paint,options.lotBeds,landmark.lot.clear);
     }
     if(landmark.model===wellingtonBMW){
       if(typeof document!=='undefined')wellingtonDealerSigns(mesh);
-      if(options.displayModels)wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel);
+      const glazing=new T.Mesh(asset('geo:dealer:glass',()=>new T.BoxGeometry(48.3,3.97,.03)),
+        asset('mat:dealer:glass',()=>new T.MeshStandardMaterial({
+          color:0x6992a5,roughness:.14,metalness:.4,transparent:true,opacity:.19,depthWrite:false
+        })));
+      glazing.position.set(.55,2.24,21.18);
+      mesh.add(glazing);
     }
+    if(landmark.lot?.cars&&options.displayModels)
+      wellingtonDisplayCars(mesh,options.displayModels,RallyRuntime.bakeTrafficModel,landmark.lot.cars());
     (options?.root??game.stageGroup).add(mesh);
   }
 }

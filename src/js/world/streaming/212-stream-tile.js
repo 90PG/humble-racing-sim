@@ -648,7 +648,7 @@ function* buildLandTrees(t,grid,scenic,bush){
     }
     if(vhash(a,b,43)>=density*qualScale())continue;
     if(game.track.park&&!game.track.park.clear(x,z,2.2))continue;
-    if(!clearOfBuildingsAndRoads(x,z))continue;
+    if(!clearOfBuildingsAndRoads(x,z)||game.track.lotBeds?.some(b=>b.clearTree?.(x,z)))continue;
     const scale=(id===3?.62:1)*(.78+.62*vhash(a,b,44));
     candidates.push([x,tileSurfaceHeight(t,x,z)-.2,z,scale]);
     tileShade(t,x,z,.6,.6,1,0,.34);
@@ -735,7 +735,7 @@ function buildSurveyProps(t){
     let n=0;
     for(const [x,z,height,orientation] of points){
       if(game.track.land&&cityWaterAt(game.track.land,x,z))continue;
-      if(tree&&survey?.match(x,z,5))continue;
+      if(tree&&(survey?.match(x,z,5)||game.track.lotBeds?.some(b=>b.clearTree?.(x,z))))continue;
       if(cityBuildingReplaced(x,z))continue;
       if(t.streetPosts?.some(p=>(p.x-x)**2+(p.z-z)**2<(tree?4:.45)))continue;
       const margin=tree?.48:.21;

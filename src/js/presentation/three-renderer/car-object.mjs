@@ -173,7 +173,7 @@ function makeCar(initialType,lite=false){
       m.shell.hardtopPaint?.color.set(rp?.hardtop??rp?.paint??deps.carColorOf(id,'hardtop'));
       m.rim.color.set(rp?.rim||deps.carColorOf(id,'rim'));
       if(m.driver){
-        m.driver.helmet.color.set(rp?.roof||deps.carColorOf(id,'helmet'));
+        m.driver.helmet.color.set(rp?.factory?0xf6f4ee:rp?.roof||deps.carColorOf(id,'helmet'));
         m.driver.suit.color.set(rp?.paint||deps.carColorOf(id,'suit'));
         m.driver.group.visible=!hoodView&&(!!rp||deps.settings.driverVisible?.[id]!==false);
       }
@@ -184,7 +184,7 @@ function makeCar(initialType,lite=false){
       // 玩家手选运营涂装（车库外观区）全国生效，优先于地区自动；缺省维持按位置自动。
       const chosen=deps.settings.appearance?.bus?.livery;
       // custom=自定义车漆模式：全国让位车库车漆；缺省/auto 维持按地区自动（NZ 坐标判定）
-      const palette=chosen===BUS_LIVERY_CUSTOM?null
+      const palette=this.rivalPaint?.factory||chosen===BUS_LIVERY_CUSTOM?null
         :chosen?BUS_LIVERY_SCHEMES[chosen]
         :deps.game.track?.nation==='nz'?nzBusLiveryAt(this.position.x,this.position.z,deps.NZ_INDEX??[]):null;
       if(!force&&model.livery===palette)return;

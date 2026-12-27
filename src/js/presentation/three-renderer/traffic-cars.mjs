@@ -1,6 +1,5 @@
 import {trackTrailer} from '../../simulation/vehicle-dynamics/articulation.mjs';
 import {CAR_PAINTS} from '../../simulation/vehicle-dynamics/paint-options.mjs';
-import {nzBusLiveryAt} from './nz-bus-livery.mjs';
 
 // Bake local transforms once per model. Never copy player steering, upgrades to
 // paint or live material intensities into the civilian fleet.
@@ -129,21 +128,19 @@ export function bakeModel(T,model,shape,parked=false){
   return {parts:result,trimMap:parts.get('trim')?.chart?.map};
 }
 
-export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regions=[],compact=false}){
+// Traffic styles index only the matching model's factory palette.
+function fleetColor(type,style=0){
+  const options=CAR_PAINTS[type].options;
+  return options[style%options.length].hex;
+}
+
+// Store a uniform roll across tile reloads, resolving it only when models load.
+export function parkedCarPaint(type,roll){
+  return fleetColor(type,Math.floor(roll*CAR_PAINTS[type].options.length));
+}
+
+export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,compact=false}){
   const meshes=[],dummy=new T.Object3D(),paint=new T.Color();
-  const colors=[0xdce0e0,0x53738c,0x8e3031,0x395349,0x727b82,0xe6dcc9,
-    0x252c36,0x254477,0xb3884a,0xc5c7c9,0xe8e8e3,0x9bafbc];
-  // NPC 车辆优先原厂色：style 只是序号，在车型出厂色板（paint-options 目录）里循环取色；
-  // 未收录车型回落传统车队色板。目录纯静态数据，缓存映射避免渲染热路径反复查表。
-  const paintOptions=new Map();
-  const fleetColor=(type,style)=>{
-    let options=paintOptions.get(type);
-    if(options===undefined){
-      options=CAR_PAINTS[type]?.options?.map(p=>p.hex)??null;
-      paintOptions.set(type,options);
-    }
-    return options?options[style%options.length]:colors[style];
-  };
   const batch=(name,geo,material,max=capacity)=>{
     const m=new T.InstancedMesh(geo,material,max);
     m.name='Traffic '+name;m.count=0;m.frustumCulled=false;
@@ -385,15 +382,12 @@ export function trafficMeshes({T,scene,models,shapes,shadow,ground,capacity,regi
       const group=fleet.get(c.type)??build(c.type);
       const {paint:body,head,tail,frontSignal,rear}=group;
       pose(c,player,group);
-      const livery=group.busPaint?nzBusLiveryAt(c.x,c.z,regions,c.busLine):null;
-      body.setColorAt(body.count,paint.set(livery?.body??fleetColor(c.type,c.style)));
-      if(livery)for(const key of group.busPaint){
+      paint.set(fleetColor(c.type,c.style));
+      body.setColorAt(body.count,paint);
+      // Route and regional liveries are player options only.
+      if(group.busPaint)for(const key of group.busPaint){
         const panel=group[key];
-        panel.setColorAt(panel.count,paint.set(livery[key]));
-      }
-      if(livery?.mark){
-        const mark=group[livery.mark];
-        mark.setMatrixAt(mark.count++,dummy.matrix);
+        panel.setColorAt(panel.count,paint);
       }
       const marker=group.marker; // 公交都带示宽灯/目的地 LED 批，与玩家侧 marker 材质同色
       if(marker){

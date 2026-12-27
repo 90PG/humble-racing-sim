@@ -28,7 +28,7 @@ test('phone traffic uses opaque distant batches with lamps and clears them on ex
   const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
   const fleet=trafficMeshes({T,scene:new T.Scene(),models:{},shapes:{},capacity:3,
     compact:true,shadow:new T.Texture(),ground:()=>0});
-  const car={id:0,x:100,y:3,z:0,yaw:0,halfWidth:.95,halfLength:2.3,type:'gt',style:0,indicator:1};
+  const car={id:0,x:100,y:3,z:0,yaw:0,halfWidth:.95,halfLength:2.3,type:'cl7',style:0,indicator:1};
   const mesh=name=>fleet.meshes.find(m=>m.name==='Traffic '+name);
   const player={x:0,z:0};
   fleet.render([car],player,0,1);
