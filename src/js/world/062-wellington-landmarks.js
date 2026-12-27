@@ -2400,15 +2400,18 @@ function buildWellingtonCampus(options){
 
 // Courtenay Central, pre-redevelopment. Local -Z faces Wakefield.
 // Esri World Imagery z19, rotated to the long walls. Leave both side lanes open.
-const READING_ROWS=[[-31,-89,10],[1,-89,10],[-31,-78,22],[-31,-73,22],
-  [-31,-62,22],[-31,-57,22],[6,-46,8]];
+// The eastern frontage is hatched. The two back-to-back islands also
+// stop short of the service strip at the east end of the inner aisle.
+const READING_ROWS=[[-31.7,-89.2,10],[-31.7,-78,22],[-31.7,-73,18],
+  [-31.7,-61.5,20],[-31.7,-56.5,18],[9,-44.8,5]];
 function wellingtonReadingLot(strip){
   strip(-32,28,-92,-42,0x68676a);
   for(const [x,z,n] of READING_ROWS){
     strip(x,x+n*2.6,z-2.5,z-2.39,0xe6e1d4,.016);
     for(let i=0;i<=n;i++)strip(x+i*2.6,x+i*2.6+.094,z-2.5,z+2.5,0xe6e1d4,.016);
   }
-  for(const z of [-84,-68,-52])for(let x=-25;x<23;x+=12){
+  for(let x=-4;x<10;x+=1.2)strip(0,.12,0,2.1,0xe6e1d4,.016,(u,v)=>[x+u+v,-89.1+v]);
+  for(const z of [-84,-68,-51])for(let x=-25;x<23;x+=12){
     strip(x,x+2,z,z+.15,0xf6f1df,.016);
     for(const side of [-1,1])strip(0,.12,0,.66,0xf6f1df,.016,(u,v)=>[x+2-v+u,z+side*v]);
   }
@@ -2766,6 +2769,10 @@ function wellingtonNewWorldLot(strip){
     }
     if(side<0)mark(start,start+n*CHAFFERS_WIDTH,spine-.05,spine+.05);
   }
+  // Esri z19: the clear perimeter stalls turn 90 degrees at the east kerb.
+  // Leave the entrance road, tree islands and loading doors unmarked.
+  for(let i=0;i<=7;i++)strip(32,37,41+i*2.6,41.09+i*2.6,0xeeeeea,.018);
+  for(let i=0;i<=5;i++)strip(15+i*2.55,15.09+i*2.55,30.8,35.8,0xeeeeea,.018);
   for(let v=-29;v<5;v+=.95)mark(18,20.5,v,v+.44);
 }
 
@@ -2901,15 +2908,24 @@ function wellingtonCabriole(add,box){
     }
   }
   box(-4,-.77,-35,38,1.5,44,0x56595a);
-  for(const x of [-17,-6,5])for(let i=0;i<=15;i++)
-    box(x,.01,-55+i*2.65,5,.025,.09,0xede7da);
+  for(const [start,z,count] of TORY_ISLANDS)for(let i=0;i<=count;i++)
+    box(start+i*2.55,.01,z,.09,.025,10,0xede7da);
+  for(const [start,count] of TORY_FENCE)for(let i=0;i<=count;i++)
+    box(11.9,.01,start+i*2.55,5,.025,.09,0xede7da);
 }
+// Esri World Imagery z19, aligned to the mural fence and apartment wall.
+// Two double rows face across the lot. Only the short fence bays face Tory.
+const TORY_ISLANDS=[[-22.5,-43.6,11],[-22.5,-26.9,11]];
+const TORY_FENCE=[[-51.1,3],[-39,1],[-32,3]];
 function wellingtonToryLotCars(){
   const cars=[];
-  for(const x of [-17,-6,5])for(let i=0;i<15;i++){
-    const k=i*17+x+20;
-    if(k%5>1)cars.push([['fit14','crv','gti7','cl7'][k%4],(k%13)/13,x,-53.675+i*2.65,k%2?90:-90,false,0]);
+  function park(x,z,yaw,k){
+    if(k%5>1)cars.push([['fit14','crv','gti7','cl7'][k%4],(k%13)/13,x,z,yaw,false,0]);
   }
+  for(const [start,z,count] of TORY_ISLANDS)for(const side of [-1,1])for(let i=0;i<count;i++)
+    park(start+(i+.5)*2.55,z+side*2.5,side>0?0:180,i*17+Math.round(-z)+side);
+  for(const [start,count] of TORY_FENCE)for(let i=0;i<count;i++)
+    park(11.9,start+(i+.5)*2.55,-90,i+Math.round(-start));
   return cars;
 }
 
@@ -8025,13 +8041,16 @@ const THORNDON_FISH={x:-40.8,z:59.2,half:2.5,depth:9};
 // [start X, bay count, row centre Z]. Leave the north-south crossing
 // between the two banks of cars visible in the aerial photograph.
 const THORNDON_UPPER_ROWS=[
-  ...[58.5,63.5,74.5,79.5].flatMap(z=>[[-23.4,7,z],[1.3,7,z]]),
+  // Esri z19: short shopfront row, two islands split by the crossing,
+  // and the boundary row. Keep the ramp throat and cart returns clear.
+  [-32.5,9,41.8],
+  ...[57.8,62.8,74.4,79.4].flatMap(z=>[[-23.4,7,z],[1.3,7,z]]),
   [-32.5,21,90.4]
 ];
 function thorndonParking(strip){
   strip(-43,26,37,93,0x69696c);
   for(const [start,count,z] of THORNDON_UPPER_ROWS){
-    if(z!==63.5&&z!==79.5)strip(start,start+count*2.6,z+2.4,z+2.5,0xe5e3da,.018);
+    if(z!==62.8&&z!==79.4)strip(start,start+count*2.6,z+2.4,z+2.5,0xe5e3da,.018);
     for(let i=0;i<=count;i++){
       const x=start+i*2.6;
       strip(x,x+.1,z-2.5,z+2.5,0xe5e3da,.017);
@@ -9598,11 +9617,33 @@ function wellingtonTileSpace(add,box){
 }
 
 // Leave both mapped Hutt Road access lanes open.
-function wellingtonTileParking(strip){
-  strip(12,15.2,11,43,0x626469);
-  for(const z of [24.6,30.6,36.6])strip(12.4,15.1,z,z+.09,0xe8ce79,.015);
-  strip(12.4,12.49,24.6,36.6,0xe8ce79,.015);
+// Esri z19 and the parking-side Street View. The wall bays run across
+// the apron. The island bays are angled, with an access lane on either side.
+const TILE_SPACE_ROWS=[
+  {x:14.8,z:31.5,count:4,pitch:2.55,yaw:90},
+  {x:22.25,z:14.4,count:4,pitch:3.45,yaw:55}
+];
+function tileSpaceBay(row,i){
+  const a=row.yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  return (u,v)=>[row.x+c*u+s*v,row.z+i*row.pitch-s*u+c*v];
 }
+function wellingtonTileParking(strip){
+  strip(12,15.2,11,30,0x626469);
+  strip(12,17.5,30,43,0x626469);
+  strip(19.7,24.8,10.9,28,0x626469);
+  for(const row of TILE_SPACE_ROWS)for(let i=0;i<=row.count;i++)
+    strip(-.045,.045,-2.45,2.45,0xe8ce79,.015,tileSpaceBay(row,i-.5));
+}
+function wellingtonTileCars(){
+  const cars=[];
+  for(const row of TILE_SPACE_ROWS)for(let i=0;i<row.count;i++){
+    if(i===1)continue;
+    const [x,z]=tileSpaceBay(row,i)(0,0);
+    cars.push([['fit14','gti7','crv'][Math.floor(Math.random()*3)],Math.random(),x,z,row.yaw,false]);
+  }
+  return cars;
+}
+const TILE_SPACE_CARS=wellingtonTileCars();
 
 // Low twin pump-house frontage opposite the showroom (DSM roof 6–7 m).
 function wellingtonKaiWaterworks(add,box){
@@ -10114,8 +10155,8 @@ const WELLINGTON_SHOPS=[
   {n:'Tile Space Kaiwharawhara',x:1030,z:-2980,yaw:-42,datumY:2.62,
     blocks:[[1013,-2958],[1001,-2968],[994,-2975],[979,-2989]],model:wellingtonTileSpace,
     lot:{name:'Tile Space parking',paint:wellingtonTileParking,
-      clear:(x,z)=>x>12&&x<15.2&&z>11&&z<43,
-      cars:()=>[['fit14',.15,13.84,27.6,0,false],['crv',.81,13.84,33.6,180,false]]},
+      clear:(x,z)=>x>12&&x<17.5&&z>11&&z<43||x>19.7&&x<24.8&&z>10.9&&z<28,
+      cars:()=>TILE_SPACE_CARS},
     signs:[
       {text:'TILE',x:4.01,y:4.52,z:10.79,w:2.8,h:1.48,yaw:Math.PI,ink:0x492957},
       {text:'SPACE',x:4.55,y:3.54,z:10.79,w:4.04,h:1.48,yaw:Math.PI,ink:0x492957},

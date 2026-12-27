@@ -611,3 +611,21 @@ test('Kaiwharawhara junction keeps the showroom, pump house and shed on their ow
     if(mesh===fire)assert.ok(top>12.5&&top<13.7);
   }
 });
+
+test('aerial parking layouts keep the Tile Space aisle, Reading hatching and Tory cross aisles clear',()=>{
+  const tile=shops.find(s=>s.n==='Tile Space Kaiwharawhara').lot;
+  const bays=tile.cars();
+  assert.deepEqual(new Set(bays.map(c=>c[4])),new Set([90,55]));
+  for(const [,,x,z,yaw] of bays){
+    assert.ok(tile.clear(x,z));
+    assert.ok(yaw===90?x<16&&z>30:x>20&&z<28);
+  }
+  const reading=shops.find(s=>s.lot?.name==='Reading Wakefield parking').lot;
+  for(const [,,x,z] of reading.cars())if(z< -85)assert.ok(x< -5);
+  const tory=shops.find(s=>s.n==='Maison Cabriole Apartments').deckCars();
+  assert.equal(new Set(tory.filter(c=>c[2]<10).map(c=>c[3])).size,4);
+  for(const [,,x,z,yaw] of tory){
+    if(x>10)assert.equal(Math.abs(yaw),90);
+    else assert.ok(yaw%180===0&&Math.abs(z+35)>4);
+  }
+});
