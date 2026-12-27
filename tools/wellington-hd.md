@@ -79,6 +79,10 @@ key），原生 7.5–10 cm 影像可烘 z20——编码器已按 WebP 兼容（
 掩膜预览：`.map-cache/wellington/imagery/mask-overview.png`；细 DEM 重生成：
 `.map-cache/venv/bin/python tools/import-wellington-terrain-fine.py`（复用主站已下载的 LiDAR 瓦片）。
 
+## 自定义建筑
+
+新增或复核建筑见[惠灵顿自定义建筑制作与验收规范](wellington-buildings.md)。运行 `node harness/wellington-buildings.mjs --list` 可查当前登记名称、坐标和替换中心。下节保留早期版本的变更记录。
+
 ## 手作地标与 SH 路牌（2026-12-13）
 
 - **惠灵顿手作地标 8→21**（062-wellington-landmarks.js）：新增旧政府大楼、圣保罗主教座堂、旧圣保罗教堂、
