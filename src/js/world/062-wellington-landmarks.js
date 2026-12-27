@@ -2640,6 +2640,128 @@ function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0,pi
   mesh.add(sign);
 }
 
+// 30 Tory Street. LINZ Wellington City 2025 DSM BQ31_10000_0304:
+// pavement ~2 m, front roof ~12 m, rear roof ~30 m. +X faces Tory.
+function wellingtonCabriole(add,box){
+  const {beam}=queensKit(add,box);
+  const cream=0xe0d7c5,sand=0xb8ad9c,green=0x327566,glass=0x354c51;
+  box(-9,11.8,0,16,27.6,19,sand);
+  box(-9,26.8,.6,13,2.4,16,cream);
+  box(-9,28.12,.6,13.4,.24,16.4,0x865848);
+  for(const z of [-6.4,7.6])box(-.75,13,z,2.2,30,2.6,cream);
+  for(let i=0;i<7;i++){
+    const y=2.2+i*3.68;
+    for(const z of [-3.7,-.9,1.9,4.7]){
+      box(-.96,y,z,.18,2.46,2.06,cream);
+      box(-.82,y,z,.14,2.2,1.86,glass);
+      box(-.73,y,z,.06,2.2,.06,green);
+    }
+    for(const x of [-12,-4])box(x,y,-9.54,.83,1.55,.12,glass);
+    if(i>2){
+      box(-.1,y-1.15,.5,1.8,.15,5.6,green);
+      for(let k=0;k<=14;k++)box(.78,y-.66,-2.3+k*.4,.055,.98,.055,green);
+      box(.78,y-.16,.5,.09,.08,5.7,green);
+    }
+  }
+  // Return flights on the north wall, with intermediate landings.
+  for(const x of [-7.6,-1.3])box(x,10.4,-12.25,.14,24,.14,green);
+  for(let i=0;i<7;i++){
+    const y=.3+i*3.68;
+    for(const x of [-7,-1.9])box(x,y,-10.97,1.45,.15,2.7,green);
+    if(i===6)continue;
+    for(const s of [-1,1]){
+      const z=-11.05+s*.63;
+      const point=(t,h)=>[-4.45+s*(2*t-1)*1.94,y+1.84*(t+(s<0?1:0))+h,z-.6];
+      for(let k=0;k<10;k++){
+        const [x,h]=point((k+.5)/10,0);
+        box(x,h,z,.41,.115,1.18,green);
+        box(x,h+.46,z-.6,.045,.92,.045,green);
+      }
+      for(const h of [0,.93])beam(point(0,h),point(1,h),h?.045:.09,green);
+    }
+  }
+  // Recessed balconies and the central barred gate.
+  box(7.1,3.85,0,13.6,11.7,18.8,cream);
+  for(const y of [5.55,8.35]){
+    box(13.95,y,0,.14,2.44,18,glass);
+    for(const z of [-8.9,-3,3,8.9])box(15,y,z,2.3,2.85,.19,cream);
+    box(15.94,y-.92,0,.18,1.03,18.8,cream);
+    box(15,y+1.34,0,2.8,.17,19,0xede7da);
+  }
+  for(const s of [-1,1]){
+    box(15,1.22,s*6.27,2.3,5.76,6.22,sand);
+    box(16.2,1.45,s*6.3,.12,1.91,.9,glass);
+  }
+  box(15.87,1.36,0,.15,2.72,6.4,0x172925);
+  for(let i=-13;i<=13;i++)box(16,1.35,i*.23,.07,2.7,.06,green);
+  box(16,3.58,0,.34,1.72,6.4,sand);
+  for(const z of [-9.28,-3.14,3.14,9.28]){
+    box(16.19,2,z,.36,6.1,.37,cream);
+    box(16.19,5.07,z,.48,.13,.48,cream);
+    add(new T.SphereGeometry(.16,8,6),cream,16.19,5.26,z);
+  }
+  for(let i=0;i<48;i++){
+    const z=(i-23.5)*.388,h=4.42+.18*Math.cos(z*1.01);
+    box(16.03,h-.19,z,.29,.53,.39,sand);
+    box(16.05,h+.1,z,.36,.07,.39,cream);
+  }
+  // Keep the gap to the north of the gate and a separate pedestrian opening.
+  const inks=[0x277f90,0xe6ae39,0xbf4943,0x946587,0x416c94,0x519582],black=0x242434;
+  for(let i=0;i<17;i++){
+    if(i===14)continue;
+    const z=-11.6-i*2.9,c=inks[i%6];
+    box(16.15,.96,z,.15,2.48,2.9,c);
+    box(16.15,2.23,z,.19,.09,2.9,black);
+    box(16.15,.13,z,.22,.25,2.9,0x817e70);
+    if(i<3){
+      for(let j=0;j<6;j++){
+        const path=new T.CatmullRomCurve3(Array.from({length:10},(_,k)=>
+          new T.Vector3(16.25,.3+k*.2,z-1.18+j*.46+.16*Math.sin(k*.84))));
+        add(new T.TubeGeometry(path,14,.1,5,false),j%2?black:cream,0,0,0);
+      }
+    }else{
+      const disc=(x,y,u,w,h,color)=>add(new T.CircleGeometry(1,16).scale(w,h,1).rotateY(Math.PI/2),color,x,y,z+u);
+      if(i>=12){
+        // Overlapping silhouettes at the pedestrian opening.
+        for(let j=0;j<3;j++){
+          const u=.95-j*.96;
+          box(16.24,1.23,u,.055,1.92,.96,inks[(i+j)%6]);
+          disc(16.28,1.48,u+.1,.34,.14,black);
+          disc(16.3,1.48,u+.1,.25,.09,cream);
+          disc(16.32,1.48,u+.19,.085,.085,black);
+          disc(16.29,1.1,u+.44,.22,.1,inks[(i+j)%6]);
+        }
+        continue;
+      }
+      if(i!==10&&i!==5){
+        for(let j=0;j<3;j++){
+          const pts=Array.from({length:12},(_,k)=>new T.Vector3(16.25+j*.04,
+            1.2+.55*Math.sin((i+k/11)*3.14+j*.72),1.45-k*2.9/11));
+          add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),14,.145,6,false),
+            inks[(i+j+2)%6],0,0,z);
+        }
+        continue;
+      }
+      disc(16.24,1.18,0,1.14,.89,inks[(i+3)%6]);
+      disc(16.26,1.33,.1,.85,.38,black);
+      disc(16.28,1.33,.1,.73,.3,cream);
+      disc(16.3,1.33,.1,.28,.28,black);
+      disc(16.32,1.42,.19,.07,.07,cream);
+    }
+  }
+  box(-4,-.77,-35,38,1.5,44,0x56595a);
+  for(const x of [-17,-6,5])for(let i=0;i<=15;i++)
+    box(x,.01,-55+i*2.65,5,.025,.09,0xede7da);
+}
+function wellingtonToryLotCars(){
+  const cars=[];
+  for(const x of [-17,-6,5])for(let i=0;i<15;i++){
+    const k=i*17+x+20;
+    if(k%5>1)cars.push([['fit14','crv','gti7','cl7'][k%4],(k%13)/13,x,-53.675+i*2.65,k%2?90:-90,false,0]);
+  }
+  return cars;
+}
+
 // 25 Tory Street occupies the north end of a shared block. Local +Z looks
 // west across Tory, +X runs south towards Courtenay Place.
 function wellingtonDragons(add,box){
@@ -2647,7 +2769,9 @@ function wellingtonDragons(add,box){
   const brick=0x975747,stone=0xe5d2ae,shade=0x68463c;
   // One shell for both frontages. The recessed ground floor leaves room
   // for the shop windows, soffits and suspended verandas.
-  box(-.25,1,-1,46.9,6,17,iron);
+  box(-17.75,1,-1,11.9,6,17,iron);
+  box(8.6,1,-1,29.2,6,17,iron);
+  box(-8.9,1,-4.75,5.8,6,9.5,iron);
   box(0,7.8,-.7,47.4,7.6,17.6,brick);
   box(0,11.65,-.7,47.4,.18,17.6,0x565456);
   for(const x of [-13,8]){
@@ -2699,63 +2823,112 @@ function wellingtonDragons(add,box){
       }
     }
   }
-  frontage((u,y,t,w,h,d,c)=>box(u,y,7.5+t,w,h,d,c),
-    -23.7,46.9,16,11.9,[0x32453c,0x653633,0x273444,0x373433]);
   frontage((u,y,t,w,h,d,c)=>box(23.2+t,y,-u,d,h,w,c),
     -7.5,17,6,0,[0x373433,0x204446,0x572f32]);
   box(23.99,3.56,8.32,1.58,.48,1.64,0x373433);
   box(23.29,1.62,7.58,.56,4.5,.56,shade);
   box(23.68,8.12,8.04,1.04,8.36,1.12,brick);
   box(23.98,12.34,8.35,.63,.16,.65,stone);
-  // The doorway is aligned with the projected address, about 20 m north of centre.
-  const cx=-17.73;
-  box(cx,2.26,7.61,11.8,4.52,.2,iron);
-  for(let i=-2;i<=2;i++){
-    const x=cx+i*2.22,door=i===-1;
-    box(x,1.56,7.75,2.05,door?3.04:2.31,.12,door?glass:0x724237);
-    box(x,1.56,7.84,.07,3.1,.1,gold);
-    if(door){
-      for(const dx of [-.16,.16])box(x+dx,1.26,7.98,.045,.65,.12,gold);
-    }else{
-      box(x,2.42,7.86,2.06,.065,.1,gold);
-      box(x,.34,7.84,2.06,.68,.15,red);
+  // The Tory elevation continues across the covered driveway to Courtenay.
+  const cx=-17.73,jade=0x53978b;
+  box(0,7.83,8.32,47.4,7.66,.48,cream);
+  for(let i=0;i<8;i++){
+    const x=-23.7+(i+.5)*5.925;
+    box(x,9.95,8.59,5.55,2.84,.14,glass);
+    for(let j=-2;j<=2;j++)box(x+j*1.09,9.95,8.7,.07,2.84,.09,iron);
+    box(x,10.55,8.71,5.5,.06,.08,iron);
+    for(const s of [-1,1]){
+      const u=x+s*1.07;
+      if(i<3){
+        box(u,6.16,8.61,2.14,2.16,.14,glass);
+        box(u+s*1.55/2,6.38,8.74,.6,.075,.09,cream);
+        box(u,6.16,8.71,.075,2.16,.09,cream);
+      }else{
+        for(const offset of [-.6,.6]){
+          box(u+offset,6.16,8.64,1,2.12,.16,stone);
+          box(u+offset,6.16,8.74,.85,1.96,.08,glass);
+          box(u+offset,6.58,8.8,.87,.075,.06,cream);
+        }
+      }
+      box(u,5.04,8.73,2.23,.13,.29,stone);
     }
-    for(const dx of [-1.07,1.07])box(x+dx,1.57,7.85,.085,3.14,.16,red);
+    box(x,6.16,8.75,.085,2.21,.08,cream);
+    box(x-2.76,7.92,8.68,.34,7.72,.32,stone);
+    box(x-2.76,8.19,8.75,.55,.29,.42,cream);
+    box(x-2.76,11.52,8.91,.14,.33,.69,stone);
   }
-  box(cx,3.28,8.27,11.84,.22,1.56,iron);
-  box(cx,3.94,8.97,11.84,1.24,.2,red);
-  for(const y of [3.36,4.52])box(cx,y,9.09,11.85,.055,.07,gold);
-  for(const dx of [-5.32,-.96,2.22,5.32]){
-    const x=cx+dx;
-    add(new T.SphereGeometry(.26,12,8).scale(1,1.23,1),0xcf3022,x,2.78,8.48);
-    add(new T.CylinderGeometry(.095,.095,.8,8),gold,x,2.78,8.48);
-    box(x,2.27,8.48,.055,.24,.055,red);
+  for(const y of [4.4,7.72,8.19,11.45])box(0,y,8.74,47.4,.14,.32,stone);
+  box(0,11.77,8.62,47.4,.22,1.29,cream);
+  box(0,11.93,9.21,47.4,.14,.14,0x465854);
+  const lane=-8.9,steel=0x393e41;
+  for(const side of [-1,1]){
+    box(lane+side*2.86,1.46,4.3,.16,5.04,8.36,0x907c65);
+    box(lane+side*2.78,2,8.49,.19,4,.19,steel);
   }
-  // Gilded dragon relief beside the double doors.
-  const curve=new T.CatmullRomCurve3([
-    [-.65,.91],[-.18,1.07],[.53,1.32],[.26,1.64],[-.48,1.72],[-.52,2.07],[.21,2.15]
-  ].map(([x,y])=>new T.Vector3(x,y,7.99)));
-  add(new T.TubeGeometry(curve,30,.085,6,false),gold,cx,0,0);
-  add(new T.SphereGeometry(.18,10,6).scale(1.5,1,.65),gold,cx+.31,2.16,8);
-  box(cx+.55,2.1,8,.29,.14,.19,gold);
-  box(cx+.39,2.2,8.12,.065,.065,.04,iron);
-  for(const dx of [.14,.28])
-    add(new T.ConeGeometry(.06,.31,5).rotateZ(.52),gold,cx+dx,2.37,8);
-  for(const dx of [-3.33,-1.11]){
-    box(cx+dx,1.57,8,.15,3.14,.25,red);
-    for(const y of [.22,2.91])box(cx+dx,y,8,.21,.12,.29,gold);
+  box(lane,1.5,.12,5.62,5,.16,0x272422);
+  box(lane,.035,4.18,5.58,.07,8.32,0x504c46);
+  const arch=new T.Shape();
+  arch.moveTo(-2.8,3);arch.quadraticCurveTo(0,4.85,2.8,3);
+  arch.lineTo(2.8,4.34);arch.lineTo(-2.8,4.34);arch.closePath();
+  add(new T.ExtrudeGeometry(arch,{depth:.29,bevelEnabled:false}),0x9a896f,lane,0,8.22);
+  box(lane,4.43,8.74,5.9,.15,1.24,steel);
+  for(let i=-4;i<=4;i++){
+    box(lane+i*.68,4.28,8.81,.075,.18,1.11,steel);
+    add(new T.SphereGeometry(.105,8,6),0xffefd4,lane+i*.68,4.15,9.14);
   }
-  // Framed menu and illuminated transoms.
-  box(cx-4.44,1.53,7.96,.91,1.22,.11,gold);
-  box(cx-4.44,1.53,8.03,.8,1.1,.05,cream);
-  for(let i=0;i<6;i++)box(cx-4.44,1.84-i*.13,8.07,i%2?.45:.62,.032,.03,shade);
-  for(let i=-2;i<=2;i++){
-    box(cx+i*2.22,2.92,7.89,1.98,.31,.09,0xffcd80);
-    for(const dx of [-.6,0,.6])box(cx+i*2.22+dx,2.92,7.96,.055,.33,.06,red);
+  // Green display panels under the lower, charcoal shop awning.
+  for(let i=0;i<14;i++){
+    const x=-4.94+i*2.08;
+    box(x,1.67,7.69,2.03,3.34,.25,i%2?0x69794e:0x58694a);
+    for(const side of [-1,1])
+      add(new T.BoxGeometry(.31,1.85,.04).rotateZ(side*.48),0x81905d,x+side*.37,1.55,7.84);
+    box(x,3.32,8.36,2.08,.18,1.72,steel);
+    box(x,3.42,9.18,2.08,.38,.15,steel);
   }
-  // Double-sided blade visible from either driving direction.
-  for(const y of [4.91,6.63])box(cx,y,8.43,.09,.08,.86,iron);
-  box(cx,5.77,9.05,.16,1.96,1.32,red);
+  // Recessed double doors and projecting glazed display windows.
+  box(cx,1.94,7.56,11.8,3.88,.1,glass);
+  for(const s of [-1,1]){
+    box(cx+s*4.41,1.93,8.03,2.92,3.86,.92,0x415663);
+    box(cx+s*4.41,.55,8.51,2.92,1.1,.06,red);
+    add(new T.BoxGeometry(1.77,3.84,.08).rotateY(-s*.52),glass,cx+s*2.2,1.92,8.04);
+    for(const dx of [1.45,2.95,5.84])box(cx+s*dx,1.92,dx===1.45?7.65:8.55,.075,3.84,.08,iron);
+    for(const dir of [-1,1])
+      add(new T.BoxGeometry(.06,1.39,.08).rotateZ(dir*s*.47),gold,cx+s*.81,1.31+dir*.61,7.72);
+  }
+  box(cx,1.29,7.69,.08,2.58,.09,iron);
+  box(cx,2.58,7.69,2.96,.09,.09,iron);
+  box(cx,3.91,8.29,11.84,.22,1.58,iron);
+  box(cx,4.25,9,11.84,.54,.16,0x284845);
+  for(const y of [4,4.5])box(cx,y,9.1,11.84,.045,.08,jade);
+  for(let i=0;i<24;i++){
+    const x=cx+(i-11.5)*.49;
+    box(x-.245,4.25,9.1,.035,.5,.06,jade);
+    for(const [u,v] of [[-.1,0],[.1,0],[0,-.1],[0,.1]])
+      add(new T.TorusGeometry(.103,.023,4,8),jade,x+u,4.25+v,9.12);
+  }
+  for(let i=-3;i<=3;i++)add(new T.CylinderGeometry(.14,.14,.04,10),0xffebbb,cx+i*1.55,3.79,8.85);
+  box(cx+1.65,3.36,8.36,.12,.9,1.38,iron);
+  // Gold roundel with a blue rim on the right display window.
+  const badge=cx+4.41;
+  add(new T.CircleGeometry(.92,32),gold,badge,1.16,8.57);
+  add(new T.TorusGeometry(.91,.06,5,32),0x5794ad,badge,1.16,8.6);
+  const stroke=(points,radius,color=iron,depth=8.61)=>{
+    const path=new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x,y,depth)));
+    add(new T.TubeGeometry(path,24,radius,6,false),color,badge,1.16,0);
+  };
+  stroke([[-.52,-.4],[-.32,-.65],[.12,-.62],[.56,-.24],[.53,.32],[.12,.56],[-.24,.28]],.105);
+  stroke([[-.49,-.41],[-.12,-.51],[.17,-.25],[-.15,-.15],[-.2,-.37]],.054);
+  stroke([[.55,-.04],[.2,.12],[.03,.01],[-.23,.06]],.064);
+  for(let i=0;i<8;i++){
+    const a=i*.34-.94;
+    add(new T.ConeGeometry(.085,.22,4).rotateZ(a-1.57),iron,badge+.69*Math.cos(a),1.16+.69*Math.sin(a),8.6);
+  }
+  add(new T.SphereGeometry(.19,10,6).scale(1.22,1,.55),iron,badge-.24,1.46,8.66);
+  box(badge-.48,1.38,8.65,.32,.14,.14,iron);
+  for(const dx of [-.1,.07])stroke([[-.23+dx,.39],[-.18+dx,.58],[-.04+dx,.7]],.04);
+  stroke([[-.57,.24],[-.71,.38],[-.65,.49]],.024);
+  add(new T.CircleGeometry(.049,10),0xffedac,badge-.33,1.49,8.79);
+  add(new T.CircleGeometry(.11,12),red,badge-.56,1.09,8.62);
 }
 
 // Local +Z faces the road. Cambridge and Kent are opposite carriageways.
@@ -8682,15 +8855,19 @@ const WELLINGTON_SHOPS=[
       {text:'NEW WORLD',x:-9,y:8.14,z:36.39,w:18,h:2.8,paint:0xb51029},
       {text:'NEW WORLD',x:36.25,y:6.8,z:-5,w:15,h:2.4,yaw:Math.PI/2,paint:0xb51029}
     ]},
+  {n:'Maison Cabriole Apartments',x:430,z:714,yaw:-22,blocks:[[430,714]],model:wellingtonCabriole,
+    deckCars:wellingtonToryLotCars,signs:[
+      {text:'MAISON CABRIOLE',x:16.21,y:3.73,z:0,yaw:Math.PI/2,w:5.5,h:.6,ink:0xb68341},
+      {text:'APARTMENTS',x:16.21,y:3.15,z:0,yaw:Math.PI/2,w:4,h:.52,ink:0xb68341}]},
   {n:'聚港轩 · Dragons Chinese Restaurant',x:465,z:733,yaw:-111.3,entranceZ:7.8,
     blocks:[[465,733]],model:wellingtonDragons,signs:[
       {text:'52',x:23.57,y:3.27,z:4.67,w:.68,h:.44,yaw:Math.PI/2,paint:0x373433},
-      {text:'25',x:-19.95,y:2.92,z:8.03,w:.55,h:.35,paint:0x922127},
-      {text:'聚港轩',x:-22.02,y:3.94,z:9.085,w:3,h:1.12,ink:0xffda82,paint:0x922127},
-      {text:'DRAGONS',x:-18.32,y:3.94,z:9.085,w:4.23,h:1.02,paint:0x922127},
-      {text:'CHINESE RESTAURANT',x:-14.02,y:3.94,z:9.085,w:4.1,h:.55,paint:0x922127},
-      ...[-1,1].map(side=>({text:'龍',x:-17.73+side*.09,y:5.77,z:9.05,
-        yaw:side*Math.PI/2,w:1.26,h:1.86,paint:0x922127}))
+      {text:'25',x:-16.54,y:1.67,z:7.76,w:.32,h:.21},
+      {text:'DRAGONS',x:-22.14,y:.58,z:8.56,w:2.65,h:.49,ink:0xffda82},
+      ...[-1,1].flatMap(side=>[
+        {text:'DRAGONS',x:-16.08+side*.07,y:3.49,z:8.36,yaw:side*Math.PI/2,w:1.32,h:.37,ink:0xe45743},
+        {text:'聚港轩',x:-16.08+side*.07,y:3.15,z:8.36,yaw:side*Math.PI/2,w:1,h:.3,ink:0xffda82}
+      ])
     ]},
   {n:'Wilson Parking · Tony’s Tyre & Auto Care',x:125,z:4,yaw:-21.53,blocks:[[125,4]],
     entranceZ:25,datumY:1.42,parkingContact:wellingtonVictoriaContact,model:wellingtonVictoriaParking,deckCars:wellingtonVictoriaCars,signs:[

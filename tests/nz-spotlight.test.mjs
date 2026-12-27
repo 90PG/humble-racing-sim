@@ -14,7 +14,7 @@ test('Spotlight replaces the Kaiwharawhara shop and faces Hutt Road',()=>{
   build({root,shops,terrain:()=>5,toWorld:(x,z)=>({x,z,yaw:0})});
   const store=root.getObjectByName('Spotlight Wellington');
   const blocks=JSON.parse(gunzipSync(read('data/wellington.gz'))).buildings;
-  const [[x,z]]=shops[0].blocks;
+  const [[x,z]]=shops.find(site=>site.n==='Spotlight Wellington').blocks;
   assert.deepEqual(blocks.find(b=>b[0]===x&&b[1]===z).slice(2,5),[42,52,9]);
   assert.deepEqual(store.position.toArray(),[x,5,z]);
   const road=new T.Vector3(1052,5,-2943).sub(store.position).normalize();
@@ -219,7 +219,7 @@ test('Courtenay Place storefronts face the street and keep awnings outside the t
   const street=roads.filter(r=>names[r[1]]==='Courtenay Place');
   const fronts=shops.filter(s=>s.courtenay);
   // The corner has a dedicated model with its primary axis facing Tory.
-  const corner=shops.find(s=>s.n==='Dragons Chinese Restaurant');
+  const corner=shops.find(s=>s.n==='聚港轩 · Dragons Chinese Restaurant');
   assert.equal(fronts.length+1,34);
   assert.deepEqual(shops.filter(s=>s.blocks?.some(([x,z])=>x===465&&z===733)),[corner]);
   const root=new T.Group();
@@ -311,7 +311,8 @@ test('declared lots cover the lobby and keep paint on the same sloping triangles
 });
 
 test('Dragons faces Tory Street and its canopy clears the roadway',()=>{
-  const store=shops.find(s=>s.n==='Dragons Chinese Restaurant');
+  const store=shops.find(s=>s.n==='聚港轩 · Dragons Chinese Restaurant');
+  assert.ok(store.signs.some(sign=>sign.text==='聚港轩'));
   const {buildings,roads,names}=JSON.parse(gunzipSync(read('data/wellington.gz')));
   assert.deepEqual(buildings.find(b=>b[0]===store.x&&b[1]===store.z).slice(2,5),[48,20,9]);
   const root=new T.Group();
@@ -511,4 +512,21 @@ test('Willis west frontage replaces ten distinct parcels through the Majestic to
       assert.ok(bounds.max.y>28&&bounds.max.y<31);
     }
   }
+});
+
+test('Maison Cabriole steps back behind the Tory frontage and keeps cars north of the stairs',()=>{
+  const site=shops.find(s=>s.n==='Maison Cabriole Apartments');
+  const root=new T.Group();
+  build({root,shops:[site],terrain:()=>2});
+  const {geometry}=root.getObjectByName(site.n);
+  const p=geometry.attributes.position;
+  let front=0,rear=0;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i);
+    if(x>3)front=Math.max(front,y);
+    if(x<0)rear=Math.max(rear,y);
+    assert.ok(x<17,'keep the Tory footpath clear');
+  }
+  assert.ok(front>9&&front<11&&rear>27&&rear<29);
+  for(const [,,x,z] of site.deckCars())assert.ok(z<-14&&z>-56&&x<12);
 });
