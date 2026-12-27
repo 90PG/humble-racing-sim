@@ -201,13 +201,16 @@ function wellingtonTePapaPoster(mesh){
 
 function wellingtonCableApartments(add,box){
   const ivory=0xeeeae1,sand=0xc1b398,glass=0x506674;
-  box(0,14,0,27,30,37,sand);
-  box(0,2,-18.58,26,4,.3,glass);
-  box(0,3.86,-19.44,27,.4,2.2,ivory);
-  for(let i=-5;i<=5;i++)box(i*2.52,1.84,-18.79,.11,4,.13,ivory);
-  box(0,3.18,-18.8,26,.11,.15,ivory);
+  // The west wall follows the lane, 14 degrees off the Cable Street grid.
+  // In the BP frame it stays at x ~10.9 m instead of cutting across the lane.
+  const front=[-12,-18.5],rear=[-2.8,18.5];
+  wellingtonFootprint(add,[front,[13.5,-18.5],[13.5,18.5],rear],-1,29,sand);
+  box(.65,2,-18.58,24.7,4,.3,glass);
+  box(.65,3.86,-19.44,25.6,.4,2.2,ivory);
+  for(let i=-5;i<=5;i++)box(.65+i*2.44,1.84,-18.79,.11,4,.13,ivory);
+  box(.65,3.18,-18.8,24.7,.11,.15,ivory);
   for(let j=0;j<5;j++){
-    const x=-10.4+j*5.2;
+    const x=-9.28+j*5.04;
     box(x-2.55,16.8,-19.36,.26,26.2,2.1,ivory);
     for(let k=0;k<8;k++){
       const y=4.3+k*3.08;
@@ -217,14 +220,16 @@ function wellingtonCableApartments(add,box){
       box(x,y+.56,-20.51,4.99,.92,.08,0x9ab3b7);
       box(x,y+1.06,-20.51,5,.07,.1,ivory);
       for(const dx of [-1.6,0,1.6])box(x+dx,y+1.48,-18.98,.072,2.94,.09,ivory);
+      if(j<2)continue;
       box(x,y+1.5,18.56,3.85,2.6,.29,glass);
       box(x,y,18.68,5.18,.26,.54,ivory);
     }
     for(let i=0;i<9;i++)box(x,29.32,-18.55-i*.31,5.16,.11,.13,ivory);
     box(x-2.55,29.32,-19.83,.21,.24,3.1,ivory);
   }
-  for(const z of [-17,-10,-3,4,11,18])box(-13.56,14.8,z,.24,29.6,.18,ivory);
-  for(const z of [7,15])for(let j=0;j<8;j++)box(-13.64,5.6+j*3.08,z,.26,2.63,4,glass);
+  const side=midlandWindows(add,front,rear,1,0,0,0);
+  for(const u of [1.5,8,15,22,29,37.5])side(u,14.6,.06,.19,29.2,.2,ivory);
+  for(const u of [26,34])for(let j=0;j<8;j++)side(u,5.6+j*3.08,.08,4,2.63,.2,glass);
 }
 
 function wellingtonWakefield181(add,box){
@@ -253,13 +258,60 @@ function wellingtonWakefield181(add,box){
   }
   box(0,12.3,11.92,36,.15,.97,0xaaa69a);
 }
+// OSM way 666794017 (one way), in BP Connect's local metre frame.
+// Start in the Cable St forecourt and rejoin the Wakefield access road.
+const bpDriveThrough=[
+  [-13.2,-21.2],[-3.5,-22.9],[-.2,-23.2],[1.7,-23.3],[3.7,-23],[5.6,-22.2],
+  [6.4,-21.3],[7.2,-20],[7.8,-18.2],[7.8,-16.8],[7.9,-13.4],[8.2,9.4],
+  [8.1,11.5],[7.8,12.9],[3.5,17],[1.3,18.4],[-1,19],[-4.1,19.7],
+  [-6.5,19.9],[-8.4,20.3],[-11.4,21.8],[-13.2,23.3]
+];
+function bpDrivePaint(strip){
+  // Share the section at each bend so adjacent graded strips meet exactly.
+  const path=bpDriveThrough,white=0xf3eee1;
+  const across=path.map(([x,z],i)=>{
+    const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
+    const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    return u=>[x+u*dz/len,z-u*dx/len];
+  });
+  for(let i=1;i<path.length;i++){
+    const quad=(u,v)=>across[i-1+v](u);
+    strip(-2.15,2.15,0,1,0x777878,0,quad);
+    if(i===1||i===path.length-1)continue;
+    for(const u of [-1.96,1.86])strip(u,u+.1,0,1,0xf2bd42,.015,quad);
+  }
+  for(const [x,z,angle] of [[-6,-22.46,-.17],[8,-6,1.56],[8.12,6,1.56],[-3,19.45,2.97]]){
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const at=(u,v)=>[x+c*u-s*v,z+s*u+c*v];
+    strip(-1,.96,-.11,.11,white,.015,at);
+    for(const k of [-1,1])strip(-.78,.05,-.1,.1,white,.015,(u,v)=>at(1+u,v+k*.73*u));
+  }
+}
+
 function wellingtonBPConnect(add,box){
   const green=0x008451,black=0x212329;
-  box(0,1.63,0,11,4.8,32,0xe0ded6);
+  // Cut the same diagonal through both storeys at the pickup turn.
+  const corner=[[5.5,8.7],[-.9,16]];
+  wellingtonFootprint(add,[[-5.5,-16],[5.5,-16],...corner,[-5.5,16]],-.77,4.03,0xe0ded6);
   box(-5.56,1.6,0,.22,3.46,31.7,0x344547);
   box(-5.8,3.58,-6,.95,1.1,20,green);
-  box(1,4.05,10,9.04,8.3,12.14,0xb61c32);
-  box(-1,8.83,10,.09,.08,11,0xc6c8ca);
+  wellingtonFootprint(add,[[-3.52,3.94],[5.5,3.94],...corner,[-3.52,16]],4.03,8.2,0xb61c32);
+  box(5.52,2,2,.11,4,13.4,0xb61c32);
+  const turn=midlandWindows(add,corner[1],corner[0],1,0,0,0);
+  turn(4.85,2,.02,9.67,4,.12,0xb61c32);
+  for(const z of [-2,6]){
+    box(5.61,1.72,z,.17,1.83,2.72,black);
+    box(5.72,1.72,z,.1,1.52,2.46,0x40545c);
+    box(5.8,1.72,z,.1,1.57,.09,black);
+    box(5.81,.93,z,.58,.11,2.81,black);
+    box(5.9,3.12,z,1.16,.19,3.24,black);
+  }
+  box(5.74,1.38,-11,.45,2.86,2.4,black);
+  for(let i=-1;i<=1;i++)box(6,1.65,-11+i*.76,.08,1.66,.69,0xecd7a7);
+  box(-3.23,1.52,16.08,3.83,3,.18,black);
+  box(-3.23,1.64,16.2,3.32,1.83,.12,0x42565c);
+  box(-3.23,3.05,16.56,4.41,.28,1.32,0xeaeaea);
+  box(-1,8.83,9.95,.09,.08,11.1,0xc6c8ca);
   for(let j=0;j<6;j++)box(-1,8.5,4.5+2.2*j,.07,.72,.07,0xc6c8ca);
   box(-3.57,5.73,10,.18,2.9,10,0x405058);
   for(let j=0;j<6;j++)box(-3.69,5.73,5+2*j,.1,2.92,.1,0xc1b9a6);
@@ -11450,7 +11502,11 @@ const WELLINGTON_SHOPS=[
     signs:[{text:'WELLINGTON',x:-18.25,y:12,z:0,w:22,h:6.44,yaw:-Math.PI/2,paint:0x3d555e},
       {text:'181',x:13,y:3.3,z:11.83,w:1.42,h:.7}]},
   {n:'BP Connect – Wakefield',x:364,z:496,yaw:-21,blocks:[[364,496]],model:wellingtonBPConnect,
-    signs:[{text:'bp   connect',x:-6.32,y:3.6,z:-8,w:8,h:.95,yaw:-Math.PI/2},
+    lot:{name:'BP Wakefield drive-through',paint:bpDrivePaint,cars:()=>[]},
+    signs:[{text:'ORDER',x:6.02,y:2.63,z:-11,w:2,h:.33,yaw:Math.PI/2},
+      {text:'PAY',x:6.5,y:3.12,z:-2,w:1.3,h:.17,yaw:Math.PI/2},
+      {text:'PICK UP',x:6.5,y:3.12,z:6,w:1.6,h:.17,yaw:Math.PI/2},
+      {text:'bp   connect',x:-6.32,y:3.6,z:-8,w:8,h:.95,yaw:-Math.PI/2},
       {text:'WILD BEAN CAFE',x:-6.33,y:3.6,z:1,w:4,h:.8,yaw:-Math.PI/2,paint:0x613429},
       {text:'McDonald’s',x:-6.42,y:3.8,z:11,w:6,h:1,yaw:-Math.PI/2}]},
   {n:'Tākina Wellington Convention and Exhibition Centre',x:490,z:569,yaw:-21.55,datumY:2.09,
