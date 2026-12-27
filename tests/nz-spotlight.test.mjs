@@ -341,8 +341,8 @@ test('Dragons faces Tory Street and its canopy clears the roadway',()=>{
   }
 });
 
-test('Terrace dealer lots and canopies clear both carriageways and adjoining streets',()=>{
-  const root=new T.Group(),sites=shops.filter(s=>s.showroom);
+test('Terrace dealers and Old Bank precinct clear the adjoining streets',()=>{
+  const root=new T.Group(),sites=shops.filter(s=>s.showroom||s.n==="Old Bank Arcade"||s.n.includes("Quay ·")||s.n.startsWith("8 Willis Street")||s.n.startsWith("Aon Centre"));
   const {buildings,roads,names}=JSON.parse(gunzipSync(read('data/wellington.gz')));
   build({root,shops:sites,terrain:()=>0});
   for(const site of sites){
@@ -360,13 +360,13 @@ test('Terrace dealer lots and canopies clear both carriageways and adjoining str
     }
     let gap=Infinity;
     const seen=new Set(),v=new T.Vector3();
-    for(const mesh of [store,store.getObjectByName(site.lot.name)]){
+    for(const mesh of site.lot?[store,store.getObjectByName(site.lot.name)]:[store]){
       const p=mesh.geometry.attributes.position;
       for(let i=0;i<p.count;i++){
         const key=p.getX(i)+','+p.getZ(i);
         if(seen.has(key))continue;
         seen.add(key);
-        const pt=store.localToWorld(new T.Vector3(p.getX(i),0,p.getZ(i)));
+        const pt=store.localToWorld(new T.Vector3(p.getX(i),0,p.getZ(i))).setY(0);
         for(const [line,width] of edges)
           gap=Math.min(gap,line.closestPointToPoint(pt,true,v).distanceTo(pt)-width/2);
       }

@@ -1735,7 +1735,7 @@ function wellingtonNewWorldLot(strip){
   for(let v=-29;v<5;v+=.95)mark(18,20.5,v,v+.44);
 }
 
-function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0}){
+function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0,pitch=0}){
   const mat=asset('mat:courtenay:'+text+':'+w+':'+h+':'+paint+':'+ink,()=>{
     const canvas=document.createElement('canvas');
     canvas.width=1024;canvas.height=Math.round(1024*h/w);
@@ -1753,7 +1753,7 @@ function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0}){
     return new T.MeshBasicMaterial({map,alphaTest:paint==null?.4:0});
   });
   const sign=new T.Mesh(asset('geo:courtenay:'+w+':'+h,()=>new T.PlaneGeometry(w,h)),mat);
-  sign.position.set(x,y,z);sign.rotation.y=yaw;
+  sign.position.set(x,y,z);sign.rotation.set(pitch,yaw,0,"YXZ");
   mesh.add(sign);
 }
 
@@ -2359,21 +2359,22 @@ function wellingtonKentDealer(spec,{run,box,details,signs,panes}){
     rank(-13,19,2,0,-4.9,-35);
     rank(1.65,26.55,1,0,0,-29);
   }else{
-    // Black BAIC shopfront below the yellow corner building.
-    shell(-2.1,5.35,-11.5,11.8,8.3);
+    // Standalone single-storey showroom, with a drive on its south side.
+    shell(-2.1,5.35,-11.5,11.8,4.48);
     const side=run([-2.1,-11.5],[-2.1,11.8]),street=run([-2.1,11.8],[5.35,11.8]);
     for(const f of [side,street]){
       f.glazing(3,2.6,ink);
       f.band(3.73,1.49,ink);
-      f.band(5.95,2.99,0xe0a335);
-      f.band(6.03,2.04,glass,.2,.12);
-      for(let i=0;i<=Math.floor(f.w/3);i++)f.panel(i*3,6.04,.3,.13,2.12,.14,ink);
-      f.band(7.92,.88,white);
-      f.label('BAIC',f.w*.36,3.77,4.45,1.28,null,white);
+      f.band(3.06,.16,0x191f28,.21,.45);
+      f.band(4.49,.09,steel);
+      f.label('BAIC',f===street?2:18,3.83,3.18,1.02,null,white);
     }
     street.label('Armstrong’s',5.82,3.61,2.98,.63,null,white);
-    side.label('Sales & Service Entrance',5.7,3.16,8,.46,null,white);
-    box(5.35,4,0,.18,8.2,23.6,0xe0a335);
+    side.panel(5.7,3.09,.92,8,.4,2,ink);
+    side.label('Sales & Service Entrance',5.7,3.09,6,.39,null,white,1.94);
+    box(5.35,2.21,.15,.18,4.46,23.3,ink);
+    display('crv',1.5,6,12);
+    display('saloon03',1.5,-2,-25);
     box(-5,2,-30,10.5,7,24,0xc3c4be);
     for(let i=0;i<4;i++)box(-8.8+i*2.51,4,-17.91,2.18,1.64,.16,glass);
     for(const u of [-19,-12,-6]){
@@ -2679,6 +2680,405 @@ function wellingtonTerraceDealer(spec){
 
 // Spotlight Wellington, 120 Old Hutt Road. OSM way 397041995, local +Z faces
 // the car park and Hutt Road. The city pack estimates the shell at 9 m.
+// Local +Z faces the Willis Street approach. The two walls follow the
+// diverging quays independently, leaving a short south-facing elevation.
+function wellingtonOldBank(add,box){
+  const stone=0xd0b993,cream=0xefe1c8,shade=0xab916f,glass=0x293b4a,iron=0x263343;
+  // LINZ / Wellington City Council 2025 orthophoto BQ31_1000_2035
+  // (CC BY 4.0), NZTM reprojected to the local UTM 60S road grid.
+  const plan=[[-28.1,-65.5],[-2.4,0],[2.4,0],[26.3,-62.8],[-.6,-73.5],
+    [-2.4,-69.9],[-22.4,-77.4],[-29.1,-70.6]];
+  wellingtonFootprint(add,plan,-3,17.8,stone);
+  wellingtonFootprint(add,plan,17.8,18.06,0xa45747);
+  const terrace=[plan[0],[-8,-59.5],plan[5],plan[6],plan[7]];
+  wellingtonFootprint(add,terrace,18.04,18.42,0xd3cec3);
+  for(let j=0;j<4;j++)box(-17+j*2.75,18.81,-66,2.12,.8,3.4,0x959a99);
+  const atrium=[[-1,-45.3],[11.5,-40.6],[9.4,-35.8],[3.4,-33.8]];
+  wellingtonFootprint(add,atrium,18.05,18.63,0x64858c);
+  function seam([x,z],[u,v],h,width){
+    add(new T.BoxGeometry(Math.hypot(u-x,v-z),.13,width).rotateY(Math.atan2(z-v,u-x)),cream,(x+u)/2,h,(z+v)/2);
+  }
+  // Roof hips converge at the narrow light above the entrance.
+  for(const [a,b] of [[[-.4,-11],[-17,-54]],[[-.4,-11],[16,-55]],
+    [[-17,-54],[-7,-58]],[[-7,-58],[16,-55]],[[-7,-58],[3,-34]],
+    [[-19,-47],[-1,-52]],[[3,-29],[10,-31]]])seam(a,b,18.12,.16);
+  for(let i=0;i<4;i++)seam(atrium[i],atrium[(i+1)%4],18.69,.14);
+  for(let i=1;i<8;i++){
+    const t=i/8;
+    seam([-1+12.5*t,-45.3+4.7*t],[3.4+6*t,-33.8-2*t],18.68,.075);
+  }
+  box(0,18.33,-13.3,4,.55,4.65,0x7a9397);
+  for(let i=-2;i<=2;i++)box(i*.98,18.64,-13.3,.09,.1,4.7,cream);
+  for(let k=0;k<4;k++){
+    const [x,z]=plan[k],dx=plan[k+1][0]-x,dz=plan[k+1][1]-z;
+    const w=Math.hypot(dx,dz),a=Math.atan2(-dz,dx),c=dx/w,s=-dz/w;
+    const place=(geo,color,u,y,d)=>add(geo.rotateY(a),color,x+c*u+s*d,y,z-s*u+c*d);
+    const panel=(u,y,d,l,h,t,color)=>place(new T.BoxGeometry(l,h,t),color,u,y,d);
+    const nose=k===1,n=nose?1:Math.round(w/4.2),bay=w/n;
+    for(const [y,h,d,color] of [[.48,1,.14,shade],[3.4,.16,.2,cream],[5.95,.32,.32,shade],
+      [6.27,.23,.48,cream],[6.98,.16,.27,cream],[11.35,.3,.32,cream],[15.98,.29,.35,cream],
+      [16.6,.14,.22,shade],[17.28,.32,.49,cream],[17.56,.14,.6,cream],[18,.42,.2,stone]])
+      panel(w/2,y,d/2,w+.16,h,d+.04,color);
+    for(let j=0;j<n;j++){
+      const u=(j+.5)*bay;
+      for(const y of [8.9,13.65]){
+        panel(u,y,.07,1.68,2.76,.16,glass);
+        panel(u,y+.24,.18,1.69,.08,.09,iron);
+        panel(u,y-1.42,.21,2.17,.17,.42,cream);
+        for(const side of [-1,1]){
+          panel(u+side*.94,y,.17,.22,2.82,.31,cream);
+          panel(u+side*.94,y+1.34,.23,.36,.2,.42,cream);
+        }
+        if(y>10){
+          place(new T.CircleGeometry(.85,12,0,Math.PI),glass,u,y+1.37,.14);
+          place(new T.TorusGeometry(.95,.115,5,12,Math.PI),cream,u,y+1.37,.21);
+        }else{
+          panel(u,10.46,.21,2.48,.23,.47,cream);
+          place(new T.TorusGeometry(1.12,.11,5,12,Math.PI).scale(1,.55,1),cream,u,10.55,.23);
+        }
+      }
+      for(let i=-2;i<=2;i++)panel(u+i*bay/5,17,.26,.21,.45,.39,cream);
+      if(nose)continue;
+      panel(u,2.54,.07,bay-.86,4.98,.16,glass);
+      panel(u,1.6,.19,.1,3.3,.14,iron);
+      panel(u,4.16,.19,bay-.85,.11,.1,iron);
+      panel(u,2.3,.19,bay-.85,.12,.11,iron);
+      panel(u,1.31,.13,bay-.96,1.7,.09,j%3?0x40515b:0xa98a61);
+      panel(u,3.19,.94,bay-.25,.16,1.92,iron);
+      panel(u,3.28,.98,bay-.48,.06,1.62,0x83959a);
+      panel(u,3,1.87,bay-.24,.36,.14,iron);
+      if(j%3===1)panel(u-1.38,4.51,.56,.12,2.36,1.02,cream);
+    }
+    for(let j=0;j<=n;j++){
+      const u=j*bay;
+      panel(u,3,.08,.54,6,.35,stone);
+      panel(u,11.42,.13,.51,8.86,.52,stone);
+      for(const y of [7.25,11.12,15.62])panel(u,y,.22,.79,.35,.61,cream);
+      if(!nose&&j%3===0)panel(u,18.54,0,.36,.96,.4,cream);
+    }
+  }
+  // Bowed balustrade and raised date panel.
+  for(let i=-10;i<=10;i++){
+    const x=i*.226,z=.94-.12*x*x;
+    box(x,6.68,z,.089,.76,.11,cream);
+    for(const y of [6.34,7.05])box(x,y,z,.26,.14,.23,cream);
+  }
+  box(0,4.7,.18,4.68,1.99,.29,0x67283b);
+  box(0,18.94,-.64,5.22,2.15,1.73,stone);
+  for(const y of [18.2,19.82])box(0,y,-.58,5.61,.22,2.1,cream);
+  add(new T.CircleGeometry(2.45,20,0,Math.PI).scale(1,.45,1),stone,0,19.92,.24);
+  add(new T.TorusGeometry(2.45,.13,6,20,Math.PI).scale(1,.45,1),cream,0,19.92,.31);
+  box(0,22,-1,.085,5,.085,iron);
+  // Taper the brick apron before the pedestrian crossings.
+  wellingtonFootprint(add,[[-7.8,-3],[-1.9,12.6],[-1.12,13.1],[1.25,13.1],[2.1,12.5],[8.1,-3]],-1,.055,0x886e61);
+  for(const x of [-2.17,2.17]){
+    box(x,1.98,.14,.24,3.94,.3,cream);
+    for(const y of [1,1.5,1.99,3.35,3.65,5.8])box(x,y,.22,.39,.1,.32,shade);
+    add(new T.SphereGeometry(.17,8,6),0xffedc9,x,2.96,.46);
+    box(x,2.65,.45,.085,.34,.09,iron);
+  }
+  for(let j=0;j<5;j++)box(0,1.4+j*.45,.04,4.14,.036,.09,shade);
+  for(let j=0;j<3;j++)box(0,21.37+j*.06,-.12,3.72+j*.14,.09,.76,cream);
+  // Eight-sided pavement light with a capped lantern.
+  for(const [r,y,h,color] of [[2.13,-.39,1.17,shade],[2.19,.27,.15,iron],[1.87,.57,.51,stone],[1.94,.86,.1,iron],[.31,1.64,.32,iron]])
+    add(new T.CylinderGeometry(r,r,h,8),color,0,y,6.65);
+  add(new T.CylinderGeometry(.28,1.9,.64,8),0x588090,0,1.22,6.65);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    add(new T.BoxGeometry(.06,.065,1.78).rotateX(.375).rotateY(a),iron,1.09*Math.sin(a),1.25,6.65+1.09*Math.cos(a));
+  }
+  add(new T.ConeGeometry(.39,.32,8),iron,0,1.95,6.65);
+}
+
+// The heritage frontage turns twice between Willis Street and Lambton Quay.
+// Measure each bay along its own wall so the canopy follows the chamfers.
+function wellingtonStewartDawson(){
+  const walls=[[-28.9,-10.6],[-21.4,-3.1],[-14.2,-1],[-1,0],[6,0]];
+  const stone=0xd0cdc4,trim=0xeeeae0,shadow=0x97978e,ink=0x263240,glass=0x314356;
+  const signs=[];
+  const faces=walls.slice(1).map(([x,z],i)=>{
+    const [u,v]=walls[i],w=Math.hypot(x-u,z-v),a=Math.atan2(v-z,x-u);
+    const at=(t,y,d)=>[u+t*Math.cos(a)+d*Math.sin(a),y,v-t*Math.sin(a)+d*Math.cos(a)];
+    function label(text,y,d,width,h,color,paint){
+      const [x,,z]=at(w/2,y,d);
+      signs.push({text,x,y,z,w:width,h,ink:color,paint,yaw:a});
+    }
+    if(i===0)label('flo & frankie',3.35,2.18,5.1,.52,trim);
+    if(i===1)label('STEWART  DAWSON & CO.',12.67,.24,7.54,.64,0x89867e);
+    if(i===3)label('MOUNTAIN WAREHOUSE',3.35,2.18,5.6,.44,trim);
+    return {w,a,at};
+  });
+  signs.push({text:'NZ Artisan',x:10,y:3.32,z:2.14,w:3.5,h:.46,paint:0x355535});
+  function model(add,box){
+    const plan=[...walls,[6,-13],[-5.6,-8.5],[-18.4,-20.3]];
+    wellingtonFootprint(add,plan,-2,13.45,stone);
+    wellingtonFootprint(add,plan,13.45,13.63,shadow);
+    for(const [i,{w,a,at}] of faces.entries()){
+      const put=(g,color,t,y,d)=>add(g.rotateY(a),color,...at(t,y,d));
+      const panel=(t,y,d,l,h,b,color)=>put(new T.BoxGeometry(l,h,b),color,t,y,d);
+      const n=[4,3,6,3][i],step=w/n,m=w/2;
+      for(const [y,h,d,col] of [[.32,.58,.14,ink],[3.91,.28,.28,trim],[4.46,.13,.24,shadow],
+        [7.86,.24,.33,trim],[8.1,.16,.28,shadow],[8.43,.18,.24,trim],[12.18,.16,.26,trim],
+        [13.14,.2,.35,shadow],[13.42,.28,.49,trim],[14.26,.15,.23,trim]])
+        panel(m,y,d/2,w+.09,h,d+.05,col);
+      for(let j=0;j<n;j++){
+        const t=(j+.5)*step;
+        panel(t,1.82,.06,step-.18,3.22,.18,ink);
+        panel(t,1.6,.17,step-.39,2.12,.08,j%3===0?glass:0xc79f74);
+        panel(t,1.63,.22,.065,2.18,.09,ink);
+        panel(t,2.4,.22,step-.38,.07,.09,ink);
+        for(const y of [6.05,10.23]){
+          const arch=i===0&&y>8||i===3;
+          panel(t,y,.07,1.36,2.39,.17,glass);
+          panel(t,y+.47,.18,1.38,.085,.08,ink);
+          panel(t,y-1.24,.18,1.68,.16,.33,trim);
+          if(arch){
+            put(new T.CircleGeometry(.68,12,0,Math.PI),glass,t,y+1.18,.16);
+            put(new T.TorusGeometry(.76,.1,5,12,Math.PI),trim,t,y+1.18,.23);
+          }else panel(t,y+1.29,.21,1.67,.17,.36,trim);
+          for(const side of [-1,1]){
+            panel(t+side*.84,y,.17,.19,2.53,.26,trim);
+            panel(t+side*.84,y+.94,.22,.33,.22,.32,trim);
+          }
+        }
+        panel(t-step/2,8.2,.14,.33,8.04,.33,stone);
+        panel(t-step/2,13.9,.09,.38,.84,.44,trim);
+        for(let k=1;k<7;k++)panel(t-step/2+k*step/7,13.9,.1,.09,.7,.14,trim);
+      }
+      const canopy=i===1||i===2;
+      panel(m,3.42,1,w+1,.17,2.15,ink);
+      panel(m,3.34,2.04,w+1,.49,.22,canopy?0x294938:0x61313a);
+      if(canopy)put(new T.BoxGeometry(w+.96,.13,2.18).rotateX(.31),trim,m,3.89,1.02);
+      if(i===0||i===3){
+        const h=i===0?16.35:14.26;
+        panel(m,(14+h)/2,0,3.32,h-13.8,.67,stone);
+        panel(m,h,.09,3.72,.21,.85,trim);
+        put(new T.CircleGeometry(1.65,16,0,Math.PI).scale(1,.56,1),stone,m,h,.22);
+        put(new T.TorusGeometry(1.65,.14,6,16,Math.PI).scale(1,.56,1),trim,m,h,.34);
+        if(i===0){
+          panel(m,15.13,.36,.81,1.21,.12,shadow);
+          for(const s of [-1,1])panel(m+s*.86,15.16,.38,.25,1.99,.31,trim);
+          for(const t of [.55,2.4,m,w-2.4,w-.55])
+            put(new T.CylinderGeometry(.04,.22,1.32,8),trim,t,t===m?17.82:14.99,0);
+        }
+      }
+    }
+    box(14,8,-8,16,20,16,0x545a60);
+    for(let i=0;i<4;i++){
+      const y=5.63+i*3.48;
+      box(14,y,.08,15.82,2.12,.28,trim);
+      for(let j=0;j<11;j++)box(7+j*1.4,y,.24,1.25,1.85,.1,glass);
+    }
+    box(14,2,.17,15.8,3.85,.36,glass);
+    box(14,3.33,1,16,.26,2.19,ink);
+    // Lambton podium and square tower behind it, independent of Willis Street.
+    box(39,6,-5.25,34,14,11.5,0xbabfc1);
+    for(const y of [2,6,10])box(39,y,.56,33.8,2.62,.18,glass);
+    box(38.3,20.5,-23.4,24.8,45,24.8,glass);
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2;
+      for(let j=-2;j<=2;j++)box(38.3+6*j*Math.cos(a)+12.52*Math.sin(a),22,
+        -23.4-6*j*Math.sin(a)+12.52*Math.cos(a),.68,42,.68,trim);
+    }
+    for(let i=0;i<12;i++){
+      box(38.3,4+i*3.35,-23.4,25.5,.82,25.5,trim);
+      box(38.3,5+i*3.35,-23.4,25.31,.11,25.31,shadow);
+    }
+    box(38.3,43,-23.4,26,1.06,26,trim);
+    box(38.3,44.7,-23.4,10,2.7,10,stone);
+  }
+  return {n:'Lambton Quay · Stewart Dawson & Co.',x:-12.6,z:-26,yaw:112.2,
+    blocks:[[-14,-12],[-22,-23],[-26,-33],[-16,-3],[-47,-52]],model,signs};
+}
+
+// LINZ / Wellington City Council 2025, BQ31_1000_2035 (CC BY 4.0).
+// Origin at the joint with the arched facade. Willis is rotated about
+// 44 degrees from Lambton. Both wings run parallel to Willis Street.
+function wellingtonWillisGlass(add,box){
+  const frame=0x263949,metal=0x85867e,slab=0xc2c7c6;
+  function wing(l,r,back,front,h,pattern){
+    const w=r-l,d=front-back,x=(l+r)/2,z=(back+front)/2;
+    box(x,h/2-1,z,w,h+2,d,pattern?0x49739a:0x36566a);
+    box(x,h-.13,z,w+.24,.28,d+.24,frame);
+    for(let side=0;side<4;side++){
+      const angle=side*Math.PI/2,len=side%2?d:w,offset=(side%2?w:d)/2;
+      function panel(t,y,b,L,H,D,color,roll=0){
+        add(new T.BoxGeometry(L,H,D).rotateZ(roll).rotateY(angle),color,
+          x+t*Math.cos(angle)+(offset+b)*Math.sin(angle),y,z-t*Math.sin(angle)+(offset+b)*Math.cos(angle));
+      }
+      const count=side%2?Math.round(len/2.35):pattern?12:14,step=len/count;
+      for(let j=0;j<=count;j++)panel(j*step-len/2,h/2,.085,.065,h,.11,frame);
+      for(let i=0;i<10;i++){
+        const y=h-(i+.5)*3.36;
+        panel(0,y+1.63,.09,len,.085,.14,frame);
+        if(side===2||side===3)continue;
+        for(let j=0;j<count;j++){
+          const t=(j+.5)*step-len/2;
+          const colors=pattern?[0x547faa,0x598ab7,0x6393bc]:[0x608397,0x688b9e,0x426774];
+          panel(t,y,.03,step-.05,3.28,.065,colors[side===0&&!pattern&&j>8?2:(i+j)%3]);
+          if(pattern){
+            panel(t,y+(j%2 ? .45:-.45),.13,Math.hypot(step,.96),.085,.095,frame,j%2?-.59:.59);
+          }else if(side===0){
+            panel(t,y+1.59,.15,step,j%2===i%2 ? .19:.08,.14,frame);
+            if(i>=7){
+              for(const dx of [-.32,0,.32])panel(t+dx,y,.22,.067,3.25,.12,metal);
+              for(const dy of [-1,.26,1.22])panel(t,y+dy,.22,.68,.07,.12,metal);
+            }else if(j%3===i%3)panel(t,y+.83,.11,.92,.067,.05,0xd5dcd4);
+          }
+        }
+      }
+    }
+  }
+  wing(-21.4,0,-43.7,0,37.4,false);
+  wing(.75,17.85,-47.1,-14.9,36.8,true);
+  box(.37,17,-28.9,.77,36,27.5,frame);
+  // Exposed plant court and three groups of photovoltaic panels.
+  for(const [x,z,n,h] of [[-16,-6,4,37.4],[3,-23,5,36.8],[3,-35,5,36.8]]){
+    for(let i=0;i<n;i++){
+      box(x+i*2.63,h+.14,z,2.5,.26,9,slab);
+      for(let j=-2;j<=2;j++)box(x+i*2.63,h+.31,z+j*1.75,2.34,.12,1.58,0x324659);
+    }
+  }
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++){
+    const x=-18+i*3.55,z=-39+j*3.6;
+    box(x,38,z,2.81,1.2,2.74,slab);
+    add(new T.CylinderGeometry(.94,.94,.13,10),frame,x,38.65,z);
+  }
+  box(-8,37.53,-21,11,.24,9,0x405261);
+  for(let j=0;j<10;j++){
+    const x=-20.25+j*2.13;
+    box(x,1.65,.16,2.04,3.54,.21,frame);
+    box(x,1.55,.29,1.88,2.87,.09,j===8||j===6?0xb28a60:0x364757);
+  }
+  box(-10.7,3.52,1.11,21.5,.13,2.38,0x628593);
+  for(let i=0;i<=27;i++)box(-21.4+i*.79,3.49,1.14,.082,.19,2.48,frame);
+  box(-10.7,3.49,2.34,21.5,.14,.11,frame);
+}
+
+// 1 Willis Street. LINZ / Wellington City Council 2025 BQ31_1000_2035
+// (CC BY 4.0), measured in a Willis-aligned frame. +X runs south.
+function wellingtonAonCentre(add,box){
+  const iron=0x202733,steel=0x434e5c,black=0x11161f,glass=0x273b50,silver=0x929da4;
+  const x=-1.35,z=-2.7,pitch=3.76;
+  // Two flush glazing volumes separated by the recessed plant floors.
+  const lower=8+11*pitch,upper=8+13*pitch;
+  box(x,(lower-3)/2,z,34,lower+3,34,glass);
+  box(x,(upper+102)/2,z,34,102-upper,34,0x334e6c);
+  box(x,(lower+upper)/2,z,32,upper-lower,32,black);
+  for(let side=0;side<4;side++){
+    const a=side*Math.PI/2;
+    function bar(u,y,v,w,h,d,color){
+      add(new T.BoxGeometry(w,h,d).rotateY(a),color,
+        x+u*Math.cos(a)+v*Math.sin(a),y,z-u*Math.sin(a)+v*Math.cos(a));
+    }
+    for(let j=-5;j<=5;j++){
+      bar(j*3.36,54,17.035,.4,96,.09,steel);
+      bar(j*3.36,(lower+upper)/2,16.5,.4,upper-lower,1,steel);
+    }
+    for(let i=0;i<25;i++){
+      const y=8+i*pitch;
+      bar(0,y,17,34,.68,.07,steel);
+      if(i===11||i===12)bar(0,y+1.31,16.3,33.6,.08,.08,silver);
+    }
+    bar(0,102.43,16.53,34.1,1.14,1.04,iron);
+  }
+  box(x,101.36,z,33.5,.72,33.5,iron);
+  box(x,102.05,z-6,25,.76,12,steel);
+  box(x,102.05,z+6,11,.76,12,steel);
+  for(const u of [-9,9])for(const v of [2,5,8]){
+    box(x+u,102,z+v,3.14,.74,2.77,silver);
+    add(new T.CylinderGeometry(1.16,1.16,.42,12),iron,x+u,102.52,z+v);
+  }
+  // Low retail plinth, recessed lobby and Willeston corner pavilion.
+  box(1.5,1.4,.6,62,7.8,44,iron);
+  box(1.5,1.5,25.52,62,7.7,6,black);
+  box(1.5,5.48,3.8,62.4,.29,51.5,iron);
+  box(1.5,5.24,29.81,62.4,.21,3.25,black);
+  box(-29.86,5.22,5.6,2.62,.18,51.52,black);
+  for(let j=0;j<16;j++){
+    box(-29.59,2.52,-18+j*3,.22,5,2.85,j>11?0x825840:glass);
+    box(-29.76,2.52,-19.5+j*3,.27,5,.14,black);
+  }
+  for(let j=0;j<31;j++){
+    const u=-28.5+j*2;
+    const lobby=u>3&&u<10,toys=u>=-10&&u<=3;
+    const d=lobby?28.58:29.31;
+    box(u,2.49,d,1.99,5.14,.18,toys?0xd99c42:lobby?0x192733:j<6?0x845f4a:0x465561);
+    box(u-1,2.5,d+.11,.094,5.12,.16,black);
+    box(u,4.88,d+.33,.53,.068,.33,0xffedb9);
+    if(toys){
+      for(let k=0;k<3;k++)box(u,.3+k*.32,d+.12,1.87,.31,.07,[0xe7c226,0xb82224,0xecebe3][k]);
+      box(u,3.96,d+.12,1.88,j%2?1.34:1.79,.07,0xf6cf30);
+    }
+    if(j>=20&&j<23)for(let k=0;k<6;k++)
+      add(new T.BoxGeometry(2.04,.69,.075).rotateZ((k%2?1:-1)*.25),
+        [0x24595a,0x809d41,0xad5748,0xd39a41][(k+j)%4],u,.6+k*.73,d+.14);
+  }
+  // Stepped yellow window surround, product shelves and display plinths.
+  for(let j=0;j<6;j++){
+    const u=-8.5+2*j;
+    box(u,2.12,29.54,1.81,2.22,.07,0x69402a);
+    for(let k=0;k<3;k++){
+      box(u,1.13+.58*k,29.61,1.83,.065,.17,0xffdfa2);
+      for(let b=0;b<4;b++){
+        const h=.29+.065*((j+b+k)%4);
+        box(u-.66+b*.44,1.17+.58*k+h/2,29.64,.39,h,.12,
+          [0xc34026,0xffbd36,0x44788c,0x84a65d,0xf3e9ce][(j+2*k+b)%5]);
+      }
+    }
+    box(u,2.96,29.62,1.77,.45,.09,0xffe67a);
+    box(u,3.16,29.64,1.45,.19,.09,0xf4b726);
+    box(u,3.34,29.63,.81,.19,.09,0xf4b726);
+    box(u,1.92,29.76,.055,3.84,.06,0x949998);
+  }
+  for(const u of [5,8]){
+    box(u,1.6,28.84,2.78,3.08,.08,0x293747);
+    box(u,1.48,28.91,2.8,.075,.1,silver);
+    box(u+(u<6?1:-1),1.22,28.99,.06,.63,.09,silver);
+  }
+  for(const u of [-29.5,-18,-10,3.5,9.5,15.5,32.5])box(u,2.51,29,.32,5.2,1.26,black);
+  box(6.5,3.83,29,6,1.22,.9,black);
+  box(6.5,1.53,28.79,.08,3.1,.1,silver);
+  box(-24,6.56,24.8,11.5,2.18,9.28,iron);
+  box(-24,6.56,29.47,11.5,2.18,.1,iron);
+  box(-29.78,6.56,24.8,.1,2.18,9.4,iron);
+  for(let j=0;j<18;j++)box(-26+j*3.19,.41,31.28,.14,1.16,.14,steel);
+  // Victoria Street terrace.
+  for(let j=0;j<3;j++)box(0,.08+j*.16,-27+j*1.8,56,.25,1.82,0x999795);
+  for(const u of [-20,-10,10,20]){
+    box(u,.73,-23.4,6,.65,1.3,steel);
+    box(u,1.21,-23.4,5.81,.53,1.17,0x496443);
+  }
+}
+
+function wellingtonCustomhouseRow(){
+  const pale=0xe4dfd1,glass=0x304355,iron=0x263240;
+  return {n:'Customhouse Quay · Zambesi',x:24.2,z:-30,yaw:-111,blocks:[[46,-11],[40,-30],[46,-48]],
+    model(add,box){
+      for(const [l,r,h,color] of [[-27,-7,27,0x566476],[-7,21,24,0xa06e59]]){
+        const w=r-l,m=(l+r)/2,bays=Math.round(w/3),step=w/bays;
+        box(m,h/2-1,-8,w,h+2,16,color);
+        box(m,h,-8,w+.2,.38,16.5,pale);
+        for(let i=0;i<bays;i++){
+          const u=l+(i+.5)*step;
+          box(u,1.72,.09,step-.23,3.54,.22,glass);
+          box(u,1.7,.22,.09,3.52,.1,iron);
+          box(u,2.54,.22,step-.18,.12,.15,iron);
+          box(u,.29,.22,step,.55,.16,iron);
+          box(u,1.54,.195,step-.38,1.84,.06,i%3?0x455258:0xaa9373);
+          for(let y=5.7;y<h-1;y+=3.78){
+            box(u,y,.12,1.61,2.47,.26,glass);
+            box(u,y-1.27,.22,1.96,.15,.34,pale);
+            box(u,y+.41,.26,1.64,.08,.08,iron);
+          }
+        }
+        for(let y=4;y<h;y+=3.78)box(m,y,.13,w,.23,.44,pale);
+        box(m,3.42,1,w,.18,2.12,iron);
+        box(m,3.34,2,w,.48,.18,iron);
+      }
+    },signs:[{text:'ZAMBESI',x:3,y:3.78,z:2.11,w:5,h:.65,paint:pale,ink:iron}]};
+}
+
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Lambton Cable Car Station',x:-81,z:-248.2,yaw:90,entranceZ:11.2,
@@ -2710,7 +3110,77 @@ const WELLINGTON_SHOPS=[
       ...[-1,1].map(side=>({text:'龍',x:-17.73+side*.09,y:5.77,z:9.05,
         yaw:side*Math.PI/2,w:1.26,h:1.86,paint:0x922127}))
     ]},
+  {n:'Aon Centre · 1 Willis Street',x:24,z:45,yaw:-111,blocks:[[24,45]],entranceZ:29,
+    model:wellingtonAonCentre,signs:[
+      {text:'WILLIS LANE',x:-24,y:3.6,z:29.58,w:5.26,h:.87,paint:0x151922},
+      {text:'WILLIS LANE',x:-29.95,y:3.56,z:24,yaw:-Math.PI/2,w:5,h:.8,paint:0x151922},
+      {text:'gorman',x:-14.4,y:3.54,z:29.57,w:4.32,h:.94,paint:0x191922,ink:0xd39c9b},
+      {text:'Aon Centre',x:6.5,y:3.83,z:29.51,w:4.86,h:.83,ink:0xe7eaef},
+      {text:'1 Willis Street',x:6.5,y:2.48,z:29.02,w:1.66,h:.27}]},
+  {n:'Old Bank Arcade',x:2.5,z:-35,datumY:2.65,blocks:[[-8,-75],[-16,-105]],model:wellingtonOldBank,
+    signs:[{text:'1901',x:0,y:20.32,z:.36,w:1.58,h:.58,ink:0x75634b},
+      {text:'OLD BANK',x:0,y:2.84,z:.14,w:4.18,h:.71,ink:0x272331},
+      {text:'SHOPPING ARCADE',x:0,y:2.23,z:.14,w:4.34,h:.49,ink:0x272331},
+      {text:'Shop · Stay · Getaway',x:0,y:4.86,z:.35,w:4.36,h:.68}]},
+  wellingtonStewartDawson(),wellingtonCustomhouseRow(),
+  {n:'8 Willis Street · Glass offices',x:-11.5,z:4.75,yaw:68.5,blocks:[[-34,-2]],model:wellingtonWillisGlass,
+    signs:[{text:'macpac',x:-5.55,y:2.99,z:.36,w:3.4,h:.66,ink:0xff793f},
+      {text:'8',x:-10.4,y:2.85,z:.37,w:.72,h:.8}]},
   ...WELLINGTON_TERRACE_DEALERS,
+  {n:'Knock Knock · Kent Terrace',x:478,z:1391,yaw:-111.93,blocks:[[478,1391]],entranceZ:14,
+    model(add,box){
+      const gold=0xeaa431,dark=0x303238,glass=0x35414e,trim=0xe1e2df;
+      const teal=0x168b96,wood=0x59413c,black=0x191c23;
+      // Set the doors behind the street wall, under the continuous upper floor.
+      box(0,2.86,-.48,22,9.2,27.04,gold);
+      box(0,5.48,13.52,22,3.96,.96,gold);
+      box(-6.25,.88,13.52,9.5,5.24,.96,gold);
+      box(7,.88,13.52,8,5.24,.96,gold);
+      box(0,3.57,14.06,22,.18,.22,gold);
+      box(0,7.29,14.06,22,.45,.16,trim);
+      box(0,7.95,-.25,22.35,1,27.5,trim);
+      box(-3.35,7.95,13.83,15.65,1,.66,trim);
+      box(10,7.95,13.83,2.35,1,.66,trim);
+      box(6.65,7.91,13.53,4.36,.92,.05,0xae393e);
+      for(let i=0;i<=8;i++)box(4.47+i*.545,7.95,14,.075,1,.12,0x939699);
+      for(let i=0;i<3;i++){
+        const x=(i-1)*7.15;
+        box(x,6.08,14.04,6.53,1.98,.1,glass);
+        for(let j=-3;j<=3;j++)box(x+j*1.08,6.08,14.11,.075,2,.06,black);
+        for(const y of [5.1,6.04,7.06])box(x,y,14.11,6.53,.075,.07,black);
+      }
+      for(let i=0;i<5;i++){
+        const z=-11.2+i*5.6;
+        box(-11.05,6.18,z,.11,2,5.18,glass);
+        for(let j=-2;j<=2;j++)box(-11.13,6.18,z+j,.06,2,.075,dark);
+        box(-11.13,6.18,z,.06,.08,5.18,dark);
+      }
+      box(-7.65,1.53,14.04,4.56,3.06,.11,black);
+      for(const x of [-8.98,-6.32])box(x,1.5,14.12,.065,3,.08,dark);
+      add(new T.BoxGeometry(5.45,.1,1.48).rotateX(.54),0x494d55,-7.65,3.14,14.63);
+      box(7.9,1.47,14.04,3.88,2.94,.12,glass);
+      for(const x of [6,7.9,9.8])box(x,1.47,14.12,.08,2.94,.07,black);
+      box(.75,1.47,13.07,2.5,2.94,.08,glass);
+      for(const x of [-.44,.75,1.94])box(x,1.4,13.14,.08,2.8,.08,trim);
+      box(.75,1.03,13.14,2.5,.08,.08,trim);
+      for(const x of [-.55,2.05])box(x,1.38,13.55,.2,2.76,1,wood);
+      box(.75,3.12,13.55,2.8,.76,1,wood);
+      for(const x of [-1.54,3.04]){
+        box(x,1.75,13.53,1.78,3.5,1,teal);
+        box(x,2.22,14.09,1.43,2.45,.1,trim);
+        box(x,1.77,14.16,1.28,.96,.04,0x86af94);
+      }
+      box(-8.42,7.95,14.21,5.5,1.26,.12,0x213250);
+      // The oval billboard faces approaching traffic along Kent.
+      add(new T.SphereGeometry(1,40,16).scale(4.2,1.55,.17).rotateY(-1.13),trim,-5.4,10.22,10);
+    },
+    signs:[{text:'Knock Knock',x:-5.58,y:10.22,z:10.085,yaw:-1.13,w:6.9,h:1.45,ink:0xb64139},
+      {text:'FOR LEASE',x:-8.42,y:7.96,z:14.29,w:5,h:.88},
+      {text:'OPEN 7 DAYS',x:-7.65,y:3.2,z:14.67,w:4.6,h:.75,pitch:-1.03},
+      ...['Childcare','Centre'].map((text,i)=>({text,x:.75,y:3.3-i*.35,z:14.07,w:2.52,h:.41})),
+      ...[-1.54,3.04].flatMap(x=>[
+        {text:"Millie’s House",x,y:3.09,z:14.16,w:1.39,h:.29,ink:0x27737f},
+        {text:'BASIN RESERVE',x,y:2.54,z:14.16,w:1.39,h:.27,paint:0x258895}])]},
   {n:'Wellington Airport Multi-Level Car Park',x:3176,z:4545,yaw:-1.375,datumY:4.2,parkingContact:wellingtonGarageContact,deckCars:wellingtonGarageCars,
     blocks:[[3176,4545],[3159,4643]],model:wellingtonAirportParking},
   ...WELLINGTON_COURTENAY,
