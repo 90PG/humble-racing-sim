@@ -333,7 +333,6 @@ export default {
   'photo.plane':'环绕飞机',
   'photo.car':'环绕车辆',
   'photo.free':'自由镜头',
-  'photo.site':'附近地标',
   'photo.reset':'重置',
   'photo.grid':'网格',
   'photo.hide':'隐藏界面',

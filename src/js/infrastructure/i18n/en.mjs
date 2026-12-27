@@ -332,7 +332,6 @@ export default {
   'photo.plane':'Orbit plane',
   'photo.car':'Orbit car',
   'photo.free':'Free camera',
-  'photo.site':'Landmark',
   'photo.reset':'Reset',
   'photo.grid':'Grid',
   'photo.hide':'Hide UI',

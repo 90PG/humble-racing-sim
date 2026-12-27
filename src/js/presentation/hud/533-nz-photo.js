@@ -8,7 +8,7 @@ function nzPhotoMode(){
   let captionDevice=null;
   const ranges={focal:' mm',ev:' EV',roll:'°',blur:'%'};
   const rad=Math.PI/180,point=new T.Vector2(.5,.5),pivot=new T.Vector3(),offset=new T.Vector3();
-  let active=null,lens,mode,yaw,pitch,distance,site,request=0,last=0,alertTimer,focusTimer;
+  let active=null,lens,mode,yaw,pitch,distance,request=0,last=0,alertTimer,focusTimer;
   const set=(id,value)=>{
     const input=el(id);
     input.value=String(value);
@@ -19,58 +19,6 @@ function nzPhotoMode(){
     el('alert').textContent=text;
     clearTimeout(alertTimer);
     alertTimer=setTimeout(()=>el('alert').textContent='',2000);
-  }
-  function nearby(){
-    if(game.track.nation!=='nz')return null;
-    // 焦点位置：飞行=飞机（不是停在地面的汽车），判定圈随高度放大——飞得越高看得越远
-    const p=flying?plane.position:game.car.position,sites=[...NZ_EXTRA_LANDMARKS,...NATIONS.nz.cityEntries()];
-    let best=null,limit=850+(flying?Math.max(0,plane.alt)*2.5:0);
-    for(const mark of sites){
-      const d=Math.hypot(mark.x-p.x,mark.z-p.z);
-      if(d>limit)continue;
-      const approach=Math.hypot((mark.driveX??mark.x)-p.x,(mark.driveZ??mark.z)-p.z);
-      const rank=flying?d:(approach<16?approach-100:d); // 空中没有"驶入路线"概念，按水平距离排
-      if(rank>=limit)continue;
-      const mesh=game.scene.getObjectByName(mark.n);
-      if(!mesh?.geometry||!mesh.visible)continue;
-      const bounds=new T.Box3().setFromObject(mesh,true);
-      best={mark,centre:bounds.getCenter(new T.Vector3()),size:bounds.getSize(new T.Vector3())};
-      if(mark.streamBridge){
-        best.centre.set(mark.x,48,mark.z);
-        best.size.set(80,58,190);
-      }
-      limit=rank;
-    }
-    return best;
-  }
-  // Check the sightline against the same nearby building footprints that
-  // the road window uses, starting on the side nearest the driver.
-  function frameSite(preferred){
-    const {centre,size}=site,footprints=[];
-    const span=Math.ceil((distance+100)/TILE);
-    for(let i=-span;i<=span;i++)for(let j=-span;j<=span;j++){
-      const key=tileKey(Math.floor(centre.x/TILE)+i,Math.floor(centre.z/TILE)+j);
-      for(const [x,z,w,d,h] of game.track.blocks.get(key)||[]){
-        const dx=x-centre.x,dz=z-centre.z,r=Math.hypot(w,d)/2;
-        if(Math.hypot(dx,dz)>distance+r||Math.hypot(dx,dz)<r*.5||cityBuildingReplaced(x,z,w,d))continue;
-        footprints.push({dx,dz,r,roof:groundHeight(x,z)+h});
-      }
-    }
-    let best=Infinity;
-    for(const angle of [.26,.45,.65,.88,1.06]){
-      for(const step of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6]){
-        const a=preferred+step*Math.PI/6,s=Math.sin(a),c=Math.cos(a);
-        const length=distance*Math.cos(angle);
-        let cost=angle+Math.abs(step)*.08;
-        for(const b of footprints){
-          const along=b.dx*s+b.dz*c,side=Math.abs(b.dx*c-b.dz*s);
-          if(along<0||along>length+b.r||side>b.r+3)continue;
-          const low=centre.y-size.y*.25+Math.max(0,along-b.r)*Math.tan(angle);
-          if(b.roof>low)cost+=2+Math.max(0,b.r-side)*.1;
-        }
-        if(cost<best){best=cost;pitch=angle;yaw=a}
-      }
-    }
   }
   function compose(){
     const c=lens.camera;
@@ -128,7 +76,6 @@ function nzPhotoMode(){
     if(active&&!request)request=requestAnimationFrame(render);
   }
   function choose(next){
-    if(next==='site'&&!site)return;
     mode=next;
     point.set(.5,.5);
     el('reticle').hidden=true;
@@ -147,14 +94,6 @@ function nzPhotoMode(){
       pivot.copy(plane.position);pivot.y+=.6;
       yaw=plane.yaw+.79;pitch=.19;
       distance=14;set('focal',38);
-    }else if(mode==='site'){
-      const {centre,size,mark}=site;
-      pivot.copy(centre);
-      yaw=Math.atan2(car.position.x-centre.x,car.position.z-centre.z);
-      if(mark.streamBridge)yaw=1.35;
-      distance=clamp(Math.max(size.y*(innerWidth/innerHeight)*.86,Math.hypot(size.x,size.z)*1.05),10,480);
-      frameSite(yaw);
-      set('focal',22);
     }else{
       offset.copy(lens.camera.position).sub(pivot);
       yaw=Math.atan2(offset.x,offset.z);
@@ -187,9 +126,6 @@ function nzPhotoMode(){
     try{
       if(active.resume)game.race.pause();
       lens=nzPhotoLens();
-      site=nearby();
-      el('site').hidden=!site;
-      el('site').textContent=site?homeMarkName(site.mark):t('photo.site');
       el('hint').textContent=t(isTouch?'photo.touch':'photo.help');
       dialog.classList.remove('clean','expanded');
       el('expand').setAttribute('aria-expanded','false');
@@ -316,7 +252,7 @@ function nzPhotoMode(){
     if(pointers.size===1){
       const scale=2.4/innerHeight*(mode==='free'?28/read('focal'):1);
       yaw-=dx*scale;
-      pitch=clamp(pitch+(mode==='free'?-dy:dy)*scale,-1.5,1.5);
+      pitch=clamp(pitch+(mode==='free'?dy:-dy)*scale,-1.5,1.5);
       redraw();
     }else{
       const q=[...pointers.values()].find(v=>v!==p);
@@ -378,7 +314,7 @@ function nzPhotoMode(){
       return;
     }
     if(x||y||rx||ry||lift){
-      yaw-=rx*dt*1.8;pitch=clamp(pitch+ry*dt*(mode==='free'?-1:1),-1.5,1.5);
+      yaw-=rx*dt*1.8;pitch=clamp(pitch+ry*dt*(mode==='free'?1:-1),-1.5,1.5);
       if(mode==='free'){
         const c=lens.camera;
         c.translateZ(y*dt*10);c.translateX(x*dt*10);c.position.y+=lift*dt*8;
