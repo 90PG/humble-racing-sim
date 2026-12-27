@@ -530,3 +530,32 @@ test('Maison Cabriole steps back behind the Tory frontage and keeps cars north o
   assert.ok(front>9&&front<11&&rear>27&&rear<29);
   for(const [,,x,z] of site.deckCars())assert.ok(z<-14&&z>-56&&x<12);
 });
+
+test('Kaiwharawhara junction keeps the showroom, pump house and shed on their own sides of the road',()=>{
+  const root=new T.Group();
+  const names=['Tile Space Kaiwharawhara','Kaiwharawhara Waterworks','Wellington Fireplace Studio'];
+  const sites=names.map(name=>shops.find(s=>s.n===name));
+  const blocks=JSON.parse(gunzipSync(read('data/wellington.gz'))).buildings;
+  assert.equal(sites.flatMap(s=>s.blocks).length,5);
+  for(const [x,z] of sites.flatMap(s=>s.blocks)){
+    assert.ok(blocks.some(b=>b[0]===x&&b[1]===z));
+    assert.equal(shops.filter(s=>s.blocks.some(b=>b[0]===x&&b[1]===z)).length,1);
+  }
+  build({root,shops:sites,terrain:()=>2.6,toWorld:(x,z)=>({x,z,yaw:0})});
+  const [tile,water,fire]=names.map(n=>root.getObjectByName(n));
+  root.updateMatrixWorld();
+  for(const mesh of [tile,water,fire]){
+    const p=mesh.geometry.attributes.position;
+    let top=0;
+    for(let i=0;i<p.count;i++){
+      const point=tile.worldToLocal(mesh.localToWorld(new T.Vector3().fromBufferAttribute(p,i)));
+      assert.ok(mesh===tile?point.z>8:point.z< -8);
+      assert.ok(point.x<31);
+      if(mesh!==tile||(point.x> -8&&point.z>15))top=Math.max(top,point.y+tile.position.y);
+    }
+    // Roof elevations above sea level, clear of the showroom gable and flagpoles.
+    if(mesh===tile)assert.ok(top>11.3&&top<12.5);
+    if(mesh===water)assert.ok(top>6.5&&top<7.6);
+    if(mesh===fire)assert.ok(top>12.5&&top<13.7);
+  }
+});

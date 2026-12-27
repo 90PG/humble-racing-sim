@@ -8945,7 +8945,159 @@ function wellingtonOldBailey(add,box){
   add(new T.SphereGeometry(5,28,9,0,Math.PI*2,0,Math.PI/2).scale(1,.78,1),0x8995a0,0,14.76,0);
 }
 
+// Kaiwharawhara Rd faces -Z on the showroom side, Hutt Rd is at +X.
+// LINZ Wellington City 2025 DSM BQ31_10000_0204, elevations above the
+// ~3 m street. Street View: 2018/2021 road frontage, 2026 trade entrance.
+function wellingtonTileSpace(add,box){
+  const grey=0xb7bdbe,slate=0x626d76,frame=0x232933,glass=0x314452,orange=0xf99039;
+  function glazing(x,y,w,h,cols,rows,trim=frame){
+    box(x,y,10.94,w,h,.14,glass);
+    for(let i=0;i<=cols;i++)box(x-w/2+i*w/cols,y,10.84,.065,h,.1,trim);
+    for(let j=0;j<=rows;j++)box(x,y-h/2+j*h/rows,10.83,w,.062,.12,trim);
+  }
+  box(2,3.57,27.5,20,10.86,33,grey);
+  box(2,9.08,27.5,20.08,.16,33.08,slate);
+  glazing(6.5,6.16,8.5,1.52,9,1);
+  glazing(4,1.16,3.8,3.28,3,1);
+  box(4,2.25,10.76,3.8,.06,.07,frame);
+  for(const x of [3.5,4.5])box(x,1,10.73,.045,.58,.09,grey);
+  box(7.78,.9,10.91,2,2.76,.2,0x571956);
+  for(let i=0;i<6;i++)box(2.51,3.3+i*.32,10.88,.22,.22,.1,orange);
+  // The shallow peak belongs to the glazed bay alone.
+  glazing(-3,5.89,9.7,6.22,10,4);
+  wellingtonPediment(add,-3,9,11.8,9.7,.94,1.86,glass);
+  for(let i=-4;i<=4;i++){
+    const h=.94*(1-Math.abs(i)/5);
+    box(-3+i*.97,9+h/2,10.84,.065,h,.1,frame);
+  }
+  for(const s of [-1,1])add(new T.BoxGeometry(5,.095,.2).rotateZ(-s*.191),frame,-3+s*2.425,9.47,10.82);
+  for(const x of [-8,-3,2])box(x,10.55,11.14,.056,3,.056,slate);
+
+  // Parking return, display window and separate loading bay.
+  box(12.03,7.14,27.5,.09,3.87,33,slate);
+  for(const z of [13.8,21,34.8,39.3]){
+    box(12.1,5.96,z,.12,1.52,1.85,frame);
+    box(12.17,5.96,z,.04,1.35,1.63,glass);
+  }
+  box(12.1,7.93,16,.14,2.32,10,0x272f78);
+  for(let i=0;i<6;i++)box(12.2,7.06+.35*i,12.05,.08,.21,.21,orange);
+  for(let i=0;i<6;i++)for(let j=0;j<6-i;j++)
+    box(12.2,8.92-.29*j,20.8-.29*i,.07,.24,.24,[0x554692,0x725696,0x354788,orange][(i+2*j)%7%4]);
+  box(12.05,4.08,19,.12,.91,16,slate);
+  box(12.05,1.8,26.6,.12,3.65,.8,slate);
+  box(12.09,1,21.4,.2,3,3.2,glass);
+  for(const z of [19.8,21.4,23])box(12.21,1,z,.1,3,.08,frame);
+  add(new T.BoxGeometry(1.34,.23,4.4).rotateZ(-.23),0x2c3a56,12.63,2.74,21.4);
+  box(12.09,1.9,14.84,.2,3.36,4.57,0xf3ece8);
+  box(12.21,1.9,14.84,.08,3.18,4.4,0xb99c9a);
+  for(let i=0;i<10;i++)for(let j=0;j<6;j++)
+    add(new T.BoxGeometry(.05,.18,.18).rotateX(Math.PI/4),frame,12.27,.6+j*.43,12.91+i*.42);
+  box(12.07,1.32,40,.16,3.9,3.65,frame);
+  for(let i=-2;i<10;i++)box(12.18,.15+i*.32,40,.11,.29,3.38,slate);
+
+  // Adjoining workshops and the five northlight bays up the valley.
+  box(-13.5,3,28,11,9.6,34,0x575757);
+  for(const x of [-9.55,-12.15,-14.55,-17.32])glazing(x,4.72,2.04,1.64,2,1,0xc66c3d);
+  glazing(-16,1.4,4,2.8,3,1);
+  box(-10.91,1.6,10.92,5,3.2,.2,frame);
+  box(-23.5,3.1,28,9,9.8,34,0xe2e0da);
+  glazing(-21,5.9,3.8,3.8,4,4,grey);
+  glazing(-25.4,4.35,4.84,3.7,5,4,grey);
+  box(-21,1.6,10.9,3.7,3.2,.21,slate);
+  glazing(-26.62,1.16,1.78,2.32,2,1,grey);
+  box(-44,3.9,27,32,11.6,32,0x353f40);
+  for(let i=0;i<5;i++){
+    const x=-56.8+6.4*i;
+    glazing(x,6.97,5.92,1.93,4,1);
+    const roof=new T.Shape([new T.Vector2(-3.2,0),new T.Vector2(3.2,0),new T.Vector2(3.2,2)]);
+    add(new T.ExtrudeGeometry(roof,{depth:31.8,bevelEnabled:false}),grey,x,9.7,11.2);
+    box(x+3.2,10.74,27.1,.07,1.47,31.6,glass);
+  }
+  glazing(-34,2,11,2.6,8,2);
+  box(-50,1.88,10.91,6,3.76,.2,slate);
+}
+
+// Leave both mapped Hutt Road access lanes open.
+function wellingtonTileParking(strip){
+  strip(12,15.2,11,43,0x626469);
+  for(const z of [24.6,30.6,36.6])strip(12.4,15.1,z,z+.09,0xe8ce79,.015);
+  strip(12.4,12.49,24.6,36.6,0xe8ce79,.015);
+}
+
+// Low twin pump-house frontage opposite the showroom (DSM roof 6–7 m).
+function wellingtonKaiWaterworks(add,box){
+  const cream=0xe8dfc6,stone=0xb4b6bd;
+  box(12.75,1.56,-14,5.2,5.16,6,cream);
+  box(12.75,2.81,-10,5.3,.17,2.28,stone);
+  box(12.75,.22,-10.52,4.92,.16,.73,0x656667);
+  for(const s of [-1,1]){
+    const x=12.75+s*5.68,door=s<0?0x49736d:0x54718b;
+    box(x,1.64,-13,6.4,5.28,8,cream);
+    box(x,-.05,-13,6.46,1.9,8.06,stone);
+    box(x,4.22,-9,6.48,.18,.34,cream);
+    if(s<0)wellingtonPediment(add,x,4.3,-9,6.4,.46,.34,cream);
+    box(x,1.39,-8.91,1.94,2.78,.2,door);
+    box(x,1.4,-8.78,.06,2.8,.08,0x354651);
+    for(let i=0;i<5;i++)box(x,2.2+i*.1,-8.75,1.77,.046,.06,stone);
+    box(x,2.96,-8.76,2.86,.19,.68,stone);
+    for(const side of [-1,1]){
+      box(x+side*2.89,2.36,-8.93,.27,3.49,.24,cream);
+      const u=x+side*1.91;
+      box(u,1.94,-8.94,.68,.99,.16,0x354651);
+      box(u,1.94,-8.83,.045,.99,.06,stone);
+      for(const y of [1.41,1.77,2.1])box(u,y,-8.82,.76,.055,.07,stone);
+    }
+  }
+}
+
+// Hutt Road return. Ridge runs perpendicular to the road.
+function wellingtonFireplaceStudio(add,box){
+  const black=0x22252c,rib=0x363943,trim=0xd2d3d1;
+  box(0,2.55,0,16,8.9,18,black);
+  wellingtonPediment((geo,color,x,y,z)=>add(geo.rotateY(Math.PI/2),color,z,y,-x),0,7,0,18,3.25,16,black);
+  for(const s of [-1,1]){
+    add(new T.BoxGeometry(16.24,.19,9.7).rotateX(s*Math.atan2(3.25,9)),trim,0,8.63,s*4.5);
+    box(8.04,3.5,s*8.95,.16,7,.14,trim);
+  }
+  for(let i=-26;i<=26;i++){
+    const h=10.25-Math.abs(i)/3*3.25/9;
+    box(8.02,h/2,i/3,.09,h,.053,rib);
+  }
+  for(const [y,z,w] of [[7.65,4.2,1.2],[7.65,-.55,1.62],[7.15,-4.77,.87],
+    [5.27,7.46,1.67],[5.27,2.93,1.16],[5.27,-.89,2.3],[5,-6.15,1.95],[2,5.46,1.53],[2,-.44,1.45]]){
+    box(8.1,y,z,.14,1,w+.14,0x121820);
+    box(8.19,y,z,.06,.85,w,0x68808b);
+    box(8.24,y,z,.06,.88,.055,black);
+  }
+  box(8.1,.83,-4.98,.24,2.94,.93,0x121417);
+  box(8.12,3.68,-6.62,.27,1.23,4.16,0xbc3528);
+  box(7.9,-.32,15,.21,2.37,12,0x797771);
+  box(7.9,1.49,15,.19,1.25,12,black);
+  for(const z of [9,15,21])box(7.9,1,z,.18,2.32,.18,rib);
+}
+
 const WELLINGTON_SHOPS=[
+  {n:'Tile Space Kaiwharawhara',x:1030,z:-2980,yaw:-42,datumY:2.62,
+    blocks:[[1013,-2958],[1001,-2968],[994,-2975],[979,-2989]],model:wellingtonTileSpace,
+    lot:{name:'Tile Space parking',paint:wellingtonTileParking,
+      clear:(x,z)=>x>12&&x<15.2&&z>11&&z<43,
+      cars:()=>[['fit14',.15,13.84,27.6,0,false],['crv',.81,13.84,33.6,180,false]]},
+    signs:[
+      {text:'TILE',x:4.01,y:4.52,z:10.79,w:2.8,h:1.48,yaw:Math.PI,ink:0x492957},
+      {text:'SPACE',x:4.55,y:3.54,z:10.79,w:4.04,h:1.48,yaw:Math.PI,ink:0x492957},
+      {text:'SCOUTS',x:9.59,y:1.94,z:10.86,w:1.47,h:.44,yaw:Math.PI,paint:0x641763},
+      {text:'TILE',x:12.26,y:8.44,z:13.63,w:2.77,h:1.43,yaw:Math.PI/2,ink:0xffffff},
+      {text:'SPACE',x:12.26,y:7.46,z:14.14,w:3.88,h:1.43,yaw:Math.PI/2,ink:0xffffff},
+      {text:'www.tiles.co.nz',x:12.17,y:8.37,z:39.32,w:9,h:1.34,yaw:Math.PI/2,ink:0xffffff},
+      {text:'TRADE',x:12.2,y:3.99,z:40,w:2.72,h:1.16,yaw:Math.PI/2,paint:0xf99039,ink:0x212233},
+      {text:'5 KAIWHARAWHARA ROAD',x:-13.5,y:3.55,z:10.8,w:4.4,h:.44,yaw:Math.PI,paint:0x756d65},
+      {text:'THE BODY SHOP',x:-44,y:4.71,z:10.83,w:9,h:1.35,yaw:Math.PI,ink:0xffffff}]},
+  {n:'Kaiwharawhara Waterworks',x:1030,z:-2980,yaw:-42,datumY:2.41,blocks:[],model:wellingtonKaiWaterworks,
+    signs:[{text:'19   25',x:7.07,y:4,z:-8.78,w:1.4,h:.4,ink:0x52695b},
+      {text:'WATERWORKS',x:18.43,y:3.87,z:-8.8,w:2.31,h:.37,ink:0x486358}]},
+  {n:'Wellington Fireplace Studio',x:1070,z:-2995,yaw:-36.35,datumY:2.62,blocks:[[1070,-2995]],model:wellingtonFireplaceStudio,
+    signs:[{text:'HANDY RENTALS',x:8.28,y:3.7,z:-6.62,w:3.95,h:.92,yaw:Math.PI/2,paint:0xffce30,ink:0xb7251f},
+      {text:'WELLINGTON FIREPLACE STUDIO',x:8.09,y:1.56,z:15,w:11.7,h:1,yaw:Math.PI/2,ink:0xffffff}]},
   {n:'Wellington District Court',x:40.37,z:-635.16,yaw:36.67,blocks:[[13,-653],[-21,-655]],model:wellingtonDistrictCourt,
     signs:[{text:'DISTRICT COURT',x:1.07,y:5.24,z:-32,w:6.2,h:.62,yaw:Math.PI/2,ink:0x24313c}]},
   {n:'The Old Bailey',x:-12.65,z:-698,yaw:36.67,blocks:[[-18,-680]],model:wellingtonOldBailey,
