@@ -1,15 +1,25 @@
 # Suzuki Swift ZC31S Sport
 
 2005 年日规五门 · `zc31s` · 3765 × 1690 × 1510 mm · 轴距 2390 mm
-前后轮距 1460 / 1470 mm · 195/50 R16 · 6J · 十五辐 · 原厂装配车身 516 → 1498 个三角面，轮组另计
+前后轮距 1460 / 1470 mm · 195/50 R16 · 6J · 十五辐 · 精细档 · 原厂车身 1442 → 1406 个三角面（本轮），轮组另计
 
-[实车交互对照](../swift/review.html#ZC31S) · [实车与新旧模型](checks/model-comparison.png) · [四视叠图](checks/model-overlay.png) · [正投影](checks/model-orthographic.png) · [局部](checks/model-details.png) · [Blender](docs/ZC31S.blend)
+[同向实车与模型放大对照](checks/model-photo.png) · [实车交互对照](../swift/review.html#ZC31S) · [实车与新旧模型](checks/model-comparison.png) · [四视叠图](checks/model-overlay.png) · [正投影](checks/model-orthographic.png) · [局部](checks/model-details.png) · [Blender](docs/ZC31S.blend)
 
-按[铃木发布资料](https://www.suzuki.co.jp/release/a/a050907.htm)和特写单独制作前唇、雾灯框、侧裙、后围和双出尾管。原厂尾翼可拆，拆下后为 1448 面。
+按[铃木发布资料](https://www.suzuki.co.jp/release/a/a050907.htm)和特写单独制作前唇、雾灯框、侧裙、后围和双出尾管。原厂尾翼可拆，拆下后为 1362 面，后窗和高位制动灯均留在尾门上。
 
 尺寸取自[铃木规格表](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/160.pdf)（[存档](docs/spec-2005.pdf)）。[原厂前斜照](photos/launch-2005.jpg)与 [Goo-net 同年款](https://www.goo-net.com/catalog/SUZUKI/SWIFT/10029640/)的[后斜照](photos/rear-2005.jpg)用于校核透视。其余[照片](photos/)仅作辅助，未核实来源的 front-three-quarter.jpg 不用于量尺寸。
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [共用五门线稿的标定、局限和导出步骤](../swift/README.md)
+
+## 车尾复核
+
+[车尾侧影](checks/model-profile.png) · [拖动叠合实车和线稿](../swift/review.html#ZC31S-profile-blend) · [尾灯放大](checks/model-taillight.png) · [尾灯外沿](checks/model-tail-outline.png) · [正后与左右 35° 转光检查](checks/model-tail-angles.png)
+
+[2006 年日规五门 Sport](https://www.goo-net-exchange.com/usedcars/SUZUKI/SWIFT/700040388830240529002/) 的[白车侧照](photos/side-sport-2006.jpg)用于核对后窗、尾翼和后杠。轮心约在 (116, 327)、(531, 321)，估计方位 89.57°、俯角 2.10°。车轮和窗眉附件不作尺寸依据。另用[黄色五门 Sport](https://www.goo-net-exchange.com/usedcars/SUZUKI/SWIFT/700090030430250508001/) 的[后斜照](photos/rear-side-sport-2006.jpg)确认玻璃下角和翼下刹车灯。
+
+2005 年同款后斜照按方位 −149.55°、俯角 3.70°估算。右尾灯用原图 (165, 70) 起的 84 × 64 px，手描外沿与可见灯面的交并比约从 81% 升至 93%。只比较这一角度，背光处按灯罩与车漆的交界取点。
+
+两侧尾灯共 32 面，高位制动灯 2 面，玻璃 92 面，窗框 40 面，车顶 72 面，车漆 594 面，尾翼 44 面。其余 530 面包含前灯、格栅、饰件、轮拱内衬、后视镜及两根立体尾管。 [共用测点、误差和导出记录](../swift/README.md#后窗尾门与灯罩)。
 
 ## 投影复核
 

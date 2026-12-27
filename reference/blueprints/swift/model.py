@@ -16,7 +16,7 @@ from mathutils.bvhtree import BVHTree
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from blender_shell import js_array, scene_for
-from body import INLAYS, build
+from body import BASE, BROW, C_SIDE, INLAYS, build
 
 # Crop origin of the centreline / road, pixels per m. The left-facing side
 # view and plan share the midpoint between the two axles, not the body centre.
@@ -33,11 +33,18 @@ def game_shape(m, mesh, signals):
     # The game uses the imported mesh for all shown panels. The small
     # profile arrays supply camera, bounds and glazing checks.
     def profile(points):
-        return [[z/1000,y/1000] for x,y,z in points]
+        return [[round(z/1000,6),round(y/1000,6)] for x,y,z in points]
+    # The rollover contacts need both ends of the roof. Keep the back
+    # width and height at the same C-pillar stations as the painted shell.
+    def station(height,width,front,back):
+        x,y,z = back
+        return [round(v/1000,6) for v in (height,width,z,front[2],x,y)]
+    cabin = [station(BASE[0][1],max(x for x,_,_ in BASE),BASE[0],C_SIDE[-1]),
+             station(1510,BROW[2][0],BROW[0],BROW[-1])]
     model = dict(body=[[m.tail/1000,.48,.554],[-1.195,.845,.967],
                        [1.195,.845,.834],[m.nose/1000,.42,.486]],
                  sill=m.sill/1000,archLiners=True,
-                 cabin=[[.98,.75,-1.485,.802,.696,1.046],[1.51,.567,-1.16,.272]],
+                 cabin=cabin,
                  windscreen=[1.001,.718,1.1,1.51,.565,.479],
                  roofline=profile(m.roofline),sideGlass=profile(m.side_glass),**signals)
     xyz = [c for v in mesh.vertices for c in to_game(v)]
@@ -47,7 +54,9 @@ def game_shape(m, mesh, signals):
         parts.setdefault(name,[]).extend(face.vertices)
     assert len(mesh.polygons) <= 1500
     assert max(abs(xyz[i*3]) for i in parts['paint']) == 845
-    assert (max(xyz[1::3]),min(xyz[2::3]),max(xyz[2::3])) == (1510,m.tail,m.nose)
+    # Catalogue height excludes the flexible aerial.
+    assert max(xyz[1::3]) == 1715
+    assert (max(xyz[i*3+1] for i in parts['roof']),min(xyz[2::3]),max(xyz[2::3])) == (1510,m.tail,m.nose)
     assert m.nose-m.tail == round(m.spec['bodyLength']*1000)
     assert m.spec['wheelbase'] == 2.39
     print(m.code,len(mesh.polygons),{name:len(ids)//3 for name,ids in parts.items()})
@@ -66,7 +75,7 @@ def export(sport, out):
     mesh.from_pydata([(x/1000,-z/1000,y/1000) for x,y,z in m.vertices],[],m.faces)
     mesh.update()
     paint = int(next(c['paint'] for c in CALIBRATION['models'] if c['code']==m.code)[1:],16)
-    colors = dict(paint=paint,roof=paint,frame=paint,housing=paint,wing=paint,
+    colors = dict(stop=0x86131d,paint=paint,roof=paint,frame=paint,housing=paint,wing=paint,
                   trim=0x212832,glass=0x34495b,head=0xffffff,tail=0xe32032,grille=0x0b1016,
                   mirror=0x667785,metal=0x939ea5,fog=0xf2f5f8,chrome=0xedf1f5,
                   grilleSide=0x3c3c42,accent=0x20252b)

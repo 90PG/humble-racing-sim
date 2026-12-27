@@ -32,8 +32,8 @@
 马自达 787B（1991） | `787b` | [右侧单出](Mazda-787B/checks/model-details.png) | 1678
 丰田 Crown Athlete G Package（GRS184，2005） | `grs184` | 双边双出 | 735
 丰田 Crown Majesta C-type（UZS186，2004） | `majesta04` | 双边双出 | 703
-铃木 Swift 1.5 XS（2004） | `city13` | [右侧单出](Suzuki-Swift-ZC21S/checks/model-details.png) | 1354
-铃木 Swift Sport（2005） | `zc31s` | [双边双出](Suzuki-Swift-ZC31S/checks/model-details.png) | 1498
+铃木 Swift 1.5 XS（2004） | `city13` | [右侧单出](Suzuki-Swift-ZC21S/checks/model-details.png) | 1282
+铃木 Swift Sport（2005） | `zc31s` | [双边双出](Suzuki-Swift-ZC31S/checks/model-details.png) | 1406
 丰田 GR Yaris Circuit Pack（2020） | `gryaris` | 双边双出 | 744
 本田思域 Type R（EP3 前期，2001） | `ep3` | 右侧双出 | 600
 本田思域 Type R（EP3 后期，2004） | `ep3fl` | 右侧双出 | 600

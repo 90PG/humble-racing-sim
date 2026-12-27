@@ -1909,7 +1909,10 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
   // Distances from the axle midpoint at the centreline and 400 mm either side.
   // Read the visible boundary of each pane, including its sweep towards the pillars.
   const e46=[[925,895],[175,130],[-1200,-1150],[-1835,-1790]];
-  const swift=[[1100,1055],[480,425],[-1310,-1280],[-1630,-1600]];
+  // Swift top.png, outer glass boundary, not the inner frit or roof seam.
+  // x=515 is the axle midpoint. At y=265 and y=165/366 the header runs
+  // through x=860.5/846 and the sill through 915.5/905 (3695 mm / 931 px).
+  const swift=[[1100,1055],[480,425],[-1371,-1314],[-1590,-1548]];
   const e90=[[925,876],[190,155],[-1280,-1248],[-1930,-1878]];
   // Type S 25360. The clear opening runs between the scuttle and upper
   // black band, at u ≈ 217–342 px centrally and 222–345 px off centre.
@@ -2356,7 +2359,9 @@ test('hatchbacks turn down at the rear glass and reach full length at bumper hei
     ['gryaris',.97,1.81,1.91],
     ['gti7',1.0,1.955,2.073],['golf7r',.994,1.955,2.077],
     ['e87120i',.995,2.03,2.143],['eg6',.91,1.88,1.985],['ek9',.96,1.92,2.01],
-    ['city13',1.025,1.644,1.757,.557],['zc31s',1.025,1.644,1.790,.557],['r53',.96,1.59,1.7795],
+    // Swift side.png, y=143: x=912 at the hatch, x=507 between the axles.
+    // (912-507)*2390/602.8 = 1606 mm. The Sport has its own bumper.
+    ['city13',1.025,1.606,1.757,.557],['zc31s',1.025,1.606,1.790,.557],['r53',.96,1.59,1.7795],
     ['r56',.98,1.62,1.7985,.521],['f56',1,1.66,1.8455,.52]
   ]){
     const body=models[id].shell.children[0];
@@ -3978,6 +3983,86 @@ test('Swift door skins lie flat between the wheel arches on both sides',()=>{
         assert.ok(pull>side*probe(y-.03,z).point.x+.009,id+' door handle at '+z);
       }
     }
+  }
+});
+
+test('Swift backlight corners leave paint above the hooked lens and the bumper continues below it',()=>{
+  const ray=new T.Raycaster();
+  for(const id of swiftModels){
+    const {shell,paint}=models[id],{cabin,mesh:{xyz,frame,glass,tail}}=CAR_SHAPES[id];
+    for(const [,,z,,x,y] of cabin){
+      // The lower pillar and rear roof contacts follow the exported shell.
+      assert.ok(frame.some(i=>Math.hypot(x-xyz[3*i]/1000,y-xyz[3*i+1]/1000,z-xyz[3*i+2]/1000)<1e-5),
+        id+' rear cabin corner');
+    }
+    shell.updateMatrixWorld(true);
+    assert.ok(!tail.some(i=>glass.includes(i)),id+' painted margin to the backlight');
+    const lenses=shell.children.filter(o=>o.material===player.tail);
+    assert.equal(lenses.length,1);
+    assert.equal(lenses[0].geometry.attributes.color,undefined);
+    const positions=lenses[0].geometry.attributes.position;
+    const vertex=i=>new T.Vector3().fromBufferAttribute(positions,i);
+    for(const sign of [-1,1]){
+      // Adjacent triangles on each of the six planar faces share a normal.
+      const normals=[];
+      for(let i=0;i<positions.count;i+=3){
+        if(sign*positions.getX(i)<0)continue;
+        const n=T.Triangle.getNormal(vertex(i),vertex(i+1),vertex(i+2),new T.Vector3());
+        if(!normals.some(v=>v.dot(n)>.999999))normals.push(n);
+      }
+      assert.ok(normals.length>1&&normals.length<=6,id+' diagonal folds on the lens');
+      const hitSide=(depth,height)=>{
+        ray.set(new T.Vector3(sign*2,height,-depth),new T.Vector3(-sign,0,0));
+        return ray.intersectObject(shell)[0];
+      };
+      const side=(depth,height)=>hitSide(depth,height)?.object.material;
+      const pillar=[[1.12,1.33],[1.18,1.24],[1.08,1.12],[1.16,1.06]].map(([z,h])=>hitSide(z,h));
+      assert.ok(pillar.every(p=>p?.object.material===paint&&p.face.normal.dot(pillar[0].face.normal)>.99999),
+        id+' single flat C-pillar panel');
+      // The upright return is tall at the wheel arch, with paint below the brow.
+      assert.ok(side(1.339,1.003)===player.tail,id+' forward tip');
+      assert.ok(side(1.395,.932)===paint,id+' quarter panel below the tip');
+      assert.ok(side(1.533,1.048)===paint,id+' top of lamp');
+      for(const [height,inside,outside] of [[1.30,1.36,1.44],[1.20,1.44,1.52],[1.10,1.52,1.57]]){
+        assert.equal(side(inside,height)?.roughness,.19,id+' exposed backlight at '+height);
+        assert.equal(side(outside,height),undefined,id+' backlight protrudes at '+height);
+      }
+      const rear=(x,y)=>{
+        ray.set(new T.Vector3(sign*x,y,-3),new T.Vector3(0,0,1));
+        return ray.intersectObject(shell.children[0])[0];
+      };
+      // Measure the painted hatch clear of the wiper, badge and release.
+      const depths=[1.03,.93,.76,.65].map(y=>-rear(.2,y).point.z);
+      assert.ok(depths[0]<1.615&&depths[0]<depths[1]&&depths[1]<depths[2],id+' hatch rake '+depths);
+      assert.ok(Math.abs(depths[2]-depths[3])<.015,id+' upright lower panel');
+      const upper=rear(.6,.726),lower=rear(.6,.628);
+      assert.ok(lower.point.z<upper.point.z,id+' bumper returns under lens');
+      assert.ok(upper.face.normal.dot(lower.face.normal)>.99999,id+' no step under lens');
+    }
+  }
+});
+
+test('Swift keeps the centre stop on the hatch header and the side glass uninterrupted',()=>{
+  const ray=new T.Raycaster();
+  for(const id of swiftModels){
+    const {shell}=models[id];
+    shell.updateMatrixWorld(true);
+    const hit=(origin,direction)=>{
+      ray.set(new T.Vector3(...origin),new T.Vector3(...direction));
+      return ray.intersectObject(shell,true)[0].object.material;
+    };
+    assert.ok(shell.stopLamp);
+    for(const x of [-.12,0,.12]){
+      assert.equal(hit([x,1.412,-3],[0,0,1]),shell.stopLamp,id+' visible below wing');
+      assert.equal(hit([x,1.35,-3],[0,0,1]).roughness,.19,id+' rear glass');
+    }
+    for(const side of [-1,1]){
+      for(const z of [-.75,-.31,0,.28]){
+        assert.equal(hit([side*2,1.21,z],[-side,0,0]).roughness,.19,id+' glass at '+z);
+      }
+    }
+    assert.equal(shell.children[0].material.map,null,id+' plain paint');
+    assert.equal(shell.userData.headlamps.head.map,null,id+' single colour lamps');
   }
 });
 

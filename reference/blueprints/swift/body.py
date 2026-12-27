@@ -11,7 +11,7 @@ import json
 ROOT = Path(__file__).resolve().parent.parent
 AXLE = 1195
 INNER = 438  # inside face of front wheel housing, including steering clearance
-INLAYS = {'chrome', 'grilleSide', 'accent'}
+INLAYS = {'stop', 'chrome', 'grilleSide', 'accent'}
 
 
 def mix(a, b, t):
@@ -106,20 +106,23 @@ class Shell:
 # crosses the centreline. The outer corners also bound the A and C pillars.
 COWL = [(0,1001,1100),(380,998,1060),(596,988,978),(730,985,884)]
 HEADER = [(0,1414,479),(362,1411,439),(502,1402,392),(565,1396,359)]
-REAR_HEADER = [(0,1398,-1310),(360,1395,-1286),(498,1383,-1254),(550,1368,-1229)]
-BACKLIGHT = [(0,1046,-1632),(360,1046,-1610),(560,1046,-1564),(644,1046,-1505)]
+REAR_HEADER = [(0,1398,-1351),(360,1395,-1328),(498,1383,-1300),(555,1360,-1263)]
+BACKLIGHT = [(0,1055,-1581.021),(497,1055,-1560.313),(628.069,1055,-1513.394),(648,1065,-1459)]
 # One wraparound side pane. The last two short columns round the rear corners.
 TOP = [(605,1396,298),(599,1414,95),(595,1419,-308),(587,1409,-777),
-       (582,1391,-947),(581,1375,-1006),(601,1350,-1026)]
+       (576.055,1391,-947),(579.823,1375,-1006),(605.931,1350,-1026)]
 MID = [(691,1214,564),(692,1229,108),(685,1236,-305),(674,1234,-787),
-       (668,1233,-957),(665,1228,-994),(663,1224,-1010)]
+       (668,1233,-957),(665,1228,-994),(659.622,1224,-1010)]
 BASE = [(745,980,802),(747,1003,108),(750,1017,-300),(742,1034,-789),
-        (732,1040,-940),(726,1055,-974),(713,1098,-987)]
+        (739.015,1038.171,-940),(731.7,1055,-974),(713.343,1098,-987)]
 # Outer roof edge above the door seals, then turn down towards the tail lamps.
 BROW = [(577,1440,272),(570,1457,88),(567,1464,-310),(558,1454,-778),
-        (552,1441,-966),(547,1422,-1160)]
-C_SIDE = [BROW[-1],(582,1380,-1220),(676,1196,-1391),(696,1046,-1492)]
-SILL_END = (733,1040,-1250)
+        (552,1441,-966),(547,1422,-1193)]
+# The C pillar ends at the lamp crown. Its return to the rear glass is
+# one plane through both end corners and the intermediate glass station.
+C_SIDE = [BROW[-1],(593.097,1378,-1230.23),(670.044,1196,-1341.848),(702.102,1044.468,-1449.997)]
+TAIL_CROWN = (719.192,1038.207,-1365.782)
+SILL_END = (733.823,1046.915,-1266.902)
 
 
 def cabin(m):
@@ -137,12 +140,12 @@ def cabin(m):
     m.face('frame', C_SIDE[1],TOP[-1],MID[-1],C_SIDE[2])
     m.face('frame', MID[-1],BASE[-1],SILL_END,C_SIDE[2])
     m.face('frame', BASE[-1],BASE[-2],BASE[-3],SILL_END)
-    m.face('frame', C_SIDE[2],SILL_END,C_SIDE[-1])
+    m.face('frame', C_SIDE[2],SILL_END,TAIL_CROWN,C_SIDE[-1])
     # The crown is broad and nearly level. Do not extrapolate the side glass
     # slope through the steel roof, which would pinch the whole turret.
     rows = []
     for edge,(z,y,drop) in zip(BROW, [(362,1470,4),(125,1496,7),(-310,1510,9),
-                                      (-805,1502,9),(-1012,1491,11),(-1242,1464,9)]):
+                                      (-805,1502,9),(-1012,1491,11),(-1294,1464,9)]):
         rows.append([(0,y,z),(418,y-drop,.6*z+.4*edge[2]),edge])
     m.rows('roof', *rows)
     for rim,row in [(HEADER,rows[0]),(REAR_HEADER,rows[-1])]:
@@ -151,11 +154,11 @@ def cabin(m):
         m.face('roof',rim[2],rim[3],row[2],row[1])
     m.roof_end = rows[-1]
     m.face('roof', HEADER[-1],TOP[0],BROW[0])
-    glass_mid = [(0,1231,-1498),(360,1229,-1473),(542,1220,-1421),(626,1206,-1396)]
+    glass_mid = [(0,1231,-1468),(423,1229,-1441),(566,1220,-1408),(617,1206,-1358.924)]
     m.rows('glass', REAR_HEADER,glass_mid,BACKLIGHT)
     m.strip('roof', [BROW[-1], *C_SIDE[1:]], [REAR_HEADER[-1],REAR_HEADER[-1],glass_mid[-1],BACKLIGHT[-1]])
     m.side_glass = [BASE[0],MID[0],*TOP,MID[-1],*reversed(BASE[1:])]
-    m.roofline = [BASE[0],MID[0],TOP[0],*BROW,*C_SIDE[1:],SILL_END,*reversed(BASE[1:-2])]
+    m.roofline = [BASE[0],MID[0],TOP[0],*BROW,*C_SIDE[1:],TAIL_CROWN,SILL_END,*reversed(BASE[1:-2])]
 
 
 def arch(m, sign):
@@ -177,21 +180,17 @@ def arch(m, sign):
                       round(319+398*sin(t),2),round(sign*(AXLE-398*cos(t)),2)))
     lip[6] = (845,673,sign*AXLE)
     lip = [(817,m.sill,sign*841),*lip,(edge+5,m.sill,sign*1549)]
-    # The unlit inner wall needs only four chords. Keep the rim out of
-    # the envelope of a turned tyre, including the widest optional size.
-    inner = [(INNER,m.sill,lip[0][2])]
-    for i in range(5):
-        t = pi*i/4
-        inner.append((INNER,319+387*sin(t),sign*(AXLE-354*cos(t))))
-    inner.append((INNER,m.sill,lip[-1][2]))
-    for i in range(4):
-        p,q = inner[i+1:i+3]
-        a,b,c,d = lip[3*i+1:3*i+5]
-        m.face('trim',p,a,b)
-        m.face('trim',p,b,c,q)
-        m.face('trim',q,c,d)
-    m.strip('trim',lip[:2],inner[:2])
-    m.face('trim', *inner)
+    # Square off the hidden well at the original crown height. The outer
+    # lip keeps its twelve spans and the tyres gain clearance at full lock.
+    inner = [(INNER,y,z) for z,y in [(lip[0][2],m.sill),(lip[0][2],706),
+                                     (lip[-1][2],706),(lip[-1][2],m.sill)]]
+    for i in range(7):
+        m.face('trim',inner[1],lip[i],lip[i+1])
+        if i or not (m.sport and sign==1):
+            m.face('trim',inner[2],lip[-1-i],lip[-2-i])
+    m.face('trim',inner[1],inner[2],lip[7])
+    m.face('trim',inner[0],lip[0],inner[1])
+    m.face('trim',*inner)
     m.strip('paint',lip[1:-1],flare)
     foot = (edge+5-(lip[-2][0]-edge),m.sill,sign*1593)
     if m.sport and sign==1:
@@ -200,12 +199,13 @@ def arch(m, sign):
         t = (232-m.sill)/(319-m.sill)
         return_edge = mix(lip[-1],lip[-2],t)
         m.chin = mix(foot,flare[-1],t)
-        m.face('trim',lip[-1],return_edge,inner[-2],inner[-1])
+        m.face('trim',lip[-1],return_edge,inner[-2])
+        m.face('trim',lip[-1],inner[-2],inner[-1])
         m.face('trim',return_edge,lip[-2],inner[-2])
         m.face('paint',return_edge,lip[-2],flare[-1],m.chin)
         m.face('trim',lip[-1],return_edge,m.chin,foot)
     else:
-        m.strip('trim',lip[-2:],inner[-2:])
+        m.face('trim',lip[-1],inner[-2],inner[-1])
         m.face('paint',lip[-1],lip[-2],flare[-1],foot)
     return lip,flare,foot
 
@@ -226,21 +226,24 @@ def skirt(m, sign, lip, flare):
 # towards the fuel door above, rather than continuing down into the arch.
 FRONT = [(808.4,877,797),(816,869,996),(814,840,1195),(807,783,1378),
          (798,701,1510),(783,627,1593)]
-REAR = [(801.2,949,-797),(800.4,957,-987),(797,966,-1195),(801,945,-1291),
-        (799,873,-1510),(789,742,-1571)]
+REAR = [(801.2,949,-797),(800.4,957,-987),(795.432,964.772,-1195),(780.795,950.256,-1310.744),
+        (774.067,923,-1508),(774.307,742,-1583.345)]
 HEAD = [
     [(453,569,1827),(560,576,1790),(650,589,1746),(690,603,1710)],
-    [(476,641,1797),(606,647,1726),(710,661,1652)],
-    [(499,708,1727),(626,718,1665),(725,726,1575)],
+    [(476,641,1797),(606,647,1736),(710,661,1652)],
+    [(499,708,1727),(626,718,1677),(725,726,1575)],
     [(542,782,1639),(642,787,1575),(728,790,1486)],
-    [(595,820,1543),(640,827,1496),(685,835,1451),(707,833,1432)]
+    [(591,828,1543),(640,842,1496),(685,848,1451),(710,839,1422)]
 ]
-TAIL = [
-    [(482,742,-1688),(612,742,-1665),(721,742,-1634),REAR[-1]],
-    [(542,873,-1662),(693,873,-1618),REAR[-2]],
-    [(571,928,-1644),(728,928,-1573),(790,928,-1442)],
-    [(611,996,-1599),(699,996,-1551),(754,996,-1443),(760,992,-1341)]
-]
+# The two trims use the same lens. All edges are shared with the hatch,
+# bumper and quarter panel. Decimal coordinates preserve plane intersections
+# after export. Measurement accuracy is limited by the photos and drawings.
+TAIL_BASE = [(496.723,742,-1686.718),(735.307,742,-1628.052),REAR[-1]]
+TAIL_INNER = [(552.984,873,-1655),(589.943,928,-1638.403),
+              (616.117,988.358,-1583.992),(676.769,1031.78,-1519.068)]
+TAIL_BROW = (740.367,1016.368,-1322.531)
+TAIL_RETURN = (774,941.097,-1429.922)
+TAIL_FLANK = (780.573,829.998,-1539.397)
 
 
 def quarter(m, flare, waist, post):
@@ -254,8 +257,14 @@ def quarter(m, flare, waist, post):
     m.face('paint',waist[1],*flare[4:6],waist[2])
     m.face('paint',waist[2],*flare[5:7])
     m.face('paint',waist[2],*flare[6:8],waist[3])
-    m.face('paint',waist[3],*flare[7:9],waist[4])
-    m.face('paint',waist[4],*flare[8:10],waist[5])
+    if waist is REAR:
+        m.face('paint',waist[3],flare[7],TAIL_RETURN)
+        m.face('paint',TAIL_RETURN,flare[7],flare[8],waist[4])
+        m.face('paint',waist[4],flare[8],TAIL_FLANK)
+        m.face('paint',TAIL_FLANK,flare[8],flare[9],waist[5])
+    else:
+        m.face('paint',waist[3],*flare[7:9],waist[4])
+        m.face('paint',waist[4],*flare[8:10],waist[5])
     m.face('paint',waist[5],*flare[9:11],post[-2])
     for a,b in zip(post[2:-2],post[3:-1]):
         m.face('paint',a,b,flare[10])
@@ -275,19 +284,17 @@ def handle(m, p, q, upper, lower, z0, z1):
     def attach(z,dy,tip):
         nx,ny,_ = normal(p,q,tip)
         return shift(base(z),-dy*ny/nx,dy)
-    a,b = [attach(z,11,upper) for z in (z0,z1)]
-    c,d = [attach(z,-11,lower) for z in (z0,z1)]
-    for edge,start,end in [(upper,a,b),(lower,c,d)]:
-        m.face('paint',p,start,edge)
-        m.face('paint',start,end,edge)
-        m.face('paint',end,q,edge)
-    m.face('paint',p,a,c)
-    m.face('paint',q,b,d)
-    e,f = [shift(base(z),21,-1) for z in (z0-16,z1+16)]
-    m.face('paint',a,e,c)
-    m.face('paint',b,f,d)
-    m.face('paint',a,b,f,e)
-    m.face('paint',c,d,f,e)
+    # A tapered pull only needs one raised ridge. Its dark underside
+    # gives a readable shadow without a second, hidden mounting surface.
+    a,b = [base(z) for z in (z0,z1)]
+    c,d = attach((z0+z1)/2,17,upper),attach((z0+z1)/2,-17,lower)
+    for edge,mid in [(upper,c),(lower,d)]:
+        m.face('paint',p,a,mid,edge)
+        m.face('paint',mid,b,q,edge)
+    e = shift(base((z0+z1)/2),27,-1)
+    for tag,mid in [('paint',c),('trim',d)]:
+        m.face(tag,a,e,mid)
+        m.face(tag,e,b,mid)
 
 
 def sides(m):
@@ -297,7 +304,7 @@ def sides(m):
     m.strip('trim' if m.sport else 'paint',fs[:3],rs[:3])
     m.strip('paint',fs[2:],rs[2:])
     fp = [fo[-1],(802,421,1593),(798,540,1593),FRONT[-1]]
-    rp = [ro[-1],(797,421,-1593),(799,545,-1593),(796,621,-1588),(794,642,-1584),REAR[-1]]
+    rp = [ro[-1],(797,421,-1593),(799,545,-1593),(796,621,-1588),REAR[-1]]
     fd = quarter(m,fo,FRONT,fp)
     rd = quarter(m,ro,REAR,rp)
     m.strip('paint',fd[:3],rd[:3])
@@ -315,8 +322,8 @@ def sides(m):
     m.face('paint', BASE[2],BASE[3],REAR[0])
     m.face('paint', REAR[0],BASE[3],BASE[4])
     m.face('paint', REAR[1],BASE[4],SILL_END,REAR[2])
-    m.face('paint', REAR[2],SILL_END,TAIL[3][-1],REAR[3])
-    m.face('paint', SILL_END,C_SIDE[-1],TAIL[3][-2],TAIL[3][-1])
+    m.face('paint', REAR[2],SILL_END,TAIL_BROW,REAR[3])
+    m.face('paint', SILL_END,TAIL_CROWN,TAIL_BROW)
     m.face('paint', BASE[0],COWL[-1],FRONT[1],FRONT[0])
     # The floor stops short of each tyre. Bridge only between the inner liners.
     for sign,lip,sk,foot in [(1,f,fs,ff),(-1,r,rs,rf)]:
@@ -373,21 +380,49 @@ def bonnet(m):
     return upper,shoulder
 
 
+def transverse_slope(p,q):
+    return (q[2]-p[2])/(q[0]-p[0])
+
+
 def hatch(m):
-    lens(m,'tail',TAIL)
-    m.face('tail', TAIL[2][-1],REAR[3],REAR[4])
-    m.face('tail', TAIL[2][-1],TAIL[3][-1],REAR[3])
-    m.face('tail', TAIL[3][0],TAIL[3][1],C_SIDE[-1],BACKLIGHT[-1])
-    m.face('tail', TAIL[3][1],TAIL[3][2],C_SIDE[-1])
-    # Shallow crown across the tailgate, kicked out above the bumper shut.
-    rows = [[(0,742,-1726),(355,742,-1709),TAIL[0][0]],
-            [(0,873,-1718),(355,873,-1701),TAIL[1][0]],
-            [(0,928,-1701),(355,928,-1684),TAIL[2][0]],
-            [(0,996,-1664),(355,996,-1647),TAIL[3][0]]]
-    m.rows('paint',*rows)
-    m.strip('paint',rows[-1],BACKLIGHT[:3])
-    m.face('paint',TAIL[-1][0],BACKLIGHT[2],BACKLIGHT[-1])
-    return [*rows[0],*TAIL[0][1:]]
+    # Six planar facets, from the broad rear panel to the short side tip.
+    # Two internal vertices support all folds around the rear corner.
+    base,heel,outer = TAIL_BASE
+    lower,upper,knee,crest = TAIL_INNER
+    tip,corner = REAR[3:5]
+    root = (703.655,843.331,-1622.001)
+    ridge = (749.773,956.278,-1521.946)
+    m.face('tail',base,heel,root,lower)
+    m.face('tail',root,upper,lower)
+    m.face('tail',heel,outer,TAIL_FLANK,root)
+    m.face('tail',root,TAIL_FLANK,corner,ridge)
+    m.face('tail',upper,root,ridge,knee)
+    m.face('tail',knee,ridge,crest)
+    m.face('tail',crest,ridge,C_SIDE[-1])
+    m.face('tail',C_SIDE[-1],ridge,TAIL_CROWN)
+    m.face('tail',ridge,corner,TAIL_RETURN,TAIL_CROWN)
+    m.face('tail',TAIL_CROWN,TAIL_RETURN,TAIL_BROW)
+    m.face('tail',TAIL_BROW,TAIL_RETURN,tip)
+    # Match the rear lens plane below the shoulder, then crease up to the
+    # glass. Constant transverse slopes keep both halves of each panel flat.
+    flat = transverse_slope(BACKLIGHT[0],BACKLIGHT[1])
+    bevel = transverse_slope(base,heel)
+    def hatch_row(end,x):
+        _,y,z = end
+        joint = z + bevel*(x-end[0])
+        return [(0,y,joint-flat*x),(x,y,joint),end]
+    bottom = hatch_row(base,439)
+    belt = hatch_row(upper,497)
+    m.strip('paint',bottom[:2],belt[:2])
+    m.face('paint',bottom[1],base,lower)
+    m.face('paint',bottom[1],lower,upper,belt[1])
+    m.strip('paint',belt[:2],BACKLIGHT[:2])
+    # Three planar returns from the bottom of the glass to the lamp.
+    m.face('paint',belt[1],upper,knee,BACKLIGHT[1])
+    m.face('paint',BACKLIGHT[1],BACKLIGHT[2],crest,knee)
+    m.face('paint',BACKLIGHT[2],BACKLIGHT[3],C_SIDE[-1],crest)
+    m.hatch_belt = belt[0]
+    return [*bottom[:2],*TAIL_BASE]
 
 
 def surround(m, tag, quad, circle, **kw):
@@ -457,11 +492,11 @@ def front_bumper(m, post, upper, shoulder):
                 (763,515,1685),post[3]]
     else:
         floor = [(0,215,1913),(287,214,1905),(376,213,1889),(457,212,1866),
-                 (493,211,1850),(672,207,1767),(754,201,1691),post[0]]
+                 (514,211,1844),(672,207,1767),(754,201,1691),post[0]]
         low = [(0,266,1931),(293,266,1919),(343,271,1911),(450,271,1884),
-               (490,270,1871),(683,274,1784),(760,276,1705),post[1]]
+               (519,280,1859),(678,280,1787),(760,276,1705),post[1]]
         high = [(0,405,1938),(300,405,1928),(381,405,1917),(455,405,1898),
-                (504,397,1884),(690,397,1795),(762,419,1708),post[2]]
+                (527,390,1876),(678,390,1801),(762,419,1708),post[2]]
         belt = [(0,476,1931),(305,476,1922),(450,476,1878),(679,495,1793),
                 (765,520,1688),post[3]]
     for row in (high,top):
@@ -478,7 +513,7 @@ def front_bumper(m, post, upper, shoulder):
     m.strip('trim',floor[lip:],low[lip:])
     # Break the lower aperture into two planes with a real recessed back wall.
     opening = [*low[:3],*reversed(high[:3])]
-    recess(m,'paint',opening,32 if m.sport else 24)
+    recess(m,'paint',opening,47 if m.sport else 24)
     if not m.sport:
         for y,width in [(307,329),(352,341)]:
             m.face('grilleSide',(0,y,1922),(width,y,1903),(width,y+9,1903),(0,y+9,1922))
@@ -501,31 +536,52 @@ def exhaust(m, window, tip):
     z = -tip['depth']
     ring = lambda radius,offset: octagon(x,y,radius,lambda u,v:z+offset)
     socket = octagon(x,y,r+12,lambda u,v:z+24+.12*u)
-    root,lip,bore,end = ring(r,65),ring(r,0),ring(r-6,4),ring(r-6,101)
+    root,lip,bore = ring(r,57),ring(r,0),ring(r-7,5)
     surround(m,'grille' if m.sport else 'paint',window,socket,sides=side)
     m.band('trim',socket,root,sides=side)
     m.band('metal',root,lip,sides=side)
     m.band('metal',lip,bore,sides=side)
-    m.band('grille',bore,end,sides=side)
-    m.face('grille',*end,sides=side)
+    # A recessed dark cone replaces the unseen second tube and end cap.
+    for a,b in zip(bore,bore[1:]+bore[:1]):
+        m.face('grille',a,b,(x,y,z+108),sides=side)
 
 
 def rear_bumper(m, post, top):
     # Cut the plate well into the bumper below a pair of tailgate folds.
     # Top and bottom stations are independent: the valance tucks in under it.
     z = m.tail
-    shut = [(0,642,-1710),(313,642,-1701),(448,642,-1680),
-            (605,642,-1660),(748,644,-1632) if m.sport else (739,642,-1623),post[-2]]
-    ledge = [(0,621,z+10),(244,621,z+13),(472,621,z+24),
-             (612,619,z+52),(704,627,z+106) if m.sport else (704,633,z+103),post[-3]]
-    high = [(0,554,z),(207,554,z+3),(480,554,z+17),
-            (621,554,z+45),(706,554,z+100),post[3]]
+    # The hatch tucks under the handle. Outboard of it the bumper rises
+    # all the way to the base of the lens without a horizontal step.
+    center = transverse_slope(top[0],top[1])
+    bevel = transverse_slope(top[2],top[3])
+    shut = [(0,642,-1711),(441,642,-1711+441*center)]
+    high = [(0,554,z),(207,554,z+207*center),(480,554,z+480*center),
+            (621,554,z+480*center+141*bevel),(706,554,z+100),post[3]]
+    # Intersect the outer corner panel with the belt just under the lights.
+    edge,_,depth = post[-2]
+    nx,_,nz = normal(post[-2],high[4],high[5])
+    corner = -nx/nz
+    start = z+40
+    x = (depth-edge*corner-start+472*bevel)/(bevel-corner)
+    ledge = [(0,621,start-472*center),(472,621,start),
+             (x,621,start+(x-472)*bevel),post[-2]]
     low = [(0,337,z+5),(209,337,z+8),(492,337,z+21),
            (600,337,z+47),(708,337,z+104),post[1]]
-    h = 173 if m.sport else 197
+    h = 173 if m.sport else 215
     bottom = [(0,h,z+59),(223,h,z+63),(507,h+2,z+76),
-              (653,h+10,z+104),(729,h+15,z+136),post[0]]
-    m.rows('paint',top,shut,ledge,high)
+              (628,h+15,z+104),(729,h+23,z+136),post[0]]
+    m.strip('paint',top[:2],shut)
+    m.face('paint',top[1],top[2],shut[1])
+    m.strip('paint',shut,ledge[:2])
+    m.face('paint',shut[1],top[2],ledge[1])
+    m.face('paint',top[2],top[3],ledge[2],ledge[1])
+    m.face('paint',top[3],top[4],ledge[3])
+    m.face('paint',top[3],ledge[3],ledge[2])
+    m.face('paint',ledge[0],ledge[1],high[1],high[0])
+    m.face('paint',ledge[1],high[2],high[1])
+    m.face('paint',ledge[1],ledge[2],high[3],high[2])
+    m.face('paint',ledge[2],high[4],high[3])
+    m.strip('paint',ledge[2:],high[4:])
     m.strip('paint',high[1:-1],low[1:-1])
     m.face('paint',high[-2],post[3],post[2],low[-2])
     m.face('paint',low[-2],post[2],post[1])
@@ -551,8 +607,8 @@ def rear_bumper(m, post, top):
 def mirrors(m):
     # The short stalk sits on the front corner of the door. Roll the outside
     # of the painted housing towards the rear-facing, single-colour glass.
-    back = [(772,1006,527),(936,1006,481),(958,1021,475),(951,1091,477),
-            (918,1116,486),(813,1115,516),(780,1091,525)]
+    back = [(772,1006,527),(933,1006,481),(967,1030,475),(956,1091,477),
+            (913,1125,486),(813,1115,516),(780,1091,525)]
     cap = [(766,1001,590),(919,1006,564),(943,1030,551),(929,1082,553),
            (901,1105,570),(819,1107,592),(785,1076,594)]
     m.face('mirror',*back)
@@ -572,21 +628,19 @@ def spoiler(m):
     # spoiler has its own underside; the full roof remains when removed.
     span = []
     for p,q,top,tip,lip in zip(m.roof_end,[REAR_HEADER[i] for i in (0,1,3)],
-                               [(0,1492,-1288),(418,1480,-1266),(549,1457,-1226)],
-                               [(0,1500,-1440),(418,1488,-1410),(546,1468,-1346)],
-                               [(0,1475,-1447),(418,1459,-1419),(549,1431,-1367)]):
+                               [(0,1480,-1330),(418,1471,-1306),(549,1443,-1250)],
+                               [(0,1490,-1446),(418,1473,-1398),(546,1453,-1345)],
+                               [(0,1469,-1448),(418,1451,-1406),(549,1431,-1351)]):
         span.append([shift(p,dy=.2),top,tip,lip,shift(q,dy=.2)])
     a,b,c = span
-    m.strip('wing',a,b)
+    # Keep daylight below the central blade so the stop lamp on the
+    # tailgate header remains visible with or without the spoiler.
+    m.band('wing',a[:-1],b[:-1])
     m.strip('wing',b[:-1],c[:-1])
     k = shift(REAR_HEADER[2],dy=.2)
-    m.face('wing',b[-2],b[-1],k)
-    m.face('wing',b[-2],k,c[-1],c[-2])
-    # Follow the same triangulation as the rear header on the underside.
-    p,q,r = [[s[0],s[-1]] for s in span]
-    m.strip('wing',p,q)
-    m.face('wing',q[0],q[1],k)
-    m.face('wing',q[0],k,r[1],r[0])
+    m.face('wing',b[3],c[3],c[4],k)
+    m.face('wing',b[3],k,b[0])
+    m.face('wing',b[0],k,c[4],c[0])
     m.face('wing',*span[-1])
 
 
@@ -596,7 +650,9 @@ def insignia(m, front):
     def point(u,v):
         if front:
             return (u*56,641+v*51,1861-v*16)
-        return (-u*42,943+v*38,-1704+v*14)
+        height = 943+v*38
+        t = (height-m.hatch_belt[1])/(BACKLIGHT[0][1]-m.hatch_belt[1])
+        return (-u*42,height,mix(m.hatch_belt,BACKLIGHT[0],t)[2]-6)
     arc = [(-.93,.36),(.085,1),(.975,.31),(.47,.135),(-.32,.57)]
     a,b,c,d,e = [point(x,y) for x,y in arc]
     f,g,h,i,j = [point(-x,-y) for x,y in arc]
@@ -624,10 +680,20 @@ def plate(m):
     m.face('accent',b,a,k,d)
     m.face('accent',b,d,reflect(d),reflect(b),sides=(1,))
     # Tailgate release between the rear lamps, above the bumper recess.
-    m.face('accent',(-66,679,-1720),(66,679,-1720),(77,701,-1724),(-77,701,-1724),sides=(1,))
+    m.face('accent',(-66,679,-1718),(66,679,-1718),(77,701,-1720),(-77,701,-1720),sides=(1,))
 
 
 def details(m):
+    # Tapered roof aerial seated on the last full-width crown station.
+    a,b,c,d = (0,1491,-1012),(12,1491,-1041),(-12,1491,-1041),(0,1715,-1156)
+    for face in [(a,b,c),(a,b,d),(b,c,d),(c,a,d)]:
+        m.face('trim',*face,sides=(1,))
+    # Rear wiper below the glass centreline.
+    m.face('accent',(-42,1083,-1565.07),(327,1090,-1546.75),(327,1110,-1532.67),(-42,1108,-1548.81),sides=(1,))
+    m.face('accent',(-42,1083,-1565.07),(5,1083,-1566.81),(5,1060,-1581.6),(-42,1060,-1580.02),sides=(1,))
+    # The brake strip is on the hatch header, above the glass, not on
+    # the rear pane or the removable Sport wing.
+    m.face('stop',(-148,1398,-1354),(148,1398,-1354),(144,1426,-1331),(-144,1426,-1331),sides=(1,))
     mirrors(m)
     insignia(m,True)
     insignia(m,False)

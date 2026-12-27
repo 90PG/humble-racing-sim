@@ -315,6 +315,12 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(mesh,'tail',taillights);
       if(mesh.accent)carMeshPart(mesh,'accent',grille);
       if(shape.ndSlots)fitNDParts(parent,shape);
+      if(mesh.stop){
+        parent.stopLamp=tail.clone();
+        parent.stopLamp.color.setHex(0x86131d);
+        parent.stopLamp.emissiveIntensity=0;
+        carFacets(parent,carMeshPart(mesh,'stop'),parent.stopLamp).castShadow=false;
+      }
       if(mesh.headCover){
         const clear=new T.MeshStandardMaterial({color:0x9caebe,roughness:.16,metalness:.34,transparent:true,opacity:.22,depthWrite:false});
         const cover=carFacets(parent,carMeshPart(mesh,'headCover'),clear);
