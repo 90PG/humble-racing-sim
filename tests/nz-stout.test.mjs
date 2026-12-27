@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+
+const read=path=>readFileSync(new URL('../src/'+path,import.meta.url));
+const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
+const {marks,shops,build}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
+  read('js/world/062-wellington-landmarks.js')+
+  ';return {marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
+const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
+const names=['Wellington District Court','The Old Bailey','Public Trust Building'];
+const sites=shops.filter(s=>names.includes(s.n));
+const root=new T.Group();
+build({root,shops:sites,terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
+root.updateMatrixWorld(true);
+
+test('Stout and Ballance buildings have distinct replacements and the surveyed skyline',()=>{
+  assert.equal(sites.length,3);
+  for(const site of sites){
+    for(const [x,z] of site.blocks){
+      assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
+      assert.equal([...shops,...marks].filter(m=>m.blocks?.some(([a,b])=>a===x&&b===z)).length,1);
+    }
+    const geometry=root.getObjectByName(site.n).geometry;
+    geometry.computeBoundingBox();
+    assert.ok(Math.abs(geometry.boundingBox.max.y-[35.8,54,32.39][names.indexOf(site.n)])<.25);
+    for(const attr of Object.values(geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
+  }
+});
+
+test('corner steps, portico and pub awnings clear the mapped carriageways',()=>{
+  const edges=[];
+  for(const road of map.roads){
+    const p=road.at(-1);
+    for(let i=4;i<p.length;i+=4){
+      const x=p[i-4],z=p[i-3],dx=p[i]-x,dz=p[i+1]-z;
+      if(Math.abs(x)>130||Math.abs(z+650)>140||!(dx||dz))continue;
+      edges.push({x,z,dx,dz,r:road[2]/2});
+    }
+  }
+  assert.ok(edges.length>0);
+  for(const name of names){
+    const mesh=root.getObjectByName(name),pos=mesh.geometry.attributes.position;
+    let clearance=Infinity;
+    for(let i=0;i<pos.count;i++){
+      if(pos.getY(i)>5)continue;
+      const point=new T.Vector3().fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+      for(const {x,z,dx,dz,r} of edges){
+        const a=point.x-x,b=point.z-z;
+        const t=Math.max(0,Math.min(1,(a*dx+b*dz)/(dx*dx+dz*dz)));
+        clearance=Math.min(clearance,Math.hypot(a-t*dx,b-t*dz)-r);
+      }
+    }
+    assert.ok(Number.isFinite(clearance)&&clearance>0,name+' clearance '+clearance);
+  }
+});

@@ -8717,6 +8717,25 @@ function wellingtonPetherick(add,box){
   for(let i=-10;i<=10;i++)box(i,39.25,11.5,.05,.55,.05,trim);
 }
 
+// Local +Z points out to the pavement. Keep the curved heads and sills in
+// the same merged mesh as the building, including on the round corner bays.
+function stoutFront(add,angle,x,z,reverse=false){
+  const m=new T.Matrix4().makeRotationY(angle).setPosition(x,0,z);
+  if(reverse)m.scale(new T.Vector3(-1,1,1));
+  const part=(g,c,u,y,v)=>add(g.translate(u,y,v).applyMatrix4(m),c);
+  const slab=(u,y,v,w,h,d,c)=>part(new T.BoxGeometry(w,h,d),c,u,y,v);
+  function arch(u,y,v,r,base,trim,glass){
+    slab(u,(base+y)/2,v,2*r,y-base,.14,glass);
+    part(new T.CircleGeometry(r,12,0,Math.PI),glass,u,y,v+.07);
+    part(new T.RingGeometry(r,r+.18,12,1,0,Math.PI),trim,u,y,v+.11);
+    slab(u,y,v+.1,2*r,.11,.1,0x172928);
+    slab(u,(base+y)/2,v+.11,.064,y-base,.06,0x50605c);
+    slab(u,y+r+.06,v+.13,.28,.39,.24,trim);
+    slab(u,base,v,2*r+.34,.16,.36,trim);
+  }
+  return {part,slab,arch};
+}
+
 // Public Trust, 131–135 Lambton Quay. The two street wings meet at the rotunda.
 function wellingtonPublicTrust(add,box){
   const stone=0xd6bd97,light=0xead7b6,brick=0x994c39,glass=0x293337,copper=0x609587;
@@ -8724,10 +8743,7 @@ function wellingtonPublicTrust(add,box){
     add(new T.CylinderGeometry(r,r,h,40),c,0,y,0);
   }
   function facade(angle,x,z,reverse=false){
-    const m=new T.Matrix4().makeRotationY(angle).setPosition(x,0,z);
-    if(reverse)m.scale(new T.Vector3(-1,1,1));
-    const part=(g,c,u,y,v)=>add(g.translate(u,y,v).applyMatrix4(m),c);
-    const slab=(u,y,v,w,h,d,c)=>part(new T.BoxGeometry(w,h,d),c,u,y,v);
+    const {part,slab,arch}=stoutFront(add,angle,x,z,reverse);
     function window(x,y,z,w,h){
       slab(x,y,z,w+.38,h+.34,.24,light);
       slab(x,y,z+.14,w,h,.12,glass);
@@ -8735,10 +8751,10 @@ function wellingtonPublicTrust(add,box){
       slab(x,y,z+.23,.09,h,.08,stone);
       slab(x,y-h/2-.12,z+.14,w+.54,.21,.45,stone);
     }
-    return {part,slab,window};
+    return {part,slab,window,arch};
   }
-  for(const [angle,length,n] of [[-1.43,22,7],[.64,35,11]]){
-    const {slab,part,window}=facade(angle,0,0,angle<0);
+  for(const [angle,length,n] of [[-1.43,20,6],[.64,43.5,13]]){
+    const {slab,part,window,arch}=facade(angle,0,0,angle<0);
     slab(length/2,10.2,-1.04,length,22.4,12,stone);
     slab(length/2,11,4.96,length,10,.1,brick);
     slab(length/2,22,-1,length,.8,11.9,0x5c5552);
@@ -8747,42 +8763,197 @@ function wellingtonPublicTrust(add,box){
     const step=(length-3)/n;
     for(let i=0;i<n;i++){
       const x=3+(i+.5)*step;
-      for(const y of [3.4,8.5,13.1,17.7])window(x,y,5.12,1.38,2.66);
+      arch(x,4.22,5.09,.86,1.27,light,glass);
+      slab(x,.53,5,.78,.36,.15,0x50463c);
+      for(const y of [8.5,13.1,17.7])window(x,y,5.12,1.38,2.66);
+      if(i%2)part(new T.RingGeometry(1,1.21,10,1,0,Math.PI).scale(1,.53,1),light,x,10,5.38);
+      else for(const side of [-1,1])
+        part(new T.BoxGeometry(1.26,.17,.4).rotateZ(-side*.38),light,x+side*.56,10.23,5.3);
       slab(x-step/2,13.1,5.22,.41,14.2,.49,stone);
       for(const y of [6.4,15.1,19.8])slab(x-step/2,y,5.33,.71,.34,.64,light);
     }
-    for(const x of [3+step,length-step]){
+    for(const x of angle<0?[3+step]:[3+step*1.5,length-step*1.5]){
+      for(const side of [-1,1]){
+        const u=x+side*step;
+        slab(u,9,5.43,1.13,5.6,.75,stone);
+        for(const offset of [-.29,.29])
+          part(new T.CylinderGeometry(.235,.27,8.6,8),light,u+offset,16,5.84);
+        for(const y of [10.7,11.55,20.29,20.71])slab(u,y,5.63,1.51,.29,1.15,light);
+      }
       slab(x,20.9,5.27,step*2,.95,.65,stone);
       part(new T.TorusGeometry(step,.34,6,24,Math.PI),light,x,20.9,5.47);
       part(new T.CircleGeometry(step,24,0,Math.PI),stone,x,20.9,5.39);
       part(new T.CircleGeometry(.75,20),glass,x,21.82,5.46);
     }
   }
-  for(let i=0;i<16;i++)
-    add(new T.TorusGeometry(5.55,.064,5,20,Math.PI).scale(1,.74,1).rotateY(i*Math.PI/16),0x447264,0,25.54,0);
+  for(let i=0;i<10;i++)
+    add(new T.TorusGeometry(5.55,.064,5,20,Math.PI).scale(1,.74,1).rotateY(i*Math.PI/10),0x447264,0,25.54,0);
   drum(12.2,5.48,26.4,stone);
   drum(11,5.51,9.55,brick);
   for(const y of [.6,5.9,10.8,15.3,20.1,21,25.3])drum(y,5.93,.44,light);
-  for(let i=0;i<14;i++){
-    const a=i*Math.PI/7-.54;
-    const {window,slab,part}=facade(a,0,0);
-    for(const y of [8.45,13,17.65,23])window(0,y,5.5,1.39,2.58);
-    slab(1.2,13,5.45,.3,14,.36,light);
-    for(const y of [6.25,15.02,20.43])slab(1.2,y,5.49,.62,.35,.63,light);
+  drum(15.92,5.68,.77,stone);
+  drum(20.84,6.07,.24,stone);
+  for(let i=-3;i<=3;i++){
+    const a=i*Math.PI/6-.54;
+    const {window,slab,part,arch}=facade(a,0,0);
+    for(const y of [8.45,13,17.85,23])window(0,y,5.5,1.39,2.58);
+    for(const side of [-1,1]){
+      part(new T.CylinderGeometry(.15,.17,3.3,8),light,side*1.04,17.92,5.52);
+      for(const y of [7.7,8.5,9.3,12.2,13,13.8])
+        slab(side*.89,y,5.66,.43,.32,.33,light);
+    }
     if(i===0){
-      window(0,2.17,5.65,2.05,4.34);
-      part(new T.CircleGeometry(1.04,20,0,Math.PI),glass,0,4.34,5.86);
-      part(new T.TorusGeometry(1.15,.18,6,24,Math.PI),light,0,4.34,5.91);
-    }else window(0,3.15,5.48,1.12,2.45);
+      for(let k=0;k<6;k++)
+        part(new T.CylinderGeometry(2.06-k*.18,2.06-k*.18,.17,24),stone,0,.085+k*.17,5.23);
+      arch(0,4.18,5.94,1.08,.97,light,glass);
+      slab(0,3.61,6.07,2.32,.46,.29,light);
+      slab(0,2.19,6.05,.09,2.4,.12,0x745039);
+      for(const side of [-1,1]){
+        part(new T.CylinderGeometry(.22,.26,4.7,10),0x754334,side*1.32,2.95,5.79);
+        for(const y of [1,2,3,5.19])slab(side*1.32,y,5.79,.66,.33,.7,stone);
+      }
+      part(new T.TorusGeometry(1.58,.21,6,18,Math.PI).scale(1,.66,1),light,0,5.3,6.02);
+    }else arch(0,4.19,5.53,.84,1.25,light,glass);
   }
   add(new T.SphereGeometry(5.54,36,12,0,Math.PI*2,0,Math.PI/2).scale(1,.74,1),copper,0,25.54,0);
   drum(29.7,.57,1.14,copper);
   drum(31.27,.1,2.24,stone);
 }
 
+// Ballance Street runs along local -Z from the Stout Street corner.
+function wellingtonDistrictCourt(add,box){
+  const wall=0xe4e1d6,trim=0xfff5df,glass=0x223342,recess=0x17232c;
+  box(-12,15,-31,24,32,62,wall);
+  box(-12,33.4,-30,18,4.8,50,0xacaeaa);
+  // Rear wing on the shorter of the two court parcels.
+  box(-33.5,14.95,-51,19.1,32,10,wall);
+  box(-31,33.25,-51,13,4.6,7,0xacaeaa);
+  for(const y of [4,8.5,13,17.5,22,26.5,29.5]){
+    for(const z of [-46,-56])box(-33.5,y,z,16,1.56,.13,glass);
+    box(-43.05,y,-51,.14,1.56,7,glass);
+  }
+  // Recessed return behind the Stout Street cornice.
+  for(let i=0;i<7;i++){
+    const z=-1.82-i*3.3;
+    for(const y of [8.15,12.87,17.15,21.68,26.21])
+      box(-24.09,y,z,.24,2.62,1.44,glass);
+  }
+  for(const y of [5.82,10.78,15.65,30.26])box(-24.14,y,-12,.48,.23,24,trim);
+  box(-12,7,-8.5,24.32,16,17.32,0xd8d2c4);
+  for(const [angle,n] of [[0,5],[Math.PI/2,6]]){
+    const {slab,arch,part}=stoutFront(add,angle,0,0);
+    const length=angle?62:24, span=angle?20:16;
+    const center=angle?length/2:-length/2;
+    slab(center,29.43,0,length-.9,1.36,.13,glass);
+    for(const y of [28.52,30.26,31])slab(center,y,0,length+.65,.31,.84,trim);
+    for(let i=1;i<length/2;i++)slab(center-length/2+2*i,29.43,.09,.09,1.4,.13,wall);
+    const mid=angle?span/2:-span/2;
+    slab(mid,7.2,0,span,16.4,.45,wall);
+    for(const y of [1,5.82,10.78,15.23,15.65])
+      slab(mid,y,.21,span+.56,.23,.68,trim);
+    for(let i=0;i<span;i++)slab(mid-span/2+i+.5,14.96,.35,.29,.45,.51,trim);
+    for(let i=0;i<n;i++){
+      const u=(angle?1:-1)*(1.93+i*(span-2.8)/n),entry=i===3;
+      arch(u,4,.32,.87,entry?.08:1.26,trim,0x173239);
+      if(entry)for(const side of [-1,1]){
+        slab(u+side*1.15,2.56,.42,.31,5.1,.6,trim);
+        part(new T.BoxGeometry(1.75,.18,.83).rotateZ(-side*.4),trim,u+side*.78,5.42,.45);
+      }
+      for(const y of [8.15,12.87]){
+        slab(u,y,.26,1.72,3.23,.25,trim);
+        slab(u,y,.41,1.31,2.85,.1,glass);
+        slab(u,y+.23,.48,1.36,.09,.08,recess);
+        for(const dy of [-1.54,1.6])slab(u,y+dy,.4,1.97,.17,.41,trim);
+      }
+      part(new T.RingGeometry(1,1.21,12,1,0,Math.PI).scale(1,.54,1),trim,u,9.86,.53);
+    }
+    for(const y of [17.15,21.68,26.21]){
+      slab(mid,y,0,span,.16,.1,0x888d8c);
+      for(let i=0;i<4;i++)
+        slab((angle?1:-1)*(4.6+i*3.19),y,.05,1.71,2.64,.19,glass);
+    }
+  }
+  const {slab,part}=stoutFront(add,Math.PI/2,0,0);
+  // Deep shadow behind the portico, continuous ribbons under the gable.
+  slab(32,14,0,24,30,.2,recess);
+  for(const y of [5.46,10,14.54,19.08,23.62,28.16])
+    slab(32,y,.25,24.3,1.52,.94,wall);
+  for(const x of [20,28,36,44])part(new T.CylinderGeometry(.35,.35,30,10),trim,x,14,.68);
+  for(let i=0;i<12;i++)slab(28.6+i*1.32,16.72,.19,.13,22,.3,0x56616a);
+  const gable=new T.Shape();
+  gable.moveTo(27,28);gable.lineTo(32,31.8);gable.lineTo(37,28);
+  part(new T.ExtrudeGeometry(gable,{depth:.6,bevelEnabled:false}),trim,0,0,.5);
+  slab(32,5.24,.84,9,1.15,.41,trim);
+  for(let i=0;i<5;i++)
+    for(let j=i<3?0:3;j<5;j++)slab(46+j*3.3,26.21-i*4.53,0,1.74,2.68,.26,glass);
+  slab(53,3,.86,18.3,.4,2.6,wall);
+  slab(54,1.31,0,15,2.64,.2,glass);
+}
+
+// Legal House and The Old Bailey. The angled Lambton frontage cuts across
+// the rectangular Ballance Street grid, leaving a terrace at the tower foot.
+function wellingtonOldBailey(add,box){
+  const white=0xe6e6df,blue=0x294f84,frame=0xbacbd5,green=0x114338,night=0x172633;
+  function mass(points,y,h,color){
+    const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
+    add(new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2),color,0,y,0);
+  }
+  mass([[5,0],[5,20],[-25,20],[0,-5]],-1,11,white);
+  mass([[4,-2],[4,20],[-18,20]],10,37,white);
+  box(-2,49,11,9,4,13,white);
+  box(-6,52,14,7,4,8,0x9ba6ac);
+  for(const [angle,x,z,length] of [[Math.PI/2,4,-2,22],[-3*Math.PI/4,4,-2,31.11],[0,-18,20,22]]){
+    const {slab}=stoutFront(add,angle,x,z,angle===Math.PI/2);
+    const width=length-2;
+    slab(length/2,27.7,.07,width,32.6,.18,blue);
+    for(let i=0;i<=18;i++)slab(length/2,11.4+i*1.81,.2,width,.083,.15,frame);
+    const bays=Math.round(width/1.74);
+    for(let i=0;i<=bays;i++)slab(1+width*i/bays,27.7,.21,.095,32.7,.16,white);
+    for(let i=0;i<5;i++)slab((i+.5)*length/5,45.45,.04,2.53,1.85,.18,night);
+  }
+  for(const [angle,x,z,length] of [[Math.PI/2,5,0,20],[-3*Math.PI/4,0,-5,35.36]]){
+    const {slab,part}=stoutFront(add,angle,x,z,angle===Math.PI/2);
+    slab(length/2,2.21,0,length,2.34,.24,night);
+    slab(length/2,6.86,0,length,3.18,.26,blue);
+    for(let u=1;u<length;u+=2.15)slab(u,4.68,.18,.2,7.82,.22,white);
+    for(const y of [5.23,7.49,8.55])slab(length/2,y,.22,length,.24,.35,white);
+    part(new T.BoxGeometry(length,.18,3.67).rotateX(.32),0x3c4754,length/2,3.89,1.52);
+    slab(length/2,3.15,3.21,length,.42,.19,green);
+  }
+  // Projecting balcony stack above the glazed rotunda.
+  const {slab}=stoutFront(add,Math.PI,0,-2);
+  slab(-1,29,-2,6,35,4.1,0x536679);
+  for(let i=0;i<7;i++){
+    const y=19+i*4.34;
+    slab(-1,y,.98,6.45,.56,3.3,white);
+    slab(-1,y+1.04,2.57,6.43,.1,.13,white);
+    for(let j=0;j<21;j++)slab(-4+j*.3,y+.64,2.57,.06,.77,.08,frame);
+  }
+  const drum=(y,r,h,c)=>add(new T.CylinderGeometry(r,r,h,32),c,0,y,0);
+  drum(6.86,5.07,15.72,white);
+  drum(3.15,7.62,.44,green);
+  add(new T.CylinderGeometry(5.11,7.61,1.07,32),0x3c4754,0,3.9,0);
+  for(let i=-3;i<=5;i++){
+    const {slab,part}=stoutFront(add,Math.PI+i*Math.PI/8,0,0);
+    for(const y of [2.18,6.69,12.64])slab(0,y,5.05,1.32,y===2.18?1.69:3.07,.15,night);
+    slab(0,6.73,5.15,1.37,.1,.09,frame);
+    for(let j=0;j<3;j++)
+      part(new T.TorusGeometry(.34,.036,4,9).scale(1,1.42,1).rotateZ(i+j),
+        [0xff635b,0x69c7c8,0xe8ae47][j],0,11.87+j*.76,5.17);
+  }
+  drum(14.58,5.42,.37,white);
+  add(new T.SphereGeometry(5,28,9,0,Math.PI*2,0,Math.PI/2).scale(1,.78,1),0x8995a0,0,14.76,0);
+}
+
 const WELLINGTON_SHOPS=[
+  {n:'Wellington District Court',x:40.37,z:-635.16,yaw:36.67,blocks:[[13,-653],[-21,-655]],model:wellingtonDistrictCourt,
+    signs:[{text:'DISTRICT COURT',x:1.07,y:5.24,z:-32,w:6.2,h:.62,yaw:Math.PI/2,ink:0x24313c}]},
+  {n:'The Old Bailey',x:-12.65,z:-698,yaw:36.67,blocks:[[-18,-680]],model:wellingtonOldBailey,
+    signs:[{text:'THE OLD BAILEY',x:8.33,y:3.15,z:10,w:4.5,h:.38,yaw:Math.PI/2},
+      {text:'THE OLD BAILEY',x:-12.96,y:3.15,z:3.25,w:4.5,h:.38,yaw:-3*Math.PI/4},
+      {text:'THE OLD BAILEY',x:0,y:3.15,z:-7.65,w:3.6,h:.39,yaw:Math.PI}]},
   {n:'Public Trust Building',x:-14,z:-601,yaw:0,blocks:[[-2,-612]],model:wellingtonPublicTrust,
-    signs:[{text:'PUBLIC TRUST',x:-3,y:5.63,z:5,w:3.35,h:.42,yaw:-.54,ink:0x493934}]},
+    signs:[{text:'PUBLIC TRUST',x:-3.2,y:3.61,z:5.36,w:2.05,h:.32,yaw:-.54,ink:0x493934}]},
   {n:'147 Lambton Quay',x:-14,z:-516,yaw:-21,blocks:[[9,-536]],model:wellingtonMidlandCorner,
     signs:[{text:'★',x:-.94,y:4.24,z:1.71,w:1.35,h:1.35,yaw:-.54},
       {text:'STARBUCKS',x:14,y:3.66,z:1.79,w:5.5,h:.78},
