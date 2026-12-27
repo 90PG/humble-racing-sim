@@ -1,9 +1,23 @@
 {
   "id": "nb1",
   "sources": [
-    {"scope": "NB Miata 2001 北美助力版", "url": "https://www.motorologist.com/wp-content/uploads/2001-Mazda-Miata-brochure.pdf#page=7", "ratio": 15, "turns": 2.7},
-    {"scope": "NB 1998–2003 总前束及总后束", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=613658&ModelName=MX-5%C2%A0%28NB%29&brand=MAZDA", "toeFrontDeg": 0.1, "toeRearDeg": 0.3},
-    {"url": "https://burnpavement.com/the-brains-behind-the-mx-5-part-i-nobuhiro-yamamoto-programme-manager/", "scope": "MX-5 工程师访谈，NA 至 NC 助力版本", "assist": "HPS"}
+    {
+      "scope": "NB Miata 2001 北美助力版",
+      "url": "https://www.motorologist.com/wp-content/uploads/2001-Mazda-Miata-brochure.pdf#page=7",
+      "ratio": 15,
+      "turns": 2.7
+    },
+    {
+      "scope": "NB 1998–2003 总前束及总后束",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=613658&ModelName=MX-5%C2%A0%28NB%29&brand=MAZDA",
+      "toeFrontDeg": 0.1,
+      "toeRearDeg": 0.3
+    },
+    {
+      "url": "https://burnpavement.com/the-brains-behind-the-mx-5-part-i-nobuhiro-yamamoto-programme-manager/",
+      "scope": "MX-5 工程师访谈，NA 至 NC 助力版本",
+      "assist": "HPS"
+    }
   ],
   "estimated": {
     "casterDeg": 4.5,
@@ -17,5 +31,13 @@
     "rearNPerRad": 73742,
     "shaftDampingNms": 0.4192
   },
-  "control": {"driverRate": 29, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 29,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "assist": "related"
+  }
 }

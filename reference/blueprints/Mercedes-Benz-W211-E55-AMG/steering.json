@@ -1,8 +1,21 @@
 {
   "id": "saloon03",
   "sources": [
-    {"scope": "W211 2005 北美车系手册，按同系参考", "url": "https://autocatalogarchive.com/wp-content/uploads/2023/06/Mercedes-Clase-E-2005-CA.pdf#page=25", "turns": 2.8, "diameterM": 11.4},
-    {"scope": "W211 前期通用定位，非 AMG 专用", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=613914&ModelName=E-Class%C2%A0%28211%29&brand=MERCEDES-BENZ", "casterDeg": 10.7, "camberFrontDeg": -0.745, "toeFrontDeg": 0.165, "camberRearDeg": -1.07, "toeRearDeg": 0.21}
+    {
+      "scope": "W211 2005 北美车系手册，按同系参考",
+      "url": "https://autocatalogarchive.com/wp-content/uploads/2023/06/Mercedes-Clase-E-2005-CA.pdf#page=25",
+      "turns": 2.8,
+      "diameterM": 11.4
+    },
+    {
+      "scope": "W211 前期通用定位，非 AMG 专用",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=613914&ModelName=E-Class%C2%A0%28211%29&brand=MERCEDES-BENZ",
+      "casterDeg": 10.7,
+      "camberFrontDeg": -0.745,
+      "toeFrontDeg": 0.165,
+      "camberRearDeg": -1.07,
+      "toeRearDeg": 0.21
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -15,5 +28,12 @@
     "rearNPerRad": 119399,
     "shaftDampingNms": 0.9067
   },
-  "control": {"driverRate": 19, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 19,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "turns": "related",
+    "diameterM": "related"
+  }
 }

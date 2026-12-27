@@ -1,9 +1,23 @@
 {
   "id": "dc5fl",
   "sources": [
-    {"scope": "DC5 2001 日规 Type R，后期按同代", "url": "https://www.honda.co.jp/factbook/auto/INTEGRA/200107/13.html", "diameterM": 11.4},
-    {"scope": "Acura RSX 2005–06 参考", "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/", "casterDeg": 2.883, "camberFrontDeg": -0.5, "toeFrontDeg": 0},
-    {"scope": "DC5 Type R 试车", "url": "https://www.pistonheads.com/features/ph-features-heroes/honda-integra-type-r-dc5--ph-heroes/30260", "turns": 2.6}
+    {
+      "scope": "DC5 2001 日规 Type R，后期按同代",
+      "url": "https://www.honda.co.jp/factbook/auto/INTEGRA/200107/13.html",
+      "diameterM": 11.4
+    },
+    {
+      "scope": "Acura RSX 2005–06 参考",
+      "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/",
+      "casterDeg": 2.883,
+      "camberFrontDeg": -0.5,
+      "toeFrontDeg": 0
+    },
+    {
+      "scope": "DC5 Type R 试车",
+      "url": "https://www.pistonheads.com/features/ph-features-heroes/honda-integra-type-r-dc5--ph-heroes/30260",
+      "turns": 2.6
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -18,5 +32,14 @@
     "rearNPerRad": 67666,
     "shaftDampingNms": 0.5594
   },
-  "control": {"driverRate": 26, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 26,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "diameterM": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related"
+  }
 }

@@ -1,7 +1,11 @@
 {
   "id": "fv2653",
   "sources": [
-    {"scope": "FUSO NZ 3910 mm 牵引车，路缘间，不含挂车", "url": "https://www.fuso.co.nz/sites/default/files/2025-12/FUSO25_Shogun_FV2653J_FV84VJR9FBB_6x4_Hi%20Top%20Tractor_3910mm_Spec%20Sheet_1.0.pdf", "diameterM": 13.2}
+    {
+      "scope": "FUSO NZ 3910 mm 牵引车，路缘间，不含挂车",
+      "url": "https://www.fuso.co.nz/sites/default/files/2025-12/FUSO25_Shogun_FV2653J_FV84VJR9FBB_6x4_Hi%20Top%20Tractor_3910mm_Spec%20Sheet_1.0.pdf",
+      "diameterM": 13.2
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +24,11 @@
     "rearNPerRad": 2414052,
     "shaftDampingNms": 3.8114
   },
-  "control": {"driverRate": 14, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 14,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "diameterM": "exact"
+  }
 }

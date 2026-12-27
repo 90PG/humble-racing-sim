@@ -1,8 +1,16 @@
 {
   "id": "ek9race",
   "sources": [
-    {"scope": "EK9 1997 日规，后期及轻量版本沿用基础车型", "url": "https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html", "diameterM": 10.8},
-    {"scope": "北美 96–00 Civic 普通版参考", "url": "https://manuals.plus/m/81e339e700d72b5b5b2c60e890952f1c0497906a71d2274f9c454cc819384edf.pdf#page=13", "casterDeg": 1.667}
+    {
+      "scope": "EK9 1997 日规，后期及轻量版本沿用基础车型",
+      "url": "https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html",
+      "diameterM": 10.8
+    },
+    {
+      "scope": "北美 96–00 Civic 普通版参考",
+      "url": "https://manuals.plus/m/81e339e700d72b5b5b2c60e890952f1c0497906a71d2274f9c454cc819384edf.pdf#page=13",
+      "casterDeg": 1.667
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +28,12 @@
     "rearNPerRad": 58174,
     "shaftDampingNms": 0.5481
   },
-  "control": {"driverRate": 31, "peakSlipRatio": 0.95}
+  "control": {
+    "driverRate": 31,
+    "peakSlipRatio": 0.95
+  },
+  "evidence": {
+    "diameterM": "related",
+    "casterDeg": "related"
+  }
 }

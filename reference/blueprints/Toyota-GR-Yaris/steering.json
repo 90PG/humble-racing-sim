@@ -1,15 +1,25 @@
 {
   "id": "gryaris",
   "sources": [
-    {"scope": "GR Yaris 英国 2020", "url": "https://media.toyota.co.uk/wp-content/uploads/sites/5/2021/03/1605890847201029MGRYarisFullRelease.pdf#page=14", "turns": 2.36, "assist": "EPS"},
-    {"url": "https://gr-forum.com/t/oem-fahrzeug-geometrie-circuit-pack-hpp/1346", "scope": "Circuit Pack 定位表，车主论坛转录供参考", "casterDeg": 6.07, "toeFrontDeg": 0.14}
+    {
+      "scope": "GR Yaris 英国 2020",
+      "url": "https://media.toyota.co.uk/wp-content/uploads/sites/5/2021/03/1605890847201029MGRYarisFullRelease.pdf#page=14",
+      "turns": 2.36,
+      "assist": "EPS",
+      "ratio": 13.6
+    },
+    {
+      "url": "https://gr-forum.com/t/oem-fahrzeug-geometrie-circuit-pack-hpp/1346",
+      "scope": "Circuit Pack 定位表，车主论坛转录供参考",
+      "casterDeg": 6.07,
+      "toeFrontDeg": 0.14
+    }
   ],
   "estimated": {
     "toeRearDeg": 0.16,
     "camberFrontDeg": -0.8,
     "camberRearDeg": -1.3,
-    "ratio": 13.01,
-    "lockDeg": 32.659,
+    "lockDeg": 31.235,
     "mechanicalTrailMm": 28.8,
     "pneumaticTrailMm": 15.2,
     "yawKgM2": 1768.2,
@@ -17,5 +27,15 @@
     "rearNPerRad": 76247,
     "shaftDampingNms": 0.6721
   },
-  "control": {"driverRate": 30, "peakSlipRatio": 0.95}
+  "control": {
+    "driverRate": 30,
+    "peakSlipRatio": 0.95
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "assist": "related",
+    "casterDeg": "related",
+    "toeFrontDeg": "related"
+  }
 }

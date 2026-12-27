@@ -1,8 +1,18 @@
 {
   "id": "fd2",
   "sources": [
-    {"scope": "FD2 日规四门", "url": "https://www.carsensor.net/catalog/honda/civic_type_r/F003/M001G001/", "diameterM": 11.8},
-    {"scope": "海外 Civic Type R 2007–10，车身不同，仅借前桥", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=103928&ModelName=Civic%2CType%C2%A0R%282007-2010%29&brand=HONDA%28EUR%29", "casterDeg": 4.42, "camberFrontDeg": -0.12, "toeFrontDeg": 0}
+    {
+      "scope": "本田 2007 年 FD2 日规原厂规格",
+      "url": "https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/200703/07.html",
+      "diameterM": 11.8
+    },
+    {
+      "scope": "海外 Civic Type R 2007–10，车身不同，仅借前桥",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=103928&ModelName=Civic%2CType%C2%A0R%282007-2010%29&brand=HONDA%28EUR%29",
+      "casterDeg": 4.42,
+      "camberFrontDeg": -0.12,
+      "toeFrontDeg": 0
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -18,5 +28,11 @@
     "rearNPerRad": 72716,
     "shaftDampingNms": 0.6214
   },
-  "control": {"driverRate": 29, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 29,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "diameterM": "exact"
+  }
 }

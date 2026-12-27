@@ -1,9 +1,26 @@
 {
   "id": "db8",
   "sources": [
-    {"scope": "1998 日规四门 Type R", "url": "https://221616.com/catalog/honda/integra/199305_200107/2001346/", "diameterM": 11.6},
-    {"scope": "Acura Integra Type R 1998–2001，日规及四门参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300018&ModelName=Integra%2CType%C2%A0R&brand=ACURA%28NA%29", "casterDeg": 1.17, "camberFrontDeg": -0.5, "toeFrontDeg": 0, "camberRearDeg": -1, "toeRearDeg": 0.2},
-    {"scope": "美规 Acura 1998 Type R 齿条参考", "url": "https://acuranews.com/en-US/releases/release-4daa514515b060f1fb5e0e004c34c986-1998-acura-integra-type-r-specifications", "ratio": 16.1, "turns": 2.98}
+    {
+      "scope": "1998 日规四门 Type R",
+      "url": "https://221616.com/catalog/honda/integra/199305_200107/2001346/",
+      "diameterM": 11.6
+    },
+    {
+      "scope": "Acura Integra Type R 1998–2001，日规及四门参考",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300018&ModelName=Integra%2CType%C2%A0R&brand=ACURA%28NA%29",
+      "casterDeg": 1.17,
+      "camberFrontDeg": -0.5,
+      "toeFrontDeg": 0,
+      "camberRearDeg": -1,
+      "toeRearDeg": 0.2
+    },
+    {
+      "scope": "美规 Acura 1998 Type R 齿条参考",
+      "url": "https://acuranews.com/en-US/releases/release-4daa514515b060f1fb5e0e004c34c986-1998-acura-integra-type-r-specifications",
+      "ratio": 16.1,
+      "turns": 2.98
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -15,5 +32,12 @@
     "rearNPerRad": 66219,
     "shaftDampingNms": 0.4836
   },
-  "control": {"driverRate": 29, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 29,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related"
+  }
 }

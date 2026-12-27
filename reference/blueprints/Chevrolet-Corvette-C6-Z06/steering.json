@@ -1,8 +1,19 @@
 {
   "id": "c6z06",
   "sources": [
-    {"scope": "C6 Z06 可变助力版", "url": "https://corvettebrotherhood.com/corvettetech/2003-corvette-specs.pdf#page=10", "ratio": 16.1, "turns": 2.46},
-    {"scope": "Z06 2006–07 区间中值", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300960&ModelName=Corvette%2CZ06&brand=CHEVROLET%28NA%29", "casterDeg": 7.6, "camberFrontDeg": -1, "toeFrontDeg": 0.1}
+    {
+      "scope": "2003 C5 Z06 资料，仅作前代参考，2006 C6 Z06 数值待核",
+      "url": "https://corvettebrotherhood.com/corvettetech/2003-corvette-specs.pdf#page=10",
+      "ratio": 16.1,
+      "turns": 2.46
+    },
+    {
+      "scope": "Z06 2006–07 区间中值",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300960&ModelName=Corvette%2CZ06&brand=CHEVROLET%28NA%29",
+      "casterDeg": 7.6,
+      "camberFrontDeg": -1,
+      "toeFrontDeg": 0.1
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -16,5 +27,15 @@
     "rearNPerRad": 104445,
     "shaftDampingNms": 0.5186
   },
-  "control": {"driverRate": 27, "peakSlipRatio": 0.97}
+  "control": {
+    "driverRate": 27,
+    "peakSlipRatio": 0.97
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related"
+  }
 }

@@ -1,9 +1,25 @@
 {
   "id": "e60535d",
   "sources": [
-    {"scope": "535d E60 同代，不含选装主动转向", "url": "https://autostatistics.net/bmw/5-series/e60/535d", "diameterM": 11.4},
-    {"scope": "E60 普通悬架，早期车参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=610910&ModelName=5%C2%A0SERIES%C2%A0%28E60%29%C2%A0SALOON&brand=BMW+INDIA", "casterDeg": 7.17, "camberFrontDeg": -0.2, "toeFrontDeg": 0.065, "camberRearDeg": -2, "toeRearDeg": 0.145},
-    {"url": "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST046%20E60%20Complete%20Vehicle.pdf#page=94", "scope": "BMW ST046 E60 前桥后倾距，按同代参考", "mechanicalTrailMm": 28}
+    {
+      "scope": "535d E60 同代，不含选装主动转向",
+      "url": "https://autostatistics.net/bmw/5-series/e60/535d",
+      "diameterM": 11.4
+    },
+    {
+      "scope": "E60 普通悬架，早期车参考",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=610910&ModelName=5%C2%A0SERIES%C2%A0%28E60%29%C2%A0SALOON&brand=BMW+INDIA",
+      "casterDeg": 7.17,
+      "camberFrontDeg": -0.2,
+      "toeFrontDeg": 0.065,
+      "camberRearDeg": -2,
+      "toeRearDeg": 0.145
+    },
+    {
+      "url": "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST046%20E60%20Complete%20Vehicle.pdf#page=94",
+      "scope": "BMW ST046 E60 前桥后倾距，按同代参考",
+      "mechanicalTrailMm": 28
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -16,5 +32,12 @@
     "rearNPerRad": 111288,
     "shaftDampingNms": 0.6725
   },
-  "control": {"driverRate": 22, "peakSlipRatio": 0.95}
+  "control": {
+    "driverRate": 22,
+    "peakSlipRatio": 0.95
+  },
+  "evidence": {
+    "diameterM": "related",
+    "mechanicalTrailMm": "related"
+  }
 }

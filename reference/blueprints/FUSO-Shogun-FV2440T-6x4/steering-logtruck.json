@@ -1,7 +1,11 @@
 {
   "id": "logtruck",
   "sources": [
-    {"scope": "FUSO NZ 6380 mm 底盘，路缘间，上装共用", "url": "https://www.fuso.co.nz/sites/default/files/2025-12/FUSO25_Shogun_FV2440T_FV84HT2FBA_6x4_6380mm_Spec%20Sheet_1.0.pdf", "diameterM": 21.2}
+    {
+      "scope": "FUSO NZ 6380 mm 底盘，路缘间，上装共用",
+      "url": "https://www.fuso.co.nz/sites/default/files/2025-12/FUSO25_Shogun_FV2440T_FV84HT2FBA_6x4_6380mm_Spec%20Sheet_1.0.pdf",
+      "diameterM": 21.2
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +24,11 @@
     "rearNPerRad": 771162,
     "shaftDampingNms": 2.2346
   },
-  "control": {"driverRate": 13, "peakSlipRatio": 0.91}
+  "control": {
+    "driverRate": 13,
+    "peakSlipRatio": 0.91
+  },
+  "evidence": {
+    "diameterM": "exact"
+  }
 }

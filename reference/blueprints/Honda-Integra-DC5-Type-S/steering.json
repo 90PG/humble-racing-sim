@@ -1,9 +1,24 @@
 {
   "id": "dc5s",
   "sources": [
-    {"scope": "DC5 2004 日规 Type S", "url": "https://ucarpac.com/catalog/m003/n018/g18360/F140105", "diameterM": 11.4},
-    {"scope": "Acura RSX 2005–06 参考", "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/", "casterDeg": 2.883, "camberFrontDeg": -0.5, "toeFrontDeg": 0},
-    {"scope": "北美 2005 RSX 参考", "url": "https://acuranews.com/en-US/releases/2005-acura-rsx-specifications", "ratio": 14.9, "turns": 2.59}
+    {
+      "scope": "DC5 2004 日规 Type S",
+      "url": "https://ucarpac.com/catalog/m003/n018/g18360/F140105",
+      "diameterM": 11.4
+    },
+    {
+      "scope": "Acura RSX 2005–06 参考",
+      "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/",
+      "casterDeg": 2.883,
+      "camberFrontDeg": -0.5,
+      "toeFrontDeg": 0
+    },
+    {
+      "scope": "北美 2005 RSX 参考",
+      "url": "https://acuranews.com/en-US/releases/2005-acura-rsx-specifications",
+      "ratio": 14.9,
+      "turns": 2.59
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -17,5 +32,15 @@
     "rearNPerRad": 68484,
     "shaftDampingNms": 0.6243
   },
-  "control": {"driverRate": 23, "peakSlipRatio": 0.93}
+  "control": {
+    "driverRate": 23,
+    "peakSlipRatio": 0.93
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related"
+  }
 }

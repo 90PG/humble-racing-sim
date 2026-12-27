@@ -1,9 +1,21 @@
 {
   "id": "r32",
   "sources": [
-    {"scope": "BNR32 含 HICAS 的整车数据，仅作等效参考", "url": "https://trustplanning.co.jp/gtr/bnr32/", "diameterM": 10.6},
-    {"scope": "BNR32 维修数据转录", "url": "https://www.gtrusablog.com/2016/09/how-much-maintenance-does-stock-r32-need.html", "casterDeg": 3.667},
-    {"scope": "R32 齿条资料转录", "url": "https://www.gtrusablog.com/2017/05/nissan-skyline-power-steering-system.html", "turns": 2.6}
+    {
+      "scope": "BNR32 含 HICAS 的整车数据，仅作等效参考",
+      "url": "https://trustplanning.co.jp/gtr/bnr32/",
+      "diameterM": 10.6
+    },
+    {
+      "scope": "BNR32 维修数据转录",
+      "url": "https://www.gtrusablog.com/2016/09/how-much-maintenance-does-stock-r32-need.html",
+      "casterDeg": 3.667
+    },
+    {
+      "scope": "R32 齿条资料转录",
+      "url": "https://www.gtrusablog.com/2017/05/nissan-skyline-power-steering-system.html",
+      "turns": 2.6
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +32,13 @@
     "rearNPerRad": 85904,
     "shaftDampingNms": 0.7519
   },
-  "control": {"driverRate": 25, "peakSlipRatio": 0.95}
+  "control": {
+    "driverRate": 25,
+    "peakSlipRatio": 0.95
+  },
+  "evidence": {
+    "diameterM": "related",
+    "casterDeg": "related",
+    "turns": "related"
+  }
 }

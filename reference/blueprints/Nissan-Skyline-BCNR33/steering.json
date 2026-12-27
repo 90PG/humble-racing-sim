@@ -1,9 +1,21 @@
 {
   "id": "sport95",
   "sources": [
-    {"scope": "BCNR33 含 HICAS 的整车数据，仅作等效参考", "url": "https://gazoo.com/catalog/maker/NISSAN/SKYLINE/199308/1501496/", "diameterM": 11.4},
-    {"scope": "BCNR33 维修数据转录", "url": "https://www.gtrusablog.com/2016/09/how-much-maintenance-does-stock-r32-need.html", "casterDeg": 3.917},
-    {"scope": "R32 齿条资料，后代仅作估算参考", "url": "https://www.gtrusablog.com/2017/05/nissan-skyline-power-steering-system.html", "turns": 2.6}
+    {
+      "scope": "BCNR33 含 HICAS 的整车数据，仅作等效参考",
+      "url": "https://gazoo.com/catalog/maker/NISSAN/SKYLINE/199308/1501496/",
+      "diameterM": 11.4
+    },
+    {
+      "scope": "BCNR33 维修数据转录",
+      "url": "https://www.gtrusablog.com/2016/09/how-much-maintenance-does-stock-r32-need.html",
+      "casterDeg": 3.917
+    },
+    {
+      "scope": "R32 齿条资料，后代仅作估算参考",
+      "url": "https://www.gtrusablog.com/2017/05/nissan-skyline-power-steering-system.html",
+      "turns": 2.6
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +32,11 @@
     "rearNPerRad": 98010,
     "shaftDampingNms": 0.7475
   },
-  "control": {"driverRate": 23, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 23,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "diameterM": "exact"
+  }
 }

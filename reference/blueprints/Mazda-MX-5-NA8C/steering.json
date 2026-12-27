@@ -1,9 +1,27 @@
 {
   "id": "na8",
   "sources": [
-    {"scope": "NA Miata 北美助力版，未采用手动齿条", "url": "https://www.mx5frbe.com/wp-content/uploads/2026/01/Mazda_US-MX-5_1993.pdf#page=6", "ratio": 15, "turns": 2.8, "diameterM": 9.388},
-    {"scope": "Miata 定位库，年款未明确，按同系参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=613602&ModelName=MX-5%C2%A0MIATA&brand=MAZDA", "casterDeg": 4.44, "camberFrontDeg": 0.425, "toeFrontDeg": 0.15, "camberRearDeg": -0.75, "toeRearDeg": 0.25},
-    {"url": "https://burnpavement.com/the-brains-behind-the-mx-5-part-i-nobuhiro-yamamoto-programme-manager/", "scope": "MX-5 工程师访谈，NA 至 NC 助力版本", "assist": "HPS"}
+    {
+      "scope": "NA Miata 北美助力版，未采用手动齿条",
+      "url": "https://www.mx5frbe.com/wp-content/uploads/2026/01/Mazda_US-MX-5_1993.pdf#page=6",
+      "ratio": 15,
+      "turns": 2.8,
+      "diameterM": 9.388
+    },
+    {
+      "scope": "Miata 定位库，年款未明确，按同系参考",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=613602&ModelName=MX-5%C2%A0MIATA&brand=MAZDA",
+      "casterDeg": 4.44,
+      "camberFrontDeg": 0.425,
+      "toeFrontDeg": 0.15,
+      "camberRearDeg": -0.75,
+      "toeRearDeg": 0.25
+    },
+    {
+      "url": "https://burnpavement.com/the-brains-behind-the-mx-5-part-i-nobuhiro-yamamoto-programme-manager/",
+      "scope": "MX-5 工程师访谈，NA 至 NC 助力版本",
+      "assist": "HPS"
+    }
   ],
   "estimated": {
     "lockDeg": 33.602,
@@ -14,5 +32,14 @@
     "rearNPerRad": 69746,
     "shaftDampingNms": 0.4222
   },
-  "control": {"driverRate": 28, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 28,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "diameterM": "related",
+    "assist": "related"
+  }
 }

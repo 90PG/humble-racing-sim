@@ -1,8 +1,19 @@
 {
   "id": "vipervx",
   "sources": [
-    {"scope": "2013 SRT Viper GTS", "url": "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2013_SRT_Viper_ViperGTS_SP.pdf#page=2", "ratio": 16.7, "turns": 2.4},
-    {"scope": "SRT Viper 2014 街道定位参考", "url": "https://www.billswebspace.com/2014SRTViperSP.pdf#page=3", "casterDeg": 6.6, "camberFrontDeg": -1.4, "toeRearDeg": 0.24}
+    {
+      "scope": "2013 SRT Viper GTS",
+      "url": "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2013_SRT_Viper_ViperGTS_SP.pdf#page=2",
+      "ratio": 16.7,
+      "turns": 2.4
+    },
+    {
+      "scope": "SRT Viper 2014 街道定位参考",
+      "url": "https://www.billswebspace.com/2014SRTViperSP.pdf#page=3",
+      "casterDeg": 6.6,
+      "camberFrontDeg": -1.4,
+      "toeRearDeg": 0.24
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -16,5 +27,15 @@
     "rearNPerRad": 117203,
     "shaftDampingNms": 0.5296
   },
-  "control": {"driverRate": 27, "peakSlipRatio": 0.97}
+  "control": {
+    "driverRate": 27,
+    "peakSlipRatio": 0.97
+  },
+  "evidence": {
+    "ratio": "exact",
+    "turns": "exact",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeRearDeg": "related"
+  }
 }

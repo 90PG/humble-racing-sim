@@ -1,21 +1,45 @@
 {
   "id": "dc5raunz",
   "sources": [
-    {"scope": "澳版 Integra Type R 试车资料", "url": "https://www.goauto.com.au/car-reviews/honda/integra/type-r-3-dr-hatch/2001-02-06/37936.html", "turns": 3, "diameterM": 10.6},
-    {"scope": "Acura RSX 2002–04 参考", "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/", "casterDeg": 1.5, "camberFrontDeg": 0, "toeFrontDeg": 0}
+    {
+      "scope": "澳规 2001–2004 DC5 Type R 车型资料，转弯直径",
+      "url": "https://hondadownunder.com/models/integra/3rd-gen-dc5-2001-2004-integra-type-r-2-door-coupe-6-speed-close-ratio-manual-with-helical-lsd/",
+      "diameterM": 11.6
+    },
+    {
+      "scope": "Acura RSX 2002–04 参考",
+      "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/",
+      "casterDeg": 1.5,
+      "camberFrontDeg": 0,
+      "toeFrontDeg": 0
+    }
   ],
   "estimated": {
     "assist": "HPS",
     "toeRearDeg": 0.16,
     "camberRearDeg": -0.8,
-    "ratio": 16.15,
-    "lockDeg": 33.433,
+    "ratio": 14.9,
+    "lockDeg": 29.968,
     "mechanicalTrailMm": 6.9,
     "pneumaticTrailMm": 16.0,
     "yawKgM2": 1665.0,
     "frontNPerRad": 103992,
     "rearNPerRad": 67594,
-    "shaftDampingNms": 0.5419
+    "shaftDampingNms": 0.5993,
+    "turns": 2.481
   },
-  "control": {"driverRate": 24, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 24,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "diameterM": "exact",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related"
+  },
+  "estimateNotes": {
+    "ratio": "按北美同平台 RSX Type S 的 14.9:1 估算，澳规 Type R 待核",
+    "turns": "按估算转向比和等效车轮极限角计算"
+  }
 }

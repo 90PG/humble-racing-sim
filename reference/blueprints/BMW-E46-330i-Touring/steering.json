@@ -1,9 +1,23 @@
 {
   "id": "e46330it",
   "sources": [
-    {"scope": "E46 2001 Touring 后驱，同底盘跨车身参考", "url": "https://www.carmanualsonline.info/amp/bmw-330i-touring-2001-e46-owner-s-manual/19", "diameterM": 10.5},
-    {"scope": "E46 330i 运动悬架区间中值，同平台参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300381&ModelName=3%C2%A0Series%C2%A0%28E46%29%2C330i%2CSport%C2%A0Suspension&brand=BMW%28%28NA%29", "casterDeg": 5.6, "camberRearDeg": -2.07, "toeRearDeg": 0.27},
-    {"url": "https://www.realoem.com/bmw/enUS/showparts?diagId=32_1169&id=AX13-USA---E46-BMW-325i", "scope": "E46 325i 零件目录，同代液压齿条参考", "assist": "HPS"}
+    {
+      "scope": "E46 2001 Touring 后驱，同底盘跨车身参考",
+      "url": "https://www.carmanualsonline.info/amp/bmw-330i-touring-2001-e46-owner-s-manual/19",
+      "diameterM": 10.5
+    },
+    {
+      "scope": "E46 330i 运动悬架区间中值，同平台参考",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300381&ModelName=3%C2%A0Series%C2%A0%28E46%29%2C330i%2CSport%C2%A0Suspension&brand=BMW%28%28NA%29",
+      "casterDeg": 5.6,
+      "camberRearDeg": -2.07,
+      "toeRearDeg": 0.27
+    },
+    {
+      "url": "https://www.realoem.com/bmw/enUS/showparts?diagId=32_1169&id=AX13-USA---E46-BMW-325i",
+      "scope": "E46 325i 零件目录，同代液压齿条参考",
+      "assist": "HPS"
+    }
   ],
   "estimated": {
     "toeFrontDeg": 0.08,
@@ -18,5 +32,15 @@
     "rearNPerRad": 107785,
     "shaftDampingNms": 0.5915
   },
-  "control": {"driverRate": 23, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 23,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "diameterM": "related",
+    "casterDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related",
+    "assist": "related"
+  }
 }

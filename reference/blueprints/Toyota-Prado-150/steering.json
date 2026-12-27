@@ -1,8 +1,18 @@
 {
   "id": "prado14",
   "sources": [
-    {"scope": "Prado 150 澳版", "url": "https://xr793.com/wp-content/uploads/2023/10/2010-Toyota-Prado-4DR-AUS.pdf#page=6", "turns": 3, "diameterM": 11.6},
-    {"scope": "J150 2016 维修手册参考", "url": "https://jdmfsm.info/Auto/Japan/Toyota/Land%20Cruiser/J150%20Land%20Cruiser%20Prado%20%282009-2023%29/2016%20Land%20Cruiser%20Prado%20TRJ150%20TRJ155%20GRJ150%20LJ150%20KDJ150%20KDJ155%20Service%20Manual%20General%20%28N00237%29/N00237/manual/repair/contents/RM1000000016USS.html", "casterDeg": 3.5, "camberFrontDeg": 0}
+    {
+      "scope": "Prado 150 澳版",
+      "url": "https://xr793.com/wp-content/uploads/2023/10/2010-Toyota-Prado-4DR-AUS.pdf#page=6",
+      "turns": 3,
+      "diameterM": 11.6
+    },
+    {
+      "scope": "J150 2016 维修手册参考",
+      "url": "https://jdmfsm.info/Auto/Japan/Toyota/Land%20Cruiser/J150%20Land%20Cruiser%20Prado%20%282009-2023%29/2016%20Land%20Cruiser%20Prado%20TRJ150%20TRJ155%20GRJ150%20LJ150%20KDJ150%20KDJ155%20Service%20Manual%20General%20%28N00237%29/N00237/manual/repair/contents/RM1000000016USS.html",
+      "casterDeg": 3.5,
+      "camberFrontDeg": 0
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -18,5 +28,12 @@
     "rearNPerRad": 141266,
     "shaftDampingNms": 0.9894
   },
-  "control": {"driverRate": 16, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 16,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "diameterM": "related",
+    "turns": "related"
+  }
 }

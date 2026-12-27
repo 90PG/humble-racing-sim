@@ -1,7 +1,11 @@
 {
   "id": "containertruck",
   "sources": [
-    {"scope": "NNR 45-150 Vanpack 路缘间", "url": "https://prd1.isuzu.com.au/media/dxylvxpp/spec_nnr_45_150_vanpack_2510_p1.pdf#page=5", "diameterM": 11.8}
+    {
+      "scope": "NNR 45-150 Vanpack 路缘间",
+      "url": "https://prd1.isuzu.com.au/media/dxylvxpp/spec_nnr_45_150_vanpack_2510_p1.pdf#page=5",
+      "diameterM": 11.8
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +24,11 @@
     "rearNPerRad": 213150,
     "shaftDampingNms": 0.998
   },
-  "control": {"driverRate": 16, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 16,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "diameterM": "related"
+  }
 }

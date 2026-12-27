@@ -1,8 +1,21 @@
 {
   "id": "nhw20",
   "sources": [
-    {"scope": "NHW20 日本规格", "url": "https://autocatalogarchive.com/wp-content/uploads/2019/05/Toyota-Prius-2003-JPN.pdf#page=31", "diameterM": 10.2, "assist": "EPS"},
-    {"scope": "Prius 2004–09", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=306569&ModelName=Prius&brand=TOYOTA%28NA%29", "casterDeg": 3.17, "camberFrontDeg": -0.58, "toeFrontDeg": 0, "camberRearDeg": -1.5, "toeRearDeg": 0.3}
+    {
+      "scope": "NHW20 日本规格",
+      "url": "https://autocatalogarchive.com/wp-content/uploads/2019/05/Toyota-Prius-2003-JPN.pdf#page=31",
+      "diameterM": 10.2,
+      "assist": "EPS"
+    },
+    {
+      "scope": "Prius 2004–09",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=306569&ModelName=Prius&brand=TOYOTA%28NA%29",
+      "casterDeg": 3.17,
+      "camberFrontDeg": -0.58,
+      "toeFrontDeg": 0,
+      "camberRearDeg": -1.5,
+      "toeRearDeg": 0.3
+    }
   ],
   "estimated": {
     "ratio": 17.1,
@@ -15,5 +28,12 @@
     "rearNPerRad": 72939,
     "shaftDampingNms": 0.585
   },
-  "control": {"driverRate": 19, "peakSlipRatio": 0.91}
+  "control": {
+    "driverRate": 19,
+    "peakSlipRatio": 0.91
+  },
+  "evidence": {
+    "diameterM": "exact",
+    "assist": "exact"
+  }
 }

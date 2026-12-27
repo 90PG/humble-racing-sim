@@ -1,9 +1,24 @@
 {
   "id": "fit01",
   "sources": [
-    {"scope": "GD3 1.5W", "url": "https://www.carsensor.net/catalog/honda/fit/F001/M006G005/", "diameterM": 9.4},
-    {"scope": "北美 Fit 2007 同代参考", "url": "https://charm.li/Honda/2007/Fit%20L4-1.5L/Repair%20and%20Diagnosis/Steering%20and%20Suspension/Alignment/Specifications/", "casterDeg": 3.75, "toeFrontDeg": 0},
-    {"scope": "北美 Fit 2007 参考", "url": "https://hondanews.com/en-US/releases/2007-honda-fit-specifications", "ratio": 12.8, "turns": 2.41, "assist": "EPS"}
+    {
+      "scope": "GD3 1.5W",
+      "url": "https://www.carsensor.net/catalog/honda/fit/F001/M006G005/",
+      "diameterM": 9.4
+    },
+    {
+      "scope": "北美 Fit 2007 同代参考",
+      "url": "https://charm.li/Honda/2007/Fit%20L4-1.5L/Repair%20and%20Diagnosis/Steering%20and%20Suspension/Alignment/Specifications/",
+      "casterDeg": 3.75,
+      "toeFrontDeg": 0
+    },
+    {
+      "scope": "北美 Fit 2007 参考",
+      "url": "https://hondanews.com/en-US/releases/2007-honda-fit-specifications",
+      "ratio": 12.8,
+      "turns": 2.41,
+      "assist": "EPS"
+    }
   ],
   "estimated": {
     "toeRearDeg": 0.16,
@@ -17,5 +32,16 @@
     "rearNPerRad": 55936,
     "shaftDampingNms": 0.6727
   },
-  "control": {"driverRate": 22, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 22,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "diameterM": "exact",
+    "casterDeg": "related",
+    "toeFrontDeg": "related",
+    "assist": "related"
+  }
 }

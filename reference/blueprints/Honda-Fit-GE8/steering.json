@@ -1,9 +1,22 @@
 {
   "id": "fit08",
   "sources": [
-    {"scope": "GE8 RS CVT 同底盘", "url": "https://www.carsensor.net/catalog/honda/fit/F002/M001G006/", "diameterM": 9.8},
-    {"scope": "北美 Fit 2009", "url": "https://www.carmanualsonline.info/amp/honda-fit-2009-2-g-owners-manual/33", "casterDeg": 3.333},
-    {"scope": "北美 Fit 2009 参考", "url": "https://hondanews.com/en-US/releases/release-2ab78518acacd5d25ee5ba004c34bc93-2009-honda-fit-specifications-and-features", "ratio": 12.7, "turns": 2.48}
+    {
+      "scope": "GE8 RS CVT 同底盘",
+      "url": "https://www.carsensor.net/catalog/honda/fit/F002/M001G006/",
+      "diameterM": 9.8
+    },
+    {
+      "scope": "北美 Fit 2009",
+      "url": "https://www.carmanualsonline.info/amp/honda-fit-2009-2-g-owners-manual/33",
+      "casterDeg": 3.333
+    },
+    {
+      "scope": "北美 Fit 2009 参考",
+      "url": "https://hondanews.com/en-US/releases/release-2ab78518acacd5d25ee5ba004c34bc93-2009-honda-fit-specifications-and-features",
+      "ratio": 12.7,
+      "turns": 2.48
+    }
   ],
   "estimated": {
     "assist": "EPS",
@@ -19,5 +32,13 @@
     "rearNPerRad": 59803,
     "shaftDampingNms": 0.6985
   },
-  "control": {"driverRate": 22, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 22,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "diameterM": "exact"
+  }
 }

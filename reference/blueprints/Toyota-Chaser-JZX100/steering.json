@@ -1,7 +1,11 @@
 {
   "id": "tour01",
   "sources": [
-    {"scope": "JZX100 Tourer V AT", "url": "https://www.carsensor.net/catalog/toyota/chaser/F003/M003G001/", "diameterM": 10.2}
+    {
+      "scope": "JZX100 Tourer V AT",
+      "url": "https://www.carsensor.net/catalog/toyota/chaser/F003/M003G001/",
+      "diameterM": 10.2
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +24,11 @@
     "rearNPerRad": 97977,
     "shaftDampingNms": 0.622
   },
-  "control": {"driverRate": 22, "peakSlipRatio": 0.95}
+  "control": {
+    "driverRate": 22,
+    "peakSlipRatio": 0.95
+  },
+  "evidence": {
+    "diameterM": "exact"
+  }
 }

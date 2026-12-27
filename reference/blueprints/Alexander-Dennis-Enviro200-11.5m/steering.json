@@ -1,7 +1,11 @@
 {
   "id": "bus",
   "sources": [
-    {"scope": "Enviro200 11.5 m 版，厂家半径 11.8 m", "url": "https://www.alexander-dennis.com/site-content/uploads/2026/10/Alexander-Dennis-Enviro200-2026-11.pdf", "diameterM": 23.6}
+    {
+      "scope": "Enviro200 11.5 m 版，厂家半径 11.8 m",
+      "url": "https://www.alexander-dennis.com/site-content/uploads/2026/10/Alexander-Dennis-Enviro200-2026-11.pdf",
+      "diameterM": 23.6
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -20,5 +24,11 @@
     "rearNPerRad": 690783,
     "shaftDampingNms": 1.7486
   },
-  "control": {"driverRate": 12, "peakSlipRatio": 0.9}
+  "control": {
+    "driverRate": 12,
+    "peakSlipRatio": 0.9
+  },
+  "evidence": {
+    "diameterM": "exact"
+  }
 }

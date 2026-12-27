@@ -1,8 +1,20 @@
 {
   "id": "r53",
   "sources": [
-    {"scope": "R53 Cooper S 2003 北美", "url": "https://www.press.bmwgroup.com/usa/article/attachment/T0018282EN_US/36018#page=6", "turns": 2.5, "assist": "EHPS"},
-    {"scope": "R53 2001–04 北美版", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=305172&ModelName=%28R53%29%C2%A0Cooper%C2%A0S%C2%A0Hardtop&brand=MINI%28NA%29", "camberFrontDeg": -0.5, "toeFrontDeg": 0.3, "camberRearDeg": -1.53, "toeRearDeg": 0.4}
+    {
+      "scope": "R53 Cooper S 2003 北美",
+      "url": "https://www.press.bmwgroup.com/usa/article/attachment/T0018282EN_US/36018#page=6",
+      "turns": 2.5,
+      "assist": "EHPS"
+    },
+    {
+      "scope": "R53 2001–04 北美版",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=305172&ModelName=%28R53%29%C2%A0Cooper%C2%A0S%C2%A0Hardtop&brand=MINI%28NA%29",
+      "camberFrontDeg": -0.5,
+      "toeFrontDeg": 0.3,
+      "camberRearDeg": -1.53,
+      "toeRearDeg": 0.4
+    }
   ],
   "estimated": {
     "casterDeg": 4.9,
@@ -15,5 +27,12 @@
     "rearNPerRad": 63649,
     "shaftDampingNms": 0.6077
   },
-  "control": {"driverRate": 30, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 30,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "turns": "related",
+    "assist": "related"
+  }
 }

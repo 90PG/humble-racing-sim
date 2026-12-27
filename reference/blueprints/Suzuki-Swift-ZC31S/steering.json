@@ -1,8 +1,20 @@
 {
   "id": "zc31s",
   "sources": [
-    {"scope": "ZC31S 2007 同代", "url": "https://ucarpac.com/catalog/m008/n023/g18122/I611084", "diameterM": 10.4},
-    {"scope": "Swift RS416 2006–11", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=104155&ModelName=Swift%2C%28RS416%29%2CRA%3D-6J272&brand=SUZUKI%28EUR%29", "casterDeg": 5.2, "camberFrontDeg": 0, "toeFrontDeg": 0.07, "camberRearDeg": -1, "toeRearDeg": 0.37}
+    {
+      "scope": "ZC31S 2007 同代",
+      "url": "https://ucarpac.com/catalog/m008/n023/g18122/I611084",
+      "diameterM": 10.4
+    },
+    {
+      "scope": "Swift RS416 2006–11",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=104155&ModelName=Swift%2C%28RS416%29%2CRA%3D-6J272&brand=SUZUKI%28EUR%29",
+      "casterDeg": 5.2,
+      "camberFrontDeg": 0,
+      "toeFrontDeg": 0.07,
+      "camberRearDeg": -1,
+      "toeRearDeg": 0.37
+    }
   ],
   "estimated": {
     "assist": "EPS",
@@ -16,5 +28,11 @@
     "rearNPerRad": 60686,
     "shaftDampingNms": 0.5249
   },
-  "control": {"driverRate": 26, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 26,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "diameterM": "related"
+  }
 }

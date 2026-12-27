@@ -1,11 +1,35 @@
 {
   "id": "nd",
   "sources": [
-    {"scope": "ND 2016 美国软顶；RF、后期及特别版沿用同代齿比，阻尼另估", "url": "https://www.mazdausa.com/siteassets/pdf/brochures/2016/2016-mazda-mx-5/2016_mazda_mx-5_brochure.pdf#page=18", "ratio": 15.5, "turns": 2.7},
-    {"scope": "ND 前桥，轮心至翼子板 350–358 mm", "url": "https://www.mx5manual.com/page.html?docid=SM352850", "casterDeg": 8.3, "camberFrontDeg": -0.5, "toeFrontDeg": 0.15},
-    {"scope": "ND 后桥，轮心至翼子板 350–358 mm", "url": "https://www.mx5manual.com/page.html?docid=SM352851&p=workshop&s=SC3327", "camberRearDeg": -1.383},
-    {"scope": "ND 维修手册前轮极限角", "url": "https://www.mx5manual.com/page.html?docid=SM352850", "innerDeg": 37.7, "outerDeg": 32.1},
-    {"url": "https://mazdamediapacks.com/en/archive-mazda-mx-5-roadster-2024/features/technical.html", "scope": "ND 英国双小齿轮电动助力", "assist": "EPS"}
+    {
+      "scope": "ND 2016 美国软顶；RF、后期及特别版沿用同代齿比，阻尼另估",
+      "url": "https://www.mazdausa.com/siteassets/pdf/brochures/2016/2016-mazda-mx-5/2016_mazda_mx-5_brochure.pdf#page=18",
+      "ratio": 15.5,
+      "turns": 2.7
+    },
+    {
+      "scope": "ND 前桥，轮心至翼子板 350–358 mm",
+      "url": "https://www.mx5manual.com/page.html?docid=SM352850",
+      "casterDeg": 8.3,
+      "camberFrontDeg": -0.5,
+      "toeFrontDeg": 0.15
+    },
+    {
+      "scope": "ND 后桥，轮心至翼子板 350–358 mm",
+      "url": "https://www.mx5manual.com/page.html?docid=SM352851&p=workshop&s=SC3327",
+      "camberRearDeg": -1.383
+    },
+    {
+      "scope": "ND 维修手册前轮极限角",
+      "url": "https://www.mx5manual.com/page.html?docid=SM352850",
+      "innerDeg": 37.7,
+      "outerDeg": 32.1
+    },
+    {
+      "url": "https://mazdamediapacks.com/en/archive-mazda-mx-5-roadster-2024/features/technical.html",
+      "scope": "ND 英国双小齿轮电动助力",
+      "assist": "EPS"
+    }
   ],
   "estimated": {
     "toeRearDeg": 0.16,
@@ -17,5 +41,19 @@
     "rearNPerRad": 76300,
     "shaftDampingNms": 0.4087
   },
-  "control": {"driverRate": 29, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 29,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "innerDeg": "related",
+    "outerDeg": "related",
+    "assist": "related"
+  }
 }

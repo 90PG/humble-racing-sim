@@ -27,6 +27,10 @@ test('steering records preserve provenance and load independently for every car 
           keys.add(key);
         }
       }
+      for(const [key,grade] of Object.entries(data.evidence??{})){
+        assert.ok(['exact','related'].includes(grade),id+' invalid evidence grade');
+        assert.ok(sources.some(source=>Object.hasOwn(source,key)),id+' evidence without a source '+key);
+      }
       const rack=steeringRack(data);
       for(const key of ['casterDeg','toeFrontDeg','toeRearDeg','camberFrontDeg','camberRearDeg'])
         assert.ok(Number.isFinite(rack[key]),id+' '+key);
@@ -50,7 +54,9 @@ test('steering records preserve provenance and load independently for every car 
       assert.ok(Math.abs(2*Math.hypot(outer,car.wheelbase)-rack.diameterM)<.001,car.id);
     }
     const expected=car.mass*(.85*.15*(car.wheelbase**2+car.tw**2)+.15*(car.bodyLength**2+(car.tw+.2)**2)/12);
-    assert.ok(Math.abs(expected-rack.yawKgM2)<.051,car.id);
+    // Some vehicle records round the estimate to whole kg·m².
+    const tolerance=Number.isInteger(rack.yawKgM2)?.501:.051;
+    assert.ok(Math.abs(expected-rack.yawKgM2)<tolerance,car.id);
   }
 });
 

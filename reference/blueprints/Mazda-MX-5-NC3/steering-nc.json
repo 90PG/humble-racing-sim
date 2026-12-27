@@ -1,9 +1,27 @@
 {
   "id": "nc",
   "sources": [
-    {"scope": "NC 2006 美国规格，RHT 及后期款沿用同代", "url": "https://news.mazdausa.com/download/SPECS-MX5-06.pdf#page=1", "ratio": 15, "turns": 2.7, "diameterM": 9.388},
-    {"scope": "NC 2009–14 17 英寸满油参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=304625&ModelName=MX-5%C2%A0Miata%2C17%C2%A0inch%C2%A0tires%2C%28Fuel%C2%A0tank%C2%A0full%29&brand=MAZDA%28NA%29", "casterDeg": 6.07, "camberFrontDeg": -0.22, "toeFrontDeg": 0.15, "camberRearDeg": -1.18, "toeRearDeg": 0.28},
-    {"url": "https://burnpavement.com/the-brains-behind-the-mx-5-part-i-nobuhiro-yamamoto-programme-manager/", "scope": "MX-5 工程师访谈，NA 至 NC 助力版本", "assist": "HPS"}
+    {
+      "scope": "NC 2006 美国规格，RHT 及后期款沿用同代",
+      "url": "https://news.mazdausa.com/download/SPECS-MX5-06.pdf#page=1",
+      "ratio": 15,
+      "turns": 2.7,
+      "diameterM": 9.388
+    },
+    {
+      "scope": "NC 2009–14 17 英寸满油参考",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=304625&ModelName=MX-5%C2%A0Miata%2C17%C2%A0inch%C2%A0tires%2C%28Fuel%C2%A0tank%C2%A0full%29&brand=MAZDA%28NA%29",
+      "casterDeg": 6.07,
+      "camberFrontDeg": -0.22,
+      "toeFrontDeg": 0.15,
+      "camberRearDeg": -1.18,
+      "toeRearDeg": 0.28
+    },
+    {
+      "url": "https://burnpavement.com/the-brains-behind-the-mx-5-part-i-nobuhiro-yamamoto-programme-manager/",
+      "scope": "MX-5 工程师访谈，NA 至 NC 助力版本",
+      "assist": "HPS"
+    }
   ],
   "estimated": {
     "lockDeg": 34.981,
@@ -14,5 +32,13 @@
     "rearNPerRad": 80869,
     "shaftDampingNms": 0.4666
   },
-  "control": {"driverRate": 26, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 26,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "diameterM": "related"
+  }
 }

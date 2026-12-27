@@ -1,8 +1,20 @@
 {
   "id": "utility16",
   "sources": [
-    {"scope": "RAV4 新西兰 GX 标准轮组", "url": "https://www.toyota.co.nz/globalassets/z-archive/cars-pre-tex/rav4/brochure/rav4-02.16-web.pdf#page=12", "turns": 2.83, "diameterM": 10.6, "assist": "EPS"},
-    {"scope": "XA40 AWD 225/65 R17", "url": "https://lemon-manuals.la/Toyota/2015/RAV4%20LE%2C%20FWD/Repair%20and%20Diagnosis%20%28Single%20Page%29/Suspension/Wheel%20Alignment/TOYOTA%20Wheel%20Alignment%20Specifications%20-%20RAV4/Wheel%20Alignment%20Specifications/RAV4%20AWD%20225%2F65%20R17%20Standard%20Package/", "casterDeg": 5.9, "toeFrontDeg": 0.12, "toeRearDeg": 0.18}
+    {
+      "scope": "RAV4 新西兰 GX 标准轮组",
+      "url": "https://www.toyota.co.nz/globalassets/documents/brochures/2016/rav4-effective-aug-2016.pdf#page=7",
+      "turns": 2.83,
+      "diameterM": 10.6,
+      "assist": "EPS"
+    },
+    {
+      "scope": "XA40 AWD 225/65 R17",
+      "url": "https://lemon-manuals.la/Toyota/2015/RAV4%20LE%2C%20FWD/Repair%20and%20Diagnosis%20%28Single%20Page%29/Suspension/Wheel%20Alignment/TOYOTA%20Wheel%20Alignment%20Specifications%20-%20RAV4/Wheel%20Alignment%20Specifications/RAV4%20AWD%20225%2F65%20R17%20Standard%20Package/",
+      "casterDeg": 5.9,
+      "toeFrontDeg": 0.12,
+      "toeRearDeg": 0.18
+    }
   ],
   "estimated": {
     "camberFrontDeg": -0.4,
@@ -16,5 +28,16 @@
     "rearNPerRad": 98344,
     "shaftDampingNms": 0.8442
   },
-  "control": {"driverRate": 19, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 19,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "turns": "exact",
+    "diameterM": "exact",
+    "assist": "exact",
+    "casterDeg": "related",
+    "toeFrontDeg": "related",
+    "toeRearDeg": "related"
+  }
 }

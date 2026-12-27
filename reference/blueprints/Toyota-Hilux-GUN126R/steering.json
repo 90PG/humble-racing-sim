@@ -1,7 +1,11 @@
 {
   "id": "pickup15",
   "sources": [
-    {"scope": "Hilux 新西兰双排，圈数按同代", "url": "https://www.toyota.co.nz/globalassets/z-archive/cars-pre-tex/hilux/hilux-4wd/specifications/broshure/hilux_4wd_2014.pdf#page=2", "turns": 3.72}
+    {
+      "scope": "2015 年澳规 HiLux 4×4 双排，新世代发布资料转述",
+      "url": "https://practicalmotoring.com.au/car-news/2016-toyota-hilux-all-the-details-you-need-to-know/",
+      "turns": 3.43
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -10,14 +14,20 @@
     "toeRearDeg": 0.16,
     "camberFrontDeg": -0.4,
     "camberRearDeg": -0.8,
-    "ratio": 20.87,
+    "ratio": 19.24,
     "lockDeg": 32.086,
     "mechanicalTrailMm": 11.3,
     "pneumaticTrailMm": 19.1,
     "yawKgM2": 3963.0,
     "frontNPerRad": 157431,
     "rearNPerRad": 131946,
-    "shaftDampingNms": 0.7031
+    "shaftDampingNms": 0.7783
   },
-  "control": {"driverRate": 17, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 17,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "turns": "related"
+  }
 }

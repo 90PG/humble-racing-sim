@@ -1,9 +1,24 @@
 {
   "id": "e82135i",
   "sources": [
-    {"scope": "135i 2008 北美测试", "url": "https://s3.amazonaws.com/amv-prod-cad-assets/files/2008-bmw-135i-1.pdf#page=1", "ratio": 16},
-    {"scope": "E82 135i 北美运动悬架", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300297&ModelName=1%C2%A0Series%C2%A0%28E82%29%2C135i%C2%A0Coupe%2CSport%C2%A0Suspension&brand=BMW%28%28NA%29", "camberFrontDeg": -0.47, "toeFrontDeg": 0.27, "camberRearDeg": -1.83, "toeRearDeg": 0.3},
-    {"url": "https://bmwrepairguide.com/virtual-library/technical-training/ST707-E82-E88-Complete-Vehicle.pdf#page=20", "scope": "E82 135i Servotronic 液压泵", "assist": "HPS"}
+    {
+      "scope": "135i 2008 北美测试",
+      "url": "https://s3.amazonaws.com/amv-prod-cad-assets/files/2008-bmw-135i-1.pdf#page=1",
+      "ratio": 16
+    },
+    {
+      "scope": "E82 135i 北美运动悬架",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300297&ModelName=1%C2%A0Series%C2%A0%28E82%29%2C135i%C2%A0Coupe%2CSport%C2%A0Suspension&brand=BMW%28%28NA%29",
+      "camberFrontDeg": -0.47,
+      "toeFrontDeg": 0.27,
+      "camberRearDeg": -1.83,
+      "toeRearDeg": 0.3
+    },
+    {
+      "url": "https://bmwrepairguide.com/virtual-library/technical-training/ST707-E82-E88-Complete-Vehicle.pdf#page=20",
+      "scope": "E82 135i Servotronic 液压泵",
+      "assist": "HPS"
+    }
   ],
   "estimated": {
     "casterDeg": 7.2,
@@ -16,5 +31,16 @@
     "rearNPerRad": 102877,
     "shaftDampingNms": 0.5562
   },
-  "control": {"driverRate": 26, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 26,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "assist": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related"
+  }
 }

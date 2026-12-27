@@ -1,9 +1,23 @@
 {
   "id": "sedan05",
   "sources": [
-    {"scope": "澳版 Corolla Ascent 2008", "url": "https://www.carsguide.com.au/car/15110448/toyota/corolla/nsw/minto/hatchback", "diameterM": 10.4},
-    {"scope": "同代北美 2ZR-FE 195/65 R15", "url": "https://lemon-manuals.la/Toyota/2012/Corolla%20Base%2C%20Automatic%20Trans/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/TOYOTA%20Wheel%20Alignment%20Specifications%20-%20Corolla/Wheel%20Alignment%20Specifications/COROLLA%20TMC%20Made%202ZR-FE%20195%2F65%20R15%20to%2007%2F2013/", "casterDeg": 2.83, "toeFrontDeg": 0, "toeRearDeg": 0.27},
-    {"scope": "澳版 E150 三厢 2009", "url": "https://www.australiancar.reviews/_pdfs/Toyota_Corolla-Sedan_E150-I_Specifications_200909.pdf#page=6", "turns": 2.9}
+    {
+      "scope": "澳版 Corolla Ascent 2008",
+      "url": "https://www.carsguide.com.au/car/15110448/toyota/corolla/nsw/minto/hatchback",
+      "diameterM": 10.4
+    },
+    {
+      "scope": "同代北美 2ZR-FE 195/65 R15",
+      "url": "https://lemon-manuals.la/Toyota/2012/Corolla%20Base%2C%20Automatic%20Trans/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/TOYOTA%20Wheel%20Alignment%20Specifications%20-%20Corolla/Wheel%20Alignment%20Specifications/COROLLA%20TMC%20Made%202ZR-FE%20195%2F65%20R15%20to%2007%2F2013/",
+      "casterDeg": 2.83,
+      "toeFrontDeg": 0,
+      "toeRearDeg": 0.27
+    },
+    {
+      "scope": "澳版 E150 三厢 2009",
+      "url": "https://www.australiancar.reviews/_pdfs/Toyota_Corolla-Sedan_E150-I_Specifications_200909.pdf#page=6",
+      "turns": 2.9
+    }
   ],
   "estimated": {
     "assist": "EPS",
@@ -18,5 +32,12 @@
     "rearNPerRad": 66705,
     "shaftDampingNms": 0.6224
   },
-  "control": {"driverRate": 21, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 21,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "diameterM": "related",
+    "turns": "related"
+  }
 }

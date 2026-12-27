@@ -1,10 +1,15 @@
 {
   "id": "sq7",
   "sources": [
-    {"scope": "4M SQ7 标准前轮转向", "url": "https://app.softorio.com/review-audi-4m-sq7-2016-on/", "ratio": 15.8, "diameterM": 12.4}
+    {
+      "scope": "Audi SQ7 4M 2016 年澳规原厂技术表",
+      "url": "https://www.australiancar.reviews/_pdfs/Audi_SQ7_4M_TechnicalData_201612.pdf#page=1",
+      "ratio": 15.8,
+      "diameterM": 12.4,
+      "assist": "EPS"
+    }
   ],
   "estimated": {
-    "assist": "EPS",
     "casterDeg": 6.2,
     "toeFrontDeg": 0.08,
     "toeRearDeg": 0.16,
@@ -19,5 +24,13 @@
     "rearNPerRad": 147396,
     "shaftDampingNms": 0.9875
   },
-  "control": {"driverRate": 21, "peakSlipRatio": 0.93}
+  "control": {
+    "driverRate": 21,
+    "peakSlipRatio": 0.93
+  },
+  "evidence": {
+    "ratio": "related",
+    "diameterM": "related",
+    "assist": "related"
+  }
 }

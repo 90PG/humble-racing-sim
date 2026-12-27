@@ -1,7 +1,13 @@
 {
   "id": "a3rally",
   "sources": [
-    {"scope": "2024 A3 Sportback 35 TFSI，量产底盘参考，拉力改装为估计", "url": "https://uploads.audi-mediacenter.com/system/production/car_motorizations/1176/file_en/3000505d34f50bbc9d409c309f9c8c5692e635f8/eTD-Audi-A3-Sportback-35-TFSI-110kW_240424.pdf?1713950500=#page=1", "ratio": 14.9, "diameterM": 11.1, "assist": "EPS"}
+    {
+      "scope": "2024 A3 Sportback 35 TFSI，量产底盘参考，拉力改装为估计",
+      "url": "https://uploads.audi-mediacenter.com/system/production/car_motorizations/1176/file_en/3000505d34f50bbc9d409c309f9c8c5692e635f8/eTD-Audi-A3-Sportback-35-TFSI-110kW_240424.pdf?1713950500=#page=1",
+      "ratio": 14.9,
+      "diameterM": 11.1,
+      "assist": "EPS"
+    }
   ],
   "estimated": {
     "casterDeg": 7,
@@ -18,5 +24,13 @@
     "rearNPerRad": 88598,
     "shaftDampingNms": 0.4644
   },
-  "control": {"driverRate": 31, "peakSlipRatio": 0.98}
+  "control": {
+    "driverRate": 31,
+    "peakSlipRatio": 0.98
+  },
+  "evidence": {
+    "ratio": "related",
+    "diameterM": "related",
+    "assist": "related"
+  }
 }

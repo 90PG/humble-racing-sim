@@ -1,8 +1,21 @@
 {
   "id": "gt93",
   "sources": [
-    {"scope": "A80 英国 1993 涡轮版", "url": "https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/Supra-Gen4-UK-launch-pack-1993.pdf#page=12", "ratio": 16.5, "turns": 2.8},
-    {"scope": "Supra 1993–97", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=103311&ModelName=Supra&brand=TOYOTA%28EUR%29&nbsp%3BTurbo%2C%28JZA80%29=", "casterDeg": 3.5, "camberFrontDeg": -0.33, "toeFrontDeg": 0, "camberRearDeg": -1.5, "toeRearDeg": 0.3}
+    {
+      "scope": "A80 英国 1993 涡轮版",
+      "url": "https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/Supra-Gen4-UK-launch-pack-1993.pdf#page=12",
+      "ratio": 16.5,
+      "turns": 2.8
+    },
+    {
+      "scope": "Supra 1993–97",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=103311&ModelName=Supra&brand=TOYOTA%28EUR%29&nbsp%3BTurbo%2C%28JZA80%29=",
+      "casterDeg": 3.5,
+      "camberFrontDeg": -0.33,
+      "toeFrontDeg": 0,
+      "camberRearDeg": -1.5,
+      "toeRearDeg": 0.3
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -14,5 +27,12 @@
     "rearNPerRad": 102672,
     "shaftDampingNms": 0.5864
   },
-  "control": {"driverRate": 24, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 24,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related"
+  }
 }

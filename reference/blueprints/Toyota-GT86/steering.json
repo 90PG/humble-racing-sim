@@ -1,8 +1,20 @@
 {
   "id": "gt86",
   "sources": [
-    {"scope": "86 新西兰首发规格", "url": "https://www.toyota.co.nz/about-toyota/toyota-news/2012/august/toyota-releases-details-of-all-new-86/", "ratio": 13.12, "turns": 2.78, "assist": "EPS"},
-    {"scope": "同底盘 BRZ 2013–14", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=306259&ModelName=BRZ&brand=SUBARU%28NA%29", "casterDeg": 5.9, "toeFrontDeg": 0, "toeRearDeg": 0.17}
+    {
+      "scope": "86 新西兰首发规格",
+      "url": "https://www.toyota.co.nz/about-toyota/toyota-news/2012/august/toyota-releases-details-of-all-new-86/",
+      "ratio": 13.12,
+      "turns": 2.78,
+      "assist": "EPS"
+    },
+    {
+      "scope": "同底盘 BRZ 2013–14",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=306259&ModelName=BRZ&brand=SUBARU%28NA%29",
+      "casterDeg": 5.9,
+      "toeFrontDeg": 0,
+      "toeRearDeg": 0.17
+    }
   ],
   "estimated": {
     "camberFrontDeg": -0.8,
@@ -15,5 +27,16 @@
     "rearNPerRad": 84384,
     "shaftDampingNms": 0.6081
   },
-  "control": {"driverRate": 27, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 27,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "assist": "related",
+    "casterDeg": "related",
+    "toeFrontDeg": "related",
+    "toeRearDeg": "related"
+  }
 }

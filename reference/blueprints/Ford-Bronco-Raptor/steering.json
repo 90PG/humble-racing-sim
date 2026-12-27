@@ -1,8 +1,16 @@
 {
   "id": "broncoraptor",
   "sources": [
-    {"scope": "2022 Bronco Raptor 试车", "url": "https://www.motortrend.com/features/2022-ford-bronco-raptor-first-test-0-60-mph-review", "turns": 3.2},
-    {"url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2022/specs/2022-Ford-Bronco-Raptor-Technical-Specifications.pdf#page=4", "scope": "2022 Bronco Raptor 技术规格", "assist": "EPS"}
+    {
+      "scope": "2022 Bronco Raptor 试车",
+      "url": "https://www.motortrend.com/features/2022-ford-bronco-raptor-first-test-0-60-mph-review",
+      "turns": 3.2
+    },
+    {
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2022/specs/2022-Ford-Bronco-Raptor-Technical-Specifications.pdf#page=4",
+      "scope": "2022 Bronco Raptor 技术规格",
+      "assist": "EPS"
+    }
   ],
   "estimated": {
     "casterDeg": 4.5,
@@ -19,5 +27,12 @@
     "rearNPerRad": 140826,
     "shaftDampingNms": 1.1724
   },
-  "control": {"driverRate": 19, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 19,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "turns": "exact",
+    "assist": "exact"
+  }
 }

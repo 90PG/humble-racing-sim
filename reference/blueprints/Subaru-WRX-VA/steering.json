@@ -1,16 +1,30 @@
 {
   "id": "wrx",
   "sources": [
-    {"scope": "WRX S4 VAG 日本规格", "url": "https://carmodelchange.net/data/subaru/wrx_s4/2014_8_wrx_s4_specifications.pdf#page=1", "ratio": 14.5, "assist": "EPS"},
-    {"scope": "北美 2014 上一代 WRX / STI 参考", "url": "https://www.jdmfsm.info/Auto/Japan/Subaru/Impreza/2014/USDM%20WRX%20%26%20STi%20FSM%202014/CHASSIS%20SECTION.pdf#page=163", "casterDeg": 6.5},
-    {"scope": "北美 WRX 2015 同代", "url": "https://www.prnewswire.com/news-releases/all-new-2015-subaru-wrxr-stir-debuts-at-north-american-international-auto-show-in-detroit-240101081.html", "turns": 2.8}
+    {
+      "scope": "2014 年日规 WRX S4 原厂规格，最小转弯半径 5.5 m",
+      "url": "https://ucar.subaru.jp/img/catalog/201408_wrx_s4.pdf#page=5",
+      "ratio": 14.5,
+      "assist": "EPS",
+      "diameterM": 11
+    },
+    {
+      "scope": "北美 2014 上一代 WRX / STI 参考",
+      "url": "https://www.jdmfsm.info/Auto/Japan/Subaru/Impreza/2014/USDM%20WRX%20%26%20STi%20FSM%202014/CHASSIS%20SECTION.pdf#page=163",
+      "casterDeg": 6.5
+    },
+    {
+      "scope": "北美 WRX 2015 同代",
+      "url": "https://www.prnewswire.com/news-releases/all-new-2015-subaru-wrxr-stir-debuts-at-north-american-international-auto-show-in-detroit-240101081.html",
+      "turns": 2.8
+    }
   ],
   "estimated": {
     "toeFrontDeg": 0.08,
     "toeRearDeg": 0.16,
     "camberFrontDeg": -0.4,
     "camberRearDeg": -0.8,
-    "lockDeg": 34.759,
+    "lockDeg": 33.168,
     "mechanicalTrailMm": 31.1,
     "pneumaticTrailMm": 18.2,
     "yawKgM2": 2305.9,
@@ -18,5 +32,15 @@
     "rearNPerRad": 89722,
     "shaftDampingNms": 0.7531
   },
-  "control": {"driverRate": 25, "peakSlipRatio": 0.94}
+  "control": {
+    "driverRate": 25,
+    "peakSlipRatio": 0.94
+  },
+  "evidence": {
+    "ratio": "exact",
+    "assist": "exact",
+    "diameterM": "exact",
+    "casterDeg": "related",
+    "turns": "related"
+  }
 }

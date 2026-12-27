@@ -1,8 +1,17 @@
 {
   "id": "f45tourer",
   "sources": [
-    {"scope": "F45 218i 首发规格", "url": "https://www.ausmotive.com/downloads/BMW/2Series-Active-Tourer-Feb2014.pdf#page=28", "ratio": 15.7, "diameterM": 11.3},
-    {"scope": "BMW 218i Active Tourer 2014 原厂规格，EPS 标配", "url": "https://www.press.bmwgroup.com/global/article/attachment/T0166346EN/270600#page=28", "assist": "EPS"}
+    {
+      "scope": "BMW 218i Active Tourer 2014 原厂规格",
+      "url": "https://www.press.bmwgroup.com/global/article/attachment/T0166346EN/270600#page=28",
+      "ratio": 15.7,
+      "diameterM": 11.3
+    },
+    {
+      "scope": "BMW 218i Active Tourer 2014 原厂规格，EPS 标配",
+      "url": "https://www.press.bmwgroup.com/global/article/attachment/T0166346EN/270600#page=28",
+      "assist": "EPS"
+    }
   ],
   "estimated": {
     "casterDeg": 5,
@@ -19,5 +28,13 @@
     "rearNPerRad": 82042,
     "shaftDampingNms": 0.7089
   },
-  "control": {"driverRate": 21, "peakSlipRatio": 0.92}
+  "control": {
+    "driverRate": 21,
+    "peakSlipRatio": 0.92
+  },
+  "evidence": {
+    "ratio": "exact",
+    "diameterM": "exact",
+    "assist": "exact"
+  }
 }

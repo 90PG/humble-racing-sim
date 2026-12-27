@@ -1,8 +1,22 @@
 {
   "id": "e46m3",
   "sources": [
-    {"scope": "E46 M3 美规标准齿条，双门及敞篷", "url": "https://www.press.bmwgroup.com/usa/article/attachment/T0022127EN_US/41385#page=4", "ratio": 15.4, "turns": 3, "diameterM": 11.003},
-    {"scope": "E46 M3 欧规定位区间中值", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=100336&ModelName=3%C2%A0Series%C2%A0%28E46%29%2CM3&brand=BMW%28EUR%29", "casterDeg": 7.67, "camberFrontDeg": -1, "toeFrontDeg": 0.27, "camberRearDeg": -1.75, "toeRearDeg": 0.37}
+    {
+      "scope": "E46 M3 美规标准齿条，双门及敞篷",
+      "url": "https://www.press.bmwgroup.com/usa/article/attachment/T0022127EN_US/41385#page=4",
+      "ratio": 15.4,
+      "turns": 3,
+      "diameterM": 11.003
+    },
+    {
+      "scope": "E46 M3 欧规定位区间中值",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=100336&ModelName=3%C2%A0Series%C2%A0%28E46%29%2CM3&brand=BMW%28EUR%29",
+      "casterDeg": 7.67,
+      "camberFrontDeg": -1,
+      "toeFrontDeg": 0.27,
+      "camberRearDeg": -1.75,
+      "toeRearDeg": 0.37
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -14,5 +28,18 @@
     "rearNPerRad": 104939,
     "shaftDampingNms": 0.5703
   },
-  "control": {"driverRate": 28, "peakSlipRatio": 0.97}
+  "control": {
+    "driverRate": 28,
+    "peakSlipRatio": 0.97
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "diameterM": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related"
+  }
 }

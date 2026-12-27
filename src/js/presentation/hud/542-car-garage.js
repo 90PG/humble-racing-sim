@@ -110,14 +110,21 @@ function steeringSourceRows(sp,row){
   const zh=getLang()==='zh';
   const fields=[['ratio','转向比','Steering ratio',' :1'],['edgeRatio','外侧转向比','Off-centre ratio',' :1'],['turns','方向盘圈数','Lock-to-lock turns',''],['diameterM','转弯直径','Turning diameter',' m'],['casterDeg','主销后倾角','Caster','°'],['mechanicalTrailMm','机械拖距','Mechanical trail',' mm'],['pneumaticTrailMm','气动拖距','Pneumatic trail',' mm'],['toeFrontDeg','前束（前轴总计）','Front total toe','°'],['toeRearDeg','前束（后轴总计）','Rear total toe','°'],['camberFrontDeg','前轮外倾角','Front camber','°'],['camberRearDeg','后轮外倾角','Rear camber','°'],['assist','助力类型','Power assistance',''],['yawKgM2','横摆惯量','Yaw inertia',' kg·m²'],['frontNPerRad','前轴侧偏刚度','Front cornering stiffness',' N/rad'],['rearNPerRad','后轴侧偏刚度','Rear cornering stiffness',' N/rad'],['shaftDampingNms','转向轴阻尼','Steering shaft damping',' N·m·s/rad'],['lockDeg','等效最大转角','Equivalent lock','°']];
   fields.push(['innerDeg','内轮极限角','Inner wheel lock','°'],['outerDeg','外轮极限角','Outer wheel lock','°']);
+  fields.push(['variable','可变转向比','Variable ratio','']);
   const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return fields.map(([key,cn,en,unit])=>{
+  const sourceRows=fields.map(([key,cn,en,unit])=>{
     const source=record.sources.findLast(s=>Object.hasOwn(s,key));
     const value=source?source[key]:record.estimated[key];
-    if(value==null)return '';
-    const provenance=source?`<a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.scope)}</a> · ${zh?'来源参考，车型匹配待核':'Source reference, fitment unverified'}`:(zh?'出厂估算，可信程度较低':'Factory estimate, low confidence');
-    return row(escape(zh?cn:en),escape(typeof value==='number'?Number(value.toFixed(2)):value)+unit+'<br><small>'+provenance+'</small>');
+    if(value==null)return row(escape(zh?cn:en),zh?'未收集':'Not collected');
+    const grade=record.evidence?.[key];
+    const label=grade==='related'?(zh?'近似车型或其他市场参考，可信程度中等':'Related model or market, medium confidence'):grade==='exact'?(zh?'对应车型资料，可信程度较高':'Matching model, higher confidence'):(zh?'来源及车型匹配待核':'Source and fitment unverified');
+    const note=zh&&record.estimateNotes?.[key]?' · '+escape(record.estimateNotes[key]):'';
+    const provenance=source?`<a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.scope)}</a> · ${label}`:(zh?'出厂估算，可信程度较低':'Factory estimate, low confidence')+note;
+    const shown=typeof value==='boolean'?(zh?(value?'是':'否'):(value?'Yes':'No')):typeof value==='number'?Number(value.toFixed(2)):value;
+    return row(escape(zh?cn:en),escape(shown)+unit+'<br><small>'+provenance+'</small>');
   }).join('');
+  const controlLabel=zh?'游戏调校参数，非实车测量':'Game tuning value, not a vehicle measurement';
+  return sourceRows+[['driverRate','主动转向速率','Driver steering rate',' /s'],['peakSlipRatio','目标侧偏比例','Target slip ratio','']].map(([key,cn,en,unit])=>row(escape(zh?cn:en),escape(record.control[key])+unit+'<br><small>'+controlLabel+'</small>')).join('');
 }
 function carDetailParamsHTML(tt){
   const sp=CAR_SPECS[tt],pk=specPeaks(sp),win=tyreWindow(setupOf(tt).psi,tt);

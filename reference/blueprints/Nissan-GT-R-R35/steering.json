@@ -1,8 +1,16 @@
 {
   "id": "r35",
   "sources": [
-    {"scope": "GT-R 2009 北美试车数据", "url": "https://www.motortrend.com/features/2009-motor-trend-car-of-the-year-winner-nissan-gt-r", "ratio": 15},
-    {"scope": "英国 GT-R 同代", "url": "https://autocatalogarchive.com/wp-content/uploads/2017/07/Nissan-GT-R-2011-UK.pdf#page=11", "turns": 2.4}
+    {
+      "scope": "GT-R 2009 北美试车数据",
+      "url": "https://www.motortrend.com/features/2009-motor-trend-car-of-the-year-winner-nissan-gt-r",
+      "ratio": 15
+    },
+    {
+      "scope": "英国 GT-R 同代",
+      "url": "https://autocatalogarchive.com/wp-content/uploads/2017/07/Nissan-GT-R-2011-UK.pdf#page=11",
+      "turns": 2.4
+    }
   ],
   "estimated": {
     "assist": "HPS",
@@ -19,5 +27,12 @@
     "rearNPerRad": 116224,
     "shaftDampingNms": 0.7183
   },
-  "control": {"driverRate": 27, "peakSlipRatio": 0.96}
+  "control": {
+    "driverRate": 27,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related"
+  }
 }
