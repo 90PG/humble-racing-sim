@@ -1,6 +1,6 @@
 # Wellington Regional Hospital, Newtown
 
-[Eight game views](wellington-hospital.jpg) show the Riddiford Street approach, main doors, emergency forecourt, south podium, Te Wao Nui entrance, elevated link, roof plan and east elevations. The two destinations use separate approach points. The road test samples the mapped lanes and their shoulders under the covered approaches.
+[Earlier game views](wellington-hospital.jpg) show the Riddiford Street approach, main doors, emergency forecourt, south podium, Te Wao Nui entrance, elevated link, roof plan and east elevations. The two destinations use separate approach points. The road test samples the mapped lanes and their shoulders under the covered approaches.
 
 ## Photo references
 
@@ -13,12 +13,18 @@
 
 Esri World Imagery at zoom 19 was reprojected to the Wellington city frame. The crop starts at (155,2120), sampled at 2 pixels per metre. The main site uses (338,2478) at 14.5°, Te Wao Nui (298,2347) at 1° and Grace Neill (429,2400) at −13°. Roof checks used Wellington City Council / LINZ Wellington City 2025 DSM, BQ31_10000_0304, 1 m, CC BY 4.0. The two pad levels are approximately 51 and 67 m above datum. The navigation sites use the project's LINZ NZ DEM grids.
 
-This exterior model replaces nine map footprints. The rear service façades, link cross-sections, planting, signs and parked cars are simplified. The opening under the children's hospital link accommodates the game road profile. The surrounding medical school and secondary campus buildings remain outside the model. The game is not a wayfinding map.
+This exterior model replaces ten map footprints. The rear service façades, link cross-sections, planting, signs and parked cars are simplified. The opening under the children's hospital link accommodates the game road profile. The surrounding medical school and secondary campus buildings remain outside the model. The game is not a wayfinding map.
 
 ## Campus parking
 
 [Health NZ](https://www.healthnz.govt.nz/hospitals-services/hospitals/wellington-hutt-and-kapiti/wellington-regional-hospital) and the [campus map](https://wellingtonicu.com/Data/Maps/location.pdf) informed the Riddiford Street underground approach and Hospital Road access to Zone C behind Grace Neill. The underground approach ends at the signed portal. No verified basement layout was available.
 
-Checked row centres against Esri World Imagery at zoom 19 (2 pixels/m, acquisition date unknown), with a 4 pixels/m overlay. The model marks 8 emergency frontage spaces, 142 around Te Wao Nui and 186 on the eastern terraces. These are model counts, including restricted areas, with no claim of public availability.
+Checked row centres against Esri World Imagery at zoom 19 (2 pixels/m, acquisition date unknown), with a 4 pixels/m overlay. The model marks 8 emergency frontage spaces, 142 around Te Wao Nui 186 on the eastern terraces and 195 south of Emergency. These are model counts, including restricted areas, with no claim of public availability.
 
-[Game views](wellington-hospital-parking.jpg) include approaches, overheads and the portal. Checked with imagery on and off, at distance and after unloading and rebuilding three terrain tiles. All three vertex buffers matched after reload. The 172 displayed cars had at most 40 mm sampled wheel deviation. Automated clearance and grade checks do not include a continuous two-way driving run.
+[Earlier parking views](wellington-hospital-parking.jpg) include approaches, overheads and the portal. Checked with imagery on and off, at distance and after unloading and rebuilding three terrain tiles. All three vertex buffers matched after reload. The 172 displayed cars had at most 40 mm sampled wheel deviation. Automated clearance and grade checks do not include a continuous two-way driving run.
+
+## Riddiford and Mein Street revision
+
+[Street-level game review](wellington-hospital-south.jpg) follows the supplied October 2024 Riddiford Street views, the emergency forecourt, the June 2019 ambulance view and the October 2024 Mein Street approach. The 2019 image informs the raised station and its supports. The sign, roof profiles, palms, bus shelters and tower materials are approximations. The shelters omit transparent panels. Campus roads constrain the forecourt and some kerbs and pedestrian railings are omitted.
+
+Esri imagery was sampled at four pixels per metre from (203,2370), (245,2510) and (290,2610) to locate the front steps, glazed emergency frontage, ambulance building and fifteen southern parking rows. The 195 model bays include public and restricted areas. Parking beneath the ambulance building is left unmarked. The earlier counts and reload measurements above predate the south extension.

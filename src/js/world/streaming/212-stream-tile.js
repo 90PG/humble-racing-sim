@@ -619,6 +619,7 @@ function* buildLandTrees(t,grid,scenic,bush){
     }
   }
   function clearOfBuildingsAndRoads(x,z){
+    if(game.track.lotBeds?.some(b=>b.clearTree?.(x,z)))return false;
     if(cityBuildingReplaced(x,z)||!anchors.free(x,z,0,0))return false;
     for(const b of blocks)if(RallyRuntime.insideRotatedBox(x,z,b,1.2))return false;
     for(const f of footprints){
@@ -654,7 +655,7 @@ function* buildLandTrees(t,grid,scenic,bush){
     }
     if(vhash(a,b,43)>=density*qualScale())continue;
     if(game.track.park&&!game.track.park.clear(x,z,2.2))continue;
-    if(!clearOfBuildingsAndRoads(x,z)||game.track.lotBeds?.some(b=>b.clearTree?.(x,z)))continue;
+    if(!clearOfBuildingsAndRoads(x,z))continue;
     const scale=(id===3?.62:1)*(.78+.62*vhash(a,b,44));
     candidates.push([x,tileSurfaceHeight(t,x,z)-.2,z,scale]);
     tileShade(t,x,z,.6,.6,1,0,.34);

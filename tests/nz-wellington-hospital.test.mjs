@@ -9,13 +9,13 @@ const {build,marks}=new Function('T','asset',read('js/world/170-props-kit.js')+'
   read('js/world/062-wellington-landmarks.js')+
   ';return {build:buildWellingtonLandmarks,marks:WELLINGTON_SHOPS.concat(WELLINGTON_LANDMARKS)}')(T,(_,make)=>make());
 const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
-const root=new T.Group(),names=['惠灵顿区域医院','Te Wao Nui 儿童医院','Grace Neill Block'];
+const root=new T.Group(),names=['惠灵顿区域医院','Te Wao Nui 儿童医院','Grace Neill Block','Wellington Free Ambulance'];
 build({root,shops:marks.filter(s=>s.n===names[2]),terrain:()=>18,toWorld:(x,z)=>({x,z,yaw:0})});
 root.updateMatrixWorld(true);
 const campus=names.map(n=>root.getObjectByName(n));
-test('Newtown hospital replaces nine surveyed footprints and steps up to the two roof pads',()=>{
+test('Newtown hospital replaces ten surveyed footprints and steps up to the two roof pads',()=>{
   const keys=marks.filter(m=>names.includes(m.n)).flatMap(m=>m.blocks);
-  assert.equal(new Set(keys.map(String)).size,9);
+  assert.equal(new Set(keys.map(String)).size,10);
   for(const [x,z] of keys)assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
   for(const [i,x,z,h] of [[0,1,-41,33],[0,58,91,49],[1,24,0,15],[2,1,0,47]]){
     const mesh=campus[i],eye=mesh.localToWorld(new T.Vector3(x,80,z));
