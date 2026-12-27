@@ -5733,8 +5733,86 @@ function wellingtonCentralLibrary(add,box){
   }
 }
 
+// National Library of New Zealand. Esri World Imagery z19, tile 516683/328253:
+// the west terrace is outside the 69 × 61 m roof. Local +Z faces Aitken St.
+// Entrance reference https://natlib.govt.nz/he-tohu/learning/school-visits/visit-he-tohu-wellington
+function wellingtonNationalLibrary(add,box){
+  const stone=0xd5d0c3,edge=0xbcb8ae,basalt=0x484a50,glass=0x243744,
+    bronze=0x725348,steel=0x91999a,roof=0x74777a;
+  box(0,-.4,0,65,6.8,57,basalt);
+  box(0,5.05,0,63,4.1,55,glass);
+  box(0,3,0,67,.36,59,basalt);
+  for(const s of [-1,1]){
+    for(let i=-4;i<=4;i++)box(i*7.6,5.1,s*28.2,1.15,4,1.5,edge);
+    for(let i=-3;i<=3;i++)box(s*32.3,5.1,i*8,1.5,4,1.15,edge);
+  }
+  // Three tiers of folded precast panels. Narrow returns leave the corner windows open.
+  box(0,13.45,0,66.4,12.9,58.4,glass);
+  for(let level=0;level<3;level++){
+    const y=7+level*4.3;
+    box(0,y+.47,0,69,.94,61,stone);
+    for(const s of [-1,1]){
+      for(const t of [-1,1]){
+        box(s*33.18,y+2.6,t*29.18,.22,3.4,.22,bronze);
+        for(let k=1;k<=2;k++){
+          box(s*(33.2-k),y+2.6,t*29.2,.09,3.4,.13,bronze);
+          box(s*33.2,y+2.6,t*(29.2-k),.13,3.4,.09,bronze);
+        }
+      }
+      for(const side of [false,true]){
+        const count=side?20:23,pitch=(side?55:63)/count;
+        for(let i=0;i<count;i++){
+          const u=(i-(count-1)/2)*pitch;
+          const panel=new T.BoxGeometry(2.28,4.3,1.56,1,2,1);
+          const p=panel.attributes.position;
+          for(let j=0;j<p.count;j++){
+            const fold=p.getY(j)===0?1:0;
+            p.setX(j,p.getX(j)+.32*fold);
+            p.setZ(j,p.getZ(j)+.24*fold);
+          }
+          panel.computeVertexNormals();
+          panel.rotateY(side?s*Math.PI/2:s===1?0:Math.PI);
+          add(panel,stone,side?s*33.72:u,y+2.15,side?u:s*29.72);
+        }
+      }
+    }
+  }
+  box(0,20.38,0,69,.96,61,stone);
+  box(0,20.88,0,68.1,.12,60.1,roof);
+  // Central light well, paired mechanical rooms and the southern louvres.
+  box(0,21.5,0,20,1.2,28,basalt);
+  box(0,22,-5,19,.4,15,0xe5e3db);
+  box(0,22,8,19,.5,10,steel);
+  for(const s of [-1,1]){
+    box(s*16.4,22.25,0,10.3,2.7,19,bronze);
+    for(const z of [-6,0,6]){
+      add(new T.CylinderGeometry(1.2,1.2,.4,12),steel,s*16.4,23.8,z);
+      add(new T.CylinderGeometry(.93,.93,.12,12),basalt,s*16.4,24,z);
+    }
+  }
+  for(let i=-5;i<=5;i++)box(i*1.35,21,22,.48,.36,9,basalt);
+  // Molesworth Street landing, glazed entry and south-facing split stair.
+  box(-37,0,4,9,6,28,basalt);
+  box(-34,6,6,5,6,12,0x457181);
+  for(let i=-3;i<=3;i++)box(-36.55,6,6+i*2,.14,6,.1,steel);
+  box(-35,6.6,6,9,.24,13,steel);
+  box(-32,5.15,6,2,4.3,11,glass);
+  for(let i=0;i<18;i++)box(-39,(3-i/6)/2-1,18.22+i*.44,5,5-i/6,.45,edge);
+  for(const x of [-41.45,-39,-36.55]){
+    for(const z of [18,22,26])box(x,3.45-(z-18)*.375,z,.09,1.05,.09,steel);
+    add(new T.BoxGeometry(.1,.1,8.58).rotateX(.36),steel,x,2.45,22);
+  }
+  box(-33.6,-.1,24,5.8,6.2,12,basalt);
+  box(-22,1.24,28.52,13,2.55,.12,glass);
+  for(let i=-3;i<=3;i++)box(-22+i*2,1.24,28.62,.12,2.55,.12,steel);
+}
+
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
+  {n:'National Library of New Zealand',x:158,z:-1102,yaw:-.45,datumY:14,driveX:143.47,driveZ:-1062.08,
+    blocks:[[158,-1102]],model:wellingtonNationalLibrary,
+    signs:[{text:'NATIONAL LIBRARY OF NEW ZEALAND',x:-36.53,y:2.18,z:24,w:10.8,h:.64,yaw:-Math.PI/2},
+      {text:'TE PUNA MĀTAURANGA O AOTEAROA',x:-36.53,y:1.44,z:24,w:10.8,h:.64,yaw:-Math.PI/2}]},
   {n:'Lambton Cable Car Station',x:-81,z:-248.2,yaw:90,entranceZ:11.2,
     blocks:[[-117,-246],[-99,-253],[-98,-247]],model:wellingtonLambtonStation,
     signs:[{text:'WELLINGTON CABLE CAR',x:0,y:5.46,z:1.19,w:7.2,h:1.24,paint:0xab3028}]},
