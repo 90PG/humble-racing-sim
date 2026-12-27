@@ -456,3 +456,22 @@ test('Aon tower beams, uprights and braces share one connected frame',()=>{
   assert.equal(seen.size,edges.length);
   frame.dispose();
 });
+
+test('Willis retail replaces three parcels with the optician north of the recessed bank',()=>{
+  const shop=shops.find(s=>s.n.includes('Oscar Wylee'));
+  const blocks=JSON.parse(gunzipSync(read('data/wellington.gz'))).buildings;
+  assert.equal(shop.blocks.length,3);
+  for(const [x,z] of shop.blocks)assert.ok(blocks.some(([a,b])=>a===x&&b===z));
+  const root=new T.Group();
+  build({root,shops:[shop],terrain:()=>3});
+  const store=root.getObjectByName(shop.n);
+  store.updateMatrixWorld();
+  const at=name=>{
+    const sign=shop.signs.find(s=>s.text===name);
+    return store.localToWorld(new T.Vector3(sign.x,sign.y,sign.z));
+  };
+  assert.ok(at('laserclinics').z<at('OSCAR WYLEE').z);
+  assert.ok(at('OSCAR WYLEE').z<at('ANZ').z);
+  assert.ok(at('ANZ').z<at('Spark').z);
+  assert.ok(store.geometry.attributes.position.array.every(Number.isFinite));
+});

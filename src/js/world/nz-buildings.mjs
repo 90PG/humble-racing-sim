@@ -1,6 +1,7 @@
 // OSM can describe both the podium and the towers of one building.
 // Produce only the visible parts of each wall and roof. Neighbouring
 // tiles can arrive in either order, so keep the small active set indexed.
+import {willisFace,willisShop} from './willis-frontages.mjs';
 import ClipperLib from 'clipper-lib';
 const {Clipper,PolyTree,PolyType,ClipType,PolyFillType}=ClipperLib;
 const snap=.145; // precision of the two independent decimetre rings
@@ -132,6 +133,11 @@ function shopTrim(b,e,a,c,lo,hi,depth,kind,pitch,pos,uv,style,rgb,idx,x0,z0){
     }
     idx.push(n,n+1,n+2,n+2,n+1,n+3, n+2,n+3,n+6,n+6,n+3,n+7,
       n+4,n+5,n,n,n+5,n+1, n+4,n,n+6,n+6,n,n+2, n+1,n+5,n+3,n+3,n+5,n+7);
+  }
+  const profile=willisFace(e);
+  if(profile&&width>=2.8&&lo<=b.y+.1&&hi-b.y>=5.5&&hi===b.top){
+    willisShop(profile,width,b.y,lo,hi,Math.max(.23,depth),strip);
+    return;
   }
   if(hi===b.top&&hi-lo>.6){
     strip(0,width,hi-.31,.31,0,.14,trim);

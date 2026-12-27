@@ -2975,6 +2975,21 @@ function wellingtonWillisGlass(add,box){
     box(x,1.65,.16,2.04,3.54,.21,frame);
     box(x,1.55,.29,1.88,2.87,.09,j===8||j===6?0xb28a60:0x364757);
   }
+  // 8 Willis lobby, bronze door frames and the adjacent outdoor shop.
+  for(const x of [-11.35,-9.57]){
+    box(x,1.36,.4,1.68,2.72,.11,0x526575);
+    box(x,2.55,.48,1.66,.07,.07,metal);
+    box(x,1.33,.5,.06,2.47,.08,frame);
+    box(x+.16,1.14,.56,.055,.72,.05,0xe0b984);
+  }
+  for(const x of [-20.25,-18.12,-15.99,-13.86,-8.1,-5.99,-3.88,-1.77]){
+    box(x,1.42,.38,1.94,2.56,.08,0x8b7358);
+    box(x,2.53,.45,1.73,.06,.05,0xffdfaf);
+    for(let j=0;j<3;j++){
+      box(x, .45+j*.48,.47,1.77,.065,.08,frame);
+      for(let k=-1;k<=1;k++)box(x+k*.52,.66+j*.48,.45,.38,.32,.07,[0x425762,0xc06a32,0xb59a68][(j+k+1)%3]);
+    }
+  }
   box(-10.7,3.52,1.11,21.5,.13,2.38,0x628593);
   for(let i=0;i<=27;i++)box(-21.4+i*.79,3.49,1.14,.082,.19,2.48,frame);
   box(-10.7,3.49,2.34,21.5,.14,.11,frame);
@@ -3327,6 +3342,88 @@ function wellingtonCustomhouseRow(){
     },signs:[{text:'ZAMBESI',x:3,y:3.78,z:2.11,w:5,h:.65,paint:pale,ink:iron}]};
 }
 
+// Local x runs north from chainage 65 m. The projecting glazed shop is
+// two metres ahead of the bank. Keep the setback at the join to 8 Willis.
+function wellingtonWillisRetail(add,box){
+  const ink=0x151c28,steel=0x899ca4,blue=0x126abb,cream=0xe0dcd1;
+  const plan=(ring,h,color)=>wellingtonFootprint(add,ring.map(([s,t])=>[65-s,t]),-2,h,color);
+  plan([[31,-8.4],[32.6,-8.3],[32.5,-6],[52,-6.1],[52,-8.7],[53.5,-8.7],
+    [53.3,-19.7],[34.8,-19.5],[34.7,-23.4],[31,-23.4]],8.9,ink);
+  plan([[53.6,-7.9],[77.5,-8],[77,-29.8],[65.1,-29.8],[64.5,-52.8],[53.1,-52.6]],7.7,0x273e54);
+  plan([[77.5,-8],[97.4,-8],[97.2,-26.1],[77.5,-26.2]],8.5,cream);
+  function shop(l,r,z,frame,glow,n){
+    const w=r-l,x=(l+r)/2;
+    box(x,1.67,z,w,3.5,.18,frame);
+    for(let i=0;i<n;i++){
+      const u=l+(i+.5)*w/n,bay=w/n-.11;
+      const entry=i===Math.floor(n/2);
+      box(u,1.47,z+.12,bay,2.86,.11,entry?0x344753:glow);
+      box(u,2.77,z+.2,bay*.78,.05,.07,0xffedc5);
+      if(entry){
+        box(u,1.4,z+.22,.07,2.8,.08,frame);
+        box(u+.19,1.23,z+.29,.06,.76,.07,steel);
+      }else{
+        if(frame===ink&&glow===0xf1c688){
+          box(u,.57,z+.22,bay*.22,.91,.13,0x695a46);
+          for(let j=0;j<3;j++)box(u,.96+j*.15,z+.22,bay*(.94-.15*j),.055,.15,cream);
+          for(let k=-1;k<=1;k++)box(u+k*.29,1.35,z+.22,.19,.067,.08,ink);
+        }else if(frame===ink){
+          box(u,.92,z+.21,bay*.92,1.65,.06,0xc2a687);
+          box(u,1.8,z+.23,bay*.92,.09,.08,steel);
+        }else if(frame===0x142f52){
+          box(u,1.05,z+.19,bay,.32,.07,0x4283a9);
+          if(i%3===1)box(u,1.78,z+.21,.72,.98,.09,blue);
+        }else{
+          box(u,.53,z+.2,bay*.85,.93,.13,0x423962);
+          box(u,1.34,z+.22,.59,.74,.09,0x86aabe);
+        }
+      }
+    }
+    box(x,3.28,z+.13,w,.56,.32,frame);
+  }
+  // Point-fixed glass over the optician and clinic, including the north return.
+  for(let i=0;i<10;i++){
+    const x=14+i*1.94;
+    box(x,6.21,-5.91,1.91,5.34,.15,[0x446475,0x63859a,0x4b7389][i%3]);
+    for(const d of [-.85,.85])for(const y of [5.29,5.53])box(x+d,y,-5.8,.071,.071,.06,steel);
+  }
+  box(22.73,5.41,-5.81,19.43,.04,.06,ink);
+  box(32.57,6.2,-7.18,.12,5.38,2.54,0x48687c);
+  box(32.6,1.7,-7.17,.18,3.6,2.54,ink);
+  box(33.35,4.39,-8.21,1.55,8.93,.41,0x465869);
+  box(33.4,3.53,-7.28,1.67,.19,2.21,ink);
+  for(const z of [-6.52,-7.67]){
+    box(32.71,1.48,z,.12,2.88,1.03,0x726653);
+    box(32.78,2.74,z,.05,.06,.84,0xffe2b6);
+  }
+  box(12.65,4.1,-8.31,2.74,9.32,.95,ink);
+  shop(14,16.9,-5.92,ink,0x344454,2);
+  shop(16.9,23.8,-5.92,ink,0xf1c688,4);
+  shop(23.8,32.45,-5.92,ink,0xcab396,5);
+  box(23,3.56,-5.12,20,.4,1.98,ink);
+  // ANZ portal and continuous cobalt fascia.
+  shop(-12.45,11.4,-7.87,0x142f52,0x73909b,12);
+  for(let i=0;i<6;i++){
+    const x=-10.36+i*3.94;
+    box(x,5.13,-7.78,3.62,2.97,.17,0x567c94);
+    box(x,5.13,-7.64,.09,3,.12,ink);
+    box(x-1.9,5.13,-7.62,.23,3.3,.31,steel);
+  }
+  box(-.55,3.44,-6.73,23.96,.45,2.65,blue);
+  box(-.55,3.46,-5.36,4,.63,.15,0x153765);
+  // Spark frontage, a stone surround and projecting glazed canopy.
+  shop(-32.32,-12.5,-7.88,0x343552,0x707d9f,10);
+  box(-22.4,6.03,-7.83,19.8,4.55,.2,0x436477);
+  for(let i=0;i<=10;i++){
+    const x=-32.25+i*1.97;
+    box(x,6,-7.63,.12,4.85,.22,steel);
+    box(x,3.64,-6.55,.1,.17,3.05,steel);
+    if(i%3===0)box(x,1.64,-7.51,.38,3.93,.46,cream);
+  }
+  box(-22.4,3.62,-6.55,19.9,.08,2.85,0x7196a5);
+  box(-17,3,-6.87,.15,.94,1.33,ink);
+}
+
 const WELLINGTON_SHOPS=[
   {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
   {n:'Lambton Cable Car Station',x:-81,z:-248.2,yaw:90,entranceZ:11.2,
@@ -3395,6 +3492,13 @@ const WELLINGTON_SHOPS=[
       {text:'SHOPPING ARCADE',x:0,y:2.23,z:.14,w:4.34,h:.49,ink:0x272331},
       {text:'Shop · Stay · Getaway',x:0,y:4.86,z:.35,w:4.36,h:.68}]},
   wellingtonStewartDawson(),wellingtonCustomhouseRow(),
+  {n:'Willis Street · Oscar Wylee, ANZ and Spark',x:-23.46,z:60.55,yaw:68.85,entranceZ:-6,
+    blocks:[[-29,34],[-52,50],[-48,75]],model:wellingtonWillisRetail,signs:[
+      {text:'laserclinics',x:28.1,y:3.06,z:-5.61,w:3.57,h:.47},
+      {text:'OSCAR WYLEE',x:20.35,y:3.06,z:-5.61,w:4.66,h:.42},
+      {text:'ANZ',x:-.55,y:3.46,z:-5.27,w:1.77,h:.47},
+      {text:'ANZ',x:6,y:7.07,z:-7.73,w:2.84,h:.76},
+      {text:'Spark',x:-22.4,y:3.24,z:-7.56,w:2.94,h:.48}]},
   {n:'8 Willis Street · Glass offices',x:-11.5,z:4.75,yaw:68.5,blocks:[[-34,-2]],model:wellingtonWillisGlass,
     signs:[{text:'macpac',x:-5.55,y:2.99,z:.36,w:3.4,h:.66,ink:0xff793f},
       {text:'8',x:-10.4,y:2.85,z:.37,w:.72,h:.8}]},
