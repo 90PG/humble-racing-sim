@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 Server = runpy.run_path(str(ROOT / 'tests/nz-streets-web.py'))['Server']
 # Eye and target in Wellington city coordinates, heights above sea level.
 VIEWS = {
+    'queens-bnz-north': [212,5,-605,169,30,-570,69],
+    'queens-bnz': [201,5,-487,187,29,-532,72],
+    'queens-bnz-side': [226,5,-545,192,25,-547,83],
     'queens-rydges': [142,5,-584,194,27,-638],
     'queens-waterloo': [218,5,-535,243,16,-638],
     'queens-deloitte': [197,5,-480,139,23,-413],
@@ -117,7 +120,7 @@ CAPTURE = """view=>{
     .add(new T.Vector3(anchor.position.x,y,anchor.position.z));
   camera.position.copy(point(...view));
   camera.lookAt(point(...view.slice(3)));
-  camera.fov=59;
+  camera.fov=view[6] ?? 59;
   camera.updateProjectionMatrix();
   game.post.render();
   return renderer.domElement.toDataURL().split(',')[1];

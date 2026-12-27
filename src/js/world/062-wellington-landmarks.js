@@ -6745,11 +6745,65 @@ function quayBunny(add,box){
   box(3,47,-8,16,2,11,0x808988);
 }
 
+// BNZ, Whitmore Street. The rounded prow faces the Ballance Street junction.
+// LINZ Wellington City 2025 1 m DSM, BQ31_10000_0204. Roof ~61 m
+// NZVD2016, adjoining street ~1.9 m. Heights here are relative to terrain.
+const quayBNZRoof=59;
+const quayBNZSigns=[
+  {text:'bnz',x:-9.1,y:quayBNZRoof-3.2,z:-28.26,yaw:Math.PI,w:4.2,h:2.25,ink:0xffffff},
+  {text:'bnz',x:-1.32,y:quayBNZRoof-3.2,z:-19,yaw:Math.atan2(46,-27),w:5,h:2.5,ink:0xffffff},
+  {text:'bnz',x:18.72,y:quayBNZRoof-3.2,z:26.75,yaw:Math.PI/4,w:5,h:2.5,ink:0xffffff},
+  {text:'bnz',x:5,y:11,z:23.5,yaw:-Math.atan2(16,38),w:5.6,h:2.7,ink:0xffffff}
+];
 function quayWhitmore(add,box){
-  const plan=[[-26,10],[12,26],[17,26],[20,18],[-7,-28],[-12,-28],[-26,6]];
-  quayElevation(add,plan,-2,13,4,0x334556,0x353e49,6,1.6);
-  quayElevation(add,plan,13.3,42,8,0x547181,0xb3bab9,2.8,.93);
-  box(-5,43.5,3,13,2.5,15,0x777e87);
+  const plan=[[-26,10]];
+  for(let i=0;i<=8;i++){
+    const t=i/8;
+    plan.push([12+20*t-12*t*t,26+8*t-16*t*t]);
+  }
+  // Round the Whitmore end either side of the narrow sign bay.
+  plan.push([-4.65,-24],[-5.8,-25.85],[-6.7,-27.1],[-7.5,-27.8],[-8.1,-28],
+    [-11.3,-28],[-12.1,-27.78],[-12.85,-27.05],[-13.65,-24],[-26,6]);
+  const frame=0x18354d,white=0xd8deda;
+  const inset=scale=>plan.map(([x,z])=>[x*scale,z*scale]);
+  wellingtonFootprint(add,inset(.89),-2,7.6,0x223e51);
+  wellingtonFootprint(add,inset(.92),4.1,7.6,0x8e999e);
+  wellingtonFootprint(add,plan,7.6,quayBNZRoof-.26,0x306698);
+  wellingtonFootprint(add,plan,quayBNZRoof-.26,quayBNZRoof,0x94abb7);
+  wellingtonFootprint(add,inset(1.045),3.88,4.08,0x879ead);
+  wellingtonFootprint(add,plan,7.42,7.74,frame);
+  plan.forEach(([x,z],i)=>{
+    const [a,b]=plan[(i+1)%plan.length],angle=Math.atan2(z-b,a-x);
+    const c=Math.cos(angle),s=Math.sin(angle),w=Math.hypot(a-x,b-z);
+    const strip=(u,y,d,width,height,depth,color)=>add(
+      new T.BoxGeometry(width,height,depth).rotateY(angle),color,x+c*u+s*d,y,z-s*u+c*d);
+    const bays=Math.ceil(w/2.25);
+    for(let j=0;j<bays;j++){
+      const u=j*w/bays;
+      strip(u,(7.6+quayBNZRoof)/2,0,.092,quayBNZRoof-7.6,.18,frame);
+      if(w>4||i%2===1){
+        strip(u,2.8,-.42,.38,9.6,.54,white);
+        strip(u,3.83,.1,.26,.28,2.14,white);
+        strip(u,3.55,-.18,.27,.33,1.24,white);
+      }
+    }
+    for(let j=0;j<12;j++)strip(w/2,7.68+(quayBNZRoof-7.6)*j/12,0,w,.12,.2,frame);
+  });
+  box(-5,quayBNZRoof+.8,3,13,1.6,15,0x687b88);
+  for(const {x,y,z,yaw,w} of quayBNZSigns){
+    for(const [dx,dy,r] of [[0,.52,.34],[.52,.91,.29],[.97,.49,.32],[.46,.03,.28]]){
+      const star=new T.Shape();
+      for(let j=0;j<10;j++){
+        const radius=j%2?r*.43:r,theta=j*Math.PI/5;
+        const u=radius*Math.sin(theta),v=radius*Math.cos(theta);
+        if(j)star.lineTo(u,v);else star.moveTo(u,v);
+      }
+      star.closePath();
+      const u=w*.41+dx;
+      add(new T.ExtrudeGeometry(star,{depth:.08,bevelEnabled:false}).rotateY(yaw),
+        0xffb52c,x+u*Math.cos(yaw),y+dy,z-u*Math.sin(yaw));
+    }
+  }
 }
 
 function quayBluebridge(add,box){
@@ -8535,7 +8589,7 @@ const WELLINGTON_SHOPS=[
   {n:'Deloitte Wellington',x:139,z:-413,yaw:-22,blocks:[[139,-413]],model:quayDeloitte,
     signs:[{text:'Deloitte.',x:0,y:41.6,z:-25.45,w:12,h:2.2,yaw:Math.PI,ink:0xffffff},
       {text:'Deloitte.',x:14.42,y:41.6,z:16,w:12,h:2.2,yaw:Math.PI/2,ink:0xffffff}]},
-  {n:'Whitmore Street Corner',x:180,z:-550,blocks:[[180,-550]],model:quayWhitmore},
+  {n:'Whitmore Street Corner',x:180,z:-550,blocks:[[180,-550]],model:quayWhitmore,signs:quayBNZSigns},
   {n:'Rydges Wellington',x:196,z:-636,yaw:-22,blocks:[[196,-636]],model:quayRydges,
     signs:[{text:'RYDGES',x:0,y:54.2,z:28.84,w:11,h:1.85,ink:0xffffff},
       {text:'RYDGES',x:-9.3,y:54.2,z:18,w:10,h:1.8,yaw:-Math.PI/2,ink:0xffffff}]},

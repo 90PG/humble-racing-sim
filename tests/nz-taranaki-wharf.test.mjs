@@ -404,3 +404,15 @@ test('Eastbourne launches keep clear of the quay and each other',()=>{
   }
   assert.deepEqual([...berths].sort((a,b)=>a-b),[-24,-6]);
 });
+
+test('BNZ Place roof height is relative to street level',()=>{
+  const site=shops.find(s=>s.n==='Whitmore Street Corner');
+  const scene=new T.Group();
+  build({root:scene,shops:[site],terrain:()=>1.9,toWorld:(x,z)=>({x,z,yaw:0})});
+  const mesh=scene.getObjectByName(site.n);
+  const heights=mesh.geometry.attributes.position;
+  const roof=new Set();
+  for(let i=0;i<heights.count;i++)roof.add(Math.round(heights.getY(i)*10)/10);
+  assert.ok(roof.has(59));
+  assert.equal(Math.max(...roof),60.6);
+});
