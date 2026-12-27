@@ -5,9 +5,9 @@ import {gunzipSync} from 'node:zlib';
 
 const read=path=>readFileSync(new URL('../src/'+path,import.meta.url));
 const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
-const {build,shops}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
+const {build,shops,landmarks}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
   read('js/world/062-wellington-landmarks.js')+
-  ';return {build:buildWellingtonLandmarks,shops:WELLINGTON_SHOPS}')(T,(_,make)=>make());
+  ';return {build:buildWellingtonLandmarks,shops:WELLINGTON_SHOPS,landmarks:WELLINGTON_LANDMARKS}')(T,(_,make)=>make());
 
 test('Spotlight replaces the Kaiwharawhara shop and faces Hutt Road',()=>{
   const root=new T.Group();
@@ -267,7 +267,7 @@ test('New World replaces the supermarket and its Chaffers lot follows the street
 test('parking pavement overrides protruding terrain without moving driving heights',()=>{
   const root=new T.Group(),lotBeds=[];
   build({root,shops,lotBeds,terrain:()=>3,toWorld:(x,z)=>({x:x+165000,z:z-22000,yaw:.03})});
-  assert.equal(lotBeds.length,shops.filter(s=>s.lot||s.pavement).length);
+  assert.equal(lotBeds.length,landmarks.concat(shops).filter(s=>s.lot||s.pavement).length);
   for(const [name,u,v] of [['Hutt Road forecourt',32,0],['Chaffers car park',10,55],['Old Bank footpath',0,6]]){
     const lot=root.getObjectByName(name),p=lot.localToWorld(new T.Vector3(u,0,v));
     const vertices=new Float32Array([0,3.32,0,0,3.15,2.5,2.5,3.09,0,2.5,3.2,2.5,90,4,90,91,4,90,90,4,91]);
@@ -284,8 +284,8 @@ test('parking pavement overrides protruding terrain without moving driving heigh
 
 test('declared lots cover the lobby and keep paint on the same sloping triangles',()=>{
   const root=new T.Group(),lotBeds=[];
-  const lots=shops.filter(s=>s.lot);
-  build({root,shops:lots,lotBeds,terrain:()=>3,
+  const lots=landmarks.concat(shops).filter(s=>s.lot);
+  build({root,shops:shops.filter(s=>s.lot),lotBeds,terrain:()=>3,
     yardSurface:(x,z)=>3+.17*Math.sin(x*1.6)*Math.cos(z*1.3)});
   assert.equal(lotBeds.length,lots.length);
   for(const {n,lot} of lots){

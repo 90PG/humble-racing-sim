@@ -65,3 +65,18 @@ test('the plaza stair reaches Capital E and the deck continues to the lagoon lan
   }
   assert.ok(Math.abs(last-8.2)<.05);
 });
+
+test('Jervois footpaths flank the carriageways and the bridge deck excludes procedural trees',()=>{
+  const walk=bridge.getObjectByName(bridge.name+' footpath');
+  const p=walk.geometry.attributes.position;
+  const sides=new Set();
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i);
+    sides.add(Math.sign(x));
+    assert.ok(Math.abs(x)>12.25&&Math.abs(x)<15.13);
+  }
+  assert.equal(sides.size,2);
+  const {clearTree}=precinct.find(m=>m.n===bridge.name);
+  assert.ok(clearTree(-17,-10)&&clearTree(0,0));
+  assert.ok(!clearTree(-70,0)&&!clearTree(0,43));
+});
