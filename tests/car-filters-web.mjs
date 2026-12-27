@@ -30,11 +30,13 @@ async function run(width, height, lang) {
   const shot = name => page.screenshot({path:output + '/' + width + '-' + name + '.png'});
   const checkSummary = async () => {
     if (!mobile) return;
-    const gap = await page.evaluate(() => {
+    const clear = await page.evaluate(() => {
       const bounds = id => document.getElementById(id).getBoundingClientRect();
-      return bounds('home-start').top - bounds('home-car-detail').bottom;
+      const button=bounds('home-start'),car=bounds('home-car-detail');
+      return car.width>0&&car.height>0&&button.width>0&&button.height>0&&
+        (button.top>=car.bottom||button.left>=car.right);
     });
-    assert.ok(gap >= 0, 'The start button must not obscure the selected vehicle');
+    assert.ok(clear, 'The start button must not obscure the selected vehicle');
   };
   const click = loc => mobile ? loc.tap() : loc.click();
   const overflow = root => root.evaluate(el => [el, ...el.querySelectorAll('.car-tools,.car-filters,.car-facets,.car-scroll,.car-card,.car-actions, .car-actions button')].filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.className));
@@ -79,7 +81,7 @@ async function run(width, height, lang) {
     await page.goto(url.href, {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#boot.hidden', {state:'attached', timeout:80000});
     const tab=mode=>page.locator('.home-mode-nav [data-home-mode="'+mode+'"]');
-    await click(tab('setup'));
+    // The selected vehicle and start button now remain below both tabs.
     await checkSummary();
     await click(tab('garage'));
     await click(page.locator('[data-hero="directory"]'));
@@ -129,6 +131,23 @@ async function run(width, height, lang) {
     await input(home).fill('X7 30d G07');
     await result(home,['x7g07']);
     assert.ok((await home.locator('[data-home-car="x7g07"]').innerText()).includes('265 PS · 2370 kg'));
+    await input(home).fill('M5');
+    await result(home,['e60m5']);
+    await input(home).fill('E60');
+    await result(home,['e60535d','e60m5']);
+    await open(home,'e60',['e60535d','e60m5']);
+    const frames=[];
+    for(const id of ['e60535d','e60m5']){
+      await click(custom(id));
+      await page.waitForFunction(id=>spinType===id&&spinRenderer&&!spinDirty&&spinCanvas.clientWidth>0,id);
+      frames.push(await page.evaluate(()=>[
+        ...spinCenter.toArray(),...spinInner.children[0].position.toArray(),spinHalf,spinCam.zoom
+      ]));
+      await click(garage.locator('#car-back'));
+      await popup.waitFor();
+    }
+    assert.deepEqual(frames[0],frames[1],'E60 variants use the same camera centre and scale');
+    await click(popup.locator('.variant-close'));
     await input(home).fill(lang==='zh'?'普锐斯':'Prius');
     await result(home,['nhw20','liftback10']);
     await shot('prius');
@@ -366,9 +385,13 @@ async function run(width, height, lang) {
     // Sprint order is local to the selected section. A family is
     // positioned using its quickest visible trim.
     const times = await home.locator('.car-sec').evaluateAll(sections=>sections.map(section=>
-      [...section.querySelectorAll('.hc-txt span')].map(node=>node.innerText)));
+      [...section.querySelectorAll('.hc-txt span')].map(node=>[
+        node.closest('[data-home-car]')?.dataset.homeCar,node.innerText
+      ])));
     for (const section of times) {
-      const seconds=section.map(s=>s.includes('—')||/W · [0-9.]+ kg$/.test(s) ? Infinity : Number(s.match(/· ([0-9.]+) s/)?.[1]));
+      // Bicycle cards show frame and tyre sizes in place of a sprint time.
+      const seconds=section.map(([id,s])=>s.includes('—')||CAR_CATALOG[id]?.group==='bicycle'
+        ? Infinity : Number(s.match(/· ([0-9.]+) s/)?.[1]));
       assert.ok(seconds.every((v,i)=>v>0&&(!i||v>=seconds[i-1])),section.join(' / '));
     }
     await input(home).fill('ND');
@@ -406,7 +429,6 @@ async function run(width, height, lang) {
     assert.equal(await focusId(),'nd215');
     await shot('nd-selected');
     await page.keyboard.press('Escape');
-    await click(tab('setup'));
     await checkSummary();
     await click(page.locator('#home-start'));
     await page.waitForFunction(() => !$('menu').classList.contains('open') && game.car.spec.id === 'nd215', null, {timeout:60000});

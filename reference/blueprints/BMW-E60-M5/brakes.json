@@ -1,0 +1,27 @@
+{
+  "id": "e60m5",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 374,
+    "thickness": 36,
+    "surface": "vented",
+    "pistons": 2,
+    "sliding": true,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 370,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "M 复合通风打孔盘，前双活塞、后单活塞浮动钳。",
+  "references": [
+    "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf",
+    "https://tomic.ba/fs/cjenik/E60%20ACEA%20Technik%200307.pdf#page=2"
+  ]
+}

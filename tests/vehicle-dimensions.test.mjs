@@ -825,6 +825,7 @@ test('representative alloys have the right number of visible spokes, including t
   const {rimDesigns}=game.simulation;
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const [name,expected] of Object.entries({'oem-e90-A':15,'oem-e90323-A':14,'oem-e90323-B':15,'oem-c6z06-A':10,
+    'oem-e60m5-A':10,'oem-e60m5-B':10,
     'oem-dc2r96-A':8,'oem-db8r96-A':8,'oem-dc2-A':10,'oem-db8-A':10,
     'oem-dc5-A':10,'oem-dc5raunz-A':5,'oem-dc5fl-A':10,'oem-dc5is-A':5,'oem-dc5s-A':5,'oem-dc5saunz-A':5,deepMesh:20,broadSix:6,twinSix:12,bracedTwelve:12,sweptThree:3})){
     const radius=18*.0127;
@@ -840,8 +841,121 @@ test('representative alloys have the right number of visible spokes, including t
   }
 });
 
-test('E60 white headlamps share their perimeter with the bonnet and sweep back over the arch',()=>{
-  const {shell}=models.e60535d;
+const e60s=['e60535d','e60m5'];
+
+test('E60 track, tyre section and front wing width vary independently of the cabin',()=>{
+  for(const [id,tracks,sections,rims,arch,mirrors] of [
+    ['e60535d',[1558,1581],[225,225],[7.5,7.5],1821,2030],
+    ['e60m5',[1580,1566],[255,285],[8.5,9.5],1846,2037]
+  ]){
+    const sp=CAR_SPECS[id],{mesh}=CAR_SHAPES[id];
+    const span=(part,where=()=>true)=>{
+      const xs=mesh[part].filter(i=>where(mesh.xyz[3*i+1],mesh.xyz[3*i+2])).map(i=>mesh.xyz[3*i]);
+      return Math.max(...xs)-Math.min(...xs);
+    };
+    assert.equal(span('paint'),1846,id+' body');
+    assert.equal(span('paint',(h,z)=>z>1024&&h<900),arch,id+' front wings');
+    assert.equal(span('housing'),mirrors,id+' mirror tips');
+    const contacts=vehicleWheels(sp,()=> 'tarmac');
+    models[id].wheelsGroup.updateMatrixWorld(true);
+    for(const w of models[id].wheels){
+      const i=w.front?0:1,half=tracks[i]/2;
+      const tyre=new T.Box3().setFromObject(w.rubber,true);
+      const rim=new T.Box3().setFromObject(w.alloy,true);
+      mm(sp.axleTracks[i],tracks[i],id+' axle track');
+      mm(contacts[w.channel].x,w.side*half,id+' contact patch');
+      mm(tyre.getCenter(new T.Vector3()).x,w.side*half,id+' wheel centre');
+      mm(tyre.getSize(new T.Vector3()).x,sections[i],id+' tyre section');
+      mm(rim.getSize(new T.Vector3()).x,rims[i]*25.4,id+' rim width');
+    }
+  }
+});
+
+test('E60 variants share the same lamps, glazing, doors, bonnet and boot lid',()=>{
+  const [diesel,m5]=e60s.map(id=>CAR_SHAPES[id]);
+  for(const tag of ['head','tail','frame','glass']){
+    assert.strictEqual(diesel.mesh[tag],m5.mesh[tag],tag+' shared indices');
+    assert.ok(diesel.mesh[tag].length>0);
+    for(const i of new Set(diesel.mesh[tag])){
+      assert.deepEqual(diesel.mesh.xyz.slice(3*i,3*i+3),m5.mesh.xyz.slice(3*i,3*i+3),tag+' vertex '+i);
+    }
+  }
+  for(const key of ['sideGlass','roofline'])assert.deepEqual(diesel[key],m5[key]);
+  const ray=new T.Raycaster();
+  const samePanel=(origin,direction)=>{
+    ray.set(new T.Vector3(...origin),new T.Vector3(...direction));
+    const hits=e60s.map(id=>{
+      const {shell,paint}=models[id];
+      shell.updateMatrixWorld(true);
+      const [hit]=ray.intersectObject(shell);
+      assert.ok(hit?.object.material===paint,id+' painted panel at '+origin);
+      return hit;
+    });
+    assert.ok(hits[0].point.distanceTo(hits[1].point)<1e-6,'E60 alignment at '+origin);
+    assert.ok(hits[0].face.normal.dot(hits[1].face.normal)>.99999,'E60 surface at '+origin);
+  };
+  for(const sign of [-1,1]){
+    for(const z of [-.88,-.35,.24,.72]){
+      for(const y of [.4,.65,.82])samePanel([sign*2,y,z],[-sign,0,0]);
+    }
+    for(const z of [1.25,1.72,2,-2.09,-2.29])samePanel([sign*.32,2,z],[0,-1,0]);
+    for(const y of [.705,.951,1.01])samePanel([sign*.2,y,-3],[0,0,1]);
+  }
+});
+
+test('E60 kidneys share one flush outline, including the return towards each lamp',()=>{
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,-1));
+  const kidneys=e60s.map(id=>{
+    const {mesh}=CAR_SHAPES[id],{shell,paint}=models[id];
+    const inGrille=i=>mesh.xyz[3*i+1]>550&&mesh.xyz[3*i+2]>2180;
+    const indices=mesh.grille.filter(inGrille);
+    assert.equal(indices.length,20*3,id+' two dark openings');
+    assert.ok(!mesh.chrome.some(inGrille),id+' no trim or slats');
+    shell.updateMatrixWorld(true);
+    for(const sign of [-1,1]){
+      for(const [x,y,inside] of [[0,650,false],[5,650,false],[25,650,true],[150,560,false],
+        [150,568,true],[150,730,true],[150,740,false],[330,670,true],[355,670,false]]){
+        ray.ray.origin.set(sign*x/1000,y/1000,3);
+        const [hit]=ray.intersectObject(shell);
+        assert.ok(hit,id+' front at '+[x,y]);
+        if(inside)assert.equal(hit.object.material.color.getHex(),0x0b1016);
+        else assert.equal(hit.object.material,paint);
+        if(x<200)mm(hit.point.z,2235-.45*(y-682),id+' flush grille');
+        if(x===330)mm(hit.point.z,2219.79,id+' swept outer corner');
+      }
+    }
+    return indices.map(i=>mesh.xyz.slice(3*i,3*i+3));
+  });
+  assert.deepEqual(kidneys[0],kidneys[1]);
+});
+
+test('E60 bumper has a single break below the kidneys and no centre ridge',()=>{
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,-1));
+  for(const id of e60s){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    const front=(x,y)=>{
+      ray.ray.origin.set(x,y,3);
+      const [hit]=ray.intersectObject(shell);
+      assert.ok(hit?.object.material===paint,id+' uninterrupted paint at '+[x,y]);
+      return hit;
+    };
+    const top=front(.1,.555),lower=front(.1,.43);
+    const crease=id==='e60m5'?.53422:.54644;
+    assert.ok(top.face.normal.y>.3&&top.face.normal.y<.55);
+    assert.ok(Math.abs(lower.face.normal.y)<.12);
+    for(const x of [-.22,-.16,-.02,0,.02,.16,.22]){
+      for(const y of [.435,.46,.5,.517,crease-.001,crease+.001,.555]){
+        const hit=front(x,y),reference=y<crease?lower:top;
+        assert.ok(hit.face.normal.dot(reference.face.normal)>.99999,id+' no extra fold at '+[x,y]);
+        assert.ok(Math.abs(hit.point.z-front(.1,y).point.z)<1e-6,id+' level cross section');
+      }
+    }
+  }
+});
+
+for(const id of e60s)test(id+' white headlamps share their perimeter with the bonnet and sweep back over the arch',()=>{
+  const {shell}=models[id];
   const lamp=shell.children.find(o=>o.material===shell.userData.headlamps.head);
   const edges=mesh=>{
     const p=mesh.geometry.attributes.position,seen=new Set();
@@ -864,6 +978,43 @@ test('E60 white headlamps share their perimeter with the bonnet and sweep back o
     const tip=points.reduce((a,b)=>a.z<b.z?a:b);
     assert.ok(tip.z>1.72&&tip.z<1.77&&tip.y>.79&&tip.y<.83);
     assert.ok(points.every(v=>Math.abs(v.x)<.855));
+  }
+});
+
+test('E60 boot ledge is a painted fold that fades into the sloping bumper below the tail lights',()=>{
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,1));
+  const h=.681;
+  for(const id of e60s){
+    const {shell,paint}=models[id];
+    shell.updateMatrixWorld(true);
+    function rear(x,y){
+      ray.ray.origin.set(x,y,-3);
+      const [hit]=ray.intersectObject(shell);
+      assert.ok(hit&&hit.object.material===paint,id+' continuous body paint at '+[x,y]);
+      return hit;
+    }
+    for(const side of [-1,1]){
+      const x=side*.12;
+      const boot=rear(x,h+.008),shelf=rear(x,h-.009),bumper=rear(x,h-.058);
+      assert.ok(boot.face.normal.y<.1&&shelf.face.normal.y>.9,id+' boot cut');
+      assert.ok(boot.point.z-bumper.point.z>.07&&boot.point.z-bumper.point.z<.1,id+' bumper projection');
+      // Follow the U-shaped return around the plate. No dark seam inserts.
+      for(const [offset,rise] of [[.12,0],[.287,0],[.365,.012],[.417,.043]]){
+        for(let i=-9;i<=2;i++)rear(side*offset,h+rise+i/1000);
+      }
+      const slope=[.075,.021,-.032].map(dy=>rear(side*.54,h+dy));
+      assert.ok(slope.every(hit=>hit.face.normal.y>.25&&hit.face.normal.y<.7),id+' no shelf under lamp');
+      assert.ok(slope[0].point.z>slope[1].point.z&&slope[1].point.z>slope[2].point.z);
+      // The flank and the painted corner below the outer lens are one flat.
+      assert.ok(rear(side*.82,h+.047).face.normal.dot(rear(side*.85,h+.009).face.normal)>.9999);
+      if(id==='e60m5'){
+        const depth=y=>rear(side*.48,y).point.z;
+        assert.ok(depth(.433)-depth(.535)>.05&&depth(.433)-depth(.376)>.018,'recess over the M5 exhausts');
+      }
+    }
+    assert.ok(nativeExhausts.has(id));
+    assert.deepEqual(exhaustLayouts[id].map(t=>t.x),id==='e60m5'?[450,539,-450,-539]:[405,487]);
+    assert.equal(!!CAR_SHAPES[id].mesh.wing,id==='e60m5');
   }
 });
 
@@ -1201,7 +1352,7 @@ const roadsters=['s2000','na6','na8','nb1','nb8',...ncModels,...ndModels];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',t=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','r56','f56',...ek9Models,'fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6',...integraB18Models,...dc5Models,'city13','zc31s','utility16','crv','gt93','tour01','r32','sport95','r34','r35','saloon03','sedan05',...vaModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...fitModels,...roadsters]){
+  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e60m5','e46330ci','e46330cd','e82135i','e87120i','cl7','r53','r56','f56',...ek9Models,'fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw','eg6',...integraB18Models,...dc5Models,'city13','zc31s','utility16','crv','gt93','tour01','r32','sport95','r34','r35','saloon03','sedan05',...vaModels,...golfModels,'focusrs','rx8',...toyota86,...toyotaHybrids,'gtir','evo3','gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
     if(shell.popups){
       shell.popups.setTravel(1);
@@ -2868,6 +3019,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // Distances are measured from the axle centres. Include nested wings, mirrors,
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear,target=500] of [
+    ['e60535d',852,1101,1256],['e60m5',857,1109,1408],
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
     ['wrxsti',950,995,1068],['wrx',950,995,1028],['evo3',845,955,738],['gtir',815,730],
     ['utility16',930,1015],['prado14',895,1075],

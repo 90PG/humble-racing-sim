@@ -874,8 +874,8 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
       quadPair(rearBelt,rearTop,frontTop,front);
       continue;
     }
-    // NA 从前轴起的肩面已随机盖导出，E60 只导出最后一段。
-    if(shape.bonnetMesh&&i>(frontArchIndex??shoulders.length-2))continue;
+    // NA 从前轴起的肩面已随机盖导出。
+    if(shape.bonnetMesh&&frontArchIndex!=null&&i>frontArchIndex)continue;
     if(shoulderRows){
       const a=shoulderRows[i-1],b=shoulderRows[i];
       // 门把手的冲压凹位与门板共边，原肩带的最外一片留空。
@@ -1023,9 +1023,7 @@ export function buildSimpleCarShell(parent,shape,spec,paint,trim,frame){
   }else if(splitFenders){
     const [back,backArch,,frontArch,front]=shoulders;
     const [f,r]=arches;
-    // E60 的前灯网格已沿轮拱上缘收口，拱脚仍沿用原面。
-    if(shape.bonnetMesh)panel([shoulderLow,f[0],f[1]]);
-    else panel([...(frontEdge??[frontArch,front,shoulderLow]),...f.slice(0,4)]);
+    panel([...(frontEdge??[frontArch,front,shoulderLow]),...f.slice(0,4)]);
     panel([backArch,shoulders[2],frontArch,f[3],f[4],r[3],r[4]]);
     panel([...f.slice(4),...r.slice(0,4)]);
     panel(rearBelt?[back,rearBelt,backArch,r[4]]:[back,backArch,r[4]]);

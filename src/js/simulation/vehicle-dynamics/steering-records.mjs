@@ -14,6 +14,7 @@ import e46330i from '../../../../reference/blueprints/BMW-E46-330i-Sedan/steerin
 import e46330it from '../../../../reference/blueprints/BMW-E46-330i-Touring/steering.json' with {type:'json'};
 import e46m3 from '../../../../reference/blueprints/BMW-E46-M3/steering.json' with {type:'json'};
 import e46m3cab from '../../../../reference/blueprints/BMW-E46-M3-Cabriolet/steering.json' with {type:'json'};
+import e60m5 from '../../../../reference/blueprints/BMW-E60-M5/steering.json' with {type:'json'};
 import e60535d from '../../../../reference/blueprints/BMW-E60-535d/steering.json' with {type:'json'};
 import e82135i from '../../../../reference/blueprints/BMW-E82-135i/steering.json' with {type:'json'};
 import e87120i from '../../../../reference/blueprints/BMW-E87-120i/steering.json' with {type:'json'};
@@ -139,6 +140,7 @@ export const steeringRecords={
   e46330it,
   e46m3,
   e46m3cab,
+  e60m5,
   e60535d,
   e82135i,
   e87120i,

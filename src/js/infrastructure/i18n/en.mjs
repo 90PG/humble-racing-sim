@@ -665,6 +665,7 @@ export default {
   'cars.family.e46Touring':'3 Series Touring E46',
   'cars.family.e46Compact':'3 Series Compact E46',
   'cars.family.e46Cab':'3 Series Cabriolet E46',
+  'cars.family.e60':'5 Series E60',
   'cars.family.e90':'3 Series E90',
   'cars.family.cayman':'Cayman 987',
   'cars.market.jp':'Japan',

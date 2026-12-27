@@ -159,7 +159,8 @@ function searchIndex(spec, proto = '', meta) {
   return term => {
     // NA 是初代 MX-5 的代号。避免 Naturally aspirated 的前缀命中全部自吸车。
     if (term.includes('.')) return decimals.has(term);
-    if (term === 's' || (term === 'sp' && ['nd','ndrf'].includes(carFamilyId(spec.id)))) return words.includes(term);
+    // M5 is a model name. M54 and M57 remain searchable as engine codes.
+    if (term === 'm5' || term === 's' || (term === 'sp' && ['nd','ndrf'].includes(carFamilyId(spec.id)))) return words.includes(term);
     if (term === 'na') return spec.id === 'na6' || spec.id === 'na8';
     if (term === 'ev' || term === 'bev') return meta.engine === 'electric';
     if (term === 'hev') return meta.engine === 'hybrid';

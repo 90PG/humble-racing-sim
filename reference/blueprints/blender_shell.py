@@ -143,11 +143,14 @@ class End:
         skin.paint(low[-1],high[-1],b[-1],a[-1])
 
 
-def build(c, folder, out, body, name, limit=550):
+def build_mesh(c, folder, out, body, name, limit=550):
+    """Build and validate the packed Blender file before serializing game data."""
     scene, refs = scene_for(c,folder)
     skin = body(c)
     colors = dict(paint=c.color,roof=c.color,frame=c.color,housing=c.color,mirror='667785',
                   trim='212832',glass='34495b',head='ffffff',tail='e32032',grille='0b1016',accent='212832',metal='939ea5')
+    if 'chrome' in skin.finishes.values():
+        colors['chrome'] = 'edf1f5'
     if 'wing' in skin.groups:
         colors['wing'] = c.color
     if 'wingStop' in skin.groups:
@@ -250,18 +253,27 @@ def build(c, folder, out, body, name, limit=550):
     (out/(c.code+'.json')).write_text(json.dumps(groups,separators=(',',':')))
     (out/(c.code+'-meta.json')).write_text(json.dumps(skin.stations,indent=2))
 
-    def array(values,stride):
-        def number(v):
-            return str(int(v)) if int(v)==v else str(v)
-        rows = [','.join(map(number,values[i:i+stride])) for i in range(0,len(values),stride)]
-        return '[\n    '+',\n    '.join(rows)+'\n  ]'
+    return groups,skin.physics
+
+
+def js_array(values,stride,prefix=None):
+    def number(v):
+        return str(int(v)) if int(v)==v else str(v)
+    rows = [','.join(map(number,values[i:i+stride])) for i in range(0,len(values),stride)]
+    if prefix:
+        rows.insert(0,'...'+prefix)
+    return '[\n    '+',\n    '.join(rows)+'\n  ]'
+
+
+def build(c, folder, out, body, name, limit=550):
+    groups,physics = build_mesh(c,folder,out,body,name,limit)
     coords, indices = {},{}
     for tag,tris in groups.items():
         indices[tag] = [coords.setdefault(tuple(p),len(coords)) for tri in tris for p in tri]
-    lines = ['export const '+c.key+'Mesh={\n  xyz:'+array([v for p in coords for v in p],15)]
-    lines.extend('  '+tag+':'+array(index,24) for tag,index in indices.items())
+    lines = ['export const '+c.key+'Mesh={\n  xyz:'+js_array([v for p in coords for v in p],15)]
+    lines.extend('  '+tag+':'+js_array(index,24) for tag,index in indices.items())
     module = ',\n'.join(lines)+'\n};\n'
     module += 'export const '+c.key+'Shape={\n  mesh:'+c.key+'Mesh,sill:'+str(c.sill/1000)+',archLiners:true,\n'
-    module += ',\n'.join('  '+name+':'+json.dumps(row,separators=(',',':')) for name,row in skin.physics.items())
+    module += ',\n'.join('  '+name+':'+json.dumps(row,separators=(',',':')) for name,row in physics.items())
     module += '\n};\n'
     return module

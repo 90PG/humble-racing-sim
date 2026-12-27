@@ -14,6 +14,9 @@ import fp1640_wheels from '../../../../reference/blueprints/FUSO-Shogun-FP1640G/
 import x7g07_vehicle from '../../../../reference/blueprints/BMW-X7-G07/vehicle.json' with {type:'json'};
 import x7g07_brakes from '../../../../reference/blueprints/BMW-X7-G07/brakes.json' with {type:'json'};
 import x7g07_wheels from '../../../../reference/blueprints/BMW-X7-G07/wheels.json' with {type:'json'};
+import e60m5_vehicle from '../../../../reference/blueprints/BMW-E60-M5/vehicle.json' with {type:'json'};
+import e60m5_brakes from '../../../../reference/blueprints/BMW-E60-M5/brakes.json' with {type:'json'};
+import e60m5_wheels from '../../../../reference/blueprints/BMW-E60-M5/wheels.json' with {type:'json'};
 import e60535d_vehicle from '../../../../reference/blueprints/BMW-E60-535d/vehicle.json' with {type:'json'};
 import e60535d_brakes from '../../../../reference/blueprints/BMW-E60-535d/brakes.json' with {type:'json'};
 import e60535d_wheels from '../../../../reference/blueprints/BMW-E60-535d/wheels.json' with {type:'json'};
@@ -409,6 +412,7 @@ for(const [record,brakes,wheels] of [
   [fv2653_vehicle,fv2653_brakes,fv2653_wheels],
   [fp1640_vehicle,fp1640_brakes,fp1640_wheels],
   [x7g07_vehicle,x7g07_brakes,x7g07_wheels],
+  [e60m5_vehicle,e60m5_brakes,e60m5_wheels],
   [e60535d_vehicle,e60535d_brakes,e60535d_wheels],
   [cl7_vehicle,cl7_brakes,cl7_wheels],
   [r53_vehicle,r53_brakes,r53_wheels],

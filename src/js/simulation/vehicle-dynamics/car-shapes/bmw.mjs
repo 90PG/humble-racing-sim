@@ -1,7 +1,7 @@
 // BMW E60/E46/E82/E87/E90/G80/X6 与 F45 Active Tourer（e46Coupe/e90Sport 族内生成器）。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 import {x7g07Mesh,x7g07Roofline,x7g07SideGlass} from '../x7g07-mesh.mjs';
-import {e60Nose} from '../e60-nose.mjs';
+import {e60535dShape,e60m5Shape} from '../e60-mesh.mjs';
 import {e82Mesh,e82Roofline,e82SideGlass} from '../e82-mesh.mjs';
 import {e87Mesh,e87Roofline,e87SideGlass} from '../e87-mesh.mjs';
 import {e90Mesh} from '../e90-mesh.mjs';
@@ -91,27 +91,10 @@ function e90Sport(mesh){
   };
 }
 
+const e60={portraitGroup:['e60535d','e60m5'],headIntensity:.46};
 export default {
-  e60535d:{
-    bonnetMesh:e60Nose,
-    rimColor:0xb9c1c8,sill:.166,frontSill:.184,valanceInset:.068,sideTaper:.091,archLiners:true,headIntensity:.46,
-    fenderLine:.948,
-    body:[[-2.547,.66,1.062],[-1.924,.868,1.038,.009,.386],
-      [-1.575,.923,1.027,.04,.1],[.87,.91718,.948,.034,.085],[1.579,.91136,.871,.0288,.072],
-      [1.878,.904,.836,.024,.06],[2.294,.768,.691]],
-    rearProfile:{curve:[.387,.076],corner:.429,returnWidth:.784,
-      cornerInset:[[.753,0],[.652,.086],[.343,.063],[.236,0]],
-      deck:{glassEdge:[[0,1.101,-1.99],[.36,1.098,-1.957],[.61,1.087,-1.854]],
-        ridge:[.561,1.057,-2.358],lipBase:-2.382,bendHeight:1.044,wingHeight:1.029},
-      rows:[[1.062,.107],[.98,.086],[.753,.105],[.652,0],[.343,.024],[.236,.12]]},
-    noseSlope:[.193,.081],noseEdge:[[0,2.294],[.368,2.294],[.59,2.26],[.764,2.186],[.885,2.018]],
-    cabin:[[.948,.78,-1.924,.87,.75,1.038],[1.468,.574,-1.318,.068,.592,1.381]],
-    roofline:[[.87,.948],[.203,1.374],[.08,1.416],[-.243,1.46],[-.614,1.468],
-      [-1.065,1.445],[-1.318,1.381],[-1.854,1.087],[-1.924,1.038]],
-    glassRoof:[0],roofBevel:[.063,.029],
-    sideGlass:[[.718,.986],[.187,1.312],[.022,1.351],[-.27,1.38],[-.69,1.38],
-      [-.905,1.365],[-1.197,1.272],[-1.321,1.186],[-1.342,1.133],[-1.286,1.036]]
-  },
+  e60535d:{...e60,...e60535dShape,rimColor:0xc5cdd4,paintRoughness:.5},
+  e60m5:{...e60,...e60m5Shape,rimColor:0xd5dce2,paintRoughness:.49},
   e46330ci:e46Coupe(false),
   e46330cd:e46Coupe(true),
   e46325i:e46Body(e46325iMesh,e46325iRoofline,e46325iSideGlass,'sedan',false,e46325iPaintNormals),

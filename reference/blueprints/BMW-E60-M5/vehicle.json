@@ -1,0 +1,134 @@
+{
+  "id": "e60m5",
+  "prototype": "宝马 M5（E60 LCI，2007 欧规四门，S85B50 5.0L 自然吸气 V10，507 PS，7 速 SMG III）",
+  "catalog": {"group": "race", "make": "bmw", "body": "sedan", "engine": "na"},
+  "family": {"key": "e60", "rank": 1, "badge": "M5 · V10", "year": 2007, "gearbox": "7SMG III", "market": "eu", "cover": true},
+  "zh": {
+    "name": "宝马 M5（E60 LCI，2007）",
+    "tag": "宝马 M5（E60 LCI，2007）",
+    "aliases": "宝马E60 宝马5系 宝马M5 十缸 自吸 V10 后驱"
+  },
+  "en": {
+    "name": "BMW M5 (E60 LCI, 2007)",
+    "tag": "BMW M5 (E60 LCI, 2007)",
+    "aliases": "BMWE60 BMW M5 E60M5 M5E60 5 Series S85B50 SMG III SMG3 5.0 V10"
+  },
+  "spec": {
+    "name": "宝马 M5（E60 LCI，2007）",
+    "tag": "宝马 M5（E60 LCI，2007）",
+    "cyl": 10,
+    "drive": "rwd",
+    "caliperColor": 4343889,
+    "rideLift": 0,
+    "wheelbase": 2.889,
+    "bodyLength": 4.855,
+    "mass": 1755,
+    "cgHeight": 0.522,
+    "tw": 1.573,
+    "axleTracks": [1.58, 1.566],
+    "wdF": 0.526,
+    "rollF": 0.526,
+    "bal": 0.03,
+    "maxSteer": 0.551546,
+    "brakeForce": 28000,
+    "maxRpm": 8250,
+    "redline": 8250,
+    "shiftUp": 8060,
+    "shiftDn": 3650,
+    "idleRpm": 850,
+    "launchRpm": 4100,
+    "pedalRate": 12,
+    "shiftTime": 0.105,
+    "gears": [3.985, 2.652, 1.806, 1.392, 1.159, 1, 0.833],
+    "final": 3.62,
+    "reverseRatio": 14.4257,
+    "diff": {"rear": {"preload": 40, "lock": 0.36, "coast": 0.15}},
+    "torqueCurve": [
+      [850, 198],
+      [1500, 346],
+      [2500, 408],
+      [3500, 449],
+      [4500, 471],
+      [5500, 504],
+      [6100, 520],
+      [6600, 512],
+      [7200, 489],
+      [7500, 473],
+      [7750, 459.5984],
+      [8000, 441],
+      [8250, 410]
+    ],
+    "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.25,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000304,
+    "suspK": 62750,
+    "suspD": 4640,
+    "travel": 0.131
+  },
+  "paint": {
+    "source": "https://bimmertips.com/bmw-e60-m5-e61-m5-touring-oem-paint-options/",
+    "options": [
+      {"id": "silverstone", "name": {"en": "Silverstone II Metallic", "zh": "银石银 II"}, "hex": "#a7bac9", "press": true},
+      {"id": "interlagos-blue", "name": {"en": "Interlagos Blue Metallic", "zh": "英特拉格斯蓝"}, "hex": "#2e488d", "press": false},
+      {"id": "indianapolis-red", "name": {"en": "Indianapolis Red Metallic", "zh": "印第安纳波利斯红"}, "hex": "#922c33", "press": false},
+      {"id": "sepang-bronze", "name": {"en": "Sepang Bronze Metallic", "zh": "雪邦铜"}, "hex": "#907968", "press": false},
+      {"id": "alpine-white", "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"}, "hex": "#e9eae7", "press": false},
+      {"id": "monaco-blue", "name": {"en": "Monaco Blue Metallic", "zh": "摩纳哥蓝"}, "hex": "#233752", "press": false},
+      {"id": "space-grey", "name": {"en": "Space Grey Metallic", "zh": "太空灰"}, "hex": "#778692", "press": false},
+      {"id": "black-sapphire", "name": {"en": "Black Sapphire Metallic", "zh": "宝石黑"}, "hex": "#21262e", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 330,
+    "tach": 9,
+    "accent": "#659ad8",
+    "ink": "#f0f2f5",
+    "needle": "#ff4741",
+    "flip": true,
+    "start": -122
+  },
+  "sound": {
+    "bus": 0.49,
+    "drive": 3.15,
+    "jitter": 0.64,
+    "banks": [[[0, 144, 288, 432, 576], 1, 0], [[90, 234, 378, 522, 666], 0.91, 0]],
+    "body": 222,
+    "bodyGain": [4.4, 2.8],
+    "resonance": 618,
+    "resonanceGain": 1.3,
+    "mechanical": 0.041,
+    "gas": 1.23,
+    "inertia": 0.325,
+    "muffleScale": 0.78,
+    "exhaust": {
+      "bank": 1.07,
+      "bankB": 1.09,
+      "collector": 1.15,
+      "refl": 0.45,
+      "damp": 0.51,
+      "muffler": [0.35, 0.23, 0.14],
+      "crossoverMix": 0.32,
+      "tailpipes": [1.16, 1.19],
+      "pipeMix": 0.81
+    }
+  },
+  "engineLab": {"litres": 4.999, "dimensions": [92, 75.2, 12, 0.29]},
+  "wing": {"seat": 1.046, "span": 0.82, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 450, "y": 305, "depth": 2502, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 539, "y": 305, "depth": 2502, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -450, "y": 305, "depth": 2502, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -539, "y": 305, "depth": 2502, "rx": 40, "ry": 40, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 115},
+  "notes": {
+    "spec": ["欧规 03/2007 M5 Sedan，DIN 1755 kg。采用 P500 的额定输出。悬挂、差速锁、换挡时间和曲线中间点为模拟估值。"],
+    "sound": ["S85B50 两排五缸，90° 和 54° 交替点火。声学管长为游戏等效值。"]
+  }
+}

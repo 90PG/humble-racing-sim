@@ -77,6 +77,27 @@ test('the three short-wheelbase MINI Cooper S generations have distinct showroom
   }
 });
 
+test('E60 groups the 535d and M5 without conflating M5 with M54 and M57 engine codes', async () => {
+  const {game,browse,peaks}=await garage();
+  for(const lang of ['zh','en']){
+    setLang(lang);
+    const cards=carModelCards(browse({query:'E60'}).results);
+    assert.equal(cards.length,1);
+    assert.equal(cards[0].id,'e60m5');
+    assert.deepEqual(cards[0].versions.map(row=>row.id),['e60535d','e60m5']);
+    for(const query of ['M5','宝马M5','BMW M5','E60 M5','S85B50']){
+      assert.deepEqual(ids(browse({query})),['e60m5'],query);
+    }
+    assert.deepEqual(ids(browse({query:'E60 535d'})),['e60535d']);
+    assert.ok(ids(browse({query:'M57'})).includes('e60535d'));
+  }
+  const {e60535d,e60m5}=game.simulation.CAR_SPECS;
+  assert.deepEqual(peaks(e60535d),{ps:286,pKw:210,pR:4400,tQ:580,tR:1750});
+  assert.deepEqual(peaks(e60m5),{ps:507,pKw:373,pR:7750,tQ:520,tR:6100});
+  assert.deepEqual([e60m5.drive,e60m5.cyl,e60m5.redline,e60m5.final],['rwd',10,8250,3.62]);
+  assert.deepEqual(e60m5.gears,[3.985,2.652,1.806,1.392,1.159,1,.833]);
+});
+
 test('JDM GT-R road cars have their showroom output and transmissions', async () => {
   const {game,peaks} = await garage();
   const {CAR_SPECS,engineTorque,totalGearRatio} = game.simulation;

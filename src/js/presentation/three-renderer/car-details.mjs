@@ -194,26 +194,6 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
       carMeshPart(shape.noseMesh,'head',headlights);
       carMeshPart(shape.apronMesh,'grille',grille);
       break;
-    case 'e60535d':
-      carMeshPart(shape.bonnetMesh,'head',headlights);
-      carMeshPart(shape.bonnetMesh,'accent',grille);
-      bumperStrip(grille,[[0,.234,.365],[.361,.234,.365],[.423,.258,.365],[.509,.341,.361]]);
-      bumperStrip(grille,[[.565,.251,.27],[.642,.255,.352],[.764,.272,.366],[.812,.323,.351]]);
-      bumperStrip(taillights,[[.436,.76,.77],[.48,.76,.862],[.521,.76,.905],
-        [.589,.76,.938],[.66,.77,.955],[.692,.805,.964],[.732,.88,.97],[.782,.96,.974]],false);
-      endPanel(grille,rect(0,.831,.509,.112),false);
-      // 车窗三角区向外伸出镜托，镜壳外缘向后收窄。
-      for(const side of [-1,1]){
-        const stem=[.853*side,1.04,.61],mount=[];
-        const foot=[[.716*side,.982,.565],[.716*side,.982,.68],[.716*side,1.066,.665],[.716*side,1.066,.59]];
-        for(let i=0;i<4;i++){
-          const a=foot[i],b=foot[(i+1)%4];
-          mount.push(...stem,...(side>0?b:a),...(side>0?a:b));
-        }
-        carFacets(parent,mount,trim);
-        carBox(parent,paint,.157,.086,.112,side*.9,1.059,.61).rotation.set(0,-side*.21,side*.065);
-      }
-      break;
     case 'cl7':
       // 后期 Euro-R 的盾形中网和两侧独立的雾灯开口。
       bumperStrip(grille,[[0,.544,.708],[.22,.582,.708],[.339,.695,.708]]);
@@ -288,6 +268,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'ek9fl':
     case 'ek9flrace':
     case 'ek9rx':
+    case 'e60535d':
+    case 'e60m5':
     case 'e82135i':
     case 'e87120i':
     case 'fit01':

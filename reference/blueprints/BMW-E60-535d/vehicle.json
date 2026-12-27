@@ -2,11 +2,12 @@
   "id": "e60535d",
   "prototype": "宝马 535d（E60 LCI 2007，M57 双涡轮柴油，286 PS）",
   "catalog": {"group": "daily", "make": "bmw", "body": "sedan", "engine": "turbo"},
-  "zh": {"name": "宝马 535d（E60 LCI，2007）", "tag": "宝马 535d（E60 LCI，2007）", "aliases": "宝马5系 柴油"},
+  "family": {"key": "e60", "rank": 0, "badge": "535d", "year": 2007, "gearbox": "6AT", "market": "eu", "cover": false},
+  "zh": {"name": "宝马 535d（E60 LCI，2007）", "tag": "宝马 535d（E60 LCI，2007）", "aliases": "宝马E60 宝马5系 柴油"},
   "en": {
     "name": "BMW 535d (E60 LCI, 2007)",
     "tag": "BMW 535d (E60 LCI, 2007)",
-    "aliases": "BMW535d 5 Series M57D30"
+    "aliases": "BMWE60 BMW535d 5 Series M57D30"
   },
   "spec": {
     "name": "宝马 535d（E60 LCI，2007）",
@@ -151,6 +152,13 @@
     "turbo": {"spool": [1150, 2250], "time": 0.34, "pitch": [290, 860], "gain": 0.024, "airGain": 0.042, "release": 0}
   },
   "engineLab": {"litres": 2.993, "dimensions": [84, 90, 16.5, 0.41]},
-  "wing": {"seat": 1.059, "span": 0.82, "styles": ["factory", "street", "gt"], "universal": true},
+  "wing": {"seat": 1.046, "span": 0.82, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 405, "y": 291, "depth": 2498, "rx": 35, "ry": 35, "style": "round"},
+      {"x": 487, "y": 291, "depth": 2498, "rx": 35, "ry": 35, "style": "round"}
+    ]
+  },
   "traffic": {"value": 31}
 }

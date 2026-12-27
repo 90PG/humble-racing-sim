@@ -277,6 +277,14 @@
 #home-view-main[data-browsing="false"] #home-car-browser { display: none; }
 #home-view-main[data-browsing="true"] .home-hero { display: none; }
 #home-view-main[data-browsing="true"] :is(#nz-picker,#home-car-browser) { position: relative; grid-column: 1; grid-row: 2; min-height: 0; overflow: auto; padding: 14px; background: #10232fea; }
+/* Keep the car list inside its row, above the fixed route and vehicle summary. */
+#home-view-main[data-browsing="true"] #home-car-browser { align-self: stretch; }
+@media (max-height: 480px) {
+  #home-view-main[data-browsing="true"] #home-car-browser {
+    grid-template-rows: auto auto max-content;
+    padding-block: 6px;
+  }
+}
 @media (max-width: 650px), (max-height: 480px) {
   #home-view-main .home-mode-nav button { min-height: 38px; padding: 5px; font-size: 12px; }
   .home-hero .hero-copy { left: 16px; bottom: 15px; width: 56%; }

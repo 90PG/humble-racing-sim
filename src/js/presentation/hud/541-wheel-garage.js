@@ -33,12 +33,8 @@ function staticWheel(w){
   for(const child of part.children)if(child.isGroup)child.rotation.set(0,0,0);
   return part;
 }
-function garagePhoto(type,view){
-  const model=game.car.models[type],detail=view==='side';
-  const w=detail?864:264,h=detail?344:148;
-  const ren=previewRenderer(w,h);
-  const scene=studioLights(new T.Scene()),group=new T.Group();
-  scene.add(group);
+function garageModelGroup(type){
+  const model=game.car.models[type],group=new T.Group();
   const shell=model.shell.clone();
   shell.visible=true;
   // 选车图保持升灯展示，不借用行驶中尚未走完的灯架姿态。
@@ -59,9 +55,29 @@ function garagePhoto(type,view){
   }
   const stripesVisible=settings.appearance?.[type]?.stripes!==false;
   RallyRuntime.syncPortraitVisibility(group,stripesVisible,settings.driverVisible[type]!==false);
+  return group;
+}
+// Compare variants in a single projection. A wider mirror or longer apron
+// must not change the scale or centre of the shared cabin between selections.
+function garageFramingBounds(type,object){
+  const bounds=new T.Box3().setFromObject(object,true);
+  for(const other of CAR_SHAPES[type]?.portraitGroup??[]){
+    if(other===type||!game.car.models[other])continue;
+    const peer=garageModelGroup(other);
+    peer.quaternion.copy(object.quaternion);
+    bounds.expandByObject(peer,true);
+  }
+  return bounds;
+}
+function garagePhoto(type,view){
+  const model=game.car.models[type],detail=view==='side';
+  const w=detail?864:264,h=detail?344:148;
+  const ren=previewRenderer(w,h);
+  const scene=studioLights(new T.Scene()),group=garageModelGroup(type);
+  scene.add(group);
   group.rotation.set(0,detail?.36:model.trailer?.64:.93,0);
   group.rotateOnWorldAxis(new T.Vector3(0,0,1),-.16);
-  const bounds=new T.Box3().setFromObject(group,true);
+  const bounds=garageFramingBounds(type,group);
   const size=bounds.getSize(new T.Vector3()),c=bounds.getCenter(new T.Vector3());
   const half=Math.max(size.z,size.y*w/h)*.552;
   const cam=new T.OrthographicCamera(-half,half,half*h/w,-half*h/w,.1,40);
@@ -95,27 +111,7 @@ function refreshGaragePortraits(type){
 // 改色/换涂装/换轮毂色零成本同步（carColorChanged 直涂共享材质即所见）。结构变化
 // （尾翼、轮圈样式/尺寸重建轮组几何）由 spinDirty 标记，updateWheelPreview 里重建克隆。
 function buildSpinScene(type){
-  const model=game.car.models[type],group=new T.Group();
-  const shell=model.shell.clone();
-  shell.visible=true;
-  // 选车图保持升灯展示，不借用行驶中尚未走完的灯架姿态（与 garagePhoto 同口径）。
-  if(model.shell.popups)for(const part of shell.children)if(part.userData.popup){
-    part.position.set(0,0,0);
-    part.quaternion.identity();
-  }
-  group.add(shell);
-  if(model.trailer){
-    const trailer=model.trailer.pivot.clone();
-    trailer.rotation.set(0,0,0);
-    group.add(trailer);
-  }
-  for(const w of model.wheels){
-    const part=staticWheel(w);
-    part.position.set(w.pivot.position.x,w.radius,w.z);
-    group.add(part);
-  }
-  const stripesVisible=settings.appearance?.[type]?.stripes!==false;
-  RallyRuntime.syncPortraitVisibility(group,stripesVisible,settings.driverVisible[type]!==false);
+  const group=garageModelGroup(type);
   const inner=new T.Group();
   inner.add(group);
   const scene=studioLights(new T.Scene());
@@ -183,7 +179,7 @@ function startHomeCarPreview(type,canvas){
     canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===pointer){pointer=null;canvas._orbitLast=null}};
   }
   if(homePreviewType!==type||homePreviewDirty){
-    const {scene,inner}=buildSpinScene(type),bounds=new T.Box3().setFromObject(inner,true);
+    const {scene,inner}=buildSpinScene(type),bounds=garageFramingBounds(type,inner);
     const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
     const radius=Math.max(10,Math.hypot(size.x,size.z)*1.5,size.y*2);
     homePreviewScene=scene;homePreviewInner=inner;homePreviewCenter=center;homePreviewSize=size;homePreviewRadius=radius;
@@ -263,7 +259,7 @@ function startCarSpin(type){
   // 垂直拖拽只改仰角；重建时上面已取当前 yaw/pitch，这里只落位不再改值。
   spinPitch=pitch;
   inner.rotation.y=0;
-  const bounds=new T.Box3().setFromObject(inner,true);
+  const bounds=garageFramingBounds(type,inner);
   const size=bounds.getSize(new T.Vector3()),c=bounds.getCenter(new T.Vector3());
   inner.rotation.y=spinYaw=yaw;
   // 缓冲尺寸跟随画布盒子的实际 CSS 尺寸（宽窄屏 aspect-ratio 不同）：若缓冲高宽比与显示盒不一致，

@@ -1,0 +1,30 @@
+{
+  "id": "e60m5",
+  "sources": [
+    {"scope": "欧规 E60 M5，BMW ACEA 03/2007", "url": "https://tomic.ba/fs/cjenik/E60%20ACEA%20Technik%200307.pdf#page=2", "diameterM": 12.4, "ratio": 12.4},
+    {"scope": "E60 M5 04/2009 同代 Servotronic 液压齿条", "url": "https://www.treffseiten.de/bmw/info/daten_M5_04_09.pdf#page=1", "assist": "HPS"},
+    {"scope": "北美 E60 M5 2006 至 2010，采用前后总前束和单轮外倾区间中值", "url": "http://www.jltechno.com/en/alignment_specs.php?ModelID=300488&ModelName=5%C2%A0Series%C2%A0%28E60%29%2CM5&brand=BMW%28%28NA%29", "toeFrontDeg": 0.07, "camberFrontDeg": -1, "toeRearDeg": 0.23, "camberRearDeg": -1.67},
+    {"scope": "BMW ST046 标准 E60 前桥，仅作后倾角及机械拖距参考", "url": "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST046%20E60%20Complete%20Vehicle.pdf#page=94", "casterDeg": 7.85, "mechanicalTrailMm": 28}
+  ],
+  "evidence": {
+    "diameterM": "exact",
+    "ratio": "exact",
+    "assist": "related",
+    "toeFrontDeg": "related",
+    "camberFrontDeg": "related",
+    "toeRearDeg": "related",
+    "camberRearDeg": "related",
+    "casterDeg": "related",
+    "mechanicalTrailMm": "related"
+  },
+  "estimated": {
+    "turns": 2.177,
+    "lockDeg": 31.601,
+    "pneumaticTrailMm": 16.1,
+    "yawKgM2": 3007.3,
+    "frontNPerRad": 130023,
+    "rearNPerRad": 120236,
+    "shaftDampingNms": 0.713
+  },
+  "control": {"driverRate": 27, "peakSlipRatio": 0.97}
+}

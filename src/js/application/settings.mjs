@@ -12,7 +12,7 @@ import {normalizePadBindings} from './input/control-actions.mjs';
 // 不按模型添加顺序。对手车队与切车循环都按本表顺次取，重排后天然同级同品牌。
 export const CAR_ORDER=[
   // 赛道：德国 → 意大利 → 美国 → 日本
-  'e90','m3g80','sq7','x6mf96','saloon03','f458italia','f458speciale','c6z06','vipervx','gt93','tour01','r32','sport95','r34','r35',
+  'e90','m3g80','e60m5','sq7','x6mf96','saloon03','f458italia','f458speciale','c6z06','vipervx','gt93','tour01','r32','sport95','r34','r35',
   // 街车：德国 → 英国 → 日本 → 美国
   'e46330ci','e46330cd','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
   'e46m3','e46330cicab','e46m3cab',
