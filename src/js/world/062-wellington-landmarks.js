@@ -10554,10 +10554,11 @@ function chaffersDockLot(){
     }
     for(const z of [-12,2])for(let x=60;x<76;x+=4)
       strip(x,x+2,z-.07,z+.07,0xf5cb71,.016);
-    strip(50,61,7,17,0xaca797,.02);
-    strip(51,60,8,16,0x707960,.032);
+    for(const [a,b] of [[7,8],[16,17]])strip(50,61,a,b,0xaca797,.016);
+    for(const [a,b] of [[50,51],[60,61]])strip(a,b,8,16,0xaca797,.016);
+    strip(51,60,8,16,0x707960,.016);
     for(const [a,b] of [[-22,-15.5],[-8.5,-1.5],[5.5,27]])
-      strip(71,73,a,b,0xbfb49f,.025);
+      strip(71,73,a,b,0xbfb49f,.016);
   }
   return {name:'Chaffers Dock parking',paint,cars:()=>cars,carOrigin:[50,2],
     clear:(x,z)=>x>=24&&x<=77&&z>=-22&&z<=27};
