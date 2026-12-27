@@ -2666,8 +2666,8 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     wrxsti:va,wrx:va,
     // ZN6 pre-facelift. Sample the round fog lamp separately from the headlamp above it.
     // At 580 mm the notch under the headlamp separates the point from the outer lobe.
-    gt86:[[[320,685,742,1830,1890],[580,410,460,1951,1961],[580,605,745,1780,1895],
-           [620,450,775,1720,1930],[700,635,760,1660,1760]],
+    gt86:[[[320,685,742,1873,1917],[580,400,480,1974,2022],[580,605,745,1780,1895],
+           [620,450,775,1720,1961],[700,635,760,1660,1760]],
           [[740,630,735,1795,1915],[780,460,760,1745,1960],[850,440,760,1725,1965]]],
     gr86:[[[600,450,670,1865,1975],[680,525,770,1655,1860],[740,665,775,1585,1715]],
           [[760,405,665,1845,1995],[800,425,740,1705,1985],[860,450,760,1665,1975]]],
@@ -3080,7 +3080,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
     ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1498],['r34',930,1005,1494],['r35',915,960,1492],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
     ['cl7',958,1042,740],['r53',642,546,798],['r56',682,565,800],['f56',757,598,1214],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
-    ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,656],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['rx8',830,905,752],['gryaris',805,630,744],
+    ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,668],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['rx8',830,905,752],['gryaris',805,630,744],
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
     ['city13',743,562,null],['zc31s',780,595,null],
     // These assembly counts include trim, glazing, seats and the stowed roof.
@@ -3286,11 +3286,26 @@ test('ZN6 grille sits behind both the upper bumper and the lower lip',()=>{
     ray.ray.origin.set(x,y,3);
     return ray.intersectObject(shell)[0];
   };
+  // The painted brow should meet the bumper without a horizontal shelf.
+  for(const x of [-.305,0,.305]){
+    const setback=sample(x,.536).point.z-sample(x,.563).point.z;
+    assert.ok(setback>0&&setback<.04,'ZN6 brow setback '+[x,setback]);
+  }
+  // At the lamp seat a tall outward step used to hide the far corner.
+  for(const side of [-1,1]){
+    for(const x of [.489,.545,.575]){
+      const low=sample(side*x,.523),high=sample(side*x,.555);
+      assert.equal(low.object.material,paint);
+      assert.equal(high.object.material,paint);
+      const run=low.point.z-high.point.z;
+      assert.ok(run>0&&run<.045,'ZN6 under-lamp setback '+[side,x,run]);
+    }
+  }
   const grille=sample(0,.35).object;
   assert.notEqual(grille.material,paint);
   for(const side of [-1,1]){
-    for(const [rim,edge] of [[.507,.455],[.207,.245]]){
-      const ledge=sample(side*.38,rim),opening=sample(side*.38,edge);
+    for(const [x,rim,edge] of [[.305,.534,.442],[.38,.207,.245]]){
+      const ledge=sample(side*x,rim),opening=sample(side*x,edge);
       assert.equal(ledge.object.material,paint);
       assert.equal(opening.object,grille);
       const depth=ledge.point.z-opening.point.z;

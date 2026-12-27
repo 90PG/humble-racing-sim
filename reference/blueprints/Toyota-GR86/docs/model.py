@@ -169,11 +169,14 @@ def build():
         # ZN6. Cross the end and side strokes at the same height.
         # In particular the outside of the lens turns back faster than
         # its leading edge, and the bumper has a separate sweep below it.
-        nose = End(1,(305,580,1987.2,0,-.56),(560,580,1926,-.24,-.56),
+        # Keep the outer seat fixed and hinge the inner plane about
+        # their common edge. The bonnet centre meets it at x = 305.
+        lean = -.56-.36*.336/.555
+        nose = End(1,(305,580,2079,0,lean),(560,580,1926,-.60,lean),
                    (560,580,1926,-.795,-.896))
         tail = End(-1,(320,770,2005.86,0,-.07),(700,770,1893,-.297,-.07),
                    (700,770,1893,-2.43862,-.22))
-        front_rim = [(0,509,front),(397,509,front),(579,509,2043)]
+        front_rim = [(0,535,front),(305,535,front)]
         rear_rim = [(0,584,-rear),(390,584,-rear),(647,584,-2006)]
     else:
         nose = End(1,(334,566,2051,0,-1.10),(334,566,2051,-.337,-1.10),
@@ -201,6 +204,18 @@ def build():
 
     def shelf(end,rim,height,outer):
         a = end.point(0,0,height)
+        if gt and end == nose:
+            # The crease descends towards the arch. The centre, lamp
+            # return and flank meet at shared edges, without a shelf.
+            b = end.joint(1,height)
+            c = end.joint(2,554)
+            d = end.edge(flank,outer)
+            corner = intersect(b,c,rim[1],lambda z:(489,530,z))
+            rim.extend([corner,d])
+            paint(a,b,rim[1],rim[0])
+            paint(b,c,corner,rim[1])
+            paint(c,d,corner)
+            return a,b,c,d
         b = intersect(a,*rim[:2],lambda h:end.joint(1,h))
         c = intersect(b,*rim[1:3],lambda h:end.joint(2,h))
         d = end.edge(flank,outer)
@@ -209,8 +224,6 @@ def build():
         if end==tail:
             rim.append(side(-1815 if gt else -1772,rim[0][1]))
             paint(c,d,rim[-1])
-        elif gt:
-            rim.append(d)
         else:
             corner = intersect(c,d,rim[3],lambda t:side(1760+t,rim[0][1]))
             paint(c,d,corner,rim[3])
@@ -230,20 +243,20 @@ def build():
         paint(low[3],high[3],top[-1][-1])
 
 
-    front_low = shelf(nose,front_rim,542 if gt else 560,515 if gt else 550)
+    front_low = shelf(nose,front_rim,567 if gt else 560,519 if gt else 550)
     rear_low = shelf(tail,rear_rim,628 if gt else 678,632 if gt else 698)
 
     # The early 86 has an extended triangular headlamp; the GR lens
     # starts further out and sweeps upwards over the front corner.
-    fh = 614 if gt else 603
+    fh = 622 if gt else 603
     f0,f1 = nose.point(0,0,fh),nose.joint(1,fh)
     if gt:
         a,b = nose.joint(2,591),nose.joint(2,665)
         tip = nose.point(2,772,684)
-        bottom = [[nose.point(1,406,574),a],
+        bottom = [[nose.point(1,389,566),a],
                   [a,nose.point(2,692,559),nose.point(2,741,572),
                    nose.point(2,771,616),tip]]
-        top = [[nose.point(1,438,612),b],
+        top = [[nose.point(1,428,611),b],
                [b,nose.point(2,742,728),tip]]
     else:
         a,b = nose.joint(2,593),nose.joint(2,726)
@@ -304,7 +317,11 @@ def build():
         # of its upper edge. Surround the white fog lamp with trim and
         # leave room above it for the separate clear indicator lens.
         fog_base = (573,255,2015)
-        fog = End(1,(*fog_base,-1.052,-.112))
+        # The upper surround and the pocket occupy one plane. Derive
+        # its slopes from the bumper crease to avoid radial highlights.
+        normal = np.cross(np.subtract(front_rim[2],fog_base),
+                          np.subtract(front_rim[3],fog_base))
+        fog = End(1,(*fog_base,-normal[0]/normal[2],-normal[1]/normal[2]))
         def fog_point(x,h):
             return fog.point(0,x,h)
         b,t,u = [fog_point(*p) for p in [(747,260),(804,468),(728,445)]]
@@ -314,19 +331,32 @@ def build():
         face('trim',fog_base,b,bulb[0],*bulb[:3:-1])
         face('trim',fog_base,*bulb[4::-1],b,t,u)
 
-        # Recess the intake between the upper bumper and the projecting
-        # lower lip. Both returns are about 41 mm deep at the centre.
-        recess = [(0,204,2086),(434,204,2086),(756,204,1934),side(1825,305)]
-        outer,lower = (490,305,2018),(431,243,2045)
-        upper = intersect(front_rim[1],fog_base,outer,lambda z:(389,458,z))
-        paint(*front_rim[:2],upper,(0,*upper[1:]))
+        # Set the lower lip from plan independently of the swept
+        # headlamp planes. Turn the intake back at the bumper corner.
+        recess = [(0,204,2116),(420,204,2116),(756,204,1934),side(1825,305)]
+        outer,lower = (484,305,2016),(414,243,2075)
+        centre = (305,445,2088)
+        upper = (372,445,2055)
+        paint(*front_rim[:2],centre,(0,*centre[1:]))
         paint(recess[0],recess[1],lower,(0,*lower[1:]))
-        face('trim',(0,*upper[1:]),upper,lower,(0,*lower[1:]))
+        face('trim',(0,*centre[1:]),centre,lower,(0,*lower[1:]))
+        face('trim',centre,upper,lower)
         face('trim',upper,outer,lower)
-        paint(front_rim[2],front_rim[1],fog_base)
-        paint(front_rim[1],upper,outer,fog_base)
-        fan('paint',fog_base,outer,lower,*recess[1:3],b)
-        fan('paint',front_rim[2],fog_base,u,t,front_rim[3])
+        # Wrap the painted cheek past the widest point of the opening.
+        # Keep the far edge of the intake inside the body in quarter views.
+        cheek = (526,305,2040)
+        brow = (399,461,2072)
+        paint(front_rim[1],centre,brow)
+        paint(centre,upper,brow)
+        paint(front_rim[1],brow,front_rim[2])
+        paint(brow,upper,outer)
+        paint(brow,outer,cheek)
+        paint(front_rim[2],brow,cheek)
+        paint(front_rim[2],cheek,fog_base)
+        paint(cheek,outer,lower)
+        paint(cheek,lower,recess[1])
+        fan('paint',fog_base,cheek,*recess[1:3],b)
+        paint(front_rim[2],fog_base,u,t,front_rim[3])
         fan('paint',t,front_rim[3],recess[3],b)
         paint(b,recess[2],recess[3])
         toe = [side(axle+374,sill)]
@@ -389,7 +419,7 @@ def build():
     # Low boxer bonnet with raised wings. At the inner longitudinal
     # fold the cowl and the bonnet plateau occupy the very same plane.
     cowl_y,cowl_z = (872,879) if gt else (865,970)
-    rise = (0,765 if gt else 757,1530 if gt else 1520)
+    rise = (0,786 if gt else 757,1530 if gt else 1520)
     rib = (438 if gt else 422,*rise[1:])
     curvature = (cowl_y-rise[1])/(rise[2]-cowl_z)
     cowl = [(0,cowl_y,cowl_z),(403,cowl_y+42*curvature,cowl_z-42),
@@ -495,7 +525,7 @@ def build():
     mirror = [(x,h,mirror_z-.52*(x-824)) for x,h in
               [(860,871),(1001,895),(988,995),(865,1003)]]
     cap = (936,961,mirror_z+86)
-    foot = (822 if gt else 818,797 if gt else 815,mirror_z+64)
+    foot = (822 if gt else 818,786 if gt else 815,mirror_z+64)
     face('mirror',*mirror)
     fan('housing',cap,*mirror[1:])
     fan('trim',foot,cap,mirror[-1],mirror[0],mirror[1],cap)
@@ -690,7 +720,7 @@ def build():
             contacts.add(base.calc_center_median().x>0)
     assert len(contacts)==2, 'detached mirror'
     print('triangles',len(bm.faces),{k:len(v) for k,v in triangles.items()})
-    assert len(bm.faces)<=(656 if gt else 658), code
+    assert len(bm.faces)<=(668 if gt else 658), code
     assert max(abs(x) for tri in triangles['paint'] for x,y,z in tri)==887.5
     bm.to_mesh(mesh)
     bm.free()

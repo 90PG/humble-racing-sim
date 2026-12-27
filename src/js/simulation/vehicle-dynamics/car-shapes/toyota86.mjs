@@ -7,11 +7,11 @@ export default {
   gt86:{
     mesh:gt86Mesh,roofline:gt86Roofline,sideGlass:gt86SideGlass,
     rimColor:0xc6c8c9,sill:.157,archLiners:true,headIntensity:.42,
-    body:[[-2.11,.390,.584],[-1.285,.8875,.835985],[1.285,.8875,.782015],[2.13,.397,.509]],
+    body:[[-2.11,.390,.584],[-1.285,.8875,.835985],[1.285,.8875,.782015],[2.13,.305,.535]],
     cabin:[[.793669,.842315,-1.475,.756,.751206,.968],[1.300,.570236,-.515,-.185,.576071,1.287]],
     windscreen:[.872,.732,.879,1.300],
     // 前期型的转向灯在前杠上，紧挨圆雾灯上沿。
-    headCenter:[.667,.633,1.793447],frontIndicator:[.743,.405,1.82336],
+    headCenter:[.667,.633,1.793447],frontIndicator:[.743,.405,1.858672],
     rearIndicator:[.538,.818,-1.937754],indicatorSize:[.09,.034]
   },
   // SE3P 四门车身，见 reference/blueprints/Mazda-RX-8-SE3P/docs/model.py。
