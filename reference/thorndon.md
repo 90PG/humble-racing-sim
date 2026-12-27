@@ -15,3 +15,9 @@ The local model previews use level ground and omit traffic. The lower right view
 A [parking listing at 150 Molesworth](https://www.sharedspace.co.nz/listings/detail/car-park-space/wellington/15505/underground-covered-car-park-%2485/week) confirms covered underground parking. The B1 layout, signage and two-way circulation are game design estimates. The model uses the aerial bend and adjoining game road elevations. It does not establish real-world access rules.
 
 Enter from Molesworth on the upper level, follow the aisle east and take the marked bend to B1. Drive west past the ramp, use the west cross aisle and take the east exit along the central aisle. Both the upper and lower aisles allow a return trip. In local coordinates the portals are at (-48.2,53) and (35,72.5). The 6.5 m wide ramp descends 4.55 m over two tangents and an 8 m radius semicircle. Surface and wheel contact share the same triangles.
+
+## Thorndon Brewery Tower (Former)
+
+![Brewery tower from the car park, both corners, rear and above](thorndon-brewery.png)
+
+The [Heritage New Zealand listing](https://www.heritage.org.nz/list-details/4426/4426) describes the perpendicular pitched roofs, decorative gables and progressive window detailing. Compare the [daylight corner with awnings](https://hnzptlistonlineproduction.azurewebsites.net/list/image/4426a_lg.jpg), [opposite corner](https://cdn.zipleaf.com/img/6a5vps45wqym.jpg) and the night view above. The projecting bay has upper-level collision rails. The concealed junction with the supermarket, window spacing on obscured walls and roof heights are approximate. Earlier parking previews show the preceding tower model.

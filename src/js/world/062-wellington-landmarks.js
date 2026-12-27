@@ -7456,6 +7456,15 @@ function thorndonContact(origin,yaw,base){
     garage.obstacles.push({x:origin.x+c*(x+dx)+s*(z+dz),z:origin.z+c*(z+dz)-s*(x+dx),
       y:base+(y+v)/2,r:.15,label:'Thorndon',rail:{x:c*dx+s*dz,y:(v-y)/2,z:c*dz-s*dx,height:1}});
   }
+  // The southern stair bay projects past the store wall onto the upper deck.
+  const outline=[[-6,5],[-6,13],[-2.2,13],[-2.2,15],[2.2,15],[2.2,13],[6,13],[6,7]];
+  const angle=yaw+THORNDON_TOWER_YAW,ca=Math.cos(angle),sa=Math.sin(angle);
+  for(let i=1;i<outline.length;i++){
+    const [x,z]=outline[i-1],[u,v]=outline[i],dx=(u-x)/2,dz=(v-z)/2;
+    garage.obstacles.push({x:origin.x+13*c+29*s+ca*(x+dx)+sa*(z+dz),
+      z:origin.z+29*c-13*s+ca*(z+dz)-sa*(x+dx),y:base,r:.14,label:'Brewery',
+      rail:{x:ca*dx+sa*dz,y:0,z:ca*dz-sa*dx,height:4}});
+  }
   const floor=garage.height;
   garage.height=(x,z,ref)=>{
     const dx=x-origin.x,dz=z-origin.z,u=c*dx-s*dz,v=s*dx+c*dz;
@@ -7522,8 +7531,134 @@ function thorndonGarage(add,box){
   }
   add(thorndonGeometry(faces),0xa4a095);
 }
+// Heritage NZ 4426. The long west elevation faces the car park. The lower
+// northern range has its ridge perpendicular to the tower ridge.
+const THORNDON_TOWER_YAW=.435;
+function thorndonBrewery(add){
+  const brick=0x954634,shadow=0x69362c,stone=0xe4c494,base=0xc58057,
+    slate=0x4a4540,glass=0x23313b,iron=0x302c29;
+  const a=THORNDON_TOWER_YAW,c=Math.cos(a),s=Math.sin(a);
+  function emit(geo,col,x,y,z){
+    add(geo.rotateY(a),col,13+c*x+s*z,y,29-s*x+c*z);
+  }
+  function face(x,z,angle){
+    const u=Math.cos(angle),v=Math.sin(angle);
+    function place(geo,col,i,y,j){
+      emit(geo.rotateY(angle),col,x+i*u+j*v,y,z-i*v+j*u);
+    }
+    const box=(i,y,j,w,h,d,col)=>place(new T.BoxGeometry(w,h,d),col,i,y,j);
+    const arch=(i,y,j,r,t,col)=>place(new T.TorusGeometry(r,t,5,16,Math.PI),col,i,y,j);
+    function light(i,y,w,h,rise){
+      const top=y+h/2;
+      box(i,y,.055,w,h,.12,glass);
+      if(rise){
+        place(new T.CircleGeometry(1,16,0,Math.PI).scale(w/2,rise,1),glass,i,top,.116);
+        place(new T.TorusGeometry(1,.085,4,14,Math.PI).scale(w/2,rise,1),shadow,i,top,.13);
+      }
+      box(i,y-h/2-.07,.135,w+.36,.14,.27,stone);
+      box(i,y+rise/2,.14,.064,h+rise,.045,0x695553);
+      for(const dy of [-.25,0,.25])box(i,y+dy*h,.14,w,.052,.04,0x695553);
+    }
+    function crown(i,w,y){
+      box(i,y-.14,.21,w+.6,.33,.65,stone);
+      box(i,y+.12,.16,w+.75,.16,.77,shadow);
+      for(let j=-w/2+.22;j<w/2;j+=.57)box(i+j,y-.47,.19,.2,.35,.42,stone);
+    }
+    function bay(i,r,y){
+      const spring=y-2.56;
+      arch(i,spring,.21,r,.15,stone);
+      box(i,spring+r,.31,.34,.55,.34,stone);
+      for(const side of [-1,1]){
+        box(i+side*r,spring-.63,.21,.21,1.38,.29,stone);
+        box(i+side*r,spring,.22,.42,.2,.35,stone);
+      }
+      light(i,spring-.35,r*1.14,1.66,r*.58);
+    }
+    function gable(w,y,h,r){
+      wellingtonPediment(place,0,y,.03,w,h,.22,brick);
+      for(const side of [-1,1]){
+        place(new T.BoxGeometry(Math.hypot(w/2,h)+.2,.26,.46).rotateZ(-side*Math.atan2(h,w/2)),
+          stone,side*w/4,y+h/2,.16);
+        box(side*(w/2-.17),y+.35,.15,.48,.86,.54,stone);
+      }
+      box(0,y+h,.12,.78,.66,.61,stone);
+      box(0,y+h+.34,.13,1,.17,.7,shadow);
+      place(new T.CircleGeometry(r,20),glass,0,y+.78,.17);
+      place(new T.TorusGeometry(r,.14,5,20),stone,0,y+.78,.23);
+      box(0,y+.78+r,.25,.31,.39,.28,stone);
+    }
+    return {box,light,crown,bay,gable,place};
+  }
+  const body=face(0,0,0);
+  function range(z,w,d,h){
+    body.box(0,1.86,z,w,4.36,d,base);
+    body.box(0,(h+4)/2,z,w,h-4,d,brick);
+    for(const y of [4.1,9,13.7])body.box(0,y,z,w+.24,.38,d+.24,stone);
+  }
+  range(6,12,14,19.6);
+  range(-6.5,12,11,14.8);
+  range(14,4.4,2,18.7);
+  for(const side of [-1,1]){
+    const wall=face(side*6,6,side*Math.PI/2);
+    wall.crown(0,14,18.85);
+    wall.box(0,19.59,.03,14.35,.18,.35,stone);
+    for(const i of [-6.76,-2.43,2.43,6.76]){
+      wall.box(i,11.56,.12,.41,14.62,.28,brick);
+      for(const y of [4.1,9,13.7,18.18,19.64])wall.box(i,y,.21,.66,.38,.46,stone);
+      wall.box(i,16.19,.24,.13,3.72,.08,stone);
+    }
+    for(const i of [-4.62,0,4.62]){
+      wall.bay(i,i===0?.91:1.66,18.85);
+      for(const x of i===0?[0]:[-.85,.85]){
+        wall.light(i+x,1.59,.93,2.04,.22);
+        wall.light(i+x,6.6,1.06,2.48,0);
+        wall.light(i+x,11.18,1.06,2.35,.29);
+      }
+    }
+    const wing=face(side*6,-6.5,side*Math.PI/2);
+    wing.crown(0,11,14.65);
+    wing.gable(11,14.8,2.72,.74);
+    for(const i of [-4,-2,2,4])wing.light(i,11.24,1.02,2.34,.31);
+    const end=face(0,side===1?13:-1,side===1?0:Math.PI);
+    end.gable(12,18.9,2.05,.55);
+    end.crown(0,12,18.76);
+    for(const i of [-4.06,4.06]){
+      end.bay(i,1.55,18.76);
+      for(const j of [-.71,.71]){
+        if(side===1)end.light(i+j,1.59,.86,2.04,.23);
+        end.light(i+j,6.52,.95,2.48,0);
+        end.light(i+j,11.16,.95,2.35,.24);
+      }
+    }
+    const flank=face(side*2.2,14,side*Math.PI/2);
+    flank.light(0,6.6,.56,2.51,0);
+    flank.light(0,11.15,.56,2.51,.18);
+    flank.bay(0,.78,18.59);
+    body.place(new T.BoxGeometry(6.39,.18,14).rotateZ(-side*.329),slate,side*3,19.91,6);
+    body.place(new T.BoxGeometry(12,.18,6.15).rotateX(side*.459),slate,0,16.13,-6.5+side*2.75);
+  }
+  const front=face(0,15,0);
+  front.crown(0,4.4,18.65);
+  front.bay(0,1.12,18.65);
+  for(const i of [-1,1]){
+    front.light(i,1.69,.84,2.17,.24);
+    front.light(i,6.6,.67,2.47,0);
+    front.light(i,11.16,.67,2.36,.19);
+    front.box(i*1.94,11.29,.12,.37,14.2,.25,brick);
+  }
+  body.box(0,18.7,14,4.86,.21,2.49,slate);
+  body.box(0,21.56,6,2.12,1.66,2.12,iron);
+  for(let j=0;j<5;j++)body.box(0,21+j*.27,6,2.26,.085,2.26,slate);
+  body.place(new T.ConeGeometry(2.13,1.18,4).rotateY(Math.PI/4),iron,0,22.94,6);
+  body.place(new T.CylinderGeometry(.048,.105,1.16,8),iron,0,23.81,6);
+  body.place(new T.SphereGeometry(.16,8,6),iron,0,24.21,6);
+  const west=face(-6,6,-Math.PI/2);
+  west.place(new T.BoxGeometry(12,.15,3.15).rotateX(.43),slate,0,3.82,1.42);
+  for(let i=-6;i<=6;i++)west.place(new T.BoxGeometry(.07,.1,3.18).rotateX(.43),iron,i,3.93,1.42);
+}
+
 function wellingtonThorndonStore(add,box){
-  const ivory=0xe1d6bf,red=0xb21f28,glass=0x344651,roof=0xeeeae1,brick=0xa54c33,trim=0xf3d39c;
+  const ivory=0xe1d6bf,red=0xb21f28,glass=0x344651,roof=0xeeeae1;
   const outline=[[-42,-18],[22,-20],[39,14],[17,24],[0,37],[-42,37]];
   wellingtonFootprint(add,outline,-.35,8.7,ivory);
   wellingtonFootprint(add,outline,8.7,9.1,roof);
@@ -7546,33 +7681,7 @@ function wellingtonThorndonStore(add,box){
   }
   box(-43,4.6,42,.55,9.2,5,red);
   for(const z of [40,44])box(-43,1,z,.75,3,.3,0x595354);
-  // Brewery tower follows Murphy Street, independent of the shop grid.
-  const a=.435,c=Math.cos(a),s=Math.sin(a);
-  function part(x,y,z,w,h,d,col,geo=new T.BoxGeometry(w,h,d)){
-    add(geo.rotateY(a),col,13+c*x+s*z,y,29-s*x+c*z);
-  }
-  part(0,8.6,0,15,17.8,25,brick);
-  for(const y of [5,9,13.1,17.5,18])part(0,y,0,15.8,.36,25.8,trim);
-  for(const side of [-1,1]){
-    for(let i=-3;i<=3;i++)part(i*2.44,11,side*12.56,.34,13.4,.4,trim);
-    for(let i=-2.5;i<3;i++){
-      for(const y of [7,11,15])part(i*2.44,y,side*12.57,1.34,2,.17,glass);
-      part(i*2.44,16,side*12.58,1,1,1,glass,new T.CylinderGeometry(.67,.67,.18,12).rotateX(Math.PI/2));
-    }
-    for(let i=-1;i<=1;i++){
-      part(i*4.72,14.7,side*12.82,3.55,1.9,.24,glass);
-      part(i*4.72,15.6,side*12.83,1,1,1,glass,new T.CylinderGeometry(1.77,1.77,.25,16).rotateX(Math.PI/2));
-      part(i*4.72,15.6,side*12.99,1,1,1,trim,new T.TorusGeometry(1.8,.14,5,16,Math.PI));
-      for(const dx of [-1.8,0,1.8])part(i*4.72+dx,14.6,side*13,.2,2.2,.2,trim);
-    }
-    for(let i=-5;i<=5;i++){
-      part(side*7.52,11,i*2.44,.38,13.4,.3,trim);
-      if(i<5)for(const y of [7,11,15])part(side*7.54,y,i*2.44+1.22,.18,2,1.35,glass);
-    }
-  }
-  part(0,18.9,5,3,2,3,glass);
-  part(0,20,5,4,.34,4,0x433632);
-  part(0,20.9,5,.2,2,.2,glass);
+  thorndonBrewery(add);
   thorndonGarage(add,box);
 }
 
